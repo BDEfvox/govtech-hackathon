@@ -4,47 +4,88 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ons systeem · test</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="../thema.js"></script>
+<link href="../thema.css" rel="stylesheet">
 <style>
-  :root { --bg:#fff; --fg:#1b1f24; --mute:#5b6570; --line:#d8dde3; --acc:#2f5bd8; --ok:#1f7a3a; --bad:#b42318; --warn:#9a6700; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#16181c; --fg:#e7eaee; --mute:#9aa4ae; --line:#2c3138; --acc:#7c9cff; --ok:#5cc983; --bad:#ff7b72; --warn:#e3b341; } }
-  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui, sans-serif; }
-  main { max-width:1100px; margin:0 auto; padding:16px; }
-  h1 { font-size:20px; margin:0 0 4px; } h2 { font-size:16px; margin:24px 0 8px; }
-  .mute { color:var(--mute); font-size:13px; }
-  .rij { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  button, select, input, textarea { font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:6px; padding:5px 10px; }
-  button { cursor:pointer; } button.primair { background:var(--acc); color:#fff; border-color:var(--acc); }
-  textarea { width:100%; min-height:220px; font:12px/1.4 ui-monospace, monospace; box-sizing:border-box; }
-  .kaart { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:8px 0; }
-  .chip { display:inline-block; font-size:12px; padding:1px 8px; border-radius:99px; border:1px solid var(--line); margin-right:4px; }
-  .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
-  blockquote { margin:6px 0; padding:4px 10px; border-left:3px solid var(--acc); color:var(--mute); font-size:13px; }
-  details summary { cursor:pointer; } ul.boom { list-style:none; padding-left:16px; margin:2px 0; }
-  .wie { font-size:11px; font-weight:600; margin-right:6px; color:var(--acc); }
-  pre { white-space:pre-wrap; font-size:12px; }
+  /* Alleen opmaak van deze pagina; kleuren, knoppen, velden, chips en rijen komen uit ../thema.css. */
+  * { box-sizing:border-box; }
+  body { margin:0; font-size:15px; line-height:1.55; overflow-wrap:break-word; -webkit-font-smoothing:antialiased; }
+  main { max-width:832px; padding:24px 16px 64px; }
+  h2 { margin:0 0 12px; font-size:18px; font-weight:500; }
+  b { font-weight:500; }
+  .terug { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-bottom:24px; }
+  .btn.sm, details.uitleg>summary { min-height:36px; }
+  .kop { margin-bottom:12px; }
+  section { margin-top:40px; padding-top:24px; border-top:1px solid var(--line); }
+  .mute { color:var(--muted); font-size:13px; }
+  div.rij { display:flex; gap:8px 12px; flex-wrap:wrap; align-items:center; }
+  label { display:inline-flex; align-items:center; gap:8px; min-width:0; max-width:100%; color:var(--muted); }
+  select.veld, input.veld { max-width:100%; }
+  select.veld { min-width:12rem; }
+  textarea.veld { width:100%; min-height:260px; margin-top:8px; font:12px/1.5 var(--mono); }
+  .pve { display:flex; flex-wrap:wrap; gap:0 16px; margin-top:8px; }
+  .pve a { display:inline-flex; align-items:center; min-height:36px; font-size:13px; }
+  #voortgang:empty, #samenvatting:empty { display:none; }
+  #samenvatting { margin-bottom:12px; }
+  #suggesties, #wet { margin-top:12px; }
+  #suggesties:empty::after, #boom:empty::after, #wet:empty::after { content:"Nog geen analyse."; color:var(--muted); font-size:13px; }
+  /* lange lijsten scrollen in hun eigen vlak */
+  #suggesties.rijen, #boom { max-height:640px; overflow:auto; }
+  #suggesties summary:focus-visible, #boom summary:focus-visible { outline-offset:-2px; }
+  details.kaart.rij>summary { font-weight:400; }
+  details.kaart .rij-b>* { margin:0 0 10px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .knoppen { display:flex; flex-wrap:wrap; gap:8px; }
+  .ok { color:var(--aink); } .bad { color:var(--badt); } .warn { color:var(--warnt); }
+  blockquote { padding:2px 0 2px 14px; border-left:2px solid var(--line2); color:var(--muted); font-size:13px; }
+  ul.boom { list-style:none; margin:0; padding-left:0; }
+  ul.boom ul.boom { padding-left:18px; }
+  ul.boom li { padding:2px 0; }
+  ul.boom summary { cursor:pointer; min-height:36px; padding:6px 0; }
+  .wie { margin-right:8px; color:var(--muted); font-size:12px; font-weight:500; }
 </style>
 </head>
 <body>
-<main>
-  <h1>Ons systeem: testpagina <a href="../" style="font-size:14px;font-weight:400;margin-left:12px">Routekaart</a> <a href="../#prototype" style="font-size:14px;font-weight:400;margin-left:12px">Prototype bronnen-eerst</a></h1>
-  <p class="mute">Minimale pagina om de API te proberen. Let op: deze API draait de catalogus-eerst-pijplijn (<code>analyse.js</code>), die wordt uitgefaseerd. De echte interface bouwt de site in <code>/</code>. Contract: <code>systeem/CONTRACT.md</code>.</p>
+<main class="kolom">
+  <nav class="terug" aria-label="Terug naar de hoofdpagina"><a class="btn sm" href="../">Routekaart</a><a class="btn sm" href="../#prototype">Prototype bronnen-eerst</a></nav>
+  <div class="kop">
+    <h1>API-testpagina</h1>
+    <p>Probeer de API met een democasus.</p>
+  </div>
+  <details class="uitleg">
+    <summary>Over deze pagina</summary>
+    <div class="uitleg-b">Minimale pagina om de API te proberen. Let op: deze API draait de catalogus-eerst-pijplijn (<code>analyse.js</code>), die wordt uitgefaseerd. De echte interface bouwt de site in <code>/</code>. Contract: <code>systeem/CONTRACT.md</code>.</div>
+  </details>
   <div id="status" class="mute">Status laden…</div>
 
-  <h2>1. Invoer (SEAL + FUNC)</h2>
-  <div class="rij"><label>Casus <select id="casus"></select></label><button id="analyseer" class="primair">Analyseer</button><button id="ai">Volgende AI-stap</button><span id="voortgang" class="mute"></span></div>
-  <p><textarea id="invoer" spellcheck="false"></textarea></p>
+  <section>
+    <h2>1. Invoer (SEAL + FUNC)</h2>
+    <div class="rij"><label>Casus <select id="casus" class="veld pil"></select></label><button type="button" id="analyseer" class="btn prim">Analyseer</button><button type="button" id="ai" class="btn">Volgende AI-stap</button><span id="voortgang" class="mute"></span></div>
+    <details class="uitleg">
+      <summary>Invoer bekijken of aanpassen</summary>
+      <textarea id="invoer" class="veld" spellcheck="false" aria-label="Invoer als JSON"></textarea>
+    </details>
+  </section>
 
-  <h2>2. Suggesties</h2>
-  <div class="rij mute" id="samenvatting"></div>
-  <div class="rij"><label>Naam ambtenaar <input id="door" value="Test-ambtenaar"></label>
-    <a id="pve-md" href="#">PvE (md)</a> · <a id="pve-csv" href="#">conformiteitenlijst (csv)</a> · <a id="pve-doc" href="#">PvE (Word)</a> · <a id="pve-json" href="#">JSON</a></div>
-  <div id="suggesties"></div>
+  <section>
+    <h2>2. Suggesties</h2>
+    <div class="mute" id="samenvatting"></div>
+    <label>Naam ambtenaar <input id="door" class="veld pil" value="Test-ambtenaar"></label>
+    <div class="pve"><a id="pve-md" href="#">PvE (md)</a><a id="pve-csv" href="#">conformiteitenlijst (csv)</a><a id="pve-doc" href="#">PvE (Word)</a><a id="pve-json" href="#">JSON</a></div>
+    <div id="suggesties"></div>
+  </section>
 
-  <h2>3. Redeneerboom</h2>
-  <div id="boom"></div>
+  <section>
+    <h2>3. Redeneerboom</h2>
+    <div id="boom"></div>
+  </section>
 
-  <h2>4. WET</h2>
-  <div id="wet"></div>
+  <section>
+    <h2>4. WET</h2>
+    <div id="wet"></div>
+  </section>
 </main>
 <script>
 const $ = (s) => document.querySelector(s);
@@ -74,21 +115,28 @@ function toon() {
   $('#samenvatting').textContent = Object.entries(s).map(([k, v]) => `${k}: ${v}`).join(' · ');
   for (const f of ['md', 'csv', 'doc', 'json']) $('#pve-' + f).href = `/api/analyses/${analyse.id}/pve?formaat=${f}`;
   const lijst = [...analyse.suggesties].sort((a, b) => (a.volgorde ?? 0) - (b.volgorde ?? 0));
+  // open rijen blijven open als de lijst na een oordeel opnieuw wordt getekend
+  const open = new Set([...document.querySelectorAll('#suggesties details[open]')].map((d) => d.dataset.id));
   $('#suggesties').innerHTML = lijst.map((x) => {
     const b = x.bron, st = x.beoordeling.status;
-    return `<div class="kaart" data-id="${esc(x.id)}">
-      <div><span class="chip">${esc(x.catalogus)}</span>${x.stroom === 'ai' ? '<span class="chip warn">AI-voorstel</span>' : ''}<span class="chip">${esc(x.soort)}</span><span class="chip ${st === 'correct' ? 'ok' : st === 'incorrect' ? 'bad' : ''}">${esc(st)}</span> <b>${esc(x.titel)}</b></div>
+    return `<details class="kaart rij" data-id="${esc(x.id)}"${open.has(String(x.id)) ? ' open' : ''}>
+      <summary><span class="rij-t">${esc(x.titel)}</span><span class="rij-m">${esc(x.soort)}</span><span class="rij-m ${st === 'correct' ? 'ok' : st === 'incorrect' ? 'bad' : ''}">${esc(st)}</span></summary>
+      <div class="rij-b">
+      <div class="chips"><span class="chip">${esc(x.catalogus)}</span>${x.stroom === 'ai' ? '<span class="chip acc">AI-voorstel</span>' : ''}<span class="chip">${esc(x.soort)}</span><span class="chip ${st === 'correct' ? 'acc' : st === 'incorrect' ? 'bad' : ''}">${esc(st)}</span></div>
       <div>${esc(x.tekst)}</div>
       <div class="mute">Reden: ${esc(x.reden)}${x.bewijs ? ` · Bewijs: ${esc(x.bewijs.wat)} (sterkte ${x.bewijs.sterkte}, ${esc(x.bewijs.moment)})` : ''}</div>
       ${b && b.citaat ? `<blockquote>"${esc(b.citaat)}"<br>— ${esc(b.titel || b.bronId)}, ${esc(b.plaats || '')} · <b>${esc(b.verificatie)}</b> (${esc(b.gevondenDoor)})</blockquote>` : `<div class="mute warn">Bron: ${esc(b ? b.verificatie : 'geen')}${x.bronHint ? ' · hint: ' + esc(x.bronHint) : ''}</div>`}
       ${x.uitleg ? `<div class="mute">Uitleg (Chat-LLM): ${esc(x.uitleg)}</div>` : ''}
       ${x.controles && x.controles.length ? `<div class="warn">${x.controles.map((c) => esc(c.code + ': ' + c.tekst + ' (' + c.wet + ')')).join('<br>')}</div>` : ''}
       ${x.signalen && x.signalen.bron === 'metis' ? `<div class="mute">Metis: relevantie ${x.signalen.relevantie}, bron steunt ${x.signalen.bronSteunt}${x.signalen.vlaggen.map((v) => ' · ' + v.code + ' ' + v.kans).join('')}</div>` : ''}
-      <div class="rij"><button data-a="correct">Correct</button><button data-a="incorrect">Incorrect</button><button data-a="aanpassen">Aanpassen</button><button data-a="opnieuw">Opnieuw analyseren</button></div>
-    </div>`;
+      <div class="knoppen"><button type="button" class="btn sm" data-a="correct">Correct</button><button type="button" class="btn sm" data-a="incorrect">Incorrect</button><button type="button" class="btn sm" data-a="aanpassen">Aanpassen</button><button type="button" class="btn sm" data-a="opnieuw">Opnieuw analyseren</button></div>
+      </div>
+    </details>`;
   }).join('');
+  $('#suggesties').classList.toggle('rijen', lijst.length > 0);
   $('#boom').innerHTML = `<ul class="boom">${knoop(analyse.boom, 0)}</ul>`;
-  $('#wet').innerHTML = analyse.wet.map((w) => `<div class="kaart"><span class="chip">${esc(w.groep)}</span><b>${esc(w.titel)}</b>: ${esc(w.uitkomst)}<blockquote>"${esc(w.bron && w.bron.citaat)}" — ${esc(w.bron && w.bron.plaats)}</blockquote></div>`).join('');
+  $('#wet').innerHTML = analyse.wet.map((w) => `<details class="rij"><summary><span class="rij-t">${esc(w.titel)}</span><span class="rij-m">${esc(w.groep)}</span></summary><div class="rij-b">${esc(w.uitkomst)}<blockquote>"${esc(w.bron && w.bron.citaat)}" — ${esc(w.bron && w.bron.plaats)}</blockquote></div></details>`).join('');
+  $('#wet').classList.toggle('rijen', analyse.wet.length > 0);
 }
 function knoop(k, d) {
   const kop = `${k.wie ? `<span class="wie">${esc(k.wie)}</span>` : ''}${esc(k.label)}${k.detail ? ` <span class="mute">${esc(k.detail)}</span>` : ''}`;
