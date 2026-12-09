@@ -382,7 +382,7 @@
       zorgSplits(state, false);
       var d = haalIndeling(state);
       var sm = d.sm || { totaal: kolommenVan(state).length, perNiveau: {}, hoogste: null, nietOpHoogste: 0, contracten: 0 };
-      var h = splitsHtml(state);
+      var h = (CS.tenderNiveau ? CS.tenderNiveau.html(state) : '') + splitsHtml(state);
       var buitenN = lijstVan(CS.sjabloon && CS.sjabloon.buitenKolommen ? CS.sjabloon.buitenKolommen(state) : []).length;
       if (buitenN) { h += '<p>' + esc(aantalTekst(buitenN, 'gegeven blijft', 'gegevens blijven') + ' buiten de uitbesteding. Uw organisatie bewaart ' + (buitenN === 1 ? 'dit' : 'deze') + ' zelf.') + '</p>'; }
       var uitg = uitgangspuntenHtml(state);
@@ -700,6 +700,7 @@
       try { if (CS.geheugen && typeof CS.geheugen.bewaarTender === 'function') { CS.geheugen.bewaarTender(state); } } catch (eg) { /* defensief */ }
       var buiten = lijstVan(aanwezig && CS.sjabloon.buitenKolommen ? CS.sjabloon.buitenKolommen(state) : []);
       var h = '<div id="resultaat-melding" aria-live="polite"></div>';
+      if (CS.tenderNiveau) { h += CS.tenderNiveau.html(state, { kort: true }); }
       if (n && aanwezig) {
         h += '<div class="melding melding--succes"><p>Wij hebben ' + n + ' ' +
           (n === 1 ? 'contractsjabloon' : 'contractsjablonen') + ' voor u gemaakt.</p></div>';

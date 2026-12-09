@@ -85,3 +85,19 @@ table.tabel td:nth-child(2), table.tabel th:nth-child(2) { min-width: 10rem; ove
 table.tabel--onb th, table.tabel--onb td { min-width: 0; padding: var(--r1) .5rem; overflow-wrap: normal; word-break: normal; }
 table.tabel--onb tbody th { min-width: 7rem; }
 table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 0; }
+
+/* SEAL-niveau voor de hele tender (matrix K x D, js/tenderniveau.js) */
+.tn-blok{display:flex;gap:24px;align-items:center;background:#eef3f8;border-left:6px solid #154273;padding:20px 24px;margin:0 0 16px}
+.tn-getal{flex:none;width:104px;height:104px;border-radius:50%;background:#154273;color:#fff;font-size:48px;font-weight:bold;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.tn-getal small{font-size:13px;letter-spacing:2px;margin-bottom:4px}
+.tn-kop{font-size:1.4rem;margin:0 0 6px;color:#154273}
+.tn-tekst p{margin:0 0 4px}.tn-assen{color:#555;font-size:.9rem}
+.tn-sub{margin:16px 0 4px;font-size:1.1rem}
+.tn-klein{color:#555;font-size:.875rem}
+.tn-details{margin:8px 0 24px}
+.tn-matrix{border-collapse:collapse;margin:12px 0;font-size:.875rem;width:100%}
+.tn-matrix caption{text-align:left;color:#555;margin-bottom:6px}
+.tn-matrix th,.tn-matrix td{border:1px solid #ccc;padding:6px 8px;text-align:center}
+.tn-matrix th{background:#f3f3f3;font-weight:normal}
+.tn-matrix td.hier{background:#154273;color:#fff;font-weight:bold}
+@media (max-width:600px){.tn-blok{flex-direction:column;align-items:flex-start}.tn-matrix{font-size:.75rem}}
