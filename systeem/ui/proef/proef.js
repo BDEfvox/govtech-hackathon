@@ -541,7 +541,7 @@ ${g.afgewezenDoorCode ? `<p class="pf-fout">Door code afgewezen: ${E(g.afgewezen
 </div><div>
 ${bron}
 <div class="sh4">Controles</div>${wieChip('code')}${controleHtml(g.controles)}
-<div class="sh4">Zekerheid volgens regel</div><p>${wieChip('regel')} <b>${E(g.zekerheid)}%</b> volgens regel ${zekBalk(g.zekerheid)}</p><p class="pf-klein">${E(g.zekerheidRegel ?? '')}. Dit is geen gekalibreerde kans.</p>
+<div class="sh4">Zekerheid volgens regel</div><p>${wieChip('regel')} <b>${E(g.zekerheid)}%</b> volgens regel ${zekBalk(g.zekerheid)}</p><p class="pf-klein">${g.zekerheidRegel ? `${E(g.zekerheidRegel.replace(/\.\s*$/, ''))}. ` : ''}Dit is geen gekalibreerde kans.</p>
 ${metisBlok(g)}
 </div></div>
 ${dataActNoot(g)}
