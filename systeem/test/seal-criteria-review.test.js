@@ -62,6 +62,9 @@ test('M1: 5.5.2 is nooit knock-out (waar de capaciteit zit), net als 5.4.2', () 
 test('M2: toegang op afstand van buiten de EU: 5.2.1 gaat voor, 5.4.2 geeft alleen punten', () => {
   for (const n of [3, 4]) assert.match(eis(n, 'dictu-5.2.1').koppeling.keuze, /5\.2\.1 niveau 4 .* is dan de knock-out en gaat voor/);
   assert.ok(eis(3, 'dictu-5.4.2').waarschuwingen.some((w) => /5\.4\.2 \(personeel\) geeft alleen punten/.test(w)));
+  // Op SEAL-2 is het minimum van 5.2.1 niveau 3: de zin bij 5.4.2 zegt dat het alleen geldt waar niveau 4 het minimum is.
+  assert.ok(eis(2, 'dictu-5.4.2').waarschuwingen.some((w) => /waar 5\.2\.1 niveau 4 het minimum is \(SEAL-3 en 4\)/.test(w)));
+  assert.equal(eis(2, 'dictu-5.2.1').minimumNiveau, 3);
 });
 
 test('M5/M6: 5.4.2 per team; neutrale auditor bij 5.4.3 en 5.5.1 niveau 4', () => {
