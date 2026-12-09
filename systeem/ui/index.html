@@ -1259,8 +1259,8 @@ function viewRef(){
 /* Elk vak is een stap. ⊕ klapt de onderdelen uit op hun plek; een klik op een vak klapt de uitleg uit in het diagram.
    g:`l` = later (na de hackathon) en wordt getekend. Een vak zonder "later" zit in de demo van do 10 dec.
    st = stand op 9 dec: g gebouwd, a in aanbouw voor de demo, l later. Onderdeel: [[regels], `l`|`d`, uitleg, wie]. */
-const WHO={s:[`Script (onze code)`,``],r:[`Vaste regel`,`ok`],c:[`GreenPT-chatmodel`,`acc`],m:[`Metis (signaal)`,`mt`],o:[`Teamgenoot (Octavian)`,`warn`],h:[`Team / jurist`,`bd`],i:[`Inkoper`,``],a:[`Ambtenaar`,`bd`]};
-const DOTC={s:`s`,r:`s`,o:`s`,c:`c`,m:`m`,h:`p`,i:`p`,a:`p`};
+const WHO={s:[`Script (onze code)`,``],r:[`Vaste regel`,`ok`],c:[`GreenPT-chatmodel`,`acc`],m:[`Metis (signaal)`,`mt`],o:[`Teamgenoot (Octavian)`,`warn`],h:[`Team / jurist`,`bd`],t:[`Team`,`bd`],i:[`Inkoper`,``],a:[`Ambtenaar`,`bd`]};
+const DOTC={s:`s`,r:`s`,o:`s`,c:`c`,m:`m`,h:`p`,t:`p`,i:`p`,a:`p`};
 const whoDots=w=>[...new Set([...w].map(x=>DOTC[x]))];
 const whoChips=w=>[...new Set([...w])].map(x=>chip(WHO[x][0],WHO[x][1])).join('');
 const STAT={g:[`gebouwd`,`ok`],a:[`in aanbouw voor de demo van do 10 dec`,`warn`],l:[`later: na de hackathon`,``]};
@@ -1275,8 +1275,8 @@ const VAK={
   io:`Bestuurslaag, waarde en scope → de regels die gelden, met bron.`,
   now:`Gebouwd (systeem/src/wet.js): 16 mogelijke regels in drie groepen; per casus geldt een deel (in de Hilversum-opname 13).`,
   lim:[`Met de hand geschreven door het team, niet door een jurist getoetst.`,`Geen regelkaarten en geen goedkeuringsstap: die komen later (vak Regelkaarten, baan Mens beslist).`,`Toegankelijkheid (EN 301 549) zit er nog niet in.`]},
- b_corpus:{t:[`Bronnencorpus`],w:[`18 openbare bronnen`],st:`g`,who:`sh`,ons:1,
-  k:[[[`Vaste lijst`,`14 wet/norm + 4`],`d`,`14 wet- en normbronnen: EU Cloud Sovereignty Framework en de implementation guidance, VNG-handreiking cloud, GIBIT 2025, BIO2, ARVODI-2025, ARBIT-2022 (alleen het besluit), Aanbestedingswet 2012, Gids Proportionaliteit, AVG, Data Act, rijkscloudbeleid 2026, Forum Standaardisatie en het DICTU-toetsingsinstrument soevereiniteit. Plus 4 documenten uit eerdere aanbestedingen (vak Precedenten). De lijst staat in systeem/bronnen/bronnen.json; het team kiest welke bronnen erin komen.`,`h`],
+ b_corpus:{t:[`Bronnencorpus`],w:[`18 openbare bronnen`],st:`g`,who:`st`,ons:1,
+  k:[[[`Vaste lijst`,`14 wet/norm + 4`],`d`,`14 wet- en normbronnen: EU Cloud Sovereignty Framework en de implementation guidance, VNG-handreiking cloud, GIBIT 2025, BIO2, ARVODI-2025, ARBIT-2022 (alleen het besluit), Aanbestedingswet 2012, Gids Proportionaliteit, AVG, Data Act, rijkscloudbeleid 2026, Forum Standaardisatie en het DICTU-toetsingsinstrument soevereiniteit. Plus 4 documenten uit eerdere aanbestedingen (vak Precedenten). De lijst staat in systeem/bronnen/bronnen.json; het team kiest welke bronnen erin komen.`,`t`],
      [[`Ophalen`,`sha256 + datum`],`d`,`scripts/bouw-bronnen.mjs downloadt elke bron en legt de sha256-hash en de ophaaldatum vast. Verandert de hash, dan is het bestand veranderd.`,`s`],
      [[`pdftotext →`,`2.907 passages`],`d`,`pdftotext zet elke pdf om in tekst; het script knipt die in 2.907 passages, elk met een vindplaats. Geen taalmodel raakt de tekst aan.`,`s`],
      [[`BM25-index`],`d`,`Een BM25-zoekindex over alle passages (systeem/data/corpus.json). Zoeken op betekenis (embeddings) is niet gebouwd.`,`s`],
@@ -1324,7 +1324,7 @@ const VAK={
   what:`Wat de inkoper aanlevert. Het SEAL-niveau hoort daar niet bij: dat bepalen vaste regels (volgende vak).`,
   io:`Invoer van de inkoper → de casus waarop alle volgende stappen draaien.`,
   now:`In aanbouw. In de demo is de invoer de vaste casus "zaaksysteem als SaaS" (systeem/data/selectie-zaaksysteem-saas.json), afgespeeld uit een opname.`,lim:[]},
- s1:{t:[`Niveau`],w:[`aanname met herkomst`],st:`g`,who:`r`,ons:1,
+ s1:{t:[`Niveau`],w:[`aanname met herkomst`],st:`a`,who:`r`,ons:1,
   k:[[[`Aanname casus:`,`SEAL-3`],`d`,`Demo: SEAL-3 voor alle acht SOV-doelen, met als herkomst "aanname van het team (voorbeeldcasus)". Op main bepaalt nog geen formule het niveau.`,`r`],
      [[`Afwijken met`,`reden`],`l`,`De inkoper mag afwijken, alleen met een reden en nooit onder de wettelijke ondergrens; elke afwijking wordt gelogd.`,`i`],
      [[`Formule v3:`,`profiel per SOV-doel`],`l`,`Zodra PR 16 op main staat, vult Octavians formule v3 het profiel: per SOV-doel een niveau en een vorm (minimumeis of gunningscriterium).`,`o`]],

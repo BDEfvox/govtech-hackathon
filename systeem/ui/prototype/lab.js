@@ -125,7 +125,7 @@ function toonInvoer() {
         h('div', null, h('h4', null, 'Herkomst van het SEAL-niveau'), label('niet meegestuurd', 'bad'), h('p', { class: 'klein' }, bm.sealHerkomst))),
       h('h4', { class: 'tussen' }, `Eerdere aanbestedingen: uitgesloten als bron (${bm.uitgesloten.length})`),
       h('ul', { class: 'lijst' }, bm.uitgesloten.map((u) => h('li', null, u.titel, ' ', h('span', { class: 'zacht klein' }, `(${u.id})`)))),
-      h('p', { class: 'klein' }, 'Reden: een eerdere aanbesteding is geen bron. Later gebruiken we ze als antwoordsleutel om te meten wat we missen.'),
+      h('p', { class: 'klein' }, 'In deze run waren eerdere aanbestedingen uitgesloten als bron. In de meetbaar-stroom tellen ze wel als precedent: nooit als bron voor zichzelf, en met een plafond op de zekerheid.'),
       h('div', { class: `controle-lijn ${bm.schoon ? 'ok' : 'bad'}`, role: 'status' },
         h('strong', null, bm.schoon ? 'Gecontroleerd: ' : 'Let op: '),
         bm.schoon
