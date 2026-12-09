@@ -129,6 +129,7 @@ mark.pf-m-open{background:transparent;outline:1.5px dashed var(--warn);outline-o
 .pf-pve>li{padding:16px 0;border-top:1px solid var(--line);display:grid;gap:8px;min-width:0}
 .pf-ph{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
 .pf-leden{margin:0;padding-left:22px;display:grid;gap:4px;line-height:1.6}
+.pf-sealpve{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:minmax(0,1fr)}
 
 /* redeneerboom */
 .pf-boom{list-style:none;margin:0;padding:0 0 0 14px;border-left:1px solid var(--line)}

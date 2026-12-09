@@ -562,3 +562,8 @@ test('lokale server (npm run ui): serveert ui/ en kern/, nooit node/, worker/ of
     assert.ok(b === null || (b.startsWith(ui + path.sep) && !b.includes(`${path.sep}.env`)), `${slecht} → ${b}`);
   }
 });
+
+test('PvE: de SEAL-eisen van een doel in minimumeisen en gunningscriteria; een leeg deel blijft staan', () => {
+  const delen = P.pveSealDelen([{ id: 'a', vorm: 'gunningscriterium' }, { id: 'b', vorm: 'gunningscriterium' }]);
+  assert.deepEqual(delen.map((d) => [d.titel, d.eisen.map((e) => e.id)]), [['Minimumeisen (knock-out)', []], ['Gunningscriteria', ['a', 'b']]]);
+});

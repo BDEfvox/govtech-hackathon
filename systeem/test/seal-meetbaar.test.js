@@ -8,6 +8,7 @@ import { maakApi } from '../src/api.js';
 import * as bronnen from '../src/bronnen.js';
 import { maakMockProvider } from '../src/ai/provider.js';
 import { maakMeetbaarPve, meetbaarPve, wijzigProfiel } from '../src/meetbaar.js';
+import { exporteerPve, heeftScorendeNiveaus } from '../src/meetbaar-pve.js';
 import { maakSealEisen, SOV_DOELEN } from '../src/seal-eisen.js';
 import { sealEisenVoor, GEEN_PROFIEL } from '../src/seal-meetbaar.js';
 
@@ -70,8 +71,42 @@ test('PvE Markdown: per doel vorm, tekst, toets, bewijs, moment en citaten; of w
     for (const stuk of [e.tekst, e.toets, e.bewijs.tekst, e.moment, `**Vorm:** ${e.vorm}`]) assert.ok(md.includes(stuk), `${e.id}: ${stuk}`);
     for (const b of e.bronnen) assert.ok(md.includes(`“${b.citaat.replace(/\s+/g, ' ').trim()}”`), `${e.id}: ${b.rol}`);
   }
-  // Alleen voor de ambtenaar, niet voor inschrijvers
-  for (const e of uitkomst.eisen) for (const intern of [e.zekerheid.regel, e.koppeling.waarom, ...e.waarschuwingen]) assert.ok(!md.includes(intern), `${e.id}: ${intern}`);
+  // De koppeling blijft buiten de Markdown (JSON en pagina)
+  for (const e of uitkomst.eisen) assert.ok(!md.includes(e.koppeling.waarom), e.id);
+});
+
+/** Het stuk van het hoofdstuk van `kop` tot de volgende kop van hetzelfde of een hoger niveau. */
+function stuk(md, kop) {
+  const start = md.indexOf(`\n${kop}`);
+  assert.notEqual(start, -1, kop);
+  const diepte = kop.match(/^#+/)[0].length;
+  const rest = md.slice(start + 1);
+  const eind = rest.slice(1).search(new RegExp(`\\n#{1,${diepte}} `));
+  return eind === -1 ? rest : rest.slice(0, eind + 1);
+}
+
+test('PvE Markdown voor de inkoper: label, vaste regels, zekerheid, waarschuwingen en niet gevraagd', () => {
+  for (const casus of ['zaaksysteem-saas', 'bag-purmerend']) {
+    const m = lees(`ui/proef/meetbaar-${casus}.json`).meetbaar;
+    const md = hoofdstuk(meetbaarPve(m, 'md').inhoud);
+    const u = motor(m);
+    assert.match(md, /Concept, nog goed te keuren/);
+    for (const r of Object.values(u.regels)) assert.ok(md.indexOf(`- ${r}`) > 0 && md.indexOf(`- ${r}`) < md.indexOf('### SOV-1'), r);
+    for (const e of u.eisen) assert.ok(md.indexOf(`- ${e.zekerheid.waarde}%: ${e.zekerheid.regel}`) < md.indexOf('### SOV-1'), e.id);
+    for (const d of u.doelen) {
+      const deel = stuk(md, `### ${d.sov} `);
+      for (const x of d.nietGevraagd) assert.ok(stuk(deel, '#### Niet gevraagd').includes(`- ${x.titel}: ${x.reden}`), x.titel);
+      const eisen = u.eisen.filter((e) => e.sov === d.sov);
+      if (!eisen.length) continue;
+      for (const e of eisen) {
+        const vak = stuk(deel, e.vorm === 'minimumeis' ? '#### Minimumeisen (knock-out)' : '#### Gunningscriteria');
+        const tekst = stuk(vak, `##### ${[e.criterium.nummer, e.criterium.titel].filter(Boolean).join(' ')} (`);
+        assert.ok(tekst.includes(e.tekst), e.id);
+        assert.ok(tekst.includes(`**Zekerheid volgens regel:** ${e.zekerheid.waarde}%`), e.id);
+        for (const w of e.waarschuwingen) assert.ok(tekst.includes(w.replace(/\s+/g, ' ').trim()), `${e.id}: ${w}`);
+      }
+    }
+  }
 });
 
 test('PvE Markdown: een gunningscriterium krijgt zijn schaal en het streefniveau staat erbij', () => {
@@ -79,7 +114,96 @@ test('PvE Markdown: een gunningscriterium krijgt zijn schaal en het streefniveau
   const eis = motor(m).eisen.find((e) => e.vorm === 'gunningscriterium');
   const md = hoofdstuk(meetbaarPve(m, 'md').inhoud);
   assert.match(md, /SEAL-1 \(streef SEAL-3\)/);
-  for (const s of eis.schaal) assert.ok(md.includes(`niveau ${s.niveau}, ${s.naam}: ${s.status}`), s.naam);
+  assert.match(md, /\| Niveau \| Omschrijving \|( Punten \|)? Status \|( Bewijs \|)?/);
+  for (const s of eis.schaal) {
+    const rij = md.split('\n').some((r) => r.startsWith(`| ${s.niveau} | ${s.naam} |`) && r.includes(`| ${s.status} |`));
+    assert.ok(rij, s.naam);
+  }
+});
+
+/** Een PvE-model met één gunningscriterium en alle optionele velden van de motor; `kaal` haalt ze weg. */
+function namaak({ kaal = false } = {}) {
+  const model = maakMeetbaarPve(ZAAK);
+  const bewijs = { tekst: 'Namaakbewijs', sterkte: 3, sterkteNaam: 'document (architectuur, register of plan)' };
+  const doel = model.sealEisen.doelen[0];
+  const eis = {
+    ...model.sealEisen.eisen.find((e) => e.id === doel.eisIds[0]),
+    vorm: 'gunningscriterium',
+    bewijs,
+    waarschuwingen: ['Namaakwaarschuwing'],
+    schaal: [
+      { niveau: 1, naam: 'laag | smal', status: 'geen punten (sluit niet uit)', citaten: [], bewijs: null, punten: null },
+      { niveau: 2, naam: 'midden', status: 'punten in de gunning', citaten: ['eerste zin', 'tweede\nzin'], bewijs, punten: 1 },
+      { niveau: 3, naam: 'hoog', status: 'punten in de gunning', citaten: [], bewijs: { tekst: 'Zwaarder bewijs', sterkte: 5, sterkteNaam: 'onafhankelijke audit of certificaat' }, punten: 2 },
+    ],
+  };
+  if (kaal) eis.schaal = eis.schaal.map(({ niveau, naam, status }) => ({ niveau, naam, status }));
+  delete doel.weging;
+  delete doel.csfCelOnvolledig;
+  if (!kaal) {
+    doel.weging = { waarde: 15, citaat: 'SOV-1 Strategic Sovereignty 15%', bronId: 'eu-csf-2025' };
+    doel.csfCelOnvolledig = [{ tekst: 'Namaakcel.', bronId: 'eu-csf-guidance', label: 'tekst uit de opmaak, niet automatisch gecontroleerd' }];
+  }
+  doel.eisIds = [eis.id];
+  model.sealEisen.doelen = [doel];
+  model.sealEisen.eisen = [eis];
+  return model;
+}
+
+test('PvE: punten, citaten en bewijs per niveau, weging en onvolledige CSF-tekst als de motor ze levert', () => {
+  const model = namaak();
+  const md = hoofdstuk(exporteerPve(model, 'md').inhoud);
+  assert.ok(md.includes('| Niveau | Omschrijving | Punten | Status | Bewijs |'));
+  assert.ok(md.includes('| 1 | laag \\| smal | – | geen punten (sluit niet uit) | – |'));
+  assert.ok(md.includes('- niveau 2: “eerste zin” … “tweede zin”'));
+  assert.ok(md.includes('Weging in de score volgens het CSF: 15% (EU Cloud Sovereignty Framework: “SOV-1 Strategic Sovereignty 15%”)'));
+  assert.ok(md.includes('tekst uit de opmaak, niet automatisch gecontroleerd (CSF-implementatiegids): “Namaakcel.”'));
+  assert.ok(md.includes('Geen bij dit doel.'), 'een leeg deel blijft zichtbaar');
+  assert.deepEqual(JSON.parse(exporteerPve(model, 'json').inhoud).sealEisen, JSON.parse(JSON.stringify(model.sealEisen)));
+
+});
+
+test('PvE Markdown: bij elke eis met scorende niveaus punten, bewijs, citaat en open plekken per niveau', () => {
+  for (const vorm of ['gunningscriterium', 'minimumeis']) {
+    const model = namaak();
+    const eis = model.sealEisen.eisen[0];
+    eis.vorm = vorm;
+    if (vorm === 'minimumeis') Object.assign(eis.schaal[0], { status: 'onder het minimum: uitsluiting' }), Object.assign(eis.schaal[1], { status: 'minimum', punten: 0 }), Object.assign(eis.schaal[2], { status: 'boven het minimum: telt in de gunning', punten: 1 });
+    eis.schaal[2].citaten = ['derde zin'];
+    eis.schaal[2].openPlekken = [{ label: 'termijn van continuïteit' }];
+    const md = hoofdstuk(exporteerPve(model, 'md').inhoud);
+    for (const s of eis.schaal) {
+      const b = s.bewijs ? `${s.bewijs.tekst} (sterkte ${s.bewijs.sterkte} van 5: ${s.bewijs.sterkteNaam})` : '–';
+      assert.ok(md.includes(`| ${s.punten ?? '–'} | ${s.status} | ${b} |`), `${vorm} niveau ${s.niveau}`);
+    }
+    assert.ok(md.includes('- niveau 3: “derde zin”'), vorm);
+    assert.ok(md.includes('- niveau 3: termijn van continuïteit'), vorm);
+  }
+});
+
+test('PvE Markdown: de echte uitvoer toont de schaal bij elke eis met scorende niveaus', () => {
+  for (const casus of ['zaaksysteem-saas', 'bag-purmerend']) {
+    const m = lees(`ui/proef/meetbaar-${casus}.json`).meetbaar;
+    const md = hoofdstuk(meetbaarPve(m, 'md').inhoud);
+    for (const e of motor(m).eisen.filter(heeftScorendeNiveaus)) {
+      const vak = stuk(stuk(md, `### ${e.sov} `), `##### ${[e.criterium.nummer, e.criterium.titel].filter(Boolean).join(' ')} (`);
+      for (const s of e.schaal) {
+        const rij = vak.split('\n').find((r) => r.startsWith(`| ${s.niveau} | `));
+        assert.ok(rij?.includes(` ${s.status} |`), `${e.id} niveau ${s.niveau}`);
+        if (s.punten !== undefined) assert.ok(rij.includes(`| ${s.punten ?? '–'} | ${s.status}`), `${e.id} niveau ${s.niveau}: punten`);
+        if (s.bewijs) assert.ok(rij.includes(`${s.bewijs.tekst.replace(/\|/g, '\\|')} (sterkte ${s.bewijs.sterkte} van 5`), `${e.id} niveau ${s.niveau}: bewijs`);
+      }
+    }
+  }
+});
+
+test('PvE: zonder de optionele velden geen kolom, lijst of regel ervoor', () => {
+  const model = namaak({ kaal: true });
+  const md = hoofdstuk(exporteerPve(model, 'md').inhoud);
+  assert.ok(md.includes('| Niveau | Omschrijving | Status |\n'));
+  for (const weg of ['| Punten |', '| Bewijs |', 'Letterlijke tekst per niveau', 'per niveau:', 'Weging in de score', 'CSF-tabel bij SEAL', 'undefined']) assert.ok(!md.includes(weg), weg);
+  model.sealEisen.eisen[0].vorm = 'minimumeis';
+  assert.ok(!hoofdstuk(exporteerPve(model, 'md').inhoud).includes('| Niveau |'));
 });
 
 test('PvE CSV: ongewijzigd, nog steeds één rij per clausule', () => {
