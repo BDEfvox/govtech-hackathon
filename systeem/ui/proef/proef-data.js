@@ -919,7 +919,8 @@ function vergelijkGrootheden(a, b) {
   };
   return [...new Set([...va.keys(), ...vb.keys()])].map((grootheid) => {
     const [x, y] = [va.get(grootheid), vb.get(grootheid)];
-    const verschil = !y ? 'alleen-a' : !x ? 'alleen-b' : (x.waarde ?? null) === (y.waarde ?? null) ? 'gelijk' : 'anders';
+    // 'zonder-waarde': minstens één van de twee heeft de grootheid wel, maar nog geen waarde.
+    const verschil = !y ? 'alleen-a' : !x ? 'alleen-b' : !x.waarde || !y.waarde ? 'zonder-waarde' : x.waarde === y.waarde ? 'gelijk' : 'anders';
     return {
       grootheid,
       naam: (x ?? y).naam,

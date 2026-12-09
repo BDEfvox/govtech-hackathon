@@ -536,7 +536,7 @@ ${clausuleKaart}
 // Wat verschilt en waarom (alleen als er twee opnames zijn)
 
 const jaNee = (x) => (x === true ? 'ja' : x === false ? 'nee' : null);
-const VERSCHIL_CHIP = { gelijk: ['zelfde waarde', 'ok'], anders: ['andere waarde', 'warn'] };
+const VERSCHIL_CHIP = { gelijk: ['zelfde waarde', 'ok'], anders: ['andere waarde', 'warn'], 'zonder-waarde': ['waarde ontbreekt', ''] };
 
 /** De twee vergeleken casussen, altijd in de volgorde van het register. */
 const paar = () => geladen().slice(0, 2);
@@ -592,7 +592,7 @@ ${profielVergelijkHtml(v, ca, cb)}</div>
 <p class="cs">${v.gedeeld} clausules zijn in beide casussen gekozen. Hieronder de rest, gegroepeerd op de ${wieChip('regel')} waarop de clausule in de andere casus afviel, met de reden.</p>
 <div class="grid2">${alleenHtml(v.alleenA, ca, cb, 'v:a')}${alleenHtml(v.alleenB, cb, ca, 'v:b')}</div></div>
 <div class="card"><div class="ch">Verschil in meetwaarden</div>
-<p class="cs">Per grootheid de waarde, de bron en de zekerheid: ${tel('anders')} met een andere waarde, ${tel('gelijk')} gelijk, ${tel('alleen-a')} alleen in ${E(ca.titel)}, ${tel('alleen-b')} alleen in ${E(cb.titel)}.</p>
+<p class="cs">Per grootheid de waarde, de bron en de zekerheid: ${tel('anders')} met een andere waarde, ${tel('gelijk')} gelijk, ${tel('zonder-waarde')} waar minstens één casus nog geen waarde heeft, ${tel('alleen-a')} alleen in ${E(ca.titel)}, ${tel('alleen-b')} alleen in ${E(cb.titel)}.</p>
 <div class="tw"><table class="st pf-vgl"><thead><tr><th scope="col">Grootheid</th><th scope="col">${E(ca.titel)}</th><th scope="col">${E(cb.titel)}</th><th scope="col">Verschil</th></tr></thead><tbody>${rijen}</tbody></table></div></div></div>`;
 }
 

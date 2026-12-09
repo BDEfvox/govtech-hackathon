@@ -44,6 +44,10 @@ test('vergelijk: per grootheid waarde, bron en zekerheid naast elkaar, met de re
   assert.equal(g.hersteltijd.verschil, 'anders');
   assert.deepEqual([g.hersteltijd.a.waarde, g.hersteltijd.a.bron, g.hersteltijd.a.zekerheid], ['8 uur', 'BIA A, deel 1', 80]);
   assert.equal(g.hersteltijd.b.bron, 'Classificatietoets, vraag B7 (antwoord van de inkoper)');
+  const leeg = structuredClone(B);
+  leeg.meetbaar.voorstellen[0].waarde = null;
+  assert.equal(P.vergelijk(A, leeg).grootheden[0].verschil, 'zonder-waarde');
+  assert.equal(P.vergelijk(leeg, leeg).grootheden[0].verschil, 'zonder-waarde', 'twee keer geen waarde is niet "gelijk"');
   assert.equal(g.meldtermijn.verschil, 'alleen-a');
   assert.equal(g.meldtermijn.b, null);
   assert.deepEqual(g.meldtermijn.waarom.map((w) => [w.id, w.regel]), [['bsn', 'R-DATASOORT']]);
