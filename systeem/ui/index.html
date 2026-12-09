@@ -90,7 +90,7 @@ td details p{color:var(--muted);font-size:13px;margin-top:4px}
 .note{padding:12px 16px;background:var(--tint);border-radius:8px;font-size:14px;margin-top:16px}
 
 /* ---------- herbouwde weergaven: weinig tekst, veel lucht (voorvoegsel ag-) ---------- */
-:is(#v-seal,#v-flow,#v-rules,#v-reference){padding-bottom:64px}
+:is(#v-seal,#v-flow,#v-rules,#v-reference){padding-bottom:64px;overflow-wrap:break-word}
 :is(#v-seal,#v-flow,#v-rules,#v-reference) b{font-weight:500}
 .ag-blok{margin-top:40px}
 .ag-v-uitleg{margin:-16px 0 32px}
@@ -100,11 +100,15 @@ td details p{color:var(--muted);font-size:13px;margin-top:4px}
 /* inhoud van een uitklaprij */
 .ag-b>*+*{margin-top:14px}
 .ag-b p{max-width:68ch;line-height:1.6}
-.ag-noot{color:var(--muted);font-size:14px;line-height:1.55}
+.ag-noot{color:var(--muted);font-size:15px;line-height:1.55}
 .ag-h4{margin:28px 0 4px;font-size:13px;font-weight:500;color:var(--muted)}
 .ag-b>.ag-h4:first-child{margin-top:0}
 .ag-k{font-weight:500}
-.ag-m{display:block;margin-top:2px;color:var(--muted);font-size:14px;line-height:1.5}
+.ag-m{display:block;margin-top:2px;color:var(--muted);font-size:15px;line-height:1.5}
+.ag-ul{margin:0;padding-left:18px}
+.ag-ul li+li{margin-top:4px}
+/* eigen maat voor de icoontjes (IC.*), los van de algemene stijl */
+:is(#v-seal,#v-flow,#v-rules,#v-reference) svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ag-acc{color:var(--aink)}
 q.ag-m{quotes:none}
 /* lijst met haarlijnen */
@@ -136,7 +140,7 @@ q.ag-m{quotes:none}
 /* tweede laag in Naslag: een stille uitklapregel */
 details.ag-sub{border-top:1px solid var(--line)}
 details.ag-sub:first-of-type{border-top:0}
-details.ag-sub>summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 0;cursor:pointer;list-style:none}
+details.ag-sub>summary{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 0;cursor:pointer;list-style:none}
 details.ag-sub>summary::-webkit-details-marker{display:none}
 details.ag-sub>summary::before{content:"";flex:none;width:6px;height:6px;margin:0 2px 0 2px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
 details.ag-sub[open]>summary::before{transform:rotate(45deg)}
@@ -202,7 +206,7 @@ details.ag-sub>summary .rij-t{font-weight:400}
 .ag-feiten li{display:flex;gap:10px;align-items:flex-start}
 .ag-feiten svg{margin-top:3px}
 .ag-paneel{line-height:1.55}
-.ag-paneel .kv dt{font-size:13px}
+.ag-paneel{padding-top:4px}
 .ag-hint{margin-top:40px;text-align:center}
 
 /* Regels: vergrendelpunt kiezen */
@@ -268,6 +272,7 @@ details.ag-sub>summary .rij-t{font-weight:400}
  .ag-tr-d{grid-column:1/-1;order:4}
  .ag-sub-b{padding-left:0}
 }
+@media (prefers-reduced-motion:reduce){.ag-fase,.ag-buis i,.ag-lkb,.ag-tr-b i,details.ag-sub>summary::before{transition:none}}
 
 /* our system: one swimlane chart */
 .sysf{margin:0;padding:24px}
@@ -938,6 +943,8 @@ const agOl=(a,it)=>`<ol class="ag-lijst ag-ol">${a.map(x=>`<li${agIt(it)}>${E(x)
 const agCel=x=>x&&typeof x===`object`?x.h:E(x);
 const agTab=(h,rows,o={})=>`<div class="ag-tw"><table class="ag-tab" style="--ag-min:${o.min||520}px"><thead><tr>${h.map(x=>`<th scope="col">${E(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr${agIt(o.it)}>${r.map(x=>`<td>${agCel(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const agDl=rows=>`<dl class="ag-dl">${rows.map(r=>`<div><dt>${E(r[0])}</dt><dd>${E(r[1])}</dd></div>`).join('')}</dl>`;
+/* zelfde, met een lijst als waarde: één item → tekst, meer → opsomming */
+const agDlA=rows=>`<dl class="ag-dl">${rows.map(r=>`<div><dt>${E(r[0])}</dt><dd>${r[1].length>1?`<ul class="ag-ul">${r[1].map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:E(r[1][0])}</dd></div>`).join('')}</dl>`;
 /* "Label: tekst" → label licht benadrukt */
 const agSplit=s=>{const i=s.indexOf(': ');return i<0?E(s):`<span class="ag-k">${E(s.slice(0,i))}:</span> ${E(s.slice(i+2))}`};
 
@@ -972,7 +979,7 @@ function phaseBody(p,k){
  if(k==='who')return perStation(S,s=>s.who,NODOC);
  if(k==='docs')return perStation(S,s=>s.docs.filter(d=>d!==NODOC),NODOC);
  if(k==='hil')return perStation(S,s=>s.hil.filter(d=>d!==NOHIL),NOHIL.replace(`voor deze stap`,`voor deze fase`));
- return S.map(s=>`${S.length>1?agH4(s.n):''}${kv([[`Artikel of regel`,s.rule],[`Ligt vast`,s.fx],[`Kan nog veranderen`,s.ch],...(s.x||[]).filter(r=>r[0]!==`Waar onze tool instapt`)])}`).join('');
+ return S.map(s=>`${S.length>1?agH4(s.n):''}${agDlA([[`Artikel of regel`,s.rule],[`Ligt vast`,s.fx],[`Kan nog veranderen`,s.ch],...(s.x||[]).filter(r=>r[0]!==`Waar onze tool instapt`)])}`).join('');
 }
 function renderPhase(){
  const card=$('#pcard');
@@ -982,6 +989,8 @@ function renderPhase(){
   +`<ul class="ag-feiten"><li>${IC.doc}<span>${E(p.doc)}</span></li><li>${IC.clock}<span>${E(p.tm)}</span></li>${p.lock?`<li>${IC.lock}<span>Vergrendelpunt: ${E(p.lock)}</span></li>`:''}</ul>`
   +tabsHTML('pt',[[`ov`,`Overzicht`],[`who`,`Wie handelt`],[`docs`,`Documenten`],[`rules`,`Regels`],[`hil`,`Voorbeeld Hilversum`]],tabP,`Onderdelen van de fase`)
   +`<div role="tabpanel" class="ag-paneel" aria-labelledby="pt-${tabP}">${phaseBody(p,tabP)}</div>`;
+ /* op een smal scherm het gekozen tabblad in beeld schuiven */
+ const t=$(`#pt-${tabP}`);if(t)t.parentNode.scrollLeft=Math.max(0,t.offsetLeft-t.parentNode.offsetLeft-16);
 }
 function selectPhase(i,focus){
  selP=i;
@@ -1005,7 +1014,7 @@ function viewFlow(){
   const x=NODEX[i],det=t.rows.filter(r=>r[0]!==`Route`);
   return agRij(t.n,x.badge,`<p>${E(x.line)}</p>${agDl(det.map(r=>[r[0],r[1].join(' ')]))}`);
  }).join('');
- $('#v-flow').innerHTML=`${agKop(`Aanbestedingsproces`,`De zeven fasen van een Europese aanbesteding. Kies een fase.`)}
+ $('#v-flow').innerHTML=`${agKop(`Aanbestedingsproces`,`De zeven fasen van een Europese aanbesteding; kies er één.`)}
 <div class="kolom">
 <ol class="ag-instap" aria-label="De drie stappen van de challenge">${stappen}</ol>
 <div class="ag-drop" id="dropw"><svg id="dropsvg" aria-hidden="true"></svg></div>
@@ -1300,7 +1309,7 @@ function viewRef(){
  const gl=vlak(`Woordenlijst`,`<ul class="ag-lijst ag-gl">${GL.map(g=>`<li class="it"><span class="ag-k">${E(g[0])}</span><span class="ag-noot">${E(g[1])}</span></li>`).join('')}</ul>`);
  const src=`<div>${SRC.map(g=>agSub(g[0],`${g[1].length}`,`<ul class="ag-lijst">${g[1].map(l=>`<li class="it"><a href="${E(l[1])}">${E(l[0])}</a></li>`).join('')}</ul>`)).join('')}</div>`;
  const S=[[`De challenge`,`Brief §0`,`<div>${challenge}</div>`],[`Waarom nu`,`${TLN.length} gedateerde punten`,timeline],[`Partijen`,`Brief §2`,`<div>${parties}</div>`],[`Documenten`,`Brief §4`,docs],[`Soorten criteria`,`Brief §5`,crit],[`Lessen uit voorbeelden`,`${LS.length} lessen`,less],[`Bronnen van eisen`,`${RS.length} bronnen`,reqs],[`Betrouwbaarheid en ontwerp`,`Brief §11–12`,fid],[`Eisentrechter van de VNG`,`59 eisen`,`<div id="v-funnel"></div>`],[`Open vragen`,`${QS.length} vragen`,agOl(QS,1)],[`Woordenlijst`,`${GL.length} termen`,gl],[`Bronnen`,`alle links`,src]];
- $('#v-reference').innerHTML=`${agKop(`Naslag`,`Alles uit de challenge-brief. Zoek, of klap een onderdeel open.`)}
+ $('#v-reference').innerHTML=`${agKop(`Naslag`,`Alles uit de challenge-brief: zoek, of klap een onderdeel open.`)}
 <div class="kolom">${agUitleg(`Wat staat hier?`,`<p>Al het overige uit de challenge-brief. De onderdelen zijn ingeklapt; zoeken klapt de onderdelen uit die overeenkomen.</p>`,'ag-v-uitleg')}
 <div class="ag-zoek">${svg(`<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>`)}<input type="search" class="veld pil" id="q" placeholder="Zoek in de naslag" aria-label="Zoek in de naslag" autocomplete="off"></div>
 <p class="stil ag-qc" id="qc" aria-live="polite"></p>
