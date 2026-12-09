@@ -208,7 +208,7 @@ def test_elke_afvaller_heeft_reden_in_alle_combinaties():
 
 
 def test_casussen_draaien_en_kern_blijft():
-    for c, verwacht_gekozen in ((PUR, 47), (AMS, 51), (GGD, 42)):
+    for c, verwacht_gekozen in ((PUR, 66), (AMS, 73), (GGD, 62)):  # was 47, 51, 42 bij 119 eisen; nu 141 eisen
         g, af = S.selecteer(c['niveau'], c['tendersoort'], c['scope'])
         assert len(g) == verwacht_gekozen, (c['titel'], len(g))
         assert len(g) + len(af) == len(EISEN)

@@ -15,26 +15,26 @@ Totaal aantal tenders in de tendersoorten van de YAML: 7815. Zonder beschrijving
 | software | 185 | 2.4% |
 | geen | 3674 | 47.0% |
 
-Zonder SEAL-uitkomst (scope geen): 2346 van 7815 (30.0%). Hieronder alleen de overige 5469.
+Zonder SEAL-uitkomst (scope geen): 0 van 7815 (0.0%). Hieronder alleen de overige 7815.
 
 ## Verdeling streefniveau
 
 | SEAL | aantal | % |
 |---|---|---|
 | 0 | 0 | 0.0% |
-| 1 | 491 | 9.0% |
-| 2 | 3728 | 68.2% |
-| 3 | 1166 | 21.3% |
-| 4 | 84 | 1.5% |
+| 1 | 477 | 6.1% |
+| 2 | 6067 | 77.6% |
+| 3 | 1186 | 15.2% |
+| 4 | 85 | 1.1% |
 
 ## Verdeling eisniveau (minimumeis)
 
 | SEAL | aantal | % |
 |---|---|---|
 | 0 | 0 | 0.0% |
-| 1 | 491 | 9.0% |
-| 2 | 3728 | 68.2% |
-| 3 | 1244 | 22.7% |
+| 1 | 477 | 6.1% |
+| 2 | 6067 | 77.6% |
+| 3 | 1265 | 16.2% |
 | 4 | 6 | 0.1% |
 
 ## Scenario alles moeilijk vervangbaar (vervangtijd 4): streefniveau
@@ -43,9 +43,9 @@ Zonder SEAL-uitkomst (scope geen): 2346 van 7815 (30.0%). Hieronder alleen de ov
 |---|---|---|
 | 0 | 0 | 0.0% |
 | 1 | 0 | 0.0% |
-| 2 | 2022 | 37.0% |
-| 3 | 3268 | 59.8% |
-| 4 | 179 | 3.3% |
+| 2 | 2007 | 25.7% |
+| 3 | 5628 | 72.0% |
+| 4 | 180 | 2.3% |
 
 ## Scenario alles moeilijk vervangbaar (vervangtijd 4): eisniveau
 
@@ -53,8 +53,8 @@ Zonder SEAL-uitkomst (scope geen): 2346 van 7815 (30.0%). Hieronder alleen de ov
 |---|---|---|
 | 0 | 0 | 0.0% |
 | 1 | 0 | 0.0% |
-| 2 | 2022 | 37.0% |
-| 3 | 3441 | 62.9% |
+| 2 | 2007 | 25.7% |
+| 3 | 5802 | 74.2% |
 | 4 | 6 | 0.1% |
 
 ## Per tendersoort: streefniveau naast eerdere inschatting
@@ -63,22 +63,22 @@ Zonder SEAL-uitkomst (scope geen): 2346 van 7815 (30.0%). Hieronder alleen de ov
 |---|---|---|---|---|---|---|---|---|
 | fac-print | geen | 909 | geen SEAL-uitkomst | | | | | 2 |
 | ict-ai | cloud | 9 | 0 | 0 | 9 | 0 | 0 | 2 |
-| ict-beheer | beheer | 506 | 0 | 0 | 506 | 0 | 0 | 2 |
-| ict-bi | cloud | 124 | 0 | 0 | 124 | 0 | 0 | 2 |
+| ict-beheer | beheer | 506 | 0 | 0 | 505 | 1 | 0 | 2 |
+| ict-bi | cloud | 124 | 0 | 0 | 123 | 1 | 0 | 2 |
 | ict-burgerzaken | cloud | 80 | 0 | 0 | 0 | 80 | 0 | 3 |
 | ict-contact | cloud | 499 | 0 | 0 | 499 | 0 | 0 | 2 |
 | ict-datacenter | cloud | 47 | 0 | 0 | 0 | 47 | 0 | 3 |
 | ict-dms | cloud | 116 | 0 | 0 | 116 | 0 | 0 | 2 |
-| ict-gis | cloud | 222 | 0 | 219 | 0 | 3 | 0 | 1 |
+| ict-gis | cloud | 222 | 0 | 205 | 0 | 17 | 0 | 1 |
 | ict-iaas | cloud | 140 | 0 | 0 | 0 | 140 | 0 | 2 |
 | ict-iam | cloud | 29 | 0 | 0 | 0 | 29 | 0 | 3 |
-| ict-integratie | cloud | 43 | 0 | 0 | 0 | 43 | 0 | 2 |
+| ict-integratie | cloud | 43 | 0 | 0 | 0 | 42 | 1 | 2 |
 | ict-iot | cloud | 30 | 0 | 30 | 0 | 0 | 0 | 2 |
 | ict-m365 | cloud | 211 | 0 | 0 | 211 | 0 | 0 | 2 |
 | ict-maatwerk | software | 164 | 0 | 0 | 163 | 1 | 0 | 2 |
 | ict-netwerk | beheer | 535 | 0 | 0 | 0 | 534 | 1 | 2 |
 | ict-pentest | geen | 34 | geen SEAL-uitkomst | | | | | 2 |
-| ict-saas | cloud | 590 | 0 | 0 | 586 | 3 | 1 | 2 |
+| ict-saas | cloud | 590 | 0 | 0 | 581 | 8 | 1 | 2 |
 | ict-soc | beheer | 105 | 0 | 0 | 0 | 105 | 0 | 3 |
 | ict-tenderplatform | cloud | 68 | 0 | 0 | 68 | 0 | 0 | 2 |
 | ict-web | cloud | 238 | 0 | 238 | 0 | 0 | 0 | 1 |
@@ -107,72 +107,72 @@ Zonder SEAL-uitkomst (scope geen): 2346 van 7815 (30.0%). Hieronder alleen de ov
 
 ## Vergelijking met eerdere inschatting (alleen tenders met SEAL-uitkomst)
 
-Vergelijkbare tenders: 5469 van 5469.
+Vergelijkbare tenders: 7815 van 7815.
 
-- gelijk: 4593 (84.0%)
-- hoger: 846 (15.5%)
-- lager: 30 (0.5%)
+- gelijk: 6918 (88.5%)
+- hoger: 867 (11.1%)
+- lager: 30 (0.4%)
 
 ## Aantal tenders per signaalwoord-regel (alle tenders)
 
 | regel (regex) | waar | aantal |
 |---|---|---|
-| `\bdigid\b\|\beherkenning\b\|\bmijnoverheid\b\|\bdigipoort\b` | titel | 1 |
-| `\bmeldkamer\w*\|\bc2000\b` | titel | 22 |
-| `\bscada\b\|\bprocesautomatisering\b\|\bgemalen\b\|\bgemaal\b\|\bsluizen\b\|\bstormvloedkering\b` | titel | 10 |
+| `\bdigi-?d\b\|\be-?herkenning\b\|\bmijnoverheid\b\|\bdigipoort\b` | titel | 1 |
+| `\bmeld-? ?kamer\w*\|\bc2000\b\|\bp2000\b` | titel | 22 |
+| `\bscada\b\|\bprocesautomatisering\b\|\bgemalen\b\|\bgemaal\b\|\bsluizen\b\|\bstormvloedkering\b\|\bwaterkering\w*` | titel | 10 |
 | `24/7\|\bhoge beschikbaarheid\b\|\bbedrijfskritisch\w*\|\bmissiekritisch\w*` | beide | 25 |
-| `\bbasisregistratie\w*\|\bbrp\b` | titel | 9 |
+| `\bbasisregistratie\w*\|\bbrp\b\|\bbrk\b\|\bbag\b\|\bbgt\b` | titel | 31 |
 | `\bstaatsgeheim\w*\|\bgerubriceerd\w*` | beide | 0 |
-| `\bmedisch\w*\|\bpati[eë]nt\w*\|\bcli[eë]ntdossier\w*\|\bjeugdhulp\b\|\bstrafrecht\w*` | titel | 4 |
-| geen enkele regel geraakt | | 7744 |
+| `\bmedisch\w*\|\bpati[eë]nt\w*\|\bcli[eë]ntdossier\w*\|\bjeugdhulp\b\|\bstrafrecht\w*\|\bepd\b\|\bzorgdossier\w*\|\bwmo-?administratie\b` | titel | 5 |
+| geen enkele regel geraakt | | 7721 |
 
-## Streefniveau 4 (84 in totaal, waarvan 30 met minstens een signaalwoord; maximaal 60 getoond)
+## Streefniveau 4 (85 in totaal, waarvan 31 met minstens een signaalwoord; maximaal 60 getoond)
 
 | titel | organisatie | soort | factoren | bepalend | signaalwoord | uitkomst |
 |---|---|---|---|---|---|---|
 | Kantoorautomatisering diensten ten behoeve van het Openbaar Ministerie | Openbaar Ministerie | rijk-rijksmail | taak=2 bereik=4 tijd=3 vervangtijd=3 gegevens=3 ondergrens=0 | zeer gevoelige gegevens met lange vervangtijd | - | SEAL 4 |
 | eHRM en online salarisverwerking | Stichting het Rijksmuseum | rijk-pdirekt | taak=2 bereik=4 tijd=2 vervangtijd=3 gegevens=3 ondergrens=0 | zeer gevoelige gegevens met lange vervangtijd | - | SEAL 4 |
 | 31121592 : het  reviseren dokdeur noord en lieren van de Maeslantkering | Rijkswaterstaat Programma's, Projecten en Onderhoud | rijk-rws-ot | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=1 ondergrens=0 | uitvalimpact | - | SEAL 4 |
-| Projectleider Geografisch informatiesysteem (GIS) Meldkamer Noord-Holland | Veiligheidsregio Kennemerland | vei-crisis | taak=4 bereik=3 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeldkamer\w*\|\bc2000\b | SEAL 4 |
-| C2000 randapparatuur en aanverwante dienstverlening | Ministerie van Defensie, Commando Materieel en IT, Afdeling Inkoop IT | vei-crisis | taak=4 bereik=4 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeldkamer\w*\|\bc2000\b | SEAL 4 |
-| Integrale meldkamer Security Operations Center | NS Groep N.V. | vei-crisis | taak=4 bereik=2 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeldkamer\w*\|\bc2000\b | SEAL 4 |
-| EA Telefoniesysteem Gemeenschappelijke Meldkamer Utrecht | Ministerie van Justitie en Veiligheid/Dienstencentrum/Inkoopuitvoeringscentrum JenV Europees aanbesteden | ict-netwerk | taak=4 bereik=4 tijd=4 vervangtijd=3 gegevens=1 ondergrens=0 | uitvalimpact | \bmeldkamer\w*\|\bc2000\b | SEAL 4 |
+| Projectleider Geografisch informatiesysteem (GIS) Meldkamer Noord-Holland | Veiligheidsregio Kennemerland | vei-crisis | taak=4 bereik=3 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeld-? ?kamer\w*\|\bc2000\b\|\bp2000\b | SEAL 4 |
+| C2000 randapparatuur en aanverwante dienstverlening | Ministerie van Defensie, Commando Materieel en IT, Afdeling Inkoop IT | vei-crisis | taak=4 bereik=4 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeld-? ?kamer\w*\|\bc2000\b\|\bp2000\b | SEAL 4 |
+| Integrale meldkamer Security Operations Center | NS Groep N.V. | vei-crisis | taak=4 bereik=3 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeld-? ?kamer\w*\|\bc2000\b\|\bp2000\b | SEAL 4 |
+| EA Telefoniesysteem Gemeenschappelijke Meldkamer Utrecht | Ministerie van Justitie en Veiligheid/Dienstencentrum/Inkoopuitvoeringscentrum JenV Europees aanbesteden | ict-netwerk | taak=4 bereik=4 tijd=4 vervangtijd=3 gegevens=1 ondergrens=0 | uitvalimpact | \bmeld-? ?kamer\w*\|\bc2000\b\|\bp2000\b | SEAL 4 |
 | Apparatuur en programmatuur t.b.v. aanvraagproces Reisdocumenten | Ministerie van Binnenlandse Zaken en Koninkrijksrelaties | rijk-reisdocumenten | taak=3 bereik=4 tijd=2 vervangtijd=4 gegevens=3 ondergrens=3 | zeer gevoelige gegevens met lange vervangtijd | - | SEAL 4 |
-| DCMR Meldkamerapplicatie | DCMR Milieudienst Rijnmond | vei-crisis | taak=4 bereik=2 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeldkamer\w*\|\bc2000\b | SEAL 4 |
+| DCMR Meldkamerapplicatie | DCMR Milieudienst Rijnmond | vei-crisis | taak=4 bereik=3 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeld-? ?kamer\w*\|\bc2000\b\|\bp2000\b | SEAL 4 |
 | Marktscan Generieke inrichting Digikoppeling adapter - King en Logius | Ministerie van Binnenlandse Zaken en Koninkrijksrelaties | rijk-logius | taak=4 bereik=4 tijd=4 vervangtijd=3 gegevens=2 ondergrens=0 | uitvalimpact | - | SEAL 4 |
-| Aanbesteding randapparatuur C2000 | Politie | vei-crisis | taak=4 bereik=4 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeldkamer\w*\|\bc2000\b | SEAL 4 |
+| Aanbesteding randapparatuur C2000 | Politie | vei-crisis | taak=4 bereik=4 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeld-? ?kamer\w*\|\bc2000\b\|\bp2000\b | SEAL 4 |
 | 31104541: Variabel Onderhoud Sluizencomplex Terneuzen | Rijkswaterstaat Grote Projecten en Onderhoud | rijk-rws-ot | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=1 ondergrens=0 | uitvalimpact | - | SEAL 4 |
 | 31115857: het meerjarig onderhouden van de stormvloedkeringen Maeslantkering en de Hartelk | Rijkswaterstaat Grote Projecten en Onderhoud | rijk-rws-ot | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=1 ondergrens=0 | uitvalimpact | - | SEAL 4 |
 | EA Raamovereenkomst tijdelijke ICT-medewerkers t.b.v. P-Direkt (ministerie van BZK) | Ministerie van Economische Zaken, Rijksdienst voor Ondernemend Nederland (RVO) | rijk-pdirekt | taak=2 bereik=4 tijd=2 vervangtijd=3 gegevens=3 ondergrens=0 | zeer gevoelige gegevens met lange vervangtijd | - | SEAL 4 |
 | Beheer Kantoorautomatisering en Technische Infrastructuur | Ministerie van Binnenlandse Zaken en Koninkrijksrelaties | rijk-rijksmail | taak=2 bereik=4 tijd=3 vervangtijd=3 gegevens=3 ondergrens=0 | zeer gevoelige gegevens met lange vervangtijd | - | SEAL 4 |
 | 31120209: het verrichten van werkzaamheden op het gebied van raakvlak- en onderhoudsmanage | Rijkswaterstaat Grote Projecten en Onderhoud | rijk-rws-ot | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=1 ondergrens=0 | uitvalimpact | - | SEAL 4 |
-| GMS Beheer Meldkamer | Veiligheidsregio Kennemerland | vei-crisis | taak=4 bereik=3 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeldkamer\w*\|\bc2000\b | SEAL 4 |
-| 31115263: het opstellen van een faalkansanalyse van de Stormvloedkering Ramspol | Rijkswaterstaat Grote Projecten en Onderhoud | rijk-rws-ot | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=1 ondergrens=0 | uitvalimpact | \bscada\b\|\bprocesautomatisering\b\|\bgemalen\b\|\bgemaal\b\|\bsluizen\b\|\bstormvloedkering\b | SEAL 4 |
+| GMS Beheer Meldkamer | Veiligheidsregio Kennemerland | vei-crisis | taak=4 bereik=3 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeld-? ?kamer\w*\|\bc2000\b\|\bp2000\b | SEAL 4 |
+| 31115263: het opstellen van een faalkansanalyse van de Stormvloedkering Ramspol | Rijkswaterstaat Grote Projecten en Onderhoud | rijk-rws-ot | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=1 ondergrens=0 | uitvalimpact | \bscada\b\|\bprocesautomatisering\b\|\bgemalen\b\|\bgemaal\b\|\bsluizen\b\|\bstormvloedkering\b\|\bwaterkering\w* | SEAL 4 |
 | Facilitaire dienstverlening en adviesdiensten ten behoeve van FMH, Algemene Inlichtingen-  | Ministerie van Binnenlandse Zaken en Koninkrijksrelaties | rijk-inlichtingen | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=4 ondergrens=3 | uitvalimpact; gegevens | - | SEAL 4 |
-| Meldkamersysteem Gebouw Atlas | Technische Universiteit Eindhoven | vei-crisis | taak=4 bereik=2 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeldkamer\w*\|\bc2000\b | SEAL 4 |
-| Integratie meldkamerprocessen t.b.v. realisatie nieuwe meldkamer | Radboud universitair medisch centrum | vei-crisis | taak=4 bereik=2 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeldkamer\w*\|\bc2000\b | SEAL 4 |
+| Meldkamersysteem Gebouw Atlas | Technische Universiteit Eindhoven | vei-crisis | taak=4 bereik=3 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeld-? ?kamer\w*\|\bc2000\b\|\bp2000\b | SEAL 4 |
+| Integratie meldkamerprocessen t.b.v. realisatie nieuwe meldkamer | Radboud universitair medisch centrum | vei-crisis | taak=4 bereik=3 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeld-? ?kamer\w*\|\bc2000\b\|\bp2000\b | SEAL 4 |
 | EA Raamovereenkomst ICT-Inhuur t.b.v. Immigratie en Naturalisatiedienst, Dienst Terugkeer  | Ministerie van Economische Zaken, Rijksdienst voor Ondernemend Nederland (RVO) | rijk-vreemdelingen | taak=3 bereik=4 tijd=2 vervangtijd=3 gegevens=3 ondergrens=0 | zeer gevoelige gegevens met lange vervangtijd | - | SEAL 4 |
 | Invordering Inhuur Personeel | Regionale Belasting Groep | rijk-belasting | taak=3 bereik=3 tijd=3 vervangtijd=4 gegevens=3 ondergrens=0 | zeer gevoelige gegevens met lange vervangtijd | - | SEAL 4 |
-| Tetra C2000 TMO/DMO Portofoons | Nederlands Instituut Publieke Veiligheid | vei-crisis | taak=4 bereik=4 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeldkamer\w*\|\bc2000\b | SEAL 4 |
+| Tetra C2000 TMO/DMO Portofoons | Nederlands Instituut Publieke Veiligheid | vei-crisis | taak=4 bereik=4 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeld-? ?kamer\w*\|\bc2000\b\|\bp2000\b | SEAL 4 |
 | Raamovereenkomst Dienstverlening Industriële Automatisering: Diensten in de IA-keten, Dien | Rijkswaterstaat Centrale Informatievoorziening | rijk-rws-ot | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=1 ondergrens=0 | uitvalimpact | - | SEAL 4 |
 | Actualisatie marktscan ‘Generieke inrichting Digikoppeling adapter’ | Ministerie van Binnenlandse Zaken en Koninkrijksrelaties | rijk-logius | taak=4 bereik=4 tijd=4 vervangtijd=3 gegevens=2 ondergrens=0 | uitvalimpact | - | SEAL 4 |
 | inkoop van publiekrechtelijke invorderingsdiensten Belastingsamenwerking gemeenten en hoog | Gemeenschappelijke Regeling Belastingsamenwerking gemeenten en hoogheemraadschap Utrecht (BghU) | rijk-belasting | taak=3 bereik=3 tijd=3 vervangtijd=4 gegevens=3 ondergrens=0 | zeer gevoelige gegevens met lange vervangtijd | - | SEAL 4 |
 | Salarisverwerking | Rijksuniversiteit Groningen | rijk-pdirekt | taak=2 bereik=4 tijd=2 vervangtijd=3 gegevens=3 ondergrens=0 | zeer gevoelige gegevens met lange vervangtijd | - | SEAL 4 |
 | 31145299: Functiereconstructie Besturingssystemen SVKO | Rijkswaterstaat Programma's, Projecten en Onderhoud | rijk-rws-ot | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=1 ondergrens=0 | uitvalimpact | - | SEAL 4 |
 | Outsourcing Kantoorautomatisering Invest-NL | Ministerie van Financien | rijk-rijksmail | taak=2 bereik=4 tijd=3 vervangtijd=3 gegevens=3 ondergrens=0 | zeer gevoelige gegevens met lange vervangtijd | - | SEAL 4 |
-| 31145697: Vervangend beslis- en besturingssysteem voor de Stormvloedkering Ramspol | Rijkswaterstaat Programma's, Projecten en Onderhoud | rijk-rws-ot | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=1 ondergrens=0 | uitvalimpact | \bscada\b\|\bprocesautomatisering\b\|\bgemalen\b\|\bgemaal\b\|\bsluizen\b\|\bstormvloedkering\b | SEAL 4 |
+| 31145697: Vervangend beslis- en besturingssysteem voor de Stormvloedkering Ramspol | Rijkswaterstaat Programma's, Projecten en Onderhoud | rijk-rws-ot | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=1 ondergrens=0 | uitvalimpact | \bscada\b\|\bprocesautomatisering\b\|\bgemalen\b\|\bgemaal\b\|\bsluizen\b\|\bstormvloedkering\b\|\bwaterkering\w* | SEAL 4 |
 | Raamovereenkomst diverse munitieartikelen (871.19.7936.01) | Commando Materieel en iT (COMMIT) | rijk-defensie | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=4 ondergrens=3 | uitvalimpact; gegevens | - | SEAL 4 |
 | Het leveren van PKIoverheid-certificaten | Ministerie van Binnenlandse Zaken en Koninkrijksrelaties | rijk-logius | taak=4 bereik=4 tijd=4 vervangtijd=3 gegevens=2 ondergrens=0 | uitvalimpact | - | SEAL 4 |
 | Raamovereenkomst 76mm en 26,5mm munitie (871.19.7936.02) | Commando Materieel en iT (COMMIT) | rijk-defensie | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=4 ondergrens=3 | uitvalimpact; gegevens | - | SEAL 4 |
-| Meldkamer RID | Technische Universiteit Delft | vei-crisis | taak=4 bereik=2 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeldkamer\w*\|\bc2000\b | SEAL 4 |
-| Patient Interactie en Entertainment-oplossing (PIE-oplossing) | Radboud universitair medisch centrum | ict-saas | taak=2 bereik=2 tijd=2 vervangtijd=3 gegevens=3 ondergrens=0 | zeer gevoelige gegevens met lange vervangtijd | \bmedisch\w*\|\bpati[eë]nt\w*\|\bcli[eë]ntdossier\w*\|\bjeugdhulp\b\|\bstrafrecht\w* | SEAL 4 |
-| 31144563: Meerjarig Onderhoud Stormvloedkering Ramspol | Rijkswaterstaat Programma's, Projecten en Onderhoud | rijk-rws-ot | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=1 ondergrens=0 | uitvalimpact | \bscada\b\|\bprocesautomatisering\b\|\bgemalen\b\|\bgemaal\b\|\bsluizen\b\|\bstormvloedkering\b | SEAL 4 |
+| Meldkamer RID | Technische Universiteit Delft | vei-crisis | taak=4 bereik=3 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeld-? ?kamer\w*\|\bc2000\b\|\bp2000\b | SEAL 4 |
+| Patient Interactie en Entertainment-oplossing (PIE-oplossing) | Radboud universitair medisch centrum | ict-saas | taak=2 bereik=2 tijd=2 vervangtijd=3 gegevens=3 ondergrens=0 | zeer gevoelige gegevens met lange vervangtijd | \bmedisch\w*\|\bpati[eë]nt\w*\|\bcli[eë]ntdossier\w*\|\bjeugdhulp\b\|\bstrafrecht\w*\|\bepd\b\|\bzorgdossier\w*\|\bwmo-?administratie\b | SEAL 4 |
+| 31144563: Meerjarig Onderhoud Stormvloedkering Ramspol | Rijkswaterstaat Programma's, Projecten en Onderhoud | rijk-rws-ot | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=1 ondergrens=0 | uitvalimpact | \bscada\b\|\bprocesautomatisering\b\|\bgemalen\b\|\bgemaal\b\|\bsluizen\b\|\bstormvloedkering\b\|\bwaterkering\w* | SEAL 4 |
 | Raamovereenkomst Inhuur ICT-professionals t.b.v. Logius, SSC-ICT en P-Direkt | Ministerie van Economische Zaken, Rijksdienst voor Ondernemend Nederland (RVO) | rijk-pdirekt | taak=2 bereik=4 tijd=2 vervangtijd=3 gegevens=3 ondergrens=0 | zeer gevoelige gegevens met lange vervangtijd | - | SEAL 4 |
 | Europese aanbesteding Specifieke Biometrische Componenten (SBC’s) voor vingerafdrukken t.b | Ministerie van Justitie en Veiligheid/Dienstencentrum/Inkoopuitvoeringscentrum JenV Europees aanbesteden | rijk-reisdocumenten | taak=3 bereik=4 tijd=2 vervangtijd=4 gegevens=3 ondergrens=3 | zeer gevoelige gegevens met lange vervangtijd | - | SEAL 4 |
-| 31144563: Meerjarig Onderhoud Stormvloedkering Ramspol* | Rijkswaterstaat Programma's, Projecten en Onderhoud | rijk-rws-ot | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=1 ondergrens=0 | uitvalimpact | \bscada\b\|\bprocesautomatisering\b\|\bgemalen\b\|\bgemaal\b\|\bsluizen\b\|\bstormvloedkering\b | SEAL 4 |
-| Europese aanbesteding meldkamer- en alarmdiensten. | Stichting ZAAM, Interconfessioneel Voortgezet Onderwijs | vei-crisis | taak=4 bereik=2 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeldkamer\w*\|\bc2000\b | SEAL 4 |
-| Telecommunicatie voorziening meldkamers | Politie | vei-crisis | taak=4 bereik=4 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeldkamer\w*\|\bc2000\b | SEAL 4 |
-| 31156813: Vervangen SCADA-bovenlaag Hollandsche IJsselkering (HIJK) | Rijkswaterstaat Programma's, Projecten en Onderhoud | rijk-rws-ot | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=1 ondergrens=0 | uitvalimpact | \bscada\b\|\bprocesautomatisering\b\|\bgemalen\b\|\bgemaal\b\|\bsluizen\b\|\bstormvloedkering\b | SEAL 4 |
+| 31144563: Meerjarig Onderhoud Stormvloedkering Ramspol* | Rijkswaterstaat Programma's, Projecten en Onderhoud | rijk-rws-ot | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=1 ondergrens=0 | uitvalimpact | \bscada\b\|\bprocesautomatisering\b\|\bgemalen\b\|\bgemaal\b\|\bsluizen\b\|\bstormvloedkering\b\|\bwaterkering\w* | SEAL 4 |
+| Europese aanbesteding meldkamer- en alarmdiensten. | Stichting ZAAM, Interconfessioneel Voortgezet Onderwijs | vei-crisis | taak=4 bereik=3 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeld-? ?kamer\w*\|\bc2000\b\|\bp2000\b | SEAL 4 |
+| Telecommunicatie voorziening meldkamers | Politie | vei-crisis | taak=4 bereik=4 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeld-? ?kamer\w*\|\bc2000\b\|\bp2000\b | SEAL 4 |
+| 31156813: Vervangen SCADA-bovenlaag Hollandsche IJsselkering (HIJK) | Rijkswaterstaat Programma's, Projecten en Onderhoud | rijk-rws-ot | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=1 ondergrens=0 | uitvalimpact | \bscada\b\|\bprocesautomatisering\b\|\bgemalen\b\|\bgemaal\b\|\bsluizen\b\|\bstormvloedkering\b\|\bwaterkering\w* | SEAL 4 |
 | Raamovereenkomst 76mm munitie (871.19.7936.03) | Commando Materieel en iT (COMMIT) | rijk-defensie | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=4 ondergrens=3 | uitvalimpact; gegevens | - | SEAL 4 |
 | 31151613: Raamovereenkomst leveren ballenlijnen stormvloedkeringen | Rijkswaterstaat Programma's, Projecten en Onderhoud | rijk-rws-ot | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=1 ondergrens=0 | uitvalimpact | - | SEAL 4 |
 | Raamovereenkomst Klein Kaliber Wapensystemen en Niet-wapengebonden Optronica | Commando Materieel en iT (COMMIT) | rijk-defensie | taak=4 bereik=4 tijd=4 vervangtijd=4 gegevens=4 ondergrens=3 | uitvalimpact; gegevens | - | SEAL 4 |
@@ -180,7 +180,7 @@ Vergelijkbare tenders: 5469 van 5469.
 | EA Tolkdiensten live en op afstand ten behoeve van de Immigratie- en Naturalisatiedienst | Ministerie van Justitie en Veiligheid/Dienstencentrum/Inkoopuitvoeringscentrum JenV Europees aanbesteden | rijk-vreemdelingen | taak=3 bereik=4 tijd=2 vervangtijd=3 gegevens=3 ondergrens=0 | zeer gevoelige gegevens met lange vervangtijd | - | SEAL 4 |
 | EA Belastingsysteem | Regionale Belasting Groep | rijk-belasting | taak=3 bereik=3 tijd=3 vervangtijd=4 gegevens=3 ondergrens=0 | zeer gevoelige gegevens met lange vervangtijd | - | SEAL 4 |
 | Rekening Courant Justitiabelen | Inkoop Uitvoeringscentrum Dienst Justitiële Inrichtingen (IUC DJI) | rijk-justitie | taak=3 bereik=4 tijd=3 vervangtijd=3 gegevens=3 ondergrens=3 | zeer gevoelige gegevens met lange vervangtijd | - | SEAL 4 |
-| C2000 SCL | Schiphol Nederland BV | vei-crisis | taak=4 bereik=2 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeldkamer\w*\|\bc2000\b | SEAL 4 |
+| C2000 SCL | Schiphol Nederland BV | vei-crisis | taak=4 bereik=3 tijd=4 vervangtijd=3 gegevens=2 ondergrens=3 | uitvalimpact | \bmeld-? ?kamer\w*\|\bc2000\b\|\bp2000\b | SEAL 4 |
 | BZ EA Internationaal HR-systeem en verbetering HR landschap | Ministerie van Buitenlandse Zaken | rijk-pdirekt | taak=2 bereik=4 tijd=2 vervangtijd=3 gegevens=3 ondergrens=0 | zeer gevoelige gegevens met lange vervangtijd | - | SEAL 4 |
 | Advies Keuzetraject Omzetbelasting | Belastingdienst, IUC Belastingdienst | rijk-belasting | taak=3 bereik=4 tijd=3 vervangtijd=4 gegevens=3 ondergrens=0 | zeer gevoelige gegevens met lange vervangtijd | - | SEAL 4 |
 | Belastingapplicatie(s) | Belastingsamenwerking voor Gemeenten en Waterschappen (BsGW) | rijk-belasting | taak=3 bereik=3 tijd=3 vervangtijd=4 gegevens=3 ondergrens=0 | zeer gevoelige gegevens met lange vervangtijd | - | SEAL 4 |
@@ -203,15 +203,15 @@ Vergelijkbare tenders: 5469 van 5469.
 | Post en Pakketdiensten ten behoeve van Avans Hogeschool | Avans Hogeschool te Tilburg | fac-print | taak=1 bereik=2 tijd=1 vervangtijd=1 gegevens=2 ondergrens=0 | gegevens | - | SEAL 2 |
 | MFP's en losse printers | Vitens N.V. | fac-print | taak=1 bereik=2 tijd=1 vervangtijd=1 gegevens=2 ondergrens=0 | gegevens | - | SEAL 2 |
 | WAN en Internet | N.V. PWN Waterleidingbedrijf Noord-Holland | ict-netwerk | taak=3 bereik=2 tijd=3 vervangtijd=3 gegevens=1 ondergrens=0 | uitvalimpact | - | SEAL 3 |
-| CNS Ede - EA - ICT Hardware | Stichting voor Christelijk Nationaal Schoolonderwijs Ede e.o. | ict-werkplek | taak=2 bereik=4 tijd=2 vervangtijd=2 gegevens=1 ondergrens=0 |  | - | SEAL None |
+| CNS Ede - EA - ICT Hardware | Stichting voor Christelijk Nationaal Schoolonderwijs Ede e.o. | ict-werkplek | taak=2 bereik=4 tijd=2 vervangtijd=2 gegevens=1 ondergrens=0 | uitvalimpact | - | SEAL 2 |
 | Software Engineering Services in C# | Nederlandse Organisatie voor toegepast-natuurwetenschappelijk onderzoek TNO | inh-ict | taak=1 bereik=4 tijd=0 vervangtijd=0 gegevens=2 ondergrens=0 | gegevens | - | SEAL 2 |
-| DAS ICT Hardware - Tablets | LOGOS, Stichting voor Protestants Christelijk Onderwijs | ict-werkplek | taak=2 bereik=2 tijd=2 vervangtijd=2 gegevens=1 ondergrens=0 |  | - | SEAL None |
-| DAS ICT Hardware - Touchscreens | Stichting Cambium | ict-werkplek | taak=2 bereik=2 tijd=2 vervangtijd=2 gegevens=1 ondergrens=0 |  | - | SEAL None |
+| DAS ICT Hardware - Tablets | LOGOS, Stichting voor Protestants Christelijk Onderwijs | ict-werkplek | taak=2 bereik=2 tijd=2 vervangtijd=2 gegevens=1 ondergrens=0 | uitvalimpact | - | SEAL 2 |
+| DAS ICT Hardware - Touchscreens | Stichting Cambium | ict-werkplek | taak=2 bereik=2 tijd=2 vervangtijd=2 gegevens=1 ondergrens=0 | uitvalimpact | - | SEAL 2 |
 | Vernieuwing datacentrum en uitwijklocatie (IaaS) | Gemeente Terneuzen | ict-datacenter | taak=3 bereik=2 tijd=4 vervangtijd=4 gegevens=2 ondergrens=0 | uitvalimpact | - | SEAL 3 |
-| Hardware redundante Onderwijs Community Cloud Kennisnet | Stichting Kennisnet | ict-werkplek | taak=2 bereik=2 tijd=2 vervangtijd=2 gegevens=1 ondergrens=0 |  | - | SEAL None |
-| DAS Chromebooks | Vereniging voor Primair Christelijk Onderwijs Hoogeveen (PricoH) | ict-werkplek | taak=2 bereik=2 tijd=2 vervangtijd=2 gegevens=1 ondergrens=0 |  | - | SEAL None |
+| Hardware redundante Onderwijs Community Cloud Kennisnet | Stichting Kennisnet | ict-werkplek | taak=2 bereik=2 tijd=2 vervangtijd=2 gegevens=1 ondergrens=0 | uitvalimpact | - | SEAL 2 |
+| DAS Chromebooks | Vereniging voor Primair Christelijk Onderwijs Hoogeveen (PricoH) | ict-werkplek | taak=2 bereik=2 tijd=2 vervangtijd=2 gegevens=1 ondergrens=0 | uitvalimpact | - | SEAL 2 |
 | Openbare aanbesteding reprodienstverlening | Regionale Scholengemeenschap Het Rhedens voor Lyceum Havo Mavo Vbo | fac-print | taak=1 bereik=3 tijd=1 vervangtijd=1 gegevens=2 ondergrens=0 | gegevens | - | SEAL 2 |
 | Aanbesteding ICT netwerkbeheeer en werkplekomgeving | Delta, stichting voor Katholiek en Protestants-Christelijk primair onderwijs | ict-netwerk | taak=3 bereik=2 tijd=3 vervangtijd=3 gegevens=1 ondergrens=0 | uitvalimpact | - | SEAL 3 |
 | Luchtfoto's 2022 e.v. Oost-Brabant | Bizob | ict-gis | taak=1 bereik=2 tijd=1 vervangtijd=1 gegevens=0 ondergrens=0 | uitvalimpact | - | SEAL 1 |
 | EA_Contact Center Oplossing_2017_GR GBLT | GBLT | ict-contact | taak=2 bereik=2 tijd=3 vervangtijd=2 gegevens=2 ondergrens=0 | uitvalimpact; gegevens | - | SEAL 2 |
-| Europese aanbesteding Hardware en Serverruimte | Zorginstituut Nederland | ict-werkplek | taak=2 bereik=2 tijd=2 vervangtijd=2 gegevens=1 ondergrens=0 |  | - | SEAL None |
+| Europese aanbesteding Hardware en Serverruimte | Zorginstituut Nederland | ict-werkplek | taak=2 bereik=2 tijd=2 vervangtijd=2 gegevens=1 ondergrens=0 | uitvalimpact | - | SEAL 2 |

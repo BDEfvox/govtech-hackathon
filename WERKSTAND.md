@@ -1,6 +1,6 @@
 # Werkstand (wie doet wat)
 
-Bijgewerkt: 9 dec 2026, 19:30. Doel: dubbel werk voorkomen. Deze branch: `claude/project-thread-a6s3xh`. Niets hiervan staat op main.
+Bijgewerkt: 9 dec 2026, 20:20. Doel: dubbel werk voorkomen. Deze branch: `claude/project-thread-a6s3xh`. Niets hiervan staat op main.
 
 ## Koers
 Na het gesprek met de opdrachtgever (9 dec 18:24) is de kern: **het SEAL-niveau bepalen**. De eisen per niveau zijn daarna gegeven, maar moeten wel zonder mazen zijn ("uitsluitend Nederland heeft de sleutel, niemand anders").
@@ -8,10 +8,16 @@ Na het gesprek met de opdrachtgever (9 dec 18:24) is de kern: **het SEAL-niveau 
 ## Wat staat waar
 | Onderdeel | Map | Stand |
 |---|---|---|
-| SEAL-formule versie 3 (regels, code, tests, kalibratie) | `seal-formule/` | Werkt. Vervangbaarheid is een as. Eerdere versies in `seal-formule/v1` en `v2`. |
-| Aanvallen op formule, eisen, contractteksten en casussen | `redteam/` | Ruim 300 gaten en mazen, elk met voorgestelde oplossing. |
-| Contractteksten zonder mazen | `contracten/generator/` | 69 artikelen herschreven, 22 nieuw. Uitvoer (`contracten/regels/eisen.yaml`, sjablonen) wordt opnieuw gegenereerd. |
-| Selectie van eisen | `contracten/regels/` | Nieuwe regel R-KERN: een kern-eis valt alleen af op niveau. |
+| SEAL-formule versie 3 (regels, code, tests, kalibratie, rapport) | `seal-formule/` | Klaar, 91 tests groen. Begin bij `SEAL-formule rapport v3.md`. Eerdere versies in `v1` en `v2`. |
+| Aanvallen op formule, eisen, contractteksten en casussen | `redteam/` | Ruim 400 gaten en mazen. Status per gat: `STATUS-gaten-formule.md` en `STATUS-mazen-contracten.md`. |
+| Contractteksten zonder mazen | `contracten/generator/` (bron) en `contracten/regels/eisen.yaml` (uitvoer) | 141 eisen (was 119). Opnieuw gegenereerd, ook de sjablonen. `redteam/controle_mazen.py` toetst automatisch en is groen. |
+| Selectie van eisen | `contracten/regels/` | Regel R-KERN: een kern-eis valt alleen af op niveau. 32 tests groen. |
+
+## Cijfers die zijn veranderd (voor deck en site)
+- Eisen: 119 wordt 141. Per niveau 0 t/m 4: 37, 73, 95, 110, 107.
+- Casussen (gekozen eisen): BAG 66, HenT 73, GGD-HN 62.
+- Formule v3 op 7.815 IT-tenders: SEAL-1 6,1%, SEAL-2 77,6%, SEAL-3 15,2%, SEAL-4 1,1% (streefniveau). Er valt niets meer buiten scope: toegang telt tenzij aantoonbaar uitgesloten.
+- DigiD: streefniveau 4, minimumeis 3. Zaaksysteem gemeente: 2. Hosting 126 applicaties: streef 4, eis 3.
 
 ## Lopende branches van andere threads
 | Wie | Branch | Wat |
@@ -21,6 +27,7 @@ Na het gesprek met de opdrachtgever (9 dec 18:24) is de kern: **het SEAL-niveau 
 | Pitch | `claude/project-thread-3vuaif` | Deck en licentie. Gebruikt cijfers uit de formule. |
 
 ## Open
-- Formule en teksten zijn niet getoetst door een inkoopdeskundige of jurist.
-- Wetsartikelen in nieuwe teksten zijn niet geverifieerd.
-- De site rekent nog niet met formule versie 3.
+- Formule en teksten zijn niet getoetst door een inkoopdeskundige of jurist. Wetsartikelen in nieuwe teksten zijn niet geverifieerd.
+- 9 mazen in de contracten staan nog open (zie `redteam/STATUS-mazen-contracten.md`): onder meer proportionaliteit van de EU-eisen, moedergarantie, Archiefwet in de e-depotcasus.
+- 7 gaten in de formule staan nog open (zie `redteam/STATUS-gaten-formule.md`), met negen uitgeschreven voorstellen.
+- De site rekent nog niet met formule versie 3 en de nieuwe tellingen.

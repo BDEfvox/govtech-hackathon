@@ -357,7 +357,7 @@ X('ict-ai-geen-training', 'Geen gebruik van onze gegevens om modellen te trainen
    'Bewijs: Leverancier legt bij inschrijving de architectuur en de afspraken met de modelaanbieder over, met een bevestiging van nul bewaring. Een onafhankelijke auditor in de EU controleert dit technisch.',
    'Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling.'],
   'Zonder deze afspraak mag een leverancier gegevens soms hergebruiken. Voor overheidsgegevens is dat onacceptabel.',
-  'AVG art. 5 lid 1 onder b en 28 lid 3 onder a', 'afgeleid; redteam 9 dec 2026; niet getoetst door jurist', ['ict-ai', 'ict-saas', 'ict-m365'])
+  'AVG art. 5 lid 1 onder b en 28 lid 3 onder a', 'afgeleid; redteam 9 dec 2026; niet getoetst door jurist', ['ict-ai', 'ict-saas', 'ict-m365', 'ict-werkplek', 'ict-beheer', 'ict-datacenter'])
 X('ict-escrow', 'Broncode-escrow en continuïteit', [2, 3, 4],
   ['In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.',
    'Leverancier deponeert bij een escrow-agent de volledige broncode, de bouw- en uitrolomgeving, buildscripts, afhankelijkheden, infrastructuur als code, ondertekeningssleutels van de uitgifte, documentatie en licenties. Bij een SaaS-dienst hoort daar ook een werkende kopie van de productie-inrichting bij. Dit gebeurt bij elke nieuwe versie.',
@@ -777,11 +777,12 @@ X('ict-modelhosting-eu', 'Hosting en zeggenschap van AI-modellen binnen de EU', 
    'Bewijs: Leverancier overlegt de architectuur en de contracten met de modelaanbieder. Een onafhankelijke auditor in de EU controleert het netwerkverkeer.',
    'Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling.'],
   'Een model in de EU dat via een API van de moedermaatschappij in de VS wordt aangeroepen, haalt het doel van de eis onderuit.',
-  'Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd', 'afgeleid; redteam 9 dec 2026; niet getoetst door jurist', ['ict-ai', 'ict-m365', 'ict-contact', 'ict-saas', 'ict-bi'])
+  'Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd', 'afgeleid; redteam 9 dec 2026; niet getoetst door jurist', ['ict-ai', 'ict-m365', 'ict-contact', 'ict-saas', 'ict-bi', 'ict-werkplek', 'ict-beheer', 'ict-datacenter'])
 X('ict-step-in', 'Overname van de dienst, het beheer en de sleutels', [3, 4],
   ['In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.',
    'Bij een dreigende of werkelijke exitaanleiding mag {{opdrachtgever}} de dienst, het beheer en de sleutels zelf of door een aangewezen derde overnemen. Exitaanleidingen zijn onder meer: faillissement, sanctie, een bevel dat de dienst raakt, wijziging van zeggenschap, een ernstige tekortkoming en het stopzetten van het product.',
    'Leverancier werkt hieraan mee, geeft toegang, documentatie en sleutelmateriaal en houdt niets achter. Leverancier schort niets op, ook niet bij een geschil.',
+   'Leverancier draagt het sleutelmateriaal uitsluitend over aan {{opdrachtgever}} of de aangewezen derde. Leverancier, groepsmaatschappijen en onderaannemers houden geen kopie en gebruiken geen sleutel meer.',
    'Alle kosten zijn voor Leverancier.',
    'Bewijs: Leverancier overlegt een stap-voor-stap procedure en oefent de overname elk jaar met {{opdrachtgever}}. Een onafhankelijke auditor in de EU controleert dit.',
    'Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling.'],
@@ -795,7 +796,7 @@ X('ict-product-einde-ondersteuning', 'Einde van een product en einde van onderst
    'Bewijs: Leverancier overlegt bij inschrijving het productbeleid en de roadmap. {{opdrachtgever}} toetst dit bij elke verlenging.',
    'Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling.'],
   'Een moedermaatschappij kan een product stopzetten of duurder maken. Zonder afspraak zit de opdrachtgever dan vast.',
-  'Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd', 'afgeleid; redteam 9 dec 2026; niet getoetst door jurist', ['ict-saas', 'ict-m365', 'ict-zaak', 'ict-dms', 'ict-burgerzaken', 'ict-bi', 'ict-integratie', 'ict-maatwerk'])
+  'Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd', 'afgeleid; redteam 9 dec 2026; niet getoetst door jurist', ['ict-saas', 'ict-m365', 'ict-werkplek', 'ict-zaak', 'ict-dms', 'ict-burgerzaken', 'ict-bi', 'ict-integratie', 'ict-maatwerk'])
 X('ict-technische-zelfstandigheid', 'Zelfstandige dienst zonder afhankelijkheid van de groep buiten de EU', [3, 4],
   ['In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.',
    'De dienst is technisch en juridisch zelfstandig. Geen operationele, technische, financiële of juridische afhankelijkheid van een partij buiten de EU maakt toegang, besluitvorming of beëindiging mogelijk. Technische afhankelijkheid omvat updates, sleutels, control plane, identiteitsbeheer en licenties.',

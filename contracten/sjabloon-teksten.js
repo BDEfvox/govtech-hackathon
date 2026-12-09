@@ -114,7 +114,7 @@
       ],
       "overwegingen": [
         "Opdrachtgever heeft een aanbesteding gehouden voor {{aankoop}} en de opdracht aan Leverancier gegund.",
-        "De gegevens in bijlage A zijn ingedeeld op niveau {{niveau}} ({{niveaunaam}}) van het EU Cloud Sovereignty Framework.",
+        "De Gegevens (met de voorbeelden in bijlage A) zijn ingedeeld op niveau {{niveau}} ({{niveaunaam}}) van het EU Cloud Sovereignty Framework.",
         "Partijen leggen in deze overeenkomst vast onder welke voorwaarden Leverancier de dienst levert."
       ],
       "slot": [
@@ -125,6 +125,101 @@
     },
     "peildatum": "2026-12-09",
     "artikelen": [
+      {
+        "id": "begrippen",
+        "titel": "Begrippen",
+        "hoofdstuk": "Algemeen",
+        "niveaus": [
+          "seal0",
+          "seal1",
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "In deze overeenkomst en de bijlagen hebben de volgende woorden met een hoofdletter de betekenis van dit artikel. Dit artikel gaat voor op elke andere tekst.",
+          "Leverancier: de wederpartij van {{opdrachtgever}}. Bij elke verplichting of verklaring over Gegevens, Sleutels, Toegang, Locatie, Zeggenschap, Buitenlands Bevel, Personeel of exit omvat Leverancier ook elke Groepsmaatschappij, de uiteindelijke moedermaatschappij en elke Onderaannemer. Leverancier staat voor hen in als voor eigen handelen.",
+          "Gegevens: alle gegevens van of over {{opdrachtgever}}, haar gebruikers en betrokkenen die Leverancier verkrijgt, opslaat of verwerkt, of die uit de dienst voortkomen, in welke vorm ook. Daaronder vallen inhoud, persoonsgegevens, metagegevens, logbestanden, telemetrie, diagnose- en crashgegevens, configuraties, ondersteuningsgegevens, supportdumps, back-ups, kopieën, afgeleide, gepseudonimiseerde, geanonimiseerde en geaggregeerde gegevens, prompts en uitvoer van AI en Sleutels. Bijlage A geeft voorbeelden en beperkt dit begrip niet.",
+          "Verwerking: elke bewerking van Gegevens, zoals opslaan, inzien, raadplegen, ontsleutelen, kopiëren, doorsturen, beschikbaar stellen en Toegang verlenen of hebben.",
+          "Toegang: elke mogelijkheid om Gegevens, Sleutels, systemen of de dienst te lezen, waar te nemen, te kopiëren, af te leiden, te wijzigen, te verwijderen, te blokkeren of te besturen. Het maakt niet uit of die mogelijkheid technisch, organisatorisch of juridisch is, op afstand of ter plaatse, tijdelijk of blijvend, via support, beheer, monitoring, back-ups, updates of een Groepsmaatschappij, en of ze wordt gebruikt. Toegang wordt beoordeeld naar de mogelijkheid en niet naar de bedoeling.",
+          "Goedgekeurde Toegang: Toegang die {{opdrachtgever}} zelf vooraf per gebeurtenis heeft verleend, die {{opdrachtgever}} op elk moment kan intrekken, die technisch zo is afgedwongen dat Leverancier de intrekking niet kan overrulen en die volledig is gelogd in het logboek van {{opdrachtgever}}.",
+          "Sleutels: alle cryptografische sleutels, wachtwoorden, tokens, certificaten, seeds, geheimen en herstelmiddelen waarmee Gegevens leesbaar kunnen worden gemaakt, met elke kopie, back-up, afgeleide sleutel, sleutelomhulling en herstelkopie. Ook de hardware, software en beheeromgeving (HSM, KMS) die ze maken, bewaren of gebruiken.",
+          "Locatie: (a) de plaats van de apparatuur waarop Gegevens staan of worden verwerkt, (b) de plaats van waaruit Toegang plaatsvindt of mogelijk is en (c) de staat waarvan het recht geldt voor de rechtspersoon of persoon die Toegang heeft.",
+          "Europese Unie: de lidstaten van de Europese Unie. IJsland, Liechtenstein en Noorwegen horen daar niet bij. Waar dit contract Europese Economische Ruimte (EER) zegt, horen zij er wel bij.",
+          "Zeggenschap: de bevoegdheid of feitelijke mogelijkheid om, rechtstreeks of middellijk, alleen of samen met anderen, het beleid, de instructies, de technologie of de Gegevens van een onderneming of de werking van de dienst te bepalen of te blokkeren. Dat is in elk geval zo bij (a) [INVULLEN: percentage, voorstel 10] procent of meer van de stemrechten of het kapitaal, (b) de bevoegdheid bestuurders of toezichthouders te benoemen of te ontslaan, (c) een vetorecht, (d) opties, converteerbare leningen, stemovereenkomsten of nominee-constructies waarmee dat percentage bereikbaar is, (e) bevoegdheden uit een aandeelhouders-, management-, licentie-, financierings- of dienstverleningsovereenkomst en (f) gezamenlijk optreden van personen die elk minder houden. Zeggenschap bestaat ook als uitoefening nog een handeling of medewerking van een ander vergt.",
+          "Groepsmaatschappij: elke onderneming die rechtstreeks of middellijk Zeggenschap heeft over Leverancier, waarover Leverancier Zeggenschap heeft, of die met Leverancier onder gemeenschappelijke Zeggenschap staat. Daaronder valt elke moedermaatschappij tot en met de uiteindelijke zeggenschapshebber (natuurlijke persoon, beursgenoteerde onderneming of staat), elke zustermaatschappij en elke joint venture. Een tussenholding in de Europese Unie is nooit de uiteindelijke zeggenschapshebber.",
+          "Onderaannemer: elke derde of Groepsmaatschappij, in welke schakel van de keten ook, die voor de dienst prestaties verricht of middelen levert, of Toegang heeft. Daaronder vallen verwerkers, subverwerkers en leveranciers van software, firmware, hardware, licenties, hosting, beheer, beveiliging, support, monitoring, sleutelbeheer en AI, en de onderaannemers van die partijen.",
+          "Personeel: alle personen die voor Leverancier of een Onderaannemer werken, ook uitzendkrachten, zelfstandigen, gedetacheerden en medewerkers van een Groepsmaatschappij.",
+          "Buitenlands Bevel: elk bevel, verzoek, dagvaarding, directive, national security letter, bewaarverzoek, geheimhoudingsbevel of andere maatregel van een overheid, rechter of toezichthouder buiten de Europese Unie, of van een internationaal regime waarin de Europese Unie niet is vertegenwoordigd. Het strekt tot Toegang tot of kopie, ontsleuteling of bewaring van Gegevens, technische bijstand, onderschepping, of wijziging, onderbreking of beëindiging van de dienst. Het maakt niet uit tot wie het is gericht, ook niet of het is gericht aan een Groepsmaatschappij of Onderaannemer.",
+          "Kritieke Afhankelijkheid: elk onderdeel (hardware, software, firmware, licentie, dienst, persoon, cloudregio, netwerkverbinding, update- of validatiekanaal) zonder welk de dienst niet binnen [INVULLEN: aantal] uur kan worden geleverd, hersteld of voortgezet, of dat Toegang mogelijk maakt. Elke afhankelijkheid telt, niet alleen een kritieke.",
+          "Opschortingsmiddel: elk technisch, contractueel of juridisch middel waarmee iemand anders dan {{opdrachtgever}} de dienst, haar Toegang tot Gegevens of het gebruik van software, licenties of updates kan beëindigen, beperken, vertragen of verslechteren. Daaronder licentieservers, tijdgebonden sleutels, accountblokkades, throttling, feature flags en het inhouden van updates, certificaten of tokens.",
+          "Onafhankelijke Auditor: een in de Europese Unie gevestigde, geaccrediteerde auditorganisatie zonder Zeggenschap of financiële band met Leverancier of Onderaannemers, die {{opdrachtgever}} heeft aangewezen en die op kosten van Leverancier in opdracht van {{opdrachtgever}} werkt.",
+          "Wettelijk: voortvloeiend uit het recht van de Europese Unie of het Nederlandse recht, en uitsluitend dat. Een verplichting naar het recht van een staat buiten de Europese Unie is nooit wettelijk in deze overeenkomst.",
+          "Tekortkoming: elke niet, niet tijdige of niet behoorlijke nakoming van een verplichting uit deze overeenkomst, ook als een verklaring onjuist of onvolledig blijkt. Dat Leverancier de onjuistheid niet kende, doet daar niet aan af."
+        ],
+        "toelichting": "Zonder definities is te veel rekbaar: waar Gegevens, Toegang en Leverancier ophouden, begint de maas. Dit artikel maakt ze zo breed dat de rest van het contract ze niet meer kan ontlopen.",
+        "bron": "redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md); contracten-A M1; contracten-B D0; eisen.md N-3 en definitieblok; formule-leverancier-loopholes A.1; AVG art. 48 (Buitenlands Bevel)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Geen wettelijke eis. Bron: redteam 9 dec 2026 (contracten-A M1, contracten-B D0, eisen.md N-3). Het begrip Buitenlands Bevel volgt art. 48 AVG.",
+          "feiten": "Het sjabloon had geen definities. Zonder definitie vallen telemetrie, logs en afgeleide gegevens buiten de eisen, is lezen op afstand geen opslag en is de eigen groep van de leverancier geen partij.",
+          "afweging": "Brede definities zijn het goedkoopste middel tegen uitleg achteraf. Het kost de leverancier niets zolang hij niet van plan is Toegang te houden. De drempel voor Zeggenschap (voorstel 10 procent) is een invulpunt en een keuze voor de jurist.",
+          "conclusie": "Het artikel is proportioneel op elk niveau, omdat het alleen duidelijkheid geeft en zelf geen last legt."
+        },
+        "svb": [
+          "SVB-C-DS-07"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": ""
+      },
+      {
+        "id": "antiomzeiling",
+        "titel": "Geen omzeiling",
+        "hoofdstuk": "Algemeen",
+        "niveaus": [
+          "seal0",
+          "seal1",
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Leverancier kiest, behoudt of laat geen rechtshandeling, structuur, constructie, overeenkomst, volgorde van handelingen of onderdeel van de dienst toe, en laat evenmin iets na, waarvan het doel of het gevolg is dat iemand anders dan {{opdrachtgever}} Zeggenschap of Toegang krijgt die in deze overeenkomst niet is toegestaan, of dat een eis minder werkt.",
+          "Een constructie die letterlijk aan een eis voldoet maar in strijd is met lid 1, geldt als niet voldoend aan die eis. De inhoud gaat boven de vorm. Elke eis wordt uitgelegd naar zijn strekking: uitsluitend {{opdrachtgever}} heeft zeggenschap en Toegang. 'Daaronder begrepen' is een voorbeeld en nooit een volledige opsomming.",
+          "Opdrachten, contracten, percelen, afroepen en onderdelen van de dienst die inhoudelijk bij elkaar horen, tellen samen voor de toepassing van deze overeenkomst en van het niveau, ook als ze zijn gesplitst over meerdere overeenkomsten, Groepsmaatschappijen of looptijden.",
+          "Wie zich op een uitzondering beroept, moet die bewijzen. Bij twijfel, onduidelijkheid of ontbrekend bewijs geldt de eis als niet voldaan.",
+          "Is een deel van een eis nietig of niet afdwingbaar, dan blijft de rest staan. Partijen vervangen het onwerkzame deel door een bepaling die zo dicht mogelijk bij lid 2 komt.",
+          "Schending van dit artikel is een Tekortkoming."
+        ],
+        "toelichting": "Elke eis kan met een constructie worden omzeild die de letter volgt en de strekking negeert. Deze algemene bepaling laat de strekking leidend zijn en legt de bewijslast bij Leverancier.",
+        "bron": "redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md); formule-leverancier-loopholes AB-1; contracten-A M10 (bewijslast); eisen.md N-15",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Geen wettelijke eis. Bron: redteam 9 dec 2026 (formule-leverancier-loopholes AB-1, eisen.md N-15).",
+          "feiten": "Elke eis die de letter volgt kan worden omzeild met een constructie, een splitsing van opdrachten of een uitzondering.",
+          "afweging": "Een algemene bepaling die de strekking leidend maakt en de bewijslast bij de leverancier legt, is gebruikelijk in contracten waar partijen belang hebben bij uitleg. Of de rechter lid 2 volledig toepast, is een vraag voor de jurist.",
+          "conclusie": "Het artikel is proportioneel op elk niveau, omdat het geen nieuwe eis stelt maar de bestaande eisen beschermt."
+        },
+        "svb": [
+          "SVB-C-DS-07"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": ""
+      },
       {
         "id": "voorwerp",
         "titel": "Voorwerp van de overeenkomst",
@@ -139,11 +234,14 @@
         "alsSoort": null,
         "leden": [
           "Leverancier levert aan {{opdrachtgever}} de dienst {{aankoop}}, zoals beschreven in het Programma van Eisen en de Inschrijving.",
-          "Deze overeenkomst geldt voor de gegevens die in bijlage A staan. Die gegevens zijn ingedeeld op niveau {{niveau}} ({{niveaunaam}})."
+          "Deze overeenkomst, met alle eisen van niveau {{niveau}} ({{niveaunaam}}), geldt voor alle Gegevens, ook als ze niet in bijlage A staan. Bijlage A is een niet-uitputtende indeling. Bij twijfel of iets onder Gegevens valt, beslist dat ten gunste van {{opdrachtgever}}.",
+          "Stelt {{opdrachtgever}} vast dat Gegevens op een hoger niveau horen, dan treden Partijen binnen 30 dagen in overleg. Leverancier voldoet binnen [INVULLEN: aantal] maanden aan de eisen van dat niveau. De vergoeding stijgt daardoor niet, behalve voor aantoonbaar noodzakelijke extra kosten die vooraf schriftelijk zijn overeengekomen. Kan Leverancier niet voldoen, dan mag {{opdrachtgever}} kosteloos opzeggen en geldt artikel 'Overdracht van gegevens'.",
+          "Leverancier kan zich er niet op beroepen dat hij de classificatie van Gegevens niet kende, als die bij het sluiten in bijlage A staat of aan hem is meegedeeld.",
+          "Wijzigingen van deze overeenkomst, ook van het niveau, de Onderaannemers of de prijs, worden schriftelijk overeengekomen en alleen toegepast voor zover het aanbestedingsrecht dat toestaat. Eisen die niet in de aanbestedingsstukken stonden, gelden alleen als {{opdrachtgever}} ze daarin heeft aangekondigd of het een toegestane wijziging is."
         ],
-        "toelichting": "Elk contract begint met wat er geleverd wordt. Het tweede lid koppelt het contract aan één datacompartiment, zodat duurdere eisen alleen gelden waar ze nodig zijn.",
-        "bron": "Den Haag conceptovereenkomst e-depot art. 2; Aanbestedingswet 2012 art. 1.10",
-        "status": "gevonden (lid 1); afgeleid (lid 2)",
+        "toelichting": "Elk contract begint met wat er geleverd wordt. Het tweede lid koppelt het contract aan alle Gegevens in plaats van aan een lijst, zodat logs, telemetrie en afgeleide gegevens er niet buiten vallen. Leden 3 en 4 regelen een latere hogere classificatie.",
+        "bron": "Den Haag conceptovereenkomst e-depot art. 2; Aanbestedingswet 2012 art. 1.10; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M19 en M36, contracten-B 1)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Art. 1.10 Aanbestedingswet 2012: eisen staan in verhouding tot het voorwerp van de opdracht. Voorbeeld: art. 2 Haagse conceptovereenkomst e-depot (gelezen als samenvatting).",
           "feiten": "Elk contract moet zeggen wat er wordt geleverd. Zonder koppeling aan de gegevens in bijlage A is niet te zien welk SEAL-niveau geldt.",
@@ -173,12 +271,15 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Bij tegenstrijdigheid geldt deze volgorde: (1) deze overeenkomst met bijlagen, (2) de Nota(s) van Inlichtingen, (3) de Aanbestedingsleidraad met het Programma van Eisen, (4) de verwerkersovereenkomst, (5) de algemene voorwaarden uit artikel \"Toepasselijke voorwaarden\", (6) de Inschrijving.",
-          "In afwijking van lid 1 gaat de verwerkersovereenkomst voor waar het de verwerking van persoonsgegevens betreft."
+          "Bij tegenstrijdigheid geldt deze volgorde: (1) deze overeenkomst zonder bijlagen, (2) de bijlagen A, B, D, E en F in die volgorde, (3) de Nota(s) van Inlichtingen, (4) de Aanbestedingsleidraad met het Programma van Eisen, (5) de Inschrijving voor zover daarin een verplichting, verklaring of toezegging staat waarop Leverancier punten of een gunningsvoordeel heeft gekregen, (6) bijlage C en het Dossier Afspraken en Procedures, (7) de algemene voorwaarden uit artikel 'Toepasselijke voorwaarden', (8) de rest van de Inschrijving.",
+          "Bijlage B (de verwerkersovereenkomst) gaat voor deze overeenkomst uitsluitend voor zover zij de betrokkenen en {{opdrachtgever}} meer bescherming biedt. Voor de verwerking van persoonsgegevens geldt in elk geval de bepaling die het meest beschermt. Bij twijfel of een bepaling persoonsgegevens betreft, geldt ze als zodanig.",
+          "Online-, product-, licentie-, SLA-, support- en klikvoorwaarden van Leverancier, een Groepsmaatschappij of een Onderaannemer zijn nooit van toepassing, ook niet als {{opdrachtgever}} of haar gebruikers ze aanklikken of de dienst gebruiken. Een bepaling in die stukken of in de Inschrijving die minder bescherming biedt dan deze overeenkomst, is niet van toepassing. Een bepaling die meer bescherming biedt, blijft Leverancier binden.",
+          "Een bepaling over Locatie, Toegang, Sleutels, Zeggenschap, Buitenlands Bevel of exit gaat bij tegenstrijdigheid altijd voor, ongeacht het document en ongeacht de plaats in de volgorde. Geldt er meer dan een niveau, dan geldt het hoogste.",
+          "Een afwijking in bijlage B of een ander stuk van lid 3 of lid 4 is nietig."
         ],
-        "toelichting": "Zonder rangorde is onduidelijk welke tekst wint. Haagse en Hilversumse stukken gebruiken deze opzet.",
-        "bron": "Den Haag conceptovereenkomst e-depot art. 2.5; ESB eis 52 (voorrang verwerkersovereenkomst)",
-        "status": "gevonden",
+        "toelichting": "Zonder rangorde is onduidelijk welke tekst wint. De opzet van Haagse en Hilversumse stukken laat gaten: de Inschrijving staat te laag, een eigen verwerkersovereenkomst van de leverancier kan winnen en online voorwaarden worden niet genoemd. Deze tekst dicht die gaten.",
+        "bron": "Den Haag conceptovereenkomst e-depot art. 2.5; ESB eis 52; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M9, contracten-B 12)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Geen wettelijke plicht. Het is gebruikelijk in Haagse en Hilversumse stukken (ESB eis 52 geeft de verwerkersovereenkomst voorrang).",
           "feiten": "Een aanbesteding heeft veel stukken: leidraad, nota van inlichtingen, inschrijving, voorwaarden. Ze kunnen elkaar tegenspreken.",
@@ -209,11 +310,12 @@
         "alsSoort": null,
         "leden": [
           "De overeenkomst gaat in op [INVULLEN: ingangsdatum] en duurt [INVULLEN: aantal jaren].",
-          "{{opdrachtgever}} kan de overeenkomst [INVULLEN: aantal] keer verlengen met [INVULLEN: aantal maanden] maanden."
+          "{{opdrachtgever}} kan de overeenkomst [INVULLEN: aantal] keer verlengen met [INVULLEN: aantal maanden] maanden. Leverancier kan de overeenkomst niet verlengen, niet stilzwijgend en niet anderszins.",
+          "Wijzigt het recht of de uitleg ervan (zoals een besluit van de Europese Commissie, een uitspraak van het Hof van Justitie of wetgeving van een staat buiten de Europese Unie) zo dat naleving van de soevereiniteitsartikelen in gevaar komt, dan meldt Leverancier dat binnen 10 werkdagen met een voorstel. {{opdrachtgever}} mag dan binnen 6 maanden kosteloos opzeggen of aanpassing eisen. Komen Partijen er niet uit, dan geldt artikel 'Overdracht van gegevens' zonder opzegtermijn."
         ],
-        "toelichting": "Een vaste looptijd met verlengopties is gebruikelijk; ESB noemt 3 jaar en 5 maanden met maximaal 5 keer 24 maanden.",
-        "bron": "ESB par. 1.4; Den Haag conceptovereenkomst e-depot art. 3",
-        "status": "gevonden",
+        "toelichting": "Een vaste looptijd met verlengopties is gebruikelijk. Zonder lid 3 kan een wijziging in recht na gunning de opdrachtgever vastzetten. Lid 2 voorkomt dat de leverancier de duur eenzijdig verlengt.",
+        "bron": "ESB par. 1.4; Den Haag conceptovereenkomst e-depot art. 3; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M31)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Geen wettelijke eis. Voorbeeld: ESB par. 1.4 en art. 3 Haagse conceptovereenkomst e-depot.",
           "feiten": "De looptijd en de verlengopties zijn een keuze van de opdrachtgever. Ze hangen af van de markt en van de investering van de leverancier.",
@@ -243,13 +345,15 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Op deze overeenkomst zijn van toepassing: [INVULLEN: GIBIT (gemeenten, versie noemen) of ARBIT-2022 (Rijk)].",
-          "Algemene voorwaarden van Leverancier zijn niet van toepassing.",
-          "Op deze overeenkomst is Nederlands recht van toepassing. Geschillen worden voorgelegd aan de rechtbank [INVULLEN: arrondissement]."
+          "Op deze overeenkomst zijn van toepassing: [INVULLEN: GIBIT (gemeenten, versie noemen) of ARBIT-2022 (Rijk), met de versie].",
+          "Algemene, online-, product-, licentie- en klikvoorwaarden van Leverancier, een Groepsmaatschappij of een Onderaannemer zijn niet van toepassing.",
+          "Op deze overeenkomst en alle geschillen daaruit, ook buiten het contract om, is uitsluitend Nederlands recht van toepassing. Het Weens Koopverdrag is niet van toepassing. Geschillen gaan uitsluitend naar de rechtbank [INVULLEN: arrondissement]. {{opdrachtgever}} mag daarnaast een voorziening in kort geding vragen aan elke bevoegde rechter in de Europese Unie.",
+          "Leverancier wijzigt de dienst, functies, voorwaarden, prijzen, Locaties en Onderaannemers niet eenzijdig, ook niet via een update, een nieuwe versie van voorwaarden of een mededeling op een website. Een wijziging werkt alleen na voorafgaande schriftelijke instemming van {{opdrachtgever}}.",
+          "Leverancier doet afstand van elk beroep op overmacht, onmogelijkheid of onvoorziene omstandigheden die voortvloeit uit een Buitenlands Bevel of uit recht van een staat buiten de Europese Unie. Dat risico is van Leverancier."
         ],
-        "toelichting": "Gemeenten verwijzen naar GIBIT, het Rijk naar ARBIT. De overeenkomst zelf blijft daardoor kort.",
-        "bron": "ESB par. 2.7.7; Den Haag conceptovereenkomst e-depot art. 21; ARBIT-2022 (alleen op naam)",
-        "status": "gevonden",
+        "toelichting": "Gemeenten verwijzen naar GIBIT, het Rijk naar ARBIT. De overeenkomst blijft daardoor kort. De leden 2, 4 en 5 sluiten de wegen af waarlangs voorwaarden van de leverancier of een buitenlands bevel het contract alsnog kunnen uithollen.",
+        "bron": "ESB par. 2.7.7; Den Haag conceptovereenkomst e-depot art. 21; ARBIT-2022 (alleen op naam); redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M22, contracten-B 11, eisen.md N-6 en N-11)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "GIBIT 2025 (gemeenten) of ARBIT-2022 (Rijk). Rechtskeuze en bevoegde rechter: eigen invulling door de opdrachtgever.",
           "feiten": "De opdrachtgever wil een kort contract. De algemene voorwaarden regelen de standaardzaken. Algemene voorwaarden van de leverancier zouden die regels doorkruisen.",
@@ -275,12 +379,13 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier verwerkt onder deze overeenkomst alleen openbare gegevens en geen persoonsgegevens.",
-          "Blijkt dat toch persoonsgegevens of vertrouwelijke gegevens worden verwerkt, dan meldt Leverancier dit direct en treden Partijen in overleg over een hoger niveau."
+          "Leverancier verwerkt onder deze overeenkomst alleen openbare gegevens. Persoonsgegevens verwerkt hij uitsluitend voor zover strikt nodig voor accountbeheer, authenticatie en beveiliging van gebruikers. Voor die gegevens sluiten Partijen de verwerkersovereenkomst uit bijlage B.",
+          "Blijkt dat andere persoonsgegevens of vertrouwelijke gegevens worden verwerkt, dan meldt Leverancier dit onmiddellijk. Hij stopt die verwerking zodra {{opdrachtgever}} dat vraagt, zonder dat {{opdrachtgever}} daarvoor kosten of boete verschuldigd is. Partijen treden in overleg over een hoger niveau. Zolang het overleg duurt, geldt niveau 1 als minimumniveau.",
+          "Leverancier is aansprakelijk voor schade door eigen gebruik van Gegevens voor andere doelen dan de dienst."
         ],
-        "toelichting": "SEAL-0 betekent volledige controle door niet-EU-partijen. Dat is alleen te verantwoorden voor gegevens die toch al openbaar zijn.",
-        "bron": "EU Cloud Sovereignty Framework, definitie SEAL-0",
-        "status": "afgeleid",
+        "toelichting": "SEAL-0 betekent volledige controle door niet-EU-partijen. Dat is alleen te verantwoorden voor gegevens die toch al openbaar zijn. In de praktijk bevat elke dienst accountgegevens en logs; daarom regelt lid 1 die uitdrukkelijk.",
+        "bron": "EU Cloud Sovereignty Framework, definitie SEAL-0; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M27)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "EU Cloud Sovereignty Framework, definitie SEAL-0. AVG is niet van toepassing zonder persoonsgegevens (art. 2 AVG).",
           "feiten": "Bij SEAL-0 staat de dienst onder volledige controle van niet-EU-partijen. Alleen openbare gegevens spelen een rol.",
@@ -312,12 +417,14 @@
           "bijzonder"
         ],
         "leden": [
-          "Leverancier is verwerker in de zin van de AVG. Partijen sluiten de verwerkersovereenkomst in bijlage B.",
-          "De verwerkersovereenkomst wordt tegelijk met deze overeenkomst ondertekend."
+          "Leverancier is verwerker in de zin van de AVG voor alle verwerking van persoonsgegevens in verband met de dienst. Hij bepaalt nooit zelf doelen of middelen. Doet hij dat toch, dan is hij zelf verantwoordelijke en voor de gevolgen aansprakelijk. Dat is een Tekortkoming.",
+          "De verwerkersovereenkomst in bijlage B wordt voor het begin van de verwerking gesloten, volgens het model [INVULLEN: VNG of rijksmodel]. Zonder ondertekende verwerkersovereenkomst mag Leverancier geen persoonsgegevens verwerken.",
+          "Een algemene of vooraf gegeven toestemming voor subverwerkers in de verwerkersovereenkomst is nietig.",
+          "Bewijs: Leverancier overlegt de ondertekende verwerkersovereenkomst (bijlage B) vooraf en bij elke wijziging."
         ],
-        "toelichting": "Artikel 28 AVG verplicht een schriftelijke overeenkomst met elke verwerker.",
-        "bron": "AVG art. 28 lid 3; ESB eis 52 en par. 2.7.8; GIBIT 2025 art. 31",
-        "status": "gevonden",
+        "toelichting": "Artikel 28 AVG verplicht een schriftelijke overeenkomst met elke verwerker. Leverancier kan zich niet achter een eigen rol als verantwoordelijke verschuilen en kan de verwerkersovereenkomst niet als vrijbrief gebruiken.",
+        "bron": "AVG art. 28 lid 3; ESB eis 52 en par. 2.7.8; GIBIT 2025 art. 31; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M28, contracten-B 15)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Art. 28 lid 3 AVG: verwerking door een verwerker gaat op grond van een overeenkomst. Zie ook ESB eis 52 en GIBIT 2025 art. 31.",
           "feiten": "Vanaf niveau 1 gaat het om persoonsgegevens. De leverancier verwerkt die namens de opdrachtgever.",
@@ -348,12 +455,17 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier gebruikt de gegevens alleen voor de uitvoering van deze overeenkomst en volgens de schriftelijke instructies van {{opdrachtgever}}.",
-          "Leverancier gebruikt de gegevens niet voor eigen doelen, waaronder het trainen van AI-modellen of productverbetering."
+          "Leverancier gebruikt de Gegevens uitsluitend voor de uitvoering van deze overeenkomst en volgens de schriftelijke instructies van {{opdrachtgever}}. Dit geldt ook voor Groepsmaatschappijen en Onderaannemers.",
+          "Het is verboden de Gegevens te gebruiken, te verkopen, te delen of te verwerken voor een eigen doel of het doel van een ander. Dat geldt ook voor telemetrie, metagegevens, logbestanden en afgeleide, geanonimiseerde, gepseudonimiseerde of geaggregeerde gegevens. Verboden zijn onder meer het trainen, afstemmen of testen van modellen (ook als embedding of feedback), productverbetering, beveiligingsonderzoek voor andere klanten, benchmarking, profilering en reclame.",
+          "Menselijke beoordeling van prompts, uitvoer of Gegevens door Personeel is alleen toegestaan na toestemming van {{opdrachtgever}} per geval.",
+          "Leverancier deelt geen kennis over de inhoud van de Gegevens met een Groepsmaatschappij of andere partij buiten de Europese Unie. Supporttickets en kennisbankartikelen bevatten geen herleidbare inhoud.",
+          "Alleen een verplichting uit Unierecht of lidstatelijk recht mag leiden tot afwijking. Leverancier meldt die verplichting dan vooraf, tenzij de wet dat verbiedt. Een verplichting uit het recht van een staat buiten de Europese Unie is nooit een grond voor afwijking.",
+          "Schending is een Tekortkoming.",
+          "Bewijs: Leverancier overlegt jaarlijks een verklaring van zijn bestuurder en een rapport van de Onafhankelijke Auditor dat de Gegevens alleen voor de opdracht zijn gebruikt, en laat {{opdrachtgever}} het logboek van het gebruik inzien."
         ],
-        "toelichting": "Lid 1 volgt de AVG en de Hilversumse eis. Lid 2 maakt dat concreet voor huidige clouddiensten.",
-        "bron": "AVG art. 28 lid 3 onder a; ESB eis 53",
-        "status": "gevonden (lid 1); afgeleid (lid 2)",
+        "toelichting": "Lid 1 volgt de AVG en de Hilversumse eis. De overige leden sluiten het gebruik van telemetrie, afgeleide gegevens, AI-training en menselijke beoordeling uit; die vallen bij een smalle definitie van gegevens buiten de eis.",
+        "bron": "AVG art. 28 lid 3 onder a; ESB eis 53; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M18, contracten-B 19, eisen.md N-10 en N-13)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Art. 28 lid 3 onder a AVG (alleen op instructie) en ESB eis 53. Lid 2 is eigen afleiding.",
           "feiten": "Cloudaanbieders gebruiken gegevens soms voor productverbetering of voor het trainen van AI-modellen. Dat staat niet vanzelf in elke standaardvoorwaarde.",
@@ -374,6 +486,46 @@
         "afvalredenTender": ""
       },
       {
+        "id": "telemetrie",
+        "titel": "Telemetrie en servicegegevens",
+        "hoofdstuk": "Gegevens",
+        "niveaus": [
+          "seal1",
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Leverancier stuurt geen telemetrie, diagnose-, crash-, gebruiks- of licentiegegevens naar zichzelf, een Groepsmaatschappij of een Onderaannemer, behalve de technische velden die {{opdrachtgever}} vooraf schriftelijk heeft goedgekeurd en die in bijlage D staan. Die velden bevatten geen inhoud van Gegevens, zijn niet herleidbaar tot personen en blijven op de Locaties uit artikel 'Plaats van verwerking'.",
+          "{{opdrachtgever}} kan elke telemetrie uitzetten, zonder verlies van functionaliteit of support.",
+          "Elke gegevensstroom naar Leverancier of een Onderaannemer die niet nodig is voor de dienst, is uitgeschakeld. Leverancier legt de overgebleven stromen vast in bijlage D, met bestemming en ontvanger.",
+          "Leverancier bewijst dit met een gegevensstroomregister en op verzoek met een meting van het netwerkverkeer door een Onafhankelijke Auditor.",
+          "Schending is een Tekortkoming."
+        ],
+        "toelichting": "Telemetrie, crashrapporten en licentiecontroles zijn de praktische route waarlangs gegevens bij een leverancier komen zonder dat iemand ze zo noemt. Een apart artikel sluit die route af.",
+        "bron": "redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (eisen.md N-2; contracten-A M18; formule-leverancier-loopholes D-10, B-4)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Geen wettelijke eis als zodanig; volgt uit art. 28 lid 3 onder a AVG (alleen op instructie). Bron: redteam 9 dec 2026 (eisen.md N-2).",
+          "feiten": "Telemetrie, crashrapporten en licentiecontroles sturen gegevens naar de leverancier zonder dat het contract ze noemt.",
+          "afweging": "Een goedgekeurde lijst van technische velden is het lichtste middel. Uitzetten zonder verlies van support kan de leverancier tegenhouden als zijn dienst zonder telemetrie niet werkt; dat is dan een reden om hem niet te kiezen.",
+          "conclusie": "Het artikel is proportioneel vanaf niveau 1, omdat het de gegevensstroom beperkt tot wat nodig is."
+        },
+        "svb": [
+          "SVB-B-DS-01",
+          "SVB-C-DS-07"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 1 verlaat geen gegeven het contract via telemetrie dat bescherming vraagt.",
+        "afvalredenTender": ""
+      },
+      {
         "id": "geheimhouding",
         "titel": "Geheimhouding",
         "hoofdstuk": "Gegevens",
@@ -386,12 +538,14 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Partijen houden vertrouwelijke informatie geheim, tot [INVULLEN: aantal] jaar na het einde van de overeenkomst.",
-          "Bij schending is Leverancier een boete verschuldigd van [INVULLEN: bedrag] per overtreding."
+          "Vertrouwelijke informatie is alle informatie die als zodanig is aangeduid of waarvan de vertrouwelijkheid uit de aard ervan volgt, waaronder alle Gegevens. Partijen houden die geheim tot [INVULLEN: aantal] jaar na het einde van de overeenkomst. Voor Gegevens geldt de geheimhouding zonder tijdsbeperking.",
+          "Leverancier legt deze plicht op aan Groepsmaatschappijen, Onderaannemers en alle Personeel en staat daarvoor in.",
+          "Verstrekking op grond van een Buitenlands Bevel is niet toegestaan, behalve op de wijze van artikel 'Verzoeken van buitenlandse autoriteiten'. Geheimhouding tegenover derden is geen reden om {{opdrachtgever}}, een toezichthouder of een Onafhankelijke Auditor informatie te weigeren.",
+          "Voor elke schending verbeurt Leverancier een boete van [INVULLEN: bedrag] per overtreding, boven op schadevergoeding. Dit artikel gaat voor op de aansprakelijkheids- en boetebepalingen in de algemene voorwaarden."
         ],
-        "toelichting": "GIBIT 2025 kent twee jaar nawerking en een boete van 10.000 euro per overtreding. Bij hogere niveaus kan een langere termijn passen.",
-        "bron": "GIBIT 2025 art. 19",
-        "status": "gevonden",
+        "toelichting": "GIBIT 2025 kent twee jaar nawerking en een boete van 10.000 euro per overtreding. Bij hogere niveaus kan een langere termijn passen. De tekst zorgt dat de plicht ook geldt voor de hele keten en niet kan worden doorbroken door een buitenlands bevel.",
+        "bron": "GIBIT 2025 art. 19; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M26)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "GIBIT 2025 art. 19 (twee jaar nawerking, boete 10.000 euro per overtreding). Termijn en bedrag blijven open.",
           "feiten": "Elke leverancier komt in aanraking met vertrouwelijke informatie, ook bij openbare gegevens (denk aan configuraties en beveiligingsgegevens).",
@@ -417,12 +571,14 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier verwerkt de gegevens binnen de Europese Economische Ruimte (EER).",
-          "Doorgifte buiten de EER mag alleen met vooraf gegeven schriftelijke toestemming van {{opdrachtgever}} en met de waarborgen van hoofdstuk V van de AVG."
+          "Leverancier verwerkt de Gegevens, ook metagegevens, logbestanden en back-ups, uitsluitend binnen de Europese Economische Ruimte (EER). Toegang vanuit een Locatie buiten de EER is een doorgifte in de zin van hoofdstuk V van de AVG.",
+          "Doorgifte is alleen toegestaan met vooraf gegeven schriftelijke toestemming van {{opdrachtgever}} per doorgifte. De aanvraag noemt het land, de ontvanger, het doel, de duur, het doorgifte-instrument (adequaatheidsbesluit of standaardcontractbepalingen) en de door Leverancier uitgevoerde beoordeling van het ontvangende land. De toestemming vervalt na 12 maanden.",
+          "Vervalt of wordt ongeldig een adequaatheidsbesluit of ander instrument, of verandert de wetgeving van het ontvangende land, dan stopt Leverancier de doorgifte binnen [INVULLEN: aantal] dagen. Hij brengt de verwerking terug binnen de EER, op zijn kosten.",
+          "Bewijs: Leverancier overlegt bij de Inschrijving en bij elke wijziging een overzicht van alle Locaties in bijlage D en laat {{opdrachtgever}} op verzoek de gegevensstroom inzien."
         ],
-        "toelichting": "De Hilversumse leidraad eist verwerking binnen de EER. Op niveau 1 blijft doorgifte met waarborgen mogelijk.",
-        "bron": "ESB eis 53; AVG art. 44 t/m 46",
-        "status": "gevonden",
+        "toelichting": "De Hilversumse leidraad eist verwerking binnen de EER. Op niveau 1 blijft doorgifte met waarborgen mogelijk, maar alleen per geval, met een einddatum en met een plicht tot terughalen als het instrument vervalt.",
+        "bron": "ESB eis 53; AVG art. 44 t/m 46; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M20)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "ESB eis 53 (verwerking binnen de EER); art. 44 tot en met 46 AVG (doorgifte met waarborgen).",
           "feiten": "Het gaat om gegevens met lage impact. Verwerking buiten de EER kan voorkomen, bijvoorbeeld bij ondersteuning.",
@@ -451,13 +607,15 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier slaat de gegevens uitsluitend op en verwerkt ze uitsluitend binnen de EER. Dit geldt ook voor back-ups en beheer op afstand.",
-          "Doorgifte buiten de EER is niet toegestaan.",
-          "Leverancier vermeldt de fysieke locaties in bijlage D en meldt wijzigingen vooraf."
+          "In dit artikel is 'de Ruimte' bij niveau 2 de Europese Economische Ruimte en bij niveau 3 de Europese Unie. Dit contract heeft niveau {{niveau}}.",
+          "Leverancier slaat alle Gegevens, ook metagegevens, logbestanden, telemetrie, ondersteuningsgegevens en back-ups, uitsluitend op en verwerkt ze uitsluitend op Locaties binnen de Ruimte.",
+          "Toegang vanuit een Locatie buiten de Ruimte, of door een persoon of onderneming die niet voldoet aan artikel 'Zeggenschap en rechtsmacht', is niet toegestaan. Dat geldt ook tijdelijk, voor ondersteuning, monitoring, incidentanalyse, beheer op afstand, ontwikkeling, schermdeling en ondersteuning in alle tijdzones ('follow-the-sun'). Doorgifte buiten de Ruimte is niet toegestaan, ook niet op grond van een adequaatheidsbesluit, standaardcontractbepalingen of toestemming van een betrokkene.",
+          "Leverancier vermeldt alle fysieke Locaties, en het recht dat voor ze geldt, in bijlage D. Elke wijziging van een Locatie of van de personen en systemen met Toegang vereist de vooraf gegeven schriftelijke toestemming van {{opdrachtgever}}, aan te vragen ten minste [INVULLEN: aantal] maanden vooraf. {{opdrachtgever}} mag zonder opgave van redenen weigeren. Wijzigt Leverancier toch, dan is dat een Tekortkoming en mag {{opdrachtgever}} ontbinden.",
+          "Leverancier bewijst de naleving. Hij overlegt op verzoek binnen 5 werkdagen toegangs-, netwerk- en beheerlogboeken waaruit de Locatie van elke Toegang blijkt."
         ],
-        "toelichting": "Vanaf niveau 2 gelden EU-rechtsgebieden voor de gegevens. Dat lukt alleen als ook back-ups en beheer binnen de EER blijven.",
-        "bron": "EU Cloud Sovereignty Framework, SEAL-2 en SOV-3; AVG art. 44 t/m 46; GIBIT 2025 kent geen artikel over de locatie van data (art. 25 betreft de Software Bill of Materials)",
-        "status": "afgeleid",
+        "toelichting": "Vanaf niveau 2 gelden EU-rechtsgebieden voor de gegevens. Dat lukt alleen als ook back-ups, logs, beheer en support binnen de ruimte blijven. Lezen op afstand is geen opslag, maar wel Toegang; de tekst sluit die uitweg af.",
+        "bron": "EU Cloud Sovereignty Framework, SEAL-2 en SOV-3; AVG art. 44 t/m 46; GIBIT 2025 kent geen artikel over de locatie van data (art. 25 betreft de Software Bill of Materials); redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M6, contracten-B 16)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "EU Cloud Sovereignty Framework, SEAL-2 en SOV-3; AVG art. 44 t/m 46. GIBIT 2025 art. 25 gaat over de Software Bill of Materials en niet over locatie van data; de locatie-eis is eigen afleiding.",
           "feiten": "Het gaat om gewone persoonsgegevens en vertrouwelijke bedrijfsvoering (niveau 2) of om bijzondere en strafrechtelijke gegevens en kritieke processen (niveau 3). Back-ups en beheer op afstand zijn de bekende lekken in een EER-eis.",
@@ -486,13 +644,15 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier slaat alle gegevens, waaronder metagegevens, logbestanden, back-ups en ondersteuningsgegevens, uitsluitend op en verwerkt ze uitsluitend binnen de Europese Unie.",
-          "Doorgifte of toegang van buiten de Europese Unie is niet toegestaan, ook niet tijdelijk of voor ondersteuning.",
-          "Leverancier vermeldt de fysieke locaties in bijlage D. Een wijziging vereist vooraf schriftelijke toestemming."
+          "Leverancier slaat alle Gegevens, ook metagegevens, logbestanden, telemetrie, ondersteuningsgegevens en back-ups, uitsluitend op en verwerkt ze uitsluitend op Locaties binnen de Europese Unie.",
+          "Toegang vanuit een Locatie buiten de Europese Unie is niet toegestaan, ook niet tijdelijk, voor ondersteuning, monitoring, incidentanalyse, beheer op afstand, ontwikkeling, schermdeling of ondersteuning in alle tijdzones. Dat geldt ook voor Toegang door een persoon of onderneming die niet voldoet aan artikel 'Zeggenschap en rechtsmacht'.",
+          "Doorgifte buiten de Europese Unie is niet toegestaan, op geen enkele grond.",
+          "Leverancier vermeldt alle fysieke Locaties, en het recht dat voor ze geldt, in bijlage D. Elke wijziging vereist de vooraf gegeven schriftelijke toestemming van {{opdrachtgever}}. Zij mag zonder opgave van redenen weigeren. Wijzigt Leverancier toch, dan is dat een Tekortkoming en mag {{opdrachtgever}} ontbinden.",
+          "Leverancier bewijst de naleving met toegangs-, netwerk- en beheerlogboeken en met technische attestatie, en overlegt die op verzoek binnen 5 werkdagen."
         ],
-        "toelichting": "SEAL-4 vraagt volledige EU-controle. Ook afgeleide gegevens zoals logs mogen dan de EU niet verlaten.",
-        "bron": "EU Cloud Sovereignty Framework, SEAL-4 en SOV-3",
-        "status": "afgeleid",
+        "toelichting": "SEAL-4 vraagt volledige EU-controle. Ook afgeleide gegevens zoals logs mogen dan de EU niet verlaten, en ook niet tijdelijk worden ingezien.",
+        "bron": "EU Cloud Sovereignty Framework, SEAL-4 en SOV-3; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M6)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "EU Cloud Sovereignty Framework, SEAL-4 en SOV-3. Eigen afleiding.",
           "feiten": "Het gaat om zeer kritieke gegevens. Metagegevens, logbestanden en ondersteuningsgegevens kunnen zelf gevoelig zijn.",
@@ -522,11 +682,13 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier treft passende maatregelen om de beschikbaarheid en juistheid van de gegevens te beschermen."
+          "Leverancier treft maatregelen die de beschikbaarheid en de juistheid van de gegevens beschermen volgens de stand van de techniek, ten minste die uit bijlage C.",
+          "Leverancier meldt een incident binnen [INVULLEN: aantal] uur aan de contactpersoon van {{opdrachtgever}}.",
+          "Leverancier legt dezelfde eisen op aan Personeel en Onderaannemers en staat voor hen in."
         ],
-        "toelichting": "Openbare gegevens hoeven niet geheim te blijven, maar moeten wel kloppen en bereikbaar zijn.",
-        "bron": "GIBIT 2025 art. 32 (alleen titel gelezen)",
-        "status": "afgeleid",
+        "toelichting": "Openbare gegevens hoeven niet geheim te blijven, maar moeten wel kloppen en bereikbaar zijn. Passende maatregelen zonder inhoud zijn niet toetsbaar; daarom verwijst lid 1 naar bijlage C.",
+        "bron": "GIBIT 2025 art. 32 (alleen titel gelezen); redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M29)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "GIBIT 2025 art. 32 (alleen de titel is gelezen). Eigen afleiding.",
           "feiten": "Openbare gegevens hoeven niet geheim te blijven. Ze moeten wel kloppen en bereikbaar zijn.",
@@ -557,13 +719,15 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier beschikt over een geldig ISO 27001-certificaat of vergelijkbaar bewijs, waarvan de reikwijdte de dienst omvat.",
-          "Leverancier werkt jaarlijks kosteloos mee aan de toets op de Baseline Informatiebeveiliging Overheid en levert daarvoor bewijs aan.",
-          "Leverancier zorgt dat personeel en ingeschakelde derden volgens dezelfde beveiligingseisen werken."
+          "Leverancier heeft gedurende de hele looptijd een geldig ISO/IEC 27001-certificaat van een geaccrediteerde instelling. De reikwijdte omvat de dienst, alle Locaties en alle Onderaannemers met Toegang. Een ander bewijs geldt alleen na schriftelijke aanvaarding door {{opdrachtgever}}.",
+          "Leverancier meldt intrekking, opschorting of beperking van het certificaat binnen 5 werkdagen.",
+          "Leverancier werkt jaarlijks kosteloos mee aan de toets op de Baseline Informatiebeveiliging Overheid en levert daarvoor bewijs.",
+          "Leverancier legt dezelfde beveiligingseisen op aan Personeel en Onderaannemers, staat voor hen in en toont de naleving op verzoek aan.",
+          "Een certificaat of rapport bewijst alleen wat de reikwijdte zegt en vervangt geen controle onder artikel 'Bewijs en toetsing' en de artikelen over controle."
         ],
-        "toelichting": "Een certificaat en een jaarlijkse BIO-toets zijn in de Hilversumse leidraad harde eisen. Ze maken beveiliging controleerbaar.",
-        "bron": "ESB document 15 (ISO 27001), eis 54 en eis 56; AVG art. 32",
-        "status": "gevonden",
+        "toelichting": "Een certificaat en een jaarlijkse BIO-toets zijn in de Hilversumse leidraad harde eisen. Zonder reikwijdte tot de hele keten zegt een certificaat weinig.",
+        "bron": "ESB document 15 (ISO 27001), eis 54 en eis 56; AVG art. 32; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M29)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Art. 32 AVG; ESB eis 54 en 56 en document 15 (ISO 27001); BIO.",
           "feiten": "Vanaf niveau 1 gaat het om persoonsgegevens. Een inbreuk kan mensen schaden. De opdrachtgever moet de beveiliging kunnen controleren.",
@@ -595,12 +759,15 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier meldt een beveiligingsincident direct, en uiterlijk binnen [INVULLEN: aantal] uur na ontdekking, aan de contactpersoon van {{opdrachtgever}}.",
-          "De melding bevat de aard van het incident, de getroffen gegevens en de genomen maatregelen."
+          "Een incident is elke inbreuk of redelijk vermoeden van een inbreuk op de beveiliging, vertrouwelijkheid, integriteit of beschikbaarheid van Gegevens of Sleutels. Ook elke niet toegestane Toegang, door wie dan ook en dus ook door Leverancier, een Groepsmaatschappij of een Onderaannemer, elk Buitenlands Bevel en elke schending van de artikelen over Locatie of Zeggenschap is een incident.",
+          "Leverancier meldt elk incident onverwijld, en uiterlijk binnen [INVULLEN: aantal] uur nadat hij, een Groepsmaatschappij of een Onderaannemer het redelijkerwijs kon vermoeden. De melding gaat telefonisch en schriftelijk naar de contactpersoon van {{opdrachtgever}}.",
+          "De melding bevat de aard van het incident, de getroffen Gegevens, de Locatie, de oorzaak en de genomen maatregelen. Uiterlijk binnen 72 uur volgt een volledig rapport.",
+          "Leverancier werkt volledig mee aan onderzoek en herstel, bewaart relevante logbestanden en geeft {{opdrachtgever}} en de toezichthouder inzage in het onderzoek.",
+          "Een niet, niet tijdige of onvolledige melding is een Tekortkoming."
         ],
-        "toelichting": "De verwerker moet een inbreuk zonder onredelijke vertraging melden, zodat de opdrachtgever zijn eigen meldplicht van 72 uur haalt.",
-        "bron": "ESB eis 55; AVG art. 33 lid 2",
-        "status": "gevonden",
+        "toelichting": "De verwerker moet een inbreuk zonder onredelijke vertraging melden, zodat de opdrachtgever zijn eigen meldplicht van 72 uur haalt. Een smal begrip incident liet bevelen, groepsmaatschappijen en sleutelverlies buiten de melding.",
+        "bron": "ESB eis 55; AVG art. 33 lid 2; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M17)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Art. 33 lid 2 AVG (verwerker meldt zonder onredelijke vertraging); ESB eis 55.",
           "feiten": "De opdrachtgever moet een datalek binnen 72 uur melden aan de Autoriteit Persoonsgegevens. Dat lukt alleen als de leverancier snel meldt.",
@@ -630,11 +797,14 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier versleutelt de gegevens tijdens transport en opslag volgens de stand van de techniek."
+          "Leverancier versleutelt de Gegevens tijdens transport en opslag volgens de stand van de techniek.",
+          "Uitsluitend {{opdrachtgever}} heeft Toegang tot Sleutels. Leverancier, Groepsmaatschappijen en Onderaannemers hebben die niet, tenzij {{opdrachtgever}} dat vooraf schriftelijk heeft goedgekeurd en het in bijlage D staat. Leverancier meldt elk gebruik van een Sleutel binnen [INVULLEN: aantal] dagen na afloop.",
+          "Leverancier legt dit op aan Groepsmaatschappijen en Onderaannemers.",
+          "Bewijs: Leverancier overlegt de beschrijving van de versleuteling en een overzicht van wie een Sleutel kan gebruiken, met een verklaring van zijn bestuurder."
         ],
-        "toelichting": "Versleuteling is in de AVG als voorbeeld van een passende maatregel genoemd. Op niveau 1 is het de belangrijkste bescherming tegen toegang van buiten de EU.",
-        "bron": "AVG art. 32 lid 1 onder a",
-        "status": "gevonden",
+        "toelichting": "Versleuteling is in de AVG als voorbeeld van een passende maatregel genoemd. Op niveau 1 is het de belangrijkste bescherming tegen toegang van buiten de EU, maar alleen als de leverancier de sleutel niet heeft.",
+        "bron": "AVG art. 32 lid 1 onder a; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M2)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Art. 32 lid 1 onder a AVG (versleuteling als voorbeeld van een passende maatregel).",
           "feiten": "Het gaat om gegevens met lage impact. Versleuteling beschermt tegen toegang van buiten.",
@@ -662,12 +832,16 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier versleutelt de gegevens tijdens transport en opslag volgens de stand van de techniek.",
-          "De sleutels worden beheerd door {{opdrachtgever}} of door een in de EER gevestigde partij die {{opdrachtgever}} aanwijst."
+          "Leverancier versleutelt de Gegevens tijdens transport en opslag volgens de stand van de techniek.",
+          "Alle Sleutels worden uitsluitend gemaakt, bewaard en gebruikt door {{opdrachtgever}}, of door een partij in de Europese Unie die {{opdrachtgever}} zelf kiest. Die partij is niet door Leverancier voorgedragen, geen Groepsmaatschappij of Onderaannemer van Leverancier en staat niet onder Zeggenschap van een partij buiten de Europese Unie.",
+          "Leverancier en alle Groepsmaatschappijen en Onderaannemers hebben geen kopie, herstelsleutel, beheerdersrol of ander middel om Sleutels te verkrijgen of te gebruiken zonder een afzonderlijke, schriftelijke en vastgelegde opdracht van {{opdrachtgever}} in dat geval.",
+          "Leverancier toont in bijlage E met een architectuurtekening en sleutelhierarchie waar elke Sleutel staat en wie hem kan gebruiken, en actualiseert dit bij elke wijziging van de dienst.",
+          "Schending is een Tekortkoming die niet te herstellen is. {{opdrachtgever}} mag direct ontbinden.",
+          "Bewijs: Leverancier overlegt bijlage E met de sleutelhierarchie en een rapport van de Onafhankelijke Auditor over de plaats en het gebruik van de Sleutels."
         ],
-        "toelichting": "Op niveau 2 blijven afhankelijkheden van niet-EU-partijen bestaan. Eigen sleutelbeheer beperkt wat die partijen kunnen inzien.",
-        "bron": "AVG art. 32 lid 1 onder a; EU Cloud Sovereignty Framework, SOV-3",
-        "status": "afgeleid",
+        "toelichting": "Op niveau 2 blijven afhankelijkheden van niet-EU-partijen bestaan. Eigen sleutelbeheer beperkt wat die partijen kunnen inzien, mits de leverancier of zijn dochter niet zelf een kopie heeft.",
+        "bron": "AVG art. 32 lid 1 onder a; EU Cloud Sovereignty Framework, SOV-3; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M2, contracten-B 2)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Art. 32 lid 1 onder a AVG; EU Cloud Sovereignty Framework, SOV-3. Het sleutelbeheer is eigen afleiding.",
           "feiten": "Op niveau 2 blijven afhankelijkheden van niet-EU-partijen bestaan. Het gaat om gewone persoonsgegevens en vertrouwelijke bedrijfsvoering.",
@@ -697,13 +871,16 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier versleutelt de gegevens tijdens transport, opslag en waar mogelijk tijdens verwerking.",
-          "De sleutels zijn uitsluitend in beheer bij {{opdrachtgever}}, in een voorziening binnen de Europese Unie.",
-          "Leverancier heeft geen toegang tot leesbare gegevens, behalve na toestemming van {{opdrachtgever}} per geval. Elke toegang wordt vastgelegd."
+          "Leverancier versleutelt alle Gegevens tijdens transport en opslag, en tijdens verwerking voor zover de stand van de techniek dat toelaat. Voor elke verwerking in leesbare vorm legt Leverancier in bijlage E vast waar, door wie en met welke Toegang dat gebeurt. Dat gebeurt uitsluitend in een door {{opdrachtgever}} vooraf goedgekeurde omgeving binnen de Europese Unie, tijdelijk en met een logboek dat {{opdrachtgever}} kan controleren.",
+          "Uitsluitend {{opdrachtgever}} heeft de Sleutels en geen andere partij. Leverancier, zijn Groepsmaatschappijen, Onderaannemers en hun Personeel hebben op geen enkel moment een Sleutel, een kopie, een herstel-, nood- of escrowsleutel of een middel om er een te verkrijgen. Ook de aanbieder van de sleutelkluis en elke bewaarder zijn uitgesloten.",
+          "Alle Sleutels worden gemaakt, bewaard, gebruikt en vernietigd in een voorziening (HSM) in de Europese Unie, onder de uitsluitende zeggenschap van {{opdrachtgever}}. Leverancier of een andere partij kan die voorziening niet beheren, uitlezen of kopiëren.",
+          "{{opdrachtgever}} kan Toegang tot Sleutels op elk moment intrekken. Daarna is ontsleuteling door Leverancier of derden technisch onmogelijk.",
+          "Leverancier heeft geen Toegang tot Gegevens in leesbare vorm, behalve Goedgekeurde Toegang. De toestemming wordt per geval gegeven door een daartoe aangewezen functionaris van {{opdrachtgever}}, voor een omschreven doel en duur, schriftelijk. Instemming met voorwaarden van een supportportaal, tool of schermdeling is geen toestemming. Elke Toegang wordt direct vastgelegd in een logboek dat Leverancier niet kan wijzigen of verwijderen.",
+          "Leverancier garandeert dat er geen technische of juridische mogelijkheid bestaat waardoor hij, een Groepsmaatschappij of een Onderaannemer Toegang krijgt of kan afdwingen zonder medewerking van {{opdrachtgever}}. Blijkt dat toch zo, dan meldt hij dit binnen 24 uur. Dat is een Tekortkoming die niet te herstellen is en waarvoor {{opdrachtgever}} direct mag ontbinden."
         ],
-        "toelichting": "Bij bijzondere gegevens en kritieke processen mag de leverancier technisch niet zelfstandig bij de inhoud kunnen.",
-        "bron": "EU Cloud Sovereignty Framework, SEAL-3 en SOV-3, SOV-4",
-        "status": "afgeleid",
+        "toelichting": "Bij bijzondere gegevens en kritieke processen mag de leverancier technisch niet zelfstandig bij de inhoud kunnen. Een sleutel in beheer bij de leverancier of een kopie bij zijn moeder maakt die bescherming leeg.",
+        "bron": "EU Cloud Sovereignty Framework, SEAL-3 en SOV-3, SOV-4; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M2, contracten-B 2 en 4)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "EU Cloud Sovereignty Framework, SEAL-3, SOV-3 en SOV-4. Eigen afleiding.",
           "feiten": "Het gaat om bijzondere of strafrechtelijke gegevens, kritieke processen of zeer kritieke gegevens. Misbruik door beheerders of onder dwang van een derde land is hier het risico.",
@@ -739,11 +916,13 @@
         "alsSoort": null,
         "leden": [
           "Leverancier kan de dienst na een verstoring binnen [INVULLEN: aantal uur] hervatten, met een gegevensverlies van ten hoogste [INVULLEN: periode].",
-          "Leverancier test het herstel jaarlijks en stuurt {{opdrachtgever}} het verslag."
+          "Back-ups en kopieën zijn Gegevens. Alle eisen in deze overeenkomst voor Gegevens gelden daarom ook voor back-ups, waaronder de eisen over Locatie, Toegang en Sleutels.",
+          "Leverancier test het herstel jaarlijks, met {{opdrachtgever}} erbij, en stuurt het verslag. Hij herstelt bevindingen binnen [INVULLEN: termijn].",
+          "Bewijs: Leverancier stuurt na elke herstelproef een testrapport met de gemeten hersteltijd en het gemeten gegevensverlies, en een overzicht van de Locatie en de Sleutels van elke back-up."
         ],
-        "toelichting": "Hilversum eist herstel binnen 4 uur, ten hoogste 1 werkdag gegevensverlies en een jaarlijkse test.",
-        "bron": "AVG art. 32 lid 1 onder c (herstelvermogen, wettelijk); de concrete waarden (4 uur, 1 werkdag, jaarlijkse test) komen uit ESB eis 67 en zijn geen wet",
-        "status": "gevonden",
+        "toelichting": "Hilversum eist herstel binnen 4 uur, ten hoogste 1 werkdag gegevensverlies en een jaarlijkse test. Een back-up op een andere locatie of met andere sleutels is anders de achterdeur voor alle eisen.",
+        "bron": "AVG art. 32 lid 1 onder c (herstelvermogen, wettelijk); de concrete waarden (4 uur, 1 werkdag, jaarlijkse test) komen uit ESB eis 67 en zijn geen wet; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M30)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "ESB eis 67 (herstel binnen 4 uur, ten hoogste 1 werkdag verlies, jaarlijkse test). Getallen blijven open.",
           "feiten": "Elke dienst kan uitvallen. Ook openbare gegevens moeten na een storing terugkomen.",
@@ -773,12 +952,16 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Beheer van de dienst gebeurt uitsluitend vanuit de Europese Unie, door personeel dat in dienst is van een in de Europese Unie gevestigde onderneming.",
-          "Medewerkers met toegang tot de gegevens hebben een Verklaring Omtrent het Gedrag of vergelijkbare screening en een getekende geheimhoudingsverklaring."
+          "Beheer, ondersteuning, escalatie, beveiligingstoezicht, ontwikkeling en elke andere werkzaamheid waarbij Toegang tot Gegevens, Sleutels, productiesystemen, logbestanden of broncode mogelijk is, gebeurt uitsluitend door personen die voldoen aan de leden 2 en 3.",
+          "Die personen (a) zijn in dienst van Leverancier of van een Onderaannemer uit bijlage D, (b) werken vanaf een Locatie binnen de Europese Unie en vanaf een door Leverancier beheerd apparaat, (c) krijgen uitsluitend instructies van Leverancier of {{opdrachtgever}} en niet van een Groepsmaatschappij of een partij buiten de Europese Unie, en (d) staan niet onder Zeggenschap van een partij buiten de Europese Unie.",
+          "Elk van hen is gescreend met een Verklaring Omtrent het Gedrag of een screening die {{opdrachtgever}} vooraf schriftelijk als gelijkwaardig heeft aanvaard, en heeft een geheimhoudingsverklaring ondertekend die na het dienstverband blijft gelden.",
+          "Leverancier houdt een actueel overzicht bij van alle personen met Toegang (naam, werkgever, Locatie, rol, datum screening), verstrekt het elk kwartaal en meldt wijzigingen binnen 5 werkdagen.",
+          "Inleners, uitzendkrachten en zelfstandigen mogen alleen met vooraf gegeven schriftelijke toestemming van {{opdrachtgever}} worden ingezet.",
+          "Leverancier verplicht Personeel contractueel om elke instructie of elk verzoek van een autoriteit of Groepsmaatschappij buiten de Europese Unie om Toegang te geven of Gegevens te verstrekken te weigeren en te melden aan een door {{opdrachtgever}} aangewezen functionaris. Hij verbiedt vergelding tegen wie meldt."
         ],
-        "toelichting": "Niveau 3 staat alleen marginale controle van niet-EU-partijen toe. Beheer vanuit de EU is daarvoor nodig.",
-        "bron": "EU Cloud Sovereignty Framework, SEAL-3 en SOV-4",
-        "status": "afgeleid",
+        "toelichting": "Niveau 3 staat alleen marginale controle van niet-EU-partijen toe. Beheer vanuit de EU is daarvoor nodig, en personeel van een EU-dochter dat instructies van een buitenlandse moeder volgt, telt niet.",
+        "bron": "EU Cloud Sovereignty Framework, SEAL-3 en SOV-4; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M13, contracten-B 18, eisen.md N-17)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "EU Cloud Sovereignty Framework, SEAL-3 en SOV-4. Eigen afleiding. Zie ook art. 32 AVG (personeel op instructie).",
           "feiten": "Vanaf niveau 3 mag een niet-EU-partij hooguit marginale controle hebben. Beheerders met toegang zijn de grootste directe bron van invloed.",
@@ -807,11 +990,14 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier stuurt {{opdrachtgever}} jaarlijks een verklaring van een onafhankelijke deskundige over de beveiliging van de dienst."
+          "Leverancier stuurt {{opdrachtgever}} jaarlijks een verklaring van een Onafhankelijke Auditor over de beveiliging van de dienst, met een reikwijdte die alle Locaties, Onderaannemers en het sleutelbeheer omvat.",
+          "{{opdrachtgever}} en elke toezichthouder die bevoegd is ten aanzien van {{opdrachtgever}} mogen de naleving ook zelf controleren, ook bij Onderaannemers en Groepsmaatschappijen met Toegang. Leverancier werkt mee en geeft toegang tot alle informatie en locaties die daarvoor relevant zijn.",
+          "De kosten zijn voor {{opdrachtgever}}, behalve als een Tekortkoming blijkt: dan zijn ze voor Leverancier. Leverancier herstelt bevindingen binnen [INVULLEN: aantal] werkdagen.",
+          "Weigering of belemmering van controle is een Tekortkoming."
         ],
-        "toelichting": "De AVG eist dat de verwerker aantoont dat hij zijn verplichtingen nakomt. Op niveau 1 volstaat een verklaring van een derde.",
-        "bron": "AVG art. 28 lid 3 onder h",
-        "status": "gevonden",
+        "toelichting": "De AVG eist dat de verwerker aantoont dat hij zijn verplichtingen nakomt, en laat inspecties toe. Op niveau 1 volstaat een verklaring van een derde, maar de opdrachtgever moet ook zelf kunnen kijken.",
+        "bron": "AVG art. 28 lid 3 onder h; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M11)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Art. 28 lid 3 onder h AVG (de verwerker toont aan dat hij de verplichtingen naleeft).",
           "feiten": "Op niveau 1 gaat het om lage impact. Controle ter plaatse is zelden nodig.",
@@ -840,13 +1026,16 @@
         ],
         "alsSoort": null,
         "leden": [
-          "{{opdrachtgever}} mag de naleving van deze overeenkomst laten controleren door een onafhankelijke deskundige, na vooraankondiging.",
-          "Leverancier werkt mee en geeft toegang tot de informatie en locaties die daarvoor nodig zijn.",
-          "Leverancier stuurt daarnaast jaarlijks een verklaring van een onafhankelijke deskundige over de beveiliging van de dienst."
+          "{{opdrachtgever}}, een door haar aangewezen Onafhankelijke Auditor en elke toezichthouder die bevoegd is ten aanzien van {{opdrachtgever}} mogen de naleving van deze overeenkomst controleren, ook bij Groepsmaatschappijen en alle Onderaannemers, en ook fysiek.",
+          "Controle vindt plaats [INVULLEN: aantal] keer per jaar, na [INVULLEN: aantal] werkdagen aankondiging, en daarnaast direct bij een redelijk vermoeden van een Tekortkoming of na een incident.",
+          "Leverancier werkt mee en geeft toegang tot alle informatie, systemen, logbestanden, toegangs- en sleutelgebruikslogs, configuraties, architectuur, de onderdelen van de broncode die voor de controle nodig zijn, overeenkomsten met Onderaannemers, Locaties en personen. Hij mag toegang niet weigeren met een beroep op vertrouwelijkheid tegenover derden. {{opdrachtgever}} houdt de vertrouwelijkheid in acht.",
+          "Leverancier zorgt dat Onderaannemers de controle toestaan. Weigert er een, dan vervangt Leverancier die Onderaannemer binnen 30 dagen. Een rapport van een derde (SOC 2, ISO) vervangt de controle niet, maar mag erbij worden betrokken.",
+          "De kosten zijn voor {{opdrachtgever}}, behalve als een Tekortkoming blijkt: dan zijn ze voor Leverancier. Leverancier herstelt bevindingen binnen [INVULLEN: aantal] werkdagen en rapporteert over het herstel. Weigering of belemmering van controle is een Tekortkoming.",
+          "Leverancier stuurt daarnaast jaarlijks een verklaring van een Onafhankelijke Auditor over de beveiliging, de Locatie en de Toegang, met een reikwijdte die alle Locaties, Onderaannemers en het sleutelbeheer omvat."
         ],
-        "toelichting": "GIBIT 2025 geeft een controlerecht bij gerede twijfel. Vanaf niveau 2 is controle ook nodig om de soevereiniteitsverklaring te kunnen toetsen.",
-        "bron": "GIBIT 2025 art. 28; AVG art. 28 lid 3 onder h; EU Cloud Sovereignty Framework, SOV-7",
-        "status": "gevonden",
+        "toelichting": "GIBIT 2025 geeft een controlerecht bij gerede twijfel. Vanaf niveau 2 is controle ook nodig om de soevereiniteitsverklaring te kunnen toetsen. De tekst dekt de hele keten en laat de leverancier niet bepalen wat nodig is.",
+        "bron": "GIBIT 2025 art. 28; AVG art. 28 lid 3 onder h; EU Cloud Sovereignty Framework, SOV-7; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M11, contracten-B 27)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "GIBIT 2025 art. 28; art. 28 lid 3 onder h AVG; SOV-7 van het EU Cloud Sovereignty Framework.",
           "feiten": "Op niveau 2 en 3 moet de opdrachtgever de soevereiniteitsverklaring kunnen toetsen. Anders blijft het bij een belofte.",
@@ -875,13 +1064,16 @@
         ],
         "alsSoort": null,
         "leden": [
-          "{{opdrachtgever}} mag de naleving van deze overeenkomst [INVULLEN: aantal] keer per jaar laten controleren, ook zonder aanleiding en zonder vooraankondiging.",
-          "Leverancier werkt mee en geeft toegang tot alle informatie, systemen en locaties, ook bij onderaannemers.",
-          "Het beveiligingstoezicht (security operations) op de dienst vindt plaats binnen de Europese Unie."
+          "{{opdrachtgever}}, een door haar aangewezen Onafhankelijke Auditor en elke toezichthouder die bevoegd is ten aanzien van {{opdrachtgever}} mogen de naleving van deze overeenkomst op elk moment controleren, ook zonder aanleiding en zonder aankondiging, ook bij Groepsmaatschappijen en alle Onderaannemers, ter plaatse en op afstand, en met technische tests.",
+          "Leverancier werkt mee en geeft toegang tot alle informatie, systemen, logbestanden, toegangs- en sleutelgebruikslogs, configuraties, architectuur, de onderdelen van de broncode die voor de controle nodig zijn, overeenkomsten met Onderaannemers, Locaties en personen. Hij mag toegang niet weigeren met een beroep op vertrouwelijkheid tegenover derden.",
+          "Leverancier zorgt dat Onderaannemers de controle toestaan. Weigert er een, dan vervangt Leverancier die Onderaannemer binnen 30 dagen.",
+          "Het beveiligingstoezicht (security operations) op de dienst vindt uitsluitend plaats binnen de Europese Unie.",
+          "De kosten zijn voor {{opdrachtgever}}, behalve als een Tekortkoming blijkt: dan zijn ze voor Leverancier. Leverancier herstelt bevindingen binnen [INVULLEN: aantal] werkdagen en rapporteert over het herstel. Weigering of belemmering is een Tekortkoming.",
+          "Leverancier stuurt daarnaast jaarlijks een verklaring van een Onafhankelijke Auditor over de beveiliging, de Locatie en de Toegang, met een reikwijdte die alle Locaties, Onderaannemers en het sleutelbeheer omvat."
         ],
-        "toelichting": "Bij volledige soevereiniteit moet de opdrachtgever zelf kunnen vaststellen dat er geen afhankelijkheden buiten de EU zijn.",
-        "bron": "EU Cloud Sovereignty Framework, SEAL-4 en SOV-7; GIBIT 2025 art. 28",
-        "status": "afgeleid",
+        "toelichting": "Bij volledige soevereiniteit moet de opdrachtgever zelf kunnen vaststellen dat er geen afhankelijkheden buiten de EU zijn. De oorspronkelijke tekst bevatte zowel een maximum aantal controles als controle zonder aanleiding; die tegenstrijdigheid is weggenomen.",
+        "bron": "EU Cloud Sovereignty Framework, SEAL-4 en SOV-7; GIBIT 2025 art. 28; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M11)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "EU Cloud Sovereignty Framework, SEAL-4 en SOV-7; GIBIT 2025 art. 28. Eigen afleiding.",
           "feiten": "Bij zeer kritieke gegevens moet de opdrachtgever zelf kunnen zien dat er geen afhankelijkheden buiten de EU zijn.",
@@ -903,6 +1095,46 @@
         "afvalredenTender": "Valt af bij niveau 1 tot en met 3; daar geldt een lichtere variant."
       },
       {
+        "id": "bewijs",
+        "titel": "Bewijs en toetsing",
+        "hoofdstuk": "Beveiliging en continuiteit",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Leverancier bewijst per eis dat hij eraan voldoet. Een verklaring zonder bewijs of met een voorbehoud ('voor zover', 'naar beste weten', 'in beginsel') geldt niet als bewijs. {{opdrachtgever}} beslist over de toets en de Onafhankelijke Auditor stelt de feiten vast.",
+          "Leverancier overlegt bij de Inschrijving, bij de gunning en daarna jaarlijks en binnen 30 dagen na elke wijziging van de dienst, een Onderaannemer of de Zeggenschap: (a) een gewaarmerkt overzicht van de eigendomsstructuur van Leverancier, Groepsmaatschappijen en Onderaannemers tot de uiteindelijke natuurlijke personen, met uittreksel handelsregister en UBO-register, aandeelhoudersovereenkomsten, licentie- en intragroepsovereenkomsten en alle vetorechten, (b) een verklaring van een Onafhankelijke Auditor met redelijke mate van zekerheid over opzet en werking gedurende 12 maanden, (c) een verklaring van een statutair bestuurder van Leverancier en van de uiteindelijke moedermaatschappij dat de verklaringen waar zijn, (d) technisch bewijs: een architectuurtekening, een gegevensstroomregister, configuratie-exports, netwerkmetingen en technische attestatie (HSM, vertrouwelijke verwerking, geofencing), en (e) een demonstratie waarbij {{opdrachtgever}} of de Onafhankelijke Auditor aanwezig is.",
+          "Een certificaat (ISO 27001, SOC 2 en dergelijke) bewijst alleen wat zijn reikwijdte zegt en vervangt lid 2 niet.",
+          "Voorwaardelijk bewijs (een aanvraag of lopende kwalificatie) geldt tot uiterlijk [INVULLEN: datum]. Komt het bewijs dan niet, dan mag {{opdrachtgever}} ontbinden en de bewijskosten en meerkosten van de overstap verhalen.",
+          "Leverancier meldt verlies, schorsing of intrekking van een certificaat of bewijsmiddel binnen 5 werkdagen.",
+          "Onjuist of ontbrekend bewijs is een Tekortkoming. De bestuurder die ondertekent, blijft persoonlijk aansprakelijk voor een onjuiste verklaring."
+        ],
+        "toelichting": "Veel eisen vragen een verklaring of aantonen, zonder te zeggen wat de leverancier overlegt, wie controleert en hoe vaak. Zonder bewijsmiddel per eis blijft een eis een belofte.",
+        "bron": "redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (formule-leverancier-loopholes AB-4 en B-1 t/m B-6; eisen.md N-16; contracten-B 26)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Geen wettelijke eis. Bron: redteam 9 dec 2026 (formule-leverancier-loopholes AB-4, eisen.md N-16). Art. 28 lid 3 onder h AVG geeft een auditrecht.",
+          "feiten": "Veel eisen vragen een verklaring zonder te zeggen wat de leverancier overlegt en wie controleert. Een certificaat bewijst alleen zijn reikwijdte.",
+          "afweging": "Bewijs per eis, door een onafhankelijke auditor, met technisch bewijs en een bestuurdersverklaring is zwaar. Daarom geldt het artikel pas vanaf niveau 2, waar de soevereiniteit de reden voor het contract is. De bewijsmiddelen mogen na overleg worden aangepast aan de omvang van de dienst.",
+          "conclusie": "Het artikel is proportioneel vanaf niveau 2."
+        },
+        "svb": [
+          "SVB-A-OS-01",
+          "SVB-B-OS-06"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 volstaat de verklaring van de leverancier zonder aanvullend bewijs.",
+        "afvalredenTender": ""
+      },
+      {
         "id": "beschikbaarheid",
         "titel": "Beschikbaarheid",
         "hoofdstuk": "Dienstverlening",
@@ -915,11 +1147,12 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier garandeert een beschikbaarheid van ten minste [INVULLEN: percentage] per maand. De service levels staan in bijlage C."
+          "Leverancier garandeert een beschikbaarheid van ten minste [INVULLEN: percentage] per maand. De service levels en de meetmethode staan in bijlage C. Andere uitsluitingen dan in bijlage C zijn er niet.",
+          "Onderschrijdt Leverancier de norm, dan verbeurt hij een boete van [INVULLEN: percentage] van de maandvergoeding per [INVULLEN: tiende procent] onderschrijding, tot een maximum van [INVULLEN: percentage]. Onderschrijdt hij de norm drie maanden binnen twaalf maanden, dan mag {{opdrachtgever}} ontbinden."
         ],
-        "toelichting": "Hilversum eist 99,5 procent per maand.",
-        "bron": "ESB eis 69",
-        "status": "gevonden",
+        "toelichting": "Hilversum eist 99,5 procent per maand. Zonder meetmethode, vergoeding en ontbindingsrecht is de garantie vrijblijvend.",
+        "bron": "ESB eis 69; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M30)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "ESB eis 69 (99,5 procent per maand). Percentage blijft open.",
           "feiten": "Elke dienst heeft een afgesproken bereikbaarheid nodig. Het belang verschilt per proces.",
@@ -951,12 +1184,14 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier heeft een Nederlandstalige helpdesk, bereikbaar op werkdagen van [INVULLEN: tijden], en een storingsdienst daarbuiten.",
-          "Partijen leggen werkafspraken vast in een Dossier Afspraken en Procedures (DAP)."
+          "Leverancier heeft een Nederlandstalige helpdesk, bereikbaar op werkdagen van [INVULLEN: tijden], en een storingsdienst daarbuiten. Medewerkers van de helpdesk werken vanaf Locaties die aan de eisen van deze overeenkomst voldoen.",
+          "Partijen leggen werkafspraken vast in een Dossier Afspraken en Procedures (DAP). Het DAP kan deze overeenkomst niet wijzigen of aanvullen over Locatie, Toegang, Sleutels, Zeggenschap, Onderaannemers of aansprakelijkheid.",
+          "Ondersteuning gebeurt zonder Toegang tot Gegevens, behalve Goedgekeurde Toegang. Die wordt per geval gegeven, voor een vastgelegd doel en een beperkte duur, vanuit de Europese Unie, via een kanaal dat {{opdrachtgever}} bewaakt, met opname van de sessie en volledige logs die {{opdrachtgever}} kosteloos krijgt.",
+          "Noodtoegang ('break-glass') bestaat niet zonder voorafgaande toestemming van een door {{opdrachtgever}} aangewezen functionaris, die 24 uur per dag bereikbaar is. Leverancier kan die toestemming niet zelf geven en niemand geeft haar automatisch. Ook bij een noodgeval geldt dit. Ondersteuningspersoneel buiten de Europese Unie krijgt geen Toegang, ook niet via schermdeling of een derde."
         ],
-        "toelichting": "Helpdesk en DAP staan in zowel de Hilversumse leidraad als de Haagse conceptovereenkomst.",
-        "bron": "ESB eis 66 en 68; Den Haag conceptovereenkomst e-depot art. 19",
-        "status": "gevonden",
+        "toelichting": "Helpdesk en DAP staan in zowel de Hilversumse leidraad als de Haagse conceptovereenkomst. Support is de praktische route voor Toegang vanuit het buitenland; die route moet in het contract dicht zijn.",
+        "bron": "ESB eis 66 en 68; Den Haag conceptovereenkomst e-depot art. 19; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M35, contracten-B 20, eisen.md N-4)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "ESB eis 66 en 68; art. 19 Haagse conceptovereenkomst e-depot (DAP).",
           "feiten": "Gebruikers hebben hulp nodig bij storingen. Werkafspraken horen vastgelegd te zijn.",
@@ -974,6 +1209,83 @@
         "afvalredenTender": ""
       },
       {
+        "id": "logboek",
+        "titel": "Logboek van toegang",
+        "hoofdstuk": "Dienstverlening",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Elke Toegang tot Gegevens, Sleutels of de beheerlaag door Personeel, systemen of processen van Leverancier, Groepsmaatschappijen en Onderaannemers wordt direct vastgelegd. Het logboek bevat wie, wat, wanneer, van waaruit, met welk doel en met welke goedkeuring.",
+          "Het logboek staat in een systeem dat {{opdrachtgever}} beheert, in de Europese Unie, en waarin niets kan worden gewijzigd of verwijderd. Leverancier kan logs niet wijzigen, vertragen, filteren of verwijderen. {{opdrachtgever}} heeft direct inzage en krijgt alarmen.",
+          "De bewaartermijn is [INVULLEN: aantal] jaar. Een onafhankelijke partij controleert jaarlijks de integriteit van het logboek.",
+          "Ontbrekende, gewijzigde of vertraagde logs zijn een Tekortkoming."
+        ],
+        "toelichting": "Zonder een logboek dat de leverancier niet kan aanpassen, is niet te zien of de eisen over Toegang worden nageleefd. De opdrachtgever moet het logboek zelf beheren.",
+        "bron": "redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (eisen.md N-1; contracten-A M2 lid 5)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Geen wettelijke eis als zodanig. Bron: redteam 9 dec 2026 (eisen.md N-1). Art. 32 AVG vraagt passende maatregelen.",
+          "feiten": "Zonder logboek dat de leverancier niet kan aanpassen is niet vast te stellen of Toegang is misbruikt.",
+          "afweging": "Een logboek beheerd door de opdrachtgever kost de leverancier technische aanpassing. Vanaf niveau 2 is dat te verantwoorden omdat controle op Toegang de kern is. Voor niveau 1 volstaat de jaarlijkse verklaring.",
+          "conclusie": "Het artikel is proportioneel vanaf niveau 2."
+        },
+        "svb": [
+          "SVB-C-OS-05",
+          "SVB-B-OS-07"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 is een logboek van toegang door de leverancier niet in verhouding tot het risico.",
+        "afvalredenTender": ""
+      },
+      {
+        "id": "toegang",
+        "titel": "Toegang tot de gegevens",
+        "hoofdstuk": "Soevereiniteit",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Uitsluitend {{opdrachtgever}} heeft Toegang tot de Gegevens in leesbare vorm en tot de Sleutels, en geen andere partij. Leverancier, Groepsmaatschappijen, Onderaannemers en hun Personeel zijn daarvan uitgesloten, behalve voor Goedgekeurde Toegang.",
+          "Leverancier garandeert dat er voor hem geen technische of juridische mogelijkheid bestaat om Toegang te krijgen of te laten afdwingen zonder Goedgekeurde Toegang.",
+          "Leverancier, Groepsmaatschappijen en Onderaannemers beroepen zich niet op een instructie, beleid of dwang van een Groepsmaatschappij of andere partij om Toegang te verlenen.",
+          "Leverancier meldt elke Toegang die niet Goedgekeurde Toegang is binnen 24 uur als incident. Dat is een Tekortkoming.",
+          "Bewijs: Leverancier overlegt het logboek van alle Toegang volgens artikel Logboek van toegang en een rapport van de Onafhankelijke Auditor over de werking van de beperking."
+        ],
+        "toelichting": "Dit is de kern van de eisen: alleen de opdrachtgever kan bij de gegevens. Het artikel stelt dat uitdrukkelijk, ook tegenover de eigen groep van de leverancier.",
+        "bron": "redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (formule-leverancier-loopholes D-8, D-25; contracten-A M1 en M2)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "EU Cloud Sovereignty Framework, SOV-2 en SOV-3. Bron: redteam 9 dec 2026 (formule-leverancier-loopholes D-8 en D-25).",
+          "feiten": "De eisen noemden Toegang niet als zelfstandig begrip. Leveranciers houden vaak beheer- en supporttoegang, ook als ze de gegevens niet gebruiken.",
+          "afweging": "Het artikel zegt wat de bedoeling van de hogere niveaus is: alleen de opdrachtgever kan bij de gegevens. Goedgekeurde Toegang per geval blijft mogelijk, zodat de dienst werkbaar blijft.",
+          "conclusie": "Het artikel is proportioneel vanaf niveau 2."
+        },
+        "svb": [
+          "SVB-C-DS-05",
+          "SVB-B-OS-07"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 is een aparte regeling van toegang tot de gegevens niet in verhouding tot het risico.",
+        "afvalredenTender": ""
+      },
+      {
         "id": "verzoeken",
         "titel": "Verzoeken van buitenlandse autoriteiten",
         "hoofdstuk": "Soevereiniteit",
@@ -985,12 +1297,17 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Krijgt Leverancier of een groepsmaatschappij een verzoek van een autoriteit buiten de EER om gegevens te verstrekken, dan meldt Leverancier dit vooraf aan {{opdrachtgever}}, voor zover de wet dat toelaat.",
-          "Leverancier vecht het verzoek aan waar dat mogelijk is en verstrekt niet meer dan strikt verplicht."
+          "Leverancier verstrekt geen Gegevens of Sleutels aan een autoriteit buiten de Europese Unie en verleent daartoe geen Toegang, kopie, ontsleuteling, bewaring, technische bijstand of onderschepping. Alleen een rechter van een lidstaat of een Unie-instelling kan dat bevelen, op grond van een internationale overeenkomst of Unie- of lidstatelijk recht. Dit geldt ook voor Groepsmaatschappijen en Onderaannemers.",
+          "Leverancier meldt een Buitenlands Bevel of een redelijk vermoeden daarvan vooraf aan {{opdrachtgever}}, onmiddellijk en binnen 24 uur, met een afschrift. Hij verleent geen medewerking totdat {{opdrachtgever}} heeft kunnen ingrijpen, tenzij een Nederlandse of Unie-rechter het bevelt. {{opdrachtgever}} leidt het verweer; Leverancier legt alle stukken voor.",
+          "Leverancier vecht elk Buitenlands Bevel aan en verstrekt niets zolang een rechtsmiddel openstaat en uitstel van uitvoering mogelijk is. Hij verstrekt nooit meer dan een rechter van een lidstaat heeft bevolen.",
+          "Leverancier zorgt dat Groepsmaatschappijen en Onderaannemers nooit zelfstandig Gegevens verstrekken en elk Buitenlands Bevel onmiddellijk aan hem melden.",
+          "Verbiedt een geheimhoudingsbevel melding, dan volgt het mechanisme van artikel 'Meldplichten'. Een geheimhoudingsbevel is nooit een reden voor niet-nakoming en wordt niet verzwegen.",
+          "Leverancier vrijwaart {{opdrachtgever}} voor alle schade, boeten en kosten van een verstrekking in strijd met dit artikel. Schending is een Tekortkoming.",
+          "Bewijs: Leverancier overlegt jaarlijks een verklaring van zijn bestuurder en een overzicht van ontvangen Buitenlandse Bevelen en de reactie daarop, voor zover de wet melding niet verbiedt, en een rapport van de Onafhankelijke Auditor."
         ],
-        "toelichting": "De AVG erkent een bevel van een derde land alleen via een internationale overeenkomst. Deze eis maakt zichtbaar wanneer dat risico zich voordoet.",
-        "bron": "AVG art. 48; EU Cloud Sovereignty Framework, SOV-2",
-        "status": "afgeleid",
+        "toelichting": "De AVG erkent een bevel van een derde land alleen via een internationale overeenkomst. De oorspronkelijke eis maakte melding afhankelijk van wat de wet toelaat en aanvechten van wat mogelijk is. Dat liet de leverancier zelf bepalen wat hij deed.",
+        "bron": "AVG art. 48; EU Cloud Sovereignty Framework, SOV-2; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M4, contracten-B 3 en 5)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Art. 48 AVG (bevel van een derde land alleen via een internationale overeenkomst); EU Cloud Sovereignty Framework, SOV-2. Eigen afleiding.",
           "feiten": "Een leverancier met een groepsmaatschappij buiten de EER kan een bevel krijgen om gegevens te geven, bijvoorbeeld van een Amerikaanse autoriteit.",
@@ -1011,6 +1328,128 @@
         "afvalredenTender": ""
       },
       {
+        "id": "conflict-van-recht",
+        "titel": "Buitenlands recht en overmacht",
+        "hoofdstuk": "Soevereiniteit",
+        "niveaus": [
+          "seal1",
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Botst een voorschrift van een staat buiten de Europese Unie met deze overeenkomst, dan gaan deze overeenkomst en het recht van de Europese Unie en Nederland voor. Leverancier beroept zich niet op het buitenlandse voorschrift als reden voor niet-nakoming.",
+          "Een maatregel, bevel, sanctie of wet van een autoriteit buiten de Europese Unie, of een besluit van Leverancier, een Groepsmaatschappij of een Onderaannemer als gevolg daarvan, is geen overmacht en geen reden voor opschorting, vermindering van aansprakelijkheid of beëindiging door Leverancier.",
+          "Waar deze overeenkomst zegt 'voor zover wettelijk toegestaan' of iets dergelijks, betekent dat nooit een vrijbrief. Leverancier meldt dan altijd wat hij niet kan doen. {{opdrachtgever}} mag daarop de dienst of de Verwerking opschorten of de overeenkomst ontbinden.",
+          "Verwacht Leverancier redelijkerwijs dat hij niet kan voldoen zonder een wet te schenden, dan meldt hij dat onmiddellijk. Hij zet de dienst op verzoek over naar een inrichting waarin dat conflict niet kan ontstaan, op zijn kosten.",
+          "Alle verplichtingen in deze overeenkomst zijn resultaatsverbintenissen, behalve waar uitdrukkelijk een inspanning staat.",
+          "Bewijs: Leverancier overlegt bij de Inschrijving en daarna jaarlijks een verklaring van zijn bestuurder en een rapport van de Onafhankelijke Auditor over de wetgeving buiten de Europese Unie waaronder hij of een Groepsmaatschappij valt, met een overzicht van ontvangen Buitenlandse Bevelen."
+        ],
+        "toelichting": "Frasen als voor zover de wet dat toelaat en redelijke inspanning maken een eis vrijblijvend. Dit artikel zorgt dat de leverancier zich nooit kan beroepen op een buitenlands bevel of een sanctie.",
+        "bron": "redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (eisen.md N-6 en N-11; formule-leverancier-loopholes AB-6; contracten-A M22 lid 4; contracten-B 6)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Art. 48 AVG (bevel van een derde land) en bron: redteam 9 dec 2026 (eisen.md N-6 en N-11, formule-leverancier-loopholes AB-6).",
+          "feiten": "Voor zover de wet dat toelaat, redelijke inspanning en overmacht zijn de gebruikelijke uitwegen van een leverancier onder buitenlands recht.",
+          "afweging": "De leverancier die onder buitenlands recht valt, draagt dat risico en kan het beperken door zijn structuur. Het artikel maakt dat risico contractueel van hem. Of een rechter dat volledig toepast, is een vraag voor de jurist.",
+          "conclusie": "Het artikel is proportioneel op elk niveau vanaf 1, omdat het alleen het risico van het conflict bij de partij legt die het kan beheersen."
+        },
+        "svb": [
+          "SVB-A-OS-05",
+          "SVB-C-DS-04"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": "persoonsgegevens",
+          "voorwaardeTekst": "Alleen als er persoonsgegevens worden verwerkt."
+        },
+        "ondergrens": "AVG art. 48",
+        "afvalredenNiveau": "Onder niveau 1 is er geen buitenlands bevel dat persoonsgegevens kan raken.",
+        "afvalredenTender": ""
+      },
+      {
+        "id": "meldplichten",
+        "titel": "Meldplichten",
+        "hoofdstuk": "Soevereiniteit",
+        "niveaus": [
+          "seal1",
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Leverancier meldt binnen 24 uur aan het meldpunt van {{opdrachtgever}}: elk Buitenlands Bevel en elke dreiging daarvan, een wijziging van Zeggenschap, het verlies van een certificaat, elke Toegang die niet Goedgekeurde Toegang is, en elke gebeurtenis die een eis uit deze overeenkomst raakt.",
+          "Verbiedt een geheimhoudingsbevel een melding, dan gelden de volgende regels. (a) Leverancier vecht het bevel aan met alle beschikbare rechtsmiddelen. (b) Hij vermeldt vooraf in zijn Inschrijving dat hij {{opdrachtgever}} binnen 24 uur informeert zodra het verbod vervalt. (c) Elke [INVULLEN: aantal, voorstel 30] dagen laat hij een statutair bestuurder van Leverancier en van de uiteindelijke moedermaatschappij verklaren dat geen Buitenlands Bevel is ontvangen of uitgevoerd. (d) Blijft de verklaring uit, is ze gewijzigd of ingetrokken, dan geldt dat als melding van een Buitenlands Bevel.",
+          "Is binnen 10 werkdagen geen herstel, dan mag {{opdrachtgever}} ontbinden en volgt de exit met onmiddellijke overdracht van Gegevens.",
+          "Leverancier verzwijgt nooit een Buitenlands Bevel, een geheimhoudingsbevel of een wijziging van Zeggenschap. Wie meldt of weigert op grond van dit artikel, wordt door Leverancier niet benadeeld.",
+          "Een niet, niet tijdige of onvolledige melding is een Tekortkoming."
+        ],
+        "toelichting": "Een meldplicht met het voorbehoud voor zover de wet dat toelaat is waardeloos als de wet juist melden verbiedt. Dit artikel vervangt de melding dan door een vaste verklaring van de bestuurders (warrant canary) en geeft een gevolg bij uitblijven.",
+        "bron": "redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (formule-leverancier-loopholes AB-3; eisen.md N-7; contracten-A M4; contracten-B 3)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Art. 33 lid 2 AVG voor datalekken. De rest is eigen afleiding. Bron: redteam 9 dec 2026 (formule-leverancier-loopholes AB-3, eisen.md N-7).",
+          "feiten": "Een meldplicht met het voorbehoud voor zover de wet dat toelaat is nutteloos als de wet melden juist verbiedt.",
+          "afweging": "De vaste bestuurdersverklaring (warrant canary) werkt als de leverancier erin gelooft; uitblijven geldt als melding. Of een bestuurder van een buitenlandse moeder dat wil ondertekenen, is onzeker en daarom een inschrijvingsvraag.",
+          "conclusie": "Het artikel is proportioneel vanaf niveau 1, omdat het de melding regelt zonder meer te vragen dan melden."
+        },
+        "svb": [
+          "SVB-C-DS-04",
+          "SVB-C-OS-06",
+          "SVB-B-OS-10"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": "verwerker",
+          "voorwaardeTekst": "Alleen als de leverancier persoonsgegevens verwerkt in opdracht (verwerker in de zin van AVG art. 28)."
+        },
+        "ondergrens": "AVG art. 33 lid 2 en art. 34 (alleen het deel over datalekken)",
+        "afvalredenNiveau": "Onder niveau 1 is er geen datalek, bevel of wijziging van zeggenschap om te melden.",
+        "afvalredenTender": ""
+      },
+      {
+        "id": "opschortingsmiddel",
+        "titel": "Geen uitschakeling op afstand",
+        "hoofdstuk": "Soevereiniteit",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Leverancier, Groepsmaatschappijen en Onderaannemers kunnen de dienst, functies, licenties of Toegang van {{opdrachtgever}} niet op afstand uitschakelen, beperken, intrekken, vertragen of wijzigen zonder vooraf gegeven schriftelijke toestemming van {{opdrachtgever}}. Er is geen Opschortingsmiddel, of het staat uitsluitend onder controle van een partij in de Europese Unie die {{opdrachtgever}} heeft goedgekeurd.",
+          "De licentie is eeuwigdurend en onherroepelijk voor de gekochte of gebruikte versie. Ze blijft werken zonder verbinding met Leverancier of de fabrikant gedurende [INVULLEN: aantal, voorstel 24] maanden na intrekking, sanctie of beëindiging.",
+          "Updates komen uitsluitend vanuit een omgeving onder Zeggenschap van een partij in de Europese Unie, worden ondertekend door een partij in de Europese Unie en worden pas na [INVULLEN: aantal] dagen geleverd, zodat {{opdrachtgever}} ze kan tegenhouden.",
+          "Leverancier meldt direct elke sanctie, blokkade of exportbeperking van buiten de Europese Unie die de dienst, de licentie of de updates kan raken, en zet de dienst ononderbroken voort onder dezelfde voorwaarden. Hij stopt of beperkt de dienst nooit zonder voorafgaande schriftelijke toestemming van {{opdrachtgever}}.",
+          "Schending is een Tekortkoming die niet te herstellen is.",
+          "Bewijs: Leverancier overlegt een verklaring van zijn bestuurder en een rapport van de Onafhankelijke Auditor dat er geen Opschortingsmiddel bestaat, met een overzicht van de updatekanalen en de ondertekening ervan."
+        ],
+        "toelichting": "Een kill switch of licentiecontrole is de snelste manier om een dienst stil te leggen als een buitenlandse overheid dat wil. Dit artikel sluit die route af, ook voor de fabrikant achter de leverancier.",
+        "bron": "redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (eisen.md N-5; contracten-B 11 en 17; formule-leverancier-loopholes D-14, D-15)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Geen wettelijke eis. Eigen afleiding uit de sanctierisico's. Bron: redteam 9 dec 2026 (eisen.md N-5, contracten-B 11 en 17).",
+          "feiten": "Een licentiecontrole, remote disable of updatekanaal van een buitenlandse partij kan een dienst in een keer stilleggen.",
+          "afweging": "Wie dit eist, sluit een deel van de markt uit, vooral standaardsoftware met cloudlicenties. Daarom geldt het vanaf niveau 2 en moet de opdrachtgever in de leidraad motiveren waarom het nodig is.",
+          "conclusie": "Het artikel is proportioneel vanaf niveau 2."
+        },
+        "svb": [
+          "SVB-B-TS-09",
+          "SVB-A-TS-08"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 is een stopgezette dienst geen kritiek risico.",
+        "afvalredenTender": ""
+      },
+      {
         "id": "jurisdictie-2",
         "titel": "Blootstelling aan niet-EU-recht",
         "hoofdstuk": "Soevereiniteit",
@@ -1019,12 +1458,14 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier verklaart in bijlage E aan welke wetgeving van buiten de EER hij, zijn groep of zijn onderaannemers zijn onderworpen, en welke maatregelen hij daartegen heeft genomen.",
-          "Leverancier vernieuwt de verklaring jaarlijks en bij elke wijziging."
+          "Leverancier legt in bijlage E vast aan welk recht van buiten de EER hij, zijn Groepsmaatschappijen en zijn Onderaannemers zijn onderworpen of kunnen worden gedwongen, welke Buitenlandse Bevelen hem kunnen treffen en welke technische, contractuele en organisatorische maatregelen de uitvoering daarvan voorkomen. Hij garandeert dat dit juist en volledig is.",
+          "Als minimum geldt: sleutelbeheer door {{opdrachtgever}} volgens artikel 'Versleuteling en sleutelbeheer', alle Gegevens op Locaties binnen de EER, en toepassing van de artikelen 'Verzoeken van buitenlandse autoriteiten' en 'Meldplichten'. Zonder die maatregelen is de verklaring ongeldig.",
+          "Leverancier vernieuwt de verklaring jaarlijks en binnen 10 werkdagen na elke wijziging in structuur, eigendom, financiering, licentie of Onderaannemers.",
+          "Leverancier draagt de bewijslast. Schending of onjuistheid is een Tekortkoming."
         ],
-        "toelichting": "Op niveau 2 mogen afhankelijkheden bestaan, maar ze moeten bekend en beheerst zijn.",
-        "bron": "EU Cloud Sovereignty Framework, SEAL-2 en SOV-2",
-        "status": "afgeleid",
+        "toelichting": "Op niveau 2 mogen afhankelijkheden bestaan, maar ze moeten bekend en beheerst zijn. Een verklaring zonder minimum en zonder gevolg liet een leverancier onder de CLOUD Act toch volledig voldoen.",
+        "bron": "EU Cloud Sovereignty Framework, SEAL-2 en SOV-2; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M3, contracten-B 30)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "EU Cloud Sovereignty Framework, SEAL-2 en SOV-2. Eigen afleiding.",
           "feiten": "Op niveau 2 mogen afhankelijkheden van niet-EU-recht bestaan. De opdrachtgever moet ze wel kennen.",
@@ -1054,13 +1495,17 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier is gevestigd in de Europese Unie. De uiteindelijke zeggenschap over Leverancier ligt bij personen of ondernemingen in de Europese Unie.",
-          "Leverancier is niet onderworpen aan wetgeving van buiten de Europese Unie op grond waarvan toegang tot de gegevens kan worden afgedwongen.",
-          "Leverancier bevestigt dit in bijlage E en vernieuwt die verklaring jaarlijks en bij elke wijziging."
+          "Leverancier is gevestigd in de Europese Unie, en elke Groepsmaatschappij en Onderaannemer die Toegang heeft of kan krijgen, of de dienst kan wijzigen of uitschakelen, is dat ook.",
+          "Geen persoon of onderneming buiten de Europese Unie, en geen met zo iemand verbonden partij, heeft Zeggenschap over Leverancier, die Groepsmaatschappijen en Onderaannemers, of over de dienst. Dat geldt tot de uiteindelijke zeggenschapshebber. Een tussenholding, nominee-constructie, minderheidsbelang met vetorecht of licentie- of beheerovereenkomst verandert dat niet.",
+          "Leverancier, de Groepsmaatschappijen en de Onderaannemers zijn niet onderworpen aan, en kunnen feitelijk niet worden gedwongen door, het recht van een staat buiten de Europese Unie op grond waarvan Gegevens, Sleutels of de werking van de dienst kunnen worden verkregen of beïnvloed. Dat geldt ook als een Groepsmaatschappij Gegevens of Sleutels in bezit, bewaring of beheer heeft ('possession, custody or control').",
+          "De dienst is technisch en juridisch zelfstandig. Er is geen operationele, technische (updates, sleutels, control plane, identiteit), financiële of juridische afhankelijkheid van een partij buiten de Europese Unie die Toegang, besluitvorming of beëindiging mogelijk maakt. Licentie- en managementovereenkomsten met de groep legt Leverancier vooraf voor aan {{opdrachtgever}} en ze maken deel uit van de controle.",
+          "Leverancier legt dit onderbouwd vast in bijlage E, met een rechtsopinie van een onafhankelijke jurist uit een lidstaat en een volledig overzicht van de eigendomsstructuur tot de uiteindelijke belanghebbenden. Hij vernieuwt dit jaarlijks en binnen 10 werkdagen na elke wijziging.",
+          "Leverancier draagt de bewijslast. Hij beroept zich niet op de uitleg van een buitenlandse autoriteit of een buitenlandse rechterlijke uitspraak.",
+          "Onjuistheid of onvolledigheid is een Tekortkoming die niet te herstellen is. {{opdrachtgever}} mag ontbinden zonder ingebrekestelling."
         ],
-        "toelichting": "Vanaf niveau 3 moeten EU-partijen de wezenlijke invloed hebben. Dat begint bij eigendom en rechtsmacht.",
-        "bron": "EU Cloud Sovereignty Framework, SEAL-3, SOV-1 en SOV-2",
-        "status": "afgeleid",
+        "toelichting": "Vanaf niveau 3 moeten EU-partijen de wezenlijke invloed hebben. Dat begint bij eigendom en rechtsmacht van de hele groep, niet alleen van de contractpartij. Een EU-bv met een buitenlandse moeder voldeed formeel aan de oude tekst.",
+        "bron": "EU Cloud Sovereignty Framework, SEAL-3, SOV-1 en SOV-2; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M3, contracten-B 13, eisen.md N-15)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "EU Cloud Sovereignty Framework, SEAL-3, SOV-1 en SOV-2. Eigen afleiding.",
           "feiten": "Bij bijzondere gegevens en kritieke processen moet een EU-partij de wezenlijke invloed hebben. Dat begint bij eigendom en rechtsmacht.",
@@ -1091,12 +1536,18 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier meldt een voorgenomen wijziging van zeggenschap ten minste [INVULLEN: aantal] maanden vooraf.",
-          "Komt de zeggenschap bij een partij buiten de Europese Unie te liggen, dan mag {{opdrachtgever}} de overeenkomst kosteloos ontbinden. Het exitplan in bijlage F is dan van toepassing."
+          "Leverancier meldt elke voorgenomen of feitelijke wijziging van Zeggenschap over Leverancier, een Groepsmaatschappij of een Onderaannemer, ook middellijk of in stappen. Hij meldt uiterlijk bij het sluiten van een daartoe strekkende overeenkomst, een openbaar bod of een melding aan een toezichthouder, en in elk geval ten minste [INVULLEN: aantal] maanden voor de wijziging.",
+          "Kan Leverancier wegens een wettelijke geheimhoudingsplicht of beursregels niet eerder melden, dan verklaart hij in zijn Inschrijving dat hij {{opdrachtgever}} binnen 24 uur informeert nadat die plicht vervalt. Lid 4 geldt dan alsof de melding tijdig was gedaan.",
+          "Komt of kan Zeggenschap, Toegang of een Kritieke Afhankelijkheid bij een persoon of onderneming buiten de Europese Unie komen (ook via een optie, converteerbare lening of vervreemdingsrecht), dan is dat een Tekortkoming zodra het is gebeurd, ook als het is gemeld.",
+          "{{opdrachtgever}} kan binnen [INVULLEN: aantal, voorstel 6] maanden na melding of kennisneming de overeenkomst geheel of gedeeltelijk, direct of per een door haar gekozen datum, buitengerechtelijk ontbinden, kosteloos en zonder schadeplicht. Leverancier zet de dienst voort tegen de bestaande prijs en voorwaarden tot het einde van de overstap, ten hoogste [INVULLEN: aantal, voorstel 12] maanden. De kosten van de overstap (migratie, parallel gebruik, herimplementatie) zijn voor Leverancier. Het exitplan in bijlage F geldt.",
+          "Tot {{opdrachtgever}} heeft besloten, schort Leverancier alle Toegang en overdracht aan de verkrijger op en blijven Gegevens, Sleutels en beheeromgevingen gescheiden van de verkrijger.",
+          "Overdracht, inbreng, splitsing of overname van de overeenkomst of van een deel van de dienst aan een partij buiten de Europese Unie, of aan een partij die door zo iemand wordt beheerst, is niet toegestaan.",
+          "Dit artikel laat de artikelen 'Opzegging en ontbinding' en 'Sancties' onverlet.",
+          "Bewijs: Leverancier overlegt bij de Inschrijving en bij elke melding een gewaarmerkt overzicht van de eigendomsstructuur tot de uiteindelijke natuurlijke personen, met een uittreksel uit het handelsregister en het UBO-register."
         ],
-        "toelichting": "Een overname kan het niveau van de dienst in één keer verlagen. De opdrachtgever moet dan weg kunnen.",
-        "bron": "EU Cloud Sovereignty Framework, SOV-1; ESB eis 13 (overname)",
-        "status": "afgeleid",
+        "toelichting": "Een overname kan het niveau van de dienst in een keer verlagen. De opdrachtgever moet er dan op tijd van weten, weg kunnen en kunnen voorkomen dat de nieuwe eigenaar ondertussen al toegang heeft.",
+        "bron": "EU Cloud Sovereignty Framework, SOV-1; ESB eis 13 (overname); redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M5, contracten-B 14, eisen.md N-12)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "EU Cloud Sovereignty Framework, SOV-1; ESB eis 13 (overname). Eigen afleiding.",
           "feiten": "Een overname kan een leverancier van niveau 3 in een keer onder niet-EU-zeggenschap brengen.",
@@ -1120,6 +1571,46 @@
         "afvalredenTender": ""
       },
       {
+        "id": "kettingbeding",
+        "titel": "Doorleggen aan onderaannemers",
+        "hoofdstuk": "Soevereiniteit",
+        "niveaus": [
+          "seal1",
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Leverancier legt elke eis uit deze overeenkomst, met de artikelen 'Begrippen' en 'Geen omzeiling', schriftelijk en ongewijzigd op aan elke Onderaannemer, in elke schakel van de keten. Hij zorgt dat die Onderaannemer dit op zijn beurt doorlegt, voordat die Onderaannemer iets verricht of Toegang krijgt.",
+          "Leverancier staat voor de naleving door Onderaannemers als voor eigen handelen. Een Tekortkoming van een Onderaannemer is een Tekortkoming van Leverancier. Hij kan zich niet beroepen op overmacht of op de Onderaannemer.",
+          "Elke Onderaannemer verleent {{opdrachtgever}} rechtstreeks het recht om naleving te vorderen en te controleren. Leverancier zorgt dat de Onderaannemer dit aanvaardt.",
+          "Leverancier houdt een register van Onderaannemers bij, met naam, vestigingsland, uiteindelijke zeggenschapshebber, rol, soort Toegang en Locatie. {{opdrachtgever}} kan dat altijd inzien.",
+          "Kan een eis niet worden doorgelegd, dan wordt de Onderaannemer niet ingeschakeld. Een Onderaannemer die niet meer voldoet, vervangt Leverancier zonder uitstel, op zijn kosten en zonder onderbreking van de dienst."
+        ],
+        "toelichting": "Een eis die alleen voor de contractpartij geldt, is te omzeilen door een onderaannemer. Een kettingbeding legt dezelfde eis op elke schakel.",
+        "bron": "redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (formule-leverancier-loopholes AB-2; contracten-A M7; contracten-B 15)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Art. 28 lid 4 AVG: dezelfde verplichtingen voor subverwerkers. Bron: redteam 9 dec 2026 (formule-leverancier-loopholes AB-2).",
+          "feiten": "Een eis die alleen de contractpartij bindt, is te omzeilen met een onderaannemer.",
+          "afweging": "Doorleggen kost de leverancier contractuele afspraken met zijn keten. Dat is gebruikelijk bij overheidscontracten. Het derdenbeding in lid 3 is een keuze voor de jurist.",
+          "conclusie": "Het artikel is proportioneel vanaf niveau 1."
+        },
+        "svb": [
+          "SVB-C-DS-08",
+          "SVB-B-OS-05"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 1 zet de leverancier geen onderaannemers in voor gegevens die bescherming vragen.",
+        "afvalredenTender": ""
+      },
+      {
         "id": "subverwerkers-1",
         "titel": "Subverwerkers en onderaannemers",
         "hoofdstuk": "Soevereiniteit",
@@ -1128,13 +1619,14 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier schakelt alleen de subverwerkers in die in bijlage D staan.",
-          "Leverancier meldt een wijziging ten minste [INVULLEN: aantal] dagen vooraf. {{opdrachtgever}} kan bezwaar maken.",
-          "Leverancier legt subverwerkers dezelfde verplichtingen op en blijft volledig verantwoordelijk."
+          "Leverancier schakelt uitsluitend de Onderaannemers in die in bijlage D staan, met naam, vestigingsstaat, staat van Zeggenschap, taak, Locatie en de volgende schakel in de keten. Elke Groepsmaatschappij met Toegang is ook een Onderaannemer.",
+          "Leverancier meldt een nieuwe of gewijzigde Onderaannemer ten minste [INVULLEN: aantal] dagen vooraf. {{opdrachtgever}} kan bezwaar maken. Is het bezwaar niet opgelost, dan mag {{opdrachtgever}} de overeenkomst kosteloos opzeggen per de datum van de wijziging.",
+          "Leverancier legt Onderaannemers dezelfde verplichtingen op volgens artikel 'Doorleggen aan onderaannemers', blijft volledig verantwoordelijk en is voor hen onbeperkt aansprakelijk voor een Tekortkoming.",
+          "Bewijs: Leverancier overlegt bijlage D met een uittreksel uit het handelsregister van elke Onderaannemer en de overeenkomst waarin de verplichtingen zijn doorgelegd."
         ],
-        "toelichting": "De AVG staat algemene toestemming met bezwaarrecht toe. Dat past bij lage impact.",
-        "bron": "AVG art. 28 lid 2 en 4; ESB par. 2.7.6.3",
-        "status": "gevonden",
+        "toelichting": "De AVG staat algemene toestemming met bezwaarrecht toe. Dat past bij lage impact, mits het bezwaar een gevolg heeft en de keten volledig in beeld is.",
+        "bron": "AVG art. 28 lid 2 en 4; ESB par. 2.7.6.3; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M7)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Art. 28 lid 2 en 4 AVG (algemene toestemming met bezwaarrecht); ESB par. 2.7.6.3.",
           "feiten": "Het gaat om lage impact. De leverancier heeft vaak veel subverwerkers.",
@@ -1164,13 +1656,16 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier schakelt alleen de subverwerkers en onderaannemers in die in bijlage D staan.",
-          "Een nieuwe of andere subverwerker vereist vooraf schriftelijke toestemming van {{opdrachtgever}} per geval.",
-          "Leverancier legt subverwerkers dezelfde verplichtingen op, waaronder de eisen aan plaats van verwerking en rechtsmacht, en blijft volledig verantwoordelijk."
+          "Leverancier schakelt uitsluitend de Onderaannemers in die in bijlage D staan, met naam, rechtsvorm, nummer in het handelsregister, vestigingsstaat, staat en natuurlijke personen van Zeggenschap, taak, Locatie van verwerking en van Toegang, en de volgende schakel in de keten. Elke Groepsmaatschappij met Toegang is ook een Onderaannemer, evenals elke leverancier van onderdelen, software, hardware of diensten waarmee Gegevens, metagegevens of logs zichtbaar worden.",
+          "Een nieuwe of andere Onderaannemer, of een wijziging van taak, Locatie of Zeggenschap bij een Onderaannemer, vereist de vooraf gegeven schriftelijke toestemming van {{opdrachtgever}} per geval. {{opdrachtgever}} beslist binnen [INVULLEN: aantal] weken na een volledige aanvraag. Zwijgen is weigeren. Een algemene of vooraf gegeven toestemming, ook in een verwerkersovereenkomst, is nietig.",
+          "{{opdrachtgever}} mag weigeren zonder opgave van redenen als de Onderaannemer niet voldoet aan de artikelen over Locatie, Zeggenschap en rechtsmacht of Versleuteling. Bij weigering zet Leverancier de dienst voort zonder die Onderaannemer.",
+          "Leverancier legt Onderaannemers dezelfde verplichtingen op volgens artikel 'Doorleggen aan onderaannemers' en staat voor hen in. Het aansprakelijkheidsplafond uit de algemene voorwaarden geldt niet voor schade door een Tekortkoming van een Onderaannemer in de artikelen over Locatie, Sleutels, Buitenlands Bevel, Zeggenschap en Toegang.",
+          "Kan een Onderaannemer die verplichtingen niet of niet langer nakomen, dan beëindigt Leverancier zijn inschakeling zonder uitstel en vervangt hij hem door een Onderaannemer die wel voldoet, op eigen kosten en zonder onderbreking van de dienst.",
+          "{{opdrachtgever}} mag de naleving ook bij Onderaannemers controleren. Wijziging van Zeggenschap bij een Onderaannemer valt onder artikel 'Wijziging van zeggenschap'."
         ],
-        "toelichting": "De keten bepaalt het werkelijke niveau. Toestemming per geval voorkomt dat een nieuwe schakel het niveau ongemerkt verlaagt.",
-        "bron": "AVG art. 28 lid 2 en 4; EU Cloud Sovereignty Framework, SOV-5",
-        "status": "afgeleid",
+        "toelichting": "De keten bepaalt het werkelijke niveau. Toestemming per geval voorkomt dat een nieuwe schakel het niveau ongemerkt verlaagt. Een Onderaannemer is breder dan een subverwerker en omvat de eigen groep van de leverancier.",
+        "bron": "AVG art. 28 lid 2 en 4; EU Cloud Sovereignty Framework, SOV-5; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M7, contracten-B 15)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Art. 28 lid 2 en 4 AVG; EU Cloud Sovereignty Framework, SOV-5. Toestemming per geval is eigen afleiding.",
           "feiten": "De keten bepaalt het werkelijke niveau. Een nieuwe subverwerker kan het niveau ongemerkt verlagen.",
@@ -1201,12 +1696,13 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier levert een overzicht van de softwareonderdelen en diensten van derden waarvan de dienst afhankelijk is, met per onderdeel de herkomst en de locatie van de gegevens.",
-          "Leverancier werkt het overzicht bij elke wezenlijke wijziging bij."
+          "Leverancier levert een overzicht van alle softwareonderdelen en diensten van derden waarvan de dienst afhankelijk is (software bill of materials). Per onderdeel noemt het de leverancier, de staat van Zeggenschap, de versie, de licentie en de Locatie van Gegevens, Toegang en beheer, en of het een Kritieke Afhankelijkheid is.",
+          "Leverancier werkt het overzicht binnen 5 werkdagen bij elke wezenlijke wijziging bij en laat de juistheid jaarlijks verifiëren door een Onafhankelijke Auditor.",
+          "Een onjuist of onvolledig overzicht is een Tekortkoming."
         ],
-        "toelichting": "GIBIT 2025 kent een software bill of materials die ook de locatie van data beschrijft. Hier is die nodig om afhankelijkheden buiten de EU te zien.",
-        "bron": "GIBIT 2025 art. 25; EU Cloud Sovereignty Framework, SOV-5",
-        "status": "gevonden (overzicht); afgeleid (niveau)",
+        "toelichting": "GIBIT 2025 kent een software bill of materials die ook de locatie van data beschrijft. Hier is die nodig om afhankelijkheden buiten de EU te zien. Zonder verificatie en termijn is de opgave van de leverancier zelf het enige bewijs.",
+        "bron": "GIBIT 2025 art. 25; EU Cloud Sovereignty Framework, SOV-5; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M21)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "GIBIT 2025 art. 25 (Software Bill of Materials); SOV-5. Het niveau is eigen afleiding.",
           "feiten": "Op niveau 3 moet de opdrachtgever afhankelijkheden buiten de EU kunnen zien.",
@@ -1236,13 +1732,15 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier levert een overzicht van alle hardware, software en diensten van derden waarvan de dienst afhankelijk is, met per onderdeel de herkomst.",
-          "De dienst heeft geen kritieke afhankelijkheden van partijen buiten de Europese Unie. Leverancier verklaart dit in bijlage E.",
-          "De broncode van de dienst is open source, of is in bewaring gegeven (escrow) zodat {{opdrachtgever}} de dienst zelfstandig kan voortzetten."
+          "Leverancier levert een overzicht van alle hardware, software, diensten en personen van derden waarvan de dienst afhankelijk is, met per onderdeel de herkomst, de staat van Zeggenschap van de leverancier ervan, de Locatie en de vervangbaarheid. Hij werkt het overzicht binnen 5 werkdagen bij elke wijziging bij.",
+          "De dienst heeft geen Kritieke Afhankelijkheid van een partij die niet voldoet aan artikel 'Zeggenschap en rechtsmacht', of waarvan Toegang of ingreep door een staat buiten de Europese Unie mogelijk is. Leverancier verklaart dit in bijlage E.",
+          "Leverancier zorgt dat {{opdrachtgever}} de dienst zelfstandig of via een derde in de Europese Unie kan voortzetten. Daartoe stelt hij op eigen kosten de broncode, de bouw- en implementatiemiddelen, de configuratie, de infrastructuur als code en de documentatie in bewaring bij een door {{opdrachtgever}} goedgekeurde escrowhouder. Die is gevestigd in de Europese Unie en voldoet aan artikel 'Zeggenschap en rechtsmacht'.",
+          "Leverancier werkt de bewaargeving bij elke wezenlijke wijziging bij, en ten minste elk kwartaal, en laat jaarlijks door een Onafhankelijke Auditor verifiëren dat de stukken volledig zijn en een werkende dienst opleveren.",
+          "De escrowhouder geeft de stukken vrij bij faillissement, surseance, staking van de dienst, een wijziging van Zeggenschap in strijd met dit contract, een sanctie of een Tekortkoming. {{opdrachtgever}} krijgt daarvoor nu een eeuwigdurend, onherroepelijk gebruiksrecht, ook voor aanpassing en gebruik door derden. Sleutels zijn geen onderdeel van de bewaargeving."
         ],
-        "toelichting": "Dit is de definitie van SEAL-4. De Europese Commissie noemt dit niveau nu moeilijk haalbaar; vraag het alleen als het echt nodig is.",
-        "bron": "EU Cloud Sovereignty Framework, SEAL-4, SOV-5 en SOV-6",
-        "status": "afgeleid",
+        "toelichting": "Dit is de definitie van SEAL-4. De Europese Commissie noemt dit niveau nu moeilijk haalbaar; vraag het alleen als het echt nodig is. De keuze tussen open source of escrow is geschrapt: een leverancier kiest anders de zwakste.",
+        "bron": "EU Cloud Sovereignty Framework, SEAL-4, SOV-5 en SOV-6; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M14, contracten-B 23 en 25)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "EU Cloud Sovereignty Framework, SEAL-4, SOV-5 en SOV-6. Eigen afleiding.",
           "feiten": "Het gaat om zeer kritieke gegevens. De hele keten, tot hardware, moet onder EU-zeggenschap staan.",
@@ -1277,12 +1775,15 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier geeft {{opdrachtgever}} op elk moment kosteloos toegang tot de gegevens en levert op verzoek een kopie in een gangbaar, open bestandsformaat.",
-          "Na het einde van de overeenkomst draagt Leverancier alle gegevens binnen [INVULLEN: termijn] kosteloos over."
+          "Leverancier geeft {{opdrachtgever}} op elk moment kosteloos Toegang tot alle Gegevens, ook bij een geschil of uitblijven van betaling. Op verzoek levert hij binnen 5 werkdagen een volledige kopie in een open, gedocumenteerd en machineleesbaar formaat dat {{opdrachtgever}} kiest en dat zonder Leverancier bruikbaar is. Daarbij horen metagegevens, schema's, logbestanden en configuraties, zodat de dienst elders zonder verlies van functionaliteit kan doorgaan.",
+          "Leverancier heeft geen retentie-, opschortings- of verrekeningsrecht ten aanzien van Gegevens, Sleutels, de dienst of de overstap.",
+          "Na het einde van de overeenkomst draagt Leverancier alle Gegevens binnen [INVULLEN: termijn] kosteloos over. Daarna verleent hij gedurende [INVULLEN: aantal] maanden medewerking aan de overstap, tegen de tarieven uit het prijzenblad.",
+          "Leverancier houdt geen kopie, ook niet bij een Groepsmaatschappij of Onderaannemer.",
+          "Bewijs: Leverancier voert jaarlijks een testexport uit met {{opdrachtgever}} erbij en overlegt het testrapport, de lijst van overgedragen Gegevens en een verklaring van zijn bestuurder dat geen kopie achterblijft."
         ],
-        "toelichting": "Zonder eigen gegevens kan de opdrachtgever niet overstappen. Hilversum en GIBIT regelen dit kosteloos.",
-        "bron": "ESB eis 12; GIBIT 2025 art. 22",
-        "status": "gevonden",
+        "toelichting": "Zonder eigen gegevens kan de opdrachtgever niet overstappen. Hilversum en GIBIT regelen dit kosteloos. Zonder verbod op achterhouden en zonder een volledig begrip van gegevens zit er een gat in de uitstap.",
+        "bron": "ESB eis 12; GIBIT 2025 art. 22; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M15, contracten-B 29)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "GIBIT 2025 art. 22; ESB eis 12; Data Act hoofdstuk VI (alleen op naam gelezen).",
           "feiten": "Zonder eigen gegevens kan de opdrachtgever niet overstappen. Dat geldt ook bij openbare gegevens.",
@@ -1312,12 +1813,15 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier heeft een exitplan (bijlage F) dat beschrijft hoe de dienstverlening doorgaat bij faillissement, overname of ontbinding van Leverancier of van een kritieke ketenpartner.",
-          "Leverancier werkt bij het einde van de overeenkomst mee aan de overstap naar een andere leverancier of naar eigen beheer."
+          "Leverancier legt binnen 30 dagen na ondertekening een exitplan voor als bijlage F. Het plan is pas bindend na schriftelijke goedkeuring door {{opdrachtgever}}. Zonder goedkeuring geldt een door {{opdrachtgever}} vastgesteld plan.",
+          "Het plan beschrijft hoe de dienst doorgaat bij einde van de overeenkomst, faillissement, overname, ontbinding, staking van de dienst, wijziging van Zeggenschap en uitval van een Kritieke Afhankelijkheid, met stappen, termijnen, kosten en rollen.",
+          "Leverancier zet de dienst voort en werkt mee aan de overstap gedurende [INVULLEN: aantal] maanden na het einde of de ontbinding, onder de voorwaarden van deze overeenkomst en tegen de tarieven uit het prijzenblad. Hij mag de dienst of de medewerking niet opschorten of weigeren, ook niet bij een geschil of niet-betaling.",
+          "Partijen toetsen het plan jaarlijks op papier. Leverancier herstelt gebreken binnen [INVULLEN: termijn].",
+          "Bewijs: Leverancier overlegt het goedgekeurde exitplan en het verslag van de jaarlijkse toets."
         ],
-        "toelichting": "Hilversum eist een uitgewerkte exitstrategie. Het Rijk verplicht sinds juli 2026 een exitplan voor belangrijke clouddiensten.",
-        "bron": "ESB eis 13; GIBIT 2025 art. 29; Rijksoverheid cloudbeleid 3 juli 2026; Data Act hoofdstuk VI (alleen op naam)",
-        "status": "gevonden",
+        "toelichting": "Hilversum eist een uitgewerkte exitstrategie. Het Rijk verplicht sinds juli 2026 een exitplan voor belangrijke clouddiensten. Een plan van de leverancier zelf zonder goedkeuring en zonder voortzettingsplicht is waardeloos.",
+        "bron": "ESB eis 13; GIBIT 2025 art. 29; Rijksoverheid cloudbeleid 3 juli 2026; Data Act hoofdstuk VI (alleen op naam); redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M16, contracten-B 22)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "ESB eis 13; GIBIT 2025 art. 29; Rijksoverheid cloudbeleid 3 juli 2026 (exitplan verplicht voor belangrijke clouddiensten); Data Act hoofdstuk VI (alleen op naam).",
           "feiten": "Bij niveau 1 en 2 spelen persoonsgegevens. Faillissement of overname van de leverancier kan de dienst stilzetten.",
@@ -1348,13 +1852,16 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier heeft een exitplan (bijlage F) dat beschrijft hoe de dienstverlening doorgaat bij faillissement, overname of ontbinding van Leverancier of van een kritieke ketenpartner.",
-          "Partijen testen het exitplan jaarlijks. Leverancier herstelt gebreken binnen [INVULLEN: termijn].",
-          "Het exitplan maakt het mogelijk dat {{opdrachtgever}} de dienst binnen [INVULLEN: termijn] zelf of bij een andere leverancier in de Europese Unie voortzet."
+          "Leverancier legt binnen 30 dagen na ondertekening een exitplan voor als bijlage F. Het plan is pas bindend na schriftelijke goedkeuring door {{opdrachtgever}}. Zonder goedkeuring geldt een door {{opdrachtgever}} vastgesteld plan.",
+          "Het plan beschrijft hoe de dienst doorgaat bij einde van de overeenkomst, faillissement, overname, ontbinding, staking van de dienst, wijziging van Zeggenschap, een Buitenlands Bevel, een sanctie en uitval van een Kritieke Afhankelijkheid, met stappen, termijnen, kosten en rollen. Het legt uit hoe de dienst binnen [INVULLEN: termijn] volledig overgaat naar {{opdrachtgever}} of een door haar aangewezen partij in de Europese Unie, met alle Gegevens, configuraties, infrastructuur als code, bouw- en deploymentomgeving, documentatie, licenties en kennisoverdracht.",
+          "Leverancier zet de dienst voort en werkt mee aan de overstap gedurende [INVULLEN: aantal] maanden na het einde of de ontbinding, onder de voorwaarden van deze overeenkomst en tegen de tarieven uit het prijzenblad. Hij mag de dienst of de medewerking niet opschorten of weigeren, ook niet bij een geschil of niet-betaling. Hij doet afstand van retentie-, opschortings- en verrekeningsrechten.",
+          "Partijen testen het plan jaarlijks, waaronder het werkelijk voortzetten van de dienst door {{opdrachtgever}} of een derde op een testomgeving in de Europese Unie binnen [INVULLEN: termijn]. De kosten van de test zijn voor Leverancier. Hij herstelt gebreken binnen [INVULLEN: termijn]. Bij niet tijdig herstel geldt artikel 'Sancties'.",
+          "Een exitplan geldt voor elk contract op dit niveau, ongeacht het aantal applicaties.",
+          "Bewijs: Leverancier overlegt het goedgekeurde exitplan en het rapport van de jaarlijkse test, met de gemeten tijd van overname, en een verklaring van de Onafhankelijke Auditor over de test."
         ],
-        "toelichting": "Bij kritieke processen is een plan op papier niet genoeg. Een jaarlijkse test laat zien of overstappen werkelijk kan.",
-        "bron": "ESB eis 13; GIBIT 2025 art. 29; Rijksoverheid cloudbeleid 3 juli 2026; EU Cloud Sovereignty Framework, SOV-4",
-        "status": "gevonden (plan); afgeleid (test)",
+        "toelichting": "Bij kritieke processen is een plan op papier niet genoeg. Een jaarlijkse test laat zien of overstappen werkelijk kan. De omvang van de inkoop verandert niets aan het risico van de gegevens.",
+        "bron": "ESB eis 13; GIBIT 2025 art. 29; Rijksoverheid cloudbeleid 3 juli 2026; EU Cloud Sovereignty Framework, SOV-4; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M16, contracten-B 7 en 22)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "ESB eis 13; GIBIT 2025 art. 29; Rijksoverheid cloudbeleid 3 juli 2026; SOV-4. De jaarlijkse test is eigen afleiding.",
           "feiten": "Bij kritieke processen en zeer kritieke gegevens mag een overstap niet mislukken.",
@@ -1389,11 +1896,14 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Na de overdracht vernietigt Leverancier alle gegevens, ook in back-ups, binnen [INVULLEN: termijn] en bevestigt dit schriftelijk."
+          "Leverancier vernietigt alle Gegevens, ook in back-ups, kopieën, logbestanden, afgeleide gegevens en bij Groepsmaatschappijen en Onderaannemers, binnen [INVULLEN: termijn] nadat {{opdrachtgever}} schriftelijk heeft bevestigd dat de overdracht volledig en bruikbaar is, en niet eerder.",
+          "Leverancier bevestigt de vernietiging schriftelijk, ondertekend door een bestuurder. Bij niveau 3 en 4 laat hij dat verifiëren door een Onafhankelijke Auditor.",
+          "Leverancier houdt geen kopie, ook niet op grond van een Buitenlands Bevel of een verzoek van een Groepsmaatschappij. Alleen een rechter van een lidstaat kan bewaring verplichten, en dan eerst na informatie aan {{opdrachtgever}}.",
+          "Sleutels worden vernietigd, niet overgedragen, zodra {{opdrachtgever}} dat verlangt. De bewaarde Gegevens zijn dan onleesbaar."
         ],
-        "toelichting": "De AVG laat de opdrachtgever kiezen tussen teruggave en wissen. Een schriftelijke bevestiging maakt het controleerbaar.",
-        "bron": "AVG art. 28 lid 3 onder g; GIBIT 2025 art. 22",
-        "status": "gevonden",
+        "toelichting": "De AVG laat de opdrachtgever kiezen tussen teruggave en wissen. Een schriftelijke bevestiging maakt het controleerbaar. Vernietigen voordat de overdracht is gelukt kan juist tot verlies leiden.",
+        "bron": "AVG art. 28 lid 3 onder g; GIBIT 2025 art. 22; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M15)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Art. 28 lid 3 onder g AVG (teruggave of wissen); GIBIT 2025 art. 22.",
           "feiten": "Na het contract blijven gegevens bij de leverancier achter, ook in back-ups.",
@@ -1425,11 +1935,13 @@
         ],
         "alsSoort": null,
         "leden": [
-          "De prijzen staan in het prijzenblad van de Inschrijving. Leverancier factureert [INVULLEN: moment en wijze]."
+          "De prijzen in het prijzenblad van de Inschrijving omvatten alle kosten van de naleving van deze overeenkomst. Dat zijn onder meer de eisen aan Locatie, Toegang, Sleutelbeheer, Onderaannemers, controle, exit en het vervangen van Onderaannemers.",
+          "Een prijsverhoging wegens een wijziging van recht, Onderaannemers, Locaties of Zeggenschap is uitgesloten, tenzij {{opdrachtgever}} die vooraf schriftelijk heeft aanvaard.",
+          "Leverancier factureert [INVULLEN: moment en wijze]. Een betaling of factuur is geen erkenning dat is nagekomen."
         ],
-        "toelichting": "Vast onderdeel van elke overeenkomst.",
-        "bron": "Den Haag conceptovereenkomst e-depot art. 4 en 5",
-        "status": "gevonden",
+        "toelichting": "Vast onderdeel van elke overeenkomst. Zonder lid 1 en 2 kan de leverancier de kosten van de soevereiniteitseisen later doorberekenen.",
+        "bron": "Den Haag conceptovereenkomst e-depot art. 4 en 5; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M32)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Art. 4 en 5 Haagse conceptovereenkomst e-depot. Geen wettelijke eis.",
           "feiten": "Elke overeenkomst heeft prijs en facturering nodig.",
@@ -1459,12 +1971,14 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Voor aansprakelijkheid gelden de algemene voorwaarden uit artikel \"Toepasselijke voorwaarden\", tenzij hier anders is bepaald: [INVULLEN: afwijking of \"geen\"].",
-          "Leverancier is en blijft passend verzekerd en toont dit op verzoek aan."
+          "Voor aansprakelijkheid gelden de algemene voorwaarden uit artikel 'Toepasselijke voorwaarden', tenzij hier anders is bepaald: [INVULLEN: afwijking of 'geen'].",
+          "Het aansprakelijkheidsplafond uit de algemene voorwaarden geldt niet voor schade door (a) een Tekortkoming in de artikelen over Locatie, Toegang, Sleutels, Zeggenschap en rechtsmacht, Buitenlands Bevel, Onderaannemers, Gebruik van gegevens, Geheimhouding, Meldplichten, of Geen uitschakeling op afstand, voor zover die in deze overeenkomst staan, (b) een Buitenlands Bevel of sanctie die Leverancier, een Groepsmaatschappij of een Onderaannemer heeft uitgevoerd, (c) opzet of bewuste roekeloosheid van Leverancier, zijn leidinggevenden of Onderaannemers, en (d) de vrijwaring en de boeten uit artikel 'Sancties'. Voor die schade is Leverancier onbeperkt aansprakelijk, met boeten en kosten van toezichthouders, melding van datalekken, herstel en overstap.",
+          "Voor overige schade geldt een maximum van [INVULLEN: aantal] maal de jaarvergoeding per gebeurtenis, met een ondergrens van [INVULLEN: bedrag].",
+          "Leverancier is en blijft verzekerd tegen beroepsaansprakelijkheid en cyberrisico's voor ten minste [INVULLEN: bedrag] per gebeurtenis en per jaar. De dekking omvat gegevensverlies, boeten voor zover wettelijk verzekerbaar en schade door een Buitenlands Bevel. De verzekeraar is gevestigd in de Europese Unie. Leverancier toont de polis jaarlijks aan."
         ],
-        "toelichting": "GIBIT 2025 beperkt overige schade tot tweemaal de jaarvergoeding per gebeurtenis. Bij gevoelige gegevens kan een hoger bedrag passen; dat is een keuze voor de jurist.",
-        "bron": "GIBIT 2025 art. 17 en 18; ESB par. 3.6.1",
-        "status": "gevonden",
+        "toelichting": "GIBIT 2025 beperkt overige schade tot tweemaal de jaarvergoeding per gebeurtenis. Bij gevoelige gegevens en soevereiniteitsschendingen staat de schade daar niet mee in verhouding. Het hogere bedrag is een keuze voor de jurist.",
+        "bron": "GIBIT 2025 art. 17 en 18; ESB par. 3.6.1; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M10, contracten-B 21, eisen.md N-9)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "GIBIT 2025 art. 17 en 18 (overige schade beperkt tot tweemaal de jaarvergoeding per gebeurtenis); ESB par. 3.6.1.",
           "feiten": "Bij gevoelige gegevens kan de schade veel groter zijn dan twee keer de jaarvergoeding.",
@@ -1472,6 +1986,86 @@
           "conclusie": "De eis is proportioneel met de standaardgrens. Een hogere grens vraagt een eigen afweging."
         },
         "svb": [],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": ""
+      },
+      {
+        "id": "sancties",
+        "titel": "Sancties",
+        "hoofdstuk": "Financieel en juridisch",
+        "niveaus": [
+          "seal0",
+          "seal1",
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Bij een Tekortkoming herstelt Leverancier binnen 5 werkdagen en rapporteert hij volledig. Hij verbeurt daarbij een boete van [INVULLEN: bedrag] per dag dat de Tekortkoming voortduurt.",
+          "Voor een Tekortkoming in een verplichting over Locatie, Toegang, Sleutels, Zeggenschap, Buitenlands Bevel, Onderaannemers, Personeel, Gebruik van gegevens, Geheimhouding, Meldplichten, Controle of Geen uitschakeling op afstand, voor zover die verplichtingen in deze overeenkomst staan, verbeurt Leverancier zonder ingebrekestelling een direct opeisbare boete van [INVULLEN: bedrag] per gebeurtenis, of [INVULLEN: percentage] van de jaarwaarde van de overeenkomst als dat meer is. Elk afzonderlijk geval van Toegang, doorgifte, wijziging of onjuiste verklaring is een gebeurtenis.",
+          "De boete komt bovenop nakoming en laat het recht op volledige schadevergoeding onverlet. De rechter kan de boete alleen matigen voor zover de wet dat dwingend toelaat.",
+          "{{opdrachtgever}} mag haar betalingen opschorten en de overeenkomst geheel of gedeeltelijk buitengerechtelijk ontbinden, zonder dat Leverancier schadevergoeding of boete kan vorderen. Ze behoudt het recht op de dienst tijdens de exit.",
+          "Bij ontbinding of beëindiging wegens een Tekortkoming zet Leverancier de dienst voort en werkt hij mee aan de overstap gedurende [INVULLEN: aantal, voorstel 24] maanden, tegen de oude prijs en op zijn kosten. Dat geldt ook als hij de dienst door een Buitenlands Bevel of sanctie niet kan voortzetten.",
+          "Leverancier vrijwaart {{opdrachtgever}} voor alle schade, boeten, kosten en claims van derden, waaronder betrokkenen en toezichthouders, die uit een Tekortkoming voortvloeien.",
+          "Leverancier draagt de bewijslast dat hij heeft voldaan. Hij kan zich niet beroepen op overmacht, buitenlands recht, een Buitenlands Bevel, een bepaling in een licentie of onlinevoorwaarden, of het handelen van een Groepsmaatschappij of Onderaannemer.",
+          "Een onjuiste verklaring in de Inschrijving of tijdens de looptijd geeft {{opdrachtgever}} daarnaast het recht Leverancier uit te sluiten van de lopende procedure en, voor zover het aanbestedingsrecht dat toestaat, van latere procedures."
+        ],
+        "toelichting": "Zonder sanctie is een eis een wens. Alleen geheimhouding had een boete en ontbinding dekte niet alle soevereiniteitsartikelen. Dit artikel is het centrale stelsel van herstel, boete, opschorting, ontbinding en exit op kosten van de leverancier. Bedragen zijn invulpunten.",
+        "bron": "redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M10; eisen.md N-8; formule-leverancier-loopholes AB-5 S-1 t/m S-6)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "GIBIT 2025 art. 17 en 18 (aansprakelijkheid). De boeten en de uitsluiting van het plafond zijn eigen afleiding. Bron: redteam 9 dec 2026 (contracten-A M10, eisen.md N-8, formule-leverancier-loopholes AB-5).",
+          "feiten": "Alleen geheimhouding had een boete. Ontbinding dekte niet alle soevereiniteitsartikelen. De aansprakelijkheid stond ver onder de werkelijke schade.",
+          "afweging": "Hoge boeten en onbeperkte aansprakelijkheid zijn zwaar en kunnen inschrijvers afschrikken. De bedragen zijn daarom invulpunten die moeten passen bij de waarde van de overeenkomst. Matiging door de rechter blijft mogelijk voor zover de wet dat dwingend toelaat.",
+          "conclusie": "Het artikel is proportioneel op elk niveau, mits de bedragen in verhouding staan tot de overeenkomst."
+        },
+        "svb": [],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": ""
+      },
+      {
+        "id": "overdracht",
+        "titel": "Overdracht van de overeenkomst",
+        "hoofdstuk": "Financieel en juridisch",
+        "niveaus": [
+          "seal0",
+          "seal1",
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Overdracht, inbreng, splitsing, cessie, uitbesteding of overname van de overeenkomst, de dienst of een deel daarvan, ook binnen de groep van Leverancier, vereist de vooraf gegeven schriftelijke toestemming van {{opdrachtgever}}.",
+          "Zonder zo'n toestemming is elke overdracht ongeldig. {{opdrachtgever}} mag daarbij ontbinden en Leverancier verbeurt de boete uit artikel 'Sancties'.",
+          "Zonder toestemming van {{opdrachtgever}} geeft Leverancier de verkrijger geen Toegang tot Gegevens, Sleutels of beheeromgevingen."
+        ],
+        "toelichting": "Een overdracht binnen de groep of een bedrijfsoverdracht kan de leverancier vervangen door een partij die niet aan de eisen voldoet. Het aanbestedingsrecht legt aan vervanging na gunning eigen grenzen.",
+        "bron": "redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (eisen.md N-12; contracten-B 14; formule-leverancier-loopholes AB-3 lid 3)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Aanbestedingsrecht legt grenzen aan vervanging van de opdrachtnemer na gunning (de artikelnummers zijn niet gecontroleerd). Bron: redteam 9 dec 2026 (eisen.md N-12).",
+          "feiten": "Overdracht binnen de groep of een bedrijfsoverdracht kan de leverancier vervangen door een partij die niet aan de eisen voldoet.",
+          "afweging": "Toestemming vooraf kost de leverancier weinig en beschermt de gunning. Weigering moet wel passen binnen het aanbestedingsrecht.",
+          "conclusie": "Het artikel is proportioneel op elk niveau."
+        },
+        "svb": [
+          "SVB-C-OS-04",
+          "SVB-B-TS-05"
+        ],
         "wettelijk": {
           "altijd": false,
           "voorwaarde": null,
@@ -1491,11 +2085,13 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Voor opzegging en ontbinding gelden de algemene voorwaarden uit artikel \"Toepasselijke voorwaarden\"."
+          "Voor opzegging en ontbinding gelden de algemene voorwaarden uit artikel 'Toepasselijke voorwaarden', voor zover dit artikel niet anders bepaalt.",
+          "Leverancier mag de overeenkomst niet opzeggen of beëindigen wegens een geschil, en geen dienst of medewerking opschorten of achterhouden, voordat de overdracht van Gegevens volgens artikel 'Overdracht van gegevens' is afgerond.",
+          "{{opdrachtgever}} mag de overeenkomst direct ontbinden als Leverancier de Gegevens gebruikt voor een ander doel dan de dienst of een verplichting uit de artikelen 'Geheimhouding' of 'Overdracht van gegevens' schendt."
         ],
-        "toelichting": "Voor lage niveaus volstaan de standaardregels.",
-        "bron": "GIBIT 2025 art. 27",
-        "status": "gevonden",
+        "toelichting": "Voor lage niveaus volstaan de standaardregels, met twee aanvullingen: de leverancier kan de gegevens niet gijzelen en misbruik is altijd een reden om te ontbinden.",
+        "bron": "GIBIT 2025 art. 27; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M8)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "GIBIT 2025 art. 27.",
           "feiten": "Bij niveau 0 en 1 is de dienst niet de kern van een soevereiniteitsafspraak.",
@@ -1523,12 +2119,16 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Voor opzegging en ontbinding gelden de algemene voorwaarden uit artikel \"Toepasselijke voorwaarden\".",
-          "{{opdrachtgever}} mag de overeenkomst daarnaast ontbinden als Leverancier een artikel uit het hoofdstuk Soevereiniteit of het artikel \"Plaats van verwerking\" niet nakomt, of als de verklaring in bijlage E onjuist blijkt."
+          "Voor opzegging en ontbinding gelden de algemene voorwaarden uit artikel 'Toepasselijke voorwaarden', voor zover dit artikel niet anders bepaalt.",
+          "{{opdrachtgever}} mag de overeenkomst geheel of gedeeltelijk, buitengerechtelijk en met onmiddellijke ingang ontbinden, kosteloos en zonder ingebrekestelling of schadeplicht, als Leverancier tekortschiet in een verplichting uit de hoofdstukken Gegevens, Beveiliging en continuiteit, Soevereiniteit of Exit, of in het artikel 'Plaats van verwerking'. Dat geldt ook als de tekortkoming voortvloeit uit een Buitenlands Bevel, een sanctie, een overheidsmaatregel of de handelwijze van een Onderaannemer of Groepsmaatschappij. Dat zijn nooit overmacht.",
+          "{{opdrachtgever}} mag ook ontbinden als een verklaring of bijlage van Leverancier, ook in de Inschrijving, niet juist of niet volledig blijkt, ook als Leverancier dat niet wist, of als de Zeggenschap verandert in strijd met artikel 'Wijziging van zeggenschap'.",
+          "Een herstelbare Tekortkoming herstelt Leverancier binnen 5 werkdagen na kennisgeving. Daarna kan de ontbinding zonder verdere ingebrekestelling volgen.",
+          "Vermoedt {{opdrachtgever}} een Tekortkoming, dan mag zij de Toegang van Leverancier tot Gegevens en de Verwerking opschorten of beperken. Leverancier mag de dienst dan niet opschorten en heeft geen retentierecht op Gegevens, Sleutels of de overstap.",
+          "Bij ontbinding betaalt Leverancier het vooruitbetaalde deel voor de periode na de ontbinding terug. De artikelen over exit, vernietiging, geheimhouding en aansprakelijkheid blijven gelden. Leverancier zet de dienst voort tijdens de overstap volgens artikel 'Sancties'."
         ],
-        "toelichting": "De soevereiniteitseisen zijn de reden voor dit niveau. Schending moet daarom einde contract kunnen betekenen.",
-        "bron": "GIBIT 2025 art. 27; EU Cloud Sovereignty Framework (niveau als kern van de opdracht)",
-        "status": "afgeleid",
+        "toelichting": "De soevereiniteitseisen zijn de reden voor dit niveau. Schending moet daarom einde contract kunnen betekenen. De oude tekst noemde alleen een deel van de artikelen; sleutels, personeel, audit en exit stonden er niet in.",
+        "bron": "GIBIT 2025 art. 27; EU Cloud Sovereignty Framework (niveau als kern van de opdracht); redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M8, contracten-B 6)",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "GIBIT 2025 art. 27; EU Cloud Sovereignty Framework (het niveau als kern van de opdracht). Eigen afleiding.",
           "feiten": "Vanaf niveau 2 is het niveau de reden voor het contract. Een onjuiste verklaring of een schending van de locatie-eis haalt die reden weg.",
@@ -1557,12 +2157,16 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Bij beëindiging van de overeenkomst blijft Leverancier de zorg of hulp voor lopende cliënten voortzetten tot een nieuwe aanbieder die heeft overgenomen, met een maximum van [INVULLEN: aantal] maanden.",
-          "Leverancier draagt het cliëntdossier op verzoek van {{opdrachtgever}} of de nieuwe aanbieder over in een gangbaar formaat, voor zover de cliënt hiermee heeft ingestemd of een wettelijke grondslag bestaat."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier zet de zorg of hulp en de dossierfunctie voor lopende cliënten voort tot een nieuwe aanbieder die heeft overgenomen en de overdracht is geslaagd. Een maximumtermijn geldt niet. Besluit of handelen van een groepsmaatschappij, zoals een sanctie of het stopzetten van een product, ontslaat Leverancier hier niet van.",
+          "Leverancier draagt het cliëntdossier op verzoek van {{opdrachtgever}} of de nieuwe aanbieder over, in een open, gedocumenteerd formaat met alle metagegevens en zonder kosten. Is er geen toestemming van de cliënt of geen wettelijke grondslag, dan beslist {{opdrachtgever}}. Leverancier beslist hierover niet.",
+          "Na beëindiging bewaart een Europese leverancier het dossier voor de resterende wettelijke termijn, op kosten van Leverancier, uitsluitend binnen de EU en onder alle eisen van het niveau van deze overeenkomst.",
+          "Bewijs: Leverancier overlegt bij inschrijving het overdrachtsplan en voert het jaarlijks als test uit. Een onafhankelijke auditor in de EU controleert de uitkomst.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Een cliënt mag niet zonder hulp vallen omdat een contract eindigt. De gemeente heeft een zorgplicht, dus de overdracht moet in het contract staan.",
         "bron": "Wmo 2015 art. 2.3.1 en 2.3.2 (zorgplicht gemeente); Jeugdwet art. 2.3 (voorzieningen jeugdhulp)",
-        "status": "afgeleid",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Wmo 2015 art. 2.3.1 en 2.3.2 (zorgplicht gemeente); Jeugdwet art. 2.3 (voorzieningen jeugdhulp). De verwijzing is een steun voor de eis. De eis zelf is een eigen afleiding en staat niet zo in de wet. Artikelnummer niet gecontroleerd voor: Wmo art. 6.1 en de precieze zorgplicht-artikelen.",
           "feiten": "Deze eis hoort bij 6 tendersoorten, zoals Maatwerkvoorzieningen Wmo, Jeugdhulp en Beschermd wonen en maatschappelijke opvang en 3 andere. Het gaat om gegevens zoals Wmo-dossier, Wijkteam-/sociaal-teamdossier, Jeugdhulpdossier en Beschermd wonen / maatschappelijke opvang. De tendersoorten hebben beschermingsniveau 2 en 3. Een cliënt kan zonder hulp vallen als een aanbieder stopt of failliet gaat. De gemeente blijft dan verantwoordelijk. Het dossier moet mee kunnen naar de nieuwe aanbieder.",
@@ -1601,12 +2205,17 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier bewaart het dossier ten minste 20 jaar na de laatste wijziging, tenzij een andere wettelijke termijn geldt, en vernietigt het daarna aantoonbaar.",
-          "Leverancier bewaart het dossier in een omgeving die voldoet aan het niveau uit artikel \"Voorwerp\"."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier bewaart het dossier ten minste 20 jaar na de laatste wijziging, tenzij een andere wettelijke termijn geldt. Leverancier bewaart het uitsluitend binnen de EU, ook metagegevens, logbestanden en back-ups, onder alle eisen die voor het hoogste niveau van deze overeenkomst gelden.",
+          "Beëindiging van de overeenkomst, of van het product door een groepsmaatschappij, verkort de bewaartermijn niet. Bij beëindiging draagt Leverancier het dossier over aan een door {{opdrachtgever}} aangewezen Europese leverancier. De kosten zijn voor Leverancier.",
+          "Leverancier vernietigt het dossier na de termijn alleen op schriftelijke opdracht van {{opdrachtgever}}, inclusief alle kopieën, back-ups en afgeleiden, ook bij onderaannemers. Een andere bepaling over vernietiging, ook in het artikel Vernietiging, gaat hier niet boven.",
+          "Alleen personen die {{opdrachtgever}} heeft aangewezen hebben toegang. Geen andere partij, daaronder begrepen Leverancier, groepsmaatschappijen en onderaannemers, heeft toegang.",
+          "Bewijs: Leverancier overlegt bij inschrijving de bewaarlocaties. Een onafhankelijke auditor in de EU controleert bewaring en vernietiging jaarlijks.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Hulpverleners moeten het dossier bewaren, ook als de overeenkomst eindigt. Dit bepaalt hoe lang de opslag en de exitregeling moeten werken.",
         "bron": "Burgerlijk Wetboek art. 7:454 lid 3 (WGBO, bewaartermijn 20 jaar); AVG art. 5 lid 1 onder e",
-        "status": "gevonden",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Burgerlijk Wetboek art. 7:454 lid 3 (WGBO, bewaartermijn 20 jaar); AVG art. 5 lid 1 onder e. De bron is gevonden, maar door mij niet opnieuw gelezen.",
           "feiten": "Deze eis hoort bij 6 tendersoorten, zoals Maatwerkvoorzieningen Wmo, Jeugdhulp en Beschermd wonen en maatschappelijke opvang en 3 andere. Het gaat om gegevens zoals Wmo-dossier, Wijkteam-/sociaal-teamdossier, Jeugdhulpdossier en Beschermd wonen / maatschappelijke opvang. De tendersoorten hebben beschermingsniveau 3. Hulpverleners moeten dossiers lang bewaren. Als de overeenkomst eindigt, mag het dossier niet kwijtraken. Na de termijn moet het ook echt weg.",
@@ -1645,12 +2254,17 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier legt al zijn medewerkers en onderaannemers die met cliëntgegevens werken een geheimhoudingsplicht op die minstens zo ver gaat als het beroepsgeheim.",
-          "Leverancier laat dit op verzoek zien met getekende verklaringen."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier legt een geheimhoudingsplicht op aan iedereen die toegang heeft of toegang kan krijgen tot cliëntgegevens, ook als die persoon er normaal niet mee werkt, zoals support en beheer. Dit geldt ook voor personeel van groepsmaatschappijen en onderaannemers. De plicht gaat minstens zo ver als het beroepsgeheim.",
+          "Leverancier overlegt binnen 5 werkdagen na verzoek de getekende verklaringen aan {{opdrachtgever}}, zonder redactie, en vernieuwt ze elk jaar.",
+          "Leverancier is hoofdelijk aansprakelijk voor schending door al deze personen. Per schending betaalt Leverancier een boete van € [INVULLEN: bedrag].",
+          "Een medewerker buiten de EU, of een medewerker die onder instructie van een partij buiten de EU staat, krijgt geen toegang tot cliëntgegevens.",
+          "Bewijs: {{opdrachtgever}} controleert steekproefsgewijs de personeelsdossiers. Een onafhankelijke auditor in de EU controleert de toegangslijsten jaarlijks.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Hulpverleners hebben een wettelijk beroepsgeheim. Dat moet doorwerken naar de ICT-leverancier en andere ondersteuners.",
         "bron": "Burgerlijk Wetboek art. 7:457; Wetboek van Strafrecht art. 272",
-        "status": "gevonden",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Burgerlijk Wetboek art. 7:457; Wetboek van Strafrecht art. 272. De bron is gevonden, maar door mij niet opnieuw gelezen.",
           "feiten": "Deze eis hoort bij 8 tendersoorten, zoals Maatwerkvoorzieningen Wmo, Jeugdhulp en Beschermd wonen en maatschappelijke opvang en 5 andere. Het gaat om gegevens zoals Wmo-dossier, Wijkteam-/sociaal-teamdossier, Jeugdhulpdossier en Beschermd wonen / maatschappelijke opvang. De tendersoorten hebben beschermingsniveau 2 en 3. Medewerkers van de leverancier zien soms gegevens die onder het beroepsgeheim vallen. Een lek of onnodige inzage schaadt de cliënt direct.",
@@ -1732,12 +2346,16 @@
         ],
         "alsSoort": null,
         "leden": [
-          "{{opdrachtgever}} mag achteraf controleren of de geleverde zorg of hulp past bij de toewijzing, ook met inzage in dossiers door een gerechtigde controleur.",
-          "Bij onrechtmatige declaraties betaalt Leverancier het bedrag terug en vergoedt de controlekosten, naar de maatstaf van [INVULLEN: percentage]."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "{{opdrachtgever}} en haar controleur mogen achteraf elke declaratie en elk dossier controleren, zonder beperking tot wat Leverancier relevant noemt. Dit geldt ook voor systemen en logbestanden van groepsmaatschappijen en onderaannemers.",
+          "Leverancier legt elke toegang tot dossiers vast, ook toegang door personeel van Leverancier, groepsmaatschappijen, beheerders en systemen. De logging staat in een omgeving die {{opdrachtgever}} beheert.",
+          "Bij onrechtmatige declaraties betaalt Leverancier het bedrag terug en vergoedt de controlekosten, naar de maatstaf van [INVULLEN: percentage].",
+          "Bewijs: Leverancier levert binnen [INVULLEN: aantal] dagen alle gevraagde stukken. {{opdrachtgever}} laat dit controleren door een onafhankelijke auditor in de EU.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Gemeenten moeten kunnen aantonen dat uitgaven rechtmatig zijn. Dat vraagt om recht op controle in het contract.",
         "bron": "Wmo 2015 art. 6.1 (toezicht); Gemeentewet art. 213 (controle)",
-        "status": "afgeleid",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Wmo 2015 art. 6.1 (toezicht); Gemeentewet art. 213 (controle). De verwijzing is een steun voor de eis. De eis zelf is een eigen afleiding en staat niet zo in de wet. Artikelnummer niet gecontroleerd voor: Wmo art. 6.1 en Gemeentewet art. 213.",
           "feiten": "Deze eis hoort bij 5 tendersoorten, zoals Maatwerkvoorzieningen Wmo, Jeugdhulp en Beschermd wonen en maatschappelijke opvang en 2 andere. Het gaat om gegevens zoals Wmo-dossier, Wijkteam-/sociaal-teamdossier, Jeugdhulpdossier en Beschermd wonen / maatschappelijke opvang. De tendersoorten hebben beschermingsniveau 2 en 3. De gemeente moet kunnen laten zien dat zorggeld rechtmatig is besteed. Dat lukt alleen als zij achteraf mag controleren.",
@@ -1894,13 +2512,17 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier werkt mee aan overstap naar een andere aanbieder of eigen beheer en voert die uit binnen de wettelijke maximale termijn.",
-          "Leverancier rekent voor het overstappen geen kosten die hoger zijn dan de werkelijke kosten, en vanaf 12 januari 2027 geen overstapkosten.",
-          "Leverancier levert gegevens en digitale activa in een gangbaar, machineleesbaar formaat."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier werkt mee aan een overstap naar een andere aanbieder of naar eigen beheer. Gelden er meerdere termijnen, bijvoorbeeld uit de wet, uit het artikel Exit en uit het exitplan, dan geldt de termijn die het gunstigst is voor {{opdrachtgever}}. Een wettelijke maximumtermijn is nooit een recht van Leverancier om langer te nemen.",
+          "Alle kosten van de overstap zijn voor Leverancier. Daaronder vallen kosten voor gegevensoverdracht, uitgaand dataverkeer (egress), ondersteuning en parallel draaien. Leverancier brengt hiervoor ook voor 12 januari 2027 niets in rekening.",
+          "Leverancier levert alle gegevens, metagegevens, configuraties, koppelingen, workflows, rechtenstructuren, auditlogs en digitale activa (zoals applicaties, VM-images en scripts) in een open, gedocumenteerd formaat. {{opdrachtgever}} of een derde kan dit zonder hulp, licentie of software van Leverancier uitvoeren en lezen.",
+          "De dienst en de toegang tot de gegevens lopen tijdens de overstap door onder dezelfde voorwaarden. Leverancier schort niets op, ook niet bij een geschil over betaling.",
+          "Bewijs: Leverancier voert op verzoek van {{opdrachtgever}} een proefmigratie uit. Een onafhankelijke, door {{opdrachtgever}} goedgekeurde auditor in de EU controleert het resultaat. Een verklaring van Leverancier alleen geldt niet als bewijs.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Lock-in is het grootste risico bij clouddiensten. Het Europese recht geeft klanten een recht om over te stappen. Het contract moet dit uitwerken.",
         "bron": "Data Act, Verordening (EU) 2023/2854 art. 23 t/m 25 en 29",
-        "status": "gevonden",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Data Act, Verordening (EU) 2023/2854 art. 23 t/m 25 en 29. De bron is gevonden, maar door mij niet opnieuw gelezen.",
           "feiten": "Deze eis hoort bij 8 tendersoorten, zoals Software als dienst, Cloudhosting en Kantoorautomatisering en samenwerking en 5 andere. Het gaat om gegevens zoals E-mail en documentbeheer, Klantcontact/KCC, Financiele administratie en IAM en logbestanden. De tendersoorten hebben beschermingsniveau 2 en 3. Een klant kan vastzitten bij één aanbieder, zeker bij cloud. Overstappen kost dan veel tijd en geld. Dat geeft een afhankelijkheid.",
@@ -1943,13 +2565,19 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier meldt elke nieuwe subverwerker vooraf, ten minste [INVULLEN: aantal] dagen voor ingang.",
-          "{{opdrachtgever}} kan bezwaar maken en de overeenkomst opzeggen als het bezwaar niet wordt weggenomen.",
-          "Leverancier legt subverwerkers dezelfde verplichtingen op als in de verwerkersovereenkomst."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier schakelt uitsluitend onderaannemers in die in de bijlage Subverwerkers en locaties staan. Dit geldt ook voor groepsmaatschappijen, ook voor onderaannemers van onderaannemers en ook voor een partij die geen persoonsgegevens verwerkt maar wel toegang heeft of waar de dienst van afhangt.",
+          "Een nieuwe of andere onderaannemer, of een wijziging in de zeggenschap over een onderaannemer, vereist vooraf schriftelijke toestemming van {{opdrachtgever}} per geval. Leverancier meldt dit ten minste [INVULLEN: aantal] dagen vooraf. Zwijgen van {{opdrachtgever}} geldt als weigering.",
+          "Leverancier legt elke onderaannemer dezelfde verplichtingen op als in deze overeenkomst, in het bijzonder over plaats van verwerking, toegang, buitenlandse verzoeken, audit en exit. {{opdrachtgever}} kan die verplichtingen rechtstreeks tegen de onderaannemer inroepen (derdenbeding).",
+          "Een onderaannemer die onder het recht of het gezag van een staat buiten de EU valt, wordt niet ingeschakeld.",
+          "Zonder toestemming mag de wijziging niet worden doorgevoerd. Voert Leverancier haar toch door, dan mag {{opdrachtgever}} de overeenkomst direct en kosteloos ontbinden. Leverancier zet de dienst dan voort tijdens de overgangsperiode. Leverancier betaalt ook een boete volgens het artikel Sancties.",
+          "Leverancier is volledig aansprakelijk voor elke onderaannemer.",
+          "Bewijs: de bijlage is een levend register. Leverancier overlegt bij inschrijving de volledige keten met gelieerdheid en vestigingsland. {{opdrachtgever}} vergelijkt dit met het handelsregister en het UBO-register en met netwerk- en toegangsgegevens. Een onafhankelijke auditor in de EU controleert dit jaarlijks.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Clouddiensten werken met ketens van onderaannemers. De AVG vraagt toestemming voor elke wijziging in die keten.",
         "bron": "AVG art. 28 lid 2 en 4",
-        "status": "gevonden",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "AVG art. 28 lid 2 en 4. De bron is gevonden, maar door mij niet opnieuw gelezen.",
           "feiten": "Deze eis hoort bij 8 tendersoorten, zoals Software als dienst, Cloudhosting en Kantoorautomatisering en samenwerking en 5 andere. Het gaat om gegevens zoals E-mail en documentbeheer, Klantcontact/KCC, Financiele administratie en IAM en logbestanden. De tendersoorten hebben beschermingsniveau 2 en 3. Een cloudleverancier schakelt vaak andere bedrijven in. De klant ziet dan niet meer wie bij de gegevens kan.",
@@ -2083,12 +2711,18 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier gebruikt prompts, uitvoer en gegevens van {{opdrachtgever}} niet om eigen of andermans modellen te trainen, te verbeteren of te evalueren.",
-          "Leverancier bewaart prompts en uitvoer niet langer dan [INVULLEN: aantal] dagen en verwijdert ze daarna aantoonbaar."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Alleen {{opdrachtgever}} bepaalt het gebruik van prompts, uitvoer, embeddings, feedback, metagegevens en afgeleide gegevens. Geen andere partij, daaronder begrepen Leverancier, de modelaanbieder en hun groepsmaatschappijen, gebruikt, deelt of beoordeelt ze, behalve om de dienst aan {{opdrachtgever}} te leveren.",
+          "Niemand gebruikt deze gegevens om modellen te trainen, te verbeteren, af te stemmen of te evalueren. Dit geldt ook voor veiligheidsclassificatie, filters, regelgebaseerde controles en misbruikdetectie.",
+          "Geen menselijke beoordeling van prompts of uitvoer door personeel van Leverancier of een andere partij, behalve met toestemming van {{opdrachtgever}} per geval.",
+          "Opslag van prompts en uitvoer is uitgesloten (nul dagen), tenzij {{opdrachtgever}} schriftelijk een termijn van [INVULLEN: aantal] dagen vastlegt. Daarna verwijdert Leverancier alles, ook bij onderaannemers en in back-ups, en bevestigt dit met een verklaring.",
+          "Alle verwerking, ook inferentie, vindt uitsluitend binnen de EU plaats (zie ook het artikel Modelhosting binnen de EU).",
+          "Bewijs: Leverancier legt bij inschrijving de architectuur en de afspraken met de modelaanbieder over, met een bevestiging van nul bewaring. Een onafhankelijke auditor in de EU controleert dit technisch.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Zonder deze afspraak mag een leverancier gegevens soms hergebruiken. Voor overheidsgegevens is dat onacceptabel.",
         "bron": "AVG art. 5 lid 1 onder b en 28 lid 3 onder a",
-        "status": "afgeleid",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "AVG art. 5 lid 1 onder b en 28 lid 3 onder a. De verwijzing is een steun voor de eis. De eis zelf is een eigen afleiding en staat niet zo in de wet.",
           "feiten": "Deze eis hoort bij 3 tendersoorten, zoals AI-toepassingen en taalmodellen, Software als dienst en Kantoorautomatisering en samenwerking. Het gaat om gegevens zoals Klantcontact/KCC, Woo-dossiers, E-mail en documentbeheer en Financiele administratie. De tendersoorten hebben beschermingsniveau 2. Een leverancier kan invoer van de klant gebruiken om een model te trainen. Gegevens kunnen dan in andere uitkomsten terugkomen.",
@@ -2098,7 +2732,10 @@
         "alsTender": [
           "ict-ai",
           "ict-saas",
-          "ict-m365"
+          "ict-m365",
+          "ict-werkplek",
+          "ict-beheer",
+          "ict-datacenter"
         ],
         "svb": [
           "SVB-B-DS-07",
@@ -2124,12 +2761,18 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier stort de broncode en documentatie bij een onafhankelijke escrow-agent en houdt die actueel bij elke nieuwe versie.",
-          "Bij faillissement, beëindiging van de dienst of niet-nakoming mag {{opdrachtgever}} de broncode gebruiken om de dienst voort te zetten."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier deponeert bij een escrow-agent de volledige broncode, de bouw- en uitrolomgeving, buildscripts, afhankelijkheden, infrastructuur als code, ondertekeningssleutels van de uitgifte, documentatie en licenties. Bij een SaaS-dienst hoort daar ook een werkende kopie van de productie-inrichting bij. Dit gebeurt bij elke nieuwe versie.",
+          "De escrow-agent is gevestigd in de EU, valt niet onder zeggenschap van een partij buiten de EU, is geen groepsmaatschappij van Leverancier en is goedgekeurd door {{opdrachtgever}}.",
+          "Leverancier laat elk half jaar op eigen kosten met een bouwtest door een onafhankelijke partij vaststellen dat het depot volledig is en dat de dienst ermee kan worden gebouwd en gedraaid.",
+          "Het depot wordt vrijgegeven bij: faillissement of surseance van Leverancier of van een groepsmaatschappij; beëindiging, intrekking of beperking van de dienst, het product of een licentie; een wijziging van zeggenschap naar een partij buiten de EU; een sanctie of overheidsmaatregel die de dienst raakt; een onderbreking van de dienst door een partij in de keten; ontbinding op grond van deze overeenkomst; of niet-nakoming.",
+          "Leverancier en elke groepsmaatschappij die rechthebbende is, verlenen {{opdrachtgever}} rechtstreeks een onherroepelijke, overdraagbare, wereldwijde licentie zonder tijdslimiet. {{opdrachtgever}} en een door haar aangewezen derde mogen de code gebruiken, aanpassen, onderhouden en uitvoeren zolang de behoefte bestaat.",
+          "Bewijs: Leverancier overlegt het escrowcontract, de eigendomsketen van de rechten, de licentieverklaringen van de groepsmaatschappijen en elk verificatierapport. {{opdrachtgever}} controleert die stukken.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Als de leverancier wegvalt, moet de dienst door kunnen. Den Haag stelt hiervoor continuïteitsmaatregelen verplicht.",
         "bron": "Den Haag conceptovereenkomst e-depot art. 16 (continuïteitsmaatregelen); Burgerlijk Wetboek art. 6:248",
-        "status": "gevonden",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Den Haag conceptovereenkomst e-depot art. 16 (continuïteitsmaatregelen); Burgerlijk Wetboek art. 6:248. De bron is gevonden, maar door mij niet opnieuw gelezen. Artikelnummer niet gecontroleerd voor: Den Haag conceptovereenkomst art. 16.",
           "feiten": "Deze eis hoort bij 6 tendersoorten, zoals Softwareontwikkeling op maat, Applicatiebeheer en onderhoud en Applicatie burgerzaken en 3 andere. Het gaat om gegevens zoals Financiele administratie, Personeelsdossier, Klantcontact/KCC en BRP-persoonslijst. De tendersoorten hebben beschermingsniveau 2 en 3. Als de leverancier failliet gaat of stopt, kan de dienst uitvallen. De klant kan dan niet verder zonder de broncode.",
@@ -2170,12 +2813,16 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier ondersteunt de open standaarden van de pas-toe-of-leg-uit-lijst die voor deze dienst gelden en legt af te wijken uit.",
-          "Koppelvlakken zijn gedocumenteerd en zonder extra licentiekosten te gebruiken."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier ondersteunt de open standaarden van de pas-toe-of-leg-uit-lijst die voor deze dienst gelden. Afwijken kan alleen met vooraf schriftelijke toestemming van {{opdrachtgever}}.",
+          "Koppelvlakken zijn gedocumenteerd en te gebruiken zonder extra kosten.",
+          "Geen licentie, gebruiksvoorwaarde, limiet op aantal aanroepen of andere voorwaarde van Leverancier of een groepsmaatschappij beperkt het gebruik van de koppelvlakken door {{opdrachtgever}} of een opvolger.",
+          "Bewijs: Leverancier overlegt bij inschrijving de documentatie van de koppelvlakken en de licentieteksten voor het gebruik ervan. {{opdrachtgever}} toetst dit met een proefkoppeling.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Open standaarden voorkomen dat gegevens vastzitten in één product. Voor Nederlandse overheden geldt een pas-toe-of-leg-uit-regel.",
         "bron": "Forum Standaardisatie, pas-toe-of-leg-uit-lijst; Aanbestedingswet 2012 art. 2.76 (technische specificaties)",
-        "status": "afgeleid",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Forum Standaardisatie, pas-toe-of-leg-uit-lijst; Aanbestedingswet 2012 art. 2.76 (technische specificaties). De verwijzing is een steun voor de eis. De eis zelf is een eigen afleiding en staat niet zo in de wet. Artikelnummer niet gecontroleerd voor: Aanbestedingswet 2012 art. 2.76.",
           "feiten": "Deze eis hoort bij 7 tendersoorten, zoals Software als dienst, Zaaksysteem en workflow en Documentbeheer en e-depot en 4 andere. Het gaat om gegevens zoals E-mail en documentbeheer, Klantcontact/KCC, Financiele administratie en Klachten en bezwaarschriften. De tendersoorten hebben beschermingsniveau 1 en 2. Zonder open standaard zitten gegevens vast in één product. Dan is wisselen duur.",
@@ -2258,13 +2905,17 @@
         ],
         "alsSoort": null,
         "leden": [
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
           "Leverancier voert alleen tests uit binnen een schriftelijk afgesproken scope en periode en met toestemming van {{opdrachtgever}}.",
-          "Leverancier meldt gevonden kwetsbaarheden direct en deelt ze niet met anderen. Alle verzamelde gegevens worden na afronding vernietigd.",
-          "Medewerkers hebben een geheimhoudingsverklaring en waar nodig een VOG."
+          "Alleen {{opdrachtgever}} ontvangt kwetsbaarheden en testresultaten. Geen andere partij, daaronder begrepen groepsmaatschappijen, overheden, kwetsbaarheidsprogramma's en processen waarin overheden kwetsbaarheden afwegen, ontvangt ze.",
+          "Alle verzamelde gegevens worden na afronding vernietigd en Leverancier bevestigt dit schriftelijk. Leverancier bewaart geen bevindingen, ook niet in samengevatte vorm.",
+          "Het testteam werkt uitsluitend vanuit de EU, valt onder zeggenschap van een partij in de EU en bestaat uit personen die {{opdrachtgever}} naamsgewijs heeft goedgekeurd, met geheimhouding en een VOG.",
+          "Bewijs: Leverancier overlegt de teamlijst met vestigingsplaats en dienstverband en de testrapporten. {{opdrachtgever}} controleert de toegangsregisters.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Een pentest geeft toegang tot gevoelige systemen. Duidelijke grenzen beschermen tegen schade en strafbaar handelen.",
         "bron": "Wetboek van Strafrecht art. 138ab (computervredebreuk); NIS2-richtlijn art. 21 lid 2 onder f",
-        "status": "afgeleid",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Wetboek van Strafrecht art. 138ab (computervredebreuk); NIS2-richtlijn art. 21 lid 2 onder f. De verwijzing is een steun voor de eis. De eis zelf is een eigen afleiding en staat niet zo in de wet. Artikelnummer niet gecontroleerd voor: NIS2 art. 21 lid 2 onder f.",
           "feiten": "Deze eis hoort bij 2 tendersoorten, zoals Penetratietests en beveiligingsaudits en Security Operations Center en logmonitoring. Het gaat om gegevens zoals IAM en logbestanden en E-mail en documentbeheer. De tendersoorten hebben beschermingsniveau 2 en 3. Een pentest geeft toegang tot echte systemen. Zonder grenzen kan er schade zijn, of een strafbaar feit.",
@@ -2299,12 +2950,17 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier meldt een beveiligingsincident met gevolgen voor de dienst of de gegevens binnen 24 uur na ontdekking aan {{opdrachtgever}}.",
-          "Leverancier levert alle gegevens die nodig zijn voor de melding aan de toezichthouder binnen 72 uur."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Een incident is elke gebeurtenis die de dienst, de gegevens, de sleutels, de beheerlaag of de bouw- en leveringsketen raakt. Daaronder vallen aanvallen op de bouwomgeving, het updatekanaal of een platform, en elke toegang tot gegevens of sleutels die {{opdrachtgever}} niet heeft opgedragen, ook door een overheid of een groepsmaatschappij.",
+          "Leverancier meldt een incident direct en uiterlijk binnen 24 uur nadat Leverancier of een onderaannemer het kon weten. Heeft een ander artikel een andere termijn, dan geldt de kortste.",
+          "Leverancier levert binnen 72 uur alle gegevens die {{opdrachtgever}} nodig heeft voor haar melding aan de toezichthouder. {{opdrachtgever}} bepaalt wat nodig is. Leverancier weigert niets om reden van vertrouwelijkheid of beleid.",
+          "Leverancier voegt de logbestanden bij en laat een onafhankelijke onderzoeker van {{opdrachtgever}} onderzoek doen.",
+          "Bewijs: Leverancier overlegt bij inschrijving het meldproces en oefent het jaarlijks met {{opdrachtgever}}. Een onafhankelijke auditor in de EU controleert dit.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "De opdrachtgever heeft zelf een meldplicht en kan alleen melden als de leverancier tijdig informatie geeft.",
         "bron": "AVG art. 33 lid 2; NIS2-richtlijn art. 23",
-        "status": "gevonden",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "AVG art. 33 lid 2; NIS2-richtlijn art. 23. De bron is gevonden, maar door mij niet opnieuw gelezen. Artikelnummer niet gecontroleerd voor: NIS2 art. 23 (toepassing op de opdrachtgever).",
           "feiten": "Deze eis hoort bij 9 tendersoorten, zoals Security Operations Center en logmonitoring, Software als dienst en Cloudhosting en 6 andere. Het gaat om gegevens zoals IAM en logbestanden, E-mail en documentbeheer, Klantcontact/KCC en Financiele administratie. De tendersoorten hebben beschermingsniveau 2 en 3. Bij een datalek loopt een termijn voor de opdrachtgever. Die kan alleen melden als de leverancier snel informeert.",
@@ -2428,12 +3084,19 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier levert beveiligingsupdates gedurende de hele levensduur van de dienst en meldt kwetsbaarheden met een ernstige score binnen [INVULLEN: aantal] dagen met een oplossing.",
-          "Leverancier laat op verzoek een lijst van gebruikte componenten (SBOM) zien."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Updates, patches en configuratiewijzigingen worden uitsluitend gebouwd, ondertekend en uitgerold door personeel in de EU, via infrastructuur in de EU, onder zeggenschap van een partij in de EU.",
+          "Leverancier kondigt elke update ten minste [INVULLEN: aantal] dagen vooraf aan. {{opdrachtgever}} test elke update en mag haar uitstellen. Alleen een kwetsbaarheid die {{opdrachtgever}} zelf als acuut erkent, mag direct worden uitgerold.",
+          "Updates bevatten geen mogelijkheid tot toegang of gegevensuitvoer. Automatische, niet-aangekondigde en op afstand uit te voeren updates door een partij buiten de EU zijn verboden.",
+          "Leverancier levert bij elke release een actuele SBOM in machineleesbaar vorm, een lijst van alle uitgaande verbindingen van het product en, waar mogelijk, een reproduceerbare build.",
+          "Leverancier lost elke kwetsbaarheid die {{opdrachtgever}} als ernstig beoordeelt op binnen [INVULLEN: aantal] dagen en meldt een bekende kwetsbaarheid binnen 24 uur.",
+          "Leverancier levert beveiligingsupdates tot [INVULLEN: aantal] jaar na het einde van de overeenkomst.",
+          "Bewijs: Leverancier overlegt de beschrijving van het bouw- en ondertekeningsproces en de plaats van de ondertekeningssleutels. Een onafhankelijke auditor in de EU controleert het updatekanaal en het uitgaande verkeer.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Een kwetsbaar onderdeel in de keten treft alle klanten. Een lijst van componenten maakt snelle beoordeling mogelijk.",
         "bron": "NIS2-richtlijn art. 21 lid 2 onder d en e (toeleveringsketen, kwetsbaarheden)",
-        "status": "afgeleid",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "NIS2-richtlijn art. 21 lid 2 onder d en e (toeleveringsketen, kwetsbaarheden). De verwijzing is een steun voor de eis. De eis zelf is een eigen afleiding en staat niet zo in de wet. Artikelnummer niet gecontroleerd voor: NIS2 art. 21 lid 2 onder d en e.",
           "feiten": "Deze eis hoort bij 5 tendersoorten, zoals Softwareontwikkeling op maat, Applicatiebeheer en onderhoud en Werkplekken en eindgebruikersapparatuur en 2 andere. Het gaat om gegevens zoals Financiele administratie, Personeelsdossier, Klantcontact/KCC en IAM en logbestanden. De tendersoorten hebben beschermingsniveau 2. Een kwetsbaar onderdeel in de keten kan veel klanten raken. Zonder lijst van onderdelen weet de klant niet of hij geraakt wordt.",
@@ -2473,12 +3136,17 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier bewaart archiefbescheiden volgens de selectielijst van {{opdrachtgever}} en vernietigt ze alleen op schriftelijke opdracht.",
-          "Leverancier kan bescheiden op verzoek in een duurzaam formaat overbrengen naar de archiefbewaarplaats."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier bewaart archiefbescheiden volgens de selectielijst van {{opdrachtgever}} uitsluitend binnen de EU, ook metagegevens, logbestanden en back-ups.",
+          "Leverancier vernietigt alleen op schriftelijke opdracht van {{opdrachtgever}}. Geen ander artikel gaat daarvoor. Leverancier vernietigt dan ook alle kopieën, back-ups, indexen en afgeleiden, ook bij onderaannemers, en bevestigt dit met een verklaring.",
+          "Leverancier brengt bescheiden binnen [INVULLEN: aantal] dagen na verzoek over naar de archiefbewaarplaats, in een openbaar, gedocumenteerd archiefformaat met alle metagegevens, controlesommen en herkomstgegevens. Dit is een plicht van Leverancier. De kosten zijn voor Leverancier.",
+          "Alleen personen die {{opdrachtgever}} heeft aangewezen, hebben toegang tot de bescheiden. Geen andere partij, daaronder begrepen Leverancier, groepsmaatschappijen en onderaannemers, heeft toegang, ook niet voor ondersteuning of beheer.",
+          "Bewijs: Leverancier overlegt bij inschrijving het formaat en een proefoverdracht. {{opdrachtgever}} laat de volledigheid en de vernietiging controleren door een onafhankelijke auditor in de EU.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Een overheid moet haar archief goed, geordend en toegankelijk bewaren, ook als het in de cloud staat.",
         "bron": "Archiefwet 1995 art. 3 en 12",
-        "status": "gevonden",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Archiefwet 1995 art. 3 en 12. De bron is gevonden, maar door mij niet opnieuw gelezen.",
           "feiten": "Deze eis hoort bij 6 tendersoorten, zoals Documentbeheer en e-depot, Zaaksysteem en workflow en Software als dienst en 3 andere. Het gaat om gegevens zoals Archief en e-depot, E-mail en documentbeheer, Woo-dossiers en Klachten en bezwaarschriften. De tendersoorten hebben beschermingsniveau 2 en 3. Een overheid moet haar archief goed, geordend en toegankelijk bewaren. In de cloud kan dat misgaan als er niets is afgesproken.",
@@ -2518,12 +3186,17 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier ondersteunt zoeken, selecteren en exporteren van documenten voor Woo-verzoeken en voor actieve openbaarmaking.",
-          "Het systeem legt metadata vast zodat documenten met de wettelijke uitzonderingen te lakken zijn."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier zorgt dat de dienst zoeken, selecteren, lakken en exporteren van documenten voor Woo-verzoeken en voor actieve openbaarmaking mogelijk maakt. Dit is een plicht van Leverancier.",
+          "Het systeem legt metagegevens vast voor elke wettelijke uitzonderingsgrond. De export gebeurt in een open, gedocumenteerd formaat zonder extra kosten. Het metagegevensmodel is niet gebonden aan één leverancier.",
+          "Zoekopdrachten, bezoekersgegevens en IP-adressen van bezoekers van het openbare portaal blijven uitsluitend binnen de EU. Geen andere partij dan {{opdrachtgever}}, daaronder begrepen Leverancier en groepsmaatschappijen, gebruikt of deelt ze, ook niet voor analyse.",
+          "Ondersteuning en toegang tot de dossiers geschieden uitsluitend vanuit de EU door personeel dat {{opdrachtgever}} heeft aangewezen.",
+          "Bewijs: Leverancier overlegt bij inschrijving een proefexport en een beschrijving van de gegevensstromen. {{opdrachtgever}} controleert het netwerkverkeer van het portaal.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Overheden moeten besluiten en documenten openbaar maken. Het systeem moet dat in redelijke tijd mogelijk maken.",
         "bron": "Wet open overheid art. 2.1, 3.1 en 5.1",
-        "status": "gevonden",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Wet open overheid art. 2.1, 3.1 en 5.1. De bron is gevonden, maar door mij niet opnieuw gelezen. Artikelnummer niet gecontroleerd voor: Woo art. 3.1 en 5.1 (inhoud niet opnieuw gelezen).",
           "feiten": "Deze eis hoort bij 5 tendersoorten, zoals Documentbeheer en e-depot, Zaaksysteem en workflow en Kantoorautomatisering en samenwerking en 2 andere. Het gaat om gegevens zoals Archief en e-depot, E-mail en documentbeheer, Woo-dossiers en Klachten en bezwaarschriften. De tendersoorten hebben beschermingsniveau 2. Een overheid moet informatie openbaar maken en Woo-verzoeken beantwoorden. Een systeem dat dat niet ondersteunt, kost veel handwerk.",
@@ -2638,12 +3311,17 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier gebruikt het BSN alleen voor taken waarvoor een wettelijke grondslag bestaat en slaat het niet op in logbestanden of foutmeldingen.",
-          "Leverancier voorkomt dat het BSN buiten de EER wordt verwerkt."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Uitsluitend {{opdrachtgever}} bepaalt het gebruik van het BSN. Leverancier gebruikt het alleen voor taken waarvoor {{opdrachtgever}} een wettelijke grondslag heeft aangewezen.",
+          "Leverancier garandeert als resultaat, niet als inspanning, dat het BSN uitsluitend binnen de EU voorkomt, uitsluitend versleuteld onder sleutels van alleen {{opdrachtgever}}, en nergens in logbestanden, foutmeldingen, telemetrie, crashdumps, supporttickets, bijlagen, back-ups of afgeleide gegevens.",
+          "Geen partij buiten de EU, en geen groepsmaatschappij of onderaannemer die het BSN niet nodig heeft, heeft toegang.",
+          "Elke overtreding is een tekortkoming en een datalek en wordt direct gemeld.",
+          "Bewijs: Leverancier laat elke maand een scan (DLP) uitvoeren op BSN-patronen in logs, tickets en dumps en overlegt de uitkomst. Een onafhankelijke auditor in de EU controleert de scan.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Het BSN is een sleutel tot veel dossiers. Misbruik of lekken heeft grote gevolgen voor mensen.",
         "bron": "Wet algemene bepalingen burgerservicenummer art. 10; UAVG art. 46",
-        "status": "gevonden",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Wet algemene bepalingen burgerservicenummer art. 10; UAVG art. 46. De bron is gevonden, maar door mij niet opnieuw gelezen.",
           "feiten": "Deze eis hoort bij 7 tendersoorten, zoals Applicatie burgerzaken, Identiteits- en toegangsbeheer en Re-integratie en arbeidsparticipatie en 4 andere. Het gaat om gegevens zoals BRP-persoonslijst, Reisdocumenten- en rijbewijsaanvragen, Burgerlijke stand en Verstrekkingsbeperking / geheim adres BRP. De tendersoorten hebben beschermingsniveau 2 en 3. Het BSN opent de deur naar veel dossiers. Misbruik of een lek heeft grote gevolgen voor mensen.",
@@ -2757,13 +3435,18 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier bewaart beelden niet langer dan de termijn in het besluit van de gemeenteraad en vernietigt ze daarna aantoonbaar.",
-          "Leverancier geeft alleen toegang aan personen die {{opdrachtgever}} heeft aangewezen en logt elke raadpleging.",
-          "Bij verzoek om inzage door een betrokkene werkt Leverancier mee binnen de wettelijke termijn."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier bewaart beelden niet langer dan de termijn in het raadsbesluit. Daarna vernietigt Leverancier ze, ook kopieën, back-ups en afgeleiden, en bevestigt dit met een verklaring.",
+          "Alleen personen die {{opdrachtgever}} naamsgewijs heeft aangewezen, hebben toegang tot de beelden. Geen andere partij, daaronder begrepen Leverancier, groepsmaatschappijen, onderaannemers, beheerders en systemen die beelden analyseren, heeft toegang, ook niet voor beheer.",
+          "Elke raadpleging, ook door personeel van Leverancier en door beheerders, wordt vastgelegd in een logsysteem dat {{opdrachtgever}} beheert. Leverancier kan die logs niet wijzigen of verwijderen.",
+          "Beelden, metagegevens en logbestanden blijven uitsluitend binnen de EU.",
+          "Bij een verzoek om inzage door een betrokkene werkt Leverancier mee binnen de wettelijke termijn.",
+          "Bewijs: Leverancier overlegt het toegangsregister. Een onafhankelijke auditor in de EU controleert jaarlijks de logs en de vernietiging.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Een gemeente mag alleen camera's inzetten met een raadsbesluit. Het contract moet de grenzen daarvan overnemen.",
         "bron": "Gemeentewet art. 151c; AVG art. 15 en 17",
-        "status": "gevonden",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Gemeentewet art. 151c; AVG art. 15 en 17. De bron is gevonden, maar door mij niet opnieuw gelezen. Artikelnummer niet gecontroleerd voor: Gemeentewet art. 151c.",
           "feiten": "Deze eis hoort bij 4 tendersoorten, zoals Cameratoezicht openbare ruimte, Bewaking, receptie en toegangscontrole gebouwen en Parkeerbeheer en parkeerhandhaving en 1 andere. Het gaat om gegevens zoals Cameratoezicht, IAM en logbestanden, Parkeervergunningen en kentekens en RDW kentekenregister. De tendersoorten hebben beschermingsniveau 2 en 3. Camera's in de openbare ruimte maken beelden van veel mensen. Zonder duidelijke grondslag en bewaartermijn is dit onrechtmatig.",
@@ -2832,12 +3515,16 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier verwerkt politiegegevens alleen voor het doel waarvoor ze zijn verstrekt en alleen op schriftelijke instructie.",
-          "Medewerkers met toegang hebben een screening of VOG die past bij de gevoeligheid."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier verwerkt politiegegevens alleen voor het doel waarvoor ze zijn verstrekt en alleen op schriftelijke instructie van {{opdrachtgever}}.",
+          "Alleen personen die {{opdrachtgever}} naamsgewijs heeft aangewezen, hebben toegang. Elk van hen heeft een screening of VOG die past bij de gevoeligheid en heeft een geheimhouding getekend. Dit geldt ook voor personeel van groepsmaatschappijen en onderaannemers.",
+          "Toegang vanuit of door een partij buiten de EU is uitgesloten. De verwerking vindt uitsluitend binnen de EU plaats, ook voor metagegevens, logbestanden en back-ups.",
+          "Bewijs: Leverancier overlegt het toegangsregister met de naam, de vestigingsplaats en het dienstverband van elke persoon. Een onafhankelijke auditor in de EU controleert dit jaarlijks.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Politiegegevens vallen niet onder de AVG maar onder een eigen, strengere wet.",
         "bron": "Wet politiegegevens art. 3 en 14",
-        "status": "afgeleid",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Wet politiegegevens art. 3 en 14. De verwijzing is een steun voor de eis. De eis zelf is een eigen afleiding en staat niet zo in de wet. Artikelnummer niet gecontroleerd voor: Wet politiegegevens art. 3 en 14.",
           "feiten": "Deze eis hoort bij 4 tendersoorten, zoals Persoonsgerichte aanpak en zorg- en veiligheidshuis, Justitieketen-ICT en Crisisbeheersing en meldkamersystemen en 1 andere. Het gaat om gegevens zoals Persoonsgerichte aanpak / zorg- en veiligheidshuis, Radicalisering/religieuze informatie, OM-zaaksysteem en strafdossiers en Gevangeniswezen. De tendersoorten hebben beschermingsniveau 3. Politiegegevens vallen onder een eigen, strengere wet. Een verwerker mag ze alleen onder strikte voorwaarden verwerken.",
@@ -2908,12 +3595,17 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier is 24 uur per dag en 7 dagen per week bereikbaar en reageert op een storing binnen [INVULLEN: minuten].",
-          "Leverancier houdt een noodplan en oefent dat jaarlijks samen met {{opdrachtgever}}."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier is 24 uur per dag en 7 dagen per week bereikbaar en lost een storing op binnen [INVULLEN: uren]. Alleen reageren is niet genoeg.",
+          "Bereikbaarheid en oplossen gebeuren uitsluitend vanuit de EU door personeel in de EU. Ondersteuning vanuit een locatie buiten de EU (follow-the-sun) is uitgesloten.",
+          "Noodtoegang (break-glass) is alleen toegestaan met vooraf schriftelijke toestemming van {{opdrachtgever}} per geval. Leverancier kan die toestemming niet zelf geven. Elke noodtoegang wordt gelogd en achteraf onafhankelijk getoetst. Een uitzondering voor noodgevallen bestaat niet.",
+          "Leverancier houdt een noodplan en oefent het elk jaar met {{opdrachtgever}} in een echte oefening, niet alleen op papier.",
+          "Bewijs: Leverancier overlegt het rooster met de plaats van elke persoon, het oefenverslag en de logs van noodtoegang. Een onafhankelijke auditor in de EU controleert dit.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "In een crisis moeten systemen werken en mensen te bereiken zijn. Veiligheidsregio's zijn hiervoor verantwoordelijk.",
         "bron": "Wet veiligheidsregio's hoofdstuk 3 (rampenbestrijding en crisisbeheersing); Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni)",
-        "status": "afgeleid",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Wet veiligheidsregio's hoofdstuk 3 (rampenbestrijding en crisisbeheersing); Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni). De verwijzing is een steun voor de eis. De eis zelf is een eigen afleiding en staat niet zo in de wet. Artikelnummer niet gecontroleerd voor: Wvr hoofdstuk 3 en de Cyberbeveiligingswet.",
           "feiten": "Deze eis hoort bij 5 tendersoorten, zoals Crisisbeheersing en meldkamersystemen, Brandweermaterieel en -systemen en GGD-taken en infectieziektebestrijding en 2 andere. Het gaat om gegevens zoals Crisisbeheersing en rampenbestrijding, NCC / crisisdata, Infectieziektemeldingen en vaccinatieregistratie en RIVM vaccinatiegegevens. De tendersoorten hebben beschermingsniveau 2 en 3. In een crisis moeten systemen werken en mensen bereikbaar zijn. Een storing kan dan levens kosten.",
@@ -2949,13 +3641,17 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier verwerkt gerubriceerde informatie alleen volgens het VIR-BI en alleen op systemen die daarvoor zijn goedgekeurd.",
-          "Medewerkers die toegang hebben, hebben een verklaring van geen bezwaar en een geldige machtiging.",
-          "Leverancier meldt elk vermoeden van schending direct aan de beveiligingsautoriteit van {{opdrachtgever}}."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier verwerkt gerubriceerde informatie alleen volgens het VIR-BI en alleen op systemen die de beveiligingsautoriteit van {{opdrachtgever}} heeft goedgekeurd. Leverancier keurt zelf niets goed.",
+          "Alleen personen met een verklaring van geen bezwaar en een geldige machtiging hebben toegang. Alleen de AIVD of de MIVD geeft die verklaring af.",
+          "Geen personeel van een groepsmaatschappij, onderaannemer of andere partij buiten de EU heeft toegang tot gerubriceerde informatie of tot de systemen waarop die staat, ook niet voor onderhoud of ondersteuning.",
+          "Leverancier meldt elk vermoeden van schending direct aan de beveiligingsautoriteit. Direct betekent zonder afweging door Leverancier en uiterlijk binnen [INVULLEN: uren]. Wat een vermoeden is, bepaalt de beveiligingsautoriteit.",
+          "Bewijs: Leverancier overlegt de toegangslijst en de accreditatieverklaring van de beveiligingsautoriteit. De beveiligingsautoriteit controleert dit.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Staatsgeheimen vragen om eigen regels. Geen enkele commerciële clouddienst voldoet zomaar.",
         "bron": "Voorschrift Informatiebeveiliging Rijksdienst Bijzondere Informatie 2013; Wet veiligheidsonderzoeken art. 3",
-        "status": "afgeleid",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Voorschrift Informatiebeveiliging Rijksdienst Bijzondere Informatie 2013; Wet veiligheidsonderzoeken art. 3. De verwijzing is een steun voor de eis. De eis zelf is een eigen afleiding en staat niet zo in de wet. Artikelnummer niet gecontroleerd voor: VIR-BI 2013 en Wet veiligheidsonderzoeken art. 3.",
           "feiten": "Deze eis hoort bij 5 tendersoorten, zoals Gerubriceerde informatieverwerking, Defensie-ICT en operationele systemen en Inlichtingen- en veiligheidsdiensten en 2 andere. Het gaat om gegevens zoals Gerubriceerde Rijksinformatie, Ministerraadstukken en geheimhouding, Defensie operationele informatie en Defensie personeelsdossier. De tendersoorten hebben beschermingsniveau 3 en 4. Staatsgeheimen vragen om eigen regels. Een gewone clouddienst voldoet daar niet aan.",
@@ -2990,12 +3686,17 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier heeft geen toegang tot operationele gegevens van de diensten behalve voor zover een bevoegde functionaris dat schriftelijk toestaat.",
-          "Leverancier verricht beheer vanuit Nederland met medewerkers met Nederlandse of EU-nationaliteit."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Geen partij, daaronder begrepen Leverancier, groepsmaatschappijen, onderaannemers en hun personeel, heeft toegang tot operationele gegevens van de diensten. Dit geldt ook voor technische mogelijkheden tot toegang. Operationele gegevens zijn alle gegevens die het werk van de diensten raken, ook metagegevens en logbestanden.",
+          "De enige uitzondering is een schriftelijke, gedateerde en gemotiveerde toestemming van [INVULLEN: functionaris] voor één geval en voor ten hoogste [INVULLEN: 24] uur, per sessie. Een algemene of doorlopende toestemming is nietig.",
+          "Beheer van alle onderdelen van de dienst, ook platform, firmware, hypervisor en netwerk, gebeurt uitsluitend vanuit Nederland door personeel met de Nederlandse nationaliteit en een positieve verklaring van geen bezwaar. Dit personeel staat uitsluitend onder het gezag van een Europese leverancier en ontvangt en volgt geen instructie en geeft geen rapportage aan een partij buiten de EU.",
+          "Een overtreding leidt tot onmiddellijke ontbinding en boete en Leverancier vrijwaart {{opdrachtgever}}.",
+          "Bewijs: Leverancier overlegt de lijst van personen met nationaliteit en verklaring. Een audit door of namens de beveiligingsautoriteit controleert dit, onder geheimhouding.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "De wet geeft diensten strenge eisen aan het verwerken van gegevens. Buitenlandse zeggenschap over de keten is onaanvaardbaar.",
         "bron": "Wet op de inlichtingen- en veiligheidsdiensten 2017 art. 23 en 24; Wet veiligheidsonderzoeken art. 3",
-        "status": "afgeleid",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Wet op de inlichtingen- en veiligheidsdiensten 2017 art. 23 en 24; Wet veiligheidsonderzoeken art. 3. De verwijzing is een steun voor de eis. De eis zelf is een eigen afleiding en staat niet zo in de wet. Artikelnummer niet gecontroleerd voor: Wiv 2017 art. 23 en 24.",
           "feiten": "Deze eis hoort bij 2 tendersoorten, zoals Inlichtingen- en veiligheidsdiensten en Defensie-ICT en operationele systemen. Het gaat om gegevens zoals AIVD/MIVD inlichtingenproduct, NCTV-dreigingsinformatie en terrorismelijst, Defensie operationele informatie en Defensie personeelsdossier. De tendersoorten hebben beschermingsniveau 4. Inlichtingendiensten verwerken zeer gevoelige gegevens. Buitenlandse zeggenschap over de keten zou de nationale veiligheid raken.",
@@ -3025,12 +3726,17 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier behandelt diplomatieke berichten als onschendbaar en opent, kopieert of analyseert ze niet.",
-          "De versleutelingssleutels voor dit berichtenverkeer staan uitsluitend onder beheer van {{opdrachtgever}}."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier behandelt diplomatieke berichten als onschendbaar. Geen enkele partij, daaronder begrepen Leverancier, groepsmaatschappijen en onderaannemers, opent, kopieert, scant, classificeert of analyseert ze, ook niet geautomatiseerd of door software.",
+          "Er is geen inspectie van inhoud, metagegevens of verkeerspatronen, ook niet voor malware, spam, DLP of filters.",
+          "Alle sleutels, de HSM-apparatuur, de firmware en de beheerlaag voor dit berichtenverkeer staan uitsluitend onder het beheer van {{opdrachtgever}} en onder geen enkele andere partij, ook niet gedeeld of in escrow.",
+          "Alle verwerking vindt uitsluitend binnen de EU plaats.",
+          "Bewijs: Leverancier overlegt de architectuur. Een onafhankelijke auditor in de EU controleert de technische inspectiefuncties en het netwerkverkeer.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Het internationaal recht beschermt officiële diplomatieke correspondentie. Een leverancier mag ze niet inzien.",
         "bron": "Verdrag van Wenen inzake diplomatiek verkeer (1961) art. 27 lid 2",
-        "status": "gevonden",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Verdrag van Wenen inzake diplomatiek verkeer (1961) art. 27 lid 2. De bron is gevonden, maar door mij niet opnieuw gelezen.",
           "feiten": "Deze eis hoort bij 1 tendersoort, zoals Diplomatiek berichtenverkeer. Het gaat om gegevens zoals BZ diplomatieke berichten en Consulaire gegevens en paspoorten buitenland. De tendersoorten hebben beschermingsniveau 4. Diplomatieke berichten zijn onschendbaar. Een leverancier mag ze niet kunnen lezen.",
@@ -3061,12 +3767,18 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier controleert dat gegevens en technologie niet in strijd met exportcontrole of sancties worden doorgegeven of toegankelijk gemaakt.",
-          "Leverancier meldt een mogelijke overtreding direct aan {{opdrachtgever}}."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Onder exportcontrole en sancties wordt in dit artikel uitsluitend het recht van de EU en van Nederland verstaan.",
+          "Leverancier controleert dat gegevens en technologie niet in strijd met dat recht worden doorgegeven of toegankelijk gemaakt.",
+          "Leverancier past geen exportcontrole- of sanctieregime van een staat buiten de EU toe op {{opdrachtgever}}, haar gebruikers, beheerders, personeel of gegevens. Leverancier beperkt de dienst, de toegang of de levering niet op grond van nationaliteit of herkomst van personen.",
+          "Elk verzoek of elke verplichting van een staat buiten de EU hierover meldt Leverancier direct aan {{opdrachtgever}}. Dat geldt ook voor het toepassen ervan door een groepsmaatschappij.",
+          "Leverancier meldt een mogelijke overtreding van het recht van de EU of van Nederland direct aan {{opdrachtgever}}.",
+          "Bewijs: Leverancier overlegt bij inschrijving haar beleid en een verklaring van de moedermaatschappij. {{opdrachtgever}} laat dit juridisch toetsen.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Gegevens over strategische goederen vallen onder het exportregime. Een leverancier met niet-EU-toegang kan die regels doorbreken.",
         "bron": "Verordening (EU) 2021/821 art. 3 en 4; Sanctiewet 1977 art. 2",
-        "status": "afgeleid",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Verordening (EU) 2021/821 art. 3 en 4; Sanctiewet 1977 art. 2. De verwijzing is een steun voor de eis. De eis zelf is een eigen afleiding en staat niet zo in de wet. Artikelnummer niet gecontroleerd voor: Verordening (EU) 2021/821 art. 3 en 4; Sanctiewet 1977 art. 2.",
           "feiten": "Deze eis hoort bij 2 tendersoorten, zoals Douane en goederenstromen en Defensie-ICT en operationele systemen. Het gaat om gegevens zoals Douane-aangiften en goederenstromen, EZK exportcontrole en dual-use, Defensie operationele informatie en Defensie personeelsdossier. De tendersoorten hebben beschermingsniveau 3 en 4. Gegevens over strategische goederen vallen onder het exportregime. Toegang vanuit niet-EU-landen kan dat regime doorbreken.",
@@ -3097,12 +3809,18 @@
         ],
         "alsSoort": null,
         "leden": [
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
           "Leverancier houdt alle gegevens van belastingplichtigen geheim, ook na afloop van de overeenkomst.",
-          "Leverancier legt toegang vast per persoon en laat {{opdrachtgever}} de logging inzien."
+          "Onder toegang en raadpleging vallen ook toegang en raadpleging door personeel van Leverancier, groepsmaatschappijen en onderaannemers, door beheerders en door systemen.",
+          "Leverancier legt elke toegang per persoon vast in een logsysteem dat {{opdrachtgever}} beheert en kan inzien. Leverancier kan die logs niet wijzigen of verwijderen.",
+          "Een derde is iedere partij die {{opdrachtgever}} niet naamsgewijs heeft aangewezen, ook een groepsmaatschappij van Leverancier.",
+          "Alle verwerking vindt uitsluitend binnen de EU plaats.",
+          "Bewijs: een onafhankelijke auditor in de EU controleert de logs en het toegangsregister jaarlijks.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Wie bij de uitvoering van belastingwetten gegevens ontvangt, is wettelijk tot geheimhouding verplicht.",
         "bron": "Algemene wet inzake rijksbelastingen art. 67",
-        "status": "gevonden",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Algemene wet inzake rijksbelastingen art. 67. De bron is gevonden, maar door mij niet opnieuw gelezen.",
           "feiten": "Deze eis hoort bij 3 tendersoorten, zoals Belastingdienst, toeslagen en fraudesignalering, Salaris- en personeelsadministratie en Waterschapsbelastingen en heffing. Het gaat om gegevens zoals Fiscale gegevens burgers, Toeslagendossier, Fraude Signalering Voorziening en FIOD-opsporingsdossiers. De tendersoorten hebben beschermingsniveau 2 en 3. Gegevens uit de uitvoering van belastingwetten zijn geheim. Een leverancier die erbij kan, valt onder dezelfde plicht.",
@@ -3134,12 +3852,17 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier gebruikt Suwinet alleen binnen de machtiging van {{opdrachtgever}}.",
-          "Leverancier controleert periodiek of toegangsrechten nog nodig zijn en meldt misbruik direct."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier gebruikt Suwinet alleen binnen de machtiging van {{opdrachtgever}}. Alleen personen die {{opdrachtgever}} naamsgewijs heeft aangewezen, hebben toegang. Een algemene aanwijzing is niet genoeg.",
+          "Elke persoon met toegang, ook van groepsmaatschappijen en onderaannemers, heeft een VOG en een geheimhouding getekend. Toegang vanuit of door een partij buiten de EU is uitgesloten.",
+          "Leverancier controleert elk kwartaal of toegangsrechten nog nodig zijn, trekt overbodige rechten direct in en meldt misbruik direct aan {{opdrachtgever}}.",
+          "Leverancier legt elke toegang vast in een logsysteem dat {{opdrachtgever}} beheert.",
+          "Bewijs: Leverancier overlegt het toegangsregister met naam, vestigingsplaats en dienstverband. Een onafhankelijke auditor in de EU controleert dit.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Suwinet geeft toegang tot grote hoeveelheden uitkeringsgegevens. Misbruik door medewerkers is een bekend risico.",
         "bron": "Wet structuur uitvoeringsorganisatie werk en inkomen art. 62",
-        "status": "afgeleid",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Wet structuur uitvoeringsorganisatie werk en inkomen art. 62. De verwijzing is een steun voor de eis. De eis zelf is een eigen afleiding en staat niet zo in de wet. Artikelnummer niet gecontroleerd voor: Wet SUWI art. 62.",
           "feiten": "Deze eis hoort bij 4 tendersoorten, zoals Uitkeringsuitvoering, Re-integratie en arbeidsparticipatie en Handhaving en fraudeonderzoek sociaal domein en 1 andere. Het gaat om gegevens zoals UWV uitkeringen, SVB, Suwinet-gegevens en Bijstandsdossier. De tendersoorten hebben beschermingsniveau 2 en 3. Suwinet geeft toegang tot veel uitkeringsgegevens. Misbruik door medewerkers is een bekend risico.",
@@ -3525,12 +4248,16 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier gebruikt kentekens alleen voor het vaststellen van parkeerrecht en bewaart niet-geverifieerde passages niet langer dan [INVULLEN: uren].",
-          "Leverancier deelt kentekengegevens niet voor andere doelen."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier gebruikt kentekens alleen voor het vaststellen van parkeerrecht en bewaart niet-geverifieerde passages niet langer dan [INVULLEN: uren]. Daarna vernietigt Leverancier ze, ook kopieën en back-ups.",
+          "Leverancier deelt kentekengegevens niet voor andere doelen en niet met een andere partij, daaronder begrepen groepsmaatschappijen en onderaannemers, tenzij {{opdrachtgever}} dit per geval schriftelijk heeft vastgelegd.",
+          "Alle verwerking vindt uitsluitend binnen de EU plaats. Toegang door personeel van Leverancier en beheerders wordt gelogd in een omgeving die {{opdrachtgever}} beheert.",
+          "Bewijs: Leverancier overlegt de bewaarinstellingen en het toegangsregister. Een onafhankelijke auditor in de EU controleert dit.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Kentekens zijn persoonsgegevens. Dataminimalisatie is verplicht.",
         "bron": "Gemeentewet art. 225; AVG art. 5 lid 1 onder c en e",
-        "status": "afgeleid",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Gemeentewet art. 225; AVG art. 5 lid 1 onder c en e. De verwijzing is een steun voor de eis. De eis zelf is een eigen afleiding en staat niet zo in de wet. Artikelnummer niet gecontroleerd voor: Gemeentewet art. 225.",
           "feiten": "Deze eis hoort bij 3 tendersoorten, zoals Parkeerbeheer en parkeerhandhaving, Kentekenherkenning en Verkeersmanagement en verkeersregelinstallaties. Het gaat om gegevens zoals Parkeervergunningen en kentekens, Cameratoezicht, RDW kentekenregister en Wifi-/sensor-tracking openbare ruimte. De tendersoorten hebben beschermingsniveau 2 en 3. Kentekens zijn persoonsgegevens. Veel opslag geeft een beeld van iemands bewegingen.",
@@ -3563,12 +4290,16 @@
         ],
         "alsSoort": null,
         "leden": [
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
           "Medewerkers die zelfstandig in gebouwen werken, hebben een geldige VOG voor de functie, niet ouder dan [INVULLEN: aantal] maanden.",
-          "Leverancier vervangt een medewerker zonder VOG binnen 2 werkdagen."
+          "Personeel dat fysieke toegang heeft tot datacenters, apparatuur of sleutelmateriaal waarop gegevens van {{opdrachtgever}} staan, valt onder dezelfde screeningseisen als voor het artikel Personeel gelden. Dat geldt ook voor personeel van groepsmaatschappijen en onderaannemers.",
+          "Leverancier vervangt een medewerker zonder VOG binnen 2 werkdagen en geeft hem in de tussentijd geen toegang.",
+          "Bewijs: Leverancier overlegt de lijst van personen met VOG-datum en het toegangsregister van de locaties. Een onafhankelijke auditor in de EU controleert dit.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Personeel met toegang tot panden en sleutels vormt een risico. De VOG is het standaardmiddel.",
         "bron": "Wet justitiële en strafvorderlijke gegevens art. 28; Wet particuliere beveiligingsorganisaties en recherchebureaus art. 3",
-        "status": "afgeleid",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Wet justitiële en strafvorderlijke gegevens art. 28; Wet particuliere beveiligingsorganisaties en recherchebureaus art. 3. De verwijzing is een steun voor de eis. De eis zelf is een eigen afleiding en staat niet zo in de wet. Artikelnummer niet gecontroleerd voor: Wpbr art. 3.",
           "feiten": "Deze eis hoort bij 4 tendersoorten, zoals Bewaking, receptie en toegangscontrole gebouwen, Schoonmaak en ICT-inhuur en 1 andere. Het gaat om gegevens zoals Cameratoezicht, IAM en logbestanden, Financiele administratie en E-mail en documentbeheer. De tendersoorten hebben beschermingsniveau 0 en 2. Personeel met toegang tot panden en sleutels vormt een risico. Een onbetrouwbaar persoon kan veel schade doen.",
@@ -3754,12 +4485,16 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier geeft de accountant van {{opdrachtgever}} inzage in administratie, processen en logbestanden voor zover relevant voor de jaarrekening.",
-          "Leverancier overlegt een assurancerapport (type II) als dat is afgesproken."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier geeft de accountant en de toezichthouders van {{opdrachtgever}} inzage in administratie, processen en logbestanden. Dit geldt voor de jaarrekening en ook voor de naleving van de eisen over soevereiniteit en toegang. De inzage omvat de administratie en systemen van groepsmaatschappijen en onderaannemers. Leverancier bepaalt niet wat relevant is.",
+          "Leverancier overlegt elk jaar een assurancerapport (type II) van een onafhankelijke auditor in de EU. Het rapport omvat ook de naleving van de eisen over locatie, sleutels en toegang.",
+          "Leverancier geeft de inzage zonder redactie en binnen [INVULLEN: aantal] werkdagen.",
+          "Bewijs: de accountant van {{opdrachtgever}} bepaalt de omvang van de controle. Leverancier weigert inzage niet om reden van vertrouwelijkheid.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Gemeenten en provincies moeten een accountantsverklaring bij de jaarrekening hebben. Uitbesteding mag dit niet bemoeilijken.",
         "bron": "Gemeentewet art. 213 en 213a; Provinciewet art. 217",
-        "status": "afgeleid",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Gemeentewet art. 213 en 213a; Provinciewet art. 217. De verwijzing is een steun voor de eis. De eis zelf is een eigen afleiding en staat niet zo in de wet. Artikelnummer niet gecontroleerd voor: Gemeentewet art. 213a; Provinciewet art. 217.",
           "feiten": "Deze eis hoort bij 4 tendersoorten, zoals Accountantscontrole en financiele audit, Salaris- en personeelsadministratie en Software als dienst en 1 andere. Het gaat om gegevens zoals Financiele administratie, Personeelsdossier, Fiscale gegevens burgers en E-mail en documentbeheer. De tendersoorten hebben beschermingsniveau 2 en 3. Gemeenten en provincies moeten een accountantsverklaring hebben. Uitbesteding mag de controle niet bemoeilijken.",
@@ -3866,13 +4601,18 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Besturingssystemen van kunstwerken en zuiveringen staan gescheiden van kantoorautomatisering en zijn alleen op afstand te benaderen via goedgekeurde, versleutelde verbindingen.",
-          "Leverancier laat elke wijziging in de besturing testen en goedkeuren voordat zij live gaat.",
-          "Leverancier beheert de systemen alleen vanuit de EU met medewerkers die zijn gescreend."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Besturingssystemen van kunstwerken en zuiveringen staan gescheiden van kantoorautomatisering. Zij zijn alleen op afstand te benaderen via een toegangsoplossing die {{opdrachtgever}} beheert en goedkeurt.",
+          "Beheer en toegang geschieden uitsluitend door personeel van een Europese leverancier, vanuit de EU. Een groepsmaatschappij geldt als derde en heeft geen toegang. Toegang op afstand door een partij buiten de EU is verboden.",
+          "Beheer omvat elke handeling die de configuratie, werking, beveiliging of beschikbaarheid raakt, ook platform, firmware, hypervisor en netwerk.",
+          "Personeel met toegang is naamsgewijs door {{opdrachtgever}} aangewezen en gescreend volgens een screening die {{opdrachtgever}} vaststelt.",
+          "Leverancier laat elke wijziging in de besturing testen en goedkeuren door {{opdrachtgever}} voordat zij live gaat.",
+          "Bewijs: Leverancier overlegt de toegangslijsten en de netwerkschema's. Een onafhankelijke auditor in de EU controleert het netwerkverkeer en de toegang.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Een aanval op sluizen, gemalen of zuiveringen kan fysieke schade en overstromingen veroorzaken. Waterbeheerders zijn vitale aanbieders.",
         "bron": "Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni; artikelnummer niet gecontroleerd); NIS2-richtlijn art. 21",
-        "status": "gevonden",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni); NIS2-richtlijn art. 21. De bron is gevonden, maar door mij niet opnieuw gelezen. Artikelnummer niet gecontroleerd voor: de Cyberbeveiligingswet.",
           "feiten": "Deze eis hoort bij 5 tendersoorten, zoals SCADA en telemetrie waterbeheer, Afvalwaterzuivering en Waterkeringen en dijkversterking en 2 andere. Het gaat om gegevens zoals Vitale infrastructuur Rijkswaterstaat, Basisregistratie Ondergrond en Wifi-/sensor-tracking openbare ruimte. De tendersoorten hebben beschermingsniveau 2 en 3. Een aanval op sluizen, gemalen of zuiveringen kan fysieke schade en overstromingen veroorzaken.",
@@ -3909,12 +4649,16 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier verwerkt ontwerp-, toets- en meetgegevens van waterkeringen alleen binnen de EU en deelt ze niet met derden zonder toestemming.",
-          "Leverancier bewaart de gegevens zolang de kering bestaat en levert ze bij einde in een open formaat."
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier verwerkt ontwerp-, toets- en meetgegevens van waterkeringen uitsluitend binnen de EU, ook metagegevens, logbestanden en back-ups.",
+          "Alleen personeel van een Europese leverancier dat {{opdrachtgever}} naamsgewijs heeft aangewezen, heeft toegang. Een groepsmaatschappij geldt als derde. Leverancier deelt de gegevens niet met een derde zonder toestemming van {{opdrachtgever}} per geval. Toegang door een partij buiten de EU is uitgesloten.",
+          "Leverancier bewaart de gegevens zolang de kering bestaat en levert ze bij einde in een open formaat.",
+          "Bewijs: Leverancier overlegt het toegangsregister en de lijst van opslaglocaties. Een onafhankelijke auditor in de EU controleert dit.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
         ],
         "toelichting": "Gegevens over zwakke plekken in de waterkering zijn gevoelig voor de nationale veiligheid.",
         "bron": "Waterwet hoofdstuk 2 en 5; Waterschapswet art. 1",
-        "status": "afgeleid",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
         "motivering": {
           "grondslag": "Waterwet hoofdstuk 2 en 5; Waterschapswet art. 1. De verwijzing is een steun voor de eis. De eis zelf is een eigen afleiding en staat niet zo in de wet. Artikelnummer niet gecontroleerd voor: Waterwet hoofdstuk 2 en 5; Waterschapswet art. 1.",
           "feiten": "Deze eis hoort bij 3 tendersoorten, zoals Waterkeringen en dijkversterking, Operationele technologie waterstaat en Provinciale wegen en kunstwerken. Het gaat om gegevens zoals Vitale infrastructuur Rijkswaterstaat, Basisregistratie Ondergrond en BGT / BRT / BRK-kadaster. De tendersoorten hebben beschermingsniveau 1 en 3. Gegevens over zwakke plekken in de waterkering zijn gevoelig voor de nationale veiligheid.",
@@ -4012,6 +4756,543 @@
         "afvalredenTender": "Alleen bij dijkverbetering met UAV-GC."
       },
       {
+        "id": "ict-telemetrie-uitgaand",
+        "titel": "Telemetrie, diagnostiek en servicegegevens",
+        "hoofdstuk": "Specifiek voor deze tendersoort",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Telemetrie, diagnostiek, crashrapporten, gebruiksgegevens, licentiecontroles en factureringsgegevens zijn gegevens van {{opdrachtgever}}. Ze zijn nooit eigen servicegegevens van Leverancier.",
+          "Uitsluitend {{opdrachtgever}} bepaalt welke van deze gegevens de dienst verlaten. Geen andere partij, daaronder begrepen Leverancier en groepsmaatschappijen, ontvangt ze buiten de EU of voor eigen doelen, ook niet in samengevatte of geanonimiseerde vorm.",
+          "Leverancier mag alleen een technische lijst op veldniveau versturen die {{opdrachtgever}} vooraf heeft goedgekeurd, die is gepubliceerd en die niet naar personen of gebruikers te herleiden is.",
+          "{{opdrachtgever}} kan elke telemetrie uitzetten zonder verlies van functionaliteit of ondersteuning.",
+          "Bewijs: Leverancier legt bij inschrijving een gegevensstroomschema voor. Een onafhankelijke auditor in de EU meet het netwerkverkeer bij oplevering en elk jaar.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
+        ],
+        "toelichting": "Telemetrie, crashrapporten en licentiecontroles zijn een route waarlangs gegevens de EU verlaten, ook als de dienst zelf in de EU draait.",
+        "bron": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026. Er is geen wetsartikel als basis gecontroleerd. De eis is niet getoetst door een jurist.",
+          "feiten": "Deze eis hoort bij 16 tendersoorten, zoals Software als dienst (SaaS), Cloudhosting (IaaS en PaaS), Kantoorautomatisering en samenwerking (Microsoft 365 of gelijkwaardig) en 13 andere. Het gaat om gegevens zoals E-mail en documentbeheer, Klantcontact/KCC, Financiele administratie, IAM en logbestanden. De tendersoorten hebben beschermingsniveau 2 en 3. Telemetrie, crashrapporten en licentiecontroles gaan vaak automatisch naar de leverancier of diens moedermaatschappij, ook als de dienst in de EU draait.",
+          "afweging": "Volgens Aanbestedingswet 2012 art. 1.10 moeten eisen in verhouding staan tot het voorwerp van de opdracht. Deze eis geldt op niveau 2 tot en met 4. De eis vraagt weinig extra bouwwerk: de leverancier zet verzending uit of laat een goedgekeurde lijst over. Hij is niet snel te vervangen als een dienst al data uitvoert, en de gegevens zijn gevoelig. Dit is mijn afweging. Zij is niet getoetst door een jurist.",
+          "conclusie": "De eis is proportioneel omdat hij een bekende uitvoerroute sluit tegen lage kosten."
+        },
+        "alsTender": [
+          "ict-saas",
+          "ict-iaas",
+          "ict-m365",
+          "ict-werkplek",
+          "ict-ai",
+          "ict-bi",
+          "ict-zaak",
+          "ict-dms",
+          "ict-contact",
+          "ict-iam",
+          "ict-soc",
+          "ict-beheer",
+          "ict-maatwerk",
+          "ict-integratie",
+          "ict-burgerzaken",
+          "ict-datacenter"
+        ],
+        "svb": [
+          "SVB-B-DS-01",
+          "SVB-C-DS-07"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 is uitgaande telemetrie geen eis.",
+        "afvalredenTender": "Alleen bij ICT-tendersoorten waar de leverancier de dienst, het beheer of de sleutels zelf in handen heeft."
+      },
+      {
+        "id": "ict-geen-uitschakeling",
+        "titel": "Geen uitschakeling op afstand en een licentie die niet kan vervallen",
+        "hoofdstuk": "Specifiek voor deze tendersoort",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Geen partij behalve {{opdrachtgever}} kan de dienst, een functie, een licentie of de toegang van {{opdrachtgever}} op afstand uitschakelen, beperken, intrekken, verslechteren of wijzigen. Voor zulke mogelijkheden is technisch geen plaats, of zij staan uitsluitend onder het beheer van een partij in de EU.",
+          "Leverancier staat in voor een licentie voor alle software en rechten die voor de dienst nodig zijn. Die licentie is overdraagbaar, onherroepelijk, wordt niet door een partij buiten de EU opgezegd en blijft gelden bij wijziging van zeggenschap, faillissement en sanctie, ten behoeve van {{opdrachtgever}} en haar opvolger.",
+          "Licentiecontrole op afstand is uitgeschakeld of gebeurt binnen de omgeving van {{opdrachtgever}}.",
+          "Bewijs: Leverancier overlegt de licentieketen tot de rechthebbende en de lijst van technische mogelijkheden tot uitschakeling. Een onafhankelijke auditor in de EU controleert dit met een test.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
+        ],
+        "toelichting": "Een leverancier of zijn moedermaatschappij kan een dienst stilleggen door een licentie in te trekken of een functie uit te zetten. Dat moet contractueel en technisch zijn uitgesloten.",
+        "bron": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026. Er is geen wetsartikel als basis gecontroleerd. De eis is niet getoetst door een jurist.",
+          "feiten": "Deze eis hoort bij 16 tendersoorten, zoals Software als dienst (SaaS), Cloudhosting (IaaS en PaaS), Kantoorautomatisering en samenwerking (Microsoft 365 of gelijkwaardig) en 13 andere. Het gaat om gegevens zoals E-mail en documentbeheer, Klantcontact/KCC, Financiele administratie, IAM en logbestanden. De tendersoorten hebben beschermingsniveau 2 en 3. Een moedermaatschappij kan een dienst of licentie op afstand intrekken of beperken, bijvoorbeeld bij een sanctie of een zakelijk geschil.",
+          "afweging": "Volgens Aanbestedingswet 2012 art. 1.10 moeten eisen in verhouding staan tot het voorwerp van de opdracht. Deze eis geldt op niveau 2 tot en met 4. Een dienst die stilvalt, is niet in dagen te vervangen. Hoe langer de vervanging duurt en hoe gevoeliger de gegevens, hoe zwaarder de eis weegt. Daarom geldt hij vanaf niveau 2. Dit is mijn afweging. Zij is niet getoetst door een jurist.",
+          "conclusie": "De eis is proportioneel omdat de gemeente of het Rijk anders van een buitenlands besluit afhangt."
+        },
+        "alsTender": [
+          "ict-saas",
+          "ict-iaas",
+          "ict-m365",
+          "ict-werkplek",
+          "ict-ai",
+          "ict-bi",
+          "ict-zaak",
+          "ict-dms",
+          "ict-contact",
+          "ict-iam",
+          "ict-soc",
+          "ict-beheer",
+          "ict-maatwerk",
+          "ict-integratie",
+          "ict-burgerzaken",
+          "ict-datacenter"
+        ],
+        "svb": [
+          "SVB-B-TS-09",
+          "SVB-A-TS-08",
+          "SVB-C-OS-17"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 is een stopgezette dienst geen kritiek risico.",
+        "afvalredenTender": "Alleen bij ICT-tendersoorten waar de leverancier de dienst, het beheer of de sleutels zelf in handen heeft."
+      },
+      {
+        "id": "ict-noodtoegang-support",
+        "titel": "Ondersteuning en noodtoegang",
+        "hoofdstuk": "Specifiek voor deze tendersoort",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Toegang tot systemen of gegevens voor ondersteuning of herstel is verboden zonder vooraf schriftelijke toestemming van {{opdrachtgever}} per geval, voor een vastgelegd doel en een beperkte duur. Leverancier kan die toestemming niet zelf geven en geen goedkeuring is automatisch.",
+          "Ondersteuning gebeurt uitsluitend vanuit de EU door personeel in de EU, via een kanaal dat {{opdrachtgever}} kan bewaken. De sessie wordt opgenomen en gelogd. Leverancier overlegt de opname en de logs aan {{opdrachtgever}} zonder kosten.",
+          "Noodtoegang (break-glass) bestaat niet, behalve met toestemming volgens lid 2 per geval. Een uitzondering voor noodgevallen bestaat niet.",
+          "Ondersteuning door personeel buiten de EU (follow-the-sun) geeft geen toegang tot gegevens, ook niet via schermdeling of een derde.",
+          "Bewijs: Leverancier overlegt bij inschrijving het ondersteuningsproces en de locaties. Een onafhankelijke auditor in de EU controleert elk jaar de logs.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
+        ],
+        "toelichting": "Een ondersteuningssessie is de gewone route waarlangs personeel van buiten de EU bij gegevens kan komen.",
+        "bron": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026. Er is geen wetsartikel als basis gecontroleerd. De eis is niet getoetst door een jurist.",
+          "feiten": "Deze eis hoort bij 12 tendersoorten, zoals Software als dienst (SaaS), Cloudhosting (IaaS en PaaS), Kantoorautomatisering en samenwerking (Microsoft 365 of gelijkwaardig) en 9 andere. Het gaat om gegevens zoals E-mail en documentbeheer, Klantcontact/KCC, Financiele administratie, IAM en logbestanden. De tendersoorten hebben beschermingsniveau 2 en 3. Ondersteuningssessies en noodtoegang zijn de gewone route waarlangs personeel buiten de EU bij gegevens kan komen.",
+          "afweging": "Volgens Aanbestedingswet 2012 art. 1.10 moeten eisen in verhouding staan tot het voorwerp van de opdracht. Deze eis geldt op niveau 2 tot en met 4. Toestemming per geval kost de opdrachtgever moeite, maar het gaat om gevoelige gegevens en de last staat in verhouding. Op niveau 2 blijft de eis licht omdat het om kantoorgegevens gaat, op 3 en 4 telt de gevoeligheid. Dit is mijn afweging. Zij is niet getoetst door een jurist.",
+          "conclusie": "De eis is proportioneel omdat de opdrachtgever behoudt wat de leverancier mag zien."
+        },
+        "alsTender": [
+          "ict-saas",
+          "ict-iaas",
+          "ict-m365",
+          "ict-werkplek",
+          "ict-beheer",
+          "ict-datacenter",
+          "ict-soc",
+          "ict-contact",
+          "ict-burgerzaken",
+          "ict-iam",
+          "ict-zaak",
+          "ict-dms"
+        ],
+        "svb": [
+          "SVB-B-TS-10",
+          "SVB-C-OS-05",
+          "SVB-C-OS-08"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 is een eigen regeling voor supporttoegang niet in verhouding tot het risico.",
+        "afvalredenTender": "Alleen bij diensten met ondersteuning of beheer door de leverancier."
+      },
+      {
+        "id": "ict-toegangslogging",
+        "titel": "Vastlegging van alle toegang door Leverancier",
+        "hoofdstuk": "Specifiek voor deze tendersoort",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Elke toegang tot gegevens of tot de beheerlaag door personeel, systemen of processen van Leverancier wordt direct vastgelegd: wie, wat, wanneer, vanaf waar, waarom en met welke goedkeuring.",
+          "De vastlegging staat in een logsysteem in de EU dat {{opdrachtgever}} beheert. Het is onveranderbaar (alleen toevoegen, cryptografisch beschermd). Geen andere partij, daaronder begrepen Leverancier, kan logs wijzigen, vertragen, filteren of verwijderen.",
+          "{{opdrachtgever}} ontvangt de logs in realtime en kan alarmen instellen. Leverancier bewaart de logs ten minste [INVULLEN: aantal] jaar.",
+          "Ontbrekende, gewijzigde of vertraagde logs zijn een tekortkoming.",
+          "Bewijs: een onafhankelijke partij in de EU controleert de integriteit van de logs en vergelijkt ze met de toegangsgegevens van het platform.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
+        ],
+        "toelichting": "Zonder eigen, onveranderbare logging kan een opdrachtgever niet zien wie bij haar gegevens is geweest.",
+        "bron": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026. Er is geen wetsartikel als basis gecontroleerd. De eis is niet getoetst door een jurist.",
+          "feiten": "Deze eis hoort bij 16 tendersoorten, zoals Software als dienst (SaaS), Cloudhosting (IaaS en PaaS), Kantoorautomatisering en samenwerking (Microsoft 365 of gelijkwaardig) en 13 andere. Het gaat om gegevens zoals E-mail en documentbeheer, Klantcontact/KCC, Financiele administratie, IAM en logbestanden. De tendersoorten hebben beschermingsniveau 2 en 3. Zonder eigen en onveranderbare logging kan een opdrachtgever niet vaststellen wie bij haar gegevens is geweest.",
+          "afweging": "Volgens Aanbestedingswet 2012 art. 1.10 moeten eisen in verhouding staan tot het voorwerp van de opdracht. Deze eis geldt op niveau 2 tot en met 4. Leveranciers hebben vaak al logging. De eis verplaatst de controle naar de opdrachtgever. De extra last is een export naar een omgeving van de opdrachtgever. Dit is mijn afweging. Zij is niet getoetst door een jurist.",
+          "conclusie": "De eis is proportioneel omdat controle op toegang zonder eigen logs niet mogelijk is."
+        },
+        "alsTender": [
+          "ict-saas",
+          "ict-iaas",
+          "ict-m365",
+          "ict-werkplek",
+          "ict-ai",
+          "ict-bi",
+          "ict-zaak",
+          "ict-dms",
+          "ict-contact",
+          "ict-iam",
+          "ict-soc",
+          "ict-beheer",
+          "ict-maatwerk",
+          "ict-integratie",
+          "ict-burgerzaken",
+          "ict-datacenter"
+        ],
+        "svb": [
+          "SVB-C-OS-05",
+          "SVB-C-DS-05"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 is vastlegging van elke toegang niet in verhouding tot het risico.",
+        "afvalredenTender": "Alleen bij ICT-tendersoorten waar de leverancier de dienst, het beheer of de sleutels zelf in handen heeft."
+      },
+      {
+        "id": "ict-sleutels-hsm",
+        "titel": "Sleutels, HSM en sleutelketen",
+        "hoofdstuk": "Specifiek voor deze tendersoort",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Uitsluitend {{opdrachtgever}} heeft de sleutels en geen andere partij, daaronder begrepen Leverancier, groepsmaatschappijen, onderaannemers en hun personeel, heeft op enig moment een sleutel, een kopie, een noodsleutel, een herstelkopie of een middel om er een te verkrijgen.",
+          "De HSM, de root of trust en de firmware staan uitsluitend onder het beheer van {{opdrachtgever}} of van een Europese leverancier die {{opdrachtgever}} heeft goedgekeurd. Escrow bij een groepsmaatschappij is verboden.",
+          "Sleutelbeheer gebeurt met dubbele controle en elk jaar met een sleutelceremonie met {{opdrachtgever}}.",
+          "Een bevel, instructie of verzoek om een sleutel te gebruiken of af te geven, wordt geweigerd en direct gemeld.",
+          "Bewijs: Leverancier overlegt een HSM-attestatie en het ontwerp van de sleutelhiërarchie. Een onafhankelijke auditor in de EU controleert dit elk jaar.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
+        ],
+        "toelichting": "Wie de sleutels heeft, bepaalt wie de gegevens kan lezen. De sleutelketen bestaat uit meer dan de sleutel zelf.",
+        "bron": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026. Er is geen wetsartikel als basis gecontroleerd. De eis is niet getoetst door een jurist.",
+          "feiten": "Deze eis hoort bij 8 tendersoorten, zoals Software als dienst (SaaS), Cloudhosting (IaaS en PaaS), Kantoorautomatisering en samenwerking (Microsoft 365 of gelijkwaardig) en 5 andere. Het gaat om gegevens zoals E-mail en documentbeheer, Klantcontact/KCC, Financiele administratie, IAM en logbestanden. De tendersoorten hebben beschermingsniveau 2 en 3. Wie de sleutels, de HSM of de firmware beheert, kan gegevens lezen. De sleutelketen is breder dan de sleutel zelf.",
+          "afweging": "Volgens Aanbestedingswet 2012 art. 1.10 moeten eisen in verhouding staan tot het voorwerp van de opdracht. Deze eis geldt op niveau 3 tot en met 4. De eis geldt alleen op niveau 3 en 4, waar gegevens zeer gevoelig zijn en een dienst met eigen sleutelbeheer moeilijk te vervangen is. Dit past bij de dreiging van een bevel van een buitenlandse overheid. Dit is mijn afweging. Zij is niet getoetst door een jurist.",
+          "conclusie": "De eis is proportioneel omdat hij de kern van de bescherming van gevoelige gegevens raakt."
+        },
+        "alsTender": [
+          "ict-saas",
+          "ict-iaas",
+          "ict-m365",
+          "ict-datacenter",
+          "ict-iam",
+          "ict-dms",
+          "ict-burgerzaken",
+          "ict-zaak"
+        ],
+        "svb": [
+          "SVB-B-DS-02",
+          "SVB-B-DS-04",
+          "SVB-C-DS-03"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 3 is de volledige sleutelketen in een HSM onder regie van de organisatie niet vereist.",
+        "afvalredenTender": "Alleen bij diensten waar de leverancier versleutelde gegevens van de organisatie verwerkt."
+      },
+      {
+        "id": "ict-modelhosting-eu",
+        "titel": "Hosting en zeggenschap van AI-modellen binnen de EU",
+        "hoofdstuk": "Specifiek voor deze tendersoort",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Het AI-model draait uitsluitend binnen de EU, op infrastructuur in de EU, onder uiteindelijke zeggenschap van een Europese leverancier.",
+          "Prompts, uitvoer, embeddings en afgeleide gegevens blijven uitsluitend binnen de EU. Geen andere partij dan {{opdrachtgever}}, daaronder begrepen groepsmaatschappijen en partijen buiten de EU, gebruikt, deelt of beoordeelt ze, ook niet voor misbruikdetectie, tenzij {{opdrachtgever}} dit per geval toestaat.",
+          "Een aanroep naar een model of dienst buiten de EU is uitgeschakeld. Een wijziging van het model of de hosting vereist vooraf schriftelijke toestemming van {{opdrachtgever}}.",
+          "Bewijs: Leverancier overlegt de architectuur en de contracten met de modelaanbieder. Een onafhankelijke auditor in de EU controleert het netwerkverkeer.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
+        ],
+        "toelichting": "Een model in de EU dat via een API van de moedermaatschappij in de VS wordt aangeroepen, haalt het doel van de eis onderuit.",
+        "bron": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026. Er is geen wetsartikel als basis gecontroleerd. De eis is niet getoetst door een jurist.",
+          "feiten": "Deze eis hoort bij 5 tendersoorten, zoals AI-toepassingen en taalmodellen, Kantoorautomatisering en samenwerking (Microsoft 365 of gelijkwaardig), Telefonie en contactcentrumplatform en 2 andere. Het gaat om gegevens zoals Klantcontact/KCC, Woo-dossiers (verzoeken en besluiten), E-mail en documentbeheer, Personeelsdossier (HRM/salaris, verzuim). De tendersoorten hebben beschermingsniveau 2. Een AI-model dat in de EU lijkt te draaien, kan de prompts toch doorsturen naar de moedermaatschappij buiten de EU.",
+          "afweging": "Volgens Aanbestedingswet 2012 art. 1.10 moeten eisen in verhouding staan tot het voorwerp van de opdracht. Deze eis geldt op niveau 2 tot en met 4. Gespecialiseerde modellen zijn niet snel te vervangen, maar gehoste modellen in de EU bestaan. Daarom geldt de eis vanaf niveau 2. Dit is mijn afweging. Zij is niet getoetst door een jurist.",
+          "conclusie": "De eis is proportioneel omdat hij voorkomt dat een model in de EU de gegevens buiten de EU brengt."
+        },
+        "alsTender": [
+          "ict-ai",
+          "ict-m365",
+          "ict-contact",
+          "ict-saas",
+          "ict-bi",
+          "ict-werkplek",
+          "ict-beheer",
+          "ict-datacenter"
+        ],
+        "svb": [
+          "SVB-B-DS-07",
+          "SVB-C-DS-06"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 is hosting van het AI-model binnen de EU niet vereist.",
+        "afvalredenTender": "Alleen bij AI-diensten en diensten met ingebouwde AI."
+      },
+      {
+        "id": "ict-step-in",
+        "titel": "Overname van de dienst, het beheer en de sleutels",
+        "hoofdstuk": "Specifiek voor deze tendersoort",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Bij een dreigende of werkelijke exitaanleiding mag {{opdrachtgever}} de dienst, het beheer en de sleutels zelf of door een aangewezen derde overnemen. Exitaanleidingen zijn onder meer: faillissement, sanctie, een bevel dat de dienst raakt, wijziging van zeggenschap, een ernstige tekortkoming en het stopzetten van het product.",
+          "Leverancier werkt hieraan mee, geeft toegang, documentatie en sleutelmateriaal en houdt niets achter. Leverancier schort niets op, ook niet bij een geschil.",
+          "Leverancier draagt het sleutelmateriaal uitsluitend over aan {{opdrachtgever}} of de aangewezen derde. Leverancier, groepsmaatschappijen en onderaannemers houden geen kopie en gebruiken geen sleutel meer.",
+          "Alle kosten zijn voor Leverancier.",
+          "Bewijs: Leverancier overlegt een stap-voor-stap procedure en oefent de overname elk jaar met {{opdrachtgever}}. Een onafhankelijke auditor in de EU controleert dit.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
+        ],
+        "toelichting": "Alleen een recht op nakoming helpt niet als de dienst al weg is. Een opdrachtgever moet de dienst kunnen overnemen.",
+        "bron": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026. Er is geen wetsartikel als basis gecontroleerd. De eis is niet getoetst door een jurist.",
+          "feiten": "Deze eis hoort bij 9 tendersoorten, zoals Software als dienst (SaaS), Cloudhosting (IaaS en PaaS), Datacenter en colocatie en 6 andere. Het gaat om gegevens zoals E-mail en documentbeheer, Klantcontact/KCC, Financiele administratie, IAM en logbestanden. De tendersoorten hebben beschermingsniveau 2 en 3. Een recht op nakoming helpt niet meer als de dienst weg is. De opdrachtgever moet de dienst, het beheer en de sleutels kunnen overnemen.",
+          "afweging": "Volgens Aanbestedingswet 2012 art. 1.10 moeten eisen in verhouding staan tot het voorwerp van de opdracht. Deze eis geldt op niveau 3 tot en met 4. Een overname is zwaar en kost de leverancier werk. Daarom geldt de eis alleen op niveau 3 en 4, waar de dienst niet binnen enkele maanden te vervangen is. Dit is mijn afweging. Zij is niet getoetst door een jurist.",
+          "conclusie": "De eis is proportioneel omdat de continuïteit van kritieke diensten voorgaat."
+        },
+        "alsTender": [
+          "ict-saas",
+          "ict-iaas",
+          "ict-datacenter",
+          "ict-burgerzaken",
+          "ict-iam",
+          "ict-soc",
+          "ict-beheer",
+          "ict-zaak",
+          "ict-dms"
+        ],
+        "svb": [
+          "SVB-C-TS-04",
+          "SVB-B-TS-06",
+          "SVB-C-OS-18"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 3 volstaat het exitplan; overname van de dienst is niet in verhouding tot het risico.",
+        "afvalredenTender": "Alleen bij ICT-tendersoorten waar de leverancier de dienst, het beheer of de sleutels zelf in handen heeft."
+      },
+      {
+        "id": "ict-product-einde-ondersteuning",
+        "titel": "Einde van een product en einde van ondersteuning",
+        "hoofdstuk": "Specifiek voor deze tendersoort",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "Leverancier kondigt het einde van een product, een versie of de ondersteuning ten minste [INVULLEN: aantal] maanden vooraf aan. Dit geldt ook als een groepsmaatschappij het besluit neemt.",
+          "Leverancier blijft de dienst en beveiligingsupdates leveren tot ten minste [INVULLEN: aantal] jaar na de aankondiging en tegen de bestaande prijs. Een prijsverhoging boven [INVULLEN: percentage] per jaar is niet toegestaan.",
+          "Bij beëindiging of overname van het product door een partij buiten de EU levert Leverancier de bron als open source of onder een licentie voor voortzetting door {{opdrachtgever}} of een derde.",
+          "Bewijs: Leverancier overlegt bij inschrijving het productbeleid en de roadmap. {{opdrachtgever}} toetst dit bij elke verlenging.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
+        ],
+        "toelichting": "Een moedermaatschappij kan een product stopzetten of duurder maken. Zonder afspraak zit de opdrachtgever dan vast.",
+        "bron": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026. Er is geen wetsartikel als basis gecontroleerd. De eis is niet getoetst door een jurist.",
+          "feiten": "Deze eis hoort bij 8 tendersoorten, zoals Software als dienst (SaaS), Kantoorautomatisering en samenwerking (Microsoft 365 of gelijkwaardig), Zaaksysteem en workflow en 5 andere. Het gaat om gegevens zoals E-mail en documentbeheer, Klantcontact/KCC, Financiele administratie, Personeelsdossier (HRM/salaris, verzuim). De tendersoorten hebben beschermingsniveau 2 en 3. Een moedermaatschappij kan een product stopzetten, overnemen of duurder maken. Dan zit de opdrachtgever vast.",
+          "afweging": "Volgens Aanbestedingswet 2012 art. 1.10 moeten eisen in verhouding staan tot het voorwerp van de opdracht. Deze eis geldt op niveau 2 tot en met 4. De eis vraagt een aankondigingstermijn en prijsafspraken. Dat is gebruikelijk bij meerjarige contracten en niet zwaar. Dit is mijn afweging. Zij is niet getoetst door een jurist.",
+          "conclusie": "De eis is proportioneel omdat de gemeente anders gedwongen kan worden te migreren."
+        },
+        "alsTender": [
+          "ict-saas",
+          "ict-m365",
+          "ict-werkplek",
+          "ict-zaak",
+          "ict-dms",
+          "ict-burgerzaken",
+          "ict-bi",
+          "ict-integratie",
+          "ict-maatwerk"
+        ],
+        "svb": [
+          "SVB-B-TS-07",
+          "SVB-A-TS-05"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 is een regeling voor het einde van een product niet nodig.",
+        "afvalredenTender": "Alleen bij een product of dienst die de leverancier zelf kan beëindigen."
+      },
+      {
+        "id": "ict-technische-zelfstandigheid",
+        "titel": "Zelfstandige dienst zonder afhankelijkheid van de groep buiten de EU",
+        "hoofdstuk": "Specifiek voor deze tendersoort",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "De dienst is technisch en juridisch zelfstandig. Geen operationele, technische, financiële of juridische afhankelijkheid van een partij buiten de EU maakt toegang, besluitvorming of beëindiging mogelijk. Technische afhankelijkheid omvat updates, sleutels, control plane, identiteitsbeheer en licenties.",
+          "Een naam, een label of een keurmerk zoals \"soeverein\" of \"EU\" zegt niets. Alleen de feitelijke scheiding telt.",
+          "Leverancier legt elke licentie-, beheer- of dienstverleningsafspraak met een groepsmaatschappij, ook afspraken over instructies, rapportage en gegevensdeling, vooraf aan {{opdrachtgever}} voor. Die afspraken maken deel uit van de audit.",
+          "Leverancier, haar bestuurders en haar personeel ontvangen en volgen geen instructie van een partij buiten de EU over gegevens, toegang, sleutels, het beleid voor de dienst of het niet naleven van deze overeenkomst, en melden elke poging.",
+          "Bewijs: Leverancier overlegt de groepsstructuur met zeggenschap, de afspraken met de groep en een architectuurbeschrijving. Een onafhankelijke auditor in de EU controleert dit jaarlijks.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
+        ],
+        "toelichting": "Een dienst met een Europees label kan feitelijk door de moeder buiten de EU worden bestuurd.",
+        "bron": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026. Er is geen wetsartikel als basis gecontroleerd. De eis is niet getoetst door een jurist.",
+          "feiten": "Deze eis hoort bij 7 tendersoorten, zoals Software als dienst (SaaS), Cloudhosting (IaaS en PaaS), Kantoorautomatisering en samenwerking (Microsoft 365 of gelijkwaardig) en 4 andere. Het gaat om gegevens zoals E-mail en documentbeheer, Klantcontact/KCC, Financiele administratie, IAM en logbestanden. De tendersoorten hebben beschermingsniveau 2 en 3. Een dienst met een Europees label kan feitelijk door de moedermaatschappij buiten de EU worden bestuurd, via licenties, updates of instructies.",
+          "afweging": "Volgens Aanbestedingswet 2012 art. 1.10 moeten eisen in verhouding staan tot het voorwerp van de opdracht. Deze eis geldt op niveau 3 tot en met 4. De eis geldt alleen op niveau 3 en 4. Hij raakt de opzet van de aanbieder, maar de opdrachtgever moet de feitelijke scheiding kunnen toetsen. De proportionaliteit en het non-discriminatiebeginsel moeten juridisch worden getoetst. Dit is mijn afweging. Zij is niet getoetst door een jurist.",
+          "conclusie": "De eis is proportioneel omdat het label zonder feitelijke scheiding niets zegt, onder voorbehoud van de juridische toets."
+        },
+        "alsTender": [
+          "ict-saas",
+          "ict-iaas",
+          "ict-m365",
+          "ict-datacenter",
+          "ict-iam",
+          "ict-burgerzaken",
+          "ict-soc"
+        ],
+        "svb": [
+          "SVB-B-OS-12",
+          "SVB-C-OS-17"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 3 is een dienst zonder afhankelijkheid van de groep buiten de EU niet vereist.",
+        "afvalredenTender": "Alleen bij diensten waar de leverancier deel is van een groep buiten de EU."
+      },
+      {
+        "id": "ict-geen-achterdeur",
+        "titel": "Geen achterdeur en geen medewerking aan onderschepping",
+        "hoofdstuk": "Specifiek voor deze tendersoort",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke onderaannemer van een onderaannemer en het personeel van ieder van hen.",
+          "De dienst bevat geen achterdeur, geen verborgen toegang en geen functie voor onderschepping. Leverancier bouwt die ook niet in op verzoek van een overheid.",
+          "Leverancier verleent geen technische bijstand, geen real-time onderschepping en geen medewerking aan het leesbaar maken van gegevens aan een partij buiten de EU.",
+          "Leverancier toont aan dat zij ook onder dwang geen leesbare gegevens van {{opdrachtgever}} kan afgeven (technische onmogelijkheid) en overlegt daarvoor het ontwerp.",
+          "Bewijs: een onafhankelijke auditor in de EU toetst het ontwerp en de code op achterdeuren, bij oplevering en elk jaar.",
+          "Een overtreding van dit artikel is een tekortkoming waarvoor het artikel Sancties geldt. Een constructie, splitsing of structuurwijziging die dit artikel omzeilt, valt onder het artikel Antiomzeiling."
+        ],
+        "toelichting": "Een bevel kan ook gaan over technische bijstand of onderschepping, niet alleen over het afgeven van gegevens.",
+        "bron": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd",
+        "status": "afgeleid; redteam 9 dec 2026; niet getoetst door jurist",
+        "motivering": {
+          "grondslag": "Eigen afleiding uit het redteam-onderzoek van 9 december 2026. Er is geen wetsartikel als basis gecontroleerd. De eis is niet getoetst door een jurist.",
+          "feiten": "Deze eis hoort bij 9 tendersoorten, zoals Software als dienst (SaaS), Cloudhosting (IaaS en PaaS), Kantoorautomatisering en samenwerking (Microsoft 365 of gelijkwaardig) en 6 andere. Het gaat om gegevens zoals E-mail en documentbeheer, Klantcontact/KCC, Financiele administratie, IAM en logbestanden. De tendersoorten hebben beschermingsniveau 2 en 3. Een buitenlands bevel kan gaan over technische bijstand of onderschepping, niet alleen over het afgeven van gegevens.",
+          "afweging": "Volgens Aanbestedingswet 2012 art. 1.10 moeten eisen in verhouding staan tot het voorwerp van de opdracht. Deze eis geldt op niveau 2 tot en met 4. Een eis tot een achterdeurvrij ontwerp kost de leverancier weinig als hij er geen heeft. De gevolgen van een achterdeur zijn groot. Dit is mijn afweging. Zij is niet getoetst door een jurist.",
+          "conclusie": "De eis is proportioneel omdat hij voor een eerlijke leverancier geen last geeft."
+        },
+        "alsTender": [
+          "ict-saas",
+          "ict-iaas",
+          "ict-m365",
+          "ict-datacenter",
+          "ict-iam",
+          "ict-soc",
+          "ict-werkplek",
+          "ict-burgerzaken",
+          "ict-contact"
+        ],
+        "svb": [
+          "SVB-C-OS-10",
+          "SVB-C-DS-05"
+        ],
+        "wettelijk": {
+          "altijd": false,
+          "voorwaarde": null,
+          "voorwaardeTekst": ""
+        },
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 is een verbod op medewerking aan onderschepping niet in verhouding tot het risico.",
+        "afvalredenTender": "Alleen bij ICT-tendersoorten waar de leverancier de dienst, het beheer of de sleutels zelf in handen heeft."
+      },
+      {
         "id": "sanctiebestendigheid",
         "titel": "Bestendigheid tegen sancties en blokkades",
         "hoofdstuk": "Afhankelijkheid en markt",
@@ -4023,8 +5304,9 @@
         "alsSoort": null,
         "leden": [
           "Leverancier meldt {{opdrachtgever}} onmiddellijk als een sanctie, blokkade of ander besluit van een overheid buiten de Europese Unie de dienstverlening aan {{opdrachtgever}} of aan een van haar gebruikers of beheerders kan raken.",
-          "Leverancier zet de dienst in dat geval voort, of geeft {{opdrachtgever}} een overgangsperiode van ten minste [INVULLEN: aantal] maanden om de gegevens en de dienst over te dragen. Leverancier stopt of beperkt de dienst niet zonder voorafgaande schriftelijke toestemming van {{opdrachtgever}}.",
-          "Leverancier legt schriftelijk vast welke sanctieregimes en buitenlandse verzoeken hij volgt en wat dat voor de dienst betekent. Dit staat in het exitplan (bijlage F)."
+          "Leverancier zet de dienst in dat geval voort onder dezelfde voorwaarden. Kan dat niet, dan blijft de dienst bovendien ten minste [INVULLEN: aantal] maanden werken, zodat {{opdrachtgever}} de Gegevens en de dienst volgens het exitplan kan overdragen. Een sanctie, blokkade of besluit van een overheid buiten de Europese Unie is geen overmacht. Leverancier stopt of beperkt de dienst niet zonder voorafgaande schriftelijke toestemming van {{opdrachtgever}}.",
+          "Leverancier legt schriftelijk vast welke sanctieregimes en buitenlandse verzoeken hij volgt en wat dat voor de dienst betekent. Dit staat in het exitplan (bijlage F).",
+          "Bewijs: Leverancier overlegt bij de Inschrijving en daarna jaarlijks de schriftelijke vastlegging van de sanctieregimes die hij volgt, met een verklaring van zijn bestuurder."
         ],
         "toelichting": "Een leverancier met banden met de VS kan door Amerikaanse sancties gedwongen worden een dienst te stoppen, ook als de klant niets misdaan heeft. Dat is een continuïteitsrisico dat in het contract hoort.",
         "bron": "Executive Order 14203 (Federal Register, 90 FR 9369, 12 februari 2025); VNG position paper digitale autonomie (oktober 2025); Rijksoverheid, Visie Digitale autonomie (12 december 2025)",
@@ -4060,9 +5342,9 @@
         "alsSoort": null,
         "leden": [
           "Leverancier legt schriftelijk vast welke wetgeving buiten de Europese Unie hem kan dwingen gegevens van {{opdrachtgever}} te verstrekken, waaronder de Amerikaanse CLOUD Act en FISA Section 702, en of hij of een groepsmaatschappij daaronder valt.",
-          "Krijgt Leverancier of een groepsmaatschappij een bevel om gegevens te verstrekken, dan meldt Leverancier dit vooraf aan {{opdrachtgever}}, voor zover de wet dat toelaat, en vecht hij het bevel aan met alle beschikbare rechtsmiddelen. Leverancier verstrekt niet meer dan strikt verplicht.",
-          "Leverancier rapporteert jaarlijks hoeveel bevelen hij heeft ontvangen en hoe hij daarop heeft gereageerd, voor zover de wet dat toelaat.",
-          "Leverancier bewaart de versleutelingssleutels van de meest gevoelige gegevens niet op een manier waarop een buitenlands bevel ze kan afdwingen. Dit is verplicht vanaf SEAL-3."
+          "Krijgt Leverancier of een groepsmaatschappij een bevel om gegevens te verstrekken, dan geldt het artikel \"Verzoeken van buitenlandse autoriteiten\" en het artikel \"Meldplichten\". Leverancier meldt dit vooraf aan {{opdrachtgever}}, vecht het bevel aan met alle rechtsmiddelen en verstrekt niets zolang een rechtsmiddel openstaat.",
+          "Leverancier rapporteert jaarlijks hoeveel bevelen hij heeft ontvangen en hoe hij daarop heeft gereageerd. Mag hij dit niet melden, dan volgt hij het mechanisme van het artikel \"Meldplichten\".",
+          "Geen Sleutel staat bij Leverancier, een Groepsmaatschappij of een Onderaannemer, zodat geen Buitenlands Bevel ze kan afdwingen. Dit geldt op elk niveau waarop dit artikel geldt, volgens het artikel \"Versleuteling en sleutelbeheer\"."
         ],
         "toelichting": "Een Amerikaanse leverancier kan op grond van de CLOUD Act worden gedwongen gegevens te geven, ook als ze in de EU staan. Een bevel kan niet altijd worden aangevochten. Het contract moet dit risico zichtbaar en beperkt maken.",
         "bron": "AVG art. 48; Amerikaanse CLOUD Act (2018); FISA Section 702; EU Cloud Sovereignty Framework, SOV-2",
@@ -4272,8 +5554,9 @@
         "leden": [
           "Leverancier levert alle gegevens, instellingen en koppelingen in een open, gedocumenteerd formaat dat ook zonder Leverancier bruikbaar is, uiterlijk [INVULLEN: termijn] na verzoek en kosteloos.",
           "Leverancier gebruikt open standaarden en open interfaces, zodat {{opdrachtgever}} de dienst kan vervangen of een deel ervan door een ander kan laten uitvoeren.",
-          "Voor werkplek, identiteits- en toegangsbeheer en platformhosting geeft Leverancier in de inschrijving een Europees alternatief of een uitgewerkt exitpad aan.",
-          "Leverancier werkt mee aan een proefmigratie van [INVULLEN: omvang] voordat de overeenkomst is gegund of in het eerste jaar."
+          "Voor werkplek, identiteits- en toegangsbeheer en platformhosting geeft Leverancier in de inschrijving een Europees alternatief aan en een uitgewerkt exitpad dat in bijlage F staat.",
+          "Leverancier werkt mee aan een proefmigratie van [INVULLEN: omvang] voordat de overeenkomst is gegund of in het eerste jaar.",
+          "Bewijs: Leverancier overlegt het testrapport van de proefmigratie, de documentatie van het exportformaat en een overzicht van de gebruikte open standaarden."
         ],
         "toelichting": "Autonomie betekent kunnen kiezen en kunnen vertrekken. Zonder open formaten en een geteste uitweg is een leverancier in de praktijk niet vervangbaar.",
         "bron": "VNG position paper (oktober 2025); toezichthouders, De route naar digitale autonomie (10 juli 2026); Data Act hoofdstuk VI; GIBIT 2025 art. 22; EU Cloud Sovereignty Framework, SOV-4",
@@ -4307,8 +5590,9 @@
         ],
         "alsSoort": null,
         "leden": [
-          "Leverancier verwerkt de gegevens binnen de Europese Unie en baseert doorgifte naar een land buiten de Europese Unie niet uitsluitend op het EU-VS Data Privacy Framework.",
-          "Valt het Data Privacy Framework weg, dan blijft de dienst werken zonder wijziging van de plaats van verwerking en zonder extra kosten voor {{opdrachtgever}}."
+          "Leverancier verwerkt de Gegevens binnen de Europese Unie. Doorgifte naar en Toegang vanuit een land buiten de Europese Unie zijn niet toegestaan, ook niet op grond van het EU-VS Data Privacy Framework of standaardcontractbepalingen. Goedgekeurde Toegang volgens het artikel \"Toegang tot de gegevens\" is de enige uitzondering.",
+          "Valt het Data Privacy Framework weg, dan blijft de dienst werken zonder wijziging van de plaats van verwerking en zonder extra kosten voor {{opdrachtgever}}.",
+          "Bewijs: Leverancier overlegt bij de Inschrijving een verklaring van zijn bestuurder en een overzicht van de Locaties van verwerking, waaruit blijkt dat de dienst zonder het Data Privacy Framework blijft werken."
         ],
         "toelichting": "Het Data Privacy Framework kan door de rechter worden ingetrokken. Een contract dat daarop leunt, zou dan van de ene dag op de andere niet meer mogen.",
         "bron": "Europees Gerecht, Latombe tegen Commissie (uitspraak 2025); AVG art. 44 tot 46; EU Cloud Sovereignty Framework, SOV-3",
@@ -4343,7 +5627,8 @@
         "leden": [
           "Leverancier of de combinatie geeft per laag (datacenter, platform, software) aan welke partijen betrokken zijn, waar die gevestigd zijn en wie de zeggenschap heeft.",
           "Is een partij buiten de Europese Unie betrokken bij een laag, dan geeft Leverancier het aandeel van de technologie en de zeggenschap van die partij aan en legt hij vast welke gevolgen dat heeft voor de rechtsmacht over de gegevens.",
-          "Leverancier meldt een wijziging van deze gegevens binnen [INVULLEN: aantal] dagen."
+          "Leverancier meldt een wijziging van deze gegevens binnen [INVULLEN: aantal] dagen.",
+          "Bewijs: Leverancier overlegt het overzicht per laag met het register van de eigenaren, een uittreksel uit het handelsregister en een verklaring van zijn bestuurder dat het overzicht volledig en juist is."
         ],
         "toelichting": "Een Europese naam zegt niet wie de technologie levert. Alleen per laag zie je waar de afhankelijkheid zit.",
         "bron": "Commissiekader Sovereign Cloud (SEAL), de acht doelstellingen; Commission advances cloud sovereignty through strategic procurement (17 april 2026); SAP News over Bleu (maart 2026)",
@@ -4378,7 +5663,7 @@
         "alsSoort": null,
         "leden": [
           "Leverancier toont zijn SEAL-niveau en certificaten aan met bewijs dat geldig is op de datum van inschrijving, en verwijst naar de officiële lijst of de uitgever van het certificaat.",
-          "Heeft Leverancier een kwalificatie die nog loopt, dan geeft hij de verwachte datum van afronding en een bewijs van de aanvraag. {{opdrachtgever}} behandelt dit als voorwaardelijk.",
+          "Heeft Leverancier een kwalificatie die nog loopt, dan geeft hij de verwachte datum van afronding en een bewijs van de aanvraag. {{opdrachtgever}} behandelt dit als voorwaardelijk. Voorwaardelijk bewijs geldt tot uiterlijk [INVULLEN: datum]; daarna geldt het artikel \"Bewijs en toetsing\".",
           "Leverancier vernieuwt het bewijs jaarlijks en bij elke wijziging van de dienst. {{opdrachtgever}} herijkt de risicoanalyse jaarlijks, omdat de juridische situatie rond buitenlandse toegang verandert."
         ],
         "toelichting": "Marktclaims over soevereiniteit veranderen snel en lopen uiteen. Een bewijs van vorig jaar zegt niets over nu.",
@@ -4450,11 +5735,12 @@
         ],
         "alsSoort": null,
         "inhoud": [
-          "Deze overeenkomst geldt voor de volgende gegevens: {{gegevens}}.",
-          "Indeling: {{niveau}} ({{niveaunaam}})."
+          "Voorbeelden van gegevens waarop deze overeenkomst ziet: {{gegevens}}.",
+          "Indeling: {{niveau}} ({{niveaunaam}}).",
+          "Deze lijst is niet uitputtend en beperkt het begrip Gegevens niet. De overeenkomst geldt ook voor metagegevens, logbestanden, telemetrie, supportgegevens, back-ups, afgeleide gegevens en Sleutels, ook als ze hier niet staan."
         ],
-        "toelichting": "Alleen namen van kolommen en gegevenssoorten, nooit de gegevens zelf.",
-        "bron": "Eigen opzet",
+        "toelichting": "Alleen namen van kolommen en gegevenssoorten, nooit de gegevens zelf. De lijst is een voorbeeld: wat er niet in staat, valt er niet buiten.",
+        "bron": "Eigen opzet; redteam 9 dec 2026 (contracten-A M19, contracten-B 1)",
         "motivering": {
           "grondslag": "Art. 1.10 Aanbestedingswet 2012; eigen opzet.",
           "feiten": "Het contract moet weten welke gegevens op welk niveau vallen. Alleen namen van kolommen en soorten, nooit de gegevens zelf.",
@@ -4488,11 +5774,12 @@
           "bijzonder"
         ],
         "inhoud": [
-          "Gebruik de standaard verwerkersovereenkomst van uw organisatie: [INVULLEN: VNG Standaard Verwerkersovereenkomst Gemeenten of het rijksmodel].",
-          "Ten minste opnemen: onderwerp en duur van de verwerking; soort persoonsgegevens en betrokkenen; verwerking alleen op instructie; geheimhouding; beveiligingsmaatregelen; regels voor subverwerkers; hulp bij verzoeken van betrokkenen en bij meldingen van inbreuken; teruggave of wissen na afloop; medewerking aan audits."
+          "Gebruik de standaard verwerkersovereenkomst van uw organisatie: [INVULLEN: VNG Standaard Verwerkersovereenkomst Gemeenten of het rijksmodel]. Zij wordt voor het begin van de verwerking ondertekend.",
+          "Ten minste opnemen: onderwerp en duur van de verwerking; soort persoonsgegevens en betrokkenen; verwerking alleen op instructie; geheimhouding; beveiligingsmaatregelen; regels voor subverwerkers; hulp bij verzoeken van betrokkenen en bij meldingen van inbreuken; teruggave of wissen na afloop; medewerking aan audits.",
+          "Afwijkingen van de overeenkomst gelden alleen voor zover ze de betrokkenen meer bescherming bieden. Een algemene of vooraf gegeven toestemming voor subverwerkers is nietig."
         ],
         "toelichting": "De opsomming volgt artikel 28 lid 3 AVG. De modeltekst zelf is hier bewust niet overgenomen.",
-        "bron": "AVG art. 28 lid 3; ESB eis 52",
+        "bron": "AVG art. 28 lid 3; ESB eis 52; redteam 9 dec 2026 (contracten-A M28, contracten-B 12 en 15)",
         "motivering": {
           "grondslag": "Art. 28 lid 3 AVG; ESB eis 52; VNG Standaard Verwerkersovereenkomst (alleen op naam gecontroleerd).",
           "feiten": "Vanaf niveau 1 verwerkt de leverancier persoonsgegevens namens de opdrachtgever.",
@@ -4523,13 +5810,14 @@
         ],
         "alsSoort": null,
         "inhoud": [
-          "Beschikbaarheid: [INVULLEN: percentage per maand].",
+          "Beschikbaarheid: [INVULLEN: percentage per maand]. Meetmethode: [INVULLEN: methode die {{opdrachtgever}} kan controleren]. Uitsluitingen: alleen de hier genoemde: [INVULLEN: lijst of geen].",
           "Hersteltijd: [INVULLEN: uren]. Maximaal gegevensverlies: [INVULLEN: periode].",
           "Helpdesk: [INVULLEN: dagen en tijden]. Storingsdienst: [INVULLEN].",
-          "Rapportage: [INVULLEN: frequentie]."
+          "Rapportage: [INVULLEN: frequentie].",
+          "Boete bij onderschrijding: [INVULLEN: percentage van de maandvergoeding]. Basismaatregelen voor niveau 0: [INVULLEN: versleuteld transport, toegangsbeheer, logging, patchbeheer]."
         ],
-        "toelichting": "Ter vergelijking: Hilversum vraagt 99,5 procent, herstel binnen 4 uur en ten hoogste 1 werkdag verlies.",
-        "bron": "ESB eis 66 t/m 69",
+        "toelichting": "Ter vergelijking: Hilversum vraagt 99,5 procent, herstel binnen 4 uur en ten hoogste 1 werkdag verlies. Zonder meetmethode en uitsluitingslijst is een percentage niet te controleren.",
+        "bron": "ESB eis 66 t/m 69; redteam 9 dec 2026 (contracten-A M29 en M30)",
         "motivering": {
           "grondslag": "ESB eis 66 tot en met 69. Getallen blijven open.",
           "feiten": "Beschikbaarheid, herstel en helpdesk bepalen de dagelijkse kwaliteit.",
@@ -4559,11 +5847,13 @@
         ],
         "alsSoort": null,
         "inhoud": [
-          "Per subverwerker of onderaannemer: naam, vestigingsland, land van uiteindelijke zeggenschap, taak, locatie van verwerking.",
-          "[INVULLEN: tabel door Leverancier]"
+          "Per Onderaannemer en Locatie: naam, rechtsvorm, nummer in het handelsregister of gelijkwaardig, vestigingsstaat, staat en natuurlijke personen van Zeggenschap, taak, Locatie van Verwerking en van Toegang, de volgende schakel in de keten, datum van de verklaring en ondertekening door een bestuurder.",
+          "Per gegevensstroom naar Leverancier of een Onderaannemer (telemetrie, diagnose, licentie, support): welke velden, bestemming, ontvanger en doel.",
+          "[INVULLEN: tabel door Leverancier]",
+          "Leverancier werkt deze bijlage jaarlijks en bij elke wijziging bij, nadat {{opdrachtgever}} daarvoor toestemming heeft gegeven. Een afwijking van de tabel is een Tekortkoming."
         ],
-        "toelichting": "Zonder deze lijst is het niveau van de keten niet te beoordelen.",
-        "bron": "AVG art. 28 lid 2; GIBIT 2025 art. 25",
+        "toelichting": "Zonder deze lijst is het niveau van de keten niet te beoordelen. Ook elke Groepsmaatschappij met Toegang staat erin.",
+        "bron": "AVG art. 28 lid 2; GIBIT 2025 art. 25; redteam 9 dec 2026 (contracten-A M33)",
         "motivering": {
           "grondslag": "Art. 28 lid 2 AVG; GIBIT 2025 art. 25.",
           "feiten": "De keten en de locaties bepalen het werkelijke niveau.",
@@ -4594,11 +5884,11 @@
         ],
         "alsSoort": null,
         "inhoud": [
-          "Leverancier verklaart: (1) waar hij is gevestigd en wie de uiteindelijke zeggenschap heeft; (2) aan welke wetgeving van buiten de EU hij, zijn groep en zijn onderaannemers zijn onderworpen; (3) waar gegevens, back-ups en sleutels zich bevinden; (4) van waaruit beheer en beveiligingstoezicht plaatsvinden; (5) van welke partijen buiten de EU de dienst afhankelijk is.",
-          "Leverancier vernieuwt deze verklaring jaarlijks en bij elke wijziging. Een onjuiste verklaring is een tekortkoming."
+          "Leverancier verklaart en garandeert op de datum van ondertekening, elk jaar op [INVULLEN: peildatum] en binnen 10 werkdagen na elke wijziging: (1) waar hij en elke Groepsmaatschappij en Onderaannemer met Toegang zijn gevestigd, en wie de Zeggenschap heeft, tot de uiteindelijke natuurlijke personen of beursgenoteerde onderneming, met een overzicht van de eigendomsstructuur; (2) aan welke wetgeving van buiten de EU (met naam en artikel) hij, zijn Groepsmaatschappijen en zijn Onderaannemers zijn onderworpen of kunnen worden gedwongen, en welke technische, contractuele en organisatorische maatregelen daartegen zijn genomen; (3) waar Gegevens, back-ups en Sleutels zijn en wie er Toegang toe heeft, met alle kopieën, herstel- en supportmiddelen; (4) van waaruit beheer, support en beveiligingstoezicht plaatsvinden en door wie; (5) van welke Kritieke Afhankelijkheden de dienst afhankelijk is en waar die zijn; (6) of Leverancier, een Groepsmaatschappij of een Onderaannemer in de afgelopen [INVULLEN: aantal, voorstel 12] maanden een Buitenlands Bevel heeft ontvangen of aan een verbod op melding is gebonden.",
+          "De verklaring is ondertekend door een statutair bestuurder van Leverancier en van de uiteindelijke moedermaatschappij en vergezeld van de rechtsopinie uit artikel 'Zeggenschap en rechtsmacht'. Een onjuiste of onvolledige verklaring is een Tekortkoming en een grond voor ontbinding, ook als Leverancier niet wist dat ze onjuist was."
         ],
-        "toelichting": "De vijf punten volgen de doelen SOV-1 tot en met SOV-5 van het Europese kader.",
-        "bron": "EU Cloud Sovereignty Framework, SOV-1 t/m SOV-5",
+        "toelichting": "De zes punten volgen de doelen SOV-1 tot en met SOV-5 van het Europese kader, met een zesde punt voor bevelen. De verklaring is nu ondertekend door een bestuurder en heeft een gevolg bij onjuistheid.",
+        "bron": "EU Cloud Sovereignty Framework, SOV-1 t/m SOV-5; redteam 9 dec 2026 (contracten-A M12, eisen.md N-7)",
         "motivering": {
           "grondslag": "EU Cloud Sovereignty Framework, SOV-1 tot en met SOV-5. Eigen afleiding bij de vijf punten.",
           "feiten": "Vanaf niveau 2 is het niveau de reden voor het contract. De opdrachtgever moet weten wie de leverancier is en welk recht erop kan werken.",
@@ -4631,11 +5921,11 @@
         ],
         "alsSoort": null,
         "inhoud": [
-          "Het exitplan beschrijft ten minste: aanleidingen (einde contract, faillissement, overname, ontbinding); stappen en termijnen; formaat en wijze van overdracht van gegevens; ondersteuning door Leverancier en de kosten; voortzetting van de dienst tijdens de overstap; vernietiging van gegevens na afloop.",
-          "[INVULLEN: exitplan van Leverancier]"
+          "Het exitplan beschrijft ten minste: aanleidingen (einde contract, faillissement, overname, ontbinding, wijziging van Zeggenschap, Buitenlands Bevel, sanctie, uitval van een Kritieke Afhankelijkheid); stappen en maximale termijnen per stap; verantwoordelijke personen; formaat en wijze van overdracht van Gegevens, waarbij Sleutels bij {{opdrachtgever}} blijven; ondersteuning door Leverancier en de kosten volgens het prijzenblad; voortzetting van de dienst en parallelle dienstverlening tijdens de overstap; vrijgave van de bewaargeving; vernietiging van Gegevens na afloop en de wijze van verificatie.",
+          "[INVULLEN: exitplan van Leverancier]. Het plan is pas bindend na schriftelijke goedkeuring door {{opdrachtgever}}."
         ],
-        "toelichting": "Op niveau 3 en 4 wordt het plan jaarlijks getest.",
-        "bron": "ESB eis 13; GIBIT 2025 art. 29",
+        "toelichting": "Op niveau 3 en 4 wordt het plan jaarlijks getest. Een plan van de leverancier zonder goedkeuring van de opdrachtgever bindt niemand.",
+        "bron": "ESB eis 13; GIBIT 2025 art. 29; redteam 9 dec 2026 (contracten-A M16 en M34, contracten-B 22)",
         "motivering": {
           "grondslag": "ESB eis 13; GIBIT 2025 art. 29; Rijksoverheid cloudbeleid 3 juli 2026.",
           "feiten": "Bij einde van het contract, faillissement of overname moet de dienst doorgaan.",
@@ -4845,6 +6135,7 @@
           "audit-1",
           "audit-2",
           "audit-4",
+          "bewijs",
           "soc-rechtmatigheid",
           "accountant-controle",
           "bewijs-actueel"
@@ -4917,6 +6208,7 @@
         ],
         "eisen": [
           "verzoeken",
+          "conflict-van-recht",
           "jurisdictie-2",
           "jurisdictie-3",
           "buitenlandse-bevelen",
@@ -5101,6 +6393,7 @@
         ],
         "eisen": [
           "keten-3",
+          "ict-product-einde-ondersteuning",
           "groeipad-seal"
         ],
         "redenNietOpgenomen": ""
@@ -5161,7 +6454,9 @@
         "eisen": [
           "backup",
           "beschikbaarheid",
+          "opschortingsmiddel",
           "ict-beschikbaarheid",
+          "ict-geen-uitschakeling",
           "bijlage-c"
         ],
         "redenNietOpgenomen": ""
@@ -5195,9 +6490,11 @@
           "alle"
         ],
         "eisen": [
+          "telemetrie",
           "locatie-2",
           "locatie-4",
           "ws-waterkering-gegevens",
+          "ict-telemetrie-uitgaand",
           "bijlage-d"
         ],
         "redenNietOpgenomen": ""
@@ -5216,7 +6513,8 @@
         ],
         "eisen": [
           "versleuteling-2",
-          "versleuteling-3"
+          "versleuteling-3",
+          "ict-sleutels-hsm"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5248,7 +6546,8 @@
           "alle"
         ],
         "eisen": [
-          "versleuteling-3"
+          "versleuteling-3",
+          "ict-sleutels-hsm"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5296,8 +6595,13 @@
         "bestemming": "contract",
         "geldtVoor": [
           "ict-ai",
+          "ict-beheer",
+          "ict-bi",
+          "ict-contact",
+          "ict-datacenter",
           "ict-m365",
           "ict-saas",
+          "ict-werkplek",
           "rijk-belasting",
           "rijk-uitkeringen",
           "soc-fraude",
@@ -5307,7 +6611,8 @@
         "eisen": [
           "soc-geautomatiseerd-besluit",
           "ict-ai-toezicht",
-          "ict-ai-geen-training"
+          "ict-ai-geen-training",
+          "ict-modelhosting-eu"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5436,6 +6741,7 @@
           "alle"
         ],
         "eisen": [
+          "kettingbeding",
           "subverwerkers-2",
           "keten-3",
           "ict-subverwerkers",
@@ -5459,7 +6765,8 @@
         ],
         "eisen": [
           "audit-2",
-          "audit-4"
+          "audit-4",
+          "bewijs"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5473,13 +6780,11 @@
         "bron": "BIO2 | 8.05.01 | versterkt",
         "bestemming": "contract",
         "geldtVoor": [
-          "rijk-rws-ot",
-          "ws-keringen",
-          "ws-peilbeheer",
-          "ws-scada",
-          "ws-zuivering"
+          "alle"
         ],
         "eisen": [
+          "logboek",
+          "toegang",
           "ws-ot-beveiliging"
         ],
         "redenNietOpgenomen": ""
@@ -5530,6 +6835,7 @@
           "alle"
         ],
         "eisen": [
+          "meldplichten",
           "zeggenschap"
         ],
         "redenNietOpgenomen": ""
@@ -5564,7 +6870,8 @@
           "alle"
         ],
         "eisen": [
-          "keten-4"
+          "keten-4",
+          "ict-technische-zelfstandigheid"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5809,7 +7116,8 @@
           "alle"
         ],
         "eisen": [
-          "zeggenschap"
+          "zeggenschap",
+          "overdracht"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5827,7 +7135,8 @@
         ],
         "eisen": [
           "exitplan-3",
-          "ict-escrow"
+          "ict-escrow",
+          "ict-step-in"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5842,15 +7151,20 @@
         "bestemming": "contract",
         "geldtVoor": [
           "ict-bi",
+          "ict-burgerzaken",
           "ict-dms",
           "ict-gis",
           "ict-integratie",
+          "ict-m365",
+          "ict-maatwerk",
           "ict-saas",
           "ict-web",
+          "ict-werkplek",
           "ict-zaak"
         ],
         "eisen": [
-          "ict-open-standaarden"
+          "ict-open-standaarden",
+          "ict-product-einde-ondersteuning"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5882,8 +7196,10 @@
           "alle"
         ],
         "eisen": [
+          "opschortingsmiddel",
           "dataoverdracht",
           "ict-exit-data-act",
+          "ict-geen-uitschakeling",
           "exit-portabiliteit"
         ],
         "redenNietOpgenomen": ""
@@ -5898,6 +7214,18 @@
         "bron": "Cbw/Cbb | MFA en beveiligde communicatie waar passend (Cbw art. 21 lid 3j) | wettelijke ondergrens/versterkt",
         "bestemming": "contract",
         "geldtVoor": [
+          "ict-beheer",
+          "ict-burgerzaken",
+          "ict-contact",
+          "ict-datacenter",
+          "ict-dms",
+          "ict-iaas",
+          "ict-iam",
+          "ict-m365",
+          "ict-saas",
+          "ict-soc",
+          "ict-werkplek",
+          "ict-zaak",
           "rijk-rws-ot",
           "ws-keringen",
           "ws-peilbeheer",
@@ -5905,7 +7233,8 @@
           "ws-zuivering"
         ],
         "eisen": [
-          "ws-ot-beveiliging"
+          "ws-ot-beveiliging",
+          "ict-noodtoegang-support"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5981,7 +7310,8 @@
           "alle"
         ],
         "eisen": [
-          "versleuteling-3"
+          "versleuteling-3",
+          "ict-sleutels-hsm"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5997,7 +7327,9 @@
           "alle"
         ],
         "eisen": [
-          "verzoeken"
+          "verzoeken",
+          "conflict-van-recht",
+          "meldplichten"
         ],
         "redenNietOpgenomen": ""
       },
@@ -6010,13 +7342,13 @@
         "bron": "EU | SOV-3 | SEAL-4 maximaal",
         "bestemming": "contract",
         "geldtVoor": [
-          "ict-burgerzaken",
-          "rijk-reisdocumenten",
-          "soc-veilig-thuis",
-          "vei-persoonsgericht"
+          "alle"
         ],
         "eisen": [
-          "brp-verstrekkingsbeperking"
+          "toegang",
+          "brp-verstrekkingsbeperking",
+          "ict-toegangslogging",
+          "ict-geen-achterdeur"
         ],
         "redenNietOpgenomen": ""
       },
@@ -6030,11 +7362,17 @@
         "bestemming": "contract",
         "geldtVoor": [
           "ict-ai",
+          "ict-beheer",
+          "ict-bi",
+          "ict-contact",
+          "ict-datacenter",
           "ict-m365",
-          "ict-saas"
+          "ict-saas",
+          "ict-werkplek"
         ],
         "eisen": [
-          "ict-ai-geen-training"
+          "ict-ai-geen-training",
+          "ict-modelhosting-eu"
         ],
         "redenNietOpgenomen": ""
       },
@@ -6050,7 +7388,11 @@
           "alle"
         ],
         "eisen": [
-          "keten-4"
+          "begrippen",
+          "antiomzeiling",
+          "telemetrie",
+          "keten-4",
+          "ict-telemetrie-uitgaand"
         ],
         "redenNietOpgenomen": ""
       },
@@ -6066,6 +7408,7 @@
           "alle"
         ],
         "eisen": [
+          "kettingbeding",
           "subverwerkers-2"
         ],
         "redenNietOpgenomen": ""
@@ -6141,7 +7484,8 @@
           "alle"
         ],
         "eisen": [
-          "zeggenschap"
+          "zeggenschap",
+          "overdracht"
         ],
         "redenNietOpgenomen": ""
       },
@@ -6157,7 +7501,10 @@
           "alle"
         ],
         "eisen": [
-          "audit-4"
+          "audit-4",
+          "logboek",
+          "ict-noodtoegang-support",
+          "ict-toegangslogging"
         ],
         "redenNietOpgenomen": ""
       },
@@ -6174,6 +7521,7 @@
         ],
         "eisen": [
           "incidenten",
+          "meldplichten",
           "ict-soc-meldplicht"
         ],
         "redenNietOpgenomen": ""
@@ -6206,7 +7554,8 @@
           "alle"
         ],
         "eisen": [
-          "personeel"
+          "personeel",
+          "ict-noodtoegang-support"
         ],
         "redenNietOpgenomen": ""
       },
@@ -6238,6 +7587,7 @@
         "eisen": [
           "jurisdictie-2",
           "jurisdictie-3",
+          "ict-geen-achterdeur",
           "europese-jurisdictie-uitsluiting",
           "bijlage-e"
         ],
@@ -6348,7 +7698,9 @@
           "alle"
         ],
         "eisen": [
-          "keten-4"
+          "keten-4",
+          "ict-geen-uitschakeling",
+          "ict-technische-zelfstandigheid"
         ],
         "redenNietOpgenomen": ""
       },
@@ -6361,6 +7713,15 @@
         "bron": "Wwke/CER | escalatie en melding",
         "bestemming": "contract",
         "geldtVoor": [
+          "ict-beheer",
+          "ict-burgerzaken",
+          "ict-datacenter",
+          "ict-dms",
+          "ict-iaas",
+          "ict-iam",
+          "ict-saas",
+          "ict-soc",
+          "ict-zaak",
           "soc-ggd",
           "vei-brandweer",
           "vei-crisis",
@@ -6368,7 +7729,8 @@
           "ws-scada"
         ],
         "eisen": [
-          "crisis-24-7"
+          "crisis-24-7",
+          "ict-step-in"
         ],
         "redenNietOpgenomen": ""
       },
@@ -6445,7 +7807,8 @@
         ],
         "eisen": [
           "exitplan-3",
-          "ict-escrow"
+          "ict-escrow",
+          "ict-step-in"
         ],
         "redenNietOpgenomen": ""
       },

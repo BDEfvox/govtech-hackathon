@@ -109,6 +109,10 @@ def bereken(taak, bereik, tijd, vervangtijd, gegevens=0, ondergrens=0, wettelijk
     d["SOV-8"] = 0
     r["SOV-8"] = "duurzaamheid loopt niet via kritikaliteit; alleen gunning"
 
+    # Gevoelige gegevens vragen ook zeggenschap over het beheer: SOV-4 minstens G-1.
+    if G - 1 > d["SOV-4"]:
+        d["SOV-4"] = G - 1
+        r["SOV-4"] += f"; minstens G-1={G - 1} omdat wie beheert ook bij de gegevens kan"
     # Combinatieregel: zeer gevoelige gegevens in een dienst die niet binnen drie maanden te vervangen is.
     combinatie = G >= 3 and vervangtijd >= 3 and U >= 2
     if combinatie:
@@ -202,6 +206,13 @@ def voldoet(aangeboden, uitkomst, bewijs=None):
     if uitkomst.get("eisniveau") is None:
         raise ValueError("Geen SEAL-profiel (scope geen): er valt niets te toetsen.")
     bewijs = bewijs or {}
+    for doel, n in aangeboden.items():
+        if doel not in DOELEN:
+            raise ValueError(f"onbekend doel {doel!r}")
+        _controle(f"aangeboden niveau {doel}", n, range(5))
+    for doel, b in bewijs.items():
+        if doel not in DOELEN or b not in BEWIJS_OK + ("zelfverklaring",):
+            raise ValueError(f"onbekend bewijs {b!r} voor {doel!r}")
     tekort = {}
     for doel, e in uitkomst["eis"].items():
         if not e:
@@ -258,7 +269,10 @@ def gevoeligheid(**invoer):
         for stap in (-1, 1):
             w = invoer.get(f, 0) + stap
             if 0 <= w <= 4:
-                nieuw = bereken(**dict(invoer, **{f: w}))["eisniveau"]
+                try:
+                    nieuw = bereken(**dict(invoer, **{f: w}))["eisniveau"]
+                except ValueError:      # buurinvoer is ongeldig (bijv. taak 4 met bereik of tijd onder 3): overslaan
+                    continue
                 if nieuw != basis:
                     uit.setdefault(f, {})["omlaag" if stap < 0 else "omhoog"] = nieuw
     return {"eisniveau": basis, "bepalende_scores": uit,

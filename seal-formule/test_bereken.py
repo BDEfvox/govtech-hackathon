@@ -19,8 +19,13 @@ SCOPES = list(SCOPE)
 # (taak, bereik, tijd, vervangtijd, gegevens, ondergrens, wettelijk_minimum, scope, toegang_uitgesloten)
 NAMEN = ["taak", "bereik", "tijd", "vervangtijd", "gegevens", "ondergrens", "wettelijk_minimum", "scope",
          "toegang_uitgesloten"]
-ROOSTER = list(itertools.product(range(5), range(5), range(5), range(5), range(5), (0, 3), (0, 3, 4),
-                                 SCOPES, (False, True)))
+def geldig(c):
+    """Taak 4 (vitaal) vraagt bereik >= 3 en tijd >= 3; andere invoer weigert bereken.py met een ValueError."""
+    return not (c[0] == 4 and (c[1] < 3 or c[2] < 3))
+
+
+ROOSTER = [c for c in itertools.product(range(5), range(5), range(5), range(5), range(5), (0, 3), (0, 1, 3, 4),
+                                        SCOPES, (False, True)) if geldig(c)]
 _CACHE = {}
 
 
@@ -52,6 +57,31 @@ def test_voorbeeld(v):
     uit = bereken(**invoer)
     assert uit["streefniveau"] == v["verwacht_streef"]
     assert uit["eisniveau"] == v["verwacht_eis"]
+
+
+IJKSET = YAML["ijkset"]
+
+
+@pytest.mark.parametrize("v", IJKSET, ids=[v["naam"] for v in IJKSET])
+def test_ijkset(v):
+    invoer = {k: x for k, x in v.items() if not k.startswith("verwacht") and k not in ("naam", "uitleg")}
+    uit = bereken(**invoer)
+    assert uit["streefniveau"] == v["verwacht_streef"] and uit["eisniveau"] == v["verwacht_eis"]
+
+
+def test_ijkset_heeft_twaalf_en_uitleg():
+    assert len(IJKSET) == 12 and all(v.get("uitleg") for v in IJKSET)
+
+
+def test_yaml_ankers_hebben_label():
+    labels = {"gelezen", "alleen samenvatting", "eigen kennis"}
+    for naam in ("tijd", "vervangtijd"):
+        ank = YAML["factoren"][naam]["ankers"]
+        assert ank and all(a["label"] in labels and a["bron"] and a["anker"] for a in ank)
+
+
+def test_validatieplan_heeft_vijf_criteria():
+    assert [c["nr"] for c in YAML["validatieplan"]["weerleggingscriteria"]] == ["W1", "W2", "W3", "W4", "W5"]
 
 
 def test_minstens_zestien_voorbeelden():
@@ -128,6 +158,8 @@ def test_monotonie():
             w = c[NAMEN.index(naam)]
             if w == 4:
                 continue
+            if not geldig(met(c, naam, w + 1)):
+                continue
             hoog = uitkomst(met(c, naam, w + 1))
             for d in binnen(laag):
                 if d in binnen(hoog):
@@ -139,7 +171,9 @@ def test_monotonie():
 
 
 def test_geen_sprong_streef_en_eis():
-    """Een stap van 1 in een factor verandert eis- en streefniveau hooguit 1 (ondergrens 0, wettelijk minimum 0).
+    """Een stap van 1 in een factor verandert het eisniveau hooguit 1 (ondergrens 0, wettelijk minimum 0).
+    Ongeldige invoer (taak 4 met bereik of tijd onder 3) wordt overgeslagen.
+    Streefniveau: hooguit 1, behalve de bewuste uitzondering van de combinatieregel (zie test hieronder).
     Laat falen staan: tegenvoorbeelden rapporteren, niet de test versoepelen."""
     fouten = []
     for c in ROOSTER:
@@ -152,20 +186,79 @@ def test_geen_sprong_streef_en_eis():
             w = c[NAMEN.index(naam)]
             if w == 4:
                 continue
-            u1 = uitkomst(met(c, naam, w + 1))
+            c1 = met(c, naam, w + 1)
+            if not geldig(c1):
+                continue
+            u1 = uitkomst(c1)
             if u1["streefniveau"] is None:
                 continue
             if abs(u1["eisniveau"] - u0["eisniveau"]) > 1:
                 fouten.append(("eis", naam, c, u0["eisniveau"], u1["eisniveau"]))
             if abs(u1["streefniveau"] - u0["streefniveau"]) > 1:
-                fouten.append(("streef", naam, c, u0["streefniveau"], u1["streefniveau"]))
+                if not (u0["combinatieregel"] != u1["combinatieregel"]):   # alleen de combinatieregel mag springen
+                    fouten.append(("streef", naam, c, u0["streefniveau"], u1["streefniveau"]))
     assert not fouten, (len(fouten), fouten[:10])
+
+
+def test_streefsprong_alleen_door_combinatieregel():
+    """De uitzondering is expliciet: elke streefsprong groter dan 1 komt uit de combinatieregel
+    (G >= 3, vervangtijd >= 3, U >= 2 geeft streefniveau 4 op SOV-2, SOV-3 en SOV-7). De minimumeis springt niet."""
+    sprongen = 0
+    for c in ROOSTER:
+        if c[5] or c[6]:
+            continue
+        u0 = uitkomst(c)
+        if u0["streefniveau"] is None:
+            continue
+        for naam in ("taak", "bereik", "tijd", "vervangtijd", "gegevens"):
+            w = c[NAMEN.index(naam)]
+            c1 = met(c, naam, w + 1) if w < 4 else None
+            if c1 is None or not geldig(c1):
+                continue
+            u1 = uitkomst(c1)
+            if u1["streefniveau"] is None:
+                continue
+            if abs(u1["streefniveau"] - u0["streefniveau"]) > 1:
+                sprongen += 1
+                assert u0["combinatieregel"] != u1["combinatieregel"] and u1["streefniveau"] == 4, (naam, c)
+                assert abs(u1["eisniveau"] - u0["eisniveau"]) <= 1, (naam, c)
+    assert sprongen > 0   # de uitzondering bestaat echt; zie YAML open_keuze
+
+
+def test_taak_vier_vraagt_bereik_en_tijd_drie():
+    for b, t in ((2, 4), (4, 2), (0, 0), (2, 2)):
+        with pytest.raises(ValueError):
+            bereken(4, b, t, 3)
+    assert bereken(4, 3, 3, 3)["U"] == 3 and bereken(4, 4, 3, 3)["U"] == 4
+    # gevoeligheid slaat ongeldige buurinvoer over (taak 3 -> 4 met bereik 2) in plaats van te falen
+    assert gevoeligheid(taak=3, bereik=2, tijd=2, vervangtijd=3, gegevens=2)["eisniveau"] >= 0
+
+
+def test_impact_is_min_taak_max_bereik_tijd():
+    for t, b, ti in itertools.product(range(5), repeat=3):
+        if not geldig((t, b, ti)):
+            continue
+        assert bereken(t, b, ti, 4)["impact"] == min(t, max(b, ti))
+
+
+def test_k_alleen_bij_vervangtijd_vier():
+    for vt in range(5):
+        assert bereken(2, 2, 2, vt)["K"] == (1 if vt == 4 else 0)
+
+
+def test_toegang_telt_vanaf_gegevens_een_bij_software_en_geen():
+    for sc, eff in (("software", "beheer+software"), ("geen", "beheer")):
+        assert bereken(2, 2, 2, 2, gegevens=1, scope=sc)["scope_gerekend"] == eff
+        assert bereken(2, 2, 2, 2, gegevens=0, scope=sc)["scope_gerekend"] == sc
+        assert bereken(2, 2, 2, 2, gegevens=1, scope=sc, toegang_uitgesloten=True)["scope_gerekend"] == sc
 
 
 @pytest.mark.parametrize("scope", ["cloud", "beheer", "beheer+software", "software", "geen"])
 def test_scopewissel_gegevens_vier_geeft_eis_vier(scope):
     """Zonder toegang_uitgesloten krijgt gegevens 4 in elke scope eisniveau 4."""
     for t, b, ti, vt in itertools.product(range(5), repeat=4):
+        if not geldig((t, b, ti)):
+            continue
         uit = bereken(t, b, ti, vt, gegevens=4, scope=scope)
         assert uit["eisniveau"] == 4, (scope, t, b, ti, vt, uit["eisniveau"])
 
@@ -195,7 +288,7 @@ def test_wettelijk_minimum_geldt_bij_scope_geen(wm):
 
 
 def test_scope_geen_zonder_minimum_geeft_niets():
-    uit = bereken(4, 4, 4, 4, gegevens=1, scope="geen")
+    uit = bereken(4, 4, 4, 4, gegevens=0, scope="geen")
     assert uit["streefniveau"] is None and uit["eisniveau"] is None
     assert all(uit["per_doel"][d] is None and uit["vorm"][d] == "n.v.t." for d in DOELEN)
     with pytest.raises(ValueError):
@@ -215,7 +308,7 @@ def test_vervangtijd_begrenst_impact():
     # vitaal, landelijk, vier uur: vervangtijd 0 geeft U 2, vervangtijd 3 geeft U 4
     assert bereken(4, 4, 4, 0)["U"] == 2
     assert bereken(4, 4, 4, 3)["U"] == 4
-    assert bereken(4, 4, 2, 0)["U"] == 1
+    assert bereken(3, 3, 2, 0)["U"] == 1   # impact 3, grens 0+1 = 1
     assert bereken(4, 4, 4, 0)["bewijsplicht"]
 
 

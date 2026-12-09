@@ -23,7 +23,17 @@
         "ict-soc-meldplicht",
         "ict-leverancier-supply",
         "arch-bewaren-vernietigen",
-        "accountant-controle"
+        "accountant-controle",
+        "ict-telemetrie-uitgaand",
+        "ict-geen-uitschakeling",
+        "ict-noodtoegang-support",
+        "ict-toegangslogging",
+        "ict-sleutels-hsm",
+        "ict-modelhosting-eu",
+        "ict-step-in",
+        "ict-product-einde-ondersteuning",
+        "ict-technische-zelfstandigheid",
+        "ict-geen-achterdeur"
       ]
     },
     {
@@ -40,7 +50,15 @@
         "ict-exit-data-act",
         "ict-subverwerkers",
         "ict-beschikbaarheid",
-        "ict-soc-meldplicht"
+        "ict-soc-meldplicht",
+        "ict-telemetrie-uitgaand",
+        "ict-geen-uitschakeling",
+        "ict-noodtoegang-support",
+        "ict-toegangslogging",
+        "ict-sleutels-hsm",
+        "ict-step-in",
+        "ict-technische-zelfstandigheid",
+        "ict-geen-achterdeur"
       ]
     },
     {
@@ -59,7 +77,16 @@
         "ict-ai-geen-training",
         "ict-soc-meldplicht",
         "arch-bewaren-vernietigen",
-        "woo-publicatie"
+        "woo-publicatie",
+        "ict-telemetrie-uitgaand",
+        "ict-geen-uitschakeling",
+        "ict-noodtoegang-support",
+        "ict-toegangslogging",
+        "ict-sleutels-hsm",
+        "ict-modelhosting-eu",
+        "ict-product-einde-ondersteuning",
+        "ict-technische-zelfstandigheid",
+        "ict-geen-achterdeur"
       ]
     },
     {
@@ -79,7 +106,14 @@
         "ict-open-standaarden",
         "ict-toegankelijkheid",
         "arch-bewaren-vernietigen",
-        "woo-publicatie"
+        "woo-publicatie",
+        "ict-telemetrie-uitgaand",
+        "ict-geen-uitschakeling",
+        "ict-noodtoegang-support",
+        "ict-toegangslogging",
+        "ict-sleutels-hsm",
+        "ict-step-in",
+        "ict-product-einde-ondersteuning"
       ]
     },
     {
@@ -98,7 +132,14 @@
         "ict-escrow",
         "ict-open-standaarden",
         "arch-bewaren-vernietigen",
-        "woo-publicatie"
+        "woo-publicatie",
+        "ict-telemetrie-uitgaand",
+        "ict-geen-uitschakeling",
+        "ict-noodtoegang-support",
+        "ict-toegangslogging",
+        "ict-sleutels-hsm",
+        "ict-step-in",
+        "ict-product-einde-ondersteuning"
       ]
     },
     {
@@ -118,7 +159,16 @@
         "ict-datakwaliteit-terugmelden",
         "basisregistratie-bsn",
         "brp-verstrekkingsbeperking",
-        "reisdocument-biometrie"
+        "reisdocument-biometrie",
+        "ict-telemetrie-uitgaand",
+        "ict-geen-uitschakeling",
+        "ict-noodtoegang-support",
+        "ict-toegangslogging",
+        "ict-sleutels-hsm",
+        "ict-step-in",
+        "ict-product-einde-ondersteuning",
+        "ict-technische-zelfstandigheid",
+        "ict-geen-achterdeur"
       ]
     },
     {
@@ -135,7 +185,12 @@
         "ict-exit-data-act",
         "ict-subverwerkers",
         "ict-open-standaarden",
-        "open-data-hergebruik"
+        "open-data-hergebruik",
+        "ict-telemetrie-uitgaand",
+        "ict-geen-uitschakeling",
+        "ict-toegangslogging",
+        "ict-modelhosting-eu",
+        "ict-product-einde-ondersteuning"
       ]
     },
     {
@@ -151,7 +206,15 @@
       "extra": [
         "ict-soc-meldplicht",
         "basisregistratie-bsn",
-        "rijk-digid-betrouwbaarheid"
+        "rijk-digid-betrouwbaarheid",
+        "ict-telemetrie-uitgaand",
+        "ict-geen-uitschakeling",
+        "ict-noodtoegang-support",
+        "ict-toegangslogging",
+        "ict-sleutels-hsm",
+        "ict-step-in",
+        "ict-technische-zelfstandigheid",
+        "ict-geen-achterdeur"
       ]
     },
     {
@@ -166,7 +229,14 @@
       "extra": [
         "ict-subverwerkers",
         "ict-pentest-kader",
-        "ict-soc-meldplicht"
+        "ict-soc-meldplicht",
+        "ict-telemetrie-uitgaand",
+        "ict-geen-uitschakeling",
+        "ict-noodtoegang-support",
+        "ict-toegangslogging",
+        "ict-step-in",
+        "ict-technische-zelfstandigheid",
+        "ict-geen-achterdeur"
       ]
     },
     {
@@ -196,7 +266,11 @@
         "ict-escrow",
         "ict-open-standaarden",
         "ict-datakwaliteit-terugmelden",
-        "suwinet-toegang"
+        "suwinet-toegang",
+        "ict-telemetrie-uitgaand",
+        "ict-geen-uitschakeling",
+        "ict-toegangslogging",
+        "ict-product-einde-ondersteuning"
       ]
     },
     {
@@ -215,7 +289,11 @@
         "ict-subverwerkers",
         "ict-ai-toezicht",
         "ict-ai-geen-training",
-        "woo-publicatie"
+        "woo-publicatie",
+        "ict-telemetrie-uitgaand",
+        "ict-geen-uitschakeling",
+        "ict-toegangslogging",
+        "ict-modelhosting-eu"
       ]
     },
     {
@@ -228,8 +306,16 @@
         "E-mail en documentbeheer"
       ],
       "extra": [
+        "ict-ai-geen-training",
         "ict-soc-meldplicht",
-        "ict-leverancier-supply"
+        "ict-leverancier-supply",
+        "ict-telemetrie-uitgaand",
+        "ict-geen-uitschakeling",
+        "ict-noodtoegang-support",
+        "ict-toegangslogging",
+        "ict-modelhosting-eu",
+        "ict-product-einde-ondersteuning",
+        "ict-geen-achterdeur"
       ]
     },
     {
@@ -245,7 +331,13 @@
         "ict-subverwerkers",
         "ict-beschikbaarheid",
         "ict-toegankelijkheid",
-        "klacht-bezwaar-doorgeven"
+        "klacht-bezwaar-doorgeven",
+        "ict-telemetrie-uitgaand",
+        "ict-geen-uitschakeling",
+        "ict-noodtoegang-support",
+        "ict-toegangslogging",
+        "ict-modelhosting-eu",
+        "ict-geen-achterdeur"
       ]
     },
     {
@@ -275,7 +367,11 @@
       ],
       "extra": [
         "ict-escrow",
-        "ict-leverancier-supply"
+        "ict-leverancier-supply",
+        "ict-telemetrie-uitgaand",
+        "ict-geen-uitschakeling",
+        "ict-toegangslogging",
+        "ict-product-einde-ondersteuning"
       ]
     },
     {
@@ -289,8 +385,15 @@
         "Klantcontact/KCC"
       ],
       "extra": [
+        "ict-ai-geen-training",
         "ict-escrow",
-        "ict-leverancier-supply"
+        "ict-leverancier-supply",
+        "ict-telemetrie-uitgaand",
+        "ict-geen-uitschakeling",
+        "ict-noodtoegang-support",
+        "ict-toegangslogging",
+        "ict-modelhosting-eu",
+        "ict-step-in"
       ]
     },
     {
@@ -305,7 +408,17 @@
       "extra": [
         "ict-exit-data-act",
         "ict-beschikbaarheid",
-        "ict-soc-meldplicht"
+        "ict-ai-geen-training",
+        "ict-soc-meldplicht",
+        "ict-telemetrie-uitgaand",
+        "ict-geen-uitschakeling",
+        "ict-noodtoegang-support",
+        "ict-toegangslogging",
+        "ict-sleutels-hsm",
+        "ict-modelhosting-eu",
+        "ict-step-in",
+        "ict-technische-zelfstandigheid",
+        "ict-geen-achterdeur"
       ]
     },
     {

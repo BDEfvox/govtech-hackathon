@@ -71,6 +71,8 @@ for r in rijen:
             bereik = max(bereik, s.get("bereik_min", 0))
             geg = max(geg, s.get("gegevens_min", 0))
             og = max(og, s.get("ondergrens", 0))
+    if taak == 4:   # formule v3: vitaal proces vraagt bereik >= 3 en tijd >= 3 (zie seal-formule.yaml, kalibratie.taak4_minimum)
+        bereik, tijd = max(bereik, 3), max(tijd, 3)
     res = bereken(taak, bereik, tijd, vervangtijd, geg, og, 0, scope=scope)
     res1 = bereken(taak, bereik, tijd, 4, geg, og, 0, scope=scope)
     uit.append(dict(url=url, organisatie=org, titel=titel, soort=sid, scope=scope, res=res,

@@ -1,6 +1,6 @@
-# SEAL-niveau per uitvraag of functie (formule v3.0, standaardwaarden per tendersoort uit seal-formule.yaml)
+# Voorbeeld-invullingen SEAL-niveau per uitvraag of functie (formule v3.0, alleen ter illustratie; vul bij gebruik altijd zelf in)
 
-Concept, indicatief, niet getoetst. Per cel: streefniveau, met de minimumeis erachter als die lager is. Een streepje betekent geen SEAL-uitkomst. Bereik: gemeente 2, regio, provincie en waterschap 3, Rijk 4. Geen signaalwoorden, geen wettelijk minimum. Scope is de standaardscope van de soort; bij scope software of geen met gegevens 2 of hoger telt toegang tenzij aantoonbaar uitgesloten (dan wordt het beheer of beheer+software).
+Concept, indicatief, niet getoetst. Dit zijn voorbeelden, geen antwoorden: de kernaanname per rij (taak, tijd, vervangtijd, gegevens) staat in seal-formule.yaml onder kalibratie.per_tendersoort. De kolommen per organisatie laten alleen het effect van bereik zien. Per cel: streefniveau, met de minimumeis erachter als die lager is. Een streepje betekent geen SEAL-uitkomst (komt met de standaardwaarden niet meer voor). Bereik: gemeente 2, regio, provincie en waterschap 3, Rijk 4. Geen signaalwoorden, geen wettelijk minimum. Scope is de standaardscope van de soort; bij scope software of geen met gegevens 1 of hoger telt toegang tenzij aantoonbaar uitgesloten (dan wordt het beheer of beheer+software). De kolom Scope toont de ingevulde scope; gerekend is bij gegevens 1 of hoger beheer of beheer+software.
 
 | Tendersoort | Scope | Gemeente | Regio | Rijk |
 |---|---|---|---|---|
@@ -16,7 +16,7 @@ Concept, indicatief, niet getoetst. Per cel: streefniveau, met de minimumeis era
 | Penetratietests en beveiligingsaudits | geen | 2 | 2 | 2 |
 | Integratieplatform en koppelingen (ESB, API-gateway) | cloud | 3 | 3 | 3 |
 | AI-toepassingen en taalmodellen | cloud | 2 | 2 | 2 |
-| Werkplekken en eindgebruikersapparatuur (inclusief beheer) | geen | - | - | - |
+| Werkplekken en eindgebruikersapparatuur (inclusief beheer) | geen | 2 | 2 | 2 |
 | Telefonie en contactcentrumplatform | cloud | 2 | 2 | 2 |
 | Website, intranet en contentbeheer | cloud | 1 | 1 | 1 |
 | Softwareontwikkeling op maat | software | 2 | 2 | 2 |
