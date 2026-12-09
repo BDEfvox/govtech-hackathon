@@ -751,7 +751,8 @@ concept dat nog goedgekeurd moet worden (`label: "regel van ons, geen bron"`).
   waarschuwingen en koppeling staan er niet in: die zijn voor de ambtenaar.
 - PvE CSV: ongewijzigd (één rij per clausule); de SEAL-eisen staan er niet in.
 
-Velden voor de pagina (sinds regeltabel `seal-criteria-2026-12-10.2`; bestaande velden ongewijzigd):
+Velden voor de pagina (sinds regeltabel `seal-criteria-2026-12-10.2`; `schaal[].openPlekken`, het tellen van gepubliceerde
+niveaus en de vaste vorm van de gunningstekst pas sinds `10.3`; bestaande velden ongewijzigd):
 
 - `eis.schaal[]`: `{ niveau, naam, status, citaten, bewijs, punten, openPlekken }`. `citaten`: de letterlijke citaten
   van dat niveau (array, mag leeg zijn). `bewijs`: `{ tekst, sterkte, sterkteNaam }` voor elk niveau vanaf het minimum

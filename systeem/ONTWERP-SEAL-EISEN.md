@@ -83,7 +83,7 @@ Invoer: per doel `niveau` (geheel getal 0-4) en optioneel `streef` (geheel getal
 
 ## 6. De regeltabel (stand 10 dec, `seal-criteria-2026-12-10.3`)
 
-23 criteria: de 15 van het DICTU-toetsingsinstrument en acht onderwerpen die alleen de CSF-tabel noemt (EU-recht, logs, verwijdering, AI, roadmap, auditbaarheid van de keten, Common Criteria-niveau, duurzaamheid). (Eerdere stand zei 24; het waren er altijd 23.) `csf-ai` wordt nooit vanzelf gevraagd: de invoer weet nog niet of de dienst AI gebruikt. 307 citaatplaatsen (166 verschillende citaten), alle gecontroleerd; 16 daarvan korter dan 25 tekens, letterlijk gecontroleerd.
+23 criteria: de 15 van het DICTU-toetsingsinstrument en acht onderwerpen die alleen de CSF-tabel noemt (EU-recht, logs, verwijdering, AI, roadmap, auditbaarheid van de keten, Common Criteria-niveau, duurzaamheid). (Eerdere stand zei 24; het waren er altijd 23.) `csf-ai` wordt nooit vanzelf gevraagd: de invoer weet nog niet of de dienst AI gebruikt. 326 citaatplaatsen (172 verschillende citaten), alle gecontroleerd; 23 daarvan korter dan 25 tekens, letterlijk gecontroleerd.
 
 | Doel | Criteria |
 |---|---|

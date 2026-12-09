@@ -194,7 +194,7 @@ function bronnenVan(c, k, ankers) {
 function standaardKeuze(c, { ankerSeal, ankers, ankerHier, hoogsteAnker, k, ruwDoel, stap, vorm }) {
   const eerste = Math.min(...ankers.map((a) => a.seal));
   if (stap != null) {
-    return `Op SEAL-${ankerSeal} noemt de CSF-tabel dit onderwerp niet opnieuw. De regel SEAL-n → niveau n+1 geeft niveau ${stap}, maar een stap omhoog zonder eigen anker wordt geen minimum: het minimum blijft niveau ${k} (anker bij SEAL-${hoogsteAnker}); niveau ${stap} telt alleen in de gunning.`;
+    return `Op SEAL-${ankerSeal} noemt de CSF-tabel dit onderwerp niet opnieuw. ${stap === ruwDoel ? `De regel SEAL-n → niveau n+1 geeft niveau ${stap}` : `De tabel geeft niveau ${ruwDoel}, na de Nederland- of herkomstregel niveau ${stap}`}, maar een stap omhoog zonder eigen anker wordt geen minimum: het minimum blijft niveau ${k} (anker bij SEAL-${hoogsteAnker}); niveau ${stap} telt alleen in de gunning.`;
   }
   if (ruwDoel != null && ruwDoel !== k) {
     const waarom = [isNationaal(c, ruwDoel) ? 'iets in Nederland' : null, isHerkomst(c, ruwDoel) ? 'Europese herkomst' : null].filter(Boolean).join(' en ');
@@ -283,7 +283,7 @@ export function maakSealEisen(profiel, { selectie = null } = {}) {
         if (!ankerHier && m != null && ankerMin != null && m > ankerMin) {
           stap = m;
           m = ankerMin;
-          waarschuwingen.push(`Op SEAL-${n} noemt de CSF-tabel dit onderwerp niet opnieuw: niveau ${stap} (regel n+1) wordt geen minimum. Minimum blijft niveau ${m} (anker bij SEAL-${hoogsteAnker}); niveau ${stap} telt in de gunning. ${REGELS.stapZonderAnker}`);
+          waarschuwingen.push(`Op SEAL-${n} noemt de CSF-tabel dit onderwerp niet opnieuw: niveau ${stap} (${stap === ruw ? 'regel n+1' : `de tabel geeft ${ruw}, na de Nederland- of herkomstregel ${stap}`}) wordt geen minimum. Minimum blijft niveau ${m} (anker bij SEAL-${hoogsteAnker}); niveau ${stap} telt in de gunning. ${REGELS.stapZonderAnker}`);
         }
         minimum = m;
         vorm = minimum != null ? 'minimumeis' : 'gunningscriterium';
