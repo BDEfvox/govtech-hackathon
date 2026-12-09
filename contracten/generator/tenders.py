@@ -430,7 +430,7 @@ X('crisis-24-7', 'Bereikbaarheid en beschikbaarheid in crisis', [2, 3, 4],
   ['Leverancier is 24 uur per dag en 7 dagen per week bereikbaar en reageert op een storing binnen [INVULLEN: minuten].',
    'Leverancier houdt een noodplan en oefent dat jaarlijks samen met {{opdrachtgever}}.'],
   'In een crisis moeten systemen werken en mensen te bereiken zijn. Veiligheidsregio\'s zijn hiervoor verantwoordelijk.',
-  'Wet veiligheidsregio\'s hoofdstuk 3 (rampenbestrijding en crisisbeheersing); Wbni art. 7', 'afgeleid', ['vei-crisis', 'vei-brandweer', 'soc-ggd', 'ws-scada', 'ws-keringen'])
+  'Wet veiligheidsregio\'s hoofdstuk 3 (rampenbestrijding en crisisbeheersing); Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni)', 'afgeleid', ['vei-crisis', 'vei-brandweer', 'soc-ggd', 'ws-scada', 'ws-keringen'])
 
 # Rijk
 X('rijk-vir-bi', 'Gerubriceerde informatie en screening', [4],
@@ -565,7 +565,7 @@ X('ws-ot-beveiliging', 'Beveiliging van operationele technologie', [3, 4],
    'Leverancier laat elke wijziging in de besturing testen en goedkeuren voordat zij live gaat.',
    'Leverancier beheert de systemen alleen vanuit de EU met medewerkers die zijn gescreend.'],
   'Een aanval op sluizen, gemalen of zuiveringen kan fysieke schade en overstromingen veroorzaken. Waterbeheerders zijn vitale aanbieders.',
-  'Wet beveiliging netwerk- en informatiesystemen art. 7 en 8; NIS2-richtlijn art. 21', 'gevonden', ['ws-scada', 'ws-zuivering', 'ws-keringen', 'rijk-rws-ot', 'ws-peilbeheer'])
+  'Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni; artikelnummer niet gecontroleerd); NIS2-richtlijn art. 21', 'gevonden', ['ws-scada', 'ws-zuivering', 'ws-keringen', 'rijk-rws-ot', 'ws-peilbeheer'])
 X('ws-waterkering-gegevens', 'Gegevens over primaire waterkeringen', [3, 4],
   ['Leverancier verwerkt ontwerp-, toets- en meetgegevens van waterkeringen alleen binnen de EU en deelt ze niet met derden zonder toestemming.',
    'Leverancier bewaart de gegevens zolang de kering bestaat en levert ze bij einde in een open formaat.'],

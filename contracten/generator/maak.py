@@ -287,3 +287,12 @@ for t in T.TENDERSOORTEN: assert set(t['extra']) <= alle, t['id']
 ids = [a['id'] for a in D.ARTIKELEN]; assert len(ids) == len(set(ids))
 for a in D.ARTIKELEN: assert a['reden'] and a['bron'] and a['status'], a['id']
 print(len(D.ARTIKELEN), 'artikelobjecten;', 'em-dash' if any('—' in json.dumps(a, ensure_ascii=False) for a in D.ARTIKELEN) else 'geen em-dash')
+
+# eisenbibliotheek als losse configuratie (regels/eisen.yaml); regels/selectie.yaml is handwerk en wordt hier gevalideerd
+import regels_export as RE
+_REGELS = os.path.join(HIER, '..', 'regels')
+os.makedirs(_REGELS, exist_ok=True)
+print('regels/eisen.yaml', RE.schrijf_eisen(os.path.join(_REGELS, 'eisen.yaml'), D.ARTIKELEN, D.BIJLAGEN, K.KOPPELING, MOTIVERING, PEILDATUM, D.DISCLAIMER), 'eisen')
+sys.path.insert(0, _REGELS)
+import selecteer as SEL
+SEL.valideer(); print('regels/selectie.yaml gevalideerd tegen eisen.yaml')

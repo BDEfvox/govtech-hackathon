@@ -614,9 +614,9 @@ MOTIVERING = {'soc-continuiteit-zorg': {'grondslag': 'Wmo 2015 art. 2.3.1 en 2.3
                          'conclusie': 'De eis is proportioneel omdat de wet de gegevens al als vertrouwelijk '
                                       'behandelt.'},
  'crisis-24-7': {'grondslag': "Wet veiligheidsregio's hoofdstuk 3 (rampenbestrijding en crisisbeheersing); "
-                              'Wbni art. 7. De verwijzing is een steun voor de eis. De eis zelf is een eigen '
+                              'Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni). De verwijzing is een steun voor de eis. De eis zelf is een eigen '
                               'afleiding en staat niet zo in de wet. Artikelnummer niet gecontroleerd voor: '
-                              'Wvr hoofdstuk 3 en Wbni art. 7.',
+                              'Wvr hoofdstuk 3 en de Cyberbeveiligingswet.',
                  'feiten': 'Deze eis hoort bij 5 tendersoorten, zoals Crisisbeheersing en meldkamersystemen, '
                            'Brandweermaterieel en -systemen en GGD-taken en infectieziektebestrijding en 2 '
                            'andere. Het gaat om gegevens zoals Crisisbeheersing en rampenbestrijding, NCC / '
@@ -1053,9 +1053,9 @@ MOTIVERING = {'soc-continuiteit-zorg': {'grondslag': 'Wmo 2015 art. 2.3.1 en 2.3
                               'dat de leverancier ze volgt. Dit is mijn afweging. Zij is niet getoetst door '
                               'een jurist.',
                   'conclusie': 'De eis is proportioneel omdat hij alleen de Awb herhaalt.'},
- 'ws-ot-beveiliging': {'grondslag': 'Wet beveiliging netwerk- en informatiesystemen art. 7 en 8; '
+ 'ws-ot-beveiliging': {'grondslag': 'Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni); '
                                     'NIS2-richtlijn art. 21. De bron is gevonden, maar door mij niet opnieuw '
-                                    'gelezen. Artikelnummer niet gecontroleerd voor: Wbni art. 7 en 8.',
+                                    'gelezen. Artikelnummer niet gecontroleerd voor: de Cyberbeveiligingswet.',
                        'feiten': 'Deze eis hoort bij 5 tendersoorten, zoals SCADA en telemetrie waterbeheer, '
                                  'Afvalwaterzuivering en Waterkeringen en dijkversterking en 2 andere. Het '
                                  'gaat om gegevens zoals Vitale infrastructuur Rijkswaterstaat, '
@@ -1065,7 +1065,7 @@ MOTIVERING = {'soc-continuiteit-zorg': {'grondslag': 'Wmo 2015 art. 2.3.1 en 2.3
                        'afweging': 'Volgens Aanbestedingswet 2012 art. 1.10 moeten eisen in verhouding staan '
                                    'tot het voorwerp van de opdracht. Deze eis geldt op niveau 3 tot en met '
                                    '4. De eis geldt vanaf niveau 3, waar vitale processen voorkomen. '
-                                   'Waterbeheerders vallen onder de beveiligingsplicht van de Wbni en NIS2. '
+                                   'Waterbeheerders vallen onder de beveiligingsplicht van de Cyberbeveiligingswet (NIS2). '
                                    'De eis is zwaar, maar het risico is dat ook. Dit is mijn afweging. Zij '
                                    'is niet getoetst door een jurist.',
                        'conclusie': 'De eis is proportioneel omdat uitval of misbruik levens en bezittingen '

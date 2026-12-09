@@ -1,0 +1,25 @@
+# Invoer voor de twee uitgewerkte casussen. Niveau is een AANNAME van het team; in de praktijk komt het uit de DACC-matrix.
+bag-purmerend:
+  titel: 'SaaS-applicatie BAG, gemeente Purmerend (TenderNed TN-569372)'
+  bron: 'cases/tenderned-bag-purmerend.md'
+  niveau: 2
+  niveau_aanname: 'Aanname: BAG-gegevens zijn grotendeels openbaar, maar het is een wettelijke basisregistratie met gebruikersaccounts (persoonsgegevens). SEAL-2 is ook het minimum dat de Europese Commissie zelf hanteert. De DACC-matrix kan anders uitvallen.'
+  tendersoort: ict-saas
+  scope:
+    omvang: [saas]
+    veldgroepen: [naam, email]
+    datasoorten: [openbaar]
+    voorwaarden: {}
+  scope_uitleg: 'Een SaaS-applicatie voor vier gemeenten: de leverancier host en beheert de gegevens. Gegevens zijn register-data (openbaar) plus accounts van medewerkers (naam, e-mail).'
+amsterdam-hent:
+  titel: 'Hosting en Technisch Applicatiebeheer (HenT), gemeente Amsterdam (TenderNed TN-534511)'
+  bron: 'cases/tenderned-hent-amsterdam.md'
+  niveau: 3
+  niveau_aanname: 'Aanname: 126 applicaties, waaronder bijzondere persoonsgegevens en processen van de IBD-lijst. Per applicatie kan het profiel afwijken; voor de hostinglaag geldt het hoogste. De DACC-matrix kan anders uitvallen.'
+  tendersoort: [ict-datacenter, ict-beheer]
+  scope:
+    omvang: [hosting, beheer]
+    veldgroepen: [bsn, gezondheid, naam, adres]
+    datasoorten: []
+    voorwaarden: {}
+  scope_uitleg: 'Hosting (servers, opslag, back-up) en technisch applicatiebeheer voor 126 applicaties van de gemeente; leverancier bewaart en beheert productiegegevens. Advies- en projectdiensten zitten er ook in, maar de hostinglaag bepaalt de eisenset.'

@@ -599,7 +599,7 @@ KOPPELING = {'voorwerp': {'svb': [],
                   'afvalreden_tender': 'Alleen bij subsidieverlening.'},
  'ws-ot-beveiliging': {'svb': ['SVB-B-OS-07', 'SVB-B-TS-10'],
                        'wettelijk': True,
-                       'ondergrens': 'Wet beveiliging netwerk- en informatiesystemen art. 7 en 8',
+                       'ondergrens': 'Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni); artikelnummer niet gecontroleerd',
                        'afvalreden_niveau': 'Onder niveau 3 is er geen besturingssysteem van kunstwerken.',
                        'afvalreden_tender': 'Alleen bij waterschappen en operationele technologie.'},
  'ws-waterkering-gegevens': {'svb': ['SVB-B-DS-01'],
@@ -749,13 +749,13 @@ assert set(SVB_BESTEMMING) == set(SVB_ZONDER_EIS), set(SVB_ZONDER_EIS) ^ set(SVB
 
 # Wettelijke ondergrens: 'altijd' (blokkeert het vinkje 'eis vervalt') of met voorwaarde (ja/nee-vraag, antwoord in motivering).
 VOORWAARDEN = {
- 'nis2': 'Alleen als de organisatie onder NIS2 (Cyberbeveiligingswet, ontwerp) valt; NIS2 is een richtlijn en werkt via nationale wet.',
+ 'nis2': 'Alleen als de organisatie onder NIS2 (in Nederland de Cyberbeveiligingswet, in werking 15 augustus 2026) valt; NIS2 is een richtlijn en werkt via nationale wet.',
  'hoog-risico-ai': 'Alleen bij een AI-toepassing met hoog risico in de zin van de AI-verordening.',
  'verwerker': 'Alleen als de leverancier persoonsgegevens verwerkt in opdracht (verwerker in de zin van AVG art. 28).',
  'persoonsgegevens': 'Alleen als er persoonsgegevens worden verwerkt.',
  'aanbesteder': 'Bindt de aanbestedende dienst bij de aanbesteding, niet de leverancier in de overeenkomst.',
  'digitale-dienst': 'Alleen voor digitale diensten en apps binnen het bereik van het Besluit digitale toegankelijkheid overheid.',
- 'wbni-cbw': 'Wbni wordt vervangen door de Cyberbeveiligingswet; controleer de geldende wet en of de organisatie onder de zorgplicht valt.',
+ 'wbni-cbw': 'De Cyberbeveiligingswet (in werking 15 augustus 2026) heeft de Wbni vervangen; alleen als de organisatie onder de zorgplicht van die wet valt.',
  'geen-artikel': 'Verwijzing noemt alleen een hoofdstuk of de wet zonder artikel; niet toetsbaar tot het artikel is vastgesteld.',
  'verdrag': 'Verdrag, geen wet; van toepassing alleen op diplomatieke post en archieven.',
 }
