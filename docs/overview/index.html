@@ -253,33 +253,59 @@ td details p{color:var(--muted);font-size:13px;margin-top:4px}
 .srcl{padding-left:18px;display:grid;gap:4px}
 .un{font-weight:600;color:var(--warnt)}
 
-/* our system */
+/* our system: one swimlane chart */
 .sysf{margin:0;padding:24px}
 .sysf svg{display:block;width:100%;height:auto;margin:0 auto;overflow:visible}
 .sysf figcaption{margin-top:16px;color:var(--muted);font-size:14px;max-width:70ch}
-.sysf svg.sy-p{display:none;max-width:420px}
+.sysf svg.sy-p{display:none;max-width:480px}
 .sy text{font:500 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--ink);pointer-events:none}
 .sy text.sy-b6{font-weight:600}
 .sy text.sy-t{font-size:12px;font-weight:500;fill:var(--muted)}
 .sy text.sy-hh{font-size:13px;font-weight:600;fill:var(--ink)}
+.sy text.wp-s{font-size:12px;font-weight:500;fill:var(--muted)}
 .sy .sy-e,.sy .sy-b,.sy .sy-ic{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:butt}
+.sy .sy-e.cn{stroke:var(--accent);stroke-width:1.25;stroke-dasharray:3 3}
 .sy .sy-ah{fill:var(--muted);stroke:none}
 .sy .sy-j{fill:var(--muted);stroke:none}
 .sy .sy-bx{fill:var(--card);stroke:color-mix(in srgb,var(--ink) 32%,var(--card));stroke-width:1.5}
 .sy .our .sy-bx{fill:var(--tint);stroke:var(--accent);stroke-width:2}
+.sy .pp .sy-bx{stroke:color-mix(in srgb,var(--ink) 72%,var(--card));stroke-width:2}
 .sy .sy-ol{fill:none;stroke:var(--accent);stroke-width:2.5;opacity:0}
 .sy .sy-nd{cursor:pointer;outline:none}
 .sy .sy-nd:hover .sy-bx{stroke:var(--accent)}
-.sy .sy-nd.sel .sy-ol,.sy .sy-nd:focus-visible .sy-ol{opacity:1}
-.sy-ph{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
-#sy-card>h3{font-size:18px;font-weight:600;line-height:1.35;margin-bottom:12px}
-#sy-card p{max-width:80ch}
-@media (max-width:719px){.sysf svg.sy-l{display:none}.sysf svg.sy-p{display:block}.sysf{padding:16px}}
-
-/* greenpt toggle, badges, dashed node */
-.chip.acc{display:inline-flex;gap:6px}
-.gtog{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:16px}
+.sy .sy-nd:focus-visible .sy-ol{opacity:1}
+.sy .sy-nd[aria-expanded=true] .sy-bx{stroke:var(--accent);stroke-width:2}
+.sy .of circle{fill:var(--card);stroke:color-mix(in srgb,var(--ink) 32%,var(--card));stroke-width:1.5}
+/* lanes */
+.sy .ln{stroke:none}
+.sy .ln-p{fill:color-mix(in srgb,var(--ink) 3.5%,transparent)}
+.sy .ln-s{fill:color-mix(in srgb,var(--ok) 6%,transparent)}
+.sy .ln-c{fill:color-mix(in srgb,var(--accent) 6%,transparent)}
+.sy text.ln-t{font-size:12px;font-weight:600;fill:var(--ink)}
+.sy text.ln-u{font-size:12px;font-weight:500;fill:var(--muted)}
+/* actor dots */
+.sy .dt-s{fill:var(--ok)}.sy .dt-c{fill:var(--accent)}.sy .dt-m{fill:var(--warn)}
+.sy .dt-p{fill:none;stroke:var(--ink);stroke-width:1.5}
+/* expand control */
+.sy .sy-x{cursor:pointer;outline:none}
+.sy .sy-x .hit{fill:transparent}
+.sy .sy-x .v{fill:var(--card);stroke:var(--accent);stroke-width:1.5}
+.sy .sy-x .gl{fill:none;stroke:var(--aink);stroke-width:1.75;stroke-linecap:round}
+.sy .sy-x .rg{fill:none;stroke:var(--accent);stroke-width:2;opacity:0}
+.sy .sy-x:hover .v,.sy .sy-x[aria-expanded=true] .v{fill:var(--tint)}
+.sy .sy-x:focus-visible .rg{opacity:1}
+/* tags, badges */
+.sy .wp-tg rect{stroke-width:1.25}
+.sy .wp-tg text{font-size:10.5px;font-weight:600}
+.sy .wp-tg.l rect{fill:var(--card);stroke:color-mix(in srgb,var(--ink) 32%,var(--card))}
+.sy .wp-tg.l text{fill:var(--muted)}
+.sy .sy-nb{pointer-events:none}
+.sy .sy-nb circle{fill:var(--card);stroke:var(--accent);stroke-width:1.5}
+.sy .sy-nb text{font-size:11px;font-weight:700;fill:var(--aink)}
+/* greenpt toggle chips */
+.gtog{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:12px}
 .gtog .lb{color:var(--muted);font-size:13px;font-weight:500}
+.gtog .sp{flex:1 1 auto}
 .sysf .glg{display:none;flex:1 1 100%;margin:0;color:var(--muted);font-size:13px;max-width:90ch}
 .sysf.g-on .glg{display:block}
 .sy .gp{display:none}
@@ -290,27 +316,35 @@ td details p{color:var(--muted);font-size:13px;margin-top:4px}
 .sy .gc text{fill:var(--aink)}
 .sy .gm rect{fill:color-mix(in srgb,var(--warn) 14%,var(--card));stroke:var(--warn)}
 .sy .gm text{fill:var(--warnt)}
-.sy .dash .sy-bx{stroke-dasharray:6 4}
-#sy-card .sy-lk{margin-top:12px}
-
-/* wet-pijplijn bands inside our system */
-.sy text.wp-s{font-size:12px;font-weight:500;fill:var(--muted)}
-.sy .wp-tg rect{stroke-width:1.25}
-.sy .wp-tg text{font-size:10.5px;font-weight:600}
-.sy .wp-tg.l rect{fill:var(--card);stroke:color-mix(in srgb,var(--ink) 32%,var(--card))}
-.sy .wp-tg.l text{fill:var(--muted)}
-.sy .sy-nb{pointer-events:none}
-.sy .sy-nb circle{fill:var(--card);stroke:var(--accent);stroke-width:1.5}
-.sy .sy-nb text{font-size:11px;font-weight:700;fill:var(--aink)}
-#sy-card .wp-band{color:var(--muted);font-size:13px;font-weight:500;margin-bottom:4px}
-#sy-card ul{display:grid;gap:4px}
-#sy-card .wp-parts{gap:8px}
-.wp-parts{list-style:none;padding:0;display:grid;gap:8px}
-.wp-parts>li{padding:10px 12px;border:1px solid var(--line);border-radius:8px}
-.wp-parts>li[aria-current=true]{border-color:var(--accent);background:var(--tint)}
-.wp-ph{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
-.wp-ph b{font-weight:600}
-.wp-parts p{color:var(--muted);font-size:14px;margin-top:4px}
+/* legend */
+.lgd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0 0 12px;font-size:13px;color:var(--muted)}
+.lgd>span{display:inline-flex;align-items:center;gap:7px}
+.lgd i{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%}
+.lgd i.s{background:var(--ok)}.lgd i.c{background:var(--accent)}.lgd i.m{background:var(--warn)}
+.lgd i.p{border:1.5px solid var(--ink)}
+.lgd i.bx{width:16px;height:12px;border-radius:4px;border:2px solid color-mix(in srgb,var(--ink) 72%,var(--card))}
+.lgd i.ou{width:16px;height:12px;border-radius:4px;border:2px solid var(--accent);background:var(--tint)}
+.lgd i.x{width:16px;height:16px;border:1.5px solid var(--accent);position:relative}
+.lgd i.x::before,.lgd i.x::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:1.75px;margin:-1px 0 0 -4px;background:var(--aink)}
+.lgd i.x::after{transform:rotate(90deg)}
+.lgd .lt{display:inline-flex;align-items:center;height:16px;padding:0 7px;border-radius:8px;border:1.25px solid color-mix(in srgb,var(--ink) 32%,var(--card));font-size:10.5px;font-weight:600;color:var(--muted)}
+/* in-chart text panels */
+.sy-tx{box-sizing:border-box;padding:12px 14px;border:1.5px solid var(--accent);border-radius:8px;background:var(--card);color:var(--ink);font:400 13px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
+.sy-tx h5{margin:0 0 4px;font-size:13px;font-weight:600;line-height:1.35}
+.sy-tx h6{margin:10px 0 2px;font-size:12px;font-weight:600;color:var(--muted);line-height:1.35}
+.sy-tx p,.sy-tx ul{margin:0}
+.sy-tx ul{padding-left:18px}
+.sy-tx li+li{margin-top:2px}
+.sy-tx .ph{display:flex;flex-wrap:wrap;gap:4px 6px;margin:4px 0 2px}
+.sy-tx .chip{font-size:12px;min-height:20px;padding:0 8px}
+.sy-tx a{color:var(--aink)}
+.sy-mz{position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none}
+/* reflow animation */
+.sy.anim .nw{transition:transform .32s cubic-bezier(.2,.7,.2,1)}
+.sy.anim .fade{animation:syfi .32s ease-out both}
+@keyframes syfi{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sy.anim .nw{transition:none}.sy.anim .fade{animation:none}}
+@media (max-width:719px){.sysf svg.sy-l{display:none}.sysf svg.sy-p{display:block}.sysf{padding:16px}}
 #wp-sum>h3{font-size:18px;font-weight:600;line-height:1.35;margin-bottom:4px}
 #wp-sum .cs{color:var(--muted);font-size:14px;max-width:80ch}
 #wp-sum ul,#wp-sum ol{display:grid;gap:4px;max-width:90ch}
@@ -1406,213 +1440,366 @@ const WPSUM={
  open:[`The BWB machine route for wetten.overheid.nl (SRU search, XML per version).`,`An XML version and SRU endpoint for Staatscourant and Staatsblad publications.`,`EUR-Lex Formex XML, CELLAR access and the reuse terms.`,`Which Forum list fields give organisation type and werkingsgebied.`,`The licences of the PIANOo, VNG and Tweede Kamer documents.`,`Which Aw articles apply below the EU threshold, and how strictly.`],
  checked:[[`GreenPT model cards`,`https://docs.greenpt.ai/model-cards`],[`GreenPT embeddings`,`https://docs.greenpt.ai/embeddings`],[`Forum Standaardisatie open data`,`https://www.forumstandaardisatie.nl/open-data-lijst-open-standaarden`],[`Rechtspraak open data`,`https://www.rechtspraak.nl/uitspraken/open-data`],[`Gids Proportionaliteit`,`https://www.pianoo.nl/nl/regelgeving/document/12664/gids-proportionaliteit`],[`Digitoegankelijk: wat is verplicht`,`https://www.digitoegankelijk.nl/wetgeving/wat-is-verplicht`],[`Docling`,`https://github.com/docling-project/docling`],[`Tesseract tessdata (nld)`,`https://github.com/tesseract-ocr/tessdata`],[`pdfplumber licence`,`https://github.com/jsvine/pdfplumber/blob/stable/LICENSE.txt`],[`PyMuPDF licence`,`https://pymupdf.readthedocs.io/en/latest/about.html`],[`bge-m3`,`https://huggingface.co/BAAI/bge-m3`],[`SQLite FTS5 (bm25)`,`https://www.sqlite.org/fts5.html`]]
 };
-function wpNode(n){
- const cx=n.x+n.w/2,cy=n.y+n.h/2;
- const L=n.l.map(t=>[t,n.b?`sy-b6`:``]);if(n.sub)L.push([n.sub,`wp-s`]);
- const k=L.length;
- const tx=L.map(([t,c],i)=>`<text x="${cx}" y="${(cy+(i-(k-1)/2)*17+4.5).toFixed(1)}" text-anchor="middle"${c?` class="${c}"`:''}>${E(t)}</text>`).join('');
- const later=n.tag===`l`;
- const tg=later?`<g class="wp-tg l" aria-hidden="true"><rect x="${n.x+n.w-46}" y="${n.y-8}" width="40" height="16" rx="8"/><text x="${n.x+n.w-26}" y="${n.y+3.8}" text-anchor="middle">later</text></g>`:'';
- const lab=n.l.join(' ')+(n.sub?` (${n.sub})`:'')+(later?`, later`:'');
- return `<g class="sy-nd wp" data-n="${n.id}"${n.c!=null?` data-c="${n.c}"`:''} tabindex="0" role="button" aria-pressed="false" aria-label="${E(lab)}"><rect class="sy-ol" x="${n.x-5}" y="${n.y-5}" width="${n.w+10}" height="${n.h+10}" rx="12"/><rect class="sy-bx" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>${tx}${tg}</g>`;
-}
-const wpNB=(x,y,n)=>`<g class="sy-nb" aria-hidden="true"><circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y+4}" text-anchor="middle">${n}</text></g>`;
-const wpPill=(x,y)=>`<g class="wp-tg l" aria-hidden="true"><rect x="${x}" y="${y-8}" width="40" height="16" rx="8"/><text x="${x+20}" y="${y+3.8}" text-anchor="middle">later</text></g>`;
-/* landscape: band 1 = stage column with parts to the right; band 2 = chain of stages with parts below */
-function wpL(o){
- const {P,A,B,T,H}=o;let s='';
- const hy=776;
- s+=wpNB(26,hy-4,1)+H(44,hy,`WET-pijplijn · bouwtijd: van openbare bron naar goedgekeurde regel`)
-  +wpPill(960,hy-4)+T(1008,hy,`na de hackathon`)
-  +B(`M16,${hy+12}H1136`);
- const SX=16,SW=184,CX0=232,CX1=1136,G=12,SH=56,GAP=48;
- let y=824,yl=0,sb=0;
- WP1.forEach((st,i)=>{
-  const n=st.k.length,kw=(CX1-CX0-(n-1)*G)/n,KH=st.k.some(k=>k[0].length>2)?68:56;
-  s+=wpNode({id:st.id,x:SX,y,w:SW,h:SH,l:[st.t],b:1,sub:st.w,tag:st.g});
-  const ny=y+KH+GAP;
-  if(i<WP1.length-1)s+=A(`M${SX+SW/2},${y+SH}V${ny}`);
-  const cxs=st.k.map((k,j)=>CX0+j*(kw+G)+kw/2);
-  s+=P(`M${SX+SW},${y+SH/2}H${CX0-16}V${y-14}H${cxs[n-1].toFixed(1)}`);
-  cxs.forEach(cx=>{s+=P(`M${cx.toFixed(1)},${y-14}V${y}`)});
-  st.k.forEach((k,j)=>{s+=wpNode({id:st.id,c:j,x:+(CX0+j*(kw+G)).toFixed(1),y,w:+kw.toFixed(1),h:KH,l:k[0],tag:k[1]})});
-  yl=y+KH;sb=y+SH;y=ny;
- });
- s+=A(`M${SX+SW/2},${sb}V${yl+24}H1150V540H1120V500`)+T(640,yl+18,`goedgekeurde regelset vN gaat naar WET (boven)`,`middle`)+T(1142,562,`regelset vN`,`end`);
- const h2=yl+76,Y2=h2+44,W2=160,GX=32;
- s+=wpNB(26,h2-4,2)+H(44,h2,`Uitvergroting van AI + Suggesties · per aanbesteding: SEAL, FUNC en WET combineren`)+B(`M16,${h2+12}H1136`);
- let low=0;const tops=[];
- WP2.slice(0,6).forEach((st,i)=>{
-  const x=16+i*(W2+GX),kx=x+24,kw=W2-24;
-  s+=wpNode({id:st.id,x,y:Y2,w:W2,h:56,l:[st.t],b:1,sub:st.w,tag:st.g});
-  if(i<5)s+=A(`M${x+W2},${Y2+28}H${x+W2+GX}`);
-  let cy=Y2+72;const mids=[];
-  st.k.forEach((k,j)=>{const kh=k[0].length>2?64:50;s+=wpNode({id:st.id,c:j,x:kx,y:cy,w:kw,h:kh,l:k[0],tag:k[1]});mids.push(cy+kh/2);cy+=kh+14});
-  s+=P(`M${x+12},${Y2+56}V${mids[mids.length-1]}`);mids.forEach(m=>{s+=P(`M${x+12},${m}H${kx}`)});
-  low=Math.max(low,cy-14);tops.push(x);
- });
- const by=low+12;
- WP2.slice(0,6).forEach((st,i)=>{const x=tops[i];s+=B(`M${x+24},${by}V${by+8}H${x+W2}V${by}`);st.cap.forEach((c,j)=>{s+=T(x+24+(W2-24)/2,by+28+j*16,c,`middle`)})});
- const ty=by+64,t7=WP2[6];
- s+=A(`M1136,${Y2+28}H1150V${ty+28}H1136`);
- s+=wpNode({id:t7.id,x:784,y:ty,w:352,h:56,l:[t7.t],b:1,sub:t7.w,tag:t7.g});
- s+=wpNB(904,360,1)+wpNB(712,96,2);
- return {s,h:ty+80};
-}
-/* portrait: stages only; the parts are listed in the card */
-function wpP(o){
- const {A,B,T,H}=o;let s='',y=1124;
- const col=(arr,y0)=>{let yy=y0;arr.forEach((st,i)=>{s+=wpNode({id:st.id,x:0,y:yy,w:328,h:48,l:[st.t],b:1,sub:st.w,tag:st.g});if(i<arr.length-1)s+=A(`M164,${yy+48}V${yy+76}`);yy+=76});return yy};
- s+=wpNB(10,y-4,1)+H(26,y,`WET-pijplijn · bouwtijd`)+B(`M0,${y+12}H328`);
- s+=wpPill(0,y+36)+T(46,y+40,`na de hackathon`);
- y=col(WP1,y+76);
- s+=T(164,y-6,`Goedgekeurde regelset gaat naar WET (1)`,`middle`);
- y+=48;
- s+=wpNB(10,y-4,2)+H(26,y,`Uitvergroting van AI + Suggesties`)+B(`M0,${y+12}H328`)+T(0,y+34,`Per aanbesteding: SEAL, FUNC en WET combineren`);
- y=col(WP2,y+60);
- s+=wpNB(280,160,1)+wpNB(280,420,2);
- return {s,h:y};
-}
-function wpCard(st,c){
- const ci=c==null||c===''?-1:+c;
- const who=[...st.who].map(x=>chip(WHO[x][0],WHO[x][1])).join('');
- const parts=st.k.length?`<div class="sh4">Parts</div><ul class="wp-parts">${st.k.map((k,j)=>`<li${j===ci?' aria-current="true"':''}><div class="wp-ph"><b>${E(k[0].join(' '))}</b>${laterChip(k[1])}</div><p>${E(k[2])}</p></li>`).join('')}</ul>`:'';
- return `<p class="wp-band">${E(st.band===1?`Band 1 · WET-pijplijn, bouwtijd`:`Band 2 · uitvergroting van AI + Suggesties, per aanbesteding`)}</p><h3>${E(st.t)}</h3><div class="sy-ph">${laterChip(st.g)}${chip(`Proposal, not decided`,`acc`)}</div><div class="sh4">What it does</div><p>${E(st.what)}</p><div class="sh4">Input → output</div><p>${E(st.io)}</p><div class="sh4">Who decides</div><div class="lgrow">${who}</div>${parts}<div class="sh4">Status in the repo</div><p>${E(st.now)}</p><div class="sh4">Limitations</div>${lis(st.lim)}<div class="sh4">To do</div>${lis(st.todo)}<p class="sy-lk"><a href="#" class="wp-back">↑ Terug naar het diagram</a></p>`;
-}
+/* ---------- one swimlane chart: per aanbesteding (top) and WET-pijplijn bouwtijd (bottom) ---------- */
+/* Some texts above point at the old layout (a sketch with two bands below it). Only these location phrases are
+   swapped at render time; the data itself stays verbatim. */
+const RW=[
+ [`See band 2, step 1.`,`See 1. Invoer (per aanbesteding).`],
+ [`Built by the WET pipeline in band 1 below the sketch.`,`Built by the WET pipeline in the bouwtijd lanes below.`],
+ [`In band 2 the three groups act`,`Per aanbesteding the three groups act`],
+ [`(band 2, step 5)`,`(5. Wegen, per aanbesteding)`],
+ [`In band 2, step 6,`,`In 6. Toetsen (per aanbesteding),`],
+ [`(band 2, step 3)`,`(3. Toevoegen, per aanbesteding)`],
+ [`Band 2 below the sketch zooms into this box and the next one.`,`Steps 1–6 per aanbesteding zoom into this box and the next one.`],
+ [`Band 2, step 4 shows where the two streams sit between the WET steps.`,`Step 4. Selecteren (per aanbesteding) shows where the two streams sit between the WET steps.`],
+ [`this band shows the WET part`,`these lanes show the WET part`],
+ [`from band 1`,`from the WET-pijplijn (bouwtijd)`],
+ [`the review list (top of the diagram)`,`the review list (Suggesties voor eisen, below)`],
+ [`naar redeneerboom en ambtenaar (boven)`,`naar redeneerboom en ambtenaar (hieronder)`],
+ [`Applies to bands 1 and 2.`,`Applies to the WET-pijplijn (bouwtijd) and the steps per aanbesteding.`],
+ [`(band 1, step 2)`,`(WET-pijplijn, step 2)`],
+ [`(band 2, step 1)`,`(per aanbesteding, step 1)`],
+ [`(band 2, steps 2–6)`,`(per aanbesteding, steps 2–6)`]
+];
+const rw=s=>{s=String(s);RW.forEach(([a,b])=>{s=s.split(a).join(b)});return s};
+const rlis=a=>`<ul>${a.map(x=>`<li>${E(rw(x))}</li>`).join('')}</ul>`;
 function wpSum(){
  const S=WPSUM;
- return `<h3>WET-pijplijn: rollen, beperkingen en werklijst</h3><p class="cs">${E(S.lead)}</p>
+ return `<h3>WET-pijplijn: rollen, beperkingen en werklijst</h3><p class="cs">${E(rw(S.lead))}</p>
 <div class="sh4">Who does what</div>${tbl([`Who`,`Does`,`Never`],S.roles)}
-<div class="sh4">Limitations across the pipeline</div>${lis(S.lim)}
-<div class="wp-two"><div><div class="sh4">Work list: demo (Thu 10 Dec, before the 11:00 tour)</div>${lis(S.demo)}</div><div><div class="sh4">Work list: later</div>${lis(S.later)}</div></div>
-<div class="sh4">Still to confirm</div>${lis(S.open)}
+<div class="sh4">Limitations across the pipeline</div>${rlis(S.lim)}
+<div class="wp-two"><div><div class="sh4">Work list: demo (Thu 10 Dec, before the 11:00 tour)</div>${rlis(S.demo)}</div><div><div class="sh4">Work list: later</div>${rlis(S.later)}</div></div>
+<div class="sh4">Still to confirm</div>${rlis(S.open)}
 <div class="sh4">Checked on 9 Dec</div><ul>${S.checked.map(([t,u])=>`<li><a href="${E(u)}">${E(t)} ↗</a></li>`).join('')}</ul>`;
 }
 const SYSOUR=[`ai`,`sug`,`check`,`tree`];
-const SYSCAP=`The inkoper supplies SEAL and FUNC; our system supplies WET. Band 1 shows how WET is built from public sources: scripts fetch and parse, the Chat-LLM drafts rule cards, and a person approves each card. Band 2 zooms into the AI and Suggesties boxes and shows how SEAL, FUNC and WET combine per tender. The AI suggests requirements backed by sources, an ambtenaar approves each one, and approved requirements form the PvE.`;
-function sysNode(n){
- const our=SYSOUR.includes(n.id),cx=n.x+n.w/2,cy=n.y+n.h/2,k=n.l.length;
- const tx=n.l.map((t,i)=>`<text x="${cx}" y="${cy+(i-(k-1)/2)*17+4.5}" text-anchor="middle"${n.b?' class="sy-b6"':''}>${E(t)}</text>`).join('');
- return `<g class="sy-nd${our?' our':''}" data-n="${n.id}" tabindex="0" role="button" aria-pressed="false" aria-label="${E(SYS[n.id].t)}"><rect class="sy-ol" x="${n.x-5}" y="${n.y-5}" width="${n.w+10}" height="${n.h+10}" rx="12"/><rect class="sy-bx" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>${tx}${n.x2||''}</g>`;
+const SYPP=[`seal`,`func`,`edit`,`eisen`,`pve`,`b1`,`b2`,`b7`];
+const SYSCAP=`The inkoper supplies SEAL and FUNC; our system supplies WET. The top lanes are per aanbesteding: steps 1–6 zoom into the AI and Suggesties boxes and show how SEAL, FUNC and WET combine per tender. The bottom lanes show how WET is built from public sources: scripts fetch and parse, the Chat-LLM drafts rule cards, and a person approves each card. The AI suggests requirements backed by sources, an ambtenaar approves each one, and approved requirements form the PvE.`;
+/* box label lines, exactly as drawn in the 9 Dec sketch chart */
+const SKL={pve:[`PvE`],eisen:[`Individuele eisen`],ai:[`AI: analyse substituenten,`,`verificatie door opsporing`,`bronnen`],sug:[`Suggesties voor eisen,`,`onderbouwd met bronnen`],tree:[`Redeneerboom`],check:[`Ambtenaar checkt eisen met`,`bronnen: correct / incorrect`],edit:[`Ambtenaar past het direct aan`],seal:[`SEAL`],func:[`FUNC`],wet:[`WET`],prop:[`Proportionaliteit`],spec:[`Specificaties &`,`gelijke behandeling`],floor:[`Wettelijke ondergrenzen`]};
+const SKLP={edit:[`Ambtenaar past`,`het direct aan`],eisen:[`Individuele`,`eisen`]};
+const SYLANE=[{c:`p`,t:`Inkoper`},{c:`s`,t:`Openbare bronnen`,t2:`& scripts`},{c:`c`,t:`GreenPT`,u:`Chat-LLM · Metis`},{c:`p`,t:`Mens beslist`}];
+/* actor dots: s = script, rule or open-source tool (green), c = GreenPT chat model or embedding (blue), m = Metis signal (amber), p = person (ring) */
+const DOTC={s:`s`,r:`s`,o:`s`,e:`c`,c:`c`,m:`m`,h:`p`,i:`p`,a:`p`};
+const whoDots=w=>[...new Set([...w].map(x=>DOTC[x]))];
+/* Part actors. The parts have no actor field, so this is a judgement: a dot is set where the part's own label or
+   description names who acts ("A script", "Chat-LLM", "Metis", "a person", "Hand-picked", "the ambtenaar");
+   otherwise the part takes the stage's lead actor. */
+const PA={
+ b1:[`p`,`s`,`cp`,`s`], b2:[`p`,`p`,`p`,`p`,`p`,`p`], b3:[`s`,`s`,`s`,`s`], b4:[`s`,`s`,`s`,`sp`,`sp`],
+ b5:[`s`,`s`,`s`,`sc`], b6:[`c`,`s`,`s`,`m`,`s`], b7:[`p`,`p`,`p`,`s`],
+ c1:[`p`,`p`,`s`], c2:[`s`,`s`,`s`], c3:[`s`,`s`,`p`], c4:[`s`,`c`,`s`], c5:[`s`,`scp`,`sm`], c6:[`s`,`m`,`c`]
+};
+const SYF=`Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
+let syCV;const syTW=(t,f)=>{syCV=syCV||document.createElement('canvas').getContext('2d');syCV.font=f;return syCV.measureText(t).width};
+/* state: open = stages whose parts are unfolded (level 1); txt = boxes whose explanation is unfolded (level 2) */
+const SY={open:new Set(),txt:new Set(),anim:false};
+const SYSTAGES=[...WP1,...WP2].filter(s=>s.k.length).map(s=>s.id);
+function syAllKeys(){const a=[...Object.keys(SKL),...WP1.map(s=>s.id),...WP2.map(s=>s.id)];[...WP1,...WP2].forEach(s=>s.k.forEach((_,j)=>a.push(`${s.id}.${j}`)));return a}
+function l1Keys(k){if(WPI[k])return WPI[k].k.length?[k]:[];if(k===`wet`)return WP1.map(s=>s.id);if(k===`ai`)return WP2.slice(0,6).map(s=>s.id);return ({floor:[`c3`],prop:[`c5`],spec:[`c6`]})[k]||[]}
+const l1On=k=>{const a=l1Keys(k);return a.length>0&&a.every(x=>SY.open.has(x))};
+function l1Toggle(k){const on=l1On(k);l1Keys(k).forEach(x=>on?SY.open.delete(x):SY.open.add(x))}
+function syTitle(k){const [a,b]=k.split('.');if(b!=null)return WPI[a].k[+b][0].join(' ');if(WPI[k])return WPI[k].t;return SYS[k].t}
+/* explanation shown in place (level 2): existing texts only */
+function syTxt(k){
+ const [a,b]=k.split('.');
+ if(b!=null){const p=WPI[a].k[+b];return `<h5>${E(p[0].join(' '))}</h5>${p[1]===`l`?`<div class="ph">${chip(`later`)}</div>`:''}<p>${E(rw(p[2]))}</p>`}
+ const st=WPI[k];
+ if(st){const who=[...st.who].map(x=>chip(WHO[x][0],WHO[x][1])).join('');
+  return `<h5>${E(st.t)}</h5><div class="ph">${laterChip(st.g)}${chip(`Proposal, not decided`,`acc`)}</div><h6>What it does</h6><p>${E(rw(st.what))}</p><h6>Input → output</h6><p>${E(rw(st.io))}</p><h6>Who decides</h6><div class="ph">${who}</div><h6>Status in the repo</h6><p>${E(rw(st.now))}</p><h6>Limitations</h6>${rlis(st.lim)}<h6>To do</h6>${rlis(st.todo)}`}
+ const d=SYS[k];
+ return `<h5>${E(d.t)}</h5><h6>From the sketch</h6><p>${E(rw(d.s))}</p><h6>Proposal</h6><div class="ph">${chip(`Proposal, not decided`,`acc`)}</div><p>${E(rw(d.p))}</p>${d.src?`<h6>Sources</h6>${rlis(d.src)}`:''}${d.lim?`<h6>Limitations</h6>${rlis(d.lim)}`:''}${d.g?`<h6>GreenPT</h6><p>${E(rw(d.g))}</p>`:''}${d.link?`<p style="margin-top:8px"><a href="#tree">Open de redeneerboom →</a></p>`:''}`;
 }
-function sysSVG(kind){
- const L=kind===`l`;
- const P=d=>`<path class="sy-e" d="${d}"/>`;
+let syMZ;const syTH={};
+function syTxtH(k,w){const key=k+'|'+w;if(syTH[key])return syTH[key];
+ if(!syMZ){syMZ=document.createElement('div');syMZ.className='sy-mz';syMZ.setAttribute('aria-hidden','true');document.body.append(syMZ)}
+ syMZ.innerHTML=`<div class="sy-tx" style="width:${w}px">${syTxt(k)}</div>`;
+ const v=syTH[key]=Math.ceil(syMZ.firstChild.getBoundingClientRect().height)+2;syMZ.innerHTML='';return v}
+/* svg kit */
+function syKit(kind){
+ const P=(d,c)=>`<path class="sy-e${c?' '+c:''}" d="${d}"/>`;
  const A=d=>`<path class="sy-e" d="${d}" marker-end="url(#ah-${kind})"/>`;
  const B=d=>`<path class="sy-b" d="${d}"/>`;
- const T=(x,y,t,a)=>`<text class="sy-t" x="${x}" y="${y}"${a?` text-anchor="${a}"`:''}>${E(t)}</text>`;
- const H=(x,y,t,a)=>`<text class="sy-hh" x="${x}" y="${y}"${a?` text-anchor="${a}"`:''}>${E(t)}</text>`;
- const defs=`<defs><marker id="ah-${kind}" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="sy-ah" d="M0,0.5L8,4L0,7.5z"/></marker></defs>`;
- const N=(id,x,y,w,h,l,b,x2)=>sysNode({id,x,y,w,h,l,b,x2});
- const G=(x,y,k)=>{const c=k===`c`,w=c?64:46;return `<g class="gp ${c?'gc':'gm'}" aria-hidden="true"><rect x="${x}" y="${y}" width="${w}" height="18" rx="9"/><text x="${x+w/2}" y="${y+12.8}" text-anchor="middle">${c?'Chat-LLM':'Metis'}</text></g>`};
- let g;
- if(L){
-  const pveIcon=`<text x="76" y="106" text-anchor="middle" class="sy-b6">PvE</text><rect class="sy-ic" x="52" y="118" width="48" height="60" rx="3"/><path class="sy-ic" d="M60,132H92M60,144H92M60,156H92M60,168H84"/>`;
-  g=[
-   H(572,44,`Ons systeem`,`middle`),B(`M432,72V56H712V72`),
-   H(808,44,`Classificaties: functie en wet`),B(`M808,52H1136`),
-   N(`pve`,16,80,120,112,[],0,pveIcon),
-   N(`eisen`,208,104,160,64,[`Individuele eisen`]),
-   A(`M208,136H136`),T(172,126,`samen`,`middle`),
-   N(`ai`,432,96,280,80,[`AI: analyse substituenten,`,`verificatie door opsporing`,`bronnen`]),
-   G(440,184,`c`),G(510,184,`m`),
-   N(`sug`,432,224,280,64,[`Suggesties voor eisen,`,`onderbouwd met bronnen`]),
-   G(440,296,`m`),
-   N(`tree`,584,328,128,48,[`Redeneerboom`]),
-   N(`check`,432,432,280,64,[`Ambtenaar checkt eisen met`,`bronnen: correct / incorrect`]),
-   G(520,504,`m`),
-   A(`M572,176V224`),T(584,204,`suggesties`),
-   A(`M520,288V432`),T(508,372,`ter controle`,`end`),
-   A(`M648,288V328`),T(660,312,`toont`),
-   A(`M648,376V432`),T(636,408,`met redenering`,`end`),
-   A(`M480,496V536H392V136H368`),T(436,528,`correct`,`middle`),
-   A(`M624,496V568`),T(636,532,`incorrect`),
-   `<circle class="sy-bx" cx="624" cy="584" r="16"/><text x="624" y="588.5" text-anchor="middle" class="sy-t">OF</text>`,
-   A(`M624,600V648`),
-   N(`edit`,432,648,280,64,[`Ambtenaar past het direct aan`]),
-   P(`M432,680H392V536`),T(384,616,`aangepaste eis`,`end`),
-   A(`M640,584H752V148`),T(764,588,`(rerun analyse)`),
-   `<rect class="sy-j" x="748" y="140" width="8" height="8"/>`,
-   A(`M748,144H712`),P(`M756,144H784`),
-   P(`M784,120V384`),P(`M784,120H808`),P(`M784,200H808`),P(`M784,384H808`),
-   N(`seal`,808,96,96,48,[`SEAL`],1),
-   N(`func`,808,176,96,48,[`FUNC`],1),
-   B(`M904,120H928V200H904`),T(940,164,`Inkoper levert`),
-   N(`wet`,808,360,96,48,[`WET`],1),
-   P(`M904,384H928`),P(`M928,320V448`),P(`M928,320H952`),P(`M928,384H952`),P(`M928,448H952`),
-   N(`prop`,952,296,184,48,[`Proportionaliteit`]),
-   N(`spec`,952,360,184,48,[`Specificaties &`,`gelijke behandeling`]),
-   N(`floor`,952,424,184,48,[`Wettelijke ondergrenzen`]),
-   B(`M952,488V496H1136V488`),T(1044,520,`Ons systeem levert`,`middle`)
-  ].join('');
-  const wp=wpL({P,A,B,T,H});
-  return `<svg class="sy sy-l" viewBox="0 0 1160 ${wp.h}" role="img" aria-label="${E(SYSCAP)}">${defs}${g}${wp.s}</svg>`;
- }
- const pveIcon=`<rect class="sy-ic" x="24" y="1000" width="40" height="56" rx="3"/><path class="sy-ic" d="M32,1012H56M32,1024H56M32,1036H56M32,1048H48"/><text x="100" y="1034" text-anchor="middle" class="sy-b6">PvE</text>`;
- g=[
-  H(0,14,`Classificaties: functie en wet`),B(`M0,22H328`),
-  N(`seal`,88,40,192,40,[`SEAL`],1),
-  N(`func`,88,96,192,40,[`FUNC`],1),
-  B(`M88,60H72V116H88`),T(64,84,`Inkoper`,`end`),T(64,100,`levert`,`end`),
-  P(`M280,60H316`),P(`M280,116H316`),
-  N(`wet`,88,160,192,40,[`WET`],1),P(`M280,180H316`),
-  P(`M104,200V340`),P(`M104,236H120`),P(`M104,288H120`),P(`M104,340H120`),
-  N(`prop`,120,216,176,40,[`Proportionaliteit`]),
-  N(`spec`,120,264,176,48,[`Specificaties &`,`gelijke behandeling`]),
-  N(`floor`,120,320,176,40,[`Wettelijke ondergrenzen`]),
-  B(`M120,368V376H296V368`),T(208,396,`Ons systeem levert`,`middle`),
-  P(`M316,60V456`),`<rect class="sy-j" x="312" y="456" width="8" height="8"/>`,
-  A(`M312,460H280`),
-  N(`ai`,0,420,280,80,[`AI: analyse substituenten,`,`verificatie door opsporing`,`bronnen`]),
-  G(8,508,`c`),G(80,508,`m`),
-  A(`M140,500V548`),T(152,528,`suggesties`),
-  N(`sug`,0,548,280,64,[`Suggesties voor eisen,`,`onderbouwd met bronnen`]),
-  G(206,620,`m`),
-  A(`M40,612V756`),T(52,640,`ter controle`),
-  A(`M190,612V660`),T(178,640,`toont`,`end`),
-  N(`tree`,100,660,180,48,[`Redeneerboom`]),
-  A(`M190,708V756`),T(178,736,`met redenering`,`end`),
-  N(`check`,0,756,280,64,[`Ambtenaar checkt eisen met`,`bronnen: correct / incorrect`]),
-  G(100,828,`m`),
-  A(`M60,820V884`),T(72,868,`correct`),
-  N(`eisen`,0,884,120,56,[`Individuele`,`eisen`]),
-  A(`M60,940V988`),T(52,968,`samen`,`end`),
-  N(`pve`,0,988,120,80,[],0,pveIcon),
-  A(`M210,820V868`),T(222,848,`incorrect`),
-  `<circle class="sy-bx" cx="210" cy="884" r="16"/><text x="210" y="888.5" text-anchor="middle" class="sy-t">OF</text>`,
-  A(`M210,900V948`),
-  N(`edit`,150,948,120,56,[`Ambtenaar past`,`het direct aan`]),
-  A(`M150,976H135V912H120`),T(130,958,`aangepast`,`end`),
-  A(`M226,884H316V464`),T(266,876,`(rerun analyse)`,`middle`)
- ].join('');
- const wp=wpP({A,B,T,H});
- return `<svg class="sy sy-p" viewBox="0 0 328 ${wp.h}" role="img" aria-label="${E(SYSCAP)}">${defs}${g}${wp.s}</svg>`;
+ const T=(x,y,t,a,c)=>`<text class="${c||'sy-t'}" x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${a?` text-anchor="${a}"`:''}>${E(t)}</text>`;
+ const H=(x,y,t,a)=>T(x,y,t,a,`sy-hh`);
+ const J=(x,y)=>`<rect class="sy-j" x="${x-4}" y="${y-4}" width="8" height="8"/>`;
+ const NB=(x,y,n)=>`<g class="sy-nb" aria-hidden="true"><circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y+4}" text-anchor="middle">${n}</text></g>`;
+ const PILL=(x,y)=>`<g class="wp-tg l" aria-hidden="true"><rect x="${x}" y="${y-8}" width="40" height="16" rx="8"/><text x="${x+20}" y="${y+3.8}" text-anchor="middle">later</text></g>`;
+ const OF=(x,y)=>`<g class="of" aria-hidden="true"><circle cx="${x}" cy="${y}" r="16"/><text x="${x}" y="${y+4.5}" text-anchor="middle" class="sy-t">OF</text></g>`;
+ const DOT=(c,x,y,r)=>c===`p`?`<circle class="dt-p" cx="${x}" cy="${y}" r="${(r||4)-0.5}"/>`:`<circle class="dt-${c}" cx="${x}" cy="${y}" r="${r||4}"/>`;
+ return {P,A,B,T,H,J,NB,PILL,OF,DOT};
 }
-let sysSel=`ai`;
-function sysVisNode(){return $(`#v-system svg.${mobile.matches?'sy-p':'sy-l'} .sy-nd.sel`)}
-function selSys(k,c,scroll){
- sysSel=k;
- const cs=c==null?'':String(c);
- $$('#v-system .sy-nd').forEach(g=>{const on=g.dataset.n===k&&(g.dataset.c||'')===cs;g.classList.toggle('sel',on);g.setAttribute('aria-pressed',on)});
- const w=WPI[k],card=$('#sy-card');
- if(w)card.innerHTML=wpCard(w,cs);
- else{const d=SYS[k];
-  card.innerHTML=`<h3>${E(d.t)}</h3><div class="sh4">From the sketch</div><p>${E(d.s)}</p><div class="sh4 sy-ph">Proposal ${chip(`Proposal, not decided`,`acc`)}</div><p>${E(d.p)}</p>${d.src?`<div class="sh4">Sources (band 1)</div>${lis(d.src)}`:''}${d.lim?`<div class="sh4">Limitations</div>${lis(d.lim)}`:''}${d.g?`<div class="sh4">GreenPT</div><p>${E(d.g)}</p>`:''}${d.link?`<p class="sy-lk"><a href="#tree">Open de redeneerboom →</a></p>`:''}${d.b1?`<p class="sy-lk"><a href="#" class="wp-go" data-k="b1">Bekijk de WET-pijplijn (band 1) →</a></p>`:''}${d.b2?`<p class="sy-lk"><a href="#" class="wp-go" data-k="c1">Bekijk de uitvergroting (band 2) →</a></p>`:''}${scroll?`<p class="sy-lk"><a href="#" class="wp-back">↑ Terug naar het diagram</a></p>`:''}`;
- }
- if(scroll)card.scrollIntoView({block:'nearest',behavior:reduce.matches?'auto':'smooth'});
+const syPH=n=>n===1?44:n===2?56:72;
+/* rows: [{items, mid, after, gap, pre, min}] → sets item.y; inserts explanation panels under the row */
+function syRows(rows,y,L,PN){
+ rows.forEach(r=>{
+  const it=r.items.filter(Boolean);if(!it.length)return;
+  y+=r.pre||0;
+  const rh=Math.max(r.min||0,...it.map(i=>i.h));
+  it.forEach(i=>{i.y=y+(r.mid?(rh-i.h)/2:0)});
+  y+=rh+(r.after||0);
+  it.filter(i=>i.k&&SY.txt.has(i.k)).sort((a,b)=>a.x-b.x).forEach(i=>{
+   const pw=Math.min(L.pw,L.x1-L.x0),px=Math.max(L.x0,Math.min(i.x,L.x1-pw));
+   const py=Math.max(y+12,i.y+i.h+(i.below||0)+12),ph=syTxtH(i.k,pw);
+   PN.push({k:i.k,x:px,y:py,w:pw,h:ph,from:i});y=py+ph;
+  });
+  y+=r.gap??14;
+ });
+ return y;
+}
+const syR=n=>{n.r=n.x+n.w;n.b=n.y+n.h;n.cx=n.x+n.w/2;n.cy=n.y+n.h/2;return n};
+/* part rows for open stages (stage nodes in sts), aligned across columns */
+function syPartRows(sts,mk,cap){
+ const op=sts.filter(n=>SY.open.has(n.k)),rows=[];
+ const mx=Math.max(0,...op.map(n=>WPI[n.k].k.length));
+ for(let j=0;j<mx;j++)rows.push({pre:j?0:8,items:op.map(n=>{const p=WPI[n.k].k[j];return p?mk(n,j,p):null}),gap:8});
+ if(cap){const cs=op.filter(n=>WPI[n.k].cap);if(cs.length)rows.push({pre:2,items:cs.map(n=>({cap:WPI[n.k].cap,sid:n.k,x:n.x+10,w:n.w-10,h:26+16*(WPI[n.k].cap.length-1)+4})),gap:10})}
+ return rows;
+}
+/* ---------- landscape layout ---------- */
+function syLayL(){
+ const W=1168,N=[],PN=[],BG=[],EG=[],DEC=[],R={},CAPS=[];
+ const K=syKit(`l`),{P,A,B,T,H,J,NB,PILL,OF,DOT}=K;
+ const add=n=>{N.push(n);R[n.k]=n;return n};
+ const C=[16,180,344,508,672,836,1000],CW=152,L={x0:12,x1:1156,pw:600};
+ const sk=(k,x,w,h,o)=>add(Object.assign({k,kind:`sk`,x,w,h},o||{}));
+ const st=(id,x,w)=>add({k:id,kind:`st`,x,w:w||CW,h:60});
+ const pt=(n,j,p)=>add({k:`${n.k}.${j}`,kind:`pt`,sid:n.k,j,x:n.x+10,w:n.w-10,h:syPH(p[0].length)});
+ const capMk=it=>{CAPS.push(it);return it};
+ const lane=(li,a,b)=>{const ln=SYLANE[li],ty=a+18;let s=`<rect class="ln ln-${ln.c}" x="4" y="${a}" width="${W-8}" height="${b-a}" rx="10"/>`;
+  s+=li===2?DOT(`c`,22,ty-4)+DOT(`m`,33,ty-4):DOT(ln.c,22,ty-4);const tx=li===2?44:32;
+  s+=`<text class="ln-t" x="${tx}" y="${ty}">${E(ln.t)}</text>`+(ln.u||ln.t2?`<text class="${ln.u?'ln-u':'ln-t'}" x="${tx}" y="${ty+15}">${E(ln.u||ln.t2)}</text>`:'');BG.push(s)};
+ /* headers above the per-aanbesteding lanes */
+ const h2t=`Uitvergroting van AI + Suggesties · per aanbesteding: SEAL, FUNC en WET combineren`,h2w=syTW(h2t,`600 13px ${SYF}`),h2x=(C[1]+1152)/2-h2w/2+12;
+ DEC.push(NB(h2x-16,16,2)+H(h2x,20,h2t)+B(`M${C[1]},38V30H1152V38`));
+ const cft=`Classificaties: functie en wet`;
+ DEC.push(H(16,60,cft)+B(`M16,68H${16+Math.max(190,syTW(cft,`600 13px ${SYF}`)+8)}`));
+ /* lane: inkoper */
+ const T0=80;let y=T0+30;
+ const seal=sk(`seal`,16,62,44),func=sk(`func`,90,62,44);
+ y=syRows([{items:[seal,func],after:44,gap:8}],y,L,PN);const B0=y;
+ /* lane: openbare bronnen & scripts */
+ const T1=B0+4;y=T1+58;const busY=T1+46;
+ const fl=sk(`floor`,C[3]-8,CW+16,44),pr=sk(`prop`,C[5],CW,44),sp=sk(`spec`,C[6],CW,56);
+ const wet=sk(`wet`,16,136,60,{below:42}),cs=WP2.slice(0,6).map((s,i)=>st(s.id,C[i+1]));
+ const c7=st(`c7`,672,316);
+ y=syRows([{items:[fl,pr,sp],gap:24},{items:[wet,...cs],gap:14},...syPartRows(cs,pt,1).map(r=>(r.items.forEach(i=>{if(i&&i.cap)capMk(i)}),r)),{pre:8,items:[c7],gap:16}],y,L,PN);
+ const B1=Math.max(y,wet.y+wet.h+50);
+ /* lane: greenpt */
+ const T2=B1+4;y=T2+46;
+ const ai=sk(`ai`,C[1],290,76),sug=sk(`sug`,700,250,56),tree=sk(`tree`,1000,CW,44);
+ y=syRows([{items:[ai,sug,tree],mid:1,after:34,gap:30}],y,L,PN);const B2=y;
+ /* lane: mens beslist */
+ const T3=B2+4;y=T3+34;
+ const pve=sk(`pve`,16,110,112),eis=sk(`eisen`,C[1],CW,44),of={x:584,w:32,h:32},chk=sk(`check`,700,250,56),ed=sk(`edit`,485,230,44);
+ y=syRows([{items:[pve,eis,of,chk],mid:1,gap:22},{items:[ed],after:24,gap:12}],y,L,PN);const B3=y;
+ /* between the two lane sets: regelset route and heading 1 */
+ const yr=B3+28,yh=yr+40,T4=yh+22;
+ /* bouwtijd lanes */
+ const B4=T4+34;
+ const T5=B4+4;y=T5+34;
+ const b3=st(`b3`,C[2]),b4=st(`b4`,C[3]),b5=st(`b5`,C[4]);
+ y+=12;y=syRows([{items:[b3,b4,b5],gap:14},...syPartRows([b3,b4,b5],pt)],y,L,PN);const B5=y+2;
+ const T6=B5+4;y=T6+46;
+ const b6=st(`b6`,C[5]);
+ y=syRows([{items:[b6],gap:14},...syPartRows([b6],pt)],y,L,PN);const B6=y+2;
+ const T7=B6+4;y=T7+34;
+ const b1=st(`b1`,C[0]),b2=st(`b2`,C[1]),b7=st(`b7`,C[6]);
+ y=syRows([{items:[b1,b2,b7],gap:14},...syPartRows([b1,b2,b7],pt)],y,L,PN);const B7=y+2;
+ const Ht=B7+12;
+ N.forEach(syR);[of,...CAPS].forEach(syR);
+ lane(0,T0,B0);lane(1,T1,B1);lane(2,T2,B2);lane(3,T3,B3);lane(0,T4,B4);lane(1,T5,B5);lane(2,T6,B6);lane(3,T7,B7);
+ /* edges: everything from the computed rects */
+ const xj=166,ym=seal.b+12;
+ EG.push(P(`M${seal.cx},${seal.b}V${ym}H${xj}`)+P(`M${func.cx},${func.b}V${ym}`)+T((seal.x+func.r)/2,ym+18,`Inkoper levert`,`middle`));
+ EG.push(P(`M${xj},${ym}V${wet.cy}`)+P(`M${wet.r},${wet.cy}H${xj}`)+J(xj,wet.cy)+A(`M${xj},${wet.cy}H${cs[0].x}`)+A(`M${xj},${wet.cy}V${ai.cy}H${ai.x}`));
+ EG.push(P(`M${wet.cx},${wet.y}V${busY}H${xj-5}a5,5 0 0 1 10,0H${sp.cx}`)+[fl,pr,sp].map(g=>P(`M${g.cx},${busY}V${g.y}`)).join(''));
+ EG.push(B(`M${wet.x},${wet.b+10}V${wet.b+18}H${wet.r}V${wet.b+10}`)+T(wet.cx,wet.b+36,`Ons systeem levert`,`middle`));
+ EG.push(A(`M${fl.cx},${fl.b}V${cs[2].y}`)+A(`M${pr.cx},${pr.b}V${cs[4].y}`)+A(`M${sp.cx},${sp.b}V${cs[5].y}`));
+ for(let i=0;i<5;i++)EG.push(A(`M${cs[i].r},${cs[i].cy}H${cs[i+1].x}`));
+ EG.push(A(`M${cs[5].r},${cs[5].cy}H1161V${c7.cy}H${c7.r}`)+A(`M${sug.cx},${c7.b}V${sug.y}`));
+ EG.push(H((C[1]+1152)/2,T2+18,`Ons systeem`,`middle`)+B(`M${C[1]},${T2+34}V${T2+26}H1152V${T2+34}`));
+ EG.push(A(`M${ai.r},${ai.cy}H${sug.x}`)+T((ai.r+sug.x)/2,ai.cy-7,`suggesties`,`middle`));
+ EG.push(A(`M${sug.r},${sug.cy}H${tree.x}`)+T((sug.r+tree.x)/2,sug.cy-7,`toont`,`middle`));
+ EG.push(A(`M${sug.x+40},${sug.b}V${chk.y}`)+T(sug.x+32,(sug.b+chk.y)/2+4,`ter controle`,`end`));
+ EG.push(A(`M${tree.cx},${tree.b}V${chk.cy}H${chk.r}`)+T(tree.cx-8,(tree.b+chk.y)/2+4,`met redenering`,`end`));
+ const ofx=of.cx,ofy=of.cy,yrr=B2-14,ycr=ed.b+16;
+ EG.push(A(`M${chk.x},${chk.cy}H${ofx+16}`)+T((chk.x+ofx+16)/2,chk.cy-7,`incorrect`,`middle`)+OF(ofx,ofy)+A(`M${ofx},${ofy+16}V${ed.y}`));
+ EG.push(A(`M${ofx},${ofy-16}V${yrr}H${ai.r-64}V${ai.b}`)+T(ai.r-56,yrr-6,`(rerun analyse)`));
+ EG.push(A(`M${chk.x+60},${chk.b}V${ycr}H${eis.cx}V${eis.b}`)+T(chk.x+68,chk.b+16,`correct`));
+ EG.push(P(`M${ed.x},${ed.cy}H${eis.cx}`)+J(eis.cx,ed.cy)+T(eis.cx-8,ed.cy+4,`aangepaste eis`,`end`));
+ EG.push(A(`M${eis.x},${eis.cy}H${pve.r}`)+T((eis.x+pve.r)/2,eis.cy-7,`samen`,`middle`));
+ /* bouwtijd chain */
+ const h1t=`WET-pijplijn · bouwtijd: van openbare bron naar goedgekeurde regel`,h1w=syTW(h1t,`600 13px ${SYF}`);
+ DEC.push(NB(26,yh-4,1)+H(44,yh,h1t)+PILL(44+h1w+20,yh-4)+T(44+h1w+68,yh,`na de hackathon`)+B(`M16,${yh+12}H1152`));
+ EG.push(A(`M${b1.r},${b1.cy}H${b2.x}`)+A(`M${b2.r},${b2.cy}H${b3.x-6}V${b3.cy}H${b3.x}`)+A(`M${b3.r},${b3.cy}H${b4.x}`)+A(`M${b4.r},${b4.cy}H${b5.x}`)
+  +A(`M${b5.r},${b5.cy}H${b6.x-6}V${b6.cy}H${b6.x}`)+A(`M${b6.r},${b6.cy}H${b7.x-6}V${b7.cy}H${b7.x}`));
+ EG.push(A(`M${b7.r},${b7.cy}H1161V${yr}H8V${wet.cy}H${wet.x}`)+T(584,yr-7,`goedgekeurde regelset vN gaat naar WET (boven)`,`middle`)+T(16,yr-7,`regelset vN`));
+ /* part spines and captions */
+ N.filter(n=>n.kind===`st`&&SY.open.has(n.k)).forEach(n=>{const ps=N.filter(p=>p.sid===n.k);if(!ps.length)return;const sx=n.x+5;
+  EG.push(P(`M${sx},${n.b}V${ps[ps.length-1].cy}`)+ps.map(p=>P(`M${sx},${p.cy}H${p.x}`)).join(''))});
+ CAPS.forEach(c=>{EG.push(B(`M${c.x},${c.y}V${c.y+8}H${c.r}V${c.y}`)+c.cap.map((t,j)=>T(c.cx,c.y+24+j*16,t,`middle`)).join(''))});
+ PN.forEach(p=>EG.push(P(`M${p.from.x+20},${p.from.y+p.from.h}V${p.y}`,`cn`)));
+ return {W,H:Ht,N,PN,BG,EG,DEC,chips:{ai:[[8,`c`],[78,`m`]],sug:[[-54,`m`]],check:[[-54,`m`]]},badge:{wet:1,ai:2}};
+}
+/* ---------- phone layout: lanes become stacked labelled sections ---------- */
+function syLayP(){
+ const W=460,N=[],PN=[],BG=[],EG=[],DEC=[],R={},CAPS=[];
+ const K=syKit(`p`),{P,A,B,T,H,J,NB,PILL,OF,DOT}=K;
+ const add=n=>{N.push(n);R[n.k]=n;return n};
+ const L={x0:12,x1:448,pw:436};
+ const sk=(k,x,w,h,o)=>add(Object.assign({k,kind:`sk`,x,w,h},o||{}));
+ const st=(id,x,w)=>add({k:id,kind:`st`,x,w,h:60});
+ const pt=(n,j,p)=>add({k:`${n.k}.${j}`,kind:`pt`,sid:n.k,j,x:n.x+12,w:n.w-12,h:syPH(p[0].length)});
+ const secs=[];const sec=(li,a,b)=>secs.push([li,a,b]);
+ let y=0;
+ DEC.push(H(8,18,`Classificaties: functie en wet`)+B(`M8,26H210`));
+ /* inkoper */
+ let a=34;y=a+30;
+ const seal=sk(`seal`,20,118,44),func=sk(`func`,158,118,44);
+ y=syRows([{items:[seal,func],after:44,gap:8}],y,L,PN);sec(0,a,y);
+ /* scripts: WET */
+ a=y+4;y=a+30;
+ const wet=sk(`wet`,292,160,48,{below:42});
+ y=syRows([{items:[wet],gap:14}],y,L,PN);y=Math.max(y,wet.y+wet.h+52);sec(1,a,y);
+ /* greenpt: AI */
+ a=y+4;y=a+46;
+ const ai=sk(`ai`,20,256,76);
+ y=syRows([{items:[ai],after:34,gap:10}],y,L,PN);sec(2,a,y);
+ /* scripts: per aanbesteding steps 1-6 + c7, with the WET groups next to their step */
+ a=y+4;y=a+30;
+ const hy=y+8;y+=58;
+ const cs=WP2.slice(0,6).map(s=>st(s.id,20,256)),grp={c3:`floor`,c5:`prop`,c6:`spec`},gn={};
+ const rows=[];
+ cs.forEach((c,i)=>{const g=grp[c.k]?gn[c.k]=sk(grp[c.k],292,160,grp[c.k]===`spec`?56:44):null;
+  rows.push({items:[c,g],gap:14});syPartRows([c],pt,1).forEach(r=>{r.items.forEach(it=>{if(it&&it.cap)CAPS.push(it)});rows.push(r)});rows.push({items:[{h:20,x:0,w:0}],gap:0})});
+ const c7=st(`c7`,20,300);rows.push({items:[c7],gap:14});
+ y=syRows(rows,y,L,PN);sec(1,a,y);
+ /* greenpt: suggesties, redeneerboom */
+ a=y+4;y=a+46;
+ const sug=sk(`sug`,20,256,56),tree=sk(`tree`,316,136,44);
+ y=syRows([{items:[sug,tree],mid:1,after:34,gap:10}],y,L,PN);sec(2,a,y);
+ /* mens beslist */
+ a=y+4;y=a+34;
+ const chk=sk(`check`,20,256,56),of={x:44,w:32,h:32},eis=sk(`eisen`,300,152,52),ed=sk(`edit`,20,180,52),pve=sk(`pve`,316,120,80);
+ y=syRows([{items:[chk],after:28,gap:20},{items:[of,eis],mid:1,gap:22},{items:[ed],gap:16},{items:[pve],gap:14}],y,L,PN);sec(3,a,y);
+ /* bouwtijd */
+ const yh=y+34;
+ DEC.push(NB(18,yh-4,1)+H(34,yh,`WET-pijplijn · bouwtijd:`)+T(34,yh+18,`van openbare bron naar goedgekeurde regel`)+PILL(34,yh+38)+T(82,yh+42,`na de hackathon`)+B(`M8,${yh+54}H452`));
+ y=yh+62;
+ const chain=[[3,[`b1`,`b2`]],[1,[`b3`,`b4`,`b5`]],[2,[`b6`]],[3,[`b7`]]],bs=[];
+ chain.forEach(([li,ids])=>{a=y+4;y=a+(li===2?46:34);const rs=[];
+  ids.forEach(id=>{const n=st(id,20,420);bs.push(n);rs.push({items:[n],gap:14});syPartRows([n],pt).forEach(r=>rs.push(r));rs.push({items:[{h:20,x:0,w:0,spacer:1}],gap:0})});
+  rs.pop();y=syRows(rs,y,L,PN)+4;sec(li,a,y)});
+ const yg=y+22;const Ht=yg+16;
+ N.forEach(syR);[of,...CAPS].forEach(syR);
+ secs.forEach(([li,a1,b1])=>{const ln=SYLANE[li],ty=a1+18;let s=`<rect class="ln ln-${ln.c}" x="0" y="${a1}" width="${W}" height="${b1-a1}" rx="10"/>`;
+  s+=li===2?DOT(`c`,14,ty-4)+DOT(`m`,25,ty-4):DOT(ln.c,14,ty-4);const tx=li===2?36:24;s+=`<text class="ln-t" x="${tx}" y="${ty}">${E(ln.t2?ln.t+' '+ln.t2:ln.t)}</text>`+(ln.u?`<text class="ln-u" x="${tx}" y="${ty+15}">${E(ln.u)}</text>`:'');BG.push(s)});
+ /* edges */
+ const xj=284,ym=seal.b+12;
+ EG.push(P(`M${seal.cx},${seal.b}V${ym}H${xj}`)+P(`M${func.cx},${func.b}V${ym}`)+T((seal.x+func.r)/2,ym+18,`Inkoper levert`,`middle`));
+ EG.push(P(`M${xj},${ym}V${wet.cy}`)+P(`M${wet.x},${wet.cy}H${xj}`)+J(xj,wet.cy)+A(`M${xj},${wet.cy}V${ai.cy}H${ai.r}`));
+ EG.push(B(`M${wet.x},${wet.b+10}V${wet.b+18}H${wet.r}V${wet.b+10}`)+T(wet.cx,wet.b+36,`Ons systeem levert`,`middle`));
+ EG.push(H(452,ai.y-24,`Ons systeem`,`end`));
+ EG.push(NB(30,hy-4,2)+H(46,hy,`Uitvergroting van AI + Suggesties`)+T(46,hy+18,`per aanbesteding: SEAL, FUNC en WET`)+T(46,hy+34,`combineren`));
+ const gs=Object.values(gn);
+ EG.push(P(`M${wet.r},${wet.cy}H456V${gs[gs.length-1].y+22}`)+gs.map(g=>P(`M456,${g.y+22}H${g.r}`)).join(''));
+ Object.entries(gn).forEach(([c,g])=>EG.push(A(`M${g.x},${g.y+22}H${R[c].r}`)));
+ const blockEnd=n=>{const ps=N.filter(p=>p.sid===n.k);const cp=CAPS.find(c=>c.sid===n.k);return cp?cp.b:ps.length?ps[ps.length-1].b:n.b};
+ for(let i=0;i<5;i++)EG.push(A(`M${cs[i].x+40},${blockEnd(cs[i])}V${cs[i+1].y}`));
+ EG.push(A(`M${cs[5].x+40},${blockEnd(cs[5])}V${c7.y}`));
+ EG.push(A(`M${c7.x+120},${c7.b}V${sug.y}`)+T(c7.x+128,sug.y-14,`suggesties`));
+ EG.push(A(`M${sug.r},${sug.cy}H${tree.x}`)+T((sug.r+tree.x)/2,sug.cy-7,`toont`,`middle`));
+ EG.push(A(`M${chk.x+120},${sug.b}V${chk.y}`)+T(chk.x+128,chk.y-12,`ter controle`));
+ EG.push(A(`M${tree.cx},${tree.b}V${chk.cy}H${chk.r}`)+T(tree.cx-8,chk.y-10,`met redenering`,`end`));
+ EG.push(A(`M${of.cx},${chk.b}V${of.y}`)+T(of.cx+8,chk.b+18,`incorrect`)+OF(of.cx,of.cy)+A(`M${of.cx},${of.b}V${ed.y}`));
+ EG.push(A(`M${chk.r-30},${chk.b}V${eis.cy}H${eis.x}`)+T(chk.r-22,chk.b+18,`correct`));
+ EG.push(A(`M${ed.r},${ed.cy}H${eis.cx}V${eis.b}`)+T(ed.r+8,ed.cy-7,`aangepaste eis`));
+ EG.push(A(`M${eis.r},${eis.cy}H456V${pve.cy}H${pve.r}`)+T(450,(eis.b+pve.y)/2+8,`samen`,`end`));
+ EG.push(A(`M${of.x},${of.cy}H8V${ai.y+62}H${ai.x}`)+T(14,ai.b+20,`(rerun analyse)`));
+ for(let i=0;i<bs.length-1;i++)EG.push(A(`M${bs[i].cx},${blockEnd(bs[i])}V${bs[i+1].y}`));
+ EG.push(T(W/2,yg,`goedgekeurde regelset vN gaat naar WET (boven)`,`middle`));
+ N.filter(n=>n.kind===`st`&&SY.open.has(n.k)).forEach(n=>{const ps=N.filter(p=>p.sid===n.k);if(!ps.length)return;const sx=n.x+6;
+  EG.push(P(`M${sx},${n.b}V${ps[ps.length-1].cy}`)+ps.map(p=>P(`M${sx},${p.cy}H${p.x}`)).join(''))});
+ CAPS.forEach(c=>{EG.push(B(`M${c.x},${c.y}V${c.y+8}H${c.r}V${c.y}`)+c.cap.map((t,j)=>T(c.cx,c.y+24+j*16,t,`middle`)).join(''))});
+ PN.forEach(p=>EG.push(P(`M${p.from.x+20},${p.from.y+p.from.h}V${p.y}`,`cn`)));
+ return {W,H:Ht,N,PN,BG,EG,DEC,chips:{ai:[[-124,`c`],[-54,`m`]],sug:[[-54,`m`]],check:[[130,`m`]]},badge:{wet:1,ai:2},phone:1};
+}
+/* ---------- node and panel drawing ---------- */
+function syNode(n,o,K){
+ const {w,h}=n,{T,PILL,NB,DOT}=K;let L,cls=`sy-nd`,lab,dots=[],tag=false,inner='',xp=null;
+ if(n.kind===`st`){const s=WPI[n.k];L=[[s.t,`sy-b6`],[rw(s.w),`wp-s`]];lab=`${s.t} (${rw(s.w)})`;dots=whoDots(s.who);tag=s.g===`l`}
+ else if(n.kind===`pt`){const p=WPI[n.sid].k[n.j];L=p[0].map(t=>[t,``]);lab=p[0].join(' ');dots=[...PA[n.sid][n.j]];tag=p[1]===`l`}
+ else{L=((o.phone&&SKLP[n.k])||SKL[n.k]).map(t=>[t,[`seal`,`func`,`wet`].includes(n.k)?`sy-b6`:``]);lab=SYS[n.k].t}
+ if(SYSOUR.includes(n.k))cls+=` our`;if(SYPP.includes(n.k))cls+=` pp`;
+ if(l1Keys(n.k).length)xp=l1On(n.k);
+ const cy=h/2+(n.kind===`pt`?4:n.kind===`st`?3:0),k=L.length;
+ if(n.k===`pve`)inner=o.phone
+  ?`<rect class="sy-ic" x="16" y="12" width="40" height="56" rx="3"/><path class="sy-ic" d="M24,24H48M24,36H48M24,48H48M24,60H40"/><text x="86" y="${cy+4.5}" text-anchor="middle" class="sy-b6">PvE</text>`
+  :`<text x="${w/2}" y="26" text-anchor="middle" class="sy-b6">PvE</text><rect class="sy-ic" x="${w/2-24}" y="38" width="48" height="60" rx="3"/><path class="sy-ic" d="M${w/2-16},52H${w/2+16}M${w/2-16},64H${w/2+16}M${w/2-16},76H${w/2+16}M${w/2-16},88H${w/2+8}"/>`;
+ else inner=L.map(([t,c],i)=>`<text x="${w/2}" y="${(cy+(i-(k-1)/2)*17+4.5).toFixed(1)}" text-anchor="middle"${c?` class="${c}"`:''}>${E(t)}</text>`).join('');
+ const dr=n.kind===`pt`?3:3.5;
+ const dts=dots.map((c,i)=>DOT(c,9+i*10,9,dr)).join('');
+ const open=SY.txt.has(n.k);
+ let s=`<g class="${cls}" data-k="${n.k}" tabindex="0" role="button" aria-expanded="${open}" aria-label="${E(lab+(tag?', later':'')+': uitleg '+(open?'verbergen':'tonen'))}"><rect class="sy-ol" x="-5" y="-5" width="${w+10}" height="${h+10}" rx="12"/><rect class="sy-bx" width="${w}" height="${h}" rx="8"/>${inner}${dts}</g>`;
+ if(tag)s+=PILL(w-46,0);
+ if(o.badge[n.k])s+=NB(w,0,o.badge[n.k]);
+ const ch=o.chips[n.k];if(ch)s+=ch.map(([dx,c])=>{const x=dx<0?w+dx:dx,cw=c===`c`?64:46;return `<g class="gp ${c===`c`?'gc':'gm'}" aria-hidden="true"><rect x="${x}" y="${h+8}" width="${cw}" height="18" rx="9"/><text x="${x+cw/2}" y="${h+20.8}" text-anchor="middle">${c===`c`?'Chat-LLM':'Metis'}</text></g>`}).join('');
+ if(xp!=null){const cx=w-16;s+=`<g class="sy-x" data-x="${n.k}" tabindex="0" role="button" aria-expanded="${xp}" aria-label="${E((xp?'Onderdelen verbergen: ':'Onderdelen tonen: ')+lab)}"><rect class="hit" x="${cx-13}" y="${h-13}" width="26" height="26"/><circle class="rg" cx="${cx}" cy="${h}" r="12"/><circle class="v" cx="${cx}" cy="${h}" r="8.5"/><path class="gl" d="M${cx-4},${h}H${cx+4}${xp?'':`M${cx},${h-4}V${h+4}`}"/></g>`}
+ return `<g class="nw" data-k="${n.k}" data-t="${n.x},${n.y}" style="transform:translate(${n.x}px,${n.y}px)">${s}</g>`;
+}
+function syPanel(p){return `<g class="nw pnl" data-k="p:${p.k}" data-t="${p.x},${p.y}" style="transform:translate(${p.x}px,${p.y}px)"><foreignObject width="${p.w}" height="${p.h}"><div xmlns="http://www.w3.org/1999/xhtml" class="sy-tx" style="width:${p.w}px">${syTxt(p.k)}</div></foreignObject></g>`}
+function sySVG(kind){
+ const o=kind===`l`?syLayL():syLayP(),K=syKit(kind);
+ const defs=`<defs><marker id="ah-${kind}" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="sy-ah" d="M0,0.5L8,4L0,7.5z"/></marker></defs>`;
+ return `<svg class="sy sy-${kind}" viewBox="0 0 ${o.W} ${Math.ceil(o.H)}" role="group" aria-label="${E(SYSCAP)}">${defs}<g class="bg">${o.BG.join('')}</g><g class="eg">${o.DEC.join('')}${o.EG.join('')}</g>${o.N.map(n=>syNode(n,o,K)).join('')}${o.PN.map(syPanel).join('')}</svg>`;
+}
+/* render both svgs; keep the anchor (the clicked control) at the same place on screen */
+function syRender(anchor){
+ const fig=$(`#sy-fig`),box=$(`#sy-svgs`),vis=mobile.matches?`p`:`l`,anim=SY.anim&&!reduce.matches;
+ const ae=document.activeElement,focusSel=ae&&box.contains(ae)?(ae.dataset.x!=null?`.sy-x[data-x="${ae.dataset.x}"]`:ae.dataset.k!=null&&ae.classList.contains(`sy-nd`)?`.sy-nd[data-k="${ae.dataset.k}"]`:null):null;
+ const aEl=anchor?$(`svg.sy-${vis} ${anchor}`,box):null,aTop=aEl?aEl.getBoundingClientRect().top:null;
+ const moved=[];
+ [`l`,`p`].forEach(kind=>{
+  const old=$(`svg.sy-${kind}`,box),prev={};
+  if(old)$$(`.nw`,old).forEach(g=>prev[g.dataset.k]=g.dataset.t);
+  const t=document.createElement(`div`);t.innerHTML=sySVG(kind);const s=t.firstElementChild;
+  if(old)old.replaceWith(s);else box.append(s);
+  if(anim&&old&&kind===vis){s.classList.add(`anim`);$(`.eg`,s).classList.add(`fade`);
+   $$(`.nw`,s).forEach(g=>{const p=prev[g.dataset.k];if(!p)g.classList.add(`fade`);else if(p!==g.dataset.t)moved.push([g,p])})}
+ });
+ if(aTop!=null){const n=$(`svg.sy-${vis} ${anchor}`,box);if(n){const d=n.getBoundingClientRect().top-aTop;if(Math.abs(d)>0.5)window.scrollBy(0,d)}}
+ const anchorNw=aEl?($(`svg.sy-${vis} ${anchor}`,box)||{}).closest?.(`.nw`):null;
+ if(moved.length){moved.forEach(([g,p])=>{if(g===anchorNw)return;const [x,y]=p.split(',');g.style.transition=`none`;g.style.transform=`translate(${x}px,${y}px)`});
+  box.getBoundingClientRect();
+  let done=false;const fin=()=>{if(done)return;done=true;moved.forEach(([g])=>{if(g===anchorNw)return;const [x,y]=g.dataset.t.split(',');g.style.transition=``;g.style.transform=`translate(${x}px,${y}px)`})};
+  requestAnimationFrame(fin);setTimeout(fin,80)}
+ if(focusSel){const el=$(`svg.sy-${vis} ${focusSel}`,box);if(el)el.focus({preventScroll:true})}
+ const allL1=SYSTAGES.every(k=>SY.open.has(k)),allT=syAllKeys().every(k=>SY.txt.has(k));
+ const b1=$(`#sy-all`),b2=$(`#sy-txt`);
+ b1.textContent=allL1?`Alles inklappen`:`Alles uitklappen`;b1.setAttribute(`aria-pressed`,allL1);
+ b2.textContent=allT?`Alle teksten verbergen`:`Alle teksten tonen`;b2.setAttribute(`aria-pressed`,allT);
 }
 function viewSystem(){
  const root=$('#v-system');
- root.innerHTML=`<div class="vh"><h2>Our system</h2><p>The team's design from the 9 Dec sketch, with the WET branch worked out below it. Band 1 shows how WET is built from public sources; band 2 shows how SEAL, FUNC and WET combine per tender. Pick a box to see what it does. "From the sketch" is the team's own words; "Proposal" is not decided yet. In the bands, a "later" tag marks what comes after the hackathon; everything else is what we aim to show on Thursday 10 Dec.</p></div>
-<div class="stack"><figure class="card sysf" id="sy-fig"><div class="gtog"><span class="lb" id="lb-g">GreenPT tonen</span><div class="seg-c" role="group" aria-labelledby="lb-g" id="c-g"><button type="button" data-v="0" aria-pressed="true">Uit</button><button type="button" data-v="1" aria-pressed="false">Aan</button></div><p class="glg">${E(`Chat-LLM: vindt extra kandidaten en schrijft de uitleg · Metis: geeft kansen op ja/nee- en meerkeuzevragen, beslist nooit. Niet over SEAL, niet over de selectie; het zoekt niets op en schrijft geen tekst.`)}</p></div>${sysSVG(`l`)}${sysSVG(`p`)}<figcaption>${E(SYSCAP)}</figcaption></figure><div class="card" id="sy-card" aria-live="polite"></div><div class="card" id="wp-sum">${wpSum()}</div></div>`;
+ root.innerHTML=`<div class="vh"><h2>Our system</h2><p>The team's design from the 9 Dec sketch as one swimlane chart: each lane shows who acts (the inkoper, public sources and scripts, GreenPT, or a person who decides). The top lanes run per aanbesteding; the bottom lanes show how WET is built. ⊕ unfolds a step into its parts, and clicking any box unfolds its explanation right there in the chart. "From the sketch" is the team's own words; "Proposal" is not decided yet. A "later" tag marks what comes after the hackathon; everything else is what we aim to show on Thursday 10 Dec.</p></div>
+<div class="stack"><figure class="card sysf" id="sy-fig"><div class="gtog"><span class="lb" id="lb-g">GreenPT tonen</span><div class="seg-c" role="group" aria-labelledby="lb-g" id="c-g"><button type="button" data-v="0" aria-pressed="true">Uit</button><button type="button" data-v="1" aria-pressed="false">Aan</button></div><span class="sp"></span><button type="button" class="btn" id="sy-all" aria-pressed="false">Alles uitklappen</button><button type="button" class="btn" id="sy-txt" aria-pressed="false">Alle teksten tonen</button><p class="glg">${E(`Chat-LLM: vindt extra kandidaten en schrijft de uitleg · Metis: geeft kansen op ja/nee- en meerkeuzevragen, beslist nooit. Niet over SEAL, niet over de selectie; het zoekt niets op en schrijft geen tekst.`)}</p></div>
+<div class="lgd" aria-label="Legenda"><span><i class="s"></i>Script, regel of open-source tool</span><span><i class="c"></i>GreenPT: Chat-LLM of embedding</span><span><i class="m"></i>Metis: signaal, beslist nooit</span><span><i class="p"></i>Mens (inkoper, team / jurist, ambtenaar)</span><span><i class="bx"></i>Dikke rand: mens levert of beslist</span><span><i class="ou"></i>Blauw vak: ons systeem (schets)</span><span><span class="lt">later</span>na de hackathon</span><span><i class="x"></i>onderdelen tonen · klik een vak voor uitleg</span></div>
+<div id="sy-svgs"></div><figcaption>${E(SYSCAP)}</figcaption></figure><div class="card" id="wp-sum">${wpSum()}</div></div>`;
  $('#c-g').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#sy-fig').classList.toggle('g-on',b.dataset.v===`1`);$$('#c-g button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ const act=t=>{
+  const x=t.closest('.sy-x');if(x){l1Toggle(x.dataset.x);syRender(`.sy-x[data-x="${x.dataset.x}"]`);return true}
+  const g=t.closest('.sy-nd');if(g){const k=g.dataset.k;SY.txt.has(k)?SY.txt.delete(k):SY.txt.add(k);syRender(`.sy-nd[data-k="${k}"]`);return true}
+  return false};
  root.addEventListener('click',e=>{
-  const g=e.target.closest('.sy-nd');if(g){selSys(g.dataset.n,g.dataset.c,true);return}
-  const bk=e.target.closest('.wp-back');if(bk){e.preventDefault();const n=sysVisNode();if(n){n.scrollIntoView({block:'center',behavior:reduce.matches?'auto':'smooth'});n.focus({preventScroll:true})}return}
-  const go=e.target.closest('.wp-go');if(go){e.preventDefault();selSys(go.dataset.k,null,false);const n=sysVisNode();if(n){n.scrollIntoView({block:'center',behavior:reduce.matches?'auto':'smooth'});n.focus({preventScroll:true})}}
+  if(e.target.closest('#sy-svgs')){act(e.target);return}
+  if(e.target.closest('#sy-all')){const all=SYSTAGES.every(k=>SY.open.has(k));SYSTAGES.forEach(k=>all?SY.open.delete(k):SY.open.add(k));syRender(`#sy-none`);return}
+  if(e.target.closest('#sy-txt')){const ks=syAllKeys(),all=ks.every(k=>SY.txt.has(k));ks.forEach(k=>all?SY.txt.delete(k):SY.txt.add(k));syRender(`#sy-none`)}
  });
- root.addEventListener('keydown',e=>{const g=e.target.closest('.sy-nd');if(g&&(e.key===`Enter`||e.key===` `)){e.preventDefault();selSys(g.dataset.n,g.dataset.c,true)}});
- selSys(`ai`);
+ root.addEventListener('keydown',e=>{if((e.key===`Enter`||e.key===` `)&&e.target.closest('#sy-svgs')&&(e.target.closest('.sy-x')||e.target.closest('.sy-nd'))){e.preventDefault();act(e.target)}});
+ syRender();SY.anim=true;
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const k in syTH)delete syTH[k];const a=SY.anim;SY.anim=false;syRender();SY.anim=a});
+ let wasM=mobile.matches;mobile.addEventListener?.('change',()=>{if(mobile.matches!==wasM){wasM=mobile.matches;const a=SY.anim;SY.anim=false;syRender();SY.anim=a}});
 }
 
 /* ---------- view: redeneerboom ---------- */
