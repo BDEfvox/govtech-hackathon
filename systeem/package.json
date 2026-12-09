@@ -14,7 +14,8 @@
     "bouw:bronnen": "node scripts/bouw-bronnen.mjs",
     "bouw:catalogus": "node scripts/bouw-catalogus.mjs",
     "bouw:worker": "node scripts/bouw-worker.mjs",
-    "deploy": "node scripts/bouw-worker.mjs && npx wrangler@4 deploy"
+    "deploy": "node scripts/bouw-worker.mjs --zonder-site && npx wrangler@4 deploy",
+    "deploy:met-site": "node scripts/bouw-worker.mjs && npx wrangler@4 deploy"
   },
   "license": "MIT"
 }
