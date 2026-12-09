@@ -46,3 +46,7 @@ CS.documentinvoer.bevestig(voorstel, ids?, tenderId?) // alleen de door de gebru
 - Als de K x D-matrix klaar is, vervang dan alleen `voorstel(state)` in `js/niveau.js`. Nu rekent die met `kalibratieInvoer` en `CS.sealformule.bereken`.
 - Houd de uitvoer gelijk: `{ niveau, bron, redenen, ... }`; `gegevensHoogste` blijft de gegevensklasse leveren.
 - De rest van de site hoeft dan niet te veranderen.
+
+## Verantwoordingsregister (bonus C6)
+
+`js/register.js` legt per tender één keer vast: het profielbesluit (SEAL-niveau, voorstel, onderbouwing), de gekozen eisen als maatregelen (met bron), elke +/− bij het Kantoor als uitzondering en elke weggehaalde eis als restrisico (geaccepteerd zodra het Kantoor goedkeurt). Uit dat ene register volgen overzichten voor de bestuursrapportage, Cbw/NIS2, Wwke, Rijkscloudbeleid en AVG; elk overzicht verwijst naar records, er wordt niets opnieuw ingevoerd. De indeling per wet gaat met vaste trefwoorden op de bron van de eis, zonder LLM. Of een wet voor de organisatie geldt beoordeelt de jurist. Knop "Verantwoordingsregister" bij de downloads; het register telt tenders op in de browser (localStorage). Tests: `node tests/test_register.js`.
