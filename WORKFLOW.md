@@ -27,13 +27,13 @@ flowchart TD
     P -->|reden: tenderspecifiek<br/>of fout in het systeem| K[Kantoor<br/>centrale juristeninstantie]
     K -->|goedgekeurde of nieuwe SMART-eisen| DB
     W[Elke ochtend: nieuwe wetten,<br/>AMvB's, jurisprudentie] --> K
-    P --> V[Bewerken mag altijd;<br/>printen pas na akkoord Kantoor]
+    P --> V[Printen / definitief:<br/>altijd zodra elke eis rechtmatig is]
 ```
 
 ## Stappen
 
 1. **Productvraag.** Een ambtenaar wil iets inkopen en opent de site.
-2. **Tender beschrijven.** De ambtenaar geeft aan waarvoor de tender is: de categorie (een van de tendersoorten) en de tenderspecifieke context.
+2. **Tender beschrijven.** De ambtenaar geeft aan waarvoor de tender is: de categorie (een van de tendersoorten) en de tenderspecifieke context. De ambtenaar geeft ook de richtlijnen; die worden daarna omgezet in goedgekeurde SMART-eisen uit de database.
 3. **Drie invoerstromen.** Uit de tender volgen:
    - de **richtlijnen** die voor deze tender gelden;
    - de **gegevens** die een rol spelen, ingedeeld in D1–D4;
@@ -41,24 +41,18 @@ flowchart TD
 4. **Matrix → SEAL.** Onze eigen matrix combineert K en D tot een SEAL-niveau (0–4). De matrix is afgeleid van het classificatiemodel; definities en matrix staan in het aparte matrixdocument.
 5. **SMART-eisen.** De site haalt uit de database de goedgekeurde SMART-eisen die bij de richtlijnen en het SEAL-niveau horen. Brede richtlijnen worden zo concrete, toetsbare eisen. **Spreken een SEAL-eis en een functionele eis elkaar tegen (lijnrecht tegenover elkaar), dan wint altijd de SEAL-eis.**
 6. **Sjabloon.** De eisen komen in een contractsjabloon.
-7. **Aanpassen met reden.** De ambtenaar (samen met de jurist van de eigen organisatie) mag eisen toevoegen (+) of weghalen (−). Bij elke wijziging geeft hij aan of die **tenderspecifiek** is, of een **fout in het systeem** (dan moet het overal anders).
-8. **Naar het Kantoor.** Elke + en − gaat met reden naar het Kantoor ter goedkeuring. Het Kantoor beslist of de wijziging alleen voor deze tender geldt of in de database voor iedereen komt.
+7. **Aanpassen met reden.** Ambtenaren en juristen kunnen een eis toevoegen (+) of weghalen (−), altijd met een reden: **tenderspecifiek** of **fout in het systeem** (dan moet het overal anders).
+8. **Naar het Kantoor.** Het Kantoor beoordeelt eisen op rechtmatigheid en beslist of een wijziging in de database voor iedereen komt.
+9. **Printen / definitief maken.** Kan altijd zodra elke eis rechtmatig is. Dit hoeft niet elke keer langs het Kantoor.
 
 ## Het Kantoor
 
-- Een **nieuwe, centrale instantie** van juristen.
-- Kijkt **elke ochtend** naar nieuwe wetten, AMvB's, wetswijzigingen en jurisprudentie.
-- Vervangt verouderde of onrechtmatige eisen door rechtmatige, nieuwe SMART-eisen die de richtlijnen weer waarmaken. Die gaan via de database terug naar de site.
-- Beoordeelt elke + en − van ambtenaren.
-- Is de **bottleneck**: daarom moet de ambtenaar intussen door kunnen werken (zie hieronder).
-- Technische basis voor de dagelijkse bronnencheck: *Wetwacht* (draft PR 14). Wetwacht stelt wijzigingen alleen voor; een jurist keurt elke wijziging goed of af.
+- Kantoor: centrale juristeninstantie, beoordeelt eisen op rechtmatigheid.
+- Kijkt elke ochtend naar nieuwe wetten, AMvB's, wetswijzigingen en jurisprudentie. Technische basis: *Wetwacht* (draft PR 14); Wetwacht stelt alleen voor, een jurist beslist.
 
-## Regel tijdens wachten op het Kantoor
+## Printen / definitief maken
 
-- De ambtenaar **mag alles doen**: eisen toevoegen, weghalen en bewerken.
-- De ambtenaar **mag het sjabloon nog niet printen of definitief maken** zolang het Kantoor niet akkoord is.
-- Op de site staat bij elke betreffende eis zichtbaar: *"Deze eis is nog onderhevig aan wijziging door het Kantoor."*
-- Ook eisen die het Kantoor nog niet heeft bijgewerkt na nieuwe wetgeving krijgen deze melding (rechtmatigheid).
+- Kan altijd zodra elke eis rechtmatig is; hoeft niet elke keer langs het Kantoor.
 
 ## Doel in een crisis: bondgenoten
 
