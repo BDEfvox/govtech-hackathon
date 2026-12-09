@@ -74,7 +74,7 @@ D1 geeft het laagste niveau voor het gegevensdeel. Het SEAL-niveau is dan alleen
 
 Regel: de hoogste van de twee assen telt. D4 geeft altijd een harde eis 4.
 
-**Open beslissing K4:** harde eis 4, of eis 3 met streefniveau 4 (zoals nu). Aanbeveling: eis 3 met streef 4 als gunningscriterium. Geen aanbieder haalt SEAL 4 nu aantoonbaar; een harde 4 geeft bij K4-tenders nul inschrijvingen. Met streef 4 als gunningscriterium beloon je wie het wel haalt, ook via een combinatie of consortium. Dat stimuleert de EU-markt, wat de kern van ons verhaal is.
+**Besluit K4 (Octavian, 9 dec 22:27):** eis 3 met streefniveau 4 als gunningscriterium. Geen aanbieder haalt SEAL 4 nu aantoonbaar; een harde 4 geeft bij K4-tenders nul inschrijvingen. Met streef 4 als gunningscriterium beloon je wie het wel haalt, ook via een combinatie of consortium. Dat stimuleert de EU-markt, wat de kern van ons verhaal is.
 
 ## 5. Wat na de cel nog bovenop komt
 
@@ -91,7 +91,7 @@ Regel: de hoogste van de twee assen telt. D4 geeft altijd een harde eis 4.
 
 ## 7. Wat nog moet
 
-- Octavian: K-tabel, D-tabel en de beslissing over K4 bevestigen.
+- Octavian: K-tabel en D-tabel bevestigen. (K4 is besloten: eis 3, streef 4.)
 - Daarna in code: `tijd` in `bereken.py` laten volgen uit de B-score (5→4, 4→3, 3→2, 2→1, 1→0), stap 0 als grens, D uit de V-antwoorden; tests en kalibratie opnieuw.
 - Front-end: de toets noemt gegevenssets ook D1, D2. Op de site die sets "gegevensset 1, 2" noemen, zodat D1-D4 alleen onze gevoeligheidsklasse is.
 - Jurist laten toetsen.
