@@ -52,6 +52,18 @@
   /* ---- archief: complete tenders per organisatie ---- */
   function kloon(x) { return JSON.parse(JSON.stringify(x)); }
   function nieuwId() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  // Titel van een bewaarde tender: tendersoort plus datum, met de eigen naam erachter als die is ingevuld.
+  // Zonder bekende tendersoort blijft het de eigen naam (of 'Zonder naam'), zoals bij oudere bewaarde items.
+  function archiefTitel(state, datum) {
+    var a = (state && state.aankoop) || {};
+    var naam = ((a.naam || '') + '').trim();
+    var label = '';
+    ((CS.tendersoorten) || []).forEach(function (t) { if (t && t.id === a.tender) label = t.label || ''; });
+    if (!label) return naam || 'Zonder naam';
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datum || '');
+    var tekst = label + ' ' + (m ? m[3] + '-' + m[2] + '-' + m[1] : (datum || ''));
+    return naam && naam !== label ? tekst + ' - ' + naam : tekst;
+  }
   function bewaarTender(state) {
     try {
       var org = ((state && state.aankoop && state.aankoop.organisatie) || '').trim();
@@ -67,10 +79,11 @@
           nv.forEach(function (n) { if (sm.perNiveau && sm.perNiveau[n.id] && n.id !== 'uitzoeken') niveaus.push(n.label || n.id); });
         }
       } catch (e1) { /* niveaus zijn een extra */ }
+      var datum = new Date().toISOString().slice(0, 10);
       var item = {
         id: state.tenderId,
-        titel: ((state.aankoop.naam || '') + '').trim() || 'Zonder naam',
-        datum: new Date().toISOString().slice(0, 10),
+        titel: archiefTitel(state, datum),
+        datum: datum,
         aantal: state.kolommen.length,
         niveaus: niveaus,
         state: kopie
@@ -83,10 +96,13 @@
       return item.id;
     } catch (e) { return null; }
   }
-  function tenders(org) {
+  function tenders(org, zoek) {
     try {
       if (!org || !String(org).trim()) return [];
-      return lees(org).tenders.map(function (t) {
+      var q = norm(zoek);
+      return lees(org).tenders.filter(function (t) {
+        return !q || norm(t.titel + ' ' + t.datum + ' ' + (t.niveaus || []).join(' ')).indexOf(q) >= 0;
+      }).map(function (t) {
         return { id: t.id, titel: t.titel, datum: t.datum, aantal: t.aantal, niveaus: t.niveaus || [] };
       });
     } catch (e) { return []; }
@@ -105,6 +121,43 @@
       schrijf(org, d);
       return true;
     } catch (e) { return false; }
+  }
+
+  function kopieerTender(org, id) {
+    try {
+      var d = lees(org), bron = null;
+      d.tenders.forEach(function (t) { if (t.id === id) bron = t; });
+      if (!bron) return null;
+      var nieuw = kloon(bron);
+      nieuw.id = nieuwId();
+      nieuw.titel = 'Kopie van ' + bron.titel;
+      nieuw.datum = new Date().toISOString().slice(0, 10);
+      nieuw.state.tenderId = nieuw.id;
+      if (nieuw.state.aankoop) { var nm = ((nieuw.state.aankoop.naam || '') + '').trim(); nieuw.state.aankoop.naam = nm ? 'Kopie van ' + nm : 'Kopie'; }
+      d.tenders.unshift(nieuw);
+      schrijf(org, d);
+      return nieuw.id;
+    } catch (e) { return null; }
+  }
+  function exporteerTenders(org) {
+    return JSON.stringify({ soort: 'cs-archief', versie: 1, organisatie: String(org || ''), tenders: lees(org).tenders }, null, 2);
+  }
+  function importeerTenders(tekst) {
+    try {
+      var j = JSON.parse(tekst);
+      if (!j || typeof j !== 'object' || j.soort !== 'cs-archief' || typeof j.organisatie !== 'string' || !j.organisatie.trim() || !Array.isArray(j.tenders)) return { ok: false, aantal: 0 };
+      var d = lees(j.organisatie), n = 0;
+      j.tenders.forEach(function (t) {
+        if (!t || typeof t.id !== 'string' || !t.id || typeof t.titel !== 'string' || !t.state || typeof t.state !== 'object' || Array.isArray(t.state)) return;
+        var item = { id: t.id, titel: t.titel, datum: typeof t.datum === 'string' ? t.datum : '', aantal: Number(t.aantal) || 0, niveaus: Array.isArray(t.niveaus) ? t.niveaus.filter(function (x) { return typeof x === 'string'; }) : [], state: t.state };
+        var i = -1;
+        d.tenders.forEach(function (x, k) { if (x.id === item.id) i = k; });
+        if (i >= 0) d.tenders[i] = item; else d.tenders.push(item);
+        n++;
+      });
+      schrijf(j.organisatie, d);
+      return { ok: true, organisatie: j.organisatie, aantal: n };
+    } catch (e) { return { ok: false, aantal: 0 }; }
   }
 
   function voorstel(org, kolomnaam) {
@@ -146,5 +199,5 @@
     } catch (e) { return { ok: false, aantal: 0 }; }
   }
 
-  CS.geheugen = { bewaar: bewaar, voorstel: voorstel, bewaarTender: bewaarTender, tenders: tenders, laadTender: laadTender, verwijderTender: verwijderTender, lijst: lijst, exporteer: exporteer, importeer: importeer, norm: norm };
+  CS.geheugen = { bewaar: bewaar, voorstel: voorstel, bewaarTender: bewaarTender, tenders: tenders, laadTender: laadTender, verwijderTender: verwijderTender, kopieerTender: kopieerTender, exporteerTenders: exporteerTenders, importeerTenders: importeerTenders, lijst: lijst, exporteer: exporteer, importeer: importeer, norm: norm };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

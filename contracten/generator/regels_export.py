@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Schrijft de eisenbibliotheek als losse configuratie (regels/eisen.yaml). Geen logica, alleen data."""
 import yaml
+import vorm as V
 
 
 def schrijf_eisen(pad, artikelen, bijlagen, koppeling, motivering, peildatum, disclaimer):
@@ -19,7 +20,8 @@ def schrijf_eisen(pad, artikelen, bijlagen, koppeling, motivering, peildatum, di
             reden=x['reden'] if 'reden' in x else x['toelichting'],
             bron=x['bron'], status=x.get('status', 'afgeleid'),
             afvalreden_niveau=k['afvalreden_niveau'], afvalreden_tender=k['afvalreden_tender'] or None,
-            motivering=dict(grondslag=m['grondslag'], feiten=m['feiten'], afweging=m['afweging'], conclusie=m['conclusie']))
+            motivering=dict(grondslag=m['grondslag'], feiten=m['feiten'], afweging=m['afweging'], conclusie=m['conclusie']),
+            **V.vorm_velden(dict(id=x['id'], wettelijk=k['wettelijk'])))
     eisen = [een(a, 'artikel') for a in artikelen] + [een(b, 'bijlage') for b in bijlagen]
     doc = dict(peildatum=peildatum, disclaimer=disclaimer,
                opmerking='Gegenereerd door generator/maak.py uit data.py, tenders.py, markt.py, koppeling.py en motiveringen_*.py. Niet met de hand wijzigen.',
