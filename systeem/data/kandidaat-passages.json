@@ -1,0 +1,1206 @@
+{
+ "vng:G01": [
+  "vng-handreiking-cloud-2026#144",
+  "vng-handreiking-cloud-2026#23",
+  "vng-handreiking-cloud-2026#55",
+  "vng-handreiking-cloud-2026#159",
+  "vng-handreiking-cloud-2026#71"
+ ],
+ "vng:G02": [
+  "vng-handreiking-cloud-2026#145",
+  "vng-handreiking-cloud-2026#140",
+  "vng-handreiking-cloud-2026#56",
+  "vng-handreiking-cloud-2026#55",
+  "vng-handreiking-cloud-2026#202"
+ ],
+ "vng:G03": [
+  "vng-handreiking-cloud-2026#146",
+  "vng-handreiking-cloud-2026#57",
+  "vng-handreiking-cloud-2026#204",
+  "vng-handreiking-cloud-2026#114",
+  "vng-handreiking-cloud-2026#199"
+ ],
+ "vng:G04": [
+  "vng-handreiking-cloud-2026#147",
+  "vng-handreiking-cloud-2026#58",
+  "vng-handreiking-cloud-2026#204",
+  "vng-handreiking-cloud-2026#56",
+  "vng-handreiking-cloud-2026#23"
+ ],
+ "vng:G05": [
+  "vng-handreiking-cloud-2026#148",
+  "vng-handreiking-cloud-2026#59",
+  "vng-handreiking-cloud-2026#143",
+  "vng-handreiking-cloud-2026#42",
+  "vng-handreiking-cloud-2026#135"
+ ],
+ "vng:G06": [
+  "vng-handreiking-cloud-2026#149",
+  "vng-handreiking-cloud-2026#60",
+  "hilversum-esb-leidraad#115",
+  "vng-handreiking-cloud-2026#150",
+  "vng-handreiking-cloud-2026#44"
+ ],
+ "vng:G07": [
+  "vng-handreiking-cloud-2026#150",
+  "vng-handreiking-cloud-2026#61",
+  "vng-handreiking-cloud-2026#96",
+  "vng-handreiking-cloud-2026#25",
+  "vng-handreiking-cloud-2026#204"
+ ],
+ "vng:G08": [
+  "vng-handreiking-cloud-2026#151",
+  "vng-handreiking-cloud-2026#62",
+  "vng-handreiking-cloud-2026#44",
+  "vng-handreiking-cloud-2026#63",
+  "vng-handreiking-cloud-2026#25"
+ ],
+ "vng:G09": [
+  "vng-handreiking-cloud-2026#152",
+  "vng-handreiking-cloud-2026#64",
+  "vng-handreiking-cloud-2026#135",
+  "vng-handreiking-cloud-2026#25",
+  "rijk-cloudbeleid-2026#19"
+ ],
+ "vng:G10": [
+  "vng-handreiking-cloud-2026#153",
+  "vng-handreiking-cloud-2026#65",
+  "vng-handreiking-cloud-2026#125",
+  "vng-handreiking-cloud-2026#25",
+  "vng-handreiking-cloud-2026#145"
+ ],
+ "vng:G11": [
+  "vng-handreiking-cloud-2026#154",
+  "vng-handreiking-cloud-2026#66",
+  "vng-handreiking-cloud-2026#26",
+  "rijk-cloudbeleid-2026#27",
+  "vng-handreiking-cloud-2026#16"
+ ],
+ "vng:G12": [
+  "vng-handreiking-cloud-2026#155",
+  "vng-handreiking-cloud-2026#67",
+  "vng-handreiking-cloud-2026#26",
+  "vng-handreiking-cloud-2026#98",
+  "vng-handreiking-cloud-2026#166"
+ ],
+ "vng:G13": [
+  "vng-handreiking-cloud-2026#156",
+  "vng-handreiking-cloud-2026#68",
+  "vng-handreiking-cloud-2026#150",
+  "vng-handreiking-cloud-2026#61",
+  "hilversum-esb-leidraad#56"
+ ],
+ "vng:G14": [
+  "vng-handreiking-cloud-2026#157",
+  "vng-handreiking-cloud-2026#69",
+  "vng-handreiking-cloud-2026#26",
+  "vng-handreiking-cloud-2026#46",
+  "dh-leidraad#92"
+ ],
+ "vng:G15": [
+  "vng-handreiking-cloud-2026#158",
+  "vng-handreiking-cloud-2026#70",
+  "vng-handreiking-cloud-2026#26",
+  "vng-handreiking-cloud-2026#20",
+  "vng-handreiking-cloud-2026#164"
+ ],
+ "vng:G16": [
+  "vng-handreiking-cloud-2026#159",
+  "vng-handreiking-cloud-2026#71",
+  "vng-handreiking-cloud-2026#26",
+  "vng-handreiking-cloud-2026#144",
+  "vng-handreiking-cloud-2026#58"
+ ],
+ "vng:G17": [
+  "vng-handreiking-cloud-2026#160",
+  "vng-handreiking-cloud-2026#72",
+  "vng-handreiking-cloud-2026#144",
+  "vng-handreiking-cloud-2026#64",
+  "vng-handreiking-cloud-2026#28"
+ ],
+ "vng:G18": [
+  "vng-handreiking-cloud-2026#161",
+  "vng-handreiking-cloud-2026#73",
+  "avg#147",
+  "vng-handreiking-cloud-2026#28",
+  "vng-handreiking-cloud-2026#82"
+ ],
+ "vng:G19": [
+  "vng-handreiking-cloud-2026#162",
+  "vng-handreiking-cloud-2026#74",
+  "hilversum-esb-leidraad#151",
+  "vng-handreiking-cloud-2026#28",
+  "hilversum-esb-leidraad#152"
+ ],
+ "vng:G20": [
+  "vng-handreiking-cloud-2026#75",
+  "vng-handreiking-cloud-2026#163",
+  "vng-handreiking-cloud-2026#28",
+  "vng-handreiking-cloud-2026#94",
+  "vng-handreiking-cloud-2026#176"
+ ],
+ "vng:G21": [
+  "vng-handreiking-cloud-2026#164",
+  "vng-handreiking-cloud-2026#76",
+  "vng-handreiking-cloud-2026#120",
+  "vng-handreiking-cloud-2026#28",
+  "vng-handreiking-cloud-2026#130"
+ ],
+ "vng:G22": [
+  "vng-handreiking-cloud-2026#165",
+  "vng-handreiking-cloud-2026#77",
+  "vng-handreiking-cloud-2026#49",
+  "vng-handreiking-cloud-2026#29",
+  "dh-leidraad#91"
+ ],
+ "vng:G23": [
+  "vng-handreiking-cloud-2026#166",
+  "vng-handreiking-cloud-2026#78",
+  "vng-handreiking-cloud-2026#49",
+  "vng-handreiking-cloud-2026#29",
+  "vng-handreiking-cloud-2026#98"
+ ],
+ "vng:G24": [
+  "vng-handreiking-cloud-2026#167",
+  "vng-handreiking-cloud-2026#79",
+  "dh-edepot#39",
+  "vng-handreiking-cloud-2026#80",
+  "gibit-2025#181"
+ ],
+ "vng:G25": [
+  "vng-handreiking-cloud-2026#168",
+  "vng-handreiking-cloud-2026#80",
+  "vng-handreiking-cloud-2026#49",
+  "vng-handreiking-cloud-2026#29",
+  "vng-handreiking-cloud-2026#134"
+ ],
+ "vng:G26": [
+  "vng-handreiking-cloud-2026#169",
+  "vng-handreiking-cloud-2026#81",
+  "vng-handreiking-cloud-2026#30",
+  "vng-handreiking-cloud-2026#118",
+  "vng-handreiking-cloud-2026#64"
+ ],
+ "vng:G27": [
+  "vng-handreiking-cloud-2026#170",
+  "vng-handreiking-cloud-2026#82",
+  "vng-handreiking-cloud-2026#91",
+  "vng-handreiking-cloud-2026#30",
+  "vng-handreiking-cloud-2026#209"
+ ],
+ "vng:G28": [
+  "vng-handreiking-cloud-2026#171",
+  "vng-handreiking-cloud-2026#83",
+  "vng-handreiking-cloud-2026#30",
+  "vng-handreiking-cloud-2026#86",
+  "vng-handreiking-cloud-2026#52"
+ ],
+ "vng:G29": [
+  "vng-handreiking-cloud-2026#84",
+  "vng-handreiking-cloud-2026#172",
+  "vng-handreiking-cloud-2026#111",
+  "vng-handreiking-cloud-2026#196",
+  "vng-handreiking-cloud-2026#51"
+ ],
+ "vng:G30": [
+  "vng-handreiking-cloud-2026#173",
+  "vng-handreiking-cloud-2026#85",
+  "vng-handreiking-cloud-2026#30",
+  "gids-proportionaliteit#70",
+  "vng-handreiking-cloud-2026#51"
+ ],
+ "vng:G31": [
+  "vng-handreiking-cloud-2026#174",
+  "vng-handreiking-cloud-2026#86",
+  "vng-handreiking-cloud-2026#30",
+  "vng-handreiking-cloud-2026#51",
+  "vng-handreiking-cloud-2026#104"
+ ],
+ "vng:G32": [
+  "vng-handreiking-cloud-2026#175",
+  "vng-handreiking-cloud-2026#88",
+  "vng-handreiking-cloud-2026#31",
+  "dh-leidraad#108",
+  "vng-handreiking-cloud-2026#52"
+ ],
+ "vng:G33": [
+  "vng-handreiking-cloud-2026#176",
+  "vng-handreiking-cloud-2026#31",
+  "vng-handreiking-cloud-2026#122",
+  "vng-handreiking-cloud-2026#94",
+  "vng-handreiking-cloud-2026#177"
+ ],
+ "vng:G34": [
+  "vng-handreiking-cloud-2026#90",
+  "vng-handreiking-cloud-2026#177",
+  "vng-handreiking-cloud-2026#31",
+  "vng-handreiking-cloud-2026#52",
+  "vng-handreiking-cloud-2026#122"
+ ],
+ "vng:G35": [
+  "vng-handreiking-cloud-2026#178",
+  "vng-handreiking-cloud-2026#91",
+  "vng-handreiking-cloud-2026#112",
+  "vng-handreiking-cloud-2026#31",
+  "vng-handreiking-cloud-2026#94"
+ ],
+ "vng:G36": [
+  "vng-handreiking-cloud-2026#179",
+  "vng-handreiking-cloud-2026#135",
+  "vng-handreiking-cloud-2026#92",
+  "vng-handreiking-cloud-2026#56",
+  "gibit-2025#174"
+ ],
+ "vng:G37": [
+  "vng-handreiking-cloud-2026#93",
+  "vng-handreiking-cloud-2026#180",
+  "vng-handreiking-cloud-2026#31",
+  "vng-handreiking-cloud-2026#52",
+  "vng-handreiking-cloud-2026#17"
+ ],
+ "vng:G38": [
+  "vng-handreiking-cloud-2026#94",
+  "vng-handreiking-cloud-2026#181",
+  "vng-handreiking-cloud-2026#209",
+  "vng-handreiking-cloud-2026#91",
+  "vng-handreiking-cloud-2026#178"
+ ],
+ "vng:S01": [
+  "vng-handreiking-cloud-2026#182",
+  "vng-handreiking-cloud-2026#95",
+  "vng-handreiking-cloud-2026#90",
+  "vng-handreiking-cloud-2026#96",
+  "vng-handreiking-cloud-2026#92"
+ ],
+ "vng:S02": [
+  "vng-handreiking-cloud-2026#183",
+  "vng-handreiking-cloud-2026#61",
+  "vng-handreiking-cloud-2026#150",
+  "vng-handreiking-cloud-2026#96",
+  "vng-handreiking-cloud-2026#25"
+ ],
+ "vng:S03": [
+  "vng-handreiking-cloud-2026#184",
+  "vng-handreiking-cloud-2026#98",
+  "vng-handreiking-cloud-2026#57",
+  "vng-handreiking-cloud-2026#146",
+  "vng-handreiking-cloud-2026#204"
+ ],
+ "vng:S04": [
+  "vng-handreiking-cloud-2026#185",
+  "vng-handreiking-cloud-2026#99",
+  "vng-handreiking-cloud-2026#135",
+  "vng-handreiking-cloud-2026#151",
+  "vng-handreiking-cloud-2026#68"
+ ],
+ "vng:S05": [
+  "vng-handreiking-cloud-2026#186",
+  "vng-handreiking-cloud-2026#101",
+  "vng-handreiking-cloud-2026#117",
+  "vng-handreiking-cloud-2026#24",
+  "vng-handreiking-cloud-2026#64"
+ ],
+ "vng:S06": [
+  "vng-handreiking-cloud-2026#187",
+  "dh-leidraad#31",
+  "vng-handreiking-cloud-2026#68",
+  "vng-handreiking-cloud-2026#102",
+  "dh-leidraad#88"
+ ],
+ "vng:S07": [
+  "vng-handreiking-cloud-2026#188",
+  "vng-handreiking-cloud-2026#103",
+  "vng-handreiking-cloud-2026#127",
+  "vng-handreiking-cloud-2026#24",
+  "vng-handreiking-cloud-2026#155"
+ ],
+ "vng:S08": [
+  "vng-handreiking-cloud-2026#189",
+  "vng-handreiking-cloud-2026#97",
+  "vng-handreiking-cloud-2026#122",
+  "vng-handreiking-cloud-2026#25",
+  "vng-handreiking-cloud-2026#127"
+ ],
+ "vng:S09": [
+  "vng-handreiking-cloud-2026#190",
+  "vng-handreiking-cloud-2026#100",
+  "vng-handreiking-cloud-2026#27",
+  "vng-handreiking-cloud-2026#98",
+  "vng-handreiking-cloud-2026#184"
+ ],
+ "vng:S10": [
+  "vng-handreiking-cloud-2026#191",
+  "vng-handreiking-cloud-2026#104",
+  "aanbestedingswet-2012#118",
+  "vng-handreiking-cloud-2026#24",
+  "dh-leidraad#29"
+ ],
+ "vng:P01": [
+  "vng-handreiking-cloud-2026#192",
+  "vng-handreiking-cloud-2026#105",
+  "vng-handreiking-cloud-2026#138",
+  "vng-handreiking-cloud-2026#107",
+  "vng-handreiking-cloud-2026#141"
+ ],
+ "vng:P02": [
+  "vng-handreiking-cloud-2026#193",
+  "vng-handreiking-cloud-2026#106",
+  "vng-handreiking-cloud-2026#25",
+  "vng-handreiking-cloud-2026#151",
+  "vng-handreiking-cloud-2026#62"
+ ],
+ "vng:P03": [
+  "vng-handreiking-cloud-2026#194",
+  "vng-handreiking-cloud-2026#66",
+  "vng-handreiking-cloud-2026#108",
+  "vng-handreiking-cloud-2026#21",
+  "vng-handreiking-cloud-2026#207"
+ ],
+ "vng:P04": [
+  "vng-handreiking-cloud-2026#195",
+  "vng-handreiking-cloud-2026#110",
+  "eu-csf-guidance#20",
+  "vng-handreiking-cloud-2026#78",
+  "eu-csf-2025#20"
+ ],
+ "vng:P05": [
+  "vng-handreiking-cloud-2026#196",
+  "vng-handreiking-cloud-2026#84",
+  "vng-handreiking-cloud-2026#172",
+  "vng-handreiking-cloud-2026#111",
+  "vng-handreiking-cloud-2026#51"
+ ],
+ "vng:P06": [
+  "vng-handreiking-cloud-2026#197",
+  "vng-handreiking-cloud-2026#112",
+  "vng-handreiking-cloud-2026#209",
+  "vng-handreiking-cloud-2026#82",
+  "vng-handreiking-cloud-2026#170"
+ ],
+ "vng:P07": [
+  "vng-handreiking-cloud-2026#109",
+  "vng-handreiking-cloud-2026#198",
+  "vng-handreiking-cloud-2026#80",
+  "vng-handreiking-cloud-2026#211",
+  "vng-handreiking-cloud-2026#106"
+ ],
+ "vng:P08": [
+  "vng-handreiking-cloud-2026#114",
+  "vng-handreiking-cloud-2026#199",
+  "vng-handreiking-cloud-2026#57",
+  "vng-handreiking-cloud-2026#146",
+  "vng-handreiking-cloud-2026#155"
+ ],
+ "vng:P09": [
+  "vng-handreiking-cloud-2026#200",
+  "vng-handreiking-cloud-2026#107",
+  "vng-handreiking-cloud-2026#138",
+  "vng-handreiking-cloud-2026#141",
+  "vng-handreiking-cloud-2026#25"
+ ],
+ "vng:P10": [
+  "vng-handreiking-cloud-2026#113",
+  "vng-handreiking-cloud-2026#201",
+  "vng-handreiking-cloud-2026#176",
+  "vng-handreiking-cloud-2026#94",
+  "vng-handreiking-cloud-2026#31"
+ ],
+ "vng:P11": [
+  "vng-handreiking-cloud-2026#202",
+  "vng-handreiking-cloud-2026#115",
+  "vng-handreiking-cloud-2026#140",
+  "vng-handreiking-cloud-2026#123",
+  "vng-handreiking-cloud-2026#56"
+ ],
+ "sjabloon:voorwerp": [
+  "dh-edepot#8",
+  "aanbestedingswet-2012#25",
+  "aanbestedingswet-2012#26",
+  "gids-proportionaliteit#145",
+  "dh-leidraad#54"
+ ],
+ "sjabloon:rangorde": [
+  "dh-edepot#8",
+  "hilversum-esb-leidraad#139",
+  "dh-edepot#11",
+  "dh-bieb#8",
+  "hilversum-esb-leidraad#66"
+ ],
+ "sjabloon:duur": [
+  "hilversum-esb-leidraad#1",
+  "hilversum-esb-leidraad#21",
+  "dh-edepot#12",
+  "dh-leidraad#27",
+  "dh-bieb#9"
+ ],
+ "sjabloon:voorwaarden": [
+  "hilversum-esb-leidraad#3",
+  "hilversum-esb-leidraad#66",
+  "dh-edepot#58",
+  "arvodi-2025#46",
+  "hilversum-esb-leidraad#75"
+ ],
+ "sjabloon:geen-persoonsgegevens": [
+  "eu-csf-guidance#32",
+  "eu-csf-guidance#8",
+  "dh-edepot#19",
+  "gibit-2025#73",
+  "rijk-cloudbeleid-2026#29"
+ ],
+ "sjabloon:verwerkersrelatie": [
+  "avg#314",
+  "avg#315",
+  "avg#316",
+  "hilversum-esb-leidraad#139",
+  "hilversum-esb-leidraad#67"
+ ],
+ "sjabloon:doelbinding": [
+  "avg#314",
+  "avg#315",
+  "avg#316",
+  "arvodi-2025#14",
+  "gibit-2025#110"
+ ],
+ "sjabloon:geheimhouding": [
+  "gibit-2025#20",
+  "gibit-2025#120",
+  "gibit-2025#121",
+  "gibit-2025#117",
+  "arvodi-2025#13"
+ ],
+ "sjabloon:locatie-1": [
+  "hilversum-esb-leidraad#140",
+  "avg#368",
+  "avg#369",
+  "avg#54",
+  "gibit-2025#140"
+ ],
+ "sjabloon:locatie-2": [
+  "eu-csf-guidance#32",
+  "eu-csf-guidance#8",
+  "gibit-2025#26",
+  "rijk-cloudbeleid-2026#29",
+  "hilversum-esb-leidraad#140"
+ ],
+ "sjabloon:locatie-4": [
+  "eu-csf-guidance#32",
+  "eu-csf-guidance#8",
+  "dh-edepot#50",
+  "data-act#74",
+  "avg#250"
+ ],
+ "sjabloon:beveiliging-0": [
+  "gibit-2025#33",
+  "gibit-2025#166",
+  "gibit-2025#167",
+  "avg#286",
+  "avg#303"
+ ],
+ "sjabloon:beveiliging-1": [
+  "hilversum-esb-leidraad#141",
+  "hilversum-esb-leidraad#143",
+  "avg#327",
+  "bio2-2026#6",
+  "dh-leidraad#90"
+ ],
+ "sjabloon:incidenten": [
+  "hilversum-esb-leidraad#142",
+  "avg#329",
+  "avg#330",
+  "hilversum-esb-leidraad#141",
+  "hilversum-esb-leidraad#35"
+ ],
+ "sjabloon:versleuteling-1": [
+  "avg#327",
+  "avg#328",
+  "bio2-2026#74",
+  "avg#117",
+  "vng-handreiking-cloud-2026#138"
+ ],
+ "sjabloon:versleuteling-2": [
+  "avg#327",
+  "avg#328",
+  "eu-csf-guidance#3",
+  "rijk-cloudbeleid-2026#29",
+  "vng-handreiking-cloud-2026#138"
+ ],
+ "sjabloon:versleuteling-3": [
+  "eu-csf-guidance#32",
+  "eu-csf-guidance#8",
+  "rijk-cloudbeleid-2026#29",
+  "gids-proportionaliteit#65",
+  "data-act#173"
+ ],
+ "sjabloon:backup": [
+  "hilversum-esb-leidraad#153",
+  "vng-handreiking-cloud-2026#31",
+  "vng-handreiking-cloud-2026#176",
+  "vng-handreiking-cloud-2026#177",
+  "vng-handreiking-cloud-2026#175"
+ ],
+ "sjabloon:personeel": [
+  "eu-csf-guidance#32",
+  "eu-csf-guidance#8",
+  "bio2-2026#63",
+  "arvodi-2025#15",
+  "aanbestedingswet-2012#590"
+ ],
+ "sjabloon:audit-1": [
+  "avg#314",
+  "avg#315",
+  "avg#316",
+  "gibit-2025#177",
+  "gibit-2025#155"
+ ],
+ "sjabloon:audit-2": [
+  "gibit-2025#29",
+  "gibit-2025#155",
+  "gibit-2025#156",
+  "gibit-2025#177",
+  "gibit-2025#157"
+ ],
+ "sjabloon:audit-4": [
+  "eu-csf-guidance#26",
+  "eu-csf-2025#10",
+  "gibit-2025#29",
+  "gibit-2025#155",
+  "gibit-2025#157"
+ ],
+ "sjabloon:beschikbaarheid": [
+  "hilversum-esb-leidraad#153",
+  "gibit-2025#175",
+  "dh-edepot#53",
+  "gibit-2025#91",
+  "gibit-2025#96"
+ ],
+ "sjabloon:helpdesk": [
+  "hilversum-esb-leidraad#152",
+  "hilversum-esb-leidraad#153",
+  "dh-edepot#48",
+  "hilversum-esb-leidraad#151",
+  "dh-edepot#51"
+ ],
+ "sjabloon:verzoeken": [
+  "avg#384",
+  "eu-csf-guidance#3",
+  "eu-csf-guidance#1",
+  "data-act#283",
+  "gibit-2025#156"
+ ],
+ "sjabloon:jurisdictie-2": [
+  "eu-csf-guidance#32",
+  "eu-csf-guidance#8",
+  "vng-handreiking-cloud-2026#66",
+  "hilversum-esb-leidraad#55",
+  "rijk-cloudbeleid-2026#27"
+ ],
+ "sjabloon:jurisdictie-3": [
+  "eu-csf-guidance#32",
+  "eu-csf-guidance#8",
+  "data-act#283",
+  "data-act#288",
+  "avg#47"
+ ],
+ "sjabloon:zeggenschap": [
+  "eu-csf-guidance#3",
+  "eu-csf-guidance#1",
+  "hilversum-esb-leidraad#119",
+  "gibit-2025#151",
+  "data-act#267"
+ ],
+ "sjabloon:subverwerkers-1": [
+  "avg#314",
+  "avg#315",
+  "avg#316",
+  "vng-handreiking-cloud-2026#100",
+  "arvodi-2025#7"
+ ],
+ "sjabloon:subverwerkers-2": [
+  "avg#314",
+  "avg#315",
+  "avg#316",
+  "arvodi-2025#7",
+  "hilversum-esb-leidraad#56"
+ ],
+ "sjabloon:keten-3": [
+  "gibit-2025#26",
+  "gibit-2025#142",
+  "gibit-2025#143",
+  "hilversum-esb-leidraad#151",
+  "vng-handreiking-cloud-2026#155"
+ ],
+ "sjabloon:keten-4": [
+  "eu-csf-2025#18",
+  "eu-csf-guidance#36",
+  "vng-handreiking-cloud-2026#57",
+  "gibit-2025#184",
+  "gibit-2025#183"
+ ],
+ "sjabloon:dataoverdracht": [
+  "hilversum-esb-leidraad#119",
+  "gibit-2025#23",
+  "gibit-2025#131",
+  "dh-edepot#45",
+  "gibit-2025#135"
+ ],
+ "sjabloon:exitplan-1": [
+  "hilversum-esb-leidraad#119",
+  "gibit-2025#30",
+  "gibit-2025#158",
+  "rijk-cloudbeleid-2026#19",
+  "dh-edepot#31"
+ ],
+ "sjabloon:exitplan-3": [
+  "hilversum-esb-leidraad#119",
+  "gibit-2025#30",
+  "gibit-2025#158",
+  "rijk-cloudbeleid-2026#20",
+  "gibit-2025#174"
+ ],
+ "sjabloon:vernietiging": [
+  "avg#314",
+  "avg#315",
+  "avg#316",
+  "vng-handreiking-cloud-2026#90",
+  "gibit-2025#167"
+ ],
+ "sjabloon:prijs": [
+  "dh-edepot#13",
+  "dh-bieb#17",
+  "dh-edepot#17",
+  "dh-leidraad#116",
+  "dh-leidraad#120"
+ ],
+ "sjabloon:aansprakelijkheid": [
+  "gibit-2025#18",
+  "gibit-2025#116",
+  "gibit-2025#117",
+  "gibit-2025#119",
+  "hilversum-esb-leidraad#100"
+ ],
+ "sjabloon:beeindiging-0": [
+  "gibit-2025#28",
+  "gibit-2025#147",
+  "gibit-2025#148",
+  "dh-edepot#52",
+  "arvodi-2025#28"
+ ],
+ "sjabloon:beeindiging-2": [
+  "gibit-2025#28",
+  "gibit-2025#147",
+  "gibit-2025#148",
+  "avg#39",
+  "arvodi-2025#28"
+ ],
+ "sjabloon:soc-continuiteit-zorg": [
+  "dh-edepot#45",
+  "gibit-2025#146",
+  "hilversum-esb-leidraad#100",
+  "data-act#162",
+  "gibit-2025#135"
+ ],
+ "sjabloon:soc-bewaartermijn-dossier": [
+  "avg#255",
+  "avg#256",
+  "gibit-2025#169",
+  "gibit-2025#119",
+  "dh-bieb#9"
+ ],
+ "sjabloon:soc-beroepsgeheim": [
+  "avg#287",
+  "avg#231",
+  "vng-handreiking-cloud-2026#167",
+  "avg#481",
+  "gids-proportionaliteit#202"
+ ],
+ "sjabloon:soc-istandaarden": [
+  "hilversum-esb-leidraad#38",
+  "gibit-2025#177",
+  "dh-edepot#49",
+  "dh-bieb#4",
+  "gibit-2025#57"
+ ],
+ "sjabloon:soc-rechtmatigheid": [
+  "avg#425",
+  "arvodi-2025#20",
+  "avg#87",
+  "gibit-2025#105",
+  "gibit-2025#157"
+ ],
+ "sjabloon:soc-geautomatiseerd-besluit": [
+  "avg#302",
+  "avg#303",
+  "avg#97",
+  "avg#98",
+  "gibit-2025#111"
+ ],
+ "sjabloon:soc-schuld-gegevens": [
+  "avg#257",
+  "avg#258",
+  "avg#259",
+  "gibit-2025#143",
+  "hilversum-esb-leidraad#129"
+ ],
+ "sjabloon:soc-vervoer-chauffeur": [
+  "dh-leidraad#80",
+  "aanbestedingswet-2012#627",
+  "aanbestedingswet-2012#590",
+  "bio2-2026#63",
+  "aanbestedingswet-2012#40"
+ ],
+ "sjabloon:ict-exit-data-act": [
+  "data-act#294",
+  "data-act#295",
+  "data-act#296",
+  "data-act#306",
+  "data-act#301"
+ ],
+ "sjabloon:ict-subverwerkers": [
+  "avg#314",
+  "avg#315",
+  "avg#316",
+  "vng-handreiking-cloud-2026#100",
+  "dh-edepot#52"
+ ],
+ "sjabloon:ict-beschikbaarheid": [
+  "gibit-2025#175",
+  "gibit-2025#91",
+  "dh-edepot#53",
+  "gibit-2025#90",
+  "gibit-2025#89"
+ ],
+ "sjabloon:ict-ai-toezicht": [
+  "gibit-2025#111",
+  "gibit-2025#110",
+  "gibit-2025#108",
+  "avg#477",
+  "gibit-2025#112"
+ ],
+ "sjabloon:ict-ai-geen-training": [
+  "avg#255",
+  "avg#256",
+  "gibit-2025#154",
+  "dh-edepot#57",
+  "data-act#127"
+ ],
+ "sjabloon:ict-escrow": [
+  "dh-edepot#43",
+  "vng-handreiking-cloud-2026#191",
+  "vng-handreiking-cloud-2026#104",
+  "vng-handreiking-cloud-2026#17",
+  "vng-handreiking-cloud-2026#24"
+ ],
+ "sjabloon:ict-open-standaarden": [
+  "aanbestedingswet-2012#171",
+  "aanbestedingswet-2012#172",
+  "forum-standaardisatie#1",
+  "forum-standaardisatie#2",
+  "bio2-2026#6"
+ ],
+ "sjabloon:ict-toegankelijkheid": [
+  "forum-standaardisatie#2",
+  "gibit-2025#90",
+  "gibit-2025#56",
+  "gibit-2025#85",
+  "gibit-2025#96"
+ ],
+ "sjabloon:ict-pentest-kader": [
+  "rijk-cloudbeleid-2026#20",
+  "dh-edepot#12",
+  "dh-bieb#9",
+  "aanbestedingswet-2012#286",
+  "gibit-2025#109"
+ ],
+ "sjabloon:ict-soc-meldplicht": [
+  "avg#329",
+  "avg#330",
+  "avg#331",
+  "hilversum-esb-leidraad#151",
+  "bio2-2026#35"
+ ],
+ "sjabloon:ict-iot-wifi": [
+  "avg#255",
+  "avg#256",
+  "aanbestedingswet-2012#235",
+  "aanbestedingswet-2012#316",
+  "gids-proportionaliteit#216"
+ ],
+ "sjabloon:ict-datakwaliteit-terugmelden": [
+  "gibit-2025#143",
+  "gibit-2025#131",
+  "avg#289",
+  "dh-leidraad#15",
+  "gibit-2025#174"
+ ],
+ "sjabloon:ict-leverancier-supply": [
+  "hilversum-esb-leidraad#117",
+  "gids-proportionaliteit#204",
+  "gibit-2025#145",
+  "dh-leidraad#25",
+  "gids-proportionaliteit#203"
+ ],
+ "sjabloon:arch-bewaren-vernietigen": [
+  "dh-leidraad#21",
+  "dh-leidraad#20",
+  "dh-leidraad#22",
+  "gibit-2025#170",
+  "gibit-2025#169"
+ ],
+ "sjabloon:woo-publicatie": [
+  "rijk-cloudbeleid-2026#27",
+  "aanbestedingswet-2012#395",
+  "dh-bieb#8",
+  "aanbestedingswet-2012#366",
+  "avg#39"
+ ],
+ "sjabloon:open-data-hergebruik": [
+  "vng-handreiking-cloud-2026#167",
+  "data-act#162",
+  "data-act#122",
+  "data-act#147",
+  "vng-handreiking-cloud-2026#96"
+ ],
+ "sjabloon:klacht-bezwaar-doorgeven": [
+  "gibit-2025#83",
+  "gids-proportionaliteit#258",
+  "hilversum-esb-leidraad#151",
+  "bio2-2026#30",
+  "hilversum-esb-leidraad#143"
+ ],
+ "sjabloon:basisregistratie-bsn": [
+  "hilversum-esb-leidraad#140",
+  "data-act#201",
+  "arvodi-2025#14",
+  "avg#51",
+  "gibit-2025#143"
+ ],
+ "sjabloon:brp-verstrekkingsbeperking": [
+  "gibit-2025#79",
+  "avg#78",
+  "avg#332",
+  "data-act#192",
+  "avg#354"
+ ],
+ "sjabloon:reisdocument-biometrie": [
+  "data-act#127",
+  "avg#127",
+  "gibit-2025#101",
+  "gibit-2025#78",
+  "data-act#22"
+ ],
+ "sjabloon:cam-gemeentewet": [
+  "avg#288",
+  "avg#289",
+  "avg#290",
+  "gibit-2025#169",
+  "avg#52"
+ ],
+ "sjabloon:boa-bevoegdheden": [
+  "avg#266",
+  "avg#267",
+  "avg#268",
+  "hilversum-esb-leidraad#142",
+  "bio2-2026#67"
+ ],
+ "sjabloon:politiegegevens-verwerker": [
+  "avg#285",
+  "avg#260",
+  "avg#281",
+  "avg#83",
+  "avg#50"
+ ],
+ "sjabloon:bibob-geheimhouding": [
+  "arvodi-2025#20",
+  "aanbestedingswet-2012#146",
+  "data-act#289",
+  "avg#83",
+  "data-act#59"
+ ],
+ "sjabloon:crisis-24-7": [
+  "gibit-2025#89",
+  "hilversum-esb-leidraad#153",
+  "hilversum-esb-leidraad#152",
+  "gibit-2025#175",
+  "gibit-2025#100"
+ ],
+ "sjabloon:rijk-vir-bi": [
+  "avg#96",
+  "vng-handreiking-cloud-2026#151",
+  "avg#300",
+  "bio2-2026#44",
+  "rijk-cloudbeleid-2026#32"
+ ],
+ "sjabloon:rijk-wiv": [
+  "rijk-cloudbeleid-2026#25",
+  "avg#343",
+  "dh-edepot#27",
+  "dh-edepot#22",
+  "avg#347"
+ ],
+ "sjabloon:diplomatiek-onschendbaar": [
+  "hilversum-esb-leidraad#127",
+  "hilversum-esb-leidraad#117",
+  "gibit-2025#124",
+  "gids-proportionaliteit#163",
+  "avg#31"
+ ],
+ "sjabloon:rijk-exportcontrole": [
+  "data-act#118",
+  "data-act#40",
+  "rijk-cloudbeleid-2026#12",
+  "rijk-cloudbeleid-2026#16",
+  "avg#13"
+ ],
+ "sjabloon:rijk-geheimhouding-belasting": [
+  "data-act#67",
+  "hilversum-esb-leidraad#144",
+  "arvodi-2025#39",
+  "arvodi-2025#45",
+  "gibit-2025#130"
+ ],
+ "sjabloon:suwinet-toegang": [
+  "data-act#38",
+  "data-act#236",
+  "data-act#127",
+  "data-act#3",
+  "data-act#190"
+ ],
+ "sjabloon:rijk-digid-betrouwbaarheid": [
+  "gibit-2025#78",
+  "gibit-2025#175",
+  "gids-proportionaliteit#252",
+  "gibit-2025#85",
+  "data-act#144"
+ ],
+ "sjabloon:rijk-pdirekt-personeel": [
+  "avg#266",
+  "avg#267",
+  "avg#268",
+  "avg#246",
+  "avg#309"
+ ],
+ "sjabloon:rijk-statistiek-microdata": [
+  "vng-handreiking-cloud-2026#135",
+  "data-act#172",
+  "data-act#144",
+  "data-act#62",
+  "gids-proportionaliteit#183"
+ ],
+ "sjabloon:bouw-uav-2012": [
+  "data-act#340",
+  "aanbestedingswet-2012#76",
+  "data-act#343",
+  "dh-leidraad#10",
+  "gids-proportionaliteit#164"
+ ],
+ "sjabloon:bouw-ketenaansprakelijkheid": [
+  "dh-edepot#16",
+  "arvodi-2025#7",
+  "hilversum-esb-leidraad#96",
+  "aanbestedingswet-2012#201",
+  "arvodi-2025#38"
+ ],
+ "sjabloon:mvi-duurzaamheid": [
+  "hilversum-esb-leidraad#143",
+  "aanbestedingswet-2012#264",
+  "gids-proportionaliteit#190",
+  "gibit-2025#68",
+  "aanbestedingswet-2012#175"
+ ],
+ "sjabloon:social-return": [
+  "aanbestedingswet-2012#25",
+  "aanbestedingswet-2012#26",
+  "aanbestedingswet-2012#27",
+  "dh-leidraad#48",
+  "dh-leidraad#47"
+ ],
+ "sjabloon:cao-naleving": [
+  "arvodi-2025#39",
+  "aanbestedingswet-2012#185",
+  "gibit-2025#166",
+  "bio2-2026#37",
+  "bio2-2026#54"
+ ],
+ "sjabloon:wagen-zero-emissie": [
+  "gibit-2025#141",
+  "gibit-2025#119",
+  "gibit-2025#101",
+  "vng-handreiking-cloud-2026#31",
+  "gibit-2025#139"
+ ],
+ "sjabloon:parkeren-kenteken": [
+  "avg#255",
+  "avg#256",
+  "gibit-2025#101",
+  "data-act#244",
+  "aanbestedingswet-2012#117"
+ ],
+ "sjabloon:beveiliging-vog": [
+  "bio2-2026#63",
+  "aanbestedingswet-2012#590",
+  "aanbestedingswet-2012#627",
+  "dh-leidraad#80",
+  "hilversum-esb-leidraad#96"
+ ],
+ "sjabloon:inhuur-dba": [
+  "gids-proportionaliteit#83",
+  "arvodi-2025#17",
+  "gibit-2025#74",
+  "gibit-2025#118",
+  "gibit-2025#117"
+ ],
+ "sjabloon:inhuur-waadi": [
+  "dh-leidraad#57",
+  "hilversum-esb-leidraad#44",
+  "hilversum-esb-leidraad#41",
+  "aanbestedingswet-2012#207",
+  "hilversum-esb-leidraad#105"
+ ],
+ "sjabloon:inhuur-tarieven": [
+  "aanbestedingswet-2012#25",
+  "aanbestedingswet-2012#26",
+  "aanbestedingswet-2012#27",
+  "dh-bieb#16",
+  "dh-edepot#15"
+ ],
+ "sjabloon:inhuur-onafhankelijk": [
+  "gibit-2025#127",
+  "aanbestedingswet-2012#28",
+  "gibit-2025#140",
+  "dh-leidraad#52",
+  "dh-leidraad#44"
+ ],
+ "sjabloon:accountant-controle": [
+  "arvodi-2025#20",
+  "gibit-2025#156",
+  "gids-proportionaliteit#159",
+  "aanbestedingswet-2012#212",
+  "gibit-2025#157"
+ ],
+ "sjabloon:ov-concessie": [
+  "arvodi-2025#15",
+  "rijk-cloudbeleid-2026#16",
+  "gibit-2025#55",
+  "gibit-2025#89",
+  "gids-proportionaliteit#82"
+ ],
+ "sjabloon:subsidie-awb": [
+  "data-act#254",
+  "data-act#86",
+  "aanbestedingswet-2012#308",
+  "data-act#252",
+  "aanbestedingswet-2012#54"
+ ],
+ "sjabloon:ws-ot-beveiliging": [
+  "vng-handreiking-cloud-2026#131",
+  "bio2-2026#15",
+  "vng-handreiking-cloud-2026#85",
+  "vng-handreiking-cloud-2026#148",
+  "bio2-2026#76"
+ ],
+ "sjabloon:ws-waterkering-gegevens": [
+  "gibit-2025#143",
+  "dh-edepot#45",
+  "rijk-cloudbeleid-2026#27",
+  "hilversum-esb-leidraad#117",
+  "gibit-2025#135"
+ ],
+ "sjabloon:ws-heffing-gegevens": [
+  "avg#354",
+  "avg#328",
+  "gibit-2025#66",
+  "vng-handreiking-cloud-2026#167",
+  "hilversum-esb-leidraad#137"
+ ],
+ "sjabloon:ws-dijk-aanbesteding": [
+  "gids-proportionaliteit#237",
+  "dh-edepot#59",
+  "data-act#13",
+  "dh-bieb#12",
+  "data-act#70"
+ ],
+ "sjabloon:sanctiebestendigheid": [
+  "dh-edepot#41",
+  "rijk-cloudbeleid-2026#21",
+  "dh-edepot#46",
+  "dh-bieb#21",
+  "dh-edepot#25"
+ ],
+ "sjabloon:buitenlandse-bevelen": [
+  "avg#384",
+  "eu-csf-guidance#22",
+  "eu-csf-guidance#32",
+  "data-act#283",
+  "data-act#111"
+ ],
+ "sjabloon:combinatievorming": [
+  "eu-csf-guidance#32",
+  "eu-csf-guidance#8",
+  "hilversum-esb-leidraad#55",
+  "hilversum-esb-leidraad#56",
+  "hilversum-esb-leidraad#50"
+ ],
+ "sjabloon:percelen-datacompartiment": [
+  "aanbestedingswet-2012#25",
+  "aanbestedingswet-2012#26",
+  "aanbestedingswet-2012#27",
+  "aanbestedingswet-2012#210",
+  "gids-proportionaliteit#55"
+ ],
+ "sjabloon:marktconsultatie": [
+  "gids-proportionaliteit#39",
+  "data-act#369",
+  "gids-proportionaliteit#40",
+  "data-act#306",
+  "gids-proportionaliteit#145"
+ ],
+ "sjabloon:groeipad-seal": [
+  "eu-csf-guidance#32",
+  "eu-csf-guidance#8",
+  "dh-edepot#45",
+  "dh-edepot#52",
+  "aanbestedingswet-2012#617"
+ ],
+ "sjabloon:gunning-soevereiniteit": [
+  "eu-csf-guidance#3",
+  "eu-csf-guidance#1",
+  "gids-proportionaliteit#238",
+  "dh-leidraad#120",
+  "gids-proportionaliteit#190"
+ ],
+ "sjabloon:exit-portabiliteit": [
+  "gibit-2025#23",
+  "gibit-2025#131",
+  "gibit-2025#132",
+  "dh-edepot#45",
+  "data-act#162"
+ ],
+ "sjabloon:dpf-onafhankelijk": [
+  "avg#368",
+  "eu-csf-guidance#13",
+  "eu-csf-2025#15",
+  "aanbestedingswet-2012#44",
+  "vng-handreiking-cloud-2026#124"
+ ],
+ "sjabloon:ketenafhankelijkheid-laag": [
+  "eu-csf-guidance#32",
+  "eu-csf-guidance#25",
+  "vng-handreiking-cloud-2026#142",
+  "vng-handreiking-cloud-2026#155",
+  "arvodi-2025#17"
+ ],
+ "sjabloon:bewijs-actueel": [
+  "eu-csf-guidance#32",
+  "eu-csf-guidance#2",
+  "gids-proportionaliteit#162",
+  "aanbestedingswet-2012#217",
+  "rijk-cloudbeleid-2026#23"
+ ],
+ "sjabloon:europese-jurisdictie-uitsluiting": [
+  "aanbestedingswet-2012#25",
+  "aanbestedingswet-2012#26",
+  "aanbestedingswet-2012#27",
+  "aanbestedingswet-2012#267",
+  "vng-handreiking-cloud-2026#154"
+ ]
+}

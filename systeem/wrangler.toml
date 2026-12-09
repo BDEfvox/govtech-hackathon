@@ -1,0 +1,14 @@
+name = "ons-systeem"
+main = "src/worker/index.js"
+compatibility_date = "2026-11-01"
+
+# The teammate's site is served as static assets; /api/* goes to the Worker.
+[assets]
+directory = "./dist-site"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ons-systeem"
+database_id = "4a14ab90-5af8-45a1-ab4f-f783273c22ab"
