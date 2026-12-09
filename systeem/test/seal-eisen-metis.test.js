@@ -63,6 +63,13 @@ test('koppeling-ronde: kandidaten uit de schaal, zonder status of gekozen niveau
     assert.deepEqual(koppelingVerzoek(d, e, [0]).state.doel.csfTabel.map((a) => a.tekst), ankers, e.id);
   }
   assert.deepEqual(Object.keys(state).sort(), ['criterium', 'doel', 'kandidaten', 'sealNiveau']);
+  // 5.1.3: de niveaus hebben alleen een naam; de letterlijke beschrijving van het criterium gaat mee.
+  const recht = SEAL.eisen.find((e) => e.criterium.id === 'dictu-5.1.3');
+  const st = koppelingVerzoek(SEAL.doelen.find((d) => d.sov === recht.sov), recht, [0, 1]).state;
+  assert.ok(st.kandidaten.every((k) => !k.citaat));
+  assert.deepEqual(st.criterium.beschrijving, recht.bronnen.filter((b) => b.rol === 'beschrijving van het criterium').map((b) => b.citaat));
+  assert.match(st.criterium.beschrijving[0], /^De aanbieder moet juridisch en structureel/);
+  assert.equal(state.criterium.beschrijving, undefined);
   for (const k of state.kandidaten) assert.ok(!('status' in k) && !('gekozen' in k));
   assert.doesNotMatch(JSON.stringify(state), /uitsluiting|onder het minimum/);
   // Elke kandidaat met een citaat in de bron krijgt dat citaat mee, niet alleen het gekozen niveau.

@@ -42,7 +42,7 @@ Geen taalmodel beslist het niveau, de criteria of het criteriumniveau.
 - **Geen knock-out op Common Criteria (nieuw).** Het EAL-niveau (SOV-7) is op elk SEAL-niveau een gunningscriterium met drempel: CC certificeert producten, geen SaaS-dienst (proportionaliteit, Aw 1.10).
 - **Toets citeert de eis, niet de cel.** De toets citeert alleen de zin die bij de eistekst hoort (bijvoorbeeld "Logs recorded in real time in the EU.", niet "EU design AI. Logs recorded …"). De hele cel staat als anker bij de bronnen. Een gunningscriterium leest nooit als verplichting ("Punten in de gunning als de inschrijver … aantoont").
 - **Vage termen** in het citaat, de toets en de eistekst worden gemeld (de algemene lijst plus "grotendeels", "hoogover", "op termijn", "veelvuldig", "majority", "real time", "periodiek", "regelmatig"). Waar de bron een getal open laat, staat een open plek: termijn van verwijdering, bewaartermijn en maximale vertraging van logs, termijn van continuïteit bij 5.4.3 niveau 5.
-- **Punten per niveau (regel van ons).** Minimumeis: 0 punten op het minimum, 1 punt per niveau erboven. Gunningscriterium: 0 onder de drempel, 1 op de drempel, 1 extra per niveau erboven. Onder het minimum: geen punten (uitsluiting). De score per doel weegt met de weging uit het CSF (`doel.weging`, aanpasbaar).
+- **Punten per niveau (regel van ons).** 1 punt per gepubliceerd niveau van de schaal: bij een minimumeis 0 punten op het minimum en 1 per niveau erboven, bij een gunningscriterium 0 onder de drempel en 1 vanaf de drempel. Een ontbrekend niveau is geen stap (keten-audit kent alleen 2 en 4: één punt). Een Nederland-niveau telt niet als stap. Onder het minimum: geen punten (uitsluiting). Zonder bewijs: 0 punten, geen uitsluiting. Een gunningscriterium begint met de voorwaarde voor punten; de toets noemt per scorend niveau wat het vraagt, de punten en het bewijs (een hoger niveau omvat de lagere). De score per doel weegt met de weging uit het CSF (`doel.weging`, aanpasbaar).
 - **SEAL-0:** geen eisen. **SEAL-1:** het CSF geeft per doel niets; alleen de eis over EU-recht uit de definitie.
 - **Zekerheid volgens regel** (hoe sterk de CSF-tekst de keuze van dít criteriumniveau steunt; nooit hoger dan 60%, omdat de koppeling van ons is):
 
@@ -64,7 +64,8 @@ Het "lager SEAL-niveau" vergelijkt het effectieve niveau (na de Nederland- en de
   eisen:  [{ id: 'seal-3-dictu-5.2.1', sov, sovNaam, criterium: {id, nummer, titel, bronId},
              sealNiveau, streef, vorm: 'minimumeis'|'gunningscriterium', soortRegel,
              niveau, niveauNaam, minimumNiveau, drempel, streefNiveau,
-             tekst, toets, schaal: [{niveau, naam, status, citaten: [..], bewijs: {tekst, sterkte, sterkteNaam} | null, punten: n | null}],
+             tekst, toets, schaal: [{niveau, naam, status, citaten: [..], bewijs: {tekst, sterkte, sterkteNaam} | null, punten: n | null,
+                                    openPlekken: [{label, soort, grootheid, toelichting}]}],
              bewijs: {tekst, sterkte, sterkteNaam}, moment, vervolg,
              bronnen: [{bronId, rol, citaat}], anker: {status, seal}, zekerheid: {waarde, regel},
              koppeling: {regel, waarom, keuze}, waarschuwingen: [..], openPlekken: [..], beslisser: 'regel' }],
@@ -74,11 +75,13 @@ Het "lager SEAL-niveau" vergelijkt het effectieve niveau (na de Nederland- en de
 
 Invoer: per doel `niveau` (geheel getal 0-4) en optioneel `streef` (geheel getal, niveau ≤ streef ≤ 4; ontbreekt het, dan het niveau). Een ongeldig streefniveau geeft een fout, geen stille terugval. Andere sleutels dan SOV-1..8 tellen niet. `streefNiveau` bij een eis is ook gezet als het streefprofiel de eis pas oplevert (dan is het gelijk aan de drempel).
 
+`schaal[].openPlekken` staat bij elk niveau dat telt (minimum of punten), lege array als er geen zijn: zo vraagt een hoger, scorend niveau ook zijn waarde (bijvoorbeeld 5.4.3 niveau 5: de termijn van continuïteit, grootheid `overgangsperiode-sanctie`). `eis.openPlekken` blijft die van het eisniveau.
+
 `regels` bevat ook `stapZonderAnker`, `herkomst`, `geenKnockOut`, `punten` en `weging`. `koppeling.keuze` kan eindigen op "Lezing: …" (hoe wij een woord uit de bron lezen). `csfCelOnvolledig` heeft het label "tekst uit de opmaak, niet automatisch gecontroleerd".
 
 `alleCitaten()` geeft elk citaat uit de tabel voor de controle (`kort: true` voor citaten korter dan 25 tekens; die worden als letterlijke tekst gecontroleerd).
 
-## 6. De regeltabel (stand 10 dec, `seal-criteria-2026-12-10.2`)
+## 6. De regeltabel (stand 10 dec, `seal-criteria-2026-12-10.3`)
 
 23 criteria: de 15 van het DICTU-toetsingsinstrument en acht onderwerpen die alleen de CSF-tabel noemt (EU-recht, logs, verwijdering, AI, roadmap, auditbaarheid van de keten, Common Criteria-niveau, duurzaamheid). (Eerdere stand zei 24; het waren er altijd 23.) `csf-ai` wordt nooit vanzelf gevraagd: de invoer weet nog niet of de dienst AI gebruikt. 307 citaatplaatsen (166 verschillende citaten), alle gecontroleerd; 16 daarvan korter dan 25 tekens, letterlijk gecontroleerd.
 

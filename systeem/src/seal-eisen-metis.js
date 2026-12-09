@@ -21,7 +21,7 @@ import {
 } from './meetbaar-metis.js';
 import { CSF_SEAL } from './seal-criteria.js';
 
-export const SEAL_METIS_VERSIE = 'metis-seal-eisen-2026-12-10.2';
+export const SEAL_METIS_VERSIE = 'metis-seal-eisen-2026-12-10.3';
 
 export const KOPPELING_CRITERIA = {
   true: 'Dit is het laagste niveau van het criterium dat waarmaakt wat de CSF-tekst op dit SEAL-niveau voor dit doel vraagt.',
@@ -84,6 +84,7 @@ export const sealVanKoppeling = (eis) => eis.anker?.seal ?? eis.sealNiveau;
 export function koppelingVerzoek(doel, eis, volgorde) {
   const seal = sealVanKoppeling(eis);
   const kandidaten = kandidaatNiveaus(eis);
+  const beschrijving = (eis.bronnen ?? []).filter((b) => b.rol === 'beschrijving van het criterium').map((b) => b.citaat);
   const state = {
     sealNiveau: { niveau: seal, definitie: CSF_SEAL[seal] ?? null },
     doel: {
@@ -94,7 +95,11 @@ export function koppelingVerzoek(doel, eis, volgorde) {
       // de ankers heten "CSF-tabel, …" of "CSF-definitie SEAL-n"
       csfTabel: (eis.bronnen ?? []).filter((b) => b.rol.startsWith('CSF-')).map((b) => ({ waar: b.rol, tekst: b.citaat })),
     },
-    criterium: { titel: eis.criterium.titel },
+    // De beschrijving van het criterium uit de bron (bijvoorbeeld 5.1.3, waar de niveaus alleen een naam hebben).
+    criterium: {
+      titel: eis.criterium.titel,
+      ...(beschrijving.length ? { beschrijving } : {}),
+    },
     kandidaten: volgorde.map((i, pos) => ({ nr: pos + 1, ...kandidaten[i] })),
   };
   const vragen = volgorde.map((i, pos) => ({

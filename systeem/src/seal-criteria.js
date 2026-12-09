@@ -20,7 +20,7 @@
 // STAND: concept van het team (9-10 dec 2026), opgesteld met hulp van AI. Niet getoetst door een jurist of
 // inkoopdeskundige. Geen openbare bron legt SEAL-niveaus naast DICTU-niveaus: elke cel is onze koppeling.
 
-export const REGELS_VERSIE = 'seal-criteria-2026-12-10.2';
+export const REGELS_VERSIE = 'seal-criteria-2026-12-10.3';
 
 const DICTU = 'dictu-toetsingsinstrument-2026';
 const GIDS = 'eu-csf-guidance';
@@ -197,11 +197,22 @@ const SOV5_2B = [gids(CEL.sov5_2b, { fragment: true }), gids('audited.', { fragm
  */
 export function naarVorm(vorm, tekst, uitsluiting = 'Een inschrijving die dit niet aantoont, wordt uitgesloten.') {
   if (vorm === 'minimumeis') return `${tekst} ${uitsluiting}`;
-  return `Punten in de gunning (volgens de schaal bij deze eis) als de inschrijver het volgende aantoont of toezegt; wie dat niet doet, wordt niet uitgesloten: ${tekst.replace(/^./, (x) => x.toLowerCase())}`;
+  return `Punten in de gunning (volgens de schaal bij deze eis) als de inschrijver met bewijs het volgende aantoont of toezegt: ${tekst.replace(/^./, (x) => x.toLowerCase())} Zonder bewijs: 0 punten, geen uitsluiting.`;
 }
 
 const FACTOR_SOV3_ZICHT = 'Visibility into when, where, and by whom data is accessed, including auditability of AI model usage, mechanisms guaranteeing irreversible removal of data, with verifiable evidence.';
+/** Wat de eis over EU-recht per niveau vraagt; eistekst, toets en schaal gebruiken dezelfde woorden. */
+const EU_RECHT = {
+  1: 'op de overeenkomst het recht van een lidstaat van de Europese Unie van toepassing is',
+  2: 'op de overeenkomst en de dienst het recht van een lidstaat van de Europese Unie van toepassing is en dat recht afdwingbaar is in de EU: geschillen gaan naar een rechter of arbiter in een lidstaat',
+};
+const EU_RECHT_ZIN = {
+  1: 'Op de overeenkomst is het recht van een lidstaat van de Europese Unie van toepassing.',
+  2: 'Op de overeenkomst en de dienst is het recht van een lidstaat van de Europese Unie van toepassing, en dat recht is afdwingbaar in de EU: geschillen gaan naar een rechter of arbiter in een lidstaat.',
+};
+const AFSCHERMING_513 = 'de dienst juridisch en structureel is afgeschermd van niet-EU-wetgeving met extraterritoriale werking (zoals de CLOUD Act of FISA 702) en van exportrestricties van niet-EU-landen, via de structuur van het concern of via een gelijkwaardige juridische en technische afscherming';
 const BESCHRIJVING_513 = 'De aanbieder moet juridisch en structureel geïsoleerd zijn van extraterritoriale wetgeving en exportrestricties van niet-EU landen.';
+const DOEL_513 = 'Dit voorkomt dat buitenlandse wetgeving toegang kan afdwingen tot Europese data of technologie, wat cruciaal is voor autonomie en vertrouwelijkheid.';
 
 export const SEAL_CRITERIA = [
   // =========================================================================================== SOV-1
@@ -296,6 +307,7 @@ export const SEAL_CRITERIA = [
     },
     letOp: 'Voorrang voor Europese klanten bij keuzes in de roadmap (niveau 4) is moeilijk toetsbaar en een voorkeur op herkomst; het telt alleen in de gunning.',
     bewijs: { tekst: 'Het roadmapdocument bij de inschrijving en de toezegging in de overeenkomst dat de opdrachtgever inzage houdt', sterkte: 3 },
+    bewijsPerNiveau: { 4: { tekst: 'Het roadmapdocument en de toezegging van inzage (niveau 3), plus een beschreven procedure waarmee Europese klanten, onder wie de opdrachtgever, voorrang krijgen bij keuzes in de roadmap, met voorbeelden van zulke keuzes', sterkte: 3 } },
     moment: 'inschrijving',
     vervolg: 'Jaarlijks tijdens de uitvoering: roadmapsessie.',
     clausules: [],
@@ -307,8 +319,8 @@ export const SEAL_CRITERIA = [
     waarom: 'De SEAL-definities zelf beginnen bij het recht dat geldt: SEAL-1 "EU law formally applies", vanaf SEAL-2 "applicable and enforceable".',
     factoren: [],
     niveaus: {
-      1: { naam: 'EU-recht formeel van toepassing', citaten: ['EU law formally applies'] },
-      2: { naam: 'EU-recht van toepassing en afdwingbaar', citaten: ['EU law applicable and enforceable'] },
+      1: { naam: 'EU-recht formeel van toepassing', citaten: ['EU law formally applies'], voorwaarde: EU_RECHT[1] },
+      2: { naam: 'EU-recht van toepassing en afdwingbaar', citaten: ['EU law applicable and enforceable'], voorwaarde: EU_RECHT[2] },
     },
     minimum: { 1: 1, 2: 2, 3: 2, 4: 2 },
     anker: {
@@ -320,18 +332,14 @@ export const SEAL_CRITERIA = [
     keuze: { 1: 'Het CSF geeft voor SEAL-1 alleen deze definitie; daarom op SEAL-1 alleen deze eis.' },
     lezing: '"Enforceable" maken wij concreet als: geschillen gaan naar een rechter of arbiter in een lidstaat. Welk recht en welke rechter (bijvoorbeeld Nederlands recht en de Nederlandse rechter, zoals in ARBIT en GIBIT) is een losse contractbepaling, geen SEAL-eis: een Nederland-niveau is nooit minimum.',
     letOp: 'Nederlands recht en de Nederlandse rechter zijn geen SEAL-eis meer: dat regelt de contractbepaling over toepasselijk recht en geschillen (ARBIT/GIBIT). De SEAL-eis vraagt alleen het recht van een lidstaat, afdwingbaar in de EU.',
-    eisTekst: (vorm, k) => {
-      if (vorm === 'minimumeis') {
-        return k === 1
-          ? 'Op de overeenkomst is het recht van een lidstaat van de Europese Unie van toepassing. Een inschrijving die dat niet aanvaardt, wordt uitgesloten.'
-          : 'Op de overeenkomst en de dienst is het recht van een lidstaat van de Europese Unie van toepassing, en dat recht is afdwingbaar in de EU: geschillen gaan naar een rechter of arbiter in een lidstaat. Een inschrijving die dat niet aanvaardt, wordt uitgesloten.';
-      }
-      return k === 1
-        ? 'Punten in de gunning als de inschrijver aantoont dat op de overeenkomst het recht van een lidstaat van de Europese Unie van toepassing is. Wie dat niet aantoont, wordt niet uitgesloten.'
-        : 'Punten in de gunning als de inschrijver aantoont dat op de overeenkomst en de dienst het recht van een lidstaat van de Europese Unie van toepassing is en dat dit recht afdwingbaar is in de EU (geschillen gaan naar een rechter of arbiter in een lidstaat). Wie dat niet aantoont, wordt niet uitgesloten.';
-    },
+    eisTekst: (vorm, k) => (vorm === 'minimumeis'
+      ? `${EU_RECHT_ZIN[k]} Een inschrijving die dat niet aanvaardt, wordt uitgesloten.`
+      : `Punten in de gunning (volgens de schaal bij deze eis) als de inschrijver met bewijs aantoont dat ${EU_RECHT[k]}. Elk hoger niveau van de schaal geeft een punt meer. Zonder bewijs: 0 punten, geen uitsluiting.`),
+    // De toets toetst precies wat de eis vraagt: op niveau 1 alleen het recht, op niveau 2 ook het forum.
     toetsTekst: (vorm, k) => (vorm === 'minimumeis'
-      ? `Voldoet als de inschrijver zonder voorbehoud aanvaardt dat het recht van een lidstaat van de EU van toepassing is${k >= 2 ? ' en afdwingbaar is in de EU' : ''} (“${k >= 2 ? 'EU law applicable and enforceable' : 'EU law formally applies'}”). Voldoet niet als de inschrijver een recht of een rechter buiten de EU wil.`
+      ? (k >= 2
+        ? 'Voldoet als de inschrijver zonder voorbehoud aanvaardt dat het recht van een lidstaat van de EU van toepassing is en dat geschillen naar een rechter of arbiter in een lidstaat gaan (“EU law applicable and enforceable”). Voldoet niet als de inschrijver het recht van een land buiten de EU wil, of een rechter of arbiter buiten de EU.'
+        : 'Voldoet als de inschrijver zonder voorbehoud aanvaardt dat het recht van een lidstaat van de EU van toepassing is (“EU law formally applies”). Voldoet niet als de inschrijver het recht van een land buiten de EU wil. Waar geschillen worden beslecht, toetst deze eis op dit niveau niet.')
       : null),
     bewijs: { tekst: 'Aanvaarding van de conceptovereenkomst zonder voorbehoud bij de inschrijving', sterkte: 2 },
     moment: 'inschrijving',
@@ -346,9 +354,9 @@ export const SEAL_CRITERIA = [
     niveaus: {
       1: { naam: 'Non-EU rechtsmacht', citaten: [] },
       // DICTU geeft bij niveau 5 alleen de naam; de zin hieronder is de beschrijving van het criterium.
-      5: { naam: 'EU rechtsmacht', citaten: [], toets: [BESCHRIJVING_513] },
+      5: { naam: 'EU rechtsmacht', citaten: [], toets: [BESCHRIJVING_513, DOEL_513] },
     },
-    beschrijving: [BESCHRIJVING_513],
+    beschrijving: [BESCHRIJVING_513, DOEL_513],
     minimum: { 1: null, 2: null, 3: 5, 4: 5 },
     anker: { 3: SOV2_3, 4: [gids(CEL.sov2_4)] },
     keuze: { 3: 'SEAL-3 vraagt "Complete insulation guaranteeing the inapplicability of non-EU legislation". Het criterium kent alleen niveau 1 en 5: niveau 5.' },
@@ -356,9 +364,12 @@ export const SEAL_CRITERIA = [
     letOp: 'In de praktijk hangt dit af van de concernstructuur. Motiveer de proportionaliteit (Aanbestedingswet 1.10) en sta gelijkwaardige juridische en technische afscherming toe: het criterium vraagt bescherming, geen nationaliteit.',
     lezing: 'Gelijkwaardige afscherming telt mee: een concern met een niet-EU-moeder kan voldoen met een juridische en technische afscherming die hetzelfde bereikt (bijvoorbeeld 5.2.2 niveau 4, 5.2.3 niveau 4 en 5.4.1 niveau 4 samen). Zo is het geen eigendomstoets.',
     eisTekst: (vorm) => (vorm === 'minimumeis'
-      ? 'De inschrijver toont aan dat de dienst juridisch en structureel is afgeschermd van niet-EU-wetgeving met extraterritoriale werking (zoals de CLOUD Act of FISA 702), via de structuur van het concern of via een gelijkwaardige juridische en technische afscherming (DICTU 5.1.3, niveau 5 “EU rechtsmacht”). Een inschrijving die dit niet aantoont, wordt uitgesloten.'
-      : 'Punten in de gunning als de inschrijver aantoont dat de dienst juridisch en structureel is afgeschermd van niet-EU-wetgeving met extraterritoriale werking, via de structuur van het concern of via een gelijkwaardige juridische en technische afscherming (DICTU 5.1.3, niveau 5). Wie dat niet aantoont, wordt niet uitgesloten.'),
-    bewijs: { tekst: 'Een juridische analyse van een onafhankelijke advocaat over de toepasselijkheid van niet-EU-wetgeving met extraterritoriale werking op de dienst en het concern, plus de soevereiniteitsverklaring (bijlage E)', sterkte: 3 },
+      ? `De inschrijver toont aan dat ${AFSCHERMING_513} (DICTU 5.1.3, niveau 5 “EU rechtsmacht”). Een inschrijving die dit niet aantoont, wordt uitgesloten.`
+      : `Punten in de gunning (volgens de schaal bij deze eis) als de inschrijver met bewijs aantoont dat ${AFSCHERMING_513} (DICTU 5.1.3, niveau 5). Zonder bewijs: 0 punten, geen uitsluiting.`),
+    toetsTekst: (vorm) => (vorm === 'minimumeis'
+      ? 'Voldoet als de juridische analyse en de soevereiniteitsverklaring samen laten zien dat voor deze dienst geen niet-EU-wetgeving met extraterritoriale werking toegang tot de gegevens kan afdwingen, en dat exportrestricties van niet-EU-landen de dienst niet kunnen stilleggen. Twee routes volstaan: (a) het concern valt niet onder zulke wetgeving, of (b) een gelijkwaardige juridische en technische afscherming bereikt hetzelfde voor de dienst; de analyse beschrijft dan per maatregel hoe. Maatstaf uit DICTU: “De aanbieder moet juridisch en structureel geïsoleerd zijn van extraterritoriale wetgeving en exportrestricties van niet-EU landen. … Dit voorkomt dat buitenlandse wetgeving toegang kan afdwingen tot Europese data of technologie, wat cruciaal is voor autonomie en vertrouwelijkheid.” Voldoet niet als de analyse ontbreekt, of als een van beide (toegang afdwingen, exportrestricties) open blijft.'
+      : null),
+    bewijs: { tekst: 'Een juridische analyse van een onafhankelijke advocaat over niet-EU-wetgeving met extraterritoriale werking en exportrestricties van niet-EU-landen: of het concern eronder valt, en zo ja, welke juridische en technische maatregelen de dienst afschermen; plus de soevereiniteitsverklaring (bijlage E)', sterkte: 3 },
     moment: 'verificatie vóór definitieve gunning',
     vervolg: 'Jaarlijks en bij elke wijziging van zeggenschap: soevereiniteitsverklaring vernieuwd.',
     clausules: ['buitenlandse-bevelen', 'jurisdictie-2', 'jurisdictie-3', 'europese-jurisdictie-uitsluiting', 'dpf-onafhankelijk', 'bijlage-e'],
@@ -468,7 +479,7 @@ export const SEAL_CRITERIA = [
     bewijs: { tekst: 'Een demonstratie van de logtoegang voor de opdrachtgever en een beschrijving van wat wordt gelogd en waar', sterkte: 4 },
     bewijsPerNiveau: {
       4: { tekst: `Een auditrapport van ${AUDITOR} dat de onveranderlijkheid van de logs bevestigt, plus een demonstratie van de logtoegang`, sterkte: 5 },
-      5: { tekst: 'Een auditrapport over de logs, met de plaats van waaruit het auditteam werkte, plus een demonstratie van de logtoegang', sterkte: 5 },
+      5: { tekst: `Een auditrapport van ${AUDITOR} dat de onveranderlijkheid van de logs bevestigt (niveau 4) en de plaats vermeldt van waaruit het auditteam werkte, plus een demonstratie van de logtoegang`, sterkte: 5 },
     },
     openPlekken: Object.fromEntries([2, 3, 4, 5].map((k) => [k, [
       { label: 'bewaartermijn van de logbestanden', soort: 'meetwaarde', grootheid: null, toelichting: 'Het CSF noemt geen bewaartermijn. De meetregels hebben er nog geen grootheid voor; de inkoper vult de termijn in.' },
@@ -553,6 +564,7 @@ export const SEAL_CRITERIA = [
     },
     nooitKnockOut: 'dit criterium vraagt burgerschap en ingezetenschap van personeel.',
     herkomst: [5],
+    eisTekst: (vorm, k, n) => `Punten in de gunning (volgens de schaal bij deze eis) als de inschrijver met bewijs aantoont dat de dienst minimaal voldoet aan niveau ${k} (“${n.naam}”) van criterium 5.4.2 van het DICTU-toetsingsinstrument: “${n.citaten.join(' … ')}” De beoordelaar kijkt per medewerker met privileged access naar vier kenmerken: ingezetene van een lidstaat van de EU (wij lezen "ingezetene" als EU-ingezetene, niet alleen ingeschreven in de Nederlandse BRP), burger van een lidstaat, fysiek werkzaam in Europa, en in dienst van een Europese entiteit${k >= 5 ? '; op niveau 5 ook een periodieke audit' : ''}. Elk hoger niveau van de schaal geeft een punt meer. Zonder bewijs: 0 punten, geen uitsluiting.`,
     definities: [{ bronId: DICTU, rol: 'definitie in de bron (5.4.2)', citaat: 'Ingezetene betekent een natuurlijke persoon die duurzaam in Nederland verblijft en is ingeschreven in de Basisregistratie Personen (BRP), ongeacht nationaliteit.' }],
     lezing: 'DICTU definieert "ingezetene" als iemand die in Nederland woont en in de BRP staat, maar de niveautekst zegt "ingezetenen en burger van de EU". Die twee spreken elkaar tegen. Wij lezen het als EU-ingezetene; anders worden niveau 3 tot en met 5 een Nederland-niveau. Vraag voor de jurist (ONTWERP-SEAL-EISEN.md §9).',
     letOp: 'Tegenspraak in de bron: DICTU definieert "ingezetene" als ingeschreven in de Nederlandse BRP, de niveaus zeggen "ingezetenen van de EU". Wij lezen EU-ingezetene; de jurist beslist.',
@@ -563,7 +575,7 @@ export const SEAL_CRITERIA = [
       3: 'SEAL-3 vraagt "Availability of expertise in Europe": niveau 3, lager dan de regel n+1.',
       4: 'SEAL-4 vraagt "Complete European autonomy, including security clearances": niveau 5.',
     },
-    bewijs: { tekst: 'Een opgave van de teams met privileged access: aantal, standplaats en werkgever, met de procedure voor uitzonderingen', sterkte: 3 },
+    bewijs: { tekst: 'Een opgave per team met privileged access van de aantallen medewerkers naar woonplaats (in of buiten de EU), burgerschap (EU of niet), standplaats en werkgever, met de procedure voor uitzonderingen', sterkte: 3 },
     bewijsPerNiveau: { 5: { tekst: `Een auditrapport van ${AUDITOR} over de teams met privileged access, plus de opgave`, sterkte: 5 } },
     moment: 'inschrijving',
     vervolg: 'Jaarlijks tijdens de uitvoering: steekproef op de toegangsregistratie.',
@@ -636,7 +648,7 @@ export const SEAL_CRITERIA = [
     factoren: ['Visibility into the entire supplier and sub-supplier chain, including audit rights.'],
     niveaus: {
       // In de tekstversie staat "audited." twee regels verder (kolommen lopen door elkaar): twee letterlijke stukken.
-      2: { naam: 'Kritieke leveranciers en onderaannemers zijn te auditen', citaten: [CEL.sov5_2b, 'audited.'], toets: [{ bronId: CSF, citaat: 'Visibility into the entire supplier and sub-supplier chain, including audit rights.' }] },
+      2: { naam: 'Kritieke leveranciers en onderaannemers zijn te auditen', citaten: [CEL.sov5_2b, 'audited.'] },
       4: { naam: 'Alle leveranciers en onderaannemers zijn te auditen', citaten: [CEL.sov5_4b] },
     },
     minimum: { 1: null, 2: 2, 3: 2, 4: 4 },
@@ -646,7 +658,8 @@ export const SEAL_CRITERIA = [
       const tekst = `De inschrijver noemt ${wie} (bijlage D) en zorgt dat de opdrachtgever, of een auditor die zij aanwijst, hen kan auditen.`;
       return naarVorm(vorm, tekst, 'Een inschrijving die dit niet toezegt, wordt uitgesloten.');
     },
-    bewijs: { tekst: 'De lijst van leveranciers en onderaannemers (bijlage D) en het auditrecht in de overeenkomst, doorgezet naar de onderaannemers', sterkte: 2 },
+    bewijs: { tekst: 'De lijst van kritieke leveranciers en onderaannemers (bijlage D) en het auditrecht op hen in de overeenkomst, doorgezet naar die onderaannemers', sterkte: 2 },
+    bewijsPerNiveau: { 4: { tekst: 'De lijst van alle leveranciers en onderaannemers in de keten (bijlage D) en het auditrecht op hen allemaal in de overeenkomst, doorgezet in de hele keten', sterkte: 2 } },
     moment: 'inschrijving',
     vervolg: 'Tijdens de uitvoering: audit op verzoek van de opdrachtgever.',
     clausules: ['subverwerkers-2', 'bijlage-d', 'combinatievorming', 'audit-2', 'audit-4'],
@@ -698,6 +711,7 @@ export const SEAL_CRITERIA = [
     },
     letOp: 'Een open-source-minimum sluit veel bestaande SaaS-aanbieders uit. Toets vóór publicatie met een marktconsultatie of dit proportioneel is (Aanbestedingswet 1.10).',
     bewijs: { tekst: 'Een lijst van de kerncomponenten met de licentie per component (bijvoorbeeld een SBOM)', sterkte: 3 },
+    bewijsPerNiveau: { 5: { tekst: 'De lijst van kerncomponenten met licenties (niveau 4), plus aantoonbare bijdragen van de leverancier aan die open-source-projecten (bijvoorbeeld bijdragen in de projectgeschiedenis of maintainerschap)', sterkte: 3 } },
     moment: 'inschrijving',
     vervolg: 'Jaarlijks tijdens de uitvoering: bijgewerkte lijst.',
     clausules: ['keten-4', 'ict-escrow'],
@@ -726,6 +740,7 @@ export const SEAL_CRITERIA = [
     bewijsPerNiveau: {
       2: { tekst: 'Een beschrijving van de architectuur, de datastromen en de afhankelijkheden van de kerntechnologie, gedetailleerd genoeg om de architectuur te auditen', sterkte: 3 },
       4: { tekst: 'Inspectierecht op de broncode plus een overzicht van de hele software supply chain (bijvoorbeeld een SBOM met herkomst)', sterkte: 3 },
+      5: { tekst: 'Inspectierecht op de broncode en het overzicht van de hele software supply chain (niveau 4), plus een auditrapport van een onafhankelijke partij dat de software reproduceerbaar is', sterkte: 5 },
     },
     moment: 'verificatie vóór definitieve gunning',
     vervolg: 'Jaarlijks tijdens de uitvoering: escrow-storting of inspectie bijgewerkt.',
@@ -740,7 +755,7 @@ export const SEAL_CRITERIA = [
     factoren: ['Attainment of EU and internationally recognized certifications (e.g., ISO, ENISA schemes)'],
     niveaus: {
       2: { naam: 'Common Criteria EAL2 of gelijkwaardig', citaten: ['EAL2 level security.'] },
-      3: { naam: 'Common Criteria EAL3 of gelijkwaardig (in de bron staat “ELA 3”)', citaten: ['ELA 3.'] },
+      3: { naam: 'Common Criteria EAL3 of gelijkwaardig (in de bron staat "ELA 3")', citaten: ['ELA 3.'] },
       4: { naam: 'Common Criteria EAL4 of hoger, of gelijkwaardig', citaten: ['EAL 4-5'] },
     },
     geenKnockOut: 'Common Criteria certificeert producten (een "target of evaluation"), geen SaaS-dienst als geheel. Een knock-out op een EAL-niveau is daarom op geen enkel SEAL-niveau proportioneel (Aanbestedingswet 1.10); het telt als gunningscriterium met een drempel.',
@@ -751,10 +766,10 @@ export const SEAL_CRITERIA = [
       const eal = { 2: 'EAL2', 3: 'EAL3', 4: 'EAL4' }[k];
       return vorm === 'minimumeis'
         ? `De inschrijver toont aan dat de onderdelen van de dienst die de gegevens verwerken en beveiligen, gecertificeerd zijn volgens Common Criteria (ISO/IEC 15408) op minimaal ${eal}, of met gelijkwaardig bewijs. Een inschrijving die dit niet aantoont, wordt uitgesloten.`
-        : `Punten in de gunning (volgens de schaal bij deze eis) als de inschrijver aantoont op welk Common Criteria-niveau (ISO/IEC 15408) de onderdelen van de dienst die de gegevens verwerken en beveiligen gecertificeerd zijn, met certificaat of gelijkwaardig bewijs. Vanaf ${n.naam} krijgt de inschrijving punten; wie dat niet aantoont, wordt niet uitgesloten.`;
+        : `Punten in de gunning (volgens de schaal bij deze eis) als de inschrijver met certificaat of gelijkwaardig bewijs aantoont dat de onderdelen van de dienst die de gegevens verwerken en beveiligen, gecertificeerd zijn volgens Common Criteria (ISO/IEC 15408) op minimaal ${eal}, of gelijkwaardig. Elk hoger niveau van de schaal geeft een punt meer. Zonder bewijs: 0 punten, geen uitsluiting.`;
     },
     letOp: 'Common Criteria certificeert producten, geen hele dienst. Kijk vóór publicatie of de markt dit kan bieden (marktconsultatie) en aanvaard gelijkwaardig bewijs (art. 2.78a).',
-    bewijs: { tekst: 'Een geldig Common Criteria-certificaat (ISO/IEC 15408) op het gevraagde niveau, of gelijkwaardig bewijs, met een reikwijdte die de dienst dekt', sterkte: 5 },
+    bewijs: { tekst: 'Per onderdeel dat de gegevens verwerkt of beveiligt een geldig Common Criteria-certificaat (ISO/IEC 15408) met het niveau en de reikwijdte (target of evaluation), of gelijkwaardig bewijs, plus een overzicht welke onderdelen van de dienst het dekt', sterkte: 5 },
     moment: 'verificatie vóór definitieve gunning',
     vervolg: 'Jaarlijks tijdens de uitvoering: het certificaat is nog geldig.',
     clausules: ['beveiliging-1', 'bewijs-actueel'],

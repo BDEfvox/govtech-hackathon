@@ -205,7 +205,7 @@ test('geen lege aanhaling in eistekst of toets, ook niet als een niveau geen cit
   }
   const eal = maakSealEisen(profiel(3)).eisen.find((e) => e.id === 'seal-7-csf-eal');
   assert.equal(eal.vorm, 'gunningscriterium');
-  assert.match(eal.tekst, /Vanaf Common Criteria EAL3/);
+  assert.match(eal.tekst, /op minimaal EAL3, of gelijkwaardig/);
 });
 
 const PROFIELEN = [[1, 1], [2, 2], [3, 3], [4, 4], [0, 2], [1, 3], [2, 4], [3, 4], [0, 4]];
@@ -230,13 +230,16 @@ test('de toets citeert alleen letterlijke zinnen uit de tabel, nooit een hele CS
 test('een gunningscriterium leest nooit als verplichting', () => {
   for (const [niveau, streef] of PROFIELEN) {
     for (const e of maakSealEisen(profiel(niveau, streef)).eisen.filter((x) => x.vorm === 'gunningscriterium')) {
-      assert.match(e.tekst, /punten/i, e.id);
+      // De openingszin is de voorwaarde voor punten; de tekst zegt wat er zonder bewijs gebeurt.
+      assert.match(e.tekst, /^Punten in de gunning \(volgens de schaal bij deze eis\) als de inschrijver met (bewijs|certificaat)/, e.id);
+      assert.match(e.tekst, /Zonder bewijs: 0 punten, geen uitsluiting\.$/, e.id);
+      assert.match(e.toets, /Zonder bewijs: 0 punten, geen uitsluiting\./, e.id);
       assert.doesNotMatch(e.tekst, /wordt uitgesloten\./, e.id);
     }
   }
   const eu = maakSealEisen(profiel(0, 2)).eisen.find((e) => e.criterium.id === 'csf-eu-recht');
   assert.equal(eu.vorm, 'gunningscriterium');
-  assert.match(eu.tekst, /^Punten in de gunning als de inschrijver aantoont dat/);
+  assert.match(eu.tekst, /^Punten in de gunning \(volgens de schaal bij deze eis\) als de inschrijver met bewijs aantoont dat/);
 });
 
 test('EU-recht: het recht van een lidstaat, afdwingbaar in de EU; Nederlands recht is geen SEAL-eis', () => {
@@ -344,4 +347,74 @@ test('afgekapte citaten zijn aangevuld met de rest van de zin', () => {
   assert.match(c('dictu-5.3.4', 5)[0], /^De dienst is volledig overdraagbaar/);
   assert.match(c('dictu-5.4.2', 4)[1], /Voor hoge uitzondering/);
   assert.deepEqual(c('dictu-5.1.3', 5), []);
+});
+
+test('EU-recht: de toets toetst per niveau precies wat de eis vraagt (Belgisch recht met een forum buiten de EU)', () => {
+  const eu = (n, streef = n) => maakSealEisen(profiel(n, streef)).eisen.find((x) => x.criterium.id === 'csf-eu-recht');
+  // SEAL-1: Belgisch recht voldoet; het forum toetst deze eis op dit niveau niet, dus ook geen afwijzing op het forum.
+  const een = eu(1);
+  assert.doesNotMatch(een.tekst, /rechter|arbiter/);
+  assert.doesNotMatch(een.toets.split('Voldoet niet')[1], /rechter of arbiter buiten/);
+  assert.match(een.toets, /recht van een land buiten de EU/);
+  // SEAL-2: Belgisch recht met een forum buiten de EU voldoet niet; eis en toets noemen allebei rechter en arbiter.
+  const twee = eu(2);
+  assert.match(twee.tekst, /rechter of arbiter in een lidstaat/);
+  assert.match(twee.toets, /rechter of arbiter in een lidstaat/);
+  assert.match(twee.toets.split('Voldoet niet')[1], /rechter of arbiter buiten de EU/);
+  // Gunning (streef SEAL-1, drempel niveau 1): per niveau dezelfde voorwaarde als de eis.
+  const gunning = eu(0, 1);
+  assert.equal(gunning.vorm, 'gunningscriterium');
+  assert.match(gunning.toets, /niveau 1 \(op de overeenkomst het recht van een lidstaat van de Europese Unie van toepassing is\): 1 punt/);
+  assert.match(gunning.toets, /niveau 2 \(op de overeenkomst en de dienst .* rechter of arbiter in een lidstaat\): 2 punten/);
+});
+
+test('punten tellen gepubliceerde niveaus: keten-audit 2 → 4 is één stap; een Nederland-niveau telt niet', () => {
+  const keten = maakSealEisen(profiel(2)).eisen.find((x) => x.criterium.id === 'csf-keten-audit');
+  assert.deepEqual(keten.schaal.map((s) => [s.niveau, s.punten]), [[2, 0], [4, 1]]);
+  const capaciteit = maakSealEisen(profiel(4)).eisen.find((x) => x.criterium.id === 'dictu-5.5.2');
+  assert.deepEqual(capaciteit.schaal.map((s) => s.punten), [null, null, null, 0, 0]);
+  const logs = maakSealEisen(profiel(2)).eisen.find((x) => x.criterium.id === 'csf-logs');
+  assert.deepEqual(logs.schaal.map((s) => s.punten), [0, 1, 2, 3]);
+});
+
+test('open plekken bij elk scorend niveau van de schaal (5.4.3 niveau 5: termijn van continuïteit)', () => {
+  for (const [n, streef] of [[2, 2], [3, 3], [3, 4]]) {
+    const e = maakSealEisen(profiel(n, streef)).eisen.find((x) => x.criterium.id === 'dictu-5.4.3');
+    const vijf = e.schaal.find((s) => s.niveau === 5);
+    assert.deepEqual(vijf.openPlekken.map((o) => o.grootheid), ['overgangsperiode-sanctie'], `SEAL-${n}`);
+    assert.deepEqual(Object.keys(vijf.openPlekken[0]).sort(), ['grootheid', 'label', 'soort', 'toelichting']);
+    assert.deepEqual(e.openPlekken, [], 'eis.openPlekken blijft die van het eisniveau');
+    for (const s of e.schaal.filter((x) => x.niveau !== 5)) assert.deepEqual(s.openPlekken, []);
+  }
+  for (const [niveau, streef] of PROFIELEN) {
+    for (const e of maakSealEisen(profiel(niveau, streef)).eisen) for (const s of e.schaal) assert.ok(Array.isArray(s.openPlekken), e.id);
+  }
+});
+
+test('5.1.3: de toets zegt welk resultaat volstaat, met beide routes en de exportrestricties', () => {
+  const e = maakSealEisen(profiel(3)).eisen.find((x) => x.criterium.id === 'dictu-5.1.3');
+  assert.match(e.tekst, /exportrestricties/);
+  assert.match(e.toets, /\(a\) het concern valt niet onder zulke wetgeving, of \(b\) een gelijkwaardige juridische en technische afscherming/);
+  assert.match(e.toets, /exportrestricties van niet-EU-landen de dienst niet kunnen stilleggen/);
+  assert.match(e.bewijs.tekst, /exportrestricties/);
+});
+
+test('de toets citeert alleen zinnen van het eigen criterium, en een minimumeis citeert waar de tabel een zin heeft', () => {
+  const norm = (t) => bronnen.normaliseer(t);
+  const perCriterium = new Map();
+  for (const x of alleCitaten()) {
+    const id = x.waar.split(' ')[0];
+    if (!perCriterium.has(id)) perCriterium.set(id, new Set());
+    perCriterium.get(id).add(norm(x.citaat));
+  }
+  for (const [niveau, streef] of PROFIELEN) {
+    for (const e of maakSealEisen(profiel(niveau, streef)).eisen) {
+      const eigen = perCriterium.get(e.criterium.id);
+      const stukken = [...e.toets.matchAll(/“([^”]+)”/g)].flatMap(([, b]) => b.split(' … '));
+      for (const stuk of stukken) assert.ok(eigen.has(norm(stuk)), `${e.id} (${e.vorm}): “${stuk}” hoort niet bij dit criterium`);
+      const c = SEAL_CRITERIA.find((x) => x.id === e.criterium.id);
+      const n = c.niveaus[e.niveau];
+      if (e.vorm === 'minimumeis' && (n.toets ?? n.citaten ?? []).length) assert.ok(stukken.length, `${e.id}: minimumeis zonder citaat in de toets`);
+    }
+  }
 });
