@@ -9,6 +9,10 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { maakAnalyse } from '../src/analyse.js';
 import { maakNodeDeps, REPO } from '../src/node/deps.js';
+import { maakApi } from '../src/api.js';
+import { maakMockProvider } from '../src/ai/provider.js';
+import { valideerAanvraag } from '../src/meetbaar-invoer.js';
+import { leesToets } from '../src/toets-b.js';
 
 const SITE = path.join(REPO, 'site');
 
@@ -175,10 +179,12 @@ test('het resultaatscherm: het paneel staat na "Uw sjablonen" en blijft weg bij 
   const state = stateVoor(casus);
   const html = scherm.render(state);
   const i = html.indexOf('Uw sjablonen');
-  const j = html.indexOf('Eisen onderbouwen met bronnen');
+  const j = html.indexOf('Eisen meetbaar maken');
   assert.ok(i >= 0 && j > i, 'het paneel moet na "Uw sjablonen" staan');
-  assert.match(html, /Laat de eisen van dit sjabloon onderbouwen/);
-  assert.match(html, /VNG-cloudeisen toe aan de eisen van het sjabloon/);
+  assert.match(html, /Maak de eisen meetbaar/);
+  assert.match(html, /wijkt daarom af van "Eisen en motivering"/);
+  assert.match(html, /Hoe lang kan informatie ontbreken/);
+  assert.match(html, /GovTechNL \/ Gemeente Amsterdam, CC BY 4\.0/);
   // Elke kaart krijgt een eigen knop
   const kaarten = CS.sjabloon.compartimenten(state).filter((x) => x.niveau !== 'uitzoeken').length;
   assert.equal((html.match(/data-os="start"/g) || []).length, kaarten);
@@ -188,5 +194,110 @@ test('het resultaatscherm: het paneel staat na "Uw sjablonen" en blijft weg bij 
   zelf.aankoop.tender = 'ict-saas';
   const zhtml = scherm.render(zelf);
   assert.ok(zhtml.length > 0);
-  assert.ok(zhtml.indexOf('Eisen onderbouwen met bronnen') < 0, 'bij de ingang "zelf" hoort het paneel niet');
+  assert.ok(zhtml.indexOf('Eisen meetbaar maken') < 0, 'bij de ingang "zelf" hoort het paneel niet');
+});
+
+/* ---- de body voor POST /api/meetbaar (KOPPELING-SITE.md §1) ---- */
+
+const KEUZES = { leveringsmodel: 'saas', persoonsgegevens: 'ja', scope: 'saas', omvang: 'klein', B3: '16-werkuren', B7: '8-tot-24-uur' };
+const kaartenVan = (state) => CS.sjabloon.compartimenten(state).filter((x) => x.niveau !== 'uitzoeken');
+
+function maakTestApi() {
+  const rijen = new Map();
+  let n = 0;
+  const handel = maakApi({
+    ...deps,
+    provider: maakMockProvider(),
+    opslag: { async lees(id) { return structuredClone(rijen.get(id) ?? null); }, async schrijf(o) { rijen.set(o.id, structuredClone(o)); } },
+    id: () => `an_site${++n}`,
+    logFout(e) { assert.fail(e.stack ?? String(e)); },
+  });
+  return async (method, pad, body) => {
+    const r = await handel({ method, pad, query: new URLSearchParams(), body });
+    return { status: r.status, data: JSON.parse(r.body) };
+  };
+}
+
+// Het paneel gebruikt CS.indeling en CS.selectie uit dezelfde geladen site.
+function metSite(fn) {
+  const vorige = globalThis.CS;
+  globalThis.CS = CS;
+  const klaar = () => { if (vorige === undefined) delete globalThis.CS; else globalThis.CS = vorige; };
+  return Promise.resolve().then(fn).finally(klaar);
+}
+
+for (const casusId of ['zaaksysteem', 'bag']) {
+  test(`meetbaar, ${casusId}: de body van elke kaart is geldig en loopt door tot en met de Metis-controle`, () => metSite(async () => {
+    const state = stateVoor(CS.casussen.find((x) => x.id === casusId));
+    const api = maakTestApi();
+    const kaarten = kaartenVan(state);
+    assert.ok(kaarten.length >= 2);
+    for (const comp of kaarten) {
+      const body = CS.onsSysteem.aanvraagVoor(state, comp, KEUZES);
+      const geldig = valideerAanvraag(structuredClone(body), { aantalClausules: deps.clausules.aantal });
+      assert.equal(geldig.casus.selectie.niveau, Number(comp.niveau.slice(4)));
+      assert.equal(geldig.casus.func.persoonsgegevens, true);
+      assert.ok(geldig.casus.toets);
+      assert.ok(body.gekozen.length > 0);
+
+      const gemaakt = await api('POST', '/api/meetbaar', JSON.parse(JSON.stringify(body)));
+      assert.equal(gemaakt.status, 201, JSON.stringify(gemaakt.data));
+      assert.deepEqual(gemaakt.data.toetsantwoorden.map((t) => t.vraag).sort(), ['B3', 'B7']);
+      let uit = gemaakt.data;
+      for (let ronde = 0; ronde < 10 && !uit.metisVoortgang?.klaar; ronde++) {
+        const r = await api('POST', `/api/meetbaar/${uit.id}/metis-clausules`, undefined);
+        assert.equal(r.status, 200, JSON.stringify(r.data));
+        uit = r.data;
+      }
+      assert.equal(uit.metisVoortgang.klaar, true);
+    }
+  }));
+}
+
+test('meetbaar: scope en omvang sturen de selectie; "weet ik niet" laat ze leeg', () => metSite(() => {
+  const state = stateVoor(CS.casussen.find((x) => x.id === 'zaaksysteem'));
+  const comp = kaartenVan(state).find((c) => c.niveau === 'seal3');
+  const met = CS.onsSysteem.aanvraagVoor(state, comp, KEUZES);
+  const zonder = CS.onsSysteem.aanvraagVoor(state, comp, { ...KEUZES, scope: 'onbekend', omvang: 'onbekend' });
+  assert.deepEqual(met.casus.selectie.scope.omvang, ['saas']);
+  assert.deepEqual(met.casus.selectie.scope.schaal, { applicaties: 1 });
+  assert.deepEqual(zonder.casus.selectie.scope.omvang, []);
+  assert.deepEqual(zonder.casus.selectie.scope.schaal, {});
+  assert.ok(met.gekozen.length > zonder.gekozen.length);
+  // precies de uitvoer van CS.selectie, niets erbij of eraf
+  const r = CS.selectie.selecteer({ niveau: 3, tender: 'ict-zaak', scope: 'saas', omvang: 'klein',
+    veldgroepen: met.casus.selectie.scope.veldgroepen, datasoorten: met.casus.selectie.scope.datasoorten });
+  assert.deepEqual(met.gekozen, r.gekozen.map((e) => e.id));
+  assert.deepEqual(met.afvallers, r.afvallers);
+  assert.ok(met.casus.selectie.scope.veldgroepen.includes('adres'), 'veldgroepen komen uit de kolomkoppen van de kaart');
+}));
+
+test('meetbaar: niets wordt voor de gebruiker ingevuld', () => metSite(() => {
+  const state = stateVoor(CS.casussen.find((x) => x.id === 'bag'));
+  const openbaar = kaartenVan(state).find((c) => c.niveau === 'seal1');
+  assert.equal(CS.onsSysteem.persoonsgegevensBekend(openbaar), false);
+  assert.deepEqual(CS.onsSysteem.nogTeKiezen(state, openbaar, {}), ['leveringsmodel', 'persoonsgegevens', 'scope', 'omvang']);
+  assert.deepEqual(CS.onsSysteem.nogTeKiezen(state, openbaar, KEUZES), []);
+  const nee = CS.onsSysteem.aanvraagVoor(state, openbaar, { ...KEUZES, persoonsgegevens: 'nee', B3: '', B7: '' });
+  assert.equal(nee.casus.func.persoonsgegevens, false);
+  assert.deepEqual(nee.casus.selectie.scope.veldgroepen, []);
+  assert.equal('toets' in nee.casus, false, 'bij "weet ik niet" gaat er geen toets mee');
+  const een = CS.onsSysteem.aanvraagVoor(state, openbaar, { ...KEUZES, B3: '' });
+  assert.deepEqual(een.casus.toets, { beschikbaarheid: { B7: '8-tot-24-uur' }, herkomst: 'inkoper' });
+  // een kaart met persoonsgegevens: bekend uit de gegevens, een "nee" kan dat niet wegnemen
+  const pg = kaartenVan(state).find((c) => c.niveau === 'seal3');
+  assert.equal(CS.onsSysteem.persoonsgegevensBekend(pg), true);
+  assert.equal(CS.onsSysteem.aanvraagVoor(state, pg, { ...KEUZES, persoonsgegevens: 'nee' }).casus.func.persoonsgegevens, true);
+  for (const b of [nee, een]) valideerAanvraag(structuredClone(b), { aantalClausules: deps.clausules.aantal });
+}));
+
+test('meetbaar: de toetsvragen in het paneel zijn die van ons systeem, met dezelfde antwoord-ids', () => {
+  const bron = fs.readFileSync(path.join(REPO, 'systeem', 'src', 'toets-b.js'), 'utf8');
+  for (const v of CS.onsSysteem.toetsvragen) {
+    assert.ok(bron.includes(v.tekst), `vraagtekst ${v.id} staat niet letterlijk in toets-b.js`);
+    for (const antwoord of v.antwoorden) {
+      const r = leesToets({ beschikbaarheid: { [v.id]: antwoord }, herkomst: 'inkoper' });
+      assert.equal(r.fout, undefined, `${v.id} ${antwoord}`);
+    }
+  }
 });
