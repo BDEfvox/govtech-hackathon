@@ -55,7 +55,7 @@ test('CSV-escaping: komma, aanhalingsteken en regeleinde', function () {
 test('JSON is parsebaar en bevat gekozen en afvallers', function () {
   var j = JSON.parse(S.exportJson(r, { voorstel: 'seal3' }));
   assert.strictEqual(j.eisen.length, r.gekozen.length + r.afvallers.length);
-  assert.deepStrictEqual(Object.keys(j.eisen[0]), ['id', 'eis', 'bron', 'regel', 'reden']);
+  assert.deepStrictEqual(Object.keys(j.eisen[0]), ['id', 'eis', 'bron', 'regel', 'reden', 'vorm', 'letop']);
   assert.strictEqual(j.niveau, 2); assert.strictEqual(j.voorstel, 'seal3');
 });
 test('onderbouwing gaat mee in CSV en JSON, alleen als ingevuld', function () {
