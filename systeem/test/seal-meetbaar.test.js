@@ -171,13 +171,42 @@ test('PvE Markdown: bij elke eis met scorende niveaus punten, bewijs, citaat en 
     if (vorm === 'minimumeis') Object.assign(eis.schaal[0], { status: 'onder het minimum: uitsluiting' }), Object.assign(eis.schaal[1], { status: 'minimum', punten: 0 }), Object.assign(eis.schaal[2], { status: 'boven het minimum: telt in de gunning', punten: 1 });
     eis.schaal[2].citaten = ['derde zin'];
     eis.schaal[2].openPlekken = [{ label: 'termijn van continuïteit' }];
-    const md = hoofdstuk(exporteerPve(model, 'md').inhoud);
+    eis.niveau = 3;
+    eis.openPlekken = [{ label: 'termijn van continuïteit' }, { label: 'afzonderlijke afspraak' }];
+    const uitvoer = exporteerPve(model, 'md').inhoud;
+    const md = hoofdstuk(uitvoer);
     for (const s of eis.schaal) {
       const b = s.bewijs ? `${s.bewijs.tekst} (sterkte ${s.bewijs.sterkte} van 5: ${s.bewijs.sterkteNaam})` : '–';
       assert.ok(md.includes(`| ${s.punten ?? '–'} | ${s.status} | ${b} |`), `${vorm} niveau ${s.niveau}`);
     }
     assert.ok(md.includes('- niveau 3: “derde zin”'), vorm);
-    assert.ok(md.includes('- niveau 3: termijn van continuïteit'), vorm);
+    const rij = md.split('\n').find((r) => r.startsWith('| 3 | hoog |'));
+    assert.ok(rij.includes('nog in te vullen vóór publicatie: termijn van continuïteit'), vorm);
+    const plekken = model.clausules.flatMap((c) => c.plekken);
+    const ingevuld = plekken.filter((p) => p.ingevuld).length;
+    assert.ok(uitvoer.includes(`**Open plekken:** ${ingevuld} van ${plekken.length + 2} ingevuld, ${plekken.length - ingevuld + 2} nog open`), vorm);
+  }
+});
+
+test('PvE: de open sanctietermijn staat in de rij voor niveau 5 en telt mee, ook bij SOV-5 met streef 4', () => {
+  for (const streef of [3, 4]) {
+    const m = metProfiel(ZAAK, 3);
+    m.profiel['SOV-5'].streef = streef;
+    const pve = maakMeetbaarPve(m);
+    const eis = pve.sealEisen.eisen.find((e) => e.id === 'seal-5-dictu-5.4.3');
+    const plek = eis.schaal.find((s) => s.niveau === 5).openPlekken.find((p) => p.grootheid === 'overgangsperiode-sanctie');
+    assert.ok(plek);
+    const md = meetbaarPve(m, 'md').inhoud;
+    const vak = stuk(hoofdstuk(md), '##### 5.4.3 Supply chain resilience (');
+    const rij = vak.split('\n').find((r) => r.startsWith('| 5 |'));
+    assert.ok(rij.includes(`nog in te vullen vóór publicatie: ${plek.label}`));
+    if (streef === 4) assert.match(rij, /\(streefniveau\)/);
+    const clausuleplekken = pve.clausules.flatMap((c) => c.plekken);
+    const ingevuld = clausuleplekken.filter((p) => p.ingevuld).length;
+    // Zes plekken in de logschaal, één verwijdertermijn en één sanctietermijn.
+    const totaal = clausuleplekken.length + 8;
+    assert.deepEqual(pve.meta.openPlekken, { totaal, ingevuld, open: totaal - ingevuld });
+    assert.ok(md.includes(`**Open plekken:** ${ingevuld} van ${totaal} ingevuld, ${totaal - ingevuld} nog open`));
   }
 });
 

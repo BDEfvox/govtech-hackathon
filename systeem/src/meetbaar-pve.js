@@ -122,7 +122,7 @@ export function maakMeetbaarPve(meetbaar) {
       ...(c.metis ? { metis: { ...c.metis }, metisVlaggen: (c.signalen?.vlaggen ?? []).map((x) => ({ ...x })) } : {}),
     };
   });
-  const alle = clausules.flatMap((c) => c.plekken);
+  const seal = sealDeel(meetbaar);
   const vs = meetbaar.voorstellen ?? [];
   const telB = (s) => vs.filter((v) => (v.beoordeling?.status ?? 'open') === s).length;
   return {
@@ -135,7 +135,7 @@ export function maakMeetbaarPve(meetbaar) {
       ...(meetbaar.mock === true ? { mock: true, mockUitleg: MOCK_UITLEG } : {}),
       gemaakt: meetbaar.log?.at(-1)?.tijd ?? null,
       aantalClausules: clausules.length,
-      openPlekken: { totaal: alle.length, ingevuld: alle.filter((p) => p.ingevuld).length, open: alle.filter((p) => !p.ingevuld).length },
+      openPlekken: telOpenPlekken(clausules, seal.sealEisen),
       voorstellen: { totaal: vs.length, open: telB('open'), akkoord: telB('akkoord'), andereWaarde: telB('andere-waarde'), afgewezen: telB('afgewezen') },
     },
     clausules,
@@ -148,7 +148,7 @@ export function maakMeetbaarPve(meetbaar) {
       reden: a.reden,
       ...(a.metis ? { metis: { ...a.metis }, vlaggen: (a.signalen?.vlaggen ?? []).map((x) => ({ ...x })) } : {}),
     })),
-    ...sealDeel(meetbaar),
+    ...seal,
     dekking: (meetbaar.dekking ?? []).map((d) => structuredClone(d)),
     vaag: (meetbaar.vaag ?? []).map((v) => ({ ...v })),
     disclaimer: DISCLAIMER,
@@ -171,6 +171,25 @@ const citaatRegel = (c) => `“${eenRegel(c)}”`;
 /** Zijn er niveaus die punten opleveren? Zonder `punten` zegt de status het ("telt in de gunning"). */
 export const heeftScorendeNiveaus = (e) => e.vorm === 'gunningscriterium' || e.schaal.some((s) => s.punten > 0 || /telt in de gunning/.test(s.status));
 
+/** De plek van het gekozen niveau kan al in de schaalrij staan. */
+function losseSealPlekken(e, schaal) {
+  const inRij = schaal.find((s) => s.niveau === e.niveau)?.openPlekken ?? [];
+  return (e.openPlekken ?? []).filter((p) => !inRij.some((q) =>
+    (p?.grootheid ?? null) === (q?.grootheid ?? null) && openPlekTekst(p) === openPlekTekst(q)));
+}
+
+function telOpenPlekken(clausules, seal) {
+  const clausuleplekken = clausules.flatMap((c) => c.plekken);
+  const ingevuld = clausuleplekken.filter((p) => p.ingevuld).length;
+  const sealPlekken = (seal?.eisen ?? []).reduce((aantal, e) => {
+    const schaal = heeftScorendeNiveaus(e) ? e.schaal : [];
+    const inSchaal = schaal.reduce((som, s) => som + (s.openPlekken?.length ?? 0), 0);
+    return aantal + losseSealPlekken(e, schaal).length + inSchaal;
+  }, 0);
+  const totaal = clausuleplekken.length + sealPlekken;
+  return { totaal, ingevuld, open: totaal - ingevuld };
+}
+
 /**
  * Bij elke eis met scorende niveaus alle niveaus van de schaal: de inschrijver moet zien waarvoor hij punten krijgt en
  * hoe hij dat bewijst. `punten`, `bewijs`, `citaten` en `openPlekken` per niveau zijn optioneel: zonder veld geen
@@ -180,20 +199,23 @@ function sealSchaalMarkdown(e) {
   if (!heeftScorendeNiveaus(e)) return [];
   const metPunten = e.schaal.some((s) => s.punten !== undefined);
   const metBewijs = e.schaal.some((s) => s.bewijs);
+  const metPlekken = e.schaal.some((s) => s.openPlekken?.length);
   const rij = (cellen) => `| ${cellen.join(' | ')} |`;
-  const kop = ['Niveau', 'Omschrijving', ...(metPunten ? ['Punten'] : []), 'Status', ...(metBewijs ? ['Bewijs'] : [])];
+  const kop = ['Niveau', 'Omschrijving', ...(metPunten ? ['Punten'] : []), 'Status', ...(metBewijs ? ['Bewijs'] : []), ...(metPlekken ? ['Open plekken'] : [])];
   const u = [e.vorm === 'gunningscriterium' ? '**Schaal en punten:**' : '**Schaal (boven het minimum telt in de gunning):**', '', rij(kop), rij(kop.map(() => '---'))];
   for (const s of e.schaal) {
-    u.push(rij([s.niveau, tabelCel(s.naam), ...(metPunten ? [s.punten ?? '–'] : []), tabelCel(s.status), ...(metBewijs ? [s.bewijs ? tabelCel(bewijsTekst(s.bewijs)) : '–'] : [])]));
+    const plekken = s.openPlekken?.length
+      ? `**nog in te vullen vóór publicatie: ${tabelCel(s.openPlekken.map(openPlekTekst).join('; '))}**`
+      : '–';
+    u.push(rij([
+      s.niveau, tabelCel(s.naam), ...(metPunten ? [s.punten ?? '–'] : []), tabelCel(s.status),
+      ...(metBewijs ? [s.bewijs ? tabelCel(bewijsTekst(s.bewijs)) : '–'] : []), ...(metPlekken ? [plekken] : []),
+    ]));
   }
   u.push('');
   const metCitaat = e.schaal.filter((s) => s.citaten?.length);
   if (metCitaat.length) {
     u.push(`Letterlijke tekst per niveau (${sealBronTitel(e.criterium.bronId)}):`, '', ...metCitaat.map((s) => `- niveau ${s.niveau}: ${s.citaten.map(citaatRegel).join(' … ')}`), '');
-  }
-  const metPlek = e.schaal.filter((s) => s.openPlekken?.length);
-  if (metPlek.length) {
-    u.push('Nog in te vullen door inkoper, per niveau:', '', ...metPlek.map((s) => `- niveau ${s.niveau}: ${s.openPlekken.map(openPlekTekst).join('; ')}`), '');
   }
   return u;
 }
@@ -207,7 +229,8 @@ function sealEisMarkdown(e) {
   u.push(`- **Bewijs:** ${bewijsTekst(e.bewijs)}`);
   u.push(`- **Moment van bewijs:** ${e.moment}`);
   if (e.vervolg) u.push(`- **Daarna:** ${e.vervolg}`);
-  if (e.openPlekken?.length) u.push(`- **Nog in te vullen door inkoper:** ${e.openPlekken.map(openPlekTekst).join('; ')}`);
+  const plekken = losseSealPlekken(e, heeftScorendeNiveaus(e) ? e.schaal : []);
+  if (plekken.length) u.push(`- **Nog in te vullen door inkoper:** ${plekken.map(openPlekTekst).join('; ')}`);
   u.push(`- **Zekerheid volgens regel:** ${e.zekerheid.waarde}%`);
   if (e.waarschuwingen.length) u.push('- **Waarschuwingen voor de inkoper:**', ...e.waarschuwingen.map((w) => `  - ${eenRegel(w)}`));
   u.push('', ...sealSchaalMarkdown(e));
@@ -263,7 +286,8 @@ function naarMarkdown(m) {
   u.push(`- **Organisatie:** ${m.meta.organisatie ?? 'niet opgegeven'}${m.meta.voorbeeld ? ' (voorbeeldcasus)' : ''}`);
   u.push(`- **Niveau:** ${m.meta.niveau != null ? `SEAL-${m.meta.niveau}` : 'onbekend'}${m.meta.niveauHerkomst ? ` (herkomst: ${m.meta.niveauHerkomst})` : ''}`);
   u.push(`- **Clausules:** ${m.meta.aantalClausules}`);
-  u.push(`- **Open plekken:** ${m.meta.openPlekken.ingevuld} van ${m.meta.openPlekken.totaal} ingevuld, ${m.meta.openPlekken.open} nog open`);
+  const plekken = telOpenPlekken(m.clausules, m.sealEisen);
+  u.push(`- **Open plekken:** ${plekken.ingevuld} van ${plekken.totaal} ingevuld, ${plekken.open} nog open`);
   u.push(`- **Voorstellen:** ${m.meta.voorstellen.akkoord} akkoord, ${m.meta.voorstellen.andereWaarde} aangepast, ${m.meta.voorstellen.afgewezen} afgewezen, ${m.meta.voorstellen.open} nog niet beoordeeld`);
   u.push('', `> ${DISCLAIMER}`, '', '## Clausules', '');
   for (const c of m.clausules) {
