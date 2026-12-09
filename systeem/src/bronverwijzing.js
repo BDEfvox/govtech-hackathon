@@ -1,8 +1,8 @@
 // Resolves a catalogue's free-text source reference ("AVG art. 28 lid 3; GIBIT 2025 art. 31; ESB eis 52")
 // to passages in the corpus, so the AI verification looks first in the sources the catalogue itself cites.
-// Build-time only. Unrecognised parts are returned in `onbekend` (and reported by the build script).
+// Used at build time (catalogue passages) and at request time (a rerun that names sources). Unrecognised parts are returned in `onbekend` (and reported by the build script).
 
-import { zoek } from '../src/bronnen.js';
+import { zoek } from './bronnen.js';
 
 // 'art. 31' matches 'art. 31', 'art. 31 lid 2' and 'art. 31.1', but not 'art. 311'.
 const artikelPlaats = (nr) => new RegExp(`^art\\. ${nr.replace(/\./g, '\\.')}(?!\\d)`);
@@ -79,4 +79,40 @@ export function passagesUitVerwijzing(corpus, verwijzing, zoektekst) {
     if (!ok) onbekend.push(deel);
   }
   return { passageIds, herkend, onbekend };
+}
+
+// Source names an ambtenaar may type in a rerun reason ("zoek een bron in GIBIT", "kijk in de AVG").
+const BRONNAMEN = [
+  [/\bGIBIT\b/i, ['gibit-2025']],
+  [/\bAVG\b|\bverordening \(EU\) 2016\/679\b/i, ['avg']],
+  [/\bARVODI\b/i, ['arvodi-2025']],
+  [/\bARBIT\b/i, ['arbit-2022']],
+  [/\bAanbestedingswet\b|\bAw\b/i, ['aanbestedingswet-2012']],
+  [/\bGids Proportionaliteit\b|\bproportionaliteit\b/i, ['gids-proportionaliteit']],
+  [/\bData ?Act\b|\bDataverordening\b/i, ['data-act']],
+  [/\bBIO2?\b/i, ['bio2-2026']],
+  [/\bcloudbeleid\b/i, ['rijk-cloudbeleid-2026']],
+  [/\bVNG\b|\bhandreiking\b/i, ['vng-handreiking-cloud-2026']],
+  [/Cloud Sovereignty Framework|\bSEAL\b|\bSOV-\d/i, ['eu-csf-2025', 'eu-csf-guidance']],
+  [/\bHilversum\b|\bESB\b/i, ['hilversum-esb-leidraad']],
+];
+
+/**
+ * Passages for re-verifying one suggestion after the ambtenaar marked it incorrect.
+ * Order: sources the reason names (with explicit articles first), then the candidate's own precomputed
+ * passages, then a fresh search on title + text + reason. The rejected passage is never offered again.
+ * @returns {{ passageIds: string[], genoemd: string[] }}
+ */
+export function passagesVoorHeranalyse(corpus, { titel, tekst, voorberekend = [], afgewezen = null }, toelichting, max = 6) {
+  const zoektekst = `${titel || ''} ${tekst || ''} ${toelichting || ''}`;
+  const uit = [];
+  const voeg = (ids) => { for (const id of ids) if (id && id !== afgewezen && !uit.includes(id)) uit.push(id); };
+  const genoemd = [];
+  for (const [re, bronIds] of BRONNAMEN) if (re.test(toelichting || '')) genoemd.push(...bronIds);
+  const artikelRefs = (toelichting || '').match(/(GIBIT|AVG|ARVODI|Aanbestedingswet|Aw|Data Act|Dataverordening)[^.;,]{0,20}?art(?:ikel|\.)?\s*[\d.]+[a-z]?/gi) || [];
+  for (const ref of artikelRefs) voeg(passagesUitVerwijzing(corpus, ref, zoektekst).passageIds);
+  if (genoemd.length) voeg(zoek(corpus, zoektekst, { k: 4, bronIds: genoemd }).map((h) => h.passageId));
+  voeg(voorberekend);
+  voeg(zoek(corpus, zoektekst, { k: max + 2 }).map((h) => h.passageId));
+  return { passageIds: uit.slice(0, max), genoemd: [...new Set(genoemd)] };
 }

@@ -1,5 +1,8 @@
 # Ons systeem — API contract (v0.1, 9 Dec 2026)
 
+A real (trimmed) response for the Hilversum case is in `voorbeelden/hilversum-analyse.json`.
+Live demo (API + test page): https://ons-systeem.goals-app.workers.dev
+
 This is the backend for the blue boxes in the system design ("Ons systeem"):
 AI analysis + verification by finding sources → suggested requirements with sources →
 redeneerboom → ambtenaar checks correct / incorrect → edit or rerun → individuele eisen → PvE.
@@ -123,10 +126,10 @@ IDs in paths are URL-encoded (suggestion IDs contain `:`).
   "catalogus": "vng-cloud",
   "titel": "EU/EER-jurisdictie of gelijkwaardig beschermingsniveau",
   "tekst": "Data en dienstverlening vallen onder Europese wetgeving of gelijkwaardige bescherming.",
-  "soort": "knock-out eis",
+  "soort": "wens",
   "bewijs": { "wat": "Contract", "sterkte": 2, "moment": "bij inschrijving" },
-  "aanleiding": ["SEAL", "FUNC"],
-  "reden": "Vereist bij BBN2 (VNG §4.3) en geldt voor SaaS (toepassingsgebied Algemeen).",
+  "aanleiding": ["FUNC"],
+  "reden": "Gewenst bij BBN2 (VNG §4.3) en geldt voor SaaS (toepassingsgebied Algemeen).",
   "bron": {
     "bronId": "vng-handreiking-cloud-2026",
     "titel": "VNG Handreiking Eisen aan gemeentelijke Cloudvoorzieningen",

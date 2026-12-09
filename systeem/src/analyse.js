@@ -3,6 +3,7 @@
 // het AI-deel zoekt bronnen, stelt extra eisen voor (alleen met een letterlijk citaat) en geeft signalen.
 import { valideer } from './invoer.js';
 import { sjabloonStroom } from './regels-sjabloon.js';
+import { passagesVoorHeranalyse } from './bronverwijzing.js';
 import { vngStroom } from './regels-vng.js';
 import { wetRegels, controleer } from './wet.js';
 import { bouwBoom } from './boom.js';
@@ -18,6 +19,7 @@ export class InvoerFout extends Error {
   constructor(fouten) {
     super(`Ongeldige invoer: ${fouten.map((f) => f.bericht).join(' ')}`);
     this.name = 'InvoerFout';
+    this.domein = true;
     this.code = 'ongeldige_invoer';
     this.status = 400;
     this.fouten = fouten;
@@ -30,6 +32,7 @@ export class AiNietBeschikbaar extends Error {
     this.name = 'AiNietBeschikbaar';
     this.code = 'ai_niet_beschikbaar';
     this.status = 503;
+    this.domein = true;
   }
 }
 
@@ -355,7 +358,7 @@ export async function heranalyseer(analyse, suggestieId, toelichting, deps) {
   if (!prov.beschikbaar) throw new AiNietBeschikbaar(prov.reden);
   const a = structuredClone(analyse);
   const s = a.suggesties.find((x) => x.id === suggestieId);
-  if (!s) throw Object.assign(new Error(`Onbekende suggestie: ${suggestieId}`), { code: 'onbekende_suggestie', status: 404 });
+  if (!s) throw Object.assign(new Error(`Onbekende suggestie: ${suggestieId}`), { code: 'onbekende_suggestie', status: 404, domein: true });
   const bronnen = deps.bronnen ?? bronnenModule;
   const ai = deps.ai ?? aiModule;
   const log = maakLogger(a, deps);
@@ -373,7 +376,17 @@ export async function heranalyseer(analyse, suggestieId, toelichting, deps) {
   log({ wie: 'Ambtenaar', actie: 'opnieuw', kandidaatId: s.id, uitkomst: `Vraagt een nieuwe analyse${toelichting ? `: ${toelichting}` : '.'}` });
   let resultaat;
   try {
-    const r = await ai.verifieer([{ ...kandidaatVoor(s, deps), tekst: s.tekst }], { provider: deps.provider, corpus: deps.corpus ?? null, bronnen, log, feedback: toelichting ?? null });
+    // Fresh passages: the sources the reason names first, never the passage that was just rejected.
+    const basis = { ...kandidaatVoor(s, deps), tekst: s.tekst };
+    const afgewezen = s.bron && s.bron.passageId ? s.bron.passageId : null;
+    const keuze = deps.corpus
+      ? passagesVoorHeranalyse(deps.corpus, { titel: s.titel, tekst: s.tekst, voorberekend: basis.passageIds || [], afgewezen }, toelichting)
+      : { passageIds: (basis.passageIds || []).filter((id) => id !== afgewezen), genoemd: [] };
+    log({
+      wie: 'Regel', actie: 'passages-zoeken', kandidaatId: s.id,
+      uitkomst: `${keuze.passageIds.length} passages voor de heranalyse${keuze.genoemd.length ? ` (genoemde bronnen: ${keuze.genoemd.join(', ')})` : ''}${afgewezen ? `; afgewezen passage ${afgewezen} niet opnieuw aangeboden` : ''}.`,
+    });
+    const r = await ai.verifieer([{ ...basis, passageIds: keuze.passageIds }], { provider: deps.provider, corpus: deps.corpus ?? null, bronnen, log, feedback: toelichting ?? null });
     resultaat = (r || []).find((x) => x && x.kandidaatId === s.id) ?? (r || [])[0];
   } catch (e) {
     log({ wie: 'Chat-LLM', actie: 'verificatie', kandidaatId: s.id, uitkomst: `niet gedraaid: ${e.message}`, model: deps.provider.chatModel ?? null, impact: null });

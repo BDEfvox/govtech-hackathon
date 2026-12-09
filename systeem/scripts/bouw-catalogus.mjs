@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { laadCorpus, vindCitaat, zoek, normaliseer, bron as bronMeta } from '../src/bronnen.js';
 import { laadSite } from '../src/node/laad-site.js';
 import { VNG_BRON_ID } from '../src/regels-vng.js';
-import { passagesUitVerwijzing } from './bronverwijzing.mjs';
+import { passagesUitVerwijzing } from '../src/bronverwijzing.js';
 
 const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(SYSTEEM, '..');

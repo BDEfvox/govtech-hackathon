@@ -8,11 +8,17 @@ const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = path.resolve(SYSTEEM, '..');
 const DOEL = path.join(SYSTEEM, 'dist-site');
 
+// --zonder-site: deploy only the API and the test UI (served at / and /systeem/), not the teammate's site.
+const zonderSite = process.argv.includes('--zonder-site');
 fs.rmSync(DOEL, { recursive: true, force: true });
-fs.cpSync(path.join(REPO, 'site'), DOEL, {
-  recursive: true,
-  filter: (bron) => !bron.includes(`${path.sep}tests`) && !bron.endsWith('.py'),
-});
+if (zonderSite) {
+  fs.cpSync(path.join(SYSTEEM, 'ui'), DOEL, { recursive: true });
+} else {
+  fs.cpSync(path.join(REPO, 'site'), DOEL, {
+    recursive: true,
+    filter: (bron) => !bron.includes(`${path.sep}tests`) && !bron.endsWith('.py'),
+  });
+}
 fs.cpSync(path.join(SYSTEEM, 'ui'), path.join(DOEL, 'systeem'), { recursive: true });
 
 const map = path.join(SYSTEEM, 'casussen');
@@ -21,4 +27,4 @@ const casussen = fs.readdirSync(map).filter((n) => n.endsWith('.json')).sort().m
   ...JSON.parse(fs.readFileSync(path.join(map, n), 'utf8')),
 }));
 fs.writeFileSync(path.join(SYSTEEM, 'data', 'casussen.json'), JSON.stringify(casussen, null, 1));
-console.log(`dist-site klaar (${fs.readdirSync(DOEL).length} items), ${casussen.length} casussen gebundeld.`);
+console.log(`dist-site klaar (${zonderSite ? 'alleen API + test-UI' : 'site + test-UI'}), ${casussen.length} casussen gebundeld.`);

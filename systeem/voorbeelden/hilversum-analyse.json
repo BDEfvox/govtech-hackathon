@@ -1,0 +1,1031 @@
+{
+ "_uitleg": "Ingekorte echte respons van POST /api/analyses voor casussen/hilversum-esb.json (9 dec 2026). Zonder GreenPT-sleutel: AI-stappen niet gedraaid. Het blok _naMockAiStappen toont dezelfde suggestie na de AI-stappen in mock-modus (model \"mock\", geen echte GreenPT-uitslag). Lijsten zijn ingekort.",
+ "id": "an_674b4dc14e",
+ "aangemaakt": "2026-12-09T14:45:33.438Z",
+ "bijgewerkt": "2026-12-09T14:45:33.515Z",
+ "invoer": {
+  "naam": "Enterprise Service Bus",
+  "organisatie": "Gemeente Hilversum",
+  "seal": "seal4",
+  "sealHerkomst": "Eis 3 in de aanbestedingsleidraad: leverancier en oplossing voldoen aan SEAL-4 volgens het EU Cloud Sovereignty Framework",
+  "func": {
+   "omschrijving": "Gehost integratieplatform dat koppelingen routeert, transformeert en logt; de leverancier host het platform, bouwt en onderhoudt de koppelingen en levert support.",
+   "tendersoort": "ict-integratie",
+   "leveringsmodel": "saas",
+   "onderdeel": "kernsysteem",
+   "persoonsgegevens": true,
+   "gegevenssoorten": [
+    "persoonsgegevens",
+    "wettelijk"
+   ],
+   "bestuurslaag": "gemeente",
+   "koppelingen": 25,
+   "waarde": 790000,
+   "looptijdMaanden": 41,
+   "kritikaliteit": "kern",
+   "bbn": "BBN2"
+  }
+ },
+ "status": "klaar-zonder-ai",
+ "voortgang": {
+  "stap": "klaar",
+  "gedaan": 0,
+  "totaal": 43
+ },
+ "ai": {
+  "beschikbaar": false,
+  "reden": "Geen GREENPT_API_KEY ingesteld; AI-stappen niet gedraaid.",
+  "chatModel": "glm-5.3",
+  "signaalModel": "metis",
+  "impact": {
+   "energieWh": 0,
+   "co2Gram": 0,
+   "aanroepen": 0
+  },
+  "verwerkt": {
+   "verificatie": [],
+   "signalen": []
+  }
+ },
+ "wet": [
+  {
+   "id": "aw-1.10-1",
+   "groep": "proportionaliteit",
+   "titel": "Proportionaliteit",
+   "regel": "Eisen staan in redelijke verhouding tot het voorwerp van de opdracht.",
+   "bron": {
+    "bronId": "aanbestedingswet-2012",
+    "titel": "Aanbestedingswet 2012",
+    "plaats": "art. 1.10 lid 1",
+    "citaat": "uitsluitend eisen, voorwaarden en criteria aan de inschrijvers en de inschrijvingen die in een redelijke verhouding staan tot het voorwerp van de opdracht",
+    "url": "https://wetten.overheid.nl/BWBR0032203",
+    "gecontroleerdOp": "2026-12-09",
+    "letterlijkInBron": true
+   },
+   "uitkomst": "Opdrachtwaarde € 790.000 ligt boven de Europese drempel voor decentrale overheden (€ 216.000). Zware eisen hebben hier meer ruimte, maar blijven proportioneel aan het voorwerp."
+  },
+  {
+   "id": "aw-1.10-4",
+   "groep": "proportionaliteit",
+   "titel": "Gids Proportionaliteit: pas toe of leg uit",
+   "regel": "Afwijken van de voorschriften in de Gids Proportionaliteit mag alleen met een motivering in de aanbestedingsstukken.",
+   "bron": {
+    "bronId": "aanbestedingswet-2012",
+    "titel": "Aanbestedingswet 2012",
+    "plaats": "art. 1.10 lid 4",
+    "citaat": "past de in het derde lid bedoelde voorschriften toe of motiveert een afwijking van een of meer van die voorschriften in de aanbestedingsstukken",
+    "url": "https://wetten.overheid.nl/BWBR0032203",
+    "gecontroleerdOp": "2026-12-09",
+    "letterlijkInBron": true
+   },
+   "uitkomst": "Elke eis die zwaarder is dan de Gids toelaat, krijgt een motivering in de aanbestedingsstukken. Het systeem markeert zulke eisen; de motivering schrijft de inkoper."
+  },
+  {
+   "id": "aw-2.75-2",
+   "groep": "proportionaliteit",
+   "titel": "Kenmerken in verhouding tot de waarde",
+   "regel": "De kenmerken die u voorschrijft hebben verband met het voorwerp en staan in verhouding tot de waarde en de doelstellingen.",
+   "bron": {
+    "bronId": "aanbestedingswet-2012",
+    "titel": "Aanbestedingswet 2012",
+    "plaats": "art. 2.75 lid 2",
+    "citaat": "De in het eerste lid bedoelde kenmerken houden verband met het voorwerp van de overheidsopdracht en zijn in verhouding tot de waarde en de doelstellingen van die opdracht.",
+    "url": "https://wetten.overheid.nl/BWBR0032203",
+    "gecontroleerdOp": "2026-12-09",
+    "letterlijkInBron": true
+   },
+   "uitkomst": "Het gaat om een kernsysteem van € 790.000."
+  }
+ ],
+ "suggesties": [
+  {
+   "id": "vng:G01",
+   "stroom": "regel",
+   "catalogus": "vng-cloud",
+   "titel": "Beperking leveranciersafhankelijkheid",
+   "tekst": "Contractuele bepalingen staan de inzet van andere leveranciers toe en voorkomen afhankelijkheid van één partij.",
+   "soort": "knock-out eis",
+   "bewijs": {
+    "wat": "Contract",
+    "sterkte": 2,
+    "moment": "bij inschrijving"
+   },
+   "aanleiding": [
+    "FUNC"
+   ],
+   "reden": "Vereist bij BBN2 (VNG §4.3) en geldt voor SaaS (toepassingsgebied Algemeen).",
+   "bron": {
+    "bronId": "vng-handreiking-cloud-2026",
+    "titel": "Handreiking Eisen aan gemeentelijke Cloudvoorzieningen",
+    "versie": "juli 2026 (concept na marktconsultatie)",
+    "url": "https://vng.nl/sites/default/files/2026-07/handreiking-cloud-voor-gemeenten.pdf",
+    "opgehaald": "2026-12-09",
+    "gevondenDoor": "catalogus",
+    "plaats": "Bijlage PvE, G01 (p. 46)",
+    "passageId": "vng-handreiking-cloud-2026#144",
+    "citaat": "Contractuele bepalingen staan de inzet van andere leveranciers toe en voorkomen afhankelijkheid van één partij.",
+    "verificatie": "letterlijk-in-bron"
+   },
+   "uitleg": null,
+   "signalen": {
+    "bron": "niet-gedraaid",
+    "relevantie": null,
+    "bronSteunt": null,
+    "vlaggen": []
+   },
+   "controles": [],
+   "beoordeling": {
+    "status": "open",
+    "door": null,
+    "op": null,
+    "toelichting": null,
+    "geschiedenis": []
+   },
+   "volgorde": 1,
+   "risico": "Afhankelijkheid van één leverancier of ecosysteem",
+   "toepassingsgebied": "Algemeen"
+  },
+  {
+   "id": "vng:G02",
+   "stroom": "regel",
+   "catalogus": "vng-cloud",
+   "titel": "Multi-provider inzet",
+   "tekst": "De gemeente kan meerdere leveranciers gelijktijdig inzetten en combineren binnen één oplossing of architectuur.",
+   "soort": "knock-out eis",
+   "bewijs": {
+    "wat": "Architectuurdocument",
+    "sterkte": 3,
+    "moment": "bij inschrijving"
+   },
+   "aanleiding": [
+    "FUNC"
+   ],
+   "reden": "Vereist bij BBN2 (VNG §4.3) en geldt voor SaaS (toepassingsgebied Algemeen).",
+   "bron": {
+    "bronId": "vng-handreiking-cloud-2026",
+    "titel": "Handreiking Eisen aan gemeentelijke Cloudvoorzieningen",
+    "versie": "juli 2026 (concept na marktconsultatie)",
+    "url": "https://vng.nl/sites/default/files/2026-07/handreiking-cloud-voor-gemeenten.pdf",
+    "opgehaald": "2026-12-09",
+    "gevondenDoor": "catalogus",
+    "plaats": "Bijlage PvE, G02 (p. 46)",
+    "passageId": "vng-handreiking-cloud-2026#144",
+    "citaat": "De gemeente kan meerdere leveranciers gelijktijdig inzetten en combineren binnen één oplossing of architectuur.",
+    "verificatie": "letterlijk-in-bron"
+   },
+   "uitleg": null,
+   "signalen": {
+    "bron": "niet-gedraaid",
+    "relevantie": null,
+    "bronSteunt": null,
+    "vlaggen": []
+   },
+   "controles": [],
+   "beoordeling": {
+    "status": "open",
+    "door": null,
+    "op": null,
+    "toelichting": null,
+    "geschiedenis": []
+   },
+   "volgorde": 2,
+   "risico": "Afhankelijkheid van één leverancier of ecosysteem",
+   "toepassingsgebied": "Algemeen"
+  },
+  {
+   "id": "vng:G03",
+   "stroom": "regel",
+   "catalogus": "vng-cloud",
+   "titel": "Inzicht in ketenafhankelijkheden",
+   "tekst": "Leverancier verschaft volledig inzicht in onderliggende infrastructuur, subverwerkers en afhankelijkheden.",
+   "soort": "knock-out eis",
+   "bewijs": {
+    "wat": "Ketenoverzicht",
+    "sterkte": 3,
+    "moment": "bij inschrijving"
+   },
+   "aanleiding": [
+    "FUNC"
+   ],
+   "reden": "Vereist bij BBN2 (VNG §4.3) en geldt voor SaaS (toepassingsgebied Algemeen).",
+   "bron": {
+    "bronId": "vng-handreiking-cloud-2026",
+    "titel": "Handreiking Eisen aan gemeentelijke Cloudvoorzieningen",
+    "versie": "juli 2026 (concept na marktconsultatie)",
+    "url": "https://vng.nl/sites/default/files/2026-07/handreiking-cloud-voor-gemeenten.pdf",
+    "opgehaald": "2026-12-09",
+    "gevondenDoor": "catalogus",
+    "plaats": "Bijlage PvE, G03 (p. 46)",
+    "passageId": "vng-handreiking-cloud-2026#145",
+    "citaat": "Leverancier verschaft volledig inzicht in onderliggende infrastructuur, subverwerkers en afhankelijkheden.",
+    "verificatie": "letterlijk-in-bron"
+   },
+   "uitleg": null,
+   "signalen": {
+    "bron": "niet-gedraaid",
+    "relevantie": null,
+    "bronSteunt": null,
+    "vlaggen": []
+   },
+   "controles": [],
+   "beoordeling": {
+    "status": "open",
+    "door": null,
+    "op": null,
+    "toelichting": null,
+    "geschiedenis": []
+   },
+   "volgorde": 3,
+   "risico": "Afhankelijkheid van één leverancier of ecosysteem",
+   "toepassingsgebied": "Algemeen"
+  },
+  {
+   "id": "sjabloon:verwerkersrelatie",
+   "stroom": "regel",
+   "catalogus": "sjabloon",
+   "titel": "Verwerkersrelatie",
+   "tekst": "Leverancier is verwerker in de zin van de AVG. Partijen sluiten de verwerkersovereenkomst in bijlage B.\nDe verwerkersovereenkomst wordt tegelijk met deze overeenkomst ondertekend.",
+   "soort": "contractbepaling",
+   "bewijs": null,
+   "aanleiding": [
+    "SEAL",
+    "FUNC",
+    "WET"
+   ],
+   "reden": "Geldt op SEAL-4 (dit artikel geldt bij: SEAL-1, SEAL-2, SEAL-3, SEAL-4) omdat er persoonsgegevens in het contract zitten. De eis is verplicht en daarmee proportioneel op alle niveaus vanaf 1.",
+   "bron": {
+    "bronId": null,
+    "titel": null,
+    "versie": null,
+    "url": null,
+    "opgehaald": null,
+    "plaats": null,
+    "passageId": null,
+    "citaat": null,
+    "verificatie": "niet-gecontroleerd",
+    "gevondenDoor": null,
+    "bronHint": "AVG art. 28 lid 3; ESB eis 52 en par. 2.7.8; GIBIT 2025 art. 31"
+   },
+   "uitleg": null,
+   "signalen": {
+    "bron": "niet-gedraaid",
+    "relevantie": null,
+    "bronSteunt": null,
+    "vlaggen": []
+   },
+   "controles": [],
+   "beoordeling": {
+    "status": "open",
+    "door": null,
+    "op": null,
+    "toelichting": null,
+    "geschiedenis": []
+   },
+   "volgorde": 49,
+   "hoofdstuk": "Gegevens",
+   "wettelijk": true,
+   "ondergrens": "AVG art. 28 lid 3",
+   "toelichting": "Artikel 28 AVG verplicht een schriftelijke overeenkomst met elke verwerker.",
+   "invullen": []
+  },
+  {
+   "id": "sjabloon:doelbinding",
+   "stroom": "regel",
+   "catalogus": "sjabloon",
+   "titel": "Gebruik van gegevens",
+   "tekst": "Leverancier gebruikt de gegevens alleen voor de uitvoering van deze overeenkomst en volgens de schriftelijke instructies van Gemeente Hilversum.\nLeverancier gebruikt de gegevens niet voor eigen doelen, waaronder het trainen van AI-modellen of productverbetering.",
+   "soort": "contractbepaling",
+   "bewijs": null,
+   "aanleiding": [
+    "SEAL",
+    "WET"
+   ],
+   "reden": "Geldt op SEAL-4 (dit artikel geldt bij: SEAL-1, SEAL-2, SEAL-3, SEAL-4). De eis is proportioneel: hij herhaalt de wet en maakt hem controleerbaar.",
+   "bron": {
+    "bronId": null,
+    "titel": null,
+    "versie": null,
+    "url": null,
+    "opgehaald": null,
+    "plaats": null,
+    "passageId": null,
+    "citaat": null,
+    "verificatie": "niet-gecontroleerd",
+    "gevondenDoor": null,
+    "bronHint": "AVG art. 28 lid 3 onder a; ESB eis 53"
+   },
+   "uitleg": null,
+   "signalen": {
+    "bron": "niet-gedraaid",
+    "relevantie": null,
+    "bronSteunt": null,
+    "vlaggen": []
+   },
+   "controles": [],
+   "beoordeling": {
+    "status": "open",
+    "door": null,
+    "op": null,
+    "toelichting": null,
+    "geschiedenis": []
+   },
+   "volgorde": 50,
+   "hoofdstuk": "Gegevens",
+   "wettelijk": true,
+   "ondergrens": "AVG art. 28 lid 3 onder a",
+   "toelichting": "Lid 1 volgt de AVG en de Hilversumse eis. Lid 2 maakt dat concreet voor huidige clouddiensten.",
+   "invullen": []
+  }
+ ],
+ "weggelaten": [
+  {
+   "kandidaatId": "vng:P01",
+   "titel": "Infrastructure as Code",
+   "catalogus": "vng-cloud",
+   "reden": "Geldt alleen voor PaaS/IaaS-diensten (toepassingsgebied PaaS/IaaS); dit contract is SaaS.",
+   "wie": "Regel"
+  },
+  {
+   "kandidaatId": "vng:P02",
+   "titel": "Configuratietoegang",
+   "catalogus": "vng-cloud",
+   "reden": "Geldt alleen voor PaaS/IaaS-diensten (toepassingsgebied PaaS/IaaS); dit contract is SaaS.",
+   "wie": "Regel"
+  },
+  {
+   "kandidaatId": "vng:P03",
+   "titel": "Control-plane binnen EU",
+   "catalogus": "vng-cloud",
+   "reden": "Geldt alleen voor PaaS/IaaS-diensten (toepassingsgebied PaaS/IaaS); dit contract is SaaS.",
+   "wie": "Regel"
+  },
+  {
+   "kandidaatId": "vng:P04",
+   "titel": "Logging en monitoring",
+   "catalogus": "vng-cloud",
+   "reden": "Geldt alleen voor PaaS/IaaS-diensten (toepassingsgebied PaaS/IaaS); dit contract is SaaS.",
+   "wie": "Regel"
+  }
+ ],
+ "aiVerworpen": [],
+ "boom": {
+  "id": "root",
+  "label": "Aanvraag: Enterprise Service Bus, SEAL-4",
+  "soort": "aanvraag",
+  "wie": "Inkoper",
+  "status": null,
+  "detail": "Gemeente Hilversum\nGehost integratieplatform dat koppelingen routeert, transformeert en logt; de leverancier host het platform, bouwt en onderhoudt de koppelingen en levert support.",
+  "ref": null,
+  "kinderen": [
+   {
+    "id": "invoer",
+    "label": "Invoer",
+    "soort": "groep",
+    "wie": "Inkoper",
+    "status": null,
+    "detail": null,
+    "ref": null,
+    "kinderen": [
+     {
+      "id": "invoer:seal",
+      "label": "SEAL-4",
+      "soort": "groep",
+      "wie": "Inkoper",
+      "status": null,
+      "detail": "Herkomst: Eis 3 in de aanbestedingsleidraad: leverancier en oplossing voldoen aan SEAL-4 volgens het EU Cloud Sovereignty Framework\nSEAL wordt niet door het systeem bepaald.",
+      "ref": null,
+      "kinderen": [
+       "… 2 kinderen weggelaten in dit voorbeeld"
+      ]
+     },
+     {
+      "id": "invoer:func",
+      "label": "FUNC",
+      "soort": "groep",
+      "wie": "Inkoper",
+      "status": null,
+      "detail": null,
+      "ref": null,
+      "kinderen": [
+       "… 12 kinderen weggelaten in dit voorbeeld"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "wet",
+    "label": "WET (door het systeem)",
+    "soort": "groep",
+    "wie": "Regel",
+    "status": null,
+    "detail": null,
+    "ref": null,
+    "kinderen": [
+     {
+      "id": "wet:aw-1.10-1",
+      "label": "Proportionaliteit: Opdrachtwaarde € 790.000 ligt boven de Europese drempel voor decentra…",
+      "soort": "stap",
+      "wie": "Regel",
+      "status": null,
+      "detail": "Eisen staan in redelijke verhouding tot het voorwerp van de opdracht.\nBron: art. 1.10 lid 1 (aanbestedingswet-2012) https://wetten.overheid.nl/BWBR0032203\nCitaat: uitsluitend eisen, voorwaarden en criteria aan de inschrijvers en de inschrijvingen die in een redelijke verhouding staan tot het voorwerp van de opdracht\nGecontroleerd op: 2026-12-09\nUitkomst: Opdrachtwaarde € 790.000 ligt boven de Europese drempel voor decentrale overheden (€ 216.000). Zware eisen hebben hier meer ruimte, maar blijven proportioneel aan het voorwerp.",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "wet:aw-1.10-4",
+      "label": "Gids Proportionaliteit: pas toe of leg uit: Elke eis die zwaarder is dan de Gids toelaat, krijgt een motivering i…",
+      "soort": "stap",
+      "wie": "Regel",
+      "status": null,
+      "detail": "Afwijken van de voorschriften in de Gids Proportionaliteit mag alleen met een motivering in de aanbestedingsstukken.\nBron: art. 1.10 lid 4 (aanbestedingswet-2012) https://wetten.overheid.nl/BWBR0032203\nCitaat: past de in het derde lid bedoelde voorschriften toe of motiveert een afwijking van een of meer van die voorschriften in de aanbestedingsstukken\nGecontroleerd op: 2026-12-09\nUitkomst: Elke eis die zwaarder is dan de Gids toelaat, krijgt een motivering in de aanbestedingsstukken. Het systeem markeert zulke eisen; de motivering schrijft de inkoper.",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "wet:aw-2.75-2",
+      "label": "Kenmerken in verhouding tot de waarde: Het gaat om een kernsysteem van € 790.000.",
+      "soort": "stap",
+      "wie": "Regel",
+      "status": null,
+      "detail": "De kenmerken die u voorschrijft hebben verband met het voorwerp en staan in verhouding tot de waarde en de doelstellingen.\nBron: art. 2.75 lid 2 (aanbestedingswet-2012) https://wetten.overheid.nl/BWBR0032203\nCitaat: De in het eerste lid bedoelde kenmerken houden verband met het voorwerp van de overheidsopdracht en zijn in verhouding tot de waarde en de doelstellingen van die opdracht.\nGecontroleerd op: 2026-12-09\nUitkomst: Het gaat om een kernsysteem van € 790.000.",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "wet:aw-2.90-5",
+      "label": "Omzeteis: maximaal driemaal de waarde: Bij een opdrachtwaarde van € 790.000 mag een omzeteis maximaal € 2.37…",
+      "soort": "stap",
+      "wie": "Regel",
+      "status": null,
+      "detail": "Een omzeteis aan de inschrijver is niet hoger dan driemaal de geraamde waarde van de opdracht.\nBron: art. 2.90 lid 5 (aanbestedingswet-2012) https://wetten.overheid.nl/BWBR0032203\nCitaat: is die eis niet hoger dan: a. driemaal de geraamde waarde van de opdracht\nGecontroleerd op: 2026-12-09\nUitkomst: Bij een opdrachtwaarde van € 790.000 mag een omzeteis maximaal € 2.370.000 zijn.",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "wet:aw-2.90-8",
+      "label": "Eisen aan de inschrijver horen bij de opdracht: Eisen aan de leverancier zelf (zoals zeggenschap, eigendom of vestigi…",
+      "soort": "stap",
+      "wie": "Regel",
+      "status": null,
+      "detail": "Eisen aan de inschrijver en de inschrijving houden verband met en staan in redelijke verhouding tot het voorwerp van de opdracht.\nBron: art. 2.90 lid 8 (aanbestedingswet-2012) https://wetten.overheid.nl/BWBR0032203\nCitaat: uitsluitend eisen aan de inschrijver en de inschrijving die verband houden met en die in een redelijke verhouding staan tot het voorwerp van de opdracht\nGecontroleerd op: 2026-12-09\nUitkomst: Eisen aan de leverancier zelf (zoals zeggenschap, eigendom of vestigingsplaats) zijn alleen toelaatbaar als ze aantoonbaar bij deze opdracht horen; het systeem controleert elke eis hierop.",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "wet:aw-2.75-6",
+      "label": "Gelijke toegang: Elke eis wordt gecontroleerd op belemmeringen voor mededinging (merke…",
+      "soort": "stap",
+      "wie": "Regel",
+      "status": null,
+      "detail": "Technische specificaties bieden inschrijvers gelijke toegang en maken de aanbesteding niet onnodig moeilijk om aan mee te doen.\nBron: art. 2.75 lid 6 (aanbestedingswet-2012) https://wetten.overheid.nl/BWBR0032203\nCitaat: De technische specificaties bieden de inschrijvers gelijke toegang en leiden niet tot ongerechtvaardigde belemmeringen in de openstelling van overheidsopdrachten voor mededinging.\nGecontroleerd op: 2026-12-09\nUitkomst: Elke eis wordt gecontroleerd op belemmeringen voor mededinging (merken, herkomst, onnodig zware bewijslast).",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "wet:aw-2.76-2",
+      "label": "Verwijzing naar een norm: \"of gelijkwaardig\": Elke eis die een norm of standaard noemt (ISO, NEN, EN, enzovoort) kr…",
+      "soort": "stap",
+      "wie": "Regel",
+      "status": null,
+      "detail": "Een verwijzing naar een norm of specificatie gaat vergezeld van de woorden \"of gelijkwaardig\".\nBron: art. 2.76 lid 2 (aanbestedingswet-2012) https://wetten.overheid.nl/BWBR0032203\nCitaat: vergezeld gaan van de woorden «of gelijkwaardig»\nGecontroleerd op: 2026-12-09\nUitkomst: Elke eis die een norm of standaard noemt (ISO, NEN, EN, enzovoort) krijgt een controle op \"of gelijkwaardig\".",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "wet:aw-2.76-3",
+      "label": "Geen merk of herkomst: Elke eis wordt gecontroleerd op merk- en productnamen (bijvoorbeeld M…",
+      "soort": "stap",
+      "wie": "Regel",
+      "status": null,
+      "detail": "U verwijst niet naar een bepaald merk, fabrikaat of een bepaalde herkomst, tenzij het voorwerp van de opdracht dat rechtvaardigt.\nBron: art. 2.76 lid 3 (aanbestedingswet-2012) https://wetten.overheid.nl/BWBR0032203\nCitaat: verwijst in de technische specificaties niet naar een bepaald fabrikaat, een bepaalde herkomst of een bijzondere werkwijze die kenmerkend is voor de producten of diensten van een bepaalde ondernemer\nGecontroleerd op: 2026-12-09\nUitkomst: Elke eis wordt gecontroleerd op merk- en productnamen (bijvoorbeeld Microsoft, Azure, AWS, GovConext).",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "wet:aw-2.78a-3",
+      "label": "Gelijkwaardige keurmerken: Een eis om een keurmerk of certificaat noemt dat er gelijkwaardige zi…",
+      "soort": "stap",
+      "wie": "Regel",
+      "status": null,
+      "detail": "Eist u een specifiek keurmerk, dan aanvaardt u ook gelijkwaardige keurmerken.\nBron: art. 2.78a lid 3 (aanbestedingswet-2012) https://wetten.overheid.nl/BWBR0032203\nCitaat: Een aanbestedende dienst die een specifiek keurmerk eist, aanvaardt alle keurmerken die bevestigen dat het werk, de levering of de dienst aan gelijkwaardige keurmerkeisen voldoet.\nGecontroleerd op: 2026-12-09\nUitkomst: Een eis om een keurmerk of certificaat noemt dat er gelijkwaardige zijn.",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "wet:aw-2.78b-2",
+      "label": "Gelijkwaardige certificaten: Eist u bijvoorbeeld een ISO 27001-certificaat, dan accepteert u ook e…",
+      "soort": "stap",
+      "wie": "Regel",
+      "status": null,
+      "detail": "Eist u een certificaat van een specifieke instantie, dan aanvaardt u ook een certificaat van een gelijkwaardige instantie.\nBron: art. 2.78b lid 2 (aanbestedingswet-2012) https://wetten.overheid.nl/BWBR0032203\nCitaat: Indien een aanbestedende dienst een certificaat van een specifieke conformiteitsbeoordelingsinstantie eist, aanvaardt hij ook een certificaat van een gelijkwaardige conformiteitsbeoordelingsinstantie.\nGecontroleerd op: 2026-12-09\nUitkomst: Eist u bijvoorbeeld een ISO 27001-certificaat, dan accepteert u ook een gelijkwaardig certificaat van een andere erkende instantie.",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "wet:drempel",
+      "label": "Europese drempel: Europees aanbesteden is verplicht: opdrachtwaarde € 790.000 tegenover…",
+      "soort": "stap",
+      "wie": "Regel",
+      "status": null,
+      "detail": "Boven de Europese drempelbedragen moet Europees worden aanbesteed.\nBron: p. 30 (gids-proportionaliteit) https://www.pianoo.nl/sites/default/files/media/documents/2021-10/gids_proportionaliteit_3e_herziening-januari2022.pdf\nCitaat: Aanbestedende diensten zijn verplicht om opdrachten met een waarde boven de Europese drempelbedragen\nGecontroleerd op: 2026-12-09\nUitkomst: Europees aanbesteden is verplicht: opdrachtwaarde € 790.000 tegenover drempel € 216.000 voor decentrale overheden. (Het bedrag volgt uit de Europese richtlijnen en staat niet in de opgeslagen bronnen.)",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "wet:gibit",
+      "label": "Algemene voorwaarden: GIBIT 2025: Bestuurslaag gemeente: GIBIT 2025 is de standaard voor deze ICT-overe…",
+      "soort": "stap",
+      "wie": "Regel",
+      "status": null,
+      "detail": "Voor ICT-overeenkomsten van gemeenten, provincies en waterschappen gelden de Gemeentelijke inkoopvoorwaarden bij IT-overeenkomsten (GIBIT 2025).\nBron: art. 2.1 (gibit-2025) https://vng.nl/sites/default/files/2026-03/gibit-2025-artikelen.pdf\nCitaat: De Inkoopvoorwaarden zijn van toepassing op en maken deel uit van alle aanvragen, offertes, aanbiedingen, opdrachtbevestigingen, bestellingen, overeenkomsten\nGecontroleerd op: 2026-12-09\nUitkomst: Bestuurslaag gemeente: GIBIT 2025 is de standaard voor deze ICT-overeenkomst. Het rijksbrede cloudbeleid geldt hier niet.",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "wet:avg-28-1",
+      "label": "Verwerkersovereenkomst (AVG art. 28): Er worden persoonsgegevens verwerkt: een verwerkersovereenkomst is ve…",
+      "soort": "stap",
+      "wie": "Regel",
+      "status": null,
+      "detail": "Bij verwerking van persoonsgegevens door een leverancier gebruikt u alleen een verwerker met afdoende garanties, vastgelegd in een verwerkersovereenkomst.\nBron: art. 28 lid 1 (avg) https://eur-lex.europa.eu/legal-content/NL/TXT/HTML/?uri=CELEX:32016R0679\nCitaat: doet de verwerkingsverantwoordelijke uitsluitend een beroep op verwerkers die afdoende garanties met betrekking tot het toepassen van passende technische en organisatorische maatregelen bieden\nGecontroleerd op: 2026-12-09\nUitkomst: Er worden persoonsgegevens verwerkt: een verwerkersovereenkomst is verplicht, ongeacht SEAL-niveau of waarde.",
+      "ref": null,
+      "kinderen": []
+     }
+    ]
+   },
+   {
+    "id": "bronnen",
+    "label": "Bronnen (5)",
+    "soort": "bronnen",
+    "wie": "Regel",
+    "status": null,
+    "detail": null,
+    "ref": null,
+    "kinderen": [
+     {
+      "id": "bron:aanbestedingswet-2012",
+      "label": "Aanbestedingswet 2012 (10 wetregels)",
+      "soort": "bron",
+      "wie": "Regel",
+      "status": null,
+      "detail": "URL: https://wetten.overheid.nl/BWBR0032203\nOpgehaald: 2026-12-09",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "bron:avg",
+      "label": "Algemene verordening gegevensbescherming (AVG), Verordening (EU) 2016/679 (1 wetregels)",
+      "soort": "bron",
+      "wie": "Regel",
+      "status": null,
+      "detail": "URL: https://eur-lex.europa.eu/legal-content/NL/TXT/HTML/?uri=CELEX:32016R0679\nOpgehaald: 2026-12-09",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "bron:gibit-2025",
+      "label": "GIBIT 2025: Gemeentelijke inkoopvoorwaarden bij IT-overeenkomsten (artikelen) (1 wetregels)",
+      "soort": "bron",
+      "wie": "Regel",
+      "status": null,
+      "detail": "URL: https://vng.nl/sites/default/files/2026-03/gibit-2025-artikelen.pdf\nOpgehaald: 2026-12-09",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "bron:gids-proportionaliteit",
+      "label": "Gids Proportionaliteit (1 wetregels)",
+      "soort": "bron",
+      "wie": "Regel",
+      "status": null,
+      "detail": "URL: https://www.pianoo.nl/sites/default/files/media/documents/2021-10/gids_proportionaliteit_3e_herziening-januari2022.pdf\nOpgehaald: 2026-12-09",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "bron:vng-handreiking-cloud-2026",
+      "label": "Handreiking Eisen aan gemeentelijke Cloudvoorzieningen (48 eisen)",
+      "soort": "bron",
+      "wie": "Regel",
+      "status": null,
+      "detail": "Versie: juli 2026 (concept na marktconsultatie)\nURL: https://vng.nl/sites/default/files/2026-07/handreiking-cloud-voor-gemeenten.pdf\nOpgehaald: 2026-12-09",
+      "ref": null,
+      "kinderen": []
+     }
+    ]
+   },
+   {
+    "id": "kandidaten",
+    "label": "Kandidaten (172)",
+    "soort": "kandidaten",
+    "wie": "Regel",
+    "status": null,
+    "detail": null,
+    "ref": null,
+    "kinderen": [
+     {
+      "id": "kandidaten:sjabloon",
+      "label": "Contractsjablonen (sjabloon) (113; 43 voorgesteld, 70 weggelaten)",
+      "soort": "groep",
+      "wie": null,
+      "status": null,
+      "detail": null,
+      "ref": null,
+      "kinderen": [
+       "… 113 kinderen weggelaten in dit voorbeeld"
+      ]
+     },
+     {
+      "id": "kandidaten:vng-cloud",
+      "label": "VNG cloud-catalogus (vng-cloud) (59; 48 voorgesteld, 11 weggelaten)",
+      "soort": "groep",
+      "wie": null,
+      "status": null,
+      "detail": null,
+      "ref": null,
+      "kinderen": [
+       "… 59 kinderen weggelaten in dit voorbeeld"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "extra",
+    "label": "Extra gevonden door AI (0)",
+    "soort": "groep",
+    "wie": "Chat-LLM",
+    "status": null,
+    "detail": null,
+    "ref": null,
+    "kinderen": [
+     {
+      "id": "extra:verworpen",
+      "label": "Verworpen: citaat niet letterlijk gevonden (0)",
+      "soort": "groep",
+      "wie": "Chat-LLM",
+      "status": null,
+      "detail": null,
+      "ref": null,
+      "kinderen": []
+     }
+    ]
+   },
+   {
+    "id": "verwerking",
+    "label": "Overige stappen (6)",
+    "soort": "groep",
+    "wie": null,
+    "status": null,
+    "detail": null,
+    "ref": null,
+    "kinderen": [
+     {
+      "id": "verwerking:stap:1",
+      "label": "invoer: SEAL-niveau SEAL-4 (Volledige digitale soevereiniteit) gekozen door de inkoper.…",
+      "soort": "stap",
+      "wie": "Inkoper",
+      "status": null,
+      "detail": "SEAL-niveau SEAL-4 (Volledige digitale soevereiniteit) gekozen door de inkoper. Herkomst: Eis 3 in de aanbestedingsleidraad: leverancier en oplossing voldoen aan SEAL-4 volgens het EU Cloud Sovereignty Framework.\nTijd: 2026-12-09T14:45:33.439Z",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "verwerking:stap:2",
+      "label": "invoer: Leveringsmodel saas, onderdeel kernsysteem, bestuurslaag gemeente, met persoons…",
+      "soort": "stap",
+      "wie": "Inkoper",
+      "status": null,
+      "detail": "Leveringsmodel saas, onderdeel kernsysteem, bestuurslaag gemeente, met persoonsgegevens, tendersoort \"Integratieplatform en koppelingen (ESB, API-gateway)\", BBN 2, waarde € 790.000.\nTijd: 2026-12-09T14:45:33.446Z",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "verwerking:stap:175",
+      "label": "wet: 13 wettelijke regels toegepast (proportionaliteit, specificaties, ondergrens).",
+      "soort": "stap",
+      "wie": "Regel",
+      "status": null,
+      "detail": "13 wettelijke regels toegepast (proportionaliteit, specificaties, ondergrens).\nTijd: 2026-12-09T14:45:33.509Z",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "verwerking:stap:178",
+      "label": "niet gedraaid: Geen GREENPT_API_KEY ingesteld; AI-stappen niet gedraaid.",
+      "soort": "stap",
+      "wie": "Chat-LLM",
+      "status": null,
+      "detail": "niet gedraaid: Geen GREENPT_API_KEY ingesteld; AI-stappen niet gedraaid.\nTijd: 2026-12-09T14:45:33.514Z",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "verwerking:stap:179",
+      "label": "niet gedraaid: Geen GREENPT_API_KEY ingesteld; AI-stappen niet gedraaid.",
+      "soort": "stap",
+      "wie": "Chat-LLM",
+      "status": null,
+      "detail": "niet gedraaid: Geen GREENPT_API_KEY ingesteld; AI-stappen niet gedraaid.\nTijd: 2026-12-09T14:45:33.514Z",
+      "ref": null,
+      "kinderen": []
+     },
+     {
+      "id": "verwerking:stap:180",
+      "label": "niet gedraaid: Geen GREENPT_API_KEY ingesteld; AI-stappen niet gedraaid.",
+      "soort": "stap",
+      "wie": "Metis",
+      "status": null,
+      "detail": "niet gedraaid: Geen GREENPT_API_KEY ingesteld; AI-stappen niet gedraaid.\nTijd: 2026-12-09T14:45:33.514Z",
+      "ref": null,
+      "kinderen": []
+     }
+    ]
+   },
+   {
+    "id": "uitkomst",
+    "label": "Uitkomst",
+    "soort": "uitkomst",
+    "wie": null,
+    "status": null,
+    "detail": null,
+    "ref": null,
+    "kinderen": [
+     {
+      "id": "uitkomst:knock-out eis",
+      "label": "Knock-out eisen (39)",
+      "soort": "groep",
+      "wie": null,
+      "status": null,
+      "detail": null,
+      "ref": null,
+      "kinderen": [
+       "… 39 kinderen weggelaten in dit voorbeeld"
+      ]
+     },
+     {
+      "id": "uitkomst:wens",
+      "label": "Wensen (9)",
+      "soort": "groep",
+      "wie": null,
+      "status": null,
+      "detail": null,
+      "ref": null,
+      "kinderen": [
+       "… 9 kinderen weggelaten in dit voorbeeld"
+      ]
+     },
+     {
+      "id": "uitkomst:contractbepaling",
+      "label": "Contractbepalingen (43)",
+      "soort": "groep",
+      "wie": null,
+      "status": null,
+      "detail": null,
+      "ref": null,
+      "kinderen": [
+       "… 43 kinderen weggelaten in dit voorbeeld"
+      ]
+     },
+     {
+      "id": "uitkomst:weggelaten",
+      "label": "Weggelaten met reden (81)",
+      "soort": "groep",
+      "wie": null,
+      "status": null,
+      "detail": null,
+      "ref": null,
+      "kinderen": [
+       "… 81 kinderen weggelaten in dit voorbeeld"
+      ]
+     },
+     {
+      "id": "uitkomst:beoordeling",
+      "label": "Beoordeling: 91 open, 0 correct, 0 incorrect, 0 aangepast",
+      "soort": "groep",
+      "wie": "Ambtenaar",
+      "status": null,
+      "detail": null,
+      "ref": null,
+      "kinderen": [
+       "… 4 kinderen weggelaten in dit voorbeeld"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "log": [
+  {
+   "nr": 1,
+   "tijd": "2026-12-09T14:45:33.439Z",
+   "wie": "Inkoper",
+   "actie": "invoer",
+   "kandidaatId": null,
+   "uitkomst": "SEAL-niveau SEAL-4 (Volledige digitale soevereiniteit) gekozen door de inkoper. Herkomst: Eis 3 in de aanbestedingsleidraad: leverancier en oplossing voldoen aan SEAL-4 volgens het EU Cloud Sovereignty Framework."
+  },
+  {
+   "nr": 2,
+   "tijd": "2026-12-09T14:45:33.446Z",
+   "wie": "Inkoper",
+   "actie": "invoer",
+   "kandidaatId": null,
+   "uitkomst": "Leveringsmodel saas, onderdeel kernsysteem, bestuurslaag gemeente, met persoonsgegevens, tendersoort \"Integratieplatform en koppelingen (ESB, API-gateway)\", BBN 2, waarde € 790.000."
+  },
+  {
+   "nr": 3,
+   "tijd": "2026-12-09T14:45:33.449Z",
+   "wie": "Regel",
+   "actie": "selectie",
+   "kandidaatId": "vng:G01",
+   "uitkomst": "Voorgesteld als knock-out eis: Vereist bij BBN2 (VNG §4.3) en geldt voor SaaS (toepassingsgebied Algemeen)."
+  },
+  {
+   "nr": 4,
+   "tijd": "2026-12-09T14:45:33.449Z",
+   "wie": "Regel",
+   "actie": "selectie",
+   "kandidaatId": "vng:G02",
+   "uitkomst": "Voorgesteld als knock-out eis: Vereist bij BBN2 (VNG §4.3) en geldt voor SaaS (toepassingsgebied Algemeen)."
+  },
+  {
+   "nr": 5,
+   "tijd": "2026-12-09T14:45:33.449Z",
+   "wie": "Regel",
+   "actie": "selectie",
+   "kandidaatId": "vng:G03",
+   "uitkomst": "Voorgesteld als knock-out eis: Vereist bij BBN2 (VNG §4.3) en geldt voor SaaS (toepassingsgebied Algemeen)."
+  },
+  {
+   "nr": 6,
+   "tijd": "2026-12-09T14:45:33.449Z",
+   "wie": "Regel",
+   "actie": "selectie",
+   "kandidaatId": "vng:G04",
+   "uitkomst": "Voorgesteld als knock-out eis: Vereist bij BBN2 (VNG §4.3) en geldt voor SaaS (toepassingsgebied Algemeen)."
+  },
+  {
+   "nr": 7,
+   "tijd": "2026-12-09T14:45:33.449Z",
+   "wie": "Regel",
+   "actie": "selectie",
+   "kandidaatId": "vng:G05",
+   "uitkomst": "Voorgesteld als knock-out eis: Vereist bij BBN2 (VNG §4.3) en geldt voor SaaS (toepassingsgebied Algemeen)."
+  },
+  {
+   "nr": 8,
+   "tijd": "2026-12-09T14:45:33.449Z",
+   "wie": "Regel",
+   "actie": "selectie",
+   "kandidaatId": "vng:G06",
+   "uitkomst": "Voorgesteld als knock-out eis: Vereist bij BBN2 (VNG §4.3) en geldt voor SaaS (toepassingsgebied Algemeen)."
+  }
+ ],
+ "samenvatting": {
+  "kandidaten": 172,
+  "voorgesteld": 91,
+  "weggelaten": 81,
+  "letterlijkInBron": 48,
+  "onderbouwdMetCitaat": 0,
+  "geenBron": 0,
+  "nietGecontroleerd": 43,
+  "aiVoorstellen": 0,
+  "aiVerworpen": 0,
+  "open": 91,
+  "correct": 0,
+  "incorrect": 0,
+  "aangepast": 0
+ },
+ "_naMockAiStappen": {
+  "status": "klaar",
+  "ai": {
+   "beschikbaar": true,
+   "reden": null,
+   "chatModel": "mock",
+   "signaalModel": "mock",
+   "impact": {
+    "energieWh": 0,
+    "co2Gram": 0,
+    "aanroepen": 0
+   }
+  },
+  "voorbeeldSuggestie": {
+   "id": "sjabloon:verwerkersrelatie",
+   "stroom": "regel",
+   "catalogus": "sjabloon",
+   "titel": "Verwerkersrelatie",
+   "tekst": "Leverancier is verwerker in de zin van de AVG. Partijen sluiten de verwerkersovereenkomst in bijlage B.\nDe verwerkersovereenkomst wordt tegelijk met deze overeenkomst ondertekend.",
+   "soort": "contractbepaling",
+   "bewijs": null,
+   "aanleiding": [
+    "SEAL",
+    "FUNC",
+    "WET"
+   ],
+   "reden": "Geldt op SEAL-4 (dit artikel geldt bij: SEAL-1, SEAL-2, SEAL-3, SEAL-4) omdat er persoonsgegevens in het contract zitten. De eis is verplicht en daarmee proportioneel op alle niveaus vanaf 1.",
+   "bron": {
+    "bronId": "hilversum-esb-leidraad",
+    "titel": "Aanbestedingsleidraad Enterprise Service Bus (Gemeente Hilversum)",
+    "versie": "1.3 definitief",
+    "url": "lokaal:aanbestedingen/aanbesteding-hilversum-esb/documenten/Aanbestedingsleidraad ESB versie 1.3.pdf",
+    "opgehaald": "2026-12-09",
+    "plaats": "p. 55–56",
+    "passageId": "hilversum-esb-leidraad#139",
+    "citaat": "Omschrijving\nVerwerkersrelatie: Omdat Leverancier in het kader van de uitvoering van\n\nEis 52\n\nde overeenkomst persoonsgegevens voor Opdrachtgever verwerkt, wordt\nleverancier als verwerker in de zin van de EU verordening 2016/679 (AVG)\naangemerkt.",
+    "verificatie": "onderbouwd-met-citaat",
+    "gevondenDoor": "chat-llm",
+    "steunt": "ja",
+    "bronHint": "AVG art. 28 lid 3; ESB eis 52 en par. 2.7.8; GIBIT 2025 art. 31"
+   },
+   "uitleg": "De bronpassage noemt dezelfde onderwerpen als deze eis (5 gemeenschappelijke begrippen); de eis vertaalt dit naar een toetsbare vraag aan de leverancier. (Mock-uitleg.)",
+   "signalen": {
+    "bron": "mock",
+    "model": "mock",
+    "relevantie": 0.551,
+    "bronSteunt": 0.926,
+    "vlaggen": [
+     {
+      "code": "kennis-ipv-prestatie",
+      "vraag": "Vraagt deze eis kennis in plaats van een prestatie?",
+      "kans": 0.689
+     }
+    ]
+   },
+   "controles": [],
+   "beoordeling": {
+    "status": "open",
+    "door": null,
+    "op": null,
+    "toelichting": null,
+    "geschiedenis": []
+   },
+   "volgorde": 49,
+   "hoofdstuk": "Gegevens",
+   "wettelijk": true,
+   "ondergrens": "AVG art. 28 lid 3",
+   "toelichting": "Artikel 28 AVG verplicht een schriftelijke overeenkomst met elke verwerker.",
+   "invullen": []
+  },
+  "aiVoorstel": {
+   "id": "ai:f268b438ba",
+   "stroom": "ai",
+   "catalogus": "ai",
+   "titel": "Mock-voorstel A: 1.41 Product: de zaak die",
+   "tekst": "1.41\n\nProduct: de zaak die Leverancier op basis van de Overeenkomst aan Opdrachtgever levert.",
+   "soort": "contractbepaling",
+   "bewijs": {
+    "wat": "Contract",
+    "sterkte": 2,
+    "moment": "tijdens contract"
+   },
+   "aanleiding": [
+    "FUNC"
+   ],
+   "reden": "Mock: letterlijk overgenomen zin uit de eerste passage.",
+   "bron": {
+    "bronId": "gibit-2025",
+    "titel": "GIBIT 2025: Gemeentelijke inkoopvoorwaarden bij IT-overeenkomsten (artikelen)",
+    "versie": "GIBIT 2025 (PDF van 12 februari 2026)",
+    "url": "https://vng.nl/sites/default/files/2026-03/gibit-2025-artikelen.pdf",
+    "opgehaald": "2026-12-09",
+    "plaats": "p. 7",
+    "passageId": "gibit-2025#21",
+    "citaat": "1.41\n\nProduct: de zaak die Leverancier op basis van de Overeenkomst aan Opdrachtgever levert.",
+    "verificatie": "onderbouwd-met-citaat",
+    "gevondenDoor": "chat-llm"
+   },
+   "uitleg": "Mock: letterlijk overgenomen zin uit de eerste passage.",
+   "signalen": {
+    "bron": "mock",
+    "model": "mock",
+    "relevantie": 0.871,
+    "bronSteunt": 0.386,
+    "vlaggen": [
+     {
+      "code": "merk",
+      "vraag": "Noemt deze eis een merk, product of herkomst?",
+      "kans": 0.855
+     },
+     {
+      "code": "niet-toetsbaar",
+      "vraag": "Is deze eis toetsbaar met het genoemde bewijs?",
+      "kans": 0.82
+     },
+     {
+      "code": "kennis-ipv-prestatie",
+      "vraag": "Vraagt deze eis kennis in plaats van een prestatie?",
+      "kans": 0.57
+     }
+    ]
+   },
+   "controles": [],
+   "beoordeling": {
+    "status": "open",
+    "door": null,
+    "op": null,
+    "toelichting": null,
+    "geschiedenis": []
+   },
+   "volgorde": 92
+  }
+ }
+}

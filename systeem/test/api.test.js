@@ -129,3 +129,10 @@ test('alles wordt geweigerd wanneer aiAllesToegestaan false is', async () => {
   const antwoord = await verzoek(handel, 'POST', `${PAD}/ai`, { alles: true });
   controleerFout(antwoord, 400, 'alles_niet_toegestaan');
 });
+
+test('opnieuw zonder AI geeft 503 ai_niet_beschikbaar, geen 500', async () => {
+  const { AiNietBeschikbaar } = await import('../src/analyse.js');
+  const fout = new AiNietBeschikbaar('Geen GREENPT_API_KEY ingesteld.');
+  assert.equal(fout.domein, true);
+  assert.equal(fout.status, 503);
+});
