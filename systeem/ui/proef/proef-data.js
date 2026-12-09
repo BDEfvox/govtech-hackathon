@@ -15,8 +15,8 @@ export const SOORT_LABEL = {
   onbekend: 'Onbekende open plek',
 };
 
-/** Wie besliste een stap. Dezelfde vier rollen als in het swimlane-diagram. */
-export const WIE = { regel: 'Regel', taalmodel: 'Taalmodel', code: 'Code', ambtenaar: 'Ambtenaar' };
+/** Wie deed een stap. Dezelfde rollen als in het swimlane-diagram; Metis geeft alleen een signaal en beslist niets. */
+export const WIE = { regel: 'Regel', taalmodel: 'Taalmodel', code: 'Code', metis: 'Metis (signaal)', ambtenaar: 'Ambtenaar' };
 
 export const STATUS_VOORSTEL = {
   voorgesteld: 'voorstel met gecontroleerd citaat',
@@ -59,6 +59,59 @@ export function controleerKern(kern) {
 
 const allePlekken = (m) => m.clausules.flatMap((c) => c.openPlekken.map((p) => ({ clausule: c, plek: p })));
 
+// ---------------------------------------------------------------------------------------------
+// Metis: alleen lezen wat in de opname staat. Een kans is een signaal; hij verandert niets aan waarde of zekerheid.
+
+/** Een kans in Nederlandse notatie met twee decimalen (0.206 → "0,21"). */
+export const kansTekst = (x) => (typeof x === 'number' && Number.isFinite(x) ? x.toFixed(2).replace('.', ',') : 'n.v.t.');
+
+/** De kans van één kandidaat met de rondes erachter, of null als Metis hem niet beoordeelde. */
+export function metisKans(metis) {
+  if (typeof metis?.kans !== 'number') return null;
+  const kansen = Array.isArray(metis.kansen) ? metis.kansen : [];
+  const spreiding = typeof metis.spreiding === 'number' ? metis.spreiding : null;
+  return {
+    kans: metis.kans,
+    kansen,
+    spreiding,
+    tekst: kansTekst(metis.kans),
+    rondes: kansen.length > 1 ? `twee rondes: ${kansen.map(kansTekst).join(' en ')}; spreiding ${kansTekst(spreiding)}` : 'één ronde (één kandidaat), geen spreiding',
+  };
+}
+
+const vlaggenVan = (v) => v?.signalen?.vlaggen ?? [];
+
+/** De Metis-aanroepen van één voorstel uit het spoor: state, vragen en antwoorden per ronde. */
+export function metisSpoor(opname, voorstelId) {
+  return (opname.spoor.metis ?? []).filter((a) => a.voorstelId === voorstelId);
+}
+
+/** Het verbruik en de uitkomst van Metis, apart van de aanroepen van het taalmodel. Null zonder Metis in de opname. */
+export function metisFeiten(m) {
+  const x = m.metis;
+  if (!x) return null;
+  return {
+    model: x.model ?? null,
+    beschikbaar: x.beschikbaar !== false,
+    aanroepen: x.aanroepen ?? 0,
+    invoerTokens: x.invoerTokens ?? null,
+    energieWh: x.energieWh ?? null,
+    co2Gram: x.co2Gram ?? null,
+    fouten: x.fouten ?? 0,
+    gesignaleerd: x.gesignaleerd ?? 0,
+    gevlagd: x.gevlagd ?? 0,
+  };
+}
+
+/** Sorteert de kaarten: 'regeltabel' (zoals de opname) of 'metis' (de vaste regel uit beoordelingsvolgorde). */
+export function sorteerGrootheden(gs, m, volgorde = 'regeltabel') {
+  const ids = m.beoordelingsvolgorde?.ids;
+  if (volgorde !== 'metis' || !ids?.length) return [...gs];
+  const plaats = new Map(ids.map((id, i) => [id, i]));
+  const op = (g) => plaats.get(g.id) ?? ids.length;
+  return [...gs].sort((a, b) => op(a) - op(b));
+}
+
 /** Feiten van de run: casus, model, aanroepen, tokens, energie, duur. */
 export function feiten(opname) {
   const m = opname.meetbaar;
@@ -78,6 +131,7 @@ export function feiten(opname) {
     fouten: ai.fouten ?? 0,
     duurMs: m.duurMs ?? null,
     versie: m.versie ?? null,
+    metis: metisFeiten(m),
   };
 }
 
@@ -300,7 +354,17 @@ export function grootheden(opname, m) {
       passages,
       plekken,
       aanroep,
-      alternatieven: alternatieven(v).map((a) => ({ ...a, bronSoort: bronSoortLabel(a.bron?.soort), citaatDelen: markeer(a.citaat, a.waarde) })),
+      alternatieven: alternatieven(v).map((a) => ({
+        ...a,
+        bronSoort: bronSoortLabel(a.bron?.soort),
+        citaatDelen: markeer(a.citaat, a.waarde),
+        metisKans: metisKans(a.metis),
+        pastBeter: vlaggenVan(v).some((x) => x.code === 'alternatief-past-beter' && x.alternatief === a.index),
+      })),
+      metisKans: metisKans(v.metis),
+      vlaggen: vlaggenVan(v),
+      metisReden: v.signalen?.reden ?? null,
+      metisSpoor: metisSpoor(opname, v.id),
       beoordeling: v.beoordeling ?? { status: 'open' },
     };
   });
@@ -367,6 +431,8 @@ export function trechter(opname, m) {
   const meet = alle.filter((p) => p.soort === 'meetwaarde');
   const grootheden = new Set(meet.map((p) => p.grootheid ?? p.voorstelId));
   const gecontroleerd = m.voorstellen.filter((v) => v.waarde && v.controles?.citaatInBron === true);
+  const gevlagd = gecontroleerd.filter((v) => vlaggenVan(v).length).length;
+  const metisDetail = m.metis?.beschikbaar ? `; ${gevlagd} gevlagd door Metis (signaal, beslist niets)` : '';
   const oordeel = (st) => m.voorstellen.filter((v) => (v.beoordeling?.status ?? 'open') === st).length;
   return [
     { k: 'bibliotheek', n: s.bibliotheek, eenheid: 'clausules', label: 'in Octavians bibliotheek', wie: 'regel' },
@@ -374,7 +440,7 @@ export function trechter(opname, m) {
     { k: 'metPlekken', n: m.clausules.filter((c) => c.openPlekken.length).length, eenheid: 'clausules', label: 'met open plekken', detail: `${m.clausules.filter((c) => !c.openPlekken.length).length} zonder open plek gaan ongewijzigd door`, wie: 'code' },
     { k: 'plekken', n: alle.length, eenheid: 'open plekken', label: 'gevonden en ingedeeld per soort', detail: SOORTEN.map((so) => [so, alle.filter((p) => p.soort === so).length]).filter(([, n]) => n).map(([so, n]) => `${n} ${SOORT_LABEL[so].toLowerCase()}`).join(', '), wie: 'regel' },
     { k: 'meetwaarden', n: meet.length, eenheid: 'meetwaarden', label: `in ${grootheden.size} grootheden`, detail: `één aanroep van het taalmodel per grootheid (${grootheden.size})`, wie: 'regel', grootheden: grootheden.size },
-    { k: 'gecontroleerd', n: gecontroleerd.length, eenheid: 'voorstellen', label: 'met een gecontroleerd citaat', detail: `${m.voorstellen.length - gecontroleerd.length} grootheden zonder bruikbare waarde`, wie: 'code' },
+    { k: 'gecontroleerd', n: gecontroleerd.length, eenheid: 'voorstellen', label: 'met een gecontroleerd citaat', detail: `${m.voorstellen.length - gecontroleerd.length} grootheden zonder bruikbare waarde${metisDetail}`, wie: 'code' },
     { k: 'goedgekeurd', n: oordeel('akkoord'), eenheid: 'voorstellen', label: 'goedgekeurd door de ambtenaar (live)', detail: `${oordeel('andere-waarde')} aangepast, ${oordeel('afgewezen')} afgewezen, ${oordeel('open')} nog open`, wie: 'ambtenaar', live: true },
   ];
 }
@@ -386,15 +452,26 @@ function stap(stapNaam, wie, tekst, detail = null) {
   return { stap: stapNaam, wie, tekst, detail };
 }
 
+/** De Metis-stap van een voorstel, of null als de opname geen signalen heeft. */
+function metisStap(v) {
+  if (!v.signalen) return null;
+  const k = metisKans(v.metis);
+  if (!k) return stap('Metis', 'metis', 'geen kans', v.signalen.reden ?? null);
+  const vlaggen = vlaggenVan(v);
+  const detail = [`${k.rondes}.`, ...vlaggen.map((x) => `Vlag: ${x.uitleg}`), 'Alleen een signaal: waarde en zekerheid blijven gelijk.'].join(' ');
+  return stap('Metis', 'metis', `kans ${k.tekst} dat de waarde past${vlaggen.length ? ': Metis twijfelt' : ''}`, detail);
+}
+
 function oordeelStap(v) {
   const b = v?.beoordeling ?? { status: 'open' };
-  if (b.status === 'akkoord') return stap('Oordeel', 'ambtenaar', `akkoord met "${b.waarde}"`, `door ${b.door}${b.reden ? `: ${b.reden}` : ''}`);
-  if (b.status === 'andere-waarde') return stap('Oordeel', 'ambtenaar', `andere waarde "${b.waarde}" (aangepast door ambtenaar)`, `door ${b.door}: ${b.reden}`);
+  const kans = typeof b.metisKans === 'number' ? ` · kans volgens Metis ${Number.isInteger(b.alternatief) ? 'voor dit alternatief ' : ''}${kansTekst(b.metisKans)}` : '';
+  if (b.status === 'akkoord') return stap('Oordeel', 'ambtenaar', `akkoord met "${b.waarde}"`, `door ${b.door}${b.reden ? `: ${b.reden}` : ''}${kans}`);
+  if (b.status === 'andere-waarde') return stap('Oordeel', 'ambtenaar', `andere waarde "${b.waarde}" (aangepast door ambtenaar)`, `door ${b.door}: ${b.reden}${kans}`);
   if (b.status === 'afgewezen') return stap('Oordeel', 'ambtenaar', 'afgewezen: de inkoper vult in', `door ${b.door}: ${b.reden}`);
   return stap('Oordeel', 'ambtenaar', 'nog niet beoordeeld');
 }
 
-/** De keten voor één open plek: soort → (grootheid → passages → voorstel → controles → zekerheid → oordeel). */
+/** De keten voor één open plek: soort → (grootheid → passages → voorstel → controles → zekerheid → Metis → oordeel). */
 export function plekKeten(opname, m, plek) {
   const s = [stap('Soort', 'regel', SOORT_LABEL[plek.soort] ?? plek.soort, [plek.regel, plek.toelichting].filter(Boolean).join(': '))];
   if (plek.soort === 'aanbestedingsfeit' || plek.soort === 'profielkeuze') {
@@ -425,6 +502,8 @@ export function plekKeten(opname, m, plek) {
     s.push(stap('Controles', 'code', t, plek.status === 'eenheid-past-niet' ? plek.reden : v.afgewezen?.reden ?? null));
   }
   s.push(stap('Zekerheid', 'regel', `${v.zekerheid}%`, v.zekerheidRegel ?? null));
+  const metis = metisStap(v);
+  if (metis) s.push(metis);
   s.push(oordeelStap(v));
   return s;
 }
@@ -471,6 +550,20 @@ export function pveDelen(lid, plekken) {
   return { delen, gevonden, gemist };
 }
 
+/** De plekken met een waarde waarvoor een zekerheid of een Metis-kans bestaat, als tekst voor de weergave. */
+export function pveSignalen(plekken, voorstellen = []) {
+  return plekken
+    .map((p) => {
+      const delen = [];
+      if (typeof p.zekerheid === 'number' && p.zekerheid > 0) delen.push(`zekerheid ${p.zekerheid}% volgens regel`);
+      if (typeof p.metisKans === 'number') delen.push(`kans volgens Metis ${kansTekst(p.metisKans)}`);
+      // niet p.label: na een oordeel staat daar de status ("alternatief gekozen door ambtenaar")
+      const naam = voorstellen.find((v) => v.id === p.voorstelId)?.naam ?? `plek ${p.nr}`;
+      return delen.length ? { nr: p.nr, naam, voorstelId: p.voorstelId, tekst: delen.join(' · ') } : null;
+    })
+    .filter(Boolean);
+}
+
 /** Per clausule van het PvE de leden als delen. */
 export function pveWeergave(pve) {
   return pve.clausules.map((c) => ({
@@ -504,6 +597,9 @@ export function swimlaneCijfers(opname) {
     geenWaarde: m.voorstellen.filter((v) => !v.waarde).length,
     model: f.model,
     aanroepen: f.aanroepen,
+    metisAanroepen: f.metis?.aanroepen ?? 0,
+    metisGesignaleerd: f.metis?.gesignaleerd ?? 0,
+    metisGevlagd: f.metis?.gevlagd ?? 0,
     clausulesPve: m.clausules.length,
   };
 }
@@ -521,5 +617,29 @@ export function ontbreekt(opname, m) {
     beleidskeuzes: op.alle.filter((x) => x.plek.soort === 'beleidskeuze').map((x) => ({ clausuleId: x.clausuleId, titel: x.clausuleTitel, label: x.plek.label, toelichting: x.plek.toelichting })),
     bewijsregels: [...perBewijs].map(([regel, aantal]) => ({ regel, aantal })).sort((a, b) => b.aantal - a.aantal),
     profielHerkomst: [...new Set(Object.values(m.profiel ?? {}).map((p) => p.herkomst))],
+    metis: metisBeperkingen(m),
   };
+}
+
+/** Wat u over de Metis-kansen moet weten, met de gevlagde voorstellen als voorbeeld. Null zonder Metis in de opname. */
+export function metisBeperkingen(m) {
+  if (!m.metis) return null;
+  const punten = [
+    'Metis-kansen zijn niet gekalibreerd: 0,90 betekent niet dat de waarde in 90 van de 100 gevallen past.',
+    'De kandidaten van een grootheid worden samen beoordeeld, dus een kans is relatief ten opzichte van de andere kandidaten. Een kans bij één enkele kandidaat ligt daarom niet op dezelfde schaal.',
+    'Uit een proef bleek dat de positie in de lijst meetelt. Daarom beoordeelt Metis in twee rondes (regelvolgorde en omgekeerd) en telt het gemiddelde.',
+    'Metis beslist niets: het verandert geen waarde, volgorde van kandidaten, zekerheid of selectie. De ambtenaar beslist.',
+  ];
+  const voorbeelden = m.voorstellen
+    .filter((v) => vlaggenVan(v).length)
+    .map((v) => ({
+      id: v.id,
+      naam: v.naam,
+      waarde: v.waarde,
+      zekerheid: v.zekerheid,
+      kans: metisKans(v.metis),
+      uitleg: vlaggenVan(v).map((x) => x.uitleg),
+      eneKandidaat: v.metis?.kansen?.length === 1,
+    }));
+  return { punten, voorbeelden };
 }
