@@ -1,8 +1,8 @@
 # Koppeling site → meetbaar maken (voor Octavian)
 
 Jouw selectie kiest de clausules, ons systeem maakt ze meetbaar. De volledige vormen staan in `CONTRACT.md`, "Meetbaar".
-De eindpunten zijn nog **niet gedeployd**. Lokaal proberen zonder sleutel: `cd systeem && npm start -- --mock`
-(alles heet dan zichtbaar MOCK en de waarden zijn onzin).
+De eindpunten draaien live op https://ons-systeem.goals-app.workers.dev (op 9 dec getest). Lokaal proberen zonder
+sleutel: `cd systeem && npm start -- --mock` (alles heet dan zichtbaar MOCK en de waarden zijn onzin).
 
 ## 1. Aanroepen na je selectie
 
@@ -80,7 +80,9 @@ Let op:
 - Onbekende velden worden geweigerd. Fouten komen als `{ fout, code }`; `fout` is een Nederlandse zin die je kunt tonen.
 - De aanroep wacht eerst op hoogstens 14 chataanroepen, daarna op Metis (hoogstens twee per grootheid, dus 28).
   Per fase draaien hoogstens 4 aanroepen tegelijk. De eerdere 4,6 seconden betroffen alleen chat; toon een wachtstand
-  voor beide fasen. Opname 3 voegde 19 Metis-aanroepen toe zonder chat opnieuw te draaien.
+  voor beide fasen. Opname 3 voegde 19 Metis-aanroepen toe zonder chat opnieuw te draaien. Live (BAG, 9 dec): 4,8 s.
+- Komt er geen JSON terug (netwerkfout, of een foutpagina van Cloudflare zonder CORS-header), herhaal `POST /api/meetbaar`
+  dan niet vanzelf: elke poging is een volledige run op het GreenPT-tegoed. `metis-clausules` mag je wel herhalen.
 - Zonder sleutel: 503 `geen_provider`. Bij `ai.fouten > 0` of `metis.fouten > 0`: toon een waarschuwing.
   Metis-fouten verhinderen het bewaren van het Meetbaar niet.
 - Documenten van de inkoper (`inkoperDocumenten`) gaan in passages naar het taalmodel: zeg dat vóór het uploaden.
@@ -185,6 +187,7 @@ async function controleerClausules(id, toon) {
   aanroepen. Is alles klaar, dan doet nog een aanroep niets. Wacht niet alleen op `metisClausules.voortgang.klaar`: dan
   mis je de afvallers.
 - Opnieuw draaien: body `{ "opnieuw": true }`, **alleen in de eerste aanroep**; herhaal daarna zonder body.
+- Live (BAG, 9 dec) duurde een stap 2 tot 3 s. Een oordeel tijdens een stap wacht tot die klaar is (gemeten 1,9 s).
 - Bij `metisClausules.fouten > 0` of `metisAfvallers.fouten > 0`: toon een waarschuwing. Een mislukte clausule komt
   alleen met `opnieuw` terug.
 - Toon bij elke clausule `signalen.vlaggen[]` (`code` en `uitleg`) en eventueel de vier kansen uit `metis`. Bij
