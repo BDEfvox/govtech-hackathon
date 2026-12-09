@@ -550,9 +550,10 @@ test('casus.toets gaat via de API de kern in; een onbekend antwoord is een 400',
   isFout(fout, 400, 'ongeldige_invoer', /casus\.toets\.beschikbaarheid\.B7/);
 });
 
-test('casus.kd gaat via de API de kern in: niveau uit de matrix; ongeldig of onbekend is een 400', async () => {
+test('casus.kd gaat via de API de kern in: niveau uit de matrix; ongeldig is een 400, onbekend meldt twijfel', async () => {
   const { vraag, deps } = maakTestApi();
-  const kd = { stap0: 'kern', urenZonder: 72, d: 2, herkomst: 'aanname van het team' };
+  const vragen = Object.fromEntries(['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8'].map((x) => [x, x === 'V5' ? 'ja' : 'nee']));
+  const kd = { stap0: 'kern', vervangtijd: 3, b: { B7: 3 }, v: vragen, herkomst: 'aanname van het team' };
   const r = await vraag('POST', '/api/meetbaar', aanvraag((b) => { b.casus.kd = { ...kd }; }));
   assert.equal(r.status, 201, r.body);
   assert.equal(r.data.profiel['SOV-1'].niveau, 2);
@@ -562,6 +563,12 @@ test('casus.kd gaat via de API de kern in: niveau uit de matrix; ongeldig of onb
 
   isFout(await vraag('POST', '/api/meetbaar', aanvraag((b) => { b.casus.kd = { ...kd, stap0: 'vitaal' }; })), 400, 'ongeldige_invoer', /casus\.kd\.stap0/);
   isFout(await vraag('POST', '/api/meetbaar', aanvraag((b) => { b.casus.kd = { ...kd, extra: 1 }; })), 400, 'onbekend_veld', /casus\.kd/);
-  isFout(await vraag('POST', '/api/meetbaar', aanvraag((b) => { b.casus.kd = { ...kd, urenZonder: null }; })), 400, 'geen_niveau', /uitzoeken/);
+  // De vorm van versie 1 wordt geweigerd, niet stil half gelezen.
+  isFout(await vraag('POST', '/api/meetbaar', aanvraag((b) => { b.casus.kd = { stap0: 'kern', urenZonder: 72, d: 2, herkomst: 'x' }; })), 400, 'onbekend_veld', /urenZonder/);
   assert.equal(deps.opslag.rijen.size, 1, 'bij een fout is niets bewaard');
+
+  const onbekend = await vraag('POST', '/api/meetbaar', aanvraag((b) => { b.casus.kd = { ...kd, stap0: 'onbekend' }; }));
+  assert.equal(onbekend.status, 201, onbekend.body);
+  assert.deepEqual(onbekend.data.profiel['SOV-1'].bepaling.meldingen, ['twijfel']);
+  assert.deepEqual([onbekend.data.profiel['SOV-1'].niveau, onbekend.data.profiel['SOV-1'].streef], [3, 4]);
 });

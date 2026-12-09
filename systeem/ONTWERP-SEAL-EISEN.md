@@ -103,6 +103,10 @@ Uitkomst voor de twee casussen (vastgezet in `test/seal-eisen.test.js`):
 | BAG Purmerend | SEAL-2 | 17 | 14 | 3 | |
 | Zaaksysteem | SEAL-3 | 21 | 18 | 3 | 5.1.3, 5.3.2, 5.3.3, roadmap |
 
+Deze tabel gaat over het **aangenomen** casusniveau. De Proef rekent het profiel met de matrix K×D versie 2 (`casus.kd`):
+BAG wordt SEAL-3 (21 eisen: 19 minimum, 2 gunningscriteria) en het zaaksysteem SEAL-3 met streefniveau 4 (22 eisen: 19
+minimum, 3 gunningscriteria, 5.1.1 erbij). Vastgezet in `test/proef-matrix.test.js`.
+
 ## 7. Verhouding tot Octavians clausulebibliotheek
 
 Per criterium staan de verwante clausules (`clausules`, met of ze in de selectie zitten) en een gevonden `spanning`. Belangrijkste spanningen:
@@ -137,7 +141,9 @@ npm run proef:seal-metis -- --casus zaaksysteem-saas --env <map met .env>
 npm run proef:seal-metis -- --casus bag-purmerend --env <map met .env>
 ```
 
-**Vorige live-run** (9 dec 2026, regeltabel `seal-criteria-2026-12-10.1` met 23 criteria, 0 fouten). Verouderd sinds `10.2`: de lezer geeft bij deze opnames geen kansen meer. Nieuwe opnames volgen na het overnemen van matrix v2 (het niveauprofiel van de casussen verandert nog; BAG wordt waarschijnlijk SEAL-3).
+**Vorige live-run** (9 dec 2026, regeltabel `seal-criteria-2026-12-10.1` met 23 criteria, 0 fouten), gedaan op het
+aangenomen casusniveau. Verouderd sinds regeltabel `10.2` en sinds matrix versie 2 (BAG nu SEAL-3, zaaksysteem streef 4):
+de lezer geeft bij deze opnames geen kansen meer. Cijfers van die run:
 
 | | zaaksysteem-saas (21 eisen) | bag-purmerend (17 eisen) |
 |---|---|---|

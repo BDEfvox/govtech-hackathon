@@ -9,6 +9,7 @@ import * as P from '../ui/proef/proef-data.js';
 import { CASUSSEN } from '../ui/proef/casussen.js';
 import * as kern from '../src/meetbaar.js';
 import { sealEisenVoor } from '../src/seal-meetbaar.js';
+import { meetbaarVoorCasus } from '../scripts/seal-metis-proef.mjs';
 
 const hier = path.dirname(fileURLToPath(import.meta.url));
 const lees = (rel) => JSON.parse(fs.readFileSync(path.join(hier, '..', rel), 'utf8'));
@@ -23,16 +24,15 @@ test('de opnames zijn van vóór de matrix: hun profiel heeft geen bepaling', ()
   for (const c of CASUSSEN) assert.ok(Object.values(opname(c.id).meetbaar.profiel).every((p) => !p.bepaling), c.id);
 });
 
-test('zaaksysteem: K2 × D3 = SEAL-3, gelijk aan de aanname van de opname', () => {
+test('zaaksysteem: K3 × D3 = SEAL-3 met streef 4, gelijk aan de aanname van de opname', () => {
   const o = opname('zaaksysteem-saas');
   const uit = P.metMatrixProfiel(o, kdVan('zaaksysteem-saas'), kern);
   const p = uit.meetbaar.profiel['SOV-1'];
   assert.equal(p.niveau, 3);
-  assert.equal(p.streef, 3);
-  assert.equal(p.bepaling.K, 'K2');
-  assert.equal(p.bepaling.D, 'D3');
+  assert.equal(p.streef, 4);
+  assert.equal(`${p.bepaling.K} × ${p.bepaling.D}`, 'K3 × D3');
   assert.match(p.herkomst, /matrix K×D/);
-  assert.equal(p.bepaling.meldingen.length, 1, 'stap 0 kern begrenst op K2, de uitvalduur wijst op K3');
+  assert.deepEqual(p.bepaling.meldingen, []);
   assert.deepEqual(uit.meetbaar.profielHerberekend, { aanname: 3, gelijk: true });
   assert.deepEqual(uit.meetbaar.profielOpname, o.meetbaar.profiel, 'het profiel uit de opname blijft bewaard');
   assert.equal(o.meetbaar.profiel['SOV-1'].bepaling, undefined, 'de opname zelf verandert niet');
@@ -40,21 +40,32 @@ test('zaaksysteem: K2 × D3 = SEAL-3, gelijk aan de aanname van de opname', () =
   assert.equal(uit.meetbaar.voorstellen, o.meetbaar.voorstellen);
 });
 
-test('BAG: K2 × D2 = SEAL-2, gelijk aan de aanname van de opname', () => {
+test('BAG: K2 × D2 plus verzwaring = eis SEAL-3 (zelfde eis als de site); de opname nam SEAL-2 aan', () => {
   const uit = P.metMatrixProfiel(opname('bag-purmerend'), kdVan('bag-purmerend'), kern);
   const p = uit.meetbaar.profiel['SOV-1'];
-  assert.equal(p.niveau, 2);
+  assert.deepEqual([p.niveau, p.streef], [3, 3]);
   assert.equal(`${p.bepaling.K} × ${p.bepaling.D}`, 'K2 × D2');
-  assert.deepEqual(uit.meetbaar.profielHerberekend, { aanname: 2, gelijk: true });
+  assert.deepEqual(uit.meetbaar.profielHerberekend, { aanname: 2, gelijk: false });
 });
 
-test('dezelfde SEAL-eisen als met het aangenomen niveau (de matrix geeft hetzelfde niveau en streef)', () => {
+test('de SEAL-eisen volgen het profiel uit de matrix: er komen eisen bij, er vallen er geen weg', () => {
+  const verwacht = {
+    'zaaksysteem-saas': { aantal: [21, 22], bij: ['seal-1-dictu-5.1.1'] },
+    'bag-purmerend': { aantal: [17, 21], bij: ['seal-1-csf-roadmap', 'seal-2-dictu-5.1.3', 'seal-6-dictu-5.3.2', 'seal-6-dictu-5.3.3'] },
+  };
   for (const c of CASUSSEN) {
     const o = opname(c.id);
-    const voor = sealEisenVoor(o.meetbaar).uitkomst;
-    const na = sealEisenVoor(P.metMatrixProfiel(o, c.kd, kern).meetbaar).uitkomst;
-    assert.deepEqual(na.eisen.map((e) => e.id), voor.eisen.map((e) => e.id), c.id);
-    assert.deepEqual(na.telling, voor.telling, c.id);
+    const voor = sealEisenVoor(o.meetbaar).uitkomst.eisen.map((e) => e.id);
+    const na = sealEisenVoor(P.metMatrixProfiel(o, c.kd, kern).meetbaar).uitkomst.eisen.map((e) => e.id);
+    assert.deepEqual([voor.length, na.length], verwacht[c.id].aantal, c.id);
+    assert.deepEqual(na.filter((id) => !voor.includes(id)), verwacht[c.id].bij, c.id);
+    assert.deepEqual(voor.filter((id) => !na.includes(id)), [], c.id);
+  }
+});
+
+test('de Metis-proef (scripts/seal-metis-proef.mjs) gebruikt hetzelfde profiel als de Proef', () => {
+  for (const c of CASUSSEN) {
+    assert.deepEqual(meetbaarVoorCasus(c.id), P.metMatrixProfiel(opname(c.id), c.kd, kern).meetbaar, c.id);
   }
 });
 
@@ -73,6 +84,6 @@ test('een gevraagde verhoging werkt op het herberekende profiel en houdt de bepa
   const r = P.pasActiesToe(o, [actie], kern);
   assert.deepEqual(r.overgeslagen, []);
   assert.equal(r.meetbaar.profiel['SOV-3'].niveau, 4);
-  assert.equal(r.meetbaar.profiel['SOV-1'].bepaling.K, 'K2');
+  assert.equal(r.meetbaar.profiel['SOV-1'].bepaling.K, 'K3');
   assert.ok(r.meetbaar.profielHerberekend);
 });

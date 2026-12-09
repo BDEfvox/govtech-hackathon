@@ -10,14 +10,14 @@ export const CASUSSEN = [
     titel: 'Zaaksysteem als SaaS',
     scope: 'SEAL-3 · SaaS voor één gemeente · persoonsgegevens (BSN, naam, adres)',
     url: new URL('./meetbaar-zaaksysteem-saas.json', import.meta.url).href,
-    kd: {"stap0": "kern", "urenZonder": 72, "d": 3, "herkomst": "aanname van het team (voorbeeldcasus), geen gegevens van een gemeente", "toelichting": "Stap 0 'kern': een belangrijke taak, uitval is tijdelijk op te vangen. Uitvalduur: aangenomen dat de gemeente 72 uur zonder het zaaksysteem kan; de voorbeeld-BIA noemt een hersteltijd van 8 uur, en ook dan blijft de uitkomst K2 omdat stap 0 'kern' op K2 begrenst. D3: de voorbeeld-BIA noemt zaakdossiers met BSN, naam en adres van inwoners en bedrijven, voor de hele gemeente; de matrix noemt 'BSN in bulk' als voorbeeld bij D3. De casus noemt geen bijzondere persoonsgegevens."},
+    kd: {"stap0": "kern", "b": {"B7": 4}, "vervangtijd": 3, "v": {"V1": "nee", "V2": "nee", "V3": "nee", "V4": "nee", "V5": "ja", "V6": "nee", "V7": "nee", "V8": "nee"}, "bsnAantal": 10000, "verzwaring": false, "herkomst": "aanname van het team (voorbeeldcasus), geen gegevens van een gemeente", "toelichting": "Stap 0 'kern', de kritikaliteit van de casus. B7 = 4 (herstel tot 8 uur): de voorbeeld-BIA noemt een hersteltijd van 8 uur; B3 en B4 zijn niet beantwoord. Vervangtijd band 3 (tot een jaar): onze aanname, het voorstel in MATRIX-K-D.md voor een zaaksysteem als SaaS. V5 ja en BSN van meer dan 1.000 personen: de BIA noemt zaakdossiers met BSN, naam en adres; het aantal 10.000 is onze aanname. Over geheim, levensgevaar, openbaarheid en bijzondere persoonsgegevens zegt de casus niets; die vragen staan als aanname op nee. Geen verzwaring en geen ATLAS-profiel."},
   },
   {
     id: 'bag-purmerend',
     titel: 'BAG Purmerend',
-    scope: 'SEAL-2 · SaaS voor vier gemeenten · vooral openbare registergegevens',
+    scope: 'SEAL-3 uit de matrix (selectie op SEAL-2) · SaaS voor vier gemeenten · vooral openbare registergegevens',
     url: new URL('./meetbaar-bag-purmerend.json', import.meta.url).href,
-    kd: {"stap0": "kern", "urenZonder": 168, "d": 2, "herkomst": "aanname van het team, geen gegevens van de gemeente Purmerend", "toelichting": "Stap 0 'kern': een belangrijke taak, uitval is tijdelijk op te vangen. Uitvalduur: aangenomen 168 uur (een week); elke duur tot en met 336 uur geeft met stap 0 'kern' dezelfde K2. D2: vooral openbare registergegevens plus accounts van medewerkers (naam, e-mail). De verzwaring voor brongegevens van een basisregistratie (MATRIX-K-D.md, PR 20) zit niet in deze matrix en is hier niet toegepast."},
+    kd: {"stap0": "kern", "b": {"B3": 3, "B7": 3}, "vervangtijd": 3, "v": {"V1": "nee", "V2": "nee", "V3": "nee", "V4": "nee", "V5": "ja", "V6": "nee", "V7": "nee", "V8": "nee"}, "verzwaring": true, "herkomst": "aanname van het team, geen gegevens van de gemeente Purmerend", "toelichting": "Stap 0 'kern', de kritikaliteit die we bij deze casus aannemen. B3 = 3 en B7 = 3: onze voorbeeldantwoorden uit de toets van deze casus (16 werkuren; herstel 8 tot 24 uur). Vervangtijd band 3 (tot een jaar), zoals de site voor standaard-SaaS; band 4 geeft K3 en hetzelfde niveau. V5 ja: accounts van medewerkers (naam, e-mail). De andere V-vragen nee, ook V8: het zijn vooral openbare registergegevens, niet alleen. Verzwaring: de BAG is een basisregistratie (brongegevens), dus een niveau hoger, hooguit 3."},
   },
 ];
 

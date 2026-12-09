@@ -118,23 +118,23 @@ function sealNiveauVan(casus) {
 }
 
 const KD_HERKOMST = 'matrix K×D (voorlopig)';
-const KD_BRON = `${MATRIX_KD.bron.pad} @ ${MATRIX_KD.bron.commit} (PR ${MATRIX_KD.bron.pr}, ${MATRIX_KD.bron.status})`;
+const KD_BRON = `${MATRIX_KD.bron.pad} @ ${MATRIX_KD.bron.commit} (versie ${MATRIX_KD.versie}, ${MATRIX_KD.bron.status})`;
+const KD_TWIJFEL = "Melding 'twijfel': iets is onbekend, dus de matrix rekende met de hoogste waarde. De proceseigenaar zoekt het uit.";
 
-/** casus.kd → niveau uit de matrix K×D, of null zonder kd. Geeft de matrix geen niveau, dan is er geen profiel. */
+/** casus.kd → niveau uit de matrix K×D, of null zonder kd. Versie 2 geeft altijd een niveau (onbekend: de hoogste waarde). */
 function bepalingUitKd(casus) {
   const gelezen = leesKd(casus?.kd);
   if (gelezen.fout) throw new MeetbaarFout(gelezen.fout.code, gelezen.fout.bericht);
   if (!gelezen.kd) return null;
-  const { stap0, urenZonder, d, herkomst } = gelezen.kd;
-  const { K, D, eis, streef, meldingen } = sealUitMatrix({ stap0, urenZonder, d });
-  if (eis === null) throw new MeetbaarFout('geen_niveau', meldingen.join(' '));
+  const { herkomst, toelichting: _toelichting, ...invoer } = gelezen.kd;
+  const { K, D, eis, streef, meldingen, regels } = sealUitMatrix(invoer);
   const toelichting = [
     `${K} × ${D} geeft eis SEAL-${eis}, streefniveau SEAL-${streef} (voorlopige matrix).`,
     `Invoer: ${herkomst}.`,
-    ...meldingen,
+    ...(meldingen.includes('twijfel') ? [KD_TWIJFEL] : []),
     'Alle acht SOV-doelen krijgen hetzelfde niveau: een verlaging per doel is formule v3 (PR 16) en staat niet op main.',
   ].join(' ');
-  return { toelichting, bepaling: { K, D, eis, streef, meldingen, invoer: { stap0, urenZonder, d }, bron: KD_BRON } };
+  return { toelichting, bepaling: { K, D, eis, streef, meldingen, regels, invoer, bron: KD_BRON } };
 }
 
 /**
@@ -174,10 +174,11 @@ export function maakNiveauprofiel(casus, { ondergrens = {} } = {}) {
 function profielUitleg(profiel, niveau) {
   const p = profiel[SOV_DOELEN[0]];
   if (!p.bepaling) return `Niveauprofiel: alle acht doelen op niveau ${niveau}, vorm minimumeis, herkomst "aanname casus". Op main bepaalt nog geen formule het profiel.`;
-  const { K, D, meldingen, bron } = p.bepaling;
+  const { K, D, meldingen, regels, bron } = p.bepaling;
   return [
     `Niveauprofiel uit de matrix K×D: ${K} × ${D}, alle acht doelen op niveau ${p.niveau} (streef ${p.streef}), vorm minimumeis, herkomst "${p.herkomst}", bron ${bron}.`,
-    ...meldingen,
+    `Toegepaste regels: ${regels.map((r) => r.id).join(', ')}.`,
+    ...(meldingen.includes('twijfel') ? [KD_TWIJFEL] : []),
     ...(p.afwijkingAanname ? [`Dit wijkt af van het aangenomen casusniveau ${p.afwijkingAanname.aanname}; de selectie volgt nog dat aangenomen niveau.`] : []),
   ].join(' ');
 }
@@ -533,7 +534,7 @@ function toetsKandidaat(g, antwoorden) {
 /**
  * Maak de gekozen clausules meetbaar.
  * @param {object} casus casus met func, selectie, uitsluitenBronnen, optioneel voorbeeld: true, toets
- *   ({ beschikbaarheid: { B3?, B7? }, herkomst }, zie toets-b.js) en kd ({ stap0, urenZonder, d, herkomst }, zie matrix-kd.js)
+ *   ({ beschikbaarheid: { B3?, B7? }, herkomst }, zie toets-b.js) en kd ({ stap0, vervangtijd, b, v, …, herkomst }, zie matrix-kd.js)
  * @param {{ selectie: object, corpus: object, bronnen: object, provider: object, nu?: () => Date,
  *           inkoperDocumenten?: {titel:string, tekst:string}[], profiel?: object, spoor?: boolean }} deps
  * @returns {Promise<object>} Meetbaar (zie CONTRACT.md)

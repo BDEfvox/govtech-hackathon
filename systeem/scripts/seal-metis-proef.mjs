@@ -1,6 +1,7 @@
 // Proef: Metis per SEAL-eis (src/seal-eisen-metis.js) en een opname voor de pagina.
 // Gebruik: node scripts/seal-metis-proef.mjs --casus zaaksysteem-saas [--mock] [--env <map met .env>] [--uit <pad>]
-//   --casus  profiel en selectie komen uit ui/proef/meetbaar-<casus>.json (alleen gelezen)
+//   --casus  selectie en casus komen uit ui/proef/meetbaar-<casus>.json (alleen gelezen); het niveauprofiel is dat van de
+//            Proef: opnieuw uitgerekend uit de matrix K×D met het blok kd van casussen/<casus>.json (metMatrixProfiel)
 //   --mock   deterministische nepprovider, geen netwerk en geen sleutel; de opname heet dan -mock en heeft mock: true
 //   --env    map met .env (GREENPT_API_KEY); standaard systeem/. De sleutel wordt nooit afgedrukt.
 //   --uit    pad van de opname; standaard ui/proef/seal-metis-<casus>.json
@@ -14,9 +15,24 @@ import { maakGreenPT, maakMockProvider } from '../src/ai/provider.js';
 import { laadEnv } from '../src/node/env.js';
 import { maakSealEisen } from '../src/seal-eisen.js';
 import { voegSealMetisToe } from '../src/seal-eisen-metis.js';
+import * as kern from '../src/meetbaar.js';
+import { metMatrixProfiel } from '../ui/proef/proef-data.js';
 import { SEAL_METIS_OPNAME_VERSIE, vingerafdruk } from '../ui/proef/seal-metis.js';
 
 const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+/** De meetbaar-uitkomst van een casus met hetzelfde profiel als de Proef. Gooit als de matrix geen profiel geeft. */
+export function meetbaarVoorCasus(casusId) {
+  const bron = path.join(SYSTEEM, 'ui', 'proef', `meetbaar-${casusId}.json`);
+  if (!fs.existsSync(bron)) throw new Error(`Geen meetbaar-opname voor deze casus: ${bron}`);
+  const opname = JSON.parse(fs.readFileSync(bron, 'utf8'));
+  const casus = path.join(SYSTEEM, 'casussen', `${casusId}.json`);
+  const kd = fs.existsSync(casus) ? JSON.parse(fs.readFileSync(casus, 'utf8')).kd : undefined;
+  const { meetbaar } = metMatrixProfiel(opname, kd, kern);
+  // metMatrixProfiel valt stil terug op de opname; hier kost een verkeerd profiel tokens, dus dan stoppen.
+  if (kd && !Object.values(meetbaar.profiel).every((p) => p.bepaling)) throw new Error(`Het blok kd van casussen/${casusId}.json geeft geen profiel uit de matrix.`);
+  return meetbaar;
+}
 
 /** De opname voor één casus uit de bestaande meetbaar-opname. Gooit als geen enkele ronde lukte. */
 export async function maakSealMetisOpname(casusId, meetbaar, { provider, mock = false, nu = () => new Date() }) {
@@ -66,9 +82,7 @@ async function main() {
   const { values } = parseArgs({ options: { casus: { type: 'string' }, mock: { type: 'boolean', default: false }, env: { type: 'string' }, uit: { type: 'string' } } });
   if (!values.casus) throw new Error('Gebruik: node scripts/seal-metis-proef.mjs --casus <casus> [--mock] [--env <map met .env>] [--uit <pad>]');
   const casusId = values.casus.replace(/\.json$/, '');
-  const bron = path.join(SYSTEEM, 'ui', 'proef', `meetbaar-${casusId}.json`);
-  if (!fs.existsSync(bron)) throw new Error(`Geen meetbaar-opname voor deze casus: ${bron}`);
-  const { meetbaar } = JSON.parse(fs.readFileSync(bron, 'utf8'));
+  const meetbaar = meetbaarVoorCasus(casusId);
 
   let provider;
   if (values.mock) provider = maakMockProvider();

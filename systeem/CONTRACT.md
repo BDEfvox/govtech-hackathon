@@ -45,7 +45,6 @@ Een verzoek is hoogstens 1.000.000 bytes (413 `te_groot`).
 |---|---|
 | 400 `ongeldige_invoer`, `ontbrekend_veld`, `onbekend_veld` | De body klopt niet. Onbekende velden worden geweigerd, zodat een tikfout niet stil blijft |
 | 400 `onbekende_clausule`, `dubbele_clausule`, `tegenstrijdige_selectie` | `gekozen` bevat een id dat niet in `data/clausules.json` staat, een id staat er dubbel in, of een id is ook een afvaller |
-| 400 `geen_niveau` | `casus.kd` geeft geen niveau: stap 0 of uitvalduur is onbekend. Eerst uitzoeken; er is niets bewaard |
 | 400 `ongeldig_oordeel`, `geen_waarde`, `ongeldig_alternatief`, `onbekend_doel`, `onder_ondergrens`, `onbekend_formaat` | Oordeel, profielwijziging of exportformaat kan niet |
 | 404 `onbekend_meetbaar`, `onbekend_voorstel` | Het id bestaat niet (meer) |
 | 413 `te_groot` | Een tekst of lijst is te lang (zie de grenzen bij "Aanvraag") |
@@ -361,12 +360,36 @@ Bij `--alleen-metis` komt ook `metisToegevoegd` (tijdstip) op de opname, bij `--
 | `casus.selectie.tendersoort` | id van de tendersoort, of `null` | nee |
 | `casus.selectie.scope` | `{ omvang, schaal: { applicaties, organisaties }, veldgroepen, datasoorten, voorwaarden }`, de vorm van `selecteer.py` | nee |
 | `casus.toets` | antwoorden van de inkoper op toetsvraag B3 en/of B7: `{ beschikbaarheid: { B3?, B7? }, herkomst }`. Zie "Toetsantwoorden" | nee |
-| `casus.kd` | invoer van de voorlopige matrix K×D: `{ stap0, urenZonder, d, herkomst, toelichting? }`. `stap0`: `kritiek`, `kern`, `ondersteunend`, `onbekend`; `urenZonder`: uren ≥ 0 of `null`; `d`: 1–4; `herkomst` (verplicht, hoogstens 300 tekens); `toelichting` hoogstens 1000. Het niveauprofiel komt dan uit de matrix (`src/matrix-kd.js`); `selectie.niveau` blijft verplicht en stuurt de selectie | nee |
+| `casus.kd` | invoer van de voorlopige matrix K×D versie 2: `{ stap0, vervangtijd, b, v, herkomst, … }`; zie "Invoer van de matrix (`casus.kd`)". Het niveauprofiel komt dan uit de matrix (`src/matrix-kd.js`); `selectie.niveau` blijft verplicht en stuurt de selectie | nee |
 | `gekozen` | 1 tot 141 clausule-id's uit `data/clausules.json`, elk één keer | ja |
 | `afvallers` | hoogstens 141, elk met `id` en `reden` (hoogstens 1000 tekens); `titel`, `regel`, `groep`, `zichtbaar` optioneel. De uitvoer van `CS.selectie` past zo | nee |
 | `inkoperDocumenten` | hoogstens 5, elk hoogstens 60.000 tekens, samen hoogstens 120.000. De tekst wordt niet bewaard (wel de geciteerde zinnen), maar passages gaan naar het taalmodel | nee |
 
 `voorbeeld` en `uitsluitenBronnen` kan de aanroeper niet meegeven: via de API is er dus geen leave-one-out.
+
+### Invoer van de matrix (`casus.kd`)
+
+De vorm van versie 1 (`urenZonder`, `d`) wordt geweigerd met `onbekend_veld`. De regels staan in
+`seal-formule/MATRIX-K-D.md`; weggelaten optionele velden krijgen de standaard van `matrix.py`.
+
+| Veld | Waarde | Verplicht |
+|---|---|---|
+| `stap0` | `kritiek`, `kern`, `ondersteunend`, `onbekend` | ja |
+| `formeelKritiek` | `true` als het proces formeel als kritiek is aangewezen | nee |
+| `vervangtijd` | band 0–4: tot 3 dagen, tot 2 weken, tot 3 maanden, tot een jaar, langer of onbekend | ja |
+| `b` | scores 1–5 op `B3`, `B4`, `B7` van de toets; minstens één | ja, behalve bij `stap0: "onbekend"` |
+| `v` | per `V1`…`V8`: `ja`, `nee` of `weet-ik-niet`. Een weggelaten vraag telt als `weet-ik-niet` (D4, melding "twijfel") | ja |
+| `bijzonder`, `financieelOfInlog`, `staatsgeheim` | `true` of `false` | nee |
+| `bsnAantal` | aantal personen met BSN in de gegevens; boven 1.000 is D3 | nee |
+| `atlas` | `A`, `B`, `C` of `null` | nee |
+| `integriteit` | 1–5; alleen 5 verhoogt | nee |
+| `wettelijkMinimum` | 0–4 of `null` | nee |
+| `verzwaring` | `true` bij openbare orde, veiligheid, justitie, opsporing, defensie of brongegevens van een basisregistratie | nee |
+| `herkomst` | wie de antwoorden invulde, hoogstens 300 tekens | ja |
+| `toelichting` | hoogstens 1000 tekens | nee |
+
+Er is altijd een niveau: onbekend rekent met de hoogste waarde en zet `"twijfel"` in `bepaling.meldingen` (twee keer als
+K en D allebei onzeker zijn, zoals `matrix.py`).
 
 ### Opgeslagen resultaat
 
@@ -388,8 +411,8 @@ bestaande `status` van het voorstel niet. De 502 hierboven gaat over mislukte ch
   `data/clausules.json`: precies de gekozen id's, nooit meer, in de volgorde van de bibliotheek. De server rekent de
   selectie niet na; `selectie.bron` zegt dat.
 - `casus.toets` (optioneel): zie "Toetsantwoorden". Ongeldig: `MeetbaarFout`.
-- `casus.kd` (optioneel): zie de tabel bij "Aanvraag". Ongeldig: `MeetbaarFout`; zonder niveau: `geen_niveau`. Geef je zelf
-  een `profiel` mee, dan wordt `kd` niet gebruikt.
+- `casus.kd` (optioneel): zie "Invoer van de matrix (`casus.kd`)". Ongeldig: `MeetbaarFout`. Geef je zelf een `profiel`
+  mee, dan wordt `kd` niet gebruikt.
 - `inkoperDocumenten` (optioneel): `[{ titel, tekst }]` → sessiebron `inkoper:<n>` (soort `inkoper`), eigen BM25-index.
   Passages zijn hoogstens 1200 tekens; een lange alinea wordt op een zins- of regeleinde geknipt.
 
@@ -400,11 +423,12 @@ bestaande `status` van het voorstel niet. De 502 hierboven gaat over mislukte ch
   "versie": "meetbaar-2026-12-09.2",
   "casus": { "naam": "Zaaksysteem als SaaS", "organisatie": "Gemeente Voorbeeldstad", "niveau": 3, "niveauHerkomst": "…",
              "tendersoort": "ict-zaak", "voorbeeld": true, "uitsluitenBronnen": [], "inkoperDocumenten": [] },
-  "profiel": { "SOV-1": { "niveau": 3, "streef": 3, "vorm": "minimumeis", "herkomst": "matrix K×D (voorlopig)", "toelichting": "…",
+  "profiel": { "SOV-1": { "niveau": 3, "streef": 4, "vorm": "minimumeis", "herkomst": "matrix K×D (voorlopig)", "toelichting": "…",
                           "ondergrens": 0, "ondergrensHerkomst": "…", "geschiedenis": [],
-                          "bepaling": { "K": "K2", "D": "D3", "eis": 3, "streef": 3, "meldingen": [ "…" ],
-                                        "invoer": { "stap0": "kern", "urenZonder": 72, "d": 3 },
-                                        "bron": "seal-formule/matrix-k-d.yaml @ d02ab44 (PR 20, voorlopig)" } }, "…": "SOV-2 t/m SOV-8" },
+                          "bepaling": { "K": "K3", "D": "D3", "eis": 3, "streef": 4, "meldingen": [],
+                                        "regels": [ { "id": "K-B4", "waarom": "…" } ],
+                                        "invoer": { "stap0": "kern", "vervangtijd": 3, "b": { "B7": 4 }, "v": { "V4": "nee", "V5": "ja", "…": "…" }, "bsnAantal": 10000 },
+                                        "bron": "seal-formule/matrix-k-d.yaml @ b097ad5 (versie 2, voorlopig, niet juridisch getoetst)" } }, "…": "SOV-2 t/m SOV-8" },
   "selectie": { "bron": "…selecteer.py…", "bibliotheek": { "…": "…" }, "telling": { "gekozen": 72, "afgevallen": 69, "metOpenPlekken": 43, "openPlekken": 87 },
                 "afvallers": [ { "id": "…", "titel": "…", "regel": "R-NIVEAU", "groep": "…", "reden": "…" } ] },
   "clausules": [ "Clausule" ],

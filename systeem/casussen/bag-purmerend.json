@@ -5,10 +5,12 @@
   "sealHerkomst": "Aanname: BAG-gegevens zijn grotendeels openbaar, maar het is een wettelijke basisregistratie met gebruikersaccounts (persoonsgegevens). SEAL-2 is ook het minimum dat de Europese Commissie zelf hanteert. De DACC-matrix kan anders uitvallen.",
   "kd": {
     "stap0": "kern",
-    "urenZonder": 168,
-    "d": 2,
+    "b": { "B3": 3, "B7": 3 },
+    "vervangtijd": 3,
+    "v": { "V1": "nee", "V2": "nee", "V3": "nee", "V4": "nee", "V5": "ja", "V6": "nee", "V7": "nee", "V8": "nee" },
+    "verzwaring": true,
     "herkomst": "aanname van het team, geen gegevens van de gemeente Purmerend",
-    "toelichting": "Stap 0 'kern': een belangrijke taak, uitval is tijdelijk op te vangen. Uitvalduur: aangenomen 168 uur (een week); elke duur tot en met 336 uur geeft met stap 0 'kern' dezelfde K2. D2: vooral openbare registergegevens plus accounts van medewerkers (naam, e-mail). De verzwaring voor brongegevens van een basisregistratie (MATRIX-K-D.md, PR 20) zit niet in deze matrix en is hier niet toegepast."
+    "toelichting": "Stap 0 'kern', de kritikaliteit die we bij deze casus aannemen. B3 = 3 en B7 = 3: onze voorbeeldantwoorden uit de toets van deze casus (16 werkuren; herstel 8 tot 24 uur). Vervangtijd band 3 (tot een jaar), zoals de site voor standaard-SaaS; band 4 geeft K3 en hetzelfde niveau. V5 ja: accounts van medewerkers (naam, e-mail). De andere V-vragen nee, ook V8: het zijn vooral openbare registergegevens, niet alleen. Verzwaring: de BAG is een basisregistratie (brongegevens), dus een niveau hoger, hooguit 3."
   },
   "toelichting": "Een echte, openbare aanbesteding (TenderNed TN-569372, 30 januari 2026). Uit de openbare casus van GovTechNL (cases/tenderned-bag-purmerend.md in govtechnl/onegov3-inkooptafel, CC BY 4.0): multi-tenant SaaS-applicatie voor de BAG voor Purmerend, Oostzaan, Waterland en Wormerland, ingekocht door Purmerend; koppelingen met LV-BAG, BGT, een GIS-viewer en DDS (hier geteld als 4); implementatie, conversie, opleiding, hosting en onderhoud; looptijd 48 maanden met twee verlengopties; raming € 200.000 excl. btw; vooral openbare registergegevens. Uit contracten/regels/casussen.yaml (Octavian): het blok selectie en de aanname van het niveau. Aanname van het team: kritikaliteit 'kern' (zoals in site/js/casussen.js), persoonsgegevens ja (accounts van medewerkers; de casus zegt dit zelf te controleren), gegevenssoorten, onderdeel 'kernsysteem' en bestuurslaag-afgeleide feiten. Niet bekend en daarom niet ingevuld: ingangsdatum, duur van een verlenging, BBN-niveau, arrondissement en facturering.",
   "func": {

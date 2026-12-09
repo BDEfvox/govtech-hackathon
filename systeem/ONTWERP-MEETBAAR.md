@@ -16,7 +16,7 @@ Bronnen: `WERKSTAND.md` en `seal-formule/` (PR 16), `pitch/PITCHTEKST.md` (PR 15
 
 | Onderdeel | Wie | Waar | Stand op main |
 |---|---|---|---|
-| Niveau bepalen: profiel per soevereiniteitsdoel SOV-1..8, met per doel de vorm (minimumeis of gunningscriterium) | Octavian | `seal-formule/` (PR 16) | Niet op main. Op main is het niveau een **aanname per casus** (`contracten/regels/casussen.yaml`). Ons systeem kan het niveau ook uit de voorlopige matrix K×D (PR 20) halen, zie §3 stap 2; dat is versie 1 (d02ab44). Versie 2 van `seal-formule/matrix-k-d.yaml` op main is nog niet overgenomen. |
+| Niveau bepalen: profiel per soevereiniteitsdoel SOV-1..8, met per doel de vorm (minimumeis of gunningscriterium) | Octavian | `seal-formule/` (PR 16) | Het profiel per doel is niet overgenomen: de selectie volgt een **aanname per casus** (`contracten/regels/casussen.yaml`). Ons systeem haalt het niveau van het profiel uit de voorlopige matrix K×D, versie 2 (`seal-formule/matrix.py` @ b097ad5), dezelfde matrix als de site van het team; zie §3 stap 2. |
 | Clausulebibliotheek: 141 artikelen en bijlagen (9 dec: 119), met bron en motivering | Octavian | `contracten/generator/` → `contracten/regels/eisen.yaml` | Op main; de API leest hem uit `data/clausules.json` (§7a) |
 | Selectie met vaste regels: R-NIVEAU, R-TENDER, R-SCOPE, R-OMVANG, R-DATASOORT, R-VOORWAARDE (+ R-KERN in PR 16) | Octavian | `contracten/regels/selecteer.py` | Op main |
 | Wet- en rechtspraakwacht | Octavian | `wetwacht/` (PR 14) | Niet op main |
@@ -33,12 +33,20 @@ Octavian kiest dus *welke* clausules gelden en maakt ze waterdicht. Wij maken ze
 
 1. **Invoer (inkoper):** tendersoort en scope (Octavians velden: `omvang`, `schaal`, `veldgroepen`, `datasoorten`, `voorwaarden`), een FUNC-omschrijving en, als de inkoper die heeft, eigen documenten als tekst (bijvoorbeeld een BIA of het informatiebeveiligingsbeleid).
 2. **Niveauprofiel:** `profiel = { 'SOV-1': { niveau, streef, vorm, herkomst }, … 'SOV-8': … }`.
-   - Met `casus.kd` (stap 0, uren zonder de functie, D1–D4) komt het niveau uit Octavians matrix K×D, gespiegeld in
-     `src/matrix-kd.js` (bron `seal-formule/matrix-k-d.yaml` @ d02ab44, PR 20). De matrix is **voorlopig**, niet op main en
-     niet getoetst door een jurist. De herkomst is "matrix K×D (voorlopig)"; `bepaling` bewaart invoer, K, D en meldingen.
-     `niveau` is de eis, `streef` het streefniveau (K4: eis 3, streef 4). De `kd` van de twee casussen zijn aannames van
-     het team.
-   - Geeft de matrix geen niveau (stap 0 of uitvalduur onbekend), dan is er geen profiel (`geen_niveau`).
+   - Met `casus.kd` komt het niveau uit Octavians matrix K×D versie 2, overgezet in `src/matrix-kd.js` (bron
+     `seal-formule/matrix-k-d.yaml` en `matrix.py` @ b097ad5; `matrix.py` is leidend, uitleg in `MATRIX-K-D.md`). De
+     matrix is **voorlopig** en niet juridisch getoetst.
+     - K uit de toets: de hoogste van B3, B4 en B7, begrensd door stap 0 en de vervangtijdband 0–4.
+     - D uit de V-vragen V1–V8 en de kenmerken (bijzondere gegevens, BSN van meer dan 1.000 personen, financiële of
+       inloggegevens, staatsgeheim).
+     - De cel heeft vloer SEAL-2. Daarna kunnen verhogen: ATLAS-profiel, integriteit 5, verzwaring (onder meer
+       brongegevens van een basisregistratie, hooguit 3), zeer gevoelig (streef 4) en een wettelijk minimum.
+     - De herkomst is "matrix K×D (voorlopig)"; `bepaling` bewaart invoer, K, D, de toegepaste regels en meldingen.
+       `niveau` is de eis, `streef` het streefniveau. De `kd` van de twee casussen zijn aannames van het team.
+   - Onbekend (stap 0, of een V-vraag zonder antwoord) geeft wel een niveau: de matrix rekent met de hoogste waarde en
+     meldt "twijfel". Het sjabloon dan niet printen (MATRIX-K-D.md) bewaakt ons systeem nog niet.
+   - De JS-port is gelijk aan `matrix.py`: `scripts/matrix-kd-pariteit.py` legt een raster van uitkomsten vast in
+     `test/fixtures/matrix-kd-v2-raster.json`, en `test/matrix-kd.test.js` faalt als de port of de bron daarvan afwijkt.
    - Zonder `casus.kd` krijgt elk doel het aangenomen casusniveau (`streef` = `niveau`), herkomst "aanname casus".
    - Alle acht doelen krijgen hetzelfde niveau. Een verschil per doel is formule v3 (PR 16, niet op main).
    - De selectie volgt nog `selectie.niveau`. Wijkt de matrix daarvan af, dan staat bij elk doel `afwijkingAanname`.
@@ -334,7 +342,7 @@ passen bij de open plek afzonderlijk worden getoond.
 | `src/meetbaar.js` | Kern: open plekken, passages, voorstel, controles, zekerheid, bewijs, dekking |
 | `src/meetbaar-metis.js` | Metis-kansen per waarde, per clausule en per afvaller, vaste vlaggen en volgorde van beoordelen; verandert geen kandidaat, clausuletekst of selectie |
 | `src/toets-b.js` | Toetsvragen B3 en B7 (letterlijk, CC BY 4.0), de vaste tabel antwoord → waarde, validatie van `casus.toets` |
-| `src/matrix-kd.js` | Spiegel van de voorlopige matrix K×D (PR 20): stap 0, uitvalduur en D → SEAL-eis en streefniveau, validatie van `casus.kd` |
+| `src/matrix-kd.js` | Port van de voorlopige matrix K×D versie 2: toets → K en D → SEAL-eis en streefniveau, met de toegepaste regels; validatie van `casus.kd` |
 | `src/meetregels.js` | `MEETREGELS` (grootheden), `SOORT_REGELS` (open plek → soort), `BEWIJSREGELS`, `VAGE_TERMEN` (alleen data + kleine helpers) |
 | `scripts/bouw_selectie.py` | Draait `selecteer.py` per casus met een blok `selectie` → `data/selectie-<casus>.json` (zonder `svb`) |
 | `scripts/bouw-bronnen.mjs` | DICTU-toetsingsinstrument erbij, precedenten gemarkeerd, leave-one-out |
