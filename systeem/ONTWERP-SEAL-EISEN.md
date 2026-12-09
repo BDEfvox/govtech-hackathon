@@ -137,7 +137,7 @@ npm run proef:seal-metis -- --casus zaaksysteem-saas --env <map met .env>
 npm run proef:seal-metis -- --casus bag-purmerend --env <map met .env>
 ```
 
-**Vorige live-run** (9 dec 2026, regeltabel `seal-criteria-2026-12-10.1` met 23 criteria, 0 fouten; verouderd sinds `10.2`, de opnames worden opnieuw gemaakt):
+**Vorige live-run** (9 dec 2026, regeltabel `seal-criteria-2026-12-10.1` met 23 criteria, 0 fouten). Verouderd sinds `10.2`: de lezer geeft bij deze opnames geen kansen meer. Nieuwe opnames volgen na het overnemen van matrix v2 (het niveauprofiel van de casussen verandert nog; BAG wordt waarschijnlijk SEAL-3).
 
 | | zaaksysteem-saas (21 eisen) | bag-purmerend (17 eisen) |
 |---|---|---|
@@ -174,6 +174,23 @@ Vragen voor de jurist:
 
 - **5.4.2 "ingezetene".** DICTU definieert ingezetene als "een natuurlijke persoon die duurzaam in Nederland verblijft en is ingeschreven in de Basisregistratie Personen (BRP)", maar de niveaus zeggen "ingezetenen (en burger) van de EU". Wij lezen EU-ingezetene; anders zijn niveau 3 tot en met 5 Nederland-niveaus. 5.4.2 is al nooit knock-out.
 - **"Enforceable"** (EU-recht) maken wij concreet als: geschillen bij een rechter of arbiter in een lidstaat. Klopt dat als minimum, met Nederlands recht en de Nederlandse rechter als losse contractbepaling (ARBIT/GIBIT)?
+- **GPA art. IV.2(a)** ("less favourable treatment … on the basis of the degree of foreign affiliation or ownership") beperkt zich niet tot knock-outs. Mogen eigendom, zeggenschap en burgerschap (5.1.1, 5.1.2, 5.4.2) en herkomstniveaus dan wel in de gunning tellen? (review Opus, punt 2)
+- **EU of EER** (5.2.1): de leidende vraag noemt EU, EER en EFTA, de niveaus "binnen de EU"; Octavians locatie-2 vindt de EER genoeg tot SEAL-3. (review Opus, punt 12)
+
+Niet gebouwd, wel genoteerd (Tier 3, uit de reviews van 10 dec):
+
+- **Nieuwe criteria** die de CSF-tabel noemt maar die nog geen eis hebben (review Opus, "Dekking"):
+  - meldplicht bij SOV-7 op SEAL-2 ("transparent and immediate feedback of information", factor over breaches): het grootste gat bij BAG;
+  - geen onderaannemers in kritieke diensten bij SOV-5 op SEAL-3 ("No subcontractors involved in critical services", nu alleen in `csfCelOnvolledig`);
+  - auditrecht ("audits allowed", SOV-7 SEAL-2) als eigen eis; het is nu alleen het anker van 5.5.1;
+  - open en gedocumenteerde alternatieven bij SOV-4 op SEAL-2 ("Open and documented alternatives exist");
+  - 5.3.4 past ook bij SOV-4 (punt 18).
+- **`factoren` vullen** waar een CSF-factor bestaat (5.3.1, 5.3.2, 5.3.3, EU-recht, duurzaamheid; punt 16). Waar een factor de toets draagt (logs, verwijdering, keten-audit) staat hij er al.
+- **"Niet gevraagd" voor herkomstfactoren** van SOV-1, SOV-2 en SOV-5: terecht geen eis, maar wel tonen met de reden (review Opus, "Dekking").
+- **Zekerheidsklasse "anker op ander onderwerp"**: 60% betekent nu "er staat een anker op dit niveau", niet "het anker steunt dit criteriumniveau". Zwak bij 5.5.1 op SEAL-2 ("audits allowed" gaat over de dienst, niet over screening) en 5.2.3 op SEAL-2 (anker over exportcontrole). Voorstel: een derde klasse onder 60% (review Opus, "Zekerheid" en punt 11).
+- **Inhoud van csf-duurzaamheid** uit de SOV-8-factoren halen: "schaarste van grondstoffen" en "openbaar document" hebben geen bron (punt 17).
+- **BAG als basisregistratie**: zwaarder niveau via de matrix (orchestrator); wacht op matrix v2.
+- **PvE-export** van de nieuwe velden: aparte taak (review GPT, tweede ronde).
 
 Verder:
 
