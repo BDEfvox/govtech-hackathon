@@ -55,7 +55,11 @@ test('volledige mockrun op de zaaksysteem-casus', async () => {
   const m = await draai(casus(), maakMockProvider({ meetwaardeFouten: DEMO_FOUTEN }));
   assert.equal(m.clausules.length, 72);
   assert.equal(m.telling.openPlekken, 87);
-  assert.deepEqual(m.telling.perSoort, { aanbestedingsfeit: 12, meetwaarde: 21, beleidskeuze: 7, profielkeuze: 2, inschrijver: 2, onbekend: 43 });
+  // PR 11 verwachtte aanbestedingsfeit 12, beleidskeuze 7, onbekend 43. Verschil (zie test/meetregels.test.js):
+  // - drie uiterste datums (bewijs, bewijs-actueel, groeipad-seal) zijn geen ingangsdatum meer: feit → onbekend (−3);
+  // - "volgens het model [VNG of rijksmodel]" is het feit verwerkersovereenkomst: onbekend → feit (+1);
+  // - vijf boetepercentages zijn een beleidskeuze: onbekend → beleidskeuze (+5).
+  assert.deepEqual(m.telling.perSoort, { aanbestedingsfeit: 10, meetwaarde: 21, beleidskeuze: 12, profielkeuze: 2, inschrijver: 2, onbekend: 40 });
   assert.equal(m.telling.grootheden, 14);
   assert.equal(m.voorstellen.length, 14);
   assert.equal(m.ai.aanroepen, 14);
@@ -112,7 +116,10 @@ test('aanbestedingsfeiten gaan nooit naar het taalmodel', async () => {
     assert.doesNotMatch(waar, /ingangsdatum|gaat in op|rechtbank|arrondissement|factureert|Op deze overeenkomst zijn van toepassing|verwerkersovereenkomst|aansprakelijkheid|verlengen/i);
   }
   const feiten = m.clausules.flatMap((c) => c.openPlekken.filter((x) => x.soort === 'aanbestedingsfeit').map((x) => ({ c: c.id, ...x })));
-  assert.equal(feiten.length, 12);
+  // PR 11 verwachtte 12: drie uiterste datums telden toen als ingangsdatum (−3), het verwerkersmodel nog niet (+1).
+  assert.equal(feiten.length, 10);
+  assert.deepEqual(feiten.filter((x) => x.feit === 'ingangsdatum').map((x) => x.c), ['duur']);
+  assert.deepEqual(feiten.filter((x) => x.feit === 'verwerkersovereenkomst').map((x) => x.c), ['verwerkersrelatie', 'bijlage-b']);
   const vind = (feit) => feiten.find((x) => x.feit === feit);
   assert.equal(vind('algemene-voorwaarden').waarde, 'GIBIT 2025');
   assert.equal(vind('verwerkersovereenkomst').waarde, 'VNG Standaard Verwerkersovereenkomst Gemeenten');
@@ -123,6 +130,20 @@ test('aanbestedingsfeiten gaan nooit naar het taalmodel', async () => {
     assert.equal(vind(f).waarde, null, f);
     assert.equal(vind(f).wie, 'inkoper', f);
     assert.match(vind(f).reden, /in te vullen door inkoper/, f);
+  }
+});
+
+test('een ingangsdatum in de invoer komt alleen in "gaat in op", nooit in een uiterste datum', async () => {
+  const c = casus();
+  c.func = { ...c.func, ingangsdatum: '1 juli 2027' };
+  const m = await draai(c, maakTeller());
+  const metDatum = m.clausules.flatMap((x) => x.openPlekken.filter((p) => p.waarde === '1 juli 2027').map(() => x.id));
+  assert.deepEqual(metDatum, ['duur']);
+  for (const id of ['bewijs', 'bewijs-actueel', 'groeipad-seal']) {
+    const p = m.clausules.find((x) => x.id === id).openPlekken.find((x) => x.label === 'datum');
+    assert.equal(p.soort, 'onbekend', id);
+    assert.equal(p.waarde, null, id);
+    assert.equal(p.wie, 'inkoper', id);
   }
 });
 

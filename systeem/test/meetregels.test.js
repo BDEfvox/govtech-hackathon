@@ -17,7 +17,8 @@ const corpus = bronnen.laadCorpus(lees('data/corpus.json'));
 
 const plekken = () => selectie.gekozen.flatMap((c) => (c.clausule.openPlekken ?? []).map((p) => ({ c, p })));
 
-// Verwacht per open plek: [clausule, lid, label, soort, grootheid of feit of regel]. Alle 87 staan erin; de 43 met soort onbekend hebben (nog) geen meetregel.
+// Verwacht per open plek: [clausule, lid, label, soort, grootheid of feit of regel]. Alle 87 staan erin; de 40 met soort onbekend hebben (nog) geen meetregel.
+// Drie soorten afwijkingen van de tabel van PR 11 staan hieronder bij de regel met hun reden (verwerkersmodel, uiterste datum, boetepercentage).
 const VERWACHT = [
   ['begrippen',9,'percentage, voorstel 10','onbekend', null],
   ['begrippen',14,'aantal','onbekend', null],
@@ -28,7 +29,9 @@ const VERWACHT = [
   ['duur',1,'aantal maanden','aanbestedingsfeit','verlengingsduur'],
   ['voorwaarden',0,'GIBIT (gemeenten, versie noemen) of ARBIT-2022 (Rijk), met de versie','aanbestedingsfeit','algemene-voorwaarden'],
   ['voorwaarden',2,'arrondissement','aanbestedingsfeit','arrondissement'],
-  ['verwerkersrelatie',1,'VNG of rijksmodel','onbekend', null],
+  // Afwijking van de tabel van PR 11 (10 dec): "volgens het model [VNG of rijksmodel]" vraagt welk model verwerkersovereenkomst
+  // geldt. Dat is hetzelfde aanbestedingsfeit als in bijlage B (uit de bestuurslaag), geen onbekende plek.
+  ['verwerkersrelatie',1,'VNG of rijksmodel','aanbestedingsfeit','verwerkersovereenkomst'],
   ['geheimhouding',0,'aantal','meetwaarde','geheimhoudingsduur'],
   ['geheimhouding',3,'bedrag','beleidskeuze','beleid-boetebedrag'],
   ['locatie-2',3,'aantal','onbekend', null],
@@ -39,11 +42,15 @@ const VERWACHT = [
   ['audit-2',1,'aantal','onbekend', null],
   ['audit-2',1,'aantal','onbekend', null],
   ['audit-2',4,'aantal','onbekend', null],
-  ['bewijs',3,'datum','aanbestedingsfeit','ingangsdatum'],
+  // Afwijking van de tabel van PR 11: een uiterste datum is geen ingangsdatum. Met "datum" als ingangsdatum kreeg deze plek
+  // de ingangsdatum van het contract ingevuld (vulFeit). Een kaal label "datum" is alleen de ingangsdatum na "gaat in op".
+  ['bewijs',3,'datum','onbekend', null],
   ['beschikbaarheid',0,'percentage','meetwaarde','beschikbaarheid'],
-  ['beschikbaarheid',1,'percentage','onbekend', null],
-  ['beschikbaarheid',1,'tiende procent','onbekend', null],
-  ['beschikbaarheid',1,'percentage','onbekend', null],
+  // Afwijking van de tabel van PR 11: de hoogte van een boete als deel van de vergoeding is een beleidskeuze, net als een
+  // boetebedrag (regel beleid-boetepercentage). Ook dan stelt het systeem geen waarde voor; de inkoper vult in.
+  ['beschikbaarheid',1,'percentage','beleidskeuze','beleid-boetepercentage'],
+  ['beschikbaarheid',1,'tiende procent','beleidskeuze','beleid-boetepercentage'],
+  ['beschikbaarheid',1,'percentage','beleidskeuze','beleid-boetepercentage'],
   ['helpdesk',0,'tijden','meetwaarde','helpdesktijden'],
   ['logboek',2,'aantal','onbekend', null],
   ['meldplichten',1,'aantal, voorstel 30','onbekend', null],
@@ -67,7 +74,8 @@ const VERWACHT = [
   ['aansprakelijkheid',3,'bedrag','onbekend', null],
   ['sancties',0,'bedrag','beleidskeuze','beleid-boetebedrag'],
   ['sancties',1,'bedrag','beleidskeuze','beleid-boetebedrag'],
-  ['sancties',1,'percentage','onbekend', null],
+  // Boetepercentage: zie de toelichting bij beschikbaarheid.
+  ['sancties',1,'percentage','beleidskeuze','beleid-boetepercentage'],
   ['sancties',4,'aantal, voorstel 24','onbekend', null],
   ['ict-subverwerkers',2,'aantal','onbekend', null],
   ['ict-beschikbaarheid',0,'percentage','meetwaarde','beschikbaarheid'],
@@ -83,14 +91,16 @@ const VERWACHT = [
   ['percelen-datacompartiment',1,'aantal','onbekend', null],
   ['marktconsultatie',1,'aantal','beleidskeuze','beleid-aantal-aanbieders'],
   ['groeipad-seal',0,'startniveau','profielkeuze','profiel-niveau'],
-  ['groeipad-seal',0,'datum','aanbestedingsfeit','ingangsdatum'],
+  // Uiterste datum voor het doelniveau, geen ingangsdatum: zie de toelichting bij bewijs.
+  ['groeipad-seal',0,'datum','onbekend', null],
   ['groeipad-seal',0,'doelniveau','profielkeuze','profiel-niveau'],
   ['groeipad-seal',2,'bedrag','beleidskeuze','beleid-boetebedrag'],
   ['gunning-soevereiniteit',0,'percentage','beleidskeuze','beleid-gunningsgewicht'],
   ['exit-portabiliteit',0,'termijn','meetwaarde','exporttermijn'],
   ['exit-portabiliteit',3,'omvang','beleidskeuze','beleid-omvang-proefmigratie'],
   ['ketenafhankelijkheid-laag',2,'aantal','onbekend', null],
-  ['bewijs-actueel',1,'datum','aanbestedingsfeit','ingangsdatum'],
+  // Uiterste datum voor voorwaardelijk bewijs, geen ingangsdatum: zie de toelichting bij bewijs.
+  ['bewijs-actueel',1,'datum','onbekend', null],
   ['bijlage-b',0,'VNG Standaard Verwerkersovereenkomst Gemeenten of het rijksmodel','aanbestedingsfeit','verwerkersovereenkomst'],
   ['bijlage-c',0,'percentage per maand','meetwaarde','beschikbaarheid'],
   ['bijlage-c',0,'methode die {{opdrachtgever}} kan controleren','onbekend', null],
@@ -100,7 +110,8 @@ const VERWACHT = [
   ['bijlage-c',2,'dagen en tijden','meetwaarde','helpdesktijden'],
   ['bijlage-c',2,'','meetwaarde','storingsdienst'],
   ['bijlage-c',3,'frequentie','meetwaarde','rapportagefrequentie'],
-  ['bijlage-c',4,'percentage van de maandvergoeding','onbekend', null],
+  // Boetepercentage: zie de toelichting bij beschikbaarheid.
+  ['bijlage-c',4,'percentage van de maandvergoeding','beleidskeuze','beleid-boetepercentage'],
   ['bijlage-c',4,'versleuteld transport, toegangsbeheer, logging, patchbeheer','onbekend', null],
   ['bijlage-d',2,'tabel door Leverancier','inschrijver','inschrijver-vult-in'],
   ['bijlage-e',0,'peildatum','onbekend', null],

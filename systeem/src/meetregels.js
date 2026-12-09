@@ -23,7 +23,10 @@ const schoon = (s) => s.replace(MARKER, '[…]').replace(/\s+/g, ' ');
 /**
  * De context van één open plek, opgebouwd uit de volledige lidtekst (niet uit de afgekapte voor- en natekst van de
  * selectie). Andere open plekken in dezelfde zin worden "[…]"; alles in kleine letters.
- * → { label, voor, na, voorOrigineel, naOrigineel, direktVoor, direktNa, marker } of null als start/eind niet op een [INVULLEN…] wijzen.
+ * `label` is het label zonder Octavians standaardwaarde (", voorstel 6" in "aantal, voorstel 6", bibliotheek van 141):
+ * die standaardwaarde is geen bron en wordt nooit een voorstel. `labelVolledig` is het label zoals het in de tekst staat.
+ * → { label, labelVolledig, voor, na, voorOrigineel, naOrigineel, direktVoor, direktNa, marker } of null als start/eind
+ *   niet op een [INVULLEN…] wijzen.
  */
 export function plekContext(clausule, plek) {
   const lid = clausule?.tekst?.[plek.lid];
@@ -34,8 +37,10 @@ export function plekContext(clausule, plek) {
   const naOrigineel = schoon(lid.slice(plek.eind));
   const voor = voorOrigineel.toLowerCase();
   const na = naOrigineel.toLowerCase();
+  const labelVolledig = String(plek.label ?? '').trim().toLowerCase();
   return {
-    label: String(plek.label ?? '').trim().toLowerCase(),
+    label: labelVolledig.replace(/,\s*voorstel\b.*$/, '').trim(),
+    labelVolledig,
     voor,
     na,
     voorOrigineel,
@@ -57,9 +62,14 @@ export const SOORT_REGELS = [
     toelichting: 'Het label zegt dat de leverancier dit invult (bijvoorbeeld een tabel of het exitplan).' },
   feit('feit-algemene-voorwaarden', 'algemene-voorwaarden', (p) => /\b(gibit|arbit|arvodi)\b|algemene voorwaarden/.test(p.label),
     'Welke algemene voorwaarden gelden, volgt uit de bestuurslaag.'),
-  feit('feit-verwerkersovereenkomst', 'verwerkersovereenkomst', (p) => /verwerkersovereenkomst/.test(p.label),
+  // Bibliotheek van 141: "De verwerkersovereenkomst in bijlage B wordt … gesloten, volgens het model [INVULLEN: VNG of rijksmodel]."
+  feit('feit-verwerkersovereenkomst', 'verwerkersovereenkomst', (p) => /verwerkersovereenkomst/.test(p.label)
+    || (/\bvng\b|rijksmodel/.test(p.label) && /verwerkersovereenkomst[^.]*\bmodel\s*$/.test(p.voor)),
     'Welk model verwerkersovereenkomst geldt, volgt uit de bestuurslaag.'),
-  feit('feit-ingangsdatum', 'ingangsdatum', (p) => /ingangsdatum|^datum$/.test(p.label), 'De ingangsdatum komt uit de planning van de inkoper.'),
+  // Een kaal label "datum" is alleen de ingangsdatum als de zin dat zegt ("De overeenkomst gaat in op [INVULLEN: datum]").
+  // Niet: "Voorwaardelijk bewijs geldt tot uiterlijk [INVULLEN: datum]" of "uiterlijk op [INVULLEN: datum] aan SEAL-…".
+  feit('feit-ingangsdatum', 'ingangsdatum', (p) => /ingangsdatum/.test(p.label) || (/^datum$/.test(p.label) && /\bgaat in op\s*$/.test(p.direktVoor)),
+    'De ingangsdatum komt uit de planning van de inkoper.'),
   feit('feit-looptijd', 'looptijd', (p) => /aantal jaren|looptijd/.test(p.label) && /\bduurt\b/.test(p.direktVoor),
     'De looptijd komt uit de invoer van de inkoper (looptijdMaanden).'),
   feit('feit-verlengingen-aantal', 'verlengingen-aantal', (p) => /^aantal$/.test(p.label) && /^\s*keer verleng/.test(p.direktNa),
@@ -80,6 +90,10 @@ export const SOORT_REGELS = [
     'Hoeveel aanbieders genoeg is na een marktconsultatie, is een keuze van de inkoper.'),
   beleid('beleid-boetebedrag', (p) => /bedrag/.test(p.label) && /boete/.test(p.voor),
     'De hoogte van een boete is een keuze van de inkoper (in verhouding tot de opdracht).'),
+  // Bibliotheek van 141: boetes als deel van een vergoeding, in dezelfde zin als het woord boete ("een boete van
+  // [INVULLEN: percentage] van de maandvergoeding per [INVULLEN: tiende procent] onderschrijding, tot een maximum van …").
+  beleid('beleid-boetepercentage', (p) => /percentage|procent/.test(p.label) && /\bboete\b[^.]*$/.test(p.voor),
+    'De hoogte van een boete als deel van de vergoeding is een keuze van de inkoper (in verhouding tot de opdracht).'),
   beleid('beleid-omvang-proefmigratie', (p) => /omvang/.test(p.label) && /proefmigratie/.test(p.voor),
     'De omvang van een proefmigratie is een keuze van de inkoper.'),
 ];
@@ -106,7 +120,10 @@ export const MEETREGELS = [
     bronIds: [VNG, 'bio2-2026', 'gibit-2025'], bronsoorten: AANBESTEDING,
     zoekvraag: 'verlies van gegevens maximaal herstelpunt back-up restore', kernwoorden: ['verlies van gegevens', 'gegevensverlies', 'herstelpunt', 'backup', 'back-up'] },
   { id: 'meldtermijn-incident', naam: 'Meldtermijn beveiligingsincident', eenheid: 'uur',
-    herken: (p) => /^\s*uur (?:na ontdekking|nadat)/.test(p.direktNa) && /incident/.test(p.voor),
+    // 9 dec: "… uiterlijk binnen [INVULLEN: aantal] uur na ontdekking". 141: "Leverancier meldt elk incident onverwijld, en
+    // uiterlijk binnen [INVULLEN: aantal] uur nadat hij …" en "Leverancier meldt een incident binnen [INVULLEN: aantal] uur aan …".
+    herken: (p) => (/^\s*uur (?:na ontdekking|nadat)/.test(p.direktNa) && /incident/.test(p.voor))
+      || (/^\s*uur\b/.test(p.direktNa) && /\bmeldt\b[^.]*incident[^.]*\bbinnen\s*$/.test(p.voor)),
     bronIds: ['avg', VNG, 'bio2-2026', 'gibit-2025'], bronsoorten: AANBESTEDING,
     zoekvraag: 'beveiligingsincident inbreuk persoonsgegevens melden binnen uur na ontdekking', kernwoorden: ['incident', 'inbreuk'] },
   { id: 'helpdesktijden', naam: 'Bereikbaarheid helpdesk', eenheid: 'tijd',
@@ -126,6 +143,7 @@ export const MEETREGELS = [
     bronIds: ['gibit-2025', 'arvodi-2025', VNG], bronsoorten: AANBESTEDING,
     zoekvraag: 'geheimhouding vertrouwelijke informatie jaar na einde overeenkomst', kernwoorden: ['geheim'] },
   { id: 'meldtermijn-zeggenschap', naam: 'Meldtermijn wijziging van zeggenschap', eenheid: 'maand',
+    // 9 dec: "… ten minste [INVULLEN: aantal] maanden vooraf". 141: "… ten minste [INVULLEN: aantal] maanden voor de wijziging".
     herken: (p) => /^\s*maanden (?:vooraf|voor de wijziging)/.test(p.direktNa) && /zeggenschap/.test(p.voor),
     bronIds: [VNG, 'gibit-2025', 'rijk-cloudbeleid-2026'], bronsoorten: AANBESTEDING,
     zoekvraag: 'wijziging zeggenschap overname leverancier melden maanden vooraf', kernwoorden: ['zeggenschap', 'overname'] },
@@ -146,7 +164,10 @@ export const MEETREGELS = [
     bronIds: [VNG, 'gibit-2025'], bronsoorten: AANBESTEDING,
     zoekvraag: 'toegankelijkheid gebreken herstellen dagen toegankelijkheidsverklaring', kernwoorden: ['toegankelijk'] },
   { id: 'overgangsperiode-sanctie', naam: 'Overgangsperiode bij sancties of blokkades', eenheid: 'maand',
-    herken: (p) => (/^\s*maanden/.test(p.direktNa) && /overgangsperiode/.test(p.voor)) || (/^\s*maanden werken/.test(p.direktNa) && /blijft de dienst bovendien ten minste\s*$/.test(p.direktVoor)),
+    // 9 dec: "… een overgangsperiode van ten minste [INVULLEN: aantal] maanden". 141: "Kan dat niet, dan blijft de dienst
+    // bovendien ten minste [INVULLEN: aantal] maanden werken, zodat …", in een lid dat over sancties en blokkades gaat.
+    herken: (p) => (/^\s*maanden/.test(p.direktNa) && /overgangsperiode/.test(p.voor))
+      || (/^\s*maanden werken\b/.test(p.direktNa) && /\bblijft de dienst\b[^.]*$/.test(p.voor) && /sanctie|blokkade/.test(`${p.voor} ${p.na}`)),
     bronIds: ['data-act', VNG, 'rijk-cloudbeleid-2026'], bronsoorten: AANBESTEDING,
     zoekvraag: 'overgangsperiode maanden overdragen gegevens beëindiging dienst', kernwoorden: ['overgangsperiode', 'overgangstermijn'] },
 ];

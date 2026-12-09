@@ -364,13 +364,57 @@ const OVERZICHT = [];
 
 // ---------------------------------------------------------------------------------------------
 
-test('site en systeem kennen dezelfde clausules (anders 400 onbekende_clausule)', (t) => {
+// De API kent de hele bibliotheek uit data/clausules.json (sinds 10 dec: 141). De site mag de bibliotheek van 9 dec (119)
+// of die van 141 hebben: alle oude ids bestaan nog. Hard is alleen dat elke id van de site in het systeem staat.
+test('elke clausule van de site kent het systeem (anders 400 onbekende_clausule)', (t) => {
   const site = ids(CS.selectieregels.eisen), systeem = ids(clausules.clausules);
   assert.deepEqual(site.filter((i) => !systeem.includes(i)), [], 'clausules die de site kiest maar het systeem niet kent: draai python3 systeem/scripts/bouw_selectie.py en commit data/clausules.json');
-  assert.deepEqual(systeem.filter((i) => !site.includes(i)), [], 'clausules die het systeem kent maar de site niet');
+  const alleenSysteem = systeem.filter((i) => !site.includes(i));
+  // Heeft de site even veel clausules als het systeem, dan moeten het dezelfde zijn (geen half bijgewerkte site).
+  if (site.length === systeem.length) assert.deepEqual(alleenSysteem, [], 'clausules die het systeem kent maar de site niet');
   const yaml = fs.readFileSync(path.join(REPO, 'contracten', 'regels', 'eisen.yaml'), 'utf8');
   const inYaml = (yaml.match(/^- id: /gm) || []).length;
-  t.diagnostic(`site/js/selectieregels.js en data/clausules.json: ${site.length}; contracten/regels/eisen.yaml: ${inYaml}`);
+  t.diagnostic(`site/js/selectieregels.js: ${site.length}; data/clausules.json: ${systeem.length} (${alleenSysteem.length} alleen in het systeem); contracten/regels/eisen.yaml: ${inYaml}`);
+});
+
+// Compatibiliteit: een aanvraag met alleen de 119 ids van 9 dec (een site die nog op de oude bibliotheek staat) blijft
+// geldig, en een aanvraag met een id die alleen de bibliotheek van 141 kent, is ook geldig. De 119-keuze komt uit de
+// opname van het zaaksysteem (live gemaakt op de bibliotheek van 9 dec): 46 gekozen en 73 afvallers.
+test('compatibiliteit: 119 ids van 9 dec → 201; met de nieuwe ids begrippen en ict-step-in → ook 201', async () => {
+  const c = casus('zaaksysteem');
+  const state = stateGegevens(c);
+  const opname = lees('ui/proef/meetbaar-zaaksysteem-saas.json').meetbaar;
+  assert.equal(opname.selectie.bibliotheek.aantal, 119);
+  const body = {
+    ...paneelBody(state, c).body,
+    gekozen: opname.clausules.map((x) => x.id),
+    afvallers: opname.selectie.afvallers.map(({ id, titel, regel, groep, reden }) => ({ id, titel, regel, groep, reden })),
+  };
+  const oud = new Set([...body.gekozen, ...body.afvallers.map((a) => a.id)]);
+  assert.equal(oud.size, 119);
+
+  const eerst = await post(body);
+  assert.equal(eerst.status, 201, eerst.data.fout);
+  assert.equal(eerst.data.telling.clausules, body.gekozen.length);
+
+  const nieuweIds = ['begrippen', 'ict-step-in'];
+  for (const id of nieuweIds) assert.ok(!oud.has(id) && clausules.clausules.some((x) => x.id === id), `${id} is nieuw in de bibliotheek van 141`);
+  const met = { ...structuredClone(body), gekozen: [...body.gekozen, ...nieuweIds] };
+  valideerAanvraag(structuredClone(met), AANTAL);
+  const dan = await post(met);
+  assert.equal(dan.status, 201, dan.data.fout);
+  assert.equal(dan.data.telling.clausules, body.gekozen.length + 2);
+  for (const id of nieuweIds) assert.ok(dan.data.clausules.some((x) => x.id === id), `${id} staat in het Meetbaar`);
+  // begrippen heeft twee open plekken die geen regel kent: zichtbaar onbekend, in te vullen door de inkoper.
+  const begrippen = dan.data.clausules.find((x) => x.id === 'begrippen');
+  assert.equal(begrippen.openPlekken.length, 2);
+  for (const p of begrippen.openPlekken) assert.equal(p.soort, 'onbekend');
+  // Een id die ook de bibliotheek van 141 niet kent, blijft een 400 die alleen die id noemt.
+  const fout = await post({ ...structuredClone(body), gekozen: [...body.gekozen, ...nieuweIds, 'bestaat-niet'] });
+  assert.equal(fout.status, 400);
+  assert.equal(fout.data.code, 'onbekende_clausule');
+  assert.match(fout.data.fout, /bestaat-niet/);
+  assert.doesNotMatch(fout.data.fout, /begrippen|ict-step-in/);
 });
 
 for (const v of varianten()) {
