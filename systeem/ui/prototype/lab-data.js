@@ -1,4 +1,4 @@
-// Proeflab: pure datalogica. Geen DOM, zodat node het kan testen (test/lab-data.test.js).
+// Prototype bronnen-eerst (voorheen Proeflab): pure datalogica. Geen DOM, zodat node het kan testen (test/lab-data.test.js).
 // Alle getallen worden uit de opname berekend; alleen uitlegtekst is statisch.
 
 export const SOV_NAMEN = {
