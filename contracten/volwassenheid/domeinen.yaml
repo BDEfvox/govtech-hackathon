@@ -1,0 +1,36 @@
+# Koppeling DACC Volwassenheidsmodel Digitale Autonomie (procesniveau) <-> eisenset per systeem (systeemniveau).
+# Licentie: CC BY 4.0. Concept, opgesteld met behulp van AI, niet getoetst door een jurist. Geen juridisch advies.
+#
+# Openbaar bekend over het model (bronnen in README.md): het beoordeelt één primair proces met een online
+# vragenlijst en geeft een score op drie domeinen: strategie en bedrijfsvoering, technologie, leveranciersmanagement.
+# NIET openbaar: de schaal en de namen van de niveaus. Daarom vragen wij de score plus het maximum, en rekenen
+# naar een fractie. Alles hieronder met 'aanname' is een EIGEN keuze van het team, aanpasbaar, niet van het DACC.
+
+klassen:            # aanname: grenzen op de fractie score/maximum
+  laag: 0.0         # vanaf 0 tot 'midden'
+  midden: 0.4
+  hoog: 0.7
+
+verwacht_per_seal:  # aanname: welke klasse een proces minstens nodig heeft als het op dit SEAL-niveau leunt
+  0: laag
+  1: laag
+  2: midden
+  3: hoog
+  4: hoog
+
+domeinen:
+  - id: strategie
+    naam: Strategie en bedrijfsvoering
+    uitleg: 'Weet de organisatie wat het proces nodig heeft om door te draaien, en heeft zij een plan en kennis om te wisselen of terug te vallen?'
+    eisen: [exitplan-1, exitplan-3, bijlage-f, backup, beschikbaarheid, groeipad-seal, soc-continuiteit-zorg, ict-escrow]
+    advies: 'Leg vóór gunning vast wie het exitplan bezit en oefent; plan de jaarlijkse herijking in de eigen jaarcyclus.'
+  - id: technologie
+    naam: Technologie
+    uitleg: 'Kan het proces technisch los van één leverancier: open standaarden, eigen gegevens mee te nemen, plaats van verwerking bekend?'
+    eisen: [exit-portabiliteit, ict-exit-data-act, ict-open-standaarden, dataoverdracht, locatie-1, locatie-2, locatie-4, versleuteling-2, versleuteling-3, soc-istandaarden]
+    advies: 'Toets bij de oplevering of een proefexport echt in te lezen is bij een ander pakket of in eigen beheer.'
+  - id: leveranciers
+    naam: Leveranciersmanagement
+    uitleg: 'Heeft de organisatie zicht op en grip op de keten van leveranciers, onderaannemers en buitenlandse invloed?'
+    eisen: [subverwerkers-1, subverwerkers-2, ict-subverwerkers, bijlage-d, keten-3, keten-4, ketenafhankelijkheid-laag, zeggenschap, jurisdictie-2, jurisdictie-3, buitenlandse-bevelen, sanctiebestendigheid, audit-1, audit-2, audit-4, bewijs-actueel, combinatievorming]
+    advies: 'Wijs een contractmanager aan die de meldingen over subverwerkers, zeggenschap en bewijs echt leest en opvolgt.'

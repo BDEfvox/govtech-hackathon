@@ -7,6 +7,7 @@
 // - code: aanbestedingsfeiten invullen uit de casus, de citaatcontrole, de waardecontrole, de dekking;
 // - taalmodel: geeft per grootheid hoogstens drie kandidaten, elk uit een andere bron, UITSLUITEND uit de aangeboden
 //   passages en met een letterlijk citaat;
+// - regel (toets-b.js): een antwoord van de inkoper op toetsvraag B3 of B7 geeft zelf een kandidaat, zonder taalmodel;
 // - regel: de volgorde van de kandidaten (BRONVOLGORDE), niet het model;
 // - ambtenaar: keurt elke waarde goed, kiest een alternatief, past haar aan of wijst haar af (beoordeelVoorstel).
 //
@@ -20,6 +21,10 @@ import {
   REGEL_LABEL, MEETREGELS, meetregel, plekContext, deelIn, plekEenheid, bewijsVoor, vindVageTermen, sovDoelen,
   aanbestedingGroep, invulling,
 } from './meetregels.js';
+import {
+  TOETS_BRON, TOETS_REGEL, TOETS_VOORKEUR, LABEL_TOETS, LABEL_TOETS_VOORBEELD,
+  leesToets, toetsAntwoorden, toetsCitaat, controleerToets, isVoorbeeldAntwoord,
+} from './toets-b.js';
 
 export const versie = 'meetbaar-2026-12-09.2';
 export const MAX_PASSAGES = 8;
@@ -452,8 +457,43 @@ const kort = (s, n = 60) => {
 };
 
 /**
+ * De kandidaat uit de toetsantwoorden voor één grootheid (vaste regel, geen taalmodel). Per grootheid hoogstens één:
+ * de eerste vraag uit TOETS_VOORKEUR met een gesloten band.
+ * → { kandidaat: object|null, overig: antwoorden die niet de kandidaat werden, open: antwoorden met een open band }
+ */
+function toetsKandidaat(g, antwoorden) {
+  const relevant = (TOETS_VOORKEUR[g.id] ?? []).map((vraag) => antwoorden.find((a) => a.vraag === vraag)).filter(Boolean);
+  const open = relevant.filter((a) => a.waarde === null);
+  const [gekozen, ...overig] = relevant.filter((a) => a.waarde !== null);
+  if (!gekozen) return { kandidaat: null, overig: [], open };
+  const { vraag, antwoord, waarde, herkomst, onderwerp } = gekozen;
+  const citaat = toetsCitaat(vraag, antwoord);
+  const c = controleerToets({ vraag, antwoord, waarde, citaat });
+  if (!c.citaatInBron || !c.waardeUitTabel) throw new MeetbaarFout('toets_controle', `De controle van toetsvraag ${vraag} faalt.`);
+  const voorbeeld = isVoorbeeldAntwoord(herkomst);
+  const kandidaat = {
+    nr: -1, // vóór een kandidaat van het model met dezelfde soort bron en zekerheid
+    waarde,
+    eenheid: g.eenheid,
+    citaat,
+    bron: {
+      bronId: `toets:${vraag}`, titel: `Classificatietoets, vraag ${vraag} (${voorbeeld || herkomst !== 'inkoper' ? herkomst : 'antwoord van de inkoper'})`,
+      plaats: `vraag ${vraag}, ${onderwerp}`, passageId: `toets:${vraag}#${antwoord}`, soort: 'inkoper', versie: TOETS_BRON.versie, url: TOETS_BRON.url,
+    },
+    controles: { citaatInBron: true, waardeInCitaat: true, waardeUitTabel: true },
+    zekerheid: ZEKERHEID.inkoper,
+    zekerheidRegel: `Toetsantwoord op vraag ${vraag}, omgezet door een vaste regel (${ZEKERHEID.inkoper}%)`,
+    label: voorbeeld ? LABEL_TOETS_VOORBEELD : LABEL_TOETS,
+    toelichting: `Antwoord "${antwoord}" op vraag ${vraag} (${herkomst}) geeft "${waarde}". ${TOETS_REGEL}`,
+    precedenten: [],
+  };
+  return { kandidaat, overig, open };
+}
+
+/**
  * Maak de gekozen clausules meetbaar.
- * @param {object} casus casus met func, selectie, uitsluitenBronnen, optioneel voorbeeld: true
+ * @param {object} casus casus met func, selectie, uitsluitenBronnen, optioneel voorbeeld: true en toets
+ *   ({ beschikbaarheid: { B3?, B7? }, herkomst }, zie toets-b.js)
  * @param {{ selectie: object, corpus: object, bronnen: object, provider: object, nu?: () => Date,
  *           inkoperDocumenten?: {titel:string, tekst:string}[], profiel?: object, spoor?: boolean }} deps
  * @returns {Promise<object>} Meetbaar (zie CONTRACT.md)
@@ -469,6 +509,9 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
   const bronMeta = (id) => (id?.startsWith('inkoper:') ? sessie && bronnen.bron(sessie, id) : bronnen.bron(corpus, id));
   const passageVan = (id) => (id?.startsWith('inkoper:') ? sessie && bronnen.passage(sessie, id) : bronnen.passage(corpus, id));
   const bronTitel = (id) => bronMeta(id)?.titel || id;
+  const gelezen = leesToets(casus.toets);
+  if (gelezen.fout) throw new MeetbaarFout(gelezen.fout.code, gelezen.fout.bericht);
+  const antwoorden = toetsAntwoorden(gelezen.toets);
 
   const niveau = sealNiveauVan(casus);
   stap({ wie: 'code', actie: 'invoer', uitkomst: `Casus "${casus.naam ?? '?'}", niveau ${niveau ?? 'onbekend'}, tendersoort ${casus.selectie?.tendersoort ?? casus.func?.tendersoort ?? 'onbekend'}${voorbeeld ? '; een verzonnen voorbeeldcasus: ingevulde feiten heten "voorbeeldwaarde casus"' : ''}.` });
@@ -479,6 +522,9 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
   stap({ wie: 'regel', actie: 'selectie', uitkomst: `Octavians vaste selectie (${selectie.bron ?? 'selecteer.py'}): ${selectie.gekozen.length} gekozen, ${(selectie.afvallers ?? []).length} afgevallen, elk met reden. Niet opnieuw gedraaid in deze stap.` });
   if (uitsluiten.size) stap({ wie: 'regel', actie: 'bronnen', uitkomst: `Leave-one-out: ${[...uitsluiten].join(', ')} is uitgesloten van zoeken, citaatcontrole en precedenttelling (eigen aanbesteding).` });
   if (sessie) stap({ wie: 'code', actie: 'bronnen', uitkomst: `${sessie.bronnen.length} document(en) van de inkoper als sessiebron (${sessie.passages.length} passages).` });
+  for (const a of antwoorden) {
+    stap({ wie: 'regel', actie: 'toets', uitkomst: `Toetsvraag ${a.vraag}, antwoord "${a.antwoord}" (${a.herkomst}): ${a.waarde === null ? 'open band, de inkoper moet zelf een grens noemen; geen waarde' : `de grens is "${a.waarde}", voor ${a.grootheden.join(' en ')}`}. Geen taalmodel.` });
+  }
 
   // --- clausules en open plekken ---
   const clausules = [];
@@ -551,6 +597,10 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
   const sporen = spoor ? [] : null;
   const spoorPassages = spoor ? {} : null;
   const taken = [...perGrootheid.entries()].map(([gid, plekken]) => ({ g: meetregel(gid), plekken }));
+  for (const a of antwoorden) {
+    const weg = a.grootheden.filter((gid) => !perGrootheid.has(gid));
+    if (weg.length) stap({ wie: 'regel', actie: 'toets', uitkomst: `Toetsvraag ${a.vraag}: ${weg.join(' en ')} komt in de gekozen clausules niet voor; het antwoord wordt daar niet gebruikt.` });
+  }
 
   /** De controles op één kandidaat: citaat, waarde, precedent en zekerheid. → { kandidaat } of { reden } */
   function controleerKandidaat(k, { g, v, passageIds }) {
@@ -604,8 +654,9 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
     };
   }
 
-  await pool(taken, PARALLEL, async ({ g, plekken }) => {
-    const v = {
+  /** Een leeg voorstel voor één grootheid. */
+  function nieuwVoorstel(g, plekken) {
+    return {
       id: `voorstel:${g.id}`,
       grootheid: g.id,
       naam: g.naam,
@@ -629,7 +680,11 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
       volgordeRegel: VOLGORDE_REGEL,
       beoordeling: { status: 'open', waarde: null, reden: null, door: null, op: null, label: null, geschiedenis: [] },
     };
-    voorstellen.push(v);
+  }
+
+  /** De vraag aan het taalmodel voor één grootheid. → de gecontroleerde kandidaten ([] als er geen zijn; de reden
+   *  staat dan in v.status en v.toelichting). */
+  async function vraagModel(v, g, plekken) {
     const { passageIds, toegestaan } = zoekPassages(g, { corpus, bronnen, sessie, uitsluiten });
     v.passageIds = passageIds;
     v.bronnen.toegestaan = [...(sessie ? sessie.bronnen.map((b) => b.id) : []), ...toegestaan];
@@ -638,13 +693,13 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
       v.status = 'geen-passages';
       v.toelichting = 'Geen passages gevonden in de toegestane bronnen; er is niets aan het taalmodel voorgelegd.';
       stap({ wie: 'taalmodel', actie: 'voorstel', onderwerp: v.id, uitkomst: 'niet-gedraaid: geen passages gevonden in de toegestane bronnen.' });
-      return;
+      return [];
     }
     if (provider?.beschikbaar === false) {
       v.status = 'niet-gedraaid';
       v.toelichting = `Het taalmodel is niet gedraaid: ${ai.reden}`;
       stap({ wie: 'taalmodel', actie: 'voorstel', onderwerp: v.id, uitkomst: `niet-gedraaid: ${ai.reden}` });
-      return;
+      return [];
     }
     const passages = passageIds.map(passageVan);
     const gebruiker = meetwaardeGebruiker({ g, plekken, opdracht, passages, bronTitel });
@@ -662,7 +717,7 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
       v.status = 'fout';
       v.toelichting = `Modelaanroep mislukt: ${e.message}`;
       stap({ wie: 'taalmodel', actie: 'voorstel', onderwerp: v.id, uitkomst: `niet-gedraaid: modelaanroep mislukt (${e.message}).`, model: ai.model });
-      return;
+      return [];
     }
     const imp = antwoord.impact || null;
     ai.aanroepen++;
@@ -691,13 +746,13 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
       v.status = 'fout';
       v.toelichting = `Antwoord van het taalmodel niet bruikbaar: ${e.message}`;
       stap({ ...stapModel, uitkomst: `niet-gedraaid: antwoord niet bruikbaar (${e.message}).` });
-      return;
+      return [];
     }
     if (!kandidaten.length) {
       v.status = 'geen-waarde';
       v.toelichting = isTekst(j.reden) ? j.reden.trim() : 'Het taalmodel vond geen waarde in de passages.';
       stap({ ...stapModel, uitkomst: `Geen waarde in de bronnen: ${v.toelichting}` });
-      return;
+      return [];
     }
     stap({ ...stapModel, uitkomst: `Voorstel ${kandidaten.map((k) => `"${k.waarde ?? '?'}" uit ${k.passageId ?? 'onbekende passage'}`).join('; ')}.` });
 
@@ -714,7 +769,17 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
         stap({ wie: 'code', actie: 'citaatcontrole', onderwerp: v.id, uitkomst: `Afgewezen "${k.waarde ?? '?'}": ${uit.reden}.` });
       } else gecontroleerd.push(uit.kandidaat);
     }
+    if (!gecontroleerd.length) {
+      v.status = 'afgewezen';
+      v.controles = { citaatInBron: false, waardeInCitaat: null };
+      v.afgewezen = { ...(v.afgewezenKandidaten.find((x) => x.waarde && x.citaat) ?? v.afgewezenKandidaten[0]) };
+      v.toelichting = 'Geen voorgesteld citaat staat letterlijk in een aangeboden passage; het voorstel is afgewezen. De ambtenaar vult in.';
+    }
+    return gecontroleerd;
+  }
 
+  /** Zet de kandidaten (model en regel) op volgorde volgens de vaste regel en vul het voorstel. */
+  function kiesKandidaten(v, gecontroleerd) {
     // volgorde volgens de vaste regel; per bron blijft de beste over, hoogstens MAX_KANDIDATEN
     const gekozen = [];
     for (const k of [...gecontroleerd].sort(vergelijkKandidaten)) {
@@ -729,21 +794,35 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
       stap({ wie: 'regel', actie: 'volgorde', onderwerp: v.id, uitkomst: `Niet getoond "${k.waarde}": ${reden}.` });
     }
 
-    if (!gekozen.length) {
-      v.status = 'afgewezen';
-      v.controles = { citaatInBron: false, waardeInCitaat: null };
-      v.afgewezen = { ...(v.afgewezenKandidaten.find((x) => x.waarde && x.citaat) ?? v.afgewezenKandidaten[0]) };
-      v.toelichting = 'Geen voorgesteld citaat staat letterlijk in een aangeboden passage; het voorstel is afgewezen. De ambtenaar vult in.';
-      return;
-    }
     const [top, ...rest] = gekozen.map(({ nr, ...k }) => k);
     Object.assign(v, top);
     v.alternatieven = rest;
     v.status = top.controles.waardeInCitaat ? 'voorgesteld' : 'waarde-niet-in-citaat';
     if (rest.length) {
-      const anders = gekozen.some((k, i) => i > 0 && k.nr < gekozen[i - 1].nr);
+      const vanModel = gekozen.filter((k) => k.nr >= 0);
+      const anders = vanModel.some((k, i) => i > 0 && k.nr < vanModel[i - 1].nr);
       stap({ wie: 'regel', actie: 'volgorde', onderwerp: v.id, uitkomst: `${gekozen.map((k, i) => `${i + 1}. "${k.waarde}" uit ${k.bron.titel} (${k.bron.soort ?? 'onbekende soort'}, ${k.zekerheid}%)`).join('; ')}. Vaste regel op de soort bron${anders ? '; het model noemde ze in een andere volgorde' : ''}. De ambtenaar kiest.` });
     }
+  }
+
+  await pool(taken, PARALLEL, async ({ g, plekken }) => {
+    const v = nieuwVoorstel(g, plekken);
+    voorstellen.push(v);
+    const gecontroleerd = await vraagModel(v, g, plekken);
+
+    const t = toetsKandidaat(g, antwoorden);
+    for (const a of t.open) stap({ wie: 'regel', actie: 'toets', onderwerp: v.id, uitkomst: `Toetsvraag ${a.vraag}, antwoord "${a.antwoord}": open band, de inkoper moet zelf een grens noemen.` });
+    for (const a of t.overig) {
+      const reden = `ander toetsantwoord; vraag ${t.kandidaat.bron.bronId.slice(6)} gaat volgens de vaste regel voor`;
+      v.afgewezenKandidaten.push({ waarde: a.waarde, citaat: toetsCitaat(a.vraag, a.antwoord), passageId: `toets:${a.vraag}#${a.antwoord}`, reden });
+      stap({ wie: 'regel', actie: 'toets', onderwerp: v.id, uitkomst: `Niet als kandidaat "${a.waarde}" uit vraag ${a.vraag}: ${reden}.` });
+    }
+    if (t.kandidaat) {
+      v.afgewezen = null; // de reden per kandidaat van het model blijft in afgewezenKandidaten staan
+      stap({ wie: 'regel', actie: 'toets', onderwerp: v.id, uitkomst: `Kandidaat "${t.kandidaat.waarde}" uit toetsvraag ${t.kandidaat.bron.bronId.slice(6)}, beslist door een vaste regel (geen taalmodel). Gecontroleerd: het citaat staat letterlijk in de opgeslagen toetstekst en de waarde volgt uit de tabel. ${t.kandidaat.zekerheid}%.` });
+    }
+    const alle = t.kandidaat ? [t.kandidaat, ...gecontroleerd] : gecontroleerd;
+    if (alle.length) kiesKandidaten(v, alle);
   });
 
   // volgorde van de regeltabel, niet van binnenkomst
@@ -768,7 +847,8 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
       if (v.waarde && v.controles.citaatInBron) {
         const inv = invulling(v.waarde, plek.eenheid);
         if (inv.past) {
-          Object.assign(plek, { waarde: inv.tekst, herkomst: 'voorstel taalmodel met citaat', status: 'voorgesteld', wie: 'ambtenaar' });
+          const herkomst = v.bron.bronId.startsWith('toets:') ? 'toetsantwoord, omgezet door een vaste regel' : 'voorstel taalmodel met citaat';
+          Object.assign(plek, { waarde: inv.tekst, herkomst, status: 'voorgesteld', wie: 'ambtenaar' });
           if (v.controles.waardeInCitaat === false) Object.assign(plek, { gemarkeerd: true, reden: 'Gemarkeerd: de voorgestelde waarde staat niet letterlijk in het citaat (zekerheid max. 30%).' });
         }
         else {
@@ -818,6 +898,7 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
     },
     clausules,
     voorstellen,
+    toetsantwoorden: antwoorden,
     vaag,
     dekking,
     telling: {
@@ -968,4 +1049,4 @@ export function wijzigProfiel(meetbaar, doel, niveau, reden, door, nu = () => ne
 export { normaliseerWaarde, waardeInTekst };
 export { invulling };
 export { maakMeetbaarPve, meetbaarPve, variabelen } from './meetbaar-pve.js';
-export { voegMetisToe } from './meetbaar-metis.js';
+export { voegMetisToe, voegClausuleMetisToe, voegAfvallerMetisToe, kanBeslissen, redenGeenMetis } from './meetbaar-metis.js';

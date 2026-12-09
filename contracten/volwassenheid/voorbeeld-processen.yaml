@@ -1,0 +1,42 @@
+# Voorbeeldprocessen. De SCORES ZIJN VERZONNEN VOORBEELDINVOER, niet gemeten met de DACC-vragenlijst.
+# In de praktijk vult de organisatie hier haar eigen uitkomst in (score en maximum per domein).
+# Systemen verwijzen naar de uitgewerkte casussen in ../regels/casussen.yaml.
+bag-registratie-purmerend:
+  naam: Bijhouden van de BAG (basisregistratie adressen en gebouwen)
+  organisatie: Gemeente Purmerend (voorbeeld)
+  bron_score: 'Voorbeeldinvoer van het team, niet gemeten.'
+  volwassenheid:
+    strategie: {score: 3, maximum: 5}
+    technologie: {score: 2, maximum: 5}
+    leveranciers: {score: 4, maximum: 5}
+  systemen:
+    - casus: bag-purmerend
+      naam: SaaS-applicatie BAG
+      rol: onmisbaar
+hosting-applicaties-amsterdam:
+  naam: Dienstverlening via gemeentelijke applicaties (hostinglaag)
+  organisatie: Gemeente Amsterdam (voorbeeld)
+  bron_score: 'Voorbeeldinvoer van het team, niet gemeten.'
+  volwassenheid:
+    strategie: {score: 4, maximum: 5}
+    technologie: {score: 3, maximum: 5}
+    leveranciers: {score: 2, maximum: 5}
+  systemen:
+    - casus: amsterdam-hent
+      naam: Hosting en technisch applicatiebeheer (HenT)
+      rol: onmisbaar
+    - casus: bag-purmerend
+      naam: Voorbeeld van een ondersteunend SaaS-pakket
+      rol: ondersteunend
+jgz-ggd-hn:
+  naam: Jeugdgezondheidszorg (kantoorwerkplek)
+  organisatie: GGD Hollands Noorden (voorbeeld)
+  bron_score: 'Voorbeeldinvoer van het team, niet gemeten.'
+  volwassenheid:
+    strategie: {score: 1, maximum: 5}
+    technologie: {score: 2, maximum: 5}
+    leveranciers: {score: 2, maximum: 5}
+  systemen:
+    - casus: ggd-hn
+      naam: Standaardprogrammatuur via reseller
+      rol: onmisbaar

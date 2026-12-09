@@ -1,4 +1,4 @@
-/* Weergave "Proef: zaaksysteem". Gebruikt de kleurtokens van index.html (licht en donker). */
+/* Weergave "Proef: casussen". Gebruikt de kleurtokens van index.html (licht en donker). */
 /* .acc (accordeon in Naslag) maakt van .chip.acc een blok; een chip blijft inline (twee klassen wint). */
 .chip.acc{display:inline-flex}
 .pf-geen-ai{margin:0 0 16px;max-width:110ch}
@@ -19,6 +19,23 @@
 .pf-lijst{display:grid;gap:6px;padding-left:18px;margin:0}
 .pf-lijst li{font-size:14px}
 #v-proef code{font-size:13px;background:var(--soft);padding:1px 5px;border-radius:4px}
+
+/* casuskeuze */
+#pf-keuze{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.pf-casussen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;flex:1 1 100%;max-width:880px}
+.pf-casusknop{display:grid;gap:4px;justify-items:start;align-content:start;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;cursor:pointer;min-width:0}
+.pf-casusknop span{color:var(--muted);font-size:13px}
+.pf-casusknop[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--card))}
+.pf-intro{margin:0 0 12px;max-width:110ch}
+#pf-tabs{scroll-margin-top:72px}
+
+/* wat verschilt en waarom */
+table.pf-vgl td{overflow-wrap:anywhere;vertical-align:top}
+table.pf-vgl tr.pf-anders td{background:color-mix(in srgb,var(--warn) 12%,var(--card))}
+
+/* toetsantwoorden */
+.pf-toets{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.pf-toets li{border-top:1px solid var(--line);padding-top:12px;font-size:14px;overflow-wrap:anywhere}
 
 /* feiten */
 .pf-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px}
@@ -75,6 +92,18 @@ mark{background:color-mix(in srgb,var(--warn) 30%,var(--card));color:var(--ink);
 .pf-metis{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:4px;font-size:14px}
 .pf-waarschuwing{margin:8px 0;padding:8px 12px;font-size:14px;color:var(--ink);border:1px solid var(--warn);border-left-width:4px;border-radius:8px;background:color-mix(in srgb,var(--warn) 14%,var(--card))}
 
+/* Metis per clausule */
+.pf-kansen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;max-width:640px}
+.pf-kansen>div{border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:0}
+.pf-kansen>div.vlag{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 20%,var(--card))}
+.pf-kansen dt{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.pf-kansen dd{margin:0;font-weight:600;font-size:18px}
+span.pf-waarschuwing{display:block}
+.pf-pve .pf-waarschuwing{margin:0 0 4px}
+.pf-kopje{margin-top:16px}
+#pf-pervlag{margin-top:12px}
+.pf-blad .pf-keten{margin:4px 0 0}
+
 /* PvE */
 .pf-lg{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
 mark.pf-m-in{background:color-mix(in srgb,var(--ok) 22%,var(--card))}
@@ -119,6 +148,7 @@ details.pf-bd[open]>summary::before{transform:rotate(45deg)}
 @media (max-width:959px){.pf-k2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:719px){
  .pf-keten li{grid-template-columns:minmax(0,1fr)}
+ .pf-kansen{grid-template-columns:repeat(2,minmax(0,1fr))}
  .pf-tr li{grid-template-columns:minmax(0,1fr)}
  .pf-door{flex:1 1 100%}
  .pf-door input{flex:1 1 auto;width:auto}

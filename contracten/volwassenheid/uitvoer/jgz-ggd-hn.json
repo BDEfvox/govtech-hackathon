@@ -1,0 +1,91 @@
+{
+ "proces": "Jeugdgezondheidszorg (kantoorwerkplek)",
+ "organisatie": "GGD Hollands Noorden (voorbeeld)",
+ "bron_score": "Voorbeeldinvoer van het team, niet gemeten.",
+ "proces_seal": 2,
+ "leidend": [
+  "Standaardprogrammatuur via reseller"
+ ],
+ "domeinen": [
+  {
+   "id": "strategie",
+   "naam": "Strategie en bedrijfsvoering",
+   "score": 1,
+   "maximum": 5,
+   "fractie": 0.2,
+   "klasse": "laag",
+   "verwacht": "midden",
+   "gat": true,
+   "reden": "Het proces leunt op SEAL-2 (Standaardprogrammatuur via reseller); daarbij past minstens \"midden\" (aanname), gemeten is \"laag\"."
+  },
+  {
+   "id": "technologie",
+   "naam": "Technologie",
+   "score": 2,
+   "maximum": 5,
+   "fractie": 0.4,
+   "klasse": "midden",
+   "verwacht": "midden",
+   "gat": false,
+   "reden": "Het proces leunt op SEAL-2 (Standaardprogrammatuur via reseller); daarbij past minstens \"midden\" (aanname), gemeten is \"midden\"."
+  },
+  {
+   "id": "leveranciers",
+   "naam": "Leveranciersmanagement",
+   "score": 2,
+   "maximum": 5,
+   "fractie": 0.4,
+   "klasse": "midden",
+   "verwacht": "midden",
+   "gat": false,
+   "reden": "Het proces leunt op SEAL-2 (Standaardprogrammatuur via reseller); daarbij past minstens \"midden\" (aanname), gemeten is \"midden\"."
+  }
+ ],
+ "systemen": [
+  {
+   "naam": "Standaardprogrammatuur via reseller",
+   "rol": "onmisbaar",
+   "seal": 2,
+   "niveau_herkomst": "Aanname: licenties voor kantoor- en beveiligingssoftware bij een GGD (gezondheidszorg). De software draait bij de GGD zelf; welke gegevens erin komen hangt van het product af. SEAL-2 is hier gekozen als gelijk niveau aan de BAG-casus, zodat alleen de scope verschilt. De DACC-matrix kan anders uitvallen.",
+   "aantal_eisen": 21,
+   "aantal_afvallers": 98,
+   "aandachtspunten": [
+    {
+     "domein": "strategie",
+     "naam": "Strategie en bedrijfsvoering",
+     "advies": "Leg vóór gunning vast wie het exitplan bezit en oefent; plan de jaarlijkse herijking in de eigen jaarcyclus.",
+     "actief_beheren": [
+      {
+       "id": "bijlage-f",
+       "titel": "Bijlage F: Exitplan"
+      },
+      {
+       "id": "groeipad-seal",
+       "titel": "Groeipad naar een hoger SEAL-niveau binnen de looptijd"
+      }
+     ],
+     "overweeg_met_onderbouwing": [
+      {
+       "id": "exitplan-1",
+       "titel": "Exitplan",
+       "regel": "R-SCOPE",
+       "reden": "Vervalt: de leverancier bewaart bij deze scope geen gegevens van de opdrachtgever (scope: standaardsoftware)."
+      },
+      {
+       "id": "backup",
+       "titel": "Back-up en herstel",
+       "regel": "R-SCOPE",
+       "reden": "Vervalt: de leverancier bewaart bij deze scope geen gegevens van de opdrachtgever (scope: standaardsoftware)."
+      },
+      {
+       "id": "beschikbaarheid",
+       "titel": "Beschikbaarheid",
+       "regel": "R-SCOPE",
+       "reden": "Vervalt: er is bij deze scope geen doorlopende dienst met beschikbaarheidsverplichting (scope: standaardsoftware)."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

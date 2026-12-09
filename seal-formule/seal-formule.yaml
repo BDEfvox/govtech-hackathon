@@ -135,6 +135,8 @@ formule:
   impact: "min(taak, max(bereik, tijd))"   # taak is het plafond; daaronder telt het grootste van bereik en tijd
   grens: "min(4, vervangtijd + 1 + (1 als tijd >= 3, anders 0))"    # wat snel te vervangen is, kan niet hoog uitkomen
   U: "min(impact, grens)"                       # uitvalimpact
+  bondgenoot: "als bondgenoot == 1 en taak < 4 en U >= 1: U wordt U - 1. Alleen voor uitval, nooit voor gegevens. Vraagt bondgenoot_verdrag (getekend, wederkerig, gereserveerde capaciteit, jaarlijks geoefend); zonder verdrag geen verlaging."
+  bondgenoot_landen: "EU-bondgenoten waarmee zo'n verdrag denkbaar is: Scandinavische landen, Duitsland, Belgie, Luxemburg, Frankrijk, Oostenrijk. Zo'n verdrag bestaat nu nog niet: dit is de route naar betaalbare soevereiniteit, niet iets dat vandaag kan."
   G: "gegevens als scope_eff een van cloud, beheer, beheer+software is (de leverancier kan erbij), anders 0"
   K: "1 als vervangtijd == 4, anders 0"         # afhankelijkheid van een leverancier (niet te vervangen)
   per_doel:                 # streefniveau per soevereiniteitsdoel
@@ -397,3 +399,17 @@ voorbeelden:
   - {naam: "Applicatiebeheer zonder hosting", taak: 2, bereik: 2, tijd: 2, vervangtijd: 2, gegevens: 2, scope: "beheer", verwacht_streef: 2, verwacht_eis: 2}
   - {naam: "Lage impact, medische gegevens", taak: 1, bereik: 1, tijd: 1, vervangtijd: 1, gegevens: 3, verwacht_streef: 3, verwacht_eis: 3}
   - {naam: "Wettelijk minimum 3 bij scope geen", taak: 1, bereik: 1, tijd: 1, vervangtijd: 1, gegevens: 0, scope: "geen", wettelijk_minimum: 3, wettelijk_bron: "Wet X, artikel Y (voorbeeld)", verwacht_streef: 3, verwacht_eis: 3}
+
+# ---- Eigen matrix K1-K4 x D1-D4 (voorlopige definities; wachten op bevestiging van de opdrachtgever) ----
+matrix:
+  toelichting: "Korte vorm van de formule. Cel = minimumeis. test_bereken.py toetst dat cel en formule altijd gelijk zijn. Volledige tekst: MATRIX-K-D.md. Eigen matrix; niets uit de niet-openbare DACC-matrix."
+  K: {K1: "uitvalimpact 0 of 1", K2: "uitvalimpact 2", K3: "uitvalimpact 3, of 2 met vervangtijd langer dan een jaar", K4: "uitvalimpact 4 (vitaal)"}
+  D: {D1: "gegevens 0 of 1", D2: "gegevens 2", D3: "gegevens 3", D4: "gegevens 4"}
+  cellen:
+    K1: {D1: 1, D2: 2, D3: 3, D4: 4}
+    K2: {D1: 2, D2: 2, D3: 3, D4: 4}
+    K3: {D1: 3, D2: 3, D3: 3, D4: 4}
+    K4: {D1: 3, D2: 3, D3: 3, D4: 4}
+  uitzondering: "K1 x D1 is 0 als uitval niets uitmaakt en alles openbaar is. K4 heeft streefniveau 4."
+  voorrang: "Een SEAL-eis wint altijd van een functionele eis."
+  crisisdoel: "Elke bondgenoot heeft minstens een functie op SEAL-4 die hij kan delen; beleid, geen rekenregel."

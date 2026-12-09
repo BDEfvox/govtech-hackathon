@@ -1,0 +1,40 @@
+{
+  "versie": "1.0",
+  "toelichting": "Vaste drempels voor de indicatieve toets op levensvatbaarheid van een open-source-alternatief. Elke drempel is een aanname van het team, geen norm; een inkoper mag hem met onderbouwing aanpassen. Bij te weinig gegevens geeft een regel 'onbekend', nooit een gok.",
+  "venster_maanden": 12,
+  "regels": [
+    {"id": "LV-1", "naam": "Genoeg actieve bijdragers", "soort": "hard",
+     "meting": "aantal mensen met minstens 1 commit in de laatste 12 maanden", "drempel": 5, "richting": "min",
+     "waarom": "Met minder dan vijf actieve mensen staat onderhoud stil zodra één of twee vertrekken."},
+    {"id": "LV-2", "naam": "Niet afhankelijk van één persoon", "soort": "zacht",
+     "meting": "aandeel commits van de grootste bijdrager in de laatste 12 maanden", "drempel": 0.5, "richting": "max",
+     "waarom": "Doet één persoon meer dan de helft van het werk, dan is het project kwetsbaar (lage bus-factor)."},
+    {"id": "LV-3", "naam": "Spreiding over organisaties", "soort": "zacht",
+     "meting": "aantal verschillende bekende organisaties onder actieve bijdragers", "drempel": 3, "richting": "min",
+     "waarom": "Hangt het project aan één bedrijf, dan verdwijnt het onderhoud als dat bedrijf stopt of wordt overgenomen."},
+    {"id": "LV-4", "naam": "Geen dominante organisatie", "soort": "zacht",
+     "meting": "aandeel commits van de grootste organisatie (alleen bekende organisaties)", "drempel": 0.6, "richting": "max",
+     "waarom": "Ook met meerdere organisaties is de afhankelijkheid groot als één partij het meeste werk doet."},
+    {"id": "LV-5", "naam": "Overwegend Europese bijdragers", "soort": "zacht",
+     "meting": "aandeel commits van bijdragers met een EU/EER-locatie (alleen bekende locaties)", "drempel": 0.5, "richting": "min",
+     "waarom": "EU Cloud Sovereignty Framework, SOV-6 bij SEAL-3: 'Open-source majority and predominance of European contributors'. Het kader geeft geen getal; 'meer dan de helft' is de lezing van het team."},
+    {"id": "LV-6", "naam": "Doorlopende activiteit", "soort": "zacht",
+     "meting": "aantal van de laatste 12 maanden met minstens 1 commit", "drempel": 9, "richting": "min",
+     "waarom": "Een project dat maanden stilligt, lost beveiligingsproblemen niet op tijd op."},
+    {"id": "LV-7", "naam": "Activiteit neemt niet sterk af", "soort": "zacht",
+     "meting": "commits laatste 6 maanden gedeeld door commits de 6 maanden daarvoor", "drempel": 0.5, "richting": "min",
+     "waarom": "Halveert de activiteit, dan is het project mogelijk op zijn retour."},
+    {"id": "LV-8", "naam": "Recente release", "soort": "zacht",
+     "meting": "maanden sinds de laatste release", "drempel": 12, "richting": "max",
+     "waarom": "Zonder release in een jaar krijgen gebruikers geen beveiligingsupdates via de normale weg."},
+    {"id": "LV-9", "naam": "Open-source-licentie (OSI)", "soort": "hard",
+     "meting": "SPDX-code van de licentie staat op de lijst OSI-goedgekeurd", "drempel": true, "richting": "waar",
+     "waarom": "Zonder OSI-licentie is het geen open source en vervallen de rechten op aanpassen en doorgeven (GIBIT hoofdstuk IV noemt EUPL-1.2)."}
+  ],
+  "osi_licenties": ["EUPL-1.2", "EUPL-1.1", "AGPL-3.0", "AGPL-3.0-only", "AGPL-3.0-or-later", "GPL-2.0", "GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0", "GPL-3.0-only", "GPL-3.0-or-later", "LGPL-2.1", "LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-3.0", "LGPL-3.0-only", "LGPL-3.0-or-later", "MPL-2.0", "Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause", "ISC", "EPL-2.0", "OSL-3.0", "CDDL-1.0", "Zlib", "PostgreSQL", "Unlicense"],
+  "eindoordeel": {
+    "levensvatbaar": "Geen enkele regel faalt en hooguit één regel is onbekend.",
+    "nader onderzoek": "Eén of meer zachte regels falen, of twee of meer regels zijn onbekend.",
+    "niet levensvatbaar": "Een harde regel (LV-1 of LV-9) faalt."
+  }
+}

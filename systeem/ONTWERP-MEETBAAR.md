@@ -52,7 +52,7 @@ Octavian kiest dus *welke* clausules gelden en maakt ze waterdicht. Wij maken ze
    7. **SOV-koppeling:** het doel komt uit Octavians bronveld (bijvoorbeeld "SOV-3"), de vorm (minimumeis of gunningscriterium) uit het profiel.
    8. **Soort regel in het bestek** (brief §6.2), per clausule: `contractbepaling`, `knock-out-eis`, `gunningscriterium`, `uitvoeringsvoorwaarde` of `voorbereiding` (bijvoorbeeld de marktconsultatie, die niet in het bestek staat). De meeste van Octavians teksten zijn contractartikelen (113 artikelen, 6 bijlagen). Het bewijsmoment hangt van deze soort af.
 5. **Dekking:** wettelijke plichten uit `wet.js` die geen gekozen clausule dekt, worden gemeld als "niet gedekt", met bron. Ze worden nooit stil weggelaten.
-6. **Metis-kansen:** na de chataanroepen beoordeelt Metis of de gecontroleerde kandidaten bij de open plek passen. Alleen een signaal; zie hieronder.
+6. **Metis-kansen:** na de chataanroepen beoordeelt Metis of de gecontroleerde kandidaten bij de open plek passen. In een aparte stap beoordeelt het ook elke gekozen clausule (toetsbaar, maas, uitsluiting, relevant) en vraagt het bij afgevallen clausules of ze toch bij de opdracht horen. Alleen een signaal; zie hieronder.
 7. **Beoordeling:** de ambtenaar beoordeelt elke open plek: akkoord, andere waarde (met reden) of afwijzen. Een aangepaste waarde krijgt het label "aangepast door ambtenaar".
 8. **PvE:** per clausule de tekst met de ingevulde waarden, plus meetmethode, bewijs, moment, SOV-doel, vorm en bronnen. Export als JSON, CSV en Markdown.
 
@@ -69,13 +69,25 @@ Octavian kiest dus *welke* clausules gelden en maakt ze waterdicht. Wij maken ze
   - de site-sjablonen;
   - velden over SVB of ATLAS (alleen via Alkemio gedeeld).
 
+### Toetsantwoorden B3 en B7 als bron (vaste regel)
+
+Vraagt de inkoper zich af hoe snel herstel moet (B7, B3), dan is dat antwoord zijn eigen norm. `src/toets-b.js` zet het
+met een tabel om in een waarde: de grens van de gekozen band, de langste duur die hij nog accepteert. Een open band geeft
+geen waarde. Per grootheid (`hersteltijd`, `herstelpunt`) komt er hoogstens één kandidaat bij, soort `inkoper`, 80%,
+met B7 vóór B3. Daarna gelden de gewone ordening en Metis per waarde. Geen taalmodel vult de toets in of leidt er een
+waarde uit af; de redeneerboom toont de stap met `wie: regel`. Het systeem rekent werkuren niet om in uren. Details:
+`CONTRACT.md`, "Toetsantwoorden".
+
+Grens: B7 stelt twee vragen (hersteltijd en dataverlies) en kent maar één antwoord. Dezelfde bovengrens gaat dus naar
+beide grootheden. De ambtenaar kan elk apart aanpassen.
+
 ## 5. Zekerheid (vaste regel)
 
 | Basis van de waarde | Zekerheid |
 |---|---|
 | Wettekst noemt de waarde | 95% |
 | Norm of handreiking noemt de waarde | 85% |
-| Document van de inkoper noemt de waarde | 80% |
+| Document of toetsantwoord (B3, B7) van de inkoper | 80% |
 | Precedent in ≥ 2 andere aanbestedingen | 70% |
 | Precedent in 1 andere aanbesteding | 55% |
 | Citaat klopt, maar de waarde staat er niet letterlijk in | max. 30%, gemarkeerd |
@@ -132,8 +144,9 @@ Mislukt een ronde, dan krijgt het voorstel `signalen.bron: 'niet-gedraaid'`, leg
 geen gedeeltelijke kansen. Andere voorstellen gaan door.
 Ook zonder geschikte provider of gecontroleerde waarde staat er een reden. De API bewaart het Meetbaar ondanks een
 Metis-fout. `meetbaar.metis` telt verbruik en fouten; logstappen met `wie: 'metis'` leggen de uitkomst vast.
-Een nieuwe ronde vervangt de vorige: de module wist eerst alle oude kansen, signalen en Metis-stappen. Er blijft dus
-nooit een oude kans staan naast `signalen.bron: 'niet-gedraaid'`.
+Een nieuwe ronde vervangt de vorige: de module wist eerst alle oude kansen, signalen en Metis-stappen van deze ronde
+(`actie: 'kans'`). Er blijft dus nooit een oude kans staan naast `signalen.bron: 'niet-gedraaid'`. De ronde per
+clausule hieronder blijft staan.
 
 De API doet eerst de chataanroepen, daarna Metis (maximaal vier tegelijk per fase). De huidige regeltabel heeft
 14 grootheden: hoogstens 14 chataanroepen en 28 Metis-aanroepen (twee per grootheid). Dat zijn samen 42 subrequests,
@@ -145,10 +158,73 @@ doordat vijf voorstellen maar één kandidaat hebben.
 Na akkoord of een gekozen alternatief bewaart `beoordeling.metisKans` de kans van die waarde (`null` zonder kans).
 Een eigen waarde heeft dit veld niet. De PvE-JSON draagt `clausules[].plekken[].metisKans` bij een passende ingevulde
 waarde uit een voorstel of alternatief, en ook bij een nog niet beoordeeld voorstel. Bij een eigen waarde ontbreekt
-het veld. Markdown en CSV bevatten geen Metis-kansen: dat zijn de documenten voor inschrijvers.
+het veld. Markdown en CSV bevatten geen Metis-kansen: dat zijn de documenten voor inschrijvers. De JSON blijft
+bewust het volledige dossier voor de ambtenaar, met alle Metis-signalen (besluit 9 dec); hij gaat niet naar
+inschrijvers.
 
-**Opname 3** (`ui/proef/meetbaar-zaaksysteem-saas.json`): alleen de Metis-ronde is toegevoegd; de chataanroepen zijn
-niet opnieuw gedaan (`--alleen-metis`). De opname telt 19 Metis-aanroepen, 10.555 invoertokens,
+#### Tweede ronde: per gekozen clausule
+
+Los van de ronde per waarde krijgt elke gekozen clausule (46 in de demo) één Metis-aanroep met vier ja/nee-vragen.
+De letterlijke vragen en criteria staan in `CLAUSULE_VRAGEN` (`src/meetbaar-metis.js`); ze zijn zo op 9 dec 2026 live
+beproefd.
+
+| Vraag | Wat | Vlag (vaste drempel) |
+|---|---|---|
+| `toetsbaar` | Kan een beoordelaar met het genoemde bewijs vaststellen of de leverancier voldoet? | `niet-toetsbaar`: onder 0,5 |
+| `maas` | Kan een leverancier de eis ontwijken? | `maas`: 0,5 of hoger |
+| `uitsluiting` | Sluit de clausule uit op nationaliteit, vestigingsplaats of eigendom in plaats van op wat de dienst moet doen? | `uitsluiting`: 0,5 of hoger |
+| `relevant` | Hoort de clausule bij deze opdracht? | `mogelijk-niet-relevant`: onder 0,5 |
+
+Naar Metis gaan alleen de naam, tendersoort en het SEAL-niveau van de opdracht, en van de clausule de titel, de soort
+regel, het bewijs, het moment en de leden. Op een open plek staat de waarde die er nu in zit (voorstel of ingevuld
+feit), anders `[nog in te vullen: …]`; de variabelen zijn die van het PvE. Nooit SVB- of ATLAS-velden.
+
+Grenzen: een latere beoordeling door de ambtenaar verandert `plek.waarde` niet en de ronde draait niet vanzelf opnieuw;
+de kansen gaan dus over het voorstel. Een onbekende variabele (`{{gegevens}}`) wordt `[nog in te vullen: …]`. De kansen
+zijn niet gekalibreerd.
+
+Ook hier is Metis alleen een signaal: selectie, tekst, soort regel, waarden en zekerheid blijven gelijk. Een vlag
+`mogelijk-niet-relevant` haalt niets uit Octavians selectie; de regel beslist en de ambtenaar bespreekt het. Een
+mislukte aanroep geeft die clausule `niet-gedraaid` met reden, zonder kansen; de rest gaat door.
+
+Deze ronde is een aparte stap (`POST /api/meetbaar/:id/metis-clausules`), omdat het aanmaken al tot 42 subrequests
+gebruikt van de 50 van het gratis Workers-plan. Hetzelfde eindpunt doet daarna de afvallers; per verzoek samen
+hoogstens 40 aanroepen, en de aanroeper herhaalt tot klaar.
+In de live-proef kostte een aanroep ongeveer 800 tokens en 0,2 tot 0,4 seconde.
+
+#### Derde ronde: afgevallen clausules
+
+Mist de vaste selectie iets? Voor afvallers door `R-TENDER`, `R-OMVANG`, `R-SCOPE`, `R-DATASOORT` en `R-VOORWAARDE`
+stelt Metis alleen de vraag `relevant`, met de clausuletekst uit de bibliotheek. Bij 0,6 of hoger komt de vlag
+`mogelijk-gemist`; de selectie verandert niet. `R-NIVEAU` slaan we over: dat zijn varianten van een ander niveau, waar
+"past bij de opdracht" niets over zegt.
+
+Waarom 0,6 en niet 0,5: in een live-proef van 9 dec gaven gekozen clausules meestal 0,64 tot 0,81. Van de 42 afvallers
+door `R-TENDER` en `R-OMVANG` scoorden in die proef er 6 op 0,6 of hoger, onder meer `soc-beroepsgeheim` (0,75),
+`ketenafhankelijkheid-laag` (0,75), `ict-leverancier-supply` (0,73) en `ict-ai-geen-training` (0,68). De drempel is niet
+gekalibreerd.
+
+In opname 3 staat deze ronde live (`--alleen-metis-afvallers`, 9 dec): 42 aanroepen, 11.761 invoertokens, ongeveer
+0,15 Wh en 0 fouten. 31 afvallers door `R-NIVEAU` zijn overgeslagen. Zes afvallers kregen `mogelijk-gemist`; de
+kansen zijn dezelfde als in de proef, op één na (0,72 tegen 0,73; waarschijnlijk doordat de tekst nu met ingevulde
+variabelen gaat):
+
+| Afvaller | Regel | Kans relevant |
+|---|---|---|
+| `soc-beroepsgeheim` | R-TENDER | 0,75 |
+| `ketenafhankelijkheid-laag` | R-OMVANG | 0,75 |
+| `ict-leverancier-supply` | R-TENDER | 0,72 |
+| `ict-ai-geen-training` | R-TENDER | 0,68 |
+| `keten-3` | R-OMVANG | 0,68 |
+| `rijk-geheimhouding-belasting` | R-TENDER | 0,61 |
+
+Of de regel terecht wegliet, hangt van de opdracht af. Een gemeentelijk zaaksysteem kan zaken uit het sociaal domein
+bevatten, en dan is beroepsgeheim wel aan de orde; belastinggegevens van het Rijk horen er niet in. Daarom zegt de vlag
+"bespreek het" en verandert ze niets aan de selectie.
+
+**Opname 3** (`ui/proef/meetbaar-zaaksysteem-saas.json`): alleen de Metis-rondes zijn toegevoegd; de chataanroepen zijn
+niet opnieuw gedaan. Per ronde apart: per waarde 19 aanroepen (0,13 Wh), per gekozen clausule 46 (36.618 tokens,
+0,40 Wh, 18 gevlagd), per afvaller 42 (0,15 Wh, 6 mogelijk gemist). Hieronder de ronde per waarde (`--alleen-metis`). De opname telt 19 Metis-aanroepen, 10.555 invoertokens,
 ongeveer 0,13 Wh en 0 fouten. Er zijn 12 voorstellen met kans en 3 gevlagde voorstellen:
 
 | Grootheid | Bovenste waarde | Zekerheid volgens regel | Kans volgens Metis | Spreiding | Vlaggen |
@@ -173,7 +249,8 @@ passen bij de open plek afzonderlijk worden getoond.
   - de zekerheid;
   - de Metis-vlaggen en de volgorde van beoordelen.
 - **Taalmodel (GreenPT):** stelt een waarde voor uit gegeven passages, met citaat. Het beslist niets.
-- **Metis (GreenPT):** geeft kansen op passen bij de open plek. Het beslist niets en geeft alleen een signaal.
+- **Metis (GreenPT):** geeft kansen op passen bij de open plek, per clausule op toetsbaar, maas, uitsluiting en
+  relevant, en per afvaller op relevant. Het beslist niets en geeft alleen een signaal.
 - **Code:** de citaat- en de waardecontrole.
 - **Ambtenaar:** keurt elke waarde goed, past haar aan of wijst haar af.
 
@@ -186,12 +263,11 @@ passen bij de open plek afzonderlijk worden getoond.
 
 ## 8. Inperking voor donderdag 11:00
 
-- Metis zit in de API en in opname 3. De demo speelt de opname af. De beoordeling en het PvE draaien in de browser, met de portable core (`meetbaar.js`, `meetbaar-pve.js`).
+- Metis zit in de API en in opname 3 (zaaksysteem) en opname 4 (BAG Purmerend). De demo speelt de opnames af. De beoordeling en het PvE draaien in de browser, met de portable core (`meetbaar.js`, `meetbaar-pve.js`).
 - Bijgewerkt (9 dec, 21:00): de API bestaat toch al, maar is niet gedeployd. Eindpunten: `POST /api/meetbaar`, `GET /api/meetbaar/:id`, het oordeel per voorstel, het profiel en de PvE-export. Zie `CONTRACT.md` en, voor Octavian, `KOPPELING-SITE.md`. De site roept nog de oude stroom aan.
 - Later, niet voor donderdag:
   - de site zelf laten aanroepen (Octavians PR 11);
   - het uitfaseren van `analyse.js`;
-  - de contrastcasus BAG.
 - De kansen en vlaggen zijn beschikbaar in de opname. De site-koppeling moet de twee maten en de beoordelingsvolgorde tonen zoals in `KOPPELING-SITE.md`.
 - De dekking is een vaste lijst uit `wet.js`.
 
@@ -201,19 +277,32 @@ passen bij de open plek afzonderlijk worden getoond.
   - Dit is de persona van de challenge. De waarden zijn zelf gekozen en zo gelabeld.
   - Aanname SEAL-3, tendersoort `ict-zaak`.
   - Octavians selectie geeft 46 clausules (`data/selectie-zaaksysteem-saas.json`, gemaakt met `scripts/bouw_selectie.py`). 22 daarvan hebben samen 36 open plekken, en 13 verwijzen naar een SOV-doel.
-- **Contrast (als er tijd is): BAG Purmerend, SEAL-2.** Dit is Octavians casus, een echte TenderNed-aanbesteding.
+- **Contrast: BAG Purmerend, SEAL-2** (`casussen/bag-purmerend.json`, `data/selectie-bag-purmerend.json`). Dit is Octavians casus, een echte TenderNed-aanbesteding (TN-569372).
+  - 46 clausules en 73 afvallers, gelijk aan `contracten/casussen/bag-purmerend.md`. Evenveel als bij het zaaksysteem, maar 8 clausules zitten alleen in de ene en 8 alleen in de andere.
+  - De toetsantwoorden B3 en B7 zijn voorbeeldantwoorden van het team, niet van de gemeente.
+  - **Opname 4** (`ui/proef/meetbaar-bag-purmerend.json`, live op 9 dec, deepseek-v4.1-flash-1017):
+    - 37 open plekken en 13 grootheden. 10 krijgen een voorstel, 3 geen waarde. 13 chataanroepen, 0,77 Wh.
+    - Hersteltijd en herstelpunt krijgen "24 uur" uit het voorbeeld-toetsantwoord B7 (80%). B3 ("16 werkuren")
+      valt bij hersteltijd af volgens de vaste voorkeur; GIBIT's "16 werkuren" blijft het alternatief.
+    - Metis per waarde: 15 aanroepen, 2 gevlagd (storingsdienst, overgangsperiode-sanctie).
+    - Metis per clausule: 46 aanroepen, 18 gevlagd (3 niet toetsbaar, 13 maas, 1 uitsluiting, 2 mogelijk niet relevant).
+    - Metis per afvaller: 30 aanroepen, 43 op niveau overgeslagen, 11 "mogelijk gemist". Daaronder
+      `ict-datakwaliteit-terugmelden` en `basisregistratie-bsn`: bij een basisregistratie als de BAG een signaal om
+      R-TENDER te bespreken.
+    - `test/proef-bag.test.js` zet deze cijfers vast.
 
 ## 10. Modules
 
 | Bestand | Wat |
 |---|---|
 | `src/meetbaar.js` | Kern: open plekken, passages, voorstel, controles, zekerheid, bewijs, dekking |
-| `src/meetbaar-metis.js` | Metis-kansen, vaste vlaggen en volgorde van beoordelen; verandert geen kandidaat |
+| `src/meetbaar-metis.js` | Metis-kansen per waarde, per clausule en per afvaller, vaste vlaggen en volgorde van beoordelen; verandert geen kandidaat, clausuletekst of selectie |
+| `src/toets-b.js` | Toetsvragen B3 en B7 (letterlijk, CC BY 4.0), de vaste tabel antwoord → waarde, validatie van `casus.toets` |
 | `src/meetregels.js` | `MEETREGELS` (grootheden), `SOORT_REGELS` (open plek → soort), `BEWIJSREGELS`, `VAGE_TERMEN` (alleen data + kleine helpers) |
 | `scripts/bouw_selectie.py` | Draait `selecteer.py` per casus met een blok `selectie` → `data/selectie-<casus>.json` (zonder `svb`) |
 | `scripts/bouw-bronnen.mjs` | DICTU-toetsingsinstrument erbij, precedenten gemarkeerd, leave-one-out |
 | `src/api.js` | Eindpunten voor meetbaar maken, beoordelen per open plek en PvE |
-| `scripts/meetbaar-proef.mjs` | Chat en Metis → opname; `--alleen-metis` voegt alleen de Metis-ronde toe |
+| `scripts/meetbaar-proef.mjs` | Chat en Metis → opname; `--alleen-metis` voegt alleen de drie Metis-rondes toe, `--alleen-metis-afvallers` alleen die per afvaller |
 | `ui/` | Eén pagina: gids en Proeflab samen |
 
 Uitfaseren zodra de site-koppeling over is: de catalogus-eerst-stroom (`analyse.js` met `regels-vng.js`, `regels-sjabloon.js`, `kandidaat-passages.json`, `catalogus-vng.json`).
