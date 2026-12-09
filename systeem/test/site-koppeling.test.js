@@ -309,8 +309,16 @@ test('meetbaar: herkomst van het niveau, meer scopes, omvang onbekend en soort i
 test('de lichte route heeft geen selectie voor het hele systeem en dus geen paneel', () => metSite(() => {
   const state = stateVoor(casusVan('zaaksysteem'));
   state.aankoop.tender = CS.tenderinvoer.lichteTenders()[0];
-  assert.equal(CS.lichteRoute(state), true);
-  assert.ok(!scherm('resultaat').render(state).includes('id="os-sectie"'));
+  // De lichte route is in de nieuwe site verborgen (CS.lichteRouteActief !== true) maar bestaat nog; zet haar hier
+  // tijdelijk aan, zodat de test de route bewaakt voor de dag dat ze weer aan gaat.
+  const vorigeActief = CS.lichteRouteActief;
+  CS.lichteRouteActief = true;
+  try {
+    assert.equal(CS.lichteRoute(state), true);
+    assert.ok(!scherm('resultaat').render(state).includes('id="os-sectie"'));
+  } finally {
+    if (vorigeActief === undefined) delete CS.lichteRouteActief; else CS.lichteRouteActief = vorigeActief;
+  }
 }));
 
 test('meetbaar: de toetsvragen in het paneel zijn die van ons systeem, met dezelfde antwoord-ids', () => {

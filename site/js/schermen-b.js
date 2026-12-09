@@ -970,7 +970,7 @@
     var d = haalIndeling(state);
     var contracten = d.comps.filter(function (c) { return (niveauId(c.niveau) || c.niveau) !== 'uitzoeken'; });
     var h = '';
-    try { h += CS.onsSysteem ? CS.onsSysteem.sectie(state, contracten) : ''; } catch (eo) { /* defensief */ }
+    // Het paneel Ons systeem staat niet hier maar in het resultaatscherm zelf (sectie(state, r, datasoorten), op de selectie van het scherm).
     var losse = '';
     if (aanwezig && contracten.length && typeof CS.sjabloon.downloadTender === 'function') {
       losse += downloadRij('tender', '', 'Download het sjabloon voor deze tender', 'Eén bestand met alle percelen, eisen, weggevallen eisen en motivering.');

@@ -463,7 +463,8 @@ test('metis-clausules: wat een andere Worker-instantie tijdens de Metis-stap bew
   assert.equal(tussendoor, null, 'de andere instantie heeft tijdens de stap geschreven');
   assert.equal(een.data.voorstellen.find((v) => v.id === vid).beoordeling.status, 'akkoord', 'het oordeel blijft staan');
   assert.equal(een.data.profiel[doel].niveau, 4, 'de profielwijziging blijft staan');
-  assert.deepEqual(een.data.metisVoortgang, { gedaan: 40, totaal: 88, klaar: false });
+  // totaal = 72 clausules + 38 afvallers van de bibliotheek van 141 eisen (zelfde aanvraag als hierboven, 110); was 88 bij de oude bibliotheek
+  assert.deepEqual(een.data.metisVoortgang, { gedaan: 40, totaal: 110, klaar: false });
   assert.equal(een.data.clausules.filter((c) => c.signalen).length, 40, 'en de uitkomsten van Metis ook');
   assert.equal(een.data.metisClausules.aanroepen, 40);
   const nrs = een.data.log.map((s) => s.nr);
@@ -476,7 +477,7 @@ test('metis-clausules: wat een andere Worker-instantie tijdens de Metis-stap bew
 
   // Zonder iemand tussendoor gaat de volgende stap gewoon verder vanaf het bewaarde resultaat.
   const twee = await vraag('POST', pad);
-  assert.deepEqual(twee.data.metisVoortgang, { gedaan: 80, totaal: 88, klaar: false });
+  assert.deepEqual(twee.data.metisVoortgang, { gedaan: 80, totaal: 110, klaar: false });
   assert.equal(twee.data.voorstellen.find((v) => v.id === vid).beoordeling.status, 'akkoord');
 
   // Opnieuw beginnen terwijl iemand een oordeel wijzigt: oude Metis-stappen weg, het nieuwe oordeel blijft.
@@ -484,7 +485,7 @@ test('metis-clausules: wat een andere Worker-instantie tijdens de Metis-stap bew
   const opnieuw = await vraag('POST', pad, { opnieuw: true });
   assert.equal(opnieuw.status, 200, opnieuw.body);
   assert.equal(opnieuw.data.voorstellen.find((v) => v.id === vid).beoordeling.status, 'afgewezen');
-  assert.deepEqual(opnieuw.data.metisVoortgang, { gedaan: 40, totaal: 88, klaar: false });
+  assert.deepEqual(opnieuw.data.metisVoortgang, { gedaan: 40, totaal: 110, klaar: false });
   assert.equal(opnieuw.data.log.filter((s) => s.actie === 'clausule').length, 40);
   assert.equal(opnieuw.data.log.filter((s) => s.actie === 'afvaller').length, 0);
   assert.ok(opnieuw.data.selectie.afvallers.every((a) => !a.metis && (!a.signalen || a.signalen.bron === 'niet-gedraaid')), 'de oude kansen van de afvallers zijn weg');
