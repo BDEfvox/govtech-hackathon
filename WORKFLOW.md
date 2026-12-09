@@ -12,7 +12,7 @@ Volledig schema met matrix, voorrang en parallelle stappen: `docs/workflow/workf
 
 ```mermaid
 flowchart TD
-    A[Ambtenaar wil een product] --> B[Site: waarvoor is de tender?<br/>categorie + tenderspecifieke context]
+    A[Ambtenaar wil een product] --> B[Site: waarvoor is de tender?<br/>categorie + tenderspecifieke richtlijnen]
     B --> C1[Richtlijnen<br/>tenderspecifiek]
     B --> C2[Gegevens die een rol spelen<br/>D1–D4]
     B --> C3[Hoe belangrijk is dit?<br/>kritikaliteit K1–K4]
@@ -33,7 +33,7 @@ flowchart TD
 ## Stappen
 
 1. **Productvraag.** Een ambtenaar wil iets inkopen en opent de site.
-2. **Tender beschrijven.** De ambtenaar geeft aan waarvoor de tender is: de categorie (een van de tendersoorten) en de tenderspecifieke context. De ambtenaar geeft ook de richtlijnen; die worden daarna omgezet in goedgekeurde SMART-eisen uit de database.
+2. **Tender beschrijven.** De ambtenaar geeft aan waarvoor de tender is: de categorie (een van de tendersoorten) en de tenderspecifieke richtlijnen. Die richtlijnen worden daarna omgezet in goedgekeurde SMART-eisen uit de database.
 3. **Drie invoerstromen.** Uit de tender volgen:
    - de **richtlijnen** die voor deze tender gelden;
    - de **gegevens** die een rol spelen, ingedeeld in D1–D4;
