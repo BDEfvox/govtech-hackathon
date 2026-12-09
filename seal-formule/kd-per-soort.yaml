@@ -10,7 +10,7 @@ label: "teamvoorstel, Kantoor stelt vast"
 
 # Bands vervangtijd: 0 tot 3 dagen, 1 tot 2 weken, 2 tot 3 maanden, 3 tot een jaar, 4 langer of onbekend.
 # D per gegevenssoort (hoogste van de aangevinkte soorten telt; wettelijk = intern/wettelijk geregeld).
-d_per_gegevenssoort: {openbaar: 1, wettelijk: 2, persoonsgegevens: 2, identificatienummer: 3, bijzonder: 3, staatsgeheim: 4}
+d_per_gegevenssoort: {openbaar: 1, wettelijk: 2, persoonsgegevens: 2, identificatienummer: 3, bijzonder: 3, levensgevaar: 4, staatsgeheim: 4}
 
 soorten:
   ict-saas: {stap0: kern, formeel: false, b: 3, vervangtijd_band: 3, d: 2, atlas: null, verzwaring: false, onderbouwing: "Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens."}

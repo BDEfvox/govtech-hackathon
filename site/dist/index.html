@@ -19872,6 +19872,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     'geen': []
   };
   var MET_TOEGANG = ['cloud', 'beheer', 'beheer+software'];
+  var ONDERGRENS_ATLAS = 2;   // ATLAS profiel A ~ SEAL-2; geldt als wettelijk minimum
   var EIS_DOELEN = ['SOV-2', 'SOV-3', 'SOV-4', 'SOV-7'];
   var GEWICHT = { 'SOV-1': 15, 'SOV-2': 10, 'SOV-3': 10, 'SOV-4': 15, 'SOV-5': 20, 'SOV-6': 15, 'SOV-7': 10, 'SOV-8': 5 };
   var PARAMETERS = {
@@ -19927,12 +19928,16 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       throw new Error('taak 4 (vitaal proces) vraagt bereik >= 3 en tijd >= 3: een vitaal proces is per definitie ' +
         'breed en snel voelbaar. Controleer de scores.');
     }
+    var bondgenoot = of('bondgenoot', 0), bondgenoot_verdrag = of('bondgenoot_verdrag', '');
+    controle('bondgenoot', bondgenoot, [0, 1]);
+    if (bondgenoot && leeg(bondgenoot_verdrag)) throw new Error('bondgenoot vraagt een getekend verdrag: noem het in bondgenoot_verdrag');
     if (wettelijk_minimum && leeg(wettelijk_bron)) {
       throw new Error('wettelijk_minimum vraagt een vindplaats in wettelijk_bron');
     }
     var invoer = { taak: taak, bereik: bereik, tijd: tijd, vervangtijd: vervangtijd, gegevens: gegevens,
       ondergrens: ondergrens, wettelijk_minimum: wettelijk_minimum, wettelijk_bron: wettelijk_bron,
-      scope: scope, toegang_uitgesloten: !!toegang_uitgesloten };
+      scope: scope, toegang_uitgesloten: !!toegang_uitgesloten,
+      bondgenoot: bondgenoot, bondgenoot_verdrag: bondgenoot_verdrag };   // bondgenoot-regel geparkeerd (Octavian 9 dec 22:24); site geeft altijd 0
     var waarschuwingen = [], bewijsplicht = [];
 
     var scope_eff = scope;
@@ -19954,6 +19959,15 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var impact = Math.min(taak, Math.max(bereik, tijd));
     var grens = Math.min(4, vervangtijd + 1 + (tijd >= 3 ? 1 : 0));
     var U = Math.min(impact, grens);
+    // Bondgenoot (geparkeerd; de site geeft altijd 0): alleen uitvalimpact, hooguit een niveau, niet bij taak 4. Gelijk aan bereken.py.
+    if (bondgenoot) {
+      if (taak === 4) waarschuwingen.push('Bondgenoot-verlaging geldt niet voor een vitaal proces (taak 4).');
+      else if (U >= 1) {
+        U -= 1;
+        bewijsplicht.push('Bondgenoot-verlaging toegepast (verdrag: ' + bondgenoot_verdrag + '): aantonen dat het verdrag ' +
+          'getekend en wederkerig is, capaciteit voor ons reserveert, en dat de overname in de laatste 12 maanden is geoefend.');
+      }
+    }
     var G = inLijst(MET_TOEGANG, scope_eff) ? gegevens : 0;
     var K = vervangtijd === 4 ? 1 : 0;
     if (U < impact) {
@@ -20040,6 +20054,13 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       } else {
         eis[doel] = 0;
         vorm[doel] = (n >= 1 || doel === 'SOV-8') ? 'gunning' : 'geen';
+      }
+      // Ondergrens ATLAS/SVB (Octavian 9 dec 2026, telt als wet): op de eisdoelen nooit lager dan SEAL 2 (zoals bereken.py, PR 32).
+      if (inLijst(EIS_DOELEN, doel) && eis[doel] < ONDERGRENS_ATLAS) {
+        r[doel] += '; verhoogd tot ' + ONDERGRENS_ATLAS + ' door de ondergrens ATLAS/SVB (profiel A)';
+        per_doel[doel] = Math.max(per_doel[doel], ONDERGRENS_ATLAS);
+        eis[doel] = ONDERGRENS_ATLAS;
+        vorm[doel] = 'eis';
       }
     });
 
@@ -20253,8 +20274,321 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
 
 </script>
 <script>
-// Het SEAL-niveau volgt automatisch uit de tender: tendersoort (stap Uitbesteding) en soort organisatie geven via de
-// kalibratietabel uit seal-formule.yaml (CS.sealformuleRegels.kalibratie) de invoer voor CS.sealformule.bereken.
+// Herkenning van de tendersoort uit een vrije tekst: woordovereenkomst met de naam en de gegevens van elke tendersoort,
+// zwaarder voor zeldzame woorden. Vaste regels, geen taalmodel; de ambtenaar beslist met één klik.
+// Pure module: geen scherm, geen state. CS.herkenning.tender(tekst) geeft het tendersoort-object of null.
+(function (root) {
+  var CS = root.CS = root.CS || {};
+  function zonder(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  var TS_STOP = {};
+  ('voor met bij als dat dit deze die wij zijn wordt worden door ook naar niet aan uit over onder tot dan maar nog meer alle andere kan moet moeten willen heeft hebben ons onze hun haar zich wat wie hoe waar wanneer omdat zodat tussen binnen eventueel inclusief gemeente organisatie diensten dienst nieuwe nieuw gaan graag eisen eis richtlijnen tender').split(' ').forEach(function (w) { TS_STOP[w] = 1; });
+  function tsStam(w) {
+    if (w.length > 6 && /(en|er)$/.test(w)) return w.slice(0, -2);
+    if (w.length > 5 && /(s|e)$/.test(w)) return w.slice(0, -1);
+    return w;
+  }
+  function tsStammen(t) {
+    var uit = [], gezien = {};
+    zonder(t).split(/[^a-z0-9]+/).forEach(function (w) {
+      if (w.length < 4 || TS_STOP[w] || /^\d+$/.test(w)) return;
+      var x = tsStam(w);
+      if (!gezien[x]) { gezien[x] = 1; uit.push(x); }
+    });
+    return uit;
+  }
+  var tsIndex = null;
+  function tsBouw() {
+    var lijst = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
+    if (tsIndex && tsIndex.lijst === lijst) return tsIndex;
+    var df = {}, rijen = lijst.map(function (t) {
+      var naam = tsStammen(t.label || t.naam || ''), geg = tsStammen((t.datasoorten || []).join(' '));
+      var w = {};
+      geg.forEach(function (x) { w[x] = 1; });
+      naam.forEach(function (x) { w[x] = 3; });
+      Object.keys(w).forEach(function (x) { df[x] = (df[x] || 0) + 1; });
+      return { t: t, w: w };
+    });
+    tsIndex = { lijst: lijst, rijen: rijen, df: df, n: lijst.length };
+    return tsIndex;
+  }
+  function tenderVoorstel(tekst) {
+    var q = tsStammen(tekst);
+    if (!q.length) return null;
+    var I = tsBouw(), beste = null, tweede = 0;
+    I.rijen.forEach(function (r, i) {
+      var som = 0;
+      q.forEach(function (x) {
+        var gewicht = r.w[x], sleutel = x;
+        if (!gewicht) {
+          // samenstellingen: "schoonmaakwerk" past bij "schoonmaak"; telt minder dan een gelijk woord
+          Object.keys(r.w).forEach(function (y) {
+            if (y.length >= 5 && x.length >= 5 && (x.indexOf(y) === 0 || y.indexOf(x) === 0) && r.w[y] * 0.75 > gewicht) { gewicht = r.w[y] * 0.75; sleutel = y; }
+          });
+        }
+        if (gewicht) som += gewicht * Math.log(1 + I.n / (I.df[sleutel] || 1));
+      });
+      if (som > 0 && (!beste || som > beste.som)) { if (beste) tweede = beste.som; beste = { t: r.t, som: som, i: i }; }
+      else if (som > tweede) tweede = som;
+    });
+    if (!beste || beste.som < 5 || beste.som - tweede < 1) return null;
+    return beste.t;
+  }
+  CS.herkenning = { tender: tenderVoorstel, stammen: tsStammen };
+  CS.tenderVoorstel = tenderVoorstel;
+  if (typeof module !== 'undefined' && module.exports) module.exports = CS.herkenning;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+// Gegenereerd door site/tools/maak_matrix.py uit seal-formule/matrix-k-d.yaml en kd-per-soort.yaml. Niet met de hand wijzigen.
+(function (root) {
+  var CS = root.CS = root.CS || {};
+  CS.matrixRegels = {"D_regels":[{"d":4,"id":"D-V3","waarom":"V3 (levensgevaar) = ja: D4. Geheim is niet altijd D4; pas levensgevaar of staatsgeheim is D4."},{"d":4,"id":"D-STAATSGEHEIM","waarom":"Staatsgeheim: D4 (gevaar voor de staat)."},{"d":3,"id":"D-V1","waarom":"V1 = ja (bestuurlijk geheim, bijv. grondaankoop): zware schade, D3 en niet D4."},{"d":3,"id":"D-V2","waarom":"V2 = ja (voorlopig Geheim): D3."},{"d":3,"id":"D-V7","waarom":"V7 = ja: Geheim, D3."},{"d":3,"id":"D-V4","waarom":"V4 = ja (zware schade bij Vertrouwelijk): D3."},{"d":3,"id":"D-BIJZONDER","waarom":"Bijzondere of strafrechtelijke persoonsgegevens (AVG art. 9 en 10): D3."},{"d":3,"id":"D-BSN","waarom":"BSN van meer dan 1.000 personen: D3. De grens van 1.000 is een eigen keuze."},{"d":3,"id":"D-FIN","waarom":"Financiele of inloggegevens: identiteitsfraude of afpersing mogelijk, D3."},{"d":2,"id":"D-V5","waarom":"V5 = ja (herkenbaar maken, ook door combinatie van velden): D2."},{"d":2,"id":"D-V6","waarom":"V6 = ja (bedrijfsvertrouwelijk): D2."},{"d":1,"id":"D-OPENBAAR","waarom":"V8 ja en V1-V7 nee: openbaar, D1."},{"d":2,"id":"D-REST","waarom":"Niet openbaar bevestigd maar ook geen V-vraag ja: Vertrouwelijk, D2."},{"d":4,"id":"D-TWIJFEL","waarom":"Weet-ik-niet of antwoord ontbreekt: voorlopig D4 en melding 'twijfel'; het uitzoeken is aan de proceseigenaar."}],"K_regels":{"b_naar_k":{"1":{"k":1,"waarom":"B1: een maand of langer zonder is K1."},"2":{"k":1,"waarom":"B2: een week tot een maand zonder is K1."},"3":{"k":2,"waarom":"B3: hooguit een week zonder (16 werkuren, herstel 8-24 uur) is K2."},"4":{"k":3,"waarom":"B4: hooguit een dag zonder (dagdeel, 8 werkuren) is K3."},"5":{"k":4,"waarom":"B5: geen minuut tot hooguit 4 uur zonder (herstel < 4 uur) is K4."}},"b_vragen":{"id":"K-B","tellen_mee":["B3","B4","B7"],"waarom":"Alleen B3 (dienstverlening), B4 (wettelijke plicht) en B7 (herstel) tellen; B2 imago, B5 kosten en B6 moraal niet, anders komt de kantinekassa op K4. De hoogste telt, nooit optellen."},"stap0":{"kern":{"id":"K-S0-kern","max":3,"min":1,"waarom":"Kern: hooguit K3; tijd alleen is niet genoeg (stap 0 begrenst)."},"kritiek":{"id":"K-S0-kritiek","max":4,"min":1,"waarom":"Kritiek: K4 is mogelijk."},"kritiek_formeel":{"id":"K-S0-formeel","max":4,"min":3,"waarom":"Formeel aangewezen als kritiek (vitaal, essentieel onder de Cyberbeveiligingswet): minstens K3."},"onbekend":{"id":"K-S0-onbekend","k":4,"waarom":"Onbekend: voorlopig de hoogste waarde (K4) en melding 'twijfel'; de proceseigenaar zoekt het binnen 10 werkdagen uit, het sjabloon is niet printbaar."},"ondersteunend":{"id":"K-S0-ondersteunend","max":2,"min":1,"waarom":"Ondersteunend: hooguit K2; de kantinekassa is geen DigiD."}},"vervangtijd":{"0":{"id":"K-V-0","max":1,"waarom":"Binnen 3 dagen te vervangen of te herbouwen: hooguit K1."},"1":{"id":"K-V-1","max":2,"waarom":"Binnen 2 weken te vervangen: hooguit K2."},"2":{"id":"K-V-2","max":3,"waarom":"Binnen 3 maanden te vervangen: hooguit K3."},"3":{"id":"K-V-3","max":4,"waarom":"Tot een jaar om te vervangen: geen begrenzing; K4 kan alleen via de tijd."},"4":{"id":"K-V-4","max_na_plus":3,"plus":1,"waarom":"Langer dan een jaar of niet te vervangen: een klasse hoger, hooguit K3 (K4 alleen via de tijd)."}}},"atlas_vloer":{"A":{"eis":2,"streef":2,"waarom":"ATLAS-profiel A: ondergrens SEAL 2."},"B":{"eis":3,"streef":3,"waarom":"ATLAS-profiel B: ondergrens SEAL 3."},"C":{"eis":3,"streef":4,"waarom":"ATLAS-profiel C: eis 3, streef 4 (C alleen selectief, zoals K4)."}},"bsn_grens":1000,"d_per_gegevenssoort":{"bijzonder":3,"identificatienummer":3,"levensgevaar":4,"openbaar":1,"persoonsgegevens":2,"staatsgeheim":4,"wettelijk":2},"integriteit5_min":3,"k4_streefniveau":4,"label":"teamvoorstel, Kantoor stelt vast","licentie":"CC BY 4.0","matrix":{"1":{"1":2,"2":2,"3":3,"4":4},"2":{"1":2,"2":2,"3":3,"4":4},"3":{"1":3,"2":3,"3":3,"4":4},"4":{"1":3,"2":3,"3":3,"4":4}},"soorten":{"fac-beveiliging":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Toegangscontrole moet binnen een week hervat worden; een andere beveiliger is binnen weken te vinden; namen en bezoekersgegevens.","stap0":"kern","vervangtijd_band":1,"verzwaring":false},"fac-catering":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Een bedrijfsrestaurant kan weken dicht; een andere cateraar is snel te vinden; vrijwel geen gegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"fac-drukwerk":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Drukwerk kan wachten; een andere drukker is direct te vinden; openbare teksten.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"fac-inrichting":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Meubilair kan wachten; een andere leverancier is direct te vinden; geen gegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"fac-opleiding":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een training kan verzet worden; een andere aanbieder is snel gevonden; namen en personeelsgegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"fac-print":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"fac-reizen":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een reisbureau is snel te vervangen; boekingen bevatten namen en reisgegevens van medewerkers.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"fac-schoonmaak":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Een week zonder schoonmaak is vervelend maar geen ramp; een andere schoonmaker is binnen dagen te vinden; vrijwel geen gegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"fac-wagenpark":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Auto's kunnen even wachten; een andere leasepartij is snel gevonden; namen en kentekens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"fys-afval":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Inzameling moet binnen een week hervat worden; een andere inzamelaar kost maanden; adressen en aanslagen.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"fys-bodemsanering":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Onderzoek kan wachten; een ander bureau is snel gevonden; vooral openbare bodemgegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"fys-bouw":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een bouwproject kan wachten; een andere aannemer is een kwestie van planning; bouwtekeningen kunnen gevoelige gebouwen tonen.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"fys-energie":{"atlas":null,"b":2,"d":1,"formeel":false,"onderbouwing":"Projecten kunnen wachten; vervangen in maanden; vooral openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false},"fys-groen":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Groenonderhoud kan weken wachten; een andere hovenier is direct te vinden; openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"fys-gww":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Werk aan wegen en water kan wachten; een andere aannemer is snel gevonden; vooral openbare kaarten.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"fys-onderhoud-openbare-ruimte":{"atlas":null,"b":2,"d":1,"formeel":false,"onderbouwing":"Onderhoud kan een tijd wachten; een andere partij is snel gevonden; vooral openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"fys-ontwerp":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een ontwerp kan wachten; een ander bureau is snel gevonden; tekeningen van gevoelige gebouwen.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"fys-parkeren":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Handhaving kan even wachten; vervangen in maanden; kentekens en adressen.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false},"fys-riolering":{"atlas":null,"b":3,"d":1,"formeel":false,"onderbouwing":"Storingen moeten binnen een week opgelost zijn; een andere partij kost maanden; vooral kaarten en metingen.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"fys-vastgoed":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Onderhoud kan even wachten; een andere partij is snel gevonden; tekeningen van gebouwen kunnen gevoelig zijn.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"fys-vergunningen":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Vergunningen kunnen een week wachten; vervangen tot een jaar; gewone persoonsgegevens van aanvragers.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"fys-verkeer":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Uitval van verkeerslichten is onveilig en moet binnen een dag opgelost zijn; vervangen duurt maanden tot een jaar; kentekens en cameragegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"fys-verlichting":{"atlas":null,"b":3,"d":1,"formeel":false,"onderbouwing":"Defecte lampen mogen hooguit een week blijven staan; vervangen in maanden; vooral openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false},"fys-woz":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Aanslagen kunnen een week wachten; vervangen in maanden; namen, adressen en waarden van woningen.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"ict-ai":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"ict-beheer":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"ict-bi":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false},"ict-burgerzaken":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens en valt onder de ondergrens voor gevoelige systemen.","stap0":"kern","vervangtijd_band":3,"verzwaring":true},"ict-contact":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"ict-datacenter":{"atlas":null,"b":5,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is pas na meer dan een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":4,"verzwaring":false},"ict-dms":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"ict-gis":{"atlas":null,"b":2,"d":1,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat vooral openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"ict-iaas":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"ict-iam":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"ict-integratie":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"ict-iot":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false},"ict-m365":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"ict-maatwerk":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"ict-netwerk":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"ict-pentest":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een maand of langer zonder, is binnen 3 dagen te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"ict-saas":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"ict-soc":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"ict-tenderplatform":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"ict-web":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"ict-werkplek":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"ict-zaak":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"inh-accountant":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"De controle kan wachten; een ander kantoor is binnen weken te vinden; financiele en personeelsgegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"inh-advies":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een adviesopdracht kan wachten; een ander bureau is snel gevonden; interne en bestuurlijke stukken.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"inh-detachering":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een ander uitzendbureau is snel gevonden; personeelsgegevens van de gedetacheerden.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"inh-ict":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een maand of langer zonder, is binnen 3 dagen te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"inh-interim":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een andere professional is binnen weken te vinden; personeelsgegevens van de ingehuurde.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"inh-juridisch":{"atlas":null,"b":1,"d":3,"formeel":false,"onderbouwing":"Een advocaat is snel te vervangen; de stukken kunnen bestuurlijk geheim zijn of bijzondere gegevens bevatten.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"inh-onderzoek":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Onderzoek kan wachten; een ander bureau is snel gevonden; enquetes met persoonsgegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"inh-projectbureau":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Projectmanagement kan wachten; een ander bureau is snel gevonden; vooral interne planning.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"inh-salaris":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Salarissen moeten op tijd betaald worden, een dag uitstel is al een probleem; vervangen tot een jaar; BSN en bankgegevens van alle medewerkers.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"prov-gis":{"atlas":null,"b":2,"d":1,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat vooral openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"prov-natuur":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Maatregelen kunnen wachten; een ander bureau is snel gevonden; gegevens van subsidieaanvragers.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"prov-omgeving":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Vergunningen kunnen een week wachten; vervangen tot een jaar; gewone persoonsgegevens van aanvragers.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"prov-ov":{"atlas":null,"b":2,"d":1,"formeel":false,"onderbouwing":"Dienstregelingen zijn openbaar; een andere vervoerder vraagt een aanbesteding, maar de provincie zelf is niet afhankelijk van het systeem.","stap0":"ondersteunend","vervangtijd_band":3,"verzwaring":false},"prov-subsidies":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Uitbetaling kan even wachten; vervangen in maanden; gegevens van aanvragers.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false},"prov-wegen":{"atlas":null,"b":2,"d":1,"formeel":false,"onderbouwing":"Onderhoud kan even wachten; vervangen in maanden; vooral openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false},"rijk-belasting":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is pas na meer dan een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.","stap0":"kern","vervangtijd_band":4,"verzwaring":false},"rijk-defensie":{"atlas":null,"b":5,"d":4,"formeel":true,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is pas na meer dan een jaar te vervangen, bevat gegevens waarmee levens of de staat in gevaar komen en valt onder de ondergrens voor gevoelige systemen.","stap0":"kritiek","vervangtijd_band":4,"verzwaring":true},"rijk-diplomatie":{"atlas":null,"b":4,"d":4,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is pas na meer dan een jaar te vervangen, bevat gegevens waarmee levens of de staat in gevaar komen.","stap0":"kern","vervangtijd_band":4,"verzwaring":false},"rijk-douane":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"rijk-gerubriceerd":{"atlas":null,"b":3,"d":4,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is pas na meer dan een jaar te vervangen, bevat gegevens waarmee levens of de staat in gevaar komen.","stap0":"kern","vervangtijd_band":4,"verzwaring":false},"rijk-inlichtingen":{"atlas":null,"b":5,"d":4,"formeel":true,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is pas na meer dan een jaar te vervangen, bevat gegevens waarmee levens of de staat in gevaar komen en valt onder de ondergrens voor gevoelige systemen.","stap0":"kritiek","vervangtijd_band":4,"verzwaring":true},"rijk-justitie":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens en valt onder de ondergrens voor gevoelige systemen.","stap0":"kern","vervangtijd_band":3,"verzwaring":true},"rijk-kamerstukken":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is binnen 3 maanden te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"rijk-logius":{"atlas":null,"b":5,"d":2,"formeel":true,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kritiek","vervangtijd_band":3,"verzwaring":false},"rijk-onderwijs":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"rijk-pdirekt":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"rijk-reisdocumenten":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is pas na meer dan een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens en valt onder de ondergrens voor gevoelige systemen.","stap0":"kern","vervangtijd_band":4,"verzwaring":true},"rijk-rijksmail":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"rijk-rws-ot":{"atlas":null,"b":5,"d":2,"formeel":true,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is pas na meer dan een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kritiek","vervangtijd_band":4,"verzwaring":false},"rijk-statistiek":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"rijk-subsidies":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"rijk-uitkeringen":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is pas na meer dan een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.","stap0":"kern","vervangtijd_band":4,"verzwaring":false},"rijk-vreemdelingen":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"soc-beschermd":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Opvang moet doorgaan maar de administratie kan een week stilvallen; vervangen in maanden; gegevens over kwetsbare mensen.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"soc-clientondersteuning":{"atlas":null,"b":2,"d":3,"formeel":false,"onderbouwing":"De ondersteuning kan een tijd wachten; een andere aanbieder is snel gevonden; dossiers bevatten gezondheidsgegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"soc-fraude":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Onderzoek kan een week stilliggen; vervangen in maanden; gegevens over fraude en strafrechtelijke verdenkingen.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"soc-ggd":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Bestrijding van infectieziekten kan hooguit een dag zonder; vervangen tot een jaar; gezondheidsgegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"soc-hulpmiddelen":{"atlas":null,"b":2,"d":3,"formeel":false,"onderbouwing":"Levering kan even wachten; een andere leverancier is snel gevonden; het dossier bevat gezondheidsgegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"soc-inburgering":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Cursussen kunnen een tijd zonder; een andere aanbieder is snel gevonden; gewone persoonsgegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"soc-jeugd":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Hooguit een week zonder; vervangen duurt tot een jaar; jeugdhulpdossiers bevatten gezondheids- en gezinsgegevens van kinderen.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"soc-jgz":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Hooguit een week zonder; vervangen tot een jaar; gezondheidsdossiers van kinderen.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"soc-kinderopvang":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Toezicht kan weken wachten; vervangen in maanden; gewone persoonsgegevens van ouders en kinderen.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false},"soc-leerlingenvervoer":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Een week zonder is lastig maar op te vangen; een andere vervoerder is binnen weken te vinden; namen en adressen van kinderen.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"soc-reintegratie":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Hooguit een week zonder; vervangen in maanden; bijstandsdossiers bevatten financiele en persoonlijke gegevens in bulk.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"soc-schuld":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Hooguit een week zonder; vervangen in maanden; schulden en financiele gegevens zijn zwaar vertrouwelijk.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"soc-veilig-thuis":{"atlas":null,"b":4,"d":4,"formeel":false,"onderbouwing":"Meldingen moeten dezelfde dag opgepakt worden; vervangen duurt maanden; afgeschermde adressen en meldingen kunnen levensgevaarlijk zijn.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"soc-wmo":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Zorg voor inwoners loopt een week door zonder dit systeem; vervangen duurt maanden tot een jaar; het dossier bevat gezondheidsgegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"soc-wmo-vervoer":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Een week zonder is lastig maar op te vangen; een andere vervoerder is binnen weken te vinden; namen en adressen van reizigers.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"vei-anpr":{"atlas":null,"b":2,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 3 maanden te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens en valt onder de ondergrens voor gevoelige systemen.","stap0":"kern","vervangtijd_band":2,"verzwaring":true},"vei-bibob":{"atlas":null,"b":1,"d":3,"formeel":false,"onderbouwing":"Screening kan wachten; een ander bureau is snel gevonden; strafrechtelijke gegevens en adviezen over integriteit.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":true},"vei-boa":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Handhaving kan een week wachten; vervangen in maanden; strafrechtelijke gegevens en beeldmateriaal; handhaving valt onder openbare orde.","stap0":"kern","vervangtijd_band":2,"verzwaring":true},"vei-brandweer":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Brandweermaterieel moet binnen een dag werken; vervangen duurt maanden tot een jaar; veiligheid en openbare orde.","stap0":"kern","vervangtijd_band":3,"verzwaring":true},"vei-camera":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is binnen 3 maanden te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens en valt onder de ondergrens voor gevoelige systemen.","stap0":"kern","vervangtijd_band":2,"verzwaring":true},"vei-crisis":{"atlas":null,"b":5,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens en valt onder de ondergrens voor gevoelige systemen.","stap0":"kern","vervangtijd_band":3,"verzwaring":true},"vei-evenementen":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Vergunningen kunnen wachten; een andere partij is snel gevonden; namen en adressen van organisatoren.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"vei-persoonsgericht":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Casusoverleg kan een week wachten; vervangen in maanden; zorg- en strafrechtelijke gegevens over personen.","stap0":"kern","vervangtijd_band":2,"verzwaring":true},"ws-belasting":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Aanslagen kunnen een week wachten; vervangen in maanden; namen, adressen en waarden van woningen.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"ws-keringen":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Dijkwerk kan niet lang stilliggen; vervangen tot een jaar; gegevens over kwetsbare plekken van de waterveiligheid.","stap0":"kern","vervangtijd_band":3,"verzwaring":true},"ws-peilbeheer":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Wateroverlast of droogte vraagt binnen een dag een oplossing; vervangen duurt maanden; sensorgegevens en locaties.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"ws-scada":{"atlas":null,"b":5,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is pas na meer dan een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":4,"verzwaring":false},"ws-zuivering":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Afvalwater moet gezuiverd blijven worden; de installatie is pas na ruim een jaar te vervangen; de besturing kan misbruikt worden.","stap0":"kern","vervangtijd_band":4,"verzwaring":true}},"versie":2,"verzwaring":{"max":3,"plus":1,"waarom":"Openbare orde, veiligheid, justitie, opsporing, defensie of brongegevens basisregistratie: een niveau hoger, hooguit 3."},"vloer":2,"zeer_gevoelig":{"waarom":"D3, vervangtijd langer dan 3 maanden en minstens K2: streef 4, eis blijft 3."}};
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+// Eigen matrix K x D (zie seal-formule/MATRIX-K-D.md): kritikaliteit K1-K4 en gegevens D1-D4 geven het SEAL-niveau 2-4.
+// Overzetting van seal-formule/matrix.py; de regels staan in matrix-regels.js (gegenereerd door site/tools/maak_matrix.py).
+// K en D staan vast per soort applicatie (kd-per-soort.yaml); de ambtenaar kiest alleen de soort en de gegevens.
+// Vaste regels, geen taalmodel. Concept, opgesteld met behulp van AI; niet getoetst door een jurist of inkoopdeskundige.
+(function (root) {
+  var CS = root.CS = root.CS || {};
+  var TWIJFEL = 'twijfel';
+  var ANTWOORDEN = ['ja', 'nee', 'weet-ik-niet'];
+
+  function R() { return CS.matrixRegels || {}; }
+  function eigen(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
+  function bijschrift(regel) { return regel.id + ': ' + regel.waarom; }
+
+  // ---------------------------------------------------------------- K
+  // Geeft { K, regels, meldingen }; elke keuze staat als regel met 'waarom'.
+  function kUitToetsUitleg(stap0, bScores, vervangtijdBand, formeelKritiek) {
+    var kr = R().K_regels;
+    stap0 = String(stap0).trim().toLowerCase();
+    if (['kritiek', 'kern', 'ondersteunend', 'onbekend'].indexOf(stap0) < 0) throw new Error('onbekende waarde stap 0: ' + stap0);
+    if (!eigen(kr.vervangtijd, String(vervangtijdBand))) throw new Error('vervangtijd_band moet 0-4 zijn');
+    if (stap0 === 'onbekend') {
+      var r0 = kr.stap0.onbekend;
+      return { K: r0.k, regels: [bijschrift(r0)], meldingen: [TWIJFEL] };
+    }
+    var tellen = kr.b_vragen.tellen_mee.filter(function (b) { return eigen(bScores, b); });
+    if (!tellen.length) throw new Error('geen van B3, B4, B7 ingevuld');
+    tellen.forEach(function (b) {
+      if ([1, 2, 3, 4, 5].indexOf(bScores[b]) < 0) throw new Error(b + ' moet 1-5 zijn');
+    });
+    var hoogste = Math.max.apply(null, tellen.map(function (b) { return bScores[b]; }));
+    var regels = [kr.b_vragen.id + ': ' + kr.b_vragen.waarom, 'K-B' + hoogste + ': ' + kr.b_naar_k[hoogste].waarom];
+    var k = kr.b_naar_k[hoogste].k;
+    var vt = kr.vervangtijd[vervangtijdBand];
+    if (eigen(vt, 'plus')) {
+      if (k < 4) k = Math.min(vt.max_na_plus, k + vt.plus);
+      regels.push(bijschrift(vt));
+    }
+    var s0 = kr.stap0[stap0 === 'kritiek' && formeelKritiek ? 'kritiek_formeel' : stap0];
+    k = Math.max(s0.min, Math.min(s0.max, k));
+    regels.push(bijschrift(s0));
+    if (eigen(vt, 'max') && !eigen(vt, 'plus')) {
+      k = Math.min(vt.max, k);
+      regels.push(bijschrift(vt));
+    }
+    return { K: k, regels: regels, meldingen: [] };
+  }
+  function kUitToets(stap0, bScores, vervangtijdBand, formeelKritiek) { return kUitToetsUitleg(stap0, bScores, vervangtijdBand, formeelKritiek).K; }
+
+  // ---------------------------------------------------------------- D
+  // Geeft { D, regels, meldingen }. opties: { bijzonder, bsn_aantal, financieel_of_inlog, staatsgeheim }
+  function dUitToetsUitleg(vAntwoorden, opties) {
+    var o = opties || {}, rg = R();
+    Object.keys(vAntwoorden).forEach(function (v) {
+      if (ANTWOORDEN.indexOf(vAntwoorden[v]) < 0) throw new Error(v + ': antwoord moet ja, nee of weet-ik-niet zijn');
+    });
+    var bsn = o.bsn_aantal || 0;
+    if (bsn < 0) throw new Error('bsn_aantal kan niet negatief zijn');
+    var regel = {};
+    rg.D_regels.forEach(function (r) { regel[r.id] = r; });
+    var ja = {};
+    Object.keys(vAntwoorden).forEach(function (v) { if (vAntwoorden[v] === 'ja') ja[v] = true; });
+    var treffers = [];
+    if (ja.V3) treffers.push('D-V3');
+    if (o.staatsgeheim) treffers.push('D-STAATSGEHEIM');
+    ['V1', 'V2', 'V7', 'V4'].forEach(function (v) { if (ja[v]) treffers.push('D-' + v); });
+    if (o.bijzonder) treffers.push('D-BIJZONDER');
+    if (bsn > rg.bsn_grens) treffers.push('D-BSN');
+    if (o.financieel_of_inlog) treffers.push('D-FIN');
+    ['V5', 'V6'].forEach(function (v) { if (ja[v]) treffers.push('D-' + v); });
+    var d, regels;
+    if (treffers.length) {
+      d = Math.max.apply(null, treffers.map(function (t) { return regel[t].d; }));
+      regels = treffers.filter(function (t) { return regel[t].d === d; }).map(function (t) { return bijschrift(regel[t]); });
+    } else if (['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7'].every(function (v) { return vAntwoorden[v] === 'nee'; }) && vAntwoorden.V8 === 'ja') {
+      d = 1; regels = [bijschrift(regel['D-OPENBAAR'])];
+    } else {
+      d = 2; regels = [bijschrift(regel['D-REST'])];
+    }
+    var meldingen = [];
+    var onzeker = [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return 'V' + i; }).filter(function (v) {
+      return (eigen(vAntwoorden, v) ? vAntwoorden[v] : 'weet-ik-niet') === 'weet-ik-niet';
+    });
+    if (onzeker.length && d < 4) {
+      d = 4;
+      regels = [bijschrift(regel['D-TWIJFEL']) + ' (' + onzeker.join(', ') + ')'];
+      meldingen = [TWIJFEL];
+    }
+    return { D: d, regels: regels, meldingen: meldingen };
+  }
+  function dUitToets(vAntwoorden, opties) { return dUitToetsUitleg(vAntwoorden, opties).D; }
+
+  // ---------------------------------------------------------------- SEAL
+  // Geeft { eis, streef, redenen[] }. De eis is nooit lager dan de vloer (2); D4 geeft altijd eis 4.
+  // opties: { atlas_profiel, integriteit_max, wettelijk_minimum, verzwaring, vervangtijd_band }
+  function seal(K, D, opties) {
+    var o = opties || {}, rg = R();
+    var atlas = o.atlas_profiel == null ? null : o.atlas_profiel;
+    var integriteit = o.integriteit_max == null ? 1 : o.integriteit_max;
+    var wet = o.wettelijk_minimum == null ? null : o.wettelijk_minimum;
+    var vt = o.vervangtijd_band == null ? null : o.vervangtijd_band;
+    if ([1, 2, 3, 4].indexOf(K) < 0 || [1, 2, 3, 4].indexOf(D) < 0) throw new Error('K en D moeten 1-4 zijn');
+    if ([null, 'A', 'B', 'C'].indexOf(atlas) < 0) throw new Error('ATLAS-profiel moet None, A, B of C zijn');
+    if ([1, 2, 3, 4, 5].indexOf(integriteit) < 0) throw new Error('integriteit_max moet 1-5 zijn');
+    if (wet != null && [0, 1, 2, 3, 4].indexOf(wet) < 0) throw new Error('wettelijk_minimum moet None of 0-4 zijn');
+    var eis = rg.matrix[K][D], streef = eis;
+    var redenen = ['Matrix K' + K + ' x D' + D + ': eis ' + eis + '.'];
+    if (K === 4 && D < 4) {
+      streef = rg.k4_streefniveau;
+      redenen.push('K4: eis ' + eis + ', streef ' + streef + ' als gunningscriterium.');
+    }
+    if (eis < rg.vloer) {
+      eis = Math.max(eis, rg.vloer);
+      redenen.push('Vloer: nooit lager dan SEAL ' + rg.vloer + '.');
+    }
+    function verhoog(nieuwEis, nieuwStreef, tekst) {
+      if (nieuwEis > eis || nieuwStreef > streef) {
+        eis = Math.max(eis, nieuwEis); streef = Math.max(streef, nieuwStreef);
+        redenen.push(tekst);
+      }
+    }
+    if (atlas) {
+      var a = rg.atlas_vloer[atlas];
+      verhoog(a.eis, a.streef, 'ATLAS ' + atlas + ': eis minstens ' + a.eis + ', streef ' + a.streef + '. ' + a.waarom);
+    }
+    if (integriteit === 5) {
+      var m = rg.integriteit5_min;
+      verhoog(m, m, 'Integriteit 5 (fraude of verkeerde besluiten met grote gevolgen): eis minstens ' + m + '.');
+    }
+    if (o.verzwaring) {
+      var v = rg.verzwaring;
+      verhoog(Math.min(v.max, eis + v.plus), 0, 'Verzwaring: ' + v.waarom);
+    }
+    if (D === 3 && K >= 2 && vt != null && vt >= 3) verhoog(0, 4, 'Zeer gevoelig en moeilijk vervangbaar: ' + rg.zeer_gevoelig.waarom);
+    if (wet) verhoog(wet, wet, 'Wettelijk minimum ' + wet + ' (vindplaats verplicht).');
+    streef = Math.max(streef, eis);
+    return { eis: eis, streef: streef, redenen: redenen };
+  }
+
+  // ---------------------------------------------------------------- voorstel voor een tender
+  function dVan(datasoort) {
+    var t = R().d_per_gegevenssoort;
+    return eigen(t, datasoort) ? t[datasoort] : null;
+  }
+
+  var K_ZIN = {
+    4: 'Uw organisatie kan deze dienst geen uur missen.',
+    3: 'Uw organisatie kan hooguit een dag zonder deze dienst.',
+    2: 'Uw organisatie kan hooguit een week zonder deze dienst.',
+    1: 'Uw organisatie kan een week of langer zonder deze dienst.'
+  };
+  var D_ZIN = {
+    4: 'Er staan gegevens in waarmee levens of de veiligheid van de staat in gevaar kunnen komen.',
+    3: 'Er staan gegevens in waarmee iemand zware schade kan aanrichten, zoals BSN in bulk.',
+    2: 'Er staan gewone persoonsgegevens of interne gegevens in; misbruik geeft hinder, maar is te herstellen.',
+    1: 'De gegevens zijn openbaar.'
+  };
+
+  // CS.matrix.voorstel({ tender, datasoorten: [...], organisatieGroep })
+  // -> { K, D, eis, streef, twijfel, redenen[], uitleg[], bepalend }
+  // bepalend: 'K' | 'D' | 'beide' | 'vloer' | 'verzwaring' | 'atlas'
+  function voorstel(inv) {
+    inv = inv || {};
+    var rg = R(), soorten = rg.soorten || {};
+    var tender = inv.tender, soort = eigen(soorten, tender) ? soorten[tender] : null;
+    var kRes, vt, atlas = null, verzwaring = false, D;
+    var redenen = [];
+    if (soort) {
+      kRes = kUitToetsUitleg(soort.stap0, { B3: soort.b, B4: soort.b, B7: soort.b }, soort.vervangtijd_band, !!soort.formeel);
+      vt = soort.vervangtijd_band; atlas = soort.atlas || null; verzwaring = !!soort.verzwaring; D = soort.d;
+    } else {
+      kRes = kUitToetsUitleg('onbekend', {}, 4, false);
+      vt = 4; D = 2;
+    }
+    var K = kRes.K, twijfel = kRes.meldingen.indexOf(TWIJFEL) >= 0;
+    redenen = redenen.concat(kRes.regels);
+    redenen.push('D-SOORT: ' + (soort ? 'de tabel geeft voor deze soort D' + D + '. ' + soort.onderbouwing
+      : 'soort onbekend; D begint op 2 en gaat alleen omhoog door aangevinkte gegevens.'));
+    var dData = null, dNamen = [];
+    (Array.isArray(inv.datasoorten) ? inv.datasoorten : []).forEach(function (s) {
+      var d = dVan(s);
+      if (d == null) return;
+      if (dData == null || d > dData) { dData = d; dNamen = []; }
+      if (d === dData) dNamen.push(s);
+    });
+    if (dData != null && dData > D) {
+      D = dData;
+      redenen.push('D-GEGEVENS: aangevinkte gegevens (' + dNamen.join(', ') + ') geven D' + dData + '; de hoogste telt en D gaat alleen omhoog.');
+    }
+    var s = seal(K, D, { atlas_profiel: atlas, verzwaring: verzwaring, vervangtijd_band: vt });
+    redenen = redenen.concat(s.redenen);
+
+    // Wat bepaalt het niveau? Eerst wat boven de cel uitkomt, anders de zwaarste as.
+    var cel = rg.matrix[K][D], sans = seal(K, D, { vervangtijd_band: vt }), bepalend;
+    if (s.eis > sans.eis) {
+      var alleenAtlas = atlas ? seal(K, D, { atlas_profiel: atlas, vervangtijd_band: vt }).eis : 0;
+      bepalend = alleenAtlas >= s.eis ? 'atlas' : 'verzwaring';
+    } else {
+      var eisK = rg.matrix[K][1], eisD = rg.matrix[1][D];
+      if (s.eis === rg.vloer && eisK === rg.vloer && eisD === rg.vloer) bepalend = 'vloer';
+      else if (eisK === s.eis && eisD < s.eis) bepalend = 'K';
+      else if (eisD === s.eis && eisK < s.eis) bepalend = 'D';
+      else bepalend = 'beide';
+    }
+
+    var uitleg = [K_ZIN[K], D_ZIN[D]];
+    if (twijfel) uitleg.push('Wij weten niet zeker welke soort dienst dit is, dus rekenen we voorlopig met het strengste.');
+    if (bepalend === 'vloer') uitleg.push('Een ondergrens van niveau 2 geldt altijd.');
+    if (bepalend === 'verzwaring') uitleg.push('Het gaat om openbare orde, veiligheid of een basisregister; daarom ligt het niveau een stap hoger.');
+    if (bepalend === 'atlas') uitleg.push('Een landelijk beveiligingsprofiel schrijft voor deze dienst minstens dit niveau voor.');
+    if (s.streef > s.eis) uitleg.push('Wij vragen niveau ' + s.eis + ' en laten niveau ' + s.streef + ' extra meewegen bij de gunning' +
+      (K === 4 ? ', omdat bijna niemand dat nu kan aantonen.' : '.'));
+    uitleg = uitleg.slice(0, 4);
+
+    return { K: K, D: D, eis: s.eis, streef: s.streef, twijfel: twijfel, redenen: redenen, uitleg: uitleg, bepalend: bepalend,
+      cel: cel, soort: soort ? tender : null };
+  }
+
+  // De 4x4 matrix voor een uitklapper "Hoe is dit berekend?".
+  var K_LABEL = { 1: 'Een week of langer zonder', 2: 'Hooguit een week zonder', 3: 'Hooguit een dag zonder', 4: 'Geen uur zonder' };
+  var D_LABEL = { 1: 'Openbare gegevens', 2: 'Gewone persoonsgegevens', 3: 'Zware gegevens (zoals BSN in bulk)', 4: 'Levens of staat in gevaar' };
+  // { vloer, kolommen: [{d, label}], rijen: [{k, label, cellen: [{d, eis, streef}]}] }
+  function tabel() {
+    var rijen = [];
+    [1, 2, 3, 4].forEach(function (k) {
+      rijen.push({ k: k, label: K_LABEL[k], cellen: [1, 2, 3, 4].map(function (d) {
+        var s = seal(k, d);
+        return { d: d, eis: s.eis, streef: s.streef };
+      }) });
+    });
+    return { vloer: R().vloer, kolommen: [1, 2, 3, 4].map(function (d) { return { d: d, label: D_LABEL[d] }; }), rijen: rijen };
+  }
+
+  CS.matrix = { kUitToetsUitleg: kUitToetsUitleg, kUitToets: kUitToets, dUitToetsUitleg: dUitToetsUitleg, dUitToets: dUitToets, seal: seal,
+    voorstel: voorstel, tabel: tabel, dVan: dVan };
+  if (typeof module !== 'undefined' && module.exports) module.exports = CS.matrix;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+// Het SEAL-niveau volgt automatisch uit de tender: de tendersoort geeft K (hoe lang zonder) en D (gegevens) via de matrix
+// K x D v2 (CS.matrix, matrix-regels.js). Formule v3 (CS.sealformule) is alleen nog terugval als CS.matrix ontbreekt.
 // De aangeleverde gegevens (hoogste klasse uit de indeling, inclusief kruisbesmetting) mogen de factor gegevens alleen verhogen.
 // Geen taalmodel, geen vragen aan de ambtenaar. Het resultaat is een voorstel; de ambtenaar bevestigt het of kiest zelf een niveau.
 // Concept, indicatief; niet getoetst door inkoopdeskundige of jurist; geen juridisch advies.
@@ -20339,10 +20673,29 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     return namen.slice(0, 6).join(', ') + (namen.length > 6 ? ' en ' + (namen.length - 6) + ' andere' : '');
   }
 
-  // { niveau: 0..4 of null, bron: 'formule' | 'gegevens' | 'geen', redenen: [..], uitkomst, invoer, gegevens }
+  // Soorten gegevens van de kolommen voor de matrix. Koppelsleutels (kruisbesmetting) die de kolom op klasse 3 brengen
+  // zonder dat een soort dat al doet, tellen als identificatienummer (D3).
+  function matrixDatasoorten(state, g) {
+    var uit = [];
+    lijst(state && state.kolommen).filter(Boolean).forEach(function (k) {
+      if (k.soort && CS.matrix.dVan(k.soort) != null && uit.indexOf(k.soort) < 0) uit.push(k.soort);
+    });
+    var hoogste = uit.reduce(function (m, x) { return Math.max(m, CS.matrix.dVan(x)); }, 0);
+    if (g && g.klasse != null && g.klasse >= 3 && hoogste < 3) uit.push('identificatienummer');
+    return uit;
+  }
+
+  // { niveau: 0..4 of null, bron: 'matrix' | 'formule' | 'gegevens' | 'geen', redenen: [..], uitkomst, invoer, gegevens }
+  // Bij bron 'matrix': niveau is de eis; verder streef, uitleg (gewone taal), twijfel, K, D, bepalend en matrix (het volledige resultaat).
   function voorstel(state) {
     var a = (state && state.aankoop) || {};
     var g = gegevensHoogste(state || {});
+    var heeftGegevens = lijst(state && state.kolommen).filter(Boolean).length > 0;
+    if (CS.matrix && CS.matrixRegels && (a.tender || heeftGegevens)) {
+      var m = CS.matrix.voorstel({ tender: a.tender, datasoorten: matrixDatasoorten(state, g), organisatieGroep: a.organisatieGroep });
+      return { niveau: m.eis, streef: m.streef, uitleg: m.uitleg, twijfel: m.twijfel, K: m.K, D: m.D, bepalend: m.bepalend, bron: 'matrix',
+        redenen: m.redenen, matrix: m, uitkomst: null, invoer: null, gegevens: g };
+    }
     var inv = kalibratieInvoer(a.tender, a.organisatieGroep, g.klasse);
     if (inv && CS.sealformule) {
       var u = null;
@@ -20380,6 +20733,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (!Array.isArray(z.scopes)) z.scopes = z.scope ? [z.scope] : [];
     if (!Array.isArray(z.tenders)) z.tenders = [];
     z.bevestigd = z.bevestigd === true;
+    if (!z.afwijking || typeof z.afwijking !== 'object') z.afwijking = null;
     return z;
   }
 
@@ -20387,7 +20741,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   function zorg(state) {
     var z = zelfVan(state), v = voorstel(state);
     var s = v.niveau == null ? '' : 'seal' + v.niveau;
-    if (z.voorstel !== s) { z.voorstel = s; z.niveau = s; z.bevestigd = false; }
+    if (z.voorstel !== s) { z.voorstel = s; z.niveau = s; z.bevestigd = false; z.afwijking = null; }
     return v;
   }
   // Eén knop: het voorstel bevestigen.
@@ -20397,10 +20751,25 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     z.niveau = z.voorstel; z.bevestigd = true;
     return true;
   }
-  // Zelf een ander niveau kiezen (seal0 .. seal4).
+  // Zelf een ander niveau kiezen. Nooit onder seal2; lager dan het voorstel kan alleen met een reden via verlaag().
+  // Hoger dan het voorstel mag zonder reden.
   function kies(state, niveauId) {
-    var z = zelfVan(state);
-    if (nr(niveauId) == null) return false;
+    var z = zelfVan(state), n = nr(niveauId);
+    if (n == null || n < 2) return false;
+    var v = nr(z.voorstel);
+    if (v != null && n < v) return false;
+    z.niveau = niveauId; z.bevestigd = true;
+    if (v == null || n >= v) z.afwijking = null;
+    return true;
+  }
+  // Lager dan het voorstel, met reden. soort: 'tender' (past alleen bij deze tender) of 'systeem' (fout in het systeem).
+  // De afwijking gaat naar het Kantoor; tot die beslist blijft de status 'bij Kantoor'.
+  function verlaag(state, niveauId, reden, soort) {
+    var z = zelfVan(state), n = nr(niveauId), v = nr(z.voorstel);
+    if (n == null || n < 2 || v == null || n >= v) return false;
+    if (typeof reden !== 'string' || !reden.trim()) return false;
+    if (soort !== 'tender' && soort !== 'systeem') return false;
+    z.afwijking = { van: z.voorstel, naar: niveauId, reden: reden.trim(), soort: soort, status: 'bij Kantoor' };
     z.niveau = niveauId; z.bevestigd = true;
     return true;
   }
@@ -20435,7 +20804,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   }
 
   CS.niveau = { SOORT_ORGANISATIE: SOORT_ORGANISATIE, soortOrganisatie: soortOrganisatie, kalibratieInvoer: kalibratieInvoer, gegevensHoogste: gegevensHoogste,
-    voorstel: voorstel, zorg: zorg, bevestig: bevestig, kies: kies, selectieInvoer: selectieInvoer, selecteer: selecteer, kolommen: kolommen, zelfVan: zelfVan };
+    voorstel: voorstel, zorg: zorg, bevestig: bevestig, kies: kies, verlaag: verlaag, selectieInvoer: selectieInvoer, selecteer: selecteer, kolommen: kolommen, zelfVan: zelfVan };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.niveau;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -22124,61 +22493,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     return h;
   }
 
-  // Tendersoort voorstellen uit de tekst: woordovereenkomst met de naam en de gegevens van elke tendersoort, zwaarder voor zeldzame woorden.
-  // Vaste regels, geen taalmodel; de ambtenaar beslist met één klik.
-  var TS_STOP = {};
-  ('voor met bij als dat dit deze die wij zijn wordt worden door ook naar niet aan uit over onder tot dan maar nog meer alle andere kan moet moeten willen heeft hebben ons onze hun haar zich wat wie hoe waar wanneer omdat zodat tussen binnen eventueel inclusief gemeente organisatie diensten dienst nieuwe nieuw gaan graag eisen eis richtlijnen tender').split(' ').forEach(function (w) { TS_STOP[w] = 1; });
-  function tsStam(w) {
-    if (w.length > 6 && /(en|er)$/.test(w)) return w.slice(0, -2);
-    if (w.length > 5 && /(s|e)$/.test(w)) return w.slice(0, -1);
-    return w;
-  }
-  function tsStammen(t) {
-    var uit = [], gezien = {};
-    zonderDiakrieten(t).split(/[^a-z0-9]+/).forEach(function (w) {
-      if (w.length < 4 || TS_STOP[w] || /^\d+$/.test(w)) return;
-      var x = tsStam(w);
-      if (!gezien[x]) { gezien[x] = 1; uit.push(x); }
-    });
-    return uit;
-  }
-  var tsIndex = null;
-  function tsBouw() {
-    var lijst = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
-    if (tsIndex && tsIndex.lijst === lijst) return tsIndex;
-    var df = {}, rijen = lijst.map(function (t) {
-      var naam = tsStammen(t.label || t.naam || ''), geg = tsStammen((t.datasoorten || []).join(' '));
-      var w = {};
-      geg.forEach(function (x) { w[x] = 1; });
-      naam.forEach(function (x) { w[x] = 3; });
-      Object.keys(w).forEach(function (x) { df[x] = (df[x] || 0) + 1; });
-      return { t: t, w: w };
-    });
-    tsIndex = { lijst: lijst, rijen: rijen, df: df, n: lijst.length };
-    return tsIndex;
-  }
-  function tenderVoorstel(tekst) {
-    var q = tsStammen(tekst);
-    if (!q.length) return null;
-    var I = tsBouw(), beste = null, tweede = 0;
-    I.rijen.forEach(function (r, i) {
-      var som = 0;
-      q.forEach(function (x) {
-        var gewicht = r.w[x], sleutel = x;
-        if (!gewicht) {
-          // samenstellingen: "schoonmaakwerk" past bij "schoonmaak"; telt minder dan een gelijk woord
-          Object.keys(r.w).forEach(function (y) {
-            if (y.length >= 5 && x.length >= 5 && (x.indexOf(y) === 0 || y.indexOf(x) === 0) && r.w[y] * 0.75 > gewicht) { gewicht = r.w[y] * 0.75; sleutel = y; }
-          });
-        }
-        if (gewicht) som += gewicht * Math.log(1 + I.n / (I.df[sleutel] || 1));
-      });
-      if (som > 0 && (!beste || som > beste.som)) { if (beste) tweede = beste.som; beste = { t: r.t, som: som, i: i }; }
-      else if (som > tweede) tweede = som;
-    });
-    if (!beste || beste.som < 5 || beste.som - tweede < 1) return null;
-    return beste.t;
-  }
+  // Tendersoort voorstellen uit de tekst: zie herkenning.js (CS.herkenning.tender); CS.tenderVoorstel blijft als alias.
+  var tenderVoorstel = function (tekst) { return CS.herkenning ? CS.herkenning.tender(tekst) : null; };
   CS.tenderVoorstel = tenderVoorstel;
   function tenderVoorstelHtml(a) {
     var t = tenderVoorstel(a.richtlijnen || '');
