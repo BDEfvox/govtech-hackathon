@@ -1,0 +1,20 @@
+# Bewaakte bronnen van Wetwacht. Aanpassen mag; Wetwacht draait alleen op wat hier staat.
+bwb:
+  - {id: BWBR0032203, naam: Aanbestedingswet 2012, afkorting: Aw}
+  - {id: BWBR0032919, naam: Aanbestedingsbesluit, afkorting: Ab}
+  - {id: BWBR0040940, naam: Uitvoeringswet Algemene verordening gegevensbescherming, afkorting: UAVG}
+  - {id: BWBR0007376, naam: Archiefwet 1995, afkorting: Archiefwet}
+  # Wet open overheid (Woo)
+  - {id: BWBR0045754, naam: Wet open overheid, afkorting: Woo}
+  # Cyberbeveiligingswet: BWB-id nog niet vastgesteld, daarom weggelaten tot dat bekend is.
+rechtspraak:
+  rechtsgebieden:
+    - civielRecht_aanbestedingsrecht
+    - bestuursrecht
+  max: 30
+bekendmakingen:
+  publicatienaam: Staatsblad
+later:
+  - EUR-Lex (AVG, NIS2, Data Act, AI Act)
+  - HvJ EU
+  - AP/EDPB-besluiten
