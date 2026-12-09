@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 import yaml
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HIER, 'data')
+DATA = os.environ.get('WETWACHT_DATA') or os.path.join(HIER, 'data')
 GENESIS = '0' * 64
 JURIST_ROLLEN = {'jurist', 'senior jurist', 'juridisch adviseur', 'bedrijfsjurist', 'jurist inkoop', 'aanbestedingsjurist'}
 ACTIES = {'wijzig', 'nieuw', 'vervalt', 'geen-gevolg'}
@@ -123,7 +123,7 @@ def beoordeel(voorstel, besluit, naam, rol, reden, actie=None, tekst=None, eisen
             raise BesluitFout('Bij %s moet de jurist zelf de tekst aanleveren.' % actie)
     else:
         actie, tekst = None, None
-    doel = list(eisen) if eisen else [g['eis'] for g in voorstel.get('geraakte_eisen', []) if g['sterkte'] in ('artikel', 'wet')]
+    doel = list(eisen) if eisen else [g['eis'] for g in voorstel.get('geraakte_eisen', []) if g['sterkte'] in ('artikel', 'wet', 'ambtenaar')]
     rec = _voeg_toe({'type': 'jurist-besluit', 'voorstel': voorstel['id'], 'besluit': besluit, 'actie': actie,
                      'tekst': tekst, 'eisen': doel, 'naam': naam.strip(), 'rol': rol.strip(), 'reden': reden.strip()},
                     data_dir)

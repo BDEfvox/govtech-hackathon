@@ -239,6 +239,7 @@
       niveau: r && r.niveau != null ? r.niveau : null,
       voorstel: opties.voorstel == null ? null : opties.voorstel,
       onderbouwing: ond,
+      richtlijnen: String(opties.richtlijnen == null ? '' : opties.richtlijnen).trim(),
       aantallen: { gekozen: kr.gekozen.length, afvallers: kr.afvallers.length },
       eisen: rijen
     };

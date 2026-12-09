@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Wetwacht CLI: python3 -m wetwacht {dagelijks|demo|wachtrij|beoordeel|overneem|controleer}"""
+"""Wetwacht CLI: python3 -m wetwacht {dagelijks|demo|wachtrij|beoordeel|overneem|controleer|terugkoppeling|sitestatus}"""
 import argparse
 import json
 import os
@@ -7,7 +7,7 @@ import shutil
 import sys
 from datetime import datetime, timedelta, timezone
 
-from . import besluiten, bronnen, koppel, koppeltabel
+from . import besluiten, bronnen, koppel, koppeltabel, terugkoppeling
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 DATA = besluiten.DATA
@@ -65,7 +65,7 @@ def wachtrij_md(voorstellen, titel, demo=False):
               '> fictieve jurist (%s) en heeft geen rechtskracht. Wetwacht (geen taalmodel) maakt voorstellen; alleen een jurist beslist.' % DEMO_JURIST, '']
     open_ = [v for v in voorstellen.values() if v['status'] == 'open']
     klaar = [v for v in voorstellen.values() if v['status'] != 'open']
-    volgorde = {'artikel': 0, 'wet': 1, 'ter-kennisname': 2}
+    volgorde = {'ambtenaar': 0, 'artikel': 0, 'wet': 1, 'ter-kennisname': 2}
     open_.sort(key=lambda v: (volgorde[v['sterkte']], v['signaal']['datum'], v['id']))
     r += ['Open voor beoordeling door een jurist: **%d**. Al beoordeeld: %d.' % (len(open_), len(klaar)), '']
     for v in open_:
@@ -74,6 +74,9 @@ def wachtrij_md(voorstellen, titel, demo=False):
               '- Signaal: %s %s, %s, %s' % (s['soort'], s['kenmerk'], s['datum'], s['url']),
               '- Samenvatting: ' + s['tekst'],
               '- Tendersoorten: %s. Niveaus: %s.' % (', '.join(v['tendersoorten']) or '-', ', '.join(map(str, v['niveaus'])) or '-')]
+        if v.get('herkomst') == 'ambtenaar':
+            r.append('- Herkomst: ambtenaar (%s). Keuze: %s. Toelichting: %s. Tendersoort: %s. SEAL-niveau: %s.' % (
+                v['organisatie'], v['keuze'], v['toelichting'], v['tendersoort'] or '-', v['sealNiveau'] if v['sealNiveau'] != '' else '-'))
         if v['geraakte_eisen']:
             r.append('- Geraakte eisen (%d):' % len(v['geraakte_eisen']))
             for g in v['geraakte_eisen'][:15]:
@@ -113,6 +116,13 @@ def cmd_demo(_a):
     if doel:
         besluiten.beoordeel(doel, 'goedgekeurd', DEMO_JURIST, 'jurist',
                             'DEMO: voorbeeldbesluit. Uitspraak gelezen; eisen blijven ongewijzigd.', actie='geen-gevolg', data_dir=data)
+    tk = os.path.join(FIX, 'terugkoppeling-demo.json')
+    if os.path.exists(tk):
+        importeer_terugkoppeling(_lees(tk, {}), data)
+        goed = next((v for v in laad_voorstellen(data).values() if v.get('wijziging') == 'toevoegen' and v['status'] == 'open'), None)
+        if goed:
+            besluiten.beoordeel(goed, 'goedgekeurd', DEMO_JURIST, 'jurist', 'DEMO: voorbeeldbesluit op een terugkoppeling.',
+                                actie='geen-gevolg', data_dir=data)
     voorstellen = laad_voorstellen(data)
     for v in voorstellen.values():
         v['demo'] = True
@@ -125,6 +135,48 @@ def cmd_demo(_a):
         len(signalen), len(voorstellen), n_open, len(voorstellen) - n_open, melding))
     print('Geschreven: wetwacht/demo/juristenwachtrij.md en wetwacht/demo/voorstellen.json')
     return 0 if ok else 1
+
+
+def importeer_terugkoppeling(doc, data_dir):
+    """Valideert en zet elke wijziging als open voorstel in de wachtrij. Geeft (nieuw, bestaand). Gooit TerugkoppelingFout."""
+    fouten = terugkoppeling.valideer(doc)
+    if fouten:
+        raise terugkoppeling.TerugkoppelingFout('; '.join(fouten))
+    pad = os.path.join(data_dir, 'voorstellen.json')
+    bestaand = _lees(pad, {})
+    nieuw = 0
+    for v in terugkoppeling.maak_voorstellen(doc):
+        if v['id'] not in bestaand:
+            bestaand[v['id']] = v
+            nieuw += 1
+    _schrijf_json(pad, bestaand)
+    return nieuw, len(doc['wijzigingen']) - nieuw
+
+
+def cmd_terugkoppeling(a):
+    try:
+        with open(a.bestand, encoding='utf-8-sig') as f:
+            doc = json.load(f)
+    except (OSError, ValueError) as e:
+        print('Geweigerd: bestand niet te lezen als JSON (%s).' % e)
+        return 1
+    try:
+        nieuw, bestond = importeer_terugkoppeling(doc, DATA)
+    except terugkoppeling.TerugkoppelingFout as e:
+        print('Geweigerd: %s' % e)
+        return 1
+    print('%d voorstellen met status open in de juristenwachtrij gezet (%d stonden er al).' % (nieuw, bestond))
+    return 0
+
+
+def cmd_sitestatus(a):
+    data = a.data or (DATA if os.path.exists(os.path.join(DATA, 'voorstellen.json')) else os.path.join(DEMO, 'data'))
+    status = terugkoppeling.status_per_eis(laad_voorstellen(data), None)
+    os.makedirs(os.path.dirname(os.path.abspath(a.uit)), exist_ok=True)
+    with open(a.uit, 'w', encoding='utf-8') as f:
+        f.write(terugkoppeling.als_js(status))
+    print('Sitestatus geschreven naar %s (%d eisen, %d terugkoppelingen).' % (a.uit, len(status['eisen']), len(status['terugkoppelingen'])))
+    return 0
 
 
 def cmd_dagelijks(a):
@@ -240,6 +292,13 @@ def main(argv=None):
     s.add_argument('--niet', action='store_true', help='niet overnemen (reden blijft verplicht)')
     s.set_defaults(f=cmd_overneem)
     sub.add_parser('controleer', help='controleer hashketen van besluiten').set_defaults(f=cmd_controleer)
+    s = sub.add_parser('terugkoppeling', help='terugkoppeling uit de site (JSON) als open voorstellen in de wachtrij')
+    s.add_argument('bestand')
+    s.set_defaults(f=cmd_terugkoppeling)
+    s = sub.add_parser('sitestatus', help='schrijf kantoor-status.js voor de site')
+    s.add_argument('--uit', required=True)
+    s.add_argument('--data', help='map met voorstellen.json en besluiten.jsonl (standaard wetwacht/data, anders de demo)')
+    s.set_defaults(f=cmd_sitestatus)
     a = p.parse_args(argv)
     return a.f(a)
 

@@ -19511,6 +19511,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       niveau: r && r.niveau != null ? r.niveau : null,
       voorstel: opties.voorstel == null ? null : opties.voorstel,
       onderbouwing: ond,
+      richtlijnen: String(opties.richtlijnen == null ? '' : opties.richtlijnen).trim(),
       aantallen: { gekozen: kr.gekozen.length, afvallers: kr.afvallers.length },
       eisen: rijen
     };
@@ -19536,6 +19537,165 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
 
 </script>
 <script>
+// Gegenereerd door `python3 -m wetwacht sitestatus`. Niet met de hand wijzigen.
+(function (root) {
+  var CS = root.CS = root.CS || {};
+  CS.kantoorStatus = {
+  "eisen": {
+    "bijlage-a": {
+      "besluiten": [
+        {
+          "actie": "geen-gevolg",
+          "besluit": "goedgekeurd",
+          "datum": "2026-12-09",
+          "herkomst": "wet",
+          "voorstel": "VS-5f825af8af0d"
+        }
+      ],
+      "open": {
+        "ambtenaar": 0,
+        "wet": 1
+      }
+    },
+    "combinatievorming": {
+      "besluiten": [
+        {
+          "actie": "geen-gevolg",
+          "besluit": "goedgekeurd",
+          "datum": "2026-12-09",
+          "herkomst": "wet",
+          "voorstel": "VS-5f825af8af0d"
+        }
+      ],
+      "open": {
+        "ambtenaar": 0,
+        "wet": 1
+      }
+    },
+    "europese-jurisdictie-uitsluiting": {
+      "besluiten": [
+        {
+          "actie": "geen-gevolg",
+          "besluit": "goedgekeurd",
+          "datum": "2026-12-09",
+          "herkomst": "wet",
+          "voorstel": "VS-5f825af8af0d"
+        }
+      ],
+      "open": {
+        "ambtenaar": 0,
+        "wet": 1
+      }
+    },
+    "ict-open-standaarden": {
+      "besluiten": [
+        {
+          "actie": "geen-gevolg",
+          "besluit": "goedgekeurd",
+          "datum": "2026-12-09",
+          "herkomst": "wet",
+          "voorstel": "VS-5f825af8af0d"
+        }
+      ],
+      "open": {
+        "ambtenaar": 0,
+        "wet": 1
+      }
+    },
+    "inhuur-tarieven": {
+      "besluiten": [
+        {
+          "actie": "geen-gevolg",
+          "besluit": "goedgekeurd",
+          "datum": "2026-12-09",
+          "herkomst": "wet",
+          "voorstel": "VS-5f825af8af0d"
+        }
+      ],
+      "open": {
+        "ambtenaar": 0,
+        "wet": 1
+      }
+    },
+    "marktconsultatie": {
+      "besluiten": [
+        {
+          "actie": "geen-gevolg",
+          "besluit": "goedgekeurd",
+          "datum": "2026-12-09",
+          "herkomst": "wet",
+          "voorstel": "VS-5f825af8af0d"
+        }
+      ],
+      "open": {
+        "ambtenaar": 0,
+        "wet": 1
+      }
+    },
+    "percelen-datacompartiment": {
+      "besluiten": [
+        {
+          "actie": "geen-gevolg",
+          "besluit": "goedgekeurd",
+          "datum": "2026-12-09",
+          "herkomst": "wet",
+          "voorstel": "VS-5f825af8af0d"
+        }
+      ],
+      "open": {
+        "ambtenaar": 0,
+        "wet": 1
+      }
+    },
+    "social-return": {
+      "besluiten": [
+        {
+          "actie": "geen-gevolg",
+          "besluit": "goedgekeurd",
+          "datum": "2026-12-09",
+          "herkomst": "wet",
+          "voorstel": "VS-5f825af8af0d"
+        }
+      ],
+      "open": {
+        "ambtenaar": 0,
+        "wet": 1
+      }
+    },
+    "voorwerp": {
+      "besluiten": [
+        {
+          "actie": "geen-gevolg",
+          "besluit": "goedgekeurd",
+          "datum": "2026-12-09",
+          "herkomst": "wet",
+          "voorstel": "VS-5f825af8af0d"
+        }
+      ],
+      "open": {
+        "ambtenaar": 1,
+        "wet": 1
+      }
+    }
+  },
+  "terugkoppelingen": {
+    "2026-12-09T10:00:00Z#w-1": {
+      "status": "open",
+      "voorstel": "VS-TK-6837c7c24d"
+    },
+    "2026-12-09T10:05:00Z#w-2": {
+      "actie": "geen-gevolg",
+      "datum": "2026-12-09",
+      "status": "goedgekeurd",
+      "voorstel": "VS-TK-0e39705c93"
+    }
+  },
+  "versie": 1
+};
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
 // Terugkoppeling naar "het Kantoor": de ambtenaar haalt een eis weg of voegt een eis toe; het Kantoor (juristen) kijkt dat na.
 // Pure functies, geen DOM en geen opslag. De wachtrij is een lijst; elke functie geeft een nieuwe lijst terug.
 (function (root) {
@@ -19548,7 +19708,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   function lijst(w) { return Array.isArray(w) ? w : []; }
   function context(c) {
     c = c || {};
-    return { tendersoort: tekst(c.tendersoort), organisatie: tekst(c.organisatie), sealNiveau: c.sealNiveau == null ? '' : c.sealNiveau };
+    return { tendersoort: tekst(c.tendersoort), organisatie: tekst(c.organisatie), sealNiveau: c.sealNiveau == null ? '' : c.sealNiveau, richtlijnen: tekst(c.richtlijnen) };
   }
   function tijdstip(o) { return o && o.nu ? String(o.nu) : new Date().toISOString(); }
   function nieuwId(w, o) {
@@ -19607,17 +19767,28 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   function aantal(wachtrij) { return openstaand(wachtrij).length; }
   function weggehaald(wachtrij, eisId) { return openstaand(wachtrij).filter(function (x) { return x.soort === 'weghalen' && x.eisId === eisId; })[0] || null; }
   function toegevoegd(wachtrij) { return openstaand(wachtrij).filter(function (x) { return x.soort === 'toevoegen'; }); }
-  function magDownloaden(wachtrij) {
+  // Status uit het Kantoor (js/kantoor-status.js, gegenereerd door Wetwacht). Zonder dat bestand: leeg.
+  function kStatus(st) { return st || root.CS.kantoorStatus || { eisen: {}, terugkoppelingen: {} }; }
+  function terugkoppelingId(x) { return tekst(x && x.tijdstip) + '#' + tekst(x && x.id); }
+  // 'goedgekeurd', 'afgekeurd', 'open' of '' (nog niet bij Wetwacht aangekomen).
+  function statusVan(x, st) { var t = (kStatus(st).terugkoppelingen || {})[terugkoppelingId(x)]; return t ? t.status : ''; }
+  // Ligt er voor deze eis een open voorstel bij het Kantoor (wet/rechtspraak of ambtenaar)?
+  function eisOpen(eisId, st) {
+    var e = (kStatus(st).eisen || {})[eisId], o = e && e.open;
+    return !!o && ((o.wet || 0) + (o.ambtenaar || 0)) > 0;
+  }
+  function magDownloaden(wachtrij, st) {
     // Alleen een zelf toegevoegde eis is nog niet op rechtmatigheid beoordeeld. Een weggehaalde eis laat alleen
     // goedgekeurde eisen over en blokkeert dus niet; de wettelijke ondergrens is niet weg te halen.
-    var n = toegevoegd(wachtrij).length;
+    // Een toegevoegde eis die het Kantoor heeft goedgekeurd blokkeert niet meer; afgekeurd of nog open wel.
+    var n = toegevoegd(wachtrij).filter(function (x) { return statusVan(x, st) !== 'goedgekeurd'; }).length;
     return n ? { mag: false, reden: REDEN_BLOKKADE, aantal: n } : { mag: true, reden: '', aantal: 0 };
   }
   function exportJson(wachtrij, ctx) {
     var c = context(ctx);
     return JSON.stringify({
       soort: 'terugkoppeling voor het Kantoor', versie: 1, tendersoort: c.tendersoort, organisatie: c.organisatie, sealNiveau: c.sealNiveau,
-      aantal: aantal(wachtrij), wijzigingen: lijst(wachtrij)
+      richtlijnen: tekst(c.richtlijnen), aantal: aantal(wachtrij), wijzigingen: lijst(wachtrij)
     }, null, 2);
   }
   // De wachtrij zoals die in de state staat: state.aanpassingen.kantoor.
@@ -19631,7 +19802,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   }
 
   CS.kantoor = { STATUS: STATUS, KEUZES: KEUZES, REDEN_BLOKKADE: REDEN_BLOKKADE, toevoegen: toevoegen, weghalen: weghalen, terugzetten: terugzetten,
-    wachtrij: openstaand, aantal: aantal, weggehaald: weggehaald, toegevoegd: toegevoegd, magDownloaden: magDownloaden, exportJson: exportJson,
+    wachtrij: openstaand, aantal: aantal, weggehaald: weggehaald, toegevoegd: toegevoegd, magDownloaden: magDownloaden, statusVan: statusVan, eisOpen: eisOpen, terugkoppelingId: terugkoppelingId, exportJson: exportJson,
     vanState: vanState, zetInState: zetInState };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -21801,7 +21972,9 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       '<div class="veld" id="aankoop-anders-veld"' + (a.tender === 'anders' ? '' : ' hidden style="display:none"') + '>' +
       '<label class="veld__label" for="aankoop-anders">Wat is het onderwerp?</label>' +
       '<input class="invoer" type="text" id="aankoop-anders" autocomplete="off" value="' + esc(a.tenderAnders || '') + '">' +
-      '<div id="aankoop-anders-voorstellen" aria-live="polite">' + voorstellenHtml(a.tenderAnders || '') + tenderSpellingHtml(a.tenderAnders || '') + '</div></div>';
+      '<div id="aankoop-anders-voorstellen" aria-live="polite">' + voorstellenHtml(a.tenderAnders || '') + tenderSpellingHtml(a.tenderAnders || '') + '</div></div>' +
+      '<div class="veld"><label class="veld__label" for="aankoop-richtlijnen">Richtlijnen voor deze tender</label>' +
+      '<textarea class="invoer" id="aankoop-richtlijnen" rows="4">' + esc(a.richtlijnen || '') + '</textarea></div>';
   }
 
   // Verfijning (V9): kenmerken bij de gekozen tendersoort.
@@ -22033,6 +22206,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       el.addEventListener('input', function (e) {
         if (e.target && e.target.id === 'fq-wm_bron' && state.zelf && state.zelf.via === 'formule' && CS.formuleUi) { CS.formuleUi.verwerk(e, el, state, app); return; }
         if (e.target && e.target.id === 'aankoop-naam') { a.naam = e.target.value; bewaar(app); }
+        if (e.target && e.target.id === 'aankoop-richtlijnen') { a.richtlijnen = e.target.value; bewaar(app); }
         if (e.target && e.target.id === 'aankoop-anders') {
           a.tenderAnders = e.target.value; a.naam = e.target.value; bewaar(app);
           var vb = el.querySelector('#aankoop-anders-voorstellen');
@@ -24916,7 +25090,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var a = state.aankoop || {}, z = state.zelf || {};
     var n = null;
     try { n = CS.niveau && CS.niveau.selecteer ? CS.niveau.selecteer(state).niveau : CS.selectie.niveauVan(z.niveau); } catch (e) { n = null; }
-    return { tendersoort: a.tender || '', organisatie: a.organisatie || '', sealNiveau: n == null ? '' : n };
+    return { tendersoort: a.tender || '', organisatie: a.organisatie || '', sealNiveau: n == null ? '' : n, richtlijnen: a.richtlijnen || '' };
   }
   function zetKantoorBlok(state) {
     kantoorBlok = !!(CS.kantoor && !CS.kantoor.magDownloaden(CS.kantoor.vanState(state)).mag);
@@ -24958,6 +25132,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         knop = '<button type="button" class="knop knop--link knop--klein" data-kantoor="terugzetten" data-wijziging="' + esc(wij.id) + '">Terugzetten<span class="verborgen"> ' + esc(e.titel) + '</span></button>';
       } else {
         li = li.replace('<li>', '<li data-kantoor-eis="' + esc(e.id) + '">');
+        if (K.eisOpen(e.id)) li += '<br><span class="toelichting kantoor-regel">' + esc(KANTOOR_REGEL) + '</span>';
         knop = kern ? '<span class="toelichting">Wettelijke ondergrens: kan niet weg.</span>'
           : '<button type="button" class="knop knop--secundair knop--klein" data-kantoor="weghalen" data-eis-id="' + esc(e.id) + '" data-titel="' + esc(e.titel) + '">Eis weghalen<span class="verborgen"> ' + esc(e.titel) + '</span></button>';
       }
@@ -24965,7 +25140,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     };
     var nieuwe = K.toegevoegd(w).map(function (x) {
       return '<li data-kantoor-nieuw="' + esc(x.id) + '"><strong>' + esc(x.titel) + '</strong> <span class="label label--neutraal">Toegevoegd</span><br><span class="toelichting">' + esc(x.nieuweEis.tekst) + '</span><br>' +
-        '<span class="toelichting kantoor-regel">' + esc(KANTOOR_REGEL) + '</span><div class="print-verberg kantoor-knop"><button type="button" class="knop knop--link knop--klein" data-kantoor="terugzetten" data-wijziging="' + esc(x.id) + '">Weer weghalen<span class="verborgen"> ' + esc(x.titel) + '</span></button></div></li>';
+        (K.statusVan(x) === 'goedgekeurd' ? '<span class="toelichting kantoor-regel">Goedgekeurd door het Kantoor.</span>' : '<span class="toelichting kantoor-regel">' + esc(KANTOOR_REGEL) + '</span>') + '<div class="print-verberg kantoor-knop"><button type="button" class="knop knop--link knop--klein" data-kantoor="terugzetten" data-wijziging="' + esc(x.id) + '">Weer weghalen<span class="verborgen"> ' + esc(x.titel) + '</span></button></div></li>';
     });
     var nieuwKnop = kantoorForm && kantoorForm.soort === 'toevoegen' ? kantoorFormulier(state, kantoorForm)
       : '<p class="print-verberg"><button type="button" class="knop knop--secundair knop--klein" data-kantoor="toevoegen">Eis toevoegen</button></p>';
@@ -24974,7 +25149,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
 
   function downloadExport(state, soort) {
     var z = state.zelf || {}, r = zelfSelectie(state);
-    var o = { kantoor: CS.kantoor ? CS.kantoor.vanState(state) : [], onderbouwing: z.onderbouwing, voorstel: z.voorstel || null, formule: (CS.formuleUi && CS.formuleUi.exportVan(state)) || null };
+    var o = { kantoor: CS.kantoor ? CS.kantoor.vanState(state) : [], onderbouwing: z.onderbouwing, voorstel: z.voorstel || null, richtlijnen: (state.aankoop || {}).richtlijnen || '', formule: (CS.formuleUi && CS.formuleUi.exportVan(state)) || null };
     var tekst = soort === 'json' ? CS.selectie.exportJson(r, o) : CS.selectie.exportCsv(r, o);
     var blob = new Blob(['\ufeff' + tekst], { type: soort === 'json' ? 'application/json' : 'text/csv' });
     var a = document.createElement('a');

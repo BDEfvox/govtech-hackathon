@@ -1,0 +1,19 @@
+{
+  "soort": "terugkoppeling voor het Kantoor",
+  "versie": 1,
+  "tendersoort": "ict-saas",
+  "organisatie": "Gemeente Voorbeeld (demo)",
+  "sealNiveau": 3,
+  "richtlijnen": "Demo: de tender gaat over een zaaksysteem.",
+  "aantal": 2,
+  "wijzigingen": [
+    {"id": "w-1", "soort": "weghalen", "plusmin": "-", "keuze": "tender", "keuzeTekst": "Alleen voor deze tender",
+     "toelichting": "Demo: past niet bij deze tender.", "eisId": "voorwerp", "titel": "Voorwerp van de opdracht",
+     "tendersoort": "ict-saas", "organisatie": "Gemeente Voorbeeld (demo)", "sealNiveau": 3,
+     "tijdstip": "2026-12-09T10:00:00Z", "status": "bij het Kantoor"},
+    {"id": "w-2", "soort": "toevoegen", "plusmin": "+", "keuze": "systeemfout", "keuzeTekst": "Fout van het systeem",
+     "toelichting": "Demo: deze eis ontbreekt.", "eisId": null, "nieuweEis": {"titel": "Demo-eis", "tekst": "Demo-tekst van een eis."},
+     "titel": "Demo-eis", "tendersoort": "ict-saas", "organisatie": "Gemeente Voorbeeld (demo)", "sealNiveau": 3,
+     "tijdstip": "2026-12-09T10:05:00Z", "status": "bij het Kantoor"}
+  ]
+}

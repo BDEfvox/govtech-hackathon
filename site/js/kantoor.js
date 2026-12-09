@@ -10,7 +10,7 @@
   function lijst(w) { return Array.isArray(w) ? w : []; }
   function context(c) {
     c = c || {};
-    return { tendersoort: tekst(c.tendersoort), organisatie: tekst(c.organisatie), sealNiveau: c.sealNiveau == null ? '' : c.sealNiveau };
+    return { tendersoort: tekst(c.tendersoort), organisatie: tekst(c.organisatie), sealNiveau: c.sealNiveau == null ? '' : c.sealNiveau, richtlijnen: tekst(c.richtlijnen) };
   }
   function tijdstip(o) { return o && o.nu ? String(o.nu) : new Date().toISOString(); }
   function nieuwId(w, o) {
@@ -69,17 +69,28 @@
   function aantal(wachtrij) { return openstaand(wachtrij).length; }
   function weggehaald(wachtrij, eisId) { return openstaand(wachtrij).filter(function (x) { return x.soort === 'weghalen' && x.eisId === eisId; })[0] || null; }
   function toegevoegd(wachtrij) { return openstaand(wachtrij).filter(function (x) { return x.soort === 'toevoegen'; }); }
-  function magDownloaden(wachtrij) {
+  // Status uit het Kantoor (js/kantoor-status.js, gegenereerd door Wetwacht). Zonder dat bestand: leeg.
+  function kStatus(st) { return st || root.CS.kantoorStatus || { eisen: {}, terugkoppelingen: {} }; }
+  function terugkoppelingId(x) { return tekst(x && x.tijdstip) + '#' + tekst(x && x.id); }
+  // 'goedgekeurd', 'afgekeurd', 'open' of '' (nog niet bij Wetwacht aangekomen).
+  function statusVan(x, st) { var t = (kStatus(st).terugkoppelingen || {})[terugkoppelingId(x)]; return t ? t.status : ''; }
+  // Ligt er voor deze eis een open voorstel bij het Kantoor (wet/rechtspraak of ambtenaar)?
+  function eisOpen(eisId, st) {
+    var e = (kStatus(st).eisen || {})[eisId], o = e && e.open;
+    return !!o && ((o.wet || 0) + (o.ambtenaar || 0)) > 0;
+  }
+  function magDownloaden(wachtrij, st) {
     // Alleen een zelf toegevoegde eis is nog niet op rechtmatigheid beoordeeld. Een weggehaalde eis laat alleen
     // goedgekeurde eisen over en blokkeert dus niet; de wettelijke ondergrens is niet weg te halen.
-    var n = toegevoegd(wachtrij).length;
+    // Een toegevoegde eis die het Kantoor heeft goedgekeurd blokkeert niet meer; afgekeurd of nog open wel.
+    var n = toegevoegd(wachtrij).filter(function (x) { return statusVan(x, st) !== 'goedgekeurd'; }).length;
     return n ? { mag: false, reden: REDEN_BLOKKADE, aantal: n } : { mag: true, reden: '', aantal: 0 };
   }
   function exportJson(wachtrij, ctx) {
     var c = context(ctx);
     return JSON.stringify({
       soort: 'terugkoppeling voor het Kantoor', versie: 1, tendersoort: c.tendersoort, organisatie: c.organisatie, sealNiveau: c.sealNiveau,
-      aantal: aantal(wachtrij), wijzigingen: lijst(wachtrij)
+      richtlijnen: tekst(c.richtlijnen), aantal: aantal(wachtrij), wijzigingen: lijst(wachtrij)
     }, null, 2);
   }
   // De wachtrij zoals die in de state staat: state.aanpassingen.kantoor.
@@ -93,6 +104,6 @@
   }
 
   CS.kantoor = { STATUS: STATUS, KEUZES: KEUZES, REDEN_BLOKKADE: REDEN_BLOKKADE, toevoegen: toevoegen, weghalen: weghalen, terugzetten: terugzetten,
-    wachtrij: openstaand, aantal: aantal, weggehaald: weggehaald, toegevoegd: toegevoegd, magDownloaden: magDownloaden, exportJson: exportJson,
+    wachtrij: openstaand, aantal: aantal, weggehaald: weggehaald, toegevoegd: toegevoegd, magDownloaden: magDownloaden, statusVan: statusVan, eisOpen: eisOpen, terugkoppelingId: terugkoppelingId, exportJson: exportJson,
     vanState: vanState, zetInState: zetInState };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

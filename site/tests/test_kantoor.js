@@ -114,4 +114,52 @@ test('een wettelijke eis blijft staan, ook als hij in de wachtrij staat', functi
   var w = [{ soort: 'weghalen', eisId: wet.id, keuze: 'tender', keuzeTekst: 'Alleen voor deze tender', toelichting: 'x', status: K.STATUS }];
   assert.ok(JSON.parse(CSx.selectie.exportJson(r, { kantoor: w })).eisen.some(function (e) { return e.id === wet.id && e.regel === 'gekozen'; }));
 });
+
+// ---- koppeling met de status uit Wetwacht (js/kantoor-status.js) ----
+var TOEV = { keuze: 'systeemfout', toelichting: 'Ontbreekt.', titel: 'Nieuwe eis', tekst: 'Tekst.', context: CTX };
+function toe(w) { return K.toevoegen(w || [], TOEV, { nu: '2026-01-02T10:00:00Z' }); }
+function stat(s) { return { eisen: {}, terugkoppelingen: { '2026-01-02T10:00:00Z#w-1': { status: s } } }; }
+test('open voorstel voor een eis: de eis toont de regel over wijziging door het Kantoor', function () {
+  var st = { eisen: { e1: { open: { wet: 1, ambtenaar: 0 }, besluiten: [] }, e2: { open: { wet: 0, ambtenaar: 0 }, besluiten: [] } }, terugkoppelingen: {} };
+  assert.strictEqual(K.eisOpen('e1', st), true); assert.strictEqual(K.eisOpen('e2', st), false); assert.strictEqual(K.eisOpen('e3', st), false);
+  assert.strictEqual(K.eisOpen('e1', { eisen: { e1: { open: { wet: 0, ambtenaar: 2 } } } }), true);
+  var src = require('fs').readFileSync(path.join(__dirname, '..', 'js', 'schermen-b.js'), 'utf8');
+  assert.ok(src.indexOf('Deze eis is nog onderhevig aan wijziging door het Kantoor.') > 0 && /K\.eisOpen\(e\.id\)/.test(src));
+});
+test('een goedgekeurde toegevoegde eis blokkeert het downloaden niet meer', function () {
+  var w = toe().wachtrij;
+  assert.strictEqual(K.magDownloaden(w, { eisen: {}, terugkoppelingen: {} }).mag, false);
+  assert.strictEqual(K.magDownloaden(w, stat('open')).mag, false);
+  assert.strictEqual(K.magDownloaden(w, stat('goedgekeurd')).mag, true);
+});
+test('een afgekeurde toegevoegde eis blijft het downloaden blokkeren', function () {
+  var r = K.magDownloaden(toe().wachtrij, stat('afgekeurd'));
+  assert.strictEqual(r.mag, false); assert.strictEqual(r.aantal, 1);
+});
+test('een goedgekeurde eis laat een tweede, nog open eis wel blokkeren', function () {
+  var w = toe().wachtrij; w = K.toevoegen(w, TOEV, { nu: '2026-01-03T10:00:00Z' }).wachtrij;
+  var r = K.magDownloaden(w, stat('goedgekeurd'));
+  assert.strictEqual(r.mag, false); assert.strictEqual(r.aantal, 1);
+});
+test('de richtlijnen voor de tender staan in de export en in de selectie-export', function () {
+  var ctx = Object.assign({}, CTX, { richtlijnen: '  Alleen EU-hosting.  ' });
+  assert.strictEqual(JSON.parse(K.exportJson([], ctx)).richtlijnen, 'Alleen EU-hosting.');
+  assert.strictEqual(JSON.parse(K.exportJson([], CTX)).richtlijnen, '');
+  assert.strictEqual(JSON.parse(CSx.selectie.exportJson(selectie(), { richtlijnen: 'Alleen EU-hosting.' })).richtlijnen, 'Alleen EU-hosting.');
+});
+test('exportJson uit de site wordt door het Python-commando van Wetwacht aanvaard', function () {
+  var cp = require('child_process'), fs = require('fs'), os = require('os');
+  var dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wetwacht-'));
+  var w = weg([]).wachtrij; w = K.toevoegen(w, TOEV, { nu: '2026-01-02T10:00:00Z' }).wachtrij;
+  w = w.map(function (x) { return x.eisId === 'e1' ? Object.assign({}, x, { eisId: 'voorwerp' }) : x; });
+  var f = path.join(dir, 'tk.json');
+  fs.writeFileSync(f, K.exportJson(w, Object.assign({}, CTX, { richtlijnen: 'Test' })));
+  var env = Object.assign({}, process.env, { WETWACHT_DATA: dir });
+  var uit = cp.spawnSync('python3', ['-m', 'wetwacht', 'terugkoppeling', f], { cwd: path.join(__dirname, '..', '..'), env: env, encoding: 'utf-8' });
+  assert.strictEqual(uit.status, 0, uit.stdout + uit.stderr);
+  var v = JSON.parse(fs.readFileSync(path.join(dir, 'voorstellen.json'), 'utf8'));
+  var ids = Object.keys(v); assert.strictEqual(ids.length, 2);
+  ids.forEach(function (i) { assert.strictEqual(v[i].status, 'open'); assert.strictEqual(v[i].herkomst, 'ambtenaar'); assert.strictEqual(v[i].richtlijnen, 'Test'); });
+  fs.rmSync(dir, { recursive: true, force: true });
+});
 console.log(n + ' tests geslaagd');

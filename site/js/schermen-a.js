@@ -378,7 +378,9 @@
       '<div class="veld" id="aankoop-anders-veld"' + (a.tender === 'anders' ? '' : ' hidden style="display:none"') + '>' +
       '<label class="veld__label" for="aankoop-anders">Wat is het onderwerp?</label>' +
       '<input class="invoer" type="text" id="aankoop-anders" autocomplete="off" value="' + esc(a.tenderAnders || '') + '">' +
-      '<div id="aankoop-anders-voorstellen" aria-live="polite">' + voorstellenHtml(a.tenderAnders || '') + tenderSpellingHtml(a.tenderAnders || '') + '</div></div>';
+      '<div id="aankoop-anders-voorstellen" aria-live="polite">' + voorstellenHtml(a.tenderAnders || '') + tenderSpellingHtml(a.tenderAnders || '') + '</div></div>' +
+      '<div class="veld"><label class="veld__label" for="aankoop-richtlijnen">Richtlijnen voor deze tender</label>' +
+      '<textarea class="invoer" id="aankoop-richtlijnen" rows="4">' + esc(a.richtlijnen || '') + '</textarea></div>';
   }
 
   // Verfijning (V9): kenmerken bij de gekozen tendersoort.
@@ -610,6 +612,7 @@
       el.addEventListener('input', function (e) {
         if (e.target && e.target.id === 'fq-wm_bron' && state.zelf && state.zelf.via === 'formule' && CS.formuleUi) { CS.formuleUi.verwerk(e, el, state, app); return; }
         if (e.target && e.target.id === 'aankoop-naam') { a.naam = e.target.value; bewaar(app); }
+        if (e.target && e.target.id === 'aankoop-richtlijnen') { a.richtlijnen = e.target.value; bewaar(app); }
         if (e.target && e.target.id === 'aankoop-anders') {
           a.tenderAnders = e.target.value; a.naam = e.target.value; bewaar(app);
           var vb = el.querySelector('#aankoop-anders-voorstellen');

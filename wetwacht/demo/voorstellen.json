@@ -125,11 +125,11 @@
       "besluit": {
         "actie": "geen-gevolg",
         "besluit": "goedgekeurd",
-        "hash": "55aa53fa05f761ca99c42ced22d7f91da830c3681da0a16b1bf2f5d118e575d2",
+        "hash": "72db99a70a9f1bfdf2162d05de8b0a19a53821ea90d76cf6aaf8f3f1d7e201a4",
         "naam": "J. Voorbeeld (demo)",
         "reden": "DEMO: voorbeeldbesluit. Uitspraak gelezen; eisen blijven ongewijzigd.",
         "rol": "jurist",
-        "tijd": "2026-12-09T17:36:14Z"
+        "tijd": "2026-12-09T21:31:17Z"
       },
       "demo": true,
       "geraakte_eisen": [
@@ -232,6 +232,94 @@
       "sterkte": "ter-kennisname",
       "tendersoorten": [],
       "toelichting": "Automatisch voorstel. Wetwacht wijzigt geen eis; een jurist beslist."
+    },
+    "VS-TK-0e39705c93": {
+      "besluit": {
+        "actie": "geen-gevolg",
+        "besluit": "goedgekeurd",
+        "hash": "019851ebc3d810eb1d4738552dc2e32dbb440c3f63757ee47f23ef2561cacce8",
+        "naam": "J. Voorbeeld (demo)",
+        "reden": "DEMO: voorbeeldbesluit op een terugkoppeling.",
+        "rol": "jurist",
+        "tijd": "2026-12-09T21:31:17Z"
+      },
+      "demo": true,
+      "geraakte_eisen": [],
+      "herkomst": "ambtenaar",
+      "id": "VS-TK-0e39705c93",
+      "keuze": "systeemfout",
+      "nieuweEis": {
+        "tekst": "Demo-tekst van een eis.",
+        "titel": "Demo-eis"
+      },
+      "niveaus": [
+        3
+      ],
+      "organisatie": "Gemeente Voorbeeld (demo)",
+      "plusmin": "+",
+      "richtlijnen": "Demo: de tender gaat over een zaaksysteem.",
+      "sealNiveau": 3,
+      "signaal": {
+        "bron": "Ambtenaar Gemeente Voorbeeld (demo)",
+        "datum": "2026-12-09",
+        "id": "2026-12-09T10:05:00Z#w-2",
+        "kenmerk": "2026-12-09T10:05:00Z#w-2",
+        "soort": "terugkoppeling",
+        "tekst": "Eis toevoegen door ambtenaar (Gemeente Voorbeeld (demo)). Fout van het systeem: Demo: deze eis ontbreekt. Voorgestelde tekst: Demo-tekst van een eis.",
+        "titel": "Toevoegen: Demo-eis",
+        "url": ""
+      },
+      "status": "goedgekeurd",
+      "sterkte": "ambtenaar",
+      "tendersoort": "ict-saas",
+      "tendersoorten": [
+        "ict-saas"
+      ],
+      "terugkoppeling_id": "2026-12-09T10:05:00Z#w-2",
+      "toelichting": "Demo: deze eis ontbreekt.",
+      "toelichting_systeem": "Terugkoppeling van de ambtenaar. Wetwacht wijzigt geen eis; een jurist beslist.",
+      "wijziging": "toevoegen"
+    },
+    "VS-TK-6837c7c24d": {
+      "demo": true,
+      "eisId": "voorwerp",
+      "geraakte_eisen": [
+        {
+          "eis": "voorwerp",
+          "reden": "Ambtenaar wil deze eis weghalen: Demo: past niet bij deze tender.",
+          "sterkte": "ambtenaar"
+        }
+      ],
+      "herkomst": "ambtenaar",
+      "id": "VS-TK-6837c7c24d",
+      "keuze": "tender",
+      "niveaus": [
+        3
+      ],
+      "organisatie": "Gemeente Voorbeeld (demo)",
+      "plusmin": "-",
+      "richtlijnen": "Demo: de tender gaat over een zaaksysteem.",
+      "sealNiveau": 3,
+      "signaal": {
+        "bron": "Ambtenaar Gemeente Voorbeeld (demo)",
+        "datum": "2026-12-09",
+        "id": "2026-12-09T10:00:00Z#w-1",
+        "kenmerk": "2026-12-09T10:00:00Z#w-1",
+        "soort": "terugkoppeling",
+        "tekst": "Eis weghalen door ambtenaar (Gemeente Voorbeeld (demo)). Alleen voor deze tender: Demo: past niet bij deze tender.",
+        "titel": "Weghalen: Voorwerp van de opdracht",
+        "url": ""
+      },
+      "status": "open",
+      "sterkte": "ambtenaar",
+      "tendersoort": "ict-saas",
+      "tendersoorten": [
+        "ict-saas"
+      ],
+      "terugkoppeling_id": "2026-12-09T10:00:00Z#w-1",
+      "toelichting": "Demo: past niet bij deze tender.",
+      "toelichting_systeem": "Terugkoppeling van de ambtenaar. Wetwacht wijzigt geen eis; een jurist beslist.",
+      "wijziging": "weghalen"
     },
     "VS-af7b5831bd06": {
       "demo": true,

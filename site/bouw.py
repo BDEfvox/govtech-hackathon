@@ -11,6 +11,12 @@ if (r.parent/'onderzoek'/'tenders-ingedeeld.xlsx').exists():
         subprocess.run([sys.executable,'-I',str(r/'tools'/'maak_vergelijkbare_tenders.py')],check=True)
     except Exception as e:
         print('vergelijkbare tenders niet vernieuwd:',e)
+# js/kantoor-status.js komt uit Wetwacht. Met wetwacht/data wordt het opnieuw gegenereerd; zonder die data blijft een bestaand
+# bestand staan (gegenereerd uit de demo) en anders komt er een leeg statusbestand.
+if (r.parent/'wetwacht'/'data'/'voorstellen.json').exists():
+    subprocess.run([sys.executable,'-m','wetwacht','sitestatus','--uit',str(r/'js'/'kantoor-status.js')],check=True,cwd=str(r.parent))
+elif not (r/'js'/'kantoor-status.js').exists():
+    (r/'js'/'kantoor-status.js').write_text("(function (root) {\n  var CS = root.CS = root.CS || {};\n  CS.kantoorStatus = { versie: 1, eisen: {}, terugkoppelingen: {} };\n})(typeof globalThis !== 'undefined' ? globalThis : this);\n",encoding='utf-8')
 h=(r/'index.html').read_text(encoding='utf-8')
 h=h.replace('<link rel="stylesheet" href="stijl-extra.css">','')
 h=h.replace('<link rel="stylesheet" href="stijl.css">','<style>\n'+(r/'stijl.css').read_text(encoding='utf-8')+'\n'+(r/'stijl-extra.css').read_text(encoding='utf-8')+'\n</style>')

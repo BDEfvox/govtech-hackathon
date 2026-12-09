@@ -3,7 +3,15 @@
 > **DEMO.** Dit is een voorbeeld op ingekorte fixtures van 9 december 2026. Het voorbeeldbesluit is gespeeld door een
 > fictieve jurist (J. Voorbeeld (demo)) en heeft geen rechtskracht. Wetwacht (geen taalmodel) maakt voorstellen; alleen een jurist beslist.
 
-Open voor beoordeling door een jurist: **14**. Al beoordeeld: 1.
+Open voor beoordeling door een jurist: **15**. Al beoordeeld: 2.
+
+## VS-TK-6837c7c24d [ambtenaar] Weghalen: Voorwerp van de opdracht
+- Signaal: terugkoppeling 2026-12-09T10:00:00Z#w-1, 2026-12-09, 
+- Samenvatting: Eis weghalen door ambtenaar (Gemeente Voorbeeld (demo)). Alleen voor deze tender: Demo: past niet bij deze tender.
+- Tendersoorten: ict-saas. Niveaus: 3.
+- Herkomst: ambtenaar (Gemeente Voorbeeld (demo)). Keuze: tender. Toelichting: Demo: past niet bij deze tender.. Tendersoort: ict-saas. SEAL-niveau: 3.
+- Geraakte eisen (1):
+  - `voorwerp` (ambtenaar): Ambtenaar wil deze eis weghalen: Demo: past niet bij deze tender.
 
 ## VS-af7b5831bd06 [wet] Aanbestedingswet 2012
 - Signaal: wet BWBR0032203, 2026-11-06, http://wetten.overheid.nl/id/BWBR0032203/2026-11-06/0
@@ -100,4 +108,5 @@ Open voor beoordeling door een jurist: **14**. Al beoordeeld: 1.
 
 ## Al beoordeeld
 
-- (DEMO)  VS-5f825af8af0d: **goedgekeurd** (geen-gevolg) door J. Voorbeeld (demo) (jurist) op 2026-12-09T17:36:14Z. Reden: DEMO: voorbeeldbesluit. Uitspraak gelezen; eisen blijven ongewijzigd.
+- (DEMO)  VS-5f825af8af0d: **goedgekeurd** (geen-gevolg) door J. Voorbeeld (demo) (jurist) op 2026-12-09T21:31:17Z. Reden: DEMO: voorbeeldbesluit. Uitspraak gelezen; eisen blijven ongewijzigd.
+- (DEMO)  VS-TK-0e39705c93: **goedgekeurd** (geen-gevolg) door J. Voorbeeld (demo) (jurist) op 2026-12-09T21:31:17Z. Reden: DEMO: voorbeeldbesluit op een terugkoppeling.

@@ -168,3 +168,104 @@ def test_demo_gemarkeerd():
     cli.cmd_demo(None)
     md = open(os.path.join(HIER, 'demo', 'juristenwachtrij.md'), encoding='utf-8').read()
     assert 'DEMO' in md and 'J. Voorbeeld (demo)' in md
+
+
+# ---- terugkoppeling van de site en sitestatus ----
+from wetwacht import __main__ as cli, terugkoppeling  # noqa: E402
+
+
+def tk_doc(**extra):
+    doc = {'soort': 'terugkoppeling voor het Kantoor', 'versie': 1, 'tendersoort': 'ict-saas', 'organisatie': 'Gemeente Test',
+           'sealNiveau': 3, 'richtlijnen': 'Alleen EU-hosting.', 'aantal': 2, 'wijzigingen': [
+               {'id': 'w-1', 'soort': 'weghalen', 'plusmin': '-', 'keuze': 'tender', 'toelichting': 'Past niet.', 'eisId': 'voorwerp',
+                'titel': 'Voorwerp', 'tendersoort': 'ict-saas', 'organisatie': 'Gemeente Test', 'sealNiveau': 3,
+                'tijdstip': '2026-12-09T10:00:00Z', 'status': 'bij het Kantoor'},
+               {'id': 'w-2', 'soort': 'toevoegen', 'plusmin': '+', 'keuze': 'systeemfout', 'toelichting': 'Ontbreekt.', 'eisId': None,
+                'nieuweEis': {'titel': 'Nieuw', 'tekst': 'Tekst.'}, 'titel': 'Nieuw', 'tendersoort': 'ict-saas',
+                'organisatie': 'Gemeente Test', 'sealNiveau': 3, 'tijdstip': '2026-12-09T10:05:00Z', 'status': 'bij het Kantoor'}]}
+    doc.update(extra)
+    return doc
+
+
+@pytest.fixture
+def datamap(tmp_path, monkeypatch):
+    monkeypatch.setattr(cli, 'DATA', str(tmp_path))
+    monkeypatch.setattr(besluiten, 'DATA', str(tmp_path))
+    return str(tmp_path)
+
+
+def schrijf(tmp_path, doc, naam='tk.json'):
+    p = tmp_path / naam
+    p.write_text(json.dumps(doc), encoding='utf-8')
+    return str(p)
+
+
+def test_terugkoppeling_geldig_bestand(tmp_path, datamap):
+    assert cli.main(['terugkoppeling', schrijf(tmp_path, tk_doc())]) == 0
+    v = cli.laad_voorstellen(datamap)
+    assert len(v) == 2 and all(x['status'] == 'open' and x['herkomst'] == 'ambtenaar' for x in v.values())
+    x = next(x for x in v.values() if x['wijziging'] == 'weghalen')
+    assert (x['keuze'], x['toelichting'], x['tendersoort'], x['organisatie'], x['sealNiveau']) == ('tender', 'Past niet.', 'ict-saas', 'Gemeente Test', 3)
+    assert cli.main(['terugkoppeling', schrijf(tmp_path, tk_doc())]) == 0 and len(cli.laad_voorstellen(datamap)) == 2  # geen dubbelen
+
+
+@pytest.mark.parametrize('kapot', [
+    lambda d: d.update(soort='iets anders'),
+    lambda d: d['wijzigingen'][0].update(keuze='misschien'),
+    lambda d: d['wijzigingen'][0].update(toelichting=' '),
+    lambda d: d['wijzigingen'][0].update(eisId='bestaat-niet'),
+    lambda d: d['wijzigingen'][1].update(nieuweEis={'titel': 'x'}),
+    lambda d: d.update(wijzigingen='geen lijst'),
+])
+def test_terugkoppeling_ongeldig_geweigerd(tmp_path, datamap, kapot):
+    doc = tk_doc()
+    kapot(doc)
+    assert cli.main(['terugkoppeling', schrijf(tmp_path, doc)]) == 1
+    assert cli.laad_voorstellen(datamap) == {}
+    (tmp_path / 'kapot.json').write_text('{niet json', encoding='utf-8')
+    assert cli.main(['terugkoppeling', str(tmp_path / 'kapot.json')]) == 1
+
+
+def test_jurist_beoordeelt_terugkoppeling(tmp_path, datamap):
+    cli.main(['terugkoppeling', schrijf(tmp_path, tk_doc())])
+    vid = next(v['id'] for v in cli.laad_voorstellen(datamap).values() if v['wijziging'] == 'toevoegen')
+    assert cli.main(['beoordeel', '--voorstel', vid, '--besluit', 'goedgekeurd', '--actie', 'nieuw', '--tekst', 'Jurist-tekst.',
+                     '--naam', 'A. Jurist', '--rol', 'jurist', '--reden', 'Rechtmatig.']) == 0
+    assert cli.laad_voorstellen(datamap)[vid]['status'] == 'goedgekeurd'
+    # een ambtenaar mag niet beoordelen, en een voorstel maar een keer
+    vid2 = next(v['id'] for v in cli.laad_voorstellen(datamap).values() if v['wijziging'] == 'weghalen')
+    assert cli.main(['beoordeel', '--voorstel', vid2, '--besluit', 'afgekeurd', '--naam', 'B. Ambtenaar', '--rol', 'ambtenaar', '--reden', 'x']) == 1
+    assert cli.main(['beoordeel', '--voorstel', vid2, '--besluit', 'afgekeurd', '--naam', 'A. Jurist', '--rol', 'jurist', '--reden', 'Nee.']) == 0
+    assert cli.main(['beoordeel', '--voorstel', vid, '--besluit', 'afgekeurd', '--naam', 'A. Jurist', '--rol', 'jurist', '--reden', 'Nog eens.']) == 1
+
+
+def test_hashketen_blijft_kloppen_na_terugkoppeling(tmp_path, datamap):
+    cli.main(['terugkoppeling', schrijf(tmp_path, tk_doc())])
+    for v in cli.laad_voorstellen(datamap).values():
+        cli.main(['beoordeel', '--voorstel', v['id'], '--besluit', 'afgekeurd', '--naam', 'A. Jurist', '--rol', 'jurist', '--reden', 'r'])
+    assert besluiten.controleer_keten(datamap)[0] and len(besluiten.lees_log(datamap)) == 2
+    pad = os.path.join(datamap, 'besluiten.jsonl')
+    regels = open(pad, encoding='utf-8').read().splitlines()
+    rec = json.loads(regels[0])
+    rec['besluit'] = 'goedgekeurd'
+    regels[0] = json.dumps(rec, sort_keys=True)
+    open(pad, 'w', encoding='utf-8').write('\n'.join(regels) + '\n')
+    assert not besluiten.controleer_keten(datamap)[0]
+
+
+def test_sitestatus_schrijft_open_en_besluiten(tmp_path, datamap):
+    cli.main(['terugkoppeling', schrijf(tmp_path, tk_doc())])
+    uit = str(tmp_path / 'kantoor-status.js')
+    assert cli.main(['sitestatus', '--uit', uit]) == 0
+    tekst = open(uit, encoding='utf-8').read()
+    st = json.loads(tekst[tekst.index('CS.kantoorStatus = ') + len('CS.kantoorStatus = '):tekst.rindex('};') + 1])
+    assert st['eisen']['voorwerp']['open'] == {'wet': 0, 'ambtenaar': 1}
+    assert set(st['terugkoppelingen']) == {'2026-12-09T10:00:00Z#w-1', '2026-12-09T10:05:00Z#w-2'}
+    vid = st['terugkoppelingen']['2026-12-09T10:00:00Z#w-1']['voorstel']
+    cli.main(['beoordeel', '--voorstel', vid, '--besluit', 'afgekeurd', '--naam', 'A. Jurist', '--rol', 'jurist', '--reden', 'r'])
+    cli.main(['sitestatus', '--uit', uit])
+    tekst = open(uit, encoding='utf-8').read()
+    st = json.loads(tekst[tekst.index('CS.kantoorStatus = ') + len('CS.kantoorStatus = '):tekst.rindex('};') + 1])
+    assert st['eisen']['voorwerp']['open']['ambtenaar'] == 0
+    assert st['eisen']['voorwerp']['besluiten'][0]['besluit'] == 'afgekeurd' and st['eisen']['voorwerp']['besluiten'][0]['datum']
+    assert st['terugkoppelingen']['2026-12-09T10:00:00Z#w-1']['status'] == 'afgekeurd'

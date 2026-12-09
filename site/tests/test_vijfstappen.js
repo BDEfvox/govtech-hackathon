@@ -206,4 +206,14 @@ test('resultaat: Word-downloads en Ons systeem terug, weggevallen eisen ingeklap
   assert.strictEqual(comps.length, 1); assert.strictEqual(comps[0].niveau, 'seal2');
 });
 
+test('het vak Richtlijnen voor deze tender is zichtbaar ongeacht de tendersoort', function () {
+  [{ tender: '' }, { tender: 'anders' }, { tender: CS.tendersoorten[0].id }].forEach(function (a) {
+    var html = scherm('aankoop').render({ aankoop: Object.assign({ naam: '', organisatie: '' }, a, { richtlijnen: 'Alleen EU-hosting.' }) });
+    var m = html.match(/<textarea[^>]*id="aankoop-richtlijnen"[^>]*>([^<]*)<\/textarea>/);
+    assert.ok(m && m[1] === 'Alleen EU-hosting.' && /rows="4"/.test(m[0]));
+    assert.ok(html.indexOf('Richtlijnen voor deze tender') > -1);
+    assert.ok(!/id="aankoop-richtlijnen"[^>]*hidden/.test(html));
+  });
+});
+
 console.log(n + ' tests geslaagd');
