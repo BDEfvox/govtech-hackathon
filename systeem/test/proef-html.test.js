@@ -7,7 +7,7 @@ test('profielgeschiedenis toont niveaus uit een opname als tekst', () => {
     meetbaar: { profiel: { 'SOV-1': { geschiedenis: [{ van: '<img onerror>', naar: '<em>4</em>', reden: 'Proef', door: 'Ambtenaar' }] } } },
   };
   const html = profielGeschiedenisHtml(opname.meetbaar.profiel['SOV-1']);
-  assert.equal(html, '<span class="rk">SEAL-&lt;img onerror&gt; → SEAL-&lt;em&gt;4&lt;/em&gt;: Proef (Ambtenaar)</span>');
+  assert.equal(html, '<span class="pf-rk">SEAL-&lt;img onerror&gt; → SEAL-&lt;em&gt;4&lt;/em&gt;: Proef (Ambtenaar)</span>');
 });
 
 test('bronlinks gebruiken HTTP of HTTPS en ontsnappen de URL in het attribuut', () => {

@@ -2,7 +2,7 @@
 export const E = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 export function profielGeschiedenisHtml(p) {
-  return (p.geschiedenis ?? []).map((g) => `<span class="rk">SEAL-${E(g.van)} → SEAL-${E(g.naar)}: ${E(g.reden)} (${E(g.door)})</span>`).join('');
+  return (p.geschiedenis ?? []).map((g) => `<span class="pf-rk">SEAL-${E(g.van)} → SEAL-${E(g.naar)}: ${E(g.reden)} (${E(g.door)})</span>`).join('');
 }
 
 export function bronLinkHtml(waarde) {

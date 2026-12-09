@@ -1,177 +1,259 @@
-/* Weergave "Proef: casussen". Gebruikt de kleurtokens van index.html (licht en donker). */
-/* .acc (accordeon in Naslag) maakt van .chip.acc een blok; een chip blijft inline (twee klassen wint). */
+/* Weergave "Proef": een rustig leesscherm per casus.
+   Kleurtokens en de gedeelde onderdelen (knop, keuzeschakelaar, tabbladen, chip, veld, kop, leeskolom, uitklaprij,
+   uitleg-uitklapper, voortgang) staan in thema.css. Hier alleen varianten en onderdelen van de Proef, met .pf-*. */
+
+/* ---------- basis binnen de leeskolom ---------- */
+.pf{font-size:15px;line-height:1.55;padding-bottom:80px;min-width:0}
+/* reset zonder gewicht (:where), zodat de marges van thema.css en van de .pf-klassen hieronder blijven gelden */
+:where(.pf) :where(h2,h3,p,ul,ol,dl,dd,blockquote){margin:0}
+:where(.pf) :where(ul,ol){padding-left:20px}
+.pf code{font:13px var(--mono);background:var(--soft);padding:1px 5px;border-radius:var(--r-klein)}
+.pf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pf-ink{color:var(--ink);font-weight:500}
+.pf-acc{color:var(--aink);font-weight:500}
+.pf-rk{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.pf-warn{color:var(--warnt)}
+.pf-fout{color:var(--badt);font-size:14px}
+.pf-alinea{margin:0 0 16px}
+.pf-sub{margin:24px 0 8px;font-size:13px;font-weight:500;color:var(--muted)}
+.pf-sectie{margin:48px 0 12px;font-size:13px;font-weight:500;color:var(--muted)}
+.pf-stilregel{color:var(--muted);font-size:13px;margin:0 0 8px}
+.pf-ruimte{margin-top:16px}
+.pf .chip{flex:none}
+/* index.html maakt van .acc (accordeon in Naslag) een blok; een chip blijft inline (twee klassen wint). */
 .chip.acc{display:inline-flex}
-.pf-geen-ai{margin:0 0 16px;max-width:110ch}
-.pf-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
-.pf-status>p:first-child{flex:1 1 320px}
-.pf-status .pf-klein,.pf-status .pf-fout{flex:1 1 100%;margin:0}
-.pf-door{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-.pf-door input,.pf-form input,.pf-form select{min-height:40px;font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 10px;min-width:0}
-.pf-door input{width:220px;max-width:100%}
-.btn[disabled]{opacity:.5;cursor:not-allowed}
-.btn.pf-prim{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.pf-prim:hover{background:color-mix(in srgb,var(--accent) 85%,#000)}
-.btn.pf-sm{min-height:32px;padding:0 10px;font-size:13px}
-.pf-tabs{margin-top:8px}
-.pf-klein{color:var(--muted);font-size:13px}
-.pf-fout{color:var(--badt);font-size:14px;margin-top:8px}
-.pf-chips{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
-.pf-lijst{display:grid;gap:6px;padding-left:18px;margin:0}
-.pf-lijst li{font-size:14px}
-#v-proef code{font-size:13px;background:var(--soft);padding:1px 5px;border-radius:4px}
 
-/* casuskeuze */
-#pf-keuze{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
-.pf-casussen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;flex:1 1 100%;max-width:880px}
-.pf-casusknop{display:grid;gap:4px;justify-items:start;align-content:start;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;cursor:pointer;min-width:0}
-.pf-casusknop span{color:var(--muted);font-size:13px}
-.pf-casusknop[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--card))}
-.pf-intro{margin:0 0 12px;max-width:110ch}
-#pf-tabs{scroll-margin-top:72px}
+/* ---------- kop: casus als titel, scope als stille regel, keuzeschakelaar ---------- */
+.pf-kop-r{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.pf-kop-r h2{flex:1 1 auto;min-width:0}
+.pf-kop>p{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:none}
+.pf-kop details.uitleg{margin-top:12px}
+.pf-over .uitleg-b p+p{margin-top:12px}
+.pf-kop>.pf-leeg{margin-top:24px;color:var(--ink)}
+.pf-keuze{flex:none}
 
-/* wat verschilt en waarom */
-table.pf-vgl td{overflow-wrap:anywhere;vertical-align:top}
-table.pf-vgl tr.pf-anders td{background:color-mix(in srgb,var(--warn) 12%,var(--card))}
+/* ---------- voortgang: aantal beoordeeld, dunne lijn, instellingen achter een knop ---------- */
+.pf-vg{margin:0 0 32px}
+.pf-vg-r{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin-bottom:8px}
+.pf-vg-r>p{min-width:0}
+.pf-vg-n{font-weight:500}
+.pf-vg-r .btn.kaal{margin-right:-14px}
+.pf-inst{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;padding:20px 0 4px}
+.pf-inst p{flex:1 1 100%}
+.pf-door{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--muted);flex:1 1 260px;max-width:340px}
+.pf-vg .pf-fout{margin-top:12px}
 
-/* SEAL-eisen */
-.pf-seis{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;overflow-wrap:anywhere}
-.pf-seis .sh4{margin:4px 0 0}
-.pf-signaal,.pf-metiskop{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
-.pf-signaal{border:1px dashed var(--line);border-radius:8px;padding:8px 12px}
-.pf-metiskop{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
-.pf-metiskop .pf-chips{margin-bottom:0}
-.pf-onvolledig{margin:8px 0 0}
-/* index.html zet een "+" achter elke summary in een tabel; details.more heeft al een pijltje. */
-table.pf-vgl details.more>summary::after{content:none}
-table.pf-vgl details.more{margin-top:0}
-table.pf-vgl tr.pf-gekozen td{background:color-mix(in srgb,var(--accent) 9%,var(--card))}
-#pf-vgl-seal td:first-child{min-width:190px}
-#pf-vgl-seal .grid2{margin-top:12px}
+/* ---------- knoppen: klein maar met een aanraakdoel van 36px ---------- */
+.btn.pf-36{min-height:36px;padding:0 14px;font-size:14px}
+.pf-knoppen{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 
-/* toetsantwoorden */
-.pf-toets{list-style:none;padding:0;margin:0;display:grid;gap:12px}
-.pf-toets li{border-top:1px solid var(--line);padding-top:12px;font-size:14px;overflow-wrap:anywhere}
+/* ---------- tabbladen: hooguit drie pillen plus "Meer" ---------- */
+.pf-tabbalk{display:flex;align-items:center;gap:6px;margin:0 0 40px;min-width:0}
+.pf-tabbalk .ctabs{margin:0;min-width:0;flex:0 1 auto}
+.pf-tel{color:var(--muted);font-weight:400;margin-left:2px;font-variant-numeric:tabular-nums}
+.pf-meer{position:relative;flex:none}
+.pf-meerknop{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px 0 14px;border:1px solid transparent;border-radius:var(--r-pil);background:transparent;color:var(--muted);font:inherit;font-weight:500;white-space:nowrap;cursor:pointer;transition:background-color .12s,color .12s}
+.pf-meerknop svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.pf-meerknop[aria-expanded=true] svg{transform:rotate(180deg)}
+.pf-meerknop:hover,.pf-meerknop[aria-expanded=true]{background:var(--raise);color:var(--ink)}
+.pf-meerknop[aria-current=true]{background:var(--raise);border-color:var(--line2);color:var(--ink)}
+.pf-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:240px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-veld);box-shadow:0 16px 40px rgb(0 0 0 / .18)}
+.pf-menu button{display:flex;align-items:center;width:100%;min-height:40px;padding:0 12px;border:0;border-radius:var(--r-klein);background:none;color:var(--ink);font:inherit;text-align:left;white-space:nowrap;cursor:pointer}
+.pf-menu button:hover,.pf-menu button:focus-visible{background:var(--raise)}
+.pf-menu button:focus-visible{outline-offset:-2px}
+.pf-menu button[aria-current=true]{color:var(--aink);font-weight:500}
 
-/* feiten */
-.pf-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px}
-.pf-stat{border:1px solid var(--line);border-radius:8px;padding:12px 16px;min-width:0}
-.pf-stat .k{color:var(--muted);font-size:13px;font-weight:500}
-.pf-stat .n{font-size:20px;font-weight:600;line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
-.pf-stat .t{color:var(--muted);font-size:13px;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
-.pf-doc pre,.pf-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px;margin:4px 0 12px;max-height:480px;overflow:auto;color:var(--ink)}
-.pf-reden{margin:4px 0 12px}
-.pf-reden p{font-size:14px}
-.pf-reden ul{font-size:13px;color:var(--muted);margin-top:4px}
+/* ---------- kop van een tabblad: één regel titel, hooguit één zin ---------- */
+.pf-pkop{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px;margin:0 0 20px}
+.pf-pkop>div:first-child{min-width:0;flex:1 1 320px}
+.pf-pkop h3{font-size:20px;font-weight:500;line-height:1.3;letter-spacing:-.005em}
+.pf-pkop p{color:var(--muted);margin-top:4px}
+.pf-balk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 8px}
+.pf-balk>p{flex:1 1 320px;min-width:0}
+.pf-balk details.uitleg{flex:1 1 auto}
+.pf-balk .btn.kaal{margin-right:-14px}
+.pf-pkop+details.uitleg,.pf-stilregel+details.uitleg,.pf-legenda+details.uitleg{margin-bottom:4px}
+details.uitleg+.pf-balk{margin-top:12px}
 
-/* formulieren */
-.pf-form{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
-.pf-form label{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
-.pf-form .pf-groei{flex:1 1 260px}
-.pf-form .pf-fout{flex:1 1 100%;margin:0}
-.pf-formrij td{padding-top:0}
+/* ---------- uitklaprij: varianten bij de Proef ---------- */
+.pf .rijen summary .rij-t{overflow-wrap:anywhere}
+.pf .rij-w{text-align:right;overflow-wrap:anywhere;max-width:45%}
+.pf .rij-m{text-align:right}
+.pf-chips{display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex:none;max-width:50%}
+.pf-nr{flex:none;min-width:36px;color:var(--muted);font-weight:400;font-size:14px;font-variant-numeric:tabular-nums}
+.pf-weg{color:var(--muted);text-decoration:line-through}
+/* een regel zonder uitklappen, even hoog als een uitklaprij */
+.pf-lijn{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 25px 8px 4px;border-bottom:1px solid var(--line);font-weight:500}
+/* stil statusteken van een voorstel */
+.pf-teken{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;color:var(--muted)}
+.pf-teken svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pf-t-open::before{content:"";width:12px;height:12px;border:1.5px solid var(--muted);border-radius:50%}
+.pf-t-akkoord{color:var(--okt)}
+.pf-t-andere-waarde{color:var(--warnt)}
+.pf-t-afgewezen{color:var(--badt)}
 
-/* kaarten */
-.pf-kaarten{display:grid;gap:12px;margin-top:12px}
-.pf-kaart{border:1px solid var(--line);border-radius:10px;background:var(--card);min-width:0}
-details.pf-k>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:12px 16px;min-height:52px}
-details.pf-k>summary::-webkit-details-marker{display:none}
-details.pf-k>summary::before{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);margin-right:4px;transition:transform .15s}
-details.pf-k[open]>summary::before{transform:rotate(45deg)}
-details.pf-k[open]>summary{border-bottom:1px solid var(--line)}
-.pf-kn{font-weight:600;flex:1 1 200px;min-width:0}
-.pf-kw{font-weight:600;color:var(--aink)}
-.pf-kw i{color:var(--muted);font-weight:500}
-.pf-kb{padding:4px 16px 16px}
-.pf-k2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px 32px}
-.pf-groot{font-size:20px;font-weight:600}
-.pf-groot .muted{font-size:13px;font-weight:400}
-mark{background:color-mix(in srgb,var(--warn) 30%,var(--card));color:var(--ink);padding:0 2px;border-radius:3px}
-.pf-ctl{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:4px;font-size:14px}
-.pf-ctl li{position:relative;padding-left:24px}
-.pf-ctl li::before{position:absolute;left:0;top:0;font-weight:700}
+/* ---------- open rij van een voorstel ---------- */
+.pf-kb{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-left:32px}
+.pf-kb>*{min-width:0}
+.pf-citaat{padding:2px 0 2px 16px;border-left:2px solid var(--line2);color:var(--ink);line-height:1.6;overflow-wrap:anywhere}
+.pf mark{background:color-mix(in srgb,var(--accent) 26%,transparent);color:inherit;padding:0 2px;border-radius:3px}
+.pf-bronnen{margin-top:-6px}
+/* bron als kleine chip op één regel; de volledige naam staat in de title en in "Controles en zekerheid" */
+.chip.pf-bron{position:relative;display:inline-block;max-width:100%;min-height:32px;padding:7px 14px;border-color:transparent;background:var(--raise);color:var(--ink);text-decoration:none;font-weight:400;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+a.chip.pf-bron{min-height:36px;padding-block:9px}
+a.chip.pf-bron:hover{background:var(--raise2)}
+.pf-let{padding:10px 14px;border-left:2px solid var(--warn);border-radius:0 var(--r-klein) var(--r-klein) 0;background:color-mix(in srgb,var(--warn) 9%,transparent);color:var(--ink);font-size:14px;line-height:1.55}
+.pf-oordeel{display:grid;gap:12px}
+.pf-oo{display:flex;align-items:flex-start;gap:8px;font-size:14px;color:var(--muted)}
+.pf-meerinfo{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin-top:4px}
+.pf-metis{font-size:14px}
+.pf-alt p+p,.pf-alt blockquote,.pf-alt .pf-ctl{margin-top:8px}
+
+/* ---------- feitregels: label links, waarde rechts ---------- */
+.pf-feiten{display:grid;gap:10px;margin:4px 0 8px}
+.pf-feit{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:2px 20px;font-size:14px;line-height:1.5}
+.pf-feit>span:first-child{color:var(--muted)}
+.pf-feit>span:last-child{color:var(--ink);overflow-wrap:anywhere;min-width:0}
+.pf .uitleg-b p+p,.pf .uitleg-b p+ul,.pf .uitleg-b ul+p{margin-top:10px}
+.pf .uitleg-b details.uitleg{margin-top:4px}
+.pf .uitleg-b details.uitleg>summary{margin-left:-12px}
+/* aanraakdoel van minstens 36px voor de uitleg-uitklapper (thema.css: 32px) */
+details.pf-u>summary{min-height:36px}
+
+/* ---------- controles en zekerheid ---------- */
+.pf-ctl{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.pf-ctl li{position:relative;padding-left:22px}
+.pf-ctl li::before{position:absolute;left:0;top:0;font-weight:600}
 .pf-ctl li.ja::before{content:"✓";color:var(--okt)}
 .pf-ctl li.nee::before{content:"✗";color:var(--badt)}
 .pf-ctl li.nvt{color:var(--muted)}
 .pf-ctl li.nvt::before{content:"–"}
-.pf-zb{display:inline-block;vertical-align:middle;width:120px;height:8px;border-radius:4px;background:var(--hatch),color-mix(in srgb,var(--accent) 7%,var(--card));overflow:hidden;margin-left:8px}
-.pf-zb i{display:block;height:100%;background:var(--accent)}
-.pf-oordeel{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
-.pf-oordeel>p{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.pf-knoppen{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-.pf-alt{list-style:none;padding:0;display:grid;gap:12px}
-.pf-alt>li{border:1px dashed var(--line);border-radius:8px;padding:12px;display:grid;gap:8px;justify-items:start}
+.pf-zb{display:inline-block;vertical-align:middle;width:96px;height:4px;border-radius:2px;background:var(--raise2);overflow:hidden;margin-left:8px}
+.pf-zb i{display:block;height:100%;background:var(--aink)}
 
-/* Metis: kans per kandidaat en vlaggen (signaal, geen besluit) */
-.chip.pf-vlag{font-weight:700;color:var(--ink);border-color:var(--warn);background:color-mix(in srgb,var(--warn) 30%,var(--card))}
-#pf-volgorde{margin-top:12px}
-.pf-metis{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:4px;font-size:14px}
-.pf-waarschuwing{margin:8px 0;padding:8px 12px;font-size:14px;color:var(--ink);border:1px solid var(--warn);border-left-width:4px;border-radius:8px;background:color-mix(in srgb,var(--warn) 14%,var(--card))}
+/* ---------- formulieren ---------- */
+.pf-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;padding-top:4px}
+.pf-form label{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--muted);min-width:0}
+.pf-form .veld,.pf-door .veld{width:100%;font-size:15px;font-weight:400}
+.pf-form .pf-groei{flex:1 1 260px}
+.pf-form .pf-fout{flex:1 1 100%}
+.pf select.veld{padding-right:32px}
 
-/* Metis per clausule */
-.pf-kansen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;max-width:640px}
-.pf-kansen>div{border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:0}
-.pf-kansen>div.vlag{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 20%,var(--card))}
-.pf-kansen dt{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
-.pf-kansen dd{margin:0;font-weight:600;font-size:18px}
-span.pf-waarschuwing{display:block}
-.pf-pve .pf-waarschuwing{margin:0 0 4px}
-.pf-kopje{margin-top:16px}
-#pf-pervlag{margin-top:12px}
-.pf-blad .pf-keten{margin:4px 0 0}
+/* ---------- overzicht: kerngetallen op één regel ---------- */
+.pf-getallen{display:flex;flex-wrap:wrap;gap:24px 56px;margin:8px 0 40px}
+.pf-getal b{display:block;font-size:28px;font-weight:500;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.pf-getal span{display:block;margin-top:6px;color:var(--muted);font-size:13px}
+.pf-groepen{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+.pf-reden+.pf-reden{margin-top:12px}
+.pf-prof{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.pf-prof .pf-ink{flex:1 1 auto}
 
-/* PvE */
-.pf-lg{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
-mark.pf-m-in{background:color-mix(in srgb,var(--ok) 22%,var(--card))}
-mark.pf-m-aan{background:color-mix(in srgb,var(--accent) 22%,var(--card))}
-mark.pf-m-vs{background:color-mix(in srgb,var(--warn) 30%,var(--card))}
-mark.pf-m-open{background:transparent;outline:1.5px dashed var(--warn);outline-offset:-1px;color:var(--warnt)}
-.pf-pve{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:0}
-.pf-pve>li{padding:16px 0;border-top:1px solid var(--line);display:grid;gap:8px;min-width:0}
-.pf-ph{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
-.pf-leden{margin:0;padding-left:22px;display:grid;gap:4px;line-height:1.6}
-.pf-sealpve{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:minmax(0,1fr)}
+/* ---------- lijsten ---------- */
+.pf-lijst{display:grid;gap:6px;padding-left:18px;margin:4px 0 8px}
+.pf-lijst li{font-size:14px;overflow-wrap:anywhere}
+.pf-lijnen{list-style:none;padding:0;margin:0}
+.pf-lijnen>li{padding:14px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.pf-lijnen>li:first-child{border-top:0;padding-top:4px}
+.pf-lijnen>li>p+p{margin-top:4px}
+.pf-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:var(--r-klein);padding:12px;margin:6px 0 12px;max-height:420px;overflow:auto;color:var(--ink)}
 
-/* redeneerboom */
-.pf-boom{list-style:none;margin:0;padding:0 0 0 14px;border-left:1px solid var(--line)}
-.pf-boom.pf-wortel{border-left:0;padding-left:0;margin-top:12px}
+/* ---------- tabel: rustig en binnen zijn vlak scrollend ---------- */
+.pf-tw{overflow-x:auto;max-width:100%}
+.pf-tabel{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+.pf-tabel th,.pf-tabel td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.pf-tabel thead th{color:var(--muted);font-weight:500;font-size:13px;white-space:nowrap}
+.pf-tabel tbody th{font-weight:500;color:var(--muted);width:28%;white-space:normal}
+.pf-tabel th:first-child{padding-left:20px}
+.pf-tabel tr.pf-anders th{color:var(--ink);position:relative}
+.pf-tabel tr.pf-anders th::before{content:"";position:absolute;left:4px;top:20px;width:6px;height:6px;border-radius:50%;background:var(--warn)}
+.pf-onder{margin-top:12px}
+.pf-twee{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px;font-size:14px}
+.pf-twee .pf-sub{margin-top:4px}
+
+/* ---------- clausules volgens Metis ---------- */
+.pf-kansen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 24px;margin:12px 0;max-width:560px}
+.pf-kansen dt{color:var(--muted);font-size:13px}
+.pf-kansen dd{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
+.pf-kansen>div.vlag dd,.pf-kansen>div.vlag dt{color:var(--warnt)}
+.rij-b>.pf-let+.pf-let,.rij-b>.pf-let{margin-top:8px}
+
+/* ---------- PvE ---------- */
+.pf-legenda{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 4px;font-size:13px;color:var(--muted)}
+.pf mark.pf-m-in{background:color-mix(in srgb,var(--ok) 22%,transparent)}
+.pf mark.pf-m-aan{background:color-mix(in srgb,var(--accent) 28%,transparent)}
+.pf mark.pf-m-vs{background:color-mix(in srgb,var(--warn) 26%,transparent)}
+.pf mark.pf-m-open{background:transparent;outline:1.5px dashed var(--warn);outline-offset:-1px;color:var(--warnt)}
+.pf-leden{margin:12px 0 16px;padding-left:22px;display:grid;gap:8px;line-height:1.6}
+
+/* ---------- redeneerboom ---------- */
+.pf-boom{list-style:none;margin:0;padding:0 0 0 16px;border-left:1px solid var(--line)}
+.pf-boom.pf-wortel{border-left:0;padding-left:0;margin-top:16px}
 .pf-boom>li{position:relative;min-width:0}
-.pf-boom>li::before{content:"";position:absolute;left:-14px;top:20px;width:10px;border-top:1px solid var(--line)}
+.pf-boom>li::before{content:"";position:absolute;left:-16px;top:22px;width:10px;border-top:1px solid var(--line)}
 .pf-boom.pf-wortel>li::before{display:none}
-details.pf-bd>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:40px;padding:6px 8px 6px 4px;border-radius:6px}
-details.pf-bd>summary:hover{background:var(--soft)}
+details.pf-bd>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;padding:6px 8px 6px 4px;border-radius:var(--r-klein);cursor:pointer;list-style:none}
+details.pf-bd>summary:hover{background:var(--raise)}
 details.pf-bd>summary::-webkit-details-marker{display:none}
-details.pf-bd>summary::before{content:"";flex:none;width:6px;height:6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);margin:0 6px 0 4px;transition:transform .15s}
+details.pf-bd>summary::before{content:"";flex:none;width:6px;height:6px;margin:0 6px 0 4px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
 details.pf-bd[open]>summary::before{transform:rotate(45deg)}
-.pf-bkop{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:40px;padding:6px 8px}
-.pf-bt{font-weight:600;font-size:14px}
-.pf-blad{padding:6px 8px 6px 4px;font-size:14px}
-.pf-keten{list-style:none;margin:0 0 8px 14px;padding:0 0 0 14px;border-left:2px solid color-mix(in srgb,var(--accent) 35%,var(--line));display:grid;gap:6px}
-.pf-keten li{display:grid;grid-template-columns:96px auto minmax(0,1fr);gap:4px 10px;align-items:start;font-size:14px}
-.pf-keten .pf-st{font-weight:600;color:var(--muted);font-size:13px;padding-top:2px}
-.pf-keten .chip{justify-self:start}
+.pf-bkop{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;padding:6px 8px}
+.pf-bt{font-weight:500;font-size:14px}
+.pf-bd .stil,.pf-bkop .stil{font-size:13px}
+.pf-bmeta{padding:0 8px 4px 22px}
+.pf-blad{padding:8px 8px 8px 4px;font-size:14px}
+.pf-keten{list-style:none;margin:4px 0 12px 14px;padding:0 0 0 14px;border-left:2px solid color-mix(in srgb,var(--accent) 40%,var(--line));display:grid;gap:8px}
+.pf-keten li{display:grid;grid-template-columns:96px 112px minmax(0,1fr);gap:4px 12px;align-items:start;font-size:14px}
+.pf-keten .pf-st{color:var(--muted);font-size:13px;padding-top:1px}
+.pf-keten .pf-wie{color:var(--muted);font-size:13px;padding-top:1px}
 .pf-tx{min-width:0;overflow-wrap:anywhere}
+.pf-blad .pf-keten{margin:6px 0 0}
 
-/* trechter */
-.pf-tr{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:12px}
-.pf-tr li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 16px;align-items:start}
-.pf-trn b{font-size:26px;font-weight:600;line-height:1.1}
-.pf-trn span{color:var(--muted);font-size:13px;display:block}
-.pf-trbar{display:block;height:14px;border-radius:7px;background:var(--hatch),color-mix(in srgb,var(--accent) 7%,var(--card));overflow:hidden;margin:6px 0 6px}
-.pf-trbar i{display:block;height:100%;background:var(--accent)}
-.pf-tr li.live .pf-trbar i{background:var(--ok)}
-.pf-trb p{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+/* ---------- eisentrechter ---------- */
+.pf-trn{flex:none;min-width:52px;font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
+.pf-bar{display:block;height:4px;margin-top:8px;border-radius:2px;background:var(--raise2);overflow:hidden}
+.pf-bar i{display:block;height:100%;border-radius:2px;background:var(--aink)}
+.pf-bar.live i{background:var(--ok)}
+.pf-tr .rij-m{min-width:120px}
 
-@media (max-width:959px){.pf-k2{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:719px){
- .pf-keten li{grid-template-columns:minmax(0,1fr)}
- .pf-kansen{grid-template-columns:repeat(2,minmax(0,1fr))}
- .pf-tr li{grid-template-columns:minmax(0,1fr)}
- .pf-door{flex:1 1 100%}
- .pf-door input{flex:1 1 auto;width:auto}
-}
-/* Korte waarden (SEAL-3, K2, D3) niet over twee regels. */
+/* ---------- SEAL-eisen (tabblad, PvE en vergelijking) ---------- */
+.pf-sb{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.pf-sb>*{min-width:0;overflow-wrap:anywhere}
+.pf-lijnen>li>.pf-citaat,.pf-lijnen>li>details.uitleg{margin-top:8px}
+.pf-tabel.pf-breed{min-width:820px}
 .pf-nw{white-space:nowrap}
-/* Vanaf tablet alle tabbladen zichtbaar: de schuifbalk van .ctabs is verborgen, dus anders vielen de laatste weg. */
-@media (min-width:720px){.pf-tabs{flex-wrap:wrap}}
-/* Smal scherm: het formulier in de profieltabel over de hele breedte, niet in de labelkolom van .st. */
-@media (max-width:719px){table.st tr.pf-formrij td{display:block}table.st tr.pf-formrij td::before{content:none}}
+.pf-sectie[tabindex]{scroll-margin-top:72px}
+
+/* ---------- smal scherm ---------- */
+@media (max-width:640px){
+ .pf-kop-r{align-items:flex-start}
+ .pf-kop-r h2{flex-basis:100%}
+ .pf-tabbalk{margin-bottom:32px;gap:2px}
+ .pf-tabs{gap:2px}
+ .pf-tabs button,.pf-meerknop{padding:0 10px}
+ .pf-kb{padding-left:0}
+ .pf-g>summary{flex-wrap:wrap;row-gap:2px}
+ .pf-g>summary .rij-t{flex:1 1 calc(100% - 64px)}
+ .pf-g>summary::after{order:1}
+ .pf-g>summary .rij-w,.pf-g>summary .pf-chips{order:2;max-width:none;text-align:left;justify-content:flex-start;margin-left:32px}
+ .pf-g>summary .rij-w{flex:1 1 auto}
+ .pf .rij-w{max-width:55%}
+ .pf-chips{max-width:60%}
+ .pf-feit{grid-template-columns:minmax(0,1fr)}
+ .pf-twee{grid-template-columns:minmax(0,1fr)}
+ .pf-kansen{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pf-keten li{grid-template-columns:minmax(0,1fr)}
+ .pf-getallen{gap:20px 32px}
+ .pf-menu{left:auto;right:0}
+ /* een lange naam in de pil "Meer" past niet naast de drie tabbladen: de pil gaat dan naar een tweede regel */
+ .pf-tabbalk{flex-wrap:wrap;row-gap:6px}
+ /* een rij met vlaggen of een lange waarde: de titel houdt minstens 45% van de breedte, de rest loopt rechts om */
+ .pf details.rij:not(.pf-g)>summary .rij-t{flex:1 0 45%}
+ .pf details.rij:not(.pf-g)>summary .rij-m{flex:0 1 auto;min-width:0;text-align:right;overflow-wrap:anywhere}
+ .pf details.rij:not(.pf-g)>summary .pf-chips{flex:0 1 auto;min-width:0;justify-content:flex-end}
+ /* rijen van de SEAL-eisen: titel over de hele breedte, vlag en gegevens op de regel eronder */
+ .pf details.rij.pf-s>summary{flex-wrap:wrap;row-gap:2px}
+ .pf details.rij.pf-s>summary .rij-t{flex:1 1 calc(100% - 40px)}
+ .pf details.rij.pf-s>summary::after{order:1}
+ .pf details.rij.pf-s>summary .rij-m,.pf details.rij.pf-s>summary .pf-chips{order:2;max-width:none;text-align:left;justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){.pf-meerknop,.pf-meerknop svg,details.pf-bd>summary::before{transition:none}}
