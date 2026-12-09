@@ -306,6 +306,22 @@ test('meetbaar: herkomst van het niveau, meer scopes, omvang onbekend en soort i
   assert.deepEqual(body.casus.selectie.scope.schaal, {});
 }));
 
+// Gevonden met de doorkliktest: de site selecteert ook met de scope uit de korte vragen bij het aanleveren
+// (CS.niveau.selectieInvoer leest state.invoer.waarden.omvang), maar het paneel las alleen state.zelf en stuurde dan een lege scope.
+test('meetbaar: de scope uit de korte vragen ("Wat koopt u in?") gaat mee, net als in de selectie van het scherm', () => metSite(() => {
+  const state = stateVoor(casusVan('zaaksysteem'));
+  scherm('indeling').render(state);
+  state.zelf.bevestigd = true;
+  Object.assign(state.invoer.waarden, { omvang: 'hosting', applicaties: 3 });
+  const { r, datasoorten } = resultaat(state);
+  assert.deepEqual(CS.niveau.selectieInvoer(state, r.niveau).scope, ['hosting'], 'de site selecteert met de scope uit de vragen');
+  const body = CS.onsSysteem.aanvraagVoor(state, r, datasoorten, KEUZES);
+  assert.deepEqual(body.casus.selectie.scope.omvang, ['hosting']);
+  assert.deepEqual(body.casus.selectie.scope.schaal, { applicaties: 3 });
+  assert.deepEqual(body.gekozen, r.gekozen.map((e) => e.id));
+  valideerAanvraag(structuredClone(body), { aantalClausules: deps.clausules.aantal });
+}));
+
 test('de lichte route heeft geen selectie voor het hele systeem en dus geen paneel', () => metSite(() => {
   const state = stateVoor(casusVan('zaaksysteem'));
   state.aankoop.tender = CS.tenderinvoer.lichteTenders()[0];

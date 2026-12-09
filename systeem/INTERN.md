@@ -154,17 +154,23 @@ verplichte keuzes in en start het paneel. Daarna wacht het op de uitkomst en kli
 - mislukte verzoeken en HTTP-fouten;
 - alle `/api/*`-verzoeken, met methode, pad en status;
 - horizontaal scrollen op elk scherm;
-- bij elke klik in het paneel: of het aangeklikte onderdeel meer dan 80 px in beeld verschuift;
-- of een klik echt aankomt op het bedoelde element.
+- bij elke klik in het paneel: of het aangeklikte onderdeel meer dan 80 px in beeld verschuift, en of de focus in het paneel blijft;
+- of een klik echt aankomt op het bedoelde element;
+- of het paneel dezelfde eisen naar `POST /api/meetbaar` stuurt als het resultaatscherm toont (zelfde niveau, zelfde aantal).
 
-Het eindigt met PASS/FAIL per controle en per breedte. Exitcode 0 is alles goed, 1 is minstens één FAIL, 2 betekent dat de test
-zelf niet kon draaien.
+Het eindigt met PASS/FAIL per controle en per breedte. INFO is een opmerking over de site (bijvoorbeeld: het paneel stond
+ingeklapt, of een ingang is verborgen) en telt niet mee. Exitcode 0 is alles goed, 1 is minstens één FAIL, 2 betekent dat de test
+zelf niet kon draaien. `rapport.json` bevat per run ook de paneeltekst en de startaanvraag (niveau, gekozen ids, casus).
 
 **Uitbreiden.** Alles wat aan de site of het paneel hangt, staat in het configblok bovenaan het script:
-- `ROUTES`: de stappen per scherm, met `klik`, `typ`, `kies` en `vink` op labeltekst, zichtbare tekst of data-attribuut;
+- `ROUTES`: de stappen per scherm, met `klik`, `typ`, `kies` en `vink` op labeltekst, zichtbare tekst of data-attribuut. Extra
+  velden: `gaatVerder` (de klik brengt zelf naar het volgende scherm, dus geen klik op Volgende), `anders` (stappen voor als het
+  element ontbreekt of uitstaat), `optioneel` en `alleenAlsLeeg`. `vlag` bij een route zet een site-vlag vóór het laden, voor een
+  ingang die de site verbergt (nu `CS.toonIngangen` voor "Ik weet het niveau al");
 - `SITE`: Volgende en het resultaatscherm;
 - `PANEEL`: kop, startknop (`data-os="start"` en "Maak de eisen meetbaar"), uitkomstteksten, voorstel (`data-os-vid`), MOCK, de
-  klikken en de verwachte en verboden API-paden;
+  klikken, de verwachte en verboden API-paden en hoe de startaanvraag te lezen is. Met `openIngeklapt` klapt het script een
+  dichte `<details>` rond het paneel open (het paneel staat nu onder "Meer");
 - `CASUS_AANNAMES`: waarden die `site/js/casussen.js` niet geeft. Het niveau van het zaaksysteem voor "Ik weet het niveau al"
   is een aanname van de test.
 
