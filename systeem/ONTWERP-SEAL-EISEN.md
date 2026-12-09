@@ -88,31 +88,45 @@ Invoer: per doel `niveau` (geheel getal 0-4) en optioneel `streef` (geheel getal
 
 `alleCitaten()` geeft elk citaat uit de tabel voor de controle (`kort: true` voor citaten korter dan 25 tekens; die worden als letterlijke tekst gecontroleerd).
 
-## 6. De regeltabel (stand 10 dec, `seal-criteria-2026-12-10.3`)
+## 6. De regeltabel (stand 10 dec, `seal-criteria-2026-12-10.4`)
 
-23 criteria: de 15 van het DICTU-toetsingsinstrument en acht onderwerpen die alleen de CSF-tabel noemt (EU-recht, logs, verwijdering, AI, roadmap, auditbaarheid van de keten, Common Criteria-niveau, duurzaamheid). (Eerdere stand zei 24; het waren er altijd 23.) `csf-ai` wordt nooit vanzelf gevraagd: de invoer weet nog niet of de dienst AI gebruikt. 326 citaatplaatsen (172 verschillende citaten), alle gecontroleerd; 23 daarvan korter dan 25 tekens, letterlijk gecontroleerd.
+23 criteria: de 15 van het DICTU-toetsingsinstrument en acht onderwerpen die alleen de CSF-tabel noemt (EU-recht, logs, verwijdering, AI, roadmap, auditbaarheid van de keten, Common Criteria-niveau, duurzaamheid). (Eerdere stand zei 24; het waren er altijd 23.) `csf-ai` wordt nooit vanzelf gevraagd: de invoer weet nog niet of de dienst AI gebruikt. 328 citaatplaatsen (185 verschillende citaten), alle gecontroleerd; 23 daarvan korter dan 25 tekens, letterlijk gecontroleerd.
+
+**Positief deel in de toets (review 3).** Bevat een minimumniveau een beperking ("maar …", "niet alle", "nodig"), dan citeert de toets alleen het positieve deel van de zin (veld `toets` per niveau, letterlijk en gecontroleerd); de beperking is geen voorwaarde. Nu bij 5.2.1 niveau 3, 5.2.2 niveau 3, 5.2.3 niveau 3, 5.3.1 niveau 3 en 4, 5.3.2 niveau 3, 5.3.3 niveau 2, 5.4.1 niveau 3 en 5.5.2 niveau 2 en 3 (5.5.2 is een gunningscriterium: daar staat de zin alleen bij de bronnen).
 
 | Doel | Criteria |
 |---|---|
 | SOV-1 | 5.1.1 Vestiging (nooit knock-out), 5.1.2 Zeggenschap (nooit knock-out), 5.3.4 Operationele omkeerbaarheid, roadmap (voorrang voor Europese klanten alleen gunning) |
-| SOV-2 | EU-recht (ook SEAL-1; recht van een lidstaat, afdwingbaar in de EU), 5.1.3 Toepasselijk recht (vanaf SEAL-3, gelijkwaardige afscherming toegestaan), 5.2.3 Juridische toegangsbeveiliging |
-| SOV-3 | 5.2.1 Data residency, 5.2.2 Technische toegangsbeveiliging, logs (niveau 5 "European teams" alleen gunning), verwijdering (toezegging bij inschrijving, rapport bij exit), AI (alleen op verzoek) |
-| SOV-4 | 5.4.1 EU-infrastructuur en control plane, 5.4.2 Europees personeel (nooit knock-out), 5.5.2 Capaciteit |
+| SOV-2 | EU-recht (ook SEAL-1; recht van een lidstaat, afdwingbaar in de EU), 5.1.3 Toepasselijk recht (vanaf SEAL-3; route (a) concern of (b) gelijkwaardige afscherming naar keuze van de inschrijver, ook voor onderaannemers in bijlage D; exportrestricties als maatregelen met maatstaf, zie 5.4.3), 5.2.3 Juridische toegangsbeveiliging (reikwijdte: niet-Europese verzoeken tot datatoegang; "melden tenzij de wet het verbiedt" voldoet als de melding volgt zodra het verbod vervalt) |
+| SOV-3 | 5.2.1 Data residency (niveau 5 "landelijk of on-premise" blijft een Nederland-niveau; bij toegang op afstand van buiten de EU gaat 5.2.1 voor op 5.4.2), 5.2.2 Technische toegangsbeveiliging (marktconsultatie bij niveau 3), logs (niveau 5 "European teams" alleen gunning; vanaf niveau 3 bewijs met loglocaties en maximale vertraging), verwijdering (toezegging bij inschrijving, rapport bij exit), AI (alleen op verzoek) |
+| SOV-4 | 5.4.1 EU-infrastructuur en control plane (marktconsultatie bij niveau 3), 5.4.2 Europees personeel (nooit knock-out; opgave per team, geaggregeerd), 5.5.2 Capaciteit (nooit knock-out sinds review 3: waar de capaciteit zit, net als 5.4.2) |
 | SOV-5 | 5.4.3 Supply chain resilience (SEAL-2 en 3: niveau 2, "Majority of the supply chains are documented"), auditbaarheid van de keten |
-| SOV-6 | 5.3.1 Interoperabiliteit, 5.3.2 Open source (vanaf SEAL-3), 5.3.3 Software transparantie (vanaf SEAL-3; op SEAL-3 niveau 2 met architectuurbeschrijving, broncode-inzage in de gunning) |
+| SOV-6 | 5.3.1 Interoperabiliteit, 5.3.2 Open source (vanaf SEAL-3; marktconsultatie alleen bij niveau 4), 5.3.3 Software transparantie (vanaf SEAL-3; op SEAL-3 niveau 2 met architectuurbeschrijving uit het CSF-anker en toelichting op de broncode, broncode-inzage in de gunning; inzage door de klant volstaat) |
 | SOV-7 | Common Criteria-niveau (nooit knock-out), 5.5.1 Screening en training |
-| SOV-8 | Duurzaamheid |
+| SOV-8 | Duurzaamheid (onderwerpen uit de CSF-omschrijving van SOV-8; niveau 4 nooit knock-out: geen maatstaf in de bronnen, telt op SEAL-4 in de gunning) |
 
 Uitkomst voor de twee casussen (vastgezet in `test/seal-eisen.test.js`):
 
 | Casus | Niveau | Eisen | Minimumeisen | Gunningscriteria | Alleen hier |
 |---|---|---|---|---|---|
-| BAG Purmerend | SEAL-2 | 17 | 14 | 3 | |
-| Zaaksysteem | SEAL-3 | 21 | 18 | 3 | 5.1.3, 5.3.2, 5.3.3, roadmap |
+| BAG Purmerend | SEAL-2 | 17 | 13 | 4 | |
+| Zaaksysteem | SEAL-3 | 21 | 17 | 4 | 5.1.3, 5.3.2, 5.3.3, roadmap |
 
 Deze tabel gaat over het **aangenomen** casusniveau. De Proef rekent het profiel met de matrix K×D versie 2 (`casus.kd`):
-BAG wordt SEAL-3 (21 eisen: 19 minimum, 2 gunningscriteria) en het zaaksysteem SEAL-3 met streefniveau 4 (22 eisen: 19
-minimum, 3 gunningscriteria, 5.1.1 erbij). Vastgezet in `test/proef-matrix.test.js`.
+BAG wordt SEAL-3 (21 eisen: 17 minimum, 4 gunningscriteria) en het zaaksysteem SEAL-3 met streefniveau 4 (22 eisen: 17
+minimum, 5 gunningscriteria, 5.1.1 erbij). Het aantal eisen is vastgezet in `test/proef-matrix.test.js`. (De vorige stand
+noemde hier 19 minimum; dat was al verouderd: onder `.3` waren het er 18.)
+
+Verschil met `.3` (review 3): alleen 5.5.2 wordt een gunningscriterium (op SEAL-2, 3 en 4 één minimumeis minder en één
+gunningscriterium meer). Duurzaamheid blijft een minimumeis, maar op SEAL-4 met minimum niveau 2 in plaats van 4; niveau 4
+telt in de gunning. Het aantal eisen en "niet gevraagd" veranderen niet.
+
+| Doel | Eisen | Minimum | Gunning | Gewijzigd |
+|---|---|---|---|---|
+| SEAL-2 | 17 | 13 (was 14) | 4 (was 3) | 5.5.2: minimum 2 → gunning, drempel 2 |
+| SEAL-3, streef 3 | 21 | 17 (was 18) | 4 (was 3) | 5.5.2: minimum 3 → gunning, drempel 3 |
+| SEAL-3, streef 4 | 22 | 17 (was 18) | 5 (was 4) | 5.5.2: minimum 3 → gunning, drempel 3, streef 4; duurzaamheid: streefniveau 4 vervalt (minimum op SEAL-4 is nu 2), niveau 4 blijft 1 punt |
+| SEAL-4 | 22 | 17 (was 18) | 5 (was 4) | 5.5.2: minimum 4 → gunning, drempel 4; duurzaamheid: minimum 4 → 2, niveau 4 in de gunning |
 
 ## 7. Verhouding tot Octavians clausulebibliotheek
 
@@ -185,9 +199,14 @@ Ter goedkeuring (beleidskeuzes, goedkeuring Samuel en Octavian):
 2. **Herkomst van auditor of team nooit minimum** (§4, `REGELS.herkomst`), ook waar DICTU "erkende Europese partij" schrijft.
 3. **Common Criteria nooit knock-out** (§4, `REGELS.geenKnockOut`).
 4. **Punten per niveau** (§4, `REGELS.punten`): 1 punt per niveau; een Nederland-niveau geeft geen extra punten (geen 0 als straf: wie het Nederland-niveau haalt, haalt ook het niveau eronder).
+5. **5.5.2 Capaciteit nooit knock-out** (review 3, `nooitKnockOut`): het gaat over waar personeel en capaciteit zitten, net als 5.4.2. Gunningscriterium met drempel.
+6. **Duurzaamheid op SEAL-4 geen knock-out op niveau 4** (review 3): de bronnen noemen geen EU-schema voor de levenscyclus van clouddiensten. Uitgevoerd als minimum niveau 2 op SEAL-4 (zie `keuze`); de motor kent geen vlag per niveau voor "geen maatstaf".
+7. **5.2.1 niveau 5 blijft een Nederland-niveau** (review 3, punt 12): "landelijk" is in een Nederlands instrument opslag in Nederland; on-premise is functioneel, maar de bron zet beide onder één niveau. Alternatief: niveau 5 als functioneel niveau met een punt; dan beloont dat punt ook opslag in Nederland.
+8. **Toegang op afstand van buiten de EU** (review 3): 5.2.1 (geen doorgifte) gaat voor; 5.4.2 geeft alleen punten. De EDPB-lezing (toegang op afstand is doorgifte) staat niet in onze bronnen.
 
 Vragen voor de jurist:
 
+- **5.2.3 en een zwijgplicht.** Wij laten "melden, tenzij de wet het verbiedt" voldoen aan de meldplicht (niveau 3 en hoger), als de melding volgt zodra het verbod vervalt en de verzoeken geaggregeerd in een transparantierapport staan. DICTU zegt er niets over. Klopt dat?
 - **5.4.2 "ingezetene".** DICTU definieert ingezetene als "een natuurlijke persoon die duurzaam in Nederland verblijft en is ingeschreven in de Basisregistratie Personen (BRP)", maar de niveaus zeggen "ingezetenen (en burger) van de EU". Wij lezen EU-ingezetene; anders zijn niveau 3 tot en met 5 Nederland-niveaus. 5.4.2 is al nooit knock-out.
 - **"Enforceable"** (EU-recht) maken wij concreet als: geschillen bij een rechter of arbiter in een lidstaat. Klopt dat als minimum, met Nederlands recht en de Nederlandse rechter als losse contractbepaling (ARBIT/GIBIT)?
 - **GPA art. IV.2(a)** ("less favourable treatment … on the basis of the degree of foreign affiliation or ownership") beperkt zich niet tot knock-outs. Mogen eigendom, zeggenschap en burgerschap (5.1.1, 5.1.2, 5.4.2) en herkomstniveaus dan wel in de gunning tellen? (review Opus, punt 2)
@@ -204,7 +223,9 @@ Niet gebouwd, wel genoteerd (Tier 3, uit de reviews van 10 dec):
 - **`factoren` vullen** waar een CSF-factor bestaat (5.3.1, 5.3.2, 5.3.3, EU-recht, duurzaamheid; punt 16). Waar een factor de toets draagt (logs, verwijdering, keten-audit) staat hij er al.
 - **"Niet gevraagd" voor herkomstfactoren** van SOV-1, SOV-2 en SOV-5: terecht geen eis, maar wel tonen met de reden (review Opus, "Dekking").
 - **Zekerheidsklasse "anker op ander onderwerp"**: 60% betekent nu "er staat een anker op dit niveau", niet "het anker steunt dit criteriumniveau". Zwak bij 5.5.1 op SEAL-2 ("audits allowed" gaat over de dienst, niet over screening) en 5.2.3 op SEAL-2 (anker over exportcontrole). Voorstel: een derde klasse onder 60% (review Opus, "Zekerheid" en punt 11).
-- **Inhoud van csf-duurzaamheid** uit de SOV-8-factoren halen: "schaarste van grondstoffen" en "openbaar document" hebben geen bron (punt 17).
+- **Inhoud van csf-duurzaamheid**: opgelost in review 3. "Energiegebruik, afhankelijkheden en schaarste van grondstoffen" staat letterlijk in de CSF-omschrijving van SOV-8 (nu als bron bij de eis); "openbaar" is weg. De SOV-8-factoren (PUE, circulaire economie) staan nog niet in `factoren`.
+- **Eigen toets bij 5.1.3 en EU-recht**: die criteria hebben een eigen `toetsTekst` en krijgen daardoor de algemene zinnen van de motor niet (zoals "een hoger niveau voldoet ook"). Een eigen `eisTekst` (onder meer 5.2.3, logs, roadmap, keten-audit, duurzaamheid, 5.4.2, EAL) krijgt de algemene gunningstekst van de motor niet.
+- **Metis opnieuw draaien** na `seal-criteria-2026-12-10.4`: de opnames horen bij `.3` en zijn verouderd.
 - **BAG als basisregistratie**: zwaarder niveau via de matrix (orchestrator); wacht op matrix v2.
 - **PvE-export** van de nieuwe velden: aparte taak (review GPT, tweede ronde).
 

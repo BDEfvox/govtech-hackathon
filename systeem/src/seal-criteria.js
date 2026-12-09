@@ -20,7 +20,7 @@
 // STAND: concept van het team (9-10 dec 2026), opgesteld met hulp van AI. Niet getoetst door een jurist of
 // inkoopdeskundige. Geen openbare bron legt SEAL-niveaus naast DICTU-niveaus: elke cel is onze koppeling.
 
-export const REGELS_VERSIE = 'seal-criteria-2026-12-10.3';
+export const REGELS_VERSIE = 'seal-criteria-2026-12-10.4';
 
 const DICTU = 'dictu-toetsingsinstrument-2026';
 const GIDS = 'eu-csf-guidance';
@@ -200,6 +200,8 @@ export function naarVorm(vorm, tekst, uitsluiting = 'Een inschrijving die dit ni
   return `Punten in de gunning (volgens de schaal bij deze eis) als de inschrijver met bewijs het volgende aantoont of toezegt: ${tekst.replace(/^./, (x) => x.toLowerCase())} Zonder bewijs: 0 punten, geen uitsluiting.`;
 }
 
+/** Bewijs bij logs vanaf niveau 3: waar de logs staan en hoe snel ze worden vastgelegd (open plek "maximale vertraging"). */
+const LOGPLAATS = 'Een opgave van de plaatsen waar de logbestanden worden vastgelegd en opgeslagen (bijlage D) en van de maximale vertraging tussen gebeurtenis en vastlegging (de open plek bij deze eis)';
 const FACTOR_SOV3_ZICHT = 'Visibility into when, where, and by whom data is accessed, including auditability of AI model usage, mechanisms guaranteeing irreversible removal of data, with verifiable evidence.';
 /** Wat de eis over EU-recht per niveau vraagt; eistekst, toets en schaal gebruiken dezelfde woorden. */
 const EU_RECHT = {
@@ -210,9 +212,14 @@ const EU_RECHT_ZIN = {
   1: 'Op de overeenkomst is het recht van een lidstaat van de Europese Unie van toepassing.',
   2: 'Op de overeenkomst en de dienst is het recht van een lidstaat van de Europese Unie van toepassing, en dat recht is afdwingbaar in de EU: geschillen gaan naar een rechter of arbiter in een lidstaat.',
 };
-const AFSCHERMING_513 = 'de dienst juridisch en structureel is afgeschermd van niet-EU-wetgeving met extraterritoriale werking (zoals de CLOUD Act of FISA 702) en van exportrestricties van niet-EU-landen, via de structuur van het concern of via een gelijkwaardige juridische en technische afscherming';
+/** Welke eis voorgaat bij toegang op afstand van buiten de EU (5.2.1 en 5.4.2). */
+const TOEGANG_OP_AFSTAND = 'Toegang op afstand van buiten de EU tot de gegevens geldt volgens de EDPB als doorgifte (niet in onze bronnen): 5.2.1 niveau 4 (geen data transfer buiten de EU) is dan de knock-out en gaat voor; 5.4.2 (personeel) geeft alleen punten, en een uitzondering voor niet-EU-personeel bij 5.4.2 moet binnen 5.2.1 passen.';
+const AFSCHERMING_513 = 'de dienst juridisch en structureel is afgeschermd van niet-EU-wetgeving met extraterritoriale werking (zoals de CLOUD Act of FISA 702), ook bij de onderaannemers die de gegevens hosten of erbij kunnen (bijlage D), via de structuur van het concern of via gelijkwaardige juridische en technische maatregelen naar keuze van de inschrijver; en dat de inschrijver de exportrestricties van niet-EU-landen benoemt die de dienst kunnen raken en met maatregelen de continuïteit daartegen borgt';
 const BESCHRIJVING_513 = 'De aanbieder moet juridisch en structureel geïsoleerd zijn van extraterritoriale wetgeving en exportrestricties van niet-EU landen.';
 const DOEL_513 = 'Dit voorkomt dat buitenlandse wetgeving toegang kan afdwingen tot Europese data of technologie, wat cruciaal is voor autonomie en vertrouwelijkheid.';
+/** Beschrijving en doel van 5.1.3 staan in de bron direct na elkaar: één citaat, zonder weglating. */
+const MAATSTAF_513 = `${BESCHRIJVING_513} ${DOEL_513}`;
+const DICTU_ALLEEN_NAAM = 'DICTU geeft bij dit niveau alleen de naam, geen beschrijving';
 
 export const SEAL_CRITERIA = [
   // =========================================================================================== SOV-1
@@ -352,24 +359,28 @@ export const SEAL_CRITERIA = [
     factoren: ['Degree of exposure to non-EU laws with cross-border reach (e.g., US CLOUD Act, Chinese Cybersecurity Law).'],
     leidendeVraag: 'Is de aanbieder juridisch en structureel beschermd tegen de extraterritoriale werking van niet-Europese wetgeving, zoals de Amerikaanse CLOUD Act of FISA 702?',
     niveaus: {
-      1: { naam: 'Non-EU rechtsmacht', citaten: [] },
-      // DICTU geeft bij niveau 5 alleen de naam; de zin hieronder is de beschrijving van het criterium.
-      5: { naam: 'EU rechtsmacht', citaten: [], toets: [BESCHRIJVING_513, DOEL_513] },
+      // DICTU geeft bij niveau 1 en 5 alleen de naam (geen citaat, dus citaten leeg); de naam zegt dat erbij.
+      1: { naam: `Non-EU rechtsmacht (${DICTU_ALLEEN_NAAM})`, citaten: [] },
+      // De toets citeert de beschrijving van het criterium.
+      5: { naam: `EU rechtsmacht (${DICTU_ALLEEN_NAAM})`, citaten: [], toets: [MAATSTAF_513], voorwaarde: AFSCHERMING_513 },
     },
-    beschrijving: [BESCHRIJVING_513, DOEL_513],
+    beschrijving: [MAATSTAF_513],
     minimum: { 1: null, 2: null, 3: 5, 4: 5 },
     anker: { 3: SOV2_3, 4: [gids(CEL.sov2_4)] },
-    keuze: { 3: 'SEAL-3 vraagt "Complete insulation guaranteeing the inapplicability of non-EU legislation". Het criterium kent alleen niveau 1 en 5: niveau 5.' },
+    keuze: {
+      3: 'SEAL-3 vraagt "Complete insulation guaranteeing the inapplicability of non-EU legislation". Het criterium kent alleen niveau 1 en 5: niveau 5.',
+      4: 'SEAL-4 vraagt "Protection of international institutions against export control measures" en stapelt op SEAL-3 (volledige afscherming van niet-EU-wetgeving). Het criterium kent alleen niveau 1 en 5: niveau 5, zoals op SEAL-3.',
+    },
     nietGevraagdReden: { 2: 'Criterium 5.1.3 kent alleen niveau 1 (niet-EU-rechtsmacht) en 5 (EU-rechtsmacht). SEAL-2 vraagt alleen "Limited exposure to export control-type measures", geen volledige afscherming. Op SEAL-2 dekken 5.2.3 en de eis over EU-recht dit.' },
     letOp: 'In de praktijk hangt dit af van de concernstructuur. Motiveer de proportionaliteit (Aanbestedingswet 1.10) en sta gelijkwaardige juridische en technische afscherming toe: het criterium vraagt bescherming, geen nationaliteit.',
-    lezing: '"Geïsoleerd van … exportrestricties van niet-EU landen" maken wij in de toets concreet als: exportrestricties van niet-EU-landen kunnen de dienst niet stilleggen. Dat is onze formulering, geen citaat. Gelijkwaardige afscherming telt mee: een concern met een niet-EU-moeder kan voldoen met een juridische en technische afscherming die hetzelfde bereikt (bijvoorbeeld 5.2.2 niveau 4, 5.2.3 niveau 4 en 5.4.1 niveau 4 samen). Zo is het geen eigendomstoets.',
+    lezing: '"Geïsoleerd van … exportrestricties van niet-EU landen" maken wij in de toets concreet als maatregelen met een maatstaf: de analyse noemt welke exportrestricties van niet-EU-landen de dienst kunnen raken en met welke maatregelen de inschrijver de continuïteit dan borgt (zoals de strategie bij 5.4.3). Geen absolute eis dat exportrestricties de dienst nooit kunnen raken: dat kan geen inschrijver aantonen. Gelijkwaardige afscherming telt mee: een concern met een niet-EU-moeder kan voldoen met juridische en technische maatregelen die hetzelfde bereiken; welke maatregelen, kiest de inschrijver. Beide routes gelden ook voor de onderaannemers die de gegevens hosten of erbij kunnen (bijlage D). Zo is het geen eigendomstoets.',
     eisTekst: (vorm) => (vorm === 'minimumeis'
       ? `De inschrijver toont aan dat ${AFSCHERMING_513} (DICTU 5.1.3, niveau 5 “EU rechtsmacht”). Een inschrijving die dit niet aantoont, wordt uitgesloten.`
       : `Punten in de gunning (volgens de schaal bij deze eis) als de inschrijver met bewijs aantoont dat ${AFSCHERMING_513} (DICTU 5.1.3, niveau 5). Zonder bewijs: 0 punten, geen uitsluiting.`),
     toetsTekst: (vorm) => (vorm === 'minimumeis'
-      ? 'Voldoet als de juridische analyse en de soevereiniteitsverklaring samen laten zien dat voor deze dienst geen niet-EU-wetgeving met extraterritoriale werking toegang tot de gegevens kan afdwingen, en dat exportrestricties van niet-EU-landen de dienst niet kunnen stilleggen. Twee routes volstaan: (a) het concern valt niet onder zulke wetgeving, of (b) een gelijkwaardige juridische en technische afscherming bereikt hetzelfde voor de dienst; de analyse beschrijft dan per maatregel hoe. Maatstaf uit DICTU: “De aanbieder moet juridisch en structureel geïsoleerd zijn van extraterritoriale wetgeving en exportrestricties van niet-EU landen. … Dit voorkomt dat buitenlandse wetgeving toegang kan afdwingen tot Europese data of technologie, wat cruciaal is voor autonomie en vertrouwelijkheid.” Voldoet niet als de analyse ontbreekt, of als een van beide (toegang afdwingen, exportrestricties) open blijft.'
+      ? `Voldoet als de juridische analyse en de soevereiniteitsverklaring samen twee dingen laten zien. (1) Toegang afdwingen: voor deze dienst kan geen niet-EU-wetgeving met extraterritoriale werking toegang tot de gegevens afdwingen. Twee routes volstaan: (a) het concern valt niet onder zulke wetgeving, of (b) een gelijkwaardige juridische en technische afscherming bereikt hetzelfde voor de dienst. Welke maatregelen de inschrijver voor route (b) kiest, is zijn keuze; voorbeelden die samen kunnen volstaan: sleutels alleen bij de klant (5.2.2 niveau 4 of 5), infrastructuur en control plane volledig in de EU (5.4.1 niveau 4), verzoeken melden en er niet aan voldoen (5.2.3 niveau 4), beheer door een aparte EU-entiteit zonder zeggenschap van het concern over de gegevens. De analyse beschrijft per maatregel wat die afschermt. Route (a) of (b) geldt ook voor elke onderaannemer die de gegevens host of erbij kan (bijlage D). (2) Exportrestricties: de analyse noemt welke exportrestricties van niet-EU-landen de dienst kunnen raken (bijvoorbeeld op hardware, software, updates of ondersteuning) en met welke maatregelen de inschrijver de continuïteit dan borgt (zoals de strategie bij 5.4.3). Maatstaf uit DICTU: “${MAATSTAF_513}” Een hoger niveau bestaat niet: het criterium kent alleen niveau 1 en 5. Voldoet niet als de analyse ontbreekt, als (1) of (2) open blijft, of als een onderaannemer uit bijlage D buiten beide routes valt.`
       : null),
-    bewijs: { tekst: 'Een juridische analyse van een onafhankelijke advocaat over niet-EU-wetgeving met extraterritoriale werking en exportrestricties van niet-EU-landen: of het concern eronder valt, en zo ja, welke juridische en technische maatregelen de dienst afschermen; plus de soevereiniteitsverklaring (bijlage E)', sterkte: 3 },
+    bewijs: { tekst: 'Een juridische analyse van een onafhankelijke advocaat over niet-EU-wetgeving met extraterritoriale werking en exportrestricties van niet-EU-landen: of het concern en de onderaannemers die de gegevens hosten of erbij kunnen (bijlage D) eronder vallen, en zo ja, welke juridische en technische maatregelen de dienst afschermen; welke exportrestricties de dienst kunnen raken en welke maatregelen de continuïteit borgen; plus de soevereiniteitsverklaring (bijlage E)', sterkte: 3 },
     moment: 'verificatie vóór definitieve gunning',
     vervolg: 'Jaarlijks en bij elke wijziging van zeggenschap: soevereiniteitsverklaring vernieuwd.',
     clausules: ['buitenlandse-bevelen', 'jurisdictie-2', 'jurisdictie-3', 'europese-jurisdictie-uitsluiting', 'dpf-onafhankelijk', 'bijlage-e'],
@@ -382,18 +393,22 @@ export const SEAL_CRITERIA = [
     niveaus: {
       1: { naam: 'Geen verplichting', citaten: ['Clouddienstverlener voldoet aan buitenlandse verzoeken zonder verzet.'] },
       2: { naam: 'Vrijwillige melding', citaten: ['Clouddienstverlener informeert klant vrijwillig en/of op aanvraag, maar vecht verzoeken niet aan.'] },
-      3: { naam: 'Contractuele melding', citaten: ['Clouddienstverlener meldt verplicht verzoeken, maar vecht verzoeken niet aan.'] },
+      // Toets alleen het positieve deel: "maar vecht verzoeken niet aan" is een beperking, geen voorwaarde.
+      3: { naam: 'Contractuele melding', citaten: ['Clouddienstverlener meldt verplicht verzoeken, maar vecht verzoeken niet aan.'], toets: ['Clouddienstverlener meldt verplicht verzoeken'] },
       4: { naam: 'Actief juridisch verzet', citaten: ['Clouddienstverlener is verplicht verzoeken te melden en voldoet niet aan verzoek; probeert altijd door te verwijzen naar de klant.'] },
       5: { naam: 'Volledige juridische bescherming', citaten: ['Clouddienstverlener verplicht verzoeken te melden, voldoet niet aan verzoek en verwijst de zaak naar internationale juridische mechanismen zoals het MLAT (overeenkomst wederzijdse juridische bijstand).'] },
     },
+    // Reikwijdte van de meldplicht, letterlijk uit de leidende vraag.
+    definities: [{ bronId: DICTU, rol: 'reikwijdte (uit de leidende vraag)', citaat: 'niet-Europese verzoeken tot datatoegang' }],
     minimum: { 1: null, 2: 3, 3: 4, 4: 5 },
     anker: { 2: [gids(CEL.sov2_2)], 3: SOV2_3 },
     keuze: {
       2: 'SEAL-2 noemt "Isolation by creating separate entities. Limited exposure to export control-type measures." Het tweede deel gaat over exportcontrole; het eerste (afscherming via aparte entiteiten) past bij juridische toegang tot gegevens. Regel n+1: niveau 3 (verzoeken verplicht melden).',
       3: 'SEAL-3 vraagt volledige afscherming van niet-EU-wetgeving: niveau 4 (melden en niet voldoen, doorverwijzen naar de klant).',
     },
-    lezing: 'Een meldplicht (niveau 3 en hoger) is een contractuele belofte; onder een zwijgplicht (gag order) kan de leverancier soms niet melden. Daarom vragen we bij de inschrijving ook het laatste transparantierapport, als de inschrijver dat publiceert.',
-    bewijs: { tekst: 'De contractuele verplichting in de conceptovereenkomst plus een beschreven procedure voor verzoeken van buitenlandse autoriteiten, en het laatste transparantierapport over zulke verzoeken als de inschrijver dat publiceert', sterkte: 2 },
+    lezing: 'De meldplicht geldt voor "niet-Europese verzoeken tot datatoegang" (leidende vraag): verzoeken van autoriteiten van buiten de EU om toegang tot de gegevens van de opdrachtgever. Een meldplicht met de uitzondering "melden, tenzij de wet het verbiedt" (een zwijgplicht of gag order) voldoet aan niveau 3 en hoger, als de leverancier toezegt te melden zodra het verbod vervalt en zulke verzoeken geaggregeerd in een transparantierapport opneemt: een contract kan buitenlands recht niet opzijzetten, en DICTU zegt hier niets over. Of niet-EU-wetgeving zo een verbod kan opleggen, toetst 5.1.3 (vanaf SEAL-3). Dit is onze lezing.',
+    eisTekst: (vorm, k, n) => naarVorm(vorm, `De leverancier voldoet voor alle verzoeken van autoriteiten van buiten de EU om toegang tot de gegevens van de opdrachtgever (“niet-Europese verzoeken tot datatoegang”, leidende vraag DICTU) minimaal aan niveau ${k} (“${n.naam}”) van criterium 5.2.3 van het DICTU-toetsingsinstrument: “${n.citaten.join(' … ')}”`),
+    bewijs: { tekst: 'De verplichting in de conceptovereenkomst voor alle “niet-Europese verzoeken tot datatoegang”, een beschreven procedure voor zulke verzoeken en het laatste transparantierapport als de inschrijver dat publiceert (een meldplicht met de uitzondering ‘tenzij de wet het verbiedt’ voldoet, als de melding volgt zodra dat verbod vervalt)', sterkte: 2 },
     moment: 'inschrijving',
     vervolg: 'Jaarlijks tijdens de uitvoering: transparantierapport met het aantal verzoeken en wat ermee gebeurde.',
     clausules: ['verzoeken', 'buitenlandse-bevelen'],
@@ -408,19 +423,19 @@ export const SEAL_CRITERIA = [
     niveaus: {
       1: { naam: 'Geen garantie EU-opslag', citaten: ['Geen enkele garantie dat data, back-ups, metadata of logs binnen de EU worden opgeslagen of verwerkt.'] },
       2: { naam: 'Gedeeltelijke EU-opslag', citaten: ['Hoofddata wordt in de EU opgeslagen, maar back-ups, metadata of logs kunnen buiten de EU staan of verwerkt worden. Overdracht van data is mogelijk buiten de EU.'] },
-      3: { naam: 'EU-opslag met uitzonderingen', citaten: ['Hoofddata en back-ups worden binnen de EU opgeslagen, maar systeemgegenereerde data (zoals metadata en logs) kan buiten de EU worden opgeslagen of verwerkt. Overdracht van data voor analytics/training is mogelijk buiten de EU voor deze systeemdata.'] },
+      3: { naam: 'EU-opslag met uitzonderingen', citaten: ['Hoofddata en back-ups worden binnen de EU opgeslagen, maar systeemgegenereerde data (zoals metadata en logs) kan buiten de EU worden opgeslagen of verwerkt. Overdracht van data voor analytics/training is mogelijk buiten de EU voor deze systeemdata.'], toets: ['Hoofddata en back-ups worden binnen de EU opgeslagen'] },
       4: { naam: 'EU-opslag en verwerking', citaten: ['Alle data, inclusief back-ups, metadata en logs, wordt fysiek en logisch binnen de EU opgeslagen en verwerkt. Geen enkele vorm van data transfer buiten de EU, ook niet voor analytics of training.'] },
-      5: { naam: 'Lokaal/EU-opslag en verwerking', citaten: ['Geen enkele vorm van data transfer buiten de EU, ook niet voor analytics of training. Ook zijn er opties om data naar keuze lokaal (bv. landelijk of on-premise) op te slaan.'] },
+      5: { naam: 'Lokaal/EU-opslag en verwerking', citaten: ['Alle data, inclusief back-ups, metadata en logs, wordt fysiek en logisch binnen de EU opgeslagen en verwerkt. Geen enkele vorm van data transfer buiten de EU, ook niet voor analytics of training. Ook zijn er opties om data naar keuze lokaal (bv. landelijk of on-premise) op te slaan.'] },
     },
     nationaal: [5],
     minimum: { 1: null, 2: 3, 3: 4, 4: 5 },
     anker: { 2: [gids(CEL.sov3_2)], 3: [gids(CEL.sov3_3)] },
     keuze: {
       2: 'SEAL-2 vraagt "data localization", maar over logs alleen "Logs available": niveau 3 (hoofddata en back-ups in de EU; logs mogen er nog buiten).',
-      3: 'SEAL-3 vraagt "Logs recorded in real time in the EU": niveau 4 (ook metadata en logs in de EU).',
-      4: 'De regel geeft niveau 5, maar dat vraagt opslag "landelijk": het minimum blijft niveau 4, niveau 5 telt in de gunning.',
+      3: `SEAL-3 vraagt "Logs recorded in real time in the EU": niveau 4 (ook metadata en logs in de EU). ${TOEGANG_OP_AFSTAND}`,
+      4: `De regel geeft niveau 5. Niveau 5 vraagt bovenop niveau 4 alleen "opties om data naar keuze lokaal (bv. landelijk of on-premise) op te slaan". In een Nederlands instrument betekent "landelijk" opslag in Nederland; on-premise is een functionele route, maar de bron geeft beide als voorbeeld van één niveau, zodat punten voor niveau 5 ook opslag in Nederland belonen. Daarom blijft niveau 5 een Nederland-niveau: het minimum blijft niveau 4, en niveau 5 geeft geen extra punt. ${TOEGANG_OP_AFSTAND}`,
     },
-    lezing: 'De leidende vraag noemt "het Europese grondgebied (EU, EER, EFTA)", de niveaus zeggen "binnen de EU". Wij volgen de niveautekst (EU). Octavians locatie-2 vindt de EER genoeg tot en met SEAL-3; dat verschil ligt bij Octavian en de jurist (§9).',
+    lezing: 'De leidende vraag noemt "het Europese grondgebied (EU, EER, EFTA)", de niveaus zeggen "binnen de EU". Wij volgen de niveautekst (EU). Octavians locatie-2 vindt de EER genoeg tot en met SEAL-3; dat verschil ligt bij Octavian en de jurist (§9). Niveau 5 ("landelijk of on-premise") lezen wij als Nederland-niveau: nooit minimum en geen extra punt.',
     bewijs: { tekst: 'Een opgave van alle opslag- en verwerkingslocaties, ook van back-ups, metadata en logs, per datacenter en land (bijlage D)', sterkte: 3 },
     moment: 'inschrijving',
     vervolg: 'Jaarlijks tijdens de uitvoering: een auditrapport (bijvoorbeeld ISAE 3402 of gelijkwaardig) dat de locaties bevestigt.',
@@ -435,7 +450,7 @@ export const SEAL_CRITERIA = [
     niveaus: {
       1: { naam: 'Geen technische bescherming', citaten: ['Clouddienstverlener heeft volledige toegang tot data; geen encryptie of sleutelbeheer door klant.'] },
       2: { naam: 'Basisversleuteling (Platform Managed Keys)', citaten: ['Data is versleuteld, maar clouddienstverlener beheert alle sleutels en kan toegang verkrijgen.'] },
-      3: { naam: 'Gedeeld sleutelbeheer (BYOK/CMK)', citaten: ['Klant levert of beheert sleutels (Bring Your Own Key/Customer Managed Key), maar clouddienstverlener kan rechten aanpassen of toegang verkrijgen via het cloudplatform.'] },
+      3: { naam: 'Gedeeld sleutelbeheer (BYOK/CMK)', citaten: ['Klant levert of beheert sleutels (Bring Your Own Key/Customer Managed Key), maar clouddienstverlener kan rechten aanpassen of toegang verkrijgen via het cloudplatform.'], toets: ['Klant levert of beheert sleutels (Bring Your Own Key/Customer Managed Key)'] },
       4: { naam: 'Klantdominantie sleutelbeheer (External Key Management/Managed HSM)', citaten: ['Sleutelbeheer volledig onder controle van klant via externe HSM of Cloud HSM; clouddienstverlener heeft geen of zeer beperkte toegang tot sleutelbeheer.'] },
       5: { naam: 'Volledige cryptografische isolatie (HYOK + Confidential Computing)', citaten: ['Klant houdt eigen sleutels (Hold Your Own Key) en data blijft cryptografisch geïsoleerd, zelfs tijdens verwerking; clouddienstverlener heeft op geen enkel moment toegang tot ongecodeerde data.'] },
     },
@@ -444,6 +459,7 @@ export const SEAL_CRITERIA = [
     keuze: {
       2: 'SEAL-2 noemt "encryption control" bij "full control of the data". Regel n+1: niveau 3 (klant levert of beheert de sleutels). Spanning: "full control" past slecht bij niveau 3, waar de clouddienstverlener nog rechten kan aanpassen of toegang kan verkrijgen; niveau 4 (externe HSM) past beter, maar is voor SaaS vaak niet haalbaar. De ambtenaar kan met een reden ophogen.',
     },
+    letOp: 'Het minimum (niveau 3, klant levert of beheert de sleutels, vanaf SEAL-2) sluit mogelijk veel SaaS-leveranciers uit: toets vóór publicatie met een marktconsultatie of dit proportioneel is (Aanbestedingswet 1.10).',
     bewijs: { tekst: 'Een beschrijving van versleuteling en sleutelbeheer: wie sleutels maakt, bewaart en kan gebruiken, met een architectuurschema', sterkte: 3 },
     bewijsPerNiveau: {
       4: { tekst: 'Een demonstratie vóór definitieve gunning dat de leverancier zonder sleutel van de klant niet bij de gegevens kan, plus de beschrijving van het sleutelbeheer', sterkte: 4 },
@@ -478,8 +494,9 @@ export const SEAL_CRITERIA = [
     },
     bewijs: { tekst: 'Een demonstratie van de logtoegang voor de opdrachtgever en een beschrijving van wat wordt gelogd en waar', sterkte: 4 },
     bewijsPerNiveau: {
-      4: { tekst: `Een auditrapport van ${AUDITOR} dat de onveranderlijkheid van de logs bevestigt, plus een demonstratie van de logtoegang`, sterkte: 5 },
-      5: { tekst: `Een auditrapport van ${AUDITOR} dat de onveranderlijkheid van de logs bevestigt (niveau 4) en de plaats vermeldt van waaruit het auditteam werkte, plus een demonstratie van de logtoegang`, sterkte: 5 },
+      3: { tekst: `${LOGPLAATS}, plus een demonstratie van de logtoegang`, sterkte: 4 },
+      4: { tekst: `Een auditrapport van ${AUDITOR} dat de onveranderlijkheid van de logs bevestigt, plus ${LOGPLAATS.replace(/^E/, 'e')} en een demonstratie van de logtoegang`, sterkte: 5 },
+      5: { tekst: `Een auditrapport van ${AUDITOR} dat de onveranderlijkheid van de logs bevestigt (niveau 4) en de plaats vermeldt van waaruit het auditteam werkte, plus ${LOGPLAATS.replace(/^E/, 'e')} en een demonstratie van de logtoegang`, sterkte: 5 },
     },
     openPlekken: Object.fromEntries([2, 3, 4, 5].map((k) => [k, [
       { label: 'bewaartermijn van de logbestanden', soort: 'meetwaarde', grootheid: null, toelichting: 'Het CSF noemt geen bewaartermijn. De meetregels hebben er nog geen grootheid voor; de inkoper vult de termijn in.' },
@@ -532,7 +549,7 @@ export const SEAL_CRITERIA = [
     niveaus: {
       1: { naam: 'Volledige non-EU operatie', citaten: ['De fysieke infrastructuur (datacenters, netwerk) en control plane bevinden zich volledig buiten de EU en worden volledig beheerd door nietEuropese partijen.'] },
       2: { naam: 'EU-infra en non-EU control plane', citaten: ['De fysieke infrastructuur (datacenters, netwerk) zijn in de EU, maar de control plane wordt extern beheerd en bevindt zich buiten de EU.'] },
-      3: { naam: 'EU-infra en control plane', citaten: ['De fysieke infrastructuur (datacenters, netwerk) en control plane zijn in de EU, maar de control plane wordt (deels) extern beheerd.'] },
+      3: { naam: 'EU-infra en control plane', citaten: ['De fysieke infrastructuur (datacenters, netwerk) en control plane zijn in de EU, maar de control plane wordt (deels) extern beheerd.'], toets: ['De fysieke infrastructuur (datacenters, netwerk) en control plane zijn in de EU'] },
       4: { naam: 'Volledige EU-operatie', citaten: ['De fysieke infrastructuur (datacenters, netwerk) en de control plane zijn gegarandeerd volledig in de EU.'] },
       5: { naam: 'Volledige EU-operatie gegarandeerd', citaten: ['De fysieke infrastructuur (datacenters, netwerk) en de control plane zijn gegarandeerd volledig in de EU.', 'Wordt periodiek geaudit door een erkende EU-partner.'] },
     },
@@ -544,6 +561,7 @@ export const SEAL_CRITERIA = [
       3: 'SEAL-3: "Processes are designed and documented locally": niveau 4 (gegarandeerd volledig in de EU).',
       4: 'SEAL-4: "Complete European autonomy" geeft niveau 5 (ook periodiek geaudit), maar niveau 5 vraagt een "erkende EU-partner" als auditor: een eis aan de herkomst van de auditor. Minimum niveau 4; niveau 5 telt in de gunning.',
     },
+    letOp: 'Een minimum vanaf niveau 3 (infrastructuur en control plane in de EU; niveau 3 op SEAL-2, niveau 4 op SEAL-3 en 4) sluit mogelijk veel SaaS-leveranciers uit: toets vóór publicatie met een marktconsultatie of dit proportioneel is (Aanbestedingswet 1.10).',
     bewijs: { tekst: 'Een opgave van datacenters en netwerk, en van de locatie en beheerder van de control plane (bijlage D)', sterkte: 3 },
     bewijsPerNiveau: { 5: { tekst: `Een auditrapport van ${AUDITOR} dat infrastructuur en control plane volledig in de EU bevestigt, plus de opgave (bijlage D)`, sterkte: 5 } },
     moment: 'inschrijving',
@@ -564,10 +582,10 @@ export const SEAL_CRITERIA = [
     },
     nooitKnockOut: 'dit criterium vraagt burgerschap en ingezetenschap van personeel.',
     herkomst: [5],
-    eisTekst: (vorm, k, n) => `Punten in de gunning (volgens de schaal bij deze eis) als de inschrijver met bewijs aantoont dat de dienst minimaal voldoet aan niveau ${k} (“${n.naam}”) van criterium 5.4.2 van het DICTU-toetsingsinstrument: “${n.citaten.join(' … ')}” De beoordelaar kijkt per medewerker met privileged access naar vier kenmerken: ingezetene van een lidstaat van de EU (wij lezen "ingezetene" als EU-ingezetene, niet alleen ingeschreven in de Nederlandse BRP), burger van een lidstaat, fysiek werkzaam in Europa, en in dienst van een Europese entiteit${k >= 5 ? '; op niveau 5 ook een periodieke audit' : ''}. Elk hoger niveau van de schaal geeft een punt meer. Zonder bewijs: 0 punten, geen uitsluiting.`,
+    eisTekst: (vorm, k, n) => `Punten in de gunning (volgens de schaal bij deze eis) als de inschrijver met bewijs aantoont dat de dienst minimaal voldoet aan niveau ${k} (“${n.naam}”) van criterium 5.4.2 van het DICTU-toetsingsinstrument: “${n.citaten.join(' … ')}” De beoordelaar kijkt per team met privileged access naar geaggregeerde aantallen medewerkers (geen gegevens per medewerker, AVG) per kenmerk: ingezetene van een lidstaat van de EU (wij lezen "ingezetene" als EU-ingezetene, niet alleen ingeschreven in de Nederlandse BRP), burger van een lidstaat, fysiek werkzaam in Europa, en in dienst van een Europese entiteit${k >= 5 ? '; op niveau 5 ook een periodieke audit' : ''}. Elk hoger niveau van de schaal geeft een punt meer. Zonder bewijs: 0 punten, geen uitsluiting.`,
     definities: [{ bronId: DICTU, rol: 'definitie in de bron (5.4.2)', citaat: 'Ingezetene betekent een natuurlijke persoon die duurzaam in Nederland verblijft en is ingeschreven in de Basisregistratie Personen (BRP), ongeacht nationaliteit.' }],
     lezing: 'DICTU definieert "ingezetene" als iemand die in Nederland woont en in de BRP staat, maar de niveautekst zegt "ingezetenen en burger van de EU". Die twee spreken elkaar tegen. Wij lezen het als EU-ingezetene; anders worden niveau 3 tot en met 5 een Nederland-niveau. Vraag voor de jurist (ONTWERP-SEAL-EISEN.md §9).',
-    letOp: 'Tegenspraak in de bron: DICTU definieert "ingezetene" als ingeschreven in de Nederlandse BRP, de niveaus zeggen "ingezetenen van de EU". Wij lezen EU-ingezetene; de jurist beslist.',
+    letOp: 'Tegenspraak in de bron: DICTU definieert "ingezetene" als ingeschreven in de Nederlandse BRP, de niveaus zeggen "ingezetenen van de EU". Wij lezen EU-ingezetene; de jurist beslist. Toegang op afstand van buiten de EU tot de gegevens geldt volgens de EDPB als doorgifte (niet in onze bronnen): waar 5.2.1 niveau 4 het minimum is (SEAL-3 en 4), is dat de knock-out en gaat die voor; 5.4.2 (personeel) geeft alleen punten, en een uitzondering voor niet-EU-personeel bij 5.4.2 moet binnen 5.2.1 passen.',
     minimum: { 1: null, 2: 2, 3: 3, 4: 5 },
     anker: { 2: [gids(CEL.sov4_2)], 3: [gids(CEL.sov4_3a)], 4: [...SOV4_4] },
     keuze: {
@@ -590,18 +608,20 @@ export const SEAL_CRITERIA = [
     niveaus: {
       // In de tekstversie staat "nonEU" aan het eind van een regel: twee letterlijke stukken.
       1: { naam: 'Volledig afhankelijk non-EU', citaten: ['De clouddienstverlener beschikt enkel over interne nonEU capaciteit', 'of is compleet afhankelijk van externe non-EU capaciteit voor het bouwen, beheren en door ontwikkelen van een (soevereine) cloudomgeving.'] },
-      2: { naam: 'Beperkt EU-capaciteit, sterk afhankelijk non-EU', citaten: ['De clouddienstverlener beschikt beperkt over interne EU-capaciteit voor kritieke beheer. Structurele (externe) non-EU ondersteuning is nodig voor bouw en doorontwikkeling.'] },
-      3: { naam: 'Basis EU-capaciteit, deels afhankelijk non-EU', citaten: ['De clouddienstverlener beschikt over voldoende interne EU-capaciteit voor bouw en beheer. Structurele (externe) non-EU ondersteuning is nodig voor doorontwikkeling.'] },
+      // Toets alleen het positieve deel: "non-EU ondersteuning is nodig" is een beperking, geen voorwaarde.
+      2: { naam: 'Beperkt EU-capaciteit, sterk afhankelijk non-EU', citaten: ['De clouddienstverlener beschikt beperkt over interne EU-capaciteit voor kritieke beheer. Structurele (externe) non-EU ondersteuning is nodig voor bouw en doorontwikkeling.'], toets: ['De clouddienstverlener beschikt beperkt over interne EU-capaciteit voor kritieke beheer.'] },
+      3: { naam: 'Basis EU-capaciteit, deels afhankelijk non-EU', citaten: ['De clouddienstverlener beschikt over voldoende interne EU-capaciteit voor bouw en beheer. Structurele (externe) non-EU ondersteuning is nodig voor doorontwikkeling.'], toets: ['De clouddienstverlener beschikt over voldoende interne EU-capaciteit voor bouw en beheer.'] },
       4: { naam: 'Volwaardig EU cloudteam', citaten: ['De clouddienstverlener beschikt over voldoende interne EU-capaciteit voor bouw, beheer en doorontwikkeling.'] },
       5: { naam: 'Soevereine Cloud innovator EU met lokale (NL) ondersteuning', citaten: ['De clouddienstverlener beschikt over vooroplopende interne EU-capaciteit voor bouw, beheer en doorontwikkeling, met lokale (NL) capaciteit voor de bouw en het beheer.'] },
     },
+    nooitKnockOut: 'dit criterium gaat over waar het personeel en de capaciteit van de leverancier zitten (in of buiten de EU), net als 5.4.2; het telt als gunningscriterium met drempel.',
     nationaal: [5],
     minimum: { 1: null, 2: 2, 3: 3, 4: 4 },
     anker: { 2: [gids(CEL.sov4_2)], 3: [gids(CEL.sov4_3a)], 4: [...SOV4_4] },
     keuze: {
-      2: 'SEAL-2 zegt "Expertise from outside the EU may be necessary": niveau 2, lager dan de regel n+1.',
-      3: 'SEAL-3 vraagt "Availability of expertise in Europe": niveau 3 (bouw en beheer in de EU; voor doorontwikkeling mag niet-EU-hulp).',
-      4: 'SEAL-4 vraagt "Complete European autonomy": niveau 4. Niveau 5 vraagt capaciteit in Nederland en is daarom nooit minimum.',
+      2: 'SEAL-2 zegt "Expertise from outside the EU may be necessary": drempel niveau 2, lager dan de regel n+1. Gunningscriterium: het gaat over waar de capaciteit zit, net als 5.4.2.',
+      3: 'SEAL-3 vraagt "Availability of expertise in Europe": drempel niveau 3 (bouw en beheer in de EU; voor doorontwikkeling mag niet-EU-hulp). Gunningscriterium, net als 5.4.2.',
+      4: 'SEAL-4 vraagt "Complete European autonomy": drempel niveau 4. Gunningscriterium, net als 5.4.2. Niveau 5 vraagt capaciteit in Nederland en geeft geen extra punt.',
     },
     bewijs: { tekst: 'Een opgave van de eigen teams in de EU voor bouw, beheer en doorontwikkeling (aantal fte en rollen) en van de niet-EU-ondersteuning', sterkte: 3 },
     moment: 'inschrijving',
@@ -634,7 +654,7 @@ export const SEAL_CRITERIA = [
     openPlekken: { 5: [{ label: 'minimaal afgesproken termijn van continuïteit bij sancties of verstoringen', soort: 'meetwaarde', grootheid: 'overgangsperiode-sanctie', toelichting: 'De bron noemt "een minimaal afgesproken termijn" zonder getal. De waarde komt via de meetbaar-stroom (grootheid overgangsperiode bij sancties) of van de inkoper.' }] },
     bewijs: { tekst: 'De gedocumenteerde strategie (datacenters, infrastructuur en diensten) tegen afhankelijkheid van niet-EU-hardware en kritieke software', sterkte: 3 },
     bewijsPerNiveau: {
-      4: { tekst: 'De gedocumenteerde strategie plus een auditrapport van een erkende Europese partij (zo zegt de bron het)', sterkte: 5 },
+      4: { tekst: `De gedocumenteerde strategie plus een auditrapport van ${AUDITOR}`, sterkte: 5 },
       5: { tekst: `De gedocumenteerde strategie plus een auditrapport van ${AUDITOR}, met de afgesproken termijn van continuïteit`, sterkte: 5 },
     },
     moment: 'verificatie vóór definitieve gunning',
@@ -674,8 +694,9 @@ export const SEAL_CRITERIA = [
     niveaus: {
       1: { naam: 'Volledige lock-in', citaten: ['Diensten zijn volledig proprietary; migratie van data en workloads is niet mogelijk zonder aanzienlijke inspanning of kosten. Geen portabiliteit en interoperabiliteit.'] },
       2: { naam: 'Gedeeltelijke openheid', citaten: ['Open standaarden worden toegepast, maar kerncomponenten zijn proprietary; migratie is beperkt mogelijk en vereist vaak extra inspanning; portabiliteit en interoperabiliteit zijn laag.'] },
-      3: { naam: 'Open standaarden met beperkingen', citaten: ['Open standaarden worden veelvuldig gebruikt, maar niet alle componenten voldoen eraan of maken gebruik van weinig gangbare standaarden; portabiliteit en interoperabiliteit zijn deels beperkt.'] },
-      4: { naam: 'Alle diensten gebaseerd op open standaarden', citaten: ['Alle componenten gebruiken open standaarden, maar niet altijd de meest gangbare varianten. Portabiliteit en interoperabiliteit zijn hoog, maar niet volledig geoptimaliseerd.'] },
+      // Toets alleen het positieve deel: "maar niet alle …" en "maar niet volledig …" zijn beperkingen, geen voorwaarden.
+      3: { naam: 'Open standaarden met beperkingen', citaten: ['Open standaarden worden veelvuldig gebruikt, maar niet alle componenten voldoen eraan of maken gebruik van weinig gangbare standaarden; portabiliteit en interoperabiliteit zijn deels beperkt.'], toets: ['Open standaarden worden veelvuldig gebruikt'] },
+      4: { naam: 'Alle diensten gebaseerd op open standaarden', citaten: ['Alle componenten gebruiken open standaarden, maar niet altijd de meest gangbare varianten. Portabiliteit en interoperabiliteit zijn hoog, maar niet volledig geoptimaliseerd.'], toets: ['Alle componenten gebruiken open standaarden', 'Portabiliteit en interoperabiliteit zijn hoog'] },
       5: { naam: 'Alle diensten gebaseerd op meest gebruikte open standaarden', citaten: ['Alle componenten gebruiken de meest gangbare en breed geaccepteerde open standaarden. Portabiliteit en interoperabiliteit zijn gemaximaliseerd; migratie en integratie zijn eenvoudig en kostenefficiënt.'] },
     },
     minimum: { 1: null, 2: 3, 3: 4, 4: 5 },
@@ -699,7 +720,7 @@ export const SEAL_CRITERIA = [
     niveaus: {
       1: { naam: 'Proprietary', citaten: ['Onduidelijk of en waar opensource gebruikt wordt; migratie van workloads is niet mogelijk zonder aanzienlijke inspanning of Kosten.'] },
       2: { naam: 'Proprietary met opensource componenten', citaten: ['De dienst is hoofdzakelijk proprietary, maar bevat enkele opensource componenten; migratie van workloads blijft complex door afhankelijkheid proprietary kern componenten.'] },
-      3: { naam: 'Opensource met beperkingen', citaten: ['Kerncomponenten van de dienst zijn deels gebouwd op opensource software, maar hebben unieke aanpassingen, enige in soort en/of gelinkt aan proprietary integraties.'] },
+      3: { naam: 'Opensource met beperkingen', citaten: ['Kerncomponenten van de dienst zijn deels gebouwd op opensource software, maar hebben unieke aanpassingen, enige in soort en/of gelinkt aan proprietary integraties.'], toets: ['Kerncomponenten van de dienst zijn deels gebouwd op opensource software'] },
       4: { naam: 'Volledig opensource', citaten: ['De dienst is volledig open source; workloads zijn eenvoudig te migreren. De gekozen opensource software heeft grote en actieve support communities.'] },
       5: { naam: 'Opensource evangelist', citaten: ['Clouddienstverlener is tevens grote bijdrager aan de ontwikkeling van (eigen in gebruik genomen) opensource software.'] },
     },
@@ -709,7 +730,7 @@ export const SEAL_CRITERIA = [
       3: 'SEAL-3 vraagt "Open-source majority": niveau 3 (kerncomponenten deels open source), lager dan de regel n+1. "Predominance of European contributors" nemen we niet op: dat gaat over herkomst van mensen.',
       4: 'SEAL-4 vraagt "open source" bij "Full compliance": niveau 4. Niveau 5 (de leverancier draagt zelf bij) noemt het CSF niet.',
     },
-    letOp: 'Een open-source-minimum sluit veel bestaande SaaS-aanbieders uit. Toets vóór publicatie met een marktconsultatie of dit proportioneel is (Aanbestedingswet 1.10).',
+    letOp: 'Niveau 3 (kerncomponenten deels open source, minimum op SEAL-3) haalt vrijwel elke SaaS-dienst. Niveau 4 (volledig open source, minimum op SEAL-4) sluit veel bestaande SaaS-aanbieders uit: toets dan vóór publicatie met een marktconsultatie of dit proportioneel is (Aanbestedingswet 1.10).',
     bewijs: { tekst: 'Een lijst van de kerncomponenten met de licentie per component (bijvoorbeeld een SBOM)', sterkte: 3 },
     bewijsPerNiveau: { 5: { tekst: 'De lijst van kerncomponenten met licenties (niveau 4), plus aantoonbare bijdragen van de leverancier aan die open-source-projecten (bijvoorbeeld bijdragen in de projectgeschiedenis of maintainerschap)', sterkte: 3 } },
     moment: 'inschrijving',
@@ -724,7 +745,8 @@ export const SEAL_CRITERIA = [
     leidendeVraag: 'Is de broncode van alle kerntechnologie beschikbaar voor inspectie, bijvoorbeeld publiek of via een erkende derde partij (escrow)?',
     niveaus: {
       1: { naam: 'Geen transparantie', citaten: ['Kerntechnologie is volledig gesloten; geen inzage in design of broncode, werking en veiligheid zijn een "black box".'] },
-      2: { naam: 'Beperkte transparantie', citaten: ['Kerntechnologie is deels inzichtelijk via beperkte documentatie. Enige toelichting broncode op werking en beveiliging. Verifieerbaarheid is beperkt.'] },
+      // Toets alleen het positieve deel: "Verifieerbaarheid is beperkt." is een beperking, geen voorwaarde.
+      2: { naam: 'Beperkte transparantie', citaten: ['Kerntechnologie is deels inzichtelijk via beperkte documentatie. Enige toelichting broncode op werking en beveiliging. Verifieerbaarheid is beperkt.'], toets: ['Kerntechnologie is deels inzichtelijk via beperkte documentatie.', 'Enige toelichting broncode op werking en beveiliging.'] },
       3: { naam: 'Contractuele transparantie', citaten: ['Broncode is beschikbaar voor de klant of erkende Europese partij ter inspectie. Broncode verifieerbaar, maar software supply chain is beperkt verifieerbaar en traceerbaar.'] },
       4: { naam: 'Volledig transparant', citaten: ['Broncode is beschikbaar voor de klant of erkende Europese partij ter inspectie. Broncode en gehele software supply chain (zoals AI/algoritmen) is traceerbaar en verifieerbaar.'] },
       5: { naam: 'Volledig transparant en geaudit', citaten: ['Broncode is beschikbaar voor de klant of erkende Europese partij ter inspectie. Gehele software supply chain (zoals AI/algoritmen) is traceerbaar en verifieerbaar; alle software is reproduceerbaar en periodiek geaudit door onafhankelijke partijen.'] },
@@ -736,11 +758,11 @@ export const SEAL_CRITERIA = [
       4: 'SEAL-4 vraagt volledige openheid ("open source"): niveau 4. Niveau 5 (reproduceerbaar en periodiek geaudit) noemt het CSF niet.',
     },
     lezing: 'Niveau 3 tot en met 5 zeggen "beschikbaar voor de klant of erkende Europese partij ter inspectie". Inzage door de klant zelf volstaat, dus dit is geen eis aan de herkomst van een partij; de niveaus zijn daarom niet als herkomstniveau gemarkeerd.',
-    bewijs: { tekst: 'Een escrowovereenkomst of inspectierecht op de broncode, met een beschrijving van architectuur en datastromen', sterkte: 3 },
+    bewijs: { tekst: 'Inspectierecht op de broncode voor de opdrachtgever zelf (inzage door de klant volstaat; een erkende Europese partij is niet nodig) of een escrowovereenkomst, met een beschrijving van architectuur en datastromen', sterkte: 3 },
     bewijsPerNiveau: {
-      2: { tekst: 'Een beschrijving van de architectuur, de datastromen en de afhankelijkheden van de kerntechnologie, gedetailleerd genoeg om de architectuur te auditen', sterkte: 3 },
-      4: { tekst: 'Inspectierecht op de broncode plus een overzicht van de hele software supply chain (bijvoorbeeld een SBOM met herkomst)', sterkte: 3 },
-      5: { tekst: 'Inspectierecht op de broncode en het overzicht van de hele software supply chain (niveau 4), plus een auditrapport van een onafhankelijke partij dat de software reproduceerbaar is', sterkte: 5 },
+      2: { tekst: 'Een beschrijving van de architectuur, de datastromen en de afhankelijkheden van de kerntechnologie, gedetailleerd genoeg om de architectuur te auditen (die eis komt uit het CSF-anker: “Auditability of the architecture.”), plus een toelichting op hoe de broncode werkt en beveiligd is', sterkte: 3 },
+      4: { tekst: 'Inspectierecht op de broncode voor de opdrachtgever zelf (inzage door de klant volstaat) plus een overzicht van de hele software supply chain (bijvoorbeeld een SBOM met herkomst)', sterkte: 3 },
+      5: { tekst: 'Inspectierecht op de broncode voor de opdrachtgever zelf (inzage door de klant volstaat) en het overzicht van de hele software supply chain (niveau 4), plus een auditrapport van een onafhankelijke partij dat de software reproduceerbaar is', sterkte: 5 },
     },
     moment: 'verificatie vóór definitieve gunning',
     vervolg: 'Jaarlijks tijdens de uitvoering: escrow-storting of inspectie bijgewerkt.',
@@ -793,7 +815,7 @@ export const SEAL_CRITERIA = [
     keuze: { 2: 'SEAL-2 vraagt bij SOV-7 "audits allowed". Regel n+1: niveau 3 (screening en training gedocumenteerd).' },
     bewijs: { tekst: 'Een beschrijving van screening (bijvoorbeeld een VOG of gelijkwaardig) en training van medewerkers met toegang tot kritieke systemen, met de registratie', sterkte: 3 },
     bewijsPerNiveau: {
-      4: { tekst: 'De beschrijving en registratie, plus een toezegging dat een erkende Europese partij (zo zegt de bron het) ze mag auditen', sterkte: 2 },
+      4: { tekst: `De beschrijving en registratie, plus een toezegging dat ${AUDITOR} ze mag auditen`, sterkte: 2 },
       5: { tekst: `Een auditrapport van ${AUDITOR} over screening en training, plus de beschrijving en registratie`, sterkte: 5 },
     },
     moment: 'verificatie vóór definitieve gunning',
@@ -806,20 +828,23 @@ export const SEAL_CRITERIA = [
     id: 'csf-duurzaamheid', bronId: GIDS, sov: 'SOV-8', titel: 'Duurzaamheid op lange termijn',
     waarom: 'De CSF-tabel noemt bij SOV-8 op SEAL-2 een gedocumenteerde, transparante aanpak en op SEAL-4 een EU-gecertificeerde levenscyclus met EU-geauditeerde rapportage; het DICTU-instrument heeft geen criterium voor SOV-8.',
     factoren: [],
+    definities: [{ bronId: CSF, rol: 'omschrijving van SOV-8 in het CSF', citaat: 'Environmental sustainability assesses autonomy and resilience of cloud services over the long term in relation to energy usage, dependency and raw material scarcity.' }],
     niveaus: {
       2: { naam: 'Gedocumenteerde en transparante aanpak', citaten: [CEL.sov8_2] },
       4: { naam: 'EU-gecertificeerde levenscyclus en EU-geauditeerde rapportage', citaten: [CEL.sov8_4] },
     },
-    minimum: { 1: null, 2: 2, 3: 2, 4: 4 },
+    // SEAL-4 niveau 4 is geen knock-out: geen maatstaf in de bronnen (zie keuze); het telt in de gunning.
+    minimum: { 1: null, 2: 2, 3: 2, 4: 2 },
     anker: { 2: [gids(CEL.sov8_2)], 4: [gids(CEL.sov8_4)] },
+    keuze: { 4: 'SEAL-4 noemt "EU-certified lifecycle, EU-audited reporting", maar de bronnen noemen geen EU-certificeringsschema voor de levenscyclus van clouddiensten: geen maatstaf in de bronnen. Daarom geen knock-out: het minimum blijft niveau 2, niveau 4 telt in de gunning.' },
     eisTekst: (vorm, k) => {
-      let tekst = 'De inschrijver beschrijft in een openbaar document zijn aanpak voor de duurzaamheid van de dienst op lange termijn: energiegebruik, afhankelijkheden en schaarste van grondstoffen.';
+      let tekst = 'De inschrijver legt zijn aanpak voor de duurzaamheid van de dienst op lange termijn vast in een document en stelt dat document beschikbaar aan de opdrachtgever. De aanpak gaat over de onderwerpen die het CSF bij SOV-8 noemt: energiegebruik, afhankelijkheden en schaarste van grondstoffen.';
       if (k >= 4) tekst += ` Daarnaast is de levenscyclus van de dienst gecertificeerd volgens een EU-schema of gelijkwaardig, en wordt de duurzaamheidsrapportage volgens een EU-kader gecontroleerd door ${AUDITOR}.`;
       return naarVorm(vorm, tekst);
     },
     lezing: '"EU-audited reporting" lezen wij als: gecontroleerd volgens een EU-kader, niet: door een auditor uit de EU. Een eis aan de herkomst van de auditor mag geen knock-out zijn (Aanbestedingswet 2.76 lid 2-4).',
-    letOp: 'Een EU-certificeringsschema voor de levenscyclus van clouddiensten noemen de bronnen niet bij naam; de ambtenaar kiest het schema of laat "gelijkwaardig" toe.',
-    bewijs: { tekst: 'Een openbaar document met de aanpak', sterkte: 3 },
+    letOp: 'Een EU-certificeringsschema voor de levenscyclus van clouddiensten noemen de bronnen niet: geen maatstaf in de bronnen. Daarom is niveau 4 nooit een knock-out, ook niet op SEAL-4; het telt in de gunning. De ambtenaar kiest het schema of laat "gelijkwaardig" toe.',
+    bewijs: { tekst: 'Een document met de aanpak (energiegebruik, afhankelijkheden en schaarste van grondstoffen), beschikbaar voor de opdrachtgever', sterkte: 3 },
     bewijsPerNiveau: { 4: { tekst: 'Een certificaat voor de levenscyclus en een auditverklaring bij de duurzaamheidsrapportage', sterkte: 5 } },
     moment: 'inschrijving',
     vervolg: 'Jaarlijks tijdens de uitvoering: duurzaamheidsrapportage.',
