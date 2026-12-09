@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inkooptafel route map</title>
-<meta name="claude:search" content="Product-style overview of how Dutch public IT procurement works and where the Inkooptafel challenge tool fits, in five views. The procurement flow shows seven phases with how much the requirements can still change; the requirement funnel narrows VNG's real 59-requirement cloud catalogue to the knock-out eisen of one tender. Further views cover SEAL and classification, the lock points and legal guardrails, and a searchable reference of the rest of the challenge brief.">
+<meta name="claude:search" content="Product-style overview of how Dutch public IT procurement works and where the Inkooptafel challenge tool fits, in six views. The first view, Our system, is the team's system design from the 9 Dec sketch as a node diagram (inputs SEAL, FUNC and WET, the AI that suggests sourced requirements, the ambtenaar check, and the PvE), with a detail card per box. The procurement flow shows seven phases with how much the requirements can still change; the requirement funnel narrows VNG's real 59-requirement cloud catalogue to the knock-out eisen of one tender. Further views cover SEAL and classification, the lock points and legal guardrails, and a searchable reference of the rest of the challenge brief.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:#f4f5f7;--card:#fff;--line:#e3e5e9;--ink:#16181d;--muted:#667085;--accent:#2f5bea;--aink:#2f5bea;--ok:#12a150;--warn:#d08700;--bad:#d92d20;--dark:#9b1c1c;--okt:#0e7d3d;--warnt:#9a6400;--badt:#d92d20;--darkt:#9b1c1c}
@@ -253,6 +253,29 @@ td details p{color:var(--muted);font-size:13px;margin-top:4px}
 .srcl{padding-left:18px;display:grid;gap:4px}
 .un{font-weight:600;color:var(--warnt)}
 
+/* our system */
+.sysf{margin:0;padding:24px}
+.sysf svg{display:block;width:100%;height:auto;margin:0 auto;overflow:visible}
+.sysf figcaption{margin-top:16px;color:var(--muted);font-size:14px;max-width:70ch}
+.sysf svg.sy-p{display:none;max-width:420px}
+.sy text{font:500 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--ink);pointer-events:none}
+.sy text.sy-b6{font-weight:600}
+.sy text.sy-t{font-size:12px;font-weight:500;fill:var(--muted)}
+.sy text.sy-hh{font-size:13px;font-weight:600;fill:var(--ink)}
+.sy .sy-e,.sy .sy-b,.sy .sy-ic{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:butt}
+.sy .sy-ah{fill:var(--muted);stroke:none}
+.sy .sy-j{fill:var(--muted);stroke:none}
+.sy .sy-bx{fill:var(--card);stroke:color-mix(in srgb,var(--ink) 32%,var(--card));stroke-width:1.5}
+.sy .our .sy-bx{fill:var(--tint);stroke:var(--accent);stroke-width:2}
+.sy .sy-ol{fill:none;stroke:var(--accent);stroke-width:2.5;opacity:0}
+.sy .sy-nd{cursor:pointer;outline:none}
+.sy .sy-nd:hover .sy-bx{stroke:var(--accent)}
+.sy .sy-nd.sel .sy-ol,.sy .sy-nd:focus-visible .sy-ol{opacity:1}
+.sy-ph{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+#sy-card>h3{font-size:18px;font-weight:600;line-height:1.35;margin-bottom:12px}
+#sy-card p{max-width:80ch}
+@media (max-width:719px){.sysf svg.sy-l{display:none}.sysf svg.sy-p{display:block}.sysf{padding:16px}}
+
 /* tables stacked on phones */
 @media (max-width:959px){
  .grid2{grid-template-columns:minmax(0,1fr)}
@@ -311,6 +334,7 @@ td details p{color:var(--muted);font-size:13px;margin-top:4px}
 <header class="top"><div class="wrap hd"><h1>Inkooptafel</h1><p class="sub">How Dutch public IT procurement works and where our tool fits</p></div></header>
 <div class="wrap">
 <nav class="tabs" id="tabs" aria-label="Views">
+<a href="#system" data-v="system">Our system</a>
 <a href="#flow" data-v="flow">Procurement flow</a>
 <a href="#funnel" data-v="funnel">Requirement funnel</a>
 <a href="#seal" data-v="seal">SEAL &amp; classification</a>
@@ -319,6 +343,7 @@ td details p{color:var(--muted);font-size:13px;margin-top:4px}
 </nav>
 </div>
 <main class="wrap" id="main">
+<section class="view" id="v-system" hidden></section>
 <section class="view" id="v-flow" hidden></section>
 <section class="view" id="v-funnel" hidden></section>
 <section class="view" id="v-seal" hidden></section>
@@ -1024,11 +1049,151 @@ function viewRef(){
  });
 }
 
+/* ---------- view: our system ---------- */
+const SYS={
+ pve:{t:`PvE`,
+  s:`The Programma van Eisen: the final list of requirements that goes into the tender.`,
+  p:`Output: PvE text ready to paste, a per-requirement conformiteitenlijst, a proof list (what the bidder delivers and when), an exclusion report, proportionality notes and motivation snippets. Export to Word/Excel plus JSON.`},
+ eisen:{t:`Individuele eisen`,
+  s:`The approved requirements, one by one. A requirement only lands here after the ambtenaar marks it correct or edits it. Together they make up the PvE.`,
+  p:`Each requirement keeps its ID, text, type (knock-out eis, wens/gunningscriterium, uitvoeringsvoorwaarde, contractbepaling), source quote with document version, article or ID, URL and retrieval date, its proof and when that is due, which input triggered it (SEAL, FUNC or WET), and who approved it and when.`},
+ seal:{t:`SEAL`,
+  s:`The inkoper supplies the SEAL level.`,
+  p:`One SEAL level for the whole solution (team decision, 9 Dec). It comes from step 2 of the challenge (DACC matrix, ATLAS profile or own risk assessment), and the tool records where it came from. An LLM may not decide it (challenge rule). Open: one overall level, or a minimum per sovereignty objective as the EU framework does.`},
+ func:{t:`FUNC`,
+  s:`The inkoper supplies the functionality: what is being bought.`,
+  p:`Structured choices, not free text: delivery model (SaaS, PaaS, IaaS, on-premise, hosting, development), module or core system, personal data yes/no, integrations, contract value and term, and buyer type (gemeente → GIBIT; Rijk → ARBIT/ARVODI and the Rijk cloud policy).`},
+ wet:{t:`WET`,
+  s:`The law is not the inkoper's job: our system supplies the current rules that apply. In the sketch, WET is crossed out on the inkoper side and moved here.`,
+  p:`Each rule is stored with its source, version and the date it was last checked, and the tool shows that date. Three groups: Proportionaliteit, Specificaties & gelijke behandeling, Wettelijke ondergrenzen.`},
+ prop:{t:`Proportionaliteit`,
+  s:`Proportionaliteit.`,
+  p:`Only requirements "die in een redelijke verhouding staan tot het voorwerp van de opdracht" (Aw art. 1.10 lid 1). The Gids Proportionaliteit (3rd revision, Jan 2022) is pas toe of leg uit (Aw 1.10 lid 3–4). Requirements on the supplier must relate to the contract (Aw 2.90 lid 8). Tool: warn when a heavy requirement meets a small purchase, and draft the motivation text.`},
+ spec:{t:`Specificaties & gelijke behandeling`,
+  s:`An empty box under WET in the sketch.`,
+  p:`Technical specifications may not create unjustified obstacles to competition (Aw 2.75 lid 6). No brands or origins; references carry "of gelijkwaardig" (Aw 2.76 lid 2–4). Equivalent certificates must be accepted (Aw 2.78a–b). Suppliers from GPA countries may not be treated worse because of foreign ownership (Directive 2014/24/EU art. 25; GPA art. IV). Tool: flag brand names, append "of gelijkwaardig", and prefer functional sovereignty requirements over nationality knock-outs.`},
+ floor:{t:`Wettelijke ondergrenzen`,
+  s:`An empty box under WET in the sketch.`,
+  p:`Always included when they apply: BIO2 (mandatory through the Cyberbeveiligingswet since 15 Aug 2026 for entities in scope), the AVG art. 28 verwerkersovereenkomst, accessibility (Wet digitale overheid; EN 301 549 / WCAG 2.2), the Forum Standaardisatie "pas toe of leg uit" list (only the standards that fit the scope), and for the Rijk the cloud policy of 3 Jul 2026.`},
+ ai:{t:`AI: analyse substituenten, verificatie door opsporing bronnen`,
+  s:`The AI combines SEAL, FUNC and WET, analyses them, and verifies every requirement by finding its sources.`,
+  p:`Search a fixed corpus of public sources (EU Cloud Sovereignty Framework, VNG cloud catalogue, GIBIT 2025, BIO2, Forum Standaardisatie list and more). Verification is mechanical: every candidate carries a verbatim quote, and the system checks that exact text against the stored source document and records version, article or ID, URL and retrieval date. A candidate whose quote isn't found never reaches the ambtenaar. GreenPT: a chat model finds candidates and writes the plain-Dutch "why this applies"; the Metis decision model gives yes/no relevance probabilities that sort the review queue, but never accepts or drops a requirement. Prompts contain only public sources and the structured SEAL and FUNC inputs, never case documents shared only via Alkemio.`},
+ sug:{t:`Suggesties voor eisen, onderbouwd met bronnen`,
+  s:`Suggested requirements, each backed by its sources.`,
+  p:`Two streams. (1) Rule stream: a catalogue of sourced requirements plus a rule table that picks by SEAL and FUNC, with the same result every time and a reason for every requirement it leaves out. (2) AI stream: extra candidates the AI found in the sources, marked "AI-voorstel". The challenge asks for a reason per dropped requirement, and the jury compares coverage with the DACC library; the rule stream is what makes both possible.`},
+ check:{t:`Ambtenaar checkt eisen met bronnen: correct / incorrect`,
+  s:`An official checks each requirement against its sources and answers correct or incorrect.`,
+  p:`Requirement and source quote side by side, with the link. Every answer is logged: who, when, and which model version produced the suggestion. A human decides every requirement; the probabilities only set the order.`},
+ edit:{t:`Ambtenaar past het direct aan`,
+  s:`If incorrect, the official can edit the requirement directly, or let the analysis run again. An edited requirement goes into Individuele eisen (team decision, 9 Dec).`,
+  p:`The edited requirement keeps its original source and is marked "aangepast door ambtenaar". If the edit no longer matches what the source says, it is marked "eigen tekst, geen bron".`}
+};
+const SYSOUR=[`ai`,`sug`,`check`];
+const SYSCAP=`The inkoper supplies SEAL and FUNC; our system supplies WET. The AI suggests requirements backed by sources, an ambtenaar approves each one, and approved requirements form the PvE.`;
+function sysNode(n){
+ const our=SYSOUR.includes(n.id),cx=n.x+n.w/2,cy=n.y+n.h/2,k=n.l.length;
+ const tx=n.l.map((t,i)=>`<text x="${cx}" y="${cy+(i-(k-1)/2)*17+4.5}" text-anchor="middle"${n.b?' class="sy-b6"':''}>${E(t)}</text>`).join('');
+ return `<g class="sy-nd${our?' our':''}" data-n="${n.id}" tabindex="0" role="button" aria-pressed="false" aria-label="${E(SYS[n.id].t)}"><rect class="sy-ol" x="${n.x-5}" y="${n.y-5}" width="${n.w+10}" height="${n.h+10}" rx="12"/><rect class="sy-bx" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>${tx}${n.x2||''}</g>`;
+}
+function sysSVG(kind){
+ const L=kind===`l`;
+ const P=d=>`<path class="sy-e" d="${d}"/>`;
+ const A=d=>`<path class="sy-e" d="${d}" marker-end="url(#ah-${kind})"/>`;
+ const B=d=>`<path class="sy-b" d="${d}"/>`;
+ const T=(x,y,t,a)=>`<text class="sy-t" x="${x}" y="${y}"${a?` text-anchor="${a}"`:''}>${E(t)}</text>`;
+ const H=(x,y,t,a)=>`<text class="sy-hh" x="${x}" y="${y}"${a?` text-anchor="${a}"`:''}>${E(t)}</text>`;
+ const defs=`<defs><marker id="ah-${kind}" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="sy-ah" d="M0,0.5L8,4L0,7.5z"/></marker></defs>`;
+ const N=(id,x,y,w,h,l,b,x2)=>sysNode({id,x,y,w,h,l,b,x2});
+ let g;
+ if(L){
+  const pveIcon=`<text x="76" y="106" text-anchor="middle" class="sy-b6">PvE</text><rect class="sy-ic" x="52" y="118" width="48" height="60" rx="3"/><path class="sy-ic" d="M60,132H92M60,144H92M60,156H92M60,168H84"/>`;
+  g=[
+   H(572,44,`Ons systeem`,`middle`),B(`M432,72V56H712V72`),
+   H(808,44,`Classificaties: functie en wet`),B(`M808,52H1136`),
+   N(`pve`,16,80,120,112,[],0,pveIcon),
+   N(`eisen`,208,104,160,64,[`Individuele eisen`]),
+   A(`M208,136H136`),T(172,126,`samen`,`middle`),
+   N(`ai`,432,96,280,80,[`AI: analyse substituenten,`,`verificatie door opsporing`,`bronnen`]),
+   N(`sug`,432,224,280,64,[`Suggesties voor eisen,`,`onderbouwd met bronnen`]),
+   N(`check`,432,336,280,64,[`Ambtenaar checkt eisen met`,`bronnen: correct / incorrect`]),
+   A(`M572,176V224`),T(584,204,`suggesties`),
+   A(`M572,288V336`),T(584,316,`ter controle`),
+   A(`M480,400V440H392V136H368`),T(436,432,`correct`,`middle`),
+   A(`M624,400V472`),T(636,436,`incorrect`),
+   `<circle class="sy-bx" cx="624" cy="488" r="16"/><text x="624" y="492.5" text-anchor="middle" class="sy-t">OF</text>`,
+   A(`M624,504V552`),
+   N(`edit`,432,552,280,64,[`Ambtenaar past het direct aan`]),
+   P(`M432,584H392V440`),T(384,520,`aangepaste eis`,`end`),
+   A(`M640,488H752V148`),T(764,492,`(rerun analyse)`),
+   `<rect class="sy-j" x="748" y="140" width="8" height="8"/>`,
+   A(`M748,144H712`),P(`M756,144H784`),
+   P(`M784,120V384`),P(`M784,120H808`),P(`M784,200H808`),P(`M784,384H808`),
+   N(`seal`,808,96,96,48,[`SEAL`],1),
+   N(`func`,808,176,96,48,[`FUNC`],1),
+   B(`M904,120H928V200H904`),T(940,164,`Inkoper levert`),
+   N(`wet`,808,360,96,48,[`WET`],1),
+   P(`M904,384H928`),P(`M928,320V448`),P(`M928,320H952`),P(`M928,384H952`),P(`M928,448H952`),
+   N(`prop`,952,296,184,48,[`Proportionaliteit`]),
+   N(`spec`,952,360,184,48,[`Specificaties &`,`gelijke behandeling`]),
+   N(`floor`,952,424,184,48,[`Wettelijke ondergrenzen`]),
+   B(`M952,488V496H1136V488`),T(1044,520,`Ons systeem levert`,`middle`)
+  ].join('');
+  return `<svg class="sy sy-l" viewBox="0 0 1160 640" role="img" aria-label="${E(SYSCAP)}">${defs}${g}</svg>`;
+ }
+ const pveIcon=`<rect class="sy-ic" x="24" y="888" width="40" height="56" rx="3"/><path class="sy-ic" d="M32,900H56M32,912H56M32,924H56M32,936H48"/><text x="100" y="922" text-anchor="middle" class="sy-b6">PvE</text>`;
+ g=[
+  H(0,14,`Classificaties: functie en wet`),B(`M0,22H328`),
+  N(`seal`,88,40,192,40,[`SEAL`],1),
+  N(`func`,88,96,192,40,[`FUNC`],1),
+  B(`M88,60H72V116H88`),T(64,84,`Inkoper`,`end`),T(64,100,`levert`,`end`),
+  P(`M280,60H316`),P(`M280,116H316`),
+  N(`wet`,88,160,192,40,[`WET`],1),P(`M280,180H316`),
+  P(`M104,200V340`),P(`M104,236H120`),P(`M104,288H120`),P(`M104,340H120`),
+  N(`prop`,120,216,176,40,[`Proportionaliteit`]),
+  N(`spec`,120,264,176,48,[`Specificaties &`,`gelijke behandeling`]),
+  N(`floor`,120,320,176,40,[`Wettelijke ondergrenzen`]),
+  B(`M120,368V376H296V368`),T(208,396,`Ons systeem levert`,`middle`),
+  P(`M316,60V456`),`<rect class="sy-j" x="312" y="456" width="8" height="8"/>`,
+  A(`M312,460H280`),
+  N(`ai`,0,420,280,80,[`AI: analyse substituenten,`,`verificatie door opsporing`,`bronnen`]),
+  A(`M140,500V548`),T(152,528,`suggesties`),
+  N(`sug`,0,548,280,64,[`Suggesties voor eisen,`,`onderbouwd met bronnen`]),
+  A(`M140,612V660`),T(152,640,`ter controle`),
+  N(`check`,0,660,280,64,[`Ambtenaar checkt eisen met`,`bronnen: correct / incorrect`]),
+  A(`M60,724V772`),T(72,752,`correct`),
+  N(`eisen`,0,772,120,56,[`Individuele`,`eisen`]),
+  A(`M60,828V876`),T(52,856,`samen`,`end`),
+  N(`pve`,0,876,120,80,[],0,pveIcon),
+  A(`M210,724V756`),T(222,744,`incorrect`),
+  `<circle class="sy-bx" cx="210" cy="772" r="16"/><text x="210" y="776.5" text-anchor="middle" class="sy-t">OF</text>`,
+  A(`M210,788V836`),
+  N(`edit`,150,836,120,56,[`Ambtenaar past`,`het direct aan`]),
+  A(`M150,864H135V800H120`),T(130,846,`aangepast`,`end`),
+  A(`M226,772H316V464`),T(266,764,`(rerun analyse)`,`middle`)
+ ].join('');
+ return `<svg class="sy sy-p" viewBox="0 0 328 976" role="img" aria-label="${E(SYSCAP)}">${defs}${g}</svg>`;
+}
+let sysSel=`ai`;
+function selSys(k){
+ sysSel=k;
+ $$('#v-system .sy-nd').forEach(g=>{const on=g.dataset.n===k;g.classList.toggle('sel',on);g.setAttribute('aria-pressed',on)});
+ const d=SYS[k];
+ $('#sy-card').innerHTML=`<h3>${E(d.t)}</h3><div class="sh4">From the sketch</div><p>${E(d.s)}</p><div class="sh4 sy-ph">Proposal ${chip(`Proposal, not decided`,`acc`)}</div><p>${E(d.p)}</p>`;
+}
+function viewSystem(){
+ const root=$('#v-system');
+ root.innerHTML=`<div class="vh"><h2>Our system</h2><p>The team's design from the 9 Dec sketch. Pick a box to see what it does. "From the sketch" is the team's own words; "Proposal" is not decided yet.</p></div>
+<div class="stack"><figure class="card sysf">${sysSVG(`l`)}${sysSVG(`p`)}<figcaption>${E(SYSCAP)}</figcaption></figure><div class="card" id="sy-card" aria-live="polite"></div></div>`;
+ root.addEventListener('click',e=>{const g=e.target.closest('.sy-nd');if(g)selSys(g.dataset.n)});
+ root.addEventListener('keydown',e=>{const g=e.target.closest('.sy-nd');if(g&&(e.key===`Enter`||e.key===` `)){e.preventDefault();selSys(g.dataset.n)}});
+ selSys(`ai`);
+}
+
 /* ---------- router ---------- */
-const VIEWS=[`flow`,`funnel`,`seal`,`rules`,`reference`];
+const VIEWS=[`system`,`flow`,`funnel`,`seal`,`rules`,`reference`];
 let firstRoute=true;
 function route(){
- let v=location.hash.replace(/^#/,'');if(!VIEWS.includes(v))v=`flow`;
+ let v=location.hash.replace(/^#/,'');if(!VIEWS.includes(v))v=`system`;
  VIEWS.forEach(k=>{$('#v-'+k).hidden=k!==v});
  $$('#tabs a').forEach(a=>{if(a.dataset.v===v){a.setAttribute('aria-current','page');const t=$('#tabs');t.scrollLeft=Math.max(0,a.offsetLeft-16)}else a.removeAttribute('aria-current')});
  if(v===`flow`)drawDrop();
@@ -1037,7 +1202,7 @@ function route(){
 }
 
 /* ---------- start ---------- */
-viewFlow();viewFunnel();viewSeal();viewRules();viewRef();
+viewSystem();viewFlow();viewFunnel();viewSeal();viewRules();viewRef();
 window.addEventListener('hashchange',route);
 dropObserver.observe($('#v-flow'));
 route();
