@@ -393,11 +393,14 @@ function controleHtml(c) {
   return `<ul class="pf-ctl">${r(c.citaatInBron, 'Citaat staat letterlijk in de bron', 'Citaat staat niet letterlijk in de bron')}${waarde}</ul>`;
 }
 
-/** Een bron als kleine chip; met een link als de bron een url heeft. */
+/** Alleen een web-adres wordt een link; elk ander soort adres (javascript:, data:) niet. */
+const webAdres = (u) => (/^https?:\/\//i.test(String(u ?? '')) ? String(u) : null);
+
+/** Een bron als kleine chip; met een link als de bron een web-adres heeft. */
 function bronChip(bron) {
   if (!bron) return '';
   const naam = E(P.bronNaam(bron));
-  return bron.url ? `<a class="chip pf-bron" href="${E(bron.url)}" target="_blank" rel="noopener" title="${naam}">${naam} <span aria-hidden="true">↗</span><span class="pf-sr"> (opent in een nieuw venster)</span></a>` : `<span class="chip pf-bron" title="${naam}">${naam}</span>`;
+  return webAdres(bron.url) ? `<a class="chip pf-bron" href="${E(bron.url)}" target="_blank" rel="noopener" title="${naam}">${naam} <span aria-hidden="true">↗</span><span class="pf-sr"> (opent in een nieuw venster)</span></a>` : `<span class="chip pf-bron" title="${naam}">${naam}</span>`;
 }
 
 function alternatievenHtml(g) {
@@ -439,7 +442,7 @@ function kaartHtml(g) {
   const afwijking = `${g.status !== 'voorgesteld' ? chip(STATUS_KORT[g.status] ?? g.statusLabel, g.status === 'geen-waarde' || g.status === 'geen-passages' ? '' : 'bad') : ''}${g.vlaggen.length ? vlagChip() : ''}`;
   const toets = P.toetsVraag(g.bron);
   const bronFeiten = g.bron ? [
-    ['Bron', `${E(toets ? P.bronNaam(g.bron) : g.bron.titel ?? g.bron.bronId)}${g.bron.url ? ` · <a href="${E(g.bron.url)}" target="_blank" rel="noopener">openen ↗</a>` : ''}`],
+    ['Bron', `${E(toets ? P.bronNaam(g.bron) : g.bron.titel ?? g.bron.bronId)}${webAdres(g.bron.url) ? ` · <a href="${E(g.bron.url)}" target="_blank" rel="noopener">openen ↗</a>` : ''}`],
     ...(toets && !g.bron.plaats ? [] : [['Plaats', E(g.bron.plaats ?? 'onbekend')]]),
     ['Soort', `${E(g.bronSoort ?? 'onbekend')}${g.label && g.label !== g.bronSoort ? ` · ${E(g.label)}` : ''}`],
   ] : [];
@@ -744,19 +747,66 @@ ${profielVergelijkHtml(v, ca, cb)}`;
 
 const PANEEL = { overzicht: overzichtHtml, verschil: verschilHtml, plekken: plekkenHtml, kaarten: kaartenHtml, clausules: clausulesHtml, pve: pveHtml, boom: boomHtml, trechter: trechterHtml, eerlijk: eerlijkHtml };
 
+/** Alleen de statusbalk opnieuw tekenen. De rest van de pagina blijft staan, dus een half ingevuld formulier ook.
+ *  Staat de focus in de balk (het naamveld, een knop), dan blijft die daar, met de getypte tekst. */
+function tekenStatus() {
+  const status = S.root.querySelector('#pf-status');
+  const a = document.activeElement;
+  const had = a && a.id && status.contains(a) ? { id: a.id, waarde: a.value, van: a.selectionStart, tot: a.selectionEnd } : null;
+  status.innerHTML = S.opname ? statusHtml() : '';
+  status.hidden = !S.opname;
+  const el = had ? status.querySelector(`#${CSS.escape(had.id)}`) : null;
+  if (!el) return;
+  if (typeof had.waarde === 'string' && 'value' in el) el.value = had.waarde;
+  el.focus({ preventScroll: true });
+  if (had.van != null && el.setSelectionRange) el.setSelectionRange(had.van, had.tot);
+}
+
+/** Beschrijft het element met de focus, zodat het na opnieuw tekenen terug te vinden is. */
+function focusSleutel(root) {
+  const a = document.activeElement;
+  if (!a || a === document.body || !root.contains(a)) return null;
+  const rij = a.closest('details.rij[id]')?.id ?? null;
+  if (a.id) return { sel: `#${CSS.escape(a.id)}`, rij };
+  const d = a.dataset;
+  if (!d.act) return rij ? { sel: null, rij } : null;
+  const sel = `[data-act="${CSS.escape(d.act)}"]` + ['id', 'v', 'i', 'oordeel', 'f', 'doel', 'pre'].filter((k) => d[k] != null).map((k) => `[data-${k}="${CSS.escape(d[k])}"]`).join('');
+  return { sel, rij };
+}
+
+/** Na opnieuw tekenen is de focus weg (het oude element bestaat niet meer): zet hem terug op dezelfde knop,
+ *  of op de kop van dezelfde rij als de knop verdwenen is. Een toetsenbordgebruiker begint dan niet weer bovenaan. */
+function herstelFocus(root, f) {
+  if (!f || (document.activeElement && document.activeElement !== document.body && root.contains(document.activeElement))) return;
+  const rij = f.rij ? root.querySelector(`#${CSS.escape(f.rij)}`) : null;
+  const doel = (f.sel && ((rij && rij.querySelector(f.sel)) || root.querySelector(f.sel))) || (rij && rij.querySelector(':scope > summary'));
+  doel?.focus({ preventScroll: true });
+}
+
 function teken(anker) {
   const root = S.root;
   const oud = anker ? root.querySelector(anker) : null;
   const top = oud ? oud.getBoundingClientRect().top : null;
+  const focus = focusSleutel(root);
   root.querySelector('#pf-casus').innerHTML = casusHtml();
-  const status = root.querySelector('#pf-status');
-  status.innerHTML = S.opname ? statusHtml() : '';
-  status.hidden = !S.opname;
+  tekenStatus();
   root.querySelector('#pf-tabs').innerHTML = S.opname ? tabsHtml() : '';
   const paneel = root.querySelector('#pf-paneel');
   paneel.innerHTML = S.opname ? PANEEL[S.tab]() : '';
   paneel.hidden = !S.opname;
-  if (S.opname) paneel.setAttribute('aria-labelledby', `pf-t-${S.tab}`);
+  if (S.opname) {
+    // Een tabblad uit het menu "Meer" is geen tab in de tablijst: dan is het paneel een gebied met een eigen naam.
+    const hoofd = HOOFDTABS.includes(S.tab);
+    paneel.setAttribute('role', hoofd ? 'tabpanel' : 'region');
+    if (hoofd) {
+      paneel.removeAttribute('aria-label');
+      paneel.setAttribute('aria-labelledby', `pf-t-${S.tab}`);
+    } else {
+      paneel.removeAttribute('aria-labelledby');
+      paneel.setAttribute('aria-label', TABS.find(([k]) => k === S.tab)?.[1] ?? 'Onderdeel');
+    }
+  }
+  herstelFocus(root, focus);
   if (top != null) {
     const nieuw = root.querySelector(anker);
     if (nieuw) {
@@ -877,7 +927,7 @@ function koppel() {
         break;
       case 'inst':
         S.instellingen = !S.instellingen;
-        teken('#pf-status');
+        tekenStatus();
         if (S.instellingen) root.querySelector('#pf-door')?.focus({ preventScroll: true });
         else root.querySelector('[data-act="inst"]')?.focus({ preventScroll: true });
         break;
@@ -917,12 +967,12 @@ function koppel() {
       case 'wis':
         if (!S.wisBevestig) {
           S.wisBevestig = true;
-          teken('#pf-status');
+          tekenStatus();
           root.querySelector('[data-act="wis"]')?.focus({ preventScroll: true });
           setTimeout(() => {
             if (S.wisBevestig) {
               S.wisBevestig = false;
-              teken('#pf-status');
+              tekenStatus();
             }
           }, 4000);
           break;
@@ -938,9 +988,9 @@ function koppel() {
         teken('#pf-status');
         break;
       case 'alles': {
-        // Met data-aan: vast aan of uit. Zonder: uitklappen als er nog iets dicht is, anders alles inklappen.
+        // Met data-aan: vast aan of uit. Zonder: de knop doet wat erop staat (uitklappen, daarna inklappen).
         const ds = [...S.root.querySelectorAll(`#pf-paneel details[data-d^="${t.dataset.pre}"]`)];
-        const aan = t.dataset.aan ? t.dataset.aan === '1' : ds.some((d) => !d.open);
+        const aan = t.dataset.aan ? t.dataset.aan === '1' : t.textContent.trim() !== 'Alles inklappen';
         ds.forEach((d) => {
           d.open = aan;
           if (aan) S.open.add(d.dataset.d);
