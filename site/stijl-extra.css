@@ -1,0 +1,87 @@
+/* Aanleverscherm: bronnen, plakvak, kolomvoorbeeld. Variabelen uit stijl.css. */
+.bron__tegels { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.bron__stappen, .plak__stappen { margin: 0 0 1rem; }
+.bron__query { margin: 0 0 1rem; }
+.bron__querykop { margin: 0 0 .25rem; font-weight: bold; }
+.bron__code {
+  margin: 0 0 .5rem; padding: .75rem 1rem; overflow-x: auto; white-space: pre;
+  background: var(--grijs-1); border: 1px solid var(--rand); font-family: Consolas, "Courier New", monospace; font-size: .9375rem;
+}
+.bron__eerder { list-style: none; margin: 0 0 1rem; padding: 0; }
+.bron__eerder li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .5rem 0; border-bottom: 1px solid var(--grijs-2); }
+.bron__geheugen .rij { margin-bottom: 1rem; }
+
+.plak { margin: 1.5rem 0; }
+.plak__vak { width: 100%; box-sizing: border-box; min-height: 8rem; font-family: Consolas, "Courier New", monospace; font-size: 1rem; }
+.plak__voorbeeld { margin: 0 0 1rem; }
+
+.kolomvoorbeeld { margin: 0 0 1.5rem; }
+.kolomvoorbeeld__kop { margin: 0 0 .25rem; font-weight: bold; }
+.kolomvoorbeeld__scroll { overflow-x: auto; max-width: 100%; border: 1px solid var(--rand); background: var(--wit); }
+.kolomvoorbeeld__tabel { border-collapse: collapse; font-size: .9375rem; white-space: nowrap; }
+.kolomvoorbeeld__tabel th { background: var(--blauw-licht); color: var(--blauw-donker); text-align: left; padding: .5rem .75rem; border-right: 1px solid var(--rand); border-bottom: 1px solid var(--rand); }
+.kolomvoorbeeld__tabel td { padding: .5rem .75rem; color: var(--grijs-3); border-right: 1px solid var(--grijs-2); }
+
+label.keuzetegel span + span { font-weight: normal; font-size: .9375rem; color: var(--tekst-zacht, #444); }
+
+table.tabel td:nth-child(2), table.tabel th:nth-child(2) { min-width: 10rem; overflow-wrap: normal; word-break: normal; }
+
+/* Eisen en motivering (V4) */
+.eisen__lijst { list-style: none; margin: 0; padding: 0; }
+.eis { padding: .75rem 0; border-bottom: 1px solid var(--grijs-2); }
+.eis:last-child { border-bottom: 0; }
+.eis__kop { margin: 0 0 .5rem; font-size: 1rem; }
+.eis p { margin: 0 0 .5rem; }
+.eis__label { font-weight: bold; margin-top: .75rem; }
+.eis__bron { color: var(--grijs-3); }
+.eis--vervallen .eis__kop { color: var(--grijs-3); text-decoration: line-through; }
+.eis textarea { width: 100%; box-sizing: border-box; font: inherit; }
+.eis__vervalt { display: inline-flex; align-items: center; gap: .5rem; }
+.knoppenrij--klein { margin-top: .25rem; }
+
+/* V5-A */
+.spelling { margin: .25rem 0 0; }
+#archief-organisatie { max-width: 32rem; }
+
+/* V5-B */
+.eis__reden { margin-top: .75rem; }
+.eis__fout { color: var(--fout, #d52b1e); font-weight: bold; margin: .25rem 0 0; }
+#splitsadvies { margin-bottom: 1.5rem; }
+
+/* Lange kolomnamen mogen afbreken (smal scherm). */
+.inhoud th, .inhoud td, .inhoud li, .inhoud p, .inhoud dd, .inhoud h3, .inhoud h4, .inhoud summary { overflow-wrap: anywhere; }
+
+/* V6-A */
+.kaart__uitleg { margin: 0 0 .75rem; }
+.eis__groep { list-style: none; padding: .5rem 0 0; }
+.eis__groepkop { margin: 0 0 .25rem; font-size: 1.0625rem; }
+.eis__wet, .eis__ondergrens { margin: .25rem 0 0; font-weight: bold; }
+.eis textarea.eis__onderbouwing { min-height: 4rem; }
+.downloads { list-style: none; margin: .75rem 0 0; padding: 0; }
+.downloads li { padding: .25rem 0; }
+.downloads__doel { color: var(--grijs-3); font-size: .9375rem; }
+.weggevallen li, .svbmaatregelen li { margin-bottom: .35rem; }
+
+/* V6-B */
+.casussen { margin-top: var(--r4); }
+.casussen__lijst { list-style: none; margin: var(--r2) 0 0; padding: 0; display: grid; gap: var(--r2); grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.casussen__item { display: flex; flex-direction: column; gap: var(--r1); }
+.casussen__knop { text-align: left; width: 100%; }
+.casussen__label { display: inline-block; padding: 0 .4rem; margin-left: .25rem; font-size: .8rem; font-weight: 700; background: var(--waarschuwing-bg); color: var(--uitzoeken); border: 1px solid var(--uitzoeken-accent); border-radius: 2px; }
+.profiel { margin: 0 0 var(--r3); padding: var(--r2); background: var(--blauw-licht); border-left: .25rem solid var(--blauw-knop); }
+.profiel__regel { margin: 0; font-weight: 700; color: var(--blauw-donker); }
+.profiel__voorbeeld { margin: 0 0 var(--r1); }
+.aanleveren__zelf { margin: var(--r1) 0 var(--r2); }
+
+/* V7: onboarding met onafhankelijke beoordelaars */
+.onb-deel { margin: 0 0 var(--r2); border: 1px solid var(--blauw-knop); background: #fff; }
+.onb-deel__kop { padding: var(--r1) var(--r2); font-weight: 700; cursor: pointer; background: var(--blauw-licht); color: var(--blauw-donker); }
+.onb-deel__nr { display: inline-block; min-width: 1.5rem; margin-right: .25rem; }
+.onb-deel__inhoud { padding: var(--r2); }
+.onb-rij { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--r2); }
+.onb-rij--drie { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.onb-set { margin: 0 0 var(--r2); padding: var(--r1) var(--r2); border: 1px solid var(--blauw-licht); }
+.onb-set legend { font-weight: 700; padding: 0 .25rem; }
+table.tabel--onb th, table.tabel--onb td { min-width: 0; padding: var(--r1) .5rem; overflow-wrap: normal; word-break: normal; }
+table.tabel--onb tbody th { min-width: 7rem; }
+table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 0; }
