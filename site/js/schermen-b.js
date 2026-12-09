@@ -874,7 +874,7 @@
 
   function downloadExport(state, soort) {
     var z = state.zelf || {}, r = zelfSelectie(state);
-    var o = { onderbouwing: z.onderbouwing, voorstel: z.voorstel || null };
+    var o = { onderbouwing: z.onderbouwing, voorstel: z.voorstel || null, formule: (CS.formuleUi && CS.formuleUi.exportVan(state)) || null };
     var tekst = soort === 'json' ? CS.selectie.exportJson(r, o) : CS.selectie.exportCsv(r, o);
     var blob = new Blob(['\ufeff' + tekst], { type: soort === 'json' ? 'application/json' : 'text/csv' });
     var a = document.createElement('a');
@@ -915,9 +915,11 @@
       '<h2 class="tussenkop">Uw keuzes</h2><dl class="overzicht">' +
       overzichtRij('Organisatie', a.organisatie || 'Niet ingevuld', 'aankoop') +
       overzichtRij('Uitbesteding', a.naam || 'Niet ingevuld', 'aankoop') +
+      (z.via === 'formule' ? overzichtRij('Niveau bepaald met', 'SEAL-formule versie ' + ((CS.sealformule || {}).VERSIE || ''), doel) : '') +
       overzichtRij('SEAL-niveau of profiel', /^profiel/.test(z.niveau || '') ? 'Profiel ' + z.niveau.slice(-1) + ' (SEAL-' + r.niveau + ')' : 'SEAL-' + r.niveau, doel) +
       overzichtRij('Scope', scopeTekst, doel) +
       overzichtRij('Omvang', (CS.selectie.omvangKlassen()[z.omvang] || {}).omschrijving || 'Niet bekend', doel) + '</dl>' +
+      ((state.ingang === 'zelf' && z.via === 'formule' && CS.formuleUi) ? CS.formuleUi.resultaatHtml(state) : '') +
       '<h2 class="tussenkop">Eisen</h2><details class="uitklap" open><summary>' + esc(aantalTekst(r.gekozen.length, 'eis', 'eisen')) + '</summary><ul class="lijst">' + r.gekozen.map(item).join('') + '</ul></details>' +
       '<h2 class="tussenkop">Weggevallen eisen</h2>' +
       (perEis.length ? '<details class="uitklap" open><summary>' + esc(aantalTekst(perEis.length, 'eis valt', 'eisen vallen') + ' af door scope, omvang of gegevens') + '</summary><ul class="lijst">' + perEis.map(item).join('') + '</ul></details>' : '<p>Geen eisen vallen af door scope of omvang.</p>') +

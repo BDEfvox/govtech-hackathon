@@ -1,0 +1,399 @@
+# Formule versie 3.0: van uitvalimpact, vervangtijd en gegevens naar een SEAL-profiel per soevereiniteitsdoel (alleen data- en IT-tenders).
+# Alleen data. bereken.py (versie 3.0) is de waarheid en past deze regels toe. Geen taalmodel beslist.
+# Concept, opgesteld met behulp van AI. Niet getoetst door inkoopdeskundige of jurist. Geen juridisch advies.
+# Indicatief hulpmiddel naast de officiele classificatietoets; wettelijke minimumeisen blijven de ondergrens.
+# Eerdere versies en de kritiek waarop ze zijn gebouwd staan in v1/, v2/ en kritiek/.
+versie: "3.0"
+bron:
+  framework: "Europese Commissie, Cloud Sovereignty Framework v1.2.1 (okt. 2025)"
+  uit_framework:            # letterlijk uit de bron
+    - "SEAL-0..4 en hun omschrijving (par. 3)"
+    - "acht doelen SOV-1..SOV-8 en bijdragende factoren (par. 2 en 4)"
+    - "de aanbesteding stelt PER DOEL een minimum-SEAL; een inschrijving moet dat op elk doel halen (par. 1 en 4)"
+    - "daarnaast een Sovereignty Score als gunningscriterium, gewogen per doel (par. 5)"
+    - "het framework gaat over clouddiensten (par. 1)"
+  eigen_aanname:            # NIET uit de bron; dit is ons voorstel
+    - "de schalen taak, bereik, tijd, vervangtijd, gegevens"
+    - "de samenvoeging tot U en de grens door de vervangtijd"
+    - "welke factor welk doel drijft, en welke doelen eis of gunningscriterium zijn"
+    - "de combinatieregel, de staatsgeheim-regel en de pakketregel"
+    - "de standaardwaarden per tendersoort en de signaalwoorden (alleen kalibratie)"
+    - "dat SOV-1 een eis is vanaf 3 en SOV-5, SOV-6 en SOV-8 gunning zijn, en dat SOV-8 constant 0 blijft (duurzaamheid loopt niet via kritikaliteit)"
+    - "dat SOV-5 niet alleen hardware dekt maar ook herkomst van firmware, software en updates; de formule rekent alleen met U-1 omdat een volledige EU-keten onrealistisch is"
+
+# ---- Stap 0: is het framework van toepassing? ----
+# Scope volgt uit drie feitelijke ja/nee-vragen (functie scope_van in bereken.py):
+scope_vragen:
+  host: "Host de leverancier de dienst, of levert hij de dienst die op zijn infrastructuur draait, ook via een onderaannemer of groepsmaatschappij, ook voor back-ups? (ja = cloud)"
+  toegang: "Heeft de leverancier toegang tot de systemen of gegevens van de opdrachtgever, ook op afstand of voor support? (beheer)"
+  licentie: "Draait de opdrachtgever software van de leverancier zelf en hangt hij af van licentie of updates? (software)"
+  uitkomst: "host ja = cloud; anders toegang ja en licentie ja = beheer+software; alleen toegang = beheer; alleen licentie = software; geen van drie = geen"
+scope:      # het framework gaat over clouddiensten; daarbuiten geeft de formule geen SEAL
+  cloud:           {omschrijving: "leverancier host of levert de dienst (SaaS, IaaS/PaaS, hosting, datacenter)", doelen: [SOV-1, SOV-2, SOV-3, SOV-4, SOV-5, SOV-6, SOV-7, SOV-8], toegang: ja}
+  beheer:          {omschrijving: "leverancier beheert en heeft toegang, maar host niet zelf", doelen: [SOV-1, SOV-2, SOV-3, SOV-4, SOV-7], toegang: ja}
+  software:        {omschrijving: "software die de opdrachtgever zelf draait; afhankelijk van licentie en updates", doelen: [SOV-1, SOV-2, SOV-4, SOV-5, SOV-6, SOV-7], toegang: nee}
+  beheer+software: {omschrijving: "beheer met toegang en ook software van de leverancier", doelen: [SOV-1, SOV-2, SOV-3, SOV-4, SOV-5, SOV-6, SOV-7], toegang: ja}
+  geen:            {omschrijving: "advies, inhuur, losse hardware, drukwerk: geen dienst waar het framework over gaat", doelen: [], toegang: nee}
+toegang_regel: "Bij scope software of geen en gegevens >= 1 telt toegang tenzij toegang_uitgesloten is aangetoond (architectuur en contractueel verbod). Zonder bewijs wordt software gerekend als beheer+software en geen als beheer. Bij gegevens 0 (openbaar) verandert de scope niet."
+
+# ---- Factoren (invoer) ----
+# Bij twijfel tussen twee scores: kies de hoogste, schrijf een zin waarom je twijfelde en laat een tweede persoon scoren.
+factoren:
+  taak:      # wat valt stil of wordt onbetrouwbaar als de leverancier de dienst staakt of moet staken (bijv. door een buitenlandse sanctie of wet)
+    0: "niets van belang; comfort"
+    1: "ondersteunend werk loopt vertraging op"
+    2: "inwoners, bedrijven of medewerkers merken de storing, maar de wettelijke taak gaat met een omweg door en er komt geen wettelijke termijn in gevaar"
+    3: "een wettelijke taak kan ook met een omweg niet worden uitgevoerd, of een wettelijke termijn wordt overschreden (denk aan 8 weken Wabo of 6 weken bezwaar). Een back-up of ondersteunend systeem scoort op de dienst waar het voor dient."
+    4: "alleen als de dienst op de gepubliceerde lijst van vitale processen (NCTV) staat, of het ministerie van uw taak dat schriftelijk heeft bevestigd. Anders hooguit 3, ook als andere overheden afhankelijk zijn: schrijf dat dan bij ketenafhankelijkheid. Vraagt bereik 3 of hoger en tijd 3 of hoger."
+    ankers:    # voorbeelden per trede; eigen schatting van het team, niet onafhankelijk getoetst (zie ijkset)
+      0: "kantine-app"
+      1: "interne rapportage, website met alleen informatie"
+      2: "parkeervergunningen, afvalkalender met afspraak"
+      3: "zaaksysteem met wettelijke termijnen, uitkeringsadministratie"
+      4: "112 en meldkamers, DigiD"
+  bereik:    # wie merkt het
+    0: "een of enkele medewerkers"
+    1: "een afdeling of team"
+    2: "de hele eigen organisatie, of de inwoners en bedrijven van een gemeente, provincie of waterschap"
+    3: "meerdere organisaties die samen een taak uitvoeren (regio, gemeenschappelijke regeling, keten)"
+    4: "heel Nederland (alle inwoners of alle overheden)"
+    ankers:
+      0: "een testomgeving"
+      1: "de afdeling vergunningen"
+      2: "alle medewerkers van een gemeente, of alle inwoners van een gemeente"
+      3: "een veiligheidsregio, een samenwerkingsverband van gemeenten"
+      4: "BRP-bevraging, DigiD"
+  tijd:      # na hoeveel tijd de schade van 'taak' ontstaat (zonder uitwijk; banden volgen de NCTV-duurindeling, vereenvoudigd van zeven naar vijf banden)
+    0: "langer dan een week"
+    1: "tot een week"
+    2: "tot drie dagen"
+    3: "tot een dag"
+    4: "hooguit vier uur (24/7)"
+    ankers:    # uit onderzoeksnotities/crisisplannen-tijdschalen.md (onderzoek 9 dec 2026). Geen enkel plan noemt een harde hersteltijd per IT-functie; de koppeling aan banden is deels afleiding. Label: gelezen, alleen samenvatting of eigen kennis.
+      - {band: 4, anker: "Viasat KA-SAT, 24 feb 2022: netwerk grotendeels stabiel binnen uren", label: "gelezen", bron: "https://www.viasat.com/perspectives/corporate/2022/ka-sat-network-cyber-attack-overview/"}
+      - {band: 3, anker: "NIS2 en Cyberbeveiligingswet: eerste melding binnen 24 uur (meldtermijn, geen hersteltijd)", label: "eigen kennis", bron: "nog te verifiëren"}
+      - {band: 2, anker: "Campagne Denk vooruit (3 nov 2025): 72 uur zonder water, stroom of internet", label: "gelezen", bron: "https://www.rijksoverheid.nl/actueel/nieuws/2025/11/03/overheid-start-campagne-denk-vooruit-voorbereiden-op-noodsituatie-steeds-belangrijker"}
+      - {band: 2, anker: "EU Preparedness Union Strategy (maart 2025): burgers 72 uur zelfvoorzienend", label: "alleen samenvatting", bron: "https://irishtimes.com/world/europe/2025/03/26/stockpile-72-hours-of-supplies-in-case-of-disaster-or-attack-eu-tells-citizens"}
+      - {band: 1, anker: "Zweedse burgers: voorbereiden op minstens een week", label: "alleen samenvatting", bron: "https://www.mcf.se/en/advice-for-individuals/home-preparedness--prepping-for-at-least-a-week/basics-of-home-emergency-preparedness/"}
+      - {band: 0, anker: "Zweedse planning (Finansinspektionen 2025): belangrijke functies minstens twee weken op eigen middelen; civiele defensie minstens drie maanden oorlog; NAVO baseline 2026 noemt geen tijd", label: "gelezen", bron: "https://www.fi.se/globalassets/media/dokument/diverse/2025/planeringsinriktning-finansiella-foretag.pdf"}
+  vervangtijd:   # hoe snel is de dienst te vervangen of opnieuw te bouwen zonder deze leverancier
+    0: "binnen drie dagen"
+    1: "binnen twee weken"
+    2: "binnen drie maanden"
+    3: "binnen een jaar"
+    4: "langer dan een jaar of niet"
+    ankers:    # uit onderzoeksnotities/crisisplannen-tijdschalen.md; band 0 geldt alleen voor een kleine, goed gedocumenteerde functie met bestaande vervangers
+      - {band: 0, anker: "Oekraine 2022: kopie van kernregisters met Snowball-apparaten naar een bestaande cloud (alleen kopie, geen herbouw)", label: "gelezen", bron: "https://www.theregister.com/2022/11/30/ukraine_cloud_migration/"}
+      - {band: 0, anker: "Estland, data-ambassade Luxemburg: kopie van kerngegevens vooraf gemaakt, dus vervangtijd bewust bijna nul", label: "gelezen", bron: "https://www.nbcnews.com/news/world/data-security-meets-diplomacy-why-estonia-storing-its-data-luxembourg-n1018171"}
+      - {band: 1, anker: "Data Act: overstappen binnen maximaal 30 dagen na een opzegtermijn van hooguit twee maanden (eis aan de leverancier, geen meting)", label: "eigen kennis", bron: "nog te verifiëren"}
+      - {band: 2, anker: "Hof van Twente, ransomware dec 2020: basisdiensten grotendeels hervat na 7 tot 8 weken, met veel handwerk", label: "gelezen", bron: "https://www.binnenlandsbestuur.nl/digitaal/hof-van-twente-opbouw-ict-infrastructuur-duurt-twee-jaar"}
+      - {band: 3, anker: "Schleswig-Holstein: e-mail van ruim 40.000 mailboxen in zes maanden naar open source (klaar 2 okt 2025)", label: "gelezen", bron: "https://itsfoss.com/news/schleswig-holstein-email-system-migration/"}
+      - {band: 3, anker: "Hof van Twente: basisinfrastructuur opbouwen minstens een half jaar", label: "gelezen", bron: "https://www.binnenlandsbestuur.nl/digitaal/hof-van-twente-opbouw-ict-infrastructuur-duurt-twee-jaar"}
+      - {band: 4, anker: "Hof van Twente: data terugbrengen naar het oude niveau ca. twee jaar na de basis", label: "gelezen", bron: "https://www.binnenlandsbestuur.nl/digitaal/hof-van-twente-opbouw-ict-infrastructuur-duurt-twee-jaar"}
+      - {band: "AI", anker: "METR, 10 juli 2025: taken met AI duurden 19% langer bij 16 ervaren ontwikkelaars (beperkt tot bekende codebases; update feb 2026 niet gelezen)", label: "gelezen", bron: "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/"}
+      - {band: "AI", anker: "Britse bibliotheek 2023: maanden tot grotendeels herstel na ransomware", label: "eigen kennis", bron: "niet nagezocht"}
+    voorbehoud: "Oekraine en Estland gaan over kopieren van data naar een bestaande dienst, niet over het herbouwen van functies. Ze zijn een ondergrens, geen bewijs dat alles in drie dagen vervangbaar is."
+  gegevens:  # lees als: wat kan een tegenstander ermee? Neem de hoogste klasse die in de dienst kan staan, ook als maar bij een deel van de dossiers, en de hoogste klasse volgens de organisatie van wie de gegevens zijn (bronhouder, Rijk, ketenpartner).
+    0: "niets; openbaar"
+    1: "intern: geen persoonsgegevens, of alleen naam, e-mail en inloggegevens van eigen medewerkers"
+    2: "schade voor personen; persoonsgegevens van inwoners, klanten of derden, ook BSN; of bedrijfsvertrouwelijk"
+    3: "ernstige schade of chantage; bijzondere (art. 9 AVG) of strafrechtelijke (art. 10 AVG) gegevens, ook verzuim- of gezondheidsgegevens in HR, of Departementaal Vertrouwelijk"
+    4: "gevaar voor de staatsveiligheid; staatsgeheim. Vraagt een rubriceringsbesluit (nummer noteren)."
+    volume: "Het aantal personen telt niet mee in het niveau. Noteer 'volume groot' (meer dan 100.000 personen of een basisregistratie) in de verantwoording; een beheerder kan hier later een regel van maken."
+    ankers:
+      0: "open data, kaartlagen"
+      1: "interne notulen zonder persoonsgegevens"
+      2: "zaakdossiers, vergunningen, kentekens bij parkeren"
+      3: "GGD- en jeugdhulpdossiers, politieregistraties, verzuimregistratie"
+      4: "gerubriceerde Defensiestukken"
+  ondergrens:  # beleidsmatige verzwaring: een niveau hoger dan max(U, G), hooguit 3
+    0: "geen"
+    3: "(a) systeem van politie, OM, DJI, reclassering, defensie, inlichtingendiensten, brandweer, GHOR of meldkamer; (b) systeem voor handhaving door BOA's of toezichthouders waarmee strafbare feiten worden vastgelegd; (c) brongegevens van een basisregistratie waarvan u bronhouder bent (BRP, BRK, BAG, BGT, WOZ, HR, BRT, BRO, BRV, BRI), ook elke kopie, replica, afgeleide of cache. Forensische geneeskunde en vreemdelingenbewaring tellen mee. Parkeervergunningen, vergunningverlening en burgerzaken-formulieren zonder opsporing: nee. De aanbestedende dienst bepaalt de classificatie; opmerkingen van inschrijvers zijn niet bindend."
+  wettelijk_minimum:  # 0..4; verplicht met wettelijk_bron (vindplaats van de wet of het beleid)
+    uitleg: "wettelijke minimumeisen en rijksbreed beleid (met vindplaats en datum) blijven de ondergrens; de formule mag er nooit onder komen. Zonder wettelijk_bron geeft bereken.py een ValueError. Het minimum geldt ook bij scope geen (dan gerekend als beheer, met waarschuwing). Een voorstel voor een wet (zoals CADA) is geen wet: gebruik daarvoor de ondergrens of de open_keuze."
+  toegang_uitgesloten:
+    uitleg: "waar of onwaar; alleen waar met bewijs (architectuur en contractueel verbod). Telt alleen bij scope software of geen met gegevens >= 1."
+invulregel:
+  - "Vervangtijd: reken met de bouwsnelheid van nu, ook met AI. De tijd zit meestal in gegevens overzetten, koppelingen, testen, toelating en opleiden, niet in programmeren."
+  - "Bij meerdere functies onder een contract geldt de vervangtijd van het geheel. Per functie rekenen en het hoogste per doel nemen kan met bereken_pakket."
+  - "Elke score krijgt een zin uitleg van de invuller; bij een groot orgaan scoren meerdere mensen onafhankelijk en daarna volgt consensus (zie gevoeligheid)."
+  - "Wie vervangtijd 0 of 1 invult, onderbouwt dat met een exitplan of migratieschatting (de uitvoer meldt dit onder bewijsplicht)."
+  - "Vervangtijd telt zonder deze leverancier en zonder zijn groep: een tweede regio of een product van dezelfde leverancier of groepsmaatschappij is geen vervanging."
+  - "Scoor nooit alleen de zwaarste functie met de zwaarste waarde per factor (dat geeft fantoomniveaus). Reken per functie en neem per doel het hoogste (bereken_pakket)."
+  - "Erfregel: draagt de dienst een proces dat zonder de dienst stilvalt (bijv. inlog of DNS onder een vitaal proces), neem dan de taak van dat proces over."
+  - "Anti-splitsing: percelen of losse contracten bij dezelfde leverancier of hetzelfde concern tellen voor vervangtijd als een geheel. Splitsen mag niet tot een lager niveau leiden dan voor de samengestelde opdracht."
+  - "Een perceel dat technisch gekoppeld is aan een functie met niveau n krijgt minstens n op SOV-2, SOV-3, SOV-4 en SOV-7."
+  - "De classificatie volgt het feitelijke gebruik en de aard van de gegevens, niet de titel of omschrijving van de uitvraag. De kalibratie op tendersoort is een startwaarde, geen eindoordeel."
+  - "Gegevens 4 en wettelijk_minimum 4 vragen een rubriceringsbesluit of vindplaats, en een tweede ondertekenaar."
+  - "Gebruiksdrift: komt er later een zwaardere gegevensklasse in de dienst (bijv. bijzondere persoonsgegevens in een AI-dienst), dan volgt een nieuwe classificatie. De leverancier meldt afwijkend gebruik schriftelijk."
+  - "Weet u een score niet: kies de hoogste, markeer 'twijfel' en laat de tweede persoon die score beoordelen."
+
+# ---- Formule (exact de regels uit bereken.py) ----
+formule:
+  scope_eff: "scope; bij scope software of geen en gegevens >= 1 zonder toegang_uitgesloten: software wordt beheer+software, geen wordt beheer; bij scope geen met wettelijk_minimum > 0: beheer"
+  controle: "taak 4 vraagt bereik >= 3 en tijd >= 3, anders ValueError: een vitaal proces is per definitie breed en snel voelbaar"   # zo is er geen sprong van taak 3 naar taak 4
+  impact: "min(taak, max(bereik, tijd))"   # taak is het plafond; daaronder telt het grootste van bereik en tijd
+  grens: "min(4, vervangtijd + 1 + (1 als tijd >= 3, anders 0))"    # wat snel te vervangen is, kan niet hoog uitkomen
+  U: "min(impact, grens)"                       # uitvalimpact
+  G: "gegevens als scope_eff een van cloud, beheer, beheer+software is (de leverancier kan erbij), anders 0"
+  K: "1 als vervangtijd == 4, anders 0"         # afhankelijkheid van een leverancier (niet te vervangen)
+  per_doel:                 # streefniveau per soevereiniteitsdoel
+    SOV-1: "U"                          # dienst overeind houden bij een verzoek tot staken
+    SOV-2: "max(U, G)"                  # buitenlandse wetgeving kan stilleggen of toegang afdwingen
+    SOV-3: "max(G, U - 1)"              # zeggenschap over data
+    SOV-4: "4 als U == 4, anders min(3, U + K)"   # zelfstandig kunnen draaien en migreren
+    SOV-4_gegevens: "en minstens G - 1: wie beheert, kan ook bij de gegevens"
+    SOV-5: "max(0, U - 1)"              # herkomst hardware; volledige EU-keten onrealistisch
+    SOV-6: "3 als U == 4, anders min(3, max(0, U - 1) + K)"   # open standaarden, geen lock-in
+    SOV-7: "max(U, G)"                  # beveiligingstoezicht onder EU-jurisdictie
+    SOV-8: "0"                          # duurzaamheid: niet via kritikaliteit
+  combinatieregel: "als G >= 3 en vervangtijd >= 3 en U >= 2: SOV-2, SOV-3 en SOV-7 krijgen streefniveau 4"   # uitdrukkelijke wens van de opdrachtgever; zie uitzondering_streefsprong
+  uitzondering_streefsprong: "De combinatieregel kan het streefniveau met meer dan 1 laten springen (bijv. gegevens 2 naar 3 bij vervangtijd 3 en U 2: streefniveau 2 naar 4). Dit is een bewuste, gedocumenteerde uitzondering. De minimumeis springt niet: die blijft op 3 (plafond), dus hooguit 1 stap per factor. test_bereken.py toetst dit expliciet."
+  staatsgeheim_regel: "als G == 4: SOV-1 en SOV-4 minstens 3"
+  vloeren: "op SOV-1, SOV-2, SOV-3, SOV-4 en SOV-7: minstens wettelijk_minimum; daarna op SOV-2, SOV-3, SOV-4 en SOV-7: minstens min(ondergrens, max(U, G) + 1)"
+  scope: "doelen buiten scope_eff vervallen (n.v.t.); bij scope_eff geen is er geen SEAL-uitkomst"
+  vorm:                     # hoe het doel in de aanbesteding landt
+    eis: "minimumeis (knock-out): op SOV-2, SOV-3, SOV-4 en SOV-7 vanaf niveau 1; op SOV-1 vanaf niveau 3"
+    gunning: "gunningscriterium via de Sovereignty Score; het niveau is een streefwaarde. Geldt voor SOV-5, SOV-6, SOV-8, SOV-1 onder 3 en elk doel zonder eis."
+    plafond: "een minimumeis is hooguit parameters.plafond_eis (nu 3), tenzij G == 4 of wettelijk_minimum == 4; bij streefniveau 4 wordt het 'eis op 3, gunning naar 4'"
+    waarom: "SOV-5 en SOV-6 gaan over een markt die er nog niet is, en geen aanbieder haalt aantoonbaar SEAL-4; een knock-out daarop is niet proportioneel"
+  gewichten_score: {SOV-1: 15, SOV-2: 10, SOV-3: 10, SOV-4: 15, SOV-5: 20, SOV-6: 15, SOV-7: 10, SOV-8: 5}   # framework par. 5
+  streefniveau: "hoogste streefniveau over de doelen binnen scope"
+  eisniveau: "hoogste minimumeis over de doelen binnen scope"
+  toets_leverancier:
+    regel: "voldoet als het aangeboden niveau PER DOEL >= de minimumeis van DAT doel is, voor elk doel met een minimumeis"
+    bewijs: "een eis vanaf niveau 2 telt alleen als gehaald met bewijs: audit, certificaat of contract. Zelfverklaring telt niet; dan geldt hooguit niveau 1."
+    bewijs_ok: [audit, certificaat, contract]
+  sovereignty_score: "gunning: som over de doelen binnen scope van gewicht * min(niveau, 4) / 4, gedeeld door de som van de gewichten, maal 100 (0..100, een cijfer achter de komma). Niveaus boven 1 zonder bewijs tellen als 1."
+  pakketregel: "bereken_pakket: per functie rekenen, daarna per doel het hoogste nemen; advies om percelen te overwegen als de eisniveaus twee of meer uiteenlopen. De vervangtijd van het geheel gaat in elke functie die onder het contract valt."
+  gevoeligheid: "gevoeligheid(): per factor (taak, bereik, tijd, vervangtijd, gegevens) een stap omlaag en omhoog; meldt waar het eisniveau verandert, zodat een tweede persoon die scores onafhankelijk kan invullen"
+  uitvoer: "versie, invoer, scope_gerekend, impact, U, G, K, per_doel, eis, vorm, redenen, gewichten_score, parameters, geldt_voor, waarschuwingen, bewijsplicht, combinatieregel, streefniveau, eisniveau, hoofdniveau, motivering_verplicht, bepalend, marktwaarschuwing"
+  motivering: "bij eisniveau >= 3 is een schriftelijke motivering (welke factor, welke bron) en een marktverkenning verplicht voordat het als eis wordt gesteld"
+  rem_op_overvragen: "eisniveau 4 kan alleen bij G == 4 of wettelijk_minimum == 4 (het plafond); streefniveau 4 kan ook bij U == 4 of door de combinatieregel"
+  marktwaarschuwing: "bij streefniveau 4: melden dat bij de EC-gunning in 2026 geen aanbieder SEAL-4 haalde; bij 3: melden dat meerdere EU-aanbieders het haalden (verandert het niveau niet)"
+  geldt_voor: "De eis geldt voor de hele dienst zoals die aan de opdrachtgever wordt geleverd: elke onderliggende dienst, elke regio en tenant, elke onderaannemer en elke groepsmaatschappij van de leverancier."
+
+# Parameters die kunnen verlopen; bereken.PARAMETERS moet gelijk zijn (de test controleert dit)
+parameters:
+  plafond_eis: 3
+  plafond_bron: "Gunning EC Cloud III (2026): geen aanbieder op SEAL-4; persbericht Europese Commissie, tweedehands gelezen"
+  plafond_geldig_tot: "2027-06-30"
+
+# ---- Onderbouwing uit openbare bronnen (deep research 9 dec 2026; zie rapport) ----
+onderbouwing:
+  gevonden_in_bron:
+    - "Totaal-SEAL van een aanbieder = laagste over de doelen; aanbestedende dienst kiest het minimum (EC Implementation Guidance Cloud III)."
+    - "EC Cloud III (EUR 180 mln): minimum SEAL-2 voor alles; gegund 2026 met drie partijen op SEAL-3 en een op SEAL-2; niemand SEAL-4."
+    - "Rijk, NDS Cloud-rapport (Gartner, 30 apr 2026): ambitie minimaal SEAL-4 voor IaaS/PaaS tot en met Dep.V; SOV-5 en SOV-6 genuanceerd; SOV-8 buiten SEAL."
+    - "Rijksbreed cloudbeleid 3 jul 2026: brongegevens basisregistraties (BRP, BRK) niet in publieke cloud."
+    - "Voorstel Cloud and AI Development Act (3 jun 2026): hogere niveaus voor openbare orde, veiligheid, defensie, justitie en rechtshandhaving. Nog geen wet."
+    - "NCTV: vitale processen (o.a. 112, digitale overheidsprocessen); duurbanden 1-4 u, 4-8 u, 8-24 u, 24-72 u, tot 1 week, 1-4 weken, langer."
+    - "Geen enkele openbare bron koppelt uitvalimpact of dataklasse rechtstreeks aan een SEAL-niveau. Deze formule is dus een eigen voorstel."
+  open_keuze:
+    - "Dep.V staat op 3; het NDS Cloud-rapport noemt SEAL-4 als ambitie. Niet overgenomen als eis omdat geen aanbieder SEAL-4 aantoonbaar levert; wel streefniveau 4 via de combinatieregel bij lange vervangtijd."
+    - "Vloer SEAL-2 voor alles (EC) niet overgenomen: lage uitvalimpact mag een laag niveau geven. Wel geven gewone persoonsgegevens (G = 2) altijd minstens 2 op SOV-2, SOV-3 en SOV-7."
+    - "wettelijk_minimum werkt op SOV-1, SOV-2, SOV-3, SOV-4 en SOV-7 en vraagt een vindplaats; bij scope geen geldt het toch (gerekend als beheer, met waarschuwing)."
+    - "De vervangtijd-grens (U nooit hoger dan vervangtijd + 1, of vervangtijd + 2 bij tijd >= 3; hooguit 4) is een eigen aanname, afgeleid van crisisplanning: wat in dagen of weken te vervangen is, hoeft geen hoog soevereiniteitsniveau. Schaal en grens zijn nog niet getoetst."
+    - "Voorstel, niet doorgevoerd (bandgrenzen zijn niet gewijzigd): een extra band 'twee weken' bij tijd (tussen een week en langer; Zweden gebruikt twee weken als doorwerktermijn voor belangrijke functies) en een extra band 'zes maanden' bij vervangtijd (tussen drie maanden en een jaar; Hof van Twente en Schleswig-Holstein vallen daar). Bron: onderzoeksnotities/crisisplannen-tijdschalen.md. Invoeren vraagt schalen 0 tot 5, een nieuwe grens in bereken.py en nieuwe tests."
+    - "De combinatieregel (G >= 3, vervangtijd >= 3, U >= 2 geeft streefniveau 4 op SOV-2, SOV-3 en SOV-7) is een uitdrukkelijke wens van de opdrachtgever. Gevolg: het streefniveau kan met meer dan 1 springen. De minimumeis springt niet. Zie formule.uitzondering_streefsprong."
+    - "Taak 4 vraagt bereik >= 3 en tijd >= 3. Een vitaal proces met bereik of tijd lager is een invoerfout: de formule weigert het (ValueError) in plaats van er stil een lager niveau van te maken."
+    - "Vervangtijd rekent met de bouwsnelheid van nu, ook met AI. Daardoor is bouwen zelden de bottleneck; gegevens overzetten, koppelingen, testen, toelating en opleiden zijn dat wel."
+    - "De gewichten van de Sovereignty Score zitten nu in bereken.py (sovereignty_score) voor een rekenregel bij de gunning; het gunningsmodel zelf blijft aan de aanbesteding."
+  wijzigingen_v2:           # elk punt komt uit de kritiek in kritiek/
+    - "uitkomst is een profiel per doel met vorm (eis of gunning), niet een getal dat op alle doelen geldt"
+    - "stap 0 scope: geen SEAL voor advies, inhuur en losse hardware"
+    - "U nooit hoger dan de taak; uitwijk verschuift alleen de tijdband"
+    - "contract telt bij elke U en samen met concentratie; geen sprongen van twee niveaus meer"
+    - "ondergrens niet meer op SOV-1; wettelijk minimum als aparte invoer"
+    - "BSN alleen is gegevens 2; motivering en marktverkenning verplicht vanaf niveau 3"
+    - "kalibratie: signaalwoorden met woordgrenzen, alleen tendersoorten binnen scope"
+    - "v2.1: minimumeis alleen op SOV-2/3/4/7 en begrensd op 3; U herschreven tot min(taak, max(bereik, tijd_eff)); ondergrens is een verzwaring van een niveau; scope beheer krijgt SOV-1, scope software krijgt SOV-7"
+  wijzigingen_v3:           # opdracht van de opdrachtgever
+    - "vervangtijd als as en grens op de uitvalimpact (vervallen: uitwijk, contract, concentratie)"
+    - "vitale taak (4) blijft 4 tot de vervangtijd begrenst"
+    - "scope uit drie feitelijke vragen en toegang telt tenzij aantoonbaar uitgesloten"
+    - "wettelijk minimum vraagt een vindplaats en geldt ook bij scope geen"
+    - "SOV-1 is eis vanaf 3"
+    - "eis begint bij niveau 1 (geen sprong van 0 naar 2)"
+    - "bewijs nodig bij toets, zelfverklaring telt niet vanaf niveau 2"
+    - "rekenregel voor de gunning (sovereignty_score)"
+    - "pakketregel per functie (bereken_pakket)"
+    - "gevoeligheidscheck (gevoeligheid)"
+    - "uitvoer bevat invoer, versie, parameters, bewijsplicht en waarschuwingen"
+    - "combinatieregel: zeer gevoelige gegevens met lange vervangtijd geeft streefniveau 4"
+    - "taak 4 vraagt bereik >= 3 en tijd >= 3 (ValueError anders); daarmee verdwijnt de sprong van taak 3 naar taak 4"
+    - "bij scope software of geen telt toegang al vanaf gegevens 1 (was 2)"
+    - "impact is overal min(taak, max(bereik, tijd)); de aparte regel 'taak 4 is altijd 4' is vervallen"
+    - "K is 1 alleen bij vervangtijd 4"
+    - "gevoeligheid() slaat ongeldige buurinvoer over (taak 3 naar 4 met bereik 2) in plaats van te falen"
+
+# ---- Invulhulp: acht vragen in gewone taal (voor wie de formule voor het eerst invult) ----
+# Elke vraag heeft een keuzelijst. Bij twijfel de hoogste kiezen en 'twijfel' noteren.
+invulhulp:
+  vragen:
+    - {factor: bereik,      vraag: "Wie bedient u met deze dienst?", keuze: "enkele collega's | een afdeling | de hele organisatie of de inwoners | meerdere organisaties | heel Nederland"}
+    - {factor: taak,        vraag: "Wat is het ergste dat gebeurt als de dienst een week uitvalt?", keuze: "niets | werk loopt achter | inwoners kunnen niets meer regelen | een wettelijke taak of termijn raakt in gevaar | het staat op de lijst vitale processen"}
+    - {factor: tijd,        vraag: "Na hoeveel tijd zonder deze dienst kunt u een wettelijke taak niet meer uitvoeren of een termijn niet meer halen?", keuze: "binnen 4 uur | binnen een dag | binnen 3 dagen | binnen een week | later. Weet u het niet: kies de snellere."}
+    - {factor: gegevens,    vraag: "Welke gegevens staan erin? Kies de hoogste klasse die erin kan staan.", keuze: "openbaar | intern | persoonsgegevens (ook BSN) | bijzondere of strafrechtelijke | staatsgeheim"}
+    - {factor: scope,       vraag: "Host de leverancier de dienst, of draait die op zijn infrastructuur? ja = cloud", keuze: "ja | nee"}
+    - {factor: scope,       vraag: "Heeft de leverancier toegang tot uw systemen of gegevens, ook op afstand, voor support of via updates en telemetrie? ja = beheer", keuze: "ja | nee"}
+    - {factor: scope,       vraag: "Draait de software bij u zelf en hangt u af van licentie of updates van de leverancier? ja = software", keuze: "ja | nee"}
+    - {factor: vervangtijd, vraag: "Hoe lang duurt het om deze dienst zonder deze leverancier (en zonder zijn groep) weer te laten werken, inclusief gegevens overzetten, koppelingen, testen en opleiden?", keuze: "3 dagen | 2 weken | 3 maanden | een jaar | langer of niet"}
+    - {factor: ondergrens,  vraag: "Valt het systeem onder een van de punten (a), (b) of (c) bij ondergrens hierboven? ja = ondergrens 3", keuze: "ja | nee"}
+    - {factor: wettelijk_minimum, vraag: "Schrijft een wet of rijksbreed beleid een minimumniveau voor? Noteer de vindplaats en datum.", keuze: "nee | ja, met vindplaats"}
+  bio_mapping:   # tweede invoerpad voor wie al een BIO-classificatie, BIA of DPIA heeft; bij twijfel wint de hoogste waarde. Niet getoetst door een beveiligingsdeskundige; alleen een invulhulp.
+    gegevens: "vertrouwelijkheid openbaar of laag = 0 of 1; midden (persoonsgegevens) = 2; hoog (bijzondere of strafrechtelijke gegevens), of DPIA met hoog risico = 3; staatsgeheim = 4"
+    tijd: "maximaal toelaatbare uitvalduur uit de BIA: tot 4 uur = 4, tot een dag = 3, tot 3 dagen = 2, tot een week = 1, langer = 0"
+    velden_bij_dossier: "gemma_functie, bron_register (CMDB-id), cbw_status (essentieel, belangrijk, niet), BIA-nummer als bron van een score"
+    cyberbeveiligingswet: "Een eis uit de Cyberbeveiligingswet gaat als wettelijk_minimum met vindplaats; er is geen apart veld."
+
+# ---- Ijkset: 12 voorbeeldsystemen met scores en uitleg (eigen schatting van het team; NIET onafhankelijk getoetst) ----
+# verwacht_streef en verwacht_eis zijn berekend met bereken.py; test_bereken.py controleert dat ze kloppen.
+# Voor een echte ijking: laat drie externe inkopers dezelfde systemen scoren en meet de overeenstemming (zie validatieplan).
+ijkset:
+  - {naam: "DigiD", taak: 4, bereik: 4, tijd: 4, vervangtijd: 3, gegevens: 2, verwacht_streef: 4, verwacht_eis: 3, uitleg: "vitaal proces, heel Nederland, uit binnen vier uur voelbaar; vervangen duurt tot een jaar; BSN is 2"}
+  - {naam: "Meldkamer regio", taak: 4, bereik: 3, tijd: 4, vervangtijd: 3, gegevens: 2, ondergrens: 3, verwacht_streef: 4, verwacht_eis: 3, uitleg: "112 is vitaal; een regio; direct voelbaar; opsporings- en veiligheidsdomein geeft ondergrens 3"}
+  - {naam: "Zaaksysteem gemeente", taak: 3, bereik: 2, tijd: 2, vervangtijd: 3, gegevens: 2, verwacht_streef: 2, verwacht_eis: 2, uitleg: "wettelijke termijnen lopen binnen dagen af; hele gemeente; veel koppelingen, dus tot een jaar"}
+  - {naam: "Website gemeente", taak: 1, bereik: 2, tijd: 1, vervangtijd: 1, gegevens: 1, verwacht_streef: 1, verwacht_eis: 1, uitleg: "alleen informatie; opnieuw bouwen kan in weken; intern is 1 door de beheeraccounts"}
+  - {naam: "Parkeer-app", taak: 2, bereik: 2, tijd: 2, vervangtijd: 1, gegevens: 2, verwacht_streef: 2, verwacht_eis: 2, uitleg: "inwoners merken het, geen wettelijke termijn; kenteken is een persoonsgegeven; vervangen in weken"}
+  - {naam: "Salaris Rijk", taak: 2, bereik: 4, tijd: 2, vervangtijd: 3, gegevens: 3, verwacht_streef: 4, verwacht_eis: 3, uitleg: "salarisuitbetaling kan een paar dagen wachten; alle Rijksmedewerkers; verzuimgegevens zijn bijzonder; combinatieregel geeft streef 4"}
+  - {naam: "GGD-dossier", taak: 3, bereik: 3, tijd: 2, vervangtijd: 3, gegevens: 3, verwacht_streef: 4, verwacht_eis: 3, uitleg: "wettelijke taak infectiebestrijding; regio; medische gegevens; vervangen duurt tot een jaar"}
+  - {naam: "Kaartviewer open data", taak: 1, bereik: 2, tijd: 1, vervangtijd: 0, gegevens: 0, verwacht_streef: 1, verwacht_eis: 1, uitleg: "alleen openbare kaartlagen; in dagen te vervangen"}
+  - {naam: "Back-updienst gemeente", taak: 1, bereik: 2, tijd: 1, vervangtijd: 2, gegevens: 3, verwacht_streef: 3, verwacht_eis: 3, uitleg: "er valt niets stil, maar de back-up bevat alles inclusief bijzondere gegevens; vervangen in maanden"}
+  - {naam: "Pentest-leverancier met toegang", taak: 1, bereik: 1, tijd: 0, vervangtijd: 0, gegevens: 2, scope: "geen", verwacht_streef: 2, verwacht_eis: 2, uitleg: "scope geen is niet toegestaan zodra de leverancier toegang heeft: gerekend als beheer; elke andere partij neemt het in dagen over"}
+  - {naam: "Operationele technologie waterstaat", taak: 4, bereik: 3, tijd: 4, vervangtijd: 4, gegevens: 1, scope: "software", verwacht_streef: 4, verwacht_eis: 3, uitleg: "sluizen en kunstwerken; software draait bij de opdrachtgever maar met licentie en onderhoud: toegang telt, dus beheer+software; vervangen duurt jaren"}
+  - {naam: "Defensie operationeel", taak: 4, bereik: 4, tijd: 4, vervangtijd: 4, gegevens: 4, verwacht_streef: 4, verwacht_eis: 4, uitleg: "staatsgeheim: eis 4 is toegestaan bij gegevens 4"}
+
+# ---- Verantwoording van een eis vanaf niveau 3 (sjabloon; bereken.py meldt alleen dat het verplicht is) ----
+motivering_sjabloon:
+  vanaf: "eisniveau >= 3"
+  velden:
+    - "welke factor gaf het niveau (taak, bereik, tijd, vervangtijd, gegevens, ondergrens, wettelijk minimum)"
+    - "welke wet of welk beleid, met vindplaats en datum"
+    - "marktverkenning: hoeveel aanbieders tonen dit niveau aantoonbaar (met naam en datum). Leeg veld betekent: NIET GEBRUIKEN ALS EIS"
+    - "overweging proportionaliteit en non-discriminatie; derde landen (GPA, artikel 25, Kolin, IPI) zijn niet in deze formule behandeld en vragen juridisch advies"
+    - "naam en functie van de beoordelaar; de uitkomst is een indicatie, het besluit is van de aanbestedende dienst"
+    - "de gevoeligheid: welke score een niveau hoger of lager het eisniveau verandert (gevoeligheid())"
+  voorbehoud: "Dit sjabloon is een voorstel. Het is niet getoetst door een jurist."
+
+# ---- Validatieplan: een dag, vijf deskundigen (naar het voorstel van de methodoloog) ----
+# De criteria staan vast VOOR de dag. De dag kan de formule weerleggen, niet bewijzen.
+validatieplan:
+  voorbereiding: "Iemand buiten het team maakt 20 casussen zonder formule: 8 tweelingparen (4 paar, gelijk op taak, bereik, tijd, gegevens en vervangtijd, verschillend in blootstelling, bijv. Amerikaanse SaaS tegenover Europese open-sourcestack met eigen sleutels), 4 grensgevallen (meerdere functies, platform onder vitaal proces, gegevens hoog en uitval nul, vitaal met laag bereik) en 8 gewone casussen uit echte aanbestedingen. De 'verwacht'-kolom wordt gemaakt door iemand die de formule niet kent."
+  ochtend: "Vijf deskundigen scoren de 20 casussen onafhankelijk op de factoren; daarna oordelen ze zonder formule het niveau per doel. Meet de overeenstemming per factor (gewogen kappa of ICC)."
+  middag: "Toon de uitkomst van de formule; per doel 'te laag, goed, te hoog'. Red team van 45 minuten: probeer bij 5 casussen het eisniveau een trede te verschuiven met zo min mogelijk gewijzigde velden."
+  weerleggingscriteria:   # vooraf vastgelegd
+    - {nr: W1, criterium: "Het hoofd- of eisniveau verschilt tussen twee deskundigen op dezelfde casus in 25% of meer", betekenis: "betrouwbaarheid onvoldoende (doel: hooguit 15%)"}
+    - {nr: W2, criterium: "Het streefniveau van de formule is gelijk aan de mediaan van de deskundigen in hooguit 13 van de 20 casussen", betekenis: "validiteit niet aangetoond; vanaf 14 van 20 geldt 'ongeveer 70% overeenstemming'"}
+    - {nr: W3, criterium: "In 3 of meer van de 8 tweelingen verschillen deskundigen minstens een niveau terwijl de formule gelijk uitkomt", betekenis: "de formule meet de verkeerde grootheid (alleen gevolgernst, geen blootstelling)"}
+    - {nr: W4, criterium: "De formule ligt in meer dan 60% van de afwijkingen boven de mediaan", betekenis: "autonomy washing in de formule zelf aangetoond"}
+    - {nr: W5, criterium: "Het red team haalt in 50% of meer van de casussen een eisniveau hoger met een ongecontroleerd veld", betekenis: "gaming onvoldoende afgedekt"}
+  voorspelling: "Schrijf de verwachte uitkomst van W1 en W3 op papier voordat de gegevens binnen zijn."
+  status: "niet uitgevoerd"
+  grens: "Vijf deskundigen zijn gecorreleerd en geen waarheid. Het plafond voor overeenstemming met de formule is de overeenstemming tussen de deskundigen onderling."
+
+# ---- Beheer: wie houdt de formule en de parameters actueel ----
+beheer:
+  eigenaar: "een rol bij de opdrachtgever (bijv. functioneel beheerder SEAL-formule); naam in te vullen. Zonder naam is de formule niet in gebruik te nemen."
+  reviewcyclus: "elk kwartaal, en direct na een publicatie van het EC-framework, de CADA, de NCTV-lijst of het Rijkscloudbeleid"
+  parameters:
+    plafond_eis: {waarde: 3, bron: "Gunning EC Cloud III (2026), tweedehands gelezen", geldig_tot: "2027-06-30", bij_verlopen: "uitvoer meldt VERLOPEN (voorstel voor bereken.py); beheerder bevestigt of past aan"}
+    algemeen: "elke parameter heeft waarde, bron-URL, datum van controle, verantwoordelijke en vervaldatum (hooguit 6 maanden). Zonder bevestiging vervalt de parameter."
+  register_vindplaatsen: "de beheerder houdt een register bij van wetten en beleidsstukken die als wettelijk_minimum mogen dienen (vindplaats, datum, niveau). Een vindplaats buiten het register geeft een waarschuwing."
+  frameworkwijziging: "bij een nieuwe frameworkversie (nu 1.2.1) controleert de beheerder doelen, gewichten en scope-tabel; daarna volgt een nieuwe hoofdversie en worden lopende dossiers gemarkeerd als 'oud: v3.0'"
+  wijzigingslog: "elke wijziging van een schaaltekst of regel: datum, wie, waarom, versie"
+  portfolio_alarm: "als meer dan 35% van de uitvragen van een organisatie eisniveau 3 of hoger krijgt (drempel nog te kalibreren), volgt een verplichte herscoring van 20% door een derde. Toon altijd de basisverdeling naast een resultaat."
+  hertoets: "bij elke wijziging van gebruik, hoeveelheid of aard van de gegevens, en minstens jaarlijks bij een lopend contract"
+  dossier: "per classificatie vastleggen: organisatie, uitvraag-id, invuller en reviewer (naam en rol), datum, formuleversie en frameworkversie, alle ruwe antwoorden met een zin uitleg en bron per score, tussenwaarden U, G, K, twijfelmarkeringen, uitkomst van de tweede scorer, en 'afwijking van de tool: ja of nee met reden'. De uitkomst is een indicatie; het besluit is van de aanbestedende dienst."
+  niet_in_formule: "Eisteksten en bewijslijsten per doel en niveau, basiseisen op elk niveau (kill switch, sleutel bij leverancier, eenzijdige wijziging), boetes en een onafhankelijke auditor horen bij het contractenwerk (map contracten/), niet bij de formule."
+
+# ---- Alleen voor de kalibratie op TenderNed (daar staan de factoren niet in) ----
+kalibratie:
+  taak4_minimum: {bereik: 3, tijd: 3}   # bereken.py weigert taak 4 met bereik of tijd onder 3; kalibreer.py trekt die op
+  bereik_uit_soort_organisatie:   # exacte waarde van de kolom 'soort organisatie'; anders standaard
+    exact: {"Rijk": 4, "Provincie": 3, "Waterschap": 3, "Gemeenschappelijke regeling / uitvoeringsorganisatie": 3, "Gemeente": 2}
+    standaard: 2
+  signaalwoorden:           # kleine letters; 'waar' = titel of beide (titel+beschrijving); zetten een ondergrens
+    - {regex: '\bdigi-?d\b|\be-?herkenning\b|\bmijnoverheid\b|\bdigipoort\b', waar: titel, taak_min: 4, tijd_min: 4, bereik_min: 4}
+    - {regex: '\bmeld-? ?kamer\w*|\bc2000\b|\bp2000\b', waar: titel, taak_min: 4, tijd_min: 4, bereik_min: 3}
+    - {regex: '\bscada\b|\bprocesautomatisering\b|\bgemalen\b|\bgemaal\b|\bsluizen\b|\bstormvloedkering\b|\bwaterkering\w*', waar: titel, taak_min: 3, tijd_min: 4}
+    - {regex: '24/7|\bhoge beschikbaarheid\b|\bbedrijfskritisch\w*|\bmissiekritisch\w*', waar: beide, tijd_min: 3}
+    - {regex: '\bbasisregistratie\w*|\bbrp\b|\bbrk\b|\bbag\b|\bbgt\b', waar: titel, taak_min: 3, ondergrens: 3}
+    - {regex: '\bstaatsgeheim\w*|\bgerubriceerd\w*', waar: beide, gegevens_min: 4}
+    - {regex: '\bmedisch\w*|\bpati[eë]nt\w*|\bcli[eë]ntdossier\w*|\bjeugdhulp\b|\bstrafrecht\w*|\bepd\b|\bzorgdossier\w*|\bwmo-?administratie\b', waar: titel, gegevens_min: 3}
+  # per tendersoort: [taak, tijd, vervangtijd, gegevens, scope]; bereik komt uit de organisatie
+  # vervangtijd per soort: reken met de bouwsnelheid van nu; de tijd zit in gegevens overzetten, koppelingen, testen, toelating en opleiden
+  per_tendersoort:
+    ict-saas:           [2, 2, 3, 2, cloud]     # pakket met eigen data en koppelingen: overzetten en opleiden duurt maanden tot een jaar
+    ict-iaas:           [3, 3, 3, 2, cloud]     # workloads verhuizen en opnieuw testen: tot een jaar
+    ict-m365:           [2, 3, 3, 2, cloud]     # mail, identiteit en bestanden van de hele organisatie overzetten: tot een jaar
+    ict-zaak:           [3, 2, 3, 2, cloud]     # veel koppelingen en processen, medewerkers opleiden: tot een jaar
+    ict-dms:            [2, 1, 3, 2, cloud]     # archiefdata en e-depot migreren met behoud van authenticiteit: tot een jaar
+    ict-burgerzaken:    [3, 3, 3, 2, cloud]     # BRP-koppelingen, toelating en opleiden: tot een jaar
+    ict-bi:             [1, 1, 2, 2, cloud]     # rapporten en datamodellen opnieuw opbouwen: maanden
+    ict-iam:            [3, 3, 3, 2, cloud]     # alle applicaties aan een nieuwe inlog koppelen: tot een jaar
+    ict-soc:            [3, 3, 2, 2, beheer]    # logbronnen opnieuw aansluiten en regels afstellen: maanden
+    ict-pentest:        [1, 0, 0, 2, geen]      # elke andere partij kan het in dagen overnemen
+    ict-integratie:     [3, 3, 3, 2, cloud]     # alle koppelingen opnieuw bouwen en testen: tot een jaar
+    ict-ai:             [1, 1, 1, 2, cloud]     # model of dienst wisselen kan in weken
+    ict-werkplek:       [2, 2, 2, 1, geen]      # uitrol van apparaten en beheer: maanden
+    ict-contact:        [2, 3, 2, 2, cloud]     # telefonie en routering omzetten: maanden
+    ict-web:            [1, 1, 1, 1, cloud]     # website opnieuw bouwen of verhuizen: weken
+    ict-maatwerk:       [2, 1, 2, 2, software]  # broncode is er, maar kennis en testen kosten maanden
+    ict-beheer:         [2, 2, 2, 2, beheer]    # beheer overdragen aan een andere partij: maanden
+    ict-datacenter:     [3, 4, 4, 2, cloud]     # fysieke verhuizing van alles: langer dan een jaar
+    ict-netwerk:        [3, 3, 3, 1, beheer]    # WAN en locaties omleggen: tot een jaar
+    ict-gis:            [1, 1, 1, 0, cloud]     # open data, opnieuw opzetten in weken
+    ict-iot:            [1, 1, 2, 1, cloud]     # sensoren en platform omzetten: maanden
+    ict-tenderplatform: [1, 1, 1, 2, cloud]     # platform wisselen kan in weken
+    fac-print:          [1, 1, 1, 2, geen]
+    inh-ict:            [1, 0, 0, 2, geen]      # personen wisselen binnen dagen
+    vei-camera:         [2, 2, 2, 3, cloud]     # camera's en opslag omzetten: maanden
+    vei-crisis:         [3, 4, 3, 2, cloud]     # meldkamer: toelating, koppelingen en opleiden: tot een jaar
+    vei-anpr:           [2, 1, 2, 3, cloud]     # koppeling met camera's en politie: maanden
+    prov-gis:           [1, 1, 1, 0, cloud]
+    ws-scada:           [3, 4, 4, 1, software]  # operationele technologie: jaren, certificering en storingsvrij
+    rijk-pdirekt:       [2, 2, 3, 3, cloud]     # salarissen en personeelsdata: tot een jaar
+    rijk-reisdocumenten: [3, 2, 4, 3, cloud]    # productie, beveiligde keten, toelating: langer dan een jaar
+    rijk-defensie:      [4, 4, 4, 4, cloud]     # operationele systemen: jaren
+    rijk-gerubriceerd:  [3, 2, 4, 4, cloud]     # accreditatie van gerubriceerde systemen: jaren
+    rijk-justitie:      [3, 3, 3, 3, cloud]     # keten met veel koppelingen: tot een jaar
+    rijk-belasting:     [3, 3, 4, 3, cloud]     # zeer groot, vele koppelingen en wetgeving: langer dan een jaar
+    rijk-uitkeringen:   [3, 3, 4, 3, cloud]     # idem
+    rijk-logius:        [4, 4, 3, 2, cloud]     # landelijke voorziening: tot een jaar
+    rijk-douane:        [3, 3, 3, 2, cloud]
+    rijk-vreemdelingen: [3, 2, 3, 3, cloud]
+    rijk-statistiek:    [1, 1, 1, 2, cloud]
+    rijk-subsidies:     [2, 1, 2, 2, cloud]
+    rijk-diplomatie:    [3, 3, 4, 4, cloud]     # accreditatie en gerubriceerd: jaren
+    rijk-inlichtingen:  [4, 4, 4, 4, cloud]
+    rijk-rws-ot:        [4, 4, 4, 1, software] # operationele technologie waterstaat: jaren
+    rijk-kamerstukken:  [2, 2, 2, 3, cloud]
+    rijk-rijksmail:     [2, 3, 3, 3, cloud]     # alle postbussen overzetten: tot een jaar
+    rijk-onderwijs:     [3, 2, 3, 2, cloud]
+  ondergrens_per_tendersoort: [ict-burgerzaken, vei-camera, vei-crisis, vei-anpr, rijk-justitie, rijk-defensie, rijk-inlichtingen, rijk-reisdocumenten]
+  eerdere_inschatting:      # niveau in de bestandsnaam van contracten/per-tendersoort/*.docx; eigen eerdere schatting, GEEN waarheid
+    bron: "/mnt/project-files/contracten/per-tendersoort/"
+
+# ---- Voorbeelden die de test moet halen ----
+# verwacht_streef en verwacht_eis zijn berekend met bereken.py (null = geen SEAL-uitkomst).
+# niet genoemde invoer is 0; scope is cloud tenzij genoemd; toegang_uitgesloten is onwaar tenzij genoemd
+voorbeelden:
+  - {naam: "DigiD valt uit", taak: 4, bereik: 4, tijd: 4, vervangtijd: 3, gegevens: 2, verwacht_streef: 4, verwacht_eis: 3}
+  - {naam: "Zaaksysteem gemeente", taak: 3, bereik: 2, tijd: 2, vervangtijd: 3, gegevens: 2, verwacht_streef: 2, verwacht_eis: 2}
+  - {naam: "Zaaksysteem gemeente, niet te vervangen", taak: 3, bereik: 2, tijd: 2, vervangtijd: 4, gegevens: 2, verwacht_streef: 3, verwacht_eis: 3}
+  - {naam: "Burgerzaken gemeente (BRP)", taak: 3, bereik: 2, tijd: 3, vervangtijd: 3, gegevens: 2, ondergrens: 3, verwacht_streef: 3, verwacht_eis: 3}
+  - {naam: "Website gemeente", taak: 1, bereik: 2, tijd: 1, vervangtijd: 1, gegevens: 1, verwacht_streef: 1, verwacht_eis: 1}
+  - {naam: "Parkeer-app", taak: 2, bereik: 2, tijd: 2, vervangtijd: 1, gegevens: 2, verwacht_streef: 2, verwacht_eis: 2}
+  - {naam: "GGD-dossier", taak: 3, bereik: 3, tijd: 2, vervangtijd: 3, gegevens: 3, verwacht_streef: 4, verwacht_eis: 3}
+  - {naam: "Meldkamer, in drie dagen vervangbaar", taak: 4, bereik: 3, tijd: 4, vervangtijd: 0, gegevens: 2, verwacht_streef: 2, verwacht_eis: 2}
+  - {naam: "Defensie", taak: 4, bereik: 4, tijd: 4, vervangtijd: 4, gegevens: 4, verwacht_streef: 4, verwacht_eis: 4}
+  - {naam: "Staatsgeheim, software, toegang niet uitgesloten", taak: 3, bereik: 2, tijd: 2, vervangtijd: 2, gegevens: 4, scope: "software", verwacht_streef: 4, verwacht_eis: 4}
+  - {naam: "Inhuur programmeurs, toegang uitgesloten", taak: 1, bereik: 1, tijd: 0, vervangtijd: 0, gegevens: 2, scope: "geen", toegang_uitgesloten: true, verwacht_streef: null, verwacht_eis: null}
+  - {naam: "Hosting 126 applicaties", taak: 3, bereik: 2, tijd: 2, vervangtijd: 4, gegevens: 3, verwacht_streef: 4, verwacht_eis: 3}
+  - {naam: "Kaartviewer open data", taak: 1, bereik: 2, tijd: 1, vervangtijd: 0, gegevens: 0, verwacht_streef: 1, verwacht_eis: 1}
+  - {naam: "Uitval maakt niet uit", taak: 0, bereik: 1, tijd: 0, vervangtijd: 0, gegevens: 0, verwacht_streef: 0, verwacht_eis: 0}
+  - {naam: "Wettelijk minimum 3", taak: 1, bereik: 1, tijd: 1, vervangtijd: 1, gegevens: 1, wettelijk_minimum: 3, wettelijk_bron: "Wet X, artikel Y (voorbeeld)", verwacht_streef: 3, verwacht_eis: 3}
+  - {naam: "Applicatiebeheer zonder hosting", taak: 2, bereik: 2, tijd: 2, vervangtijd: 2, gegevens: 2, scope: "beheer", verwacht_streef: 2, verwacht_eis: 2}
+  - {naam: "Lage impact, medische gegevens", taak: 1, bereik: 1, tijd: 1, vervangtijd: 1, gegevens: 3, verwacht_streef: 3, verwacht_eis: 3}
+  - {naam: "Wettelijk minimum 3 bij scope geen", taak: 1, bereik: 1, tijd: 1, vervangtijd: 1, gegevens: 0, scope: "geen", wettelijk_minimum: 3, wettelijk_bron: "Wet X, artikel Y (voorbeeld)", verwacht_streef: 3, verwacht_eis: 3}

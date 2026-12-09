@@ -17851,13 +17851,15 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     opties = opties || {};
     var rijen = exportRijen(r, opties).filter(function (x) { return x.id !== 'ONDERBOUWING'; });
     var ond = String(opties.onderbouwing == null ? '' : opties.onderbouwing).trim();
-    return JSON.stringify({
+    var uit = {
       niveau: r && r.niveau != null ? r.niveau : null,
       voorstel: opties.voorstel == null ? null : opties.voorstel,
       onderbouwing: ond,
       aantallen: { gekozen: ((r && r.gekozen) || []).length, afvallers: ((r && r.afvallers) || []).length },
       eisen: rijen
-    }, null, 2);
+    };
+    if (opties.formule) uit.formule = opties.formule;
+    return JSON.stringify(uit, null, 2);
   }
 
   // SVB-maatregelen op een niveau (cumulatief: 28 op SEAL-2, 72 op SEAL-3, 113 op SEAL-4), uitgesplitst per bestemming.
@@ -17874,6 +17876,411 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
 
   CS.selectie = { exportRijen: exportRijen, exportCsv: exportCsv, exportJson: exportJson, svbPerBestemming: svbPerBestemming, selecteer: selecteer, niveauVan: niveauVan, svbIds: svbIds, svbAantal: svbAantal, PROFIEL: PROFIEL,
     scopes: function () { return regels().selectie.scopes; }, omvangKlassen: function () { return regels().selectie.omvang_klassen; } };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+// Gegenereerd door tools/maak_sealformule.py uit seal-formule/seal-formule.yaml. Niet met de hand wijzigen.
+(function (root) {
+  var CS = root.CS = root.CS || {};
+  CS.sealformuleRegels = {"versie":"3.0","bron":{"framework":"Europese Commissie, Cloud Sovereignty Framework v1.2.1 (okt. 2025)","uit_framework":["SEAL-0..4 en hun omschrijving (par. 3)","acht doelen SOV-1..SOV-8 en bijdragende factoren (par. 2 en 4)","de aanbesteding stelt PER DOEL een minimum-SEAL; een inschrijving moet dat op elk doel halen (par. 1 en 4)","daarnaast een Sovereignty Score als gunningscriterium, gewogen per doel (par. 5)","het framework gaat over clouddiensten (par. 1)"],"eigen_aanname":["de schalen taak, bereik, tijd, vervangtijd, gegevens","de samenvoeging tot U en de grens door de vervangtijd","welke factor welk doel drijft, en welke doelen eis of gunningscriterium zijn","de combinatieregel, de staatsgeheim-regel en de pakketregel","de standaardwaarden per tendersoort en de signaalwoorden (alleen kalibratie)","dat SOV-1 een eis is vanaf 3 en SOV-5, SOV-6 en SOV-8 gunning zijn, en dat SOV-8 constant 0 blijft (duurzaamheid loopt niet via kritikaliteit)","dat SOV-5 niet alleen hardware dekt maar ook herkomst van firmware, software en updates; de formule rekent alleen met U-1 omdat een volledige EU-keten onrealistisch is"]},"vragen":[{"factor":"bereik","vraag":"Wie bedient u met deze dienst?","keuzelijst":"enkele collega's | een afdeling | de hele organisatie of de inwoners | meerdere organisaties | heel Nederland","opties":[{"waarde":0,"label":"enkele collega's","toelichting":"een of enkele medewerkers","voorbeeld":"een testomgeving"},{"waarde":1,"label":"een afdeling","toelichting":"een afdeling of team","voorbeeld":"de afdeling vergunningen"},{"waarde":2,"label":"de hele organisatie of de inwoners","toelichting":"de hele eigen organisatie, of de inwoners en bedrijven van een gemeente, provincie of waterschap","voorbeeld":"alle medewerkers van een gemeente, of alle inwoners van een gemeente"},{"waarde":3,"label":"meerdere organisaties","toelichting":"meerdere organisaties die samen een taak uitvoeren (regio, gemeenschappelijke regeling, keten)","voorbeeld":"een veiligheidsregio, een samenwerkingsverband van gemeenten"},{"waarde":4,"label":"heel Nederland","toelichting":"heel Nederland (alle inwoners of alle overheden)","voorbeeld":"BRP-bevraging, DigiD"}],"id":"bereik"},{"factor":"taak","vraag":"Wat is het ergste dat gebeurt als de dienst een week uitvalt?","keuzelijst":"niets | werk loopt achter | inwoners kunnen niets meer regelen | een wettelijke taak of termijn raakt in gevaar | het staat op de lijst vitale processen","opties":[{"waarde":0,"label":"niets","toelichting":"niets van belang; comfort","voorbeeld":"kantine-app"},{"waarde":1,"label":"werk loopt achter","toelichting":"ondersteunend werk loopt vertraging op","voorbeeld":"interne rapportage, website met alleen informatie"},{"waarde":2,"label":"inwoners kunnen niets meer regelen","toelichting":"inwoners, bedrijven of medewerkers merken de storing, maar de wettelijke taak gaat met een omweg door en er komt geen wettelijke termijn in gevaar","voorbeeld":"parkeervergunningen, afvalkalender met afspraak"},{"waarde":3,"label":"een wettelijke taak of termijn raakt in gevaar","toelichting":"een wettelijke taak kan ook met een omweg niet worden uitgevoerd, of een wettelijke termijn wordt overschreden (denk aan 8 weken Wabo of 6 weken bezwaar). Een back-up of ondersteunend systeem scoort op de dienst waar het voor dient.","voorbeeld":"zaaksysteem met wettelijke termijnen, uitkeringsadministratie"},{"waarde":4,"label":"het staat op de lijst vitale processen","toelichting":"alleen als de dienst op de gepubliceerde lijst van vitale processen (NCTV) staat, of het ministerie van uw taak dat schriftelijk heeft bevestigd. Anders hooguit 3, ook als andere overheden afhankelijk zijn: schrijf dat dan bij ketenafhankelijkheid. Vraagt bereik 3 of hoger en tijd 3 of hoger.","voorbeeld":"112 en meldkamers, DigiD"}],"id":"taak"},{"factor":"tijd","vraag":"Na hoeveel tijd zonder deze dienst kunt u een wettelijke taak niet meer uitvoeren of een termijn niet meer halen?","keuzelijst":"binnen 4 uur | binnen een dag | binnen 3 dagen | binnen een week | later. Weet u het niet: kies de snellere.","opties":[{"waarde":4,"label":"binnen 4 uur","toelichting":"hooguit vier uur (24/7)","voorbeeld":null},{"waarde":3,"label":"binnen een dag","toelichting":"tot een dag","voorbeeld":null},{"waarde":2,"label":"binnen 3 dagen","toelichting":"tot drie dagen","voorbeeld":null},{"waarde":1,"label":"binnen een week","toelichting":"tot een week","voorbeeld":null},{"waarde":0,"label":"later. Weet u het niet: kies de snellere.","toelichting":"langer dan een week","voorbeeld":null}],"id":"tijd"},{"factor":"gegevens","vraag":"Welke gegevens staan erin? Kies de hoogste klasse die erin kan staan.","keuzelijst":"openbaar | intern | persoonsgegevens (ook BSN) | bijzondere of strafrechtelijke | staatsgeheim","opties":[{"waarde":0,"label":"openbaar","toelichting":"niets; openbaar","voorbeeld":"open data, kaartlagen"},{"waarde":1,"label":"intern","toelichting":"intern: geen persoonsgegevens, of alleen naam, e-mail en inloggegevens van eigen medewerkers","voorbeeld":"interne notulen zonder persoonsgegevens"},{"waarde":2,"label":"persoonsgegevens (ook BSN)","toelichting":"schade voor personen; persoonsgegevens van inwoners, klanten of derden, ook BSN; of bedrijfsvertrouwelijk","voorbeeld":"zaakdossiers, vergunningen, kentekens bij parkeren"},{"waarde":3,"label":"bijzondere of strafrechtelijke","toelichting":"ernstige schade of chantage; bijzondere (art. 9 AVG) of strafrechtelijke (art. 10 AVG) gegevens, ook verzuim- of gezondheidsgegevens in HR, of Departementaal Vertrouwelijk","voorbeeld":"GGD- en jeugdhulpdossiers, politieregistraties, verzuimregistratie"},{"waarde":4,"label":"staatsgeheim","toelichting":"gevaar voor de staatsveiligheid; staatsgeheim. Vraagt een rubriceringsbesluit (nummer noteren).","voorbeeld":"gerubriceerde Defensiestukken"}],"id":"gegevens"},{"factor":"scope","vraag":"Host de leverancier de dienst, of draait die op zijn infrastructuur? ja = cloud","keuzelijst":"ja | nee","opties":[{"waarde":true,"label":"ja","toelichting":"","voorbeeld":null},{"waarde":false,"label":"nee","toelichting":"","voorbeeld":null}],"id":"host","bron_vraag":"Host de leverancier de dienst, of levert hij de dienst die op zijn infrastructuur draait, ook via een onderaannemer of groepsmaatschappij, ook voor back-ups? (ja = cloud)"},{"factor":"scope","vraag":"Heeft de leverancier toegang tot uw systemen of gegevens, ook op afstand, voor support of via updates en telemetrie? ja = beheer","keuzelijst":"ja | nee","opties":[{"waarde":true,"label":"ja","toelichting":"","voorbeeld":null},{"waarde":false,"label":"nee","toelichting":"","voorbeeld":null}],"id":"toegang","bron_vraag":"Heeft de leverancier toegang tot de systemen of gegevens van de opdrachtgever, ook op afstand of voor support? (beheer)"},{"factor":"scope","vraag":"Draait de software bij u zelf en hangt u af van licentie of updates van de leverancier? ja = software","keuzelijst":"ja | nee","opties":[{"waarde":true,"label":"ja","toelichting":"","voorbeeld":null},{"waarde":false,"label":"nee","toelichting":"","voorbeeld":null}],"id":"licentie","bron_vraag":"Draait de opdrachtgever software van de leverancier zelf en hangt hij af van licentie of updates? (software)"},{"factor":"vervangtijd","vraag":"Hoe lang duurt het om deze dienst zonder deze leverancier (en zonder zijn groep) weer te laten werken, inclusief gegevens overzetten, koppelingen, testen en opleiden?","keuzelijst":"3 dagen | 2 weken | 3 maanden | een jaar | langer of niet","opties":[{"waarde":0,"label":"3 dagen","toelichting":"binnen drie dagen","voorbeeld":null},{"waarde":1,"label":"2 weken","toelichting":"binnen twee weken","voorbeeld":null},{"waarde":2,"label":"3 maanden","toelichting":"binnen drie maanden","voorbeeld":null},{"waarde":3,"label":"een jaar","toelichting":"binnen een jaar","voorbeeld":null},{"waarde":4,"label":"langer of niet","toelichting":"langer dan een jaar of niet","voorbeeld":null}],"id":"vervangtijd"},{"factor":"ondergrens","vraag":"Valt het systeem onder een van de punten (a), (b) of (c) bij ondergrens hierboven? ja = ondergrens 3","keuzelijst":"ja | nee","opties":[{"waarde":3,"label":"ja","toelichting":"(a) systeem van politie, OM, DJI, reclassering, defensie, inlichtingendiensten, brandweer, GHOR of meldkamer; (b) systeem voor handhaving door BOA's of toezichthouders waarmee strafbare feiten worden vastgelegd; (c) brongegevens van een basisregistratie waarvan u bronhouder bent (BRP, BRK, BAG, BGT, WOZ, HR, BRT, BRO, BRV, BRI), ook elke kopie, replica, afgeleide of cache. Forensische geneeskunde en vreemdelingenbewaring tellen mee. Parkeervergunningen, vergunningverlening en burgerzaken-formulieren zonder opsporing: nee. De aanbestedende dienst bepaalt de classificatie; opmerkingen van inschrijvers zijn niet bindend.","voorbeeld":null},{"waarde":0,"label":"nee","toelichting":"geen","voorbeeld":null}],"id":"ondergrens"},{"factor":"wettelijk_minimum","vraag":"Schrijft een wet of rijksbreed beleid een minimumniveau voor? Noteer de vindplaats en datum.","keuzelijst":"nee | ja, met vindplaats","opties":[{"waarde":0,"label":"nee","toelichting":"","voorbeeld":null},{"waarde":1,"label":"ja, met vindplaats","toelichting":"wettelijke minimumeisen en rijksbreed beleid (met vindplaats en datum) blijven de ondergrens; de formule mag er nooit onder komen. Zonder wettelijk_bron geeft bereken.py een ValueError. Het minimum geldt ook bij scope geen (dan gerekend als beheer, met waarschuwing). Een voorstel voor een wet (zoals CADA) is geen wet: gebruik daarvoor de ondergrens of de open_keuze.","voorbeeld":null}],"id":"wettelijk_minimum"}],"toegang_uitgesloten":{"vraag":"waar of onwaar; alleen waar met bewijs (architectuur en contractueel verbod). Telt alleen bij scope software of geen met gegevens >= 1.","opties":[{"waarde":true,"label":"ja"},{"waarde":false,"label":"nee"}]},"wettelijk_minimum":{"uitleg":"wettelijke minimumeisen en rijksbreed beleid (met vindplaats en datum) blijven de ondergrens; de formule mag er nooit onder komen. Zonder wettelijk_bron geeft bereken.py een ValueError. Het minimum geldt ook bij scope geen (dan gerekend als beheer, met waarschuwing). Een voorstel voor een wet (zoals CADA) is geen wet: gebruik daarvoor de ondergrens of de open_keuze."},"scope_uitkomst":"host ja = cloud; anders toegang ja en licentie ja = beheer+software; alleen toegang = beheer; alleen licentie = software; geen van drie = geen","scope":{"cloud":{"omschrijving":"leverancier host of levert de dienst (SaaS, IaaS/PaaS, hosting, datacenter)","doelen":["SOV-1","SOV-2","SOV-3","SOV-4","SOV-5","SOV-6","SOV-7","SOV-8"],"toegang":"ja"},"beheer":{"omschrijving":"leverancier beheert en heeft toegang, maar host niet zelf","doelen":["SOV-1","SOV-2","SOV-3","SOV-4","SOV-7"],"toegang":"ja"},"software":{"omschrijving":"software die de opdrachtgever zelf draait; afhankelijk van licentie en updates","doelen":["SOV-1","SOV-2","SOV-4","SOV-5","SOV-6","SOV-7"],"toegang":"nee"},"beheer+software":{"omschrijving":"beheer met toegang en ook software van de leverancier","doelen":["SOV-1","SOV-2","SOV-3","SOV-4","SOV-5","SOV-6","SOV-7"],"toegang":"ja"},"geen":{"omschrijving":"advies, inhuur, losse hardware, drukwerk: geen dienst waar het framework over gaat","doelen":[],"toegang":"nee"}},"toegang_regel":"Bij scope software of geen en gegevens >= 1 telt toegang tenzij toegang_uitgesloten is aangetoond (architectuur en contractueel verbod). Zonder bewijs wordt software gerekend als beheer+software en geen als beheer. Bij gegevens 0 (openbaar) verandert de scope niet.","invulregel":["Vervangtijd: reken met de bouwsnelheid van nu, ook met AI. De tijd zit meestal in gegevens overzetten, koppelingen, testen, toelating en opleiden, niet in programmeren.","Bij meerdere functies onder een contract geldt de vervangtijd van het geheel. Per functie rekenen en het hoogste per doel nemen kan met bereken_pakket.","Elke score krijgt een zin uitleg van de invuller; bij een groot orgaan scoren meerdere mensen onafhankelijk en daarna volgt consensus (zie gevoeligheid).","Wie vervangtijd 0 of 1 invult, onderbouwt dat met een exitplan of migratieschatting (de uitvoer meldt dit onder bewijsplicht).","Vervangtijd telt zonder deze leverancier en zonder zijn groep: een tweede regio of een product van dezelfde leverancier of groepsmaatschappij is geen vervanging.","Scoor nooit alleen de zwaarste functie met de zwaarste waarde per factor (dat geeft fantoomniveaus). Reken per functie en neem per doel het hoogste (bereken_pakket).","Erfregel: draagt de dienst een proces dat zonder de dienst stilvalt (bijv. inlog of DNS onder een vitaal proces), neem dan de taak van dat proces over.","Anti-splitsing: percelen of losse contracten bij dezelfde leverancier of hetzelfde concern tellen voor vervangtijd als een geheel. Splitsen mag niet tot een lager niveau leiden dan voor de samengestelde opdracht.","Een perceel dat technisch gekoppeld is aan een functie met niveau n krijgt minstens n op SOV-2, SOV-3, SOV-4 en SOV-7.","De classificatie volgt het feitelijke gebruik en de aard van de gegevens, niet de titel of omschrijving van de uitvraag. De kalibratie op tendersoort is een startwaarde, geen eindoordeel.","Gegevens 4 en wettelijk_minimum 4 vragen een rubriceringsbesluit of vindplaats, en een tweede ondertekenaar.","Gebruiksdrift: komt er later een zwaardere gegevensklasse in de dienst (bijv. bijzondere persoonsgegevens in een AI-dienst), dan volgt een nieuwe classificatie. De leverancier meldt afwijkend gebruik schriftelijk.","Weet u een score niet: kies de hoogste, markeer 'twijfel' en laat de tweede persoon die score beoordelen."],"parameters":{"plafond_eis":3,"plafond_bron":"Gunning EC Cloud III (2026): geen aanbieder op SEAL-4; persbericht Europese Commissie, tweedehands gelezen","plafond_geldig_tot":"2027-06-30"},"gewichten_score":{"SOV-1":15,"SOV-2":10,"SOV-3":10,"SOV-4":15,"SOV-5":20,"SOV-6":15,"SOV-7":10,"SOV-8":5},"geldt_voor":"De eis geldt voor de hele dienst zoals die aan de opdrachtgever wordt geleverd: elke onderliggende dienst, elke regio en tenant, elke onderaannemer en elke groepsmaatschappij van de leverancier.","motivering":"bij eisniveau >= 3 is een schriftelijke motivering (welke factor, welke bron) en een marktverkenning verplicht voordat het als eis wordt gesteld","status":"Europese Commissie, Cloud Sovereignty Framework v1.2.1 (okt. 2025)"};
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+// SEAL-formule versie 3: getrouwe, pure overzetting van seal-formule/bereken.py (functies scope_van en bereken).
+// Geen taalmodel, geen eval, geen DOM. Zelfde invoer, zelfde uitvoer; tests/test_sealformule.js vergelijkt met bereken.py.
+// Concept, indicatief; niet getoetst door inkoopdeskundige of jurist; geen juridisch advies.
+(function (root) {
+  var CS = root.CS = root.CS || {};
+
+  var VERSIE = '3.0';
+  var DOELEN = ['SOV-1', 'SOV-2', 'SOV-3', 'SOV-4', 'SOV-5', 'SOV-6', 'SOV-7', 'SOV-8'];
+  var SCOPE = {
+    'cloud': DOELEN,
+    'beheer': ['SOV-1', 'SOV-2', 'SOV-3', 'SOV-4', 'SOV-7'],
+    'software': ['SOV-1', 'SOV-2', 'SOV-4', 'SOV-5', 'SOV-6', 'SOV-7'],
+    'beheer+software': ['SOV-1', 'SOV-2', 'SOV-3', 'SOV-4', 'SOV-5', 'SOV-6', 'SOV-7'],
+    'geen': []
+  };
+  var MET_TOEGANG = ['cloud', 'beheer', 'beheer+software'];
+  var EIS_DOELEN = ['SOV-2', 'SOV-3', 'SOV-4', 'SOV-7'];
+  var GEWICHT = { 'SOV-1': 15, 'SOV-2': 10, 'SOV-3': 10, 'SOV-4': 15, 'SOV-5': 20, 'SOV-6': 15, 'SOV-7': 10, 'SOV-8': 5 };
+  var PARAMETERS = {
+    plafond_eis: 3,
+    plafond_bron: 'Gunning EC Cloud III (2026): geen aanbieder op SEAL-4; persbericht Europese Commissie, tweedehands gelezen',
+    plafond_geldig_tot: '2027-06-30'
+  };
+  var GELDT_VOOR = 'De eis geldt voor de hele dienst zoals die aan de opdrachtgever wordt geleverd: elke onderliggende dienst, ' +
+    'elke regio en tenant, elke onderaannemer en elke groepsmaatschappij van de leverancier.';
+
+  function inLijst(lijst, w) { return lijst.indexOf(w) >= 0; }
+  // Python repr van een JSON-waarde, voor gelijke foutmeldingen.
+  function pyRepr(w) {
+    if (w === null || w === undefined) return 'None';
+    if (w === true) return 'True';
+    if (w === false) return 'False';
+    if (typeof w === 'string') return "'" + w + "'";
+    return String(w);
+  }
+  function pyLijst(l) { return '[' + l.map(pyRepr).join(', ') + ']'; }
+  function controle(naam, waarde, toegestaan) {
+    if (typeof waarde !== 'number' || !isFinite(waarde) || Math.floor(waarde) !== waarde || !inLijst(toegestaan, waarde)) {
+      throw new Error(naam + ' moet een van ' + pyLijst(toegestaan) + ' zijn, kreeg ' + pyRepr(waarde));
+    }
+  }
+  function max(a) { return Math.max.apply(null, a); }
+  function pyStr(w) { return w === null || w === undefined ? 'None' : String(w); }
+  // Python: str(x).strip() is leeg
+  function leeg(w) { return pyStr(w).replace(/^\s+|\s+$/g, '') === ''; }
+
+  function scopeVan(host, toegang, licentie) {
+    if (host) return 'cloud';
+    if (toegang && licentie) return 'beheer+software';
+    if (toegang) return 'beheer';
+    if (licentie) return 'software';
+    return 'geen';
+  }
+
+  // inv: { taak, bereik, tijd, vervangtijd, gegevens=0, ondergrens=0, wettelijk_minimum=0, wettelijk_bron='', scope='cloud', toegang_uitgesloten=false }
+  function bereken(inv) {
+    inv = inv || {};
+    function of(k, d) { return inv[k] === undefined ? d : inv[k]; }
+    var taak = inv.taak, bereik = inv.bereik, tijd = inv.tijd, vervangtijd = inv.vervangtijd;
+    var gegevens = of('gegevens', 0), ondergrens = of('ondergrens', 0), wettelijk_minimum = of('wettelijk_minimum', 0);
+    var wettelijk_bron = of('wettelijk_bron', ''), scope = of('scope', 'cloud'), toegang_uitgesloten = of('toegang_uitgesloten', false);
+    var r5 = [0, 1, 2, 3, 4];
+    [['taak', taak, r5], ['bereik', bereik, r5], ['tijd', tijd, r5], ['vervangtijd', vervangtijd, r5], ['gegevens', gegevens, r5],
+      ['ondergrens', ondergrens, [0, 3]], ['wettelijk_minimum', wettelijk_minimum, r5]].forEach(function (x) { controle(x[0], x[1], x[2]); });
+    if (!Object.prototype.hasOwnProperty.call(SCOPE, scope)) {
+      throw new Error('scope moet een van ' + pyLijst(Object.keys(SCOPE)) + ' zijn, kreeg ' + pyRepr(scope));
+    }
+    if (taak === 4 && (bereik < 3 || tijd < 3)) {
+      throw new Error('taak 4 (vitaal proces) vraagt bereik >= 3 en tijd >= 3: een vitaal proces is per definitie ' +
+        'breed en snel voelbaar. Controleer de scores.');
+    }
+    if (wettelijk_minimum && leeg(wettelijk_bron)) {
+      throw new Error('wettelijk_minimum vraagt een vindplaats in wettelijk_bron');
+    }
+    var invoer = { taak: taak, bereik: bereik, tijd: tijd, vervangtijd: vervangtijd, gegevens: gegevens,
+      ondergrens: ondergrens, wettelijk_minimum: wettelijk_minimum, wettelijk_bron: wettelijk_bron,
+      scope: scope, toegang_uitgesloten: !!toegang_uitgesloten };
+    var waarschuwingen = [], bewijsplicht = [];
+
+    var scope_eff = scope;
+    if ((scope === 'software' || scope === 'geen') && gegevens >= 1) {
+      if (toegang_uitgesloten) {
+        bewijsplicht.push('Leverancier heeft geen toegang tot de gegevens, ook niet op afstand of voor support: ' +
+          'aantonen met architectuur en een contractueel verbod.');
+      } else {
+        scope_eff = scope === 'software' ? 'beheer+software' : 'beheer';
+        waarschuwingen.push("Scope '" + scope + "' met gegevens " + gegevens + ': toegang is niet aantoonbaar uitgesloten, ' +
+          "dus gerekend als '" + scope_eff + "'.");
+      }
+    }
+    if (scope_eff === 'geen' && wettelijk_minimum) {
+      scope_eff = 'beheer';
+      waarschuwingen.push("Scope 'geen' met een wettelijk minimum: het minimum blijft gelden; gerekend als 'beheer'.");
+    }
+
+    var impact = Math.min(taak, Math.max(bereik, tijd));
+    var grens = Math.min(4, vervangtijd + 1 + (tijd >= 3 ? 1 : 0));
+    var U = Math.min(impact, grens);
+    var G = inLijst(MET_TOEGANG, scope_eff) ? gegevens : 0;
+    var K = vervangtijd === 4 ? 1 : 0;
+    if (U < impact) {
+      bewijsplicht.push('Vervangtijd ' + vervangtijd + ' verlaagt de uitvalimpact van ' + impact + ' naar ' + U + ': ' +
+        'onderbouwen met een exitplan of migratieschatting.');
+    }
+
+    var d = {}, r = {};
+    d['SOV-1'] = U;
+    r['SOV-1'] = 'gelijk aan uitvalimpact U=' + U;
+    d['SOV-2'] = Math.max(U, G);
+    r['SOV-2'] = 'hoogste van uitvalimpact U=' + U + ' en gegevens G=' + G;
+    d['SOV-3'] = Math.max(G, U - 1);
+    r['SOV-3'] = 'hoogste van gegevens G=' + G + ' en U-1=' + (U - 1);
+    d['SOV-4'] = U === 4 ? 4 : Math.min(3, U + K);
+    r['SOV-4'] = U === 4 ? 'U is 4' : 'min(3, U+K) met U=' + U + ', K=' + K + ' (K=1 als vervangen langer dan een jaar duurt)';
+    d['SOV-5'] = Math.max(0, U - 1);
+    r['SOV-5'] = 'U-1 met U=' + U + '; volledige EU-hardwareketen is onrealistisch';
+    d['SOV-6'] = U === 4 ? 3 : Math.min(3, Math.max(0, U - 1) + K);
+    r['SOV-6'] = U === 4 ? 'U is 4, dus 3' : 'min(3, max(0, U-1)+K) met U=' + U + ', K=' + K;
+    d['SOV-7'] = Math.max(U, G);
+    r['SOV-7'] = 'hoogste van uitvalimpact U=' + U + ' en gegevens G=' + G;
+    d['SOV-8'] = 0;
+    r['SOV-8'] = 'duurzaamheid loopt niet via kritikaliteit; alleen gunning';
+
+    if (G - 1 > d['SOV-4']) {
+      d['SOV-4'] = G - 1;
+      r['SOV-4'] += '; minstens G-1=' + (G - 1) + ' omdat wie beheert ook bij de gegevens kan';
+    }
+    var combinatie = G >= 3 && vervangtijd >= 3 && U >= 2;
+    if (combinatie) {
+      ['SOV-2', 'SOV-3', 'SOV-7'].forEach(function (doel) {
+        if (d[doel] < 4) {
+          d[doel] = 4;
+          r[doel] += '; streefniveau 4 door combinatie van zeer gevoelige gegevens en lange vervangtijd';
+        }
+      });
+    }
+    if (G === 4) {
+      ['SOV-1', 'SOV-4'].forEach(function (doel) {
+        if (d[doel] < 3) {
+          d[doel] = 3;
+          r[doel] += '; minstens 3 omdat het om staatsgeheim gaat';
+        }
+      });
+    }
+
+    var og = Math.min(ondergrens, Math.max(U, G) + 1);
+    ['SOV-1'].concat(EIS_DOELEN).forEach(function (doel) {
+      if (d[doel] < wettelijk_minimum) {
+        d[doel] = wettelijk_minimum;
+        r[doel] += '; verhoogd tot ' + wettelijk_minimum + ' door wettelijk minimum (' + pyStr(wettelijk_bron) + ')';
+      }
+    });
+    EIS_DOELEN.forEach(function (doel) {
+      if (d[doel] < og) {
+        d[doel] = og;
+        r[doel] += '; verhoogd tot ' + og + ' door verzwaring (veiligheidsdomein of basisregistratie)';
+      }
+    });
+    if (ondergrens) {
+      waarschuwingen.push('Verzwaring gekozen: voor brongegevens van een basisregistratie sluit het Rijksbrede ' +
+        'cloudbeleid publieke cloud uit. Een SEAL-niveau alleen is dan niet genoeg.');
+    }
+
+    var binnen = SCOPE[scope_eff];
+    var plafond = PARAMETERS.plafond_eis;
+    var mag_vier = (G === 4 || wettelijk_minimum === 4);
+    var per_doel = {}, eis = {}, vorm = {};
+    DOELEN.forEach(function (doel) {
+      if (!inLijst(binnen, doel)) {
+        per_doel[doel] = null; eis[doel] = null; vorm[doel] = 'n.v.t.';
+        r[doel] = "valt buiten scope '" + scope_eff + "'";
+        return;
+      }
+      var n = d[doel];
+      per_doel[doel] = n;
+      var is_eis = (inLijst(EIS_DOELEN, doel) && n >= 1) || (doel === 'SOV-1' && n >= 3);
+      if (is_eis) {
+        var e = (n <= plafond || mag_vier) ? n : plafond;
+        eis[doel] = e;
+        vorm[doel] = e === n ? 'eis' : 'eis op ' + plafond + ', gunning naar ' + n;
+        if (e !== n) r[doel] += '; minimumeis begrensd op ' + plafond + ' omdat geen aanbieder SEAL-4 aantoonbaar haalt';
+      } else {
+        eis[doel] = 0;
+        vorm[doel] = (n >= 1 || doel === 'SOV-8') ? 'gunning' : 'geen';
+      }
+    });
+
+    var basis = { versie: VERSIE, invoer: invoer, scope_gerekend: scope_eff, impact: impact, U: U, G: G, K: K,
+      per_doel: per_doel, eis: eis, vorm: vorm, redenen: r, gewichten_score: GEWICHT,
+      parameters: PARAMETERS, geldt_voor: GELDT_VOOR, waarschuwingen: waarschuwingen,
+      bewijsplicht: bewijsplicht, combinatieregel: combinatie };
+    function samen(extra) { var u = {}; Object.keys(basis).forEach(function (k) { u[k] = basis[k]; }); Object.keys(extra).forEach(function (k) { u[k] = extra[k]; }); return u; }
+    if (!binnen.length) {
+      return samen({ streefniveau: null, eisniveau: null, hoofdniveau: null, motivering_verplicht: false,
+        bepalend: [], marktwaarschuwing: '',
+        toelichting: 'Geen SEAL-uitkomst: de leverancier host niet, heeft geen toegang en de werking hangt ' +
+          'niet van hem af. Gebruik de gewone beveiligingseisen (BIO, GIBIT).' });
+    }
+
+    var streef = max(binnen.map(function (doel) { return per_doel[doel]; }));
+    var eisniveau = max(binnen.map(function (doel) { return eis[doel]; }));
+    var bepalend = [];
+    if (streef > 0) {
+      if (U === streef) bepalend.push('uitvalimpact');
+      if (G === streef) bepalend.push('gegevens');
+      if (combinatie && streef === 4 && G < 4) bepalend.push('zeer gevoelige gegevens met lange vervangtijd');
+      if (wettelijk_minimum === streef) bepalend.push('wettelijk minimum');
+      if (og === streef && Math.max(U, G) < streef) bepalend.push('verzwaring (veiligheidsdomein of basisregistratie)');
+      if (!bepalend.length) bepalend.push('lange vervangtijd (afhankelijkheid van een leverancier)');
+    }
+    var markt = '';
+    if (streef === 4) {
+      markt = 'Let op: bij de gunning van de Europese Commissie in 2026 haalde geen aanbieder SEAL-4; ' +
+        'reken op een combinatie van partijen of eigen beheer.';
+    } else if (streef === 3) {
+      markt = 'SEAL-3 is bij de gunning van de Europese Commissie in 2026 door meerdere EU-aanbieders gehaald.';
+    }
+    return samen({ streefniveau: streef, eisniveau: eisniveau, hoofdniveau: streef,
+      motivering_verplicht: eisniveau >= 3, bepalend: bepalend, marktwaarschuwing: markt, toelichting: '' });
+  }
+
+  CS.sealformule = { VERSIE: VERSIE, DOELEN: DOELEN, SCOPE: SCOPE, GEWICHT: GEWICHT, PARAMETERS: PARAMETERS, scopeVan: scopeVan, bereken: bereken };
+  if (typeof module !== 'undefined' && module.exports) module.exports = CS.sealformule;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+// Ingang "Ik bepaal het niveau met de SEAL-formule": vragen, antwoordopties en toelichtingen komen letterlijk uit
+// js/sealformule-regels.js (gegenereerd uit seal-formule.yaml); de berekening is js/sealformule.js (bereken.py).
+(function (root) {
+  var CS = root.CS = root.CS || {};
+  function esc(s) { return CS.esc ? CS.esc(s) : String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function regels() { return CS.sealformuleRegels; }
+  function beschikbaar() { return !!(CS.sealformule && CS.sealformuleRegels); }
+
+  // Antwoorden (positie in de keuzelijst als tekst, of leeg) naar de invoer van bereken().
+  function invoerUit(antw) {
+    antw = antw || {};
+    var R = regels(), inv = {}, ontbreekt = [], ja = {};
+    R.vragen.forEach(function (q) {
+      var s = antw[q.id];
+      if (s === undefined || s === null || s === '' || !q.opties[Number(s)]) { ontbreekt.push(q.id); return; }
+      var w = q.opties[Number(s)].waarde;
+      if (q.factor === 'scope') ja[q.id] = w;
+      else if (q.factor === 'wettelijk_minimum') {
+        if (w === 0) { inv.wettelijk_minimum = 0; inv.wettelijk_bron = ''; }
+        else {
+          var n = Number(antw.wm_niveau);
+          if (!(n >= 1 && n <= 4)) ontbreekt.push('wm_niveau');
+          else { inv.wettelijk_minimum = n; inv.wettelijk_bron = String(antw.wm_bron || ''); }
+        }
+      } else inv[q.factor] = w;
+    });
+    if (!ontbreekt.length) inv.scope = CS.sealformule.scopeVan(ja.host, ja.toegang, ja.licentie);
+    var uitNodig = !!inv.scope && (inv.scope === 'software' || inv.scope === 'geen') && inv.gegevens >= 1;
+    if (uitNodig) inv.toegang_uitgesloten = String(antw.toegang_uitgesloten) === '0';
+    else inv.toegang_uitgesloten = false;
+    return { invoer: inv, ontbreekt: ontbreekt, uitgeslotenNodig: uitNodig };
+  }
+
+  // { invoer, uitkomst, fout, ontbreekt, uitgeslotenNodig }
+  function bepaal(antw) {
+    var x = invoerUit(antw), uit = { invoer: x.invoer, uitkomst: null, fout: '', ontbreekt: x.ontbreekt, uitgeslotenNodig: x.uitgeslotenNodig };
+    if (x.ontbreekt.length) return uit;
+    try { uit.uitkomst = CS.sealformule.bereken(x.invoer); } catch (e) { uit.fout = e.message; }
+    return uit;
+  }
+
+  function radios(naam, opties, gekozen, metToelichting) {
+    return opties.map(function (o, i) {
+      var uitleg = metToelichting && (o.toelichting || o.voorbeeld)
+        ? '<br><span class="toelichting">' + esc(o.toelichting || '') + (o.voorbeeld ? ' Voorbeeld: ' + esc(o.voorbeeld) + '.' : '') + '</span>' : '';
+      return '<label class="vinkje"><input type="radio" name="' + esc(naam) + '" value="' + i + '"' + (String(gekozen) === String(i) ? ' checked' : '') + '><span>' + esc(o.label) + uitleg + '</span></label>';
+    }).join('');
+  }
+
+  function extraHtml(antw, b) {
+    var R = regels(), h = '';
+    if (b.uitgeslotenNodig) {
+      h += '<fieldset class="keuzegroep" id="fq-toegang_uitgesloten"><legend class="keuzegroep__legenda">' + esc(R.toegang_uitgesloten.vraag) + '</legend>' +
+        radios('fq-toegang_uitgesloten', R.toegang_uitgesloten.opties, antw.toegang_uitgesloten, false) +
+        '<p class="toelichting">' + esc(R.toegang_regel) + '</p></fieldset>';
+    }
+    var wmq = R.vragen.filter(function (q) { return q.factor === 'wettelijk_minimum'; })[0];
+    if (wmq && antw.wettelijk_minimum !== undefined && wmq.opties[Number(antw.wettelijk_minimum)] && wmq.opties[Number(antw.wettelijk_minimum)].waarde !== 0) {
+      h += '<div class="veld"><label class="veld__label" for="fq-wm_niveau">Minimumniveau volgens de wet of het beleid</label>' +
+        '<select class="keuze" id="fq-wm_niveau"><option value="">Kies</option>' + [1, 2, 3, 4].map(function (n) { return '<option value="' + n + '"' + (String(antw.wm_niveau) === String(n) ? ' selected' : '') + '>SEAL-' + n + '</option>'; }).join('') + '</select></div>' +
+        '<div class="veld"><label class="veld__label" for="fq-wm_bron">Vindplaats en datum</label>' +
+        '<input class="invoer" type="text" id="fq-wm_bron" autocomplete="off" value="' + esc(antw.wm_bron || '') + '"></div>';
+    }
+    return h;
+  }
+
+  function profielHtml(u) {
+    var rij = CS.sealformule.DOELEN.map(function (d) {
+      var n = u.per_doel[d], e = u.eis[d];
+      return '<tr><th scope="row">' + esc(d) + '</th><td>' + (n == null ? 'n.v.t.' : 'SEAL-' + n) + '</td><td>' + (e == null ? 'n.v.t.' : (e ? 'SEAL-' + e : 'geen')) + '</td><td>' + esc(u.vorm[d]) +
+        '</td><td>' + esc(u.redenen[d] || '') + '</td></tr>';
+    }).join('');
+    return '<div class="tabel-wrap"><table class="tabel"><caption class="verborgen">Profiel per soevereiniteitsdoel</caption><thead><tr><th scope="col">Doel</th><th scope="col">Streefniveau</th><th scope="col">Minimumeis</th><th scope="col">Vorm</th><th scope="col">Reden</th></tr></thead><tbody>' + rij + '</tbody></table></div>';
+  }
+  function lijstHtml(items) { return items && items.length ? '<ul class="lijst">' + items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : ''; }
+
+  // Uitkomst: streefniveau, minimumeis, profiel per doel en redenen.
+  function uitkomstHtml(b, bevestigd) {
+    if (b.fout) return '<div class="melding melding--fout" role="alert"><p>' + esc(b.fout) + '</p></div>';
+    if (b.ontbreekt.length) return '<div class="melding"><p>Beantwoord alle vragen om het niveau te zien. Nog open: ' + b.ontbreekt.length + '.</p></div>';
+    var u = b.uitkomst;
+    if (u.streefniveau == null) return '<div class="melding melding--waarschuwing"><p>' + esc(u.toelichting) + '</p></div>';
+    var h = '<div class="melding melding--succes"><p><strong>Streefniveau SEAL-' + u.streefniveau + '</strong>, minimumeis SEAL-' + u.eisniveau + '.</p>' +
+      (u.bepalend.length ? '<p>Bepaald door: ' + esc(u.bepalend.join(', ')) + '.</p>' : '') + '</div>';
+    h += '<h3 class="tussenkop">Profiel per soevereiniteitsdoel</h3>' + profielHtml(u);
+    if (u.marktwaarschuwing) h += '<p class="toelichting">' + esc(u.marktwaarschuwing) + '</p>';
+    if (u.waarschuwingen.length) h += '<div class="melding melding--waarschuwing">' + lijstHtml(u.waarschuwingen) + '</div>';
+    if (u.bewijsplicht.length) h += '<p>Bewijsplicht</p>' + lijstHtml(u.bewijsplicht);
+    if (u.motivering_verplicht) h += '<p class="toelichting">' + esc(regels().motivering) + '</p>';
+    h += '<p class="toelichting">' + esc(u.geldt_voor) + '</p>';
+    h += '<label class="vinkje"><input type="checkbox" id="formule-bevestig"' + (bevestigd ? ' checked' : '') + '><span>Ik bevestig streefniveau SEAL-' + u.streefniveau + ' als niveau voor dit systeem</span></label>';
+    return h;
+  }
+
+  function formuleVan(z) {
+    if (!z.formule || typeof z.formule !== 'object') z.formule = {};
+    var f = z.formule;
+    if (!f.antw || typeof f.antw !== 'object') f.antw = {};
+    if (typeof f.sleutel !== 'string') f.sleutel = '';
+    f.bevestigd = f.bevestigd === true;
+    return f;
+  }
+
+  // Het volledige blok voor het aankoopscherm.
+  function blokHtml(z) {
+    if (!beschikbaar()) return '';
+    var R = regels(), f = formuleVan(z), b = bepaal(f.antw);
+    var vragen = R.vragen.map(function (q) {
+      return '<fieldset class="keuzegroep" id="fq-' + esc(q.id) + '"><legend class="keuzegroep__legenda">' + esc(q.vraag) + '</legend>' +
+        radios('fq-' + q.id, q.opties, f.antw[q.id], q.factor !== 'scope') + '</fieldset>';
+    }).join('');
+    return '<h2 class="tussenkop">SEAL-formule versie ' + esc(R.versie) + '</h2>' +
+      '<details class="uitklap"><summary>Invulregels</summary>' + lijstHtml(R.invulregel) + '</details>' +
+      vragen + '<div id="formule-extra">' + extraHtml(f.antw, b) + '</div>' +
+      '<div id="formule-uitkomst" aria-live="polite">' + uitkomstHtml(b, f.bevestigd) + '</div>';
+  }
+
+  // Neemt de uitkomst over in state.zelf (niveau voor CS.selectie.selecteer). Geeft true als het een formuleveld was.
+  function verwerk(e, el, state, app) {
+    var t = e.target;
+    if (!t || !t.id && !t.name) return false;
+    var z = state.zelf, f = formuleVan(z), nieuw = false;
+    var m = /^fq-(.+)$/.exec(t.name || '') ;
+    if (t.id === 'formule-bevestig') { f.bevestigd = !!t.checked; app.bewaar(); return true; }
+    if (m && t.type === 'radio') { f.antw[m[1]] = t.value; }
+    else if (t.id === 'fq-wm_niveau') f.antw.wm_niveau = t.value;
+    else if (t.id === 'fq-wm_bron') f.antw.wm_bron = t.value;
+    else return false;
+    var b = bepaal(f.antw), sleutel = JSON.stringify(b.invoer) + '|' + b.ontbreekt.join(',');
+    if (sleutel !== f.sleutel) { f.sleutel = sleutel; f.bevestigd = false; }
+    f.invoer = b.ontbreekt.length ? null : b.invoer;
+    z.niveau = b.uitkomst && b.uitkomst.streefniveau != null ? 'seal' + b.uitkomst.streefniveau : '';
+    var ex = el.querySelector('#formule-extra'), ui = el.querySelector('#formule-uitkomst');
+    if (ex && t.type !== 'text' && t.id !== 'fq-wm_niveau') ex.innerHTML = extraHtml(f.antw, b);
+    if (ui) ui.innerHTML = uitkomstHtml(b, f.bevestigd);
+    app.bewaar();
+    return true;
+  }
+
+  function fouten(state) {
+    var z = state.zelf || {}, f = formuleVan(z), b = bepaal(f.antw), uit = [];
+    if (b.ontbreekt.length) uit.push({ veldId: 'fq-' + b.ontbreekt[0], tekst: 'Beantwoord alle vragen van de SEAL-formule.' });
+    else if (b.fout) uit.push({ veldId: 'formule-uitkomst', tekst: b.fout });
+    else if (b.uitkomst.streefniveau == null) uit.push({ veldId: 'formule-uitkomst', tekst: 'De formule geeft geen SEAL-niveau: ' + b.uitkomst.toelichting });
+    else if (!f.bevestigd) uit.push({ veldId: 'formule-bevestig', tekst: 'Bevestig het niveau.' });
+    return uit;
+  }
+
+  // Opname in de export: formule-invoer en uitkomst (opnieuw berekend uit de bewaarde antwoorden).
+  function exportVan(state) {
+    var z = state && state.zelf;
+    if (!z || z.via !== 'formule' || !beschikbaar()) return null;
+    var b = bepaal(formuleVan(z).antw);
+    if (!b.uitkomst) return null;
+    return { formule: 'SEAL-formule versie ' + CS.sealformule.VERSIE, invoer: b.invoer, uitkomst: b.uitkomst, bevestigd: formuleVan(z).bevestigd };
+  }
+  function resultaatHtml(state) {
+    var x = exportVan(state);
+    if (!x) return '';
+    var u = x.uitkomst;
+    return '<h2 class="tussenkop">SEAL-formule versie ' + esc(CS.sealformule.VERSIE) + '</h2>' +
+      '<p>Streefniveau SEAL-' + u.streefniveau + ', minimumeis SEAL-' + u.eisniveau + '. De eisen hieronder volgen uit het streefniveau.</p>' +
+      profielHtml(u) + lijstHtml(u.bepalend.length ? ['Bepaald door: ' + u.bepalend.join(', ')] : []);
+  }
+
+  CS.formuleUi = { beschikbaar: beschikbaar, invoerUit: invoerUit, bepaal: bepaal, blokHtml: blokHtml, verwerk: verwerk, fouten: fouten, exportVan: exportVan, resultaatHtml: resultaatHtml, profielHtml: profielHtml };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
@@ -19384,7 +19791,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   function zelfVan(state) {
     if (state.ingang !== 'zelf') state.ingang = 'gegevens';
     if (!state.zelf || typeof state.zelf !== 'object') state.zelf = {};
-    ['niveau', 'scope', 'omvang'].forEach(function (k) { if (typeof state.zelf[k] !== 'string') state.zelf[k] = ''; });
+    ['niveau', 'scope', 'omvang', 'via'].forEach(function (k) { if (typeof state.zelf[k] !== 'string') state.zelf[k] = ''; });
+    if (state.ingang !== 'zelf') state.zelf.via = '';
     if (!state.zelf.omvang) state.zelf.omvang = 'klein';
     return state.zelf;
   }
@@ -19394,9 +19802,11 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     }).join('');
   }
   function ingangHtml(state) {
-    var z = zelfVan(state), zelf = state.ingang === 'zelf';
+    var z = zelfVan(state), zelf = state.ingang === 'zelf', formule = zelf && z.via === 'formule';
+    var kan = !!(CS.formuleUi && CS.formuleUi.beschikbaar());
     var h = '<fieldset class="keuzegroep"><legend class="keuzegroep__legenda">Hoe wilt u het niveau bepalen?</legend>' +
-      '<label class="vinkje"><input type="radio" name="ingang" data-ingang="zelf"' + (zelf ? ' checked' : '') + '><span>Ik weet het niveau of profiel al</span></label>' +
+      '<label class="vinkje"><input type="radio" name="ingang" data-ingang="zelf"' + (zelf && !formule ? ' checked' : '') + '><span>Ik weet het niveau of profiel al</span></label>' +
+      (kan ? '<label class="vinkje"><input type="radio" name="ingang" data-ingang="formule"' + (formule ? ' checked' : '') + '><span>Ik bepaal het niveau met de SEAL-formule</span></label>' : '') +
       '<label class="vinkje"><input type="radio" name="ingang" data-ingang="gegevens"' + (zelf ? '' : ' checked') + '><span>Ik lever gegevens aan</span></label></fieldset>';
     if (!zelf || !CS.selectie || !CS.selectieregels) return h;
     var niveaus = [0, 1, 2, 3, 4].map(function (n) { return ['seal' + n, 'SEAL-' + n]; })
@@ -19404,9 +19814,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var sc = CS.selectie.scopes(), ok = CS.selectie.omvangKlassen();
     var scopes = Object.keys(sc).map(function (k) { return [k, sc[k].omschrijving]; });
     var klassen = Object.keys(ok).map(function (k) { return [k, ok[k].omschrijving]; });
-    return h +
-      '<div class="veld"><label class="veld__label" for="zelf-niveau">SEAL-niveau of profiel</label>' +
-      '<select class="keuze" id="zelf-niveau">' + optieLijst(niveaus, z.niveau) + '</select></div>' +
+    return h + (formule ? CS.formuleUi.blokHtml(z) : '<div class="veld"><label class="veld__label" for="zelf-niveau">SEAL-niveau of profiel</label>' +
+      '<select class="keuze" id="zelf-niveau">' + optieLijst(niveaus, z.niveau) + '</select></div>') +
       '<div class="veld"><label class="veld__label" for="zelf-scope">Scope</label>' +
       '<select class="keuze" id="zelf-scope">' + optieLijst(scopes, z.scope) + '</select></div>' +
       '<div class="veld"><label class="veld__label" for="zelf-omvang">Omvang</label>' +
@@ -19666,6 +20075,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       var a = aankoopVan(state);
       koppelCombobox(el, state, app);
       el.addEventListener('input', function (e) {
+        if (e.target && e.target.id === 'fq-wm_bron' && state.zelf && state.zelf.via === 'formule' && CS.formuleUi) { CS.formuleUi.verwerk(e, el, state, app); return; }
         if (e.target && e.target.id === 'aankoop-naam') { a.naam = e.target.value; bewaar(app); }
         if (e.target && e.target.id === 'aankoop-anders') {
           a.tenderAnders = e.target.value; a.naam = e.target.value; bewaar(app);
@@ -19682,7 +20092,13 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       });
       el.addEventListener('change', function (e) {
         var ing = e.target && e.target.getAttribute ? e.target.getAttribute('data-ingang') : null;
-        if (ing) { state.ingang = ing === 'zelf' ? 'zelf' : 'gegevens'; zelfVan(state); bewaar(app); herteken(app); return; }
+        if (ing) {
+          state.ingang = ing === 'gegevens' ? 'gegevens' : 'zelf'; zelfVan(state);
+          state.zelf.via = ing === 'formule' ? 'formule' : '';
+          if (ing === 'formule') { state.zelf.niveau = ''; }
+          bewaar(app); herteken(app); return;
+        }
+        if (state.ingang === 'zelf' && state.zelf && state.zelf.via === 'formule' && CS.formuleUi && CS.formuleUi.verwerk(e, el, state, app)) return;
         if (e.target && /^zelf-(niveau|scope|omvang)$/.test(e.target.id || '')) { zelfVan(state)[e.target.id.slice(5)] = e.target.value; bewaar(app); return; }
         if (e.target && e.target.id === 'aankoop-tender') {
           a.tender = e.target.value;
@@ -19712,7 +20128,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       if (a.tender === 'anders' && !(a.tenderAnders || '').trim()) f.push({ veldId: 'aankoop-anders', tekst: 'Vul in wat het onderwerp is.' });
       if (state.ingang === 'zelf') {
         var z = zelfVan(state);
-        if (CS.selectie.niveauVan(z.niveau) == null) f.push({ veldId: 'zelf-niveau', tekst: 'Kies het SEAL-niveau of het profiel.' });
+        if (z.via === 'formule' && CS.formuleUi) CS.formuleUi.fouten(state).forEach(function (x) { f.push(x); });
+        else if (CS.selectie.niveauVan(z.niveau) == null) f.push({ veldId: 'zelf-niveau', tekst: 'Kies het SEAL-niveau of het profiel.' });
         if (!z.scope) f.push({ veldId: 'zelf-scope', tekst: 'Kies de scope.' });
       }
       return f;
@@ -22534,7 +22951,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
 
   function downloadExport(state, soort) {
     var z = state.zelf || {}, r = zelfSelectie(state);
-    var o = { onderbouwing: z.onderbouwing, voorstel: z.voorstel || null };
+    var o = { onderbouwing: z.onderbouwing, voorstel: z.voorstel || null, formule: (CS.formuleUi && CS.formuleUi.exportVan(state)) || null };
     var tekst = soort === 'json' ? CS.selectie.exportJson(r, o) : CS.selectie.exportCsv(r, o);
     var blob = new Blob(['\ufeff' + tekst], { type: soort === 'json' ? 'application/json' : 'text/csv' });
     var a = document.createElement('a');
@@ -22575,9 +22992,11 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       '<h2 class="tussenkop">Uw keuzes</h2><dl class="overzicht">' +
       overzichtRij('Organisatie', a.organisatie || 'Niet ingevuld', 'aankoop') +
       overzichtRij('Uitbesteding', a.naam || 'Niet ingevuld', 'aankoop') +
+      (z.via === 'formule' ? overzichtRij('Niveau bepaald met', 'SEAL-formule versie ' + ((CS.sealformule || {}).VERSIE || ''), doel) : '') +
       overzichtRij('SEAL-niveau of profiel', /^profiel/.test(z.niveau || '') ? 'Profiel ' + z.niveau.slice(-1) + ' (SEAL-' + r.niveau + ')' : 'SEAL-' + r.niveau, doel) +
       overzichtRij('Scope', scopeTekst, doel) +
       overzichtRij('Omvang', (CS.selectie.omvangKlassen()[z.omvang] || {}).omschrijving || 'Niet bekend', doel) + '</dl>' +
+      ((state.ingang === 'zelf' && z.via === 'formule' && CS.formuleUi) ? CS.formuleUi.resultaatHtml(state) : '') +
       '<h2 class="tussenkop">Eisen</h2><details class="uitklap" open><summary>' + esc(aantalTekst(r.gekozen.length, 'eis', 'eisen')) + '</summary><ul class="lijst">' + r.gekozen.map(item).join('') + '</ul></details>' +
       '<h2 class="tussenkop">Weggevallen eisen</h2>' +
       (perEis.length ? '<details class="uitklap" open><summary>' + esc(aantalTekst(perEis.length, 'eis valt', 'eisen vallen') + ' af door scope, omvang of gegevens') + '</summary><ul class="lijst">' + perEis.map(item).join('') + '</ul></details>' : '<p>Geen eisen vallen af door scope of omvang.</p>') +

@@ -169,13 +169,15 @@
     opties = opties || {};
     var rijen = exportRijen(r, opties).filter(function (x) { return x.id !== 'ONDERBOUWING'; });
     var ond = String(opties.onderbouwing == null ? '' : opties.onderbouwing).trim();
-    return JSON.stringify({
+    var uit = {
       niveau: r && r.niveau != null ? r.niveau : null,
       voorstel: opties.voorstel == null ? null : opties.voorstel,
       onderbouwing: ond,
       aantallen: { gekozen: ((r && r.gekozen) || []).length, afvallers: ((r && r.afvallers) || []).length },
       eisen: rijen
-    }, null, 2);
+    };
+    if (opties.formule) uit.formule = opties.formule;
+    return JSON.stringify(uit, null, 2);
   }
 
   // SVB-maatregelen op een niveau (cumulatief: 28 op SEAL-2, 72 op SEAL-3, 113 op SEAL-4), uitgesplitst per bestemming.

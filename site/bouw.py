@@ -4,6 +4,8 @@ r=pathlib.Path(__file__).parent
 import subprocess
 if (r.parent/'contracten'/'regels'/'invoer-per-tendersoort.yaml').exists():
     subprocess.run([sys.executable,str(r/'tools'/'maak_tenderinvoer.py')],check=True)
+if (r.parent/'seal-formule'/'seal-formule.yaml').exists():
+    subprocess.run([sys.executable,str(r/'tools'/'maak_sealformule.py')],check=True)
 if (r.parent/'onderzoek'/'tenders-ingedeeld.xlsx').exists():
     try:
         subprocess.run([sys.executable,'-I',str(r/'tools'/'maak_vergelijkbare_tenders.py')],check=True)

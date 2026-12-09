@@ -314,7 +314,8 @@
   function zelfVan(state) {
     if (state.ingang !== 'zelf') state.ingang = 'gegevens';
     if (!state.zelf || typeof state.zelf !== 'object') state.zelf = {};
-    ['niveau', 'scope', 'omvang'].forEach(function (k) { if (typeof state.zelf[k] !== 'string') state.zelf[k] = ''; });
+    ['niveau', 'scope', 'omvang', 'via'].forEach(function (k) { if (typeof state.zelf[k] !== 'string') state.zelf[k] = ''; });
+    if (state.ingang !== 'zelf') state.zelf.via = '';
     if (!state.zelf.omvang) state.zelf.omvang = 'klein';
     return state.zelf;
   }
@@ -324,9 +325,11 @@
     }).join('');
   }
   function ingangHtml(state) {
-    var z = zelfVan(state), zelf = state.ingang === 'zelf';
+    var z = zelfVan(state), zelf = state.ingang === 'zelf', formule = zelf && z.via === 'formule';
+    var kan = !!(CS.formuleUi && CS.formuleUi.beschikbaar());
     var h = '<fieldset class="keuzegroep"><legend class="keuzegroep__legenda">Hoe wilt u het niveau bepalen?</legend>' +
-      '<label class="vinkje"><input type="radio" name="ingang" data-ingang="zelf"' + (zelf ? ' checked' : '') + '><span>Ik weet het niveau of profiel al</span></label>' +
+      '<label class="vinkje"><input type="radio" name="ingang" data-ingang="zelf"' + (zelf && !formule ? ' checked' : '') + '><span>Ik weet het niveau of profiel al</span></label>' +
+      (kan ? '<label class="vinkje"><input type="radio" name="ingang" data-ingang="formule"' + (formule ? ' checked' : '') + '><span>Ik bepaal het niveau met de SEAL-formule</span></label>' : '') +
       '<label class="vinkje"><input type="radio" name="ingang" data-ingang="gegevens"' + (zelf ? '' : ' checked') + '><span>Ik lever gegevens aan</span></label></fieldset>';
     if (!zelf || !CS.selectie || !CS.selectieregels) return h;
     var niveaus = [0, 1, 2, 3, 4].map(function (n) { return ['seal' + n, 'SEAL-' + n]; })
@@ -334,9 +337,8 @@
     var sc = CS.selectie.scopes(), ok = CS.selectie.omvangKlassen();
     var scopes = Object.keys(sc).map(function (k) { return [k, sc[k].omschrijving]; });
     var klassen = Object.keys(ok).map(function (k) { return [k, ok[k].omschrijving]; });
-    return h +
-      '<div class="veld"><label class="veld__label" for="zelf-niveau">SEAL-niveau of profiel</label>' +
-      '<select class="keuze" id="zelf-niveau">' + optieLijst(niveaus, z.niveau) + '</select></div>' +
+    return h + (formule ? CS.formuleUi.blokHtml(z) : '<div class="veld"><label class="veld__label" for="zelf-niveau">SEAL-niveau of profiel</label>' +
+      '<select class="keuze" id="zelf-niveau">' + optieLijst(niveaus, z.niveau) + '</select></div>') +
       '<div class="veld"><label class="veld__label" for="zelf-scope">Scope</label>' +
       '<select class="keuze" id="zelf-scope">' + optieLijst(scopes, z.scope) + '</select></div>' +
       '<div class="veld"><label class="veld__label" for="zelf-omvang">Omvang</label>' +
@@ -596,6 +598,7 @@
       var a = aankoopVan(state);
       koppelCombobox(el, state, app);
       el.addEventListener('input', function (e) {
+        if (e.target && e.target.id === 'fq-wm_bron' && state.zelf && state.zelf.via === 'formule' && CS.formuleUi) { CS.formuleUi.verwerk(e, el, state, app); return; }
         if (e.target && e.target.id === 'aankoop-naam') { a.naam = e.target.value; bewaar(app); }
         if (e.target && e.target.id === 'aankoop-anders') {
           a.tenderAnders = e.target.value; a.naam = e.target.value; bewaar(app);
@@ -612,7 +615,13 @@
       });
       el.addEventListener('change', function (e) {
         var ing = e.target && e.target.getAttribute ? e.target.getAttribute('data-ingang') : null;
-        if (ing) { state.ingang = ing === 'zelf' ? 'zelf' : 'gegevens'; zelfVan(state); bewaar(app); herteken(app); return; }
+        if (ing) {
+          state.ingang = ing === 'gegevens' ? 'gegevens' : 'zelf'; zelfVan(state);
+          state.zelf.via = ing === 'formule' ? 'formule' : '';
+          if (ing === 'formule') { state.zelf.niveau = ''; }
+          bewaar(app); herteken(app); return;
+        }
+        if (state.ingang === 'zelf' && state.zelf && state.zelf.via === 'formule' && CS.formuleUi && CS.formuleUi.verwerk(e, el, state, app)) return;
         if (e.target && /^zelf-(niveau|scope|omvang)$/.test(e.target.id || '')) { zelfVan(state)[e.target.id.slice(5)] = e.target.value; bewaar(app); return; }
         if (e.target && e.target.id === 'aankoop-tender') {
           a.tender = e.target.value;
@@ -642,7 +651,8 @@
       if (a.tender === 'anders' && !(a.tenderAnders || '').trim()) f.push({ veldId: 'aankoop-anders', tekst: 'Vul in wat het onderwerp is.' });
       if (state.ingang === 'zelf') {
         var z = zelfVan(state);
-        if (CS.selectie.niveauVan(z.niveau) == null) f.push({ veldId: 'zelf-niveau', tekst: 'Kies het SEAL-niveau of het profiel.' });
+        if (z.via === 'formule' && CS.formuleUi) CS.formuleUi.fouten(state).forEach(function (x) { f.push(x); });
+        else if (CS.selectie.niveauVan(z.niveau) == null) f.push({ veldId: 'zelf-niveau', tekst: 'Kies het SEAL-niveau of het profiel.' });
         if (!z.scope) f.push({ veldId: 'zelf-scope', tekst: 'Kies de scope.' });
       }
       return f;
