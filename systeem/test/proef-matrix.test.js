@@ -40,7 +40,7 @@ test('zaaksysteem: K3 × D3 = SEAL-3 met streef 4, gelijk aan de aanname van de 
   assert.equal(uit.meetbaar.voorstellen, o.meetbaar.voorstellen);
 });
 
-test('BAG: K2 × D2 plus verzwaring = SEAL-3, zoals de site; de opname nam SEAL-2 aan', () => {
+test('BAG: K2 × D2 plus verzwaring = eis SEAL-3 (zelfde eis als de site); de opname nam SEAL-2 aan', () => {
   const uit = P.metMatrixProfiel(opname('bag-purmerend'), kdVan('bag-purmerend'), kern);
   const p = uit.meetbaar.profiel['SOV-1'];
   assert.deepEqual([p.niveau, p.streef], [3, 3]);

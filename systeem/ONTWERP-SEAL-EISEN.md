@@ -87,6 +87,10 @@ Uitkomst voor de twee casussen (vastgezet in `test/seal-eisen.test.js`):
 | BAG Purmerend | SEAL-2 | 17 | 15 | 2 | |
 | Zaaksysteem | SEAL-3 | 21 | 19 | 2 | 5.1.3, 5.3.2, 5.3.3, roadmap |
 
+Deze tabel gaat over het **aangenomen** casusniveau. De Proef rekent het profiel met de matrix K×D versie 2 (`casus.kd`):
+BAG wordt SEAL-3 (21 eisen: 19 minimum, 2 gunningscriteria) en het zaaksysteem SEAL-3 met streefniveau 4 (22 eisen: 19
+minimum, 3 gunningscriteria, 5.1.1 erbij). Vastgezet in `test/proef-matrix.test.js`.
+
 ## 7. Verhouding tot Octavians clausulebibliotheek
 
 Per criterium staan de verwante clausules (`clausules`, met of ze in de selectie zitten) en een gevonden `spanning`. Belangrijkste spanningen:
@@ -121,7 +125,9 @@ npm run proef:seal-metis -- --casus zaaksysteem-saas --env <map met .env>
 npm run proef:seal-metis -- --casus bag-purmerend --env <map met .env>
 ```
 
-**Live-run** (9 dec 2026, regeltabel `seal-criteria-2026-12-10.1` met 24 criteria, 0 fouten):
+**Live-run** (9 dec 2026, regeltabel `seal-criteria-2026-12-10.1` met 24 criteria, 0 fouten). Deze run is gedaan op het
+aangenomen casusniveau. Sinds de matrix versie 2 hebben 20 van de 22 eisen van het zaaksysteem en geen van de 21 eisen van
+BAG nog een geldig signaal; draai Metis opnieuw met de opdrachten hierboven:
 
 | | zaaksysteem-saas (21 eisen) | bag-purmerend (17 eisen) |
 |---|---|---|

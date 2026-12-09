@@ -427,7 +427,7 @@ bestaande `status` van het voorstel niet. De 502 hierboven gaat over mislukte ch
                           "ondergrens": 0, "ondergrensHerkomst": "…", "geschiedenis": [],
                           "bepaling": { "K": "K3", "D": "D3", "eis": 3, "streef": 4, "meldingen": [],
                                         "regels": [ { "id": "K-B4", "waarom": "…" } ],
-                                        "invoer": { "stap0": "kern", "vervangtijd": 3, "b": { "B7": 4 }, "v": { "V5": "ja", "…": "…" }, "bsnAantal": 10000 },
+                                        "invoer": { "stap0": "kern", "vervangtijd": 3, "b": { "B7": 4 }, "v": { "V4": "nee", "V5": "ja", "…": "…" }, "bsnAantal": 10000 },
                                         "bron": "seal-formule/matrix-k-d.yaml @ b097ad5 (versie 2, voorlopig, niet juridisch getoetst)" } }, "…": "SOV-2 t/m SOV-8" },
   "selectie": { "bron": "…selecteer.py…", "bibliotheek": { "…": "…" }, "telling": { "gekozen": 72, "afgevallen": 69, "metOpenPlekken": 43, "openPlekken": 87 },
                 "afvallers": [ { "id": "…", "titel": "…", "regel": "R-NIVEAU", "groep": "…", "reden": "…" } ] },

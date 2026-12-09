@@ -358,7 +358,7 @@ test('niveauprofiel met casus.kd: niveau en streef uit de matrix, met de bepalin
     assert.match(p[d].toelichting, /formule v3 \(PR 16\)/);
     const { regels, ...rest } = p[d].bepaling;
     assert.deepEqual(rest, { K: 'K3', D: 'D3', eis: 3, streef: 4, meldingen: [], invoer, bron: KD_BRON });
-    assert.deepEqual(regels.map((r) => r.id), ['K-B', 'K-B4', 'K-S0-kern', 'K-V-3', 'D-V4', 'D-BSN', 'S-CEL', 'S-ZEERGEVOELIG']);
+    assert.deepEqual(regels.map((r) => r.id), ['K-B', 'K-B4', 'K-S0-kern', 'K-V-3', 'D-BSN', 'S-CEL', 'S-ZEERGEVOELIG']);
     assert.ok(regels.every((r) => r.waarom.length > 5));
     assert.ok(!('afwijkingAanname' in p[d]), 'matrix en aanname zijn hier gelijk');
   }
