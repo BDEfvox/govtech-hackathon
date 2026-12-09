@@ -16,6 +16,7 @@ SCOPE = {
     "geen": [],
 }
 MET_TOEGANG = ("cloud", "beheer", "beheer+software")
+ONDERGRENS_ATLAS = 2                                  # ATLAS profiel A ~ SEAL-2; geldt als wettelijk minimum
 EIS_DOELEN = ("SOV-2", "SOV-3", "SOV-4", "SOV-7")      # hier geldt een minimumeis vanaf niveau 1
 GEWICHT = {"SOV-1": 15, "SOV-2": 10, "SOV-3": 10, "SOV-4": 15, "SOV-5": 20, "SOV-6": 15, "SOV-7": 10, "SOV-8": 5}
 PARAMETERS = {
@@ -176,6 +177,12 @@ def bereken(taak, bereik, tijd, vervangtijd, gegevens=0, ondergrens=0, wettelijk
         else:
             eis[doel] = 0
             vorm[doel] = "gunning" if (n >= 1 or doel == "SOV-8") else "geen"
+        # Ondergrens ATLAS/SVB (Octavian 9 dec 2026, telt als wet): op de eisdoelen nooit lager dan SEAL 2 (profiel A).
+        if doel in EIS_DOELEN and eis[doel] < ONDERGRENS_ATLAS:
+            r[doel] += f"; verhoogd tot {ONDERGRENS_ATLAS} door de ondergrens ATLAS/SVB (profiel A)"
+            per_doel[doel] = max(per_doel[doel], ONDERGRENS_ATLAS)
+            eis[doel] = ONDERGRENS_ATLAS
+            vorm[doel] = "eis"
 
     basis = {"versie": VERSIE, "invoer": invoer, "scope_gerekend": scope_eff, "impact": impact, "U": U, "G": G, "K": K,
              "per_doel": per_doel, "eis": eis, "vorm": vorm, "redenen": r, "gewichten_score": GEWICHT,
@@ -297,7 +304,7 @@ def gevoeligheid(**invoer):
 # ---- Matrix K1-K4 x D1-D4 (eigen matrix; voorlopige definities, zie MATRIX-K-D.md) ----
 # Rij = kritikaliteit (uitval, vervangbaarheid en bondgenoot samen), kolom = gegevens. Cel = minimumeis.
 MATRIX = {
-    1: {1: 1, 2: 2, 3: 3, 4: 4},
+    1: {1: 2, 2: 2, 3: 3, 4: 4},     # ondergrens ATLAS/SVB: nooit lager dan 2
     2: {1: 2, 2: 2, 3: 3, 4: 4},
     3: {1: 3, 2: 3, 3: 3, 4: 4},
     4: {1: 3, 2: 3, 3: 3, 4: 4},     # K4: streefniveau 4, minimumeis 3 (plafond), behalve bij D4
@@ -315,6 +322,4 @@ def matrix_klasse(uitkomst):
     k = 4 if U == 4 else max(1, min(3, U + K))
     d = max(1, G)
     cel = MATRIX[k][d]
-    if U + K == 0 and G == 0:
-        cel = 0                      # uitval maakt niet uit en alles is openbaar: geen eis
     return {"K": f"K{k}", "D": f"D{d}", "eis_volgens_matrix": cel, "streef_volgens_matrix": 4 if k == 4 else cel}
