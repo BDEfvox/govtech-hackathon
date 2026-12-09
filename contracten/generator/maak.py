@@ -8,13 +8,15 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill
 import data as D
 import tenders as T
-for _x in T.EXTRA:
+import markt as MK
+for _x in T.EXTRA + MK.MARKT_EXTRA:
     D.ARTIKELEN.append(dict(_x, alsSoort=_x.get('alsSoort')))
 import yaml
 import koppeling as K
+K.KOPPELING.update(MK.KOPPELING)
 import motiveringen_basis as MB
 import motiveringen_tender as MT
-MOTIVERING = dict(MB.MOTIVERING); MOTIVERING.update(MT.MOTIVERING)
+MOTIVERING = dict(MB.MOTIVERING); MOTIVERING.update(MT.MOTIVERING); MOTIVERING.update(MK.MOTIVERING)
 PEILDATUM = '2026-12-09'
 for _x in D.ARTIKELEN + D.BIJLAGEN:
     assert _x['id'] in MOTIVERING, 'geen motivering voor %s' % _x['id']

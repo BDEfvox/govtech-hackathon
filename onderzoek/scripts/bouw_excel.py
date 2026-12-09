@@ -103,6 +103,15 @@ sheet("Jurisprudentie en aanbesteding", [("titel", "Titel", 32), ("soort", "Soor
     ("seal_relevantie", "SEAL-relevantie (afgeleid)", 40), ("status", "Status", 12), ("bron_url", "Bron-URL", 45)],
     load("jurisprudentie.json"))
 
+
+# 4b. Afhankelijkheid VS en markt
+sheet("Afhankelijkheid VS", [("onderwerp", "Onderwerp", 34), ("bewering", "Bewering", 60), ("bron", "Bron", 40), ("bron_url", "Bron-URL", 45),
+    ("datum", "Datum", 12), ("status", "Status (gevonden/afgeleid)", 14), ("criterium_voorstel", "Voorgesteld criterium of eis", 60)],
+    load("afhankelijkheid.json"))
+sheet("Markt en instrumenten", [("onderwerp", "Onderwerp", 34), ("bewering", "Bewering", 60), ("bron", "Bron", 40), ("bron_url", "Bron-URL", 45),
+    ("datum", "Datum", 12), ("status", "Status (gevonden/afgeleid)", 14), ("criterium_voorstel", "Voorgesteld criterium of eis", 60)],
+    load("markt.json"))
+
 # 5. Extra onderzoek
 ex = load("extra.json")
 if ex:
