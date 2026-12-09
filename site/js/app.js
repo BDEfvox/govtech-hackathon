@@ -21,6 +21,7 @@
       zelf: { niveau: '', scope: '', omvang: 'klein' },
       aanlevering: '',
       gekozenItems: [],
+      gegevensUit: [],
       invoer: { wijze: '', tekst: '', waarden: {}, omgezet: false, bron: '' },
       bestand: null,
       kolommen: [],
@@ -49,9 +50,14 @@
   function overgeslagen(s) {
     try { return typeof s.overslaan === 'function' && s.overslaan(app.state) === true; } catch (e) { return false; }
   }
+  // Een scherm dat zichzelf overslaat als er niets te kiezen valt (bijvoorbeeld Controle zonder onbekende gegevens).
+  // Anders dan overslaan blijft het in de stappenbalk staan.
+  function vanzelfOvergeslagen(s) {
+    try { return typeof s.vanzelfOverslaan === 'function' && s.vanzelfOverslaan(app.state) === true; } catch (e) { return false; }
+  }
   function buur(lijst, i, richting) {
     var j = i + richting;
-    while (j >= 0 && j < lijst.length && overgeslagen(lijst[j])) j += richting;
+    while (j >= 0 && j < lijst.length && (overgeslagen(lijst[j]) || vanzelfOvergeslagen(lijst[j]))) j += richting;
     return j;
   }
 
@@ -66,6 +72,7 @@
           if (typeof r[kk] === 'string') b[kk] = r[kk];
           else if (kk === 'kenmerken' && Array.isArray(r[kk])) b[kk] = r[kk].filter(function (x) { return typeof x === 'string'; });
         });
+        ['richtlijnen', 'tenderAnders'].forEach(function (kk) { if (r && typeof r[kk] === 'string') b[kk] = r[kk]; });
       } else if (Array.isArray(b)) {
         if (Array.isArray(r)) basis[k] = r;
       } else if (b !== null && typeof b === 'object') {
@@ -78,6 +85,7 @@
         if (r === null || typeof r === 'object') basis[k] = r;
       }
     });
+    if (typeof CS.migreerState === 'function') CS.migreerState(basis);   // oude state: tekst uit de oude wijzen komt in de richtlijnen
     return basis;
   }
 
@@ -130,8 +138,7 @@
       var i = index(lijst, app.state.stap);
       if (i < 0 || i >= lijst.length - 1) return;
       var s = lijst[i];
-      var j = buur(lijst, i, 1);
-      if (j >= lijst.length) return;
+      if (buur(lijst, i, 1) >= lijst.length) return;
       var fouten = [];
       if (!app.renderMislukt && typeof s.valideer === 'function') {
         try { fouten = s.valideer(app.state) || []; }
@@ -143,6 +150,8 @@
       if (fouten.length) { toonFouten(fouten); return; }
       wisFouten();
       app.bewaar();
+      var j = buur(lijst, i, 1);   // na het valideren: dat kan bepalen of een volgend scherm vanzelf wordt overgeslagen
+      if (j >= lijst.length) return;
       toon(lijst[j].id, { historie: 'duw', focus: true });
     },
 
@@ -320,7 +329,8 @@
     if (!c) return;
     var h = '';
     var laatste = i >= lijst.length - 1;
-    if (s.geenVolgende !== true && !laatste) {
+    var geen = typeof s.geenVolgende === 'function' ? s.geenVolgende(app.state) === true : s.geenVolgende === true;
+    if (!geen && !laatste) {
       h += '<button type="button" class="knop knop--primair" id="knop-volgende">' + esc(s.volgendeTekst || 'Volgende') + '</button>';
     }
     if (i > 0) h += '<button type="button" class="knop knop--link" id="knop-vorige">Vorige</button>';

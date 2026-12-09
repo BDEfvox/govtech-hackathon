@@ -16,7 +16,8 @@ def tabel(rijen, kop):
     return '\n'.join(t)
 
 
-def schrijf(naam, c):
+def markdown(c):
+    """Geeft (markdown, aantal gekozen, aantal afgevallen) voor een casus-dict."""
     gekozen, af = S.selecteer(c['niveau'], c['tendersoort'], c['scope'])
     eisen, r = S.laad()
     tot = len(eisen)
@@ -45,11 +46,20 @@ def schrijf(naam, c):
                        ('vervangen', 'Vervangen door een strengere variant op dit niveau'), ('hoger-niveau', 'Geldt pas op een ander niveau')):
         rij = [(a['id'], a['titel'], a['regel'], a['reden']) for a in af if a['groep'] == groep]
         L += ['### %s (%d)' % (kop, len(rij)), '', tabel(rij, ['Id', 'Eis', 'Regel', 'Reden']) if rij else 'Geen.', '']
-    open(os.path.join(UIT, naam), 'w', encoding='utf-8').write('\n'.join(L))
-    return len(gekozen), len(af)
+    return '\n'.join(L), len(gekozen), len(af)
 
+
+def schrijf(naam, c):
+    import exporteer
+    md, g, a = markdown(c)
+    open(os.path.join(UIT, naam + '.md'), 'w', encoding='utf-8').write(md)
+    exporteer.md_naar_docx(md, os.path.join(UIT, naam + '.docx'))
+    return g, a
+
+
+BESTAND = {'bag-purmerend': 'bag-purmerend', 'amsterdam-hent': 'hent-amsterdam', 'ggd-hn': 'ggd-hn', 'ggd-forensisch': 'ggd-forensisch'}
 
 if __name__ == '__main__':
-    print('bag-purmerend.md', schrijf('bag-purmerend.md', CASUS['bag-purmerend']))
-    print('hent-amsterdam.md', schrijf('hent-amsterdam.md', CASUS['amsterdam-hent']))
-    print('ggd-hn.md', schrijf('ggd-hn.md', CASUS['ggd-hn']))
+    for k, c in CASUS.items():
+        naam = BESTAND.get(k, k)
+        print(naam, schrijf(naam, c))
