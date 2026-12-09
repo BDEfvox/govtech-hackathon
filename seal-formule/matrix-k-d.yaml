@@ -1,43 +1,69 @@
-# Eigen matrix K1-K4 x D1-D4 -> SEAL 0-4. Niveau 4 is overal het hoogste (SEAL 4, K4, D4).
+# Eigen matrix v2: K1-K4 x D1-D4 -> SEAL 2-4 (MATRIX-K-D.md, hoofdstuk 0, 2, 3, 4, 5, 7b).
 # Opgesteld door het team, met hulp van AI. Niets overgenomen uit de niet-openbare DACC-matrix.
-# Stap 0 (proceskritikaliteit) komt uit docs/classification-model.md van de openbare starter-repo
-# govtechnl/onegov3-inkooptafel (CC BY 4.0). De grenzen in uren zijn een eigen keuze; geen openbare
-# bron legt ze vast. Niet getoetst door een jurist of inkoopdeskundige.
-# Stand: VOORLOPIG. K en D zijn nog niet af (Octavian 9 dec 22:22); grenzen en voorbeelden kunnen veranderen.
-# Bondgenoot-regel nu laten zitten; die staat alleen in bereken.py.
-versie: 1
+# Niet getoetst door een jurist of inkoopdeskundige. Het Kantoor stelt de tabellen vast.
+# Elke keuze hieronder heeft een 'waarom': toets en matrix mappen niet een-op-een, dus de vertaling is expliciet.
+versie: 2
 licentie: CC BY 4.0
 
-K:
-  vraag: "Hoe lang kunnen we zonder deze functie?"
-  # Eerst kiest de tijd de klasse, daarna begrenst stap 0 die klasse (min, max).
-  tijdklassen:   # bovengrens in uren, inclusief; de eerste die past geldt
-    - {klasse: 4, tot_uren: 4,   tekst: "geen minuut tot hooguit 4 uur", voorbeelden: ["DigiD", "meldkamer 112", "waterkeringen (SCADA)"]}
-    - {klasse: 3, tot_uren: 72,  tekst: "hooguit 72 uur, zonder betrouwbare terugval", voorbeelden: ["uitkeringen betalen", "burgerzaken aan de balie"]}
-    - {klasse: 2, tot_uren: 336, tekst: "3 dagen tot 2 weken, tijdelijk op te vangen", voorbeelden: ["zaaksysteem", "vergunningen"]}
-    - {klasse: 1, tot_uren: null, tekst: "langer dan 2 weken, tot een maand of meer", voorbeelden: ["intranet", "rapportage", "planning"]}
-  stap0:          # waarden uit het classification model, stap 0
-    kritiek:       {min: 3, max: 4, tekst: "formeel aangewezen als kritiek, of ernstige gevolgen na 72 uur uitval zonder betrouwbare terugval"}
-    kern:          {min: 1, max: 2, tekst: "belangrijke taak; gevolgen van uitval tijdelijk op te vangen"}
-    ondersteunend: {min: 1, max: 1, tekst: "vooral sturing, planning of beheer; de hoofdtaak kan voorlopig door"}
-    onbekend:      {min: null, max: null, tekst: "gevolgen nog onduidelijk; de proceseigenaar laat het uitzoeken. Geen niveau."}
+# Vloer: SEAL 0 en 1 vervallen (ondergrens ATLAS/SVB, Octavian 9 dec 22:31).
+vloer: 2
 
-D:
-  vraag: "Wat kan iemand met deze gegevens als ze allemaal op straat liggen?"
-  klassen:
-    1: {tekst: "niets", voorbeelden: ["open data", "al openbare stukken", "geanonimiseerde statistiek"]}
-    2: {tekst: "hinder: spam, phishing, gezichtsverlies", voorbeelden: ["naam, adres, e-mail", "interne notities"]}
-    3: {tekst: "zware schade voor mensen: fraude, afpersing, discriminatie", voorbeelden: ["BSN in bulk", "gezondheid", "strafrecht", "schulden", "inloggegevens"]}
-    4: {tekst: "gevaar voor levens of voor de staat", voorbeelden: ["afgeschermde adressen", "getuigen", "defensie", "staatsgeheim", "sleutels van vitale systemen"]}
+# ---- C4: toets -> K (hoofdstuk 2, 7b punt 3) ----
+K_regels:
+  b_vragen:
+    id: K-B
+    waarom: "Alleen B3 (dienstverlening), B4 (wettelijke plicht) en B7 (herstel) tellen; B2 imago, B5 kosten en B6 moraal niet, anders komt de kantinekassa op K4. De hoogste telt, nooit optellen."
+    tellen_mee: [B3, B4, B7]
+  b_naar_k:   # hoogste B-score -> K
+    5: {k: 4, waarom: "B5: geen minuut tot hooguit 4 uur zonder (herstel < 4 uur) is K4."}
+    4: {k: 3, waarom: "B4: hooguit een dag zonder (dagdeel, 8 werkuren) is K3."}
+    3: {k: 2, waarom: "B3: hooguit een week zonder (16 werkuren, herstel 8-24 uur) is K2."}
+    2: {k: 1, waarom: "B2: een week tot een maand zonder is K1."}
+    1: {k: 1, waarom: "B1: een maand of langer zonder is K1."}
+  stap0:
+    kritiek:       {id: K-S0-kritiek, max: 4, min: 1, waarom: "Kritiek: K4 is mogelijk."}
+    kritiek_formeel: {id: K-S0-formeel, max: 4, min: 3, waarom: "Formeel aangewezen als kritiek (vitaal, essentieel onder de Cyberbeveiligingswet): minstens K3."}
+    kern:          {id: K-S0-kern, max: 3, min: 1, waarom: "Kern: hooguit K3; tijd alleen is niet genoeg (stap 0 begrenst)."}
+    ondersteunend: {id: K-S0-ondersteunend, max: 2, min: 1, waarom: "Ondersteunend: hooguit K2; de kantinekassa is geen DigiD."}
+    onbekend:      {id: K-S0-onbekend, k: 4, waarom: "Onbekend: voorlopig de hoogste waarde (K4) en melding 'twijfel'; de proceseigenaar zoekt het binnen 10 werkdagen uit, het sjabloon is niet printbaar."}
+  vervangtijd:   # band 0-4 (0: tot 3 dagen, 1: tot 2 weken, 2: tot 3 maanden, 3: tot een jaar, 4: langer dan een jaar of onbekend)
+    0: {id: K-V-0, max: 1, waarom: "Binnen 3 dagen te vervangen of te herbouwen: hooguit K1."}
+    1: {id: K-V-1, max: 2, waarom: "Binnen 2 weken te vervangen: hooguit K2."}
+    2: {id: K-V-2, max: 3, waarom: "Binnen 3 maanden te vervangen: hooguit K3."}
+    3: {id: K-V-3, max: 4, waarom: "Tot een jaar om te vervangen: geen begrenzing; K4 kan alleen via de tijd."}
+    4: {id: K-V-4, plus: 1, max_na_plus: 3, waarom: "Langer dan een jaar of niet te vervangen: een klasse hoger, hooguit K3 (K4 alleen via de tijd)."}
 
-# Cel = minimumeis (SEAL). Rij = K, kolom = D. Komt overeen met MATRIX in bereken.py, behalve K1 x D1:
-# hier 0 (niets te beschermen, alleen een maand of langer uitval), in bereken.py 0 of 1 afhankelijk van de uitvalimpact.
+# ---- C4: toets -> D (hoofdstuk 3, 7b punt 4) ----
+D_regels:
+  - {id: D-V3,       d: 4, waarom: "V3 (levensgevaar) = ja: D4. Geheim is niet altijd D4; pas levensgevaar of staatsgeheim is D4."}
+  - {id: D-STAATSGEHEIM, d: 4, waarom: "Staatsgeheim: D4 (gevaar voor de staat)."}
+  - {id: D-V1,       d: 3, waarom: "V1 = ja (bestuurlijk geheim, bijv. grondaankoop): zware schade, D3 en niet D4."}
+  - {id: D-V2,       d: 3, waarom: "V2 = ja (voorlopig Geheim): D3."}
+  - {id: D-V7,       d: 3, waarom: "V7 = ja: Geheim, D3."}
+  - {id: D-V4,       d: 3, waarom: "V4 = ja (zware schade bij Vertrouwelijk): D3."}
+  - {id: D-BIJZONDER, d: 3, waarom: "Bijzondere of strafrechtelijke persoonsgegevens (AVG art. 9 en 10): D3."}
+  - {id: D-BSN,      d: 3, waarom: "BSN van meer dan 1.000 personen: D3. De grens van 1.000 is een eigen keuze."}
+  - {id: D-FIN,      d: 3, waarom: "Financiele of inloggegevens: identiteitsfraude of afpersing mogelijk, D3."}
+  - {id: D-V5,       d: 2, waarom: "V5 = ja (herkenbaar maken, ook door combinatie van velden): D2."}
+  - {id: D-V6,       d: 2, waarom: "V6 = ja (bedrijfsvertrouwelijk): D2."}
+  - {id: D-OPENBAAR, d: 1, waarom: "V8 ja en V1-V7 nee: openbaar, D1."}
+  - {id: D-REST,     d: 2, waarom: "Niet openbaar bevestigd maar ook geen V-vraag ja: Vertrouwelijk, D2."}
+  - {id: D-TWIJFEL,  d: 4, waarom: "Weet-ik-niet of antwoord ontbreekt: voorlopig D4 en melding 'twijfel'; het uitzoeken is aan de proceseigenaar."}
+bsn_grens: 1000
+
+# ---- Matrix (hoofdstuk 4), cel = minimumeis ----
 matrix:
-  1: {1: 0, 2: 2, 3: 3, 4: 4}
+  1: {1: 2, 2: 2, 3: 3, 4: 4}
   2: {1: 2, 2: 2, 3: 3, 4: 4}
   3: {1: 3, 2: 3, 3: 3, 4: 4}
   4: {1: 3, 2: 3, 3: 3, 4: 4}
+k4_streefniveau: 4   # K4: eis 3, streef 4 als gunningscriterium (besluit Octavian 9 dec 22:27)
 
-# K4 geeft streefniveau 4. Een harde eis op 4 alleen als Octavian daarvoor kiest (beslissing open).
-k4_streefniveau: 4
-k4_harde_eis_4: false
+# ---- Verhogingen na de cel (hoofdstuk 4, 5, 8) ----
+atlas_vloer:   # profiel -> (eis, streef)
+  A: {eis: 2, streef: 2, waarom: "ATLAS-profiel A: ondergrens SEAL 2."}
+  B: {eis: 3, streef: 3, waarom: "ATLAS-profiel B: ondergrens SEAL 3."}
+  C: {eis: 3, streef: 4, waarom: "ATLAS-profiel C: eis 3, streef 4 (C alleen selectief, zoals K4)."}
+integriteit5_min: 3   # I = 5: eis minstens 3 (hoofdstuk 7b punt 5)
+verzwaring: {plus: 1, max: 3, waarom: "Openbare orde, veiligheid, justitie, opsporing, defensie of brongegevens basisregistratie: een niveau hoger, hooguit 3."}
+zeer_gevoelig: {waarom: "D3, vervangtijd langer dan 3 maanden en minstens K2: streef 4, eis blijft 3."}
