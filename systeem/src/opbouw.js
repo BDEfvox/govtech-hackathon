@@ -24,7 +24,7 @@ export const AANBESTEDING_BRONNEN = ['hilversum-esb-leidraad', 'dh-leidraad', 'd
 export const NORM_BRONNEN = [
   'eu-csf-2025', 'eu-csf-guidance', 'vng-handreiking-cloud-2026', 'gibit-2025', 'bio2-2026', 'arvodi-2025',
   'arbit-2022', 'aanbestedingswet-2012', 'gids-proportionaliteit', 'avg', 'data-act', 'rijk-cloudbeleid-2026',
-  'forum-standaardisatie',
+  'forum-standaardisatie', 'dictu-toetsingsinstrument-2026',
 ];
 /** Dezelfde lijst, afgeleid uit het meegegeven corpus (dat is wat de bouwfunctie echt gebruikt). */
 export function normBronnenVan(corpus) {
