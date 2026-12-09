@@ -171,3 +171,13 @@ details.uitleg>summary:hover{background:var(--raise);color:var(--ink)}
 .voortgang i{display:block;height:100%;border-radius:2px;background:var(--aink)}
 
 @media (prefers-reduced-motion:reduce){details.rij>summary::after,details.uitleg>summary::before,.btn,.seg-c button,.ctabs button,.keuze{transition:none}}
+
+/* ---------- hulpjes ---------- */
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- aanraakscherm of smal scherm: kleine knoppen en uitklappers minstens 36px ---------- */
+@media (pointer:coarse),(max-width:899px){
+  :root{--knop-klein:36px}
+  details.uitleg>summary{min-height:36px}
+}
