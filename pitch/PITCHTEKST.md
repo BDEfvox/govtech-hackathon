@@ -39,4 +39,4 @@ Afronden: SEAL-3, 71 eisen, één punt ligt bij het Kantoor. Ze kan nu al printe
 
 **Dia 10: Het rapport**
 
-En dit krijgt Sanne in handen: het niveau en waarom, de eisen met hun bron, wat ze aanpaste en wat de jurist nog moet uitzoeken. In de huisstijl van haar eigen gemeente. Klaar voor het bestek, in vijf minuten. Alles is open source. Onze vraag aan DACC en VNG: toets dit met ons op drie echte aanbestedingen. Dank u wel. (2:30–2:55)
+En dit krijgt Sanne in handen: het niveau en waarom, elke eis met zijn bron, en bij de 31 eisen die voor deze tender niet gelden de reden waarom. Daarnaast wat ze aanpaste en wat de jurist nog moet uitzoeken. In de huisstijl van haar eigen gemeente. Klaar voor het bestek, in vijf minuten. Alles is open source. Onze vraag aan DACC en VNG: toets dit met ons op drie echte aanbestedingen. Dank u wel. (2:30–2:55)
