@@ -316,7 +316,7 @@
     var aanRest = v.groep.concat(v.algemeen).some(function (k) { return a.kenmerken && a.kenmerken.indexOf(k.id) >= 0; });
     if (!open && !rest) { return ''; }
     return '<fieldset class="keuzegroep"><legend class="keuzegroep__legenda">Wat hoort erbij?</legend>' + open +
-      (rest ? '<details class="uitklap"' + (aanRest || !open ? ' open' : '') + '><summary>Meer</summary>' + rest + '</details>' : '') + '</fieldset>';
+      rest + '</fieldset>';
   }
 
   function zonderDiakrieten(s) {

@@ -6,6 +6,33 @@
   // `kritikaliteit` volgt de classificatietoets (kritiek, kern, ondersteunend).
   CS.casussen = [
     {
+      id: 'denhaag-edepot-openbaar',
+      titel: 'Den Haag: e-depot voor openbare raadsstukken',
+      organisatie: "Den Haag ('s-Gravenhage)",
+      organisatieGroep: 'gemeente',
+      bestuurslaag: 'gemeente',
+      tender: 'ict-dms',
+      kritikaliteit: 'ondersteunend',
+      bron: 'leverancier',
+      kort: 'Zelfde onderwerp, andere gegevens, dus andere eisen: dit e-depot bewaart alleen openbare stukken en vraagt daarom weinig.',
+      herkomst: 'Demo met twee tenders over hetzelfde onderwerp. Kolommen zijn een aanname.',
+      kolommen: ['documentnummer', 'titel', 'vergaderdatum', 'raadscommissie', 'documenttype', 'publicatiedatum', 'bestandsformaat']
+    },
+    {
+      id: 'denhaag-edepot-burgerdossiers',
+      titel: 'Den Haag: e-depot voor dossiers van inwoners',
+      organisatie: "Den Haag ('s-Gravenhage)",
+      organisatieGroep: 'gemeente',
+      bestuurslaag: 'gemeente',
+      tender: 'ict-dms',
+      kritikaliteit: 'kern',
+      bron: 'leverancier',
+      kort: 'Zelfde onderwerp, andere gegevens, dus andere eisen: dit e-depot bewaart dossiers van inwoners en vraagt daarom veel meer.',
+      herkomst: 'Demo met twee tenders over hetzelfde onderwerp. Kolommen zijn een aanname.',
+      kolommen: ['dossiernummer', 'zaaktype', 'besluit', 'bsn', 'achternaam', 'geboortedatum', 'adres', 'telefoonnummer',
+        'medische_indicatie', 'iban']
+    },
+    {
       id: 'zaaksysteem',
       titel: 'Nieuw zaaksysteem',
       organisatie: 'Amersfoort',

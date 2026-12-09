@@ -372,27 +372,61 @@
     return { niveau: u.niveau, berekend: u.niveau, handmatig: false, redenen: u.redenen, regelIds: u.regelIds };
   }
 
-  // ---------- combinaties (V8) ----------
-  function slotLijst(x) { return Array.isArray(x) ? x : [x]; }
+  // ---------- combinaties (V8, bron: CS.veldgroepen en CS.combinatieregels) ----------
+  function kopDelen(naam) {
+    var t = String(naam == null ? '' : naam).replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
+    return t.split(/[^a-z0-9]+/).filter(Boolean);
+  }
 
-  // Per aanwezige combinatie: {regel, kolommen}. Aanwezig = minAantal (standaard alle) gegevens komen voor in de kolommen.
+  // Trefwoord telt alleen als het als heel woorddeel (of aaneengesloten reeks hele woorddelen) in de kolomkop staat.
+  function trefwoordInKop(delen, tw) {
+    var doel = String(tw).toLowerCase().replace(/[^a-z0-9]+/g, '');
+    if (!doel) return false;
+    for (var i = 0; i < delen.length; i++) {
+      var acc = '';
+      for (var j = i; j < delen.length && j < i + 4; j++) {
+        acc += delen[j];
+        if (acc === doel) return true;
+        if (acc.length >= doel.length) break;
+      }
+    }
+    return false;
+  }
+
+  function kolomGroepen(kolom) {
+    var delen = kopDelen(kolom && kolom.naam), uit = [];
+    lijst(CS.veldgroepen).forEach(function (g) {
+      if (lijst(g.trefwoorden).some(function (tw) { return trefwoordInKop(delen, tw); })) uit.push(g.id);
+    });
+    return uit;
+  }
+
+  // Per aanwezige combinatie: {regel, kolommen}. Aanwezig = alle groepen van de regel komen voor in de kolommen.
   function combinaties(state) {
-    var uit = [], kols = lijst(state && state.kolommen);
-    lijst(CS.combinaties).forEach(function (rg) {
-      var sl = lijst(rg.soorten), dek = 0, leden = [];
-      sl.forEach(function (s) {
-        var alt = slotLijst(s), hit = kols.filter(function (k) { return k && alt.indexOf(k.itemId) >= 0; });
-        if (hit.length) { dek++; hit.forEach(function (k) { if (leden.indexOf(k) < 0) leden.push(k); }); }
+    var uit = [], kols = lijst(state && state.kolommen).filter(Boolean);
+    var gr = kols.map(function (k) { return { k: k, g: kolomGroepen(k) }; });
+    lijst(CS.combinatieregels).forEach(function (rg) {
+      var groepen = lijst(rg.groepen), leden = [], dek = 0;
+      groepen.forEach(function (id) {
+        var hit = gr.filter(function (x) { return x.g.indexOf(id) >= 0; });
+        if (hit.length) { dek++; hit.forEach(function (x) { if (leden.indexOf(x.k) < 0) leden.push(x.k); }); }
       });
-      var min = typeof rg.minAantal === 'number' ? rg.minAantal : sl.length;
-      if (dek >= min && dek > 0) uit.push({ regel: rg, kolommen: leden, dekking: dek, min: min });
+      if (groepen.length && dek === groepen.length) {
+        var regel = {};
+        Object.keys(rg).forEach(function (n) { regel[n] = rg[n]; });
+        regel.minNiveau = rg.minSeal;
+        uit.push({ regel: regel, kolommen: leden, dekking: dek, min: groepen.length });
+      }
     });
     return uit;
   }
 
   function combiReden(rg) {
     var m = rg.motivering || {};
-    return 'combinatie: ' + rg.naam + '. ' + [m.feiten, m.afweging, m.conclusie].filter(Boolean).join(' ');
+    var tekst = 'combinatie: ' + rg.naam + '. ' + [m.feiten, m.afweging, m.conclusie].filter(Boolean).join(' ');
+    if (rg.ontwerpregel) tekst += ' Ontwerpregel: ' + rg.ontwerpregel;
+    if (rg.status) tekst += ' (status: ' + rg.status + ').';
+    return tekst;
   }
 
   // Bepaalt per kolom het niveau na opschaling per combinatie en welke kolommen losgekoppeld lager blijven.
@@ -401,13 +435,12 @@
     lijst(state && state.kolommen).forEach(function (k) { basis[k.id] = basisNiveau(state, k); });
     combinaties(state).forEach(function (c) {
       var nv = c.regel.minNiveau, rg = c.regel;
-      // Handmatig lager geplaatste leden mogen lager blijven, maar minder dan minAantal gegevens.
+      // Handmatig lager geplaatste leden mogen lager blijven, maar nooit samen een volledige combinatie vormen.
       var laag = c.kolommen.filter(function (k) { var b = basis[k.id]; return b.handmatig && rang(b.niveau) < rang(nv); });
-      var slots = lijst(rg.soorten).map(slotLijst);
+      var groepen = lijst(rg.groepen);
       function laagDekking() {
-        return slots.filter(function (alt) { return laag.some(function (k) { return alt.indexOf(k.itemId) >= 0; }); }).length;
+        return groepen.filter(function (id) { return laag.some(function (k) { return kolomGroepen(k).indexOf(id) >= 0; }); }).length;
       }
-      // Het lagere deel mag nooit een volledige combinatie bevatten: haal zo nodig handmatig verplaatste leden omhoog.
       while (laag.length && laagDekking() >= c.min) {
         var k0 = laag.shift();
         var p0 = plan[k0.id] = plan[k0.id] || { niveau: null, redenen: [] };
@@ -592,6 +625,7 @@
     niveauVoorGroep: niveauVoorGroep,
     niveauVoorKolom: niveauVoorKolom,
     combinaties: combinaties,
+    kolomGroepen: kolomGroepen,
     compartimenten: compartimenten,
     samenvatting: samenvatting,
     profiel: profiel,

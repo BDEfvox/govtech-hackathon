@@ -7,7 +7,7 @@ Een ambtenaar kiest de tender, levert alleen kolomkoppen aan en krijgt per SEAL-
 Open `dist/index.html` in een browser (één bestand, werkt zonder internet), of `index.html` in deze map.
 
 ## Uitgangspunten
-- Beslismodel met uitgeschreven regels (`js/regels.js`, `js/indeling.js`, `js/combinaties.js`). Geen taalmodel beslist over niveau, classificatie of selectie.
+- Beslismodel met uitgeschreven regels (`js/regels.js`, `js/indeling.js`, `js/combinatieregels.js`). Geen taalmodel beslist over niveau, classificatie of selectie.
 - Van aangeleverde bestanden worden alleen de kolomkoppen gelezen, in de browser.
 - Elke eis heeft een bron en een motivering; elke weggevallen eis heeft een reden.
 - Eigen voorbeeldmatrix en voorbeelddrempels; geen materiaal dat alleen op Alkemio is gedeeld.
@@ -15,7 +15,7 @@ Open `dist/index.html` in een browser (één bestand, werkt zonder internet), of
 ## Bouwen en testen
 ```
 python3 bouw.py                 # maakt dist/index.html
-for t in indeling lezer eisen v5 consensus combinaties v9; do node tests/test_$t.js; done
+for t in indeling lezer eisen v5 consensus combinaties v9 demo; do node tests/test_$t.js; done
 ```
 Bekend: `tests/test_sjabloon.js` heeft één falende test (bijlagen).
 
