@@ -14,6 +14,7 @@
     "proef": "node src/node/cli.js",
     "proef:bronnen": "node scripts/proef-bronnen-eerst.mjs",
     "proef:meetbaar": "node scripts/meetbaar-proef.mjs",
+    "proef:seal-metis": "node scripts/seal-metis-proef.mjs",
     "bouw:bronnen": "node scripts/bouw-bronnen.mjs",
     "bouw:catalogus": "node scripts/bouw-catalogus.mjs",
     "bouw:worker": "node scripts/bouw-worker.mjs",
