@@ -13,7 +13,8 @@ export function maakD1Opslag(db) {
       ).bind(analyse.id, (analyse.invoer && analyse.invoer.naam) || null, analyse.status, analyse.bijgewerkt || analyse.aangemaakt, JSON.stringify(analyse)).run();
     },
     async lijst() {
-      const { results } = await db.prepare('SELECT id, naam, status, bijgewerkt FROM analyses ORDER BY bijgewerkt DESC LIMIT 100').all();
+      // Meetbaar-resultaten staan in dezelfde tabel; ze horen niet in de lijst met analyses.
+      const { results } = await db.prepare("SELECT id, naam, status, bijgewerkt FROM analyses WHERE status IS NOT 'meetbaar' ORDER BY bijgewerkt DESC LIMIT 100").all();
       return results;
     },
   };

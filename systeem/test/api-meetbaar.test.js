@@ -1,0 +1,345 @@
+// De API voor meetbaar maken (CONTRACT.md, "Meetbaar"), met de mock-provider en opslag in het geheugen.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import '../../site/js/selectieregels.js';
+import '../../site/js/selectie.js';
+import { maakApi } from '../src/api.js';
+import * as bronnen from '../src/bronnen.js';
+import { maakMockProvider, maakGreenPT, AiFout } from '../src/ai/provider.js';
+import { maakMeetbaar, maakSessieCorpus, selectieUitIds, MeetbaarFout } from '../src/meetbaar.js';
+import { LIMIETEN } from '../src/meetbaar-invoer.js';
+import { maakD1Opslag } from '../src/worker/opslag-d1.js';
+
+const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const lees = (rel) => JSON.parse(fs.readFileSync(path.join(SYSTEEM, rel), 'utf8'));
+const corpus = bronnen.laadCorpus(lees('data/corpus.json'));
+const clausules = lees('data/clausules.json');
+const selectie = lees('data/selectie-zaaksysteem-saas.json');
+const casusBestand = lees('casussen/zaaksysteem-saas.json');
+const IDS = selectie.gekozen.map((g) => g.id);
+const klok = () => new Date('2026-12-10T09:00:00.000Z');
+
+function geheugenOpslag() {
+  const rijen = new Map();
+  return {
+    rijen,
+    async lees(id) { return structuredClone(rijen.get(id) ?? null); },
+    async schrijf(o) { rijen.set(o.id, structuredClone(o)); },
+    async lijst() { return [...rijen.values()].map((o) => ({ id: o.id, status: o.status })); },
+  };
+}
+
+function maakTestApi(overrides = {}) {
+  let n = 0;
+  const deps = {
+    corpus,
+    clausules,
+    provider: maakMockProvider(),
+    opslag: geheugenOpslag(),
+    nu: klok,
+    id: () => `an_test${++n}`,
+    logFout(e) { assert.fail(e.stack ?? String(e)); },
+    ...overrides,
+  };
+  const handel = maakApi(deps);
+  const vraag = async (method, pad, body) => {
+    const [kaal, zoek = ''] = pad.split('?');
+    const r = await handel({ method, pad: kaal, query: new URLSearchParams(zoek), body });
+    const isJson = r.headers['content-type'].startsWith('application/json');
+    return { ...r, data: isJson ? JSON.parse(r.body) : null };
+  };
+  return { vraag, deps };
+}
+
+function aanvraag(wijzig = () => {}) {
+  const b = {
+    casus: {
+      naam: casusBestand.naam,
+      organisatie: casusBestand.organisatie,
+      bestuurslaag: casusBestand.func.bestuurslaag,
+      func: structuredClone(casusBestand.func),
+      selectie: {
+        niveau: casusBestand.selectie.niveau,
+        niveauHerkomst: casusBestand.selectie.niveauHerkomst,
+        tendersoort: casusBestand.selectie.tendersoort,
+        scope: structuredClone(casusBestand.selectie.scope),
+      },
+    },
+    gekozen: [...IDS],
+    afvallers: structuredClone(selectie.afvallers),
+  };
+  wijzig(b);
+  return b;
+}
+
+function heeftSleutel(x, naam) {
+  if (Array.isArray(x)) return x.some((y) => heeftSleutel(y, naam));
+  if (x && typeof x === 'object') return Object.entries(x).some(([k, v]) => k.toLowerCase().startsWith(naam) || heeftSleutel(v, naam));
+  return false;
+}
+
+function isFout(r, status, code, patroon) {
+  assert.equal(r.status, status, r.body);
+  assert.deepEqual(Object.keys(r.data).sort(), ['code', 'fout']);
+  assert.equal(r.data.code, code, r.data.fout);
+  if (patroon) assert.match(r.data.fout, patroon);
+}
+
+// ---------------------------------------------------------------------------------------------
+// selectieUitIds en data/clausules.json
+
+test('selectieUitIds geeft met de 46 ids dezelfde gekozen clausules als selecteer.py', () => {
+  assert.equal(IDS.length, 46);
+  const s = selectieUitIds(clausules, { ...selectie.invoer, gekozen: [...IDS].reverse(), afvallers: selectie.afvallers });
+  assert.deepEqual(s.gekozen, selectie.gekozen);
+  assert.deepEqual(s.afvallers, selectie.afvallers);
+  assert.deepEqual(s.telling, selectie.telling);
+  assert.deepEqual(s.bibliotheek, selectie.bibliotheek);
+});
+
+test('selectieUitIds geeft maakMeetbaar dezelfde uitkomst als de selectie uit het bestand', async () => {
+  const draai = (sel) => maakMeetbaar(structuredClone(casusBestand), { selectie: sel, corpus, bronnen, provider: maakMockProvider(), nu: klok });
+  const a = await draai(selectie);
+  const b = await draai(selectieUitIds(clausules, { ...selectie.invoer, gekozen: IDS, afvallers: selectie.afvallers }));
+  for (const veld of ['clausules', 'voorstellen', 'telling', 'dekking', 'vaag', 'profiel']) assert.deepEqual(b[veld], a[veld], veld);
+});
+
+test('selectieUitIds: nooit een clausule erbij; onbekend, dubbel of tegenstrijdig is een MeetbaarFout', () => {
+  const een = selectieUitIds(clausules, { niveau: 3, gekozen: [IDS[0]] });
+  assert.deepEqual(een.gekozen.map((g) => g.id), [IDS[0]]);
+  const code = (opties) => {
+    try { selectieUitIds(clausules, { niveau: 3, ...opties }); } catch (e) { assert.ok(e instanceof MeetbaarFout); return e.code; }
+    return null;
+  };
+  assert.equal(code({ gekozen: [IDS[0], 'bestaat-niet'] }), 'onbekende_clausule');
+  assert.equal(code({ gekozen: [IDS[0], IDS[0]] }), 'dubbele_clausule');
+  assert.equal(code({ gekozen: [] }), 'geen_selectie');
+  assert.equal(code({ gekozen: [IDS[0]], afvallers: [{ id: IDS[0], reden: 'x' }] }), 'tegenstrijdige_selectie');
+});
+
+test('data/clausules.json: alle clausules, zonder svb, en gelijk aan de bibliotheek van de site', () => {
+  assert.equal(clausules.clausules.length, clausules.aantal);
+  assert.ok(!heeftSleutel(clausules, 'svb'));
+  const site = new Map(globalThis.CS.selectieregels.eisen.map((e) => [e.id, e.tekst]));
+  const uitleg = 'eisen.yaml of de site is veranderd: draai python3 systeem/scripts/bouw_selectie.py';
+  assert.deepEqual(clausules.clausules.map((c) => c.id).sort(), [...site.keys()].sort(), uitleg);
+  for (const c of clausules.clausules) assert.deepEqual(c.tekst, site.get(c.id), `${c.id}: ${uitleg}`);
+});
+
+// ---------------------------------------------------------------------------------------------
+// De hele ronde
+
+test('hele ronde: aanmaken, ophalen, oordeel, profiel en PvE in drie formaten', async () => {
+  const { vraag, deps } = maakTestApi();
+  const antwoorden = [];
+  const doe = async (...a) => { const r = await vraag(...a); antwoorden.push(r); return r; };
+
+  const nieuw = await doe('POST', '/api/meetbaar', aanvraag());
+  assert.equal(nieuw.status, 201, nieuw.body);
+  const m = nieuw.data;
+  assert.equal(m.id, 'mb_test1');
+  assert.equal(m.mock, true);
+  assert.match(m.mockUitleg, /^MOCK/);
+  assert.equal(m.telling.clausules, 46);
+  assert.equal(m.telling.openPlekken, 36);
+  assert.equal(m.casus.voorbeeld, false);
+  // bestuurslaag komt aan in de aanbestedingsfeiten
+  assert.ok(m.clausules.some((c) => c.openPlekken.some((p) => p.waarde === 'GIBIT 2025' && p.herkomst === 'invoer inkoper')));
+  assert.equal(m.spoor, undefined);
+
+  const opnieuw = await doe('GET', `/api/meetbaar/${m.id}`);
+  assert.equal(opnieuw.status, 200);
+  assert.deepEqual(opnieuw.data, m);
+
+  const twee = m.voorstellen.find((v) => v.grootheid === 'beschikbaarheid');
+  const een = m.voorstellen.find((v) => v.status === 'voorgesteld' && v.id !== twee.id);
+  const vpad = (v) => `/api/meetbaar/${m.id}/voorstellen/${encodeURIComponent(v.id)}/oordeel`;
+  const akkoord = await doe('POST', vpad(een), { oordeel: 'akkoord', door: 'S. de Vries' });
+  assert.equal(akkoord.status, 200, akkoord.body);
+  assert.equal(akkoord.data.voorstellen.find((v) => v.id === een.id).beoordeling.status, 'akkoord');
+  const anders = await doe('POST', vpad(twee), { oordeel: 'andere-waarde', waarde: '99,95%', reden: 'Eigen beleid', door: 'S. de Vries' });
+  assert.equal(anders.data.voorstellen.find((v) => v.id === twee.id).beoordeling.label, 'aangepast door ambtenaar');
+  // het eerste oordeel is bewaard gebleven
+  assert.equal(anders.data.voorstellen.find((v) => v.id === een.id).beoordeling.status, 'akkoord');
+
+  const profiel = await doe('POST', `/api/meetbaar/${m.id}/profiel`, { doel: 'SOV-3', niveau: 4, reden: 'BIA', door: 'S. de Vries' });
+  assert.equal(profiel.status, 200, profiel.body);
+  assert.equal(profiel.data.profiel['SOV-3'].niveau, 4);
+  assert.equal(profiel.data.mock, true);
+
+  const pveJson = await doe('GET', `/api/meetbaar/${m.id}/pve`);
+  assert.equal(pveJson.data.meta.mock, true);
+  assert.equal(pveJson.data.meta.voorstellen.akkoord, 1);
+  assert.equal(pveJson.data.meta.voorstellen.andereWaarde, 1);
+  const csv = await doe('GET', `/api/meetbaar/${m.id}/pve?formaat=csv`);
+  assert.match(csv.headers['content-type'], /^text\/csv/);
+  assert.match(csv.headers['content-disposition'], /attachment; filename="pve-meetbaar-.*-mock\.csv"/);
+  assert.match(csv.body.split('\r\n')[0], /MOCK/);
+  const md = await doe('GET', `/api/meetbaar/${m.id}/pve?formaat=md`);
+  assert.match(md.headers['content-type'], /^text\/markdown/);
+  assert.match(md.body, /^# Programma van Eisen/);
+  assert.match(md.body, /MOCK/);
+  assert.match(md.body, /99,95%/);
+
+  // svb nergens: geen veld met die naam. (De clausuletekst over Suwinet noemt wel de instantie SVB; dat is geen veld.)
+  for (const r of antwoorden) {
+    assert.ok(!r.data || !heeftSleutel(r.data, 'svb'));
+    assert.doesNotMatch(r.body, /svbMaatregelen|"svb/i);
+  }
+  assert.ok(![...deps.opslag.rijen.values()].some((o) => heeftSleutel(o, 'svb')));
+  // meetbaar-resultaten staan niet tussen de analyses en zijn niet als analyse op te vragen
+  assert.deepEqual((await vraag('GET', '/api/analyses')).data, []);
+  isFout(await vraag('GET', `/api/analyses/${m.id}`), 404, 'onbekende_analyse');
+});
+
+test('de uitvoer van CS.selectie van de site is direct bruikbaar als gekozen en afvallers', async () => {
+  const r = globalThis.CS.selectie.selecteer({
+    niveau: 3, tender: 'ict-zaak', scope: 'saas', omvang: 'klein', veldgroepen: ['bsn', 'naam', 'adres'], datasoorten: ['persoonsgegevens'],
+  });
+  assert.deepEqual(r.gekozen.map((e) => e.id), IDS);
+  const { vraag } = maakTestApi();
+  const uit = await vraag('POST', '/api/meetbaar', aanvraag((b) => {
+    b.gekozen = r.gekozen.map((e) => e.id);
+    b.afvallers = r.afvallers;
+  }));
+  assert.equal(uit.status, 201, uit.body);
+  assert.equal(uit.data.selectie.telling.afgevallen, r.afvallers.length);
+});
+
+test('documenten van de inkoper worden sessiebron; ook zonder witregels valt niets weg', async () => {
+  const lang = `${'Algemene toelichting over de organisatie zonder getallen. '.repeat(200)}De helpdesk is bereikbaar op werkdagen tussen 07:00 en 19:00 uur.`;
+  const sessie = maakSessieCorpus([{ titel: 'BIA', tekst: lang }]);
+  assert.ok(sessie.passages.length > 5);
+  assert.ok(sessie.passages.every((p) => p.tekst.length <= 1200));
+  assert.match(sessie.passages.at(-1).tekst, /07:00 en 19:00/);
+  const { vraag } = maakTestApi();
+  const r = await vraag('POST', '/api/meetbaar', aanvraag((b) => { b.inkoperDocumenten = [{ titel: 'BIA', tekst: lang }]; }));
+  assert.equal(r.status, 201, r.body);
+  assert.deepEqual(r.data.casus.inkoperDocumenten, [{ bronId: 'inkoper:1', titel: 'BIA' }]);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Foutgevallen
+
+test('onbekende ids: meetbaar-resultaat, voorstel en clausule', async () => {
+  const { vraag, deps } = maakTestApi();
+  const oordeel = { oordeel: 'akkoord', door: 'x' };
+  for (const [method, pad, body] of [
+    ['GET', '/api/meetbaar/mb_nietbestaand'],
+    ['GET', '/api/meetbaar/an_test'],
+    ['GET', '/api/meetbaar/mb_nietbestaand/pve'],
+    ['POST', '/api/meetbaar/mb_nietbestaand/voorstellen/voorstel%3Ax/oordeel', oordeel],
+    ['POST', '/api/meetbaar/mb_nietbestaand/profiel', { doel: 'SOV-1', niveau: 2, reden: 'r', door: 'x' }],
+  ]) isFout(await vraag(method, pad, body), 404, 'onbekend_meetbaar');
+  isFout(await vraag('POST', '/api/meetbaar', aanvraag((b) => b.gekozen.push('verzonnen-clausule'))), 400, 'onbekende_clausule', /verzonnen-clausule/);
+  assert.equal(deps.opslag.rijen.size, 0);
+  const { data: m } = await vraag('POST', '/api/meetbaar', aanvraag());
+  isFout(await vraag('POST', `/api/meetbaar/${m.id}/voorstellen/voorstel%3Anietbestaand/oordeel`, oordeel), 404, 'onbekend_voorstel');
+  isFout(await vraag('GET', `/api/meetbaar/${m.id}/pve?formaat=doc`), 400, 'onbekend_formaat');
+  isFout(await vraag('DELETE', `/api/meetbaar/${m.id}`), 405, 'methode_niet_toegestaan');
+});
+
+test('oordeel en profiel: reden, naam en doel zijn verplicht en worden gecontroleerd', async () => {
+  const { vraag } = maakTestApi();
+  const { data: m } = await vraag('POST', '/api/meetbaar', aanvraag());
+  const v = m.voorstellen.find((x) => x.status === 'voorgesteld');
+  const pad = `/api/meetbaar/${m.id}/voorstellen/${encodeURIComponent(v.id)}/oordeel`;
+  isFout(await vraag('POST', pad, { oordeel: 'andere-waarde', waarde: '9 dagen', door: 'x' }), 400, 'ongeldige_invoer', /reden/);
+  isFout(await vraag('POST', pad, { oordeel: 'andere-waarde', reden: 'r', door: 'x' }), 400, 'ongeldige_invoer', /waarde/);
+  isFout(await vraag('POST', pad, { oordeel: 'afgewezen', door: 'x' }), 400, 'ongeldige_invoer', /reden/);
+  isFout(await vraag('POST', pad, { oordeel: 'akkoord' }), 400, 'ontbrekend_veld', /door/);
+  isFout(await vraag('POST', pad, { oordeel: 'akkoord', waarde: '9 dagen', door: 'x' }), 400, 'ongeldige_invoer');
+  isFout(await vraag('POST', pad, { oordeel: 'misschien', door: 'x' }), 400, 'ongeldig_oordeel');
+  isFout(await vraag('POST', pad, null), 400, 'ongeldige_invoer');
+  isFout(await vraag('POST', pad, { oordeel: 'andere-waarde', waarde: 'x'.repeat(LIMIETEN.waarde + 1), reden: 'r', door: 'x' }), 413, 'te_groot');
+  const profiel = `/api/meetbaar/${m.id}/profiel`;
+  for (const doel of ['SOV-9', 'constructor', '__proto__']) isFout(await vraag('POST', profiel, { doel, niveau: 2, reden: 'r', door: 'x' }), 400, 'onbekend_doel');
+  isFout(await vraag('POST', profiel, { doel: 'SOV-1', niveau: '2', reden: 'r', door: 'x' }), 400, 'ongeldige_invoer');
+  isFout(await vraag('POST', profiel, { doel: 'SOV-1', niveau: 2, door: 'x' }), 400, 'ontbrekend_veld', /reden/);
+  assert.deepEqual((await vraag('GET', `/api/meetbaar/${m.id}`)).data, m);
+});
+
+test('ongeldige en te grote invoer wordt geweigerd, zonder iets te bewaren', async () => {
+  const { vraag, deps } = maakTestApi();
+  const gevallen = [
+    [400, 'ongeldige_invoer', (b) => { delete b.casus; }],
+    [400, 'ontbrekend_veld', (b) => { b.casus.naam = ' '; }],
+    [400, 'ongeldige_invoer', (b) => { b.casus.selectie.niveau = 5; }],
+    [400, 'ongeldige_invoer', (b) => { b.casus.selectie.niveau = '3'; }],
+    [400, 'ontbrekend_veld', (b) => { delete b.casus.selectie.niveauHerkomst; }],
+    [400, 'ongeldige_invoer', (b) => { b.casus.bestuurslaag = 'rijk'; }],
+    [400, 'ongeldige_invoer', (b) => { delete b.casus.bestuurslaag; delete b.casus.func.bestuurslaag; }],
+    [400, 'ongeldige_invoer', (b) => { delete b.casus.func.persoonsgegevens; }],
+    [400, 'onbekend_veld', (b) => { b.casus.voorbeeld = true; }],
+    [400, 'onbekend_veld', (b) => { b.casus.uitsluitenBronnen = ['avg']; }],
+    [400, 'onbekend_veld', (b) => { b.casus.func.looptijdmaanden = 48; }],
+    [400, 'ongeldige_invoer', (b) => { b.gekozen = []; }],
+    [400, 'ongeldige_invoer', (b) => { b.gekozen = [{ id: IDS[0] }]; }],
+    [400, 'dubbele_clausule', (b) => { b.gekozen = [IDS[0], IDS[0]]; }],
+    [400, 'ontbrekend_veld', (b) => { delete b.afvallers[0].reden; }],
+    [400, 'ongeldige_invoer', (b) => { b.casus.selectie.scope.voorwaarden = { nis2: 'ja' }; }],
+    [413, 'te_groot', (b) => { b.casus.naam = 'x'.repeat(LIMIETEN.naam + 1); }],
+    [413, 'te_groot', (b) => { b.casus.func.omschrijving = 'x'.repeat(LIMIETEN.omschrijving + 1); }],
+    [413, 'te_groot', (b) => { b.gekozen = Array.from({ length: clausules.aantal + 1 }, () => IDS[0]); }],
+    [413, 'te_groot', (b) => { b.inkoperDocumenten = Array.from({ length: LIMIETEN.documenten + 1 }, () => ({ tekst: 'x' })); }],
+    [413, 'te_groot', (b) => { b.inkoperDocumenten = [{ tekst: 'x'.repeat(LIMIETEN.documentTekens + 1) }]; }],
+    [413, 'te_groot', (b) => { b.inkoperDocumenten = Array.from({ length: 3 }, () => ({ tekst: 'x'.repeat(LIMIETEN.documentTekens) })); }],
+  ];
+  for (const [status, code, wijzig] of gevallen) {
+    const r = await vraag('POST', '/api/meetbaar', aanvraag(wijzig));
+    assert.equal(r.status, status, `${wijzig} → ${r.body}`);
+    assert.equal(r.data.code, code, `${wijzig} → ${r.body}`);
+  }
+  assert.equal(deps.opslag.rijen.size, 0);
+});
+
+test('zonder provider of sleutel: eerlijke 503, niets bewaard', async () => {
+  for (const provider of [null, maakGreenPT({ apiKey: '' })]) {
+    const { vraag, deps } = maakTestApi({ provider });
+    isFout(await vraag('POST', '/api/meetbaar', aanvraag()), 503, 'geen_provider', provider ? /GREENPT_API_KEY/ : /geen AI-provider/);
+    assert.equal(deps.opslag.rijen.size, 0);
+  }
+});
+
+test('mislukken alle modelaanroepen, dan 502 en niets bewaard', async () => {
+  const provider = { naam: 'greenpt', beschikbaar: true, chatModel: 'x', async chat() { throw new AiFout('http-401', 'GreenPT weigert de API-sleutel (401).'); } };
+  const { vraag, deps } = maakTestApi({ provider });
+  isFout(await vraag('POST', '/api/meetbaar', aanvraag()), 502, 'ai_fout', /401/);
+  assert.equal(deps.opslag.rijen.size, 0);
+});
+
+test('een echte provider levert geen mock-label op', async () => {
+  const provider = { naam: 'greenpt', beschikbaar: true, chatModel: 'x', async chat() { return { tekst: '{"geenWaarde":true,"reden":"test"}', model: 'x', impact: null }; } };
+  const { vraag } = maakTestApi({ provider });
+  const r = await vraag('POST', '/api/meetbaar', aanvraag());
+  assert.equal(r.status, 201);
+  assert.equal(r.data.mock, undefined);
+  assert.doesNotMatch((await vraag('GET', `/api/meetbaar/${r.data.id}/pve?formaat=md`)).body, /MOCK/);
+});
+
+// ---------------------------------------------------------------------------------------------
+// D1: dezelfde tabel; D1 weigert `undefined` bij het binden
+
+test('D1-opslag bewaart een meetbaar-resultaat zonder undefined te binden', async () => {
+  const rijen = new Map();
+  const db = {
+    prepare(sql) {
+      let waarden = [];
+      return {
+        bind(...a) { assert.ok(a.every((x) => x !== undefined), `undefined gebonden: ${sql}`); waarden = a; return this; },
+        async first() { const r = rijen.get(waarden[0]); return r ? { data: r[4] } : null; },
+        async run() { rijen.set(waarden[0], waarden); },
+        async all() { assert.match(sql, /status IS NOT 'meetbaar'/); return { results: [] }; },
+      };
+    },
+  };
+  const { vraag } = maakTestApi({ opslag: maakD1Opslag(db) });
+  const r = await vraag('POST', '/api/meetbaar', aanvraag((b) => { delete b.casus.organisatie; }));
+  assert.equal(r.status, 201, r.body);
+  assert.deepEqual(rijen.get(r.data.id).slice(1, 3), [casusBestand.naam, 'meetbaar']);
+  assert.equal((await vraag('GET', `/api/meetbaar/${r.data.id}`)).data.id, r.data.id);
+  assert.equal((await vraag('GET', '/api/analyses')).status, 200);
+});
