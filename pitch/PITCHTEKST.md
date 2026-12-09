@@ -1,35 +1,42 @@
-# Pitchtekst (3 minuten, ca. 400 woorden)
+# Pitchtekst (3 minuten): workflow en site om en om
+Afwisselend een workflowstap (donkere dia) en het scherm op de site (lichte dia). Tijden zijn cumulatief. Tekst = sprekersnotities in het deck.
 
-Spreektempo ±135 woorden per minuut. Tijden tussen haken zijn cumulatief. **Vet** = nadruk.
+**Dia 1: Wat gebeurt er als je leverancier morgen stopt?**
 
-**Dia 1 — Titel (0:00)**
-Goedemiddag. Dit is Sanne. Ze is inkoopadviseur ICT bij een middelgrote gemeente en moet morgen een zaaksysteem aanbesteden. Haar vraag is simpel: **welk soevereiniteitsniveau hoort hierbij, en wat mag ik dan eisen?**
+Goedemiddag. Dit is Sanne, inkoopadviseur ICT bij een gemeente. Ze moet een zaaksysteem aanbesteden en vraagt zich af: als deze leverancier morgen stopt, wat dan? En wat mag ik eisen? (0:00–0:15)
 
-**Dia 2 — Probleem (0:15)**
-Vandaag krijgt ze daar geen antwoord op. We hebben 75.758 aanbestedingen op TenderNed doorzocht. **Nul** noemen een SEAL-niveau. Bestaande tools tonen álle eisen bij een niveau en laten het wegstrepen aan haar. Gevolg: óf ze eist alles, en sluit de markt uit, óf ze eist niets, en blijft afhankelijk. Dat het risico echt is, zagen we toen een buitenlandse maatregel van de ene op de andere dag een mailbox afsloot.
+**Dia 2: Vijf stappen van productvraag naar rapport**
 
-**Dia 3 — Oplossing (0:40)**
-Wij draaien het om. Eén vraag staat centraal: **wat gebeurt er als deze leverancier morgen stopt?** Uit dat antwoord rekenen we het SEAL-niveau uit, en daarna de eisen die daarbij horen. Geen taalmodel beslist: het zijn vaste regels die een mens invult en een jurist kan nalopen.
+Vandaag krijgt Sanne geen antwoord: nul van 75.758 aanbestedingen noemt een SEAL-niveau. Wij maken er vijf stappen van, en die laten we nu om en om zien: eerst de stap, dan het scherm. (0:15–0:30)
 
-**Dia 4 — De formule (0:55)**
-Eerst de scope: is het cloud, beheer of software? Toegang tot gegevens telt altijd mee, tenzij aantoonbaar uitgesloten. Dan de uitvalimpact: hoe zwaar is de taak, hoe breed en hoe snel voel je het. Dan de gegevens, en hoe lang vervangen duurt. Uitkomst is geen los getal maar een **profiel per doel** uit het EU Cloud Sovereignty Framework, en per doel de vorm: minimumeis of gunningscriterium.
+**Dia 3: “Waarvoor is de tender?”**
 
-**Dia 5 — Demo (1:25)**
-Kijk mee. BAG Purmerend en de GGD Hollands Noorden: allebei SEAL-2. Van de 95 eisen op dat niveau houdt de BAG er **66** en de GGD **62**, en het zijn niet dezelfde, omdat de scope verschilt. En bij elke eis die afvalt staat waarom. Amsterdam, hosting van 126 applicaties: de formule zet de minimumeis op 3 en beloont 4 in de gunning.
+Sanne kiest wat ze inkoopt, bijvoorbeeld een zaaksysteem, en beantwoordt twee vragen in gewone taal. Geen jargon, geen matrix in beeld. (0:30–0:45)
 
-**Dia 6 — Herleidbaar (1:55)**
-Elke eis verwijst naar een openbare bron: GIBIT, de VNG-handreiking, het EU-framework of de wet. Regels staan in YAML, los van de interface, met 123 tests, en we hebben formule en contracten ruim 400 keer zelf aangevallen.
+**Dia 4: Twee vragen bepalen het SEAL-niveau**
 
-**Dia 7 — Proportioneel (2:10)**
-Geen autonomy washing. Op 7.815 IT-aanbestedingen komt ruim driekwart op SEAL-2 en maar 1 procent op SEAL-4. Minimumeisen stoppen bij niveau 3; niveau 4 beloon je in de gunning. Want de Europese markt is nog niet zover, en dan moet je combinaties en consortia **uitnodigen**, niet uitsluiten.
+Achter de schermen zijn het twee vragen. Hoe lang kunnen we zonder deze dienst? En wat kan iemand ermee als de gegevens op straat liggen? Onze eigen matrix maakt daar een SEAL-niveau van; de hoogste van de twee bepaalt. Vaste regels, geen taalmodel. (0:45–1:05) Eerlijk: K4 is eis 3 met streefniveau 4; die keuze ligt nog open.
 
-**Dia 8 — Mens blijft verantwoordelijk (2:30)**
-Wetten veranderen. Nieuwe regelgeving komt binnen als voorstel; een jurist keurt elke wijziging goed of af. De tool rekent, de ambtenaar beslist.
+**Dia 5: Het niveau, met de reden erbij**
 
-**Dia 9 — Open source (2:40)**
-Alles staat open op GitHub: code, regels, casussen en tests.
+Sanne ziet één niveau en in één zin waarom. Klopt het niet, dan past ze het aan, met onderbouwing. (1:05–1:20)
 
-**Dia 10 — Vraag (2:48)**
-Onze vraag aan DACC en VNG: toets de formule met ons op drie echte aanbestedingen. Dan weet Sanne volgend jaar binnen vijf minuten wat ze mag eisen. Dank u wel.
+**Dia 6: Alleen eisen die passen, elk met een bron**
 
-*(Eindigt rond 2:55. Bij tijdnood: dia 8 en 9 samen in één zin.)*
+Dan de eisen. De database heeft 141 goedgekeurde SMART-eisen, elk met een openbare bron. De site kiest alleen wat past bij het niveau en de tender. Spreken een SEAL-eis en een functionele eis elkaar tegen, dan wint de SEAL-eis. Het wettelijk minimum is altijd de ondergrens. (1:20–1:40)
+
+**Dia 7: Eis erbij of eraf, altijd met reden**
+
+Sanne en haar jurist zien de eisen in het sjabloon. Weghalen of toevoegen kan, maar alleen met een reden: dit is tenderspecifiek, of dit is een fout in het systeem. (1:40–1:55)
+
+**Dia 8: Een fout voor één, is een fout voor iedereen**
+
+Meldt Sanne een fout in het systeem, dan gaat die naar het Kantoor: een centrale juristeninstantie die de database voor iedereen aanpast. Elke ochtend komen nieuwe wetten en uitspraken binnen als voorstel; een jurist beslist. En omdat de Europese markt nog niet alles op SEAL-4 kan, zorgen we dat elke bondgenoot minstens één functie op 4 heeft. (1:55–2:20)
+
+**Dia 9: Definitief zodra elke eis rechtmatig is**
+
+Zodra elke eis rechtmatig is, maakt Sanne het definitief. Niet elke tender hoeft langs het Kantoor. (2:20–2:30)
+
+**Dia 10: Het rapport**
+
+En dit krijgt Sanne in handen: het niveau en waarom, de eisen met hun bron, en bij elke eis die afvalt de reden. Klaar voor het bestek, in vijf minuten. Alles is open source. Onze vraag aan DACC en VNG: toets dit met ons op drie echte aanbestedingen. Dank u wel. (2:30–2:55)
