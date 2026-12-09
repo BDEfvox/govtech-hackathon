@@ -1,0 +1,16 @@
+{
+  "name": "ons-systeem",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Backend voor 'Ons systeem': gebronde eisvoorstellen, redeneerboom, controle door de ambtenaar en PvE-export.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/",
+    "start": "node src/node/server.js",
+    "proef": "node src/node/cli.js",
+    "bouw:bronnen": "node scripts/bouw-bronnen.mjs",
+    "bouw:catalogus": "node scripts/bouw-catalogus.mjs"
+  },
+  "license": "MIT"
+}

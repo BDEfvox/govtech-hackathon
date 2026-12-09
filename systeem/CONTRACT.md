@@ -1,0 +1,227 @@
+# Ons systeem — API contract (v0.1, 9 Dec 2026)
+
+This is the backend for the blue boxes in the system design ("Ons systeem"):
+AI analysis + verification by finding sources → suggested requirements with sources →
+redeneerboom → ambtenaar checks correct / incorrect → edit or rerun → individuele eisen → PvE.
+
+The front end (`site/`) talks to it over JSON. Field names are Dutch, like the rest of the site.
+Everything here is stable unless marked *(may change)*.
+
+## Principles the API enforces
+
+- **Selection is rule-based.** Which catalogue requirements apply is decided by the site's own
+  rules (`CS.sjabloon`, by SEAL level, tender type and data types) and by VNG's published
+  level table. No language model selects or drops anything.
+- **Every suggestion carries its source.** A quote only counts as a source if its exact text
+  (after whitespace/hyphen/quote normalisation) is found in the stored source document.
+  AI candidates whose quote is not found never reach the ambtenaar; they appear in the tree as
+  "verworpen".
+- **Metis is a signal only.** Its probabilities set the review order and raise flags. They never
+  approve, drop or change a suggestion.
+- **Every step is logged** with who decided: `Regel`, `Chat-LLM`, `Metis`, `Ambtenaar`, `Inkoper`.
+  The redeneerboom is built from that log, not from the model's own story.
+
+## Endpoints
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/api/status` | Version, whether GreenPT is configured, models, counts of sources and catalogue items |
+| GET | `/api/opties` | Enumerations for the input form (SEAL levels, delivery models, tender types, data types, …) |
+| GET | `/api/casussen` | Ready-made demo inputs (Hilversum ESB, Amsterdam HenT, zaaksysteem SaaS, small module) |
+| GET | `/api/bronnen` | Source corpus metadata (no full text) |
+| GET | `/api/bronnen/:bronId/context?citaat=…` | The quote with surrounding text from the stored source, for the side-by-side check |
+| POST | `/api/analyses` | Body: `Invoer`. Runs the rule streams + WET synchronously. Returns `Analyse` with `status: "regels-klaar"` |
+| POST | `/api/analyses/:id/ai` | Runs the **next chunk** of AI work and returns the updated `Analyse`. Call repeatedly until `status` is `"klaar"` or `"klaar-zonder-ai"`. Optional body `{ "alles": true }` runs everything in one call (local server only) |
+| GET | `/api/analyses/:id` | The current `Analyse` |
+| POST | `/api/analyses/:id/suggesties/:sid/beoordeling` | Body `{ "oordeel": "correct" \| "incorrect", "door": "naam", "toelichting"?: "…" }` |
+| POST | `/api/analyses/:id/suggesties/:sid/aanpassing` | Body `{ "tekst": "…", "door": "naam", "toelichting"?: "…" }`. Saves the edit, re-runs the source-support check, puts it in Individuele eisen |
+| POST | `/api/analyses/:id/suggesties/:sid/opnieuw` | Body `{ "toelichting": "why it was wrong", "door": "naam" }`. Re-analyses **only this suggestion** with the ambtenaar's reason as feedback. Other judgements are kept |
+| GET | `/api/analyses/:id/eisen` | Individuele eisen: every suggestion judged `correct` or `aangepast`, numbered E-01… |
+| GET | `/api/analyses/:id/pve?formaat=json\|md\|csv\|doc` | PvE export. `csv` = per-requirement conformiteitenlijst; `doc` = HTML Word can open |
+
+Errors: HTTP 4xx/5xx with `{ "fout": "message in Dutch", "code": "machine_code" }`.
+IDs in paths are URL-encoded (suggestion IDs contain `:`).
+
+## Types
+
+### Invoer (what the inkoper supplies: SEAL + FUNC)
+
+```json
+{
+  "naam": "Enterprise Service Bus",
+  "organisatie": "Gemeente Hilversum",
+  "seal": "seal4",
+  "sealHerkomst": "Eigen risicoafweging (Eis 3 in de leidraad)",
+  "func": {
+    "omschrijving": "Gehost integratieplatform dat koppelingen routeert, transformeert en logt; leverancier bouwt en beheert de koppelingen.",
+    "tendersoort": "ict-integratie",
+    "leveringsmodel": "saas",
+    "onderdeel": "kernsysteem",
+    "persoonsgegevens": true,
+    "gegevenssoorten": ["persoonsgegevens", "wettelijk"],
+    "koppelingen": 25,
+    "waarde": 790000,
+    "looptijdMaanden": 41,
+    "bestuurslaag": "gemeente",
+    "kritikaliteit": "kern",
+    "bbn": "BBN2"
+  }
+}
+```
+
+| Field | Values | Required |
+|---|---|---|
+| `seal` | `seal0` … `seal4` | yes. Never decided by the system |
+| `sealHerkomst` | free text: DACC-matrix, ATLAS-profiel, eigen risicoafweging, … | no, but shown in the tree |
+| `func.tendersoort` | an `id` from `CS.tendersoorten` (`/api/opties`) | no |
+| `func.leveringsmodel` | `saas`, `paas`, `iaas`, `on-premise`, `hosting`, `maatwerk` | yes |
+| `func.onderdeel` | `kernsysteem`, `module` | no (default `kernsysteem`) |
+| `func.persoonsgegevens` | boolean | yes |
+| `func.gegevenssoorten` | ids from `CS.regels.gegevenssoorten`: `openbaar`, `wettelijk`, `persoonsgegevens`, `bijzonder`, `staatsgeheim` | no |
+| `func.waarde` | euro excl. btw, whole contract term | no (needed for proportionality warnings) |
+| `func.bestuurslaag` | `gemeente`, `provincie`, `waterschap`, `rijk` | yes (GIBIT vs ARBIT/ARVODI, Rijk cloud policy) |
+| `func.kritikaliteit` | `kritiek`, `kern`, `ondersteunend` | no |
+| `func.bbn` | `BBN1`, `BBN2`, `BBN3` (security level from the BIV classification) | no. Without it the VNG stream marks its items "BBN onbekend: ambtenaar beslist" |
+
+### Analyse
+
+```json
+{
+  "id": "an_7f3c9a",
+  "aangemaakt": "2026-12-09T16:02:11.000Z",
+  "bijgewerkt": "2026-12-09T16:03:40.000Z",
+  "invoer": { "…": "Invoer as sent" },
+  "status": "regels-klaar | ai-bezig | klaar | klaar-zonder-ai",
+  "voortgang": { "stap": "verificatie | extra | signalen | klaar", "gedaan": 12, "totaal": 40 },
+  "ai": {
+    "beschikbaar": false,
+    "reden": "Geen GREENPT_API_KEY ingesteld; AI-stappen niet gedraaid.",
+    "chatModel": "glm-5.3",
+    "signaalModel": "metis",
+    "impact": { "energieWh": 0.0, "co2Gram": 0.0, "aanroepen": 0 }
+  },
+  "wet": [ "WetRegel" ],
+  "suggesties": [ "Suggestie" ],
+  "weggelaten": [ "Weggelaten" ],
+  "boom": "Knoop",
+  "log": [ "Stap" ],
+  "samenvatting": {
+    "kandidaten": 172, "voorgesteld": 64, "weggelaten": 108,
+    "letterlijkInBron": 40, "onderbouwdMetCitaat": 15, "geenBron": 9,
+    "aiVoorstellen": 3, "aiVerworpen": 1,
+    "open": 64, "correct": 0, "incorrect": 0, "aangepast": 0
+  }
+}
+```
+
+### Suggestie
+
+```json
+{
+  "id": "vng:G11",
+  "stroom": "regel",
+  "catalogus": "vng-cloud",
+  "titel": "EU/EER-jurisdictie of gelijkwaardig beschermingsniveau",
+  "tekst": "Data en dienstverlening vallen onder Europese wetgeving of gelijkwaardige bescherming.",
+  "soort": "knock-out eis",
+  "bewijs": { "wat": "Contract", "sterkte": 2, "moment": "bij inschrijving" },
+  "aanleiding": ["SEAL", "FUNC"],
+  "reden": "Vereist bij BBN2 (VNG §4.3) en geldt voor SaaS (toepassingsgebied Algemeen).",
+  "bron": {
+    "bronId": "vng-handreiking-cloud-2026",
+    "titel": "VNG Handreiking Eisen aan gemeentelijke Cloudvoorzieningen",
+    "versie": "juli 2026 (concept na marktconsultatie)",
+    "url": "https://vng.nl/sites/default/files/2026-07/handreiking-cloud-voor-gemeenten.pdf",
+    "opgehaald": "2026-12-09",
+    "plaats": "Bijlage PvE, G11",
+    "citaat": "Data en dienstverlening vallen onder Europese wetgeving of gelijkwaardige bescherming.",
+    "verificatie": "letterlijk-in-bron",
+    "gevondenDoor": "catalogus"
+  },
+  "uitleg": null,
+  "signalen": {
+    "bron": "niet-gedraaid",
+    "relevantie": null,
+    "bronSteunt": null,
+    "vlaggen": []
+  },
+  "controles": [
+    { "code": "of-gelijkwaardig", "ernst": "waarschuwing", "tekst": "Verwijst naar een norm zonder 'of gelijkwaardig'.", "wet": "Aw 2012 art. 2.76 lid 2–4" }
+  ],
+  "beoordeling": { "status": "open", "door": null, "op": null, "toelichting": null, "geschiedenis": [] },
+  "volgorde": 7
+}
+```
+
+| Field | Values |
+|---|---|
+| `id` | Stable across reruns: `vng:<ID>`, `sjabloon:<artikel-id>`, `ai:<hash of quote>` |
+| `stroom` | `regel` (catalogue + rules) or `ai` (extra candidate found by the chat model; label it "AI-voorstel") |
+| `catalogus` | `vng-cloud`, `sjabloon` (the site's own contract texts), `ai` |
+| `soort` | `knock-out eis`, `wens`, `geschiktheidseis`, `uitvoeringsvoorwaarde`, `contractbepaling` |
+| `bewijs.sterkte` | 1 zelfverklaring · 2 contractuele toezegging · 3 document · 4 test/demonstratie · 5 onafhankelijke audit/certificaat |
+| `bewijs.moment` | `bij inschrijving`, `na voorlopige gunning`, `tijdens contract` |
+| `aanleiding` | which inputs triggered it: `SEAL`, `FUNC`, `WET` |
+| `bron.verificatie` | `letterlijk-in-bron` (the requirement text itself is in the source) · `onderbouwd-met-citaat` (a verbatim supporting passage was found; the requirement text is derived) · `geen-bron-gevonden` · `niet-gecontroleerd` (AI step not run yet) |
+| `bron.gevondenDoor` | `catalogus`, `regel` (deterministic exact-text search), `chat-llm` |
+| `signalen.bron` | `metis` or `niet-gedraaid` |
+| `signalen.relevantie`, `signalen.bronSteunt` | 0–1 probability from Metis, or `null` |
+| `signalen.vlaggen[]` | `{ "code": "merk" \| "niet-toetsbaar" \| "kennis-ipv-prestatie" \| "nationaliteit", "vraag": "…", "kans": 0.83 }` |
+| `controles[]` | Deterministic WET checks: `merk`, `of-gelijkwaardig`, `nationaliteit`, `proportionaliteit`, `kennis-ipv-prestatie` |
+| `beoordeling.status` | `open`, `correct`, `incorrect`, `aangepast`, `opnieuw-geanalyseerd` (back to the ambtenaar after a rerun) |
+| `volgorde` | Review order. Least certain first when Metis ran; otherwise catalogue order |
+
+### Weggelaten (left out, always with a reason)
+
+```json
+{ "kandidaatId": "sjabloon:soc-continuiteit-zorg", "titel": "Continuïteit van zorg", "catalogus": "sjabloon",
+  "reden": "Deze eis geldt niet bij deze tendersoort.", "wie": "Regel" }
+```
+
+### WetRegel (WET, supplied by the system)
+
+```json
+{ "id": "aw-1.10", "groep": "proportionaliteit | specificaties | ondergrens",
+  "titel": "Proportionaliteit", "regel": "Eisen staan in redelijke verhouding tot het voorwerp van de opdracht.",
+  "bron": { "bronId": "aanbestedingswet-2012", "plaats": "art. 1.10 lid 1", "citaat": "…", "url": "…", "gecontroleerdOp": "2026-12-09" },
+  "uitkomst": "Opdrachtwaarde € 790.000 ligt boven de Europese drempel voor decentrale overheden (€ 216.000)." }
+```
+
+### Knoop (redeneerboom)
+
+```json
+{ "id": "k1", "label": "Aanvraag: Enterprise Service Bus, SEAL-4", "soort": "aanvraag", "wie": "Inkoper",
+  "status": null, "detail": "…", "ref": null, "kinderen": [ "Knoop" ] }
+```
+
+`soort`: `aanvraag`, `bronnen`, `bron`, `kandidaten`, `kandidaat`, `stap`, `uitkomst`, `groep`.
+`wie`: `Regel`, `Chat-LLM`, `Metis`, `Ambtenaar`, `Inkoper`, or `null` for grouping nodes.
+`ref`: a suggestion id, so the UI can jump from the tree to the suggestion.
+The first level always lists **every** catalogue candidate (proposed and left out), so nothing disappears unseen.
+
+### Stap (log entry)
+
+```json
+{ "nr": 17, "tijd": "2026-12-09T16:02:12.004Z", "wie": "Chat-LLM", "actie": "verificatie",
+  "kandidaatId": "sjabloon:exit-plan", "uitkomst": "Citaat gevonden in GIBIT 2025 art. 29.1",
+  "model": "glm-5.3", "impact": { "energieWh": 0.02, "co2Gram": 0.001 } }
+```
+
+### Individuele eis (`/eisen`)
+
+```json
+{ "nr": "E-01", "suggestieId": "vng:G11", "titel": "…", "tekst": "…", "soort": "knock-out eis",
+  "bewijs": { "wat": "Contract", "sterkte": 2, "moment": "bij inschrijving" },
+  "bron": { "…": "as in Suggestie" },
+  "label": "bron geverifieerd | aangepast door ambtenaar | eigen tekst, geen bron",
+  "goedgekeurdDoor": "naam", "goedgekeurdOp": "2026-12-09T16:10:00.000Z" }
+```
+
+## Runtime
+
+- Local: `cd systeem && npm start` → http://localhost:8787 serves `site/` and `/api/*`.
+- Trial runs without the server: `npm run proef -- casussen/hilversum-esb.json`.
+- GreenPT: set `GREENPT_API_KEY` in `systeem/.env` (never committed). Without it the rule streams,
+  exact-quote checks, WET checks, tree, review and export all work; AI steps are marked "niet gedraaid".
+- Hosted *(may change)*: one Cloudflare Worker serving `site/` + `/api/*`, review state in D1,
+  the key as a Worker secret.

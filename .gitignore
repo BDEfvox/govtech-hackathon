@@ -1,1 +1,7 @@
 .DS_Store
+.env
+systeem/.env
+systeem/.dev.vars
+systeem/bronnen/origineel/
+systeem/data/sessies/
+node_modules/
