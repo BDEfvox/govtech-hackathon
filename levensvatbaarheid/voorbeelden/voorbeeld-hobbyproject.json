@@ -1,0 +1,79 @@
+{
+ "project": "voorbeeld-hobbyproject",
+ "bron": "verzonnen voorbeeld (geen echte meting)",
+ "peildatum": "2026-12-01",
+ "licentie": null,
+ "laatste_release": null,
+ "bijdragers": {
+  "ontw-c0": {
+   "organisatie": null,
+   "land": "NL"
+  },
+  "ontw-c1": {
+   "organisatie": null,
+   "land": null
+  }
+ },
+ "commits": [
+  {
+   "auteur": "ontw-c0",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-c0",
+   "datum": "2026-09-10"
+  },
+  {
+   "auteur": "ontw-c0",
+   "datum": "2026-07-10"
+  },
+  {
+   "auteur": "ontw-c0",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-c0",
+   "datum": "2026-09-10"
+  },
+  {
+   "auteur": "ontw-c0",
+   "datum": "2026-07-10"
+  },
+  {
+   "auteur": "ontw-c0",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-c0",
+   "datum": "2026-09-10"
+  },
+  {
+   "auteur": "ontw-c0",
+   "datum": "2026-07-10"
+  },
+  {
+   "auteur": "ontw-c0",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-c0",
+   "datum": "2026-09-10"
+  },
+  {
+   "auteur": "ontw-c0",
+   "datum": "2026-07-10"
+  },
+  {
+   "auteur": "ontw-c1",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-c1",
+   "datum": "2026-09-10"
+  },
+  {
+   "auteur": "ontw-c1",
+   "datum": "2026-07-10"
+  }
+ ]
+}
