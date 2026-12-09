@@ -25,14 +25,15 @@ test('de samengevoegde wijze staat eerst, vragen beantwoorden komt daarna; woord
   assert.ok(h.indexOf('In eigen woorden beschrijven</span>') < 0 && h.indexOf('Word, PDF of plakken') < 0);
 });
 
-test('zonder keuze is de samengevoegde wijze de standaard, met één vak en het uploaden van Word of PDF', function () {
+test('zonder keuze volgen de gegevens uit de tender: vinkjes, geen tweede vak; het uploaden en de aanbevelingen staan bij de richtlijnen', function () {
   var h = scherm('aanleveren').render(state());
-  assert.ok(/id="invoer-wijze-beschrijven"[^>]* checked/.test(h), 'standaard aangevinkt');
-  assert.ok(!/id="invoer-wijze-vragen"[^>]* checked/.test(h));
-  assert.strictEqual((h.match(/<textarea/g) || []).length, 1, 'één vak');
-  assert.ok(h.indexOf('id="invoer-tekst"') >= 0 && h.indexOf('type="file" id="invoer-document"') >= 0);
-  assert.ok(h.indexOf('id="aanbevelingen-woorden"') >= 0, 'aanbevelingen uit vergelijkbare tenders onder het vak');
+  assert.ok(!/name="invoer-wijze"[^>]* checked/.test(h), 'geen aanlevermanier gekozen');
+  assert.ok(/data-gegeven="[^"]+" checked/.test(h), 'gegevens als vinkjes');
+  var open = h.replace(/<details[\s\S]*<\/details>/, '');
+  assert.ok(open.indexOf('<textarea') < 0 && open.indexOf('type="file"') < 0 && open.indexOf('name="invoer-wijze"') < 0, 'buiten Meer geen vak of keuze');
   assert.ok(h.indexOf('id="invoer-formulier"') < 0, 'de vragen verschijnen pas na het omzetten');
+  var a = scherm('aankoop').render(state());
+  assert.ok(a.indexOf('id="aanbevelingen-woorden"') >= 0 && a.indexOf('type="file" id="aankoop-document"') >= 0, 'aanbevelingen en uploaden bij het vak Richtlijnen');
 });
 
 test('Bestand of database: geen plakvak en geen "liever plakken", ook niet bij een database', function () {
@@ -51,6 +52,7 @@ test('oude state met wijze woorden: opent in de samengevoegde wijze met de tekst
   assert.strictEqual(s.invoer.wijze, 'beschrijven');
   assert.ok(/id="invoer-wijze-beschrijven"[^>]* checked/.test(h));
   assert.ok(h.indexOf('Wij besteden de salarisadministratie uit.') >= 0, 'tekst staat in het vak');
+  assert.strictEqual(s.aankoop.richtlijnen, 'Wij besteden de salarisadministratie uit.', 'tekst staat ook in de richtlijnen');
 });
 
 test('oude state met wijze document: opent in de samengevoegde wijze (met tekst en omgezette antwoorden)', function () {
@@ -61,12 +63,15 @@ test('oude state met wijze document: opent in de samengevoegde wijze (met tekst 
   assert.ok(h.indexOf('id="invoer-formulier"') >= 0, 'omgezette antwoorden blijven zichtbaar');
 });
 
-test('valideren op de samengevoegde wijze vraagt om tekst of bestand', function () {
+test('valideren: de gegevens volgen uit de tender; zonder tender en tekst vraagt de stap om een keuze in Meer', function () {
   var s = state(); s.invoer.wijze = 'document';
   var f = scherm('aanleveren').valideer(s);
-  assert.strictEqual(f.length, 1); assert.strictEqual(f[0].veldId, 'invoer-tekst');
-  var leeg = scherm('aanleveren').valideer(state());
-  assert.strictEqual(leeg[0].veldId, 'invoer-tekst', 'standaard wijze valideert op het vak');
+  assert.deepStrictEqual(f, [], 'de gegevens van de tendersoort zijn genoeg');
+  assert.ok(s.kolommen.length > 0);
+  var leeg = state(); leeg.aankoop.tender = 'anders';
+  assert.strictEqual(scherm('aanleveren').valideer(leeg)[0].veldId, 'gegevens-meer');
+  var tekst = state(); tekst.aankoop.tender = 'anders'; tekst.invoer.wijze = 'beschrijven';
+  assert.strictEqual(scherm('aanleveren').valideer(tekst)[0].veldId, 'invoer-tekst', 'wie in Meer beschrijven koos, valideert op dat vak');
 });
 
 console.log(fouten ? fouten + ' fouten' : n + ' tests geslaagd');

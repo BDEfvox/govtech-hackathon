@@ -687,8 +687,45 @@
       (p.svbProfiel ? ', SVB-profiel ' + p.svbProfiel : '');
   }
 
+  // Welke gegevens uit de catalogus worden in een lopende tekst genoemd? Dezelfde trefwoorden als bij kolomnamen,
+  // alleen hele woorden en aaneengeschreven woordgroepen. Geeft [{ itemId, naam, soort, reden }], langste treffer eerst.
+  var tekstCache = { tekst: null, max: 0, uit: [] };
+  function herkenTekst(tekst, max) {
+    var t = String(tekst === null || tekst === undefined ? '' : tekst).slice(0, 8000);
+    max = max || 12;
+    if (tekstCache.tekst === t && tekstCache.max === max) return tekstCache.uit.slice();
+    var uit = [];
+    if (t.replace(/\s/g, '').length >= 3) {
+      var info = kolomInfo(t), set = {};
+      info.ranges.forEach(function (r) { set[r] = true; });
+      var gezien = {}, treffers = [];
+      haalIndex().catalogus.forEach(function (e, i) {
+        if (!e.meta || !e.meta.label || gezien[e.id]) return;
+        if (info.padded.indexOf(' ' + e.kw + ' ') >= 0 || (e.len >= 4 && set[e.compact] === true)) {
+          gezien[e.id] = true;
+          treffers.push({ e: e, i: i });
+        }
+      });
+      function laagRang(e) { var l = e.meta && e.meta.laag; return l === 'a' ? 0 : (l === eigenLaag() ? 1 : 2); }
+      treffers.sort(function (a, b) { return b.e.len - a.e.len || laagRang(a.e) - laagRang(b.e) || a.i - b.i; });
+      // Eén gegeven per woord uit de tekst en per naam: "BSN" levert niet vier varianten op.
+      var labels = {}, woorden = {};
+      treffers = treffers.filter(function (x) {
+        var k = normaliseer(x.e.meta.label);
+        if (labels[k] || woorden[x.e.kw]) return false;
+        labels[k] = true; woorden[x.e.kw] = true; return true;
+      });
+      uit = treffers.slice(0, max).map(function (x) {
+        return { itemId: x.e.id, naam: x.e.meta.label, soort: x.e.soort, reden: 'Genoemd in uw richtlijnen: "' + x.e.origineel + '".' };
+      });
+    }
+    tekstCache = { tekst: t, max: max, uit: uit };
+    return uit.slice();
+  }
+
   CS.indeling = {
     normaliseer: normaliseer,
+    herkenTekst: herkenTekst,
     herkenKolom: herkenKolom,
     herbouwIndex: herbouwIndex,
     kolommenUitBestand: kolommenUitBestand,

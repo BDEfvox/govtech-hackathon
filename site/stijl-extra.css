@@ -201,3 +201,6 @@ details.uitklap[open] > summary::after, .catalogus__domein[open] > summary::afte
 .kantoor-form__kop { margin: 0 0 .75rem; font-size: 1.1rem; }
 .kantoor-eisen > li.eis--vervallen strong { color: var(--grijs-3); text-decoration: line-through; }
 .knop:disabled { opacity: .5; cursor: not-allowed; }
+
+.lijst--vinkjes { list-style: none; padding-left: 0; }
+.lijst--vinkjes li { margin-bottom: 0; }

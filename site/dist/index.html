@@ -679,6 +679,9 @@ details.uitklap[open] > summary::after, .catalogus__domein[open] > summary::afte
 .kantoor-eisen > li.eis--vervallen strong { color: var(--grijs-3); text-decoration: line-through; }
 .knop:disabled { opacity: .5; cursor: not-allowed; }
 
+.lijst--vinkjes { list-style: none; padding-left: 0; }
+.lijst--vinkjes li { margin-bottom: 0; }
+
 </style>
 
 <style>
@@ -715,7 +718,7 @@ details.uitklap[open] > summary::after, .catalogus__domein[open] > summary::afte
   </main>
 
   <footer class="voettekst">
-    <p>Uw bestand blijft op uw computer. Wij lezen alleen de kolomkoppen.</p>
+    <p>Uw bestand blijft op uw computer.</p>
     <p id="regelstatus"></p>
     <p><a href="#opnieuw" id="opnieuw-link">Opnieuw beginnen</a> &middot; <a href="#stap=archief" id="archief-link">Archief</a></p>
   </footer>
@@ -5670,8 +5673,45 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       (p.svbProfiel ? ', SVB-profiel ' + p.svbProfiel : '');
   }
 
+  // Welke gegevens uit de catalogus worden in een lopende tekst genoemd? Dezelfde trefwoorden als bij kolomnamen,
+  // alleen hele woorden en aaneengeschreven woordgroepen. Geeft [{ itemId, naam, soort, reden }], langste treffer eerst.
+  var tekstCache = { tekst: null, max: 0, uit: [] };
+  function herkenTekst(tekst, max) {
+    var t = String(tekst === null || tekst === undefined ? '' : tekst).slice(0, 8000);
+    max = max || 12;
+    if (tekstCache.tekst === t && tekstCache.max === max) return tekstCache.uit.slice();
+    var uit = [];
+    if (t.replace(/\s/g, '').length >= 3) {
+      var info = kolomInfo(t), set = {};
+      info.ranges.forEach(function (r) { set[r] = true; });
+      var gezien = {}, treffers = [];
+      haalIndex().catalogus.forEach(function (e, i) {
+        if (!e.meta || !e.meta.label || gezien[e.id]) return;
+        if (info.padded.indexOf(' ' + e.kw + ' ') >= 0 || (e.len >= 4 && set[e.compact] === true)) {
+          gezien[e.id] = true;
+          treffers.push({ e: e, i: i });
+        }
+      });
+      function laagRang(e) { var l = e.meta && e.meta.laag; return l === 'a' ? 0 : (l === eigenLaag() ? 1 : 2); }
+      treffers.sort(function (a, b) { return b.e.len - a.e.len || laagRang(a.e) - laagRang(b.e) || a.i - b.i; });
+      // Eén gegeven per woord uit de tekst en per naam: "BSN" levert niet vier varianten op.
+      var labels = {}, woorden = {};
+      treffers = treffers.filter(function (x) {
+        var k = normaliseer(x.e.meta.label);
+        if (labels[k] || woorden[x.e.kw]) return false;
+        labels[k] = true; woorden[x.e.kw] = true; return true;
+      });
+      uit = treffers.slice(0, max).map(function (x) {
+        return { itemId: x.e.id, naam: x.e.meta.label, soort: x.e.soort, reden: 'Genoemd in uw richtlijnen: "' + x.e.origineel + '".' };
+      });
+    }
+    tekstCache = { tekst: t, max: max, uit: uit };
+    return uit.slice();
+  }
+
   CS.indeling = {
     normaliseer: normaliseer,
+    herkenTekst: herkenTekst,
     herkenKolom: herkenKolom,
     herbouwIndex: herbouwIndex,
     kolommenUitBestand: kolommenUitBestand,
@@ -21152,6 +21192,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       zelf: { niveau: '', scope: '', omvang: 'klein' },
       aanlevering: '',
       gekozenItems: [],
+      gegevensUit: [],
       invoer: { wijze: '', tekst: '', waarden: {}, omgezet: false, bron: '' },
       bestand: null,
       kolommen: [],
@@ -21180,9 +21221,14 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   function overgeslagen(s) {
     try { return typeof s.overslaan === 'function' && s.overslaan(app.state) === true; } catch (e) { return false; }
   }
+  // Een scherm dat zichzelf overslaat als er niets te kiezen valt (bijvoorbeeld Controle zonder onbekende gegevens).
+  // Anders dan overslaan blijft het in de stappenbalk staan.
+  function vanzelfOvergeslagen(s) {
+    try { return typeof s.vanzelfOverslaan === 'function' && s.vanzelfOverslaan(app.state) === true; } catch (e) { return false; }
+  }
   function buur(lijst, i, richting) {
     var j = i + richting;
-    while (j >= 0 && j < lijst.length && overgeslagen(lijst[j])) j += richting;
+    while (j >= 0 && j < lijst.length && (overgeslagen(lijst[j]) || vanzelfOvergeslagen(lijst[j]))) j += richting;
     return j;
   }
 
@@ -21197,6 +21243,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
           if (typeof r[kk] === 'string') b[kk] = r[kk];
           else if (kk === 'kenmerken' && Array.isArray(r[kk])) b[kk] = r[kk].filter(function (x) { return typeof x === 'string'; });
         });
+        ['richtlijnen', 'tenderAnders'].forEach(function (kk) { if (r && typeof r[kk] === 'string') b[kk] = r[kk]; });
       } else if (Array.isArray(b)) {
         if (Array.isArray(r)) basis[k] = r;
       } else if (b !== null && typeof b === 'object') {
@@ -21209,6 +21256,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         if (r === null || typeof r === 'object') basis[k] = r;
       }
     });
+    if (typeof CS.migreerState === 'function') CS.migreerState(basis);   // oude state: tekst uit de oude wijzen komt in de richtlijnen
     return basis;
   }
 
@@ -21261,8 +21309,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       var i = index(lijst, app.state.stap);
       if (i < 0 || i >= lijst.length - 1) return;
       var s = lijst[i];
-      var j = buur(lijst, i, 1);
-      if (j >= lijst.length) return;
+      if (buur(lijst, i, 1) >= lijst.length) return;
       var fouten = [];
       if (!app.renderMislukt && typeof s.valideer === 'function') {
         try { fouten = s.valideer(app.state) || []; }
@@ -21274,6 +21321,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       if (fouten.length) { toonFouten(fouten); return; }
       wisFouten();
       app.bewaar();
+      var j = buur(lijst, i, 1);   // na het valideren: dat kan bepalen of een volgend scherm vanzelf wordt overgeslagen
+      if (j >= lijst.length) return;
       toon(lijst[j].id, { historie: 'duw', focus: true });
     },
 
@@ -21612,13 +21661,30 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   function bewaar(app) { if (app && typeof app.bewaar === 'function') app.bewaar(); }
   function herteken(app) { if (app && typeof app.herteken === 'function') app.herteken(); }
   // Het ene ingeklapte blok per stap met alles wat secundair is. Leeg: niets tonen.
-  function meerHtml(inhoud, sleutel) {
-    return inhoud ? '<details class="uitklap meer" data-sleutel="' + (sleutel || 'meer') + '"><summary>Meer</summary>' + inhoud + '</details>' : '';
+  function meerHtml(inhoud, sleutel, open, id) {
+    return inhoud ? '<details class="uitklap meer" data-sleutel="' + (sleutel || 'meer') + '"' + (id ? ' id="' + id + '"' : '') + (open ? ' open' : '') + '><summary>Meer</summary>' + inhoud + '</details>' : '';
   }
   CS.meerHtml = meerHtml;
   function meervoud(n, een, meer) { return n + ' ' + (n === 1 ? een : meer); }
 
+  // Oude bewaarde state: tekst uit de oude wijzen 'beschrijven', 'woorden' en 'document' (state.invoer.tekst) komt in de richtlijnen
+  // als die nog leeg zijn. Eén keer: daarna beslist alleen het vak "Richtlijnen voor deze tender".
+  function migreer(state) {
+    if (!state || typeof state !== 'object') return state;
+    var i = state.invoer;
+    if (!i || typeof i !== 'object' || Array.isArray(i) || i.naarRichtlijnen === true) return state;
+    if (typeof i.tekst !== 'string' || !i.tekst.trim()) return state;
+    if (!state.aankoop || typeof state.aankoop !== 'object') state.aankoop = {};
+    var a = state.aankoop;
+    if (typeof a.richtlijnen !== 'string') a.richtlijnen = '';
+    if (!a.richtlijnen.trim()) a.richtlijnen = i.tekst;
+    i.naarRichtlijnen = true;
+    return state;
+  }
+  CS.migreerState = migreer;
+
   function aankoopVan(state) {
+    migreer(state);
     if (!state.aankoop) state.aankoop = {};
     var a = state.aankoop;
     ['naam', 'organisatie', 'organisatieGroep', 'bestuurslaag', 'kritikaliteit', 'tender'].forEach(function (k) {
@@ -21626,6 +21692,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     });
     if (!a.kritikaliteit) a.kritikaliteit = 'kern';
     if (!Array.isArray(a.kenmerken)) a.kenmerken = [];
+    if (typeof a.richtlijnen !== 'string') a.richtlijnen = '';
     return a;
   }
   function keuzeLijst(state) {
@@ -21762,7 +21829,52 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var w = invoerVan(state).wijze;
     if (w) return w;
     if (state.invoer.omgezet) return 'beschrijven';
-    return (state.bron || state.aanlevering || (state.kolommen || []).length) ? 'bestand' : 'beschrijven';
+    return (state.bron || state.aanlevering || (state.kolommen || []).some(function (k) { return k.blad !== AFGELEID_BLAD; })) ? 'bestand' : '';   // '' = de gegevens volgen uit de tender
+  }
+
+  // Gegevens die uit de tender volgen: de soorten gegevens van de tendersoort en wat de richtlijnen noemen (bestaande herkenning, geen taalmodel).
+  // De ambtenaar zet ze aan of uit; wat uit staat bewaart state.gegevensUit (sleutels).
+  var AFGELEID_BLAD = 'Uw tender';
+  function gegevenSleutel(naam) { return norm(naam).replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function afgeleideGegevens(state) {
+    var a = aankoopVan(state), uit = [], gezien = {}, ind = CS.indeling;
+    if (!ind) return uit;
+    function voeg(naam, soort, itemId, reden) {
+      var k = gegevenSleutel(naam);
+      if (!k || gezien[k]) return;
+      gezien[k] = true;
+      uit.push({ sleutel: k, naam: naam, soort: soort, itemId: itemId || null, reden: reden });
+    }
+    var ts = null;
+    (Array.isArray(CS.tendersoorten) ? CS.tendersoorten : []).forEach(function (t) { if (t.id === a.tender) ts = t; });
+    ((ts && ts.datasoorten) || []).forEach(function (naam) {
+      var r = ind.herkenKolom(naam, a.bestuurslaag);
+      voeg(naam, r.soort, r.itemId, 'Hoort bij deze tender.');
+    });
+    if (typeof ind.herkenTekst === 'function') {
+      ind.herkenTekst(a.richtlijnen || '').forEach(function (g) { voeg(g.naam, g.soort, g.itemId, g.reden); });
+    }
+    return uit;
+  }
+  CS.afgeleideGegevens = function (state) { return afgeleideGegevens(state).filter(function (g) { return gegevensUitLijst(state).indexOf(g.sleutel) < 0; }); };
+  function gegevensUitLijst(state) {
+    if (!Array.isArray(state.gegevensUit)) state.gegevensUit = [];
+    return state.gegevensUit;
+  }
+  function afgeleideKolommen(state) {
+    var uit = gegevensUitLijst(state);
+    return afgeleideGegevens(state).filter(function (g) { return uit.indexOf(g.sleutel) < 0; }).map(function (g) {
+      return { blad: AFGELEID_BLAD, naam: g.naam, itemId: g.itemId, regelId: g.itemId, soort: g.soort, voorstelSoort: g.soort, reden: g.reden, handmatig: false };
+    });
+  }
+  // Is de gegevenslijst de afgeleide (en niet een bestand, plakwerk, keuze of antwoorden uit "Meer")?
+  function afgeleidActief(state) {
+    var k = state.kolommen || [];
+    return !k.length || k.every(function (x) { return x.blad === AFGELEID_BLAD; });
+  }
+  // Na een wijziging van tendersoort of richtlijnen: de afgeleide lijst opnieuw opbouwen (andere bronnen blijven ongemoeid).
+  function herleid(state) {
+    if (afgeleidActief(state)) bouwKolommen(state);
   }
   function invoerActief(state) {
     var w = wijzeVan(state);
@@ -21793,6 +21905,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         nieuw = nieuw.concat(ind.kolommenUitKeuze(keuze) || []);
       }
     }
+    if (!nieuw.length) nieuw = afgeleideKolommen(state);
     nieuw = nieuw.map(function (k, i) {
       var c = {};
       for (var p in k) if (Object.prototype.hasOwnProperty.call(k, p)) c[p] = k[p];
@@ -21876,7 +21989,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     id: 'start', volgorde: 0, titel: 'Contractsjablonen die passen bij uw gegevens', kort: 'Start',
     volgendeTekst: 'Start', inVoortgang: false,
     render: function () {
-      return '<div class="melding melding--info"><p>Wij lezen alleen de kolomkoppen van uw bestand. De inhoud verlaat uw computer niet.</p></div>' + casussenHtml();
+      return '<div class="melding melding--info"><p>Uw bestand blijft op uw computer.</p></div>' + casussenHtml();
     },
     koppel: function (el, state, app) {
       el.addEventListener('click', function (e) {
@@ -21973,15 +22086,105 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       }).join('');
       html += g ? '<optgroup label="' + esc(g) + '">' + opties + '</optgroup>' : opties;
     });
-    return '<div class="veld"><label class="veld__label" for="aankoop-tender">Waarvoor is de tender?</label>' +
-      '<select class="keuze" id="aankoop-tender">' + html + '</select></div>' +
+    return richtlijnenHtml(a) +
+      '<div class="veld"><label class="veld__label" for="aankoop-tender">Waarvoor is de tender?</label>' +
+      '<select class="keuze" id="aankoop-tender">' + html + '</select>' +
+      '<div id="aankoop-tender-voorstel" aria-live="polite">' + tenderVoorstelHtml(a) + '</div></div>' +
       '<div class="veld" id="aankoop-anders-veld"' + (a.tender === 'anders' ? '' : ' hidden style="display:none"') + '>' +
       '<label class="veld__label" for="aankoop-anders">Wat is het onderwerp?</label>' +
       '<input class="invoer" type="text" id="aankoop-anders" autocomplete="off" value="' + esc(a.tenderAnders || '') + '">' +
       '<div id="aankoop-anders-voorstellen" aria-live="polite">' + voorstellenHtml(a.tenderAnders || '') + tenderSpellingHtml(a.tenderAnders || '') + '</div></div>' +
-      '<div class="veld"><label class="veld__label" for="aankoop-richtlijnen">Richtlijnen voor deze tender</label>' +
-      '<textarea class="invoer" id="aankoop-richtlijnen" rows="4">' + esc(a.richtlijnen || '') + '</textarea></div>' +
       '<details class="uitklap meer" data-sleutel="meer" id="aankoop-meer"' + (kenmerkenHtml(a) ? '' : ' hidden style="display:none"') + '><summary>Meer</summary><div id="aankoop-kenmerken">' + kenmerkenHtml(a) + '</div></details>';
+  }
+
+  // Het ene invoervak: typen of plakken, of een Word- of PDF-bestand (de tekst komt in hetzelfde vak), met aanbevelingen uit vergelijkbare tenders.
+  function richtlijnenHtml(a) {
+    return '<div class="veld"><label class="veld__label" for="aankoop-richtlijnen">Richtlijnen voor deze tender</label>' +
+      '<textarea class="invoer plak__vak" id="aankoop-richtlijnen" rows="8" maxlength="40000">' + esc(a.richtlijnen || '') + '</textarea></div>' +
+      '<div class="veld"><label class="veld__label" for="aankoop-document">Word- of PDF-bestand</label>' +
+      '<input class="invoer" type="file" id="aankoop-document" accept=".docx,.pdf,.txt">' +
+      '<div id="aankoop-document-status" aria-live="polite"></div>' +
+      '<div class="aanbevelingen" id="aanbevelingen-woorden" aria-live="polite">' + aanbevelingenHtml(a.richtlijnen, a.tender) + '</div></div>';
+  }
+  function aanbevelingenHtml(tekst, tender) {
+    var AB = CS.aanbevelingen;
+    if (!AB || !String(tekst || '').trim()) return '';
+    var r = AB.geef(tekst, { tendersoort: tender });
+    var h = '';
+    if (r.tenders.length) {
+      h += '<h3 class="aanbevelingen__kop">Vergelijkbare tenders</h3><ul class="lijst">' + r.tenders.map(function (t) {
+        return '<li><a href="' + esc(t.url) + '" target="_blank" rel="noopener">' + esc(t.titel) + '</a> (' + esc(t.organisatie) + (t.jaar ? ', ' + t.jaar : '') + ')</li>';
+      }).join('') + '</ul>';
+    }
+    if (r.onderwerpen.length) {
+      h += '<h3 class="aanbevelingen__kop">Vaak genoemd in vergelijkbare tenders</h3><p>' + r.onderwerpen.map(function (o) {
+        return '<button type="button" class="knop knop--secundair knop--klein" data-aanbeveling="' + esc(o.tekst) + '">+ ' + esc(o.tekst) + '</button>';
+      }).join(' ') + '</p>';
+    }
+    return h;
+  }
+
+  // Tendersoort voorstellen uit de tekst: woordovereenkomst met de naam en de gegevens van elke tendersoort, zwaarder voor zeldzame woorden.
+  // Vaste regels, geen taalmodel; de ambtenaar beslist met één klik.
+  var TS_STOP = {};
+  ('voor met bij als dat dit deze die wij zijn wordt worden door ook naar niet aan uit over onder tot dan maar nog meer alle andere kan moet moeten willen heeft hebben ons onze hun haar zich wat wie hoe waar wanneer omdat zodat tussen binnen eventueel inclusief gemeente organisatie diensten dienst nieuwe nieuw gaan graag eisen eis richtlijnen tender').split(' ').forEach(function (w) { TS_STOP[w] = 1; });
+  function tsStam(w) {
+    if (w.length > 6 && /(en|er)$/.test(w)) return w.slice(0, -2);
+    if (w.length > 5 && /(s|e)$/.test(w)) return w.slice(0, -1);
+    return w;
+  }
+  function tsStammen(t) {
+    var uit = [], gezien = {};
+    zonderDiakrieten(t).split(/[^a-z0-9]+/).forEach(function (w) {
+      if (w.length < 4 || TS_STOP[w] || /^\d+$/.test(w)) return;
+      var x = tsStam(w);
+      if (!gezien[x]) { gezien[x] = 1; uit.push(x); }
+    });
+    return uit;
+  }
+  var tsIndex = null;
+  function tsBouw() {
+    var lijst = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
+    if (tsIndex && tsIndex.lijst === lijst) return tsIndex;
+    var df = {}, rijen = lijst.map(function (t) {
+      var naam = tsStammen(t.label || t.naam || ''), geg = tsStammen((t.datasoorten || []).join(' '));
+      var w = {};
+      geg.forEach(function (x) { w[x] = 1; });
+      naam.forEach(function (x) { w[x] = 3; });
+      Object.keys(w).forEach(function (x) { df[x] = (df[x] || 0) + 1; });
+      return { t: t, w: w };
+    });
+    tsIndex = { lijst: lijst, rijen: rijen, df: df, n: lijst.length };
+    return tsIndex;
+  }
+  function tenderVoorstel(tekst) {
+    var q = tsStammen(tekst);
+    if (!q.length) return null;
+    var I = tsBouw(), beste = null, tweede = 0;
+    I.rijen.forEach(function (r, i) {
+      var som = 0;
+      q.forEach(function (x) {
+        var gewicht = r.w[x], sleutel = x;
+        if (!gewicht) {
+          // samenstellingen: "schoonmaakwerk" past bij "schoonmaak"; telt minder dan een gelijk woord
+          Object.keys(r.w).forEach(function (y) {
+            if (y.length >= 5 && x.length >= 5 && (x.indexOf(y) === 0 || y.indexOf(x) === 0) && r.w[y] * 0.75 > gewicht) { gewicht = r.w[y] * 0.75; sleutel = y; }
+          });
+        }
+        if (gewicht) som += gewicht * Math.log(1 + I.n / (I.df[sleutel] || 1));
+      });
+      if (som > 0 && (!beste || som > beste.som)) { if (beste) tweede = beste.som; beste = { t: r.t, som: som, i: i }; }
+      else if (som > tweede) tweede = som;
+    });
+    if (!beste || beste.som < 5 || beste.som - tweede < 1) return null;
+    return beste.t;
+  }
+  CS.tenderVoorstel = tenderVoorstel;
+  function tenderVoorstelHtml(a) {
+    var t = tenderVoorstel(a.richtlijnen || '');
+    if (!t || t.id === a.tender) return '';
+    return '<p class="veld__hulp">Misschien past een van deze soorten:</p><p><strong>' + esc(t.label || t.naam || t.id) + '</strong> ' +
+      '<button type="button" class="knop knop--secundair knop--klein" data-tender-voorstel="' + esc(t.id) + '">Neem over</button></p>';
   }
 
   // Verfijning (V9): kenmerken bij de gekozen tendersoort.
@@ -22210,10 +22413,32 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     koppel: function (el, state, app) {
       var a = aankoopVan(state);
       koppelCombobox(el, state, app);
+      // Voorstel voor de tendersoort en aanbevelingen volgen de tekst (kort na het laatste toetsaanslag).
+      var tekstTimer = null, docStatus = { bezig: false, fout: '', waarschuwingen: [] };
+      function vulDocStatus() {
+        var c = el.querySelector('#aankoop-document-status');
+        if (!c) return;
+        var h = '';
+        if (docStatus.bezig) h += '<p class="toelichting">Bezig met lezen.</p>';
+        if (docStatus.fout) h += '<div class="melding melding--fout" role="alert"><p>' + esc(docStatus.fout) + '</p></div>';
+        if (docStatus.waarschuwingen.length) h += '<div class="melding melding--waarschuwing"><ul class="lijst">' + docStatus.waarschuwingen.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+        c.innerHTML = h;
+      }
+      function volgTekst(direct) {
+        clearTimeout(tekstTimer);
+        function doe() {
+          var v = el.querySelector('#aankoop-tender-voorstel'), ab = el.querySelector('#aanbevelingen-woorden');
+          if (v) v.innerHTML = tenderVoorstelHtml(a);
+          if (ab) ab.innerHTML = aanbevelingenHtml(a.richtlijnen, a.tender);
+          herleid(state);
+        }
+        if (direct) doe(); else tekstTimer = setTimeout(doe, 300);
+      }
+      volgTekst(true);
       el.addEventListener('input', function (e) {
         if (e.target && e.target.id === 'fq-wm_bron' && state.zelf && state.zelf.via === 'formule' && CS.formuleUi) { CS.formuleUi.verwerk(e, el, state, app); return; }
         if (e.target && e.target.id === 'aankoop-naam') { a.naam = e.target.value; bewaar(app); }
-        if (e.target && e.target.id === 'aankoop-richtlijnen') { a.richtlijnen = e.target.value; bewaar(app); }
+        if (e.target && e.target.id === 'aankoop-richtlijnen') { a.richtlijnen = e.target.value; bewaar(app); volgTekst(false); }
         if (e.target && e.target.id === 'aankoop-anders') {
           a.tenderAnders = e.target.value; a.naam = e.target.value; bewaar(app);
           var vb = el.querySelector('#aankoop-anders-voorstellen');
@@ -22221,6 +22446,16 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         }
       });
       el.addEventListener('click', function (e) {
+        var ab = e.target && e.target.closest ? e.target.closest('[data-aanbeveling]') : null;
+        if (ab) {
+          var vak = el.querySelector('#aankoop-richtlijnen');
+          if (!vak) return;
+          var cur = vak.value || '';
+          vak.value = (cur && !/[\s]$/.test(cur) ? cur + ', ' : cur) + ab.getAttribute('data-aanbeveling');
+          a.richtlijnen = vak.value; bewaar(app); volgTekst(true);
+          vak.focus();
+          return;
+        }
         var b = e.target && e.target.closest ? e.target.closest('[data-tender-voorstel]') : null;
         var sel = el.querySelector('#aankoop-tender');
         if (!b || !sel) return;
@@ -22228,6 +22463,25 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         sel.dispatchEvent(new Event('change', { bubbles: true }));
       });
       el.addEventListener('change', function (e) {
+        if (e.target && e.target.id === 'aankoop-document') {
+          var file = e.target.files && e.target.files[0], DI = CS.documentinvoer;
+          if (!file) return;
+          docStatus = { bezig: true, fout: '', waarschuwingen: [] }; vulDocStatus();
+          var lees;
+          try { lees = DI ? DI.leesDocument(file) : Promise.reject(new Error('Documenten lezen is nu niet beschikbaar.')); } catch (x) { lees = Promise.reject(x); }
+          Promise.resolve(lees).then(function (doc) {
+            var vak = el.querySelector('#aankoop-richtlijnen'), nu = (vak ? vak.value : a.richtlijnen) || '';
+            var tekst = String(doc.tekst || '');
+            a.richtlijnen = (nu.trim() ? nu.replace(/\s+$/, '') + '\n\n' + tekst : tekst).slice(0, 40000);
+            if (vak) vak.value = a.richtlijnen;
+            docStatus = { bezig: false, fout: '', waarschuwingen: doc.waarschuwingen || [] }; vulDocStatus();
+            bewaar(app); volgTekst(true);
+          }).catch(function (x) {
+            docStatus = { bezig: false, fout: (x && x.message) || 'Dit document kon niet worden gelezen.', waarschuwingen: [] }; vulDocStatus();
+          });
+          try { e.target.value = ''; } catch (x2) { /* ok */ }
+          return;
+        }
         var ing = e.target && e.target.getAttribute ? e.target.getAttribute('data-ingang') : null;
         if (ing) {
           state.ingang = ing === 'gegevens' ? 'gegevens' : 'zelf'; zelfVan(state);
@@ -22245,6 +22499,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
           if (a.tender === 'anders') a.naam = a.tenderAnders || '';
           else a.naam = a.tender && opt ? opt.textContent : '';
           a.kenmerken = [];
+          volgTekst(true);
           var kv = el.querySelector('#aankoop-kenmerken');
           if (kv) {
             kv.innerHTML = kenmerkenHtml(a);
@@ -22666,8 +22921,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var inv = invoerVan(state), h = '';
     if (w === 'beschrijven') {
       h += '<div class="veld"><label class="veld__label" for="invoer-tekst">In eigen woorden beschrijven</label>' +
-        '<textarea class="invoer plak__vak" id="invoer-tekst" rows="5" maxlength="40000">' + esc(inv.tekst) + '</textarea>' +
-        '<div class="aanbevelingen" id="aanbevelingen-woorden" aria-live="polite"></div></div>' +
+        '<textarea class="invoer plak__vak" id="invoer-tekst" rows="5" maxlength="40000">' + esc(inv.tekst) + '</textarea></div>' +
         '<div class="veld"><label class="veld__label" for="invoer-document">Word- of PDF-bestand</label>' +
         '<input class="invoer" type="file" id="invoer-document" accept=".docx,.pdf,.txt"></div>' +
         '<p><button type="button" class="knop knop--secundair" id="invoer-zet-om" data-actie="zet-om">Zet om</button></p>' +
@@ -22690,8 +22944,13 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (lr.licht) {
       return '<div class="melding melding--info" id="lichte-route"><p>' + esc(lr.reden) + '</p></div>' + invoerHtml(state, 'vragen');
     }
-    if (w === 'bestand') return wijzeHtml(w) + aanleverenBestandRender(state);
-    return wijzeHtml(w) + invoerHtml(state, w);
+    // Standaard: de soorten gegevens die bij de tender horen, met vinkjes. Al het andere staat in "Meer".
+    var andere = !afgeleidActief(state), lijst = andere ? [] : afgeleideGegevens(state), uit = gegevensUitLijst(state);
+    var h = lijst.length ? '<ul class="lijst lijst--vinkjes" id="gegevens-afgeleid">' + lijst.map(function (g) {
+      return '<li><label class="vinkje"><input type="checkbox" data-gegeven="' + esc(g.sleutel) + '"' + (uit.indexOf(g.sleutel) < 0 ? ' checked' : '') + '><span>' + esc(g.naam) + '</span></label></li>';
+    }).join('') + '</ul>' : '';
+    var meer = w === 'bestand' ? wijzeHtml(w) + aanleverenBestandRender(state) : wijzeHtml(w) + invoerHtml(state, w);
+    return h + meerHtml(meer, 'meer', andere || !lijst.length || !!w, 'gegevens-meer');
   }
 
   function aanleverenBestandRender(state) {
@@ -22739,49 +22998,6 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var tekstVak = q('#invoer-tekst');
     if (tekstVak) tekstVak.value = inv.tekst;
     vulFormulier(el, state);
-
-    // Vergelijkbare tenders onder het invoervak: meebewegend tijdens het typen.
-    var aanbTimer = null;
-    function aanbHtml(tekst) {
-      var AB = CS.aanbevelingen;
-      if (!AB || !String(tekst || '').trim()) return '';
-      var r = AB.geef(tekst, { tendersoort: aankoopVan(state).tender });
-      var h = '';
-      if (r.tenders.length) {
-        h += '<h3 class="aanbevelingen__kop">Vergelijkbare tenders</h3><ul class="lijst">' + r.tenders.map(function (t) {
-          return '<li><a href="' + esc(t.url) + '" target="_blank" rel="noopener">' + esc(t.titel) + '</a> (' + esc(t.organisatie) + (t.jaar ? ', ' + t.jaar : '') + ')</li>';
-        }).join('') + '</ul>';
-      }
-      if (r.onderwerpen.length) {
-        h += '<h3 class="aanbevelingen__kop">Vaak genoemd in vergelijkbare tenders</h3><p>' + r.onderwerpen.map(function (o) {
-          return '<button type="button" class="knop knop--secundair knop--klein" data-aanbeveling="' + esc(o.tekst) + '">+ ' + esc(o.tekst) + '</button>';
-        }).join(' ') + '</p>';
-      }
-      return h;
-    }
-    function aanbVul(vakId, uitId, tekst, direct) {
-      var c = q(uitId);
-      if (!c) return;
-      clearTimeout(aanbTimer);
-      function doe() { var c2 = q(uitId); if (c2) c2.innerHTML = aanbHtml(tekst !== undefined ? tekst : (q(vakId) || {}).value); }
-      if (direct) doe(); else aanbTimer = setTimeout(doe, 250);
-    }
-    if (q('#aanbevelingen-woorden')) aanbVul('#invoer-tekst', '#aanbevelingen-woorden', inv.tekst, true);
-    el.addEventListener('input', function (e) {
-      var t = e.target;
-      if (t && t.id === 'invoer-tekst') { inv.tekst = t.value; bewaar(app); aanbVul('#invoer-tekst', '#aanbevelingen-woorden'); }
-    });
-    el.addEventListener('click', function (e) {
-      var b = e.target && e.target.closest && e.target.closest('[data-aanbeveling]');
-      if (!b) return;
-      var vak = q('#invoer-tekst');
-      if (!vak) return;
-      var cur = vak.value || '';
-      vak.value = (cur && !/[\s]$/.test(cur) ? cur + ', ' : cur) + b.getAttribute('data-aanbeveling');
-      inv.tekst = vak.value; bewaar(app);
-      aanbVul('#invoer-tekst', '#aanbevelingen-woorden', vak.value, true);
-      vak.focus();
-    });
 
     function veldWijzig(t) {
       var id = t.getAttribute('data-veld'), ti = CS.tenderinvoer, v = null;
@@ -22918,7 +23134,12 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     el.addEventListener('change', function (e) {
       var t = e.target;
       if (!t) return;
-      if (t.name === 'invoer-wijze') {
+      if (t.getAttribute && t.getAttribute('data-gegeven')) {
+        var sl = t.getAttribute('data-gegeven'), uitL = gegevensUitLijst(state).filter(function (x) { return x !== sl; });
+        if (!t.checked) uitL.push(sl);
+        state.gegevensUit = uitL;
+        bouwKolommen(state); bewaar(app);
+      } else if (t.name === 'invoer-wijze') {
         inv.wijze = t.value; ui.modus = '';
         bouwKolommen(state); bewaar(app); herteken(app);
       } else if (t.getAttribute && t.getAttribute('data-veld') && el.querySelector('#invoer-formulier')) {
@@ -23068,11 +23289,17 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   }
 
   CS.schermen.push({
-    id: 'aanleveren', volgorde: 2, titel: 'Waar staan uw gegevens?', kort: 'Gegevens',
+    id: 'aanleveren', volgorde: 2, titel: 'Deze gegevens horen bij uw tender', kort: 'Gegevens',
     render: aanleverenRender,
     koppel: aanleverenKoppel,
     valideer: function (state) {
+      if (afgeleidActief(state) && !lichteRouteVan(state).licht) bouwKolommen(state);   // de lijst volgt de actuele tender en richtlijnen
       if ((state.kolommen || []).length > 0) {
+        if (!lichteRouteVan(state).licht && !state.kolommen.some(function (k) { return k.soort === 'onbekend'; })) {
+          // Niets onbekends: de stap Controle valt weg.
+          state.gegevensBevestigd = true;
+          if (CS.geheugen) CS.geheugen.bewaar(state);
+        }
         if (lichteRouteVan(state).licht) {
           // Lichte route: de controle- en indelingsstap vervallen, de vaste regels rekenen direct met de antwoorden.
           state.gegevensBevestigd = true;
@@ -23081,6 +23308,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         return [];
       }
       var w = wijzeVan(state);
+      if (w === '') return [{ veldId: 'gegevens-meer', tekst: 'Kies minstens één gegeven.' }];
       if (w === 'vragen') return [{ veldId: 'invoer-omschrijving', tekst: 'Kies minstens één gegeven.' }];
       if (w === 'beschrijven') return [{ veldId: 'invoer-tekst', tekst: 'Kies een bestand of plak tekst.' }];
       var b = bronVan(state);
@@ -23414,6 +23642,11 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   CS.schermen.push({
     id: 'gegevens', volgorde: 3, titel: 'Klopt het soort gegevens?', kort: 'Controle',
     inhoudBreed: true,
+    // Staat er niets onbekends in de gegevens, dan valt deze stap vanzelf weg (de stappenbalk houdt vijf stappen).
+    vanzelfOverslaan: function (state) {
+      var k = (state && state.kolommen) || [];
+      return k.length > 0 && !k.some(function (x) { return x.soort === 'onbekend'; });
+    },
     render: gegevensRender,
     koppel: gegevensKoppel,
     valideer: function (state) {
