@@ -114,37 +114,41 @@ Per criterium staan de verwante clausules (`clausules`, met of ze in de selectie
 
 Mislukt een aanroep, dan is die ronde `niet-gedraaid` met reden, zonder gedeeltelijke kansen. De beoordelingsvolgorde is: eerst gevlagd, dan de laagste kans van het gekozen niveau.
 
-**Opnames** (`ui/proef/seal-metis-<casus>.json`, gelezen met `ui/proef/seal-metis.js`). Een opname bij een andere `regelsVersie` is verouderd en geeft geen kansen. Na een wijziging van de regeltabel, per casus (en verhoog `REGELS_VERSIE`):
+**Opnames** (`ui/proef/seal-metis-<casus>.json`, gelezen met `ui/proef/seal-metis.js`). De lezer geeft geen kansen bij een andere `regelsVersie`. Elke eis in de opname heeft ook een vingerafdruk van haar inhoud: geef `metisVoorEis` de eis mee, dan herkent hij ook een eis die zonder versieverhoging is gewijzigd (of een gewijzigd profiel). Opnieuw draaien, per casus:
 
 ```
 npm run proef:seal-metis -- --casus zaaksysteem-saas --env <map met .env>
 npm run proef:seal-metis -- --casus bag-purmerend --env <map met .env>
 ```
 
-**Live-run** (9 dec 2026, regeltabel `seal-criteria-2026-12-10.1`, 4 eisen per casus, 0 fouten):
+**Live-run** (9 dec 2026, regeltabel `seal-criteria-2026-12-10.1` met 24 criteria, 0 fouten):
 
-| | zaaksysteem-saas | bag-purmerend |
+| | zaaksysteem-saas (21 eisen) | bag-purmerend (17 eisen) |
 |---|---|---|
-| Aanroepen | 12 | 12 |
-| Invoertokens | 11.376 | 11.360 |
-| Energie (ongeveer) | 0,15 Wh | 0,13 Wh |
-| Eisen gevlagd | 3 van 4 | 3 van 4 |
-| `niet-toetsbaar`, `maas`, `uitsluiting` | 0 | 0 |
-| `mogelijk-niet-relevant` | 1: EAL (0,35) | 1: EAL (0,41) |
-| `koppeling-twijfel` | 2: 5.2.1 (0,33), EU-recht (0,44) | 2: 5.2.1 (0,16), 5.2.2 (0,26) |
-| `ander-niveau-past-beter` | 1: 5.2.1, niveau 5 (0,61) | 1: 5.2.1, niveau 5 (0,62) |
-| `wisselvallig` | 1: EU-recht (0,44, spreiding 0,67) | 0 |
+| Aanroepen | 62 | 50 |
+| Invoertokens | 58.240 | 47.728 |
+| Energie (ongeveer) | 0,69 Wh | 0,55 Wh |
+| Eisen gevlagd | 13 | 14 |
+| `niet-toetsbaar` | 0 | 0 |
+| `maas` | 1: 5.4.2 (0,51) | 0 |
+| `uitsluiting` | 1: 5.1.2 (0,59) | 1: 5.1.2 (0,51) |
+| `mogelijk-niet-relevant` | 4: 5.1.2, 5.4.2, 5.3.3, EAL | 7: 5.1.2, 5.4.1, 5.4.2, 5.4.3, ketenaudit, EAL, duurzaamheid |
+| `koppeling-twijfel` | 11 | 8 |
+| `ander-niveau-past-beter` | 4: 5.4.1 niveau 3 (0,81), 5.3.2 niveau 4 (0,73), 5.3.4 niveau 5 (0,71), 5.2.1 niveau 5 (0,61) | 1: 5.2.1 niveau 5 (0,62) |
+| `wisselvallig` | 5 | 4 |
 
 Hoe lezen:
 
 - De kansen zijn niet gekalibreerd en gelden voor deze vraagstelling.
+- `koppeling-twijfel` valt vaak (19 van 38): bij vijf niveaus verdeelt Metis zijn kansen. Het sterkste signaal is `ander-niveau-past-beter`.
 - Niveau 5 van 5.2.1 vraagt een optie voor opslag in Nederland en is volgens onze regel nooit een minimum. Metis weet dat niet; de vlag zegt het erbij (`nooitMinimum`).
-- Alleen het gekozen niveau heeft een citaat in `eis.bronnen`; de andere kandidaten krijgen nummer en naam. Een losse proef met citaten bij alle niveaus (niet opgenomen) gaf meestal bijna dezelfde kansen, met verschillen tot 0,15. Bij zaaksysteem 5.2.1 ging niveau 4 van 0,33 naar 0,48 en niveau 5 van 0,61 naar 0,56: dan vervalt `ander-niveau-past-beter`. Die vlag is daar dus niet stevig.
+- 5.1.2 Zeggenschap is een gunningscriterium: de vlag `uitsluiting` betekent daar niet dat iemand wordt uitgesloten.
+- **Grens: de koppeling-ronde is niet eerlijk verdeeld.** Alleen het gekozen niveau heeft een citaat in `eis.bronnen`; de andere kandidaten krijgen nummer en naam. Een losse proef met citaten bij alle niveaus (niet opgenomen) gaf bij 11 van de 38 eisen andere koppelingsvlaggen, met verschillen in kans tot 0,38. Lees de koppelingsvlaggen daarom als aanleiding om te kijken, niet als uitkomst.
 
 ## 9. Open punten
 
 - De koppeltabel is een concept: Octavian of een inkoopdeskundige moet hem goedkeuren.
 - SEAL-niveau per doel (formule v3) staat niet op main: nu krijgt elk doel het matrixniveau.
 - De pagina toont de Metis-kansen nog niet, en de beoordeling door de ambtenaar volgt in een volgende stap.
-- Het uitvoercontract geeft alleen het citaat van het gekozen niveau. Citaten bij elk niveau van de schaal maken de koppeling-ronde eerlijker.
+- Het uitvoercontract geeft alleen het citaat van het gekozen niveau. Met citaten bij elk niveau van de schaal wordt de koppeling-ronde eerlijk; daarna Metis opnieuw draaien (§8).
 - Overlap met Octavians clausules (bijvoorbeeld locatie, exit) tonen we per doel; een tegenstrijdig niveau melden we nog niet automatisch.

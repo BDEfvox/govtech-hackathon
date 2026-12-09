@@ -87,7 +87,8 @@ export function koppelingVerzoek(doel, eis, volgorde) {
       naam: eis.sovNaam,
       // De cel van het doel hoort bij het eisniveau; bij een streefniveau zeggen alleen de ankers iets.
       csfBijDitNiveau: doel?.niveau === seal ? (doel.csfCel ?? []).map((c) => c.citaat) : [],
-      csfTabel: (eis.bronnen ?? []).filter((b) => b.rol.startsWith('CSF-tabel')).map((b) => ({ waar: b.rol, tekst: b.citaat })),
+      // de ankers heten "CSF-tabel, …" of "CSF-definitie SEAL-n"
+      csfTabel: (eis.bronnen ?? []).filter((b) => b.rol.startsWith('CSF-')).map((b) => ({ waar: b.rol, tekst: b.citaat })),
     },
     criterium: { titel: eis.criterium.titel },
     kandidaten: volgorde.map((i, pos) => ({ nr: pos + 1, ...kandidaten[i] })),
@@ -108,9 +109,18 @@ const EIS_UITLEG = {
   'mogelijk-niet-relevant': (k) => `Onze vaste regeltabel maakte deze eis; Metis twijfelt of ze bij deze opdracht hoort. De regel beslist; bespreek het. (Kans dat ze erbij hoort: ${toon(k)}.)`,
 };
 
+// Een gunningscriterium sluit niemand uit; dat moet in de uitleg staan.
+const GUNNING_UITLEG = {
+  uitsluiting: (k) => `Metis: dit criterium kan leveranciers benadelen op herkomst. Het is een gunningscriterium en sluit niet uit; controleer of de punten gekoppeld zijn aan een benoemd risico en proportioneel zijn. (Kans ${toon(k)}.)`,
+};
+const GUNNING_KOPPELING = ' Dit is een gunningscriterium: het niveau is de drempel voor punten, niet voor uitsluiting.';
+
 /** Dezelfde codes en drempels als per clausule, met uitleg die over de SEAL-eis gaat. */
-export function bepaalEisVlaggen(kansen) {
-  return bepaalClausuleVlaggen(kansen).map((v) => ({ ...v, uitleg: EIS_UITLEG[v.code](v.kans) }));
+export function bepaalEisVlaggen(kansen, vorm = 'minimumeis') {
+  return bepaalClausuleVlaggen(kansen).map((v) => {
+    const uitleg = (vorm === 'gunningscriterium' && GUNNING_UITLEG[v.code]) || EIS_UITLEG[v.code];
+    return { ...v, uitleg: uitleg(v.kans) };
+  });
 }
 
 /**
@@ -244,7 +254,7 @@ export async function voegSealMetisToe(sealResultaat, { provider, opdracht = nul
     try {
       const { per, model } = await vraag({ eisId: eis.id, welke: 'eis' }, eisVerzoek(eis, opdracht));
       const kansen = Object.fromEntries(CLAUSULE_VRAGEN.map((q) => [q.id, rond(per.get(q.id))]));
-      return { bron, model, kansen, vlaggen: bepaalEisVlaggen(kansen) };
+      return { bron, model, kansen, vlaggen: bepaalEisVlaggen(kansen, eis.vorm) };
     } catch (e) {
       return { bron: 'niet-gedraaid', model: provider.signaalModel ?? null, vlaggen: [], reden: `Metis-aanroep mislukt: ${e.message}` };
     }
@@ -267,7 +277,9 @@ export async function voegSealMetisToe(sealResultaat, { provider, opdracht = nul
       }
     }
     const kandidaten = niveaus.map(({ niveau, naam, citaat }, i) => ({ niveau, naam, metCitaat: !!citaat, ...middelKansen(kansen[i]) }));
-    return { bron, model, ...basis, kandidaten, vlaggen: bepaalKoppelingVlaggen(eis.niveau, kandidaten, eis.schaal) };
+    const vlaggen = bepaalKoppelingVlaggen(eis.niveau, kandidaten, eis.schaal);
+    if (eis.vorm === 'gunningscriterium') for (const v of vlaggen) v.uitleg += GUNNING_KOPPELING;
+    return { bron, model, ...basis, kandidaten, vlaggen };
   }
 
   const uitkomsten = new Map();

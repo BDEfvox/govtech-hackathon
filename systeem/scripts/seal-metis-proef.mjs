@@ -14,7 +14,7 @@ import { maakGreenPT, maakMockProvider } from '../src/ai/provider.js';
 import { laadEnv } from '../src/node/env.js';
 import { maakSealEisen } from '../src/seal-eisen.js';
 import { voegSealMetisToe } from '../src/seal-eisen-metis.js';
-import { SEAL_METIS_OPNAME_VERSIE } from '../ui/proef/seal-metis.js';
+import { SEAL_METIS_OPNAME_VERSIE, vingerafdruk } from '../ui/proef/seal-metis.js';
 
 const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -35,7 +35,7 @@ export async function maakSealMetisOpname(casusId, meetbaar, { provider, mock = 
     regelsVersie: sealResultaat.regelsVersie,
     sealEisenVersie: sealResultaat.versie,
     model: m.model,
-    eisen: Object.fromEntries(sealResultaat.eisen.map((e) => [e.id, e.metis])),
+    eisen: Object.fromEntries(sealResultaat.eisen.map((e) => [e.id, { vingerafdruk: vingerafdruk(e), ...e.metis }])),
     beoordelingsvolgorde: sealResultaat.beoordelingsvolgorde,
     verbruik: {
       aanroepen: m.aanroepen, fouten: m.fouten, invoerTokens: m.invoerTokens, energieWh: m.energieWh, co2Gram: m.co2Gram,

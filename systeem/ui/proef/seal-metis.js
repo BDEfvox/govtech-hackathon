@@ -6,6 +6,20 @@ export const SEAL_METIS_OPNAME_VERSIE = 'proeflab-seal-metis-1';
 
 export const sealMetisUrl = (casusId) => new URL(`./seal-metis-${casusId}.json`, import.meta.url).href;
 
+/**
+ * Korte vingerafdruk (FNV-1a) van de inhoud van een SEAL-eis die Metis beoordeelt. De regeltabel kan veranderen zonder
+ * nieuwe regelsVersie; dan verraadt dit dat de kansen over een andere eis gaan. Het script zet hem in de opname.
+ */
+export function vingerafdruk(eis) {
+  const inhoud = JSON.stringify([
+    eis.sealNiveau, eis.anker?.seal, eis.niveau, eis.vorm, eis.tekst, eis.toets, eis.bewijs?.tekst, eis.moment,
+    (eis.schaal ?? []).map((x) => [x.niveau, x.naam]), (eis.bronnen ?? []).map((b) => [b.rol, b.citaat]),
+  ]);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < inhoud.length; i++) h = Math.imul(h ^ inhoud.charCodeAt(i), 0x01000193) >>> 0;
+  return h.toString(16).padStart(8, '0');
+}
+
 const uitslag = (status, reden = null, extra = {}) => ({ status, reden, ...extra });
 
 /** Is deze opname bruikbaar bij deze regeltabel? → { status: 'ok' | 'ontbreekt' | 'verouderd' | 'fout', reden } */
@@ -22,8 +36,8 @@ export function controleerSealMetis(opname, { regelsVersie } = {}) {
 }
 
 /**
- * Het Metis-blok van één SEAL-eis. Geef `eis` mee om ook te controleren dat de opname over hetzelfde niveau en dezelfde
- * vorm gaat (na een gewijzigd profiel houdt een eis hetzelfde id maar niet hetzelfde niveau).
+ * Het Metis-blok van één SEAL-eis. Geef `eis` mee (de pagina hoort dat altijd te doen): na een gewijzigd profiel of een
+ * gewijzigde regeltabel houdt een eis hetzelfde id maar niet dezelfde inhoud, en dan is de opname verouderd.
  * → { status, reden, mock, metis } ; metis is null bij elke status behalve 'ok'.
  */
 export function metisVoorEis(opname, eisId, { regelsVersie, eis = null } = {}) {
@@ -33,9 +47,8 @@ export function metisVoorEis(opname, eisId, { regelsVersie, eis = null } = {}) {
   if (c.status !== 'ok') return geen(c.status, c.reden);
   const metis = Object.hasOwn(opname.eisen, eisId) ? opname.eisen[eisId] : null;
   if (!metis) return geen('ontbreekt', 'Metis heeft deze eis niet beoordeeld.');
-  const k = metis.koppeling;
-  if (eis && k && (k.gekozen !== eis.niveau || k.sealNiveau !== (eis.anker?.seal ?? eis.sealNiveau))) {
-    return geen('verouderd', `Metis beoordeelde niveau ${k.gekozen} bij SEAL-${k.sealNiveau}; deze eis is nu anders. Draai Metis opnieuw.`);
+  if (eis && metis.vingerafdruk !== vingerafdruk(eis)) {
+    return geen('verouderd', 'Deze eis is gewijzigd sinds Metis haar beoordeelde. Draai Metis opnieuw.');
   }
   return { status: 'ok', reden: null, mock, metis };
 }

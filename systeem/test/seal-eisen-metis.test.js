@@ -56,6 +56,12 @@ test('koppeling-ronde: kandidaten uit de schaal, zonder status of gekozen niveau
   assert.ok(state.sealNiveau.definitie.includes('EU law'));
   assert.deepEqual(state.doel.csfBijDitNiveau, doel.csfCel.map((c) => c.citaat));
   assert.ok(state.doel.csfTabel.length);
+  // alle CSF-ankers gaan mee, ook de definities
+  for (const e of SEAL.eisen) {
+    const ankers = e.bronnen.filter((b) => b.rol.startsWith('CSF-')).map((b) => b.citaat);
+    const d = SEAL.doelen.find((x) => x.sov === e.sov);
+    assert.deepEqual(koppelingVerzoek(d, e, [0]).state.doel.csfTabel.map((a) => a.tekst), ankers, e.id);
+  }
   assert.deepEqual(Object.keys(state).sort(), ['criterium', 'doel', 'kandidaten', 'sealNiveau']);
   for (const k of state.kandidaten) assert.ok(!('status' in k) && !('gekozen' in k));
   assert.doesNotMatch(JSON.stringify(state), /uitsluiting|onder het minimum/);
@@ -67,6 +73,8 @@ test('vlaggen van de eis-ronde: zelfde drempels als per clausule', () => {
   const v = bepaalEisVlaggen({ toetsbaar: 0.499, maas: 0.5, uitsluiting: 0.5, relevant: 0.499 });
   assert.deepEqual(v.map((x) => x.code), ['niet-toetsbaar', 'maas', 'uitsluiting', 'mogelijk-niet-relevant']);
   assert.doesNotMatch(v.map((x) => x.uitleg).join(' '), /Octavian|clausule/);
+  const gunning = bepaalEisVlaggen({ toetsbaar: 0.9, maas: 0.1, uitsluiting: 0.6, relevant: 0.9 }, 'gunningscriterium');
+  assert.match(gunning[0].uitleg, /sluit niet uit/);
 });
 
 test('vlaggen van de koppeling-ronde: twijfel, ander niveau (met welk) en wisselvallig', () => {
@@ -101,6 +109,16 @@ test('twee volgordes: gemiddelde en spreiding per niveau', async () => {
   assert.deepEqual([k.kandidaten[2].kans, k.kandidaten[2].spreiding], [0.2, 0]);
   const rondes = provider.aanroepen.filter((a) => isKoppeling(a.state) && a.state.criterium.titel === DATA.criterium.titel);
   assert.deepEqual(rondes.map((a) => a.state.kandidaten.map((x) => x.niveau)).sort(), [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]]);
+});
+
+test('een criterium met één niveau: één aanroep en geen spreiding', async () => {
+  const een = SEAL.eisen.find((e) => e.schaal.length === 1);
+  assert.ok(een, 'de tabel heeft zo een criterium');
+  const { sealResultaat } = await voegSealMetisToe(SEAL, { provider: nep({ kans: () => 0.2 }), nu });
+  const m = sealResultaat.eisen.find((e) => e.id === een.id).metis;
+  assert.deepEqual([m.koppeling.kandidaten.length, m.koppeling.kandidaten[0].spreiding], [1, null]);
+  assert.deepEqual(m.koppeling.vlaggen.map((v) => v.code), ['koppeling-twijfel']);
+  assert.equal(sealResultaat.metis.perAanroep.filter((a) => a.eisId === een.id).length, 2);
 });
 
 test('Metis verandert niets behalve het metis-blok, en de invoer blijft ongemoeid', async () => {
@@ -204,6 +222,10 @@ test('lezer: kansen alleen bij dezelfde regeltabel en dezelfde eis', async () =>
   const goed = metisVoorEis(o, DATA.id, { regelsVersie: REGELS_VERSIE, eis: DATA });
   assert.deepEqual([goed.status, goed.mock], ['ok', true]);
   assert.deepEqual(goed.metis, o.eisen[DATA.id]);
+  assert.match(goed.metis.vingerafdruk, /^[0-9a-f]{8}$/);
+  // zelfde regelsVersie maar andere tekst: toch verouderd
+  const andereTekst = metisVoorEis(o, DATA.id, { regelsVersie: REGELS_VERSIE, eis: { ...DATA, tekst: `${DATA.tekst} Aangevuld.` } });
+  assert.deepEqual([andereTekst.status, andereTekst.metis], ['verouderd', null]);
   const oud = metisVoorEis(o, DATA.id, { regelsVersie: 'nieuwer' });
   assert.deepEqual([oud.status, oud.metis], ['verouderd', null]);
   assert.match(oud.reden, /Draai Metis opnieuw/);
