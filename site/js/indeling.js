@@ -482,7 +482,58 @@
     return plan;
   }
 
+  // ---------- kruisbesmetting (CS.kruisbesmetting): koppelsleutels die bestanden van twee organisaties verbinden ----------
+  function sleutelIdsVoorKop(naam, aanwezigeGroepen) {
+    var delen = kopDelen(naam), uit = [];
+    var gr = kolomGroepen({ naam: naam });
+    if (gr.indexOf('bsn') >= 0) uit.push('bsn');
+    if ((gr.indexOf('naam') >= 0 || gr.indexOf('geboortedatum') >= 0) && aanwezigeGroepen.naam && aanwezigeGroepen.geboortedatum) uit.push('naam+geboortedatum');
+    if (gr.indexOf('adres') >= 0) uit.push('adres');
+    if (trefwoordInKop(delen, 'kenteken')) uit.push('kenteken');
+    if (gr.indexOf('email') >= 0) uit.push('email');
+    if (gr.indexOf('telefoon') >= 0) uit.push('telefoon');
+    if (gr.indexOf('iban') >= 0) uit.push('iban');
+    return uit;
+  }
+
+  // Per kolom: hoogste vereiste uit de koppelsleutels, met een reden per sleutel. Alleen verhogen, nooit verlagen.
+  function kruisPlan(state) {
+    var kb = CS.kruisbesmetting, plan = {};
+    var sleutels = lijst(kb && kb.sleutels);
+    if (!sleutels.length) return plan;
+    var kols = lijst(state && state.kolommen).filter(Boolean), aanwezig = {};
+    kols.forEach(function (k) { kolomGroepen(k).forEach(function (g) { aanwezig[g] = true; }); });
+    kols.forEach(function (k) {
+      sleutelIdsVoorKop(k.naam, aanwezig).forEach(function (id) {
+        var sl = sleutels.filter(function (x) { return x.id === id; })[0];
+        if (!sl || !niveau(sl.minSeal)) return;
+        var p = plan[k.id] = plan[k.id] || { niveau: null, redenen: [] };
+        if (!p.niveau || rang(sl.minSeal) > rang(p.niveau)) p.niveau = sl.minSeal;
+        var tekst = 'kruisbesmetting: ' + sl.naam + ' verbindt bestanden van twee organisaties. ' + (sl.gebruikRisico || '') +
+          (sl.ontwerpregel ? ' Ontwerpregel: ' + sl.ontwerpregel : '') + (sl.status ? ' (status: ' + sl.status + ').' : '');
+        p.redenen.push(tekst);
+      });
+    });
+    return plan;
+  }
+
+  function metKruis(state, kolom, uit) {
+    var kp = kruisPlan(state || {})[kolom.id];
+    if (!kp || !kp.niveau || uit.niveau === 'uitzoeken' || uit.handmatig) return uit;
+    if (rang(kp.niveau) <= rang(uit.niveau)) return uit;
+    var r = {};
+    Object.keys(uit).forEach(function (n) { r[n] = uit[n]; });
+    r.niveau = kp.niveau;
+    r.redenen = kp.redenen.concat(uit.redenen);
+    return r;
+  }
+
   function niveauVoorKolom(state, kolom, plan) {
+    if (!kolom) return basisNiveau(state, kolom);
+    return metKruis(state, kolom, niveauVoorKolomZonderKruis(state, kolom, plan));
+  }
+
+  function niveauVoorKolomZonderKruis(state, kolom, plan) {
     var u = basisNiveau(state, kolom);
     if (!kolom) return u;
     plan = plan || combiPlan(state || {});
@@ -636,8 +687,45 @@
       (p.svbProfiel ? ', SVB-profiel ' + p.svbProfiel : '');
   }
 
+  // Welke gegevens uit de catalogus worden in een lopende tekst genoemd? Dezelfde trefwoorden als bij kolomnamen,
+  // alleen hele woorden en aaneengeschreven woordgroepen. Geeft [{ itemId, naam, soort, reden }], langste treffer eerst.
+  var tekstCache = { tekst: null, max: 0, uit: [] };
+  function herkenTekst(tekst, max) {
+    var t = String(tekst === null || tekst === undefined ? '' : tekst).slice(0, 8000);
+    max = max || 12;
+    if (tekstCache.tekst === t && tekstCache.max === max) return tekstCache.uit.slice();
+    var uit = [];
+    if (t.replace(/\s/g, '').length >= 3) {
+      var info = kolomInfo(t), set = {};
+      info.ranges.forEach(function (r) { set[r] = true; });
+      var gezien = {}, treffers = [];
+      haalIndex().catalogus.forEach(function (e, i) {
+        if (!e.meta || !e.meta.label || gezien[e.id]) return;
+        if (info.padded.indexOf(' ' + e.kw + ' ') >= 0 || (e.len >= 4 && set[e.compact] === true)) {
+          gezien[e.id] = true;
+          treffers.push({ e: e, i: i });
+        }
+      });
+      function laagRang(e) { var l = e.meta && e.meta.laag; return l === 'a' ? 0 : (l === eigenLaag() ? 1 : 2); }
+      treffers.sort(function (a, b) { return b.e.len - a.e.len || laagRang(a.e) - laagRang(b.e) || a.i - b.i; });
+      // Eén gegeven per woord uit de tekst en per naam: "BSN" levert niet vier varianten op.
+      var labels = {}, woorden = {};
+      treffers = treffers.filter(function (x) {
+        var k = normaliseer(x.e.meta.label);
+        if (labels[k] || woorden[x.e.kw]) return false;
+        labels[k] = true; woorden[x.e.kw] = true; return true;
+      });
+      uit = treffers.slice(0, max).map(function (x) {
+        return { itemId: x.e.id, naam: x.e.meta.label, soort: x.e.soort, reden: 'Genoemd in uw richtlijnen: "' + x.e.origineel + '".' };
+      });
+    }
+    tekstCache = { tekst: t, max: max, uit: uit };
+    return uit.slice();
+  }
+
   CS.indeling = {
     normaliseer: normaliseer,
+    herkenTekst: herkenTekst,
     herkenKolom: herkenKolom,
     herbouwIndex: herbouwIndex,
     kolommenUitBestand: kolommenUitBestand,
@@ -651,6 +739,7 @@
     niveauVoorGroep: niveauVoorGroep,
     niveauVoorKolom: niveauVoorKolom,
     combinaties: combinaties,
+    kruisPlan: kruisPlan,
     kolomGroepen: kolomGroepen,
     compartimenten: compartimenten,
     samenvatting: samenvatting,

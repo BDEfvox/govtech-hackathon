@@ -66,9 +66,9 @@
     var m = laag.match(/\b(\d{1,6})\s*(mensen|personen|deelnemers|gasten|bezoekers|medewerkers|cursisten|werkplekken|gebruikers)\b/);
     if (m && ids.mensen) w.mensen = parseInt(m[1], 10);
 
-    if (ids.wat) {
+    if (ids.omschrijving) {
       var zin = t.trim().split(/(?<=[.!?])\s+/)[0] || '';
-      if (zin) w.wat = zin.slice(0, 200);
+      if (zin) w.omschrijving = zin.slice(0, 200);
     }
 
     // Soorten gegevens: de trefwoorden van de veldgroepen (zelfde als bij kolomnamen).
@@ -78,8 +78,8 @@
       if (v.type !== 'janee' || !v.gegevens) return;
       if (v.gegevens.some(function (gg) { return gg.veldgroep && groepen.indexOf(gg.veldgroep) >= 0; })) w[v.id] = true;
     });
-    if (ids.pg && (/persoonsgegevens|gegevens van (de )?(mensen|personen|deelnemers|gasten|bezoekers)|deelnemerslijst/.test(laag) ||
-      (velden || []).some(function (v) { return w[v.id] === true && v.alsId === 'pg'; }))) w.pg = true;
+    if (ids.persoonsgegevens && (/persoonsgegevens|gegevens van (de )?(mensen|personen|deelnemers|gasten|bezoekers)|deelnemerslijst/.test(laag) ||
+      (velden || []).some(function (v) { return w[v.id] === true && (v.gegevens || []).some(function (gg) { return gg.soort === 'persoonsgegevens' || gg.soort === 'bijzonder' || (gg.veldgroep && gg.veldgroep !== 'authenticatie'); }); }))) w.persoonsgegevens = true;
 
     // Keuzevelden: een optie die letterlijk in de tekst staat.
     (velden || []).forEach(function (v) {

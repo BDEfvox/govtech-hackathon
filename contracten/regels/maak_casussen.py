@@ -16,7 +16,8 @@ def tabel(rijen, kop):
     return '\n'.join(t)
 
 
-def schrijf(naam, c):
+def markdown(c):
+    """Geeft (markdown, aantal gekozen, aantal afgevallen) voor een casus-dict."""
     gekozen, af = S.selecteer(c['niveau'], c['tendersoort'], c['scope'])
     eisen, r = S.laad()
     tot = len(eisen)
@@ -34,21 +35,31 @@ def schrijf(naam, c):
          '- Bibliotheek: %d eisen. **Gekozen: %d.** Afgevallen: %d.' % (tot, len(gekozen), len(af)),
          '- Afgevallen naar groep: ' + ', '.join('%s %d' % (k, v) for k, v in sorted(n.items())),
          '- Wettelijk-altijd gekozen: %d (nooit afgevallen op scope, datasoort of voorwaarde).' % sum(1 for g in gekozen if g['wettelijk_altijd']),
+         '- Kern-eisen gekozen (R-KERN, vallen alleen af op niveau): %d.' % sum(1 for g in gekozen if g.get('kern')),
          '- Open vragen (wettelijke voorwaarde nog niet beantwoord): %d.' % sum(1 for g in gekozen if g['open_vraag']),
          '', '## Gekozen eisen', '',
-         tabel([(g['id'], g['titel'], 'ja' if g['wettelijk_altijd'] else ('vraag: ' + g['open_vraag'] if g['open_vraag'] else 'nee'), g['reden']) for g in gekozen],
-               ['Id', 'Eis', 'Wettelijk altijd', 'Reden']),
+         tabel([(g['id'], g['titel'], g['vorm'], g['verband'], g['letop'] + (' (' + g['opmerking'] + ')' if g['opmerking'] else ''), 'ja' if g['wettelijk_altijd'] else ('vraag: ' + g['open_vraag'] if g['open_vraag'] else 'nee'), g['reden']) for g in gekozen],
+               ['Id', 'Eis', 'Vorm', 'Verband (risico)', 'Let op', 'Wettelijk altijd', 'Reden']),
          '', '## Afvallers met reden', '',
          'Eisen die bij een andere tendersoort horen (%d) zijn niet per stuk getoond; reden voor allen: de eis hoort bij een tendersoort die hier niet van toepassing is (reden per eis in `eisen.yaml`, veld `afvalreden_tender`).' % n.get('andere-tendersoort', 0), '']
     for groep, kop in (('scope', 'Vervalt door de scope'), ('omvang', 'Vervalt door de omvang van de inkoop'), ('datasoort', 'Vervalt door de datasoort'), ('voorwaarde', 'Vervalt door een wettelijke voorwaarde'),
                        ('vervangen', 'Vervangen door een strengere variant op dit niveau'), ('hoger-niveau', 'Geldt pas op een ander niveau')):
         rij = [(a['id'], a['titel'], a['regel'], a['reden']) for a in af if a['groep'] == groep]
         L += ['### %s (%d)' % (kop, len(rij)), '', tabel(rij, ['Id', 'Eis', 'Regel', 'Reden']) if rij else 'Geen.', '']
-    open(os.path.join(UIT, naam), 'w', encoding='utf-8').write('\n'.join(L))
-    return len(gekozen), len(af)
+    return '\n'.join(L), len(gekozen), len(af)
 
+
+def schrijf(naam, c):
+    import exporteer
+    md, g, a = markdown(c)
+    open(os.path.join(UIT, naam + '.md'), 'w', encoding='utf-8').write(md)
+    exporteer.md_naar_docx(md, os.path.join(UIT, naam + '.docx'))
+    return g, a
+
+
+BESTAND = {'bag-purmerend': 'bag-purmerend', 'amsterdam-hent': 'hent-amsterdam', 'ggd-hn': 'ggd-hn', 'ggd-forensisch': 'ggd-forensisch'}
 
 if __name__ == '__main__':
-    print('bag-purmerend.md', schrijf('bag-purmerend.md', CASUS['bag-purmerend']))
-    print('hent-amsterdam.md', schrijf('hent-amsterdam.md', CASUS['amsterdam-hent']))
-    print('ggd-hn.md', schrijf('ggd-hn.md', CASUS['ggd-hn']))
+    for k, c in CASUS.items():
+        naam = BESTAND.get(k, k)
+        print(naam, schrijf(naam, c))

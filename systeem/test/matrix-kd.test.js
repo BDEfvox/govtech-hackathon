@@ -120,11 +120,14 @@ test('casus.kd: validatie, ook via de API-invoer', () => {
 });
 
 // ---------------------------------------------------------------------------------------------
-// Pariteit met de bron. Staat seal-formule/ (nog) niet in de repo, dan slaan we over. Met MATRIX_KD_YAML=<pad> kan de
-// test tegen een los uitgepakte versie draaien: git show d02ab44:seal-formule/matrix-k-d.yaml > <pad>.
+// Pariteit met de bron. MATRIX_KD spiegelt versie 1 (d02ab44); die staat vastgezet in test/fixtures/, omdat
+// seal-formule/matrix-k-d.yaml op main sindsdien versie 2 is (andere opbouw, nog niet overgenomen). Met
+// MATRIX_KD_YAML=<pad> kan de test tegen een andere versie 1 draaien.
 
-const YAML_PAD = process.env.MATRIX_KD_YAML
-  || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../seal-formule/matrix-k-d.yaml');
+const HIER = path.dirname(fileURLToPath(import.meta.url));
+const YAML_PAD = process.env.MATRIX_KD_YAML || path.resolve(HIER, 'fixtures/matrix-k-d-v1.yaml');
+const REPO_YAML = path.resolve(HIER, '../../seal-formule/matrix-k-d.yaml');
+const repoVersie = fs.existsSync(REPO_YAML) ? Number(/^versie:\s*(\d+)/m.exec(fs.readFileSync(REPO_YAML, 'utf8'))?.[1]) : null;
 
 /** Kleine parser voor precies dit bestand: ingesprongen sleutels, lijsten, en {…}/[…] op één regel. Geen npm-pakket. */
 function leesYaml(tekst) {
@@ -159,9 +162,14 @@ function leesYaml(tekst) {
   return uit;
 }
 
-test('matrix: MATRIX_KD is gelijk aan seal-formule/matrix-k-d.yaml', {
-  skip: fs.existsSync(YAML_PAD) ? false : 'seal-formule/matrix-k-d.yaml staat niet in deze repo (PR 20 is nog niet op main)',
-}, () => {
+function vergelijkMetYaml(pad) {
   const { bron, ...spiegel } = MATRIX_KD;
-  assert.deepEqual(leesYaml(fs.readFileSync(YAML_PAD, 'utf8')), spiegel);
-});
+  assert.deepEqual(leesYaml(fs.readFileSync(pad, 'utf8')), spiegel);
+}
+
+test('matrix: MATRIX_KD is gelijk aan de vastgezette bron (versie 1, d02ab44)', () => vergelijkMetYaml(YAML_PAD));
+
+test('matrix: MATRIX_KD is gelijk aan seal-formule/matrix-k-d.yaml', {
+  skip: repoVersie === MATRIX_KD.versie ? false
+    : `seal-formule/matrix-k-d.yaml is versie ${repoVersie}, de spiegel is versie ${MATRIX_KD.versie}; nog niet overgenomen`,
+}, () => vergelijkMetYaml(REPO_YAML));

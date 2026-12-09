@@ -153,13 +153,14 @@ function leesCasus(x) {
 
 function leesAfvaller(x, i) {
   const naam = `afvallers[${i}]`;
-  const a = object(x, naam, ['id', 'titel', 'regel', 'groep', 'reden', 'zichtbaar']);
+  const a = object(x, naam, ['id', 'titel', 'regel', 'groep', 'reden', 'zichtbaar', 'kern']);
   const uit = { id: id(a.id, `${naam}.id`), reden: tekst(a.reden, `${naam}.reden`, LIMIETEN.afvallerReden, { verplicht: true }) };
   for (const k of ['titel', 'regel', 'groep']) {
     const t = tekst(a[k], `${naam}.${k}`, 200);
     if (t) uit[k] = t;
   }
   if (a.zichtbaar !== undefined) uit.zichtbaar = a.zichtbaar === true;
+  if (a.kern !== undefined) uit.kern = a.kern === true;
   return uit;
 }
 

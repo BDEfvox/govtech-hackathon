@@ -6,7 +6,7 @@ var fs = require('fs');
 var cp = require('child_process');
 ['selectieregels', 'selectie', 'casussen'].forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
 var CS = globalThis.CS, S = CS.selectie;
-var REGELS = process.env.REGELS_MAP || '/mnt/project-files/contracten/regels';
+var REGELS = process.env.REGELS_MAP || (fs.existsSync(path.join(__dirname, '..', '..', 'contracten', 'regels', 'selecteer.py')) ? path.join(__dirname, '..', '..', 'contracten', 'regels') : '/mnt/project-files/contracten/regels');
 
 var PY = [
   'import sys, json, yaml',
@@ -16,7 +16,8 @@ var PY = [
   'uit = {}',
   'for k in ("bag-purmerend", "ggd-hn", "amsterdam-hent"):',
   '    x = c[k]; g, a = S.selecteer(x["niveau"], x["tendersoort"], x["scope"])',
-  '    uit[k] = {"niveau": x["niveau"], "gekozen": [e["id"] for e in g], "afvallers": [[e["id"], e["regel"], e["reden"], e["zichtbaar"]] for e in a],',
+  '    uit[k] = {"niveau": x["niveau"], "gekozen": [e["id"] for e in g], "afvallers": [[e["id"], e["regel"], e["reden"], e["zichtbaar"], e["kern"]] for e in a],',
+  '              "details": [[e["id"], e["kern"], e["kern_reden"], e["open_vraag"], e["vorm"], e["verband"], e["letop"], e["opmerking"]] for e in g],',
   '              "svb": sorted({m for e in S.laad()[0] if e["id"] in {y["id"] for y in g} for m in e["svb"]})}',
   'per = {}',
   'for n in range(5):',
@@ -42,12 +43,12 @@ function draai(c) {
 }
 function ids(l) { return l.map(function (x) { return x.id; }); }
 
-test('regels in js zijn dezelfde 119 eisen als in eisen.yaml', function () {
+test('regels in js zijn dezelfde 141 eisen als in eisen.yaml', function () {
   assert.strictEqual(CS.selectieregels.eisen.length, py['aantal-eisen']);
-  assert.strictEqual(CS.selectieregels.eisen.length, 119);
+  assert.strictEqual(CS.selectieregels.eisen.length, 141);
 });
 
-var VERWACHT = { 'bag': ['bag-purmerend', 2, 46], 'standaardsoftware': ['ggd-hn', 2, 21], 'hosting-amsterdam': ['amsterdam-hent', 3, 50] };
+var VERWACHT = { 'bag': ['bag-purmerend', 2, 66], 'standaardsoftware': ['ggd-hn', 2, 62], 'hosting-amsterdam': ['amsterdam-hent', 3, 73] };
 Object.keys(VERWACHT).forEach(function (id) {
   var sleutel = VERWACHT[id][0];
   test(id + ': gelijk aan selecteer.py (SEAL-' + VERWACHT[id][1] + ', ' + VERWACHT[id][2] + ' eisen)', function () {
@@ -55,10 +56,11 @@ Object.keys(VERWACHT).forEach(function (id) {
     assert.strictEqual(casus(id).selectie.niveau, p.niveau);
     assert.deepStrictEqual(ids(r.gekozen), p.gekozen);
     assert.strictEqual(r.gekozen.length, VERWACHT[id][2]);
-    assert.deepStrictEqual(r.afvallers.map(function (a) { return [a.id, a.regel, a.reden, a.zichtbaar]; }), p.afvallers);
+    assert.deepStrictEqual(r.afvallers.map(function (a) { return [a.id, a.regel, a.reden, a.zichtbaar, a.kern]; }), p.afvallers)
+    assert.deepStrictEqual(r.gekozen.map(function (e) { return [e.id, e.kern, e.kern_reden, e.open_vraag, e.vorm, e.verband, e.letop, e.opmerking]; }), p.details);
     assert.deepStrictEqual(S.svbIds(r.gekozen), p.svb);
     r.afvallers.forEach(function (a) { assert.ok(a.reden && a.reden.length > 15, a.id + ' heeft reden'); });
-    assert.strictEqual(r.gekozen.length + r.afvallers.length, 119);
+    assert.strictEqual(r.gekozen.length + r.afvallers.length, 141);
   });
 });
 

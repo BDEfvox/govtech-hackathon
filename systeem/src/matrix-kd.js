@@ -5,8 +5,9 @@
 // Stap 0 komt uit docs/classification-model.md van govtechnl/onegov3-inkooptafel (CC BY 4.0).
 // Niet getoetst door een jurist of inkoopdeskundige.
 //
-// Dit bestand is een spiegel: wijzig de regels niet hier, maar neem ze over uit de bron (test/matrix-kd.test.js
-// vergelijkt ze zodra seal-formule/matrix-k-d.yaml in de repo staat). Geen taalmodel.
+// Dit bestand is een spiegel van versie 1: wijzig de regels niet hier, maar neem ze over uit de bron
+// (test/matrix-kd.test.js vergelijkt ze met test/fixtures/matrix-k-d-v1.yaml). Op main staat intussen versie 2
+// van seal-formule/matrix-k-d.yaml; die is hier nog niet overgenomen. Geen taalmodel.
 // Portable core: geen imports.
 
 export const MATRIX_KD = {

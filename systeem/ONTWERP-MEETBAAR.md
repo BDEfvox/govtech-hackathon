@@ -2,7 +2,7 @@
 
 Stand: 9 dec 2026, avond. Vervangt de eerdere aanname dat de inkoper één SEAL-niveau invoert.
 
-**Spanning, eerlijk benoemd.** Octavians selectie kiest met vaste regels uit een vaste bibliotheek van 119 clausules. Dat is catalogus-eerst: precies wat het team voor ons eigen deel had afgewezen. Wat wij bouwen, gaat bronnen-eerst *per waarde*: elke ingevulde waarde komt uit een letterlijk citaat. Een clausule kiezen is dus Octavians regel; wat erin staat, moet uit de bron komen.
+**Spanning, eerlijk benoemd.** Octavians selectie kiest met vaste regels uit een vaste bibliotheek van clausules (9 dec: 119, sinds 10 dec: 141; zie §7a). Dat is catalogus-eerst: precies wat het team voor ons eigen deel had afgewezen. Wat wij bouwen, gaat bronnen-eerst *per waarde*: elke ingevulde waarde komt uit een letterlijk citaat. Een clausule kiezen is dus Octavians regel; wat erin staat, moet uit de bron komen.
 
 ## 1. De echte challenge
 
@@ -16,14 +16,14 @@ Bronnen: `WERKSTAND.md` en `seal-formule/` (PR 16), `pitch/PITCHTEKST.md` (PR 15
 
 | Onderdeel | Wie | Waar | Stand op main |
 |---|---|---|---|
-| Niveau bepalen: profiel per soevereiniteitsdoel SOV-1..8, met per doel de vorm (minimumeis of gunningscriterium) | Octavian | `seal-formule/` (PR 16) | Niet op main. Op main is het niveau een **aanname per casus** (`contracten/regels/casussen.yaml`). Ons systeem kan het niveau ook uit de voorlopige matrix K×D (PR 20) halen, zie §3 stap 2. |
-| Clausulebibliotheek: 119 artikelen en bijlagen, met bron en motivering | Octavian | `contracten/generator/` → `contracten/regels/eisen.yaml` | Op main, wordt "zonder mazen" herschreven in PR 16 |
+| Niveau bepalen: profiel per soevereiniteitsdoel SOV-1..8, met per doel de vorm (minimumeis of gunningscriterium) | Octavian | `seal-formule/` (PR 16) | Niet op main. Op main is het niveau een **aanname per casus** (`contracten/regels/casussen.yaml`). Ons systeem kan het niveau ook uit de voorlopige matrix K×D (PR 20) halen, zie §3 stap 2; dat is versie 1 (d02ab44). Versie 2 van `seal-formule/matrix-k-d.yaml` op main is nog niet overgenomen. |
+| Clausulebibliotheek: 141 artikelen en bijlagen (9 dec: 119), met bron en motivering | Octavian | `contracten/generator/` → `contracten/regels/eisen.yaml` | Op main; de API leest hem uit `data/clausules.json` (§7a) |
 | Selectie met vaste regels: R-NIVEAU, R-TENDER, R-SCOPE, R-OMVANG, R-DATASOORT, R-VOORWAARDE (+ R-KERN in PR 16) | Octavian | `contracten/regels/selecteer.py` | Op main |
 | Wet- en rechtspraakwacht | Octavian | `wetwacht/` (PR 14) | Niet op main |
 | **Elke gekozen clausule meetbaar maken voor déze aanbesteding** | **wij** | `systeem/` | Nieuw (dit ontwerp) |
 
 Waarom dit het gat is:
-- 42 van de 119 clausules bevatten open plekken als `[INVULLEN: termijn]`, `[INVULLEN: percentage]` of `[INVULLEN: uren]`. In PR 16 zijn dat er al 63.
+- 42 van de 119 clausules van 9 dec bevatten open plekken als `[INVULLEN: termijn]`, `[INVULLEN: percentage]` of `[INVULLEN: uren]` (60 plekken). In de bibliotheek van 141 zijn dat 66 clausules met 115 plekken.
 - Een paar teksten gebruiken vage termen ("stand van de techniek", "passend", "gangbaar").
 - Bijna geen clausule zegt hoe en wanneer de inkoper controleert (bewijs en bewijsmoment).
 
@@ -171,7 +171,7 @@ inschrijvers.
 
 #### Tweede ronde: per gekozen clausule
 
-Los van de ronde per waarde krijgt elke gekozen clausule (46 in de demo) één Metis-aanroep met vier ja/nee-vragen.
+Los van de ronde per waarde krijgt elke gekozen clausule (72 in de demo) één Metis-aanroep met vier ja/nee-vragen.
 De letterlijke vragen en criteria staan in `CLAUSULE_VRAGEN` (`src/meetbaar-metis.js`); ze zijn zo op 9 dec 2026 live
 beproefd.
 
@@ -267,6 +267,35 @@ passen bij de open plek afzonderlijk worden getoond.
 - Hij houdt die schrijfwijze aan.
 - Een label zegt welke grootheid er hoort (liefst met de eenheid erachter, bijvoorbeeld "[INVULLEN: aantal] uur").
 - Nieuwe labels zijn welkom: wat onze tabel niet kent, toont het systeem als "onbekende open plek, in te vullen door inkoper", nooit stil.
+- Een standaardwaarde in het label (`[INVULLEN: aantal, voorstel 6]`) telt niet mee voor de herkenning en wordt nooit een voorstel: een voorstel heeft altijd een citaat uit een bron.
+
+## 7a. Bibliotheek van 141 (10 dec)
+
+- **De API kent 141 clausules** (`data/clausules.json`, gebouwd met `scripts/bouw_selectie.py` uit `eisen.yaml` na Octavians PR 11). Alle 119 ids van 9 dec bestaan nog, dus de site mag 119 of 141 ids sturen.
+- **De opnames blijven op de bibliotheek van 9 dec (119); de selectiebestanden niet.** `ui/proef/meetbaar-zaaksysteem-saas.json` en `ui/proef/meetbaar-bag-purmerend.json` zijn live-runs op 119 eisen en zijn niet opnieuw opgenomen. `data/selectie-*.json` staan sinds Octavians PR 11 op 141 (BAG 66 gekozen, zaaksysteem 72). Daarom vergelijken `test/proef-*.test.js` de opnames met de vastgezette casussen van 119 eisen (`casussen/*-119-eisen.md`). Een nieuwe opname op 141 vraagt een live-run en het bewust omzetten van de pinnen.
+- **Herkenning.** Octavian herschreef veel teksten. Drie grootheden vielen daardoor weg en zijn hersteld; oude en nieuwe zin worden allebei herkend (`test/meetregels-141.test.js`):
+  - `meldtermijn-incident`: "meldt elk incident … uiterlijk binnen [] uur nadat" en, op niveau 0, "meldt een incident binnen [] uur aan";
+  - `meldtermijn-zeggenschap`: "ten minste [] maanden voor de wijziging";
+  - `overgangsperiode-sanctie`: "blijft de dienst bovendien ten minste [] maanden werken", in een lid over sancties of blokkades.
+- **Eén valse herkenning voorkomen.** Een kaal label `datum` is alleen de ingangsdatum na "gaat in op". "Voorwaardelijk bewijs geldt tot uiterlijk [datum]" (`bewijs`, `bewijs-actueel`) en "uiterlijk op [datum] aan SEAL-…" (`groeipad-seal`) zijn nu onbekend in plaats van de ingangsdatum van het contract.
+- **Onder een bestaande regel gebracht:** "volgens het model [VNG of rijksmodel]" is het aanbestedingsfeit verwerkersovereenkomst. Een boete als percentage van de vergoeding, in dezelfde zin als "boete", is een beleidskeuze (`beleid-boetepercentage`).
+- **Vergelijking per casus** (mock, de 46 ids van de opname op 119, oude tegen nieuwe teksten):
+
+  | | zaaksysteem 9 dec | zaaksysteem 141 | BAG 9 dec | BAG 141 |
+  |---|---|---|---|---|
+  | open plekken | 36 | 60 | 37 | 64 |
+  | meetwaarde | 21 | 21 | 20 | 20 |
+  | aanbestedingsfeit | 9 | 10 | 9 | 10 |
+  | beleidskeuze | 4 | 8 | 3 | 7 |
+  | inschrijver | 2 | 2 | 2 | 2 |
+  | onbekend | 0 | 19 | 3 | 25 |
+  | grootheden (met voorstel) | 14 (13) | 14 (13) | 13 (12) | 13 (12) |
+  | dekking (gedekt van totaal) | 2 van 3 | 2 van 3 | 2 van 3 | 2 van 3 |
+  | vage termen | 4 | 7 | 4 | 7 |
+
+  Dezelfde grootheden krijgen een voorstel (alleen storingsdienst niet, zoals op 9 dec). De extra onbekende plekken zijn nieuwe plekken in herschreven teksten, geen verloren herkenning.
+- **De 22 nieuwe clausules** hebben samen 15 open plekken. Alleen de drie boetes in `sancties` worden herkend (beleidskeuze: twee boetebedragen en één boetepercentage); de andere 12 zijn onbekend, in te vullen door de inkoper. Geen ervan valt onder een bestaande grootheid. 14 nieuwe clausules hebben geen open plek.
+- **Kandidaten voor een nieuwe grootheid** (niet gebouwd; elke grootheid kost een chataanroep en vraagt bronnen): de duur van de medewerking aan de overstap (`dataoverdracht`, `exitplan-1`, `exitplan-3`, `sancties`, `zeggenschap`), de bewaartermijn van logs (`logboek`, `ict-toegangslogging`), de termijn om bevindingen of gebreken te herstellen (`backup`, `audit-1`, `audit-2`, `exitplan-1`, `exitplan-3`) en de grenzen van de aansprakelijkheid.
 
 ## 8. Inperking voor donderdag 11:00
 
@@ -283,9 +312,9 @@ passen bij de open plek afzonderlijk worden getoond.
 - **Hoofdcasus: zaaksysteem als SaaS.**
   - Dit is de persona van de challenge. De waarden zijn zelf gekozen en zo gelabeld.
   - Aanname SEAL-3, tendersoort `ict-zaak`.
-  - Octavians selectie geeft 46 clausules (`data/selectie-zaaksysteem-saas.json`, gemaakt met `scripts/bouw_selectie.py`). 22 daarvan hebben samen 36 open plekken, en 13 verwijzen naar een SOV-doel.
+  - Octavians selectie geeft 72 clausules (`data/selectie-zaaksysteem-saas.json`, gemaakt met `scripts/bouw_selectie.py`). 43 daarvan hebben samen 87 open plekken, en 15 verwijzen naar een SOV-doel.
 - **Contrast: BAG Purmerend, SEAL-2** (`casussen/bag-purmerend.json`, `data/selectie-bag-purmerend.json`). Dit is Octavians casus, een echte TenderNed-aanbesteding (TN-569372).
-  - 46 clausules en 73 afvallers, gelijk aan `contracten/casussen/bag-purmerend.md`. Evenveel als bij het zaaksysteem, maar 8 clausules zitten alleen in de ene en 8 alleen in de andere.
+  - 66 clausules en 75 afvallers, gelijk aan `contracten/casussen/bag-purmerend.md` (bibliotheek van 141 eisen). De opname hieronder is nog van de vorige bibliotheek van 119 eisen (46 clausules en 73 afvallers, vastgezet in `casussen/bag-purmerend-119-eisen.md`): daarin zaten 8 clausules alleen in de ene casus en 8 alleen in de andere.
   - De toetsantwoorden B3 en B7 zijn voorbeeldantwoorden van het team, niet van de gemeente.
   - **Opname 4** (`ui/proef/meetbaar-bag-purmerend.json`, live op 9 dec, deepseek-v4.1-flash-1017):
     - 37 open plekken en 13 grootheden. 10 krijgen een voorstel, 3 geen waarde. 13 chataanroepen, 0,77 Wh.

@@ -55,9 +55,13 @@ function heeftSleutel(x, naam) {
 
 test('volledige mockrun op de zaaksysteem-casus', async () => {
   const m = await draai(casus(), maakMockProvider({ meetwaardeFouten: DEMO_FOUTEN }));
-  assert.equal(m.clausules.length, 46);
-  assert.equal(m.telling.openPlekken, 36);
-  assert.deepEqual(m.telling.perSoort, { aanbestedingsfeit: 9, meetwaarde: 21, beleidskeuze: 4, inschrijver: 2 });
+  assert.equal(m.clausules.length, 72);
+  assert.equal(m.telling.openPlekken, 87);
+  // PR 11 verwachtte aanbestedingsfeit 12, beleidskeuze 7, onbekend 43. Verschil (zie test/meetregels.test.js):
+  // - drie uiterste datums (bewijs, bewijs-actueel, groeipad-seal) zijn geen ingangsdatum meer: feit → onbekend (−3);
+  // - "volgens het model [VNG of rijksmodel]" is het feit verwerkersovereenkomst: onbekend → feit (+1);
+  // - vijf boetepercentages zijn een beleidskeuze: onbekend → beleidskeuze (+5).
+  assert.deepEqual(m.telling.perSoort, { aanbestedingsfeit: 10, meetwaarde: 21, beleidskeuze: 12, profielkeuze: 2, inschrijver: 2, onbekend: 40 });
   assert.equal(m.telling.grootheden, 14);
   assert.equal(m.voorstellen.length, 14);
   assert.equal(m.ai.aanroepen, 14);
@@ -79,7 +83,7 @@ test('volledige mockrun op de zaaksysteem-casus', async () => {
   assert.equal(buiten.controles.waardeInCitaat, false);
   assert.ok(buiten.zekerheid <= 30);
   // SOV-doelen, vorm, bewijs
-  assert.equal(m.clausules.filter((c) => c.sov.length).length, 13);
+  assert.equal(m.clausules.filter((c) => c.sov.length).length, 15);
   for (const c of m.clausules.filter((x) => x.sov.length)) assert.equal(c.vorm, 'minimumeis');
   for (const c of m.clausules) assert.ok(c.bewijs && c.moment && c.soortRegel, c.id);
   // log: alleen de vier soorten beslissers
@@ -87,7 +91,7 @@ test('volledige mockrun op de zaaksysteem-casus', async () => {
   assert.deepEqual(m.log.map((s) => s.nr), m.log.map((_, i) => i + 1));
   assert.ok(m.log.some((s) => s.actie === 'beleidskeuze' && s.uitkomst.startsWith('niet-gedraaid')));
   // afvallers met reden
-  assert.equal(m.selectie.afvallers.length, 73);
+  assert.equal(m.selectie.afvallers.length, 69);
   assert.ok(m.selectie.afvallers.every((a) => a.reden));
 });
 
@@ -114,7 +118,10 @@ test('aanbestedingsfeiten gaan nooit naar het taalmodel', async () => {
     assert.doesNotMatch(waar, /ingangsdatum|gaat in op|rechtbank|arrondissement|factureert|Op deze overeenkomst zijn van toepassing|verwerkersovereenkomst|aansprakelijkheid|verlengen/i);
   }
   const feiten = m.clausules.flatMap((c) => c.openPlekken.filter((x) => x.soort === 'aanbestedingsfeit').map((x) => ({ c: c.id, ...x })));
-  assert.equal(feiten.length, 9);
+  // PR 11 verwachtte 12: drie uiterste datums telden toen als ingangsdatum (−3), het verwerkersmodel nog niet (+1).
+  assert.equal(feiten.length, 10);
+  assert.deepEqual(feiten.filter((x) => x.feit === 'ingangsdatum').map((x) => x.c), ['duur']);
+  assert.deepEqual(feiten.filter((x) => x.feit === 'verwerkersovereenkomst').map((x) => x.c), ['verwerkersrelatie', 'bijlage-b']);
   const vind = (feit) => feiten.find((x) => x.feit === feit);
   assert.equal(vind('algemene-voorwaarden').waarde, 'GIBIT 2025');
   assert.equal(vind('verwerkersovereenkomst').waarde, 'VNG Standaard Verwerkersovereenkomst Gemeenten');
@@ -125,6 +132,20 @@ test('aanbestedingsfeiten gaan nooit naar het taalmodel', async () => {
     assert.equal(vind(f).waarde, null, f);
     assert.equal(vind(f).wie, 'inkoper', f);
     assert.match(vind(f).reden, /in te vullen door inkoper/, f);
+  }
+});
+
+test('een ingangsdatum in de invoer komt alleen in "gaat in op", nooit in een uiterste datum', async () => {
+  const c = casus();
+  c.func = { ...c.func, ingangsdatum: '1 juli 2027' };
+  const m = await draai(c, maakTeller());
+  const metDatum = m.clausules.flatMap((x) => x.openPlekken.filter((p) => p.waarde === '1 juli 2027').map(() => x.id));
+  assert.deepEqual(metDatum, ['duur']);
+  for (const id of ['bewijs', 'bewijs-actueel', 'groeipad-seal']) {
+    const p = m.clausules.find((x) => x.id === id).openPlekken.find((x) => x.label === 'datum');
+    assert.equal(p.soort, 'onbekend', id);
+    assert.equal(p.waarde, null, id);
+    assert.equal(p.wie, 'inkoper', id);
   }
 });
 
@@ -468,7 +489,7 @@ test('PvE: ingevulde waarden in de tekst, open plekken zichtbaar met wie ze invu
   // feiten en open plekken
   assert.match(c('voorwaarden').tekst[0], /van toepassing: GIBIT 2025\./);
   assert.match(c('duur').tekst[0], /\[in te vullen door inkoper: ingangsdatum\] en duurt 4 jaar\./);
-  assert.match(c('bijlage-d').tekst[1], /\[in te vullen door inschrijver: tabel door Leverancier\]/);
+  assert.match(c('bijlage-d').tekst[2], /\[in te vullen door inschrijver: tabel door Leverancier\]/);
   assert.match(c('gunning-soevereiniteit').tekst[0], /\[beleidskeuze, in te vullen door inkoper: percentage\]/);
   // variabelen ingevuld; een onbekende blijft zichtbaar
   assert.match(c('voorwerp').tekst[0], /^Leverancier levert aan Gemeente Voorbeeldstad de dienst Zaaksysteem als SaaS/);
@@ -492,7 +513,7 @@ test('PvE-export naar CSV en Markdown', async () => {
   assert.match(md.inhoud, /^# Programma van Eisen \(meetbaar\): Zaaksysteem als SaaS/);
   assert.match(md.inhoud, /## Dekking van wettelijke plichten/);
   assert.match(md.inhoud, /Europese drempel.*niet gedekt/);
-  assert.equal(JSON.parse(meetbaarPve(m, 'json').inhoud).clausules.length, 46);
+  assert.equal(JSON.parse(meetbaarPve(m, 'json').inhoud).clausules.length, 72);
   assert.throws(() => meetbaarPve(m, 'doc'), /Onbekend formaat/);
 });
 
@@ -512,7 +533,7 @@ test('dekking: de drie wettelijke plichten van deze casus, nooit stil weggelaten
 test('vage termen zijn alleen een melding', async () => {
   const m = await draai(casus(), maakTeller());
   assert.ok(m.vaag.length >= 3);
-  assert.ok(m.vaag.some((v) => v.clausuleId === 'dataoverdracht' && v.term === 'gangbaar'));
+  assert.ok(m.vaag.some((v) => v.clausuleId === 'incidenten' && v.term === 'onverwijld'));
   for (const v of m.vaag) assert.match(v.melding, /alleen een melding/);
 });
 

@@ -1,0 +1,162 @@
+"""Kalibreert SEAL-formule versie 2 op TenderNed. Alleen regels uit seal-formule.yaml.
+Draaien met: python3 -I kalibreer.py  (uit de map van dit script of met pad)."""
+import csv
+import json
+import os
+import random
+import re
+import sys
+from collections import Counter, defaultdict
+
+import openpyxl
+import yaml
+
+MAP = os.path.dirname(os.path.abspath(__file__)) + "/"
+sys.path.insert(0, MAP)  # nodig onder -I
+from bereken import DOELEN, bereken  # noqa: E402
+
+XLSX = "/mnt/project-files/onderzoek/tenders-ingedeeld.xlsx"
+RAW = "/mnt/project-files/onderzoek/tenders-indeler/raw.json"
+DOCX = "/mnt/project-files/contracten/per-tendersoort/"
+
+with open(MAP + "seal-formule.yaml", encoding="utf-8") as f:
+    Y = yaml.safe_load(f)
+KAL = Y["kalibratie"]
+STANDAARD = KAL["per_tendersoort"]
+SIGNAAL = [(re.compile(s["regex"]), s) for s in KAL["signaalwoorden"]]
+EXACT = KAL["bereik_uit_soort_organisatie"]["exact"]
+STD_BEREIK = KAL["bereik_uit_soort_organisatie"]["standaard"]
+ONDERGRENS_SOORTEN = set(KAL["ondergrens_per_tendersoort"])
+SCOPES = ["cloud", "beheer", "software", "geen"]
+
+EERDER = {}
+for n in os.listdir(DOCX):
+    m = re.fullmatch(r"(.+)-seal(\d)\.docx", n)
+    if m:
+        EERDER[m.group(1)] = int(m.group(2))
+
+BESCHR = {}
+with open(RAW, encoding="utf-8") as f:
+    for r in json.load(f):
+        BESCHR[r[-1]] = r[6] or ""
+
+wb = openpyxl.load_workbook(XLSX, read_only=True)
+ws = wb["Tenders"]
+rijen = ws.iter_rows(values_only=True)
+kop = next(rijen)
+ix = {k: i for i, k in enumerate(kop)}
+
+uit = []
+geen_besch = 0
+for r in rijen:
+    sid = r[ix["tendersoort-id"]]
+    if sid not in STANDAARD:
+        continue
+    org, soort, titel, url = r[ix["organisatie"]], r[ix["soort organisatie"]], r[ix["titel"]], r[ix["bron-URL"]]
+    taak, tijd, uitwijk, geg, scope = STANDAARD[sid]
+    bereik = EXACT.get(soort, STD_BEREIK)
+    og = 3 if sid in ONDERGRENS_SOORTEN else 0
+    bd = BESCHR.get(url)
+    if bd is None:
+        geen_besch += 1
+    t_titel = (titel or "").lower()
+    t_beide = f"{t_titel} {(bd or '').lower()}"
+    geraakt = []
+    for rx, s in SIGNAAL:
+        tekst = t_titel if s["waar"] == "titel" else t_beide
+        if rx.search(tekst):
+            geraakt.append(rx.pattern)
+            taak = max(taak, s.get("taak_min", 0))
+            tijd = max(tijd, s.get("tijd_min", 0))
+            bereik = max(bereik, s.get("bereik_min", 0))
+            geg = max(geg, s.get("gegevens_min", 0))
+            og = max(og, s.get("ondergrens", 0))
+    res = bereken(taak, bereik, tijd, uitwijk, geg, 0, 0, og, 0, scope)
+    res1 = bereken(taak, bereik, tijd, uitwijk, geg, 1, 0, og, 0, scope)
+    uit.append(dict(url=url, organisatie=org, titel=titel, soort=sid, scope=scope, res=res,
+                    hoofd1=res1["hoofdniveau"],
+                    factoren=f"taak={taak};bereik={bereik};tijd={tijd};uitwijk={uitwijk};gegevens={geg};ondergrens={og};contract=0;concentratie=0",
+                    signaalwoorden=geraakt, eerder=EERDER.get(sid)))
+
+with open(MAP + "kalibratie.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    kol = ["url", "organisatie", "titel", "soort", "scope", "factoren"]
+    kol += [f"{d} niveau" for d in DOELEN] + [f"{d} vorm" for d in DOELEN]
+    kol += ["hoofdniveau", "bepalend", "signaalwoorden"]
+    w.writerow(kol)
+    for u in uit:
+        p, v = u["res"]["per_doel"], u["res"]["vorm"]
+        w.writerow([u["url"], u["organisatie"], u["titel"], u["soort"], u["scope"], u["factoren"]]
+                   + ["" if p[d] is None else p[d] for d in DOELEN] + [v[d] for d in DOELEN]
+                   + ["" if u["res"]["hoofdniveau"] is None else u["res"]["hoofdniveau"],
+                      " ; ".join(u["res"]["bepalend"]), " ; ".join(u["signaalwoorden"])])
+
+n = len(uit)
+pct = lambda a, t: f"{100 * a / t:.1f}%" if t else "-"
+H = lambda u: u["res"]["hoofdniveau"]
+rest = [u for u in uit if H(u) is not None]
+geen = n - len(rest)
+vd = Counter(H(u) for u in rest)
+vd1 = Counter(u["hoofd1"] for u in rest)
+sc = Counter(u["scope"] for u in uit)
+
+L = ["# Kalibratie SEAL-formule versie 2 op TenderNed", "",
+     "De verdeling volgt grotendeels uit onze eigen standaardwaarden per tendersoort en is dus geen bewijs dat de formule klopt; "
+     "ze laat alleen zien dat hij niet alles hoog inschaalt.", "",
+     "Concept, indicatief; regels uit seal-formule.yaml, contract=0 en concentratie=0 tenzij anders vermeld. "
+     "De eerdere inschatting (bestandsnamen contracten/per-tendersoort) is een eigen schatting, geen waarheid.", "",
+     f"Totaal aantal tenders in de tendersoorten van de YAML: {n}. Zonder beschrijving in raw.json (alleen titel gebruikt): {geen_besch}.", "",
+     "## Aantal tenders per scope", "", "| scope | aantal | % |", "|---|---|---|"]
+L += [f"| {s} | {sc[s]} | {pct(sc[s], n)} |" for s in SCOPES]
+L += ["", f"Zonder SEAL-uitkomst (scope geen): {geen} van {n} ({pct(geen, n)}). Hieronder alleen de overige {len(rest)}.", "",
+      "## Verdeling hoofdniveau (contract=0)", "", "| SEAL | aantal | % |", "|---|---|---|"]
+L += [f"| {s} | {vd[s]} | {pct(vd[s], len(rest))} |" for s in range(5)]
+L += ["", "## Verdeling hoofdniveau in scenario contract=1 (alles vastzittend)", "", "| SEAL | aantal | % |", "|---|---|---|"]
+L += [f"| {s} | {vd1[s]} | {pct(vd1[s], len(rest))} |" for s in range(5)]
+
+L += ["", "## Per tendersoort: verdeling naast eerdere inschatting", "",
+      "| soort | scope | n | 0 | 1 | 2 | 3 | 4 | eerder |", "|---|---|---|---|---|---|---|---|---|"]
+per = defaultdict(list)
+for u in uit:
+    per[u["soort"]].append(H(u))
+for s in sorted(per):
+    c = Counter(per[s])
+    if STANDAARD[s][4] == "geen":
+        L.append(f"| {s} | geen | {len(per[s])} | geen SEAL-uitkomst | | | | | {EERDER.get(s, '?')} |")
+    else:
+        L.append(f"| {s} | {STANDAARD[s][4]} | {len(per[s])} | " + " | ".join(str(c[k]) for k in range(5)) + f" | {EERDER.get(s, '?')} |")
+
+vergelijk = [u for u in rest if u["eerder"] is not None]
+gl = sum(H(u) == u["eerder"] for u in vergelijk)
+ho = sum(H(u) > u["eerder"] for u in vergelijk)
+la = sum(H(u) < u["eerder"] for u in vergelijk)
+L += ["", "## Vergelijking met eerdere inschatting (alleen tenders met SEAL-uitkomst)", "",
+      f"Vergelijkbare tenders: {len(vergelijk)} van {len(rest)}.", "",
+      f"- gelijk: {gl} ({pct(gl, len(vergelijk))})",
+      f"- hoger: {ho} ({pct(ho, len(vergelijk))})",
+      f"- lager: {la} ({pct(la, len(vergelijk))})"]
+
+sw = Counter(p for u in uit for p in u["signaalwoorden"])
+L += ["", "## Aantal tenders per signaalwoord-regel (alle tenders)", "", "| regel (regex) | waar | aantal |", "|---|---|---|"]
+for rx, s in SIGNAAL:
+    L.append(f"| `{rx.pattern.replace('|', chr(92) + '|')}` | {s['waar']} | {sw[rx.pattern]} |")
+L.append(f"| geen enkele regel geraakt | | {sum(1 for u in uit if not u['signaalwoorden'])} |")
+
+
+def rij(u):
+    return (f"| {(u['titel'] or '').replace('|', '/')[:90]} | {(u['organisatie'] or '').replace('|', '/')} | {u['soort']} "
+            f"| {u['factoren'].replace(';', ' ')} | {'; '.join(u['res']['bepalend'])} "
+            f"| {(' ; '.join(u['signaalwoorden']) or '-').replace('|', chr(92) + '|')} | SEAL {H(u)} |")
+
+
+kop_t = ["| titel | organisatie | soort | factoren | bepalend | signaalwoord | uitkomst |", "|---|---|---|---|---|---|---|"]
+s4 = [u for u in rest if H(u) == 4]
+s4sw = sum(1 for u in s4 if u["signaalwoorden"])
+L += ["", f"## Hoofdniveau 4 ({len(s4)} in totaal, waarvan {s4sw} met minstens een signaalwoord; maximaal 60 getoond)", ""] + kop_t + [rij(u) for u in s4[:60]]
+random.seed(1)
+L += ["", "## 20 willekeurige rijen (random.seed(1), uit alle tenders)", ""] + kop_t + [rij(u) for u in random.sample(uit, min(20, n))]
+
+with open(MAP + "kalibratie-samenvatting.md", "w", encoding="utf-8") as f:
+    f.write("\n".join(L) + "\n")
+print("\n".join(L[:50]))
+print(f"HOOFD4 {len(s4)} met signaalwoord {s4sw}")

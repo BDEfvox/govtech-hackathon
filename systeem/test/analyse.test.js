@@ -39,7 +39,7 @@ test('Hilversum zonder provider: elke kandidaat is voorgesteld of weggelaten, ge
   let a = maakAnalyse(invoer, deps);
   assert.equal(a.status, 'regels-klaar');
   const s = a.samenvatting;
-  assert.equal(s.kandidaten, 59 + 113);
+  assert.equal(s.kandidaten, 59 + 135);
   assert.equal(s.voorgesteld + s.weggelaten, s.kandidaten);
   const vngIds = new Set(a.suggesties.filter((x) => x.catalogus === 'vng-cloud').map((x) => x.id));
   const nietLetterlijk = deps.catalogusVng.eisen.filter((e) => vngIds.has(`vng:${e.id}`) && !e.controle.uitleg.gevonden).length;
@@ -93,7 +93,7 @@ test('alle vier de casussen draaien en tonen verschillende selecties', { skip },
     const inv = casus(n);
     assert.ok(typeof inv.toelichting === 'string' && inv.toelichting.length > 50, `${n}: toelichting ontbreekt`);
     const a = maakAnalyse(inv, deps);
-    assert.equal(a.samenvatting.kandidaten, 172, n);
+    assert.equal(a.samenvatting.kandidaten, 194, n);
     uit[n] = a;
   }
   assert.ok(uit['kleine-module'].samenvatting.voorgesteld < uit['zaaksysteem-saas'].samenvatting.voorgesteld);
@@ -183,7 +183,7 @@ test('AI-stappen lopen in stukken: eerst verificatie (max 5 aanroepen), dan extr
   assert.equal(a.voortgang.stap, 'verificatie');
   const nodig = a.samenvatting.nietGecontroleerd;
   assert.equal(a.voortgang.totaal, nodig);
-  assert.equal(nodig, 43);
+  assert.equal(nodig, 59);
   const voor = JSON.stringify(a);
 
   const a1 = await voerAiStapUit(a, deps);
@@ -192,10 +192,10 @@ test('AI-stappen lopen in stukken: eerst verificatie (max 5 aanroepen), dan extr
   assert.equal(tel.verifieer.length, 5);
   assert.equal(a1.voortgang.stap, 'verificatie');
   assert.equal(a1.voortgang.gedaan, 40);
-  assert.equal(a1.samenvatting.nietGecontroleerd, 3);
+  assert.equal(a1.samenvatting.nietGecontroleerd, 19);
 
   const a2 = await voerAiStapUit(a1, deps);
-  assert.equal(tel.verifieer.length, 6);
+  assert.equal(tel.verifieer.length, 8);
   assert.equal(a2.voortgang.stap, 'extra');
   assert.equal(a2.samenvatting.nietGecontroleerd, 0);
   assert.equal(a2.samenvatting.onderbouwdMetCitaat + a2.samenvatting.geenBron > 40, true);

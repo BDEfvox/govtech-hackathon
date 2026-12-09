@@ -13,6 +13,7 @@ for _x in T.EXTRA + MK.MARKT_EXTRA:
     D.ARTIKELEN.append(dict(_x, alsSoort=_x.get('alsSoort')))
 import yaml
 import koppeling as K
+import vorm as V
 K.KOPPELING.update(MK.KOPPELING)
 K.splits_wettelijk(K.KOPPELING)
 import motiveringen_basis as MB
@@ -244,7 +245,7 @@ def maak_xlsx():
 
 def jsk(i):
     k = kp(i)
-    return dict(svb=k['svb'], wettelijk=k['wettelijk'], ondergrens=k['ondergrens'], afvalredenNiveau=k['afvalreden_niveau'], afvalredenTender=k['afvalreden_tender'])
+    return dict(**V.vorm_velden(dict(id=i, wettelijk=k['wettelijk'])), svb=k['svb'], wettelijk=k['wettelijk'], ondergrens=k['ondergrens'], afvalredenNiveau=k['afvalreden_niveau'], afvalredenTender=k['afvalreden_tender'])
 
 def maak_js():
     S = lambda ns: ['seal%d' % n for n in ns]
@@ -286,6 +287,9 @@ for t in T.TENDERSOORTEN: assert set(t['extra']) <= alle, t['id']
 # controles
 ids = [a['id'] for a in D.ARTIKELEN]; assert len(ids) == len(set(ids))
 for a in D.ARTIKELEN: assert a['reden'] and a['bron'] and a['status'], a['id']
+_zonder = [x['id'] for x in _ALLE if x['id'] not in V.VERBAND or not V.vorm_velden(dict(id=x['id'], wettelijk=kp(x['id'])['wettelijk']))['verband']]
+assert not _zonder, 'eisen zonder vorm/verband/letop: %s' % _zonder
+print('0 eisen zonder vorm, verband en letop van', len(_ALLE))
 print(len(D.ARTIKELEN), 'artikelobjecten;', 'em-dash' if any('—' in json.dumps(a, ensure_ascii=False) for a in D.ARTIKELEN) else 'geen em-dash')
 
 # eisenbibliotheek als losse configuratie (regels/eisen.yaml); regels/selectie.yaml is handwerk en wordt hier gevalideerd
