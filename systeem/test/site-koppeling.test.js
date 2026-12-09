@@ -169,14 +169,18 @@ test('de lege naam van een aankoop geeft toch een geldige invoer', () => {
   maakAnalyse(inv, deps);
 });
 
-test('het resultaatscherm: het paneel staat na "Uw sjablonen" en blijft weg bij de ingang "Ik weet het niveau al"', () => {
+test('het resultaatscherm: het paneel staat na de eisenlijst en blijft weg bij de ingang "Ik weet het niveau al"', () => {
   const scherm = CS.schermen.find((s) => s.id === 'resultaat');
   const casus = CS.casussen.find((x) => x.id === 'zaaksysteem');
   const state = stateVoor(casus);
+  // site/js/kantoor.js zoekt bij het renderen CS.kantoorStatus via de global; laadVolledigeSite zet die na het laden terug.
+  globalThis.CS = CS;
   const html = scherm.render(state);
-  const i = html.indexOf('Uw sjablonen');
+  // De ingang "gegevens" eindigt sinds de nieuwe site in het selectieresultaat (één niveau per systeem, geen "Uw sjablonen" meer):
+  // het paneel staat daar achter de eisenlijst en de weggevallen eisen.
+  const i = html.indexOf('Weggevallen eisen');
   const j = html.indexOf('Eisen onderbouwen met bronnen');
-  assert.ok(i >= 0 && j > i, 'het paneel moet na "Uw sjablonen" staan');
+  assert.ok(i >= 0 && j > i, 'het paneel moet na de eisenlijst ("Weggevallen eisen") staan');
   assert.match(html, /Laat de eisen van dit sjabloon onderbouwen/);
   assert.match(html, /VNG-cloudeisen toe aan de eisen van het sjabloon/);
   // Elke kaart krijgt een eigen knop
@@ -186,7 +190,8 @@ test('het resultaatscherm: het paneel staat na "Uw sjablonen" en blijft weg bij 
   const bag = CS.casussen.find((x) => x.id === 'bag');
   const zelf = { ...stateVoor(bag), ingang: 'zelf', zelf: { niveau: 'seal2', scope: 'saas', omvang: 'klein' } };
   zelf.aankoop.tender = 'ict-saas';
-  const zhtml = scherm.render(zelf);
+  let zhtml;
+  try { zhtml = scherm.render(zelf); } finally { delete globalThis.CS; }
   assert.ok(zhtml.length > 0);
   assert.ok(zhtml.indexOf('Eisen onderbouwen met bronnen') < 0, 'bij de ingang "zelf" hoort het paneel niet');
 });

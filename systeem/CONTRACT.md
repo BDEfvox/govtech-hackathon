@@ -156,10 +156,10 @@ de ambtenaar keurt goed of af → aanpassen of opnieuw → individuele eisen →
   "boom": "Knoop",
   "log": [ "Stap" ],
   "samenvatting": {
-    "kandidaten": 172, "voorgesteld": 64, "weggelaten": 108,
+    "kandidaten": 194, "voorgesteld": 107, "weggelaten": 87,
     "letterlijkInBron": 40, "onderbouwdMetCitaat": 15, "geenBron": 9,
     "aiVoorstellen": 3, "aiVerworpen": 1,
-    "open": 64, "correct": 0, "incorrect": 0, "aangepast": 0
+    "open": 107, "correct": 0, "incorrect": 0, "aangepast": 0
   }
 }
 ```
@@ -359,8 +359,8 @@ Bij `--alleen-metis` komt ook `metisToegevoegd` (tijdstip) op de opname, bij `--
 | `casus.selectie.tendersoort` | id van de tendersoort, of `null` | nee |
 | `casus.selectie.scope` | `{ omvang, schaal: { applicaties, organisaties }, veldgroepen, datasoorten, voorwaarden }`, de vorm van `selecteer.py` | nee |
 | `casus.toets` | antwoorden van de inkoper op toetsvraag B3 en/of B7: `{ beschikbaarheid: { B3?, B7? }, herkomst }`. Zie "Toetsantwoorden" | nee |
-| `gekozen` | 1 tot 119 clausule-id's uit `data/clausules.json`, elk één keer | ja |
-| `afvallers` | hoogstens 119, elk met `id` en `reden` (hoogstens 1000 tekens); `titel`, `regel`, `groep`, `zichtbaar` optioneel. De uitvoer van `CS.selectie` past zo | nee |
+| `gekozen` | 1 tot 141 clausule-id's uit `data/clausules.json`, elk één keer | ja |
+| `afvallers` | hoogstens 141, elk met `id` en `reden` (hoogstens 1000 tekens); `titel`, `regel`, `groep`, `zichtbaar` optioneel. De uitvoer van `CS.selectie` past zo | nee |
 | `inkoperDocumenten` | hoogstens 5, elk hoogstens 60.000 tekens, samen hoogstens 120.000. De tekst wordt niet bewaard (wel de geciteerde zinnen), maar passages gaan naar het taalmodel | nee |
 
 `voorbeeld` en `uitsluitenBronnen` kan de aanroeper niet meegeven: via de API is er dus geen leave-one-out.
@@ -397,16 +397,16 @@ bestaande `status` van het voorstel niet. De 502 hierboven gaat over mislukte ch
              "tendersoort": "ict-zaak", "voorbeeld": true, "uitsluitenBronnen": [], "inkoperDocumenten": [] },
   "profiel": { "SOV-1": { "niveau": 3, "vorm": "minimumeis", "herkomst": "aanname casus", "toelichting": "…",
                           "ondergrens": 0, "ondergrensHerkomst": "…", "geschiedenis": [] }, "…": "SOV-2 t/m SOV-8" },
-  "selectie": { "bron": "…selecteer.py…", "bibliotheek": { "…": "…" }, "telling": { "gekozen": 46, "afgevallen": 73, "metOpenPlekken": 22, "openPlekken": 36 },
+  "selectie": { "bron": "…selecteer.py…", "bibliotheek": { "…": "…" }, "telling": { "gekozen": 72, "afgevallen": 69, "metOpenPlekken": 43, "openPlekken": 87 },
                 "afvallers": [ { "id": "…", "titel": "…", "regel": "R-NIVEAU", "groep": "…", "reden": "…" } ] },
   "clausules": [ "Clausule" ],
   "voorstellen": [ "Voorstel" ],
   "toetsantwoorden": [ { "vraag": "B7", "onderwerp": "…", "vraagtekst": "…", "antwoord": "8-tot-24-uur", "label": "8-tot-24-uur",
                          "waarde": "24 uur", "grootheden": ["hersteltijd", "herstelpunt"], "herkomst": "inkoper" } ],
-  "vaag": [ { "clausuleId": "dataoverdracht", "lid": 0, "term": "gangbaar", "context": "…", "melding": "…" } ],
+  "vaag": [ { "clausuleId": "incidenten", "lid": 1, "term": "onverwijld", "context": "…", "melding": "…" } ],
   "dekking": [ "Dekking" ],
-  "telling": { "clausules": 46, "openPlekken": 36, "perSoort": { "aanbestedingsfeit": 9, "meetwaarde": 21, "beleidskeuze": 4, "inschrijver": 2 },
-               "grootheden": 14, "ingevuld": 3, "voorgesteld": 18, "open": 15 },
+  "telling": { "clausules": 72, "openPlekken": 87, "perSoort": { "aanbestedingsfeit": 12, "meetwaarde": 21, "beleidskeuze": 7, "profielkeuze": 2, "inschrijver": 2, "onbekend": 43 },
+               "grootheden": 14, "ingevuld": 3, "voorgesteld": 18, "open": 66 },
   "log": [ { "nr": 1, "tijd": "…", "wie": "regel | taalmodel | code | metis | ambtenaar", "actie": "…", "onderwerp": "…", "uitkomst": "…", "model": "…", "impact": { "…": "…" } } ],
   "ai": { "model": "deepseek-v4.1-flash-1017", "beschikbaar": true, "reden": "alleen als niet beschikbaar", "aanroepen": 14,
           "invoerTokens": 0, "uitvoerTokens": 0, "energieWh": 0, "co2Gram": 0, "fouten": 0,
@@ -668,7 +668,7 @@ logstappen van deze ronde. Zonder geschikte provider is `metisAfvallers.beschikb
 
 `POST /api/meetbaar/:id/metis-clausules` doet eerst de gekozen clausules en daarna de afvallers, samen hoogstens 40
 aanroepen per verzoek, en bewaart het resultaat. Het zet `metisVoortgang: { gedaan, totaal, klaar }`, de som van
-`metisClausules.voortgang` en `metisAfvallers.voortgang` (in de demo 88: 46 en 42, drie aanroepen). Is alles klaar, dan
+`metisClausules.voortgang` en `metisAfvallers.voortgang` (in de demo 110: 72 en 38, drie aanroepen). Is alles klaar, dan
 doet een volgende aanroep niets (ook `bijgewerkt` blijft gelijk). Stuur `opnieuw: true` alleen in de eerste aanroep van
 een nieuwe controle; dat wist de uitkomsten van beide rondes. Fouten: 404 `onbekend_meetbaar`, 400 bij een ongeldige
 body, 503 `geen_provider` zonder geschikte provider. Mislukte Metis-aanroepen geven wel 200: kijk naar

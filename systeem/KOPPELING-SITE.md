@@ -46,7 +46,7 @@ var body = {
 fetch(basis + '/api/meetbaar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 ```
 
-Voorbeeld van wat er dan verstuurd wordt (`gekozen` en `afvallers` ingekort; bij het zaaksysteem zijn het er 46 en 73):
+Voorbeeld van wat er dan verstuurd wordt (`gekozen` en `afvallers` ingekort; bij het zaaksysteem zijn het er 72 en 69):
 
 ```json
 {
@@ -181,7 +181,7 @@ async function controleerClausules(id, toon) {
 }
 ```
 
-- Eerst komen de gekozen clausules, daarna de afvallers, hoogstens 40 per keer. In de demo (46 en 42) zijn dat drie
+- Eerst komen de gekozen clausules, daarna de afvallers, hoogstens 40 per keer. In de demo (72 en 38, samen 110) zijn dat drie
   aanroepen. Is alles klaar, dan doet nog een aanroep niets. Wacht niet alleen op `metisClausules.voortgang.klaar`: dan
   mis je de afvallers.
 - Opnieuw draaien: body `{ "opnieuw": true }`, **alleen in de eerste aanroep**; herhaal daarna zonder body.
