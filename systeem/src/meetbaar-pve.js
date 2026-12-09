@@ -33,6 +33,8 @@ export function variabelen(meetbaar) {
 }
 
 const naam = (plek, v) => plek.label || v?.naam || 'waarde';
+/** De Metis-kans van een gekozen alternatief: uit de beoordeling, anders van het alternatief zelf. Een eigen waarde heeft er geen. */
+const metisVanAlternatief = (v, b) => (typeof b.metisKans === 'number' ? b.metisKans : v?.alternatieven?.[b.alternatief]?.metis?.kans ?? null);
 
 /** Wat er op de plaats van één open plek komt te staan, en wie hem nog moet invullen. */
 export function plekUitkomst(meetbaar, plek) {
@@ -45,20 +47,20 @@ export function plekUitkomst(meetbaar, plek) {
       const inv = invulling(b.waarde, plek.eenheid);
       // een gekozen alternatief brengt zijn eigen bron en citaat mee; een zelf ingevulde waarde heeft geen bron
       if (inv.past && Number.isInteger(b.alternatief)) {
-        return { ...basis, tekst: inv.tekst, ingevuld: true, wie: null, label: LABEL_ALTERNATIEF, herkomst: `alternatief met citaat, gekozen door ${b.door}`, bron: { bronId: b.bron.bronId, titel: b.bron.titel, plaats: b.bron.plaats, citaat: b.citaat }, zekerheid: b.zekerheid };
+        return { ...basis, tekst: inv.tekst, ingevuld: true, wie: null, label: LABEL_ALTERNATIEF, herkomst: `alternatief met citaat, gekozen door ${b.door}`, bron: { bronId: b.bron.bronId, titel: b.bron.titel, plaats: b.bron.plaats, citaat: b.citaat }, zekerheid: b.zekerheid, metisKans: metisVanAlternatief(v, b) };
       }
       if (inv.past) return { ...basis, tekst: inv.tekst, ingevuld: true, wie: null, label: LABEL_AANGEPAST, herkomst: `ambtenaar (${b.door})`, bron: null, zekerheid: null };
       return { ...basis, tekst: `[in te vullen door ambtenaar: ${inv.reden}]`, ingevuld: false, wie: 'ambtenaar', label: null, herkomst: null, bron: null, zekerheid: null };
     }
     if (b.status === 'akkoord') {
-      if (plek.status === 'voorgesteld') return { ...basis, tekst: plek.waarde, ingevuld: true, wie: null, label: LABEL_GOEDGEKEURD, herkomst: `voorstel met citaat, goedgekeurd door ${b.door}`, bron, zekerheid: v.zekerheid };
+      if (plek.status === 'voorgesteld') return { ...basis, tekst: plek.waarde, ingevuld: true, wie: null, label: LABEL_GOEDGEKEURD, herkomst: `voorstel met citaat, goedgekeurd door ${b.door}`, bron, zekerheid: v.zekerheid, metisKans: v.metis?.kans ?? null };
       return { ...basis, tekst: `[in te vullen door ambtenaar: ${plek.reden ?? naam(plek, v)}]`, ingevuld: false, wie: 'ambtenaar', label: null, herkomst: null, bron: null, zekerheid: null };
     }
     if (b.status === 'afgewezen') {
       return { ...basis, tekst: `[in te vullen door inkoper: ${naam(plek, v)} (voorstel afgewezen)]`, ingevuld: false, wie: 'inkoper', label: null, herkomst: null, bron: null, zekerheid: null };
     }
     if (plek.status === 'voorgesteld') {
-      return { ...basis, tekst: `[voorstel: ${plek.waarde}, nog niet beoordeeld]`, ingevuld: false, wie: 'ambtenaar', label: null, herkomst: 'voorstel met citaat', bron, zekerheid: v?.zekerheid ?? null };
+      return { ...basis, tekst: `[voorstel: ${plek.waarde}, nog niet beoordeeld]`, ingevuld: false, wie: 'ambtenaar', label: null, herkomst: 'voorstel met citaat', bron, zekerheid: v?.zekerheid ?? null, metisKans: v?.metis?.kans ?? null };
     }
     return { ...basis, tekst: `[in te vullen door ambtenaar: ${naam(plek, v)}]`, ingevuld: false, wie: 'ambtenaar', label: null, herkomst: null, bron: null, zekerheid: v?.zekerheid ?? 0 };
   }
