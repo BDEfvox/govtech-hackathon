@@ -131,6 +131,45 @@ export function haalJson(tekst)                     // JSON robuust uit modeluit
 Opnieuw draaien met `--alleen-metis` vervangt de vorige Metis-rondes: oude kansen, signalen en Metis-stappen in de log
 gaan eerst weg. De rest van de log en alle chatuitkomsten blijven gelijk.
 
+## Doorkliktest van de site (`scripts/doorklik-site.mjs`)
+
+Klikt de site door in Chrome headless, via het Chrome DevTools Protocol. Er zijn geen npm-afhankelijkheden.
+Het script start zelf `src/node/server.js --mock` op een vrije poort (nooit 8787, 8788 of 8795) en Chrome met een tijdelijk
+profiel. Na afloop stopt het beide, ook bij een fout of Ctrl-C. Het wist ook de sessiebestanden van de analyses die het zelf
+aanmaakte (`data/sessies/<id>.json`). Het praat nooit met GreenPT: draait de server niet in mockmodus, dan stopt het.
+Verzoeken naar een andere host blokkeert het en telt het als FAIL.
+
+| Opdracht (vanuit `systeem/`) | Wat |
+|---|---|
+| `npm run doorklik:site` | BAG Purmerend en het zaaksysteem, beide routes ("Probeer een voorbeeld" en "Ik weet het niveau al"), op 390 en 1280 px. |
+| `… -- --casus bag --route zelf --breedte 390` | Een deel daarvan. |
+| `… -- --uit <map>` | Screenshots en `rapport.json` in deze map. Standaard is dat een nieuwe tijdelijke map buiten de repo. |
+| `… -- --root <pad>` | Start de server van een andere checkout, bijvoorbeeld de worktree van wie het paneel bouwt. Daar wordt niets in gewijzigd. |
+| `… -- --url http://127.0.0.1:<poort>` | Test een server die al draait, in mockmodus. |
+| `… -- --zonder-paneel`, `--zichtbaar`, `--hulp` | Alleen de routes testen, Chrome met venster, of alle opties tonen. |
+
+Per run (casus × route × breedte) loopt het script tot het resultaatscherm, zoekt het paneel "Eisen meetbaar maken", vult de
+verplichte keuzes in en start het paneel. Daarna wacht het op de uitkomst en klikt het in het eerste voorstel. Het meet:
+- consolefouten en uitzonderingen;
+- mislukte verzoeken en HTTP-fouten;
+- alle `/api/*`-verzoeken, met methode, pad en status;
+- horizontaal scrollen op elk scherm;
+- bij elke klik in het paneel: of het aangeklikte onderdeel meer dan 80 px in beeld verschuift;
+- of een klik echt aankomt op het bedoelde element.
+
+Het eindigt met PASS/FAIL per controle en per breedte. Exitcode 0 is alles goed, 1 is minstens één FAIL, 2 betekent dat de test
+zelf niet kon draaien.
+
+**Uitbreiden.** Alles wat aan de site of het paneel hangt, staat in het configblok bovenaan het script:
+- `ROUTES`: de stappen per scherm, met `klik`, `typ`, `kies` en `vink` op labeltekst, zichtbare tekst of data-attribuut;
+- `SITE`: Volgende en het resultaatscherm;
+- `PANEEL`: kop, startknop (`data-os="start"` en "Maak de eisen meetbaar"), uitkomstteksten, voorstel (`data-os-vid`), MOCK, de
+  klikken en de verwachte en verboden API-paden;
+- `CASUS_AANNAMES`: waarden die `site/js/casussen.js` niet geeft. Het niveau van het zaaksysteem voor "Ik weet het niveau al"
+  is een aanname van de test.
+
+Verandert een knoptekst of data-attribuut, pas dan alleen dat blok aan. Een nieuwe controle op het paneel komt in `testPaneel`.
+
 ## Kern van `src/`: oude stroom (wordt uitgefaseerd; de site roept die nu nog aan)
 
 ```js
