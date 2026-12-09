@@ -47,7 +47,8 @@ def scope_van(host, toegang, licentie):
 
 
 def bereken(taak, bereik, tijd, vervangtijd, gegevens=0, ondergrens=0, wettelijk_minimum=0,
-            wettelijk_bron="", scope="cloud", toegang_uitgesloten=False):
+            wettelijk_bron="", scope="cloud", toegang_uitgesloten=False,
+            bondgenoot=0, bondgenoot_verdrag=""):
     """Geeft per doel het streefniveau en de minimumeis, met redenen, bewijsplicht en waarschuwingen."""
     r5 = range(5)
     for naam, w, toe in (("taak", taak, r5), ("bereik", bereik, r5), ("tijd", tijd, r5),
@@ -59,11 +60,15 @@ def bereken(taak, bereik, tijd, vervangtijd, gegevens=0, ondergrens=0, wettelijk
     if taak == 4 and (bereik < 3 or tijd < 3):
         raise ValueError("taak 4 (vitaal proces) vraagt bereik >= 3 en tijd >= 3: een vitaal proces is per definitie "
                          "breed en snel voelbaar. Controleer de scores.")
+    _controle("bondgenoot", bondgenoot, (0, 1))
+    if bondgenoot and not str(bondgenoot_verdrag).strip():
+        raise ValueError("bondgenoot vraagt een getekend verdrag: noem het in bondgenoot_verdrag")
     if wettelijk_minimum and not str(wettelijk_bron).strip():
         raise ValueError("wettelijk_minimum vraagt een vindplaats in wettelijk_bron")
     invoer = dict(taak=taak, bereik=bereik, tijd=tijd, vervangtijd=vervangtijd, gegevens=gegevens,
                   ondergrens=ondergrens, wettelijk_minimum=wettelijk_minimum, wettelijk_bron=wettelijk_bron,
-                  scope=scope, toegang_uitgesloten=bool(toegang_uitgesloten))
+                  scope=scope, toegang_uitgesloten=bool(toegang_uitgesloten),
+                  bondgenoot=bondgenoot, bondgenoot_verdrag=bondgenoot_verdrag)
     waarschuwingen, bewijsplicht = [], []
 
     # Scope: wie niet aantoont dat toegang is uitgesloten, wordt behandeld alsof er toegang is.
@@ -85,6 +90,16 @@ def bereken(taak, bereik, tijd, vervangtijd, gegevens=0, ondergrens=0, wettelijk
     # Vervangbaarheid begrenst de impact: wat snel te vervangen is, kan niet hoog uitkomen.
     grens = min(4, vervangtijd + 1 + (1 if tijd >= 3 else 0))
     U = min(impact, grens)
+    # Bondgenoot: een bondgenoot in de EU draait een gelijkwaardige dienst en neemt die bij uitval over.
+    # Geldt alleen voor de uitvalimpact (nooit voor gegevens), hooguit een niveau, en niet voor vitale processen.
+    if bondgenoot:
+        if taak == 4:
+            waarschuwingen.append("Bondgenoot-verlaging geldt niet voor een vitaal proces (taak 4).")
+        elif U >= 1:
+            U -= 1
+            bewijsplicht.append(f"Bondgenoot-verlaging toegepast (verdrag: {bondgenoot_verdrag}): aantonen dat het verdrag "
+                                "getekend en wederkerig is, capaciteit voor ons reserveert, en dat de overname in de "
+                                "laatste 12 maanden is geoefend.")
     G = gegevens if scope_eff in MET_TOEGANG else 0
     K = 1 if vervangtijd == 4 else 0
     if U < impact:
@@ -277,3 +292,29 @@ def gevoeligheid(**invoer):
                     uit.setdefault(f, {})["omlaag" if stap < 0 else "omhoog"] = nieuw
     return {"eisniveau": basis, "bepalende_scores": uit,
             "advies": "Laat een tweede persoon de bepalende scores onafhankelijk invullen." if uit else ""}
+
+
+# ---- Matrix K1-K4 x D1-D4 (eigen matrix; voorlopige definities, zie MATRIX-K-D.md) ----
+# Rij = kritikaliteit (uitval, vervangbaarheid en bondgenoot samen), kolom = gegevens. Cel = minimumeis.
+MATRIX = {
+    1: {1: 1, 2: 2, 3: 3, 4: 4},
+    2: {1: 2, 2: 2, 3: 3, 4: 4},
+    3: {1: 3, 2: 3, 3: 3, 4: 4},
+    4: {1: 3, 2: 3, 3: 3, 4: 4},     # K4: streefniveau 4, minimumeis 3 (plafond), behalve bij D4
+}
+
+
+def matrix_klasse(uitkomst):
+    """Leest uit een uitkomst van bereken() de klasse K1-K4 en D1-D4 en de cel van de matrix.
+
+    K volgt uit de uitvalimpact U (na vervangbaarheid en bondgenoot) plus een stap als vervangen langer
+    dan een jaar duurt (hooguit K3). D volgt uit de gegevens. Verzwaring en wettelijk minimum komen
+    daarna bovenop de cel en staan niet in de matrix.
+    """
+    U, G, K = uitkomst["U"], uitkomst["G"], uitkomst["K"]
+    k = 4 if U == 4 else max(1, min(3, U + K))
+    d = max(1, G)
+    cel = MATRIX[k][d]
+    if U + K == 0 and G == 0:
+        cel = 0                      # uitval maakt niet uit en alles is openbaar: geen eis
+    return {"K": f"K{k}", "D": f"D{d}", "eis_volgens_matrix": cel, "streef_volgens_matrix": 4 if k == 4 else cel}
