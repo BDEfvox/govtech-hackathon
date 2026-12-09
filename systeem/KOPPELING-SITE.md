@@ -68,6 +68,9 @@ Voorbeeld van wat er dan verstuurd wordt (`gekozen` en `afvallers` ingekort; bij
 
 Let op:
 
+- `soorten` en `datasoorten` zijn twee verschillende woordenlijsten; zet niet `soorten = datasoorten`. `soorten` (naar
+  `invoerVoor`, wordt `func.gegevenssoorten`) kent `openbaar`, `wettelijk`, `persoonsgegevens`, `bijzonder`,
+  `staatsgeheim`. `datasoorten` (naar `selecteer`) kent ook `identificatienummer`, en dat geeft in `func` een 400.
 - `func.persoonsgegevens`, `func.leveringsmodel` en de bestuurslaag zijn verplicht. Bij de ingang "Ik weet het niveau al"
   kent de site de gegevenssoorten niet: `invoerVoor` maakt dan `persoonsgegevens: false` van een lege lijst. **Vraag het
   de gebruiker** en zet het antwoord erin, anders valt de AVG-plicht uit de dekking. `CS.onsSysteem.ontbreekt` vertelt of
