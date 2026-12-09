@@ -1,5 +1,5 @@
 # Pitchtekst (3 minuten): workflow en site om en om
-Afwisselend een workflowstap (donkere dia) en het scherm op de site (lichte dia). Tijden zijn cumulatief. Tekst = sprekersnotities in het deck.
+Afwisselend een workflowstap (donkere dia) en het scherm op de site (lichte dia). Tijden zijn cumulatief. Schermen: `pitch/screens/` (voorbeeld Gemeente Den Haag, nieuw zaaksysteem).
 
 **Dia 1: Wat gebeurt er als je leverancier morgen stopt?**
 
@@ -11,7 +11,7 @@ Vandaag krijgt Sanne geen antwoord: nul van 75.758 aanbestedingen noemt een SEAL
 
 **Dia 3: “Waarvoor is de tender?”**
 
-Sanne kiest wat ze inkoopt, bijvoorbeeld een zaaksysteem, en beantwoordt twee vragen in gewone taal. Geen jargon, geen matrix in beeld. (0:30–0:45)
+Sanne vult in voor wie ze werkt en plakt haar richtlijnen in gewone taal: een zaaksysteem met BSN, gekoppeld aan BRP en DigiD. De site haalt eruit wat ze inkoopt en welke gegevens erin staan. (0:30–0:45)
 
 **Dia 4: Twee vragen bepalen het SEAL-niveau**
 
@@ -19,7 +19,7 @@ Achter de schermen zijn het twee vragen. Hoe lang kunnen we zonder deze dienst? 
 
 **Dia 5: Het niveau, met de reden erbij**
 
-Sanne ziet één niveau en in één zin waarom. Klopt het niet, dan past ze het aan, met onderbouwing. (1:05–1:20)
+Sanne ziet één niveau: SEAL-3, met extra punten in de gunning voor wie 4 haalt. En waarom, in twee zinnen: de gemeente kan hooguit een week zonder, en er staan gegevens in waarmee iemand zware schade kan doen. (1:05–1:20)
 
 **Dia 6: Alleen eisen die passen, elk met een bron**
 
@@ -27,7 +27,7 @@ Dan de eisen. De database heeft 141 goedgekeurde SMART-eisen, elk met een openba
 
 **Dia 7: Eis erbij of eraf, altijd met reden**
 
-Sanne en haar jurist zien de eisen in het sjabloon. Weghalen of toevoegen kan, maar alleen met een reden: dit is tenderspecifiek, of dit is een fout in het systeem. (1:40–1:55)
+Elke eis staat er in één zin, met waarom. Sanne haalt er één weg: de opdracht is te klein om te knippen. Dat kan, maar alleen met een reden, en die gaat naar het Kantoor. (1:40–1:55)
 
 **Dia 8: Een fout voor één, is een fout voor iedereen**
 
@@ -35,7 +35,7 @@ Meldt Sanne een fout in het systeem, dan gaat die naar het Kantoor: een centrale
 
 **Dia 9: Definitief zodra elke eis rechtmatig is**
 
-Zodra elke eis rechtmatig is, maakt Sanne het definitief. Niet elke tender hoeft langs het Kantoor. (2:20–2:30)
+Afronden: SEAL-3, 71 eisen, één punt ligt bij het Kantoor. Ze kan nu al printen, als concept. De site rekent alleen; Sanne tekent met naam en functie. (2:20–2:30)
 
 **Dia 10: Het rapport**
 

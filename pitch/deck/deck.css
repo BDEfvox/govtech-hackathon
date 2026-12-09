@@ -53,3 +53,5 @@ section:not(.donker) .strip p.nu{border-top-color:var(--accent);color:var(--dark
 .mtab{width:auto;font-size:26px}
 .mtab td,.mtab th{padding:8px 18px;text-align:center;border-bottom:1px solid #3A4A6B;color:var(--light)}
 .mtab th{color:#F5A55C;border-bottom:2px solid var(--light)}
+.shot{flex:1;min-width:0;width:1096px;height:616px;object-fit:contain;border-radius:10px;box-shadow:0 6px 28px rgba(20,33,61,.18);background:#F2F2F2}
+.shot-staand{width:500px;height:707px;object-fit:contain;flex:none;box-shadow:0 8px 32px rgba(20,33,61,.22);background:#FFFFFF}
