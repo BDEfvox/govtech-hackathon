@@ -69,13 +69,25 @@ Octavian kiest dus *welke* clausules gelden en maakt ze waterdicht. Wij maken ze
   - de site-sjablonen;
   - velden over SVB of ATLAS (alleen via Alkemio gedeeld).
 
+### Toetsantwoorden B3 en B7 als bron (vaste regel)
+
+Vraagt de inkoper zich af hoe snel herstel moet (B7, B3), dan is dat antwoord zijn eigen norm. `src/toets-b.js` zet het
+met een tabel om in een waarde: de grens van de gekozen band, de langste duur die hij nog accepteert. Een open band geeft
+geen waarde. Per grootheid (`hersteltijd`, `herstelpunt`) komt er hoogstens één kandidaat bij, soort `inkoper`, 80%,
+met B7 vóór B3. Daarna gelden de gewone ordening en Metis per waarde. Geen taalmodel vult de toets in of leidt er een
+waarde uit af; de redeneerboom toont de stap met `wie: regel`. Het systeem rekent werkuren niet om in uren. Details:
+`CONTRACT.md`, "Toetsantwoorden".
+
+Grens: B7 stelt twee vragen (hersteltijd en dataverlies) en kent maar één antwoord. Dezelfde bovengrens gaat dus naar
+beide grootheden. De ambtenaar kan elk apart aanpassen.
+
 ## 5. Zekerheid (vaste regel)
 
 | Basis van de waarde | Zekerheid |
 |---|---|
 | Wettekst noemt de waarde | 95% |
 | Norm of handreiking noemt de waarde | 85% |
-| Document van de inkoper noemt de waarde | 80% |
+| Document of toetsantwoord (B3, B7) van de inkoper | 80% |
 | Precedent in ≥ 2 andere aanbestedingen | 70% |
 | Precedent in 1 andere aanbesteding | 55% |
 | Citaat klopt, maar de waarde staat er niet letterlijk in | max. 30%, gemarkeerd |
@@ -272,6 +284,7 @@ passen bij de open plek afzonderlijk worden getoond.
 |---|---|
 | `src/meetbaar.js` | Kern: open plekken, passages, voorstel, controles, zekerheid, bewijs, dekking |
 | `src/meetbaar-metis.js` | Metis-kansen per waarde, per clausule en per afvaller, vaste vlaggen en volgorde van beoordelen; verandert geen kandidaat, clausuletekst of selectie |
+| `src/toets-b.js` | Toetsvragen B3 en B7 (letterlijk, CC BY 4.0), de vaste tabel antwoord → waarde, validatie van `casus.toets` |
 | `src/meetregels.js` | `MEETREGELS` (grootheden), `SOORT_REGELS` (open plek → soort), `BEWIJSREGELS`, `VAGE_TERMEN` (alleen data + kleine helpers) |
 | `scripts/bouw_selectie.py` | Draait `selecteer.py` per casus met een blok `selectie` → `data/selectie-<casus>.json` (zonder `svb`) |
 | `scripts/bouw-bronnen.mjs` | DICTU-toetsingsinstrument erbij, precedenten gemarkeerd, leave-one-out |

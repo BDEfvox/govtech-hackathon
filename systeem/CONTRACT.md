@@ -338,7 +338,8 @@ Bij `--alleen-metis` komt ook `metisToegevoegd` (tijdstip) op de opname, bij `--
       "niveauHerkomst": "Eigen risicoafweging",
       "tendersoort": "ict-zaak",
       "scope": { "omvang": ["saas"], "schaal": { "applicaties": 1 }, "veldgroepen": ["bsn"], "datasoorten": ["persoonsgegevens"], "voorwaarden": {} }
-    }
+    },
+    "toets": { "beschikbaarheid": { "B3": "16-werkuren", "B7": "8-tot-24-uur" }, "herkomst": "inkoper" }
   },
   "gekozen": ["voorwerp", "rangorde", "duur"],
   "afvallers": [ { "id": "geen-persoonsgegevens", "titel": "…", "regel": "R-NIVEAU", "groep": "vervangen", "reden": "…", "zichtbaar": true } ],
@@ -357,6 +358,7 @@ Bij `--alleen-metis` komt ook `metisToegevoegd` (tijdstip) op de opname, bij `--
 | `casus.selectie.niveauHerkomst` | waar het niveau vandaan komt, hoogstens 1000 tekens | ja |
 | `casus.selectie.tendersoort` | id van de tendersoort, of `null` | nee |
 | `casus.selectie.scope` | `{ omvang, schaal: { applicaties, organisaties }, veldgroepen, datasoorten, voorwaarden }`, de vorm van `selecteer.py` | nee |
+| `casus.toets` | antwoorden van de inkoper op toetsvraag B3 en/of B7: `{ beschikbaarheid: { B3?, B7? }, herkomst }`. Zie "Toetsantwoorden" | nee |
 | `gekozen` | 1 tot 119 clausule-id's uit `data/clausules.json`, elk één keer | ja |
 | `afvallers` | hoogstens 119, elk met `id` en `reden` (hoogstens 1000 tekens); `titel`, `regel`, `groep`, `zichtbaar` optioneel. De uitvoer van `CS.selectie` past zo | nee |
 | `inkoperDocumenten` | hoogstens 5, elk hoogstens 60.000 tekens, samen hoogstens 120.000. De tekst wordt niet bewaard (wel de geciteerde zinnen), maar passages gaan naar het taalmodel | nee |
@@ -382,6 +384,7 @@ bestaande `status` van het voorstel niet. De 502 hierboven gaat over mislukte ch
   De API maakt dezelfde vorm met `selectieUitIds(clausules, { niveau, tendersoort, scope, gekozen, afvallers })` uit
   `data/clausules.json`: precies de gekozen id's, nooit meer, in de volgorde van de bibliotheek. De server rekent de
   selectie niet na; `selectie.bron` zegt dat.
+- `casus.toets` (optioneel): zie "Toetsantwoorden". Ongeldig: `MeetbaarFout`.
 - `inkoperDocumenten` (optioneel): `[{ titel, tekst }]` → sessiebron `inkoper:<n>` (soort `inkoper`), eigen BM25-index.
   Passages zijn hoogstens 1200 tekens; een lange alinea wordt op een zins- of regeleinde geknipt.
 
@@ -398,6 +401,8 @@ bestaande `status` van het voorstel niet. De 502 hierboven gaat over mislukte ch
                 "afvallers": [ { "id": "…", "titel": "…", "regel": "R-NIVEAU", "groep": "…", "reden": "…" } ] },
   "clausules": [ "Clausule" ],
   "voorstellen": [ "Voorstel" ],
+  "toetsantwoorden": [ { "vraag": "B7", "onderwerp": "…", "vraagtekst": "…", "antwoord": "8-tot-24-uur", "label": "8-tot-24-uur",
+                         "waarde": "24 uur", "grootheden": ["hersteltijd", "herstelpunt"], "herkomst": "inkoper" } ],
   "vaag": [ { "clausuleId": "dataoverdracht", "lid": 0, "term": "gangbaar", "context": "…", "melding": "…" } ],
   "dekking": [ "Dekking" ],
   "telling": { "clausules": 46, "openPlekken": 36, "perSoort": { "aanbestedingsfeit": 9, "meetwaarde": 21, "beleidskeuze": 4, "inschrijver": 2 },
@@ -518,13 +523,38 @@ over, dan `status: afgewezen`, `waarde: null`, zekerheid 0. (b) `waardeInCitaat`
 "99,5 procent" = "99.5%", "vier (4) jaar" = "4 jaar"; "4 uur" telt niet in "24 uur"). Faalt (b), dan
 `status: waarde-niet-in-citaat`, zekerheid max. 30, en de plekken krijgen `gemarkeerd: true`.
 
+#### Toetsantwoorden (vaste regel, geen model)
+
+Code: `src/toets-b.js`. De vraagteksten en antwoord-id's van B3 en B7 staan er letterlijk uit `data/toets.yaml` van
+GovTechNL / Gemeente Amsterdam (CC BY 4.0). De waarde is de grens van de gekozen band: de langste duur die de inkoper
+nog accepteert.
+
+| Vraag | Antwoord-id → waarde | Grootheid |
+|---|---|---|
+| B3 | `max-4-werkuren` → "4 werkuren", `8-werkuren` → "8 werkuren", `16-werkuren` → "16 werkuren", `40-werkuren` → "40 werkuren", `meer-dan-40-werkuren` → geen | `hersteltijd` |
+| B7 | `minder-dan-4-uur` → "4 uur", `tot-8-uur` → "8 uur", `8-tot-24-uur` → "24 uur", `meer-dan-24-uur` → geen, `meer-dan-een-week` → geen | `hersteltijd`, `herstelpunt` |
+
+- Een open band geeft geen waarde; het log zegt dat de inkoper zelf een grens moet noemen.
+- Per grootheid komt er hoogstens één kandidaat uit de toets, naast die van het model. B7 gaat voor B3; het andere
+  antwoord staat in `afgewezenKandidaten`.
+- De kandidaat: `bron.bronId` `toets:B3` of `toets:B7`, `bron.soort` `inkoper`, zekerheid 80, `label` "toetsantwoord van
+  de inkoper", citaat = vraagtekst plus `Antwoord: <id>`. Begint `herkomst` met "voorbeeld", dan is het label
+  "voorbeeld-toetsantwoord, niet van de inkoper". De titel van de bron noemt de herkomst.
+- Controle: het citaat is letterlijk de opgeslagen vraag met een bestaand antwoord, en de waarde is die van de tabel
+  (`controles.waardeUitTabel: true`; `waardeInCitaat` is dan ook `true`).
+- Bij gelijke soort en zekerheid staat de toets boven een document van de inkoper.
+- Het systeem rekent werkuren niet om: een waarde uit B3 vult geen open plek in uren (`eenheid-past-niet`).
+- De kandidaat hangt niet van het model af. Het chatmodel krijgt de toets niet te zien. Metis beoordeelt daarna, zoals
+  bij elke kandidaat, alleen of de waarde bij de open plek past.
+- `GET /api/bronnen/:bronId/context` werkt niet voor `toets:…`.
+
 Zekerheid (vaste regel, "zekerheid volgens regel", geen gekalibreerde kans), op de `soort` van de geciteerde bron:
 
 | Basis | Zekerheid |
 |---|---|
 | `wet` | 95 |
 | `norm`, `handreiking`, `beleid`, `voorwaarden` | 85 |
-| `inkoper` (document van de inkoper) | 80 |
+| `inkoper` (document of toetsantwoord van de inkoper) | 80 |
 | `aanbesteding`, en dezelfde genormaliseerde waarde staat ook in een passage over hetzelfde onderwerp (een van de `kernwoorden` van de grootheid) van een **andere** aanbesteding | 70 |
 | `aanbesteding`, alleen deze | 55 |
 | (b) niet gehaald | max. 30 |
