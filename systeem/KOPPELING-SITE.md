@@ -1,7 +1,7 @@
 # Koppeling site → meetbaar maken (voor Octavian)
 
 Jouw selectie kiest de clausules, ons systeem maakt ze meetbaar. De volledige vormen staan in `CONTRACT.md`, "Meetbaar".
-De eindpunten zijn nog **niet gedeployd**. Lokaal proberen zonder sleutel: `cd systeem && npm start -- --mock`
+De eindpunten staan op https://ons-systeem.goals-app.workers.dev (gecontroleerd op 9 december). Lokaal proberen zonder sleutel: `cd systeem && npm start -- --mock`
 (alles heet dan zichtbaar MOCK en de waarden zijn onzin).
 
 ## 1. Aanroepen na je selectie
