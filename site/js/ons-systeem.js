@@ -72,26 +72,7 @@
     return { waarde: '', afgeleid: false };
   }
 
-  // Waarom dit niveau of deze tender niet kan: de tekst voor de gebruiker, of ''.
-  function onmogelijk(state, comp) {
-    var niv = niveauVan(comp);
-    if (SEAL.indexOf(niv) < 0) { return 'Voor dit onderdeel is nog geen niveau vastgesteld.'; }
-    if (aankoopVan(state).tender === 'anders') {
-      return 'U koos "Anders" als soort inkoop. Ons systeem werkt met de soorten uit de lijst, dus kan hier nog geen eisen meetbaar maken.';
-    }
-    return '';
-  }
-
-  // De keuzes die de site niet kent: ['leveringsmodel', 'bestuurslaag']. Leeg als alles bekend is.
-  function ontbreekt(state, comp, keuzes) {
-    keuzes = keuzes || {};
-    var uit = [];
-    if (!(keuzes.leveringsmodel || leveringsmodelVoor(state).waarde)) { uit.push('leveringsmodel'); }
-    if (!(keuzes.bestuurslaag || bestuurslaagVoor(state).waarde)) { uit.push('bestuurslaag'); }
-    return uit;
-  }
-
-  // Zet de state van de site en één contractkaart om in de invoer van Ons systeem (SEAL + FUNC).
+  // Zet de state van de site en een niveau met soorten gegevens om in de invoer van Ons systeem (SEAL + FUNC).
   // Dit is het omgekeerde van siteStaat in systeem/src/regels-sjabloon.js. Velden die de site niet kent
   // (leveringsmodel, soms bestuurslaag) komen uit `keuzes`, nooit uit een stille gok. BBN, waarde en looptijd kent de site niet.
   function invoerVoor(state, comp, keuzes) {
@@ -123,7 +104,6 @@
 
   /* ---- de aanvraag voor POST /api/meetbaar (KOPPELING-SITE.md §1) ---- */
   var FUNC_SOORTEN = ['openbaar', 'wettelijk', 'persoonsgegevens', 'bijzonder', 'staatsgeheim']; // func.gegevenssoorten
-  var DATASOORTEN = ['openbaar', 'persoonsgegevens', 'bijzonder']; // CS.selectie; identificatienummer volgt uit veldgroep bsn
   // De toetsvragen letterlijk uit data/toets.yaml van GovTechNL / Gemeente Amsterdam (CC BY 4.0); een test vergelijkt ze.
   var TOETSVRAGEN = [
     { id: 'B3', tekst: 'Hoe lang kan informatie ontbreken voordat dienstverlening aan inwoners, bedrijven of ketenpartners hapert? Hoe snel moet herstel plaatsvinden?',
@@ -131,65 +111,67 @@
     { id: 'B7', tekst: 'Hoeveel tijd mag herstel kosten voordat dienstverlening hapert of herstelkosten hoog worden? Hoeveel dataverlies is aanvaardbaar?',
       antwoorden: ['minder-dan-4-uur', 'tot-8-uur', '8-tot-24-uur', 'meer-dan-24-uur', 'meer-dan-een-week'] }
   ];
-  var ONBEKEND = 'onbekend'; // de keuze "weet ik niet" bij scope en omvang
 
-  function soortenVan(comp) { return lijstVan(comp && comp.soorten).filter(function (s) { return FUNC_SOORTEN.indexOf(s) >= 0; }); }
-  // Weet de site uit de aangeleverde gegevens al dat er persoonsgegevens zijn? Zo niet, dan vraagt het paneel het.
-  function persoonsgegevensBekend(comp) {
-    var s = soortenVan(comp);
-    return s.indexOf('persoonsgegevens') >= 0 || s.indexOf('bijzonder') >= 0;
-  }
-  // De veldgroepen (bsn, naam, adres, ...) uit de kolomkoppen van deze kaart, met de herkenning van de site zelf.
-  function veldgroepenVan(comp) {
-    var bekend = (CS.selectieregels && CS.selectieregels.selectie.veldgroepen) || {};
-    var uit = [];
-    lijstVan(comp && comp.kolommen).forEach(function (k) {
-      lijstVan(CS.indeling && CS.indeling.kolomGroepen(k.kolom || k)).forEach(function (g) {
-        if (bekend[g] && uit.indexOf(g) < 0) { uit.push(g); }
+  // De soorten gegevens van de aangeleverde kolommen. Bij "Ik weet het niveau al" zijn er geen gegevens aangeleverd
+  // (wat er nog in state.kolommen staat, hoort bij een eerdere keuze).
+  function soortenVan(state) {
+    if (!state || state.ingang === 'zelf') { return []; }
+    var delen = [], uit = [];
+    try { delen = lijstVan(CS.sjabloon.compartimenten(state)); } catch (e) { delen = []; }
+    delen.forEach(function (c) {
+      lijstVan(c.kolommen).forEach(function (e) {
+        var s = e && e.kolom && e.kolom.soort;
+        if (FUNC_SOORTEN.indexOf(s) >= 0 && uit.indexOf(s) < 0) { uit.push(s); }
       });
     });
     return uit;
   }
-  // Wat de gebruiker nog moet kiezen. Het paneel vult niets zelf in, ook geen aanname over het leveringsmodel.
-  function nogTeKiezen(state, comp, keuzes) {
+  function heeftPersoonsgegevens(soorten) {
+    return lijstVan(soorten).indexOf('persoonsgegevens') >= 0 || lijstVan(soorten).indexOf('bijzonder') >= 0;
+  }
+  // Weet de site uit de aangeleverde gegevens al dat er persoonsgegevens zijn? Zo niet, dan vraagt het paneel het.
+  function persoonsgegevensBekend(state) { return heeftPersoonsgegevens(soortenVan(state)); }
+  // Wat de gebruiker nog moet kiezen. Scope en omvang heeft de site al gevraagd.
+  function nogTeKiezen(state, keuzes) {
     keuzes = keuzes || {};
     var uit = [];
     if (!(keuzes.bestuurslaag || bestuurslaagVoor(state).waarde)) { uit.push('bestuurslaag'); }
     if (!keuzes.leveringsmodel) { uit.push('leveringsmodel'); }
-    if (!persoonsgegevensBekend(comp) && keuzes.persoonsgegevens !== 'ja' && keuzes.persoonsgegevens !== 'nee') { uit.push('persoonsgegevens'); }
-    if (!keuzes.scope) { uit.push('scope'); }
-    if (!keuzes.omvang) { uit.push('omvang'); }
+    if (!persoonsgegevensBekend(state) && keuzes.persoonsgegevens !== 'ja' && keuzes.persoonsgegevens !== 'nee') { uit.push('persoonsgegevens'); }
     return uit;
   }
-  // De selectie van de site en de body voor POST /api/meetbaar. Zuiver: geen DOM, geen netwerk.
-  function aanvraagVoor(state, comp, keuzes) {
+  function herkomstNiveau(state) {
+    var z = (state && state.zelf) || {};
+    var profiel = /^profiel/.test(z.niveau || '') ? ' (profiel ' + z.niveau.slice(-1) + ')' : '';
+    if (state.ingang === 'zelf') { return 'Door de gebruiker zelf gekozen bij "Ik weet het niveau of profiel al"' + profiel + '.'; }
+    if (z.voorstel && z.niveau === z.voorstel) { return 'Voorstel uit de aangeleverde gegevens (het hoogste niveau), door de gebruiker bevestigd.'; }
+    var t = 'Door de gebruiker gekozen' + (z.voorstel ? '; het voorstel uit de gegevens was ' + z.voorstel.toUpperCase().replace('SEAL', 'SEAL-') : '') + '.';
+    return (z.onderbouwing ? t + ' Onderbouwing: ' + z.onderbouwing : t).slice(0, 1000);
+  }
+  // De body voor POST /api/meetbaar uit de selectie die het resultaatscherm al toont. Zuiver: geen DOM, geen netwerk.
+  // `r` is de uitkomst van CS.selectie met het niveau erbij, `datasoorten` zijn die waarmee de site selecteerde.
+  function aanvraagVoor(state, r, datasoorten, keuzes) {
     keuzes = keuzes || {};
-    var niveau = SEAL.indexOf(niveauVan(comp));
-    var soorten = soortenVan(comp);
-    if (!persoonsgegevensBekend(comp) && keuzes.persoonsgegevens === 'ja') { soorten.push('persoonsgegevens'); }
-    var inv = invoerVoor(state, { niveau: niveauVan(comp), soorten: soorten }, keuzes);
-    var scopeId = keuzes.scope && keuzes.scope !== ONBEKEND ? keuzes.scope : null;
-    var omvangKlasse = keuzes.omvang && keuzes.omvang !== ONBEKEND ? keuzes.omvang : null;
-    var veldgroepen = inv.func.persoonsgegevens ? veldgroepenVan(comp) : [];
-    var datasoorten = soorten.filter(function (s) { return DATASOORTEN.indexOf(s) >= 0; });
-    var r = CS.selectie.selecteer({
-      niveau: niveau, tender: inv.func.tendersoort || null, scope: scopeId, omvang: omvangKlasse,
-      veldgroepen: veldgroepen, datasoorten: datasoorten
-    });
+    var z = (state && state.zelf) || {};
+    var soorten = soortenVan(state);
+    if (!heeftPersoonsgegevens(soorten) && keuzes.persoonsgegevens === 'ja') { soorten.push('persoonsgegevens'); }
+    var inv = invoerVoor(state, { niveau: SEAL[r.niveau], soorten: soorten }, keuzes);
+    var bekend = CS.selectie.scopes();
+    var scopes = (lijstVan(z.scopes).length ? z.scopes : [z.scope]).filter(function (s) { return !!bekend[s]; });
     var casus = {
       naam: inv.naam,
       organisatie: inv.organisatie,
       bestuurslaag: inv.func.bestuurslaag,
       func: inv.func,
       selectie: {
-        niveau: niveau,
-        niveauHerkomst: inv.sealHerkomst,
+        niveau: r.niveau,
+        niveauHerkomst: herkomstNiveau(state),
         tendersoort: inv.func.tendersoort || null,
         scope: {
-          omvang: scopeId ? [scopeId] : [],
+          omvang: scopes,
           schaal: r.applicaties ? { applicaties: r.applicaties } : {},
-          veldgroepen: veldgroepen,
-          datasoorten: datasoorten,
+          veldgroepen: [],
+          datasoorten: lijstVan(datasoorten).slice(),
           voorwaarden: {}
         }
       }
@@ -208,8 +190,8 @@
 
   /* ======================= Deel 2: het paneel ======================= */
 
-  var P = {};              // paneelstaat per onderdeel (sleutel van de kaart)
-  var KAARTEN = [];        // { comp, sleutel } per kaart, gezet door sectie()
+  var P = {};              // paneelstaat per systeem en niveau (sleutel van de kaart)
+  var KAARTEN = [];        // hoogstens één: { r, datasoorten, sleutel }, gezet door sectie()
   var HUIDIG = null;       // laatste state van de site
   var API = { fase: 'onbekend', basis: '', status: null }; // fase: onbekend | zoeken | ok | geen
   var NAAM = '';
@@ -220,9 +202,9 @@
   function schrijfOpslag(o) {
     try { root.localStorage.setItem(OPSLAGSLEUTEL, JSON.stringify(o)); } catch (e) { /* localStorage kan geblokkeerd zijn */ }
   }
-  function sleutelVan(state, comp) {
+  function sleutelVan(state, niveau) {
     var a = aankoopVan(state);
-    return [a.naam || '', a.organisatie || '', a.tender || '', niveauVan(comp)].join('|');
+    return [a.naam || '', a.organisatie || '', a.tender || '', state.ingang === 'zelf' ? 'zelf' : 'gegevens', SEAL[niveau]].join('|');
   }
   function bewaard(sleutel) { var o = opslag(); return (o.meetbaar && o.meetbaar[sleutel]) || null; }
   function bewaar(sleutel, wat) { var o = opslag(); o.meetbaar = o.meetbaar || {}; o.meetbaar[sleutel] = wat; schrijfOpslag(o); }
@@ -330,7 +312,7 @@
   }
 
   /* ---- paneel: de vragen vooraf ---- */
-  var KEUZE_NAMEN = { bestuurslaag: 'de bestuurslaag', leveringsmodel: 'het leveringsmodel', persoonsgegevens: 'of er persoonsgegevens zijn', scope: 'de scope', omvang: 'de omvang' };
+  var KEUZE_NAMEN = { bestuurslaag: 'de bestuurslaag', leveringsmodel: 'het leveringsmodel', persoonsgegevens: 'of er persoonsgegevens zijn' };
 
   function veldHtml(i, k, label, opties, waarde, uitleg) {
     var id = 'os-' + k + '-' + i;
@@ -338,7 +320,7 @@
       opties.map(function (o) { return '<option value="' + esc(o[0]) + '"' + ((waarde || '') === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') +
       '</select>' + (uitleg ? '<p class="toelichting">' + esc(uitleg) + '</p>' : '') + '</div>';
   }
-  function vragenHtml(i, p, kaart) {
+  function vragenHtml(i, p) {
     var k = p.keuzes, lm = leveringsmodelVoor(HUIDIG), h = '';
     var kies = [['', 'Kies']];
     if (!bestuurslaagVoor(HUIDIG).waarde) {
@@ -347,29 +329,25 @@
     }
     h += veldHtml(i, 'leveringsmodel', 'Leveringsmodel', kies.concat(LEVERINGSMODELLEN.map(function (m) { return [m.id, m.label]; })), k.leveringsmodel,
       lm.waarde ? 'Uw soort inkoop (' + tenderLabel(aankoopVan(HUIDIG).tender) + ') wijst op ' + labelVan(LEVERINGSMODELLEN, lm.waarde).split(':')[0] + '. U kiest zelf.' : 'Ons systeem kiest dit niet zelf.');
-    if (persoonsgegevensBekend(kaart.comp)) {
+    if (persoonsgegevensBekend(HUIDIG)) {
       h += '<p><strong>Persoonsgegevens:</strong> ja, dat volgt uit de gegevens die u aanleverde.</p>';
     } else {
-      h += veldHtml(i, 'persoonsgegevens', 'Verwerkt de leverancier voor dit onderdeel persoonsgegevens?', kies.concat([['ja', 'Ja'], ['nee', 'Nee']]), k.persoonsgegevens,
-        'Uit de aangeleverde gegevens van dit onderdeel blijkt het niet. Denk ook aan accounts van medewerkers. De wettelijke plichten uit de AVG hangen hiervan af.');
+      h += veldHtml(i, 'persoonsgegevens', 'Verwerkt de leverancier persoonsgegevens?', kies.concat([['ja', 'Ja'], ['nee', 'Nee']]), k.persoonsgegevens,
+        (HUIDIG.ingang === 'zelf' ? 'U leverde geen gegevens aan, dus de site weet dit niet.' : 'Uit de aangeleverde gegevens blijkt het niet.') + ' Denk ook aan accounts van medewerkers. De wettelijke plichten uit de AVG hangen hiervan af.');
     }
-    var scopes = CS.selectie.scopes(), klassen = CS.selectie.omvangKlassen();
-    h += veldHtml(i, 'scope', 'Wat koopt u in (scope)?', kies.concat(Object.keys(scopes).map(function (s) { return [s, scopes[s].omschrijving]; })).concat([[ONBEKEND, 'Weet ik niet']]), k.scope,
-      'Kiest u "weet ik niet", dan vallen de clausules weg die alleen bij een bepaalde scope horen. Dat zijn er veel.');
-    h += veldHtml(i, 'omvang', 'Omvang', kies.concat(Object.keys(klassen).map(function (s) { return [s, klassen[s].omschrijving]; })).concat([[ONBEKEND, 'Weet ik niet']]), k.omvang,
-      'Kiest u "weet ik niet", dan vallen er geen clausules weg op omvang.');
     h += '<fieldset class="os-toets"><legend>Twee toetsvragen (niet verplicht)</legend>' + TOETSVRAGEN.map(function (v) {
       return veldHtml(i, v.id, v.id + '. ' + v.tekst, [['', 'Weet ik niet']].concat(v.antwoorden.map(function (a) { return [a, a]; })), k[v.id]);
     }).join('') + '<p class="toelichting">Vragen en antwoordkeuzes: toets.yaml van GovTechNL / Gemeente Amsterdam, CC BY 4.0. Bij "weet ik niet" sturen wij geen antwoord mee.</p></fieldset>';
     return h;
   }
   function rustHtml(i, p, kaart) {
-    var mis = nogTeKiezen(HUIDIG, kaart.comp, p.keuzes);
-    var h = vragenHtml(i, p, kaart);
-    if (!mis.length) {
-      var b = aanvraagVoor(HUIDIG, kaart.comp, p.keuzes);
-      h += '<p class="os-telling" role="status">Met deze keuzes: <strong>' + meervoud(b.gekozen.length, 'clausule', 'clausules') + '</strong> gekozen door de vaste regels, ' +
-        meervoud(b.afvallers.length, 'afvaller', 'afvallers') + ' met een reden.</p>';
+    var mis = nogTeKiezen(HUIDIG, p.keuzes);
+    var h = vragenHtml(i, p);
+    // De selectie van het scherm blijft zoals ze is. Rekende zij niet met persoonsgegevens, dan zeggen wij dat.
+    if (p.keuzes.persoonsgegevens === 'ja' && !persoonsgegevensBekend(HUIDIG) && !heeftPersoonsgegevens(kaart.datasoorten)) {
+      h += '<div class="melding melding--waarschuwing os-pg"><p><strong>Let op:</strong> de eisen hierboven zijn gekozen zonder persoonsgegevens. ' +
+        'Clausules die alleen daarbij horen, zoals de verwerkersrelatie, zitten er niet in en komen ook niet in dit resultaat. ' +
+        (HUIDIG.ingang === 'zelf' ? 'Wilt u ze wel, kies dan bij de uitbesteding "Ik lever gegevens aan".' : 'Voeg de gegevens toe bij het aanleveren, dan telt de selectie ze mee.') + '</p></div>';
     }
     h += '<p><button type="button" class="knop knop--primair" id="os-start-' + i + '" data-os="start"' + (mis.length ? ' disabled aria-disabled="true"' : '') + '>Maak de eisen meetbaar</button></p>';
     if (mis.length) { h += '<p class="toelichting os-hint">Kies eerst ' + esc(mis.map(function (m) { return KEUZE_NAMEN[m]; }).join(', ')) + '.</p>'; }
@@ -597,9 +575,7 @@
     if (!kaart) { return ''; }
     var p = paneel(i);
     p.nr = i;
-    var h = '<h3 class="os-kaart__titel">' + niveauKop(niveauVan(kaart.comp)) + '</h3>';
-    var nee = onmogelijk(HUIDIG, kaart.comp);
-    if (nee) { return h + '<p class="toelichting">' + esc(nee) + '</p>'; }
+    var h = '<h3 class="os-kaart__titel">' + niveauKop(SEAL[kaart.r.niveau]) + ' <span class="toelichting">voor het hele systeem</span></h3>';
     if (p.fase === 'bezig') { return h + wachtHtml(); }
     if (p.fase === 'laden') { return h + '<p class="os-bezig" role="status">Het bewaarde resultaat wordt opgehaald.</p>'; }
     if (p.fase === 'klaar' && p.uit) {
@@ -657,29 +633,26 @@
   }
 
   /* ---- paneel: de sectie ---- */
-  function sectie(state, contracten) {
-    if (!state || state.ingang === 'zelf') { return ''; }
+  // Eén blok voor het hele systeem, op de selectie die het resultaatscherm toont.
+  function sectie(state, r, datasoorten) {
+    KAARTEN = [];
+    if (!state || !r || !SEAL[r.niveau] || !lijstVan(r.gekozen).length) { return ''; }
     HUIDIG = state;
-    var lijst = lijstVan(contracten).filter(function (c) { return SEAL.indexOf(niveauVan(c)) >= 0; });
-    if (!lijst.length) { return ''; }
-    KAARTEN = lijst.map(function (c) { return { comp: c, sleutel: sleutelVan(state, c) }; });
+    KAARTEN = [{ r: r, datasoorten: lijstVan(datasoorten), sleutel: sleutelVan(state, r.niveau) }];
     return '<section class="os print-verberg" id="os-sectie" aria-labelledby="os-kop"><h2 class="tussenkop" id="os-kop">Eisen meetbaar maken (Ons systeem)</h2>' +
-      '<p>Vaste regels kiezen de clausules. Ons systeem zoekt bij elke open meetwaarde een voorstel met een letterlijk citaat uit een bron. U beoordeelt elk voorstel zelf.</p>' +
-      '<p class="toelichting">Let op: dit onderdeel gebruikt de clausulebibliotheek met haar eigen selectieregels. Het aantal clausules hier wijkt daarom af van "Eisen en motivering" hierboven.</p>' +
+      '<p>Ons systeem gebruikt de eisen die hierboven door vaste regels zijn gekozen. Het zoekt bij elke open meetwaarde een voorstel met een letterlijk citaat uit een bron. U beoordeelt elk voorstel zelf.</p>' +
       '<p class="os-api" id="os-api" aria-live="polite">' + apiHtml() + '</p>' +
       '<div id="os-kaarten"' + (API.fase === 'ok' ? '' : ' hidden') + '>' +
       '<div class="veld os-naamveld"><label for="os-naam">Uw naam (nodig om te beoordelen)</label><input type="text" id="os-naam" class="invoer" maxlength="100" value="' + esc(naam()) + '" autocomplete="name"></div>' +
-      KAARTEN.map(function (k, i) {
-        return '<div class="kaart os-kaart"><div class="kaart__inhoud" id="os-k-' + i + '">' + kaartHtml(i) + '</div></div>';
-      }).join('') + '</div></section>';
+      '<div class="kaart os-kaart"><div class="kaart__inhoud" id="os-k-0">' + kaartHtml(0) + '</div></div></div></section>';
   }
 
   /* ---- paneel: acties ---- */
   function bepaalStale(i) {
     var p = paneel(i), kaart = KAARTEN[i];
     p.stale = false;
-    if (!kaart || !p.uit || !p.afdruk || nogTeKiezen(HUIDIG, kaart.comp, p.keuzes).length) { return; }
-    p.stale = afdruk(aanvraagVoor(HUIDIG, kaart.comp, p.keuzes)) !== p.afdruk;
+    if (!kaart || !p.uit || !p.afdruk || nogTeKiezen(HUIDIG, p.keuzes).length) { return; }
+    p.stale = afdruk(aanvraagVoor(HUIDIG, kaart.r, kaart.datasoorten, p.keuzes)) !== p.afdruk;
   }
   // Neem een resultaat over, tenzij er al een nieuwer resultaat van hetzelfde id staat.
   function neemOver(p, uit) {
@@ -709,10 +682,10 @@
   }
   function start(i) {
     var p = paneel(i), kaart = KAARTEN[i];
-    if (!kaart || p.fase === 'bezig' || onmogelijk(HUIDIG, kaart.comp) || nogTeKiezen(HUIDIG, kaart.comp, p.keuzes).length) { return; }
+    if (!kaart || p.fase === 'bezig' || nogTeKiezen(HUIDIG, p.keuzes).length) { return; }
     var body, keuzes = {};
     Object.keys(p.keuzes).forEach(function (k) { keuzes[k] = p.keuzes[k]; });
-    try { body = aanvraagVoor(HUIDIG, kaart.comp, keuzes); } catch (e) { p.fout = foutTekst(e); teken(i); return; }
+    try { body = aanvraagVoor(HUIDIG, kaart.r, kaart.datasoorten, keuzes); } catch (e) { p.fout = foutTekst(e); teken(i); return; }
     var merk = afdruk(body), sleutel = kaart.sleutel, basis = API.basis;
     p.fase = 'bezig'; p.fout = ''; p.uit = null; p.open = {}; p.form = null; p.itemFout = {}; p.bevestig = false; p.metisBezig = false; p.metisFout = '';
     teken(i);
@@ -725,7 +698,7 @@
   }
   function laadBewaard(i) {
     var p = paneel(i), kaart = KAARTEN[i];
-    if (!kaart || p.uit || p.fase === 'bezig' || p.fase === 'laden' || onmogelijk(HUIDIG, kaart.comp)) { return; }
+    if (!kaart || p.uit || p.fase === 'bezig' || p.fase === 'laden') { return; }
     var b = bewaard(kaart.sleutel);
     if (!b || b.basis !== API.basis) { return; }
     p.fase = 'laden'; p.fout = ''; p.keuzes = b.keuzes || {}; p.afdruk = b.afdruk || '';
@@ -827,7 +800,7 @@
     KAARTEN.forEach(function (k, i) { laadBewaard(i); });
   }
   function koppel(el, state) {
-    if (!el || !state || state.ingang === 'zelf') { return; }
+    if (!el || !state) { return; }
     HUIDIG = state;
     if (!el.querySelector || !el.querySelector('#os-sectie')) { return; }
     if (el.__osL) {
@@ -854,8 +827,6 @@
     toetsvragen: TOETSVRAGEN,
     leveringsmodelVoor: leveringsmodelVoor,
     bestuurslaagVoor: bestuurslaagVoor,
-    ontbreekt: ontbreekt,
-    onmogelijk: onmogelijk,
     sectie: sectie,
     koppel: koppel,
     config: { gehosteBasis: GEHOSTE_BASIS }
