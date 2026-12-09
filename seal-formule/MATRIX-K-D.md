@@ -80,7 +80,7 @@ Regel: de hoogste van de twee assen telt. D4 geeft altijd een harde eis 4.
 
 ## 5. Wat na de cel nog bovenop komt
 
-- **Wettelijk minimum.** Schrijft een wet of beleid een niveau voor, dan is dat de ondergrens. Vindplaats verplicht.
+- **Wettelijk minimum.** Schrijft een wet of beleid een niveau voor, dan is dat de ondergrens. Vindplaats verplicht. De ATLAS/SVB-ondergrens telt hier ook als wet.
 - **Verzwaring.** Openbare orde, veiligheid, justitie, opsporing of defensie, en brongegevens van een basisregistratie: één niveau hoger, hooguit 3.
 - **Zeer gevoelig en moeilijk vervangbaar.** D3, vervangtijd langer dan 3 maanden en minstens K2: streef 4, eis blijft 3.
 - **Profiel per doel.** De cel is het hoogste niveau. Per soevereiniteitsdoel (SOV-1 t/m SOV-8) kan de eis lager zijn; dat rekent `bereken.py` uit.
@@ -124,4 +124,5 @@ Besloten (Octavian, 9 dec 22:31): **ATLAS en SVB zijn de ondergrens.**
 - Minimaal SEAL 2 (profiel A); SEAL 0 en 1 vervallen. Ook EU-aanbestedingen vragen minimaal SEAL-2.
 - Is het ATLAS-profiel bepaald, dan geldt het als ondergrens (A 2, B 3, C 4 als streef). Zo telt **burgerimpact** via de ATLAS-stelknop toch mee.
 - De SVB-maatregelen van dat profiel zitten altijd in de eisenset.
+- **Telt als wet** (Octavian, 9 dec 22:33): de ATLAS/SVB-ondergrens werkt als een wettelijk minimum. Een ambtenaar kan hem niet met een − verlagen; alleen het Kantoor kan er met reden van afwijken. Vindplaats: het ATLAS-profiel en de SVB-maatregel.
 - **Geen mechanisch model.** ATLAS laat de weging aan mensen; wij rekenen vast. Ons antwoord: de rekenregel geeft een startwaarde, een mens tekent en kan met reden afwijken via het Kantoor.
