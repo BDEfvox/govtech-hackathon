@@ -3606,6 +3606,383 @@
         "ondergrens": "",
         "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
         "afvalredenTender": "Alleen bij dijkverbetering met UAV-GC."
+      },
+      {
+        "id": "sanctiebestendigheid",
+        "titel": "Bestendigheid tegen sancties en blokkades",
+        "hoofdstuk": "Afhankelijkheid en markt",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Leverancier meldt {{opdrachtgever}} onmiddellijk als een sanctie, blokkade of ander besluit van een overheid buiten de Europese Unie de dienstverlening aan {{opdrachtgever}} of aan een van haar gebruikers of beheerders kan raken.",
+          "Leverancier zet de dienst in dat geval voort, of geeft {{opdrachtgever}} een overgangsperiode van ten minste [INVULLEN: aantal] maanden om de gegevens en de dienst over te dragen. Leverancier stopt of beperkt de dienst niet zonder voorafgaande schriftelijke toestemming van {{opdrachtgever}}.",
+          "Leverancier legt schriftelijk vast welke sanctieregimes en buitenlandse verzoeken hij volgt en wat dat voor de dienst betekent. Dit staat in het exitplan (bijlage F)."
+        ],
+        "toelichting": "Een leverancier met banden met de VS kan door Amerikaanse sancties gedwongen worden een dienst te stoppen, ook als de klant niets misdaan heeft. Dat is een continuïteitsrisico dat in het contract hoort.",
+        "bron": "Executive Order 14203 (Federal Register, 90 FR 9369, 12 februari 2025); VNG position paper digitale autonomie (oktober 2025); Rijksoverheid, Visie Digitale autonomie (12 december 2025)",
+        "status": "afgeleid",
+        "motivering": {
+          "grondslag": "Executive Order 14203 (IEEPA-sancties tegen het ICC) verbiedt het verstrekken van diensten aan geblokkeerde personen. De bron beschrijft niet dat een leverancier een dienst stopt. De eis zelf is een eigen afleiding.",
+          "feiten": "De sanctie tegen het ICC is een bevestigd feit. Of Microsoft in het geval van de ICC-aanklager de toegang heeft ingetrokken is betwist: Microsoft zei in februari 2026 in het Britse parlement dat het ICC zelf besloot, en corrigeerde dat later. De eis steunt dus op het risico, niet op een vaststaand voorval.",
+          "afweging": "De eis legt niets op wat de leverancier niet kan voldoen als hij onder Europees recht valt. Hij vraagt melding, een overgangsperiode en een vastgelegd beleid. Dat is proportioneel vanaf niveau 2, waar een stopgezette dienst een kritiek proces raakt. Onder niveau 2 volstaat het exitplan.",
+          "conclusie": "Opnemen vanaf niveau 2. Het sanctierisico is concreet, maar het voorval met Microsoft is betwist en wordt niet als feit gebruikt."
+        },
+        "svb": [
+          "SVB-B-TS-02",
+          "SVB-A-TS-04"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 verwerkt de dienst geen gegevens waarvan een stopzetting het proces kritiek raakt; het eenvoudige exitplan volstaat.",
+        "afvalredenTender": ""
+      },
+      {
+        "id": "buitenlandse-bevelen",
+        "titel": "Buitenlandse bevelen en de CLOUD Act",
+        "hoofdstuk": "Afhankelijkheid en markt",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Leverancier legt schriftelijk vast welke wetgeving buiten de Europese Unie hem kan dwingen gegevens van {{opdrachtgever}} te verstrekken, waaronder de Amerikaanse CLOUD Act en FISA Section 702, en of hij of een groepsmaatschappij daaronder valt.",
+          "Krijgt Leverancier of een groepsmaatschappij een bevel om gegevens te verstrekken, dan meldt Leverancier dit vooraf aan {{opdrachtgever}}, voor zover de wet dat toelaat, en vecht hij het bevel aan met alle beschikbare rechtsmiddelen. Leverancier verstrekt niet meer dan strikt verplicht.",
+          "Leverancier rapporteert jaarlijks hoeveel bevelen hij heeft ontvangen en hoe hij daarop heeft gereageerd, voor zover de wet dat toelaat.",
+          "Leverancier bewaart de versleutelingssleutels van de meest gevoelige gegevens niet op een manier waarop een buitenlands bevel ze kan afdwingen. Dit is verplicht vanaf SEAL-3."
+        ],
+        "toelichting": "Een Amerikaanse leverancier kan op grond van de CLOUD Act worden gedwongen gegevens te geven, ook als ze in de EU staan. Een bevel kan niet altijd worden aangevochten. Het contract moet dit risico zichtbaar en beperkt maken.",
+        "bron": "AVG art. 48; Amerikaanse CLOUD Act (2018); FISA Section 702; EU Cloud Sovereignty Framework, SOV-2",
+        "status": "afgeleid",
+        "motivering": {
+          "grondslag": "AVG art. 48 (een bevel uit een derde land geldt alleen via een internationale overeenkomst); CMS, White Paper over de CLOUD Act (reikwijdte en conflictprocedure); Brookings over FISA 702. De eis zelf is een eigen afleiding.",
+          "feiten": "De CLOUD Act reikt ook tot gegevens buiten de VS. Een leverancier kan het bevel laten intrekken of wijzigen via een conflictprocedure, onder drie voorwaarden. Zonder EU-VS-overeenkomst is er geen bestuurlijk verweer. De wettelijke grondslag van FISA 702 is tijdelijk en politiek omstreden; de status in april 2026 is niet door ons vastgesteld.",
+          "afweging": "De bestaande eis \"Verzoeken van buitenlandse autoriteiten\" vraagt alleen melding en aanvechten. Deze eis voegt vastlegging van de wetgeving, rapportage en sleutelbeheer toe. Sleutelbeheer is zwaar en past alleen bij de meest gevoelige gegevens. Daarom is lid 4 beperkt tot SEAL-3 en hoger.",
+          "conclusie": "Opnemen vanaf niveau 2; lid 4 alleen vanaf SEAL-3. Controleer lid 1 bij elke herijking, omdat de juridische situatie snel verschuift."
+        },
+        "svb": [
+          "SVB-A-OS-05"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 48",
+        "afvalredenNiveau": "Onder niveau 2 is de bestaande eis \"Verzoeken van buitenlandse autoriteiten\" genoeg.",
+        "afvalredenTender": ""
+      },
+      {
+        "id": "combinatievorming",
+        "titel": "Combinaties en onderaanneming toestaan",
+        "hoofdstuk": "Afhankelijkheid en markt",
+        "niveaus": [
+          "seal1",
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Inschrijvers mogen zich met anderen verenigen in een combinatie. Een combinatie wijst één hoofdaannemer aan die voor het geheel aanspreekbaar is.",
+          "Een inschrijver mag een beroep doen op de capaciteiten van een onderaannemer voor een deel van de opdracht. De inschrijver blijft volledig verantwoordelijk.",
+          "De inschrijver noemt in de inschrijving elke onderaannemer met rol en SEAL-niveau. Voor onderaannemers die gegevens verwerken gelden dezelfde eisen aan plaats van verwerking en rechtsmacht als voor de inschrijver."
+        ],
+        "toelichting": "Op SEAL-3 kan nog geen enkele Europese aanbieder alles alleen leveren. Zonder combinaties valt de markt weg. Met zichtbare onderaannemers blijft de keten controleerbaar.",
+        "bron": "Gids Proportionaliteit (2016), combinatievorming en percelen; Aanbestedingswet 2012 (onderaanneming, niet op artikel gecontroleerd); EU Cloud Sovereignty Framework, SOV-5",
+        "status": "afgeleid",
+        "motivering": {
+          "grondslag": "Gids Proportionaliteit 2016, p. 24-25: combinatievorming vraagt veel van het MKB. De exacte bepalingen over onderaanneming in de Aanbestedingswet 2012 zijn niet gecontroleerd. Lees paragraaf 3.5.4 van de Gids voor gebruik.",
+          "feiten": "In de gunning van de Europese Commissie (april 2026) kregen Post/OVHcloud/CleverCloud, STACKIT en Scaleway SEAL-3 en Proximus/S3NS SEAL-2. Dat zijn deels samenwerkingen. Het aandeel Amerikaanse technologie in een consortium met een grote Amerikaanse partij (bijvoorbeeld Bleu) is niet door ons vastgesteld.",
+          "afweging": "Toestaan voorkomt uitsluiting van kleine Europese aanbieders. De eis aan de hoofdaannemer en de openheid over onderaannemers beperken het risico op een zwakke schakel. De eis past bij elk niveau waar de aanbesteding de markt kan beperken.",
+          "conclusie": "Opnemen. De eis is een aanbestedingsvoorwaarde en hoort in het bestek, niet in de overeenkomst."
+        },
+        "svb": [
+          "SVB-B-OS-05"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: bij elke aanbesteding boven de drempel mag de markt niet onnodig worden beperkt.",
+        "afvalredenTender": ""
+      },
+      {
+        "id": "percelen-datacompartiment",
+        "titel": "Percelen per datacompartiment",
+        "hoofdstuk": "Afhankelijkheid en markt",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "De opdracht is verdeeld in percelen per dienstonderdeel of datacompartiment, zoals hosting, platform en applicatie, of per SEAL-niveau van de gegevens.",
+          "Een inschrijver mag op [INVULLEN: aantal] percelen winnen. {{opdrachtgever}} wijst percelen toe volgens de regels in het bestek.",
+          "Voegt {{opdrachtgever}} percelen samen, dan staat de motivering in het aanbestedingsdossier."
+        ],
+        "toelichting": "Niet alle gegevens in één systeem hebben hetzelfde niveau nodig. Met percelen kan de gevoelige laag bij een Europese aanbieder en de rest bij een andere partij. Dat houdt de eisen in verhouding.",
+        "bron": "Gids Proportionaliteit (2016), percelen; Aanbestedingswet 2012 art. 1.10 en 1.10a (niet op artikel gecontroleerd voor 1.10a)",
+        "status": "afgeleid",
+        "motivering": {
+          "grondslag": "Gids Proportionaliteit 2016: een geclusterde opdracht wordt in beginsel in percelen verdeeld; samenvoeging moet gemotiveerd worden. Een maximum aantal percelen per inschrijver kan proportioneel zijn. De indeling \"per datacompartiment\" is onze afleiding.",
+          "feiten": "Het marktaandeel van Europese aanbieders is volgens de bron laag. Een enkel groot perceel sluit hen uit. De cijfers zijn van juli 2025 en dienen als indicatie.",
+          "afweging": "Splitsen maakt zware eisen alleen waar nodig mogelijk. Het kost meer regie en meer overdrachten tussen leveranciers. Daarom pas vanaf niveau 2, waar de eisen zwaar genoeg zijn om de moeite te rechtvaardigen.",
+          "conclusie": "Opnemen vanaf niveau 2, in het bestek. Motiveer elke samenvoeging."
+        },
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 zijn de eisen licht genoeg om in één perceel te blijven.",
+        "afvalredenTender": ""
+      },
+      {
+        "id": "marktconsultatie",
+        "titel": "Marktconsultatie bij zware eisen",
+        "hoofdstuk": "Afhankelijkheid en markt",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "{{opdrachtgever}} voert vóór publicatie een marktconsultatie uit over de eisen vanaf SEAL-3 en publiceert het verslag bij de aanbestedingsstukken.",
+          "Uit de consultatie blijkt of ten minste [INVULLEN: aantal] aanbieders de eisen kunnen leveren. Zo niet, dan past {{opdrachtgever}} de eisen aan, of kiest voor een groeipad volgens artikel \"Groeipad naar een hoger SEAL-niveau\".",
+          "De consultatie leidt niet tot een verkapte selectie: alle deelnemers krijgen dezelfde informatie."
+        ],
+        "toelichting": "De Europese markt is nog niet voor alle onderdelen klaar voor SEAL-3 en SEAL-4. Een eis die niemand kan leveren, levert niets op. Een consultatie laat dat vooraf zien.",
+        "bron": "Gids Proportionaliteit (2016), marktconsultatie; Commissie, Commission advances cloud sovereignty through strategic procurement (17 april 2026); Aanbestedingswet 2012",
+        "status": "afgeleid",
+        "motivering": {
+          "grondslag": "Gids Proportionaliteit 2016: marktconsultatie is nodig om doel en inkoopstrategie af te stemmen op de markt; ze moet transparant zijn en mag geen verkapte selectie zijn. De keuze voor SEAL-3 als drempel is onze afleiding.",
+          "feiten": "In de gunning van de Commissie haalden vier aanbieders SEAL-3 en een SEAL-2. Voor SEAL-4 is in de bronnen geen aanbieder gevonden. De SEAL-status van afzonderlijke aanbieders is niet door ons gecontroleerd.",
+          "afweging": "Een consultatie kost tijd en is bij lichte eisen niet nodig. Vanaf SEAL-3 is de leveranciersmarkt klein genoeg om haar nodig te maken.",
+          "conclusie": "Opnemen vanaf niveau 3, in het bestek."
+        },
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 3 is de leveranciersmarkt groot genoeg en is een aparte consultatie niet in verhouding.",
+        "afvalredenTender": ""
+      },
+      {
+        "id": "groeipad-seal",
+        "titel": "Groeipad naar een hoger SEAL-niveau binnen de looptijd",
+        "hoofdstuk": "Afhankelijkheid en markt",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "De dienst voldoet bij de start aan SEAL-[INVULLEN: startniveau] en uiterlijk op [INVULLEN: datum] aan SEAL-[INVULLEN: doelniveau].",
+          "Leverancier legt bij inschrijving een plan voor, met tussenstappen en de datum waarop elke stap klaar is.",
+          "Haalt Leverancier het doelniveau niet op de vastgestelde datum, dan mag {{opdrachtgever}} de overeenkomst beëindigen volgens artikel \"Opzegging en ontbinding\", of een boete opleggen van [INVULLEN: bedrag]."
+        ],
+        "toelichting": "De markt is nog niet klaar voor het hoogste niveau. Met een groeipad kan een inkoper nu kiezen voor een haalbaar niveau en de leverancier vastleggen op een datum waarop het hoger moet zijn.",
+        "bron": "Toezichthouders ACM, AFM, AP, DNB en RDI, De route naar digitale autonomie (10 juli 2026); EU Cloud Sovereignty Framework",
+        "status": "afgeleid",
+        "motivering": {
+          "grondslag": "De toezichthouders accepteren volgens de bron tijdelijke concessies op kwaliteit of kosten in een transitieperiode. De vorm met vaste datum en ontbindingsrecht is onze afleiding.",
+          "feiten": "Het niveau van de dienst is bij de Commissie getoetst per doelstelling. Een hoger niveau halen binnen de looptijd kost de leverancier investeringen. Of dat haalbaar is, is niet vastgesteld.",
+          "afweging": "Een groeipad is eerlijker dan een eis die niemand haalt of die niemand toetst. Het risico is dat de leverancier de datum niet haalt; daarom staat er een gevolg bij.",
+          "conclusie": "Opnemen vanaf niveau 2 als de markt het doelniveau nog niet kan leveren."
+        },
+        "svb": [
+          "SVB-A-TS-05"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt af als het doelniveau bij de start al wordt geleverd of onder niveau 2 ligt.",
+        "afvalredenTender": ""
+      },
+      {
+        "id": "gunning-soevereiniteit",
+        "titel": "Gunningscriterium soevereiniteit boven het minimum",
+        "hoofdstuk": "Afhankelijkheid en markt",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Naast het minimumniveau uit dit contract weegt {{opdrachtgever}} de mate van soevereiniteit mee in de gunning, met een gewicht van [INVULLEN: percentage] van de punten.",
+          "Een inschrijver krijgt punten per doelstelling SOV-1 tot en met SOV-8 voor het niveau boven het minimum, met vaste scoreregels in het bestek en onderbouwing per punt.",
+          "Een inschrijver die het minimumniveau niet haalt, wordt niet beoordeeld op dit criterium maar uitgesloten."
+        ],
+        "toelichting": "Een minimumeis verhindert niet dat de goedkoopste aanbieder wint met het laagste niveau. Een gunningscriterium beloont wie meer biedt en laat zien wat autonomie waard is.",
+        "bron": "Toezichthouders, De route naar digitale autonomie (10 juli 2026); HSF Kramer over de conceptverordening Europese aanbestedingen (september 2026); VNG position paper (oktober 2025); EU Cloud Sovereignty Framework",
+        "status": "afgeleid",
+        "motivering": {
+          "grondslag": "De toezichthouders roepen op autonomie mee te wegen als kwaliteitscriterium. Het conceptvoorstel van de Commissie eist dat kwaliteitscriteria in totaal minimaal 30 procent van de punten bepalen. Dat geldt voor kwaliteit als geheel, niet voor autonomie alleen. Het percentage voor autonomie is onze keuze.",
+          "feiten": "Het VNG-position paper stelt dat een gemeente nu zonder wettelijke grondslag autonomie als gunningscriterium kan opnemen, mits er verband is met de opdracht. Het conceptvoorstel is nog geen recht.",
+          "afweging": "Het gewicht is een bestuurlijke keuze die we niet vastleggen. Een te hoog gewicht kan de markt beperken. Daarom blijft het percentage open.",
+          "conclusie": "Opnemen vanaf niveau 2 in het bestek. Het gewicht en de scoreregels vult de inkoper in en motiveert."
+        },
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 is het minimum genoeg en weegt autonomie niet mee in de gunning.",
+        "afvalredenTender": ""
+      },
+      {
+        "id": "exit-portabiliteit",
+        "titel": "Exit en portabiliteit met open standaarden",
+        "hoofdstuk": "Afhankelijkheid en markt",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Leverancier levert alle gegevens, instellingen en koppelingen in een open, gedocumenteerd formaat dat ook zonder Leverancier bruikbaar is, uiterlijk [INVULLEN: termijn] na verzoek en kosteloos.",
+          "Leverancier gebruikt open standaarden en open interfaces, zodat {{opdrachtgever}} de dienst kan vervangen of een deel ervan door een ander kan laten uitvoeren.",
+          "Voor werkplek, identiteits- en toegangsbeheer en platformhosting geeft Leverancier in de inschrijving een Europees alternatief of een uitgewerkt exitpad aan.",
+          "Leverancier werkt mee aan een proefmigratie van [INVULLEN: omvang] voordat de overeenkomst is gegund of in het eerste jaar."
+        ],
+        "toelichting": "Autonomie betekent kunnen kiezen en kunnen vertrekken. Zonder open formaten en een geteste uitweg is een leverancier in de praktijk niet vervangbaar.",
+        "bron": "VNG position paper (oktober 2025); toezichthouders, De route naar digitale autonomie (10 juli 2026); Data Act hoofdstuk VI; GIBIT 2025 art. 22; EU Cloud Sovereignty Framework, SOV-4",
+        "status": "afgeleid",
+        "motivering": {
+          "grondslag": "VNG: eigendom van data en exitvoorwaarden contractueel vastleggen; open formaat binnen een vaste termijn; voor werkplek, IAM/SSO en platformhosting een Europees alternatief of een gedocumenteerd exitplan. Toezichthouders: open standaarden, interoperabiliteit en portabiliteit, geen volledige technologische onafhankelijkheid. De Data Act-verwijzing is niet op artikel gecontroleerd.",
+          "feiten": "Het kabinet wil volgens de Visie dat de overheid kan overstappen als een leverancier uitvalt of niet voldoet. De Visie geeft geen toetsbare criteria.",
+          "afweging": "Dit gaat verder dan de bestaande eis \"Overdracht van gegevens\", omdat het ook koppelingen en open interfaces omvat. Lid 4 kost de leverancier moeite en is daarom beperkt tot vanaf niveau 2 en moet in verhouding staan tot de omvang van de opdracht.",
+          "conclusie": "Opnemen vanaf niveau 2. Lid 3 alleen bij de drie genoemde categorieën."
+        },
+        "svb": [
+          "SVB-B-TS-09"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 volstaat de bestaande eis \"Overdracht van gegevens\".",
+        "afvalredenTender": ""
+      },
+      {
+        "id": "dpf-onafhankelijk",
+        "titel": "Geen afhankelijkheid van het Data Privacy Framework",
+        "hoofdstuk": "Afhankelijkheid en markt",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Leverancier verwerkt de gegevens binnen de Europese Unie en baseert doorgifte naar een land buiten de Europese Unie niet uitsluitend op het EU-VS Data Privacy Framework.",
+          "Valt het Data Privacy Framework weg, dan blijft de dienst werken zonder wijziging van de plaats van verwerking en zonder extra kosten voor {{opdrachtgever}}."
+        ],
+        "toelichting": "Het Data Privacy Framework kan door de rechter worden ingetrokken. Een contract dat daarop leunt, zou dan van de ene dag op de andere niet meer mogen.",
+        "bron": "Europees Gerecht, Latombe tegen Commissie (uitspraak 2025); AVG art. 44 tot 46; EU Cloud Sovereignty Framework, SOV-3",
+        "status": "afgeleid",
+        "motivering": {
+          "grondslag": "IAPP over het arrest van het Gerecht: de klacht tegen het Data Privacy Framework is afgewezen. Of hoger beroep is ingesteld staat niet in de bron. Max Schrems (noyb) bekijkt nieuwe stappen, wat niet hetzelfde is als hoger beroep.",
+          "feiten": "Het DPF is nu een geldige grondslag. Het is een juridische basis die kan wegvallen. De eis anticipeert daarop zonder het DPF nu te verbieden.",
+          "afweging": "De eis is licht: opslag in de EU en geen enkele grondslag. Hij kost een leverancier die al in de EU verwerkt niets. Vanaf niveau 2 past hij bij persoonsgegevens met een hogere gevoeligheid.",
+          "conclusie": "Opnemen vanaf niveau 2."
+        },
+        "svb": [
+          "SVB-A-DS-03"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 44 tot 46",
+        "afvalredenNiveau": "Onder niveau 2 is de eis aan plaats van verwerking uit artikel \"Plaats van verwerking\" genoeg.",
+        "afvalredenTender": ""
+      },
+      {
+        "id": "ketenafhankelijkheid-laag",
+        "titel": "Afhankelijkheden per laag en niet-EU-aandeel",
+        "hoofdstuk": "Afhankelijkheid en markt",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Leverancier of de combinatie geeft per laag (datacenter, platform, software) aan welke partijen betrokken zijn, waar die gevestigd zijn en wie de zeggenschap heeft.",
+          "Is een partij buiten de Europese Unie betrokken bij een laag, dan geeft Leverancier het aandeel van de technologie en de zeggenschap van die partij aan en legt hij vast welke gevolgen dat heeft voor de rechtsmacht over de gegevens.",
+          "Leverancier meldt een wijziging van deze gegevens binnen [INVULLEN: aantal] dagen."
+        ],
+        "toelichting": "Een Europese naam zegt niet wie de technologie levert. Alleen per laag zie je waar de afhankelijkheid zit.",
+        "bron": "Commissiekader Sovereign Cloud (SEAL), de acht doelstellingen; Commission advances cloud sovereignty through strategic procurement (17 april 2026); SAP News over Bleu (maart 2026)",
+        "status": "afgeleid",
+        "motivering": {
+          "grondslag": "De Commissie vroeg in haar aanbesteding de leveranciersketen en afhankelijkheden per laag. Het kader noemt de acht doelstellingen. De SAP-bron beschrijft de eigendomsstructuur van Bleu niet; de vraag naar het Amerikaanse aandeel is onze afleiding.",
+          "feiten": "De bestaande eis \"Inzicht in de keten\" vraagt een overzicht van softwareonderdelen. Deze eis voegt toe: de zeggenschap per laag en het niet-EU-aandeel. Een consortium met een grote Amerikaanse partij kan onder SEAL-2 vallen terwijl het zich Europees noemt.",
+          "afweging": "De eis is zwaar voor aanbieders die geen overzicht hebben. Ze past daarom vanaf niveau 3, waar het bestaande overzicht al geldt.",
+          "conclusie": "Opnemen vanaf niveau 3."
+        },
+        "svb": [
+          "SVB-C-OS-03"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 3 volstaat het overzicht van onderaannemers uit artikel \"Subverwerkers en onderaannemers\".",
+        "afvalredenTender": ""
+      },
+      {
+        "id": "bewijs-actueel",
+        "titel": "Actueel bewijs en jaarlijkse herijking",
+        "hoofdstuk": "Afhankelijkheid en markt",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Leverancier toont zijn SEAL-niveau en certificaten aan met bewijs dat geldig is op de datum van inschrijving, en verwijst naar de officiële lijst of de uitgever van het certificaat.",
+          "Heeft Leverancier een kwalificatie die nog loopt, dan geeft hij de verwachte datum van afronding en een bewijs van de aanvraag. {{opdrachtgever}} behandelt dit als voorwaardelijk.",
+          "Leverancier vernieuwt het bewijs jaarlijks en bij elke wijziging van de dienst. {{opdrachtgever}} herijkt de risicoanalyse jaarlijks, omdat de juridische situatie rond buitenlandse toegang verandert."
+        ],
+        "toelichting": "Marktclaims over soevereiniteit veranderen snel en lopen uiteen. Een bewijs van vorig jaar zegt niets over nu.",
+        "bron": "ANSSI, lijst gekwalificeerde SecNumCloud-diensten; Commissiekader Sovereign Cloud (SEAL); Brookings over FISA 702",
+        "status": "afgeleid",
+        "motivering": {
+          "grondslag": "Uit de bronnen over SecNumCloud blijkt dat de status van een aanbieder (bijvoorbeeld S3NS) verschilt per bron. Verifieer altijd via de officiële lijst. De jaarlijkse herijking is onze afleiding.",
+          "feiten": "De SEAL-status van afzonderlijke aanbieders is niet door ons gecontroleerd. De status van FISA 702 in april 2026 is niet door ons vastgesteld.",
+          "afweging": "De eis kost weinig en voorkomt dat een verouderde claim de gunning bepaalt. De herijking is een taak van de opdrachtgever zelf.",
+          "conclusie": "Opnemen vanaf niveau 2."
+        },
+        "svb": [
+          "SVB-A-OS-01"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 volstaat het certificaat uit artikel \"Controle\".",
+        "afvalredenTender": ""
+      },
+      {
+        "id": "europese-jurisdictie-uitsluiting",
+        "titel": "Europese jurisdictie als toelatingseis bij vitale diensten",
+        "hoofdstuk": "Afhankelijkheid en markt",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "alsSoort": null,
+        "leden": [
+          "Voor deze opdracht vallen de inschrijver en de hoofdverwerker uitsluitend onder het recht van een lidstaat van de Europese Unie of de EER. Een inschrijver die dat niet kan aantonen, wordt uitgesloten van de gunning.",
+          "De inschrijver toont dit aan met de verklaring uit bijlage E."
+        ],
+        "toelichting": "Voor vitale diensten is Europese rechtsmacht een randvoorwaarde. Een uitsluiting moet daarom vooraf in het bestek staan en onderbouwd zijn.",
+        "bron": "Toezichthouders, De route naar digitale autonomie (10 juli 2026); Aanbestedingswet 2012 art. 1.10 (proportionaliteit); Rijksoverheid cloudbeleid (3 juli 2026)",
+        "status": "afgeleid",
+        "motivering": {
+          "grondslag": "De toezichthouders noemen autonomie een randvoorwaarde voor vitale infrastructuur en diensten. Het kan volgens de bron als uitsluitingscriterium voor vitale diensten en als wegingsfactor voor overige diensten. Of een uitsluiting in uw geval proportioneel is, hangt af van de opdracht en is niet door ons getoetst.",
+          "feiten": "Het conceptvoorstel van de Commissie staat beperking tot EU-operators toe, maar is nog geen recht. Het Rijk raadt het gebruik van niet-EU-aanbieders af voor kritieke organisaties.",
+          "afweging": "Uitsluiting is de zwaarste maatregel en moet in verhouding staan tot de opdracht. Ze past alleen bij SEAL-3 en hoger en bij vitale diensten. Bij andere diensten is weging via het gunningscriterium de lichtere keuze.",
+          "conclusie": "Opnemen vanaf niveau 3 en alleen bij een vitale dienst. Motiveer de proportionaliteit in het dossier."
+        },
+        "svb": [
+          "SVB-C-OS-10"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 3 of bij een niet-vitale dienst volstaat weging via het gunningscriterium.",
+        "afvalredenTender": ""
       }
     ],
     "bijlagen": [
@@ -3849,6 +4226,7 @@
           "subverwerkers-1",
           "subverwerkers-2",
           "ict-subverwerkers",
+          "dpf-onafhankelijk",
           "A",
           "B",
           "D"
@@ -3952,7 +4330,8 @@
           "audit-2",
           "audit-4",
           "soc-rechtmatigheid",
-          "accountant-controle"
+          "accountant-controle",
+          "bewijs-actueel"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4008,6 +4387,7 @@
           "verzoeken",
           "jurisdictie-2",
           "jurisdictie-3",
+          "buitenlandse-bevelen",
           "E"
         ],
         "redenNietOpgenomen": ""
@@ -4133,6 +4513,7 @@
         "bron": "EU | SOV-6 | SEAL-2 basis",
         "eisen": [
           "exitplan-1",
+          "sanctiebestendigheid",
           "F"
         ],
         "redenNietOpgenomen": ""
@@ -4147,7 +4528,8 @@
         ],
         "bron": "EU | SOV-6 | SEAL-2 basis",
         "eisen": [
-          "keten-3"
+          "keten-3",
+          "groeipad-seal"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4402,6 +4784,7 @@
           "keten-3",
           "ict-subverwerkers",
           "ict-leverancier-supply",
+          "combinatievorming",
           "D"
         ],
         "redenNietOpgenomen": ""
@@ -4632,6 +5015,7 @@
         "bron": "ABRO | 5.5.3 | referentiepunt / versterkt",
         "eisen": [
           "exitplan-3",
+          "sanctiebestendigheid",
           "F"
         ],
         "redenNietOpgenomen": ""
@@ -4721,7 +5105,8 @@
         "bron": "Rijksbrede Handreiking IT-sourcing | 3.4 / 4.1 / 4.2 / 4.3 / 5.2 | versterkt",
         "eisen": [
           "dataoverdracht",
-          "ict-exit-data-act"
+          "ict-exit-data-act",
+          "exit-portabiliteit"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4892,7 +5277,8 @@
         ],
         "bron": "ABRO | samenstel van eisen",
         "eisen": [
-          "keten-4"
+          "keten-4",
+          "ketenafhankelijkheid-laag"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4977,6 +5363,7 @@
         "eisen": [
           "jurisdictie-2",
           "jurisdictie-3",
+          "europese-jurisdictie-uitsluiting",
           "E"
         ],
         "redenNietOpgenomen": ""
