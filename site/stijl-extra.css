@@ -85,3 +85,20 @@ table.tabel td:nth-child(2), table.tabel th:nth-child(2) { min-width: 10rem; ove
 table.tabel--onb th, table.tabel--onb td { min-width: 0; padding: var(--r1) .5rem; overflow-wrap: normal; word-break: normal; }
 table.tabel--onb tbody th { min-width: 7rem; }
 table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 0; }
+
+/* V12: bewerken licht, wettelijk als regel, aftekenen, bronnen */
+.eis--bewerk { border-left: 4px solid #154273; padding-left: 1rem; background: transparent; color: inherit; }
+.eis--bewerk textarea, .eis--bewerk input[type="text"] { background: #fff; color: #000; border: 2px solid var(--rand, #767676); padding: .5rem; }
+.knop--wijzig .pen { vertical-align: -2px; margin-right: .25rem; }
+.eis__wettelijk { margin: .25rem 0 .5rem; }
+.aftekenaar { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: flex-end; margin-bottom: 1rem; }
+.aftekenaar .veld { margin: 0; }
+.aftekenaar .knoppenrij { margin: 0; }
+.aftekenaar__fout { flex-basis: 100%; }
+.eis__afvink { display: inline-flex; align-items: center; gap: .5rem; }
+.eis__aftekening { margin: .25rem 0 .5rem; color: var(--grijs-3); }
+.print-only { display: none; }
+@media print { .print-only { display: block; } }
+.bronnen { margin-top: 2rem; }
+.bronnen:focus { outline: none; }
+.bronnen__lijst { padding-left: 1.5rem; }

@@ -190,7 +190,24 @@
 
   function zorgKrit(state) {
     state.aankoop = state.aankoop || {};
-    if (!state.aankoop.kritikaliteit || state.aankoop.kritikaliteit === 'onbekend') { state.aankoop.kritikaliteit = 'kern'; }
+    if (!state.aankoop.kritikaliteit || state.aankoop.kritikaliteit === 'onbekend') {
+      var sk = null;
+      try { sk = CS.indeling.standaardKritikaliteit(state); } catch (e) { sk = null; }
+      state.aankoop.kritikaliteit = sk && sk !== 'onbekend' ? sk : 'kern';
+      state.aankoop.kritAangepast = false;
+    }
+  }
+  function vastgesteldVan(state) {
+    var o = ((state || {}).aankoop || {}).organisatie, v = null;
+    try { v = o && CS.consensus ? CS.consensus.vastgesteld(o) : null; } catch (e) { v = null; }
+    return v && v.soorten ? v : null;
+  }
+  function standaardBiv(id) { try { return CS.indeling.bivVoorstel(id); } catch (e) { return {}; } }
+  function wijktAf(g, sd) { return !!g && (g.b !== sd.b || g.i !== sd.i || g.v !== sd.v); }
+  function kritWijktAf(state) {
+    var sk = null;
+    try { sk = CS.indeling.standaardKritikaliteit(state); } catch (e) { sk = null; }
+    return !!sk && sk !== 'onbekend' && (state.aankoop || {}).kritikaliteit !== sk;
   }
 
   function kolomRij(state, e, berekendNiveau) {
@@ -314,11 +331,17 @@
   function uitgangspuntenHtml(state) {
     var krit = (state.aankoop || {}).kritikaliteit;
     var h = '<details class="uitklap" id="uitgangspunten"' + (uitgangspuntenOpen ? ' open' : '') + '><summary>Uitgangspunten aanpassen</summary>';
+    var vast = vastgesteldVan(state), afw = false;
+    if (vast) {
+      h += '<p id="uitgangspunten-kop">' + esc('Dit zijn de standaardinstellingen van ' + vast.organisatie + '. Vastgesteld op ' + CS.consensus.datumLang(vast.datum) + ' door ' + CS.consensus.vastgesteldDoor(vast) + '.') + '</p>';
+    } else {
+      h += '<p><button type="button" class="knop knop--link" data-ga="onboarding">Onboarding starten</button></p>';
+    }
     h += '<p>' + esc('Het proces staat standaard op "Kern", omdat dit niet uit de gegevens is af te leiden. B, I en V volgen automatisch uit het soort gegevens. Het zijn voorbeeldwaarden die u hier kunt aanpassen.') + '</p>';
     h += '<fieldset class="keuzegroep" id="uitgangspunt-kritikaliteit"><legend class="keuzegroep__legenda">Hoe belangrijk is het proces?</legend>';
     lijstVan(regels().kritikaliteit).filter(function (k) { return k.id !== 'onbekend'; }).forEach(function (k) {
       h += '<label class="radio"><input type="radio" id="krit-' + esc(k.id) + '" name="uitgangspunt-kritikaliteit" value="' + esc(k.id) + '" data-krit="1"' +
-        (krit === k.id ? ' checked' : '') + '><span class="radio__tekst"><span>' + esc(k.label) + '</span>' +
+        (krit === k.id ? ' checked' : '') + '><span class="radio__tekst"><span>' + esc(k.label + (vast && krit === k.id && kritWijktAf(state) ? ' (aangepast)' : '')) + '</span>' +
         (k.uitleg ? '<span class="radio__uitleg">' + esc(k.uitleg) + '</span>' : '') + '</span></label>';
     });
     h += '</fieldset>';
@@ -328,8 +351,14 @@
         soorten.map(function (x) {
           var g = (state.groepen || {})[x] || {};
           var sd = lijstVan(regels().gegevenssoorten).filter(function (q) { return q.id === x; })[0];
-          return '<tr><td>' + esc(sd ? sd.label : x) + '</td><td>' + esc(g.b == null ? '' : g.b) + '</td><td>' + esc(g.i == null ? '' : g.i) + '</td><td>' + esc(g.v || '') + '</td></tr>';
+          var st = vast ? standaardBiv(x) : {};
+          function cel(w, sw) { return '<td>' + esc(w) + (vast && w !== sw ? ' (aangepast)' : '') + '</td>'; }
+          if (vast && wijktAf(g, st)) { afw = true; }
+          return '<tr><td>' + esc(sd ? sd.label : x) + '</td>' + cel(g.b == null ? '' : g.b, st.b == null ? '' : st.b) + cel(g.i == null ? '' : g.i, st.i == null ? '' : st.i) + cel(g.v || '', st.v || '') + '</tr>';
         }).join('') + '</tbody></table></div>';
+    }
+    if (vast && (afw || kritWijktAf(state))) {
+      h += '<p><button type="button" class="knop knop--secundair" data-actie="standaard">Terug naar standaard</button></p>';
     }
     return h + '</details>';
   }
@@ -418,6 +447,7 @@
         }
         if (sel && sel.getAttribute && sel.getAttribute('data-krit')) {
           state.aankoop.kritikaliteit = sel.value;
+          state.aankoop.kritAangepast = true;
           zorgSplits(state, true);
           uitgangspuntenOpen = true;
           gaVerder();
@@ -494,6 +524,23 @@
           try { vs = CS.indeling.bivVoorstel(sd); } catch (e) { vs = null; }
           if (!vs) { vs = soortInfo(sd).biv || { b: null, i: null, v: 'onbekend' }; }
           state.groepen[sd] = { b: vs.b == null ? null : vs.b, i: vs.i == null ? null : vs.i, v: vs.v || 'onbekend', aangepast: false };
+          uitgangspuntenOpen = true;
+          gaVerder();
+          return;
+        }
+        var std = dichtstbij(t, '[data-actie="standaard"]', el);
+        if (std) {
+          ev.preventDefault();
+          Object.keys(state.groepen || {}).forEach(function (sid) {
+            var q = standaardBiv(sid);
+            state.groepen[sid] = { b: q.b == null ? null : q.b, i: q.i == null ? null : q.i, v: q.v || 'onbekend', aangepast: false };
+            if (q.vastgesteld) { state.groepen[sid].vastgesteld = true; }
+          });
+          var sk = null;
+          try { sk = CS.indeling.standaardKritikaliteit(state); } catch (e) { sk = null; }
+          state.aankoop.kritikaliteit = sk && sk !== 'onbekend' ? sk : 'kern';
+          state.aankoop.kritAangepast = false;
+          zorgSplits(state, true);
           uitgangspuntenOpen = true;
           gaVerder();
           return;
@@ -587,7 +634,7 @@
     var lijstE = (CS.sjabloon && typeof CS.sjabloon.eisen === 'function') ? CS.sjabloon.eisen(state, c) : [];
     if (lijstE.length) {
       var wetN = lijstE.filter(function (e) { return e.wettelijk; }).length;
-      h += '<details class="uitklap eisen"><summary>Eisen en motivering (' + lijstE.length + ')</summary><ul class="eisen__lijst">' +
+      h += '<details class="uitklap eisen"><summary>Eisen en motivering (' + lijstE.length + ')</summary>' + aftekenaarHtml(state, id) + '<ul class="eisen__lijst">' +
         lijstE.map(function (e, i) {
           var kop = '';
           if (wetN && i === 0) { kop = groepKop('Wettelijke ondergrens', 'Deze eisen volgen uit de wet en kunnen niet vervallen.'); }
@@ -599,7 +646,7 @@
     var uit = (CS.sjabloon && CS.sjabloon.afgevallen) ? CS.sjabloon.afgevallen(state, c) : [];
     if (uit.length) {
       h += '<details class="uitklap weggevallen"><summary>Weggevallen eisen (' + uit.length + ')</summary>' +
-        '<p>Deze eisen passen niet bij dit niveau of bij wat u inkoopt. Bij elke eis staat waarom.</p>' + redenLijst(uit) + '</details>';
+        '<p>Deze eisen passen niet bij dit niveau of bij wat u inkoopt. Bij elke eis staat waarom.</p>' + weggevallenLijst(c, uit) + '</details>';
     }
     var sv = (CS.sjabloon && CS.sjabloon.svbOverzicht) ? CS.sjabloon.svbOverzicht(state, c) : null;
     if (sv && sv.totaal) {
@@ -637,9 +684,8 @@
     var id = niveauId(c.niveau) || c.niveau;
     var uid = 'eis-' + id + '-' + i;
     var m = e.motivering || {};
-    var h = '<li class="eis' + (e.vervallen ? ' eis--vervallen' : '') + '" data-niveau="' + esc(id) + '" data-eis="' + esc(e.id) + '" data-index="' + i + '">';
+    var h = '<li class="eis' + (e.vervallen ? ' eis--vervallen' : '') + (bewerk ? ' eis--bewerk' : '') + '" data-niveau="' + esc(id) + '" data-eis="' + esc(e.id) + '" data-index="' + i + '">';
     h += '<h4 class="eis__kop">' + esc(e.vervallen ? 'Vervallen' : e.nr) + ' ' + esc(e.titel) +
-      (e.wettelijk ? ' <span class="label label--neutraal">Wettelijk</span>' : '') +
       (e.aangepast ? ' <span class="label label--neutraal">Aangepast</span>' : '') +
       (e.geleerd ? ' <span class="label label--neutraal">Geleerd</span>' : '') + '</h4>';
     if (bewerk) {
@@ -655,7 +701,8 @@
         '<label class="radio"><input type="radio" name="' + uid + '-reden" value="tender"><span class="radio__tekst"><span>Alleen voor deze tender of organisatie</span></span></label>' +
         '<p class="eis__fout" role="alert" hidden></p></fieldset>' +
         '<div class="knoppenrij print-verberg"><button type="button" class="knop knop--primair knop--klein" data-eisactie="opslaan">Opslaan</button>' +
-        '<button type="button" class="knop knop--secundair knop--klein" data-eisactie="terug">Terug naar voorstel</button></div>';
+        '<button type="button" class="knop knop--secundair knop--klein" data-eisactie="annuleer">Annuleren</button>' +
+        (e.aangepast || e.geleerd ? '<button type="button" class="knop knop--link knop--klein" data-eisactie="terug">Terug naar voorstel</button>' : '') + '</div>';
     } else {
       h += '<div class="eis__tekst-weergave">' + (e.vervallen ? '<p><em>Deze eis is laten vervallen.</em></p>' : alineas(e.tekst)) + '</div>' +
         '<p class="eis__label">Motivering</p>';
@@ -664,13 +711,53 @@
         h += '<p><strong>Grondslag:</strong> ' + esc(m.grondslag) + '</p><p><strong>Feiten:</strong> ' + esc(m.feiten) + '</p>' +
           '<p><strong>Overweging:</strong> ' + esc(m.overweging) + '</p><p><strong>Conclusie:</strong> ' + esc(m.conclusie) + '</p>';
       }
-      if (e.ondergrens) { h += '<p class="eis__ondergrens"><strong>Ondergrens:</strong> ' + esc(e.ondergrens) + '</p>'; }
+      if (e.ondergrens) { h += wettelijkHtml(e); }
       if (e.onderbouwing) { h += '<p class="eis__onderbouwing-weergave"><strong>Onderbouwing van de afwijking:</strong> ' + esc(e.onderbouwing) + '</p>'; }
       if (e.bron) { h += '<p class="eis__bron"><small>Bron: ' + esc(e.bron) + '</small></p>'; }
-      h += '<div class="print-verberg"><button type="button" class="knop knop--secundair knop--klein" data-eisactie="wijzig">Wijzig<span class="verborgen"> ' + esc(e.titel) + '</span></button>' +
+      if (e.opgenomen) {
+        h += '<div class="veld print-verberg"><label for="' + uid + '-om">Motivering (optioneel)</label><textarea id="' + uid + '-om" class="eis__opg-motivering" rows="3">' + esc(e.opgenomenMotivering || '') + '</textarea></div>' +
+          '<p class="eis__opg-tekst print-only">' + esc(e.opgenomenMotivering || '') + '</p>';
+      }
+      if (!e.vervallen) { h += aftekenHtml(e, uid); }
+      h += '<div class="print-verberg"><button type="button" class="knop knop--secundair knop--klein knop--wijzig" data-eisactie="wijzig">' + PEN + 'Wijzig<span class="verborgen"> ' + esc(e.titel) + '</span></button>' +
+        (e.opgenomen ? ' <button type="button" class="knop knop--link knop--klein" data-eisactie="weghalen">Weer weghalen<span class="verborgen"> ' + esc(e.titel) + '</span></button>' : '') +
         (e.geleerd ? ' <button type="button" class="knop knop--link knop--klein" data-eisactie="origineel">Terug naar origineel</button>' : '') + '</div>';
     }
     return h + '</li>';
+  }
+  var PEN = '<svg class="pen" aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 16 16"><path fill="currentColor" d="M11.9 1.3a1.5 1.5 0 0 1 2.1 0l.7.7a1.5 1.5 0 0 1 0 2.1l-8.6 8.6-3.4.9a.5.5 0 0 1-.6-.6l.9-3.4zM3.8 10.6l-.5 1.8 1.8-.5 7.7-7.7-1.3-1.3z"/></svg> ';
+  function wettelijkHtml(e) {
+    var w = e.wetten && e.wetten.length ? e.wetten : [];
+    var bron = w.length ? w.map(function (x) { return '<a href="#bronnen" class="bronlink">' + esc(x.naam) + '</a>'; }).join(', ') : '';
+    return '<p class="eis__wettelijk">Wettelijk: ' + esc(String(e.ondergrens).replace(/\.$/, '')) + '.' + (bron ? ' Bron: ' + bron : '') + '</p>';
+  }
+  function aftekenHtml(e, uid) {
+    var a = e.afgetekend;
+    return '<div class="eis__aftekenen print-verberg"><label class="eis__afvink"><input type="checkbox" class="eis__afgetekend"' + (a ? ' checked' : '') + '> Afgetekend<span class="verborgen"> ' + esc(e.titel) + '</span></label></div>' +
+      (a ? '<p class="eis__aftekening">' + esc(CS.sjabloon.aftekenRegel(a)) + '</p>' : '');
+  }
+  function aftekenaarHtml(state, id) {
+    var w = state.aftekenaar || {};
+    return '<div class="aftekenaar print-verberg"><div class="veld"><label for="afn-' + id + '">Naam</label><input type="text" id="afn-' + id + '" class="invoer aftekenaar__naam" value="' + esc(w.naam || '') + '" autocomplete="name"></div>' +
+      '<div class="veld"><label for="aff-' + id + '">Functie</label><input type="text" id="aff-' + id + '" class="invoer aftekenaar__functie" value="' + esc(w.functie || '') + '" autocomplete="organization-title"></div>' +
+      '<div class="knoppenrij"><button type="button" class="knop knop--secundair knop--klein" data-eisactie="alles-aftekenen">Alles aftekenen</button></div>' +
+      '<p class="eis__fout aftekenaar__fout" role="alert" hidden></p></div>';
+  }
+  function weggevallenLijst(c, uit) {
+    var id = niveauId(c.niveau) || c.niveau;
+    return '<ul class="lijst weggevallen__lijst">' + uit.map(function (x, i) {
+      var uid = 'weg-' + id + '-' + i;
+      return '<li data-niveau="' + esc(id) + '" data-eis="' + esc(x.id) + '"><strong>' + esc(x.titel) + '</strong>: ' + esc(x.reden) +
+        '<div class="veld print-verberg"><label for="' + uid + '">Motivering (optioneel)</label><textarea id="' + uid + '" class="weg__motivering" rows="2"></textarea></div>' +
+        '<button type="button" class="knop knop--secundair knop--klein print-verberg" data-weg="opnemen">Toch opnemen<span class="verborgen"> ' + esc(x.titel) + '</span></button></li>';
+    }).join('') + '</ul>';
+  }
+  function bronnenHtml(lijst) {
+    if (!lijst.length) { return ''; }
+    return '<section id="bronnen" class="bronnen" tabindex="-1"><h2 class="tussenkop">Bronnen</h2><ol class="lijst bronnen__lijst">' + lijst.map(function (b) {
+      var link = /^https?:\/\//i.test(b.url) ? '<a href="' + esc(b.url) + '" target="_blank" rel="noopener">' + esc(b.label) + '</a>' : esc(b.label);
+      return '<li id="bron-' + esc(b.id) + '">' + link + '</li>';
+    }).join('') + '</ol></section>';
   }
   function alineas(tekst) {
     return String(tekst || '').split(/\n+/).filter(Boolean).map(function (r) { return '<p>' + esc(r) + '</p>'; }).join('');
@@ -748,9 +835,8 @@
         '<button type="button" class="knop knop--link" data-actie="opnieuw">Opnieuw beginnen</button></div>';
       var disc = (CS.sjabloonTeksten && CS.sjabloonTeksten.disclaimer) || DISCLAIMER;
       h += '<div class="melding melding--waarschuwing"><p>' + esc(disc) + '</p></div>';
-      var bronnen = lijstVan(regels().bronnen).concat(lijstVan(CS.sjabloonTeksten && CS.sjabloonTeksten.bronnen));
-      if (bronnen.length) {
-        h += '<details class="uitklap"><summary>Bronnen</summary><ul class="lijst">' + bronnen.map(bronItem).join('') + '</ul></details>';
+      if (n && aanwezig && typeof CS.sjabloon.bronnen === 'function') {
+        try { h += bronnenHtml(CS.sjabloon.bronnen(state, contracten)); } catch (eb) { /* defensief */ }
       }
       return h;
     },
@@ -810,6 +896,12 @@
             state.aanpassingen[sleutel][eid] = a;
           } else if (state.aanpassingen[sleutel]) { delete state.aanpassingen[sleutel][eid]; }
           app.bewaar();
+        } else if (actie === 'annuleer') {
+          /* geen wijziging: alleen de weergave herstellen */
+        } else if (actie === 'weghalen') {
+          CS.sjabloon.weghalen(state, c, eid);
+          app.bewaar(); app.herteken();
+          return;
         } else if (actie === 'terug') {
           if (state.aanpassingen[sleutel]) { delete state.aanpassingen[sleutel][eid]; }
           app.bewaar();
@@ -831,8 +923,86 @@
         var focus = nieuw.querySelector(actie === 'wijzig' ? 'textarea' : '[data-eisactie]');
         if (focus && focus.focus) { focus.focus(); }
       }
+      function aftekenFout(kaart, tekst) {
+        var f = kaart && kaart.querySelector('.aftekenaar__fout');
+        if (f) { f.textContent = tekst; f.hidden = !tekst; }
+      }
+      function leesAftekenaar(kaart) {
+        var n = kaart.querySelector('.aftekenaar__naam'), f = kaart.querySelector('.aftekenaar__functie');
+        state.aftekenaar = { naam: n ? n.value.trim() : '', functie: f ? f.value.trim() : '' };
+        app.bewaar();
+        Array.prototype.forEach.call(el.querySelectorAll('.aftekenaar__naam'), function (x) { if (x !== n) { x.value = state.aftekenaar.naam; } });
+        Array.prototype.forEach.call(el.querySelectorAll('.aftekenaar__functie'), function (x) { if (x !== f) { x.value = state.aftekenaar.functie; } });
+      }
+      // Tekent af (alle eisen van de kaart, of een lijst) en tekent de rijen opnieuw.
+      function tekenAf(kaart, c, ids) {
+        leesAftekenaar(kaart);
+        if (!state.aftekenaar.naam || !state.aftekenaar.functie) { aftekenFout(kaart, 'Vul eerst uw naam en functie in.'); return Promise.resolve(false); }
+        aftekenFout(kaart, '');
+        return CS.sjabloon.aftekenen(state, c, ids).then(function () { app.bewaar(); verversKaart(kaart, c); return true; });
+      }
+      function verversKaart(kaart, c) {
+        var lijstE = CS.sjabloon.eisen(state, c);
+        Array.prototype.forEach.call(kaart.querySelectorAll('li.eis'), function (li) {
+          var eid = li.getAttribute('data-eis');
+          if (li.classList.contains('eis--bewerk')) { return; }
+          for (var i = 0; i < lijstE.length; i++) {
+            if (lijstE[i].id === eid) {
+              var tmp = document.createElement('ul');
+              tmp.innerHTML = eisRij(state, c, lijstE[i], i, false);
+              li.parentNode.replaceChild(tmp.firstChild, li);
+            }
+          }
+        });
+      }
+      bind(el, 'resultaat', 'change', function (ev) {
+        var t = ev.target;
+        var kaart = dichtstbij(t, 'details.eisen', el);
+        if (t.matches && t.matches('.aftekenaar__naam, .aftekenaar__functie') && kaart) { leesAftekenaar(kaart); return; }
+        var li = dichtstbij(t, 'li.eis', el);
+        var c = li ? vindComp(li.getAttribute('data-niveau')) : null;
+        if (!li || !c) { return; }
+        var eid = li.getAttribute('data-eis');
+        if (t.matches('.eis__afgetekend')) {
+          if (t.checked) {
+            tekenAf(kaart, c, [eid]).then(function (ok) { if (!ok) { t.checked = false; } }).catch(function (err) { t.checked = false; aftekenFout(kaart, err.message); });
+          } else {
+            CS.sjabloon.aftekeningIntrekken(state, c, eid); app.bewaar(); verversKaart(kaart, c);
+          }
+        } else if (t.matches('.eis__opg-motivering')) {
+          CS.sjabloon.opnemen(state, c, eid, t.value); app.bewaar();
+        }
+      });
       bind(el, 'resultaat', 'click', function (ev) {
         var t = ev.target;
+        var bl = dichtstbij(t, 'a[href="#bronnen"]', el);
+        if (bl) {
+          ev.preventDefault();
+          var doel = el.querySelector('#bronnen');
+          if (doel) { doel.scrollIntoView(); try { doel.focus({ preventScroll: true }); } catch (e0) { /* focus */ } }
+          return;
+        }
+        var wk = dichtstbij(t, '[data-weg]', el);
+        if (wk) {
+          ev.preventDefault();
+          var wli = dichtstbij(wk, 'li', el);
+          var wc = wli ? vindComp(wli.getAttribute('data-niveau')) : null;
+          if (wc) {
+            var tx = wli.querySelector('.weg__motivering');
+            CS.sjabloon.opnemen(state, wc, wli.getAttribute('data-eis'), tx ? tx.value : '');
+            app.bewaar(); app.herteken();
+          }
+          return;
+        }
+        var allesKnop = dichtstbij(t, '[data-eisactie="alles-aftekenen"]', el);
+        if (allesKnop) {
+          ev.preventDefault();
+          var ak = dichtstbij(allesKnop, 'details.eisen', el);
+          var first = ak && ak.querySelector('li.eis');
+          var ac = first ? vindComp(first.getAttribute('data-niveau')) : null;
+          if (ak && ac) { tekenAf(ak, ac, null).catch(function (err) { aftekenFout(ak, err.message); }); }
+          return;
+        }
         var ga = dichtstbij(t, '[data-ga]', el);
         if (ga) { ev.preventDefault(); app.gaNaar(ga.getAttribute('data-ga')); return; }
         var ek = dichtstbij(t, '[data-eisactie]', el);

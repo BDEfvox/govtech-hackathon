@@ -563,6 +563,23 @@ table.tabel--onb th, table.tabel--onb td { min-width: 0; padding: var(--r1) .5re
 table.tabel--onb tbody th { min-width: 7rem; }
 table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 0; }
 
+/* V12: bewerken licht, wettelijk als regel, aftekenen, bronnen */
+.eis--bewerk { border-left: 4px solid #154273; padding-left: 1rem; background: transparent; color: inherit; }
+.eis--bewerk textarea, .eis--bewerk input[type="text"] { background: #fff; color: #000; border: 2px solid var(--rand, #767676); padding: .5rem; }
+.knop--wijzig .pen { vertical-align: -2px; margin-right: .25rem; }
+.eis__wettelijk { margin: .25rem 0 .5rem; }
+.aftekenaar { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: flex-end; margin-bottom: 1rem; }
+.aftekenaar .veld { margin: 0; }
+.aftekenaar .knoppenrij { margin: 0; }
+.aftekenaar__fout { flex-basis: 100%; }
+.eis__afvink { display: inline-flex; align-items: center; gap: .5rem; }
+.eis__aftekening { margin: .25rem 0 .5rem; color: var(--grijs-3); }
+.print-only { display: none; }
+@media print { .print-only { display: block; } }
+.bronnen { margin-top: 2rem; }
+.bronnen:focus { outline: none; }
+.bronnen__lijst { padding-left: 1.5rem; }
+
 </style>
 
 <style>
@@ -3985,6 +4002,20 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       }
     ],
 
+    // Uitzonderingen op de herkenning: hele kolomnamen of woorddelen die de catalogus te streng of te mild indeelt.
+    // namen = de hele kolomnaam (na normaliseren), woorden = een los woorddeel van de kolomnaam.
+    herkenningUitzonderingen: [
+      { id: 'u-zaak-openbaar', soort: 'openbaar',
+        namen: ['zaaknummer', 'zaak nummer', 'zaaktype', 'zaak type', 'behandelaar', 'afdeling', 'documentnummer', 'document nummer', 'titel', 'documenttype', 'document type', 'vergaderdatum', 'publicatiedatum', 'bestandsformaat', 'raadscommissie', 'naam product', 'naam afdeling', 'productnaam', 'afdelingsnaam', 'zaakstatus', 'case number', 'meldingstype', 'evenementnaam', 'taal'],
+        reden: 'Dit is een gewoon administratief gegeven over een zaak, document of vergadering. Het is op zichzelf geen persoonsgegeven.' },
+      { id: 'u-letsel', soort: 'bijzonder', woorden: ['letsel', 'letselbeschrijving', 'arts', 'huisarts', 'specialist', 'zorgdossier', 'medisch', 'medische', 'religious', 'bloeddruk', 'dx'],
+        reden: 'Letsel en artsen wijzen op gezondheidsgegevens. Dat zijn bijzondere persoonsgegevens.' },
+      { id: 'u-sleutel', soort: 'persoonsgegevens', namen: ['geheime sleutel', 'geheimesleutel', 'secret key', 'private key'],
+        reden: 'Een geheime sleutel is beveiligingsinformatie en geen wettelijk beperkt gegeven. Wij delen hem bij de persoonsgegevens in, zodat hij minstens zo streng wordt behandeld.' }
+    ],
+    // Woorden die van "naam" een samenstelling maken die niet over een persoon gaat (naam product, naam afdeling).
+    naamKwalificeerders: ['product', 'afdeling', 'dienst', 'project', 'applicatie', 'systeem', 'bestand', 'document', 'zaaktype', 'regeling', 'vergadering', 'commissie', 'locatie', 'gebouw', 'team', 'taak', 'rapport', 'formulier', 'dataset', 'tabel', 'kolom', 'veld', 'software'],
+
     // Vangnet: algemene woorden voor als de catalogus niets vindt. Strengste soorten bovenaan.
     herkenning: [
       { id: 'h-staatsgeheim', soort: 'staatsgeheim', patronen: ['staatsgeheim', 'stg', 'gerubriceerd', 'classified'],
@@ -4003,11 +4034,11 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         reden: 'Seksuele gerichtheid is een bijzonder persoonsgegeven.' },
       { id: 'h-biometrisch', soort: 'bijzonder', patronen: ['biometrisch', 'biometrie', 'biometric', 'vingerafdruk', 'fingerprint', 'dna', 'genetisch', 'genetic'],
         reden: 'Biometrische en genetische gegevens zijn bijzondere persoonsgegevens.' },
-      { id: 'h-strafrecht', soort: 'bijzonder', patronen: ['strafblad', 'strafrechtelijk', 'veroordeling', 'criminal record', 'conviction'],
+      { id: 'h-strafrecht', soort: 'bijzonder', patronen: ['strafblad', 'strafrechtelijk', 'veroordeling', 'criminal record', 'crim record', 'conviction'],
         reden: 'Strafrechtelijke gegevens delen wij bij de bijzondere persoonsgegevens in.' },
-      { id: 'h-bsn', soort: 'persoonsgegevens', patronen: ['bsn', 'burgerservicenummer', 'sofinummer'],
+      { id: 'h-bsn', soort: 'persoonsgegevens', patronen: ['bsn', 'b s n', 'burgerservicenummer', 'sofinummer', 'social security number', 'ssn'],
         reden: 'Het BSN is een persoonsgegeven.' },
-      { id: 'h-geboorte', soort: 'persoonsgegevens', patronen: ['geboortedatum', 'geboorte datum', 'birth date', 'birthdate', 'date of birth', 'dob'],
+      { id: 'h-geboorte', soort: 'persoonsgegevens', patronen: ['geboortedatum', 'geboorte datum', 'geb dat', 'geb datum', 'gebdat', 'birth date', 'birthdate', 'date of birth', 'dob'],
         reden: 'Een geboortedatum is een persoonsgegeven.' },
       { id: 'h-naam', soort: 'persoonsgegevens', patronen: ['naam', 'voornaam', 'achternaam', 'name', 'first name', 'last name', 'surname', 'full name', 'fname', 'lname', 'f name', 'l name'],
         reden: 'De naam van een persoon is een persoonsgegeven.' },
@@ -4088,6 +4119,18 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     voorstellen: { status: 'voorbeeld', kenmerk: 3, perKeerTender: 2, perKeerGroep: 1, drempel: 0, maximum: 8 },
 
     splitsing: { status: 'voorbeeld', kleinAantal: 5, kleinAandeel: 0.02, grootAandeel: 0.5 },
+
+    // Vaste tabel: wet -> officiele tekst. De wet wordt herkend aan het begin van de ondergrens.
+    wetLinks: {
+      'AVG': 'https://eur-lex.europa.eu/eli/reg/2016/679/oj',
+      'UAVG': 'https://wetten.overheid.nl/BWBR0040940',
+      'Aanbestedingswet 2012': 'https://wetten.overheid.nl/BWBR0032203',
+      'Archiefwet': 'https://wetten.overheid.nl/BWBR0007376',
+      'Woo': 'https://wetten.overheid.nl/BWBR0045754',
+      'Wet open overheid': 'https://wetten.overheid.nl/BWBR0045754',
+      'Data Act': 'https://eur-lex.europa.eu/eli/reg/2023/2854/oj',
+      'NIS2': 'https://eur-lex.europa.eu/eli/dir/2022/2555/oj'
+    },
 
     bronnen: {
       euCsf: {
@@ -4824,7 +4867,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         }
       }
     });
-    return { norm: norm, padded: ' ' + norm + ' ' + (plat !== norm ? '| ' + plat + ' ' : ''), ranges: ranges };
+    return { norm: norm, plat: plat, padded: ' ' + norm + ' ' + (plat !== norm ? '| ' + plat + ' ' : ''), ranges: ranges };
   }
 
   // 2 = hele woord of woordgroep, 1 = aaneengeschreven, 0 = geen treffer
@@ -4875,11 +4918,35 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     return beste(eerst, info) || beste(rest, info);
   }
 
+  // Uitzonderingen en samenstellingen uit regels.js. Geeft een herkenresultaat of null.
+  function uitzondering(info) {
+    var r = regels(), woorden = info.norm.split(' ');
+    var lijstU = lijst(r.herkenningUitzonderingen);
+    for (var n = 0; n < lijstU.length; n++) {
+      var u = lijstU[n], hit = false;
+      lijst(u.namen).forEach(function (x) { var k = normaliseer(x); if (k === info.norm || k === info.plat) hit = true; });
+      lijst(u.woorden).forEach(function (x) { var k = normaliseer(x); if (woorden.indexOf(k) >= 0 || info.plat === k) hit = true; });
+      if (hit && soort(u.soort)) return { soort: u.soort, itemId: null, regelId: u.id, reden: u.reden || '' };
+    }
+    var kw = lijst(r.naamKwalificeerders), heeftKw = false, alleen = woorden.length > 1;
+    woorden.forEach(function (w) {
+      if (kw.indexOf(w) >= 0) heeftKw = true; else if (w !== 'naam' && w !== 'name') alleen = false;
+    });
+    if (alleen && heeftKw && woorden.indexOf('naam') + woorden.indexOf('name') > -2 && soort('openbaar')) {
+      return { soort: 'openbaar', itemId: null, regelId: 'u-naam-samenstelling', reden: 'Dit is de naam van een product, dienst of afdeling, niet van een persoon.' };
+    }
+    return null;
+  }
+
   function herkenKolom(naam, laag) {
     var info = kolomInfo(naam);
     if (info.norm) {
+      var uit = uitzondering(info);
+      // Een uitzondering die milder indeelt (openbaar) vervangt alleen een treffer; zonder treffer blijft het onbekend.
+      if (uit && uit.soort !== 'openbaar') return uit;
       var idx = haalIndex();
       var e = besteInLagen(idx.catalogus, info, laag);
+      if (e && uit) return uit;
       if (e) {
         var extra = [e.meta.label, e.meta.domein].filter(Boolean).join(', ');
         return {
@@ -4888,6 +4955,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         };
       }
       e = beste(idx.vangnet, info);
+      if (e && uit) return uit;
       if (e) {
         return {
           soort: e.soort, itemId: null, regelId: e.id,
@@ -4959,7 +5027,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   // en de organisatie voor deze tendergroep een indeling heeft vastgesteld.
   function kritVoor(state) {
     var a = (state && state.aankoop) || {}, k = a.kritikaliteit;
-    if (k && k !== 'kern' && k !== 'onbekend') return k;
+    if (k && k !== 'onbekend' && (k !== 'kern' || a.kritAangepast)) return k;
     var v = vastgesteldVoor(a.organisatie);
     if (v && v.kritikaliteit && a.tender) {
       var ts = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
@@ -5341,6 +5409,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     soort: soort,
     bivVoorstel: bivVoorstel,
     kritikaliteitVoor: kritVoor,
+    standaardKritikaliteit: function (state) { return kritVoor({ aankoop: { organisatie: ((state || {}).aankoop || {}).organisatie, tender: ((state || {}).aankoop || {}).tender, kritikaliteit: 'kern' } }); },
     niveau: niveau,
     zorgVoorGroepen: zorgVoorGroepen,
     niveauVoorGroep: niveauVoorGroep,
@@ -11730,6 +11799,28 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     huidigeTender = (state && state.aankoop && state.aankoop.tender) || '';
     var t = state && state.aanpassingen && state.aanpassingen.toegevoegd;
     huidigeToegevoegd = Array.isArray(t) ? t : [];
+    var o = state && state.aanpassingen && state.aanpassingen.opgenomen;
+    huidigeOpgenomen = (o && typeof o === 'object') ? o : {};
+  }
+  // Toch opgenomen eisen (per niveau): state.aanpassingen.opgenomen[niveau][eisId] = { motivering }
+  var huidigeOpgenomen = {};
+  function opgenomenVan(niveau, id) {
+    var n = huidigeOpgenomen[niveau];
+    var x = n && id != null ? n[id] : null;
+    return (x && typeof x === 'object') ? x : null;
+  }
+  function opgenomenStore(state, compartiment) {
+    if (!state.aanpassingen || typeof state.aanpassingen !== 'object') state.aanpassingen = {};
+    if (!state.aanpassingen.opgenomen || typeof state.aanpassingen.opgenomen !== 'object') state.aanpassingen.opgenomen = {};
+    var o = state.aanpassingen.opgenomen;
+    if (!o[compartiment.niveau] || typeof o[compartiment.niveau] !== 'object') o[compartiment.niveau] = {};
+    return o[compartiment.niveau];
+  }
+  function opnemen(state, compartiment, id, motivering) {
+    opgenomenStore(state, compartiment)[id] = { motivering: String(motivering || '').trim() };
+  }
+  function weghalen(state, compartiment, id) {
+    delete opgenomenStore(state, compartiment)[id];
   }
   function tenderLabel(id) {
     var l = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
@@ -11741,6 +11832,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var soorten = compartiment.soorten || [];
     return (Array.isArray(items) ? items : []).filter(function (x) {
       if (x && huidigeToegevoegd.indexOf(x.id) >= 0 && compartiment.niveau !== 'uitzoeken') return true;
+      if (x && compartiment.niveau !== 'uitzoeken' && opgenomenVan(compartiment.niveau, x.id)) return true;
       if (!x || !Array.isArray(x.niveaus) || x.niveaus.indexOf(compartiment.niveau) < 0) return false;
       if (Array.isArray(x.alsTender) && x.alsTender.length && huidigeTender && x.alsTender.indexOf(huidigeTender) < 0) return false;
       var als = x.alsSoort;
@@ -11761,9 +11853,10 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     return l.length > 1 ? l.slice(0, -1).join(', ') + ' of ' + l[l.length - 1] : (l[0] || '');
   }
   // Reden waarom een artikel niet in dit compartiment komt; '' als het er wel in komt.
-  function afvalReden(x, compartiment, soorten) {
+  function afvalReden(x, compartiment, soorten, zonderKeuze) {
     if (!x || !Array.isArray(x.niveaus) || !x.niveaus.length) return 'Van deze eis ontbreekt het niveau waarop hij geldt.';
-    if (x.id != null && huidigeToegevoegd.indexOf(x.id) >= 0) return '';
+    if (!zonderKeuze && x.id != null && huidigeToegevoegd.indexOf(x.id) >= 0) return '';
+    if (!zonderKeuze && x.id != null && opgenomenVan(compartiment.niveau, x.id)) return '';
     if (x.niveaus.indexOf(compartiment.niveau) < 0) {
       var r = niveauRang(compartiment.niveau);
       var rangen = x.niveaus.map(niveauRang);
@@ -12099,6 +12192,134 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     return scoreVoor(state, art, tellingenVoor(state)).reden || 'Door de gebruiker toegevoegd';
   }
 
+  // ---------- wettelijke bronnen ----------
+  function wetLinks() { return regels().wetLinks || {}; }
+  // Herkent de wet aan het begin van een ondergrens-deel. Geen treffer: naam zonder link.
+  function wetVan(deel) {
+    var tekst = String(deel || '').trim();
+    var links = wetLinks();
+    var sleutels = Object.keys(links).sort(function (x, y) { return y.length - x.length; });
+    for (var i = 0; i < sleutels.length; i++) {
+      var k = sleutels[i];
+      if (tekst.indexOf(k) === 0 && !/[A-Za-z0-9\u00C0-\u024F]/.test(tekst.charAt(k.length) || ' ')) return { naam: k, url: links[k] };
+    }
+    var m = /^(.*?)(?:\s+(?:art\.|artikel|hoofdstuk|onder)(?=\s|$).*)?$/.exec(tekst);
+    return { naam: (m && m[1] ? m[1] : tekst).trim(), url: '' };
+  }
+  // Een ondergrens kan meer wetten noemen, gescheiden door een puntkomma.
+  function wetBronnen(ondergrens) {
+    return String(ondergrens || '').split(';').map(function (d) { return d.trim(); }).filter(Boolean).map(wetVan).filter(function (w) { return w.naam; });
+  }
+  function wettelijkRegel(e) {
+    if (!e || !e.wettelijk || !e.ondergrens) return '';
+    return 'Wettelijk: ' + e.ondergrens.replace(/\.$/, '') + '. Bron: ' + (e.wetten || wetBronnen(e.ondergrens)).map(function (w) { return w.naam; }).join(', ');
+  }
+  // Bronnen in het sjabloon: herkenning van de bronnen uit de teksten aan de brontekst van een eis.
+  var BRON_HERKENNING = {
+    esb: /\bESB\b/, 'dh-edepot': /Den Haag conceptovereenkomst e-depot/, 'dh-bieb': /Nieuw Haags Bibliotheeksysteem/, gibit: /GIBIT 2025/,
+    arbit: /ARBIT/, avg: /\bAVG\b/, ecsf: /EU Cloud Sovereignty Framework/, cloudbeleid: /cloudbeleid/i,
+    'data-act': /Data Act/, bio: /\bBIO\b/, aw: /Aanbestedingswet/
+  };
+  // Genummerde lijst van alle bronnen die in de getoonde eisen voorkomen: [{ nr, id, label, url }]
+  function bronnenLijst(state, comps) {
+    var uit = [], gezien = {};
+    function voeg(id, label, url) {
+      var sleutel = url || ('id:' + id);
+      if (gezien[sleutel]) return;
+      gezien[sleutel] = true;
+      uit.push({ nr: uit.length + 1, id: id, label: label, url: url || '' });
+    }
+    var bekend = Array.isArray(teksten().bronnen) ? teksten().bronnen : [];
+    var alle = [];
+    (comps || []).forEach(function (c) { eisen(state, c).forEach(function (e) { if (!e.vervallen) alle.push(e); }); });
+    bekend.forEach(function (b) {
+      var re = BRON_HERKENNING[b.id];
+      if (!re) return;
+      var gebruikt = alle.some(function (e) { return re.test(e.bron || '') || re.test(e.ondergrens || ''); });
+      if (gebruikt) voeg(b.id, b.label || b.id, /^https?:\/\//i.test(b.url || '') ? b.url : '');
+    });
+    alle.forEach(function (e) {
+      (e.wetten || []).forEach(function (w) { voeg('wet-' + slug(w.naam), w.naam, w.url); });
+    });
+    return uit;
+  }
+
+  // ---------- aftekenen ----------
+  function aftekeningVan(state, compartiment, id) {
+    var a = state && state.aftekeningen;
+    var n = a && compartiment && a[compartiment.niveau];
+    var x = n && id != null ? n[id] : null;
+    return (x && typeof x === 'object') ? x : null;
+  }
+  function webcrypto() {
+    if (root.crypto && root.crypto.subtle) return root.crypto;
+    if (typeof require === 'function') { try { return require('crypto').webcrypto; } catch (e) { /* geen crypto */ } }
+    return null;
+  }
+  // Eerste 16 hex-tekens van SHA-256.
+  function kenmerkVan(invoer) {
+    var cr = webcrypto();
+    if (!cr) return Promise.reject(new Error('Aftekenen is hier niet mogelijk.'));
+    return cr.subtle.digest('SHA-256', new TextEncoder().encode(String(invoer))).then(function (b) {
+      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 16);
+    });
+  }
+  function aftekenaar(state) {
+    var a = (state && state.aftekenaar) || {};
+    return { naam: String(a.naam || '').trim(), functie: String(a.functie || '').trim() };
+  }
+  // Tekent de opgegeven eisen (of alle) af. Geeft een belofte met het aantal nieuwe aftekeningen.
+  function aftekenen(state, compartiment, ids, nu) {
+    var wie = aftekenaar(state);
+    if (!wie.naam || !wie.functie) return Promise.reject(new Error('Vul naam en functie in.'));
+    var tijdstip = (nu instanceof Date ? nu : new Date()).toISOString();
+    var lijstE = eisen(state, compartiment).filter(function (e) {
+      return !e.vervallen && !e.afgetekend && (!ids || ids.indexOf(e.id) >= 0);
+    });
+    if (!state.aftekeningen || typeof state.aftekeningen !== 'object') state.aftekeningen = {};
+    if (!state.aftekeningen[compartiment.niveau]) state.aftekeningen[compartiment.niveau] = {};
+    return Promise.all(lijstE.map(function (e) {
+      return kenmerkVan([e.id, e.tekst, wie.naam, tijdstip].join('|')).then(function (k) {
+        state.aftekeningen[compartiment.niveau][e.id] = { naam: wie.naam, functie: wie.functie, tijdstip: tijdstip, kenmerk: k, tekst: e.tekst };
+      });
+    })).then(function () { return lijstE.length; });
+  }
+  function aftekeningIntrekken(state, compartiment, id) {
+    var n = state && state.aftekeningen && state.aftekeningen[compartiment.niveau];
+    if (n) delete n[id];
+  }
+  // Kenmerk over het hele document (PvE of motivering): alle actieve eisen, hun tekst en aftekening.
+  var docKenmerken = {};
+  function docInvoer(state, compartiment, soort) {
+    var l = eisen(state, compartiment).filter(function (e) { return !e.vervallen; });
+    var af = l.filter(function (e) { return e.afgetekend; });
+    if (!af.length) return null;
+    var laatste = af.slice().sort(function (p, q) { return p.afgetekend.tijdstip < q.afgetekend.tijdstip ? 1 : -1; })[0].afgetekend;
+    return {
+      laatste: laatste,
+      sleutel: [soort, compartiment.niveau, laatste.naam, laatste.functie, laatste.tijdstip].concat(l.map(function (e) {
+        return e.id + ':' + e.tekst + ':' + (e.afgetekend ? e.afgetekend.kenmerk : '');
+      })).join('|')
+    };
+  }
+  function documentKenmerk(state, compartiment, soort) {
+    zetKeuze(state);
+    var inv = docInvoer(state, compartiment, soort);
+    if (!inv) return Promise.resolve('');
+    return kenmerkVan(inv.sleutel).then(function (k) { docKenmerken[inv.sleutel] = k; return k; });
+  }
+  function aftekenRegel(a) {
+    return 'Afgetekend door ' + a.naam + ', ' + a.functie + ', ' + datumNl(new Date(a.tijdstip)) + ' · kenmerk ' + a.kenmerk;
+  }
+  function ondertekening(state, compartiment, soort) {
+    var inv = docInvoer(state, compartiment, soort);
+    if (!inv) return '';
+    var k = docKenmerken[inv.sleutel];
+    var a = inv.laatste;
+    return '<h2>Ondertekening</h2>\n<p>' + esc('Naam: ' + a.naam) + '</p>\n<p>' + esc('Functie: ' + a.functie) + '</p>\n<p>' +
+      esc('Datum: ' + datumNl(new Date(a.tijdstip))) + '</p>' + (k ? '\n<p>' + esc('Kenmerk: ' + k) + '</p>' : '');
+  }
+
   function eisen(state, compartiment) {
     if (!compartiment || compartiment.niveau === 'uitzoeken') return [];
     zetKeuze(state);
@@ -12126,6 +12347,15 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
           bron: vul(a.bron, ctx), aangepast: false, wettelijk: a.wettelijk === true,
           ondergrens: a.wettelijk === true ? vul(a.ondergrens || '', ctx) : ''
         };
+        if (eis.wettelijk) eis.wetten = wetBronnen(eis.ondergrens);
+        var opg = opgenomenVan(compartiment.niveau, id);
+        var basisReden = opg ? afvalReden(a, compartiment, compartiment.soorten || [], true) : '';
+        if (opg && basisReden) {
+          eis.opgenomen = true;
+          eis.opgenomenMotivering = typeof opg.motivering === 'string' ? opg.motivering : '';
+          eis.motivering.feiten = [eis.motivering.feiten, 'Deze eis viel weg. Reden: ' + basisReden.replace(/\.$/, '') + '. De gebruiker heeft hem toch opgenomen.' +
+            (eis.opgenomenMotivering ? ' Motivering: ' + eis.opgenomenMotivering.replace(/\.$/, '') + '.' : '')].filter(Boolean).join(' ');
+        }
         if (huidigeToegevoegd.indexOf(id) >= 0 && (a.niveaus || []).indexOf(compartiment.niveau) < 0) {
           eis.toegevoegd = true;
           var rd = voorstelReden(state, id);
@@ -12145,6 +12375,10 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
           if (typeof aa.motivering === 'string' && aa.motivering.trim()) { eis.motiveringVrij = aa.motivering; eis.aangepast = true; }
           if (aa.vervallen && !eis.wettelijk) { eis.vervallen = true; eis.aangepast = true; }
           if (typeof aa.onderbouwing === 'string' && aa.onderbouwing.trim()) eis.onderbouwing = aa.onderbouwing.trim();
+        }
+        var aft = aftekeningVan(state, compartiment, id);
+        if (aft && aft.tekst === eis.tekst && !eis.vervallen) {
+          eis.afgetekend = { naam: aft.naam, functie: aft.functie, tijdstip: aft.tijdstip, kenmerk: aft.kenmerk };
         }
         if (!eis.vervallen) { nr++; eis.nr = 'E-' + (nr < 10 ? '0' : '') + nr; }
         uit.push(eis);
@@ -12210,7 +12444,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         g.items.forEach(function (e) {
           h.push('<p><strong>' + esc(e.nr) + ' ' + esc(e.titel) + '</strong></p>');
           h.push(regelsHtml(e.tekst, ctx));
-          if (e.ondergrens) h.push('<p>' + esc('Ondergrens: ' + e.ondergrens) + '</p>');
+          if (e.ondergrens) h.push('<p>' + esc(wettelijkRegel(e)) + '</p>');
+          if (e.afgetekend) h.push('<p>' + esc(aftekenRegel(e.afgetekend)) + '</p>');
         });
       });
     }
@@ -12226,6 +12461,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     h.push(maatregelenAlinea(compartiment, ctx));
     h.push(afgevallenHtml(state, compartiment, ctx, 'h2'));
     h.push(svbHtml(state, compartiment, ctx, 'h2'));
+    h.push(ondertekening(state, compartiment, 'pve'));
     h.push('<h2>Bijlage A: Gegevens in dit contract</h2>');
     h.push(p('B staat voor beschikbaarheid, I voor integriteit en V voor vertrouwelijkheid.', ctx));
     h.push(gegevensBijlage(state, compartiment, ctx));
@@ -12247,7 +12483,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       h.push('<h3>' + esc(e.vervallen ? 'Vervallen' : e.nr) + ' ' + esc(e.titel) + (e.wettelijk ? ' (wettelijk)' : '') + '</h3>');
       h.push('<h4>Eis</h4>');
       h.push(e.vervallen ? '<p>Deze eis is door de jurist laten vervallen.</p>' : regelsHtml(e.tekst, ctx));
-      if (e.ondergrens) h.push('<p>' + esc('Ondergrens: ' + e.ondergrens) + '</p>');
+      if (e.ondergrens) h.push('<p>' + esc(wettelijkRegel(e)) + '</p>');
       if (e.motiveringVrij) {
         h.push('<h4>Motivering (aangepast door de jurist)</h4>');
         h.push(regelsHtml(e.motiveringVrij, ctx));
@@ -12259,9 +12495,11 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       }
       if (e.onderbouwing) h.push('<h4>Onderbouwing van de afwijking</h4>\n' + regelsHtml(e.onderbouwing, ctx));
       h.push('<p>Aangepast door de jurist: ' + (e.aangepast ? 'ja' : 'nee') + '</p>');
+      if (e.afgetekend) h.push('<p>' + esc(aftekenRegel(e.afgetekend)) + '</p>');
     });
     h.push(afgevallenHtml(state, compartiment, ctx, 'h2'));
     h.push(svbHtml(state, compartiment, ctx, 'h2'));
+    h.push(ondertekening(state, compartiment, 'motivering'));
     h.push(voet());
     return h.join('\n');
   }
@@ -12539,7 +12777,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
           g.items.forEach(function (e) {
             h.push('<p><strong>' + esc(e.nr) + ' ' + esc(e.titel) + '</strong></p>');
             h.push(regelsHtml(e.tekst, cx));
-            if (e.ondergrens) h.push('<p>' + esc('Ondergrens: ' + e.ondergrens) + '</p>');
+            if (e.ondergrens) h.push('<p>' + esc(wettelijkRegel(e)) + '</p>');
           });
         });
       });
@@ -12628,14 +12866,22 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   function download(state, compartiment) { return bewaar(maak(state, compartiment)); }
   function downloadVerantwoording(state) { return bewaar(verantwoording(state)); }
   function downloadTender(state) { return bewaar(tender(state)); }
-  function downloadPve(state, compartiment) { return bewaar(pve(state, compartiment)); }
-  function downloadMotivering(state, compartiment) { return bewaar(motivering(state, compartiment)); }
+  // Eerst het kenmerk over het hele document berekenen (asynchroon), daarna bewaren.
+  function downloadPve(state, compartiment) {
+    return documentKenmerk(state, compartiment, 'pve').then(function () { return bewaar(pve(state, compartiment)); });
+  }
+  function downloadMotivering(state, compartiment) {
+    return documentKenmerk(state, compartiment, 'motivering').then(function () { return bewaar(motivering(state, compartiment)); });
+  }
 
   CS.sjabloon = {
     maak: maak, download: download, verantwoording: verantwoording, downloadVerantwoording: downloadVerantwoording,
     eisen: eisen, pve: pve, motivering: motivering, downloadPve: downloadPve, downloadMotivering: downloadMotivering,
     afgevallen: afgevallen, voorstellen: voorstellen, voorstelReden: voorstelReden, svbOverzicht: svbOverzicht, tender: tender, downloadTender: downloadTender, compartimenten: compartimenten, buitenKolommen: buitenKolommen,
     splitsAdvies: splitsAdvies, adviesVoor: adviesVoor, kiesSplits: kiesSplits, splitsTekst: splitsTekst,
+    wetVan: wetVan, wetBronnen: wetBronnen, wettelijkRegel: wettelijkRegel, bronnen: bronnenLijst,
+    opnemen: opnemen, weghalen: weghalen, aftekenen: aftekenen, aftekeningIntrekken: aftekeningIntrekken, aftekenRegel: aftekenRegel,
+    kenmerkVan: kenmerkVan, documentKenmerk: documentKenmerk,
     motiveringTekst: motiveringTekst, slug: slug, datumNl: datumNl
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -14870,7 +15116,9 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       gegevensBevestigd: false,
       groepen: {},
       verplaatsingen: {},
-      aanpassingen: {}
+      aanpassingen: {},
+      aftekenaar: { naam: '', functie: '' },
+      aftekeningen: {}
     };
   };
 
@@ -15511,7 +15759,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     state.bestand = null;
     state.gekozenItems = [];
     state.plakTekst = (c.kolommen || []).join('\n');
-    state.groepen = {}; state.verplaatsingen = {}; state.aanpassingen = {};
+    state.groepen = {}; state.verplaatsingen = {}; state.aanpassingen = {}; state.aftekeningen = {};
     ui.modus = 'plak'; ui.zoek = '';
     bouwKolommen(state);
     state.gegevensBevestigd = false;
@@ -16949,6 +17197,12 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     return m ? m[3] + '-' + m[2] + '-' + m[1] : (d || '');
   }
 
+  var MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+  function datumLang(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || '');
+    return m ? parseInt(m[3], 10) + ' ' + MAANDEN[parseInt(m[2], 10) - 1] + ' ' + m[1] : String(d || '');
+  }
+
   // ---------- items ----------
   function soorten() {
     var l = (CS.regels && CS.regels.gegevenssoorten) || [];
@@ -17078,7 +17332,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     exporteer: function (org, opties) {
       var d = lees(org), naam = opties && opties.naam ? norm(opties.naam) : null, ronde = opties && opties.ronde;
       var l = d.beoordelingen.filter(function (b) { return (!naam || norm(b.naam) === naam) && (!ronde || b.ronde === ronde); });
-      return JSON.stringify({ soort: 'cs-beoordelingen', versie: 1, organisatie: org, ronde: d.ronde, beoordelingen: l }, null, 2);
+      return JSON.stringify({ soort: 'cs-beoordelingen', versie: 1, organisatie: org, ronde: d.ronde, vastgesteld: d.vastgesteld, beoordelingen: l }, null, 2);
     },
     importeer: function (tekst) {
       var p;
@@ -17094,6 +17348,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         nieuw++;
       });
       if (p.ronde === 2 && d.ronde < 2) d.ronde = 2;
+      if (!d.vastgesteld && p.vastgesteld && typeof p.vastgesteld === 'object' && p.vastgesteld.soorten) d.vastgesteld = p.vastgesteld;
       schrijf(p.organisatie, d);
       return { ok: true, organisatie: p.organisatie, toegevoegd: nieuw };
     },
@@ -17136,7 +17391,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       return s.items.filter(function (x) { return x.inRonde2; });
     },
 
-    stelVast: function (org, door) {
+    stelVast: function (org, door, team) {
       var d = lees(org), s = consensus.stand(org);
       if (s.teWeinig || !s.items.length) return null;
       var soortenUit = {}, krit = {}, redenen = {};
@@ -17148,8 +17403,13 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         }
         if (x.eindregel) redenen[x.id] = x.reden;
       });
+      var namen = [], gezien = {};
+      d.beoordelingen.forEach(function (b) {
+        var nm = String(b.naam || '').trim();
+        if (nm && !gezien[norm(nm)]) { gezien[norm(nm)] = true; namen.push(nm); }
+      });
       d.vastgesteld = {
-        organisatie: org, datum: vandaag(), door: String(door || '').trim(), aantal: s.n, overeenstemming: s.overeenstemming,
+        organisatie: org, datum: vandaag(), door: String(door || '').trim(), namen: namen, team: String(team || '').trim(), aantal: s.n, overeenstemming: s.overeenstemming,
         soorten: soortenUit, kritikaliteit: krit, redenen: redenen
       };
       schrijf(org, d);
@@ -17158,6 +17418,13 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     vastgesteld: function (org) {
       if (!String(org || '').trim()) return null;
       return lees(org).vastgesteld;
+    },
+    datumLang: datumLang,
+    // Wie heeft vastgesteld: de teamnaam, anders de namen van de beoordelaars gescheiden door komma's.
+    vastgesteldDoor: function (v) {
+      if (!v) return '';
+      if (v.team) return v.team;
+      return (Array.isArray(v.namen) && v.namen.length ? v.namen : (v.door ? [v.door] : [])).join(', ');
     },
     exporteerVastgesteld: function (org) {
       var v = consensus.vastgesteld(org);
@@ -17179,7 +17446,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   var esc = CS.esc || function (s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   };
-  var ui = { org: null, naam: '', rol: '', antw: {}, ingeleverd: false, beheer: false, fouten: [], bericht: '', focus: '' };
+  var ui = { team: '', org: null, naam: '', rol: '', antw: {}, ingeleverd: false, beheer: false, fouten: [], bericht: '', focus: '' };
   var ROLLEN = ['Jurist', 'CISO', 'Privacy-officer', 'Proceseigenaar', 'Inkoper', 'Anders'];
   var UITLEG = {
     B: 'B is beschikbaarheid. 1 betekent dat u uitval nauwelijks merkt. 5 betekent dat uitval direct mensen of de samenleving raakt.',
@@ -17325,7 +17592,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var s = CS.consensus.stand(org), v = CS.consensus.vastgesteld(org), h = '';
     if (!v) {
       if (s.teWeinig) h += '<p>Vaststellen kan pas als elk onderdeel genoeg beoordelingen heeft. Er missen er nog ' + s.teWeinig + '.</p>';
-      else h += '<div class="knoppenrij"><button type="button" class="knop knop--primair" data-onb-actie="vaststellen">Stel de indeling vast</button></div>';
+      else h += '<div class="veld"><label class="veld__label" for="onb-team">Naam van het team</label><input class="invoer" type="text" id="onb-team" autocomplete="off" value="' + esc(ui.team) + '"></div><div class="knoppenrij"><button type="button" class="knop knop--primair" data-onb-actie="vaststellen">Stel de indeling vast</button></div>';
       return h;
     }
     var C = CS.consensus.schalen, soorten = (CS.regels.gegevenssoorten || []).filter(function (x) { return v.soorten[x.id]; });
@@ -17400,6 +17667,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         teken();
       }
       el.addEventListener('input', function (e) {
+        if (e.target && e.target.id === 'onb-team') ui.team = e.target.value;
         if (e.target && e.target.id === 'onb-naam') ui.naam = e.target.value;
       });
       el.addEventListener('change', function (e) {
@@ -17436,7 +17704,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         else if (a === 'download-mijn') download('beoordeling-' + bestandsnaam(org) + '-' + bestandsnaam(ui.naam) + '.json', CS.consensus.exporteer(org, { naam: ui.naam }));
         else if (a === 'beheer') { ui.beheer = true; teken(); }
         else if (a === 'ronde2') { CS.consensus.volgendeRonde(org); ui.antw = {}; ui.ingeleverd = false; ui.bericht = ''; ui.focus = '#onb-naam'; teken(); }
-        else if (a === 'vaststellen') { CS.consensus.stelVast(org, ui.naam); teken(); var d = el.querySelector('#onb-deel3'); if (d) d.scrollIntoView && d.scrollIntoView({ block: 'nearest' }); }
+        else if (a === 'vaststellen') { CS.consensus.stelVast(org, ui.naam, ui.team); teken(); var d = el.querySelector('#onb-deel3'); if (d) d.scrollIntoView && d.scrollIntoView({ block: 'nearest' }); }
         else if (a === 'download-vast') download('indeling-' + bestandsnaam(org) + '.json', CS.consensus.exporteerVastgesteld(org));
       });
     },
@@ -17649,7 +17917,24 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
 
   function zorgKrit(state) {
     state.aankoop = state.aankoop || {};
-    if (!state.aankoop.kritikaliteit || state.aankoop.kritikaliteit === 'onbekend') { state.aankoop.kritikaliteit = 'kern'; }
+    if (!state.aankoop.kritikaliteit || state.aankoop.kritikaliteit === 'onbekend') {
+      var sk = null;
+      try { sk = CS.indeling.standaardKritikaliteit(state); } catch (e) { sk = null; }
+      state.aankoop.kritikaliteit = sk && sk !== 'onbekend' ? sk : 'kern';
+      state.aankoop.kritAangepast = false;
+    }
+  }
+  function vastgesteldVan(state) {
+    var o = ((state || {}).aankoop || {}).organisatie, v = null;
+    try { v = o && CS.consensus ? CS.consensus.vastgesteld(o) : null; } catch (e) { v = null; }
+    return v && v.soorten ? v : null;
+  }
+  function standaardBiv(id) { try { return CS.indeling.bivVoorstel(id); } catch (e) { return {}; } }
+  function wijktAf(g, sd) { return !!g && (g.b !== sd.b || g.i !== sd.i || g.v !== sd.v); }
+  function kritWijktAf(state) {
+    var sk = null;
+    try { sk = CS.indeling.standaardKritikaliteit(state); } catch (e) { sk = null; }
+    return !!sk && sk !== 'onbekend' && (state.aankoop || {}).kritikaliteit !== sk;
   }
 
   function kolomRij(state, e, berekendNiveau) {
@@ -17773,11 +18058,17 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   function uitgangspuntenHtml(state) {
     var krit = (state.aankoop || {}).kritikaliteit;
     var h = '<details class="uitklap" id="uitgangspunten"' + (uitgangspuntenOpen ? ' open' : '') + '><summary>Uitgangspunten aanpassen</summary>';
+    var vast = vastgesteldVan(state), afw = false;
+    if (vast) {
+      h += '<p id="uitgangspunten-kop">' + esc('Dit zijn de standaardinstellingen van ' + vast.organisatie + '. Vastgesteld op ' + CS.consensus.datumLang(vast.datum) + ' door ' + CS.consensus.vastgesteldDoor(vast) + '.') + '</p>';
+    } else {
+      h += '<p><button type="button" class="knop knop--link" data-ga="onboarding">Onboarding starten</button></p>';
+    }
     h += '<p>' + esc('Het proces staat standaard op "Kern", omdat dit niet uit de gegevens is af te leiden. B, I en V volgen automatisch uit het soort gegevens. Het zijn voorbeeldwaarden die u hier kunt aanpassen.') + '</p>';
     h += '<fieldset class="keuzegroep" id="uitgangspunt-kritikaliteit"><legend class="keuzegroep__legenda">Hoe belangrijk is het proces?</legend>';
     lijstVan(regels().kritikaliteit).filter(function (k) { return k.id !== 'onbekend'; }).forEach(function (k) {
       h += '<label class="radio"><input type="radio" id="krit-' + esc(k.id) + '" name="uitgangspunt-kritikaliteit" value="' + esc(k.id) + '" data-krit="1"' +
-        (krit === k.id ? ' checked' : '') + '><span class="radio__tekst"><span>' + esc(k.label) + '</span>' +
+        (krit === k.id ? ' checked' : '') + '><span class="radio__tekst"><span>' + esc(k.label + (vast && krit === k.id && kritWijktAf(state) ? ' (aangepast)' : '')) + '</span>' +
         (k.uitleg ? '<span class="radio__uitleg">' + esc(k.uitleg) + '</span>' : '') + '</span></label>';
     });
     h += '</fieldset>';
@@ -17787,8 +18078,14 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         soorten.map(function (x) {
           var g = (state.groepen || {})[x] || {};
           var sd = lijstVan(regels().gegevenssoorten).filter(function (q) { return q.id === x; })[0];
-          return '<tr><td>' + esc(sd ? sd.label : x) + '</td><td>' + esc(g.b == null ? '' : g.b) + '</td><td>' + esc(g.i == null ? '' : g.i) + '</td><td>' + esc(g.v || '') + '</td></tr>';
+          var st = vast ? standaardBiv(x) : {};
+          function cel(w, sw) { return '<td>' + esc(w) + (vast && w !== sw ? ' (aangepast)' : '') + '</td>'; }
+          if (vast && wijktAf(g, st)) { afw = true; }
+          return '<tr><td>' + esc(sd ? sd.label : x) + '</td>' + cel(g.b == null ? '' : g.b, st.b == null ? '' : st.b) + cel(g.i == null ? '' : g.i, st.i == null ? '' : st.i) + cel(g.v || '', st.v || '') + '</tr>';
         }).join('') + '</tbody></table></div>';
+    }
+    if (vast && (afw || kritWijktAf(state))) {
+      h += '<p><button type="button" class="knop knop--secundair" data-actie="standaard">Terug naar standaard</button></p>';
     }
     return h + '</details>';
   }
@@ -17877,6 +18174,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         }
         if (sel && sel.getAttribute && sel.getAttribute('data-krit')) {
           state.aankoop.kritikaliteit = sel.value;
+          state.aankoop.kritAangepast = true;
           zorgSplits(state, true);
           uitgangspuntenOpen = true;
           gaVerder();
@@ -17953,6 +18251,23 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
           try { vs = CS.indeling.bivVoorstel(sd); } catch (e) { vs = null; }
           if (!vs) { vs = soortInfo(sd).biv || { b: null, i: null, v: 'onbekend' }; }
           state.groepen[sd] = { b: vs.b == null ? null : vs.b, i: vs.i == null ? null : vs.i, v: vs.v || 'onbekend', aangepast: false };
+          uitgangspuntenOpen = true;
+          gaVerder();
+          return;
+        }
+        var std = dichtstbij(t, '[data-actie="standaard"]', el);
+        if (std) {
+          ev.preventDefault();
+          Object.keys(state.groepen || {}).forEach(function (sid) {
+            var q = standaardBiv(sid);
+            state.groepen[sid] = { b: q.b == null ? null : q.b, i: q.i == null ? null : q.i, v: q.v || 'onbekend', aangepast: false };
+            if (q.vastgesteld) { state.groepen[sid].vastgesteld = true; }
+          });
+          var sk = null;
+          try { sk = CS.indeling.standaardKritikaliteit(state); } catch (e) { sk = null; }
+          state.aankoop.kritikaliteit = sk && sk !== 'onbekend' ? sk : 'kern';
+          state.aankoop.kritAangepast = false;
+          zorgSplits(state, true);
           uitgangspuntenOpen = true;
           gaVerder();
           return;
@@ -18046,7 +18361,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var lijstE = (CS.sjabloon && typeof CS.sjabloon.eisen === 'function') ? CS.sjabloon.eisen(state, c) : [];
     if (lijstE.length) {
       var wetN = lijstE.filter(function (e) { return e.wettelijk; }).length;
-      h += '<details class="uitklap eisen"><summary>Eisen en motivering (' + lijstE.length + ')</summary><ul class="eisen__lijst">' +
+      h += '<details class="uitklap eisen"><summary>Eisen en motivering (' + lijstE.length + ')</summary>' + aftekenaarHtml(state, id) + '<ul class="eisen__lijst">' +
         lijstE.map(function (e, i) {
           var kop = '';
           if (wetN && i === 0) { kop = groepKop('Wettelijke ondergrens', 'Deze eisen volgen uit de wet en kunnen niet vervallen.'); }
@@ -18058,7 +18373,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var uit = (CS.sjabloon && CS.sjabloon.afgevallen) ? CS.sjabloon.afgevallen(state, c) : [];
     if (uit.length) {
       h += '<details class="uitklap weggevallen"><summary>Weggevallen eisen (' + uit.length + ')</summary>' +
-        '<p>Deze eisen passen niet bij dit niveau of bij wat u inkoopt. Bij elke eis staat waarom.</p>' + redenLijst(uit) + '</details>';
+        '<p>Deze eisen passen niet bij dit niveau of bij wat u inkoopt. Bij elke eis staat waarom.</p>' + weggevallenLijst(c, uit) + '</details>';
     }
     var sv = (CS.sjabloon && CS.sjabloon.svbOverzicht) ? CS.sjabloon.svbOverzicht(state, c) : null;
     if (sv && sv.totaal) {
@@ -18096,9 +18411,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var id = niveauId(c.niveau) || c.niveau;
     var uid = 'eis-' + id + '-' + i;
     var m = e.motivering || {};
-    var h = '<li class="eis' + (e.vervallen ? ' eis--vervallen' : '') + '" data-niveau="' + esc(id) + '" data-eis="' + esc(e.id) + '" data-index="' + i + '">';
+    var h = '<li class="eis' + (e.vervallen ? ' eis--vervallen' : '') + (bewerk ? ' eis--bewerk' : '') + '" data-niveau="' + esc(id) + '" data-eis="' + esc(e.id) + '" data-index="' + i + '">';
     h += '<h4 class="eis__kop">' + esc(e.vervallen ? 'Vervallen' : e.nr) + ' ' + esc(e.titel) +
-      (e.wettelijk ? ' <span class="label label--neutraal">Wettelijk</span>' : '') +
       (e.aangepast ? ' <span class="label label--neutraal">Aangepast</span>' : '') +
       (e.geleerd ? ' <span class="label label--neutraal">Geleerd</span>' : '') + '</h4>';
     if (bewerk) {
@@ -18114,7 +18428,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         '<label class="radio"><input type="radio" name="' + uid + '-reden" value="tender"><span class="radio__tekst"><span>Alleen voor deze tender of organisatie</span></span></label>' +
         '<p class="eis__fout" role="alert" hidden></p></fieldset>' +
         '<div class="knoppenrij print-verberg"><button type="button" class="knop knop--primair knop--klein" data-eisactie="opslaan">Opslaan</button>' +
-        '<button type="button" class="knop knop--secundair knop--klein" data-eisactie="terug">Terug naar voorstel</button></div>';
+        '<button type="button" class="knop knop--secundair knop--klein" data-eisactie="annuleer">Annuleren</button>' +
+        (e.aangepast || e.geleerd ? '<button type="button" class="knop knop--link knop--klein" data-eisactie="terug">Terug naar voorstel</button>' : '') + '</div>';
     } else {
       h += '<div class="eis__tekst-weergave">' + (e.vervallen ? '<p><em>Deze eis is laten vervallen.</em></p>' : alineas(e.tekst)) + '</div>' +
         '<p class="eis__label">Motivering</p>';
@@ -18123,13 +18438,53 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         h += '<p><strong>Grondslag:</strong> ' + esc(m.grondslag) + '</p><p><strong>Feiten:</strong> ' + esc(m.feiten) + '</p>' +
           '<p><strong>Overweging:</strong> ' + esc(m.overweging) + '</p><p><strong>Conclusie:</strong> ' + esc(m.conclusie) + '</p>';
       }
-      if (e.ondergrens) { h += '<p class="eis__ondergrens"><strong>Ondergrens:</strong> ' + esc(e.ondergrens) + '</p>'; }
+      if (e.ondergrens) { h += wettelijkHtml(e); }
       if (e.onderbouwing) { h += '<p class="eis__onderbouwing-weergave"><strong>Onderbouwing van de afwijking:</strong> ' + esc(e.onderbouwing) + '</p>'; }
       if (e.bron) { h += '<p class="eis__bron"><small>Bron: ' + esc(e.bron) + '</small></p>'; }
-      h += '<div class="print-verberg"><button type="button" class="knop knop--secundair knop--klein" data-eisactie="wijzig">Wijzig<span class="verborgen"> ' + esc(e.titel) + '</span></button>' +
+      if (e.opgenomen) {
+        h += '<div class="veld print-verberg"><label for="' + uid + '-om">Motivering (optioneel)</label><textarea id="' + uid + '-om" class="eis__opg-motivering" rows="3">' + esc(e.opgenomenMotivering || '') + '</textarea></div>' +
+          '<p class="eis__opg-tekst print-only">' + esc(e.opgenomenMotivering || '') + '</p>';
+      }
+      if (!e.vervallen) { h += aftekenHtml(e, uid); }
+      h += '<div class="print-verberg"><button type="button" class="knop knop--secundair knop--klein knop--wijzig" data-eisactie="wijzig">' + PEN + 'Wijzig<span class="verborgen"> ' + esc(e.titel) + '</span></button>' +
+        (e.opgenomen ? ' <button type="button" class="knop knop--link knop--klein" data-eisactie="weghalen">Weer weghalen<span class="verborgen"> ' + esc(e.titel) + '</span></button>' : '') +
         (e.geleerd ? ' <button type="button" class="knop knop--link knop--klein" data-eisactie="origineel">Terug naar origineel</button>' : '') + '</div>';
     }
     return h + '</li>';
+  }
+  var PEN = '<svg class="pen" aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 16 16"><path fill="currentColor" d="M11.9 1.3a1.5 1.5 0 0 1 2.1 0l.7.7a1.5 1.5 0 0 1 0 2.1l-8.6 8.6-3.4.9a.5.5 0 0 1-.6-.6l.9-3.4zM3.8 10.6l-.5 1.8 1.8-.5 7.7-7.7-1.3-1.3z"/></svg> ';
+  function wettelijkHtml(e) {
+    var w = e.wetten && e.wetten.length ? e.wetten : [];
+    var bron = w.length ? w.map(function (x) { return '<a href="#bronnen" class="bronlink">' + esc(x.naam) + '</a>'; }).join(', ') : '';
+    return '<p class="eis__wettelijk">Wettelijk: ' + esc(String(e.ondergrens).replace(/\.$/, '')) + '.' + (bron ? ' Bron: ' + bron : '') + '</p>';
+  }
+  function aftekenHtml(e, uid) {
+    var a = e.afgetekend;
+    return '<div class="eis__aftekenen print-verberg"><label class="eis__afvink"><input type="checkbox" class="eis__afgetekend"' + (a ? ' checked' : '') + '> Afgetekend<span class="verborgen"> ' + esc(e.titel) + '</span></label></div>' +
+      (a ? '<p class="eis__aftekening">' + esc(CS.sjabloon.aftekenRegel(a)) + '</p>' : '');
+  }
+  function aftekenaarHtml(state, id) {
+    var w = state.aftekenaar || {};
+    return '<div class="aftekenaar print-verberg"><div class="veld"><label for="afn-' + id + '">Naam</label><input type="text" id="afn-' + id + '" class="invoer aftekenaar__naam" value="' + esc(w.naam || '') + '" autocomplete="name"></div>' +
+      '<div class="veld"><label for="aff-' + id + '">Functie</label><input type="text" id="aff-' + id + '" class="invoer aftekenaar__functie" value="' + esc(w.functie || '') + '" autocomplete="organization-title"></div>' +
+      '<div class="knoppenrij"><button type="button" class="knop knop--secundair knop--klein" data-eisactie="alles-aftekenen">Alles aftekenen</button></div>' +
+      '<p class="eis__fout aftekenaar__fout" role="alert" hidden></p></div>';
+  }
+  function weggevallenLijst(c, uit) {
+    var id = niveauId(c.niveau) || c.niveau;
+    return '<ul class="lijst weggevallen__lijst">' + uit.map(function (x, i) {
+      var uid = 'weg-' + id + '-' + i;
+      return '<li data-niveau="' + esc(id) + '" data-eis="' + esc(x.id) + '"><strong>' + esc(x.titel) + '</strong>: ' + esc(x.reden) +
+        '<div class="veld print-verberg"><label for="' + uid + '">Motivering (optioneel)</label><textarea id="' + uid + '" class="weg__motivering" rows="2"></textarea></div>' +
+        '<button type="button" class="knop knop--secundair knop--klein print-verberg" data-weg="opnemen">Toch opnemen<span class="verborgen"> ' + esc(x.titel) + '</span></button></li>';
+    }).join('') + '</ul>';
+  }
+  function bronnenHtml(lijst) {
+    if (!lijst.length) { return ''; }
+    return '<section id="bronnen" class="bronnen" tabindex="-1"><h2 class="tussenkop">Bronnen</h2><ol class="lijst bronnen__lijst">' + lijst.map(function (b) {
+      var link = /^https?:\/\//i.test(b.url) ? '<a href="' + esc(b.url) + '" target="_blank" rel="noopener">' + esc(b.label) + '</a>' : esc(b.label);
+      return '<li id="bron-' + esc(b.id) + '">' + link + '</li>';
+    }).join('') + '</ol></section>';
   }
   function alineas(tekst) {
     return String(tekst || '').split(/\n+/).filter(Boolean).map(function (r) { return '<p>' + esc(r) + '</p>'; }).join('');
@@ -18207,9 +18562,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         '<button type="button" class="knop knop--link" data-actie="opnieuw">Opnieuw beginnen</button></div>';
       var disc = (CS.sjabloonTeksten && CS.sjabloonTeksten.disclaimer) || DISCLAIMER;
       h += '<div class="melding melding--waarschuwing"><p>' + esc(disc) + '</p></div>';
-      var bronnen = lijstVan(regels().bronnen).concat(lijstVan(CS.sjabloonTeksten && CS.sjabloonTeksten.bronnen));
-      if (bronnen.length) {
-        h += '<details class="uitklap"><summary>Bronnen</summary><ul class="lijst">' + bronnen.map(bronItem).join('') + '</ul></details>';
+      if (n && aanwezig && typeof CS.sjabloon.bronnen === 'function') {
+        try { h += bronnenHtml(CS.sjabloon.bronnen(state, contracten)); } catch (eb) { /* defensief */ }
       }
       return h;
     },
@@ -18269,6 +18623,12 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
             state.aanpassingen[sleutel][eid] = a;
           } else if (state.aanpassingen[sleutel]) { delete state.aanpassingen[sleutel][eid]; }
           app.bewaar();
+        } else if (actie === 'annuleer') {
+          /* geen wijziging: alleen de weergave herstellen */
+        } else if (actie === 'weghalen') {
+          CS.sjabloon.weghalen(state, c, eid);
+          app.bewaar(); app.herteken();
+          return;
         } else if (actie === 'terug') {
           if (state.aanpassingen[sleutel]) { delete state.aanpassingen[sleutel][eid]; }
           app.bewaar();
@@ -18290,8 +18650,86 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         var focus = nieuw.querySelector(actie === 'wijzig' ? 'textarea' : '[data-eisactie]');
         if (focus && focus.focus) { focus.focus(); }
       }
+      function aftekenFout(kaart, tekst) {
+        var f = kaart && kaart.querySelector('.aftekenaar__fout');
+        if (f) { f.textContent = tekst; f.hidden = !tekst; }
+      }
+      function leesAftekenaar(kaart) {
+        var n = kaart.querySelector('.aftekenaar__naam'), f = kaart.querySelector('.aftekenaar__functie');
+        state.aftekenaar = { naam: n ? n.value.trim() : '', functie: f ? f.value.trim() : '' };
+        app.bewaar();
+        Array.prototype.forEach.call(el.querySelectorAll('.aftekenaar__naam'), function (x) { if (x !== n) { x.value = state.aftekenaar.naam; } });
+        Array.prototype.forEach.call(el.querySelectorAll('.aftekenaar__functie'), function (x) { if (x !== f) { x.value = state.aftekenaar.functie; } });
+      }
+      // Tekent af (alle eisen van de kaart, of een lijst) en tekent de rijen opnieuw.
+      function tekenAf(kaart, c, ids) {
+        leesAftekenaar(kaart);
+        if (!state.aftekenaar.naam || !state.aftekenaar.functie) { aftekenFout(kaart, 'Vul eerst uw naam en functie in.'); return Promise.resolve(false); }
+        aftekenFout(kaart, '');
+        return CS.sjabloon.aftekenen(state, c, ids).then(function () { app.bewaar(); verversKaart(kaart, c); return true; });
+      }
+      function verversKaart(kaart, c) {
+        var lijstE = CS.sjabloon.eisen(state, c);
+        Array.prototype.forEach.call(kaart.querySelectorAll('li.eis'), function (li) {
+          var eid = li.getAttribute('data-eis');
+          if (li.classList.contains('eis--bewerk')) { return; }
+          for (var i = 0; i < lijstE.length; i++) {
+            if (lijstE[i].id === eid) {
+              var tmp = document.createElement('ul');
+              tmp.innerHTML = eisRij(state, c, lijstE[i], i, false);
+              li.parentNode.replaceChild(tmp.firstChild, li);
+            }
+          }
+        });
+      }
+      bind(el, 'resultaat', 'change', function (ev) {
+        var t = ev.target;
+        var kaart = dichtstbij(t, 'details.eisen', el);
+        if (t.matches && t.matches('.aftekenaar__naam, .aftekenaar__functie') && kaart) { leesAftekenaar(kaart); return; }
+        var li = dichtstbij(t, 'li.eis', el);
+        var c = li ? vindComp(li.getAttribute('data-niveau')) : null;
+        if (!li || !c) { return; }
+        var eid = li.getAttribute('data-eis');
+        if (t.matches('.eis__afgetekend')) {
+          if (t.checked) {
+            tekenAf(kaart, c, [eid]).then(function (ok) { if (!ok) { t.checked = false; } }).catch(function (err) { t.checked = false; aftekenFout(kaart, err.message); });
+          } else {
+            CS.sjabloon.aftekeningIntrekken(state, c, eid); app.bewaar(); verversKaart(kaart, c);
+          }
+        } else if (t.matches('.eis__opg-motivering')) {
+          CS.sjabloon.opnemen(state, c, eid, t.value); app.bewaar();
+        }
+      });
       bind(el, 'resultaat', 'click', function (ev) {
         var t = ev.target;
+        var bl = dichtstbij(t, 'a[href="#bronnen"]', el);
+        if (bl) {
+          ev.preventDefault();
+          var doel = el.querySelector('#bronnen');
+          if (doel) { doel.scrollIntoView(); try { doel.focus({ preventScroll: true }); } catch (e0) { /* focus */ } }
+          return;
+        }
+        var wk = dichtstbij(t, '[data-weg]', el);
+        if (wk) {
+          ev.preventDefault();
+          var wli = dichtstbij(wk, 'li', el);
+          var wc = wli ? vindComp(wli.getAttribute('data-niveau')) : null;
+          if (wc) {
+            var tx = wli.querySelector('.weg__motivering');
+            CS.sjabloon.opnemen(state, wc, wli.getAttribute('data-eis'), tx ? tx.value : '');
+            app.bewaar(); app.herteken();
+          }
+          return;
+        }
+        var allesKnop = dichtstbij(t, '[data-eisactie="alles-aftekenen"]', el);
+        if (allesKnop) {
+          ev.preventDefault();
+          var ak = dichtstbij(allesKnop, 'details.eisen', el);
+          var first = ak && ak.querySelector('li.eis');
+          var ac = first ? vindComp(first.getAttribute('data-niveau')) : null;
+          if (ak && ac) { tekenAf(ak, ac, null).catch(function (err) { aftekenFout(ak, err.message); }); }
+          return;
+        }
         var ga = dichtstbij(t, '[data-ga]', el);
         if (ga) { ev.preventDefault(); app.gaNaar(ga.getAttribute('data-ga')); return; }
         var ek = dichtstbij(t, '[data-eisactie]', el);

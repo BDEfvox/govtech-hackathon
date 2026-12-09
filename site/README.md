@@ -15,9 +15,8 @@ Open `dist/index.html` in een browser (één bestand, werkt zonder internet), of
 ## Bouwen en testen
 ```
 python3 bouw.py                 # maakt dist/index.html
-for t in indeling lezer eisen v5 consensus combinaties v9 demo; do node tests/test_$t.js; done
+for t in indeling lezer eisen v5 consensus combinaties v9 demo herkenning sjabloon v12; do node tests/test_$t.js; done
 ```
-Bekend: `tests/test_sjabloon.js` heeft één falende test (bijlagen).
 
 ## Status
 Concept. De juridische teksten, de indeling van gegevenssoorten, de combinatieregels en de drempelwaarden zijn afgeleid en niet door een jurist getoetst. Geheugen, archief, leren en onboarding werken per browser (localStorage).

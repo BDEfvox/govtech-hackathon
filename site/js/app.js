@@ -24,7 +24,9 @@
       gegevensBevestigd: false,
       groepen: {},
       verplaatsingen: {},
-      aanpassingen: {}
+      aanpassingen: {},
+      aftekenaar: { naam: '', functie: '' },
+      aftekeningen: {}
     };
   };
 

@@ -223,7 +223,7 @@
     state.bestand = null;
     state.gekozenItems = [];
     state.plakTekst = (c.kolommen || []).join('\n');
-    state.groepen = {}; state.verplaatsingen = {}; state.aanpassingen = {};
+    state.groepen = {}; state.verplaatsingen = {}; state.aanpassingen = {}; state.aftekeningen = {};
     ui.modus = 'plak'; ui.zoek = '';
     bouwKolommen(state);
     state.gegevensBevestigd = false;

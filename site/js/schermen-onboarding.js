@@ -4,7 +4,7 @@
   var esc = CS.esc || function (s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   };
-  var ui = { org: null, naam: '', rol: '', antw: {}, ingeleverd: false, beheer: false, fouten: [], bericht: '', focus: '' };
+  var ui = { team: '', org: null, naam: '', rol: '', antw: {}, ingeleverd: false, beheer: false, fouten: [], bericht: '', focus: '' };
   var ROLLEN = ['Jurist', 'CISO', 'Privacy-officer', 'Proceseigenaar', 'Inkoper', 'Anders'];
   var UITLEG = {
     B: 'B is beschikbaarheid. 1 betekent dat u uitval nauwelijks merkt. 5 betekent dat uitval direct mensen of de samenleving raakt.',
@@ -150,7 +150,7 @@
     var s = CS.consensus.stand(org), v = CS.consensus.vastgesteld(org), h = '';
     if (!v) {
       if (s.teWeinig) h += '<p>Vaststellen kan pas als elk onderdeel genoeg beoordelingen heeft. Er missen er nog ' + s.teWeinig + '.</p>';
-      else h += '<div class="knoppenrij"><button type="button" class="knop knop--primair" data-onb-actie="vaststellen">Stel de indeling vast</button></div>';
+      else h += '<div class="veld"><label class="veld__label" for="onb-team">Naam van het team</label><input class="invoer" type="text" id="onb-team" autocomplete="off" value="' + esc(ui.team) + '"></div><div class="knoppenrij"><button type="button" class="knop knop--primair" data-onb-actie="vaststellen">Stel de indeling vast</button></div>';
       return h;
     }
     var C = CS.consensus.schalen, soorten = (CS.regels.gegevenssoorten || []).filter(function (x) { return v.soorten[x.id]; });
@@ -225,6 +225,7 @@
         teken();
       }
       el.addEventListener('input', function (e) {
+        if (e.target && e.target.id === 'onb-team') ui.team = e.target.value;
         if (e.target && e.target.id === 'onb-naam') ui.naam = e.target.value;
       });
       el.addEventListener('change', function (e) {
@@ -261,7 +262,7 @@
         else if (a === 'download-mijn') download('beoordeling-' + bestandsnaam(org) + '-' + bestandsnaam(ui.naam) + '.json', CS.consensus.exporteer(org, { naam: ui.naam }));
         else if (a === 'beheer') { ui.beheer = true; teken(); }
         else if (a === 'ronde2') { CS.consensus.volgendeRonde(org); ui.antw = {}; ui.ingeleverd = false; ui.bericht = ''; ui.focus = '#onb-naam'; teken(); }
-        else if (a === 'vaststellen') { CS.consensus.stelVast(org, ui.naam); teken(); var d = el.querySelector('#onb-deel3'); if (d) d.scrollIntoView && d.scrollIntoView({ block: 'nearest' }); }
+        else if (a === 'vaststellen') { CS.consensus.stelVast(org, ui.naam, ui.team); teken(); var d = el.querySelector('#onb-deel3'); if (d) d.scrollIntoView && d.scrollIntoView({ block: 'nearest' }); }
         else if (a === 'download-vast') download('indeling-' + bestandsnaam(org) + '.json', CS.consensus.exporteerVastgesteld(org));
       });
     },
