@@ -507,12 +507,13 @@ details.ag-sub>summary .rij-t{font-weight:400}
  .ingeklapt .nv{justify-content:center;padding:0;gap:0}
  .ingeklapt .nv>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
  .ingeklapt .groep{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
- .ingeklapt .groep>summary{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0;min-height:0}
+ .ingeklapt .groep>summary{display:none}
  .ingeklapt .zij-voet{grid-template-columns:minmax(0,1fr)}
  .ingeklapt .zij-voet .btn{grid-column:1;grid-row:auto;margin:6px auto 0}
 }
 /* schil op een smal scherm: de zijbalk is een lade over de inhoud, met een bovenbalk met menuknop en woordmerk */
 @media (max-width:899px){
+ html{scroll-padding-top:68px}
  .app{display:block}
  .zij{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);height:auto;visibility:hidden;transform:translateX(-100%);transition:transform .2s ease,visibility .2s;box-shadow:0 0 40px rgba(0,0,0,.25);z-index:40}
  html.lade-open,html.lade-open body{overflow:hidden}
@@ -1950,7 +1951,7 @@ function schil(){
  menuK.addEventListener('click',openLade);
  $('#zij-achter').addEventListener('click',()=>sluitLade(true));
  document.addEventListener('keydown',e=>{if(e.key===`Escape`&&html.classList.contains('lade-open')){e.preventDefault();sluitLade(true)}});
- zij.addEventListener('click',e=>{if(e.target.closest('a')&&smal.matches)sluitLade(false)});
+ zij.addEventListener('click',e=>{if(e.target.closest('a')&&smal.matches)sluitLade(true)});
  klapK.addEventListener('click',()=>{if(smal.matches)sluitLade(true);else zetKlap(!app.classList.contains('ingeklapt'),true)});
  smal.addEventListener('change',()=>{if(!smal.matches)sluitLade(false)});
  let bewaard=null;try{bewaard=localStorage.getItem(KLAP)}catch(e){/* geen opslag */}
@@ -1968,9 +1969,10 @@ let firstRoute=true,lastView=null;
 function route(){
  const v=huidigeView();
  VIEWS.forEach(k=>{$('#v-'+k).hidden=k!==v});
- markeer();
+ markeer();setTimeout(markeer,0);
  if(v===`flow`)drawDrop();
- if(!firstRoute&&v!==lastView)window.scrollTo(0,0);
+ /* elke navigatie begint bovenaan, ook van de ene casus naar de andere; de Proef wisselt haar eigen tabbladen zonder hashchange */
+ if(!firstRoute)window.scrollTo(0,0);
  firstRoute=false;lastView=v;
 }
 
