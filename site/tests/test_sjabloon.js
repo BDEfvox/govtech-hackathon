@@ -46,7 +46,7 @@ var S = CS.sjabloon;
 var gevaar = '<script>alert(1)</script>';
 var state = {
   aankoop: { naam: 'Zaaksysteem Één & "Co" <b>', organisatie: 'Gemeente Test <i>', kritikaliteit: 'kern' },
-  groepen: { persoonsgegevens: { b: 3, i: 3, v: 'vertrouwelijk' }, openbaar: { b: 2, i: 2, v: 'openbaar' } },
+  groepen: { persoonsgegevens: { b: 3, i: 3, v: 'vertrouwelijk', aangepast: true }, openbaar: { b: 2, i: 2, v: 'openbaar', aangepast: true } },
   verplaatsingen: { k3: { niveau: 'seal3', reden: 'Wens van de CISO <img src=x>' } }
 };
 var kolommen = [
@@ -55,6 +55,7 @@ var kolommen = [
   { id: 'k3', blad: 'Zelf gekozen', naam: 'Website', soort: 'openbaar' }
 ];
 function entry(k, berekend, handmatig, redenen) { return { kolom: k, berekend: berekend, handmatig: !!handmatig, redenen: redenen || ['Reden voor ' + k.naam] }; }
+state.kolommen = kolommen; // zoals in de echte state; anders ruimt indeling.js de groepen op
 var comp3 = { niveau: 'seal3', info: { id: 'seal3', label: 'SEAL-3', naam: 'Digitale weerbaarheid', maatregelen: 72 },
   kolommen: [entry(kolommen[0], 'seal3'), entry(kolommen[1], 'seal3'), entry(kolommen[2], 'seal0', true, ['Gewone reden'])], soorten: ['persoonsgegevens', 'openbaar'] };
 

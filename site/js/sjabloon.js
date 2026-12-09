@@ -195,6 +195,28 @@
     huidigeTender = (state && state.aankoop && state.aankoop.tender) || '';
     var t = state && state.aanpassingen && state.aanpassingen.toegevoegd;
     huidigeToegevoegd = Array.isArray(t) ? t : [];
+    var o = state && state.aanpassingen && state.aanpassingen.opgenomen;
+    huidigeOpgenomen = (o && typeof o === 'object') ? o : {};
+  }
+  // Toch opgenomen eisen (per niveau): state.aanpassingen.opgenomen[niveau][eisId] = { motivering }
+  var huidigeOpgenomen = {};
+  function opgenomenVan(niveau, id) {
+    var n = huidigeOpgenomen[niveau];
+    var x = n && id != null ? n[id] : null;
+    return (x && typeof x === 'object') ? x : null;
+  }
+  function opgenomenStore(state, compartiment) {
+    if (!state.aanpassingen || typeof state.aanpassingen !== 'object') state.aanpassingen = {};
+    if (!state.aanpassingen.opgenomen || typeof state.aanpassingen.opgenomen !== 'object') state.aanpassingen.opgenomen = {};
+    var o = state.aanpassingen.opgenomen;
+    if (!o[compartiment.niveau] || typeof o[compartiment.niveau] !== 'object') o[compartiment.niveau] = {};
+    return o[compartiment.niveau];
+  }
+  function opnemen(state, compartiment, id, motivering) {
+    opgenomenStore(state, compartiment)[id] = { motivering: String(motivering || '').trim() };
+  }
+  function weghalen(state, compartiment, id) {
+    delete opgenomenStore(state, compartiment)[id];
   }
   function tenderLabel(id) {
     var l = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
@@ -206,6 +228,7 @@
     var soorten = compartiment.soorten || [];
     return (Array.isArray(items) ? items : []).filter(function (x) {
       if (x && huidigeToegevoegd.indexOf(x.id) >= 0 && compartiment.niveau !== 'uitzoeken') return true;
+      if (x && compartiment.niveau !== 'uitzoeken' && opgenomenVan(compartiment.niveau, x.id)) return true;
       if (!x || !Array.isArray(x.niveaus) || x.niveaus.indexOf(compartiment.niveau) < 0) return false;
       if (Array.isArray(x.alsTender) && x.alsTender.length && huidigeTender && x.alsTender.indexOf(huidigeTender) < 0) return false;
       var als = x.alsSoort;
@@ -226,9 +249,10 @@
     return l.length > 1 ? l.slice(0, -1).join(', ') + ' of ' + l[l.length - 1] : (l[0] || '');
   }
   // Reden waarom een artikel niet in dit compartiment komt; '' als het er wel in komt.
-  function afvalReden(x, compartiment, soorten) {
+  function afvalReden(x, compartiment, soorten, zonderKeuze) {
     if (!x || !Array.isArray(x.niveaus) || !x.niveaus.length) return 'Van deze eis ontbreekt het niveau waarop hij geldt.';
-    if (x.id != null && huidigeToegevoegd.indexOf(x.id) >= 0) return '';
+    if (!zonderKeuze && x.id != null && huidigeToegevoegd.indexOf(x.id) >= 0) return '';
+    if (!zonderKeuze && x.id != null && opgenomenVan(compartiment.niveau, x.id)) return '';
     if (x.niveaus.indexOf(compartiment.niveau) < 0) {
       var r = niveauRang(compartiment.niveau);
       var rangen = x.niveaus.map(niveauRang);
@@ -564,6 +588,134 @@
     return scoreVoor(state, art, tellingenVoor(state)).reden || 'Door de gebruiker toegevoegd';
   }
 
+  // ---------- wettelijke bronnen ----------
+  function wetLinks() { return regels().wetLinks || {}; }
+  // Herkent de wet aan het begin van een ondergrens-deel. Geen treffer: naam zonder link.
+  function wetVan(deel) {
+    var tekst = String(deel || '').trim();
+    var links = wetLinks();
+    var sleutels = Object.keys(links).sort(function (x, y) { return y.length - x.length; });
+    for (var i = 0; i < sleutels.length; i++) {
+      var k = sleutels[i];
+      if (tekst.indexOf(k) === 0 && !/[A-Za-z0-9\u00C0-\u024F]/.test(tekst.charAt(k.length) || ' ')) return { naam: k, url: links[k] };
+    }
+    var m = /^(.*?)(?:\s+(?:art\.|artikel|hoofdstuk|onder)(?=\s|$).*)?$/.exec(tekst);
+    return { naam: (m && m[1] ? m[1] : tekst).trim(), url: '' };
+  }
+  // Een ondergrens kan meer wetten noemen, gescheiden door een puntkomma.
+  function wetBronnen(ondergrens) {
+    return String(ondergrens || '').split(';').map(function (d) { return d.trim(); }).filter(Boolean).map(wetVan).filter(function (w) { return w.naam; });
+  }
+  function wettelijkRegel(e) {
+    if (!e || !e.wettelijk || !e.ondergrens) return '';
+    return 'Wettelijk: ' + e.ondergrens.replace(/\.$/, '') + '. Bron: ' + (e.wetten || wetBronnen(e.ondergrens)).map(function (w) { return w.naam; }).join(', ');
+  }
+  // Bronnen in het sjabloon: herkenning van de bronnen uit de teksten aan de brontekst van een eis.
+  var BRON_HERKENNING = {
+    esb: /\bESB\b/, 'dh-edepot': /Den Haag conceptovereenkomst e-depot/, 'dh-bieb': /Nieuw Haags Bibliotheeksysteem/, gibit: /GIBIT 2025/,
+    arbit: /ARBIT/, avg: /\bAVG\b/, ecsf: /EU Cloud Sovereignty Framework/, cloudbeleid: /cloudbeleid/i,
+    'data-act': /Data Act/, bio: /\bBIO\b/, aw: /Aanbestedingswet/
+  };
+  // Genummerde lijst van alle bronnen die in de getoonde eisen voorkomen: [{ nr, id, label, url }]
+  function bronnenLijst(state, comps) {
+    var uit = [], gezien = {};
+    function voeg(id, label, url) {
+      var sleutel = url || ('id:' + id);
+      if (gezien[sleutel]) return;
+      gezien[sleutel] = true;
+      uit.push({ nr: uit.length + 1, id: id, label: label, url: url || '' });
+    }
+    var bekend = Array.isArray(teksten().bronnen) ? teksten().bronnen : [];
+    var alle = [];
+    (comps || []).forEach(function (c) { eisen(state, c).forEach(function (e) { if (!e.vervallen) alle.push(e); }); });
+    bekend.forEach(function (b) {
+      var re = BRON_HERKENNING[b.id];
+      if (!re) return;
+      var gebruikt = alle.some(function (e) { return re.test(e.bron || '') || re.test(e.ondergrens || ''); });
+      if (gebruikt) voeg(b.id, b.label || b.id, /^https?:\/\//i.test(b.url || '') ? b.url : '');
+    });
+    alle.forEach(function (e) {
+      (e.wetten || []).forEach(function (w) { voeg('wet-' + slug(w.naam), w.naam, w.url); });
+    });
+    return uit;
+  }
+
+  // ---------- aftekenen ----------
+  function aftekeningVan(state, compartiment, id) {
+    var a = state && state.aftekeningen;
+    var n = a && compartiment && a[compartiment.niveau];
+    var x = n && id != null ? n[id] : null;
+    return (x && typeof x === 'object') ? x : null;
+  }
+  function webcrypto() {
+    if (root.crypto && root.crypto.subtle) return root.crypto;
+    if (typeof require === 'function') { try { return require('crypto').webcrypto; } catch (e) { /* geen crypto */ } }
+    return null;
+  }
+  // Eerste 16 hex-tekens van SHA-256.
+  function kenmerkVan(invoer) {
+    var cr = webcrypto();
+    if (!cr) return Promise.reject(new Error('Aftekenen is hier niet mogelijk.'));
+    return cr.subtle.digest('SHA-256', new TextEncoder().encode(String(invoer))).then(function (b) {
+      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 16);
+    });
+  }
+  function aftekenaar(state) {
+    var a = (state && state.aftekenaar) || {};
+    return { naam: String(a.naam || '').trim(), functie: String(a.functie || '').trim() };
+  }
+  // Tekent de opgegeven eisen (of alle) af. Geeft een belofte met het aantal nieuwe aftekeningen.
+  function aftekenen(state, compartiment, ids, nu) {
+    var wie = aftekenaar(state);
+    if (!wie.naam || !wie.functie) return Promise.reject(new Error('Vul naam en functie in.'));
+    var tijdstip = (nu instanceof Date ? nu : new Date()).toISOString();
+    var lijstE = eisen(state, compartiment).filter(function (e) {
+      return !e.vervallen && !e.afgetekend && (!ids || ids.indexOf(e.id) >= 0);
+    });
+    if (!state.aftekeningen || typeof state.aftekeningen !== 'object') state.aftekeningen = {};
+    if (!state.aftekeningen[compartiment.niveau]) state.aftekeningen[compartiment.niveau] = {};
+    return Promise.all(lijstE.map(function (e) {
+      return kenmerkVan([e.id, e.tekst, wie.naam, tijdstip].join('|')).then(function (k) {
+        state.aftekeningen[compartiment.niveau][e.id] = { naam: wie.naam, functie: wie.functie, tijdstip: tijdstip, kenmerk: k, tekst: e.tekst };
+      });
+    })).then(function () { return lijstE.length; });
+  }
+  function aftekeningIntrekken(state, compartiment, id) {
+    var n = state && state.aftekeningen && state.aftekeningen[compartiment.niveau];
+    if (n) delete n[id];
+  }
+  // Kenmerk over het hele document (PvE of motivering): alle actieve eisen, hun tekst en aftekening.
+  var docKenmerken = {};
+  function docInvoer(state, compartiment, soort) {
+    var l = eisen(state, compartiment).filter(function (e) { return !e.vervallen; });
+    var af = l.filter(function (e) { return e.afgetekend; });
+    if (!af.length) return null;
+    var laatste = af.slice().sort(function (p, q) { return p.afgetekend.tijdstip < q.afgetekend.tijdstip ? 1 : -1; })[0].afgetekend;
+    return {
+      laatste: laatste,
+      sleutel: [soort, compartiment.niveau, laatste.naam, laatste.functie, laatste.tijdstip].concat(l.map(function (e) {
+        return e.id + ':' + e.tekst + ':' + (e.afgetekend ? e.afgetekend.kenmerk : '');
+      })).join('|')
+    };
+  }
+  function documentKenmerk(state, compartiment, soort) {
+    zetKeuze(state);
+    var inv = docInvoer(state, compartiment, soort);
+    if (!inv) return Promise.resolve('');
+    return kenmerkVan(inv.sleutel).then(function (k) { docKenmerken[inv.sleutel] = k; return k; });
+  }
+  function aftekenRegel(a) {
+    return 'Afgetekend door ' + a.naam + ', ' + a.functie + ', ' + datumNl(new Date(a.tijdstip)) + ' · kenmerk ' + a.kenmerk;
+  }
+  function ondertekening(state, compartiment, soort) {
+    var inv = docInvoer(state, compartiment, soort);
+    if (!inv) return '';
+    var k = docKenmerken[inv.sleutel];
+    var a = inv.laatste;
+    return '<h2>Ondertekening</h2>\n<p>' + esc('Naam: ' + a.naam) + '</p>\n<p>' + esc('Functie: ' + a.functie) + '</p>\n<p>' +
+      esc('Datum: ' + datumNl(new Date(a.tijdstip))) + '</p>' + (k ? '\n<p>' + esc('Kenmerk: ' + k) + '</p>' : '');
+  }
+
   function eisen(state, compartiment) {
     if (!compartiment || compartiment.niveau === 'uitzoeken') return [];
     zetKeuze(state);
@@ -591,6 +743,15 @@
           bron: vul(a.bron, ctx), aangepast: false, wettelijk: a.wettelijk === true,
           ondergrens: a.wettelijk === true ? vul(a.ondergrens || '', ctx) : ''
         };
+        if (eis.wettelijk) eis.wetten = wetBronnen(eis.ondergrens);
+        var opg = opgenomenVan(compartiment.niveau, id);
+        var basisReden = opg ? afvalReden(a, compartiment, compartiment.soorten || [], true) : '';
+        if (opg && basisReden) {
+          eis.opgenomen = true;
+          eis.opgenomenMotivering = typeof opg.motivering === 'string' ? opg.motivering : '';
+          eis.motivering.feiten = [eis.motivering.feiten, 'Deze eis viel weg. Reden: ' + basisReden.replace(/\.$/, '') + '. De gebruiker heeft hem toch opgenomen.' +
+            (eis.opgenomenMotivering ? ' Motivering: ' + eis.opgenomenMotivering.replace(/\.$/, '') + '.' : '')].filter(Boolean).join(' ');
+        }
         if (huidigeToegevoegd.indexOf(id) >= 0 && (a.niveaus || []).indexOf(compartiment.niveau) < 0) {
           eis.toegevoegd = true;
           var rd = voorstelReden(state, id);
@@ -610,6 +771,10 @@
           if (typeof aa.motivering === 'string' && aa.motivering.trim()) { eis.motiveringVrij = aa.motivering; eis.aangepast = true; }
           if (aa.vervallen && !eis.wettelijk) { eis.vervallen = true; eis.aangepast = true; }
           if (typeof aa.onderbouwing === 'string' && aa.onderbouwing.trim()) eis.onderbouwing = aa.onderbouwing.trim();
+        }
+        var aft = aftekeningVan(state, compartiment, id);
+        if (aft && aft.tekst === eis.tekst && !eis.vervallen) {
+          eis.afgetekend = { naam: aft.naam, functie: aft.functie, tijdstip: aft.tijdstip, kenmerk: aft.kenmerk };
         }
         if (!eis.vervallen) { nr++; eis.nr = 'E-' + (nr < 10 ? '0' : '') + nr; }
         uit.push(eis);
@@ -675,7 +840,8 @@
         g.items.forEach(function (e) {
           h.push('<p><strong>' + esc(e.nr) + ' ' + esc(e.titel) + '</strong></p>');
           h.push(regelsHtml(e.tekst, ctx));
-          if (e.ondergrens) h.push('<p>' + esc('Ondergrens: ' + e.ondergrens) + '</p>');
+          if (e.ondergrens) h.push('<p>' + esc(wettelijkRegel(e)) + '</p>');
+          if (e.afgetekend) h.push('<p>' + esc(aftekenRegel(e.afgetekend)) + '</p>');
         });
       });
     }
@@ -691,6 +857,7 @@
     h.push(maatregelenAlinea(compartiment, ctx));
     h.push(afgevallenHtml(state, compartiment, ctx, 'h2'));
     h.push(svbHtml(state, compartiment, ctx, 'h2'));
+    h.push(ondertekening(state, compartiment, 'pve'));
     h.push('<h2>Bijlage A: Gegevens in dit contract</h2>');
     h.push(p('B staat voor beschikbaarheid, I voor integriteit en V voor vertrouwelijkheid.', ctx));
     h.push(gegevensBijlage(state, compartiment, ctx));
@@ -712,7 +879,7 @@
       h.push('<h3>' + esc(e.vervallen ? 'Vervallen' : e.nr) + ' ' + esc(e.titel) + (e.wettelijk ? ' (wettelijk)' : '') + '</h3>');
       h.push('<h4>Eis</h4>');
       h.push(e.vervallen ? '<p>Deze eis is door de jurist laten vervallen.</p>' : regelsHtml(e.tekst, ctx));
-      if (e.ondergrens) h.push('<p>' + esc('Ondergrens: ' + e.ondergrens) + '</p>');
+      if (e.ondergrens) h.push('<p>' + esc(wettelijkRegel(e)) + '</p>');
       if (e.motiveringVrij) {
         h.push('<h4>Motivering (aangepast door de jurist)</h4>');
         h.push(regelsHtml(e.motiveringVrij, ctx));
@@ -724,9 +891,11 @@
       }
       if (e.onderbouwing) h.push('<h4>Onderbouwing van de afwijking</h4>\n' + regelsHtml(e.onderbouwing, ctx));
       h.push('<p>Aangepast door de jurist: ' + (e.aangepast ? 'ja' : 'nee') + '</p>');
+      if (e.afgetekend) h.push('<p>' + esc(aftekenRegel(e.afgetekend)) + '</p>');
     });
     h.push(afgevallenHtml(state, compartiment, ctx, 'h2'));
     h.push(svbHtml(state, compartiment, ctx, 'h2'));
+    h.push(ondertekening(state, compartiment, 'motivering'));
     h.push(voet());
     return h.join('\n');
   }
@@ -1004,7 +1173,7 @@
           g.items.forEach(function (e) {
             h.push('<p><strong>' + esc(e.nr) + ' ' + esc(e.titel) + '</strong></p>');
             h.push(regelsHtml(e.tekst, cx));
-            if (e.ondergrens) h.push('<p>' + esc('Ondergrens: ' + e.ondergrens) + '</p>');
+            if (e.ondergrens) h.push('<p>' + esc(wettelijkRegel(e)) + '</p>');
           });
         });
       });
@@ -1093,14 +1262,22 @@
   function download(state, compartiment) { return bewaar(maak(state, compartiment)); }
   function downloadVerantwoording(state) { return bewaar(verantwoording(state)); }
   function downloadTender(state) { return bewaar(tender(state)); }
-  function downloadPve(state, compartiment) { return bewaar(pve(state, compartiment)); }
-  function downloadMotivering(state, compartiment) { return bewaar(motivering(state, compartiment)); }
+  // Eerst het kenmerk over het hele document berekenen (asynchroon), daarna bewaren.
+  function downloadPve(state, compartiment) {
+    return documentKenmerk(state, compartiment, 'pve').then(function () { return bewaar(pve(state, compartiment)); });
+  }
+  function downloadMotivering(state, compartiment) {
+    return documentKenmerk(state, compartiment, 'motivering').then(function () { return bewaar(motivering(state, compartiment)); });
+  }
 
   CS.sjabloon = {
     maak: maak, download: download, verantwoording: verantwoording, downloadVerantwoording: downloadVerantwoording,
     eisen: eisen, pve: pve, motivering: motivering, downloadPve: downloadPve, downloadMotivering: downloadMotivering,
     afgevallen: afgevallen, voorstellen: voorstellen, voorstelReden: voorstelReden, svbOverzicht: svbOverzicht, tender: tender, downloadTender: downloadTender, compartimenten: compartimenten, buitenKolommen: buitenKolommen,
     splitsAdvies: splitsAdvies, adviesVoor: adviesVoor, kiesSplits: kiesSplits, splitsTekst: splitsTekst,
+    wetVan: wetVan, wetBronnen: wetBronnen, wettelijkRegel: wettelijkRegel, bronnen: bronnenLijst,
+    opnemen: opnemen, weghalen: weghalen, aftekenen: aftekenen, aftekeningIntrekken: aftekeningIntrekken, aftekenRegel: aftekenRegel,
+    kenmerkVan: kenmerkVan, documentKenmerk: documentKenmerk,
     motiveringTekst: motiveringTekst, slug: slug, datumNl: datumNl
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

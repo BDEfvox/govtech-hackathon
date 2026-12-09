@@ -39,14 +39,10 @@ mark { background: yellow; }
 <h3>Artikel 1 Definities</h3>
 <p>1.1 Lid een voor Gemeente Test &lt;i&gt;.</p>
 <p>1.2 Lid twee, niveau SEAL-3 (Digitale weerbaarheid).</p>
-<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;border:1px solid #154273;background:#eef3f8"><tr><td style="border:1px solid #154273"><p><strong>Toelichting voor de inkoper (verwijder dit vóór gebruik)</strong></p><p>Uitleg A1</p></td></tr></table>
-<p>&nbsp;</p>
 <p><span style="font-size:8pt;color:#555"><small>Bron: Bron A1</small></span></p>
 <h2>Soevereiniteit</h2>
 <h3>Artikel 2 Jurisdictie</h3>
 <p>2.1 Nederlands recht. Gegevens: BSN, &lt;script&gt;alert(1)&lt;/script&gt; en Website. Kenmerk: <mark style="background:yellow;mso-highlight:yellow">[INVULLEN: onbekend]</mark>.</p>
-<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;border:1px solid #154273;background:#eef3f8"><tr><td style="border:1px solid #154273"><p><strong>Toelichting voor de inkoper (verwijder dit vóór gebruik)</strong></p><p>Uitleg A2</p></td></tr></table>
-<p>&nbsp;</p>
 <h2>Privacy</h2>
 <h3>Artikel 3 Persoonsgegevens verwerken</h3>
 <p>3.1 Verwerkersregels.</p>
@@ -61,17 +57,15 @@ mark { background: yellow; }
 </table>
 <h2>Bijlage A: Exitplan</h2>
 <p>Exit binnen <mark style="background:yellow;mso-highlight:yellow">[INVULLEN: aantal]</mark> maanden.</p>
-<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;border:1px solid #154273;background:#eef3f8"><tr><td style="border:1px solid #154273"><p><strong>Toelichting voor de inkoper (verwijder dit vóór gebruik)</strong></p><p>Uitleg exit</p></td></tr></table>
-<p>&nbsp;</p>
 <h2>Bijlage B: Verwerkersovereenkomst</h2>
 <p>Kern.</p>
 <h2>Bijlage C: Gegevens in dit contract</h2>
 <p>Dit contract geldt voor de volgende gegevens. B staat voor beschikbaarheid, I voor integriteit en V voor vertrouwelijkheid.</p>
 <table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%;border:1px solid #000">
 <tr><th style="border:1px solid #000;background:#e6e6e6;text-align:left;vertical-align:top">Naam</th><th style="border:1px solid #000;background:#e6e6e6;text-align:left;vertical-align:top">Soort gegevens</th><th style="border:1px solid #000;background:#e6e6e6;text-align:left;vertical-align:top">B</th><th style="border:1px solid #000;background:#e6e6e6;text-align:left;vertical-align:top">I</th><th style="border:1px solid #000;background:#e6e6e6;text-align:left;vertical-align:top">V</th><th style="border:1px solid #000;background:#e6e6e6;text-align:left;vertical-align:top">Bron</th></tr>
-<tr><td style="border:1px solid #000;vertical-align:top">BSN</td><td style="border:1px solid #000;vertical-align:top">Persoonsgegevens</td><td style="border:1px solid #000;vertical-align:top">Weet ik niet</td><td style="border:1px solid #000;vertical-align:top">Weet ik niet</td><td style="border:1px solid #000;vertical-align:top">Weet ik niet</td><td style="border:1px solid #000;vertical-align:top">Blad1</td></tr>
-<tr><td style="border:1px solid #000;vertical-align:top">&lt;script&gt;alert(1)&lt;/script&gt;</td><td style="border:1px solid #000;vertical-align:top">Persoonsgegevens</td><td style="border:1px solid #000;vertical-align:top">Weet ik niet</td><td style="border:1px solid #000;vertical-align:top">Weet ik niet</td><td style="border:1px solid #000;vertical-align:top">Weet ik niet</td><td style="border:1px solid #000;vertical-align:top">Blad1</td></tr>
-<tr><td style="border:1px solid #000;vertical-align:top">Website</td><td style="border:1px solid #000;vertical-align:top">Openbare gegevens</td><td style="border:1px solid #000;vertical-align:top">Weet ik niet</td><td style="border:1px solid #000;vertical-align:top">Weet ik niet</td><td style="border:1px solid #000;vertical-align:top">Weet ik niet</td><td style="border:1px solid #000;vertical-align:top">Zelf gekozen</td></tr>
+<tr><td style="border:1px solid #000;vertical-align:top">BSN</td><td style="border:1px solid #000;vertical-align:top">Persoonsgegevens</td><td style="border:1px solid #000;vertical-align:top">3</td><td style="border:1px solid #000;vertical-align:top">3</td><td style="border:1px solid #000;vertical-align:top">Vertrouwelijk</td><td style="border:1px solid #000;vertical-align:top">Blad1</td></tr>
+<tr><td style="border:1px solid #000;vertical-align:top">&lt;script&gt;alert(1)&lt;/script&gt;</td><td style="border:1px solid #000;vertical-align:top">Persoonsgegevens</td><td style="border:1px solid #000;vertical-align:top">3</td><td style="border:1px solid #000;vertical-align:top">3</td><td style="border:1px solid #000;vertical-align:top">Vertrouwelijk</td><td style="border:1px solid #000;vertical-align:top">Blad1</td></tr>
+<tr><td style="border:1px solid #000;vertical-align:top">Website</td><td style="border:1px solid #000;vertical-align:top">Openbare gegevens</td><td style="border:1px solid #000;vertical-align:top">2</td><td style="border:1px solid #000;vertical-align:top">2</td><td style="border:1px solid #000;vertical-align:top">Openbaar</td><td style="border:1px solid #000;vertical-align:top">Zelf gekozen</td></tr>
 </table>
 <h2>Bijlage D: Verantwoording van de indeling</h2>
 <p>Per gegeven staat hieronder welk niveau het hulpmiddel voorstelde, welk niveau is gekozen en waarom. De regels zijn voorbeeldregels (versie 0.2).</p>

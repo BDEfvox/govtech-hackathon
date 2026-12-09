@@ -539,8 +539,12 @@ test('herkenning B2: zakelijke gegevens zijn geen persoonsgegevens', function ()
   });
   ['URL', 'afbeelding', 'locatie'].forEach(function (n) { assert.strictEqual(I.herkenKolom(n).soort, 'openbaar', n); });
 });
-test('herkenning B2: wachtwoordhash en geheime sleutel blijven wettelijk met juiste reden', function () {
-  ['wachtwoordhash', 'geheime_sleutel'].forEach(function (n) {
+// De geheime sleutel is bewust niet meer 'wettelijk' (review sectie 3): hij wordt minstens bij persoonsgegevens ingedeeld.
+test('herkenning B2: geheime sleutel is niet wettelijk', function () {
+  assert.strictEqual(I.herkenKolom('geheime_sleutel').soort, 'persoonsgegevens');
+});
+test('herkenning B2: wachtwoordhash blijft wettelijk met juiste reden', function () {
+  ['wachtwoordhash'].forEach(function (n) {
     var h = I.herkenKolom(n);
     assert.strictEqual(h.soort, 'wettelijk', n);
     assert.ok(/geen persoonsgegeven/.test(h.reden), n + ': ' + h.reden);
@@ -564,7 +568,8 @@ test('herkenning B2: met de volledige catalogus', function () {
     assert.strictEqual(I.herkenKolom('URL').soort, 'openbaar');
     assert.strictEqual(I.herkenKolom('afbeelding').soort, 'openbaar');
     assert.strictEqual(I.herkenKolom('locatie').soort, 'openbaar');
-    ['wachtwoordhash', 'geheime_sleutel'].forEach(function (n) {
+    assert.strictEqual(I.herkenKolom('geheime_sleutel').soort, 'persoonsgegevens');
+    ['wachtwoordhash'].forEach(function (n) {
       var h = I.herkenKolom(n);
       assert.strictEqual(h.soort, 'wettelijk', n);
       assert.ok(/geen persoonsgegeven/.test(h.reden), n + ': ' + h.reden);
