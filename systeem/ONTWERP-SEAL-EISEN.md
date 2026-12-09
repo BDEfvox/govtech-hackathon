@@ -114,7 +114,7 @@ Per criterium staan de verwante clausules (`clausules`, met of ze in de selectie
 
 Mislukt een aanroep, dan is die ronde `niet-gedraaid` met reden, zonder gedeeltelijke kansen. De beoordelingsvolgorde is: eerst gevlagd, dan de laagste kans van het gekozen niveau.
 
-**Opnames** (`ui/proef/seal-metis-<casus>.json`, gelezen met `ui/proef/seal-metis.js`). De lezer geeft geen kansen bij een andere `regelsVersie`. Elke eis in de opname heeft ook een vingerafdruk van haar inhoud: geef `metisVoorEis` de eis mee, dan herkent hij ook een eis die zonder versieverhoging is gewijzigd (of een gewijzigd profiel). Opnieuw draaien, per casus:
+**Opnames** (`ui/proef/seal-metis-<casus>.json`, gelezen met `ui/proef/seal-metis.js`). De lezer geeft geen kansen bij een andere `regelsVersie`. Elke eis in de opname heeft ook een vingerafdruk van haar inhoud: geef `metisVoorEis` de eis mee, dan herkent hij ook een eis die zonder versieverhoging is gewijzigd (of een gewijzigd profiel). Na een wijziging van de regeltabel: verhoog `REGELS_VERSIE` en draai Metis opnieuw, per casus:
 
 ```
 npm run proef:seal-metis -- --casus zaaksysteem-saas --env <map met .env>
