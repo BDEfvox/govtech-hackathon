@@ -760,9 +760,16 @@ concept dat nog goedgekeurd moet worden (`label: "regel van ons, geen bron"`).
 - `GET /api/meetbaar/:id/seal-eisen` → 200 met de volledige uitkomst (met `log`). 404 `onbekend_meetbaar`; 409
   `geen_profiel` als het opgeslagen resultaat geen geldig profiel heeft.
 - PvE JSON: veld `sealEisen` (de uitkomst zonder `log`), of `sealEisen: null` met `sealEisenReden`.
-- PvE Markdown: hoofdstuk "SEAL-eisen per soevereiniteitsdoel" met per eis vorm, tekst, toets, bewijs, moment, open
-  plekken en citaten (bij een gunningscriterium ook de schaal), en per doel zonder eis de reden. Zekerheid,
-  waarschuwingen en koppeling staan er niet in: die zijn voor de ambtenaar.
+- PvE Markdown: hoofdstuk "SEAL-eisen per soevereiniteitsdoel", bedoeld voor de inkoper. Bovenaan het conceptlabel,
+  de vaste regels en de zekerheid volgens regel; de inkoper haalt die interne tekst vóór publicatie weg (gebeurt niet
+  automatisch). Per doel `###`; daaronder `####` Minimumeisen (knock-out), Gunningscriteria en Niet gevraagd; per eis
+  `#####` met tekst, toets, bewijs (+ sterkte), moment, open plekken, waarschuwingen, zekerheid en de bronnen met citaat.
+  Elk gunningscriterium en elke minimumeis met punten boven het minimum toont alle schaalniveaus met punten, bewijs,
+  citaten en open plekken per niveau (kolommen en lijsten alleen als de velden er zijn). Weging en `csfCelOnvolledig`
+  alleen als aanwezig. Koppeling en Metis staan er niet in.
+- Exports van `src/meetbaar-pve.js` hiervoor: `exporteerPve(model, formaat)` en `heeftScorendeNiveaus(eis)`. Zonder
+  `punten` valt die laatste terug op de statustekst "telt in de gunning"; verandert die tekst in de motor, dan moet
+  dit mee.
 - PvE CSV: ongewijzigd (één rij per clausule); de SEAL-eisen staan er niet in.
 
 Velden voor de pagina (sinds regeltabel `seal-criteria-2026-12-10.2`; `schaal[].openPlekken`, het tellen van gepubliceerde
