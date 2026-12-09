@@ -276,10 +276,11 @@ function profielHtml() {
 <label>Nieuw niveau <select name="niveau">${[0, 1, 2, 3, 4].map((n) => `<option value="${n}"${n === p.niveau ? ' selected' : ''}>SEAL-${n}</option>`).join('')}</select></label>
 <label class="pf-groei">Reden (verplicht) <input type="text" name="reden" required maxlength="200" placeholder="bijvoorbeeld: BIA noemt dit een kernproces"></label>
 <button type="submit" class="btn pf-prim">Niveau aanpassen</button><button type="button" class="btn" data-act="sluit">Annuleren</button>${foutRegel(`p:${doel}`)}</form>` : '';
-    return `<tr><td class="id">${E(doel)}</td><td>SEAL-${E(p.niveau)}</td><td>${E(p.vorm)}</td><td>${chip(p.herkomst, p.herkomst === 'aanname casus' ? 'warn' : 'acc')}${gesch}</td><td>${E(p.ondergrens)}<span class="rk">${E(p.ondergrensHerkomst ?? '')}</span></td><td>${open ? '' : `<button type="button" class="btn pf-sm" data-act="profiel" data-doel="${E(doel)}">Aanpassen</button>`}</td></tr>${open ? `<tr class="pf-formrij"><td colspan="6">${formulier}</td></tr>` : ''}`;
+    const cel = (label, inhoud, cls = '') => `<td${cls ? ` class="${cls}"` : ''} data-l="${label}"><div>${inhoud}</div></td>`;
+    return `<tr>${cel('SOV-doel', E(doel), 'id')}${cel('Niveau', `<span class="pf-nw">SEAL-${E(p.niveau)}</span>`)}${cel('Vorm', E(p.vorm))}${cel('Herkomst', `${chip(p.herkomst, p.herkomst === 'aanname casus' ? 'warn' : 'acc')}${gesch}`)}${cel('Ondergrens', `${E(p.ondergrens)}<span class="rk">${E(p.ondergrensHerkomst ?? '')}</span>`)}${cel('', open ? '' : `<button type="button" class="btn pf-sm" data-act="profiel" data-doel="${E(doel)}">Aanpassen</button>`)}</tr>${open ? `<tr class="pf-formrij"><td colspan="6">${formulier}</td></tr>` : ''}`;
   }).join('');
   return `<div class="card" id="pf-profiel"><div class="ch">Invoer: niveauprofiel per SOV-doel</div>${profielUitlegHtml()}
-<div class="tw"><table><thead><tr><th>SOV-doel</th><th>Niveau</th><th>Vorm</th><th>Herkomst</th><th>Ondergrens</th><th></th></tr></thead><tbody>${rijen}</tbody></table></div>
+<div class="tw"><table class="st pf-vgl"><thead><tr><th scope="col">SOV-doel</th><th scope="col">Niveau</th><th scope="col">Vorm</th><th scope="col">Herkomst</th><th scope="col">Ondergrens</th><th></th></tr></thead><tbody>${rijen}</tbody></table></div>
 <p class="note">Na een wijziging wordt Octavians selectie <b>niet</b> opnieuw gedraaid: de gekozen clausules blijven die van SEAL-${E(S.meetbaar.casus?.niveau)}. De kern legt dat vast in de log ("niet-gedraaid").</p></div>`;
 }
 
@@ -326,7 +327,8 @@ function sealOverzichtHtml(uitkomst) {
   const metMatrix = rijen.some((r) => r.bepaling);
   const bronnen = [...new Set(rijen.map((r) => r.bepaling?.bron).filter(Boolean))];
   const cel = (label, inhoud) => `<td data-l="${E(label)}"><div>${inhoud}</div></td>`;
-  const rij = (r) => `<tr>${cel('SOV-doel', `<b>${E(r.sov)}</b><span class="rk">${E(r.nl)}</span>`)}${cel('Niveau', `SEAL-${E(r.niveau)}`)}${cel('Streefniveau', `SEAL-${E(r.streef)}`)}${cel('Herkomst', E(r.herkomst ?? 'onbekend'))}${metMatrix ? `${cel('K', E(r.bepaling?.K ?? '–'))}${cel('D', E(r.bepaling?.D ?? '–'))}${cel('Meldingen van de matrix', r.bepaling?.meldingen.length ? r.bepaling.meldingen.map((m) => `<span class="rk">${E(m)}</span>`).join('') : '<span class="muted">geen</span>')}` : ''}${cel('Eisen', E(r.aantal))}</tr>`;
+  const kort = (label, inhoud) => cel(label, `<span class="pf-nw">${inhoud}</span>`);
+  const rij = (r) => `<tr>${cel('SOV-doel', `<b>${E(r.sov)}</b><span class="rk">${E(r.nl)}</span>`)}${kort('Niveau', `SEAL-${E(r.niveau)}`)}${kort('Streefniveau', `SEAL-${E(r.streef)}`)}${cel('Herkomst', E(r.herkomst ?? 'onbekend'))}${metMatrix ? `${kort('K', E(r.bepaling?.K ?? '–'))}${kort('D', E(r.bepaling?.D ?? '–'))}${cel('Meldingen van de matrix', r.bepaling?.meldingen.length ? r.bepaling.meldingen.map((m) => `<span class="rk">${E(m)}</span>`).join('') : '<span class="muted">geen</span>')}` : ''}${cel('Eisen', E(r.aantal))}</tr>`;
   return `<div class="tw"><table class="st pf-vgl"><thead><tr><th scope="col">SOV-doel</th><th scope="col">Niveau</th><th scope="col">Streefniveau</th><th scope="col">Herkomst</th>${metMatrix ? '<th scope="col">K</th><th scope="col">D</th><th scope="col">Meldingen van de matrix</th>' : ''}<th scope="col">Eisen</th></tr></thead><tbody>${rijen.map(rij).join('')}</tbody></table></div>
 ${bronnen.map((b) => `<p class="pf-klein">Bron van K en D: ${E(b)}</p>`).join('')}`;
 }
@@ -565,7 +567,7 @@ ${g.afgewezenDoorCode ? `<p class="pf-fout">Door code afgewezen: ${E(g.afgewezen
 </div><div>
 ${bron}
 <div class="sh4">Controles</div>${wieChip('code')}${controleHtml(g.controles)}
-<div class="sh4">Zekerheid volgens regel</div><p>${wieChip('regel')} <b>${E(g.zekerheid)}%</b> volgens regel ${zekBalk(g.zekerheid)}</p><p class="pf-klein">${E(g.zekerheidRegel ?? '')}. Dit is geen gekalibreerde kans.</p>
+<div class="sh4">Zekerheid volgens regel</div><p>${wieChip('regel')} <b>${E(g.zekerheid)}%</b> volgens regel ${zekBalk(g.zekerheid)}</p><p class="pf-klein">${g.zekerheidRegel ? `${E(g.zekerheidRegel.replace(/\.\s*$/, ''))}. ` : ''}Dit is geen gekalibreerde kans.</p>
 ${metisBlok(g)}
 </div></div>
 ${dataActNoot(g)}
@@ -1059,6 +1061,19 @@ function koppel() {
         break;
       default:
     }
+  });
+  // Alleen de gekozen tab zit in de tabvolgorde (tabindex 0): de andere zijn met de pijltjes, Home en End te kiezen.
+  root.addEventListener('keydown', (e) => {
+    const t = e.target.closest?.('.pf-tabs [role=tab]');
+    if (!t) return;
+    const tabs = tabsZichtbaar().map(([k]) => k);
+    const i = tabs.indexOf(t.dataset.tab);
+    const n = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+    if (n === undefined) return;
+    e.preventDefault();
+    kies(tabs[n]);
+    schrijfHash();
+    root.querySelector(`#pf-t-${tabs[n]}`)?.focus();
   });
   root.addEventListener('submit', (e) => {
     const f = e.target.closest('form[data-form]');
