@@ -439,3 +439,14 @@ def test_ongeldige_invoer(kwargs):
     basis.update(kwargs)
     with pytest.raises(ValueError):
         bereken(**basis)
+
+
+def test_zeer_gevoelige_gegevens_alleen_geven_al_een_hoog_niveau():
+    # Wens opdrachtgever 9 dec 19:30: ook zonder uitvalimpact en bij snelle vervangbaarheid.
+    import itertools
+    from bereken import bereken
+    for taak, bereik, tijd, vervangtijd in itertools.product(range(4), range(5), range(5), range(5)):
+        assert bereken(taak, bereik, tijd, vervangtijd, 3)["eisniveau"] >= 3
+        assert bereken(taak, bereik, tijd, vervangtijd, 4)["eisniveau"] == 4
+    laag = bereken(0, 0, 0, 0, 3)
+    assert laag["eis"]["SOV-2"] == 3 and laag["eis"]["SOV-3"] == 3 and laag["eis"]["SOV-7"] == 3
