@@ -18,7 +18,7 @@ Stand: 10 dec 2026, nacht. Concept van het team, opgesteld met hulp van AI. Niet
 | Bewijs en bewijsmoment (`BEWIJSREGELS`) | Per criterium eigen bewijs met sterkte 1-5 (brief §8.5), moment en vervolg |
 | SOV-doel en vorm uit het profiel | Vorm: minimumeis tot het eisniveau, gunningscriterium daarboven |
 | Wettelijke plichten zonder clausule: "niet gedekt" | Doel zonder eis: "geen meetbare eis in de bronnen", met reden; criterium niet gevraagd: met reden |
-| Metis: signaal | Later: Metis per SEAL-eis (toetsbaar, maas, uitsluiting, relevant), alleen signaal |
+| Metis: signaal | Metis per SEAL-eis (toetsbaar, maas, uitsluiting, relevant, en de keuze van het criteriumniveau), alleen signaal (§8) |
 | Ambtenaar beoordeelt | Ambtenaar beoordeelt elke eis (akkoord, ander niveau met reden, afwijzen) |
 
 Geen taalmodel beslist het niveau, de criteria of het criteriumniveau.
@@ -95,9 +95,56 @@ Per criterium staan de verwante clausules (`clausules`, met of ze in de selectie
 - Geen clausule over 5.5.2 Capaciteit, HSM/HYOK, Common Criteria of duurzaamheid voor ICT. Open source alleen in `keten-4` (SEAL-4).
 - In de selectie voor het zaaksysteem vallen `exitplan-3`, `keten-3` en `ketenafhankelijkheid-laag` af op R-OMVANG.
 
-## 8. Open punten
+## 8. Metis per SEAL-eis (signaal)
+
+`voegSealMetisToe` (`src/seal-eisen-metis.js`) geeft elke eis een `metis`-blok. Metis verandert nooit het niveau, de vorm, de tekst, de zekerheid of welke eisen er zijn. Per eis twee losse rondes:
+
+- **Eis-ronde** (1 aanroep): de vier vragen van de ronde per clausule (`CLAUSULE_VRAGEN`), met de SEAL-eis (tekst, toets, bewijs, moment, vorm) op de plaats van de clausule, en van de opdracht naam, tendersoort en SEAL-niveau. Nooit SVB- of ATLAS-velden.
+- **Koppeling-ronde** (2 aanroepen): "Is kandidaat n (niveau k, “naam”) het minimum dat bij SEAL-s voor dit doel past?" Kandidaten zijn alle niveaus van de schaal; context is de CSF-definitie van SEAL-s en de CSF-tekst bij dit doel. Beide volgordes; kans is het gemiddelde, spreiding het verschil. De status uit de schaal en ons gekozen niveau gaan niet mee.
+
+| Vlag | Vaste drempel |
+|---|---|
+| `niet-toetsbaar` | toetsbaar onder 0,5 |
+| `maas` | maas 0,5 of hoger |
+| `uitsluiting` | uitsluiting 0,5 of hoger |
+| `mogelijk-niet-relevant` | relevant onder 0,5 |
+| `koppeling-twijfel` | gekozen niveau onder 0,5 |
+| `ander-niveau-past-beter` | een ander niveau minstens 0,25 hoger (de vlag noemt welk) |
+| `wisselvallig` | spreiding van het gekozen niveau 0,3 of meer |
+
+Mislukt een aanroep, dan is die ronde `niet-gedraaid` met reden, zonder gedeeltelijke kansen. De beoordelingsvolgorde is: eerst gevlagd, dan de laagste kans van het gekozen niveau.
+
+**Opnames** (`ui/proef/seal-metis-<casus>.json`, gelezen met `ui/proef/seal-metis.js`). Een opname bij een andere `regelsVersie` is verouderd en geeft geen kansen. Na een wijziging van de regeltabel, per casus (en verhoog `REGELS_VERSIE`):
+
+```
+npm run proef:seal-metis -- --casus zaaksysteem-saas --env <map met .env>
+npm run proef:seal-metis -- --casus bag-purmerend --env <map met .env>
+```
+
+**Live-run** (9 dec 2026, regeltabel `seal-criteria-2026-12-10.1`, 4 eisen per casus, 0 fouten):
+
+| | zaaksysteem-saas | bag-purmerend |
+|---|---|---|
+| Aanroepen | 12 | 12 |
+| Invoertokens | 11.376 | 11.360 |
+| Energie (ongeveer) | 0,15 Wh | 0,13 Wh |
+| Eisen gevlagd | 3 van 4 | 3 van 4 |
+| `niet-toetsbaar`, `maas`, `uitsluiting` | 0 | 0 |
+| `mogelijk-niet-relevant` | 1: EAL (0,35) | 1: EAL (0,41) |
+| `koppeling-twijfel` | 2: 5.2.1 (0,33), EU-recht (0,44) | 2: 5.2.1 (0,16), 5.2.2 (0,26) |
+| `ander-niveau-past-beter` | 1: 5.2.1, niveau 5 (0,61) | 1: 5.2.1, niveau 5 (0,62) |
+| `wisselvallig` | 1: EU-recht (0,44, spreiding 0,67) | 0 |
+
+Hoe lezen:
+
+- De kansen zijn niet gekalibreerd en gelden voor deze vraagstelling.
+- Niveau 5 van 5.2.1 vraagt een optie voor opslag in Nederland en is volgens onze regel nooit een minimum. Metis weet dat niet; de vlag zegt het erbij (`nooitMinimum`).
+- Alleen het gekozen niveau heeft een citaat in `eis.bronnen`; de andere kandidaten krijgen nummer en naam. Een losse proef met citaten bij alle niveaus (niet opgenomen) gaf meestal bijna dezelfde kansen, met verschillen tot 0,15. Bij zaaksysteem 5.2.1 ging niveau 4 van 0,33 naar 0,48 en niveau 5 van 0,61 naar 0,56: dan vervalt `ander-niveau-past-beter`. Die vlag is daar dus niet stevig.
+
+## 9. Open punten
 
 - De koppeltabel is een concept: Octavian of een inkoopdeskundige moet hem goedkeuren.
 - SEAL-niveau per doel (formule v3) staat niet op main: nu krijgt elk doel het matrixniveau.
-- Metis per SEAL-eis en de beoordeling door de ambtenaar volgen in een volgende stap.
+- De pagina toont de Metis-kansen nog niet, en de beoordeling door de ambtenaar volgt in een volgende stap.
+- Het uitvoercontract geeft alleen het citaat van het gekozen niveau. Citaten bij elk niveau van de schaal maken de koppeling-ronde eerlijker.
 - Overlap met Octavians clausules (bijvoorbeeld locatie, exit) tonen we per doel; een tegenstrijdig niveau melden we nog niet automatisch.

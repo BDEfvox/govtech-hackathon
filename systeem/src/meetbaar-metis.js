@@ -26,7 +26,7 @@ export const MARGE_ALTERNATIEF = 0.25;
 export const DREMPEL_SPREIDING = 0.3;
 export const MAX_ZINNEN = 3;
 const CONTEXT_TEKENS = 300;
-const PARALLEL = 4;
+export const PARALLEL = 4;
 
 export const METIS_CRITERIA = {
   true: 'Het citaat gaat over hetzelfde als wat de clausule op de open plek regelt, en de waarde is daarvoor bedoeld.',
@@ -44,14 +44,14 @@ export const VLAG_REGELS = {
 export const VOLGORDE_BEOORDELEN_REGEL =
   'Eerst de voorstellen met een Metis-vlag, dan de laagste Metis-kans van de bovenste waarde, dan de volgorde van de regeltabel. Voorstellen zonder waarde of zonder kans komen daarna (vaste regel).';
 
-const rond = (x) => Math.round(x * 1000) / 1000;
-const getal = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
-const fmt = (x) => (typeof x === 'number' ? x.toFixed(2).replace('.', ',') : 'n.v.t.');
-const tijdstip = (nu) => {
+export const rond = (x) => Math.round(x * 1000) / 1000;
+export const getal = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
+export const fmt = (x) => (typeof x === 'number' ? x.toFixed(2).replace('.', ',') : 'n.v.t.');
+export const tijdstip = (nu) => {
   const t = nu();
   return t instanceof Date ? t.toISOString() : new Date(t).toISOString();
 };
-const ms = (nu) => new Date(tijdstip(nu)).getTime();
+export const ms = (nu) => new Date(tijdstip(nu)).getTime();
 
 /** Kan deze provider Metis-vragen beantwoorden? En zo niet: waarom niet. */
 export const kanBeslissen = (provider) => !!provider && provider.beschikbaar !== false && typeof provider.beslis === 'function';
@@ -89,12 +89,19 @@ export function metisVerzoek(meetbaar, v, kandidaten, volgorde) {
   return { state, vragen };
 }
 
-async function pool(taken, max, f) {
+export async function pool(taken, max, f) {
   let i = 0;
   const werker = async () => {
     while (i < taken.length) await f(taken[i++]);
   };
   await Promise.all(Array.from({ length: Math.min(max, taken.length) }, werker));
+}
+
+/** De kans van één kandidaat uit de rondes: gemiddelde en (bij twee volgordes) het verschil, op drie decimalen. */
+export function middelKansen(ruw) {
+  const kansen = ruw.map(rond);
+  const kans = rond(kansen.reduce((a, b) => a + b, 0) / kansen.length);
+  return { kans, kansen, spreiding: kansen.length > 1 ? rond(Math.abs(kansen[0] - kansen[1])) : null };
 }
 
 /** Vlaggen volgens de vaste drempels, uit de kansen van de kandidaten (index 0 is de bovenste waarde). */
@@ -227,9 +234,7 @@ export async function voegMetisToe(meetbaar, { provider, nu = () => new Date(), 
       if (spoor) sporen.push({ voorstelId: v.id, volgorde: naam, state, vragen, antwoorden: (r.antwoorden ?? []).map((a) => ({ id: a.id, kans: a.kans })) });
     }
     kandidaten.forEach((k, i) => {
-      const ks = kansen[i].map(rond);
-      const kans = rond(ks.reduce((a, b) => a + b, 0) / ks.length);
-      k.metis = { kans, kansen: ks, spreiding: ks.length > 1 ? rond(Math.abs(ks[0] - ks[1])) : null };
+      k.metis = middelKansen(kansen[i]);
     });
     const vlaggen = bepaalVlaggen(kandidaten);
     v.signalen = { bron: provider.naam === 'mock' ? 'mock' : 'metis', model, aanroepen: rondes.length, vlaggen };
@@ -314,7 +319,7 @@ export const CLAUSULE_VLAG_REGELS = {
 };
 
 // Twee decimalen, behalve als dat een kans net onder de drempel als de drempel zelf zou tonen ("0,50" bij 0,498).
-const toon = (x, drempel = 0.5) => (x < drempel && Number(x.toFixed(2)) >= drempel ? x.toFixed(3).replace('.', ',') : fmt(x));
+export const toon = (x, drempel = 0.5) => (x < drempel && Number(x.toFixed(2)) >= drempel ? x.toFixed(3).replace('.', ',') : fmt(x));
 
 /** De leden van een clausule als "1. …", met op elke open plek de huidige waarde of "[nog in te vullen: …]". */
 export function clausuleTekst(meetbaar, c) {
