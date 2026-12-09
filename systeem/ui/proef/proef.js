@@ -1,0 +1,554 @@
+// Weergave "Proef: zaaksysteem": speelt de opname van een echte run van de meetbaar-stroom af.
+// Geen AI-aanroepen. Beoordelen, niveau aanpassen en het PvE gebruiken de portable core uit kern/ (= systeem/src/,
+// gekopieerd door scripts/bouw-worker.mjs, lokaal geserveerd door scripts/serveer-ui.mjs). Datalogica: proef-data.js.
+import * as kern from '../kern/meetbaar.js';
+import * as P from './proef-data.js';
+
+const OPNAME_URL = new URL('./meetbaar-zaaksysteem-saas.json', import.meta.url);
+const TABS = [
+  ['overzicht', 'Overzicht en invoer'],
+  ['plekken', 'Open plekken'],
+  ['kaarten', 'Grootheden'],
+  ['pve', 'PvE-voorbeeld'],
+  ['boom', 'Redeneerboom'],
+  ['trechter', 'Eisentrechter'],
+  ['eerlijk', 'Eerlijkheid en wat ontbreekt'],
+];
+const WIE_CHIP = { regel: 'ok', taalmodel: 'acc', code: '', ambtenaar: 'bd' };
+const UITKOMST = {
+  code: ['ingevuld door code', 'ok'],
+  voorstel: ['voorstel', 'acc'],
+  ambtenaar: ['open voor ambtenaar', 'warn'],
+  inkoper: ['open voor inkoper', ''],
+  inschrijver: ['open voor inschrijver', ''],
+};
+const OORDEEL_CHIP = { open: '', akkoord: 'ok', 'andere-waarde': 'warn', afgewezen: 'bad' };
+const STANDAARD_DOOR = 'ambtenaar (deze browser)';
+
+const E = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const chip = (t, c = '') => `<span class="chip${c ? ` ${c}` : ''}">${E(t)}</span>`;
+const wieChip = (w) => chip(P.WIE[w] ?? w, WIE_CHIP[w] ?? '');
+const getal = (n, d = 0) => (n == null ? 'onbekend' : Number(n).toLocaleString('nl-NL', { maximumFractionDigits: d, minimumFractionDigits: d }));
+const mark = (delen) => delen.map((d) => (d.m ? `<mark>${E(d.t)}</mark>` : E(d.t))).join('');
+
+const S = {
+  opname: null,
+  meetbaar: null,
+  acties: [],
+  overgeslagen: [],
+  door: STANDAARD_DOOR,
+  tab: 'overzicht',
+  open: new Set(),
+  form: null, // { id, oordeel } of { doel } (profiel)
+  fout: {},
+  pveFilter: 'alle',
+  wisBevestig: false,
+  root: null,
+  opslag: true,
+};
+
+// ---------------------------------------------------------------------------------------------
+// Opslag per kijker (localStorage met try/catch; de pagina werkt ook zonder)
+
+function laadStaat() {
+  try {
+    const ruw = window.localStorage.getItem(P.staatSleutel(S.opname));
+    if (!ruw) return;
+    const s = JSON.parse(ruw);
+    if (Array.isArray(s.acties)) S.acties = s.acties;
+    if (typeof s.door === 'string' && s.door.trim()) S.door = s.door;
+  } catch {
+    S.opslag = false;
+  }
+}
+
+function bewaarStaat() {
+  try {
+    window.localStorage.setItem(P.staatSleutel(S.opname), JSON.stringify({ acties: S.acties, door: S.door }));
+    S.opslag = true;
+  } catch {
+    S.opslag = false;
+  }
+}
+
+function speelAf() {
+  const r = P.pasActiesToe(S.opname, S.acties, kern);
+  S.meetbaar = r.meetbaar;
+  S.overgeslagen = r.overgeslagen;
+  if (r.overgeslagen.length) {
+    S.acties = r.toegepast;
+    bewaarStaat();
+  }
+}
+
+function voerUit(actie, foutSleutel) {
+  try {
+    S.meetbaar = P.probeerActie(S.meetbaar, actie, kern);
+    S.acties.push(actie);
+    bewaarStaat();
+    delete S.fout[foutSleutel];
+    S.form = null;
+    return true;
+  } catch (e) {
+    S.fout[foutSleutel] = e?.message ?? String(e);
+    return false;
+  }
+}
+
+const nu = () => new Date().toISOString();
+const door = () => (S.door && S.door.trim()) || STANDAARD_DOOR;
+
+// ---------------------------------------------------------------------------------------------
+// Bouwstenen
+
+const det = (key, summary, body, cls = 'more') => `<details class="${cls}" data-d="${E(key)}"${S.open.has(key) ? ' open' : ''}><summary>${summary}</summary>${body}</details>`;
+const kv = (rijen) => `<dl class="kv">${rijen.map(([k, v]) => `<div><dt>${E(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+const foutRegel = (k) => (S.fout[k] ? `<p class="pf-fout" role="alert">${E(S.fout[k])}</p>` : '');
+const zekBalk = (z) => `<span class="pf-zb" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, Number(z) || 0))}%"></i></span>`;
+
+function statusBalk() {
+  const vs = S.meetbaar.voorstellen;
+  const tel = (s) => vs.filter((v) => (v.beoordeling?.status ?? 'open') === s).length;
+  const beoordeeld = vs.length - tel('open');
+  const profiel = S.acties.filter((a) => a.type === 'profiel').length;
+  return `<div class="pf-status" id="pf-status">
+<p><b>${beoordeeld} van ${vs.length}</b> voorstellen beoordeeld: ${tel('akkoord')} akkoord, ${tel('andere-waarde')} andere waarde, ${tel('afgewezen')} afgewezen${profiel ? ` · ${profiel} niveauwijziging${profiel === 1 ? '' : 'en'}` : ''}.</p>
+<label class="pf-door"><span>Naam beoordelaar</span><input type="text" id="pf-door" value="${E(S.door)}" maxlength="60" autocomplete="off"></label>
+<button type="button" class="btn" data-act="wis"${S.acties.length ? '' : ' disabled'}>${S.wisBevestig ? 'Klik nogmaals om te wissen' : 'Beoordelingen wissen'}</button>
+<p class="pf-klein">${S.opslag ? 'Uw beoordelingen blijven in deze browser bewaard (localStorage), alleen voor u.' : 'Opslaan in deze browser lukt niet (privévenster of geblokkeerde opslag): uw beoordelingen gelden tot u de pagina sluit.'}</p>
+${S.overgeslagen.length ? `<p class="pf-fout">${S.overgeslagen.length} eerder bewaarde actie(s) konden niet opnieuw worden toegepast en zijn verwijderd: ${E(S.overgeslagen.map((o) => o.fout).join('; '))}</p>` : ''}
+</div>`;
+}
+
+function tabsHtml() {
+  const tel = { plekken: P.openPlekken(S.meetbaar).totaal, kaarten: S.meetbaar.voorstellen.length };
+  return `<div class="ctabs pf-tabs" role="tablist" aria-label="Onderdelen van de proef">${TABS.map(([k, l]) => `<button type="button" role="tab" id="pf-t-${k}" aria-selected="${k === S.tab}" tabindex="${k === S.tab ? 0 : -1}" data-tab="${k}">${E(l)}${tel[k] ? ` (${tel[k]})` : ''}</button>`).join('')}</div>`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Overzicht en invoer
+
+function feitenHtml() {
+  const f = P.feiten(S.opname);
+  const stat = (k, n, t) => `<div class="pf-stat"><div class="k">${E(k)}</div><div class="n">${n}</div>${t ? `<div class="t">${t}</div>` : ''}</div>`;
+  return `<div class="card"><div class="ch">Feiten van de run</div><p class="cs">Uit de opname van ${E(f.gemaakt ? new Date(f.gemaakt).toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' }) : 'onbekende datum')}. ${f.mock ? '<b>Let op: dit is een mock-run.</b>' : 'Een echte run (mock: nee).'}</p>
+<div class="pf-stats">
+${stat('Casus', E(f.casus), `${E(f.organisatie ?? '')} ${f.voorbeeld ? chip('voorbeeldcasus, zelfgekozen waarden', 'warn') : ''}`)}
+${stat('Model (GreenPT)', E(f.model ?? 'onbekend'), 'stelt alleen voor; beslist niets')}
+${stat('Aanroepen', getal(f.aanroepen), `één per grootheid${f.fouten ? `, ${f.fouten} fout` : ', geen fouten'}`)}
+${stat('Tokens in / uit', `${getal(f.invoerTokens)} / ${getal(f.uitvoerTokens)}`, 'zoals GreenPT ze meldt')}
+${stat('Energie', `${getal(f.energieWh, 2)} Wh`, f.co2Gram != null ? `${getal(f.co2Gram, 3)} g CO₂ (GreenPT)` : '')}
+${stat('Duur', `${getal((f.duurMs ?? 0) / 1000, 1)} s`, 'hele run, met 4 aanroepen tegelijk')}
+</div></div>`;
+}
+
+function invoerHtml() {
+  const c = P.casusVelden(S.opname);
+  const opd = c.opdracht ? kv(Object.entries(c.opdracht).map(([k, v]) => [k, E(typeof v === 'boolean' ? (v ? 'ja' : 'nee') : v)])) : '<p class="muted">Niet in het spoor gevonden.</p>';
+  return `<div class="card"><div class="ch">Invoer: de casus</div><p class="cs">De velden zoals de opname ze bewaart. Alles is een zelfgekozen voorbeeld; er is geen echte aanbesteding.</p>
+${kv(c.velden.map(([k, v]) => [k, E(v)]))}
+<div class="sh4">Wat het taalmodel over de casus kreeg</div><p class="pf-klein">Het blok OPDRACHT in elke prompt (uit het spoor).</p>${opd}
+<div class="sh4">Aanbestedingsfeiten die code uit de casus invulde</div>
+<ul class="pf-lijst">${c.ingevuld.map((x) => `<li><b>${E(x.waarde)}</b> in ${E(x.titel)} (${E(x.label)}) ${chip(x.herkomst ?? 'herkomst onbekend', 'warn')}<span class="rk">${E(x.afleiding ?? '')}</span></li>`).join('')}</ul></div>`;
+}
+
+function profielHtml() {
+  const prof = S.meetbaar.profiel ?? {};
+  const rijen = Object.entries(prof).map(([doel, p]) => {
+    const open = S.form?.doel === doel;
+    const gesch = (p.geschiedenis ?? []).map((g) => `<span class="rk">SEAL-${g.van} → SEAL-${g.naar}: ${E(g.reden)} (${E(g.door)})</span>`).join('');
+    const formulier = open ? `<form class="pf-form" data-form="profiel" data-doel="${E(doel)}">
+<label>Nieuw niveau <select name="niveau">${[0, 1, 2, 3, 4].map((n) => `<option value="${n}"${n === p.niveau ? ' selected' : ''}>SEAL-${n}</option>`).join('')}</select></label>
+<label class="pf-groei">Reden (verplicht) <input type="text" name="reden" required maxlength="200" placeholder="bijvoorbeeld: BIA noemt dit een kernproces"></label>
+<button type="submit" class="btn pf-prim">Niveau aanpassen</button><button type="button" class="btn" data-act="sluit">Annuleren</button>${foutRegel(`p:${doel}`)}</form>` : '';
+    return `<tr><td class="id">${E(doel)}</td><td>SEAL-${E(p.niveau)}</td><td>${E(p.vorm)}</td><td>${chip(p.herkomst, p.herkomst === 'aanname casus' ? 'warn' : 'acc')}${gesch}</td><td>${E(p.ondergrens)}<span class="rk">${E(p.ondergrensHerkomst ?? '')}</span></td><td>${open ? '' : `<button type="button" class="btn pf-sm" data-act="profiel" data-doel="${E(doel)}">Aanpassen</button>`}</td></tr>${open ? `<tr class="pf-formrij"><td colspan="6">${formulier}</td></tr>` : ''}`;
+  }).join('');
+  return `<div class="card" id="pf-profiel"><div class="ch">Invoer: niveauprofiel per SOV-doel</div><p class="cs">Op main vult nog geen formule het profiel: elk doel krijgt het aangenomen casusniveau, met herkomst "aanname casus". Octavians formule v3 per SOV-doel komt later (PR 16, nog niet op main). Afwijken mag alleen met een reden en nooit onder de ondergrens; dat doet <code>wijzigProfiel</code> uit de kern.</p>
+<div class="tw"><table><thead><tr><th>SOV-doel</th><th>Niveau</th><th>Vorm</th><th>Herkomst</th><th>Ondergrens</th><th></th></tr></thead><tbody>${rijen}</tbody></table></div>
+<p class="note">Na een wijziging wordt Octavians selectie <b>niet</b> opnieuw gedraaid: de gekozen clausules blijven die van SEAL-${E(S.meetbaar.casus?.niveau)}. De kern legt dat vast in de log ("niet-gedraaid").</p></div>`;
+}
+
+function documentHtml() {
+  return P.inkoperDocumenten(S.opname).map((d) => `<div class="card"><div class="ch">Invoer: document van de inkoper</div>
+<p class="cs">${chip('voorbeelddocument, door het team opgesteld', 'warn')} ${E(d.titel)}. De tekst hieronder komt uit de passages in het spoor van de opname (${d.delen.length} delen)${d.volledig === true ? '; de log meldt hetzelfde aantal passages, dus dit is het hele document' : d.volledig === false ? '; let op: de log meldt een ander aantal passages, dus de tekst is mogelijk onvolledig' : ''}.</p>
+${det(`doc:${d.bronId}`, 'Tekst tonen', `<div class="pf-doc">${d.delen.map((p) => `<p class="pf-klein">${E(p.plaats)} (${E(p.id)})</p><pre>${E(p.tekst)}</pre>`).join('')}</div>`)}</div>`).join('');
+}
+
+function selectieHtml() {
+  const s = P.selectie(S.opname);
+  const afv = s.afvallers.map((a) => det(`afv:${a.regel}`, `${E(a.regel)}: ${a.aantal} afgevallen`, a.redenen.map((r) => `<div class="pf-reden"><p>${E(r.reden)} <span class="muted">(${r.items.length})</span></p><ul>${r.items.map((x) => `<li>${E(x.titel)} <span class="muted">${E(x.id)}</span></li>`).join('')}</ul></div>`).join(''))).join('');
+  const gek = s.gekozenPerHoofdstuk.map((h) => det(`gek:${h.hoofdstuk}`, `${E(h.hoofdstuk)}: ${h.clausules.length}`, `<ul class="pf-lijst">${h.clausules.map((c) => `<li>${E(c.titel)} <span class="muted">${E(c.id)}</span> ${c.openPlekken.length ? chip(`${c.openPlekken.length} open plek${c.openPlekken.length === 1 ? '' : 'ken'}`, 'acc') : ''}</li>`).join('')}</ul>`)).join('');
+  return `<div class="card"><div class="ch">Selectie: Octavians vaste regels</div><p class="cs">${wieChip('regel')} ${E(s.bron ?? 'selecteer.py')}. Uit ${s.bibliotheek} clausules: <b>${s.gekozen} gekozen</b> en <b>${s.afgevallen} afgevallen</b>, elk afgevallen artikel met regel en reden. Ons systeem leest dit alleen.</p>
+<div class="grid2"><div><div class="sh4">Afgevallen per regel</div>${afv}</div><div><div class="sh4">Gekozen per hoofdstuk</div>${gek}${s.redenGekozenInOpname ? '' : '<p class="pf-klein">De opname bewaart per gekozen clausule geen reden; alleen de afvallers hebben er een.</p>'}</div></div></div>`;
+}
+
+function overzichtHtml() {
+  return `<div class="stack">${feitenHtml()}<div class="grid2">${invoerHtml()}<div class="stack">${documentHtml()}</div></div>${profielHtml()}${selectieHtml()}</div>`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Open plekken
+
+function plekkenHtml() {
+  const op = P.openPlekken(S.meetbaar);
+  const samen = Object.entries(op.perUitkomst).map(([k, n]) => chip(`${n} ${UITKOMST[k]?.[0] ?? k}`, UITKOMST[k]?.[1] ?? '')).join(' ');
+  return `<div class="card"><div class="ch">Alle ${op.totaal} open plekken, per soort</div><p class="cs">De soort komt uit een vaste regel (label en tekst rond de plek, nooit het clausule-id). Alleen meetwaarden gaan naar het taalmodel.</p><div class="pf-chips">${samen}</div>
+${op.groepen.map((g) => `<div class="sh4">${E(g.label)} (${g.plekken.length})</div><div class="tw"><table class="st"><thead><tr><th>Clausule</th><th>Plek</th><th>Wat er gebeurt</th><th>Waarom</th></tr></thead><tbody>${g.plekken.map((x) => `<tr><td data-l="Clausule">${E(x.clausuleTitel)}<span class="rk">${E(x.clausuleId)} #${E(x.plek.nr)}</span></td><td data-l="Plek">${E(x.plek.label || '(geen label)')}</td><td data-l="Uitkomst">${chip(UITKOMST[x.uitkomst.soort]?.[0] ?? x.uitkomst.soort, UITKOMST[x.uitkomst.soort]?.[1] ?? '')}<span class="rk">${E(x.uitkomst.tekst)}${x.uitkomst.voorstelId ? ` · <a href="#proef/kaarten" data-kaart="${E(x.uitkomst.voorstelId)}">naar de kaart</a>` : ''}</span></td><td data-l="Waarom">${E(x.uitkomst.detail ?? '')}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Grootheden: een kaart per voorstel
+
+function oordeelHtml(g) {
+  const b = g.beoordeling ?? { status: 'open' };
+  const huidig = b.status === 'open' ? chip('nog niet beoordeeld') : `${chip(P.OORDEEL_LABEL[b.status], OORDEEL_CHIP[b.status])}${b.label ? ` ${chip(b.label, b.status === 'andere-waarde' ? 'warn' : 'ok')}` : ''} <span class="pf-klein">${b.waarde ? `waarde "${E(b.waarde)}"` : ''}${b.reden ? ` · reden: ${E(b.reden)}` : ''} · door ${E(b.door)}</span>`;
+  const f = S.form && S.form.id === g.id ? S.form : null;
+  let formulier = '';
+  if (f) {
+    formulier = `<form class="pf-form" data-form="oordeel" data-id="${E(g.id)}" data-oordeel="${E(f.oordeel)}">${f.oordeel === 'andere-waarde' ? `<label>Waarde <input type="text" name="waarde" required maxlength="80" value="${E(g.waarde ?? '')}"></label>` : ''}<label class="pf-groei">Reden (verplicht) <input type="text" name="reden" required maxlength="200"></label><button type="submit" class="btn pf-prim">${f.oordeel === 'andere-waarde' ? 'Andere waarde opslaan' : 'Afwijzen'}</button><button type="button" class="btn" data-act="sluit">Annuleren</button></form>`;
+  }
+  return `<div class="pf-oordeel"><div class="sh4">Oordeel van de ambtenaar</div><p>${huidig}</p>
+<div class="pf-knoppen">${g.kanAkkoord ? `<button type="button" class="btn pf-prim" data-act="akkoord" data-id="${E(g.id)}">Akkoord</button>` : '<span class="pf-klein">Akkoord kan niet: er is geen gecontroleerde waarde.</span>'}
+<button type="button" class="btn" data-act="vorm" data-id="${E(g.id)}" data-oordeel="andere-waarde">Andere waarde</button>
+<button type="button" class="btn" data-act="vorm" data-id="${E(g.id)}" data-oordeel="afgewezen">Afwijzen</button>
+${b.status !== 'open' ? `<button type="button" class="btn" data-act="terug" data-id="${E(g.id)}">Oordeel terugdraaien</button>` : ''}</div>${formulier}${foutRegel(`o:${g.id}`)}</div>`;
+}
+
+function controleHtml(c) {
+  const r = (x, ja, nee) => (x === true ? `<li class="ja">${E(ja)}</li>` : x === false ? `<li class="nee">${E(nee)}</li>` : `<li class="nvt">${E(ja)}: niet gecontroleerd (geen citaat)</li>`);
+  return `<ul class="pf-ctl">${r(c.citaatInBron, 'Citaat staat letterlijk in de bron', 'Citaat staat niet letterlijk in de bron')}${r(c.waardeInCitaat, 'Waarde staat in het citaat', 'Waarde staat niet in het citaat')}</ul>`;
+}
+
+function alternatievenHtml(g) {
+  if (!g.alternatieven.length) return '';
+  return `<div class="sh4">Alternatieven (${g.alternatieven.length})</div><ul class="pf-alt">${g.alternatieven.map((a) => `<li><p><b>${E(a.waarde)}</b> ${a.bronSoort ? chip(a.bronSoort) : ''} ${a.zekerheid != null ? chip(`${a.zekerheid}% volgens regel`) : ''}</p>${a.citaat ? `<blockquote class="quote">${mark(a.citaatDelen)}<cite>${E(P.bronNaam(a.bron))}</cite></blockquote>` : ''}${a.controles ? controleHtml(a.controles) : ''}${a.zekerheidRegel ? `<p class="pf-klein">${E(a.zekerheidRegel)}</p>` : ''}${a.toelichting ? `<p class="pf-klein">Toelichting: ${E(a.toelichting)}</p>` : ''}<button type="button" class="btn" data-act="alt" data-id="${E(g.id)}" data-i="${a.index}">Kies dit alternatief</button></li>`).join('')}</ul><p class="pf-klein">Een alternatief kiezen telt als oordeel "andere waarde", met als reden "alternatief uit &lt;bron&gt;".</p>`;
+}
+
+/** De noot geldt alleen voor art. 25 van de Data Act: daarover gaat de uitleg (overstappen, niet sancties). */
+const isDataAct25 = (bron) => bron?.bronId === 'data-act' && /art\.\s*25\b/.test(bron.plaats ?? '');
+
+function dataActNoot(g) {
+  if (!isDataAct25(g.bron)) return '';
+  return `<p class="note"><b>Let op bij deze kaart.</b> ${E(g.zekerheid)}% zegt dat de bron een wettekst is, niet dat de waarde bij deze clausule past. ${E(g.bron.plaats)} van de Data Act gaat over overstappen wanneer dat technisch niet haalbaar is, niet over sancties. Of "${E(g.waarde)}" hier past, beoordeelt de ambtenaar.</p>`;
+}
+
+function kaartHtml(g) {
+  const b = g.beoordeling?.status ?? 'open';
+  const kop = `<span class="pf-kn">${E(g.naam)}</span><span class="pf-kw">${g.waarde ? E(g.waarde) : '<i>geen waarde</i>'}</span>${chip(g.statusLabel, g.status === 'voorgesteld' ? 'ok' : g.waarde ? 'warn' : 'bad')}${chip(`${g.zekerheid}%`, '')}${chip(P.OORDEEL_LABEL[b], OORDEEL_CHIP[b])}`;
+  const bron = g.bron ? kv([
+    ['Bron', `${E(g.bron.titel ?? g.bron.bronId)}${g.bron.url ? ` <a href="${E(g.bron.url)}" target="_blank" rel="noopener">openen ↗</a>` : ''}`],
+    ['Plaats', E(g.bron.plaats ?? 'onbekend')],
+    ['Soort', `${chip(g.bronSoort ?? 'onbekend', g.bronSoort === 'precedent' ? 'warn' : '')}${g.label && g.label !== g.bronSoort ? ` ${chip(g.label, 'warn')}` : ''}`],
+  ]) : '';
+  const passages = det(`pas:${g.id}`, `Passages die het model kreeg (${g.passages.length}, BM25)`, `<ul class="pf-lijst">${g.passages.map((p) => `<li>${E(p.titel ?? p.bronId)}, ${E(p.plaats ?? '')} <span class="muted">${E(p.id)}</span>${p.id === g.bron?.passageId ? ` ${chip('geciteerd', 'acc')}` : ''}</li>`).join('')}</ul><p class="pf-klein">Toegestane bronnen volgens ${wieChip('regel')} ${E(g.regel ?? '')} (regel van ons, geen bron): ${E(g.toegestaan.join(', '))}.</p>`);
+  const spoor = g.aanroep ? `${det(`pr:${g.id}`, 'Prompt (gebruikersbericht) tonen', `<pre class="pf-pre">${E(g.aanroep.gebruiker)}</pre>`)}${det(`an:${g.id}`, 'Ruw antwoord van het model tonen', `<pre class="pf-pre">${E(g.aanroep.antwoord)}</pre>${g.aanroep.afgekapt ? '<p class="pf-fout">Het antwoord is afgekapt.</p>' : ''}${g.aanroep.fout ? `<p class="pf-fout">Fout: ${E(g.aanroep.fout)}</p>` : ''}`)}` : '<p class="pf-klein">Geen aanroep in het spoor.</p>';
+  const body = `<div class="pf-kb">
+<div class="pf-k2"><div>
+${g.waarde ? `<div class="sh4">Waarde</div><p class="pf-groot">${E(g.waarde)} <span class="muted">(eenheid van de grootheid: ${E(g.eenheid)})</span></p>` : `<div class="sh4">Geen waarde</div><p>Het model vond in de passages geen waarde. Reden van het model:</p>`}
+${g.citaat ? `<div class="sh4">Citaat</div><blockquote class="quote">${mark(g.citaatDelen)}<cite>${E(P.bronNaam(g.bron))}</cite></blockquote>` : ''}
+${g.afgewezenDoorCode ? `<p class="pf-fout">Door code afgewezen: ${E(g.afgewezenDoorCode.reden)} (voorgestelde waarde "${E(g.afgewezenDoorCode.waarde)}").</p>` : ''}
+<div class="sh4">${g.waarde ? 'Toelichting van het model' : ''}</div><p>${wieChip('taalmodel')} ${E(g.toelichting ?? '')}</p>
+</div><div>
+${bron}
+<div class="sh4">Controles</div>${wieChip('code')}${controleHtml(g.controles)}
+<div class="sh4">Zekerheid</div><p>${wieChip('regel')} <b>${E(g.zekerheid)}%</b> volgens regel ${zekBalk(g.zekerheid)}</p><p class="pf-klein">${E(g.zekerheidRegel ?? '')}. Dit is geen gekalibreerde kans.</p>
+</div></div>
+${dataActNoot(g)}
+<div class="sh4">Komt in deze clausules</div><ul class="pf-lijst">${g.plekken.map((p) => `<li>${E(p.titel)} <span class="muted">${E(p.clausuleId)} #${E(p.plekNr)}</span>${p.status === 'eenheid-past-niet' ? ` ${chip('eenheid past niet: blijft open', 'warn')}<span class="rk">${E(p.reden)}</span>` : ''}</li>`).join('')}</ul>
+${passages}${spoor}
+${alternatievenHtml(g)}
+${oordeelHtml(g)}
+</div>`;
+  return `<article class="pf-kaart" id="kaart-${E(g.id.replace(/[^a-z0-9-]/gi, '-'))}">${det(`k:${g.id}`, kop, body, 'pf-k')}</article>`;
+}
+
+function kaartenHtml() {
+  const gs = P.grootheden(S.opname, S.meetbaar);
+  return `<div class="card"><div class="trb"><h3>Per grootheid een kaart (${gs.length})</h3><span><button type="button" class="btn" data-act="alles" data-pre="k:" data-aan="1">Alles uitklappen</button> <button type="button" class="btn" data-act="alles" data-pre="k:" data-aan="0">Alles inklappen</button></span></div>
+<p class="cs">Eén aanroep van het taalmodel per grootheid; de waarde geldt voor alle plekken van die grootheid. ${wieChip('taalmodel')} stelt voor, ${wieChip('code')} controleert, ${wieChip('regel')} geeft de zekerheid, ${wieChip('ambtenaar')} beslist.</p>
+${det('systeemprompt', 'Systeemprompt (voor alle aanroepen gelijk) tonen', `<pre class="pf-pre">${E(S.opname.spoor.systeem)}</pre>`)}
+<div class="pf-kaarten">${gs.map(kaartHtml).join('')}</div></div>`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// PvE-voorbeeld
+
+function pveHtml() {
+  const pve = kern.maakMeetbaarPve(S.meetbaar);
+  const w = P.pveWeergave(pve);
+  const m = pve.meta;
+  const lijst = S.pveFilter === 'open' ? w.filter((c) => c.plekken.length) : w;
+  const plekKlasse = (p) => (p.ingevuld ? (p.label === 'aangepast door ambtenaar' ? 'pf-m-aan' : 'pf-m-in') : p.wie === 'ambtenaar' && p.herkomst ? 'pf-m-vs' : 'pf-m-open');
+  const lid = (l) => l.delen.map((d) => (d.plek ? `<mark class="${plekKlasse(d.plek)}" title="${E(d.plek.ingevuld ? `${d.plek.label ?? ''} ${d.plek.herkomst ?? ''}`.trim() : `in te vullen door ${d.plek.wie}`)}">${E(d.t)}</mark>` : E(d.t))).join('');
+  return `<div class="card"><div class="trb"><h3>PvE-voorbeeld (${m.aantalClausules} clausules)</h3><span class="pf-knoppen"><button type="button" class="btn" data-act="dl" data-f="csv">CSV</button><button type="button" class="btn" data-act="dl" data-f="md">Markdown</button><button type="button" class="btn" data-act="dl" data-f="json">JSON</button></span></div>
+<p class="cs">Gemaakt in uw browser met <code>maakMeetbaarPve</code> uit de kern, op de opname plus uw beoordelingen. Open plekken: ${m.openPlekken.ingevuld} van ${m.openPlekken.totaal} ingevuld, ${m.openPlekken.open} nog open. Voorstellen: ${m.voorstellen.akkoord} akkoord, ${m.voorstellen.andereWaarde} aangepast, ${m.voorstellen.afgewezen} afgewezen, ${m.voorstellen.open} nog niet beoordeeld.</p>
+<div class="pf-chips"><span class="pf-lg"><mark class="pf-m-in">waarde</mark> ingevuld</span><span class="pf-lg"><mark class="pf-m-aan">waarde</mark> aangepast door ambtenaar</span><span class="pf-lg"><mark class="pf-m-vs">[voorstel]</mark> nog te beoordelen</span><span class="pf-lg"><mark class="pf-m-open">[open]</mark> nog in te vullen</span>
+<span class="seg-c" role="group" aria-label="Filter"><button type="button" data-act="pvef" data-v="alle" aria-pressed="${S.pveFilter === 'alle'}">Alle clausules</button><button type="button" data-act="pvef" data-v="open" aria-pressed="${S.pveFilter === 'open'}">Alleen met open plekken</button></span></div>
+<p class="note">${E(pve.disclaimer)}</p>
+<ol class="pf-pve">${lijst.map((c) => `<li><div class="pf-ph"><b>${E(c.nr)} ${E(c.titel)}</b> ${chip(c.soortRegel)} ${chip(`moment: ${c.moment}`)} ${c.sov.length ? chip(`${c.sov.join(', ')} (${c.vorm ?? 'vorm onbekend'})`, 'acc') : chip('geen SOV-doel')}</div>
+<ol class="pf-leden">${c.leden.map((l) => `<li>${lid(l)}</li>`).join('')}</ol>
+${kv([
+    ['Bewijs', E(c.bewijs)],
+    ...(c.plekken.filter((p) => !p.ingevuld).length ? [['Nog in te vullen', c.plekken.filter((p) => !p.ingevuld).map((p) => `${E(p.label || p.soort)}: <b>${E(p.wie)}</b>`).join('; ')]] : []),
+    ...(c.bronnen.length ? [['Bron van de waarde', c.bronnen.map((b) => `${E(P.bronNaam(b))}<span class="rk">"${E(b.citaat)}"</span>`).join('')]] : []),
+    ...(c.bronClausule ? [['Bron van de clausule', `${E(c.bronClausule)} <span class="muted">(Octavian; niet de bron van de waarde)</span>`]] : []),
+  ])}</li>`).join('')}</ol></div>`;
+}
+
+function download(fmt) {
+  const { inhoud, mime, bestandsnaam } = kern.meetbaarPve(S.meetbaar, fmt);
+  const url = URL.createObjectURL(new Blob([inhoud], { type: mime }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = bestandsnaam;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Redeneerboom
+
+function ketenHtml(keten) {
+  return `<ol class="pf-keten">${keten.map((s) => `<li><span class="pf-st">${E(s.stap)}</span>${wieChip(s.wie)}<span class="pf-tx">${E(s.tekst)}${s.detail ? `<span class="rk">${E(s.detail)}</span>` : ''}</span></li>`).join('')}</ol>`;
+}
+
+function boomHtml() {
+  const b = P.boomModel(S.opname, S.meetbaar);
+  const s = b.selectie;
+  const afv = det('b:afv', `<span class="pf-bt">${s.afgevallen} afgevallen</span>${wieChip('regel')}<span class="muted">elk met regel en reden</span>`, `<ul class="pf-boom">${s.afvallers.map((a) => `<li>${det(`b:afv:${a.regel}`, `<span class="pf-bt">${E(a.regel)}</span> <span class="muted">${a.aantal}</span>`, `<ul class="pf-boom">${a.redenen.flatMap((r) => r.items.map((x) => `<li class="pf-blad">${E(x.titel)} <span class="muted">${E(x.id)}</span><span class="rk">${E(r.reden)}</span></li>`)).join('')}</ul>`, 'pf-bd')}</li>`).join('')}</ul>`, 'pf-bd');
+  const clausule = (c) => {
+    const kop = `<span class="pf-bt">${E(c.nr)} ${E(c.titel)}</span>${c.plekken.length ? chip(`${c.plekken.length} open plek${c.plekken.length === 1 ? '' : 'ken'}`, 'acc') : chip('geen open plek')}${c.vaag.length ? chip(`${c.vaag.length} vage term`, 'warn') : ''}`;
+    const vaag = c.vaag.map((v) => `<li class="pf-blad">${wieChip('code')} vage term "${E(v.term)}" in lid ${v.lid + 1}: alleen gemarkeerd, niet ingevuld<span class="rk">${E(v.context)}</span></li>`).join('');
+    const plekken = c.plekken.map((p) => `<li>${det(`b:p:${c.id}#${p.nr}`, `<span class="pf-bt">#${E(p.nr)} ${E(p.label || '(geen label)')}</span>${chip(P.SOORT_LABEL[p.soort] ?? p.soort)}${chip(UITKOMST[p.uitkomst.soort]?.[0] ?? p.uitkomst.soort, UITKOMST[p.uitkomst.soort]?.[1] ?? '')}`, ketenHtml(p.keten), 'pf-bd')}</li>`).join('');
+    const leeg = c.plekken.length ? '' : `<li class="pf-blad">${wieChip('code')} geen open plek: de tekst gaat ongewijzigd naar het PvE (alleen variabelen zoals {{opdrachtgever}} worden ingevuld)</li>`;
+    return `<li>${det(`b:c:${c.id}`, kop, `<p class="pf-klein">${E(c.soortRegel)}${c.sov.length ? ` · ${E(c.sov.join(', '))}` : ''} · ${E(c.id)}</p><ul class="pf-boom">${leeg}${vaag}${plekken}</ul>`, 'pf-bd')}</li>`;
+  };
+  return `<div class="card"><div class="trb"><h3>Redeneerboom op de opname</h3><span><button type="button" class="btn" data-act="alles" data-pre="b:" data-aan="1">Alles uitklappen</button> <button type="button" class="btn" data-act="alles" data-pre="b:" data-aan="0">Alles inklappen</button></span></div>
+<p class="cs">De keten per open plek: clausule → open plek → soort (regel) → grootheid (regel) → passages (BM25, met bron) → voorstel (GreenPT) → controles (code) → zekerheid (regel) → oordeel (ambtenaar, live uit uw beoordelingen). Elke clausule en elke open plek staat erin, ook als hij open blijft.</p>
+<div class="lgrow"><span class="lb">Wie besliste:</span>${Object.keys(P.WIE).map(wieChip).join('')}</div>
+<ul class="pf-boom pf-wortel"><li><div class="pf-bkop"><span class="pf-bt">Bibliotheek: ${s.bibliotheek} clausules</span>${wieChip('regel')}<span class="muted">selectie: ${E(s.bron ?? 'selecteer.py')}</span></div>
+<ul class="pf-boom"><li>${afv}</li><li>${det('b:gek', `<span class="pf-bt">${s.gekozen} gekozen</span>${chip(`${b.aantalPlekken} open plekken`, 'acc')}`, `<ul class="pf-boom">${b.clausules.map(clausule).join('')}</ul>`, 'pf-bd')}</li></ul></li></ul></div>`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Eisentrechter
+
+function trechterHtml() {
+  const t = P.trechter(S.opname, S.meetbaar);
+  const max = Math.max(...t.map((s) => s.n), 1);
+  return `<div class="card"><div class="ch">Eisentrechter op de opname</div><p class="cs">Elk aantal is berekend uit de opname; de laatste stap uit uw beoordelingen in deze browser. De eenheid verandert onderweg (clausules, open plekken, voorstellen), dus de balken zijn geen percentages van één geheel.</p>
+<ol class="pf-tr">${t.map((s) => `<li${s.live ? ' class="live"' : ''}><div class="pf-trn"><b>${getal(s.n)}</b> <span>${E(s.eenheid)}</span></div><div class="pf-trb"><span class="pf-trbar"><i style="width:${(100 * s.n) / max}%${s.n ? ';min-width:3px' : ''}"></i></span><p>${E(s.label)} ${wieChip(s.wie)}${s.live ? ` ${chip('live', 'acc')}` : ''}</p>${s.detail ? `<p class="pf-klein">${E(s.detail)}</p>` : ''}</div></li>`).join('')}</ol></div>`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Eerlijkheid en wat ontbreekt nog
+
+function eerlijkHtml() {
+  const o = P.ontbreekt(S.opname, S.meetbaar);
+  const da = S.meetbaar.voorstellen.find((v) => isDataAct25(v.bron) && v.waarde);
+  const voorbeeld = da ? `<p>Voorbeeld uit deze opname: "<b>${E(da.waarde)}</b>" uit de Data Act (${E(da.bron.plaats)}) krijgt <b>${E(da.zekerheid)}%</b>, omdat de bron een wettekst is. Die bepaling gaat over overstappen wanneer dat technisch niet haalbaar is, niet over sancties. De waarde komt toch in de clausule over sancties of blokkades (${E(da.gebruiktIn.map((g) => g.clausuleId).join(', '))}). Dit is precies wat de ambtenaar moet beoordelen.</p><blockquote class="quote">${mark(P.markeer(da.citaat, da.waarde))}<cite>${E(P.bronNaam(da.bron))}</cite></blockquote>` : '';
+  const lijst = (items, f) => (items.length ? `<ul class="pf-lijst">${items.map(f).join('')}</ul>` : '<p class="muted">Geen.</p>');
+  return `<div class="stack"><div class="card"><div class="ch">De zekerheid zegt hoe sterk de soort bron is, niet of de waarde past</div><p class="cs">Zekerheid volgens regel: wettekst 95%, norm of handreiking 85%, document van de inkoper 80%, precedent 70% of 55%, waarde niet letterlijk in het citaat hoogstens 30%, geen bron 0%. Geen gekalibreerde kans.</p>${voorbeeld}</div>
+<div class="card"><div class="ch">Wat ontbreekt nog</div>
+<div class="sh4">Grootheden zonder waarde (${o.geenWaarde.length})</div>${lijst(o.geenWaarde, (x) => `<li><b>${E(x.naam)}</b>: de ambtenaar vult in<span class="rk">Reden van het model: ${E(x.reden)}</span></li>`)}
+<div class="sh4">Plekken waar de eenheid niet past (${o.eenheidPastNiet.length})</div>${lijst(o.eenheidPastNiet, (x) => `<li>${E(x.titel)} (${E(x.label)})<span class="rk">${E(x.reden)}</span></li>`)}
+<div class="sh4">Vage termen (${o.vaag.length}): alleen gemeld, niet ingevuld</div>${lijst(o.vaag, (x) => `<li>"${E(x.term)}" in ${E(x.clausuleId)}, lid ${x.lid + 1}<span class="rk">${E(x.context)}</span></li>`)}
+<div class="sh4">Dekking van WET: alleen een vaste lijst uit wet.js</div>${lijst(o.dekking, (x) => `<li>${chip(x.status, x.status === 'gedekt' ? 'ok' : 'bad')} ${E(x.titel)} <span class="muted">(${E([x.bron?.titel ?? x.bron?.bronId, x.bron?.plaats].filter(Boolean).join(', '))})</span>${x.toelichting ? `<span class="rk">${E(x.toelichting)}</span>` : ''}</li>`)}
+<p class="pf-klein">Alleen de wettelijke ondergrenzen die wet.js kent, worden gecontroleerd. Een plicht die daar niet in staat, ziet het systeem niet.</p>
+<div class="sh4">Beleidskeuzes zonder voorbeeld (${o.beleidskeuzes.length})</div>${lijst(o.beleidskeuzes, (x) => `<li>${E(x.titel)}: ${E(x.label)}<span class="rk">${E(x.toelichting)} Het systeem zoekt (nog) geen voorbeeld met citaat.</span></li>`)}
+<div class="sh4">Bewijsregels zijn grof</div><p>Bewijs en bewijsmoment komen uit een kleine regeltabel per onderwerp, niet per clausule. Zo vaak komt elke regel voor in de ${S.meetbaar.clausules.length} clausules:</p>${lijst(o.bewijsregels, (x) => `<li><b>${E(x.regel)}</b>: ${x.aantal}</li>`)}
+<div class="sh4">Niveau</div><p>Het profiel is een aanname per casus (herkomst: ${E(o.profielHerkomst.join(', '))}). Octavians formule v3 per SOV-doel staat nog niet op main.</p>
+</div></div>`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Tekenen
+
+const PANEEL = { overzicht: overzichtHtml, plekken: plekkenHtml, kaarten: kaartenHtml, pve: pveHtml, boom: boomHtml, trechter: trechterHtml, eerlijk: eerlijkHtml };
+
+function teken(anker) {
+  const root = S.root;
+  const oud = anker ? root.querySelector(anker) : null;
+  const top = oud ? oud.getBoundingClientRect().top : null;
+  root.querySelector('#pf-status').outerHTML = statusBalk();
+  root.querySelector('#pf-tabs').innerHTML = tabsHtml();
+  root.querySelector('#pf-paneel').innerHTML = PANEEL[S.tab]();
+  root.querySelector('#pf-paneel').setAttribute('aria-labelledby', `pf-t-${S.tab}`);
+  if (top != null) {
+    const nieuw = root.querySelector(anker);
+    if (nieuw) {
+      const d = nieuw.getBoundingClientRect().top - top;
+      if (Math.abs(d) > 0.5) window.scrollBy(0, d);
+    }
+  }
+}
+
+function kies(tab) {
+  if (!PANEEL[tab]) tab = 'overzicht';
+  S.tab = tab;
+  S.form = null;
+  teken();
+}
+
+function tabUitHash() {
+  const [v, sub] = location.hash.replace(/^#/, '').split('/');
+  if (v !== 'proef') return null;
+  return PANEEL[sub] ? sub : 'overzicht';
+}
+
+function koppel() {
+  const root = S.root;
+  root.addEventListener('toggle', (e) => {
+    const d = e.target.closest?.('details[data-d]');
+    if (!d) return;
+    if (d.open) S.open.add(d.dataset.d);
+    else S.open.delete(d.dataset.d);
+  }, true);
+  root.addEventListener('input', (e) => {
+    if (e.target.id === 'pf-door') {
+      S.door = e.target.value;
+      bewaarStaat();
+    }
+  });
+  root.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-tab],[data-act],[data-kaart]');
+    if (!t) return;
+    if (t.dataset.tab) {
+      history.replaceState(null, '', `#proef/${t.dataset.tab}`);
+      kies(t.dataset.tab);
+      return;
+    }
+    if (t.dataset.kaart) {
+      e.preventDefault();
+      S.open.add(`k:${t.dataset.kaart}`);
+      history.replaceState(null, '', '#proef/kaarten');
+      kies('kaarten');
+      root.querySelector(`#kaart-${t.dataset.kaart.replace(/[^a-z0-9-]/gi, '-')}`)?.scrollIntoView({ block: 'start' });
+      return;
+    }
+    const id = t.dataset.id;
+    const kaart = id ? `#kaart-${id.replace(/[^a-z0-9-]/gi, '-')}` : null;
+    switch (t.dataset.act) {
+      case 'akkoord':
+        voerUit({ type: 'oordeel', voorstelId: id, oordeel: 'akkoord', door: door(), op: nu() }, `o:${id}`);
+        teken(kaart);
+        break;
+      case 'vorm':
+        S.form = { id, oordeel: t.dataset.oordeel };
+        delete S.fout[`o:${id}`];
+        teken(kaart);
+        S.root.querySelector(`${kaart} form input`)?.focus({ preventScroll: true });
+        break;
+      case 'alt':
+        try {
+          voerUit(P.actieAlternatief(S.meetbaar, id, Number(t.dataset.i), door(), nu()), `o:${id}`);
+        } catch (err) {
+          S.fout[`o:${id}`] = err.message;
+        }
+        teken(kaart);
+        break;
+      case 'terug':
+        S.acties = S.acties.filter((a) => !(a.type === 'oordeel' && a.voorstelId === id));
+        bewaarStaat();
+        speelAf();
+        teken(kaart);
+        break;
+      case 'sluit':
+        S.form = null;
+        teken(t.closest('.pf-kaart') ? `#${t.closest('.pf-kaart').id}` : '#pf-profiel');
+        break;
+      case 'profiel':
+        S.form = { doel: t.dataset.doel };
+        teken('#pf-profiel');
+        S.root.querySelector('#pf-profiel form input')?.focus({ preventScroll: true });
+        break;
+      case 'wis':
+        if (!S.wisBevestig) {
+          S.wisBevestig = true;
+          teken('#pf-status');
+          setTimeout(() => {
+            if (S.wisBevestig) {
+              S.wisBevestig = false;
+              teken('#pf-status');
+            }
+          }, 4000);
+          break;
+        }
+        S.wisBevestig = false;
+        S.acties = [];
+        try {
+          window.localStorage.removeItem(P.staatSleutel(S.opname));
+        } catch {
+          /* geen opslag: niets te wissen */
+        }
+        speelAf();
+        teken('#pf-status');
+        break;
+      case 'alles': {
+        const aan = t.dataset.aan === '1';
+        S.root.querySelectorAll(`#pf-paneel details[data-d^="${t.dataset.pre}"]`).forEach((d) => {
+          d.open = aan;
+          if (aan) S.open.add(d.dataset.d);
+          else S.open.delete(d.dataset.d);
+        });
+        break;
+      }
+      case 'dl':
+        download(t.dataset.f);
+        break;
+      case 'pvef':
+        S.pveFilter = t.dataset.v;
+        teken();
+        break;
+      default:
+    }
+  });
+  root.addEventListener('submit', (e) => {
+    const f = e.target.closest('form[data-form]');
+    if (!f) return;
+    e.preventDefault();
+    const fd = new FormData(f);
+    if (f.dataset.form === 'oordeel') {
+      const id = f.dataset.id;
+      voerUit({ type: 'oordeel', voorstelId: id, oordeel: f.dataset.oordeel, waarde: fd.get('waarde') ?? undefined, reden: String(fd.get('reden') ?? ''), door: door(), op: nu() }, `o:${id}`);
+      teken(`#kaart-${id.replace(/[^a-z0-9-]/gi, '-')}`);
+    } else if (f.dataset.form === 'profiel') {
+      const doel = f.dataset.doel;
+      if (voerUit({ type: 'profiel', doel, niveau: Number(fd.get('niveau')), reden: String(fd.get('reden') ?? ''), door: door(), op: nu() }, `p:${doel}`)) S.form = null;
+      else S.form = { doel };
+      teken('#pf-profiel');
+    }
+  });
+  window.addEventListener('hashchange', () => {
+    const t = tabUitHash();
+    if (t && t !== S.tab) kies(t);
+  });
+}
+
+/**
+ * Start de weergave in `root`. `zetSwimlane(cijfers)` krijgt de aantallen uit de opname voor het diagram.
+ * @returns {Promise<object>} de cijfers
+ */
+export async function start({ root, zetSwimlane } = {}) {
+  S.root = root;
+  const antwoord = await fetch(OPNAME_URL);
+  if (!antwoord.ok) throw new Error(`De opname kon niet worden geladen (${antwoord.status}).`);
+  S.opname = P.controleerOpname(await antwoord.json());
+  P.controleerKern(kern);
+  laadStaat();
+  speelAf();
+  S.tab = tabUitHash() ?? 'overzicht';
+  const f = P.feiten(S.opname);
+  root.innerHTML = `<div class="vh"><h2>Proef: zaaksysteem</h2><p>Een afgespeelde opname van de meetbaar-stroom op de demo-casus "${E(f.casus)}" (${E(f.organisatie)}, een voorbeeld met zelfgekozen waarden). Octavians vaste regels kozen de clausules; ons systeem vulde elke open meetwaarde met een waarde uit een letterlijk citaat, liet code dat controleren en gaf een zekerheid volgens regel. U beslist als ambtenaar.</p></div>
+<div class="note pf-geen-ai"><b>Er worden hier geen nieuwe AI-aanroepen gedaan.</b> Alles komt uit de opname van één echte run (${E(f.model)}, ${getal(f.aanroepen)} aanroepen). Beoordelen, het niveau aanpassen en het PvE draaien in uw browser, met dezelfde code als de server (<code>kern/meetbaar.js</code>).</div>
+<div id="pf-status"></div>
+<div id="pf-tabs"></div>
+<div id="pf-paneel" role="tabpanel"></div>`;
+  koppel();
+  teken();
+  const cijfers = P.swimlaneCijfers(S.opname);
+  if (typeof zetSwimlane === 'function') zetSwimlane(cijfers);
+  return cijfers;
+}

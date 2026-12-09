@@ -1,5 +1,5 @@
-// Neemt de bronnen-eerst-run op voor het Proeflab: één casus, twee SEAL-niveaus, met prompts, ruwe antwoorden
-// en passageteksten. Schrijft ui/lab/bronnen-eerst-<casus>.json. Doet echte GreenPT-aanroepen (of --mock).
+// Neemt de bronnen-eerst-run op voor het prototype bronnen-eerst (ui/prototype/): één casus, twee SEAL-niveaus, met prompts, ruwe antwoorden
+// en passageteksten. Schrijft ui/prototype/bronnen-eerst-<casus>.json. Doet echte GreenPT-aanroepen (of --mock).
 // Gebruik: node scripts/neem-bronnen-op.mjs [casussen/hilversum-esb.json] [--niveaus seal4,seal2] [--mock]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -51,6 +51,6 @@ const opname = {
   passages,
   runs,
 };
-const doel = path.join(SYSTEEM, 'ui', 'lab', `bronnen-eerst-${casusId}${values.mock ? '-mock' : ''}.json`);
+const doel = path.join(SYSTEEM, 'ui', 'prototype', `bronnen-eerst-${casusId}${values.mock ? '-mock' : ''}.json`);
 fs.writeFileSync(doel, JSON.stringify(opname));
 console.log(`Opname: ${doel} (${Math.round(fs.statSync(doel).size / 1024)} kB)`);

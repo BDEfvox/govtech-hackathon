@@ -87,6 +87,11 @@ const BRONNEN = [
   { id: 'forum-standaardisatie', titel: 'Open standaarden: verplicht (pas toe of leg uit)', uitgever: 'Forum Standaardisatie (Logius)', versie: 'webpagina zoals opgehaald', datum: null, // datum = opgehaald-datum van het bestand (zie main)
     url: 'https://www.forumstandaardisatie.nl/open-standaarden/verplicht',
     soort: 'norm', taal: 'nl', licentie: 'Publieke website van Forum Standaardisatie', bestand: 'forum-standaardisatie.html', formaat: 'html', plaats: 'kop', htmlBegin: '<main', htmlEind: '</main>', optioneel: true },
+  // Openbaar beoordelingsinstrument van de Rijksoverheid: vijf dimensies, niveaus 1–5, deels meetbare criteria.
+  // Een openbare "Soeverein-app" met criteria is niet gevonden (zoektocht 9 dec 2026); dit is de dichtstbijzijnde openbare bron.
+  { id: 'dictu-toetsingsinstrument-2026', titel: 'Toetsingsinstrument Soevereiniteit Clouddiensten', uitgever: 'DICTU (Rijksoverheid)', versie: 'v1.0.1 (januari 2026)', datum: '2026-01',
+    url: 'https://www.dictu.nl/sites/default/files/bestanden/website/DICTU%20Toetsingsinstrument%20Soevereiniteit%20Clouddiensten%20v1.0.1.pdf',
+    soort: 'handreiking', taal: 'nl', licentie: 'Rijksoverheid (DICTU), publiek gepubliceerd; geen licentievermelding in het document gevonden', bestand: 'dictu-toetsingsinstrument-2026.pdf', formaat: 'pdf', plaats: 'pagina' },
 ];
 
 // ---------------------------------------------------------------------------------------------

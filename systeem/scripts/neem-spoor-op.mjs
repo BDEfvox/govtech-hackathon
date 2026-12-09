@@ -1,6 +1,6 @@
 // Neemt één volledige analyse op met elke AI-aanroep erin (de catalogus-pijplijn).
-// Let op: het Proeflab (ui/lab/) speelt nu de bronnen-eerst-opname af en gebruikt scripts/neem-bronnen-op.mjs.
-// Dit script schrijft daarom naar data/proef/ en niet meer naar ui/lab/.
+// Let op: het prototype bronnen-eerst (ui/prototype/) speelt nu de bronnen-eerst-opname af en gebruikt scripts/neem-bronnen-op.mjs.
+// Dit script schrijft daarom naar data/proef/ en niet naar ui/prototype/.
 //   node scripts/neem-spoor-op.mjs [casussen/hilversum-esb.json] [--mock] [--uit data/proef/spoor-hilversum.json]
 // Zonder --mock gebruikt dit GreenPT (sleutel uit systeem/.env) en kost het één echte run (~100 aanroepen).
 import fs from 'node:fs';
