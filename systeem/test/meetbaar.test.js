@@ -8,6 +8,7 @@ import { maakMockProvider, maakGreenPT } from '../src/ai/provider.js';
 import {
   maakMeetbaar, maakNiveauprofiel, pasProfielAan, wijzigProfiel, beoordeelVoorstel, maakMeetbaarPve, meetbaarPve,
   zoekPassages, bepaalZekerheid, bouwIndex, vulFeit, normaliseerWaarde, MeetbaarFout, SOV_DOELEN, LABEL_AANGEPAST,
+  LABEL_ALTERNATIEF, VOLGORDE_REGEL,
 } from '../src/meetbaar.js';
 import { MEETREGELS, meetregel } from '../src/meetregels.js';
 
@@ -16,8 +17,9 @@ const lees = (rel) => JSON.parse(fs.readFileSync(path.join(SYSTEEM, rel), 'utf8'
 const corpus = bronnen.laadCorpus(lees('data/corpus.json'));
 const selectie = lees('data/selectie-zaaksysteem-saas.json');
 const casus = () => structuredClone(lees('casussen/zaaksysteem-saas.json'));
+const leesBia = () => fs.readFileSync(path.join(SYSTEEM, 'casussen', casus().inkoperDocumenten[0].pad), 'utf8');
 const klok = () => new Date('2026-12-10T09:00:00.000Z');
-const DEMO_FOUTEN = { verzonnenCitaat: ['rapportagefrequentie'], waardeNietInCitaat: ['geheimhoudingsduur'] };
+const DEMO_FOUTEN = { verzonnenCitaat: ['rapportagefrequentie'], waardeNietInCitaat: ['geheimhoudingsduur'], verzonnenKandidaat: ['beschikbaarheid'] };
 
 // Nepprovider die alle prompts bewaart; antwoorden per grootheid via `antwoord(id, passages)`, anders geenWaarde.
 function maakTeller(antwoord = () => null) {
@@ -470,4 +472,176 @@ test('profielkeuze: huidig niveau uit het profiel, een doelniveau blijft open', 
   assert.equal(doel.waarde, null);
   assert.equal(doel.wie, 'inkoper');
   assert.equal(m.ai.aanroepen, 0);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Meer kandidaten per grootheid: elk gecontroleerd, op volgorde van een vaste regel, de ambtenaar kiest
+
+// Klein corpus voor de grootheid beschikbaarheid. De id's staan in de toegestane bronnen van die grootheid.
+const zin = (waarde) => `De beschikbaarheid van de dienst bedraagt minimaal ${waarde} per maand, gemeten over alle uren.`;
+const KLEIN = [
+  { id: 'bio2-2026', titel: 'Wet (test)', soort: 'wet', waarde: '97%' },
+  { id: 'gibit-2025', titel: 'GIBIT (test)', soort: 'voorwaarden', waarde: '98%' },
+  { id: 'lei-a', titel: 'Leidraad A (kenmerk 1)', soort: 'aanbesteding', waarde: '99%' },
+  { id: 'lei-b', titel: 'Leidraad B (kenmerk 2)', soort: 'aanbesteding', waarde: '99,9%' },
+  { id: 'lei-c', titel: 'Leidraad C (kenmerk 3)', soort: 'aanbesteding', waarde: '99,9%' },
+];
+const BIA = { titel: 'BIA (test)', tekst: zin('99,5%') };
+const WAARDE_VAN = Object.fromEntries([...KLEIN.map((b) => [b.id, b.waarde]), ['inkoper:1', '99,5%']]);
+const kandidaat = (bronId, extra = {}) => ({ waarde: WAARDE_VAN[bronId], passageId: `${bronId}#1`, citaat: zin(WAARDE_VAN[bronId]), toelichting: `uit ${bronId}`, ...extra });
+const VERZONNEN = 'De leverancier garandeert altijd een beschikbaarheid van 100% per maand.';
+
+async function kleineRun(antwoord) {
+  const passages = KLEIN.map((b) => ({ id: `${b.id}#1`, bronId: b.id, plaats: 'p. 1', tekst: zin(b.waarde) }));
+  const klein = bronnen.laadCorpus({ bronnen: KLEIN.map(({ waarde, ...b }) => b), passages, index: bouwIndex(passages) });
+  const tekst = 'Leverancier garandeert een beschikbaarheid van ten minste [INVULLEN: percentage] per maand.';
+  const start = tekst.indexOf('[INVULLEN');
+  const sel = { bron: 'test', gekozen: [{ id: 'x', titel: 'Beschikbaarheid', bron: 'test', clausule: {
+    hoofdstuk: 'Dienstverlening', titel: 'Beschikbaarheid', tekst: [tekst],
+    openPlekken: [{ lid: 0, label: 'percentage', start, eind: start + '[INVULLEN: percentage]'.length }],
+  } }], afvallers: [] };
+  const m = await maakMeetbaar({ naam: 'test', selectie: { niveau: 2 }, func: {} }, { selectie: sel, corpus: klein, bronnen, provider: maakTeller(() => antwoord), nu: klok, inkoperDocumenten: [BIA] });
+  return { m, v: m.voorstellen[0], plek: m.clausules[0].openPlekken[0] };
+}
+
+test('volgorde volgens de vaste regel, ook als het model een andere volgorde geeft', async () => {
+  const { m, v, plek } = await kleineRun({ kandidaten: [kandidaat('lei-a'), kandidaat('gibit-2025'), kandidaat('inkoper:1')] });
+  assert.equal(v.status, 'voorgesteld');
+  assert.equal(v.waarde, '99,5%');
+  assert.equal(v.bron.soort, 'inkoper');
+  assert.equal(v.zekerheid, 80);
+  assert.equal(v.label, 'document van de inkoper');
+  assert.equal(plek.waarde, '99,5%');
+  assert.equal(v.volgordeRegel, VOLGORDE_REGEL);
+  assert.deepEqual(v.alternatieven.map((a) => [a.waarde, a.bron.bronId, a.zekerheid]), [['98%', 'gibit-2025', 85], ['99%', 'lei-a', 55]]);
+  for (const a of v.alternatieven) {
+    for (const veld of ['waarde', 'eenheid', 'citaat', 'bron', 'controles', 'zekerheid', 'zekerheidRegel', 'toelichting', 'label']) assert.ok(veld in a, veld);
+    for (const veld of ['bronId', 'titel', 'plaats', 'passageId', 'soort']) assert.ok(veld in a.bron, veld);
+    assert.ok(!('nr' in a));
+    assert.deepEqual(a.controles, { citaatInBron: true, waardeInCitaat: true });
+  }
+  assert.equal(v.alternatieven[1].label, 'alleen precedent');
+  assert.ok(!('nr' in v));
+  assert.deepEqual(v.afgewezenKandidaten, []);
+  assert.ok(m.log.some((s) => s.wie === 'regel' && s.actie === 'volgorde' && /andere volgorde/.test(s.uitkomst)));
+});
+
+test('de wet staat boven voorwaarden, ook met het hogere percentage elders', async () => {
+  const { v } = await kleineRun({ kandidaten: [kandidaat('gibit-2025'), kandidaat('bio2-2026')] });
+  assert.equal(v.bron.soort, 'wet');
+  assert.equal(v.alternatieven[0].bron.soort, 'voorwaarden');
+});
+
+test('binnen één soort: eerst de hoogste zekerheid (precedentregel per kandidaat), daarna de volgorde van het model', async () => {
+  // lei-b en lei-c noemen allebei 99,9% (70%), lei-a staat alleen (55%)
+  const { v } = await kleineRun({ kandidaten: [kandidaat('lei-a'), kandidaat('lei-c'), kandidaat('lei-b')] });
+  assert.deepEqual([v, ...v.alternatieven].map((a) => [a.bron.bronId, a.zekerheid]), [['lei-c', 70], ['lei-b', 70], ['lei-a', 55]]);
+  assert.equal(v.precedenten[0].aanbesteding, 'kenmerk-2', 'de precedenten horen bij de kandidaat bovenaan');
+  assert.deepEqual(v.alternatieven[1].precedenten, []);
+});
+
+test('een kandidaat met een verzonnen citaat valt af, met reden in afgewezenKandidaten en in het log', async () => {
+  const { m, v } = await kleineRun({ kandidaten: [kandidaat('inkoper:1', { waarde: '100%', citaat: VERZONNEN }), { toelichting: 'leeg' }, kandidaat('gibit-2025')] });
+  assert.equal(v.status, 'voorgesteld');
+  assert.equal(v.waarde, '98%');
+  assert.equal(v.afgewezen, null);
+  assert.deepEqual(v.alternatieven, []);
+  assert.equal(v.afgewezenKandidaten.length, 2);
+  assert.equal(v.afgewezenKandidaten[0].waarde, '100%');
+  assert.equal(v.afgewezenKandidaten[0].citaat, VERZONNEN);
+  assert.match(v.afgewezenKandidaten[0].reden, /niet letterlijk/);
+  assert.match(v.afgewezenKandidaten[1].reden, /geen waarde met citaat/);
+  assert.ok(m.log.some((s) => s.wie === 'code' && s.actie === 'citaatcontrole' && /^Afgewezen "100%"/.test(s.uitkomst)));
+});
+
+test('vallen alle kandidaten af, dan is de status "afgewezen" zoals eerder', async () => {
+  const { v, plek } = await kleineRun({ kandidaten: [kandidaat('inkoper:1', { citaat: VERZONNEN }), kandidaat('gibit-2025', { citaat: VERZONNEN })] });
+  assert.equal(v.status, 'afgewezen');
+  assert.equal(v.waarde, null);
+  assert.equal(v.zekerheid, 0);
+  assert.deepEqual(v.controles, { citaatInBron: false, waardeInCitaat: null });
+  assert.match(v.afgewezen.reden, /niet letterlijk/);
+  assert.equal(v.afgewezenKandidaten.length, 2);
+  assert.equal(plek.status, 'geen-voorstel');
+});
+
+test('een waarde buiten het citaat blijft staan met hoogstens 30%; de soort bron gaat vóór de zekerheid', async () => {
+  const { v, plek } = await kleineRun({ kandidaten: [kandidaat('gibit-2025'), kandidaat('inkoper:1', { waarde: '99,7%' })] });
+  assert.equal(v.status, 'waarde-niet-in-citaat');
+  assert.equal(v.zekerheid, 30);
+  assert.equal(plek.gemarkeerd, true);
+  assert.equal(v.alternatieven[0].zekerheid, 85);
+});
+
+test('per bron één kandidaat en hoogstens drie; de vaste regel bepaalt welke, niet de plek in het antwoord', async () => {
+  const { v } = await kleineRun({ kandidaten: [kandidaat('lei-a'), kandidaat('lei-b'), kandidaat('gibit-2025'), kandidaat('gibit-2025'), kandidaat('inkoper:1')] });
+  assert.deepEqual([v, ...v.alternatieven].map((a) => a.bron.bronId), ['inkoper:1', 'gibit-2025', 'lei-b']);
+  assert.deepEqual(v.afgewezenKandidaten.map((a) => [a.passageId, a.reden.split(/[;(]/)[0].trim()]), [
+    ['gibit-2025#1', 'tweede kandidaat uit dezelfde bron'],
+    ['lei-a#1', 'meer dan 3 kandidaten'],
+  ]);
+});
+
+test('de oude vorm met één object werkt nog; een lege lijst is "geen waarde"', async () => {
+  const { v, plek } = await kleineRun(kandidaat('gibit-2025'));
+  assert.equal(v.status, 'voorgesteld');
+  assert.equal(v.waarde, '98%');
+  assert.equal(v.toelichting, 'uit gibit-2025');
+  assert.deepEqual(v.alternatieven, []);
+  assert.deepEqual(v.afgewezenKandidaten, []);
+  assert.equal(plek.waarde, '98%');
+  assert.equal((await kleineRun({ kandidaten: [] })).v.status, 'geen-waarde');
+  assert.equal((await kleineRun({ kandidaten: [{ toelichting: 'niets' }] })).v.status, 'fout');
+});
+
+test('een alternatief kiezen: waarde en bron gaan mee naar het PvE', async () => {
+  const { m, v } = await kleineRun({ kandidaten: [kandidaat('inkoper:1'), kandidaat('gibit-2025')] });
+  const kies = (extra, op = m) => beoordeelVoorstel(op, v.id, { oordeel: 'andere-waarde', door: 'Ambtenaar', ...extra }, klok);
+  for (const alternatief of [1, -1, 0.5, '0']) assert.throws(() => kies({ alternatief }), { code: 'ongeldig_alternatief' }, String(alternatief));
+  assert.throws(() => kies({ alternatief: 0, waarde: '90%' }), /niet allebei/);
+  assert.throws(() => beoordeelVoorstel(m, v.id, { oordeel: 'akkoord', alternatief: 0, door: 'A' }), /alleen bij het oordeel/);
+
+  const n = kies({ alternatief: 0, waarde: '' });
+  const b = n.voorstellen[0].beoordeling;
+  assert.equal(b.status, 'andere-waarde');
+  assert.equal(b.waarde, '98%');
+  assert.equal(b.alternatief, 0);
+  assert.equal(b.bron.bronId, 'gibit-2025');
+  assert.equal(b.reden, 'alternatief uit GIBIT (test)');
+  assert.equal(b.label, LABEL_ALTERNATIEF);
+  assert.match(n.log.at(-1).uitkomst, /Alternatief "98%" uit GIBIT/);
+  assert.equal(m.voorstellen[0].beoordeling.status, 'open', 'puur');
+  assert.equal(kies({ alternatief: 0, reden: 'Wij volgen de GIBIT' }).voorstellen[0].beoordeling.reden, 'Wij volgen de GIBIT');
+
+  const pve = maakMeetbaarPve(n);
+  const c = pve.clausules[0];
+  assert.match(c.tekst[0], /ten minste 98% per maand\./);
+  assert.equal(c.plekken[0].label, LABEL_ALTERNATIEF);
+  assert.equal(c.plekken[0].zekerheid, 85);
+  assert.deepEqual(c.bronnen, [{ bronId: 'gibit-2025', titel: 'GIBIT (test)', plaats: 'p. 1', citaat: zin('98%'), voorstelId: v.id }]);
+  assert.equal(pve.meta.voorstellen.andereWaarde, 1);
+  const md = meetbaarPve(n, 'md').inhoud;
+  assert.match(md, /= 98% \(alternatief gekozen door ambtenaar\)/);
+  assert.match(md, /Bron van de waarde:\*\* GIBIT \(test\), p\. 1/);
+
+  // daarna zelf een waarde invullen: geen bron meer, en de keuze staat in de geschiedenis
+  const zelf = kies({ waarde: '95%', reden: 'Eigen keuze' }, n);
+  assert.equal(zelf.voorstellen[0].beoordeling.alternatief, undefined);
+  assert.equal(zelf.voorstellen[0].beoordeling.geschiedenis[0].alternatief, 0);
+  assert.deepEqual(maakMeetbaarPve(zelf).clausules[0].bronnen, []);
+});
+
+test('mockrun: twee grootheden met kandidaten uit verschillende bronnen en één afgevallen kandidaat', async () => {
+  const doc = { titel: 'BIA', tekst: leesBia() };
+  const m = await draai(casus(), maakMockProvider({ meetwaardeFouten: DEMO_FOUTEN }), { inkoperDocumenten: [doc] });
+  assert.ok(m.voorstellen.filter((v) => v.alternatieven.length >= 1).length >= 2);
+  for (const v of m.voorstellen) {
+    const ids = [v.bron, ...v.alternatieven.map((a) => a.bron)].filter(Boolean).map((b) => b.bronId);
+    assert.equal(new Set(ids).size, ids.length, v.id);
+    assert.ok(ids.length <= 3, v.id);
+  }
+  const besch = m.voorstellen.find((v) => v.grootheid === 'beschikbaarheid');
+  assert.equal(besch.status, 'voorgesteld');
+  assert.ok(besch.alternatieven.length >= 1);
+  assert.equal(besch.afgewezenKandidaten.length, 1);
 });

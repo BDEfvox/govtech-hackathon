@@ -323,8 +323,10 @@ function leesPassages(prompt) {
 /**
  * Deterministische, offline provider voor tests en de expliciete `--mock`-demovlag. Meldt model 'mock' en impact null.
  * Leest de gestructureerde blokken uit de prompts van prompts.js en meetbaar.js; er gebeurt geen echte analyse.
- * `meetwaardeFouten: { verzonnenCitaat: [grootheid-id], waardeNietInCitaat: [grootheid-id] }` laat de mock voor die
- * grootheden bewust een verzonnen citaat of een waarde buiten het citaat geven, om de controles te laten zien.
+ * `meetwaardeFouten: { verzonnenCitaat: [grootheid-id], waardeNietInCitaat: [grootheid-id], verzonnenKandidaat:
+ * [grootheid-id] }` laat de mock voor die grootheden bewust fouten maken, om de controles te laten zien: alleen een
+ * kandidaat met een verzonnen citaat, alleen een kandidaat met een waarde buiten het citaat, of naast echte
+ * kandidaten één met een verzonnen citaat.
  */
 export function maakMockProvider(opties = {}) {
   const modelNaam = opties.model || 'mock';
@@ -424,8 +426,9 @@ function mockExtra(passages) {
   return { voorstellen };
 }
 
-// Meetwaarde: de eerste zin (in passagevolgorde) met een hoeveelheid in de gevraagde eenheid. Geen oordeel over de
-// inhoud; alleen getallen en eenheden. Voor eenheid 'tekst' geeft de mock geen waarde.
+// Meetwaarde: per bron de eerste zin (in passagevolgorde) met een hoeveelheid in de gevraagde eenheid, hoogstens drie
+// bronnen. Geen oordeel over de inhoud; alleen getallen en eenheden. Voor eenheid 'tekst' geeft de mock geen waarde.
+// De kandidaten staan bewust in omgekeerde passagevolgorde, zodat de vaste volgorderegel iets te doen heeft.
 const MOCK_EENHEID_WOORD = { uur: ['uur', 'uur'], minuut: ['minuut', 'minuten'], werkdag: ['werkdag', 'werkdagen'], dag: ['dag', 'dagen'], week: ['week', 'weken'], maand: ['maand', 'maanden'], jaar: ['jaar', 'jaar'] };
 
 function mockWaardeUit(zin, eenheid) {
@@ -444,20 +447,32 @@ function mockMeetwaarde(prompt, passages, fouten) {
   const id = /^id: (\S+)/m.exec(prompt)?.[1] ?? 'onbekend';
   const naam = /^naam: ([^\n]+)/m.exec(prompt)?.[1] ?? id;
   const eenheid = /^eenheid: (\S+)/m.exec(prompt)?.[1] ?? 'tekst';
+  const perBron = new Map();
   for (const [pid, tekst] of passages) {
+    const bron = pid.split('#')[0];
+    if (perBron.has(bron)) continue;
     for (const zin of zinnen(tekst)) {
       if (zin.includes('…')) continue;
       const waarde = mockWaardeUit(zin, eenheid);
       if (!waarde) continue;
-      if ((fouten.verzonnenCitaat ?? []).includes(id)) {
-        return { waarde, passageId: pid, citaat: `Volgens deze bron bedraagt de ${naam.toLowerCase()} altijd ${waarde}.`, toelichting: '[mock] Bewust verzonnen citaat, om de citaatcontrole te laten zien.' };
-      }
-      if ((fouten.waardeNietInCitaat ?? []).includes(id)) {
-        const anders = waarde.replace(/\d+/, (n) => String(Number(n) + 1));
-        return { waarde: anders, passageId: pid, citaat: zin, toelichting: '[mock] Bewust een waarde die niet in het citaat staat, om de waardecontrole te laten zien.' };
-      }
-      return { waarde, passageId: pid, citaat: zin, toelichting: `[mock] Eerste zin in de passages met een hoeveelheid in de eenheid "${eenheid}".` };
+      perBron.set(bron, { waarde, passageId: pid, zin });
+      break;
     }
   }
-  return { geenWaarde: true, reden: `[mock] Geen zin met een hoeveelheid in de eenheid "${eenheid}" in de passages.` };
+  const treffers = [...perBron.values()];
+  if (!treffers.length) return { geenWaarde: true, reden: `[mock] Geen zin met een hoeveelheid in de eenheid "${eenheid}" in de passages.` };
+
+  const echt = ({ waarde, passageId, zin }) => ({ waarde, passageId, citaat: zin, toelichting: `[mock] Eerste zin in deze bron met een hoeveelheid in de eenheid "${eenheid}".` });
+  const verzonnen = ({ waarde, passageId }) => ({ waarde, passageId, citaat: `Volgens deze bron bedraagt de ${naam.toLowerCase()} altijd ${waarde}.`, toelichting: '[mock] Bewust verzonnen citaat, om de citaatcontrole te laten zien.' });
+  const heeft = (soort) => (fouten[soort] ?? []).includes(id);
+  if (heeft('verzonnenCitaat')) return { kandidaten: [verzonnen(treffers[0])] };
+  if (heeft('waardeNietInCitaat')) {
+    const [{ waarde, passageId, zin }] = treffers;
+    const anders = waarde.replace(/\d+/, (n) => String(Number(n) + 1));
+    return { kandidaten: [{ waarde: anders, passageId, citaat: zin, toelichting: '[mock] Bewust een waarde die niet in het citaat staat, om de waardecontrole te laten zien.' }] };
+  }
+  if (heeft('verzonnenKandidaat')) {
+    return { kandidaten: [verzonnen(treffers[2] ?? treffers[0]), ...treffers.slice(0, 2).map(echt).reverse()] };
+  }
+  return { kandidaten: treffers.slice(0, 3).map(echt).reverse() };
 }

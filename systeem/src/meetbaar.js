@@ -5,8 +5,10 @@
 // - regel (regeltabellen in meetregels.js, geen bron): de soort van elke open plek, de grootheid, de toegestane
 //   bronnen, bewijs en bewijsmoment, de zekerheid;
 // - code: aanbestedingsfeiten invullen uit de casus, de citaatcontrole, de waardecontrole, de dekking;
-// - taalmodel: stelt per grootheid één waarde voor UITSLUITEND uit de aangeboden passages, met een letterlijk citaat;
-// - ambtenaar: keurt elke waarde goed, past haar aan of wijst haar af (beoordeelVoorstel).
+// - taalmodel: geeft per grootheid hoogstens drie kandidaten, elk uit een andere bron, UITSLUITEND uit de aangeboden
+//   passages en met een letterlijk citaat;
+// - regel: de volgorde van de kandidaten (BRONVOLGORDE), niet het model;
+// - ambtenaar: keurt elke waarde goed, kiest een alternatief, past haar aan of wijst haar af (beoordeelVoorstel).
 //
 // Portable core: geen node:-imports, geen fs, geen process.env. Alles wordt meegegeven.
 import { haalJson, kortAf } from './ai/json.js';
@@ -19,7 +21,7 @@ import {
   aanbestedingGroep, invulling,
 } from './meetregels.js';
 
-export const versie = 'meetbaar-2026-12-09.1';
+export const versie = 'meetbaar-2026-12-09.2';
 export const MAX_PASSAGES = 8;
 export const MAX_INKOPER_PASSAGES = 3;
 export const PARALLEL = 4;
@@ -27,6 +29,21 @@ export const SOV_DOELEN = ['SOV-1', 'SOV-2', 'SOV-3', 'SOV-4', 'SOV-5', 'SOV-6',
 export const LABEL_AANGEPAST = 'aangepast door ambtenaar';
 export const LABEL_ALLEEN_PRECEDENT = 'alleen precedent';
 export const LABEL_INKOPER = 'document van de inkoper';
+export const LABEL_ALTERNATIEF = 'alternatief gekozen door ambtenaar';
+
+export const MAX_KANDIDATEN = 3;
+// Meer dan dit wordt niet eens gecontroleerd (rekentijd: elke precedentcontrole loopt het corpus door).
+const MAX_GECONTROLEERD = 10;
+/** Vaste regel voor de volgorde van de kandidaten, op de soort van de geciteerde bron. */
+export const BRONVOLGORDE = ['inkoper', 'wet', 'norm', 'handreiking', 'beleid', 'voorwaarden', 'aanbesteding'];
+export const VOLGORDE_REGEL = 'Bovenaan staat wat de inkoper zelf vastlegde, dan de wet, dan normen en voorwaarden, dan eerdere aanbestedingen (vaste regel). De ambtenaar kiest.';
+
+const bronRang = (soort) => {
+  const i = BRONVOLGORDE.indexOf(soort);
+  return i === -1 ? BRONVOLGORDE.length : i;
+};
+/** Eerst de soort bron, binnen een soort de hoogste zekerheid, daarna de volgorde van het model (`nr`). */
+const vergelijkKandidaten = (a, b) => bronRang(a.bron.soort) - bronRang(b.bron.soort) || b.zekerheid - a.zekerheid || a.nr - b.nr;
 
 export class MeetbaarFout extends Error {
   constructor(code, bericht) {
@@ -352,8 +369,13 @@ export const MEETWAARDE_SYSTEEM = `Je helpt een Nederlandse gemeente een contrac
 
 Kies de waarde UITSLUITEND uit de bronpassages in de opdracht. Je bent zelf geen bron: wat niet in de passages staat, geef je niet. De contracttekst rond de open plek is GEEN bron; die zegt alleen wat er gevraagd wordt.
 
-Als een passage een waarde voor deze grootheid noemt, antwoord dan met:
-{"waarde":"…","passageId":"…","citaat":"…","toelichting":"…"}
+Noemen de passages een waarde voor deze grootheid, antwoord dan met hoogstens 3 kandidaten:
+{"kandidaten":[{"waarde":"…","passageId":"…","citaat":"…","toelichting":"…"}]}
+- Elke kandidaat komt uit een ANDERE bron. De bron is het deel van de passage-id vóór "#".
+- Noemen meerdere bronnen een waarde, geef ze dan allemaal (tot 3), ook als ze van elkaar verschillen: de ambtenaar moet die keuze zelf kunnen maken. Zijn er meer dan 3, neem dan in elk geval het document van de inkoper mee (passage-id begint met "inkoper:").
+- Noemt maar één bron een waarde, geef dan één kandidaat. Vul de lijst niet aan.
+- De volgorde van de kandidaten doet er niet toe: een vaste regel zet ze op volgorde.
+Per kandidaat:
 - "waarde": alleen de waarde met eenheid, zoals de passage die noemt (bijvoorbeeld "4 uur", "99,5%", "30 dagen", "1 werkdag"), zonder woorden die al rond [WAARDE] in de contracttekst staan (dus "99,5%", niet "99,5% per maand").
 - "passageId": de id van de passage waaruit je citeert.
 - "citaat": LETTERLIJK, teken voor teken, uit die ene passage gekopieerd (minimaal 25 tekens, geen samenvatting, geen weglatingen, geen aangepaste spelling). De waarde moet in het citaat staan. Een citaat dat niet letterlijk in de passage staat, wordt automatisch afgewezen.
@@ -414,6 +436,13 @@ async function pool(taken, max, f) {
 
 const getal = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
 const isTekst = (x) => typeof x === 'string' && x.trim().length > 0;
+/** Eén kandidaat uit het antwoord van het model; `nr` is de plek in de lijst van het model. */
+function leesKandidaat(x, nr) {
+  const k = x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+  const waarde = typeof k.waarde === 'number' && Number.isFinite(k.waarde) ? String(k.waarde) : k.waarde;
+  const schoon = (t) => (isTekst(t) ? t.trim() : null);
+  return { nr, waarde: schoon(waarde), citaat: schoon(k.citaat), passageId: schoon(k.passageId), toelichting: schoon(k.toelichting) };
+}
 const kort = (s, n = 60) => {
   const t = s.replace(/\s+/g, ' ').trimEnd();
   return t.length > n ? t.slice(0, n) : t;
@@ -512,13 +541,65 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
   stap({ wie: 'regel', actie: 'indeling', uitkomst: `${totaalPlekken} open plekken ingedeeld (${REGEL_LABEL}): ${Object.entries(tel).map(([s, n]) => `${s} ${n}`).join(', ')}. ${perGrootheid.size} grootheden gaan naar het taalmodel (één aanroep per grootheid).` });
   stap({ wie: 'regel', actie: 'bewijs', uitkomst: `Bewijs, bewijsmoment en soort regel per clausule uit BEWIJSREGELS (${REGEL_LABEL}).` });
 
-  // --- meetwaarden: één taalmodelaanroep per grootheid ---
+  // --- meetwaarden: één taalmodelaanroep per grootheid, hoogstens drie kandidaten ---
   const opdracht = opdrachtProfiel(casus);
   const voorstellen = [];
   const ai = { model: provider?.chatModel ?? null, beschikbaar: provider?.beschikbaar !== false, ...(provider?.beschikbaar === false ? { reden: provider.reden ?? 'De provider is niet beschikbaar.' } : {}), aanroepen: 0, invoerTokens: 0, uitvoerTokens: 0, energieWh: 0, co2Gram: 0, fouten: 0, perAanroep: [] };
   const sporen = spoor ? [] : null;
   const spoorPassages = spoor ? {} : null;
   const taken = [...perGrootheid.entries()].map(([gid, plekken]) => ({ g: meetregel(gid), plekken }));
+
+  /** De controles op één kandidaat: citaat, waarde, precedent en zekerheid. → { kandidaat } of { reden } */
+  function controleerKandidaat(k, { g, v, passageIds }) {
+    const { nr, waarde, citaat, passageId, toelichting } = k;
+    if (!waarde || !citaat) return { reden: 'geen waarde met citaat' };
+
+    // (a) citaat letterlijk in een van de aangeboden passages (nooit in een uitgesloten bron)
+    const volgorde = [...(passageIds.includes(passageId) ? [passageId] : []), ...passageIds.filter((p) => p !== passageId)];
+    let vc = null;
+    let reden = null;
+    for (const pid of volgorde) {
+      const r = bronnen.vindCitaat(pid.startsWith('inkoper:') ? sessie : corpus, citaat, { passageId: pid });
+      if (r.gevonden && !uitsluiten.has(r.bronId)) { vc = r; break; }
+      reden ??= r.reden;
+    }
+    if (!vc) return { reden: `citaat niet letterlijk gevonden in de aangeboden passages${reden ? ` (${reden})` : ''}` };
+    const meta = bronMeta(vc.bronId) ?? {};
+    const bron = { bronId: vc.bronId, titel: meta.titel ?? vc.bronId, plaats: vc.plaats ?? null, passageId: vc.passageId, soort: meta.soort ?? null, versie: meta.versie ?? null, url: meta.url ?? null };
+    stap({ wie: 'code', actie: 'citaatcontrole', onderwerp: v.id, uitkomst: `Citaat letterlijk gevonden in ${bron.titel}, ${bron.plaats ?? 'onbekende plaats'}.` });
+
+    // (b) waarde in het citaat
+    const inCitaat = waardeInTekst(waarde, citaat);
+    stap({ wie: 'code', actie: 'waardecontrole', onderwerp: v.id, uitkomst: inCitaat ? `De waarde "${waarde}" staat in het citaat (na normalisatie van getallen en eenheden).` : `Gemarkeerd: de waarde "${waarde}" staat NIET letterlijk in het citaat.` });
+
+    // precedent in andere aanbestedingen (zelfde genormaliseerde waarde, zelfde onderwerp)
+    let precedenten = [];
+    if (meta.soort === 'aanbesteding' && inCitaat) {
+      const eigen = aanbestedingGroep(meta);
+      const groepen = new Map();
+      for (const b of corpus.bronnen) {
+        if (b.soort !== 'aanbesteding' || uitsluiten.has(b.id)) continue;
+        const groep = aanbestedingGroep(b);
+        if (groep === eigen || groepen.has(groep)) continue;
+        for (const p of corpus.passages) {
+          if (p.bronId !== b.id) continue;
+          const laag = p.tekst.toLowerCase();
+          if (!g.kernwoorden.some((w) => laag.includes(w))) continue;
+          if (waardeInTekst(waarde, p.tekst)) { groepen.set(groep, { bronId: b.id, passageId: p.id, titel: b.titel }); break; }
+        }
+      }
+      precedenten = [...groepen.entries()].map(([aanbesteding, x]) => ({ aanbesteding, ...x }));
+    }
+    const z = bepaalZekerheid({ bronSoort: meta.soort ?? null, citaatGevonden: true, waardeInCitaat: inCitaat, andereAanbestedingen: precedenten.length });
+    stap({ wie: 'regel', actie: 'zekerheid', onderwerp: v.id, uitkomst: `"${waarde}" ${z.zekerheid}%: ${z.regel}${precedenten.length ? ` (bevestigd in ${precedenten.map((x) => x.passageId).join(', ')})` : ''}.` });
+    return {
+      kandidaat: {
+        nr, waarde, eenheid: g.eenheid, citaat, bron,
+        controles: { citaatInBron: true, waardeInCitaat: inCitaat },
+        zekerheid: z.zekerheid, zekerheidRegel: z.regel, label: z.label, toelichting, precedenten,
+      },
+    };
+  }
 
   await pool(taken, PARALLEL, async ({ g, plekken }) => {
     const v = {
@@ -540,6 +621,9 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
       passageIds: [],
       status: 'geen-waarde',
       afgewezen: null,
+      alternatieven: [],
+      afgewezenKandidaten: [],
+      volgordeRegel: VOLGORDE_REGEL,
       beoordeling: { status: 'open', waarde: null, reden: null, door: null, op: null, label: null, geschiedenis: [] },
     };
     voorstellen.push(v);
@@ -566,7 +650,7 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
     let antwoord;
     const start = new Date(tijdstip(nu)).getTime();
     try {
-      antwoord = await provider.chat({ systeem: MEETWAARDE_SYSTEEM, gebruiker, json: true, maxTokens: 2000, temperatuur: 0 });
+      antwoord = await provider.chat({ systeem: MEETWAARDE_SYSTEEM, gebruiker, json: true, maxTokens: 4000, temperatuur: 0 });
     } catch (e) {
       ai.aanroepen++;
       ai.fouten++;
@@ -589,12 +673,16 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
     const stapModel = { wie: 'taalmodel', actie: 'voorstel', onderwerp: v.id, model: antwoord.model ?? ai.model, impact: imp ? { energieWh: imp.energieWh ?? null, co2Gram: imp.co2Gram ?? null, invoerTokens: imp.invoerTokens ?? null, uitvoerTokens: imp.uitvoerTokens ?? null } : null };
 
     let j;
+    let kandidaten = [];
     try {
       if (antwoord.afgekapt === true) throw new Error('het antwoord is afgebroken (max_tokens bereikt)');
       j = haalJson(antwoord.tekst);
       if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('het antwoord is geen JSON-object');
-      if (typeof j.waarde === 'number' && Number.isFinite(j.waarde)) j.waarde = String(j.waarde);
-      if (j.geenWaarde !== true && !(isTekst(j.waarde) && isTekst(j.citaat))) throw new Error('het antwoord heeft geen waarde met citaat en geen "geenWaarde"');
+      if (j.geenWaarde !== true) {
+        // de oude vorm met één object telt als een lijst met één kandidaat
+        kandidaten = (Array.isArray(j.kandidaten) ? j.kandidaten : [j]).map(leesKandidaat);
+        if (kandidaten.length && !kandidaten.some((k) => k.waarde && k.citaat)) throw new Error('het antwoord heeft geen waarde met citaat en geen "geenWaarde"');
+      }
     } catch (e) {
       ai.fouten++;
       v.status = 'fout';
@@ -602,71 +690,57 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
       stap({ ...stapModel, uitkomst: `niet-gedraaid: antwoord niet bruikbaar (${e.message}).` });
       return;
     }
-    if (j.geenWaarde === true) {
+    if (!kandidaten.length) {
       v.status = 'geen-waarde';
       v.toelichting = isTekst(j.reden) ? j.reden.trim() : 'Het taalmodel vond geen waarde in de passages.';
       stap({ ...stapModel, uitkomst: `Geen waarde in de bronnen: ${v.toelichting}` });
       return;
     }
+    stap({ ...stapModel, uitkomst: `Voorstel ${kandidaten.map((k) => `"${k.waarde ?? '?'}" uit ${k.passageId ?? 'onbekende passage'}`).join('; ')}.` });
 
-    const waarde = j.waarde.trim();
-    const citaat = j.citaat.trim();
-    stap({ ...stapModel, uitkomst: `Voorstel "${waarde}" uit ${isTekst(j.passageId) ? j.passageId : 'onbekende passage'}.` });
-
-    // (a) citaat letterlijk in een van de aangeboden passages (nooit in een uitgesloten bron)
-    const volgorde = [...(passageIds.includes(j.passageId) ? [j.passageId] : []), ...passageIds.filter((p) => p !== j.passageId)];
-    let vc = null;
-    let reden = null;
-    for (const pid of volgorde) {
-      const r = bronnen.vindCitaat(pid.startsWith('inkoper:') ? sessie : corpus, citaat, { passageId: pid });
-      if (r.gevonden && !uitsluiten.has(r.bronId)) { vc = r; break; }
-      reden ??= r.reden;
+    const valtAf = (k, reden) => v.afgewezenKandidaten.push({ waarde: k.waarde, citaat: k.citaat, passageId: k.passageId, reden });
+    const gecontroleerd = [];
+    for (const k of kandidaten) {
+      if (k.nr >= MAX_GECONTROLEERD) {
+        valtAf(k, `niet gecontroleerd: het model gaf meer dan ${MAX_GECONTROLEERD} kandidaten`);
+        continue;
+      }
+      const uit = controleerKandidaat(k, { g, v, passageIds });
+      if (uit.reden) {
+        valtAf(k, uit.reden);
+        stap({ wie: 'code', actie: 'citaatcontrole', onderwerp: v.id, uitkomst: `Afgewezen "${k.waarde ?? '?'}": ${uit.reden}.` });
+      } else gecontroleerd.push(uit.kandidaat);
     }
-    if (!vc) {
+
+    // volgorde volgens de vaste regel; per bron blijft de beste over, hoogstens MAX_KANDIDATEN
+    const gekozen = [];
+    for (const k of [...gecontroleerd].sort(vergelijkKandidaten)) {
+      const reden = gekozen.some((x) => x.bron.bronId === k.bron.bronId)
+        ? `tweede kandidaat uit dezelfde bron (${k.bron.titel})`
+        : gekozen.length >= MAX_KANDIDATEN ? `meer dan ${MAX_KANDIDATEN} kandidaten; deze staat volgens de vaste regel lager` : null;
+      if (!reden) {
+        gekozen.push(k);
+        continue;
+      }
+      v.afgewezenKandidaten.push({ waarde: k.waarde, citaat: k.citaat, passageId: k.bron.passageId, reden });
+      stap({ wie: 'regel', actie: 'volgorde', onderwerp: v.id, uitkomst: `Niet getoond "${k.waarde}": ${reden}.` });
+    }
+
+    if (!gekozen.length) {
       v.status = 'afgewezen';
       v.controles = { citaatInBron: false, waardeInCitaat: null };
-      v.afgewezen = { waarde, citaat, passageId: j.passageId ?? null, reden: `citaat niet letterlijk gevonden in de aangeboden passages${reden ? ` (${reden})` : ''}` };
-      v.toelichting = 'Het voorgestelde citaat staat niet letterlijk in een aangeboden passage; het voorstel is afgewezen. De ambtenaar vult in.';
-      stap({ wie: 'code', actie: 'citaatcontrole', onderwerp: v.id, uitkomst: `Afgewezen: ${v.afgewezen.reden}.` });
+      v.afgewezen = { ...(v.afgewezenKandidaten.find((x) => x.waarde && x.citaat) ?? v.afgewezenKandidaten[0]) };
+      v.toelichting = 'Geen voorgesteld citaat staat letterlijk in een aangeboden passage; het voorstel is afgewezen. De ambtenaar vult in.';
       return;
     }
-    const meta = bronMeta(vc.bronId) ?? {};
-    v.waarde = waarde;
-    v.citaat = citaat;
-    v.bron = { bronId: vc.bronId, titel: meta.titel ?? vc.bronId, plaats: vc.plaats ?? null, passageId: vc.passageId, soort: meta.soort ?? null, versie: meta.versie ?? null, url: meta.url ?? null };
-    stap({ wie: 'code', actie: 'citaatcontrole', onderwerp: v.id, uitkomst: `Citaat letterlijk gevonden in ${v.bron.titel}, ${v.bron.plaats ?? 'onbekende plaats'}.` });
-
-    // (b) waarde in het citaat
-    const inCitaat = waardeInTekst(waarde, citaat);
-    v.controles = { citaatInBron: true, waardeInCitaat: inCitaat };
-    stap({ wie: 'code', actie: 'waardecontrole', onderwerp: v.id, uitkomst: inCitaat ? `De waarde "${waarde}" staat in het citaat (na normalisatie van getallen en eenheden).` : `Gemarkeerd: de waarde "${waarde}" staat NIET letterlijk in het citaat.` });
-
-    // precedent in andere aanbestedingen (zelfde genormaliseerde waarde, zelfde onderwerp)
-    let andere = 0;
-    if (meta.soort === 'aanbesteding' && inCitaat) {
-      const eigen = aanbestedingGroep(meta);
-      const groepen = new Map();
-      for (const b of corpus.bronnen) {
-        if (b.soort !== 'aanbesteding' || uitsluiten.has(b.id)) continue;
-        const groep = aanbestedingGroep(b);
-        if (groep === eigen || groepen.has(groep)) continue;
-        for (const p of corpus.passages) {
-          if (p.bronId !== b.id) continue;
-          const laag = p.tekst.toLowerCase();
-          if (!g.kernwoorden.some((w) => laag.includes(w))) continue;
-          if (waardeInTekst(waarde, p.tekst)) { groepen.set(groep, { bronId: b.id, passageId: p.id, titel: b.titel }); break; }
-        }
-      }
-      andere = groepen.size;
-      v.precedenten = [...groepen.entries()].map(([aanbesteding, x]) => ({ aanbesteding, ...x }));
+    const [top, ...rest] = gekozen.map(({ nr, ...k }) => k);
+    Object.assign(v, top);
+    v.alternatieven = rest;
+    v.status = top.controles.waardeInCitaat ? 'voorgesteld' : 'waarde-niet-in-citaat';
+    if (rest.length) {
+      const anders = gekozen.some((k, i) => i > 0 && k.nr < gekozen[i - 1].nr);
+      stap({ wie: 'regel', actie: 'volgorde', onderwerp: v.id, uitkomst: `${gekozen.map((k, i) => `${i + 1}. "${k.waarde}" uit ${k.bron.titel} (${k.bron.soort ?? 'onbekende soort'}, ${k.zekerheid}%)`).join('; ')}. Vaste regel op de soort bron${anders ? '; het model noemde ze in een andere volgorde' : ''}. De ambtenaar kiest.` });
     }
-    const z = bepaalZekerheid({ bronSoort: meta.soort ?? null, citaatGevonden: true, waardeInCitaat: inCitaat, andereAanbestedingen: andere });
-    v.zekerheid = z.zekerheid;
-    v.zekerheidRegel = z.regel;
-    v.label = z.label;
-    v.toelichting = isTekst(j.toelichting) ? j.toelichting.trim() : null;
-    v.status = inCitaat ? 'voorgesteld' : 'waarde-niet-in-citaat';
-    stap({ wie: 'regel', actie: 'zekerheid', onderwerp: v.id, uitkomst: `${z.zekerheid}%: ${z.regel}${v.precedenten.length ? ` (bevestigd in ${v.precedenten.map((x) => x.passageId).join(', ')})` : ''}.` });
   });
 
   // volgorde van de regeltabel, niet van binnenkomst
@@ -822,17 +896,31 @@ export const OORDELEN = ['akkoord', 'andere-waarde', 'afgewezen'];
 /**
  * @param {object} meetbaar
  * @param {string} voorstelId
- * @param {{ oordeel: 'akkoord'|'andere-waarde'|'afgewezen', waarde?: string, reden?: string, door: string }} b
+ * @param {{ oordeel: 'akkoord'|'andere-waarde'|'afgewezen', waarde?: string, alternatief?: number, reden?: string, door: string }} b
+ *   `alternatief`: index in voorstel.alternatieven; alleen bij 'andere-waarde', in plaats van `waarde`.
  */
-export function beoordeelVoorstel(meetbaar, voorstelId, { oordeel, waarde, reden, door } = {}, nu = () => new Date()) {
+export function beoordeelVoorstel(meetbaar, voorstelId, { oordeel, waarde, alternatief, reden, door } = {}, nu = () => new Date()) {
   const kopie = structuredClone(meetbaar);
   const v = (kopie.voorstellen ?? []).find((x) => x.id === voorstelId);
   if (!v) throw new MeetbaarFout('onbekend_voorstel', `Onbekend voorstel: ${voorstelId}`);
   if (!OORDELEN.includes(oordeel)) throw new MeetbaarFout('ongeldig_oordeel', `Oordeel moet ${OORDELEN.join(', ')} zijn, niet: ${String(oordeel)}`);
   const wie = verplicht(door, 'door');
   const tijd = tijdstip(nu);
+  const kiestAlternatief = alternatief !== undefined && alternatief !== null;
+  if (kiestAlternatief && oordeel !== 'andere-waarde') throw new MeetbaarFout('ongeldige_invoer', '"alternatief" hoort alleen bij het oordeel "andere-waarde".');
   let nieuw;
-  if (oordeel === 'akkoord') {
+  if (kiestAlternatief) {
+    if (waarde !== undefined && waarde !== null && waarde !== '') throw new MeetbaarFout('ongeldige_invoer', 'Geef "waarde" of "alternatief", niet allebei.');
+    const lijst = v.alternatieven ?? [];
+    if (!Number.isInteger(alternatief) || alternatief < 0 || alternatief >= lijst.length) {
+      throw new MeetbaarFout('ongeldig_alternatief', lijst.length ? `"alternatief" moet een geheel getal van 0 tot en met ${lijst.length - 1} zijn.` : 'Dit voorstel heeft geen alternatieven.');
+    }
+    const a = lijst[alternatief];
+    nieuw = {
+      status: 'andere-waarde', waarde: a.waarde, reden: isTekst(reden) ? reden.trim() : `alternatief uit ${a.bron.titel}`, label: LABEL_ALTERNATIEF,
+      alternatief, bron: { ...a.bron }, citaat: a.citaat, zekerheid: a.zekerheid,
+    };
+  } else if (oordeel === 'akkoord') {
     if (!v.waarde || v.controles?.citaatInBron !== true) throw new MeetbaarFout('geen_waarde', 'Er is geen gecontroleerde waarde om mee akkoord te gaan; kies "andere-waarde" met een reden.');
     nieuw = { status: 'akkoord', waarde: v.waarde, reden: typeof reden === 'string' && reden.trim() ? reden.trim() : null, label: v.zekerheid > 0 ? 'voorstel goedgekeurd' : null };
   } else if (oordeel === 'andere-waarde') {
@@ -846,14 +934,14 @@ export function beoordeelVoorstel(meetbaar, voorstelId, { oordeel, waarde, reden
     ...nieuw,
     door: wie,
     op: tijd,
-    geschiedenis: [...(oud.geschiedenis ?? []), ...(oud.status && oud.status !== 'open' ? [{ status: oud.status, waarde: oud.waarde, reden: oud.reden, door: oud.door, op: oud.op }] : [])],
+    geschiedenis: [...(oud.geschiedenis ?? []), ...(oud.status && oud.status !== 'open' ? [{ status: oud.status, waarde: oud.waarde, reden: oud.reden, door: oud.door, op: oud.op, ...(oud.alternatief != null ? { alternatief: oud.alternatief } : {}) }] : [])],
   };
   voegStapToe(kopie, tijd, {
     wie: 'ambtenaar',
     actie: 'beoordeling',
     onderwerp: voorstelId,
     door: wie,
-    uitkomst: oordeel === 'akkoord' ? `Akkoord met "${v.waarde}".` : oordeel === 'andere-waarde' ? `Andere waarde "${nieuw.waarde}" (${LABEL_AANGEPAST}): ${nieuw.reden}` : `Afgewezen: ${nieuw.reden}`,
+    uitkomst: oordeel === 'akkoord' ? `Akkoord met "${v.waarde}".` : kiestAlternatief ? `Alternatief "${nieuw.waarde}" uit ${nieuw.bron.titel} (${LABEL_ALTERNATIEF}): ${nieuw.reden}` : oordeel === 'andere-waarde' ? `Andere waarde "${nieuw.waarde}" (${LABEL_AANGEPAST}): ${nieuw.reden}` : `Afgewezen: ${nieuw.reden}`,
   });
   return kopie;
 }

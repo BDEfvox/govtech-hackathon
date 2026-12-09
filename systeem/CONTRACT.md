@@ -35,7 +35,7 @@ Een verzoek is hoogstens 1.000.000 bytes (413 `te_groot`).
 |---|---|---|
 | POST | `/api/meetbaar` | Maakt de gekozen clausules meetbaar, bewaart het resultaat en geeft het terug (201) met een `id` (`mb_…`). Body: zie "Aanvraag" |
 | GET | `/api/meetbaar/:id` | Het huidige resultaat |
-| POST | `/api/meetbaar/:id/voorstellen/:voorstelId/oordeel` | Body `{ "oordeel": "akkoord" \| "andere-waarde" \| "afgewezen", "waarde"?: "…", "reden"?: "…", "door": "naam" }`. Geeft het bijgewerkte resultaat |
+| POST | `/api/meetbaar/:id/voorstellen/:voorstelId/oordeel` | Body `{ "oordeel": "akkoord" \| "andere-waarde" \| "afgewezen", "waarde"?: "…", "alternatief"?: 0, "reden"?: "…", "door": "naam" }`. `alternatief` is de index in `voorstel.alternatieven`; alleen bij `andere-waarde`, in plaats van `waarde`. Geeft het bijgewerkte resultaat |
 | POST | `/api/meetbaar/:id/profiel` | Body `{ "doel": "SOV-3", "niveau": 4, "reden": "…", "door": "naam" }`. Geeft het bijgewerkte resultaat. De selectie wordt niet opnieuw gedraaid |
 | GET | `/api/meetbaar/:id/pve?formaat=json\|csv\|md` | PvE als download (standaard `json`) |
 
@@ -43,7 +43,7 @@ Een verzoek is hoogstens 1.000.000 bytes (413 `te_groot`).
 |---|---|
 | 400 `ongeldige_invoer`, `ontbrekend_veld`, `onbekend_veld` | De body klopt niet. Onbekende velden worden geweigerd, zodat een tikfout niet stil blijft |
 | 400 `onbekende_clausule`, `dubbele_clausule`, `tegenstrijdige_selectie` | `gekozen` bevat een id dat niet in `data/clausules.json` staat, een id staat er dubbel in, of een id is ook een afvaller |
-| 400 `ongeldig_oordeel`, `geen_waarde`, `onbekend_doel`, `onder_ondergrens`, `onbekend_formaat` | Oordeel, profielwijziging of exportformaat kan niet |
+| 400 `ongeldig_oordeel`, `geen_waarde`, `ongeldig_alternatief`, `onbekend_doel`, `onder_ondergrens`, `onbekend_formaat` | Oordeel, profielwijziging of exportformaat kan niet |
 | 404 `onbekend_meetbaar`, `onbekend_voorstel` | Het id bestaat niet (meer) |
 | 413 `te_groot` | Een tekst of lijst is te lang (zie de grenzen bij "Aanvraag") |
 | 502 `ai_fout` | Alle modelaanroepen zijn mislukt; er is niets bewaard |
@@ -377,7 +377,7 @@ toon dan een waarschuwing.
 
 ```json
 {
-  "versie": "meetbaar-2026-12-09.1",
+  "versie": "meetbaar-2026-12-09.2",
   "casus": { "naam": "Zaaksysteem als SaaS", "organisatie": "Gemeente Voorbeeldstad", "niveau": 3, "niveauHerkomst": "…",
              "tendersoort": "ict-zaak", "voorbeeld": true, "uitsluitenBronnen": [], "inkoperDocumenten": [] },
   "profiel": { "SOV-1": { "niveau": 3, "vorm": "minimumeis", "herkomst": "aanname casus", "toelichting": "…",
@@ -437,7 +437,7 @@ energie 0. Eén aanroep per **grootheid**, nooit per clausule; maximaal 4 tegeli
 | `profielkeuze` | Huidig of minimumniveau uit het niveauprofiel (`SEAL-n`). Een doel-, eind- of groeiniveau volgt niet uit het profiel en blijft open (`wie: inkoper`). |
 | `inschrijver` | Blijft open: in te vullen door inschrijver. |
 | `beleidskeuze` | Blijft open: in te vullen door inkoper. Het systeem stelt geen waarde voor (log: "niet-gedraaid"). |
-| `meetwaarde` | Per grootheid één voorstel (zie Voorstel). |
+| `meetwaarde` | Per grootheid één voorstel, met zo nodig alternatieven uit andere bronnen (zie Voorstel). |
 | `onbekend` | Geen regel kent het label: "onbekende open plek, in te vullen door inkoper". Nooit stil. |
 
 De indeling gebruikt het label en de tekst rond de plek, nooit het clausule-id. `eenheid.vorm: 'getal'` betekent dat
@@ -461,13 +461,36 @@ rond de plek staan niet dubbel in de clausule komen.
   "passageIds": ["…"],
   "status": "voorgesteld | waarde-niet-in-citaat | afgewezen | geen-waarde | geen-passages | niet-gedraaid | fout",
   "afgewezen": { "waarde": "…", "citaat": "…", "passageId": "…", "reden": "citaat niet letterlijk gevonden …" },
+  "alternatieven": [ { "waarde": "…", "eenheid": "tijd", "citaat": "…",
+                       "bron": { "bronId": "…", "titel": "…", "plaats": "…", "passageId": "…", "soort": "…", "versie": null, "url": null },
+                       "controles": { "citaatInBron": true, "waardeInCitaat": true }, "zekerheid": 55, "zekerheidRegel": "…",
+                       "label": "alleen precedent", "toelichting": "…", "precedenten": [] } ],
+  "afgewezenKandidaten": [ { "waarde": "…", "citaat": "…", "passageId": "…", "reden": "…" } ],
+  "volgordeRegel": "Bovenaan staat wat de inkoper zelf vastlegde, dan de wet, dan normen en voorwaarden, dan eerdere aanbestedingen (vaste regel). De ambtenaar kiest.",
   "beoordeling": { "status": "open | akkoord | andere-waarde | afgewezen", "waarde": null, "reden": null, "door": null, "op": null,
-                   "label": "voorstel goedgekeurd | aangepast door ambtenaar | null", "geschiedenis": [] } }
+                   "label": "voorstel goedgekeurd | aangepast door ambtenaar | alternatief gekozen door ambtenaar | null",
+                   "alternatief": "alleen na een gekozen alternatief: de index, met ook bron, citaat en zekerheid", "geschiedenis": [] } }
 ```
 
-Controles (code, geen model): (a) `citaatInBron`: het citaat staat letterlijk (na normalisatie, minimaal 25 tekens) in een
-van de **aangeboden** passages; die komen nooit uit `uitsluitenBronnen`. Faalt (a), dan `status: afgewezen`, `waarde: null`,
-zekerheid 0. (b) `waardeInCitaat`: elke hoeveelheid uit de waarde staat als hoeveelheid in het citaat ("vier uur" = "4 uur",
+**Kandidaten.** Het taalmodel geeft per grootheid hoogstens 3 kandidaten, elk uit een andere bron:
+`{ "kandidaten": [ { "waarde", "passageId", "citaat", "toelichting" } ] }`, of `{ "geenWaarde": true, "reden" }`. Eén los
+object (de oude vorm) telt als een lijst met één kandidaat. Elke kandidaat gaat apart door de controles en de
+zekerheidsregel hieronder. De volgorde komt van een vaste regel, niet van het model (`BRONVOLGORDE`: `inkoper`, `wet`,
+`norm`, `handreiking`, `beleid`, `voorwaarden`, `aanbesteding`; binnen een soort eerst de hoogste zekerheid, daarna de
+volgorde van het model). De soort gaat dus vóór de zekerheid: een document van de inkoper met een waarde buiten het citaat
+(30%) staat boven een gecontroleerde waarde uit de wet (95%).
+
+- De eerste kandidaat met een gevonden citaat vult de velden van het voorstel zelf (`waarde`, `citaat`, `bron`, …,
+  `precedenten`); `status` volgt hem. De andere staan in `alternatieven` (hoogstens 2), in dezelfde volgorde.
+- `afgewezenKandidaten` bevat wat afviel, met reden: citaat niet gevonden, geen waarde met citaat, een tweede kandidaat
+  uit dezelfde bron, of meer dan 3. Het log noemt ze ook.
+- Valt elke kandidaat af op het citaat, dan `status: afgewezen`, en `afgewezen` herhaalt de eerste.
+- `alternatieven` en `afgewezenKandidaten` zijn altijd lijsten (ook leeg). In een opname van vóór versie
+  `meetbaar-2026-12-09.2` ontbreken ze.
+
+Controles (code, geen model), per kandidaat: (a) `citaatInBron`: het citaat staat letterlijk (na normalisatie, minimaal 25 tekens) in een
+van de **aangeboden** passages; die komen nooit uit `uitsluitenBronnen`. Faalt (a), dan valt de kandidaat af; blijft er geen
+over, dan `status: afgewezen`, `waarde: null`, zekerheid 0. (b) `waardeInCitaat`: elke hoeveelheid uit de waarde staat als hoeveelheid in het citaat ("vier uur" = "4 uur",
 "99,5 procent" = "99.5%", "vier (4) jaar" = "4 jaar"; "4 uur" telt niet in "24 uur"). Faalt (b), dan
 `status: waarde-niet-in-citaat`, zekerheid max. 30, en de plekken krijgen `gemarkeerd: true`.
 
@@ -504,11 +527,15 @@ drempel) is daarom "niet gedekt", met toelichting.
 
 ### Beoordeling en PvE (portable; de eindpunten gebruiken deze functies)
 
-- `beoordeelVoorstel(meetbaar, voorstelId, { oordeel, waarde?, reden?, door }, nu?)` → nieuw Meetbaar. `oordeel`:
+- `beoordeelVoorstel(meetbaar, voorstelId, { oordeel, waarde?, alternatief?, reden?, door }, nu?)` → nieuw Meetbaar. `oordeel`:
   `akkoord` (alleen bij een gecontroleerde waarde), `andere-waarde` (waarde en reden verplicht; label "aangepast door
   ambtenaar"; werkt ook op een voorstel zonder waarde, zo vult de ambtenaar in) of `afgewezen` (reden verplicht). Het
   oordeel geldt voor alle plekken in `gebruiktIn`. Logstap `wie: 'ambtenaar'`, `actie: 'beoordeling'`. Past de eenheid
   van een andere waarde niet bij een plek, dan wordt het oordeel wel bewaard, maar blijft die plek in het PvE open met de reden.
+  Met `alternatief` (index in `alternatieven`, bij `andere-waarde`, niet samen met `waarde`) komen waarde, bron, citaat en
+  zekerheid van dat alternatief in de beoordeling. De reden is dan optioneel (standaard "alternatief uit <titel van de
+  bron>"), het label is "alternatief gekozen door ambtenaar" en het PvE noemt de bron van het alternatief. Een index
+  buiten bereik geeft `ongeldig_alternatief`.
 - `wijzigProfiel(meetbaar, doel, niveau, reden, door, nu?)` (en het pure `pasProfielAan(profiel, …)`): alleen met reden,
   niveau 0–4, nooit onder `ondergrens`. Logt ook "niet-gedraaid: Octavians selectie is niet opnieuw gedraaid".
 - `maakMeetbaarPve(meetbaar)` → `{ meta, clausules: [{ nr: 'C-01', id, titel, hoofdstuk, soortRegel, sov, vorm, bewijs, moment, tekst: [definitieve leden], plekken: [{ nr, lid, label, soort, voorstelId, tekst, ingevuld, wie, label, herkomst, bron, zekerheid }], bronnen: [{ bronId, titel, plaats, citaat, voorstelId }], bronClausule }], dekking, vaag, disclaimer }`.

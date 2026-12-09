@@ -1,7 +1,7 @@
 // Proef: de gekozen clausules van een casus meetbaar maken (src/meetbaar.js) en een opname wegschrijven.
 // Gebruik: node scripts/meetbaar-proef.mjs --casus zaaksysteem-saas [--mock] [--uit <pad>]
 //   --casus  naam van casussen/<casus>.json; de selectie komt uit data/selectie-<casus>.json
-//   --mock   deterministische nepprovider, geen netwerk en geen sleutel nodig. De mock geeft voor twee grootheden
+//   --mock   deterministische nepprovider, geen netwerk en geen sleutel nodig. De mock geeft voor drie grootheden
 //            bewust een verzonnen citaat of een waarde buiten het citaat, zodat de controles zichtbaar zijn.
 //   --uit    pad van de opname (het Meetbaar-object plus het spoor van prompts en antwoorden);
 //            standaard ui/proef/meetbaar-<casus>.json (met --mock: ui/proef/meetbaar-<casus>-mock.json)
@@ -20,7 +20,7 @@ import { maakMeetbaar } from '../src/meetbaar.js';
 const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const STANDAARD_MODEL = 'deepseek-v4.1-flash-1017';
 /** Bewuste fouten van de mock in de proef (zie --mock). */
-export const MOCK_FOUTEN = { verzonnenCitaat: ['rapportagefrequentie'], waardeNietInCitaat: ['geheimhoudingsduur'] };
+export const MOCK_FOUTEN = { verzonnenCitaat: ['rapportagefrequentie'], waardeNietInCitaat: ['geheimhoudingsduur'], verzonnenKandidaat: ['beschikbaarheid'] };
 
 const leesJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 
@@ -78,7 +78,12 @@ async function main() {
   console.log(`Grootheden ${t.grootheden} · voorgesteld ${tel('voorgesteld')} · waarde niet in citaat ${tel('waarde-niet-in-citaat')} · afgewezen ${tel('afgewezen')} · geen waarde ${tel('geen-waarde')} · fout ${tel('fout')}`);
   console.log(`Plekken: ingevuld ${t.ingevuld} · voorgesteld ${t.voorgesteld} · open ${t.open} · vage termen ${meetbaar.vaag.length} · plichten niet gedekt ${meetbaar.dekking.filter((d) => d.status === 'niet gedekt').length}`);
   console.log(`Aanroepen ${meetbaar.ai.aanroepen} · tokens ${meetbaar.ai.invoerTokens}/${meetbaar.ai.uitvoerTokens} · ${meetbaar.ai.energieWh.toFixed(3)} Wh · ${(meetbaar.duurMs / 1000).toFixed(1)} s`);
-  for (const x of v) console.log(`  ${x.grootheid.padEnd(32)} ${x.status.padEnd(22)} ${String(x.waarde ?? '-').padEnd(14)} ${String(x.zekerheid).padStart(3)}%  ${x.bron?.bronId ?? ''}`);
+  const regel = (naam, status, k) => console.log(`  ${naam.padEnd(32)} ${status.padEnd(22)} ${String(k.waarde ?? '-').padEnd(14)} ${String(k.zekerheid).padStart(3)}%  ${k.bron?.bronId ?? ''}`);
+  for (const x of v) {
+    regel(x.grootheid, x.status, x);
+    for (const [i, a] of x.alternatieven.entries()) regel('', `alternatief ${i}`, a);
+    for (const a of x.afgewezenKandidaten) console.log(`  ${''.padEnd(32)} ${'afgevallen'.padEnd(22)} ${String(a.waarde ?? '-').padEnd(14)}       ${a.reden}`);
+  }
   console.log(`Opname: ${doel} (${Math.round(fs.statSync(doel).size / 1024)} kB)`);
 }
 

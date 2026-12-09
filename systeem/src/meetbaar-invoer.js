@@ -181,15 +181,23 @@ export function valideerAanvraag(body, { aantalClausules }) {
   };
 }
 
-/** Body van POST …/oordeel. Of waarde en reden bij dit oordeel verplicht zijn, controleert beoordeelVoorstel. */
+/** Body van POST …/oordeel. Of waarde en reden bij dit oordeel verplicht zijn, en of `alternatief` bij dit voorstel
+ *  bestaat, controleert beoordeelVoorstel. */
 export function valideerOordeel(body) {
-  const b = object(body, 'body', ['oordeel', 'waarde', 'reden', 'door']);
+  const b = object(body, 'body', ['oordeel', 'waarde', 'alternatief', 'reden', 'door']);
   if (!OORDELEN.includes(b.oordeel)) throw fout('ongeldig_oordeel', `Oordeel moet ${OORDELEN.join(', ')} zijn.`);
   const waarde = tekst(b.waarde, 'waarde', LIMIETEN.waarde);
   if (waarde && b.oordeel !== 'andere-waarde') throw ongeldig('"waarde" hoort alleen bij het oordeel "andere-waarde".');
+  const kiestAlternatief = b.alternatief !== undefined && b.alternatief !== null;
+  if (kiestAlternatief) {
+    geheel(b.alternatief, 'alternatief', 0, 99);
+    if (b.oordeel !== 'andere-waarde') throw ongeldig('"alternatief" hoort alleen bij het oordeel "andere-waarde".');
+    if (waarde) throw ongeldig('Geef "waarde" of "alternatief", niet allebei.');
+  }
   return {
     oordeel: b.oordeel,
     waarde,
+    ...(kiestAlternatief ? { alternatief: b.alternatief } : {}),
     reden: tekst(b.reden, 'reden', LIMIETEN.reden),
     door: tekst(b.door, 'door', LIMIETEN.door, { verplicht: true }),
   };

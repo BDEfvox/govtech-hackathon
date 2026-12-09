@@ -8,6 +8,7 @@ import { invulling } from './meetregels.js';
 const SEAL_NAMEN = ['No Sovereignty', 'Jurisdictional Sovereignty', 'Data Sovereignty', 'Digital Resilience', 'Full Digital Sovereignty'];
 const LABEL_AANGEPAST = 'aangepast door ambtenaar';
 const LABEL_GOEDGEKEURD = 'voorstel goedgekeurd';
+const LABEL_ALTERNATIEF = 'alternatief gekozen door ambtenaar';
 export const MOCK_UITLEG = 'MOCK: een nepmodel zonder netwerk heeft de voorstellen gemaakt. Alleen om het systeem te testen; gebruik geen enkele waarde in een echte aanbesteding.';
 
 export class MeetbaarPveFout extends Error {
@@ -42,6 +43,10 @@ export function plekUitkomst(meetbaar, plek) {
     const bron = v?.bron && v.controles?.citaatInBron ? { bronId: v.bron.bronId, titel: v.bron.titel, plaats: v.bron.plaats, citaat: v.citaat } : null;
     if (b.status === 'andere-waarde') {
       const inv = invulling(b.waarde, plek.eenheid);
+      // een gekozen alternatief brengt zijn eigen bron en citaat mee; een zelf ingevulde waarde heeft geen bron
+      if (inv.past && Number.isInteger(b.alternatief)) {
+        return { ...basis, tekst: inv.tekst, ingevuld: true, wie: null, label: LABEL_ALTERNATIEF, herkomst: `alternatief met citaat, gekozen door ${b.door}`, bron: { bronId: b.bron.bronId, titel: b.bron.titel, plaats: b.bron.plaats, citaat: b.citaat }, zekerheid: b.zekerheid };
+      }
       if (inv.past) return { ...basis, tekst: inv.tekst, ingevuld: true, wie: null, label: LABEL_AANGEPAST, herkomst: `ambtenaar (${b.door})`, bron: null, zekerheid: null };
       return { ...basis, tekst: `[in te vullen door ambtenaar: ${inv.reden}]`, ingevuld: false, wie: 'ambtenaar', label: null, herkomst: null, bron: null, zekerheid: null };
     }
@@ -153,7 +158,7 @@ function naarMarkdown(m) {
     u.push(`- **Moment van bewijs:** ${c.moment}`);
     const open = c.plekken.filter((p) => !p.ingevuld);
     if (open.length) u.push(`- **Nog in te vullen:** ${open.map(wieTekst).join('; ')}`);
-    for (const p of c.plekken.filter((x) => x.ingevuld)) u.push(`- **Ingevuld:** ${p.label || p.soort} = ${p.tekst} (${p.label === LABEL_AANGEPAST ? LABEL_AANGEPAST : p.herkomst ?? 'onbekende herkomst'})`);
+    for (const p of c.plekken.filter((x) => x.ingevuld)) u.push(`- **Ingevuld:** ${p.label || p.soort} = ${p.tekst} (${p.label === LABEL_AANGEPAST || p.label === LABEL_ALTERNATIEF ? p.label : p.herkomst ?? 'onbekende herkomst'})`);
     for (const b of c.bronnen) u.push(`- **Bron van de waarde:** ${bronTekst(b)}`, '', `> ${String(b.citaat).replace(/\s+/g, ' ')}`, '');
     if (c.bronClausule) u.push(`- **Bron van de clausule (Octavian):** ${c.bronClausule}`);
     u.push('');

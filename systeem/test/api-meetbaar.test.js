@@ -262,6 +262,35 @@ test('oordeel en profiel: reden, naam en doel zijn verplicht en worden gecontrol
   assert.deepEqual((await vraag('GET', `/api/meetbaar/${m.id}`)).data, m);
 });
 
+test('oordeel met alternatief: waarde en bron van het alternatief, ook in het PvE', async () => {
+  const { vraag } = maakTestApi();
+  const { data: m } = await vraag('POST', '/api/meetbaar', aanvraag());
+  const v = m.voorstellen.find((x) => x.alternatieven.length);
+  assert.ok(v, 'de mock geeft minstens één voorstel met een alternatief');
+  const pad = `/api/meetbaar/${m.id}/voorstellen/${encodeURIComponent(v.id)}/oordeel`;
+  const basis = { oordeel: 'andere-waarde', door: 'S. de Vries' };
+  // buiten bereik, geen geheel getal, of in strijd met de rest van de body: niets verandert
+  isFout(await vraag('POST', pad, { ...basis, alternatief: v.alternatieven.length }), 400, 'ongeldig_alternatief', /alternatief/);
+  isFout(await vraag('POST', pad, { ...basis, alternatief: 1000 }), 400, 'ongeldige_invoer', /alternatief/);
+  for (const alternatief of [-1, 0.5, '0', true]) isFout(await vraag('POST', pad, { ...basis, alternatief }), 400, 'ongeldige_invoer', /alternatief/);
+  isFout(await vraag('POST', pad, { ...basis, alternatief: 0, waarde: '1 dag' }), 400, 'ongeldige_invoer', /niet allebei/);
+  isFout(await vraag('POST', pad, { oordeel: 'akkoord', alternatief: 0, door: 'x' }), 400, 'ongeldige_invoer', /andere-waarde/);
+  assert.deepEqual((await vraag('GET', `/api/meetbaar/${m.id}`)).data, m);
+
+  const r = await vraag('POST', pad, { ...basis, alternatief: 0 });
+  assert.equal(r.status, 200, r.body);
+  const a = v.alternatieven[0];
+  const b = r.data.voorstellen.find((x) => x.id === v.id).beoordeling;
+  assert.equal(b.waarde, a.waarde);
+  assert.equal(b.bron.bronId, a.bron.bronId);
+  assert.equal(b.reden, `alternatief uit ${a.bron.titel}`);
+  assert.equal(b.label, 'alternatief gekozen door ambtenaar');
+  const pve = (await vraag('GET', `/api/meetbaar/${m.id}/pve`)).data;
+  const plekken = pve.clausules.flatMap((c) => c.plekken).filter((p) => p.voorstelId === v.id && p.ingevuld);
+  assert.ok(plekken.length);
+  for (const p of plekken) assert.deepEqual(p.bron, { bronId: a.bron.bronId, titel: a.bron.titel, plaats: a.bron.plaats, citaat: a.citaat });
+});
+
 test('ongeldige en te grote invoer wordt geweigerd, zonder iets te bewaren', async () => {
   const { vraag, deps } = maakTestApi();
   const gevallen = [
