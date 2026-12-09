@@ -24,7 +24,10 @@ const heeftProfiel = (profiel) => SOV_DOELEN.every((d) => {
  */
 function selectieVan(meetbaar) {
   if (meetbaar.selectie?.gekozen) return meetbaar.selectie;
-  return { gekozen: (meetbaar.clausules ?? []).map((c) => ({ id: c.id, titel: c.titel, bron: c.bronClausule })) };
+  return {
+    gekozen: (meetbaar.clausules ?? []).map((c) => ({ id: c.id, titel: c.titel, bron: c.bronClausule })),
+    afvallers: meetbaar.selectie?.afvallers ?? [],
+  };
 }
 
 /**

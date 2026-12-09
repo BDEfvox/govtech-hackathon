@@ -17,7 +17,7 @@ const ZAAK = lees('ui/proef/meetbaar-zaaksysteem-saas.json').meetbaar;
 
 const gekozenVan = (m) => m.clausules.map((c) => ({ id: c.id, titel: c.titel, bron: c.bronClausule }));
 /** Dezelfde uitkomst, rechtstreeks uit de motor, zoals de JSON haar doorgeeft. */
-const motor = (m) => JSON.parse(JSON.stringify(maakSealEisen(m.profiel, { selectie: { gekozen: gekozenVan(m) } })));
+const motor = (m) => JSON.parse(JSON.stringify(maakSealEisen(m.profiel, { selectie: { gekozen: gekozenVan(m), afvallers: m.selectie?.afvallers ?? [] } })));
 const metProfiel = (m, niveau, streef = niveau) => ({ ...m, profiel: Object.fromEntries(SOV_DOELEN.map((d) => [d, { niveau, streef, herkomst: 'test' }])) });
 const hoofdstuk = (md) => md.slice(md.indexOf('## SEAL-eisen per soevereiniteitsdoel'), md.indexOf('## Dekking van wettelijke plichten'));
 
