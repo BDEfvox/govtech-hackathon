@@ -4,6 +4,7 @@
 import { valideer } from './invoer.js';
 import { MeetbaarFout, OORDELEN, SOV_DOELEN } from './meetbaar.js';
 import { leesToets } from './toets-b.js';
+import { leesKd } from './matrix-kd.js';
 
 export const LIMIETEN = {
   naam: 200,
@@ -110,7 +111,7 @@ function leesFeiten(f) {
 }
 
 function leesCasus(x) {
-  const c = object(x, 'casus', ['naam', 'organisatie', 'bestuurslaag', 'func', 'selectie', 'toets']);
+  const c = object(x, 'casus', ['naam', 'organisatie', 'bestuurslaag', 'func', 'selectie', 'toets', 'kd']);
   const f = object(c.func, 'casus.func', [...FUNC_BASIS, ...FUNC_FEITEN]);
   const s = object(c.selectie, 'casus.selectie', ['niveau', 'niveauHerkomst', 'tendersoort', 'scope']);
   const niveau = geheel(s.niveau, 'casus.selectie.niveau', 0, 4);
@@ -137,6 +138,8 @@ function leesCasus(x) {
   if (v.invoer.func.looptijdMaanden > 600) throw ongeldig('"casus.func.looptijdMaanden" is hoogstens 600.');
   const toets = leesToets(c.toets);
   if (toets.fout) throw fout(toets.fout.code, toets.fout.bericht);
+  const kd = leesKd(c.kd);
+  if (kd.fout) throw fout(kd.fout.code, kd.fout.bericht);
   // Alleen bekende velden gaan door: de aanroeper kan geen "voorbeeld" of "uitsluitenBronnen" meegeven.
   return {
     naam: v.invoer.naam,
@@ -144,6 +147,7 @@ function leesCasus(x) {
     func: { ...v.invoer.func, ...leesFeiten(f) },
     selectie: { niveau, niveauHerkomst, tendersoort, scope: leesScope(s.scope) },
     ...(toets.toets ? { toets: toets.toets } : {}),
+    ...(kd.kd ? { kd: kd.kd } : {}),
   };
 }
 

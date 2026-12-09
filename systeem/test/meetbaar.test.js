@@ -17,6 +17,8 @@ const lees = (rel) => JSON.parse(fs.readFileSync(path.join(SYSTEEM, rel), 'utf8'
 const corpus = bronnen.laadCorpus(lees('data/corpus.json'));
 const selectie = lees('data/selectie-zaaksysteem-saas.json');
 const casus = () => structuredClone(lees('casussen/zaaksysteem-saas.json'));
+// Het pad zonder matrix K×D: het niveau is dan de aanname van de casus.
+const casusZonderKd = () => { const { kd, ...rest } = casus(); return rest; };
 const leesBia = () => fs.readFileSync(path.join(SYSTEEM, 'casussen', casus().inkoperDocumenten[0].pad), 'utf8');
 const klok = () => new Date('2026-12-10T09:00:00.000Z');
 const DEMO_FOUTEN = { verzonnenCitaat: ['rapportagefrequentie'], waardeNietInCitaat: ['geheimhoudingsduur'], verzonnenKandidaat: ['beschikbaarheid'] };
@@ -304,18 +306,102 @@ test('een mislukte modelaanroep wordt gelogd en verder niets stil opgevuld', asy
 // Profiel
 
 test('niveauprofiel: alle acht doelen op het aangenomen niveau, herkomst "aanname casus"', () => {
-  const p = maakNiveauprofiel(casus());
+  const p = maakNiveauprofiel(casusZonderKd());
   assert.deepEqual(Object.keys(p), SOV_DOELEN);
   for (const d of SOV_DOELEN) {
     assert.equal(p[d].niveau, 3);
     assert.equal(p[d].vorm, 'minimumeis');
     assert.equal(p[d].herkomst, 'aanname casus');
     assert.equal(p[d].ondergrens, 0);
+    assert.equal(p[d].streef, 3);
+    assert.ok(!('bepaling' in p[d]) && !('afwijkingAanname' in p[d]));
   }
 });
 
+test('niveauprofiel met casus.kd: niveau en streef uit de matrix, met de bepaling erbij', () => {
+  const p = maakNiveauprofiel(casus());
+  assert.deepEqual(Object.keys(p), SOV_DOELEN);
+  for (const d of SOV_DOELEN) {
+    assert.equal(p[d].niveau, 3);
+    assert.equal(p[d].streef, 3);
+    assert.equal(p[d].vorm, 'minimumeis');
+    assert.equal(p[d].herkomst, 'matrix K×D (voorlopig)');
+    assert.match(p[d].toelichting, /K2 × D3/);
+    assert.match(p[d].toelichting, /aanname van het team/);
+    assert.match(p[d].toelichting, /Uitvalduur wijst op K3/);
+    assert.match(p[d].toelichting, /formule v3 \(PR 16\)/);
+    const { meldingen, ...rest } = p[d].bepaling;
+    assert.deepEqual(rest, { K: 'K2', D: 'D3', eis: 3, streef: 3, invoer: { stap0: 'kern', urenZonder: 72, d: 3 }, bron: 'seal-formule/matrix-k-d.yaml @ d02ab44 (PR 20, voorlopig)' });
+    assert.equal(meldingen.length, 1);
+    assert.ok(!('afwijkingAanname' in p[d]), 'matrix en aanname zijn hier gelijk');
+  }
+  assert.notEqual(p['SOV-1'].bepaling, p['SOV-2'].bepaling, 'elk doel een eigen kopie');
+});
+
+test('niveauprofiel: de BAG-casus komt uit de matrix op K2 × D2 = SEAL-2, zonder melding', () => {
+  const p = maakNiveauprofiel(lees('casussen/bag-purmerend.json'))['SOV-1'];
+  assert.deepEqual([p.bepaling.K, p.bepaling.D, p.niveau, p.streef], ['K2', 'D2', 2, 2]);
+  assert.deepEqual(p.bepaling.meldingen, []);
+  assert.ok(!('afwijkingAanname' in p));
+});
+
+test('niveauprofiel: K4 geeft eis 3 en streef 4; pasProfielAan behoudt streef en bepaling', () => {
+  const c = casus();
+  c.kd = { ...c.kd, stap0: 'kritiek', urenZonder: 1, d: 2 };
+  const p = maakNiveauprofiel(c);
+  assert.deepEqual([p['SOV-1'].niveau, p['SOV-1'].streef], [3, 4]);
+  const q = pasProfielAan(p, 'SOV-1', 4, 'streefniveau als eis', 'Inkoper', klok);
+  assert.equal(q['SOV-1'].niveau, 4);
+  assert.equal(q['SOV-1'].streef, 4);
+  assert.deepEqual(q['SOV-1'].bepaling, p['SOV-1'].bepaling);
+  assert.equal(q['SOV-1'].geschiedenis[0].vorigeHerkomst, 'matrix K×D (voorlopig)');
+});
+
+test('niveauprofiel: wijkt de matrix af van de aanname, dan staat dat bij elk doel en in de log', async () => {
+  const c = casus();
+  c.kd.d = 2;
+  const p = maakNiveauprofiel(c);
+  for (const d of SOV_DOELEN) {
+    assert.equal(p[d].niveau, 2);
+    assert.deepEqual(p[d].afwijkingAanname, { aanname: 3, matrix: 2 });
+  }
+  const m = await draai(c, maakTeller());
+  assert.equal(m.casus.niveau, 3, 'de selectie volgt nog selectie.niveau');
+  const regel = m.log.find((s) => s.actie === 'profiel').uitkomst;
+  assert.match(regel, /matrix K×D: K2 × D2/);
+  assert.match(regel, /wijkt af van het aangenomen casusniveau 3/);
+  assert.doesNotMatch(regel, /aanname casus/);
+});
+
+test('niveauprofiel: geeft de matrix geen niveau, dan geen profiel en geen terugval op de aanname', async () => {
+  for (const wijziging of [{ stap0: 'onbekend' }, { urenZonder: null }]) {
+    const c = casus();
+    Object.assign(c.kd, wijziging);
+    assert.throws(() => maakNiveauprofiel(c), (e) => e instanceof MeetbaarFout && e.code === 'geen_niveau' && /uitzoeken/.test(e.message));
+    const teller = maakTeller();
+    await assert.rejects(draai(c, teller), (e) => e.code === 'geen_niveau');
+    assert.equal(teller.prompts.length, 0, 'geen modelaanroep');
+  }
+});
+
+test('niveauprofiel: een ongeldig casus.kd is een fout, geen stil genegeerd blok', () => {
+  const c = casus();
+  c.kd.d = 5;
+  assert.throws(() => maakNiveauprofiel(c), (e) => e instanceof MeetbaarFout && e.code === 'ongeldige_invoer' && /casus\.kd\.d/.test(e.message));
+});
+
+test('een ongeldig casus.kd is ook met een meegegeven profiel een fout; onbekend dan niet', async () => {
+  const extra = { profiel: maakNiveauprofiel(casusZonderKd()) };
+  const fout = casus();
+  fout.kd.d = 5;
+  await assert.rejects(draai(fout, maakTeller(), extra), (e) => e instanceof MeetbaarFout && e.code === 'ongeldige_invoer');
+  const onbekend = casus();
+  onbekend.kd.stap0 = 'onbekend';
+  assert.equal((await draai(onbekend, maakTeller(), extra)).profiel['SOV-1'].herkomst, 'aanname casus');
+});
+
 test('pasProfielAan: alleen met reden, niet onder de ondergrens, gelogd', () => {
-  const p = maakNiveauprofiel(casus(), { ondergrens: { 'SOV-3': 2 } });
+  const p = maakNiveauprofiel(casusZonderKd(), { ondergrens: { 'SOV-3': 2 } });
   assert.throws(() => pasProfielAan(p, 'SOV-3', 4, '', 'Inkoper'), MeetbaarFout);
   assert.throws(() => pasProfielAan(p, 'SOV-3', 4, 'reden', ''), MeetbaarFout);
   assert.throws(() => pasProfielAan(p, 'SOV-3', 1, 'lager risico', 'Inkoper'), /ondergrens/);
@@ -463,7 +549,7 @@ test('profielkeuze: huidig niveau uit het profiel, een doelniveau blijft open', 
   const sel = { bron: 'test', gekozen: [{ id: 'g', titel: 'Groeipad', bron: 'EU Cloud Sovereignty Framework, SOV-3', clausule: {
     hoofdstuk: 'Soevereiniteit', titel: 'Groeipad', tekst: [tekst], openPlekken: [plek('startniveau'), plek('doelniveau')],
   } }], afvallers: [] };
-  const m = await maakMeetbaar(casus(), { selectie: sel, corpus, bronnen, provider: maakTeller(), nu: klok });
+  const m = await maakMeetbaar(casusZonderKd(), { selectie: sel, corpus, bronnen, provider: maakTeller(), nu: klok });
   const [start, doel] = m.clausules[0].openPlekken;
   assert.equal(start.soort, 'profielkeuze');
   assert.equal(start.waarde, 'SEAL-3');
@@ -472,6 +558,10 @@ test('profielkeuze: huidig niveau uit het profiel, een doelniveau blijft open', 
   assert.equal(doel.waarde, null);
   assert.equal(doel.wie, 'inkoper');
   assert.equal(m.ai.aanroepen, 0);
+
+  const metKd = await maakMeetbaar(casus(), { selectie: sel, corpus, bronnen, provider: maakTeller(), nu: klok });
+  const [startKd] = metKd.clausules[0].openPlekken;
+  assert.deepEqual([startKd.waarde, startKd.herkomst], ['SEAL-3', 'matrix K×D (voorlopig)']);
 });
 
 // ---------------------------------------------------------------------------------------------

@@ -483,3 +483,19 @@ test('casus.toets gaat via de API de kern in; een onbekend antwoord is een 400',
   const fout = await vraag('POST', '/api/meetbaar', aanvraag((b) => { b.casus.toets = { beschikbaarheid: { B7: 'twee-uur' }, herkomst: 'inkoper' }; }));
   isFout(fout, 400, 'ongeldige_invoer', /casus\.toets\.beschikbaarheid\.B7/);
 });
+
+test('casus.kd gaat via de API de kern in: niveau uit de matrix; ongeldig of onbekend is een 400', async () => {
+  const { vraag, deps } = maakTestApi();
+  const kd = { stap0: 'kern', urenZonder: 72, d: 2, herkomst: 'aanname van het team' };
+  const r = await vraag('POST', '/api/meetbaar', aanvraag((b) => { b.casus.kd = { ...kd }; }));
+  assert.equal(r.status, 201, r.body);
+  assert.equal(r.data.profiel['SOV-1'].niveau, 2);
+  assert.equal(r.data.profiel['SOV-1'].herkomst, 'matrix K×D (voorlopig)');
+  assert.deepEqual(r.data.profiel['SOV-1'].afwijkingAanname, { aanname: 3, matrix: 2 });
+  assert.deepEqual(r.data.invoer.kd, kd);
+
+  isFout(await vraag('POST', '/api/meetbaar', aanvraag((b) => { b.casus.kd = { ...kd, stap0: 'vitaal' }; })), 400, 'ongeldige_invoer', /casus\.kd\.stap0/);
+  isFout(await vraag('POST', '/api/meetbaar', aanvraag((b) => { b.casus.kd = { ...kd, extra: 1 }; })), 400, 'onbekend_veld', /casus\.kd/);
+  isFout(await vraag('POST', '/api/meetbaar', aanvraag((b) => { b.casus.kd = { ...kd, urenZonder: null }; })), 400, 'geen_niveau', /uitzoeken/);
+  assert.equal(deps.opslag.rijen.size, 1, 'bij een fout is niets bewaard');
+});

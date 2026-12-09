@@ -16,7 +16,7 @@ Bronnen: `WERKSTAND.md` en `seal-formule/` (PR 16), `pitch/PITCHTEKST.md` (PR 15
 
 | Onderdeel | Wie | Waar | Stand op main |
 |---|---|---|---|
-| Niveau bepalen: profiel per soevereiniteitsdoel SOV-1..8, met per doel de vorm (minimumeis of gunningscriterium) | Octavian | `seal-formule/` (PR 16) | Niet op main. Op main is het niveau een **aanname per casus** (`contracten/regels/casussen.yaml`). |
+| Niveau bepalen: profiel per soevereiniteitsdoel SOV-1..8, met per doel de vorm (minimumeis of gunningscriterium) | Octavian | `seal-formule/` (PR 16) | Niet op main. Op main is het niveau een **aanname per casus** (`contracten/regels/casussen.yaml`). Ons systeem kan het niveau ook uit de voorlopige matrix K×D (PR 20) halen, zie §3 stap 2. |
 | Clausulebibliotheek: 119 artikelen en bijlagen, met bron en motivering | Octavian | `contracten/generator/` → `contracten/regels/eisen.yaml` | Op main, wordt "zonder mazen" herschreven in PR 16 |
 | Selectie met vaste regels: R-NIVEAU, R-TENDER, R-SCOPE, R-OMVANG, R-DATASOORT, R-VOORWAARDE (+ R-KERN in PR 16) | Octavian | `contracten/regels/selecteer.py` | Op main |
 | Wet- en rechtspraakwacht | Octavian | `wetwacht/` (PR 14) | Niet op main |
@@ -32,9 +32,16 @@ Octavian kiest dus *welke* clausules gelden en maakt ze waterdicht. Wij maken ze
 ## 3. Stroom
 
 1. **Invoer (inkoper):** tendersoort en scope (Octavians velden: `omvang`, `schaal`, `veldgroepen`, `datasoorten`, `voorwaarden`), een FUNC-omschrijving en, als de inkoper die heeft, eigen documenten als tekst (bijvoorbeeld een BIA of het informatiebeveiligingsbeleid).
-2. **Niveauprofiel:** `profiel = { 'SOV-1': { niveau, vorm, herkomst }, … 'SOV-8': … }`.
-   - Op main vullen we alle doelen met het aangenomen casusniveau. De herkomst is dan "aanname casus".
-   - Zodra PR 16 op main staat, vult formule v3 het profiel.
+2. **Niveauprofiel:** `profiel = { 'SOV-1': { niveau, streef, vorm, herkomst }, … 'SOV-8': … }`.
+   - Met `casus.kd` (stap 0, uren zonder de functie, D1–D4) komt het niveau uit Octavians matrix K×D, gespiegeld in
+     `src/matrix-kd.js` (bron `seal-formule/matrix-k-d.yaml` @ d02ab44, PR 20). De matrix is **voorlopig**, niet op main en
+     niet getoetst door een jurist. De herkomst is "matrix K×D (voorlopig)"; `bepaling` bewaart invoer, K, D en meldingen.
+     `niveau` is de eis, `streef` het streefniveau (K4: eis 3, streef 4). De `kd` van de twee casussen zijn aannames van
+     het team.
+   - Geeft de matrix geen niveau (stap 0 of uitvalduur onbekend), dan is er geen profiel (`geen_niveau`).
+   - Zonder `casus.kd` krijgt elk doel het aangenomen casusniveau (`streef` = `niveau`), herkomst "aanname casus".
+   - Alle acht doelen krijgen hetzelfde niveau. Een verschil per doel is formule v3 (PR 16, niet op main).
+   - De selectie volgt nog `selectie.niveau`. Wijkt de matrix daarvan af, dan staat bij elk doel `afwijkingAanname`.
    - De inkoper mag afwijken, maar alleen met een reden en nooit onder de wettelijke ondergrens. Elke afwijking wordt gelogd.
 3. **Selectie:** Octavians `selecteer.py`, gedraaid bij het bouwen. Uitvoer: `systeem/data/selectie-<casus>.json` met de gekozen clausules en de afvallers met reden.
 4. **Meetbaar maken** (`src/meetbaar.js`), per gekozen clausule:
@@ -298,6 +305,7 @@ passen bij de open plek afzonderlijk worden getoond.
 | `src/meetbaar.js` | Kern: open plekken, passages, voorstel, controles, zekerheid, bewijs, dekking |
 | `src/meetbaar-metis.js` | Metis-kansen per waarde, per clausule en per afvaller, vaste vlaggen en volgorde van beoordelen; verandert geen kandidaat, clausuletekst of selectie |
 | `src/toets-b.js` | Toetsvragen B3 en B7 (letterlijk, CC BY 4.0), de vaste tabel antwoord → waarde, validatie van `casus.toets` |
+| `src/matrix-kd.js` | Spiegel van de voorlopige matrix K×D (PR 20): stap 0, uitvalduur en D → SEAL-eis en streefniveau, validatie van `casus.kd` |
 | `src/meetregels.js` | `MEETREGELS` (grootheden), `SOORT_REGELS` (open plek → soort), `BEWIJSREGELS`, `VAGE_TERMEN` (alleen data + kleine helpers) |
 | `scripts/bouw_selectie.py` | Draait `selecteer.py` per casus met een blok `selectie` → `data/selectie-<casus>.json` (zonder `svb`) |
 | `scripts/bouw-bronnen.mjs` | DICTU-toetsingsinstrument erbij, precedenten gemarkeerd, leave-one-out |
