@@ -78,9 +78,11 @@ Let op:
 - Kent de site looptijd, ingangsdatum, verlengingen, arrondissement of facturering, zet ze in `func`: dan zijn die open
   plekken meteen ingevuld.
 - Onbekende velden worden geweigerd. Fouten komen als `{ fout, code }`; `fout` is een Nederlandse zin die je kunt tonen.
-- De aanroep wacht op ongeveer 14 modelaanroepen (4 tegelijk). Onze opgenomen live run duurde 4,6 seconden; toon een
-  wachtstand en reken op langer.
-- Zonder sleutel: 503 `geen_provider`. Bij `ai.fouten > 0`: toon een waarschuwing.
+- De aanroep wacht eerst op hoogstens 14 chataanroepen, daarna op Metis (hoogstens twee per grootheid, dus 28).
+  Per fase draaien hoogstens 4 aanroepen tegelijk. De eerdere 4,6 seconden betroffen alleen chat; toon een wachtstand
+  voor beide fasen. Opname 3 voegde 19 Metis-aanroepen toe zonder chat opnieuw te draaien.
+- Zonder sleutel: 503 `geen_provider`. Bij `ai.fouten > 0` of `metis.fouten > 0`: toon een waarschuwing.
+  Metis-fouten verhinderen het bewaren van het Meetbaar niet.
 - Documenten van de inkoper (`inkoperDocumenten`) gaan in passages naar het taalmodel: zeg dat vóór het uploaden.
 - Bewaar het `id` (`mb_…`). Er is geen aanmelding: wie het id kent, kan lezen en beoordelen.
 
@@ -94,12 +96,44 @@ Let op:
 | Citaat | `citaat` (letterlijk uit de bron, door code gecontroleerd) |
 | Bron | `bron.titel`, `bron.plaats`, `bron.url`; meer tekst eromheen: `GET /api/bronnen/:bronId/context?citaat=…` (niet voor `inkoper:…`) |
 | Zekerheid en de regel erachter | `zekerheid` (%) **altijd met** `zekerheidRegel`; noem het "zekerheid volgens regel", niet een kans. Plus `label` ("alleen precedent", "document van de inkoper") |
+| Kans volgens Metis | `metis.kans` (0–1), naast de zekerheid volgens regel. Toon ook `metis.kansen` en `metis.spreiding` als toelichting; `null` bij spreiding betekent één ronde. |
+| Metis-vlaggen | `signalen.vlaggen[]`: toon `code` en `uitleg`. Bij `alternatief-past-beter` verwijst `alternatief` naar de index in `v.alternatieven`. |
 | Waarom geen of een gemarkeerde waarde | `status`, `toelichting`, `afgewezen.reden`; `controles.waardeInCitaat === false` = markeren |
 | Waar het gebruikt wordt | `gebruiktIn[]`: `{ clausuleId, plekNr }` |
 | Bewijs en moment | bij de **clausule**: `uit.clausules.find(c => c.id === clausuleId)` → `bewijs`, `moment`, `soortRegel`, `sov`, `vorm` |
 
 Wat niet door het model gaat, staat in `clausules[].openPlekken[]`: `soort`, `waarde` of `reden`, en `wie` (inkoper,
 inschrijver of ambtenaar). Toon ook `uit.dekking` (wettelijke plichten "niet gedekt") en `uit.vaag` (vage termen).
+
+Gebruik `uit.beoordelingsvolgorde.ids` voor de lijst die de ambtenaar doorloopt. Zoek de voorstellen op id op;
+sorteer de kandidaten binnen een voorstel niet opnieuw. Toon `uit.beoordelingsvolgorde.regel`: eerst gevlagd, dan de
+laagste kans van de bovenste waarde, bij gelijke kans de regeltabel. Voorstellen zonder kans komen achteraan.
+Bij een oudere opname zonder dit veld blijft de volgorde van `uit.voorstellen` gelden.
+
+De twee maten beantwoorden verschillende vragen:
+
+| Maat | Betekenis |
+|---|---|
+| Zekerheid volgens regel | Hoe sterk is de bron? Toon `zekerheid` met `zekerheidRegel`. |
+| Kans volgens Metis | Past deze waarde bij deze open plek? Toon `metis.kans`, ook bij alternatieven. Niet gekalibreerd; bij meerdere kandidaten relatief ten opzichte van elkaar. |
+
+Metis beoordeelt de kandidaten samen, in de regelvolgorde en omgekeerd. De kans is het gemiddelde; de spreiding is het
+absolute verschil. Eén kandidaat krijgt één ronde. Een hoge kans mag nooit automatisch akkoord geven, een alternatief
+kiezen, een waarde vervangen of een voorstel verbergen. Ook de zekerheid en selectie blijven gelijk. De ambtenaar
+beslist via de bestaande oordelen.
+
+| Vlag | Toon waarom |
+|---|---|
+| `past-twijfel` | De bovenste waarde krijgt minder dan 0,5. |
+| `alternatief-past-beter` | Een alternatief krijgt minstens 0,25 meer. Toon de waarde en bron van dat alternatief. |
+| `wisselvallig` | De spreiding van de bovenste waarde is minstens 0,3. Toon beide rondekansen. |
+
+Bij `v.signalen.bron === 'niet-gedraaid'`: toon "Metis niet gedraaid" met `v.signalen.reden`. Toon geen 0% of groene
+status voor een ontbrekende kans. Eventuele oude `metis`-velden na een mislukte nieuwe ronde gelden niet als nieuwe
+geslaagde kansen. Het voorstel blijft beoordeelbaar. Dit kan komen door een mislukte ronde, een
+ontbrekende geschikte provider of het ontbreken van een gecontroleerde waarde. `uit.metis.beschikbaar` zegt alleen
+of de provider geschikt is; het bewijst niet dat alle aanroepen slaagden. Bij `bron: 'mock'` moet zichtbaar MOCK staan.
+Een oudere opname zonder Metis-velden toont "geen Metis-kans beschikbaar".
 
 ## 3. Oordeel terugsturen
 
@@ -119,7 +153,7 @@ fetch(basis + '/api/meetbaar/' + uit.id + '/voorstellen/' + encodeURIComponent(v
   van het alternatief gaan mee. Zonder eigen `reden` wordt die "alternatief uit <titel van de bron>".
 
 Toon bij elk voorstel ook `v.alternatieven` (dezelfde velden: waarde, citaat, bron, controles, zekerheid,
-zekerheidRegel, toelichting) en de vaste regel voor de volgorde (`v.volgordeRegel`). Toon ook `v.afgewezenKandidaten`
+zekerheidRegel, toelichting, metis) en de vaste regel voor de volgorde (`v.volgordeRegel`). Toon ook `v.afgewezenKandidaten`
 (kandidaten met een citaat dat niet letterlijk in de bron staat). Zo ziet de ambtenaar wat er afviel en waarom.
 
 Het antwoord is het hele bijgewerkte resultaat. Niveau per soevereiniteitsdoel aanpassen:
@@ -135,6 +169,10 @@ gedraaid; wil de gebruiker andere clausules, selecteer opnieuw en doe een nieuwe
 ```
 
 Niet-beoordeelde voorstellen staan er als "[voorstel: …, nog niet beoordeeld]" in; open plekken blijven zichtbaar.
+Na akkoord of een gekozen alternatief bewaart `beoordeling.metisKans` de kans van de gekozen waarde (`null` zonder
+kans). Een eigen waarde van de ambtenaar heeft geen kans. In de JSON staat `clausules[].plekken[].metisKans` bij een
+passende gekozen waarde en ook bij een nog niet beoordeeld voorstel. Markdown en CSV bevatten geen Metis-kansen:
+dat zijn de documenten voor inschrijvers.
 
 ## 5. Afspraak: de open plek is de interface
 
