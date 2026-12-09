@@ -4,6 +4,7 @@
 // register van opnames en casuskeuze: casussen.js.
 import * as kern from '../kern/meetbaar.js';
 import * as P from './proef-data.js';
+import { E, bronLinkHtml, profielGeschiedenisHtml } from './proef-html.js';
 import { sealEisenVoor, sealBronTitel } from '../kern/seal-meetbaar.js';
 import { heeftScorendeNiveaus } from '../kern/meetbaar-pve.js';
 import * as SE from './seal-data.js';
@@ -33,7 +34,6 @@ const UITKOMST = {
 const OORDEEL_CHIP = { open: '', akkoord: 'ok', 'andere-waarde': 'warn', afgewezen: 'bad' };
 const STANDAARD_DOOR = 'ambtenaar (deze browser)';
 
-const E = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const chip = (t, c = '') => `<span class="chip${c ? ` ${c}` : ''}">${E(t)}</span>`;
 const wieChip = (w) => chip(P.WIE[w] ?? w, WIE_CHIP[w] ?? '');
 const getalKort = (n) => Number(n).toLocaleString('nl-NL', { maximumFractionDigits: 2 });
@@ -178,7 +178,7 @@ function feitenHtml() {
 <div class="pf-stats">
 ${stat('Casus', E(f.casus), `${E(f.organisatie ?? '')} ${f.voorbeeld ? chip('voorbeeldcasus, zelfgekozen waarden', 'warn') : ''}`)}
 ${stat('Model (GreenPT)', E(f.model ?? 'onbekend'), 'stelt alleen voor; beslist niets')}
-${stat('Aanroepen', getal(f.aanroepen), `één per grootheid${f.fouten ? `, ${f.fouten} fout` : ', geen fouten'}`)}
+${stat('Aanroepen', getal(f.aanroepen), `één per grootheid${f.fouten ? `, ${E(f.fouten)} fout` : ', geen fouten'}`)}
 ${stat('Tokens in / uit', `${getal(f.invoerTokens)} / ${getal(f.uitvoerTokens)}`, 'zoals GreenPT ze meldt')}
 ${stat('Energie', `${getal(f.energieWh, 2)} Wh`, f.co2Gram != null ? `${getal(f.co2Gram, 3)} g CO₂ (GreenPT)` : '')}
 ${stat('Duur', `${getal((f.duurMs ?? 0) / 1000, 1)} s`, 'hele run, met 4 aanroepen tegelijk')}
@@ -190,7 +190,7 @@ const RONDE_UITKOMST = { waarden: 'Voorstellen met een kans', clausules: 'Gekoze
 function metisFeitenHtml(rondes, stat) {
   if (!rondes.length) return '';
   const blok = (x) => `<div class="sh4">Metis ${E(x.label)}</div><div class="pf-stats">
-${stat('Aanroepen van Metis', getal(x.aanroepen), x.fouten ? `${x.fouten} fout` : 'geen fouten')}
+${stat('Aanroepen van Metis', getal(x.aanroepen), x.fouten ? `${E(x.fouten)} fout` : 'geen fouten')}
 ${stat('Invoertokens', getal(x.invoerTokens), 'zoals GreenPT ze meldt')}
 ${stat('Energie', `${getal(x.energieWh, 2)} Wh`, x.co2Gram != null ? `${getal(x.co2Gram, 3)} g CO₂ (GreenPT)` : '')}
 ${stat(RONDE_UITKOMST[x.k], getal(x.gesignaleerd), `${getal(x.k === 'afvallers' ? P.afvallersMetis(S.opname).mogelijkGemist : x.gevlagd)} ${x.k === 'afvallers' ? 'mogelijk gemist' : 'gevlagd'}`)}
@@ -271,7 +271,7 @@ function profielHtml() {
   const prof = S.meetbaar.profiel ?? {};
   const rijen = Object.entries(prof).map(([doel, p]) => {
     const open = S.form?.doel === doel;
-    const gesch = (p.geschiedenis ?? []).map((g) => `<span class="rk">SEAL-${g.van} → SEAL-${g.naar}: ${E(g.reden)} (${E(g.door)})</span>`).join('');
+    const gesch = profielGeschiedenisHtml(p);
     const formulier = open ? `<form class="pf-form" data-form="profiel" data-doel="${E(doel)}">
 <label>Nieuw niveau <select name="niveau">${[0, 1, 2, 3, 4].map((n) => `<option value="${n}"${n === p.niveau ? ' selected' : ''}>SEAL-${n}</option>`).join('')}</select></label>
 <label class="pf-groei">Reden (verplicht) <input type="text" name="reden" required maxlength="200" placeholder="bijvoorbeeld: BIA noemt dit een kernproces"></label>
@@ -308,7 +308,7 @@ function selectieHtml() {
   const afv = P.filterAfvallers(s.afvallers, filter).map((a) => det(`afv:${a.regel}`, `${E(a.regel)}: ${a.aantal} ${filter === 'gemist' ? 'mogelijk gemist' : 'afgevallen'}`, a.redenen.map((r) => `<div class="pf-reden"><p>${E(r.reden)} <span class="muted">(${r.items.length})</span></p><ul>${r.items.map((x) => `<li>${E(x.titel)} <span class="muted">${E(x.id)}</span>${afvallerMetisHtml(x)}</li>`).join('')}</ul></div>`).join(''))).join('');
   const gek = s.gekozenPerHoofdstuk.map((h) => det(`gek:${h.hoofdstuk}`, `${E(h.hoofdstuk)}: ${h.clausules.length}`, `<ul class="pf-lijst">${h.clausules.map((c) => `<li>${E(c.titel)} <span class="muted">${E(c.id)}</span> ${c.openPlekken.length ? chip(`${c.openPlekken.length} open plek${c.openPlekken.length === 1 ? '' : 'ken'}`, 'acc') : ''}</li>`).join('')}</ul>`)).join('');
   const afvKop = am.beschikbaar ? `<div class="pf-chips"><span class="seg-c" role="group" aria-label="Filter afvallers">${filterKnop('afvf', 'alle', 'Alle afvallers', filter)}${filterKnop('afvf', 'gemist', `Mogelijk gemist (${am.mogelijkGemist})`, filter)}</span><span class="pf-klein">Signaal van Metis; de vaste selectie beslist.</span></div>` : '';
-  return `<div class="card" id="pf-selectie"><div class="ch">Selectie: Octavians vaste regels</div><p class="cs">${wieChip('regel')} ${E(s.bron ?? 'selecteer.py')}. Uit ${s.bibliotheek} clausules: <b>${s.gekozen} gekozen</b> en <b>${s.afgevallen} afgevallen</b>, elk afgevallen artikel met regel en reden. Ons systeem leest dit alleen.</p>
+  return `<div class="card" id="pf-selectie"><div class="ch">Selectie: Octavians vaste regels</div><p class="cs">${wieChip('regel')} ${E(s.bron ?? 'selecteer.py')}. Uit ${E(s.bibliotheek)} clausules: <b>${s.gekozen} gekozen</b> en <b>${s.afgevallen} afgevallen</b>, elk afgevallen artikel met regel en reden. Ons systeem leest dit alleen.</p>
 <div class="grid2"><div><div class="sh4">Afgevallen per regel</div>${afvKop}${afv || '<p class="muted">Geen.</p>'}</div><div><div class="sh4">Gekozen per hoofdstuk</div>${gek}${s.redenGekozenInOpname ? '' : '<p class="pf-klein">De opname bewaart per gekozen clausule geen reden; alleen de afvallers hebben er een.</p>'}</div></div></div>`;
 }
 
@@ -552,7 +552,7 @@ function kaartHtml(g) {
   const toets = P.toetsVraag(g.bron);
   const wie = g.voorsteller;
   const bron = g.bron ? kv([
-    ['Bron', `${E(toets ? P.bronNaam(g.bron) : g.bron.titel ?? g.bron.bronId)}${g.bron.url ? ` <a href="${E(g.bron.url)}" target="_blank" rel="noopener">openen ↗</a>` : ''}`],
+    ['Bron', `${E(toets ? P.bronNaam(g.bron) : g.bron.titel ?? g.bron.bronId)}${bronLinkHtml(g.bron.url)}`],
     ...(toets && !g.bron.plaats ? [] : [['Plaats', E(g.bron.plaats ?? 'onbekend')]]),
     ['Soort', `${chip(g.bronSoort ?? 'onbekend', g.bronSoort === 'precedent' ? 'warn' : '')}${g.label && g.label !== g.bronSoort ? ` ${chip(g.label, 'warn')}` : ''}`],
   ]) : '';
@@ -761,7 +761,7 @@ function boomHtml() {
   return `<div class="card"><div class="trb"><h3>Redeneerboom op de opname</h3><span><button type="button" class="btn" data-act="alles" data-pre="b:" data-aan="1">Alles uitklappen</button> <button type="button" class="btn" data-act="alles" data-pre="b:" data-aan="0">Alles inklappen</button></span></div>
 <p class="cs">De keten per open plek: clausule → open plek → soort (regel) → grootheid (regel) → passages (BM25, met bron) → voorstel (GreenPT) → controles (code) → zekerheid (regel) → kans dat de waarde past (Metis, alleen een signaal) → oordeel (ambtenaar, live uit uw beoordelingen). Elke clausule en elke open plek staat erin, ook als hij open blijft.${S.meetbaar.metisClausules ? ' Per gekozen clausule staat er daarnaast een Metis-stap met vier kansen en de vlaggen.' : ''}</p>
 <div class="lgrow"><span class="lb">Wie deed de stap:</span>${Object.keys(P.WIE).map(wieChip).join('')}</div>
-<ul class="pf-boom pf-wortel"><li><div class="pf-bkop"><span class="pf-bt">Bibliotheek: ${s.bibliotheek} clausules</span>${wieChip('regel')}<span class="muted">selectie: ${E(s.bron ?? 'selecteer.py')}</span></div>
+<ul class="pf-boom pf-wortel"><li><div class="pf-bkop"><span class="pf-bt">Bibliotheek: ${E(s.bibliotheek)} clausules</span>${wieChip('regel')}<span class="muted">selectie: ${E(s.bron ?? 'selecteer.py')}</span></div>
 <ul class="pf-boom"><li>${afv}</li><li>${det('b:gek', `<span class="pf-bt">${s.gekozen} gekozen</span>${chip(`${b.aantalPlekken} open plekken`, 'acc')}`, `<ul class="pf-boom">${b.clausules.map(clausule).join('')}</ul>`, 'pf-bd')}</li></ul></li></ul></div>`;
 }
 
@@ -858,7 +858,7 @@ function verschilHtml() {
   const rijen = v.grootheden.map((g) => `<tr><td data-l="Grootheid"><div><b>${E(g.naam)}</b></div></td><td data-l="${E(ca.titel)}"><div>${kandidaatCel(g.a, ca)}</div></td><td data-l="${E(cb.titel)}"><div>${kandidaatCel(g.b, cb)}</div></td><td data-l="Verschil"><div>${uitslag(g)}</div></td></tr>`).join('');
   return `<div class="stack"><div class="card"><div class="ch">Wat verschilt en waarom</div>
 <p class="cs">${E(ca.titel)} naast ${E(cb.titel)}, berekend uit de twee opnames (zonder uw beoordelingen).</p>
-${v.a.bibliotheek === v.b.bibliotheek ? '' : `<p class="pf-waarschuwing">⚠ Let op: de twee opnames gebruiken een verschillende bibliotheek (${v.a.bibliotheek} en ${v.b.bibliotheek} clausules).</p>`}
+${v.a.bibliotheek === v.b.bibliotheek ? '' : `<p class="pf-waarschuwing">⚠ Let op: de twee opnames gebruiken een verschillende bibliotheek (${E(v.a.bibliotheek)} en ${E(v.b.bibliotheek)} clausules).</p>`}
 ${profielVergelijkHtml(v, ca, cb)}</div>
 ${sealVergelijkHtml(ca, cb)}
 <div class="card" id="pf-vgl-clausules"><div class="trb"><h3>Verschil in clausules</h3><span><button type="button" class="btn" data-act="alles" data-pre="v:" data-aan="1">Alles uitklappen</button> <button type="button" class="btn" data-act="alles" data-pre="v:" data-aan="0">Alles inklappen</button></span></div>

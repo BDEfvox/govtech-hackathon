@@ -21,6 +21,26 @@ export function vingerafdruk(eis) {
 }
 
 const uitslag = (status, reden = null, extra = {}) => ({ status, reden, ...extra });
+const isObject = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+const isKans = (x) => x === null || Number.isFinite(x);
+const zijnKansen = (x) => isObject(x) && Object.values(x).every(isKans);
+const isKandidaat = (k) => isObject(k) && (k.kansen == null || (Array.isArray(k.kansen) && k.kansen.every(isKans)));
+
+/** Een overgeslagen ronde ontbreekt; een mislukte ronde kan alleen een reden hebben. */
+function geldigeRonde(ronde, veld, controleer) {
+  if (ronde === undefined) return true;
+  if (!isObject(ronde)) return false;
+  if (ronde.bron === 'niet-gedraaid' && ronde[veld] === undefined) return true;
+  return controleer(ronde[veld]);
+}
+
+function ongeldigVeld(record) {
+  if (!isObject(record) || !Array.isArray(record.vlaggen)
+    || !record.vlaggen.every((v) => isObject(v) && typeof v.code === 'string')) return 'vlaggen';
+  if (!geldigeRonde(record.eis, 'kansen', zijnKansen)) return 'eis.kansen';
+  if (!geldigeRonde(record.koppeling, 'kandidaten', (x) => Array.isArray(x) && x.every(isKandidaat))) return 'koppeling.kandidaten';
+  return null;
+}
 
 /** Is deze opname bruikbaar bij deze regeltabel? → { status: 'ok' | 'ontbreekt' | 'verouderd' | 'fout', reden } */
 export function controleerSealMetis(opname, { regelsVersie } = {}) {
@@ -45,8 +65,10 @@ export function metisVoorEis(opname, eisId, { regelsVersie, eis = null } = {}) {
   const geen = (status, reden) => ({ status, reden, mock, metis: null });
   const c = controleerSealMetis(opname, { regelsVersie });
   if (c.status !== 'ok') return geen(c.status, c.reden);
-  const metis = Object.hasOwn(opname.eisen, eisId) ? opname.eisen[eisId] : null;
-  if (!metis) return geen('ontbreekt', 'Metis heeft deze eis niet beoordeeld.');
+  if (!Object.hasOwn(opname.eisen, eisId)) return geen('ontbreekt', 'Metis heeft deze eis niet beoordeeld.');
+  const metis = opname.eisen[eisId];
+  const veld = ongeldigVeld(metis);
+  if (veld) return geen('fout', `De Metis-opname voor deze eis bevat een ongeldig veld: ${veld}.`);
   if (eis && metis.vingerafdruk !== vingerafdruk(eis)) {
     return geen('verouderd', 'Deze eis is gewijzigd sinds Metis haar beoordeelde. Draai Metis opnieuw.');
   }

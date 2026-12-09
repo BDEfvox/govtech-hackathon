@@ -33,7 +33,7 @@ test('zaaksysteem: K3 × D3 = SEAL-3 met streef 4, gelijk aan de aanname van de 
   assert.equal(`${p.bepaling.K} × ${p.bepaling.D}`, 'K3 × D3');
   assert.match(p.herkomst, /matrix K×D/);
   assert.deepEqual(p.bepaling.meldingen, []);
-  assert.deepEqual(uit.meetbaar.profielHerberekend, { aanname: 3, gelijk: true });
+  assert.deepEqual(uit.meetbaar.profielHerberekend, { aanname: 3, gelijk: true, doelen: Object.keys(o.meetbaar.profiel) });
   assert.deepEqual(uit.meetbaar.profielOpname, o.meetbaar.profiel, 'het profiel uit de opname blijft bewaard');
   assert.equal(o.meetbaar.profiel['SOV-1'].bepaling, undefined, 'de opname zelf verandert niet');
   assert.equal(uit.meetbaar.selectie, o.meetbaar.selectie);
@@ -45,7 +45,27 @@ test('BAG: K2 × D2 plus verzwaring = eis SEAL-3 (zelfde eis als de site); de op
   const p = uit.meetbaar.profiel['SOV-1'];
   assert.deepEqual([p.niveau, p.streef], [3, 3]);
   assert.equal(`${p.bepaling.K} × ${p.bepaling.D}`, 'K2 × D2');
-  assert.deepEqual(uit.meetbaar.profielHerberekend, { aanname: 2, gelijk: false });
+  assert.deepEqual(uit.meetbaar.profielHerberekend, { aanname: 2, gelijk: false, doelen: Object.keys(uit.meetbaar.profielOpname) });
+});
+
+test('de matrix herberekent alleen ongewijzigde casusaannames en bewaart wettelijke ondergrenzen', () => {
+  const o = opname('bag-purmerend');
+  const { profiel } = o.meetbaar;
+  const ondergrensHerkomst = 'vastgelegd in de opname';
+  Object.assign(profiel['SOV-1'], { ondergrens: 3, ondergrensHerkomst });
+  o.meetbaar = kern.wijzigProfiel(o.meetbaar, 'SOV-1', 4, 'Hogere eisen aan zeggenschap', 'Ambtenaar');
+  o.meetbaar.profiel['SOV-2'].geschiedenis = [{ van: 1, naar: 2 }];
+  o.meetbaar.profiel['SOV-3'].herkomst = 'vastgesteld beleid';
+  Object.assign(o.meetbaar.profiel['SOV-4'], { ondergrens: 2, ondergrensHerkomst });
+
+  const { meetbaar } = P.metMatrixProfiel(o, kdVan('bag-purmerend'), kern);
+  for (const doel of ['SOV-1', 'SOV-2', 'SOV-3']) {
+    assert.deepEqual(meetbaar.profiel[doel], o.meetbaar.profiel[doel], doel);
+  }
+  assert.equal(meetbaar.profiel['SOV-4'].bepaling.eis, 3);
+  assert.equal(meetbaar.profiel['SOV-4'].ondergrens, 2);
+  assert.equal(meetbaar.profiel['SOV-4'].ondergrensHerkomst, ondergrensHerkomst);
+  assert.deepEqual(meetbaar.profielHerberekend, { aanname: 2, gelijk: false, doelen: ['SOV-4', 'SOV-5', 'SOV-6', 'SOV-7', 'SOV-8'] });
 });
 
 test('de SEAL-eisen volgen het profiel uit de matrix: er komen eisen bij, er vallen er geen weg', () => {
@@ -86,4 +106,22 @@ test('een gevraagde verhoging werkt op het herberekende profiel en houdt de bepa
   assert.equal(r.meetbaar.profiel['SOV-3'].niveau, 4);
   assert.equal(r.meetbaar.profiel['SOV-1'].bepaling.K, 'K3');
   assert.ok(r.meetbaar.profielHerberekend);
+});
+
+test('BAG: SEAL-eisen volgen de verhoging van SOV-1 naar SEAL-4, met en zonder matrix', () => {
+  const o = opname('bag-purmerend');
+  for (const kd of [kdVan('bag-purmerend'), undefined]) {
+    const { meetbaar } = P.metMatrixProfiel(o, kd, kern);
+    const verhoogd = kern.wijzigProfiel(meetbaar, 'SOV-1', 4, 'Hogere eisen aan zeggenschap', 'Ambtenaar');
+    const { uitkomst, reden } = sealEisenVoor(verhoogd);
+    assert.ok(uitkomst, reden);
+    const eisen = uitkomst.eisen.filter((e) => e.sov === 'SOV-1');
+    assert.ok(eisen.length);
+    assert.ok(eisen.every((e) => e.sealNiveau === 4));
+    assert.equal(verhoogd.profiel['SOV-1'].streef, 4);
+    assert.deepEqual(verhoogd.profiel['SOV-1'].bepaling, meetbaar.profiel['SOV-1'].bepaling);
+
+    const verlaagd = kern.wijzigProfiel(verhoogd, 'SOV-1', 3, 'Herziening van de eisen', 'Ambtenaar');
+    assert.equal(verlaagd.profiel['SOV-1'].streef, 4);
+  }
 });

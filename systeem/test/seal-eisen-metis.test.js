@@ -96,6 +96,12 @@ test('vlaggen van de koppeling-ronde: twijfel, ander niveau (met welk) en wissel
   assert.deepEqual(bepaalKoppelingVlaggen(4, [k(3, 0.1), k(4, 0.6, 0.3)]).map((v) => v.code), ['wisselvallig']);
 });
 
+test('SEAL-koppeling vlagt een alternatief bij precies 0,35 tegenover 0,10', () => {
+  const kandidaten = [{ niveau: 4, naam: 'gekozen', kans: 0.10 }, { niveau: 3, naam: 'alternatief', kans: 0.35 }];
+  const vlaggen = bepaalKoppelingVlaggen(4, kandidaten);
+  assert.deepEqual(vlaggen.map(({ code, niveau }) => [code, niveau]), [['koppeling-twijfel', 4], ['ander-niveau-past-beter', 3]]);
+});
+
 test('een niveau dat nooit minimum mag zijn, staat zo in de vlag', () => {
   const k = (niveau, kans) => ({ niveau, naam: `niveau-${niveau}`, kans, kansen: [kans, kans], spreiding: 0 });
   const vlag = (kandidaten) => bepaalKoppelingVlaggen(4, kandidaten, DATA.schaal).find((v) => v.code === 'ander-niveau-past-beter');
@@ -250,6 +256,32 @@ test('lezer: kansen alleen bij dezelfde regeltabel en dezelfde eis', async () =>
   assert.equal(metisVoorEis(null, DATA.id, { regelsVersie: REGELS_VERSIE }).status, 'ontbreekt');
   assert.equal(metisVoorEis(o, DATA.id).status, 'fout');
   assert.equal(controleerSealMetis({ versie: 'iets anders' }, { regelsVersie: REGELS_VERSIE }).status, 'fout');
+});
+
+test('lezer: een onleesbaar Metis-record geeft alleen bij die eis een fout', async () => {
+  const o = await maakSealMetisOpname('x', MEETBAAR, { provider: maakMockProvider(), mock: true, nu });
+  const andereEis = SEAL.eisen.find((e) => e.id !== DATA.id);
+  const lees = (eis) => metisVoorEis(o, eis.id, { regelsVersie: REGELS_VERSIE, eis });
+  const geldig = o.eisen[DATA.id];
+  assert.equal(lees(DATA).status, 'ok');
+  for (const [veld, wijziging] of [
+    ['vlaggen', { vlaggen: {} }],
+    ['vlaggen', { vlaggen: [null, {}] }],
+    ['eis.kansen', { eis: { kansen: [] } }],
+    ['eis.kansen', { eis: { kansen: { toetsbaar: '0,9' } } }],
+    ['koppeling.kandidaten', { koppeling: { kandidaten: {} } }],
+    ['koppeling.kandidaten', { koppeling: { kandidaten: [null] } }],
+    ['koppeling.kandidaten', { koppeling: { kandidaten: [{ kansen: '0,9' }] } }],
+  ]) {
+    o.eisen[DATA.id] = { ...geldig, ...wijziging };
+    const uitslag = lees(DATA);
+    assert.equal(uitslag.status, 'fout', veld);
+    assert.ok(uitslag.reden.includes(veld));
+    assert.equal(uitslag.metis, null);
+    assert.equal(lees(andereEis).status, 'ok');
+  }
+  o.eisen[DATA.id] = { ...geldig, eis: { kansen: { toetsbaar: null } }, koppeling: { bron: 'niet-gedraaid', reden: 'Time-out.' } };
+  assert.equal(lees(DATA).status, 'ok');
 });
 
 test('lezer: laden meldt 404, fout, verkeerde casus en verouderd', async () => {
