@@ -23,6 +23,10 @@ The challenge describes three steps. We build **step 3**; steps 1 and 2 are inpu
 - The DACC eisenbibliotheek is not shared with teams. The jury uses it as a checklist, so **our output will be compared against it**. Coverage of what a good inkoper would ask for matters.
 - Challenge owners: VNG Realisatie and DACC / AMS Institute. Gemeente Amsterdam's data-governance lead is present as the content expert for the classificatietoets.
 
+**The two core problems we address:**
+1. **Selection.** From everything that could be asked, pick the requirements that fit this SEAL level *and* this purchase, and explain every one that is left out.
+2. **Verifiability** (team insight, 9 Dec). The SEAL levels are general, generic descriptions. Today a buyer can at best roughly check whether an offer "fits" a level. To work in a tender, each level must be translated *beforehand* into direct, measurable criteria with a fixed proof, written into the documents before publication. See [§8.5](#85-core-problem-seal-levels-are-not-yet-verifiable-requirements).
+
 **The personas on the challenge page:** an ICT procurement adviser at a mid-sized municipality who is tendering a new *zaaksysteem*. The council wants digital autonomy to count, but policy gives her no requirements she can put in the *bestek*, so she copies parts of earlier tenders and hopes it is right. *"Ik wil niet weten wat autonomie is. Ik wil weten wat ik mag eisen."* Her colleague manages 200+ applications and has no shared method for deciding which ones are truly critical.
 
 **What the team has decided so far (from our Q&A, 9 Dec):**
@@ -261,6 +265,54 @@ The implementation guidance calls SEAL-3 "Technological Sovereignty" and words s
 
 For us this is fine: **SEAL is an input** (step 2 is out of scope). The tool should record *where the level came from* (DACC matrix, ATLAS profile, own risk assessment) as part of the audit trail.
 
+### 8.5 Core problem: SEAL levels are not yet verifiable requirements
+
+**The problem (team insight, 9 Dec).** The SEAL levels are general descriptions. A buyer can at best roughly check afterwards whether an offer fits a level. To be usable in a tender, a SEAL level has to be translated *before publication* into direct, measurable criteria: what exactly must be true, how it is proven, and when. Without that translation, "SEAL-3" is a label, not a requirement.
+
+**What the sources show:**
+- **The definitions use relative words.** SEAL-2 allows "material non-EU dependencies", SEAL-3 asks for "meaningful but not full influence" and "marginal control of non-EU third parties" ([§8.3](#83-seal-levels-eu-cloud-sovereignty-framework)). The framework defines no threshold for "material", "meaningful" or "marginal".
+- **Most of the per-level descriptors are qualitative too.** The implementation guidance's table of "the main requirements met by each level" includes, for example:
+  - SOV-5 at SEAL-2: "Majority of the supply chains are documented"; at SEAL-3: "The majority of services are designed in the EU".
+  - SOV-1 at SEAL-3: "Complete guarantee of operations continuity".
+  - SOV-6 at SEAL-3: "Open-source majority and predominance of European contributors".
+  
+  "Majority", "complete" and "predominance" are not defined. A few descriptors are directly checkable: SOV-7 asks for "EAL2 level security" at SEAL-2 and "EAL 4-5" at SEAL-4 (Common Criteria evaluation levels, which are certified), and SOV-3 at SEAL-3 asks for "Logs recorded in real time in the EU".
+- **The assessment is a judgement, not a test.** "The Contracting Authority will determine the assurance level given by the tenderer for each objective by taking all the above contributing factors into consideration. Material weaknesses identified in one or more contributing factor will result in lowering the overall assurance level recognized for the objective." (framework §4). The input is "the answers of the tenderer supplemented by supporting document … and by public information made available by the tenderer".
+- **The Commission says so itself.** The guidance calls the framework "generic". Its lessons learnt: "relying on self-assessment and self-declaration requires a significant effort for contracting authorities during the evaluation of the declaration of the bidders. Further standardising the questions and the evidence to provide would certainly relieve the contracting authority from this workload." The Commission's own tender used 43 questions.
+- **Hilversum shows the result in practice.** Eis 3 reads only "SEAL-4 conform het Cloud Sovereignty Framework". A bidder asked whether all hardware had to be European; the answer was informal (NvI 1, q28, see [§10](#10-lessons-from-the-example-tenders)).
+
+**Why it matters legally:**
+- **Clarity.** Requirements must be clear, precise and unequivocal (*Succhi di Frutta* C-496/99 P, para 111; *Borta* C-298/15, para 69), so that every bidder reads them the same way ([§6](#6-when-is-it-final-the-lock-points)).
+- **Lock point.** The translation has to happen before publication. After the submission deadline the buyer can no longer explain what "SEAL-3" was supposed to mean: requirements are frozen (*Manova* C-336/12), and even fixing an obvious error then led to a re-tender (ECLI:NL:RBMNE:2026:1293).
+- **Knock-out assessment.** Step 3 of the bid assessment is pass/fail conformity with every eis ([§5](#5-criteria-what-kinds-of-requirements-exist-and-how-they-are-judged)). An eis that cannot be tested pass/fail cannot be applied the same way to every bidder, which is an equal-treatment risk.
+- **But measurable is not the same as product-specific.** The criteria must stay functional, proportionate and open to equivalents: no brands, "of gelijkwaardig", no nationality-based exclusions ([§7](#7-legal-guardrails-for-writing-requirements)).
+
+**What the translation should look like (our proposal, not decided).** For each SOV objective at the required SEAL level, the tool produces one or more criteria. Each criterion carries:
+- the **test**: pass/fail for a knock-out eis, or a published scale for a gunningscriterium;
+- the **proof**, and how strong that proof is (see below);
+- the **moment of proof**: with the bid, after provisional award, or during the contract;
+- the **source**: the framework's contributing factor or descriptor it serves, plus the public text the concrete wording comes from.
+
+**How strong is the proof?** From weakest to strongest:
+1. Self-declaration.
+2. A contractual commitment, enforceable after award with an audit right (e.g. BIO2 5.20.04, GIBIT).
+3. A document: an architecture description, register or plan.
+4. A test or demonstration, such as an export test.
+5. An independent audit or certificate, such as ISO 27001 or a Common Criteria EAL certificate.
+
+Some properties can only be verified during the contract (continuity, change of control). These become *uitvoeringsvoorwaarden* and contract clauses with audit rights and exit routes, written in advance ([§6](#6-when-is-it-final-the-lock-points), "right first time").
+
+**Existing public requirements that already make parts of SEAL measurable.** *Our mapping, to be validated:*
+
+| SOV objective, framework wording | Measurable public requirement | Proof (as stated in the source) |
+|---|---|---|
+| SOV-2 Legal & Jurisdictional | VNG G11 "EU/EER-jurisdictie of gelijkwaardig beschermingsniveau"; G14 "Verplichting tot juridisch betwisten van datavorderingen" | Contract; Verklaring |
+| SOV-4 Operational, "migration without lock-in" | VNG G07 "Volledige data-export inclusief metadata"; G09 "Contractueel vastgelegde exit- en migratievoorwaarden"; GIBIT art. 29 exit | Testrapport; Contract |
+| SOV-5 Supply Chain, "sub-supplier visibility" | VNG S03 "Transparantie subverwerkers"; S09 "Meldplicht subverwerkers"; GIBIT art. 25 SBOM | Register; Rapport |
+| SOV-7 Security & Compliance | Guidance: "EAL2 level security" (SEAL-2), "EAL 4-5" (SEAL-4) | Common Criteria certificate |
+
+Even these public requirements often rest on weak proof ("Verklaring", "Contract"). That is why the tool should show the strength of the proof next to every requirement.
+
 ---
 
 ## 9. Public requirement sources (our building blocks)
@@ -309,7 +361,7 @@ The VNG cloud requirements table has exactly the columns a "PvE + proof" output 
 
 ## 11. The problem restated
 
-> An inkoper knows **what they are buying** (scope) and **how sovereign it must be** (SEAL level, from step 2). They need a **complete, proportionate, legally sound and verifiable set of requirements** that they can paste into the tender, and they need to be able to explain every inclusion *and* every exclusion.
+> An inkoper knows **what they are buying** (scope) and **how sovereign it must be** (SEAL level, from step 2). They need a **complete, proportionate, legally sound and verifiable set of requirements** that they can paste into the tender, and they need to be able to explain every inclusion *and* every exclusion. "Verifiable" means the SEAL level has been translated into measurable criteria with a fixed proof before publication ([§8.5](#85-core-problem-seal-levels-are-not-yet-verifiable-requirements)).
 
 **What "fidelity" means here:**
 1. **Provenance**: every requirement text comes verbatim from a named public source (document, version, article/ID, URL, retrieval date). Nothing is invented.
@@ -318,6 +370,7 @@ The VNG cloud requirements table has exactly the columns a "PvE + proof" output 
 4. **Typed correctly**: geschiktheidseis vs knock-out eis vs gunningscriterium vs uitvoeringsvoorwaarde vs contractbepaling, because the type has legal consequences.
 5. **Provable**: each requirement states its proof and when it must be delivered (with the bid, after provisional award, during the contract).
 6. **Legally checked**: proportionality warnings, "of gelijkwaardig", no brands or origin-based knock-outs, legal floors always included.
+7. **Measurable**: every sovereignty requirement can be tested pass/fail, or scored on a published scale, against a named proof. No requirement just says "SEAL-n".
 
 ---
 
@@ -326,6 +379,8 @@ The VNG cloud requirements table has exactly the columns a "PvE + proof" output 
 **Inputs:** SEAL level (and where it came from), optionally a per-objective vector; scope profile (e.g. SaaS / PaaS / IaaS / on-premise / hosting / development; module vs core system; personal data yes/no; integrations; contract value and term; buyer type Rijk vs gemeente, which picks ARBIT vs GIBIT and whether cloudbeleid applies); BIV/BBN for the security floor.
 
 **Catalogue:** a structured, versioned requirement store. Per requirement: ID, verbatim text, source and version, SOV objective(s), minimum SEAL, scope tags, BBN, legal-floor flag, type, proof, moment of proof, and the rule that decides when it applies.
+
+**Translation layer** ([§8.5](#85-core-problem-seal-levels-are-not-yet-verifiable-requirements)): for each SEAL level × SOV objective, the catalogue holds the measurable criteria that make that level concrete. Each has a test, a proof with its strength, a moment of proof, and the framework wording it serves. So "SEAL-3" in the tool expands into a list of checkable criteria, never into the bare label.
 
 **Engine:** transparent rules (a decision table) produce *included*, *excluded with reason*, and *needs human decision*. An LLM may only help search sources and suggest candidates for the catalogue, always with a citation, never deciding.
 
@@ -349,6 +404,8 @@ The VNG cloud requirements table has exactly the columns a "PvE + proof" output 
 8. Which cases will you bring, and in what form will the jury compare our set with the DACC library (coverage, precision, explanations)?
 9. Should sovereignty appear as knock-out eisen, award criteria, or both, and is a per-objective minimum vector acceptable to inkopers?
 10. What export format do inkopers actually paste into (Word, Excel, TenderNed, Negometrix/Mercell)?
+11. Per SEAL level and objective, what proof will you accept: self-declaration, a contract clause, a document, a test, or an independent audit or certificate?
+12. May "SEAL-n" be translated into a set of measurable knock-out criteria, or must a tender keep the framework's own questionnaire and judgement-based assessment, perhaps with the measurable criteria as award criteria?
 
 ---
 
