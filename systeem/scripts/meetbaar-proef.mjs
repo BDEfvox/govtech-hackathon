@@ -1,0 +1,87 @@
+// Proef: de gekozen clausules van een casus meetbaar maken (src/meetbaar.js) en een opname wegschrijven.
+// Gebruik: node scripts/meetbaar-proef.mjs --casus zaaksysteem-saas [--mock] [--uit <pad>]
+//   --casus  naam van casussen/<casus>.json; de selectie komt uit data/selectie-<casus>.json
+//   --mock   deterministische nepprovider, geen netwerk en geen sleutel nodig. De mock geeft voor twee grootheden
+//            bewust een verzonnen citaat of een waarde buiten het citaat, zodat de controles zichtbaar zijn.
+//   --uit    pad van de opname (het Meetbaar-object plus het spoor van prompts en antwoorden);
+//            standaard ui/lab/meetbaar-<casus>.json (met --mock: ui/lab/meetbaar-<casus>-mock.json)
+// Zonder --mock: GreenPT met GREENPT_API_KEY uit systeem/.env. Model uit GREENPT_CHAT_MODEL, anders
+// deepseek-v4.1-flash-1017 (het model van de opname op main); redenering zoals de provider standaard doet.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import * as bronnen from '../src/bronnen.js';
+import { maakGreenPT, maakMockProvider } from '../src/ai/provider.js';
+import { laadEnv } from '../src/node/env.js';
+import { maakMeetbaar } from '../src/meetbaar.js';
+
+const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const STANDAARD_MODEL = 'deepseek-v4.1-flash-1017';
+/** Bewuste fouten van de mock in de proef (zie --mock). */
+export const MOCK_FOUTEN = { verzonnenCitaat: ['rapportagefrequentie'], waardeNietInCitaat: ['geheimhoudingsduur'] };
+
+const leesJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
+
+async function main() {
+  const { values } = parseArgs({ options: { casus: { type: 'string' }, mock: { type: 'boolean', default: false }, uit: { type: 'string' } } });
+  if (!values.casus) throw new Error('Gebruik: node scripts/meetbaar-proef.mjs --casus <casus> [--mock] [--uit <pad>]');
+  const casusId = values.casus.replace(/\.json$/, '');
+  const casusPad = path.join(SYSTEEM, 'casussen', `${casusId}.json`);
+  const selectiePad = path.join(SYSTEEM, 'data', `selectie-${casusId}.json`);
+  if (!fs.existsSync(casusPad)) throw new Error(`Casus niet gevonden: ${casusPad}`);
+  if (!fs.existsSync(selectiePad)) throw new Error(`Selectie niet gevonden: ${selectiePad} (maak die met scripts/bouw_selectie.py).`);
+  const casus = leesJson(casusPad);
+  const selectie = leesJson(selectiePad);
+  const corpus = bronnen.laadCorpus(leesJson(path.join(SYSTEEM, 'data', 'corpus.json')));
+
+  let provider;
+  if (values.mock) provider = maakMockProvider({ meetwaardeFouten: MOCK_FOUTEN });
+  else {
+    laadEnv(SYSTEEM);
+    provider = maakGreenPT({
+      apiKey: process.env.GREENPT_API_KEY || '',
+      basisUrl: process.env.GREENPT_BASE_URL || undefined,
+      chatModel: process.env.GREENPT_CHAT_MODEL || STANDAARD_MODEL,
+      timeoutMs: 120000,
+    });
+    if (!provider.beschikbaar) throw new Error(`${provider.reden} Gebruik --mock voor een run zonder netwerk.`);
+  }
+
+  const uit = await maakMeetbaar(casus, { selectie, corpus, bronnen, provider, spoor: true });
+  const { spoor, ...meetbaar } = uit;
+  const opname = {
+    versie: 'proeflab-meetbaar-1',
+    gemaakt: new Date().toISOString(),
+    mock: values.mock,
+    ...(values.mock ? { mockFouten: MOCK_FOUTEN } : {}),
+    casusId,
+    meetbaar,
+    spoor,
+  };
+  const doel = values.uit
+    ? path.resolve(values.uit)
+    : path.join(SYSTEEM, 'ui', 'lab', `meetbaar-${casusId}${values.mock ? '-mock' : ''}.json`);
+  fs.mkdirSync(path.dirname(doel), { recursive: true });
+  fs.writeFileSync(doel, `${JSON.stringify(opname)}\n`);
+
+  const t = meetbaar.telling;
+  const v = meetbaar.voorstellen;
+  const tel = (s) => v.filter((x) => x.status === s).length;
+  console.log(`Meetbaar: ${casusId}${values.mock ? ' [MOCK]' : ''} · model ${meetbaar.ai.model ?? 'onbekend'}`);
+  console.log(`Clausules ${t.clausules} · open plekken ${t.openPlekken} (${Object.entries(t.perSoort).map(([s, n]) => `${s} ${n}`).join(', ')})`);
+  console.log(`Grootheden ${t.grootheden} · voorgesteld ${tel('voorgesteld')} · waarde niet in citaat ${tel('waarde-niet-in-citaat')} · afgewezen ${tel('afgewezen')} · geen waarde ${tel('geen-waarde')} · fout ${tel('fout')}`);
+  console.log(`Plekken: ingevuld ${t.ingevuld} · voorgesteld ${t.voorgesteld} · open ${t.open} · vage termen ${meetbaar.vaag.length} · plichten niet gedekt ${meetbaar.dekking.filter((d) => d.status === 'niet gedekt').length}`);
+  console.log(`Aanroepen ${meetbaar.ai.aanroepen} · tokens ${meetbaar.ai.invoerTokens}/${meetbaar.ai.uitvoerTokens} · ${meetbaar.ai.energieWh.toFixed(3)} Wh · ${(meetbaar.duurMs / 1000).toFixed(1)} s`);
+  for (const x of v) console.log(`  ${x.grootheid.padEnd(32)} ${x.status.padEnd(22)} ${String(x.waarde ?? '-').padEnd(14)} ${String(x.zekerheid).padStart(3)}%  ${x.bron?.bronId ?? ''}`);
+  console.log(`Opname: ${doel} (${Math.round(fs.statSync(doel).size / 1024)} kB)`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    await main();
+  } catch (fout) {
+    console.error(fout.message);
+    process.exitCode = 1;
+  }
+}

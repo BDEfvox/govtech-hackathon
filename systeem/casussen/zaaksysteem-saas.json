@@ -1,5 +1,6 @@
 {
   "naam": "Zaaksysteem als SaaS",
+  "voorbeeld": true,
   "organisatie": "Gemeente Voorbeeldstad",
   "seal": "seal3",
   "sealHerkomst": "Voorbeeld: eigen risicoafweging van de gemeente op basis van kritikaliteit en dataclassificatie",
