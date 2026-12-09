@@ -252,6 +252,32 @@ test('lezer: kansen alleen bij dezelfde regeltabel en dezelfde eis', async () =>
   assert.equal(controleerSealMetis({ versie: 'iets anders' }, { regelsVersie: REGELS_VERSIE }).status, 'fout');
 });
 
+test('lezer: een onleesbaar Metis-record geeft alleen bij die eis een fout', async () => {
+  const o = await maakSealMetisOpname('x', MEETBAAR, { provider: maakMockProvider(), mock: true, nu });
+  const andereEis = SEAL.eisen.find((e) => e.id !== DATA.id);
+  const lees = (eis) => metisVoorEis(o, eis.id, { regelsVersie: REGELS_VERSIE, eis });
+  const geldig = o.eisen[DATA.id];
+  assert.equal(lees(DATA).status, 'ok');
+  for (const [veld, wijziging] of [
+    ['vlaggen', { vlaggen: {} }],
+    ['vlaggen', { vlaggen: [null, {}] }],
+    ['eis.kansen', { eis: { kansen: [] } }],
+    ['eis.kansen', { eis: { kansen: { toetsbaar: '0,9' } } }],
+    ['koppeling.kandidaten', { koppeling: { kandidaten: {} } }],
+    ['koppeling.kandidaten', { koppeling: { kandidaten: [null] } }],
+    ['koppeling.kandidaten', { koppeling: { kandidaten: [{ kansen: '0,9' }] } }],
+  ]) {
+    o.eisen[DATA.id] = { ...geldig, ...wijziging };
+    const uitslag = lees(DATA);
+    assert.equal(uitslag.status, 'fout', veld);
+    assert.ok(uitslag.reden.includes(veld));
+    assert.equal(uitslag.metis, null);
+    assert.equal(lees(andereEis).status, 'ok');
+  }
+  o.eisen[DATA.id] = { ...geldig, eis: { kansen: { toetsbaar: null } }, koppeling: { bron: 'niet-gedraaid', reden: 'Time-out.' } };
+  assert.equal(lees(DATA).status, 'ok');
+});
+
 test('lezer: laden meldt 404, fout, verkeerde casus en verouderd', async () => {
   const o = await maakSealMetisOpname('x', MEETBAAR, { provider: maakMockProvider(), mock: true, nu });
   const antwoord = (status, body) => async () => ({ status, ok: status === 200, json: async () => body });
