@@ -267,8 +267,8 @@
       '<input class="invoer zoeklijst__invoer" id="aankoop-organisatie" type="text" role="combobox" autocomplete="off" ' +
       'aria-expanded="false" aria-controls="aankoop-organisatie-lijst" aria-autocomplete="list" ' +
       'value="' + esc(a.organisatie) + '">' +
-      '<button type="button" class="knop knop--secundair" id="aankoop-organisatie-knop" aria-controls="aankoop-organisatie-lijst" ' +
-      'aria-expanded="false" aria-label="Toon de hele lijst met organisaties">Toon lijst</button>' +
+      '<button type="button" class="knop knop--secundair knop--pijl" id="aankoop-organisatie-knop" aria-controls="aankoop-organisatie-lijst" ' +
+      'aria-expanded="false" aria-label="Toon de hele lijst met organisaties"><svg class="pijl" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '</div>' +
       '<ul class="zoeklijst__opties" id="aankoop-organisatie-lijst" role="listbox" aria-label="Organisaties" hidden style="display:none"></ul>' +
       '<div class="verborgen" id="aankoop-organisatie-status" aria-live="polite"></div>' +

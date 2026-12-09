@@ -580,6 +580,21 @@ table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 
 .bronnen:focus { outline: none; }
 .bronnen__lijst { padding-left: 1.5rem; }
 
+/* Pijltjes: een en dezelfde chevron voor lijstknop, keuzemenu en uitklap */
+.knop--pijl { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; padding-left: .5rem; padding-right: .5rem; }
+.knop--pijl .pijl { transition: transform .15s; }
+.knop--pijl[aria-expanded="true"] .pijl { transform: rotate(180deg); }
+select, select.keuze { appearance: none; -webkit-appearance: none; padding-right: 2.5rem; background-color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23154273' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .75rem center; background-size: 1.25rem; }
+details.uitklap > summary, .catalogus__domein > summary { list-style: none; position: relative; padding-right: 2.75rem; }
+details.uitklap > summary::-webkit-details-marker, .catalogus__domein > summary::-webkit-details-marker { display: none; }
+details.uitklap > summary::after, .catalogus__domein > summary::after { content: ""; position: absolute; right: 1rem; top: 50%; width: 1.25rem; height: 1.25rem; margin-top: -.625rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23154273' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain; transition: transform .15s; }
+details.uitklap[open] > summary::after, .catalogus__domein[open] > summary::after { transform: rotate(180deg); }
+@media print { details.uitklap > summary::after { display: none; } }
+.zoeklijst > .rij { position: relative; display: block; }
+.zoeklijst > .rij > .zoeklijst__invoer { width: 100%; padding-right: 3rem; }
+.zoeklijst > .rij > .knop--pijl { position: absolute; right: 2px; top: 2px; bottom: 2px; height: auto; min-height: 0; margin: 0; border: 0; background: transparent; color: #154273; }
+.zoeklijst > .rij > .knop--pijl:hover { background: #eef3f8; }
+
 </style>
 
 <style>
@@ -15803,8 +15818,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       '<input class="invoer zoeklijst__invoer" id="aankoop-organisatie" type="text" role="combobox" autocomplete="off" ' +
       'aria-expanded="false" aria-controls="aankoop-organisatie-lijst" aria-autocomplete="list" ' +
       'value="' + esc(a.organisatie) + '">' +
-      '<button type="button" class="knop knop--secundair" id="aankoop-organisatie-knop" aria-controls="aankoop-organisatie-lijst" ' +
-      'aria-expanded="false" aria-label="Toon de hele lijst met organisaties">Toon lijst</button>' +
+      '<button type="button" class="knop knop--secundair knop--pijl" id="aankoop-organisatie-knop" aria-controls="aankoop-organisatie-lijst" ' +
+      'aria-expanded="false" aria-label="Toon de hele lijst met organisaties"><svg class="pijl" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '</div>' +
       '<ul class="zoeklijst__opties" id="aankoop-organisatie-lijst" role="listbox" aria-label="Organisaties" hidden style="display:none"></ul>' +
       '<div class="verborgen" id="aankoop-organisatie-status" aria-live="polite"></div>' +
