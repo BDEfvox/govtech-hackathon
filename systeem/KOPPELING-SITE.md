@@ -83,8 +83,8 @@ Let op:
   - Met een site van 119 toont het resultaatscherm de oude teksten, terwijl de API de teksten van 141 meetbaar maakt.
     De 22 nieuwe clausules zijn dan niet gekozen en ook geen afvaller.
   - De opnames (zaaksysteem en BAG Purmerend) zijn gemaakt met de bibliotheek van 9 dec (119) en blijven zo.
-  - Verandert `eisen.yaml` opnieuw: draai `python3 systeem/scripts/bouw_selectie.py`, commit alleen
-    `data/clausules.json` (zet `data/selectie-*.json` terug zolang de opnames op 119 staan) en deploy de worker opnieuw.
+  - Verandert `eisen.yaml` opnieuw: draai `python3 systeem/scripts/bouw_selectie.py`, commit `data/clausules.json` en
+    de selectiebestanden, en deploy de worker opnieuw. De opnametests vergelijken met `casussen/*-119-eisen.md`.
     Anders geeft de API 400 `onbekende_clausule` voor nieuwe ids.
 - Kent de site looptijd, ingangsdatum, verlengingen, arrondissement of facturering, zet ze in `func`: dan zijn die open
   plekken meteen ingevuld.

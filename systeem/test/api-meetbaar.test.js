@@ -20,16 +20,6 @@ const clausules = lees('data/clausules.json');
 const selectie = lees('data/selectie-zaaksysteem-saas.json');
 const casusBestand = lees('casussen/zaaksysteem-saas.json');
 const IDS = selectie.gekozen.map((g) => g.id);
-// De bibliotheek van 9 dec (119) zoals selecteer.py die gebruikte voor data/selectie-zaaksysteem-saas.json: de teksten van
-// de gekozen clausules staan in het selectiebestand zelf. data/clausules.json is sindsdien naar 141 gegaan, met andere
-// teksten; daarmee vergelijken zou de opname tegen de verkeerde bibliotheek leggen.
-const bibliotheek9dec = {
-  ...selectie.bibliotheek,
-  voorwaardenAfgeleid: clausules.voorwaardenAfgeleid,
-  clausules: selectie.gekozen.map((g) => g.clausule),
-};
-/** Open plekken van deze ids in de bibliotheek van de API. */
-const plekkenInApi = (ids) => clausules.clausules.filter((c) => ids.includes(c.id)).reduce((n, c) => n + c.openPlekken.length, 0);
 const klok = () => new Date('2026-12-10T09:00:00.000Z');
 
 function geheugenOpslag() {
@@ -101,19 +91,22 @@ function isFout(r, status, code, patroon) {
 // ---------------------------------------------------------------------------------------------
 // selectieUitIds en data/clausules.json
 
-test('selectieUitIds geeft met de 46 ids dezelfde gekozen clausules als selecteer.py (bibliotheek van 9 dec)', () => {
-  assert.equal(IDS.length, 46);
-  const s = selectieUitIds(bibliotheek9dec, { ...selectie.invoer, gekozen: [...IDS].reverse(), afvallers: selectie.afvallers });
-  assert.deepEqual(s.gekozen, selectie.gekozen);
+test('selectieUitIds geeft met de 72 ids dezelfde gekozen clausules als selecteer.py', () => {
+  assert.equal(IDS.length, 72);
+  const s = selectieUitIds(clausules, { ...selectie.invoer, gekozen: [...IDS].reverse(), afvallers: selectie.afvallers });
+  // selecteer.py voegt per gekozen clausule velden toe die uit de kern- en vormregels in contracten/ komen en niet in
+  // data/clausules.json staan (kern, kern_reden, vorm, verband, letop, opmerking); selectieUitIds kan en hoeft die niet te kennen.
+  const zonderRegelvelden = ({ kern, kern_reden, vorm, verband, letop, opmerking, ...rest }) => rest;
+  assert.deepEqual(s.gekozen, selectie.gekozen.map(zonderRegelvelden));
   assert.deepEqual(s.afvallers, selectie.afvallers);
   assert.deepEqual(s.telling, selectie.telling);
   assert.deepEqual(s.bibliotheek, selectie.bibliotheek);
 });
 
-test('selectieUitIds geeft maakMeetbaar dezelfde uitkomst als de selectie uit het bestand (bibliotheek van 9 dec)', async () => {
+test('selectieUitIds geeft maakMeetbaar dezelfde uitkomst als de selectie uit het bestand', async () => {
   const draai = (sel) => maakMeetbaar(structuredClone(casusBestand), { selectie: sel, corpus, bronnen, provider: maakMockProvider(), nu: klok });
   const a = await draai(selectie);
-  const b = await draai(selectieUitIds(bibliotheek9dec, { ...selectie.invoer, gekozen: IDS, afvallers: selectie.afvallers }));
+  const b = await draai(selectieUitIds(clausules, { ...selectie.invoer, gekozen: IDS, afvallers: selectie.afvallers }));
   for (const veld of ['clausules', 'voorstellen', 'telling', 'dekking', 'vaag', 'profiel']) assert.deepEqual(b[veld], a[veld], veld);
 });
 
@@ -130,25 +123,13 @@ test('selectieUitIds: nooit een clausule erbij; onbekend, dubbel of tegenstrijdi
   assert.equal(code({ gekozen: [IDS[0]], afvallers: [{ id: IDS[0], reden: 'x' }] }), 'tegenstrijdige_selectie');
 });
 
-test('selectieUitIds met de bibliotheek van de API (141): dezelfde 46 ids in dezelfde volgorde, de teksten van nu', () => {
-  const s = selectieUitIds(clausules, { ...selectie.invoer, gekozen: [...IDS].reverse(), afvallers: selectie.afvallers });
-  assert.deepEqual(s.gekozen.map((g) => g.id), IDS);
-  assert.deepEqual(s.afvallers, selectie.afvallers);
-  assert.equal(s.bibliotheek.aantal, clausules.aantal);
-  assert.deepEqual(s.telling, { gekozen: 46, afgevallen: selectie.afvallers.length, metOpenPlekken: s.gekozen.filter((g) => g.clausule.openPlekken.length).length, openPlekken: plekkenInApi(IDS) });
-  for (const g of s.gekozen) assert.equal(g.clausule, clausules.clausules.find((c) => c.id === g.id), g.id);
-});
-
-test('data/clausules.json: alle clausules, zonder svb, en elke clausule van de site staat erin', () => {
+test('data/clausules.json: alle clausules, zonder svb, en gelijk aan de bibliotheek van de site', () => {
   assert.equal(clausules.clausules.length, clausules.aantal);
   assert.ok(!heeftSleutel(clausules, 'svb'));
   const site = new Map(globalThis.CS.selectieregels.eisen.map((e) => [e.id, e.tekst]));
   const uitleg = 'eisen.yaml of de site is veranderd: draai python3 systeem/scripts/bouw_selectie.py';
-  const api = new Map(clausules.clausules.map((c) => [c.id, c.tekst]));
-  assert.deepEqual([...site.keys()].filter((id) => !api.has(id)), [], uitleg);
-  // De site mag nog op de bibliotheek van 9 dec staan (119; andere teksten). Staat ze op dezelfde bibliotheek als de API,
-  // dan moeten ook de teksten gelijk zijn.
-  if (site.size === api.size) for (const [id, tekst] of api) assert.deepEqual(tekst, site.get(id), `${id}: ${uitleg}`);
+  assert.deepEqual(clausules.clausules.map((c) => c.id).sort(), [...site.keys()].sort(), uitleg);
+  for (const c of clausules.clausules) assert.deepEqual(c.tekst, site.get(c.id), `${c.id}: ${uitleg}`);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -165,8 +146,8 @@ test('hele ronde: aanmaken, ophalen, oordeel, profiel en PvE in drie formaten', 
   assert.equal(m.id, 'mb_test1');
   assert.equal(m.mock, true);
   assert.match(m.mockUitleg, /^MOCK/);
-  assert.equal(m.telling.clausules, 46);
-  assert.equal(m.telling.openPlekken, plekkenInApi(IDS)); // afgeleid uit data/clausules.json (9 dec: 36, 141: 60)
+  assert.equal(m.telling.clausules, 72);
+  assert.equal(m.telling.openPlekken, 87);
   assert.equal(m.casus.voorbeeld, false);
   // bestuurslaag komt aan in de aanbestedingsfeiten
   assert.ok(m.clausules.some((c) => c.openPlekken.some((p) => p.waarde === 'GIBIT 2025' && p.herkomst === 'invoer inkoper')));
@@ -397,7 +378,7 @@ function telMock() {
   return { telling, provider: { ...mock, async beslis(v) { telling.beslis++; return mock.beslis(v); } } };
 }
 
-test('metis-clausules: drie aanroepen voor 46 clausules en 42 afvallers, daarna niets meer, en opnieuw begint over', async () => {
+test('metis-clausules: drie aanroepen voor 72 clausules en 38 afvallers, daarna niets meer, en opnieuw begint over', async () => {
   assert.equal(MAX_METIS_PER_VERZOEK, 40);
   let tik = 0;
   const { provider, telling } = telMock();
@@ -411,18 +392,18 @@ test('metis-clausules: drie aanroepen voor 46 clausules en 42 afvallers, daarna 
   const een = await vraag('POST', pad);
   assert.equal(een.status, 200, een.body);
   assert.equal(telling.beslis, 40);
-  assert.deepEqual(een.data.metisClausules.voortgang, { gedaan: 40, totaal: 46, klaar: false });
-  assert.deepEqual(een.data.metisAfvallers.voortgang, { gedaan: 0, totaal: 42, klaar: false });
-  assert.deepEqual(een.data.metisVoortgang, { gedaan: 40, totaal: 88, klaar: false });
+  assert.deepEqual(een.data.metisClausules.voortgang, { gedaan: 40, totaal: 72, klaar: false });
+  assert.deepEqual(een.data.metisAfvallers.voortgang, { gedaan: 0, totaal: 38, klaar: false });
+  assert.deepEqual(een.data.metisVoortgang, { gedaan: 40, totaal: 110, klaar: false });
   const twee = await vraag('POST', pad, {});
-  assert.equal(telling.beslis, 80, 'de laatste 6 clausules en 34 afvallers');
-  assert.deepEqual(twee.data.metisClausules.voortgang, { gedaan: 46, totaal: 46, klaar: true });
-  assert.deepEqual(twee.data.metisVoortgang, { gedaan: 80, totaal: 88, klaar: false });
+  assert.equal(telling.beslis, 80, 'de laatste 32 clausules en 8 afvallers');
+  assert.deepEqual(twee.data.metisClausules.voortgang, { gedaan: 72, totaal: 72, klaar: true });
+  assert.deepEqual(twee.data.metisVoortgang, { gedaan: 80, totaal: 110, klaar: false });
   const drie = await vraag('POST', pad);
-  assert.equal(telling.beslis, 88);
-  assert.deepEqual(drie.data.metisVoortgang, { gedaan: 88, totaal: 88, klaar: true });
-  assert.equal(drie.data.metisClausules.aanroepen, 46);
-  assert.equal(drie.data.metisAfvallers.aanroepen, 42);
+  assert.equal(telling.beslis, 110);
+  assert.deepEqual(drie.data.metisVoortgang, { gedaan: 110, totaal: 110, klaar: true });
+  assert.equal(drie.data.metisClausules.aanroepen, 72);
+  assert.equal(drie.data.metisAfvallers.aanroepen, 38);
   assert.equal(drie.data.metisAfvallers.overgeslagen, 31);
   assert.ok(drie.data.clausules.every((c) => c.signalen.bron === 'mock'));
   assert.ok(drie.data.selectie.afvallers.every((a) => a.signalen.bron === (a.regel === 'R-NIVEAU' ? 'niet-gedraaid' : 'mock')));
@@ -431,27 +412,27 @@ test('metis-clausules: drie aanroepen voor 46 clausules en 42 afvallers, daarna 
 
   const vier = await vraag('POST', pad, { opnieuw: false });
   assert.equal(vier.status, 200);
-  assert.equal(telling.beslis, 88);
+  assert.equal(telling.beslis, 110);
   assert.deepEqual(vier.data, drie.data, 'ook de tijd van bijwerken verandert niet');
   assert.equal(deps.opslag.rijen.get(m.id).bijgewerkt, drie.data.bijgewerkt);
 
   const opnieuw = await vraag('POST', pad, { opnieuw: true });
-  assert.equal(telling.beslis, 128);
-  assert.deepEqual(opnieuw.data.metisClausules.voortgang, { gedaan: 40, totaal: 46, klaar: false });
+  assert.equal(telling.beslis, 150);
+  assert.deepEqual(opnieuw.data.metisClausules.voortgang, { gedaan: 40, totaal: 72, klaar: false });
   assert.equal(opnieuw.data.metisClausules.aanroepen, 40);
   assert.equal(opnieuw.data.log.filter((s) => s.actie === 'clausule').length, 40);
-  assert.deepEqual(opnieuw.data.metisVoortgang, { gedaan: 40, totaal: 88, klaar: false });
+  assert.deepEqual(opnieuw.data.metisVoortgang, { gedaan: 40, totaal: 110, klaar: false });
   assert.equal(opnieuw.data.metisAfvallers.aanroepen, 0, 'de oude uitkomsten van de afvallers zijn ook weg');
   assert.ok(opnieuw.data.selectie.afvallers.every((a) => !a.metis));
   assert.equal(opnieuw.data.log.filter((s) => s.actie === 'afvaller').length, 0);
   await vraag('POST', pad);
   const klaar = await vraag('POST', pad);
   assert.equal(klaar.data.metisVoortgang.klaar, true);
-  assert.equal(telling.beslis, 176);
+  assert.equal(telling.beslis, 220);
 
   const pve = (await vraag('GET', `/api/meetbaar/${m.id}/pve`)).data;
   assert.ok(pve.clausules.every((c) => typeof c.metis.maas === 'number' && Array.isArray(c.metisVlaggen)));
-  assert.equal(pve.afvallers.filter((a) => typeof a.metis?.relevant === 'number' && Array.isArray(a.vlaggen)).length, 42);
+  assert.equal(pve.afvallers.filter((a) => typeof a.metis?.relevant === 'number' && Array.isArray(a.vlaggen)).length, 38);
 });
 
 test('metis-clausules: wat een andere Worker-instantie tijdens de Metis-stap bewaart, blijft staan', async () => {
@@ -482,7 +463,8 @@ test('metis-clausules: wat een andere Worker-instantie tijdens de Metis-stap bew
   assert.equal(tussendoor, null, 'de andere instantie heeft tijdens de stap geschreven');
   assert.equal(een.data.voorstellen.find((v) => v.id === vid).beoordeling.status, 'akkoord', 'het oordeel blijft staan');
   assert.equal(een.data.profiel[doel].niveau, 4, 'de profielwijziging blijft staan');
-  assert.deepEqual(een.data.metisVoortgang, { gedaan: 40, totaal: 88, klaar: false });
+  // totaal = 72 clausules + 38 afvallers van de bibliotheek van 141 eisen (zelfde aanvraag als hierboven, 110); was 88 bij de oude bibliotheek
+  assert.deepEqual(een.data.metisVoortgang, { gedaan: 40, totaal: 110, klaar: false });
   assert.equal(een.data.clausules.filter((c) => c.signalen).length, 40, 'en de uitkomsten van Metis ook');
   assert.equal(een.data.metisClausules.aanroepen, 40);
   const nrs = een.data.log.map((s) => s.nr);
@@ -495,7 +477,7 @@ test('metis-clausules: wat een andere Worker-instantie tijdens de Metis-stap bew
 
   // Zonder iemand tussendoor gaat de volgende stap gewoon verder vanaf het bewaarde resultaat.
   const twee = await vraag('POST', pad);
-  assert.deepEqual(twee.data.metisVoortgang, { gedaan: 80, totaal: 88, klaar: false });
+  assert.deepEqual(twee.data.metisVoortgang, { gedaan: 80, totaal: 110, klaar: false });
   assert.equal(twee.data.voorstellen.find((v) => v.id === vid).beoordeling.status, 'akkoord');
 
   // Opnieuw beginnen terwijl iemand een oordeel wijzigt: oude Metis-stappen weg, het nieuwe oordeel blijft.
@@ -503,7 +485,7 @@ test('metis-clausules: wat een andere Worker-instantie tijdens de Metis-stap bew
   const opnieuw = await vraag('POST', pad, { opnieuw: true });
   assert.equal(opnieuw.status, 200, opnieuw.body);
   assert.equal(opnieuw.data.voorstellen.find((v) => v.id === vid).beoordeling.status, 'afgewezen');
-  assert.deepEqual(opnieuw.data.metisVoortgang, { gedaan: 40, totaal: 88, klaar: false });
+  assert.deepEqual(opnieuw.data.metisVoortgang, { gedaan: 40, totaal: 110, klaar: false });
   assert.equal(opnieuw.data.log.filter((s) => s.actie === 'clausule').length, 40);
   assert.equal(opnieuw.data.log.filter((s) => s.actie === 'afvaller').length, 0);
   assert.ok(opnieuw.data.selectie.afvallers.every((a) => !a.metis && (!a.signalen || a.signalen.bron === 'niet-gedraaid')), 'de oude kansen van de afvallers zijn weg');

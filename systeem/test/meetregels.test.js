@@ -17,57 +17,108 @@ const corpus = bronnen.laadCorpus(lees('data/corpus.json'));
 
 const plekken = () => selectie.gekozen.flatMap((c) => (c.clausule.openPlekken ?? []).map((p) => ({ c, p })));
 
-// Verwacht per open plek: [clausule, lid, label, soort, grootheid of feit of regel]. Alle 36 staan erin.
+// Verwacht per open plek: [clausule, lid, label, soort, grootheid of feit of regel]. Alle 87 staan erin; de 43 met soort onbekend hebben (nog) geen meetregel.
 const VERWACHT = [
-  ['duur', 0, 'ingangsdatum', 'aanbestedingsfeit', 'ingangsdatum'],
-  ['duur', 0, 'aantal jaren', 'aanbestedingsfeit', 'looptijd'],
-  ['duur', 1, 'aantal', 'aanbestedingsfeit', 'verlengingen-aantal'],
-  ['duur', 1, 'aantal maanden', 'aanbestedingsfeit', 'verlengingsduur'],
-  ['voorwaarden', 0, 'GIBIT (gemeenten, versie noemen) of ARBIT-2022 (Rijk)', 'aanbestedingsfeit', 'algemene-voorwaarden'],
-  ['voorwaarden', 2, 'arrondissement', 'aanbestedingsfeit', 'arrondissement'],
-  ['geheimhouding', 0, 'aantal', 'meetwaarde', 'geheimhoudingsduur'],
-  ['geheimhouding', 1, 'bedrag', 'beleidskeuze', 'beleid-boetebedrag'],
-  ['incidenten', 0, 'aantal', 'meetwaarde', 'meldtermijn-incident'],
-  ['backup', 0, 'aantal uur', 'meetwaarde', 'hersteltijd'],
-  ['backup', 0, 'periode', 'meetwaarde', 'herstelpunt'],
-  ['beschikbaarheid', 0, 'percentage', 'meetwaarde', 'beschikbaarheid'],
-  ['helpdesk', 0, 'tijden', 'meetwaarde', 'helpdesktijden'],
-  ['zeggenschap', 0, 'aantal', 'meetwaarde', 'meldtermijn-zeggenschap'],
-  ['dataoverdracht', 1, 'termijn', 'meetwaarde', 'overdrachtstermijn'],
-  ['vernietiging', 0, 'termijn', 'meetwaarde', 'vernietigingstermijn'],
-  ['prijs', 0, 'moment en wijze', 'aanbestedingsfeit', 'facturering'],
-  ['aansprakelijkheid', 0, 'afwijking of "geen"', 'aanbestedingsfeit', 'aansprakelijkheid'],
-  ['ict-beschikbaarheid', 0, 'percentage', 'meetwaarde', 'beschikbaarheid'],
-  ['ict-beschikbaarheid', 1, 'uren', 'meetwaarde', 'hersteltijd'],
-  ['ict-beschikbaarheid', 1, 'minuten', 'meetwaarde', 'herstelpunt'],
-  ['ict-toegankelijkheid', 1, 'aantal', 'meetwaarde', 'hersteltermijn-toegankelijkheid'],
-  ['sanctiebestendigheid', 1, 'aantal', 'meetwaarde', 'overgangsperiode-sanctie'],
-  ['marktconsultatie', 1, 'aantal', 'beleidskeuze', 'beleid-aantal-aanbieders'],
-  ['gunning-soevereiniteit', 0, 'percentage', 'beleidskeuze', 'beleid-gunningsgewicht'],
-  ['exit-portabiliteit', 0, 'termijn', 'meetwaarde', 'exporttermijn'],
-  ['exit-portabiliteit', 3, 'omvang', 'beleidskeuze', 'beleid-omvang-proefmigratie'],
-  ['bijlage-b', 0, 'VNG Standaard Verwerkersovereenkomst Gemeenten of het rijksmodel', 'aanbestedingsfeit', 'verwerkersovereenkomst'],
-  ['bijlage-c', 0, 'percentage per maand', 'meetwaarde', 'beschikbaarheid'],
-  ['bijlage-c', 1, 'uren', 'meetwaarde', 'hersteltijd'],
-  ['bijlage-c', 1, 'periode', 'meetwaarde', 'herstelpunt'],
-  ['bijlage-c', 2, 'dagen en tijden', 'meetwaarde', 'helpdesktijden'],
-  ['bijlage-c', 2, '', 'meetwaarde', 'storingsdienst'],
-  ['bijlage-c', 3, 'frequentie', 'meetwaarde', 'rapportagefrequentie'],
-  ['bijlage-d', 1, 'tabel door Leverancier', 'inschrijver', 'inschrijver-vult-in'],
-  ['bijlage-f', 1, 'exitplan van Leverancier', 'inschrijver', 'inschrijver-vult-in'],
+  ['begrippen',9,'percentage, voorstel 10','onbekend', null],
+  ['begrippen',14,'aantal','onbekend', null],
+  ['voorwerp',2,'aantal','onbekend', null],
+  ['duur',0,'ingangsdatum','aanbestedingsfeit','ingangsdatum'],
+  ['duur',0,'aantal jaren','aanbestedingsfeit','looptijd'],
+  ['duur',1,'aantal','aanbestedingsfeit','verlengingen-aantal'],
+  ['duur',1,'aantal maanden','aanbestedingsfeit','verlengingsduur'],
+  ['voorwaarden',0,'GIBIT (gemeenten, versie noemen) of ARBIT-2022 (Rijk), met de versie','aanbestedingsfeit','algemene-voorwaarden'],
+  ['voorwaarden',2,'arrondissement','aanbestedingsfeit','arrondissement'],
+  ['verwerkersrelatie',1,'VNG of rijksmodel','onbekend', null],
+  ['geheimhouding',0,'aantal','meetwaarde','geheimhoudingsduur'],
+  ['geheimhouding',3,'bedrag','beleidskeuze','beleid-boetebedrag'],
+  ['locatie-2',3,'aantal','onbekend', null],
+  ['incidenten',1,'aantal','meetwaarde','meldtermijn-incident'],
+  ['backup',0,'aantal uur','meetwaarde','hersteltijd'],
+  ['backup',0,'periode','meetwaarde','herstelpunt'],
+  ['backup',2,'termijn','onbekend', null],
+  ['audit-2',1,'aantal','onbekend', null],
+  ['audit-2',1,'aantal','onbekend', null],
+  ['audit-2',4,'aantal','onbekend', null],
+  ['bewijs',3,'datum','aanbestedingsfeit','ingangsdatum'],
+  ['beschikbaarheid',0,'percentage','meetwaarde','beschikbaarheid'],
+  ['beschikbaarheid',1,'percentage','onbekend', null],
+  ['beschikbaarheid',1,'tiende procent','onbekend', null],
+  ['beschikbaarheid',1,'percentage','onbekend', null],
+  ['helpdesk',0,'tijden','meetwaarde','helpdesktijden'],
+  ['logboek',2,'aantal','onbekend', null],
+  ['meldplichten',1,'aantal, voorstel 30','onbekend', null],
+  ['opschortingsmiddel',1,'aantal, voorstel 24','onbekend', null],
+  ['opschortingsmiddel',2,'aantal','onbekend', null],
+  ['zeggenschap',0,'aantal','meetwaarde','meldtermijn-zeggenschap'],
+  ['zeggenschap',3,'aantal, voorstel 6','onbekend', null],
+  ['zeggenschap',3,'aantal, voorstel 12','onbekend', null],
+  ['subverwerkers-2',1,'aantal','onbekend', null],
+  ['dataoverdracht',2,'termijn','meetwaarde','overdrachtstermijn'],
+  ['dataoverdracht',2,'aantal','onbekend', null],
+  ['exitplan-3',1,'termijn','onbekend', null],
+  ['exitplan-3',2,'aantal','onbekend', null],
+  ['exitplan-3',3,'termijn','onbekend', null],
+  ['exitplan-3',3,'termijn','onbekend', null],
+  ['vernietiging',0,'termijn','meetwaarde','vernietigingstermijn'],
+  ['prijs',2,'moment en wijze','aanbestedingsfeit','facturering'],
+  ['aansprakelijkheid',0,"afwijking of 'geen'",'aanbestedingsfeit','aansprakelijkheid'],
+  ['aansprakelijkheid',2,'aantal','onbekend', null],
+  ['aansprakelijkheid',2,'bedrag','onbekend', null],
+  ['aansprakelijkheid',3,'bedrag','onbekend', null],
+  ['sancties',0,'bedrag','beleidskeuze','beleid-boetebedrag'],
+  ['sancties',1,'bedrag','beleidskeuze','beleid-boetebedrag'],
+  ['sancties',1,'percentage','onbekend', null],
+  ['sancties',4,'aantal, voorstel 24','onbekend', null],
+  ['ict-subverwerkers',2,'aantal','onbekend', null],
+  ['ict-beschikbaarheid',0,'percentage','meetwaarde','beschikbaarheid'],
+  ['ict-beschikbaarheid',1,'uren','meetwaarde','hersteltijd'],
+  ['ict-beschikbaarheid',1,'minuten','meetwaarde','herstelpunt'],
+  ['ict-toegankelijkheid',1,'aantal','meetwaarde','hersteltermijn-toegankelijkheid'],
+  ['arch-bewaren-vernietigen',3,'aantal','onbekend', null],
+  ['ict-toegangslogging',3,'aantal','onbekend', null],
+  ['ict-product-einde-ondersteuning',1,'aantal','onbekend', null],
+  ['ict-product-einde-ondersteuning',2,'aantal','onbekend', null],
+  ['ict-product-einde-ondersteuning',2,'percentage','onbekend', null],
+  ['sanctiebestendigheid',1,'aantal','meetwaarde','overgangsperiode-sanctie'],
+  ['percelen-datacompartiment',1,'aantal','onbekend', null],
+  ['marktconsultatie',1,'aantal','beleidskeuze','beleid-aantal-aanbieders'],
+  ['groeipad-seal',0,'startniveau','profielkeuze','profiel-niveau'],
+  ['groeipad-seal',0,'datum','aanbestedingsfeit','ingangsdatum'],
+  ['groeipad-seal',0,'doelniveau','profielkeuze','profiel-niveau'],
+  ['groeipad-seal',2,'bedrag','beleidskeuze','beleid-boetebedrag'],
+  ['gunning-soevereiniteit',0,'percentage','beleidskeuze','beleid-gunningsgewicht'],
+  ['exit-portabiliteit',0,'termijn','meetwaarde','exporttermijn'],
+  ['exit-portabiliteit',3,'omvang','beleidskeuze','beleid-omvang-proefmigratie'],
+  ['ketenafhankelijkheid-laag',2,'aantal','onbekend', null],
+  ['bewijs-actueel',1,'datum','aanbestedingsfeit','ingangsdatum'],
+  ['bijlage-b',0,'VNG Standaard Verwerkersovereenkomst Gemeenten of het rijksmodel','aanbestedingsfeit','verwerkersovereenkomst'],
+  ['bijlage-c',0,'percentage per maand','meetwaarde','beschikbaarheid'],
+  ['bijlage-c',0,'methode die {{opdrachtgever}} kan controleren','onbekend', null],
+  ['bijlage-c',0,'lijst of geen','onbekend', null],
+  ['bijlage-c',1,'uren','meetwaarde','hersteltijd'],
+  ['bijlage-c',1,'periode','meetwaarde','herstelpunt'],
+  ['bijlage-c',2,'dagen en tijden','meetwaarde','helpdesktijden'],
+  ['bijlage-c',2,'','meetwaarde','storingsdienst'],
+  ['bijlage-c',3,'frequentie','meetwaarde','rapportagefrequentie'],
+  ['bijlage-c',4,'percentage van de maandvergoeding','onbekend', null],
+  ['bijlage-c',4,'versleuteld transport, toegangsbeheer, logging, patchbeheer','onbekend', null],
+  ['bijlage-d',2,'tabel door Leverancier','inschrijver','inschrijver-vult-in'],
+  ['bijlage-e',0,'peildatum','onbekend', null],
+  ['bijlage-e',0,'aantal, voorstel 12','onbekend', null],
+  ['bijlage-f',1,'exitplan van Leverancier','inschrijver','inschrijver-vult-in'],
 ];
 
-test('de selectie heeft 36 open plekken en elke positie wijst naar een [INVULLEN…]', () => {
+test('de selectie heeft 87 open plekken en elke positie wijst naar een [INVULLEN…]', () => {
   const alle = plekken();
-  assert.equal(alle.length, 36);
-  assert.equal(selectie.telling.openPlekken, 36);
+  assert.equal(alle.length, 87);
+  assert.equal(selectie.telling.openPlekken, 87);
   for (const { c, p } of alle) {
     assert.match(c.clausule.tekst[p.lid].slice(p.start, p.eind), /^\[INVULLEN/, `${c.id} lid ${p.lid}`);
     assert.ok(plekContext(c.clausule, p), `${c.id} lid ${p.lid}`);
   }
 });
 
-test('alle 36 open plekken krijgen de verwachte soort; geen enkele is onbekend', () => {
+test('alle 87 open plekken krijgen de verwachte soort; wat geen meetregel heeft blijft onbekend (nooit stil ingedeeld)', () => {
   const alle = plekken();
   assert.equal(VERWACHT.length, alle.length);
   alle.forEach(({ c, p }, i) => {
@@ -76,7 +127,6 @@ test('alle 36 open plekken krijgen de verwachte soort; geen enkele is onbekend',
     assert.equal(p.lid, lid);
     assert.equal(p.label, label);
     const d = deelIn(plekContext(c.clausule, p));
-    assert.notEqual(d.soort, 'onbekend', `${id} "${label}"`);
     assert.equal(d.soort, soort, `${id} "${label}"`);
     assert.equal(d.grootheid ?? d.feit ?? d.regel, wat, `${id} "${label}"`);
   });
@@ -160,11 +210,11 @@ test('vage termen worden gevonden als heel woord', () => {
   assert.ok(VAGE_TERMEN.includes('stand van de techniek'));
 });
 
-test('SOV-doelen: enkel, lijst en reeks; 13 gekozen clausules verwijzen naar een doel', () => {
+test('SOV-doelen: enkel, lijst en reeks; 15 gekozen clausules verwijzen naar een doel', () => {
   assert.deepEqual(sovDoelen('EU Cloud Sovereignty Framework, SEAL-3 en SOV-3, SOV-4'), ['SOV-3', 'SOV-4']);
   assert.deepEqual(sovDoelen('EU Cloud Sovereignty Framework, SOV-1 t/m SOV-5'), ['SOV-1', 'SOV-2', 'SOV-3', 'SOV-4', 'SOV-5']);
   assert.deepEqual(sovDoelen('ESB eis 66'), []);
-  assert.equal(selectie.gekozen.filter((c) => sovDoelen(c.bron).length).length, 13);
+  assert.equal(selectie.gekozen.filter((c) => sovDoelen(c.bron).length).length, 15);
 });
 
 test('aanbestedingen met hetzelfde kenmerk zijn één aanbesteding', () => {

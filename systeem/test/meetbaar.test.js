@@ -53,9 +53,9 @@ function heeftSleutel(x, naam) {
 
 test('volledige mockrun op de zaaksysteem-casus', async () => {
   const m = await draai(casus(), maakMockProvider({ meetwaardeFouten: DEMO_FOUTEN }));
-  assert.equal(m.clausules.length, 46);
-  assert.equal(m.telling.openPlekken, 36);
-  assert.deepEqual(m.telling.perSoort, { aanbestedingsfeit: 9, meetwaarde: 21, beleidskeuze: 4, inschrijver: 2 });
+  assert.equal(m.clausules.length, 72);
+  assert.equal(m.telling.openPlekken, 87);
+  assert.deepEqual(m.telling.perSoort, { aanbestedingsfeit: 12, meetwaarde: 21, beleidskeuze: 7, profielkeuze: 2, inschrijver: 2, onbekend: 43 });
   assert.equal(m.telling.grootheden, 14);
   assert.equal(m.voorstellen.length, 14);
   assert.equal(m.ai.aanroepen, 14);
@@ -77,7 +77,7 @@ test('volledige mockrun op de zaaksysteem-casus', async () => {
   assert.equal(buiten.controles.waardeInCitaat, false);
   assert.ok(buiten.zekerheid <= 30);
   // SOV-doelen, vorm, bewijs
-  assert.equal(m.clausules.filter((c) => c.sov.length).length, 13);
+  assert.equal(m.clausules.filter((c) => c.sov.length).length, 15);
   for (const c of m.clausules.filter((x) => x.sov.length)) assert.equal(c.vorm, 'minimumeis');
   for (const c of m.clausules) assert.ok(c.bewijs && c.moment && c.soortRegel, c.id);
   // log: alleen de vier soorten beslissers
@@ -85,7 +85,7 @@ test('volledige mockrun op de zaaksysteem-casus', async () => {
   assert.deepEqual(m.log.map((s) => s.nr), m.log.map((_, i) => i + 1));
   assert.ok(m.log.some((s) => s.actie === 'beleidskeuze' && s.uitkomst.startsWith('niet-gedraaid')));
   // afvallers met reden
-  assert.equal(m.selectie.afvallers.length, 73);
+  assert.equal(m.selectie.afvallers.length, 69);
   assert.ok(m.selectie.afvallers.every((a) => a.reden));
 });
 
@@ -112,7 +112,7 @@ test('aanbestedingsfeiten gaan nooit naar het taalmodel', async () => {
     assert.doesNotMatch(waar, /ingangsdatum|gaat in op|rechtbank|arrondissement|factureert|Op deze overeenkomst zijn van toepassing|verwerkersovereenkomst|aansprakelijkheid|verlengen/i);
   }
   const feiten = m.clausules.flatMap((c) => c.openPlekken.filter((x) => x.soort === 'aanbestedingsfeit').map((x) => ({ c: c.id, ...x })));
-  assert.equal(feiten.length, 9);
+  assert.equal(feiten.length, 12);
   const vind = (feit) => feiten.find((x) => x.feit === feit);
   assert.equal(vind('algemene-voorwaarden').waarde, 'GIBIT 2025');
   assert.equal(vind('verwerkersovereenkomst').waarde, 'VNG Standaard Verwerkersovereenkomst Gemeenten');
@@ -382,7 +382,7 @@ test('PvE: ingevulde waarden in de tekst, open plekken zichtbaar met wie ze invu
   // feiten en open plekken
   assert.match(c('voorwaarden').tekst[0], /van toepassing: GIBIT 2025\./);
   assert.match(c('duur').tekst[0], /\[in te vullen door inkoper: ingangsdatum\] en duurt 4 jaar\./);
-  assert.match(c('bijlage-d').tekst[1], /\[in te vullen door inschrijver: tabel door Leverancier\]/);
+  assert.match(c('bijlage-d').tekst[2], /\[in te vullen door inschrijver: tabel door Leverancier\]/);
   assert.match(c('gunning-soevereiniteit').tekst[0], /\[beleidskeuze, in te vullen door inkoper: percentage\]/);
   // variabelen ingevuld; een onbekende blijft zichtbaar
   assert.match(c('voorwerp').tekst[0], /^Leverancier levert aan Gemeente Voorbeeldstad de dienst Zaaksysteem als SaaS/);
@@ -406,7 +406,7 @@ test('PvE-export naar CSV en Markdown', async () => {
   assert.match(md.inhoud, /^# Programma van Eisen \(meetbaar\): Zaaksysteem als SaaS/);
   assert.match(md.inhoud, /## Dekking van wettelijke plichten/);
   assert.match(md.inhoud, /Europese drempel.*niet gedekt/);
-  assert.equal(JSON.parse(meetbaarPve(m, 'json').inhoud).clausules.length, 46);
+  assert.equal(JSON.parse(meetbaarPve(m, 'json').inhoud).clausules.length, 72);
   assert.throws(() => meetbaarPve(m, 'doc'), /Onbekend formaat/);
 });
 
@@ -426,7 +426,7 @@ test('dekking: de drie wettelijke plichten van deze casus, nooit stil weggelaten
 test('vage termen zijn alleen een melding', async () => {
   const m = await draai(casus(), maakTeller());
   assert.ok(m.vaag.length >= 3);
-  assert.ok(m.vaag.some((v) => v.clausuleId === 'dataoverdracht' && v.term === 'gangbaar'));
+  assert.ok(m.vaag.some((v) => v.clausuleId === 'incidenten' && v.term === 'onverwijld'));
   for (const v of m.vaag) assert.match(v.melding, /alleen een melding/);
 });
 

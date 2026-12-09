@@ -122,7 +122,7 @@ export const MEETREGELS = [
   { id: 'meldtermijn-incident', naam: 'Meldtermijn beveiligingsincident', eenheid: 'uur',
     // 9 dec: "… uiterlijk binnen [INVULLEN: aantal] uur na ontdekking". 141: "Leverancier meldt elk incident onverwijld, en
     // uiterlijk binnen [INVULLEN: aantal] uur nadat hij …" en "Leverancier meldt een incident binnen [INVULLEN: aantal] uur aan …".
-    herken: (p) => (/^\s*uur na ontdekking/.test(p.direktNa) && /incident/.test(p.voor))
+    herken: (p) => (/^\s*uur (?:na ontdekking|nadat)/.test(p.direktNa) && /incident/.test(p.voor))
       || (/^\s*uur\b/.test(p.direktNa) && /\bmeldt\b[^.]*incident[^.]*\bbinnen\s*$/.test(p.voor)),
     bronIds: ['avg', VNG, 'bio2-2026', 'gibit-2025'], bronsoorten: AANBESTEDING,
     zoekvraag: 'beveiligingsincident inbreuk persoonsgegevens melden binnen uur na ontdekking', kernwoorden: ['incident', 'inbreuk'] },
@@ -144,7 +144,7 @@ export const MEETREGELS = [
     zoekvraag: 'geheimhouding vertrouwelijke informatie jaar na einde overeenkomst', kernwoorden: ['geheim'] },
   { id: 'meldtermijn-zeggenschap', naam: 'Meldtermijn wijziging van zeggenschap', eenheid: 'maand',
     // 9 dec: "… ten minste [INVULLEN: aantal] maanden vooraf". 141: "… ten minste [INVULLEN: aantal] maanden voor de wijziging".
-    herken: (p) => /^\s*maanden (vooraf|voor de wijziging)/.test(p.direktNa) && /zeggenschap/.test(p.voor),
+    herken: (p) => /^\s*maanden (?:vooraf|voor de wijziging)/.test(p.direktNa) && /zeggenschap/.test(p.voor),
     bronIds: [VNG, 'gibit-2025', 'rijk-cloudbeleid-2026'], bronsoorten: AANBESTEDING,
     zoekvraag: 'wijziging zeggenschap overname leverancier melden maanden vooraf', kernwoorden: ['zeggenschap', 'overname'] },
   { id: 'overdrachtstermijn', naam: 'Termijn voor overdracht van gegevens na het einde', eenheid: 'duur',
@@ -167,6 +167,7 @@ export const MEETREGELS = [
     // 9 dec: "… een overgangsperiode van ten minste [INVULLEN: aantal] maanden". 141: "Kan dat niet, dan blijft de dienst
     // bovendien ten minste [INVULLEN: aantal] maanden werken, zodat …", in een lid dat over sancties en blokkades gaat.
     herken: (p) => (/^\s*maanden/.test(p.direktNa) && /overgangsperiode/.test(p.voor))
+      || (/^\s*maanden werken\b/.test(p.direktNa) && /blijft de dienst bovendien ten minste\s*$/.test(p.direktVoor))
       || (/^\s*maanden werken\b/.test(p.direktNa) && /\bblijft de dienst\b[^.]*$/.test(p.voor) && /sanctie|blokkade/.test(`${p.voor} ${p.na}`)),
     bronIds: ['data-act', VNG, 'rijk-cloudbeleid-2026'], bronsoorten: AANBESTEDING,
     zoekvraag: 'overgangsperiode maanden overdragen gegevens beëindiging dienst', kernwoorden: ['overgangsperiode', 'overgangstermijn'] },

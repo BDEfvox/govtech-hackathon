@@ -164,7 +164,7 @@ inschrijvers.
 
 #### Tweede ronde: per gekozen clausule
 
-Los van de ronde per waarde krijgt elke gekozen clausule (46 in de demo) één Metis-aanroep met vier ja/nee-vragen.
+Los van de ronde per waarde krijgt elke gekozen clausule (72 in de demo) één Metis-aanroep met vier ja/nee-vragen.
 De letterlijke vragen en criteria staan in `CLAUSULE_VRAGEN` (`src/meetbaar-metis.js`); ze zijn zo op 9 dec 2026 live
 beproefd.
 
@@ -265,7 +265,7 @@ passen bij de open plek afzonderlijk worden getoond.
 ## 7a. Bibliotheek van 141 (10 dec)
 
 - **De API kent 141 clausules** (`data/clausules.json`, gebouwd met `scripts/bouw_selectie.py` uit `eisen.yaml` na Octavians PR 11). Alle 119 ids van 9 dec bestaan nog, dus de site mag 119 of 141 ids sturen.
-- **De opnames blijven op de bibliotheek van 9 dec (119).** Dat geldt voor `ui/proef/meetbaar-zaaksysteem-saas.json`, `ui/proef/meetbaar-bag-purmerend.json` en hun selecties `data/selectie-*.json`. Die selectiebestanden bevatten zelf de oude teksten; de pinnen in `test/proef-*.test.js` en `test/casus-bag.test.js` blijven daarom gelijk. Wie ze naar 141 wil zetten, draait `bouw_selectie.py`, commit de selectiebestanden, neemt opnieuw op en zet de pinnen bewust om.
+- **De opnames blijven op de bibliotheek van 9 dec (119); de selectiebestanden niet.** `ui/proef/meetbaar-zaaksysteem-saas.json` en `ui/proef/meetbaar-bag-purmerend.json` zijn live-runs op 119 eisen en zijn niet opnieuw opgenomen. `data/selectie-*.json` staan sinds Octavians PR 11 op 141 (BAG 66 gekozen, zaaksysteem 72). Daarom vergelijken `test/proef-*.test.js` de opnames met de vastgezette casussen van 119 eisen (`casussen/*-119-eisen.md`). Een nieuwe opname op 141 vraagt een live-run en het bewust omzetten van de pinnen.
 - **Herkenning.** Octavian herschreef veel teksten. Drie grootheden vielen daardoor weg en zijn hersteld; oude en nieuwe zin worden allebei herkend (`test/meetregels-141.test.js`):
   - `meldtermijn-incident`: "meldt elk incident … uiterlijk binnen [] uur nadat" en, op niveau 0, "meldt een incident binnen [] uur aan";
   - `meldtermijn-zeggenschap`: "ten minste [] maanden voor de wijziging";
@@ -305,9 +305,9 @@ passen bij de open plek afzonderlijk worden getoond.
 - **Hoofdcasus: zaaksysteem als SaaS.**
   - Dit is de persona van de challenge. De waarden zijn zelf gekozen en zo gelabeld.
   - Aanname SEAL-3, tendersoort `ict-zaak`.
-  - Octavians selectie geeft 46 clausules (`data/selectie-zaaksysteem-saas.json`, gemaakt met `scripts/bouw_selectie.py`). 22 daarvan hebben samen 36 open plekken, en 13 verwijzen naar een SOV-doel.
+  - Octavians selectie geeft 72 clausules (`data/selectie-zaaksysteem-saas.json`, gemaakt met `scripts/bouw_selectie.py`). 43 daarvan hebben samen 87 open plekken, en 15 verwijzen naar een SOV-doel.
 - **Contrast: BAG Purmerend, SEAL-2** (`casussen/bag-purmerend.json`, `data/selectie-bag-purmerend.json`). Dit is Octavians casus, een echte TenderNed-aanbesteding (TN-569372).
-  - 46 clausules en 73 afvallers, gelijk aan `contracten/casussen/bag-purmerend.md`. Evenveel als bij het zaaksysteem, maar 8 clausules zitten alleen in de ene en 8 alleen in de andere.
+  - 66 clausules en 75 afvallers, gelijk aan `contracten/casussen/bag-purmerend.md` (bibliotheek van 141 eisen). De opname hieronder is nog van de vorige bibliotheek van 119 eisen (46 clausules en 73 afvallers, vastgezet in `casussen/bag-purmerend-119-eisen.md`): daarin zaten 8 clausules alleen in de ene casus en 8 alleen in de andere.
   - De toetsantwoorden B3 en B7 zijn voorbeeldantwoorden van het team, niet van de gemeente.
   - **Opname 4** (`ui/proef/meetbaar-bag-purmerend.json`, live op 9 dec, deepseek-v4.1-flash-1017):
     - 37 open plekken en 13 grootheden. 10 krijgen een voorstel, 3 geen waarde. 13 chataanroepen, 0,77 Wh.

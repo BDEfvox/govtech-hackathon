@@ -199,5 +199,19 @@
     } catch (e) { return { ok: false, aantal: 0 }; }
   }
 
-  CS.geheugen = { bewaar: bewaar, voorstel: voorstel, bewaarTender: bewaarTender, tenders: tenders, laadTender: laadTender, verwijderTender: verwijderTender, kopieerTender: kopieerTender, exporteerTenders: exporteerTenders, importeerTenders: importeerTenders, lijst: lijst, exporteer: exporteer, importeer: importeer, norm: norm };
+  // Wachtrij voor het Kantoor: een kopie in localStorage, zodat een backend de wijzigingen later kan inlezen.
+  var KANTOOR_SLEUTEL = 'cs-kantoor-v1';
+  function bewaarKantoor(wachtrij) {
+    var t = JSON.stringify(Array.isArray(wachtrij) ? wachtrij : []);
+    reserve[KANTOOR_SLEUTEL] = t;
+    try { root.localStorage.setItem(KANTOOR_SLEUTEL, t); } catch (e) { /* geblokkeerd: alleen in dit tabblad */ }
+  }
+  function leesKantoor() {
+    var ruw = null;
+    try { ruw = root.localStorage.getItem(KANTOOR_SLEUTEL); } catch (e) { ruw = null; }
+    if (ruw == null) ruw = reserve[KANTOOR_SLEUTEL] || null;
+    try { var d = ruw ? JSON.parse(ruw) : []; return Array.isArray(d) ? d : []; } catch (e2) { return []; }
+  }
+
+  CS.geheugen = { bewaarKantoor: bewaarKantoor, leesKantoor: leesKantoor, bewaar: bewaar, voorstel: voorstel, bewaarTender: bewaarTender, tenders: tenders, laadTender: laadTender, verwijderTender: verwijderTender, kopieerTender: kopieerTender, exporteerTenders: exporteerTenders, importeerTenders: importeerTenders, lijst: lijst, exporteer: exporteer, importeer: importeer, norm: norm };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
