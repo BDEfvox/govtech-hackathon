@@ -11,13 +11,17 @@
 // Geen taalmodel beslist hier iets. Metis kan later alleen een signaal geven.
 //
 // Portable core: geen node:-imports, geen fs, geen process.env.
-import { SEAL_CRITERIA, CSF_DOELEN, CSF_SEAL, CSF_CELLEN, CSF_OVERIG, REGELS_VERSIE } from './seal-criteria.js';
-import { vindVageTermen, sovDoelen } from './meetregels.js';
+import { SEAL_CRITERIA, CSF_DOELEN, CSF_SEAL, CSF_CELLEN, CSF_CELLEN_ONVOLLEDIG, CSF_OVERIG, CSF_WEGING, KORTE_CITATEN, REGELS_VERSIE } from './seal-criteria.js';
+import { vindVageTermen, sovDoelen, VAGE_TERMEN } from './meetregels.js';
 
-export const versie = 'seal-eisen-2026-12-10.1';
+export const versie = 'seal-eisen-2026-12-10.3';
 export const REGEL_LABEL = 'regel van ons, geen bron';
 export const SOV_DOELEN = ['SOV-1', 'SOV-2', 'SOV-3', 'SOV-4', 'SOV-5', 'SOV-6', 'SOV-7', 'SOV-8'];
 export const DICTU = 'dictu-toetsingsinstrument-2026';
+export const ONVOLLEDIG_LABEL = 'tekst uit de opmaak, niet automatisch gecontroleerd';
+
+/** Vage termen die in de SEAL-bronnen voorkomen, bovenop de algemene lijst (VAGE_TERMEN). Alleen een melding. */
+export const SEAL_VAGE_TERMEN = ['grotendeels', 'hoogover', 'op termijn', 'veelvuldig', 'majority', 'real time', 'realtime', 'periodiek', 'regelmatig'];
 
 /** Bewijs van zwak naar sterk (brief §8.5). */
 export const BEWIJS_STERKTE = {
@@ -31,25 +35,32 @@ export const BEWIJS_STERKTE = {
 /**
  * Zekerheid volgens regel: hoe sterk steunt de CSF-tekst de keuze van dít criteriumniveau bij dít SEAL-niveau?
  * Geen bron legt SEAL-niveaus naast DICTU-niveaus (DICTU verscheen vóór de SEAL-niveaus), dus nooit hoger dan 60%.
+ * Een minimumeis krijgt nooit 45%: een stap omhoog zonder anker wordt geen minimum (REGELS.stapZonderAnker).
  */
 export const ZEKERHEID_SEAL = { ankerDitNiveau: 60, ankerGestapeld: 60, ankerLagerNiveau: 45 };
 export const ZEKERHEID_UITLEG = {
   ankerDitNiveau: 'De CSF-tabel noemt dit onderwerp bij dit SEAL-niveau (citaat). Welk niveau van het criterium daarbij hoort, is onze koppeling: 60%.',
   ankerGestapeld: 'De CSF-tabel noemt dit onderwerp bij een lager SEAL-niveau en hier geldt hetzelfde criteriumniveau (de niveaus stapelen). Welk niveau daarbij hoort, is onze koppeling: 60%.',
-  ankerLagerNiveau: 'De CSF-tabel noemt dit onderwerp bij een lager SEAL-niveau; de stap omhoog naar dit criteriumniveau volgt onze vaste regel (SEAL-n → niveau n+1): 45%.',
+  ankerLagerNiveau: 'De CSF-tabel noemt dit onderwerp bij een lager SEAL-niveau; de stap omhoog naar deze drempel voor punten volgt onze vaste regel (SEAL-n → niveau n+1): 45%. Alleen bij een gunningscriterium; een minimumeis krijgt zo een stap nooit.',
 };
 
 export const REGELS = {
   minimum: 'Een minimumeis (knock-out) alleen waar de CSF-tabel het onderwerp op dit of een lager SEAL-niveau noemt. Het niveau van het criterium volgt de vaste regel SEAL-n → niveau n+1, tenzij de CSF-tekst een ander niveau aanwijst; dat staat dan bij de eis.',
+  stapZonderAnker: 'Noemt de CSF-tabel het onderwerp niet opnieuw op dit SEAL-niveau, dan wordt een stap omhoog (de regel n+1 zonder eigen anker) geen minimumeis: het minimum blijft het niveau bij het hoogste anker, het hogere niveau telt alleen in de gunning. Beleidskeuze van ons; wacht op goedkeuring (ONTWERP-SEAL-EISEN.md §9).',
   cumulatief: 'De niveaus stapelen: wat SEAL-2 vraagt, geldt ook op SEAL-3 en SEAL-4.',
   vorm: 'Tot het eisniveau is het een minimumeis. Een hoger niveau (tot het streefniveau en daarboven) telt alleen in de gunning, zoals het CSF zegt: de score vergelijkt inschrijvingen die het minimum halen.',
   nooitKnockOut: 'Criteria over vestiging, eigendom of nationaliteit van personeel worden nooit een knock-out-eis (Aanbestedingswet 2.90 lid 8, richtlijn 2014/24 art. 18 en 25, GPA art. IV; brief §7). Ze tellen hooguit als gunningscriterium; de functionele criteria doen het uitsluitende werk.',
-  nationaal: 'Een niveau dat iets in Nederland vraagt (filiaal, opslag of capaciteit in NL) is nooit een minimumeis: binnen de EU geen voorkeur voor het eigen land. Het telt hooguit in de gunning.',
+  nationaal: 'Een niveau dat iets in Nederland vraagt (filiaal, opslag of capaciteit in NL) is nooit een minimumeis en levert geen extra punten op: binnen de EU geen voorkeur voor het eigen land (art. 18 VWEU geldt ook voor gunningscriteria). Wie zo een niveau haalt, krijgt de punten van het hoogste niveau eronder zonder Nederland-eis.',
+  herkomst: 'Een niveau dat Europese herkomst vraagt (een "erkende Europese partij" of "erkende EU-partner" als auditor, "European teams", of voorrang voor Europese klanten) is nooit een minimumeis: het minimum zakt naar het hoogste niveau zonder herkomsteis, het herkomstniveau telt alleen in de gunning (Aanbestedingswet 2.76 lid 2-4). Een knock-out met een audit vraagt een onafhankelijke auditor, geaccrediteerd door een nationale accreditatie-instantie (of gelijkwaardig).',
+  geenKnockOut: 'Een criterium dat voor een clouddienst niet proportioneel als knock-out te stellen is (nu: het Common Criteria-niveau, dat producten certificeert en geen dienst) is op elk SEAL-niveau een gunningscriterium met drempel (Aanbestedingswet 1.10).',
+  punten: 'Punten per niveau van de schaal (regel van ons): 1 punt per gepubliceerd niveau van de schaal boven het minimum (bij een minimumeis; het minimum zelf 0 punten) of vanaf de drempel (bij een gunningscriterium; daaronder 0 punten). Ontbreekt een niveau in de schaal (bijvoorbeeld 2 en dan 4), dan is de stap één punt. Een Nederland-niveau telt niet als stap: 0 extra punten. Onder het minimum: geen punten (uitsluiting). Zonder bewijs: 0 punten, geen uitsluiting.',
+  weging: 'Per doel weegt de score met de weging uit het CSF ("weighted as below"); de opdrachtgever mag die weging aanpassen.',
   nietGevraagd: 'Noemt de CSF-tabel een onderwerp niet tot en met het vereiste niveau, dan komt er geen eis voor dat criterium. Het staat bij "niet gevraagd" met de reden.',
   seal0: 'SEAL-0 vraagt niets: geen SEAL-eisen.',
   seal1: 'Het CSF geeft voor SEAL-1 geen beschrijving per doel; alleen de definitie (EU-recht formeel van toepassing). Daarom op SEAL-1 alleen die ene eis.',
 };
 
+export const ZONDER_BEWIJS = 'Zonder bewijs: 0 punten, geen uitsluiting.';
 const VORM_SOORT = { minimumeis: 'knock-out-eis', gunningscriterium: 'gunningscriterium' };
 
 function niveauVan(c, k) {
@@ -59,10 +70,19 @@ function niveauVan(c, k) {
 }
 const citaatTekst = (n) => (n.citaten ?? []).join(' … ');
 const label = (c) => (c.nummer ? `${c.nummer} ${c.titel}` : c.titel);
+/** De zinnen die de toets citeert: [{ bronId, citaat }]. Alleen wat bij de eistekst hoort (niveau.toets), anders de citaten van het niveau. */
+const toetsCitaten = (c, n) => (n.toets ?? n.citaten ?? []).map((x) => (typeof x === 'string' ? { bronId: c.bronId, citaat: x } : x));
+const isNationaal = (c, k) => (c.nationaal ?? []).includes(k);
+const isHerkomst = (c, k) => (c.herkomst ?? []).includes(k);
 
 /** Het hoogste niveau ≤ k dat geen Nederland-niveau is, of null. */
 function zonderNationaal(c, k) {
-  for (let i = k; i >= 1; i--) if (c.niveaus?.[i] && !(c.nationaal ?? []).includes(i)) return i;
+  for (let i = k; i >= 1; i--) if (c.niveaus?.[i] && !isNationaal(c, i)) return i;
+  return null;
+}
+/** Het hoogste niveau ≤ k dat minimum mag zijn: geen Nederland-niveau en geen herkomstniveau, of null. */
+function effectief(c, k) {
+  for (let i = k; i >= 1; i--) if (c.niveaus?.[i] && !isNationaal(c, i) && !isHerkomst(c, i)) return i;
   return null;
 }
 
@@ -78,15 +98,38 @@ function bewijsVoor(c, k) {
   return { tekst: b.tekst, sterkte: b.sterkte, sterkteNaam: BEWIJS_STERKTE[b.sterkte] };
 }
 
-function schaalVan(c, { minimum, drempel, streefNiveau }) {
+/**
+ * Punten per niveau volgens REGELS.punten; null onder het minimum. Telt de gepubliceerde niveaus van de schaal
+ * (een ontbrekend niveau is geen stap); een Nederland-niveau telt niet mee.
+ */
+function puntenVan(c, k, { minimum, drempel }) {
+  if (minimum != null && k < minimum) return null;
+  if (minimum == null && k < drempel) return 0;
+  const vanaf = minimum != null ? minimum + 1 : drempel;
+  return Object.keys(c.niveaus).map(Number).filter((j) => j >= vanaf && j <= k && !isNationaal(c, j)).length;
+}
+
+function schaalVan(c, { minimum, drempel, streefNiveau, stap }) {
   return Object.keys(c.niveaus).map(Number).sort((a, b) => a - b).map((k) => {
     const n = c.niveaus[k];
     let status;
     if (minimum != null) status = k < minimum ? 'onder het minimum: uitsluiting' : k === minimum ? 'minimum' : 'boven het minimum: telt in de gunning';
     else status = k < drempel ? 'geen punten (sluit niet uit)' : 'punten in de gunning';
     if (streefNiveau != null && k === streefNiveau) status += ' (streefniveau)';
-    if ((c.nationaal ?? []).includes(k)) status += '; vraagt iets in Nederland, daarom nooit minimum';
-    return { niveau: k, naam: n.naam, status };
+    if (stap != null && k === stap) status += ' (regel n+1 zonder eigen CSF-anker op dit SEAL-niveau: telt alleen in de gunning)';
+    if (isNationaal(c, k)) status += '; vraagt iets in Nederland, daarom nooit minimum en geen extra punten (art. 18 VWEU geldt ook voor gunningscriteria)';
+    if (isHerkomst(c, k)) status += '; vraagt Europese herkomst (van een auditor, team of klant), daarom nooit minimum (Aanbestedingswet 2.76)';
+    const telt = minimum != null ? k >= minimum : true;
+    const punten = puntenVan(c, k, { minimum, drempel });
+    // Open plekken bij elk niveau dat telt (minimum of punten): ook een hoger, scorend niveau kan een waarde vragen.
+    const scorend = minimum != null ? k >= minimum : k >= drempel;
+    return {
+      niveau: k, naam: n.naam, status,
+      citaten: [...(n.citaten ?? [])],
+      bewijs: telt ? bewijsVoor(c, k) : null,
+      punten,
+      openPlekken: scorend ? (c.openPlekken?.[k] ?? []).map(({ label, soort, grootheid, toelichting }) => ({ label, soort, grootheid: grootheid ?? null, toelichting })) : [],
+    };
   });
 }
 
@@ -99,24 +142,46 @@ function eisTekst(c, vorm, k) {
     const citaat = citaatTekst(n);
     return `De inschrijver toont aan dat de dienst minimaal voldoet aan ${wat}${citaat ? `: “${citaat}”` : '.'} Een inschrijving die dit niet aantoont, wordt uitgesloten.`;
   }
-  return `De inschrijver geeft aan welk niveau van ${c.nummer ? `criterium ${label(c)}` : c.titel} de dienst haalt, met bewijs. Vanaf ${wat} krijgt de inschrijving punten volgens de gepubliceerde schaal; een lager niveau sluit niet uit.`;
+  const citaat = citaatTekst(n);
+  return `Punten in de gunning (volgens de schaal bij deze eis) als de inschrijver met bewijs aantoont dat de dienst minimaal voldoet aan ${wat}${citaat ? `: “${citaat}”` : '.'} Elk hoger niveau van de schaal geeft een punt meer. ${ZONDER_BEWIJS}`;
 }
 
-function toetsTekst(c, vorm, k, bewijs) {
+const klein = (t) => t.replace(/\.$/, '').replace(/^./, (x) => x.toLowerCase());
+const puntWoord = (p) => `${p} ${p === 1 ? 'punt' : 'punten'}`;
+
+/** Per scorend niveau: wat het niveau vraagt (voorwaarde of naam), de punten en het bewijs. */
+function puntenRegels(c, schaal, vanaf) {
+  return schaal.filter((x) => x.niveau >= vanaf && x.punten != null).map((x) => {
+    const n = c.niveaus[x.niveau];
+    const nl = isNationaal(c, x.niveau) ? ', geen extra punt want dit niveau vraagt iets in Nederland' : '';
+    return `niveau ${x.niveau} (${n.voorwaarde ?? n.naam}): ${puntWoord(x.punten)}${nl}, met als bewijs ${klein(x.bewijs.tekst)}`;
+  });
+}
+
+function toetsTekst(c, vorm, k, bewijs, schaal) {
   const n = niveauVan(c, k);
+  const eigen = c.toetsTekst?.(vorm, k, n);
+  if (eigen) return eigen;
   if (vorm === 'minimumeis') {
-    const citaat = citaatTekst(n);
+    const citaat = toetsCitaten(c, n).map((x) => x.citaat).join(' … ');
     const toont = citaat ? `laat zien dat: “${citaat}”` : `niveau ${k} aantoont: ${n.naam}.`;
-    return `Voldoet als ${bewijs.tekst.replace(/\.$/, '').replace(/^./, (x) => x.toLowerCase())} ${toont} Voldoet niet als dat bewijs ontbreekt of alleen een lager niveau aantoont.`;
+    const hoger = puntenRegels(c, schaal, k + 1);
+    return `Voldoet als ${klein(bewijs.tekst)} ${toont} Voldoet niet als dat bewijs ontbreekt of alleen een lager niveau aantoont.${hoger.length ? ` Daarboven punten in de gunning: ${hoger.join('; ')}. Een hoger niveau telt alleen als ook de voorwaarden van de lagere niveaus gelden.` : ''}`;
   }
-  return `De beoordelaar kent punten toe per niveau van de schaal, op grond van ${bewijs.tekst.replace(/\.$/, '').replace(/^./, (x) => x.toLowerCase())}. Zonder bewijs: geen punten.`;
+  return `Punten volgens de schaal: ${puntenRegels(c, schaal, k).join('; ')}. Een hoger niveau telt alleen als ook de voorwaarden van de lagere niveaus gelden; een lager niveau geeft 0 punten. ${ZONDER_BEWIJS}`;
 }
 
 function bronnenVan(c, k, ankers) {
   const n = niveauVan(c, k);
   const uit = [];
   for (const citaat of n.citaten ?? []) uit.push({ bronId: c.bronId, rol: `niveau ${k}`, citaat });
+  // De zin die de toets citeert, als die niet al bij het niveau staat.
+  for (const t of toetsCitaten(c, n)) {
+    if (!uit.some((b) => b.citaat === t.citaat)) uit.push({ bronId: t.bronId, rol: `toets niveau ${k}`, citaat: t.citaat });
+  }
   if (c.leidendeVraag) uit.push({ bronId: c.bronId, rol: 'leidende vraag', citaat: c.leidendeVraag });
+  for (const b of c.beschrijving ?? []) uit.push({ bronId: c.bronId, rol: 'beschrijving van het criterium', citaat: b });
+  for (const d of c.definities ?? []) uit.push({ bronId: d.bronId, rol: d.rol, citaat: d.citaat });
   for (const f of c.factoren ?? []) uit.push({ bronId: 'eu-csf-2025', rol: `bijdragende factor ${c.sov}`, citaat: f });
   for (const a of ankers) {
     const rol = a.bronId === 'eu-csf-2025' ? `CSF-definitie SEAL-${a.seal}` : `CSF-tabel, ${c.sov} bij SEAL-${a.seal}`;
@@ -125,8 +190,36 @@ function bronnenVan(c, k, ankers) {
   return uit;
 }
 
+/** Waarom het criteriumniveau is wat het is, als de tabel bij dit SEAL-niveau geen eigen toelichting heeft. */
+function standaardKeuze(c, { ankerSeal, ankers, ankerHier, hoogsteAnker, k, ruwDoel, stap, vorm }) {
+  const eerste = Math.min(...ankers.map((a) => a.seal));
+  if (stap != null) {
+    return `Op SEAL-${ankerSeal} noemt de CSF-tabel dit onderwerp niet opnieuw. ${stap === ruwDoel ? `De regel SEAL-n → niveau n+1 geeft niveau ${stap}` : `De tabel geeft niveau ${ruwDoel}, na de Nederland- of herkomstregel niveau ${stap}`}, maar een stap omhoog zonder eigen anker wordt geen minimum: het minimum blijft niveau ${k} (anker bij SEAL-${hoogsteAnker}); niveau ${stap} telt alleen in de gunning.`;
+  }
+  if (ruwDoel != null && ruwDoel !== k) {
+    const waarom = [isNationaal(c, ruwDoel) ? 'iets in Nederland' : null, isHerkomst(c, ruwDoel) ? 'Europese herkomst' : null].filter(Boolean).join(' en ');
+    return `De tabel geeft niveau ${ruwDoel}, maar dat niveau vraagt ${waarom}: ${vorm === 'minimumeis' ? 'minimum' : 'drempel'} niveau ${k}; niveau ${ruwDoel} telt alleen in de gunning.`;
+  }
+  if (!ankerHier) return `Zelfde niveau als bij het CSF-anker op SEAL-${hoogsteAnker}: de niveaus stapelen.`;
+  if (k === ankerSeal + 1) return `Geen eigen toelichting bij SEAL-${ankerSeal}: het niveau volgt de vaste regel SEAL-n → niveau n+1, vanaf het CSF-anker bij SEAL-${eerste}.`;
+  return `Geen eigen toelichting bij SEAL-${ankerSeal}: niveau ${k}, bij het CSF-anker op dit SEAL-niveau.`;
+}
+
+/**
+ * Het streefniveau van één doel: ontbreekt het, dan het niveau zelf. Anders een geheel getal met niveau ≤ streef ≤ 4;
+ * alles daarbuiten is een fout (geen stille terugval). → { streef } of { fout }.
+ */
+export function leesStreef(p) {
+  if (p?.streef == null) return { streef: p?.niveau };
+  if (!Number.isInteger(p.streef) || p.streef < p.niveau || p.streef > 4) {
+    return { fout: `streefniveau ${JSON.stringify(p.streef)} is geen geheel getal van ${p.niveau} (het niveau) tot en met 4` };
+  }
+  return { streef: p.streef };
+}
+
 /**
  * Maak de SEAL-eisen voor één aanbesteding uit het niveauprofiel.
+ * Alleen SOV-1 tot en met SOV-8 tellen; andere sleutels in het profiel worden genegeerd.
  * @param {Record<string,{niveau:number, streef?:number, herkomst?:string, vorm?:string}>} profiel  zoals maakNiveauprofiel
  * @param {{ selectie?: { gekozen: {id,titel,bron}[] } }} [opties]  Octavians selectie, alleen om verwante clausules te tonen
  */
@@ -139,11 +232,16 @@ export function maakSealEisen(profiel, { selectie = null } = {}) {
     const p = profiel[sov];
     if (!p || !Number.isInteger(p.niveau) || p.niveau < 0 || p.niveau > 4) throw new Error(`Het profiel heeft geen geldig niveau voor ${sov}.`);
     const n = p.niveau;
-    const streef = Number.isInteger(p.streef) && p.streef > n ? Math.min(p.streef, 4) : n;
+    const gelezen = leesStreef(p);
+    if (gelezen.fout) throw new Error(`Het profiel heeft een ongeldig streefniveau voor ${sov}: ${gelezen.fout}.`);
+    const streef = gelezen.streef;
     const meta = CSF_DOELEN[sov];
+    const weging = CSF_WEGING[sov];
     const doel = {
       sov, naam: meta.naam, nl: meta.nl, niveau: n, streef, herkomst: p.herkomst ?? null,
       csfCel: (CSF_CELLEN[sov]?.[n] ?? []).map((citaat) => ({ bronId: 'eu-csf-guidance', citaat })),
+      csfCelOnvolledig: CSF_CELLEN_ONVOLLEDIG.filter((x) => x.sov === sov && x.seal === n).map((x) => ({ tekst: x.tekst, bronId: 'eu-csf-guidance', label: ONVOLLEDIG_LABEL })),
+      weging: weging ? { waarde: weging.waarde, citaat: weging.citaat, bronId: 'eu-csf-2025' } : null,
       eisIds: [], nietGevraagd: [], geenEisReden: null,
       verwanteClausules: (selectie?.gekozen ?? []).filter((g) => sovDoelen(g.bron).includes(sov)).map((g) => ({ id: g.id, titel: g.titel })),
     };
@@ -160,34 +258,64 @@ export function maakSealEisen(profiel, { selectie = null } = {}) {
         doel.nietGevraagd.push({ criterium: c.id, titel: label(c), reden: c.nietGevraagdReden?.[n] ?? `De CSF-tabel noemt dit onderwerp niet tot en met SEAL-${n}: geen eis op dit niveau (${REGEL_LABEL}).` });
         continue;
       }
+      const ankerSeal = ruw != null ? n : streef;
+      const ankers = ankersTot(c, ankerSeal);
+      if (!ankers.length) throw new Error(`Criterium ${c.id} vraagt op SEAL-${ankerSeal} iets zonder CSF-anker; dat verbiedt de regel.`);
+      const ankerHier = ankers.some((a) => a.seal === ankerSeal);
+      const hoogsteAnker = Math.max(...ankers.map((a) => a.seal));
+      const ankerRuw = c.minimum?.[hoogsteAnker] ?? null;
+
       const waarschuwingen = [];
       let vorm;
       let minimum = null;
       let drempel = null;
-      if (ruw != null && !c.nooitKnockOut) {
-        minimum = zonderNationaal(c, ruw);
-        if (minimum !== ruw) waarschuwingen.push(`Niveau ${ruw} vraagt iets in Nederland; minimum op niveau ${minimum}, niveau ${ruw} telt alleen in de gunning. ${REGELS.nationaal}`);
+      let stap = null;
+      let ruwDoel;
+      if (ruw != null && !c.nooitKnockOut && !c.geenKnockOut) {
+        ruwDoel = ruw;
+        let m = effectief(c, ruw);
+        if (m !== ruw) {
+          const wat = [isNationaal(c, ruw) ? REGELS.nationaal : null, isHerkomst(c, ruw) ? REGELS.herkomst : null].filter(Boolean).join(' ');
+          waarschuwingen.push(`Niveau ${ruw} is nooit minimum; ${m != null ? `minimum op niveau ${m}` : 'geen minimum'}, niveau ${ruw} telt alleen in de gunning. ${wat}`);
+        }
+        // Stap omhoog zonder eigen anker: het minimum blijft het niveau bij het hoogste anker.
+        const ankerMin = ankerRuw != null ? effectief(c, ankerRuw) : null;
+        if (!ankerHier && m != null && ankerMin != null && m > ankerMin) {
+          stap = m;
+          m = ankerMin;
+          waarschuwingen.push(`Op SEAL-${n} noemt de CSF-tabel dit onderwerp niet opnieuw: niveau ${stap} (${stap === ruw ? 'regel n+1' : `de tabel geeft ${ruw}, na de Nederland- of herkomstregel ${stap}`}) wordt geen minimum. Minimum blijft niveau ${m} (anker bij SEAL-${hoogsteAnker}); niveau ${stap} telt in de gunning. ${REGELS.stapZonderAnker}`);
+        }
+        minimum = m;
         vorm = minimum != null ? 'minimumeis' : 'gunningscriterium';
-        if (minimum == null) drempel = ruw;
+        if (minimum == null) drempel = zonderNationaal(c, ruw) ?? ruw;
       } else {
         vorm = 'gunningscriterium';
-        drempel = ruw ?? ruwStreef;
+        ruwDoel = ruw ?? ruwStreef;
+        drempel = zonderNationaal(c, ruwDoel) ?? ruwDoel;
+        if (drempel !== ruwDoel) waarschuwingen.push(`Niveau ${ruwDoel} vraagt iets in Nederland; drempel op niveau ${drempel}. ${REGELS.nationaal}`);
         if (ruw != null && c.nooitKnockOut) waarschuwingen.push(`Nooit knock-out: ${c.nooitKnockOut} ${REGELS.nooitKnockOut}`);
+        if (ruw != null && c.geenKnockOut) waarschuwingen.push(`Geen knock-out: ${c.geenKnockOut}`);
         if (ruw == null) waarschuwingen.push(`Alleen gevraagd omdat het streefniveau SEAL-${streef} is; op het eisniveau SEAL-${n} vraagt de CSF-tabel dit niet.`);
       }
       const k = minimum ?? drempel;
-      const streefNiveau = ruwStreef != null && ruwStreef > k ? ruwStreef : null;
-      const ankers = ankersTot(c, ruw != null ? n : streef);
-      const ankerSeal = ruw != null ? n : streef;
-      if (!ankers.length) throw new Error(`Criterium ${c.id} vraagt op SEAL-${ankerSeal} iets zonder CSF-anker; dat verbiedt de regel.`);
-      const ankerHier = ankers.some((a) => a.seal === ankerSeal);
-      const hoogsteAnker = Math.max(...ankers.map((a) => a.seal));
-      const gestapeld = !ankerHier && c.minimum?.[hoogsteAnker] === c.minimum?.[ankerSeal];
+      const streefEff = ruwStreef != null ? zonderNationaal(c, ruwStreef) : null;
+      // Ook als het streefprofiel de eis pas oplevert (dan is de drempel het streefniveau).
+      const streefNiveau = streefEff != null && (streefEff > k || ruw == null) ? streefEff : null;
+      // Zekerheid vergelijkt het effectieve niveau met het effectieve niveau bij het hoogste anker.
+      const ankerK = ankerRuw == null ? null : vorm === 'minimumeis' ? effectief(c, ankerRuw) : zonderNationaal(c, ankerRuw);
+      const gestapeld = !ankerHier && ankerK != null && ankerK === k;
       const ankerStatus = ankerHier ? 'ankerDitNiveau' : gestapeld ? 'ankerGestapeld' : 'ankerLagerNiveau';
       const zekerheid = { waarde: ZEKERHEID_SEAL[ankerStatus], regel: ZEKERHEID_UITLEG[ankerStatus] };
       const bewijs = bewijsVoor(c, k);
-      for (const t of vindVageTermen(citaatTekst(niveauVan(c, k)))) waarschuwingen.push(`Vage term in de bron: “${t.term}”. De ambtenaar maakt die meetbaar of aanvaardt hem met een reden.`);
+      const schaal = schaalVan(c, { minimum, drempel: k, streefNiveau, stap });
+      // Vage termen in het citaat, de zinnen van de toets en de eistekst; elke term één keer.
+      const vaagIn = [citaatTekst(niveauVan(c, k)), ...toetsCitaten(c, niveauVan(c, k)).map((x) => x.citaat), eisTekst(c, vorm, k)].join(' \n ');
+      for (const term of new Set(vindVageTermen(vaagIn, [...VAGE_TERMEN, ...SEAL_VAGE_TERMEN]).map((t) => t.term.toLowerCase()))) {
+        waarschuwingen.push(`Vage term: “${term}”. De ambtenaar maakt die meetbaar (zie de open plekken) of aanvaardt hem met een reden.`);
+      }
       if (c.letOp) waarschuwingen.push(c.letOp);
+      const keuzeTabel = stap == null ? c.keuze?.[ankerSeal] : null;
+      const keuze = [keuzeTabel ?? standaardKeuze(c, { ankerSeal, ankers, ankerHier, hoogsteAnker, k, ruwDoel, stap, vorm }), c.lezing ? `Lezing: ${c.lezing}` : null].filter(Boolean).join(' ');
       const eis = {
         id: `seal-${sov.slice(4)}-${c.id}`,
         sov, sovNaam: meta.naam,
@@ -197,17 +325,13 @@ export function maakSealEisen(profiel, { selectie = null } = {}) {
         niveau: k, niveauNaam: niveauVan(c, k).naam,
         minimumNiveau: minimum, drempel: minimum == null ? k : null, streefNiveau,
         tekst: eisTekst(c, vorm, k),
-        toets: toetsTekst(c, vorm, k, bewijs),
-        schaal: schaalVan(c, { minimum, drempel: k, streefNiveau }),
+        toets: toetsTekst(c, vorm, k, bewijs, schaal),
+        schaal,
         bewijs, moment: c.moment, vervolg: c.vervolg ?? null,
         bronnen: bronnenVan(c, k, ankers),
         anker: { status: { ankerDitNiveau: 'anker-dit-niveau', ankerGestapeld: 'anker-gestapeld', ankerLagerNiveau: 'anker-lager-niveau' }[ankerStatus], seal: ankerSeal, hoogsteAnker },
         zekerheid,
-        koppeling: {
-          regel: REGEL_LABEL,
-          waarom: c.waarom,
-          keuze: c.keuze?.[ankerSeal] ?? `Geen eigen toelichting bij SEAL-${ankerSeal}: het niveau volgt de vaste regel SEAL-n → niveau n+1, vanaf het CSF-anker bij SEAL-${Math.min(...ankers.map((a) => a.seal))}.`,
-        },
+        koppeling: { regel: REGEL_LABEL, waarom: c.waarom, keuze },
         clausules: (c.clausules ?? []).map((id) => {
           const g = selectie?.gekozen?.find((x) => x.id === id);
           const a = selectie?.afvallers?.find((x) => x.id === id);
@@ -239,17 +363,27 @@ export function maakSealEisen(profiel, { selectie = null } = {}) {
   return { versie, regelsVersie: REGELS_VERSIE, label: REGEL_LABEL, regels: REGELS, csf: CSF_OVERIG, doelen, eisen, telling, log };
 }
 
-/** Alle citaten in de regeltabel, voor de controle met vindCitaat: [{ bronId, citaat, waar }]. */
+/**
+ * Alle citaten in de regeltabel, voor de controle met vindCitaat: [{ bronId, citaat, waar, kort? }].
+ * `kort`: korter dan de 25 tekens van vindCitaat; de test controleert het als letterlijke tekst in de bron.
+ */
 export function alleCitaten() {
   const uit = [];
+  const voeg = (bronId, citaat, waar, kort = false) => uit.push({ bronId, citaat, waar, ...(kort || KORTE_CITATEN.has(citaat) ? { kort: true } : {}) });
   for (const c of SEAL_CRITERIA) {
-    if (c.leidendeVraag) uit.push({ bronId: c.bronId, citaat: c.leidendeVraag, waar: `${c.id} leidende vraag` });
-    for (const [k, n] of Object.entries(c.niveaus)) for (const citaat of n.citaten ?? []) uit.push({ bronId: c.bronId, citaat, waar: `${c.id} niveau ${k}` });
-    for (const f of c.factoren ?? []) uit.push({ bronId: 'eu-csf-2025', citaat: f, waar: `${c.id} factor` });
-    for (const [s, as] of Object.entries(c.anker ?? {})) for (const a of as) uit.push({ bronId: a.bronId, citaat: a.citaat, waar: `${c.id} anker SEAL-${s}` });
+    if (c.leidendeVraag) voeg(c.bronId, c.leidendeVraag, `${c.id} leidende vraag`);
+    for (const b of c.beschrijving ?? []) voeg(c.bronId, b, `${c.id} beschrijving`);
+    for (const d of c.definities ?? []) voeg(d.bronId, d.citaat, `${c.id} ${d.rol}`);
+    for (const [k, n] of Object.entries(c.niveaus)) {
+      for (const citaat of n.citaten ?? []) voeg(c.bronId, citaat, `${c.id} niveau ${k}`);
+      for (const t of toetsCitaten(c, n)) voeg(t.bronId, t.citaat, `${c.id} toets niveau ${k}`);
+    }
+    for (const f of c.factoren ?? []) voeg('eu-csf-2025', f, `${c.id} factor`);
+    for (const [s, as] of Object.entries(c.anker ?? {})) for (const a of as) voeg(a.bronId, a.citaat, `${c.id} anker SEAL-${s}`, a.kort);
   }
-  for (const [sov, cellen] of Object.entries(CSF_CELLEN)) for (const [s, cs] of Object.entries(cellen)) for (const citaat of cs) uit.push({ bronId: 'eu-csf-guidance', citaat, waar: `CSF-tabel ${sov} SEAL-${s}` });
-  for (const [s, citaat] of Object.entries(CSF_SEAL)) uit.push({ bronId: 'eu-csf-2025', citaat, waar: `CSF SEAL-${s}` });
-  for (const [k, o] of Object.entries(CSF_OVERIG)) uit.push({ bronId: o.bronId, citaat: o.citaat, waar: `CSF ${k}` });
+  for (const [sov, cellen] of Object.entries(CSF_CELLEN)) for (const [s, cs] of Object.entries(cellen)) for (const citaat of cs) voeg('eu-csf-guidance', citaat, `CSF-tabel ${sov} SEAL-${s}`);
+  for (const [s, citaat] of Object.entries(CSF_SEAL)) voeg('eu-csf-2025', citaat, `CSF SEAL-${s}`);
+  for (const [k, o] of Object.entries(CSF_OVERIG)) voeg(o.bronId, o.citaat, `CSF ${k}`);
+  for (const [sov, w] of Object.entries(CSF_WEGING)) voeg('eu-csf-2025', w.citaat, `CSF weging ${sov}`);
   return uit;
 }

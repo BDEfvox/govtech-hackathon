@@ -764,3 +764,27 @@ concept dat nog goedgekeurd moet worden (`label: "regel van ons, geen bron"`).
   plekken en citaten (bij een gunningscriterium ook de schaal), en per doel zonder eis de reden. Zekerheid,
   waarschuwingen en koppeling staan er niet in: die zijn voor de ambtenaar.
 - PvE CSV: ongewijzigd (één rij per clausule); de SEAL-eisen staan er niet in.
+
+Velden voor de pagina (sinds regeltabel `seal-criteria-2026-12-10.2`; `schaal[].openPlekken`, het tellen van gepubliceerde
+niveaus en de vaste vorm van de gunningstekst pas sinds `10.3`; bestaande velden ongewijzigd):
+
+- `eis.schaal[]`: `{ niveau, naam, status, citaten, bewijs, punten, openPlekken }`. `citaten`: de letterlijke citaten
+  van dat niveau (array, mag leeg zijn). `bewijs`: `{ tekst, sterkte, sterkteNaam }` voor elk niveau vanaf het minimum
+  (of elk niveau bij een gunningscriterium), `null` onder het minimum. `punten`: getal volgens `regels.punten`: 1 punt
+  per gepubliceerd niveau van de schaal boven het minimum (het minimum zelf 0) of vanaf de drempel (daaronder 0); een
+  ontbrekend niveau is geen stap (keten-audit 2 → 4 is één punt); `null` onder het minimum. Een Nederland-niveau telt
+  niet als stap (0 extra punten). `openPlekken`: `[{ label, soort, grootheid, toelichting }]` bij elk niveau dat telt
+  (minimum of punten), lege array als er geen zijn; bijvoorbeeld `seal-5-dictu-5.4.3` niveau 5 met grootheid
+  `overgangsperiode-sanctie`. `eis.openPlekken` blijft die van het eisniveau. De `status` van een niveau dat nooit minimum mag zijn, bevat
+  "nooit minimum" (Nederland-niveau of herkomstniveau).
+- `doel.weging`: `{ waarde, citaat, bronId }` of `null`. `waarde` in procent, letterlijk uit het CSF (`eu-csf-2025`,
+  "weighted as below"); een aanpasbare waarde.
+- `doel.csfCelOnvolledig`: `[{ tekst, bronId, label }]`, leeg als niets. Cellen uit de CSF-tabel die niet aaneengesloten
+  in de tekstversie staan; `label` is "tekst uit de opmaak, niet automatisch gecontroleerd".
+- `uitkomst.regels` heeft er drie regels bij: `stapZonderAnker`, `herkomst`, `geenKnockOut`, plus `punten` en `weging`.
+- Een gunningscriterium begint altijd met "Punten in de gunning (volgens de schaal bij deze eis) als de inschrijver met
+  bewijs …" en eindigt met "Zonder bewijs: 0 punten, geen uitsluiting." De toets van een gunningscriterium noemt per
+  scorend niveau de voorwaarde, de punten en het bewijs; de toets van een minimumeis noemt daarna de hogere niveaus.
+- `eis.koppeling.keuze` kan eindigen met "Lezing: …" (hoe wij een woord uit de bron lezen; geen citaat).
+- `eis.bronnen[].rol` kent naast "niveau k", "leidende vraag", "bijdragende factor …" en de CSF-ankers ook
+  "toets niveau k" (de zin die de toets citeert), "beschrijving van het criterium" en een definitie of contractbepaling.

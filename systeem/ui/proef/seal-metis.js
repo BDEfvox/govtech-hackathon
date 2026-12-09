@@ -13,7 +13,7 @@ export const sealMetisUrl = (casusId) => new URL(`./seal-metis-${casusId}.json`,
 export function vingerafdruk(eis) {
   const inhoud = JSON.stringify([
     eis.sealNiveau, eis.anker?.seal, eis.niveau, eis.vorm, eis.tekst, eis.toets, eis.bewijs?.tekst, eis.moment,
-    (eis.schaal ?? []).map((x) => [x.niveau, x.naam]), (eis.bronnen ?? []).map((b) => [b.rol, b.citaat]),
+    (eis.schaal ?? []).map((x) => [x.niveau, x.naam, x.citaten ?? []]), (eis.bronnen ?? []).map((b) => [b.rol, b.citaat]),
   ]);
   let h = 0x811c9dc5;
   for (let i = 0; i < inhoud.length; i++) h = Math.imul(h ^ inhoud.charCodeAt(i), 0x01000193) >>> 0;

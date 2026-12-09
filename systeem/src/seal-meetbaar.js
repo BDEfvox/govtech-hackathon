@@ -1,21 +1,22 @@
 // De SEAL-eisen van één opgeslagen Meetbaar: dezelfde berekening voor de pagina, de PvE-export en de API.
 // Portable core: geen node:-imports.
-import { maakSealEisen, SOV_DOELEN } from './seal-eisen.js';
+import { maakSealEisen, leesStreef, SOV_DOELEN } from './seal-eisen.js';
 
-export const GEEN_PROFIEL = 'Geen SEAL-eisen: dit Meetbaar heeft geen niveauprofiel met een niveau (0 tot en met 4) voor alle acht SOV-doelen.';
+export const GEEN_PROFIEL = 'Geen SEAL-eisen: dit Meetbaar heeft geen niveauprofiel met een niveau (0 tot en met 4) en een geldig streefniveau (niveau tot en met 4) voor alle acht SOV-doelen.';
 
 /** Leesbare namen van de bronnen in de regeltabel; een onbekende bron houdt haar id. */
 export const SEAL_BRON_TITELS = {
   'eu-csf-2025': 'EU Cloud Sovereignty Framework',
   'eu-csf-guidance': 'CSF-implementatiegids',
   'dictu-toetsingsinstrument-2026': 'DICTU Toetsingsinstrument Soevereiniteit Clouddiensten v1.0.1',
+  'gibit-2025': 'GIBIT 2025',
 };
 
 export const sealBronTitel = (bronId) => SEAL_BRON_TITELS[bronId] ?? bronId;
 
 const heeftProfiel = (profiel) => SOV_DOELEN.every((d) => {
   const n = profiel?.[d]?.niveau;
-  return Number.isInteger(n) && n >= 0 && n <= 4;
+  return Number.isInteger(n) && n >= 0 && n <= 4 && !leesStreef(profiel[d]).fout;
 });
 
 /**
