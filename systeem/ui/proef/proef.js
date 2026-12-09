@@ -206,7 +206,7 @@ function toetsHtml() {
   const lijst = P.toetsantwoorden(S.meetbaar);
   if (!lijst.length) return '';
   const grootheden = (gs) => gs.map((g) => (g.voorstelId ? `<a href="${maakHash(S.casus, 'kaarten')}" data-kaart="${E(g.voorstelId)}">${E(g.naam)}</a>` : E(g.naam))).join(', ');
-  return `<div class="card" id="pf-toets"><div class="ch">Invoer: antwoorden op de classificatietoets (${lijst.length})</div><p class="cs">Wat de inkoper zelf beantwoordde. Een antwoord met een waarde kan als kandidaat bij een grootheid staan.</p>
+  return `<div class="card" id="pf-toets"><div class="ch">Invoer: antwoorden op de classificatietoets (${lijst.length})</div><p class="cs">De antwoorden die als invoer van de inkoper tellen, met hun herkomst. Een antwoord met een waarde kan als kandidaat bij een grootheid staan.</p>
 <ul class="pf-toets">${lijst.map((x) => `<li><p><b>${x.vraagId ? `Vraag ${E(x.vraagId)}` : 'Vraag'}</b>${x.vraag ? `: ${E(x.vraag)}` : ''}</p>
 <p>Antwoord${x.antwoordId != null ? ` <span class="muted">(${E(x.antwoordId)})</span>` : ''}: ${E(x.label ?? 'geen omschrijving')} ${x.waarde != null ? chip(`waarde: ${x.waarde}`, 'acc') : chip('geen waarde')}</p>
 ${x.grootheden.length ? `<p class="pf-klein">Gaat over: ${grootheden(x.grootheden)}</p>` : ''}${x.herkomst ? `<p class="pf-klein">Herkomst: ${E(x.herkomst)}</p>` : ''}</li>`).join('')}</ul></div>`;
@@ -671,10 +671,11 @@ function koppel() {
     const t = e.target.closest('[data-tab],[data-act],[data-kaart],[data-casus]');
     if (!t) return;
     if (t.dataset.tab) {
+      const bovenDeTabs = t.closest('#pf-keuze'); // vóór het tekenen: daarna bestaat de knop niet meer
       kies(t.dataset.tab);
       schrijfHash();
-      // De knop boven de tabs verdwijnt bij het klikken: breng de gekozen tab in beeld.
-      if (!t.closest('#pf-tabs')) root.querySelector('#pf-tabs').scrollIntoView({ block: 'start' });
+      // De knop "Wat verschilt en waarom" verdwijnt bij het klikken: breng de gekozen tab in beeld.
+      if (bovenDeTabs) root.querySelector('#pf-tabs').scrollIntoView({ block: 'start' });
       return;
     }
     if (t.dataset.kaart) {
