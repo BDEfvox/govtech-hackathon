@@ -269,7 +269,8 @@ test('herkomst van auditor of team en het Common Criteria-niveau: nooit minimum'
       if (e.minimumNiveau != null) assert.ok(!(c.herkomst ?? []).includes(e.minimumNiveau), `${e.id} minimum op herkomstniveau`);
       for (const k of c.herkomst ?? []) {
         const s = e.schaal.find((x) => x.niveau === k);
-        if (s) assert.match(s.status, /nooit minimum/, `${e.id} niveau ${k}`);
+        // Onder het minimum één eenduidige status (review M6), anders de reden waarom het nooit minimum is.
+        if (s) assert.match(s.status, /nooit minimum|^telt niet: herkomstniveau/, `${e.id} niveau ${k}`);
       }
     }
   }

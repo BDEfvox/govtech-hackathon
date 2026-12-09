@@ -14,7 +14,7 @@
 import { SEAL_CRITERIA, CSF_DOELEN, CSF_SEAL, CSF_CELLEN, CSF_CELLEN_ONVOLLEDIG, CSF_OVERIG, CSF_WEGING, KORTE_CITATEN, REGELS_VERSIE } from './seal-criteria.js';
 import { vindVageTermen, sovDoelen, VAGE_TERMEN } from './meetregels.js';
 
-export const versie = 'seal-eisen-2026-12-10.3';
+export const versie = 'seal-eisen-2026-12-10.4';
 export const REGEL_LABEL = 'regel van ons, geen bron';
 export const SOV_DOELEN = ['SOV-1', 'SOV-2', 'SOV-3', 'SOV-4', 'SOV-5', 'SOV-6', 'SOV-7', 'SOV-8'];
 export const DICTU = 'dictu-toetsingsinstrument-2026';
@@ -55,12 +55,20 @@ export const REGELS = {
   geenKnockOut: 'Een criterium dat voor een clouddienst niet proportioneel als knock-out te stellen is (nu: het Common Criteria-niveau, dat producten certificeert en geen dienst) is op elk SEAL-niveau een gunningscriterium met drempel (Aanbestedingswet 1.10).',
   punten: 'Punten per niveau van de schaal (regel van ons): 1 punt per gepubliceerd niveau van de schaal boven het minimum (bij een minimumeis; het minimum zelf 0 punten) of vanaf de drempel (bij een gunningscriterium; daaronder 0 punten). Ontbreekt een niveau in de schaal (bijvoorbeeld 2 en dan 4), dan is de stap één punt. Een Nederland-niveau telt niet als stap: 0 extra punten. Onder het minimum: geen punten (uitsluiting). Zonder bewijs: 0 punten, geen uitsluiting.',
   weging: 'Per doel weegt de score met de weging uit het CSF ("weighted as below"); de opdrachtgever mag die weging aanpassen.',
+  score: 'Score per criterium = punten / maxPunten (0–1); score per doel = gemiddelde van de criteria met punten; totaalscore = som van weging × doelscore (weging uit de CSF, aanpasbaar).',
   nietGevraagd: 'Noemt de CSF-tabel een onderwerp niet tot en met het vereiste niveau, dan komt er geen eis voor dat criterium. Het staat bij "niet gevraagd" met de reden.',
   seal0: 'SEAL-0 vraagt niets: geen SEAL-eisen.',
   seal1: 'Het CSF geeft voor SEAL-1 geen beschrijving per doel; alleen de definitie (EU-recht formeel van toepassing). Daarom op SEAL-1 alleen die ene eis.',
 };
 
 export const ZONDER_BEWIJS = 'Zonder bewijs: 0 punten, geen uitsluiting.';
+/** Vaste zin in de toets van elke minimumeis: het citaat van het niveau is een ondergrens, geen plafond (review H1). */
+export const HOGER_VOLDOET = 'Een hoger niveau van de schaal voldoet ook; een beperking in de niveautekst (bijvoorbeeld ‘maar …’) is geen voorwaarde.';
+/** Vaste zin in de gunningstekst; met de uitzondering als de schaal een Nederland-niveau heeft (review M3). */
+export const PUNT_PER_NIVEAU = 'Elk hoger niveau van de schaal geeft een punt meer.';
+export const PUNT_PER_NIVEAU_NL = 'Elk hoger niveau van de schaal geeft een punt meer, behalve een niveau dat iets in Nederland vraagt (zie de schaal).';
+/** Vaste zin in de toets als een herkomstniveau onder een hoger, tellend niveau ligt (review M6). */
+export const HERKOMST_GEEN_VOORWAARDE = 'Een herkomstniveau (bijvoorbeeld ‘erkende Europese partij’) is geen voorwaarde voor een hoger niveau; daar volstaat een onafhankelijke auditor, geaccrediteerd door een nationale accreditatie-instantie (of gelijkwaardig).';
 const VORM_SOORT = { minimumeis: 'knock-out-eis', gunningscriterium: 'gunningscriterium' };
 
 function niveauVan(c, k) {
@@ -113,12 +121,18 @@ function schaalVan(c, { minimum, drempel, streefNiveau, stap }) {
   return Object.keys(c.niveaus).map(Number).sort((a, b) => a - b).map((k) => {
     const n = c.niveaus[k];
     let status;
-    if (minimum != null) status = k < minimum ? 'onder het minimum: uitsluiting' : k === minimum ? 'minimum' : 'boven het minimum: telt in de gunning';
-    else status = k < drempel ? 'geen punten (sluit niet uit)' : 'punten in de gunning';
-    if (streefNiveau != null && k === streefNiveau) status += ' (streefniveau)';
-    if (stap != null && k === stap) status += ' (regel n+1 zonder eigen CSF-anker op dit SEAL-niveau: telt alleen in de gunning)';
-    if (isNationaal(c, k)) status += '; vraagt iets in Nederland, daarom nooit minimum en geen extra punten (art. 18 VWEU geldt ook voor gunningscriteria)';
-    if (isHerkomst(c, k)) status += '; vraagt Europese herkomst (van een auditor, team of klant), daarom nooit minimum (Aanbestedingswet 2.76)';
+    // Een Nederland- of herkomstniveau onder het minimum: één eenduidige status, niet "uitsluiting" én "nooit minimum".
+    const onderMinimum = minimum != null && k < minimum;
+    if (onderMinimum && (isHerkomst(c, k) || isNationaal(c, k))) {
+      status = `telt niet: ${isHerkomst(c, k) ? 'herkomstniveau' : 'Nederland-niveau'}; het minimum ligt hoger`;
+    } else {
+      if (minimum != null) status = onderMinimum ? 'onder het minimum: uitsluiting' : k === minimum ? 'minimum' : 'boven het minimum: telt in de gunning';
+      else status = k < drempel ? 'geen punten (sluit niet uit)' : 'punten in de gunning';
+      if (streefNiveau != null && k === streefNiveau) status += ' (streefniveau)';
+      if (stap != null && k === stap) status += ' (regel n+1 zonder eigen CSF-anker op dit SEAL-niveau: telt alleen in de gunning)';
+      if (isNationaal(c, k)) status += '; vraagt iets in Nederland, daarom nooit minimum en geen extra punten (art. 18 VWEU geldt ook voor gunningscriteria)';
+      if (isHerkomst(c, k)) status += '; vraagt Europese herkomst (van een auditor, team of klant), daarom nooit minimum (Aanbestedingswet 2.76)';
+    }
     const telt = minimum != null ? k >= minimum : true;
     const punten = puntenVan(c, k, { minimum, drempel });
     // Open plekken bij elk niveau dat telt (minimum of punten): ook een hoger, scorend niveau kan een waarde vragen.
@@ -143,7 +157,8 @@ function eisTekst(c, vorm, k) {
     return `De inschrijver toont aan dat de dienst minimaal voldoet aan ${wat}${citaat ? `: “${citaat}”` : '.'} Een inschrijving die dit niet aantoont, wordt uitgesloten.`;
   }
   const citaat = citaatTekst(n);
-  return `Punten in de gunning (volgens de schaal bij deze eis) als de inschrijver met bewijs aantoont dat de dienst minimaal voldoet aan ${wat}${citaat ? `: “${citaat}”` : '.'} Elk hoger niveau van de schaal geeft een punt meer. ${ZONDER_BEWIJS}`;
+  const metNl = Object.keys(c.niveaus).map(Number).some((j) => j > k && isNationaal(c, j));
+  return `Punten in de gunning (volgens de schaal bij deze eis) als de inschrijver met bewijs aantoont dat de dienst minimaal voldoet aan ${wat}${citaat ? `: “${citaat}”` : '.'} ${metNl ? PUNT_PER_NIVEAU_NL : PUNT_PER_NIVEAU} ${ZONDER_BEWIJS}`;
 }
 
 const klein = (t) => t.replace(/\.$/, '').replace(/^./, (x) => x.toLowerCase());
@@ -158,17 +173,39 @@ function puntenRegels(c, schaal, vanaf) {
   });
 }
 
-function toetsTekst(c, vorm, k, bewijs, schaal) {
+/** Ligt er een herkomstniveau onder het hoogste niveau dat telt (minimum of punten)? Dan mag de stapelregel het niet verplicht maken. */
+function herkomstOnderTellend(c, schaal, k) {
+  const tellend = schaal.filter((x) => x.niveau >= k && x.punten != null).map((x) => x.niveau);
+  const hoogste = tellend.length ? Math.max(...tellend) : k;
+  return (c.herkomst ?? []).some((h) => h < hoogste);
+}
+
+function basisToets(c, vorm, k, bewijs, schaal) {
   const n = niveauVan(c, k);
   const eigen = c.toetsTekst?.(vorm, k, n);
   if (eigen) return eigen;
   if (vorm === 'minimumeis') {
+    // Het veld `toets` van het niveau gaat voor de citaten (toetsCitaten): zo citeert de toets alleen het positieve deel.
     const citaat = toetsCitaten(c, n).map((x) => x.citaat).join(' … ');
     const toont = citaat ? `laat zien dat: “${citaat}”` : `niveau ${k} aantoont: ${n.naam}.`;
     const hoger = puntenRegels(c, schaal, k + 1);
     return `Voldoet als ${klein(bewijs.tekst)} ${toont} Voldoet niet als dat bewijs ontbreekt of alleen een lager niveau aantoont.${hoger.length ? ` Daarboven punten in de gunning: ${hoger.join('; ')}. Een hoger niveau telt alleen als ook de voorwaarden van de lagere niveaus gelden.` : ''}`;
   }
   return `Punten volgens de schaal: ${puntenRegels(c, schaal, k).join('; ')}. Een hoger niveau telt alleen als ook de voorwaarden van de lagere niveaus gelden; een lager niveau geeft 0 punten. ${ZONDER_BEWIJS}`;
+}
+
+function toetsTekst(c, vorm, k, bewijs, schaal) {
+  const delen = [basisToets(c, vorm, k, bewijs, schaal)];
+  if (vorm === 'minimumeis') delen.push(HOGER_VOLDOET);
+  if (herkomstOnderTellend(c, schaal, k)) delen.push(HERKOMST_GEEN_VOORWAARDE);
+  return delen.join(' ');
+}
+
+/** Het hoogste aantal punten in de schaal, of null als de schaal geen punten geeft (dan telt de eis niet in de score). */
+export function maxPuntenVan(schaal) {
+  const p = schaal.map((x) => x.punten).filter((x) => typeof x === 'number');
+  const max = p.length ? Math.max(...p) : 0;
+  return max > 0 ? max : null;
 }
 
 function bronnenVan(c, k, ankers) {
@@ -326,7 +363,7 @@ export function maakSealEisen(profiel, { selectie = null } = {}) {
         minimumNiveau: minimum, drempel: minimum == null ? k : null, streefNiveau,
         tekst: eisTekst(c, vorm, k),
         toets: toetsTekst(c, vorm, k, bewijs, schaal),
-        schaal,
+        schaal, maxPunten: maxPuntenVan(schaal),
         bewijs, moment: c.moment, vervolg: c.vervolg ?? null,
         bronnen: bronnenVan(c, k, ankers),
         anker: { status: { ankerDitNiveau: 'anker-dit-niveau', ankerGestapeld: 'anker-gestapeld', ankerLagerNiveau: 'anker-lager-niveau' }[ankerStatus], seal: ankerSeal, hoogsteAnker },
@@ -361,6 +398,63 @@ export function maakSealEisen(profiel, { selectie = null } = {}) {
     doelenZonderEis: doelen.filter((d) => !d.eisIds.length).map((d) => d.sov),
   };
   return { versie, regelsVersie: REGELS_VERSIE, label: REGEL_LABEL, regels: REGELS, csf: CSF_OVERIG, doelen, eisen, telling, log };
+}
+
+/**
+ * Score van één inschrijving volgens REGELS.score. Puur: rekent alleen met de uitkomst van maakSealEisen.
+ * - per eis: punten van het gekozen niveau / maxPunten (0–1); een eis zonder maxPunten telt niet mee (score null);
+ *   geen keuze voor een eis: 0 punten (zonder bewijs: 0 punten, geen uitsluiting), `gekozen: false`;
+ *   een niveau onder het minimum (punten null): uitsluiting, de totaalscore is dan null;
+ * - per doel: gemiddelde van de eisen met punten; een doel zonder eisen met punten telt niet mee (score null);
+ * - totaal: som van weging × doelscore over de doelen die meetellen. De weging (CSF, of `opties.weging`) wordt over
+ *   die doelen herschaald naar 1, zodat het totaal 0–1 is. Ontbreekt de weging bij een doel dat meetelt: gelijke weging.
+ * Een onbekend eisId of een niveau dat niet in de schaal staat, geeft een fout (geen stille terugval).
+ * @param {{doelen:any[], eisen:any[]}} uitkomst  van maakSealEisen
+ * @param {Record<string, number>} gekozen  { [eisId]: niveau }
+ * @param {{ weging?: Record<string, number> }} [opties]  aangepaste weging per doel (zelfde schaal als het CSF, bv. procenten)
+ */
+export function berekenScore(uitkomst, gekozen = {}, { weging = null } = {}) {
+  if (!uitkomst?.eisen || !uitkomst?.doelen) throw new Error('Geen uitkomst van maakSealEisen.');
+  const perId = new Map(uitkomst.eisen.map((e) => [e.id, e]));
+  for (const id of Object.keys(gekozen ?? {})) if (!perId.has(id)) throw new Error(`Onbekende eis in de keuze: ${id}.`);
+  const eisen = uitkomst.eisen.map((e) => {
+    const maxPunten = e.maxPunten !== undefined ? e.maxPunten : maxPuntenVan(e.schaal);
+    const k = gekozen?.[e.id];
+    if (k == null) return { eisId: e.id, sov: e.sov, vorm: e.vorm, gekozen: false, niveau: null, punten: 0, maxPunten, score: maxPunten == null ? null : 0, uitgesloten: false };
+    const rij = e.schaal.find((x) => x.niveau === k);
+    if (!rij) throw new Error(`Niveau ${JSON.stringify(k)} staat niet in de schaal van ${e.id}.`);
+    const uitgesloten = rij.punten == null;
+    const punten = uitgesloten ? null : rij.punten;
+    const score = maxPunten == null || uitgesloten ? null : punten / maxPunten;
+    return { eisId: e.id, sov: e.sov, vorm: e.vorm, gekozen: true, niveau: k, punten, maxPunten, score, uitgesloten };
+  });
+  const doelen = uitkomst.doelen.map((d) => {
+    const metPunten = eisen.filter((x) => x.sov === d.sov && x.maxPunten != null);
+    const telt = metPunten.length > 0;
+    const uitgesloten = metPunten.some((x) => x.uitgesloten);
+    const score = telt && !uitgesloten ? metPunten.reduce((s, x) => s + x.score, 0) / metPunten.length : null;
+    const w = weging?.[d.sov] ?? d.weging?.waarde ?? null;
+    return { sov: d.sov, telt, score, eisen: metPunten.length, wegingCsf: d.weging?.waarde ?? null, weging: w, gewicht: null };
+  });
+  const tellend = doelen.filter((d) => d.telt);
+  const gelijk = tellend.some((d) => d.weging == null || !(d.weging >= 0));
+  const som = gelijk ? tellend.length : tellend.reduce((s, d) => s + d.weging, 0);
+  const wegingBron = gelijk ? 'gelijk' : weging ? 'aangepast' : 'csf';
+  for (const d of tellend) d.gewicht = som > 0 ? (gelijk ? 1 : d.weging) / som : 0;
+  const uitgeslotenOp = eisen.filter((x) => x.uitgesloten).map((x) => x.eisId);
+  const totaal = uitgeslotenOp.length ? null : tellend.reduce((s, d) => s + d.gewicht * d.score, 0);
+  return {
+    regel: REGELS.score,
+    weging: wegingBron,
+    wegingUitleg: gelijk
+      ? 'Gelijke weging: bij minstens één doel dat meetelt ontbreekt de weging.'
+      : `Weging ${wegingBron === 'csf' ? 'uit het CSF' : 'aangepast door de opdrachtgever'}, herschaald over de doelen die meetellen.`,
+    uitgesloten: uitgeslotenOp.length > 0,
+    uitgeslotenOp,
+    totaal,
+    doelen,
+    eisen,
+  };
 }
 
 /**

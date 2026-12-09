@@ -807,15 +807,37 @@ niveaus en de vaste vorm van de gunningstekst pas sinds `10.3`; bestaande velden
   niet als stap (0 extra punten). `openPlekken`: `[{ label, soort, grootheid, toelichting }]` bij elk niveau dat telt
   (minimum of punten), lege array als er geen zijn; bijvoorbeeld `seal-5-dictu-5.4.3` niveau 5 met grootheid
   `overgangsperiode-sanctie`. `eis.openPlekken` blijft die van het eisniveau. De `status` van een niveau dat nooit minimum mag zijn, bevat
-  "nooit minimum" (Nederland-niveau of herkomstniveau).
+  "nooit minimum" (Nederland-niveau of herkomstniveau). Ligt zo een niveau ónder het minimum, dan is de status alleen
+  "telt niet: herkomstniveau; het minimum ligt hoger" (of "telt niet: Nederland-niveau; …"), met `punten: null`
+  (sinds motor `seal-eisen-2026-12-10.4`; bijvoorbeeld `seal-5-dictu-5.4.3` op SEAL-4, niveau 4).
+- `eis.maxPunten` (sinds motor `10.4`): het hoogste getal in `schaal[].punten`, of `null` als de schaal geen punten
+  geeft (alle punten 0 of `null`, bijvoorbeeld een minimum op het hoogste niveau). Een eis met `maxPunten: null` telt
+  niet mee in de score.
+- `berekenScore(uitkomst, gekozen, { weging }?)` (`src/seal-eisen.js`, portable, puur; sinds motor `10.4`). `gekozen`:
+  `{ [eisId]: niveau }`; `weging` optioneel `{ [sov]: getal }` in plaats van de CSF-weging. → `{ regel, weging:
+  'csf'|'aangepast'|'gelijk', wegingUitleg, uitgesloten, uitgeslotenOp: [eisId], totaal, doelen: [{ sov, telt, score,
+  eisen, wegingCsf, weging, gewicht }], eisen: [{ eisId, sov, vorm, gekozen, niveau, punten, maxPunten, score,
+  uitgesloten }] }`. Volgens `regels.score`: score per eis = punten / maxPunten (0–1, `null` zonder maxPunten); per
+  doel het gemiddelde van de eisen met punten (`telt: false`, `score: null` zonder zulke eisen); `totaal` = som van
+  `gewicht` × doelscore, waarbij `gewicht` de weging is, herschaald over de doelen die tellen (totaal 0–1). Ontbreekt
+  de weging bij een doel dat telt: gelijke weging (`weging: 'gelijk'`). Geen keuze voor een eis: 0 punten,
+  `gekozen: false`, geen uitsluiting. Een niveau onder het minimum (`punten: null`): `uitgesloten: true` en
+  `totaal: null`. Een onbekend eisId of een niveau buiten de schaal geeft een fout.
 - `doel.weging`: `{ waarde, citaat, bronId }` of `null`. `waarde` in procent, letterlijk uit het CSF (`eu-csf-2025`,
   "weighted as below"); een aanpasbare waarde.
 - `doel.csfCelOnvolledig`: `[{ tekst, bronId, label }]`, leeg als niets. Cellen uit de CSF-tabel die niet aaneengesloten
   in de tekstversie staan; `label` is "tekst uit de opmaak, niet automatisch gecontroleerd".
-- `uitkomst.regels` heeft er drie regels bij: `stapZonderAnker`, `herkomst`, `geenKnockOut`, plus `punten` en `weging`.
+- `uitkomst.regels` heeft er drie regels bij: `stapZonderAnker`, `herkomst`, `geenKnockOut`, plus `punten` en `weging`,
+  en sinds motor `10.4` `score` (de normalisatie hierboven).
 - Een gunningscriterium begint altijd met "Punten in de gunning (volgens de schaal bij deze eis) als de inschrijver met
   bewijs …" en eindigt met "Zonder bewijs: 0 punten, geen uitsluiting." De toets van een gunningscriterium noemt per
   scorend niveau de voorwaarde, de punten en het bewijs; de toets van een minimumeis noemt daarna de hogere niveaus.
+  Sinds motor `10.4`: de toets van elke minimumeis eindigt met "Een hoger niveau van de schaal voldoet ook; een
+  beperking in de niveautekst (bijvoorbeeld ‘maar …’) is geen voorwaarde." Ligt een herkomstniveau onder het hoogste
+  niveau dat telt, dan volgt "Een herkomstniveau (bijvoorbeeld ‘erkende Europese partij’) is geen voorwaarde voor een
+  hoger niveau; daar volstaat een onafhankelijke auditor, …". Heeft de schaal boven het eisniveau een Nederland-niveau,
+  dan zegt de gunningstekst "Elk hoger niveau van de schaal geeft een punt meer, behalve een niveau dat iets in
+  Nederland vraagt (zie de schaal)." (alleen de standaardtekst van de motor; eigen eisteksten in de regeltabel niet).
 - `eis.koppeling.keuze` kan eindigen met "Lezing: …" (hoe wij een woord uit de bron lezen; geen citaat).
 - `eis.bronnen[].rol` kent naast "niveau k", "leidende vraag", "bijdragende factor …" en de CSF-ankers ook
   "toets niveau k" (de zin die de toets citeert), "beschrijving van het criterium" en een definitie of contractbepaling.
