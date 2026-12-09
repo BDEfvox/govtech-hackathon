@@ -1464,12 +1464,44 @@
   /* ================================================================== */
   /* Scherm 3: gegevens                                                  */
   /* ================================================================== */
+  function soortVoorbeelden(id) {
+    var c = catalogus(), uit = [], gezien = {};
+    var mijn = (c.items || []).filter(function (it) { return it.soort === id; }).map(function (it, i) {
+      var tw = it.trefwoorden; if (typeof tw === 'string') tw = tw.split(/[|;]/);
+      return { it: it, i: i, n: (tw || []).length };
+    }).sort(function (a, b) { return b.n - a.n || a.i - b.i; }).map(function (x) { return x.it; });
+    mijn.forEach(function (it) {
+      if (uit.length >= 3) return;
+      var tw = it.trefwoorden;
+      if (typeof tw === 'string') tw = tw.split(/[|;]/);
+      var w = String((tw && tw[0]) || '').trim();
+      if (!w || w.length > 24 || gezien[w]) return;
+      gezien[w] = 1; uit.push(w);
+    });
+    if (uit.length < 2) {
+      soorten().forEach(function (s) {
+        if (s.id === id && s.voorbeelden) uit = String(s.voorbeelden).split(',').slice(0, 3).map(function (x) { return x.trim(); }).filter(Boolean);
+      });
+    }
+    return uit;
+  }
+  function voorbeeldRegel(id) {
+    var v = soortVoorbeelden(id);
+    return v.length ? '<span class="gegeven__voorbeeld">Zulke gegevens heten meestal: ' + esc(v.join(', ')) + '.</span>' : '';
+  }
+  function soortTekst(k) {
+    var r = String(k.reden || '');
+    if (k.soort === 'onbekend' || /^(Eerder|U gaf|U koos|Spelling)/.test(r)) return r;
+    var m = /^De kolomnaam bevat "[^"]*"(?: \(((?:[^()]|\([^()]*\))*)\))?\./.exec(r);
+    return (m && m[1]) || soortLabel(k.soort);
+  }
   function redenHtml(k) {
     if (k.handmatig) {
       return '<span>Door u gewijzigd. Het voorstel was: ' + esc(soortLabel(k.voorstelSoort)) + '.</span> ' +
-        '<button type="button" class="knop knop--link knop--klein" data-terug="' + esc(k.id) + '">Terug naar voorstel</button>';
+        '<button type="button" class="knop knop--link knop--klein" data-terug="' + esc(k.id) + '">Terug naar voorstel</button>' +
+        (k.soort !== 'onbekend' ? voorbeeldRegel(k.soort) : '');
     }
-    return esc(k.reden || '') + spellingHtml(k);
+    return esc(soortTekst(k)) + spellingHtml(k);
   }
   function vlagHtml(k) {
     return k.soort === 'onbekend' ? ' <span class="label label--uitzoeken">Uitzoeken</span>' : '';
@@ -1488,7 +1520,7 @@
   }
 
   function tabelHtml(kols, toonBlad) {
-    return '<div class="tabelwrap"><table class="tabel tabel--compact"><thead><tr>' +
+    return '<div class="tabelwrap"><table class="tabel tabel--compact tabel--rustig"><thead><tr>' +
       '<th scope="col">Kolomnaam</th><th scope="col">Soort gegevens</th><th scope="col">Waarom</th></tr></thead><tbody>' +
       kols.map(function (k) { return rijHtml(k, toonBlad); }).join('') + '</tbody></table></div>';
   }

@@ -117,3 +117,47 @@ details.uitklap[open] > summary::after, .catalogus__domein[open] > summary::afte
 .zoeklijst > .rij > .zoeklijst__invoer { width: 100%; padding-right: 3rem; }
 .zoeklijst > .rij > .knop--pijl { position: absolute; right: 2px; top: 2px; bottom: 2px; height: auto; min-height: 0; margin: 0; border: 0; background: transparent; color: #154273; }
 .zoeklijst > .rij > .knop--pijl:hover { background: #eef3f8; }
+
+/* V15 A2: rustige regels in het scherm Controle */
+.tabel--rustig { border: 0; }
+.tabel--rustig thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.tabel--rustig, .tabel--rustig tbody { display: block; }
+.tabel--rustig tr { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(12rem, 1.3fr); column-gap: 1.5rem; row-gap: .125rem; align-items: center; padding: .625rem .5rem; border-bottom: 1px solid #e5e5e5; }
+.tabel--rustig th, .tabel--rustig td { display: block; border: 0; padding: 0; background: transparent; text-align: left; font-size: 1rem; }
+.tabel--rustig th { font-weight: bold; overflow-wrap: anywhere; }
+.tabel--rustig td[data-reden] { grid-column: 2; font-size: .9375rem; color: #535353; }
+.tabel--rustig select.keuze { border: 0; border-bottom: 1px dotted #154273; border-radius: 0; background-color: transparent; color: #154273; font: inherit; padding: .125rem 0; max-width: 100%; cursor: pointer; }
+.tabel--rustig .gegeven__voorbeeld { display: block; margin-top: .125rem; }
+@media (max-width: 40rem) {
+  .tabel--rustig tr { grid-template-columns: 1fr; row-gap: .25rem; }
+  .tabel--rustig td[data-reden] { grid-column: 1; }
+}
+
+/* V15 A4: voortgangsbalk in de kleuren van rijksoverheid.nl */
+.voortgang__stap { border-top-color: #535353; color: #535353; }
+.voortgang__stap--klaar { border-top-color: #01689b; color: #01689b; }
+.voortgang__stap--klaar a { color: #01689b; }
+.voortgang__stap--actief { border-top-color: #154273; color: #154273; font-weight: bold; }
+.voortgang__stap a { color: inherit; }
+.voortgang__stap--actief a { color: #154273; }
+
+/* V15 A5: onboarding-link in kopbalk en op het startscherm */
+.kopbalk { position: relative; }
+.kopbalk__nav { position: absolute; top: .75rem; right: max(1rem, calc((100% - var(--breedte-breed)) / 2)); margin: 0; font-size: 1rem; }
+.kopbalk__nav a { color: #fff; text-decoration: underline; }
+.knoppenrij__extra { flex-basis: 100%; margin: .5rem 0 0; }
+.onb-standaard { margin: 0 0 var(--r3); padding-bottom: var(--r2); border-bottom: 1px solid #e5e5e5; }
+@media (max-width: 40rem) { .kopbalk__nav { position: static; margin-top: .25rem; } }
+
+/* V15 B: indeling en resultaat */
+.verplaatst-tekst { display: block; margin-top: .125rem; color: #d52b1e; font-weight: normal; font-size: .9375rem; }
+.melding--opvallend { border: 3px solid #39870c; background: #fff; color: #000; }
+.overzicht__bewerk { grid-column: 1 / -1; margin: .5rem 0 0; padding: .75rem 1rem; background: #f3f3f3; }
+.overzicht__bewerk .veld { margin-bottom: .5rem; }
+.overzicht__bewerk .keuze { max-width: 100%; }
+.weggevallen__lijst > li { padding: .5rem 0; border-bottom: 1px solid #cfcfcf; background: transparent; color: inherit; }
+.weggevallen__lijst > li:last-child { border-bottom: 0; }
+.weggevallen__lijst p { margin: .25rem 0; }
+.eis--voorstel .eis__kop { font-size: 1rem; }
+.documentaftekenen { margin: 0 0 1.5rem; }
+.eisen__lijst { overflow-anchor: none; }
