@@ -21,6 +21,7 @@
       zelf: { niveau: '', scope: '', omvang: 'klein' },
       aanlevering: '',
       gekozenItems: [],
+      invoer: { wijze: '', tekst: '', waarden: {}, omgezet: false, bron: '' },
       bestand: null,
       kolommen: [],
       gegevensBevestigd: false,

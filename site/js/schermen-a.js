@@ -138,6 +138,27 @@
     return bladen;
   }
 
+  // Invoer zonder database: antwoorden op vragen of een omgezette beschrijving (state.invoer).
+  function invoerVan(state) {
+    var i = state.invoer;
+    if (!i || typeof i !== 'object' || Array.isArray(i)) i = state.invoer = {};
+    if (typeof i.wijze !== 'string') i.wijze = '';
+    if (typeof i.tekst !== 'string') i.tekst = '';
+    if (!i.waarden || typeof i.waarden !== 'object' || Array.isArray(i.waarden)) i.waarden = {};
+    if (typeof i.omgezet !== 'boolean') i.omgezet = false;
+    if (typeof i.bron !== 'string') i.bron = '';
+    return i;
+  }
+  function wijzeVan(state) {
+    var w = invoerVan(state).wijze;
+    if (w) return w;
+    return (state.bron || state.aanlevering || (state.kolommen || []).length) ? 'bestand' : '';
+  }
+  function invoerActief(state) {
+    var w = wijzeVan(state);
+    return w === 'vragen' || (w === 'woorden' && state.invoer.omgezet);
+  }
+
   function bouwKolommen(state) {
     var oud = {};
     (state.kolommen || []).forEach(function (k) { oud[k.blad + '\u0001' + k.naam] = k; });
@@ -147,7 +168,9 @@
     var org = aankoopVan(state).organisatie;
     var bekend = {};
     soorten().forEach(function (s) { bekend[s.id] = true; });
-    if (ind) {
+    if (invoerActief(state) && CS.tenderinvoer) {
+      nieuw = CS.tenderinvoer.naarKolommen(aankoopVan(state).tender, state.invoer.waarden);
+    } else if (ind) {
       if (state.bestand && state.bestand.bladen && ind.kolommenUitBestand) {
         nieuw = nieuw.concat(ind.kolommenUitBestand(state.bestand) || []);
       }
@@ -164,7 +187,7 @@
       var c = {};
       for (var p in k) if (Object.prototype.hasOwnProperty.call(k, p)) c[p] = k[p];
       c.id = 'k' + (i + 1);
-      var eerder = CS.geheugen && org ? CS.geheugen.voorstel(org, c.naam) : null;
+      var eerder = CS.geheugen && org && c.blad !== 'Uw antwoorden' ? CS.geheugen.voorstel(org, c.naam) : null;
       if (eerder && bekend[eerder]) {
         c.voorstelSoort = eerder; c.soort = eerder; c.reden = 'Eerder zo ingedeeld door uw organisatie.';
       }
@@ -957,7 +980,68 @@
       (modus === 'bestand' ? 'Liever plakken?' : 'Liever een bestand?') + '</button></p>';
   }
 
+  var WIJZEN = [['vragen', 'Vragen beantwoorden'], ['woorden', 'In eigen woorden beschrijven'], ['bestand', 'Bestand of database']];
+
+  function wijzeHtml(w) {
+    return '<fieldset class="keuzegroep"><legend class="keuzegroep__legenda">Hoe wilt u het aanleveren?</legend>' +
+      WIJZEN.map(function (x) {
+        return '<label class="vinkje"><input type="radio" name="invoer-wijze" id="invoer-wijze-' + x[0] + '" value="' + x[0] + '"' +
+          (w === x[0] ? ' checked' : '') + '><span>' + esc(x[1]) + '</span></label>';
+      }).join('') + '</fieldset>';
+  }
+
+  // Het formulier zonder waarden: die zet vulFormulier er via de DOM in.
+  function formulierHtml(state) {
+    var inv = invoerVan(state), ti = CS.tenderinvoer;
+    if (!ti) return '';
+    return ti.velden(aankoopVan(state).tender).filter(function (v) { return ti.zichtbaar(v, inv.waarden); }).map(function (v) {
+      var id = 'invoer-' + esc(v.id), at = ' id="' + id + '" data-veld="' + esc(v.id) + '"';
+      if (v.type === 'janee') {
+        return '<div class="veld"><label class="vinkje"><input type="checkbox"' + at + '><span>' + esc(v.label) + '</span></label></div>';
+      }
+      var l = '<div class="veld"><label class="veld__label" for="' + id + '">' + esc(v.label) + '</label>';
+      if (v.type === 'keuze') {
+        return l + '<select class="keuze"' + at + '><option value="">Kies</option>' +
+          (v.opties || []).map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('') + '</select></div>';
+      }
+      if (v.type === 'getal') return l + '<input class="invoer invoer--kort" type="number" min="0" step="1"' + at + '></div>';
+      return l + '<input class="invoer" type="text" maxlength="300"' + at + '></div>';
+    }).join('');
+  }
+
+  function vulFormulier(el, state) {
+    var w = invoerVan(state).waarden;
+    [].slice.call(el.querySelectorAll('[data-veld]')).forEach(function (f) {
+      var x = w[f.getAttribute('data-veld')];
+      if (f.type === 'checkbox') f.checked = x === true;
+      else if (typeof x === 'string' || typeof x === 'number') f.value = String(x);
+    });
+  }
+
+  function invoerHtml(state, w) {
+    var inv = invoerVan(state), h = '';
+    if (w === 'woorden') {
+      h += '<div class="veld"><label class="veld__label" for="invoer-tekst">In eigen woorden beschrijven</label>' +
+        '<textarea class="invoer plak__vak" id="invoer-tekst" rows="5" maxlength="4000"></textarea></div>' +
+        '<p><button type="button" class="knop knop--secundair" id="invoer-zet-om" data-actie="zet-om">Zet om</button></p>';
+    }
+    if (w === 'vragen' || inv.omgezet) {
+      if (w === 'woorden') {
+        h += '<p class="toelichting" id="invoer-uitleg">' + (inv.bron === 'taalmodel' ? 'Een taalmodel heeft uw tekst omgezet naar deze antwoorden.' : 'Uw tekst is omgezet naar deze antwoorden.') +
+          ' Controleer ze. De vaste regels bepalen daarna het niveau.</p>';
+      }
+      h += '<div id="invoer-formulier">' + formulierHtml(state) + '</div>';
+    }
+    return h;
+  }
+
   function aanleverenRender(state) {
+    var w = wijzeVan(state);
+    if (w === 'bestand') return wijzeHtml(w) + aanleverenBestandRender(state);
+    return wijzeHtml(w) + invoerHtml(state, w);
+  }
+
+  function aanleverenBestandRender(state) {
     var bron = bronVan(state);
     var select = '<div class="veld"><label class="verborgen" for="aanleveren-bron-keuze">Waar staan uw gegevens?</label>' +
       '<select class="keuze" id="aanleveren-bron-keuze" name="aanleveren-bron"><option value="">Kies</option>' +
@@ -997,6 +1081,33 @@
 
   function aanleverenKoppel(el, state, app) {
     function q(sel) { return el.querySelector(sel); }
+    var inv = invoerVan(state);
+    var tekstVak = q('#invoer-tekst');
+    if (tekstVak) tekstVak.value = inv.tekst;
+    vulFormulier(el, state);
+
+    function veldWijzig(t) {
+      var id = t.getAttribute('data-veld'), ti = CS.tenderinvoer, v = null;
+      ti.velden(aankoopVan(state).tender).forEach(function (x) { if (x.id === id) v = x; });
+      if (!v) return;
+      if (v.type === 'janee') inv.waarden[id] = !!t.checked;
+      else if (v.type === 'getal') { var n = parseInt(t.value, 10); if (isFinite(n) && n >= 0) inv.waarden[id] = n; else delete inv.waarden[id]; }
+      else if (t.value) inv.waarden[id] = t.value;
+      else delete inv.waarden[id];
+      bouwKolommen(state); bewaar(app);
+    }
+    function zetOm() {
+      var knop = q('#invoer-zet-om');
+      if (!CS.vertaler || (knop && knop.disabled)) return;
+      var tekst = (q('#invoer-tekst') || {}).value || inv.tekst;
+      if (!String(tekst).trim()) return;
+      if (knop) knop.disabled = true;
+      var velden = CS.tenderinvoer.velden(aankoopVan(state).tender);
+      CS.vertaler.vertaal(tekst, velden).then(function (r) {
+        inv.waarden = r.waarden || {}; inv.omgezet = true; inv.bron = r.bron || '';
+        bouwKolommen(state); bewaar(app); herteken(app);
+      }, function () { if (knop) knop.disabled = false; });
+    }
 
     function vulStatus() {
       var c = q('#aanleveren-bestandsstatus');
@@ -1078,7 +1189,16 @@
     el.addEventListener('change', function (e) {
       var t = e.target;
       if (!t) return;
-      if (t.name === 'aanleveren-bron') {
+      if (t.name === 'invoer-wijze') {
+        inv.wijze = t.value; ui.modus = '';
+        bouwKolommen(state); bewaar(app); herteken(app);
+      } else if (t.getAttribute && t.getAttribute('data-veld') && el.querySelector('#invoer-formulier')) {
+        veldWijzig(t);
+        if (t.type === 'checkbox') {
+          var fm = q('#invoer-formulier');
+          if (fm) { fm.innerHTML = formulierHtml(state); vulFormulier(fm, state); }
+        }
+      } else if (t.name === 'aanleveren-bron') {
         ui.modus = '';
         if (!t.value) return;
         state.bron = t.value;
@@ -1099,7 +1219,11 @@
     el.addEventListener('input', function (e) {
       var t = e.target;
       if (!t) return;
-      if (t.id === 'catalogus-zoek') {
+      if (t.id === 'invoer-tekst') {
+        inv.tekst = t.value; bewaar(app);
+      } else if (t.getAttribute && t.getAttribute('data-veld') && t.type !== 'checkbox' && el.querySelector('#invoer-formulier')) {
+        veldWijzig(t);
+      } else if (t.id === 'catalogus-zoek') {
         ui.zoek = t.value;
         var r = q('#catalogus-resultaat');
         if (r) r.innerHTML = resultaatHtml(state);
@@ -1121,7 +1245,9 @@
       var b = e.target.closest ? e.target.closest('button') : null;
       if (!b) return;
       var actie = b.getAttribute('data-actie');
-      if (actie === 'catalogus-open') {
+      if (actie === 'zet-om') {
+        zetOm();
+      } else if (actie === 'catalogus-open') {
         if (!bronVan(state)) { state.bron = 'zelf'; state.aanlevering = 'kiezen'; ui.modus = ''; } else { ui.modus = 'catalogus'; }
         bewaar(app); herteken(app);
       } else if (actie === 'catalogus-dicht') {
@@ -1218,6 +1344,10 @@
     koppel: aanleverenKoppel,
     valideer: function (state) {
       if ((state.kolommen || []).length > 0) return [];
+      var w = wijzeVan(state);
+      if (w === 'vragen') return [{ veldId: 'invoer-wat', tekst: 'Kies minstens één gegeven.' }];
+      if (w === 'woorden') return [{ veldId: 'invoer-tekst', tekst: 'Kies minstens één gegeven.' }];
+      if (!w) return [{ veldId: 'invoer-wijze-vragen', tekst: 'Kies waar uw gegevens staan.' }];
       var b = bronVan(state);
       if (!b) return [{ veldId: 'aanleveren-bron-keuze', tekst: 'Kies waar uw gegevens staan.' }];
       if (ui.modus === 'catalogus') return [{ veldId: 'catalogus-zoek', tekst: 'Kies minstens één gegeven.' }];

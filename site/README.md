@@ -7,6 +7,7 @@ Een ambtenaar kiest de tender, levert alleen kolomkoppen aan en krijgt per SEAL-
 Open `dist/index.html` in een browser (één bestand, werkt zonder internet), of `index.html` in deze map.
 
 ## Uitgangspunten
+- Vrije tekst kan door een taalmodel worden omgezet naar ingevulde vragen (`js/vertaler.js`); de gebruiker controleert die en het taalmodel beslist niets. Zonder taalmodel werkt een terugval op trefwoorden.
 - Beslismodel met uitgeschreven regels (`js/regels.js`, `js/indeling.js`, `js/combinatieregels.js`). Geen taalmodel beslist over niveau, classificatie of selectie.
 - Van aangeleverde bestanden worden alleen de kolomkoppen gelezen, in de browser.
 - Elke eis heeft een bron en een motivering; elke weggevallen eis heeft een reden.
