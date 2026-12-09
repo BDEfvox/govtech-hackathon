@@ -968,4 +968,4 @@ export function wijzigProfiel(meetbaar, doel, niveau, reden, door, nu = () => ne
 export { normaliseerWaarde, waardeInTekst };
 export { invulling };
 export { maakMeetbaarPve, meetbaarPve, variabelen } from './meetbaar-pve.js';
-export { voegMetisToe, voegClausuleMetisToe, kanBeslissen, redenGeenMetis } from './meetbaar-metis.js';
+export { voegMetisToe, voegClausuleMetisToe, voegAfvallerMetisToe, kanBeslissen, redenGeenMetis } from './meetbaar-metis.js';

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import '../../site/js/selectieregels.js';
 import '../../site/js/selectie.js';
-import { maakApi, MAX_CLAUSULES_PER_VERZOEK } from '../src/api.js';
+import { maakApi, MAX_METIS_PER_VERZOEK } from '../src/api.js';
 import * as bronnen from '../src/bronnen.js';
 import { maakMockProvider, maakGreenPT, AiFout } from '../src/ai/provider.js';
 import { maakMeetbaar, maakSessieCorpus, selectieUitIds, MeetbaarFout } from '../src/meetbaar.js';
@@ -375,13 +375,14 @@ function telMock() {
   return { telling, provider: { ...mock, async beslis(v) { telling.beslis++; return mock.beslis(v); } } };
 }
 
-test('metis-clausules: twee aanroepen voor 46 clausules, daarna niets meer, en opnieuw begint over', async () => {
-  assert.equal(MAX_CLAUSULES_PER_VERZOEK, 40);
+test('metis-clausules: drie aanroepen voor 46 clausules en 42 afvallers, daarna niets meer, en opnieuw begint over', async () => {
+  assert.equal(MAX_METIS_PER_VERZOEK, 40);
   let tik = 0;
   const { provider, telling } = telMock();
   const { vraag, deps } = maakTestApi({ provider, nu: () => new Date(Date.UTC(2026, 11, 10, 9, 0, 0, tik++)) });
   const { data: m } = await vraag('POST', '/api/meetbaar', aanvraag());
   assert.equal(m.metisClausules, undefined, 'het aanmaken doet de clausuleronde niet');
+  assert.equal(m.metisAfvallers, undefined, 'en de afvallerronde ook niet');
   const pad = `/api/meetbaar/${m.id}/metis-clausules`;
 
   telling.beslis = 0;
@@ -389,30 +390,46 @@ test('metis-clausules: twee aanroepen voor 46 clausules, daarna niets meer, en o
   assert.equal(een.status, 200, een.body);
   assert.equal(telling.beslis, 40);
   assert.deepEqual(een.data.metisClausules.voortgang, { gedaan: 40, totaal: 46, klaar: false });
+  assert.deepEqual(een.data.metisAfvallers.voortgang, { gedaan: 0, totaal: 42, klaar: false });
+  assert.deepEqual(een.data.metisVoortgang, { gedaan: 40, totaal: 88, klaar: false });
   const twee = await vraag('POST', pad, {});
-  assert.equal(telling.beslis, 46);
+  assert.equal(telling.beslis, 80, 'de laatste 6 clausules en 34 afvallers');
   assert.deepEqual(twee.data.metisClausules.voortgang, { gedaan: 46, totaal: 46, klaar: true });
-  assert.equal(twee.data.metisClausules.aanroepen, 46);
-  assert.ok(twee.data.clausules.every((c) => c.signalen.bron === 'mock'));
-  assert.deepEqual(twee.data.metis, m.metis, 'de ronde per waarde blijft staan');
-  assert.deepEqual((await vraag('GET', `/api/meetbaar/${m.id}`)).data, twee.data, 'het resultaat is bewaard');
+  assert.deepEqual(twee.data.metisVoortgang, { gedaan: 80, totaal: 88, klaar: false });
+  const drie = await vraag('POST', pad);
+  assert.equal(telling.beslis, 88);
+  assert.deepEqual(drie.data.metisVoortgang, { gedaan: 88, totaal: 88, klaar: true });
+  assert.equal(drie.data.metisClausules.aanroepen, 46);
+  assert.equal(drie.data.metisAfvallers.aanroepen, 42);
+  assert.equal(drie.data.metisAfvallers.overgeslagen, 31);
+  assert.ok(drie.data.clausules.every((c) => c.signalen.bron === 'mock'));
+  assert.ok(drie.data.selectie.afvallers.every((a) => a.signalen.bron === (a.regel === 'R-NIVEAU' ? 'niet-gedraaid' : 'mock')));
+  assert.deepEqual(drie.data.metis, m.metis, 'de ronde per waarde blijft staan');
+  assert.deepEqual((await vraag('GET', `/api/meetbaar/${m.id}`)).data, drie.data, 'het resultaat is bewaard');
 
-  const drie = await vraag('POST', pad, { opnieuw: false });
-  assert.equal(drie.status, 200);
-  assert.equal(telling.beslis, 46);
-  assert.deepEqual(drie.data, twee.data, 'ook de tijd van bijwerken verandert niet');
-  assert.equal(deps.opslag.rijen.get(m.id).bijgewerkt, twee.data.bijgewerkt);
+  const vier = await vraag('POST', pad, { opnieuw: false });
+  assert.equal(vier.status, 200);
+  assert.equal(telling.beslis, 88);
+  assert.deepEqual(vier.data, drie.data, 'ook de tijd van bijwerken verandert niet');
+  assert.equal(deps.opslag.rijen.get(m.id).bijgewerkt, drie.data.bijgewerkt);
 
   const opnieuw = await vraag('POST', pad, { opnieuw: true });
-  assert.equal(telling.beslis, 86);
+  assert.equal(telling.beslis, 128);
   assert.deepEqual(opnieuw.data.metisClausules.voortgang, { gedaan: 40, totaal: 46, klaar: false });
   assert.equal(opnieuw.data.metisClausules.aanroepen, 40);
   assert.equal(opnieuw.data.log.filter((s) => s.actie === 'clausule').length, 40);
-  const vier = await vraag('POST', pad);
-  assert.equal(vier.data.metisClausules.voortgang.klaar, true);
+  assert.deepEqual(opnieuw.data.metisVoortgang, { gedaan: 40, totaal: 88, klaar: false });
+  assert.equal(opnieuw.data.metisAfvallers.aanroepen, 0, 'de oude uitkomsten van de afvallers zijn ook weg');
+  assert.ok(opnieuw.data.selectie.afvallers.every((a) => !a.metis));
+  assert.equal(opnieuw.data.log.filter((s) => s.actie === 'afvaller').length, 0);
+  await vraag('POST', pad);
+  const klaar = await vraag('POST', pad);
+  assert.equal(klaar.data.metisVoortgang.klaar, true);
+  assert.equal(telling.beslis, 176);
 
   const pve = (await vraag('GET', `/api/meetbaar/${m.id}/pve`)).data;
   assert.ok(pve.clausules.every((c) => typeof c.metis.maas === 'number' && Array.isArray(c.metisVlaggen)));
+  assert.equal(pve.afvallers.filter((a) => typeof a.metis?.relevant === 'number' && Array.isArray(a.vlaggen)).length, 42);
 });
 
 test('metis-clausules: onbekend id, ongeldige body en zonder provider', async () => {

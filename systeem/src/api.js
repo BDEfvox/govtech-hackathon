@@ -8,13 +8,13 @@ import { individueleEisen, pve } from './pve.js';
 import { bouwBoom } from './boom.js';
 import * as bronnen from './bronnen.js';
 import { controleer } from './wet.js';
-import { maakMeetbaar, selectieUitIds, beoordeelVoorstel, wijzigProfiel, voegMetisToe, voegClausuleMetisToe, kanBeslissen, redenGeenMetis } from './meetbaar.js';
+import { maakMeetbaar, selectieUitIds, beoordeelVoorstel, wijzigProfiel, voegMetisToe, voegClausuleMetisToe, voegAfvallerMetisToe, kanBeslissen, redenGeenMetis } from './meetbaar.js';
 import { meetbaarPve, MOCK_UITLEG } from './meetbaar-pve.js';
 import { valideerAanvraag, valideerOordeel, valideerProfiel, valideerMetisClausules } from './meetbaar-invoer.js';
 
 export const VERSIE = '0.1.0';
-// Eén Metis-aanroep per clausule; het gratis Workers-plan staat hoogstens 50 subrequests per verzoek toe.
-export const MAX_CLAUSULES_PER_VERZOEK = 40;
+// Eén Metis-aanroep per clausule of afvaller; het gratis Workers-plan staat hoogstens 50 subrequests per verzoek toe.
+export const MAX_METIS_PER_VERZOEK = 40;
 
 const LEVERINGSMODELLEN = ['saas', 'paas', 'iaas', 'on-premise', 'hosting', 'maatwerk'];
 const BESTUURSLAGEN = ['gemeente', 'provincie', 'waterschap', 'rijk'];
@@ -147,15 +147,23 @@ export function maakApi(deps) {
     return json(201, uit);
   }
 
-  /** Eén stuk van de Metis-ronde per clausule; de aanroeper herhaalt tot `metisClausules.voortgang.klaar`. */
+  /** Eén stuk van de Metis-controle: eerst de gekozen clausules, dan de afvallers, samen hoogstens
+   *  MAX_METIS_PER_VERZOEK aanroepen. De aanroeper herhaalt tot `metisVoortgang.klaar`. */
   async function metisClausules(meetbaar, body) {
     const { opnieuw } = valideerMetisClausules(body);
-    if (!opnieuw && meetbaar.metisClausules?.voortgang?.klaar) return meetbaar;
+    if (!opnieuw && meetbaar.metisClausules?.voortgang?.klaar && meetbaar.metisAfvallers?.voortgang?.klaar) return meetbaar;
     const { provider } = deps;
     if (!kanBeslissen(provider)) {
       throw new ApiFout(503, 'geen_provider', `De clausules aan Metis voorleggen kan nu niet. ${redenGeenMetis(provider)} Er is niets gewijzigd.`);
     }
-    return (await voegClausuleMetisToe(meetbaar, { provider, nu, max: MAX_CLAUSULES_PER_VERZOEK, opnieuw })).meetbaar;
+    const eerder = opnieuw ? 0 : meetbaar.clausules.filter((c) => c.signalen).length;
+    const gekozen = await voegClausuleMetisToe(meetbaar, { provider, nu, max: MAX_METIS_PER_VERZOEK, opnieuw });
+    // ook zonder budget aanroepen: met `opnieuw` moeten de oude uitkomsten van de afvallers nu weg
+    const max = MAX_METIS_PER_VERZOEK - (gekozen.voortgang.gedaan - eerder);
+    const afvallers = await voegAfvallerMetisToe(gekozen.meetbaar, { provider, bibliotheek: deps.clausules, nu, max, opnieuw });
+    const gedaan = gekozen.voortgang.gedaan + afvallers.voortgang.gedaan;
+    const totaal = gekozen.voortgang.totaal + afvallers.voortgang.totaal;
+    return { ...afvallers.meetbaar, metisVoortgang: { gedaan, totaal, klaar: gedaan === totaal } };
   }
 
   function vindSuggestie(analyse, sid) {

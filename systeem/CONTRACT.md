@@ -36,7 +36,7 @@ Een verzoek is hoogstens 1.000.000 bytes (413 `te_groot`).
 | POST | `/api/meetbaar` | Maakt de gekozen clausules meetbaar, bewaart het resultaat en geeft het terug (201) met een `id` (`mb_…`). Body: zie "Aanvraag" |
 | GET | `/api/meetbaar/:id` | Het huidige resultaat |
 | POST | `/api/meetbaar/:id/voorstellen/:voorstelId/oordeel` | Body `{ "oordeel": "akkoord" \| "andere-waarde" \| "afgewezen", "waarde"?: "…", "alternatief"?: 0, "reden"?: "…", "door": "naam" }`. `alternatief` is de index in `voorstel.alternatieven`; alleen bij `andere-waarde`, in plaats van `waarde`. Geeft het bijgewerkte resultaat |
-| POST | `/api/meetbaar/:id/metis-clausules` | Metis-ronde per clausule, hoogstens 40 per verzoek. Body (mag ontbreken) `{ "opnieuw"?: boolean }`. Geeft het bijgewerkte resultaat; herhaal tot `metisClausules.voortgang.klaar` |
+| POST | `/api/meetbaar/:id/metis-clausules` | Metis-controle van de gekozen clausules en daarna van de afvallers, samen hoogstens 40 aanroepen per verzoek. Body (mag ontbreken) `{ "opnieuw"?: boolean }`. Geeft het bijgewerkte resultaat; herhaal tot `metisVoortgang.klaar` |
 | POST | `/api/meetbaar/:id/profiel` | Body `{ "doel": "SOV-3", "niveau": 4, "reden": "…", "door": "naam" }`. Geeft het bijgewerkte resultaat. De selectie wordt niet opnieuw gedraaid |
 | GET | `/api/meetbaar/:id/pve?formaat=json\|csv\|md` | PvE als download (standaard `json`) |
 
@@ -315,12 +315,14 @@ Ontwerp: `ONTWERP-MEETBAAR.md`. De code is de bron van de waarheid. Kern: `src/m
 Metis-kansen: `src/meetbaar-metis.js`, getallen en eenheden: `src/getallen.js`, PvE: `src/meetbaar-pve.js`. Alles is portable en draait ook in de browser op een
 opname. De API-eindpunten (zie "Eindpunten") draaien dezelfde functies en bewaren het object hieronder.
 
-Proef en opname: `node scripts/meetbaar-proef.mjs --casus zaaksysteem-saas [--mock] [--uit <pad>] [--alleen-metis]`.
-Een volledige proef draait chat en daarna Metis, per waarde en per clausule. `--alleen-metis` leest de bestaande opname
-op het uitvoerpad en schrijft die terug met beide Metis-rondes; de chataanroepen worden niet herhaald. De opname is
-`{ versie: 'proeflab-meetbaar-1', gemaakt, mock, mockFouten?, casusId, meetbaar: Meetbaar, spoor: { systeem, aanroepen: [{ voorstelId, gebruiker, antwoord, afgekapt?, fout? }], passages: { <passageId>: { id, bronId, titel, plaats, tekst } }, metis: [{ voorstelId, volgorde, state, vragen, antwoorden, fout? }], metisClausules: [{ clausuleId, state, vragen, antwoorden, fout? }] } }`.
+Proef en opname: `node scripts/meetbaar-proef.mjs --casus zaaksysteem-saas [--mock] [--uit <pad>] [--alleen-metis | --alleen-metis-afvallers]`.
+Een volledige proef draait chat en daarna Metis, per waarde, per clausule en per afvaller. `--alleen-metis` leest de bestaande opname
+op het uitvoerpad en schrijft die terug met de drie Metis-rondes; de chataanroepen worden niet herhaald.
+`--alleen-metis-afvallers` draait alleen de ronde per afvaller en laat de andere twee staan. De opname is
+`{ versie: 'proeflab-meetbaar-1', gemaakt, mock, mockFouten?, casusId, meetbaar: Meetbaar, spoor: { systeem, aanroepen: [{ voorstelId, gebruiker, antwoord, afgekapt?, fout? }], passages: { <passageId>: { id, bronId, titel, plaats, tekst } }, metis: [{ voorstelId, volgorde, state, vragen, antwoorden, fout? }], metisClausules: [{ clausuleId, state, vragen, antwoorden, fout? }], metisAfvallers: [{ afvallerId, state, vragen, antwoorden, fout? }] } }`.
 `volgorde` is `regelvolgorde` of `omgekeerd`; `antwoorden` bevat `{ id, kans }` of is `null` bij een fout.
-Bij `--alleen-metis` komt ook `metisToegevoegd` (tijdstip) op de opname. Dit spoor wordt niet door de API opgeslagen.
+Bij `--alleen-metis` komt ook `metisToegevoegd` (tijdstip) op de opname, bij `--alleen-metis-afvallers`
+`metisAfvallersToegevoegd`. Dit spoor wordt niet door de API opgeslagen.
 
 ### Aanvraag (`POST /api/meetbaar`)
 
@@ -582,7 +584,8 @@ Een tweede, losse ronde: `voegClausuleMetisToe(meetbaar, { provider, nu?, max?, 
 Eén Metis-aanroep per gekozen clausule met vier `noul`-vragen (`toetsbaar`, `maas`, `uitsluiting`, `relevant`), hoogstens
 4 tegelijk. De state is precies `{ opdracht: { naam, tendersoort, sealNiveau }, clausule: { titel, soortRegel, bewijs,
 moment, tekst: ["1. …"] } }`; `sealNiveau` is het getal 0–4. Op elke open plek staat `plek.waarde`, anders
-`[nog in te vullen: <label>]`; `{{opdrachtgever}}` is `casus.organisatie`. Andere variabelen blijven staan.
+`[nog in te vullen: <label>]`. De variabelen zijn die van het PvE (`{{opdrachtgever}}`, `{{aankoop}}`, `{{niveau}}`,
+`{{niveaunaam}}`); een onbekende wordt `[nog in te vullen: <naam>]`.
 
 | Veld | Vorm en betekenis |
 |---|---|
@@ -603,12 +606,40 @@ model }`, in de volgorde van `clausules`. Een clausule met een uitkomst, ook `ni
 gevraagd; `opnieuw: true` wist eerst alle uitkomsten, tellers en logstappen van deze ronde (niet die per waarde). Zonder
 geschikte provider is `metisClausules.beschikbaar: false` met `reden`, en verandert er verder niets.
 
-**Eindpunt.** `POST /api/meetbaar/:id/metis-clausules` verwerkt hoogstens 40 clausules per verzoek en bewaart het
-resultaat. Is de ronde klaar, dan doet een volgende aanroep niets (ook `bijgewerkt` blijft gelijk). Stuur `opnieuw: true`
-alleen in de eerste aanroep van een nieuwe ronde. Fouten: 404 `onbekend_meetbaar`, 400 bij een ongeldige body, 503
-`geen_provider` zonder geschikte provider. Mislukte Metis-aanroepen geven wel 200: kijk naar `metisClausules.fouten`.
-De provider herhaalt HTTP 429 en 5xx eenmaal; die extra HTTP-verzoeken tellen niet in `aanroepen`, dus 40 clausules
-bewaken de grens van 50 subrequests niet hard.
+### Metis per afvaller
+
+Een derde, losse ronde: `voegAfvallerMetisToe(meetbaar, { provider, bibliotheek, nu?, max?, spoor?, opnieuw? })` →
+`{ meetbaar, spoor, voortgang }`. `bibliotheek` is `data/clausules.json` (`{ clausules }`); zonder gooit de functie.
+Voor elke clausule in `selectie.afvallers` die door `R-TENDER`, `R-OMVANG`, `R-SCOPE`, `R-DATASOORT` of `R-VOORWAARDE`
+afviel, stelt Metis alleen de vraag `relevant` (zelfde tekst en criteria als hierboven), hoogstens 4 tegelijk. De state
+is precies `{ opdracht: { naam, tendersoort, sealNiveau }, clausule: { titel, tekst: ["1. …"] } }`, met titel en tekst
+uit de bibliotheek.
+
+Overgeslagen, zonder aanroep en met `signalen.bron: 'niet-gedraaid'` en een reden: `R-NIVEAU` ("Afgevallen op niveau
+(R-NIVEAU): relevantie zegt hier niets."), een andere of ontbrekende regel, en een id dat niet in de bibliotheek staat.
+
+| Veld | Vorm en betekenis |
+|---|---|
+| `selectie.afvallers[].metis` | `{ relevant }`: kans op ja, 0–1, drie decimalen. Ontbreekt zonder uitkomst. |
+| `selectie.afvallers[].signalen` | `{ bron: 'metis' \| 'mock' \| 'niet-gedraaid', model, vlaggen: [{ code, kans, uitleg }], reden? }`. Ontbreekt zolang de afvaller niet aan de beurt is geweest. |
+| `metisAfvallers` | `{ versie, model, beschikbaar, reden?, vraag, criteria, drempel, regelsMetMetis, aanroepen, invoerTokens, energieWh, co2Gram, fouten, gesignaleerd, gevlagd, overgeslagen, voortgang, perAanroep }`. `voortgang.totaal` telt alleen de afvallers die een aanroep krijgen. Telt nooit op bij `ai`, `metis` of `metisClausules`. |
+| `metisAfvallers.perAanroep[]` | `{ afvallerId, ms, tokens, energieWh, co2Gram }`; bij een fout `{ afvallerId, ms, fout }`. |
+
+Eén vlag: `mogelijk-gemist` bij `relevant` 0,6 of hoger (`DREMPEL_GEMIST`). De selectie verandert niet. Het log krijgt
+alleen per afvaller met een kans een stap `{ wie: 'metis', actie: 'afvaller', onderwerp: <id>, uitkomst, model }`; een
+mislukte aanroep staat in `signalen` en `perAanroep`. Ze telt wel als gedaan. `opnieuw: true` wist alleen de velden en
+logstappen van deze ronde. Zonder geschikte provider is `metisAfvallers.beschikbaar: false` met `reden`.
+
+### Eindpunt voor de Metis-controle
+
+`POST /api/meetbaar/:id/metis-clausules` doet eerst de gekozen clausules en daarna de afvallers, samen hoogstens 40
+aanroepen per verzoek, en bewaart het resultaat. Het zet `metisVoortgang: { gedaan, totaal, klaar }`, de som van
+`metisClausules.voortgang` en `metisAfvallers.voortgang` (in de demo 88: 46 en 42, drie aanroepen). Is alles klaar, dan
+doet een volgende aanroep niets (ook `bijgewerkt` blijft gelijk). Stuur `opnieuw: true` alleen in de eerste aanroep van
+een nieuwe controle; dat wist de uitkomsten van beide rondes. Fouten: 404 `onbekend_meetbaar`, 400 bij een ongeldige
+body, 503 `geen_provider` zonder geschikte provider. Mislukte Metis-aanroepen geven wel 200: kijk naar
+`metisClausules.fouten` en `metisAfvallers.fouten`. De provider herhaalt HTTP 429 en 5xx eenmaal; die extra
+HTTP-verzoeken tellen niet in `aanroepen`, dus 40 aanroepen bewaken de grens van 50 subrequests niet hard.
 
 ### Dekking
 
@@ -640,7 +671,7 @@ drempel) is daarom "niet gedekt", met toelichting.
   kans van die waarde, of `null` als die ontbreekt. Bij een eigen waarde of afwijzing ontbreekt `metisKans`.
 - `wijzigProfiel(meetbaar, doel, niveau, reden, door, nu?)` (en het pure `pasProfielAan(profiel, …)`): alleen met reden,
   niveau 0–4, nooit onder `ondergrens`. Logt ook "niet-gedraaid: Octavians selectie is niet opnieuw gedraaid".
-- `maakMeetbaarPve(meetbaar)` → `{ meta, clausules: [{ nr: 'C-01', id, titel, hoofdstuk, soortRegel, sov, vorm, bewijs, moment, tekst: [definitieve leden], plekken: [{ nr, lid, label, soort, voorstelId, tekst, ingevuld, wie, label, herkomst, bron, zekerheid, metisKans? }], bronnen: [{ bronId, titel, plaats, citaat, voorstelId }], bronClausule, metis?, metisVlaggen? }], dekking, vaag, disclaimer }`.
+- `maakMeetbaarPve(meetbaar)` → `{ meta, clausules: [{ nr: 'C-01', id, titel, hoofdstuk, soortRegel, sov, vorm, bewijs, moment, tekst: [definitieve leden], plekken: [{ nr, lid, label, soort, voorstelId, tekst, ingevuld, wie, label, herkomst, bron, zekerheid, metisKans? }], bronnen: [{ bronId, titel, plaats, citaat, voorstelId }], bronClausule, metis?, metisVlaggen? }], afvallers: [{ id, titel, regel, groep, reden, metis?, vlaggen? }], dekking, vaag, disclaimer }`.
   In de tekst: een goedgekeurde of aangepaste waarde; "[voorstel: X, nog niet beoordeeld]"; anders "[in te vullen door
   inkoper | inschrijver | ambtenaar: label]" of "[beleidskeuze, in te vullen door inkoper: label]". Variabelen
   (`{{opdrachtgever}}`, `{{aankoop}}`, `{{niveau}}`, `{{niveaunaam}}`) komen uit de casus; een onbekende blijft zichtbaar als
@@ -648,8 +679,8 @@ drempel) is daarom "niet gedekt", met toelichting.
   `clausules[].plekken[].metisKans` staat bij een passende waarde na akkoord of een gekozen alternatief, en bij een
   nog niet beoordeeld voorstel (`null` zonder kans). Bij een eigen waarde, afwijzing of een plek die open blijft omdat
   de eenheid niet past, ontbreekt het veld. `clausules[].metis` en `clausules[].metisVlaggen` staan er alleen als de
-  ronde per clausule voor die clausule kansen gaf. Markdown en CSV bevatten geen Metis-kansen of -vlaggen; die zijn voor
-  inschrijvers.
+  ronde per clausule voor die clausule kansen gaf; `afvallers[].metis` en `afvallers[].vlaggen` alleen als de ronde per
+  afvaller een kans gaf. Markdown en CSV bevatten geen afvallers, Metis-kansen of -vlaggen; die zijn voor inschrijvers.
 - `meetbaarPve(meetbaar, 'json' | 'md' | 'csv')` → `{ inhoud, mime, bestandsnaam }`. De CSV heeft per clausule één rij met
   kolommen Nr, Clausule, Hoofdstuk, Soort regel, SOV-doel, Vorm, Tekst, Nog in te vullen (wie), Bewijs, Moment van bewijs,
   Bronnen, Voldoet (ja/nee), Toelichting inschrijver.

@@ -130,6 +130,15 @@ export function maakMeetbaarPve(meetbaar) {
       voorstellen: { totaal: vs.length, open: telB('open'), akkoord: telB('akkoord'), andereWaarde: telB('andere-waarde'), afgewezen: telB('afgewezen') },
     },
     clausules,
+    // Alleen in de JSON. Zonder kans geen lege vlaggenlijst: dat zou lezen als "gecontroleerd, niets gevonden".
+    afvallers: (meetbaar.selectie?.afvallers ?? []).map((a) => ({
+      id: a.id,
+      titel: a.titel,
+      regel: a.regel,
+      groep: a.groep,
+      reden: a.reden,
+      ...(a.metis ? { metis: { ...a.metis }, vlaggen: (a.signalen?.vlaggen ?? []).map((x) => ({ ...x })) } : {}),
+    })),
     dekking: (meetbaar.dekking ?? []).map((d) => structuredClone(d)),
     vaag: (meetbaar.vaag ?? []).map((v) => ({ ...v })),
     disclaimer: DISCLAIMER,

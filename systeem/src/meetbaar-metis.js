@@ -13,8 +13,9 @@
 // Naar Metis gaan alleen de grootheid, de zinnen rond de open plek en de kandidaten (waarde, citaat, titel van de bron).
 // Nooit SVB- of ATLAS-velden.
 //
-// Een tweede, losse ronde (voegClausuleMetisToe, onderaan) stelt per gekozen clausule vier ja/nee-vragen: toetsbaar,
-// maas, uitsluiting en relevant. Ook die geeft alleen kansen en vlaggen. De twee rondes raken elkaars velden niet.
+// Een tweede, losse ronde (voegClausuleMetisToe) stelt per gekozen clausule vier ja/nee-vragen: toetsbaar, maas,
+// uitsluiting en relevant. Een derde (voegAfvallerMetisToe, onderaan) stelt voor clausules die de vaste selectie liet
+// vallen alleen de vraag relevant. Ook die geven alleen kansen en vlaggen. De drie rondes raken elkaars velden niet.
 // Portable core: geen node:-imports.
 
 import { variabelen } from './meetbaar-pve.js';
@@ -312,8 +313,8 @@ export const CLAUSULE_VLAG_REGELS = {
   'mogelijk-niet-relevant': `De kans dat de clausule bij deze opdracht hoort is lager dan ${DREMPEL_RELEVANT}.`,
 };
 
-// Twee decimalen, behalve als dat een kans net onder 0,5 als "0,50" zou tonen, naast een vlag "onder 0,5".
-const toon = (x) => (x < 0.5 && Number(x.toFixed(2)) >= 0.5 ? x.toFixed(3).replace('.', ',') : fmt(x));
+// Twee decimalen, behalve als dat een kans net onder de drempel als de drempel zelf zou tonen ("0,50" bij 0,498).
+const toon = (x, drempel = 0.5) => (x < drempel && Number(x.toFixed(2)) >= drempel ? x.toFixed(3).replace('.', ',') : fmt(x));
 
 /** De leden van een clausule als "1. …", met op elke open plek de huidige waarde of "[nog in te vullen: …]". */
 export function clausuleTekst(meetbaar, c) {
@@ -458,6 +459,162 @@ export async function voegClausuleMetisToe(meetbaar, { provider, nu = () => new 
   ronde.perVlag = Object.fromEntries(Object.keys(CLAUSULE_VLAG_REGELS).map((code) => [code, clausules.filter((c) => c.signalen?.vlaggen?.some((x) => x.code === code)).length]));
   ronde.voortgang = voortgang();
   kopie.metisClausules = ronde;
+
+  if (stappen.length) {
+    const log = kopie.log ?? (kopie.log = []);
+    let nr = log.reduce((m, x) => Math.max(m, Number(x.nr) || 0), 0);
+    for (const s of stappen) log.push({ nr: ++nr, ...s });
+  }
+  return { meetbaar: kopie, spoor: sporen, voortgang: voortgang() };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Derde ronde: hoort een afgevallen clausule toch bij deze opdracht? Eén vraag, één aanroep per afvaller.
+
+export const AFVALLER_METIS_VERSIE = 'metis-afvallers-2026-12-09.1';
+// Vlag mogelijk-gemist: deze kans of hoger. In een live-proef van 9 dec 2026 gaven gekozen clausules meestal 0,64 tot
+// 0,81; van de 42 afvallers door R-TENDER en R-OMVANG scoorden er 6 op 0,6 of hoger.
+export const DREMPEL_GEMIST = 0.6;
+// Alleen bij deze selectieregels zegt "past bij de opdracht" iets. R-NIVEAU ontbreekt bewust: dat zijn varianten van
+// een ander niveau.
+export const REGELS_MET_METIS = ['R-TENDER', 'R-OMVANG', 'R-SCOPE', 'R-DATASOORT', 'R-VOORWAARDE'];
+export const REDEN_NIVEAU = 'Afgevallen op niveau (R-NIVEAU): relevantie zegt hier niets.';
+
+// Dezelfde vraagtekst en criteria als bij de gekozen clausules.
+const AFVALLER_VRAAG = CLAUSULE_VRAGEN.find((q) => q.id === 'relevant');
+
+/** Waarom Metis deze afvaller niet krijgt, of null als hij wel aan de beurt komt. */
+function redenOverslaan(a, perId) {
+  if (a.regel === 'R-NIVEAU') return REDEN_NIVEAU;
+  if (!REGELS_MET_METIS.includes(a.regel)) return `Geen Metis-vraag bij deze afvalreden (regel ${a.regel ?? 'onbekend'}).`;
+  if (!perId.has(a.id)) return 'Niet in de clausulebibliotheek: er is geen tekst om aan Metis voor te leggen.';
+  return null;
+}
+
+/** De state en vraag voor de Metis-aanroep over één afgevallen clausule (`c` komt uit de bibliotheek). */
+export function afvallerVerzoek(meetbaar, c) {
+  const casus = meetbaar.casus ?? {};
+  const state = {
+    opdracht: { naam: casus.naam ?? null, tendersoort: casus.tendersoort ?? null, sealNiveau: casus.niveau ?? null },
+    clausule: { titel: c.titel ?? c.id, tekst: clausuleTekst(meetbaar, c) },
+  };
+  const vragen = [{ id: AFVALLER_VRAAG.id, type: 'noul', vraag: AFVALLER_VRAAG.vraag, criteria: { ...AFVALLER_VRAAG.criteria } }];
+  return { state, vragen };
+}
+
+/** De vlag volgens de vaste drempel, uit de (afgeronde) kans van één afvaller. */
+export function bepaalAfvallerVlaggen(a, relevant) {
+  if (!(relevant >= DREMPEL_GEMIST)) return [];
+  const reden = String(a.reden ?? 'geen reden opgegeven').replace(/[\s.]+$/, '');
+  return [{ code: 'mogelijk-gemist', kans: relevant, uitleg: `De regel ${a.regel} liet deze clausule weg: ${reden}. Metis acht haar wel passend bij deze opdracht (${toon(relevant, DREMPEL_GEMIST)}). De regel beslist; bespreek het als de reden niet klopt.` }];
+}
+
+/**
+ * Vraagt Metis voor afgevallen clausules of ze toch bij de opdracht horen. Puur: geeft een kopie terug.
+ * Toegevoegd: `metis` en `signalen` op `selectie.afvallers[]`, `metisAfvallers` op het Meetbaar en per afvaller met
+ * een kans een logstap. Verder verandert er niets: de selectie blijft gelijk. Een afvaller met een uitkomst (ook een
+ * mislukte) wordt niet opnieuw gevraagd, behalve met `opnieuw`; zo kan de aanroeper in stukken van `max` werken.
+ * Overgeslagen afvallers kosten geen aanroep en tellen niet in `max` of `voortgang`.
+ * @param {object} meetbaar
+ * @param {{ provider: object, bibliotheek: { clausules: object[] }, nu?: () => Date, max?: number, spoor?: boolean, opnieuw?: boolean }} deps
+ * @returns {Promise<{ meetbaar: object, spoor: object[]|null, voortgang: { gedaan: number, totaal: number, klaar: boolean } }>}
+ */
+export async function voegAfvallerMetisToe(meetbaar, { provider, bibliotheek, nu = () => new Date(), max = Infinity, spoor = false, opnieuw = false }) {
+  if (!Array.isArray(bibliotheek?.clausules)) throw new Error('De clausulebibliotheek (data/clausules.json) ontbreekt.');
+  const perId = new Map(bibliotheek.clausules.map((c) => [c.id, c]));
+  const kopie = structuredClone(meetbaar);
+  const afvallers = kopie.selectie?.afvallers ?? [];
+  const teVragen = afvallers.filter((a) => !redenOverslaan(a, perId));
+  const sporen = spoor ? [] : null;
+  const kan = kanBeslissen(provider);
+  const voortgang = () => {
+    const gedaan = teVragen.filter((a) => a.signalen).length;
+    return { gedaan, totaal: teVragen.length, klaar: gedaan === teVragen.length };
+  };
+  // zonder Metis wordt er ook niets gewist
+  if (opnieuw && kan) {
+    for (const a of afvallers) {
+      delete a.metis;
+      delete a.signalen;
+    }
+    delete kopie.metisAfvallers;
+    if (Array.isArray(kopie.log)) kopie.log = kopie.log.filter((s) => !(s.wie === 'metis' && s.actie === 'afvaller'));
+  }
+  const oud = kopie.metisAfvallers;
+  // zonder Metis blijft elke afvaller onverwerkt, zodat een latere ronde met provider haar alsnog doet
+  const taken = kan ? teVragen.filter((a) => !a.signalen).slice(0, Math.max(0, max)) : [];
+  if (kan && !taken.length && oud?.beschikbaar) return { meetbaar: kopie, spoor: sporen, voortgang: voortgang() };
+  if (kan) {
+    for (const a of afvallers) {
+      const reden = redenOverslaan(a, perId);
+      if (reden) a.signalen = { bron: 'niet-gedraaid', model: null, vlaggen: [], reden };
+    }
+  }
+
+  const ronde = {
+    versie: AFVALLER_METIS_VERSIE,
+    model: oud?.model ?? provider?.signaalModel ?? null,
+    beschikbaar: kan,
+    ...(kan ? {} : { reden: redenGeenMetis(provider) }),
+    vraag: AFVALLER_VRAAG.vraag,
+    criteria: { ...AFVALLER_VRAAG.criteria },
+    drempel: DREMPEL_GEMIST,
+    regelsMetMetis: [...REGELS_MET_METIS],
+    aanroepen: oud?.aanroepen ?? 0,
+    invoerTokens: oud?.invoerTokens ?? 0,
+    energieWh: oud?.energieWh ?? 0,
+    co2Gram: oud?.co2Gram ?? 0,
+    fouten: oud?.fouten ?? 0,
+    gesignaleerd: 0,
+    gevlagd: 0,
+    overgeslagen: afvallers.length - teVragen.length,
+    voortgang: null,
+    perAanroep: [...(oud?.perAanroep ?? [])],
+  };
+  const stappen = [];
+
+  await pool(taken, PARALLEL, async (a) => {
+    const { state, vragen } = afvallerVerzoek(kopie, perId.get(a.id));
+    const start = ms(nu);
+    let r;
+    let kans;
+    try {
+      r = await provider.beslis({ state, vragen });
+      kans = (r.antwoorden ?? []).find((x) => x?.id === 'relevant')?.kans;
+      if (!(typeof kans === 'number' && kans >= 0 && kans <= 1)) throw new Error('geen kans op relevant');
+    } catch (e) {
+      ronde.aanroepen++;
+      ronde.fouten++;
+      ronde.perAanroep.push({ afvallerId: a.id, ms: ms(nu) - start, fout: e.message });
+      if (sporen) sporen.push({ afvallerId: a.id, state, vragen, antwoorden: null, fout: e.message });
+      a.signalen = { bron: 'niet-gedraaid', model: provider.signaalModel ?? null, vlaggen: [], reden: `Metis-aanroep mislukt: ${e.message}` };
+      return;
+    }
+    const imp = r.impact ?? null;
+    const model = r.model ?? provider.signaalModel ?? null;
+    ronde.model = model;
+    ronde.aanroepen++;
+    ronde.invoerTokens += getal(imp?.invoerTokens);
+    ronde.energieWh += getal(imp?.energieWh);
+    ronde.co2Gram += getal(imp?.co2Gram);
+    ronde.perAanroep.push({ afvallerId: a.id, ms: ms(nu) - start, tokens: imp?.invoerTokens ?? null, energieWh: imp?.energieWh ?? null, co2Gram: imp?.co2Gram ?? null });
+    if (sporen) sporen.push({ afvallerId: a.id, state, vragen, antwoorden: (r.antwoorden ?? []).map((x) => ({ id: x.id, kans: x.kans })) });
+    a.metis = { relevant: rond(kans) };
+    const vlaggen = bepaalAfvallerVlaggen(a, a.metis.relevant);
+    a.signalen = { bron: provider.naam === 'mock' ? 'mock' : 'metis', model, vlaggen };
+    stappen.push({ tijd: tijdstip(nu), wie: 'metis', actie: 'afvaller', onderwerp: a.id, uitkomst: `relevant ${toon(a.metis.relevant, DREMPEL_GEMIST)}.${vlaggen.length ? ` Vlag: ${vlaggen.map((x) => x.code).join(', ')}.` : ''} De selectie blijft gelijk.`, model });
+  });
+
+  // volgorde van de afvallers aanhouden, niet die van binnenkomst
+  const plaats = new Map(afvallers.map((a, i) => [a.id, i]));
+  stappen.sort((a, b) => plaats.get(a.onderwerp) - plaats.get(b.onderwerp));
+  ronde.perAanroep.sort((a, b) => plaats.get(a.afvallerId) - plaats.get(b.afvallerId));
+  if (sporen) sporen.sort((a, b) => plaats.get(a.afvallerId) - plaats.get(b.afvallerId));
+  ronde.invoerTokens = Math.round(ronde.invoerTokens);
+  ronde.gesignaleerd = afvallers.filter((a) => a.metis).length;
+  ronde.gevlagd = afvallers.filter((a) => a.signalen?.vlaggen?.length).length;
+  ronde.voortgang = voortgang();
+  kopie.metisAfvallers = ronde;
 
   if (stappen.length) {
     const log = kopie.log ?? (kopie.log = []);
