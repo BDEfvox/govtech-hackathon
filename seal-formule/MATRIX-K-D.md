@@ -110,6 +110,20 @@ Regel: de hoogste van de twee assen telt. D4 geeft altijd een harde eis 4.
 - Front-end: de toets noemt gegevenssets ook D1, D2. Op de site die sets "gegevensset 1, 2" noemen, zodat D1-D4 alleen onze gevoeligheidsklasse is.
 - Jurist laten toetsen.
 
+## 7b. Nog te definiëren om de toets per soort te kunnen invullen (9 dec 22:45)
+
+Met voorstel; elk punt wacht op Octavian.
+1. **De lijsten.** Applicatiesoorten = de 107 tendersoorten; gegevenssoorten = de 108 datasoorten. Voorstel: deze twee lijsten vastzetten.
+2. **Applicatie naar proces.** De toets scoort processen, niet apps. Per applicatiesoort vastleggen welk proces hij draagt (GEMMA-procestype) en welke stap 0 daarbij hoort.
+3. **Welke B-vragen tellen voor K.** Voorstel: alleen B3 (dienstverlening), B4 (wettelijke plicht) en B7 (herstel). B2 imago, B5 kosten en B6 moraal niet, anders komt de kantinekassa op K4.
+4. **Grens tussen D2 en D3.** "Vertrouwelijk" in de toets omvat beide. Voorstel D3: V4 = ja, of bijzondere of strafrechtelijke persoonsgegevens (AVG art. 9 en 10), of BSN van meer dan 1.000 personen, of financiële of inloggegevens. De grens van 1.000 is een eigen keuze.
+5. **Integriteit (I).** Voorstel: I = 5 geeft minstens SEAL 3; I verandert verder de cel niet.
+6. **Vervangtijd per applicatiesoort.** Omdat K vast is, moet ook de vervangtijd per soort vast zijn (standaardwaarde, met bewijs bij afwijken).
+7. **ATLAS-profiel per applicatiesoort.** Nodig voor de ondergrens: per soort de zes stelknoppen invullen.
+8. **Wie scoort.** Voorstel: drie mensen van het Kantoor onafhankelijk; geen consensus = hoogste score.
+9. **Onbekend.** Wie zoekt het uit en binnen welke termijn; tot dan geen printbaar sjabloon.
+10. **Herbeoordeling.** Voorstel: tabel jaarlijks opnieuw, en direct na een wetswijziging uit Wetwacht.
+
 ## 8. Wat ATLAS van de SVB toevoegt (gelezen 9 dec 22:35)
 
 Bron: `resources/svb/` in de starter-repo: README, Handreiking Soevereiniteitsprofielen (par. 2.2-2.4.1) en `data/svb-maatregelen.yaml`. Concept van de SVB, geen vastgesteld beleid; hergebruik buiten de challenge nog niet bevestigd. De Kadernota (alleen Alkemio) is niet gebruikt.
