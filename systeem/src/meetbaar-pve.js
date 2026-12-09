@@ -8,6 +8,7 @@ import { invulling } from './meetregels.js';
 const SEAL_NAMEN = ['No Sovereignty', 'Jurisdictional Sovereignty', 'Data Sovereignty', 'Digital Resilience', 'Full Digital Sovereignty'];
 const LABEL_AANGEPAST = 'aangepast door ambtenaar';
 const LABEL_GOEDGEKEURD = 'voorstel goedgekeurd';
+export const MOCK_UITLEG = 'MOCK: een nepmodel zonder netwerk heeft de voorstellen gemaakt. Alleen om het systeem te testen; gebruik geen enkele waarde in een echte aanbesteding.';
 
 export class MeetbaarPveFout extends Error {
   constructor(code, bericht) {
@@ -112,6 +113,7 @@ export function maakMeetbaarPve(meetbaar) {
       niveau: meetbaar.casus?.niveau ?? null,
       niveauHerkomst: meetbaar.casus?.niveauHerkomst ?? null,
       voorbeeld: meetbaar.casus?.voorbeeld === true,
+      ...(meetbaar.mock === true ? { mock: true, mockUitleg: MOCK_UITLEG } : {}),
       gemaakt: meetbaar.log?.at(-1)?.tijd ?? null,
       aantalClausules: clausules.length,
       openPlekken: { totaal: alle.length, ingevuld: alle.filter((p) => p.ingevuld).length, open: alle.filter((p) => !p.ingevuld).length },
@@ -133,6 +135,7 @@ const wieTekst = (p) => `${p.label || p.soort}: ${p.wie === 'ambtenaar' ? 'ambte
 function naarMarkdown(m) {
   const u = [];
   u.push(`# Programma van Eisen (meetbaar): ${m.meta.naam ?? ''}`.trimEnd(), '');
+  if (m.meta.mock) u.push(`> **${MOCK_UITLEG}**`, '');
   u.push(`- **Organisatie:** ${m.meta.organisatie ?? 'niet opgegeven'}${m.meta.voorbeeld ? ' (voorbeeldcasus)' : ''}`);
   u.push(`- **Niveau:** ${m.meta.niveau != null ? `SEAL-${m.meta.niveau}` : 'onbekend'}${m.meta.niveauHerkomst ? ` (herkomst: ${m.meta.niveauHerkomst})` : ''}`);
   u.push(`- **Clausules:** ${m.meta.aantalClausules}`);
@@ -167,7 +170,7 @@ function naarMarkdown(m) {
 
 function naarCsv(m) {
   const kop = ['Nr', 'Clausule', 'Hoofdstuk', 'Soort regel', 'SOV-doel', 'Vorm', 'Tekst', 'Nog in te vullen (wie)', 'Bewijs', 'Moment van bewijs', 'Bronnen', 'Voldoet (ja/nee)', 'Toelichting inschrijver'];
-  const rijen = [kop];
+  const rijen = m.meta.mock ? [[MOCK_UITLEG], kop] : [kop];
   for (const c of m.clausules) {
     rijen.push([
       c.nr, c.titel, c.hoofdstuk ?? '', c.soortRegel, c.sov.join(', '), c.vorm ?? '', c.tekst.map((t, i) => `${i + 1}. ${t}`).join('\n'),
@@ -186,7 +189,7 @@ function slug(n) {
 /** formaat: 'json' | 'md' | 'csv' → { inhoud, mime, bestandsnaam } */
 export function meetbaarPve(meetbaar, formaat) {
   const m = maakMeetbaarPve(meetbaar);
-  const basis = `pve-meetbaar-${slug(m.meta.naam)}`;
+  const basis = `pve-meetbaar-${slug(m.meta.naam)}${m.meta.mock ? '-mock' : ''}`;
   switch (formaat) {
     case 'json': return { inhoud: JSON.stringify(m, null, 2), mime: 'application/json; charset=utf-8', bestandsnaam: `${basis}.json` };
     case 'md': return { inhoud: naarMarkdown(m), mime: 'text/markdown; charset=utf-8', bestandsnaam: `${basis}.md` };

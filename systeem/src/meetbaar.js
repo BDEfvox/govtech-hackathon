@@ -182,6 +182,25 @@ export function bouwIndex(passages) {
   return { N: passages.length, avgdl: totaal / Math.max(1, passages.length), k1: 1.2, b: 0.75, dl, termen };
 }
 
+const PASSAGE_INKOPER = 1200;
+
+/** Een alinea die langer is dan een passage (tekst uit een PDF heeft vaak geen witregels) wordt op een regel- of
+ *  zinseinde geknipt. Anders krijgt het taalmodel alleen het begin te zien (kortAf) en valt de rest stil weg. */
+function knipAlinea(alinea) {
+  const uit = [];
+  let rest = alinea;
+  while (rest.length > PASSAGE_INKOPER) {
+    const venster = rest.slice(0, PASSAGE_INKOPER);
+    let knip = Math.max(venster.lastIndexOf('. '), venster.lastIndexOf('\n'));
+    if (knip < PASSAGE_INKOPER / 2) knip = venster.lastIndexOf(' ');
+    if (knip < PASSAGE_INKOPER / 2) knip = PASSAGE_INKOPER - 1;
+    uit.push(rest.slice(0, knip + 1).trim());
+    rest = rest.slice(knip + 1).trim();
+  }
+  if (rest) uit.push(rest);
+  return uit;
+}
+
 /** documenten: [{ titel, tekst }] → corpus met bronnen `inkoper:<n>` (soort 'inkoper'), of null zonder documenten. */
 export function maakSessieCorpus(documenten) {
   const docs = (documenten ?? []).filter((d) => d && typeof d.tekst === 'string' && d.tekst.trim());
@@ -191,7 +210,7 @@ export function maakSessieCorpus(documenten) {
   docs.forEach((d, i) => {
     const bronId = `inkoper:${i + 1}`;
     bronnenLijst.push({ id: bronId, titel: String(d.titel ?? '').trim() || `Document van de inkoper ${i + 1}`, soort: 'inkoper', uitgever: 'inkoper', versie: null, url: null });
-    const alineas = d.tekst.split(/\n\s*\n/).map((a) => a.trim()).filter(Boolean);
+    const alineas = d.tekst.split(/\n\s*\n/).map((a) => a.trim()).filter(Boolean).flatMap(knipAlinea);
     let stuk = '';
     let n = 0;
     const sluit = () => {
@@ -201,12 +220,60 @@ export function maakSessieCorpus(documenten) {
       stuk = '';
     };
     for (const a of alineas) {
-      if (stuk && stuk.length + a.length > 1200) sluit();
+      if (stuk && stuk.length + a.length > PASSAGE_INKOPER) sluit();
       stuk = stuk ? `${stuk}\n\n${a}` : a;
     }
     sluit();
   });
   return laadCorpus({ versie: 'sessie', bronnen: bronnenLijst, passages, index: bouwIndex(passages) });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Selectie uit ids: de API kan selecteer.py niet draaien. De site kiest (CS.selectie), wij zoeken de teksten erbij.
+
+/**
+ * Dezelfde vorm als data/selectie-<casus>.json, uit de ids die de aanroeper koos. Voegt nooit een clausule toe en
+ * rekent de selectie niet na. De volgorde is die van de bibliotheek (zoals selecteer.py).
+ * @param {object} bibliotheek data/clausules.json
+ * @param {{ niveau: number, tendersoort?: string|null, scope?: object, gekozen: string[], afvallers?: object[] }} keuze
+ */
+export function selectieUitIds(bibliotheek, { niveau, tendersoort = null, scope = {}, gekozen, afvallers = [] } = {}) {
+  if (!Array.isArray(bibliotheek?.clausules)) throw new MeetbaarFout('geen_bibliotheek', 'De clausulebibliotheek (data/clausules.json) ontbreekt.');
+  if (!Number.isInteger(niveau) || niveau < 0 || niveau > 4) throw new MeetbaarFout('ongeldig_niveau', `Niveau moet 0 tot en met 4 zijn (SEAL-schaal), niet: ${niveau}.`);
+  if (!Array.isArray(gekozen) || !gekozen.length) throw new MeetbaarFout('geen_selectie', 'Er zijn geen gekozen clausules (gekozen is leeg).');
+  const perId = new Map(bibliotheek.clausules.map((c) => [c.id, c]));
+  const noem = (ids) => `${ids.slice(0, 5).join(', ')}${ids.length > 5 ? ` (en nog ${ids.length - 5})` : ''}`;
+  const onbekend = gekozen.filter((id) => !perId.has(id));
+  if (onbekend.length) throw new MeetbaarFout('onbekende_clausule', `Onbekende clausule: ${noem(onbekend)}. De bibliotheek van dit systeem is van peildatum ${bibliotheek.peildatum}.`);
+  const ids = new Set(gekozen);
+  if (ids.size !== gekozen.length) throw new MeetbaarFout('dubbele_clausule', `Clausule dubbel gekozen: ${noem(gekozen.filter((id, i) => gekozen.indexOf(id) !== i))}.`);
+  const beide = afvallers.filter((a) => ids.has(a.id)).map((a) => a.id);
+  if (beide.length) throw new MeetbaarFout('tegenstrijdige_selectie', `Clausule zowel gekozen als afgevallen: ${noem(beide)}.`);
+
+  const beantwoord = scope?.voorwaarden ?? {};
+  const afgeleid = bibliotheek.voorwaardenAfgeleid ?? {};
+  const items = bibliotheek.clausules.filter((c) => ids.has(c.id)).map((c) => {
+    const w = c.wettelijk ?? {};
+    const openVraag = !w.altijd && w.voorwaarde && !Object.hasOwn(afgeleid, w.voorwaarde) && !Object.hasOwn(beantwoord, w.voorwaarde);
+    return {
+      id: c.id, titel: c.titel, soort: c.soort, wettelijk_altijd: w.altijd, voorwaarde: w.voorwaarde ?? null,
+      open_vraag: openVraag ? w.voorwaarde : null, reden: c.reden, bron: c.bron, clausule: c,
+    };
+  });
+  const weg = afvallers.map((a) => ({ ...a, titel: a.titel || perId.get(a.id)?.titel || a.id }));
+  return {
+    bron: 'ids van de aanroeper (bedoeld: CS.selectie van de site), niet nagerekend; teksten uit data/clausules.json',
+    bibliotheek: { peildatum: bibliotheek.peildatum, aantal: bibliotheek.aantal, disclaimer: bibliotheek.disclaimer },
+    invoer: { niveau, tendersoort, scope },
+    gekozen: items,
+    afvallers: weg,
+    telling: {
+      gekozen: items.length,
+      afgevallen: weg.length,
+      metOpenPlekken: items.filter((g) => g.clausule.openPlekken.length).length,
+      openPlekken: items.reduce((n, g) => n + g.clausule.openPlekken.length, 0),
+    },
+  };
 }
 
 // ---------------------------------------------------------------------------------------------

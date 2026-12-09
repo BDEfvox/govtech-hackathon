@@ -1,5 +1,6 @@
 """Draait Octavians selectie (contracten/regels/selecteer.py) voor elke casus met een blok "selectie"
-en schrijft systeem/data/selectie-<casus>.json.
+en schrijft systeem/data/selectie-<casus>.json. Schrijft daarnaast systeem/data/clausules.json: alle clausules
+uit contracten/regels/eisen.yaml met hun open plekken, voor de API (die geen Python kan draaien).
 
 We lezen zijn bestanden alleen; we wijzigen niets in contracten/. Velden over SVB/ATLAS (alleen via Alkemio
 gedeeld) gaan er bij het inlezen uit. Draaien met:  python3 systeem/scripts/bouw_selectie.py
@@ -41,10 +42,35 @@ def clausule(e):
     return c
 
 
+def schrijf_json(doel, inhoud):
+    with open(doel, 'w', encoding='utf-8') as f:
+        json.dump(inhoud, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+
+
+def schrijf_clausules(bibliotheek):
+    """De hele bibliotheek, zonder SVB-velden. voorwaardenAfgeleid komt uit selectie.yaml: daarmee kan
+    selectieUitIds (src/meetbaar.js) dezelfde open_vraag bepalen als selecteer.py."""
+    _, regels = octavian.laad()
+    clausules = [clausule(e) for e in bibliotheek['eisen']]
+    uit = {
+        'bron': 'contracten/regels/eisen.yaml (Octavian), alleen gelezen',
+        'peildatum': bibliotheek.get('peildatum'),
+        'disclaimer': bibliotheek.get('disclaimer'),
+        'aantal': len(clausules),
+        'voorwaardenAfgeleid': regels['voorwaarden_afgeleid'],
+        'clausules': clausules,
+    }
+    doel = os.path.join(SYSTEEM, 'data', 'clausules.json')
+    schrijf_json(doel, uit)
+    print(os.path.relpath(doel, REPO), {'aantal': len(clausules), 'openPlekken': sum(len(c['openPlekken']) for c in clausules)})
+
+
 def main():
     with open(os.path.join(REGELS, 'eisen.yaml'), encoding='utf-8') as f:
         bibliotheek = yaml.safe_load(f)
     per_id = {e['id']: e for e in bibliotheek['eisen']}
+    schrijf_clausules(bibliotheek)
     casusmap = os.path.join(SYSTEEM, 'casussen')
     geschreven = []
     for naam in sorted(os.listdir(casusmap)):
@@ -75,9 +101,7 @@ def main():
             'openPlekken': sum(len(g['clausule']['openPlekken']) for g in uit['gekozen']),
         }
         doel = os.path.join(SYSTEEM, 'data', 'selectie-%s.json' % naam[:-5])
-        with open(doel, 'w', encoding='utf-8') as f:
-            json.dump(uit, f, ensure_ascii=False, indent=1)
-            f.write('\n')
+        schrijf_json(doel, uit)
         geschreven.append((doel, uit['telling']))
     for doel, t in geschreven:
         print(os.path.relpath(doel, REPO), t)
