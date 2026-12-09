@@ -3987,7 +3987,19 @@ details summary{cursor:pointer;color:#154273}
     download(JSON.stringify(data, null, 2), 'application/json', 'kantoor-aanvraag-' + slug() + '.json');
   }
   function slug() { return String(S.naam || 'tender').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tender'; }
+  // In de artifact-viewer gaat een download via claude.use('downloads'); daarbuiten via een gewone link.
   function download(inhoud, type, naam) {
+    var tekst = (type === 'application/msword' ? '\ufeff' : '') + inhoud;
+    if (root.claude && typeof root.claude.use === 'function') {
+      root.claude.use('downloads').then(function (d) {
+        if (d) return d.save({ filename: naam, data: tekst }).catch(function () { /* geweigerd door de gebruiker */ });
+        linkDownload(inhoud, type, naam);
+      }, function () { linkDownload(inhoud, type, naam); });
+      return;
+    }
+    linkDownload(inhoud, type, naam);
+  }
+  function linkDownload(inhoud, type, naam) {
     var blob = new Blob(type === 'application/msword' ? ['\ufeff', inhoud] : [inhoud], { type: type });
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = naam;
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
