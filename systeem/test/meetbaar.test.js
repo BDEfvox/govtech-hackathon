@@ -339,38 +339,45 @@ test('niveauprofiel: alle acht doelen op het aangenomen niveau, herkomst "aannam
   }
 });
 
+const GEEN = Object.fromEntries(['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8'].map((x) => [x, 'nee']));
+const KD_BRON = 'seal-formule/matrix-k-d.yaml @ b097ad5 (versie 2, voorlopig, niet juridisch getoetst)';
+
 test('niveauprofiel met casus.kd: niveau en streef uit de matrix, met de bepaling erbij', () => {
-  const p = maakNiveauprofiel(casus());
+  const c = casus();
+  const { herkomst, toelichting, ...invoer } = c.kd;
+  const p = maakNiveauprofiel(c);
   assert.deepEqual(Object.keys(p), SOV_DOELEN);
   for (const d of SOV_DOELEN) {
     assert.equal(p[d].niveau, 3);
-    assert.equal(p[d].streef, 3);
+    assert.equal(p[d].streef, 4);
     assert.equal(p[d].vorm, 'minimumeis');
     assert.equal(p[d].herkomst, 'matrix K×D (voorlopig)');
-    assert.match(p[d].toelichting, /K2 × D3/);
+    assert.match(p[d].toelichting, /K3 × D3/);
     assert.match(p[d].toelichting, /aanname van het team/);
-    assert.match(p[d].toelichting, /Uitvalduur wijst op K3/);
+    assert.doesNotMatch(p[d].toelichting, /twijfel/);
     assert.match(p[d].toelichting, /formule v3 \(PR 16\)/);
-    const { meldingen, ...rest } = p[d].bepaling;
-    assert.deepEqual(rest, { K: 'K2', D: 'D3', eis: 3, streef: 3, invoer: { stap0: 'kern', urenZonder: 72, d: 3 }, bron: 'seal-formule/matrix-k-d.yaml @ d02ab44 (PR 20, voorlopig)' });
-    assert.equal(meldingen.length, 1);
+    const { regels, ...rest } = p[d].bepaling;
+    assert.deepEqual(rest, { K: 'K3', D: 'D3', eis: 3, streef: 4, meldingen: [], invoer, bron: KD_BRON });
+    assert.deepEqual(regels.map((r) => r.id), ['K-B', 'K-B4', 'K-S0-kern', 'K-V-3', 'D-V4', 'D-BSN', 'S-CEL', 'S-ZEERGEVOELIG']);
+    assert.ok(regels.every((r) => r.waarom.length > 5));
     assert.ok(!('afwijkingAanname' in p[d]), 'matrix en aanname zijn hier gelijk');
   }
   assert.notEqual(p['SOV-1'].bepaling, p['SOV-2'].bepaling, 'elk doel een eigen kopie');
 });
 
-test('niveauprofiel: de BAG-casus komt uit de matrix op K2 × D2 = SEAL-2, zonder melding', () => {
+test('niveauprofiel: de BAG-casus komt uit de matrix op K2 × D2, door de verzwaring SEAL-3 (aangenomen was 2)', () => {
   const p = maakNiveauprofiel(lees('casussen/bag-purmerend.json'))['SOV-1'];
-  assert.deepEqual([p.bepaling.K, p.bepaling.D, p.niveau, p.streef], ['K2', 'D2', 2, 2]);
+  assert.deepEqual([p.bepaling.K, p.bepaling.D, p.niveau, p.streef], ['K2', 'D2', 3, 3]);
   assert.deepEqual(p.bepaling.meldingen, []);
-  assert.ok(!('afwijkingAanname' in p));
+  assert.equal(p.bepaling.regels.at(-1).id, 'S-VERZWARING');
+  assert.deepEqual(p.afwijkingAanname, { aanname: 2, matrix: 3 });
 });
 
 test('niveauprofiel: K4 geeft eis 3 en streef 4; pasProfielAan behoudt streef en bepaling', () => {
   const c = casus();
-  c.kd = { ...c.kd, stap0: 'kritiek', urenZonder: 1, d: 2 };
+  c.kd = { ...c.kd, stap0: 'kritiek', b: { B7: 5 }, v: { ...GEEN, V5: 'ja' }, bsnAantal: 0 };
   const p = maakNiveauprofiel(c);
-  assert.deepEqual([p['SOV-1'].niveau, p['SOV-1'].streef], [3, 4]);
+  assert.deepEqual([p['SOV-1'].bepaling.K, p['SOV-1'].niveau, p['SOV-1'].streef], ['K4', 3, 4]);
   const q = pasProfielAan(p, 'SOV-1', 4, 'streefniveau als eis', 'Inkoper', klok);
   assert.equal(q['SOV-1'].niveau, 4);
   assert.equal(q['SOV-1'].streef, 4);
@@ -380,7 +387,7 @@ test('niveauprofiel: K4 geeft eis 3 en streef 4; pasProfielAan behoudt streef en
 
 test('niveauprofiel: wijkt de matrix af van de aanname, dan staat dat bij elk doel en in de log', async () => {
   const c = casus();
-  c.kd.d = 2;
+  c.kd = { ...c.kd, b: { B7: 3 }, v: { ...GEEN, V5: 'ja' }, bsnAantal: 0 };
   const p = maakNiveauprofiel(c);
   for (const d of SOV_DOELEN) {
     assert.equal(p[d].niveau, 2);
@@ -390,31 +397,35 @@ test('niveauprofiel: wijkt de matrix af van de aanname, dan staat dat bij elk do
   assert.equal(m.casus.niveau, 3, 'de selectie volgt nog selectie.niveau');
   const regel = m.log.find((s) => s.actie === 'profiel').uitkomst;
   assert.match(regel, /matrix K×D: K2 × D2/);
+  assert.match(regel, /Toegepaste regels: K-B, K-B3, /);
   assert.match(regel, /wijkt af van het aangenomen casusniveau 3/);
   assert.doesNotMatch(regel, /aanname casus/);
 });
 
-test('niveauprofiel: geeft de matrix geen niveau, dan geen profiel en geen terugval op de aanname', async () => {
-  for (const wijziging of [{ stap0: 'onbekend' }, { urenZonder: null }]) {
-    const c = casus();
-    Object.assign(c.kd, wijziging);
-    assert.throws(() => maakNiveauprofiel(c), (e) => e instanceof MeetbaarFout && e.code === 'geen_niveau' && /uitzoeken/.test(e.message));
-    const teller = maakTeller();
-    await assert.rejects(draai(c, teller), (e) => e.code === 'geen_niveau');
-    assert.equal(teller.prompts.length, 0, 'geen modelaanroep');
-  }
+test('niveauprofiel: onbekend rekent met de hoogste waarde en meldt twijfel, ook in de log', async () => {
+  const c = casus();
+  c.kd.stap0 = 'onbekend';
+  const p = maakNiveauprofiel(c)['SOV-1'];
+  assert.deepEqual([p.bepaling.K, p.niveau, p.streef, p.bepaling.meldingen], ['K4', 3, 4, ['twijfel']]);
+  assert.match(p.toelichting, /Melding 'twijfel'/);
+  const m = await draai(c, maakTeller());
+  assert.match(m.log.find((s) => s.actie === 'profiel').uitkomst, /Melding 'twijfel'/);
+  // Een V-vraag zonder antwoord telt als weet-ik-niet: D4.
+  delete c.kd.v.V3;
+  const q = maakNiveauprofiel(c)['SOV-1'];
+  assert.deepEqual([q.bepaling.D, q.niveau, q.bepaling.meldingen], ['D4', 4, ['twijfel', 'twijfel']]);
 });
 
 test('niveauprofiel: een ongeldig casus.kd is een fout, geen stil genegeerd blok', () => {
   const c = casus();
-  c.kd.d = 5;
-  assert.throws(() => maakNiveauprofiel(c), (e) => e instanceof MeetbaarFout && e.code === 'ongeldige_invoer' && /casus\.kd\.d/.test(e.message));
+  c.kd.vervangtijd = 5;
+  assert.throws(() => maakNiveauprofiel(c), (e) => e instanceof MeetbaarFout && e.code === 'ongeldige_invoer' && /casus\.kd\.vervangtijd/.test(e.message));
 });
 
 test('een ongeldig casus.kd is ook met een meegegeven profiel een fout; onbekend dan niet', async () => {
   const extra = { profiel: maakNiveauprofiel(casusZonderKd()) };
   const fout = casus();
-  fout.kd.d = 5;
+  fout.kd.vervangtijd = 5;
   await assert.rejects(draai(fout, maakTeller(), extra), (e) => e instanceof MeetbaarFout && e.code === 'ongeldige_invoer');
   const onbekend = casus();
   onbekend.kd.stap0 = 'onbekend';

@@ -1,98 +1,121 @@
-// Matrix K×D (src/matrix-kd.js): dezelfde eigenschappen als seal-formule/test_matrix.py (PR 20 @ d02ab44), de
-// validatie van casus.kd, en een pariteitstest met de YAML zodra die in de repo staat.
+// Matrix K×D versie 2 (src/matrix-kd.js): pariteit met seal-formule/matrix.py, en de validatie van casus.kd.
+//
+// De maatstaf is test/fixtures/matrix-kd-v2-raster.json: wat matrix.py op een raster van invoer antwoordt, gemaakt
+// met `python3 scripts/matrix-kd-pariteit.py`. De fixture bewaart ook de sha256 van de bronbestanden; staan die in
+// de repo en zijn ze veranderd, dan faalt de test tot het raster opnieuw is gemaakt.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MATRIX_KD, KD_LIMIETEN, kKlasse, sealUitMatrix, leesKd } from '../src/matrix-kd.js';
+import { MATRIX_KD, MATRIX_HERKOMST, KD_LIMIETEN, V_VRAGEN, kKlasse, dKlasse, sealVanKD, sealUitMatrix, leesKd, regelTekst } from '../src/matrix-kd.js';
 import { valideerAanvraag } from '../src/meetbaar-invoer.js';
 import { MeetbaarFout } from '../src/meetbaar.js';
 
-const STAP0 = ['kritiek', 'kern', 'ondersteunend'];
-const UREN = [0, 0.02, 1, 4, 5, 24, 72, 73, 168, 336, 337, 720, 10_000];
-const D = [1, 2, 3, 4];
-const seal = (stap0, urenZonder, d, regels) => sealUitMatrix({ stap0, urenZonder, d }, regels);
-const klasse = (stap0, uren) => kKlasse(stap0, uren).klasse;
+const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const REPO = path.resolve(SYSTEEM, '..');
+const raster = JSON.parse(fs.readFileSync(path.join(SYSTEEM, 'test/fixtures/matrix-kd-v2-raster.json'), 'utf8'));
+const teksten = (nummers) => nummers.map((n) => raster.teksten[n]);
+const OPNIEUW = 'neem de wijziging over in src/matrix-kd.js en draai "python3 scripts/matrix-kd-pariteit.py"';
 
-test('matrix: 4 is overal het hoogste en de eis ligt nooit boven het streefniveau', () => {
-  for (const s of STAP0) for (const u of UREN) for (const d of D) {
-    const r = seal(s, u, d);
-    assert.ok(0 <= r.eis && r.eis <= r.streef && r.streef <= 4, `${s} ${u} D${d}`);
+/** Eén keer vergelijken per rij is te traag met assert; verzamel de verschillen en meld de eerste. */
+function gelijk(rijen, port, verwacht) {
+  const fout = [];
+  for (const r of rijen) {
+    const a = JSON.stringify(port(r));
+    const b = JSON.stringify(verwacht(r));
+    if (a !== b) fout.push({ rij: r, port: a, python: b });
+  }
+  assert.ok(rijen.length > 0);
+  assert.equal(fout.length, 0, `${fout.length} van ${rijen.length} rijen wijken af; eerste: ${JSON.stringify(fout[0])}`);
+}
+
+test('matrix: de bron is niet veranderd sinds het raster is gemaakt', () => {
+  assert.equal(raster.versie, MATRIX_KD.versie);
+  for (const [pad, hash] of Object.entries(raster.sha256)) {
+    const vol = path.join(REPO, pad);
+    // Zonder seal-formule/ (alleen systeem/ uitgecheckt) blijft het raster de maatstaf.
+    if (!fs.existsSync(vol)) continue;
+    assert.equal(crypto.createHash('sha256').update(fs.readFileSync(vol)).digest('hex'), hash, `${pad} is veranderd: ${OPNIEUW}`);
   }
 });
 
-test('matrix: grenzen van K uit de tijd', () => {
+test('matrix: MATRIX_KD is gelijk aan de regels in matrix-k-d.yaml', () => {
+  const { bron, ...spiegel } = MATRIX_KD;
+  assert.deepEqual(JSON.parse(JSON.stringify(spiegel)), raster.regels);
+  assert.deepEqual([bron.pad, bron.commit], ['seal-formule/matrix-k-d.yaml', 'b097ad5']);
+});
+
+test(`matrix: K uit de toets is gelijk aan matrix.py (${raster.k.length} rijen)`, () => {
+  gelijk(raster.k, ([stap0, formeel, vt, b3, b4, b7]) => {
+    const b = Object.fromEntries([['B3', b3], ['B4', b4], ['B7', b7]].filter(([, x]) => x !== null));
+    const r = kKlasse(stap0, b, vt, formeel);
+    return [r.klasse, r.regels.map(regelTekst), r.meldingen];
+  }, (r) => [r[6], teksten(r[7]), r[8]]);
+});
+
+test(`matrix: D uit de toets is gelijk aan matrix.py (${raster.d.length} rijen)`, () => {
+  const antwoord = { j: 'ja', n: 'nee', w: 'weet-ik-niet' };
+  gelijk(raster.d, ([code, bijzonder, bsnAantal, financieelOfInlog, staatsgeheim]) => {
+    const v = Object.fromEntries(V_VRAGEN.flatMap((vraag, i) => (code[i] === '-' ? [] : [[vraag, antwoord[code[i]]]])));
+    const r = dKlasse(v, { bijzonder, bsnAantal, financieelOfInlog, staatsgeheim });
+    return [r.klasse, r.regels.map(regelTekst), r.meldingen];
+  }, (r) => [r[5], teksten(r[6]), r[7]]);
+});
+
+test(`matrix: eis en streefniveau zijn gelijk aan seal() uit matrix.py (${raster.seal.length} rijen)`, () => {
+  gelijk(raster.seal, ([K, D, atlas, integriteit, wettelijkMinimum, verzwaring, vervangtijd]) => {
+    const r = sealVanKD(K, D, { atlas, integriteit, wettelijkMinimum, verzwaring, vervangtijd });
+    return [r.eis, r.streef, r.regels.map(regelTekst)];
+  }, (r) => [r[7], r[8], teksten(r[9])]);
+});
+
+const ketenUit = ({ invoer }) => {
+  const r = sealUitMatrix(invoer);
+  return [r.K, r.D, r.eis, r.streef, r.regels.map(regelTekst), r.meldingen];
+};
+const ketenPython = (r) => [`K${r.K}`, `D${r.D}`, r.eis, r.streef, teksten(r.regels), r.meldingen];
+
+test('matrix: de hele keten is gelijk aan matrix.py, ook voor de applicatiefamilies', () => {
+  assert.equal(raster.families.length, 15);
+  gelijk(raster.families, ketenUit, ketenPython);
+  gelijk(raster.keten, ketenUit, ketenPython);
+});
+
+test('matrix: onze casussen geven wat matrix.py geeft, en het raster hoort bij de huidige blokken kd', () => {
+  const metKd = fs.readdirSync(path.join(SYSTEEM, 'casussen')).filter((f) => f.endsWith('.json')).sort()
+    .map((f) => [f.slice(0, -5), JSON.parse(fs.readFileSync(path.join(SYSTEEM, 'casussen', f), 'utf8')).kd])
+    .filter(([, kd]) => kd);
   assert.deepEqual(
-    [['kritiek', 0], ['kritiek', 4], ['kritiek', 5], ['kritiek', 72], ['kern', 73], ['kern', 336], ['kern', 720], ['ondersteunend', 720]].map(([s, u]) => klasse(s, u)),
-    [4, 4, 3, 3, 2, 2, 1, 1],
+    raster.casussen.map((c) => [c.naam, c.invoer]),
+    metKd.map(([naam, { herkomst, toelichting, ...invoer }]) => [naam, invoer]),
+    'een blok kd is veranderd: draai "python3 scripts/matrix-kd-pariteit.py"',
   );
+  gelijk(raster.casussen, ketenUit, ketenPython);
 });
 
-test('matrix: stap 0 begrenst K en meldt de botsing', () => {
-  for (const [stap0, uren, k] of [['kern', 1, 2], ['ondersteunend', 1, 1], ['kritiek', 720, 3]]) {
-    const r = kKlasse(stap0, uren);
-    assert.equal(r.klasse, k);
-    assert.equal(r.meldingen.length, 1);
-  }
-  assert.deepEqual(kKlasse(' Kern ', 72).meldingen, ["Uitvalduur wijst op K3, stap 0 'kern' geeft K2. De proceseigenaar kijkt stap 0 of de uitvalduur opnieuw na."]);
-  assert.deepEqual(kKlasse('kritiek', 24).meldingen, []);
+test('matrix: wat matrix.py weigert, weigert de port ook', () => {
+  for (const invoer of raster.fouten) assert.throws(() => sealUitMatrix(invoer), RangeError, JSON.stringify(invoer));
+  assert.throws(() => sealVanKD(5, 1), RangeError);
+  // Strenger dan matrix.py: tekst of NaN als aantal.
+  assert.throws(() => dKlasse({}, { bsnAantal: '5000' }), RangeError);
+  assert.throws(() => dKlasse({}, { bsnAantal: Number.NaN }), RangeError);
 });
 
-test('matrix: onbekend geeft nooit stil een getal', () => {
-  for (const d of D) {
-    for (const r of [seal('onbekend', 1, d), seal('kritiek', null, d), seal('kern', undefined, d)]) {
-      assert.deepEqual([r.K, r.D, r.eis, r.streef], [null, `D${d}`, null, null]);
-      assert.match(r.meldingen[0], /Geen niveau/);
-    }
-  }
-  // Zoals matrix.py: "onbekend" wordt vóór de controle op negatieve uren afgehandeld.
-  assert.equal(klasse('onbekend', -1), null);
-});
-
-test('matrix: de cellen, en de matrix stijgt nooit omlaag', () => {
-  assert.deepEqual([1, 2, 3, 4].map((k) => D.map((d) => MATRIX_KD.matrix[k][d])), [[0, 2, 3, 4], [2, 2, 3, 4], [3, 3, 3, 4], [3, 3, 3, 4]]);
-  const m = MATRIX_KD.matrix;
-  for (const k of [1, 2, 3, 4]) for (const d of [1, 2, 3]) assert.ok(m[k][d] <= m[k][d + 1]);
-  for (const k of [1, 2, 3]) for (const d of D) assert.ok(m[k][d] <= m[k + 1][d]);
-});
-
-test('matrix: langer zonder kunnen of een lagere D geeft nooit een hogere eis', () => {
-  for (const s of STAP0) for (const d of D) {
-    const eisen = UREN.map((u) => seal(s, u, d).eis);
-    assert.deepEqual(eisen, [...eisen].sort((a, b) => b - a), `${s} D${d}`);
-  }
-  for (const s of STAP0) for (const u of UREN) {
-    const eisen = D.map((d) => seal(s, u, d).eis);
-    assert.deepEqual(eisen, [...eisen].sort((a, b) => a - b), `${s} ${u}`);
-  }
-});
-
-test('matrix: de hoeken, D4 geeft altijd 4 en K4 streeft naar 4', () => {
-  assert.equal(seal('ondersteunend', 720, 1).eis, 0);
-  assert.deepEqual(seal('kritiek', 0, 4), { K: 'K4', D: 'D4', eis: 4, streef: 4, meldingen: [], herkomst: 'matrix K×D (voorlopig, PR 20 @ d02ab44)' });
-  const r = seal('kritiek', 1, 2);
-  assert.deepEqual([r.K, r.eis, r.streef], ['K4', 3, 4]);
-  for (const s of STAP0) for (const u of UREN) {
-    assert.equal(seal(s, u, 4).eis, 4);
-    assert.ok(seal(s, u, 3).eis >= 3);
-  }
-  const hard = seal('kritiek', 1, 2, { ...MATRIX_KD, k4_harde_eis_4: true });
-  assert.deepEqual([hard.eis, hard.streef], [4, 4]);
-});
-
-test('matrix: ongeldige invoer is een fout', () => {
-  assert.throws(() => seal('vitaal', 1, 2), /stap 0/);
-  assert.throws(() => seal('kern', 1, 5), /D moet/);
-  assert.throws(() => seal('kern', 1, '3'), /D moet/);
-  assert.throws(() => seal('kern', -1, 2), /negatief/);
-  assert.throws(() => seal('kern', Number.NaN, 2), /getal/);
-  assert.throws(() => seal('kern', '72', 2), /getal/);
-  assert.throws(() => seal(undefined, 1, 2), /stap 0/);
+test('matrix: de vorm van de uitkomst', () => {
+  const nee = Object.fromEntries(V_VRAGEN.map((v) => [v, 'nee']));
+  const r = sealUitMatrix({ stap0: 'kern', b: { B3: 3 }, vervangtijd: 3, v: { ...nee, V5: 'ja' }, verzwaring: true });
+  assert.deepEqual([r.K, r.D, r.eis, r.streef, r.meldingen, r.herkomst], ['K2', 'D2', 3, 3, [], MATRIX_HERKOMST]);
+  assert.deepEqual(r.regels.map((x) => x.id), ['K-B', 'K-B3', 'K-S0-kern', 'K-V-3', 'D-V5', 'S-CEL', 'S-VERZWARING']);
+  // Onbekend is geen "geen niveau" meer (versie 1), maar de hoogste waarde met melding.
+  const onbekend = sealUitMatrix({ stap0: 'onbekend', vervangtijd: 4, v: {} });
+  assert.deepEqual([onbekend.K, onbekend.D, onbekend.eis, onbekend.streef, onbekend.meldingen], ['K4', 'D4', 4, 4, ['twijfel', 'twijfel']]);
 });
 
 test('casus.kd: validatie, ook via de API-invoer', () => {
-  const goed = { stap0: 'kern', urenZonder: 72, d: 3, herkomst: ' aanname van het team ' };
+  const v = Object.fromEntries(V_VRAGEN.map((x) => [x, 'nee']));
+  const goed = { stap0: 'kern', vervangtijd: 3, b: { B7: 4 }, v, herkomst: ' aanname van het team ' };
   const body = (kd) => ({
     casus: { naam: 'X', bestuurslaag: 'gemeente', func: { leveringsmodel: 'saas', persoonsgegevens: true }, selectie: { niveau: 2, niveauHerkomst: 'test' }, kd },
     gekozen: ['voorwerp'],
@@ -101,75 +124,35 @@ test('casus.kd: validatie, ook via de API-invoer', () => {
   assert.deepEqual(leesKd(undefined), { kd: null });
   assert.equal(lees1(undefined), undefined);
   assert.deepEqual(lees1(goed), { ...goed, herkomst: 'aanname van het team' });
-  assert.deepEqual(lees1({ ...goed, urenZonder: null, toelichting: ' t ' }), { stap0: 'kern', urenZonder: null, d: 3, herkomst: 'aanname van het team', toelichting: 't' });
-  const { urenZonder, ...zonderUren } = goed;
-  const { herkomst, ...zonderHerkomst } = goed;
+  const alles = {
+    ...goed, herkomst: 'x', toelichting: ' t ', formeelKritiek: true, bijzonder: false, bsnAantal: 1001, financieelOfInlog: true,
+    staatsgeheim: false, atlas: null, integriteit: 5, wettelijkMinimum: 3, verzwaring: true,
+  };
+  assert.deepEqual(lees1(alles), { ...alles, toelichting: 't' });
+  assert.deepEqual(lees1({ stap0: 'onbekend', vervangtijd: 4, v: {}, herkomst: 'x' }), { stap0: 'onbekend', vervangtijd: 4, v: {}, herkomst: 'x' });
+  const zonder = (veld) => Object.fromEntries(Object.entries(goed).filter(([k]) => k !== veld));
   for (const [kd, code, veld] of [
     ['kern', 'ongeldige_invoer', /casus\.kd/],
-    [{ ...goed, uren: 1 }, 'onbekend_veld', /uren/],
+    [{ ...goed, urenZonder: 72 }, 'onbekend_veld', /urenZonder/],
+    [{ ...goed, d: 3 }, 'onbekend_veld', /casus\.kd/],
     [{ ...goed, stap0: 'vitaal' }, 'ongeldige_invoer', /stap0/],
-    [{ ...goed, urenZonder: -1 }, 'ongeldige_invoer', /urenZonder/],
-    [{ ...goed, urenZonder: '72' }, 'ongeldige_invoer', /urenZonder/],
-    [zonderUren, 'ontbrekend_veld', /urenZonder/],
-    [{ ...goed, d: 0 }, 'ongeldige_invoer', /casus\.kd\.d/],
-    [{ ...goed, d: 2.5 }, 'ongeldige_invoer', /casus\.kd\.d/],
-    [zonderHerkomst, 'ontbrekend_veld', /herkomst/],
+    [zonder('vervangtijd'), 'ontbrekend_veld', /vervangtijd/],
+    [{ ...goed, vervangtijd: 5 }, 'ongeldige_invoer', /vervangtijd/],
+    [zonder('b'), 'ontbrekend_veld', /casus\.kd\.b/],
+    [{ ...goed, b: {} }, 'ontbrekend_veld', /casus\.kd\.b/],
+    [{ ...goed, b: { B2: 5 } }, 'onbekend_veld', /B2/],
+    [{ ...goed, b: { B3: '3' } }, 'ongeldige_invoer', /b\.B3/],
+    [zonder('v'), 'ontbrekend_veld', /casus\.kd\.v/],
+    [{ ...goed, v: { V9: 'ja' } }, 'onbekend_veld', /V9/],
+    [{ ...goed, v: { V1: 'misschien' } }, 'ongeldige_invoer', /v\.V1/],
+    [{ ...goed, verzwaring: 'ja' }, 'ongeldige_invoer', /verzwaring/],
+    [{ ...goed, bsnAantal: -1 }, 'ongeldige_invoer', /bsnAantal/],
+    [{ ...goed, bsnAantal: 1.5 }, 'ongeldige_invoer', /bsnAantal/],
+    [{ ...goed, atlas: 'D' }, 'ongeldige_invoer', /atlas/],
+    [{ ...goed, integriteit: 0 }, 'ongeldige_invoer', /integriteit/],
+    [{ ...goed, wettelijkMinimum: 5 }, 'ongeldige_invoer', /wettelijkMinimum/],
+    [zonder('herkomst'), 'ontbrekend_veld', /herkomst/],
     [{ ...goed, herkomst: 'x'.repeat(KD_LIMIETEN.herkomst + 1) }, 'ongeldige_invoer', /te lang/],
     [{ ...goed, toelichting: 5 }, 'ongeldige_invoer', /toelichting/],
   ]) assert.throws(() => lees1(kd), (e) => e instanceof MeetbaarFout && e.code === code && veld.test(e.message), JSON.stringify(kd));
 });
-
-// ---------------------------------------------------------------------------------------------
-// Pariteit met de bron. MATRIX_KD spiegelt versie 1 (d02ab44); die staat vastgezet in test/fixtures/, omdat
-// seal-formule/matrix-k-d.yaml op main sindsdien versie 2 is (andere opbouw, nog niet overgenomen). Met
-// MATRIX_KD_YAML=<pad> kan de test tegen een andere versie 1 draaien.
-
-const HIER = path.dirname(fileURLToPath(import.meta.url));
-const YAML_PAD = process.env.MATRIX_KD_YAML || path.resolve(HIER, 'fixtures/matrix-k-d-v1.yaml');
-const REPO_YAML = path.resolve(HIER, '../../seal-formule/matrix-k-d.yaml');
-const repoVersie = fs.existsSync(REPO_YAML) ? Number(/^versie:\s*(\d+)/m.exec(fs.readFileSync(REPO_YAML, 'utf8'))?.[1]) : null;
-
-/** Kleine parser voor precies dit bestand: ingesprongen sleutels, lijsten, en {…}/[…] op één regel. Geen npm-pakket. */
-function leesYaml(tekst) {
-  const buitenTekst = (s, patroon, fn) => s.replace(new RegExp(`"(?:[^"\\\\]|\\\\.)*"|${patroon}`, 'g'), (m, ...g) => (m.startsWith('"') ? m : fn(m, ...g)));
-  const waarde = (s) => {
-    if (/^[[{]/.test(s)) return JSON.parse(buitenTekst(s, '([{,]\\s*)(\\w+):', (m, voor, sleutel) => `${voor}"${sleutel}":`));
-    if (/^(".*"|null|true|false|-?\d+(\.\d+)?)$/.test(s)) return JSON.parse(s);
-    return s;
-  };
-  const regels = tekst.split('\n')
-    .map((r) => buitenTekst(r, '#.*$', () => '').trimEnd())
-    .filter(Boolean)
-    .map((r) => ({ inspring: r.length - r.trimStart().length, inhoud: r.trim() }));
-  let i = 0;
-  const blok = (inspring) => {
-    const lijst = regels[i].inhoud.startsWith('- ');
-    const uit = lijst ? [] : {};
-    while (i < regels.length && regels[i].inspring === inspring) {
-      const { inhoud } = regels[i++];
-      if (lijst) {
-        uit.push(waarde(inhoud.slice(2)));
-        continue;
-      }
-      const m = /^(\w+):(?:\s+(.*))?$/.exec(inhoud);
-      assert.ok(m, `onleesbare regel in de YAML: ${inhoud}`);
-      uit[m[1]] = m[2] !== undefined ? waarde(m[2]) : blok(regels[i].inspring);
-    }
-    return uit;
-  };
-  const uit = blok(0);
-  assert.equal(i, regels.length, 'niet de hele YAML gelezen');
-  return uit;
-}
-
-function vergelijkMetYaml(pad) {
-  const { bron, ...spiegel } = MATRIX_KD;
-  assert.deepEqual(leesYaml(fs.readFileSync(pad, 'utf8')), spiegel);
-}
-
-test('matrix: MATRIX_KD is gelijk aan de vastgezette bron (versie 1, d02ab44)', () => vergelijkMetYaml(YAML_PAD));
-
-test('matrix: MATRIX_KD is gelijk aan seal-formule/matrix-k-d.yaml', {
-  skip: repoVersie === MATRIX_KD.versie ? false
-    : `seal-formule/matrix-k-d.yaml is versie ${repoVersie}, de spiegel is versie ${MATRIX_KD.versie}; nog niet overgenomen`,
-}, () => vergelijkMetYaml(REPO_YAML));

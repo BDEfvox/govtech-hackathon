@@ -219,7 +219,31 @@ function toetsHtml() {
 ${x.grootheden.length ? `<p class="pf-klein">Gaat over: ${grootheden(x.grootheden)}</p>` : ''}${x.herkomst ? `<p class="pf-klein">Herkomst: ${E(x.herkomst)}</p>` : ''}</li>`).join('')}</ul></div>`;
 }
 
-/** Waar het niveau vandaan komt: de matrix K×D (met invoer en meldingen) of de aanname van de casus. */
+/** De invoer van de matrix K×D in gewone woorden: stap 0, de toetsantwoorden en wat verder is aangevinkt. */
+function kdInvoerTekst(i = {}) {
+  const lijst = (o, kies) => Object.entries(o ?? {}).filter(([, x]) => kies(x)).map(([k]) => k).join(', ');
+  const ja = lijst(i.v, (x) => x === 'ja');
+  const weetNiet = lijst(i.v, (x) => x === 'weet-ik-niet');
+  const open = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `V${n}`).filter((n) => i.v?.[n] === undefined).join(', ');
+  return [
+    `stap 0 "${i.stap0}"${i.formeelKritiek ? ' (formeel aangewezen)' : ''}`,
+    Object.entries(i.b ?? {}).map(([k, x]) => `${k} = ${x}`).join(', '),
+    `vervangtijd band ${i.vervangtijd}`,
+    `V-vragen ja: ${ja || 'geen'}`,
+    weetNiet ? `weet ik niet: ${weetNiet}` : '',
+    open ? `niet beantwoord: ${open}` : '',
+    i.bijzonder ? 'bijzondere persoonsgegevens' : '',
+    i.bsnAantal ? `BSN van ${i.bsnAantal} personen` : '',
+    i.financieelOfInlog ? 'financiële of inloggegevens' : '',
+    i.staatsgeheim ? 'staatsgeheim' : '',
+    i.atlas ? `ATLAS-profiel ${i.atlas}` : '',
+    i.integriteit ? `integriteit ${i.integriteit}` : '',
+    i.wettelijkMinimum ? `wettelijk minimum ${i.wettelijkMinimum}` : '',
+    i.verzwaring ? 'verzwaring' : '',
+  ].filter(Boolean).join('; ');
+}
+
+/** Waar het niveau vandaan komt: de matrix K×D (met invoer, regels en meldingen) of de aanname van de casus. */
 function profielUitlegHtml() {
   const m = S.meetbaar;
   const p = m.profiel?.['SOV-1'];
@@ -233,8 +257,9 @@ function profielUitlegHtml() {
     : '';
   return `<p class="cs">${wieChip('regel')} Octavians matrix K×D (voorlopig) bepaalt het niveau: <b>${E(b.K)} × ${E(b.D)}</b> geeft eis <b>SEAL-${E(b.eis)}</b>, streefniveau SEAL-${E(b.streef)}. Alle acht doelen krijgen dat niveau; een verschil per doel (formule v3) staat nog niet op main. ${wijzig}</p>
 ${kv([
-    ['Invoer', `stap 0 "${E(b.invoer?.stap0)}", ${E(b.invoer?.urenZonder)} uur zonder het systeem, D${E(b.invoer?.d)}${kd?.herkomst ? `<span class="rk">${E(kd.herkomst)}</span>` : ''}`],
+    ['Invoer', `${E(kdInvoerTekst(b.invoer))}${kd?.herkomst ? `<span class="rk">${E(kd.herkomst)}</span>` : ''}`],
     ...(kd?.toelichting ? [['Toelichting', E(kd.toelichting)]] : []),
+    ...(b.regels?.length ? [['Toegepaste regels', b.regels.map((r) => `<span class="rk"><b>${E(r.id)}</b> ${E(r.waarom)}</span>`).join('')]] : []),
     ...(b.meldingen?.length ? [['Meldingen van de matrix', b.meldingen.map((x) => `<span class="rk">${E(x)}</span>`).join('')]] : []),
     ['Bron', E(b.bron)],
   ])}

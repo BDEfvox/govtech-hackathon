@@ -6,10 +6,13 @@
   "sealHerkomst": "Voorbeeld: eigen risicoafweging van de gemeente op basis van kritikaliteit en dataclassificatie",
   "kd": {
     "stap0": "kern",
-    "urenZonder": 72,
-    "d": 3,
+    "b": { "B7": 4 },
+    "vervangtijd": 3,
+    "v": { "V1": "nee", "V2": "nee", "V3": "nee", "V4": "ja", "V5": "ja", "V6": "nee", "V7": "nee", "V8": "nee" },
+    "bsnAantal": 10000,
+    "verzwaring": false,
     "herkomst": "aanname van het team (voorbeeldcasus), geen gegevens van een gemeente",
-    "toelichting": "Stap 0 'kern': een belangrijke taak, uitval is tijdelijk op te vangen. Uitvalduur: aangenomen dat de gemeente 72 uur zonder het zaaksysteem kan; de voorbeeld-BIA noemt een hersteltijd van 8 uur, en ook dan blijft de uitkomst K2 omdat stap 0 'kern' op K2 begrenst. D3: de voorbeeld-BIA noemt zaakdossiers met BSN, naam en adres van inwoners en bedrijven, voor de hele gemeente; de matrix noemt 'BSN in bulk' als voorbeeld bij D3. De casus noemt geen bijzondere persoonsgegevens."
+    "toelichting": "Stap 0 'kern', de kritikaliteit van de casus. B7 = 4 (herstel tot 8 uur): de voorbeeld-BIA noemt een hersteltijd van 8 uur; B3 en B4 zijn niet beantwoord. Vervangtijd band 3 (tot een jaar): onze aanname, het voorstel in MATRIX-K-D.md voor een zaaksysteem als SaaS. V4 en V5 ja en BSN van meer dan 1.000 personen: de BIA noemt zaakdossiers met BSN, naam en adres; het aantal 10.000 is onze aanname. Over geheim, levensgevaar, openbaarheid en bijzondere persoonsgegevens zegt de casus niets; die vragen staan als aanname op nee. Geen verzwaring en geen ATLAS-profiel."
   },
   "toelichting": "Dit is de persona van de challenge (ICT-inkoopadviseur van een middelgrote gemeente die een nieuw zaaksysteem aanbesteedt). Alle waarden zijn voorbeeldwaarden die wij zelf kozen, er is geen echte aanbesteding: organisatie 'Gemeente Voorbeeldstad', SEAL-3, SaaS, tendersoort 'ict-zaak', persoonsgegevens, 12 koppelingen, € 450.000 over 48 maanden, kritikaliteit 'kern', BBN2.",
   "func": {
