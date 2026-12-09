@@ -256,11 +256,11 @@ ijkset:
   - {naam: "DigiD", taak: 4, bereik: 4, tijd: 4, vervangtijd: 3, gegevens: 2, verwacht_streef: 4, verwacht_eis: 3, uitleg: "vitaal proces, heel Nederland, uit binnen vier uur voelbaar; vervangen duurt tot een jaar; BSN is 2"}
   - {naam: "Meldkamer regio", taak: 4, bereik: 3, tijd: 4, vervangtijd: 3, gegevens: 2, ondergrens: 3, verwacht_streef: 4, verwacht_eis: 3, uitleg: "112 is vitaal; een regio; direct voelbaar; opsporings- en veiligheidsdomein geeft ondergrens 3"}
   - {naam: "Zaaksysteem gemeente", taak: 3, bereik: 2, tijd: 2, vervangtijd: 3, gegevens: 2, verwacht_streef: 2, verwacht_eis: 2, uitleg: "wettelijke termijnen lopen binnen dagen af; hele gemeente; veel koppelingen, dus tot een jaar"}
-  - {naam: "Website gemeente", taak: 1, bereik: 2, tijd: 1, vervangtijd: 1, gegevens: 1, verwacht_streef: 1, verwacht_eis: 1, uitleg: "alleen informatie; opnieuw bouwen kan in weken; intern is 1 door de beheeraccounts"}
+  - {naam: "Website gemeente", taak: 1, bereik: 2, tijd: 1, vervangtijd: 1, gegevens: 1, verwacht_streef: 2, verwacht_eis: 2, uitleg: "alleen informatie; opnieuw bouwen kan in weken; intern is 1 door de beheeraccounts"}
   - {naam: "Parkeer-app", taak: 2, bereik: 2, tijd: 2, vervangtijd: 1, gegevens: 2, verwacht_streef: 2, verwacht_eis: 2, uitleg: "inwoners merken het, geen wettelijke termijn; kenteken is een persoonsgegeven; vervangen in weken"}
   - {naam: "Salaris Rijk", taak: 2, bereik: 4, tijd: 2, vervangtijd: 3, gegevens: 3, verwacht_streef: 4, verwacht_eis: 3, uitleg: "salarisuitbetaling kan een paar dagen wachten; alle Rijksmedewerkers; verzuimgegevens zijn bijzonder; combinatieregel geeft streef 4"}
   - {naam: "GGD-dossier", taak: 3, bereik: 3, tijd: 2, vervangtijd: 3, gegevens: 3, verwacht_streef: 4, verwacht_eis: 3, uitleg: "wettelijke taak infectiebestrijding; regio; medische gegevens; vervangen duurt tot een jaar"}
-  - {naam: "Kaartviewer open data", taak: 1, bereik: 2, tijd: 1, vervangtijd: 0, gegevens: 0, verwacht_streef: 1, verwacht_eis: 1, uitleg: "alleen openbare kaartlagen; in dagen te vervangen"}
+  - {naam: "Kaartviewer open data", taak: 1, bereik: 2, tijd: 1, vervangtijd: 0, gegevens: 0, verwacht_streef: 2, verwacht_eis: 2, uitleg: "alleen openbare kaartlagen; in dagen te vervangen"}
   - {naam: "Back-updienst gemeente", taak: 1, bereik: 2, tijd: 1, vervangtijd: 2, gegevens: 3, verwacht_streef: 3, verwacht_eis: 3, uitleg: "er valt niets stil, maar de back-up bevat alles inclusief bijzondere gegevens; vervangen in maanden"}
   - {naam: "Pentest-leverancier met toegang", taak: 1, bereik: 1, tijd: 0, vervangtijd: 0, gegevens: 2, scope: "geen", verwacht_streef: 2, verwacht_eis: 2, uitleg: "scope geen is niet toegestaan zodra de leverancier toegang heeft: gerekend als beheer; elke andere partij neemt het in dagen over"}
   - {naam: "Operationele technologie waterstaat", taak: 4, bereik: 3, tijd: 4, vervangtijd: 4, gegevens: 1, scope: "software", verwacht_streef: 4, verwacht_eis: 3, uitleg: "sluizen en kunstwerken; software draait bij de opdrachtgever maar met licentie en onderhoud: toegang telt, dus beheer+software; vervangen duurt jaren"}
@@ -385,7 +385,7 @@ voorbeelden:
   - {naam: "Zaaksysteem gemeente", taak: 3, bereik: 2, tijd: 2, vervangtijd: 3, gegevens: 2, verwacht_streef: 2, verwacht_eis: 2}
   - {naam: "Zaaksysteem gemeente, niet te vervangen", taak: 3, bereik: 2, tijd: 2, vervangtijd: 4, gegevens: 2, verwacht_streef: 3, verwacht_eis: 3}
   - {naam: "Burgerzaken gemeente (BRP)", taak: 3, bereik: 2, tijd: 3, vervangtijd: 3, gegevens: 2, ondergrens: 3, verwacht_streef: 3, verwacht_eis: 3}
-  - {naam: "Website gemeente", taak: 1, bereik: 2, tijd: 1, vervangtijd: 1, gegevens: 1, verwacht_streef: 1, verwacht_eis: 1}
+  - {naam: "Website gemeente", taak: 1, bereik: 2, tijd: 1, vervangtijd: 1, gegevens: 1, verwacht_streef: 2, verwacht_eis: 2}
   - {naam: "Parkeer-app", taak: 2, bereik: 2, tijd: 2, vervangtijd: 1, gegevens: 2, verwacht_streef: 2, verwacht_eis: 2}
   - {naam: "GGD-dossier", taak: 3, bereik: 3, tijd: 2, vervangtijd: 3, gegevens: 3, verwacht_streef: 4, verwacht_eis: 3}
   - {naam: "Meldkamer, in drie dagen vervangbaar", taak: 4, bereik: 3, tijd: 4, vervangtijd: 0, gegevens: 2, verwacht_streef: 2, verwacht_eis: 2}
@@ -393,8 +393,8 @@ voorbeelden:
   - {naam: "Staatsgeheim, software, toegang niet uitgesloten", taak: 3, bereik: 2, tijd: 2, vervangtijd: 2, gegevens: 4, scope: "software", verwacht_streef: 4, verwacht_eis: 4}
   - {naam: "Inhuur programmeurs, toegang uitgesloten", taak: 1, bereik: 1, tijd: 0, vervangtijd: 0, gegevens: 2, scope: "geen", toegang_uitgesloten: true, verwacht_streef: null, verwacht_eis: null}
   - {naam: "Hosting 126 applicaties", taak: 3, bereik: 2, tijd: 2, vervangtijd: 4, gegevens: 3, verwacht_streef: 4, verwacht_eis: 3}
-  - {naam: "Kaartviewer open data", taak: 1, bereik: 2, tijd: 1, vervangtijd: 0, gegevens: 0, verwacht_streef: 1, verwacht_eis: 1}
-  - {naam: "Uitval maakt niet uit", taak: 0, bereik: 1, tijd: 0, vervangtijd: 0, gegevens: 0, verwacht_streef: 0, verwacht_eis: 0}
+  - {naam: "Kaartviewer open data", taak: 1, bereik: 2, tijd: 1, vervangtijd: 0, gegevens: 0, verwacht_streef: 2, verwacht_eis: 2}
+  - {naam: "Uitval maakt niet uit", taak: 0, bereik: 1, tijd: 0, vervangtijd: 0, gegevens: 0, verwacht_streef: 2, verwacht_eis: 2}
   - {naam: "Wettelijk minimum 3", taak: 1, bereik: 1, tijd: 1, vervangtijd: 1, gegevens: 1, wettelijk_minimum: 3, wettelijk_bron: "Wet X, artikel Y (voorbeeld)", verwacht_streef: 3, verwacht_eis: 3}
   - {naam: "Applicatiebeheer zonder hosting", taak: 2, bereik: 2, tijd: 2, vervangtijd: 2, gegevens: 2, scope: "beheer", verwacht_streef: 2, verwacht_eis: 2}
   - {naam: "Lage impact, medische gegevens", taak: 1, bereik: 1, tijd: 1, vervangtijd: 1, gegevens: 3, verwacht_streef: 3, verwacht_eis: 3}
