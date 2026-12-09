@@ -153,6 +153,7 @@ Met `leveranciersafhankelijk: ja` moeten deze clausules in de selectie zitten. O
 - **M1** vraagt een werkend hulpmiddel op minstens **twee casussen met verschillende scope**, waarbij de sets verschillen waar de scope verschilt.
 - **S1** vraagt de aangeleverde casussen in `cases/`: BAG Purmerend, HENT Amsterdam, standaardprogrammatuur GGD Hollands Noorden en GGD forensische geneeskunde.
 - **Ons meetbaar-deel draait nu op één verzonnen casus** (zaaksysteem, Voorbeeldstad).
+- **Stand 9 dec:** casus en selectie van BAG Purmerend staan klaar (`systeem/casussen/bag-purmerend.json`, `systeem/data/selectie-bag-purmerend.json`): SEAL-2, 46 clausules, 73 afvallers, met voorbeeld-toetsantwoorden van het team op B3 en B7. Er zit geen eigen aanbestedingsdocument in het corpus. De opname met het echte model volgt.
 - **Advies:** voeg minstens één aangeleverde casus toe met een andere scope, bijvoorbeeld BAG Purmerend. Neem die op als tweede opname, en laat zien dat er andere clausules, grootheden en waarden uitkomen. Let op leave-one-out: een casus die zelf in het corpus staat, mag geen bron voor zichzelf zijn.
 
 ### G. Metis per clausule (wij, gebouwd)

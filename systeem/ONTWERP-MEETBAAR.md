@@ -266,7 +266,7 @@ passen bij de open plek afzonderlijk worden getoond.
 - Later, niet voor donderdag:
   - de site zelf laten aanroepen (Octavians PR 11);
   - het uitfaseren van `analyse.js`;
-  - de contrastcasus BAG.
+  - de opname van de contrastcasus BAG (casus en selectie staan klaar, zie §9).
 - De kansen en vlaggen zijn beschikbaar in de opname. De site-koppeling moet de twee maten en de beoordelingsvolgorde tonen zoals in `KOPPELING-SITE.md`.
 - De dekking is een vaste lijst uit `wet.js`.
 
@@ -276,7 +276,10 @@ passen bij de open plek afzonderlijk worden getoond.
   - Dit is de persona van de challenge. De waarden zijn zelf gekozen en zo gelabeld.
   - Aanname SEAL-3, tendersoort `ict-zaak`.
   - Octavians selectie geeft 46 clausules (`data/selectie-zaaksysteem-saas.json`, gemaakt met `scripts/bouw_selectie.py`). 22 daarvan hebben samen 36 open plekken, en 13 verwijzen naar een SOV-doel.
-- **Contrast (als er tijd is): BAG Purmerend, SEAL-2.** Dit is Octavians casus, een echte TenderNed-aanbesteding.
+- **Contrast: BAG Purmerend, SEAL-2** (`casussen/bag-purmerend.json`, `data/selectie-bag-purmerend.json`). Dit is Octavians casus, een echte TenderNed-aanbesteding (TN-569372).
+  - 46 clausules en 73 afvallers, gelijk aan `contracten/casussen/bag-purmerend.md`. Evenveel als bij het zaaksysteem, maar 8 clausules zitten alleen in de ene en 8 alleen in de andere.
+  - De toetsantwoorden B3 en B7 zijn voorbeeldantwoorden van het team, niet van de gemeente.
+  - De opname met het echte model volgt nog.
 
 ## 10. Modules
 
