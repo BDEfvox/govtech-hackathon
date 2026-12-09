@@ -8,7 +8,8 @@
 //             response_format:{type:'json_object'}, reasoning_effort:'none' }
 //      - response_format json_object | json_schema wordt in de reasoning-docs genoemd ("ask for it with
 //        response_format (json_object or json_schema)"). Wij sturen json_object én vragen JSON in de prompt.
-//      - reasoning_effort: 'none' | 'minimal' | 'low' | 'medium' | 'high' voor glm-5.3 / glm-5.3-flash.
+//      - reasoning_effort: 'none' | 'minimal' | 'low' | 'medium' | 'high' voor glm-5.3 / glm-5.3-flash;
+//        deepseek-v4.1-flash-1017 (standaard) nam 'none' aan in de live opnames van 9 dec.
 //        Andere modellen accepteren andere waarden (green-r weigert 'none'); zet `redenering: null` om te weglaten.
 //    Response: { id, object, created, model, choices:[{index, message:{role, content, reasoning_content?},
 //                finish_reason}], usage:{prompt_tokens, completion_tokens, total_tokens, ...},
@@ -37,6 +38,7 @@
 // (nooit raden) en de ruwe waarde blijft in `impact.raw`.
 
 import { korteHash } from './json.js';
+import { hoeveelheden, normaliseerWaarde, DUUR_EENHEDEN } from '../getallen.js';
 
 export const STANDAARD_BASIS = 'https://api.greenpt.ai';
 
@@ -116,7 +118,8 @@ function statusBericht(status, serverTekst) {
 export function maakGreenPT({
   apiKey,
   basisUrl = STANDAARD_BASIS,
-  chatModel = 'glm-5.3',
+  // Standaard het model van de live opnames (9 dec 2026); verwerkt reasoning_effort 'none' zonder fout.
+  chatModel = 'deepseek-v4.1-flash-1017',
   signaalModel = 'metis',
   fetch: fetchFn,
   timeoutMs = 60000,
@@ -319,7 +322,11 @@ function leesPassages(prompt) {
 
 /**
  * Deterministische, offline provider voor tests en de expliciete `--mock`-demovlag. Meldt model 'mock' en impact null.
- * Leest de gestructureerde blokken uit de prompts van prompts.js; er gebeurt geen echte analyse.
+ * Leest de gestructureerde blokken uit de prompts van prompts.js en meetbaar.js; er gebeurt geen echte analyse.
+ * `meetwaardeFouten: { verzonnenCitaat: [grootheid-id], waardeNietInCitaat: [grootheid-id], verzonnenKandidaat:
+ * [grootheid-id] }` laat de mock voor die grootheden bewust fouten maken, om de controles te laten zien: alleen een
+ * kandidaat met een verzonnen citaat, alleen een kandidaat met een waarde buiten het citaat, of naast echte
+ * kandidaten één met een verzonnen citaat.
  */
 export function maakMockProvider(opties = {}) {
   const modelNaam = opties.model || 'mock';
@@ -335,6 +342,7 @@ export function maakMockProvider(opties = {}) {
       let uit;
       if (taak === 'verificatie') uit = mockVerificatie(gebruiker, passages);
       else if (taak === 'extra') uit = mockExtra(passages);
+      else if (taak === 'meetwaarde') uit = mockMeetwaarde(gebruiker, passages, opties.meetwaardeFouten ?? {});
       else throw new AiFout('mock', 'De mock-provider kent deze taak niet.');
       return { tekst: JSON.stringify(uit), model: modelNaam, impact: null };
     },
@@ -416,4 +424,55 @@ function mockExtra(passages) {
     });
   }
   return { voorstellen };
+}
+
+// Meetwaarde: per bron de eerste zin (in passagevolgorde) met een hoeveelheid in de gevraagde eenheid, hoogstens drie
+// bronnen. Geen oordeel over de inhoud; alleen getallen en eenheden. Voor eenheid 'tekst' geeft de mock geen waarde.
+// De kandidaten staan bewust in omgekeerde passagevolgorde, zodat de vaste volgorderegel iets te doen heeft.
+const MOCK_EENHEID_WOORD = { uur: ['uur', 'uur'], minuut: ['minuut', 'minuten'], werkdag: ['werkdag', 'werkdagen'], dag: ['dag', 'dagen'], week: ['week', 'weken'], maand: ['maand', 'maanden'], jaar: ['jaar', 'jaar'] };
+
+function mockWaardeUit(zin, eenheid) {
+  const toks = hoeveelheden(zin);
+  const nl = (n) => String(n).replace('.', ',');
+  const metWoord = (t) => `${nl(t.getal)} ${MOCK_EENHEID_WOORD[t.eenheid][t.getal === 1 ? 0 : 1]}`;
+  if (eenheid === '%') { const t = toks.find((x) => x.eenheid === '%'); return t ? `${nl(t.getal)}%` : null; }
+  if (eenheid === 'tijd') { const t = toks.filter((x) => x.tijd); return t.length >= 2 ? `${t[0].tijd}-${t[1].tijd}` : null; }
+  if (eenheid === 'frequentie') { const m = /per (dag|week|maand|kwartaal|jaar)/.exec(normaliseerWaarde(zin)); return m ? m[0] : null; }
+  if (eenheid === 'duur') { const t = toks.find((x) => DUUR_EENHEDEN.includes(x.eenheid)); return t ? metWoord(t) : null; }
+  if (MOCK_EENHEID_WOORD[eenheid]) { const t = toks.find((x) => x.eenheid === eenheid); return t ? metWoord(t) : null; }
+  return null;
+}
+
+function mockMeetwaarde(prompt, passages, fouten) {
+  const id = /^id: (\S+)/m.exec(prompt)?.[1] ?? 'onbekend';
+  const naam = /^naam: ([^\n]+)/m.exec(prompt)?.[1] ?? id;
+  const eenheid = /^eenheid: (\S+)/m.exec(prompt)?.[1] ?? 'tekst';
+  const perBron = new Map();
+  for (const [pid, tekst] of passages) {
+    const bron = pid.split('#')[0];
+    if (perBron.has(bron)) continue;
+    for (const zin of zinnen(tekst)) {
+      if (zin.includes('…')) continue;
+      const waarde = mockWaardeUit(zin, eenheid);
+      if (!waarde) continue;
+      perBron.set(bron, { waarde, passageId: pid, zin });
+      break;
+    }
+  }
+  const treffers = [...perBron.values()];
+  if (!treffers.length) return { geenWaarde: true, reden: `[mock] Geen zin met een hoeveelheid in de eenheid "${eenheid}" in de passages.` };
+
+  const echt = ({ waarde, passageId, zin }) => ({ waarde, passageId, citaat: zin, toelichting: `[mock] Eerste zin in deze bron met een hoeveelheid in de eenheid "${eenheid}".` });
+  const verzonnen = ({ waarde, passageId }) => ({ waarde, passageId, citaat: `Volgens deze bron bedraagt de ${naam.toLowerCase()} altijd ${waarde}.`, toelichting: '[mock] Bewust verzonnen citaat, om de citaatcontrole te laten zien.' });
+  const heeft = (soort) => (fouten[soort] ?? []).includes(id);
+  if (heeft('verzonnenCitaat')) return { kandidaten: [verzonnen(treffers[0])] };
+  if (heeft('waardeNietInCitaat')) {
+    const [{ waarde, passageId, zin }] = treffers;
+    const anders = waarde.replace(/\d+/, (n) => String(Number(n) + 1));
+    return { kandidaten: [{ waarde: anders, passageId, citaat: zin, toelichting: '[mock] Bewust een waarde die niet in het citaat staat, om de waardecontrole te laten zien.' }] };
+  }
+  if (heeft('verzonnenKandidaat')) {
+    return { kandidaten: [verzonnen(treffers[2] ?? treffers[0]), ...treffers.slice(0, 2).map(echt).reverse()] };
+  }
+  return { kandidaten: treffers.slice(0, 3).map(echt).reverse() };
 }
