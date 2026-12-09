@@ -123,3 +123,51 @@ textarea.veld{padding:10px 14px}
 .veld::placeholder{color:var(--muted)}
 .veld:hover{border-color:color-mix(in srgb,var(--ink) 45%,var(--line2))}
 .veld.pil{border-radius:var(--r-pil);padding:0 18px}
+
+/* ==========================================================================
+   Paginapatroon: weinig tekst, veel lucht, één ding tegelijk.
+   Elk scherm: een kop (.kop), daaronder een leeskolom (.kolom) met uitklaprijen (.rijen > details.rij).
+   Wat niet in het eerste beeld hoort, zit één klik diep: in een rij of in een uitleg-uitklapper (details.uitleg).
+   ========================================================================== */
+
+/* ---------- paginakop: één titel, hooguit één zin ---------- */
+.kop{margin:0 0 32px}
+.kop h1,.kop h2{margin:0;font-size:28px;line-height:1.2;font-weight:500;letter-spacing:-.01em}
+.kop p{margin:8px 0 0;color:var(--muted);font-size:16px;line-height:1.5;max-width:60ch}
+
+/* ---------- leeskolom ---------- */
+.kolom{max-width:800px;margin-inline:auto}
+
+/* ---------- sectiekop en stille tekst ---------- */
+.sectie{margin:40px 0 12px;font-size:13px;font-weight:500;color:var(--muted)}
+.stil{color:var(--muted);font-size:13px}
+
+/* ---------- uitklaprij: titel links, een stil gegeven rechts, de inhoud na een klik ---------- */
+.rijen{border-top:1px solid var(--line)}
+details.rij{border-bottom:1px solid var(--line)}
+details.rij>summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 4px;font-weight:500;cursor:pointer;list-style:none}
+details.rij>summary::-webkit-details-marker{display:none}
+details.rij>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 6px 4px 4px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+details.rij[open]>summary::after{margin-bottom:-4px;transform:rotate(-135deg)}
+details.rij>summary:hover{color:var(--aink)}
+.rij-t{flex:1 1 auto;min-width:0}                                          /* titel */
+.rij-m{flex:none;color:var(--muted);font-size:13px;font-weight:400}        /* stil gegeven rechts */
+.rij-w{flex:none;color:var(--aink);font-weight:500}                        /* waarde rechts */
+.rij-b{padding:4px 4px 28px}                                               /* inhoud van de rij */
+/* dezelfde regel als link of knop, zonder uitklappen */
+a.rij,button.rij{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-weight:500;text-align:left;text-decoration:none;cursor:pointer}
+a.rij:hover,button.rij:hover{color:var(--aink)}
+
+/* ---------- uitleg-uitklapper: een stille tekstknop die toelichting toont ---------- */
+details.uitleg>summary{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;margin-left:-12px;border-radius:var(--r-pil);color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;list-style:none}
+details.uitleg>summary::-webkit-details-marker{display:none}
+details.uitleg>summary::before{content:"";flex:none;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.uitleg[open]>summary::before{transform:rotate(45deg)}
+details.uitleg>summary:hover{background:var(--raise);color:var(--ink)}
+.uitleg-b{padding:8px 0 16px;color:var(--muted);font-size:14px;line-height:1.6;max-width:70ch}
+
+/* ---------- voortgang: een dunne lijn ---------- */
+.voortgang{height:4px;border-radius:2px;background:var(--raise2);overflow:hidden}
+.voortgang i{display:block;height:100%;border-radius:2px;background:var(--aink)}
+
+@media (prefers-reduced-motion:reduce){details.rij>summary::after,details.uitleg>summary::before,.btn,.seg-c button,.ctabs button,.keuze{transition:none}}
