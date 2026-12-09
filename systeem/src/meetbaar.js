@@ -208,6 +208,7 @@ export function pasProfielAan(profiel, doel, niveau, reden, door, nu = () => new
   kopie[doel] = {
     ...oud,
     niveau,
+    streef: Math.max(oud.streef ?? oud.niveau, niveau),
     herkomst: LABEL_AANGEPAST,
     geschiedenis: [...oud.geschiedenis, { van: oud.niveau, naar: niveau, vorigeHerkomst: oud.herkomst, reden: r, door: wie, op: tijdstip(nu) }],
   };

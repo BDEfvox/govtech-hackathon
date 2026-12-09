@@ -76,3 +76,21 @@ test('een gevraagde verhoging werkt op het herberekende profiel en houdt de bepa
   assert.equal(r.meetbaar.profiel['SOV-1'].bepaling.K, 'K2');
   assert.ok(r.meetbaar.profielHerberekend);
 });
+
+test('BAG: SEAL-eisen volgen de verhoging van SOV-1 naar SEAL-4, met en zonder matrix', () => {
+  const o = opname('bag-purmerend');
+  for (const kd of [kdVan('bag-purmerend'), undefined]) {
+    const { meetbaar } = P.metMatrixProfiel(o, kd, kern);
+    const verhoogd = kern.wijzigProfiel(meetbaar, 'SOV-1', 4, 'Hogere eisen aan zeggenschap', 'Ambtenaar');
+    const { uitkomst, reden } = sealEisenVoor(verhoogd);
+    assert.ok(uitkomst, reden);
+    const eisen = uitkomst.eisen.filter((e) => e.sov === 'SOV-1');
+    assert.ok(eisen.length);
+    assert.ok(eisen.every((e) => e.sealNiveau === 4));
+    assert.equal(verhoogd.profiel['SOV-1'].streef, 4);
+    assert.deepEqual(verhoogd.profiel['SOV-1'].bepaling, meetbaar.profiel['SOV-1'].bepaling);
+
+    const verlaagd = kern.wijzigProfiel(verhoogd, 'SOV-1', 3, 'Herziening van de eisen', 'Ambtenaar');
+    assert.equal(verlaagd.profiel['SOV-1'].streef, 4);
+  }
+});
