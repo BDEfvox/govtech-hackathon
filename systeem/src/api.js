@@ -8,7 +8,7 @@ import { individueleEisen, pve } from './pve.js';
 import { bouwBoom } from './boom.js';
 import * as bronnen from './bronnen.js';
 import { controleer } from './wet.js';
-import { maakMeetbaar, selectieUitIds, beoordeelVoorstel, wijzigProfiel } from './meetbaar.js';
+import { maakMeetbaar, selectieUitIds, beoordeelVoorstel, wijzigProfiel, voegMetisToe } from './meetbaar.js';
 import { meetbaarPve, MOCK_UITLEG } from './meetbaar-pve.js';
 import { valideerAanvraag, valideerOordeel, valideerProfiel } from './meetbaar-invoer.js';
 
@@ -118,13 +118,16 @@ export function maakApi(deps) {
     if (!provider || provider.beschikbaar === false) {
       throw new ApiFout(503, 'geen_provider', `Meetbaar maken kan nu niet. ${provider?.reden || 'Er is geen AI-provider geconfigureerd.'} Er is niets bewaard.`);
     }
-    const meetbaar = await kern(() => maakMeetbaar(aanvraag.casus, {
+    const zonderMetis = await kern(() => maakMeetbaar(aanvraag.casus, {
       selectie, corpus: deps.corpus, bronnen, provider, nu, inkoperDocumenten: aanvraag.inkoperDocumenten,
     }));
-    const { perAanroep } = meetbaar.ai;
+    const { perAanroep } = zonderMetis.ai;
     if (perAanroep.length && perAanroep.every((a) => a.fout)) {
       throw new ApiFout(502, 'ai_fout', `Alle ${perAanroep.length} modelaanroepen zijn mislukt: ${perAanroep[0].fout} Er is niets bewaard.`);
     }
+    // Metis-kansen na de chataanroepen (hoogstens twee per grootheid). Mislukt Metis, dan staat dat per voorstel
+    // als 'niet-gedraaid' met een reden; het Meetbaar wordt toch bewaard.
+    const { meetbaar } = await kern(() => voegMetisToe(zonderMetis, { provider, nu }));
     const tijd = nu().toISOString();
     const uit = {
       id: `mb_${deps.id().replace(/^an_/, '')}`,

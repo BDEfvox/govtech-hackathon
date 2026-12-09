@@ -67,7 +67,13 @@ mark{background:color-mix(in srgb,var(--warn) 30%,var(--card));color:var(--ink);
 .pf-oordeel>p{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pf-knoppen{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .pf-alt{list-style:none;padding:0;display:grid;gap:12px}
-.pf-alt li{border:1px dashed var(--line);border-radius:8px;padding:12px;display:grid;gap:8px;justify-items:start}
+.pf-alt>li{border:1px dashed var(--line);border-radius:8px;padding:12px;display:grid;gap:8px;justify-items:start}
+
+/* Metis: kans per kandidaat en vlaggen (signaal, geen besluit) */
+.chip.pf-vlag{font-weight:700;color:var(--ink);border-color:var(--warn);background:color-mix(in srgb,var(--warn) 30%,var(--card))}
+#pf-volgorde{margin-top:12px}
+.pf-metis{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:4px;font-size:14px}
+.pf-waarschuwing{margin:8px 0;padding:8px 12px;font-size:14px;color:var(--ink);border:1px solid var(--warn);border-left-width:4px;border-radius:8px;background:color-mix(in srgb,var(--warn) 14%,var(--card))}
 
 /* PvE */
 .pf-lg{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}

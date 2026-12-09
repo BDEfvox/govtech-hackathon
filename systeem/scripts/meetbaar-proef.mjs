@@ -1,10 +1,13 @@
 // Proef: de gekozen clausules van een casus meetbaar maken (src/meetbaar.js) en een opname wegschrijven.
-// Gebruik: node scripts/meetbaar-proef.mjs --casus zaaksysteem-saas [--mock] [--uit <pad>]
+// Gebruik: node scripts/meetbaar-proef.mjs --casus zaaksysteem-saas [--mock] [--uit <pad>] [--alleen-metis]
 //   --casus  naam van casussen/<casus>.json; de selectie komt uit data/selectie-<casus>.json
 //   --mock   deterministische nepprovider, geen netwerk en geen sleutel nodig. De mock geeft voor drie grootheden
 //            bewust een verzonnen citaat of een waarde buiten het citaat, zodat de controles zichtbaar zijn.
 //   --uit    pad van de opname (het Meetbaar-object plus het spoor van prompts en antwoorden);
 //            standaard ui/proef/meetbaar-<casus>.json (met --mock: ui/proef/meetbaar-<casus>-mock.json)
+//   --alleen-metis  draai alleen de Metis-kansen (src/meetbaar-metis.js) op een bestaande opname en schrijf die terug.
+//            De chataanroepen, waarden, volgorde en zekerheid blijven precies gelijk. Zonder deze vlag doet een
+//            volledige run eerst de chataanroepen en daarna Metis.
 // Documenten van de inkoper: casus.inkoperDocumenten = [{ titel, pad, herkomst }], pad relatief aan casussen/.
 // Zonder --mock: GreenPT met GREENPT_API_KEY uit systeem/.env. Model uit GREENPT_CHAT_MODEL, anders
 // deepseek-v4.1-flash-1017 (het model van de opname op main); redenering zoals de provider standaard doet.
@@ -15,7 +18,7 @@ import { parseArgs } from 'node:util';
 import * as bronnen from '../src/bronnen.js';
 import { maakGreenPT, maakMockProvider } from '../src/ai/provider.js';
 import { laadEnv } from '../src/node/env.js';
-import { maakMeetbaar } from '../src/meetbaar.js';
+import { maakMeetbaar, voegMetisToe } from '../src/meetbaar.js';
 
 const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const STANDAARD_MODEL = 'deepseek-v4.1-flash-1017';
@@ -25,7 +28,7 @@ export const MOCK_FOUTEN = { verzonnenCitaat: ['rapportagefrequentie'], waardeNi
 const leesJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 
 async function main() {
-  const { values } = parseArgs({ options: { casus: { type: 'string' }, mock: { type: 'boolean', default: false }, uit: { type: 'string' } } });
+  const { values } = parseArgs({ options: { casus: { type: 'string' }, mock: { type: 'boolean', default: false }, uit: { type: 'string' }, 'alleen-metis': { type: 'boolean', default: false } } });
   if (!values.casus) throw new Error('Gebruik: node scripts/meetbaar-proef.mjs --casus <casus> [--mock] [--uit <pad>]');
   const casusId = values.casus.replace(/\.json$/, '');
   const casusPad = path.join(SYSTEEM, 'casussen', `${casusId}.json`);
@@ -53,20 +56,30 @@ async function main() {
     if (!provider.beschikbaar) throw new Error(`${provider.reden} Gebruik --mock voor een run zonder netwerk.`);
   }
 
-  const uit = await maakMeetbaar(casus, { selectie, corpus, bronnen, provider, inkoperDocumenten, spoor: true });
-  const { spoor, ...meetbaar } = uit;
-  const opname = {
-    versie: 'proeflab-meetbaar-1',
-    gemaakt: new Date().toISOString(),
-    mock: values.mock,
-    ...(values.mock ? { mockFouten: MOCK_FOUTEN } : {}),
-    casusId,
-    meetbaar,
-    spoor,
-  };
   const doel = values.uit
     ? path.resolve(values.uit)
     : path.join(SYSTEEM, 'ui', 'proef', `meetbaar-${casusId}${values.mock ? '-mock' : ''}.json`);
+  let opname;
+  if (values['alleen-metis']) {
+    if (!fs.existsSync(doel)) throw new Error(`Geen opname om Metis op te draaien: ${doel}`);
+    const oud = leesJson(doel);
+    const { meetbaar, spoor: metisSpoor } = await voegMetisToe(oud.meetbaar, { provider, spoor: true });
+    opname = { ...oud, metisToegevoegd: new Date().toISOString(), meetbaar, spoor: { ...(oud.spoor ?? {}), metis: metisSpoor } };
+  } else {
+    const uit = await maakMeetbaar(casus, { selectie, corpus, bronnen, provider, inkoperDocumenten, spoor: true });
+    const { spoor, ...zonderMetis } = uit;
+    const { meetbaar, spoor: metisSpoor } = await voegMetisToe(zonderMetis, { provider, spoor: true });
+    opname = {
+      versie: 'proeflab-meetbaar-1',
+      gemaakt: new Date().toISOString(),
+      mock: values.mock,
+      ...(values.mock ? { mockFouten: MOCK_FOUTEN } : {}),
+      casusId,
+      meetbaar,
+      spoor: { ...spoor, metis: metisSpoor },
+    };
+  }
+  const { meetbaar } = opname;
   fs.mkdirSync(path.dirname(doel), { recursive: true });
   fs.writeFileSync(doel, `${JSON.stringify(opname)}\n`);
 
@@ -78,9 +91,13 @@ async function main() {
   console.log(`Grootheden ${t.grootheden} · voorgesteld ${tel('voorgesteld')} · waarde niet in citaat ${tel('waarde-niet-in-citaat')} · afgewezen ${tel('afgewezen')} · geen waarde ${tel('geen-waarde')} · fout ${tel('fout')}`);
   console.log(`Plekken: ingevuld ${t.ingevuld} · voorgesteld ${t.voorgesteld} · open ${t.open} · vage termen ${meetbaar.vaag.length} · plichten niet gedekt ${meetbaar.dekking.filter((d) => d.status === 'niet gedekt').length}`);
   console.log(`Aanroepen ${meetbaar.ai.aanroepen} · tokens ${meetbaar.ai.invoerTokens}/${meetbaar.ai.uitvoerTokens} · ${meetbaar.ai.energieWh.toFixed(3)} Wh · ${(meetbaar.duurMs / 1000).toFixed(1)} s`);
-  const regel = (naam, status, k) => console.log(`  ${naam.padEnd(32)} ${status.padEnd(22)} ${String(k.waarde ?? '-').padEnd(14)} ${String(k.zekerheid).padStart(3)}%  ${k.bron?.bronId ?? ''}`);
+  const m = meetbaar.metis;
+  console.log(`Metis ${m.model ?? '-'} · aanroepen ${m.aanroepen} (fouten ${m.fouten}) · tokens ${m.invoerTokens} · ${m.energieWh.toFixed(3)} Wh · ${m.gesignaleerd} voorstellen met kans, ${m.gevlagd} gevlagd${m.beschikbaar ? '' : ` · niet gedraaid: ${m.reden}`}`);
+  const kans = (k) => (typeof k.metis?.kans === 'number' ? `Metis ${k.metis.kans.toFixed(2)}${k.metis.spreiding != null ? ` ±${k.metis.spreiding.toFixed(2)}` : ''}` : '');
+  const regel = (naam, status, k) => console.log(`  ${naam.padEnd(32)} ${status.padEnd(22)} ${String(k.waarde ?? '-').padEnd(14)} ${String(k.zekerheid).padStart(3)}%  ${kans(k).padEnd(18)} ${k.bron?.bronId ?? ''}`);
   for (const x of v) {
     regel(x.grootheid, x.status, x);
+    for (const vl of x.signalen?.vlaggen ?? []) console.log(`  ${''.padEnd(32)} vlag ${vl.code}: ${vl.uitleg}`);
     for (const [i, a] of x.alternatieven.entries()) regel('', `alternatief ${i}`, a);
     for (const a of x.afgewezenKandidaten) console.log(`  ${''.padEnd(32)} ${'afgevallen'.padEnd(22)} ${String(a.waarde ?? '-').padEnd(14)}       ${a.reden}`);
   }

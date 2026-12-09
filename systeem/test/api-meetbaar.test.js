@@ -149,6 +149,18 @@ test('hele ronde: aanmaken, ophalen, oordeel, profiel en PvE in drie formaten', 
   // bestuurslaag komt aan in de aanbestedingsfeiten
   assert.ok(m.clausules.some((c) => c.openPlekken.some((p) => p.waarde === 'GIBIT 2025' && p.herkomst === 'invoer inkoper')));
   assert.equal(m.spoor, undefined);
+  // Metis-kansen na de chataanroepen, apart geteld van de chataanroepen
+  assert.equal(m.metis.beschikbaar, true);
+  assert.ok(m.metis.aanroepen > 0);
+  assert.ok(m.metis.gesignaleerd > 0);
+  assert.equal(m.beoordelingsvolgorde.ids.length, m.voorstellen.length);
+  for (const v of m.voorstellen) {
+    if (v.waarde && v.controles.citaatInBron) {
+      assert.equal(v.signalen.bron, 'mock', v.id);
+      assert.equal(typeof v.metis.kans, 'number', v.id);
+      for (const a of v.alternatieven) assert.equal(typeof a.metis.kans, 'number', v.id);
+    } else assert.equal(v.signalen.bron, 'niet-gedraaid', v.id);
+  }
 
   const opnieuw = await doe('GET', `/api/meetbaar/${m.id}`);
   assert.equal(opnieuw.status, 200);
@@ -285,10 +297,14 @@ test('oordeel met alternatief: waarde en bron van het alternatief, ook in het Pv
   assert.equal(b.bron.bronId, a.bron.bronId);
   assert.equal(b.reden, `alternatief uit ${a.bron.titel}`);
   assert.equal(b.label, 'alternatief gekozen door ambtenaar');
+  assert.equal(b.metisKans, a.metis.kans, 'de Metis-kans van het gekozen alternatief gaat mee');
   const pve = (await vraag('GET', `/api/meetbaar/${m.id}/pve`)).data;
   const plekken = pve.clausules.flatMap((c) => c.plekken).filter((p) => p.voorstelId === v.id && p.ingevuld);
   assert.ok(plekken.length);
-  for (const p of plekken) assert.deepEqual(p.bron, { bronId: a.bron.bronId, titel: a.bron.titel, plaats: a.bron.plaats, citaat: a.citaat });
+  for (const p of plekken) {
+    assert.deepEqual(p.bron, { bronId: a.bron.bronId, titel: a.bron.titel, plaats: a.bron.plaats, citaat: a.citaat });
+    assert.equal(p.metisKans, a.metis.kans);
+  }
 });
 
 test('ongeldige en te grote invoer wordt geweigerd, zonder iets te bewaren', async () => {

@@ -921,11 +921,11 @@ export function beoordeelVoorstel(meetbaar, voorstelId, { oordeel, waarde, alter
     const a = lijst[alternatief];
     nieuw = {
       status: 'andere-waarde', waarde: a.waarde, reden: isTekst(reden) ? reden.trim() : `alternatief uit ${a.bron.titel}`, label: LABEL_ALTERNATIEF,
-      alternatief, bron: { ...a.bron }, citaat: a.citaat, zekerheid: a.zekerheid,
+      alternatief, bron: { ...a.bron }, citaat: a.citaat, zekerheid: a.zekerheid, metisKans: a.metis?.kans ?? null,
     };
   } else if (oordeel === 'akkoord') {
     if (!v.waarde || v.controles?.citaatInBron !== true) throw new MeetbaarFout('geen_waarde', 'Er is geen gecontroleerde waarde om mee akkoord te gaan; kies "andere-waarde" met een reden.');
-    nieuw = { status: 'akkoord', waarde: v.waarde, reden: typeof reden === 'string' && reden.trim() ? reden.trim() : null, label: v.zekerheid > 0 ? 'voorstel goedgekeurd' : null };
+    nieuw = { status: 'akkoord', waarde: v.waarde, reden: typeof reden === 'string' && reden.trim() ? reden.trim() : null, label: v.zekerheid > 0 ? 'voorstel goedgekeurd' : null, metisKans: v.metis?.kans ?? null };
   } else if (oordeel === 'andere-waarde') {
     const w = verplicht(waarde, 'waarde');
     nieuw = { status: 'andere-waarde', waarde: w, reden: verplicht(reden, 'reden'), label: LABEL_AANGEPAST };
@@ -968,3 +968,4 @@ export function wijzigProfiel(meetbaar, doel, niveau, reden, door, nu = () => ne
 export { normaliseerWaarde, waardeInTekst };
 export { invulling };
 export { maakMeetbaarPve, meetbaarPve, variabelen } from './meetbaar-pve.js';
+export { voegMetisToe } from './meetbaar-metis.js';

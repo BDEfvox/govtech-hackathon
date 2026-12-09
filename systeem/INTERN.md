@@ -96,6 +96,11 @@ export function haalJson(tekst)                     // JSON robuust uit modeluit
 // src/meetbaar.js   export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider, nu, inkoperDocumenten, spoor }) → Meetbaar
 //                   export function selectieUitIds(clausules, { niveau, tendersoort, scope, gekozen, afvallers }) → selectie
 //                   beoordeelVoorstel / wijzigProfiel / pasProfielAan / maakNiveauprofiel (puur); zie CONTRACT.md, "Meetbaar"
+// src/meetbaar-metis.js   voegMetisToe(meetbaar, { provider, nu?, spoor? }) → { meetbaar, spoor }
+//                        puur: kansen per kandidaat, signalen, beoordelingsvolgorde, verbruik en log erbij
+//                        één ronde per grootheid; met alternatieven ook omgekeerd; maximaal 4 tegelijk
+//                        verandert geen waarde, kandidaatvolgorde, zekerheid of selectie; fouten krijgen een reden
+//                        ook geëxporteerd uit meetbaar.js; API en proefscript roepen dit na maakMeetbaar aan
 // src/meetbaar-invoer.js  valideerAanvraag / valideerOordeel / valideerProfiel (strenge controle voor de API), LIMIETEN
 // src/meetbaar-pve.js     maakMeetbaarPve(meetbaar); meetbaarPve(meetbaar, 'json'|'md'|'csv')
 // src/meetregels.js       SOORT_REGELS, MEETREGELS, BEWIJSREGELS, VAGE_TERMEN (regels van ons, alleen data + kleine hulp)
@@ -104,6 +109,18 @@ export function haalJson(tekst)                     // JSON robuust uit modeluit
 // deps voor de API = { corpus, clausules, provider, opslag, nu, id, … plus die van de oude stroom }
 // opslag = { lees(id) → object|null, schrijf(object), lijst() → [{ id, naam, status, bijgewerkt }] }
 ```
+
+## Scripts voor meetbaar maken
+
+| Opdracht (vanuit `systeem/`) | Wat |
+|---|---|
+| `node scripts/meetbaar-proef.mjs --casus zaaksysteem-saas [--mock] [--uit <pad>]` | Draait chat, daarna Metis en schrijft Meetbaar plus spoor weg. Standaard `ui/proef/meetbaar-<casus>.json`, met `--mock` eindigt de naam op `-mock.json`. |
+| Dezelfde opdracht met `--alleen-metis` | Leest de bestaande opname op het uitvoerpad en schrijft die terug met de Metis-ronde. Geen nieuwe chataanroepen. Voegt `metisToegevoegd` en `spoor.metis` toe. Zonder bestaande opname volgt een fout. |
+
+`--mock` werkt zonder netwerk. Zonder die vlag gebruikt het script GreenPT met de sleutel uit `systeem/.env`.
+`spoor.metis` bevat per ronde `voorstelId`, `volgorde`, `state`, `vragen`, `antwoorden` en bij een fout `fout`.
+Opnieuw draaien met `--alleen-metis` vervangt de vorige Metis-ronde: oude kansen, signalen en Metis-stappen in de log
+gaan eerst weg. De rest van de log en alle chatuitkomsten blijven gelijk.
 
 ## Kern van `src/`: oude stroom (wordt uitgefaseerd; de site roept die nu nog aan)
 
