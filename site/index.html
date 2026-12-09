@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contractsjablonen op maat</title>
+<link rel="stylesheet" href="stijl.css">
+<link rel="stylesheet" href="stijl-extra.css">
+<style>
+/* Alleen de skiplink: zichtbaar bij focus. Verder alles in stijl.css. */
+.skiplink{position:absolute;left:0;top:-4rem;z-index:100;background:#fff;color:#154273;padding:.5rem 1rem;border:2px solid #154273}
+.skiplink:focus{top:0;outline:3px solid #ffb612}
+</style>
+</head>
+<body>
+<div class="pagina">
+  <a class="skiplink" href="#inhoud">Ga naar de inhoud</a>
+
+  <header class="kopbalk">
+    <p class="kopbalk__merk">Contractsjablonen op maat</p>
+    <p class="kopbalk__sub">Van gegevens naar een passend contract</p>
+  </header>
+
+  <div class="proefbanner" role="note">Proefversie voor de OneGov AI Hackathon. Geen officiële website van de overheid. De uitkomst is geen juridisch advies.</div>
+
+  <main class="inhoud" id="inhoud" tabindex="-1">
+    <noscript>
+      <div class="melding melding--fout">
+        <p class="melding__titel">JavaScript staat uit</p>
+        <p>Dit hulpmiddel werkt alleen met JavaScript. Zet JavaScript aan in uw browser en laad de pagina opnieuw. Uw gegevens blijven op uw computer.</p>
+      </div>
+    </noscript>
+    <div id="voortgang"></div>
+    <div id="bevestiging"></div>
+    <h1 class="titel" id="titel" tabindex="-1">Contractsjablonen op maat</h1>
+    <div id="fouten"></div>
+    <form id="scherm" novalidate></form>
+    <div class="knoppenrij" id="knoppen"></div>
+  </main>
+
+  <footer class="voettekst">
+    <p>Uw bestand blijft op uw computer. Wij lezen alleen de kolomkoppen.</p>
+    <p id="regelstatus"></p>
+    <p><a href="#opnieuw" id="opnieuw-link">Opnieuw beginnen</a> &middot; <a href="#stap=archief" id="archief-link">Archief</a> &middot; <a href="#stap=onboarding" id="onboarding-link">Onboarding</a></p>
+  </footer>
+</div>
+
+<script src="js/organisaties.js"></script>
+<script src="js/catalogus-algemeen.js"></script>
+<script src="js/catalogus-gemeente.js"></script>
+<script src="js/catalogus-rijk.js"></script>
+<script src="js/regels.js"></script>
+<script src="js/combinatieregels.js"></script>
+<script src="js/indeling.js"></script>
+<script src="js/lezer.js"></script>
+<script src="js/sjabloon-teksten.js"></script>
+<script src="js/sjabloon.js"></script>
+<script src="js/tendersoorten.js"></script>
+<script src="js/geheugen.js"></script>
+<script src="js/leren.js"></script>
+<script src="js/casussen.js"></script>
+<script src="js/verfijningen.js"></script>
+<script src="js/app.js"></script>
+<script src="js/schermen-a.js"></script>
+<script src="js/schermen-archief.js"></script>
+<script src="js/consensus.js"></script>
+<script src="js/schermen-onboarding.js"></script>
+<script src="js/schermen-b.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () { CS.app.start(); });
+</script>
+</body>
+</html>
