@@ -103,7 +103,7 @@
         }
       }
     });
-    return { norm: norm, padded: ' ' + norm + ' ' + (plat !== norm ? '| ' + plat + ' ' : ''), ranges: ranges };
+    return { norm: norm, plat: plat, padded: ' ' + norm + ' ' + (plat !== norm ? '| ' + plat + ' ' : ''), ranges: ranges };
   }
 
   // 2 = hele woord of woordgroep, 1 = aaneengeschreven, 0 = geen treffer
@@ -154,11 +154,35 @@
     return beste(eerst, info) || beste(rest, info);
   }
 
+  // Uitzonderingen en samenstellingen uit regels.js. Geeft een herkenresultaat of null.
+  function uitzondering(info) {
+    var r = regels(), woorden = info.norm.split(' ');
+    var lijstU = lijst(r.herkenningUitzonderingen);
+    for (var n = 0; n < lijstU.length; n++) {
+      var u = lijstU[n], hit = false;
+      lijst(u.namen).forEach(function (x) { var k = normaliseer(x); if (k === info.norm || k === info.plat) hit = true; });
+      lijst(u.woorden).forEach(function (x) { var k = normaliseer(x); if (woorden.indexOf(k) >= 0 || info.plat === k) hit = true; });
+      if (hit && soort(u.soort)) return { soort: u.soort, itemId: null, regelId: u.id, reden: u.reden || '' };
+    }
+    var kw = lijst(r.naamKwalificeerders), heeftKw = false, alleen = woorden.length > 1;
+    woorden.forEach(function (w) {
+      if (kw.indexOf(w) >= 0) heeftKw = true; else if (w !== 'naam' && w !== 'name') alleen = false;
+    });
+    if (alleen && heeftKw && woorden.indexOf('naam') + woorden.indexOf('name') > -2 && soort('openbaar')) {
+      return { soort: 'openbaar', itemId: null, regelId: 'u-naam-samenstelling', reden: 'Dit is de naam van een product, dienst of afdeling, niet van een persoon.' };
+    }
+    return null;
+  }
+
   function herkenKolom(naam, laag) {
     var info = kolomInfo(naam);
     if (info.norm) {
+      var uit = uitzondering(info);
+      // Een uitzondering die milder indeelt (openbaar) vervangt alleen een treffer; zonder treffer blijft het onbekend.
+      if (uit && uit.soort !== 'openbaar') return uit;
       var idx = haalIndex();
       var e = besteInLagen(idx.catalogus, info, laag);
+      if (e && uit) return uit;
       if (e) {
         var extra = [e.meta.label, e.meta.domein].filter(Boolean).join(', ');
         return {
@@ -167,6 +191,7 @@
         };
       }
       e = beste(idx.vangnet, info);
+      if (e && uit) return uit;
       if (e) {
         return {
           soort: e.soort, itemId: null, regelId: e.id,
@@ -238,7 +263,7 @@
   // en de organisatie voor deze tendergroep een indeling heeft vastgesteld.
   function kritVoor(state) {
     var a = (state && state.aankoop) || {}, k = a.kritikaliteit;
-    if (k && k !== 'kern' && k !== 'onbekend') return k;
+    if (k && k !== 'onbekend' && (k !== 'kern' || a.kritAangepast)) return k;
     var v = vastgesteldVoor(a.organisatie);
     if (v && v.kritikaliteit && a.tender) {
       var ts = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
@@ -620,6 +645,7 @@
     soort: soort,
     bivVoorstel: bivVoorstel,
     kritikaliteitVoor: kritVoor,
+    standaardKritikaliteit: function (state) { return kritVoor({ aankoop: { organisatie: ((state || {}).aankoop || {}).organisatie, tender: ((state || {}).aankoop || {}).tender, kritikaliteit: 'kern' } }); },
     niveau: niveau,
     zorgVoorGroepen: zorgVoorGroepen,
     niveauVoorGroep: niveauVoorGroep,

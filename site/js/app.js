@@ -17,14 +17,19 @@
       stap: 'start',
       verst: 'start',
       aankoop: { naam: '', organisatie: '', organisatieGroep: '', bestuurslaag: '', kritikaliteit: 'kern', tender: '', kenmerken: [] },
+      ingang: 'gegevens',
+      zelf: { niveau: '', scope: '', omvang: 'klein' },
       aanlevering: '',
       gekozenItems: [],
+      invoer: { wijze: '', tekst: '', waarden: {}, omgezet: false, bron: '' },
       bestand: null,
       kolommen: [],
       gegevensBevestigd: false,
       groepen: {},
       verplaatsingen: {},
-      aanpassingen: {}
+      aanpassingen: {},
+      aftekenaar: { naam: '', functie: '' },
+      aftekeningen: {}
     };
   };
 
@@ -39,7 +44,16 @@
     for (var i = 0; i < lijst.length; i++) if (lijst[i].id === id) return i;
     return -1;
   }
-  function inVoortgang(s) { return s.inVoortgang !== false; }
+  function inVoortgang(s) { return s.inVoortgang !== false && !overgeslagen(s); }
+  // Een scherm kan zich laten overslaan (bijvoorbeeld bij de ingang "Ik weet het niveau al").
+  function overgeslagen(s) {
+    try { return typeof s.overslaan === 'function' && s.overslaan(app.state) === true; } catch (e) { return false; }
+  }
+  function buur(lijst, i, richting) {
+    var j = i + richting;
+    while (j >= 0 && j < lijst.length && overgeslagen(lijst[j])) j += richting;
+    return j;
+  }
 
   function herstelState(ruw) {
     var basis = CS.nieuweState();
@@ -116,6 +130,8 @@
       var i = index(lijst, app.state.stap);
       if (i < 0 || i >= lijst.length - 1) return;
       var s = lijst[i];
+      var j = buur(lijst, i, 1);
+      if (j >= lijst.length) return;
       var fouten = [];
       if (!app.renderMislukt && typeof s.valideer === 'function') {
         try { fouten = s.valideer(app.state) || []; }
@@ -127,14 +143,16 @@
       if (fouten.length) { toonFouten(fouten); return; }
       wisFouten();
       app.bewaar();
-      toon(lijst[i + 1].id, { historie: 'duw', focus: true });
+      toon(lijst[j].id, { historie: 'duw', focus: true });
     },
 
     vorige: function () {
       var lijst = schermen();
       var i = index(lijst, app.state.stap);
       if (i <= 0) return;
-      toon(lijst[i - 1].id, { historie: 'duw', focus: true });
+      var j = buur(lijst, i, -1);
+      if (j < 0) return;
+      toon(lijst[j].id, { historie: 'duw', focus: true });
     },
 
     herteken: function () {
@@ -146,6 +164,7 @@
       try { if (actief && actief.selectionStart != null) { selStart = actief.selectionStart; selEind = actief.selectionEnd; } } catch (e) {}
       var x = root.pageXOffset || 0, y = root.pageYOffset || 0;
       wisFouten();
+      voortgang(schermen(), s);
       vulScherm(s);
       if (id) {
         var nieuw = document.getElementById(id);

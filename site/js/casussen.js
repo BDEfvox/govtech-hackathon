@@ -58,7 +58,9 @@
       kort: 'Een kleine, enkelvoudige aanbesteding: een BAG-applicatie voor vier gemeenten. Vooral openbare registergegevens.',
       herkomst: 'TenderNed TN-569372, gemeente Purmerend. Kolommen zijn een aanname.',
       kolommen: ['bag_id', 'nummeraanduiding', 'straatnaam', 'huisnummer', 'postcode', 'woonplaats', 'pandstatus', 'gebruiksdoel',
-        'oppervlakte', 'bouwjaar', 'x_coordinaat', 'y_coordinaat', 'gebruikersnaam', 'wachtwoordhash', 'ip_addr', 'mutatiedatum']
+        'oppervlakte', 'bouwjaar', 'x_coordinaat', 'y_coordinaat', 'gebruikersnaam', 'wachtwoordhash', 'ip_addr', 'mutatiedatum'],
+      // Invoer voor de ingang "Ik weet het niveau al". Niveau is een aanname (DACC-matrix kan anders uitvallen); zie contracten/regels/casussen.yaml.
+      selectie: { niveau: 2, tender: 'ict-saas', scope: ['saas'], applicaties: 1, organisaties: 4, veldgroepen: ['naam', 'email'], datasoorten: ['openbaar'] }
     },
     {
       id: 'forensisch',
@@ -86,7 +88,25 @@
       kort: 'Een inkoop van licenties, niet van een dienst. Veel eisen voor SEAL-niveaus zijn dan niet van toepassing.',
       herkomst: 'TenderNed TN-580905, GGD Hollands Noorden. Kolommen zijn een aanname.',
       kolommen: ['productnaam', 'licentienummer', 'geheime_sleutel', 'aantal_licenties', 'leveranciersnaam', 'contractwaarde', 'inschrijfprijs',
-        'factuurnummer', 'bedrag', 'gebruiker_naam', 'e-mailadres', 'afdeling', 'looptijd']
+        'factuurnummer', 'bedrag', 'gebruiker_naam', 'e-mailadres', 'afdeling', 'looptijd'],
+      // Aanname: SEAL-2, gelijk aan de BAG-casus, zodat alleen de scope verschilt. Aantal applicaties onbekend, dus geen omvangtoets.
+      selectie: { niveau: 2, tender: 'ict-werkplek', scope: ['standaardsoftware'], applicaties: null, organisaties: 1, veldgroepen: [], datasoorten: ['persoonsgegevens'] }
+    },
+    {
+      id: 'hosting-amsterdam',
+      titel: 'Hosting 126 applicaties Amsterdam',
+      organisatie: 'Amsterdam',
+      organisatieGroep: 'gemeente',
+      bestuurslaag: 'gemeente',
+      tender: 'ict-datacenter',
+      kritikaliteit: 'kritiek',
+      bron: 'maatwerk',
+      kort: 'Een grote inkoop: hosting en technisch applicatiebeheer van 126 applicaties, met bijzondere persoonsgegevens.',
+      herkomst: 'TenderNed TN-534511, gemeente Amsterdam (Hosting en Technisch Applicatiebeheer). Aanname: de kolommen zijn een voorbeeld van wat in zo\'n landschap voorkomt; de aanbesteding geeft ze niet.',
+      kolommen: ['bsn', 'achternaam', 'voornaam', 'geboortedatum', 'straat', 'huisnummer', 'postcode', 'woonplaats', 'diagnose', 'zorgverlener',
+        'applicatienaam', 'servernaam', 'beheerder', 'incidentnummer'],
+      // Aanname: SEAL-3 (hoogste voor de hostinglaag), 126 applicaties, bsn en gezondheid. Tendersoort ook ict-beheer; de site kent per tender een soort.
+      selectie: { niveau: 3, tender: ['ict-datacenter', 'ict-beheer'], scope: ['hosting', 'beheer'], applicaties: 126, organisaties: 1, veldgroepen: ['bsn', 'gezondheid', 'naam', 'adres'], datasoorten: [] }
     }
   ];
 })(typeof globalThis !== 'undefined' ? globalThis : this);

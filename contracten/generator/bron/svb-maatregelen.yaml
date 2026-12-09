@@ -1,0 +1,1717 @@
+# SVB maatregelenbibliotheek in the requirements format of this repository.
+#
+# Source: the measures dataset inside ATLAS v0.7 (resources/svb/ATLAS_v0.7.html), which is
+# the machine-readable form of the Handreiking Maatregelen- en bewijsvoering
+# (resources/svb/Handreiking_Maatregelen_en_bewijsvoering.pdf). Contributed by the SVB for
+# OneGov #3. CONCEPT: not adopted policy. Part of the source references, including the
+# SEAL anchors, has not yet been verified against the original source. Treat as working
+# material, not as a norm. The December 2026 handreiking may differ slightly from ATLAS v0.7.
+# Licence: shared with the consent of the SVB for OneGov #3; LICENSE-DATA does not
+# automatically apply. See resources/svb/README.md.
+#
+# Mapping (indicative, as stated by the SVB): profile A ~ SEAL-2, B ~ SEAL-3, C ~ SEAL-4.
+# Profiles stack, so an A measure is listed for SEAL-2, SEAL-3 and SEAL-4.
+#
+# applies_when is empty on purpose: deciding when a measure applies to a specific
+# procurement scope is the core of the challenge (step 03).
+requirements:
+- id: SVB-A-DS-01
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: data
+  type: eis
+  title: Informatiebeveiliging en toegangsbeperking
+  text: Informatie met specifiek belang wordt fysiek en/of logisch gescheiden; toegang blijft beperkt
+    tot gebruikers die die informatie voor hun taak nodig hebben.
+  evidence: Toegangsbeleid, rollenmatrix, logische segmentatiedocumentatie
+  source_label: BIO2 | 8.03.01 / 8.03.02 | basis
+  normative_status: baseline
+  source: svb-maatregelenbibliotheek
+- id: SVB-A-DS-02
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: data
+  type: eis
+  title: Basislogging ingericht
+  text: Logging wordt minimaal en herleidbaar ingericht, inclusief verplichte logelementen, overzicht
+    van logbestanden en risicogedreven bewaartermijnen, mede afgestemd op langdurige aanwezigheid van
+    aanvallers.
+  evidence: Logbeleid, logoverzicht, vastgelegde bewaartermijnen
+  source_label: BIO2 | 8.15.01 t/m 8.15.04 | basis
+  normative_status: baseline
+  source: svb-maatregelenbibliotheek
+- id: SVB-A-DS-03
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: data
+  type: eis
+  title: Verwerking en datalocatie contractueel herleidbaar
+  text: Verwerking, opslag en toegang zijn contractueel en technisch herleidbaar ingericht binnen het
+    gekozen juridische kader, inclusief expliciete vastlegging van datalocatie waar relevant.
+  evidence: Verwerkersovereenkomst, contractbepaling datalocatie, DPA-aantoonbaarheid
+  source_label: EU | SOV-3 | SEAL-2 basis
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-3
+- id: SVB-A-DS-04
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: data
+  type: eis
+  title: Inzicht in verwerkte gegevenscategorieën
+  text: Er is inzicht in welke gegevenscategorieën worden verwerkt, inclusief metadata, logging en beheerinformatie
+    voor zover die gevoeligheden blootleggen.
+  evidence: Verwerkingsregister, data-inventarisatie, DPIA-samenvatting
+  source_label: EU | SOV-3 | SEAL-2 basis
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-3
+- id: SVB-A-DS-05
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: data
+  type: eis
+  title: Lifecycle-controls voor data
+  text: Lifecycle-controls voor export, bewaartermijnen, vernietiging en beëindiging zijn vastgelegd en
+    uitvoerbaar.
+  evidence: Data lifecycle-beleid, exportprocedure, vernietigingsprocedure
+  source_label: EU | SOV-3 / SOV-6 | SEAL-2 basis
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-3
+  - SOV-6
+- id: SVB-A-DS-06
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: data
+  type: eis
+  title: Privileged access op data beperkt en gelogd
+  text: Privileged access op data en beheerfuncties is beperkt, gelogd en periodiek herbeoordeeld.
+  evidence: PAM-beleid, toegangslog, periodieke review-rapportage
+  source_label: EU | SOV-3 / SOV-4 | SEAL-2 basis
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-3
+  - SOV-4
+- id: SVB-A-DS-07
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: data
+  type: eis
+  title: BIA en PIA als onderdeel risicoanalyse
+  text: Een BIA en PIA maken structureel deel uit van de voorafgaande risicoanalyse bij behoeftestelling;
+    de behoeftefase levert daarnaast expliciet BIA, PIA en IB-scan op.
+  evidence: BIA-rapport, PIA/DPIA, IB-scan
+  source_label: Rijksbrede Handreiking IT-sourcing | randvoorwaarde 1.3 / resultaten fase 1 | basis
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-A-DS-08
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: data
+  type: eis
+  title: Monitoring opslag overheidsdata door externe leveranciers
+  text: Opslag en verwerking van overheidsdata door externe leveranciers worden gemonitord en periodiek
+    geëvalueerd.
+  evidence: Leveranciersevaluatie, monitoring-rapportage, contractreviews
+  source_label: Rijksbrede Handreiking IT-sourcing | randvoorwaarde 5.2 | basis
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-A-DS-09
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: data
+  type: eis
+  title: Risicoanalyse, classificatie en cryptografie vastgesteld
+  text: Op basis van een schriftelijk vastgelegde risicoanalyse zijn beveiligingseisen voor gegevensverwerking,
+    classificatie van assets en inzet van cryptografie vastgesteld en aantoonbaar toegepast.
+  evidence: Risicoanalyse, classificatiematrix, cryptografiebeleid
+  source_label: Cbw/Cbb | Risicoanalyse, classificatie en cryptografie (Cbw art. 21 lid 3a, h en i; Cbb
+    art. 7, 13 en 16) | wettelijke ondergrens
+  normative_status: wettelijk
+  source: svb-maatregelenbibliotheek
+- id: SVB-A-OS-01
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: operationeel
+  type: eis
+  title: Jaarlijkse leverancierscontrole en auditrecht
+  text: Leveranciers tonen jaarlijks in opzet, bestaan en werking aan dat zij aan de gestelde eisen voldoen;
+    de entiteit voert daarnaast zelfstandig validatieonderzoek uit en borgt de mogelijkheid tot externe
+    audit.
+  evidence: Auditrapport leverancier (SOC2, ISO27001 of gelijkwaardig), auditclausule in contract
+  source_label: BIO2 | 5.20.03 / 5.20.04 | basis
+  normative_status: baseline
+  source: svb-maatregelenbibliotheek
+- id: SVB-A-OS-02
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: operationeel
+  type: eis
+  title: Incidentafhandelingsproces ingericht
+  text: Er is een toegankelijk meldloket, een formele meldprocedure, expliciete proceseigenaarschap voor
+    incidentoplossing, maandelijkse rapportage en koppeling met crisisbeheersing.
+  evidence: Incidentprocedure, meldloket gedocumenteerd, escalatieroute
+  source_label: BIO2 | 5.24.01 t/m 5.24.05 | basis
+  normative_status: baseline
+  source: svb-maatregelenbibliotheek
+- id: SVB-A-OS-03
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: operationeel
+  type: eis
+  title: Rollen, verantwoordelijkheden en escalatiepaden vastgelegd
+  text: Rollen, verantwoordelijkheden en escalatiepaden in de beheerketen zijn expliciet vastgelegd.
+  evidence: RACI-matrix, beheerhandboek, escalatieprocedure
+  source_label: EU | SOV-4 | SEAL-2 basis
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-4
+- id: SVB-A-OS-04
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: operationeel
+  type: eis
+  title: Incidentafhandeling, logging en monitoring basisniveau
+  text: Incidentafhandeling, logging en monitoring zijn aantoonbaar ingericht op basisniveau.
+  evidence: Monitoringconfiguratie, incidentregister, logging-overzicht
+  source_label: EU | SOV-4 / SOV-7 | SEAL-2 basis
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-4
+  - SOV-7
+- id: SVB-A-OS-05
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: operationeel
+  type: eis
+  title: Jurisdictionele context beoordeeld
+  text: Voor de leverancier, verwerker, relevante onderaannemers, supportketen en contractuele leveringsketen
+    is vastgesteld welk recht van toepassing is, welke jurisdicties feitelijk kunnen doorwerken en of
+    sprake is van materiële blootstelling aan niet-EU/EER-bevoegdheden, sanctieregimes of leveringsbeperkingen.
+  evidence: Jurisdictionele analyse, leveranciersprofiel, contractuele borgingsclausules
+  source_label: EU | SOV-2 | SEAL-1/2 basis
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-2
+- id: SVB-A-OS-06
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: operationeel
+  type: eis
+  title: Eigendom en zeggenschap leverancier inzichtelijk
+  text: Eigendom, zeggenschap, moedermaatschappij, kritieke onderaannemers, supportmodel en relevante
+    change-of-control-risico's zijn op basisniveau inzichtelijk en worden betrokken bij de plaatsings-
+    en risicoafweging.
+  evidence: Leveranciersprofiel, eigendomsstructuur, change-of-control-clausule
+  source_label: EU | SOV-1 / SOV-5 | SEAL-2 basis
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-1
+  - SOV-5
+- id: SVB-A-OS-07
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: operationeel
+  type: eis
+  title: Sourcing-leveringsvorm sluit aan op regieorganisatie
+  text: De gekozen sourcing-leveringsvorm sluit aan op de regieorganisatie van de organisatie; overheidsbrede
+    ketenverantwoordelijkheid wordt altijd meegenomen in sourcingbeslissingen.
+  evidence: Sourcingdocument, regieorganisatiemodel, ketenverantwoordelijkheidsmatrix
+  source_label: Rijksbrede Handreiking IT-sourcing | 2.4 / 2.5 | basis
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-A-OS-08
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: operationeel
+  type: eis
+  title: Financiële status leveranciers periodiek gecontroleerd
+  text: Financiële status en digitale soevereiniteit van gecontracteerde leveranciers worden periodiek
+    gecontroleerd en geëvalueerd.
+  evidence: Leveranciersevaluatie-rapportage, financiële beoordeling
+  source_label: Rijksbrede Handreiking IT-sourcing | 5.1 | basis
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-A-OS-09
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: operationeel
+  type: eis
+  title: Incidentbehandeling schriftelijk vastgelegd
+  text: Incidentenbehandeling is schriftelijk ingericht, inclusief detectie, registratie, opvolging, proportionele
+    logging en vastlegging van leerpunten.
+  evidence: Incidentregister, procesbeschrijving, leerpuntenlog
+  source_label: Cbw/Cbb | Incidentenbehandeling (Cbw art. 21 lid 3b; Cbb art. 8) | wettelijke ondergrens
+  normative_status: wettelijk
+  source: svb-maatregelenbibliotheek
+- id: SVB-A-OS-10
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: operationeel
+  type: eis
+  title: Dreigingsinformatie beoordeeld en gedocumenteerd
+  text: Gerichte attenderingen, beveiligingsadviezen en dreigingsinformatie worden beoordeeld; uitkomsten
+    en eventuele aanpassingen van maatregelen worden schriftelijk vastgelegd.
+  evidence: Dreigingslog, beoordelingsrapportage, maatregelenregister
+  source_label: Cbw/Cbb | Dreigingsinformatie en beveiligingsadviezen (Cbb art. 17) | wettelijke ondergrens
+  normative_status: wettelijk
+  source: svb-maatregelenbibliotheek
+- id: SVB-A-TS-01
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: technologisch
+  type: eis
+  title: Exit-strategie vastgelegd in contract
+  text: Voorafgaand aan contractering wordt beoordeeld of leveranciersafhankelijkheid beheersbaar is;
+    een expliciet uitgewerkte exit-strategie is vast onderdeel van het contract.
+  evidence: Exit-clausule in contract, exit-plan (minimaal uitgewerkt)
+  source_label: BIO2 | 5.20.06 | basis
+  normative_status: baseline
+  source: svb-maatregelenbibliotheek
+- id: SVB-A-TS-02
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: technologisch
+  type: eis
+  title: Back-up en herstelbeleid ingericht
+  text: Back-upbeleid, expliciete RPO/RTO-afweging, gescheiden back-uplocatie en minimaal jaarlijkse hersteltest
+    zijn verplicht ingericht.
+  evidence: Back-upbeleid, RPO/RTO-definitie, herstelltest-rapportage
+  source_label: BIO2 | 8.13.01 t/m 8.13.04 | basis
+  normative_status: baseline
+  source: svb-maatregelenbibliotheek
+- id: SVB-A-TS-03
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: technologisch
+  type: eis
+  title: Kritieke koppelingen en platformafhankelijkheden in kaart
+  text: Er is een expliciet overzicht van kritieke koppelingen, platformafhankelijkheden en benodigde
+    skills.
+  evidence: Afhankelijkheidsoverzicht, architectuurschets, skills-inventarisatie
+  source_label: EU | SOV-6 | SEAL-2 basis
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-6
+- id: SVB-A-TS-04
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: technologisch
+  type: eis
+  title: Minimaal exitplan aanwezig
+  text: Een exitplan voor geplande beëindiging bestaat en is minimaal uitgewerkt.
+  evidence: Exitplan (concept), retransitie-overwegingen
+  source_label: EU | SOV-6 | SEAL-2 basis
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-6
+- id: SVB-A-TS-05
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: technologisch
+  type: eis
+  title: Leveranciersspecifieke afhankelijkheden zichtbaar gemaakt
+  text: Onnodige leveranciersspecifieke afhankelijkheden worden in ontwerp en selectie zichtbaar gemaakt,
+    ook als zij in dit profiel nog niet zwaar worden beperkt.
+  evidence: Lock-in analyse, architectuurtoets, selectiedocumentatie
+  source_label: EU | SOV-6 | SEAL-2 basis
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-6
+- id: SVB-A-TS-06
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: technologisch
+  type: eis
+  title: Gebruik van standaarden en interoperabiliteit geborgd
+  text: Gebruik van standaarden en interoperabiliteit wordt in sourcing geborgd; de mate van overdraagbaarheid
+    van diensten wordt expliciet meegenomen in de keuze van de sourcing-leveringsvorm.
+  evidence: Standaardenlijst, interoperabiliteitseisen in contract, overdraagbaarheidsanalyse
+  source_label: Rijksbrede Handreiking IT-sourcing | 2.2 / 2.6 | basis
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-A-TS-07
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: technologisch
+  type: eis
+  title: Formeel exit-plan en uitwijkmogelijkheden bij uitbesteding
+  text: Uitbesteding vindt alleen plaats als er een formeel exit-plan, uitwijkmogelijkheden en risicoanalyses
+    zijn ontwikkeld; beschikbaarheid en continuïteit worden tijdens implementatie geborgd.
+  evidence: Exit-plan, uitwijkscenario, risicoanalyse uitbesteding
+  source_label: Rijksbrede Handreiking IT-sourcing | 3.4 / 4.1 | basis
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-A-TS-08
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: technologisch
+  type: eis
+  title: Bedrijfscontinuïteitsbeleid en herstelafspraken vastgesteld
+  text: Bedrijfscontinuïteitsbeleid, back-up- en herstelafspraken zijn vastgesteld, schriftelijk vastgelegd
+    en aantoonbaar toegepast.
+  evidence: BCM-beleid, BCP-document, hersteltest-rapportage
+  source_label: Cbw/Cbb | Bedrijfscontinuïteit en crisisbeheer (Cbw art. 21 lid 3c; Cbb art. 9) | wettelijke
+    ondergrens
+  normative_status: wettelijk
+  source: svb-maatregelenbibliotheek
+- id: SVB-A-TS-09
+  levels:
+  - SEAL-2
+  - SEAL-3
+  - SEAL-4
+  profile: A
+  dimension: technologisch
+  type: eis
+  title: Toegangsbeleid en assetbeheer vastgelegd
+  text: Logische en fysieke toegang en het beheer van kritieke assets zijn beleidsmatig vastgelegd en
+    aantoonbaar toegepast.
+  evidence: Toegangsbeleid, assetregister, access-reviews
+  source_label: Cbw/Cbb | Toegangsbeleid en assetbeheer (Cbw art. 21 lid 3i; Cbb art. 15 en 16) | wettelijke
+    ondergrens
+  normative_status: wettelijk
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-DS-01
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: data
+  type: eis
+  title: Data inclusief metadata binnen EER — contractueel en technisch
+  text: Data van de opdrachtgever, inclusief metadata en telemetrie, worden waar passend contractueel
+    en technisch binnen Nederland of — na expliciete besluitvorming — de EER gehouden; beheer en onderhoud
+    van de relevante clouddienst vinden binnen de EER plaats.
+  evidence: Contractbepaling datalocatie EER, technische verificatie, leveranciersverklaring
+  source_label: ABRO | 5.1.4 / 5.1.5
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-DS-02
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: data
+  type: eis
+  title: Sleutelbeheer onder regie organisatie of goedgekeurde derde
+  text: Sleutelbeheer staat aantoonbaar onder regie van de opdrachtgever of van een expliciet goedgekeurde
+    derde partij, niet van de CSP zelf.
+  evidence: Sleutelbeheerbeleid, HSM/BYOK-documentatie, leverancierscontract sleutelbeheer
+  source_label: ABRO | 5.4.1
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-DS-03
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: data
+  type: eis
+  title: Logintegriteit geborgd
+  text: Oneigenlijke wijziging of verwijdering van loggegevens wordt als informatiebeveiligingsincident
+    behandeld; de entiteit bepaalt risicogedreven periodieke integriteitstoetsing door een onafhankelijke
+    functionaris.
+  evidence: Log-integriteitscontrole, SIEM-configuratie, onafhankelijke toetsing
+  source_label: BIO2 | 8.15.05 / 8.15.06 | versterkt
+  normative_status: baseline
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-DS-04
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: data
+  type: eis
+  title: Cryptografiebeleid met sleutelbeheerverantwoordelijkheid
+  text: Cryptografiebeleid legt vast wanneer cryptografie wordt toegepast, wie sleutelbeheer uitvoert
+    en op welke normen en sterkte het beschermingsniveau is gebaseerd.
+  evidence: Cryptografiebeleid, sleutelbeheerprocedure, normreferentie
+  source_label: BIO2 | 8.24.01 / 8.24.04 | versterkt
+  normative_status: baseline
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-DS-05
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: data
+  type: eis
+  title: Aanvullende transparantie bij support- en beheerdata-toegang
+  text: Voor toegang tot gegevens via support- of beheersituaties gelden aanvullende transparantie- en
+    meldafspraken, inclusief informatieplicht waar juridisch mogelijk bij informatieverzoeken van buitenlandse
+    overheden.
+  evidence: Meldafspraken in contract, informatieplichtclausule, transparantieprotocol
+  source_label: DigiD/change-of-control | aanvullend
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-DS-06
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: data
+  type: eis
+  title: Aanvullende datacontroles waar risico dat vereist
+  text: Aanvullende datacontroles worden toegepast waar risico of gevoeligheid dat vereist, zoals segmentatie,
+    pseudonimisering, scheiding van datasets of verscherpte export- en verwijdermechanismen.
+  evidence: Segmentatieontwerp, pseudonimiseringsbeleid, technische controles
+  source_label: EU | SOV-3 | SEAL-3 versterkt
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-3
+- id: SVB-B-DS-07
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: data
+  type: eis
+  title: 'AI-diensten: datagebruik contractueel en technisch beheerst'
+  text: Voor AI-diensten zijn datagebruik, no-training/no-retention, inferentielocatie, logging, modeltelemetrie,
+    embeddings, fine-tuning, verwijderbaarheid en gebruik voor modelverbetering contractueel, technisch
+    en bewijsbaar beheerst.
+  evidence: AI-contractclausules, DPA voor AI, no-training-verklaring leverancier
+  source_label: EU | SOV-3 | SEAL-3 versterkt
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-3
+- id: SVB-B-DS-08
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: data
+  type: eis
+  title: Klantdata exclusief binnen EU — technisch verifieerbaar
+  text: Alle klantdata, inclusief metadata en back-ups, verblijven exclusief binnen de EU; er zijn verifieerbare
+    technische maatregelen die toegang van de provider tot onversleutelde klantdata cryptografisch onmogelijk
+    maken.
+  evidence: Technische verificatie EU-datalocatie, cryptografische scheiding provider-toegang
+  source_label: EuroStack | Buy European Framework §2 IV | versterkt
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-DS-09
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: data
+  type: eis
+  title: Aanvullende contracteisen bij vitale diensten of bijzondere gegevens
+  text: Bij vitale diensten of diensten met bijzondere gegevens worden aanvullende contractuele voorwaarden
+    opgenomen rond onderaannemers, informatiebeveiliging en auditrechten.
+  evidence: Verzwaarde contractclausules, subverwerker-eisen, auditrecht
+  source_label: Rijksbrede Handreiking IT-sourcing | 3.5 | versterkt
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-DS-10
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: data
+  type: eis
+  title: Classificatie en cryptografie gekoppeld aan workload-risicoanalyse
+  text: Voor gevoelige datasets zijn classificatie, cryptografie en beveiligingseisen expliciet gekoppeld
+    aan de workload-risicoanalyse; wijzigingen hierin zijn beheerst en herleidbaar.
+  evidence: Workload-risicoanalyse, classificatiematrix gekoppeld aan cryptografie, wijzigingslog
+  source_label: Cbw/Cbb | classificatie, cryptografie en workloadspecifieke beveiligingseisen (Cbw art.
+    21 lid 3a, h en i; Cbb art. 7, 13 en 16) | wettelijke ondergrens/versterkt
+  normative_status: wettelijk
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-OS-01
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Risicoanalyse inclusief statelijke dreigingen
+  text: Een risicoanalyse op het gebruik van de clouddienst, inclusief relevante dreigingen en statelijke
+    actoren, ligt ten grondslag aan de gekozen maatregelen en is verwerkt in het beveiligingsplan.
+  evidence: Dreigingsanalyse, cloudrisico-assessment, beveiligingsplan
+  source_label: ABRO | 5.2.1
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-OS-02
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: SOC 2 Type II of gelijkwaardig, plus CSA CCM-implementatie
+  text: De leverancier beschikt gedurende de contractperiode over een SOC 2 type 2-rapport of een door
+    NBIV als gelijkwaardig beoordeelde verklaring voor de relevante scope, en maakt aantoonbaar hoe de
+    meest recente CSA Cloud Controls Matrix (CSA CCM) is geïmplementeerd, inclusief opzet, bestaan en
+    werking, afwijkingen en wijzigingen die voorafgaande beoordeling vereisen.
+  evidence: SOC 2 Type II rapport, CSA CCM-implementatiedocument, equivalentiebeoordeling NBIV
+  source_label: ABRO | 5.2.2 / 5.2.3 / 5.2.4 / 5.2.5
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-OS-03
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Privileged access via PAM, herleidbaar naar individuen
+  text: Privileged access wordt beperkt via PAM, periodiek herbeoordeeld en gelogd; activiteiten vanaf
+    beheerdersaccounts zijn herleidbaar naar individuen. Serviceaccounts zijn geregistreerd, periodiek
+    beoordeeld en aan voorwaarden gebonden; break-glass-toegang is procedureel en aantoonbaar afgeschermd.
+  evidence: PAM-configuratie, break-glass-procedure, periodieke toegangsreview, serviceaccount-register
+  source_label: ABRO | 4.3.9 / 4.3.16 / 4.3.18 / 4.3.20
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-OS-04
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Verzwaarde monitoring en logging met herleidbare detectie
+  text: Monitoring en logging zijn verzwaard ingericht; systeem- en gebruikersactiviteiten zijn herleidbaar
+    en relevante detectie- en alarmeringsmaatregelen zijn aanwezig.
+  evidence: SIEM-configuratie, detectieregels, alarmering-documentatie, logaudit
+  source_label: ABRO | 5.3.3 + H4 logging-eisen
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-OS-05
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Ketentransparantie toeleveranciers verplicht
+  text: Voorafgaand aan en tijdens de looptijd is ketentransparantie over toeleveranciers verplicht; beveiligingseisen
+    werken door in de supply chain en de beveiliging van toeleveringsketens is expliciet onderdeel van
+    de risicoanalyse.
+  evidence: Subverwerkerlijst, supply chain-risicobeoordeling, contractuele doorsijpelclausule
+  source_label: BIO2 | 5.21.02 t/m 5.21.05 | versterkt
+  normative_status: baseline
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-OS-06
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Jaarlijkse leveranciersbeoordeling op IB-eisen
+  text: De proceseigenaar beoordeelt jaarlijks of leveranciers aan de informatiebeveiligingseisen voldoen,
+    stelt risico's vast, laat mitigerende maatregelen nemen en houdt een actueel register van leveranciers
+    en contracten bij.
+  evidence: Jaarlijkse leveranciersbeoordeling, leveranciersregister, contractregister
+  source_label: BIO2 | 5.22.01 / 5.22.02 | versterkt
+  normative_status: baseline
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-OS-07
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Netwerktoegang externe leveranciers risicogestuurd en tijdelijk
+  text: Netwerktoegang voor externe leveranciers is uitsluitend toegestaan na voorafgaande risicoafweging,
+    onder expliciete voorwaarden en voor een afgebakende duur, met registratie van toegekende rechten.
+  evidence: Toegangsverleningsprocedure, toegangslog externe leveranciers, tijdsbegrensing
+  source_label: BIO2 | 8.05.01 | versterkt
+  normative_status: baseline
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-OS-08
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Extra governance op changes, incidenten en noodwijzigingen
+  text: Extra governance op changes, incidenten, noodwijzigingen en beheersing van operationele afhankelijkheden
+    is ingericht.
+  evidence: Change-managementproces, noodwijzigingsprocedure, incidentescalatiematrix
+  source_label: EU | SOV-4 | SEAL-3 versterkt
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-4
+- id: SVB-B-OS-09
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Service delivery chain aantoonbaar inzichtelijk
+  text: Voor kritieke leveranciers, onderaannemers, supportpartijen, softwareleveranciers en beheerketenpartijen
+    is de service delivery chain aantoonbaar inzichtelijk, inclusief locatie, jurisdictie, toegangspaden,
+    afhankelijkheden, auditrechten en meldplichten bij materiële wijzigingen.
+  evidence: Ketenkaart, leveranciersprofiel per kritieke partij, meldplichtafspraken
+  source_label: EU | SOV-5 | SEAL-3 versterkt
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-5
+- id: SVB-B-OS-10
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Wijzigingen eigendom, zeggenschap en control plane gemeld
+  text: Wijzigingen in eigendom, zeggenschap, financiering, onderaanneming, supportmodel, control plane,
+    sanctiepositie of toepasselijk recht worden vooraf of onverwijld gemeld en beoordeeld op soevereiniteitsimpact.
+  evidence: Change-of-control-clausule, meldprotocol, soevereiniteitsimpact-beoordeling
+  source_label: EU | SOV-1 / SOV-2 / SOV-5 | SEAL-3 versterkt
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-1
+  - SOV-2
+  - SOV-5
+- id: SVB-B-OS-11
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Security operations onder voldoende organisatie/EU-regie
+  text: Security operations, logging, monitoring, kwetsbaarhedenbeheer, patching, incidentonderzoek en
+    compliancebewijs zijn aantoonbaar ingericht onder voldoende organisatie- of EU-regie, inclusief toegang
+    tot relevante logdata, detecties, auditsporen, kwetsbaarheidsinformatie en verantwoordingsinformatie.
+  evidence: SecOps-verantwoordelijkheidsmatrix, SIEM-toegang organisatie, auditspoor-toegang
+  source_label: EU | SOV-7 | SEAL-3 versterkt
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-7
+- id: SVB-B-OS-12
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Volledige service delivery chain vanuit Europees grondgebied
+  text: De volledige service delivery chain, inclusief datacenters, operational control plane en privileged
+    personnel, is gelokaliseerd en wordt beheerd vanuit Europees grondgebied.
+  evidence: Locatiedocumentatie datacenters, control plane-locatie, personeelslocatie beheerteam
+  source_label: EuroStack | Buy European Framework §2 III | versterkt
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-OS-13
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Operationele soevereiniteitseisen in inkoopcriteria
+  text: Voor strategische inkoop worden operationele soevereiniteitseisen expliciet opgenomen als technische
+    specificaties en/of gunningscriteria, zodat de mate van feitelijke operationele beheersing meeweegt
+    in de selectie.
+  evidence: Aanbestedingsdocument, technische specificaties, gunningscriteria
+  source_label: EuroStack | Buy European Framework §2 / §5 step 2 | versterkt
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-OS-14
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Leveranciersconcentratie en financiële gezondheid bewaakt
+  text: Leveranciersconcentratie, financiële gezondheid van leveranciers en passende herbeoordeling bij
+    onvoorziene of aanzienlijke veranderingen bij de dienstverlener maken expliciet deel uit van het beheersregime.
+  evidence: Concentratieanalyse, financiële monitoringrapportage, herbeoordelingstriggers
+  source_label: Rijksbrede Handreiking IT-sourcing | 3.3 / 5.3 | versterkt
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-OS-15
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Dreigingsanalyse statelijke actoren expliciet betrokken
+  text: De risicoanalyse betrekt expliciet het dreigingsbeeld van statelijke actoren en andere geavanceerde
+    dreigingen, voor zover relevant voor de aard van de voorziening en de maatschappelijke impact bij
+    verstoring.
+  evidence: Dreigingsanalyse met statelijke actoren, NCSC-dreigingsinformatie verwerkt
+  source_label: Organisatie-specifieke aanscherping
+  normative_status: organisatiespecifiek
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-OS-16
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Forensische ondersteuning contractueel geregeld
+  text: Bij incidenten, security-events en forensisch onderzoek is contractueel en operationeel geborgd
+    welke loggegevens, ondersteuning en onderzoeksmogelijkheden beschikbaar zijn voor de opdrachtgever.
+  evidence: Forensische ondersteuningsclausule, logarchivering-afspraken, onderzoeksprotocol
+  source_label: Organisatie-specifieke aanscherping
+  normative_status: organisatiespecifiek
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-OS-17
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Toeleveranciersbeveiliging aantoonbaar beoordeeld
+  text: Voor rechtstreekse leveranciers en dienstverleners is aantoonbaar beoordeeld hoe afhankelijkheden,
+    toegang, kwetsbaarheden en contractuele mitigerende maatregelen doorwerken op de beveiliging van de
+    workload.
+  evidence: Supply chain-risicoanalyse, leveranciersbeoordeling, contractuele mitigaties
+  source_label: Cbw/Cbb | beveiliging van de toeleveringsketen (Cbw art. 21 lid 3d; Cbb art. 10) | wettelijke
+    ondergrens/versterkt
+  normative_status: wettelijk
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-OS-18
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Beveiligingseisen toegepast bij verwerving en onderhoud
+  text: Beveiligingseisen uit de risicoanalyse worden toegepast bij verwerving, ontwikkeling, wijziging
+    en onderhoud van netwerk- en informatiesystemen, inclusief omgang met kwetsbaarheden.
+  evidence: SSDLC-documentatie, kwetsbaarheidsbeheerproces, verwerving-checklist
+  source_label: Cbw/Cbb | secure acquisition, development en maintenance (Cbw art. 21 lid 3e; Cbb art.
+    11) | wettelijke ondergrens/versterkt
+  normative_status: wettelijk
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-OS-19
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Doeltreffendheid maatregelen periodiek geëvalueerd
+  text: De doeltreffendheid van getroffen maatregelen wordt periodiek geëvalueerd en waar nodig aangepast
+    op basis van risico's, incidenten en praktijkervaring.
+  evidence: Effectiviteitsevaluatie, verbeterplan, actualisatie maatregelenset
+  source_label: Cbw | evaluatie van effectiviteit (Cbb art. 19) | wettelijke ondergrens/versterkt
+  normative_status: wettelijk
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-OS-20
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Ernstige verstoringen geïdentificeerd voor continuïteitskritieke voorzieningen
+  text: Voor voorzieningen met verhoogde continuïteitsimpact, burgerimpact of ketenafhankelijkheid wordt
+    expliciet beoordeeld welke ernstige verstoringen de dienstverlening materieel kunnen raken; daarbij
+    worden in ieder geval leveranciersketen, beheerketen, connectiviteit, identity/toegang, data-uitwisseling
+    en herstelafhankelijkheden betrokken.
+  evidence: Verstoringsscenario-analyse, ketenrisicobeoordeling, BIA-uitkomst
+  source_label: Wwke/CER | risicobeoordeling
+  normative_status: anticiperend
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-OS-21
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Verstoringsscenario's vertaald naar herstel- en escalatieprocedures
+  text: Voor kritieke of gevoelige voorzieningen zijn verstoringsscenario's vertaald naar uitvoerbare
+    herstel-, escalatie- en communicatieprocedures; de werking daarvan wordt proportioneel aangetoond
+    via bijvoorbeeld een tabletop, ketenoefening of beperkte technische hersteltest.
+  evidence: Crisisprocedures, oefenrapport tabletop/ketenoefening, hersteltest-resultaten
+  source_label: Wwke/CER | crisisbestendigheid
+  normative_status: anticiperend
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-OS-22
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: operationeel
+  type: eis
+  title: Ketenafspraken over escalatie en herstelondersteuning
+  text: Met leveranciers en relevante ketenpartijen zijn afspraken vastgelegd over escalatie, informatievoorziening,
+    meldroutes, beschikbaarheid van sleutelrollen, ondersteuning bij verstoring en samenwerking bij herstel.
+  evidence: Ketenafspraken, SLA-herstelondersteuning, meldroute-documentatie
+  source_label: Wwke/CER | ketenafhankelijkheid
+  normative_status: anticiperend
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-TS-01
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: technologisch
+  type: eis
+  title: Opdrachtspecifieke architectuur beschikbaar
+  text: Voor Profiel B-voorzieningen met verhoogde afhankelijkheid, gegevensgevoeligheid of continuïteitsimpact
+    is een actuele opdrachtspecifieke architectuur beschikbaar. Deze bevat ten minste de relevante locaties
+    van verwerking, opslag, transport, beheeractiviteiten, gebruikte infrastructuur- en systeemcomponenten,
+    toegewezen IT-functies, beheerketens en materiële subverwerkers.
+  evidence: Architectuurdocument, deployment-diagram, subverwerkeroverzicht
+  source_label: ABRO | 5.3.1 | referentiepunt / versterkt
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-TS-02
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: technologisch
+  type: eis
+  title: Leverancier ondersteunt exit- en retransitiestrategie
+  text: Voor Profiel B-voorzieningen ondersteunt de leverancier de exit- en retransitiestrategie van de
+    organisatie met actuele documentatie, overdraagbare configuratie- en datainformatie, redelijke medewerking,
+    testbare overdrachtsafspraken en inzicht in afhankelijkheden die exit kunnen belemmeren.
+  evidence: Exit-ondersteuningsclausule, overdrachtsprotocol, migratiedocumentatie
+  source_label: ABRO | 5.5.3 | referentiepunt / versterkt
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-TS-03
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: technologisch
+  type: eis
+  title: CSP-beleid voor clouddienstenselectie en -beëindiging
+  text: Er is specifiek CSP-beleid (Cloud Service Providers) voor inventariseren, classificeren, selecteren,
+    beoordelen, managen én beëindigen van cloud-dienstverlening; het beleid wordt minimaal eens per drie
+    jaar herzien en herbeoordeling is verplicht bij belangrijke leverancierswijzigingen.
+  evidence: CSP-beleid, leveranciersregister, driejaarlijkse herziening
+  source_label: BIO2 | 5.23.01 | versterkt
+  normative_status: baseline
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-TS-04
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: technologisch
+  type: eis
+  title: Hoog-risico kwetsbaarheden versneld gemitigeerd
+  text: Hoog-risico kwetsbaarheden worden versneld gemitigeerd; internetfacing systemen worden periodiek
+    en release-gebonden getest, en bij niet-mitigeerbare high-risk bevindingen mag geen productiegang
+    plaatsvinden.
+  evidence: Kwetsbaarhedenregister, pentestrapport, release-gate documentatie
+  source_label: BIO2 | 8.08.01 t/m 8.08.05 | versterkt
+  normative_status: baseline
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-TS-05
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: technologisch
+  type: eis
+  title: Aanvullende governance bij change of control
+  text: In contractering en governance worden aanvullende maatregelen overwogen of toegepast rond change
+    of control, significante wijzigingen in eigendom of zeggenschap en de gevolgen daarvan voor vertrouwelijkheid,
+    veiligheid en AVG-naleving.
+  evidence: Change-of-control-procedure, eigendomswijziging-protocol, AVG-impactbeoordeling
+  source_label: DigiD/change-of-control | aanvullend
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-TS-06
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: technologisch
+  type: eis
+  title: Concreet alternatief landingpad voor kritieke onderdelen
+  text: Voor kritieke onderdelen bestaat een concreet alternatief landingpad of migratiespoor.
+  evidence: Alternatief landingspadanalyse, migratieplan (concept), second-source-assessment
+  source_label: EU | SOV-6 | SEAL-3 versterkt
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-6
+- id: SVB-B-TS-07
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: technologisch
+  type: eis
+  title: Open standaarden en open-source ter beperking lock-in
+  text: Diensten worden gebouwd op open standaarden en overwegend open-source software om vendor lock-in
+    te beperken, interoperabiliteit te borgen en operationele reversibility mogelijk te maken.
+  evidence: Architectuurprincipes open standaarden, open-source-beleid, interoperabiliteitstoets
+  source_label: EuroStack | Buy European Framework §2 II | versterkt
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-TS-08
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: technologisch
+  type: eis
+  title: Modulaire sourcing en multi-leverancier-aanpak
+  text: Sourcing wordt waar mogelijk modulair toegepast en gericht op een multi-leverancier/multi-technologie-aanpak,
+    zodat afhankelijkheden worden gespreid en leveringsvormen per kavel kunnen wijzigen zonder grote impact.
+  evidence: Sourcingarchitectuur, kavelsplitsing, multi-leveranciersstrategie
+  source_label: Rijksbrede Handreiking IT-sourcing | 2.9 / 2.13 | versterkt
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-TS-09
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: technologisch
+  type: eis
+  title: Lock-in actief beperkt via portabiliteit en overdraagbaarheid
+  text: Lock-in wordt actief beperkt via interoperabiliteit, overdraagbaarheid, beheersing van huidige
+    en toekomstige retransitierisico's en maatregelen om continuïteit tijdens overdracht te waarborgen.
+  evidence: Portabiliteitseis in contract, retransitierisicoanalyse, overdrachtsplan
+  source_label: Rijksbrede Handreiking IT-sourcing | 3.4 / 4.1 / 4.2 / 4.3 / 5.2 | versterkt
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-TS-10
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: technologisch
+  type: eis
+  title: MFA en beveiligde communicatie op beheer- en supportkanalen
+  text: Waar passend worden multifactorauthenticatie, continue authenticatie en beveiligde communicatie
+    toegepast op beheer-, support- en crisiscommunicatiekanalen.
+  evidence: MFA-configuratie, beveiligde kanaalspecificatie, authenticatiebeleid
+  source_label: Cbw/Cbb | MFA en beveiligde communicatie waar passend (Cbw art. 21 lid 3j) | wettelijke
+    ondergrens/versterkt
+  normative_status: wettelijk
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-TS-11
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: technologisch
+  type: eis
+  title: Herstel- en continuïteitsmaatregelen aantoonbaar verbeterd
+  text: Voor kritieke diensten zijn herstel- en continuïteitsmaatregelen zodanig ingericht dat verstoring,
+    herstel en afhankelijkheid van leveranciers aantoonbaar beter beheersbaar zijn.
+  evidence: BCP, hersteltest-rapportage, leveranciersafhankelijkheidsreductie-plan
+  source_label: Cbw/Cbb | continuïteit en herstel voor kritieke diensten (Cbw art. 21 lid 3c; Cbb art.
+    9) | wettelijke ondergrens/versterkt
+  normative_status: wettelijk
+  source: svb-maatregelenbibliotheek
+- id: SVB-B-TS-12
+  levels:
+  - SEAL-3
+  - SEAL-4
+  profile: B
+  dimension: technologisch
+  type: eis
+  title: Herstel- en doorstartcomponenten benoemd voor continuïteitskritieke voorzieningen
+  text: Voor voorzieningen met verhoogde continuïteitsimpact is aantoonbaar gemaakt welke componenten,
+    data, configuratie, documentatie en beheerinformatie nodig zijn om herstel, uitwijk of gecontroleerde
+    doorstart binnen de vereiste continuïteitsdoelen mogelijk te maken.
+  evidence: Herstelinventarisatie, BIA-uitkomst, uitwijkscenario met componentenlijst
+  source_label: Wwke/CER | herstel/uitwijk/doorstart
+  normative_status: anticiperend
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-DS-01
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: data
+  type: eis
+  title: Nederland als voorkeurslocatie voor kroonjuweel-data
+  text: Voor Profiel C-componenten geldt Nederland als voorkeurslocatie voor data van de organisatie,
+    inclusief metadata, telemetrie, logging-, beheer- en supportdata. Verwerking binnen de EER kan bestuurlijk
+    acceptabel zijn wanneer aantoonbaar wordt voldaan aan eisen voor gegevenslocatie, toegang, beheer,
+    logging, support, subverwerkers, sleutelbeheer, exit en toetsing en verantwoording. Afwijkingen buiten
+    de EER vragen expliciete besluitvorming, mitigerende maatregelen en restrisicoacceptatie. Indien ABRO
+    formeel van toepassing wordt verklaard, gelden de ABRO-eisen als contractuele ondergrens.
+  evidence: Locatiecontractbepaling Nederland/EER, technische verificatie, bestuurlijk besluit bij afwijking
+  source_label: ABRO | 5.1.4 | referentiepunt / mogelijke contractuele ondergrens
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-DS-02
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: data
+  type: eis
+  title: Sleutelbeheer bij organisatie — BYOK/HYOK/HSM/dual control
+  text: Voor Profiel C-componenten ligt de regie op sleutelbeheer bij de organisatie of bij een expliciet
+    goedgekeurde derde partij met contractuele, technische en organisatorische waarborgen. De cloud- of
+    hostingprovider is niet de enige sleutelhouder en mag niet zelfstandig kunnen beschikken over sleutelmateriaal,
+    herstelmogelijkheden of kritieke decryptiebevoegdheden. Waar passend worden BYOK, HYOK, HSM, gescheiden
+    sleutelbeheer, dual control, break-glass-procedures en periodieke sleutelbeheer-assurance toegepast.
+  evidence: BYOK/HYOK-implementatie, HSM-documentatie, sleutelbeheerprocedure, periodieke assurance
+  source_label: ABRO | 5.4.1 | referentiepunt / Profiel C
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-DS-03
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: data
+  type: eis
+  title: Cryptografie en cryptografische continuïteit verzwaard
+  text: Voor kritieke gegevensverwerking worden cryptografiebeleid, sleutelbeheer en cryptografische continuïteit
+    verzwaard ingericht; waar nodig zijn afspraken over reservecertificaten van een alternatieve leverancier
+    onderdeel van BCM-gereedheid.
+  evidence: Verzwaard cryptografiebeleid, reservecertificaten-afspraken, BCM-cryptografie-component
+  source_label: BIO2 | 8.24.01 / 8.24.04 / 8.24.05 | selectieve verzwaring
+  normative_status: baseline
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-DS-04
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: data
+  type: eis
+  title: Bestuurlijke governance bij informatieverzoeken en eigendomswijzigingen
+  text: Voor informatieverzoeken van overheidsinstanties, data-toegang en eigendomswijzigingen gelden
+    aanvullende governance-eisen, inclusief escalatie, bestuurlijke betrokkenheid en waar passend contractuele
+    verzet- en meldplichten.
+  evidence: Informatieverzoek-protocol, bestuurlijke escalatieprocedure, contractuele meldplicht
+  source_label: DigiD/change-of-control | aanvullend
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-DS-05
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: data
+  type: eis
+  title: Maximale regie op toegang en verwerking kroonjuwelen
+  text: Voor de betreffende kroonjuwelen wordt maximale regie op toegang en verwerking verlangd; kritieke
+    data, metadata en beheerinformatie worden zwaarder gescheiden of beperkt behandeld.
+  evidence: Toegangscontrolematrix voor kroonjuwelen, scheiding kritieke data, technische afscherming
+  source_label: EU | SOV-3 | SEAL-4 maximaal
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-3
+- id: SVB-C-DS-06
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: data
+  type: eis
+  title: AI-verwerking Profiel C maximaal of selectief gescheiden beheerst
+  text: Voor kritieke AI-toepassingen of AI-verwerking binnen Profiel C worden datagebruik, promptdata,
+    embeddings, modeltelemetrie, inferentie, modelhosting, sleutelbeheer, logging, verwijderbaarheid en
+    beheerketen maximaal of selectief gescheiden beheerst. Gebruik voor training, modelverbetering of
+    niet-SVB-doeleinden is uitgesloten tenzij expliciet en bestuurlijk gemotiveerd afgeweken wordt.
+  evidence: AI-governance Profiel C, no-training-verklaring, beheerketen-scheiding AI
+  source_label: EU | SOV-3 | SEAL-4 maximaal
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-3
+- id: SVB-C-DS-07
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: data
+  type: eis
+  title: Sovereignty washing voorkomen — volledige datacontrole inclusief metadata
+  text: Voor kroonjuwelen is louter EU-datalocatie onvoldoende; datacontrole inclusief metadata, back-ups
+    en onversleutelde provider-toegang moet zodanig zijn ingericht dat 'sovereignty washing' en schijnbescherming
+    worden voorkomen.
+  evidence: Sovereignty-assessment, technische verificatie geen provider-toegang onversleuteld, metadata-controle
+  source_label: EuroStack | Buy European Framework §1 / §2 IV | maximaal
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-DS-08
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: data
+  type: eis
+  title: Verzwaarde contracteisen onderaannemers als harde voorwaarde
+  text: Voor vitale diensten of diensten met bijzondere gegevens worden verzwaarde contracteisen rondom
+    onderaannemers, informatiebeveiliging en auditrechten niet als nice-to-have maar als harde voorwaarde
+    gehanteerd.
+  evidence: Verplichte contractclausules onderaannemers, knock-out-criteria aanbesteding
+  source_label: Rijksbrede Handreiking IT-sourcing | 3.5 | maximaal
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-DS-09
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: data
+  type: eis
+  title: Cryptografische behendigheid voor trust anchors
+  text: Voor trust anchors en kroonjuwelen is cryptografiebeleid uitgewerkt op zodanig niveau dat sleutel-
+    en encryptiekeuzes snel en beheerst kunnen worden aangepast aan veranderende dreiging, kwetsbaarheden
+    of normering.
+  evidence: Crypto-agility-beleid, sleutelrotatieprocedure, kwantumresilience-assessment
+  source_label: Cbw/Cbb | cryptografie en cryptografische behendigheid (Cbw art. 21 lid 3h; Cbb art. 13)
+    | wettelijke ondergrens/maximaal
+  normative_status: wettelijk
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-OS-01
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: 'Public cloud Profiel C: aantoonbaar of alternatieve plaatsing'
+  text: 'Voor Profiel C-componenten wordt public cloud alleen passend geacht wanneer de vereiste mate
+    van scheiding, operationele regie, toegangsbeheersing, logging, sleutelregie, exit-vermogen, continuïteit
+    en beperking van externe afhankelijkheden aantoonbaar kan worden gerealiseerd. Waar dat niet aantoonbaar
+    kan worden gemaakt, is alternatieve plaatsing nodig: gescheiden hosting, colocatie, managed private
+    cloud, soevereine cloudvariant of hybride patroon.'
+  evidence: Cloud-soevereiniteitsassessment of alternatieve plaatsingsonderbouwing
+  source_label: ABRO | 5.1.1 | referentiepunt / mogelijke contractuele ondergrens
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-OS-02
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: Beheer op afstand maximaal beperkt en volledig herleidbaar
+  text: Beheer op afstand, onderhoud en toegang door leveranciers of toeleveranciers zijn maximaal beperkt,
+    alleen procedureel toegestaan en volledig herleidbaar.
+  evidence: Remote access-procedure, volledige audit trail beheer op afstand, sessieopname
+  source_label: ABRO | samenstel van eisen
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-OS-03
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: Leveranciers en afhankelijkheden volledig zichtbaar per te beschermen belang
+  text: Leveranciers, onderaannemers en operationele afhankelijkheden zijn volledig zichtbaar; per betrokken
+    partij is inzichtelijk tot welke te beschermen belangen toegang bestaat en welke eisen contractueel
+    zijn doorgelegd.
+  evidence: Volledig leveranciersregister, toegangsmatrix per te beschermen belang, contractdoorlegging
+  source_label: ABRO | samenstel van eisen
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-OS-04
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: Eigendom en zeggenschap meldplichtig bij wijzigingen
+  text: Eigendom, zeggenschap, bestuursstructuur en voorgenomen wijzigingen daarin worden expliciet gemeld
+    en beoordeeld; samenwerking met buitenlandse bedrijven of overheden is meldplichtig.
+  evidence: Meldplichtprocedure eigendom/zeggenschap, beoordeling buitenlandse samenwerking
+  source_label: ABRO | samenstel van eisen
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-OS-05
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: Speciale bevoegdheden kwartaalbeoordeling, externe toegang strikt tijdelijk
+  text: Speciale bevoegdheden worden minimaal ieder kwartaal beoordeeld; externe leveranciers krijgen
+    alleen strikt risicogestuurd, tijdelijk en voorwaardelijk netwerktoegang.
+  evidence: Kwartaalreviews speciale bevoegdheden, tijdelijke toegangsregistratie externe partijen
+  source_label: BIO2 | 8.02.01 / 8.05.01 | selectieve verzwaring
+  normative_status: baseline
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-OS-06
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: Wettelijke CSIRT-meldingen en CVD-procedure ingericht
+  text: Voor kritieke voorzieningen omvat de incidentprocedure expliciet wettelijke CSIRT-meldingen, verwerking
+    van meldingen in risicobehandeling en een ingerichte CVD-procedure (Coordinated Vulnerability Disclosure).
+  evidence: CSIRT-meldprocedure, CVD-beleid, integratie meldingen in risicobehandeling
+  source_label: BIO2 | 5.24.07 / 5.24.08 | selectieve verzwaring
+  normative_status: baseline
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-OS-07
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: Bestuurlijke besluitplicht bij change of control kritieke categorie
+  text: Voor change of control, fusies, verkoop of significante wijzigingen in eigendom, zeggenschap of
+    operationele afhankelijkheden geldt bestuurlijke besluitplicht. Daarbij wordt expliciet beoordeeld
+    of aanvullende maatregelen volstaan of dat herplaatsing of exit nodig is.
+  evidence: Bestuurlijk besluitprotocol change of control, herplaatsings- of exitbeoordeling
+  source_label: DigiD/change-of-control | aanvullend
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-OS-08
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: Kritieke beheer- en supporttaken onder zwaardere organisatie/EU-regie
+  text: Kritieke beheer- en supporttaken staan aantoonbaar onder zwaardere organisatie- of EU-regie en
+    worden periodiek getoetst op uitvoerbaarheid bij verstoring.
+  evidence: Regiemodel kritieke beheertaken, periodieke uitvoeringstoets, regie-escalatiematrix
+  source_label: EU | SOV-4 | SEAL-4 maximaal
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-4
+- id: SVB-C-OS-09
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: Security operations Profiel C onder maximale of gescheiden organisatie/EU-regie
+  text: Voor kritieke Profiel C-componenten staan security operations, logging, monitoring, kwetsbaarhedenbeheer,
+    patching, incidentonderzoek, forensische toegang en compliancebewijs onder maximale of selectief gescheiden
+    organisatie- of EU-regie. De de organisatie beschikt, of kan via een geaccepteerde partij beschikken,
+    over zelfstandige toegang tot relevante logdata, detecties, auditsporen, kwetsbaarheidsinformatie
+    en verantwoordingsinformatie.
+  evidence: SecOps-scheiding Profiel C, zelfstandige organisatie-logdata-toegang, forensisch protocol
+  source_label: EU | SOV-7 | SEAL-4 maximaal
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-7
+- id: SVB-C-OS-10
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: Jurisdiction & Governance als knock-outcriterium
+  text: 'Jurisdiction & Governance wordt als knock-outcriterium toegepast: ultimate parent in EU/EEA/EFTA,
+    juridisch gevestigd in Europa en vrij van decisive non-EU control; wie hier niet aan voldoet, valt
+    uit de tender.'
+  evidence: Aanbestedingsdocument met knock-outcriteria, ultimate beneficial owner-verklaring
+  source_label: EuroStack | Buy European Framework §2 I / §5 step 1 | maximaal
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-OS-11
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: Vitale dienstverlening alleen onder strikte voorwaarden uitbesteed
+  text: Vitale dienstverlening kan alleen onder voorwaarden worden uitbesteed; resultaatverantwoordelijkheid
+    voor vitale diensten blijft binnen de overheid.
+  evidence: Uitbestedingstoets vitale diensten, resultaatverantwoordelijkheidsmatrix
+  source_label: Rijksbrede Handreiking IT-sourcing | 2.1 / 2.2 | maximaal
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-OS-12
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: Geschiktheidstest en risicoanalyse bij overname leverancier
+  text: Bij beëindiging wordt continuïteit expliciet geborgd; bij overnames van gecontracteerde leveranciers
+    volgt opnieuw een geschiktheidstest en risicoanalyse.
+  evidence: Continuïteitsplan beëindiging, geschiktheidstest bij overname, risicoanalyse
+  source_label: Rijksbrede Handreiking IT-sourcing | 6.1 / 6.2 | maximaal
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-OS-13
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: Forensische toegang onafhankelijk van leveranciersmedewerking geborgd
+  text: Voor kritieke voorzieningen is aantoonbaar geborgd dat incidentonderzoek, forensische analyse
+    en toegang tot relevante logging niet uitsluitend afhankelijk zijn van de bereidheid of standaardprocessen
+    van de leverancier.
+  evidence: Contractuele forensische toegangsclausule, zelfstandige logarchivering, onafhankelijk onderzoeksprotocol
+  source_label: Organisatie-specifieke aanscherping
+  normative_status: organisatiespecifiek
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-OS-14
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: Dreigingsinformatie kroonjuwelen leidt tot versnelde besluitvorming
+  text: Gerichte attenderingen, beveiligingsadviezen en dreigingsinformatie voor kroonjuwelen en trust
+    anchors leiden tot versnelde beoordeling, expliciete besluitvorming en aantoonbare aanpassing van
+    maatregelen.
+  evidence: Versneld dreigingsresponsprotocol, besluitdocumentatie, maatregelaanpassing-log
+  source_label: Cbw/Cbb | gerichte dreigingsinformatie en versnelde opvolging (Cbb art. 17) | wettelijke
+    ondergrens/maximaal
+  normative_status: wettelijk
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-OS-15
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: Expliciete beoordeling leveranciers met onaanvaardbare risico's
+  text: Voor kritieke componenten wordt expliciet beoordeeld of producten of diensten van specifieke leveranciers
+    onaanvaardbare risico's meebrengen; waar nodig wordt toegewerkt naar vervanging, uitsluiting of een
+    alternatief pad.
+  evidence: Leveranciers-veiligheidsrisicoanalyse, vervangingsplan, uitsluiting-documentatie
+  source_label: Cbw/Cbb | leveranciers met nationale-veiligheidsrisico's (Cbb art. 18) | selectieve verzwaring
+  normative_status: wettelijk
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-OS-16
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: Langdurige uitvalscenario's uitgewerkt voor kroonjuwelen
+  text: Voor kroonjuwelen, vertrouwensvoorzieningen en voorzieningen met disproportionele maatschappelijke
+    of continuïteitsimpact zijn scenario's uitgewerkt voor langdurige onbeschikbaarheid, sabotage, ketenuitval,
+    verlies van beheercontrole, verstoring van identity/toegang, datatoegang of uitval van kritieke leveranciers.
+  evidence: Crisisdraaiboeken langdurige uitval, scenario-uitwerkingen, oefenrapportages
+  source_label: Wwke/CER | crisisbestendigheid
+  normative_status: anticiperend
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-OS-17
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: Kritieke afhankelijkheden niet volledig bij één onbeheersbare partij
+  text: Kritieke operationele afhankelijkheden in beheerketen, support, monitoring, logging, identity,
+    privileged access en herstelprocessen mogen niet zonder expliciet besluit volledig samenvallen bij
+    één onbeheersbare leverancier, jurisdictie, platform of beheerketen.
+  evidence: Concentratierisicoanalyse, spreiding-architectuurontwerp, bestuurlijk besluit bij concentratie
+  source_label: Wwke/CER | ketenafhankelijkheid
+  normative_status: anticiperend
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-OS-18
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: Crisisbestendige regie- en escalatieafspraken voor geselecteerde voorzieningen
+  text: Voor geselecteerde voorzieningen zijn crisisbestendige regie- en escalatieafspraken ingericht,
+    inclusief prioritaire ondersteuning, toegang tot configuratie- en herstelinformatie, bestuurlijke
+    escalatie, noodwijzigingen, overdracht en melding waar dat juridisch of bestuurlijk vereist is.
+  evidence: Crisisdraaiboek per voorziening, escalatie-SLA, overdrachtsprotocol noodsituatie
+  source_label: Wwke/CER | escalatie en melding
+  normative_status: anticiperend
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-OS-19
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: operationeel
+  type: eis
+  title: Periodieke rapportage crisisbestendigheid Profiel C
+  text: Voor Profiel C-voorzieningen wordt periodiek gerapporteerd over de actuele staat van crisisbestendigheid,
+    openstaande afhankelijkheden, testresultaten, restrisico's, uitzonderingen en verbetermaatregelen.
+  evidence: Periodieke crisisbestendigheidsrapportage, restrisico-overzicht, verbetermaatregelenplan
+  source_label: Wwke/CER | aantoonbaarheid
+  normative_status: anticiperend
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-TS-01
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: technologisch
+  type: eis
+  title: Aantoonbare leveranciersondersteuning exit, architectuurtransparantie en toetsing
+  text: Voor Profiel C-componenten levert de leverancier aantoonbare ondersteuning voor exit, compliance-onderzoeken,
+    architectuurtransparantie en toetsing van relevante wijzigingen. De de organisatie beschikt over actuele
+    en toetsbare informatie over architectuur, beheerketen, locaties, subverwerkers, kritieke systeemcomponenten,
+    control-plane-afhankelijkheden, logging, sleutelbeheer, continuïteitsvoorzieningen en exit-afhankelijkheden.
+    Wijzigingen worden vooraf beoordeeld op soevereiniteitsimpact en restrisico.
+  evidence: Architectuurtransparantie-clausule, exit-ondersteuningsprotocol, wijzigingsbeoordeling soevereiniteitsimpact
+  source_label: ABRO | 5.5.3 / 5.3.1 / 5.5.1 | referentiepunt / Profiel C
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-TS-02
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: technologisch
+  type: eis
+  title: Exit kroonjuwelen verbonden met hersteldoelen en getoetst herstelvermogen
+  text: Voor kroonjuwelen is exit niet alleen contractueel benoemd, maar verbonden met expliciete hersteldoelen,
+    gescheiden back-upopslag en periodiek getoetst herstelvermogen.
+  evidence: Exitplan met hersteldoelen, gescheiden back-upopslag, periodieke hersteltest-rapportage
+  source_label: BIO2 | 5.20.06 / 8.13.02 t/m 8.13.04 | selectieve verzwaring
+  normative_status: baseline
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-TS-03
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: technologisch
+  type: eis
+  title: Portabiliteit-by-design; leveranciersafhankelijkheden op expliciet besluit
+  text: Portabiliteit-by-design is uitgangspunt voor de betreffende component; leveranciersspecifieke
+    afhankelijkheden zijn alleen toegestaan op basis van expliciet besluit.
+  evidence: Portabiliteitsontwerp, architectuurprincipe portabiliteit-by-design, besluitdocument leveranciersafhankelijkheid
+  source_label: EU | SOV-6 | SEAL-4 maximaal
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-6
+- id: SVB-C-TS-04
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: technologisch
+  type: eis
+  title: Aantoonbaar alternatief landingpad, second source of gescheiden voorziening
+  text: Er bestaat een aantoonbaar alternatief landingpad, second source, fallback of gescheiden/hybride
+    voorziening waar dat nodig is om handelingsvermogen bij verstoring te borgen.
+  evidence: Alternatief landingspad-analyse, second-source-overeenkomst of -assessment, gescheiden/hybride
+    architectuurontwerp
+  source_label: EU | SOV-6 | SEAL-4 maximaal
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+  sov:
+  - SOV-6
+- id: SVB-C-TS-05
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: technologisch
+  type: eis
+  title: Sovereign prison niet geaccepteerd voor kritieke digitale voorzieningen
+  text: 'Voor kritieke digitale voorzieningen wordt een ''sovereign prison'' niet geaccepteerd: EU-opslag
+    op gesloten, propriëtaire buitenlandse kerntechnologie zonder reversibility is expliciet een onwenselijk
+    risicopatroon.'
+  evidence: Sovereign prison-risicoanalyse, reversibility-assessment, architectuurtoets op propriëtaire
+    afhankelijkheden
+  source_label: EuroStack | Buy European Framework §1 / §2 II | maximaal
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-TS-06
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: technologisch
+  type: eis
+  title: Minimumniveaus soevereiniteit als technische specificaties in aanbesteding
+  text: Voor strategische aanbestedingen worden minimumniveaus voor technische, operationele en data-soevereiniteit
+    rechtstreeks in de uitvraag gezet als technische specificaties en scoringscriteria.
+  evidence: Aanbestedingsdocument met soevereiniteitsspecificaties, scoringscriteria soevereiniteit
+  source_label: EuroStack | Buy European Framework §5 step 2 | maximaal
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-TS-07
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: technologisch
+  type: eis
+  title: Exit-plannen periodiek getest
+  text: Exit-plannen worden periodiek getest; bevindingen leiden tot een bijgewerkte versie van het exit-plan.
+  evidence: Exit-testrapportage, bijgewerkt exit-plan, verbeteracties uit tests
+  source_label: Rijksbrede Handreiking IT-sourcing | 6.3 | maximaal
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-TS-08
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: technologisch
+  type: eis
+  title: Dubbele dijkbewaking bij overdracht dienstverlening
+  text: Bij overdracht van dienstverlening wordt 'dubbele dijkbewaking' geborgd, zodat kennis en kundigheid
+    niet direct wegvallen na decharge van de latende partij.
+  evidence: Overdrachtplan met dubbele dijkbewaking, kennisborging-protocol, decharge-procedure
+  source_label: Rijksbrede Handreiking IT-sourcing | fase 6, activiteit 2 / dubbele dijkbewaking | maximaal
+  normative_status: referentie
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-TS-09
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: technologisch
+  type: eis
+  title: Aanvullende organisatie-eisen bij hoge bestuurlijke impactanalyse
+  text: Waar de bestuurlijke impactanalyse daartoe aanleiding geeft, kunnen binnen Profiel C aanvullende
+    organisatie-specifieke eisen worden gesteld, zoals zwaardere logische of fysieke scheiding, separate
+    vertrouwensvoorzieningen, een nationaal alternatief pad of aanvullende crisisdoordraai-eisen. Deze
+    aanscherpingen zijn het gevolg van expliciete bestuurlijke keuzes en vormen geen 'SEAL-5', maar extra
+    SVB-eisen binnen het maximale profiel.
+  evidence: Bestuurlijke impactanalyse, aanscherping-besluitdocument, proportionaliteitsonderbouwing
+  source_label: Organisatie-specifieke aanscherping
+  normative_status: organisatiespecifiek
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-TS-10
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: technologisch
+  type: eis
+  title: Noodvoorzieningen en crisiscommunicatie voor trust anchors ingericht
+  text: Voor trust anchors en kroonjuwelen zijn noodvoorzieningen, crisiscommunicatie en herstelvoorzieningen
+    expliciet ingericht voor doordraai bij verstoring van primaire beheer- of leverancierskanalen.
+  evidence: Noodvoorzieningsplan, crisiscommunicatieprotocol, alternatief beheerkanaal
+  source_label: Cbw/Cbb | continuïteit, noodvoorzieningen en crisiscommunicatie (Cbw art. 21 lid 3c en
+    j; Cbb art. 9) | wettelijke ondergrens/maximaal
+  normative_status: wettelijk
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-TS-11
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: technologisch
+  type: eis
+  title: Kritieke beheerrollen en privileged access gescheiden en zwaarder gemonitord
+  text: Kritieke beheerrollen, privileged access en noodtoegang zijn expliciet aangewezen, zoveel mogelijk
+    gescheiden en zwaarder gemonitord; waar volledige scheiding niet mogelijk is, wordt dit onderbouwd
+    en voorzien van compenserende maatregelen.
+  evidence: Rolscheiding-architectuur, monitoring kritieke rollen, compenserende maatregelen bij niet-scheiding
+  source_label: Cbw/Cbb | scheiding van kritieke rollen en toegangen (Cbw art. 21 lid 3i en j; Cbb art.
+    6, 14 en 15) | wettelijke ondergrens/maximaal
+  normative_status: wettelijk
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-TS-12
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: technologisch
+  type: eis
+  title: Aantoonbaar uitvoerbaar uitwijk- en doorstartpad voor kritieke componenten
+  text: Voor kritieke componenten volstaat een papieren exitplan niet; er is een aantoonbaar uitvoerbaar
+    uitwijk-, doorstart- of alternatief handelingspad waarmee de de organisatie de dienstverlening kan
+    herstellen, tijdelijk gecontroleerd kan voortzetten of naar een alternatief kan overbrengen wanneer
+    de reguliere keten niet beschikbaar is.
+  evidence: Getoetst uitwijkplan, doorstart-oefening, alternatief handelingspad met testresultaten
+  source_label: Wwke/CER | herstel/uitwijk/doorstart
+  normative_status: anticiperend
+  source: svb-maatregelenbibliotheek
+- id: SVB-C-TS-13
+  levels:
+  - SEAL-4
+  profile: C
+  dimension: technologisch
+  type: eis
+  title: Hersteldata kroonjuwelen niet volledig afhankelijk van één leverancier
+  text: Voor kroonjuwelen en vertrouwensvoorzieningen zijn hersteldata, configuratie, documentatie, exportmogelijkheden,
+    sleutelmaterialen en beheerinformatie zodanig geborgd dat herstel of doorstart niet volledig afhankelijk
+    is van de beschikbaarheid of medewerking van één kritieke leverancier of beheerketen.
+  evidence: Onafhankelijke hersteldata-opslag, exporttest, configuratie-backup buiten leverancierssystemen
+  source_label: Wwke/CER | herstel/uitwijk/doorstart
+  normative_status: anticiperend
+  source: svb-maatregelenbibliotheek

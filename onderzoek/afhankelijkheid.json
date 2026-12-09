@@ -1,0 +1,344 @@
+[
+  {
+    "onderwerp": "EU Cloud Sovereignty Framework: doel",
+    "bewering": "Het framework is opgezet om cloudaanbieders in de Cloud III DPS-aanbesteding van de Europese Commissie te beoordelen op digitale soevereiniteit. In april 2026 gunde de Commissie een contract van 180 miljoen euro aan vier aanbieders.",
+    "bron": "European Commission, Sovereign cloud framework explained (1 juni 2026)",
+    "bron_url": "https://commission.europa.eu/news-and-media/news/sovereign-cloud-framework-explained-2026-06-01_en",
+    "datum": "2026-06-01",
+    "status": "gevonden",
+    "criterium_voorstel": "Motivering: soevereiniteit wordt bij cloudinkoop getoetst aan een gedefinieerd en herleidbaar framework, niet aan een vrij oordeel."
+  },
+  {
+    "onderwerp": "EU Cloud Sovereignty Framework: acht doelstellingen SOV-1 t/m SOV-8",
+    "bewering": "Het framework kent acht doelstellingen: SOV-1 strategische soevereiniteit, SOV-2 juridische en jurisdictionele soevereiniteit (o.a. tegen CLOUD Act-claims), SOV-3 data- en AI-soevereiniteit (eigen encryptiesleutels, opslaglocatie), SOV-4 operationele soevereiniteit, SOV-5 supply chain, SOV-6 technologische soevereiniteit (open standaarden en licenties), SOV-7 security en compliance, SOV-8 milieu-duurzaamheid.",
+    "bron": "European Commission, Cloud Sovereignty Framework: Implementation guidance",
+    "bron_url": "https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en",
+    "datum": "onbekend (framework eerst gepresenteerd oktober 2025)",
+    "status": "gevonden",
+    "criterium_voorstel": "Eis: de aanbieder beschrijft per doelstelling SOV-1 t/m SOV-8 hoe hij daaraan voldoet, met onderbouwing en bewijsstukken."
+  },
+  {
+    "onderwerp": "EU Cloud Sovereignty Framework: SEAL-niveaus",
+    "bewering": "SEAL-0 (geen soevereiniteit: alleen niet-EU-partijen en niet-EU-recht), SEAL-1 (jurisdictionele soevereiniteit: EU-recht geldt formeel maar is moeilijk af te dwingen), SEAL-2 (datasoevereiniteit: EU-jurisdictie, maar materiele afhankelijkheden van niet-EU-partijen blijven), SEAL-3 (technologische soevereiniteit: EU-partijen hebben zinvolle invloed, niet-EU-partijen beperkte controle), SEAL-4 (volledige digitale soevereiniteit: volledige EU-controle, geen kritieke niet-EU-afhankelijkheden).",
+    "bron": "European Commission, Cloud Sovereignty Framework: Implementation guidance",
+    "bron_url": "https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en",
+    "datum": "onbekend",
+    "status": "gevonden",
+    "criterium_voorstel": "Eis: de aanbieder geeft per doelstelling het bereikte SEAL-niveau op, onderbouwd met documentatie."
+  },
+  {
+    "onderwerp": "EU Cloud Sovereignty Framework: totaalniveau",
+    "bewering": "Het totale SEAL-niveau is het laagste niveau dat op een van de doelstellingen wordt behaald. Een sterke score op de ene doelstelling compenseert dus een zwakke op een andere niet.",
+    "bron": "European Commission, Cloud Sovereignty Framework: Implementation guidance",
+    "bron_url": "https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en",
+    "datum": "onbekend",
+    "status": "gevonden",
+    "criterium_voorstel": "Motivering: een zwakke schakel bepaalt het niveau; de inkoper toetst daarom per onderdeel en niet op het gemiddelde."
+  },
+  {
+    "onderwerp": "EU Cloud Sovereignty Framework: minimumniveau en haalbaarheid",
+    "bewering": "SEAL-2 was het minimum voor de Commissie-aanbesteding. De guidance merkt op dat SEAL-4 vandaag mogelijk te veeleisend is gezien afhankelijkheden van chips en hardware.",
+    "bron": "European Commission, Cloud Sovereignty Framework: Implementation guidance",
+    "bron_url": "https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en",
+    "datum": "onbekend",
+    "status": "gevonden",
+    "criterium_voorstel": "Motivering: SEAL-4 als verplichte eis stelt de markt nu niet haalbaar; kies het niveau per dienst en stimuleer de markt naar een hoger niveau in de tijd."
+  },
+  {
+    "onderwerp": "Waarom bestaan SEAL-niveaus (rationale)",
+    "bewering": "De uitleg van de Commissie noemt niet expliciet waarom er niveaus zijn. Uit de opzet volgt wel dat niveaus aanbieders vergelijkbaar maken en toetsbaar maken tegen drempels.",
+    "bron": "European Commission, Sovereign cloud framework explained (1 juni 2026); analyse",
+    "bron_url": "https://commission.europa.eu/news-and-media/news/sovereign-cloud-framework-explained-2026-06-01_en",
+    "datum": "2026-06-01",
+    "status": "afgeleid",
+    "criterium_voorstel": "Motivering: het SEAL-niveau bestaat om aanbieders vergelijkbaar te maken; de inkoper motiveert zelf waarom een bepaald niveau voor een specifieke dienst nodig is."
+  },
+  {
+    "onderwerp": "US CLOUD Act: reikwijdte",
+    "bewering": "De CLOUD Act (in werking 23 maart 2018) geeft Amerikaanse autoriteiten de bevoegdheid om gegevens op te eisen bij electronic communication- en remote computing-providers, ook als die gegevens buiten de VS staan. Het gaat om e-mail, mobiel, sociale media en cloudopslag.",
+    "bron": "CMS, White Paper: Demystifying the debate on the US CLOUD Act vs European/UK Data Sovereignty",
+    "bron_url": "https://cms.law/en/deu/legal-updates/white-paper-demystifying-the-debate-on-the-us-cloud-act-vs-european-uk-data-sovereignty-in-the-context-of-cloud-services",
+    "datum": "2018-03-23",
+    "status": "gevonden",
+    "criterium_voorstel": "Eis (SOV-2): de aanbieder legt vast hoe hij verzoeken van buitenlandse overheden afhandelt en wie daarover beslist."
+  },
+  {
+    "onderwerp": "US CLOUD Act: verweer en EU-VS-overeenkomst",
+    "bewering": "Een provider kan een CLOUD Act-verzoek laten intrekken of wijzigen via een conflictprocedure (motion to quash), onder drie voorwaarden: de betrokkene is geen Amerikaan en woont niet in de VS, openbaarmaking geeft een materieel risico op schending van buitenlands recht, en dat land heeft een data-overeenkomst met de VS. Die route bestaat voor het VK (UK-USA-overeenkomst, 3 oktober 2022) maar niet voor de EU.",
+    "bron": "CMS, White Paper: Demystifying the debate on the US CLOUD Act vs European/UK Data Sovereignty",
+    "bron_url": "https://cms.law/en/deu/legal-updates/white-paper-demystifying-the-debate-on-the-us-cloud-act-vs-european-uk-data-sovereignty-in-the-context-of-cloud-services",
+    "datum": "2022-10-03",
+    "status": "gevonden",
+    "criterium_voorstel": "Motivering: zonder EU-VS-overeenkomst is er geen bestuurlijk verweer tegen een CLOUD Act-verzoek; dit weegt zwaar in de risicobeoordeling."
+  },
+  {
+    "onderwerp": "US CLOUD Act: extraterritoriale reikwijdte en Amerikaans personeel",
+    "bewering": "Providers met een Amerikaanse band zijn bereikbaar, ook Europese dochters en EU-entiteiten die aan Amerikaanse klanten verkopen. Het CMS-artikel noemt de zienswijze van het Nederlandse NCSC dat Amerikaanse medewerkers met toegang tot data een blootstelling kunnen vormen.",
+    "bron": "CMS, White Paper: Demystifying the debate on the US CLOUD Act vs European/UK Data Sovereignty",
+    "bron_url": "https://cms.law/en/deu/legal-updates/white-paper-demystifying-the-debate-on-the-us-cloud-act-vs-european-uk-data-sovereignty-in-the-context-of-cloud-services",
+    "datum": "onbekend",
+    "status": "gevonden",
+    "criterium_voorstel": "Eis: de aanbieder maakt inzichtelijk welke medewerkers met Amerikaanse nationaliteit of Amerikaanse rechtsbevoegdheid toegang hebben tot klantdata."
+  },
+  {
+    "onderwerp": "FISA Section 702: bevoegdheid en verplichte medewerking",
+    "bewering": "Section 702 van FISA staat toe dat de Amerikaanse overheid zonder warrant elektronisch afluistert van niet-Amerikanen buiten de VS, voor buitenlandse inlichtingen. Providers zijn verplicht mee te werken. Het mag niet gericht zijn op Amerikanen.",
+    "bron": "Brookings, A key intelligence law expires in April and the path for reauthorization is unclear",
+    "bron_url": "https://www.brookings.edu/articles/a-key-intelligence-law-expires-in-april-and-the-path-for-reauthorization-is-unclear",
+    "datum": "2026-04 (artikel over verloop april 2026)",
+    "status": "gevonden",
+    "criterium_voorstel": "Eis (SOV-2): de aanbieder meldt of hij onder 702 valt als electronic communication service provider en hoe hij verzoeken toetst."
+  },
+  {
+    "onderwerp": "FISA Section 702: tijdelijke grondslag",
+    "bewering": "Section 702 werd in 2024 verlengd via RISAA met een vervaldatum van 20 april 2026. De definitie van wie gedwongen kan worden mee te werken werd verbreed, wat controversieel is.",
+    "bron": "Brookings, A key intelligence law expires in April and the path for reauthorization is unclear",
+    "bron_url": "https://www.brookings.edu/articles/a-key-intelligence-law-expires-in-april-and-the-path-for-reauthorization-is-unclear",
+    "datum": "2024 (RISAA); vervaldatum 2026-04-20",
+    "status": "gevonden",
+    "criterium_voorstel": "Motivering: de wettelijke grondslag van toegang is tijdelijk en politiek omstreden; een contract moet ook werken als de regeling verandert."
+  },
+  {
+    "onderwerp": "FISA Section 702: status april 2026",
+    "bewering": "Volgens nieuwskoppen werd 702 in april 2026 kortstondig verlengd: eerst met 10 dagen (17 april 2026) en daarna met 45 dagen (30 april 2026). De actuele status is in deze bronnen niet geverifieerd.",
+    "bron": "NPR, House extends surveillance powers for 10 days (17 april 2026); The Washington Times (30 april 2026), kopregel",
+    "bron_url": "https://www.npr.org/2026/04/17/nx-s1-5788573/house-extends-surveillance-powers-for-10-days",
+    "datum": "2026-04-17 / 2026-04-30",
+    "status": "afgeleid",
+    "criterium_voorstel": "Motivering: de juridische situatie verschuift snel; herijk de risicoanalyse van een leverancier jaarlijks en bij elke wijziging van 702."
+  },
+  {
+    "onderwerp": "Executive Order 12333: inlichtingenvergaring buiten de VS",
+    "bewering": "EO 12333 regelt Amerikaanse inlichtingenvergaring buiten de VS. Het vereist geen gedwongen medewerking van cloudproviders zoals 702 en CLOUD Act doen, dus contractuele eisen aan de provider dekken dit risico niet volledig.",
+    "bron": "CSIS, Fact Sheet: Executive Order 12333 (zoekresultaat, niet volledig gelezen)",
+    "bron_url": "https://www.csis.org/analysis/fact-sheet-executive-order-12333",
+    "datum": "1981 (EO 12333)",
+    "status": "afgeleid",
+    "criterium_voorstel": "Motivering (SOV-3): tegen EO 12333-risico helpen technische maatregelen zoals versleuteling met eigen sleutels en opslag in de EU, niet alleen contractclausules."
+  },
+  {
+    "onderwerp": "IEEPA-sancties tegen het ICC: Executive Order 14203",
+    "bewering": "EO 14203 is op 6 februari 2025 ondertekend op grond van IEEPA. Het blokkeert eigendom van aangewezen personen en verbiedt het verstrekken van fondsen, goederen of diensten aan of van geblokkeerde personen. Aanwijzing gebeurt door de Secretary of State, in overleg met Treasury en de Attorney General, zonder voorafgaande kennisgeving.",
+    "bron": "Federal Register, Imposing Sanctions on the International Criminal Court (90 FR 9369)",
+    "bron_url": "https://www.federalregister.gov/documents/2025/02/12/2025-02612/imposing-sanctions-on-the-international-criminal-court",
+    "datum": "2025-02-06 (ondertekend); 2025-02-12 (gepubliceerd)",
+    "status": "gevonden",
+    "criterium_voorstel": "Eis: bij een sanctiebesluit tegen een gebruiker of beheerder van de dienst geeft de leverancier een continuiteitsplan met een gegarandeerde termijn."
+  },
+  {
+    "onderwerp": "IEEPA-sancties: dienstverlening aan gesanctioneerde partijen",
+    "bewering": "Het verbod op het verstrekken van diensten aan geblokkeerde personen maakt dienstverlening aan een gesanctioneerde organisatie juridisch riskant voor een leverancier met Amerikaanse banden. Dat kan leiden tot het stoppen van die dienst, ook zonder dat de klant erom vraagt.",
+    "bron": "Federal Register EO 14203; analyse",
+    "bron_url": "https://www.federalregister.gov/documents/2025/02/12/2025-02612/imposing-sanctions-on-the-international-criminal-court",
+    "datum": "2025-02-12",
+    "status": "afgeleid",
+    "criterium_voorstel": "Motivering: sanctierisico is een concreet continuiteitsrisico; neem het op in de risicoanalyse en vraag de leverancier het expliciet te beoordelen."
+  },
+  {
+    "onderwerp": "ICC-aanklager Karim Khan en Microsoft-e-mail (2025)",
+    "bewering": "In de lente van 2025 verloor ICC-aanklager Karim Khan, die onder Amerikaanse sancties viel, de toegang tot zijn Microsoft-e-mailaccount. Dat leidde tot een grote discussie over digitale soevereiniteit.",
+    "bron": "The Register, Microsoft asks UK parliament to correct record (18 februari 2026); dutchitchannel, 16 mei 2025",
+    "bron_url": "https://www.theregister.com/2026/02/18/microsoft_asks_uk_parliament_to_correct_record/",
+    "datum": "2025-05-16 (berichtgeving); lente 2025",
+    "status": "gevonden",
+    "criterium_voorstel": "Motivering: een Amerikaanse leverancier kan toegang intrekken op grond van buitenlandse sancties; de inkoper behandelt dat als reeel scenario en niet als theorie."
+  },
+  {
+    "onderwerp": "ICC en Microsoft: betwiste verklaring",
+    "bewering": "Microsoft zei in een Brits parlementair verhoor (10 februari 2026) dat het ICC en niet Microsoft besloot de e-mail van Khan af te sluiten. Microsoft bood later excuses aan voor 'de onnauwkeurigheid' en stelde dat het nooit diensten aan het ICC had opgeschort. Volgens een Nederlands bericht (op basis van Bert Hubert) zou Microsoft het ICC hebben laten weten dat Khan de toegang moest worden ontzegd, anders zou de e-mail van de hele organisatie stoppen.",
+    "bron": "The Register, Microsoft asks UK parliament to correct record (18 februari 2026)",
+    "bron_url": "https://www.theregister.com/2026/02/18/microsoft_asks_uk_parliament_to_correct_record/",
+    "datum": "2026-02-10 (verhoor); 2026-02-18 (bericht)",
+    "status": "gevonden",
+    "criterium_voorstel": "Eis: de leverancier legt schriftelijk vast welke buitenlandse verzoeken en sancties hij volgt en wat dat voor de klant betekent. Betwiste feiten gebruik je niet als vaststaand in een besluit."
+  },
+  {
+    "onderwerp": "ICC-sancties als continuiteitsvoorbeeld in de VNG-analyse",
+    "bewering": "Het VNG-positionpaper noemt de sancties tegen het ICC expliciet als voorbeeld van continuiteitsrisico: geopolitieke druk kan de gemeentelijke dienstverlening stilleggen.",
+    "bron": "VNG, Position paper digitale autonomie (oktober 2025)",
+    "bron_url": "https://vng.nl/sites/default/files/2025-10/position-paper-digitale-autonomie.pdf",
+    "datum": "2025-10",
+    "status": "gevonden",
+    "criterium_voorstel": "Motivering: continuiteit bij geopolitieke druk is een onderdeel van de eisenset, niet alleen van het risicodossier."
+  },
+  {
+    "onderwerp": "VNG-positionpaper: verwijzing naar de Visie",
+    "bewering": "Het VNG-positionpaper (oktober 2025) onderschrijft de Visie digitale autonomie en soevereiniteit van het Rijk, maar noemt die 'juni 2025'. De officiele presentatie door het kabinet was op 12 december 2025. Dat is een datumverschil tussen bronnen.",
+    "bron": "VNG position paper (oktober 2025); Rijksoverheid, nieuwsbericht 12 december 2025",
+    "bron_url": "https://www.rijksoverheid.nl/actueel/nieuws/2025/12/12/nieuwe-visie-legt-fundament-voor-een-autonome-en-soevereine-digitale-overheid",
+    "datum": "2025-06 (VNG-verwijzing); 2025-12-12 (kabinet)",
+    "status": "gevonden",
+    "criterium_voorstel": "Motivering: citeer in het bestek de officiele bron met datum (kabinet, 12 december 2025) en niet een verwijzing via een ander stuk."
+  },
+  {
+    "onderwerp": "VNG-positionpaper: drie urgente afhankelijkheden",
+    "bewering": "De VNG noemt drie urgente afhankelijkheden: (1) werkplekssoftware (mail, documenten, videobellen), (2) identiteit en toegang (IAM, single sign-on), (3) platformhosting van gemeentespecifieke software, waarbij gemeenten vaak niet weten waar hun data staat.",
+    "bron": "VNG, Position paper digitale autonomie (oktober 2025)",
+    "bron_url": "https://vng.nl/sites/default/files/2025-10/position-paper-digitale-autonomie.pdf",
+    "datum": "2025-10",
+    "status": "gevonden",
+    "criterium_voorstel": "Eis: voor werkplek, IAM/SSO en platformhosting is een Europees alternatief of een gedocumenteerd exit-plan verplicht in de offerte."
+  },
+  {
+    "onderwerp": "VNG-positionpaper: IaaS versus PaaS en SaaS",
+    "bewering": "IaaS is minder problematisch dan PaaS en SaaS, omdat een gemeente bij IaaS meer zelf de regie houdt over opslag en toegang.",
+    "bron": "VNG, Position paper digitale autonomie (oktober 2025)",
+    "bron_url": "https://vng.nl/sites/default/files/2025-10/position-paper-digitale-autonomie.pdf",
+    "datum": "2025-10",
+    "status": "gevonden",
+    "criterium_voorstel": "Motivering: stel per laag (IaaS, PaaS, SaaS) een eigen niveau; zware eisen op SaaS en PaaS, lichtere op IaaS met eigen beheer."
+  },
+  {
+    "onderwerp": "VNG-positionpaper: ontbrekend begrip kill switch",
+    "bewering": "Het begrip 'kill switch' komt niet voor in het VNG-positionpaper. Het risico wordt beschreven als stopzetting van dienstverlening of het ontzeggen van toegang.",
+    "bron": "VNG, Position paper digitale autonomie (oktober 2025)",
+    "bron_url": "https://vng.nl/sites/default/files/2025-10/position-paper-digitale-autonomie.pdf",
+    "datum": "2025-10",
+    "status": "gevonden",
+    "criterium_voorstel": "Motivering: gebruik in het bestek de toetsbare formulering 'continuiteit bij stopzetting of ontzegging van toegang' in plaats van het vage begrip kill switch."
+  },
+  {
+    "onderwerp": "VNG-positionpaper: inkoopvoorwaarden",
+    "bewering": "De VNG beveelt inkoopvoorwaarden aan die hosting bij Europese platforms en Europese zeggenschap over data vereisen, afspraken over continuiteit, redundantie, toegang, eigendom van data en exitstrategieen, en systemen die eenvoudig vervangbaar of overdraagbaar zijn. Ook noemt zij classificatie van data en applicaties waarvoor soevereiniteit nodig is.",
+    "bron": "VNG, Position paper digitale autonomie (oktober 2025)",
+    "bron_url": "https://vng.nl/sites/default/files/2025-10/position-paper-digitale-autonomie.pdf",
+    "datum": "2025-10",
+    "status": "gevonden",
+    "criterium_voorstel": "Eis: hosting binnen Europese platforms; eigendom van data en exit-voorwaarden contractueel vastgelegd; export in open formaat binnen een vastgestelde termijn."
+  },
+  {
+    "onderwerp": "VNG-positionpaper: wettelijke grondslag en collectieve inkoop",
+    "bewering": "De VNG beveelt een wettelijke grondslag aan om op digitale autonomie te kunnen gunnen, en een collectieve sourcingstrategie met cloud native computing als onderdeel. Zij noemt ook cloud-agnostische instrumenten zoals Haven+ en een multicloudmodel.",
+    "bron": "VNG, Position paper digitale autonomie (oktober 2025)",
+    "bron_url": "https://vng.nl/sites/default/files/2025-10/position-paper-digitale-autonomie.pdf",
+    "datum": "2025-10",
+    "status": "gevonden",
+    "criterium_voorstel": "Motivering: een gemeente kan nu zonder wettelijke grondslag autonomie als gunningscriterium opnemen, mits het verband met de dienst is aangetoond; collectief inkopen versterkt de positie."
+  },
+  {
+    "onderwerp": "Visie Digitale autonomie kabinet (12 december 2025): doelen",
+    "bewering": "De visie heeft als doel dat de overheid grip houdt op digitalisering, zelf kan kiezen welke technologie zij gebruikt en kan overstappen als een leverancier uitvalt of niet voldoet, en dat de meest gevoelige data onder Nederlands of Europees recht valt.",
+    "bron": "Rijksoverheid, Nieuwe visie legt fundament voor een autonome en soevereine digitale overheid (12 december 2025)",
+    "bron_url": "https://www.rijksoverheid.nl/actueel/nieuws/2025/12/12/nieuwe-visie-legt-fundament-voor-een-autonome-en-soevereine-digitale-overheid",
+    "datum": "2025-12-12",
+    "status": "gevonden",
+    "criterium_voorstel": "Eis: gevoelige data valt onder Nederlands of Europees recht, en de leverancier garandeert overstapbaarheid bij uitval of niet-nakoming."
+  },
+  {
+    "onderwerp": "Visie Digitale autonomie kabinet: geen toetsbare criteria",
+    "bewering": "De visie noemt geen concrete, benoemde criteria of toetsingskaders. De enige expliciet genoemde inkoopafspraak is het bundelen van IT-inkoop, zodat de overheid als een overheid betere voorwaarden kan afdwingen.",
+    "bron": "Rijksoverheid, nieuwsbericht 12 december 2025 (samengevat)",
+    "bron_url": "https://www.rijksoverheid.nl/actueel/nieuws/2025/12/12/nieuwe-visie-legt-fundament-voor-een-autonome-en-soevereine-digitale-overheid",
+    "datum": "2025-12-12",
+    "status": "gevonden",
+    "criterium_voorstel": "Motivering: de visie levert geen eisen; de inkoper leidt elke eis af uit een bron en motiveert die per dienst."
+  },
+  {
+    "onderwerp": "Visie kabinet: bundeling en Europese samenwerking (EDIC)",
+    "bewering": "De visie sluit aan op de EDIC Digitale Gemeenschapsgoederen, gevormd door Frankrijk, Duitsland, Italie en Nederland. Nederland voorzit het consortium, dat inmiddels 9 EU-lidstaten telt en zich richt op AI, cloud, cybersecurity, kantoorautomatisering en sociale netwerken.",
+    "bron": "Rijksoverheid, nieuwsbericht 12 december 2025 (samengevat)",
+    "bron_url": "https://www.rijksoverheid.nl/actueel/nieuws/2025/12/12/nieuwe-visie-legt-fundament-voor-een-autonome-en-soevereine-digitale-overheid",
+    "datum": "2025-12-12",
+    "status": "gevonden",
+    "criterium_voorstel": "Motivering: gezamenlijke inkoop bij Europese alternatieven, binnen een EDIC, kan de markt stimuleren en is een reden om dit als gunningsvoordeel te wegen."
+  },
+  {
+    "onderwerp": "Oproep vijf toezichthouders (juli 2026)",
+    "bewering": "Vijf toezichthouders (ACM, AFM, AP, DNB en RDI) droegen op 10 juli 2026 het rapport De route naar digitale autonomie over aan staatssecretaris Aerdts. Zij roepen op digitale autonomie expliciet mee te wegen bij IT-inkoop, door overheid en bedrijven.",
+    "bron": "DNB, Toezichthouders versnellen de overgang naar meer digitale autonomie (juli 2026)",
+    "bron_url": "https://www.dnb.nl/algemeen-nieuws/nieuws-2026/toezichthouders-versnel-de-overgang-naar-meer-digitale-autonomie/",
+    "datum": "2026-07-10",
+    "status": "gevonden",
+    "criterium_voorstel": "Eis: digitale autonomie wordt in de gunning expliciet meegewogen, met een vastgestelde weging en toetsbare criteria."
+  },
+  {
+    "onderwerp": "Toezichthouders: eisen aan open standaarden en vervangbaarheid",
+    "bewering": "De toezichthouders adviseren IT-inkopers eisen te stellen aan open standaarden, interoperabiliteit en het eenvoudig kunnen wisselen van leverancier. Digitale autonomie gaat om keuzevrijheid en regie, niet om volledige technologische onafhankelijkheid.",
+    "bron": "DNB, Toezichthouders versnellen de overgang naar meer digitale autonomie (juli 2026)",
+    "bron_url": "https://www.dnb.nl/algemeen-nieuws/nieuws-2026/toezichthouders-versnel-de-overgang-naar-meer-digitale-autonomie/",
+    "datum": "2026-07-10",
+    "status": "gevonden",
+    "criterium_voorstel": "Eis: open standaarden, interoperabiliteit en portabiliteit zijn verplicht; volledige technologische onafhankelijkheid is geen eis, keuzevrijheid en regie wel."
+  },
+  {
+    "onderwerp": "Toezichthouders: overheid als eerste afnemer en bundeling",
+    "bewering": "De toezichthouders adviseren de overheid de vraag naar nieuwe Europese digitale diensten te bundelen en een van de eerste afnemers te zijn. Voor bedrijven adviseren zij gezamenlijke inkoop binnen sectoren.",
+    "bron": "DNB, Toezichthouders versnellen de overgang naar meer digitale autonomie (juli 2026)",
+    "bron_url": "https://www.dnb.nl/algemeen-nieuws/nieuws-2026/toezichthouders-versnel-de-overgang-naar-meer-digitale-autonomie/",
+    "datum": "2026-07-10",
+    "status": "gevonden",
+    "criterium_voorstel": "Motivering: bundeling en afname bij Europese aanbieders is een legitiem middel om de markt naar hogere SEAL-niveaus te brengen."
+  },
+  {
+    "onderwerp": "Latombe-zaak en Data Privacy Framework",
+    "bewering": "Het Gerecht van de EU verwierp op 3 september 2025 het beroep van Philippe Latombe tegen het EU-VS Data Privacy Framework en bevestigde de geldigheid ervan. Het Gerecht toetste alleen het kader zoals het was bij het adequaatheidsbesluit van 2023. De Commissie moet het kader blijven monitoren en kan het opschorten of intrekken als het Amerikaanse recht verandert.",
+    "bron": "IAPP, European General Court dismisses Latombe challenge, upholds EU-US Data Privacy Framework",
+    "bron_url": "https://iapp.org/news/a/european-general-court-dismisses-latombe-challenge-upholds-eu-us-data-privacy-framework",
+    "datum": "2025-09-03",
+    "status": "gevonden",
+    "criterium_voorstel": "Motivering: het DPF is een juridische basis die kan wegvallen; de eisen moeten ook werken als het DPF ongeldig wordt, bijvoorbeeld via standaardcontractbepalingen en EU-opslag."
+  },
+  {
+    "onderwerp": "Latombe-zaak: onzekere toekomst van het DPF",
+    "bewering": "In de uitspraak wordt niet vermeld dat hoger beroep is ingesteld; Latombe had niet gereageerd op een vraag daarover. Max Schrems (noyb) bekijkt volgens de bron nieuwe juridische stappen, wat niet hetzelfde is als hoger beroep in deze zaak.",
+    "bron": "IAPP, European General Court dismisses Latombe challenge, upholds EU-US Data Privacy Framework",
+    "bron_url": "https://iapp.org/news/a/european-general-court-dismisses-latombe-challenge-upholds-eu-us-data-privacy-framework",
+    "datum": "2025-09 (bericht); status na 2025 niet geverifieerd",
+    "status": "gevonden",
+    "criterium_voorstel": "Eis (SOV-3): opslag en verwerking van de meest gevoelige data binnen de EU, zonder afhankelijkheid van de DPF als enige juridische basis."
+  },
+  {
+    "onderwerp": "Methode: Delphi-procedure voor onafhankelijke beoordeling",
+    "bewering": "Delphi is een gestructureerde groepsinteractie via vragenlijsten, waarbij anonimiteit kan worden gewaarborgd. Een goede rapportage legt vooraf het aantal rondes vast, geeft feedback na elke ronde en beschrijft wijzigingen in de vragenlijst. Het artikel geeft geen standaard aantal rondes.",
+    "bron": "PMC, consensusmethoden in medisch en zorgonderzoek (checklist)",
+    "bron_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11636244",
+    "datum": "onbekend",
+    "status": "gevonden",
+    "criterium_voorstel": "Methode: onafhankelijke scoring door meerdere beoordelaars in vooraf vastgelegde Delphi-rondes met feedback na elke ronde en anonieme beoordeling."
+  },
+  {
+    "onderwerp": "Methode: nominale groepstechniek (NGT)",
+    "bewering": "NGT is een gestructureerde vergadermethode die gelijke deelname bevordert, maar kan maar een onderwerp tegelijk behandelen en is lastig bij grote groepen tenzij zorgvuldig voorbereid.",
+    "bron": "PMC, consensusmethoden in medisch en zorgonderzoek (checklist)",
+    "bron_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11636244",
+    "datum": "onbekend",
+    "status": "gevonden",
+    "criterium_voorstel": "Methode: NGT alleen voor onenigheidsitems, per eis, met een beperkte groep; voor het grote panel is Delphi geschikter."
+  },
+  {
+    "onderwerp": "Methode: consensusdrempel",
+    "bewering": "In de praktijk wordt een consensusdrempel van 70 tot 80 procent gebruikt om variatie te beheersen en coherentie te waarborgen (CREDES, OMERACT). Het artikel stelt zelf geen drempel voor paneelovereenstemming vast. Het geeft wel een checklistvraag of consensus vooraf is gedefinieerd.",
+    "bron": "PMC, consensusmethoden in medisch en zorgonderzoek (checklist)",
+    "bron_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11636244",
+    "datum": "onbekend",
+    "status": "gevonden",
+    "criterium_voorstel": "Methode: definieer vooraf de consensusdrempel (bijv. 70 tot 80 procent) en wat er gebeurt bij geen consensus, zoals een vijfde beoordelaar of een NGT-sessie."
+  },
+  {
+    "onderwerp": "Methode: Cohen's kappa voor overeenstemming tussen twee beoordelaars",
+    "bewering": "Cohen's kappa meet overeenstemming tussen twee beoordelaars en corrigeert voor toeval. Een veelgebruikte interpretatie (Landis en Koch, 1977) is: 0,61 tot 0,80 substantieel, boven 0,80 bijna perfect.",
+    "bron": "Cohen (1960); Landis en Koch (1977), Biometrics. Niet opgehaald in deze sessie, uit literatuurkennis",
+    "bron_url": "",
+    "datum": "1960 / 1977",
+    "status": "afgeleid",
+    "criterium_voorstel": "Methode: meet overeenstemming tussen twee beoordelaars met kappa en leg de streefwaarde vooraf vast (bijv. minimaal 0,61 substantieel)."
+  },
+  {
+    "onderwerp": "Methode: Krippendorff's alpha voor meer dan twee beoordelaars",
+    "bewering": "Krippendorff's alpha werkt voor meerdere beoordelaars, ontbrekende waarden en ordinale schalen, zoals BIV-niveaus. Gebruikelijke drempels zijn 0,80 voor betrouwbare conclusies en 0,667 als voorlopige ondergrens (Krippendorff). Niet opgehaald in deze sessie, uit literatuurkennis.",
+    "bron": "Krippendorff (2004/2011), Content Analysis / Reliability in Content Analysis. Uit literatuurkennis",
+    "bron_url": "",
+    "datum": "2004 / 2011",
+    "status": "afgeleid",
+    "criterium_voorstel": "Methode: gebruik alpha bij meer dan twee beoordelaars en ordinale BIV-schalen; besluitvorming pas bij alpha van minimaal 0,80."
+  },
+  {
+    "onderwerp": "Proces: combineren van onafhankelijk scoren en gezamenlijk afstemmen",
+    "bewering": "Een werkbare volgorde is: eerst onafhankelijke scoring door een groep beoordelaars zonder onderlinge invloed; dan statistiek over overeenstemming; dan Delphi-feedbackrondes; en pas daarna een NGT-sessie alleen voor items die onder de drempel blijven. Dit combineert onafhankelijkheid met uniformiteit.",
+    "bron": "Analyse op basis van Delphi- en NGT-methoden (PMC, consensusmethoden); eigen samenstelling",
+    "bron_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11636244",
+    "datum": "onbekend",
+    "status": "afgeleid",
+    "criterium_voorstel": "Proces: per organisatie onafhankelijke beoordeling door meerdere personen; afstemming alleen over items onder de consensusdrempel; elk besluit wordt gelogd."
+  }
+]
