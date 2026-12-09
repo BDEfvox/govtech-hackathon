@@ -18,11 +18,12 @@ const casus = lees('casussen/bag-purmerend.json');
 const selectie = lees('data/selectie-bag-purmerend.json');
 
 test('BAG: de casus is geldige invoer voor de API', () => {
-  const { naam, organisatie, func, toets } = casus;
+  const { naam, organisatie, func, toets, kd } = casus;
   const { scopeUitleg, ...sel } = casus.selectie;
-  const uit = valideerAanvraag({ casus: { naam, organisatie, func, selectie: sel, toets }, gekozen: selectie.gekozen.map((g) => g.id), afvallers: selectie.afvallers }, { aantalClausules: 119 });
+  const uit = valideerAanvraag({ casus: { naam, organisatie, func, selectie: sel, toets, kd }, gekozen: selectie.gekozen.map((g) => g.id), afvallers: selectie.afvallers }, { aantalClausules: 119 });
   assert.equal(uit.casus.selectie.niveau, 2);
   assert.deepEqual(uit.casus.toets, toets);
+  assert.deepEqual(uit.casus.kd, kd);
   assert.equal(casus.seal, 'seal2');
   assert.match(casus.toets.herkomst, /^voorbeeldantwoord van het team, niet van de gemeente Purmerend$/);
   assert.deepEqual(casus.uitsluitenBronnen, []);

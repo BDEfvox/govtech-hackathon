@@ -45,6 +45,7 @@ Een verzoek is hoogstens 1.000.000 bytes (413 `te_groot`).
 |---|---|
 | 400 `ongeldige_invoer`, `ontbrekend_veld`, `onbekend_veld` | De body klopt niet. Onbekende velden worden geweigerd, zodat een tikfout niet stil blijft |
 | 400 `onbekende_clausule`, `dubbele_clausule`, `tegenstrijdige_selectie` | `gekozen` bevat een id dat niet in `data/clausules.json` staat, een id staat er dubbel in, of een id is ook een afvaller |
+| 400 `geen_niveau` | `casus.kd` geeft geen niveau: stap 0 of uitvalduur is onbekend. Eerst uitzoeken; er is niets bewaard |
 | 400 `ongeldig_oordeel`, `geen_waarde`, `ongeldig_alternatief`, `onbekend_doel`, `onder_ondergrens`, `onbekend_formaat` | Oordeel, profielwijziging of exportformaat kan niet |
 | 404 `onbekend_meetbaar`, `onbekend_voorstel` | Het id bestaat niet (meer) |
 | 413 `te_groot` | Een tekst of lijst is te lang (zie de grenzen bij "Aanvraag") |
@@ -360,6 +361,7 @@ Bij `--alleen-metis` komt ook `metisToegevoegd` (tijdstip) op de opname, bij `--
 | `casus.selectie.tendersoort` | id van de tendersoort, of `null` | nee |
 | `casus.selectie.scope` | `{ omvang, schaal: { applicaties, organisaties }, veldgroepen, datasoorten, voorwaarden }`, de vorm van `selecteer.py` | nee |
 | `casus.toets` | antwoorden van de inkoper op toetsvraag B3 en/of B7: `{ beschikbaarheid: { B3?, B7? }, herkomst }`. Zie "Toetsantwoorden" | nee |
+| `casus.kd` | invoer van de voorlopige matrix K×D: `{ stap0, urenZonder, d, herkomst, toelichting? }`. `stap0`: `kritiek`, `kern`, `ondersteunend`, `onbekend`; `urenZonder`: uren ≥ 0 of `null`; `d`: 1–4; `herkomst` (verplicht, hoogstens 300 tekens); `toelichting` hoogstens 1000. Het niveauprofiel komt dan uit de matrix (`src/matrix-kd.js`); `selectie.niveau` blijft verplicht en stuurt de selectie | nee |
 | `gekozen` | 1 tot 119 clausule-id's uit `data/clausules.json`, elk één keer | ja |
 | `afvallers` | hoogstens 119, elk met `id` en `reden` (hoogstens 1000 tekens); `titel`, `regel`, `groep`, `zichtbaar` optioneel. De uitvoer van `CS.selectie` past zo | nee |
 | `inkoperDocumenten` | hoogstens 5, elk hoogstens 60.000 tekens, samen hoogstens 120.000. De tekst wordt niet bewaard (wel de geciteerde zinnen), maar passages gaan naar het taalmodel | nee |
@@ -386,6 +388,8 @@ bestaande `status` van het voorstel niet. De 502 hierboven gaat over mislukte ch
   `data/clausules.json`: precies de gekozen id's, nooit meer, in de volgorde van de bibliotheek. De server rekent de
   selectie niet na; `selectie.bron` zegt dat.
 - `casus.toets` (optioneel): zie "Toetsantwoorden". Ongeldig: `MeetbaarFout`.
+- `casus.kd` (optioneel): zie de tabel bij "Aanvraag". Ongeldig: `MeetbaarFout`; zonder niveau: `geen_niveau`. Geef je zelf
+  een `profiel` mee, dan wordt `kd` niet gebruikt.
 - `inkoperDocumenten` (optioneel): `[{ titel, tekst }]` → sessiebron `inkoper:<n>` (soort `inkoper`), eigen BM25-index.
   Passages zijn hoogstens 1200 tekens; een lange alinea wordt op een zins- of regeleinde geknipt.
 
@@ -396,8 +400,11 @@ bestaande `status` van het voorstel niet. De 502 hierboven gaat over mislukte ch
   "versie": "meetbaar-2026-12-09.2",
   "casus": { "naam": "Zaaksysteem als SaaS", "organisatie": "Gemeente Voorbeeldstad", "niveau": 3, "niveauHerkomst": "…",
              "tendersoort": "ict-zaak", "voorbeeld": true, "uitsluitenBronnen": [], "inkoperDocumenten": [] },
-  "profiel": { "SOV-1": { "niveau": 3, "vorm": "minimumeis", "herkomst": "aanname casus", "toelichting": "…",
-                          "ondergrens": 0, "ondergrensHerkomst": "…", "geschiedenis": [] }, "…": "SOV-2 t/m SOV-8" },
+  "profiel": { "SOV-1": { "niveau": 3, "streef": 3, "vorm": "minimumeis", "herkomst": "matrix K×D (voorlopig)", "toelichting": "…",
+                          "ondergrens": 0, "ondergrensHerkomst": "…", "geschiedenis": [],
+                          "bepaling": { "K": "K2", "D": "D3", "eis": 3, "streef": 3, "meldingen": [ "…" ],
+                                        "invoer": { "stap0": "kern", "urenZonder": 72, "d": 3 },
+                                        "bron": "seal-formule/matrix-k-d.yaml @ d02ab44 (PR 20, voorlopig)" } }, "…": "SOV-2 t/m SOV-8" },
   "selectie": { "bron": "…selecteer.py…", "bibliotheek": { "…": "…" }, "telling": { "gekozen": 46, "afgevallen": 73, "metOpenPlekken": 22, "openPlekken": 36 },
                 "afvallers": [ { "id": "…", "titel": "…", "regel": "R-NIVEAU", "groep": "…", "reden": "…" } ] },
   "clausules": [ "Clausule" ],
@@ -431,6 +438,11 @@ Workers-plan zonder herhaalpogingen). De provider herhaalt HTTP 429 en 5xx eenma
 apart in `aanroepen`. De grens van 50 is dus niet hard bewaakt. Bij de 12 gecontroleerde voorstellen van opname 3 is
 de Metis-bovengrens 24; werkelijk waren het er 19.
 
+Profiel per doel: `niveau` is de eis, `streef` het streefniveau (zonder `casus.kd` gelijk aan `niveau`). `herkomst` is
+"matrix K×D (voorlopig)", "aanname casus" of na een wijziging "aangepast door ambtenaar". `bepaling` staat er alleen met
+`casus.kd`, `afwijkingAanname: { aanname, matrix }` alleen als de matrix afwijkt van het aangenomen casusniveau. Een
+profielwijziging verandert `niveau`, niet `streef` of `bepaling`: die blijven de uitkomst bij het maken.
+
 ### Clausule
 
 ```json
@@ -456,7 +468,7 @@ de Metis-bovengrens 24; werkelijk waren het er 19.
   "soort": "meetwaarde", "regel": "meet-herstelpunt", "toelichting": "…",
   "grootheid": "herstelpunt", "eenheid": { "vorm": "volledig", "eenheden": ["minuut"] }, "voorstelId": "voorstel:herstelpunt",
   "feit": "alleen bij aanbestedingsfeit", "afleiding": "alleen bij een ingevuld feit",
-  "waarde": "in te vullen tekst of null", "herkomst": "voorbeeldwaarde casus | invoer inkoper | aanname casus | voorstel taalmodel met citaat | toetsantwoord, omgezet door een vaste regel | null",
+  "waarde": "in te vullen tekst of null", "herkomst": "voorbeeldwaarde casus | invoer inkoper | aanname casus | matrix K×D (voorlopig) | aangepast door ambtenaar | voorstel taalmodel met citaat | toetsantwoord, omgezet door een vaste regel | null",
   "status": "ingevuld | open | voorgesteld | eenheid-past-niet | geen-voorstel", "gemarkeerd": true,
   "wie": "systeem | inkoper | inschrijver | ambtenaar", "reden": "waarom nog open, of waarom gemarkeerd" }
 ```
