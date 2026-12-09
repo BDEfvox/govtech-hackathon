@@ -215,6 +215,97 @@ test('swimlane-cijfers en "wat ontbreekt nog" komen uit de opname', () => {
 });
 
 // ---------------------------------------------------------------------------------------------
+// Metis: kansen als signaal. De verwachte getallen komen uit de opgenomen run.
+
+const kaartVan = (id, m = M) => P.grootheden(OPNAME, m).find((g) => g.id === id);
+
+test('Metis: kans per kandidaat met de rondes, in Nederlandse notatie', () => {
+  assert.equal(P.kansTekst(0.206), '0,21');
+  assert.equal(P.kansTekst(undefined), 'n.v.t.');
+  const b = kaartVan('voorstel:beschikbaarheid');
+  assert.equal(b.metisKans.tekst, '0,90');
+  assert.match(b.metisKans.rondes, /0,93 en 0,88; spreiding 0,05/);
+  assert.deepEqual(b.alternatieven.map((a) => a.metisKans.tekst), ['0,57', '0,96']);
+  assert.match(kaartVan('voorstel:geheimhoudingsduur').metisKans.rondes, /één ronde/);
+  const zonder = kaartVan('voorstel:meldtermijn-zeggenschap');
+  assert.equal(zonder.metisKans, null);
+  assert.deepEqual(zonder.vlaggen, []);
+  assert.ok(zonder.metisReden);
+  for (const g of P.grootheden(OPNAME, M)) assert.equal(g.metisSpoor.length, M.voorstellen.find((v) => v.id === g.id).signalen.aanroepen ?? 0, g.id);
+});
+
+test('Metis: de vlaggen van de drie gevlagde voorstellen', () => {
+  const gevlagd = Object.fromEntries(P.grootheden(OPNAME, M).filter((g) => g.vlaggen.length).map((g) => [g.id, g.vlaggen.map((v) => v.code)]));
+  assert.deepEqual(gevlagd, {
+    'voorstel:storingsdienst': ['past-twijfel', 'alternatief-past-beter'],
+    'voorstel:exporttermijn': ['past-twijfel', 'wisselvallig'],
+    'voorstel:overgangsperiode-sanctie': ['past-twijfel'],
+  });
+  const st = kaartVan('voorstel:storingsdienst');
+  assert.equal(st.metisKans.tekst, '0,21');
+  assert.equal(st.alternatieven[0].metisKans.tekst, '0,87');
+  assert.equal(st.alternatieven[0].pastBeter, true);
+  const da = kaartVan('voorstel:overgangsperiode-sanctie');
+  assert.equal(da.zekerheid, 95, 'Metis verandert de zekerheid niet');
+  assert.equal(da.metisKans.tekst, '0,34');
+  const exp = kaartVan('voorstel:exporttermijn');
+  assert.equal(exp.metisKans.tekst, '0,41');
+  assert.match(exp.metisKans.rondes, /spreiding 0,54/);
+  const o = P.ontbreekt(OPNAME, M);
+  assert.equal(o.metis.voorbeelden.length, 3);
+  assert.equal(o.metis.voorbeelden.find((x) => x.id === da.id).eneKandidaat, true);
+  assert.ok(o.metis.punten.some((x) => /niet gekalibreerd/.test(x)));
+  const t = P.trechter(OPNAME, M).find((s) => s.k === 'gecontroleerd');
+  assert.equal(t.n, 12);
+  assert.match(t.detail, /3 gevlagd door Metis \(signaal, beslist niets\)/);
+});
+
+test('Metis: "eerst beoordelen" zet storingsdienst bovenaan; de regeltabel blijft de standaard', () => {
+  const gs = P.grootheden(OPNAME, M);
+  assert.deepEqual(P.sorteerGrootheden(gs, M).map((g) => g.id), M.voorstellen.map((v) => v.id));
+  const m = P.sorteerGrootheden(gs, M, 'metis');
+  assert.deepEqual(m.map((g) => g.id), M.beoordelingsvolgorde.ids);
+  assert.equal(m[0].id, 'voorstel:storingsdienst');
+  assert.deepEqual(gs.map((g) => g.id), M.voorstellen.map((v) => v.id), 'de invoer is niet verschoven');
+});
+
+test('Metis: een gekozen alternatief laat zijn kans zien in de keten en in het PvE; een eigen waarde niet', () => {
+  const id = 'voorstel:storingsdienst';
+  const keten = (m) => P.boomModel(OPNAME, m).clausules.flatMap((c) => c.plekken).find((p) => p.keten.some((s) => s.tekst === kaartVan(id).naam)).keten;
+  const pvePlek = (m) => kern.maakMeetbaarPve(m).clausules.flatMap((c) => c.plekken).find((p) => p.voorstelId === id);
+
+  const open = keten(M);
+  assert.deepEqual(open.map((s) => s.stap).slice(-3), ['Zekerheid', 'Metis', 'Oordeel']);
+  assert.equal(open.at(-2).wie, 'metis');
+  assert.match(open.at(-2).tekst, /^kans 0,21 dat de waarde past/);
+  assert.equal(P.pveSignalen([pvePlek(M)])[0].tekst, 'zekerheid 85% volgens regel · kans volgens Metis 0,21');
+
+  const { meetbaar, overgeslagen } = P.pasActiesToe(OPNAME, [P.actieAlternatief(M, id, 0, DOOR, OP)], kern);
+  assert.equal(overgeslagen.length, 0);
+  assert.match(keten(meetbaar).at(-1).detail, /kans volgens Metis voor dit alternatief 0,87/);
+  assert.equal(pvePlek(meetbaar).metisKans, 0.87);
+  const [regel] = P.pveSignalen([pvePlek(meetbaar)], meetbaar.voorstellen);
+  assert.equal(regel.naam, 'Bereikbaarheid storingsdienst');
+  assert.match(regel.tekst, /kans volgens Metis 0,87/);
+
+  const eigen = P.pasActiesToe(OPNAME, [{ type: 'oordeel', voorstelId: id, oordeel: 'andere-waarde', waarde: '24/7', reden: 'eigen norm', door: DOOR, op: OP }], kern).meetbaar;
+  assert.doesNotMatch(keten(eigen).at(-1).detail, /Metis/);
+  assert.deepEqual(P.pveSignalen([pvePlek(eigen)]), []);
+});
+
+test('Metis wordt apart geteld: het taalmodel houdt zijn 14 aanroepen', () => {
+  assert.equal(M.ai.aanroepen, 14);
+  const f = P.feiten(OPNAME);
+  assert.equal(f.aanroepen, 14);
+  assert.equal(f.metis.aanroepen, 19);
+  assert.equal(f.metis.aanroepen, OPNAME.spoor.metis.length);
+  assert.equal(f.metis.invoerTokens, 10555);
+  assert.equal(f.invoerTokens, M.ai.invoerTokens);
+  const c = P.swimlaneCijfers(OPNAME);
+  assert.deepEqual([c.aanroepen, c.metisAanroepen, c.metisGevlagd], [14, 19, 3]);
+});
+
+// ---------------------------------------------------------------------------------------------
 // Alternatieven: de huidige opname heeft dit veld nog niet. Een kleine nagemaakte opname, ALLEEN in deze test.
 
 function miniOpname() {
