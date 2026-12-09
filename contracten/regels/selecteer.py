@@ -37,6 +37,7 @@ def valideer():
         assert set(g['eisen']) <= ids, (g['id'], set(g['eisen']) - ids)
         assert g['minimaal'] in r['omvang_klassen'], g['id']
     for e in eisen:
+        assert e['vorm'] in ('contract', 'pve', 'gunning', 'geschiktheid') and e['verband'] and e['letop'] in ('kan-markt-beperken', 'alleen-verwerker', 'alleen-nis2', 'geen'), e['id']
         assert e['afvalreden_niveau'] and (not e['tendersoorten'] or e['afvalreden_tender']), e['id']
         assert not e['datasoorten'] or set(e['datasoorten']) <= set(r['datasoorten']), e['id']
     return True
@@ -122,6 +123,10 @@ def selecteer(niveau, tendersoort, scope):
                         continue
                 else:
                     open_vraag = c
+        vorm, opm = e['vorm'], ''
+        if vorm == 'geschiktheid' and e['letop'] == 'kan-markt-beperken' and niveau >= 3 and not e.get('motivering_knockout'):
+            vorm, opm = 'pve', 'Geen knock-out: geschiktheidseis die de markt kan beperken heeft op SEAL-3/4 een motiveringszin nodig; opgenomen als programma-van-eisen-eis.'
         gekozen.append(dict(id=e['id'], titel=e['titel'], soort=e['soort'], wettelijk_altijd=w['altijd'],
-                            voorwaarde=w['voorwaarde'], open_vraag=open_vraag, reden=e['reden'], bron=e['bron']))
+                            voorwaarde=w['voorwaarde'], open_vraag=open_vraag, reden=e['reden'], bron=e['bron'],
+                            vorm=vorm, verband=e['verband'], letop=e['letop'], opmerking=opm or e.get('motivering_knockout', '')))
     return gekozen, afvallers

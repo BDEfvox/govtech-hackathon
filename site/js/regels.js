@@ -73,7 +73,7 @@
       {
         id: 'kern',
         label: 'Kern',
-        proces: 'een kernproces',
+        proces: 'een proces',
         uitleg: 'Het proces is een belangrijke taak van uw organisatie. De gevolgen van uitval zijn tijdelijk op te vangen.'
       },
       {
@@ -184,7 +184,7 @@
       },
       {
         id: 'n-matrix', type: 'matrix',
-        reden: '{soort} in {proces}: {niveau} volgens de voorbeeldmatrix.'
+        reden: '{soort} in {proces}: {niveau} volgens de regels.'
       },
       {
         id: 'n-geheim', type: 'als', als: { v: 'geheim' }, niveau: 'seal4',
@@ -351,7 +351,7 @@
         uitleg: 'Bron van het aantal maatregelen per niveau: SEAL-2 28, SEAL-3 72, SEAL-4 113.'
       },
       lijst: ['euCsf', 'toets', 'svb'],
-      matrixHerkomst: 'Eigen voorbeeldmatrix van het team. Niet vastgesteld beleid.'
+      matrixHerkomst: 'Eigen regels van het team. Niet vastgesteld beleid.'
     }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

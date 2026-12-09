@@ -20,29 +20,29 @@ Gegenereerd door `regels/maak_casussen.py` met `regels/selecteer.py`, zonder taa
 
 ## Gekozen eisen
 
-| Id | Eis | Wettelijk altijd | Reden |
-|---|---|---|---|
-| voorwerp | Voorwerp van de overeenkomst | nee | Elk contract begint met wat er geleverd wordt. Het tweede lid koppelt het contract aan één datacompartiment, zodat duurdere eisen alleen gelden waar ze nodig zijn. |
-| rangorde | Rangorde van documenten | nee | Zonder rangorde is onduidelijk welke tekst wint. Haagse en Hilversumse stukken gebruiken deze opzet. |
-| duur | Duur | nee | Een vaste looptijd met verlengopties is gebruikelijk; ESB noemt 3 jaar en 5 maanden met maximaal 5 keer 24 maanden. |
-| voorwaarden | Toepasselijke voorwaarden | nee | Gemeenten verwijzen naar GIBIT, het Rijk naar ARBIT. De overeenkomst zelf blijft daardoor kort. |
-| geheimhouding | Geheimhouding | nee | GIBIT 2025 kent twee jaar nawerking en een boete van 10.000 euro per overtreding. Bij hogere niveaus kan een langere termijn passen. |
-| beveiliging-1 | Informatiebeveiliging | nee | Een certificaat en een jaarlijkse BIO-toets zijn in de Hilversumse leidraad harde eisen. Ze maken beveiliging controleerbaar. |
-| helpdesk | Ondersteuning en afspraken | nee | Helpdesk en DAP staan in zowel de Hilversumse leidraad als de Haagse conceptovereenkomst. |
-| prijs | Prijs en facturering | nee | Vast onderdeel van elke overeenkomst. |
-| aansprakelijkheid | Aansprakelijkheid en verzekering | nee | GIBIT 2025 beperkt overige schade tot tweemaal de jaarvergoeding per gebeurtenis. Bij gevoelige gegevens kan een hoger bedrag passen; dat is een keuze voor de jurist. |
-| beeindiging-2 | Opzegging en ontbinding | nee | De soevereiniteitseisen zijn de reden voor dit niveau. Schending moet daarom einde contract kunnen betekenen. |
-| ict-soc-meldplicht | Melden van incidenten en datalekken | nee | De opdrachtgever heeft zelf een meldplicht en kan alleen melden als de leverancier tijdig informatie geeft. |
-| ict-leverancier-supply | Productzekerheid en kwetsbaarhedenbeheer | vraag: nis2 | Een kwetsbaar onderdeel in de keten treft alle klanten. Een lijst van componenten maakt snelle beoordeling mogelijk. |
-| combinatievorming | Combinaties en onderaanneming toestaan | nee | Op SEAL-3 kan nog geen enkele Europese aanbieder alles alleen leveren. Zonder combinaties valt de markt weg. Met zichtbare onderaannemers blijft de keten controleerbaar. |
-| groeipad-seal | Groeipad naar een hoger SEAL-niveau binnen de looptijd | nee | De markt is nog niet klaar voor het hoogste niveau. Met een groeipad kan een inkoper nu kiezen voor een haalbaar niveau en de leverancier vastleggen op een datum waarop het hoger moet zijn. |
-| gunning-soevereiniteit | Gunningscriterium soevereiniteit boven het minimum | nee | Een minimumeis verhindert niet dat de goedkoopste aanbieder wint met het laagste niveau. Een gunningscriterium beloont wie meer biedt en laat zien wat autonomie waard is. |
-| bewijs-actueel | Actueel bewijs en jaarlijkse herijking | nee | Marktclaims over soevereiniteit veranderen snel en lopen uiteen. Een bewijs van vorig jaar zegt niets over nu. |
-| bijlage-a | Bijlage A: Gegevens in dit contract | nee | Alleen namen van kolommen en gegevenssoorten, nooit de gegevens zelf. |
-| bijlage-c | Bijlage C: Service levels | nee | Ter vergelijking: Hilversum vraagt 99,5 procent, herstel binnen 4 uur en ten hoogste 1 werkdag verlies. |
-| bijlage-d | Bijlage D: Subverwerkers en locaties | nee | Zonder deze lijst is het niveau van de keten niet te beoordelen. |
-| bijlage-e | Bijlage E: Soevereiniteitsverklaring | nee | De vijf punten volgen de doelen SOV-1 tot en met SOV-5 van het Europese kader. |
-| bijlage-f | Bijlage F: Exitplan | nee | Op niveau 3 en 4 wordt het plan jaarlijks getest. |
+| Id | Eis | Vorm | Verband (risico) | Let op | Wettelijk altijd | Reden |
+|---|---|---|---|---|---|---|
+| voorwerp | Voorwerp van de overeenkomst | contract | Dekt het risico dat onduidelijk is wat er geleverd wordt en voor welke gegevens strengere eisen gelden. | geen | nee | Elk contract begint met wat er geleverd wordt. Het tweede lid koppelt het contract aan één datacompartiment, zodat duurdere eisen alleen gelden waar ze nodig zijn. |
+| rangorde | Rangorde van documenten | contract | Dekt het risico van tegenstrijdige documenten, waardoor algemene voorwaarden van de leverancier de eisen terzijde schuiven. | geen | nee | Zonder rangorde is onduidelijk welke tekst wint. Haagse en Hilversumse stukken gebruiken deze opzet. |
+| duur | Duur | contract | Dekt het risico van een onbepaalde looptijd of stilzwijgende verlenging zonder hernieuwde keuze. | geen | nee | Een vaste looptijd met verlengopties is gebruikelijk; ESB noemt 3 jaar en 5 maanden met maximaal 5 keer 24 maanden. |
+| voorwaarden | Toepasselijke voorwaarden | contract | Dekt het risico dat leveranciersvoorwaarden de gestelde eisen in stilte overrulen. | geen | nee | Gemeenten verwijzen naar GIBIT, het Rijk naar ARBIT. De overeenkomst zelf blijft daardoor kort. |
+| geheimhouding | Geheimhouding | contract | Dekt het risico dat medewerkers van de leverancier gegevens delen of lekken. | geen | nee | GIBIT 2025 kent twee jaar nawerking en een boete van 10.000 euro per overtreding. Bij hogere niveaus kan een langere termijn passen. |
+| beveiliging-1 | Informatiebeveiliging | pve | Dekt het risico van datalekken door onvoldoende technische en organisatorische beveiliging. | geen | nee | Een certificaat en een jaarlijkse BIO-toets zijn in de Hilversumse leidraad harde eisen. Ze maken beveiliging controleerbaar. |
+| helpdesk | Ondersteuning en afspraken | pve | Dekt het risico dat storingen of vragen niet binnen redelijke tijd worden opgepakt. | geen | nee | Helpdesk en DAP staan in zowel de Hilversumse leidraad als de Haagse conceptovereenkomst. |
+| prijs | Prijs en facturering | contract | Dekt het risico van onvoorziene kosten en prijsstijgingen tijdens de looptijd. | geen | nee | Vast onderdeel van elke overeenkomst. |
+| aansprakelijkheid | Aansprakelijkheid en verzekering | contract | Dekt het risico dat schade door een datalek of storing niet op de veroorzaker kan worden verhaald. | geen | nee | GIBIT 2025 beperkt overige schade tot tweemaal de jaarvergoeding per gebeurtenis. Bij gevoelige gegevens kan een hoger bedrag passen; dat is een keuze voor de jurist. |
+| beeindiging-2 | Opzegging en ontbinding | contract | Dekt het risico dat de opdrachtgever niet kan stoppen bij een datalek, sanctie of wijziging van zeggenschap. | geen | nee | De soevereiniteitseisen zijn de reden voor dit niveau. Schending moet daarom einde contract kunnen betekenen. |
+| ict-soc-meldplicht | Melden van incidenten en datalekken | pve | Dekt het risico dat een aanval op de leverancier pas laat bij de opdrachtgever bekend wordt. | alleen-verwerker | nee | De opdrachtgever heeft zelf een meldplicht en kan alleen melden als de leverancier tijdig informatie geeft. |
+| ict-leverancier-supply | Productzekerheid en kwetsbaarhedenbeheer | contract | Dekt het risico dat een aanval via de leveranciersketen de opdrachtgever bereikt. | alleen-nis2 | vraag: nis2 | Een kwetsbaar onderdeel in de keten treft alle klanten. Een lijst van componenten maakt snelle beoordeling mogelijk. |
+| combinatievorming | Combinaties en onderaanneming toestaan | gunning | Dekt het risico dat te weinig Europese aanbieders alleen kunnen inschrijven, en stimuleert samenwerking in een combinatie. | geen | nee | Op SEAL-3 kan nog geen enkele Europese aanbieder alles alleen leveren. Zonder combinaties valt de markt weg. Met zichtbare onderaannemers blijft de keten controleerbaar. |
+| groeipad-seal | Groeipad naar een hoger SEAL-niveau binnen de looptijd | gunning | Dekt het risico dat een hoog niveau nu niet haalbaar is, door een groeipad naar een hoger niveau mogelijk te maken. | geen | nee | De markt is nog niet klaar voor het hoogste niveau. Met een groeipad kan een inkoper nu kiezen voor een haalbaar niveau en de leverancier vastleggen op een datum waarop het hoger moet zijn. |
+| gunning-soevereiniteit | Gunningscriterium soevereiniteit boven het minimum | gunning | Dekt het risico dat inschrijvers boven het minimumniveau niet worden beloond, waardoor de markt niet gestimuleerd wordt. | geen | nee | Een minimumeis verhindert niet dat de goedkoopste aanbieder wint met het laagste niveau. Een gunningscriterium beloont wie meer biedt en laat zien wat autonomie waard is. |
+| bewijs-actueel | Actueel bewijs en jaarlijkse herijking | geschiktheid | Dekt het risico dat een inschrijver een niveau claimt met een verouderd of ontbrekend certificaat. | kan-markt-beperken (Zonder actueel bewijs van de gestelde niveaus is niet te toetsen of de overige eisen worden gehaald; het bewijs is een geldig document, geen extra bijzondere eis.) | nee | Marktclaims over soevereiniteit veranderen snel en lopen uiteen. Een bewijs van vorig jaar zegt niets over nu. |
+| bijlage-a | Bijlage A: Gegevens in dit contract | contract | Dekt het risico dat onduidelijk is voor welke gegevens en op welk niveau het contract geldt. | geen | nee | Alleen namen van kolommen en gegevenssoorten, nooit de gegevens zelf. |
+| bijlage-c | Bijlage C: Service levels | contract | Dekt het risico dat dienstniveaus niet meetbaar zijn, waardoor ze niet af te dwingen zijn. | geen | nee | Ter vergelijking: Hilversum vraagt 99,5 procent, herstel binnen 4 uur en ten hoogste 1 werkdag verlies. |
+| bijlage-d | Bijlage D: Subverwerkers en locaties | contract | Dekt het risico dat de lijst van onderaannemers niet bekend is of niet wordt bijgehouden. | alleen-verwerker | nee | Zonder deze lijst is het niveau van de keten niet te beoordelen. |
+| bijlage-e | Bijlage E: Soevereiniteitsverklaring | contract | Dekt het risico dat bewijsstukken van het niveau niet als vaste bijlage bij het contract zijn gevoegd. | geen | nee | De vijf punten volgen de doelen SOV-1 tot en met SOV-5 van het Europese kader. |
+| bijlage-f | Bijlage F: Exitplan | contract | Dekt het risico dat het beveiligingsniveau, de maatregelen en meldprocedure niet vastliggen. | geen | nee | Op niveau 3 en 4 wordt het plan jaarlijks getest. |
 
 ## Afvallers met reden
 

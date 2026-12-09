@@ -66,10 +66,7 @@
       lijst = r2.map(function (x) { return alle.filter(function (i) { return i.id === x.id; })[0]; }).filter(Boolean);
       r2.forEach(function (x) { verd[x.id] = x.ronde1 ? x.ronde1.verdeling : {}; });
     }
-    var kop = '<div class="veld"><label class="veld__label" for="onb-org">Organisatie of groep organisaties</label>' +
-      '<input class="invoer" type="text" id="onb-org" list="onb-organisaties" autocomplete="off" value="' + esc(org) + '">' +
-      '<datalist id="onb-organisaties">' + namenLijst().map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('') + '</datalist>' +
-      '<p class="veld__hint">Een eigen naam voor een groep mag ook.</p></div>' +
+    var kop = ''+
       '<div class="onb-rij"><div class="veld"><label class="veld__label" for="onb-naam">Uw naam</label>' +
       '<input class="invoer" type="text" id="onb-naam" autocomplete="off" value="' + esc(ui.naam) + '"></div>' +
       '<div class="veld"><label class="veld__label" for="onb-rol">Uw rol</label><select class="keuze" id="onb-rol">' +
@@ -150,7 +147,7 @@
     var s = CS.consensus.stand(org), v = CS.consensus.vastgesteld(org), h = '';
     if (!v) {
       if (s.teWeinig) h += '<p>Vaststellen kan pas als elk onderdeel genoeg beoordelingen heeft. Er missen er nog ' + s.teWeinig + '.</p>';
-      else h += '<div class="veld"><label class="veld__label" for="onb-team">Naam van het team</label><input class="invoer" type="text" id="onb-team" autocomplete="off" value="' + esc(ui.team) + '"></div><div class="knoppenrij"><button type="button" class="knop knop--primair" data-onb-actie="vaststellen">Stel de indeling vast</button></div>';
+      else h += '<div class="knoppenrij"><button type="button" class="knop knop--primair" data-onb-actie="vaststellen">Stel de indeling vast</button></div>';
       return h;
     }
     var C = CS.consensus.schalen, soorten = (CS.regels.gegevenssoorten || []).filter(function (x) { return v.soorten[x.id]; });
@@ -195,16 +192,30 @@
   }
   function bestandsnaam(s) { return String(s || 'organisatie').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'organisatie'; }
 
+  function standaardHtml(org) {
+    var v = org.trim() ? CS.consensus.vastgesteld(org) : null;
+    var team = ui.team || (v && v.team) || '';
+    return '<section class="onb-standaard" id="onb-standaard" aria-labelledby="onb-standaard-kop"><h2 class="tussenkop" id="onb-standaard-kop">Standaardinstellingen</h2>' +
+      '<div class="onb-rij"><div class="veld"><label class="veld__label" for="onb-org">Organisatie of groep organisaties</label>' +
+      '<input class="invoer" type="text" id="onb-org" list="onb-organisaties" autocomplete="off" value="' + esc(org) + '">' +
+      '<datalist id="onb-organisaties">' + namenLijst().map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('') + '</datalist>' +
+      '<p class="veld__hint">Een eigen naam voor een groep mag ook.</p></div>' +
+      '<div class="veld"><label class="veld__label" for="onb-team">Naam van het team</label><input class="invoer" type="text" id="onb-team" autocomplete="off" value="' + esc(team) + '"></div>' +
+      '<div class="veld"><p class="veld__label">Datum</p><p id="onb-datum">' + esc(v ? CS.consensus.datumLang(v.datum) : 'Nog niet vastgesteld') + '</p></div></div></section>';
+  }
+
   var scherm = {
     id: 'onboarding', volgorde: 0.6, titel: 'Onboarding van uw organisatie', kort: 'Onboarding', inVoortgang: false, geenVolgende: true, inhoudBreed: true,
     render: function (state) {
       var org = orgVan(state);
-      return '<div id="onb-root">' + bouw(org) + '</div>';
+      return standaardHtml(org) + '<div id="onb-root">' + bouw(org) + '</div>';
     },
     koppel: function (el, state) {
       function teken() {
         var r = el.querySelector('#onb-root'); if (!r) return;
         r.innerHTML = bouw(ui.org || '');
+        var dt = el.querySelector('#onb-datum');
+        if (dt) { var vv = (ui.org || '').trim() ? CS.consensus.vastgesteld(ui.org) : null; dt.textContent = vv ? CS.consensus.datumLang(vv.datum) : 'Nog niet vastgesteld'; }
         if (ui.focus) { var f = el.querySelector(ui.focus); if (f) { try { f.focus(); } catch (e) { /* geen focus */ } } ui.focus = ''; }
       }
       function lever() {
@@ -272,7 +283,7 @@
 
   if (typeof document !== 'undefined') {
     document.addEventListener('click', function (e) {
-      var a = e.target && e.target.closest ? e.target.closest('#onboarding-link') : null;
+      var a = e.target && e.target.closest ? e.target.closest('.onboarding-link') : null;
       if (!a) return;
       e.preventDefault();
       ui.org = null; ui.ingeleverd = false; ui.beheer = false; ui.fouten = []; ui.bericht = ''; ui.antw = {};
