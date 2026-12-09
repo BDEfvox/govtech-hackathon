@@ -8,7 +8,8 @@
 //             response_format:{type:'json_object'}, reasoning_effort:'none' }
 //      - response_format json_object | json_schema wordt in de reasoning-docs genoemd ("ask for it with
 //        response_format (json_object or json_schema)"). Wij sturen json_object én vragen JSON in de prompt.
-//      - reasoning_effort: 'none' | 'minimal' | 'low' | 'medium' | 'high' voor glm-5.3 / glm-5.3-flash.
+//      - reasoning_effort: 'none' | 'minimal' | 'low' | 'medium' | 'high' voor glm-5.3 / glm-5.3-flash;
+//        deepseek-v4.1-flash-1017 (standaard) nam 'none' aan in de live opnames van 9 dec.
 //        Andere modellen accepteren andere waarden (green-r weigert 'none'); zet `redenering: null` om te weglaten.
 //    Response: { id, object, created, model, choices:[{index, message:{role, content, reasoning_content?},
 //                finish_reason}], usage:{prompt_tokens, completion_tokens, total_tokens, ...},
@@ -117,7 +118,8 @@ function statusBericht(status, serverTekst) {
 export function maakGreenPT({
   apiKey,
   basisUrl = STANDAARD_BASIS,
-  chatModel = 'glm-5.3',
+  // Standaard het model van de live opnames (9 dec 2026); verwerkt reasoning_effort 'none' zonder fout.
+  chatModel = 'deepseek-v4.1-flash-1017',
   signaalModel = 'metis',
   fetch: fetchFn,
   timeoutMs = 60000,

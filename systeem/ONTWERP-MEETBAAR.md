@@ -103,9 +103,10 @@ De pagina noemt dit "zekerheid volgens regel", niet een gekalibreerde kans.
 
 ## 8. Inperking voor donderdag 11:00
 
-- De beoordeling en het PvE draaien in de browser, op de opname, met de bestaande portable core (`beoordeling.js`, `pve.js`). Er komen geen nieuwe API-eindpunten.
+- De demo speelt de opname af. De beoordeling en het PvE draaien in de browser, met de portable core (`meetbaar.js`, `meetbaar-pve.js`).
+- Bijgewerkt (9 dec, 21:00): de API bestaat toch al, maar is niet gedeployd. Eindpunten: `POST /api/meetbaar`, `GET /api/meetbaar/:id`, het oordeel per voorstel, het profiel en de PvE-export. Zie `CONTRACT.md` en, voor Octavian, `KOPPELING-SITE.md`. De site roept nog de oude stroom aan.
 - Later, niet voor donderdag:
-  - de koppeling met de site;
+  - de site zelf laten aanroepen (Octavians PR 11);
   - het uitfaseren van `analyse.js`;
   - de contrastcasus BAG.
 - De dekking is een vaste lijst uit `wet.js`.

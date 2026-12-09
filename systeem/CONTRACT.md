@@ -301,7 +301,7 @@ Een stap die niet kon draaien, heeft een `uitkomst` die begint met "niet gedraai
 - Proefrun zonder server: oude stroom `npm run proef -- casussen/hilversum-esb.json`; meetbaar `npm run proef:meetbaar -- --casus zaaksysteem-saas --mock`.
 - GreenPT: zet `GREENPT_API_KEY` in `systeem/.env` (nooit committen). Zonder sleutel werkt de oude stroom wel voor regels,
   controles op exacte citaten, WET, boom, beoordeling en export (AI-stappen heten dan "niet gedraaid"); `POST /api/meetbaar`
-  geeft 503. Het model komt uit `GREENPT_CHAT_MODEL`, anders `glm-5.3`; voor beide stromen hetzelfde.
+  geeft 503. Het model komt uit `GREENPT_CHAT_MODEL`, anders `deepseek-v4.1-flash-1017` (het model van de live opnames); voor beide stromen hetzelfde.
 - Gehost *(kan veranderen)*: één Cloudflare Worker die `site/` en `/api/*` levert, beoordelingen in D1 (analyses en
   meetbaar-resultaten in dezelfde tabel, uit elkaar gehouden door het voorvoegsel `mb_`), de sleutel als Worker-geheim.
 

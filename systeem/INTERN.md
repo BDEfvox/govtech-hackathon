@@ -59,7 +59,7 @@ export function context(corpus, bronId, citaat, tekens = 400)  // tekst eromheen
 
 ```js
 // src/ai/provider.js
-export function maakGreenPT({ apiKey, basisUrl = 'https://api.greenpt.ai', chatModel = 'glm-5.3',
+export function maakGreenPT({ apiKey, basisUrl = 'https://api.greenpt.ai', chatModel = 'deepseek-v4.1-flash-1017',
                               signaalModel = 'metis', fetch = globalThis.fetch, timeoutMs = 60000 })
 export function maakMockProvider(opties)           // deterministisch, offline; zelfde interface
 // Interface van een provider:
