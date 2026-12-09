@@ -16,11 +16,12 @@ const leesTekst = (rel) => fs.readFileSync(path.join(SYSTEEM, rel), 'utf8');
 const lees = (rel) => JSON.parse(leesTekst(rel));
 const casus = lees('casussen/bag-purmerend.json');
 const selectie = lees('data/selectie-bag-purmerend.json');
+const clausules = lees('data/clausules.json'); // bibliotheek van de API (sinds 10 dec: 141)
 
 test('BAG: de casus is geldige invoer voor de API', () => {
   const { naam, organisatie, func, toets } = casus;
   const { scopeUitleg, ...sel } = casus.selectie;
-  const uit = valideerAanvraag({ casus: { naam, organisatie, func, selectie: sel, toets }, gekozen: selectie.gekozen.map((g) => g.id), afvallers: selectie.afvallers }, { aantalClausules: 119 });
+  const uit = valideerAanvraag({ casus: { naam, organisatie, func, selectie: sel, toets }, gekozen: selectie.gekozen.map((g) => g.id), afvallers: selectie.afvallers }, { aantalClausules: clausules.aantal });
   assert.equal(uit.casus.selectie.niveau, 2);
   assert.deepEqual(uit.casus.toets, toets);
   assert.equal(casus.seal, 'seal2');
@@ -28,9 +29,10 @@ test('BAG: de casus is geldige invoer voor de API', () => {
   assert.deepEqual(casus.uitsluitenBronnen, []);
 });
 
-// Het systeem draait op de bibliotheek van 119 eisen (data/clausules.json). contracten/ ging daarna naar 141 eisen
-// (formule v3, PR 16), dus vergelijken we met de vastgezette casus van 119 eisen. Overstap naar 141: draai
-// scripts/bouw_selectie.py en zet dan de verwachte aantallen en dit pad bewust om.
+// De selectie en de opname van deze casus zijn gemaakt met de bibliotheek van 9 dec (119 eisen) en blijven bewust zo.
+// De API kent sinds 10 dec de bibliotheek van 141 (data/clausules.json); alle 119 oude ids bestaan daarin nog. Dus
+// vergelijken we hier met de vastgezette casus van 119 eisen. Een nieuwe opname op 141: draai scripts/bouw_selectie.py,
+// commit de selectiebestanden en zet dan de verwachte aantallen en dit pad bewust om.
 test('BAG: de selectie reproduceert de casus bag-purmerend (bibliotheek van 119 eisen)', () => {
   assert.deepEqual(selectie.invoer, casus.selectie);
   assert.equal(selectie.gekozen.length, 46);

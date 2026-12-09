@@ -20,6 +20,16 @@ const clausules = lees('data/clausules.json');
 const selectie = lees('data/selectie-zaaksysteem-saas.json');
 const casusBestand = lees('casussen/zaaksysteem-saas.json');
 const IDS = selectie.gekozen.map((g) => g.id);
+// De bibliotheek van 9 dec (119) zoals selecteer.py die gebruikte voor data/selectie-zaaksysteem-saas.json: de teksten van
+// de gekozen clausules staan in het selectiebestand zelf. data/clausules.json is sindsdien naar 141 gegaan, met andere
+// teksten; daarmee vergelijken zou de opname tegen de verkeerde bibliotheek leggen.
+const bibliotheek9dec = {
+  ...selectie.bibliotheek,
+  voorwaardenAfgeleid: clausules.voorwaardenAfgeleid,
+  clausules: selectie.gekozen.map((g) => g.clausule),
+};
+/** Open plekken van deze ids in de bibliotheek van de API. */
+const plekkenInApi = (ids) => clausules.clausules.filter((c) => ids.includes(c.id)).reduce((n, c) => n + c.openPlekken.length, 0);
 const klok = () => new Date('2026-12-10T09:00:00.000Z');
 
 function geheugenOpslag() {
@@ -91,19 +101,19 @@ function isFout(r, status, code, patroon) {
 // ---------------------------------------------------------------------------------------------
 // selectieUitIds en data/clausules.json
 
-test('selectieUitIds geeft met de 46 ids dezelfde gekozen clausules als selecteer.py', () => {
+test('selectieUitIds geeft met de 46 ids dezelfde gekozen clausules als selecteer.py (bibliotheek van 9 dec)', () => {
   assert.equal(IDS.length, 46);
-  const s = selectieUitIds(clausules, { ...selectie.invoer, gekozen: [...IDS].reverse(), afvallers: selectie.afvallers });
+  const s = selectieUitIds(bibliotheek9dec, { ...selectie.invoer, gekozen: [...IDS].reverse(), afvallers: selectie.afvallers });
   assert.deepEqual(s.gekozen, selectie.gekozen);
   assert.deepEqual(s.afvallers, selectie.afvallers);
   assert.deepEqual(s.telling, selectie.telling);
   assert.deepEqual(s.bibliotheek, selectie.bibliotheek);
 });
 
-test('selectieUitIds geeft maakMeetbaar dezelfde uitkomst als de selectie uit het bestand', async () => {
+test('selectieUitIds geeft maakMeetbaar dezelfde uitkomst als de selectie uit het bestand (bibliotheek van 9 dec)', async () => {
   const draai = (sel) => maakMeetbaar(structuredClone(casusBestand), { selectie: sel, corpus, bronnen, provider: maakMockProvider(), nu: klok });
   const a = await draai(selectie);
-  const b = await draai(selectieUitIds(clausules, { ...selectie.invoer, gekozen: IDS, afvallers: selectie.afvallers }));
+  const b = await draai(selectieUitIds(bibliotheek9dec, { ...selectie.invoer, gekozen: IDS, afvallers: selectie.afvallers }));
   for (const veld of ['clausules', 'voorstellen', 'telling', 'dekking', 'vaag', 'profiel']) assert.deepEqual(b[veld], a[veld], veld);
 });
 
@@ -120,13 +130,25 @@ test('selectieUitIds: nooit een clausule erbij; onbekend, dubbel of tegenstrijdi
   assert.equal(code({ gekozen: [IDS[0]], afvallers: [{ id: IDS[0], reden: 'x' }] }), 'tegenstrijdige_selectie');
 });
 
-test('data/clausules.json: alle clausules, zonder svb, en gelijk aan de bibliotheek van de site', () => {
+test('selectieUitIds met de bibliotheek van de API (141): dezelfde 46 ids in dezelfde volgorde, de teksten van nu', () => {
+  const s = selectieUitIds(clausules, { ...selectie.invoer, gekozen: [...IDS].reverse(), afvallers: selectie.afvallers });
+  assert.deepEqual(s.gekozen.map((g) => g.id), IDS);
+  assert.deepEqual(s.afvallers, selectie.afvallers);
+  assert.equal(s.bibliotheek.aantal, clausules.aantal);
+  assert.deepEqual(s.telling, { gekozen: 46, afgevallen: selectie.afvallers.length, metOpenPlekken: s.gekozen.filter((g) => g.clausule.openPlekken.length).length, openPlekken: plekkenInApi(IDS) });
+  for (const g of s.gekozen) assert.equal(g.clausule, clausules.clausules.find((c) => c.id === g.id), g.id);
+});
+
+test('data/clausules.json: alle clausules, zonder svb, en elke clausule van de site staat erin', () => {
   assert.equal(clausules.clausules.length, clausules.aantal);
   assert.ok(!heeftSleutel(clausules, 'svb'));
   const site = new Map(globalThis.CS.selectieregels.eisen.map((e) => [e.id, e.tekst]));
   const uitleg = 'eisen.yaml of de site is veranderd: draai python3 systeem/scripts/bouw_selectie.py';
-  assert.deepEqual(clausules.clausules.map((c) => c.id).sort(), [...site.keys()].sort(), uitleg);
-  for (const c of clausules.clausules) assert.deepEqual(c.tekst, site.get(c.id), `${c.id}: ${uitleg}`);
+  const api = new Map(clausules.clausules.map((c) => [c.id, c.tekst]));
+  assert.deepEqual([...site.keys()].filter((id) => !api.has(id)), [], uitleg);
+  // De site mag nog op de bibliotheek van 9 dec staan (119; andere teksten). Staat ze op dezelfde bibliotheek als de API,
+  // dan moeten ook de teksten gelijk zijn.
+  if (site.size === api.size) for (const [id, tekst] of api) assert.deepEqual(tekst, site.get(id), `${id}: ${uitleg}`);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -144,7 +166,7 @@ test('hele ronde: aanmaken, ophalen, oordeel, profiel en PvE in drie formaten', 
   assert.equal(m.mock, true);
   assert.match(m.mockUitleg, /^MOCK/);
   assert.equal(m.telling.clausules, 46);
-  assert.equal(m.telling.openPlekken, 36);
+  assert.equal(m.telling.openPlekken, plekkenInApi(IDS)); // afgeleid uit data/clausules.json (9 dec: 36, 141: 60)
   assert.equal(m.casus.voorbeeld, false);
   // bestuurslaag komt aan in de aanbestedingsfeiten
   assert.ok(m.clausules.some((c) => c.openPlekken.some((p) => p.waarde === 'GIBIT 2025' && p.herkomst === 'invoer inkoper')));

@@ -44,7 +44,7 @@ test('toets: validatie van casus.toets, ook via de API-invoer', () => {
     casus: { naam: 'X', bestuurslaag: 'gemeente', func: { leveringsmodel: 'saas', persoonsgegevens: true }, selectie: { niveau: 2, niveauHerkomst: 'test' }, toets },
     gekozen: ['voorwerp'],
   });
-  const lees1 = (toets) => valideerAanvraag(body(toets), { aantalClausules: 119 }).casus.toets;
+  const lees1 = (toets) => valideerAanvraag(body(toets), { aantalClausules: lees('data/clausules.json').aantal }).casus.toets;
   assert.deepEqual(lees1({ beschikbaarheid: { B7: 'tot-8-uur' }, herkomst: ' inkoper ' }), { beschikbaarheid: { B7: 'tot-8-uur' }, herkomst: 'inkoper' });
   assert.equal(lees1(undefined), undefined);
   for (const [toets, code] of [
