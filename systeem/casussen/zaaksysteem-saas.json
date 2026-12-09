@@ -10,12 +10,41 @@
     "leveringsmodel": "saas",
     "onderdeel": "kernsysteem",
     "persoonsgegevens": true,
-    "gegevenssoorten": ["persoonsgegevens", "wettelijk"],
+    "gegevenssoorten": [
+      "persoonsgegevens",
+      "wettelijk"
+    ],
     "koppelingen": 12,
     "waarde": 450000,
     "looptijdMaanden": 48,
     "bestuurslaag": "gemeente",
     "kritikaliteit": "kern",
     "bbn": "BBN2"
-  }
+  },
+  "selectie": {
+    "niveau": 3,
+    "niveauHerkomst": "Aanname van het team (voorbeeldcasus). Op main bepaalt nog geen formule het niveau; formule v3 (PR 16) vult straks een profiel per SOV-doel.",
+    "tendersoort": "ict-zaak",
+    "scope": {
+      "omvang": [
+        "saas"
+      ],
+      "schaal": {
+        "applicaties": 1,
+        "organisaties": 1
+      },
+      "veldgroepen": [
+        "bsn",
+        "naam",
+        "adres"
+      ],
+      "datasoorten": [
+        "persoonsgegevens"
+      ],
+      "voorwaarden": {}
+    },
+    "scopeUitleg": "Zelf gekozen voorbeeldwaarden: een zaaksysteem als SaaS voor één gemeente; de leverancier host en beheert zaakgegevens met BSN, naam en adres."
+  },
+  "uitsluitenBronnen": [],
+  "uitsluitenToelichting": "Geen echte aanbesteding, dus er is geen eigen aanbestedingsdocument dat als bron moet worden uitgesloten."
 }
