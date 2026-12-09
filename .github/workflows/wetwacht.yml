@@ -1,0 +1,33 @@
+name: Wetwacht dagelijks
+
+on:
+  schedule:
+    - cron: '0 5 * * *'   # 05:00 UTC = 06:00 of 07:00 NL-tijd
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dagelijks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyyaml
+      - name: Wetwacht dagelijks
+        run: python3 -m wetwacht dagelijks
+      - name: Controleer besluitenketen
+        run: python3 -m wetwacht controleer
+      - name: Commit data naar wetwacht/dagelijks
+        run: |
+          git config user.name "wetwacht-bot"
+          git config user.email "wetwacht-bot@users.noreply.github.com"
+          git checkout -B wetwacht/dagelijks
+          git add data
+          if git diff --cached --quiet; then echo "Geen wijzigingen."; else
+            git commit -m "Wetwacht dagelijks $(date -u +%F)"
+            git push --force-with-lease origin wetwacht/dagelijks || git push --force origin wetwacht/dagelijks
+          fi

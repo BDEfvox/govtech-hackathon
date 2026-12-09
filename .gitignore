@@ -9,3 +9,5 @@ systeem/dist-site/
 systeem/.wrangler/
 systeem/data/proef/
 systeem/data/casussen.json
+__pycache__/
+.pytest_cache/

@@ -1,0 +1,840 @@
+# Gegenereerd door `python3 -m wetwacht.koppeltabel`. Niet met de hand wijzigen.
+versie: 1
+gegenereerd_uit: contracten/regels/eisen.yaml (bron + motivering.grondslag)
+wetten:
+  AVG:
+    afkorting: AVG
+    naam: Algemene verordening gegevensbescherming
+    bwb: null
+    eisen:
+    - geen-persoonsgegevens
+    - verwerkersrelatie
+    - doelbinding
+    - locatie-1
+    - locatie-2
+    - beveiliging-1
+    - incidenten
+    - versleuteling-1
+    - versleuteling-2
+    - backup
+    - personeel
+    - audit-1
+    - audit-2
+    - verzoeken
+    - subverwerkers-1
+    - subverwerkers-2
+    - vernietiging
+    - soc-bewaartermijn-dossier
+    - soc-geautomatiseerd-besluit
+    - soc-schuld-gegevens
+    - ict-subverwerkers
+    - ict-ai-geen-training
+    - ict-soc-meldplicht
+    - ict-iot-wifi
+    - cam-gemeentewet
+    - boa-bevoegdheden
+    - rijk-pdirekt-personeel
+    - parkeren-kenteken
+    - buitenlandse-bevelen
+    - dpf-onafhankelijk
+    - bijlage-b
+    - bijlage-d
+    artikelen:
+      '2':
+      - geen-persoonsgegevens
+      '28':
+      - verwerkersrelatie
+      - doelbinding
+      - audit-1
+      - audit-2
+      - subverwerkers-1
+      - subverwerkers-2
+      - vernietiging
+      - ict-subverwerkers
+      - bijlage-b
+      - bijlage-d
+      '44':
+      - locatie-1
+      - locatie-2
+      - dpf-onafhankelijk
+      '46':
+      - locatie-1
+      - locatie-2
+      '32':
+      - beveiliging-1
+      - versleuteling-1
+      - versleuteling-2
+      - backup
+      - personeel
+      '33':
+      - incidenten
+      - ict-soc-meldplicht
+      '48':
+      - verzoeken
+      - buitenlandse-bevelen
+      '5':
+      - soc-bewaartermijn-dossier
+      - ict-ai-geen-training
+      - ict-iot-wifi
+      - parkeren-kenteken
+      '22':
+      - soc-geautomatiseerd-besluit
+      '35':
+      - soc-geautomatiseerd-besluit
+      '6':
+      - soc-schuld-gegevens
+      '7':
+      - soc-schuld-gegevens
+      '15':
+      - cam-gemeentewet
+      '17':
+      - cam-gemeentewet
+      '10':
+      - boa-bevoegdheden
+      '9':
+      - boa-bevoegdheden
+      - rijk-pdirekt-personeel
+  AWR:
+    afkorting: AWR
+    naam: Algemene wet inzake rijksbelastingen
+    bwb: null
+    eisen:
+    - rijk-geheimhouding-belasting
+    artikelen:
+      '67':
+      - rijk-geheimhouding-belasting
+  Archiefwet:
+    afkorting: Archiefwet
+    naam: Archiefwet 1995
+    bwb: BWBR0007376
+    eisen:
+    - arch-bewaren-vernietigen
+    artikelen:
+      '12':
+      - arch-bewaren-vernietigen
+      '3':
+      - arch-bewaren-vernietigen
+  Aw:
+    afkorting: Aw
+    naam: Aanbestedingswet 2012
+    bwb: BWBR0032203
+    eisen:
+    - voorwerp
+    - ict-open-standaarden
+    - social-return
+    - inhuur-tarieven
+    - combinatievorming
+    - percelen-datacompartiment
+    - marktconsultatie
+    - europese-jurisdictie-uitsluiting
+    - bijlage-a
+    artikelen:
+      '1.10':
+      - voorwerp
+      - social-return
+      - inhuur-tarieven
+      - percelen-datacompartiment
+      - europese-jurisdictie-uitsluiting
+      - bijlage-a
+      '2.76':
+      - ict-open-standaarden
+      1.10a:
+      - percelen-datacompartiment
+  Awb:
+    afkorting: Awb
+    naam: Algemene wet bestuursrecht
+    bwb: BWBR0005537
+    eisen:
+    - klacht-bezwaar-doorgeven
+    - subsidie-awb
+    artikelen:
+      '7:1':
+      - klacht-bezwaar-doorgeven
+      '9:1':
+      - klacht-bezwaar-doorgeven
+      '4:21':
+      - subsidie-awb
+      '4:23':
+      - subsidie-awb
+      '4:46':
+      - subsidie-awb
+  BW:
+    afkorting: BW
+    naam: Burgerlijk Wetboek
+    bwb: null
+    eisen:
+    - soc-bewaartermijn-dossier
+    - soc-beroepsgeheim
+    - ict-escrow
+    - inhuur-dba
+    artikelen:
+      7:454:
+      - soc-bewaartermijn-dossier
+      7:457:
+      - soc-beroepsgeheim
+      6:248:
+      - ict-escrow
+      7:610a:
+      - inhuur-dba
+  Bibob:
+    afkorting: Bibob
+    naam: Wet Bibob
+    bwb: BWBR0013798
+    eisen:
+    - bibob-geheimhouding
+    artikelen:
+      '3':
+      - bibob-geheimhouding
+      '8':
+      - bibob-geheimhouding
+  CBS:
+    afkorting: CBS
+    naam: Wet op het Centraal bureau voor de statistiek
+    bwb: null
+    eisen:
+    - rijk-statistiek-microdata
+    artikelen:
+      '37':
+      - rijk-statistiek-microdata
+      '38':
+      - rijk-statistiek-microdata
+  Cbw:
+    afkorting: Cbw
+    naam: Cyberbeveiligingswet
+    bwb: null
+    eisen:
+    - crisis-24-7
+    - ws-ot-beveiliging
+    artikelen: {}
+  NIS2:
+    afkorting: NIS2
+    naam: NIS2-richtlijn ((EU) 2022/2555)
+    bwb: null
+    eisen:
+    - ict-beschikbaarheid
+    - ict-pentest-kader
+    - ict-soc-meldplicht
+    - ict-leverancier-supply
+    - ws-ot-beveiliging
+    artikelen:
+      '21':
+      - ict-pentest-kader
+      - ict-leverancier-supply
+      - ws-ot-beveiliging
+      '23':
+      - ict-soc-meldplicht
+  Suwi:
+    afkorting: Suwi
+    naam: Wet structuur uitvoeringsorganisatie werk en inkomen
+    bwb: null
+    eisen:
+    - suwinet-toegang
+    artikelen:
+      '62':
+      - suwinet-toegang
+  UAVG:
+    afkorting: UAVG
+    naam: Uitvoeringswet Algemene verordening gegevensbescherming
+    bwb: BWBR0040940
+    eisen:
+    - basisregistratie-bsn
+    - rijk-pdirekt-personeel
+    artikelen:
+      '46':
+      - basisregistratie-bsn
+      '30':
+      - rijk-pdirekt-personeel
+  Waadi:
+    afkorting: Waadi
+    naam: Wet allocatie arbeidskrachten door intermediairs
+    bwb: null
+    eisen:
+    - inhuur-waadi
+    artikelen: {}
+  Wabb:
+    afkorting: Wabb
+    naam: Wet algemene bepalingen burgerservicenummer
+    bwb: null
+    eisen:
+    - basisregistratie-bsn
+    artikelen:
+      '10':
+      - basisregistratie-bsn
+  Wbrp:
+    afkorting: Wbrp
+    naam: Wet basisregistratie personen
+    bwb: null
+    eisen:
+    - brp-verstrekkingsbeperking
+    artikelen:
+      '2.41':
+      - brp-verstrekkingsbeperking
+  Wdo:
+    afkorting: Wdo
+    naam: Wet digitale overheid
+    bwb: null
+    eisen:
+    - rijk-digid-betrouwbaarheid
+    artikelen: {}
+  Wet DBA:
+    afkorting: Wet DBA
+    naam: Wet deregulering beoordeling arbeidsrelaties
+    bwb: null
+    eisen:
+    - inhuur-dba
+    artikelen: {}
+  Wet aanpak schijnconstructies:
+    afkorting: Wet aanpak schijnconstructies
+    naam: Wet aanpak schijnconstructies
+    bwb: null
+    eisen:
+    - cao-naleving
+    artikelen: {}
+  Wgs:
+    afkorting: Wgs
+    naam: Wet gemeentelijke schuldhulpverlening
+    bwb: null
+    eisen:
+    - soc-schuld-gegevens
+    artikelen:
+      '4':
+      - soc-schuld-gegevens
+  Who:
+    afkorting: Who
+    naam: Wet hergebruik van overheidsinformatie
+    bwb: BWBR0036795
+    eisen:
+    - ict-datakwaliteit-terugmelden
+    - open-data-hergebruik
+    artikelen:
+      '3':
+      - ict-datakwaliteit-terugmelden
+      - open-data-hergebruik
+  Wiv:
+    afkorting: Wiv
+    naam: Wet op de inlichtingen- en veiligheidsdiensten 2017
+    bwb: null
+    eisen:
+    - rijk-wiv
+    artikelen:
+      '23':
+      - rijk-wiv
+      '24':
+      - rijk-wiv
+  Wjsg:
+    afkorting: Wjsg
+    naam: Wet justitiële en strafvorderlijke gegevens
+    bwb: BWBR0016895
+    eisen:
+    - soc-vervoer-chauffeur
+    - beveiliging-vog
+    artikelen:
+      '28':
+      - soc-vervoer-chauffeur
+      - beveiliging-vog
+  Wmo:
+    afkorting: Wmo
+    naam: Wet maatschappelijke ondersteuning 2015
+    bwb: BWBR0035362
+    eisen:
+    - soc-continuiteit-zorg
+    - soc-istandaarden
+    - soc-rechtmatigheid
+    artikelen:
+      2.3.1:
+      - soc-continuiteit-zorg
+      2.3.2:
+      - soc-continuiteit-zorg
+      '6.1':
+      - soc-rechtmatigheid
+  Woo:
+    afkorting: Woo
+    naam: Wet open overheid
+    bwb: BWBR0045754
+    eisen:
+    - woo-publicatie
+    artikelen:
+      '2.1':
+      - woo-publicatie
+      '3.1':
+      - woo-publicatie
+      '5.1':
+      - woo-publicatie
+  Wp2000:
+    afkorting: Wp2000
+    naam: Wet personenvervoer 2000
+    bwb: null
+    eisen:
+    - soc-vervoer-chauffeur
+    - ov-concessie
+    artikelen:
+      '20':
+      - ov-concessie
+  Wpbr:
+    afkorting: Wpbr
+    naam: Wet particuliere beveiligingsorganisaties en recherchebureaus
+    bwb: null
+    eisen:
+    - beveiliging-vog
+    artikelen:
+      '3':
+      - beveiliging-vog
+  Wpg:
+    afkorting: Wpg
+    naam: Wet politiegegevens
+    bwb: BWBR0022463
+    eisen:
+    - politiegegevens-verwerker
+    artikelen:
+      '14':
+      - politiegegevens-verwerker
+      '3':
+      - politiegegevens-verwerker
+  Wta:
+    afkorting: Wta
+    naam: Wet toezicht accountantsorganisaties
+    bwb: null
+    eisen:
+    - inhuur-onafhankelijk
+    artikelen:
+      '21':
+      - inhuur-onafhankelijk
+  Wvo:
+    afkorting: Wvo
+    naam: Wet veiligheidsonderzoeken
+    bwb: null
+    eisen:
+    - rijk-vir-bi
+    - rijk-wiv
+    artikelen:
+      '3':
+      - rijk-vir-bi
+      - rijk-wiv
+  Wvr:
+    afkorting: Wvr
+    naam: Wet veiligheidsregio's
+    bwb: null
+    eisen:
+    - crisis-24-7
+    artikelen: {}
+eisen:
+  arch-bewaren-vernietigen:
+    Archiefwet:
+      artikelen:
+      - '12'
+      - '3'
+      fragment: Archiefwet 1995 art. 3 en 12
+  audit-1:
+    AVG:
+      artikelen:
+      - '28'
+      fragment: AVG art. 28 lid 3 onder h
+  audit-2:
+    AVG:
+      artikelen:
+      - '28'
+      fragment: AVG art. 28 lid 3 onder h
+  backup:
+    AVG:
+      artikelen:
+      - '32'
+      fragment: AVG art. 32 lid 1 onder c (herstelvermogen, wettelijk)
+  basisregistratie-bsn:
+    Wabb:
+      artikelen:
+      - '10'
+      fragment: Wet algemene bepalingen burgerservicenummer art. 10
+    UAVG:
+      artikelen:
+      - '46'
+      fragment: UAVG art. 46
+  beveiliging-1:
+    AVG:
+      artikelen:
+      - '32'
+      fragment: AVG art. 32
+  beveiliging-vog:
+    Wjsg:
+      artikelen:
+      - '28'
+      fragment: Wet justitiële en strafvorderlijke gegevens art. 28
+    Wpbr:
+      artikelen:
+      - '3'
+      fragment: Wet particuliere beveiligingsorganisaties en recherchebureaus art. 3
+  bibob-geheimhouding:
+    Bibob:
+      artikelen:
+      - '3'
+      - '8'
+      fragment: Wet Bibob art. 3 en 8
+  bijlage-a:
+    Aw:
+      artikelen:
+      - '1.10'
+      fragment: Art. 1.10 Aanbestedingswet 2012
+  bijlage-b:
+    AVG:
+      artikelen:
+      - '28'
+      fragment: AVG art. 28 lid 3
+  bijlage-d:
+    AVG:
+      artikelen:
+      - '28'
+      fragment: AVG art. 28 lid 2
+  boa-bevoegdheden:
+    AVG:
+      artikelen:
+      - '10'
+      - '9'
+      fragment: AVG art. 9 en 10
+  brp-verstrekkingsbeperking:
+    Wbrp:
+      artikelen:
+      - '2.41'
+      fragment: Wet basisregistratie personen art. 2.41
+  buitenlandse-bevelen:
+    AVG:
+      artikelen:
+      - '48'
+      fragment: AVG art. 48
+  cam-gemeentewet:
+    AVG:
+      artikelen:
+      - '15'
+      - '17'
+      fragment: AVG art. 15 en 17
+  cao-naleving:
+    Wet aanpak schijnconstructies:
+      artikelen: []
+      fragment: Wet aanpak schijnconstructies
+  combinatievorming:
+    Aw:
+      artikelen: []
+      fragment: Aanbestedingswet 2012 (onderaanneming, niet op artikel gecontroleerd)
+  crisis-24-7:
+    Wvr:
+      artikelen: []
+      fragment: Wet veiligheidsregio's hoofdstuk 3 (rampenbestrijding en crisisbeheersing)
+    Cbw:
+      artikelen: []
+      fragment: Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni
+  doelbinding:
+    AVG:
+      artikelen:
+      - '28'
+      fragment: AVG art. 28 lid 3 onder a
+  dpf-onafhankelijk:
+    AVG:
+      artikelen:
+      - '44'
+      fragment: AVG art. 44 tot 46
+  europese-jurisdictie-uitsluiting:
+    Aw:
+      artikelen:
+      - '1.10'
+      fragment: Aanbestedingswet 2012 art. 1.10 (proportionaliteit)
+  geen-persoonsgegevens:
+    AVG:
+      artikelen:
+      - '2'
+      fragment: AVG is niet van toepassing zonder persoonsgegevens (art. 2 AVG).
+  ict-ai-geen-training:
+    AVG:
+      artikelen:
+      - '5'
+      fragment: AVG art. 5 lid 1 onder b en 28 lid 3 onder a
+  ict-beschikbaarheid:
+    NIS2:
+      artikelen: []
+      fragment: NIS2-richtlijn (EU
+  ict-datakwaliteit-terugmelden:
+    Who:
+      artikelen:
+      - '3'
+      fragment: Wet hergebruik van overheidsinformatie art. 3
+  ict-escrow:
+    BW:
+      artikelen:
+      - 6:248
+      fragment: Burgerlijk Wetboek art. 6:248
+  ict-iot-wifi:
+    AVG:
+      artikelen:
+      - '5'
+      fragment: AVG art. 5 lid 1 onder c en 35
+  ict-leverancier-supply:
+    NIS2:
+      artikelen:
+      - '21'
+      fragment: NIS2-richtlijn art. 21 lid 2 onder d en e (toeleveringsketen, kwetsbaarheden
+  ict-open-standaarden:
+    Aw:
+      artikelen:
+      - '2.76'
+      fragment: Aanbestedingswet 2012 art. 2.76 (technische specificaties
+  ict-pentest-kader:
+    NIS2:
+      artikelen:
+      - '21'
+      fragment: NIS2-richtlijn art. 21 lid 2 onder f
+  ict-soc-meldplicht:
+    AVG:
+      artikelen:
+      - '33'
+      fragment: AVG art. 33 lid 2
+    NIS2:
+      artikelen:
+      - '23'
+      fragment: NIS2-richtlijn art. 23
+  ict-subverwerkers:
+    AVG:
+      artikelen:
+      - '28'
+      fragment: AVG art. 28 lid 2 en 4
+  incidenten:
+    AVG:
+      artikelen:
+      - '33'
+      fragment: AVG art. 33 lid 2
+  inhuur-dba:
+    BW:
+      artikelen:
+      - 7:610a
+      fragment: Burgerlijk Wetboek art. 7:610a
+    Wet DBA:
+      artikelen: []
+      fragment: Wet deregulering beoordeling arbeidsrelaties (Wet DBA
+  inhuur-onafhankelijk:
+    Wta:
+      artikelen:
+      - '21'
+      fragment: Wet toezicht accountantsorganisaties art. 21
+  inhuur-tarieven:
+    Aw:
+      artikelen:
+      - '1.10'
+      fragment: Aanbestedingswet 2012 art. 1.10
+  inhuur-waadi:
+    Waadi:
+      artikelen: []
+      fragment: Wet allocatie arbeidskrachten door intermediairs (Waadi
+  klacht-bezwaar-doorgeven:
+    Awb:
+      artikelen:
+      - '7:1'
+      - '9:1'
+      fragment: Algemene wet bestuursrecht art. 7:1 en 9:1
+  locatie-1:
+    AVG:
+      artikelen:
+      - '44'
+      - '46'
+      fragment: AVG art. 44 t/m 46
+  locatie-2:
+    AVG:
+      artikelen:
+      - '44'
+      - '46'
+      fragment: AVG art. 44 t/m 46
+  marktconsultatie:
+    Aw:
+      artikelen: []
+      fragment: Aanbestedingswet 2012
+  open-data-hergebruik:
+    Who:
+      artikelen:
+      - '3'
+      fragment: Wet hergebruik van overheidsinformatie art. 3
+  ov-concessie:
+    Wp2000:
+      artikelen:
+      - '20'
+      fragment: Wet personenvervoer 2000 art. 20
+  parkeren-kenteken:
+    AVG:
+      artikelen:
+      - '5'
+      fragment: AVG art. 5 lid 1 onder c en e
+  percelen-datacompartiment:
+    Aw:
+      artikelen:
+      - '1.10'
+      - 1.10a
+      fragment: Aanbestedingswet 2012 art. 1.10 en 1.10a (niet op artikel gecontroleerd voor 1.10a
+  personeel:
+    AVG:
+      artikelen:
+      - '32'
+      fragment: Zie ook art. 32 AVG (personeel op instructie).
+  politiegegevens-verwerker:
+    Wpg:
+      artikelen:
+      - '14'
+      - '3'
+      fragment: Wet politiegegevens art. 3 en 14
+  rijk-digid-betrouwbaarheid:
+    Wdo:
+      artikelen: []
+      fragment: Wet digitale overheid hoofdstuk 2
+  rijk-geheimhouding-belasting:
+    AWR:
+      artikelen:
+      - '67'
+      fragment: Algemene wet inzake rijksbelastingen art. 67
+  rijk-pdirekt-personeel:
+    AVG:
+      artikelen:
+      - '9'
+      fragment: AVG art. 9
+    UAVG:
+      artikelen:
+      - '30'
+      fragment: UAVG art. 30
+  rijk-statistiek-microdata:
+    CBS:
+      artikelen:
+      - '37'
+      - '38'
+      fragment: Wet op het Centraal bureau voor de statistiek art. 37 en 38
+  rijk-vir-bi:
+    Wvo:
+      artikelen:
+      - '3'
+      fragment: Wet veiligheidsonderzoeken art. 3
+  rijk-wiv:
+    Wiv:
+      artikelen:
+      - '23'
+      - '24'
+      fragment: Wet op de inlichtingen- en veiligheidsdiensten 2017 art. 23 en 24
+    Wvo:
+      artikelen:
+      - '3'
+      fragment: Wet veiligheidsonderzoeken art. 3
+  soc-beroepsgeheim:
+    BW:
+      artikelen:
+      - 7:457
+      fragment: Burgerlijk Wetboek art. 7:457
+  soc-bewaartermijn-dossier:
+    BW:
+      artikelen:
+      - 7:454
+      fragment: Burgerlijk Wetboek art. 7:454 lid 3 (WGBO, bewaartermijn 20 jaar)
+    AVG:
+      artikelen:
+      - '5'
+      fragment: AVG art. 5 lid 1 onder e
+  soc-continuiteit-zorg:
+    Wmo:
+      artikelen:
+      - 2.3.1
+      - 2.3.2
+      fragment: Wmo 2015 art. 2.3.1 en 2.3.2 (zorgplicht gemeente)
+  soc-geautomatiseerd-besluit:
+    AVG:
+      artikelen:
+      - '22'
+      - '35'
+      fragment: AVG art. 22 en 35
+  soc-istandaarden:
+    Wmo:
+      artikelen: []
+      fragment: Wmo 2015 hoofdstuk 5
+  soc-rechtmatigheid:
+    Wmo:
+      artikelen:
+      - '6.1'
+      fragment: Wmo 2015 art. 6.1 (toezicht)
+  soc-schuld-gegevens:
+    Wgs:
+      artikelen:
+      - '4'
+      fragment: Wet gemeentelijke schuldhulpverlening art. 4 (inhoud schuldhulpverlening)
+    AVG:
+      artikelen:
+      - '6'
+      - '7'
+      fragment: AVG art. 6 en 7
+  soc-vervoer-chauffeur:
+    Wjsg:
+      artikelen:
+      - '28'
+      fragment: Wet justitiële en strafvorderlijke gegevens art. 28 (VOG)
+    Wp2000:
+      artikelen: []
+      fragment: Wet personenvervoer 2000
+  social-return:
+    Aw:
+      artikelen:
+      - '1.10'
+      fragment: Aanbestedingswet 2012 art. 1.10
+  subsidie-awb:
+    Awb:
+      artikelen:
+      - '4:21'
+      - '4:23'
+      - '4:46'
+      fragment: Algemene wet bestuursrecht art. 4:21, 4:23 en 4:46
+  subverwerkers-1:
+    AVG:
+      artikelen:
+      - '28'
+      fragment: AVG art. 28 lid 2 en 4
+  subverwerkers-2:
+    AVG:
+      artikelen:
+      - '28'
+      fragment: AVG art. 28 lid 2 en 4
+  suwinet-toegang:
+    Suwi:
+      artikelen:
+      - '62'
+      fragment: Wet structuur uitvoeringsorganisatie werk en inkomen art. 62
+  vernietiging:
+    AVG:
+      artikelen:
+      - '28'
+      fragment: AVG art. 28 lid 3 onder g
+  versleuteling-1:
+    AVG:
+      artikelen:
+      - '32'
+      fragment: AVG art. 32 lid 1 onder a
+  versleuteling-2:
+    AVG:
+      artikelen:
+      - '32'
+      fragment: AVG art. 32 lid 1 onder a
+  verwerkersrelatie:
+    AVG:
+      artikelen:
+      - '28'
+      fragment: AVG art. 28 lid 3
+  verzoeken:
+    AVG:
+      artikelen:
+      - '48'
+      fragment: AVG art. 48
+  voorwerp:
+    Aw:
+      artikelen:
+      - '1.10'
+      fragment: Aanbestedingswet 2012 art. 1.10
+  woo-publicatie:
+    Woo:
+      artikelen:
+      - '2.1'
+      - '3.1'
+      - '5.1'
+      fragment: Wet open overheid art. 2.1, 3.1 en 5.1
+  ws-ot-beveiliging:
+    Cbw:
+      artikelen: []
+      fragment: Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni
+    NIS2:
+      artikelen:
+      - '21'
+      fragment: NIS2-richtlijn art. 21
