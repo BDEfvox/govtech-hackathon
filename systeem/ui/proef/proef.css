@@ -171,3 +171,5 @@ details.pf-bd[open]>summary::before{transform:rotate(45deg)}
 }
 /* Korte waarden (SEAL-3, K2, D3) niet over twee regels. */
 .pf-nw{white-space:nowrap}
+/* Vanaf tablet alle tabbladen zichtbaar: de schuifbalk van .ctabs is verborgen, dus anders vielen de laatste weg. */
+@media (min-width:720px){.pf-tabs{flex-wrap:wrap}}
