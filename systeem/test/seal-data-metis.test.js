@@ -8,6 +8,8 @@ import { controleerSealMetis, metisVoorEis } from '../ui/proef/seal-metis.js';
 import { CASUSSEN } from '../ui/proef/casussen.js';
 import { sealEisenVoor } from '../src/seal-meetbaar.js';
 import { SEAL_VLAG_REGELS } from '../src/seal-eisen-metis.js';
+import { metMatrixProfiel } from '../ui/proef/proef-data.js';
+import * as kern from '../src/meetbaar.js';
 
 const lees = (naam) => JSON.parse(fs.readFileSync(new URL(`../ui/proef/${naam}.json`, import.meta.url), 'utf8'));
 
@@ -78,9 +80,10 @@ test('optionele velden van de motor: citaten, bewijs, punten, weging en onvolled
 
 // Geen vaste aantallen: de opnames worden na een wijziging van de regeltabel opnieuw gemaakt.
 test('echte opnames: elk eis-id bestaat in de huidige uitkomst, of de opname is netjes verouderd', () => {
-  for (const { id } of CASUSSEN) {
+  for (const { id, kd } of CASUSSEN) {
     const opname = lees(`seal-metis-${id}`);
-    const { uitkomst } = sealEisenVoor(lees(`meetbaar-${id}`).meetbaar);
+    // Hetzelfde profiel als de pagina: opnieuw uitgerekend uit de matrix K×D (metMatrixProfiel).
+    const { uitkomst } = sealEisenVoor(metMatrixProfiel(lees(`meetbaar-${id}`), kd, kern).meetbaar);
     const { regelsVersie } = uitkomst;
     const stand = controleerSealMetis(opname, { regelsVersie }).status;
     assert.ok(['ok', 'verouderd'].includes(stand), `${id}: ${stand}`);
@@ -89,7 +92,7 @@ test('echte opnames: elk eis-id bestaat in de huidige uitkomst, of de opname is 
     for (const eisId of Object.keys(opname.eisen)) assert.ok(opId.has(eisId), `${id}: ${eisId} bestaat niet meer`);
     for (const eis of uitkomst.eisen) {
       const u = metisVoorEis(opname, eis.id, { regelsVersie, eis });
-      assert.ok(['ok', 'verouderd', 'ontbreekt'].includes(u.status), `${id}: ${eis.id} ${u.status}`);
+      assert.equal(u.status, 'ok', `${id}: ${eis.id} ${u.status} (draai Metis opnieuw na een tabel- of profielwijziging)`);
       if (u.status === 'ok') assert.equal(SE.metisSamenvatting(u.metis).vlaggen.length, u.metis.vlaggen.length);
     }
   }
