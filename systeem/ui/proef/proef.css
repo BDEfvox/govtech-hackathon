@@ -36,6 +36,15 @@ table.pf-vgl tr.pf-anders td{background:color-mix(in srgb,var(--warn) 12%,var(--
 /* SEAL-eisen */
 .pf-seis{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;overflow-wrap:anywhere}
 .pf-seis .sh4{margin:4px 0 0}
+.pf-signaal,.pf-metiskop{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+.pf-signaal{border:1px dashed var(--line);border-radius:8px;padding:8px 12px}
+.pf-metiskop{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.pf-metiskop .pf-chips{margin-bottom:0}
+.pf-onvolledig{margin:8px 0 0}
+/* index.html zet een "+" achter elke summary in een tabel; details.more heeft al een pijltje. */
+table.pf-vgl details.more>summary::after{content:none}
+table.pf-vgl details.more{margin-top:0}
+table.pf-vgl tr.pf-gekozen td{background:color-mix(in srgb,var(--accent) 9%,var(--card))}
 #pf-vgl-seal td:first-child{min-width:190px}
 #pf-vgl-seal .grid2{margin-top:12px}
 

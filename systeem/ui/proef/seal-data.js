@@ -106,3 +106,97 @@ export function niveausTekst(uitkomst) {
   const n = [...new Set(uitkomst.doelen.map((d) => d.niveau))].sort();
   return n.map((x) => `SEAL-${x}`).join(' en ');
 }
+
+// ---------------------------------------------------------------------------------------------
+// Velden die de motor niet altijd levert: citaten, bewijs en punten per schaalregel, de weging van een doel en
+// onvolledige tekst uit de CSF-tabel. Ontbreekt een veld, dan toont de pagina niets extra.
+
+/** De schaal in één vorm, plus welke kolommen zin hebben (alleen als minstens één regel de gegevens heeft). */
+export function schaalWeergave(schaal) {
+  const rijen = (schaal ?? []).map((x) => ({
+    niveau: x.niveau,
+    naam: x.naam,
+    status: x.status,
+    citaten: (x.citaten ?? []).filter(Boolean),
+    bewijs: x.bewijs ?? null,
+    punten: Number.isFinite(x.punten) ? x.punten : null,
+  }));
+  return { rijen, metPunten: rijen.some((r) => r.punten !== null), metBewijs: rijen.some((r) => r.bewijs !== null) };
+}
+
+/** De weging van een doel (of null) en de onvolledige CSF-tekst; `zonderCsfTekst` als de pagina niets te citeren heeft. */
+export function doelExtra(doel) {
+  const weging = doel?.weging && doel.weging.waarde != null ? doel.weging : null;
+  const onvolledig = doel?.csfCelOnvolledig ?? [];
+  return { weging, onvolledig, zonderCsfTekst: !(doel?.csfCel ?? []).length && !onvolledig.length };
+}
+
+export const procentTekst = (waarde) => (typeof waarde === 'number' ? String(waarde).replace('.', ',') : String(waarde).replace(/\s*%$/, ''));
+
+// ---------------------------------------------------------------------------------------------
+// Metis per SEAL-eis: alleen een signaal. De pagina geeft hier per eis de uitslag van metisVoorEis (seal-metis.js) in.
+
+export const SEAL_METIS_ZIN = 'Metis is een signaal; de regel beslist, de ambtenaar beoordeelt. Metis verandert geen niveau, vorm, tekst of zekerheid.';
+
+export const SEAL_VLAG_LABEL = {
+  'niet-toetsbaar': 'niet toetsbaar',
+  maas: 'mogelijke maas',
+  uitsluiting: 'uitsluiting op herkomst',
+  'mogelijk-niet-relevant': 'mogelijk niet relevant',
+  'koppeling-twijfel': 'twijfel over het niveau',
+  'ander-niveau-past-beter': 'ander niveau past beter',
+  wisselvallig: 'wisselvallige beoordeling',
+};
+
+/** De vier ja/nee-vragen: [sleutel in de opname, label, de vlag die erbij hoort]. */
+export const METIS_EISVRAGEN = [
+  ['toetsbaar', 'Toetsbaar', 'niet-toetsbaar'],
+  ['maas', 'Maas', 'maas'],
+  ['uitsluiting', 'Uitsluiting', 'uitsluiting'],
+  ['relevant', 'Relevant', 'mogelijk-niet-relevant'],
+];
+
+/**
+ * Het record van één eis uit de Metis-opname in de vorm die de pagina toont. Eén van de twee rondes kan mislukt zijn:
+ * dan staat bij die ronde de reden en geen kansen.
+ */
+export function metisSamenvatting(record) {
+  const vlaggen = (record?.vlaggen ?? []).map((v) => ({ code: v.code, label: SEAL_VLAG_LABEL[v.code] ?? v.code, uitleg: v.uitleg ?? '' }));
+  const codes = new Set(vlaggen.map((v) => v.code));
+  const kansen = record?.eis?.kansen;
+  const k = record?.koppeling;
+  const kandidaten = k?.kandidaten;
+  return {
+    vlaggen,
+    kansen: kansen ? METIS_EISVRAGEN.map(([id, label, code]) => ({ id, label, kans: kansen[id] ?? null, vlag: codes.has(code) })) : null,
+    kansenReden: kansen ? null : record?.eis?.reden ?? record?.reden ?? 'Metis heeft de vier vragen niet beantwoord.',
+    koppeling: kandidaten
+      ? { sealNiveau: k.sealNiveau, gekozen: k.gekozen, kandidaten: kandidaten.map((x) => ({ niveau: x.niveau, naam: x.naam, kans: x.kans ?? null, kansen: x.kansen ?? [], spreiding: x.spreiding ?? null, gekozen: x.niveau === k.gekozen })) }
+      : null,
+    koppelingReden: kandidaten ? null : k?.reden ?? record?.reden ?? 'Metis heeft de niveaus niet beoordeeld.',
+  };
+}
+
+/** Alleen een bruikbare uitslag (status 'ok') met minstens één vlag telt als gevlagd. */
+export const heeftMetisVlag = (uitslag) => uitslag?.status === 'ok' && !!uitslag.metis?.vlaggen?.length;
+
+/** Een eis zonder beantwoorde ronde heeft geen signaal, ook al past de opname bij de eis. */
+const beoordeeld = (uitslag) => uitslag?.status === 'ok' && !!(uitslag.metis?.eis?.kansen || uitslag.metis?.koppeling?.kandidaten);
+
+/** Telling bovenaan het tabblad, over de uitslagen per eis. */
+export function metisTelling(uitslagen) {
+  const n = (f) => uitslagen.filter(f).length;
+  return {
+    eisen: uitslagen.length,
+    beoordeeld: n(beoordeeld),
+    metVlag: n(heeftMetisVlag),
+    verouderd: n((u) => u?.status === 'verouderd'),
+    nietBeoordeeld: n((u) => u?.status !== 'verouderd' && !beoordeeld(u)),
+  };
+}
+
+/** Filter "alle / alleen met vlag" op de groepen van sealGroepen. De volgorde blijft die van de regeltabel. */
+export function filterMetVlag(groepen, perEis, filter) {
+  if (filter !== 'vlag') return groepen;
+  return groepen.map((g) => ({ ...g, eisen: g.eisen.filter((e) => heeftMetisVlag(perEis.get(e.id))) }));
+}
