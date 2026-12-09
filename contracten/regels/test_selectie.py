@@ -276,3 +276,28 @@ def test_valideer_vangt_kapotte_kern():
             S.valideer()
     finally:
         S._cache['regels'] = REGELS
+
+
+def test_elke_eis_heeft_vorm_verband_letop():
+    assert len(EISEN) == 141
+    for e in EISEN:
+        assert e['vorm'] in ('contract', 'pve', 'gunning', 'geschiktheid'), e['id']
+        assert len(e['verband']) > 20, e['id']
+        assert e['letop'] in ('kan-markt-beperken', 'alleen-verwerker', 'alleen-nis2', 'geen'), e['id']
+
+
+def test_markt_beperkende_geschiktheidseis_op_seal_3_4_nooit_knockout_zonder_motivering(monkeypatch):
+    eis = next(e for e in EISEN if e['id'] == 'personeel' and 3 in e['niveaus'])
+    zonder = dict(eis, vorm='geschiktheid', letop='kan-markt-beperken', motivering_knockout=None)
+    met = dict(eis, vorm='geschiktheid', letop='kan-markt-beperken', motivering_knockout='Reden.')
+    for niv in (3, 4):
+        for variant, verwacht in ((zonder, 'pve'), (met, 'geschiktheid')):
+            monkeypatch.setitem(S._cache, 'eisen', [variant])
+            g, _ = S.selecteer(niv, None, {'omvang': ['saas']})
+            assert [x['vorm'] for x in g] == [verwacht]
+
+
+def test_geen_eis_in_bibliotheek_is_ongemotiveerde_knockout():
+    for e in EISEN:
+        if e['vorm'] == 'geschiktheid' and e['letop'] == 'kan-markt-beperken' and max(e['niveaus']) >= 3:
+            assert e.get('motivering_knockout'), e['id']

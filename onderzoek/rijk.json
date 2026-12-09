@@ -22,7 +22,18 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0002320 ; https://wetten.overheid.nl/BWBR0040940 ; https://www.accountant.nl/nieuws/2022/4/recordboete-voor-fiscus-wegens-illegale-zwarte-lijst/",
   "status": "gemengd",
-  "opmerkingen": "BIV-scores en SEAL zijn eigen inschatting (afgeleid) op basis van de bron-wetgeving; artikelnummers zijn niet allemaal in deze sessie letterlijk geverifieerd - controleer op wetten.overheid.nl. | Rekenkamer: informatiebeveiliging rijksregisters onvoldoende (2 dec 2026): https://www.binnenlandsbestuur.nl/digitaal/rijk-zware-onvoldoende-rekenkamer-informatiebeveiliging"
+  "opmerkingen": "BIV-scores en SEAL zijn eigen inschatting (afgeleid) op basis van de bron-wetgeving; artikelnummers zijn niet allemaal in deze sessie letterlijk geverifieerd - controleer op wetten.overheid.nl. | Rekenkamer: informatiebeveiliging rijksregisters onvoldoende (2 dec 2026): https://www.binnenlandsbestuur.nl/digitaal/rijk-zware-onvoldoende-rekenkamer-informatiebeveiliging",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "adres",
+   "bsn",
+   "iban",
+   "naam"
+  ],
+  "regels_van_toepassing": [
+   "inkomen-iban-naam"
+  ],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Toeslagendossier (Awir: zorg-, huur-, kinderopvangtoeslag)",
@@ -47,7 +58,15 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0018472 ; https://www.taxlive.nl/nl/documenten/nieuws/2-75-miljoen-euro-boete-voor-belastingdienst-om-toeslagenaffaire/",
   "status": "gemengd",
-  "opmerkingen": "Nationaliteit is niet toegestaan als risicoindicator: zie AP-boete. | "
+  "opmerkingen": "Nationaliteit is niet toegestaan als risicoindicator: zie AP-boete. | ",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn",
+   "iban",
+   "naam"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Fraude Signalering Voorziening (FSV) Belastingdienst",
@@ -72,7 +91,14 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://www.accountant.nl/nieuws/2022/4/recordboete-voor-fiscus-wegens-illegale-zwarte-lijst/",
   "status": "gevonden",
-  "opmerkingen": "Boetedetails letterlijk uit nieuwsbron; originele AP-besluit niet geraadpleegd. | Rekenkamer: informatiebeveiliging rijksregisters onvoldoende (2 dec 2026): https://www.binnenlandsbestuur.nl/digitaal/rijk-zware-onvoldoende-rekenkamer-informatiebeveiliging"
+  "opmerkingen": "Boetedetails letterlijk uit nieuwsbron; originele AP-besluit niet geraadpleegd. | Rekenkamer: informatiebeveiliging rijksregisters onvoldoende (2 dec 2026): https://www.binnenlandsbestuur.nl/digitaal/rijk-zware-onvoldoende-rekenkamer-informatiebeveiliging",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn",
+   "naam"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Douane-aangiften en goederenstromen",
@@ -97,7 +123,11 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0002320",
   "status": "afgeleid",
-  "opmerkingen": "Artikelen Douanewet niet geverifieerd. | "
+  "opmerkingen": "Artikelen Douanewet niet geverifieerd. | ",
+  "seal_oud": "2",
+  "koppelsleutels": [],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "FIOD-opsporingsdossiers",
@@ -122,7 +152,17 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0022463 ; https://zoek.officielebekendmakingen.nl/kst-26643-963.pdf",
   "status": "afgeleid",
-  "opmerkingen": "Rubricering Dep.V per dossier door departement vastgesteld; hier inschatting. | "
+  "opmerkingen": "Rubricering Dep.V per dossier door departement vastgesteld; hier inschatting. | ",
+  "seal_oud": "4",
+  "koppelsleutels": [
+   "bsn",
+   "naam",
+   "telefoon"
+  ],
+  "regels_van_toepassing": [
+   "strafrecht-naam"
+  ],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Politiegegevens (operationeel)",
@@ -147,7 +187,18 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0022463 ; https://zoek.officielebekendmakingen.nl/kst-26643-963.pdf",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "4",
+  "koppelsleutels": [
+   "bsn",
+   "geboortedatum",
+   "naam"
+  ],
+  "regels_van_toepassing": [
+   "bsn-geboorte-naam",
+   "strafrecht-naam"
+  ],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Justitiele en strafvorderlijke gegevens (Justitiele documentatie)",
@@ -172,7 +223,14 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0014194",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn",
+   "naam"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "VOG-aanvragen (Justis)",
@@ -189,7 +247,7 @@
   "bio_bbn": "BBN2",
   "rubricering_vir_bi": "geen",
   "cloud_beleid": "Rijksbreed cloudbeleid 2022: publieke cloud toegestaan maar niet verplicht; vooraf risicoafweging incl. DPIA en DTIA, exitstrategie in contract, departementaal cloudbeleid, strengere eisen bij persoonsgegevens, jaarlijkse rapportage aan CIO Rijk, analyses minstens elke 3 jaar actualiseren (bron: Kamerstuk 26643-963). Staatsgeheime informatie mag niet in de publieke cloud. Voor gemeenten is het beleid alleen adviserend.",
-  "seal_voorstel": "3",
+  "seal_voorstel": "4",
   "seal_redenering": "SEAL-niveau is een eigen voorstel (afgeleid): Antecedenten + BSN, grootschalig.",
   "dpia_verplicht": "Ja: strafrechtelijk, BSN",
   "bewaartermijn": "controleren",
@@ -197,7 +255,17 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0014194",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn",
+   "geboortedatum",
+   "naam"
+  ],
+  "regels_van_toepassing": [
+   "bsn-geboorte-naam"
+  ],
+  "seal_verhoging_reden": "Verhoogd van SEAL-3 naar SEAL-4: de kolommen bevatten een kritieke combinatie bij lek (regel bsn-geboorte-naam: Aanvragen van krediet, abonnementen of toeslagen op naam van de burger; schulden en fraudesignalering bij het slachtoffer.). Een kwaadwillende kan hiermee schade bij de burger aanrichten, daarom minimaal SEAL-4."
  },
  {
   "datasoort": "OM-zaaksysteem en strafdossiers",
@@ -222,7 +290,16 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0014194 ; https://zoek.officielebekendmakingen.nl/kst-26643-963.pdf",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "4",
+  "koppelsleutels": [
+   "bsn",
+   "naam"
+  ],
+  "regels_van_toepassing": [
+   "strafrecht-naam"
+  ],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Gevangeniswezen (DJI) gedetineerdendossier",
@@ -239,7 +316,7 @@
   "bio_bbn": "BBN3",
   "rubricering_vir_bi": "geen",
   "cloud_beleid": "Rijksbreed cloudbeleid 2022: publieke cloud toegestaan maar niet verplicht; vooraf risicoafweging incl. DPIA en DTIA, exitstrategie in contract, departementaal cloudbeleid, strengere eisen bij persoonsgegevens, jaarlijkse rapportage aan CIO Rijk, analyses minstens elke 3 jaar actualiseren (bron: Kamerstuk 26643-963). Staatsgeheime informatie mag niet in de publieke cloud. Voor gemeenten is het beleid alleen adviserend.",
-  "seal_voorstel": "3",
+  "seal_voorstel": "4",
   "seal_redenering": "SEAL-niveau is een eigen voorstel (afgeleid): Bijzonder + strafrechtelijk, veiligheidsrelevant.",
   "dpia_verplicht": "Ja: bijzondere gegevens + strafrechtelijk",
   "bewaartermijn": "controleren",
@@ -247,7 +324,17 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0009709",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn",
+   "naam"
+  ],
+  "regels_van_toepassing": [
+   "gezondheid-naam",
+   "gezondheid-bsn"
+  ],
+  "seal_verhoging_reden": "Verhoogd van SEAL-3 naar SEAL-4: de kolommen bevatten een kritieke combinatie bij lek (regel gezondheid-naam, gezondheid-bsn: Stigma, chantage, discriminatie bij verzekering of werk; niet herstelbaar na openbaarmaking.; Koppeling van zorgdossiers aan de identiteit maakt misbruik en verkeerde zorgverlening mogelijk.). Een kwaadwillende kan hiermee schade bij de burger aanrichten, daarom minimaal SEAL-4."
  },
  {
   "datasoort": "Reclasseringsdossier",
@@ -272,7 +359,14 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0040940",
   "status": "afgeleid",
-  "opmerkingen": "Reclassering is ZBO/stichting; artikelen niet geverifieerd. | "
+  "opmerkingen": "Reclassering is ZBO/stichting; artikelen niet geverifieerd. | ",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn",
+   "naam"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Slachtoffergegevens (OM/Slachtofferloket)",
@@ -297,7 +391,14 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0040940",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "adres",
+   "naam"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Vreemdelingendossier (IND)",
@@ -322,7 +423,16 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0011823",
   "status": "afgeleid",
-  "opmerkingen": "Artikel 107 Vw 2000 volgens brief; inhoud niet opnieuw gecontroleerd. | "
+  "opmerkingen": "Artikel 107 Vw 2000 volgens brief; inhoud niet opnieuw gecontroleerd. | ",
+  "seal_oud": "4",
+  "koppelsleutels": [
+   "bsn",
+   "naam"
+  ],
+  "regels_van_toepassing": [
+   "biometrie-naam"
+  ],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "COA-bewonersregistratie asielzoekerscentra",
@@ -339,7 +449,7 @@
   "bio_bbn": "BBN2/BBN3",
   "rubricering_vir_bi": "geen",
   "cloud_beleid": "Rijksbreed cloudbeleid 2022: publieke cloud toegestaan maar niet verplicht; vooraf risicoafweging incl. DPIA en DTIA, exitstrategie in contract, departementaal cloudbeleid, strengere eisen bij persoonsgegevens, jaarlijkse rapportage aan CIO Rijk, analyses minstens elke 3 jaar actualiseren (bron: Kamerstuk 26643-963). Staatsgeheime informatie mag niet in de publieke cloud. Voor gemeenten is het beleid alleen adviserend.",
-  "seal_voorstel": "3",
+  "seal_voorstel": "4",
   "seal_redenering": "SEAL-niveau is een eigen voorstel (afgeleid): Kwetsbaren + bijzondere persoonsgegevens.",
   "dpia_verplicht": "Ja",
   "bewaartermijn": "controleren",
@@ -347,7 +457,16 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0011823",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "naam"
+  ],
+  "regels_van_toepassing": [
+   "gezondheid-naam",
+   "bijzonder-naam"
+  ],
+  "seal_verhoging_reden": "Verhoogd van SEAL-3 naar SEAL-4: de kolommen bevatten een kritieke combinatie bij lek (regel gezondheid-naam, bijzonder-naam: Stigma, chantage, discriminatie bij verzekering of werk; niet herstelbaar na openbaarmaking.; Herleidbare informatie over herkomst, religie of overtuiging kan tot discriminatie of vervolging leiden.). Een kwaadwillende kan hiermee schade bij de burger aanrichten, daarom minimaal SEAL-4."
  },
  {
   "datasoort": "NCTV-dreigingsinformatie en terrorismelijst",
@@ -372,7 +491,11 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0013409 ; https://zoek.officielebekendmakingen.nl/kst-26643-963.pdf",
   "status": "afgeleid",
-  "opmerkingen": "Concreet rubriceringsniveau wisselt per product; niet openbaar. | "
+  "opmerkingen": "Concreet rubriceringsniveau wisselt per product; niet openbaar. | ",
+  "seal_oud": "4",
+  "koppelsleutels": [],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "AIVD/MIVD inlichtingenproduct",
@@ -397,7 +520,11 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0039896 ; https://zoek.officielebekendmakingen.nl/kst-26643-963.pdf",
   "status": "gemengd",
-  "opmerkingen": "Het cloud-verbod voor staatsgeheimen staat letterlijk in Kamerstuk 26643-963. | "
+  "opmerkingen": "Het cloud-verbod voor staatsgeheimen staat letterlijk in Kamerstuk 26643-963. | ",
+  "seal_oud": "4",
+  "koppelsleutels": [],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Landelijk Bibob-bureau adviezen",
@@ -422,7 +549,14 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0013798",
   "status": "afgeleid",
-  "opmerkingen": "Gemeentelijk ook gebruikt (zie gemeentenrij). | "
+  "opmerkingen": "Gemeentelijk ook gebruikt (zie gemeentenrij). | ",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn",
+   "naam"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Defensie operationele informatie",
@@ -447,7 +581,11 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0013409 ; https://zoek.officielebekendmakingen.nl/kst-26643-963.pdf",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "4",
+  "koppelsleutels": [],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Defensie personeelsdossier (militair en burger)",
@@ -464,7 +602,7 @@
   "bio_bbn": "BBN3",
   "rubricering_vir_bi": "Dep.V (afgeleid)",
   "cloud_beleid": "Rijksbreed cloudbeleid 2022: publieke cloud toegestaan maar niet verplicht; vooraf risicoafweging incl. DPIA en DTIA, exitstrategie in contract, departementaal cloudbeleid, strengere eisen bij persoonsgegevens, jaarlijkse rapportage aan CIO Rijk, analyses minstens elke 3 jaar actualiseren (bron: Kamerstuk 26643-963). Staatsgeheime informatie mag niet in de publieke cloud. Voor gemeenten is het beleid alleen adviserend.",
-  "seal_voorstel": "3",
+  "seal_voorstel": "4",
   "seal_redenering": "SEAL-niveau is een eigen voorstel (afgeleid): Personeel in operaties; bijzondere gegevens.",
   "dpia_verplicht": "Ja",
   "bewaartermijn": "controleren",
@@ -472,7 +610,17 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0013409",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn",
+   "naam"
+  ],
+  "regels_van_toepassing": [
+   "gezondheid-naam",
+   "gezondheid-bsn"
+  ],
+  "seal_verhoging_reden": "Verhoogd van SEAL-3 naar SEAL-4: de kolommen bevatten een kritieke combinatie bij lek (regel gezondheid-naam, gezondheid-bsn: Stigma, chantage, discriminatie bij verzekering of werk; niet herstelbaar na openbaarmaking.; Koppeling van zorgdossiers aan de identiteit maakt misbruik en verkeerde zorgverlening mogelijk.). Een kwaadwillende kan hiermee schade bij de burger aanrichten, daarom minimaal SEAL-4."
  },
  {
   "datasoort": "UWV uitkeringen (WW, WIA, Ziektewet)",
@@ -489,15 +637,26 @@
   "bio_bbn": "BBN2/BBN3",
   "rubricering_vir_bi": "geen",
   "cloud_beleid": "Rijksbreed cloudbeleid 2022: publieke cloud toegestaan maar niet verplicht; vooraf risicoafweging incl. DPIA en DTIA, exitstrategie in contract, departementaal cloudbeleid, strengere eisen bij persoonsgegevens, jaarlijkse rapportage aan CIO Rijk, analyses minstens elke 3 jaar actualiseren (bron: Kamerstuk 26643-963). Staatsgeheime informatie mag niet in de publieke cloud. Voor gemeenten is het beleid alleen adviserend.",
-  "seal_voorstel": "3",
+  "seal_voorstel": "4",
   "seal_redenering": "SEAL-niveau is een eigen voorstel (afgeleid): Medisch en financieel op grote schaal.",
   "dpia_verplicht": "Ja: bijzondere gegevens, grootschalig",
   "bewaartermijn": "controleren (selectielijst UWV)",
   "jurisprudentie_handhaving": "AP boete UWV EUR 450.000, 7 juli 2021: onvoldoende beveiliging bij groepsberichten in Mijn Werkmap; lekken tussen aug 2016 en eind 2018 bij >15.000 werkzoekenden",
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0013060 ; https://nieuws.nl/algemeen/uwv-krijgt-450-000-euro-boete-wegens-slechte-beveiliging",
-  "status": "gemengd",
-  "opmerkingen": "Rekenkamer: informatiebeveiliging rijksregisters onvoldoende (2 dec 2026): https://www.binnenlandsbestuur.nl/digitaal/rijk-zware-onvoldoende-rekenkamer-informatiebeveiliging"
+  "status": "afgeleid",
+  "opmerkingen": "Rekenkamer: informatiebeveiliging rijksregisters onvoldoende (2 dec 2026): https://www.binnenlandsbestuur.nl/digitaal/rijk-zware-onvoldoende-rekenkamer-informatiebeveiliging",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn",
+   "iban",
+   "naam"
+  ],
+  "regels_van_toepassing": [
+   "gezondheid-naam",
+   "gezondheid-bsn"
+  ],
+  "seal_verhoging_reden": "Verhoogd van SEAL-3 naar SEAL-4: de kolommen bevatten een kritieke combinatie bij lek (regel gezondheid-naam, gezondheid-bsn: Stigma, chantage, discriminatie bij verzekering of werk; niet herstelbaar na openbaarmaking.; Koppeling van zorgdossiers aan de identiteit maakt misbruik en verkeerde zorgverlening mogelijk.). Een kwaadwillende kan hiermee schade bij de burger aanrichten, daarom minimaal SEAL-4."
  },
  {
   "datasoort": "SVB (AOW, Kinderbijslag)",
@@ -522,7 +681,15 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0013060",
   "status": "afgeleid",
-  "opmerkingen": "Rekenkamer: informatiebeveiliging rijksregisters onvoldoende (2 dec 2026): https://www.binnenlandsbestuur.nl/digitaal/rijk-zware-onvoldoende-rekenkamer-informatiebeveiliging"
+  "opmerkingen": "Rekenkamer: informatiebeveiliging rijksregisters onvoldoende (2 dec 2026): https://www.binnenlandsbestuur.nl/digitaal/rijk-zware-onvoldoende-rekenkamer-informatiebeveiliging",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn",
+   "iban",
+   "naam"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "DUO studiefinanciering en diploma's",
@@ -547,7 +714,15 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0011453 ; https://www.bijzonderstrafrecht.nl/home/autoriteit-persoonsgegevens-fraudeaanpak-duo-discriminerend-en-illegaal",
   "status": "gemengd",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "2",
+  "koppelsleutels": [
+   "adres",
+   "bsn",
+   "naam"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "CJIB boetes en inning",
@@ -572,7 +747,15 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0006622",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "2",
+  "koppelsleutels": [
+   "bsn",
+   "kenteken",
+   "naam"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Patientendossier (WGBO)",
@@ -589,7 +772,7 @@
   "bio_bbn": "BBN3 (NEN 7510/7512/7513)",
   "rubricering_vir_bi": "geen",
   "cloud_beleid": "Rijksbreed cloudbeleid 2022: publieke cloud toegestaan maar niet verplicht; vooraf risicoafweging incl. DPIA en DTIA, exitstrategie in contract, departementaal cloudbeleid, strengere eisen bij persoonsgegevens, jaarlijkse rapportage aan CIO Rijk, analyses minstens elke 3 jaar actualiseren (bron: Kamerstuk 26643-963). Staatsgeheime informatie mag niet in de publieke cloud. Voor gemeenten is het beleid alleen adviserend.",
-  "seal_voorstel": "3",
+  "seal_voorstel": "4",
   "seal_redenering": "SEAL-niveau is een eigen voorstel (afgeleid): Bijzondere gegevens; NEN 7510 verplicht in zorg.",
   "dpia_verplicht": "Ja",
   "bewaartermijn": "BW 7:454: 20 jaar",
@@ -597,7 +780,17 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0005290 ; https://eur-lex.europa.eu/eli/reg/2016/679/oj",
   "status": "afgeleid",
-  "opmerkingen": "Voor Rijk vooral VWS-uitvoeringsorganisaties; zorgaanbieders zijn private partijen. | "
+  "opmerkingen": "Voor Rijk vooral VWS-uitvoeringsorganisaties; zorgaanbieders zijn private partijen. | ",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn",
+   "naam"
+  ],
+  "regels_van_toepassing": [
+   "gezondheid-naam",
+   "gezondheid-bsn"
+  ],
+  "seal_verhoging_reden": "Verhoogd van SEAL-3 naar SEAL-4: de kolommen bevatten een kritieke combinatie bij lek (regel gezondheid-naam, gezondheid-bsn: Stigma, chantage, discriminatie bij verzekering of werk; niet herstelbaar na openbaarmaking.; Koppeling van zorgdossiers aan de identiteit maakt misbruik en verkeerde zorgverlening mogelijk.). Een kwaadwillende kan hiermee schade bij de burger aanrichten, daarom minimaal SEAL-4."
  },
  {
   "datasoort": "RIVM vaccinatiegegevens (Praeventis, COVID)",
@@ -622,7 +815,14 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0024705",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn",
+   "naam"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "BIG-register (openbaar deel)",
@@ -647,7 +847,13 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0006251",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "1",
+  "koppelsleutels": [
+   "naam"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Zorginstituut / Zorgverzekeringswet declaratiedata",
@@ -664,7 +870,7 @@
   "bio_bbn": "BBN2/BBN3",
   "rubricering_vir_bi": "geen",
   "cloud_beleid": "Rijksbreed cloudbeleid 2022: publieke cloud toegestaan maar niet verplicht; vooraf risicoafweging incl. DPIA en DTIA, exitstrategie in contract, departementaal cloudbeleid, strengere eisen bij persoonsgegevens, jaarlijkse rapportage aan CIO Rijk, analyses minstens elke 3 jaar actualiseren (bron: Kamerstuk 26643-963). Staatsgeheime informatie mag niet in de publieke cloud. Voor gemeenten is het beleid alleen adviserend.",
-  "seal_voorstel": "3",
+  "seal_voorstel": "4",
   "seal_redenering": "SEAL-niveau is een eigen voorstel (afgeleid): Impliciete medische info.",
   "dpia_verplicht": "Ja",
   "bewaartermijn": "controleren",
@@ -672,7 +878,15 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0018450",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn"
+  ],
+  "regels_van_toepassing": [
+   "gezondheid-bsn"
+  ],
+  "seal_verhoging_reden": "Verhoogd van SEAL-3 naar SEAL-4: de kolommen bevatten een kritieke combinatie bij lek (regel gezondheid-bsn: Koppeling van zorgdossiers aan de identiteit maakt misbruik en verkeerde zorgverlening mogelijk.). Een kwaadwillende kan hiermee schade bij de burger aanrichten, daarom minimaal SEAL-4."
  },
  {
   "datasoort": "CBR medische keuringen en rijbewijsgegevens",
@@ -689,7 +903,7 @@
   "bio_bbn": "BBN2/BBN3",
   "rubricering_vir_bi": "geen",
   "cloud_beleid": "Rijksbreed cloudbeleid 2022: publieke cloud toegestaan maar niet verplicht; vooraf risicoafweging incl. DPIA en DTIA, exitstrategie in contract, departementaal cloudbeleid, strengere eisen bij persoonsgegevens, jaarlijkse rapportage aan CIO Rijk, analyses minstens elke 3 jaar actualiseren (bron: Kamerstuk 26643-963). Staatsgeheime informatie mag niet in de publieke cloud. Voor gemeenten is het beleid alleen adviserend.",
-  "seal_voorstel": "3",
+  "seal_voorstel": "4",
   "seal_redenering": "SEAL-niveau is een eigen voorstel (afgeleid): Bijzonder persoonsgegeven.",
   "dpia_verplicht": "Ja",
   "bewaartermijn": "controleren",
@@ -697,7 +911,17 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0006622",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn",
+   "naam"
+  ],
+  "regels_van_toepassing": [
+   "gezondheid-naam",
+   "gezondheid-bsn"
+  ],
+  "seal_verhoging_reden": "Verhoogd van SEAL-3 naar SEAL-4: de kolommen bevatten een kritieke combinatie bij lek (regel gezondheid-naam, gezondheid-bsn: Stigma, chantage, discriminatie bij verzekering of werk; niet herstelbaar na openbaarmaking.; Koppeling van zorgdossiers aan de identiteit maakt misbruik en verkeerde zorgverlening mogelijk.). Een kwaadwillende kan hiermee schade bij de burger aanrichten, daarom minimaal SEAL-4."
  },
  {
   "datasoort": "RDW kentekenregister",
@@ -722,7 +946,14 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0006622",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "2",
+  "koppelsleutels": [
+   "adres",
+   "kenteken"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Kadaster / BRK (Basisregistratie Kadaster)",
@@ -747,7 +978,11 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0004306",
   "status": "afgeleid",
-  "opmerkingen": "Gemeenten raadplegen BRK. | "
+  "opmerkingen": "Gemeenten raadplegen BRK. | ",
+  "seal_oud": "2",
+  "koppelsleutels": [],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "KvK Handelsregister",
@@ -772,7 +1007,11 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0021777",
   "status": "afgeleid",
-  "opmerkingen": "Woonadres-afscherming niet geverifieerd in artikel; check wet. | "
+  "opmerkingen": "Woonadres-afscherming niet geverifieerd in artikel; check wet. | ",
+  "seal_oud": "1",
+  "koppelsleutels": [],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "BRP landelijk (RvIG)",
@@ -789,7 +1028,7 @@
   "bio_bbn": "BBN2/BBN3",
   "rubricering_vir_bi": "geen",
   "cloud_beleid": "Rijksbreed cloudbeleid 2022: publieke cloud toegestaan maar niet verplicht; vooraf risicoafweging incl. DPIA en DTIA, exitstrategie in contract, departementaal cloudbeleid, strengere eisen bij persoonsgegevens, jaarlijkse rapportage aan CIO Rijk, analyses minstens elke 3 jaar actualiseren (bron: Kamerstuk 26643-963). Staatsgeheime informatie mag niet in de publieke cloud. Voor gemeenten is het beleid alleen adviserend.",
-  "seal_voorstel": "3",
+  "seal_voorstel": "4",
   "seal_redenering": "SEAL-niveau is een eigen voorstel (afgeleid): Landelijke basisregistratie BSN; vitaal voor overheid.",
   "dpia_verplicht": "Ja",
   "bewaartermijn": "controleren (Wet BRP)",
@@ -797,7 +1036,18 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0033715",
   "status": "afgeleid",
-  "opmerkingen": "Lijkt overlap met gemeentenrij; agent gemeenten kan lokale verwerking dekken. | "
+  "opmerkingen": "Lijkt overlap met gemeentenrij; agent gemeenten kan lokale verwerking dekken. | ",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "adres",
+   "bsn",
+   "geboortedatum",
+   "naam"
+  ],
+  "regels_van_toepassing": [
+   "bsn-geboorte-naam"
+  ],
+  "seal_verhoging_reden": "Verhoogd van SEAL-3 naar SEAL-4: de kolommen bevatten een kritieke combinatie bij lek (regel bsn-geboorte-naam: Aanvragen van krediet, abonnementen of toeslagen op naam van de burger; schulden en fraudesignalering bij het slachtoffer.). Een kwaadwillende kan hiermee schade bij de burger aanrichten, daarom minimaal SEAL-4."
  },
  {
   "datasoort": "BSN-voorziening",
@@ -814,7 +1064,7 @@
   "bio_bbn": "BBN3",
   "rubricering_vir_bi": "geen",
   "cloud_beleid": "Rijksbreed cloudbeleid 2022: publieke cloud toegestaan maar niet verplicht; vooraf risicoafweging incl. DPIA en DTIA, exitstrategie in contract, departementaal cloudbeleid, strengere eisen bij persoonsgegevens, jaarlijkse rapportage aan CIO Rijk, analyses minstens elke 3 jaar actualiseren (bron: Kamerstuk 26643-963). Staatsgeheime informatie mag niet in de publieke cloud. Voor gemeenten is het beleid alleen adviserend.",
-  "seal_voorstel": "3",
+  "seal_voorstel": "4",
   "seal_redenering": "SEAL-niveau is een eigen voorstel (afgeleid): Vitaal, bevolkingsbreed BSN.",
   "dpia_verplicht": "Ja",
   "bewaartermijn": "onbeperkt",
@@ -822,7 +1072,17 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0040940",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn",
+   "geboortedatum",
+   "naam"
+  ],
+  "regels_van_toepassing": [
+   "bsn-geboorte-naam"
+  ],
+  "seal_verhoging_reden": "Verhoogd van SEAL-3 naar SEAL-4: de kolommen bevatten een kritieke combinatie bij lek (regel bsn-geboorte-naam: Aanvragen van krediet, abonnementen of toeslagen op naam van de burger; schulden en fraudesignalering bij het slachtoffer.). Een kwaadwillende kan hiermee schade bij de burger aanrichten, daarom minimaal SEAL-4."
  },
  {
   "datasoort": "Basisregistratie Inkomen (BRI)",
@@ -847,7 +1107,13 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0002320",
   "status": "afgeleid",
-  "opmerkingen": "Rekenkamer: informatiebeveiliging rijksregisters onvoldoende (2 dec 2026): https://www.binnenlandsbestuur.nl/digitaal/rijk-zware-onvoldoende-rekenkamer-informatiebeveiliging"
+  "opmerkingen": "Rekenkamer: informatiebeveiliging rijksregisters onvoldoende (2 dec 2026): https://www.binnenlandsbestuur.nl/digitaal/rijk-zware-onvoldoende-rekenkamer-informatiebeveiliging",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Basisregistratie Ondergrond (BRO)",
@@ -872,7 +1138,11 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/",
   "status": "afgeleid",
-  "opmerkingen": "Wetlink algemeen; BWBR-id niet geverifieerd. | "
+  "opmerkingen": "Wetlink algemeen; BWBR-id niet geverifieerd. | ",
+  "seal_oud": "0",
+  "koppelsleutels": [],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "UBO-register (KvK)",
@@ -889,15 +1159,25 @@
   "bio_bbn": "BBN2",
   "rubricering_vir_bi": "geen",
   "cloud_beleid": "Rijksbreed cloudbeleid 2022: publieke cloud toegestaan maar niet verplicht; vooraf risicoafweging incl. DPIA en DTIA, exitstrategie in contract, departementaal cloudbeleid, strengere eisen bij persoonsgegevens, jaarlijkse rapportage aan CIO Rijk, analyses minstens elke 3 jaar actualiseren (bron: Kamerstuk 26643-963). Staatsgeheime informatie mag niet in de publieke cloud. Voor gemeenten is het beleid alleen adviserend.",
-  "seal_voorstel": "2",
+  "seal_voorstel": "4",
   "seal_redenering": "SEAL-niveau is een eigen voorstel (afgeleid): Gevoelige persoonsgegevens; niet meer publiek.",
   "dpia_verplicht": "Ja",
   "bewaartermijn": "controleren",
   "jurisprudentie_handhaving": "HvJ-EU 22 november 2022, gevoegde zaken C-37/20 en C-601/20: openbare toegang tot UBO-registers in strijd met artikelen 7 en 8 Handvest",
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0021777 ; https://curia.europa.eu/",
-  "status": "gemengd",
-  "opmerkingen": "HvJ-uitspraak datum/zaaknummers uit brief; niet opnieuw gecontroleerd. | "
+  "status": "afgeleid",
+  "opmerkingen": "HvJ-uitspraak datum/zaaknummers uit brief; niet opnieuw gecontroleerd. | ",
+  "seal_oud": "2",
+  "koppelsleutels": [
+   "bsn",
+   "geboortedatum",
+   "naam"
+  ],
+  "regels_van_toepassing": [
+   "bsn-geboorte-naam"
+  ],
+  "seal_verhoging_reden": "Verhoogd van SEAL-2 naar SEAL-4: de kolommen bevatten een kritieke combinatie bij lek (regel bsn-geboorte-naam: Aanvragen van krediet, abonnementen of toeslagen op naam van de burger; schulden en fraudesignalering bij het slachtoffer.). Een kwaadwillende kan hiermee schade bij de burger aanrichten, daarom minimaal SEAL-4."
  },
  {
   "datasoort": "CBS microdata (CBS Microdata Services)",
@@ -914,7 +1194,7 @@
   "bio_bbn": "BBN2/BBN3",
   "rubricering_vir_bi": "geen",
   "cloud_beleid": "Rijksbreed cloudbeleid 2022: publieke cloud toegestaan maar niet verplicht; vooraf risicoafweging incl. DPIA en DTIA, exitstrategie in contract, departementaal cloudbeleid, strengere eisen bij persoonsgegevens, jaarlijkse rapportage aan CIO Rijk, analyses minstens elke 3 jaar actualiseren (bron: Kamerstuk 26643-963). Staatsgeheime informatie mag niet in de publieke cloud. Voor gemeenten is het beleid alleen adviserend.",
-  "seal_voorstel": "3",
+  "seal_voorstel": "4",
   "seal_redenering": "SEAL-niveau is een eigen voorstel (afgeleid): Herleidbaar bij lek; veilige omgeving CBS.",
   "dpia_verplicht": "Ja",
   "bewaartermijn": "CBS archiefregels (controleren)",
@@ -922,7 +1202,15 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0015926",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn"
+  ],
+  "regels_van_toepassing": [
+   "gezondheid-bsn"
+  ],
+  "seal_verhoging_reden": "Verhoogd van SEAL-3 naar SEAL-4: de kolommen bevatten een kritieke combinatie bij lek (regel gezondheid-bsn: Koppeling van zorgdossiers aan de identiteit maakt misbruik en verkeerde zorgverlening mogelijk.). Een kwaadwillende kan hiermee schade bij de burger aanrichten, daarom minimaal SEAL-4."
  },
  {
   "datasoort": "WODC onderzoeksdata",
@@ -947,7 +1235,11 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0040940",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "1",
+  "koppelsleutels": [],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "P-Direkt personeelsdossier Rijksoverheid",
@@ -972,7 +1264,14 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0040940",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn",
+   "naam"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "DigiD authenticatiegegevens (Logius)",
@@ -997,7 +1296,13 @@
   "aanbesteding_voorbeeld": "Nieuwe aanbesteding DigiD-platform via Aanbestedingswet op defensie- en veiligheidsgebied (besluit 4 jun 2026; geen contractwaarde genoemd)",
   "bron_urls": "https://www.rijksoverheid.nl/actueel/nieuws/2026/06/04/nieuwe-aanbesteding-platform-digid-via-aanbestedingswet-defensie ; https://www.accountant.nl/nieuws/2026/5/staatssecretaris-verbiedt-overname-bedrijf-achter-digid/ ; https://zoek.officielebekendmakingen.nl/kst-26643-963.pdf",
   "status": "gemengd",
-  "opmerkingen": "Toetsingsgrondslag BTI: hoofdstuk 14a Telecommunicatiewet (via link in artikel); 'Wet Vifo' niet bevestigd. | "
+  "opmerkingen": "Toetsingsgrondslag BTI: hoofdstuk 14a Telecommunicatiewet (via link in artikel); 'Wet Vifo' niet bevestigd. | ",
+  "seal_oud": "4",
+  "koppelsleutels": [
+   "bsn"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "eHerkenning / Mijn Overheid Berichtenbox",
@@ -1022,7 +1327,13 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0040940",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "bsn"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Rijks-e-mail en Microsoft 365 (SLM Rijk)",
@@ -1047,7 +1358,14 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://zoek.officielebekendmakingen.nl/kst-26643-963.pdf ; https://www.accountant.nl/nieuws/2025/1/rekenkamer-rijk-is-ondoordacht-in-de-cloud-gaan-werken/",
   "status": "gemengd",
-  "opmerkingen": "Aanvullend zoeken: rijksoverheid.nl SLM Rijk DPIA-rapporten. | "
+  "opmerkingen": "Aanvullend zoeken: rijksoverheid.nl SLM Rijk DPIA-rapporten. | ",
+  "seal_oud": "2",
+  "koppelsleutels": [
+   "email",
+   "naam"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Ministerraadstukken en geheimhouding",
@@ -1072,7 +1390,11 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/",
   "status": "afgeleid",
-  "opmerkingen": "Geheimhoudingsartikel uit de brief; niet geverifieerd. | "
+  "opmerkingen": "Geheimhoudingsartikel uit de brief; niet geverifieerd. | ",
+  "seal_oud": "3",
+  "koppelsleutels": [],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Kamerstukken",
@@ -1097,7 +1419,11 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "0",
+  "koppelsleutels": [],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Woo-dossiers (verzoeken en besluiten)",
@@ -1122,7 +1448,13 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0045754",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "1",
+  "koppelsleutels": [
+   "naam"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Nationaal Archief / overgedragen archieven",
@@ -1147,7 +1479,11 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0007376",
   "status": "afgeleid",
-  "opmerkingen": "Opvolger Archiefwet 2021: status controleren. | "
+  "opmerkingen": "Opvolger Archiefwet 2021: status controleren. | ",
+  "seal_oud": "2",
+  "koppelsleutels": [],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Aanbestedingsdossiers",
@@ -1172,7 +1508,11 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "1",
+  "koppelsleutels": [],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Subsidies RVO en landbouwgegevens",
@@ -1197,7 +1537,13 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0040940",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "2",
+  "koppelsleutels": [
+   "iban"
+  ],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "EZK exportcontrole en dual-use",
@@ -1222,7 +1568,11 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "3",
+  "koppelsleutels": [],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Vitale infrastructuur Rijkswaterstaat (sluizen, waterkeringen, SCADA)",
@@ -1247,7 +1597,11 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0025458 ; https://zoek.officielebekendmakingen.nl/kst-26643-963.pdf",
   "status": "afgeleid",
-  "opmerkingen": "Status Cyberbeveiligingswet (NIS2) per 9 dec 2026 niet gecontroleerd. | "
+  "opmerkingen": "Status Cyberbeveiligingswet (NIS2) per 9 dec 2026 niet gecontroleerd. | ",
+  "seal_oud": "4",
+  "koppelsleutels": [],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "NCC / crisisdata",
@@ -1272,7 +1626,11 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0013409 ; https://zoek.officielebekendmakingen.nl/kst-26643-963.pdf",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "4",
+  "koppelsleutels": [],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "BZ diplomatieke berichten",
@@ -1297,7 +1655,11 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0039896 ; https://zoek.officielebekendmakingen.nl/kst-26643-963.pdf",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "4",
+  "koppelsleutels": [],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  },
  {
   "datasoort": "Consulaire gegevens en paspoorten buitenland",
@@ -1314,7 +1676,7 @@
   "bio_bbn": "BBN3",
   "rubricering_vir_bi": "geen",
   "cloud_beleid": "Rijksbreed cloudbeleid 2022: publieke cloud toegestaan maar niet verplicht; vooraf risicoafweging incl. DPIA en DTIA, exitstrategie in contract, departementaal cloudbeleid, strengere eisen bij persoonsgegevens, jaarlijkse rapportage aan CIO Rijk, analyses minstens elke 3 jaar actualiseren (bron: Kamerstuk 26643-963). Staatsgeheime informatie mag niet in de publieke cloud. Voor gemeenten is het beleid alleen adviserend.",
-  "seal_voorstel": "3",
+  "seal_voorstel": "4",
   "seal_redenering": "SEAL-niveau is een eigen voorstel (afgeleid): Biometrie.",
   "dpia_verplicht": "Ja",
   "bewaartermijn": "controleren",
@@ -1322,7 +1684,18 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://wetten.overheid.nl/BWBR0005126",
   "status": "afgeleid",
-  "opmerkingen": ""
+  "opmerkingen": "",
+  "seal_oud": "3",
+  "koppelsleutels": [
+   "adres",
+   "bsn",
+   "idDoc",
+   "naam"
+  ],
+  "regels_van_toepassing": [
+   "biometrie-naam"
+  ],
+  "seal_verhoging_reden": "Verhoogd van SEAL-3 naar SEAL-4: de kolommen bevatten een kritieke combinatie bij lek (regel biometrie-naam: Biometrie kan niet worden vervangen; permanente impersonatie en deepfake-risico.). Een kwaadwillende kan hiermee schade bij de burger aanrichten, daarom minimaal SEAL-4."
  },
  {
   "datasoort": "Gerubriceerde Rijksinformatie (algemeen VIR-BI)",
@@ -1347,6 +1720,10 @@
   "aanbesteding_voorbeeld": "",
   "bron_urls": "https://zoek.officielebekendmakingen.nl/kst-26643-963.pdf",
   "status": "gemengd",
-  "opmerkingen": "VIR-BI 2013 zelf niet gedownload; cloudverbod uit Kamerstuk. | "
+  "opmerkingen": "VIR-BI 2013 zelf niet gedownload; cloudverbod uit Kamerstuk. | ",
+  "seal_oud": "4",
+  "koppelsleutels": [],
+  "regels_van_toepassing": [],
+  "seal_verhoging_reden": ""
  }
 ]

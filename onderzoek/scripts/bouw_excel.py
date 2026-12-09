@@ -45,7 +45,9 @@ cat_cols = [
     ("B", "B", 8), ("I", "I", 8), ("V", "V", 9), ("biv_toelichting", "BIV-toelichting", 40),
     ("bio_bbn", "BIO2 BBN", 10), ("rubricering_vir_bi", "Rubricering (VIRBI)", 14),
     ("cloud_beleid", "Cloudbeleid", 40), ("seal_voorstel", "SEAL-voorstel", 9),
-    ("seal_redenering", "SEAL-redenering", 45), ("dpia_verplicht", "DPIA verplicht?", 22),
+    ("seal_redenering", "SEAL-redenering", 45),
+    ("seal_oud", "SEAL oud (v1)", 9), ("seal_verhoging_reden", "Reden verhoging (assume breach)", 50),
+    ("koppelsleutels", "Koppelsleutels", 22), ("dpia_verplicht", "DPIA verplicht?", 22),
     ("bewaartermijn", "Bewaartermijn", 22), ("jurisprudentie_handhaving", "Jurisprudentie / handhaving", 40),
     ("aanbesteding_voorbeeld", "Aanbestedingsvoorbeeld", 30), ("status", "Status (gevonden/afgeleid)", 12),
     ("bron_urls", "Bron-URL's", 45), ("opmerkingen", "Opmerkingen", 40),
@@ -64,6 +66,7 @@ cat.sort(key=lambda r: ({"Gemeente": 0, "Beide": 1, "Rijk": 2}.get(r.get("domein
 for i, r in enumerate(cat, 1):
     r["nr"] = i
     r["seal_voorstel"] = str(r.get("seal_voorstel", "")).replace("SEAL-", "")
+    if isinstance(r.get("koppelsleutels"), list): r["koppelsleutels"] = ", ".join(r["koppelsleutels"])
 ws = sheet("Catalogus datasoorten", cat_cols, cat)
 letters = {c[0]: get_column_letter(i) for i, c in enumerate(cat_cols, 1)}
 n = len(cat) + 1

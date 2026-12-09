@@ -1,0 +1,3 @@
+Wij willen elke woensdag om 9:30 een cursus laten geven aan 25 medewerkers.
+Van de deelnemers verwerken we de naam, het e-mailadres en het BSN.
+Er worden ook cijfers en beoordelingen bewaard. Café € 100 – test.

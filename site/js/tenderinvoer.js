@@ -1,214 +1,35 @@
+// GEGENEREERD door tools/maak_tenderinvoer.py uit contracten/regels/invoer-per-tendersoort.yaml. Niet met de hand wijzigen.
 (function (root) {
   var CS = root.CS = root.CS || {};
-  // VOORLOPIG. Concept, opgesteld met behulp van AI. Vragen om gegevens te beschrijven zonder database.
+  // Concept, opgesteld met behulp van AI, nog niet getoetst door een inkoopdeskundige. Geen juridisch advies.
   // Het veld bepaalt niets over het niveau: het zegt alleen welke gegevens er zijn. De vaste regels beslissen daarna.
-  // veld = { id, label, type: 'tekst'|'getal'|'keuze'|'janee', opties?, alsId?, gegevens?: [{ naam, veldgroep | soort }] }
-  function t(id, label, gegevens, alsId) { return { id: id, label: label, type: 'tekst', gegevens: gegevens || [], alsId: alsId }; }
-  function n(id, label, gegevens) { return { id: id, label: label, type: 'getal', gegevens: gegevens || [] }; }
-  function k(id, label, opties) { return { id: id, label: label, type: 'keuze', opties: opties, gegevens: [] }; }
-  function j(id, label, gegevens, alsId) { return { id: id, label: label, type: 'janee', gegevens: gegevens || [], alsId: alsId }; }
-  function o(naam) { return { naam: naam, soort: 'openbaar' }; }
-  function g(veldgroep) { return { veldgroep: veldgroep }; }
-
-  var PG = 'pg';
-  var ti = CS.tenderinvoer = {
-    status: 'voorlopig',
-    algemeen: [
-      t('wat', 'Wat wilt u inkopen of laten doen?', [o('Omschrijving van de dienst')]),
-      k('vaak', 'Hoe vaak?', ['Eenmalig', 'Elke dag', 'Elke week', 'Elke maand', 'Elk jaar']),
-      t('wanneer', 'Wanneer (dag en tijd)?', [o('Planning en tijden')]),
-      n('mensen', 'Voor hoeveel mensen?', [o('Aantal deelnemers')]),
-      j(PG, 'Verwerkt de leverancier gegevens van personen?'),
-      j('pg-naam', 'Naam', [g('naam')], PG),
-      j('pg-contact', 'Contactgegevens (adres, telefoon, e-mail)', [g('adres'), g('telefoon'), g('email')], PG),
-      j('pg-bsn', 'BSN', [g('bsn')], PG),
-      j('pg-financieel', 'Financiele gegevens (bankrekening, inkomen)', [g('iban'), g('inkomen')], PG),
-      j('pg-gezondheid', 'Gezondheid', [g('gezondheid')], PG),
-      j('pg-anders', 'Andere gegevens van personen', [{ naam: 'Overige gegevens van personen', soort: 'persoonsgegevens' }], PG)
-    ],
-    perGroep: {
-      'ICT': [
-        j('ict-inloggen', 'Medewerkers loggen in bij de leverancier', [g('authenticatie')]),
-        j('ict-burgers', 'Burgers of bedrijven gebruiken het systeem', [o('Gebruik door burgers of bedrijven')]),
-        j('ict-geboorte', 'Geboortedatum wordt vastgelegd', [g('geboortedatum')], PG),
-        n('ict-gebruikers', 'Aantal gebruikers van het systeem', [o('Gebruikersaantallen')]),
-        j('ict-koppeling', 'Koppeling met andere systemen', [o('Koppelingen met andere systemen')])
-      ],
-      'Sociaal domein en zorg': [
-        j('soc-dossier', 'Er is een dossier per cliënt', [{ naam: 'Cliëntdossier', soort: 'persoonsgegevens' }]),
-        j('soc-geboorte', 'Geboortedatum wordt vastgelegd', [g('geboortedatum')], PG),
-        j('soc-minderjarig', 'Het gaat (ook) om kinderen', [{ naam: 'Gegevens van minderjarigen', soort: 'bijzonder' }]),
-        j('soc-werkgever', 'Werkgever of inkomensbron wordt vastgelegd', [g('werkgever')], PG),
-        j('soc-familie', 'Gezinssituatie wordt vastgelegd', [g('familie')], PG),
-        j('soc-strafrecht', 'Strafrechtelijke gegevens komen voor', [g('strafrecht')], PG)
-      ],
-      'Fysiek domein en bouw': [
-        t('fys-plaats', 'Waar vindt het werk plaats?', [o('Plaats van het werk')]),
-        n('fys-bedrag', 'Geschatte waarde in euro', [o('Geschatte waarde')]),
-        j('fys-tekeningen', 'Er zijn tekeningen of plannen', [o('Tekeningen en plannen')]),
-        j('fys-kenteken', 'Kentekens worden vastgelegd', [{ naam: 'Kentekengegevens', soort: 'persoonsgegevens' }]),
-        j('fys-bewoners', 'Bewoners of eigenaren worden benaderd', [g('adres')], PG)
-      ],
-      'Facilitair': [
-        t('fac-gebouw', 'Voor welk gebouw of welke ruimte?', [o('Gebouw of ruimte')]),
-        j('fac-personeel', 'Personeel van de leverancier komt op locatie', [o('Aanwezigheid van leveranciers op locatie')]),
-        j('fac-pas', 'Er worden toegangspassen of sleutels uitgegeven', [{ naam: 'Toegangspassen en sleutels', soort: 'persoonsgegevens' }]),
-        j('fac-foto', 'Er worden foto\'s of beelden gemaakt', [g('biometrie')]),
-        j('fac-bezoekers', 'Bezoekers worden geregistreerd', [{ naam: 'Bezoekersregistratie', soort: 'persoonsgegevens' }])
-      ],
-      'Inhuur en advies': [
-        t('inh-functie', 'Welke functie of welk advies?', [o('Functie of adviesonderwerp')]),
-        n('inh-uren', 'Aantal uren per week', [o('Omvang in uren')]),
-        j('inh-systemen', 'Toegang tot systemen van de organisatie', [g('authenticatie')]),
-        j('inh-cv', 'Cv\'s of beoordelingen van kandidaten', [g('werkgever')]),
-        j('inh-vertrouwelijk', 'Vertrouwelijke stukken', [{ naam: 'Vertrouwelijke stukken', soort: 'wettelijk' }])
-      ],
-      'Veiligheid en handhaving': [
-        j('vei-beeld', 'Camerabeelden of foto\'s van personen', [g('biometrie')]),
-        j('vei-kenteken', 'Kentekens worden gelezen', [{ naam: 'Kentekengegevens', soort: 'persoonsgegevens' }]),
-        j('vei-strafrecht', 'Strafrechtelijke gegevens komen voor', [g('strafrecht')], PG),
-        j('vei-melding', 'Meldingen of verslagen van incidenten', [{ naam: 'Incidentmeldingen', soort: 'persoonsgegevens' }]),
-        j('vei-bewaren', 'Beelden of stukken moeten bewaard blijven', [o('Bewaarde stukken')])
-      ],
-      'Rijk-specifiek': [
-        j('rijk-geheim', 'Stukken zijn gerubriceerd', [{ naam: 'Gerubriceerde stukken', soort: 'staatsgeheim' }]),
-        j('rijk-wet', 'Gegevens die de wet noemt', [{ naam: 'Wettelijk geregelde gegevens', soort: 'wettelijk' }]),
-        j('rijk-burgers', 'Gegevens van burgers', [{ naam: 'Gegevens van burgers', soort: 'persoonsgegevens' }]),
-        j('rijk-ambtenaren', 'Gegevens van ambtenaren', [g('werkgever')], PG)
-      ],
-      'Provincie en waterschap': [
-        j('prov-gebied', 'Gegevens over een gebied of object', [o('Gebied of object')]),
-        j('prov-eigenaren', 'Eigenaren of grondgebruikers', [g('adres')], PG),
-        j('prov-belasting', 'Aanslagen of heffingen', [g('iban')], PG),
-        j('prov-sturing', 'Besturing van installaties op afstand', [{ naam: 'Besturingsgegevens', soort: 'wettelijk' }]),
-        n('prov-aantal', 'Aantal objecten', [o('Aantal objecten')])
-      ]
-    },
-    perTender: {
-      'fac-inrichting': [
-        t('inr-ruimte', 'Welke ruimte of ruimtes?', [o('Ruimte en inrichting')]),
-        n('inr-opp', 'Oppervlakte in m2', [o('Oppervlakte')]),
-        j('inr-reservering', 'Wie de ruimte huurt of reserveert wordt vastgelegd', [{ naam: 'Reserveringen op naam', soort: 'persoonsgegevens' }])
-      ],
-      'fac-schoonmaak': [
-        t('sch-gebouw', 'Welke gebouwen?', [o('Gebouwen en ruimtes')]),
-        j('sch-sleutel', 'De leverancier krijgt sleutels of toegang buiten kantoortijd', [o('Toegang buiten kantoortijd')]),
-        n('sch-opp', 'Oppervlakte in m2', [o('Oppervlakte')])
-      ],
-      'fac-catering': [
-        j('cat-allergie', 'Allergieën of dieetwensen van personen', [g('gezondheid')]),
-        j('cat-bestelling', 'Bestellingen op naam', [g('naam')], PG),
-        n('cat-porties', 'Aantal maaltijden per dag', [o('Aantal maaltijden')])
-      ],
-      'fac-beveiliging': [
-        j('bev-pas', 'Passen of foto\'s van medewerkers', [g('biometrie')]),
-        j('bev-bezoekers', 'Bezoekerslijst met namen', [g('naam')], PG),
-        t('bev-tijden', 'Op welke tijden is bewaking nodig?', [o('Bewakingstijden')])
-      ],
-      'fac-print': [
-        j('prt-scans', 'Gescande post of documenten', [o('Gescande documenten')]),
-        j('prt-post', 'Post met persoonlijke inhoud', [{ naam: 'Persoonlijke post', soort: 'persoonsgegevens' }]),
-        n('prt-pagina', 'Aantal pagina\'s per maand', [o('Aantal pagina\'s')])
-      ],
-      'fac-wagenpark': [
-        j('wag-kenteken', 'Kentekens en bestuurders', [{ naam: 'Kentekens en bestuurders', soort: 'persoonsgegevens' }]),
-        j('wag-rit', 'Ritgegevens met plaats en tijd', [g('locatie')]),
-        n('wag-aantal', 'Aantal voertuigen', [o('Aantal voertuigen')])
-      ],
-      'fac-reizen': [
-        j('rei-paspoort', 'Paspoortnummers van reizigers', [g('idDoc')]),
-        j('rei-geboorte', 'Geboortedatum van reizigers', [g('geboortedatum')]),
-        t('rei-bestemming', 'Naar welke bestemming?', [o('Bestemming')])
-      ],
-      'fac-opleiding': [
-        j('opl-cursisten', 'Cursisten staan op naam', [g('naam')], PG),
-        j('opl-resultaat', 'Resultaten per cursist', [{ naam: 'Cursusresultaten', soort: 'persoonsgegevens' }]),
-        t('opl-onderwerp', 'Welk onderwerp?', [o('Onderwerp van de opleiding')])
-      ],
-      'ict-saas': [
-        j('saas-inlog', 'Medewerkers loggen in', [g('authenticatie')]),
-        n('saas-gebruikers', 'Aantal gebruikers', [o('Aantal gebruikers')]),
-        j('saas-dossiers', 'Er worden dossiers of documenten opgeslagen', [o('Documenten en dossiers')])
-      ],
-      'ict-m365': [
-        j('m365-mail', 'E-mail en agenda\'s', [g('email')]),
-        n('m365-licenties', 'Aantal licenties', [o('Aantal licenties')]),
-        j('m365-bestanden', 'Bestanden op een gedeelde schijf', [o('Gedeelde bestanden')])
-      ],
-      'ict-web': [
-        j('web-formulier', 'Formulieren met gegevens van bezoekers', [g('email')]),
-        j('web-inlog', 'Inloggen met DigiD of een account', [g('authenticatie')]),
-        t('web-onderwerp', 'Waar gaat de website over?', [o('Onderwerp van de website')])
-      ],
-      'ict-werkplek': [
-        n('wp-aantal', 'Aantal werkplekken', [o('Aantal werkplekken')]),
-        j('wp-inlog', 'Medewerkers loggen in', [g('authenticatie')]),
-        j('wp-thuis', 'Thuiswerken', [o('Thuiswerken')])
-      ],
-      'soc-wmo': [
-        j('wmo-inwoners', 'Aanvragen van inwoners', [g('naam')]),
-        j('wmo-bsn', 'BSN van inwoners', [g('bsn')]),
-        j('wmo-gezondheid', 'Gezondheid of beperking', [g('gezondheid')])
-      ],
-      'soc-jeugd': [
-        j('jeu-kind', 'Gegevens van kinderen', [{ naam: 'Gegevens van minderjarigen', soort: 'bijzonder' }]),
-        j('jeu-bsn', 'BSN van kind of ouder', [g('bsn')]),
-        j('jeu-gezondheid', 'Gezondheid of zorgvraag', [g('gezondheid')])
-      ],
-      'fys-vastgoed': [
-        t('vas-pand', 'Welk pand?', [o('Pand')]),
-        j('vas-huurders', 'Huurders staan op naam', [g('naam')], PG),
-        n('vas-opp', 'Oppervlakte in m2', [o('Oppervlakte')])
-      ],
-      'fys-parkeren': [
-        j('par-kenteken', 'Kentekens', [{ naam: 'Kentekengegevens', soort: 'persoonsgegevens' }]),
-        j('par-vergunning', 'Vergunninghouders met adres', [g('adres')]),
-        j('par-betaling', 'Betalingen met bankrekening', [g('iban')])
-      ],
-      'vei-camera': [
-        j('cam-beeld', 'Beelden van personen', [g('biometrie')]),
-        j('cam-plaats', 'Plaats en tijd van de beelden', [g('locatie')]),
-        n('cam-aantal', 'Aantal camera\'s', [o('Aantal camera\'s')])
-      ],
-      'vei-evenementen': [
-        t('eve-evenement', 'Welk evenement?', [o('Evenement')]),
-        j('eve-aanvrager', 'Aanvrager staat op naam', [g('naam')]),
-        n('eve-bezoekers', 'Verwacht aantal bezoekers', [o('Aantal bezoekers')])
-      ],
-      'inh-interim': [
-        j('int-cv', 'Cv\'s en gesprekken', [g('werkgever')]),
-        j('int-systemen', 'Toegang tot systemen', [g('authenticatie')]),
-        n('int-uren', 'Aantal uren per week', [o('Omvang in uren')])
-      ]
-    }
-  };
-
-  // Een veld met gegevens van personen verschijnt pas als bij "gegevens van personen" ja is gekozen.
-  function persoonlijk(gg) {
-    return gg.veldgroep ? gg.veldgroep !== 'authenticatie' : (gg.soort === 'persoonsgegevens' || gg.soort === 'bijzonder');
-  }
-  function sluit(v) { if (!v.alsId && v.id !== PG && (v.gegevens || []).some(persoonlijk)) v.alsId = PG; }
-  ti.algemeen.forEach(sluit);
-  Object.keys(ti.perGroep).forEach(function (x) { ti.perGroep[x].forEach(sluit); });
-  Object.keys(ti.perTender).forEach(function (x) { ti.perTender[x].forEach(sluit); });
+  // veld = { id, label, type: tekst|getal|keuze|janee, voedt, waarde?, opties?, standaard?, min?, uitleg?, gegevens: [{ veldgroep | soort }] }
+  var P = [{"id":"omschrijving","label":"Wat wordt ingekocht? Een korte omschrijving of plak tekst uit een Word, PDF of mail.","type":"tekst","voedt":null,"gegevens":[]},{"id":"omvang","label":"Wat koopt u in?","type":"keuze","voedt":"scope.omvang","opties":["saas","hosting","beheer","advies","standaardsoftware"],"standaard":"saas","uitleg":"saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware = u draait het zelf","gegevens":[]},{"id":"applicaties","label":"Op hoeveel systemen of applicaties gaat dit contract van toepassing zijn?","type":"getal","voedt":"scope.schaal.applicaties","min":1,"gegevens":[]},{"id":"persoonsgegevens","label":"Verwerkt de leverancier gegevens van personen (naam, adres, e-mail)?","type":"janee","voedt":"scope.datasoorten","waarde":"persoonsgegevens","gegevens":[{"soort":"persoonsgegevens"}]},{"id":"authenticatie","label":"Loggen medewerkers of burgers in bij de leverancier?","type":"janee","voedt":"scope.veldgroepen","waarde":"authenticatie","gegevens":[{"veldgroep":"authenticatie"}]},{"id":"nis2","label":"Valt uw organisatie onder de NIS2 (Cyberbeveiligingswet)?","type":"janee","voedt":"scope.voorwaarden.nis2","uitleg":"Niet zeker? Antwoord \"weet ik niet\": de eis blijft staan met een open vraag.","gegevens":[]},{"id":"locatie-opslag","label":"Slaat de leverancier gegevens van u op (opslag of back-up)?","type":"janee","voedt":"scope.omvang","waarde":"hosting","gegevens":[]},{"id":"toegang","label":"Krijgt de tester toegang tot productiegegevens?","type":"janee","voedt":"scope.omvang","waarde":"beheer","gegevens":[]},{"id":"ai-hoogrisico","label":"Neemt de toepassing beslissingen over personen (bijv. toekenning, controle)?","type":"janee","voedt":"scope.voorwaarden.hoog-risico-ai","gegevens":[]},{"id":"standaardsoftware","label":"Draait de organisatie de software zelf (alleen licenties)?","type":"janee","voedt":"scope.omvang","waarde":"standaardsoftware","gegevens":[]},{"id":"toegang","label":"Krijgt de beheerder toegang tot gegevens in productie?","type":"janee","voedt":"scope.omvang","waarde":"beheer","gegevens":[]},{"id":"bijzonder","label":"Gaat het om gezondheid, strafrecht, biometrie of een kopie van een identiteitsbewijs?","type":"janee","voedt":"scope.datasoorten","waarde":"bijzonder","gegevens":[{"soort":"bijzonder"}]},{"id":"bsn","label":"Wordt het BSN verwerkt?","type":"janee","voedt":"scope.veldgroepen","waarde":"bsn","gegevens":[{"veldgroep":"bsn"}]},{"id":"kinderen","label":"Gaat het (ook) om kinderen?","type":"janee","voedt":"scope.veldgroepen","waarde":"kinderen","gegevens":[{"veldgroep":"kinderen"}]},{"id":"omvang","label":"Wat koopt u in?","type":"keuze","voedt":"scope.omvang","opties":["saas","hosting","beheer","advies","standaardsoftware"],"standaard":"advies","uitleg":"saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware = u draait het zelf","gegevens":[]},{"id":"adres","label":"Worden adressen van bewoners of eigenaren gebruikt?","type":"janee","voedt":"scope.veldgroepen","waarde":"adres","gegevens":[{"veldgroep":"adres"}]},{"id":"adres2","label":"Worden aanvragers met adres vastgelegd?","type":"janee","voedt":"scope.veldgroepen","waarde":"adres","gegevens":[{"veldgroep":"adres"}]},{"id":"kenteken","label":"Worden kentekens vastgelegd?","type":"janee","voedt":"scope.veldgroepen","waarde":"locatie","gegevens":[{"veldgroep":"locatie"}]},{"id":"toegang","label":"Krijgt de leverancier toegang tot gebouwen, systemen of gegevens?","type":"janee","voedt":"scope.omvang","waarde":"beheer","gegevens":[]},{"id":"beeld","label":"Worden foto's of camerabeelden van personen gemaakt?","type":"janee","voedt":"scope.veldgroepen","waarde":"biometrie","gegevens":[{"veldgroep":"biometrie"}]},{"id":"toegang","label":"Krijgt de inhuurkracht toegang tot systemen of gegevens van de organisatie?","type":"janee","voedt":"scope.omvang","waarde":"beheer","gegevens":[]},{"id":"vertrouwelijk","label":"Gaat het om stukken over personen of lopende procedures?","type":"janee","voedt":"scope.datasoorten","waarde":"persoonsgegevens","gegevens":[{"soort":"persoonsgegevens"}]},{"id":"iban","label":"Worden bankrekeningnummers en salarisgegevens verwerkt?","type":"janee","voedt":"scope.veldgroepen","waarde":"iban","gegevens":[{"veldgroep":"iban"}]},{"id":"locatie","label":"Worden locaties of kentekens van personen vastgelegd?","type":"janee","voedt":"scope.veldgroepen","waarde":"locatie","gegevens":[{"veldgroep":"locatie"}]},{"id":"beeld","label":"Worden camerabeelden van personen opgeslagen?","type":"janee","voedt":"scope.veldgroepen","waarde":"biometrie","gegevens":[{"veldgroep":"biometrie"}]},{"id":"gerubriceerd","label":"Zijn de stukken gerubriceerd (Departementaal Vertrouwelijk of hoger)?","type":"janee","voedt":"scope.opmerking","uitleg":"Geen selectieveld: leidt tot melding \"buiten dit hulpmiddel, volg het Rijksbeleid\"","gegevens":[]},{"id":"omvang","label":"Wat koopt u in?","type":"keuze","voedt":"scope.omvang","opties":["saas","hosting","beheer","advies","standaardsoftware"],"standaard":"beheer","uitleg":"saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware = u draait het zelf","gegevens":[]}];
+  var ti = CS.tenderinvoer = { status: "voorlopig", bron: "invoer-per-tendersoort.yaml", versie: 1 };
+  ti.algemeen = [P[0],P[3]];
+  ti.perGroep = {"ICT":[P[1],P[2]],"Sociaal domein en zorg":[P[1],P[11],P[12],P[13]],"Fysiek domein en bouw":[P[14],P[15]],"Facilitair":[P[14],P[18]],"Inhuur en advies":[P[14],P[20]],"Veiligheid en handhaving":[P[1],P[2],P[11],P[23]],"Rijk-specifiek":[P[1],P[2],P[11],P[12],P[5]],"Provincie en waterschap":[P[26],P[2]]};
+  ti.perTender = {"ict-saas":[P[4],P[5]],"ict-iaas":[P[4],P[5],P[6]],"ict-m365":[P[4],P[5]],"ict-zaak":[P[4],P[5]],"ict-dms":[P[4],P[5]],"ict-burgerzaken":[P[4],P[5]],"ict-bi":[P[4],P[5]],"ict-iam":[P[4],P[5]],"ict-soc":[P[4],P[5]],"ict-pentest":[P[4],P[5],P[7]],"ict-integratie":[P[4],P[5]],"ict-ai":[P[4],P[5],P[8]],"ict-werkplek":[P[4],P[5],P[9]],"ict-contact":[P[4],P[5]],"ict-maatwerk":[P[4],P[5]],"ict-beheer":[P[4],P[5],P[10]],"ict-datacenter":[P[4],P[5],P[6]],"ict-netwerk":[P[4],P[5]],"ict-iot":[P[4],P[5]],"ict-tenderplatform":[P[4],P[5]],"fys-vergunningen":[P[16]],"fys-parkeren":[P[17]],"fac-beveiliging":[P[19]],"inh-juridisch":[P[21]],"inh-salaris":[P[22],P[12]],"vei-camera":[P[24]],"rijk-gerubriceerd":[P[25]],"prov-subsidies":[P[5]],"prov-omgeving":[P[5]],"ws-keringen":[P[5]],"ws-zuivering":[P[5]],"ws-scada":[P[5]],"ws-belasting":[P[5]],"ws-peilbeheer":[P[5]]};
+  var GROEP = {"ict-saas":"ICT","ict-iaas":"ICT","ict-m365":"ICT","ict-zaak":"ICT","ict-dms":"ICT","ict-burgerzaken":"ICT","ict-bi":"ICT","ict-iam":"ICT","ict-soc":"ICT","ict-pentest":"ICT","ict-integratie":"ICT","ict-ai":"ICT","ict-werkplek":"ICT","ict-contact":"ICT","ict-web":"ICT","ict-maatwerk":"ICT","ict-beheer":"ICT","ict-datacenter":"ICT","ict-netwerk":"ICT","ict-gis":"ICT","ict-iot":"ICT","ict-tenderplatform":"ICT","soc-wmo":"Sociaal domein en zorg","soc-jeugd":"Sociaal domein en zorg","soc-beschermd":"Sociaal domein en zorg","soc-schuld":"Sociaal domein en zorg","soc-reintegratie":"Sociaal domein en zorg","soc-inburgering":"Sociaal domein en zorg","soc-leerlingenvervoer":"Sociaal domein en zorg","soc-wmo-vervoer":"Sociaal domein en zorg","soc-veilig-thuis":"Sociaal domein en zorg","soc-jgz":"Sociaal domein en zorg","soc-ggd":"Sociaal domein en zorg","soc-hulpmiddelen":"Sociaal domein en zorg","soc-fraude":"Sociaal domein en zorg","soc-clientondersteuning":"Sociaal domein en zorg","soc-kinderopvang":"Sociaal domein en zorg","fys-bouw":"Fysiek domein en bouw","fys-gww":"Fysiek domein en bouw","fys-onderhoud-openbare-ruimte":"Fysiek domein en bouw","fys-afval":"Fysiek domein en bouw","fys-riolering":"Fysiek domein en bouw","fys-energie":"Fysiek domein en bouw","fys-vastgoed":"Fysiek domein en bouw","fys-ontwerp":"Fysiek domein en bouw","fys-verlichting":"Fysiek domein en bouw","fys-groen":"Fysiek domein en bouw","fys-bodemsanering":"Fysiek domein en bouw","fys-verkeer":"Fysiek domein en bouw","fys-vergunningen":"Fysiek domein en bouw","fys-parkeren":"Fysiek domein en bouw","fys-woz":"Fysiek domein en bouw","fac-schoonmaak":"Facilitair","fac-catering":"Facilitair","fac-beveiliging":"Facilitair","fac-inrichting":"Facilitair","fac-print":"Facilitair","fac-wagenpark":"Facilitair","fac-drukwerk":"Facilitair","fac-opleiding":"Facilitair","fac-reizen":"Facilitair","inh-interim":"Inhuur en advies","inh-detachering":"Inhuur en advies","inh-ict":"Inhuur en advies","inh-advies":"Inhuur en advies","inh-juridisch":"Inhuur en advies","inh-accountant":"Inhuur en advies","inh-onderzoek":"Inhuur en advies","inh-salaris":"Inhuur en advies","inh-projectbureau":"Inhuur en advies","vei-camera":"Veiligheid en handhaving","vei-boa":"Veiligheid en handhaving","vei-crisis":"Veiligheid en handhaving","vei-bibob":"Veiligheid en handhaving","vei-persoonsgericht":"Veiligheid en handhaving","vei-anpr":"Veiligheid en handhaving","vei-brandweer":"Veiligheid en handhaving","vei-evenementen":"Veiligheid en handhaving","rijk-pdirekt":"Rijk-specifiek","rijk-reisdocumenten":"Rijk-specifiek","rijk-defensie":"Rijk-specifiek","rijk-gerubriceerd":"Rijk-specifiek","rijk-justitie":"Rijk-specifiek","rijk-belasting":"Rijk-specifiek","rijk-uitkeringen":"Rijk-specifiek","rijk-logius":"Rijk-specifiek","rijk-douane":"Rijk-specifiek","rijk-vreemdelingen":"Rijk-specifiek","rijk-statistiek":"Rijk-specifiek","rijk-subsidies":"Rijk-specifiek","rijk-diplomatie":"Rijk-specifiek","rijk-inlichtingen":"Rijk-specifiek","rijk-rws-ot":"Rijk-specifiek","rijk-kamerstukken":"Rijk-specifiek","rijk-rijksmail":"Rijk-specifiek","rijk-onderwijs":"Rijk-specifiek","prov-ov":"Provincie en waterschap","prov-wegen":"Provincie en waterschap","prov-natuur":"Provincie en waterschap","prov-subsidies":"Provincie en waterschap","prov-omgeving":"Provincie en waterschap","prov-gis":"Provincie en waterschap","ws-keringen":"Provincie en waterschap","ws-zuivering":"Provincie en waterschap","ws-scada":"Provincie en waterschap","ws-belasting":"Provincie en waterschap","ws-peilbeheer":"Provincie en waterschap"};
+  var LICHT = {"ict-web":{"label":"Website, intranet en contentbeheer","reden":"Lichte route: Website, intranet en contentbeheer valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"ict-gis":{"label":"Geo-informatiesysteem en kaartviewers","reden":"Lichte route: Geo-informatiesysteem en kaartviewers valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-bouw":{"label":"Utiliteitsbouw en renovatie (UAV 2012)","reden":"Lichte route: Utiliteitsbouw en renovatie (UAV 2012) valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-gww":{"label":"Grond-, weg- en waterbouw (UAV-GC)","reden":"Lichte route: Grond-, weg- en waterbouw (UAV-GC) valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-onderhoud-openbare-ruimte":{"label":"Beheer en onderhoud openbare ruimte","reden":"Lichte route: Beheer en onderhoud openbare ruimte valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-afval":{"label":"Afvalinzameling en -verwerking","reden":"Lichte route: Afvalinzameling en -verwerking valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-riolering":{"label":"Riolering en watersystemen","reden":"Lichte route: Riolering en watersystemen valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-energie":{"label":"Energietransitie en warmtenetten","reden":"Lichte route: Energietransitie en warmtenetten valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-vastgoed":{"label":"Vastgoedonderhoud en facility services gebouwen","reden":"Lichte route: Vastgoedonderhoud en facility services gebouwen valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-ontwerp":{"label":"Architect, ontwerp en ingenieursdiensten","reden":"Lichte route: Architect, ontwerp en ingenieursdiensten valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-verlichting":{"label":"Openbare verlichting","reden":"Lichte route: Openbare verlichting valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-groen":{"label":"Groenbeheer en bomen","reden":"Lichte route: Groenbeheer en bomen valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-bodemsanering":{"label":"Bodemonderzoek en -sanering","reden":"Lichte route: Bodemonderzoek en -sanering valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fac-schoonmaak":{"label":"Schoonmaak","reden":"Lichte route: Schoonmaak valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fac-catering":{"label":"Catering en bedrijfsrestaurant","reden":"Lichte route: Catering en bedrijfsrestaurant valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fac-inrichting":{"label":"Kantoormeubilair en inrichting","reden":"Lichte route: Kantoormeubilair en inrichting valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fac-wagenpark":{"label":"Wagenpark en mobiliteit","reden":"Lichte route: Wagenpark en mobiliteit valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fac-drukwerk":{"label":"Communicatie, drukwerk en campagnes","reden":"Lichte route: Communicatie, drukwerk en campagnes valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fac-opleiding":{"label":"Opleidingen en trainingen","reden":"Lichte route: Opleidingen en trainingen valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fac-reizen":{"label":"Dienstreizen en evenementen","reden":"Lichte route: Dienstreizen en evenementen valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"inh-interim":{"label":"Interim-professionals en zzp (raamovereenkomst)","reden":"Lichte route: Interim-professionals en zzp (raamovereenkomst) valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"inh-detachering":{"label":"Detachering en uitzendkrachten","reden":"Lichte route: Detachering en uitzendkrachten valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"inh-advies":{"label":"Organisatie- en managementadvies","reden":"Lichte route: Organisatie- en managementadvies valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"inh-onderzoek":{"label":"Onderzoek, evaluatie en beleidsadvies","reden":"Lichte route: Onderzoek, evaluatie en beleidsadvies valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"inh-projectbureau":{"label":"Projectbureau en programmamanagement","reden":"Lichte route: Projectbureau en programmamanagement valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"prov-ov":{"label":"Concessie openbaar vervoer","reden":"Lichte route: Concessie openbaar vervoer valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"prov-wegen":{"label":"Provinciale wegen en kunstwerken","reden":"Lichte route: Provinciale wegen en kunstwerken valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"prov-natuur":{"label":"Natuurbeheer en stikstofmaatregelen","reden":"Lichte route: Natuurbeheer en stikstofmaatregelen valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"prov-gis":{"label":"Geo-informatie en ruimtelijke data provincie","reden":"Lichte route: Geo-informatie en ruimtelijke data provincie valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."}};
 
   var SOORT_PER_GROEP = { biometrie: 'bijzonder', gezondheid: 'bijzonder', inkomen: 'bijzonder', strafrecht: 'bijzonder', bijzonder: 'bijzonder', authenticatie: 'wettelijk' };
-
-  function groepVan(tenderId) {
-    var l = CS.tendersoorten || [];
-    for (var i = 0; i < l.length; i++) if (l[i].id === tenderId) return l[i].groep;
-    return '';
-  }
   function eigen(obj, sleutel) { return Object.prototype.hasOwnProperty.call(obj, sleutel); }
 
   // De velden voor een tendersoort: algemeen, dan de groep, dan de soort.
   ti.velden = function (tenderId) {
-    var grp = groepVan(tenderId);
+    var grp = tenderId && eigen(GROEP, tenderId) ? GROEP[tenderId] : '';
     var uit = ti.algemeen.slice();
     if (grp && eigen(ti.perGroep, grp)) uit = uit.concat(ti.perGroep[grp]);
     if (tenderId && eigen(ti.perTender, tenderId)) uit = uit.concat(ti.perTender[tenderId]);
     return uit;
   };
+
+  // Lichte route volgens de yaml (lichte_route: true). Geen taalmodel, geen eigen drempel.
+  ti.lichteRoute = function (tenderId) {
+    if (tenderId && eigen(LICHT, tenderId)) return { licht: true, reden: LICHT[tenderId].reden, label: LICHT[tenderId].label };
+    return { licht: false, reden: '', label: '' };
+  };
+  ti.lichteTenders = function () { return Object.keys(LICHT); };
 
   ti.ingevuld = function (veld, waarde) {
     if (veld.type === 'janee') return waarde === true;
@@ -225,6 +46,11 @@
     for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i];
     return null;
   }
+  function soortLabel(id) {
+    var l = (CS.regels && CS.regels.gegevenssoorten) || [];
+    for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i].label || id;
+    return id;
+  }
   function hoofd(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   // Kolomnaam voor een veldgroep, zo dat de bestaande combinatieregels de groep herkennen.
@@ -240,25 +66,31 @@
 
   // Antwoorden -> kolomregels zoals state.kolommen ze heeft. Alleen de gegevens, geen niveau.
   ti.naarKolommen = function (tenderId, waarden) {
-    var uit = [], gezien = {};
+    var uit = [], gezien = {}, iets = false;
     waarden = waarden || {};
+    function voeg(naam, soort) {
+      if (gezien[naam.toLowerCase()]) return;
+      gezien[naam.toLowerCase()] = true;
+      uit.push({
+        blad: 'Uw antwoorden', naam: naam, itemId: null, regelId: null,
+        soort: soort, voorstelSoort: soort, reden: 'U gaf dit zelf op.', handmatig: false
+      });
+    }
     ti.velden(tenderId).forEach(function (v) {
       if (!ti.zichtbaar(v, waarden) || !ti.ingevuld(v, waarden[v.id])) return;
+      iets = true;
       (v.gegevens || []).forEach(function (gg) {
-        var naam, soort;
         if (gg.veldgroep) {
           var gr = veldgroep(gg.veldgroep);
-          if (!gr) return;
-          naam = naamVoorGroep(gr); soort = SOORT_PER_GROEP[gr.id] || 'persoonsgegevens';
-        } else { naam = gg.naam; soort = gg.soort; }
-        if (gezien[naam.toLowerCase()]) return;
-        gezien[naam.toLowerCase()] = true;
-        uit.push({
-          blad: 'Uw antwoorden', naam: naam, itemId: null, regelId: null,
-          soort: soort, voorstelSoort: soort, reden: 'U gaf dit zelf op.', handmatig: false
-        });
+          if (gr) voeg(naamVoorGroep(gr), SOORT_PER_GROEP[gr.id] || 'persoonsgegevens');
+        } else if (gg.soort) {
+          voeg(gg.naam || soortLabel(gg.soort), gg.soort);
+        }
       });
     });
+    // Wie de vragen heeft beantwoord zonder gegevens van personen te melden, houdt openbare gegevens over.
+    if (!uit.length && iets) voeg(soortLabel('openbaar'), 'openbaar');
     return uit;
   };
+
 })(typeof window !== 'undefined' ? window : globalThis);

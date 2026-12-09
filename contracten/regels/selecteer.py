@@ -70,6 +70,7 @@ def valideer():
         assert set(g['eisen']) <= ids, (g['id'], set(g['eisen']) - ids)
         assert g['minimaal'] in r['omvang_klassen'], g['id']
     for e in eisen:
+        assert e['vorm'] in ('contract', 'pve', 'gunning', 'geschiktheid') and e['verband'] and e['letop'] in ('kan-markt-beperken', 'alleen-verwerker', 'alleen-nis2', 'geen'), e['id']
         assert e['afvalreden_niveau'] and (not e['tendersoorten'] or e['afvalreden_tender']), e['id']
         assert not e['datasoorten'] or set(e['datasoorten']) <= set(r['datasoorten']), e['id']
     return True
@@ -100,6 +101,14 @@ def omvangklasse(scope, r):
         return None, None
     klasse = max((k for k, v in r['omvang_klassen'].items() if n >= v['vanaf_applicaties']), key=lambda k: r['omvang_klassen'][k]['vanaf_applicaties'])
     return klasse, n
+
+
+def _vormvelden(e, niveau):
+    """Vorm in de aanbesteding. Een geschiktheidseis die de markt kan beperken is op SEAL-3/4 alleen een knock-out met motivering."""
+    vorm, opm = e['vorm'], ''
+    if vorm == 'geschiktheid' and e['letop'] == 'kan-markt-beperken' and niveau >= 3 and not e.get('motivering_knockout'):
+        vorm, opm = 'pve', 'Geen knock-out: geschiktheidseis die de markt kan beperken heeft op SEAL-3/4 een motiveringszin nodig; opgenomen als programma-van-eisen-eis.'
+    return dict(vorm=vorm, verband=e['verband'], letop=e['letop'], opmerking=opm or e.get('motivering_knockout', ''))
 
 
 def selecteer(niveau, tendersoort, scope):
@@ -142,7 +151,7 @@ def selecteer(niveau, tendersoort, scope):
         if e['id'] in kern:
             gekozen.append(dict(id=e['id'], titel=e['titel'], soort=e['soort'], wettelijk_altijd=e['wettelijk']['altijd'],
                                 voorwaarde=e['wettelijk']['voorwaarde'], open_vraag=None, reden=e['reden'], bron=e['bron'],
-                                kern=True, kern_reden=kern[e['id']]))
+                                kern=True, kern_reden=kern[e['id']], **_vormvelden(e, niveau)))
             continue
         if e['tendersoorten'] and not (tenders & set(e['tendersoorten'])):
             af(e, 'R-TENDER', 'andere-tendersoort', e['afvalreden_tender'], zichtbaar=False)
@@ -180,5 +189,6 @@ def selecteer(niveau, tendersoort, scope):
                     open_vraag = open_vraag or c
         gekozen.append(dict(id=e['id'], titel=e['titel'], soort=e['soort'], wettelijk_altijd=w['altijd'],
                             voorwaarde=w['voorwaarde'], open_vraag=open_vraag, reden=e['reden'], bron=e['bron'],
-                            kern=False, kern_reden=None))
+                            kern=False, kern_reden=None,
+                            **_vormvelden(e, niveau)))
     return gekozen, afvallers

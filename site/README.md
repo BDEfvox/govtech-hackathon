@@ -25,3 +25,17 @@ De uitvoer is geen juridisch advies.
 
 ## Licentie
 Code: MIT (zie `LICENSE`). Regels, catalogus en teksten: CC BY 4.0.
+
+## Documentinvoer (Word, PDF, geplakte tekst)
+Losse module `js/documentinvoer.js` (nog niet in `index.html` opgenomen; laad na `tenderinvoer.js` en `vertaler.js`). Alles gebeurt in de browser, zonder netwerk en zonder bibliotheken. Het bestand wordt niet bewaard.
+```
+CS.documentinvoer.leesDocument(file)            // Promise -> { soort:'docx'|'pdf'|'tekst', bestandsnaam, tekst, tekens, waarschuwingen, afgekapt }
+CS.documentinvoer.leesTekst(string)             // geplakte tekst -> zelfde vorm
+CS.documentinvoer.naarVoorstel(tekst, tenderId, { taalmodel: true })
+                                                // Promise -> { status:'voorstel', waarden, bron:'taalmodel'|'trefwoorden'|'gemengd', velden, kolommen, stukken }
+CS.documentinvoer.bevestig(voorstel, ids?, tenderId?) // alleen de door de gebruiker goedgekeurde waarden (+ kolommen)
+```
+- Onleesbare bestanden geven een `Error` met `e.documentFout === true` en een Nederlandse melding (wachtwoord, oud .doc, scan zonder tekst, te groot, kapot).
+- Het taalmodel (via `vertaler.js`) mag alleen bekende velden voorstellen; antwoorden worden gevalideerd. Zonder taalmodel of met `{ taalmodel: false }` gelden trefwoorden. Niveau, classificatie en selectie blijven bij de vaste regels, nadat de gebruiker het voorstel heeft bevestigd.
+- Grenzen: PDF alleen met tekstlaag (geen OCR, geen versleuteling, geen LZW); `.doc` wordt niet gelezen; tabellen komen als tekst, zonder opmaak. Lange tekst wordt in stukken van 3800 tekens verwerkt (max. 40.000 tekens).
+- Testen: `python3 tests/documentinvoer/maak_fixtures.py && node tests/test_documentinvoer.js`

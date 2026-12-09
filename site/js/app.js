@@ -324,6 +324,7 @@
       h += '<button type="button" class="knop knop--primair" id="knop-volgende">' + esc(s.volgendeTekst || 'Volgende') + '</button>';
     }
     if (i > 0) h += '<button type="button" class="knop knop--link" id="knop-vorige">Vorige</button>';
+    if (s.id === 'start') h += '<p class="knoppenrij__extra"><a href="#stap=onboarding" class="onboarding-link">Onboarding</a></p>';
     c.innerHTML = h;
   }
 

@@ -482,7 +482,58 @@
     return plan;
   }
 
+  // ---------- kruisbesmetting (CS.kruisbesmetting): koppelsleutels die bestanden van twee organisaties verbinden ----------
+  function sleutelIdsVoorKop(naam, aanwezigeGroepen) {
+    var delen = kopDelen(naam), uit = [];
+    var gr = kolomGroepen({ naam: naam });
+    if (gr.indexOf('bsn') >= 0) uit.push('bsn');
+    if ((gr.indexOf('naam') >= 0 || gr.indexOf('geboortedatum') >= 0) && aanwezigeGroepen.naam && aanwezigeGroepen.geboortedatum) uit.push('naam+geboortedatum');
+    if (gr.indexOf('adres') >= 0) uit.push('adres');
+    if (trefwoordInKop(delen, 'kenteken')) uit.push('kenteken');
+    if (gr.indexOf('email') >= 0) uit.push('email');
+    if (gr.indexOf('telefoon') >= 0) uit.push('telefoon');
+    if (gr.indexOf('iban') >= 0) uit.push('iban');
+    return uit;
+  }
+
+  // Per kolom: hoogste vereiste uit de koppelsleutels, met een reden per sleutel. Alleen verhogen, nooit verlagen.
+  function kruisPlan(state) {
+    var kb = CS.kruisbesmetting, plan = {};
+    var sleutels = lijst(kb && kb.sleutels);
+    if (!sleutels.length) return plan;
+    var kols = lijst(state && state.kolommen).filter(Boolean), aanwezig = {};
+    kols.forEach(function (k) { kolomGroepen(k).forEach(function (g) { aanwezig[g] = true; }); });
+    kols.forEach(function (k) {
+      sleutelIdsVoorKop(k.naam, aanwezig).forEach(function (id) {
+        var sl = sleutels.filter(function (x) { return x.id === id; })[0];
+        if (!sl || !niveau(sl.minSeal)) return;
+        var p = plan[k.id] = plan[k.id] || { niveau: null, redenen: [] };
+        if (!p.niveau || rang(sl.minSeal) > rang(p.niveau)) p.niveau = sl.minSeal;
+        var tekst = 'kruisbesmetting: ' + sl.naam + ' verbindt bestanden van twee organisaties. ' + (sl.gebruikRisico || '') +
+          (sl.ontwerpregel ? ' Ontwerpregel: ' + sl.ontwerpregel : '') + (sl.status ? ' (status: ' + sl.status + ').' : '');
+        p.redenen.push(tekst);
+      });
+    });
+    return plan;
+  }
+
+  function metKruis(state, kolom, uit) {
+    var kp = kruisPlan(state || {})[kolom.id];
+    if (!kp || !kp.niveau || uit.niveau === 'uitzoeken' || uit.handmatig) return uit;
+    if (rang(kp.niveau) <= rang(uit.niveau)) return uit;
+    var r = {};
+    Object.keys(uit).forEach(function (n) { r[n] = uit[n]; });
+    r.niveau = kp.niveau;
+    r.redenen = kp.redenen.concat(uit.redenen);
+    return r;
+  }
+
   function niveauVoorKolom(state, kolom, plan) {
+    if (!kolom) return basisNiveau(state, kolom);
+    return metKruis(state, kolom, niveauVoorKolomZonderKruis(state, kolom, plan));
+  }
+
+  function niveauVoorKolomZonderKruis(state, kolom, plan) {
     var u = basisNiveau(state, kolom);
     if (!kolom) return u;
     plan = plan || combiPlan(state || {});

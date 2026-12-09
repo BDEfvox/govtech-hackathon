@@ -1,0 +1,112 @@
+[
+ {
+  "soort": "koppelsleutel",
+  "id": "bsn",
+  "naam": "BSN",
+  "minSeal": "seal4",
+  "risico": "Is bedoeld als sleutel om overheidsgegevens aan elkaar te koppelen; wie twee gelekte bestanden met BSN heeft, kan ze zonder moeite samenvoegen tot een profiel van de burger.",
+  "ontwerpregel": "BSN alleen waar een wet het toestaat; nooit als gedeeld veld tussen organisaties in bestanden die buiten de eigen omgeving komen. Gebruik per organisatie een eigen afgeleid pseudoniem (bijvoorbeeld via de BSN-koppelregister-aanpak met polymorfe pseudonimisering). BSN-sleutelbeheer in Nederland.",
+  "status": "gevonden",
+  "bronnen": "https://logius.nl/sites/default/files/public/bestanden/diensten/eIDAS/Documentatie_Informatie%20privacyvriendelijk%20BSN.pdf",
+  "bronOpmerking": "Logius-document: BSN is 'de sleutel tot gepersonaliseerde dienstverlening' en mag alleen aan organen voor hun wettelijke taak; BSNk geeft pseudoniemen die alleen de dienstverlener kan lezen. Dat het ontwerp 'per organisatie' hoort, is eigen afleiding."
+ },
+ {
+  "soort": "koppelsleutel",
+  "id": "naam+geboortedatum",
+  "naam": "Naam + geboortedatum",
+  "minSeal": "seal3",
+  "risico": "Zonder BSN is dit de meest gebruikte reserve-sleutel; bestanden zijn er met enige onzekerheid mee te koppelen, vooral bij zeldzame namen.",
+  "ontwerpregel": "Niet als koppelveld tussen organisaties; bewaar geboortedatum zo grof als mogelijk (jaar of leeftijdsklasse) waar het doel dat toelaat.",
+  "status": "afgeleid",
+  "bronnen": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679",
+  "bronOpmerking": "Dataminimalisatie (AVG art. 5 lid 1 c) en art. 25; koppelbaarheid van deze combinatie is eigen redenering."
+ },
+ {
+  "soort": "koppelsleutel",
+  "id": "adres",
+  "naam": "Woonadres",
+  "minSeal": "seal3",
+  "risico": "Adres is bij veel organisaties aanwezig en verbindt bestanden op huishoudniveau, ook zonder naam.",
+  "ontwerpregel": "Adres in een tweede organisatie alleen via eigen pseudoniem of grof (wijk); niet gedeeld tussen organisaties zonder wettelijke koppeling.",
+  "status": "afgeleid",
+  "bronnen": "",
+  "bronOpmerking": "Eigen redenering; geen specifieke bron."
+ },
+ {
+  "soort": "koppelsleutel",
+  "id": "kenteken",
+  "naam": "Kenteken",
+  "minSeal": "seal3",
+  "risico": "Een kenteken is aan een persoon en aan bewegingen te koppelen en kruist bestanden van parkeren, handhaving en verkeer.",
+  "ontwerpregel": "Kenteken per organisatie pseudonimiseren; geen gedeelde kentekenregisters tussen organisaties zonder wettelijke grondslag; sleutel in NL.",
+  "status": "afgeleid",
+  "bronnen": "",
+  "bronOpmerking": "Eigen redenering; geen specifieke bron."
+ },
+ {
+  "soort": "koppelsleutel",
+  "id": "email",
+  "naam": "E-mailadres",
+  "minSeal": "seal2",
+  "risico": "Mensen gebruiken hetzelfde adres bij veel diensten; het verbindt bestanden en dient als doel van wachtwoordherstel.",
+  "ontwerpregel": "Niet als koppelveld; waar mogelijk een eigen alias per organisatie.",
+  "status": "afgeleid",
+  "bronnen": "https://www.ncsc.nl",
+  "bronOpmerking": "NCSC wijst algemeen op risico's van hergebruik van inloggegevens; koppeling tussen bestanden is eigen redenering."
+ },
+ {
+  "soort": "koppelsleutel",
+  "id": "telefoon",
+  "naam": "Telefoonnummer",
+  "minSeal": "seal2",
+  "risico": "Verbindt bestanden en wordt gebruikt voor sms-verificatie.",
+  "ontwerpregel": "Niet als koppelveld; niet delen tussen organisaties zonder grondslag.",
+  "status": "afgeleid",
+  "bronnen": "",
+  "bronOpmerking": "Eigen redenering; geen specifieke bron."
+ },
+ {
+  "soort": "koppelsleutel",
+  "id": "iban",
+  "naam": "Bankrekening (IBAN)",
+  "minSeal": "seal3",
+  "risico": "Verbindt betalingen en dossiers over organisaties heen en wordt gebruikt bij betaalfraude.",
+  "ontwerpregel": "IBAN per organisatie versleuteld of gepseudonimiseerd bewaren; geen gedeelde sleutel; sleutel in NL.",
+  "status": "afgeleid",
+  "bronnen": "",
+  "bronOpmerking": "Eigen redenering; geen specifieke bron."
+ },
+ {
+  "soort": "ontwerpregel",
+  "id": "pseudoniem",
+  "naam": "pseudoniem",
+  "minSeal": "",
+  "risico": "AVG artikel 4 lid 5 definieert pseudonimisering als verwerking waarbij de gegevens niet meer aan een persoon zijn toe te schrijven zonder aanvullende informatie, die apart wordt bewaard. Artikelen 25 en 32 vragen om pseudonimisering als passende maatregel. Gebruiken twee organisaties hetzelfde pseudoniem, dan is die aanvullende informatie bij een lek niet meer nodig: de bestanden passen op elkaar. ENISA beschrijft in het rapport over geavanceerde pseudonimisering dat deterministische pseudoniemen koppelbaarheid tussen records behouden en dat domeinspecifieke pseudoniemen onkoppelbaarheid tussen domeinen kunnen geven.",
+  "ontwerpregel": "Pseudoniem per organisatie, niet per systeem of project dat toevallig dezelfde sleutel hergebruikt. Elke organisatie heeft een eigen sleutel; sleutels worden niet gedeeld en niet in dezelfde omgeving bewaard als de gegevens.",
+  "status": "gevonden",
+  "bronnen": "https://www.enisa.europa.eu/sites/default/files/publications/ENISA%20Report%20-%20Data%20Pseudonymisation%20-%20Advanced%20Techniques%20and%20Use%20Cases.pdf | https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679",
+  "bronOpmerking": "ENISA-passage (par. 2.2 en 3.1) geopend en bevestigd. AVG-artikelen niet geopend (eur-lex gaf robots-fout); inhoud uit eigen kennis, nog te verifieren."
+ },
+ {
+  "soort": "ontwerpregel",
+  "id": "buitenEU",
+  "naam": "buitenEU",
+  "minSeal": "",
+  "risico": "Alleen de organisatie met de sleutel kan een pseudoniem terugvoeren naar de persoon. Staat de sleutel buiten de EU, dan kan een buitenlandse autoriteit of aanvaller de sleutel en de gegevens samen bemachtigen, en vervalt het effect van pseudonimisering. Dit past bij AVG hoofdstuk V (doorgifte) en het uitgangspunt van de opdrachtgever dat gegevens in het buitenland 'alleen data' moeten zijn, zonder koppeling naar een persoon.",
+  "ontwerpregel": "Een koppelsleutel of de sleutel tot een pseudoniem verlaat nooit de EU; kritieke sleutels blijven in Nederland. Bestanden buiten de EU bevatten uitsluitend pseudoniemen waarmee zonder die sleutel niets te doen is.",
+  "status": "afgeleid",
+  "bronnen": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679",
+  "bronOpmerking": "Eigen ontwerpredenering; AVG-tekst niet geopend."
+ },
+ {
+  "soort": "aanname",
+  "id": "aanname",
+  "naam": "Twee organisaties lekken",
+  "minSeal": "",
+  "risico": "Twee organisaties, bijvoorbeeld twee ministeries of een gemeente en een zorgverlener, lekken allebei hun gegevens. Een kwaadwillende kan beide bestanden samenvoegen. Wat in elk bestand afzonderlijk beperkt schadelijk is, kan na samenvoeging een volledig profiel van de burger opleveren. Het risico zit dus niet alleen in wat een organisatie bewaart, maar in de sleutel waarmee bestanden aan elkaar passen.",
+  "ontwerpregel": "Geen gedeelde koppelsleutels of pseudoniemen tussen organisaties: elke organisatie gebruikt een eigen pseudoniem per burger, afgeleid met een sleutel die alleen die organisatie (of een Nederlandse vertrouwde partij) kent. Een koppelsleutel verlaat nooit de EU, bij voorkeur nooit Nederland. Koppeling tussen organisaties loopt via een wettelijk aangewezen tussenpartij en alleen waar een wettelijke grondslag bestaat.",
+  "status": "afgeleid",
+  "bronnen": "",
+  "bronOpmerking": ""
+ }
+]
