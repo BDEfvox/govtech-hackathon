@@ -238,3 +238,65 @@ M('bijlage-f',
   'Bij einde van het contract, faillissement of overname moet de dienst doorgaan.',
   'De inhoud staat los van het niveau, maar de test is zwaarder op niveau 3 en 4. Op niveau 0 volstaat de overdracht van gegevens.',
   'De bijlage is proportioneel vanaf niveau 1.')
+
+# Nieuwe algemene artikelen uit de redteam van 9 december 2026 (afgeleid; niet getoetst door een jurist).
+M('begrippen',
+  'Geen wettelijke eis. Bron: redteam 9 dec 2026 (contracten-A M1, contracten-B D0, eisen.md N-3). Het begrip Buitenlands Bevel volgt art. 48 AVG.',
+  'Het sjabloon had geen definities. Zonder definitie vallen telemetrie, logs en afgeleide gegevens buiten de eisen, is lezen op afstand geen opslag en is de eigen groep van de leverancier geen partij.',
+  'Brede definities zijn het goedkoopste middel tegen uitleg achteraf. Het kost de leverancier niets zolang hij niet van plan is Toegang te houden. De drempel voor Zeggenschap (voorstel 10 procent) is een invulpunt en een keuze voor de jurist.',
+  'Het artikel is proportioneel op elk niveau, omdat het alleen duidelijkheid geeft en zelf geen last legt.')
+M('antiomzeiling',
+  'Geen wettelijke eis. Bron: redteam 9 dec 2026 (formule-leverancier-loopholes AB-1, eisen.md N-15).',
+  'Elke eis die de letter volgt kan worden omzeild met een constructie, een splitsing van opdrachten of een uitzondering.',
+  'Een algemene bepaling die de strekking leidend maakt en de bewijslast bij de leverancier legt, is gebruikelijk in contracten waar partijen belang hebben bij uitleg. Of de rechter lid 2 volledig toepast, is een vraag voor de jurist.',
+  'Het artikel is proportioneel op elk niveau, omdat het geen nieuwe eis stelt maar de bestaande eisen beschermt.')
+M('telemetrie',
+  'Geen wettelijke eis als zodanig; volgt uit art. 28 lid 3 onder a AVG (alleen op instructie). Bron: redteam 9 dec 2026 (eisen.md N-2).',
+  'Telemetrie, crashrapporten en licentiecontroles sturen gegevens naar de leverancier zonder dat het contract ze noemt.',
+  'Een goedgekeurde lijst van technische velden is het lichtste middel. Uitzetten zonder verlies van support kan de leverancier tegenhouden als zijn dienst zonder telemetrie niet werkt; dat is dan een reden om hem niet te kiezen.',
+  'Het artikel is proportioneel vanaf niveau 1, omdat het de gegevensstroom beperkt tot wat nodig is.')
+M('bewijs',
+  'Geen wettelijke eis. Bron: redteam 9 dec 2026 (formule-leverancier-loopholes AB-4, eisen.md N-16). Art. 28 lid 3 onder h AVG geeft een auditrecht.',
+  'Veel eisen vragen een verklaring zonder te zeggen wat de leverancier overlegt en wie controleert. Een certificaat bewijst alleen zijn reikwijdte.',
+  'Bewijs per eis, door een onafhankelijke auditor, met technisch bewijs en een bestuurdersverklaring is zwaar. Daarom geldt het artikel pas vanaf niveau 2, waar de soevereiniteit de reden voor het contract is. De bewijsmiddelen mogen na overleg worden aangepast aan de omvang van de dienst.',
+  'Het artikel is proportioneel vanaf niveau 2.')
+M('logboek',
+  'Geen wettelijke eis als zodanig. Bron: redteam 9 dec 2026 (eisen.md N-1). Art. 32 AVG vraagt passende maatregelen.',
+  'Zonder logboek dat de leverancier niet kan aanpassen is niet vast te stellen of Toegang is misbruikt.',
+  'Een logboek beheerd door de opdrachtgever kost de leverancier technische aanpassing. Vanaf niveau 2 is dat te verantwoorden omdat controle op Toegang de kern is. Voor niveau 1 volstaat de jaarlijkse verklaring.',
+  'Het artikel is proportioneel vanaf niveau 2.')
+M('toegang',
+  'EU Cloud Sovereignty Framework, SOV-2 en SOV-3. Bron: redteam 9 dec 2026 (formule-leverancier-loopholes D-8 en D-25).',
+  'De eisen noemden Toegang niet als zelfstandig begrip. Leveranciers houden vaak beheer- en supporttoegang, ook als ze de gegevens niet gebruiken.',
+  'Het artikel zegt wat de bedoeling van de hogere niveaus is: alleen de opdrachtgever kan bij de gegevens. Goedgekeurde Toegang per geval blijft mogelijk, zodat de dienst werkbaar blijft.',
+  'Het artikel is proportioneel vanaf niveau 2.')
+M('conflict-van-recht',
+  'Art. 48 AVG (bevel van een derde land) en bron: redteam 9 dec 2026 (eisen.md N-6 en N-11, formule-leverancier-loopholes AB-6).',
+  'Voor zover de wet dat toelaat, redelijke inspanning en overmacht zijn de gebruikelijke uitwegen van een leverancier onder buitenlands recht.',
+  'De leverancier die onder buitenlands recht valt, draagt dat risico en kan het beperken door zijn structuur. Het artikel maakt dat risico contractueel van hem. Of een rechter dat volledig toepast, is een vraag voor de jurist.',
+  'Het artikel is proportioneel op elk niveau vanaf 1, omdat het alleen het risico van het conflict bij de partij legt die het kan beheersen.')
+M('meldplichten',
+  'Art. 33 lid 2 AVG voor datalekken. De rest is eigen afleiding. Bron: redteam 9 dec 2026 (formule-leverancier-loopholes AB-3, eisen.md N-7).',
+  'Een meldplicht met het voorbehoud voor zover de wet dat toelaat is nutteloos als de wet melden juist verbiedt.',
+  'De vaste bestuurdersverklaring (warrant canary) werkt als de leverancier erin gelooft; uitblijven geldt als melding. Of een bestuurder van een buitenlandse moeder dat wil ondertekenen, is onzeker en daarom een inschrijvingsvraag.',
+  'Het artikel is proportioneel vanaf niveau 1, omdat het de melding regelt zonder meer te vragen dan melden.')
+M('opschortingsmiddel',
+  'Geen wettelijke eis. Eigen afleiding uit de sanctierisico\'s. Bron: redteam 9 dec 2026 (eisen.md N-5, contracten-B 11 en 17).',
+  'Een licentiecontrole, remote disable of updatekanaal van een buitenlandse partij kan een dienst in een keer stilleggen.',
+  'Wie dit eist, sluit een deel van de markt uit, vooral standaardsoftware met cloudlicenties. Daarom geldt het vanaf niveau 2 en moet de opdrachtgever in de leidraad motiveren waarom het nodig is.',
+  'Het artikel is proportioneel vanaf niveau 2.')
+M('kettingbeding',
+  'Art. 28 lid 4 AVG: dezelfde verplichtingen voor subverwerkers. Bron: redteam 9 dec 2026 (formule-leverancier-loopholes AB-2).',
+  'Een eis die alleen de contractpartij bindt, is te omzeilen met een onderaannemer.',
+  'Doorleggen kost de leverancier contractuele afspraken met zijn keten. Dat is gebruikelijk bij overheidscontracten. Het derdenbeding in lid 3 is een keuze voor de jurist.',
+  'Het artikel is proportioneel vanaf niveau 1.')
+M('sancties',
+  'GIBIT 2025 art. 17 en 18 (aansprakelijkheid). De boeten en de uitsluiting van het plafond zijn eigen afleiding. Bron: redteam 9 dec 2026 (contracten-A M10, eisen.md N-8, formule-leverancier-loopholes AB-5).',
+  'Alleen geheimhouding had een boete. Ontbinding dekte niet alle soevereiniteitsartikelen. De aansprakelijkheid stond ver onder de werkelijke schade.',
+  'Hoge boeten en onbeperkte aansprakelijkheid zijn zwaar en kunnen inschrijvers afschrikken. De bedragen zijn daarom invulpunten die moeten passen bij de waarde van de overeenkomst. Matiging door de rechter blijft mogelijk voor zover de wet dat dwingend toelaat.',
+  'Het artikel is proportioneel op elk niveau, mits de bedragen in verhouding staan tot de overeenkomst.')
+M('overdracht',
+  'Aanbestedingsrecht legt grenzen aan vervanging van de opdrachtnemer na gunning (de artikelnummers zijn niet gecontroleerd). Bron: redteam 9 dec 2026 (eisen.md N-12).',
+  'Overdracht binnen de groep of een bedrijfsoverdracht kan de leverancier vervangen door een partij die niet aan de eisen voldoet.',
+  'Toestemming vooraf kost de leverancier weinig en beschermt de gunning. Weigering moet wel passen binnen het aanbestedingsrecht.',
+  'Het artikel is proportioneel op elk niveau.')

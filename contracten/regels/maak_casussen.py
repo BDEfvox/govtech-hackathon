@@ -34,6 +34,7 @@ def schrijf(naam, c):
          '- Bibliotheek: %d eisen. **Gekozen: %d.** Afgevallen: %d.' % (tot, len(gekozen), len(af)),
          '- Afgevallen naar groep: ' + ', '.join('%s %d' % (k, v) for k, v in sorted(n.items())),
          '- Wettelijk-altijd gekozen: %d (nooit afgevallen op scope, datasoort of voorwaarde).' % sum(1 for g in gekozen if g['wettelijk_altijd']),
+         '- Kern-eisen gekozen (R-KERN, vallen alleen af op niveau): %d.' % sum(1 for g in gekozen if g.get('kern')),
          '- Open vragen (wettelijke voorwaarde nog niet beantwoord): %d.' % sum(1 for g in gekozen if g['open_vraag']),
          '', '## Gekozen eisen', '',
          tabel([(g['id'], g['titel'], g['vorm'], g['verband'], g['letop'] + (' (' + g['opmerking'] + ')' if g['opmerking'] else ''), 'ja' if g['wettelijk_altijd'] else ('vraag: ' + g['open_vraag'] if g['open_vraag'] else 'nee'), g['reden']) for g in gekozen],
