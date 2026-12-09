@@ -8,6 +8,7 @@ import { laadSite } from './laad-site.js';
 import { laadCorpus } from '../bronnen.js';
 import { maakGreenPT, maakMockProvider } from '../ai/provider.js';
 import { maakBestandsOpslag } from './opslag-bestand.js';
+import { maakKantoorOpslag } from './opslag-kantoor.js';
 
 export const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const REPO = path.resolve(SYSTEEM, '..');
@@ -52,6 +53,8 @@ export function maakNodeDeps(opties = {}) {
     casussen: laadCasussen(),
     provider,
     opslag: maakBestandsOpslag(opties.opslagMap || path.join(SYSTEEM, 'data', 'sessies')),
+    kantoorOpslag: maakKantoorOpslag(opties.kantoorMap || path.join(SYSTEEM, 'data', 'kantoor')),
+    kantoorToken: process.env.KANTOOR_TOKEN || '',
     nu: () => new Date(),
     id: () => `an_${crypto.randomBytes(5).toString('hex')}`,
     aiAllesToegestaan: true,

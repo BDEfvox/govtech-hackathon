@@ -14,10 +14,38 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 _cache = {}
 
 
+def kantoor_eis(e):
+    """Vul een eis uit eisen-kantoor.yaml aan tot dezelfde vorm als een eis uit eisen.yaml."""
+    tekst = e.get('tekst') or []
+    niveaus = e.get('niveaus') or [0, 1, 2, 3, 4]
+    tenders = e.get('tendersoorten') or None
+    standaard = {
+        'soort': 'artikel', 'hoofdstuk': 'Kantoor', 'datasoorten': None, 'ondergrens': '', 'svb': [],
+        'wettelijk': {'altijd': False, 'voorwaarde': None, 'voorwaardetekst': ''},
+        'reden': 'Door het Kantoor voor alle tenders toegevoegd.', 'bron': e.get('bron') or 'Besluit van het Kantoor',
+        'status': 'toegevoegd door het Kantoor',
+        'afvalreden_niveau': 'Valt af op dit niveau: deze door het Kantoor toegevoegde eis geldt niet op dit niveau.',
+        'afvalreden_tender': 'Geldt alleen voor bepaalde tendersoorten.' if tenders else None,
+        'motivering': {}, 'vorm': 'contract', 'verband': 'Toegevoegd door het Kantoor.', 'letop': 'geen',
+    }
+    uit = {**standaard, **e, 'tekst': [tekst] if isinstance(tekst, str) else list(tekst), 'niveaus': list(niveaus), 'tendersoorten': tenders}
+    uit['kantoor'] = True
+    return uit
+
+
+def laad_kantoor_eisen(pad=None):
+    pad = pad or os.path.join(HIER, 'eisen-kantoor.yaml')
+    if not os.path.exists(pad):
+        return []
+    with open(pad, encoding='utf-8') as f:
+        return [kantoor_eis(e) for e in (yaml.safe_load(f) or {}).get('eisen') or []]
+
+
 def laad():
     if not _cache:
         with open(os.path.join(HIER, 'eisen.yaml'), encoding='utf-8') as f:
             eisen = yaml.safe_load(f)['eisen']
+        eisen = eisen + laad_kantoor_eisen()   # eisen.yaml zelf blijft ongewijzigd
         with open(os.path.join(HIER, 'selectie.yaml'), encoding='utf-8') as f:
             regels = yaml.safe_load(f)
         _cache['eisen'] = eisen

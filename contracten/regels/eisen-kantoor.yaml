@@ -1,0 +1,4 @@
+# Eisen die het Kantoor voor iedereen heeft toegevoegd (besluit met bereik "iedereen").
+# Zelfde vorm als eisen.yaml; begint leeg. Wordt gevuld door `python3 -m wetwacht verwerk-besluiten`.
+versie: 1
+eisen: []

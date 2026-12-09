@@ -21,6 +21,10 @@ subprocess.run(['node',str(r/'tools'/'maak_bijlagen.mjs')],check=True,cwd=str(r.
 if (r.parent/'seal-formule'/'kd-per-soort.yaml').exists():
     subprocess.run([sys.executable,str(r/'tools'/'maak_matrix.py')],check=True)
 def js(m):
+    # Een ontbrekend scriptbestand (bijvoorbeeld js/eisen-status.js voor het is gemaakt) wordt overgeslagen; de site werkt dan zonder.
+    if not (r/m.group(1)).exists():
+        print('overgeslagen (bestaat niet):',m.group(1))
+        return ''
     return '<script>\n'+(r/m.group(1)).read_text(encoding='utf-8').replace('</script','<\\/script')+'\n</script>'
 # Eenvoudige site voor de ambtenaar (vier stappen en rapport): dist/ambtenaar.html
 e=(r/'ambtenaar.html').read_text(encoding='utf-8')

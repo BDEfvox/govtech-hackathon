@@ -101,6 +101,26 @@ details summary{cursor:pointer;color:#154273}
 }
 .e-eisen li.wacht strong{color:#e17000}
 .e-knoppen__rechts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+/* status per eis, vragen, besluiten van het Kantoor */
+.e-status{display:inline-block;border-radius:10px;padding:0 9px;font-size:12.5px;font-weight:normal;background:#f3f3f3;border:1px solid #bbb;color:#444;vertical-align:1px}
+.e-status--goedgekeurd{background:#e6f2dc;border-color:#39870c;color:#1f5a00}
+.e-status--afgekeurd{background:#fbe9e7;border-color:#d52b1e;color:#8f1a10}
+.e-status--in_herziening{background:#fff4e5;border-color:#e17000;color:#8a4400}
+.e-status--demo{background:#fff8e1;border-color:#ffb612;color:#6b4a00;font-weight:bold;text-transform:uppercase;letter-spacing:1px}
+.e-foutmelding{color:#b01c10;margin:4px 0 0;font-size:15px}
+.e-afgekeurd{color:#8f1a10!important}
+.e-vragen,.e-besluiten{background:#f7f7f7;border:1px solid #e1e1e1;border-radius:6px;padding:4px 18px 12px;margin:16px 0}
+.e-vraag{border:0;padding:0;margin:12px 0}.e-vraag legend{font-weight:bold;padding:0}.e-vraag p{margin:2px 0}
+.e-besluiten ul{list-style:none;padding:0;margin:0}.e-besluiten li{border-left:4px solid #bbb;padding:4px 10px;margin:8px 0}
+.e-besluiten li.ok{border-color:#39870c}.e-besluiten li.nee{border-color:#d52b1e}
+.e-weglaat h3,.r-weglaat h3{font-size:15px;margin:12px 0 2px}.e-weglaat ul{padding-left:20px;margin:4px 0}
+.e-statusregel{margin:-12px 0 16px}
+.r-concept{background:#fff4e5;border-left:5px solid #e17000;padding:8px 12px;margin:12px 0}
+.e-rapport{--accent:#154273}
+.r-kop{border-bottom-color:var(--accent)}.r-org,.e-rapport h1,.e-rapport h2{color:var(--accent)}
+.r-getal{background:var(--accent)}
+.r-weglaat summary{cursor:pointer}
+@media print{.e-rapport details>*{display:block}}
 
 </style>
 </head>
@@ -2423,7 +2443,7 @@ details summary{cursor:pointer;color:#154273}
 // Gegenereerd door site/tools/maak_matrix.py uit seal-formule/matrix-k-d.yaml en kd-per-soort.yaml. Niet met de hand wijzigen.
 (function (root) {
   var CS = root.CS = root.CS || {};
-  CS.matrixRegels = {"D_regels":[{"d":4,"id":"D-V3","waarom":"V3 (levensgevaar) = ja: D4. Geheim is niet altijd D4; pas levensgevaar of staatsgeheim is D4."},{"d":4,"id":"D-STAATSGEHEIM","waarom":"Staatsgeheim: D4 (gevaar voor de staat)."},{"d":3,"id":"D-V1","waarom":"V1 = ja (bestuurlijk geheim, bijv. grondaankoop): zware schade, D3 en niet D4."},{"d":3,"id":"D-V2","waarom":"V2 = ja (voorlopig Geheim): D3."},{"d":3,"id":"D-V7","waarom":"V7 = ja: Geheim, D3."},{"d":3,"id":"D-V4","waarom":"V4 = ja (zware schade bij Vertrouwelijk): D3."},{"d":3,"id":"D-BIJZONDER","waarom":"Bijzondere of strafrechtelijke persoonsgegevens (AVG art. 9 en 10): D3."},{"d":3,"id":"D-BSN","waarom":"BSN van meer dan 1.000 personen: D3. De grens van 1.000 is een eigen keuze."},{"d":3,"id":"D-FIN","waarom":"Financiele of inloggegevens: identiteitsfraude of afpersing mogelijk, D3."},{"d":2,"id":"D-V5","waarom":"V5 = ja (herkenbaar maken, ook door combinatie van velden): D2."},{"d":2,"id":"D-V6","waarom":"V6 = ja (bedrijfsvertrouwelijk): D2."},{"d":1,"id":"D-OPENBAAR","waarom":"V8 ja en V1-V7 nee: openbaar, D1."},{"d":2,"id":"D-REST","waarom":"Niet openbaar bevestigd maar ook geen V-vraag ja: Vertrouwelijk, D2."},{"d":4,"id":"D-TWIJFEL","waarom":"Weet-ik-niet of antwoord ontbreekt: voorlopig D4 en melding 'twijfel'; het uitzoeken is aan de proceseigenaar."}],"K_regels":{"b_naar_k":{"1":{"k":1,"waarom":"B1: een maand of langer zonder is K1."},"2":{"k":1,"waarom":"B2: een week tot een maand zonder is K1."},"3":{"k":2,"waarom":"B3: hooguit een week zonder (16 werkuren, herstel 8-24 uur) is K2."},"4":{"k":3,"waarom":"B4: hooguit een dag zonder (dagdeel, 8 werkuren) is K3."},"5":{"k":4,"waarom":"B5: geen minuut tot hooguit 4 uur zonder (herstel < 4 uur) is K4."}},"b_vragen":{"id":"K-B","tellen_mee":["B3","B4","B7"],"waarom":"Alleen B3 (dienstverlening), B4 (wettelijke plicht) en B7 (herstel) tellen; B2 imago, B5 kosten en B6 moraal niet, anders komt de kantinekassa op K4. De hoogste telt, nooit optellen."},"stap0":{"kern":{"id":"K-S0-kern","max":3,"min":1,"waarom":"Kern: hooguit K3; tijd alleen is niet genoeg (stap 0 begrenst)."},"kritiek":{"id":"K-S0-kritiek","max":4,"min":1,"waarom":"Kritiek: K4 is mogelijk."},"kritiek_formeel":{"id":"K-S0-formeel","max":4,"min":3,"waarom":"Formeel aangewezen als kritiek (vitaal, essentieel onder de Cyberbeveiligingswet): minstens K3."},"onbekend":{"id":"K-S0-onbekend","k":4,"waarom":"Onbekend: voorlopig de hoogste waarde (K4) en melding 'twijfel'; de proceseigenaar zoekt het binnen 10 werkdagen uit, het sjabloon is niet printbaar."},"ondersteunend":{"id":"K-S0-ondersteunend","max":2,"min":1,"waarom":"Ondersteunend: hooguit K2; de kantinekassa is geen DigiD."}},"vervangtijd":{"0":{"id":"K-V-0","max":1,"waarom":"Binnen 3 dagen te vervangen of te herbouwen: hooguit K1."},"1":{"id":"K-V-1","max":2,"waarom":"Binnen 2 weken te vervangen: hooguit K2."},"2":{"id":"K-V-2","max":3,"waarom":"Binnen 3 maanden te vervangen: hooguit K3."},"3":{"id":"K-V-3","max":4,"waarom":"Tot een jaar om te vervangen: geen begrenzing; K4 kan alleen via de tijd."},"4":{"id":"K-V-4","max_na_plus":3,"plus":1,"waarom":"Langer dan een jaar of niet te vervangen: een klasse hoger, hooguit K3 (K4 alleen via de tijd)."}}},"atlas_vloer":{"A":{"eis":2,"streef":2,"waarom":"ATLAS-profiel A: ondergrens SEAL 2."},"B":{"eis":3,"streef":3,"waarom":"ATLAS-profiel B: ondergrens SEAL 3."},"C":{"eis":3,"streef":4,"waarom":"ATLAS-profiel C: eis 3, streef 4 (C alleen selectief, zoals K4)."}},"bsn_grens":1000,"d_per_gegevenssoort":{"bijzonder":3,"identificatienummer":3,"levensgevaar":4,"openbaar":1,"persoonsgegevens":2,"staatsgeheim":4,"wettelijk":2},"integriteit5_min":3,"k4_streefniveau":4,"label":"teamvoorstel, Kantoor stelt vast","licentie":"CC BY 4.0","matrix":{"1":{"1":2,"2":2,"3":3,"4":4},"2":{"1":2,"2":2,"3":3,"4":4},"3":{"1":3,"2":3,"3":3,"4":4},"4":{"1":3,"2":3,"3":3,"4":4}},"soorten":{"fac-beveiliging":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Toegangscontrole moet binnen een week hervat worden; een andere beveiliger is binnen weken te vinden; namen en bezoekersgegevens.","stap0":"kern","vervangtijd_band":1,"verzwaring":false},"fac-catering":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Een bedrijfsrestaurant kan weken dicht; een andere cateraar is snel te vinden; vrijwel geen gegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"fac-drukwerk":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Drukwerk kan wachten; een andere drukker is direct te vinden; openbare teksten.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"fac-inrichting":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Meubilair kan wachten; een andere leverancier is direct te vinden; geen gegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"fac-opleiding":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een training kan verzet worden; een andere aanbieder is snel gevonden; namen en personeelsgegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"fac-print":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"fac-reizen":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een reisbureau is snel te vervangen; boekingen bevatten namen en reisgegevens van medewerkers.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"fac-schoonmaak":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Een week zonder schoonmaak is vervelend maar geen ramp; een andere schoonmaker is binnen dagen te vinden; vrijwel geen gegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"fac-wagenpark":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Auto's kunnen even wachten; een andere leasepartij is snel gevonden; namen en kentekens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"fys-afval":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Inzameling moet binnen een week hervat worden; een andere inzamelaar kost maanden; adressen en aanslagen.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"fys-bodemsanering":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Onderzoek kan wachten; een ander bureau is snel gevonden; vooral openbare bodemgegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"fys-bouw":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een bouwproject kan wachten; een andere aannemer is een kwestie van planning; bouwtekeningen kunnen gevoelige gebouwen tonen.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"fys-energie":{"atlas":null,"b":2,"d":1,"formeel":false,"onderbouwing":"Projecten kunnen wachten; vervangen in maanden; vooral openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false},"fys-groen":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Groenonderhoud kan weken wachten; een andere hovenier is direct te vinden; openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"fys-gww":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Werk aan wegen en water kan wachten; een andere aannemer is snel gevonden; vooral openbare kaarten.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"fys-onderhoud-openbare-ruimte":{"atlas":null,"b":2,"d":1,"formeel":false,"onderbouwing":"Onderhoud kan een tijd wachten; een andere partij is snel gevonden; vooral openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"fys-ontwerp":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een ontwerp kan wachten; een ander bureau is snel gevonden; tekeningen van gevoelige gebouwen.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"fys-parkeren":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Handhaving kan even wachten; vervangen in maanden; kentekens en adressen.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false},"fys-riolering":{"atlas":null,"b":3,"d":1,"formeel":false,"onderbouwing":"Storingen moeten binnen een week opgelost zijn; een andere partij kost maanden; vooral kaarten en metingen.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"fys-vastgoed":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Onderhoud kan even wachten; een andere partij is snel gevonden; tekeningen van gebouwen kunnen gevoelig zijn.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"fys-vergunningen":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Vergunningen kunnen een week wachten; vervangen tot een jaar; gewone persoonsgegevens van aanvragers.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"fys-verkeer":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Uitval van verkeerslichten is onveilig en moet binnen een dag opgelost zijn; vervangen duurt maanden tot een jaar; kentekens en cameragegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"fys-verlichting":{"atlas":null,"b":3,"d":1,"formeel":false,"onderbouwing":"Defecte lampen mogen hooguit een week blijven staan; vervangen in maanden; vooral openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false},"fys-woz":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Aanslagen kunnen een week wachten; vervangen in maanden; namen, adressen en waarden van woningen.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"ict-ai":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"ict-beheer":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"ict-bi":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false},"ict-burgerzaken":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens en valt onder de ondergrens voor gevoelige systemen.","stap0":"kern","vervangtijd_band":3,"verzwaring":true},"ict-contact":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"ict-datacenter":{"atlas":null,"b":5,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is pas na meer dan een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":4,"verzwaring":false},"ict-dms":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"ict-gis":{"atlas":null,"b":2,"d":1,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat vooral openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"ict-iaas":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"ict-iam":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"ict-integratie":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"ict-iot":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false},"ict-m365":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"ict-maatwerk":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"ict-netwerk":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"ict-pentest":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een maand of langer zonder, is binnen 3 dagen te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"ict-saas":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"ict-soc":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"ict-tenderplatform":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"ict-web":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"ict-werkplek":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"ict-zaak":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"inh-accountant":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"De controle kan wachten; een ander kantoor is binnen weken te vinden; financiele en personeelsgegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"inh-advies":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een adviesopdracht kan wachten; een ander bureau is snel gevonden; interne en bestuurlijke stukken.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"inh-detachering":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een ander uitzendbureau is snel gevonden; personeelsgegevens van de gedetacheerden.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"inh-ict":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een maand of langer zonder, is binnen 3 dagen te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"inh-interim":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een andere professional is binnen weken te vinden; personeelsgegevens van de ingehuurde.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"inh-juridisch":{"atlas":null,"b":1,"d":3,"formeel":false,"onderbouwing":"Een advocaat is snel te vervangen; de stukken kunnen bestuurlijk geheim zijn of bijzondere gegevens bevatten.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"inh-onderzoek":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Onderzoek kan wachten; een ander bureau is snel gevonden; enquetes met persoonsgegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"inh-projectbureau":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Projectmanagement kan wachten; een ander bureau is snel gevonden; vooral interne planning.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false},"inh-salaris":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Salarissen moeten op tijd betaald worden, een dag uitstel is al een probleem; vervangen tot een jaar; BSN en bankgegevens van alle medewerkers.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"prov-gis":{"atlas":null,"b":2,"d":1,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat vooral openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"prov-natuur":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Maatregelen kunnen wachten; een ander bureau is snel gevonden; gegevens van subsidieaanvragers.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"prov-omgeving":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Vergunningen kunnen een week wachten; vervangen tot een jaar; gewone persoonsgegevens van aanvragers.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"prov-ov":{"atlas":null,"b":2,"d":1,"formeel":false,"onderbouwing":"Dienstregelingen zijn openbaar; een andere vervoerder vraagt een aanbesteding, maar de provincie zelf is niet afhankelijk van het systeem.","stap0":"ondersteunend","vervangtijd_band":3,"verzwaring":false},"prov-subsidies":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Uitbetaling kan even wachten; vervangen in maanden; gegevens van aanvragers.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false},"prov-wegen":{"atlas":null,"b":2,"d":1,"formeel":false,"onderbouwing":"Onderhoud kan even wachten; vervangen in maanden; vooral openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false},"rijk-belasting":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is pas na meer dan een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.","stap0":"kern","vervangtijd_band":4,"verzwaring":false},"rijk-defensie":{"atlas":null,"b":5,"d":4,"formeel":true,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is pas na meer dan een jaar te vervangen, bevat gegevens waarmee levens of de staat in gevaar komen en valt onder de ondergrens voor gevoelige systemen.","stap0":"kritiek","vervangtijd_band":4,"verzwaring":true},"rijk-diplomatie":{"atlas":null,"b":4,"d":4,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is pas na meer dan een jaar te vervangen, bevat gegevens waarmee levens of de staat in gevaar komen.","stap0":"kern","vervangtijd_band":4,"verzwaring":false},"rijk-douane":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"rijk-gerubriceerd":{"atlas":null,"b":3,"d":4,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is pas na meer dan een jaar te vervangen, bevat gegevens waarmee levens of de staat in gevaar komen.","stap0":"kern","vervangtijd_band":4,"verzwaring":false},"rijk-inlichtingen":{"atlas":null,"b":5,"d":4,"formeel":true,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is pas na meer dan een jaar te vervangen, bevat gegevens waarmee levens of de staat in gevaar komen en valt onder de ondergrens voor gevoelige systemen.","stap0":"kritiek","vervangtijd_band":4,"verzwaring":true},"rijk-justitie":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens en valt onder de ondergrens voor gevoelige systemen.","stap0":"kern","vervangtijd_band":3,"verzwaring":true},"rijk-kamerstukken":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is binnen 3 maanden te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"rijk-logius":{"atlas":null,"b":5,"d":2,"formeel":true,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kritiek","vervangtijd_band":3,"verzwaring":false},"rijk-onderwijs":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"rijk-pdirekt":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"rijk-reisdocumenten":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is pas na meer dan een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens en valt onder de ondergrens voor gevoelige systemen.","stap0":"kern","vervangtijd_band":4,"verzwaring":true},"rijk-rijksmail":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"rijk-rws-ot":{"atlas":null,"b":5,"d":2,"formeel":true,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is pas na meer dan een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kritiek","vervangtijd_band":4,"verzwaring":false},"rijk-statistiek":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"rijk-subsidies":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"rijk-uitkeringen":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is pas na meer dan een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.","stap0":"kern","vervangtijd_band":4,"verzwaring":false},"rijk-vreemdelingen":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"soc-beschermd":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Opvang moet doorgaan maar de administratie kan een week stilvallen; vervangen in maanden; gegevens over kwetsbare mensen.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"soc-clientondersteuning":{"atlas":null,"b":2,"d":3,"formeel":false,"onderbouwing":"De ondersteuning kan een tijd wachten; een andere aanbieder is snel gevonden; dossiers bevatten gezondheidsgegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"soc-fraude":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Onderzoek kan een week stilliggen; vervangen in maanden; gegevens over fraude en strafrechtelijke verdenkingen.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"soc-ggd":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Bestrijding van infectieziekten kan hooguit een dag zonder; vervangen tot een jaar; gezondheidsgegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"soc-hulpmiddelen":{"atlas":null,"b":2,"d":3,"formeel":false,"onderbouwing":"Levering kan even wachten; een andere leverancier is snel gevonden; het dossier bevat gezondheidsgegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"soc-inburgering":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Cursussen kunnen een tijd zonder; een andere aanbieder is snel gevonden; gewone persoonsgegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"soc-jeugd":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Hooguit een week zonder; vervangen duurt tot een jaar; jeugdhulpdossiers bevatten gezondheids- en gezinsgegevens van kinderen.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"soc-jgz":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Hooguit een week zonder; vervangen tot een jaar; gezondheidsdossiers van kinderen.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"soc-kinderopvang":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Toezicht kan weken wachten; vervangen in maanden; gewone persoonsgegevens van ouders en kinderen.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false},"soc-leerlingenvervoer":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Een week zonder is lastig maar op te vangen; een andere vervoerder is binnen weken te vinden; namen en adressen van kinderen.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"soc-reintegratie":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Hooguit een week zonder; vervangen in maanden; bijstandsdossiers bevatten financiele en persoonlijke gegevens in bulk.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"soc-schuld":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Hooguit een week zonder; vervangen in maanden; schulden en financiele gegevens zijn zwaar vertrouwelijk.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"soc-veilig-thuis":{"atlas":null,"b":4,"d":4,"formeel":false,"onderbouwing":"Meldingen moeten dezelfde dag opgepakt worden; vervangen duurt maanden; afgeschermde adressen en meldingen kunnen levensgevaarlijk zijn.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"soc-wmo":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Zorg voor inwoners loopt een week door zonder dit systeem; vervangen duurt maanden tot een jaar; het dossier bevat gezondheidsgegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"soc-wmo-vervoer":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Een week zonder is lastig maar op te vangen; een andere vervoerder is binnen weken te vinden; namen en adressen van reizigers.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"vei-anpr":{"atlas":null,"b":2,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 3 maanden te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens en valt onder de ondergrens voor gevoelige systemen.","stap0":"kern","vervangtijd_band":2,"verzwaring":true},"vei-bibob":{"atlas":null,"b":1,"d":3,"formeel":false,"onderbouwing":"Screening kan wachten; een ander bureau is snel gevonden; strafrechtelijke gegevens en adviezen over integriteit.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":true},"vei-boa":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Handhaving kan een week wachten; vervangen in maanden; strafrechtelijke gegevens en beeldmateriaal; handhaving valt onder openbare orde.","stap0":"kern","vervangtijd_band":2,"verzwaring":true},"vei-brandweer":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Brandweermaterieel moet binnen een dag werken; vervangen duurt maanden tot een jaar; veiligheid en openbare orde.","stap0":"kern","vervangtijd_band":3,"verzwaring":true},"vei-camera":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is binnen 3 maanden te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens en valt onder de ondergrens voor gevoelige systemen.","stap0":"kern","vervangtijd_band":2,"verzwaring":true},"vei-crisis":{"atlas":null,"b":5,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens en valt onder de ondergrens voor gevoelige systemen.","stap0":"kern","vervangtijd_band":3,"verzwaring":true},"vei-evenementen":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Vergunningen kunnen wachten; een andere partij is snel gevonden; namen en adressen van organisatoren.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false},"vei-persoonsgericht":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Casusoverleg kan een week wachten; vervangen in maanden; zorg- en strafrechtelijke gegevens over personen.","stap0":"kern","vervangtijd_band":2,"verzwaring":true},"ws-belasting":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Aanslagen kunnen een week wachten; vervangen in maanden; namen, adressen en waarden van woningen.","stap0":"kern","vervangtijd_band":2,"verzwaring":false},"ws-keringen":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Dijkwerk kan niet lang stilliggen; vervangen tot een jaar; gegevens over kwetsbare plekken van de waterveiligheid.","stap0":"kern","vervangtijd_band":3,"verzwaring":true},"ws-peilbeheer":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Wateroverlast of droogte vraagt binnen een dag een oplossing; vervangen duurt maanden; sensorgegevens en locaties.","stap0":"kern","vervangtijd_band":3,"verzwaring":false},"ws-scada":{"atlas":null,"b":5,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is pas na meer dan een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":4,"verzwaring":false},"ws-zuivering":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Afvalwater moet gezuiverd blijven worden; de installatie is pas na ruim een jaar te vervangen; de besturing kan misbruikt worden.","stap0":"kern","vervangtijd_band":4,"verzwaring":true}},"versie":2,"verzwaring":{"max":3,"plus":1,"waarom":"Openbare orde, veiligheid, justitie, opsporing, defensie of brongegevens basisregistratie: een niveau hoger, hooguit 3."},"vloer":2,"zeer_gevoelig":{"waarom":"D3, vervangtijd langer dan 3 maanden en minstens K2: streef 4, eis blijft 3."}};
+  CS.matrixRegels = {"D_regels":[{"d":4,"id":"D-V3","waarom":"V3 (levensgevaar) = ja: D4. Geheim is niet altijd D4; pas levensgevaar of staatsgeheim is D4."},{"d":4,"id":"D-STAATSGEHEIM","waarom":"Staatsgeheim: D4 (gevaar voor de staat)."},{"d":3,"id":"D-V1","waarom":"V1 = ja (bestuurlijk geheim, bijv. grondaankoop): zware schade, D3 en niet D4."},{"d":3,"id":"D-V2","waarom":"V2 = ja (voorlopig Geheim): D3."},{"d":3,"id":"D-V7","waarom":"V7 = ja: Geheim, D3."},{"d":3,"id":"D-V4","waarom":"V4 = ja (zware schade bij Vertrouwelijk): D3."},{"d":3,"id":"D-BIJZONDER","waarom":"Bijzondere of strafrechtelijke persoonsgegevens (AVG art. 9 en 10): D3."},{"d":3,"id":"D-BSN","waarom":"BSN van meer dan 1.000 personen: D3. De grens van 1.000 is een eigen keuze."},{"d":3,"id":"D-FIN","waarom":"Financiele of inloggegevens: identiteitsfraude of afpersing mogelijk, D3."},{"d":2,"id":"D-V5","waarom":"V5 = ja (herkenbaar maken, ook door combinatie van velden): D2."},{"d":2,"id":"D-V6","waarom":"V6 = ja (bedrijfsvertrouwelijk): D2."},{"d":1,"id":"D-OPENBAAR","waarom":"V8 ja en V1-V7 nee: openbaar, D1."},{"d":2,"id":"D-REST","waarom":"Niet openbaar bevestigd maar ook geen V-vraag ja: Vertrouwelijk, D2."},{"d":4,"id":"D-TWIJFEL","waarom":"Weet-ik-niet of antwoord ontbreekt: voorlopig D4 en melding 'twijfel'; het uitzoeken is aan de proceseigenaar."}],"K_regels":{"b_naar_k":{"1":{"k":1,"waarom":"B1: een maand of langer zonder is K1."},"2":{"k":1,"waarom":"B2: een week tot een maand zonder is K1."},"3":{"k":2,"waarom":"B3: hooguit een week zonder (16 werkuren, herstel 8-24 uur) is K2."},"4":{"k":3,"waarom":"B4: hooguit een dag zonder (dagdeel, 8 werkuren) is K3."},"5":{"k":4,"waarom":"B5: geen minuut tot hooguit 4 uur zonder (herstel < 4 uur) is K4."}},"b_vragen":{"id":"K-B","tellen_mee":["B3","B4","B7"],"waarom":"Alleen B3 (dienstverlening), B4 (wettelijke plicht) en B7 (herstel) tellen; B2 imago, B5 kosten en B6 moraal niet, anders komt de kantinekassa op K4. De hoogste telt, nooit optellen."},"stap0":{"kern":{"id":"K-S0-kern","max":3,"min":1,"waarom":"Kern: hooguit K3; tijd alleen is niet genoeg (stap 0 begrenst)."},"kritiek":{"id":"K-S0-kritiek","max":4,"min":1,"waarom":"Kritiek: K4 is mogelijk."},"kritiek_formeel":{"id":"K-S0-formeel","max":4,"min":3,"waarom":"Formeel aangewezen als kritiek (vitaal, essentieel onder de Cyberbeveiligingswet): minstens K3."},"onbekend":{"id":"K-S0-onbekend","k":4,"waarom":"Onbekend: voorlopig de hoogste waarde (K4) en melding 'twijfel'; de proceseigenaar zoekt het binnen 10 werkdagen uit, het sjabloon is niet printbaar."},"ondersteunend":{"id":"K-S0-ondersteunend","max":2,"min":1,"waarom":"Ondersteunend: hooguit K2; de kantinekassa is geen DigiD."}},"vervangtijd":{"0":{"id":"K-V-0","max":1,"waarom":"Binnen 3 dagen te vervangen of te herbouwen: hooguit K1."},"1":{"id":"K-V-1","max":2,"waarom":"Binnen 2 weken te vervangen: hooguit K2."},"2":{"id":"K-V-2","max":3,"waarom":"Binnen 3 maanden te vervangen: hooguit K3."},"3":{"id":"K-V-3","max":4,"waarom":"Tot een jaar om te vervangen: geen begrenzing; K4 kan alleen via de tijd."},"4":{"id":"K-V-4","max_na_plus":3,"plus":1,"waarom":"Langer dan een jaar of niet te vervangen: een klasse hoger, hooguit K3 (K4 alleen via de tijd)."}}},"atlas_vloer":{"A":{"eis":2,"streef":2,"waarom":"ATLAS-profiel A: ondergrens SEAL 2."},"B":{"eis":3,"streef":3,"waarom":"ATLAS-profiel B: ondergrens SEAL 3."},"C":{"eis":3,"streef":4,"waarom":"ATLAS-profiel C: eis 3, streef 4 (C alleen selectief, zoals K4)."}},"bsn_grens":1000,"d_per_gegevenssoort":{"bijzonder":3,"identificatienummer":3,"levensgevaar":4,"openbaar":1,"persoonsgegevens":2,"staatsgeheim":4,"wettelijk":2},"integriteit5_min":3,"k4_streefniveau":4,"label":"teamvoorstel, Kantoor stelt vast","licentie":"CC BY 4.0","matrix":{"1":{"1":2,"2":2,"3":3,"4":4},"2":{"1":2,"2":2,"3":3,"4":4},"3":{"1":3,"2":3,"3":3,"4":4},"4":{"1":3,"2":3,"3":3,"4":4}},"soorten":{"fac-beveiliging":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Toegangscontrole moet binnen een week hervat worden; een andere beveiliger is binnen weken te vinden; namen en bezoekersgegevens.","stap0":"kern","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"fac-catering":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Een bedrijfsrestaurant kan weken dicht; een andere cateraar is snel te vinden; vrijwel geen gegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false,"wettelijk_minimum":null},"fac-drukwerk":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Drukwerk kan wachten; een andere drukker is direct te vinden; openbare teksten.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false,"wettelijk_minimum":null},"fac-inrichting":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Meubilair kan wachten; een andere leverancier is direct te vinden; geen gegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false,"wettelijk_minimum":null},"fac-opleiding":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een training kan verzet worden; een andere aanbieder is snel gevonden; namen en personeelsgegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false,"wettelijk_minimum":null},"fac-print":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"fac-reizen":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een reisbureau is snel te vervangen; boekingen bevatten namen en reisgegevens van medewerkers.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false,"wettelijk_minimum":null},"fac-schoonmaak":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Een week zonder schoonmaak is vervelend maar geen ramp; een andere schoonmaker is binnen dagen te vinden; vrijwel geen gegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false,"wettelijk_minimum":null},"fac-wagenpark":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Auto's kunnen even wachten; een andere leasepartij is snel gevonden; namen en kentekens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"fys-afval":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Inzameling moet binnen een week hervat worden; een andere inzamelaar kost maanden; adressen en aanslagen.","stap0":"kern","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"fys-bodemsanering":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Onderzoek kan wachten; een ander bureau is snel gevonden; vooral openbare bodemgegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"fys-bouw":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een bouwproject kan wachten; een andere aannemer is een kwestie van planning; bouwtekeningen kunnen gevoelige gebouwen tonen.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false,"wettelijk_minimum":null},"fys-energie":{"atlas":null,"b":2,"d":1,"formeel":false,"onderbouwing":"Projecten kunnen wachten; vervangen in maanden; vooral openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"fys-groen":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Groenonderhoud kan weken wachten; een andere hovenier is direct te vinden; openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false,"wettelijk_minimum":null},"fys-gww":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Werk aan wegen en water kan wachten; een andere aannemer is snel gevonden; vooral openbare kaarten.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"fys-onderhoud-openbare-ruimte":{"atlas":null,"b":2,"d":1,"formeel":false,"onderbouwing":"Onderhoud kan een tijd wachten; een andere partij is snel gevonden; vooral openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"fys-ontwerp":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een ontwerp kan wachten; een ander bureau is snel gevonden; tekeningen van gevoelige gebouwen.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false,"wettelijk_minimum":null},"fys-parkeren":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Handhaving kan even wachten; vervangen in maanden; kentekens en adressen.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"fys-riolering":{"atlas":null,"b":3,"d":1,"formeel":false,"onderbouwing":"Storingen moeten binnen een week opgelost zijn; een andere partij kost maanden; vooral kaarten en metingen.","stap0":"kern","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"fys-vastgoed":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Onderhoud kan even wachten; een andere partij is snel gevonden; tekeningen van gebouwen kunnen gevoelig zijn.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"fys-vergunningen":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Vergunningen kunnen een week wachten; vervangen tot een jaar; gewone persoonsgegevens van aanvragers.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"fys-verkeer":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Uitval van verkeerslichten is onveilig en moet binnen een dag opgelost zijn; vervangen duurt maanden tot een jaar; kentekens en cameragegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"fys-verlichting":{"atlas":null,"b":3,"d":1,"formeel":false,"onderbouwing":"Defecte lampen mogen hooguit een week blijven staan; vervangen in maanden; vooral openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"fys-woz":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Aanslagen kunnen een week wachten; vervangen in maanden; namen, adressen en waarden van woningen.","stap0":"kern","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"ict-ai":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"ict-beheer":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"ict-bi":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"ict-burgerzaken":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens en valt onder de ondergrens voor gevoelige systemen.","stap0":"kern","vervangtijd_band":3,"verzwaring":true,"wettelijk_minimum":null},"ict-contact":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"ict-datacenter":{"atlas":null,"b":5,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is pas na meer dan een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":4,"verzwaring":false,"wettelijk_minimum":null},"ict-dms":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"ict-gis":{"atlas":null,"b":2,"d":1,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat vooral openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"ict-iaas":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"ict-iam":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"ict-integratie":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"ict-iot":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"ict-m365":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"ict-maatwerk":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"ict-netwerk":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"ict-pentest":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een maand of langer zonder, is binnen 3 dagen te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false,"wettelijk_minimum":null},"ict-saas":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"ict-soc":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"ict-tenderplatform":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"ict-web":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"ict-werkplek":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"ict-zaak":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"inh-accountant":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"De controle kan wachten; een ander kantoor is binnen weken te vinden; financiele en personeelsgegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"inh-advies":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een adviesopdracht kan wachten; een ander bureau is snel gevonden; interne en bestuurlijke stukken.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false,"wettelijk_minimum":null},"inh-detachering":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een ander uitzendbureau is snel gevonden; personeelsgegevens van de gedetacheerden.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false,"wettelijk_minimum":null},"inh-ict":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een maand of langer zonder, is binnen 3 dagen te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false,"wettelijk_minimum":null},"inh-interim":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Een andere professional is binnen weken te vinden; personeelsgegevens van de ingehuurde.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false,"wettelijk_minimum":null},"inh-juridisch":{"atlas":null,"b":1,"d":3,"formeel":false,"onderbouwing":"Een advocaat is snel te vervangen; de stukken kunnen bestuurlijk geheim zijn of bijzondere gegevens bevatten.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false,"wettelijk_minimum":null},"inh-onderzoek":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Onderzoek kan wachten; een ander bureau is snel gevonden; enquetes met persoonsgegevens.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false,"wettelijk_minimum":null},"inh-projectbureau":{"atlas":null,"b":1,"d":1,"formeel":false,"onderbouwing":"Projectmanagement kan wachten; een ander bureau is snel gevonden; vooral interne planning.","stap0":"ondersteunend","vervangtijd_band":0,"verzwaring":false,"wettelijk_minimum":null},"inh-salaris":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Salarissen moeten op tijd betaald worden, een dag uitstel is al een probleem; vervangen tot een jaar; BSN en bankgegevens van alle medewerkers.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"prov-gis":{"atlas":null,"b":2,"d":1,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat vooral openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"prov-natuur":{"atlas":null,"b":1,"d":2,"formeel":false,"onderbouwing":"Maatregelen kunnen wachten; een ander bureau is snel gevonden; gegevens van subsidieaanvragers.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"prov-omgeving":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Vergunningen kunnen een week wachten; vervangen tot een jaar; gewone persoonsgegevens van aanvragers.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"prov-ov":{"atlas":null,"b":2,"d":1,"formeel":false,"onderbouwing":"Dienstregelingen zijn openbaar; een andere vervoerder vraagt een aanbesteding, maar de provincie zelf is niet afhankelijk van het systeem.","stap0":"ondersteunend","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"prov-subsidies":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Uitbetaling kan even wachten; vervangen in maanden; gegevens van aanvragers.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"prov-wegen":{"atlas":null,"b":2,"d":1,"formeel":false,"onderbouwing":"Onderhoud kan even wachten; vervangen in maanden; vooral openbare gegevens.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"rijk-belasting":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is pas na meer dan een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.","stap0":"kern","vervangtijd_band":4,"verzwaring":false,"wettelijk_minimum":null},"rijk-defensie":{"atlas":null,"b":5,"d":4,"formeel":true,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is pas na meer dan een jaar te vervangen, bevat gegevens waarmee levens of de staat in gevaar komen en valt onder de ondergrens voor gevoelige systemen.","stap0":"kritiek","vervangtijd_band":4,"verzwaring":true,"wettelijk_minimum":null},"rijk-diplomatie":{"atlas":null,"b":4,"d":4,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is pas na meer dan een jaar te vervangen, bevat gegevens waarmee levens of de staat in gevaar komen.","stap0":"kern","vervangtijd_band":4,"verzwaring":false,"wettelijk_minimum":null},"rijk-douane":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"rijk-gerubriceerd":{"atlas":null,"b":3,"d":4,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is pas na meer dan een jaar te vervangen, bevat gegevens waarmee levens of de staat in gevaar komen.","stap0":"kern","vervangtijd_band":4,"verzwaring":false,"wettelijk_minimum":null},"rijk-inlichtingen":{"atlas":null,"b":5,"d":4,"formeel":true,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is pas na meer dan een jaar te vervangen, bevat gegevens waarmee levens of de staat in gevaar komen en valt onder de ondergrens voor gevoelige systemen.","stap0":"kritiek","vervangtijd_band":4,"verzwaring":true,"wettelijk_minimum":null},"rijk-justitie":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens en valt onder de ondergrens voor gevoelige systemen.","stap0":"kern","vervangtijd_band":3,"verzwaring":true,"wettelijk_minimum":null},"rijk-kamerstukken":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is binnen 3 maanden te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"rijk-logius":{"atlas":null,"b":5,"d":2,"formeel":true,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kritiek","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"rijk-onderwijs":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"rijk-pdirekt":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"rijk-reisdocumenten":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is pas na meer dan een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens en valt onder de ondergrens voor gevoelige systemen.","stap0":"kern","vervangtijd_band":4,"verzwaring":true,"wettelijk_minimum":null},"rijk-rijksmail":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"rijk-rws-ot":{"atlas":null,"b":5,"d":2,"formeel":true,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is pas na meer dan een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kritiek","vervangtijd_band":4,"verzwaring":false,"wettelijk_minimum":null},"rijk-statistiek":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"rijk-subsidies":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 3 maanden te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"rijk-uitkeringen":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is pas na meer dan een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.","stap0":"kern","vervangtijd_band":4,"verzwaring":false,"wettelijk_minimum":null},"rijk-vreemdelingen":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"soc-beschermd":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Opvang moet doorgaan maar de administratie kan een week stilvallen; vervangen in maanden; gegevens over kwetsbare mensen.","stap0":"kern","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"soc-clientondersteuning":{"atlas":null,"b":2,"d":3,"formeel":false,"onderbouwing":"De ondersteuning kan een tijd wachten; een andere aanbieder is snel gevonden; dossiers bevatten gezondheidsgegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"soc-fraude":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Onderzoek kan een week stilliggen; vervangen in maanden; gegevens over fraude en strafrechtelijke verdenkingen.","stap0":"kern","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"soc-ggd":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Bestrijding van infectieziekten kan hooguit een dag zonder; vervangen tot een jaar; gezondheidsgegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"soc-hulpmiddelen":{"atlas":null,"b":2,"d":3,"formeel":false,"onderbouwing":"Levering kan even wachten; een andere leverancier is snel gevonden; het dossier bevat gezondheidsgegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"soc-inburgering":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Cursussen kunnen een tijd zonder; een andere aanbieder is snel gevonden; gewone persoonsgegevens.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"soc-jeugd":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Hooguit een week zonder; vervangen duurt tot een jaar; jeugdhulpdossiers bevatten gezondheids- en gezinsgegevens van kinderen.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"soc-jgz":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Hooguit een week zonder; vervangen tot een jaar; gezondheidsdossiers van kinderen.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"soc-kinderopvang":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Toezicht kan weken wachten; vervangen in maanden; gewone persoonsgegevens van ouders en kinderen.","stap0":"ondersteunend","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"soc-leerlingenvervoer":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Een week zonder is lastig maar op te vangen; een andere vervoerder is binnen weken te vinden; namen en adressen van kinderen.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"soc-reintegratie":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Hooguit een week zonder; vervangen in maanden; bijstandsdossiers bevatten financiele en persoonlijke gegevens in bulk.","stap0":"kern","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"soc-schuld":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Hooguit een week zonder; vervangen in maanden; schulden en financiele gegevens zijn zwaar vertrouwelijk.","stap0":"kern","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"soc-veilig-thuis":{"atlas":null,"b":4,"d":4,"formeel":false,"onderbouwing":"Meldingen moeten dezelfde dag opgepakt worden; vervangen duurt maanden; afgeschermde adressen en meldingen kunnen levensgevaarlijk zijn.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"soc-wmo":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Zorg voor inwoners loopt een week door zonder dit systeem; vervangen duurt maanden tot een jaar; het dossier bevat gezondheidsgegevens.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"soc-wmo-vervoer":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Een week zonder is lastig maar op te vangen; een andere vervoerder is binnen weken te vinden; namen en adressen van reizigers.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"vei-anpr":{"atlas":null,"b":2,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 3 maanden te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens en valt onder de ondergrens voor gevoelige systemen.","stap0":"kern","vervangtijd_band":2,"verzwaring":true,"wettelijk_minimum":null},"vei-bibob":{"atlas":null,"b":1,"d":3,"formeel":false,"onderbouwing":"Screening kan wachten; een ander bureau is snel gevonden; strafrechtelijke gegevens en adviezen over integriteit.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":true,"wettelijk_minimum":null},"vei-boa":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Handhaving kan een week wachten; vervangen in maanden; strafrechtelijke gegevens en beeldmateriaal; handhaving valt onder openbare orde.","stap0":"kern","vervangtijd_band":2,"verzwaring":true,"wettelijk_minimum":null},"vei-brandweer":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Brandweermaterieel moet binnen een dag werken; vervangen duurt maanden tot een jaar; veiligheid en openbare orde.","stap0":"kern","vervangtijd_band":3,"verzwaring":true,"wettelijk_minimum":null},"vei-camera":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is binnen 3 maanden te vervangen, bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens en valt onder de ondergrens voor gevoelige systemen.","stap0":"kern","vervangtijd_band":2,"verzwaring":true,"wettelijk_minimum":null},"vei-crisis":{"atlas":null,"b":5,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is in maximaal een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens en valt onder de ondergrens voor gevoelige systemen.","stap0":"kern","vervangtijd_band":3,"verzwaring":true,"wettelijk_minimum":null},"vei-evenementen":{"atlas":null,"b":2,"d":2,"formeel":false,"onderbouwing":"Vergunningen kunnen wachten; een andere partij is snel gevonden; namen en adressen van organisatoren.","stap0":"ondersteunend","vervangtijd_band":1,"verzwaring":false,"wettelijk_minimum":null},"vei-persoonsgericht":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Casusoverleg kan een week wachten; vervangen in maanden; zorg- en strafrechtelijke gegevens over personen.","stap0":"kern","vervangtijd_band":2,"verzwaring":true,"wettelijk_minimum":null},"ws-belasting":{"atlas":null,"b":3,"d":2,"formeel":false,"onderbouwing":"Aanslagen kunnen een week wachten; vervangen in maanden; namen, adressen en waarden van woningen.","stap0":"kern","vervangtijd_band":2,"verzwaring":false,"wettelijk_minimum":null},"ws-keringen":{"atlas":null,"b":3,"d":3,"formeel":false,"onderbouwing":"Dijkwerk kan niet lang stilliggen; vervangen tot een jaar; gegevens over kwetsbare plekken van de waterveiligheid.","stap0":"kern","vervangtijd_band":3,"verzwaring":true,"wettelijk_minimum":null},"ws-peilbeheer":{"atlas":null,"b":4,"d":2,"formeel":false,"onderbouwing":"Wateroverlast of droogte vraagt binnen een dag een oplossing; vervangen duurt maanden; sensorgegevens en locaties.","stap0":"kern","vervangtijd_band":3,"verzwaring":false,"wettelijk_minimum":null},"ws-scada":{"atlas":null,"b":5,"d":2,"formeel":false,"onderbouwing":"Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is pas na meer dan een jaar te vervangen, bevat gewone persoonsgegevens of interne gegevens.","stap0":"kern","vervangtijd_band":4,"verzwaring":false,"wettelijk_minimum":null},"ws-zuivering":{"atlas":null,"b":4,"d":3,"formeel":false,"onderbouwing":"Afvalwater moet gezuiverd blijven worden; de installatie is pas na ruim een jaar te vervangen; de besturing kan misbruikt worden.","stap0":"kern","vervangtijd_band":4,"verzwaring":true,"wettelijk_minimum":null}},"versie":2,"verzwaring":{"max":3,"plus":1,"waarom":"Openbare orde, veiligheid, justitie, opsporing, defensie of brongegevens basisregistratie: een niveau hoger, hooguit 3."},"vloer":2,"zeer_gevoelig":{"waarom":"D3, vervangtijd langer dan 3 maanden en minstens K2: streef 4, eis blijft 3."}};
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
@@ -3574,12 +3594,389 @@ details summary{cursor:pointer;color:#154273}
 
 </script>
 <script>
+// Gegenereerd door site/tools/maak_eisenstatus.py uit goedkeuring.yaml en eisen-kantoor.yaml. Niet met de hand wijzigen.
+(function (root) {
+  var CS = root.CS = root.CS || {};
+  CS.eisenStatus = {"versie":1,"datum":"2026-12-10","demo":false,"eisen":{"begrippen":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":2},"wetwacht":[]},"antiomzeiling":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":true,"open_plekken":0},"wetwacht":[]},"voorwerp":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":1},"wetwacht":[]},"rangorde":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":true,"open_plekken":0},"wetwacht":[]},"duur":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":4},"wetwacht":[]},"voorwaarden":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":2},"wetwacht":[]},"geen-persoonsgegevens":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"verwerkersrelatie":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":true,"open_plekken":1},"wetwacht":[]},"doelbinding":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"telemetrie":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"geheimhouding":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":2},"wetwacht":[]},"locatie-1":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"locatie-2":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":1},"wetwacht":[]},"locatie-4":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":0},"wetwacht":[]},"beveiliging-0":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":1},"wetwacht":[]},"beveiliging-1":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"incidenten":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"versleuteling-1":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"versleuteling-2":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"versleuteling-3":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"backup":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":3},"wetwacht":[]},"personeel":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"audit-1":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"audit-2":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":3},"wetwacht":[]},"audit-4":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"bewijs":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"beschikbaarheid":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":4},"wetwacht":[]},"helpdesk":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":1},"wetwacht":[]},"logboek":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"toegang":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"verzoeken":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"conflict-van-recht":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"meldplichten":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"opschortingsmiddel":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":2},"wetwacht":[]},"jurisdictie-2":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"jurisdictie-3":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"zeggenschap":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":3},"wetwacht":[]},"kettingbeding":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"subverwerkers-1":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":true,"open_plekken":1},"wetwacht":[]},"subverwerkers-2":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":1},"wetwacht":[]},"keten-3":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"keten-4":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"dataoverdracht":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":2},"wetwacht":[]},"exitplan-1":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":2},"wetwacht":[]},"exitplan-3":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":4},"wetwacht":[]},"vernietiging":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":1},"wetwacht":[]},"prijs":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":1},"wetwacht":[]},"aansprakelijkheid":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":4},"wetwacht":[]},"sancties":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":4},"wetwacht":[]},"overdracht":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":0},"wetwacht":[]},"beeindiging-0":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":0},"wetwacht":[]},"beeindiging-2":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"soc-continuiteit-zorg":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"soc-bewaartermijn-dossier":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"soc-beroepsgeheim":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"soc-istandaarden":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":false,"termijn":true,"bewijs":false,"open_plekken":1},"wetwacht":[]},"soc-rechtmatigheid":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":2},"wetwacht":[]},"soc-geautomatiseerd-besluit":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"soc-schuld-gegevens":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":false,"termijn":false,"bewijs":true,"open_plekken":0},"wetwacht":[]},"soc-vervoer-chauffeur":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"ict-exit-data-act":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"ict-subverwerkers":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"ict-beschikbaarheid":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":3},"wetwacht":[]},"ict-ai-toezicht":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":1},"wetwacht":[]},"ict-ai-geen-training":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"ict-escrow":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":true,"open_plekken":0},"wetwacht":[]},"ict-open-standaarden":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":true,"open_plekken":0},"wetwacht":[]},"ict-toegankelijkheid":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":1},"wetwacht":[]},"ict-pentest-kader":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"ict-soc-meldplicht":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"ict-iot-wifi":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":1},"wetwacht":[]},"ict-datakwaliteit-terugmelden":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"ict-leverancier-supply":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":3},"wetwacht":[]},"arch-bewaren-vernietigen":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"woo-publicatie":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"open-data-hergebruik":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":false,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"klacht-bezwaar-doorgeven":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":1},"wetwacht":[]},"basisregistratie-bsn":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"brp-verstrekkingsbeperking":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":true,"open_plekken":0},"wetwacht":[]},"reisdocument-biometrie":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"cam-gemeentewet":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"boa-bevoegdheden":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"politiegegevens-verwerker":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"bibob-geheimhouding":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"crisis-24-7":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"rijk-vir-bi":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"rijk-wiv":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":true,"open_plekken":2},"wetwacht":[]},"diplomatiek-onschendbaar":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"rijk-exportcontrole":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"rijk-geheimhouding-belasting":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"suwinet-toegang":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"rijk-digid-betrouwbaarheid":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"rijk-pdirekt-personeel":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"rijk-statistiek-microdata":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"bouw-uav-2012":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"bouw-ketenaansprakelijkheid":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":true,"open_plekken":0},"wetwacht":[]},"mvi-duurzaamheid":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"social-return":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":1},"wetwacht":[]},"cao-naleving":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"wagen-zero-emissie":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":false,"termijn":true,"bewijs":false,"open_plekken":0},"wetwacht":[]},"parkeren-kenteken":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"beveiliging-vog":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"inhuur-dba":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"inhuur-waadi":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"inhuur-tarieven":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"inhuur-onafhankelijk":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":0},"wetwacht":[]},"accountant-controle":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"ov-concessie":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":0},"wetwacht":[]},"subsidie-awb":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"ws-ot-beveiliging":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":true,"open_plekken":0},"wetwacht":[]},"ws-waterkering-gegevens":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"ws-heffing-gegevens":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"ws-dijk-aanbesteding":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":0},"wetwacht":[]},"ict-telemetrie-uitgaand":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":true,"open_plekken":0},"wetwacht":[]},"ict-geen-uitschakeling":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"ict-noodtoegang-support":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":true,"open_plekken":0},"wetwacht":[]},"ict-toegangslogging":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"ict-sleutels-hsm":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"ict-modelhosting-eu":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"ict-step-in":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":true,"open_plekken":0},"wetwacht":[]},"ict-product-einde-ondersteuning":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":3},"wetwacht":[]},"ict-technische-zelfstandigheid":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"ict-geen-achterdeur":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":true,"open_plekken":0},"wetwacht":[]},"sanctiebestendigheid":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"buitenlandse-bevelen":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":0},"wetwacht":[]},"combinatievorming":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"percelen-datacompartiment":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":1},"wetwacht":[]},"marktconsultatie":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":1},"wetwacht":[]},"groeipad-seal":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":4},"wetwacht":[]},"gunning-soevereiniteit":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":1},"wetwacht":[]},"exit-portabiliteit":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":2},"wetwacht":[]},"dpf-onafhankelijk":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":0},"wetwacht":[]},"ketenafhankelijkheid-laag":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"bewijs-actueel":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"europese-jurisdictie-uitsluiting":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":true,"open_plekken":0},"wetwacht":[]},"bijlage-a":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":false,"bewijs":false,"open_plekken":0},"wetwacht":[]},"bijlage-b":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":1},"wetwacht":[]},"bijlage-c":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":false,"termijn":false,"bewijs":true,"open_plekken":9},"wetwacht":[]},"bijlage-d":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":1},"wetwacht":[]},"bijlage-e":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":true,"open_plekken":2},"wetwacht":[]},"bijlage-f":{"status":"concept","versie":1,"goedkeurder":null,"datum":null,"geldig_vanaf":null,"smart":{"norm":true,"termijn":true,"bewijs":false,"open_plekken":1},"wetwacht":[]}},"extra":[]};
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
+// SMART-toets op de tekst van een eis, een reden en een nieuwe eis. Vaste regels (regex), geen taalmodel.
+// De toets op de eistekst is dezelfde als contracten/regels/smart.py; wijzig ze op beide plekken tegelijk.
+//   CS.smart.toets(tekst of lijst)   -> { norm, termijn, bewijs, open_plekken }
+//   CS.smart.isSmart(uitslag)        -> norm en bewijs waar en geen open plekken
+//   CS.smart.redenOk(reden)          -> minstens 20 tekens en 3 woorden
+//   CS.smart.lijktOp(tekst, eisen)   -> ids van bestaande eisen die erop lijken (hoogste eerst, hoogstens 3)
+//   CS.smart.botsing(tekst)          -> reden (tekst) als de eis tegen een beschermingseis ingaat, anders ''
+(function (root) {
+  var CS = root.CS = root.CS || {};
+
+  var INVULLEN = /\[INVULLEN:[^\]]*\]/g;
+  var EENHEID = '(?:%|procent|uur|uren|minuten|minuut|seconden|dagen|dag|werkdagen|weken|week|maanden|maand|kwartalen|kwartaal|jaar|jaren|' +
+    'euro|€|km|kilometer|MB|GB|TB|bits?|dB|MHz|GHz|keer|maal|personen|medewerkers|procent)';
+  var NORM = [
+    new RegExp('\\b\\d+(?:[.,]\\d+)?\\s*' + EENHEID + '(?![A-Za-z])', 'i'),
+    /\b(?:ISO|IEC|NEN|EN|NTA|ETSI|BIO|NIST|SOC\s*2|ENISA|ENS|FIPS|RFC|TLS)[\s/-]*\d*/i,
+    /\b(?:BIO|NIS2|AVG|UAVG|Woo|Archiefwet|Aanbestedingswet|Aw|DORA|AI-verordening|Data Act)\b/,
+    /\b[Aa]rt(?:ikel|ikelen|\.)\s*\d/,
+    /\bBBN\s?[123]\b|\bSEAL[- ]?\d\b/i
+  ];
+  var TERMIJN = new RegExp('\\b(?:binnen|uiterlijk|termijn|termijnen|looptijd|jaarlijks|maandelijks|wekelijks|dagelijks|per\\s+(?:jaar|kwartaal|maand|week|dag|uur)|' +
+    'na\\s+(?:afloop|beëindiging|ontvangst|melding|afloop)|bij\\s+(?:beëindiging|einde|ingang|afloop|aanvang)|voor\\s+(?:de\\s+)?(?:ingangsdatum|aanvang)|' +
+    'onverwijld|direct|zo\\s+spoedig|ingangsdatum|einddatum|\\d+\\s*(?:uur|uren|dagen|werkdagen|weken|maanden|jaar|jaren|minuten))(?![A-Za-z0-9_])', 'i');
+  var BEWIJS = /\b(?:verklaring|verklaart|certificaat|certificering|gecertificeerd|rapport|rapportage|audit|auditrapport|overzicht|logboek|logbestand|logging|test|testrapport|bewijs|bewijsstuk|attest|assurance|ISAE|SOC\s*2|pentest)\b/i;
+
+  function tekstVan(t) { return Array.isArray(t) ? t.map(String).join('\n') : String(t == null ? '' : t); }
+
+  function toets(tekst) {
+    var t = tekstVan(tekst), schoon = t.replace(INVULLEN, ' ');
+    return {
+      norm: NORM.some(function (p) { return p.test(schoon); }),
+      termijn: TERMIJN.test(schoon),
+      bewijs: BEWIJS.test(schoon),
+      open_plekken: (t.match(INVULLEN) || []).length
+    };
+  }
+  function isSmart(u) { return !!(u && u.norm && u.bewijs && u.open_plekken === 0); }
+
+  // Een reden telt pas als er echt iets staat: minstens 20 tekens en 3 woorden.
+  function redenOk(reden) {
+    var r = String(reden == null ? '' : reden).trim();
+    return r.length >= 20 && r.split(/\s+/).filter(function (w) { return /[\p{L}\p{N}]/u.test(w); }).length >= 3;
+  }
+
+  // Vergelijking met bestaande eisen: gedeelde woorden (Dice) op titel en tekst. Alleen de woorden uit de eis zelf tellen mee.
+  var STOP = {};
+  ('de het een van voor met bij door aan als dat dit deze die dan ook niet wel zijn wordt worden heeft hebben moet moeten kan kunnen ' +
+   'zich naar over uit tot zonder onder tussen binnen meer andere ander alle elke welke waar hun haar zijn leverancier opdrachtgever ' +
+   'gegevens eisen eis dienst').split(' ').forEach(function (w) { STOP[w] = true; });
+  function woorden(t) {
+    var uit = {};
+    String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).forEach(function (w) {
+      if (w.length > 3 && !STOP[w]) uit[w.replace(/(en|s|e)$/, '')] = true;
+    });
+    return Object.keys(uit);
+  }
+  function gelijkenis(a, b) {
+    if (!a.length || !b.length) return 0;
+    var set = {}; b.forEach(function (w) { set[w] = true; });
+    var samen = a.filter(function (w) { return set[w]; }).length;
+    return 2 * samen / (a.length + b.length);
+  }
+  // eisen: [{ id, titel, tekst: [..] }]; drempel 0,3.
+  function lijktOp(tekst, eisen) {
+    var w = woorden(tekst);
+    return (eisen || []).map(function (e) { return { id: e.id, s: gelijkenis(w, woorden((e.titel || '') + ' ' + tekstVan(e.tekst))) }; })
+      .filter(function (x) { return x.s >= 0.3; })
+      .sort(function (a, b) { return b.s - a.s || (a.id < b.id ? -1 : 1); })
+      .slice(0, 3).map(function (x) { return x.id; });
+  }
+
+  // Een eis die de bescherming opheft kan niet worden toegevoegd. Vaste zinsdelen; de beschermingseis gaat altijd voor.
+  // Een ontkenning vlak voor het zinsdeel ("geen opslag buiten de EU") maakt het juist beschermend.
+  var BOTS = [
+    [/\b(?:opslag|verwerking|verwerken|opslaan|hosting|beheer)\b[^.;]{0,60}\bbuiten\s+(?:de\s+)?(?:eu|eer|europa|europese\s+unie|nederland)\b/, 'De eis laat gegevens of beheer buiten Europa toe. De beschermingseisen vragen Europese zeggenschap.'],
+    [/\b(?:toegang|zeggenschap|beheer|sleutels?)\b[^.;]{0,60}\b(?:buitenlandse?\s+(?:overheid|instanties?|autoriteit\w*)|derde\s+landen?)\b/, 'De eis geeft een buitenlandse partij toegang of zeggenschap. Dat gaat tegen de beschermingseisen in.'],
+    [/\b(?:geen|zonder|niet\s+nodig)\s+(?:eisen?\s+(?:aan|voor|over)\s+)?(?:exit|exitplan|exitstrategie|overstap\w*|migratie\w*|dataportabiliteit)\b/, 'De eis sluit exit uit. De eisen over exit gaan voor: u moet altijd kunnen overstappen.'],
+    [/\b(?:geen|zonder)\s+(?:audit\w*|toezicht|controle\w*|logging|logboek\w*|verwerkersovereenkomst|bewerkersovereenkomst)\b/, 'De eis haalt toezicht of een verplichte afspraak weg. Dat gaat tegen de beschermingseisen in.'],
+    [/\b(?:geen|zonder)\s+(?:versleuteling|encryptie|beveiliging|meldplicht|melding)\b/, 'De eis haalt een beveiligingsmaatregel weg. Dat gaat tegen de beschermingseisen in.'],
+    [/\b(?:leverancier|aanbieder)\b[^.;]{0,40}\b(?:mag|mogen)\b[^.;]{0,60}\b(?:gegevens|data)\b[^.;]{0,60}\b(?:vrij\s+)?(?:gebruiken|delen|verkopen|doorgeven)\b/, 'De eis laat de leverancier vrij met uw gegevens omgaan. Dat gaat tegen de beschermingseisen in.'],
+    [/\bde\s+beschermingseisen?\b[^.;]{0,40}\b(?:vervalt|vervallen|geldt\s+niet|gelden\s+niet|buiten\s+toepassing)\b|\b(?:vervallen|buiten\s+toepassing)\b[^.;]{0,40}\bbeschermingseisen?\b/, 'De eis zet een beschermingseis buiten werking. Haal die eis dan weg met een reden; voeg geen tegenstrijdige eis toe.'],
+    [/\b(?:uitsluitend|alleen|enkel)\b[^.;]{0,30}\b(?:microsoft|azure|amazon|aws|google|oracle|salesforce)\b/, 'De eis schrijft een merk voor. Dat mag niet; een product mag meedoen als het aan alle eisen voldoet.']
+  ];
+  function zonder(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function botsing(tekst) {
+    var t = zonder(tekstVan(tekst).replace(/\s+/g, ' '));
+    for (var i = 0; i < BOTS.length; i++) {
+      var m = BOTS[i][0].exec(t);
+      if (!m) continue;
+      // Ontkenning direct voor het zinsdeel: "geen opslag buiten de EU" beschermt juist.
+      var voor = t.slice(Math.max(0, m.index - 25), m.index);
+      if (i === 0 || i === 1 || i === 5) { if (/\b(?:geen|niet|nooit|verbod|verboden|zonder)\s+(?:\w+\s+){0,2}$/.test(voor) || /\b(?:geen|niet|nooit|verboden|zonder)\b/.test(m[0])) continue; }
+      return BOTS[i][1];
+    }
+    return '';
+  }
+
+  // SHA-256 (synchroon) en de vaste JSON-vorm van wetwacht/besluiten.py (hash_van): gesorteerde sleutels, geen spaties, geen \u-codes.
+  // Daarmee controleert de site de hashketen van een besluitenbestand zonder server.
+  var K256 = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  function sha256(tekst) {
+    var b = utf8Bytes(tekst), l = b.length, n = ((l + 9 + 63) >> 6) << 6, m = new Uint8Array(n);
+    m.set(b); m[l] = 0x80;
+    var bits = l * 8; for (var q = 0; q < 8; q++) m[n - 1 - q] = Math.floor(bits / Math.pow(2, 8 * q)) & 255;
+    var h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19], w = new Array(64);
+    function rr(x, c) { return (x >>> c) | (x << (32 - c)); }
+    for (var o = 0; o < n; o += 64) {
+      for (var t = 0; t < 16; t++) w[t] = ((m[o + 4 * t] << 24) | (m[o + 4 * t + 1] << 16) | (m[o + 4 * t + 2] << 8) | m[o + 4 * t + 3]) | 0;
+      for (t = 16; t < 64; t++) {
+        var s0 = rr(w[t - 15], 7) ^ rr(w[t - 15], 18) ^ (w[t - 15] >>> 3), s1 = rr(w[t - 2], 17) ^ rr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+      }
+      var a = h[0], bb = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+      for (t = 0; t < 64; t++) {
+        var S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25), ch = (e & f) ^ (~e & g), t1 = (hh + S1 + ch + K256[t] + w[t]) | 0;
+        var S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22), mj = (a & bb) ^ (a & c) ^ (bb & c), t2 = (S0 + mj) | 0;
+        hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+      }
+      h = [(h[0] + a) | 0, (h[1] + bb) | 0, (h[2] + c) | 0, (h[3] + d) | 0, (h[4] + e) | 0, (h[5] + f) | 0, (h[6] + g) | 0, (h[7] + hh) | 0];
+    }
+    return h.map(function (x) { return ('00000000' + (x >>> 0).toString(16)).slice(-8); }).join('');
+  }
+  function utf8Bytes(s) {
+    var u = unescape(encodeURIComponent(s)), b = new Uint8Array(u.length);
+    for (var i = 0; i < u.length; i++) b[i] = u.charCodeAt(i);
+    return b;
+  }
+  function vasteJson(x) {
+    if (Array.isArray(x)) return '[' + x.map(vasteJson).join(',') + ']';
+    if (x && typeof x === 'object') return '{' + Object.keys(x).sort().map(function (k) { return JSON.stringify(k) + ':' + vasteJson(x[k]); }).join(',') + '}';
+    return JSON.stringify(x === undefined ? null : x);
+  }
+  function hashVan(rec) {
+    var kern = {}; Object.keys(rec).forEach(function (k) { if (k !== 'hash') kern[k] = rec[k]; });
+    return sha256(vasteJson(kern));
+  }
+
+  CS.smart = { toets: toets, isSmart: isSmart, redenOk: redenOk, lijktOp: lijktOp, botsing: botsing, sha256: sha256, vasteJson: vasteJson, hashVan: hashVan };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+// Een echt Word-bestand (.docx, Office Open XML) zonder externe bibliotheek.
+// De zip wordt hier zelf geschreven, zonder compressie (methode 0, "stored"). Geen DOM nodig; werkt ook in Node.
+//   CS.docx.vanHtml(html)       -> blokken uit de rapport-HTML (koppen, alinea's, lijsten, tabellen)
+//   CS.docx.maak(opties)        -> Uint8Array met het .docx-bestand
+//        opties: { titel, organisatie, kleur: '#rrggbb' (standaard #154273), status: 'Concept' | 'Definitief' | '', demo: bool, blokken: [...] }
+//   CS.docx.zip(bestanden)      -> Uint8Array; bestanden: [{ naam, tekst }] of [{ naam, bytes }]
+//   blok: { soort: 'h1'|'h2'|'h3'|'p'|'li'|'tabel', runs: [{ t, b, i }] }  of  { soort: 'tabel', rijen: [[ { runs, kop } ]] }
+(function (root) {
+  var CS = root.CS = root.CS || {};
+  var STANDAARD = '#154273';
+
+  // ---------------------------------------------------------------- zip (stored)
+  var CRC = null;
+  function crcTabel() {
+    CRC = [];
+    for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); CRC[n] = c >>> 0; }
+  }
+  function crc32(b) {
+    if (!CRC) crcTabel();
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function utf8(s) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(s);
+    var u = unescape(encodeURIComponent(s)), b = new Uint8Array(u.length);
+    for (var i = 0; i < u.length; i++) b[i] = u.charCodeAt(i);
+    return b;
+  }
+  function u16(a, v) { a.push(v & 255, (v >>> 8) & 255); }
+  function u32(a, v) { a.push(v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255); }
+  function samenvoegen(delen) {
+    var n = 0; delen.forEach(function (d) { n += d.length; });
+    var uit = new Uint8Array(n), p = 0;
+    delen.forEach(function (d) { uit.set(d, p); p += d.length; });
+    return uit;
+  }
+  function zip(bestanden, nu) {
+    var d = nu || new Date();
+    var tijd = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    var datum = (Math.max(0, d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    var delen = [], centraal = [], positie = 0;
+    bestanden.forEach(function (f) {
+      var naam = utf8(f.naam), data = f.bytes || utf8(f.tekst || ''), crc = crc32(data);
+      var kop = [];
+      u32(kop, 0x04034b50); u16(kop, 20); u16(kop, 0x0800); u16(kop, 0); u16(kop, tijd); u16(kop, datum);
+      u32(kop, crc); u32(kop, data.length); u32(kop, data.length); u16(kop, naam.length); u16(kop, 0);
+      var lokaal = samenvoegen([new Uint8Array(kop), naam, data]);
+      var c = [];
+      u32(c, 0x02014b50); u16(c, 20); u16(c, 20); u16(c, 0x0800); u16(c, 0); u16(c, tijd); u16(c, datum);
+      u32(c, crc); u32(c, data.length); u32(c, data.length); u16(c, naam.length); u16(c, 0); u16(c, 0); u16(c, 0); u16(c, 0); u32(c, 0); u32(c, positie);
+      centraal.push(samenvoegen([new Uint8Array(c), naam]));
+      delen.push(lokaal); positie += lokaal.length;
+    });
+    var cd = samenvoegen(centraal), eind = [];
+    u32(eind, 0x06054b50); u16(eind, 0); u16(eind, 0); u16(eind, bestanden.length); u16(eind, bestanden.length); u32(eind, cd.length); u32(eind, positie); u16(eind, 0);
+    return samenvoegen(delen.concat([cd, new Uint8Array(eind)]));
+  }
+
+  // ---------------------------------------------------------------- XML
+  function x(s) {
+    return String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function kleurHex(k) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(k || '').trim());
+    return (m ? m[1] : STANDAARD.slice(1)).toUpperCase();
+  }
+  var NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  var KOP = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+
+  function runXml(r, extra) {
+    var pr = (r.b ? '<w:b/>' : '') + (r.i ? '<w:i/>' : '') + (extra || '');
+    return '<w:r>' + (pr ? '<w:rPr>' + pr + '</w:rPr>' : '') + '<w:t xml:space="preserve">' + x(r.t) + '</w:t></w:r>';
+  }
+  function alinea(stijl, runs, opt) {
+    var ppr = (stijl ? '<w:pStyle w:val="' + stijl + '"/>' : '') + ((opt && opt.inspring) ? '<w:ind w:left="' + opt.inspring + '" w:hanging="283"/>' : '');
+    return '<w:p>' + (ppr ? '<w:pPr>' + ppr + '</w:pPr>' : '') + (runs || []).map(function (r) { return runXml(r); }).join('') + '</w:p>';
+  }
+  function tabelXml(rijen, kleur) {
+    var kolommen = 0; rijen.forEach(function (r) { kolommen = Math.max(kolommen, r.length); });
+    kolommen = kolommen || 1;
+    var breed = Math.floor(9000 / kolommen);
+    return '<w:tbl><w:tblPr><w:tblStyle w:val="Tabelraster"/><w:tblW w:w="5000" w:type="pct"/></w:tblPr><w:tblGrid>' +
+      new Array(kolommen + 1).join('<w:gridCol w:w="' + breed + '"/>') + '</w:tblGrid>' +
+      rijen.map(function (r) {
+        return '<w:tr>' + r.map(function (c) {
+          var kop = c.kop;
+          return '<w:tc><w:tcPr><w:tcW w:w="' + breed + '" w:type="dxa"/>' + (kop ? '<w:shd w:val="clear" w:color="auto" w:fill="F3F3F3"/>' : '') + '</w:tcPr>' +
+            alinea('Tabeltekst', kop ? (c.runs || []).map(function (r) { return { t: r.t, b: true, i: r.i }; }) : c.runs) + '</w:tc>';
+        }).join('') + '</w:tr>';
+      }).join('') + '</w:tbl>' + alinea('', []);
+  }
+
+  function documentXml(o, kleur) {
+    var body = (o.blokken || []).map(function (b) {
+      if (b.soort === 'tabel') return tabelXml(b.rijen || [], kleur);
+      if (b.soort === 'li') return alinea('Lijst', b.runs, { inspring: 567 });
+      var stijl = { h1: 'Kop1', h2: 'Kop2', h3: 'Kop3', klein: 'Klein' }[b.soort] || '';
+      return alinea(stijl, b.runs);
+    }).join('');
+    var sect = '<w:sectPr><w:headerReference w:type="default" r:id="rId10"/><w:footerReference w:type="default" r:id="rId11"/>' +
+      '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1418" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>';
+    return KOP + '<w:document ' + NS + '><w:body>' + body + sect + '</w:body></w:document>';
+  }
+  function stijlenXml(kleur) {
+    function par(id, naam, rpr, ppr, basis, volgende) {
+      return '<w:style w:type="paragraph" w:styleId="' + id + '"><w:name w:val="' + naam + '"/>' + (basis ? '<w:basedOn w:val="' + basis + '"/>' : '') +
+        (volgende ? '<w:next w:val="' + volgende + '"/>' : '') + '<w:qFormat/>' + (ppr ? '<w:pPr>' + ppr + '</w:pPr>' : '') + (rpr ? '<w:rPr>' + rpr + '</w:rPr>' : '') + '</w:style>';
+    }
+    return KOP + '<w:styles ' + NS + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri" w:eastAsia="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="nl-NL"/></w:rPr></w:rPrDefault>' +
+      '<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+      '<w:style w:type="paragraph" w:default="1" w:styleId="Standaard"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
+      par('Kop1', 'heading 1', '<w:b/><w:color w:val="' + kleur + '"/><w:sz w:val="40"/><w:szCs w:val="40"/>', '<w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="0"/>', 'Standaard', 'Standaard') +
+      par('Kop2', 'heading 2', '<w:b/><w:color w:val="' + kleur + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>', '<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="' + kleur + '"/></w:pBdr><w:spacing w:before="320" w:after="100"/><w:outlineLvl w:val="1"/>', 'Standaard', 'Standaard') +
+      par('Kop3', 'heading 3', '<w:b/><w:sz w:val="24"/><w:szCs w:val="24"/>', '<w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="2"/>', 'Standaard', 'Standaard') +
+      par('Lijst', 'List Paragraph', '', '<w:spacing w:after="60"/>', 'Standaard') +
+      par('Klein', 'Small', '<w:color w:val="555555"/><w:sz w:val="18"/><w:szCs w:val="18"/>', '', 'Standaard') +
+      par('Tabeltekst', 'Table Text', '<w:sz w:val="20"/><w:szCs w:val="20"/>', '<w:spacing w:after="40"/>', 'Standaard') +
+      par('Koptekst', 'header', '<w:sz w:val="20"/><w:szCs w:val="20"/>', '<w:tabs><w:tab w:val="right" w:pos="9638"/></w:tabs><w:spacing w:after="0"/>', 'Standaard') +
+      '<w:style w:type="table" w:styleId="Tabelraster"><w:name w:val="Table Grid"/><w:tblPr><w:tblBorders>' +
+      ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (z) { return '<w:' + z + ' w:val="single" w:sz="4" w:space="0" w:color="999999"/>'; }).join('') +
+      '</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>';
+  }
+  function koptekstXml(o, kleur) {
+    var rechts = [o.status, o.demo ? 'Demo' : ''].filter(Boolean).join(' · ');
+    return KOP + '<w:hdr ' + NS + '><w:p><w:pPr><w:pStyle w:val="Koptekst"/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="' + kleur + '"/></w:pBdr></w:pPr>' +
+      runXml({ t: o.organisatie || '', b: true }, '<w:color w:val="' + kleur + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>') +
+      (rechts ? '<w:r><w:tab/></w:r>' + runXml({ t: rechts, b: true }, '<w:color w:val="' + kleur + '"/>') : '') + '</w:p></w:hdr>';
+  }
+  function voettekstXml(o) {
+    var veld = function (code) { return '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ' + code + ' </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'; };
+    return KOP + '<w:ftr ' + NS + '><w:p><w:pPr><w:pStyle w:val="Koptekst"/></w:pPr>' + runXml({ t: o.titel || '' }, '<w:color w:val="555555"/><w:sz w:val="18"/>') +
+      '<w:r><w:tab/></w:r>' + runXml({ t: 'Pagina ' }, '<w:sz w:val="18"/>') + veld('PAGE') + '</w:p></w:ftr>';
+  }
+
+  function maak(o) {
+    o = o || {};
+    var kleur = kleurHex(o.kleur);
+    var nu = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+    var W = 'application/vnd.openxmlformats-officedocument.wordprocessingml.';
+    var R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    var bestanden = [
+      { naam: '[Content_Types].xml', tekst: KOP + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/word/document.xml" ContentType="' + W + 'document.main+xml"/><Override PartName="/word/styles.xml" ContentType="' + W + 'styles+xml"/>' +
+        '<Override PartName="/word/header1.xml" ContentType="' + W + 'header+xml"/><Override PartName="/word/footer1.xml" ContentType="' + W + 'footer+xml"/>' +
+        '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>' },
+      { naam: '_rels/.rels', tekst: KOP + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + R + '/officeDocument" Target="word/document.xml"/>' +
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="' + R + '/extended-properties" Target="docProps/app.xml"/></Relationships>' },
+      { naam: 'word/_rels/document.xml.rels', tekst: KOP + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + R + '/styles" Target="styles.xml"/>' +
+        '<Relationship Id="rId10" Type="' + R + '/header" Target="header1.xml"/><Relationship Id="rId11" Type="' + R + '/footer" Target="footer1.xml"/></Relationships>' },
+      { naam: 'word/document.xml', tekst: documentXml(o, kleur) },
+      { naam: 'word/styles.xml', tekst: stijlenXml(kleur) },
+      { naam: 'word/header1.xml', tekst: koptekstXml(o, kleur) },
+      { naam: 'word/footer1.xml', tekst: voettekstXml(o) },
+      { naam: 'docProps/core.xml', tekst: KOP + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+        '<dc:title>' + x(o.titel || 'Rapport') + '</dc:title><dc:creator>' + x(o.organisatie || '') + '</dc:creator><dc:language>nl-NL</dc:language>' +
+        '<dcterms:created xsi:type="dcterms:W3CDTF">' + nu + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + nu + '</dcterms:modified></cp:coreProperties>' },
+      { naam: 'docProps/app.xml', tekst: KOP + '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Contracteisen voor uw tender</Application></Properties>' }
+    ];
+    return zip(bestanden);
+  }
+
+  // ---------------------------------------------------------------- van rapport-HTML naar blokken
+  function ontsnap(t) {
+    return t.replace(/&nbsp;/g, ' ').replace(/&middot;/g, '·').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'").replace(/&#(\d+);/g, function (m, n) { return String.fromCharCode(Number(n)); }).replace(/&amp;/g, '&');
+  }
+  function vanHtml(html) {
+    var blokken = [], huidig = null, tabel = null, rij = null, cel = null, lijsten = [], b = 0, i = 0;
+    var token = /<(\/?)([a-z0-9]+)([^>]*)>|([^<]+)/gi, m;
+    function runs() { return cel ? cel.runs : (huidig ? huidig.runs : null); }
+    function open(soort) { sluit(); huidig = { soort: soort, runs: [] }; }
+    function sluit() {
+      if (huidig && !cel) {
+        var r = huidig.runs;
+        while (r.length && /^\s*$/.test(r[0].t)) r.shift();
+        while (r.length && /^\s*$/.test(r[r.length - 1].t)) r.pop();
+        if (r.length) { r[0].t = r[0].t.replace(/^\s+/, ''); r[r.length - 1].t = r[r.length - 1].t.replace(/\s+$/, ''); blokken.push(huidig); }
+      }
+      if (!cel) huidig = null;
+    }
+    function tekst(t) {
+      t = ontsnap(t.replace(/\s+/g, ' '));
+      if (!t) return;
+      var r = runs(); if (!r) { open('p'); r = huidig.runs; }
+      r.push({ t: t, b: b > 0, i: i > 0 });
+    }
+    while ((m = token.exec(html))) {
+      if (m[4] != null) { if (/[^\s]/.test(m[4]) || runs()) tekst(m[4]); continue; }
+      var dicht = !!m[1], tag = m[2].toLowerCase();
+      if (tag === 'br') { var rr = runs(); if (rr) rr.push({ t: ' ', b: false, i: false }); continue; }
+      if (tag === 'strong' || tag === 'b') { b += dicht ? -1 : 1; continue; }
+      if (tag === 'em' || tag === 'i') { i += dicht ? -1 : 1; continue; }
+      if (tag === 'h1' || tag === 'h2' || tag === 'h3') { if (dicht) sluit(); else open(tag); continue; }
+      if (tag === 'summary') { if (dicht) sluit(); else { open('p'); b++; } if (dicht) b--; continue; }
+      if (tag === 'ul' || tag === 'ol') { if (dicht) { lijsten.pop(); sluit(); } else { sluit(); lijsten.push({ o: tag === 'ol', n: 0 }); } continue; }
+      if (tag === 'li') {
+        if (dicht) { sluit(); continue; }
+        var l = lijsten[lijsten.length - 1] || { o: false, n: 0 }; l.n++;
+        open('li'); huidig.runs.push({ t: l.o ? l.n + '. ' : '• ', b: false, i: false }); continue;
+      }
+      if (tag === 'table') { if (dicht) { sluit(); if (tabel) blokken.push({ soort: 'tabel', rijen: tabel }); tabel = null; } else { sluit(); tabel = []; } continue; }
+      if (tag === 'tr') { if (dicht) { if (rij && tabel) tabel.push(rij); rij = null; } else rij = []; continue; }
+      if (tag === 'td' || tag === 'th') {
+        if (dicht) { if (cel && rij) { rij.push({ runs: cel.runs, kop: cel.kop }); } cel = null; }
+        else cel = { runs: [], kop: tag === 'th' };
+        continue;
+      }
+      if (/^(p|div|section|header|footer|article|caption|details|dt|dd)$/.test(tag)) {
+        if (dicht) { if (!cel) sluit(); } else if (!cel) { var kl = /class="[^"]*(r-klein|e-zacht)/.test(m[3]) ? 'klein' : 'p'; open(kl); }
+        continue;
+      }
+    }
+    sluit();
+    return blokken.filter(function (x) { return x.soort === 'tabel' ? x.rijen.length : true; });
+  }
+
+  CS.docx = { maak: maak, zip: zip, crc32: crc32, vanHtml: vanHtml, STANDAARD: STANDAARD, kleurHex: kleurHex };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
 // De site voor de ambtenaar: vier stappen en een rapport dat hij uitgeprint in handen krijgt.
 // De ambtenaar zegt alleen waar de tender voor is. De rest leidt de site af met vaste rekenregels:
 // soort inkoop (CS.herkenning), gegevens (trefwoorden), niveau (CS.matrix, K x D, minimaal 2),
 // eisen (CS.selectie), verantwoording per wet (CS.register), landingszones en open-source-toets (CS.bijlagen).
 // Geen taalmodel beslist. Elke afwijking heeft een reden en gaat naar het Kantoor.
 // Scherm, afdruk en Word gebruiken dezelfde lijst eisen (eisenlijst()), dus dezelfde aantallen.
+// Status per eis komt uit CS.eisenStatus (de database) en uit besluitenbestanden van het Kantoor; zonder besluit van een jurist is elke eis een concept.
 // Concept, opgesteld met hulp van AI; niet getoetst door een jurist; geen juridisch advies.
 (function (root) {
   var CS = root.CS = root.CS || {};
@@ -3595,9 +3992,12 @@ details summary{cursor:pointer;color:#154273}
   // ---------------------------------------------------------------- toestand
   function nieuw() {
     return { stap: 1, org: '', naam: '', richtlijnen: '', bestand: '', tender: '', tenderHand: false,
-      gegevens: {}, gegevensHand: false, niveauOk: false, afwijking: null, weg: {}, toe: [], aftekenaar: '', functie: '' };
+      gegevens: {}, gegevensHand: false, niveauOk: false, afwijking: null, weg: {}, toe: [], aftekenaar: '', functie: '',
+      antwoorden: {}, besluiten: [], besluitVersie: 0, besluitDemo: false, eisensetVersie: null, aanvraagId: '', puntIds: {}, puntTeller: 0, uidTeller: 0, kleur: '', definitief: false };
   }
   var S = nieuw();
+  // Een toestand zonder de nieuwere velden (oud opgeslagen of door een test gezet) krijgt de standaardwaarden.
+  function heel() { var b = nieuw(); Object.keys(b).forEach(function (k) { if (S[k] === undefined) S[k] = b[k]; }); }
   function bewaar() { try { root.localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { /* privé-venster */ } }
   function laad() {
     try {
@@ -3675,6 +4075,7 @@ details summary{cursor:pointer;color:#154273}
     var v = voorstel(); if (!v) return null;
     var a = S.afwijking;
     if (a && a.naar > v.eis) return { eis: a.naar, streef: Math.max(a.naar, v.streef) };
+    if (a && a.naar < v.eis) { var pb = puntBesluit('niveau'); if (pb && pb.besluit === 'goedgekeurd') return { eis: Math.max(2, a.naar), streef: v.streef }; }
     return { eis: v.eis, streef: v.streef };
   }
 
@@ -3686,6 +4087,91 @@ details summary{cursor:pointer;color:#154273}
     3: 'Gegevens, sleutels en beheer zijn in Europese handen. Een buitenlandse overheid kan de leverancier niet dwingen om erbij te komen of de dienst uit te zetten.',
     4: 'De dienst staat volledig onder Europese zeggenschap, ook de techniek en de keten van leveranciers.'
   };
+
+  // ---------------------------------------------------------------- status en besluiten van het Kantoor
+  var STATUSTEKST = { concept: 'Concept', goedgekeurd: 'Goedgekeurd door het Kantoor', afgekeurd: 'Afgekeurd door het Kantoor', in_herziening: 'In herziening' };
+  // Zelfde regel als wetwacht/besluiten.py: een naam of rol die op een AI of systeem lijkt wordt geweigerd.
+  var AI_NAAM = /\b(ai|a\.i\.|llm|gpt|claude|fable|taalmodel|model|bot|assistent|wetwacht|automaat|systeem)\b/i;
+  var BESLUITTYPEN = { 'eis-status': 1, weghalen: 1, toevoegen: 1, niveau: 1, wetwacht: 1 };
+  function db() { return CS.eisenStatus || null; }
+  function leeg(x) { return !String(x == null ? '' : x).trim(); }
+  function dag(t) { return String(t || '').slice(0, 10); }
+
+  // Versie van de eisenset: de ingebakken stand of het nieuwste ingelezen besluitenbestand.
+  function huidigeVersie() { return Math.max(Number((db() || {}).versie) || 0, Number(S.besluitVersie) || 0); }
+  function eisensetNieuwer() { return S.eisensetVersie != null && huidigeVersie() > S.eisensetVersie; }
+  function isDemo() { return !!((db() && db().demo) || S.besluitDemo); }
+
+  // Reden waarom een besluit niet telt; '' als het in orde is.
+  function besluitFout(b) {
+    if (!b || typeof b !== 'object') return 'Geen besluit.';
+    var j = b.jurist || {};
+    if (leeg(j.naam) || leeg(j.rol)) return 'Naam en rol van de jurist ontbreken.';
+    if (AI_NAAM.test(j.naam) || AI_NAAM.test(j.rol)) return 'Naam of rol wijst op een AI of systeem.';
+    if (String(j.rol).trim().toLowerCase() !== 'jurist') return 'De rol moet jurist zijn.';
+    if (leeg(b.reden)) return 'De reden ontbreekt.';
+    if (b.besluit !== 'goedgekeurd' && b.besluit !== 'afgekeurd') return 'Onbekend besluit.';
+    if (!BESLUITTYPEN[b.type]) return 'Onbekend soort besluit.';
+    if (b.bereik !== 'tender' && b.bereik !== 'iedereen') return 'Het bereik ontbreekt.';
+    if (b.type === 'eis-status' && leeg(b.eisId)) return 'De eis ontbreekt.';
+    if ((b.type === 'weghalen' || b.type === 'toevoegen' || b.type === 'niveau') && (leeg(b.aanvraagId) || leeg(b.puntId))) return 'De aanvraag of het punt ontbreekt.';
+    return '';
+  }
+  // Leest een besluitenbestand (al geparsed) en neemt de geldige besluiten op. Het hele bestand wordt geweigerd als de hashketen niet klopt.
+  function neemBesluitenOp(data) {
+    var uit = { gelezen: 0, geweigerd: [], fout: '' };
+    if (!data || data.soort !== 'kantoor-besluiten' || !Array.isArray(data.besluiten)) { uit.fout = 'Dit is geen besluitenbestand van het Kantoor.'; return uit; }
+    for (var i = 0; i < data.besluiten.length; i++) {
+      var b = data.besluiten[i];
+      if (!b || !CS.smart || b.hash !== CS.smart.hashVan(b) || (i > 0 && b.vorige_hash !== data.besluiten[i - 1].hash)) { uit.fout = 'De controlecode (hash) van besluit ' + (i + 1) + ' klopt niet. Het bestand is niet gebruikt.'; return uit; }
+    }
+    var bekend = {}; lijst(S.besluiten).forEach(function (b) { bekend[b.hash] = true; });
+    data.besluiten.forEach(function (b) {
+      var f = besluitFout(b);
+      if (f) { uit.geweigerd.push({ id: b.id, reden: f }); return; }
+      if (bekend[b.hash]) return;
+      var kopie = JSON.parse(JSON.stringify(b)); kopie._demo = !!data.demo;
+      S.besluiten.push(kopie); bekend[b.hash] = true; uit.gelezen++;
+    });
+    S.besluitVersie = Math.max(Number(S.besluitVersie) || 0, Number(data.versie) || 0);
+    if (data.demo) S.besluitDemo = true;
+    return uit;
+  }
+  function besluitenGesorteerd() { return lijst(S.besluiten).slice().sort(function (a, b) { return String(a.tijdstip) < String(b.tijdstip) ? -1 : (String(a.tijdstip) > String(b.tijdstip) ? 1 : 0); }); }
+  function eigen(b) { return !!S.aanvraagId && b.aanvraagId === S.aanvraagId; }
+  var PUNTTYPE = { weg: 'weghalen', toe: 'toevoegen', niveau: 'niveau' };
+  // Het laatste besluit van het Kantoor over een punt van deze aanvraag (sleutel: 'weg:<eis>', 'toe:<uid>' of 'niveau').
+  function puntBesluit(key) {
+    heel();
+    var pid = (S.puntIds || {})[key]; if (!pid) return null;
+    var type = PUNTTYPE[String(key).split(':')[0]], gevonden = null;
+    besluitenGesorteerd().forEach(function (b) { if (eigen(b) && b.puntId === pid && b.type === type) gevonden = b; });
+    return gevonden;
+  }
+  function puntId(key) {
+    if (!S.puntIds[key]) { S.puntTeller = (S.puntTeller || 0) + 1; S.puntIds[key] = 'p' + S.puntTeller; }
+    return S.puntIds[key];
+  }
+
+  // Status van een eis: de database, daarover de besluiten van het Kantoor. Zonder besluit van een jurist met naam en rol is het een concept.
+  function eisStatus(id) {
+    var d = db(), e = d && d.eisen && d.eisen[id], st = e && STATUSTEKST[e.status] ? e.status : 'concept';
+    var uit = { status: st, tender: false, goedkeurder: e && e.goedkeurder || null, datum: e && e.datum || null, reden: '', demo: !!(d && d.demo) };
+    if (st === 'goedgekeurd' && !(uit.goedkeurder && !leeg(uit.goedkeurder.naam) && !leeg(uit.goedkeurder.rol))) { uit.status = 'concept'; uit.goedkeurder = null; }
+    besluitenGesorteerd().forEach(function (b) {
+      var raakt = (b.type === 'eis-status' && b.eisId === id) || (b.type === 'toevoegen' && b.nieuweEis && b.nieuweEis.id === id && b.besluit === 'goedgekeurd' && b.bereik === 'iedereen');
+      if (!raakt || (b.bereik === 'tender' && !eigen(b))) return;
+      uit = { status: b.besluit, tender: b.bereik === 'tender', goedkeurder: b.jurist, datum: dag(b.tijdstip), reden: b.reden, demo: !!b._demo };
+    });
+    return uit;
+  }
+  function statusTekst(st) {
+    var t = st.status === 'goedgekeurd' && st.tender ? 'Goedgekeurd voor deze tender' : STATUSTEKST[st.status];
+    return t + (st.demo ? ' (demo)' : '');
+  }
+  function statusHtml(st) {
+    return '<span class="e-status e-status--' + esc(st.status) + '"' + (st.status === 'concept' ? ' title="Nog niet door het Kantoor getoetst"' : '') + '>' + esc(statusTekst(st)) + '</span>';
+  }
 
   // ---------------------------------------------------------------- eisen
   var EIS = null;
@@ -3704,33 +4190,107 @@ details summary{cursor:pointer;color:#154273}
     verwerker: 'Verwerkt de leverancier persoonsgegevens in uw opdracht? Dan is een verwerkersovereenkomst verplicht.',
     persoonsgegevens: 'Komen er persoonsgegevens in de dienst? Dan gelden de regels van de AVG.'
   };
+  var ANTWOORD = { ja: 'Ja', nee: 'Nee', onbekend: 'Weet niet' };
+  // Waarom een eis niet in het contract staat, per soort reden (de volgorde van deze lijst is de volgorde op het scherm).
+  var WEGGELATEN = [['weggehaald', 'Door u weggehaald'], ['voorwaarde', 'Een wettelijke voorwaarde geldt niet voor u'], ['datasoort', 'Past niet bij uw gegevens'],
+    ['scope', 'Past niet bij wat u inkoopt'], ['omvang', 'Past niet bij de omvang van uw inkoop'], ['hoger-niveau', 'Geldt pas bij een hoger beschermingsniveau'],
+    ['vervangen', 'Vervangen door een strengere eis'], ['andere-tendersoort', 'Hoort bij een andere soort inkoop'], ['overig', 'Andere reden']];
+
+  // Volgt de eis uit een gegeven dat uit de richtlijnen is gehaald? Dan staat dat bij de eis.
+  function volgtUit(e) {
+    var g = gegevens(), sel = (CS.selectieregels || {}).selectie || {};
+    if (!e) return '';
+    var ids = lijst(e.datasoorten).slice(), c = e.wettelijk && e.wettelijk.voorwaarde;
+    if (c && sel.voorwaarden_afgeleid && sel.voorwaarden_afgeleid[c]) ids = ids.concat(sel.voorwaarden_afgeleid[c]);
+    var namen = GEGEVENS.filter(function (x) { return g[x.id] && ids.indexOf(x.id) >= 0; }).map(function (x) { return x.label.toLowerCase(); });
+    if (!namen.length) return '';
+    return (S.gegevensHand || !S.richtlijnen.trim() ? 'Volgt uit uw keuze: ' : 'Volgt uit uw richtlijnen: ') + namen.join(', ');
+  }
 
   // Eén lijst voor scherm, afdruk en Word: gekozen eisen (min weggehaald) plus toegevoegde eisen.
   function eisenlijst() {
-    var n = niveau(); if (!n) return { eisen: [], weg: [], toe: [] };
-    var r;
+    heel();
+    var n = niveau(); if (!n) return { eisen: [], weg: [], toe: [], vragen: [], afval: [], punten: [], afgewezen: [] };
+    var r, vw = {}, mot = {};
+    Object.keys(S.antwoorden || {}).forEach(function (k) {
+      if (S.antwoorden[k] === 'ja') vw[k] = true;
+      else if (S.antwoorden[k] === 'nee') { vw[k] = false; mot[k] = 'Beantwoord met nee door de ambtenaar; de jurist toetst dit.'; }
+    });
     try {
       var ds = gegevensIds().filter(function (d) { return lijst(((CS.selectieregels || {}).selectie || {}).datasoorten).indexOf(d) >= 0; });
-      r = CS.selectie.selecteer({ niveau: n.eis, tender: [tender()], datasoorten: ds });
-    } catch (e) { r = { gekozen: [] }; }
-    var eisen = [], weg = [];
+      r = CS.selectie.selecteer({ niveau: n.eis, tender: [tender()], datasoorten: ds, voorwaarden: vw, voorwaarden_motivering: mot });
+    } catch (e) { r = { gekozen: [], afvallers: [] }; }
+    var eisen = [], weg = [], punten = [], afgewezen = [];
+    var v = voorstel();
+    if (S.afwijking && v && S.afwijking.naar < v.eis) {
+      punten.push({ key: 'niveau', type: 'niveau', wat: 'Niveau ' + v.eis + ' verlagen naar ' + S.afwijking.naar, titel: 'Niveau ' + v.eis + ' verlagen naar ' + S.afwijking.naar,
+        reden: S.afwijking.reden, soort: S.afwijking.soort, van: v.eis, naar: S.afwijking.naar });
+    }
     lijst(r.gekozen).forEach(function (g) {
       var e = eisVan(g.id) || {};
       var rij = { id: g.id, titel: g.titel, hoofdstuk: e.hoofdstuk || 'Overig', reden: g.reden || e.reden || '',
-        wettelijk: !!g.wettelijk_altijd, kern: !!g.kern, openVraag: g.open_vraag || null, tekst: lijst(e.tekst), bron: g.bron || e.bron || '' };
-      // Een kern-eis (soevereiniteit) gaat pas weg als het Kantoor akkoord geeft; tot dan blijft hij in het contract.
-      if (S.weg[g.id] && !rij.wettelijk) { rij.afwijking = S.weg[g.id]; weg.push(rij); if (rij.kern) { rij.wachtKantoor = true; eisen.push(rij); } } else eisen.push(rij);
+        wettelijk: !!g.wettelijk_altijd, kern: !!g.kern, openVraag: g.open_vraag || null, tekst: lijst(e.tekst), bron: g.bron || e.bron || '',
+        status: eisStatus(g.id), volgtUit: volgtUit(e) };
+      if (S.weg[g.id] && !rij.wettelijk) {
+        var pb = puntBesluit('weg:' + g.id);
+        punten.push({ key: 'weg:' + g.id, type: 'weghalen', wat: 'Eis weghalen: ' + g.titel, titel: g.titel, eisId: g.id, reden: S.weg[g.id].reden, soort: S.weg[g.id].soort });
+        if (pb && pb.besluit === 'afgekeurd') { rij.afgekeurdWeg = pb; eisen.push(rij); }   // de eis blijft in het contract
+        else {
+          rij.afwijking = S.weg[g.id]; weg.push(rij);
+          // Een kern-eis (soevereiniteit) gaat pas weg als het Kantoor akkoord geeft; tot dan blijft hij in het contract.
+          if (rij.kern && !(pb && pb.besluit === 'goedgekeurd')) { rij.wachtKantoor = true; eisen.push(rij); }
+        }
+      } else eisen.push(rij);
     });
-    var toe = lijst(S.toe).map(function (x, i) {
-      return { id: 'eigen-' + (i + 1), titel: x.titel, hoofdstuk: 'Toegevoegd door u', reden: x.reden, tekst: [x.tekst], toegevoegd: true, afwijking: x };
+    // Eisen die het Kantoor voor iedereen heeft toegevoegd.
+    extraEisen(n).forEach(function (x) { eisen.push(x); });
+    var toe = [];
+    lijst(S.toe).forEach(function (x, i) {
+      if (!x.uid) { S.uidTeller = (S.uidTeller || 0) + 1; x.uid = 'e' + S.uidTeller; }
+      var key = 'toe:' + x.uid, pb = puntBesluit(key);
+      punten.push({ key: key, type: 'toevoegen', wat: 'Eis toevoegen: ' + x.titel, titel: x.titel, reden: x.reden, soort: x.soort, nieuweEis: { titel: x.titel, tekst: x.tekst }, smart: x.smart || CS.smart.toets(x.titel + '. ' + x.tekst), lijktOp: x.lijktOp || [] });
+      if (pb && pb.besluit === 'afgekeurd') { afgewezen.push({ titel: x.titel, besluit: pb, i: i }); return; }
+      var st = pb ? { status: 'goedgekeurd', tender: pb.bereik === 'tender', goedkeurder: pb.jurist, datum: dag(pb.tijdstip), reden: pb.reden, demo: !!pb._demo } : { status: 'concept', tender: false, goedkeurder: null, datum: null, reden: '', demo: false };
+      toe.push({ id: 'eigen-' + (i + 1), titel: x.titel, hoofdstuk: 'Toegevoegd door u', reden: x.reden, tekst: [x.tekst], toegevoegd: true, afwijking: x, status: st, lijktOp: lijst(x.lijktOp), besloten: !!pb });
     });
-    var vragen = eisen.filter(function (e) { return e.openVraag; }).map(function (e) { return { titel: e.titel, vraag: VRAAG[e.openVraag] || 'Geldt de wettelijke voorwaarde "' + e.openVraag + '" voor uw organisatie?' }; });
-    return { eisen: eisen.concat(toe), weg: weg, toe: toe, vragen: vragen };
+    punten.forEach(function (p) { p.pb = puntBesluit(p.key); });
+    // Open vragen: een vraag blijft staan ook als hij beantwoord is.
+    var vr = {}, volg = [];
+    function vraag(c, titel) {
+      if (c === 'scope-toegang') return;
+      if (!vr[c]) { vr[c] = { id: c, vraag: VRAAG[c] || 'Geldt de wettelijke voorwaarde "' + c + '" voor uw organisatie?', titels: [], antwoord: S.antwoorden[c] || '' }; volg.push(c); }
+      vr[c].titels.push(titel);
+    }
+    lijst(r.gekozen).forEach(function (g) { var c = g.open_vraag || (S.antwoorden[g.voorwaarde] ? g.voorwaarde : null); if (c) vraag(c, g.titel); });
+    lijst(r.afvallers).forEach(function (a) { var c = a.regel === 'R-VOORWAARDE' && ((eisVan(a.id) || {}).wettelijk || {}).voorwaarde; if (c && S.antwoorden[c]) vraag(c, a.titel); });
+    // Alles wat niet in het contract staat, met reden.
+    var afval = lijst(r.afvallers).map(function (a) { return { groep: WEGGELATEN.some(function (g) { return g[0] === a.groep; }) ? a.groep : 'overig', titel: a.titel, reden: a.reden }; });
+    weg.forEach(function (e) { if (!e.wachtKantoor) afval.push({ groep: 'weggehaald', titel: e.titel, reden: e.afwijking.reden }); });
+    return { eisen: eisen.concat(toe), weg: weg, toe: toe, afgewezen: afgewezen, punten: punten, afval: afval, vragen: volg.map(function (c) { return vr[c]; }) };
+  }
+  function extraEisen(n) {
+    var uit = [], gezien = {}, d = db();
+    function pas(e, pb) {
+      if (!e || !e.id || gezien[e.id]) return;
+      if (lijst(e.niveaus).length && lijst(e.niveaus).indexOf(n.eis) < 0) return;
+      if (lijst(e.tendersoorten).length && lijst(e.tendersoorten).indexOf(tender()) < 0) return;
+      gezien[e.id] = true;
+      uit.push({ id: e.id, titel: e.titel, hoofdstuk: e.hoofdstuk || 'Toegevoegd door het Kantoor', reden: e.bron || 'Toegevoegd door het Kantoor.', wettelijk: false, kern: false, openVraag: null,
+        tekst: lijst(e.tekst), bron: e.bron || '', status: eisStatus(e.id), volgtUit: '', extra: true });
+    }
+    lijst(d && d.extra).forEach(function (e) { pas(e); });
+    besluitenGesorteerd().forEach(function (b) { if (b.type === 'toevoegen' && b.bereik === 'iedereen' && b.besluit === 'goedgekeurd' && b.nieuweEis && !eigen(b)) pas(b.nieuweEis, b); });
+    return uit;
   }
   function hoofdstukken(eisen) {
     var volg = [], per = {};
     eisen.forEach(function (e) { if (!per[e.hoofdstuk]) { per[e.hoofdstuk] = []; volg.push(e.hoofdstuk); } per[e.hoofdstuk].push(e); });
     return volg.map(function (h) { return { naam: h, eisen: per[h] }; });
+  }
+  function weggelaten(l) {
+    return WEGGELATEN.map(function (g) {
+      return { id: g[0], naam: g[1], items: l.afval.filter(function (a) { return a.groep === g[0]; }) };
+    }).filter(function (g) { return g.items.length; });
   }
 
   // Richtlijnen die tegen de beschermingseisen ingaan. Vaste trefwoorden; de beschermingseis gaat altijd voor (workflow stap 6).
@@ -3751,15 +4311,57 @@ details summary{cursor:pointer;color:#154273}
     return uit;
   }
 
-  // Wat bij het Kantoor ligt: elke verlaging, weggehaalde of toegevoegde eis.
-  function bijKantoor() {
-    var uit = [], v = voorstel(), l = eisenlijst();
-    if (S.afwijking && v && S.afwijking.naar < v.eis) uit.push({ wat: 'Niveau ' + v.eis + ' verlagen naar ' + S.afwijking.naar, reden: S.afwijking.reden, soort: S.afwijking.soort });
-    l.weg.forEach(function (e) { uit.push({ wat: 'Eis weghalen: ' + e.titel, reden: e.afwijking.reden, soort: e.afwijking.soort }); });
-    l.toe.forEach(function (e) { uit.push({ wat: 'Eis toevoegen: ' + e.titel, reden: e.afwijking.reden, soort: e.afwijking.soort }); });
+  // Wat bij het Kantoor ligt: elke verlaging, weggehaalde of toegevoegde eis waarover nog niet is besloten.
+  function bijKantoor() { return eisenlijst().punten.filter(function (p) { return !p.pb; }); }
+  // Punten waarover het Kantoor heeft besloten (met naam, rol en reden van de jurist).
+  function besloten() { return eisenlijst().punten.filter(function (p) { return p.pb; }); }
+  var SOORT_REDEN = { tender: 'Alleen voor deze tender', systeem: 'Het systeem klopt hier niet' };
+  function bereikVan(soort) { return soort === 'systeem' ? 'iedereen' : 'tender'; }
+  function wie(b) { return b.jurist.naam + ', ' + b.jurist.rol; }
+  function puntStatus(p) {
+    if (!p.pb) return 'Ligt bij het Kantoor';
+    return (p.pb.besluit === 'goedgekeurd' ? 'Goedgekeurd door ' : 'Afgekeurd door ') + wie(p.pb) + (p.pb.besluit === 'afgekeurd' ? '. Reden: ' + p.pb.reden : '') + (p.pb._demo ? ' (demo)' : '');
+  }
+
+  // Tellingen voor het rapport en voor "definitief maken".
+  function telling(l) {
+    var t = { totaal: l.eisen.length, goedgekeurd: 0, ongetoetst: 0, afgekeurd: 0 };
+    l.eisen.forEach(function (e) {
+      var s = e.status.status;
+      if (s === 'goedgekeurd') t.goedgekeurd++; else if (s === 'afgekeurd') t.afgekeurd++; else t.ongetoetst++;
+    });
+    return t;
+  }
+  function onbekend(l) { return l.vragen.filter(function (q) { return q.antwoord !== 'ja' && q.antwoord !== 'nee'; }).length + (voorstel() && voorstel().twijfel ? 1 : 0); }
+  // Definitief kan alleen als elke eis rechtmatig is, niets bij het Kantoor ligt en niets onbekend is.
+  function blokkades() {
+    var l = eisenlijst(), t = telling(l), k = bijKantoor(), o = onbekend(l), uit = [];
+    if (t.goedgekeurd < t.totaal) uit.push((t.totaal - t.goedgekeurd) + ' van de ' + t.totaal + ' eisen zijn nog niet door het Kantoor goedgekeurd.');
+    if (k.length) uit.push(k.length + (k.length === 1 ? ' punt ligt' : ' punten liggen') + ' bij het Kantoor.');
+    if (o) uit.push('Er is nog iets onbekend of onbeantwoord.');
+    if (eisensetNieuwer()) uit.push('De eisenset is nieuwer dan toen u begon. Bekijk de eisen opnieuw.');
     return uit;
   }
-  var SOORT_REDEN = { tender: 'Alleen voor deze tender', systeem: 'Het systeem klopt hier niet' };
+  function rapportStatus() { return S.definitief && !blokkades().length ? 'Definitief' : 'Concept'; }
+
+  // Aanvraag voor het Kantoor, versie 2. Een punt houdt zijn id ook als de aanvraag opnieuw wordt gemaakt.
+  function aanvraag(tijdstip) {
+    heel();
+    var v = voorstel(), nu = tijdstip || new Date().toISOString();
+    if (!S.aanvraagId) S.aanvraagId = S.org + '|' + nu;
+    var punten = bijKantoor().map(function (p) {
+      var o = { id: puntId(p.key), type: p.type };
+      if (p.type === 'weghalen') { o.eisId = p.eisId; o.titel = p.titel; }
+      else if (p.type === 'toevoegen') { o.nieuweEis = p.nieuweEis; o.smart = p.smart; o.lijktOp = p.lijktOp; }
+      else { o.van = p.van; o.naar = p.naar; }
+      o.reden = p.reden; o.bereik = bereikVan(p.soort);
+      return o;
+    });
+    return { soort: 'kantoor-aanvraag', versie: 2, id: S.aanvraagId, tijdstip: nu, organisatie: S.org, inkoop: S.naam, tendersoort: tender(), gegevens: gegevensIds(),
+      eisenset_versie: S.eisensetVersie != null ? S.eisensetVersie : huidigeVersie(),
+      voorstel: v ? { eis: v.eis, streef: v.streef, K: v.K, D: v.D } : null, aanvrager: { naam: S.aftekenaar, functie: S.functie }, punten: punten };
+  }
+  function accentKleur() { return CS.docx.kleurHex(S.kleur || ((CS.organisaties || {}).kleuren || {})[S.org] || CS.docx.STANDAARD); }
 
   // ---------------------------------------------------------------- schermen
   var STAPPEN = ['Uw tender', 'Beschermingsniveau', 'Eisen', 'Afronden'];
@@ -3834,7 +4436,9 @@ details summary{cursor:pointer;color:#154273}
       '<p class="e-zacht">Lager dan niveau 2 kan niet. Een lager niveau dan ons voorstel gaat naar het Kantoor; tot het Kantoor beslist, gelden de eisen van niveau ' + v.eis + '.</p>' +
       redenVelden('n', a) +
       '<button type="button" class="e-knop" data-actie="afwijking-opslaan">Opslaan</button> <button type="button" class="e-link" data-actie="afwijking-weg">Annuleren</button></div>';
-    var status = a ? '<p class="e-melding">' + (a.naar < v.eis ? 'U vraagt niveau ' + a.naar + '. Dit ligt bij het Kantoor. Tot het Kantoor beslist, gelden de eisen van niveau ' + v.eis + '.' :
+    var pbn = a && a.naar < v.eis ? puntBesluit('niveau') : null;
+    var status = pbn ? '<p class="e-melding">Het Kantoor heeft uw verzoek voor niveau ' + a.naar + (pbn.besluit === 'goedgekeurd' ? ' goedgekeurd' : ' afgekeurd. Reden: ' + esc(pbn.reden) + ' Het voorstel van niveau ' + v.eis + ' blijft gelden') + ' (' + esc(wie(pbn)) + ').' +
+      ' <button type="button" class="e-link" data-actie="afwijking-weg">Terug naar ons voorstel</button></p>' : a ? '<p class="e-melding">' + (a.naar < v.eis ? 'U vraagt niveau ' + a.naar + '. Dit ligt bij het Kantoor. Tot het Kantoor beslist, gelden de eisen van niveau ' + v.eis + '.' :
       'U kiest niveau ' + a.naar + ', hoger dan ons voorstel.') + ' <button type="button" class="e-link" data-actie="afwijking-weg">Terug naar ons voorstel</button></p>' : '';
     return '<h1>Uw beschermingsniveau</h1>' +
       '<div class="e-niveau"><div class="e-niveau__getal"><small>SEAL</small>' + n.eis + '</div><div>' +
@@ -3856,21 +4460,58 @@ details summary{cursor:pointer;color:#154273}
       }).join('') + '</div>';
   }
 
+  function kantoorBlokken(l) {
+    var uit = '';
+    if (eisensetNieuwer()) uit += '<p class="e-melding e-melding--let">De eisenset is nieuwer (versie ' + huidigeVersie() + ') dan toen u begon (versie ' + S.eisensetVersie + '). Kijk de eisen nog eens na. <button type="button" class="e-link" data-actie="versie-gezien">Gezien</button></p>';
+    var b = besloten();
+    if (b.length || l.afgewezen.length) {
+      uit += '<div class="e-besluiten"><h2>Besluiten van het Kantoor</h2><ul>' + b.map(function (p) {
+        return '<li class="' + (p.pb.besluit === 'goedgekeurd' ? 'ok' : 'nee') + '"><strong>' + esc(p.wat) + '</strong><br>' + esc(puntStatus(p)) + '</li>';
+      }).join('') + '</ul>' + l.afgewezen.map(function (x) { return '<p class="e-zacht">Niet toegevoegd: ' + esc(x.titel) + '. <button type="button" class="e-link" data-actie="toe-weg" data-i="' + x.i + '">Verwijderen</button></p>'; }).join('') + '</div>';
+    }
+    return uit;
+  }
+  function vragenBlok(l) {
+    if (!l.vragen.length) return '';
+    return '<div class="e-vragen"><h2>Vragen over uw organisatie</h2><p class="e-zacht">Alleen u kunt dit beantwoorden. Weet u het niet? Kies dan "Weet niet"; het rapport blijft dan een concept.</p>' + l.vragen.map(function (q) {
+      return '<fieldset class="e-vraag"><legend>' + esc(q.vraag) + '</legend><p class="e-zacht">' + esc(q.titels.slice(0, 3).join('; ')) + (q.titels.length > 3 ? ' en ' + (q.titels.length - 3) + ' andere' : '') + '</p><div class="e-radio-rij">' +
+        Object.keys(ANTWOORD).map(function (k) { return '<label class="e-radio"><input type="radio" name="e-vraag-' + esc(q.id) + '" data-vraag="' + esc(q.id) + '" value="' + k + '"' + ((q.antwoord || 'onbekend') === k ? ' checked' : '') + '> ' + ANTWOORD[k] + '</label>'; }).join('') + '</div></fieldset>';
+    }).join('') + '</div>';
+  }
+  function weglatenHtml(l, rapport) {
+    var g = weggelaten(l), tot = g.reduce(function (n, x) { return n + x.items.length; }, 0);
+    if (!tot) return '';
+    return '<details class="' + (rapport ? 'r-weglaat' : 'e-details e-weglaat') + '"><summary>Niet in uw contract en waarom (' + tot + ')</summary>' + g.map(function (x) {
+      return '<h3>' + esc(x.naam) + ' (' + x.items.length + ')</h3><ul class="' + (rapport ? 'r-klein' : 'e-zacht') + '">' + x.items.map(function (a) { return '<li><strong>' + esc(a.titel) + '.</strong> ' + esc(a.reden) + '</li>'; }).join('') + '</ul>';
+    }).join('') + '</details>';
+  }
+  function besluitKnop() {
+    return '<p class="e-besluit"><label class="e-knop e-knop--licht" for="e-besluit">Besluit van het Kantoor inlezen</label><input type="file" id="e-besluit" accept=".json,application/json" hidden></p>' +
+      (S._besluitMelding ? '<p class="e-melding" role="status">' + esc(S._besluitMelding) + '</p>' : '');
+  }
+
   function scherm3() {
-    var l = eisenlijst(), b = botsingen();
+    var l = eisenlijst(), b = botsingen(), t = telling(l);
     var groepen = hoofdstukken(l.eisen.concat(l.weg.filter(function (e) { return !e.wachtKantoor; }))).map(function (h) {
       var actief = h.eisen.filter(function (e) { return !e.afwijking || e.toegevoegd || e.wachtKantoor; }).length;
       return '<details class="e-groep" data-h="' + esc(h.naam) + '"' + (S._open && S._open[h.naam] ? ' open' : '') + '><summary><span>' + esc(h.naam) + '</span><span class="e-aantal">' + actief + '</span></summary><ul class="e-eisen">' +
         h.eisen.map(function (e) {
-          var isWeg = !!S.weg[e.id] && !e.toegevoegd && !e.wettelijk;
+          var isWeg = !!e.afwijking && !e.toegevoegd;
           var knop = e.toegevoegd ? '<button type="button" class="e-link" data-actie="toe-weg" data-i="' + (Number(e.id.split('-')[1]) - 1) + '">Verwijderen</button>' :
+            e.extra ? '' :
             e.wettelijk ? '<span class="e-zacht">Wettelijk verplicht</span>' :
             isWeg ? '<button type="button" class="e-link" data-actie="terug-eis" data-id="' + esc(e.id) + '">Terugzetten</button>' :
             '<button type="button" class="e-link" data-actie="weg-open" data-id="' + esc(e.id) + '">Weghalen</button>';
           var form = S._wegOpen === e.id ? '<div class="e-afwijk">' + redenVelden('e', null) +
             '<button type="button" class="e-knop" data-actie="weg-opslaan" data-id="' + esc(e.id) + '">Weghalen</button> <button type="button" class="e-link" data-actie="weg-annuleer">Annuleren</button></div>' : '';
-          return '<li class="' + (isWeg ? (e.kern ? 'wacht' : 'weg') : '') + (e.toegevoegd ? ' toe' : '') + '"><div class="e-eis"><div><strong>' + esc(e.titel) + '</strong>' +
-            '<p>' + esc(isWeg ? (e.kern ? 'Blijft staan tot het Kantoor akkoord geeft. Uw reden: ' : 'Weggehaald: ') + S.weg[e.id].reden + (e.kern ? '' : ' (ligt bij het Kantoor)') : (e.toegevoegd ? 'Toegevoegd: ' + e.reden + ' (ligt bij het Kantoor)' : eersteZin(e.reden))) + '</p></div>' + knop + '</div>' + form + '</li>';
+          var tekst = isWeg ? (e.kern && e.wachtKantoor ? 'Blijft staan tot het Kantoor akkoord geeft. Uw reden: ' : 'Weggehaald: ') + e.afwijking.reden + (e.wachtKantoor || e.kern ? '' : (puntBesluit('weg:' + e.id) ? '' : ' (ligt bij het Kantoor)')) :
+            e.toegevoegd ? 'Toegevoegd: ' + e.reden + (e.besloten ? '' : ' (ligt bij het Kantoor)') : eersteZin(e.reden);
+          var extra = (e.afgekeurdWeg ? '<p class="e-afgekeurd">Het Kantoor heeft het weghalen afgekeurd (' + esc(wie(e.afgekeurdWeg)) + '). Reden: ' + esc(e.afgekeurdWeg.reden) + '</p>' : '') +
+            (e.status.status === 'afgekeurd' && e.status.reden ? '<p class="e-afgekeurd">Afgekeurd door ' + esc(wie({ jurist: e.status.goedkeurder || { naam: '', rol: '' } })) + '. Reden: ' + esc(e.status.reden) + '</p>' : '') +
+            (e.volgtUit ? '<p class="e-zacht">' + esc(e.volgtUit) + '</p>' : '') +
+            (e.lijktOp && e.lijktOp.length ? '<p class="e-zacht">Lijkt op: ' + esc(e.lijktOp.map(function (id) { return (eisVan(id) || {}).titel || id; }).join('; ')) + '</p>' : '');
+          return '<li class="' + (isWeg ? (e.wachtKantoor ? 'wacht' : 'weg') : '') + (e.toegevoegd ? ' toe' : '') + '"><div class="e-eis"><div><strong>' + esc(e.titel) + '</strong> ' + statusHtml(e.status) +
+            '<p>' + esc(tekst) + '</p>' + extra + '</div>' + knop + '</div>' + form + '</li>';
         }).join('') + '</ul></details>';
     }).join('');
     var toeForm = S._toeOpen ? '<div class="e-afwijk"><h2>Eis toevoegen</h2><label class="e-label-veld" for="e-toe-titel">Korte naam</label><input id="e-toe-titel" class="e-veld">' +
@@ -3879,22 +4520,29 @@ details summary{cursor:pointer;color:#154273}
       '<p><button type="button" class="e-knop e-knop--licht" data-actie="toe-open">Eis toevoegen</button></p>';
     return '<h1>De eisen in uw contract</h1>' +
       '<p class="e-intro">Uw contract krijgt <strong>' + l.eisen.length + ' eisen</strong>. Ze horen bij niveau ' + niveau().eis + ' en bij ' + esc((soort(tender()) || {}).label || 'uw inkoop') + '. U hoeft niets te doen. Past een eis niet, haal hem dan weg met een reden.</p>' +
+      '<p class="e-zacht e-statusregel">' + (isDemo() ? '<span class="e-status e-status--demo">Demo</span> ' : '') + t.ongetoetst + ' van de ' + t.totaal + ' eisen zijn nog niet door het Kantoor getoetst' + (t.afgekeurd ? '; ' + t.afgekeurd + ' zijn afgekeurd' : '') + '. Eisenset versie ' + huidigeVersie() + '.</p>' +
       b.map(function (x) { return '<p class="e-melding e-melding--let">' + esc(x) + '</p>'; }).join('') +
-      groepen + toeForm + knoppen(true, 'Verder');
+      kantoorBlokken(l) + vragenBlok(l) +
+      groepen + toeForm + weglatenHtml(l, false) + besluitKnop() + knoppen(true, 'Verder');
   }
 
   function scherm4() {
-    var l = eisenlijst(), k = bijKantoor(), v = voorstel(), n = niveau();
-    var klaar = S.aftekenaar.trim().length > 1;
+    var l = eisenlijst(), k = bijKantoor(), v = voorstel(), n = niveau(), t = telling(l), bl = blokkades();
+    var klaar = S.aftekenaar.trim().length > 1, def = rapportStatus() === 'Definitief';
     return '<h1>Afronden</h1>' +
       '<ul class="e-samenvatting"><li><span>Beschermingsniveau</span><strong>SEAL ' + n.eis + (n.streef > n.eis ? ' (extra punten voor ' + n.streef + ')' : '') + '</strong></li>' +
       '<li><span>Eisen in het contract</span><strong>' + l.eisen.length + '</strong></li>' +
+      '<li><span>Door het Kantoor goedgekeurd</span><strong>' + t.goedgekeurd + ' van ' + t.totaal + '</strong></li>' +
       '<li><span>Ligt bij het Kantoor</span><strong>' + (k.length ? k.length + (k.length === 1 ? ' punt' : ' punten') : 'niets') + '</strong></li></ul>' +
-      (k.length ? '<p class="e-melding">U kunt het rapport nu al printen. Het staat als <strong>concept</strong> tot het Kantoor uw ' + (k.length === 1 ? 'aanpassing' : k.length + ' aanpassingen') + ' heeft beoordeeld.</p>' : '') +
-      (v && v.twijfel ? '<p class="e-melding e-melding--let">Niet alles is bekend; het rapport blijft een concept tot het is uitgezocht.</p>' : '') +
+      (eisensetNieuwer() ? '<p class="e-melding e-melding--let">De eisenset is nieuwer (versie ' + huidigeVersie() + ') dan toen u begon (versie ' + S.eisensetVersie + '). <button type="button" class="e-link" data-actie="versie-gezien">Gezien</button></p>' : '') +
+      (def ? '<p class="e-melding">Dit rapport is <strong>definitief</strong>. <button type="button" class="e-link" data-actie="concept">Terug naar concept</button></p>' :
+        '<p class="e-melding">Het rapport staat als <strong>concept</strong>. U kunt het wel al printen.</p>' +
+        (bl.length ? '<ul class="e-zacht">' + bl.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p><button type="button" class="e-knop e-knop--licht" data-actie="definitief">Rapport definitief maken</button></p>')) +
       '<h2>Wie is verantwoordelijk?</h2><p class="e-zacht">De site rekent alleen. U tekent voor de uitkomst.</p>' +
       '<label class="e-label-veld" for="e-wie">Uw naam</label><input id="e-wie" class="e-veld" value="' + esc(S.aftekenaar) + '">' +
       '<label class="e-label-veld" for="e-functie">Uw functie</label><input id="e-functie" class="e-veld" value="' + esc(S.functie) + '" placeholder="Bijvoorbeeld: inkoopadviseur">' +
+      '<label class="e-label-veld" for="e-kleur">Kleur van uw organisatie</label><input id="e-kleur" type="color" value="#' + accentKleur().toLowerCase() + '"> <span class="e-zacht">voor het rapport en het Word-bestand</span>' +
+      besluitKnop() +
       '<div class="e-knoppen"><button type="button" class="e-knop e-knop--terug" data-actie="terug">Vorige</button>' +
       '<span class="e-knoppen__rechts">' + (k.length ? '<button type="button" class="e-knop e-knop--licht" data-actie="kantoor">Naar het Kantoor sturen</button> ' : '') + '<button type="button" class="e-knop e-knop--licht" data-actie="word"' + (klaar ? '' : ' disabled') + '>Download Word</button> ' +
       '<button type="button" class="e-knop" data-actie="rapport"' + (klaar ? '' : ' disabled') + '>Rapport bekijken en printen</button></span></div>' +
@@ -3919,13 +4567,14 @@ details summary{cursor:pointer;color:#154273}
   }
 
   function rapportHtml(metTekst) {
-    var v = voorstel(), n = niveau(), l = eisenlijst(), k = bijKantoor(), t = soort(tender()) || {};
-    var concept = k.length || v.twijfel;
+    var v = voorstel(), n = niveau(), l = eisenlijst(), k = bijKantoor(), t = soort(tender()) || {}, tl = telling(l);
+    var status = rapportStatus(), concept = status === 'Concept';
     var datum = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
-    var h = '<article class="e-rapport">' +
-      '<header class="r-kop"><div class="r-org">' + esc(opdrachtgever()) + '</div><div class="r-stempel' + (concept ? ' concept' : '') + '">' + (concept ? 'Concept' : 'Gereed') + '</div></header>' +
-      '<h1>Beschermingsniveau en eisen</h1><p class="r-sub">' + esc(S.naam || t.label || 'Uw inkoop') + ' &middot; ' + esc(datum) + '</p>' +
-      '<section class="r-uitkomst"><div class="r-getal"><small>SEAL</small>' + n.eis + '</div><div><p><strong>Uw contract vraagt beschermingsniveau ' + n.eis + '.</strong>' +
+    var h = '<article class="e-rapport" style="--accent:#' + accentKleur() + '">' +
+      '<header class="r-kop"><div class="r-org">' + esc(opdrachtgever()) + '</div><div>' + (isDemo() ? '<span class="r-stempel concept">Demo</span> ' : '') + '<span class="r-stempel' + (concept ? ' concept' : '') + '">' + status + '</span></div></header>' +
+      '<h1>Beschermingsniveau en eisen</h1><p class="r-sub">' + esc(S.naam || t.label || 'Uw inkoop') + ' &middot; ' + esc(datum) + ' &middot; eisenset versie ' + huidigeVersie() + '</p>' +
+      (concept ? '<p class="r-concept"><strong>Concept.</strong> ' + tl.ongetoetst + ' van de ' + tl.totaal + ' eisen zijn nog niet door het Kantoor getoetst' + (tl.afgekeurd ? '; ' + tl.afgekeurd + ' zijn afgekeurd' : '') + '.</p>' : '') +
+      '<section class="r-uitkomst"><div class="r-getal"><small>SEAL</small> ' + n.eis + '</div><div><p><strong>Uw contract vraagt beschermingsniveau ' + n.eis + '.</strong>' +
       (n.streef > n.eis ? ' Een aanbieder die niveau ' + n.streef + ' haalt, krijgt extra punten bij de gunning.' : '') + '</p><p>' + esc(BETEKENIS[n.eis]) + '</p>' +
       '<p><strong>' + l.eisen.length + ' eisen</strong> in het contract' + (k.length ? ', ' + k.length + (k.length === 1 ? ' punt ligt' : ' punten liggen') + ' bij het Kantoor' : '') + '.</p></div></section>' +
       '<h2>1. Waarom dit niveau</h2><ul>' + uitleg(v).map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>' +
@@ -3934,11 +4583,12 @@ details summary{cursor:pointer;color:#154273}
       (S.richtlijnen.trim() ? '<tr><th>Uw richtlijnen</th><td>' + esc(S.richtlijnen.trim().slice(0, 600)) + (S.richtlijnen.trim().length > 600 ? '...' : '') + '</td></tr>' : '') + '</table>';
     var b = botsingen();
     if (b.length) h += '<p><strong>Let op bij uw richtlijnen.</strong> ' + b.map(esc).join(' ') + '</p>';
-    h += '<h2>2. Wat u heeft aangepast</h2>' + (k.length ? '<table class="r-tabel r-rijen"><tr><th>Aanpassing</th><th>Reden</th><th>Status</th></tr>' + k.map(function (x) {
-      return '<tr><td>' + esc(x.wat) + '</td><td>' + esc(x.reden) + ' <em>(' + esc(SOORT_REDEN[x.soort] || '') + ')</em></td><td>Ligt bij het Kantoor</td></tr>';
+    var alle = l.punten;
+    h += '<h2>2. Wat u heeft aangepast</h2>' + (alle.length ? '<table class="r-tabel r-rijen"><tr><th>Aanpassing</th><th>Reden</th><th>Status</th></tr>' + alle.map(function (x) {
+      return '<tr><td>' + esc(x.wat) + '</td><td>' + esc(x.reden) + ' <em>(' + esc(SOORT_REDEN[x.soort] || '') + ')</em></td><td>' + esc(puntStatus(x)) + '</td></tr>';
     }).join('') + '</table>' : '<p>Niets. U heeft het voorstel overgenomen.</p>');
-    if (l.vragen.length) h += '<h2>Nog uitzoeken</h2><p>Bij deze eisen hangt het af van een vraag die alleen uw organisatie kan beantwoorden. Laat de jurist dit nagaan.</p><ul>' +
-      l.vragen.map(function (q) { return '<li><strong>' + esc(q.titel) + ':</strong> ' + esc(q.vraag) + '</li>'; }).join('') + '</ul>';
+    if (l.vragen.length) h += '<h2>Vragen over uw organisatie</h2><p>Bij deze eisen hangt het af van een vraag die alleen uw organisatie kan beantwoorden. Laat de jurist uw antwoorden nagaan.</p><ul>' +
+      l.vragen.map(function (q) { return '<li><strong>' + esc(q.vraag) + '</strong> Antwoord: ' + esc(ANTWOORD[q.antwoord] || ANTWOORD.onbekend) + '. <span class="r-klein">(' + esc(q.titels.join('; ')) + ')</span></li>'; }).join('') + '</ul>';
     var zones = ((CS.bijlagen || {}).landingszones || {}).perNiveau || {};
     var past = lijst(zones[n.eis]).filter(function (z) { return z.uitkomst === 'ja'; });
     h += '<h2>3. Welke oplossingen passen</h2><p>Soorten oplossingen die bij niveau ' + n.eis + ' passen, zonder uitzonderingsbesluit:</p><ul>' +
@@ -3946,10 +4596,14 @@ details summary{cursor:pointer;color:#154273}
       '<p class="r-klein">Dit gaat over soorten aanbieders, niet over een merk. Toets een concreet aanbod altijd aan de eisen. Past geen enkele aanbieder alleen, dan mag een combinatie of consortium inschrijven.</p>';
     h += '<h2>4. De eisen (' + l.eisen.length + ')</h2>' + hoofdstukken(l.eisen).map(function (g) {
       return '<h3>' + esc(g.naam) + '</h3><ol class="r-eisen">' + g.eisen.map(function (e) {
-        return '<li><strong>' + esc(e.titel) + '</strong>' + (e.toegevoegd ? ' <em>(door u toegevoegd, ligt bij het Kantoor)</em>' : '') + (e.wachtKantoor ? ' <em>(u wilt deze eis weghalen; dat ligt bij het Kantoor)</em>' : '') +
+        return '<li><strong>' + esc(e.titel) + '</strong> <em>[' + esc(statusTekst(e.status)) + ']</em>' + (e.toegevoegd ? ' <em>(door u toegevoegd' + (e.besloten ? '' : ', ligt bij het Kantoor') + ')</em>' : '') + (e.wachtKantoor ? ' <em>(u wilt deze eis weghalen; dat ligt bij het Kantoor)</em>' : '') +
+          (e.volgtUit ? ' <span class="r-klein">' + esc(e.volgtUit) + '</span>' : '') +
+          (e.status.status === 'afgekeurd' && e.status.reden ? ' <span class="r-klein">Reden van het Kantoor: ' + esc(e.status.reden) + '</span>' : '') +
           (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(vul(p)) + '</p>'; }).join('') : '<br><span class="r-klein">' + esc(eersteZin(e.reden)) + '</span>') + '</li>';
       }).join('') + '</ol>';
     }).join('');
+    var wl = weglatenHtml(l, true);
+    if (wl) h += '<h2>5. Niet in uw contract en waarom</h2>' + wl;
     var reg = register();
     if (reg) {
       h += '<h2>Bijlage A. Verantwoording per wet</h2><p class="r-klein">Eén keer vastgelegd, voor elke verantwoording te gebruiken. Of een wet voor uw organisatie geldt, beoordeelt de jurist.</p><table class="r-tabel r-rijen"><tr><th>Kader</th><th>Eisen</th><th>Geldt</th></tr>' +
@@ -3962,7 +4616,7 @@ details summary{cursor:pointer;color:#154273}
     if (lv) h += '<h2>Bijlage B. Overweegt u open source?</h2><p class="r-klein">Toets dan of het project levensvatbaar is. Vaste drempels, aanname van het team:</p><ul class="r-klein">' +
       lv.regels.map(function (r) { return '<li><strong>' + esc(r.naam) + '.</strong> ' + esc(r.waarom) + '</li>'; }).join('') + '</ul>';
     h += '<footer class="r-voet"><p><strong>Verantwoordelijk:</strong> ' + esc(S.aftekenaar) + (S.functie ? ', ' + esc(S.functie) : '') + ', ' + esc(opdrachtgever()) + '. Handtekening: ______________________</p>' +
-      '<p>Dit rapport is gemaakt met vaste rekenregels. Geen AI heeft iets besloten. De eisen zijn een voorstel van het team en nog niet getoetst door een jurist of het Kantoor. Geen juridisch advies.</p></footer></article>';
+      '<p>Dit rapport is gemaakt met vaste rekenregels. Geen AI heeft iets besloten. ' + (concept ? 'Dit is een concept: de eisen zijn een voorstel van het team en nog niet allemaal door het Kantoor getoetst. ' : 'Alle eisen zijn door het Kantoor goedgekeurd. ') + 'Geen juridisch advies.</p></footer></article>';
     return h;
   }
 
@@ -3972,27 +4626,26 @@ details summary{cursor:pointer;color:#154273}
       rapportHtml(false);
   }
 
-  function wordBestand() {
-    var css = 'body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{font-size:20pt;color:#154273}h2{font-size:14pt;color:#154273}h3{font-size:12pt}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px;vertical-align:top;text-align:left}.r-klein{font-size:9pt;color:#444}';
-    var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Rapport</title><style>' + css + '</style></head><body>' + rapportHtml(true) + '</body></html>';
-    download(html, 'application/msword', 'rapport-' + slug() + '.doc');
+  var DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  // Een echt .docx-bestand (OOXML), met de naam van de organisatie in de kop en haar kleur; dezelfde eisen als scherm en afdruk.
+  function docxBytes() {
+    var t = soort(tender()) || {};
+    return CS.docx.maak({ titel: 'Beschermingsniveau en eisen: ' + (S.naam || t.label || 'uw inkoop'), organisatie: opdrachtgever(), kleur: accentKleur(),
+      status: rapportStatus(), demo: isDemo(), blokken: CS.docx.vanHtml(rapportHtml(true)) });
   }
+  function wordBestand() { download(docxBytes(), DOCX_TYPE, 'rapport-' + slug() + '.docx'); }
 
-  // Aanvraag voor het Kantoor: elke afwijking met reden, soort en wie het vraagt. Nu een bestand; later een koppeling.
+  // Aanvraag voor het Kantoor (versie 2): elke afwijking met reden, bereik en wie het vraagt. Nu een bestand; later een koppeling.
   function kantoorBestand() {
-    var v = voorstel();
-    var data = { soort: 'kantoor-aanvraag', versie: 1, tijdstip: new Date().toISOString(), organisatie: S.org, inkoop: S.naam, tendersoort: tender(),
-      gegevens: gegevensIds(), voorstel: v ? { eis: v.eis, streef: v.streef, K: v.K, D: v.D } : null, aanvrager: { naam: S.aftekenaar, functie: S.functie },
-      punten: bijKantoor() };
-    download(JSON.stringify(data, null, 2), 'application/json', 'kantoor-aanvraag-' + slug() + '.json');
+    download(JSON.stringify(aanvraag(), null, 2), 'application/json', 'kantoor-aanvraag-' + slug() + '.json');
+    teken();
   }
   function slug() { return String(S.naam || 'tender').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tender'; }
-  // In de artifact-viewer gaat een download via claude.use('downloads'); daarbuiten via een gewone link.
+  // In de artifact-viewer gaat een tekstdownload via claude.use('downloads'); daarbuiten en voor bestanden met bytes via een gewone link.
   function download(inhoud, type, naam) {
-    var tekst = (type === 'application/msword' ? '\ufeff' : '') + inhoud;
-    if (root.claude && typeof root.claude.use === 'function') {
+    if (typeof inhoud === 'string' && root.claude && typeof root.claude.use === 'function') {
       root.claude.use('downloads').then(function (d) {
-        if (d) return d.save({ filename: naam, data: tekst }).catch(function () { /* geweigerd door de gebruiker */ });
+        if (d) return d.save({ filename: naam, data: inhoud }).catch(function () { /* geweigerd door de gebruiker */ });
         linkDownload(inhoud, type, naam);
       }, function () { linkDownload(inhoud, type, naam); });
       return;
@@ -4000,7 +4653,7 @@ details summary{cursor:pointer;color:#154273}
     linkDownload(inhoud, type, naam);
   }
   function linkDownload(inhoud, type, naam) {
-    var blob = new Blob(type === 'application/msword' ? ['\ufeff', inhoud] : [inhoud], { type: type });
+    var blob = new Blob([inhoud], { type: type });
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = naam;
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
@@ -4009,6 +4662,7 @@ details summary{cursor:pointer;color:#154273}
   function teken(focus) {
     var m = document.getElementById('e-main');
     if (!m) return;
+    if (S.eisensetVersie == null) S.eisensetVersie = huidigeVersie();
     var f = [null, scherm1, scherm2, scherm3, scherm4, scherm5][S.stap] || scherm1;
     m.innerHTML = voortgang() + f();
     document.body.classList.toggle('e-rapportmodus', S.stap === 5);
@@ -4025,10 +4679,30 @@ details summary{cursor:pointer;color:#154273}
   }
   function radio(naam) { var r = document.querySelector('input[name="' + naam + '"]:checked'); return r ? r.value : ''; }
   function waarde(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
-  function melding(id, tekst) { var e = document.getElementById(id); if (e) { e.classList.add('e-fout'); e.focus(); } if (tekst) root.alert && false; }
+  // Zet het veld in de fout-stand en toont de tekst eronder (zonder het scherm opnieuw te tekenen, zodat wat is getypt blijft staan).
+  function melding(id, tekst) {
+    var e = document.getElementById(id);
+    if (!e) return;
+    e.classList.add('e-fout'); e.setAttribute('aria-invalid', 'true');
+    var oud = document.getElementById(id + '-fout'); if (oud) oud.remove();
+    if (tekst) { var p = document.createElement('p'); p.id = id + '-fout'; p.className = 'e-foutmelding'; p.setAttribute('role', 'alert'); p.textContent = tekst; e.insertAdjacentElement('afterend', p); e.setAttribute('aria-describedby', p.id); }
+    e.focus();
+  }
+  var REDEN_FOUT = 'Schrijf wat meer: minstens 20 tekens en 3 woorden.';
+  function redenGoed(r) { return CS.smart ? CS.smart.redenOk(r) : r.length >= 20; }
 
   var VOORBEELD = { org: "Den Haag ('s-Gravenhage) (gemeente)", naam: 'Nieuw zaaksysteem',
     richtlijnen: 'Wij zoeken een zaaksysteem als dienst voor vergunningen, meldingen openbare ruimte en bezwaarschriften. Ongeveer 400 medewerkers werken er dagelijks mee. Het systeem bevat dossiers van inwoners met naam, adres en BSN, en koppelt met de BRP en DigiD. De voorkeur gaat uit naar Microsoft Azure.' };
+
+  // Toets van een nieuwe eis: geen open plekken, niet tegen een beschermingseis, meetbaar (norm en bewijsmiddel). Daarna de vergelijking met bestaande eisen.
+  function toetsNieuweEis(titel, tekst) {
+    var volledig = titel + '. ' + tekst, sm = CS.smart.toets(volledig), uit = { smart: sm, lijktOp: CS.smart.lijktOp(volledig, lijst((CS.selectieregels || {}).eisen)) };
+    var bots = CS.smart.botsing(volledig);
+    if (bots) uit.fout = 'Deze eis kan niet worden toegevoegd. ' + bots;
+    else if (sm.open_plekken) uit.fout = 'Vul eerst de plekken in die nog open staan ([INVULLEN: ...]).';
+    else if (!CS.smart.isSmart(sm)) uit.fout = 'Maak de eis meetbaar: noem een norm of getal en een bewijsmiddel, zoals een verklaring, certificaat of rapport.';
+    return uit;
+  }
 
   function opKlik(ev) {
     var t = ev.target.closest('[data-actie]'); if (!t) return;
@@ -4041,25 +4715,33 @@ details summary{cursor:pointer;color:#154273}
     if (a === 'afwijking-opslaan') {
       var naar = Number(radio('e-naar')), reden = waarde('e-reden-n'), v = voorstel();
       if (!naar) return melding('e-afwijk');
-      if (naar < v.eis && reden.length < 3) return melding('e-reden-n');
+      if (naar < v.eis && !redenGoed(reden)) return melding('e-reden-n', REDEN_FOUT);
+      delete S.puntIds.niveau;
       S.afwijking = { naar: Math.max(2, naar), reden: reden, soort: radio('e-soort-n') || 'tender', van: v.eis, status: naar < v.eis ? 'bij Kantoor' : 'verhoogd' };
       S._afwijkOpen = false; return teken();
     }
     if (a === 'weg-open') { S._wegOpen = t.getAttribute('data-id'); return teken(); }
     if (a === 'weg-annuleer') { S._wegOpen = null; return teken(); }
     if (a === 'weg-opslaan') {
-      var r = waarde('e-reden-e'); if (r.length < 3) return melding('e-reden-e');
-      S.weg[t.getAttribute('data-id')] = { reden: r, soort: radio('e-soort-e') || 'tender' }; S._wegOpen = null; return teken();
+      var r = waarde('e-reden-e'); if (!redenGoed(r)) return melding('e-reden-e', REDEN_FOUT);
+      var wid = t.getAttribute('data-id'); delete S.puntIds['weg:' + wid];   // een nieuwe vraag krijgt een nieuw punt
+      S.weg[wid] = { reden: r, soort: radio('e-soort-e') || 'tender' }; S._wegOpen = null; return teken();
     }
-    if (a === 'terug-eis') { delete S.weg[t.getAttribute('data-id')]; return teken(); }
+    if (a === 'terug-eis') { delete S.weg[t.getAttribute('data-id')]; delete S.puntIds['weg:' + t.getAttribute('data-id')]; return teken(); }
     if (a === 'toe-open') { S._toeOpen = true; return teken(); }
     if (a === 'toe-annuleer') { S._toeOpen = false; return teken(); }
     if (a === 'toe-opslaan') {
       var ti = waarde('e-toe-titel'), tk = waarde('e-toe-tekst'), rd = waarde('e-reden-t');
-      if (!ti) return melding('e-toe-titel'); if (!tk) return melding('e-toe-tekst'); if (rd.length < 3) return melding('e-reden-t');
-      S.toe.push({ titel: ti, tekst: tk, reden: rd, soort: radio('e-soort-t') || 'tender' }); S._toeOpen = false; return teken();
+      if (!ti) return melding('e-toe-titel', 'Geef de eis een korte naam.'); if (!tk) return melding('e-toe-tekst', 'Schrijf op wat de leverancier moet doen.');
+      var nt = toetsNieuweEis(ti, tk); if (nt.fout) return melding('e-toe-tekst', nt.fout);
+      if (!redenGoed(rd)) return melding('e-reden-t', REDEN_FOUT);
+      S.uidTeller = (S.uidTeller || 0) + 1;
+      S.toe.push({ uid: 'e' + S.uidTeller, titel: ti, tekst: tk, reden: rd, soort: radio('e-soort-t') || 'tender', smart: nt.smart, lijktOp: nt.lijktOp }); S._toeOpen = false; return teken();
     }
     if (a === 'toe-weg') { S.toe.splice(Number(t.getAttribute('data-i')), 1); return teken(); }
+    if (a === 'versie-gezien') { S.eisensetVersie = huidigeVersie(); return teken(); }
+    if (a === 'definitief') { if (!blokkades().length) S.definitief = true; return teken(); }
+    if (a === 'concept') { S.definitief = false; return teken(); }
     if (a === 'rapport') { S.stap = 5; return teken(true); }
     if (a === 'print') { root.print(); return; }
     if (a === 'word') { wordBestand(); return; }
@@ -4072,6 +4754,7 @@ details summary{cursor:pointer;color:#154273}
     else if (t.id === 'e-tekst') { S.richtlijnen = t.value; clearTimeout(opInvoer.w); opInvoer.w = setTimeout(tekenHerkend, 250); }
     else if (t.id === 'e-wie') { S.aftekenaar = t.value; var ok = S.aftekenaar.trim().length > 1; document.querySelectorAll('[data-actie="word"],[data-actie="rapport"]').forEach(function (k) { k.disabled = !ok; }); var hint = document.getElementById('e-naamhint'); if (hint) hint.hidden = ok; bewaar(); }
     else if (t.id === 'e-functie') { S.functie = t.value; bewaar(); }
+    else if (t.id === 'e-kleur') { S.kleur = t.value; bewaar(); }
   }
   function opWijzig(ev) {
     var t = ev.target;
@@ -4080,6 +4763,17 @@ details summary{cursor:pointer;color:#154273}
       if (!S.gegevensHand) { S.gegevens = herkendeGegevens(); S.gegevensHand = true; }
       S.gegevens[t.getAttribute('data-gegeven')] = t.checked; tekenHerkend();
     } else if (t.id === 'e-file' && t.files && t.files[0]) leesBestand(t.files[0]);
+    else if (t.hasAttribute('data-vraag')) { S.antwoorden[t.getAttribute('data-vraag')] = t.value; teken(); }
+    else if (t.id === 'e-besluit' && t.files && t.files[0]) leesBesluitBestand(t.files[0]);
+  }
+  function leesBesluitBestand(f) {
+    var lees = typeof f.text === 'function' ? f.text() : new Promise(function (ok, nee) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = nee; r.readAsText(f); });
+    lees.then(function (tekst) {
+      var data; try { data = JSON.parse(tekst); } catch (e) { data = null; }
+      var u = neemBesluitenOp(data);
+      S._besluitMelding = u.fout || (u.gelezen + (u.gelezen === 1 ? ' besluit' : ' besluiten') + ' ingelezen' + (u.geweigerd.length ? '; ' + u.geweigerd.length + ' geweigerd (' + u.geweigerd.map(function (x) { return x.reden; }).join(' ') + ')' : '') + '.');
+      teken();
+    }, function () { S._besluitMelding = 'Dit bestand kon niet worden gelezen.'; teken(); });
   }
   function leesBestand(f) {
     if (!CS.documentinvoer) return;
@@ -4102,11 +4796,13 @@ details summary{cursor:pointer;color:#154273}
     m.addEventListener('drop', function (e) { if (e.target.closest('#e-sleep') && e.dataTransfer.files[0]) { e.preventDefault(); leesBestand(e.dataTransfer.files[0]); } });
     var opnieuw = document.getElementById('e-opnieuw');
     if (opnieuw) opnieuw.addEventListener('click', function () { S = nieuw(); teken(true); });
+    root.addEventListener('beforeprint', function () { document.querySelectorAll('.e-rapport details').forEach(function (d) { d.open = true; }); });
     teken();
   }
 
   CS.eenvoudig = { start: start, _test: { get S() { return S; }, set S(x) { S = x; }, tender: tender, gegevensIds: gegevensIds, voorstel: voorstel, niveau: niveau,
-    eisenlijst: eisenlijst, bijKantoor: bijKantoor, botsingen: botsingen, rapportHtml: rapportHtml, herkendeGegevens: herkendeGegevens, VOORBEELD: VOORBEELD } };
+    eisenlijst: eisenlijst, bijKantoor: bijKantoor, eisStatus: eisStatus, statusTekst: statusTekst, neemBesluitenOp: neemBesluitenOp, besluitFout: besluitFout, aanvraag: aanvraag, telling: telling, blokkades: blokkades,
+    rapportStatus: rapportStatus, weggelaten: weggelaten, toetsNieuweEis: toetsNieuweEis, docxBytes: docxBytes, puntId: puntId, huidigeVersie: huidigeVersie, eisensetNieuwer: eisensetNieuwer, besloten: besloten, isDemo: isDemo, accentKleur: accentKleur, botsingen: botsingen, rapportHtml: rapportHtml, herkendeGegevens: herkendeGegevens, VOORBEELD: VOORBEELD } };
   if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   }

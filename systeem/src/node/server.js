@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ApiFout, maakApi } from '../api.js';
 import { maakNodeDeps, SYSTEEM, REPO } from './deps.js';
+import { maakKantoorApi } from '../kantoor.js';
 
 const args = process.argv.slice(2);
 const mock = args.includes('--mock');
@@ -19,6 +20,7 @@ const MAX_BODY = 1_000_000;
 
 const deps = maakNodeDeps({ mock });
 const handel = maakApi(deps);
+const kantoorHandel = maakKantoorApi(deps);
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -100,17 +102,18 @@ function stuurStatisch(res, urlPad) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = leesPad(() => new URL(req.url, `http://${req.headers.host || 'localhost'}`));
-    const apiPad = url.pathname.startsWith('/api/');
+    const kantoorPad = /^\/(kantoor|register)\//.test(url.pathname);
+    const apiPad = url.pathname.startsWith('/api/') || kantoorPad;
     if (apiPad) {
       res.setHeader('access-control-allow-origin', '*');
-      res.setHeader('access-control-allow-headers', 'content-type');
-      res.setHeader('access-control-allow-methods', 'GET, POST, OPTIONS');
+      res.setHeader('access-control-allow-headers', 'content-type, authorization');
+      res.setHeader('access-control-allow-methods', 'GET, POST, PUT, OPTIONS');
     }
     if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
 
     if (apiPad) {
       let body = null;
-      if (req.method === 'POST') {
+      if (req.method === 'POST' || req.method === 'PUT') {
         const tekst = await leesBody(req);
         try {
           body = tekst ? JSON.parse(tekst) : {};
@@ -118,6 +121,10 @@ const server = http.createServer(async (req, res) => {
           if (e instanceof SyntaxError) throw new ApiFout(400, 'ongeldige_json', 'Ongeldige JSON in het verzoek.');
           throw e;
         }
+      }
+      if (kantoorPad) {
+        const k = await kantoorHandel({ method: req.method, pad: url.pathname, headers: req.headers, body });
+        if (k) { res.writeHead(k.status, k.headers); res.end(k.body); return; }
       }
       const antwoord = await handel({ method: req.method, pad: url.pathname, query: url.searchParams, body });
       res.writeHead(antwoord.status, antwoord.headers);

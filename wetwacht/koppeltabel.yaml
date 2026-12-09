@@ -2,14 +2,24 @@
 versie: 1
 gegenereerd_uit: contracten/regels/eisen.yaml (bron + motivering.grondslag)
 wetten:
+  AI Act:
+    afkorting: AI Act
+    naam: AI-verordening (Verordening (EU) 2024/1689)
+    bwb: null
+    eisen:
+    - soc-geautomatiseerd-besluit
+    - ict-ai-toezicht
+    artikelen: {}
   AVG:
     afkorting: AVG
     naam: Algemene verordening gegevensbescherming
     bwb: null
     eisen:
+    - begrippen
     - geen-persoonsgegevens
     - verwerkersrelatie
     - doelbinding
+    - telemetrie
     - locatie-1
     - locatie-2
     - beveiliging-1
@@ -20,7 +30,12 @@ wetten:
     - personeel
     - audit-1
     - audit-2
+    - bewijs
+    - logboek
     - verzoeken
+    - conflict-van-recht
+    - meldplichten
+    - kettingbeding
     - subverwerkers-1
     - subverwerkers-2
     - vernietiging
@@ -40,13 +55,21 @@ wetten:
     - bijlage-b
     - bijlage-d
     artikelen:
+      '48':
+      - begrippen
+      - verzoeken
+      - conflict-van-recht
+      - buitenlandse-bevelen
       '2':
       - geen-persoonsgegevens
       '28':
       - verwerkersrelatie
       - doelbinding
+      - telemetrie
       - audit-1
       - audit-2
+      - bewijs
+      - kettingbeding
       - subverwerkers-1
       - subverwerkers-2
       - vernietiging
@@ -66,12 +89,11 @@ wetten:
       - versleuteling-2
       - backup
       - personeel
+      - logboek
       '33':
       - incidenten
+      - meldplichten
       - ict-soc-meldplicht
-      '48':
-      - verzoeken
-      - buitenlandse-bevelen
       '5':
       - soc-bewaartermijn-dossier
       - ict-ai-geen-training
@@ -205,6 +227,16 @@ wetten:
     eisen:
     - crisis-24-7
     - ws-ot-beveiliging
+    artikelen: {}
+  Data Act:
+    afkorting: Data Act
+    naam: Data Act (Verordening (EU) 2023/2854)
+    bwb: null
+    eisen:
+    - dataoverdracht
+    - exitplan-1
+    - ict-exit-data-act
+    - exit-portabiliteit
     artikelen: {}
   NIS2:
     afkorting: NIS2
@@ -448,6 +480,11 @@ eisen:
       artikelen:
       - '46'
       fragment: UAVG art. 46
+  begrippen:
+    AVG:
+      artikelen:
+      - '48'
+      fragment: AVG art. 48 (Buitenlands Bevel
   beveiliging-1:
     AVG:
       artikelen:
@@ -462,6 +499,11 @@ eisen:
       artikelen:
       - '3'
       fragment: Wet particuliere beveiligingsorganisaties en recherchebureaus art. 3
+  bewijs:
+    AVG:
+      artikelen:
+      - '28'
+      fragment: Art. 28 lid 3 onder h AVG geeft een auditrecht.
   bibob-geheimhouding:
     Bibob:
       artikelen:
@@ -472,7 +514,7 @@ eisen:
     Aw:
       artikelen:
       - '1.10'
-      fragment: Art. 1.10 Aanbestedingswet 2012
+      fragment: '| Art. 1.10 Aanbestedingswet 2012'
   bijlage-b:
     AVG:
       artikelen:
@@ -513,6 +555,11 @@ eisen:
     Aw:
       artikelen: []
       fragment: Aanbestedingswet 2012 (onderaanneming, niet op artikel gecontroleerd)
+  conflict-van-recht:
+    AVG:
+      artikelen:
+      - '48'
+      fragment: '| Art. 48 AVG (bevel van een derde land'
   crisis-24-7:
     Wvr:
       artikelen: []
@@ -520,6 +567,10 @@ eisen:
     Cbw:
       artikelen: []
       fragment: Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni
+  dataoverdracht:
+    Data Act:
+      artikelen: []
+      fragment: Data Act hoofdstuk VI (alleen op naam gelezen).
   doelbinding:
     AVG:
       artikelen:
@@ -535,6 +586,14 @@ eisen:
       artikelen:
       - '1.10'
       fragment: Aanbestedingswet 2012 art. 1.10 (proportionaliteit)
+  exit-portabiliteit:
+    Data Act:
+      artikelen: []
+      fragment: Data Act hoofdstuk VI
+  exitplan-1:
+    Data Act:
+      artikelen: []
+      fragment: Data Act hoofdstuk VI (alleen op naam)
   geen-persoonsgegevens:
     AVG:
       artikelen:
@@ -545,6 +604,10 @@ eisen:
       artikelen:
       - '5'
       fragment: AVG art. 5 lid 1 onder b en 28 lid 3 onder a
+  ict-ai-toezicht:
+    AI Act:
+      artikelen: []
+      fragment: 2024/1689 (AI-verordening
   ict-beschikbaarheid:
     NIS2:
       artikelen: []
@@ -559,6 +622,10 @@ eisen:
       artikelen:
       - 6:248
       fragment: Burgerlijk Wetboek art. 6:248
+  ict-exit-data-act:
+    Data Act:
+      artikelen: []
+      fragment: Data Act, Verordening (EU
   ict-iot-wifi:
     AVG:
       artikelen:
@@ -620,6 +687,11 @@ eisen:
     Waadi:
       artikelen: []
       fragment: Wet allocatie arbeidskrachten door intermediairs (Waadi
+  kettingbeding:
+    AVG:
+      artikelen:
+      - '28'
+      fragment: '| Art. 28 lid 4 AVG'
   klacht-bezwaar-doorgeven:
     Awb:
       artikelen:
@@ -638,10 +710,20 @@ eisen:
       - '44'
       - '46'
       fragment: AVG art. 44 t/m 46
+  logboek:
+    AVG:
+      artikelen:
+      - '32'
+      fragment: Art. 32 AVG vraagt passende maatregelen.
   marktconsultatie:
     Aw:
       artikelen: []
       fragment: Aanbestedingswet 2012
+  meldplichten:
+    AVG:
+      artikelen:
+      - '33'
+      fragment: '| Art. 33 lid 2 AVG voor datalekken'
   open-data-hergebruik:
     Who:
       artikelen:
@@ -739,6 +821,9 @@ eisen:
       - '22'
       - '35'
       fragment: AVG art. 22 en 35
+    AI Act:
+      artikelen: []
+      fragment: 2024/1689 (AI-verordening
   soc-istandaarden:
     Wmo:
       artikelen: []
@@ -793,6 +878,11 @@ eisen:
       artikelen:
       - '62'
       fragment: Wet structuur uitvoeringsorganisatie werk en inkomen art. 62
+  telemetrie:
+    AVG:
+      artikelen:
+      - '28'
+      fragment: volgt uit art. 28 lid 3 onder a AVG (alleen op instructie
   vernietiging:
     AVG:
       artikelen:
