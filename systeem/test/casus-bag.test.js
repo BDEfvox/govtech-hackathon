@@ -28,7 +28,10 @@ test('BAG: de casus is geldige invoer voor de API', () => {
   assert.deepEqual(casus.uitsluitenBronnen, []);
 });
 
-test('BAG: de selectie reproduceert contracten/casussen/bag-purmerend.md', () => {
+// Het systeem draait op de bibliotheek van 119 eisen (data/clausules.json). contracten/ ging daarna naar 141 eisen
+// (formule v3, PR 16), dus vergelijken we met de vastgezette casus van 119 eisen. Overstap naar 141: draai
+// scripts/bouw_selectie.py en zet dan de verwachte aantallen en dit pad bewust om.
+test('BAG: de selectie reproduceert de casus bag-purmerend (bibliotheek van 119 eisen)', () => {
   assert.deepEqual(selectie.invoer, casus.selectie);
   assert.equal(selectie.gekozen.length, 46);
   assert.equal(selectie.afvallers.length, 73);
@@ -36,7 +39,7 @@ test('BAG: de selectie reproduceert contracten/casussen/bag-purmerend.md', () =>
   for (const a of selectie.afvallers) groepen[a.groep] = (groepen[a.groep] ?? 0) + 1;
   assert.deepEqual(groepen, { 'andere-tendersoort': 27, 'hoger-niveau': 27, omvang: 3, vervangen: 16 });
   assert.deepEqual(selectie.telling, { gekozen: 46, afgevallen: 73, metOpenPlekken: 23, openPlekken: 37 });
-  const tabel = leesTekst('../contracten/casussen/bag-purmerend.md').split('## Gekozen eisen')[1].split('## Afvallers')[0];
+  const tabel = leesTekst('casussen/bag-purmerend-119-eisen.md').split('## Gekozen eisen')[1].split('## Afvallers')[0];
   const ids = [...tabel.matchAll(/^\| ([a-z][a-z0-9-]*) \|/gm)].map((m) => m[1]);
   assert.deepEqual(selectie.gekozen.map((g) => g.id), ids);
 });
