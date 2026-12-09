@@ -361,10 +361,10 @@ function metisAanroepHtml(a) {
   const { tekst, ...velden } = clausule ?? {};
   const meta = Object.entries({ ...rest.opdracht, ...velden }).filter(([, v]) => v != null);
   const vragen = (a.vragen ?? []).map((q) => `<li><b>${E(q.id)}</b>: ${E(q.vraag)}<span class="rk">Ja, als: ${E(q.criteria?.true)}</span><span class="rk">Nee, als: ${E(q.criteria?.false)}</span></li>`).join('');
-  const antwoorden = a.antwoorden ? `<ul class="pf-lijst">${a.antwoorden.map((x) => `<li>${E(x.id)}: kans ${E(P.clausuleKansTekst(x.kans))}</li>`).join('')}</ul>` : `<p class="pf-fout">Fout: ${E(a.fout)}</p>`;
+  const antwoorden = a.antwoorden ? `<ul class="pf-lijst">${a.antwoorden.map((x) => `<li>${E(x.id)}: kans ${E(getal(x.kans, 4))}</li>`).join('')}</ul>` : `<p class="pf-fout">Fout: ${E(a.fout)}</p>`;
   return `${tekst ? `<div class="sh4">Tekst zoals Metis die las</div><pre class="pf-pre">${E([].concat(tekst).join('\n'))}</pre>` : `<div class="sh4">Wat Metis kreeg</div><pre class="pf-pre">${E(JSON.stringify(a.state, null, 2))}</pre>`}
 ${tekst && meta.length ? `<p class="pf-klein">Verder meegegeven: ${meta.map(([k, v]) => `${E(k)}: ${E(v)}`).join(' · ')}</p>` : ''}
-<div class="sh4">Vragen</div><ul class="pf-lijst">${vragen}</ul><div class="sh4">Antwoorden</div>${antwoorden}`;
+<div class="sh4">Vragen</div><ul class="pf-lijst">${vragen}</ul><div class="sh4">Antwoorden</div><p class="pf-klein">Zoals Metis ze gaf, met vier decimalen. De kansen hierboven zijn eerst op drie en dan op twee decimalen afgerond, dus het laatste cijfer kan één verschillen.</p>${antwoorden}`;
 }
 
 function clausulesHtml() {
@@ -681,7 +681,7 @@ export async function start({ root, zetSwimlane } = {}) {
   S.tab = tabUitHash() ?? 'overzicht';
   const f = P.feiten(S.opname);
   root.innerHTML = `<div class="vh"><h2>Proef: zaaksysteem</h2><p>Een afgespeelde opname van de meetbaar-stroom op de demo-casus "${E(f.casus)}" (${E(f.organisatie)}, een voorbeeld met zelfgekozen waarden). Octavians vaste regels kozen de clausules; ons systeem vulde elke open meetwaarde met een waarde uit een letterlijk citaat, liet code dat controleren en gaf een zekerheid volgens regel.${f.metis ? ` Metis, een beslismodel van GreenPT, gaf per waarde een kans dat die bij de open plek past${S.meetbaar.metisClausules ? ' en per gekozen clausule vier kansen' : ''}${S.meetbaar.metisAfvallers ? ', en keek nog eens naar de afgevallen clausules' : ''}; dat is alleen een signaal.` : ''} U beslist als ambtenaar.</p></div>
-<div class="note pf-geen-ai"><b>Er worden hier geen nieuwe AI-aanroepen gedaan.</b> Alles komt uit de opname van één echte run (${E(f.model)}, ${getal(f.aanroepen)} aanroepen)${f.metisRondes.length ? `, met daarnaast Metis, per ronde apart geteld: ${f.metisRondes.map((r) => `${getal(r.aanroepen)} aanroepen ${r.label} (ongeveer ${getal(r.invoerTokens)} tokens en ${getal(r.energieWh, 1)} Wh)`).join('; ')}; uw browser leest alleen de opgeslagen kansen` : ''}. Beoordelen, het niveau aanpassen en het PvE draaien in uw browser, met dezelfde code als de server (<code>kern/meetbaar.js</code>).</div>
+<div class="note pf-geen-ai"><b>Er worden hier geen nieuwe AI-aanroepen gedaan.</b> Alles komt uit de opname van één echte run (${E(f.model)}, ${getal(f.aanroepen)} aanroepen)${f.metisRondes.length ? `, met daarnaast Metis, per ronde apart geteld: ${f.metisRondes.map((r) => `${getal(r.aanroepen)} aanroepen ${r.label} (ongeveer ${getal(r.invoerTokens)} tokens en ${getal(r.energieWh, 2)} Wh)`).join('; ')}; uw browser leest alleen de opgeslagen kansen` : ''}. Beoordelen, het niveau aanpassen en het PvE draaien in uw browser, met dezelfde code als de server (<code>kern/meetbaar.js</code>).</div>
 <div id="pf-status"></div>
 <div id="pf-tabs"></div>
 <div id="pf-paneel" role="tabpanel"></div>`;
