@@ -141,28 +141,31 @@ npm run proef:seal-metis -- --casus zaaksysteem-saas --env <map met .env>
 npm run proef:seal-metis -- --casus bag-purmerend --env <map met .env>
 ```
 
-**Vorige live-run** (9 dec 2026, regeltabel `seal-criteria-2026-12-10.1` met 23 criteria, 0 fouten), gedaan op het
-aangenomen casusniveau. Verouderd sinds regeltabel `10.2` en sinds matrix versie 2 (BAG nu SEAL-3, zaaksysteem streef 4):
-de lezer geeft bij deze opnames geen kansen meer. Cijfers van die run:
+**Live-run** (10 dec 2026, regeltabel `seal-criteria-2026-12-10.3`, profiel uit matrix K×D versie 2 via
+`metMatrixProfiel`, 0 fouten). Beide casussen staan op SEAL-3; het zaaksysteem heeft streef 4. Op de pagina hebben alle
+43 eisen status `ok`.
 
-| | zaaksysteem-saas (21 eisen) | bag-purmerend (17 eisen) |
+| | zaaksysteem-saas (22 eisen) | bag-purmerend (21 eisen) |
 |---|---|---|
-| Aanroepen | 62 | 50 |
-| Invoertokens | 58.240 | 47.728 |
-| Energie (ongeveer) | 0,69 Wh | 0,55 Wh |
-| Eisen gevlagd | 13 | 14 |
-| `niet-toetsbaar` | 0 | 0 |
-| `maas` | 1: 5.4.2 (0,51) | 0 |
-| `uitsluiting` | 1: 5.1.2 (0,59) | 1: 5.1.2 (0,51) |
-| `mogelijk-niet-relevant` | 4: 5.1.2, 5.4.2, 5.3.3, EAL | 7: 5.1.2, 5.4.1, 5.4.2, 5.4.3, ketenaudit, EAL, duurzaamheid |
-| `koppeling-twijfel` | 11 | 8 |
-| `ander-niveau-past-beter` | 4: 5.4.1 niveau 3 (0,81), 5.3.2 niveau 4 (0,73), 5.3.4 niveau 5 (0,71), 5.2.1 niveau 5 (0,61) | 1: 5.2.1 niveau 5 (0,62) |
-| `wisselvallig` | 5 | 4 |
+| Aanroepen | 65 | 62 |
+| Invoertokens | 69.638 | 66.212 |
+| Energie (ongeveer) | 2,10 Wh | 2,05 Wh |
+| Eisen gevlagd | 19 | 17 |
+| `niet-toetsbaar` / `maas` | 0 / 0 | 0 / 0 |
+| `uitsluiting` | 1: 5.1.1 (0,59, gunningscriterium) | 0 |
+| `mogelijk-niet-relevant` | 7: 5.1.1, 5.1.2, roadmap, 5.4.2, ketenaudit, 5.3.2, duurzaamheid | 4: 5.1.2, 5.4.2, ketenaudit, duurzaamheid |
+| `koppeling-twijfel` | 13 (laagst: 5.4.3 niveau 2: 0,09; 5.3.3 niveau 2: 0,10; 5.3.2 niveau 3: 0,15) | 13 (zelfde eisen en kansen) |
+| `ander-niveau-past-beter` | 5.4.3 niveau 3 (0,62), 5.3.2 niveau 4 (0,69), 5.3.4 niveau 5 (0,70), 5.3.3 niveau 5 (0,55) | idem |
+| `wisselvallig` | 5 | 5 |
+
+De koppeling-ronde ziet per eis alleen het SEAL-niveau en de schaal; omdat beide casussen op SEAL-3 staan, krijgen dezelfde
+eisen dezelfde kansen. Opvallend: Metis vindt minimum niveau 2 voor 5.4.3 en 5.3.3 op SEAL-3 te laag (de herziene tabel
+verlaagde die bewust, zie §6). Dat is een signaal voor de goedkeuring, geen wijziging: de regel beslist.
 
 Hoe lezen:
 
 - De kansen zijn niet gekalibreerd en gelden voor deze vraagstelling.
-- `koppeling-twijfel` valt vaak (19 van 38): bij vijf niveaus verdeelt Metis zijn kansen. Het sterkste signaal is `ander-niveau-past-beter`.
+- `koppeling-twijfel` valt vaak (26 van 43): bij vijf niveaus verdeelt Metis zijn kansen. Het sterkste signaal is `ander-niveau-past-beter`.
 - Niveau 5 van 5.2.1 vraagt een optie voor opslag in Nederland en is volgens onze regel nooit een minimum. Metis weet dat niet; de vlag zegt het erbij (`nooitMinimum`).
 - 5.1.2 Zeggenschap is een gunningscriterium: de vlag `uitsluiting` betekent daar niet dat iemand wordt uitgesloten.
 - **De koppeling-ronde is eerlijk verdeeld (sinds `seal-criteria-2026-12-10.2`).** Elke kandidaat krijgt het citaat van zijn niveau mee (`eis.schaal[].citaten`); een niveau zonder citaat in de bron (5.1.3 kent alleen namen) krijgt nummer en naam. Vóór deze versie had alleen het gekozen niveau een citaat; een losse proef met citaten bij alle niveaus gaf toen bij 11 van de 38 eisen andere koppelingsvlaggen.
