@@ -47,7 +47,8 @@ def scope_van(host, toegang, licentie):
 
 
 def bereken(taak, bereik, tijd, vervangtijd, gegevens=0, ondergrens=0, wettelijk_minimum=0,
-            wettelijk_bron="", scope="cloud", toegang_uitgesloten=False):
+            wettelijk_bron="", scope="cloud", toegang_uitgesloten=False,
+            bondgenoot=0, bondgenoot_verdrag=""):
     """Geeft per doel het streefniveau en de minimumeis, met redenen, bewijsplicht en waarschuwingen."""
     r5 = range(5)
     for naam, w, toe in (("taak", taak, r5), ("bereik", bereik, r5), ("tijd", tijd, r5),
@@ -59,11 +60,15 @@ def bereken(taak, bereik, tijd, vervangtijd, gegevens=0, ondergrens=0, wettelijk
     if taak == 4 and (bereik < 3 or tijd < 3):
         raise ValueError("taak 4 (vitaal proces) vraagt bereik >= 3 en tijd >= 3: een vitaal proces is per definitie "
                          "breed en snel voelbaar. Controleer de scores.")
+    _controle("bondgenoot", bondgenoot, (0, 1))
+    if bondgenoot and not str(bondgenoot_verdrag).strip():
+        raise ValueError("bondgenoot vraagt een getekend verdrag: noem het in bondgenoot_verdrag")
     if wettelijk_minimum and not str(wettelijk_bron).strip():
         raise ValueError("wettelijk_minimum vraagt een vindplaats in wettelijk_bron")
     invoer = dict(taak=taak, bereik=bereik, tijd=tijd, vervangtijd=vervangtijd, gegevens=gegevens,
                   ondergrens=ondergrens, wettelijk_minimum=wettelijk_minimum, wettelijk_bron=wettelijk_bron,
-                  scope=scope, toegang_uitgesloten=bool(toegang_uitgesloten))
+                  scope=scope, toegang_uitgesloten=bool(toegang_uitgesloten),
+                  bondgenoot=bondgenoot, bondgenoot_verdrag=bondgenoot_verdrag)
     waarschuwingen, bewijsplicht = [], []
 
     # Scope: wie niet aantoont dat toegang is uitgesloten, wordt behandeld alsof er toegang is.
@@ -85,6 +90,16 @@ def bereken(taak, bereik, tijd, vervangtijd, gegevens=0, ondergrens=0, wettelijk
     # Vervangbaarheid begrenst de impact: wat snel te vervangen is, kan niet hoog uitkomen.
     grens = min(4, vervangtijd + 1 + (1 if tijd >= 3 else 0))
     U = min(impact, grens)
+    # Bondgenoot: een bondgenoot in de EU draait een gelijkwaardige dienst en neemt die bij uitval over.
+    # Geldt alleen voor de uitvalimpact (nooit voor gegevens), hooguit een niveau, en niet voor vitale processen.
+    if bondgenoot:
+        if taak == 4:
+            waarschuwingen.append("Bondgenoot-verlaging geldt niet voor een vitaal proces (taak 4).")
+        elif U >= 1:
+            U -= 1
+            bewijsplicht.append(f"Bondgenoot-verlaging toegepast (verdrag: {bondgenoot_verdrag}): aantonen dat het verdrag "
+                                "getekend en wederkerig is, capaciteit voor ons reserveert, en dat de overname in de "
+                                "laatste 12 maanden is geoefend.")
     G = gegevens if scope_eff in MET_TOEGANG else 0
     K = 1 if vervangtijd == 4 else 0
     if U < impact:

@@ -116,3 +116,15 @@ Alle 7.815 krijgen een uitkomst, omdat toegang vanaf gegevens 1 telt (was 30% zo
 ## Slot
 
 Sterk is de structuur: laagste-telt per doel, een profiel in plaats van een getal. De getallen zijn eigen keuzes. Zeg dat voordat de jury het vraagt.
+
+## Aanvulling 9 dec 19:35: de bondgenoot-verlaging
+
+**Idee van de opdrachtgever [aanname].** Draait een bondgenoot in de EU een gelijkwaardige dienst en neemt hij die bij uitval over, dan mag de uitvalimpact één niveau lager. Dat bespaart geld en stimuleert landen om samen te werken.
+
+**De regel.** `bondgenoot = 1` verlaagt U met één, hooguit één. Hij werkt alleen als er een verdrag wordt genoemd. Hij werkt niet voor een vitaal proces zoals DigiD (taak 4). Hij raakt alleen de uitval, nooit de gegevens: zeer gevoelige gegevens houden hun eigen niveau, want een bondgenoot helpt niet als een tegenstander de gegevens al kan lezen.
+
+**Voorwaarden in het dossier.** Het verdrag is getekend en wederkerig, reserveert capaciteit voor ons, en de overname is in de laatste twaalf maanden geoefend. Denkbare partners: de Scandinavische landen, Duitsland, België, Luxemburg, Frankrijk en Oostenrijk.
+
+**Eerlijk.** Zo'n verdrag bestaat nu niet. De regel kan vandaag dus nergens worden toegepast. Het is de route naar betaalbare soevereiniteit. Risico's: een bondgenoot kiest in een crisis eerst voor zichzelf, een buitenlands systeem kent onze wetten en koppelingen niet, en als veel landen op één dienst leunen ontstaat een nieuw doelwit. Een lange vervangtijd (meer dan een jaar) houdt het beheerdoel SOV-4 op 3, ook met bondgenoot.
+
+**Ook vastgelegd met een test:** zeer gevoelige gegevens geven op zichzelf al minimumeis 3, en staatsgeheim 4, ook als uitval niets uitmaakt en de dienst snel te vervangen is.

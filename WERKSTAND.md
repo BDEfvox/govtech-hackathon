@@ -1,6 +1,6 @@
 # Werkstand (wie doet wat)
 
-Bijgewerkt: 9 dec 2026, 20:20. Doel: dubbel werk voorkomen. Deze branch: `claude/project-thread-a6s3xh`. Niets hiervan staat op main.
+Bijgewerkt: 9 dec 2026, 19:40. Doel: dubbel werk voorkomen. Deze branch: `claude/project-thread-a6s3xh`. Niets hiervan staat op main.
 
 ## Koers
 Na het gesprek met de opdrachtgever (9 dec 18:24) is de kern: **het SEAL-niveau bepalen**. De eisen per niveau zijn daarna gegeven, maar moeten wel zonder mazen zijn ("uitsluitend Nederland heeft de sleutel, niemand anders").
@@ -8,7 +8,7 @@ Na het gesprek met de opdrachtgever (9 dec 18:24) is de kern: **het SEAL-niveau 
 ## Wat staat waar
 | Onderdeel | Map | Stand |
 |---|---|---|
-| SEAL-formule versie 3 (regels, code, tests, kalibratie, rapport) | `seal-formule/` | Klaar, 91 tests groen. Begin bij `SEAL-formule rapport v3.md`. Eerdere versies in `v1` en `v2`. |
+| SEAL-formule versie 3 (regels, code, tests, kalibratie, rapport) | `seal-formule/` | Klaar, 93 tests groen. Nieuw: bondgenoot-verlaging (een niveau lager bij getekend en geoefend verdrag, alleen voor uitval). Begin bij `SEAL-formule rapport v3.md`. Eerdere versies in `v1` en `v2`. |
 | Aanvallen op formule, eisen, contractteksten en casussen | `redteam/` | Ruim 400 gaten en mazen. Status per gat: `STATUS-gaten-formule.md` en `STATUS-mazen-contracten.md`. |
 | Contractteksten zonder mazen | `contracten/generator/` (bron) en `contracten/regels/eisen.yaml` (uitvoer) | 141 eisen (was 119). Opnieuw gegenereerd, ook de sjablonen. `redteam/controle_mazen.py` toetst automatisch en is groen. |
 | Selectie van eisen | `contracten/regels/` | Regel R-KERN: een kern-eis valt alleen af op niveau. 32 tests groen. |

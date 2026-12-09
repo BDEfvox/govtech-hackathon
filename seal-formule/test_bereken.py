@@ -450,3 +450,21 @@ def test_zeer_gevoelige_gegevens_alleen_geven_al_een_hoog_niveau():
         assert bereken(taak, bereik, tijd, vervangtijd, 4)["eisniveau"] == 4
     laag = bereken(0, 0, 0, 0, 3)
     assert laag["eis"]["SOV-2"] == 3 and laag["eis"]["SOV-3"] == 3 and laag["eis"]["SOV-7"] == 3
+
+
+def test_bondgenoot_verlaging():
+    import itertools, pytest
+    from bereken import bereken, DOELEN
+    with pytest.raises(ValueError):
+        bereken(3, 3, 3, 4, 2, bondgenoot=1)                      # zonder verdrag geen verlaging
+    v = "Verdrag X, getekend 2027, geoefend 2027"
+    zonder, met = bereken(3, 3, 3, 3, 1), bereken(3, 3, 3, 3, 1, bondgenoot=1, bondgenoot_verdrag=v)
+    assert zonder["eisniveau"] == 3 and met["eisniveau"] == 2 and met["bewijsplicht"]
+    digid = bereken(4, 4, 4, 4, 2, bondgenoot=1, bondgenoot_verdrag=v)
+    assert digid["streefniveau"] == 4 and digid["waarschuwingen"]   # vitaal: geen verlaging
+    for t, b, ti, vt, g in itertools.product(range(4), range(5), range(5), range(5), range(5)):
+        a, m = bereken(t, b, ti, vt, g), bereken(t, b, ti, vt, g, bondgenoot=1, bondgenoot_verdrag=v)
+        assert 0 <= a["eisniveau"] - m["eisniveau"] <= 1              # hooguit een niveau lager
+        assert m["eisniveau"] >= min(g, a["eisniveau"])                # gegevens houden hun niveau
+        for d in ("SOV-2", "SOV-7"):
+            assert m["per_doel"][d] >= g

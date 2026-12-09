@@ -135,6 +135,8 @@ formule:
   impact: "min(taak, max(bereik, tijd))"   # taak is het plafond; daaronder telt het grootste van bereik en tijd
   grens: "min(4, vervangtijd + 1 + (1 als tijd >= 3, anders 0))"    # wat snel te vervangen is, kan niet hoog uitkomen
   U: "min(impact, grens)"                       # uitvalimpact
+  bondgenoot: "als bondgenoot == 1 en taak < 4 en U >= 1: U wordt U - 1. Alleen voor uitval, nooit voor gegevens. Vraagt bondgenoot_verdrag (getekend, wederkerig, gereserveerde capaciteit, jaarlijks geoefend); zonder verdrag geen verlaging."
+  bondgenoot_landen: "EU-bondgenoten waarmee zo'n verdrag denkbaar is: Scandinavische landen, Duitsland, Belgie, Luxemburg, Frankrijk, Oostenrijk. Zo'n verdrag bestaat nu nog niet: dit is de route naar betaalbare soevereiniteit, niet iets dat vandaag kan."
   G: "gegevens als scope_eff een van cloud, beheer, beheer+software is (de leverancier kan erbij), anders 0"
   K: "1 als vervangtijd == 4, anders 0"         # afhankelijkheid van een leverancier (niet te vervangen)
   per_doel:                 # streefniveau per soevereiniteitsdoel
