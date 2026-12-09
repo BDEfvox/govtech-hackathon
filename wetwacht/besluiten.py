@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 import yaml
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HIER, '..', 'data')
+DATA = os.path.join(HIER, 'data')
 GENESIS = '0' * 64
 JURIST_ROLLEN = {'jurist', 'senior jurist', 'juridisch adviseur', 'bedrijfsjurist', 'jurist inkoop', 'aanbestedingsjurist'}
 ACTIES = {'wijzig', 'nieuw', 'vervalt', 'geen-gevolg'}

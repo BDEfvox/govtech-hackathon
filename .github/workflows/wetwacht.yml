@@ -13,6 +13,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Werk verder op wetwacht/dagelijks (houdt eerdere dagen en besluiten)
+        run: |
+          git config user.name "wetwacht-bot"
+          git config user.email "wetwacht-bot@users.noreply.github.com"
+          if git fetch origin wetwacht/dagelijks; then
+            git checkout -B wetwacht/dagelijks FETCH_HEAD
+            git merge --no-edit origin/main
+          else
+            git checkout -B wetwacht/dagelijks
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -23,11 +35,8 @@ jobs:
         run: python3 -m wetwacht controleer
       - name: Commit data naar wetwacht/dagelijks
         run: |
-          git config user.name "wetwacht-bot"
-          git config user.email "wetwacht-bot@users.noreply.github.com"
-          git checkout -B wetwacht/dagelijks
-          git add data
+          git add wetwacht/data
           if git diff --cached --quiet; then echo "Geen wijzigingen."; else
             git commit -m "Wetwacht dagelijks $(date -u +%F)"
-            git push --force-with-lease origin wetwacht/dagelijks || git push --force origin wetwacht/dagelijks
+            git push origin wetwacht/dagelijks
           fi

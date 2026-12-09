@@ -100,4 +100,4 @@ Open voor beoordeling door een jurist: **14**. Al beoordeeld: 1.
 
 ## Al beoordeeld
 
-- (DEMO)  VS-5f825af8af0d: **goedgekeurd** (geen-gevolg) door J. Voorbeeld (demo) (jurist) op 2026-12-09T17:35:23Z. Reden: DEMO: voorbeeldbesluit. Uitspraak gelezen; eisen blijven ongewijzigd.
+- (DEMO)  VS-5f825af8af0d: **goedgekeurd** (geen-gevolg) door J. Voorbeeld (demo) (jurist) op 2026-12-09T17:36:14Z. Reden: DEMO: voorbeeldbesluit. Uitspraak gelezen; eisen blijven ongewijzigd.

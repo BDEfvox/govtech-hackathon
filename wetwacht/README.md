@@ -15,7 +15,7 @@ python3 -m wetwacht.koppeltabel # koppeltabel.yaml opnieuw bouwen na wijziging v
 python3 -m pytest wetwacht -q
 ```
 
-Bewaakte bronnen staan in `bewaking.yaml`. Een bron die niet bereikbaar is, komt als `niet-gedraaid` met reden in `data/dagrapport.md`. Alleen de BWB-id's van Aw en Ab zijn door de opdrachtgever opgegeven; de overige in `bewaking.yaml` en `koppeltabel.py` zijn niet gecontroleerd; de Cyberbeveiligingswet staat er niet in tot het id bekend is.
+Bewaakte bronnen staan in `bewaking.yaml`. Een bron die niet bereikbaar is, komt als `niet-gedraaid` met reden in `data/dagrapport.md`. Alleen de 
 
 ## Wie beslist wat
 
@@ -23,3 +23,7 @@ Bewaakte bronnen staan in `bewaking.yaml`. Een bron die niet bereikbaar is, komt
 - Jurist (naam, rol, reden verplicht): keurt goed of af; bij goedkeuring `wijzig`, `nieuw`, `vervalt` of `geen-gevolg`, met zelf aangeleverde tekst. Dit maakt een nieuwe regelset-versie in `data/regelset-wijzigingen.yaml`.
 - Ambtenaar (naam, organisatie, reden): neemt een versie per tender over of niet.
 - Elk besluit staat in `data/besluiten.jsonl` met hashketen. AI of onbekende rollen worden geweigerd.
+
+## Gecontroleerd (9 dec 2026)
+
+Alle BWB-id's in `koppeltabel.py`/`bewaking.yaml` zijn op 9 dec 2026 opgezocht in de BWB-zoekservice en kloppen met de wetstitel. De Cyberbeveiligingswet staat er nog niet in (nog geen BWB-id gevonden). Bronnen bereikt via een browser; de cloudcontainer zelf kan ze niet bereiken, een GitHub Actions-runner naar verwachting wel (nog niet gedraaid).

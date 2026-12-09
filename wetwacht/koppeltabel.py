@@ -25,7 +25,7 @@ WETTEN = [
     ('Wmo', 'Wet maatschappelijke ondersteuning 2015', 'BWBR0035362', [r'Wmo 2015']),
     ('BW', 'Burgerlijk Wetboek', None, [r'Burgerlijk Wetboek', r'\bWGBO\b']),
     ('Awb', 'Algemene wet bestuursrecht', 'BWBR0005537', [r'Algemene wet bestuursrecht']),
-    ('Wjsg', 'Wet justitiële en strafvorderlijke gegevens', 'BWBR0016895', [r'Wet justitiële en strafvorderlijke gegevens']),
+    ('Wjsg', 'Wet justitiële en strafvorderlijke gegevens', 'BWBR0014194', [r'Wet justitiële en strafvorderlijke gegevens']),
     ('Who', 'Wet hergebruik van overheidsinformatie', 'BWBR0036795', [r'Wet hergebruik(?: van overheidsinformatie)?']),
     ('Wpg', 'Wet politiegegevens', 'BWBR0022463', [r'Wet politiegegevens']),
     ('Bibob', 'Wet Bibob', 'BWBR0013798', [r'Wet Bibob']),
