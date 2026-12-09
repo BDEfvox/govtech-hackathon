@@ -3,6 +3,16 @@
 Stand: woensdag 9 december 2026, laat op de avond. Deadline: donderdag 10 december 2026, 14:00.
 Dit is een leesrapport. Er is niets gebouwd, gewijzigd, gecommit of gepusht.
 
+## Stand na de eenvoudige site (9 dec 2026, 23:35, concept-PR 34)
+
+Gemeten op branch `claude/project-thread-j83cot` (commit na 4df76d4), in de nieuwe site `site/ambtenaar.html` (vier stappen + rapport). De oude site (`site/index.html`) staat er nog, maar is niet meer de route van de ambtenaar; gaten die alleen daar bestaan, staan als "vervalt".
+
+- **Opgelost (31):** 1, 2, 3, 6, 9, 10, 12, 13, 14, 16, 18, 19, 20, 21, 23, 24, 25, 32, 36, 37, 38, 39, 47, 56, 60, 62, 63, 64, en voor de nieuwe site 4 (alles op één scherm, de rest afgeleid), 8 (BSN in bulk D3, levensgevaar D4, gegevensset als geheel per soort), 33 (kern-eis weghalen wacht op het Kantoor en blijft tot dan in het contract).
+- **Deels (13):** 5 en 31 (richtlijnen herkennen soort en gegevens en geven een melding als ze botsen met de beschermingseisen; de beschermingseis gaat voor; nog geen eis per richtlijn), 7 (D per gegevenssoort in 6 soorten, niet per catalogus-item), 22 (ondergrens 2 geldt als wet, verzwaring per soort; geen wettelijk minimum per tender), 34 (open vragen staan als "Nog uitzoeken" in het rapport), 40 (Word is nog HTML als .doc, zonder huisstijl), 42 (reden verplicht, minimaal 3 tekens, niet op inhoud getoetst), 43, 44 (naam en functie van wie aftekent, geen inlog), 48 (aanvraag voor het Kantoor als bestand), 61 (rapport staat als concept zolang iets bij het Kantoor ligt of onbekend is; eisen zelf nog niet goedgekeurd), 67, 68 (tests/test_eenvoudig.js en test_matrix.js).
+- **Open (17):** 26, 27, 28, 29, 30 (geen database, geen goedkeuringsstatus per eis, SMART niet vastgelegd), 35, 41, 49, 50, 51, 52, 53, 54, 57, 58, 59 (Kantoor en Wetwacht als dienst), 66 (gedeeld register).
+- **Vervalt of geparkeerd (7):** 11, 17, 45, 46, 55 (alleen in de oude route), 15 en 65 (bondgenoten: geparkeerd door Octavian, 9 dec 22:24).
+
+
 ## Kern: de ergste gaten voor de demo en de jury
 
 1. De site rekent het SEAL-niveau niet met de matrix K x D uit het schema, maar met de oudere SEAL-formule v3. K1 t/m K4 en D1 t/m D4 komen nergens op het scherm voor (gat 6, 9, 18).

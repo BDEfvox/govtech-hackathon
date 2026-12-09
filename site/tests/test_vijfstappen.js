@@ -7,7 +7,7 @@ var path = require('path');
 var cp = require('child_process');
 var fs = require('fs');
 ['organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'tendersoorten', 'tenderinvoer', 'vertaler',
-  'sjabloon-teksten', 'sjabloon', 'selectieregels', 'selectie', 'sealformule-regels', 'sealformule', 'niveau', 'ons-systeem', 'casussen', 'app', 'geheugen', 'schermen-a', 'schermen-b'].forEach(function (f) {
+  'sjabloon-teksten', 'sjabloon', 'selectieregels', 'selectie', 'sealformule-regels', 'sealformule', 'herkenning', 'matrix-regels', 'matrix', 'niveau', 'ons-systeem', 'casussen', 'app', 'geheugen', 'schermen-a', 'schermen-b'].forEach(function (f) {
   require(path.join(__dirname, '..', 'js', f + '.js'));
 });
 var CS = globalThis.CS, N = CS.niveau, I = CS.indeling;
@@ -16,6 +16,9 @@ if (!fs.existsSync(path.join(FORMULE, 'bereken.py'))) { console.log('seal-formul
 
 var n = 0;
 function test(naam, f) { f(); n++; console.log('ok: ' + naam); }
+// Terugval: zonder CS.matrix rekent de site met formule v3. Deze tests dekken die terugval; de matrix zelf staat in test_matrix.js.
+var MATRIX = CS.matrix;
+function terugval(naam, f) { test('terugval formule v3: ' + naam, function () { CS.matrix = undefined; try { f(); } finally { CS.matrix = MATRIX; } }); }
 function scherm(id) { return CS.schermen.filter(function (x) { return x.id === id; })[0]; }
 function casus(id) { return CS.casussen.filter(function (x) { return x.id === id; })[0]; }
 
@@ -64,7 +67,7 @@ test('de kalibratietabel in de site is die uit de yaml (' + SOORTEN.length + ' t
   Object.keys(ORG).forEach(function (g) { if (g) assert.strictEqual(N.soortOrganisatie(g), ORG[g]); });
 });
 
-test('voorstel = bereken.py met de kalibratie-invoer, voor alle tendersoorten van de tabel en vier soorten organisatie', function () {
+terugval('voorstel = bereken.py met de kalibratie-invoer, voor alle tendersoorten van de tabel en vier soorten organisatie', function () {
   var rijen = [], states = [];
   SOORTEN.forEach(function (t) {
     Object.keys(ORG).forEach(function (g) {
@@ -84,7 +87,7 @@ test('voorstel = bereken.py met de kalibratie-invoer, voor alle tendersoorten va
   assert.ok(SOORTEN.length >= 8 && rijen.length >= 8);
 });
 
-test('de aangeleverde gegevens verhogen de factor gegevens, ze verlagen nooit', function () {
+terugval('de aangeleverde gegevens verhogen de factor gegevens, ze verlagen nooit', function () {
   var hoog = ['bsn', 'achternaam', 'geboortedatum', 'diagnose', 'medicatie', 'letselbeschrijving'];
   var open = ['gebouwnaam', 'oppervlakte', 'bouwjaar'];
   var proef = [['ict-web', 'gemeente'], ['ict-gis', 'gemeente'], ['ict-saas', 'gemeente'], ['ict-dms', 'provincie'], ['ict-bi', 'ministerie'], ['ict-datacenter', 'gemeente']];
@@ -107,14 +110,14 @@ test('de aangeleverde gegevens verhogen de factor gegevens, ze verlagen nooit', 
   assert.ok(verhoogd >= 3, 'minstens drie voorbeelden waar de gegevens de factor verhogen: ' + verhoogd);
 });
 
-test('gegevens uit de indeling (met kruisbesmetting en combinaties) wegen mee in de factor gegevens', function () {
+terugval('gegevens uit de indeling (met kruisbesmetting en combinaties) wegen mee in de factor gegevens', function () {
   var a = stateVoor('ict-web', 'gemeente', ['postcode', 'huisnummer', 'achternaam', 'geboortedatum']);
   var g = N.gegevensHoogste(a);
   assert.ok(g.klasse >= 2, 'combinatie van gegevens: klasse ' + g.klasse);
   assert.ok(N.voorstel(a).uitkomst.invoer.gegevens >= g.klasse);
 });
 
-test('een tendersoort zonder kalibratie geeft het hoogste niveau van de gegevens als voorstel; zonder alles geen voorstel', function () {
+terugval('een tendersoort zonder kalibratie geeft het hoogste niveau van de gegevens als voorstel; zonder alles geen voorstel', function () {
   var st = stateVoor('soc-ggd', 'gemeente', ['dossiernummer', 'bsn', 'diagnose']);
   var v = N.voorstel(st);
   assert.strictEqual(v.bron, 'gegevens');
@@ -184,7 +187,8 @@ Object.keys(CASUS).forEach(function (id) {
     assert.deepStrictEqual(stappen(st), VIJF);
     scherm('indeling').render(st);
     assert.ok(/^seal[0-4]$/.test(st.zelf.voorstel), 'voorstel ' + st.zelf.voorstel);
-    assert.ok(N.kies(st, 'seal' + c.selectie.niveau));
+    // de matrix kan hoger uitkomen dan het casusniveau; lager kiezen kan alleen met reden (verlaag)
+    assert.ok(N.kies(st, 'seal' + c.selectie.niveau) || N.verlaag(st, 'seal' + c.selectie.niveau, 'De casus kiest bewust lager.', 'tender'));
     var html = scherm('resultaat').render(st);
     var s = c.selectie;
     var flow = N.selecteer(st);
@@ -195,7 +199,7 @@ Object.keys(CASUS).forEach(function (id) {
 
 test('resultaat: Word-downloads en Ons systeem terug, weggevallen eisen ingeklapt, CSV en JSON als extra knoppen', function () {
   var c = casus('bag'), st = CS.nieuweState();
-  CS.laadCasus(st, c); scherm('indeling').render(st); N.kies(st, 'seal2');
+  CS.laadCasus(st, c); scherm('indeling').render(st); N.verlaag(st, 'seal2', 'De casus kiest bewust lager.', 'tender');
   var h = scherm('resultaat').render(st);
   ['alles', 'tender', 'pve', 'motivering', 'download', 'verantwoording'].forEach(function (a) { assert.ok(new RegExp('data-actie="' + a + '"').test(h), a); });
   assert.ok(/data-export="csv"/.test(h) && /data-export="json"/.test(h));
