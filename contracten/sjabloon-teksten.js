@@ -149,7 +149,12 @@
           "feiten": "Elk contract moet zeggen wat er wordt geleverd. Zonder koppeling aan de gegevens in bijlage A is niet te zien welk SEAL-niveau geldt.",
           "afweging": "Lid 1 is gewoon contractgebruik en kost niets extra. Lid 2 is eigen afleiding: het koppelt het contract aan één datacompartiment. Zo gelden dure eisen alleen waar ze nodig zijn. Dat is de kern van proportionaliteit.",
           "conclusie": "De eis is proportioneel op elk niveau, omdat hij zelf het niveau begrenst."
-        }
+        },
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": ""
       },
       {
         "id": "rangorde",
@@ -175,7 +180,12 @@
           "feiten": "Een aanbesteding heeft veel stukken: leidraad, nota van inlichtingen, inschrijving, voorwaarden. Ze kunnen elkaar tegenspreken.",
           "afweging": "Een vaste volgorde voorkomt discussie achteraf. Het kost de leverancier niets. De uitzondering voor persoonsgegevens volgt uit art. 28 AVG: de verwerkersovereenkomst moet leidend zijn voor die verwerking.",
           "conclusie": "De eis is proportioneel op elk niveau, omdat hij geen last legt maar duidelijkheid geeft."
-        }
+        },
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": ""
       },
       {
         "id": "duur",
@@ -201,7 +211,12 @@
           "feiten": "De looptijd en de verlengopties zijn een keuze van de opdrachtgever. Ze hangen af van de markt en van de investering van de leverancier.",
           "afweging": "De tekst laat de getallen open. Het artikel stelt geen eis aan de leverancier die met het SEAL-niveau samenhangt. Een te lange looptijd zou wel de overstap bemoeilijken; daarom blijft de keuze bij de opdrachtgever.",
           "conclusie": "De eis is proportioneel op elk niveau, omdat alleen de opdrachtgever de duur bepaalt."
-        }
+        },
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": ""
       },
       {
         "id": "voorwaarden",
@@ -228,7 +243,12 @@
           "feiten": "De opdrachtgever wil een kort contract. De algemene voorwaarden regelen de standaardzaken. Algemene voorwaarden van de leverancier zouden die regels doorkruisen.",
           "afweging": "Het uitsluiten van leveranciersvoorwaarden is gebruikelijk bij overheidsopdrachten. Of GIBIT 2025 of ARBIT geldt, is een keuze van de jurist. Ik heb ARBIT alleen op naam gecontroleerd.",
           "conclusie": "De eis is proportioneel op elk niveau, omdat alleen de eigen standaardvoorwaarden worden toegepast."
-        }
+        },
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": ""
       },
       {
         "id": "geen-persoonsgegevens",
@@ -250,7 +270,12 @@
           "feiten": "Bij SEAL-0 staat de dienst onder volledige controle van niet-EU-partijen. Alleen openbare gegevens spelen een rol.",
           "afweging": "Dit niveau is alleen te verantwoorden als de gegevens al openbaar zijn. Daarom is een melding bij twijfel nodig. Dat de gegevens openbaar zijn, is een feit dat de opdrachtgever zelf moet vaststellen. Het artikel is eigen afleiding uit de definitie van SEAL-0.",
           "conclusie": "De eis is proportioneel: hij is licht en voorkomt dat gevoelige gegevens ongemerkt op dit niveau belanden."
-        }
+        },
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Alleen bij inkopen zonder persoonsgegevens; bij andere tendersoorten gelden de eisen van een hoger niveau."
       },
       {
         "id": "verwerkersrelatie",
@@ -278,7 +303,14 @@
           "feiten": "Vanaf niveau 1 gaat het om persoonsgegevens. De leverancier verwerkt die namens de opdrachtgever.",
           "afweging": "De wet laat hier geen keuze. Een verwerkersovereenkomst is verplicht, ongeacht het niveau. Het lage niveau maakt de plicht niet lichter.",
           "conclusie": "De eis is verplicht en daarmee proportioneel op alle niveaus vanaf 1."
-        }
+        },
+        "svb": [
+          "SVB-A-DS-03"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 28 lid 3",
+        "afvalredenNiveau": "Onder niveau 1 verwerkt de leverancier geen persoonsgegevens en is er geen verwerkersrelatie.",
+        "afvalredenTender": ""
       },
       {
         "id": "doelbinding",
@@ -303,7 +335,15 @@
           "feiten": "Cloudaanbieders gebruiken gegevens soms voor productverbetering of voor het trainen van AI-modellen. Dat staat niet vanzelf in elke standaardvoorwaarde.",
           "afweging": "Lid 1 volgt de wet. Lid 2 maakt de wet concreet voor huidige diensten. Het kost een zorgvuldige leverancier niets, want hij mocht dit al niet. Het gebruik voor eigen doelen zou een nieuwe verwerkingsverantwoordelijke maken.",
           "conclusie": "De eis is proportioneel: hij herhaalt de wet en maakt hem controleerbaar."
-        }
+        },
+        "svb": [
+          "SVB-A-DS-03",
+          "SVB-A-DS-05"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 28 lid 3 onder a",
+        "afvalredenNiveau": "Onder niveau 1 zijn er geen persoonsgegevens waarvoor een gebruiksbeperking nodig is.",
+        "afvalredenTender": ""
       },
       {
         "id": "geheimhouding",
@@ -329,7 +369,12 @@
           "feiten": "Elke leverancier komt in aanraking met vertrouwelijke informatie, ook bij openbare gegevens (denk aan configuraties en beveiligingsgegevens).",
           "afweging": "Bij hogere niveaus kan een langere termijn passen. Dat is mijn eigen afleiding en geen eis uit een bron. De boete moet in verhouding staan tot de schade.",
           "conclusie": "De eis is proportioneel op elk niveau, omdat termijn en boete per niveau kunnen worden gekozen."
-        }
+        },
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": ""
       },
       {
         "id": "locatie-1",
@@ -351,7 +396,14 @@
           "feiten": "Het gaat om gegevens met lage impact. Verwerking buiten de EER kan voorkomen, bijvoorbeeld bij ondersteuning.",
           "afweging": "Op niveau 1 is doorgifte met waarborgen en toestemming genoeg. Een verbod op alle doorgifte zou veel aanbieders uitsluiten, terwijl de impact laag is. Dat zou niet proportioneel zijn.",
           "conclusie": "De eis is proportioneel: EER als regel, doorgifte alleen met toestemming en waarborgen."
-        }
+        },
+        "svb": [
+          "SVB-A-DS-03"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 44 t/m 46",
+        "afvalredenNiveau": "Onder niveau 1 is er geen verwerking van persoonsgegevens die doorgifte buiten de EER regelt.",
+        "afvalredenTender": ""
       },
       {
         "id": "locatie-2",
@@ -375,7 +427,15 @@
           "feiten": "Het gaat om gewone persoonsgegevens en vertrouwelijke bedrijfsvoering (niveau 2) of om bijzondere en strafrechtelijke gegevens en kritieke processen (niveau 3). Back-ups en beheer op afstand zijn de bekende lekken in een EER-eis.",
           "afweging": "Een eis die back-ups en beheer buiten beschouwing laat, zou de EU-rechtsgebieden uithollen. Daarom gelden ze mee. De EER is genoeg: een verbod op alles buiten de EU is pas nodig op niveau 4.",
           "conclusie": "De eis is proportioneel voor niveau 2 en 3, omdat hij strikt is waar de gegevens gevoelig zijn en niet verder gaat dan de EER."
-        }
+        },
+        "svb": [
+          "SVB-B-DS-01",
+          "SVB-B-DS-08"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 volstaat de wettelijke doorgifteregeling van niveau 1 en is opslag uitsluitend binnen de EER niet vereist.",
+        "afvalredenTender": ""
       },
       {
         "id": "locatie-4",
@@ -398,7 +458,16 @@
           "feiten": "Het gaat om zeer kritieke gegevens. Metagegevens, logbestanden en ondersteuningsgegevens kunnen zelf gevoelig zijn.",
           "afweging": "SEAL-4 vraagt volledige EU-controle. Daarom is ook tijdelijke toegang van buiten de EU uitgesloten. De Europese Commissie noemt dit niveau moeilijk haalbaar. De eis is dus zwaar en alleen te verdedigen als het risico dat echt rechtvaardigt.",
           "conclusie": "De eis is alleen proportioneel op niveau 4 en voor zeer kritieke gegevens."
-        }
+        },
+        "svb": [
+          "SVB-B-DS-01",
+          "SVB-B-DS-08",
+          "SVB-C-DS-01"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 4 is de volledige opslag en verwerking binnen de EU, inclusief metagegevens en back-ups, niet vereist.",
+        "afvalredenTender": ""
       },
       {
         "id": "beveiliging-0",
@@ -419,7 +488,14 @@
           "feiten": "Openbare gegevens hoeven niet geheim te blijven. Ze moeten wel kloppen en bereikbaar zijn.",
           "afweging": "Een ISO-certificaat zou hier te veel vragen. Een algemene zorgplicht volstaat voor gegevens zonder vertrouwelijkheid.",
           "conclusie": "De eis is proportioneel: licht en gericht op beschikbaarheid en juistheid."
-        }
+        },
+        "svb": [
+          "SVB-A-DS-01"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 32",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Valt af zodra er persoonsgegevens zijn; dan geldt het certificaat uit beveiliging-1."
       },
       {
         "id": "beveiliging-1",
@@ -445,7 +521,15 @@
           "feiten": "Vanaf niveau 1 gaat het om persoonsgegevens. Een inbreuk kan mensen schaden. De opdrachtgever moet de beveiliging kunnen controleren.",
           "afweging": "Een certificaat en een jaarlijkse toets maken beveiliging controleerbaar. Veel aanbieders hebben ISO 27001 al, dus de last is beperkt. De BIO is door mij alleen op naam gecontroleerd.",
           "conclusie": "De eis is proportioneel vanaf niveau 1, omdat hij bewijs vraagt dat een goede aanbieder al heeft."
-        }
+        },
+        "svb": [
+          "SVB-A-DS-01",
+          "SVB-B-OS-02"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 32",
+        "afvalredenNiveau": "Onder niveau 1 is een aantoonbaar beveiligingsmanagementsysteem niet vereist voor openbare gegevens.",
+        "afvalredenTender": ""
       },
       {
         "id": "incidenten",
@@ -470,7 +554,16 @@
           "feiten": "De opdrachtgever moet een datalek binnen 72 uur melden aan de Autoriteit Persoonsgegevens. Dat lukt alleen als de leverancier snel meldt.",
           "afweging": "De wet verplicht de melding zonder vertraging. De termijn in uren blijft open voor de opdrachtgever. Een korte termijn is zwaarder voor de leverancier, maar nodig om de 72 uur te halen.",
           "conclusie": "De eis is proportioneel vanaf niveau 1, omdat hij uit de wet volgt."
-        }
+        },
+        "svb": [
+          "SVB-A-OS-02",
+          "SVB-A-OS-09",
+          "SVB-C-OS-06"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 33 lid 2",
+        "afvalredenNiveau": "Onder niveau 1 is er geen datalek met persoonsgegevens dat gemeld moet worden.",
+        "afvalredenTender": ""
       },
       {
         "id": "versleuteling-1",
@@ -491,7 +584,14 @@
           "feiten": "Het gaat om gegevens met lage impact. Versleuteling beschermt tegen toegang van buiten.",
           "afweging": "Standaardversleuteling door de leverancier is genoeg. Eigen sleutelbeheer is hier niet nodig, want de impact is laag. Meer vragen zou duurder zijn dan het risico rechtvaardigt.",
           "conclusie": "De eis is proportioneel op niveau 1."
-        }
+        },
+        "svb": [
+          "SVB-A-DS-09"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 32 lid 1 onder a",
+        "afvalredenNiveau": "Onder niveau 1 is er geen risico op persoonsgegevens dat versleuteling vraagt.",
+        "afvalredenTender": "Valt af bij niveau 2 en hoger; daar geldt de versie met sleutelbeheer."
       },
       {
         "id": "versleuteling-2",
@@ -513,7 +613,15 @@
           "feiten": "Op niveau 2 blijven afhankelijkheden van niet-EU-partijen bestaan. Het gaat om gewone persoonsgegevens en vertrouwelijke bedrijfsvoering.",
           "afweging": "Eigen sleutelbeheer, of beheer door een EER-partij, beperkt wat niet-EU-partijen kunnen lezen. Het is minder zwaar dan een volledig EU-beheer en past bij de rest van niveau 2.",
           "conclusie": "De eis is proportioneel op niveau 2."
-        }
+        },
+        "svb": [
+          "SVB-A-DS-09",
+          "SVB-B-DS-02"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 32 lid 1 onder a",
+        "afvalredenNiveau": "Onder niveau 2 geldt de lichtere variant zonder afspraken over sleutelbeheer.",
+        "afvalredenTender": "Valt af bij niveau 3 en 4; daar geldt de versie met versleuteling tijdens verwerking."
       },
       {
         "id": "versleuteling-3",
@@ -537,7 +645,17 @@
           "feiten": "Het gaat om bijzondere of strafrechtelijke gegevens, kritieke processen of zeer kritieke gegevens. Misbruik door beheerders of onder dwang van een derde land is hier het risico.",
           "afweging": "Alleen met sleutels bij de opdrachtgever in de EU kan de leverancier technisch niet zelf bij de inhoud. Dat is zwaar. Het is nodig, want een belofte in het contract houdt een bevel van een derde land niet tegen. Versleuteling tijdens verwerking is \"waar mogelijk\": niet elke dienst kan dat nu.",
           "conclusie": "De eis is proportioneel op niveau 3 en 4."
-        }
+        },
+        "svb": [
+          "SVB-B-DS-02",
+          "SVB-B-DS-04",
+          "SVB-B-DS-10",
+          "SVB-C-DS-03"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 3 is verzwaarde versleuteling en sleutelbeheer niet in verhouding tot het risico.",
+        "afvalredenTender": "Valt af bij niveau 1 en 2; daar geldt een lichtere versie."
       },
       {
         "id": "backup",
@@ -563,7 +681,15 @@
           "feiten": "Elke dienst kan uitvallen. Ook openbare gegevens moeten na een storing terugkomen.",
           "afweging": "Het artikel vraagt geen vaste getallen. De opdrachtgever kiest per niveau en per dienst. Een jaarlijkse test is licht en geeft zekerheid.",
           "conclusie": "De eis is proportioneel op elk niveau, omdat de zwaarte van de getallen vrij te kiezen is."
-        }
+        },
+        "svb": [
+          "SVB-A-TS-02",
+          "SVB-A-TS-08"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 32 lid 1 onder c",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": ""
       },
       {
         "id": "personeel",
@@ -586,7 +712,15 @@
           "feiten": "Vanaf niveau 3 mag een niet-EU-partij hooguit marginale controle hebben. Beheerders met toegang zijn de grootste directe bron van invloed.",
           "afweging": "Beheer vanuit de EU door EU-personeel is dan nodig om de soevereiniteit echt te maken. Een VOG is zwaar, maar past bij bijzondere gegevens. De eis kost veel en beperkt het aantal aanbieders. Daarom geldt hij niet voor niveau 2.",
           "conclusie": "De eis is proportioneel op niveau 3 en 4."
-        }
+        },
+        "svb": [
+          "SVB-B-OS-11",
+          "SVB-C-OS-08"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 3 is beheer uitsluitend vanuit de EU niet vereist.",
+        "afvalredenTender": ""
       },
       {
         "id": "audit-1",
@@ -607,7 +741,14 @@
           "feiten": "Op niveau 1 gaat het om lage impact. Controle ter plaatse is zelden nodig.",
           "afweging": "Een verklaring van een onafhankelijke derde is genoeg. Dat is minder zwaar dan een recht op controle ter plaatse en past bij het risico.",
           "conclusie": "De eis is proportioneel op niveau 1."
-        }
+        },
+        "svb": [
+          "SVB-A-OS-01"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 28 lid 3 onder h",
+        "afvalredenNiveau": "Onder niveau 1 is er geen verwerker die een controle op persoonsgegevens moet toelaten.",
+        "afvalredenTender": "Valt af bij niveau 2 en hoger; daar geldt het zwaardere auditrecht."
       },
       {
         "id": "audit-2",
@@ -631,7 +772,15 @@
           "feiten": "Op niveau 2 en 3 moet de opdrachtgever de soevereiniteitsverklaring kunnen toetsen. Anders blijft het bij een belofte.",
           "afweging": "GIBIT geeft een controlerecht bij gerede twijfel. Een controle met vooraankondiging is minder zwaar dan zonder aankondiging. Het is nodig, want zonder toetsing is bijlage E niets waard.",
           "conclusie": "De eis is proportioneel op niveau 2 en 3."
-        }
+        },
+        "svb": [
+          "SVB-A-OS-01",
+          "SVB-B-OS-06"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 28 lid 3 onder h",
+        "afvalredenNiveau": "Onder niveau 2 volstaat een jaarverklaring van een deskundige.",
+        "afvalredenTender": "Valt af bij niveau 1 en 4; daar geldt een lichtere of zwaardere variant."
       },
       {
         "id": "audit-4",
@@ -654,7 +803,16 @@
           "feiten": "Bij zeer kritieke gegevens moet de opdrachtgever zelf kunnen zien dat er geen afhankelijkheden buiten de EU zijn.",
           "afweging": "Controle zonder aanleiding en zonder aankondiging, ook bij onderaannemers, is zwaar voor de leverancier. Het past alleen bij het hoogste niveau. Het beveiligingstoezicht binnen de EU volgt uit dezelfde lijn.",
           "conclusie": "De eis is alleen proportioneel op niveau 4."
-        }
+        },
+        "svb": [
+          "SVB-A-OS-01",
+          "SVB-B-OS-06",
+          "SVB-C-OS-05"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 28 lid 3 onder h",
+        "afvalredenNiveau": "Onder niveau 4 is een frequente, ook onaangekondigde controle niet in verhouding tot het risico.",
+        "afvalredenTender": "Valt af bij niveau 1 tot en met 3; daar geldt een lichtere variant."
       },
       {
         "id": "beschikbaarheid",
@@ -679,7 +837,14 @@
           "feiten": "Elke dienst heeft een afgesproken bereikbaarheid nodig. Het belang verschilt per proces.",
           "afweging": "De opdrachtgever kiest het percentage. Een hoger percentage kost meer. Het artikel dwingt dat niet af.",
           "conclusie": "De eis is proportioneel op elk niveau, omdat het percentage vrij te kiezen is."
-        }
+        },
+        "svb": [
+          "SVB-A-TS-08"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": ""
       },
       {
         "id": "helpdesk",
@@ -705,7 +870,12 @@
           "feiten": "Gebruikers hebben hulp nodig bij storingen. Werkafspraken horen vastgelegd te zijn.",
           "afweging": "Een Nederlandstalige helpdesk is gebruikelijk bij gemeenten. De tijden blijven open. Een DAP is licht en voorkomt discussie.",
           "conclusie": "De eis is proportioneel op elk niveau."
-        }
+        },
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": ""
       },
       {
         "id": "verzoeken",
@@ -730,7 +900,15 @@
           "feiten": "Een leverancier met een groepsmaatschappij buiten de EER kan een bevel krijgen om gegevens te geven, bijvoorbeeld van een Amerikaanse autoriteit.",
           "afweging": "De eis vraagt melding, aanvechten en niet meer geven dan verplicht. Dat is mild, want hij verbiedt niets. Hij maakt het risico zichtbaar. Dat past vanaf niveau 1, waar persoonsgegevens spelen. Een melding is niet altijd toegestaan; daarom staat er \"voor zover de wet dat toelaat\".",
           "conclusie": "De eis is proportioneel vanaf niveau 1, omdat hij weinig kost en het risico zichtbaar maakt."
-        }
+        },
+        "svb": [
+          "SVB-C-DS-04",
+          "SVB-A-OS-05"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 48",
+        "afvalredenNiveau": "Onder niveau 1 zijn er geen persoonsgegevens die een buitenlandse autoriteit kan opvragen.",
+        "afvalredenTender": ""
       },
       {
         "id": "jurisdictie-2",
@@ -752,7 +930,15 @@
           "feiten": "Op niveau 2 mogen afhankelijkheden van niet-EU-recht bestaan. De opdrachtgever moet ze wel kennen.",
           "afweging": "Een verklaring is licht en eerlijk. Een verbod op niet-EU-recht zou te zwaar zijn, want dat is pas het doel van niveau 3. Jaarlijkse vernieuwing houdt de verklaring actueel.",
           "conclusie": "De eis is proportioneel op niveau 2."
-        }
+        },
+        "svb": [
+          "SVB-A-OS-05",
+          "SVB-C-OS-10"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 is een verklaring over niet-EU-recht niet nodig bij alleen openbare gegevens.",
+        "afvalredenTender": "Valt af bij niveau 3 en 4; daar geldt de eis dat de leverancier in de EU is gevestigd."
       },
       {
         "id": "jurisdictie-3",
@@ -776,7 +962,16 @@
           "feiten": "Bij bijzondere gegevens en kritieke processen moet een EU-partij de wezenlijke invloed hebben. Dat begint bij eigendom en rechtsmacht.",
           "afweging": "Een EU-vestiging alleen is niet genoeg. Een moederbedrijf buiten de EU kan toch toegang afdwingen. De eis is daardoor zwaar en beperkt de markt. Hij is nodig, want anders is de EU-locatie schijn.",
           "conclusie": "De eis is proportioneel op niveau 3 en 4."
-        }
+        },
+        "svb": [
+          "SVB-A-OS-05",
+          "SVB-A-OS-06",
+          "SVB-C-OS-10"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 3 is een vestiging en zeggenschap binnen de EU niet vereist.",
+        "afvalredenTender": "Valt af bij niveau 2; daar volstaat de verklaring over niet-EU-recht."
       },
       {
         "id": "zeggenschap",
@@ -799,7 +994,18 @@
           "feiten": "Een overname kan een leverancier van niveau 3 in een keer onder niet-EU-zeggenschap brengen.",
           "afweging": "Een melding vooraf en een recht op ontbinding laten de opdrachtgever weg kunnen, zonder dat hij schade lijdt. Dat is een gematigd middel. Het verbiedt de overname niet.",
           "conclusie": "De eis is proportioneel op niveau 3 en 4."
-        }
+        },
+        "svb": [
+          "SVB-A-OS-06",
+          "SVB-B-OS-10",
+          "SVB-C-OS-04",
+          "SVB-C-OS-07",
+          "SVB-B-TS-05"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 3 is een meldplicht bij overname niet in verhouding tot het risico.",
+        "afvalredenTender": ""
       },
       {
         "id": "subverwerkers-1",
@@ -822,7 +1028,14 @@
           "feiten": "Het gaat om lage impact. De leverancier heeft vaak veel subverwerkers.",
           "afweging": "De wet staat algemene toestemming met bezwaarrecht toe. Toestemming per geval zou hier te zwaar zijn voor beide kanten.",
           "conclusie": "De eis is proportioneel op niveau 1."
-        }
+        },
+        "svb": [
+          "SVB-A-DS-03"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 28 lid 2 en 4",
+        "afvalredenNiveau": "Onder niveau 1 is er geen subverwerker van persoonsgegevens.",
+        "afvalredenTender": "Valt af bij niveau 2 en hoger; daar geldt de versie met onderaannemers en soevereiniteit."
       },
       {
         "id": "subverwerkers-2",
@@ -847,7 +1060,17 @@
           "feiten": "De keten bepaalt het werkelijke niveau. Een nieuwe subverwerker kan het niveau ongemerkt verlagen.",
           "afweging": "Toestemming per geval geeft de opdrachtgever controle. Het vertraagt de leverancier, maar het risico is hoger dan op niveau 1. De wet staat het toe: de opdrachtgever mag specifieke toestemming eisen.",
           "conclusie": "De eis is proportioneel op niveau 2, 3 en 4."
-        }
+        },
+        "svb": [
+          "SVB-A-DS-03",
+          "SVB-B-OS-05",
+          "SVB-B-OS-09",
+          "SVB-C-DS-08"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 28 lid 2 en 4",
+        "afvalredenNiveau": "Onder niveau 2 geldt de lichtere variant met alleen subverwerkers.",
+        "afvalredenTender": "Valt af bij niveau 1; daar geldt de lichtere variant."
       },
       {
         "id": "keten-3",
@@ -869,7 +1092,16 @@
           "feiten": "Op niveau 3 moet de opdrachtgever afhankelijkheden buiten de EU kunnen zien.",
           "afweging": "Een overzicht van onderdelen is werk, maar veel leveranciers hebben het al. Het is minder zwaar dan het verbod op afhankelijkheden van niveau 4.",
           "conclusie": "De eis is proportioneel op niveau 3."
-        }
+        },
+        "svb": [
+          "SVB-B-OS-05",
+          "SVB-B-OS-09",
+          "SVB-A-TS-05"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 3 is een overzicht van softwareonderdelen en diensten van derden niet vereist.",
+        "afvalredenTender": "Valt af bij niveau 4; daar geldt de zwaardere keteneis."
       },
       {
         "id": "keten-4",
@@ -892,7 +1124,17 @@
           "feiten": "Het gaat om zeer kritieke gegevens. De hele keten, tot hardware, moet onder EU-zeggenschap staan.",
           "afweging": "Dit is de definitie van SEAL-4. De Europese Commissie noemt dit niveau nu moeilijk haalbaar. Open source of escrow beschermt tegen uitval van de leverancier. De eis kan het aantal aanbieders tot bijna nul brengen. Vraag hem alleen als het echt nodig is.",
           "conclusie": "De eis is alleen proportioneel op niveau 4, en alleen met een duidelijke onderbouwing van het risico."
-        }
+        },
+        "svb": [
+          "SVB-C-OS-03",
+          "SVB-C-OS-17",
+          "SVB-C-DS-07",
+          "SVB-B-OS-12"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 4 is een volledige ketenanalyse met kritieke afhankelijkheden niet in verhouding tot het risico.",
+        "afvalredenTender": "Valt af bij niveau 1 tot en met 3."
       },
       {
         "id": "dataoverdracht",
@@ -918,7 +1160,15 @@
           "feiten": "Zonder eigen gegevens kan de opdrachtgever niet overstappen. Dat geldt ook bij openbare gegevens.",
           "afweging": "Kosteloze toegang en een open formaat zijn gewoon contractgebruik. Het artikel verbiedt de leverancier niets wat hij redelijk nodig heeft.",
           "conclusie": "De eis is proportioneel op elk niveau."
-        }
+        },
+        "svb": [
+          "SVB-A-TS-06",
+          "SVB-B-TS-09"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": ""
       },
       {
         "id": "exitplan-1",
@@ -941,7 +1191,16 @@
           "feiten": "Bij niveau 1 en 2 spelen persoonsgegevens. Faillissement of overname van de leverancier kan de dienst stilzetten.",
           "afweging": "Een plan op papier is genoeg. Een jaarlijkse test is hier niet nodig. Ik heb de details van het rijksbeleid alleen als samenvatting gelezen.",
           "conclusie": "De eis is proportioneel op niveau 1 en 2."
-        }
+        },
+        "svb": [
+          "SVB-A-TS-01",
+          "SVB-A-TS-04",
+          "SVB-A-TS-07"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 1 is een exitplan niet nodig bij alleen openbare gegevens.",
+        "afvalredenTender": "Valt af bij niveau 3 en 4; daar geldt het uitgebreide exitplan."
       },
       {
         "id": "exitplan-3",
@@ -965,7 +1224,18 @@
           "feiten": "Bij kritieke processen en zeer kritieke gegevens mag een overstap niet mislukken.",
           "afweging": "Een plan op papier is dan niet genoeg. Een test laat zien of overstappen echt kan. Het kost tijd van beide partijen, maar het risico van een mislukte overstap is groter.",
           "conclusie": "De eis is proportioneel op niveau 3 en 4."
-        }
+        },
+        "svb": [
+          "SVB-B-TS-02",
+          "SVB-B-TS-06",
+          "SVB-C-TS-01",
+          "SVB-C-TS-02",
+          "SVB-C-TS-04"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 3 volstaat het eenvoudige exitplan.",
+        "afvalredenTender": "Valt af bij niveau 1 en 2; daar geldt het eenvoudige exitplan."
       },
       {
         "id": "vernietiging",
@@ -989,7 +1259,14 @@
           "feiten": "Na het contract blijven gegevens bij de leverancier achter, ook in back-ups.",
           "afweging": "Wissen met een schriftelijke bevestiging volgt uit de wet en is licht. De termijn blijft open, zodat back-ups mee kunnen.",
           "conclusie": "De eis is proportioneel vanaf niveau 1."
-        }
+        },
+        "svb": [
+          "SVB-A-DS-05"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 28 lid 3 onder g",
+        "afvalredenNiveau": "Onder niveau 1 zijn er geen persoonsgegevens die vernietigd moeten worden.",
+        "afvalredenTender": ""
       },
       {
         "id": "prijs",
@@ -1014,7 +1291,12 @@
           "feiten": "Elke overeenkomst heeft prijs en facturering nodig.",
           "afweging": "Het artikel verwijst naar de Inschrijving en legt niets extra op.",
           "conclusie": "De eis is proportioneel op elk niveau."
-        }
+        },
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": ""
       },
       {
         "id": "aansprakelijkheid",
@@ -1040,7 +1322,12 @@
           "feiten": "Bij gevoelige gegevens kan de schade veel groter zijn dan twee keer de jaarvergoeding.",
           "afweging": "De standaardgrens is een keuze van de voorwaarden. Een hogere grens bij gevoelige gegevens is denkbaar, maar kost de leverancier meer en maakt de prijs hoger. Dat oordeel laat ik aan de jurist. Het verzekeringsvereiste is gebruikelijk.",
           "conclusie": "De eis is proportioneel met de standaardgrens. Een hogere grens vraagt een eigen afweging."
-        }
+        },
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": ""
       },
       {
         "id": "beeindiging-0",
@@ -1062,7 +1349,12 @@
           "feiten": "Bij niveau 0 en 1 is de dienst niet de kern van een soevereiniteitsafspraak.",
           "afweging": "De standaardregels zijn genoeg. Extra ontbindingsgronden zouden de leverancier onnodig belasten.",
           "conclusie": "De eis is proportioneel op niveau 0 en 1."
-        }
+        },
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Valt af bij niveau 2 en hoger; daar geldt de versie met het niveau als kern van het contract."
       },
       {
         "id": "beeindiging-2",
@@ -1086,7 +1378,12 @@
           "feiten": "Vanaf niveau 2 is het niveau de reden voor het contract. Een onjuiste verklaring of een schending van de locatie-eis haalt die reden weg.",
           "afweging": "Zonder ontbindingsrecht heeft de opdrachtgever geen middel bij schending. De eis geldt alleen voor de kernartikelen, niet voor kleine fouten. Of dit in het gekozen kader werkt, is een vraag voor de jurist.",
           "conclusie": "De eis is proportioneel op niveau 2, 3 en 4."
-        }
+        },
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 is het niveau nog niet de kern van het contract en volstaan de algemene voorwaarden.",
+        "afvalredenTender": ""
       },
       {
         "id": "soc-continuiteit-zorg",
@@ -1119,7 +1416,14 @@
           "soc-schuld",
           "soc-reintegratie",
           "soc-wmo-vervoer"
-        ]
+        ],
+        "svb": [
+          "SVB-A-TS-01"
+        ],
+        "wettelijk": true,
+        "ondergrens": "Wmo 2015 art. 2.3.1 en 2.3.2; Jeugdwet art. 2.3",
+        "afvalredenNiveau": "Onder niveau 1 is er geen cliëntenzorg om voort te zetten.",
+        "afvalredenTender": "Alleen bij zorg en hulp aan cliënten (sociaal domein); anders is er geen zorgplicht."
       },
       {
         "id": "soc-bewaartermijn-dossier",
@@ -1152,7 +1456,14 @@
           "soc-jgz",
           "soc-ggd",
           "soc-veilig-thuis"
-        ]
+        ],
+        "svb": [
+          "SVB-A-DS-05"
+        ],
+        "wettelijk": true,
+        "ondergrens": "Burgerlijk Wetboek art. 7:454 lid 3; AVG art. 5 lid 1 onder e",
+        "afvalredenNiveau": "Onder niveau 1 zijn er geen persoonlijke cliëntdossiers.",
+        "afvalredenTender": "Alleen waar cliëntdossiers ontstaan; bij andere inkopen is er geen medisch of zorgdossier."
       },
       {
         "id": "soc-beroepsgeheim",
@@ -1187,7 +1498,12 @@
           "soc-veilig-thuis",
           "soc-schuld",
           "soc-clientondersteuning"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Burgerlijk Wetboek art. 7:457; Wetboek van Strafrecht art. 272",
+        "afvalredenNiveau": "Onder niveau 1 zijn er geen cliëntgegevens waarvoor beroepsgeheim geldt.",
+        "afvalredenTender": "Alleen bij zorg en hulp; anders werkt niemand met beroepsgeheim."
       },
       {
         "id": "soc-istandaarden",
@@ -1219,7 +1535,14 @@
           "soc-beschermd",
           "soc-hulpmiddelen",
           "soc-wmo-vervoer"
-        ]
+        ],
+        "svb": [
+          "SVB-A-TS-06"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 1 is er geen berichtenverkeer over Wmo of jeugdhulp.",
+        "afvalredenTender": "Alleen bij Wmo en Jeugd; andere tendersoorten gebruiken deze standaarden niet."
       },
       {
         "id": "soc-rechtmatigheid",
@@ -1251,7 +1574,14 @@
           "soc-beschermd",
           "soc-hulpmiddelen",
           "soc-reintegratie"
-        ]
+        ],
+        "svb": [
+          "SVB-A-OS-01"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 1 is er geen toewijzing om achteraf te controleren.",
+        "afvalredenTender": "Alleen bij zorg en hulp met toewijzing en declaratie."
       },
       {
         "id": "soc-geautomatiseerd-besluit",
@@ -1283,7 +1613,14 @@
           "soc-reintegratie",
           "ict-ai",
           "rijk-uitkeringen"
-        ]
+        ],
+        "svb": [
+          "SVB-B-DS-07"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 22",
+        "afvalredenNiveau": "Onder niveau 2 is er geen geautomatiseerd besluit met rechtsgevolg mogelijk bij openbare gegevens.",
+        "afvalredenTender": "Alleen bij zorg, uitkeringen of handhaving waar besluiten over personen vallen."
       },
       {
         "id": "soc-schuld-gegevens",
@@ -1310,7 +1647,12 @@
         },
         "alsTender": [
           "soc-schuld"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 6 en 7; Wet gemeentelijke schuldhulpverlening art. 4",
+        "afvalredenNiveau": "Onder niveau 2 is er geen uitwisseling met schuldeisers.",
+        "afvalredenTender": "Alleen bij schuldhulpverlening."
       },
       {
         "id": "soc-vervoer-chauffeur",
@@ -1340,7 +1682,12 @@
           "soc-leerlingenvervoer",
           "soc-wmo-vervoer",
           "soc-beschermd"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Wet justitiële en strafvorderlijke gegevens art. 28",
+        "afvalredenNiveau": "Onder niveau 1 rijden er geen chauffeurs met cliënten.",
+        "afvalredenTender": "Alleen bij vervoer van kwetsbare personen."
       },
       {
         "id": "ict-exit-data-act",
@@ -1377,7 +1724,16 @@
           "ict-zaak",
           "ict-dms",
           "ict-ai"
-        ]
+        ],
+        "svb": [
+          "SVB-A-TS-01",
+          "SVB-B-TS-09",
+          "SVB-A-TS-06"
+        ],
+        "wettelijk": true,
+        "ondergrens": "Data Act art. 23 t/m 25",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Alleen bij clouddiensten en andere dataverwerkingsdiensten waarvoor de Data Act geldt."
       },
       {
         "id": "ict-subverwerkers",
@@ -1413,7 +1769,15 @@
           "ict-ai",
           "ict-soc",
           "inh-salaris"
-        ]
+        ],
+        "svb": [
+          "SVB-A-DS-03",
+          "SVB-B-OS-05"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 28 lid 2 en 4",
+        "afvalredenNiveau": "Onder niveau 1 is er geen subverwerker van persoonsgegevens.",
+        "afvalredenTender": "Alleen bij diensten waarbij de leverancier zelf onderaannemers inzet."
       },
       {
         "id": "ict-beschikbaarheid",
@@ -1450,7 +1814,15 @@
           "ict-netwerk",
           "ict-datacenter",
           "ict-integratie"
-        ]
+        ],
+        "svb": [
+          "SVB-A-TS-08",
+          "SVB-A-TS-02"
+        ],
+        "wettelijk": true,
+        "ondergrens": "NIS2-richtlijn art. 21 lid 2 onder c",
+        "afvalredenNiveau": "Onder niveau 1 is hersteltijd bij verstoring niet van belang bij openbare gegevens.",
+        "afvalredenTender": "Alleen bij ICT-diensten die continu draaien."
       },
       {
         "id": "ict-ai-toezicht",
@@ -1482,7 +1854,14 @@
           "soc-fraude",
           "rijk-belasting",
           "vei-camera"
-        ]
+        ],
+        "svb": [
+          "SVB-B-DS-07"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AI-verordening art. 13, 14, 26 en 27",
+        "afvalredenNiveau": "Onder niveau 1 is er geen AI-toepassing met risico voor personen.",
+        "afvalredenTender": "Alleen bij inkoop met AI-toepassingen."
       },
       {
         "id": "ict-ai-geen-training",
@@ -1512,7 +1891,15 @@
           "ict-ai",
           "ict-saas",
           "ict-m365"
-        ]
+        ],
+        "svb": [
+          "SVB-B-DS-07",
+          "SVB-C-DS-06"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 5 lid 1 onder b en 28 lid 3 onder a",
+        "afvalredenNiveau": "Onder niveau 1 zijn er geen gegevens die voor training van modellen gevoelig zijn.",
+        "afvalredenTender": "Alleen bij inkoop met AI of taalmodellen."
       },
       {
         "id": "ict-escrow",
@@ -1544,7 +1931,15 @@
           "ict-dms",
           "ict-zaak",
           "ict-integratie"
-        ]
+        ],
+        "svb": [
+          "SVB-B-TS-06",
+          "SVB-C-TS-04"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 is broncode-escrow niet in verhouding tot het risico.",
+        "afvalredenTender": "Alleen bij maatwerk of software waarvan de bedrijfsvoering afhangt."
       },
       {
         "id": "ict-open-standaarden",
@@ -1579,7 +1974,15 @@
           "ict-web",
           "ict-gis",
           "ict-bi"
-        ]
+        ],
+        "svb": [
+          "SVB-A-TS-06",
+          "SVB-B-TS-07"
+        ],
+        "wettelijk": true,
+        "ondergrens": "Aanbestedingswet 2012 art. 2.76",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Alleen bij ICT-inkoop waarvoor een open standaard op de pas-toe-of-leg-uit-lijst geldt."
       },
       {
         "id": "ict-toegankelijkheid",
@@ -1612,7 +2015,12 @@
           "ict-zaak",
           "ict-contact",
           "ict-burgerzaken"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Besluit digitale toegankelijkheid overheid art. 2",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Alleen bij diensten die burgers of medewerkers zelf gebruiken."
       },
       {
         "id": "ict-pentest-kader",
@@ -1642,7 +2050,14 @@
         "alsTender": [
           "ict-pentest",
           "ict-soc"
-        ]
+        ],
+        "svb": [
+          "SVB-B-DS-06"
+        ],
+        "wettelijk": true,
+        "ondergrens": "Wetboek van Strafrecht art. 138ab",
+        "afvalredenNiveau": "Onder niveau 1 is een regeling voor penetratietests niet nodig bij openbare gegevens.",
+        "afvalredenTender": "Alleen waar de leverancier of een derde beveiligingstests uitvoert."
       },
       {
         "id": "ict-soc-meldplicht",
@@ -1678,7 +2093,16 @@
           "ict-iam",
           "ws-scada",
           "rijk-rws-ot"
-        ]
+        ],
+        "svb": [
+          "SVB-A-OS-02",
+          "SVB-A-OS-09",
+          "SVB-C-OS-06"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 33 lid 2",
+        "afvalredenNiveau": "Onder niveau 1 is er geen incident met gevolgen voor gegevens of dienst dat gemeld moet worden.",
+        "afvalredenTender": "Alleen bij ICT-diensten met gegevens of een netwerk van de opdrachtgever."
       },
       {
         "id": "ict-iot-wifi",
@@ -1710,7 +2134,12 @@
           "ws-peilbeheer",
           "vei-camera",
           "vei-anpr"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Telecommunicatiewet art. 11.7a; AVG art. 5 lid 1 onder c",
+        "afvalredenNiveau": "Onder niveau 2 zijn er geen herleidbare gegevens van sensoren.",
+        "afvalredenTender": "Alleen bij sensoren, wifi-tracking en IoT in de openbare ruimte."
       },
       {
         "id": "ict-datakwaliteit-terugmelden",
@@ -1740,7 +2169,12 @@
           "ict-integratie",
           "fys-woz",
           "ws-belasting"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Wet hergebruik van overheidsinformatie art. 3",
+        "afvalredenNiveau": "Onder niveau 1 is er geen gebruik van basisregistraties dat terugmelding vraagt.",
+        "afvalredenTender": "Alleen waar basisregistraties worden gebruikt."
       },
       {
         "id": "ict-leverancier-supply",
@@ -1772,7 +2206,15 @@
           "ict-werkplek",
           "ict-iot",
           "ict-saas"
-        ]
+        ],
+        "svb": [
+          "SVB-B-TS-04",
+          "SVB-B-OS-05"
+        ],
+        "wettelijk": true,
+        "ondergrens": "NIS2-richtlijn art. 21 lid 2 onder d en e",
+        "afvalredenNiveau": "Onder niveau 1 is beheer van kwetsbaarheden niet nodig bij openbare gegevens.",
+        "afvalredenTender": "Alleen bij producten en diensten met software die updates nodig heeft."
       },
       {
         "id": "arch-bewaren-vernietigen",
@@ -1806,7 +2248,14 @@
           "fac-print",
           "ict-m365",
           "rijk-kamerstukken"
-        ]
+        ],
+        "svb": [
+          "SVB-A-DS-05"
+        ],
+        "wettelijk": true,
+        "ondergrens": "Archiefwet 1995 art. 3 en 12",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Alleen bij inkopen die archiefbescheiden van de overheid verwerken."
       },
       {
         "id": "woo-publicatie",
@@ -1839,7 +2288,12 @@
           "ict-m365",
           "inh-juridisch",
           "ict-ai"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Wet open overheid art. 2.1, 3.1 en 5.1",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Alleen bij systemen waarin overheidsinformatie staat die onder de Woo valt."
       },
       {
         "id": "open-data-hergebruik",
@@ -1870,7 +2324,12 @@
           "inh-onderzoek",
           "prov-ov",
           "fac-drukwerk"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Wet hergebruik van overheidsinformatie art. 3",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Alleen bij inkopen met openbare gegevens; vanaf niveau 2 is open data niet aan de orde."
       },
       {
         "id": "klacht-bezwaar-doorgeven",
@@ -1901,7 +2360,12 @@
           "fys-parkeren",
           "fys-vergunningen",
           "fys-onderhoud-openbare-ruimte"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Algemene wet bestuursrecht art. 7:1 en 9:1",
+        "afvalredenNiveau": "Onder niveau 1 is er geen klacht of bezwaar over persoonsgegevens te verwachten.",
+        "afvalredenTender": "Alleen bij diensten die bezwaar en klachten raken."
       },
       {
         "id": "basisregistratie-bsn",
@@ -1934,7 +2398,14 @@
           "rijk-onderwijs",
           "inh-salaris",
           "soc-kinderopvang"
-        ]
+        ],
+        "svb": [
+          "SVB-A-DS-04"
+        ],
+        "wettelijk": true,
+        "ondergrens": "Wet algemene bepalingen burgerservicenummer art. 10",
+        "afvalredenNiveau": "Onder niveau 2 is er geen BSN in de gegevens.",
+        "afvalredenTender": "Alleen waar het BSN wordt verwerkt."
       },
       {
         "id": "brp-verstrekkingsbeperking",
@@ -1963,7 +2434,14 @@
           "soc-veilig-thuis",
           "vei-persoonsgericht",
           "rijk-reisdocumenten"
-        ]
+        ],
+        "svb": [
+          "SVB-C-DS-05"
+        ],
+        "wettelijk": true,
+        "ondergrens": "Wet basisregistratie personen art. 2.41",
+        "afvalredenNiveau": "Onder niveau 3 zijn er geen beschermde adressen in de gegevens.",
+        "afvalredenTender": "Alleen bij BRP en burgerzaken."
       },
       {
         "id": "reisdocument-biometrie",
@@ -1990,7 +2468,12 @@
         "alsTender": [
           "ict-burgerzaken",
           "rijk-reisdocumenten"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Paspoortwet art. 4b",
+        "afvalredenNiveau": "Onder niveau 3 zijn er geen biometrische gegevens.",
+        "afvalredenTender": "Alleen bij reisdocumenten en rijbewijzen."
       },
       {
         "id": "cam-gemeentewet",
@@ -2020,7 +2503,12 @@
           "fac-beveiliging",
           "fys-parkeren",
           "vei-anpr"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Gemeentewet art. 151c",
+        "afvalredenNiveau": "Onder niveau 3 is cameratoezicht niet aan de orde.",
+        "afvalredenTender": "Alleen bij cameratoezicht in de openbare ruimte."
       },
       {
         "id": "boa-bevoegdheden",
@@ -2047,7 +2535,12 @@
         "alsTender": [
           "vei-boa",
           "fys-parkeren"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Wetboek van Strafvordering art. 142",
+        "afvalredenNiveau": "Onder niveau 3 is er geen opsporingsapparatuur.",
+        "afvalredenTender": "Alleen bij BOA-uitrusting en handhaving."
       },
       {
         "id": "politiegegevens-verwerker",
@@ -2076,7 +2569,12 @@
           "rijk-justitie",
           "vei-crisis",
           "vei-boa"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Wet politiegegevens art. 3 en 14",
+        "afvalredenNiveau": "Onder niveau 3 zijn er geen politiegegevens.",
+        "afvalredenTender": "Alleen bij verwerking van politiegegevens."
       },
       {
         "id": "bibob-geheimhouding",
@@ -2104,7 +2602,12 @@
           "vei-bibob",
           "fys-vergunningen",
           "vei-evenementen"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Wet Bibob art. 3 en 8",
+        "afvalredenNiveau": "Onder niveau 3 zijn er geen Bibob-adviezen.",
+        "afvalredenTender": "Alleen bij Bibob-onderzoek."
       },
       {
         "id": "crisis-24-7",
@@ -2135,7 +2638,15 @@
           "soc-ggd",
           "ws-scada",
           "ws-keringen"
-        ]
+        ],
+        "svb": [
+          "SVB-B-OS-22",
+          "SVB-C-OS-18"
+        ],
+        "wettelijk": true,
+        "ondergrens": "Wet veiligheidsregio's hoofdstuk 3",
+        "afvalredenNiveau": "Onder niveau 2 is 24 uur per dag bereikbaarheid niet nodig.",
+        "afvalredenTender": "Alleen bij diensten voor crisisbeheersing en vitale processen."
       },
       {
         "id": "rijk-vir-bi",
@@ -2165,7 +2676,14 @@
           "rijk-inlichtingen",
           "rijk-diplomatie",
           "rijk-kamerstukken"
-        ]
+        ],
+        "svb": [
+          "SVB-C-OS-11"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 4 is er geen gerubriceerde informatie.",
+        "afvalredenTender": "Alleen bij rijksinkoop met gerubriceerde gegevens."
       },
       {
         "id": "rijk-wiv",
@@ -2191,7 +2709,12 @@
         "alsTender": [
           "rijk-inlichtingen",
           "rijk-defensie"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Wet op de inlichtingen- en veiligheidsdiensten 2017 art. 23 en 24",
+        "afvalredenNiveau": "Onder niveau 4 zijn er geen gegevens van inlichtingen- en veiligheidsdiensten.",
+        "afvalredenTender": "Alleen bij inkoop voor de diensten."
       },
       {
         "id": "diplomatiek-onschendbaar",
@@ -2216,7 +2739,12 @@
         },
         "alsTender": [
           "rijk-diplomatie"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Verdrag van Wenen inzake diplomatiek verkeer art. 27 lid 2",
+        "afvalredenNiveau": "Onder niveau 4 zijn er geen diplomatieke berichten.",
+        "afvalredenTender": "Alleen bij inkoop voor diplomatiek berichtenverkeer."
       },
       {
         "id": "rijk-exportcontrole",
@@ -2244,7 +2772,12 @@
         "alsTender": [
           "rijk-douane",
           "rijk-defensie"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Verordening (EU) 2021/821 art. 3 en 4; Sanctiewet 1977 art. 2",
+        "afvalredenNiveau": "Onder niveau 2 is er geen technologie die onder exportcontrole valt.",
+        "afvalredenTender": "Alleen bij technologie die onder exportcontrole of sancties valt."
       },
       {
         "id": "rijk-geheimhouding-belasting",
@@ -2272,7 +2805,12 @@
           "rijk-belasting",
           "inh-salaris",
           "ws-belasting"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Algemene wet inzake rijksbelastingen art. 67",
+        "afvalredenNiveau": "Onder niveau 3 zijn er geen belastinggegevens.",
+        "afvalredenTender": "Alleen bij inkoop met belastinggegevens."
       },
       {
         "id": "suwinet-toegang",
@@ -2301,7 +2839,12 @@
           "soc-reintegratie",
           "soc-fraude",
           "ict-integratie"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Wet structuur uitvoeringsorganisatie werk en inkomen art. 62",
+        "afvalredenNiveau": "Onder niveau 3 is er geen koppeling met Suwinet.",
+        "afvalredenTender": "Alleen bij inkoop met Suwinet."
       },
       {
         "id": "rijk-digid-betrouwbaarheid",
@@ -2328,7 +2871,14 @@
         "alsTender": [
           "rijk-logius",
           "ict-iam"
-        ]
+        ],
+        "svb": [
+          "SVB-C-OS-11"
+        ],
+        "wettelijk": true,
+        "ondergrens": "Wet digitale overheid hoofdstuk 2",
+        "afvalredenNiveau": "Onder niveau 3 is er geen digitale identiteit voor burgers.",
+        "afvalredenTender": "Alleen bij inloggen met DigiD of eHerkenning."
       },
       {
         "id": "rijk-pdirekt-personeel",
@@ -2355,7 +2905,12 @@
         "alsTender": [
           "rijk-pdirekt",
           "inh-salaris"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 9; UAVG art. 30",
+        "afvalredenNiveau": "Onder niveau 3 zijn er geen bijzondere personeelsgegevens.",
+        "afvalredenTender": "Alleen bij personeels- en salarissystemen."
       },
       {
         "id": "rijk-statistiek-microdata",
@@ -2382,7 +2937,12 @@
         "alsTender": [
           "rijk-statistiek",
           "inh-onderzoek"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Wet op het Centraal bureau voor de statistiek art. 37 en 38",
+        "afvalredenNiveau": "Onder niveau 2 zijn er geen microdata voor onderzoekers.",
+        "afvalredenTender": "Alleen bij statistiek en onderzoek."
       },
       {
         "id": "bouw-uav-2012",
@@ -2412,7 +2972,12 @@
           "fys-vastgoed",
           "fys-riolering",
           "fys-verlichting"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Alleen bij werken en technische installaties; ICT-diensten gebruiken GIBIT of ARBIT."
       },
       {
         "id": "bouw-ketenaansprakelijkheid",
@@ -2445,7 +3010,12 @@
           "fys-groen",
           "inh-detachering",
           "fys-onderhoud-openbare-ruimte"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Invorderingswet 1990 art. 34 en 35",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Alleen bij opdrachten met onderaannemers en loonwerk."
       },
       {
         "id": "mvi-duurzaamheid",
@@ -2479,7 +3049,12 @@
           "fac-wagenpark",
           "fac-catering",
           "fac-inrichting"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Alleen bij inkopen waar MVI-criteria zijn vastgesteld."
       },
       {
         "id": "social-return",
@@ -2511,7 +3086,12 @@
           "fys-groen",
           "fys-onderhoud-openbare-ruimte",
           "fys-afval"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Alleen bij opdrachten boven de drempel van het beleid voor social return."
       },
       {
         "id": "cao-naleving",
@@ -2541,7 +3121,12 @@
           "fac-catering",
           "fys-groen",
           "fys-afval"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Wet aanpak schijnconstructies",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Alleen bij arbeidsintensieve opdrachten met een algemeen verbindend verklaarde cao."
       },
       {
         "id": "wagen-zero-emissie",
@@ -2571,7 +3156,12 @@
           "soc-leerlingenvervoer",
           "soc-wmo-vervoer",
           "prov-ov"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Alleen bij opdrachten met voertuigen."
       },
       {
         "id": "parkeren-kenteken",
@@ -2599,7 +3189,12 @@
           "fys-parkeren",
           "vei-anpr",
           "fys-verkeer"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 5 lid 1 onder c en e",
+        "afvalredenNiveau": "Onder niveau 2 zijn er geen kentekens als persoonsgegevens.",
+        "afvalredenTender": "Alleen bij parkeren en kentekenregistratie."
       },
       {
         "id": "beveiliging-vog",
@@ -2629,7 +3224,12 @@
           "fac-schoonmaak",
           "inh-ict",
           "soc-kinderopvang"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Wet justitiële en strafvorderlijke gegevens art. 28",
+        "afvalredenNiveau": "Onder niveau 1 werken er geen medewerkers zelfstandig in gebouwen.",
+        "afvalredenTender": "Alleen bij beveiliging en schoonmaak in gebouwen."
       },
       {
         "id": "inhuur-dba",
@@ -2660,7 +3260,12 @@
           "inh-advies",
           "inh-detachering",
           "inh-juridisch"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Burgerlijk Wetboek art. 7:610a",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Alleen bij inhuur van zelfstandigen."
       },
       {
         "id": "inhuur-waadi",
@@ -2687,7 +3292,12 @@
         "alsTender": [
           "inh-detachering",
           "inh-interim"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Waadi hoofdstuk 2",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Alleen bij uitzendkrachten."
       },
       {
         "id": "inhuur-tarieven",
@@ -2716,7 +3326,12 @@
           "inh-detachering",
           "inh-ict",
           "inh-advies"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Alleen bij inhuur via een raamovereenkomst met tarieven."
       },
       {
         "id": "inhuur-onafhankelijk",
@@ -2746,7 +3361,12 @@
           "inh-advies",
           "inh-juridisch",
           "inh-onderzoek"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 1 is er geen advies waarbij onafhankelijkheid telt.",
+        "afvalredenTender": "Alleen bij advies en accountantswerk."
       },
       {
         "id": "accountant-controle",
@@ -2775,7 +3395,14 @@
           "inh-salaris",
           "ict-saas",
           "ws-belasting"
-        ]
+        ],
+        "svb": [
+          "SVB-A-OS-01"
+        ],
+        "wettelijk": true,
+        "ondergrens": "Gemeentewet art. 213 en 213a",
+        "afvalredenNiveau": "Onder niveau 1 is er geen financiële administratie die de accountant controleert.",
+        "afvalredenTender": "Alleen bij systemen met financiële administratie."
       },
       {
         "id": "ov-concessie",
@@ -2801,7 +3428,12 @@
         },
         "alsTender": [
           "prov-ov"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Alleen bij openbaar vervoer."
       },
       {
         "id": "subsidie-awb",
@@ -2829,7 +3461,12 @@
           "prov-subsidies",
           "rijk-subsidies",
           "prov-natuur"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Algemene wet bestuursrecht art. 4:21, 4:23 en 4:46",
+        "afvalredenNiveau": "Onder niveau 1 is er geen subsidieverlening.",
+        "afvalredenTender": "Alleen bij subsidieverlening."
       },
       {
         "id": "ws-ot-beveiliging",
@@ -2860,7 +3497,15 @@
           "ws-keringen",
           "rijk-rws-ot",
           "ws-peilbeheer"
-        ]
+        ],
+        "svb": [
+          "SVB-B-OS-07",
+          "SVB-B-TS-10"
+        ],
+        "wettelijk": true,
+        "ondergrens": "Wet beveiliging netwerk- en informatiesystemen art. 7 en 8",
+        "afvalredenNiveau": "Onder niveau 3 is er geen besturingssysteem van kunstwerken.",
+        "afvalredenTender": "Alleen bij waterschappen en operationele technologie."
       },
       {
         "id": "ws-waterkering-gegevens",
@@ -2888,7 +3533,14 @@
           "ws-keringen",
           "rijk-rws-ot",
           "prov-wegen"
-        ]
+        ],
+        "svb": [
+          "SVB-B-DS-01"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 3 zijn er geen gegevens over primaire waterkeringen.",
+        "afvalredenTender": "Alleen bij waterschappen."
       },
       {
         "id": "ws-heffing-gegevens",
@@ -2915,7 +3567,12 @@
         "alsTender": [
           "ws-belasting",
           "fys-woz"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": true,
+        "ondergrens": "Waterschapswet art. 115",
+        "afvalredenNiveau": "Onder niveau 2 zijn er geen WOZ- en kadastergegevens voor heffingen.",
+        "afvalredenTender": "Alleen bij waterschapsbelastingen."
       },
       {
         "id": "ws-dijk-aanbesteding",
@@ -2943,7 +3600,12 @@
           "ws-keringen",
           "fys-gww",
           "prov-wegen"
-        ]
+        ],
+        "svb": [],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": "Alleen bij dijkverbetering met UAV-GC."
       }
     ],
     "bijlagen": [
@@ -2969,7 +3631,15 @@
           "feiten": "Het contract moet weten welke gegevens op welk niveau vallen. Alleen namen van kolommen en soorten, nooit de gegevens zelf.",
           "afweging": "Deze lijst begrenst de dure eisen tot de gegevens die ze nodig hebben. Dat is de praktische uitwerking van proportionaliteit.",
           "conclusie": "De bijlage is nodig op elk niveau."
-        }
+        },
+        "svb": [
+          "SVB-A-DS-04",
+          "SVB-A-DS-03"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": ""
       },
       {
         "id": "B",
@@ -2995,7 +3665,14 @@
           "feiten": "Vanaf niveau 1 verwerkt de leverancier persoonsgegevens namens de opdrachtgever.",
           "afweging": "De wet verplicht deze inhoud. De modeltekst is bewust niet overgenomen. De opdrachtgever gebruikt het eigen model. De opsomming is mijn samenvatting van artikel 28 lid 3.",
           "conclusie": "De bijlage is verplicht en proportioneel vanaf niveau 1."
-        }
+        },
+        "svb": [
+          "SVB-A-DS-03"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 28 lid 3",
+        "afvalredenNiveau": "Onder niveau 1 is er geen verwerkersovereenkomst nodig.",
+        "afvalredenTender": ""
       },
       {
         "id": "C",
@@ -3021,7 +3698,14 @@
           "feiten": "Beschikbaarheid, herstel en helpdesk bepalen de dagelijkse kwaliteit.",
           "afweging": "De vergelijking met Hilversum is alleen ter oriëntatie. De opdrachtgever kiest per dienst. Hogere waarden zijn duurder.",
           "conclusie": "De bijlage is proportioneel op elk niveau."
-        }
+        },
+        "svb": [
+          "SVB-A-TS-08"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
+        "afvalredenTender": ""
       },
       {
         "id": "D",
@@ -3044,7 +3728,16 @@
           "feiten": "De keten en de locaties bepalen het werkelijke niveau.",
           "afweging": "Zonder lijst van subverwerkers en landen is het niveau niet te beoordelen. Het opstellen is weinig werk voor een leverancier die zijn keten kent. Op niveau 0 is de lijst niet nodig.",
           "conclusie": "De bijlage is proportioneel vanaf niveau 1."
-        }
+        },
+        "svb": [
+          "SVB-A-DS-03",
+          "SVB-B-OS-05",
+          "SVB-B-DS-01"
+        ],
+        "wettelijk": true,
+        "ondergrens": "AVG art. 28 lid 2",
+        "afvalredenNiveau": "Onder niveau 1 is er geen subverwerker of locatie om te beschrijven.",
+        "afvalredenTender": ""
       },
       {
         "id": "E",
@@ -3066,7 +3759,17 @@
           "feiten": "Vanaf niveau 2 is het niveau de reden voor het contract. De opdrachtgever moet weten wie de leverancier is en welk recht erop kan werken.",
           "afweging": "Een verklaring is het lichtste middel om dit vast te leggen. Een onjuiste verklaring is een tekortkoming, waardoor de leverancier zich eraan houdt. Op niveau 1 is zo een verklaring te veel.",
           "conclusie": "De bijlage is proportioneel vanaf niveau 2."
-        }
+        },
+        "svb": [
+          "SVB-A-OS-05",
+          "SVB-A-OS-06",
+          "SVB-B-OS-13",
+          "SVB-C-OS-10"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 2 is een soevereiniteitsverklaring niet nodig bij persoonsgegevens van laag risico.",
+        "afvalredenTender": ""
       },
       {
         "id": "F",
@@ -3089,7 +3792,1430 @@
           "feiten": "Bij einde van het contract, faillissement of overname moet de dienst doorgaan.",
           "afweging": "De inhoud staat los van het niveau, maar de test is zwaarder op niveau 3 en 4. Op niveau 0 volstaat de overdracht van gegevens.",
           "conclusie": "De bijlage is proportioneel vanaf niveau 1."
-        }
+        },
+        "svb": [
+          "SVB-A-TS-04",
+          "SVB-A-TS-07",
+          "SVB-B-TS-02",
+          "SVB-C-TS-07"
+        ],
+        "wettelijk": false,
+        "ondergrens": "",
+        "afvalredenNiveau": "Onder niveau 1 is er geen exitplan nodig bij alleen openbare gegevens.",
+        "afvalredenTender": ""
+      }
+    ],
+    "svbMaatregelen": [
+      {
+        "id": "SVB-A-DS-01",
+        "titel": "Informatiebeveiliging en toegangsbeperking",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "BIO2 | 8.03.01 / 8.03.02 | basis",
+        "eisen": [
+          "beveiliging-0",
+          "beveiliging-1"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-A-DS-02",
+        "titel": "Basislogging ingericht",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "BIO2 | 8.15.01 t/m 8.15.04 | basis",
+        "eisen": [],
+        "redenNietOpgenomen": "Logging richt zich op de eigen inrichting van de organisatie; het contract regelt alleen de logging van de leverancier via de beveiligingsbijlage."
+      },
+      {
+        "id": "SVB-A-DS-03",
+        "titel": "Verwerking en datalocatie contractueel herleidbaar",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EU | SOV-3 | SEAL-2 basis",
+        "eisen": [
+          "verwerkersrelatie",
+          "doelbinding",
+          "locatie-1",
+          "subverwerkers-1",
+          "subverwerkers-2",
+          "ict-subverwerkers",
+          "A",
+          "B",
+          "D"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-A-DS-04",
+        "titel": "Inzicht in verwerkte gegevenscategorieën",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EU | SOV-3 | SEAL-2 basis",
+        "eisen": [
+          "basisregistratie-bsn",
+          "A"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-A-DS-05",
+        "titel": "Lifecycle-controls voor data",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EU | SOV-3 / SOV-6 | SEAL-2 basis",
+        "eisen": [
+          "doelbinding",
+          "vernietiging",
+          "soc-bewaartermijn-dossier",
+          "arch-bewaren-vernietigen"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-A-DS-06",
+        "titel": "Privileged access op data beperkt en gelogd",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EU | SOV-3 / SOV-4 | SEAL-2 basis",
+        "eisen": [],
+        "redenNietOpgenomen": "Beperking van beheerrechten op data is een technische maatregel bij de leverancier die we toetsen via het beveiligingscertificaat, niet als aparte eis."
+      },
+      {
+        "id": "SVB-A-DS-07",
+        "titel": "BIA en PIA als onderdeel risicoanalyse",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Rijksbrede Handreiking IT-sourcing | randvoorwaarde 1.3 / resultaten fase 1 | basis",
+        "eisen": [],
+        "redenNietOpgenomen": "BIA en PIA doet de opdrachtgever zelf voor de aanbesteding; het is geen verplichting voor de leverancier."
+      },
+      {
+        "id": "SVB-A-DS-08",
+        "titel": "Monitoring opslag overheidsdata door externe leveranciers",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Rijksbrede Handreiking IT-sourcing | randvoorwaarde 5.2 | basis",
+        "eisen": [],
+        "redenNietOpgenomen": "Monitoring van opslag is een taak van de eigen regieorganisatie, geen contracteis."
+      },
+      {
+        "id": "SVB-A-DS-09",
+        "titel": "Risicoanalyse, classificatie en cryptografie vastgesteld",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Cbw/Cbb | Risicoanalyse, classificatie en cryptografie (Cbw art. 21 lid 3a, h en i; Cbb art. 7, 13 en 16) | wettelijke ondergrens",
+        "eisen": [
+          "versleuteling-1",
+          "versleuteling-2"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-A-OS-01",
+        "titel": "Jaarlijkse leverancierscontrole en auditrecht",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "BIO2 | 5.20.03 / 5.20.04 | basis",
+        "eisen": [
+          "audit-1",
+          "audit-2",
+          "audit-4",
+          "soc-rechtmatigheid",
+          "accountant-controle"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-A-OS-02",
+        "titel": "Incidentafhandelingsproces ingericht",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "BIO2 | 5.24.01 t/m 5.24.05 | basis",
+        "eisen": [
+          "incidenten",
+          "ict-soc-meldplicht"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-A-OS-03",
+        "titel": "Rollen, verantwoordelijkheden en escalatiepaden vastgelegd",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EU | SOV-4 | SEAL-2 basis",
+        "eisen": [],
+        "redenNietOpgenomen": "Rollen en escalatiepaden regelt de eigen organisatie; in het contract staat alleen het contactpunt."
+      },
+      {
+        "id": "SVB-A-OS-04",
+        "titel": "Incidentafhandeling, logging en monitoring basisniveau",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EU | SOV-4 / SOV-7 | SEAL-2 basis",
+        "eisen": [],
+        "redenNietOpgenomen": "Incidentafhandeling en monitoring op basisniveau zijn al gedekt door de meldplicht bij incidenten."
+      },
+      {
+        "id": "SVB-A-OS-05",
+        "titel": "Jurisdictionele context beoordeeld",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EU | SOV-2 | SEAL-1/2 basis",
+        "eisen": [
+          "verzoeken",
+          "jurisdictie-2",
+          "jurisdictie-3",
+          "E"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-A-OS-06",
+        "titel": "Eigendom en zeggenschap leverancier inzichtelijk",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EU | SOV-1 / SOV-5 | SEAL-2 basis",
+        "eisen": [
+          "jurisdictie-3",
+          "zeggenschap",
+          "E"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-A-OS-07",
+        "titel": "Sourcing-leveringsvorm sluit aan op regieorganisatie",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Rijksbrede Handreiking IT-sourcing | 2.4 / 2.5 | basis",
+        "eisen": [],
+        "redenNietOpgenomen": "Aansluiting van de leveringsvorm op de regieorganisatie is een interne keuze van de opdrachtgever."
+      },
+      {
+        "id": "SVB-A-OS-08",
+        "titel": "Financiële status leveranciers periodiek gecontroleerd",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Rijksbrede Handreiking IT-sourcing | 5.1 | basis",
+        "eisen": [],
+        "redenNietOpgenomen": "Financiële toetsing van leveranciers hoort bij de selectie (geschiktheidseisen), niet in het contract."
+      },
+      {
+        "id": "SVB-A-OS-09",
+        "titel": "Incidentbehandeling schriftelijk vastgelegd",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Cbw/Cbb | Incidentenbehandeling (Cbw art. 21 lid 3b; Cbb art. 8) | wettelijke ondergrens",
+        "eisen": [
+          "incidenten",
+          "ict-soc-meldplicht"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-A-OS-10",
+        "titel": "Dreigingsinformatie beoordeeld en gedocumenteerd",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Cbw/Cbb | Dreigingsinformatie en beveiligingsadviezen (Cbb art. 17) | wettelijke ondergrens",
+        "eisen": [],
+        "redenNietOpgenomen": "Dreigingsinformatie beoordelen is een intern proces van de opdrachtgever."
+      },
+      {
+        "id": "SVB-A-TS-01",
+        "titel": "Exit-strategie vastgelegd in contract",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "BIO2 | 5.20.06 | basis",
+        "eisen": [
+          "exitplan-1",
+          "soc-continuiteit-zorg",
+          "ict-exit-data-act"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-A-TS-02",
+        "titel": "Back-up en herstelbeleid ingericht",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "BIO2 | 8.13.01 t/m 8.13.04 | basis",
+        "eisen": [
+          "backup",
+          "ict-beschikbaarheid"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-A-TS-03",
+        "titel": "Kritieke koppelingen en platformafhankelijkheden in kaart",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EU | SOV-6 | SEAL-2 basis",
+        "eisen": [],
+        "redenNietOpgenomen": "Koppelingen in kaart brengen is werk van de opdrachtgever zelf, vooraf aan de aanbesteding."
+      },
+      {
+        "id": "SVB-A-TS-04",
+        "titel": "Minimaal exitplan aanwezig",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EU | SOV-6 | SEAL-2 basis",
+        "eisen": [
+          "exitplan-1",
+          "F"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-A-TS-05",
+        "titel": "Leveranciersspecifieke afhankelijkheden zichtbaar gemaakt",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EU | SOV-6 | SEAL-2 basis",
+        "eisen": [
+          "keten-3"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-A-TS-06",
+        "titel": "Gebruik van standaarden en interoperabiliteit geborgd",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Rijksbrede Handreiking IT-sourcing | 2.2 / 2.6 | basis",
+        "eisen": [
+          "dataoverdracht",
+          "soc-istandaarden",
+          "ict-exit-data-act",
+          "ict-open-standaarden"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-A-TS-07",
+        "titel": "Formeel exit-plan en uitwijkmogelijkheden bij uitbesteding",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Rijksbrede Handreiking IT-sourcing | 3.4 / 4.1 | basis",
+        "eisen": [
+          "exitplan-1",
+          "F"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-A-TS-08",
+        "titel": "Bedrijfscontinuïteitsbeleid en herstelafspraken vastgesteld",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Cbw/Cbb | Bedrijfscontinuïteit en crisisbeheer (Cbw art. 21 lid 3c; Cbb art. 9) | wettelijke ondergrens",
+        "eisen": [
+          "backup",
+          "beschikbaarheid",
+          "ict-beschikbaarheid",
+          "C"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-A-TS-09",
+        "titel": "Toegangsbeleid en assetbeheer vastgelegd",
+        "niveaus": [
+          "seal2",
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Cbw/Cbb | Toegangsbeleid en assetbeheer (Cbw art. 21 lid 3i; Cbb art. 15 en 16) | wettelijke ondergrens",
+        "eisen": [],
+        "redenNietOpgenomen": "Toegangsbeleid en assetbeheer zijn maatregelen voor de eigen organisatie, geen leverancierseis."
+      },
+      {
+        "id": "SVB-B-DS-01",
+        "titel": "Data inclusief metadata binnen EER — contractueel en technisch",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "ABRO | 5.1.4 / 5.1.5",
+        "eisen": [
+          "locatie-2",
+          "locatie-4",
+          "ws-waterkering-gegevens",
+          "D"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-DS-02",
+        "titel": "Sleutelbeheer onder regie organisatie of goedgekeurde derde",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "ABRO | 5.4.1",
+        "eisen": [
+          "versleuteling-2",
+          "versleuteling-3"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-DS-03",
+        "titel": "Logintegriteit geborgd",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "BIO2 | 8.15.05 / 8.15.06 | versterkt",
+        "eisen": [],
+        "redenNietOpgenomen": "Logintegriteit is een technisch detail dat onder het beveiligingscertificaat valt."
+      },
+      {
+        "id": "SVB-B-DS-04",
+        "titel": "Cryptografiebeleid met sleutelbeheerverantwoordelijkheid",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "BIO2 | 8.24.01 / 8.24.04 | versterkt",
+        "eisen": [
+          "versleuteling-3"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-DS-05",
+        "titel": "Aanvullende transparantie bij support- en beheerdata-toegang",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "DigiD/change-of-control | aanvullend",
+        "eisen": [],
+        "redenNietOpgenomen": "Transparantie bij supporttoegang is in het contract gedekt door de regels voor beheer op afstand en toegang van derden."
+      },
+      {
+        "id": "SVB-B-DS-06",
+        "titel": "Aanvullende datacontroles waar risico dat vereist",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EU | SOV-3 | SEAL-3 versterkt",
+        "eisen": [
+          "ict-pentest-kader"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-DS-07",
+        "titel": "AI-diensten: datagebruik contractueel en technisch beheerst",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EU | SOV-3 | SEAL-3 versterkt",
+        "eisen": [
+          "soc-geautomatiseerd-besluit",
+          "ict-ai-toezicht",
+          "ict-ai-geen-training"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-DS-08",
+        "titel": "Klantdata exclusief binnen EU — technisch verifieerbaar",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EuroStack | Buy European Framework §2 IV | versterkt",
+        "eisen": [
+          "locatie-2",
+          "locatie-4"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-DS-09",
+        "titel": "Aanvullende contracteisen bij vitale diensten of bijzondere gegevens",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Rijksbrede Handreiking IT-sourcing | 3.5 | versterkt",
+        "eisen": [],
+        "redenNietOpgenomen": "Dit is een voorwaardelijke verwijzing naar extra eisen; die extra eisen staan al als eigen artikelen."
+      },
+      {
+        "id": "SVB-B-DS-10",
+        "titel": "Classificatie en cryptografie gekoppeld aan workload-risicoanalyse",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Cbw/Cbb | classificatie, cryptografie en workloadspecifieke beveiligingseisen (Cbw art. 21 lid 3a, h en i; Cbb art. 7, 13 en 16) | wettelijke ondergrens/versterkt",
+        "eisen": [
+          "versleuteling-3"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-OS-01",
+        "titel": "Risicoanalyse inclusief statelijke dreigingen",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "ABRO | 5.2.1",
+        "eisen": [],
+        "redenNietOpgenomen": "Risicoanalyse met statelijke dreigingen voert de opdrachtgever zelf uit."
+      },
+      {
+        "id": "SVB-B-OS-02",
+        "titel": "SOC 2 Type II of gelijkwaardig, plus CSA CCM-implementatie",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "ABRO | 5.2.2 / 5.2.3 / 5.2.4 / 5.2.5",
+        "eisen": [
+          "beveiliging-1"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-OS-03",
+        "titel": "Privileged access via PAM, herleidbaar naar individuen",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "ABRO | 4.3.9 / 4.3.16 / 4.3.18 / 4.3.20",
+        "eisen": [],
+        "redenNietOpgenomen": "Beheer via PAM is een technische uitwerking die we via het certificaat en de toegangsregels toetsen, niet als eigen eis."
+      },
+      {
+        "id": "SVB-B-OS-04",
+        "titel": "Verzwaarde monitoring en logging met herleidbare detectie",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "ABRO | 5.3.3 + H4 logging-eisen",
+        "eisen": [],
+        "redenNietOpgenomen": "Verzwaarde monitoring is een inrichtingskeuze bij de leverancier en niet als meetbare contracteis te formuleren."
+      },
+      {
+        "id": "SVB-B-OS-05",
+        "titel": "Ketentransparantie toeleveranciers verplicht",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "BIO2 | 5.21.02 t/m 5.21.05 | versterkt",
+        "eisen": [
+          "subverwerkers-2",
+          "keten-3",
+          "ict-subverwerkers",
+          "ict-leverancier-supply",
+          "D"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-OS-06",
+        "titel": "Jaarlijkse leveranciersbeoordeling op IB-eisen",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "BIO2 | 5.22.01 / 5.22.02 | versterkt",
+        "eisen": [
+          "audit-2",
+          "audit-4"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-OS-07",
+        "titel": "Netwerktoegang externe leveranciers risicogestuurd en tijdelijk",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "BIO2 | 8.05.01 | versterkt",
+        "eisen": [
+          "ws-ot-beveiliging"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-OS-08",
+        "titel": "Extra governance op changes, incidenten en noodwijzigingen",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EU | SOV-4 | SEAL-3 versterkt",
+        "eisen": [],
+        "redenNietOpgenomen": "Governance op changes regelt de opdrachtgever via het overleg met de leverancier, niet als aparte eis."
+      },
+      {
+        "id": "SVB-B-OS-09",
+        "titel": "Service delivery chain aantoonbaar inzichtelijk",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EU | SOV-5 | SEAL-3 versterkt",
+        "eisen": [
+          "subverwerkers-2",
+          "keten-3"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-OS-10",
+        "titel": "Wijzigingen eigendom, zeggenschap en control plane gemeld",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EU | SOV-1 / SOV-2 / SOV-5 | SEAL-3 versterkt",
+        "eisen": [
+          "zeggenschap"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-OS-11",
+        "titel": "Security operations onder voldoende organisatie/EU-regie",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EU | SOV-7 | SEAL-3 versterkt",
+        "eisen": [
+          "personeel"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-OS-12",
+        "titel": "Volledige service delivery chain vanuit Europees grondgebied",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EuroStack | Buy European Framework §2 III | versterkt",
+        "eisen": [
+          "keten-4"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-OS-13",
+        "titel": "Operationele soevereiniteitseisen in inkoopcriteria",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EuroStack | Buy European Framework §2 / §5 step 2 | versterkt",
+        "eisen": [
+          "E"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-OS-14",
+        "titel": "Leveranciersconcentratie en financiële gezondheid bewaakt",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Rijksbrede Handreiking IT-sourcing | 3.3 / 5.3 | versterkt",
+        "eisen": [],
+        "redenNietOpgenomen": "Leveranciersconcentratie bewaakt de opdrachtgever over zijn hele portfolio, niet per contract."
+      },
+      {
+        "id": "SVB-B-OS-15",
+        "titel": "Dreigingsanalyse statelijke actoren expliciet betrokken",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Organisatie-specifieke aanscherping",
+        "eisen": [],
+        "redenNietOpgenomen": "Dreigingsanalyse met statelijke actoren is een intern proces van de opdrachtgever."
+      },
+      {
+        "id": "SVB-B-OS-16",
+        "titel": "Forensische ondersteuning contractueel geregeld",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Organisatie-specifieke aanscherping",
+        "eisen": [],
+        "redenNietOpgenomen": "Forensische ondersteuning is gedekt door de medewerkingsplicht bij incidenten."
+      },
+      {
+        "id": "SVB-B-OS-17",
+        "titel": "Toeleveranciersbeveiliging aantoonbaar beoordeeld",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Cbw/Cbb | beveiliging van de toeleveringsketen (Cbw art. 21 lid 3d; Cbb art. 10) | wettelijke ondergrens/versterkt",
+        "eisen": [],
+        "redenNietOpgenomen": "Beoordeling van toeleveranciers valt onder de eisen aan onderaanneming en het certificaat."
+      },
+      {
+        "id": "SVB-B-OS-18",
+        "titel": "Beveiligingseisen toegepast bij verwerving en onderhoud",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Cbw/Cbb | secure acquisition, development en maintenance (Cbw art. 21 lid 3e; Cbb art. 11) | wettelijke ondergrens/versterkt",
+        "eisen": [],
+        "redenNietOpgenomen": "Beveiligingseisen bij verwerving zijn een intern inkoopproces van de opdrachtgever."
+      },
+      {
+        "id": "SVB-B-OS-19",
+        "titel": "Doeltreffendheid maatregelen periodiek geëvalueerd",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Cbw | evaluatie van effectiviteit (Cbb art. 19) | wettelijke ondergrens/versterkt",
+        "eisen": [],
+        "redenNietOpgenomen": "Evaluatie van maatregelen valt onder de periodieke toets en het certificaat."
+      },
+      {
+        "id": "SVB-B-OS-20",
+        "titel": "Ernstige verstoringen geïdentificeerd voor continuïteitskritieke voorzieningen",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Wwke/CER | risicobeoordeling",
+        "eisen": [],
+        "redenNietOpgenomen": "Ernstige verstoringen vaststellen doet de opdrachtgever zelf in zijn continuiteitsplan."
+      },
+      {
+        "id": "SVB-B-OS-21",
+        "titel": "Verstoringsscenario's vertaald naar herstel- en escalatieprocedures",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Wwke/CER | crisisbestendigheid",
+        "eisen": [],
+        "redenNietOpgenomen": "Herstelprocedures voor verstoringen zijn intern en gedekt door de continuiteits- en exiteisen."
+      },
+      {
+        "id": "SVB-B-OS-22",
+        "titel": "Ketenafspraken over escalatie en herstelondersteuning",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Wwke/CER | ketenafhankelijkheid",
+        "eisen": [
+          "crisis-24-7"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-TS-01",
+        "titel": "Opdrachtspecifieke architectuur beschikbaar",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "ABRO | 5.3.1 | referentiepunt / versterkt",
+        "eisen": [],
+        "redenNietOpgenomen": "De opdrachtspecifieke architectuur stelt de opdrachtgever zelf op."
+      },
+      {
+        "id": "SVB-B-TS-02",
+        "titel": "Leverancier ondersteunt exit- en retransitiestrategie",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "ABRO | 5.5.3 | referentiepunt / versterkt",
+        "eisen": [
+          "exitplan-3",
+          "F"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-TS-03",
+        "titel": "CSP-beleid voor clouddienstenselectie en -beëindiging",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "BIO2 | 5.23.01 | versterkt",
+        "eisen": [],
+        "redenNietOpgenomen": "Clouddienstenbeleid is beleid van de opdrachtgever; het contract stelt alleen eisen aan de dienst."
+      },
+      {
+        "id": "SVB-B-TS-04",
+        "titel": "Hoog-risico kwetsbaarheden versneld gemitigeerd",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "BIO2 | 8.08.01 t/m 8.08.05 | versterkt",
+        "eisen": [
+          "ict-leverancier-supply"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-TS-05",
+        "titel": "Aanvullende governance bij change of control",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "DigiD/change-of-control | aanvullend",
+        "eisen": [
+          "zeggenschap"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-TS-06",
+        "titel": "Concreet alternatief landingpad voor kritieke onderdelen",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EU | SOV-6 | SEAL-3 versterkt",
+        "eisen": [
+          "exitplan-3",
+          "ict-escrow"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-TS-07",
+        "titel": "Open standaarden en open-source ter beperking lock-in",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "EuroStack | Buy European Framework §2 II | versterkt",
+        "eisen": [
+          "ict-open-standaarden"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-TS-08",
+        "titel": "Modulaire sourcing en multi-leverancier-aanpak",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Rijksbrede Handreiking IT-sourcing | 2.9 / 2.13 | versterkt",
+        "eisen": [],
+        "redenNietOpgenomen": "Modulaire sourcing is een inkoopstrategie van de opdrachtgever en past niet in een enkel contract."
+      },
+      {
+        "id": "SVB-B-TS-09",
+        "titel": "Lock-in actief beperkt via portabiliteit en overdraagbaarheid",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Rijksbrede Handreiking IT-sourcing | 3.4 / 4.1 / 4.2 / 4.3 / 5.2 | versterkt",
+        "eisen": [
+          "dataoverdracht",
+          "ict-exit-data-act"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-TS-10",
+        "titel": "MFA en beveiligde communicatie op beheer- en supportkanalen",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Cbw/Cbb | MFA en beveiligde communicatie waar passend (Cbw art. 21 lid 3j) | wettelijke ondergrens/versterkt",
+        "eisen": [
+          "ws-ot-beveiliging"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-B-TS-11",
+        "titel": "Herstel- en continuïteitsmaatregelen aantoonbaar verbeterd",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Cbw/Cbb | continuïteit en herstel voor kritieke diensten (Cbw art. 21 lid 3c; Cbb art. 9) | wettelijke ondergrens/versterkt",
+        "eisen": [],
+        "redenNietOpgenomen": "Verbetering van herstelmaatregelen is gedekt door de continuiteitseisen en periodieke rapportage."
+      },
+      {
+        "id": "SVB-B-TS-12",
+        "titel": "Herstel- en doorstartcomponenten benoemd voor continuïteitskritieke voorzieningen",
+        "niveaus": [
+          "seal3",
+          "seal4"
+        ],
+        "bron": "Wwke/CER | herstel/uitwijk/doorstart",
+        "eisen": [],
+        "redenNietOpgenomen": "Herstelcomponenten benoemen is een interne taak, gedekt door de exitregeling."
+      },
+      {
+        "id": "SVB-C-DS-01",
+        "titel": "Nederland als voorkeurslocatie voor kroonjuweel-data",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "ABRO | 5.1.4 | referentiepunt / mogelijke contractuele ondergrens",
+        "eisen": [
+          "locatie-4"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-DS-02",
+        "titel": "Sleutelbeheer bij organisatie — BYOK/HYOK/HSM/dual control",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "ABRO | 5.4.1 | referentiepunt / Profiel C",
+        "eisen": [],
+        "redenNietOpgenomen": "Sleutelbeheer in eigen beheer is een gunningskeuze (BYOK/HYOK) en geen vaste minimumeis."
+      },
+      {
+        "id": "SVB-C-DS-03",
+        "titel": "Cryptografie en cryptografische continuïteit verzwaard",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "BIO2 | 8.24.01 / 8.24.04 / 8.24.05 | selectieve verzwaring",
+        "eisen": [
+          "versleuteling-3"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-DS-04",
+        "titel": "Bestuurlijke governance bij informatieverzoeken en eigendomswijzigingen",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "DigiD/change-of-control | aanvullend",
+        "eisen": [
+          "verzoeken"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-DS-05",
+        "titel": "Maximale regie op toegang en verwerking kroonjuwelen",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "EU | SOV-3 | SEAL-4 maximaal",
+        "eisen": [
+          "brp-verstrekkingsbeperking"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-DS-06",
+        "titel": "AI-verwerking Profiel C maximaal of selectief gescheiden beheerst",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "EU | SOV-3 | SEAL-4 maximaal",
+        "eisen": [
+          "ict-ai-geen-training"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-DS-07",
+        "titel": "Sovereignty washing voorkomen — volledige datacontrole inclusief metadata",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "EuroStack | Buy European Framework §1 / §2 IV | maximaal",
+        "eisen": [
+          "keten-4"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-DS-08",
+        "titel": "Verzwaarde contracteisen onderaannemers als harde voorwaarde",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "Rijksbrede Handreiking IT-sourcing | 3.5 | maximaal",
+        "eisen": [
+          "subverwerkers-2"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-DS-09",
+        "titel": "Cryptografische behendigheid voor trust anchors",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "Cbw/Cbb | cryptografie en cryptografische behendigheid (Cbw art. 21 lid 3h; Cbb art. 13) | wettelijke ondergrens/maximaal",
+        "eisen": [],
+        "redenNietOpgenomen": "Cryptografische behendigheid is een technische wens die we niet meetbaar kunnen eisen in dit contract."
+      },
+      {
+        "id": "SVB-C-OS-01",
+        "titel": "Public cloud Profiel C: aantoonbaar of alternatieve plaatsing",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "ABRO | 5.1.1 | referentiepunt / mogelijke contractuele ondergrens",
+        "eisen": [],
+        "redenNietOpgenomen": "Plaatsing in public cloud is een architectuurbesluit van de opdrachtgever, geen contracteis."
+      },
+      {
+        "id": "SVB-C-OS-02",
+        "titel": "Beheer op afstand maximaal beperkt en volledig herleidbaar",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "ABRO | samenstel van eisen",
+        "eisen": [],
+        "redenNietOpgenomen": "Beperking van beheer op afstand is al gedekt door de eisen aan locatie en toegang."
+      },
+      {
+        "id": "SVB-C-OS-03",
+        "titel": "Leveranciers en afhankelijkheden volledig zichtbaar per te beschermen belang",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "ABRO | samenstel van eisen",
+        "eisen": [
+          "keten-4"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-OS-04",
+        "titel": "Eigendom en zeggenschap meldplichtig bij wijzigingen",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "ABRO | samenstel van eisen",
+        "eisen": [
+          "zeggenschap"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-OS-05",
+        "titel": "Speciale bevoegdheden kwartaalbeoordeling, externe toegang strikt tijdelijk",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "BIO2 | 8.02.01 / 8.05.01 | selectieve verzwaring",
+        "eisen": [
+          "audit-4"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-OS-06",
+        "titel": "Wettelijke CSIRT-meldingen en CVD-procedure ingericht",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "BIO2 | 5.24.07 / 5.24.08 | selectieve verzwaring",
+        "eisen": [
+          "incidenten",
+          "ict-soc-meldplicht"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-OS-07",
+        "titel": "Bestuurlijke besluitplicht bij change of control kritieke categorie",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "DigiD/change-of-control | aanvullend",
+        "eisen": [
+          "zeggenschap"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-OS-08",
+        "titel": "Kritieke beheer- en supporttaken onder zwaardere organisatie/EU-regie",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "EU | SOV-4 | SEAL-4 maximaal",
+        "eisen": [
+          "personeel"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-OS-09",
+        "titel": "Security operations Profiel C onder maximale of gescheiden organisatie/EU-regie",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "EU | SOV-7 | SEAL-4 maximaal",
+        "eisen": [],
+        "redenNietOpgenomen": "Inrichting van security operations is een interne keuze van de opdrachtgever."
+      },
+      {
+        "id": "SVB-C-OS-10",
+        "titel": "Jurisdiction & Governance als knock-outcriterium",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "EuroStack | Buy European Framework §2 I / §5 step 1 | maximaal",
+        "eisen": [
+          "jurisdictie-2",
+          "jurisdictie-3",
+          "E"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-OS-11",
+        "titel": "Vitale dienstverlening alleen onder strikte voorwaarden uitbesteed",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "Rijksbrede Handreiking IT-sourcing | 2.1 / 2.2 | maximaal",
+        "eisen": [
+          "rijk-vir-bi",
+          "rijk-digid-betrouwbaarheid"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-OS-12",
+        "titel": "Geschiktheidstest en risicoanalyse bij overname leverancier",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "Rijksbrede Handreiking IT-sourcing | 6.1 / 6.2 | maximaal",
+        "eisen": [],
+        "redenNietOpgenomen": "Toetsing bij overname van de leverancier is gedekt door de eis om een wijziging van zeggenschap te melden."
+      },
+      {
+        "id": "SVB-C-OS-13",
+        "titel": "Forensische toegang onafhankelijk van leveranciersmedewerking geborgd",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "Organisatie-specifieke aanscherping",
+        "eisen": [],
+        "redenNietOpgenomen": "Forensische toegang buiten de leverancier om is een organisatiemaatregel van de opdrachtgever."
+      },
+      {
+        "id": "SVB-C-OS-14",
+        "titel": "Dreigingsinformatie kroonjuwelen leidt tot versnelde besluitvorming",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "Cbw/Cbb | gerichte dreigingsinformatie en versnelde opvolging (Cbb art. 17) | wettelijke ondergrens/maximaal",
+        "eisen": [],
+        "redenNietOpgenomen": "Besluitvorming over dreigingsinformatie is intern bij de opdrachtgever."
+      },
+      {
+        "id": "SVB-C-OS-15",
+        "titel": "Expliciete beoordeling leveranciers met onaanvaardbare risico's",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "Cbw/Cbb | leveranciers met nationale-veiligheidsrisico's (Cbb art. 18) | selectieve verzwaring",
+        "eisen": [],
+        "redenNietOpgenomen": "Beoordeling van risicoleveranciers hoort bij de selectie en uitsluitingsgronden, niet in het contract."
+      },
+      {
+        "id": "SVB-C-OS-16",
+        "titel": "Langdurige uitvalscenario's uitgewerkt voor kroonjuwelen",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "Wwke/CER | crisisbestendigheid",
+        "eisen": [],
+        "redenNietOpgenomen": "Uitvalscenario's werkt de opdrachtgever zelf uit; het contract regelt de exit."
+      },
+      {
+        "id": "SVB-C-OS-17",
+        "titel": "Kritieke afhankelijkheden niet volledig bij één onbeheersbare partij",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "Wwke/CER | ketenafhankelijkheid",
+        "eisen": [
+          "keten-4"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-OS-18",
+        "titel": "Crisisbestendige regie- en escalatieafspraken voor geselecteerde voorzieningen",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "Wwke/CER | escalatie en melding",
+        "eisen": [
+          "crisis-24-7"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-OS-19",
+        "titel": "Periodieke rapportage crisisbestendigheid Profiel C",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "Wwke/CER | aantoonbaarheid",
+        "eisen": [],
+        "redenNietOpgenomen": "Rapportage over crisisbestendigheid is een intern verslag van de opdrachtgever."
+      },
+      {
+        "id": "SVB-C-TS-01",
+        "titel": "Aantoonbare leveranciersondersteuning exit, architectuurtransparantie en toetsing",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "ABRO | 5.5.3 / 5.3.1 / 5.5.1 | referentiepunt / Profiel C",
+        "eisen": [
+          "exitplan-3"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-TS-02",
+        "titel": "Exit kroonjuwelen verbonden met hersteldoelen en getoetst herstelvermogen",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "BIO2 | 5.20.06 / 8.13.02 t/m 8.13.04 | selectieve verzwaring",
+        "eisen": [
+          "exitplan-3"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-TS-03",
+        "titel": "Portabiliteit-by-design; leveranciersafhankelijkheden op expliciet besluit",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "EU | SOV-6 | SEAL-4 maximaal",
+        "eisen": [],
+        "redenNietOpgenomen": "Portabiliteit is al gedekt door de exit- en dataportabiliteitseisen; het expliciete besluit is intern."
+      },
+      {
+        "id": "SVB-C-TS-04",
+        "titel": "Aantoonbaar alternatief landingpad, second source of gescheiden voorziening",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "EU | SOV-6 | SEAL-4 maximaal",
+        "eisen": [
+          "exitplan-3",
+          "ict-escrow"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-TS-05",
+        "titel": "Sovereign prison niet geaccepteerd voor kritieke digitale voorzieningen",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "EuroStack | Buy European Framework §1 / §2 II | maximaal",
+        "eisen": [],
+        "redenNietOpgenomen": "Dit is een toetsingscriterium voor de opdrachtgever bij de selectie en past niet als contractartikel."
+      },
+      {
+        "id": "SVB-C-TS-06",
+        "titel": "Minimumniveaus soevereiniteit als technische specificaties in aanbesteding",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "EuroStack | Buy European Framework §5 step 2 | maximaal",
+        "eisen": [],
+        "redenNietOpgenomen": "Minimumniveaus als technische specificatie horen in het programma van eisen; dit sjabloon levert die niveaus zelf."
+      },
+      {
+        "id": "SVB-C-TS-07",
+        "titel": "Exit-plannen periodiek getest",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "Rijksbrede Handreiking IT-sourcing | 6.3 | maximaal",
+        "eisen": [
+          "F"
+        ],
+        "redenNietOpgenomen": ""
+      },
+      {
+        "id": "SVB-C-TS-08",
+        "titel": "Dubbele dijkbewaking bij overdracht dienstverlening",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "Rijksbrede Handreiking IT-sourcing | fase 6, activiteit 2 / dubbele dijkbewaking | maximaal",
+        "eisen": [],
+        "redenNietOpgenomen": "Dubbele dijkbewaking bij overdracht is een projectmaatregel van de opdrachtgever."
+      },
+      {
+        "id": "SVB-C-TS-09",
+        "titel": "Aanvullende organisatie-eisen bij hoge bestuurlijke impactanalyse",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "Organisatie-specifieke aanscherping",
+        "eisen": [],
+        "redenNietOpgenomen": "Organisatie-eisen bij bestuurlijke impact zijn intern bestuurlijk beleid."
+      },
+      {
+        "id": "SVB-C-TS-10",
+        "titel": "Noodvoorzieningen en crisiscommunicatie voor trust anchors ingericht",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "Cbw/Cbb | continuïteit, noodvoorzieningen en crisiscommunicatie (Cbw art. 21 lid 3c en j; Cbb art. 9) | wettelijke ondergrens/maximaal",
+        "eisen": [],
+        "redenNietOpgenomen": "Noodvoorzieningen voor trust anchors zijn voorzieningen van de opdrachtgever zelf."
+      },
+      {
+        "id": "SVB-C-TS-11",
+        "titel": "Kritieke beheerrollen en privileged access gescheiden en zwaarder gemonitord",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "Cbw/Cbb | scheiding van kritieke rollen en toegangen (Cbw art. 21 lid 3i en j; Cbb art. 6, 14 en 15) | wettelijke ondergrens/maximaal",
+        "eisen": [],
+        "redenNietOpgenomen": "Scheiding van beheerrollen is een technische inrichting die onder het certificaat valt."
+      },
+      {
+        "id": "SVB-C-TS-12",
+        "titel": "Aantoonbaar uitvoerbaar uitwijk- en doorstartpad voor kritieke componenten",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "Wwke/CER | herstel/uitwijk/doorstart",
+        "eisen": [],
+        "redenNietOpgenomen": "Het uitwijkpad is gedekt door de exitregeling en wordt intern uitgewerkt."
+      },
+      {
+        "id": "SVB-C-TS-13",
+        "titel": "Hersteldata kroonjuwelen niet volledig afhankelijk van één leverancier",
+        "niveaus": [
+          "seal4"
+        ],
+        "bron": "Wwke/CER | herstel/uitwijk/doorstart",
+        "eisen": [],
+        "redenNietOpgenomen": "Hersteldata bij meer dan een leverancier is een architectuurkeuze van de opdrachtgever."
       }
     ],
     "opmaak": {
