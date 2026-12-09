@@ -52,3 +52,41 @@ Uitgangspunt is een crisis waarin de EU op zichzelf staat. Niet alles kan meteen
 
 ## Voorrangsregel
 Een SEAL-eis wint altijd van een functionele eis. Botsen ze, dan vervalt of wijzigt de functionele eis, niet de SEAL-eis.
+
+## Aanbeveling definities K en D (9 dec 21:50, voorlopig, wacht op Octavian)
+
+Vraag van Octavian: K volgt uit "hoe lang kunnen we zonder", D uit "wat kan iemand met de gegevens als ze op straat liggen".
+Dit is een eigen voorstel. Geen openbare bron legt deze grenzen vast. Niet getoetst door een jurist.
+
+### K: hoe lang kunnen we zonder deze functie?
+
+| Klasse | We kunnen er zonder | Voorbeeld | Invoer `tijd` in de formule |
+|---|---|---|---|
+| K4 | geen minuut tot hooguit 4 uur | DigiD, meldkamer 112, betalingen | 4 |
+| K3 | hooguit 1 dag | uitkeringen betalen, burgerzaken aan de balie | 3 |
+| K2 | hooguit 3 dagen | vergunningen, zaaksysteem achterkant | 2 |
+| K1 | een week, een maand of langer | archief, enquete, intranet | 0 of 1 |
+
+Twee correcties, beide bestaan al in formule v3:
+1. Tijd alleen is niet genoeg. De kassa van de kantine kan ook geen uur uit, maar is geen DigiD. Daarom telt mee hoe zwaar de taak is en hoeveel mensen het raakt. K is nooit hoger dan de taak.
+2. Vervangbaarheid. Kunnen wij het zelf in 3 dagen opnieuw bouwen, dan zakt K. Duurt herbouw langer dan een jaar, dan stijgt K met 1 (tot K3).
+Een bondgenoot met getekend en geoefend verdrag verlaagt K met 1, nooit K4, nooit D.
+
+### D: wat kan iemand met de gegevens als ze op straat liggen?
+
+| Klasse | Wat kan een ander ermee | Voorbeeld | Invoer `gegevens` |
+|---|---|---|---|
+| D1 | niets | open data, al openbare stukken | 0 of 1 |
+| D2 | hinder: spam, phishing, gezichtsverlies | naam, adres, e-mail, interne notities | 2 |
+| D3 | zware schade voor mensen: fraude, afpersing, discriminatie | BSN in bulk, gezondheid, strafrecht, schulden, inloggegevens | 3 |
+| D4 | gevaar voor levens of voor de staat | afgeschermde adressen, getuigen, defensie, staatsgeheim, sleutels van vitale systemen | 4 |
+
+D1 geeft het laagste niveau voor het gegevensdeel. Het SEAL-niveau is dan alleen nog zo hoog als K vraagt.
+
+### Matrix (ongewijzigd)
+
+SEAL = de hoogste van K en D. K4 geeft eis 3 en streef 4. D4 geeft eis 4. K1 met D1 geeft 1, of 0 als er echt niets te beschermen valt.
+
+### Alternatief van de coordinator
+
+Grenzen op 1 uur, 1 dag, 1 week. Dat is makkelijker te onthouden, maar vraagt een andere tijdschaal in bereken.py en een nieuwe kalibratie.
