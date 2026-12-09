@@ -95,3 +95,29 @@ Regel: de hoogste van de twee assen telt. D4 geeft altijd een harde eis 4.
 - Daarna in code: `tijd` in `bereken.py` laten volgen uit de B-score (5→4, 4→3, 3→2, 2→1, 1→0), stap 0 als grens, D uit de V-antwoorden; tests en kalibratie opnieuw.
 - Front-end: de toets noemt gegevenssets ook D1, D2. Op de site die sets "gegevensset 1, 2" noemen, zodat D1-D4 alleen onze gevoeligheidsklasse is.
 - Jurist laten toetsen.
+
+## 8. Wat ATLAS van de SVB toevoegt (gelezen 9 dec 22:35)
+
+Bron: `resources/svb/` in de starter-repo: README, Handreiking Soevereiniteitsprofielen (par. 2.2-2.4.1) en `data/svb-maatregelen.yaml`. Concept van de SVB, geen vastgesteld beleid; hergebruik buiten de challenge nog niet bevestigd. De Kadernota (alleen Alkemio) is niet gebruikt.
+
+ATLAS beoordeelt zes stelknoppen, elk op **vier standen**, en vat dat samen in profiel A, B of C (indicatief SEAL-2, SEAL-3, selectief SEAL-4).
+
+| ATLAS-stelknop | Bij ons |
+|---|---|
+| Gegevensgevoeligheid en toegangsrisico | D |
+| Maatschappelijke en continuïteitsimpact | K (hoe lang zonder) |
+| Bedrijfskritikaliteit | K (stap 0) |
+| Exit-, uitwijk- en doorstartvermogen | vervangtijd |
+| Leveranciers- en platformafhankelijkheid | deels vervangtijd (anti-splitsing, groep telt mee) |
+| Directe burgerimpact en uitlegbaarheid | ontbreekt |
+
+Wat het ons oplevert:
+1. **Steun voor de opzet.** Vier standen per as, "de zwaarste telt" (geen optelsom), en "C alleen selectief": dat is onze matrix en ons K4-besluit (eis 3, streef 4).
+2. **Vertaling naar de maatregelen.** SEAL 2 = profiel A, 3 = B, 4 = C. Zo koppelt onze uitkomst direct aan de 113 SVB-maatregelen (28 A, 44 B, 41 C) die de contractgenerator al gebruikt.
+3. **Per onderdeel beoordelen.** ATLAS zegt: beoordeel componenten apart (identiteit, sleutelbeheer, logging, herstel kunnen C vragen terwijl de rest B is). Dat past bij onze compartimenten en de erfregel.
+4. **Bewijs.** De checklists A, B, C maken elke maatregel toetsbaar met kern-, verdieping- en signaalpunten. Bruikbaar voor de bewijsplicht en voor het Kantoor.
+
+Verschillen om te beslissen:
+- **Ondergrens.** ATLAS begint bij A (SEAL-2); bij ons kan K1 × D1 SEAL 1 of 0 geven. Ook EU-aanbestedingen vragen minimaal SEAL-2.
+- **Burgerimpact** ontbreekt bij ons. Voorstel: stand 3 of hoger geeft één niveau extra, hooguit 3 (zoals de verzwaring).
+- **Geen mechanisch model.** ATLAS laat de weging aan mensen; wij rekenen vast. Ons antwoord: de rekenregel geeft een startwaarde, een mens tekent en kan met reden afwijken via het Kantoor.
