@@ -229,6 +229,8 @@ Source: *Cloud Sovereignty Framework, Version 1.2.1, Oct. 2025*, European Commis
 | **SEAL-3** | Digital Resilience | "EU law applicable and enforceable, EU actors exercising meaningful but not full influence; service, technology or operations under marginal control of non-EU third parties." |
 | **SEAL-4** | Full Digital Sovereignty | "Technology and operations under complete EU control, subject only to EU law, with no critical non-EU dependencies." |
 
+The implementation guidance calls SEAL-3 "Technological Sovereignty" and words some definitions slightly differently (e.g. "EU jurisdictions apply" for "EU law applicable and enforceable"); the names and quotes here are from the framework v1.2.1 itself.
+
 **Eight sovereignty objectives and award weights:** SOV-1 Strategic (15%), SOV-2 Legal & Jurisdictional (10%), SOV-3 Data & AI (10%), SOV-4 Operational (15%), SOV-5 Supply Chain (20%), SOV-6 Technology (15%), SOV-7 Security & Compliance (10%), SOV-8 Environmental Sustainability (5%). Each objective has contributing factors: e.g. SOV-3 customer-only key control and EU-only processing; SOV-4 migration without lock-in and EU-only operations; SOV-5 hardware/firmware/software origin and sub-supplier visibility; SOV-6 open APIs, open licences, auditability.
 
 **How it is meant to be used (verbatim):**

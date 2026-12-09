@@ -4,287 +4,334 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inkooptafel route map</title>
-<meta name="claude:search" content="Route map of Dutch public IT procurement from need to contract, drawn as a transit line with the points where requirements freeze. It shows where the three steps of the Inkooptafel hackathon challenge join the procedure and where the tool fits. It also covers parties, documents, criteria types, SEAL levels, legal guardrails, public requirement sources, a glossary and sources, all taken from one challenge brief.">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Product-style overview of how Dutch public IT procurement works and where the Inkooptafel challenge tool fits, in five views. The procurement flow shows seven phases with how much the requirements can still change; the requirement funnel narrows VNG's real 59-requirement cloud catalogue to the knock-out eisen of one tender. Further views cover SEAL and classification, the lock points and legal guardrails, and a searchable reference of the rest of the challenge brief.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: plain and exact, the inkoper's own Dutch terms kept as written, no slogans, nothing that is not in the brief.
-   IDEA: a Swiss railway timetable and transit route map: one bold line with stations, a second line that joins it, tables as departure boards.
-   PICTURE: the route map is the picture, drawn in SVG at real pixel size, line colour showing the lock status; detail panel beside it, under it on phones.
-   COLOUR: white ground, black ink, signal red #e4002b only for frozen zones and our tool's line, one grey; at night the ground is #0e0e0e with the same idea.
-   TYPE: Archivo throughout, display at width 112 and weight 800, text at normal width; hanging numerals for dates and counts, no eyebrows.
-   LAYOUT: strict left edge, thick top rules, section titles hang in a left column from 900px up, everything stacks to one column on phones with tables turning into labelled lists. */
-:root{color-scheme:light dark;--bg:#fff;--ink:#0e0e0e;--red:#e4002b;--redt:#e4002b;--grey:#5f5f5f}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e0e0e;--ink:#f2f2f2;--red:#e4002b;--redt:#ff5a70;--grey:#a3a3a3}}
-:root[data-theme=dark]{--bg:#0e0e0e;--ink:#f2f2f2;--red:#e4002b;--redt:#ff5a70;--grey:#a3a3a3}
-:root[data-theme=light]{--bg:#fff;--ink:#0e0e0e;--red:#e4002b;--redt:#e4002b;--grey:#5f5f5f}
-@supports (color:light-dark(#000,#fff)){
-:root{--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0e0e0e,#f2f2f2);--red:#e4002b;--redt:light-dark(#e4002b,#ff5a70);--grey:light-dark(#5f5f5f,#a3a3a3)}
-}
+:root{color-scheme:light dark;--bg:#f4f5f7;--card:#fff;--line:#e3e5e9;--ink:#16181d;--muted:#667085;--accent:#2f5bea;--aink:#2f5bea;--ok:#12a150;--warn:#d08700;--bad:#d92d20;--dark:#9b1c1c;--okt:#0e7d3d;--warnt:#9a6400;--badt:#d92d20;--darkt:#9b1c1c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1115;--card:#171a20;--line:#2a2e36;--ink:#e7e9ee;--muted:#9aa3b2;--aink:#8aa6ff;--okt:#3ecf85;--warnt:#e8ac2c;--badt:#f4786d;--darkt:#ef7b7b;--dark:#b73535}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1115;--card:#171a20;--line:#2a2e36;--ink:#e7e9ee;--muted:#9aa3b2;--aink:#8aa6ff;--okt:#3ecf85;--warnt:#e8ac2c;--badt:#f4786d;--darkt:#ef7b7b;--dark:#b73535}
 :root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
-:root{--tint:color-mix(in srgb,var(--ink) 6%,var(--bg));--rule:color-mix(in srgb,var(--ink) 22%,var(--bg))}
+:root{--tint:color-mix(in srgb,var(--accent) 8%,var(--card));--soft:color-mix(in srgb,var(--ink) 4%,var(--card));--hatch:repeating-linear-gradient(135deg,color-mix(in srgb,var(--accent) 30%,transparent) 0 2px,transparent 2px 7px);--hatchw:repeating-linear-gradient(135deg,var(--warn) 0 2px,transparent 2px 7px);--bh:220px}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:auto}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-stretch:100%;overflow-wrap:break-word}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
 [hidden]{display:none!important}
-a{color:var(--ink);text-underline-offset:3px;overflow-wrap:anywhere}
-a:hover{color:var(--redt)}
-a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.d,h1,h2,h3,.big{font-weight:800;font-stretch:112%;font-variation-settings:"wdth" 112;letter-spacing:-.01em}
-.wrap{max-width:1280px;margin:0;padding:0 clamp(16px,4vw,40px)}
-.g{color:var(--grey)}
-mark.hl{background:color-mix(in srgb,var(--red) 30%,transparent);color:inherit;padding:0 1px}
-
-/* top bar */
-.bar{background:var(--bg);border-top:8px solid var(--ink);border-bottom:1px solid var(--rule)}
-.bar .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;padding-top:6px;padding-bottom:6px}
-.brand{font-weight:800;font-stretch:112%;font-variation-settings:"wdth" 112;font-size:1.05rem;margin:0;min-width:0}
+a{color:var(--aink);text-underline-offset:3px;overflow-wrap:anywhere}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3,h4,p,ul,ol,dl,dd{margin:0}
+ul,ol{padding-left:20px}
+.wrap{max-width:1200px;margin:0;padding:0 clamp(16px,3vw,32px)}
+.muted{color:var(--muted)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.search{display:flex;align-items:center;gap:10px;flex:1 1 280px;min-width:0}
-.search input{font:inherit;font-size:16px;min-height:44px;width:100%;max-width:420px;min-width:0;padding:0 12px;border:2px solid var(--ink);border-radius:0;background:var(--bg);color:var(--ink)}
-.search .cnt{font-size:.85rem;color:var(--grey);min-width:0}
-nav.secs{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:0 4px}
-nav.secs a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px 0 0;font-size:.88rem;text-decoration:none;font-weight:600}
-nav.secs a:hover{text-decoration:underline}
-@media (min-width:900px){
- .bar{position:sticky;top:0;z-index:30}
- nav.secs a{min-height:32px;padding-right:12px}
- .bar .wrap{padding-top:4px;padding-bottom:2px}
- .search input{min-height:40px}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* header + tabs */
+.top{background:var(--card);border-bottom:1px solid var(--line)}
+.hd{padding-top:16px;padding-bottom:16px}
+.hd h1{font-size:19px;font-weight:700;line-height:1.3}
+.hd .sub{color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:2px;margin:24px 0 24px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow-x:auto;scrollbar-width:none;max-width:100%;width:max-content}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{display:flex;align-items:center;min-height:40px;padding:0 14px;border-radius:7px;color:var(--muted);text-decoration:none;font-weight:500;white-space:nowrap}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{background:var(--accent);color:#fff}
+.view{min-width:0}
+.vh{margin-bottom:24px}
+.vh h2{font-size:24px;line-height:1.25;font-weight:700}
+.vh p{color:var(--muted);margin-top:4px;max-width:70ch}
+.foot{padding-top:32px;padding-bottom:32px;color:var(--muted);font-size:13px}
+
+/* cards + grids */
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px;min-width:0}
+.card>h3,.card>.ch{font-size:16px;font-weight:600;line-height:1.35;margin-bottom:4px}
+.card>.cs{color:var(--muted);font-size:14px;margin-bottom:16px}
+.stack{display:grid;gap:24px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:24px}
+.span2{grid-column:1/-1}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:1px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:500;color:var(--muted);background:var(--card);white-space:normal}
+.chip.acc{color:var(--aink);border-color:color-mix(in srgb,var(--accent) 40%,var(--line));background:var(--tint)}
+.chip.ok{color:var(--okt);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.chip.warn{color:var(--warnt);border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.chip.bad{color:var(--badt);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.chip.dk{color:var(--darkt);border-color:color-mix(in srgb,var(--dark) 55%,var(--line))}
+.badge{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:600;flex:none}
+.quote{margin:0;padding:12px 16px;border-left:3px solid var(--accent);background:var(--tint);border-radius:0 8px 8px 0}
+.quote cite{display:block;font-style:normal;color:var(--muted);font-size:14px;margin-top:8px}
+details.more{margin-top:12px}
+details.more>summary,.det>summary{cursor:pointer;color:var(--aink);font-weight:500;min-height:44px;display:flex;align-items:center;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-right:10px;transition:transform .15s}
+details.more[open]>summary::before{transform:rotate(45deg)}
+details.more .body{color:var(--muted);font-size:14px;padding-bottom:4px}
+.kv{display:grid;gap:12px}
+.kv>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px}
+.kv dt{color:var(--muted);font-size:14px}
+.kv dd ul{margin:0;padding-left:18px}
+.kv dd li+li{margin-top:4px}
+.lst{list-style:none;padding:0;display:grid;gap:12px}
+
+/* segmented control */
+.seg-c{display:inline-flex;padding:3px;gap:2px;border:1px solid var(--line);border-radius:9px;background:var(--bg);max-width:100%}
+.seg-c button{min-height:40px;padding:0 14px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-weight:500;cursor:pointer}
+.seg-c button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.ctl{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end}
+.ctl label,.ctl .lb{display:block;color:var(--muted);font-size:13px;font-weight:500;margin-bottom:6px}
+
+/* tabs inside cards */
+.ctabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:16px 0 16px;overflow-x:auto;scrollbar-width:none}
+.ctabs::-webkit-scrollbar{display:none}
+.ctabs button{min-height:44px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}
+.ctabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+
+/* flow: node strip */
+.nodes{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);align-items:stretch}
+.node{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px;min-width:0}
+.node.ours{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.node .nh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.node .nh b{font-weight:600;font-size:16px}
+.node p{color:var(--muted);font-size:14px}
+.nodes .ar{display:grid;place-items:center;color:var(--muted)}
+.dropw{position:relative;height:56px;margin-bottom:0}
+.dropw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dropw .ln{stroke:var(--accent);stroke-width:2;fill:none}
+.dropw .hd2{fill:var(--accent)}
+.dropw text{fill:var(--muted);font:500 13px Inter,system-ui,sans-serif}
+
+/* flow: chart */
+.chart{padding:24px}
+.chart .cap{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:16px}
+.plot{display:grid;grid-template-columns:84px repeat(7,minmax(0,1fr));column-gap:12px}
+.axis{position:relative;height:var(--bh);margin-top:30px}
+.axis span{position:absolute;right:0;transform:translateY(50%);font-size:13px;color:var(--muted);white-space:nowrap}
+.axis span:first-child{transform:none}
+.col{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"lvl" "bw" "lh" "ld";grid-template-rows:auto auto auto 1fr;align-content:start;gap:0;padding:0 8px 12px;border:1px solid transparent;border-radius:10px;cursor:pointer;min-width:0}
+.col:hover{background:var(--soft)}
+.col[aria-checked=true]{border-color:var(--accent);background:var(--tint)}
+.col .lvl{grid-area:lvl;font-size:13px;font-weight:600;color:var(--ink);height:30px;display:flex;align-items:flex-end;padding-bottom:4px}
+.bw{grid-area:bw;height:var(--bh)}
+.bar{position:relative;height:100%;border-radius:6px;overflow:hidden;background:var(--hatch),color-mix(in srgb,var(--accent) 7%,var(--card))}
+.seg{position:absolute;left:0;right:0;bottom:var(--b,0%);height:var(--h,0%);transition:height .35s,bottom .35s}
+.seg.solid{background:var(--accent)}
+.seg.wens{background:var(--hatchw),color-mix(in srgb,var(--warn) 14%,var(--card));border-top:2px solid var(--warn)}
+.seg .sl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;padding:1px 10px;border-radius:999px;background:var(--card);border:1px solid var(--warn);font-size:13px;font-weight:600;color:var(--warnt);white-space:nowrap}
+.lh{grid-area:lh;display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-weight:600;font-size:14px;line-height:1.3}
+.lh .badge{margin-top:-1px}
+.ld{grid-area:ld;margin-top:6px;display:grid;gap:6px;align-content:start}
+.ld p{display:flex;gap:6px;color:var(--muted);font-size:13px;line-height:1.35}
+.ld svg{margin-top:1px;width:14px;height:14px}
+.lock{position:absolute;left:-19px;top:128px;width:26px;height:26px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center;z-index:2}
+.lock .lt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.lock svg{width:14px;height:14px}
+.keys{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:16px;color:var(--muted);font-size:13px;align-items:center}
+.keys span{display:inline-flex;gap:8px;align-items:center}
+.sw{width:18px;height:12px;border-radius:3px;display:inline-block;background:var(--hatch),color-mix(in srgb,var(--accent) 7%,var(--card));border:1px solid var(--line)}
+.sw.s{background:var(--accent);border-color:var(--accent)}
+.sw.w{background:var(--hatchw),color-mix(in srgb,var(--warn) 14%,var(--card));border-color:var(--warn)}
+.pc .ph{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.pc .ph h3{font-size:18px;font-weight:600}
+.mini{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.mini li{position:relative;padding:0 0 16px 28px}
+.mini li::before{content:"";position:absolute;left:5px;top:6px;width:10px;height:10px;border-radius:50%;border:2px solid var(--accent);background:var(--card)}
+.mini li::after{content:"";position:absolute;left:9px;top:18px;bottom:0;width:2px;background:var(--line)}
+.mini li:last-child{padding-bottom:0}
+.mini li:last-child::after{display:none}
+.mini b{font-weight:600}
+.mini p{color:var(--muted);font-size:14px}
+.sh4{font-size:14px;font-weight:600;margin:16px 0 8px}
+.sh4:first-child{margin-top:0}
+.note{padding:12px 16px;background:var(--tint);border-radius:8px;font-size:14px;margin-top:16px}
+
+/* funnel */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.stat{padding:0 20px;border-left:1px solid var(--line);min-width:0}
+.stat:first-child{padding-left:0;border-left:0}
+.stat .k{color:var(--muted);font-size:13px;font-weight:500}
+.stat .n{font-size:30px;font-weight:600;line-height:1.2;margin-top:2px}
+.stat .n.a{color:var(--aink)}
+.stat .t{color:var(--muted);font-size:13px}
+.fplot{display:grid;grid-template-columns:48px repeat(4,minmax(0,1fr));column-gap:24px}
+.fax{position:relative;height:var(--bh);margin-top:30px}
+.fax span{position:absolute;right:0;transform:translateY(50%);font-size:13px;color:var(--muted)}
+.fax span:first-child{transform:none}
+.fc{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"val" "bw" "lh" "ld";grid-template-rows:auto auto auto 1fr;align-content:start;min-width:0}
+.fc .val{grid-area:val;height:30px;display:flex;align-items:flex-end;padding-bottom:4px;font-weight:600;font-size:14px}
+.fc .val small{color:var(--muted);font-weight:400;font-size:13px;margin-left:8px}
+.fc .bar{background:var(--hatch),color-mix(in srgb,var(--accent) 7%,var(--card))}
+.ld.f{gap:4px}
+.ld.f p{color:var(--ink);font-size:14px;display:block}
+.ld.f p.d{color:var(--muted);font-size:13px}
+.tw{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;color:var(--muted);font-weight:500;font-size:13px;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.id{font-weight:600;white-space:nowrap}
+td details summary{cursor:pointer;min-height:24px;list-style:none;font-weight:500}
+td details summary::-webkit-details-marker{display:none}
+td details summary::after{content:" +";color:var(--aink)}
+td details[open] summary::after{content:" \2212"}
+td details p{color:var(--muted);font-size:13px;margin-top:4px}
+.rk{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.empty{padding:24px 0;color:var(--muted)}
+
+/* seal view */
+.rung{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.rung:first-of-type{border-top:0;padding-top:0}
+.rung .lvn{font-size:32px;font-weight:600;line-height:1;color:var(--aink)}
+.rung q{display:block;color:var(--muted);font-size:14px;quotes:none;margin-top:2px}
+.sov{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 44px;gap:12px;align-items:center;padding:6px 0}
+.sov .trk{height:10px;border-radius:5px;background:var(--hatch),color-mix(in srgb,var(--accent) 7%,var(--card));overflow:hidden}
+.sov .trk i{display:block;height:100%;background:var(--accent)}
+.sov .w{text-align:right;font-weight:600}
+.sov .fac{grid-column:1/-1;color:var(--muted);font-size:13px;margin-top:-4px}
+.tc{border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.tc .th{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:4px}
+.tc b{font-weight:600}
+.tc .th .chip{white-space:nowrap;flex:none}
+.tc p{color:var(--muted);font-size:14px}
+.src3{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.src3:first-of-type{border-top:0;padding-top:0}
+.src3 p{grid-column:1/-1;color:var(--muted);font-size:14px}
+.ol2{padding:0;list-style:none;display:grid;gap:12px;counter-reset:n}
+.ol2 li{counter-increment:n;position:relative;padding-left:32px}
+.ol2 li::before{content:counter(n);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--tint);color:var(--aink);font-size:13px;font-weight:600;display:grid;place-items:center}
+
+/* rules view */
+.lb4{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.sg{display:block;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 0 12px;cursor:pointer;font:inherit;color:var(--ink);min-width:0;overflow:hidden}
+.sg i{display:block;height:10px;background:var(--c)}
+.sg span{display:block;padding:10px 12px 0;font-size:13px;font-weight:500;line-height:1.35}
+.sg[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--tint)}
+.lgd{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;color:var(--muted);font-size:13px}
+.lgd span{display:inline-flex;gap:8px;align-items:center}
+.lgd i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+.gr .gh{font-weight:600;margin-bottom:6px}
+.gr p{color:var(--muted);font-size:14px}
+.gr .tm{margin-top:12px;font-size:14px;padding-top:12px;border-top:1px solid var(--line)}
+.gr .tm b{color:var(--aink);font-weight:600}
+.chk{list-style:none;padding:0;display:grid;gap:12px}
+.chk li{position:relative;padding-left:32px}
+.chk li::before{content:"";position:absolute;left:0;top:2px;width:18px;height:18px;border:2px solid var(--accent);border-radius:5px}
+.chk li::after{content:"";position:absolute;left:6px;top:5px;width:5px;height:9px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(40deg)}
+.tier h4{font-size:14px;font-weight:600;color:var(--aink);margin-bottom:6px}
+.tier p{font-size:14px}
+
+/* reference */
+.srch{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:24px}
+.srch input{flex:1 1 280px;min-width:0;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 14px}
+.acc{display:grid;gap:12px}
+.acc>details{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.acc>details>summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 24px;font-weight:600;font-size:16px;list-style:none}
+.acc>details>summary::-webkit-details-marker{display:none}
+.acc>details>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;flex:none;margin-right:4px}
+.acc>details[open]>summary::after{transform:rotate(-135deg)}
+.acc .ab{padding:4px 24px 24px;display:grid;gap:16px;min-width:0}
+.acc .ab h4{font-size:14px;font-weight:600;margin-top:8px}
+.tl{display:grid;gap:0}
+.tl .it{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.tl .it:first-child{border-top:0}
+.tl .dt{font-weight:600}
+.tl .now .dt{color:var(--aink)}
+.tl p+p{color:var(--muted);font-size:14px;margin-top:4px}
+.tree .it{padding:6px 0 6px calc(var(--d,0)*20px)}
+.tree .h{font-weight:600;margin-top:8px}
+.tree .meta{display:block;color:var(--muted);font-size:13px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.two>div{border:1px solid var(--line);border-radius:8px;padding:16px}
+.two b{display:block;margin-bottom:4px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.pair:first-child{border-top:0}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 24px}
+.gl .it{padding:8px 0;border-top:1px solid var(--line)}
+.gl b{display:block}
+.gl span{color:var(--muted);font-size:14px}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:12px}
+.nums .it{border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.nums .big{display:block;font-size:26px;font-weight:600;line-height:1.2}
+.nums .c{color:var(--muted);font-size:13px}
+.srcl{padding-left:18px;display:grid;gap:4px}
+.un{font-weight:600;color:var(--warnt)}
+
+/* tables stacked on phones */
+@media (max-width:959px){
+ .grid2{grid-template-columns:minmax(0,1fr)}
+ .lb4{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 0}
+ .stat:nth-child(3){padding-left:0;border-left:0}
 }
-
-/* hero */
-.hero{padding:16px 0 0}
-.hero h1{margin:0;font-size:clamp(1.7rem,4.4vw,2.5rem);line-height:1.04;max-width:40ch}
-.hero p{margin:8px 0 0;max-width:78ch;font-size:.95rem}
-.hero .st0{font-size:.85rem;color:var(--grey)}
-
-/* route map */
-#route{scroll-margin-top:110px}
-.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:14px;align-items:start}
-@media (min-width:900px){.stage{grid-template-columns:minmax(0,1fr) minmax(290px,32%);gap:32px}}
-.mapbox{min-width:0;border-top:4px solid var(--ink);padding-top:10px}
-.leg{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px 20px;font-size:.85rem}
-@media (min-width:640px){.leg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.leg li{display:flex;gap:10px;align-items:center;min-width:0}
-.leg svg{flex:none}
-.fig{width:100%;min-width:0;overflow:hidden;min-height:200px}
-.fig svg{display:block;max-width:100%}
-.fig text{font-family:Archivo,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-.ln{fill:none;stroke-linejoin:round}
-.ln.z0{stroke:var(--ink);stroke-width:10}
-.ln.z1,.ln.z2{stroke:var(--red);stroke-width:10}
-.ln2{fill:none;stroke:var(--bg);stroke-width:2;stroke-dasharray:6 6}
-.ln.t{stroke:var(--red);stroke-width:5}
-.ln.td{stroke-dasharray:8 6}
-.st{cursor:pointer}
-.st .hit{fill:transparent;stroke:none}
-.st:hover .hit{fill:var(--tint)}
-.st:focus{outline:none}
-.st:focus-visible .hit{fill:var(--tint);stroke:var(--ink);stroke-width:2}
-.st .dot{fill:var(--bg);stroke-width:4}
-.st.z0 .dot{stroke:var(--ink)}
-.st.z1 .dot,.st.z2 .dot,.st.tool .dot{stroke:var(--red)}
-.st.opt .dot{stroke-width:2}
-.st.tool .dot{stroke-width:3}
-.st.tool.ours .dot{fill:var(--red)}
-.st.sel .dot{fill:var(--ink)}
-.st.tool.ours.sel .dot{fill:var(--red)}
-.st .ring{fill:none;stroke:var(--ink);stroke-width:2;opacity:0}
-.st.sel .ring{opacity:1}
-.st text.nm{fill:var(--ink);font-size:13px;font-weight:500}
-.st.sel text.nm{font-weight:800}
-.st text.sb{fill:var(--grey);font-size:11px}
-.st.tool.ours text.sb{fill:var(--redt);font-weight:700}
-.st.dim{opacity:.28}
-.st.m text.nm{fill:var(--redt);text-decoration:underline}
-.mapnote{fill:var(--grey);font-size:11px}
-.panel{min-width:0;border-top:4px solid var(--ink);padding-top:12px;font-size:.95rem}
-.panel h2{margin:4px 0 2px;font-size:1.5rem;line-height:1.1}
-.panel .zn{display:flex;gap:10px;align-items:center;font-size:.85rem;font-weight:700}
-.panel .zn i{display:inline-block;width:30px;height:8px;flex:none}
-.panel .ph{margin:0 0 6px;color:var(--grey);font-size:.85rem}
-.panel dl{margin:8px 0 0}
-.panel .r{border-top:1px solid var(--rule);padding:8px 0}
-.panel dt{font-weight:700;font-size:.85rem;color:var(--grey);margin-bottom:2px}
-.panel dd{margin:0}
-.panel dd p{margin:0 0 4px}
-.panel ul{margin:0;padding-left:18px}
-.panel li{margin:0 0 3px}
-.panel .back{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
-@media (min-width:900px){.panel .back{display:none}}
-@media (prefers-reduced-motion:no-preference){.panel .pc{animation:swap .22s ease-out}}
-@keyframes swap{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}
-
-/* sections */
-main{min-width:0}
-.sec{border-top:4px solid var(--ink);margin-top:56px;padding-top:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;scroll-margin-top:100px}
-.sec>*{min-width:0}
-@media (min-width:900px){.sec{grid-template-columns:200px minmax(0,1fr);gap:36px}}
-.sh h2{margin:0;font-size:clamp(1.5rem,3.2vw,2rem);line-height:1.05}
-.sh p{margin:8px 0 0;font-size:.85rem;color:var(--grey)}
-.sb h3{margin:30px 0 8px;font-size:1.15rem;line-height:1.2}
-.sb h3:first-child{margin-top:0}
-.sb p{margin:0 0 10px;max-width:70ch}
-.sb ul,.sb ol{margin:0 0 12px;padding-left:20px}
-.sb li{margin:0 0 5px}
-.it{min-width:0}
-blockquote{margin:14px 0;padding:12px 0;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);font-size:1.1rem;max-width:70ch}
-blockquote cite{display:block;margin-top:6px;font-size:.85rem;color:var(--grey);font-style:normal}
-.fn{background:var(--tint);padding:0 4px;font-size:.9em;overflow-wrap:anywhere}
-.un{font-weight:700;color:var(--redt)}
-
-/* tables */
-.tw{overflow-x:auto;border-top:2px solid var(--ink);margin:0 0 14px;max-width:100%}
-.tbl{border-collapse:collapse;width:100%;font-size:.92rem}
-.tbl th{text-align:left;font-weight:700;padding:8px 12px 8px 0;border-bottom:2px solid var(--ink);vertical-align:bottom;color:var(--grey)}
-.tbl td{padding:9px 12px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;min-width:0}
-.tbl td:first-child{font-weight:700}
-@media (max-width:760px){
- .tbl thead{display:none}
- .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
- .tbl tr{border-bottom:1px solid var(--ink);padding:8px 0}
- .tbl td{border:0;padding:3px 0}
- .tbl td::before{content:attr(data-l);display:block;font-size:.78rem;font-weight:700;color:var(--grey)}
+@media (max-width:719px){
+ :root{--bh:16px}
+ body{font-size:15px}
+ .vh h2{font-size:22px}
+ .card,.chart{padding:16px}
+ .tabs{margin:16px 0}
+ .nodes{grid-template-columns:minmax(0,1fr)}
+ .nodes .ar{height:28px;transform:rotate(90deg)}
+ .plot{display:grid;grid-template-columns:minmax(0,1fr);row-gap:8px}
+ .axis,.fax{display:none}
+ .col{grid-template-areas:"lock lock" "lh lvl" "bw bw" "ld ld";grid-template-columns:minmax(0,1fr) auto;padding:12px;gap:0}
+ .col .lvl{height:auto;padding:0;align-items:center;margin-top:12px;color:var(--aink)}
+ .lh{margin-top:0}
+ .bw{margin-top:8px}
+ .seg{top:0;bottom:0;left:var(--b,0%);right:auto;width:var(--h,0%);height:auto;transition:width .35s,left .35s}
+ .seg.wens{border-top:0;border-left:2px solid var(--warn)}
+ .seg .sl{display:none}
+ .lock{position:static;grid-area:lock;width:auto;height:auto;min-height:28px;border-radius:999px;padding:2px 10px;justify-self:start;margin-bottom:8px;display:inline-flex;gap:6px;align-items:center;font-size:13px}
+ .lock .lt{position:static;width:auto;height:auto;clip:auto;overflow:visible}
+ .fplot{display:grid;grid-template-columns:minmax(0,1fr);row-gap:20px}
+ .fc{grid-template-areas:"lh" "bw" "ld";grid-template-rows:auto auto auto}
+ .fc .val{display:none}
+ .fc .lh{margin-top:0}
+ .fc .bw{margin-top:8px}
+ .stat .n{font-size:26px}
+ .kv>div{grid-template-columns:minmax(0,1fr);gap:2px}
+ .sov{grid-template-columns:minmax(0,1fr) 44px}
+ .sov .trk{grid-column:1/-1;order:3}
+ .lb4{grid-template-columns:minmax(0,1fr)}
+ .sg{display:grid;grid-template-columns:10px minmax(0,1fr);padding:0;min-height:44px}
+ .sg i{height:auto}
+ .sg span{padding:10px 12px}
+ .tl .it{grid-template-columns:minmax(0,1fr);gap:4px}
+ .two,.pair{grid-template-columns:minmax(0,1fr)}
+ .acc>details>summary{padding:8px 16px}
+ .acc .ab{padding:4px 16px 16px}
+ table.st thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ table.st,table.st tbody,table.st tr,table.st td{display:block;width:100%}
+ table.st tr{padding:12px 0;border-bottom:1px solid var(--line)}
+ table.st tr:last-child{border-bottom:0}
+ table.st td{border:0;padding:3px 0;display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px}
+ table.st td::before{content:attr(data-l);color:var(--muted);font-size:13px}
+ table.st td.id{white-space:normal}
 }
-@media (max-width:1100px){
- .tbl.wide thead{display:none}
- .tbl.wide,.tbl.wide tbody,.tbl.wide tr,.tbl.wide td{display:block;width:100%}
- .tbl.wide tr{border-bottom:1px solid var(--ink);padding:8px 0}
- .tbl.wide td{border:0;padding:3px 0}
- .tbl.wide td::before{content:attr(data-l);display:block;font-size:.78rem;font-weight:700;color:var(--grey)}
-}
-
-/* trees: a vertical line with branches, like a line diagram */
-.tree{border-left:3px solid var(--ink);margin:0 0 18px 8px}
-.node{position:relative;padding:8px 0 8px calc(30px + var(--d,0)*26px);border-bottom:1px solid var(--rule)}
-.node::before{content:"";position:absolute;left:calc(var(--d,0)*26px + 15px);top:15px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--ink);transform:translateX(-50%)}
-.node::after{content:"";position:absolute;left:0;top:20px;width:calc(var(--d,0)*26px + 15px);height:3px;background:var(--ink)}
-.node.h::before{background:var(--ink)}
-.node.h{font-weight:800;font-stretch:112%;font-size:1.05rem;padding-top:10px;border-bottom:0}
-.node b{font-weight:700}
-.node .meta{display:block;font-size:.85rem;color:var(--grey);margin-top:2px}
-
-/* numbers */
-.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;margin:0 0 24px}
-@media (min-width:700px){.nums{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.nums .big{font-size:clamp(2.4rem,7vw,3.6rem);line-height:1;display:block}
-.nums span.c{display:block;font-size:.85rem;color:var(--grey);margin-top:4px}
-
-/* steps / assessment */
-.steps{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0;counter-reset:s}
-@media (min-width:760px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.steps li{counter-increment:s;border-top:6px solid var(--ink);padding:8px 14px 10px 0;margin:0;position:relative}
-.steps li::before{content:counter(s);font-weight:800;font-stretch:112%;font-size:2rem;line-height:1;display:block}
-.lever{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px;margin:10px 0 14px}
-@media (min-width:760px){.lever{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.lever .it{border-top:6px solid var(--ink);padding:8px 0 10px}
-.lever h4{margin:0 0 4px;font-size:1.05rem;font-weight:800;font-stretch:112%}
-
-/* lock points */
-.band{display:flex;flex-wrap:wrap;gap:0;margin:0 0 18px}
-.band .it{flex:1 1 220px;padding:10px 14px 12px 0;border-top:14px solid var(--ink);min-width:0}
-.band .it.f{border-top-color:var(--red)}
-.band .it.c{border-top-color:var(--red);border-top-style:dashed}
-.band b{display:block}
-.tiers{margin:6px 0 18px}
-.tier{border-top:1px solid var(--rule);padding:8px 0 8px 0;margin-left:calc(var(--n)*clamp(8px,4vw,36px))}
-.tier b{font-weight:800}
-
-/* SEAL ladder + weights */
-.rung{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 12px;border-top:1px solid var(--rule);padding:10px 0}
-.rung .big{font-size:3.2rem;line-height:.9}
-.rung .lv{height:8px;background:var(--ink);margin:0 0 8px}
-.rung b{font-size:1.02rem}
-.rung q{display:block;quotes:none}
-.sov{display:grid;grid-template-columns:minmax(0,1fr);gap:2px 14px;border-top:1px solid var(--rule);padding:8px 0}
-@media (min-width:700px){.sov{grid-template-columns:230px minmax(0,1fr) 54px;align-items:center}}
-.sov .trk{height:16px;background:var(--tint);min-width:0}
-.sov .fil{display:block;height:100%;background:var(--ink)}
-.sov .w{font-weight:800;font-stretch:112%}
-.sov .fac{grid-column:1/-1;font-size:.85rem;color:var(--grey)}
-.callout{margin:0 0 14px;padding:12px 0;border-top:2px solid var(--ink)}
-
-/* flow (design implications) */
-.flow{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0 0 16px}
-@media (min-width:900px){.flow{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px}}
-.flow .it{border-top:6px solid var(--ink);padding:8px 0 12px;position:relative}
-.flow .it b{display:block;font-weight:800;font-stretch:112%;font-size:1.05rem;margin-bottom:4px}
-.flow .it:not(:last-child)::after{content:"\2193";position:absolute;right:0;top:6px;font-weight:800}
-@media (min-width:900px){.flow .it:not(:last-child)::after{content:"\2192"}}
-
-/* numbered lists with hanging numerals */
-ol.num{list-style:none;margin:0 0 14px;padding:0;counter-reset:n}
-ol.num li{counter-increment:n;display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 10px;border-top:1px solid var(--rule);padding:10px 0;margin:0}
-ol.num li::before{content:counter(n);font-weight:800;font-stretch:112%;font-size:2.2rem;line-height:.95}
-
-/* timeline */
-.tl{border-left:3px solid var(--ink);margin:0 0 10px 8px}
-.tl .it{position:relative;padding:8px 0 14px 26px;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
-.tl .it::before{content:"";position:absolute;left:-10px;top:14px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
-.tl .it.now::before{background:var(--red);border-color:var(--red)}
-.tl .dt{font-weight:800;font-stretch:112%;font-size:1.25rem;line-height:1.1}
-.tl .it.now .dt{color:var(--redt);font-size:1.6rem}
-@media (min-width:760px){.tl .it{grid-template-columns:200px minmax(0,1fr);gap:0 20px}}
-
-/* glossary + sources */
-.gl{display:grid;grid-template-columns:minmax(0,1fr);gap:0 24px}
-@media (min-width:760px){.gl{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.gl .it{border-top:1px solid var(--rule);padding:7px 0;display:grid;grid-template-columns:minmax(0,1fr);gap:0}
-@media (min-width:420px){.gl .it{grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:0 12px}}
-.gl b{font-weight:700}
-.srcg{list-style:none;padding:0;margin:0 0 6px}
-.srcg li{border-top:1px solid var(--rule);padding:0;margin:0}
-.srcg a{display:inline-flex;align-items:center;min-height:44px}
-.foot{margin:56px 0 40px;border-top:4px solid var(--ink);padding-top:12px;font-size:.85rem;color:var(--grey)}
-.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:0 24px;border-top:1px solid var(--rule);padding:9px 0}
-@media (min-width:760px){.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.pair .h{font-weight:700;color:var(--grey);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header class="bar">
-  <div class="wrap">
-    <p class="brand">Inkooptafel route map</p>
-    <div class="search">
-      <label class="sr" for="q">Search stations and sections</label>
-      <input id="q" type="search" placeholder="Search stations and sections" autocomplete="off" enterkeyhint="search">
-      <span class="cnt" id="cnt" aria-live="polite"></span>
-    </div>
-    <nav class="secs" id="secnav" aria-label="Sections"></nav>
-  </div>
-</header>
-
+<header class="top"><div class="wrap hd"><h1>Inkooptafel</h1><p class="sub">How Dutch public IT procurement works and where our tool fits</p></div></header>
 <div class="wrap">
-  <div class="hero">
-    <h1 class="d">From need to contract: where the tool joins</h1>
-    <p>Dutch public IT procurement as one route. Select a station for what happens, who acts, the documents, the rule, and what is fixed. The red dashed line is the challenge: 01 and 02 are inputs, 03 is our tool.</p>
-    <p class="st0">Status: 9 December 2026. Items marked <span class="un">(unverified)</span> could not be checked against a primary text. Everything on this page comes from the challenge brief.</p>
-  </div>
-
-  <section id="route" aria-label="Route map">
-    <div class="stage">
-      <div class="mapbox">
-        <ul class="leg" id="leg"></ul>
-        <div class="fig" id="fig"></div>
-      </div>
-      <aside class="panel" id="panel" aria-live="polite"></aside>
-    </div>
-  </section>
-
-  <noscript><p>This page needs JavaScript to draw the route map and the sections.</p></noscript>
-  <main id="sections"></main>
-  <p class="foot">Source: challenge-brief.md, status 9 December 2026. Written for the team as shared context. Material that is only shared through Alkemio is not on this page.</p>
+<nav class="tabs" id="tabs" aria-label="Views">
+<a href="#flow" data-v="flow">Procurement flow</a>
+<a href="#funnel" data-v="funnel">Requirement funnel</a>
+<a href="#seal" data-v="seal">SEAL &amp; classification</a>
+<a href="#rules" data-v="rules">Rules &amp; lock points</a>
+<a href="#reference" data-v="reference">Reference</a>
+</nav>
 </div>
-
+<main class="wrap" id="main">
+<section class="view" id="v-flow" hidden></section>
+<section class="view" id="v-funnel" hidden></section>
+<section class="view" id="v-seal" hidden></section>
+<section class="view" id="v-rules" hidden></section>
+<section class="view" id="v-reference" hidden></section>
+</main>
+<footer class="wrap foot">Status 9 Dec 2026 · from docs/challenge-brief.md · Alkemio-only material excluded</footer>
 <script>
 {
 'use strict';
-const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const li=a=>a.map(x=>`<li>${E(x)}</li>`).join('');
-
-/* ---------- data: route stations ---------- */
-const ZN=[`Requirements still changeable`,`Requirements frozen`,`Contract frozen, changes only via art. 2.163a–g`];
+/* ---------- data: VNG catalogue (inlined from data/vng-cloud-pve.json) ---------- */
+const VNG={"source":{"title":"VNG Handreiking 'Eisen aan gemeentelijke Cloudvoorzieningen' (Jul 2026), Bijlage PvE Gemeentelijke Cloud (ch. 10) and §4.3 BBN table","url":"https://vng.nl/sites/default/files/2026-07/handreiking-cloud-voor-gemeenten.pdf","status":"Draft after market consultation; not adopted policy","retrieved":"2026-12-09","note":"Levels are BBN1-3 (security levels from BIV), not SEAL. Requirement names and explanations are verbatim from the annex. 'type' is the annex's own Eis/Wens column; per-level required/desired comes from the §4.3 table."},"risks":{"R1":"Afhankelijkheid van één leverancier of ecosysteem","R2":"Beperkte verplaatsbaarheid van systemen, data en configuraties","R3":"Afhankelijkheid van niet-Europese jurisdicties en digitale infrastructuren","R4":"Structurele afhankelijkheid door beperkte Europese alternatieven","R5":"Onvoldoende functiescheiding en governance-afhankelijkheid","R6":"Onvoldoende operationele continuïteit bij verstoringen","R7":"Onvoldoende borging van databeschikbaarheid en herstel"},"requirements":[{"id":"G01","type":"Eis","scope":"Algemeen","risk":"R1","name":"Beperking leveranciersafhankelijkheid","explanation":"Contractuele bepalingen staan de inzet van andere leveranciers toe en voorkomen afhankelijkheid van één partij.","proof":"Contract"},{"id":"G02","type":"Eis","scope":"Algemeen","risk":"R1","name":"Multi-provider inzet","explanation":"De gemeente kan meerdere leveranciers gelijktijdig inzetten en combineren binnen één oplossing of architectuur.","proof":"Architectuurdocument"},{"id":"G03","type":"Eis","scope":"Algemeen","risk":"R1","name":"Inzicht in ketenafhankelijkheden","explanation":"Leverancier verschaft volledig inzicht in onderliggende infrastructuur, subverwerkers en afhankelijkheden.","proof":"Ketenoverzicht"},{"id":"G04","type":"Eis","scope":"Algemeen","risk":"R1","name":"Spreiding van kritieke workloads","explanation":"Kritieke workloads kunnen technisch worden verdeeld over meerdere omgevingen.","proof":"Architectuurdocument"},{"id":"G05","type":"Eis","scope":"Algemeen","risk":"R1","name":"Verkaveling van systemen en leveranciers","explanation":"Functionele componenten en data worden verdeeld over meerdere logisch gescheiden omgevingen om afhankelijkheid en cascade failures te voorkomen.","proof":"Architectuurdocument"},{"id":"G06","type":"Eis","scope":"Algemeen","risk":"R2","name":"Gebruik van open standaarden","explanation":"Systemen maken gebruik van open standaarden zodat migratie en interoperabiliteit mogelijk blijven.","proof":"Architectuurdocument"},{"id":"G07","type":"Eis","scope":"Algemeen","risk":"R2","name":"Volledige data-export inclusief metadata","explanation":"Data inclusief structuur en metadata is volledig exporteerbaar in open formaat zodat migratie mogelijk blijft.","proof":"Testrapport"},{"id":"G08","type":"Eis","scope":"Algemeen","risk":"R2","name":"Toegang tot data en technische artefacten","explanation":"Leverancier garandeert toegang tot configuraties, scripts en technische documentatie zodat systemen opnieuw ingericht kunnen worden.","proof":"Contract"},{"id":"G09","type":"Eis","scope":"Algemeen","risk":"R2","name":"Contractueel vastgelegde exit- en migratievoorwaarden","explanation":"Exit en migratie zijn vooraf contractueel geregeld inclusief ondersteuning door leverancier.","proof":"Contract"},{"id":"G10","type":"Eis","scope":"Algemeen","risk":"R2","name":"Vendor-agnostische architectuur","explanation":"Oplossing is ontworpen zonder afhankelijkheid van specifieke leverancierscomponenten.","proof":"Architectuurdocument"},{"id":"G11","type":"Eis","scope":"Algemeen","risk":"R3","name":"EU/EER-jurisdictie of gelijkwaardig beschermingsniveau","explanation":"Data en dienstverlening vallen onder Europese wetgeving of gelijkwaardige bescherming.","proof":"Contract"},{"id":"G12","type":"Eis","scope":"Algemeen","risk":"R3","name":"Transparantie eigendomsstructuur en zeggenschap","explanation":"Leverancier geeft inzicht in eigendom en governance zodat juridische afhankelijkheden inzichtelijk zijn.","proof":"Overzicht"},{"id":"G13","type":"Eis","scope":"Algemeen","risk":"R3","name":"Data-eigendom bij gemeente","explanation":"Alle data blijft volledig eigendom van de gemeente.","proof":"Contract"},{"id":"G14","type":"Eis","scope":"Algemeen","risk":"R3","name":"Verplichting tot juridisch betwisten van datavorderingen","explanation":"Leverancier betwist externe toegangsvorderingen en informeert de gemeente.","proof":"Verklaring"},{"id":"G15","type":"Eis","scope":"Algemeen","risk":"R3","name":"EU-by-design","explanation":"Europese oplossingen vormen het uitgangspunt bij architectuurkeuzes.","proof":"Architectuurdocument"},{"id":"G16","type":"Eis","scope":"Algemeen","risk":"R3","name":"Beperking inzet niet-EU leveranciers","explanation":"Niet-EU leveranciers alleen indien geen alternatief beschikbaar is.","proof":"Motivatie"},{"id":"G17","type":"Eis","scope":"Algemeen","risk":"R4","name":"Geen contractuele blokkades voor migratie","explanation":"Contracten bevatten geen beperkingen op overstap naar alternatieve leveranciers.","proof":"Contract"},{"id":"G18","type":"Wens","scope":"Algemeen","risk":"R4","name":"Recht op periodieke heroverweging","explanation":"Gemeente kan contract periodiek evalueren en aanpassen.","proof":"Contract"},{"id":"G19","type":"Wens","scope":"Algemeen","risk":"R4","name":"Ondersteuning bij toetsing alternatieven","explanation":"Leverancier levert informatie voor vergelijking van alternatieven.","proof":"Rapport"},{"id":"G20","type":"Eis","scope":"Algemeen","risk":"R4","name":"Verplicht migratieplan","explanation":"Er is een toetsbaar en uitvoerbaar migratieplan beschikbaar.","proof":"Plan"},{"id":"G21","type":"Eis","scope":"Algemeen","risk":"R4","name":"Tijdelijkheid niet-EU oplossingen","explanation":"Gebruik van niet-EU oplossingen is expliciet tijdelijk en wordt periodiek heroverwogen.","proof":"Contract"},{"id":"G22","type":"Eis","scope":"Algemeen","risk":"R5","name":"Onafhankelijk audit- en toezichtrecht","explanation":"Gemeente kan audits laten uitvoeren door onafhankelijke partijen op dienstverlening en beveiliging.","proof":"Auditrapport"},{"id":"G23","type":"Eis","scope":"Algemeen","risk":"R5","name":"Transparantie in logging en processen","explanation":"Logging en processen zijn volledig inzichtelijk voor toezicht en controle.","proof":"Monitoringrapport"},{"id":"G24","type":"Eis","scope":"Algemeen","risk":"R5","name":"Geen beperkingen op toezicht","explanation":"Leverancier legt geen beperkingen op voor toezicht door derden.","proof":"Contract"},{"id":"G25","type":"Eis","scope":"Algemeen","risk":"R5","name":"Scheiding control-plane en uitvoering","explanation":"Beheer kan onafhankelijk van leverancier plaatsvinden.","proof":"Architectuurdocument"},{"id":"G26","type":"Eis","scope":"Algemeen","risk":"R6","name":"Contractuele borging continuïteit en incidentrespons","explanation":"Continuïteit en incidentafhandeling zijn contractueel vastgelegd inclusief responstijden.","proof":"SLA"},{"id":"G27","type":"Eis","scope":"Algemeen","risk":"R6","name":"Periodieke tests van herstel- en uitwijkscenario’s","explanation":"Herstel- en uitwijkprocedures worden periodiek getest en gevalideerd.","proof":"Testrapport"},{"id":"G28","type":"Eis","scope":"Algemeen","risk":"R6","name":"Verplichte informatievoorziening bij verstoringen","explanation":"Gemeente wordt tijdig geïnformeerd bij incidenten en verstoringen.","proof":"Rapport"},{"id":"G29","type":"Eis","scope":"Algemeen","risk":"R6","name":"Geo-redundantie","explanation":"Systemen zijn verdeeld over meerdere geografische locaties.","proof":"Architectuurdocument"},{"id":"G30","type":"Eis","scope":"Algemeen","risk":"R6","name":"Topografische spreiding","explanation":"Spreiding over geografisch gescheiden regio’s.","proof":"Architectuurdocument"},{"id":"G31","type":"Eis","scope":"Algemeen","risk":"R6","name":"Crisis- en escalatieprocedures","explanation":"Incidentmanagement en escalatieprocessen zijn ingericht.","proof":"Plan"},{"id":"G32","type":"Eis","scope":"Algemeen","risk":"R7","name":"Inzicht in back-up- en herstelprocessen","explanation":"Gemeente heeft inzicht in hoe data wordt beschermd en hersteld.","proof":"Documentatie"},{"id":"G33","type":"Eis","scope":"Algemeen","risk":"R7","name":"Geen afhankelijkheid van één leverancier voor herstel","explanation":"Back-up en herstel zijn onafhankelijk uitvoerbaar van één leverancier.","proof":"Architectuur"},{"id":"G34","type":"Eis","scope":"Algemeen","risk":"R7","name":"Scheiding van back-up- en productieomgeving","explanation":"Back-upomgeving is gescheiden van productieomgeving.","proof":"Architectuurdocument"},{"id":"G35","type":"Eis","scope":"Algemeen","risk":"R7","name":"Aantoonbaar geteste herstelprocedures","explanation":"Herstelprocedures zijn getest en aantoonbaar effectief.","proof":"Testrapport"},{"id":"G36","type":"Eis","scope":"Algemeen","risk":"R7","name":"Data shattering","explanation":"Data wordt zodanig gescheiden opgeslagen dat compromittering van één dataset niet leidt tot totaalverlies.","proof":"Ontwerp"},{"id":"G37","type":"Eis","scope":"Algemeen","risk":"R7","name":"Onafhankelijke restore mogelijkheid","explanation":"Data kan hersteld worden zonder afhankelijkheid van de leverancier.","proof":"Test"},{"id":"G38","type":"Eis","scope":"Algemeen","risk":"R7","name":"Aantoonbaar herstel buiten leverancier","explanation":"Herstel wordt getest buiten de primaire leverancieromgeving.","proof":"Testrapport"},{"id":"S01","type":"Eis","scope":"SaaS","risk":"R2","name":"Scheiding data en applicatie","explanation":"Data is logisch gescheiden van applicatielogica zodat hergebruik mogelijk blijft.","proof":"Architectuurdocument"},{"id":"S02","type":"Eis","scope":"SaaS","risk":"R2","name":"Volledige data-export","explanation":"Data blijft functioneel bruikbaar na export.","proof":"Testrapport"},{"id":"S03","type":"Eis","scope":"SaaS","risk":"R3","name":"Transparantie subverwerkers","explanation":"Volledig inzicht in subverwerkers en locaties.","proof":"Register"},{"id":"S04","type":"Eis","scope":"SaaS","risk":"R3","name":"Toegangsbeperking leverancier","explanation":"Toegang tot data is beperkt, gecontroleerd en gelogd.","proof":"Auditrapport"},{"id":"S05","type":"Eis","scope":"SaaS","risk":"R6","name":"Continuïteit bij beëindiging","explanation":"Dienst blijft beschikbaar tijdens exitfase.","proof":"Plan"},{"id":"S06","type":"Eis","scope":"SaaS","risk":"R6","name":"Toegang tijdens migratie","explanation":"Gemeente behoudt toegang tot data tijdens migratie.","proof":"Plan"},{"id":"S07","type":"Wens","scope":"SaaS","risk":"R4","name":"Lifecycle transparantie","explanation":"Leverancier geeft inzicht in roadmap en lifecycle.","proof":"Roadmap"},{"id":"S08","type":"Eis","scope":"SaaS","risk":"R2","name":"Datamobiliteit","explanation":"Data kan onafhankelijk van applicatie worden hergebruikt.","proof":"Test"},{"id":"S09","type":"Eis","scope":"SaaS","risk":"R3","name":"Meldplicht subverwerkers","explanation":"Wijzigingen in subverwerkers worden actief gemeld.","proof":"Rapport"},{"id":"S10","type":"Eis","scope":"SaaS","risk":"R1","name":"Continuïteit bij faillissement","explanation":"Escrow of vergelijkbare regeling voor continuïteit.","proof":"Contract"},{"id":"P01","type":"Eis","scope":"PaaS/IaaS","risk":"R2","name":"Infrastructure as Code","explanation":"Omgevingen zijn volledig reproduceerbaar via code.","proof":"Repository"},{"id":"P02","type":"Eis","scope":"PaaS/IaaS","risk":"R2","name":"Configuratietoegang","explanation":"Gemeente heeft toegang tot alle configuraties.","proof":"Architectuurdocument"},{"id":"P03","type":"Eis","scope":"PaaS/IaaS","risk":"R3","name":"Control-plane binnen EU","explanation":"Control-plane valt onder EU-jurisdictie.","proof":"Architectuurdocument"},{"id":"P04","type":"Eis","scope":"PaaS/IaaS","risk":"R5","name":"Logging en monitoring","explanation":"Volledige inzichtelijkheid in prestaties en security.","proof":"Monitoringrapport"},{"id":"P05","type":"Eis","scope":"PaaS/IaaS","risk":"R6","name":"Geo-redundantie","explanation":"Systemen verdeeld over locaties.","proof":"Architectuurdocument"},{"id":"P06","type":"Eis","scope":"PaaS/IaaS","risk":"R6","name":"Hersteltests","explanation":"Herstel wordt periodiek getest.","proof":"Testrapport"},{"id":"P07","type":"Eis","scope":"PaaS/IaaS","risk":"R5","name":"Onafhankelijk beheer","explanation":"Beheer kan door derden worden uitgevoerd.","proof":"Governance"},{"id":"P08","type":"Wens","scope":"PaaS/IaaS","risk":"R1","name":"Transparantie infrastructuur","explanation":"Inzicht in onderliggende infrastructuur en afhankelijkheden.","proof":"Documentatie"},{"id":"P09","type":"Eis","scope":"PaaS/IaaS","risk":"R2","name":"Reproduceerbare omgevingen","explanation":"Omgevingen kunnen opnieuw worden opgebouwd.","proof":"Code"},{"id":"P10","type":"Eis","scope":"PaaS/IaaS","risk":"R6","name":"Onafhankelijk herstel","explanation":"Herstel kan zonder leverancier plaatsvinden.","proof":"Test"},{"id":"P11","type":"Eis","scope":"PaaS/IaaS","risk":"R6","name":"Parallelle multi-stack inzet","explanation":"Workloads draaien gelijktijdig op meerdere technologiestacks zodat directe failover mogelijk is.","proof":"Architectuurdocument"}],"levels":{"BBN1":{"required":{"all":["G26","G27","G28","G29","G30","G31","G32","G33","G34","G35","G36","G37","G38"],"SaaS":[],"PaaS/IaaS":[]},"desired":{"all":["G01","G02","G03","G04","G05","G06","G07","G08","G09","G10","G17","G18","G19","G20","G21","G22","G23","G24","G25"],"SaaS":["S01","S02","S03","S07","S08","S09","S10"],"PaaS/IaaS":["P07","P08","P09","P11"]}},"BBN2":{"required":{"all":["G01","G02","G03","G04","G05","G06","G07","G08","G09","G10","G17","G18","G19","G20","G21","G22","G23","G24","G25","G26","G27","G28","G29","G30","G31","G32","G33","G34","G35","G36","G37","G38"],"SaaS":["S01","S02","S03","S07","S08","S09","S10"],"PaaS/IaaS":["P01","P02","P03","P07","P08","P09","P11"]},"desired":{"all":["G11","G12","G13","G14","G15","G16"],"SaaS":["S04","S05","S06"],"PaaS/IaaS":["P04","P05","P06"]}},"BBN3":{"required":{"all":["G01","G02","G03","G04","G05","G06","G07","G08","G09","G10","G11","G12","G13","G14","G15","G16","G17","G18","G19","G20","G21","G22","G23","G24","G25","G26","G27","G28","G29","G30","G31","G32","G33","G34","G35","G36","G37","G38"],"SaaS":["S01","S02","S03","S04","S05","S06","S07","S08","S09","S10"],"PaaS/IaaS":["P01","P02","P03","P04","P05","P06","P07","P08","P09","P10","P11"]},"desired":{"all":[],"SaaS":[],"PaaS/IaaS":[]}}}};
+/* ---------- data: reused from the brief ---------- */
 const TIERS=[
  `Tier 1: clarification / obvious errors → NvI.`,
  `Tier 2: significant change → rectificatie + proportionate extension (2.73; Dir. 47(3)).`,
@@ -425,183 +472,6 @@ const TL=[
  [`Hard boundary`,[`An LLM that determines the SEAL level, the classification or the selection is out of scope. An LLM may help find and order requirements in sources, as long as every requirement keeps its source and every decision stays testable.`]],
  [`Route`,[`Merges into the main line at Behoefte & classificatie, before the PvE is published.`]]]}
 ];
-const ALL=[...ST,...TL.map(t=>({...t,tool:1}))];
-const NMAIN=ST.length;
-const stRows=s=>[[`What happens`,s.what],[`Who acts`,s.who],[`Documents exchanged`,s.docs],[`Governing article or rule`,s.rule],[`Fixed`,s.fx],[`Can still change`,s.ch],...(s.x||[]),[`Hilversum example`,s.hil]];
-ALL.forEach(s=>{s.rows=s.tool?s.rows:stRows(s);s.blob=(s.n+' '+(s.sub||'')+' '+s.rows.map(r=>r[0]+' '+r[1].join(' ')).join(' ')).toLowerCase()});
-
-/* ---------- panel ---------- */
-const panel=document.getElementById('panel');
-let sel=0,query='';
-function show(i){
- const s=ALL[i];
- const zone=s.tool?(s.kind==='ours'?`Our tool's line: the challenge`:`Our tool's line: input`):ZN[s.z];
- const sw=s.tool?`background:var(--red)`:(s.z===0?`background:var(--ink)`:`background:var(--red)`);
- const ph=s.tool?`Challenge step ${i-NMAIN+1} of 3`:`Station ${s.ph} of ${NMAIN}${s.opt?', optional':''}`;
- panel.innerHTML=`<div class="pc"><div class="zn"><i style="${sw}"></i><span>${E(zone)}</span></div><h2>${E(s.n)}</h2><p class="ph">${E(ph)}</p><dl>${s.rows.map(r=>`<div class="r"><dt>${E(r[0])}</dt><dd>${r[1].length>1?`<ul>${li(r[1])}</ul>`:`<p>${E(r[1][0])}</p>`}</dd></div>`).join('')}</dl><a class="back" href="#fig">Back to the map</a></div>`;
-}
-
-/* ---------- map ---------- */
-const fig=document.getElementById('fig');
-const cv=document.createElement('canvas').getContext('2d');
-const tw=(s,fs)=>{cv.font=`700 ${fs}px Archivo, system-ui, sans-serif`;return cv.measureText(s).width};
-function wrap(t,maxW,fs){
- const out=[];let cur='';
- t.split(' ').forEach(w0=>{
-  let w=w0;
-  while(tw(w,fs)>maxW&&w.length>2){let k=w.length-1;while(k>1&&tw(w.slice(0,k)+'-',fs)>maxW)k--;if(cur){out.push(cur);cur=''}out.push(w.slice(0,k)+'-');w=w.slice(k)}
-  const t2=cur?cur+' '+w:w;
-  if(tw(t2,fs)<=maxW)cur=t2;else{out.push(cur);cur=w}
- });
- if(cur)out.push(cur);return out;
-}
-function rp(p,r){
- let d=`M${p[0][0]} ${p[0][1]}`;
- for(let i=1;i<p.length-1;i++){
-  const a=p[i-1],b=p[i],c=p[i+1];
-  const l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]);
-  const rr=Math.min(r,l1/2,l2/2);
-  d+=` L${(b[0]-(b[0]-a[0])/l1*rr).toFixed(1)} ${(b[1]-(b[1]-a[1])/l1*rr).toFixed(1)} Q${b[0]} ${b[1]} ${(b[0]+(c[0]-b[0])/l2*rr).toFixed(1)} ${(b[1]+(c[1]-b[1])/l2*rr).toFixed(1)}`;
- }
- const e=p[p.length-1];return d+` L${e[0]} ${e[1]}`;
-}
-const NOTE=`joins at Behoefte & classificatie, before the PvE is published`;
-function layout(W){
- const it=[],segs=[],notes=[];let H=0;
- const horiz=W>=520;
- const tools=TL.map((t,k)=>({idx:NMAIN+k}));
- if(horiz){
-  const padL=24,padR=26,Cw=W-padL-padR;
-  const per=Math.max(3,Math.min(8,Math.floor(Cw/150))),colW=Cw/per,mw=colW-18;
-  const tl=TL.map(t=>({n:wrap(t.n,mw,13),s:wrap(t.sub,mw,11)}));
-  const th=Math.max(...tl.map(t=>t.n.length*16+t.s.length*14));
-  const T=6+th+22,chT=T+26,R0=chT+40;
-  const tx=k=>padL+k*colW+8;
-  tl.forEach((t,k)=>{
-   const tot=t.n.length*16+t.s.length*14,top=T-20-tot;
-   it.push({i:NMAIN+k,cx:tx(k),cy:T,lx:tx(k)-8,ly:top,n:t.n,s:t.s,hit:[tx(k)-12,top-4,colW-6,T+18-top+4]});
-  });
-  segs.push({d:`M${tx(0)} ${T} L${tx(1)} ${T}`,c:`ln t td`});
-  segs.push({d:`M${tx(1)} ${T} L${tx(2)} ${T}`,c:`ln t td`});
-  const xr=tx(2)+colW*.5;
-  segs.push({d:rp([[tx(2),T],[xr,T],[xr,chT],[tx(0),chT],[tx(0),R0]],12),c:`ln t`});
-  notes.push({x:tx(0)+16,y:chT+17,t:NOTE});
-  const lab=ST.map(s=>({n:wrap(s.n,mw,13),s:s.sub?wrap(s.sub,mw,11):[]}));
-  const rows=Math.ceil(NMAIN/per),Ys=[],Lh=[];
-  let Y=R0;
-  for(let k=0;k<rows;k++){
-   let h=0;for(let c=0;c<per&&k*per+c<NMAIN;c++){const l=lab[k*per+c];h=Math.max(h,l.n.length*16+l.s.length*14+6)}
-   Ys.push(Y);Lh.push(h);Y=Y+22+h+10+36;
-  }
-  H=Ys[rows-1]+22+Lh[rows-1]+8;
-  const pos=i=>({x:padL+(i%per)*colW+8,y:Ys[Math.floor(i/per)]});
-  for(let i=0;i<NMAIN;i++){
-   const p=pos(i),k=Math.floor(i/per);
-   it.push({i,cx:p.x,cy:p.y,lx:p.x-8,ly:p.y+22,n:lab[i].n,s:lab[i].s,hit:[p.x-12,p.y-20,colW-6,Lh[k]+50]});
-   if(i<NMAIN-1){
-    const q=pos(i+1),cls=`ln z${ST[i].z}`;
-    let d;
-    if(q.y===p.y)d=`M${p.x} ${p.y} L${q.x} ${q.y}`;
-    else{const chY=p.y+22+Lh[k]+10;d=rp([[p.x,p.y],[W-12,p.y],[W-12,chY],[10,chY],[10,q.y],[q.x,q.y]],12)}
-    segs.push({d,c:cls,dash:ST[i].z===2});
-   }
-  }
- }else{
-  const mainX=56,toolX=22,lw=W-80-12,tw2=W-40-12;
-  let y=22;
-  const tl=TL.map(t=>({n:wrap(t.n,tw2,13),s:wrap(t.sub,tw2,11)}));
-  tl.forEach((t,k)=>{
-   const tot=t.n.length*16+t.s.length*14;
-   it.push({i:NMAIN+k,cx:toolX,cy:y,lx:40,ly:y-8,n:t.n,s:t.s,hit:[0,y-22,W,Math.max(46,tot+10)]});
-   if(k<2){segs.push({d:`M${toolX} ${y} L${toolX} ${y+Math.max(46,tot+10)}`,c:`ln t td`});}
-   tools[k].y=y;tools[k].tot=tot;
-   y+=Math.max(46,tot+10);
-  });
-  const y3=tools[2].y,t3=tools[2].tot;
-  const nl=wrap(NOTE,W-76,11);
-  const yc=y3-8+t3+12;
-  const y0=yc+30+(nl.length-1)*13;
-  segs.push({d:rp([[toolX,y3],[toolX,yc],[mainX,yc],[mainX,y0]],12),c:`ln t`});
-  nl.forEach((l,j)=>notes.push({x:70,y:yc+4+j*13,t:l}));
-  y=y0;
-  ST.forEach((s,i)=>{
-   const l=wrap(s.n,lw,13),sb=s.sub?wrap(s.sub,lw,11):[];
-   const tot=l.length*16+sb.length*14,gap=Math.max(46,tot+10);
-   it.push({i,cx:mainX,cy:y,lx:80,ly:y-8,n:l,s:sb,hit:[0,y-22,W,gap]});
-   if(i<NMAIN-1)segs.push({d:`M${mainX} ${y} L${mainX} ${y+gap}`,c:`ln z${s.z}`,dash:s.z===2});
-   y+=gap;
-  });
-  H=y-46+30;
- }
- return {it,segs,notes,H};
-}
-function draw(){
- const W=Math.round(fig.clientWidth);
- if(W<200)return;
- const hc=fig.clientHeight;
- const fi=fig.contains(document.activeElement)&&document.activeElement.getAttribute('data-i');
- const L=layout(W);
- const H=Math.max(Math.round(L.H),Math.min(hc,60));
- const lines=L.segs.map(s=>`<path class="${s.c}" d="${s.d}"/>${s.dash?`<path class="ln2" d="${s.d}"/>`:''}`).join('');
- const sts=L.it.map(o=>{
-  const s=ALL[o.i],cls=['st',s.tool?'tool':`z${s.z}`,s.kind==='ours'?'ours':'',s.opt?'opt':''].filter(Boolean).join(' ');
-  const r=s.kind==='ours'?10:8;
-  const nm=o.n.map((l,j)=>`<text class="nm" x="${o.lx}" y="${o.ly+12+j*16}">${E(l)}</text>`).join('');
-  const sb=o.s.map((l,j)=>`<text class="sb" x="${o.lx}" y="${o.ly+o.n.length*16+11+j*14}">${E(l)}</text>`).join('');
-  const label=s.tool?`Challenge ${s.n}, ${s.sub}`:`Station ${s.ph}: ${s.n}`;
-  return `<g class="${cls}" data-i="${o.i}" tabindex="0" role="button" aria-pressed="false" aria-label="${E(label)}"><rect class="hit" x="${o.hit[0]}" y="${o.hit[1]}" width="${o.hit[2]}" height="${o.hit[3]}"/><circle class="ring" cx="${o.cx}" cy="${o.cy}" r="${r+6}"/><circle class="dot" cx="${o.cx}" cy="${o.cy}" r="${r}"/>${nm}${sb}</g>`;
- }).join('');
- const notes=L.notes.map(n=>`<text class="mapnote" x="${n.x}" y="${n.y}">${E(n.t)}</text>`).join('');
- fig.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Route map of the procurement journey, fifteen stations, and the three challenge steps joining it">${lines}${notes}${sts}</svg>`;
- lastW=W;
- applyState();
- if(fi!==false&&fi!==null&&fi!==''){const g=fig.querySelector(`.st[data-i="${fi}"]`);if(g)g.focus()}
-}
-let lastW=0;
-function applyState(){
- fig.querySelectorAll('.st').forEach(g=>{
-  const i=+g.getAttribute('data-i');
-  g.classList.toggle('sel',i===sel);
-  g.setAttribute('aria-pressed',i===sel?'true':'false');
-  const hit=query&&ALL[i].blob.includes(query);
-  g.classList.toggle('m',!!hit);
-  g.classList.toggle('dim',!!query&&!hit);
- });
-}
-function pick(i,user){
- sel=i;show(i);applyState();
- if(user&&window.matchMedia('(max-width:899px)').matches)panel.scrollIntoView({block:'start'});
-}
-fig.addEventListener('click',e=>{const g=e.target.closest('.st');if(g)pick(+g.getAttribute('data-i'),true)});
-fig.addEventListener('keydown',e=>{
- const g=e.target.closest('.st');if(!g)return;
- const i=+g.getAttribute('data-i');
- if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i,true)}
- else if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='ArrowLeft'||e.key==='ArrowUp'){
-  e.preventDefault();
-  const fw=e.key==='ArrowRight'||e.key==='ArrowDown';
-  const ni=i>=NMAIN?(fw?Math.min(ALL.length-1,i+1):Math.max(NMAIN,i-1)):(fw?Math.min(NMAIN-1,i+1):Math.max(0,i-1));
-  const n=fig.querySelector(`.st[data-i="${ni}"]`);if(n)n.focus();
- }
-});
-const figObserver=new ResizeObserver(()=>{if(Math.round(fig.clientWidth)!==lastW)draw()});
-
-/* legend */
-document.getElementById('leg').innerHTML=[
- [`<line x1="0" y1="6" x2="44" y2="6" stroke="var(--ink)" stroke-width="8"/>`,`Requirements still changeable, until the submission deadline`],
- [`<line x1="0" y1="6" x2="44" y2="6" stroke="var(--red)" stroke-width="8"/>`,`Requirements frozen, until signature`],
- [`<line x1="0" y1="6" x2="44" y2="6" stroke="var(--red)" stroke-width="8"/><line x1="0" y1="6" x2="44" y2="6" stroke="var(--bg)" stroke-width="2" stroke-dasharray="6 6"/>`,`Contract frozen, changes only via art. 2.163a–g`],
- [`<line x1="0" y1="6" x2="44" y2="6" stroke="var(--red)" stroke-width="4" stroke-dasharray="8 6"/>`,`Our tool's line: 01 and 02 are inputs, 03 is the challenge`]
-].map(r=>`<li><svg width="44" height="12" aria-hidden="true">${r[0]}</svg><span>${E(r[1])}</span></li>`).join('');
-
-/* ---------- section data ---------- */
-const tbl=(h,rows,c)=>`<div class="tw"><table class="tbl ${c||''}"><thead><tr>${h.map(x=>`<th scope="col">${E(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="it">${r.map((x,i)=>`<td data-l="${E(h[i])}">${E(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-const sec=(id,t,src,body)=>`<section class="sec" id="${id}"><div class="sh"><h2 class="d">${E(t)}</h2><p>${E(src)}</p></div><div class="sb">${body}</div></section>`;
-const ol=a=>`<ol class="num">${a.map(x=>`<li class="it"><div>${x[0]?`<b>${E(x[0])}</b> `:''}${E(x[1])}</div></li>`).join('')}</ol>`;
-const ul=a=>`<ul>${a.map(x=>`<li class="it">${E(x)}</li>`).join('')}</ul>`;
-const P=t=>`<p class="it">${E(t)}</p>`;
-
-/* challenge */
 const CH_STEPS=[
  [`01 Classificeren`,`How critical is the process or service? How sensitive is the data? Output: a profile.`,`Amsterdam/DACC classificatietoets (beta), the two axes of the DACC matrix, or SVB's ATLAS.`,`Input only.`],
  [`02 SEAL-niveau`,`An indicative level comes from the DACC matrix: kritikaliteit K1–K4 × dataclassificatie D1–D4. ATLAS links profiles A/B/C indicatively to SEAL-2/3/4. Legal minimums stay the floor; deviating is allowed with a reason.`,`DACC inkoopeisen-tool (matrix part).`,`Input only. An LLM may not decide this.`],
@@ -615,26 +485,6 @@ const NUMS=[
  [`8`,`sovereignty objectives, SOV-1…8, in the EU framework`],
  [`30`,`days for the award notice, at most`]
 ];
-const secChallenge=sec(`challenge`,`The challenge`,`Brief §0`,
- `<h3>The question</h3>`+P(`How do we give a procurement officer (inkoper) the requirements (eisen) that fit their tender? They should fit the required sovereignty level (SEAL) and what is actually being bought, with an explanation for every requirement that is left out.`)
- +P(`The challenge describes three steps. We build step 3; steps 1 and 2 are inputs.`)
- +tbl([`Step`,`What happens`,`Tools that already exist`,`Our job`],CH_STEPS)
- +`<h3>Hard boundaries from the challenge page</h3>`
- +ul([`An LLM that determines the SEAL level, the classification or the selection is out of scope. An LLM may help find and order requirements in sources, as long as every requirement keeps its source and every decision stays testable.`,
- `The DACC eisenbibliotheek is not shared with teams. The jury uses it as a checklist, so our output will be compared against it. Coverage of what a good inkoper would ask for matters.`,
- `Challenge owners: VNG Realisatie and DACC / AMS Institute. Gemeente Amsterdam's data-governance lead is present as the content expert for the classificatietoets.`])
- +`<h3>The persona on the challenge page</h3>`
- +P(`An ICT procurement adviser at a mid-sized municipality who is tendering a new zaaksysteem. The council wants digital autonomy to count, but policy gives her no requirements she can put in the bestek, so she copies parts of earlier tenders and hopes it is right. Her colleague manages 200+ applications and has no shared method for deciding which ones are truly critical.`)
- +`<blockquote class="it">"Ik wil niet weten wat autonomie is. Ik wil weten wat ik mag eisen."</blockquote>`
- +`<h3>What the team has decided so far (from our Q&A, 9 Dec)</h3>`
- +ul([`The SEAL level is set per whole solution (as in Hilversum's Eis 3), not per individual requirement. Note the nuance in the SEAL section: the EU framework itself sets a minimum per sovereignty objective, and "SEAL-4" as a single label means SEAL-4 on every objective.`,
- `The output must be a full Programma van Eisen plus proof: each requirement with how it is verified (conformity statement, certificate, document, audit, and when).`,
- `Fidelity comes first. The inkoper must be able to trust that each requirement is correct, sourced and legally sound.`])
- +`<h3>Repo rule from the challenge owners</h3>`
- +P(`Material that is only shared through Alkemio does not go into this repository, into prompts or into the pitch deck. That includes the DACC eisenbibliotheek (the jury's checklist), the SVB ATLAS concept documents, the demo tool and any cases handed out there. This brief only uses public sources and the publicly readable challenge page.`)
- +`<h3>Numbers in the brief</h3><div class="nums">${NUMS.map(n=>`<div class="it"><span class="big">${E(n[0])}</span><span class="c">${E(n[1])}</span></div>`).join('')}</div>`);
-
-/* timeline */
 const TLN=[
  [`Feb 2025 onward`,`US Executive Order 14203 sanctioned the ICC prosecutor, and later ICC judges. AP reported that Microsoft cut the prosecutor's ICC e-mail; Microsoft denied it had terminated services to the ICC (disputed). AP (12 Dec 2025) reported that sanctioned judges lost bank access, cards and Amazon/Google accounts.`,`The trigger in public debate: a foreign government can switch off services that Dutch institutions depend on.`],
  [`18 Mar 2025`,`Tweede Kamer adopted the Kathmann motion for a tender for a rijkscloud in fully Dutch hands.`,`Political mandate.`],
@@ -651,9 +501,6 @@ const TLN=[
  [`7 Dec 2026`,`BZK/DICTU/EZK launch the Soeverein-app (self-assessment per criterion).`,`Adjacent tool; organisations choose their own level.`],
  [`11 Dec 2026`,`VNG ALV votes on proposals: for IaaS/PaaS the required SEAL level "wordt bepaald aan de hand van de proces- en gegevensclassificatie". Binding only after a later ALV adopts it in the GIBIT. Classification model due as a concept in Q1 2027.`,`Two days from now. The official BIV→SEAL link for gemeenten is announced but not built yet.`,1]
 ];
-const secTime=sec(`timeline`,`Why this exists now`,`Brief §1`,`<div class="tl">${TLN.map(t=>`<div class="it${t[3]?' now':''}"><div class="dt">${E(t[0])}</div><div><p>${E(t[1])}</p><p class="g"><b>Why it matters for us:</b> ${E(t[2])}</p></div></div>`).join('')}</div>`);
-
-/* parties */
 const PARTIES=[
  [`Buyer side`,0,``,``,``],
  [`Aanbestedende dienst`,1,`Buyer. Contracting authority: Rijk, gemeente, provincie, waterschap, publiekrechtelijke instelling; Aw art. 1.1.`,`Tender documents, answers, award decision, contract, payment`,`Bids, then a delivered ICT service`],
@@ -671,10 +518,6 @@ const PARTIES=[
  [`Rechter (kort geding)`,1,`Binding court route; suspends contract signature during standstill (art. 2.131).`,`Judgment`,``],
  [`Standard-setters`,1,`VNG (GIBIT, GEMMA, model verwerkersovereenkomst, handreikingen), BZK/Rijk (ARBIT, ARVODI, BIO2, cloudbeleid), Forum Standaardisatie (open standards list), European Commission (SEAL framework).`,`Requirement and contract texts`,``]
 ];
-const secParties=sec(`parties`,`Who trades what`,`Brief §2`,
- `<div class="tree">${PARTIES.map(p=>`<div class="it node${p[1]===0?' h':''}" style="--d:${Math.max(0,p[1]-1)}">${p[1]===0?E(p[0]):`<b>${E(p[0])}</b>${p[2]?` ${E(p[2])}`:''}${p[3]?`<span class="meta">Gives: ${E(p[3])}</span>`:''}${p[4]?`<span class="meta">Gets: ${E(p[4])}</span>`:''}`}</div>`).join('')}</div>`);
-
-/* documents */
 const DB=[
  [`Aankondiging (eForms notice, e.g. EF16)`,`Official notice on TenderNed/TED: scope, procedure, deadlines, criteria`,`TN588272 - EF16 … (3 versions = original + 2 rectificaties)`],
  [`Aanbestedingsleidraad`,`The rulebook: procedure, planning, exclusion and suitability requirements, Programma van Eisen, award criteria, evaluation method`,`Aanbestedingsleidraad ESB versie 1.3.pdf`],
@@ -693,11 +536,6 @@ const MB=[
  [`References, subcontracting, holding statements`,`Proof of suitability`,`Bijlage 5, 6, 7`],
  [`After provisional award: bewijsstukken`,`ISO 27001 certificate, Gedragsverklaring Aanbesteden, tax statement, chamber of commerce extract`,`leidraad §3.8`]
 ];
-const docNode=(d)=>`<div class="it node" style="--d:1"><b>${E(d[0])}</b> ${E(d[1])}<span class="meta">Hilversum file: <span class="fn">${E(d[2])}</span></span></div>`;
-const secDocs=sec(`documents`,`The documents`,`Brief §4. Worked example: the Hilversum ESB tender in aanbestedingen/aanbesteding-hilversum-esb/`,
- `<div class="tree"><div class="it node h" style="--d:0">From buyer to market</div>${DB.map(docNode).join('')}<div class="it node h" style="--d:0">From market to buyer (the bid)</div>${MB.map(docNode).join('')}<div class="it node h" style="--d:0">After award</div><div class="it node" style="--d:1">Gunningsbeslissing → (standstill) → signed overeenkomst (incl. verification report) → award notice on TenderNed.</div></div>`);
-
-/* criteria */
 const CR=[
  [`Uitsluitingsgronden`,`The supplier`,`Mandatory (fraud, corruption, unpaid taxes…) or optional (bankruptcy, serious misconduct…) exclusion`,`2.86, 2.87`,`Hilversum §3.3, incl. EU Russia sanctions`],
  [`Geschiktheidseisen`,`The supplier's capability`,`Pass/fail. Must relate to and be proportionate to the contract (2.90 lid 8). Turnover max 3× contract value (2.90 lid 5)`,`2.90–2.97`,`ISO 27001 of vergelijkbaar (Hilversum §3.6.4)`],
@@ -713,15 +551,6 @@ const AS=[
  `Conformity with all eisen. "Een voorbehoud op een Eis wordt beschouwd als het niet voldoen aan de Eis".`,
  `Award criteria.`
 ];
-const secCrit=sec(`criteria`,`Criteria: what kinds of requirements exist`,`Brief §5`,
- tbl([`Type`,`About`,`Effect`,`Article`,`Example`],CR)
- +`<h3>How Hilversum assessed bids (leidraad §2.9.3)</h3><ol class="steps">${AS.map(a=>`<li class="it">${E(a)}</li>`).join('')}</ol>`
- +`<h3>The key design lever</h3>`
- +P(`The same sovereignty concern can be written as a knock-out eis or as a scored gunningscriterium.`)
- +`<div class="lever"><div class="it"><h4>Knock-out eis</h4><p>Strict, competition-limiting, must be proportionate. Any reservation = excluded.</p></div><div class="it"><h4>Scored gunningscriterium</h4><p>Softer, rewards better offers. Weights must be published. A minimum score threshold within the quality evaluation is also lawful (CJEU Montte, C-546/16).</p></div></div>`
- +P(`The Commission's own SEAL tender does both: a minimum SEAL per objective as knock-out, plus a weighted Sovereignty Score as award criterion.`));
-
-/* lock points */
 const LK=[
  [`Before publication`,`Nothing`,`Everything`,`Market consultation`,`Low`],
  [`Publication → submission deadline (open/restricted)`,`Essential conditions in principle (CJEU Borta C-298/15, para 70)`,`Tier 1 clarification / obvious errors → NvI. Tier 2 significant change → rectificatie + proportionate extension (2.73; Dir. 47(3)). Tier 3 change that alters the circle of potential bidders → withdraw and re-tender (Borta 74)`,`NvI, rectificatie, withdrawal`,`An NvI "cannot change … the meaning of the essential contractual conditions" (Commission v NL, C-368/10, para 55)`],
@@ -736,17 +565,6 @@ const RFT=[
  [``,`Pre-draft the contract routes: SEAL step-up options, change-of-control notification and re-assessment, termination and exit (GIBIT art. 29).`],
  [``,`Generate the motivations the law demands (Gids deviations, bundling/lots, why a sovereignty level is proportionate).`]
 ];
-const secLocks=sec(`locks`,`When is it final? The lock points`,`Brief §6`,
- P(`The premise "requirements are immutable from publication" is legally not quite right, but practically close. Deep-research result (full analysis: docs/research/immutability-legal-analysis.md).`)
- +`<div class="band"><div class="it"><b>Before publication</b>Nothing is fixed. Everything can change.</div><div class="it"><b>Publication → submission deadline</b>Essential conditions in principle fixed; changes only through the tiers below.</div><div class="it f"><b>After the submission deadline</b>Requirements, award criteria, weights and bids are fixed. Clarification only.</div><div class="it c"><b>After contract signature</b>Contract terms fixed. Changes only via art. 2.163a–g.</div></div>`
- +`<h3>Before the deadline: tiers 1–3</h3><div class="tiers">${TIERS.map((t,k)=>`<div class="it tier" style="--n:${k}">${E(t)}</div>`).join('')}</div>`
- +`<h3>Phase by phase</h3>`
- +tbl([`Phase`,`Fixed`,`Can change`,`Instrument`,`Risk`],LK,`wide`)
- +`<h3>Grossmann rule (CJEU C-230/02)</h3>`
- +P(`Bidders who don't complain about unclear or disproportionate requirements before the deadline usually lose the right to do so later (e.g. ECLI:NL:RBOBR:2025:5624). It does not protect the buyer against fundamental defects or conditions that only became understandable after award.`)
- +`<h3>What this means for the tool: "right first time"</h3>`+ol(RFT));
-
-/* guardrails */
 const GR=[
  [`Proportionaliteit`,`Only requirements "die in een redelijke verhouding staan tot het voorwerp van de opdracht"`,`Aw art. 1.10 lid 1`,`Scale requirements to scope and value; warn when a heavy requirement meets a small purchase`],
  [`Gids Proportionaliteit`,`Mandatory guideline (3rd revision, Jan 2022); chapters 3–4 contain binding voorschriften; deviations must be motivated in the tender documents ("pas toe of leg uit")`,`Aw 1.10 lid 3–4; PIANOo`,`Check generated geschiktheidseisen against the Gids; produce motivation text for deviations`],
@@ -758,9 +576,6 @@ const GR=[
  [`Accessibility`,`Technical specifications take accessibility into account`,`Aw 2.75 lid 4; Wet digitale overheid`,`WCAG 2.2 / EN 301 549 is a legal floor for public-facing software`],
  [`Open standards`,`Gemeenten, provincies, Rijk, waterschappen and uitvoeringsorganisaties must ask for the relevant standards on the Forum Standaardisatie list, or explain in the annual report`,`Forum Standaardisatie; Instructie Rijksdienst art. 3 (Rijk, ≥ €50k)`,`Select only the standards relevant to the scope (Hilversum asked an ESB for election and water standards; see Lessons)`]
 ];
-const secGuard=sec(`guardrails`,`Legal guardrails for writing requirements`,`Brief §7`,tbl([`Rule`,`Text (short)`,`Source`,`What the tool must do`],GR));
-
-/* SEAL */
 const BIO2C=[
  `5.19.01: security requirements in tenders, based on risk.`,
  `5.20.03: supplier proves compliance via independent audits.`,
@@ -809,33 +624,6 @@ const FROM=[
  [`Rijk NDS notitie (Jun 2026)`,`Exploratory note`,`SEAL per application, demand-side; government cloud targets SEAL4`],
  [`EU CADA proposal COM(2026) 502`,`Proposal, not law`,`Member States set "Union assurance levels" 1–4 (not SEAL) per public-sector activity, based on sensitivity and criticality`]
 ];
-const secSeal=sec(`seal`,`From classification to SEAL`,`Brief §8`,
- `<h3>BIV and BIO2 (security)</h3>`
- +ul([
- `BIV = Beschikbaarheid (availability), Integriteit (integrity), Vertrouwelijkheid (confidentiality). Classification is the proceseigenaar's choice, based on risk (BIO).`,
- `BIO 1.04 mapped BIV to three basisbeveiligingsniveaus: BBN1 (B/I/V laag), BBN2 (midden), BBN3 (V hoog, e.g. Departementaal Vertrouwelijk).`,
- `BIO2 v1.3 (Stcrt. 2026, 7416) replaced the BBNs with an explicit risk-based approach. Control 5.12.01: classify information "met een expliciete risicoafweging" using an adopted impact-classification method. Since 15 Aug 2026 BIO is mandatory through the Cyberbeveiligingswet for government entities in scope; otherwise it is binding self-regulation.`,
- `Rijk only: VIR-BI 2025 classifications (Departementaal Vertrouwelijk = TBB 4; Staatsgeheim Confidentieel/Geheim/Zeer Geheim = TBB 3/2/1). Public cloud is forbidden for staatsgeheim and TBB 1–3.`])
- +`<p class="it"><span class="un">(unverified)</span> exactly which gemeenten fall under the Cbw.</p>`
- +`<h3>BIO2 controls that become supplier requirements</h3>`+ul(BIO2C)
- +`<h3>The classification tools named in the challenge</h3>`
- +tbl([`Tool`,`Owner / status`,`Scales`,`Public?`],TOOLS)
- +`<blockquote class="it">"Het SEAL-niveau volgt niet automatisch uit de BIV-score; de toets gaat over de concrete dienst die wordt ingekocht."<cite>Classificatietoets, p. 8. In other words, the challenge owners' own content expert says SEAL depends on what is bought, not just on the data. That is exactly why step 3 must use scope.</cite></blockquote>`
- +`<h3>SEAL levels (EU Cloud Sovereignty Framework)</h3>`
- +P(`Source: Cloud Sovereignty Framework, Version 1.2.1, Oct. 2025, European Commission, DG Digital Services; plus Implementation guidance (listed 1 Jun 2026). Definitions are verbatim.`)
- +SEALS.map((s,k)=>`<div class="it rung"><span class="big">${k}</span><div><div class="lv" style="width:${(k+1)*20}%"></div><b>${E(s[0])}: ${E(s[1])}</b><q>${E(s[2])}</q></div></div>`).join('')
- +`<h3>Eight sovereignty objectives and award weights</h3>`
- +SOV.map(s=>`<div class="it sov"><span>${E(s[0])}</span><span class="trk" role="img" aria-label="${s[1]} percent"><span class="fil" style="width:${s[1]*5}%"></span></span><span class="w">${s[1]}%</span>${s[2]?`<span class="fac">${E(s[2])}</span>`:''}</div>`).join('')
- +`<p class="g" style="margin-top:8px">Bars are drawn to the 20% maximum; the eight weights add up to 100%. Each objective has contributing factors; the brief gives them for SOV-3 to SOV-6.</p>`
- +`<h3>How it is meant to be used: a minimum per objective</h3>`+ul(USE)
- +`<h3>Two caveats the team must keep in mind</h3>`
- +ol([[``,`SEAL measures sovereignty; BIV/BIO measures security. They are different axes. VNG puts it as "Compliance staat daarmee niet gelijk aan soevereiniteit". Our tool needs both: a security floor (BIO2, Cbw, AVG) plus sovereignty requirements.`],[``,`The framework was written for cloud services. Applying it to an ESB, a zaaksysteem or a hosting contract is an analogy the tool should make explicit.`]])
- +`<h3>So where does BIV → SEAL come from?</h3>`
- +P(`No adopted Dutch policy maps BIV to a SEAL level. What exists:`)
- +tbl([`Source`,`Status`,`What it says`],FROM)
- +P(`For us this is fine: SEAL is an input (step 2 is out of scope). The tool should record where the level came from (DACC matrix, ATLAS profile, own risk assessment) as part of the audit trail.`));
-
-/* public requirement sources */
 const RS=[
  [`EU Cloud Sovereignty Framework v1.2.1 + implementation guidance`,`European Commission`,`PDF`,`SEAL definitions, 8 SOV objectives, contributing factors per objective; the backbone for sovereignty requirements`],
  [`VNG Handreiking Eisen aan gemeentelijke Cloudvoorzieningen (Jul 2026)`,`VNG, draft after market consultation`,`PDF (+ a spreadsheet "PvE en EMVI gemeentelijke cloud" referenced)`,`59 requirements with ID, eis/wens, scope (generic / SaaS / PaaS-IaaS), risk, borging, bewijs, and what to deliver with the bid, mapped to BBN1–3, plus EMVI guidance. A ready-made data model`],
@@ -854,13 +642,6 @@ const RS=[
  [`RVICTO-MDA 2026 (Rijk, TenderNed 414368)`,`Rijk framework agreement`,`Tender document`,`Example of SEAL used as a wish under the sub-criterion "Risico's/Kansen", not as a knock-out`]
 ];
 const VNGH=[`ID`,`Eis/Wens`,`Toepassingsgebied`,`Risico`,`PvE-bepaling`,`Toelichting`,`Borging`,`Bewijs`,`Aan te leveren bij aanbesteding`];
-const secReq=sec(`reqsources`,`Public requirement sources`,`Brief §9. Our building blocks`,
- tbl([`Source`,`Maintainer / status`,`Format`,`Why useful`],RS)
- +`<h3>A sample row from the VNG cloud requirements table</h3>`
- +P(`The VNG cloud requirements table has exactly the columns a "PvE + proof" output needs:`)
- +tbl(VNGH,[[`G11`,`Eis`,`Algemeen`,`R3 non-EU jurisdiction`,`EU/EER-jurisdictie of gelijkwaardig beschermingsniveau`,`Data en dienstverlening vallen onder Europese wetgeving of gelijkwaardige bescherming`,`Contractueel`,`Contract`,`Juridische structuur`]],`wide`));
-
-/* lessons */
 const LS=[
  [`Hilversum ESB: Eis 3 "SEAL-4 conform het Cloud Sovereignty Framework" is a single line with no method, objectives or proof. In NvI 1 (q28) a bidder asked whether all hardware must be European and whether a roadmap was allowed. The answer was informal ("Als de hardware voor Europese fabrikanten in Europa wordt geproduceerd valt dat onder Seal-4") and the roadmap question went unanswered.`,`Requirements need a method, a per-objective breakdown and a stated proof.`],
  [`Hilversum ESB: Eis 36–49 paste the Forum Standaardisatie list, including Aquo (water management) and EML_NL (elections) for an integration bus. In NvI 2 (q54) the municipality explained the standards were included "omdat wel verwacht wordt van Opdrachtnemer dat die die standaarden kent".`,`The eis type didn't match the intent (knowledge expectation, not knock-out). Scope-based selection fixes this.`],
@@ -871,10 +652,6 @@ const LS=[
  [`Gemeente Amsterdam, HenT hosting (2025–2026, restricted, €153m estimate, won by KPN): no adopted sovereignty policy at the time, so no hard sovereignty requirements, only wishes and room in scope (repatriation from hyperscalers, sovereign on-premise hosting). Quality 60% / sustainability 10% / price 30%.`,`Without a policy anchor, buyers fall back to wishes.`],
  [`Rijk RVICTO-MDA (2026): sovereignty demands are allowed per call-off for national-security or business-critical systems, scored under "Risico's/Kansen" with a reference to SEAL-0…4.`,`A scored route is used in practice.`]
 ];
-const secLess=sec(`lessons`,`Lessons from the example tenders`,`Brief §10`,
- `<div class="pair"><span class="h">What happened</span><span class="h">Lesson</span></div>`+LS.map(l=>`<div class="it pair"><div>${E(l[0])}</div><div><b>→ ${E(l[1])}</b></div></div>`).join(''));
-
-/* fidelity + design */
 const FID=[
  [`Provenance:`,`every requirement text comes verbatim from a named public source (document, version, article/ID, URL, retrieval date). Nothing is invented.`],
  [`Deterministic selection:`,`the same inputs always give the same output. Rules are explicit and inspectable, not decided by a model.`],
@@ -889,15 +666,6 @@ const FLOW=[
  [`Engine`,`Transparent rules (a decision table) produce included, excluded with reason, and needs human decision. An LLM may only help search sources and suggest candidates for the catalogue, always with a citation, never deciding.`],
  [`Output`,`PvE text ready to paste, a per-requirement conformiteitenlijst, a proof list, an exclusion report, proportionality notes and motivation snippets, and contract clauses (exit, change of control, SEAL step-up options). Export to Word/Excel plus JSON.`]
 ];
-const secFid=sec(`fidelity`,`Fidelity and design implications`,`Brief §11 and §12. Current thinking, not decided`,
- `<h3>The problem restated</h3><blockquote class="it">An inkoper knows what they are buying (scope) and how sovereign it must be (SEAL level, from step 2). They need a complete, proportionate, legally sound and verifiable set of requirements that they can paste into the tender, and they need to be able to explain every inclusion and every exclusion.</blockquote>`
- +`<h3>What "fidelity" means here</h3>`+ol(FID)
- +`<h3>Design implications</h3><div class="flow">${FLOW.map(f=>`<div class="it"><b>${E(f[0])}</b>${E(f[1])}</div>`).join('')}</div>`
- +`<h3>Demo cases (the challenge asks for several)</h3>`
- +ul([`A zaaksysteem as SaaS for a mid-sized gemeente (the persona's case).`,`A small module on a heavy level (the "you don't need the whole list" case).`,`An ESB (Hilversum).`,`A hosting contract (Amsterdam).`])
- +`<h3>Quality check</h3>`+P(`Run our output against the requirements in the example tenders and the public VNG catalogue. The jury compares against the DACC library, so measure coverage.`));
-
-/* questions */
 const QS=[
  `May we cite the K1–K4 and D1–D4 definitions and the matrix cells publicly (pitch, repo)? What is their status?`,
  `How does the classificatietoets output (Kritiek/Kern/Ondersteunend; B/I 1–5; V three levels) translate into K and D?`,
@@ -910,9 +678,6 @@ const QS=[
  `Should sovereignty appear as knock-out eisen, award criteria, or both, and is a per-objective minimum vector acceptable to inkopers?`,
  `What export format do inkopers actually paste into (Word, Excel, TenderNed, Negometrix/Mercell)?`
 ];
-const secQ=sec(`questions`,`Open questions for the challenge owners`,`Brief §13`,ol(QS.map(q=>[``,q])));
-
-/* glossary */
 const GL=[
  [`Aanbesteding`,`Public tender`],[`Aanbestedende dienst`,`Contracting authority`],[`Aanbestedingsleidraad`,`Tender guidelines (the rulebook document)`],[`Aanbestedingswet 2012 (Aw)`,`Dutch Public Procurement Act`],
  [`ARBIT / ARVODI / GIBIT`,`Standard purchase terms: Rijk IT / Rijk services / gemeenten IT`],[`BBN`,`Basisbeveiligingsniveau (BIO 1.x security level 1–3; dropped in BIO2)`],[`BIO / BIO2`,`Baseline Informatiebeveiliging Overheid (government security baseline)`],[`BIV`,`Beschikbaarheid, Integriteit, Vertrouwelijkheid (availability, integrity, confidentiality)`],
@@ -922,9 +687,6 @@ const GL=[
  [`SEAL`,`Sovereignty Effective(ness) Assurance Level, 0–4 (EU Cloud Sovereignty Framework)`],[`SOV-1…8`,`The eight sovereignty objectives in that framework`],[`Standstill / Alcatel-termijn`,`20-day waiting period between award decision and contract`],[`TBB`,`Te Beschermen Belangen (Rijk classification levels)`],
  [`TenderNed`,`The government e-procurement platform`],[`UEA`,`Uniform Europees Aanbestedingsdocument (ESPD)`],[`Uitvoeringsvoorwaarde`,`Contract performance condition`],[`VNG`,`Vereniging van Nederlandse Gemeenten`]
 ];
-const secGl=sec(`glossary`,`Glossary`,`Brief §14`,`<div class="gl">${GL.map(g=>`<div class="it"><b>${E(g[0])}</b><span>${E(g[1])}</span></div>`).join('')}</div>`);
-
-/* sources */
 const SRC=[
  [`Challenge`,[
   [`Inkooptafel challenge page`,`https://alkem.io/onegov-hackathon/challenges/inkooptafel`],
@@ -976,61 +738,310 @@ const SRC=[
   [`ICC judges and banks (AP via US News, 12 Dec 2025)`,`https://www.usnews.com/news/world/articles/2025-12-12/cut-off-by-their-banks-and-even-iced-out-by-alexa-sanctioned-icc-staffers-remain-resolute`],
   [`Solvinity takeover ban upheld (security.nl, Oct 2026)`,`https://www.security.nl/posting/957588`]]]
 ];
-const secSrc=sec(`sources`,`Sources`,`Brief §15`,SRC.map(g=>`<h3>${E(g[0])}</h3><ul class="srcg">${g[1].map(l=>`<li class="it"><a href="${E(l[1])}">${E(l[0])}</a></li>`).join('')}</ul>`).join(''));
 
-/* ---------- assemble ---------- */
-const NAV=[[`route`,`Route map`],[`challenge`,`Challenge`],[`timeline`,`Why now`],[`parties`,`Parties`],[`documents`,`Documents`],[`criteria`,`Criteria`],[`locks`,`Lock points`],[`guardrails`,`Guardrails`],[`seal`,`SEAL`],[`reqsources`,`Public sources`],[`lessons`,`Lessons`],[`fidelity`,`Fidelity`],[`questions`,`Questions`],[`glossary`,`Glossary`],[`sources`,`Links`]];
-document.getElementById('secnav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${E(n[1])}</a>`).join('');
-const main=document.getElementById('sections');
-main.innerHTML=[secChallenge,secTime,secParties,secDocs,secCrit,secLocks,secGuard,secSeal,secReq,secLess,secFid,secQ,secGl,secSrc].join('');
-
-/* ---------- search ---------- */
-const qEl=document.getElementById('q'),cnt=document.getElementById('cnt');
-function clearMarks(){
- main.querySelectorAll('mark.hl').forEach(m=>{const p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize()});
-}
-function markIn(el,q){
- const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];
- while(w.nextNode())nodes.push(w.currentNode);
- nodes.forEach(n=>{
-  const t=n.nodeValue,lo=t.toLowerCase();let i=lo.indexOf(q);
-  if(i<0)return;
-  const f=document.createDocumentFragment();let last=0;
-  while(i>=0){
-   f.appendChild(document.createTextNode(t.slice(last,i)));
-   const m=document.createElement('mark');m.className='hl';m.textContent=t.slice(i,i+q.length);f.appendChild(m);
-   last=i+q.length;i=lo.indexOf(q,last);
-  }
-  f.appendChild(document.createTextNode(t.slice(last)));
-  n.parentNode.replaceChild(f,n);
+/* ---------- helpers ---------- */
+const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const svg=p=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const IC={
+ lock:svg(`<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>`),
+ arrow:svg(`<path d="M5 12h14M13 6l6 6-6 6"/>`),
+ doc:svg(`<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>`),
+ clock:svg(`<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`)
+};
+const chip=(t,c)=>`<span class="chip ${c||''}">${E(t)}</span>`;
+const lis=a=>`<ul>${a.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`;
+const val=a=>a.length>1?lis(a):`<p>${E(a[0])}</p>`;
+const kv=rows=>`<dl class="kv">${rows.map(r=>`<div><dt>${E(r[0])}</dt><dd>${val(r[1])}</dd></div>`).join('')}</dl>`;
+const tabsHTML=(id,items,act)=>`<div class="ctabs" role="tablist" aria-label="${E(id)}">${items.map(([k,l])=>`<button type="button" role="tab" id="${id}-${k}" aria-selected="${k===act}" tabindex="${k===act?0:-1}" data-k="${k}">${E(l)}</button>`).join('')}</div>`;
+function bindTabs(root,sel,cb){
+ root.addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b&&root.contains(b))cb(b.dataset.k)});
+ root.addEventListener('keydown',e=>{
+  const b=e.target.closest('[role=tab]');if(!b)return;
+  const all=$$('[role=tab]',b.parentNode),i=all.indexOf(b);let n=-1;
+  if(e.key==='ArrowRight')n=(i+1)%all.length;else if(e.key==='ArrowLeft')n=(i-1+all.length)%all.length;else if(e.key==='Home')n=0;else if(e.key==='End')n=all.length-1;
+  if(n<0)return;e.preventDefault();cb(all[n].dataset.k);const nb=$$('[role=tab]',root)[n];if(nb)nb.focus();
  });
 }
-function runSearch(){
- const q=qEl.value.trim().toLowerCase();
- clearMarks();
- query=q;
- let items=0,sts=0;
- main.querySelectorAll('.sec').forEach(s=>{
-  let vis=0;
-  s.querySelectorAll('.it').forEach(el=>{
-   const hit=!q||el.textContent.toLowerCase().includes(q);
-   el.hidden=!hit;
-   if(hit){vis++;if(q)markIn(el,q)}
+const tbl=(h,rows,cls)=>`<div class="tw"><table class="st ${cls||''}"><thead><tr>${h.map(x=>`<th scope="col">${E(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="it">${r.map((x,i)=>`<td data-l="${E(h[i])}"${i===0&&cls==='idc'?' class="id"':''}>${E(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const P=t=>`<p class="it">${E(t)}</p>`;
+const LST=a=>`<ul class="lst">${a.map(x=>`<li class="it">${E(x)}</li>`).join('')}</ul>`;
+const OL=a=>`<ol class="ol2">${a.map(x=>`<li class="it">${E(x)}</li>`).join('')}</ol>`;
+const reduce=window.matchMedia('(prefers-reduced-motion:reduce)');
+const mobile=window.matchMedia('(max-width:719px)');
+
+/* ---------- view 1: procurement flow ---------- */
+const LV=[{n:`Full`,v:100},{n:`Limited`,v:60},{n:`Frozen`,v:5},{n:`Closed list`,v:17}];
+const PH=[
+ {n:`Prepare`,st:[0,1,2],lv:0,doc:`Profile and indicative SEAL level`,tm:`No time limit in the brief`},
+ {n:`Publish`,st:[3,4],lv:1,doc:`Aankondiging, leidraad, PvE`,tm:`Prior notice can shorten deadlines to 29 days (not below 22)`},
+ {n:`Questions`,st:[5,6],lv:1,doc:`Nota van Inlichtingen`,tm:`NvI answers ≥10 days before the deadline`},
+ {n:`Submit`,st:[7],lv:2,doc:`UEA, conformiteitenlijst, tarieven`,tm:`≥45 days to bid (open); restricted 30 + 40 days`,lock:`Submission deadline`},
+ {n:`Assess`,st:[8],lv:2,doc:`Bids received: UEA, conformiteitenlijst`,tm:`No time limit in the brief`},
+ {n:`Award`,st:[9,10,11],lv:2,doc:`Gunningsbeslissing, bewijsstukken`,tm:`Standstill ≥20 calendar days`},
+ {n:`Contract`,st:[12,13,14],lv:3,doc:`Overeenkomst, award notice`,tm:`Award notice ≤30 days`,lock:`Contract signature`}
+];
+const NODEX=[
+ {badge:`Input`,line:`How critical is the process or service? How sensitive is the data? Output: a profile.`},
+ {badge:`Input, no LLM decision`,line:`An indicative level comes from the DACC matrix: kritikaliteit K1–K4 × dataclassificatie D1–D4.`},
+ {badge:`Our tool`,line:`Requirements that fit the SEAL level and the scope of the purchase, with a reason for each requirement that is dropped.`,ours:1}
+];
+let selP=0,tabP='ov';
+function perStation(S,get,none){
+ const bl=S.map(s=>[s,get(s)]).filter(b=>b[1].length);
+ if(!bl.length)return `<p class="muted">${E(none)}</p>`;
+ return bl.map(([s,a])=>`${S.length>1?`<h4 class="sh4">${E(s.n)}</h4>`:''}${lis(a)}`).join('');
+}
+function phaseBody(p,k){
+ const S=p.st.map(i=>ST[i]);
+ if(k==='ov'){
+  const our=S.map(s=>(s.x||[]).filter(r=>r[0]===`Our tool's line`)).flat();
+  return `<ul class="mini">${S.map(s=>`<li><b>${E(s.n)}</b>${s.sub?` ${chip(s.sub)}`:''}<p>${E(s.what.join(' '))}</p></li>`).join('')}</ul>`+our.map(r=>`<div class="note"><b>${E(r[0])}.</b> ${E(r[1].join(' '))}</div>`).join('');
+ }
+ if(k==='who')return perStation(S,s=>s.who,`Not specified in the brief.`);
+ if(k==='docs')return perStation(S,s=>s.docs.filter(d=>d!==NODOC),`Not specified in the brief.`);
+ if(k==='hil')return perStation(S,s=>s.hil.filter(d=>d!==NOHIL),NOHIL.replace(`for this station`,`for this phase`));
+ return S.map(s=>`${S.length>1?`<h4 class="sh4">${E(s.n)}</h4>`:''}${kv([[`Article or rule`,s.rule],[`Fixed`,s.fx],[`Can still change`,s.ch],...(s.x||[]).filter(r=>r[0]!==`Our tool's line`)])}`).join('');
+}
+function renderPhase(){
+ const p=PH[selP],card=$('#pcard');
+ card.innerHTML=`<div class="ph"><span class="badge">${selP+1}</span><h3>${E(p.n)}</h3>${chip(`Room to change: ${LV[p.lv].n}`,'acc')}${chip(`${p.st.length} station${p.st.length>1?'s':''}`)}</div>`
+  +tabsHTML('pt',[[`ov`,`Overview`],[`who`,`Who acts`],[`docs`,`Documents`],[`rules`,`Rules`],[`hil`,`Hilversum example`]],tabP)
+  +`<div role="tabpanel" aria-labelledby="pt-${tabP}">${phaseBody(p,tabP)}</div>`;
+}
+function selectPhase(i,focus){
+ selP=i;
+ $$('#v-flow .col').forEach((c,j)=>{c.setAttribute('aria-checked',j===i);c.tabIndex=j===i?0:-1});
+ renderPhase();
+ if(focus){const c=$$('#v-flow .col')[i];if(c)c.focus()}
+}
+function viewFlow(){
+ const nodes=TL.map((t,i)=>{
+  const x=NODEX[i],det=t.rows.filter(r=>r[0]!==`Route`);
+  return `<div class="node${x.ours?' ours':''}"><div class="nh"><b>${E(t.n)}</b>${chip(x.badge,x.ours?'acc':'')}</div><p>${E(x.line)}</p><details class="more"><summary>Details</summary><div class="body">${det.map(r=>`<p><b>${E(r[0])}:</b> ${E(r[1].join(' '))}</p>`).join('')}</div></details></div>`;
+ }).join(`<div class="ar" aria-hidden="true">${IC.arrow}</div>`);
+ const cols=PH.map((p,i)=>{
+  const l=LV[p.lv];
+  return `<div class="col" role="radio" aria-checked="${i===0}" tabindex="${i===0?0:-1}" data-i="${i}" aria-label="${E(`${i+1}. ${p.n}. Room to change requirements: ${l.n}. ${p.doc}. ${p.tm}`)}">`
+   +(p.lock?`<span class="lock" title="${E(p.lock)}" aria-hidden="true">${IC.lock}<span class="lt">${E(p.lock)}</span></span>`:'')
+   +`<span class="lvl">${E(l.n)}</span><div class="bw"><div class="bar"><i class="seg solid" style="--h:${l.v}%"></i></div></div>`
+   +`<div class="lh"><span class="badge">${i+1}</span><span>${E(p.n)}</span></div>`
+   +`<div class="ld"><p>${IC.doc}<span>${E(p.doc)}</span></p><p>${IC.clock}<span>${E(p.tm)}</span></p></div></div>`;
+ }).join('');
+ const axis=LV.map((l,i)=>`<span style="${i===0?'top:0':`bottom:${l.v}%`}">${E(l.n)}</span>`).join('');
+ $('#v-flow').innerHTML=`<div class="vh"><h2>Procurement flow</h2><p>The order a European tender follows. The challenge describes three steps: we build step 3, steps 1 and 2 are inputs. Pick a phase to see its details.</p></div>
+<div class="stack">
+<div><div class="nodes">${nodes}</div><div class="dropw" id="dropw"><svg id="dropsvg" aria-hidden="true"></svg></div></div>
+<div class="card chart"><div class="cap"><span>Bar = room to change requirements (qualitative)</span><span>Limited: NvI clarification, or rectificatie with extension · Frozen: only withdraw and re-tender · Closed list: only art. 2.163a–g, so pre-drafted clauses are the only room left</span></div>
+<div class="plot" role="radiogroup" aria-label="Procurement phases"><div class="axis" aria-hidden="true">${axis}</div>${cols}</div>
+<div class="keys"><span><i class="sw s"></i>Room left to change</span><span><i class="sw"></i>Already fixed</span><span>${IC.lock}Lock: submission deadline (after Questions), contract signature (after Award)</span></div></div>
+<div class="card pc" id="pcard"></div></div>`;
+ renderPhase();
+ const plot=$('#v-flow .plot');
+ plot.addEventListener('click',e=>{const c=e.target.closest('.col');if(!c)return;selectPhase(+c.dataset.i);if(mobile.matches)$('#pcard').scrollIntoView({block:'nearest'})});
+ plot.addEventListener('keydown',e=>{
+  const c=e.target.closest('.col');if(!c)return;
+  const i=+c.dataset.i,n=PH.length;let t=-1;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')t=Math.min(n-1,i+1);
+  else if(e.key==='ArrowLeft'||e.key==='ArrowUp')t=Math.max(0,i-1);
+  else if(e.key==='Home')t=0;else if(e.key==='End')t=n-1;
+  else if(e.key==='Enter'||e.key===' ')t=i;
+  if(t<0)return;e.preventDefault();selectPhase(t,true);
+ });
+ const pc=$('#pcard');
+ bindTabs(pc,'pt',k=>{tabP=k;renderPhase();const b=$(`#pt-${k}`);if(b)b.focus()});
+}
+function drawDrop(){
+ const v=$('#v-flow'),w=$('#dropw'),s=$('#dropsvg');
+ if(!v||v.hidden||!w||!s)return;
+ const n3=$('.node.ours',v),c1=$('.col',v);if(!n3||!c1)return;
+ const r=w.getBoundingClientRect(),a=n3.getBoundingClientRect(),b=c1.getBoundingClientRect(),H=r.height,W=r.width;
+ let x1=a.left+a.width/2-r.left,x2=b.left+b.width/2-r.left;
+ if(mobile.matches)x1=x2=28;
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const path=x1===x2?`M${x1} 0V${H-8}`:`M${x1} 0V26H${x2}V${H-8}`;
+ const lx=x1===x2?x1+14:(x1+x2)/2,ly=x1===x2?H/2+4:18;
+ s.innerHTML=`<path class="ln" d="${path}"/><path class="hd2" d="M${x2-6} ${H-9}L${x2+6} ${H-9}L${x2} ${H-1}Z"/><text x="${lx}" y="${ly}" text-anchor="${x1===x2?'start':'middle'}">before publication</text>`;
+}
+const dropObserver=new ResizeObserver(()=>drawDrop());
+
+/* ---------- view 2: requirement funnel ---------- */
+const BBN=[`BBN1`,`BBN2`,`BBN3`],SCOPES=[`SaaS`,`PaaS/IaaS`];
+const fs={scope:`SaaS`,lvl:`BBN2`,tab:`ko`};
+function compute(scope,lvl){
+ const R=VNG.requirements,L=VNG.levels[lvl];
+ const req=new Set([...L.required.all,...L.required[scope]]),des=new Set([...L.desired.all,...L.desired[scope]]);
+ const inS=r=>r.scope===`Algemeen`||r.scope===scope;
+ const ko=R.filter(r=>inS(r)&&req.has(r.id)),wens=R.filter(r=>inS(r)&&!req.has(r.id)&&des.has(r.id));
+ const left=R.filter(r=>!ko.includes(r)&&!wens.includes(r)).map(r=>({...r,why:inS(r)?`In scope for ${scope}, but neither required nor desired at ${lvl} (§4.3 table).`:`Only for ${r.scope}; not in scope for ${scope}.`}));
+ const inScope=R.filter(inS).length;
+ return {total:R.length,inScope,applies:ko.length+wens.length,ko,wens,left,outScope:R.length-inScope};
+}
+const pct=(n,t)=>Math.round(n/t*100);
+const segc=(g,b,h)=>{g.style.setProperty('--b',b+'%');g.style.setProperty('--h',h+'%')};
+function viewFunnel(){
+ const fcs=[`Catalogue`,`In scope`,`Applies at level`,`Knock-out eisen`];
+ const cols=fcs.map((n,i)=>`<div class="fc" data-s="${i}"><span class="val"></span><div class="bw"><div class="bar"><i class="seg solid"></i>${i===3?`<i class="seg wens"><span class="sl">→ wensen (scored)</span></i>`:''}</div></div><div class="lh"><span class="badge">${i+1}</span><span>${E(n)}</span></div><div class="ld f"></div></div>`).join('');
+ const axis=[100,75,50,25,0].map((t,i)=>`<span style="${i===0?'top:0':i===4?'bottom:0;transform:none':`bottom:${t}%`}">${t}%</span>`).join('');
+ $('#v-funnel').innerHTML=`<div class="vh"><h2>Requirement funnel</h2><p>How a requirement set narrows from a public catalogue to the knock-out eisen of one tender.</p><p class="note" style="max-width:80ch">Real worked example from VNG's draft cloud catalogue (59 requirements). It uses BBN security levels; the challenge's tool does the same with a SEAL level + scope + public sources.</p></div>
+<div class="stack">
+<div class="card"><div class="ctl"><div><span class="lb" id="lb-scope">Scope</span><div class="seg-c" role="group" aria-labelledby="lb-scope" id="c-scope">${SCOPES.map(s=>`<button type="button" data-v="${E(s)}">${E(s)}</button>`).join('')}</div></div><div><span class="lb" id="lb-lvl">Level</span><div class="seg-c" role="group" aria-labelledby="lb-lvl" id="c-lvl">${BBN.map(s=>`<button type="button" data-v="${s}">${s}</button>`).join('')}</div></div><p class="muted" style="font-size:13px;max-width:44ch">BBN1 B/I/V laag · BBN2 midden · BBN3 V hoog (BIO 1.04). SaaS vs PaaS/IaaS picks the scope-specific requirements.</p></div></div>
+<div class="card"><div class="stats" id="stats"></div></div>
+<div class="card"><div class="cap muted" style="font-size:13px;margin-bottom:16px">Bars on a 0–100% axis, 100% = ${VNG.requirements.length} requirements</div>
+<div class="fplot"><div class="fax" aria-hidden="true">${axis}</div>${cols}</div>
+<div class="keys"><span><i class="sw s"></i>Remaining</span><span><i class="sw"></i>Dropped</span><span><i class="sw w"></i>→ wensen (scored)</span></div></div>
+<div class="card"><div class="ch">Requirements behind the funnel</div><div id="ftabs"></div><div id="flist"></div></div>
+<div class="card"><div class="ch">Source</div><p><a href="${E(VNG.source.url)}">${E(VNG.source.title)}</a></p><p style="margin-top:8px">${chip(`Status: ${VNG.source.status}`,'warn')} ${chip(`Retrieved ${VNG.source.retrieved}`)}</p><p class="muted" style="margin-top:12px">${E(VNG.source.note)}</p><p class="muted" style="margin-top:8px">The funnel uses the §4.3 BBN table, which itself separates "vereiste maatregelen, die als knock-out moeten worden meegenomen in een aanbesteding, en wenselijke maatregelen"; §4.5 and the EMVI annex turn the wenselijke ones into award criteria. It is a draft, not adopted policy. Under each ID, "annex" shows the annex's own Eis/Wens column; where the two disagree (G18, G19, S07, P08 are "Wens" in the annex but required at BBN2 and BBN3 in §4.3), the funnel follows §4.3.</p></div></div>`;
+ const setBtns=()=>{$$('#c-scope button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===fs.scope));$$('#c-lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===fs.lvl))};
+ $('#c-scope').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fs.scope=b.dataset.v;updateFunnel()}});
+ $('#c-lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fs.lvl=b.dataset.v;updateFunnel()}});
+ bindTabs($('#ftabs'),'ft',k=>{fs.tab=k;updateFunnel(true);const b=$(`#ft-${k}`);if(b)b.focus()});
+ viewFunnel.setBtns=setBtns;
+ updateFunnel();
+}
+function updateFunnel(tabOnly){
+ const c=compute(fs.scope,fs.lvl),T=c.total,pc=n=>pct(n,T);
+ viewFunnel.setBtns();
+ if(!tabOnly){
+  $('#stats').innerHTML=[[`Knock-out eisen`,c.ko.length,'a'],[`Wensen (scored)`,c.wens.length,''],[`Not applicable`,T-c.ko.length-c.wens.length,''],[`of the catalogue becomes knock-out`,pc(c.ko.length)+'%','']].map((s,i)=>`<div class="stat"><div class="k">${i===3?'':E(s[0])}</div><div class="n ${s[2]}">${E(s[1])}</div>${i===3?`<div class="t">${E(s[0])}</div>`:''}</div>`).join('');
+  const f=$$('#v-funnel .fc'),vals=[T,c.inScope,c.applies,c.ko.length];
+  f.forEach((el,i)=>{
+   const n=vals[i];
+   $('.val',el).innerHTML=`${pc(n)}%<small>${n}</small>`;
+   segc($('.seg.solid',el),0,n/T*100);
   });
-  s.hidden=!!q&&vis===0;
-  if(q)items+=vis;
- });
- ALL.forEach(a=>{if(q&&a.blob.includes(q))sts++});
- applyState();
- cnt.textContent=q?`${sts} station${sts===1?'':'s'}, ${items} item${items===1?'':'s'}`:'';
+  const w=$('#v-funnel .seg.wens');segc(w,c.ko.length/T*100,c.wens.length/T*100);
+  const ln=(a,b,d)=>`<p>${E(a)}</p><p>${E(b)}</p><p class="d">${E(d)}</p>`;
+  const L=[
+   ln(`→ ${T} requirements (100%)`,`↘ 0 dropped`,`Start: the whole catalogue.`),
+   ln(`→ ${c.inScope} requirements (${pc(c.inScope)}%)`,`↘ ${c.outScope} dropped`,`Requirements only for the other scope.`),
+   ln(`→ ${c.applies} requirements (${pc(c.applies)}%)`,`↘ ${c.inScope-c.applies} dropped`,`In scope, but neither required nor desired at ${fs.lvl}.`),
+   ln(`→ ${c.ko.length} requirements (${pc(c.ko.length)}%)`,`↘ 0 dropped`,`The other ${c.wens.length} are not dropped: they become wensen, the scored award criteria.`)
+  ];
+  $$('#v-funnel .fc .ld').forEach((el,i)=>{el.innerHTML=L[i]});
+ }
+ const tabs=[[`ko`,`Knock-out eisen (${c.ko.length})`],[`wens`,`Wensen (${c.wens.length})`],[`left`,`Left out (${c.left.length})`]];
+ $('#ftabs').innerHTML=tabsHTML('ft',tabs,fs.tab);
+ const rows=fs.tab===`ko`?c.ko:fs.tab===`wens`?c.wens:c.left,left=fs.tab===`left`;
+ const head=[`ID`,`Requirement`,`Risk`,`Proof`].concat(left?[`Reason`]:[]);
+ $('#flist').innerHTML=rows.length?`<div class="tw"><table class="st"><thead><tr>${head.map(h=>`<th scope="col">${E(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td class="id" data-l="ID">${E(r.id)}<span class="rk">annex: ${E(r.type)}</span></td><td data-l="Requirement"><details><summary>${E(r.name)}</summary><p>${E(r.explanation)}</p></details></td><td data-l="Risk">${chip(r.risk)}<span class="rk">${E(VNG.risks[r.risk])}</span></td><td data-l="Proof">${E(r.proof)}</td>${left?`<td data-l="Reason">${E(r.why)}</td>`:''}</tr>`).join('')}</tbody></table></div>`:`<p class="empty">None at ${E(fs.lvl)} for ${E(fs.scope)}.</p>`;
+ if(left)$('#flist').insertAdjacentHTML('afterbegin',`<p class="muted" style="margin-bottom:12px">Every requirement that is dropped says why.</p>`);
 }
-qEl.addEventListener('input',runSearch);
+
+/* ---------- view 3: SEAL & classification ---------- */
+const fromChip=s=>/^Adopted/.test(s)?'ok':/^Proposal/.test(s)?'acc':/^Draft/.test(s)?'warn':/not public/i.test(s)?'bad':'';
+function viewSeal(){
+ const BIVN=[
+  `BIV = Beschikbaarheid (availability), Integriteit (integrity), Vertrouwelijkheid (confidentiality). Classification is the proceseigenaar's choice, based on risk (BIO).`,
+  `BIO 1.04 mapped BIV to three basisbeveiligingsniveaus: BBN1 (B/I/V laag), BBN2 (midden), BBN3 (V hoog, e.g. Departementaal Vertrouwelijk).`,
+  `BIO2 v1.3 (Stcrt. 2026, 7416) replaced the BBNs with an explicit risk-based approach. Control 5.12.01: classify information "met een expliciete risicoafweging" using an adopted impact-classification method. Since 15 Aug 2026 BIO is mandatory through the Cyberbeveiligingswet for government entities in scope; otherwise it is binding self-regulation.`,
+  `Rijk only: VIR-BI 2025 classifications (Departementaal Vertrouwelijk = TBB 4; Staatsgeheim Confidentieel/Geheim/Zeer Geheim = TBB 3/2/1). Public cloud is forbidden for staatsgeheim and TBB 1–3.`
+ ];
+ const tools=TOOLS.map(t=>{const pub=/^Yes/.test(t[3]);return `<div class="tc"><div class="th"><b>${E(t[0])}</b>${chip(`Public: ${pub?'yes':'no'}`,pub?'ok':'bad')}</div><p>${E(t[1])}</p><details class="more"><summary>Scales and public status</summary><div class="body"><p><b>Scales:</b> ${E(t[2])}</p><p style="margin-top:8px"><b>Public?</b> ${E(t[3])}</p></div></details></div>`}).join('');
+ $('#v-seal').innerHTML=`<div class="vh"><h2>SEAL &amp; classification</h2><p>From classification to a sovereignty level. SEAL is an input to our tool: step 2 is out of scope.</p></div>
+<div class="grid2">
+<div class="card"><div class="ch">SEAL-0…4</div><p class="cs">Cloud Sovereignty Framework, Version 1.2.1, Oct. 2025, European Commission, DG Digital Services; plus Implementation guidance (listed 1 Jun 2026). Definitions are verbatim. The implementation guidance calls SEAL-3 &quot;Technological Sovereignty&quot; and words some definitions slightly differently (e.g. &quot;EU jurisdictions apply&quot; for &quot;EU law applicable and enforceable&quot;); the names and quotes here are from the framework v1.2.1 itself.</p>${SEALS.map((s,k)=>`<div class="rung"><span class="lvn">${k}</span><div><b>${E(s[0])}: ${E(s[1])}</b><q>${E(s[2])}</q></div></div>`).join('')}</div>
+<div class="card"><div class="ch">Eight sovereignty objectives and award weights</div><p class="cs">Bars are drawn to the 20% maximum; the eight weights add up to 100%.</p>${SOV.map(s=>`<div class="sov"><span>${E(s[0])}</span><span class="trk" role="img" aria-label="${s[1]} percent"><i style="width:${s[1]*5}%"></i></span><span class="w">${s[1]}%</span>${s[2]?`<span class="fac">${E(s[2])}</span>`:''}</div>`).join('')}</div>
+<div class="card"><div class="ch">A minimum per objective</div><p class="cs">How the framework is meant to be used.</p><ul class="lst">${USE.map((u,i)=>`<li>${i<4?`<div class="quote">${E(u)}</div>`:E(u)}</li>`).join('')}</ul></div>
+<div class="card"><div class="ch">Where does BIV → SEAL come from?</div><p class="cs">No adopted Dutch policy maps BIV to a SEAL level. What exists:</p>${FROM.map(f=>`<div class="src3"><b>${E(f[0])}</b>${chip(f[1],fromChip(f[1]))}<p>${E(f[2])}</p></div>`).join('')}<p class="note">For us this is fine: SEAL is an input (step 2 is out of scope). The tool should record where the level came from (DACC matrix, ATLAS profile, own risk assessment) as part of the audit trail.</p></div>
+<div class="card span2"><div class="ch">The classification tools named in the challenge</div><p class="cs">Four tools; our tool takes their output as input.</p><div class="grid3">${tools}</div></div>
+<div class="card span2"><blockquote class="quote" style="margin:0">"Het SEAL-niveau volgt niet automatisch uit de BIV-score; de toets gaat over de concrete dienst die wordt ingekocht."<cite>Classificatietoets, p. 8. In other words, the challenge owners' own content expert says SEAL depends on what is bought, not just on the data. That is exactly why step 3 must use scope.</cite></blockquote></div>
+<div class="card"><div class="ch">Two caveats the team must keep in mind</div><ol class="ol2" style="margin-top:12px"><li>SEAL measures sovereignty; BIV/BIO measures security. They are different axes. VNG puts it as "Compliance staat daarmee niet gelijk aan soevereiniteit". Our tool needs both: a security floor (BIO2, Cbw, AVG) plus sovereignty requirements.</li><li>The framework was written for cloud services. Applying it to an ESB, a zaaksysteem or a hosting contract is an analogy the tool should make explicit.</li></ol></div>
+<div class="card"><div class="ch">BIV and BIO2 (security)</div>${lis(BIVN).replace('<ul>','<ul style="margin-top:12px;display:grid;gap:8px">')}<p style="margin-top:12px"><span class="un">(unverified)</span> exactly which gemeenten fall under the Cbw.</p></div>
+<div class="card span2"><div class="ch">BIO2 controls that become supplier requirements</div><ul class="lst" style="margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${BIO2C.map(c=>{const i=c.indexOf(': ');return `<li><b>${E(c.slice(0,i))}</b><br>${E(c.slice(i+2))}</li>`}).join('')}</ul></div>
+</div>`;
+}
+
+/* ---------- view 4: rules & lock points ---------- */
+const LKS=[[`Changeable`,'ok','--ok'],[`Limited`,'warn','--warn'],[`Limited`,'warn','--warn'],[`Frozen`,'bad','--bad'],[`Limited`,'warn','--warn'],[`Closed list`,'dk','--dark']];
+let selL=0;
+function renderLock(){
+ const l=LK[selL],s=LKS[selL];
+ $$('#v-rules .sg').forEach((b,i)=>b.setAttribute('aria-pressed',i===selL));
+ $('#lcard').innerHTML=`<div class="ph" style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center"><h3 style="font-size:18px;font-weight:600">${E(l[0])}</h3>${chip(s[0],s[1])}</div><div style="margin-top:16px">${kv([[`Fixed`,[l[1]]],[`Can change`,[l[2]]],[`Instrument`,[l[3]]],[`Risk`,[l[4]]]])}</div>`;
+}
+function viewRules(){
+ $('#v-rules').innerHTML=`<div class="vh"><h2>Rules &amp; lock points</h2><p>The premise "requirements are immutable from publication" is legally not quite right, but practically close. Deep-research result (full analysis: docs/research/immutability-legal-analysis.md).</p></div>
+<div class="stack">
+<div class="card"><div class="ch">When is it final?</div><p class="cs">Pick a segment to see what is fixed and what can still change.</p><div class="lb4" id="lbar">${LK.map((l,i)=>`<button type="button" class="sg" style="--c:var(${LKS[i][2]})" aria-pressed="${i===0}" data-i="${i}"><i></i><span>${E(l[0])}</span></button>`).join('')}</div>
+<div class="lgd"><span style="--c:var(--ok)"><i></i>Changeable</span><span style="--c:var(--warn)"><i></i>Limited</span><span style="--c:var(--bad)"><i></i>Frozen</span><span style="--c:var(--dark)"><i></i>Contract: closed list</span></div>
+<div class="card" id="lcard" style="margin-top:24px;background:var(--soft)"></div></div>
+<div><h3 style="font-size:16px;font-weight:600;margin-bottom:12px">Before the deadline: tiers 1–3</h3><div class="grid3">${TIERS.map(t=>{const i=t.indexOf(': ');return `<div class="card tier"><h4>${E(t.slice(0,i))}</h4><p>${E(t.slice(i+2))}</p></div>`}).join('')}</div></div>
+<div><h3 style="font-size:16px;font-weight:600;margin-bottom:12px">Legal guardrails for writing requirements</h3><div class="grid3">${GR.map(g=>`<div class="card gr"><div class="gh">${E(g[0])}</div><p>${E(g[1])}</p><p style="margin-top:12px">${chip(g[2])}</p><p class="tm"><b>Tool must:</b> ${E(g[3])}</p></div>`).join('')}</div></div>
+<div class="grid2"><div class="card"><div class="ch">Grossmann rule (CJEU C-230/02)</div><p style="margin-top:8px">Bidders who don't complain about unclear or disproportionate requirements before the deadline usually lose the right to do so later (e.g. ECLI:NL:RBOBR:2025:5624). It does not protect the buyer against fundamental defects or conditions that only became understandable after award.</p></div>
+<div class="card"><div class="ch">What this means for the tool: "right first time"</div><ul class="chk" style="margin-top:12px">${RFT.map(r=>`<li>${E(r[1])}</li>`).join('')}</ul></div></div>
+</div>`;
+ $('#lbar').addEventListener('click',e=>{const b=e.target.closest('.sg');if(b){selL=+b.dataset.i;renderLock()}});
+ renderLock();
+}
+
+/* ---------- view 5: reference ---------- */
+function viewRef(){
+ const sec=(t,meta,body)=>`<details data-t="${E(t.toLowerCase())}"><summary><span>${E(t)}</span>${meta?`<span class="chip">${E(meta)}</span>`:''}</summary><div class="ab">${body}</div></details>`;
+ const h4=t=>`<h4>${E(t)}</h4>`;
+ const challenge=h4(`The question`)+P(`How do we give a procurement officer (inkoper) the requirements (eisen) that fit their tender? They should fit the required sovereignty level (SEAL) and what is actually being bought, with an explanation for every requirement that is left out.`)
+  +P(`The challenge describes three steps. We build step 3; steps 1 and 2 are inputs.`)
+  +tbl([`Step`,`What happens`,`Tools that already exist`,`Our job`],CH_STEPS)
+  +h4(`Hard boundaries from the challenge page`)+LST([`An LLM that determines the SEAL level, the classification or the selection is out of scope. An LLM may help find and order requirements in sources, as long as every requirement keeps its source and every decision stays testable.`,`The DACC eisenbibliotheek is not shared with teams. The jury uses it as a checklist, so our output will be compared against it. Coverage of what a good inkoper would ask for matters.`,`Challenge owners: VNG Realisatie and DACC / AMS Institute. Gemeente Amsterdam's data-governance lead is present as the content expert for the classificatietoets.`])
+  +h4(`The persona on the challenge page`)+P(`An ICT procurement adviser at a mid-sized municipality who is tendering a new zaaksysteem. The council wants digital autonomy to count, but policy gives her no requirements she can put in the bestek, so she copies parts of earlier tenders and hopes it is right. Her colleague manages 200+ applications and has no shared method for deciding which ones are truly critical.`)
+  +`<blockquote class="quote it" style="margin:0">"Ik wil niet weten wat autonomie is. Ik wil weten wat ik mag eisen."</blockquote>`
+  +h4(`What the team has decided so far (from our Q&A, 9 Dec)`)+LST([`The SEAL level is set per whole solution (as in Hilversum's Eis 3), not per individual requirement. Note the nuance: the EU framework itself sets a minimum per sovereignty objective, and "SEAL-4" as a single label means SEAL-4 on every objective.`,`The output must be a full Programma van Eisen plus proof: each requirement with how it is verified (conformity statement, certificate, document, audit, and when).`,`Fidelity comes first. The inkoper must be able to trust that each requirement is correct, sourced and legally sound.`])
+  +h4(`Repo rule from the challenge owners`)+P(`Material that is only shared through Alkemio does not go into this repository, into prompts or into the pitch deck. That includes the DACC eisenbibliotheek (the jury's checklist), the SVB ATLAS concept documents, the demo tool and any cases handed out there. This brief only uses public sources and the publicly readable challenge page.`)
+  +h4(`Numbers in the brief`)+`<div class="nums">${NUMS.map(n=>`<div class="it"><span class="big">${E(n[0])}</span><span class="c">${E(n[1])}</span></div>`).join('')}</div>`;
+ const timeline=`<div class="tl">${TLN.map(t=>`<div class="it${t[3]?' now':''}"><div class="dt">${E(t[0])}</div><div><p>${E(t[1])}</p><p><b>Why it matters for us:</b> ${E(t[2])}</p></div></div>`).join('')}</div>`;
+ const parties=`<div class="tree">${PARTIES.map(p=>`<div class="it${p[1]===0?' h':''}" style="--d:${Math.max(0,p[1]-1)}">${p[1]===0?E(p[0]):`<b>${E(p[0])}</b>${p[2]?` ${E(p[2])}`:''}${p[3]?`<span class="meta">Gives: ${E(p[3])}</span>`:''}${p[4]?`<span class="meta">Gets: ${E(p[4])}</span>`:''}`}</div>`).join('')}</div>`;
+ const dn=d=>`<div class="it" style="--d:1"><b>${E(d[0])}</b> ${E(d[1])}<span class="meta">Hilversum file: ${E(d[2])}</span></div>`;
+ const docs=`<p class="muted">Worked example: the Hilversum ESB tender in aanbestedingen/aanbesteding-hilversum-esb/.</p><div class="tree">${h4(`From buyer to market`)}${DB.map(dn).join('')}${h4(`From market to buyer (the bid)`)}${MB.map(dn).join('')}${h4(`After award`)}<div class="it" style="--d:1">Gunningsbeslissing → (standstill) → signed overeenkomst (incl. verification report) → award notice on TenderNed.</div></div>`;
+ const crit=tbl([`Type`,`About`,`Effect`,`Article`,`Example`],CR)
+  +h4(`How Hilversum assessed bids (leidraad §2.9.3)`)+OL(AS)
+  +h4(`The key design lever: knock-out vs scored`)+P(`The same sovereignty concern can be written as a knock-out eis or as a scored gunningscriterium.`)
+  +`<div class="two"><div class="it"><b>Knock-out eis</b>Strict, competition-limiting, must be proportionate. Any reservation = excluded.</div><div class="it"><b>Scored gunningscriterium</b>Softer, rewards better offers. Weights must be published. A minimum score threshold within the quality evaluation is also lawful (CJEU Montte, C-546/16).</div></div>`
+  +P(`The Commission's own SEAL tender does both: a minimum SEAL per objective as knock-out, plus a weighted Sovereignty Score as award criterion.`);
+ const less=`<div class="pair muted"><span>What happened</span><span>Lesson</span></div>`+LS.map(l=>`<div class="it pair"><div>${E(l[0])}</div><div><b>→ ${E(l[1])}</b></div></div>`).join('');
+ const reqs=tbl([`Source`,`Maintainer / status`,`Format`,`Why useful`],RS)
+  +h4(`A sample row from the VNG cloud requirements table`)+P(`The VNG cloud requirements table has exactly the columns a "PvE + proof" output needs:`)
+  +tbl(VNGH,[[`G11`,`Eis`,`Algemeen`,`R3 non-EU jurisdiction`,`EU/EER-jurisdictie of gelijkwaardig beschermingsniveau`,`Data en dienstverlening vallen onder Europese wetgeving of gelijkwaardige bescherming`,`Contractueel`,`Contract`,`Juridische structuur`]]);
+ const fid=`<blockquote class="quote it" style="margin:0">An inkoper knows what they are buying (scope) and how sovereign it must be (SEAL level, from step 2). They need a complete, proportionate, legally sound and verifiable set of requirements that they can paste into the tender, and they need to be able to explain every inclusion and every exclusion.</blockquote>`
+  +h4(`What "fidelity" means here`)+`<ol class="ol2">${FID.map(f=>`<li class="it"><b>${E(f[0])}</b> ${E(f[1])}</li>`).join('')}</ol>`
+  +h4(`Design implications (current thinking, not decided)`)+`<div class="two">${FLOW.map(f=>`<div class="it"><b>${E(f[0])}</b>${E(f[1])}</div>`).join('')}</div>`
+  +h4(`Demo cases (the challenge asks for several)`)+LST([`A zaaksysteem as SaaS for a mid-sized gemeente (the persona's case).`,`A small module on a heavy level (the "you don't need the whole list" case).`,`An ESB (Hilversum).`,`A hosting contract (Amsterdam).`])
+  +h4(`Quality check`)+P(`Run our output against the requirements in the example tenders and the public VNG catalogue. The jury compares against the DACC library, so measure coverage.`);
+ const gl=`<div class="gl">${GL.map(g=>`<div class="it"><b>${E(g[0])}</b><span>${E(g[1])}</span></div>`).join('')}</div>`;
+ const src=SRC.map(g=>`${h4(g[0])}<ul class="srcl">${g[1].map(l=>`<li class="it"><a href="${E(l[1])}">${E(l[0])}</a></li>`).join('')}</ul>`).join('');
+ const S=[[`The challenge`,`Brief §0`,challenge],[`Why now`,`${TLN.length} dated items`,timeline],[`Parties`,`Brief §2`,parties],[`Documents`,`Brief §4`,docs],[`Criteria types`,`Brief §5`,crit],[`Lessons from the example tenders`,`${LS.length} lessons`,less],[`Public requirement sources`,`${RS.length} sources`,reqs],[`Fidelity & design implications`,`Brief §11–12`,fid],[`Open questions for the challenge owners`,`${QS.length} questions`,OL(QS)],[`Glossary`,`${GL.length} terms`,gl],[`Sources`,`all links`,src]];
+ $('#v-reference').innerHTML=`<div class="vh"><h2>Reference</h2><p>Everything else from the challenge brief. Sections are collapsed; search opens the ones that match.</p></div>
+<div class="srch"><input type="search" id="q" placeholder="Search the reference" aria-label="Search the reference" autocomplete="off"><span class="muted" id="qc" aria-live="polite"></span></div>
+<div class="acc" id="acc">${S.map(s=>sec(s[0],s[1],s[2])).join('')}</div>`;
+ $('#q').addEventListener('input',()=>{
+  const q=$('#q').value.trim().toLowerCase();let n=0;
+  $$('#acc>details').forEach(d=>{
+   const th=!q||d.dataset.t.includes(q);let vis=0;
+   $$('.it',d).forEach(el=>{const hit=!q||th||el.textContent.toLowerCase().includes(q);el.hidden=!hit;if(hit)vis++});
+   const show=!q||th||vis>0;d.hidden=!show;d.open=!!q&&show;if(show&&q)n++;
+  });
+  $('#qc').textContent=q?`${n} section${n===1?'':'s'} match`:'';
+ });
+}
+
+/* ---------- router ---------- */
+const VIEWS=[`flow`,`funnel`,`seal`,`rules`,`reference`];
+let firstRoute=true;
+function route(){
+ let v=location.hash.replace(/^#/,'');if(!VIEWS.includes(v))v=`flow`;
+ VIEWS.forEach(k=>{$('#v-'+k).hidden=k!==v});
+ $$('#tabs a').forEach(a=>{if(a.dataset.v===v){a.setAttribute('aria-current','page');const t=$('#tabs');t.scrollLeft=Math.max(0,a.offsetLeft-16)}else a.removeAttribute('aria-current')});
+ if(v===`flow`)drawDrop();
+ if(!firstRoute)window.scrollTo(0,0);
+ firstRoute=false;
+}
 
 /* ---------- start ---------- */
-show(0);
-draw();
-figObserver.observe(fig);
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{lastW=0;draw()});
+viewFlow();viewFunnel();viewSeal();viewRules();viewRef();
+window.addEventListener('hashchange',route);
+dropObserver.observe($('#v-flow'));
+route();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawDrop);
 }
 </script>
 </body>

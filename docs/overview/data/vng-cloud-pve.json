@@ -1,0 +1,762 @@
+{
+ "source": {
+  "title": "VNG Handreiking 'Eisen aan gemeentelijke Cloudvoorzieningen' (Jul 2026), Bijlage PvE Gemeentelijke Cloud (ch. 10) and §4.3 BBN table",
+  "url": "https://vng.nl/sites/default/files/2026-07/handreiking-cloud-voor-gemeenten.pdf",
+  "status": "Draft after market consultation; not adopted policy",
+  "retrieved": "2026-12-09",
+  "note": "Levels are BBN1-3 (security levels from BIV), not SEAL. Requirement names and explanations are verbatim from the annex. 'type' is the annex's own Eis/Wens column; per-level required/desired comes from the §4.3 table."
+ },
+ "risks": {
+  "R1": "Afhankelijkheid van één leverancier of ecosysteem",
+  "R2": "Beperkte verplaatsbaarheid van systemen, data en configuraties",
+  "R3": "Afhankelijkheid van niet-Europese jurisdicties en digitale infrastructuren",
+  "R4": "Structurele afhankelijkheid door beperkte Europese alternatieven",
+  "R5": "Onvoldoende functiescheiding en governance-afhankelijkheid",
+  "R6": "Onvoldoende operationele continuïteit bij verstoringen",
+  "R7": "Onvoldoende borging van databeschikbaarheid en herstel"
+ },
+ "requirements": [
+  {
+   "id": "G01",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R1",
+   "name": "Beperking leveranciersafhankelijkheid",
+   "explanation": "Contractuele bepalingen staan de inzet van andere leveranciers toe en voorkomen afhankelijkheid van één partij.",
+   "proof": "Contract"
+  },
+  {
+   "id": "G02",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R1",
+   "name": "Multi-provider inzet",
+   "explanation": "De gemeente kan meerdere leveranciers gelijktijdig inzetten en combineren binnen één oplossing of architectuur.",
+   "proof": "Architectuurdocument"
+  },
+  {
+   "id": "G03",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R1",
+   "name": "Inzicht in ketenafhankelijkheden",
+   "explanation": "Leverancier verschaft volledig inzicht in onderliggende infrastructuur, subverwerkers en afhankelijkheden.",
+   "proof": "Ketenoverzicht"
+  },
+  {
+   "id": "G04",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R1",
+   "name": "Spreiding van kritieke workloads",
+   "explanation": "Kritieke workloads kunnen technisch worden verdeeld over meerdere omgevingen.",
+   "proof": "Architectuurdocument"
+  },
+  {
+   "id": "G05",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R1",
+   "name": "Verkaveling van systemen en leveranciers",
+   "explanation": "Functionele componenten en data worden verdeeld over meerdere logisch gescheiden omgevingen om afhankelijkheid en cascade failures te voorkomen.",
+   "proof": "Architectuurdocument"
+  },
+  {
+   "id": "G06",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R2",
+   "name": "Gebruik van open standaarden",
+   "explanation": "Systemen maken gebruik van open standaarden zodat migratie en interoperabiliteit mogelijk blijven.",
+   "proof": "Architectuurdocument"
+  },
+  {
+   "id": "G07",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R2",
+   "name": "Volledige data-export inclusief metadata",
+   "explanation": "Data inclusief structuur en metadata is volledig exporteerbaar in open formaat zodat migratie mogelijk blijft.",
+   "proof": "Testrapport"
+  },
+  {
+   "id": "G08",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R2",
+   "name": "Toegang tot data en technische artefacten",
+   "explanation": "Leverancier garandeert toegang tot configuraties, scripts en technische documentatie zodat systemen opnieuw ingericht kunnen worden.",
+   "proof": "Contract"
+  },
+  {
+   "id": "G09",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R2",
+   "name": "Contractueel vastgelegde exit- en migratievoorwaarden",
+   "explanation": "Exit en migratie zijn vooraf contractueel geregeld inclusief ondersteuning door leverancier.",
+   "proof": "Contract"
+  },
+  {
+   "id": "G10",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R2",
+   "name": "Vendor-agnostische architectuur",
+   "explanation": "Oplossing is ontworpen zonder afhankelijkheid van specifieke leverancierscomponenten.",
+   "proof": "Architectuurdocument"
+  },
+  {
+   "id": "G11",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R3",
+   "name": "EU/EER-jurisdictie of gelijkwaardig beschermingsniveau",
+   "explanation": "Data en dienstverlening vallen onder Europese wetgeving of gelijkwaardige bescherming.",
+   "proof": "Contract"
+  },
+  {
+   "id": "G12",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R3",
+   "name": "Transparantie eigendomsstructuur en zeggenschap",
+   "explanation": "Leverancier geeft inzicht in eigendom en governance zodat juridische afhankelijkheden inzichtelijk zijn.",
+   "proof": "Overzicht"
+  },
+  {
+   "id": "G13",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R3",
+   "name": "Data-eigendom bij gemeente",
+   "explanation": "Alle data blijft volledig eigendom van de gemeente.",
+   "proof": "Contract"
+  },
+  {
+   "id": "G14",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R3",
+   "name": "Verplichting tot juridisch betwisten van datavorderingen",
+   "explanation": "Leverancier betwist externe toegangsvorderingen en informeert de gemeente.",
+   "proof": "Verklaring"
+  },
+  {
+   "id": "G15",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R3",
+   "name": "EU-by-design",
+   "explanation": "Europese oplossingen vormen het uitgangspunt bij architectuurkeuzes.",
+   "proof": "Architectuurdocument"
+  },
+  {
+   "id": "G16",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R3",
+   "name": "Beperking inzet niet-EU leveranciers",
+   "explanation": "Niet-EU leveranciers alleen indien geen alternatief beschikbaar is.",
+   "proof": "Motivatie"
+  },
+  {
+   "id": "G17",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R4",
+   "name": "Geen contractuele blokkades voor migratie",
+   "explanation": "Contracten bevatten geen beperkingen op overstap naar alternatieve leveranciers.",
+   "proof": "Contract"
+  },
+  {
+   "id": "G18",
+   "type": "Wens",
+   "scope": "Algemeen",
+   "risk": "R4",
+   "name": "Recht op periodieke heroverweging",
+   "explanation": "Gemeente kan contract periodiek evalueren en aanpassen.",
+   "proof": "Contract"
+  },
+  {
+   "id": "G19",
+   "type": "Wens",
+   "scope": "Algemeen",
+   "risk": "R4",
+   "name": "Ondersteuning bij toetsing alternatieven",
+   "explanation": "Leverancier levert informatie voor vergelijking van alternatieven.",
+   "proof": "Rapport"
+  },
+  {
+   "id": "G20",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R4",
+   "name": "Verplicht migratieplan",
+   "explanation": "Er is een toetsbaar en uitvoerbaar migratieplan beschikbaar.",
+   "proof": "Plan"
+  },
+  {
+   "id": "G21",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R4",
+   "name": "Tijdelijkheid niet-EU oplossingen",
+   "explanation": "Gebruik van niet-EU oplossingen is expliciet tijdelijk en wordt periodiek heroverwogen.",
+   "proof": "Contract"
+  },
+  {
+   "id": "G22",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R5",
+   "name": "Onafhankelijk audit- en toezichtrecht",
+   "explanation": "Gemeente kan audits laten uitvoeren door onafhankelijke partijen op dienstverlening en beveiliging.",
+   "proof": "Auditrapport"
+  },
+  {
+   "id": "G23",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R5",
+   "name": "Transparantie in logging en processen",
+   "explanation": "Logging en processen zijn volledig inzichtelijk voor toezicht en controle.",
+   "proof": "Monitoringrapport"
+  },
+  {
+   "id": "G24",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R5",
+   "name": "Geen beperkingen op toezicht",
+   "explanation": "Leverancier legt geen beperkingen op voor toezicht door derden.",
+   "proof": "Contract"
+  },
+  {
+   "id": "G25",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R5",
+   "name": "Scheiding control-plane en uitvoering",
+   "explanation": "Beheer kan onafhankelijk van leverancier plaatsvinden.",
+   "proof": "Architectuurdocument"
+  },
+  {
+   "id": "G26",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R6",
+   "name": "Contractuele borging continuïteit en incidentrespons",
+   "explanation": "Continuïteit en incidentafhandeling zijn contractueel vastgelegd inclusief responstijden.",
+   "proof": "SLA"
+  },
+  {
+   "id": "G27",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R6",
+   "name": "Periodieke tests van herstel- en uitwijkscenario’s",
+   "explanation": "Herstel- en uitwijkprocedures worden periodiek getest en gevalideerd.",
+   "proof": "Testrapport"
+  },
+  {
+   "id": "G28",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R6",
+   "name": "Verplichte informatievoorziening bij verstoringen",
+   "explanation": "Gemeente wordt tijdig geïnformeerd bij incidenten en verstoringen.",
+   "proof": "Rapport"
+  },
+  {
+   "id": "G29",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R6",
+   "name": "Geo-redundantie",
+   "explanation": "Systemen zijn verdeeld over meerdere geografische locaties.",
+   "proof": "Architectuurdocument"
+  },
+  {
+   "id": "G30",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R6",
+   "name": "Topografische spreiding",
+   "explanation": "Spreiding over geografisch gescheiden regio’s.",
+   "proof": "Architectuurdocument"
+  },
+  {
+   "id": "G31",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R6",
+   "name": "Crisis- en escalatieprocedures",
+   "explanation": "Incidentmanagement en escalatieprocessen zijn ingericht.",
+   "proof": "Plan"
+  },
+  {
+   "id": "G32",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R7",
+   "name": "Inzicht in back-up- en herstelprocessen",
+   "explanation": "Gemeente heeft inzicht in hoe data wordt beschermd en hersteld.",
+   "proof": "Documentatie"
+  },
+  {
+   "id": "G33",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R7",
+   "name": "Geen afhankelijkheid van één leverancier voor herstel",
+   "explanation": "Back-up en herstel zijn onafhankelijk uitvoerbaar van één leverancier.",
+   "proof": "Architectuur"
+  },
+  {
+   "id": "G34",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R7",
+   "name": "Scheiding van back-up- en productieomgeving",
+   "explanation": "Back-upomgeving is gescheiden van productieomgeving.",
+   "proof": "Architectuurdocument"
+  },
+  {
+   "id": "G35",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R7",
+   "name": "Aantoonbaar geteste herstelprocedures",
+   "explanation": "Herstelprocedures zijn getest en aantoonbaar effectief.",
+   "proof": "Testrapport"
+  },
+  {
+   "id": "G36",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R7",
+   "name": "Data shattering",
+   "explanation": "Data wordt zodanig gescheiden opgeslagen dat compromittering van één dataset niet leidt tot totaalverlies.",
+   "proof": "Ontwerp"
+  },
+  {
+   "id": "G37",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R7",
+   "name": "Onafhankelijke restore mogelijkheid",
+   "explanation": "Data kan hersteld worden zonder afhankelijkheid van de leverancier.",
+   "proof": "Test"
+  },
+  {
+   "id": "G38",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R7",
+   "name": "Aantoonbaar herstel buiten leverancier",
+   "explanation": "Herstel wordt getest buiten de primaire leverancieromgeving.",
+   "proof": "Testrapport"
+  },
+  {
+   "id": "S01",
+   "type": "Eis",
+   "scope": "SaaS",
+   "risk": "R2",
+   "name": "Scheiding data en applicatie",
+   "explanation": "Data is logisch gescheiden van applicatielogica zodat hergebruik mogelijk blijft.",
+   "proof": "Architectuurdocument"
+  },
+  {
+   "id": "S02",
+   "type": "Eis",
+   "scope": "SaaS",
+   "risk": "R2",
+   "name": "Volledige data-export",
+   "explanation": "Data blijft functioneel bruikbaar na export.",
+   "proof": "Testrapport"
+  },
+  {
+   "id": "S03",
+   "type": "Eis",
+   "scope": "SaaS",
+   "risk": "R3",
+   "name": "Transparantie subverwerkers",
+   "explanation": "Volledig inzicht in subverwerkers en locaties.",
+   "proof": "Register"
+  },
+  {
+   "id": "S04",
+   "type": "Eis",
+   "scope": "SaaS",
+   "risk": "R3",
+   "name": "Toegangsbeperking leverancier",
+   "explanation": "Toegang tot data is beperkt, gecontroleerd en gelogd.",
+   "proof": "Auditrapport"
+  },
+  {
+   "id": "S05",
+   "type": "Eis",
+   "scope": "SaaS",
+   "risk": "R6",
+   "name": "Continuïteit bij beëindiging",
+   "explanation": "Dienst blijft beschikbaar tijdens exitfase.",
+   "proof": "Plan"
+  },
+  {
+   "id": "S06",
+   "type": "Eis",
+   "scope": "SaaS",
+   "risk": "R6",
+   "name": "Toegang tijdens migratie",
+   "explanation": "Gemeente behoudt toegang tot data tijdens migratie.",
+   "proof": "Plan"
+  },
+  {
+   "id": "S07",
+   "type": "Wens",
+   "scope": "SaaS",
+   "risk": "R4",
+   "name": "Lifecycle transparantie",
+   "explanation": "Leverancier geeft inzicht in roadmap en lifecycle.",
+   "proof": "Roadmap"
+  },
+  {
+   "id": "S08",
+   "type": "Eis",
+   "scope": "SaaS",
+   "risk": "R2",
+   "name": "Datamobiliteit",
+   "explanation": "Data kan onafhankelijk van applicatie worden hergebruikt.",
+   "proof": "Test"
+  },
+  {
+   "id": "S09",
+   "type": "Eis",
+   "scope": "SaaS",
+   "risk": "R3",
+   "name": "Meldplicht subverwerkers",
+   "explanation": "Wijzigingen in subverwerkers worden actief gemeld.",
+   "proof": "Rapport"
+  },
+  {
+   "id": "S10",
+   "type": "Eis",
+   "scope": "SaaS",
+   "risk": "R1",
+   "name": "Continuïteit bij faillissement",
+   "explanation": "Escrow of vergelijkbare regeling voor continuïteit.",
+   "proof": "Contract"
+  },
+  {
+   "id": "P01",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R2",
+   "name": "Infrastructure as Code",
+   "explanation": "Omgevingen zijn volledig reproduceerbaar via code.",
+   "proof": "Repository"
+  },
+  {
+   "id": "P02",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R2",
+   "name": "Configuratietoegang",
+   "explanation": "Gemeente heeft toegang tot alle configuraties.",
+   "proof": "Architectuurdocument"
+  },
+  {
+   "id": "P03",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R3",
+   "name": "Control-plane binnen EU",
+   "explanation": "Control-plane valt onder EU-jurisdictie.",
+   "proof": "Architectuurdocument"
+  },
+  {
+   "id": "P04",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R5",
+   "name": "Logging en monitoring",
+   "explanation": "Volledige inzichtelijkheid in prestaties en security.",
+   "proof": "Monitoringrapport"
+  },
+  {
+   "id": "P05",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R6",
+   "name": "Geo-redundantie",
+   "explanation": "Systemen verdeeld over locaties.",
+   "proof": "Architectuurdocument"
+  },
+  {
+   "id": "P06",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R6",
+   "name": "Hersteltests",
+   "explanation": "Herstel wordt periodiek getest.",
+   "proof": "Testrapport"
+  },
+  {
+   "id": "P07",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R5",
+   "name": "Onafhankelijk beheer",
+   "explanation": "Beheer kan door derden worden uitgevoerd.",
+   "proof": "Governance"
+  },
+  {
+   "id": "P08",
+   "type": "Wens",
+   "scope": "PaaS/IaaS",
+   "risk": "R1",
+   "name": "Transparantie infrastructuur",
+   "explanation": "Inzicht in onderliggende infrastructuur en afhankelijkheden.",
+   "proof": "Documentatie"
+  },
+  {
+   "id": "P09",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R2",
+   "name": "Reproduceerbare omgevingen",
+   "explanation": "Omgevingen kunnen opnieuw worden opgebouwd.",
+   "proof": "Code"
+  },
+  {
+   "id": "P10",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R6",
+   "name": "Onafhankelijk herstel",
+   "explanation": "Herstel kan zonder leverancier plaatsvinden.",
+   "proof": "Test"
+  },
+  {
+   "id": "P11",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R6",
+   "name": "Parallelle multi-stack inzet",
+   "explanation": "Workloads draaien gelijktijdig op meerdere technologiestacks zodat directe failover mogelijk is.",
+   "proof": "Architectuurdocument"
+  }
+ ],
+ "levels": {
+  "BBN1": {
+   "required": {
+    "all": [
+     "G26",
+     "G27",
+     "G28",
+     "G29",
+     "G30",
+     "G31",
+     "G32",
+     "G33",
+     "G34",
+     "G35",
+     "G36",
+     "G37",
+     "G38"
+    ],
+    "SaaS": [],
+    "PaaS/IaaS": []
+   },
+   "desired": {
+    "all": [
+     "G01",
+     "G02",
+     "G03",
+     "G04",
+     "G05",
+     "G06",
+     "G07",
+     "G08",
+     "G09",
+     "G10",
+     "G17",
+     "G18",
+     "G19",
+     "G20",
+     "G21",
+     "G22",
+     "G23",
+     "G24",
+     "G25"
+    ],
+    "SaaS": [
+     "S01",
+     "S02",
+     "S03",
+     "S07",
+     "S08",
+     "S09",
+     "S10"
+    ],
+    "PaaS/IaaS": [
+     "P07",
+     "P08",
+     "P09",
+     "P11"
+    ]
+   }
+  },
+  "BBN2": {
+   "required": {
+    "all": [
+     "G01",
+     "G02",
+     "G03",
+     "G04",
+     "G05",
+     "G06",
+     "G07",
+     "G08",
+     "G09",
+     "G10",
+     "G17",
+     "G18",
+     "G19",
+     "G20",
+     "G21",
+     "G22",
+     "G23",
+     "G24",
+     "G25",
+     "G26",
+     "G27",
+     "G28",
+     "G29",
+     "G30",
+     "G31",
+     "G32",
+     "G33",
+     "G34",
+     "G35",
+     "G36",
+     "G37",
+     "G38"
+    ],
+    "SaaS": [
+     "S01",
+     "S02",
+     "S03",
+     "S07",
+     "S08",
+     "S09",
+     "S10"
+    ],
+    "PaaS/IaaS": [
+     "P01",
+     "P02",
+     "P03",
+     "P07",
+     "P08",
+     "P09",
+     "P11"
+    ]
+   },
+   "desired": {
+    "all": [
+     "G11",
+     "G12",
+     "G13",
+     "G14",
+     "G15",
+     "G16"
+    ],
+    "SaaS": [
+     "S04",
+     "S05",
+     "S06"
+    ],
+    "PaaS/IaaS": [
+     "P04",
+     "P05",
+     "P06"
+    ]
+   }
+  },
+  "BBN3": {
+   "required": {
+    "all": [
+     "G01",
+     "G02",
+     "G03",
+     "G04",
+     "G05",
+     "G06",
+     "G07",
+     "G08",
+     "G09",
+     "G10",
+     "G11",
+     "G12",
+     "G13",
+     "G14",
+     "G15",
+     "G16",
+     "G17",
+     "G18",
+     "G19",
+     "G20",
+     "G21",
+     "G22",
+     "G23",
+     "G24",
+     "G25",
+     "G26",
+     "G27",
+     "G28",
+     "G29",
+     "G30",
+     "G31",
+     "G32",
+     "G33",
+     "G34",
+     "G35",
+     "G36",
+     "G37",
+     "G38"
+    ],
+    "SaaS": [
+     "S01",
+     "S02",
+     "S03",
+     "S04",
+     "S05",
+     "S06",
+     "S07",
+     "S08",
+     "S09",
+     "S10"
+    ],
+    "PaaS/IaaS": [
+     "P01",
+     "P02",
+     "P03",
+     "P04",
+     "P05",
+     "P06",
+     "P07",
+     "P08",
+     "P09",
+     "P10",
+     "P11"
+    ]
+   },
+   "desired": {
+    "all": [],
+    "SaaS": [],
+    "PaaS/IaaS": []
+   }
+  }
+ }
+}
