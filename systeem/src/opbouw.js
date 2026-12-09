@@ -300,7 +300,7 @@ const isTekst = (x) => typeof x === 'string' && x.trim().length > 0;
  * @param {object} invoer casus-invoer ({naam, seal, func:{…}})
  * @param {{corpus, bronnen, provider, nu?:()=>Date}} deps
  */
-export async function bouwUitBronnen(invoer, { corpus, bronnen, provider, nu = () => new Date() }) {
+export async function bouwUitBronnen(invoer, { corpus, bronnen, provider, nu = () => new Date(), spoor = false }) {
   const t0 = nu().getTime();
   controleerRegeltabel(corpus);
   const norm = new Set(normBronnenVan(corpus));
@@ -328,6 +328,9 @@ export async function bouwUitBronnen(invoer, { corpus, bronnen, provider, nu = (
   const aanroepen = [];
   const impact = { aanroepen: 0, invoerTokens: 0, uitvoerTokens: 0, energieWh: 0, co2Gram: 0 };
   let model = provider.chatModel ?? null;
+  // Met `spoor` bewaren we per aanroep de prompt, het ruwe antwoord en de passageteksten (voor het Proeflab).
+  const sporen = spoor ? [] : null;
+  const spoorPassages = spoor ? {} : null;
 
   await pool(taken, PARALLEL, async ({ r, rij }) => {
     let passageIds;
@@ -346,12 +349,18 @@ export async function bouwUitBronnen(invoer, { corpus, bronnen, provider, nu = (
     }
     const passages = passageIds.map((id) => bronnen.passage(corpus, id));
     const gebruiker = opbouwGebruiker({ regel: r, invoer, profiel, passages, bronTitel, beperkingen });
+    if (spoor) {
+      for (const p of passages) {
+        spoorPassages[p.id] ??= { id: p.id, bronId: p.bronId, titel: bronTitel(p.bronId), plaats: p.plaats ?? null, tekst: kortAf(p.tekst, MAX_PASSAGE_TEKENS) };
+      }
+    }
     const start = nu().getTime();
     let antwoord;
     try {
       antwoord = await provider.chat({ systeem: OPBOUW_SYSTEEM, gebruiker, json: true, maxTokens: 5000, temperatuur: 0 });
     } catch (e) {
       aanroepen.push({ regelId: r.id, ms: nu().getTime() - start, tokens: null, fout: e.message });
+      if (spoor) sporen.push({ regelId: r.id, gebruiker, antwoord: null, fout: e.message });
       impact.aanroepen++;
       rij.status = 'fout';
       rij.fout = `Modelaanroep mislukt: ${e.message}`;
@@ -359,7 +368,8 @@ export async function bouwUitBronnen(invoer, { corpus, bronnen, provider, nu = (
     }
     const ms = nu().getTime() - start;
     const imp = antwoord.impact || null;
-    aanroepen.push({ regelId: r.id, ms, tokens: { invoer: imp?.invoerTokens ?? null, uitvoer: imp?.uitvoerTokens ?? null } });
+    aanroepen.push({ regelId: r.id, ms, tokens: { invoer: imp?.invoerTokens ?? null, uitvoer: imp?.uitvoerTokens ?? null }, energieWh: imp?.energieWh ?? null, co2Gram: imp?.co2Gram ?? null });
+    if (spoor) sporen.push({ regelId: r.id, gebruiker, antwoord: typeof antwoord.tekst === 'string' ? antwoord.tekst : null, afgekapt: antwoord.afgekapt === true });
     impact.aanroepen++;
     impact.invoerTokens += getal(imp?.invoerTokens);
     impact.uitvoerTokens += getal(imp?.uitvoerTokens);
@@ -438,6 +448,7 @@ export async function bouwUitBronnen(invoer, { corpus, bronnen, provider, nu = (
   eisen.sort(sorteer);
   verworpen.sort(sorteer);
   aanroepen.sort((a, b) => volgorde.get(a.regelId) - volgorde.get(b.regelId));
+  if (spoor) sporen.sort((a, b) => volgorde.get(a.regelId) - volgorde.get(b.regelId));
 
   return {
     versie,
@@ -452,5 +463,6 @@ export async function bouwUitBronnen(invoer, { corpus, bronnen, provider, nu = (
     impact,
     aanroepen,
     duurMs: nu().getTime() - t0,
+    ...(spoor ? { spoor: { systeem: OPBOUW_SYSTEEM, aanroepen: sporen, passages: spoorPassages } } : {}),
   };
 }
