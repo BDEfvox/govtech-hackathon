@@ -56,6 +56,21 @@ def opties_van(factor, keuze, y):
     return uit
 
 
+def kalibratie(y):
+    """De kalibratietabel (per tendersoort en per soort organisatie) letterlijk uit de yaml; de site rekent er het voorstel mee."""
+    k = y['kalibratie']
+    per = {}
+    for sid, w in k['per_tendersoort'].items():
+        taak, tijd, vervangtijd, gegevens, scope = w
+        per[sid] = {'taak': taak, 'tijd': tijd, 'vervangtijd': vervangtijd, 'gegevens': gegevens, 'scope': scope}
+    return {
+        'per_tendersoort': per,
+        'bereik_uit_soort_organisatie': k['bereik_uit_soort_organisatie'],
+        'ondergrens_per_tendersoort': k['ondergrens_per_tendersoort'],
+        'taak4_minimum': k['taak4_minimum'],
+    }
+
+
 def maak(y):
     vragen, sc = [], 0
     for v in y['invulhulp']['vragen']:
@@ -85,6 +100,7 @@ def maak(y):
         'geldt_voor': y['formule']['geldt_voor'],
         'motivering': y['formule']['motivering'],
         'status': y['bron']['framework'],
+        'kalibratie': kalibratie(y),
     }
 
 

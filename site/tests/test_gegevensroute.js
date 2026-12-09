@@ -1,12 +1,12 @@
 'use strict';
-// De gegevensroute eindigt in dezelfde selectie als "Ik weet het niveau al": één niveau per systeem (voorstel, bevestigd),
+// De gegevensroute (de enige route in de site) eindigt in één niveau per systeem (voorstel van de SEAL-formule, bevestigd of zelf gekozen),
 // daarna CS.selectie.selecteer. Voor de drie casussen geeft de site-flow dezelfde eisen als contracten/regels/selecteer.py.
 var assert = require('assert');
 var path = require('path');
 var cp = require('child_process');
 var fs = require('fs');
 ['organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'tendersoorten', 'tenderinvoer', 'vertaler',
-  'sjabloon-teksten', 'sjabloon', 'selectieregels', 'selectie', 'casussen', 'app', 'geheugen', 'schermen-a', 'schermen-b'].forEach(function (f) {
+  'sjabloon-teksten', 'sjabloon', 'selectieregels', 'selectie', 'sealformule-regels', 'sealformule', 'niveau', 'casussen', 'app', 'geheugen', 'schermen-a', 'schermen-b'].forEach(function (f) {
   require(path.join(__dirname, '..', 'js', f + '.js'));
 });
 var CS = globalThis.CS, I = CS.indeling;
@@ -39,27 +39,20 @@ function titels(html) {
   return (d[1].match(/<strong>.*?<\/strong>/g) || []).map(function (x) { return x.replace(/<\/?strong>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"'); });
 }
 
-// Zoals de site: aankoop en kolommen uit de casus, gegevensroute (geen lichte route, niet "zelf").
+// Zoals de site: de voorbeeldcasus laadt aankoop, kolommen en (verborgen) scope en omvang; geen lichte route, niet "zelf".
 function begin(c) {
   var s = CS.nieuweState();
-  s.ingang = 'gegevens';
-  s.aankoop.naam = c.titel; s.aankoop.organisatie = c.organisatie; s.aankoop.organisatieGroep = c.organisatieGroep;
-  s.aankoop.bestuurslaag = c.bestuurslaag; s.aankoop.kritikaliteit = c.kritikaliteit; s.aankoop.tender = Array.isArray(c.selectie.tender) ? c.selectie.tender[0] : c.selectie.tender;
-  s.kolommen = I.kolommenUitBestand({ bladen: [{ naam: 'Casus', kolommen: c.kolommen }] });
+  CS.laadCasus(s, c);
   s.verplaatsingen = {}; s.aanpassingen = {};
   return s;
 }
-// De gebruiker bevestigt het voorstel, of kiest zelf het niveau van de casus (de casussen zijn aannames).
+// De gebruiker kiest zelf het niveau van de casus (de casussen zijn aannames).
 function doorloop(c, state) {
   var ind = scherm('indeling');
   var html = ind.render(state);
   var voorstel = state.zelf.voorstel;
   assert.ok(ind.valideer(state).length > 0, 'zonder bevestiging geen verder');
-  state.zelf.niveau = 'seal' + c.selectie.niveau;
-  state.zelf.bevestigd = true;
-  state.zelf.scopes = c.selectie.scope.slice(); state.zelf.scope = state.zelf.scopes[0];
-  state.zelf.omvang = klasse(c.selectie.applicaties);
-  if (Array.isArray(c.selectie.tender)) state.zelf.tender2 = c.selectie.tender[1];
+  assert.ok(CS.niveau.kies(state, 'seal' + c.selectie.niveau));
   assert.deepStrictEqual(ind.valideer(state), []);
   return { voorstel: voorstel, voorstelHtml: html, resultaat: scherm('resultaat').render(state) };
 }
@@ -67,10 +60,9 @@ function doorloop(c, state) {
 var CASUS = { 'bag': ['bag-purmerend', 66, 28], 'standaardsoftware': ['ggd-hn', 62, 28], 'hosting-amsterdam': ['amsterdam-hent', 73, 72] };
 Object.keys(CASUS).forEach(function (id) {
   var c = casus(id), p = py[CASUS[id][0]];
-  test(id + ': voorstel = hoogste niveau, daarna ' + CASUS[id][1] + ' eisen gelijk aan selecteer.py', function () {
+  test(id + ': voorstel uit de formule, daarna ' + CASUS[id][1] + ' eisen gelijk aan selecteer.py', function () {
     var state = begin(c), r = doorloop(c, state);
     assert.ok(/^seal[0-4]$/.test(r.voorstel), 'voorstel is één niveau: ' + r.voorstel);
-    assert.strictEqual(r.voorstel, I.samenvatting(state).hoogste, 'voorstel = hoogste van de kolommen');
     assert.ok(/Voorstel: SEAL-\d/.test(r.voorstelHtml));
     assert.strictEqual(p.niveau, c.selectie.niveau);
     var t = titels(r.resultaat);
@@ -78,9 +70,11 @@ Object.keys(CASUS).forEach(function (id) {
     assert.deepStrictEqual(t.slice().sort(), p.titels.map(function (x) { return x.replace(/&/g, '&'); }).sort());
     assert.ok(new RegExp('SEAL-' + c.selectie.niveau + ': ' + CASUS[id][1] + ' eisen').test(r.resultaat));
   });
-  test(id + ': geen contract per kolom en geen R-TENDER; R-NIVEAU in één ingeklapte groep', function () {
+  test(id + ': Word-downloads voor één contract, geen R-TENDER; R-NIVEAU in één ingeklapte groep', function () {
     var r = doorloop(c, begin(c)).resultaat;
-    assert.ok(!/Download|data-actie="alles"|kaartenrij/.test(r), 'geen sjablonen per kolom');
+    assert.ok(/data-actie="alles"/.test(r) && /data-actie="download"/.test(r), 'Word-downloads');
+    assert.strictEqual((r.match(/data-actie="download"/g) || []).length, 1, 'één contract op het bevestigde niveau');
+    assert.ok(!/kaartenrij/.test(r), 'geen sjablonen per kolom');
     assert.strictEqual((r.match(/pas vanaf een ander niveau/g) || []).length, 1);
     assert.ok(!/<details class="uitklap" open><summary>\d+ eisen? gelden? pas/.test(r), 'groep is ingeklapt');
     assert.ok(!/andere tendersoort|tendersoort/i.test(r.split('SVB-maatregelen')[0].split('Weggevallen eisen')[1] || ''), 'R-TENDER niet getoond');
@@ -107,19 +101,20 @@ test('SVB-aantallen 28, 72 en 113 op SEAL-2, 3 en 4; geen maatregelen op SEAL-0 
   assert.ok(/geen maatregelen uit de SVB-bibliotheek/.test(scherm('resultaat').render(s0)));
 });
 
-test('het voorstel is het hoogste niveau; zonder gegevens geen voorstel', function () {
-  var s = begin(casus('hosting-amsterdam'));
+test('zonder kalibratie voor de tendersoort is het voorstel het hoogste niveau van de gegevens; zonder gegevens geen voorstel', function () {
+  var s = begin(casus('hosting-amsterdam')); s.aankoop.tender = 'anders';
   scherm('indeling').render(s);
   assert.strictEqual(s.zelf.voorstel, I.samenvatting(s).hoogste);
-  var leeg = begin(casus('bag')); leeg.kolommen = [];
+  var leeg = begin(casus('bag')); leeg.aankoop.tender = 'anders'; leeg.kolommen = [];
   var h = scherm('indeling').render(leeg);
   assert.strictEqual(leeg.zelf.voorstel, '');
   assert.ok(/nog geen niveau voorstellen/.test(h));
 });
 
-test('de lichte route en "Ik weet het niveau al" blijven ongemoeid', function () {
+test('"Ik weet het niveau al" blijft in de code; de lichte route staat uit tenzij CS.lichteRouteActief', function () {
   var licht = CS.nieuweState(); licht.aankoop.tender = 'fys-bouw'; licht.aankoop.organisatie = 'Gemeente Test';
-  assert.strictEqual(scherm('indeling').overslaan(licht), true);
+  assert.strictEqual(!!scherm('indeling').overslaan(licht), false, 'lichte route staat uit');
+  CS.lichteRouteActief = true; assert.strictEqual(scherm('indeling').overslaan(licht), true); CS.lichteRouteActief = false;
   var zelf = CS.nieuweState(); zelf.ingang = 'zelf'; zelf.zelf = { niveau: 'profielB', scope: 'saas', omvang: 'klein' };
   assert.strictEqual(scherm('indeling').overslaan(zelf), true);
   assert.ok(/SEAL-3: \d+ eisen voor het hele systeem/.test(scherm('resultaat').render(zelf)));

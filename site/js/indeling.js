@@ -702,6 +702,7 @@
     niveauVoorGroep: niveauVoorGroep,
     niveauVoorKolom: niveauVoorKolom,
     combinaties: combinaties,
+    kruisPlan: kruisPlan,
     kolomGroepen: kolomGroepen,
     compartimenten: compartimenten,
     samenvatting: samenvatting,

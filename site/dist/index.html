@@ -5675,6 +5675,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     niveauVoorGroep: niveauVoorGroep,
     niveauVoorKolom: niveauVoorKolom,
     combinaties: combinaties,
+    kruisPlan: kruisPlan,
     kolomGroepen: kolomGroepen,
     compartimenten: compartimenten,
     samenvatting: samenvatting,
@@ -15690,8 +15691,23 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var b = (state && state.buiten) || {};
     return ((state && state.kolommen) || []).filter(function (k) { return k && b[k.id]; });
   }
+  // Heeft de ambtenaar een niveau voor het hele systeem bevestigd (stap Indeling), dan is er één compartiment op dat niveau.
+  function opBevestigdNiveau(state, comps) {
+    var z = state && state.zelf;
+    if (!z || z.bevestigd !== true || state.ingang === 'zelf' || !/^seal[0-4]$/.test(z.niveau || '')) return comps;
+    var alle = comps.filter(function (c) { return c.niveau !== 'uitzoeken'; });
+    if (!alle.length && !comps.length) return comps;
+    var info = null;
+    ((regels().niveaus) || []).forEach(function (n) { if (n.id === z.niveau) info = n; });
+    var kol = [], soorten = [];
+    comps.forEach(function (c) {
+      (c.kolommen || []).forEach(function (e) { kol.push(e); });
+      (c.soorten || []).forEach(function (s) { if (soorten.indexOf(s) < 0) soorten.push(s); });
+    });
+    return [{ niveau: z.niveau, info: info || niveauObj(z.niveau), kolommen: kol, soorten: soorten }];
+  }
   function ruweComps(state) {
-    try { return (CS.indeling && CS.indeling.compartimenten(state)) || []; } catch (e) { return []; }
+    try { return opBevestigdNiveau(state, (CS.indeling && CS.indeling.compartimenten(state)) || []); } catch (e) { return []; }
   }
   // Compartimenten zonder de gegevens die buiten de uitbesteding blijven.
   function compartimenten(state) {
@@ -19473,7 +19489,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
 // Gegenereerd door tools/maak_sealformule.py uit seal-formule/seal-formule.yaml. Niet met de hand wijzigen.
 (function (root) {
   var CS = root.CS = root.CS || {};
-  CS.sealformuleRegels = {"versie":"3.0","bron":{"framework":"Europese Commissie, Cloud Sovereignty Framework v1.2.1 (okt. 2025)","uit_framework":["SEAL-0..4 en hun omschrijving (par. 3)","acht doelen SOV-1..SOV-8 en bijdragende factoren (par. 2 en 4)","de aanbesteding stelt PER DOEL een minimum-SEAL; een inschrijving moet dat op elk doel halen (par. 1 en 4)","daarnaast een Sovereignty Score als gunningscriterium, gewogen per doel (par. 5)","het framework gaat over clouddiensten (par. 1)"],"eigen_aanname":["de schalen taak, bereik, tijd, vervangtijd, gegevens","de samenvoeging tot U en de grens door de vervangtijd","welke factor welk doel drijft, en welke doelen eis of gunningscriterium zijn","de combinatieregel, de staatsgeheim-regel en de pakketregel","de standaardwaarden per tendersoort en de signaalwoorden (alleen kalibratie)","dat SOV-1 een eis is vanaf 3 en SOV-5, SOV-6 en SOV-8 gunning zijn, en dat SOV-8 constant 0 blijft (duurzaamheid loopt niet via kritikaliteit)","dat SOV-5 niet alleen hardware dekt maar ook herkomst van firmware, software en updates; de formule rekent alleen met U-1 omdat een volledige EU-keten onrealistisch is"]},"vragen":[{"factor":"bereik","vraag":"Wie bedient u met deze dienst?","keuzelijst":"enkele collega's | een afdeling | de hele organisatie of de inwoners | meerdere organisaties | heel Nederland","opties":[{"waarde":0,"label":"enkele collega's","toelichting":"een of enkele medewerkers","voorbeeld":"een testomgeving"},{"waarde":1,"label":"een afdeling","toelichting":"een afdeling of team","voorbeeld":"de afdeling vergunningen"},{"waarde":2,"label":"de hele organisatie of de inwoners","toelichting":"de hele eigen organisatie, of de inwoners en bedrijven van een gemeente, provincie of waterschap","voorbeeld":"alle medewerkers van een gemeente, of alle inwoners van een gemeente"},{"waarde":3,"label":"meerdere organisaties","toelichting":"meerdere organisaties die samen een taak uitvoeren (regio, gemeenschappelijke regeling, keten)","voorbeeld":"een veiligheidsregio, een samenwerkingsverband van gemeenten"},{"waarde":4,"label":"heel Nederland","toelichting":"heel Nederland (alle inwoners of alle overheden)","voorbeeld":"BRP-bevraging, DigiD"}],"id":"bereik"},{"factor":"taak","vraag":"Wat is het ergste dat gebeurt als de dienst een week uitvalt?","keuzelijst":"niets | werk loopt achter | inwoners kunnen niets meer regelen | een wettelijke taak of termijn raakt in gevaar | het staat op de lijst vitale processen","opties":[{"waarde":0,"label":"niets","toelichting":"niets van belang; comfort","voorbeeld":"kantine-app"},{"waarde":1,"label":"werk loopt achter","toelichting":"ondersteunend werk loopt vertraging op","voorbeeld":"interne rapportage, website met alleen informatie"},{"waarde":2,"label":"inwoners kunnen niets meer regelen","toelichting":"inwoners, bedrijven of medewerkers merken de storing, maar de wettelijke taak gaat met een omweg door en er komt geen wettelijke termijn in gevaar","voorbeeld":"parkeervergunningen, afvalkalender met afspraak"},{"waarde":3,"label":"een wettelijke taak of termijn raakt in gevaar","toelichting":"een wettelijke taak kan ook met een omweg niet worden uitgevoerd, of een wettelijke termijn wordt overschreden (denk aan 8 weken Wabo of 6 weken bezwaar). Een back-up of ondersteunend systeem scoort op de dienst waar het voor dient.","voorbeeld":"zaaksysteem met wettelijke termijnen, uitkeringsadministratie"},{"waarde":4,"label":"het staat op de lijst vitale processen","toelichting":"alleen als de dienst op de gepubliceerde lijst van vitale processen (NCTV) staat, of het ministerie van uw taak dat schriftelijk heeft bevestigd. Anders hooguit 3, ook als andere overheden afhankelijk zijn: schrijf dat dan bij ketenafhankelijkheid. Vraagt bereik 3 of hoger en tijd 3 of hoger.","voorbeeld":"112 en meldkamers, DigiD"}],"id":"taak"},{"factor":"tijd","vraag":"Na hoeveel tijd zonder deze dienst kunt u een wettelijke taak niet meer uitvoeren of een termijn niet meer halen?","keuzelijst":"binnen 4 uur | binnen een dag | binnen 3 dagen | binnen een week | later. Weet u het niet: kies de snellere.","opties":[{"waarde":4,"label":"binnen 4 uur","toelichting":"hooguit vier uur (24/7)","voorbeeld":null},{"waarde":3,"label":"binnen een dag","toelichting":"tot een dag","voorbeeld":null},{"waarde":2,"label":"binnen 3 dagen","toelichting":"tot drie dagen","voorbeeld":null},{"waarde":1,"label":"binnen een week","toelichting":"tot een week","voorbeeld":null},{"waarde":0,"label":"later. Weet u het niet: kies de snellere.","toelichting":"langer dan een week","voorbeeld":null}],"id":"tijd"},{"factor":"gegevens","vraag":"Welke gegevens staan erin? Kies de hoogste klasse die erin kan staan.","keuzelijst":"openbaar | intern | persoonsgegevens (ook BSN) | bijzondere of strafrechtelijke | staatsgeheim","opties":[{"waarde":0,"label":"openbaar","toelichting":"niets; openbaar","voorbeeld":"open data, kaartlagen"},{"waarde":1,"label":"intern","toelichting":"intern: geen persoonsgegevens, of alleen naam, e-mail en inloggegevens van eigen medewerkers","voorbeeld":"interne notulen zonder persoonsgegevens"},{"waarde":2,"label":"persoonsgegevens (ook BSN)","toelichting":"schade voor personen; persoonsgegevens van inwoners, klanten of derden, ook BSN; of bedrijfsvertrouwelijk","voorbeeld":"zaakdossiers, vergunningen, kentekens bij parkeren"},{"waarde":3,"label":"bijzondere of strafrechtelijke","toelichting":"ernstige schade of chantage; bijzondere (art. 9 AVG) of strafrechtelijke (art. 10 AVG) gegevens, ook verzuim- of gezondheidsgegevens in HR, of Departementaal Vertrouwelijk","voorbeeld":"GGD- en jeugdhulpdossiers, politieregistraties, verzuimregistratie"},{"waarde":4,"label":"staatsgeheim","toelichting":"gevaar voor de staatsveiligheid; staatsgeheim. Vraagt een rubriceringsbesluit (nummer noteren).","voorbeeld":"gerubriceerde Defensiestukken"}],"id":"gegevens"},{"factor":"scope","vraag":"Host de leverancier de dienst, of draait die op zijn infrastructuur? ja = cloud","keuzelijst":"ja | nee","opties":[{"waarde":true,"label":"ja","toelichting":"","voorbeeld":null},{"waarde":false,"label":"nee","toelichting":"","voorbeeld":null}],"id":"host","bron_vraag":"Host de leverancier de dienst, of levert hij de dienst die op zijn infrastructuur draait, ook via een onderaannemer of groepsmaatschappij, ook voor back-ups? (ja = cloud)"},{"factor":"scope","vraag":"Heeft de leverancier toegang tot uw systemen of gegevens, ook op afstand, voor support of via updates en telemetrie? ja = beheer","keuzelijst":"ja | nee","opties":[{"waarde":true,"label":"ja","toelichting":"","voorbeeld":null},{"waarde":false,"label":"nee","toelichting":"","voorbeeld":null}],"id":"toegang","bron_vraag":"Heeft de leverancier toegang tot de systemen of gegevens van de opdrachtgever, ook op afstand of voor support? (beheer)"},{"factor":"scope","vraag":"Draait de software bij u zelf en hangt u af van licentie of updates van de leverancier? ja = software","keuzelijst":"ja | nee","opties":[{"waarde":true,"label":"ja","toelichting":"","voorbeeld":null},{"waarde":false,"label":"nee","toelichting":"","voorbeeld":null}],"id":"licentie","bron_vraag":"Draait de opdrachtgever software van de leverancier zelf en hangt hij af van licentie of updates? (software)"},{"factor":"vervangtijd","vraag":"Hoe lang duurt het om deze dienst zonder deze leverancier (en zonder zijn groep) weer te laten werken, inclusief gegevens overzetten, koppelingen, testen en opleiden?","keuzelijst":"3 dagen | 2 weken | 3 maanden | een jaar | langer of niet","opties":[{"waarde":0,"label":"3 dagen","toelichting":"binnen drie dagen","voorbeeld":null},{"waarde":1,"label":"2 weken","toelichting":"binnen twee weken","voorbeeld":null},{"waarde":2,"label":"3 maanden","toelichting":"binnen drie maanden","voorbeeld":null},{"waarde":3,"label":"een jaar","toelichting":"binnen een jaar","voorbeeld":null},{"waarde":4,"label":"langer of niet","toelichting":"langer dan een jaar of niet","voorbeeld":null}],"id":"vervangtijd"},{"factor":"ondergrens","vraag":"Valt het systeem onder een van de punten (a), (b) of (c) bij ondergrens hierboven? ja = ondergrens 3","keuzelijst":"ja | nee","opties":[{"waarde":3,"label":"ja","toelichting":"(a) systeem van politie, OM, DJI, reclassering, defensie, inlichtingendiensten, brandweer, GHOR of meldkamer; (b) systeem voor handhaving door BOA's of toezichthouders waarmee strafbare feiten worden vastgelegd; (c) brongegevens van een basisregistratie waarvan u bronhouder bent (BRP, BRK, BAG, BGT, WOZ, HR, BRT, BRO, BRV, BRI), ook elke kopie, replica, afgeleide of cache. Forensische geneeskunde en vreemdelingenbewaring tellen mee. Parkeervergunningen, vergunningverlening en burgerzaken-formulieren zonder opsporing: nee. De aanbestedende dienst bepaalt de classificatie; opmerkingen van inschrijvers zijn niet bindend.","voorbeeld":null},{"waarde":0,"label":"nee","toelichting":"geen","voorbeeld":null}],"id":"ondergrens"},{"factor":"wettelijk_minimum","vraag":"Schrijft een wet of rijksbreed beleid een minimumniveau voor? Noteer de vindplaats en datum.","keuzelijst":"nee | ja, met vindplaats","opties":[{"waarde":0,"label":"nee","toelichting":"","voorbeeld":null},{"waarde":1,"label":"ja, met vindplaats","toelichting":"wettelijke minimumeisen en rijksbreed beleid (met vindplaats en datum) blijven de ondergrens; de formule mag er nooit onder komen. Zonder wettelijk_bron geeft bereken.py een ValueError. Het minimum geldt ook bij scope geen (dan gerekend als beheer, met waarschuwing). Een voorstel voor een wet (zoals CADA) is geen wet: gebruik daarvoor de ondergrens of de open_keuze.","voorbeeld":null}],"id":"wettelijk_minimum"}],"toegang_uitgesloten":{"vraag":"waar of onwaar; alleen waar met bewijs (architectuur en contractueel verbod). Telt alleen bij scope software of geen met gegevens >= 1.","opties":[{"waarde":true,"label":"ja"},{"waarde":false,"label":"nee"}]},"wettelijk_minimum":{"uitleg":"wettelijke minimumeisen en rijksbreed beleid (met vindplaats en datum) blijven de ondergrens; de formule mag er nooit onder komen. Zonder wettelijk_bron geeft bereken.py een ValueError. Het minimum geldt ook bij scope geen (dan gerekend als beheer, met waarschuwing). Een voorstel voor een wet (zoals CADA) is geen wet: gebruik daarvoor de ondergrens of de open_keuze."},"scope_uitkomst":"host ja = cloud; anders toegang ja en licentie ja = beheer+software; alleen toegang = beheer; alleen licentie = software; geen van drie = geen","scope":{"cloud":{"omschrijving":"leverancier host of levert de dienst (SaaS, IaaS/PaaS, hosting, datacenter)","doelen":["SOV-1","SOV-2","SOV-3","SOV-4","SOV-5","SOV-6","SOV-7","SOV-8"],"toegang":"ja"},"beheer":{"omschrijving":"leverancier beheert en heeft toegang, maar host niet zelf","doelen":["SOV-1","SOV-2","SOV-3","SOV-4","SOV-7"],"toegang":"ja"},"software":{"omschrijving":"software die de opdrachtgever zelf draait; afhankelijk van licentie en updates","doelen":["SOV-1","SOV-2","SOV-4","SOV-5","SOV-6","SOV-7"],"toegang":"nee"},"beheer+software":{"omschrijving":"beheer met toegang en ook software van de leverancier","doelen":["SOV-1","SOV-2","SOV-3","SOV-4","SOV-5","SOV-6","SOV-7"],"toegang":"ja"},"geen":{"omschrijving":"advies, inhuur, losse hardware, drukwerk: geen dienst waar het framework over gaat","doelen":[],"toegang":"nee"}},"toegang_regel":"Bij scope software of geen en gegevens >= 1 telt toegang tenzij toegang_uitgesloten is aangetoond (architectuur en contractueel verbod). Zonder bewijs wordt software gerekend als beheer+software en geen als beheer. Bij gegevens 0 (openbaar) verandert de scope niet.","invulregel":["Vervangtijd: reken met de bouwsnelheid van nu, ook met AI. De tijd zit meestal in gegevens overzetten, koppelingen, testen, toelating en opleiden, niet in programmeren.","Bij meerdere functies onder een contract geldt de vervangtijd van het geheel. Per functie rekenen en het hoogste per doel nemen kan met bereken_pakket.","Elke score krijgt een zin uitleg van de invuller; bij een groot orgaan scoren meerdere mensen onafhankelijk en daarna volgt consensus (zie gevoeligheid).","Wie vervangtijd 0 of 1 invult, onderbouwt dat met een exitplan of migratieschatting (de uitvoer meldt dit onder bewijsplicht).","Vervangtijd telt zonder deze leverancier en zonder zijn groep: een tweede regio of een product van dezelfde leverancier of groepsmaatschappij is geen vervanging.","Scoor nooit alleen de zwaarste functie met de zwaarste waarde per factor (dat geeft fantoomniveaus). Reken per functie en neem per doel het hoogste (bereken_pakket).","Erfregel: draagt de dienst een proces dat zonder de dienst stilvalt (bijv. inlog of DNS onder een vitaal proces), neem dan de taak van dat proces over.","Anti-splitsing: percelen of losse contracten bij dezelfde leverancier of hetzelfde concern tellen voor vervangtijd als een geheel. Splitsen mag niet tot een lager niveau leiden dan voor de samengestelde opdracht.","Een perceel dat technisch gekoppeld is aan een functie met niveau n krijgt minstens n op SOV-2, SOV-3, SOV-4 en SOV-7.","De classificatie volgt het feitelijke gebruik en de aard van de gegevens, niet de titel of omschrijving van de uitvraag. De kalibratie op tendersoort is een startwaarde, geen eindoordeel.","Gegevens 4 en wettelijk_minimum 4 vragen een rubriceringsbesluit of vindplaats, en een tweede ondertekenaar.","Gebruiksdrift: komt er later een zwaardere gegevensklasse in de dienst (bijv. bijzondere persoonsgegevens in een AI-dienst), dan volgt een nieuwe classificatie. De leverancier meldt afwijkend gebruik schriftelijk.","Weet u een score niet: kies de hoogste, markeer 'twijfel' en laat de tweede persoon die score beoordelen."],"parameters":{"plafond_eis":3,"plafond_bron":"Gunning EC Cloud III (2026): geen aanbieder op SEAL-4; persbericht Europese Commissie, tweedehands gelezen","plafond_geldig_tot":"2027-06-30"},"gewichten_score":{"SOV-1":15,"SOV-2":10,"SOV-3":10,"SOV-4":15,"SOV-5":20,"SOV-6":15,"SOV-7":10,"SOV-8":5},"geldt_voor":"De eis geldt voor de hele dienst zoals die aan de opdrachtgever wordt geleverd: elke onderliggende dienst, elke regio en tenant, elke onderaannemer en elke groepsmaatschappij van de leverancier.","motivering":"bij eisniveau >= 3 is een schriftelijke motivering (welke factor, welke bron) en een marktverkenning verplicht voordat het als eis wordt gesteld","status":"Europese Commissie, Cloud Sovereignty Framework v1.2.1 (okt. 2025)"};
+  CS.sealformuleRegels = {"versie":"3.0","bron":{"framework":"Europese Commissie, Cloud Sovereignty Framework v1.2.1 (okt. 2025)","uit_framework":["SEAL-0..4 en hun omschrijving (par. 3)","acht doelen SOV-1..SOV-8 en bijdragende factoren (par. 2 en 4)","de aanbesteding stelt PER DOEL een minimum-SEAL; een inschrijving moet dat op elk doel halen (par. 1 en 4)","daarnaast een Sovereignty Score als gunningscriterium, gewogen per doel (par. 5)","het framework gaat over clouddiensten (par. 1)"],"eigen_aanname":["de schalen taak, bereik, tijd, vervangtijd, gegevens","de samenvoeging tot U en de grens door de vervangtijd","welke factor welk doel drijft, en welke doelen eis of gunningscriterium zijn","de combinatieregel, de staatsgeheim-regel en de pakketregel","de standaardwaarden per tendersoort en de signaalwoorden (alleen kalibratie)","dat SOV-1 een eis is vanaf 3 en SOV-5, SOV-6 en SOV-8 gunning zijn, en dat SOV-8 constant 0 blijft (duurzaamheid loopt niet via kritikaliteit)","dat SOV-5 niet alleen hardware dekt maar ook herkomst van firmware, software en updates; de formule rekent alleen met U-1 omdat een volledige EU-keten onrealistisch is"]},"vragen":[{"factor":"bereik","vraag":"Wie bedient u met deze dienst?","keuzelijst":"enkele collega's | een afdeling | de hele organisatie of de inwoners | meerdere organisaties | heel Nederland","opties":[{"waarde":0,"label":"enkele collega's","toelichting":"een of enkele medewerkers","voorbeeld":"een testomgeving"},{"waarde":1,"label":"een afdeling","toelichting":"een afdeling of team","voorbeeld":"de afdeling vergunningen"},{"waarde":2,"label":"de hele organisatie of de inwoners","toelichting":"de hele eigen organisatie, of de inwoners en bedrijven van een gemeente, provincie of waterschap","voorbeeld":"alle medewerkers van een gemeente, of alle inwoners van een gemeente"},{"waarde":3,"label":"meerdere organisaties","toelichting":"meerdere organisaties die samen een taak uitvoeren (regio, gemeenschappelijke regeling, keten)","voorbeeld":"een veiligheidsregio, een samenwerkingsverband van gemeenten"},{"waarde":4,"label":"heel Nederland","toelichting":"heel Nederland (alle inwoners of alle overheden)","voorbeeld":"BRP-bevraging, DigiD"}],"id":"bereik"},{"factor":"taak","vraag":"Wat is het ergste dat gebeurt als de dienst een week uitvalt?","keuzelijst":"niets | werk loopt achter | inwoners kunnen niets meer regelen | een wettelijke taak of termijn raakt in gevaar | het staat op de lijst vitale processen","opties":[{"waarde":0,"label":"niets","toelichting":"niets van belang; comfort","voorbeeld":"kantine-app"},{"waarde":1,"label":"werk loopt achter","toelichting":"ondersteunend werk loopt vertraging op","voorbeeld":"interne rapportage, website met alleen informatie"},{"waarde":2,"label":"inwoners kunnen niets meer regelen","toelichting":"inwoners, bedrijven of medewerkers merken de storing, maar de wettelijke taak gaat met een omweg door en er komt geen wettelijke termijn in gevaar","voorbeeld":"parkeervergunningen, afvalkalender met afspraak"},{"waarde":3,"label":"een wettelijke taak of termijn raakt in gevaar","toelichting":"een wettelijke taak kan ook met een omweg niet worden uitgevoerd, of een wettelijke termijn wordt overschreden (denk aan 8 weken Wabo of 6 weken bezwaar). Een back-up of ondersteunend systeem scoort op de dienst waar het voor dient.","voorbeeld":"zaaksysteem met wettelijke termijnen, uitkeringsadministratie"},{"waarde":4,"label":"het staat op de lijst vitale processen","toelichting":"alleen als de dienst op de gepubliceerde lijst van vitale processen (NCTV) staat, of het ministerie van uw taak dat schriftelijk heeft bevestigd. Anders hooguit 3, ook als andere overheden afhankelijk zijn: schrijf dat dan bij ketenafhankelijkheid. Vraagt bereik 3 of hoger en tijd 3 of hoger.","voorbeeld":"112 en meldkamers, DigiD"}],"id":"taak"},{"factor":"tijd","vraag":"Na hoeveel tijd zonder deze dienst kunt u een wettelijke taak niet meer uitvoeren of een termijn niet meer halen?","keuzelijst":"binnen 4 uur | binnen een dag | binnen 3 dagen | binnen een week | later. Weet u het niet: kies de snellere.","opties":[{"waarde":4,"label":"binnen 4 uur","toelichting":"hooguit vier uur (24/7)","voorbeeld":null},{"waarde":3,"label":"binnen een dag","toelichting":"tot een dag","voorbeeld":null},{"waarde":2,"label":"binnen 3 dagen","toelichting":"tot drie dagen","voorbeeld":null},{"waarde":1,"label":"binnen een week","toelichting":"tot een week","voorbeeld":null},{"waarde":0,"label":"later. Weet u het niet: kies de snellere.","toelichting":"langer dan een week","voorbeeld":null}],"id":"tijd"},{"factor":"gegevens","vraag":"Welke gegevens staan erin? Kies de hoogste klasse die erin kan staan.","keuzelijst":"openbaar | intern | persoonsgegevens (ook BSN) | bijzondere of strafrechtelijke | staatsgeheim","opties":[{"waarde":0,"label":"openbaar","toelichting":"niets; openbaar","voorbeeld":"open data, kaartlagen"},{"waarde":1,"label":"intern","toelichting":"intern: geen persoonsgegevens, of alleen naam, e-mail en inloggegevens van eigen medewerkers","voorbeeld":"interne notulen zonder persoonsgegevens"},{"waarde":2,"label":"persoonsgegevens (ook BSN)","toelichting":"schade voor personen; persoonsgegevens van inwoners, klanten of derden, ook BSN; of bedrijfsvertrouwelijk","voorbeeld":"zaakdossiers, vergunningen, kentekens bij parkeren"},{"waarde":3,"label":"bijzondere of strafrechtelijke","toelichting":"ernstige schade of chantage; bijzondere (art. 9 AVG) of strafrechtelijke (art. 10 AVG) gegevens, ook verzuim- of gezondheidsgegevens in HR, of Departementaal Vertrouwelijk","voorbeeld":"GGD- en jeugdhulpdossiers, politieregistraties, verzuimregistratie"},{"waarde":4,"label":"staatsgeheim","toelichting":"gevaar voor de staatsveiligheid; staatsgeheim. Vraagt een rubriceringsbesluit (nummer noteren).","voorbeeld":"gerubriceerde Defensiestukken"}],"id":"gegevens"},{"factor":"scope","vraag":"Host de leverancier de dienst, of draait die op zijn infrastructuur? ja = cloud","keuzelijst":"ja | nee","opties":[{"waarde":true,"label":"ja","toelichting":"","voorbeeld":null},{"waarde":false,"label":"nee","toelichting":"","voorbeeld":null}],"id":"host","bron_vraag":"Host de leverancier de dienst, of levert hij de dienst die op zijn infrastructuur draait, ook via een onderaannemer of groepsmaatschappij, ook voor back-ups? (ja = cloud)"},{"factor":"scope","vraag":"Heeft de leverancier toegang tot uw systemen of gegevens, ook op afstand, voor support of via updates en telemetrie? ja = beheer","keuzelijst":"ja | nee","opties":[{"waarde":true,"label":"ja","toelichting":"","voorbeeld":null},{"waarde":false,"label":"nee","toelichting":"","voorbeeld":null}],"id":"toegang","bron_vraag":"Heeft de leverancier toegang tot de systemen of gegevens van de opdrachtgever, ook op afstand of voor support? (beheer)"},{"factor":"scope","vraag":"Draait de software bij u zelf en hangt u af van licentie of updates van de leverancier? ja = software","keuzelijst":"ja | nee","opties":[{"waarde":true,"label":"ja","toelichting":"","voorbeeld":null},{"waarde":false,"label":"nee","toelichting":"","voorbeeld":null}],"id":"licentie","bron_vraag":"Draait de opdrachtgever software van de leverancier zelf en hangt hij af van licentie of updates? (software)"},{"factor":"vervangtijd","vraag":"Hoe lang duurt het om deze dienst zonder deze leverancier (en zonder zijn groep) weer te laten werken, inclusief gegevens overzetten, koppelingen, testen en opleiden?","keuzelijst":"3 dagen | 2 weken | 3 maanden | een jaar | langer of niet","opties":[{"waarde":0,"label":"3 dagen","toelichting":"binnen drie dagen","voorbeeld":null},{"waarde":1,"label":"2 weken","toelichting":"binnen twee weken","voorbeeld":null},{"waarde":2,"label":"3 maanden","toelichting":"binnen drie maanden","voorbeeld":null},{"waarde":3,"label":"een jaar","toelichting":"binnen een jaar","voorbeeld":null},{"waarde":4,"label":"langer of niet","toelichting":"langer dan een jaar of niet","voorbeeld":null}],"id":"vervangtijd"},{"factor":"ondergrens","vraag":"Valt het systeem onder een van de punten (a), (b) of (c) bij ondergrens hierboven? ja = ondergrens 3","keuzelijst":"ja | nee","opties":[{"waarde":3,"label":"ja","toelichting":"(a) systeem van politie, OM, DJI, reclassering, defensie, inlichtingendiensten, brandweer, GHOR of meldkamer; (b) systeem voor handhaving door BOA's of toezichthouders waarmee strafbare feiten worden vastgelegd; (c) brongegevens van een basisregistratie waarvan u bronhouder bent (BRP, BRK, BAG, BGT, WOZ, HR, BRT, BRO, BRV, BRI), ook elke kopie, replica, afgeleide of cache. Forensische geneeskunde en vreemdelingenbewaring tellen mee. Parkeervergunningen, vergunningverlening en burgerzaken-formulieren zonder opsporing: nee. De aanbestedende dienst bepaalt de classificatie; opmerkingen van inschrijvers zijn niet bindend.","voorbeeld":null},{"waarde":0,"label":"nee","toelichting":"geen","voorbeeld":null}],"id":"ondergrens"},{"factor":"wettelijk_minimum","vraag":"Schrijft een wet of rijksbreed beleid een minimumniveau voor? Noteer de vindplaats en datum.","keuzelijst":"nee | ja, met vindplaats","opties":[{"waarde":0,"label":"nee","toelichting":"","voorbeeld":null},{"waarde":1,"label":"ja, met vindplaats","toelichting":"wettelijke minimumeisen en rijksbreed beleid (met vindplaats en datum) blijven de ondergrens; de formule mag er nooit onder komen. Zonder wettelijk_bron geeft bereken.py een ValueError. Het minimum geldt ook bij scope geen (dan gerekend als beheer, met waarschuwing). Een voorstel voor een wet (zoals CADA) is geen wet: gebruik daarvoor de ondergrens of de open_keuze.","voorbeeld":null}],"id":"wettelijk_minimum"}],"toegang_uitgesloten":{"vraag":"waar of onwaar; alleen waar met bewijs (architectuur en contractueel verbod). Telt alleen bij scope software of geen met gegevens >= 1.","opties":[{"waarde":true,"label":"ja"},{"waarde":false,"label":"nee"}]},"wettelijk_minimum":{"uitleg":"wettelijke minimumeisen en rijksbreed beleid (met vindplaats en datum) blijven de ondergrens; de formule mag er nooit onder komen. Zonder wettelijk_bron geeft bereken.py een ValueError. Het minimum geldt ook bij scope geen (dan gerekend als beheer, met waarschuwing). Een voorstel voor een wet (zoals CADA) is geen wet: gebruik daarvoor de ondergrens of de open_keuze."},"scope_uitkomst":"host ja = cloud; anders toegang ja en licentie ja = beheer+software; alleen toegang = beheer; alleen licentie = software; geen van drie = geen","scope":{"cloud":{"omschrijving":"leverancier host of levert de dienst (SaaS, IaaS/PaaS, hosting, datacenter)","doelen":["SOV-1","SOV-2","SOV-3","SOV-4","SOV-5","SOV-6","SOV-7","SOV-8"],"toegang":"ja"},"beheer":{"omschrijving":"leverancier beheert en heeft toegang, maar host niet zelf","doelen":["SOV-1","SOV-2","SOV-3","SOV-4","SOV-7"],"toegang":"ja"},"software":{"omschrijving":"software die de opdrachtgever zelf draait; afhankelijk van licentie en updates","doelen":["SOV-1","SOV-2","SOV-4","SOV-5","SOV-6","SOV-7"],"toegang":"nee"},"beheer+software":{"omschrijving":"beheer met toegang en ook software van de leverancier","doelen":["SOV-1","SOV-2","SOV-3","SOV-4","SOV-5","SOV-6","SOV-7"],"toegang":"ja"},"geen":{"omschrijving":"advies, inhuur, losse hardware, drukwerk: geen dienst waar het framework over gaat","doelen":[],"toegang":"nee"}},"toegang_regel":"Bij scope software of geen en gegevens >= 1 telt toegang tenzij toegang_uitgesloten is aangetoond (architectuur en contractueel verbod). Zonder bewijs wordt software gerekend als beheer+software en geen als beheer. Bij gegevens 0 (openbaar) verandert de scope niet.","invulregel":["Vervangtijd: reken met de bouwsnelheid van nu, ook met AI. De tijd zit meestal in gegevens overzetten, koppelingen, testen, toelating en opleiden, niet in programmeren.","Bij meerdere functies onder een contract geldt de vervangtijd van het geheel. Per functie rekenen en het hoogste per doel nemen kan met bereken_pakket.","Elke score krijgt een zin uitleg van de invuller; bij een groot orgaan scoren meerdere mensen onafhankelijk en daarna volgt consensus (zie gevoeligheid).","Wie vervangtijd 0 of 1 invult, onderbouwt dat met een exitplan of migratieschatting (de uitvoer meldt dit onder bewijsplicht).","Vervangtijd telt zonder deze leverancier en zonder zijn groep: een tweede regio of een product van dezelfde leverancier of groepsmaatschappij is geen vervanging.","Scoor nooit alleen de zwaarste functie met de zwaarste waarde per factor (dat geeft fantoomniveaus). Reken per functie en neem per doel het hoogste (bereken_pakket).","Erfregel: draagt de dienst een proces dat zonder de dienst stilvalt (bijv. inlog of DNS onder een vitaal proces), neem dan de taak van dat proces over.","Anti-splitsing: percelen of losse contracten bij dezelfde leverancier of hetzelfde concern tellen voor vervangtijd als een geheel. Splitsen mag niet tot een lager niveau leiden dan voor de samengestelde opdracht.","Een perceel dat technisch gekoppeld is aan een functie met niveau n krijgt minstens n op SOV-2, SOV-3, SOV-4 en SOV-7.","De classificatie volgt het feitelijke gebruik en de aard van de gegevens, niet de titel of omschrijving van de uitvraag. De kalibratie op tendersoort is een startwaarde, geen eindoordeel.","Gegevens 4 en wettelijk_minimum 4 vragen een rubriceringsbesluit of vindplaats, en een tweede ondertekenaar.","Gebruiksdrift: komt er later een zwaardere gegevensklasse in de dienst (bijv. bijzondere persoonsgegevens in een AI-dienst), dan volgt een nieuwe classificatie. De leverancier meldt afwijkend gebruik schriftelijk.","Weet u een score niet: kies de hoogste, markeer 'twijfel' en laat de tweede persoon die score beoordelen."],"parameters":{"plafond_eis":3,"plafond_bron":"Gunning EC Cloud III (2026): geen aanbieder op SEAL-4; persbericht Europese Commissie, tweedehands gelezen","plafond_geldig_tot":"2027-06-30"},"gewichten_score":{"SOV-1":15,"SOV-2":10,"SOV-3":10,"SOV-4":15,"SOV-5":20,"SOV-6":15,"SOV-7":10,"SOV-8":5},"geldt_voor":"De eis geldt voor de hele dienst zoals die aan de opdrachtgever wordt geleverd: elke onderliggende dienst, elke regio en tenant, elke onderaannemer en elke groepsmaatschappij van de leverancier.","motivering":"bij eisniveau >= 3 is een schriftelijke motivering (welke factor, welke bron) en een marktverkenning verplicht voordat het als eis wordt gesteld","status":"Europese Commissie, Cloud Sovereignty Framework v1.2.1 (okt. 2025)","kalibratie":{"per_tendersoort":{"ict-saas":{"taak":2,"tijd":2,"vervangtijd":3,"gegevens":2,"scope":"cloud"},"ict-iaas":{"taak":3,"tijd":3,"vervangtijd":3,"gegevens":2,"scope":"cloud"},"ict-m365":{"taak":2,"tijd":3,"vervangtijd":3,"gegevens":2,"scope":"cloud"},"ict-zaak":{"taak":3,"tijd":2,"vervangtijd":3,"gegevens":2,"scope":"cloud"},"ict-dms":{"taak":2,"tijd":1,"vervangtijd":3,"gegevens":2,"scope":"cloud"},"ict-burgerzaken":{"taak":3,"tijd":3,"vervangtijd":3,"gegevens":2,"scope":"cloud"},"ict-bi":{"taak":1,"tijd":1,"vervangtijd":2,"gegevens":2,"scope":"cloud"},"ict-iam":{"taak":3,"tijd":3,"vervangtijd":3,"gegevens":2,"scope":"cloud"},"ict-soc":{"taak":3,"tijd":3,"vervangtijd":2,"gegevens":2,"scope":"beheer"},"ict-pentest":{"taak":1,"tijd":0,"vervangtijd":0,"gegevens":2,"scope":"geen"},"ict-integratie":{"taak":3,"tijd":3,"vervangtijd":3,"gegevens":2,"scope":"cloud"},"ict-ai":{"taak":1,"tijd":1,"vervangtijd":1,"gegevens":2,"scope":"cloud"},"ict-werkplek":{"taak":2,"tijd":2,"vervangtijd":2,"gegevens":1,"scope":"geen"},"ict-contact":{"taak":2,"tijd":3,"vervangtijd":2,"gegevens":2,"scope":"cloud"},"ict-web":{"taak":1,"tijd":1,"vervangtijd":1,"gegevens":1,"scope":"cloud"},"ict-maatwerk":{"taak":2,"tijd":1,"vervangtijd":2,"gegevens":2,"scope":"software"},"ict-beheer":{"taak":2,"tijd":2,"vervangtijd":2,"gegevens":2,"scope":"beheer"},"ict-datacenter":{"taak":3,"tijd":4,"vervangtijd":4,"gegevens":2,"scope":"cloud"},"ict-netwerk":{"taak":3,"tijd":3,"vervangtijd":3,"gegevens":1,"scope":"beheer"},"ict-gis":{"taak":1,"tijd":1,"vervangtijd":1,"gegevens":0,"scope":"cloud"},"ict-iot":{"taak":1,"tijd":1,"vervangtijd":2,"gegevens":1,"scope":"cloud"},"ict-tenderplatform":{"taak":1,"tijd":1,"vervangtijd":1,"gegevens":2,"scope":"cloud"},"fac-print":{"taak":1,"tijd":1,"vervangtijd":1,"gegevens":2,"scope":"geen"},"inh-ict":{"taak":1,"tijd":0,"vervangtijd":0,"gegevens":2,"scope":"geen"},"vei-camera":{"taak":2,"tijd":2,"vervangtijd":2,"gegevens":3,"scope":"cloud"},"vei-crisis":{"taak":3,"tijd":4,"vervangtijd":3,"gegevens":2,"scope":"cloud"},"vei-anpr":{"taak":2,"tijd":1,"vervangtijd":2,"gegevens":3,"scope":"cloud"},"prov-gis":{"taak":1,"tijd":1,"vervangtijd":1,"gegevens":0,"scope":"cloud"},"ws-scada":{"taak":3,"tijd":4,"vervangtijd":4,"gegevens":1,"scope":"software"},"rijk-pdirekt":{"taak":2,"tijd":2,"vervangtijd":3,"gegevens":3,"scope":"cloud"},"rijk-reisdocumenten":{"taak":3,"tijd":2,"vervangtijd":4,"gegevens":3,"scope":"cloud"},"rijk-defensie":{"taak":4,"tijd":4,"vervangtijd":4,"gegevens":4,"scope":"cloud"},"rijk-gerubriceerd":{"taak":3,"tijd":2,"vervangtijd":4,"gegevens":4,"scope":"cloud"},"rijk-justitie":{"taak":3,"tijd":3,"vervangtijd":3,"gegevens":3,"scope":"cloud"},"rijk-belasting":{"taak":3,"tijd":3,"vervangtijd":4,"gegevens":3,"scope":"cloud"},"rijk-uitkeringen":{"taak":3,"tijd":3,"vervangtijd":4,"gegevens":3,"scope":"cloud"},"rijk-logius":{"taak":4,"tijd":4,"vervangtijd":3,"gegevens":2,"scope":"cloud"},"rijk-douane":{"taak":3,"tijd":3,"vervangtijd":3,"gegevens":2,"scope":"cloud"},"rijk-vreemdelingen":{"taak":3,"tijd":2,"vervangtijd":3,"gegevens":3,"scope":"cloud"},"rijk-statistiek":{"taak":1,"tijd":1,"vervangtijd":1,"gegevens":2,"scope":"cloud"},"rijk-subsidies":{"taak":2,"tijd":1,"vervangtijd":2,"gegevens":2,"scope":"cloud"},"rijk-diplomatie":{"taak":3,"tijd":3,"vervangtijd":4,"gegevens":4,"scope":"cloud"},"rijk-inlichtingen":{"taak":4,"tijd":4,"vervangtijd":4,"gegevens":4,"scope":"cloud"},"rijk-rws-ot":{"taak":4,"tijd":4,"vervangtijd":4,"gegevens":1,"scope":"software"},"rijk-kamerstukken":{"taak":2,"tijd":2,"vervangtijd":2,"gegevens":3,"scope":"cloud"},"rijk-rijksmail":{"taak":2,"tijd":3,"vervangtijd":3,"gegevens":3,"scope":"cloud"},"rijk-onderwijs":{"taak":3,"tijd":2,"vervangtijd":3,"gegevens":2,"scope":"cloud"}},"bereik_uit_soort_organisatie":{"exact":{"Rijk":4,"Provincie":3,"Waterschap":3,"Gemeenschappelijke regeling / uitvoeringsorganisatie":3,"Gemeente":2},"standaard":2},"ondergrens_per_tendersoort":["ict-burgerzaken","vei-camera","vei-crisis","vei-anpr","rijk-justitie","rijk-defensie","rijk-inlichtingen","rijk-reisdocumenten"],"taak4_minimum":{"bereik":3,"tijd":3}}};
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
@@ -19871,6 +19887,194 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   }
 
   CS.formuleUi = { beschikbaar: beschikbaar, invoerUit: invoerUit, bepaal: bepaal, blokHtml: blokHtml, verwerk: verwerk, fouten: fouten, exportVan: exportVan, resultaatHtml: resultaatHtml, profielHtml: profielHtml };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+// Het SEAL-niveau volgt automatisch uit de tender: tendersoort (stap Uitbesteding) en soort organisatie geven via de
+// kalibratietabel uit seal-formule.yaml (CS.sealformuleRegels.kalibratie) de invoer voor CS.sealformule.bereken.
+// De aangeleverde gegevens (hoogste klasse uit de indeling, inclusief kruisbesmetting) mogen de factor gegevens alleen verhogen.
+// Geen taalmodel, geen vragen aan de ambtenaar. Het resultaat is een voorstel; de ambtenaar bevestigt het of kiest zelf een niveau.
+// Concept, indicatief; niet getoetst door inkoopdeskundige of jurist; geen juridisch advies.
+(function (root) {
+  var CS = root.CS = root.CS || {};
+
+  function lijst(x) { return Array.isArray(x) ? x : []; }
+  function eigen(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
+
+  // Groep uit de organisatielijst van de site naar de exacte waarde van de kolom 'soort organisatie' in de yaml.
+  // Uitvoeringsorganisaties en agentschappen horen bij het Rijk (bestuurslaag rijk in de organisatielijst).
+  var SOORT_ORGANISATIE = {
+    ministerie: 'Rijk', uitvoering: 'Rijk', hogecolleges: 'Rijk',
+    gemeente: 'Gemeente', openbaarlichaam: 'Gemeente', provincie: 'Provincie', waterschap: 'Waterschap',
+    samenwerking: 'Gemeenschappelijke regeling / uitvoeringsorganisatie'
+  };
+
+  function kalibratie() { return (CS.sealformuleRegels || {}).kalibratie || null; }
+  function soortOrganisatie(groep) { return eigen(SOORT_ORGANISATIE, groep) ? SOORT_ORGANISATIE[groep] : ''; }
+
+  // Invoer voor bereken() uit de kalibratietabel, zoals seal-formule/kalibreer.py die samenstelt (zonder signaalwoorden).
+  // gegevensMin: de hoogste gegevensklasse uit de aangeleverde gegevens (verhoogt alleen). null als de tendersoort niet in de tabel staat.
+  function kalibratieInvoer(tender, groep, gegevensMin) {
+    var k = kalibratie();
+    if (!k || !tender || !eigen(k.per_tendersoort, tender)) return null;
+    var w = k.per_tendersoort[tender];
+    var uit = k.bereik_uit_soort_organisatie, soort = soortOrganisatie(groep);
+    var bereik = eigen(uit.exact, soort) ? uit.exact[soort] : uit.standaard;
+    var taak = w.taak, tijd = w.tijd;
+    if (taak === 4) { bereik = Math.max(bereik, k.taak4_minimum.bereik); tijd = Math.max(tijd, k.taak4_minimum.tijd); }
+    var gegevens = typeof gegevensMin === 'number' ? Math.max(w.gegevens, gegevensMin) : w.gegevens;
+    return { taak: taak, bereik: bereik, tijd: tijd, vervangtijd: w.vervangtijd, gegevens: gegevens,
+      ondergrens: lijst(k.ondergrens_per_tendersoort).indexOf(tender) >= 0 ? 3 : 0, wettelijk_minimum: 0, scope: w.scope };
+  }
+
+  function nr(id) { var m = /^seal([0-4])$/.exec(String(id || '')); return m ? Number(m[1]) : null; }
+
+  // Gegevensklasse (0 t/m 4 uit seal-formule.yaml, factoren.gegevens) per soort gegevens van de indeling.
+  var KLASSE_PER_SOORT = { openbaar: 0, wettelijk: 1, persoonsgegevens: 2, bijzonder: 3, staatsgeheim: 4 };
+
+  // Hoogste gegevensklasse van de aangeleverde gegevens, met de namen en redenen van de kolommen die dat bepalen.
+  // Koppelsleutels (kruisbesmetting, CS.indeling.kruisPlan) tellen mee: ze brengen de kolom op klasse 3 of lager,
+  // nooit op 4; klasse 4 komt alleen uit de soort staatsgeheim.
+  function gegevensHoogste(state) {
+    var uit = { klasse: null, namen: [], redenen: [] };
+    function tel(k, klasse, reden) {
+      if (klasse == null) return;
+      if (uit.klasse == null || klasse > uit.klasse) { uit.klasse = klasse; uit.namen = []; uit.redenen = []; }
+      if (klasse !== uit.klasse) return;
+      if (k && k.naam && uit.namen.indexOf(k.naam) < 0) uit.namen.push(k.naam);
+      if (reden && uit.redenen.indexOf(reden) < 0) uit.redenen.push(reden);
+    }
+    var kols = lijst(state && state.kolommen).filter(Boolean);
+    kols.forEach(function (k) { tel(k, eigen(KLASSE_PER_SOORT, k.soort) ? KLASSE_PER_SOORT[k.soort] : null, ''); });
+    var kruis = {};
+    try { kruis = CS.indeling.kruisPlan(state) || {}; } catch (e) { kruis = {}; }
+    kols.forEach(function (k) {
+      var p = kruis[k.id];
+      if (p && nr(p.niveau) != null) tel(k, Math.min(3, nr(p.niveau)), lijst(p.redenen)[0] || '');
+    });
+    return uit;
+  }
+
+  // Zonder kalibratie voor de tendersoort: het hoogste niveau dat de indeling aan de gegevens geeft, met de kolommen en redenen daarvan.
+  function indelingHoogste(state) {
+    var uit = { klasse: null, namen: [], redenen: [] }, comps = [];
+    try { comps = lijst(CS.indeling.compartimenten(state)); } catch (e) { comps = []; }
+    comps.forEach(function (c) {
+      var n = nr(c.niveau);
+      if (n == null) return;
+      if (uit.klasse == null || n > uit.klasse) { uit.klasse = n; uit.namen = []; uit.redenen = []; }
+      if (n !== uit.klasse) return;
+      lijst(c.kolommen).forEach(function (e) {
+        if (e.kolom && e.kolom.naam) uit.namen.push(e.kolom.naam);
+        lijst(e.redenen).forEach(function (t) { if (t && uit.redenen.indexOf(t) < 0) uit.redenen.push(t); });
+      });
+    });
+    return uit;
+  }
+
+  function opsomming(namen) {
+    return namen.slice(0, 6).join(', ') + (namen.length > 6 ? ' en ' + (namen.length - 6) + ' andere' : '');
+  }
+
+  // { niveau: 0..4 of null, bron: 'formule' | 'gegevens' | 'geen', redenen: [..], uitkomst, invoer, gegevens }
+  function voorstel(state) {
+    var a = (state && state.aankoop) || {};
+    var g = gegevensHoogste(state || {});
+    var inv = kalibratieInvoer(a.tender, a.organisatieGroep, g.klasse);
+    if (inv && CS.sealformule) {
+      var u = null;
+      try { u = CS.sealformule.bereken(inv); } catch (e) { u = null; }
+      if (u && u.streefniveau != null) {
+        var tabel = kalibratieInvoer(a.tender, a.organisatieGroep, null);
+        var redenen = [];
+        if (u.bepalend.length) redenen.push('Bepaald door: ' + u.bepalend.join(', ') + '.');
+        var gezien = {};
+        CS.sealformule.DOELEN.forEach(function (d) {
+          var n = u.per_doel[d];
+          if (n === u.streefniveau && u.redenen[d] && !gezien[u.redenen[d]]) { gezien[u.redenen[d]] = true; redenen.push(d + ': ' + u.redenen[d] + '.'); }
+        });
+        if (g.klasse != null && g.klasse > tabel.gegevens) {
+          redenen.push('Uw gegevens verhogen de factor gegevens van ' + tabel.gegevens + ' naar ' + g.klasse + (g.namen.length ? ', bepaald door ' + opsomming(g.namen) : '') + '.');
+          g.redenen.slice(0, 4).forEach(function (t) { redenen.push(t); });
+        }
+        u.waarschuwingen.forEach(function (t) { redenen.push(t); });
+        return { niveau: u.streefniveau, bron: 'formule', redenen: redenen, uitkomst: u, invoer: inv, gegevens: g };
+      }
+    }
+    // Geen kalibratie voor deze tendersoort: het hoogste niveau van de gegevens, zoals de indeling dat bepaalt.
+    var h = indelingHoogste(state || {});
+    if (h.klasse != null) {
+      return { niveau: h.klasse, bron: 'gegevens', uitkomst: null, invoer: null, gegevens: h,
+        redenen: h.redenen.slice(0, 8) };
+    }
+    return { niveau: null, bron: 'geen', redenen: [], uitkomst: null, invoer: null, gegevens: g };
+  }
+
+  function zelfVan(state) {
+    if (!state.zelf || typeof state.zelf !== 'object') state.zelf = {};
+    var z = state.zelf;
+    ['niveau', 'voorstel', 'onderbouwing', 'scope', 'omvang', 'tender2'].forEach(function (k) { if (typeof z[k] !== 'string') z[k] = ''; });
+    if (!Array.isArray(z.scopes)) z.scopes = z.scope ? [z.scope] : [];
+    if (!Array.isArray(z.tenders)) z.tenders = [];
+    z.bevestigd = z.bevestigd === true;
+    return z;
+  }
+
+  // Berekent het voorstel en zet het in state.zelf. Een nieuw voorstel (andere tender of gegevens) vervangt een eerdere bevestiging.
+  function zorg(state) {
+    var z = zelfVan(state), v = voorstel(state);
+    var s = v.niveau == null ? '' : 'seal' + v.niveau;
+    if (z.voorstel !== s) { z.voorstel = s; z.niveau = s; z.bevestigd = false; }
+    return v;
+  }
+  // Eén knop: het voorstel bevestigen.
+  function bevestig(state) {
+    var z = zelfVan(state);
+    if (!z.voorstel) return false;
+    z.niveau = z.voorstel; z.bevestigd = true;
+    return true;
+  }
+  // Zelf een ander niveau kiezen (seal0 .. seal4).
+  function kies(state, niveauId) {
+    var z = zelfVan(state);
+    if (nr(niveauId) == null) return false;
+    z.niveau = niveauId; z.bevestigd = true;
+    return true;
+  }
+
+  // ---------- invoer voor CS.selectie.selecteer ----------
+  function kolommen(state) {
+    var uit = [], comps = [];
+    try { comps = lijst(CS.sjabloon && CS.sjabloon.compartimenten ? CS.sjabloon.compartimenten(state) : CS.indeling.compartimenten(state)); } catch (e) { comps = []; }
+    comps.forEach(function (c) { lijst(c.kolommen).forEach(function (e) { if (e && e.kolom) uit.push(e.kolom); }); });
+    return uit;
+  }
+  function datasoorten(state) {
+    var bekend = (CS.selectieregels && CS.selectieregels.selectie.datasoorten) || [], uit = {};
+    kolommen(state).forEach(function (k) { if (bekend.indexOf(k.soort) >= 0) uit[k.soort] = true; });
+    return Object.keys(uit);
+  }
+  // Scope en omvang volgen uit wat al bekend is (voorbeeldcasus of de antwoorden bij het aanleveren); is dat er niet, dan
+  // wordt niets weggestreept: de eisen blijven staan.
+  function selectieInvoer(state, niveauNummer) {
+    var z = zelfVan(state), a = (state && state.aankoop) || {}, w = ((state && state.invoer) || {}).waarden || {};
+    var tender = z.tenders.length ? z.tenders.slice() : (a.tender && a.tender !== 'anders' ? [a.tender] : []);
+    var scope = z.scopes.length ? z.scopes.slice() : [];
+    if (!scope.length && typeof w.omvang === 'string' && w.omvang && CS.selectie && eigen(CS.selectie.scopes(), w.omvang)) scope = [w.omvang];
+    var omvang = z.omvang || (typeof w.applicaties === 'number' && w.applicaties > 0 ? w.applicaties : undefined);
+    return { niveau: niveauNummer, tender: tender.length ? tender : null, scope: scope.length ? scope : undefined, omvang: omvang, datasoorten: datasoorten(state) };
+  }
+  function selecteer(state) {
+    var z = zelfVan(state), n = CS.selectie.niveauVan(z.niveau);
+    var r = CS.selectie.selecteer(selectieInvoer(state, n));
+    r.niveau = n;
+    return r;
+  }
+
+  CS.niveau = { SOORT_ORGANISATIE: SOORT_ORGANISATIE, soortOrganisatie: soortOrganisatie, kalibratieInvoer: kalibratieInvoer, gegevensHoogste: gegevensHoogste,
+    voorstel: voorstel, zorg: zorg, bevestig: bevestig, kies: kies, selectieInvoer: selectieInvoer, selecteer: selecteer, kolommen: kolommen, zelfVan: zelfVan };
+  if (typeof module !== 'undefined' && module.exports) module.exports = CS.niveau;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
@@ -20925,7 +21129,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (!c) return;
     var h = '';
     var laatste = i >= lijst.length - 1;
-    if (s.geenVolgende !== true && !laatste) {
+    var geen = typeof s.geenVolgende === 'function' ? s.geenVolgende(app.state) === true : s.geenVolgende === true;
+    if (!geen && !laatste) {
       h += '<button type="button" class="knop knop--primair" id="knop-volgende">' + esc(s.volgendeTekst || 'Volgende') + '</button>';
     }
     if (i > 0) h += '<button type="button" class="knop knop--link" id="knop-vorige">Vorige</button>';
@@ -21219,7 +21424,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   // Lichte route volgens de yaml (CS.tenderinvoer.lichteRoute): alleen de korte vragen, zonder controle- en indelingsstap.
   function lichteRouteVan(state) {
     var ti = CS.tenderinvoer;
-    if (!ti || typeof ti.lichteRoute !== 'function' || !state || state.ingang === 'zelf') return { licht: false, reden: '', label: '' };
+    if (CS.lichteRouteActief !== true || !ti || typeof ti.lichteRoute !== 'function' || !state || state.ingang === 'zelf') return { licht: false, reden: '', label: '' };
     return ti.lichteRoute((state.aankoop || {}).tender || '');
   }
   CS.lichteRoute = function (state) { return lichteRouteVan(state).licht === true; };
@@ -21327,7 +21532,16 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     bouwKolommen(state);
     state.gegevensBevestigd = false;
     state.ingang = 'gegevens';
+    // De voorbeeldcasus kent de scope en omvang van de inkoop; de ambtenaar krijgt daar geen vragen over.
+    var z = zelfVan(state), sel = c.selectie || null;
+    z.niveau = ''; z.voorstel = ''; z.bevestigd = false; z.onderbouwing = '';
+    z.scopes = sel && Array.isArray(sel.scope) ? sel.scope.slice() : [];
+    z.scope = z.scopes[0] || '';
+    z.omvang = sel && sel.applicaties ? (sel.applicaties >= 20 ? 'groot' : (sel.applicaties >= 2 ? 'middel' : 'klein')) : '';
+    z.tender2 = '';
+    z.tenders = sel && sel.tender ? (Array.isArray(sel.tender) ? sel.tender.slice() : [sel.tender]) : [];
   }
+  CS.laadCasus = laadCasus;
 
   CS.schermen.push({
     id: 'start', volgorde: 0, titel: 'Contractsjablonen die passen bij uw gegevens', kort: 'Start',
@@ -21356,6 +21570,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   var MAX_ORG = 400;
 
   function aankoopRender(state) {
+    if (CS.toonIngangen !== true && state.ingang === 'zelf') state.ingang = 'gegevens';   // één route: de gegevensroute
     var a = aankoopVan(state);
     return '' +
       '<div class="veld">' +
@@ -21374,7 +21589,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       '<div class="verborgen" id="aankoop-organisatie-status" aria-live="polite"></div>' +
       '</div></div>' +
 
-      tenderVeld(a) + ingangHtml(state);
+      tenderVeld(a) + (CS.toonIngangen === true ? ingangHtml(state) : '');
   }
 
   // Ingang: het niveau zelf invullen of gegevens aanleveren (de bestaande route).
@@ -21383,7 +21598,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (!state.zelf || typeof state.zelf !== 'object') state.zelf = {};
     ['niveau', 'scope', 'omvang', 'via'].forEach(function (k) { if (typeof state.zelf[k] !== 'string') state.zelf[k] = ''; });
     if (state.ingang !== 'zelf') state.zelf.via = '';
-    if (!state.zelf.omvang) state.zelf.omvang = 'klein';
+    if (!state.zelf.omvang && state.ingang === 'zelf') state.zelf.omvang = 'klein';
     return state.zelf;
   }
   function optieLijst(items, gekozen) {
@@ -24043,7 +24258,9 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   }
 
   var indeling = {
-    id: 'indeling', volgorde: 5, titel: 'Welk niveau past bij uw systeem?', kort: 'Niveau', inhoudBreed: true,
+    id: 'indeling', volgorde: 5, titel: 'Welk niveau past bij uw systeem?', kort: 'Indeling', inhoudBreed: true,
+    // Op de voorstelweergave staan eigen knoppen (bevestigen of zelf kiezen); de gewone Volgende-knop vervalt dan.
+    geenVolgende: function (state) { return gegevensSelectie(state) && !!CS.niveau; },
     // De gegevensroute eindigt in één niveau per systeem; de indeling in compartimenten blijft beschikbaar als renderCompartimenten.
     render: function (state) { return gegevensSelectie(state) ? voorstelHtml(state) : this.renderCompartimenten(state); },
     renderCompartimenten: function (state) {
@@ -24484,6 +24701,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   // Resultaat van de ingang "Ik weet het niveau al" en van de gegevensroute: een niveau voor het hele systeem, eisen uit CS.selectie.
   function lijstOf(x) { return Array.isArray(x) ? x : (x ? [x] : []); }
   function zelfSelectie(state) {
+    if (state.ingang !== 'zelf' && CS.niveau) return CS.niveau.selecteer(state);
     var z = state.zelf || {}, a = state.aankoop || {};
     var niveau = CS.selectie.niveauVan(z.niveau);
     var tender = [];
@@ -24550,7 +24768,47 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
 
-  function zelfResultaat(state) {
+  // Resultaat van de vijf stappen: Word-downloads en Ons systeem zoals voorheen, de eisen uit CS.selectie.selecteer.
+  function eindKop(state) {
+    var aanwezig = !!(CS.sjabloon && typeof CS.sjabloon.maak === 'function');
+    var contracten = haalIndeling(state).comps.filter(function (c) { return (niveauId(c.niveau) || c.niveau) !== 'uitzoeken'; });
+    if (!aanwezig || !contracten.length || typeof CS.sjabloon.downloadAlles !== 'function') return '<div id="resultaat-melding" aria-live="polite"></div>';
+    return '<div id="resultaat-melding" aria-live="polite"></div><div class="knoppenrij print-verberg"><button type="button" class="knop knop--primair" data-actie="alles">Download alles in één document</button></div>' +
+      '<p class="downloads__doel">Programma van Eisen, motivering per eis en contractsjabloon achter elkaar in één Word-bestand.</p>';
+  }
+  function eindVoet(state, r) {
+    var aanwezig = !!(CS.sjabloon && typeof CS.sjabloon.maak === 'function');
+    var d = haalIndeling(state);
+    var contracten = d.comps.filter(function (c) { return (niveauId(c.niveau) || c.niveau) !== 'uitzoeken'; });
+    var h = '';
+    try { h += CS.onsSysteem ? CS.onsSysteem.sectie(state, contracten) : ''; } catch (eo) { /* defensief */ }
+    var losse = '';
+    if (aanwezig && contracten.length && typeof CS.sjabloon.downloadTender === 'function') {
+      losse += downloadRij('tender', '', 'Download het sjabloon voor deze tender', 'Eén bestand met alle percelen, eisen, weggevallen eisen en motivering.');
+    }
+    if (aanwezig) {
+      contracten.forEach(function (c) {
+        var cid = niveauId(c.niveau) || c.niveau, lab = niveauInfo(cid).label;
+        losse += downloadRij('pve', cid, 'Download Programma van Eisen ' + lab, 'De eisenlijst om in uw bestek te zetten.') +
+          downloadRij('motivering', cid, 'Download motivering ' + lab, 'Bij elke eis de bron en de reden.') +
+          downloadRij('download', cid, 'Download contractsjabloon ' + lab, 'Het contract met de eisen voor dit niveau.');
+      });
+      if (typeof CS.sjabloon.downloadVerantwoording === 'function') {
+        losse += downloadRij('verantwoording', '', 'Download verantwoording', 'Hoe wij uw gegevens hebben ingedeeld, per gegeven.');
+      }
+    }
+    if (CS.leren && typeof CS.leren.download === 'function') {
+      losse += downloadRij('leren-export', '', 'Download geleerde aanpassingen', 'Uw eerdere wijzigingen op grond van de wet, om te delen.');
+    }
+    losse += '<li><button type="button" class="knop knop--link knop--klein" data-export="csv">Eisenset als CSV</button> <button type="button" class="knop knop--link knop--klein" data-export="json">Eisenset als JSON</button></li>';
+    h += '<details class="uitklap print-verberg" data-sleutel="losse"><summary>Losse onderdelen</summary><ul class="downloads">' + losse + '</ul></details>';
+    h += '<div class="knoppenrij print-verberg"><button type="button" class="knop knop--secundair" data-actie="print">Print dit overzicht</button>' +
+      '<button type="button" class="knop knop--link" data-actie="opnieuw">Opnieuw beginnen</button></div>';
+    return h;
+  }
+
+  // eind: het resultaat van de vijf stappen (met Word-downloads en Ons systeem); anders het resultaat van de ingang "Ik weet het niveau al".
+  function zelfResultaat(state, eind) {
     var a = state.aankoop || {}, z = state.zelf || {}, r = zelfSelectie(state);
     var doel = state.ingang === 'zelf' ? 'aankoop' : 'indeling';
     // R-TENDER staat niet in de lijst; R-NIVEAU is één ingeklapte groep; de rest staat per eis met reden.
@@ -24578,110 +24836,86 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         '<details class="uitklap svbmaatregelen"><summary>' + esc(sv.opgenomen.length + ' opgenomen') + '</summary><ul class="lijst">' + sv.opgenomen.map(svRij).join('') + '</ul></details>' +
         '<details class="uitklap svbmaatregelen"><summary>' + esc(sv.niet.length + ' niet opgenomen, met reden') + '</summary><ul class="lijst">' + sv.niet.map(svRij).join('') + '</ul></details>'
       : '<p>' + esc('SEAL-' + r.niveau + ': geen maatregelen uit de SVB-bibliotheek op dit niveau.') + '</p>');
-    return '<div class="melding melding--succes"><p>SEAL-' + r.niveau + ': ' + esc(aantalTekst(r.gekozen.length, 'eis', 'eisen')) + ' voor het hele systeem.</p></div>' +
-      '<h2 class="tussenkop">Uw keuzes</h2><dl class="overzicht">' +
+    var gekozenTekst = 'SEAL-' + r.niveau + (z.voorstel && z.voorstel !== z.niveau ? ' (door u gekozen; het voorstel was ' + z.voorstel.replace('seal', 'SEAL-') + ')' : (z.voorstel ? ' (voorstel bevestigd)' : ''));
+    var keuzes = eind
+      ? '<h2 class="tussenkop">Uw keuzes</h2><dl class="overzicht">' +
+        overzichtRij('Organisatie', a.organisatie || 'Niet ingevuld', 'aankoop') +
+        overzichtRij('Uitbesteding', a.naam || 'Niet ingevuld', 'aankoop') +
+        overzichtRij('Tendersoort', tenderLabelVan(a.tender) || 'Niet ingevuld', 'aankoop') +
+        overzichtRij('Aanlevering', aanleveringTekst(state), 'aanleveren') +
+        overzichtRij('SEAL-niveau', gekozenTekst, 'indeling') + '</dl>'
+      : '<h2 class="tussenkop">Uw keuzes</h2><dl class="overzicht">' +
       overzichtRij('Organisatie', a.organisatie || 'Niet ingevuld', 'aankoop') +
       overzichtRij('Uitbesteding', a.naam || 'Niet ingevuld', 'aankoop') +
       (z.via === 'formule' ? overzichtRij('Niveau bepaald met', 'SEAL-formule versie ' + ((CS.sealformule || {}).VERSIE || ''), doel) : '') +
       overzichtRij('SEAL-niveau of profiel', /^profiel/.test(z.niveau || '') ? 'Profiel ' + z.niveau.slice(-1) + ' (SEAL-' + r.niveau + ')' : 'SEAL-' + r.niveau, doel) +
       overzichtRij('Scope', scopeTekst, doel) +
-      overzichtRij('Omvang', (CS.selectie.omvangKlassen()[z.omvang] || {}).omschrijving || 'Niet bekend', doel) + '</dl>' +
+      overzichtRij('Omvang', (CS.selectie.omvangKlassen()[z.omvang] || {}).omschrijving || 'Niet bekend', doel) + '</dl>';
+    var voet = eind ? eindVoet(state, r) : '<h2 class="tussenkop">Eisenset downloaden</h2><p class="print-verberg"><button type="button" class="knop knop--secundair knop--klein" data-export="csv">Eisenset als CSV</button> <button type="button" class="knop knop--secundair knop--klein" data-export="json">Eisenset als JSON</button></p>';
+    return '<div class="melding melding--succes"><p>SEAL-' + r.niveau + ': ' + esc(aantalTekst(r.gekozen.length, 'eis', 'eisen')) + ' voor het hele systeem.</p></div>' +
+      (eind ? eindKop(state) : '') + keuzes +
       ((state.ingang === 'zelf' && z.via === 'formule' && CS.formuleUi) ? CS.formuleUi.resultaatHtml(state) : '') +
-      '<h2 class="tussenkop">Eisen</h2><details class="uitklap" open><summary>' + esc(aantalTekst(r.gekozen.length, 'eis', 'eisen')) + '</summary><ul class="lijst">' + r.gekozen.map(item).join('') + '</ul></details>' +
+      '<h2 class="tussenkop">Eisen</h2><details class="uitklap"><summary>' + esc(aantalTekst(r.gekozen.length, 'eis', 'eisen')) + '</summary><ul class="lijst">' + r.gekozen.map(item).join('') + '</ul></details>' +
       '<h2 class="tussenkop">Weggevallen eisen</h2>' +
-      (perEis.length ? '<details class="uitklap" open><summary>' + esc(aantalTekst(perEis.length, 'eis valt', 'eisen vallen') + ' af door scope, omvang of gegevens') + '</summary><ul class="lijst">' + perEis.map(item).join('') + '</ul></details>' : '<p>Geen eisen vallen af door scope of omvang.</p>') +
+      (perEis.length ? '<details class="uitklap"' + (eind ? '' : ' open') + '><summary>' + esc(aantalTekst(perEis.length, 'eis valt', 'eisen vallen') + ' af door scope, omvang of gegevens') + '</summary><ul class="lijst">' + perEis.map(item).join('') + '</ul></details>' : '<p>Geen eisen vallen af door scope of omvang.</p>') +
       (niveauGroep.length ? '<details class="uitklap"><summary>' + esc(aantalTekst(niveauGroep.length, 'eis geldt', 'eisen gelden') + ' pas vanaf een ander niveau') + '</summary><ul class="lijst">' + niveauGroep.map(item).join('') + '</ul></details>' : '') +
-      svHtml +
-      '<h2 class="tussenkop">Eisenset downloaden</h2><p class="print-verberg"><button type="button" class="knop knop--secundair knop--klein" data-export="csv">Eisenset als CSV</button> <button type="button" class="knop knop--secundair knop--klein" data-export="json">Eisenset als JSON</button></p>' +
+      svHtml + voet +
       '<div class="melding melding--waarschuwing"><p>' + esc((CS.sjabloonTeksten && CS.sjabloonTeksten.disclaimer) || DISCLAIMER) + '</p></div>';
   }
 
-  // Gegevensroute: één niveau per systeem, het hoogste van de kolommen, als voorstel dat de gebruiker bevestigt.
-  function voorstelNiveau(state) {
-    var sm = null, hoogste = null;
-    try { sm = CS.indeling.samenvatting(state); } catch (e) { sm = null; }
-    if (sm && sm.hoogste) hoogste = CS.selectie.niveauVan(sm.hoogste);
-    var namen = [], redenen = [];
-    if (hoogste != null) {
-      var d = haalIndeling(state);
-      d.comps.forEach(function (c) {
-        if (CS.selectie.niveauVan(niveauId(c.niveau) || c.niveau) === hoogste) lijstVan(c.kolommen).forEach(function (e) {
-          if (e.kolom && e.kolom.naam) namen.push(e.kolom.naam);
-          lijstVan(e.redenen).forEach(function (t) { if (t && redenen.indexOf(t) < 0) redenen.push(t); });
-        });
-      });
-    }
-    return { niveau: hoogste, namen: namen, redenen: redenen };
-  }
-  function voorstelZelf(state) {
-    if (!state.zelf || typeof state.zelf !== 'object') state.zelf = {};
-    var z = state.zelf;
-    if (typeof z.niveau !== 'string') z.niveau = '';
-    if (typeof z.scope !== 'string') z.scope = '';
-    if (typeof z.omvang !== 'string') z.omvang = '';
-    if (!Array.isArray(z.scopes)) z.scopes = z.scope ? [z.scope] : [];
-    if (typeof z.tender2 !== 'string') z.tender2 = '';
-    if (typeof z.onderbouwing !== 'string') z.onderbouwing = '';
-    return z;
-  }
+  // Gegevensroute: één niveau per systeem. Het voorstel komt uit de SEAL-formule (tendersoort, soort organisatie, gegevens);
+  // de ambtenaar bevestigt het met één knop of kiest zelf een ander niveau.
   function voorstelHtml(state) {
     zorgKrit(state);
     try { CS.indeling.zorgVoorGroepen(state); } catch (e) { /* defensief */ }
-    var z = voorstelZelf(state), v = voorstelNiveau(state);
-    var voorstel = v.niveau == null ? '' : 'seal' + v.niveau;
-    // Een nieuw voorstel (andere gegevens) vervangt een eerdere bevestiging.
-    if (z.voorstel !== voorstel) { z.voorstel = voorstel; z.niveau = voorstel; z.bevestigd = false; }
-    var opties = [0, 1, 2, 3, 4].map(function (n) { return '<option value="seal' + n + '"' + (z.niveau === 'seal' + n ? ' selected' : '') + '>SEAL-' + n + (v.niveau === n ? ' (voorstel)' : '') + '</option>'; }).join('');
-    var sc = CS.selectie.scopes(), ok = CS.selectie.omvangKlassen();
-    var scopes = Object.keys(sc).map(function (k) {
-      return '<label class="vinkje"><input type="checkbox" data-voorstel-scope="' + esc(k) + '"' + (z.scopes.indexOf(k) >= 0 ? ' checked' : '') + '><span>' + esc(sc[k].omschrijving) + '</span></label>';
+    var v = CS.niveau.zorg(state), z = state.zelf;
+    var opties = '<option value="">Kies</option>' + [0, 1, 2, 3, 4].map(function (n) {
+      return '<option value="seal' + n + '"' + (z.bevestigd && z.niveau === 'seal' + n && v.niveau !== n ? ' selected' : '') + '>SEAL-' + n + (v.niveau === n ? ' (voorstel)' : '') + '</option>';
     }).join('');
-    var klassen = '<option value="">Niet bekend</option>' + Object.keys(ok).map(function (k) { return '<option value="' + esc(k) + '"' + (z.omvang === k ? ' selected' : '') + '>' + esc(ok[k].omschrijving) + '</option>'; }).join('');
-    var tenders = (Array.isArray(CS.tendersoorten) ? CS.tendersoorten : []).filter(function (t) { return t.id !== (state.aankoop || {}).tender; });
-    var tender2 = tenders.length ? '<div class="veld"><label class="veld__label" for="voorstel-tender2">Tweede tendersoort (niet verplicht)</label><select class="keuze" id="voorstel-tender2"><option value="">Geen</option>' +
-      tenders.map(function (t) { return '<option value="' + esc(t.id) + '"' + (z.tender2 === t.id ? ' selected' : '') + '>' + esc(t.label || t.naam || t.id) + '</option>'; }).join('') + '</select></div>' : '';
-    var kop = v.niveau == null
-      ? '<div class="melding melding--waarschuwing"><p>Wij kunnen nog geen niveau voorstellen: het soort van sommige gegevens is nog onbekend, of er zijn nog geen gegevens. Kies het niveau zelf of zoek dit eerst uit.</p></div>'
-      : '<div class="melding melding--succes"><p>Voorstel: SEAL-' + v.niveau + ' voor het hele systeem. Dit is het hoogste niveau van uw gegevens' + (v.namen.length ? ', bepaald door ' + esc(v.namen.slice(0, 6).join(', ')) + (v.namen.length > 6 ? ' en ' + (v.namen.length - 6) + ' andere' : '') : '') + '.</p>' +
-        (v.redenen.length ? '<p>Waarom dit niveau:</p><ul class="lijst">' + v.redenen.slice(0, 8).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
-        '<p>U mag een lager niveau kiezen. Leg dan hieronder uit waarom dat kan; die onderbouwing gaat mee in de download.</p></div>';
+    var kop;
+    if (v.niveau == null) {
+      kop = '<div class="melding melding--waarschuwing"><p>Wij kunnen nog geen niveau voorstellen: het soort van sommige gegevens is nog onbekend, of er zijn nog geen gegevens. Kies het niveau zelf of zoek dit eerst uit.</p></div>';
+    } else {
+      var namen = v.gegevens && v.gegevens.namen || [];
+      kop = '<div class="melding melding--succes"><p>Voorstel: SEAL-' + v.niveau + ' voor het hele systeem.' +
+        (v.bron === 'gegevens' ? ' Dit is het hoogste niveau van uw gegevens' + (namen.length ? ', bepaald door ' + esc(namen.slice(0, 6).join(', ')) + (namen.length > 6 ? ' en ' + (namen.length - 6) + ' andere' : '') : '') + '.' : '') + '</p>' +
+        (v.redenen.length ? '<p>Waarom dit niveau:</p><ul class="lijst">' + v.redenen.slice(0, 8).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') + '</div>' +
+        '<p><button type="button" class="knop knop--primair" id="niveau-bevestig" data-niveau-actie="bevestig">Bevestig SEAL-' + v.niveau + '</button></p>';
+    }
     return '<p>Eén niveau voor het hele systeem. Bevestig het voorstel of kies zelf een ander niveau.</p>' + onboardingMelding(state) + kop +
-      '<div class="veld"><label class="veld__label" for="voorstel-niveau">SEAL-niveau</label><select class="keuze" id="voorstel-niveau"><option value="">Kies</option>' + opties + '</select></div>' +
-      '<fieldset class="keuzegroep" id="voorstel-scope"><legend class="keuzegroep__legenda">Scope</legend>' + scopes + '</fieldset>' +
-      '<div class="veld"><label class="veld__label" for="voorstel-omvang">Omvang</label><select class="keuze" id="voorstel-omvang">' + klassen + '</select></div>' + tender2 +
-      '<div class="veld"><label class="veld__label" for="voorstel-onderbouwing">Onderbouwing bij een lager niveau dan het voorstel (niet verplicht)</label><textarea class="invoer" id="voorstel-onderbouwing" rows="3">' + esc(z.onderbouwing || '') + '</textarea></div>' +
-      '<label class="vinkje"><input type="checkbox" id="voorstel-bevestig"' + (z.bevestigd ? ' checked' : '') + '><span>Ik bevestig dit niveau</span></label>';
+      '<details class="uitklap"' + (v.niveau == null ? ' open' : '') + '><summary>Zelf een ander niveau kiezen</summary>' +
+      '<div class="veld"><label class="veld__label" for="niveau-kies">SEAL-niveau</label><select class="keuze" id="niveau-kies">' + opties + '</select></div>' +
+      '<p><button type="button" class="knop knop--secundair" id="niveau-kies-knop" data-niveau-actie="kies">Kies dit niveau</button></p></details>';
   }
   function voorstelFouten(state) {
-    var z = voorstelZelf(state), f = [];
-    if (CS.selectie.niveauVan(z.niveau) == null) f.push({ veldId: 'voorstel-niveau', tekst: 'Kies het SEAL-niveau.' });
-    else if (!z.bevestigd) f.push({ veldId: 'voorstel-bevestig', tekst: 'Bevestig het niveau.' });
-    if (!z.scopes.length) f.push({ veldId: 'voorstel-scope', tekst: 'Kies de scope.' });
-    return f;
+    var z = CS.niveau.zelfVan(state);
+    if (CS.selectie.niveauVan(z.niveau) == null) return [{ veldId: 'niveau-kies', tekst: 'Kies het SEAL-niveau.' }];
+    if (!z.bevestigd) return [{ veldId: 'niveau-bevestig', tekst: 'Bevestig het niveau.' }];
+    return [];
   }
   function voorstelKoppel(el, state, app) {
-    bind(el, 'voorstel', 'change', function (ev) {
-      var t = ev.target, z = voorstelZelf(state);
-      if (!t) return;
-      if (t.id === 'voorstel-niveau') { z.niveau = t.value; z.bevestigd = false; var b = el.querySelector('#voorstel-bevestig'); if (b) b.checked = false; }
-      else if (t.id === 'voorstel-omvang') z.omvang = t.value;
-      else if (t.id === 'voorstel-tender2') z.tender2 = t.value;
-      else if (t.id === 'voorstel-onderbouwing') z.onderbouwing = t.value;
-      else if (t.id === 'voorstel-bevestig') z.bevestigd = !!t.checked;
-      else if (t.getAttribute && t.getAttribute('data-voorstel-scope')) {
-        var k = t.getAttribute('data-voorstel-scope');
-        z.scopes = z.scopes.filter(function (x) { return x !== k; });
-        if (t.checked) z.scopes.push(k);
-        z.scope = z.scopes[0] || '';
-      } else return;
+    bind(el, 'voorstel', 'click', function (ev) {
+      var k = dichtstbij(ev.target, '[data-niveau-actie]', el);
+      if (!k) return;
+      ev.preventDefault();
+      var ok = false;
+      if (k.getAttribute('data-niveau-actie') === 'bevestig') ok = CS.niveau.bevestig(state);
+      else {
+        var sel = el.querySelector('#niveau-kies');
+        ok = !!sel && CS.niveau.kies(state, sel.value);
+        if (!ok && sel) { try { sel.focus(); } catch (e) { /* focus */ } }
+      }
+      if (!ok) return;
       app.bewaar();
+      app.volgende();
     });
   }
 
   var resultaat = {
     id: 'resultaat', volgorde: 6, titel: 'Uw contractsjablonen', kort: 'Resultaat', geenVolgende: true, inhoudBreed: true,
     render: function (state) {
-      if ((state.ingang === 'zelf' && CS.selectie && CS.selectieregels) || gegevensSelectie(state)) return onboardingMelding(state) + zelfResultaat(state);
+      if (state.ingang === 'zelf' && CS.selectie && CS.selectieregels) return onboardingMelding(state) + zelfResultaat(state);
+      if (gegevensSelectie(state) && CS.niveau) return onboardingMelding(state) + zelfResultaat(state, true);
       zorgKrit(state);
       try { CS.indeling.zorgVoorGroepen(state); } catch (e) { /* defensief */ }
       var d = haalIndeling(state);

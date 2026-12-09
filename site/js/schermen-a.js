@@ -152,7 +152,7 @@
   // Lichte route volgens de yaml (CS.tenderinvoer.lichteRoute): alleen de korte vragen, zonder controle- en indelingsstap.
   function lichteRouteVan(state) {
     var ti = CS.tenderinvoer;
-    if (!ti || typeof ti.lichteRoute !== 'function' || !state || state.ingang === 'zelf') return { licht: false, reden: '', label: '' };
+    if (CS.lichteRouteActief !== true || !ti || typeof ti.lichteRoute !== 'function' || !state || state.ingang === 'zelf') return { licht: false, reden: '', label: '' };
     return ti.lichteRoute((state.aankoop || {}).tender || '');
   }
   CS.lichteRoute = function (state) { return lichteRouteVan(state).licht === true; };
@@ -260,7 +260,16 @@
     bouwKolommen(state);
     state.gegevensBevestigd = false;
     state.ingang = 'gegevens';
+    // De voorbeeldcasus kent de scope en omvang van de inkoop; de ambtenaar krijgt daar geen vragen over.
+    var z = zelfVan(state), sel = c.selectie || null;
+    z.niveau = ''; z.voorstel = ''; z.bevestigd = false; z.onderbouwing = '';
+    z.scopes = sel && Array.isArray(sel.scope) ? sel.scope.slice() : [];
+    z.scope = z.scopes[0] || '';
+    z.omvang = sel && sel.applicaties ? (sel.applicaties >= 20 ? 'groot' : (sel.applicaties >= 2 ? 'middel' : 'klein')) : '';
+    z.tender2 = '';
+    z.tenders = sel && sel.tender ? (Array.isArray(sel.tender) ? sel.tender.slice() : [sel.tender]) : [];
   }
+  CS.laadCasus = laadCasus;
 
   CS.schermen.push({
     id: 'start', volgorde: 0, titel: 'Contractsjablonen die passen bij uw gegevens', kort: 'Start',
@@ -289,6 +298,7 @@
   var MAX_ORG = 400;
 
   function aankoopRender(state) {
+    if (CS.toonIngangen !== true && state.ingang === 'zelf') state.ingang = 'gegevens';   // één route: de gegevensroute
     var a = aankoopVan(state);
     return '' +
       '<div class="veld">' +
@@ -307,7 +317,7 @@
       '<div class="verborgen" id="aankoop-organisatie-status" aria-live="polite"></div>' +
       '</div></div>' +
 
-      tenderVeld(a) + ingangHtml(state);
+      tenderVeld(a) + (CS.toonIngangen === true ? ingangHtml(state) : '');
   }
 
   // Ingang: het niveau zelf invullen of gegevens aanleveren (de bestaande route).
@@ -316,7 +326,7 @@
     if (!state.zelf || typeof state.zelf !== 'object') state.zelf = {};
     ['niveau', 'scope', 'omvang', 'via'].forEach(function (k) { if (typeof state.zelf[k] !== 'string') state.zelf[k] = ''; });
     if (state.ingang !== 'zelf') state.zelf.via = '';
-    if (!state.zelf.omvang) state.zelf.omvang = 'klein';
+    if (!state.zelf.omvang && state.ingang === 'zelf') state.zelf.omvang = 'klein';
     return state.zelf;
   }
   function optieLijst(items, gekozen) {

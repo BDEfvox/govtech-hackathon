@@ -7,6 +7,8 @@ var fs = require('fs');
   require(path.join(__dirname, '..', 'js', f + '.js'));
 });
 var CS = globalThis.CS, TI = CS.tenderinvoer, I = CS.indeling;
+// De site biedt de lichte route niet meer aan (altijd vijf stappen); de code blijft en wordt hier expliciet aangezet.
+CS.lichteRouteActief = true;
 var tests = [];
 function test(naam, fn) { tests.push([naam, fn]); }
 

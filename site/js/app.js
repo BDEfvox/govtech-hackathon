@@ -320,7 +320,8 @@
     if (!c) return;
     var h = '';
     var laatste = i >= lijst.length - 1;
-    if (s.geenVolgende !== true && !laatste) {
+    var geen = typeof s.geenVolgende === 'function' ? s.geenVolgende(app.state) === true : s.geenVolgende === true;
+    if (!geen && !laatste) {
       h += '<button type="button" class="knop knop--primair" id="knop-volgende">' + esc(s.volgendeTekst || 'Volgende') + '</button>';
     }
     if (i > 0) h += '<button type="button" class="knop knop--link" id="knop-vorige">Vorige</button>';
