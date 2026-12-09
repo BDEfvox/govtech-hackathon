@@ -17,6 +17,8 @@
 // maas, uitsluiting en relevant. Ook die geeft alleen kansen en vlaggen. De twee rondes raken elkaars velden niet.
 // Portable core: geen node:-imports.
 
+import { variabelen } from './meetbaar-pve.js';
+
 export const METIS_VERSIE = 'metis-meetbaar-2026-12-09.1';
 export const METIS_DREMPEL = 0.5;
 export const MARGE_ALTERNATIEF = 0.25;
@@ -315,13 +317,15 @@ const toon = (x) => (x < 0.5 && Number(x.toFixed(2)) >= 0.5 ? x.toFixed(3).repla
 
 /** De leden van een clausule als "1. …", met op elke open plek de huidige waarde of "[nog in te vullen: …]". */
 export function clausuleTekst(meetbaar, c) {
-  const opdrachtgever = meetbaar.casus?.organisatie || '[nog in te vullen: opdrachtgever]';
+  // dezelfde variabelen als in het PvE ({{opdrachtgever}}, {{aankoop}}, {{niveau}}, {{niveaunaam}}); een onbekende
+  // variabele wordt een zichtbare open plek, zodat Metis nooit een kale {{…}} leest
+  const vars = variabelen(meetbaar);
   return (c.tekst ?? []).map((lid, i) => {
     let t = lid;
     // van achter naar voor, want start en eind wijzen in de ruwe lidtekst
     const plekken = (c.openPlekken ?? []).filter((p) => p.lid === i && Number.isInteger(p.start) && Number.isInteger(p.eind)).sort((a, b) => b.start - a.start);
     for (const p of plekken) t = t.slice(0, p.start) + (p.waarde || `[nog in te vullen: ${p.label || 'waarde'}]`) + t.slice(p.eind);
-    return `${i + 1}. ${t.replaceAll('{{opdrachtgever}}', () => opdrachtgever)}`;
+    return `${i + 1}. ${t.replace(/\{\{\s*([\w-]+)\s*\}\}/g, (_, naam) => vars[naam] ?? `[nog in te vullen: ${naam}]`)}`;
   });
 }
 
