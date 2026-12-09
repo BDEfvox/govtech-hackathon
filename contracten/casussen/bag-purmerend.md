@@ -8,13 +8,14 @@ Gegenereerd door `regels/maak_casussen.py` met `regels/selecteer.py`, zonder taa
 - **Niveau: SEAL-2 (AANNAME).** Aanname: BAG-gegevens zijn grotendeels openbaar, maar het is een wettelijke basisregistratie met gebruikersaccounts (persoonsgegevens). SEAL-2 is ook het minimum dat de Europese Commissie zelf hanteert. De DACC-matrix kan anders uitvallen.
 - **Tendersoort:** ict-saas
 - **Scope:** saas. Een SaaS-applicatie voor vier gemeenten: de leverancier host en beheert de gegevens. Gegevens zijn register-data (openbaar) plus accounts van medewerkers (naam, e-mail).
+- **Omvang (R-OMVANG):** applicaties: 1, organisaties: 4; klasse klein
 - **Veldgroepen:** naam, email; **datasoorten (direct):** openbaar
 
 ## Uitkomst
 
-- Bibliotheek: 119 eisen. **Gekozen: 49.** Afgevallen: 70.
-- Afgevallen naar groep: andere-tendersoort 27, hoger-niveau 27, vervangen 16
-- Wettelijk-altijd gekozen: 6 (nooit afgevallen op scope, datasoort of voorwaarde).
+- Bibliotheek: 119 eisen. **Gekozen: 46.** Afgevallen: 73.
+- Afgevallen naar groep: andere-tendersoort 27, hoger-niveau 27, omvang 3, vervangen 16
+- Wettelijk-altijd gekozen: 3 (nooit afgevallen op scope, datasoort of voorwaarde).
 - Open vragen (wettelijke voorwaarde nog niet beantwoord): 4.
 
 ## Gekozen eisen
@@ -29,10 +30,10 @@ Gegenereerd door `regels/maak_casussen.py` met `regels/selecteer.py`, zonder taa
 | doelbinding | Gebruik van gegevens | nee | Lid 1 volgt de AVG en de Hilversumse eis. Lid 2 maakt dat concreet voor huidige clouddiensten. |
 | geheimhouding | Geheimhouding | nee | GIBIT 2025 kent twee jaar nawerking en een boete van 10.000 euro per overtreding. Bij hogere niveaus kan een langere termijn passen. |
 | locatie-2 | Plaats van verwerking | nee | Vanaf niveau 2 gelden EU-rechtsgebieden voor de gegevens. Dat lukt alleen als ook back-ups en beheer binnen de EER blijven. |
-| beveiliging-1 | Informatiebeveiliging | ja | Een certificaat en een jaarlijkse BIO-toets zijn in de Hilversumse leidraad harde eisen. Ze maken beveiliging controleerbaar. |
+| beveiliging-1 | Informatiebeveiliging | nee | Een certificaat en een jaarlijkse BIO-toets zijn in de Hilversumse leidraad harde eisen. Ze maken beveiliging controleerbaar. |
 | incidenten | Beveiligingsincidenten | nee | De verwerker moet een inbreuk zonder onredelijke vertraging melden, zodat de opdrachtgever zijn eigen meldplicht van 72 uur haalt. |
-| versleuteling-2 | Versleuteling en sleutelbeheer | ja | Op niveau 2 blijven afhankelijkheden van niet-EU-partijen bestaan. Eigen sleutelbeheer beperkt wat die partijen kunnen inzien. |
-| backup | Back-up en herstel | ja | Hilversum eist herstel binnen 4 uur, ten hoogste 1 werkdag gegevensverlies en een jaarlijkse test. |
+| versleuteling-2 | Versleuteling en sleutelbeheer | nee | Op niveau 2 blijven afhankelijkheden van niet-EU-partijen bestaan. Eigen sleutelbeheer beperkt wat die partijen kunnen inzien. |
+| backup | Back-up en herstel | nee | Hilversum eist herstel binnen 4 uur, ten hoogste 1 werkdag gegevensverlies en een jaarlijkse test. |
 | audit-2 | Controle en audits | nee | GIBIT 2025 geeft een controlerecht bij gerede twijfel. Vanaf niveau 2 is controle ook nodig om de soevereiniteitsverklaring te kunnen toetsen. |
 | beschikbaarheid | Beschikbaarheid | nee | Hilversum eist 99,5 procent per maand. |
 | helpdesk | Ondersteuning en afspraken | nee | Helpdesk en DAP staan in zowel de Hilversumse leidraad als de Haagse conceptovereenkomst. |
@@ -58,12 +59,9 @@ Gegenereerd door `regels/maak_casussen.py` met `regels/selecteer.py`, zonder taa
 | sanctiebestendigheid | Bestendigheid tegen sancties en blokkades | nee | Een leverancier met banden met de VS kan door Amerikaanse sancties gedwongen worden een dienst te stoppen, ook als de klant niets misdaan heeft. Dat is een continuïteitsrisico dat in het contract hoort. |
 | buitenlandse-bevelen | Buitenlandse bevelen en de CLOUD Act | nee | Een Amerikaanse leverancier kan op grond van de CLOUD Act worden gedwongen gegevens te geven, ook als ze in de EU staan. Een bevel kan niet altijd worden aangevochten. Het contract moet dit risico zichtbaar en beperkt maken. |
 | combinatievorming | Combinaties en onderaanneming toestaan | nee | Op SEAL-3 kan nog geen enkele Europese aanbieder alles alleen leveren. Zonder combinaties valt de markt weg. Met zichtbare onderaannemers blijft de keten controleerbaar. |
-| percelen-datacompartiment | Percelen per datacompartiment | nee | Niet alle gegevens in één systeem hebben hetzelfde niveau nodig. Met percelen kan de gevoelige laag bij een Europese aanbieder en de rest bij een andere partij. Dat houdt de eisen in verhouding. |
-| groeipad-seal | Groeipad naar een hoger SEAL-niveau binnen de looptijd | nee | De markt is nog niet klaar voor het hoogste niveau. Met een groeipad kan een inkoper nu kiezen voor een haalbaar niveau en de leverancier vastleggen op een datum waarop het hoger moet zijn. |
 | gunning-soevereiniteit | Gunningscriterium soevereiniteit boven het minimum | nee | Een minimumeis verhindert niet dat de goedkoopste aanbieder wint met het laagste niveau. Een gunningscriterium beloont wie meer biedt en laat zien wat autonomie waard is. |
 | exit-portabiliteit | Exit en portabiliteit met open standaarden | nee | Autonomie betekent kunnen kiezen en kunnen vertrekken. Zonder open formaten en een geteste uitweg is een leverancier in de praktijk niet vervangbaar. |
 | dpf-onafhankelijk | Geen afhankelijkheid van het Data Privacy Framework | nee | Het Data Privacy Framework kan door de rechter worden ingetrokken. Een contract dat daarop leunt, zou dan van de ene dag op de andere niet meer mogen. |
-| bewijs-actueel | Actueel bewijs en jaarlijkse herijking | nee | Marktclaims over soevereiniteit veranderen snel en lopen uiteen. Een bewijs van vorig jaar zegt niets over nu. |
 | bijlage-a | Bijlage A: Gegevens in dit contract | nee | Alleen namen van kolommen en gegevenssoorten, nooit de gegevens zelf. |
 | bijlage-b | Bijlage B: Verwerkersovereenkomst (kern) | nee | De opsomming volgt artikel 28 lid 3 AVG. De modeltekst zelf is hier bewust niet overgenomen. |
 | bijlage-c | Bijlage C: Service levels | nee | Ter vergelijking: Hilversum vraagt 99,5 procent, herstel binnen 4 uur en ten hoogste 1 werkdag verlies. |
@@ -78,6 +76,14 @@ Eisen die bij een andere tendersoort horen (27) zijn niet per stuk getoond; rede
 ### Vervalt door de scope (0)
 
 Geen.
+
+### Vervalt door de omvang van de inkoop (3)
+
+| Id | Eis | Regel | Reden |
+|---|---|---|---|
+| percelen-datacompartiment | Percelen per datacompartiment | R-OMVANG | Vervalt: percelen per datacompartiment heeft pas zin bij meerdere applicaties met een verschillend profiel; deze inkoop heeft 1 applicatie(s), omvangklasse klein. |
+| groeipad-seal | Groeipad naar een hoger SEAL-niveau binnen de looptijd | R-OMVANG | Vervalt: deze eis legt een zwaar beheer-, test- of bewijstraject op dat pas in verhouding staat bij een inkoop van 20 of meer applicaties; hier 1 applicatie(s), omvangklasse klein. |
+| bewijs-actueel | Actueel bewijs en jaarlijkse herijking | R-OMVANG | Vervalt: deze eis legt een zwaar beheer-, test- of bewijstraject op dat pas in verhouding staat bij een inkoop van 20 of meer applicaties; hier 1 applicatie(s), omvangklasse klein. |
 
 ### Vervalt door de datasoort (0)
 

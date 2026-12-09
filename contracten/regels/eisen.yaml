@@ -404,10 +404,10 @@ eisen:
   tendersoorten: null
   datasoorten: null
   wettelijk:
-    altijd: true
+    altijd: false
     voorwaarde: null
     voorwaardetekst: ''
-  ondergrens: AVG art. 32
+  ondergrens: ''
   svb:
   - SVB-A-DS-01
   tekst:
@@ -435,10 +435,10 @@ eisen:
   tendersoorten: null
   datasoorten: null
   wettelijk:
-    altijd: true
+    altijd: false
     voorwaarde: null
     voorwaardetekst: ''
-  ondergrens: AVG art. 32
+  ondergrens: ''
   svb:
   - SVB-A-DS-01
   - SVB-B-OS-02
@@ -509,9 +509,9 @@ eisen:
   tendersoorten: null
   datasoorten: null
   wettelijk:
-    altijd: true
-    voorwaarde: null
-    voorwaardetekst: ''
+    altijd: false
+    voorwaarde: persoonsgegevens
+    voorwaardetekst: Alleen als er persoonsgegevens worden verwerkt.
   ondergrens: AVG art. 32 lid 1 onder a
   svb:
   - SVB-A-DS-09
@@ -538,10 +538,10 @@ eisen:
   tendersoorten: null
   datasoorten: null
   wettelijk:
-    altijd: true
+    altijd: false
     voorwaarde: null
     voorwaardetekst: ''
-  ondergrens: AVG art. 32 lid 1 onder a
+  ondergrens: ''
   svb:
   - SVB-A-DS-09
   - SVB-B-DS-02
@@ -613,9 +613,9 @@ eisen:
   tendersoorten: null
   datasoorten: null
   wettelijk:
-    altijd: true
-    voorwaarde: null
-    voorwaardetekst: ''
+    altijd: false
+    voorwaarde: persoonsgegevens
+    voorwaardetekst: Alleen als er persoonsgegevens worden verwerkt.
   ondergrens: AVG art. 32 lid 1 onder c
   svb:
   - SVB-A-TS-02
@@ -625,7 +625,8 @@ eisen:
     van ten hoogste [INVULLEN: periode].'
   - Leverancier test het herstel jaarlijks en stuurt {{opdrachtgever}} het verslag.
   reden: Hilversum eist herstel binnen 4 uur, ten hoogste 1 werkdag gegevensverlies en een jaarlijkse test.
-  bron: ESB eis 67
+  bron: AVG art. 32 lid 1 onder c (herstelvermogen, wettelijk); de concrete waarden (4 uur, 1 werkdag, jaarlijkse
+    test) komen uit ESB eis 67 en zijn geen wet
   status: gevonden
   afvalreden_niveau: 'Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.'
   afvalreden_tender: null

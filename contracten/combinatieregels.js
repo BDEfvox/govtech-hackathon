@@ -7,6 +7,8 @@
   {
     "id": "bsn",
     "naam": "BSN",
+    "label": "wettelijk identificatienummer (art. 46 UAVG)",
+    "datasoort": "identificatienummer",
     "trefwoorden": [
       "bsn",
       "burgerservicenummer",

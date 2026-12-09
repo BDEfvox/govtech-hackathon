@@ -537,11 +537,11 @@
           "SVB-A-DS-01"
         ],
         "wettelijk": {
-          "altijd": true,
+          "altijd": false,
           "voorwaarde": null,
           "voorwaardeTekst": ""
         },
-        "ondergrens": "AVG art. 32",
+        "ondergrens": "",
         "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
         "afvalredenTender": "Valt af zodra er persoonsgegevens zijn; dan geldt het certificaat uit beveiliging-1."
       },
@@ -575,11 +575,11 @@
           "SVB-B-OS-02"
         ],
         "wettelijk": {
-          "altijd": true,
+          "altijd": false,
           "voorwaarde": null,
           "voorwaardeTekst": ""
         },
-        "ondergrens": "AVG art. 32",
+        "ondergrens": "",
         "afvalredenNiveau": "Onder niveau 1 is een aantoonbaar beveiligingsmanagementsysteem niet vereist voor openbare gegevens.",
         "afvalredenTender": ""
       },
@@ -645,9 +645,9 @@
           "SVB-A-DS-09"
         ],
         "wettelijk": {
-          "altijd": true,
-          "voorwaarde": null,
-          "voorwaardeTekst": ""
+          "altijd": false,
+          "voorwaarde": "persoonsgegevens",
+          "voorwaardeTekst": "Alleen als er persoonsgegevens worden verwerkt."
         },
         "ondergrens": "AVG art. 32 lid 1 onder a",
         "afvalredenNiveau": "Onder niveau 1 is er geen risico op persoonsgegevens dat versleuteling vraagt.",
@@ -679,11 +679,11 @@
           "SVB-B-DS-02"
         ],
         "wettelijk": {
-          "altijd": true,
+          "altijd": false,
           "voorwaarde": null,
           "voorwaardeTekst": ""
         },
-        "ondergrens": "AVG art. 32 lid 1 onder a",
+        "ondergrens": "",
         "afvalredenNiveau": "Onder niveau 2 geldt de lichtere variant zonder afspraken over sleutelbeheer.",
         "afvalredenTender": "Valt af bij niveau 3 en 4; daar geldt de versie met versleuteling tijdens verwerking."
       },
@@ -742,7 +742,7 @@
           "Leverancier test het herstel jaarlijks en stuurt {{opdrachtgever}} het verslag."
         ],
         "toelichting": "Hilversum eist herstel binnen 4 uur, ten hoogste 1 werkdag gegevensverlies en een jaarlijkse test.",
-        "bron": "ESB eis 67",
+        "bron": "AVG art. 32 lid 1 onder c (herstelvermogen, wettelijk); de concrete waarden (4 uur, 1 werkdag, jaarlijkse test) komen uit ESB eis 67 en zijn geen wet",
         "status": "gevonden",
         "motivering": {
           "grondslag": "ESB eis 67 (herstel binnen 4 uur, ten hoogste 1 werkdag verlies, jaarlijkse test). Getallen blijven open.",
@@ -755,9 +755,9 @@
           "SVB-A-TS-08"
         ],
         "wettelijk": {
-          "altijd": true,
-          "voorwaarde": null,
-          "voorwaardeTekst": ""
+          "altijd": false,
+          "voorwaarde": "persoonsgegevens",
+          "voorwaardeTekst": "Alleen als er persoonsgegevens worden verwerkt."
         },
         "ondergrens": "AVG art. 32 lid 1 onder c",
         "afvalredenNiveau": "Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.",
@@ -2022,7 +2022,7 @@
         "wettelijk": {
           "altijd": false,
           "voorwaarde": "nis2",
-          "voorwaardeTekst": "Alleen als de organisatie onder NIS2 (Cyberbeveiligingswet, ontwerp) valt; NIS2 is een richtlijn en werkt via nationale wet."
+          "voorwaardeTekst": "Alleen als de organisatie onder NIS2 (in Nederland de Cyberbeveiligingswet, in werking 15 augustus 2026) valt; NIS2 is een richtlijn en werkt via nationale wet."
         },
         "ondergrens": "NIS2-richtlijn art. 21 lid 2 onder c",
         "afvalredenNiveau": "Onder niveau 1 is hersteltijd bij verstoring niet van belang bij openbare gegevens.",
@@ -2454,7 +2454,7 @@
         "wettelijk": {
           "altijd": false,
           "voorwaarde": "nis2",
-          "voorwaardeTekst": "Alleen als de organisatie onder NIS2 (Cyberbeveiligingswet, ontwerp) valt; NIS2 is een richtlijn en werkt via nationale wet."
+          "voorwaardeTekst": "Alleen als de organisatie onder NIS2 (in Nederland de Cyberbeveiligingswet, in werking 15 augustus 2026) valt; NIS2 is een richtlijn en werkt via nationale wet."
         },
         "ondergrens": "NIS2-richtlijn art. 21 lid 2 onder d en e",
         "afvalredenNiveau": "Onder niveau 1 is beheer van kwetsbaarheden niet nodig bij openbare gegevens.",
@@ -2912,10 +2912,10 @@
           "Leverancier houdt een noodplan en oefent dat jaarlijks samen met {{opdrachtgever}}."
         ],
         "toelichting": "In een crisis moeten systemen werken en mensen te bereiken zijn. Veiligheidsregio's zijn hiervoor verantwoordelijk.",
-        "bron": "Wet veiligheidsregio's hoofdstuk 3 (rampenbestrijding en crisisbeheersing); Wbni art. 7",
+        "bron": "Wet veiligheidsregio's hoofdstuk 3 (rampenbestrijding en crisisbeheersing); Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni)",
         "status": "afgeleid",
         "motivering": {
-          "grondslag": "Wet veiligheidsregio's hoofdstuk 3 (rampenbestrijding en crisisbeheersing); Wbni art. 7. De verwijzing is een steun voor de eis. De eis zelf is een eigen afleiding en staat niet zo in de wet. Artikelnummer niet gecontroleerd voor: Wvr hoofdstuk 3 en Wbni art. 7.",
+          "grondslag": "Wet veiligheidsregio's hoofdstuk 3 (rampenbestrijding en crisisbeheersing); Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni). De verwijzing is een steun voor de eis. De eis zelf is een eigen afleiding en staat niet zo in de wet. Artikelnummer niet gecontroleerd voor: Wvr hoofdstuk 3 en de Cyberbeveiligingswet.",
           "feiten": "Deze eis hoort bij 5 tendersoorten, zoals Crisisbeheersing en meldkamersystemen, Brandweermaterieel en -systemen en GGD-taken en infectieziektebestrijding en 2 andere. Het gaat om gegevens zoals Crisisbeheersing en rampenbestrijding, NCC / crisisdata, Infectieziektemeldingen en vaccinatieregistratie en RIVM vaccinatiegegevens. De tendersoorten hebben beschermingsniveau 2 en 3. In een crisis moeten systemen werken en mensen bereikbaar zijn. Een storing kan dan levens kosten.",
           "afweging": "Volgens Aanbestedingswet 2012 art. 1.10 moeten eisen in verhouding staan tot het voorwerp van de opdracht. Deze eis geldt op niveau 2 tot en met 4. De eis geldt vanaf niveau 2. Op lagere niveaus is uitval hinderlijk, maar niet gevaarlijk. Eigen afleiding: de wet noemt crisisbeheersing, maar niet een bepaalde bereikbaarheid. De eis vult dit in voor de contractpartij. Dit is mijn afweging. Zij is niet getoetst door een jurist.",
           "conclusie": "De eis is proportioneel omdat een crisis geen uitstel toelaat."
@@ -3871,12 +3871,12 @@
           "Leverancier beheert de systemen alleen vanuit de EU met medewerkers die zijn gescreend."
         ],
         "toelichting": "Een aanval op sluizen, gemalen of zuiveringen kan fysieke schade en overstromingen veroorzaken. Waterbeheerders zijn vitale aanbieders.",
-        "bron": "Wet beveiliging netwerk- en informatiesystemen art. 7 en 8; NIS2-richtlijn art. 21",
+        "bron": "Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni; artikelnummer niet gecontroleerd); NIS2-richtlijn art. 21",
         "status": "gevonden",
         "motivering": {
-          "grondslag": "Wet beveiliging netwerk- en informatiesystemen art. 7 en 8; NIS2-richtlijn art. 21. De bron is gevonden, maar door mij niet opnieuw gelezen. Artikelnummer niet gecontroleerd voor: Wbni art. 7 en 8.",
+          "grondslag": "Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni); NIS2-richtlijn art. 21. De bron is gevonden, maar door mij niet opnieuw gelezen. Artikelnummer niet gecontroleerd voor: de Cyberbeveiligingswet.",
           "feiten": "Deze eis hoort bij 5 tendersoorten, zoals SCADA en telemetrie waterbeheer, Afvalwaterzuivering en Waterkeringen en dijkversterking en 2 andere. Het gaat om gegevens zoals Vitale infrastructuur Rijkswaterstaat, Basisregistratie Ondergrond en Wifi-/sensor-tracking openbare ruimte. De tendersoorten hebben beschermingsniveau 2 en 3. Een aanval op sluizen, gemalen of zuiveringen kan fysieke schade en overstromingen veroorzaken.",
-          "afweging": "Volgens Aanbestedingswet 2012 art. 1.10 moeten eisen in verhouding staan tot het voorwerp van de opdracht. Deze eis geldt op niveau 3 tot en met 4. De eis geldt vanaf niveau 3, waar vitale processen voorkomen. Waterbeheerders vallen onder de beveiligingsplicht van de Wbni en NIS2. De eis is zwaar, maar het risico is dat ook. Dit is mijn afweging. Zij is niet getoetst door een jurist.",
+          "afweging": "Volgens Aanbestedingswet 2012 art. 1.10 moeten eisen in verhouding staan tot het voorwerp van de opdracht. Deze eis geldt op niveau 3 tot en met 4. De eis geldt vanaf niveau 3, waar vitale processen voorkomen. Waterbeheerders vallen onder de beveiligingsplicht van de Cyberbeveiligingswet (NIS2). De eis is zwaar, maar het risico is dat ook. Dit is mijn afweging. Zij is niet getoetst door een jurist.",
           "conclusie": "De eis is proportioneel omdat uitval of misbruik levens en bezittingen raakt."
         },
         "alsTender": [
@@ -3893,9 +3893,9 @@
         "wettelijk": {
           "altijd": false,
           "voorwaarde": "wbni-cbw",
-          "voorwaardeTekst": "Wbni wordt vervangen door de Cyberbeveiligingswet; controleer de geldende wet en of de organisatie onder de zorgplicht valt."
+          "voorwaardeTekst": "De Cyberbeveiligingswet (in werking 15 augustus 2026) heeft de Wbni vervangen; alleen als de organisatie onder de zorgplicht van die wet valt."
         },
-        "ondergrens": "Wet beveiliging netwerk- en informatiesystemen art. 7 en 8",
+        "ondergrens": "Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni); artikelnummer niet gecontroleerd",
         "afvalredenNiveau": "Onder niveau 3 is er geen besturingssysteem van kunstwerken.",
         "afvalredenTender": "Alleen bij waterschappen en operationele technologie."
       },

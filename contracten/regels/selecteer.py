@@ -4,7 +4,7 @@ Leest eisen.yaml (gegenereerd door generator/maak.py) en selectie.yaml (handwerk
 
     gekozen, afvallers = selecteer(2, 'ict-saas', scope)
 
-scope = {'omvang': ['saas'], 'datasoorten': ['openbaar'], 'veldgroepen': ['naam'], 'voorwaarden': {'nis2': False}}
+scope = {'omvang': ['saas'], 'schaal': {'applicaties': 1, 'organisaties': 4}, 'datasoorten': ['openbaar'], 'veldgroepen': ['naam'], 'voorwaarden': {'nis2': False}}
 tendersoort mag een tekst of een lijst zijn.
 """
 import os
@@ -33,6 +33,9 @@ def valideer():
         assert set(g['eisen']) <= ids, (g['id'], set(g['eisen']) - ids)
         assert set(g['geldtVoor']) <= set(r['scopes']), g['id']
     assert set(r['veldgroepen'].values()) <= set(r['datasoorten'])
+    for g in r['omvang_groepen']:
+        assert set(g['eisen']) <= ids, (g['id'], set(g['eisen']) - ids)
+        assert g['minimaal'] in r['omvang_klassen'], g['id']
     for e in eisen:
         assert e['afvalreden_niveau'] and (not e['tendersoorten'] or e['afvalreden_tender']), e['id']
         assert not e['datasoorten'] or set(e['datasoorten']) <= set(r['datasoorten']), e['id']
@@ -43,7 +46,18 @@ def _datasoorten(scope, r):
     d = set(scope.get('datasoorten') or [])
     for v in scope.get('veldgroepen') or []:
         d.add(r['veldgroepen'][v])
+    for x in list(d):
+        d |= set(r.get('datasoorten_impliceert', {}).get(x, []))
     return d or {'openbaar'}
+
+
+def omvangklasse(scope, r):
+    """(klasse, aantal applicaties) uit scope['schaal']['applicaties']; (None, None) als onbekend."""
+    n = (scope.get('schaal') or {}).get('applicaties')
+    if not n:
+        return None, None
+    klasse = max((k for k, v in r['omvang_klassen'].items() if n >= v['vanaf_applicaties']), key=lambda k: r['omvang_klassen'][k]['vanaf_applicaties'])
+    return klasse, n
 
 
 def selecteer(niveau, tendersoort, scope):
@@ -58,6 +72,12 @@ def selecteer(niveau, tendersoort, scope):
     for g in r['scope_groepen']:
         for i in g['eisen']:
             groep_van[i] = g
+    omvang_van = {}
+    for g in r['omvang_groepen']:
+        for i in g['eisen']:
+            omvang_van[i] = g
+    klasse, n_app = omvangklasse(scope, r)
+    rang = {k: v['vanaf_applicaties'] for k, v in r['omvang_klassen'].items()}
     gekozen, afvallers = [], []
 
     def af(e, regel, groep, reden, zichtbaar=True):
@@ -82,6 +102,10 @@ def selecteer(niveau, tendersoort, scope):
             g = groep_van.get(e['id'])
             if g and not (omvang & set(g['geldtVoor'])):
                 af(e, 'R-SCOPE', 'scope', g['reden'].format(scope=', '.join(sorted(omvang)) or 'niet opgegeven'))
+                continue
+            og = omvang_van.get(e['id'])
+            if og and klasse and rang[klasse] < rang[og['minimaal']]:
+                af(e, 'R-OMVANG', 'omvang', og['reden'].format(applicaties=n_app, klasse=klasse))
                 continue
             if e['datasoorten'] and not (ds & set(e['datasoorten'])):
                 af(e, 'R-DATASOORT', 'datasoort', 'Vervalt: de scope bevat geen %s (datasoort van deze scope: %s).' % (' of '.join(e['datasoorten']), ', '.join(sorted(ds))))

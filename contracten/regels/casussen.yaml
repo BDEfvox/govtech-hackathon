@@ -7,6 +7,7 @@ bag-purmerend:
   tendersoort: ict-saas
   scope:
     omvang: [saas]
+    schaal: {applicaties: 1, organisaties: 4}
     veldgroepen: [naam, email]
     datasoorten: [openbaar]
     voorwaarden: {}
@@ -19,7 +20,21 @@ amsterdam-hent:
   tendersoort: [ict-datacenter, ict-beheer]
   scope:
     omvang: [hosting, beheer]
+    schaal: {applicaties: 126, organisaties: 1}
     veldgroepen: [bsn, gezondheid, naam, adres]
     datasoorten: []
     voorwaarden: {}
   scope_uitleg: 'Hosting (servers, opslag, back-up) en technisch applicatiebeheer voor 126 applicaties van de gemeente; leverancier bewaart en beheert productiegegevens. Advies- en projectdiensten zitten er ook in, maar de hostinglaag bepaalt de eisenset.'
+ggd-hn:
+  titel: 'Standaardprogrammatuur via een reseller, GGD Hollands Noorden (TenderNed TN-580905)'
+  bron: 'cases/tenderned-standaardprogrammatuur-ggd-hn.md'
+  niveau: 2
+  niveau_aanname: 'Aanname: licenties voor kantoor- en beveiligingssoftware bij een GGD (gezondheidszorg). De software draait bij de GGD zelf; welke gegevens erin komen hangt van het product af. SEAL-2 is hier gekozen als gelijk niveau aan de BAG-casus, zodat alleen de scope verschilt. De DACC-matrix kan anders uitvallen.'
+  tendersoort: ict-werkplek
+  scope:
+    omvang: [standaardsoftware]
+    schaal: {organisaties: 1}
+    veldgroepen: []
+    datasoorten: [persoonsgegevens]
+    voorwaarden: {}
+  scope_uitleg: 'Licenties via een reseller onder een raamovereenkomst; de GGD draait de software zelf. De leverancier bewaart geen gegevens van de GGD en heeft er geen toegang toe. Het aantal applicaties is niet bekend, dus R-OMVANG wordt niet toegepast.'

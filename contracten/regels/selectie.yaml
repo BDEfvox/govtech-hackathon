@@ -4,7 +4,7 @@
 versie: 1
 volgorde: >
   Per eis wordt in deze volgorde getoetst: R-NIVEAU, R-TENDER, daarna (alleen als de eis niet wettelijk-altijd is)
-  R-SCOPE, R-DATASOORT, R-VOORWAARDE. De eerste regel die afwijst bepaalt de reden.
+  R-SCOPE, R-OMVANG, R-DATASOORT, R-VOORWAARDE. De eerste regel die afwijst bepaalt de reden.
 wettelijk_altijd: >
   Een eis met wettelijk.altijd=true valt nooit af op scope, datasoort of voorwaarde. Alleen niveau en tendersoort
   kunnen hem afwijzen, omdat de wettelijke grondslag zelf aan dat niveau of die tendersoort is gebonden.
@@ -16,10 +16,13 @@ scopes:   # wat wordt er gekocht (review punt 2, scope-as)
   advies:            {omschrijving: 'Advies of projectondersteuning; geen toegang tot productiegegevens'}
   standaardsoftware: {omschrijving: 'Licenties voor software die de opdrachtgever zelf draait'}
 
-datasoorten: [openbaar, persoonsgegevens, bijzonder]
+datasoorten: [openbaar, persoonsgegevens, identificatienummer, bijzonder]
+datasoorten_impliceert:   # identificatienummer is een persoonsgegeven (art. 46 UAVG), maar geen bijzonder persoonsgegeven (art. 9 AVG)
+  identificatienummer: [persoonsgegevens]
+  bijzonder: [persoonsgegevens]
 
 veldgroepen:   # veldgroep-id (combinatieregels.js) naar de laagst mogelijke datasoort; alles behalve de bijzondere groepen is persoonsgegevens
-  bsn: bijzonder
+  bsn: identificatienummer   # wettelijk identificatienummer (art. 46 UAVG); niet bijzonder in de zin van art. 9 AVG
   naam: persoonsgegevens
   geboortedatum: persoonsgegevens
   adres: persoonsgegevens
@@ -41,6 +44,12 @@ veldgroepen:   # veldgroep-id (combinatieregels.js) naar de laagst mogelijke dat
   kluis: persoonsgegevens
   verzekering: persoonsgegevens
 
+omvang_klassen:   # R-OMVANG: schaal van de inkoop uit scope.schaal.applicaties (aantal systemen waarop het contract van toepassing is)
+  klein:  {vanaf_applicaties: 1,  omschrijving: 'Eén applicatie of dienst'}
+  middel: {vanaf_applicaties: 2,  omschrijving: 'Enkele applicaties (2 tot 19)'}
+  groot:  {vanaf_applicaties: 20, omschrijving: 'Twintig of meer applicaties'}
+# Is scope.schaal.applicaties niet opgegeven, dan wordt R-OMVANG niet toegepast (de eis blijft staan: schaal onbekend).
+
 voorwaarden_afgeleid:   # voorwaardecode uit eisen.yaml, waar te maken door de datasoort
   verwerker: [persoonsgegevens, bijzonder]
   persoonsgegevens: [persoonsgegevens, bijzonder]
@@ -52,6 +61,7 @@ regels:
   - {id: R-TENDER,     soort: tendersoort, tekst: 'Een eis voor een bepaalde tendersoort geldt alleen bij die tendersoort (eisen.yaml: tendersoorten).'}
   - {id: R-SCOPE,      soort: scope,      tekst: 'Een eis in een scopegroep geldt alleen als de scope minstens een van de genoemde scopes bevat.'}
   - {id: R-DATASOORT,  soort: datasoort,  tekst: 'Een eis met datasoorten geldt alleen als de scope een van die datasoorten bevat (direct of via een veldgroep).'}
+  - {id: R-OMVANG,     soort: omvang,     tekst: 'Een eis in een omvanggroep geldt alleen als de inkoop minstens de genoemde omvangklasse heeft (aantal applicaties); wettelijke eisen die altijd gelden zijn uitgezonderd.'}
   - {id: R-VOORWAARDE, soort: voorwaarde, tekst: 'Een wettelijke eis onder voorwaarde vervalt als de voorwaarde aantoonbaar niet geldt.'}
 
 scope_groepen:
@@ -75,3 +85,13 @@ scope_groepen:
     geldtVoor: [saas, hosting, beheer, standaardsoftware]
     reden: 'Vervalt: advies kent geen helpdesk of supportdienst (scope: {scope}).'
     eisen: [helpdesk]
+
+omvang_groepen:   # eisen die pas in verhouding staan tot een inkoop met meerdere of veel applicaties (Aanbestedingswet 2012 art. 1.10)
+  - id: O-MEERDERE-SYSTEMEN
+    minimaal: middel
+    reden: 'Vervalt: percelen per datacompartiment heeft pas zin bij meerdere applicaties met een verschillend profiel; deze inkoop heeft {applicaties} applicatie(s), omvangklasse {klasse}.'
+    eisen: [percelen-datacompartiment]
+  - id: O-GROTE-INKOOP
+    minimaal: groot
+    reden: 'Vervalt: deze eis legt een zwaar beheer-, test- of bewijstraject op dat pas in verhouding staat bij een inkoop van 20 of meer applicaties; hier {applicaties} applicatie(s), omvangklasse {klasse}.'
+    eisen: [groeipad-seal, bewijs-actueel, exitplan-3, keten-3, ketenafhankelijkheid-laag]

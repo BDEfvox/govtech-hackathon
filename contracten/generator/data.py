@@ -141,7 +141,7 @@ E('backup', H, 'Back-up en herstel', A,
   ['Leverancier kan de dienst na een verstoring binnen [INVULLEN: aantal uur] hervatten, met een gegevensverlies van ten hoogste [INVULLEN: periode].',
    'Leverancier test het herstel jaarlijks en stuurt {{opdrachtgever}} het verslag.'],
   'Hilversum eist herstel binnen 4 uur, ten hoogste 1 werkdag gegevensverlies en een jaarlijkse test.',
-  'ESB eis 67', 'gevonden')
+  'AVG art. 32 lid 1 onder c (herstelvermogen, wettelijk); de concrete waarden (4 uur, 1 werkdag, jaarlijkse test) komen uit ESB eis 67 en zijn geen wet', 'gevonden')
 E('personeel', H, 'Personeel en beheer', [3, 4],
   ['Beheer van de dienst gebeurt uitsluitend vanuit de Europese Unie, door personeel dat in dienst is van een in de Europese Unie gevestigde onderneming.',
    'Medewerkers met toegang tot de gegevens hebben een Verklaring Omtrent het Gedrag of vergelijkbare screening en een getekende geheimhoudingsverklaring.'],

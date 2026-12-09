@@ -64,14 +64,14 @@ KOPPELING = {'voorwerp': {'svb': [],
                                     'inclusief metagegevens en back-ups, niet vereist.',
                'afvalreden_tender': ''},
  'beveiliging-0': {'svb': ['SVB-A-DS-01'],
-                   'wettelijk': True,
-                   'ondergrens': 'AVG art. 32',
+                   'wettelijk': False,
+                   'ondergrens': '',
                    'afvalreden_niveau': 'Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.',
                    'afvalreden_tender': 'Valt af zodra er persoonsgegevens zijn; dan geldt het certificaat '
                                         'uit beveiliging-1.'},
  'beveiliging-1': {'svb': ['SVB-A-DS-01', 'SVB-B-OS-02'],
-                   'wettelijk': True,
-                   'ondergrens': 'AVG art. 32',
+                   'wettelijk': False,
+                   'ondergrens': '',
                    'afvalreden_niveau': 'Onder niveau 1 is een aantoonbaar beveiligingsmanagementsysteem '
                                         'niet vereist voor openbare gegevens.',
                    'afvalreden_tender': ''},
@@ -89,8 +89,8 @@ KOPPELING = {'voorwerp': {'svb': [],
                      'afvalreden_tender': 'Valt af bij niveau 2 en hoger; daar geldt de versie met '
                                           'sleutelbeheer.'},
  'versleuteling-2': {'svb': ['SVB-A-DS-09', 'SVB-B-DS-02'],
-                     'wettelijk': True,
-                     'ondergrens': 'AVG art. 32 lid 1 onder a',
+                     'wettelijk': False,
+                     'ondergrens': '',
                      'afvalreden_niveau': 'Onder niveau 2 geldt de lichtere variant zonder afspraken over '
                                           'sleutelbeheer.',
                      'afvalreden_tender': 'Valt af bij niveau 3 en 4; daar geldt de versie met versleuteling '
@@ -767,7 +767,7 @@ _w('wbni-cbw', 'ws-ot-beveiliging')
 _w('hoog-risico-ai', 'ict-ai-toezicht')
 _w('verwerker', 'verwerkersrelatie doelbinding audit-1 audit-2 audit-4 subverwerkers-1 subverwerkers-2 vernietiging '
                 'bijlage-b bijlage-d ict-subverwerkers ict-ai-geen-training ict-soc-meldplicht incidenten')
-_w('persoonsgegevens', 'locatie-1 verzoeken buitenlandse-bevelen dpf-onafhankelijk ict-iot-wifi parkeren-kenteken')
+_w('persoonsgegevens', 'versleuteling-1 backup locatie-1 verzoeken buitenlandse-bevelen dpf-onafhankelijk ict-iot-wifi parkeren-kenteken')
 _w('aanbesteder', 'ict-open-standaarden')
 _w('digitale-dienst', 'ict-toegankelijkheid')
 _w('geen-artikel', 'inhuur-waadi cao-naleving rijk-wiv crisis-24-7 rijk-digid-betrouwbaarheid')

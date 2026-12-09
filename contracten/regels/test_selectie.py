@@ -6,7 +6,7 @@ import selecteer as S
 
 EISEN, REGELS = S.laad()
 CASUS = yaml.safe_load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'casussen.yaml'), encoding='utf-8'))
-PUR, AMS = CASUS['bag-purmerend'], CASUS['amsterdam-hent']
+PUR, AMS, GGD = CASUS['bag-purmerend'], CASUS['amsterdam-hent'], CASUS['ggd-hn']
 TENDERS = sorted({t for e in EISEN for t in (e['tendersoorten'] or [])})
 SCOPES = [{'omvang': [s]} for s in REGELS['scopes']] + [{'omvang': ['hosting', 'beheer'], 'datasoorten': ['bijzonder']}]
 
@@ -74,3 +74,60 @@ def test_selectie_valideert_tegen_eisen():
 
 def test_zonder_taalmodel_deterministisch():
     assert S.selecteer(3, 'ict-saas', PUR['scope']) == S.selecteer(3, 'ict-saas', PUR['scope'])
+
+
+def test_ggd_hn_zelfde_niveau_als_bag_met_afvallers_door_scope():
+    assert GGD['niveau'] == PUR['niveau']
+    _, af = S.selecteer(GGD['niveau'], GGD['tendersoort'], GGD['scope'])
+    assert sum(1 for a in af if a['regel'] == 'R-SCOPE') > 0
+    g, _ = S.selecteer(GGD['niveau'], GGD['tendersoort'], GGD['scope'])
+    b, _ = S.selecteer(PUR['niveau'], PUR['tendersoort'], PUR['scope'])
+    assert ids(g) != ids(b)
+
+
+def test_omvang_bag_krijgt_minder_eisen_dan_hosting_126_applicaties():
+    bag = dict(PUR['scope'])
+    hosting = dict(AMS['scope'], omvang=PUR['scope']['omvang'])   # zelfde omvang-as, alleen schaal verschilt
+    g1, a1 = S.selecteer(3, 'ict-saas', dict(bag))
+    g2, a2 = S.selecteer(3, 'ict-saas', hosting)
+    assert len(g1) < len(g2)
+    verschil = [a for a in a1 if a['regel'] == 'R-OMVANG']
+    assert verschil and all('1 applicatie' in a['reden'] and 'klein' in a['reden'] for a in verschil)
+    assert not [a for a in a2 if a['regel'] == 'R-OMVANG']
+
+
+def test_omvang_onbekend_laat_eisen_staan():
+    g, a = S.selecteer(3, 'ict-saas', {'omvang': ['saas'], 'datasoorten': ['persoonsgegevens']})
+    assert not [x for x in a if x['regel'] == 'R-OMVANG']
+    assert 'percelen-datacompartiment' in ids(g)
+
+
+def test_omvang_raakt_wettelijk_altijd_niet():
+    altijd = {e['id'] for e in EISEN if e['wettelijk']['altijd']}
+    for g in REGELS['omvang_groepen']:
+        assert not (set(g['eisen']) & altijd), g['id']
+
+
+def test_wettelijk_altijd_alleen_met_wettelijke_grondslag():
+    wet = ('AVG', 'UAVG', 'Wet', 'wet', 'Burgerlijk', 'Algemene', 'Archiefwet', 'Awb', 'Verordening', 'Data Act', 'Gemeentewet',
+           'Provinciewet', 'Invorderingswet', 'Waterschapswet', 'Sanctiewet', 'Paspoortwet', 'Stelselcatalogus')
+    for e in EISEN:
+        if e['wettelijk']['altijd']:
+            assert e['ondergrens'] and any(w in e['ondergrens'] for w in wet), e['id']
+    for i in ('versleuteling-2', 'beveiliging-0', 'beveiliging-1'):
+        assert not {e['id']: e for e in EISEN}[i]['wettelijk']['altijd'], i
+    d = {e['id']: e for e in EISEN}
+    assert d['backup']['wettelijk']['voorwaarde'] == 'persoonsgegevens' and not d['backup']['wettelijk']['altijd']
+
+
+def test_backup_vervalt_bij_scope_advies_en_openbare_gegevens():
+    g, a = S.selecteer(2, None, {'omvang': ['advies'], 'datasoorten': ['persoonsgegevens']})
+    assert 'backup' not in ids(g) and 'versleuteling-2' not in ids(g)
+
+
+def test_bsn_is_identificatienummer_en_niet_bijzonder():
+    assert REGELS['veldgroepen']['bsn'] == 'identificatienummer'
+    assert S._datasoorten({'veldgroepen': ['bsn']}, REGELS) == {'identificatienummer', 'persoonsgegevens'}
+    assert 'bijzonder' not in S._datasoorten({'veldgroepen': ['bsn']}, REGELS)
+    js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'combinatieregels.js'), encoding='utf-8').read()
+    assert 'wettelijk identificatienummer (art. 46 UAVG)' in js

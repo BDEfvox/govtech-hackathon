@@ -8,13 +8,14 @@ Gegenereerd door `regels/maak_casussen.py` met `regels/selecteer.py`, zonder taa
 - **Niveau: SEAL-3 (AANNAME).** Aanname: 126 applicaties, waaronder bijzondere persoonsgegevens en processen van de IBD-lijst. Per applicatie kan het profiel afwijken; voor de hostinglaag geldt het hoogste. De DACC-matrix kan anders uitvallen.
 - **Tendersoort:** ict-datacenter, ict-beheer
 - **Scope:** hosting, beheer. Hosting (servers, opslag, back-up) en technisch applicatiebeheer voor 126 applicaties van de gemeente; leverancier bewaart en beheert productiegegevens. Advies- en projectdiensten zitten er ook in, maar de hostinglaag bepaalt de eisenset.
+- **Omvang (R-OMVANG):** applicaties: 126, organisaties: 1; klasse groot
 - **Veldgroepen:** bsn, gezondheid, naam, adres; **datasoorten (direct):** -
 
 ## Uitkomst
 
 - Bibliotheek: 119 eisen. **Gekozen: 50.** Afgevallen: 69.
 - Afgevallen naar groep: andere-tendersoort 38, hoger-niveau 6, vervangen 25
-- Wettelijk-altijd gekozen: 3 (nooit afgevallen op scope, datasoort of voorwaarde).
+- Wettelijk-altijd gekozen: 1 (nooit afgevallen op scope, datasoort of voorwaarde).
 - Open vragen (wettelijke voorwaarde nog niet beantwoord): 2.
 
 ## Gekozen eisen
@@ -29,10 +30,10 @@ Gegenereerd door `regels/maak_casussen.py` met `regels/selecteer.py`, zonder taa
 | doelbinding | Gebruik van gegevens | nee | Lid 1 volgt de AVG en de Hilversumse eis. Lid 2 maakt dat concreet voor huidige clouddiensten. |
 | geheimhouding | Geheimhouding | nee | GIBIT 2025 kent twee jaar nawerking en een boete van 10.000 euro per overtreding. Bij hogere niveaus kan een langere termijn passen. |
 | locatie-2 | Plaats van verwerking | nee | Vanaf niveau 2 gelden EU-rechtsgebieden voor de gegevens. Dat lukt alleen als ook back-ups en beheer binnen de EER blijven. |
-| beveiliging-1 | Informatiebeveiliging | ja | Een certificaat en een jaarlijkse BIO-toets zijn in de Hilversumse leidraad harde eisen. Ze maken beveiliging controleerbaar. |
+| beveiliging-1 | Informatiebeveiliging | nee | Een certificaat en een jaarlijkse BIO-toets zijn in de Hilversumse leidraad harde eisen. Ze maken beveiliging controleerbaar. |
 | incidenten | Beveiligingsincidenten | nee | De verwerker moet een inbreuk zonder onredelijke vertraging melden, zodat de opdrachtgever zijn eigen meldplicht van 72 uur haalt. |
 | versleuteling-3 | Versleuteling en sleutelbeheer | nee | Bij bijzondere gegevens en kritieke processen mag de leverancier technisch niet zelfstandig bij de inhoud kunnen. |
-| backup | Back-up en herstel | ja | Hilversum eist herstel binnen 4 uur, ten hoogste 1 werkdag gegevensverlies en een jaarlijkse test. |
+| backup | Back-up en herstel | nee | Hilversum eist herstel binnen 4 uur, ten hoogste 1 werkdag gegevensverlies en een jaarlijkse test. |
 | personeel | Personeel en beheer | nee | Niveau 3 staat alleen marginale controle van niet-EU-partijen toe. Beheer vanuit de EU is daarvoor nodig. |
 | audit-2 | Controle en audits | nee | GIBIT 2025 geeft een controlerecht bij gerede twijfel. Vanaf niveau 2 is controle ook nodig om de soevereiniteitsverklaring te kunnen toetsen. |
 | beschikbaarheid | Beschikbaarheid | nee | Hilversum eist 99,5 procent per maand. |
@@ -77,6 +78,10 @@ Gegenereerd door `regels/maak_casussen.py` met `regels/selecteer.py`, zonder taa
 Eisen die bij een andere tendersoort horen (38) zijn niet per stuk getoond; reden voor allen: de eis hoort bij een tendersoort die hier niet van toepassing is (reden per eis in `eisen.yaml`, veld `afvalreden_tender`).
 
 ### Vervalt door de scope (0)
+
+Geen.
+
+### Vervalt door de omvang van de inkoop (0)
 
 Geen.
 
