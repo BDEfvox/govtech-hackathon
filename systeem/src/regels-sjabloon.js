@@ -76,23 +76,29 @@ function brontekstLeden(tekst) {
   return NIEUW(tekst).split('\n').map((x) => x.trim()).filter(Boolean);
 }
 
-/** Deterministische bronnencontrole: staat een lid van het artikel letterlijk in een opgeslagen bron?
+/** Deterministische bronnencontrole: staan alle leden van het artikel letterlijk in opgeslagen bronnen?
  *  Met `letterlijk` (data/sjabloon-letterlijk.json, gebouwd door scripts/bouw-catalogus.mjs) is dit een opzoeking
  *  op de genormaliseerde lidtekst; zonder die tabel zoekt het met bronnen.vindCitaat (bouwscript en tests).
  *  De tabel bevat alleen leden zonder invulvelden: een ingevulde naam of waarde staat in geen publieke bron. */
 function zoekBron(leden, { corpus, bronnen, letterlijk }) {
   if (!corpus || !bronnen) return { status: 'geen-corpus' };
-  for (let i = 0; i < leden.length; i++) {
+  let eerste;
+  for (const lid of leden) {
     let r;
     if (letterlijk) {
-      const treffer = letterlijk[bronnen.normaliseer(leden[i])];
-      r = treffer ? { gevonden: true, ...treffer } : null;
+      const tekst = bronnen.normaliseer(lid);
+      const treffer = letterlijk[tekst];
+      const passage = treffer && bronnen.passage(corpus, treffer.passageId);
+      if (tekst && passage && passage.bronId === treffer.bronId && bronnen.normaliseer(passage.tekst).includes(tekst)) {
+        r = { gevonden: true, bronId: passage.bronId, passageId: passage.id, plaats: passage.plaats };
+      }
     } else {
-      r = bronnen.vindCitaat(corpus, leden[i]);
+      r = bronnen.vindCitaat(corpus, lid);
     }
-    if (r && r.gevonden) return { status: 'gevonden', lid: i + 1, van: leden.length, citaat: leden[i], r };
+    if (!r?.gevonden) return { status: 'niet-gevonden' };
+    eerste ??= { citaat: lid, r };
   }
-  return { status: 'niet-gevonden' };
+  return eerste ? { status: 'gevonden', van: leden.length, ...eerste } : { status: 'niet-gevonden' };
 }
 
 function maakBron(zoek, bronHint, { corpus, bronnen }) {
@@ -109,7 +115,7 @@ function maakBron(zoek, bronHint, { corpus, bronnen }) {
       citaat: zoek.citaat,
       verificatie: 'letterlijk-in-bron',
       gevondenDoor: 'regel',
-      dekking: `lid ${zoek.lid} van ${zoek.van}`,
+      dekking: `alle ${zoek.van} leden`,
       bronHint: bronHint || null,
     };
   }
@@ -183,7 +189,7 @@ export function sjabloonStroom(invoer, site, { corpus = null, bronnen = null, le
     });
     stappen.push({
       wie: 'Regel', actie: 'selectie', kandidaatId: id,
-      uitkomst: `Voorgesteld: ${reden}${zoek.status === 'gevonden' ? ` Bron: lid ${zoek.lid} staat letterlijk in ${bron.titel}.` : ''}`,
+      uitkomst: `Voorgesteld: ${reden}${zoek.status === 'gevonden' ? ` Alle leden staan letterlijk in opgeslagen bronnen. Het getoonde citaat is van het eerste lid, uit ${bron.titel}.` : ''}`,
     });
   }
 

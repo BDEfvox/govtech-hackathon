@@ -17,7 +17,10 @@ function tekst(v) {
 
 function getal(v) {
   if (typeof v === 'number') return v;
-  if (typeof v === 'string' && v.trim() !== '' && /^-?\d+([.,]\d+)?$/.test(v.trim())) return Number(v.trim().replace(',', '.'));
+  if (typeof v !== 'string') return NaN;
+  const s = v.trim();
+  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s)) return Number(s.replaceAll('.', '').replace(',', '.'));
+  if (/^-?\d+(,\d+)?$/.test(s)) return Number(s.replace(',', '.'));
   return NaN;
 }
 
@@ -48,6 +51,7 @@ export function valideer(invoer, bekend = {}) {
 
   if (invoer.sealHerkomst != null && typeof invoer.sealHerkomst !== 'string') fout('sealHerkomst', 'De herkomst van het SEAL-niveau moet tekst zijn.');
   if (invoer.organisatie != null && typeof invoer.organisatie !== 'string') fout('organisatie', 'De organisatie moet tekst zijn.');
+  if (f.omschrijving !== undefined && typeof f.omschrijving !== 'string') fout('func.omschrijving', 'De omschrijving moet tekst zijn.');
 
   const lm = f.leveringsmodel;
   if (lm == null || lm === '') fout('func.leveringsmodel', `Het leveringsmodel is verplicht (${lijst(LEVERINGSMODELLEN)}).`);
@@ -80,6 +84,9 @@ export function valideer(invoer, bekend = {}) {
       soorten = [...new Set(f.gegevenssoorten)];
     }
   }
+  if (f.persoonsgegevens === false && soorten.some((s) => s === 'persoonsgegevens' || s === 'bijzonder')) {
+    fout('func.gegevenssoorten', 'Kies geen gewone of bijzondere persoonsgegevens als gegevenssoort als je hebt aangegeven dat er geen persoonsgegevens worden verwerkt.');
+  }
 
   if (f.tendersoort != null && f.tendersoort !== '') {
     if (typeof f.tendersoort !== 'string') fout('func.tendersoort', 'De tendersoort moet een id uit de lijst met tendersoorten zijn.');
@@ -91,7 +98,12 @@ export function valideer(invoer, bekend = {}) {
   const positief = (veld, v, { heel = false, min = 0 } = {}) => {
     if (v == null || v === '') return undefined;
     const n = getal(v);
-    if (!Number.isFinite(n)) { fout(veld, `Het veld "${veld}" moet een getal zijn.`); return undefined; }
+    if (!Number.isFinite(n)) {
+      fout(veld, typeof v === 'string' && v.includes('.')
+        ? `Geef voor "${veld}" een gewoon getal zonder punten, met een komma voor decimalen.`
+        : `Het veld "${veld}" moet een getal zijn.`);
+      return undefined;
+    }
     if (n < min) { fout(veld, `Het veld "${veld}" mag niet kleiner zijn dan ${min}.`); return undefined; }
     if (heel && !Number.isInteger(n)) { fout(veld, `Het veld "${veld}" moet een heel getal zijn.`); return undefined; }
     return n;

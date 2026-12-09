@@ -76,12 +76,13 @@ IDs in paths are URL-encoded (suggestion IDs contain `:`).
 |---|---|---|
 | `seal` | `seal0` … `seal4` | yes. Never decided by the system |
 | `sealHerkomst` | free text: DACC-matrix, ATLAS-profiel, eigen risicoafweging, … | no, but shown in the tree |
+| `func.omschrijving` | text describing the procurement | no |
 | `func.tendersoort` | an `id` from `CS.tendersoorten` (`/api/opties`) | no |
 | `func.leveringsmodel` | `saas`, `paas`, `iaas`, `on-premise`, `hosting`, `maatwerk` | yes |
 | `func.onderdeel` | `kernsysteem`, `module` | no (default `kernsysteem`) |
 | `func.persoonsgegevens` | boolean | yes |
-| `func.gegevenssoorten` | ids from `CS.regels.gegevenssoorten`: `openbaar`, `wettelijk`, `persoonsgegevens`, `bijzonder`, `staatsgeheim` | no |
-| `func.waarde` | euro excl. btw, whole contract term | no (needed for proportionality warnings) |
+| `func.gegevenssoorten` | ids from `CS.regels.gegevenssoorten`: `openbaar`, `wettelijk`, `persoonsgegevens`, `bijzonder`, `staatsgeheim`. The two personal data types require `func.persoonsgegevens: true` | no |
+| `func.waarde` | euro excl. btw, whole contract term. Accepts a JSON number or a string such as `790000`, `790000,50` or `790.000,50` | no (needed for proportionality warnings) |
 | `func.bestuurslaag` | `gemeente`, `provincie`, `waterschap`, `rijk` | yes (GIBIT vs ARBIT/ARVODI, Rijk cloud policy) |
 | `func.kritikaliteit` | `kritiek`, `kern`, `ondersteunend` | no |
 | `func.bbn` | `BBN1`, `BBN2`, `BBN3` (security level from the BIV classification) | no. Without it the VNG stream marks its items "BBN onbekend: ambtenaar beslist" |
@@ -101,7 +102,8 @@ IDs in paths are URL-encoded (suggestion IDs contain `:`).
     "reden": "Geen GREENPT_API_KEY ingesteld; AI-stappen niet gedraaid.",
     "chatModel": "glm-5.3",
     "signaalModel": "metis",
-    "impact": { "energieWh": 0.0, "co2Gram": 0.0, "aanroepen": 0 }
+    "impact": { "energieWh": 0.0, "co2Gram": 0.0, "aanroepen": 0 },
+    "fouten": { "verificatie": 0, "extra": 0, "signalen": 0 }
   },
   "wet": [ "WetRegel" ],
   "suggesties": [ "Suggestie" ],
@@ -116,6 +118,8 @@ IDs in paths are URL-encoded (suggestion IDs contain `:`).
   }
 }
 ```
+
+`ai.fouten` accumulates per `/ai` chunk. `verificatie` counts batches with at least one failed or missing result, `extra` is 1 if the extra proposal step failed, and `signalen` counts suggestions whose signal check failed or returned no result. Older analyses may lack these counters. The UI should show a warning when any count is above 0, including at status `klaar`.
 
 ### Suggestie
 
@@ -165,14 +169,16 @@ IDs in paths are URL-encoded (suggestion IDs contain `:`).
 | `bewijs.sterkte` | 1 zelfverklaring · 2 contractuele toezegging · 3 document · 4 test/demonstratie · 5 onafhankelijke audit/certificaat |
 | `bewijs.moment` | `bij inschrijving`, `na voorlopige gunning`, `tijdens contract` |
 | `aanleiding` | which inputs triggered it: `SEAL`, `FUNC`, `WET` |
-| `bron.verificatie` | `letterlijk-in-bron` (the requirement text itself is in the source) · `onderbouwd-met-citaat` (a verbatim supporting passage was found; the requirement text is derived) · `geen-bron-gevonden` · `niet-gecontroleerd` (AI step not run yet) |
+| `bron.verificatie` | `letterlijk-in-bron` (the requirement text itself is in the source; for a sjabloon article, every lid must match and the displayed quote is from the first lid) · `onderbouwd-met-citaat` (a verbatim supporting passage was found; the requirement text is derived) · `geen-bron-gevonden` · `niet-gecontroleerd` (the check is pending or failed; a failure carries `bron.reden`) |
 | `bron.gevondenDoor` | `catalogus`, `regel` (deterministic exact-text search), `chat-llm` |
 | `signalen.bron` | `metis`, `mock` (offline demo mode only) or `niet-gedraaid` (with `reden`); `signalen.model` names the model that answered |
 | `signalen.relevantie`, `signalen.bronSteunt` | 0–1 probability from Metis, or `null` |
 | `signalen.vlaggen[]` | `{ "code": "merk" \| "niet-toetsbaar" \| "kennis-ipv-prestatie" \| "nationaliteit", "vraag": "…", "kans": 0.83 }` |
 | `controles[]` | Deterministic WET checks: `merk`, `of-gelijkwaardig`, `nationaliteit`, `proportionaliteit`, `kennis-ipv-prestatie`. `ernst`: `waarschuwing`, or `let-op` (a sjabloon clause that names an audit, certificate or sovereignty at small value or for a module: the system only reads the clause text) |
 | `beoordeling.status` | `open`, `correct`, `incorrect`, `aangepast`, `opnieuw-geanalyseerd` (back to the ambtenaar after a rerun) |
-| `volgorde` | Review order. Least certain first when Metis ran; otherwise catalogue order |
+| `volgorde` | Review order. Flagged and least certain first when Metis or mock signals are available, otherwise catalogue order |
+
+If verification fails during `/opnieuw`, the status stays `incorrect` so the UI can offer a retry. The rejected source and explanation are cleared from the current suggestion. The new `beoordeling.geschiedenis` entry keeps the old source and explanation and records `heranalyseFout: { reden, afgewezenPassageId }` (`afgewezenPassageId` may be null). If verification succeeds and the signal check fails, the new source stays in place and `signalen` is `niet-gedraaid` with a reason.
 
 ### Weggelaten (left out, always with a reason)
 
@@ -213,10 +219,25 @@ Suggestions may also carry `eisLabel` and `eisNotitie` (set by an edit) and `bro
   "model": "glm-5.3", "impact": { "energieWh": 0.02, "co2Gram": 0.001 } }
 ```
 
-`actie` values: `invoer`, `selectie`, `weggelaten`, `citaatcontrole`, `verificatie`, `passages-zoeken`,
-`extra-voorstellen`, `extra-verworpen` (an AI proposal whose quote was not found; carries `titel` and `citaat`),
-`signalen`, `beoordeling`, `aanpassing`, `opnieuw`. A step that could not run has an `uitkomst` starting with
-"niet gedraaid" / "niet-gedraaid" plus the reason.
+| `actie` | What it records |
+|---|---|
+| `invoer` | SEAL and FUNC choices supplied by the inkoper |
+| `selectie` | Why a catalogue candidate was proposed or left out |
+| `wet` | The applied legal rules |
+| `controle` | Deterministic checks that raised warnings or points of attention |
+| `bronnencontrole` | The literal sources check when the corpus is unavailable |
+| `passages-zoeken` | Source passage retrieval for AI work |
+| `verificatie` | AI verification and its outcome |
+| `citaatcontrole` | An exact-text check of a proposed quote |
+| `extra-voorstellen` | The outcome of searching for extra AI proposals |
+| `extra-verworpen` | An extra proposal whose quote was not found. Carries `titel` and `citaat` |
+| `extra` | A skipped extra phase or a failure without an `extra-voorstellen` log entry |
+| `signalen` | The Metis or mock signal check and its outcome |
+| `beoordeling` | The ambtenaar's verdict |
+| `aanpassing` | The ambtenaar's edit to a suggestion |
+| `opnieuw` | The ambtenaar's request to re-analyse one suggestion |
+
+A step that could not run has an `uitkomst` starting with "niet gedraaid" or "niet-gedraaid" plus the reason.
 
 ### Individuele eis (`/eisen`)
 

@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { maakAnalyse, voerAiStapUit, heranalyseer, maakSamenvatting, InvoerFout, AiNietBeschikbaar, AI_SIGNALEN_PER_STAP } from '../src/analyse.js';
+import { maakAnalyse, voerAiStapUit, heranalyseer, maakSamenvatting, InvoerFout, AiNietBeschikbaar, AI_SIGNALEN_PER_STAP, AI_VERIFICATIE_BATCH } from '../src/analyse.js';
+import { zoekExtra } from '../src/ai/extra.js';
 import { laadSite } from '../src/node/laad-site.js';
+import { siteStaat } from '../src/regels-sjabloon.js';
 import { laadCorpus } from '../src/bronnen.js';
 import * as bronnen from '../src/bronnen.js';
 
@@ -100,6 +102,27 @@ test('alle vier de casussen draaien en tonen verschillende selecties', { skip },
   assert.ok(!uit['zaaksysteem-saas'].suggesties.some((s) => s.id === 'vng:P01'));
 });
 
+test('site-data en beide sjabloonresultaten bevatten geen SVB- of ATLAS-materiaal', () => {
+  const site = laadSite();
+  function controleer(waarde, pad) {
+    if (typeof waarde === 'string') assert.doesNotMatch(waarde, /SVB-maatregel|ATLAS/i, pad);
+    if (waarde && typeof waarde === 'object') {
+      for (const [sleutel, deel] of Object.entries(waarde)) {
+        const volgendPad = `${pad}.${sleutel}`;
+        assert.doesNotMatch(sleutel, /svb|atlas|maatregelen/i, volgendPad);
+        controleer(deel, volgendPad);
+      }
+    }
+  }
+  assert.deepEqual(Object.keys(site.sjabloon).sort(), ['afgevallen', 'eisen']);
+  controleer(site, 'site');
+  for (const naam of ['hilversum-esb', 'amsterdam-hent', 'zaaksysteem-saas', 'kleine-module']) {
+    const { state, compartiment } = siteStaat(casus(naam), site);
+    controleer(site.sjabloon.eisen(state, compartiment), `${naam}.eisen`);
+    controleer(site.sjabloon.afgevallen(state, compartiment), `${naam}.afgevallen`);
+  }
+});
+
 test('ongeldige invoer geeft InvoerFout met Nederlandse meldingen', () => {
   assert.throws(() => maakAnalyse({ naam: 'x' }, maakDeps()), (e) => e instanceof InvoerFout && e.fouten.length >= 3 && /verplicht/.test(e.message));
 });
@@ -141,7 +164,7 @@ function maakNepAi(opties = {}) {
         o.log({ wie: 'Metis', actie: 'signalen', kandidaatId: null, uitkomst: 'gesignaleerd', model: 'nep-metis', impact: { energieWh: 0.25, co2Gram: 0.05 } });
         const kaart = new Map();
         suggesties.forEach((s, i) => kaart.set(s.id, {
-          bron: 'metis',
+          bron: opties.signaalBron ?? 'metis',
           relevantie: s.id === 'ai:abc123' ? 0.1 : 0.9,
           bronSteunt: s.id === 'vng:G01' ? 0.2 : 0.8,
           vlaggen: s.id === 'vng:G05' ? [{ code: 'merk', vraag: 'noemt dit een merk?', kans: 0.9 }] : [],
@@ -198,6 +221,7 @@ test('AI-stappen lopen in stukken: eerst verificatie (max 5 aanroepen), dan extr
   assert.ok(Math.abs(a4.ai.impact.energieWh - stapImpact.reduce((x, s) => x + s.impact.energieWh, 0)) < 1e-9);
   assert.equal(a4.ai.beschikbaar, true);
   assert.equal(a4.ai.chatModel, 'nep-chat');
+  assert.deepEqual(a4.ai.fouten, { verificatie: 0, extra: 0, signalen: 0 });
 
   // volgorde: gevlagd en minst zeker eerst; elke volgorde uniek 1..n
   const volgorde = a4.suggesties.map((s) => s.volgorde).sort((x, y) => x - y);
@@ -238,17 +262,70 @@ test('Metis beslist niets: de volgorde verandert, de lijst niet', { skip }, asyn
   assert.deepEqual(na.weggelaten, voor.weggelaten);
 });
 
-test('een mislukte AI-aanroep wordt gelogd en blokkeert niets', { skip }, async () => {
-  const { ai } = maakNepAi({ maxSignalen: 1000 });
+test('mock-signalen zetten gevlagde en onzekere suggesties vooraan', { skip }, async () => {
+  const { ai } = maakNepAi({ maxSignalen: 1000, signaalBron: 'mock' });
+  const deps = maakDeps({ provider: nepProvider, ai });
+  const a = await voerAiStapUit(maakAnalyse(casus('zaaksysteem-saas'), deps), deps, { alles: true });
+  assert.deepEqual([...a.suggesties].sort((a, b) => a.volgorde - b.volgorde).slice(0, 2).map((s) => s.id), ['vng:G05', 'ai:abc123']);
+});
+
+test('mislukte AI-aanroepen worden per stuk geteld en blokkeren niets', { skip }, async () => {
+  const { ai } = maakNepAi();
   ai.verifieer = async () => { throw new Error('time-out'); };
+  ai.zoekExtra = async () => { throw new Error('Extra stuk'); };
   ai.signaleer = async () => { throw new Error('Metis stuk'); };
   const deps = maakDeps({ provider: nepProvider, ai });
-  const a = await voerAiStapUit(maakAnalyse(casus('hilversum-esb'), deps), deps, { alles: true });
+  const voor = maakAnalyse(casus('hilversum-esb'), deps);
+  const a1 = await voerAiStapUit(voor, deps);
+  assert.deepEqual(a1.ai.fouten, { verificatie: 5, extra: 0, signalen: 0 });
+  const batches = Math.ceil(voor.voortgang.totaal / AI_VERIFICATIE_BATCH);
+  const a2 = await voerAiStapUit(a1, deps);
+  assert.deepEqual(a2.ai.fouten, { verificatie: batches, extra: 0, signalen: 0 });
+  const a3 = await voerAiStapUit(a2, deps);
+  assert.deepEqual(a3.ai.fouten, { verificatie: batches, extra: 1, signalen: 0 });
+  const a4 = await voerAiStapUit(a3, deps);
+  assert.deepEqual(a4.ai.fouten, { verificatie: batches, extra: 1, signalen: AI_SIGNALEN_PER_STAP });
+  const a = await voerAiStapUit(a4, deps, { alles: true });
   assert.equal(a.status, 'klaar');
+  assert.deepEqual(a.ai.fouten, { verificatie: batches, extra: 1, signalen: a.suggesties.length });
   assert.ok(a.log.some((s) => /niet gedraaid: time-out/.test(s.uitkomst)));
-  assert.ok(a.log.some((s) => /niet gedraaid: Metis stuk/.test(s.uitkomst)));
+  assert.ok(a.log.some((s) => /niet gedraaid: Metis-aanroep mislukt: Metis stuk/.test(s.uitkomst)));
+  assert.equal(a.log.filter((s) => s.actie === 'extra' && /Extra stuk/.test(s.uitkomst)).length, 1);
   assert.equal(a.suggesties.filter((s) => s.catalogus === 'sjabloon').every((s) => s.bron.verificatie === 'niet-gecontroleerd' && /AI-controle mislukt/.test(s.bron.reden)), true);
   assert.ok(a.suggesties.every((s) => s.signalen.bron === 'niet-gedraaid' && s.signalen.reden));
+});
+
+test('een ontbrekende verificatie-uitslag en geretourneerde Metis-fouten tellen mee', { skip }, async () => {
+  const { ai } = maakNepAi({ maxSignalen: 1000 });
+  const verifieer = ai.verifieer;
+  const signaleer = ai.signaleer;
+  ai.verifieer = async (...args) => (await verifieer(...args)).slice(1);
+  ai.signaleer = async (suggesties, ...args) => {
+    const kaart = await signaleer(suggesties, ...args);
+    kaart.set(suggesties[0].id, { bron: 'niet-gedraaid', reden: 'Aanroep mislukt' });
+    kaart.delete(suggesties[1].id);
+    return kaart;
+  };
+  const deps = maakDeps({ provider: nepProvider, ai });
+  const voor = maakAnalyse(casus('hilversum-esb'), deps);
+  const a = await voerAiStapUit(voor, deps, { alles: true });
+  assert.deepEqual(a.ai.fouten, { verificatie: Math.ceil(voor.voortgang.totaal / AI_VERIFICATIE_BATCH), extra: 0, signalen: 2 });
+  assert.equal(a.suggesties[1].signalen.reden, 'Metis gaf geen uitslag voor deze eis.');
+});
+
+test('een leesfout in zoekExtra levert precies één extra-logregel op, met de modelimpact', { skip }, async () => {
+  const { ai } = maakNepAi({ maxSignalen: 1000 });
+  ai.zoekExtra = zoekExtra;
+  const impact = { energieWh: 0.02, co2Gram: 0.002 };
+  const provider = { ...nepProvider, chat: async () => ({ tekst: '{}', model: 'nep-chat', impact }) };
+  const deps = maakDeps({ provider, ai });
+  const a = await voerAiStapUit(maakAnalyse(casus('hilversum-esb'), deps), deps, { alles: true });
+  assert.equal(a.ai.fouten.extra, 1);
+  const regels = a.log.filter((s) => s.actie === 'extra-voorstellen' || s.actie === 'extra');
+  assert.equal(regels.length, 1);
+  assert.equal(regels[0].actie, 'extra-voorstellen');
+  assert.match(regels[0].uitkomst, /antwoord niet leesbaar/);
+  assert.deepEqual(regels[0].impact, impact);
 });
 
 test('provider die niet beschikbaar is: niets aangeroepen, reden van de provider', { skip }, async () => {

@@ -1,17 +1,12 @@
 // Haalt uit de site-globals (CS) alleen op wat het systeem mag gebruiken.
-// Alkemio-only velden (svb, svbMaatregelen) worden hier niet gelezen of doorgegeven.
-
-const VERBODEN_VELDEN = new Set(['svb', 'svbMaatregelen']);
+// Velden uit de vertrouwelijke maatregelenbibliotheek worden niet gelezen of doorgegeven.
 
 function schoon(waarde) {
   if (Array.isArray(waarde)) return waarde.map(schoon);
   if (waarde && typeof waarde === 'object') {
-    const uit = {};
-    for (const k of Object.keys(waarde)) {
-      if (VERBODEN_VELDEN.has(k)) continue;
-      uit[k] = schoon(waarde[k]);
-    }
-    return uit;
+    return Object.fromEntries(Object.keys(waarde)
+      .filter((k) => !/^maatregelen$|svb|atlas/i.test(k))
+      .map((k) => [k, schoon(waarde[k])]));
   }
   return waarde;
 }
@@ -29,7 +24,10 @@ export function laadSiteData(CS) {
   if (!CS.regels || !Array.isArray(CS.regels.niveaus)) throw new Error('Site-data onvolledig: CS.regels.niveaus ontbreekt. Laad regels.js.');
   if (!Array.isArray(CS.tendersoorten)) throw new Error('Site-data onvolledig: CS.tendersoorten ontbreekt. Laad tendersoorten.js.');
   return {
-    sjabloon: CS.sjabloon,
+    sjabloon: {
+      eisen: (...args) => schoon(CS.sjabloon.eisen(...args)),
+      afgevallen: (...args) => schoon(CS.sjabloon.afgevallen(...args)),
+    },
     artikelen: schoon(teksten.artikelen),
     tendersoorten: CS.tendersoorten.map((t) => ({ id: t.id, label: t.label, groep: t.groep })),
     regels: {

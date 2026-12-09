@@ -13,7 +13,6 @@ import * as aiModule from './ai/index.js';
 export const AI_VERIFICATIE_BATCH = 8;
 export const AI_VERIFICATIE_AANROEPEN = 5;
 export const AI_SIGNALEN_PER_STAP = 30;
-const FASEN = ['verificatie', 'extra', 'signalen'];
 
 export class InvoerFout extends Error {
   constructor(fouten) {
@@ -90,19 +89,26 @@ export function maakSamenvatting(analyse) {
   };
 }
 
+const heeftSignalen = (s) => s?.bron === 'metis' || s?.bron === 'mock';
+const signaalVoor = (kaart, id) => kaart instanceof Map ? kaart.get(id) : kaart?.[id];
+const geenSignalen = (reden) => ({ bron: 'niet-gedraaid', relevantie: null, bronSteunt: null, vlaggen: [], reden });
+const GEEN_SIGNAALUITSLAG = 'Metis gaf geen uitslag voor deze eis.';
+const foutmelding = (e) => e?.message || String(e);
+const aiFouten = () => ({ verificatie: 0, extra: 0, signalen: 0 });
+
 function berekenVolgorde(analyse) {
   const s = analyse.suggesties;
-  const metis = s.some((x) => x.signalen && x.signalen.bron === 'metis');
+  const gesignaleerd = s.some((x) => heeftSignalen(x.signalen));
   const index = new Map(s.map((x, i) => [x.id, i]));
   let rij;
-  if (metis) {
+  if (gesignaleerd) {
     const onzeker = (x) => {
       const g = x.signalen;
-      if (!g || g.bron !== 'metis') return 1;
+      if (!heeftSignalen(g)) return 1;
       const w = [g.relevantie, g.bronSteunt].filter((v) => typeof v === 'number');
       return w.length ? Math.min(...w) : 1;
     };
-    const geVlagd = (x) => (x.signalen && x.signalen.bron === 'metis' && x.signalen.vlaggen && x.signalen.vlaggen.length ? 0 : 1);
+    const geVlagd = (x) => (heeftSignalen(x.signalen) && x.signalen.vlaggen?.length ? 0 : 1);
     rij = [...s].sort((a, b) => geVlagd(a) - geVlagd(b) || onzeker(a) - onzeker(b) || index.get(a.id) - index.get(b.id));
   } else {
     rij = s;
@@ -178,6 +184,7 @@ export function maakAnalyse(invoer, deps) {
       chatModel: deps.provider?.chatModel ?? null,
       signaalModel: deps.provider?.signaalModel ?? null,
       impact: { energieWh: 0, co2Gram: 0, aanroepen: 0 },
+      fouten: aiFouten(),
       verwerkt: { verificatie: [], signalen: [] },
     },
     wet: [],
@@ -255,6 +262,7 @@ export async function voerAiStapUit(analyse, deps, { alles = false } = {}) {
   const provider = deps.provider;
   const prov = providerStatus(provider);
   a.ai.verwerkt = a.ai.verwerkt || { verificatie: [], signalen: [] };
+  a.ai.fouten ??= aiFouten();
 
   if (!prov.beschikbaar) {
     await zonderAi(a, deps, prov.reden);
@@ -267,11 +275,6 @@ export async function voerAiStapUit(analyse, deps, { alles = false } = {}) {
   a.ai.signaalModel = provider.signaalModel ?? a.ai.signaalModel;
   const log = maakLogger(a, deps);
   a.status = 'ai-bezig';
-
-  const volgendeFase = () => {
-    const i = FASEN.indexOf(a.voortgang.stap);
-    return i < 0 || i >= FASEN.length - 1 ? 'klaar' : FASEN[i + 1];
-  };
 
   do {
     const fase = a.voortgang.stap;
@@ -287,28 +290,30 @@ export async function voerAiStapUit(analyse, deps, { alles = false } = {}) {
         try {
           return await ai.verifieer(batch.map((s) => kandidaatVoor(s, deps)), { provider, corpus, bronnen, log });
         } catch (e) {
-          log({ wie: 'Chat-LLM', actie: 'verificatie', kandidaatId: null, uitkomst: `niet gedraaid: ${e.message}`, model: provider.chatModel ?? null, impact: null });
-          return batch.map((s) => ({ kandidaatId: s.id, bron: null, uitleg: null, steunt: null, fout: e.message }));
+          const fout = foutmelding(e);
+          log({ wie: 'Chat-LLM', actie: 'verificatie', kandidaatId: null, uitkomst: `niet gedraaid: ${fout}`, model: provider.chatModel ?? null, impact: null });
+          return batch.map((s) => ({ kandidaatId: s.id, fout }));
         }
       }));
       batches.forEach((batch, b) => {
-        const resultaten = uitslagen[b];
+        const resultaten = uitslagen[b] ?? [];
+        let mislukt = false;
         batch.forEach((s, j) => {
-          const r = (resultaten || []).find((x) => x && x.kandidaatId === s.id) ?? (resultaten || [])[j];
-          if (!r || r.kandidaatId !== s.id) {
-            pasVerificatieToe(s, { fout: 'de AI gaf geen uitslag voor deze eis' });
-          } else {
-            pasVerificatieToe(s, r);
-          }
+          const r = resultaten.find((x) => x?.kandidaatId === s.id) ?? resultaten[j];
+          const resultaat = r?.kandidaatId === s.id ? r : { fout: 'de AI gaf geen uitslag voor deze eis' };
+          if (resultaat.fout) mislukt = true;
+          pasVerificatieToe(s, resultaat);
           s.controles = controleer(s, a.invoer);
           a.ai.verwerkt.verificatie.push(s.id);
         });
+        if (mislukt) a.ai.fouten.verificatie++;
       });
       const rest = a.suggesties.filter((s) => s.bron?.verificatie === 'niet-gecontroleerd' && !a.ai.verwerkt.verificatie.includes(s.id)).length;
       a.voortgang = { stap: 'verificatie', gedaan: totaal - rest, totaal };
       if (rest === 0) a.voortgang = { stap: 'extra', gedaan: 0, totaal: 1 };
     } else if (fase === 'extra') {
       const bestaand = a.suggesties.map((s) => ({ id: s.id, titel: s.titel, tekst: s.tekst, bron: s.bron }));
+      const logStart = a.log.length;
       try {
         const r = await ai.zoekExtra(a.invoer, bestaand, { provider, corpus, bronnen, log, max: 8 });
         for (const v of r.voorstellen || []) {
@@ -319,27 +324,32 @@ export async function voerAiStapUit(analyse, deps, { alles = false } = {}) {
         }
         a.aiVerworpen = [...(a.aiVerworpen || []), ...(r.verworpen || [])];
       } catch (e) {
-        log({ wie: 'Chat-LLM', actie: 'extra', kandidaatId: null, uitkomst: `niet gedraaid: ${e.message}`, model: provider.chatModel ?? null, impact: null });
+        a.ai.fouten.extra = 1;
+        if (!a.log.slice(logStart).some((s) => s.actie === 'extra-voorstellen' && /^niet[ -]gedraaid\b/i.test(s.uitkomst))) {
+          log({ wie: 'Chat-LLM', actie: 'extra', kandidaatId: null, uitkomst: `niet gedraaid: ${foutmelding(e)}`, model: provider.chatModel ?? null, impact: null });
+        }
       }
       a.voortgang = { stap: 'signalen', gedaan: 0, totaal: a.suggesties.length };
     } else if (fase === 'signalen') {
       const gedaan = new Set(a.ai.verwerkt.signalen);
       const open = a.suggesties.filter((s) => !gedaan.has(s.id));
       const stuk = alles ? open : open.slice(0, AI_SIGNALEN_PER_STAP);
+      let kaart;
+      let reden;
       try {
-        const kaart = await ai.signaleer(stuk, a.invoer, { provider, log, max: stuk.length });
-        for (const s of stuk) {
-          const sig = kaart.get ? kaart.get(s.id) : kaart[s.id];
-          if (sig) s.signalen = sig;
-          else s.signalen = { bron: 'niet-gedraaid', relevantie: null, bronSteunt: null, vlaggen: [], reden: 'Metis gaf geen uitslag voor deze eis.' };
-          a.ai.verwerkt.signalen.push(s.id);
-        }
+        kaart = await ai.signaleer(stuk, a.invoer, { provider, log, max: stuk.length });
       } catch (e) {
-        log({ wie: 'Metis', actie: 'signalen', kandidaatId: null, uitkomst: `niet gedraaid: ${e.message}`, model: provider.signaalModel ?? null, impact: null });
-        for (const s of stuk) {
-          s.signalen = { bron: 'niet-gedraaid', relevantie: null, bronSteunt: null, vlaggen: [], reden: `Metis-aanroep mislukt: ${e.message}` };
-          a.ai.verwerkt.signalen.push(s.id);
+        reden = `Metis-aanroep mislukt: ${foutmelding(e)}`;
+        log({ wie: 'Metis', actie: 'signalen', kandidaatId: null, uitkomst: `niet gedraaid: ${reden}`, model: provider.signaalModel ?? null, impact: null });
+      }
+      for (const s of stuk) {
+        const sig = signaalVoor(kaart, s.id);
+        if (!sig && !reden) {
+          log({ wie: 'Metis', actie: 'signalen', kandidaatId: s.id, uitkomst: `niet gedraaid: ${GEEN_SIGNAALUITSLAG}`, model: provider.signaalModel ?? null, impact: null });
         }
+        s.signalen = sig ?? geenSignalen(reden ?? GEEN_SIGNAALUITSLAG);
+        if (s.signalen.bron === 'niet-gedraaid') a.ai.fouten.signalen++;
+        a.ai.verwerkt.signalen.push(s.id);
       }
       const rest = a.suggesties.filter((s) => !a.ai.verwerkt.signalen.includes(s.id)).length;
       a.voortgang = { stap: 'signalen', gedaan: a.suggesties.length - rest, totaal: a.suggesties.length };
@@ -376,13 +386,15 @@ export async function heranalyseer(analyse, suggestieId, toelichting, deps) {
     heranalyseOp: tijd(deps),
   };
   const geschiedenis = [...(eerder || []), oud];
+  const vorigeFout = eerder?.findLast((x) => x.heranalyseOp)?.heranalyseFout;
+  const afgewezen = s.bron?.passageId ?? vorigeFout?.afgewezenPassageId ?? null;
 
   log({ wie: 'Ambtenaar', actie: 'opnieuw', kandidaatId: s.id, uitkomst: `Vraagt een nieuwe analyse${toelichting ? `: ${toelichting}` : '.'}` });
+  const logStart = a.log.length;
   let resultaat;
   try {
     // Fresh passages: the sources the reason names first, never the passage that was just rejected.
     const basis = { ...kandidaatVoor(s, deps), tekst: s.tekst };
-    const afgewezen = s.bron && s.bron.passageId ? s.bron.passageId : null;
     const keuze = deps.corpus
       ? passagesVoorHeranalyse(deps.corpus, { titel: s.titel, tekst: s.tekst, voorberekend: basis.passageIds || [], afgewezen }, toelichting)
       : { passageIds: (basis.passageIds || []).filter((id) => id !== afgewezen), genoemd: [] };
@@ -391,23 +403,46 @@ export async function heranalyseer(analyse, suggestieId, toelichting, deps) {
       uitkomst: `${keuze.passageIds.length} passages voor de heranalyse${keuze.genoemd.length ? ` (genoemde bronnen: ${keuze.genoemd.join(', ')})` : ''}${afgewezen ? `; afgewezen passage ${afgewezen} niet opnieuw aangeboden` : ''}.`,
     });
     const r = await ai.verifieer([{ ...basis, passageIds: keuze.passageIds }], { provider: deps.provider, corpus: deps.corpus ?? null, bronnen, log, feedback: toelichting ?? null });
-    resultaat = (r || []).find((x) => x && x.kandidaatId === s.id) ?? (r || [])[0];
+    resultaat = r?.find((x) => x?.kandidaatId === s.id);
   } catch (e) {
-    log({ wie: 'Chat-LLM', actie: 'verificatie', kandidaatId: s.id, uitkomst: `niet gedraaid: ${e.message}`, model: deps.provider.chatModel ?? null, impact: null });
-    resultaat = { kandidaatId: s.id, bron: null, uitleg: null, steunt: null, fout: e.message };
+    resultaat = { fout: foutmelding(e) };
   }
-  if (!resultaat) resultaat = { kandidaatId: s.id, bron: null, uitleg: null, steunt: null, fout: 'de AI gaf geen uitslag' };
+  resultaat ??= { fout: 'de AI gaf geen uitslag voor deze eis' };
+  s.uitleg = null;
+  if (resultaat.fout) {
+    const reden = `AI-controle mislukt: ${resultaat.fout}`;
+    s.bron = {
+      bronId: null, titel: null, versie: null, url: null, opgehaald: null, plaats: null, passageId: null, citaat: null,
+      verificatie: 'niet-gecontroleerd', gevondenDoor: null, steunt: null, bronHint: s.bron?.bronHint ?? null, reden,
+    };
+    oud.heranalyseFout = { reden, afgewezenPassageId: afgewezen };
+    s.beoordeling = { ...huidig, geschiedenis };
+    s.signalen = geenSignalen('Metis niet gedraaid omdat de AI-controle is mislukt.');
+    s.controles = controleer(s, a.invoer);
+    if (!a.log.slice(logStart).some((stap) => stap.actie === 'verificatie' && /^niet[ -]gedraaid\b/i.test(stap.uitkomst))) {
+      log({ wie: 'Chat-LLM', actie: 'verificatie', kandidaatId: s.id, uitkomst: `niet gedraaid: ${reden}`, model: deps.provider.chatModel ?? null, impact: null });
+    }
+    ververs(a, deps);
+    return a;
+  }
   pasVerificatieToe(s, resultaat);
   s.controles = controleer(s, a.invoer);
 
   // Metis opnieuw voor deze ene suggestie, want de bron kan veranderd zijn.
-  if (s.signalen && s.signalen.bron === 'metis') {
+  if (heeftSignalen(s.signalen) || vorigeFout) {
+    s.signalen = geenSignalen();
     try {
-      const kaart = await ai.signaleer([{ ...s, signalen: { bron: 'niet-gedraaid', relevantie: null, bronSteunt: null, vlaggen: [] } }], a.invoer, { provider: deps.provider, log, max: 1 });
-      const sig = kaart.get ? kaart.get(s.id) : null;
+      const kaart = await ai.signaleer([s], a.invoer, { provider: deps.provider, log, max: 1 });
+      const sig = signaalVoor(kaart, s.id);
       if (sig) s.signalen = sig;
+      else {
+        s.signalen = geenSignalen(GEEN_SIGNAALUITSLAG);
+        log({ wie: 'Metis', actie: 'signalen', kandidaatId: s.id, uitkomst: `niet gedraaid: ${GEEN_SIGNAALUITSLAG}`, model: deps.provider.signaalModel ?? null, impact: null });
+      }
     } catch (e) {
-      log({ wie: 'Metis', actie: 'signalen', kandidaatId: s.id, uitkomst: `niet gedraaid: ${e.message}`, model: deps.provider.signaalModel ?? null, impact: null });
+      const reden = `Metis-aanroep mislukt: ${foutmelding(e)}`;
+      s.signalen = geenSignalen(reden);
+      log({ wie: 'Metis', actie: 'signalen', kandidaatId: s.id, uitkomst: `niet gedraaid: ${reden}`, model: deps.provider.signaalModel ?? null, impact: null });
     }
   }
 

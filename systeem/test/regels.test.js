@@ -64,17 +64,14 @@ test('sjabloon: zonder corpus is niets gecontroleerd en dat staat in het logboek
   assert.ok(kandidaten.some((k) => k.bron.bronHint), 'de vrije bronvermelding van de site blijft als bronHint');
 });
 
-test('sjabloon: een lid dat letterlijk in een bron staat krijgt verificatie letterlijk-in-bron', () => {
+test('sjabloon: één letterlijk lid is onvoldoende voor verificatie letterlijk-in-bron', () => {
   const nep = {
     vindCitaat: (c, tekst) => (tekst.startsWith('Leverancier is verwerker') ? { gevonden: true, bronId: 'gibit-2025', passageId: 'gibit-2025#1', plaats: 'art. 31' } : { gevonden: false, reden: 'nee' }),
     bron: () => ({ titel: 'GIBIT 2025', versie: 'v', url: 'u', opgehaald: '2026-12-09' }),
   };
   const { kandidaten } = sjabloonStroom(hilversum(), site, { corpus: {}, bronnen: nep });
-  const gevonden = kandidaten.filter((k) => k.bron.verificatie === 'letterlijk-in-bron');
-  assert.ok(gevonden.length >= 1);
-  assert.equal(gevonden[0].bron.gevondenDoor, 'regel');
-  assert.equal(gevonden[0].bron.plaats, 'art. 31');
-  assert.ok(gevonden[0].bron.citaat.startsWith('Leverancier is verwerker'));
+  const gedeeltelijk = kandidaten.find((k) => k.tekst.split('\n').some((lid) => lid.startsWith('Leverancier is verwerker')));
+  assert.equal(gedeeltelijk?.bron.verificatie, 'niet-gecontroleerd');
   assert.ok(kandidaten.filter((k) => k.bron.verificatie === 'niet-gecontroleerd').every((k) => k.bron.citaat === null));
 });
 

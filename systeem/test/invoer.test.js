@@ -30,6 +30,54 @@ test('volledige invoer blijft behouden en getallen worden getallen', () => {
   assert.equal(r.invoer.func.bbn, 'BBN2');
 });
 
+test('Nederlandse punten groeperen duizendtallen en een komma scheidt decimalen', () => {
+  for (const [waarde, verwacht] of [
+    ['790.000', 790000],
+    ['1.790.000,50', 1790000.5],
+    ['790000', 790000],
+    ['790000,50', 790000.5],
+    [790.25, 790.25],
+  ]) {
+    const r = valideer({ ...basis(), func: { ...basis().func, waarde } });
+    assert.equal(r.ok, true, String(waarde));
+    assert.equal(r.invoer.func.waarde, verwacht);
+  }
+});
+
+test('punten buiten Nederlandse duizendtalgroepen geven een duidelijke fout', () => {
+  for (const waarde of ['790.00', '7900.000', '790.000,500', '790,000.50', '1.2.3']) {
+    const r = valideer({ ...basis(), func: { ...basis().func, waarde } });
+    assert.equal(r.ok, false, waarde);
+    assert.deepEqual(velden(r), ['func.waarde']);
+    assert.match(r.fouten[0].bericht, /gewoon getal zonder punten/);
+  }
+});
+
+test('zonder persoonsgegevens zijn gewone en bijzondere persoonsgegevens geen geldige gegevenssoort', () => {
+  const func = { ...basis().func, persoonsgegevens: false };
+  for (const soort of ['persoonsgegevens', 'bijzonder']) {
+    const r = valideer({ ...basis(), func: { ...func, gegevenssoorten: ['wettelijk', soort] } });
+    assert.equal(r.ok, false);
+    assert.deepEqual(velden(r), ['func.gegevenssoorten']);
+    assert.match(r.fouten[0].bericht, /geen persoonsgegevens worden verwerkt/);
+  }
+  assert.equal(valideer({ ...basis(), func: { ...func, gegevenssoorten: ['wettelijk'] } }).ok, true);
+});
+
+test('een omschrijving mag ontbreken of leeg zijn en moet anders tekst zijn', () => {
+  for (const omschrijving of [null, 123, false, {}]) {
+    const r = valideer({ ...basis(), func: { ...basis().func, omschrijving } });
+    assert.equal(r.ok, false);
+    assert.deepEqual(velden(r), ['func.omschrijving']);
+    assert.match(r.fouten[0].bericht, /omschrijving moet tekst zijn/);
+  }
+  for (const omschrijving of [undefined, '', '  Een zaaksysteem  ']) {
+    const r = valideer({ ...basis(), func: { ...basis().func, omschrijving } });
+    assert.equal(r.ok, true);
+    assert.equal(r.invoer.func.omschrijving, omschrijving?.trim() ?? '');
+  }
+});
+
 test('ontbrekende verplichte velden geven Nederlandse foutmeldingen', () => {
   const r = valideer({ func: {} });
   assert.equal(r.ok, false);
