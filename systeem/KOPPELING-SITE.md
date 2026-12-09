@@ -218,6 +218,10 @@ passende gekozen waarde en ook bij een nog niet beoordeeld voorstel. Na de ronde
 `clausules[].metis` en `clausules[].metisVlaggen`, en in `afvallers[]` per afvaller met een kans `metis` en `vlaggen`.
 Markdown en CSV bevatten geen Metis-kansen of -vlaggen: dat zijn de documenten voor inschrijvers.
 
+Besluit (9 dec): de JSON blijft het volledige dossier voor de ambtenaar, met de Metis-signalen erin. Hij is niet
+bedoeld voor inschrijvers en hoeft dus niet schoon te zijn. Publiceer Markdown of CSV; zet de JSON-knop alleen
+binnen de eigen omgeving van de inkoper.
+
 ## 5. Afspraak: de open plek is de interface
 
 `[INVULLEN: label]` in `eisen.yaml` is de koppeling tussen jouw bibliotheek en ons systeem.

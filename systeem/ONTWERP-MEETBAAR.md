@@ -146,7 +146,9 @@ doordat vijf voorstellen maar één kandidaat hebben.
 Na akkoord of een gekozen alternatief bewaart `beoordeling.metisKans` de kans van die waarde (`null` zonder kans).
 Een eigen waarde heeft dit veld niet. De PvE-JSON draagt `clausules[].plekken[].metisKans` bij een passende ingevulde
 waarde uit een voorstel of alternatief, en ook bij een nog niet beoordeeld voorstel. Bij een eigen waarde ontbreekt
-het veld. Markdown en CSV bevatten geen Metis-kansen: dat zijn de documenten voor inschrijvers.
+het veld. Markdown en CSV bevatten geen Metis-kansen: dat zijn de documenten voor inschrijvers. De JSON blijft
+bewust het volledige dossier voor de ambtenaar, met alle Metis-signalen (besluit 9 dec); hij gaat niet naar
+inschrijvers.
 
 #### Tweede ronde: per gekozen clausule
 
