@@ -6,6 +6,10 @@ Uitleg van de workflow zoals Octavian die op 9 december 2026 schetste. Dit docum
 
 ## Schema
 
+![Workflow-schema](docs/workflow/workflow-schema.png)
+
+Volledig schema met matrix, voorrang en parallelle stappen: `docs/workflow/workflow-schema.png` (bron: `workflow-schema.html`).
+
 ```mermaid
 flowchart TD
     A[Ambtenaar wil een product] --> B[Site: waarvoor is de tender?<br/>categorie + tenderspecifieke context]
