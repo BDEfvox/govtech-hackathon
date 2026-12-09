@@ -339,10 +339,10 @@ def test_voldoet_zelfverklaring_faalt_vanaf_eis_twee():
     assert ok
 
 
-def test_voldoet_eis_een_zonder_bewijs_mag():
+def test_ondergrens_atlas_twee_met_bewijs():
     uit = bereken(1, 1, 1, 0, gegevens=1)
-    assert uit["eisniveau"] == 1
-    ok, _ = voldoet({d: 1 for d in DOELEN}, uit)
+    assert uit["eisniveau"] == 2
+    ok, _ = voldoet({d: 2 for d in DOELEN}, uit, {d: "audit" for d in DOELEN})
     assert ok
 
 
@@ -388,7 +388,7 @@ def test_sovereignty_score_alleen_doelen_binnen_scope():
 
 def test_pakket_per_doel_maximum_en_advies():
     a = dict(taak=1, bereik=1, tijd=1, vervangtijd=1, gegevens=0)
-    b = dict(taak=3, bereik=3, tijd=3, vervangtijd=3, gegevens=2)
+    b = dict(taak=3, bereik=3, tijd=3, vervangtijd=3, gegevens=4)
     uit = bereken_pakket([a, b])
     ua, ub = bereken(**a), bereken(**b)
     for d in DOELEN:
