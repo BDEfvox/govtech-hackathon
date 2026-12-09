@@ -4,12 +4,13 @@
 var assert = require('assert');
 var path = require('path');
 var cp = require('child_process');
+var fs = require('fs');
 ['organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'tendersoorten', 'tenderinvoer', 'vertaler',
   'sjabloon-teksten', 'sjabloon', 'selectieregels', 'selectie', 'casussen', 'app', 'geheugen', 'schermen-a', 'schermen-b'].forEach(function (f) {
   require(path.join(__dirname, '..', 'js', f + '.js'));
 });
 var CS = globalThis.CS, I = CS.indeling;
-var REGELS = process.env.REGELS_MAP || '/mnt/project-files/contracten/regels';
+var REGELS = process.env.REGELS_MAP || (fs.existsSync(path.join(__dirname, '..', '..', 'contracten', 'regels', 'selecteer.py')) ? path.join(__dirname, '..', '..', 'contracten', 'regels') : '/mnt/project-files/contracten/regels');
 
 var PY = [
   'import sys, json, yaml',
@@ -63,7 +64,7 @@ function doorloop(c, state) {
   return { voorstel: voorstel, voorstelHtml: html, resultaat: scherm('resultaat').render(state) };
 }
 
-var CASUS = { 'bag': ['bag-purmerend', 46, 28], 'standaardsoftware': ['ggd-hn', 21, 28], 'hosting-amsterdam': ['amsterdam-hent', 50, 72] };
+var CASUS = { 'bag': ['bag-purmerend', 66, 28], 'standaardsoftware': ['ggd-hn', 62, 28], 'hosting-amsterdam': ['amsterdam-hent', 73, 72] };
 Object.keys(CASUS).forEach(function (id) {
   var c = casus(id), p = py[CASUS[id][0]];
   test(id + ': voorstel = hoogste niveau, daarna ' + CASUS[id][1] + ' eisen gelijk aan selecteer.py', function () {
