@@ -6,7 +6,7 @@
 // bibliotheek en de ids kunnen veranderen. `[INVULLEN: label]` is de afgesproken koppeling (ONTWERP-MEETBAAR.md §7).
 //
 // Portable core: geen node:-imports.
-import { DUUR_EENHEDEN, hoeveelheden } from './getallen.js';
+import { DUUR_EENHEDEN, hoeveelheden, nlGetal } from './getallen.js';
 
 export const REGEL_LABEL = 'regel van ons, geen bron';
 
@@ -207,7 +207,7 @@ export function invulling(waarde, eenheid) {
     const e = toegestaan[0];
     const t = toks.find((x) => x.getal !== undefined && (x.eenheid === e || x.eenheid === null));
     if (!t || toks.length !== 1) return { past: false, reden: `Hier komt alleen een getal in ${e}; de waarde "${waarde}" heeft een andere eenheid.` };
-    return { past: true, tekst: String(t.getal).replace('.', ',') };
+    return { past: true, tekst: nlGetal(t.getal) };
   }
   if (!toegestaan || toegestaan.some((e) => ['tekst', 'frequentie'].includes(e))) return { past: true, tekst: waarde.trim() };
   if (toegestaan.includes('tijd')) {
@@ -217,7 +217,19 @@ export function invulling(waarde, eenheid) {
   if (!metEenheid.length) return { past: false, reden: `De waarde "${waarde}" heeft geen herkenbare eenheid (verwacht: ${toegestaan.join(', ')}).` };
   const fout = metEenheid.find((x) => !toegestaan.includes(x.eenheid));
   if (fout) return { past: false, reden: `De eenheid "${fout.eenheid}" past niet bij deze open plek (verwacht: ${toegestaan.join(', ')}); omrekenen doet het systeem niet.` };
+  // Eén hoeveelheid: de tekst opbouwen uit getal en eenheid, zodat woorden die al rond de open plek staan
+  // ("… per maand", "… na verzoek") niet dubbel in de clausule komen.
+  if (metEenheid.length === 1 && toks.length === 1) return { past: true, tekst: hoeveelheidTekst(metEenheid[0]) };
   return { past: true, tekst: waarde.trim() };
+}
+
+const EENHEID_WOORD = { uur: ['uur', 'uur'], minuut: ['minuut', 'minuten'], werkdag: ['werkdag', 'werkdagen'], dag: ['dag', 'dagen'], week: ['week', 'weken'], maand: ['maand', 'maanden'], jaar: ['jaar', 'jaar'], keer: ['keer', 'keer'] };
+
+/** Eén hoeveelheid als Nederlandse tekst: { getal: 99.5, eenheid: '%' } → "99,5%", { getal: 30, eenheid: 'dag' } → "30 dagen". */
+export function hoeveelheidTekst(t) {
+  if (t.eenheid === '%') return `${nlGetal(t.getal)}%`;
+  const w = EENHEID_WOORD[t.eenheid];
+  return w ? `${nlGetal(t.getal)} ${w[t.getal === 1 ? 0 : 1]}` : nlGetal(t.getal);
 }
 
 // ---------------------------------------------------------------------------------------------

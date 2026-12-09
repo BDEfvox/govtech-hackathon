@@ -339,7 +339,7 @@ energie 0. Eén aanroep per **grootheid**, nooit per clausule; maximaal 4 tegeli
 | `soort` | Wat gebeurt er |
 |---|---|
 | `aanbestedingsfeit` | Gewone code uit de casus (bestuurslaag → "GIBIT 2025" / "VNG Standaard Verwerkersovereenkomst Gemeenten"; `looptijdMaanden` → jaren als dat exact kan). Ontbreekt het feit: `status: open`, `wie: inkoper`. **Gaat nooit naar het taalmodel.** |
-| `profielkeuze` | Uit het niveauprofiel (`SEAL-n`). |
+| `profielkeuze` | Huidig of minimumniveau uit het niveauprofiel (`SEAL-n`). Een doel-, eind- of groeiniveau volgt niet uit het profiel en blijft open (`wie: inkoper`). |
 | `inschrijver` | Blijft open: in te vullen door inschrijver. |
 | `beleidskeuze` | Blijft open: in te vullen door inkoper. Het systeem stelt geen waarde voor (log: "niet-gedraaid"). |
 | `meetwaarde` | Per grootheid één voorstel (zie Voorstel). |
@@ -347,7 +347,9 @@ energie 0. Eén aanroep per **grootheid**, nooit per clausule; maximaal 4 tegeli
 
 De indeling gebruikt het label en de tekst rond de plek, nooit het clausule-id. `eenheid.vorm: 'getal'` betekent dat
 de eenheid al achter de plek staat ("[INVULLEN: aantal] uur na ontdekking"): dan komt alleen het getal in de tekst.
-Een voorstel in een andere eenheid wordt niet omgerekend: `status: eenheid-past-niet`.
+Een voorstel in een andere eenheid wordt niet omgerekend: `status: eenheid-past-niet`. Heeft de waarde precies één
+hoeveelheid, dan wordt de ingevulde tekst uit getal en eenheid opgebouwd ("99,5% per maand" → "99,5%"), zodat woorden die al
+rond de plek staan niet dubbel in de clausule komen.
 
 ### Voorstel
 

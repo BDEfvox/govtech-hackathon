@@ -287,7 +287,7 @@ Kies de waarde UITSLUITEND uit de bronpassages in de opdracht. Je bent zelf geen
 
 Als een passage een waarde voor deze grootheid noemt, antwoord dan met:
 {"waarde":"…","passageId":"…","citaat":"…","toelichting":"…"}
-- "waarde": de waarde met eenheid, zoals de passage die noemt (bijvoorbeeld "4 uur", "99,5%", "30 dagen", "1 werkdag").
+- "waarde": alleen de waarde met eenheid, zoals de passage die noemt (bijvoorbeeld "4 uur", "99,5%", "30 dagen", "1 werkdag"), zonder woorden die al rond [WAARDE] in de contracttekst staan (dus "99,5%", niet "99,5% per maand").
 - "passageId": de id van de passage waaruit je citeert.
 - "citaat": LETTERLIJK, teken voor teken, uit die ene passage gekopieerd (minimaal 25 tekens, geen samenvatting, geen weglatingen, geen aangepaste spelling). De waarde moet in het citaat staan. Een citaat dat niet letterlijk in de passage staat, wordt automatisch afgewezen.
 - "toelichting": één zin: waarom deze waarde bij deze open plek past, en of de passage een wet, een norm of een eerdere aanbesteding is.
@@ -416,9 +416,11 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
         else Object.assign(plek, { waarde: null, herkomst: null, status: 'open', wie: 'inkoper', reden: `in te vullen door inkoper: ${v.reden}` });
         stap({ wie: 'code', actie: 'feit', onderwerp: `${cl.id}#${plek.nr}`, uitkomst: v.waarde ? `${d.feit}: "${v.waarde}" (${v.afleiding})` : `${d.feit}: open, in te vullen door inkoper (${v.reden})` });
       } else if (d.soort === 'profielkeuze') {
+        // Het profiel geeft alleen het huidige (minimum)niveau. Een doel- of eindniveau is een keuze van de inkoper.
         const doel = sov[0] ?? null;
         const p0 = doel ? profiel[doel] : null;
-        if (p0) Object.assign(plek, { waarde: `SEAL-${p0.niveau}`, herkomst: p0.herkomst, status: 'ingevuld', wie: 'systeem' });
+        if (/doel|eind|groei/.test(plek.label.toLowerCase())) Object.assign(plek, { waarde: null, status: 'open', wie: 'inkoper', reden: 'in te vullen door inkoper: een doelniveau volgt niet uit het profiel, dat alleen het huidige niveau geeft.' });
+        else if (p0) Object.assign(plek, { waarde: `SEAL-${p0.niveau}`, herkomst: p0.herkomst, status: 'ingevuld', wie: 'systeem' });
         else Object.assign(plek, { waarde: null, status: 'open', wie: 'inkoper', reden: 'in te vullen door inkoper: de clausule noemt geen SOV-doel.' });
       } else if (d.soort === 'inschrijver') {
         Object.assign(plek, { waarde: null, status: 'open', wie: 'inschrijver', reden: 'in te vullen door inschrijver' });
@@ -524,6 +526,7 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
       if (antwoord.afgekapt === true) throw new Error('het antwoord is afgebroken (max_tokens bereikt)');
       j = haalJson(antwoord.tekst);
       if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('het antwoord is geen JSON-object');
+      if (typeof j.waarde === 'number' && Number.isFinite(j.waarde)) j.waarde = String(j.waarde);
       if (j.geenWaarde !== true && !(isTekst(j.waarde) && isTekst(j.citaat))) throw new Error('het antwoord heeft geen waarde met citaat en geen "geenWaarde"');
     } catch (e) {
       ai.fouten++;

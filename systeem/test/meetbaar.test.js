@@ -431,3 +431,43 @@ test('vage termen zijn alleen een melding', async () => {
 test('normaliseerWaarde wordt ook vanuit meetbaar.js geëxporteerd', () => {
   assert.equal(normaliseerWaarde('vier uur'), '4 uur');
 });
+
+test('een waarde met extra woorden komt niet dubbel in de tekst ("99,5% per maand")', async () => {
+  const citaat = 'De beschikbaarheid van de Oplossing wordt voor minimaal 99,5% per\nmaand gegarandeerd.';
+  const p = maakTeller((id) => {
+    if (id === 'beschikbaarheid') return { waarde: '99,5% per maand', passageId: 'hilversum-esb-leidraad#153', citaat };
+    if (id === 'geheimhoudingsduur') return { waarde: 2, passageId: 'x', citaat: 'geen echt citaat maar wel lang genoeg om te tellen' };
+    return null;
+  });
+  let m = await draai(casus(), p);
+  const v = m.voorstellen.find((x) => x.grootheid === 'beschikbaarheid');
+  assert.equal(v.status, 'voorgesteld');
+  m = beoordeelVoorstel(m, v.id, { oordeel: 'akkoord', door: 'Ambtenaar' }, klok);
+  const pve = maakMeetbaarPve(m);
+  const tekst = pve.clausules.find((c) => c.id === 'beschikbaarheid').tekst[0];
+  assert.match(tekst, /ten minste 99,5% per maand\./);
+  assert.equal(tekst.match(/per maand/g).length, 1);
+  // een getal als waarde (geen tekst) is geen fout in het antwoord; het citaat wordt gewoon gecontroleerd
+  assert.equal(m.voorstellen.find((x) => x.grootheid === 'geheimhoudingsduur').status, 'afgewezen');
+});
+
+test('profielkeuze: huidig niveau uit het profiel, een doelniveau blijft open', async () => {
+  const tekst = 'Leverancier groeit van [INVULLEN: startniveau] naar [INVULLEN: doelniveau] binnen de looptijd.';
+  const plek = (label) => {
+    const m = `[INVULLEN: ${label}]`;
+    const start = tekst.indexOf(m);
+    return { lid: 0, label, start, eind: start + m.length };
+  };
+  const sel = { bron: 'test', gekozen: [{ id: 'g', titel: 'Groeipad', bron: 'EU Cloud Sovereignty Framework, SOV-3', clausule: {
+    hoofdstuk: 'Soevereiniteit', titel: 'Groeipad', tekst: [tekst], openPlekken: [plek('startniveau'), plek('doelniveau')],
+  } }], afvallers: [] };
+  const m = await maakMeetbaar(casus(), { selectie: sel, corpus, bronnen, provider: maakTeller(), nu: klok });
+  const [start, doel] = m.clausules[0].openPlekken;
+  assert.equal(start.soort, 'profielkeuze');
+  assert.equal(start.waarde, 'SEAL-3');
+  assert.equal(start.herkomst, 'aanname casus');
+  assert.equal(doel.soort, 'profielkeuze');
+  assert.equal(doel.waarde, null);
+  assert.equal(doel.wie, 'inkoper');
+  assert.equal(m.ai.aanroepen, 0);
+});
