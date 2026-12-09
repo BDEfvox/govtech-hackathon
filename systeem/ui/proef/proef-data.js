@@ -629,6 +629,7 @@ export function metisBeperkingen(m) {
     'De kandidaten van een grootheid worden samen beoordeeld, dus een kans is relatief ten opzichte van de andere kandidaten. Een kans bij één enkele kandidaat ligt daarom niet op dezelfde schaal.',
     'Uit een proef bleek dat de positie in de lijst meetelt. Daarom beoordeelt Metis in twee rondes (regelvolgorde en omgekeerd) en telt het gemiddelde.',
     'Metis beslist niets: het verandert geen waarde, volgorde van kandidaten, zekerheid of selectie. De ambtenaar beslist.',
+    'Beter passend is niet hetzelfde als meetbaar. Een alternatief kan over het goede onderwerp gaan zonder concrete waarde, zoals "buiten de openingstijden van de helpdesk" bij de storingsdienst: dan moet de ambtenaar nog een tijdvenster kiezen.',
   ];
   const voorbeelden = m.voorstellen
     .filter((v) => vlaggenVan(v).length)

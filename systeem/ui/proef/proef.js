@@ -345,7 +345,7 @@ function pveHtml() {
 <ol class="pf-leden">${c.leden.map((l) => `<li>${lid(l)}</li>`).join('')}</ol>
 ${kv([
     ['Bewijs', E(c.bewijs)],
-    ...(P.pveSignalen(c.plekken).length ? [['Zekerheid en Metis', P.pveSignalen(c.plekken, S.meetbaar.voorstellen).map((x) => `<span class="rk">${E(x.naam)}: ${E(x.tekst)}</span>`).join('')]] : []),
+    ...(P.pveSignalen(c.plekken).length ? [['Zekerheid en Metis (alleen voor de ambtenaar; niet in de export voor inschrijvers)', P.pveSignalen(c.plekken, S.meetbaar.voorstellen).map((x) => `<span class="rk">${E(x.naam)}: ${E(x.tekst)}</span>`).join('')]] : []),
     ...(c.plekken.filter((p) => !p.ingevuld).length ? [['Nog in te vullen', c.plekken.filter((p) => !p.ingevuld).map((p) => `${E(p.label || p.soort)}: <b>${E(p.wie)}</b>`).join('; ')]] : []),
     ...(c.bronnen.length ? [['Bron van de waarde', c.bronnen.map((b) => `${E(P.bronNaam(b))}<span class="rk">"${E(b.citaat)}"</span>`).join('')]] : []),
     ...(c.bronClausule ? [['Bron van de clausule', `${E(c.bronClausule)} <span class="muted">(Octavian; niet de bron van de waarde)</span>`]] : []),

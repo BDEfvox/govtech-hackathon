@@ -159,7 +159,8 @@ ongeveer 0,13 Wh en 0 fouten. Er zijn 12 voorstellen met kans en 3 gevlagde voor
 
 Bij storingsdienst gaat het GIBIT-citaat over de bereikbaarheid van onderhoudspersoneel. De open plek gaat juist over
 een storingsdienst buiten helpdesktijden. Het Hilversum-alternatief "buiten de openingstijden van de helpdesk" krijgt
-0,870. Bij exporttermijn waren de rondekansen 0,677 en 0,136. De Data Act-waarde laat zien waarom bronsterkte en
+0,870: die tekst gaat wel over het goede onderwerp, maar noemt geen uren of reactietijd. Metis vond dus dat de
+GIBIT-waarde over iets anders gaat; een meetbare waarde (een tijdvenster) moet de ambtenaar nog kiezen. Bij exporttermijn waren de rondekansen 0,677 en 0,136. De Data Act-waarde laat zien waarom bronsterkte en
 passen bij de open plek afzonderlijk worden getoond.
 
 ## 6. Wie beslist
