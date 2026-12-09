@@ -263,12 +263,11 @@ passen bij de open plek afzonderlijk worden getoond.
 
 ## 8. Inperking voor donderdag 11:00
 
-- Metis zit in de API en in opname 3. De demo speelt de opname af. De beoordeling en het PvE draaien in de browser, met de portable core (`meetbaar.js`, `meetbaar-pve.js`).
+- Metis zit in de API en in opname 3 (zaaksysteem) en opname 4 (BAG Purmerend). De demo speelt de opnames af. De beoordeling en het PvE draaien in de browser, met de portable core (`meetbaar.js`, `meetbaar-pve.js`).
 - Bijgewerkt (9 dec, 21:00): de API bestaat toch al, maar is niet gedeployd. Eindpunten: `POST /api/meetbaar`, `GET /api/meetbaar/:id`, het oordeel per voorstel, het profiel en de PvE-export. Zie `CONTRACT.md` en, voor Octavian, `KOPPELING-SITE.md`. De site roept nog de oude stroom aan.
 - Later, niet voor donderdag:
   - de site zelf laten aanroepen (Octavians PR 11);
   - het uitfaseren van `analyse.js`;
-  - de opname van de contrastcasus BAG (casus en selectie staan klaar, zie §9).
 - De kansen en vlaggen zijn beschikbaar in de opname. De site-koppeling moet de twee maten en de beoordelingsvolgorde tonen zoals in `KOPPELING-SITE.md`.
 - De dekking is een vaste lijst uit `wet.js`.
 
@@ -281,7 +280,16 @@ passen bij de open plek afzonderlijk worden getoond.
 - **Contrast: BAG Purmerend, SEAL-2** (`casussen/bag-purmerend.json`, `data/selectie-bag-purmerend.json`). Dit is Octavians casus, een echte TenderNed-aanbesteding (TN-569372).
   - 46 clausules en 73 afvallers, gelijk aan `contracten/casussen/bag-purmerend.md`. Evenveel als bij het zaaksysteem, maar 8 clausules zitten alleen in de ene en 8 alleen in de andere.
   - De toetsantwoorden B3 en B7 zijn voorbeeldantwoorden van het team, niet van de gemeente.
-  - De opname met het echte model volgt nog.
+  - **Opname 4** (`ui/proef/meetbaar-bag-purmerend.json`, live op 9 dec, deepseek-v4.1-flash-1017):
+    - 37 open plekken en 13 grootheden. 10 krijgen een voorstel, 3 geen waarde. 13 chataanroepen, 0,77 Wh.
+    - Hersteltijd en herstelpunt krijgen "24 uur" uit het voorbeeld-toetsantwoord B7 (80%). B3 ("16 werkuren")
+      valt bij hersteltijd af volgens de vaste voorkeur; GIBIT's "16 werkuren" blijft het alternatief.
+    - Metis per waarde: 15 aanroepen, 2 gevlagd (storingsdienst, overgangsperiode-sanctie).
+    - Metis per clausule: 46 aanroepen, 18 gevlagd (3 niet toetsbaar, 13 maas, 1 uitsluiting, 2 mogelijk niet relevant).
+    - Metis per afvaller: 30 aanroepen, 43 op niveau overgeslagen, 11 "mogelijk gemist". Daaronder
+      `ict-datakwaliteit-terugmelden` en `basisregistratie-bsn`: bij een basisregistratie als de BAG een signaal om
+      R-TENDER te bespreken.
+    - `test/proef-bag.test.js` zet deze cijfers vast.
 
 ## 10. Modules
 
