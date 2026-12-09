@@ -834,6 +834,7 @@
         h += '<h2 class="tussenkop">Uw sjablonen</h2><div class="kaartenrij">' +
           contracten.map(function (c, i) { return aanwezig ? sjabloonKaart(state, c, i === 0) : ''; }).join('') + '</div>';
       }
+      try { h += CS.onsSysteem ? CS.onsSysteem.sectie(state, contracten) : ''; } catch (eo) { /* defensief */ }
       if (buiten.length) {
         h += '<div class="kaart kaart--buiten"><div class="kaart__kop"><h3 class="kaart__titel">Niet uitbesteed</h3></div>' +
           '<div class="kaart__inhoud"><p>Uw organisatie bewaart ' + (buiten.length === 1 ? 'dit gegeven' : 'deze gegevens') + ' zelf. ' + (buiten.length === 1 ? 'Het valt' : 'Ze vallen') + ' niet onder een contract.</p><ul class="lijst">' +
@@ -867,6 +868,7 @@
       return h;
     },
     koppel: function (el, state, app) {
+      try { if (CS.onsSysteem) { CS.onsSysteem.koppel(el, state); } } catch (eo) { /* defensief */ }
       function melding(soort, tekst) {
         var m = el.querySelector('#resultaat-melding');
         if (m) { m.innerHTML = '<div class="melding melding--' + soort + '"><p>' + esc(tekst) + '</p></div>'; }
