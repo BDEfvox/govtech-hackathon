@@ -236,7 +236,8 @@ details.ag-sub>summary .rij-t{font-weight:400}
 .ag-fase{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:8px 6px;border-radius:var(--r-kaart);cursor:pointer;transition:background-color .12s}
 .ag-fase:hover{background:var(--soft)}
 .ag-fase[aria-checked=true]{background:var(--raise)}
-.ag-lvl{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-lvl{color:var(--muted);font-size:13px;line-height:1.25}
+@media (min-width:720px){.ag-lvl{min-height:2.5em;display:flex;align-items:flex-end}} /* label mag op twee regels; de balken blijven op één lijn */
 .ag-fase[aria-checked=true] .ag-lvl{color:var(--ink)}
 .ag-buis{position:relative;display:block;height:150px;border-radius:var(--r-klein);background:var(--raise);overflow:hidden}
 .ag-fase[aria-checked=true] .ag-buis{background:var(--raise2)}
@@ -1268,11 +1269,11 @@ function sealStap1(){
  const rows=SOVN.map(n=>[n,`SEAL-3`,`volgt uit formule v3 (later)`,`aanname casus`]);
  return agP(`Het EU-raamwerk vraagt een minimum per soevereiniteitsdoel, niet één label. Octavians formule v3 (PR 16, nog niet op main) berekent per doel een streefniveau, een minimumeis en de vorm (minimumeis of gunningscriterium), gekalibreerd op 7.815 TenderNed-aanbestedingen. Op main is het niveau een aanname per casus; in de casus zaaksysteem staat dus voor elk doel hetzelfde niveau, met die herkomst erbij.`)
   +agTab([`SOV-doel`,`Niveau (casus zaaksysteem)`,`Vorm`,`Herkomst`],rows,{min:600})
-  +agNoot(`Bron: systeem/data/selectie-zaaksysteem-saas.json ("Aanname van het team (voorbeeldcasus)"). Afwijken per doel kan in Proef: casussen, alleen met een reden en nooit onder de wettelijke ondergrens.`);
+  +agNoot(`Bron: systeem/data/selectie-zaaksysteem-saas.json ("Aanname van het team (voorbeeldcasus)"). Afwijken per doel kan bij een casus (zijbalk, Casussen), alleen met een reden en nooit onder de wettelijke ondergrens.`);
 }
 function sealStap2(){
  const velden=[`Soort open plek: aanbestedingsfeit, profielkeuze, inschrijver, beleidskeuze of meetwaarde (vaste regel).`,`Meetwaarde: alleen uit passages van toegestane bronnen, met letterlijk citaat en vindplaats (voorstel door het GreenPT-chatmodel).`,`Controles door code: het citaat staat letterlijk in de bron, en de waarde staat in het citaat.`,`Zekerheid volgens regel (tabel hieronder), geen gekalibreerde kans.`,`Bewijsmiddel: conformiteitsverklaring, certificaat "of gelijkwaardig", auditrapport, exittest of bijlage (BEWIJSREGELS).`,`Bewijsmoment: inschrijving, verificatie vóór definitieve gunning, jaarlijks tijdens de uitvoering, of exit.`,`Soort regel in het bestek (contractbepaling, knock-out-eis, gunningscriterium, uitvoeringsvoorwaarde, voorbereiding), en het SOV-doel met zijn vorm.`,`Beoordeling door de ambtenaar: akkoord, andere waarde met reden, of afwijzen.`];
- return agP(`Wat ons systeem per gekozen clausule vastlegt. In de casus zaaksysteem hebben 22 van de 46 gekozen clausules samen 36 open plekken. De echte waarden komen uit de opname van de meetbaar-run; die staan per casus in de weergave "Proef: casussen". Hier staat alleen de vorm, geen voorbeeldwaarden.`)
+ return agP(`Wat ons systeem per gekozen clausule vastlegt. In de casus zaaksysteem hebben 22 van de 46 gekozen clausules samen 36 open plekken. De echte waarden komen uit de opname van de meetbaar-run; die staan per casus onder Casussen in de zijbalk. Hier staat alleen de vorm, geen voorbeeldwaarden.`)
   +agH4(`Per open plek`)+`<ol class="ag-lijst ag-ol">${velden.map(v=>`<li>${agSplit(v)}</li>`).join('')}</ol>`
   +agH4(`Zekerheid volgens regel`)+agTab([`Basis van de waarde`,`Zekerheid`],ZEK,{min:420});
 }
@@ -1385,7 +1386,7 @@ function viewRef(){
    +agP(`De challenge beschrijft drie stappen. Stap 1 ligt buiten ons systeem, stap 2 doen vaste regels (Octavian), en stap 3, meetbare eisen, is ons systeem.`,1)
    +agTab([`Stap`,`Wat er gebeurt`,`Bestaande tools`,`Onze taak`],CH_STEPS,{it:1,min:760}))
   +agSub(`Harde grenzen van de challengepagina`,`3`,agUl([`Een LLM die het SEAL-niveau, de classificatie of de selectie bepaalt, valt buiten de scope. Een LLM mag helpen eisen in bronnen te vinden en te ordenen, zolang elke eis zijn bron behoudt en elk besluit toetsbaar blijft.`,`De DACC-eisenbibliotheek wordt niet met teams gedeeld. De jury gebruikt haar als checklist, dus onze uitvoer wordt ermee vergeleken. Dekking van wat een goede inkoper zou vragen telt.`,`Challenge owners: VNG Realisatie en DACC / AMS Institute. De lead datagovernance van de Gemeente Amsterdam is aanwezig als inhoudelijk deskundige voor de classificatietoets.`],1))
-  +agSub(`De twee kernproblemen die we aanpakken`,`2`,agOl([`Selectie. Kies uit alles wat gevraagd zou kunnen worden de eisen die passen bij dit SEAL-niveau en deze inkoop, en leg elke weggelaten eis uit. Dat doen Octavians vaste regels op zijn bibliotheek van 119 clausules (demo: 46 gekozen, 73 afvallers met reden).`,`Verifieerbaarheid (inzicht van het team, 9 dec, bevestigd door de opdrachtgever). De SEAL-niveaus zijn algemene, generieke omschrijvingen. Nu kan een inkoper hooguit achteraf globaal controleren of een aanbod bij een niveau past. Om in een aanbesteding te werken, moet elke eis vooraf meetbaar zijn, met een vast bewijs, vóór publicatie in de stukken opgenomen. Dit is wat ons systeem doet; zie SEAL & meetbaar.`],1))
+  +agSub(`De twee kernproblemen die we aanpakken`,`2`,agOl([`Selectie. Kies uit alles wat gevraagd zou kunnen worden de eisen die passen bij dit SEAL-niveau en deze inkoop, en leg elke weggelaten eis uit. Dat doen Octavians vaste regels op zijn bibliotheek van 119 clausules (demo: 46 gekozen, 73 afvallers met reden).`,`Verifieerbaarheid (inzicht van het team, 9 dec, bevestigd door de opdrachtgever). De SEAL-niveaus zijn algemene, generieke omschrijvingen. Nu kan een inkoper hooguit achteraf globaal controleren of een aanbod bij een niveau past. Om in een aanbesteding te werken, moet elke eis vooraf meetbaar zijn, met een vast bewijs, vóór publicatie in de stukken opgenomen. Dit is wat ons systeem doet; zie SEAL.`],1))
   +agSub(`De persona op de challengepagina`,``,agP(`Een ICT-inkoopadviseur bij een middelgrote gemeente die een nieuw zaaksysteem aanbesteedt. De raad wil dat digitale autonomie meetelt, maar het beleid geeft haar geen eisen die ze in het bestek kan zetten, dus kopieert ze delen van eerdere aanbestedingen en hoopt ze dat het klopt. Haar collega beheert 200+ applicaties en heeft geen gedeelde methode om te bepalen welke echt kritiek zijn.`,1)
    +`<blockquote class="ag-cit it">"Ik wil niet weten wat autonomie is. Ik wil weten wat ik mag eisen."</blockquote>`)
   +agSub(`Wat het team tot nu toe heeft besloten`,`vragenronde 9 dec`,agNoot(`Uit onze vragenronde, 9 dec.`)+agUl([`Achterhaald (9 dec avond): "één SEAL-niveau per hele oplossing". Nu bepalen vaste regels een niveau per soevereiniteitsdoel, zoals het EU-raamwerk bedoelt: Octavians formule v3 (PR 16, later op main). Op main is het niveau een aanname per casus, met herkomst.`,`De uitvoer moet een volledig Programma van Eisen plus bewijs zijn: elke eis met hoe hij wordt geverifieerd (conformiteitsverklaring, certificaat, document, audit, en wanneer).`,`Betrouwbaarheid komt eerst. De inkoper moet erop kunnen vertrouwen dat elke eis juist, onderbouwd met een bron en juridisch solide is.`],1))
@@ -1413,7 +1414,7 @@ function viewRef(){
  const fid=`<blockquote class="ag-cit it">Een inkoper weet wat er wordt ingekocht (scope); vaste regels bepalen hoe soeverein het moet zijn (SEAL-niveau per doel). Die inkoper heeft een volledige, proportionele, juridisch solide en verifieerbare set eisen nodig om in de aanbesteding te plakken, en moet elke opname en elke uitsluiting kunnen uitleggen. "Verifieerbaar" betekent dat elke eis vóór publicatie meetbaar is, met een vast bewijs en moment.</blockquote>`
   +`<div>${agSub(`Wat "betrouwbaarheid" hier betekent`,`${FID.length}`,`<ol class="ag-lijst ag-ol">${FID.map(f=>`<li class="it"><span class="ag-k">${E(f[0])}</span> ${E(f[1])}</li>`).join('')}</ol>`)
   +agSub(`Het ontwerp`,`stand 9 dec avond`,agNoot(`Stand 9 dec avond, systeem/ONTWERP-MEETBAAR.md.`)+`<ol class="ag-lijst ag-ol">${FLOW.map(f=>`<li class="it"><span class="ag-k">${E(f[0])}</span><span class="ag-m">${E(f[1])}</span></li>`).join('')}</ol>`)
-  +agSub(`Democasussen`,`3`,agNoot(`De challenge vraagt er meerdere.`)+agUl([`Hoofdcasus: een zaaksysteem als SaaS voor één gemeente (de casus van de persona), aanname SEAL-3, tendersoort ict-zaak: 46 gekozen clausules, 36 open plekken. De waarden zijn zelf gekozen en zo gelabeld.`,`Contrast: BAG Purmerend, SEAL-2, SaaS voor vier gemeenten, vooral openbare registergegevens (Octavians casus, een echte TenderNed-aanbesteding). De verschillen staan in Proef: casussen.`,`Prototype bronnen-eerst: Hilversum ESB, twee opgenomen runs (SEAL-4 uit de aanbesteding en een SEAL-2-testvariant).`],1))
+  +agSub(`Democasussen`,`3`,agNoot(`De challenge vraagt er meerdere.`)+agUl([`Hoofdcasus: een zaaksysteem als SaaS voor één gemeente (de casus van de persona), aanname SEAL-3, tendersoort ict-zaak: 46 gekozen clausules, 36 open plekken. De waarden zijn zelf gekozen en zo gelabeld.`,`Contrast: BAG Purmerend, SEAL-2, SaaS voor vier gemeenten, vooral openbare registergegevens (Octavians casus, een echte TenderNed-aanbesteding). De verschillen staan onder Vergelijk in de zijbalk.`,`Prototype bronnen-eerst: Hilversum ESB, twee opgenomen runs (SEAL-4 uit de aanbesteding en een SEAL-2-testvariant).`],1))
   +agSub(`Kwaliteitscontrole`,``,agP(`Leg onze uitvoer naast de eisen in de voorbeeldaanbestedingen en de openbare VNG-catalogus. De jury vergelijkt met de DACC-bibliotheek, dus meet de dekking.`,1))}</div>`;
  const gl=vlak(`Woordenlijst`,`<ul class="ag-lijst ag-gl">${GL.map(g=>`<li class="it"><span class="ag-k">${E(g[0])}</span><span class="ag-noot">${E(g[1])}</span></li>`).join('')}</ul>`);
  const src=`<div>${SRC.map(g=>agSub(g[0],`${g[1].length}`,`<ul class="ag-lijst">${g[1].map(l=>`<li class="it"><a href="${E(l[1])}">${E(l[0])}</a></li>`).join('')}</ul>`)).join('')}</div>`;
@@ -1444,12 +1445,12 @@ function viewRef(){
 /* ---------- weergave: ons systeem (één swimlane-diagram) ---------- */
 /* Elk vak is een stap. ⊕ klapt de onderdelen uit op hun plek; een klik op een vak klapt de uitleg uit in het diagram.
    g:`l` = later (na de hackathon) en wordt getekend. Een vak zonder "later" zit in de demo van do 10 dec.
-   st = stand op 9 dec: g gebouwd, p gebouwd en te zien in Proef: casussen (pl = subtabblad), a in aanbouw, l later. Onderdeel: [[regels], `l`|`d`, uitleg, wie]. */
+   st = stand op 9 dec: g gebouwd, p gebouwd en te zien bij de casus (pl = subtabblad), a in aanbouw, l later. Onderdeel: [[regels], `l`|`d`, uitleg, wie]. */
 const WHO={s:[`Script (onze code)`,``],r:[`Vaste regel`,`ok`],c:[`GreenPT-chatmodel`,`acc`],m:[`Metis (signaal)`,`mt`],o:[`Teamgenoot (Octavian)`,`warn`],h:[`Team / jurist`,`bd`],t:[`Team`,`bd`],i:[`Inkoper`,``],a:[`Ambtenaar`,`bd`]};
 const DOTC={s:`s`,r:`s`,o:`s`,c:`c`,m:`m`,h:`p`,t:`p`,i:`p`,a:`p`};
 const whoDots=w=>[...new Set([...w].map(x=>DOTC[x]))];
 const whoChips=w=>[...new Set([...w])].map(x=>chip(WHO[x][0],WHO[x][1])).join('');
-const STAT={g:[`gebouwd`,`ok`],p:[`gebouwd, te zien in Proef: casussen`,`ok`],a:[`in aanbouw voor de demo van do 10 dec`,`warn`],l:[`later: na de hackathon`,``]};
+const STAT={g:[`gebouwd`,`ok`],p:[`gebouwd, te zien bij de casus`,`ok`],a:[`in aanbouw voor de demo van do 10 dec`,`warn`],l:[`later: na de hackathon`,``]};
 /* aantallen van de casus zaaksysteem (de hoofdcasus): komen uit haar opname (proef/proef.js zet ze via zetSwimlane); tot dan staat er … */
 const OP={};const n=k=>OP[k]??`…`;
 const AFV_UITLEG={'R-TENDER':`hoort niet bij deze tendersoort`,'R-NIVEAU':`bijvoorbeeld vervangen door een strengere variant op dit niveau`};
@@ -1513,10 +1514,10 @@ const VAK={
      [[`Eigen documenten`,`(optioneel)`],`d`,`Als de inkoper ze heeft, bijvoorbeeld een BIA of het informatiebeveiligingsbeleid, als tekst. Ze gelden per sessie, met het label "document van de inkoper".`,`i`]],
   what:`Wat de inkoper aanlevert. Het SEAL-niveau hoort daar niet bij: dat bepalen vaste regels (volgende vak).`,
   io:`Invoer van de inkoper → de casus waarop alle volgende stappen draaien.`,
-  now:`Gebouwd voor vaste casussen (systeem/casussen/), elk afgespeeld uit een eigen opname; de keuze staat bovenaan Proef: casussen. De casus zaaksysteem heeft een voorbeelddocument van de inkoper (een door het team opgestelde BIA). Een invoerscherm voor eigen casussen komt later.`,lim:[]},
+  now:`Gebouwd voor vaste casussen (systeem/casussen/), elk afgespeeld uit een eigen opname; de keuze staat in de zijbalk onder Casussen. De casus zaaksysteem heeft een voorbeelddocument van de inkoper (een door het team opgestelde BIA). Een invoerscherm voor eigen casussen komt later.`,lim:[]},
  s1:{t:[`Niveau`],w:[`aanname met herkomst`],st:`p`,pl:`overzicht`,who:`r`,ons:1,
   get k(){return [[[`Aanname casus:`,`SEAL-${n('niveau')}`],`d`,`Demo: SEAL-${n('niveau')} voor alle acht SOV-doelen, met als herkomst "aanname casus" ("aanname van het team (voorbeeldcasus)"). Op main bepaalt nog geen formule het niveau.`,`r`],
-     [[`Afwijken met`,`reden`],`d`,`Afwijken mag per SOV-doel, alleen met een reden en nooit onder de ondergrens (wijzigProfiel); elke afwijking wordt gelogd. In Proef: casussen doet de ambtenaar dit in de browser. Octavians selectie wordt daarna niet opnieuw gedraaid, en dat staat erbij.`,`ia`],
+     [[`Afwijken met`,`reden`],`d`,`Afwijken mag per SOV-doel, alleen met een reden en nooit onder de ondergrens (wijzigProfiel); elke afwijking wordt gelogd. Bij een casus doet de ambtenaar dit in de browser. Octavians selectie wordt daarna niet opnieuw gedraaid, en dat staat erbij.`,`ia`],
      [[`Formule v3:`,`profiel per SOV-doel`],`l`,`Zodra PR 16 op main staat, vult Octavians formule v3 het profiel: per SOV-doel een niveau en een vorm (minimumeis of gunningscriterium).`,`o`]]},
   what:`Legt het SEAL-niveau vast, met waar het vandaan komt. Geen model en geen keuze van de inkoper.`,
   io:`Casus → profiel { SOV-1 … SOV-8: niveau, vorm, herkomst }.`,
@@ -1607,7 +1608,7 @@ function syTxt(k){
  const [a,b]=k.split('.');
  if(b!=null){const s=VAK[a],p=s.k[+b];return `<h5>${E(p[0].join(' '))}</h5><div class="ph">${p[1]===`l`?chip(`later`):''}${whoChips(p[3]||s.who)}</div><p>${E(p[2])}</p>`}
  const s=VAK[k],st=STAT[s.st];
- return `<h5>${E(s.t.join(' '))}</h5><div class="ph">${s.g===`l`?chip(`later`):''}${chip(st[0],st[1])}${s.hk?chip(`herkomst: ${s.hk}`,`warn`):''}</div><h6>Wat het doet</h6><p>${E(s.what)}</p>${s.io?`<h6>Invoer → uitvoer</h6><p>${E(s.io)}</p>`:''}<h6>Wie beslist</h6><div class="ph">${whoChips(s.who)}</div><h6>Stand op 9 dec</h6><p>${E(s.now)}</p>${s.st===`p`?`<p><a href="#proef/zaaksysteem-saas/${s.pl||`overzicht`}">Te zien in Proef: casussen →</a></p>`:''}${s.lim&&s.lim.length?`<h6>Beperkingen</h6>${rlis(s.lim)}`:''}`;
+ return `<h5>${E(s.t.join(' '))}</h5><div class="ph">${s.g===`l`?chip(`later`):''}${chip(st[0],st[1])}${s.hk?chip(`herkomst: ${s.hk}`,`warn`):''}</div><h6>Wat het doet</h6><p>${E(s.what)}</p>${s.io?`<h6>Invoer → uitvoer</h6><p>${E(s.io)}</p>`:''}<h6>Wie beslist</h6><div class="ph">${whoChips(s.who)}</div><h6>Stand op 9 dec</h6><p>${E(s.now)}</p>${s.st===`p`?`<p><a href="#proef/zaaksysteem-saas/${s.pl||`overzicht`}">Te zien bij de casus →</a></p>`:''}${s.lim&&s.lim.length?`<h6>Beperkingen</h6>${rlis(s.lim)}`:''}`;
 }
 const rlis=a=>`<ul>${a.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`;
 let syMZ;const syTH={};
@@ -1757,7 +1758,7 @@ function syNode(n,o,K){
  return `<g class="nw" data-k="${n.k}" data-t="${n.x},${n.y}" style="transform:translate(${n.x}px,${n.y}px)">${s}</g>`;
 }
 function syPanel(p){return `<g class="nw pnl" data-k="p:${p.k}" data-t="${p.x},${p.y}" style="transform:translate(${p.x}px,${p.y}px)"><foreignObject width="${p.w}" height="${p.h}"><div xmlns="http://www.w3.org/1999/xhtml" class="sy-tx" style="width:${p.w}px">${syTxt(p.k)}</div></foreignObject></g>`}
-const SYSCAP=`Eén swimlane-diagram met een baan per actor: de inkoper, openbare bronnen en scripts (onze code en de vaste regels van teamgenoot Octavian), het chatmodel van GreenPT, en de mens die beslist. Links staat wat eenmalig wordt klaargezet (bouwtijd), rechts wat er per aanbesteding gebeurt. Een vak zonder "later" zit in de demo van donderdag 10 dec; de uitleg van elk vak zegt of het gebouwd is en linkt naar de plek in Proef: casussen.`;
+const SYSCAP=`Eén swimlane-diagram met een baan per actor: de inkoper, openbare bronnen en scripts (onze code en de vaste regels van teamgenoot Octavian), het chatmodel van GreenPT, en de mens die beslist. Links staat wat eenmalig wordt klaargezet (bouwtijd), rechts wat er per aanbesteding gebeurt. Een vak zonder "later" zit in de demo van donderdag 10 dec; de uitleg van elk vak zegt of het gebouwd is en linkt naar de plek bij de casus.`;
 function sySVG(){
  const o=syLayL(),K=syKit(`l`);
  const defs=`<defs><marker id="ah-l" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="sy-ah" d="M0,0.5L8,4L0,7.5z"/></marker></defs>`;
@@ -1798,8 +1799,8 @@ const SYROLES=[
 const syRij=(t,m,b)=>`<details class="rij"><summary><span class="rij-t">${E(t)}</span>${m?`<span class="rij-m">${E(m)}</span>`:''}</summary><div class="rij-b">${b}</div></details>`;
 function sySum(){
  return syRij(`Wie doet wat`,`${SYROLES.length} rollen`,tbl([`Wie`,`Doet`,`Nooit`],SYROLES))+
-syRij(`Hoe lees je het diagram`,``,rlis([`Een vak zonder "later" zit in de demo van donderdag 10 dec. De stroom per aanbesteding is gebouwd; de uitleg van elk vak linkt naar de plek in Proef: casussen. De aantallen in het diagram horen bij de casus zaaksysteem.`,`De demo speelt een opname af van een echte run op de casus "zaaksysteem als SaaS" (${n('gekozen')} gekozen clausules, ${n('plekken')} open plekken, ${n('grootheden')} grootheden, ${n('aanroepen')} aanroepen van ${n('model')}). Te zien in de weergave "Proef: casussen".`,`De aantallen van de casus zaaksysteem komen uit die opname (systeem/ui/proef/meetbaar-zaaksysteem-saas.json). De corpusaantallen zijn op 9 dec nageteld in systeem/bronnen/bronnen.json en systeem/data/corpus.json.`]))+
-syRij(`Wat er niet in het diagram staat`,``,rlis([`Pijplijn A (catalogus-eerst: analyse.js met de 59 VNG-eisen en de site-sjablonen) is wat de site en de API-testpagina nu aanroepen. Die stroom wordt uitgefaseerd zodra de koppeling met de site over is, en staat daarom niet als vak in het diagram.`,`De redeneerboom en de eisentrechter van de vorige gids werkten op de VNG-catalogus (catalogus-eerst) en zijn weggehaald als weergave van ons systeem. De trechter staat nu in de Naslag als "zo doet de VNG het". De redeneerboom en de eisentrechter op de echte meetbaar-opnames staan in Proef: casussen.`]));
+syRij(`Hoe lees je het diagram`,``,rlis([`Een vak zonder "later" zit in de demo van donderdag 10 dec. De stroom per aanbesteding is gebouwd; de uitleg van elk vak linkt naar de plek bij de casus. De aantallen in het diagram horen bij de casus zaaksysteem.`,`De demo speelt een opname af van een echte run op de casus "zaaksysteem als SaaS" (${n('gekozen')} gekozen clausules, ${n('plekken')} open plekken, ${n('grootheden')} grootheden, ${n('aanroepen')} aanroepen van ${n('model')}). Te zien bij de casus (zijbalk, Casussen).`,`De aantallen van de casus zaaksysteem komen uit die opname (systeem/ui/proef/meetbaar-zaaksysteem-saas.json). De corpusaantallen zijn op 9 dec nageteld in systeem/bronnen/bronnen.json en systeem/data/corpus.json.`]))+
+syRij(`Wat er niet in het diagram staat`,``,rlis([`Pijplijn A (catalogus-eerst: analyse.js met de 59 VNG-eisen en de site-sjablonen) is wat de site en de API-testpagina nu aanroepen. Die stroom wordt uitgefaseerd zodra de koppeling met de site over is, en staat daarom niet als vak in het diagram.`,`De redeneerboom en de eisentrechter van de vorige gids werkten op de VNG-catalogus (catalogus-eerst) en zijn weggehaald als weergave van ons systeem. De trechter staat nu in de Naslag als "zo doet de VNG het". De redeneerboom en de eisentrechter op de echte meetbaar-opnames staan bij de casussen (zijbalk).`]));
 }
 function syZetUitUrl(){
  const q=new URLSearchParams(location.search);
@@ -1846,9 +1847,9 @@ function zetSwimlane(c){Object.assign(OP,c);for(const k in syTH)delete syTH[k];
  const w=$('#wp-sum');if(w){const was=$$('details.rij',w).map(d=>d.open);w.innerHTML=sySum();$$('details.rij',w).forEach((d,i)=>{if(was[i])d.open=true})}}
 function viewProef(){
  const root=$('#v-proef');
- root.innerHTML=`<div class="kolom"><div class="kop"><h2>Proef: casussen</h2><p>De opnames worden geladen…</p></div></div>`;
+ root.innerHTML=`<div class="kolom"><div class="kop"><h2>Casus</h2><p>De opnames worden geladen…</p></div></div>`;
  import('./proef/proef.js').then(m=>m.start({root,zetSwimlane})).then(()=>setTimeout(markeer,0),e=>{
-  root.innerHTML=`<div class="kolom"><div class="kop"><h2>Proef: casussen</h2><p>De Proef kon niet worden geladen.</p></div><div class="card"><p class="cs">${E(e&&e.message||e)}</p><p class="cs">Open de pagina via een webserver, niet als bestand: lokaal met <code>cd systeem &amp;&amp; npm run ui</code>. Die serveert ook de kernmodules op kern/.</p></div></div>`;
+  root.innerHTML=`<div class="kolom"><div class="kop"><h2>Casus</h2><p>De Proef kon niet worden geladen.</p></div><div class="card"><p class="cs">${E(e&&e.message||e)}</p><p class="cs">Open de pagina via een webserver, niet als bestand: lokaal met <code>cd systeem &amp;&amp; npm run ui</code>. Die serveert ook de kernmodules op kern/.</p></div></div>`;
   const d=document.documentElement;d.dataset.fouten=(d.dataset.fouten||'')+' | proef: '+(e&&e.message||e);
  });
 }
