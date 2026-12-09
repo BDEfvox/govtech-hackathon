@@ -4,7 +4,8 @@
 //   --mock   deterministische nepprovider, geen netwerk en geen sleutel nodig. De mock geeft voor twee grootheden
 //            bewust een verzonnen citaat of een waarde buiten het citaat, zodat de controles zichtbaar zijn.
 //   --uit    pad van de opname (het Meetbaar-object plus het spoor van prompts en antwoorden);
-//            standaard ui/lab/meetbaar-<casus>.json (met --mock: ui/lab/meetbaar-<casus>-mock.json)
+//            standaard ui/proef/meetbaar-<casus>.json (met --mock: ui/proef/meetbaar-<casus>-mock.json)
+// Documenten van de inkoper: casus.inkoperDocumenten = [{ titel, pad, herkomst }], pad relatief aan casussen/.
 // Zonder --mock: GreenPT met GREENPT_API_KEY uit systeem/.env. Model uit GREENPT_CHAT_MODEL, anders
 // deepseek-v4.1-flash-1017 (het model van de opname op main); redenering zoals de provider standaard doet.
 import fs from 'node:fs';
@@ -34,6 +35,10 @@ async function main() {
   const casus = leesJson(casusPad);
   const selectie = leesJson(selectiePad);
   const corpus = bronnen.laadCorpus(leesJson(path.join(SYSTEEM, 'data', 'corpus.json')));
+  const inkoperDocumenten = (casus.inkoperDocumenten || []).map((d) => ({
+    titel: d.herkomst ? `${d.titel} (${d.herkomst})` : d.titel,
+    tekst: fs.readFileSync(path.join(SYSTEEM, 'casussen', d.pad), 'utf8'),
+  }));
 
   let provider;
   if (values.mock) provider = maakMockProvider({ meetwaardeFouten: MOCK_FOUTEN });
@@ -48,7 +53,7 @@ async function main() {
     if (!provider.beschikbaar) throw new Error(`${provider.reden} Gebruik --mock voor een run zonder netwerk.`);
   }
 
-  const uit = await maakMeetbaar(casus, { selectie, corpus, bronnen, provider, spoor: true });
+  const uit = await maakMeetbaar(casus, { selectie, corpus, bronnen, provider, inkoperDocumenten, spoor: true });
   const { spoor, ...meetbaar } = uit;
   const opname = {
     versie: 'proeflab-meetbaar-1',
@@ -61,7 +66,7 @@ async function main() {
   };
   const doel = values.uit
     ? path.resolve(values.uit)
-    : path.join(SYSTEEM, 'ui', 'lab', `meetbaar-${casusId}${values.mock ? '-mock' : ''}.json`);
+    : path.join(SYSTEEM, 'ui', 'proef', `meetbaar-${casusId}${values.mock ? '-mock' : ''}.json`);
   fs.mkdirSync(path.dirname(doel), { recursive: true });
   fs.writeFileSync(doel, `${JSON.stringify(opname)}\n`);
 
