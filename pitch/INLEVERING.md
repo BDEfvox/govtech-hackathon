@@ -4,7 +4,7 @@
 - [ ] Werkende tool: SEAL-niveau + scope -> gerichte eisenset (`site/`, ingang "Ik weet het niveau al" + formule-ingang)
 - [ ] Eisenbibliotheek + selectieregels als losse configuratie met tests (`contracten/regels/eisen.yaml`, `selectie.yaml`, `test_selectie.py`)
 - [ ] Minstens twee casussen van verschillende omvang uitgewerkt (`contracten/casussen/`: BAG Purmerend, GGD HN, Amsterdam hosting)
-- [ ] Testgeval "zelfde SEAL, andere scope, andere eisenset" (BAG 46 vs GGD 21) aanwezig in tests
+- [ ] Testgeval "zelfde SEAL, andere scope, andere eisenset" (BAG 66 vs GGD 62, verschillende eisen) aanwezig in tests
 - [ ] Broncode open source op GitHub: repo **openbaar**, LICENSE in root, README
 - [ ] Pitch max 3 min (`PITCHTEKST.md`) en deck max 10 dia's (export PDF)
 - [ ] Inzending via Alkemio met link naar de code

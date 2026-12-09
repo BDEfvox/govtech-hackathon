@@ -11,14 +11,14 @@ Gemeten in de repo (branch `claude/project-thread-sg3cxr`, PR 11) en in de proje
 | 3 | Niets Alkemio-only in repo/deck | Gecontroleerd: alleen *verwijzingen* naar de DACC-matrix ("niet gebruikt", "aanname"), geen inhoud | Nog één keer grep vlak voor openbaar maken | Claude |
 | 4 | Licentie | Alleen `site/LICENSE` (MIT). Niets op repo-niveau; regels/docs zonder licentie | `LICENSE` (EUPL-1.2 of MIT voor code) + `LICENSE-docs` (CC BY 4.0) in root; SVB-bron houdt eigen `LICENSE-DATA` | Claude (voorstel op deze branch) |
 | 5 | README die de jury door de repo leidt | `README.md` = "Created in T3 Code" | Nieuwe README: wat, hoe draaien, waar regels/tests/casussen staan | Claude (concept: `pitch/README-voorstel.md`) |
-| 6 | SEAL-formule in de repo | Staat alleen in projectmap `onderzoek/seal-formule/` | Kopiëren naar `seal-formule/` in de repo met tests | Zakelijk agent 5 (na ~20:00) |
+| 6 | SEAL-formule in de repo | Formule v3 staat in `seal-formule/` op PR 16 (91 tests) | PR 16 mergen | Octavian zegt "merge" |
 
 ## Sterk aanbevolen (de "Zou moeten"-lijst en jury-risico's)
 
 1. **Kader het SEAL-niveau slim.** De brief zegt nog "SEAL komt uit de DACC-matrix". De jury leest de brief, niet ons gesprek met de opdrachtgever. Zeg daarom: *"Heb je het niveau al, vul het in. Heb je het niet, dan rekent onze formule het uit, met onderbouwing per stap. De brief staat afwijken met onderbouwing toe."* Zo voldoen we aan beide.
-2. **Eén demo-verhaal, geen rondleiding.** BAG Purmerend tegen GGD Hollands Noorden: zelfde SEAL-2, 46 tegen 21 eisen, met reden per afvaller. Dan Amsterdam hosting 126 applicaties: formule geeft SEAL-3, gelijk aan de casus. Drie casussen, drie soorten inkoop.
+2. **Eén demo-verhaal, geen rondleiding.** BAG Purmerend tegen GGD Hollands Noorden: zelfde SEAL-2, 66 en 62 van de 95 eisen, niet dezelfde, met reden per afvaller. Het verschil is sinds v3 klein: laat in de demo zien wélke eisen verschillen, niet alleen het aantal. Dan Amsterdam hosting 126 applicaties (73 eisen; formule: eis 3, streef 4). Drie casussen, drie soorten inkoop.
 3. **Vooraf opgenomen demo-video (60–75 s) als vangnet.** Wifi in The Hague Tech is een risico; de video zit in dia 5.
-4. **Autonomy washing pareren met cijfers.** Kalibratie op 7.815 IT-tenders: 47% buiten scope, SEAL-4 bij 1,2%. Zeg erbij: dit volgt uit eigen standaardwaarden, geen bewijs.
+4. **Autonomy washing pareren met cijfers.** Kalibratie v3 op 7.815 IT-tenders: 78% SEAL-2, 15% SEAL-3, SEAL-4 bij 1,1%. Zeg erbij: dit volgt uit eigen standaardwaarden, geen bewijs.
 5. **Proportionaliteit zichtbaar maken.** Minimumeis hooguit SEAL-3; niveau 4 alleen via gunning. Antwoord op "sluit je de markt niet uit?"
 6. **Menselijke verantwoordelijkheid één zin.** Geen taalmodel in de beslissing; jurist keurt elke regelwijziging goed (back-end-concept).
 7. **Disclaimer op titeldia en slotdia**: concept, geen juridisch advies, toetsing door challenge owners.

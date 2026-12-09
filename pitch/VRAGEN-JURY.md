@@ -4,19 +4,19 @@
 Heb je een niveau uit de matrix, dan vul je dat in en werkt de eisenselectie direct. De formule is voor wie dat niet heeft, en de brief staat afwijken met onderbouwing toe. In gesprek met de opdrachtgever bleek juist het bepalen van het niveau de knelpunt.
 
 **2. "Hoe weet je dat de formule klopt?"**
-Dat weten we nog niet; dat zeggen we ook. Er is geen openbare bron die uitval aan SEAL koppelt. We hebben hem nagerekend op 14 voorbeelden en gekalibreerd op 7.815 tenders. Toetsing door inkoopdeskundigen is de volgende stap; dat is onze vraag.
+Dat weten we nog niet; dat zeggen we ook. Er is geen openbare bron die uitval aan SEAL koppelt. We hebben hem nagerekend op 18 voorbeelden, ruim 400 keer zelf aangevallen en gekalibreerd op 7.815 tenders. Toetsing door inkoopdeskundigen is de volgende stap; dat is onze vraag.
 
 **3. "Wordt niet alles hoog risico?" (autonomy washing)**
-Nee: 47% buiten scope, SEAL-4 bij 1,2%. Minimumeis maximaal 3. Een kaartviewer met open data krijgt geen eis.
+Nee: 78% komt op SEAL-2, SEAL-4 bij 1,1%. Minimumeis maximaal 3, behalve staatsgeheim of wettelijk. Een kaartviewer met open data komt op SEAL-1.
 
 **4. "Is dit strijdig met het aanbestedingsrecht?"**
-Minimumeisen alleen op vier doelen en alleen vanaf niveau 2; motivering verplicht vanaf niveau 3. Al het andere gaat via gunning, dus niemand wordt zonder onderbouwing uitgesloten. Geen juridisch advies; jurist toetst.
+Minimumeisen alleen op een paar doelen en hooguit niveau 3; hoger alleen bij staatsgeheim of een wettelijke eis. Al het andere gaat via gunning, dus niemand wordt zonder onderbouwing uitgesloten. Geen juridisch advies; jurist toetst.
 
 **5. "Waar zit AI in?"**
 Niet in de beslissing. AI hielp ons bij het zoeken in bronnen en het opstellen van concepteksten. Alle uitkomsten komen uit vaste regels en zijn met tests reproduceerbaar.
 
-**6. "Waarom krijgt GGD maar 21 eisen bij hetzelfde niveau?"**
-Standaardsoftware die bij de GGD zelf draait: hosting- en beheereisen vallen af door de scope. Elke afvaller heeft een reden in de export.
+**6. "Waarom krijgen BAG (66) en GGD (62) andere eisen bij hetzelfde niveau?"**
+Andere scope: de BAG wordt gehost door de leverancier, de GGD-software draait bij de GGD zelf. Kern-eisen vallen alleen af op niveau (regel R-KERN). Elke afvaller heeft een reden in de export.
 
 **7. "Hoe zit het met dekking ten opzichte van de DACC-bibliotheek?"**
 Wij werken vanuit 113 openbare SVB-maatregelen plus GIBIT, VNG en EU-framework. Iedere maatregel krijgt een bestemming (contract, programma van eisen, gunning, eigen organisatie of niet van toepassing); de som sluit op 28/72/113.

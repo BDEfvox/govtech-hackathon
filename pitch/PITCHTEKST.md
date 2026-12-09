@@ -12,16 +12,16 @@ Vandaag krijgt ze daar geen antwoord op. We hebben 75.758 aanbestedingen op Tend
 Wij draaien het om. Eén vraag staat centraal: **wat gebeurt er als deze leverancier morgen stopt?** Uit dat antwoord rekenen we het SEAL-niveau uit, en daarna de eisen die daarbij horen. Geen taalmodel beslist: het zijn vaste regels die een mens invult en een jurist kan nalopen.
 
 **Dia 4 — De formule (0:55)**
-Eerst de scope: is het cloud, beheer of software? Inhuur of drukwerk krijgt geen SEAL. Dan de uitvalimpact: hoe zwaar is de taak, hoe breed en hoe snel voel je het. Dan de gegevens, en of je vastzit aan één leverancier. Uitkomst is geen los getal maar een **profiel per doel** uit het EU Cloud Sovereignty Framework, en per doel de vorm: minimumeis of gunningscriterium.
+Eerst de scope: is het cloud, beheer of software? Toegang tot gegevens telt altijd mee, tenzij aantoonbaar uitgesloten. Dan de uitvalimpact: hoe zwaar is de taak, hoe breed en hoe snel voel je het. Dan de gegevens, en hoe lang vervangen duurt. Uitkomst is geen los getal maar een **profiel per doel** uit het EU Cloud Sovereignty Framework, en per doel de vorm: minimumeis of gunningscriterium.
 
 **Dia 5 — Demo (1:25)**
-Kijk mee. BAG Purmerend en de GGD Hollands Noorden: allebei SEAL-2. Toch krijgt de BAG **46 eisen** en de GGD er **21**, omdat de scope verschilt. En bij elke eis die afvalt staat waarom. Amsterdam, hosting van 126 applicaties: de formule geeft SEAL-3, precies wat de casus verwacht.
+Kijk mee. BAG Purmerend en de GGD Hollands Noorden: allebei SEAL-2. Van de 95 eisen op dat niveau houdt de BAG er **66** en de GGD **62**, en het zijn niet dezelfde, omdat de scope verschilt. En bij elke eis die afvalt staat waarom. Amsterdam, hosting van 126 applicaties: de formule zet de minimumeis op 3 en beloont 4 in de gunning.
 
 **Dia 6 — Herleidbaar (1:55)**
-Elke eis verwijst naar een openbare bron: GIBIT, de VNG-handreiking, het EU-framework of de wet. Regels staan in YAML, los van de interface, met geautomatiseerde tests.
+Elke eis verwijst naar een openbare bron: GIBIT, de VNG-handreiking, het EU-framework of de wet. Regels staan in YAML, los van de interface, met 123 tests, en we hebben formule en contracten ruim 400 keer zelf aangevallen.
 
 **Dia 7 — Proportioneel (2:10)**
-Geen autonomy washing. Op 7.815 IT-aanbestedingen valt bijna de helft buiten scope en komt maar 1 procent op SEAL-4. Minimumeisen stoppen bij niveau 3; niveau 4 beloon je in de gunning. Want de Europese markt is nog niet zover, en dan moet je combinaties en consortia **uitnodigen**, niet uitsluiten.
+Geen autonomy washing. Op 7.815 IT-aanbestedingen komt ruim driekwart op SEAL-2 en maar 1 procent op SEAL-4. Minimumeisen stoppen bij niveau 3; niveau 4 beloon je in de gunning. Want de Europese markt is nog niet zover, en dan moet je combinaties en consortia **uitnodigen**, niet uitsluiten.
 
 **Dia 8 — Mens blijft verantwoordelijk (2:30)**
 Wetten veranderen. Nieuwe regelgeving komt binnen als voorstel; een jurist keurt elke wijziging goed of af. De tool rekent, de ambtenaar beslist.
