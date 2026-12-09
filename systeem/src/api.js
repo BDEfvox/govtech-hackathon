@@ -8,7 +8,7 @@ import { individueleEisen, pve } from './pve.js';
 import { bouwBoom } from './boom.js';
 import * as bronnen from './bronnen.js';
 import { controleer } from './wet.js';
-import { maakMeetbaar, selectieUitIds, beoordeelVoorstel, wijzigProfiel, voegMetisToe, voegClausuleMetisToe, voegAfvallerMetisToe, kanBeslissen, redenGeenMetis } from './meetbaar.js';
+import { maakMeetbaar, selectieUitIds, beoordeelVoorstel, wijzigProfiel, voegMetisToe, voegClausuleMetisToe, voegAfvallerMetisToe, voegMetisRondesSamen, kanBeslissen, redenGeenMetis } from './meetbaar.js';
 import { meetbaarPve, MOCK_UITLEG } from './meetbaar-pve.js';
 import { valideerAanvraag, valideerOordeel, valideerProfiel, valideerMetisClausules } from './meetbaar-invoer.js';
 
@@ -101,12 +101,19 @@ export function maakApi(deps) {
   }
 
   /** Lees, wijzig (puur), zet de tijd en bewaar; wijzigingen op hetzelfde id lopen na elkaar.
-   *  Geeft `wijzig` het gelezen object zelf terug, dan is er niets te bewaren. */
-  function wijzigMeetbaar(id, wijzig) {
+   *  Geeft `wijzig` het gelezen object zelf terug, dan is er niets te bewaren.
+   *  De wachtrij werkt alleen binnen één proces: in de Worker kan een ander verzoek in een andere instantie draaien.
+   *  Met `voegSamen(vers, nieuw, oud)` wordt vlak voor het bewaren opnieuw gelezen; is het resultaat intussen
+   *  bewaard door iemand anders, dan gaat de eigen wijziging op die versie. Voor de lange Metis-stap. */
+  function wijzigMeetbaar(id, wijzig, voegSamen) {
     return metMutatie(id, async () => {
       const oud = await laadMeetbaar(id);
-      const nieuw = await kern(() => wijzig(oud));
+      let nieuw = await kern(() => wijzig(oud));
       if (nieuw === oud) return json(200, oud);
+      if (voegSamen) {
+        const vers = await laadMeetbaar(id);
+        if (vers.bijgewerkt !== oud.bijgewerkt) nieuw = voegSamen(vers, nieuw, oud);
+      }
       nieuw.bijgewerkt = nu().toISOString();
       await opslag.schrijf(nieuw);
       return json(200, nieuw);
@@ -307,7 +314,7 @@ export function maakApi(deps) {
     })],
 
     ['POST', /^\/api\/meetbaar\/([^/]+)\/metis-clausules$/, ({ params: [id], body }) =>
-      wijzigMeetbaar(id, (m) => metisClausules(m, body))],
+      wijzigMeetbaar(id, (m) => metisClausules(m, body), voegMetisRondesSamen)],
 
     ['GET', /^\/api\/meetbaar\/([^/]+)\/pve$/, async ({ params: [id], query }) => {
       const formaat = query.get('formaat') || 'json';

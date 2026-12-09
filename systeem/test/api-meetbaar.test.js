@@ -9,7 +9,7 @@ import '../../site/js/selectie.js';
 import { maakApi, MAX_METIS_PER_VERZOEK } from '../src/api.js';
 import * as bronnen from '../src/bronnen.js';
 import { maakMockProvider, maakGreenPT, AiFout } from '../src/ai/provider.js';
-import { maakMeetbaar, maakSessieCorpus, selectieUitIds, MeetbaarFout } from '../src/meetbaar.js';
+import { maakMeetbaar, maakSessieCorpus, selectieUitIds, MeetbaarFout, beoordeelVoorstel, wijzigProfiel } from '../src/meetbaar.js';
 import { LIMIETEN } from '../src/meetbaar-invoer.js';
 import { maakD1Opslag } from '../src/worker/opslag-d1.js';
 
@@ -430,6 +430,68 @@ test('metis-clausules: drie aanroepen voor 46 clausules en 42 afvallers, daarna 
   const pve = (await vraag('GET', `/api/meetbaar/${m.id}/pve`)).data;
   assert.ok(pve.clausules.every((c) => typeof c.metis.maas === 'number' && Array.isArray(c.metisVlaggen)));
   assert.equal(pve.afvallers.filter((a) => typeof a.metis?.relevant === 'number' && Array.isArray(a.vlaggen)).length, 42);
+});
+
+test('metis-clausules: wat een andere Worker-instantie tijdens de Metis-stap bewaart, blijft staan', async () => {
+  // De wachtrij per id werkt alleen binnen één instantie. Een tweede instantie schrijft hier rechtstreeks in de opslag,
+  // midden in de Metis-aanroepen, zoals een oordeel in een ander isolate dat zou doen.
+  let tik = 0;
+  const nu = () => new Date(Date.UTC(2026, 11, 10, 9, 0, 0, tik++));
+  const mock = maakMockProvider();
+  let tussendoor = null;
+  const provider = { ...mock, async beslis(v) {
+    if (tussendoor) { const f = tussendoor; tussendoor = null; await f(); }
+    return mock.beslis(v);
+  } };
+  const opslag = geheugenOpslag();
+  const { vraag } = maakTestApi({ provider, opslag, nu });
+  const { data: m } = await vraag('POST', '/api/meetbaar', aanvraag());
+  const pad = `/api/meetbaar/${m.id}/metis-clausules`;
+  const vid = m.voorstellen.find((v) => v.waarde && v.controles?.citaatInBron === true).id;
+  const doel = Object.keys(m.profiel)[0];
+  const andereInstantie = (wijzig) => async () => {
+    const opgeslagen = await opslag.lees(m.id);
+    await opslag.schrijf({ ...wijzig(opgeslagen), bijgewerkt: nu().toISOString() });
+  };
+
+  tussendoor = andereInstantie((x) => wijzigProfiel(beoordeelVoorstel(x, vid, { oordeel: 'akkoord', door: 'Ander tabblad' }, nu), doel, 4, 'Strenger (ander tabblad)', 'Ander tabblad', nu));
+  const een = await vraag('POST', pad);
+  assert.equal(een.status, 200, een.body);
+  assert.equal(tussendoor, null, 'de andere instantie heeft tijdens de stap geschreven');
+  assert.equal(een.data.voorstellen.find((v) => v.id === vid).beoordeling.status, 'akkoord', 'het oordeel blijft staan');
+  assert.equal(een.data.profiel[doel].niveau, 4, 'de profielwijziging blijft staan');
+  assert.deepEqual(een.data.metisVoortgang, { gedaan: 40, totaal: 88, klaar: false });
+  assert.equal(een.data.clausules.filter((c) => c.signalen).length, 40, 'en de uitkomsten van Metis ook');
+  assert.equal(een.data.metisClausules.aanroepen, 40);
+  const nrs = een.data.log.map((s) => s.nr);
+  assert.deepEqual(nrs, nrs.map((_, i) => i + 1), 'de stappen zijn doorgenummerd, zonder dubbele nummers');
+  const nrOordeel = een.data.log.find((s) => s.actie === 'beoordeling' && s.onderwerp === vid).nr;
+  const clausuleStappen = een.data.log.filter((s) => s.actie === 'clausule');
+  assert.equal(clausuleStappen.length, 40);
+  assert.ok(clausuleStappen.every((s) => s.nr > nrOordeel), 'de nieuwe Metis-stappen komen na het oordeel');
+  assert.deepEqual((await vraag('GET', `/api/meetbaar/${m.id}`)).data, een.data, 'zo is het ook bewaard');
+
+  // Zonder iemand tussendoor gaat de volgende stap gewoon verder vanaf het bewaarde resultaat.
+  const twee = await vraag('POST', pad);
+  assert.deepEqual(twee.data.metisVoortgang, { gedaan: 80, totaal: 88, klaar: false });
+  assert.equal(twee.data.voorstellen.find((v) => v.id === vid).beoordeling.status, 'akkoord');
+
+  // Opnieuw beginnen terwijl iemand een oordeel wijzigt: oude Metis-stappen weg, het nieuwe oordeel blijft.
+  tussendoor = andereInstantie((x) => beoordeelVoorstel(x, vid, { oordeel: 'afgewezen', reden: 'Toch niet', door: 'Ander tabblad' }, nu));
+  const opnieuw = await vraag('POST', pad, { opnieuw: true });
+  assert.equal(opnieuw.status, 200, opnieuw.body);
+  assert.equal(opnieuw.data.voorstellen.find((v) => v.id === vid).beoordeling.status, 'afgewezen');
+  assert.deepEqual(opnieuw.data.metisVoortgang, { gedaan: 40, totaal: 88, klaar: false });
+  assert.equal(opnieuw.data.log.filter((s) => s.actie === 'clausule').length, 40);
+  assert.equal(opnieuw.data.log.filter((s) => s.actie === 'afvaller').length, 0);
+  assert.ok(opnieuw.data.selectie.afvallers.every((a) => !a.metis && (!a.signalen || a.signalen.bron === 'niet-gedraaid')), 'de oude kansen van de afvallers zijn weg');
+  const nrs2 = opnieuw.data.log.map((s) => s.nr);
+  assert.equal(new Set(nrs2).size, nrs2.length, 'geen dubbele nummers');
+  assert.deepEqual(nrs2, [...nrs2].sort((a, b) => a - b));
+  await vraag('POST', pad);
+  const klaar = await vraag('POST', pad);
+  assert.equal(klaar.data.metisVoortgang.klaar, true);
+  assert.equal(klaar.data.voorstellen.find((v) => v.id === vid).beoordeling.status, 'afgewezen');
 });
 
 test('metis-clausules: onbekend id, ongeldige body en zonder provider', async () => {
