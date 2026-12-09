@@ -233,33 +233,33 @@ KOPPELING = {'voorwerp': {'svb': [],
                    'afvalreden_niveau': 'Onder niveau 2 is het niveau nog niet de kern van het contract en '
                                         'volstaan de algemene voorwaarden.',
                    'afvalreden_tender': ''},
- 'A': {'svb': ['SVB-A-DS-04', 'SVB-A-DS-03'],
+ 'bijlage-a': {'svb': ['SVB-A-DS-04', 'SVB-A-DS-03'],
        'wettelijk': False,
        'ondergrens': '',
        'afvalreden_niveau': 'Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.',
        'afvalreden_tender': ''},
- 'B': {'svb': ['SVB-A-DS-03'],
+ 'bijlage-b': {'svb': ['SVB-A-DS-03'],
        'wettelijk': True,
        'ondergrens': 'AVG art. 28 lid 3',
        'afvalreden_niveau': 'Onder niveau 1 is er geen verwerkersovereenkomst nodig.',
        'afvalreden_tender': ''},
- 'C': {'svb': ['SVB-A-TS-08'],
+ 'bijlage-c': {'svb': ['SVB-A-TS-08'],
        'wettelijk': False,
        'ondergrens': '',
        'afvalreden_niveau': 'Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.',
        'afvalreden_tender': ''},
- 'D': {'svb': ['SVB-A-DS-03', 'SVB-B-OS-05', 'SVB-B-DS-01'],
+ 'bijlage-d': {'svb': ['SVB-A-DS-03', 'SVB-B-OS-05', 'SVB-B-DS-01'],
        'wettelijk': True,
        'ondergrens': 'AVG art. 28 lid 2',
        'afvalreden_niveau': 'Onder niveau 1 is er geen subverwerker of locatie om te beschrijven.',
        'afvalreden_tender': ''},
- 'E': {'svb': ['SVB-A-OS-05', 'SVB-A-OS-06', 'SVB-B-OS-13', 'SVB-C-OS-10'],
+ 'bijlage-e': {'svb': ['SVB-A-OS-05', 'SVB-A-OS-06', 'SVB-B-OS-13', 'SVB-C-OS-10'],
        'wettelijk': False,
        'ondergrens': '',
        'afvalreden_niveau': 'Onder niveau 2 is een soevereiniteitsverklaring niet nodig bij persoonsgegevens '
                             'van laag risico.',
        'afvalreden_tender': ''},
- 'F': {'svb': ['SVB-A-TS-04', 'SVB-A-TS-07', 'SVB-B-TS-02', 'SVB-C-TS-07'],
+ 'bijlage-f': {'svb': ['SVB-A-TS-04', 'SVB-A-TS-07', 'SVB-B-TS-02', 'SVB-C-TS-07'],
        'wettelijk': False,
        'ondergrens': '',
        'afvalreden_niveau': 'Onder niveau 1 is er geen exitplan nodig bij alleen openbare gegevens.',
@@ -728,3 +728,56 @@ SVB_REDEN = {
  'SVB-C-TS-13': 'Hersteldata bij meer dan een leverancier is een architectuurkeuze van de opdrachtgever.',
 }
 assert set(SVB_REDEN) == set(SVB_ZONDER_EIS)
+
+
+# Bestemming van SVB-maatregelen zonder eigen artikel (de rest heeft bestemming 'contract', afgeleid uit KOPPELING).
+# geldtVoor: scopes waarvoor de bestemming geldt; 'alle' = elke tendersoort.
+SVB_BESTEMMING = {}
+def _b(best, ids, geldt=('alle',)):
+    for i in ids.split(): SVB_BESTEMMING[i] = (best, list(geldt))
+_b('pve', 'SVB-A-DS-02 SVB-A-DS-06 SVB-A-OS-04 SVB-B-DS-03 SVB-B-DS-05 SVB-B-OS-03 SVB-B-OS-04 SVB-B-OS-16 '
+          'SVB-B-OS-19 SVB-B-OS-21 SVB-B-TS-11 SVB-B-TS-12 SVB-C-DS-09 SVB-C-OS-02 SVB-C-TS-03 SVB-C-TS-06 '
+          'SVB-C-TS-11 SVB-C-TS-12')
+_b('geschiktheid', 'SVB-A-OS-08 SVB-B-OS-17 SVB-C-OS-12 SVB-C-OS-15 SVB-C-TS-05')
+_b('gunning', 'SVB-C-DS-02')
+_b('eigen-organisatie', 'SVB-A-DS-07 SVB-A-DS-08 SVB-A-OS-03 SVB-A-OS-07 SVB-A-OS-10 SVB-A-TS-03 SVB-A-TS-09 '
+          'SVB-B-OS-01 SVB-B-OS-08 SVB-B-OS-14 SVB-B-OS-15 SVB-B-OS-18 SVB-B-OS-20 SVB-B-TS-01 SVB-B-TS-03 '
+          'SVB-B-TS-08 SVB-C-OS-01 SVB-C-OS-09 SVB-C-OS-13 SVB-C-OS-14 SVB-C-OS-16 SVB-C-OS-19 SVB-C-TS-09 SVB-C-TS-10 SVB-C-TS-13')
+_b('eigen-organisatie', 'SVB-C-TS-08', ('waterschap',))
+_b('nvt-scope', 'SVB-B-DS-09')
+assert set(SVB_BESTEMMING) == set(SVB_ZONDER_EIS), set(SVB_ZONDER_EIS) ^ set(SVB_BESTEMMING)
+
+# Wettelijke ondergrens: 'altijd' (blokkeert het vinkje 'eis vervalt') of met voorwaarde (ja/nee-vraag, antwoord in motivering).
+VOORWAARDEN = {
+ 'nis2': 'Alleen als de organisatie onder NIS2 (Cyberbeveiligingswet, ontwerp) valt; NIS2 is een richtlijn en werkt via nationale wet.',
+ 'hoog-risico-ai': 'Alleen bij een AI-toepassing met hoog risico in de zin van de AI-verordening.',
+ 'verwerker': 'Alleen als de leverancier persoonsgegevens verwerkt in opdracht (verwerker in de zin van AVG art. 28).',
+ 'persoonsgegevens': 'Alleen als er persoonsgegevens worden verwerkt.',
+ 'aanbesteder': 'Bindt de aanbestedende dienst bij de aanbesteding, niet de leverancier in de overeenkomst.',
+ 'digitale-dienst': 'Alleen voor digitale diensten en apps binnen het bereik van het Besluit digitale toegankelijkheid overheid.',
+ 'wbni-cbw': 'Wbni wordt vervangen door de Cyberbeveiligingswet; controleer de geldende wet en of de organisatie onder de zorgplicht valt.',
+ 'geen-artikel': 'Verwijzing noemt alleen een hoofdstuk of de wet zonder artikel; niet toetsbaar tot het artikel is vastgesteld.',
+ 'verdrag': 'Verdrag, geen wet; van toepassing alleen op diplomatieke post en archieven.',
+}
+_VW = {}
+def _w(code, ids):
+    for i in ids.split(): _VW[i] = code
+_w('nis2', 'ict-beschikbaarheid ict-leverancier-supply')
+_w('wbni-cbw', 'ws-ot-beveiliging')
+_w('hoog-risico-ai', 'ict-ai-toezicht')
+_w('verwerker', 'verwerkersrelatie doelbinding audit-1 audit-2 audit-4 subverwerkers-1 subverwerkers-2 vernietiging '
+                'bijlage-b bijlage-d ict-subverwerkers ict-ai-geen-training ict-soc-meldplicht incidenten')
+_w('persoonsgegevens', 'locatie-1 verzoeken buitenlandse-bevelen dpf-onafhankelijk ict-iot-wifi parkeren-kenteken')
+_w('aanbesteder', 'ict-open-standaarden')
+_w('digitale-dienst', 'ict-toegankelijkheid')
+_w('geen-artikel', 'inhuur-waadi cao-naleving rijk-wiv crisis-24-7 rijk-digid-betrouwbaarheid')
+_w('verdrag', 'diplomatiek-onschendbaar')
+
+def splits_wettelijk(kop):
+    """Zet KOPPELING[..]['wettelijk'] (bool) om in {'altijd': bool, 'voorwaarde': code|None, 'voorwaardeTekst': str}."""
+    for i, k in kop.items():
+        if isinstance(k['wettelijk'], dict): continue
+        code = _VW.get(i) if k['wettelijk'] else None
+        k['wettelijk'] = dict(altijd=bool(k['wettelijk']) and code is None, voorwaarde=code,
+                              voorwaardeTekst=VOORWAARDEN[code] if code else '')
+    return kop

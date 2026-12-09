@@ -14,13 +14,15 @@ for _x in T.EXTRA + MK.MARKT_EXTRA:
 import yaml
 import koppeling as K
 K.KOPPELING.update(MK.KOPPELING)
+K.splits_wettelijk(K.KOPPELING)
 import motiveringen_basis as MB
 import motiveringen_tender as MT
 MOTIVERING = dict(MB.MOTIVERING); MOTIVERING.update(MT.MOTIVERING); MOTIVERING.update(MK.MOTIVERING)
 PEILDATUM = '2026-12-09'
 for _x in D.ARTIKELEN + D.BIJLAGEN:
     assert _x['id'] in MOTIVERING, 'geen motivering voor %s' % _x['id']
-SVB = yaml.safe_load(open(os.environ.get('SVB_YAML', '/home/claude/startrepo/data/svb-maatregelen.yaml'), encoding='utf-8'))['requirements']
+HIER = os.path.dirname(os.path.abspath(__file__))
+SVB = yaml.safe_load(open(os.environ.get('SVB_YAML', os.path.join(HIER, 'bron', 'svb-maatregelen.yaml')), encoding='utf-8'))['requirements']
 assert len(SVB) == 113
 _ALLE = D.ARTIKELEN + D.BIJLAGEN
 for _x in _ALLE:
@@ -32,6 +34,29 @@ for _m in SVB:
     assert (_m['id'] in EIS_VAN) != (_m['id'] in K.SVB_REDEN), 'SVB-maatregel %s: eis of reden, niet beide/geen' % _m['id']
 def kp(i): return K.KOPPELING[i]
 def svbniv(m): return sorted(int(l.split('-')[1]) for l in m['levels'])
+BESTEMMINGEN = ('contract', 'pve', 'gunning', 'geschiktheid', 'eigen-organisatie', 'nvt-scope')
+def bestemming(m):
+    """(bestemming, geldtVoor) voor SVB-maatregel m: contract als een artikel of bijlage hem dekt, anders uit K.SVB_BESTEMMING."""
+    if m['id'] in EIS_VAN:
+        art = {a['id']: a for a in D.ARTIKELEN}
+        tenders = [art[i] for i in EIS_VAN[m['id']] if i in art]
+        if tenders and all(a.get('alsTender') for a in tenders) and len(tenders) == len(EIS_VAN[m['id']]):
+            return 'contract', sorted({t for a in tenders for t in a['alsTender']})
+        return 'contract', ['alle']
+    return K.SVB_BESTEMMING[m['id']]
+for _m in SVB: _m['bestemming'], _m['geldtVoor'] = bestemming(_m)
+# test: elke maatregel precies een geldige bestemming; per niveau de som 28/72/113 en 0 zonder bestemming
+_ids = {x['id'] for x in _ALLE}
+for _n, _tot in ((2, 28), (3, 72), (4, 113)):
+    _per = {}
+    for _m in SVB:
+        if _n in svbniv(_m):
+            assert _m['bestemming'] in BESTEMMINGEN and _m['geldtVoor'], 'geen bestemming: ' + _m['id']
+            _per[_m['bestemming']] = _per.get(_m['bestemming'], 0) + 1
+    assert sum(_per.values()) == _tot, (_n, _per)
+    print('SEAL-%d: %d maatregelen, bestemming %s' % (_n, sum(_per.values()), _per))
+for _m in SVB:
+    for _e in EIS_VAN.get(_m['id'], []): assert _e in _ids, 'verwijzing naar onbekend id %s' % _e
 def svb_status(m, ids, n):
     """(soort, tekst) voor SVB-maatregel m in sjabloon op niveau n met opgenomen ids."""
     if n not in svbniv(m): return ('buiten', 'Buiten dit niveau: de maatregel geldt vanaf SEAL-%d.' % min(svbniv(m)))
@@ -109,11 +134,12 @@ def maak_docx(n, dh=False):
     for r in D.OVEREENKOMST['overwegingen']: doc.add_paragraph(v(r), style='List Bullet')
     doc.add_paragraph().add_run('KOMEN OVEREEN ALS VOLGT:' if dh else 'Partijen komen overeen:').bold = True
     ids_in = {x['id'] for x in arts(n) + bijl(n)}
-    wet = [x for x in arts(n) + bijl(n) if kp(x['id'])['wettelijk']]
+    wet = [x for x in arts(n) + bijl(n) if kp(x['id'])['wettelijk']['altijd'] or kp(x['id'])['wettelijk']['voorwaarde']]
     doc.add_heading('Wettelijke ondergrens', 1)
-    doc.add_paragraph('Deze onderdelen volgen uit wet- of regelgeving. Ze vormen de ondergrens en vallen niet af; afwijken kan alleen met onderbouwing.')
+    doc.add_paragraph('Deze onderdelen volgen uit wet- of regelgeving. Onderdelen zonder voorwaarde vormen de ondergrens en vallen niet af; bij een voorwaarde geldt de ondergrens alleen als aan de voorwaarde is voldaan. Afwijken kan alleen met onderbouwing.')
     for x in wet:
         p = doc.add_paragraph(style='List Bullet'); p.add_run('%s: ' % x['titel']).bold = True; p.add_run(kp(x['id'])['ondergrens'])
+        if kp(x['id'])['wettelijk']['voorwaarde']: p.add_run(' (Geldt onder voorwaarde: %s)' % kp(x['id'])['wettelijk']['voorwaardeTekst'])
     if not wet: doc.add_paragraph('Op dit niveau en voor deze tendersoort zijn geen onderdelen met een wettelijke grondslag opgenomen.')
     hfd = None; nr = 0
     for a in arts(n):
@@ -126,7 +152,9 @@ def maak_docx(n, dh=False):
         for i, lid in enumerate(a['leden'], 1):
             doc.add_paragraph('%d.%d  %s' % (nr, i, v(lid)))
         klein(doc, 'Reden:', a['reden']); klein(doc, 'Bron:', a['bron']); klein(doc, 'Status:', a['status'])
-        if kp(a['id'])['wettelijk']: klein(doc, 'Wettelijke ondergrens:', kp(a['id'])['ondergrens'])
+        w = kp(a['id'])['wettelijk']
+        if w['altijd']: klein(doc, 'Wettelijke ondergrens (altijd):', kp(a['id'])['ondergrens'])
+        elif w['voorwaarde']: klein(doc, 'Wettelijke ondergrens (onder voorwaarde):', kp(a['id'])['ondergrens'] + '. Voorwaarde: ' + w['voorwaardeTekst'])
         if kp(a['id'])['svb']: klein(doc, 'SVB-maatregelen:', ', '.join(kp(a['id'])['svb']))
         m = MOTIVERING[a['id']]
         klein(doc, 'Grondslag:', m['grondslag']); klein(doc, 'Feiten:', m['feiten'])
@@ -196,12 +224,12 @@ def maak_xlsx():
          [[a['id'], a['hoofdstuk'], a['titel']] + ['x' if n in a['niveaus'] else '' for n in range(5)] +
           [', '.join((a['alsSoort'] or []) + (['tender: ' + ', '.join(a['alsTender'])] if a.get('alsTender') else [])), '\n'.join('%d. %s' % (i, l) for i, l in enumerate(a['leden'], 1)), a['reden'], a['bron'], a['status']] +
           [MOTIVERING[a['id']][k] for k in ('grondslag', 'feiten', 'afweging', 'conclusie')] +
-          [', '.join(kp(a['id'])['svb']), 'ja' if kp(a['id'])['wettelijk'] else 'nee', kp(a['id'])['ondergrens'],
+          [', '.join(kp(a['id'])['svb']), 'altijd' if kp(a['id'])['wettelijk']['altijd'] else ('voorwaarde: ' + kp(a['id'])['wettelijk']['voorwaardeTekst'] if kp(a['id'])['wettelijk']['voorwaarde'] else 'nee'), kp(a['id'])['ondergrens'],
            'Niveau: %s\nTender: %s' % (kp(a['id'])['afvalreden_niveau'], kp(a['id'])['afvalreden_tender'] or '-')]
           for a in D.ARTIKELEN], [20, 22, 34, 8, 8, 8, 8, 8, 16, 80, 60, 46, 22, 60, 60, 60, 60, 28, 10, 28, 70])
-    blad('SVB-dekking', ['Id', 'Titel', 'Profiel', 'Niveaus', 'Bron', 'Onze eisen', 'Reden niet opgenomen'],
-         [[m['id'], m['title'], m['profile'], ', '.join(m['levels']), m['source_label'], ', '.join(EIS_VAN.get(m['id'], [])), K.SVB_REDEN.get(m['id'], '')] for m in SVB],
-         [14, 50, 8, 22, 40, 40, 80])
+    blad('SVB-dekking', ['Id', 'Titel', 'Profiel', 'Niveaus', 'Bron', 'Bestemming', 'Geldt voor', 'Onze eisen', 'Reden niet opgenomen'],
+         [[m['id'], m['title'], m['profile'], ', '.join(m['levels']), m['source_label'], m['bestemming'], ', '.join(m['geldtVoor']), ', '.join(EIS_VAN.get(m['id'], [])), K.SVB_REDEN.get(m['id'], '')] for m in SVB],
+         [14, 50, 8, 22, 40, 18, 22, 40, 80])
     blad('Bijlagen', ['Letter', 'Titel', 'Niveaus', 'Inhoud', 'Toelichting', 'Bron'],
          [[b['id'], b['titel'], ', '.join('SEAL-%d' % n for n in b['niveaus']), '\n'.join(b['inhoud']), b['toelichting'], b['bron']] for b in D.BIJLAGEN], [8, 40, 30, 90, 50, 40])
     H = D.DENHAAG
@@ -228,7 +256,7 @@ def maak_js():
                                leden=a['leden'], toelichting=a['reden'], bron=a['bron'], status=a['status'], motivering=MOTIVERING[a['id']], **({'alsTender': a['alsTender']} if a.get('alsTender') else {}), **jsk(a['id'])) for a in D.ARTIKELEN],
                bijlagen=[dict(id=b['id'], titel=b['titel'], niveaus=S(b['niveaus']), alsSoort=b['alsSoort'], inhoud=b['inhoud'],
                               toelichting=b['toelichting'], bron=b['bron'], motivering=MOTIVERING[b['id']], **jsk(b['id'])) for b in D.BIJLAGEN],
-               svbMaatregelen=[dict(id=m['id'], titel=m['title'], niveaus=['seal%d' % x for x in svbniv(m)], bron=m['source_label'], eisen=EIS_VAN.get(m['id'], []), redenNietOpgenomen=K.SVB_REDEN.get(m['id'], '')) for m in SVB],
+               svbMaatregelen=[dict(id=m['id'], titel=m['title'], niveaus=['seal%d' % x for x in svbniv(m)], bron=m['source_label'], bestemming=m['bestemming'], geldtVoor=m['geldtVoor'], eisen=EIS_VAN.get(m['id'], []), redenNietOpgenomen=K.SVB_REDEN.get(m['id'], '')) for m in SVB],
                opmaak={'gemeente-den-haag': D.DENHAAG})
     js = ('(function (root) {\n  var CS = root.CS = root.CS || {};\n  // ' + D.DISCLAIMER +
           '\n  // Gegenereerd uit de eisenmatrix (bronnenoverzicht-aanbestedingscontracten.xlsx). Alleen data, geen logica.\n  CS.sjabloonTeksten = ' +

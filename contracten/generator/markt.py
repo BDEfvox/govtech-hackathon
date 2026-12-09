@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Eisen over afhankelijkheid van niet-EU-partijen en marktrijpheid. Zelfde velden als tenders.EXTRA.
-Bronnen: /home/claude/onderzoek/afhankelijkheid.json en markt.json. Alles is concept en AI-afleiding,
+Bronnen: het onderzoek naar afhankelijkheid en markt (afhankelijkheid.json en markt.json, niet in deze map). Alles is concept en AI-afleiding,
 tenzij de bronregel 'gevonden' zegt. Eigen afleidingen zijn als zodanig benoemd."""
 MARKT_EXTRA = []
 MOTIVERING = {}

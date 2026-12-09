@@ -52,7 +52,7 @@ M('locatie-1',
   'Op niveau 1 is doorgifte met waarborgen en toestemming genoeg. Een verbod op alle doorgifte zou veel aanbieders uitsluiten, terwijl de impact laag is. Dat zou niet proportioneel zijn.',
   'De eis is proportioneel: EER als regel, doorgifte alleen met toestemming en waarborgen.')
 M('locatie-2',
-  'EU Cloud Sovereignty Framework, SEAL-2 en SOV-3; GIBIT 2025 art. 25 lid 1. Het artikel is eigen afleiding.',
+  'EU Cloud Sovereignty Framework, SEAL-2 en SOV-3; AVG art. 44 t/m 46. GIBIT 2025 art. 25 gaat over de Software Bill of Materials en niet over locatie van data; de locatie-eis is eigen afleiding.',
   'Het gaat om gewone persoonsgegevens en vertrouwelijke bedrijfsvoering (niveau 2) of om bijzondere en strafrechtelijke gegevens en kritieke processen (niveau 3). Back-ups en beheer op afstand zijn de bekende lekken in een EER-eis.',
   'Een eis die back-ups en beheer buiten beschouwing laat, zou de EU-rechtsgebieden uithollen. Daarom gelden ze mee. De EER is genoeg: een verbod op alles buiten de EU is pas nodig op niveau 4.',
   'De eis is proportioneel voor niveau 2 en 3, omdat hij strikt is waar de gegevens gevoelig zijn en niet verder gaat dan de EER.')
@@ -157,7 +157,7 @@ M('subverwerkers-2',
   'Toestemming per geval geeft de opdrachtgever controle. Het vertraagt de leverancier, maar het risico is hoger dan op niveau 1. De wet staat het toe: de opdrachtgever mag specifieke toestemming eisen.',
   'De eis is proportioneel op niveau 2, 3 en 4.')
 M('keten-3',
-  'GIBIT 2025 art. 25 (software bill of materials met locatie van data); SOV-5. Het niveau is eigen afleiding.',
+  'GIBIT 2025 art. 25 (Software Bill of Materials); SOV-5. Het niveau is eigen afleiding.',
   'Op niveau 3 moet de opdrachtgever afhankelijkheden buiten de EU kunnen zien.',
   'Een overzicht van onderdelen is werk, maar veel leveranciers hebben het al. Het is minder zwaar dan het verbod op afhankelijkheden van niveau 4.',
   'De eis is proportioneel op niveau 3.')
@@ -208,32 +208,32 @@ M('beeindiging-2',
   'De eis is proportioneel op niveau 2, 3 en 4.')
 
 # Bijlagen
-M('A',
+M('bijlage-a',
   'Art. 1.10 Aanbestedingswet 2012; eigen opzet.',
   'Het contract moet weten welke gegevens op welk niveau vallen. Alleen namen van kolommen en soorten, nooit de gegevens zelf.',
   'Deze lijst begrenst de dure eisen tot de gegevens die ze nodig hebben. Dat is de praktische uitwerking van proportionaliteit.',
   'De bijlage is nodig op elk niveau.')
-M('B',
+M('bijlage-b',
   'Art. 28 lid 3 AVG; ESB eis 52; VNG Standaard Verwerkersovereenkomst (alleen op naam gecontroleerd).',
   'Vanaf niveau 1 verwerkt de leverancier persoonsgegevens namens de opdrachtgever.',
   'De wet verplicht deze inhoud. De modeltekst is bewust niet overgenomen. De opdrachtgever gebruikt het eigen model. De opsomming is mijn samenvatting van artikel 28 lid 3.',
   'De bijlage is verplicht en proportioneel vanaf niveau 1.')
-M('C',
+M('bijlage-c',
   'ESB eis 66 tot en met 69. Getallen blijven open.',
   'Beschikbaarheid, herstel en helpdesk bepalen de dagelijkse kwaliteit.',
   'De vergelijking met Hilversum is alleen ter oriëntatie. De opdrachtgever kiest per dienst. Hogere waarden zijn duurder.',
   'De bijlage is proportioneel op elk niveau.')
-M('D',
+M('bijlage-d',
   'Art. 28 lid 2 AVG; GIBIT 2025 art. 25.',
   'De keten en de locaties bepalen het werkelijke niveau.',
   'Zonder lijst van subverwerkers en landen is het niveau niet te beoordelen. Het opstellen is weinig werk voor een leverancier die zijn keten kent. Op niveau 0 is de lijst niet nodig.',
   'De bijlage is proportioneel vanaf niveau 1.')
-M('E',
+M('bijlage-e',
   'EU Cloud Sovereignty Framework, SOV-1 tot en met SOV-5. Eigen afleiding bij de vijf punten.',
   'Vanaf niveau 2 is het niveau de reden voor het contract. De opdrachtgever moet weten wie de leverancier is en welk recht erop kan werken.',
   'Een verklaring is het lichtste middel om dit vast te leggen. Een onjuiste verklaring is een tekortkoming, waardoor de leverancier zich eraan houdt. Op niveau 1 is zo een verklaring te veel.',
   'De bijlage is proportioneel vanaf niveau 2.')
-M('F',
+M('bijlage-f',
   'ESB eis 13; GIBIT 2025 art. 29; Rijksoverheid cloudbeleid 3 juli 2026.',
   'Bij einde van het contract, faillissement of overname moet de dienst doorgaan.',
   'De inhoud staat los van het niveau, maar de test is zwaarder op niveau 3 en 4. Op niveau 0 volstaat de overdracht van gegevens.',
