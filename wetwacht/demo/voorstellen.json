@@ -125,11 +125,11 @@
       "besluit": {
         "actie": "geen-gevolg",
         "besluit": "goedgekeurd",
-        "hash": "72db99a70a9f1bfdf2162d05de8b0a19a53821ea90d76cf6aaf8f3f1d7e201a4",
+        "hash": "220ca75a8d4cfa79ebcf452fdc7c7fb0dce603949aa50fad81cb179d90a7e5e5",
         "naam": "J. Voorbeeld (demo)",
         "reden": "DEMO: voorbeeldbesluit. Uitspraak gelezen; eisen blijven ongewijzigd.",
         "rol": "jurist",
-        "tijd": "2026-12-09T21:31:17Z"
+        "tijd": "2026-12-09T22:51:55Z"
       },
       "demo": true,
       "geraakte_eisen": [
@@ -237,11 +237,11 @@
       "besluit": {
         "actie": "geen-gevolg",
         "besluit": "goedgekeurd",
-        "hash": "019851ebc3d810eb1d4738552dc2e32dbb440c3f63757ee47f23ef2561cacce8",
+        "hash": "b046bbf8afb52590fe4e360fd2ddf60d5a1e71b90e1b774f27503495d94be1ec",
         "naam": "J. Voorbeeld (demo)",
         "reden": "DEMO: voorbeeldbesluit op een terugkoppeling.",
         "rol": "jurist",
-        "tijd": "2026-12-09T21:31:17Z"
+        "tijd": "2026-12-09T22:51:55Z"
       },
       "demo": true,
       "geraakte_eisen": [],

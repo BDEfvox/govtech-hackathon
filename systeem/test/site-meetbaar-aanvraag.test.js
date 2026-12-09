@@ -553,12 +553,13 @@ test('niveauHerkomst: een lange onderbouwing wordt afgekapt; ongekapt geeft 413'
   const { body } = paneelBody(s, c);
   assert.ok(body.casus.selectie.niveauHerkomst.length <= LIMIETEN.niveauHerkomst);
   // Het voorstel komt sinds de nieuwe site uit de SEAL-formule (niveau.js), niet meer uit het hoogste niveau van de kolommen:
-  // voor de bag-gegevens is dat SEAL-4 (was SEAL-3). Het blijft het voorstel dat z.voorstel op het scherm toont.
-  assert.equal(s.zelf.voorstel, 'seal4');
-  assert.match(body.casus.selectie.niveauHerkomst, /voorstel uit de gegevens was SEAL-4/);
+  // en sinds PR 34 uit de matrix K x D (niveau.js): voor de bag-gegevens is dat SEAL-3 (formule v3 gaf SEAL-4).
+  // Het blijft het voorstel dat z.voorstel op het scherm toont.
+  assert.equal(s.zelf.voorstel, 'seal3');
+  assert.match(body.casus.selectie.niveauHerkomst, /voorstel uit de gegevens was SEAL-3/);
   valideerAanvraag(structuredClone(body), AANTAL);
   const ref = bouwAanvraag(s, { leveringsmodel: 'saas' }).body;
-  assert.match(ref.casus.selectie.niveauHerkomst, /^Gekozen door de inkoper: SEAL-1, lager dan het voorstel SEAL-4/);
+  assert.match(ref.casus.selectie.niveauHerkomst, /^Gekozen door de inkoper: SEAL-1, lager dan het voorstel SEAL-3/);
   valideerAanvraag(ref, AANTAL);
   const fout = structuredClone(body);
   fout.casus.selectie.niveauHerkomst = `Lager dan het voorstel. ${s.zelf.onderbouwing}`;
