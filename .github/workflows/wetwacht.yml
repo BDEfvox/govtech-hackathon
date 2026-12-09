@@ -1,8 +1,8 @@
 name: Wetwacht dagelijks
 
 on:
-  schedule:
-    - cron: '0 5 * * *'   # 05:00 UTC = 06:00 of 07:00 NL-tijd
+  # Geen dagelijkse schedule: alleen handmatig starten (besluit Octavian, 9 dec 2026).
+  # Eerder: cron '0 5 * * *' (05:00 UTC).
   workflow_dispatch:
 
 permissions:
