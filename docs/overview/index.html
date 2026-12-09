@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inkooptafel route map</title>
-<meta name="claude:search" content="Product-style overview of Dutch public IT procurement and the team's Inkooptafel challenge tool, in seven views. Our system is the team's design as a clickable box-and-line diagram: SEAL and FUNC from the buyer, WET from the system, plus a WET pipeline (sources fetched, parsed and turned into rule cards a person approves) and a zoom showing how SEAL, FUNC and WET combine per tender, each box tagged demo or later. Other views: reasoning tree, procurement flow, requirement funnel, SEAL and classification, lock points, and a searchable reference.">
+<meta name="claude:search" content="Product-style overview of Dutch public IT procurement and the team's Inkooptafel challenge tool, in seven views. Our system is the team's design as a clickable box-and-line diagram: SEAL and FUNC from the buyer, WET from the system, plus a WET pipeline (sources fetched, parsed and turned into rule cards a person approves) and a zoom showing how SEAL, FUNC and WET combine per tender, with the parts for after the hackathon tagged later. Other views: reasoning tree, procurement flow, requirement funnel, SEAL and classification, lock points, and a searchable reference.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:#f4f5f7;--card:#fff;--line:#e3e5e9;--ink:#16181d;--muted:#667085;--accent:#2f5bea;--aink:#2f5bea;--ok:#12a150;--warn:#d08700;--bad:#d92d20;--dark:#9b1c1c;--okt:#0e7d3d;--warnt:#9a6400;--badt:#d92d20;--darkt:#9b1c1c}
@@ -297,8 +297,6 @@ td details p{color:var(--muted);font-size:13px;margin-top:4px}
 .sy text.wp-s{font-size:12px;font-weight:500;fill:var(--muted)}
 .sy .wp-tg rect{stroke-width:1.25}
 .sy .wp-tg text{font-size:10.5px;font-weight:600}
-.sy .wp-tg.d rect{fill:color-mix(in srgb,var(--ok) 14%,var(--card));stroke:var(--ok)}
-.sy .wp-tg.d text{fill:var(--okt)}
 .sy .wp-tg.l rect{fill:var(--card);stroke:color-mix(in srgb,var(--ink) 32%,var(--card))}
 .sy .wp-tg.l text{fill:var(--muted)}
 .sy .sy-nb{pointer-events:none}
@@ -1250,9 +1248,9 @@ const SYS={
   p:`The edited requirement keeps its original source and is marked "aangepast door ambtenaar". If the edit no longer matches what the source says, it is marked "eigen tekst, geen bron".`}
 };
 /* ---------- WET-pijplijn: band 1 (bouwtijd) and band 2 (per aanbesteding) ---------- */
-/* Proposal of 9 Dec. Box labels Dutch, card text English. Tags: d = in the demo (do 10 dec), l = later. */
+/* Proposal of 9 Dec. Box labels Dutch, card text English. Tag l = later (after the hackathon) is drawn; d = in the demo (do 10 dec) is not drawn, so an untagged box is in the demo. */
 const WHO={s:[`Script`,``],r:[`Regel`,`ok`],o:[`Open source`,``],e:[`GreenPT-embedding`,`acc`],c:[`Chat-LLM`,`acc`],m:[`Metis (signaal)`,`mt`],h:[`Team / jurist`,`bd`],i:[`Inkoper`,``],a:[`Ambtenaar`,`bd`]};
-const TAG={d:[`demo · do 10 dec`,`ok`],l:[`later`,``]};
+const laterChip=g=>g===`l`?chip(`later`):'';
 const WP1=[
  {id:`b1`,t:`1. Bronnen vinden`,w:`mens kiest · script telt`,g:`d`,who:`hsc`,
   k:[[[`Startlijst`,`brief §9 en §15`],`d`,`Hand-picked from the challenge brief: Aanbestedingswet 2012, Gids Proportionaliteit, Directive 2014/24/EU, WTO GPA, BIO2, Cyberbeveiligingsbesluit, AVG, Besluit digitale toegankelijkheid overheid, the Forum Standaardisatie list, the Rijk cloud policy and the PIANOo thresholds.`],
@@ -1413,19 +1411,19 @@ function wpNode(n){
  const L=n.l.map(t=>[t,n.b?`sy-b6`:``]);if(n.sub)L.push([n.sub,`wp-s`]);
  const k=L.length;
  const tx=L.map(([t,c],i)=>`<text x="${cx}" y="${(cy+(i-(k-1)/2)*17+4.5).toFixed(1)}" text-anchor="middle"${c?` class="${c}"`:''}>${E(t)}</text>`).join('');
- const tw=n.tag===`d`?`demo`:`later`;
- const tg=n.tag?`<g class="wp-tg ${n.tag}" aria-hidden="true"><rect x="${n.x+n.w-46}" y="${n.y-8}" width="40" height="16" rx="8"/><text x="${n.x+n.w-26}" y="${n.y+3.8}" text-anchor="middle">${tw}</text></g>`:'';
- const lab=n.l.join(' ')+(n.sub?` (${n.sub})`:'')+(n.tag?`, ${tw}`:'');
+ const later=n.tag===`l`;
+ const tg=later?`<g class="wp-tg l" aria-hidden="true"><rect x="${n.x+n.w-46}" y="${n.y-8}" width="40" height="16" rx="8"/><text x="${n.x+n.w-26}" y="${n.y+3.8}" text-anchor="middle">later</text></g>`:'';
+ const lab=n.l.join(' ')+(n.sub?` (${n.sub})`:'')+(later?`, later`:'');
  return `<g class="sy-nd wp" data-n="${n.id}"${n.c!=null?` data-c="${n.c}"`:''} tabindex="0" role="button" aria-pressed="false" aria-label="${E(lab)}"><rect class="sy-ol" x="${n.x-5}" y="${n.y-5}" width="${n.w+10}" height="${n.h+10}" rx="12"/><rect class="sy-bx" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>${tx}${tg}</g>`;
 }
 const wpNB=(x,y,n)=>`<g class="sy-nb" aria-hidden="true"><circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y+4}" text-anchor="middle">${n}</text></g>`;
-const wpPill=(x,y,k)=>`<g class="wp-tg ${k}" aria-hidden="true"><rect x="${x}" y="${y-8}" width="40" height="16" rx="8"/><text x="${x+20}" y="${y+3.8}" text-anchor="middle">${k===`d`?`demo`:`later`}</text></g>`;
+const wpPill=(x,y)=>`<g class="wp-tg l" aria-hidden="true"><rect x="${x}" y="${y-8}" width="40" height="16" rx="8"/><text x="${x+20}" y="${y+3.8}" text-anchor="middle">later</text></g>`;
 /* landscape: band 1 = stage column with parts to the right; band 2 = chain of stages with parts below */
 function wpL(o){
  const {P,A,B,T,H}=o;let s='';
  const hy=776;
  s+=wpNB(26,hy-4,1)+H(44,hy,`WET-pijplijn · bouwtijd: van openbare bron naar goedgekeurde regel`)
-  +wpPill(752,hy-4,`d`)+T(800,hy,`in de demo (do 10 dec)`)+wpPill(960,hy-4,`l`)+T(1008,hy,`na de hackathon`)
+  +wpPill(960,hy-4)+T(1008,hy,`na de hackathon`)
   +B(`M16,${hy+12}H1136`);
  const SX=16,SW=184,CX0=232,CX1=1136,G=12,SH=56,GAP=48;
  let y=824,yl=0,sb=0;
@@ -1466,7 +1464,7 @@ function wpP(o){
  const {A,B,T,H}=o;let s='',y=1124;
  const col=(arr,y0)=>{let yy=y0;arr.forEach((st,i)=>{s+=wpNode({id:st.id,x:0,y:yy,w:328,h:48,l:[st.t],b:1,sub:st.w,tag:st.g});if(i<arr.length-1)s+=A(`M164,${yy+48}V${yy+76}`);yy+=76});return yy};
  s+=wpNB(10,y-4,1)+H(26,y,`WET-pijplijn · bouwtijd`)+B(`M0,${y+12}H328`);
- s+=wpPill(0,y+36,`d`)+T(46,y+40,`in de demo`)+wpPill(140,y+36,`l`)+T(186,y+40,`na de hackathon`);
+ s+=wpPill(0,y+36)+T(46,y+40,`na de hackathon`);
  y=col(WP1,y+76);
  s+=T(164,y-6,`Goedgekeurde regelset gaat naar WET (1)`,`middle`);
  y+=48;
@@ -1478,8 +1476,8 @@ function wpP(o){
 function wpCard(st,c){
  const ci=c==null||c===''?-1:+c;
  const who=[...st.who].map(x=>chip(WHO[x][0],WHO[x][1])).join('');
- const parts=st.k.length?`<div class="sh4">Parts</div><ul class="wp-parts">${st.k.map((k,j)=>`<li${j===ci?' aria-current="true"':''}><div class="wp-ph"><b>${E(k[0].join(' '))}</b>${chip(TAG[k[1]][0],TAG[k[1]][1])}</div><p>${E(k[2])}</p></li>`).join('')}</ul>`:'';
- return `<p class="wp-band">${E(st.band===1?`Band 1 · WET-pijplijn, bouwtijd`:`Band 2 · uitvergroting van AI + Suggesties, per aanbesteding`)}</p><h3>${E(st.t)}</h3><div class="sy-ph">${chip(TAG[st.g][0],TAG[st.g][1])}${chip(`Proposal, not decided`,`acc`)}</div><div class="sh4">What it does</div><p>${E(st.what)}</p><div class="sh4">Input → output</div><p>${E(st.io)}</p><div class="sh4">Who decides</div><div class="lgrow">${who}</div>${parts}<div class="sh4">Status in the repo</div><p>${E(st.now)}</p><div class="sh4">Limitations</div>${lis(st.lim)}<div class="sh4">To do</div>${lis(st.todo)}<p class="sy-lk"><a href="#" class="wp-back">↑ Terug naar het diagram</a></p>`;
+ const parts=st.k.length?`<div class="sh4">Parts</div><ul class="wp-parts">${st.k.map((k,j)=>`<li${j===ci?' aria-current="true"':''}><div class="wp-ph"><b>${E(k[0].join(' '))}</b>${laterChip(k[1])}</div><p>${E(k[2])}</p></li>`).join('')}</ul>`:'';
+ return `<p class="wp-band">${E(st.band===1?`Band 1 · WET-pijplijn, bouwtijd`:`Band 2 · uitvergroting van AI + Suggesties, per aanbesteding`)}</p><h3>${E(st.t)}</h3><div class="sy-ph">${laterChip(st.g)}${chip(`Proposal, not decided`,`acc`)}</div><div class="sh4">What it does</div><p>${E(st.what)}</p><div class="sh4">Input → output</div><p>${E(st.io)}</p><div class="sh4">Who decides</div><div class="lgrow">${who}</div>${parts}<div class="sh4">Status in the repo</div><p>${E(st.now)}</p><div class="sh4">Limitations</div>${lis(st.lim)}<div class="sh4">To do</div>${lis(st.todo)}<p class="sy-lk"><a href="#" class="wp-back">↑ Terug naar het diagram</a></p>`;
 }
 function wpSum(){
  const S=WPSUM;
@@ -1605,7 +1603,7 @@ function selSys(k,c,scroll){
 }
 function viewSystem(){
  const root=$('#v-system');
- root.innerHTML=`<div class="vh"><h2>Our system</h2><p>The team's design from the 9 Dec sketch, with the WET branch worked out below it. Band 1 shows how WET is built from public sources; band 2 shows how SEAL, FUNC and WET combine per tender. Pick a box to see what it does. "From the sketch" is the team's own words; "Proposal" is not decided yet. In the bands, a green "demo" tag marks what we aim to show on Thursday 10 Dec and "later" marks what comes after the hackathon.</p></div>
+ root.innerHTML=`<div class="vh"><h2>Our system</h2><p>The team's design from the 9 Dec sketch, with the WET branch worked out below it. Band 1 shows how WET is built from public sources; band 2 shows how SEAL, FUNC and WET combine per tender. Pick a box to see what it does. "From the sketch" is the team's own words; "Proposal" is not decided yet. In the bands, a "later" tag marks what comes after the hackathon; everything else is what we aim to show on Thursday 10 Dec.</p></div>
 <div class="stack"><figure class="card sysf" id="sy-fig"><div class="gtog"><span class="lb" id="lb-g">GreenPT tonen</span><div class="seg-c" role="group" aria-labelledby="lb-g" id="c-g"><button type="button" data-v="0" aria-pressed="true">Uit</button><button type="button" data-v="1" aria-pressed="false">Aan</button></div><p class="glg">${E(`Chat-LLM: vindt extra kandidaten en schrijft de uitleg · Metis: geeft kansen op ja/nee- en meerkeuzevragen, beslist nooit. Niet over SEAL, niet over de selectie; het zoekt niets op en schrijft geen tekst.`)}</p></div>${sysSVG(`l`)}${sysSVG(`p`)}<figcaption>${E(SYSCAP)}</figcaption></figure><div class="card" id="sy-card" aria-live="polite"></div><div class="card" id="wp-sum">${wpSum()}</div></div>`;
  $('#c-g').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#sy-fig').classList.toggle('g-on',b.dataset.v===`1`);$$('#c-g button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  root.addEventListener('click',e=>{
