@@ -148,3 +148,13 @@ test('gestapeld: zelfde criteriumniveau op een hoger SEAL-niveau houdt 60%', () 
   assert.equal(stap.anker.status, 'anker-lager-niveau');
   assert.equal(stap.zekerheid.waarde, 45);
 });
+
+test('geen lege aanhaling in eistekst of toets, ook niet als een niveau geen citaat heeft', () => {
+  for (const [niveau, streef] of [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [1, 3]]) {
+    for (const e of maakSealEisen(profiel(niveau, streef)).eisen) {
+      for (const tekst of [e.tekst, e.toets]) assert.ok(!tekst.includes('“”'), `SEAL-${niveau}, ${e.id}: ${tekst}`);
+    }
+  }
+  const eal = maakSealEisen(profiel(3)).eisen.find((e) => e.id === 'seal-7-csf-eal');
+  assert.match(eal.toets, /niveau 3 aantoont: Common Criteria EAL3/);
+});

@@ -39,6 +39,7 @@ Een verzoek is hoogstens 1.000.000 bytes (413 `te_groot`).
 | POST | `/api/meetbaar/:id/metis-clausules` | Metis-controle van de gekozen clausules en daarna van de afvallers, samen hoogstens 40 aanroepen per verzoek. Body (mag ontbreken) `{ "opnieuw"?: boolean }`. Geeft het bijgewerkte resultaat; herhaal tot `metisVoortgang.klaar` |
 | POST | `/api/meetbaar/:id/profiel` | Body `{ "doel": "SOV-3", "niveau": 4, "reden": "…", "door": "naam" }`. Geeft het bijgewerkte resultaat. De selectie wordt niet opnieuw gedraaid |
 | GET | `/api/meetbaar/:id/pve?formaat=json\|csv\|md` | PvE als download (standaard `json`) |
+| GET | `/api/meetbaar/:id/seal-eisen` | De SEAL-eisen per soevereiniteitsdoel, berekend uit het opgeslagen profiel. Zie "SEAL-eisen bij een Meetbaar" |
 
 | Status en `code` | Wanneer |
 |---|---|
@@ -705,7 +706,7 @@ drempel) is daarom "niet gedekt", met toelichting.
   kans van die waarde, of `null` als die ontbreekt. Bij een eigen waarde of afwijzing ontbreekt `metisKans`.
 - `wijzigProfiel(meetbaar, doel, niveau, reden, door, nu?)` (en het pure `pasProfielAan(profiel, …)`): alleen met reden,
   niveau 0–4, nooit onder `ondergrens`. Logt ook "niet-gedraaid: Octavians selectie is niet opnieuw gedraaid".
-- `maakMeetbaarPve(meetbaar)` → `{ meta, clausules: [{ nr: 'C-01', id, titel, hoofdstuk, soortRegel, sov, vorm, bewijs, moment, tekst: [definitieve leden], plekken: [{ nr, lid, label, soort, voorstelId, tekst, ingevuld, wie, label, herkomst, bron, zekerheid, metisKans? }], bronnen: [{ bronId, titel, plaats, citaat, voorstelId }], bronClausule, metis?, metisVlaggen? }], afvallers: [{ id, titel, regel, groep, reden, metis?, vlaggen? }], dekking, vaag, disclaimer }`.
+- `maakMeetbaarPve(meetbaar)` → `{ meta, clausules: [{ nr: 'C-01', id, titel, hoofdstuk, soortRegel, sov, vorm, bewijs, moment, tekst: [definitieve leden], plekken: [{ nr, lid, label, soort, voorstelId, tekst, ingevuld, wie, label, herkomst, bron, zekerheid, metisKans? }], bronnen: [{ bronId, titel, plaats, citaat, voorstelId }], bronClausule, metis?, metisVlaggen? }], afvallers: [{ id, titel, regel, groep, reden, metis?, vlaggen? }], sealEisen, sealEisenReden?, dekking, vaag, disclaimer }` (`sealEisen`: zie "SEAL-eisen bij een Meetbaar").
   In de tekst: een goedgekeurde of aangepaste waarde; "[voorstel: X, nog niet beoordeeld]"; anders "[in te vullen door
   inkoper | inschrijver | ambtenaar: label]" of "[beleidskeuze, in te vullen door inkoper: label]". Variabelen
   (`{{opdrachtgever}}`, `{{aankoop}}`, `{{niveau}}`, `{{niveaunaam}}`) komen uit de casus; een onbekende blijft zichtbaar als
@@ -720,3 +721,20 @@ drempel) is daarom "niet gedekt", met toelichting.
   Bronnen, Voldoet (ja/nee), Toelichting inschrijver.
 
 Het veld `svb` (en elk ander SVB- of ATLAS-veld) komt nergens in een Meetbaar of PvE voor.
+
+### SEAL-eisen bij een Meetbaar
+
+Ontwerp en vorm van de uitvoer: `ONTWERP-SEAL-EISEN.md` (§5). Vaste regels, geen taalmodel; de koppeltabel is een
+concept dat nog goedgekeurd moet worden (`label: "regel van ons, geen bron"`).
+
+- `sealEisenVoor(meetbaar)` (`src/seal-meetbaar.js`, portable) → `{ uitkomst, reden }`. `uitkomst` is die van
+  `maakSealEisen(meetbaar.profiel, …)`; de verwante clausules komen uit `meetbaar.clausules` (`bronClausule`), want
+  `meetbaar.selectie` bewaart alleen de afvallers. Zonder geldig niveau voor alle acht doelen: `uitkomst: null` met reden.
+- Er wordt niets opgeslagen: elke aanroep rekent opnieuw, dus een aangepast profiel telt meteen mee.
+- `GET /api/meetbaar/:id/seal-eisen` → 200 met de volledige uitkomst (met `log`). 404 `onbekend_meetbaar`; 409
+  `geen_profiel` als het opgeslagen resultaat geen geldig profiel heeft.
+- PvE JSON: veld `sealEisen` (de uitkomst zonder `log`), of `sealEisen: null` met `sealEisenReden`.
+- PvE Markdown: hoofdstuk "SEAL-eisen per soevereiniteitsdoel" met per eis vorm, tekst, toets, bewijs, moment, open
+  plekken en citaten (bij een gunningscriterium ook de schaal), en per doel zonder eis de reden. Zekerheid,
+  waarschuwingen en koppeling staan er niet in: die zijn voor de ambtenaar.
+- PvE CSV: ongewijzigd (één rij per clausule); de SEAL-eisen staan er niet in.
