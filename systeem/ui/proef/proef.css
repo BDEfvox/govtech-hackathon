@@ -169,3 +169,5 @@ details.pf-bd[open]>summary::before{transform:rotate(45deg)}
  .pf-door{flex:1 1 100%}
  .pf-door input{flex:1 1 auto;width:auto}
 }
+/* Korte waarden (SEAL-3, K2, D3) niet over twee regels. */
+.pf-nw{white-space:nowrap}

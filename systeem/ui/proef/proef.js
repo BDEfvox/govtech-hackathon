@@ -301,7 +301,8 @@ function sealOverzichtHtml(uitkomst) {
   const metMatrix = rijen.some((r) => r.bepaling);
   const bronnen = [...new Set(rijen.map((r) => r.bepaling?.bron).filter(Boolean))];
   const cel = (label, inhoud) => `<td data-l="${E(label)}"><div>${inhoud}</div></td>`;
-  const rij = (r) => `<tr>${cel('SOV-doel', `<b>${E(r.sov)}</b><span class="rk">${E(r.nl)}</span>`)}${cel('Niveau', `SEAL-${E(r.niveau)}`)}${cel('Streefniveau', `SEAL-${E(r.streef)}`)}${cel('Herkomst', E(r.herkomst ?? 'onbekend'))}${metMatrix ? `${cel('K', E(r.bepaling?.K ?? '–'))}${cel('D', E(r.bepaling?.D ?? '–'))}${cel('Meldingen van de matrix', r.bepaling?.meldingen.length ? r.bepaling.meldingen.map((m) => `<span class="rk">${E(m)}</span>`).join('') : '<span class="muted">geen</span>')}` : ''}${cel('Eisen', E(r.aantal))}</tr>`;
+  const kort = (label, inhoud) => cel(label, `<span class="pf-nw">${inhoud}</span>`);
+  const rij = (r) => `<tr>${cel('SOV-doel', `<b>${E(r.sov)}</b><span class="rk">${E(r.nl)}</span>`)}${kort('Niveau', `SEAL-${E(r.niveau)}`)}${kort('Streefniveau', `SEAL-${E(r.streef)}`)}${cel('Herkomst', E(r.herkomst ?? 'onbekend'))}${metMatrix ? `${kort('K', E(r.bepaling?.K ?? '–'))}${kort('D', E(r.bepaling?.D ?? '–'))}${cel('Meldingen van de matrix', r.bepaling?.meldingen.length ? r.bepaling.meldingen.map((m) => `<span class="rk">${E(m)}</span>`).join('') : '<span class="muted">geen</span>')}` : ''}${cel('Eisen', E(r.aantal))}</tr>`;
   return `<div class="tw"><table class="st pf-vgl"><thead><tr><th scope="col">SOV-doel</th><th scope="col">Niveau</th><th scope="col">Streefniveau</th><th scope="col">Herkomst</th>${metMatrix ? '<th scope="col">K</th><th scope="col">D</th><th scope="col">Meldingen van de matrix</th>' : ''}<th scope="col">Eisen</th></tr></thead><tbody>${rijen.map(rij).join('')}</tbody></table></div>
 ${bronnen.map((b) => `<p class="pf-klein">Bron van K en D: ${E(b)}</p>`).join('')}`;
 }
