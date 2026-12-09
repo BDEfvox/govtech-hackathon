@@ -1,0 +1,418 @@
+/* stijl-inhoud.css — inhoudsonderdelen in de vormgeving van rijksoverheid.nl: meldingen, tabellen, labels, kaarten,
+   overzichten, kerncijfers, uitklappers, de eisenlijst, downloads en bronnen, de documentvoorvertoning en de voorbeeldcasussen.
+   Alle kleuren, maten en lettergroottes komen uit stijl.css (ontwerpwaarden). Knoppen en velden: stijl-formulier.css.
+   Paneel, onboarding en archief: stijl-paneel.css. */
+
+/* ============ Meldingen (notification van rijksoverheid.nl) ============ */
+.melding {
+  margin: 0 0 var(--ruimte-l); padding: 20px 24px 20px 20px;
+  border: 0; border-left: 4px solid var(--hemelblauw); background: var(--tint-info); color: var(--tekst);
+  font-size: var(--fs-tekst); line-height: var(--lh-tekst); overflow-wrap: break-word;
+}
+.melding > :last-child { margin-bottom: 0; }
+.melding--info { background: var(--tint-info); border-left-color: var(--hemelblauw); }
+.melding--waarschuwing { background: var(--tint-waarschuwing); border-left-color: var(--geel); }
+.melding--fout { background: var(--tint-fout); border-left-color: var(--rood); }
+.melding--succes, .melding--opvallend { background: var(--tint-bevestiging); border-left-color: var(--groen); }
+.melding__titel {
+  display: block; margin: 0 0 var(--ruimte-xs); color: var(--tekst);
+  font-size: var(--fs-meldingkop); line-height: var(--lh-meldingkop); font-weight: 600;
+}
+.melding a:not(.knop) { color: var(--link-alt); }
+.melding a:not(.knop):hover { color: var(--link-alt-hover); }
+
+/* ============ Tabellen ============ */
+.tabelwrap { overflow-x: auto; max-width: 100%; margin: 0 0 var(--ruimte-l); border: 0; }
+table.tabel {
+  width: 100%; border-collapse: collapse; background: var(--vlak); color: var(--tekst);
+  font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift);
+}
+.tabel caption { caption-side: top; padding: 0 0 var(--ruimte-xs); text-align: left; font-weight: 600; }
+.tabel th, .tabel td {
+  padding: 12px; vertical-align: top; text-align: left; overflow-wrap: break-word;
+  border: 0; border-right: 2px solid var(--wit); border-bottom: 2px solid var(--wit);
+}
+.tabel th:last-child, .tabel td:last-child { border-right: 0; }
+.tabel thead th { background: var(--vlak-donker); color: var(--tekst); font-weight: 600; }
+.tabel tbody th { font-weight: 600; }
+.tabel a:not(.knop), .tabel .knop--link { color: var(--link-alt); }
+.tabel a:not(.knop):hover, .tabel .knop--link:hover { color: var(--link-alt-hover); }
+.tabel--compact th, .tabel--compact td { padding: 8px 12px; }
+
+/* Indelingstabel: gegevens verplaatsen */
+.tabel--gegevens { table-layout: auto; }
+.tabel--gegevens tbody th { width: 22%; }
+.tabel--gegevens .tabel__actie { width: 1%; white-space: nowrap; text-align: right; }
+.tabel--gegevens tr.tabel__open > td { background: var(--vlak-donker); padding: var(--ruimte-l) var(--ruimte-l) var(--ruimte-s); }
+.tabel--gegevens tr.tabel__open .keuze, .tabel--gegevens tr.tabel__open .invoer { min-width: 0; max-width: 32rem; }
+.tabel--gegevens .label { margin-left: 8px; }
+.tabel__reden > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.verplaatst-tekst { display: block; margin-top: 2px; color: var(--rood); font-weight: 400; font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
+@media (max-width: 40rem) {
+  /* Op een telefoon stapelt elke rij: naam, dan soort en reden met hun kolomnaam ervoor. */
+  .tabel--gegevens, .tabel--gegevens tbody, .tabel--gegevens tr, .tabel--gegevens th, .tabel--gegevens td { display: block; width: 100%; }
+  .tabel--gegevens thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); }
+  .tabel--gegevens tbody tr { padding: 8px 0; border-bottom: 2px solid var(--wit); }
+  .kaart .tabel--gegevens tbody tr { border-bottom-color: var(--vlak); }
+  .tabel--gegevens tbody th, .tabel--gegevens td { border: 0; padding: 2px 12px; }
+  .tabel--gegevens tbody th, .tabel--gegevens .tabel__actie { width: 100%; }
+  .tabel--gegevens td[data-l]::before { content: attr(data-l) ": "; font-weight: 600; color: var(--tekst-zacht); }
+  .tabel--gegevens .tabel__actie { text-align: left; white-space: normal; padding: 8px 12px; }
+  .tabel--gegevens .tabel__actie .knop { width: auto; }
+  .tabel--gegevens tr.tabel__open > td { padding: var(--ruimte-l); }
+}
+
+/* Rustige regels (scherm Controle): een lijst zonder vlak, regels met een dunne lijn. */
+table.tabel.tabel--rustig { display: block; border: 0; background: transparent; }
+.tabel--rustig thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); }
+.tabel--rustig tbody { display: block; }
+.tabel--rustig tr {
+  display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(12rem, 1.3fr); column-gap: var(--ruimte-l); row-gap: 2px;
+  align-items: center; padding: 12px 0; border-bottom: 1px solid var(--lijn);
+}
+.tabel--rustig th, .tabel--rustig td {
+  display: block; padding: 0; border: 0; background: transparent; text-align: left;
+  font-size: var(--fs-klein); line-height: var(--lh-klein);
+}
+.tabel--rustig th { font-weight: 600; }
+.tabel--rustig td[data-reden] { grid-column: 2; color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
+/* De keuzelijst in de rustige lijst is een gewone, kleine keuzelijst: herkenbaar als veld. */
+.tabel--rustig select.keuze {
+  width: 100%; max-width: 100%; height: var(--knop-klein); min-height: 0; padding: 0 40px 0 12px;
+  border: 1px solid var(--rand-invoer); border-radius: 0; box-shadow: none; background-color: var(--wit);
+  background-position: right 12px center; color: var(--tekst); font-size: var(--fs-klein); line-height: var(--lh-klein); cursor: pointer;
+}
+/* Bulkregel: het label erboven, de keuzelijst en de knop naast elkaar op één regel. */
+#gegevens-bulk { margin: 0 0 var(--ruimte-l); gap: 8px 16px; align-items: stretch; }
+#gegevens-bulk > label { flex: 1 0 100%; }
+#gegevens-bulk > select.keuze { flex: 1 1 240px; width: auto; min-width: 0; }
+#gegevens-bulk > .knop { flex: none; min-height: var(--invoer-hoogte); }
+.gegeven__voorbeeld { display: block; margin-top: 2px; color: var(--tekst-zacht); font-weight: 400; font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
+@media (max-width: 40rem) {
+  .tabel--rustig tr { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  .tabel--rustig td[data-reden] { grid-column: 1; }
+}
+
+/* ============ Labels ============ */
+.label {
+  display: inline-block; padding: 2px 8px; border: 0; border-radius: 0; white-space: nowrap; vertical-align: .1em;
+  background: var(--grijs-200); color: var(--tekst);
+  font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); font-weight: 600;
+}
+.label--seal4 { background: var(--seal4); color: var(--wit); }
+.label--seal3 { background: var(--seal3); color: var(--wit); }
+.label--seal2 { background: var(--seal2); color: var(--wit); }
+.label--seal1 { background: var(--seal1); color: var(--wit); }
+.label--seal0 { background: var(--grijs-200); color: var(--tekst); }
+.label--uitzoeken { background: var(--uitzoeken-bg); color: #5c4506; border: 1px solid var(--uitzoeken-accent); }
+.label--buiten { background: var(--grijs-200); color: var(--tekst); }
+.label--neutraal { background: var(--grijs-100); color: var(--tekst); font-weight: 400; }
+
+/* ============ Kaarten (formulierblok van rijksoverheid.nl) ============ */
+.kaartenrij {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--ruimte-l);
+  margin: 0 0 var(--ruimte-xl);
+}
+.kaartenrij--een { grid-template-columns: minmax(0, 1fr); }
+.kaartenrij--breed { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.kaart {
+  display: flex; flex-direction: column; min-width: 0; margin: 0 0 var(--ruimte-l);
+  background: var(--vlak); border: 0; box-shadow: none; overflow-wrap: break-word;
+}
+.kaartenrij > .kaart { margin-bottom: 0; }
+.kaart--seal4 { border-left: 4px solid var(--seal4); }
+.kaart--seal3 { border-left: 4px solid var(--seal3); }
+.kaart--seal2 { border-left: 4px solid var(--seal2); }
+.kaart--seal1 { border-left: 4px solid var(--seal1); }
+.kaart--seal0 { border-left: 4px solid var(--seal0); }
+.kaart--uitzoeken { border-left: 4px solid var(--uitzoeken-accent); background: var(--uitzoeken-bg); }
+.kaart--buiten { border-left: 4px solid var(--grijs-400); }
+.kaart__kop {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ruimte-s);
+  padding: var(--ruimte-l) var(--ruimte-l) 0;
+}
+.kaart__titel {
+  margin: 0; min-width: 0; color: var(--koppen); font-weight: 600;
+  font-size: var(--fs-subkop); line-height: var(--lh-subkop); overflow-wrap: break-word;
+}
+.kaart__titel .label { vertical-align: .2em; }
+.kaart__inhoud { flex: 1 1 auto; min-width: 0; padding: var(--ruimte-s) var(--ruimte-l) var(--ruimte-l); }
+.kaart__inhoud > :last-child { margin-bottom: 0; }
+.kaart__voet { display: flex; flex-wrap: wrap; gap: var(--ruimte-s); margin-top: auto; padding: 0 var(--ruimte-l) var(--ruimte-l); border: 0; }
+.kaart__uitleg { margin: 0 0 var(--ruimte-m); }
+.kaart a:not(.knop) { color: var(--link-alt); }
+/* Een tabel op het grijze kaartvlak: wit vlak met grijze lijnen, anders valt hij weg. */
+.kaart table.tabel:not(.tabel--rustig) { background: var(--wit); }
+.kaart .tabel:not(.tabel--rustig) th, .kaart .tabel:not(.tabel--rustig) td { border-color: var(--vlak); }
+.kaart a:not(.knop):hover { color: var(--link-alt-hover); }
+.uitgangspunten__kop { margin: var(--ruimte-l) 0 var(--ruimte-s); }
+
+/* ============ Overzicht (uw keuzes) ============ */
+dl.overzicht { margin: 0 0 var(--ruimte-l); border-top: 1px solid var(--lijn); }
+.overzicht__rij {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px var(--ruimte-m);
+  padding: 12px 0; border-bottom: 1px solid var(--lijn);
+}
+.overzicht__rij dt { font-weight: 600; color: var(--tekst); }
+.overzicht__rij dd { margin: 0; min-width: 0; overflow-wrap: break-word; }
+.overzicht__wijzig { justify-self: start; font-size: var(--fs-klein); line-height: var(--lh-klein); }
+.overzicht__rij dd.overzicht__bewerk {
+  grid-column: 1 / -1; margin: 8px 0 0; padding: var(--ruimte-l); background: var(--vlak);
+}
+.overzicht__bewerk > :last-child { margin-bottom: 0; }
+.overzicht__bewerk .keuze { max-width: 100%; }
+.overzicht__bewerk a:not(.knop) { color: var(--link-alt); }
+@media (min-width: 40rem) {
+  .overzicht__rij { grid-template-columns: 14rem minmax(0, 1fr) auto; align-items: baseline; }
+}
+
+/* ============ Kerncijfers en verdeelbalk ============ */
+.cijfers { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--ruimte-l); margin: 0 0 var(--ruimte-l); }
+.cijfer { padding: var(--ruimte-l); background: var(--vlak); border: 0; }
+.cijfer__getal { display: block; color: var(--koppen); font-weight: 600; font-size: var(--fs-kop); line-height: var(--lh-kop); }
+.cijfer__label { display: block; margin-top: var(--ruimte-xs); color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
+
+.balk { display: flex; width: 100%; min-height: var(--ruimte-xxl); margin: 0 0 var(--ruimte-s); background: var(--vlak); border: 0; }
+.balk__deel { flex: 1 1 0; min-width: 8px; background: var(--grijs-400); border-right: 2px solid var(--wit); }
+.balk__deel:last-child { border-right: 0; }
+.balk__deel--seal4 { background: var(--seal4); }
+.balk__deel--seal3 { background: var(--seal3); }
+.balk__deel--seal2 { background: var(--seal2); }
+.balk__deel--seal1 { background: var(--seal1); }
+.balk__deel--seal0 { background: repeating-linear-gradient(45deg, var(--wit) 0 4px, var(--grijs-300) 4px 8px); }
+.balk__deel--uitzoeken { background: repeating-linear-gradient(45deg, var(--uitzoeken-accent) 0 6px, var(--wit) 6px 12px); }
+ul.legenda, .legenda {
+  display: flex; flex-wrap: wrap; gap: var(--ruimte-xs) var(--ruimte-l); margin: 0 0 var(--ruimte-l); padding: 0; list-style: none;
+  font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift);
+}
+.legenda li { display: flex; align-items: center; gap: 8px; margin: 0; }
+
+/* ============ Uitklapper (accordeon van rijksoverheid.nl) ============
+   De kleur hangt aan eigen variabelen, zodat een uitklapper op een grijs of gekleurd vlak de donkerdere linkkleur krijgt. */
+details.uitklap {
+  --uitklap-kleur: var(--link); --uitklap-hover: var(--link-hover); --uitklap-hover-vlak: var(--grijs-100);
+  margin: 0; background: transparent;
+  border: 0; border-top: 1px solid var(--uitklap-kleur); border-left: 8px solid transparent;
+}
+details.uitklap[open] { border-left-color: var(--uitklap-kleur); }
+details.uitklap:not(:has(+ details.uitklap)) { border-bottom: 1px solid var(--uitklap-kleur); margin-bottom: var(--ruimte-l); }
+/* Geen grid: een summary kan naast tekst ook een label bevatten (ons-systeem.js); dat moet op één regel kunnen doorlopen.
+   Het pijltje staat absoluut in de ruimte links (12px vulling + 12px pijl + 20px tussenruimte = 44px). */
+details.uitklap > summary {
+  position: relative; display: block;
+  padding: 16px 16px 16px 44px; list-style: none; cursor: pointer;
+  color: var(--uitklap-kleur); font-weight: 600; font-size: var(--fs-tekst); line-height: var(--lh-label);
+  overflow-wrap: break-word;
+}
+details.uitklap > summary::-webkit-details-marker { display: none; }
+details.uitklap > summary::marker { content: ""; }
+details.uitklap > summary::before {
+  content: ""; position: absolute; left: 12px; top: 16px; width: 12px; height: 1lh; background: currentColor;
+  -webkit-mask: var(--icoon-pijl-omlaag) center / 12px no-repeat; mask: var(--icoon-pijl-omlaag) center / 12px no-repeat;
+}
+details.uitklap[open] > summary::before { transform: scaleY(-1); }
+details.uitklap > summary:hover { background: var(--uitklap-hover-vlak); color: var(--uitklap-hover); }
+details.uitklap > summary:focus-visible { outline: var(--focus); outline-offset: -2px; }
+details.uitklap > :not(summary) { margin-left: 44px; margin-right: 16px; }
+details.uitklap > summary + * { margin-top: 8px; }
+details.uitklap > :last-child:not(summary) { margin-bottom: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  details.uitklap > summary::before { transition: transform .2s; }
+}
+@media (max-width: 767px) {
+  details.uitklap { border-left-width: 6px; }
+  details.uitklap > summary { padding-left: 40px; }
+  details.uitklap > summary::before { left: 10px; }
+  details.uitklap > :not(summary) { margin-left: 12px; margin-right: 12px; }
+  /* Een lijst houdt ruimte voor de opsommingstekens, anders vallen die over de blauwe linkerrand. */
+  details.uitklap > :is(ul, ol) { margin-left: 32px; }
+}
+/* Op een grijs of gekleurd vlak: donkerdere linkkleur en een donkerder vlak onder de muis. */
+.kaart details.uitklap, .profiel details.uitklap, .melding details.uitklap, .overzicht__bewerk details.uitklap {
+  --uitklap-kleur: var(--link-alt); --uitklap-hover: var(--link-alt-hover); --uitklap-hover-vlak: var(--grijs-200);
+}
+/* In een melding of het profielblok: geen lijnen om de uitklapper (geen kader in een kader), alleen het pijltje en de titel. */
+/* De dubbele klasse maakt de regel sterker dan de onderlijn van de laatste uitklapper hierboven. */
+.profiel details.uitklap.uitklap, .melding details.uitklap.uitklap { border: 0; }
+.profiel details.uitklap > summary, .melding details.uitklap > summary { padding: 8px 8px 8px 28px; }
+.profiel details.uitklap > summary::before, .melding details.uitklap > summary::before { left: 4px; top: 8px; }
+.profiel details.uitklap > :not(summary), .melding details.uitklap > :not(summary) { margin-left: 28px; margin-right: 0; }
+/* Een uitklapper als laatste in een kaart of melding: geen extra witruimte eronder. */
+.kaart__inhoud > details.uitklap:last-child, .melding > details.uitklap:last-child, .profiel > details.uitklap:last-child { margin-bottom: 0; }
+
+/* ============ Eisenlijst (resultaatscherm) ============ */
+.eisen__lijst { list-style: none; margin: 0; padding: 0; overflow-anchor: none; }
+ul.eisen__lijst { margin-left: 0; }
+.eis { margin: 0; padding: var(--ruimte-l) 0; border-bottom: 1px solid var(--lijn); overflow-wrap: break-word; }
+.eis:last-child { border-bottom: 0; }
+.eisen__lijst > li:not(:last-child) { margin-bottom: 0; }
+.eis__kop {
+  margin: 0 0 var(--ruimte-s); color: var(--koppen); font-weight: 600;
+  font-size: var(--fs-tekst); line-height: var(--lh-label);
+}
+.eis__kop .label { margin-left: 4px; }
+.eis p { margin: 0 0 var(--ruimte-s); }
+.eis > :last-child { margin-bottom: 0; }
+.eis__label { margin: var(--ruimte-m) 0 var(--ruimte-xs); color: var(--tekst-zacht); font-weight: 600; font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
+.eis p.eis__label { margin: var(--ruimte-m) 0 var(--ruimte-xs); }
+.eis__bron, .eis p.eis__bron { color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
+.eis__bron small { font-size: inherit; }
+.eis--vervallen .eis__kop { color: var(--grijs-500); text-decoration: line-through; }
+.eis--voorstel .eis__kop { font-size: var(--fs-tekst); }
+.eis--bewerk { padding: var(--ruimte-l); background: var(--vlak); border-left: 4px solid var(--knop); }
+.eis--bewerk:last-child { border-bottom: 0; }
+.eis textarea { width: 100%; box-sizing: border-box; }
+.eis textarea.eis__onderbouwing { min-height: 4rem; }
+.eis__fout, .eis p.eis__fout {
+  margin: 4px 0 0; padding: 6px 10px; background: var(--tint-fout); color: var(--tekst);
+  font-weight: 600; font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift);
+}
+.eis__reden { margin-top: var(--ruimte-m); }
+.eis__reden-voorstel { margin: var(--ruimte-s) 0; }
+.eis__vervalt, .eis__afvink { display: inline-flex; align-items: center; gap: 8px; }
+.eis__wet, .eis__ondergrens, .eis p.eis__wet { margin: 4px 0 0; font-weight: 600; }
+.eis__wettelijk, .eis p.eis__wettelijk { margin: 4px 0 var(--ruimte-s); }
+.eis__aftekening, .eis p.eis__aftekening { margin: 4px 0 var(--ruimte-s); color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
+.eis__groep { margin: 0; padding: var(--ruimte-l) 0 0; list-style: none; }
+.eis__groep p { margin: 0; color: var(--tekst-zacht); }
+.eis__groepkop { margin: 0 0 var(--ruimte-xs); color: var(--koppen); font-weight: 600; font-size: var(--fs-subkop); line-height: var(--lh-subkop); }
+
+/* Weggevallen eisen en SVB-maatregelen */
+/* :where() houdt de specificiteit laag: in een uitklapper wint de inspringing van de uitklapper. */
+:where(ul.lijst.weggevallen__lijst) { list-style: none; margin-left: 0; }
+.weggevallen__lijst > li, .weggevallen__lijst > li:not(:last-child) { margin: 0; padding: var(--ruimte-s) 0; border-bottom: 1px solid var(--lijn); }
+.weggevallen__lijst > li:last-child { border-bottom: 0; }
+.weggevallen__lijst p { margin: 4px 0; }
+.svbmaatregelen li { margin-bottom: var(--ruimte-xs); }
+
+/* ============ Downloads en bronnen: linklijst met een pijltje ervoor ============ */
+.downloads, .bronnen__lijst { list-style: none; margin: var(--ruimte-s) 0 var(--ruimte-m); padding: 0; }
+ul.downloads, ol.bronnen__lijst { margin-left: 0; }
+.downloads > li, .bronnen__lijst > li {
+  display: grid; grid-template-columns: .75em minmax(0, 1fr); column-gap: .4em; align-items: start;
+  margin: 0; padding: 4px 0; overflow-wrap: break-word;
+}
+.downloads > li::before, .bronnen__lijst > li::before {
+  content: ""; grid-column: 1; grid-row: 1; height: 1lh; background: var(--link);
+  -webkit-mask: var(--icoon-pijl-rechts) center / 68% no-repeat; mask: var(--icoon-pijl-rechts) center / 68% no-repeat;
+}
+.downloads > li > *, .bronnen__lijst > li > * { grid-column: 2; justify-self: start; }
+.downloads .knop { text-align: left; }
+.downloads__doel { color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
+.bronnen { margin-top: var(--ruimte-xxl); }
+.bronnen:focus { outline: none; }
+.bronlink { overflow-wrap: break-word; }
+
+/* Document aftekenen, aanbevelingen, splitsadvies */
+.documentaftekenen { margin: 0 0 var(--ruimte-l); padding: var(--ruimte-l); background: var(--vlak); }
+.documentaftekenen > :last-child { margin-bottom: 0; }
+.documentaftekenen__regel, .documentaftekenen p.documentaftekenen__regel { margin: var(--ruimte-s) 0 0; color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
+.documentaftekenen__regel:empty { display: none; }
+.aanbevelingen { margin-top: var(--ruimte-s); }
+.aanbevelingen__kop { margin: var(--ruimte-m) 0 var(--ruimte-xs); color: var(--koppen); font-weight: 600; font-size: var(--fs-tekst); line-height: var(--lh-label); }
+#splitsadvies { margin-bottom: var(--ruimte-xl); }
+
+/* ============ Documentvoorvertoning (contract) ============ */
+.document {
+  position: relative; margin: 0 0 var(--ruimte-l); padding: var(--ruimte-xl);
+  background: var(--wit); border: 1px solid var(--grijs-300); box-shadow: none; color: var(--tekst);
+  font-family: var(--lettertype-schreef); font-size: 16px; line-height: 1.55; overflow-wrap: break-word; overflow-x: auto;
+}
+.document h1, .document h2, .document h3, .document h4 {
+  font-family: var(--lettertype); color: var(--koppen); font-weight: 600; line-height: 1.3; overflow-wrap: break-word;
+}
+.document h1 { margin: var(--ruimte-m) 0; font-size: 24px; } /* vaste documentschaal, los van de schermmaten */
+.document h2 { margin: 28px 0 8px; font-size: 20px; }
+.document h3 { margin: 20px 0 8px; font-size: 18px; }
+.document h4 { margin: 16px 0 4px; font-size: 16px; }
+.document > :first-child { margin-top: 0; }
+.document p { margin: 0 0 12px; }
+.document ul, .document ol { margin-bottom: 12px; }
+.document table { width: 100%; margin: 0 0 16px; border-collapse: collapse; font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); background: transparent; }
+.document th, .document td { overflow-wrap: anywhere; padding: 6px 8px; border: 1px solid var(--grijs-300); text-align: left; vertical-align: top; }
+.document th { background: var(--grijs-100); font-family: var(--lettertype); font-weight: 600; }
+.document .toelichting-inkoper, .document blockquote, .toelichting-inkoper {
+  margin: 12px 0; padding: 12px 16px; background: var(--vlak); border-left: 4px solid var(--hemelblauw); color: var(--tekst);
+  font-family: var(--lettertype); font-style: normal; font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift);
+}
+.document blockquote::before { content: none; }
+.document .toelichting-inkoper > :last-child, .document blockquote > :last-child { margin-bottom: 0; }
+.document a { color: var(--link-alt); }
+.conceptstempel, .document .conceptstempel {
+  display: inline-block; margin: 0 0 16px; padding: 4px 12px; border: 3px solid var(--rood); background: var(--wit); color: var(--rood);
+  font-family: var(--lettertype); font-weight: 600; font-size: 18px; line-height: 1.3; letter-spacing: .15em; text-transform: uppercase;
+  transform: none;
+}
+@media (min-width: 40rem) {
+  .document { padding: 48px 56px; }
+}
+
+/* ============ Voorbeeldcasussen (navigatieblok van rijksoverheid.nl) ============ */
+.casussen { margin-top: var(--ruimte-xxl); }
+ul.casussen__lijst, .casussen__lijst {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--ruimte-l);
+  margin: var(--ruimte-m) 0 0; padding: 0; list-style: none;
+}
+/* Eén grijs vlak per voorbeeld: de titel (de knop) met de korte beschrijving eronder in hetzelfde vlak. */
+.casussen__lijst > li.casussen__item { display: flex; flex-direction: column; gap: 0; min-width: 0; margin: 0; background: var(--vlak); }
+.casussen__lijst > li.casussen__item:hover { background: var(--grijs-200); }
+/* De knop wordt een rustig grijs vlak: specifieker dan de knopbasis, zodat de rand en de witte achtergrond wegvallen. */
+.casussen__knop.knop.knop--secundair, .casussen__knop.knop {
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px;
+  width: 100%; height: auto; min-height: 0; padding: var(--ruimte-l) var(--ruimte-l) var(--ruimte-xs); margin: 0;
+  background: transparent; border: 0; border-radius: 0; box-shadow: none; text-align: left; white-space: normal;
+  color: var(--link-alt); font-weight: 600; font-size: var(--fs-tekst); line-height: var(--lh-label); text-decoration: none;
+}
+.casussen__knop.knop.knop--secundair:hover, .casussen__knop.knop:hover,
+.casussen__knop.knop.knop--secundair:active, .casussen__knop.knop:active {
+  background: transparent; border: 0; color: var(--link-alt-hover);
+}
+.casussen__titel { flex: 1 1 10rem; min-width: 0; overflow-wrap: break-word; word-break: normal; }
+.casussen__knop.knop:hover .casussen__titel { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+/* Het label "Voorbeeld" staat niet meer op elke kaart: de kop "Probeer een voorbeeld" zegt het al.
+   Voor schermlezers blijft het woord in de naam van de knop staan. */
+.casussen__knop .casussen__label {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%);
+}
+.casussen__label {
+  display: inline-block; flex: none; padding: 2px 8px; border: 1px solid var(--uitzoeken-accent); border-radius: 0;
+  background: var(--uitzoeken-bg); color: #5c4506; white-space: nowrap; word-break: keep-all; overflow-wrap: normal;
+  font-weight: 600; font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); text-decoration: none;
+}
+.casussen__kort, .toelichting.casussen__kort { display: block; flex: 1 1 auto; margin: 0; padding: 0 var(--ruimte-l) var(--ruimte-l); color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
+
+/* Profiel (zoals een infomelding) */
+.profiel {
+  margin: 0 0 var(--ruimte-l); padding: 20px 24px 20px 20px;
+  background: var(--tint-info); border: 0; border-left: 4px solid var(--hemelblauw); overflow-wrap: break-word;
+}
+.profiel > :last-child { margin-bottom: 0; }
+.profiel__regel, .profiel p.profiel__regel { margin: 0 0 var(--ruimte-s); color: var(--tekst); font-weight: 600; }
+.profiel__voorbeeld, .profiel p.profiel__voorbeeld { margin: 0 0 var(--ruimte-xs); }
+.profiel__voorbeeld .casussen__label { margin-right: 4px; }
+
+/* ============ Afdrukken ============ */
+.print-only { display: none; }
+@media print {
+  .print-only { display: block; }
+  .print-verberg { display: none !important; }
+  .document { border: 0; box-shadow: none; padding: 0; font-size: 11pt; }
+  .kaart, .melding, .cijfer, .profiel, .eis { break-inside: avoid; }
+  .label, .balk__deel, .kaart, .melding, .profiel, .casussen__label, .conceptstempel { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  details.uitklap { border-left-color: transparent; }
+  details.uitklap > summary { padding: 8px 0; }
+  details.uitklap > summary::before { display: none; }
+  details.uitklap:not([open]) > :not(summary) { display: block; }
+  .tabelwrap { overflow: visible; }
+}
+/* Apart gehouden: een onbekend pseudo-element zou anders de regels hierboven ongeldig maken. */
+@media print {
+  details.uitklap:not([open])::details-content { content-visibility: visible; display: contents; }
+}
+
+/* ============ Hoog contrast (Windows) ============ */
+@media (forced-colors: active) {
+  .label, .balk__deel, .casussen__label { border: 2px solid CanvasText; }
+  details.uitklap > summary::before { forced-color-adjust: none; background: LinkText; }
+  .downloads > li::before, .bronnen__lijst > li::before { forced-color-adjust: none; background: LinkText; }
+}

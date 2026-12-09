@@ -15,9 +15,16 @@ Open `dist/index.html` in een browser (één bestand, werkt zonder internet), of
 
 ## Bouwen en testen
 ```
-python3 bouw.py                 # maakt dist/index.html
+python3 bouw.py                 # maakt dist/index.html (stylesheets, scripts en lettertype ingesloten)
 for t in indeling lezer eisen v5 consensus combinaties v9 demo herkenning sjabloon v12; do node tests/test_$t.js; done
+cd ../systeem && npm run doorklik:site   # klikt de site door in Chrome headless, op 390 en 1280 px
 ```
+
+## Vormgeving
+De site volgt de vormgeving van rijksoverheid.nl: witte kop met het merk in het midden, een blauwe balk met kruimelpad en paginatitel, tekst in een kolom van 768 px en een blauwe voet. Kleuren, lettergroottes, regelhoogtes en witruimte zijn op 9 december 2026 gemeten op een nieuwsbericht van rijksoverheid.nl en staan als waarden bovenaan `stijl.css`.
+- `stijl.css`: ontwerpwaarden, basis en de paginaschil. `stijl-formulier.css`: knoppen en formulieren. `stijl-inhoud.css`: meldingen, tabellen, kaarten, eisen. `stijl-paneel.css`: het paneel Ons systeem, onboarding en archief. Gebruik in nieuwe regels alleen de waarden uit `stijl.css`.
+- Lettertype: Source Sans 3 (`lettertypen/`, SIL Open Font License, zie `lettertypen/OFL.txt`). Het lettertype RijksSans en het Rijkslogo zijn van de Rijksoverheid en staan niet in deze site. Source Sans 3 wijkt in breedte en letterhoogte 1 tot 3% af van RijksSans.
+- De gele regel bovenaan ("Geen officiële website van de overheid") blijft op elk scherm staan, juist omdat de pagina op een overheidssite lijkt.
 
 ## Status
 Concept. De juridische teksten, de indeling van gegevenssoorten, de combinatieregels en de drempelwaarden zijn afgeleid en niet door een jurist getoetst. Geheugen, archief, leren en onboarding werken per browser (localStorage).

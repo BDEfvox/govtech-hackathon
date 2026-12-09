@@ -5,24 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contractsjablonen op maat</title>
 <link rel="stylesheet" href="stijl.css">
-<link rel="stylesheet" href="stijl-extra.css">
-<style>
-/* Alleen de skiplink: zichtbaar bij focus. Verder alles in stijl.css. */
-.skiplink{position:absolute;left:0;top:-4rem;z-index:100;background:#fff;color:#154273;padding:.5rem 1rem;border:2px solid #154273}
-.skiplink:focus{top:0;outline:3px solid #ffb612}
-</style>
+<link rel="stylesheet" href="stijl-formulier.css">
+<link rel="stylesheet" href="stijl-inhoud.css">
+<link rel="stylesheet" href="stijl-paneel.css">
 </head>
 <body>
-<div class="pagina">
-  <a class="skiplink" href="#inhoud">Ga naar de inhoud</a>
+<div class="pagina" id="bovenkant">
+  <a class="skiplink" href="#inhoud">Ga direct naar inhoud</a>
 
-  <header class="kopbalk">
-    <p class="kopbalk__merk">Contractsjablonen op maat</p>
-    <p class="kopbalk__sub">Van gegevens naar een passend contract</p>
-    <p class="kopbalk__nav"><a href="#stap=onboarding" id="onboarding-link" class="onboarding-link">Onboarding</a></p>
+  <div class="proefbanner" role="note"><p>Proefversie voor de OneGov AI Hackathon. Geen officiële website van de overheid. De uitkomst is geen juridisch advies.</p></div>
+
+  <header>
+    <div class="sitekop">
+      <div class="sitekop__binnen">
+        <a class="sitekop__merk" href="#stap=start" id="merk-link">
+          <span class="sitekop__beeld" aria-hidden="true"></span>
+          <span class="sitekop__tekst">
+            <span class="sitekop__naam">Contractsjablonen op maat</span>
+            <span class="sitekop__sub">Van gegevens naar een passend contract</span>
+          </span>
+        </a>
+      </div>
+    </div>
+    <div class="navbalk">
+      <div class="navbalk__binnen">
+        <nav class="kruimels" id="voortgang" aria-label="Voortgang" hidden></nav>
+        <p class="navbalk__extra"><a href="#stap=onboarding" id="onboarding-link" class="onboarding-link">Onboarding</a></p>
+        <h1 class="titel" id="titel" tabindex="-1">Contractsjablonen op maat</h1>
+      </div>
+    </div>
   </header>
-
-  <div class="proefbanner" role="note">Proefversie voor de OneGov AI Hackathon. Geen officiële website van de overheid. De uitkomst is geen juridisch advies.</div>
 
   <main class="inhoud" id="inhoud" tabindex="-1">
     <noscript>
@@ -31,18 +43,40 @@
         <p>Dit hulpmiddel werkt alleen met JavaScript. Zet JavaScript aan in uw browser en laad de pagina opnieuw. Uw gegevens blijven op uw computer.</p>
       </div>
     </noscript>
-    <div id="voortgang"></div>
+    <div id="stapinfo"></div>
     <div id="bevestiging"></div>
-    <h1 class="titel" id="titel" tabindex="-1">Contractsjablonen op maat</h1>
     <div id="fouten"></div>
     <form id="scherm" novalidate></form>
     <div class="knoppenrij" id="knoppen"></div>
   </main>
 
-  <footer class="voettekst">
-    <p>Uw bestand blijft op uw computer. Wij lezen alleen de kolomkoppen.</p>
-    <p id="regelstatus"></p>
-    <p><a href="#opnieuw" id="opnieuw-link">Opnieuw beginnen</a> &middot; <a href="#stap=archief" id="archief-link">Archief</a></p>
+  <footer class="sitevoet">
+    <div class="sitevoet__vlak">
+      <div class="sitevoet__info">
+        <p class="sitevoet__leus">Van gegevens naar een passend contract</p>
+        <p>Uw bestand blijft op uw computer. Wij lezen alleen de kolomkoppen.</p>
+        <p id="regelstatus"></p>
+      </div>
+      <div class="sitevoet__links">
+        <nav class="sitevoet__lijst" aria-labelledby="voet-hulpmiddel">
+          <h2 class="sitevoet__kop" id="voet-hulpmiddel">Hulpmiddel</h2>
+          <ul>
+            <li><a href="#opnieuw" id="opnieuw-link">Opnieuw beginnen</a></li>
+            <li><a href="#stap=archief" id="archief-link">Archief</a></li>
+            <li><a href="#stap=onboarding" class="onboarding-link">Onboarding</a></li>
+          </ul>
+        </nav>
+        <div class="sitevoet__lijst sitevoet__lijst--feiten">
+          <h2 class="sitevoet__kop">Over deze proefversie</h2>
+          <ul>
+            <li>Gemaakt voor de OneGov AI Hackathon</li>
+            <li>Geen officiële website van de overheid</li>
+            <li>De uitkomst is geen juridisch advies</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="naarboven"><a href="#bovenkant" class="knop naarboven__knop" id="naar-boven">Terug naar boven</a></div>
   </footer>
 </div>
 
