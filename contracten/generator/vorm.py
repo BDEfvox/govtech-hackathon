@@ -12,10 +12,13 @@ PVE = {'beveiliging-0', 'beveiliging-1', 'versleuteling-1', 'versleuteling-2', '
        'sanctiebestendigheid', 'exit-portabiliteit', 'exitplan-1', 'exitplan-3', 'dpf-onafhankelijk', 'mvi-duurzaamheid', 'wagen-zero-emissie'}
 GUNNING = {'gunning-soevereiniteit', 'groeipad-seal', 'combinatievorming', 'social-return', 'mvi-duurzaamheid'}
 GESCHIKTHEID = {'bewijs-actueel', 'beveiliging-vog', 'rijk-vir-bi', 'inhuur-onafhankelijk', 'accountant-controle', 'personeel'}
+PVE |= {'telemetrie', 'logboek', 'ict-telemetrie-uitgaand', 'ict-geen-uitschakeling', 'ict-noodtoegang-support', 'ict-toegangslogging', 'ict-sleutels-hsm', 'ict-modelhosting-eu', 'ict-step-in', 'ict-technische-zelfstandigheid', 'ict-geen-achterdeur'}
+KAN_BEPERKEN_NIEUW = {'ict-modelhosting-eu', 'ict-technische-zelfstandigheid'}
 PVE -= GUNNING
 KAN_BEPERKEN = {'locatie-4', 'jurisdictie-2', 'jurisdictie-3', 'zeggenschap', 'keten-3', 'keten-4', 'personeel', 'audit-4', 'exitplan-3',
                 'europese-jurisdictie-uitsluiting', 'sanctiebestendigheid', 'ketenafhankelijkheid-laag', 'dpf-onafhankelijk', 'buitenlandse-bevelen',
                 'rijk-vir-bi', 'rijk-wiv', 'diplomatiek-onschendbaar', 'ict-escrow', 'bewijs-actueel', 'beveiliging-vog'}
+KAN_BEPERKEN |= KAN_BEPERKEN_NIEUW
 # alleen voor geschiktheidseisen met letop kan-markt-beperken op SEAL-3/4: waarom de knock-out toch proportioneel is
 MOTIVERING_KNOCKOUT = {
     'rijk-vir-bi': 'Alleen leveranciers met een screening op Rijksniveau mogen gerubriceerde gegevens verwerken; zonder die screening is de opdracht wettelijk niet uitvoerbaar (VIR-BI).',
@@ -24,6 +27,29 @@ MOTIVERING_KNOCKOUT = {
     'beveiliging-vog': 'Een VOG voor personeel met toegang is een gangbare, goedkope en wettelijk geregelde toets; zonder VOG ontbreekt zicht op de betrouwbaarheid van wie bij de gegevens kan.',
 }
 VERBAND = {
+ 'begrippen': 'Dekt het risico dat een eis wordt omzeild via een smalle lezing van Leverancier, Gegevens, Toegang of Zeggenschap.',
+ 'antiomzeiling': 'Dekt het risico dat een constructie letterlijk aan een eis voldoet en het doel van de eis toch ontwijkt.',
+ 'sancties': 'Dekt het risico dat een overtreding zonder gevolg blijft en de eisen daardoor niet afdwingbaar zijn.',
+ 'overdracht': 'Dekt het risico dat het contract of de zeggenschap over de leverancier na gunning in andere handen komt.',
+ 'telemetrie': 'Dekt het risico dat gegevens over het gebruik ongemerkt naar de leverancier of naar buiten de EU stromen.',
+ 'conflict-van-recht': 'Dekt het risico dat buitenlands recht de leverancier dwingt tot afgifte of staken, tegen het contract in.',
+ 'meldplichten': 'Dekt het risico dat de opdrachtgever een bevel, incident of wijziging van zeggenschap te laat of niet hoort.',
+ 'kettingbeding': 'Dekt het risico dat een onderaannemer of groepsmaatschappij niet aan dezelfde eisen gebonden is.',
+ 'bewijs': 'Dekt het risico dat een eis alleen op een eigen verklaring van de leverancier rust en niet te controleren is.',
+ 'logboek': 'Dekt het risico dat toegang tot gegevens of systemen achteraf niet is vast te stellen.',
+ 'toegang': 'Dekt het risico dat iemand anders dan de opdrachtgever bij de gegevens of de sleutels kan.',
+ 'opschortingsmiddel': 'Dekt het risico dat de leverancier de dienst als drukmiddel stillegt of beperkt.',
+ 'ict-telemetrie-uitgaand': 'Dekt het risico dat software ongemerkt gegevens naar de leverancier of derden stuurt.',
+ 'ict-geen-uitschakeling': 'Dekt het risico dat de leverancier de dienst op afstand kan uitschakelen of beperken.',
+ 'ict-noodtoegang-support': 'Dekt het risico dat supportmedewerkers of noodprocedures een verborgen toegang tot gegevens geven.',
+ 'ict-toegangslogging': 'Dekt het risico dat toegang door de leverancier niet zichtbaar is voor de opdrachtgever.',
+ 'ict-sleutels-hsm': 'Dekt het risico dat de leverancier naast de opdrachtgever een sleutel, kopie of noodsleutel houdt.',
+ 'ict-modelhosting-eu': 'Dekt het risico dat gegevens via een AI-model buiten de EU worden verwerkt of voor training worden gebruikt.',
+ 'ict-step-in': 'Dekt het risico dat de opdrachtgever de dienst niet kan overnemen als de leverancier wegvalt of weigert.',
+ 'ict-product-einde-ondersteuning': 'Dekt het risico dat een product zonder updates en ondersteuning komt te zitten terwijl het nog in gebruik is.',
+ 'ict-technische-zelfstandigheid': 'Dekt het risico dat de dienst niet kan draaien zonder een partij van buiten de EU.',
+ 'ict-geen-achterdeur': 'Dekt het risico van een verborgen toegang of zwakke plek die de leverancier of een overheid kan gebruiken.',
+
  'voorwerp': 'Dekt het risico dat onduidelijk is wat er geleverd wordt en voor welke gegevens strengere eisen gelden.',
  'rangorde': 'Dekt het risico van tegenstrijdige documenten, waardoor algemene voorwaarden van de leverancier de eisen terzijde schuiven.',
  'duur': 'Dekt het risico van een onbepaalde looptijd of stilzwijgende verlenging zonder hernieuwde keuze.',

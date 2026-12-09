@@ -1,0 +1,225 @@
+{
+ "proces": "Dienstverlening via gemeentelijke applicaties (hostinglaag)",
+ "organisatie": "Gemeente Amsterdam (voorbeeld)",
+ "bron_score": "Voorbeeldinvoer van het team, niet gemeten.",
+ "proces_seal": 3,
+ "leidend": [
+  "Hosting en technisch applicatiebeheer (HenT)"
+ ],
+ "domeinen": [
+  {
+   "id": "strategie",
+   "naam": "Strategie en bedrijfsvoering",
+   "score": 4,
+   "maximum": 5,
+   "fractie": 0.8,
+   "klasse": "hoog",
+   "verwacht": "hoog",
+   "gat": false,
+   "reden": "Het proces leunt op SEAL-3 (Hosting en technisch applicatiebeheer (HenT)); daarbij past minstens \"hoog\" (aanname), gemeten is \"hoog\"."
+  },
+  {
+   "id": "technologie",
+   "naam": "Technologie",
+   "score": 3,
+   "maximum": 5,
+   "fractie": 0.6,
+   "klasse": "midden",
+   "verwacht": "hoog",
+   "gat": true,
+   "reden": "Het proces leunt op SEAL-3 (Hosting en technisch applicatiebeheer (HenT)); daarbij past minstens \"hoog\" (aanname), gemeten is \"midden\"."
+  },
+  {
+   "id": "leveranciers",
+   "naam": "Leveranciersmanagement",
+   "score": 2,
+   "maximum": 5,
+   "fractie": 0.4,
+   "klasse": "midden",
+   "verwacht": "hoog",
+   "gat": true,
+   "reden": "Het proces leunt op SEAL-3 (Hosting en technisch applicatiebeheer (HenT)); daarbij past minstens \"hoog\" (aanname), gemeten is \"midden\"."
+  }
+ ],
+ "systemen": [
+  {
+   "naam": "Hosting en technisch applicatiebeheer (HenT)",
+   "rol": "onmisbaar",
+   "seal": 3,
+   "niveau_herkomst": "Aanname: 126 applicaties, waaronder bijzondere persoonsgegevens en processen van de IBD-lijst. Per applicatie kan het profiel afwijken; voor de hostinglaag geldt het hoogste. De DACC-matrix kan anders uitvallen.",
+   "aantal_eisen": 50,
+   "aantal_afvallers": 69,
+   "aandachtspunten": [
+    {
+     "domein": "technologie",
+     "naam": "Technologie",
+     "advies": "Toets bij de oplevering of een proefexport echt in te lezen is bij een ander pakket of in eigen beheer.",
+     "actief_beheren": [
+      {
+       "id": "exit-portabiliteit",
+       "titel": "Exit en portabiliteit met open standaarden"
+      },
+      {
+       "id": "ict-exit-data-act",
+       "titel": "Overstappen naar een andere aanbieder"
+      },
+      {
+       "id": "dataoverdracht",
+       "titel": "Overdracht van gegevens"
+      },
+      {
+       "id": "locatie-2",
+       "titel": "Plaats van verwerking"
+      },
+      {
+       "id": "versleuteling-3",
+       "titel": "Versleuteling en sleutelbeheer"
+      }
+     ],
+     "overweeg_met_onderbouwing": []
+    },
+    {
+     "domein": "leveranciers",
+     "naam": "Leveranciersmanagement",
+     "advies": "Wijs een contractmanager aan die de meldingen over subverwerkers, zeggenschap en bewijs echt leest en opvolgt.",
+     "actief_beheren": [
+      {
+       "id": "subverwerkers-2",
+       "titel": "Subverwerkers en onderaannemers"
+      },
+      {
+       "id": "bijlage-d",
+       "titel": "Bijlage D: Subverwerkers en locaties"
+      },
+      {
+       "id": "keten-3",
+       "titel": "Inzicht in de keten"
+      },
+      {
+       "id": "ketenafhankelijkheid-laag",
+       "titel": "Afhankelijkheden per laag en niet-EU-aandeel"
+      },
+      {
+       "id": "zeggenschap",
+       "titel": "Wijziging van zeggenschap"
+      },
+      {
+       "id": "jurisdictie-3",
+       "titel": "Zeggenschap en rechtsmacht"
+      },
+      {
+       "id": "buitenlandse-bevelen",
+       "titel": "Buitenlandse bevelen en de CLOUD Act"
+      },
+      {
+       "id": "sanctiebestendigheid",
+       "titel": "Bestendigheid tegen sancties en blokkades"
+      },
+      {
+       "id": "audit-2",
+       "titel": "Controle en audits"
+      },
+      {
+       "id": "bewijs-actueel",
+       "titel": "Actueel bewijs en jaarlijkse herijking"
+      },
+      {
+       "id": "combinatievorming",
+       "titel": "Combinaties en onderaanneming toestaan"
+      }
+     ],
+     "overweeg_met_onderbouwing": []
+    }
+   ]
+  },
+  {
+   "naam": "Voorbeeld van een ondersteunend SaaS-pakket",
+   "rol": "ondersteunend",
+   "seal": 2,
+   "niveau_herkomst": "Aanname: BAG-gegevens zijn grotendeels openbaar, maar het is een wettelijke basisregistratie met gebruikersaccounts (persoonsgegevens). SEAL-2 is ook het minimum dat de Europese Commissie zelf hanteert. De DACC-matrix kan anders uitvallen.",
+   "aantal_eisen": 46,
+   "aantal_afvallers": 73,
+   "aandachtspunten": [
+    {
+     "domein": "technologie",
+     "naam": "Technologie",
+     "advies": "Toets bij de oplevering of een proefexport echt in te lezen is bij een ander pakket of in eigen beheer.",
+     "actief_beheren": [
+      {
+       "id": "exit-portabiliteit",
+       "titel": "Exit en portabiliteit met open standaarden"
+      },
+      {
+       "id": "ict-exit-data-act",
+       "titel": "Overstappen naar een andere aanbieder"
+      },
+      {
+       "id": "ict-open-standaarden",
+       "titel": "Open standaarden"
+      },
+      {
+       "id": "dataoverdracht",
+       "titel": "Overdracht van gegevens"
+      },
+      {
+       "id": "locatie-2",
+       "titel": "Plaats van verwerking"
+      },
+      {
+       "id": "versleuteling-2",
+       "titel": "Versleuteling en sleutelbeheer"
+      }
+     ],
+     "overweeg_met_onderbouwing": []
+    },
+    {
+     "domein": "leveranciers",
+     "naam": "Leveranciersmanagement",
+     "advies": "Wijs een contractmanager aan die de meldingen over subverwerkers, zeggenschap en bewijs echt leest en opvolgt.",
+     "actief_beheren": [
+      {
+       "id": "subverwerkers-2",
+       "titel": "Subverwerkers en onderaannemers"
+      },
+      {
+       "id": "ict-subverwerkers",
+       "titel": "Subverwerkers en wijzigingen"
+      },
+      {
+       "id": "bijlage-d",
+       "titel": "Bijlage D: Subverwerkers en locaties"
+      },
+      {
+       "id": "jurisdictie-2",
+       "titel": "Blootstelling aan niet-EU-recht"
+      },
+      {
+       "id": "buitenlandse-bevelen",
+       "titel": "Buitenlandse bevelen en de CLOUD Act"
+      },
+      {
+       "id": "sanctiebestendigheid",
+       "titel": "Bestendigheid tegen sancties en blokkades"
+      },
+      {
+       "id": "audit-2",
+       "titel": "Controle en audits"
+      },
+      {
+       "id": "combinatievorming",
+       "titel": "Combinaties en onderaanneming toestaan"
+      }
+     ],
+     "overweeg_met_onderbouwing": [
+      {
+       "id": "bewijs-actueel",
+       "titel": "Actueel bewijs en jaarlijkse herijking",
+       "regel": "R-OMVANG",
+       "reden": "Vervalt: deze eis legt een zwaar beheer-, test- of bewijstraject op dat pas in verhouding staat bij een inkoop van 20 of meer applicaties; hier 1 applicatie(s), omvangklasse klein."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

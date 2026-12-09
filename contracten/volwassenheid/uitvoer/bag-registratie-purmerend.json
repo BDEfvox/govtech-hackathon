@@ -1,0 +1,55 @@
+{
+ "proces": "Bijhouden van de BAG (basisregistratie adressen en gebouwen)",
+ "organisatie": "Gemeente Purmerend (voorbeeld)",
+ "bron_score": "Voorbeeldinvoer van het team, niet gemeten.",
+ "proces_seal": 2,
+ "leidend": [
+  "SaaS-applicatie BAG"
+ ],
+ "domeinen": [
+  {
+   "id": "strategie",
+   "naam": "Strategie en bedrijfsvoering",
+   "score": 3,
+   "maximum": 5,
+   "fractie": 0.6,
+   "klasse": "midden",
+   "verwacht": "midden",
+   "gat": false,
+   "reden": "Het proces leunt op SEAL-2 (SaaS-applicatie BAG); daarbij past minstens \"midden\" (aanname), gemeten is \"midden\"."
+  },
+  {
+   "id": "technologie",
+   "naam": "Technologie",
+   "score": 2,
+   "maximum": 5,
+   "fractie": 0.4,
+   "klasse": "midden",
+   "verwacht": "midden",
+   "gat": false,
+   "reden": "Het proces leunt op SEAL-2 (SaaS-applicatie BAG); daarbij past minstens \"midden\" (aanname), gemeten is \"midden\"."
+  },
+  {
+   "id": "leveranciers",
+   "naam": "Leveranciersmanagement",
+   "score": 4,
+   "maximum": 5,
+   "fractie": 0.8,
+   "klasse": "hoog",
+   "verwacht": "midden",
+   "gat": false,
+   "reden": "Het proces leunt op SEAL-2 (SaaS-applicatie BAG); daarbij past minstens \"midden\" (aanname), gemeten is \"hoog\"."
+  }
+ ],
+ "systemen": [
+  {
+   "naam": "SaaS-applicatie BAG",
+   "rol": "onmisbaar",
+   "seal": 2,
+   "niveau_herkomst": "Aanname: BAG-gegevens zijn grotendeels openbaar, maar het is een wettelijke basisregistratie met gebruikersaccounts (persoonsgegevens). SEAL-2 is ook het minimum dat de Europese Commissie zelf hanteert. De DACC-matrix kan anders uitvallen.",
+   "aantal_eisen": 46,
+   "aantal_afvallers": 73,
+   "aandachtspunten": []
+  }
+ ]
+}

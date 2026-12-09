@@ -1,0 +1,215 @@
+# Formule versie 2.1: van uitvalimpact naar een SEAL-profiel per soevereiniteitsdoel (alleen data- en IT-tenders).
+# Alleen data. bereken.py past deze regels toe. Geen taalmodel beslist.
+# Concept, opgesteld met behulp van AI. Niet getoetst door inkoopdeskundige of jurist. Geen juridisch advies.
+# Indicatief hulpmiddel naast de officiele classificatietoets; wettelijke minimumeisen blijven de ondergrens.
+# Versie 1 en de kritiek waarop versie 2 is gebouwd staan in v1/ en kritiek/.
+versie: 2.1
+bron:
+  framework: "Europese Commissie, Cloud Sovereignty Framework v1.2.1 (okt. 2025)"
+  uit_framework:            # letterlijk uit de bron
+    - "SEAL-0..4 en hun omschrijving (par. 3)"
+    - "acht doelen SOV-1..SOV-8 en bijdragende factoren (par. 2 en 4)"
+    - "de aanbesteding stelt PER DOEL een minimum-SEAL; een inschrijving moet dat op elk doel halen (par. 1 en 4)"
+    - "daarnaast een Sovereignty Score als gunningscriterium, gewogen per doel (par. 5)"
+    - "het framework gaat over clouddiensten (par. 1)"
+  eigen_aanname:            # NIET uit de bron; dit is ons voorstel
+    - "de schalen taak, bereik, tijd, gegevens"
+    - "de samenvoeging tot U"
+    - "welke factor welk doel drijft, en welke doelen eis of gunningscriterium zijn"
+    - "de standaardwaarden per tendersoort en de signaalwoorden (alleen kalibratie)"
+
+# ---- Stap 0: is het framework van toepassing? ----
+scope:      # het framework gaat over clouddiensten; daarbuiten geeft de formule geen SEAL
+  cloud:    {omschrijving: "leverancier host of levert de dienst (SaaS, IaaS/PaaS, hosting, datacenter)", doelen: [SOV-1, SOV-2, SOV-3, SOV-4, SOV-5, SOV-6, SOV-7, SOV-8]}
+  beheer:   {omschrijving: "leverancier beheert en heeft toegang, maar host niet zelf", doelen: [SOV-1, SOV-2, SOV-3, SOV-4, SOV-7]}
+  software: {omschrijving: "software die de opdrachtgever zelf draait; afhankelijk van licentie en updates", doelen: [SOV-1, SOV-2, SOV-4, SOV-5, SOV-6, SOV-7]}
+  geen:     {omschrijving: "advies, inhuur, losse hardware, drukwerk: geen dienst waar het framework over gaat", doelen: []}
+
+# ---- Factoren (invoer) ----
+factoren:
+  taak:      # wat valt stil of wordt onbetrouwbaar als de leverancier de dienst staakt of moet staken (bijv. door een buitenlandse sanctie of wet)
+    0: "niets van belang; comfort"
+    1: "ondersteunend werk loopt vertraging op"
+    2: "inwoners of bedrijven kunnen een dienst niet afnemen, maar er komt geen wettelijke taak of termijn in gevaar"
+    3: "een taak die in de wet staat kan niet worden uitgevoerd, of een wettelijke termijn wordt overschreden"
+    4: "staat op de NCTV-lijst van vitale processen (bijv. 112, DigiD), of andere overheden kunnen hun wettelijke taak niet uitvoeren zonder deze voorziening"
+  bereik:    # wie merkt het
+    0: "enkele medewerkers"
+    1: "een afdeling"
+    2: "de hele organisatie of de inwoners van een gemeente"
+    3: "een regio of keten van organisaties"
+    4: "landelijk"
+  tijd:      # na hoeveel tijd de schade van 'taak' ontstaat (banden volgen de NCTV-duurindeling)
+    0: "langer dan een week"
+    1: "tot een week"
+    2: "tot drie dagen"
+    3: "tot een dag"
+    4: "hooguit vier uur (24/7)"
+  uitwijk:   # 1 = er is een werkwijze zonder deze leverancier die de aanvaardbare uitvalduur overbrugt en in de laatste 12 maanden is geoefend
+    0: "geen beproefde uitwijk"
+    1: "beproefde uitwijk"
+  gegevens:
+    0: "openbaar"
+    1: "intern, geen persoonsgegevens"
+    2: "gewone persoonsgegevens (ook BSN) of bedrijfsvertrouwelijk"
+    3: "bijzondere (art. 9 AVG) of strafrechtelijke (art. 10 AVG) persoonsgegevens, of gemerkt Departementaal Vertrouwelijk"
+    4: "staatsgeheim"
+  contract:  # 1 = vervangen van de leverancier kost meer dan 12 maanden EN (looptijd incl. verlengingen > 4 jaar OF geen exitregeling)
+    0: "vervangbaar"
+    1: "vastzittend"
+  concentratie:  # 1 = onder dit contract draaien drie of meer afzonderlijke applicaties of functies bij een leverancier
+    0: "een of twee functies"
+    1: "drie of meer functies bij een leverancier"
+  ondergrens:  # beleidsmatige verzwaring: een niveau hoger dan max(U, G), hooguit 3
+    0: "geen"
+    3: "systeem voor openbare orde, veiligheid, justitie, opsporing of defensie; of brongegevens van een basisregistratie (BRP, BRK)"
+  wettelijk_minimum:  # 0..4; alleen invullen met vindplaats van de wet of het beleid dat dit niveau voorschrijft
+    uitleg: "wettelijke minimumeisen blijven de ondergrens; de formule mag er nooit onder komen"
+invulregel:
+  - "Bij meerdere functies onder een contract: scoor de zwaarste functie en zet concentratie op 1."
+  - "Elke score krijgt een zin uitleg van de invuller; bij een groot orgaan scoren meerdere mensen onafhankelijk en daarna volgt consensus."
+
+# ---- Formule ----
+formule:
+  tijd_eff: "max(0, tijd - uitwijk)"            # uitwijk verlengt de aanvaardbare uitvalduur met een band
+  U: "min(taak, max(bereik, tijd_eff))"         # uitvalimpact: zo zwaar als de taak, maar alleen als het ook breed OF snel voelbaar is
+  U_toelichting: "gelijkwaardig aan min(taak, mediaan(taak, bereik, tijd_eff)); nagerekend over alle combinaties"
+  G: "gegevens als scope cloud of beheer is (de leverancier kan erbij), anders 0"
+  K: "1 als contract == 1 of concentratie == 1, anders 0"   # afhankelijkheid van een leverancier
+  per_doel:                 # vereist minimum-SEAL per soevereiniteitsdoel
+    SOV-1: "U"                          # dienst overeind houden bij een verzoek tot staken
+    SOV-2: "max(U, G)"                  # buitenlandse wetgeving kan stilleggen of toegang afdwingen
+    SOV-3: "max(G, U - 1)"              # zeggenschap over data
+    SOV-4: "4 als U == 4, anders min(3, U + K)"   # zelfstandig kunnen draaien en migreren
+    SOV-5: "max(0, U - 1)"              # herkomst hardware; volledige EU-keten onrealistisch (NDS Cloud-rapport Rijk)
+    SOV-6: "3 als U == 4, anders min(3, max(0, U - 1) + K)"   # open standaarden, geen lock-in
+    SOV-7: "max(U, G)"                  # beveiligingstoezicht onder EU-jurisdictie
+    SOV-8: "0"                          # duurzaamheid: niet via kritikaliteit
+  vloeren: "op SOV-2, SOV-3, SOV-4 en SOV-7: minstens wettelijk_minimum; en minstens min(ondergrens, max(U, G) + 1)"
+  scope: "doelen buiten de scope vervallen (n.v.t.); bij scope 'geen' is er geen SEAL-uitkomst"
+  vorm:                     # hoe het doel in de aanbesteding landt
+    eis: "minimumeis (knock-out). Kan alleen op SOV-2, SOV-3, SOV-4 en SOV-7, en alleen vanaf niveau 2."
+    gunning: "gunningscriterium via de Sovereignty Score; het niveau is een streefwaarde. Geldt voor SOV-1, SOV-5, SOV-6, SOV-8 en voor elk niveau 1."
+    plafond: "een minimumeis is hooguit 3, tenzij G == 4 of wettelijk_minimum == 4; bij streefniveau 4 wordt het 'eis op 3, gunning naar 4'"
+    waarom: "SOV-1 gaat over de onderneming zelf, SOV-5 en SOV-6 over een markt die er nog niet is, en geen aanbieder haalt aantoonbaar SEAL-4; een knock-out daarop is niet proportioneel"
+  gewichten_score: {SOV-1: 15, SOV-2: 10, SOV-3: 10, SOV-4: 15, SOV-5: 20, SOV-6: 15, SOV-7: 10, SOV-8: 5}   # framework par. 5
+  hoofdniveau: "hoogste streefniveau over de doelen binnen scope; alleen als label (bijv. voor de keuze van een sjabloon)"
+  eisniveau: "hoogste minimumeis over de doelen binnen scope"
+  toets_leverancier: "voldoet als het aangeboden niveau PER DOEL >= het vereiste niveau van DAT doel is, voor elk doel met een minimumeis"
+  motivering: "bij eisniveau >= 3 is een schriftelijke motivering (welke factor, welke bron) en een marktverkenning verplicht voordat het als eis wordt gesteld"
+  rem_op_overvragen: "hoofdniveau 4 kan alleen bij U == 4, G == 4 of wettelijk_minimum == 4; contract en concentratie verhogen hooguit tot 3"
+  marktwaarschuwing: "bij hoofdniveau 4: melden dat bij de EC-gunning in 2026 geen aanbieder SEAL-4 haalde; bij 3: melden dat meerdere EU-aanbieders het haalden (verandert het niveau niet)"
+  eerlijk: "het hoofdniveau is in de praktijk het hoogste van U, G, de vloeren en (tot 3) U + K; de meerwaarde zit in het profiel per doel en de vorm"
+
+# ---- Onderbouwing uit openbare bronnen (deep research 9 dec 2026; zie rapport) ----
+onderbouwing:
+  gevonden_in_bron:
+    - "Totaal-SEAL van een aanbieder = laagste over de doelen; aanbestedende dienst kiest het minimum (EC Implementation Guidance Cloud III)."
+    - "EC Cloud III (EUR 180 mln): minimum SEAL-2 voor alles; gegund 2026 met drie partijen op SEAL-3 en een op SEAL-2; niemand SEAL-4."
+    - "Rijk, NDS Cloud-rapport (Gartner, 30 apr 2026): ambitie minimaal SEAL-4 voor IaaS/PaaS tot en met Dep.V; SOV-5 en SOV-6 genuanceerd; SOV-8 buiten SEAL."
+    - "Rijksbreed cloudbeleid 3 jul 2026: brongegevens basisregistraties (BRP, BRK) niet in publieke cloud."
+    - "Voorstel Cloud and AI Development Act (3 jun 2026): hogere niveaus voor openbare orde, veiligheid, defensie, justitie en rechtshandhaving. Nog geen wet."
+    - "NCTV: vitale processen (o.a. 112, digitale overheidsprocessen); duurbanden 1-4 u, 4-8 u, 8-24 u, 24-72 u, tot 1 week, 1-4 weken, langer."
+    - "Geen enkele openbare bron koppelt uitvalimpact of dataklasse rechtstreeks aan een SEAL-niveau. Deze formule is dus een eigen voorstel."
+  open_keuze:
+    - "Dep.V staat op 3; het NDS Cloud-rapport noemt SEAL-4 als ambitie. Niet overgenomen omdat geen aanbieder SEAL-4 aantoonbaar levert."
+    - "Vloer SEAL-2 voor alles (EC) niet overgenomen: lage uitvalimpact mag een laag niveau geven. Wel geven gewone persoonsgegevens (G = 2) in de praktijk altijd minstens 2 op SOV-2, SOV-3 en SOV-7."
+    - "wettelijk_minimum werkt alleen op SOV-2, SOV-3, SOV-4 en SOV-7; bij scope geen geeft de formule een waarschuwing in plaats van een niveau."
+    - "De gewichten van de Sovereignty Score worden doorgegeven, maar de formule rekent zelf geen score uit: dat hoort bij het gunningsmodel van de aanbesteding."
+  wijzigingen_v2:           # elk punt komt uit de kritiek in kritiek/
+    - "uitkomst is een profiel per doel met vorm (eis of gunning), niet een getal dat op alle doelen geldt"
+    - "stap 0 scope: geen SEAL voor advies, inhuur en losse hardware"
+    - "U nooit hoger dan de taak; uitwijk verschuift alleen de tijdband"
+    - "contract telt bij elke U en samen met concentratie; geen sprongen van twee niveaus meer"
+    - "ondergrens niet meer op SOV-1 (in v2.1 verder aangepast, zie hieronder); wettelijk minimum als aparte invoer"
+    - "BSN alleen is gegevens 2; motivering en marktverkenning verplicht vanaf niveau 3"
+    - "kalibratie: signaalwoorden met woordgrenzen, alleen tendersoorten binnen scope"
+  wijzigingen_v2_1:         # uit de tweede kritiekronde (kritiek/review-v2.md)
+    - "minimumeis alleen op SOV-2/3/4/7 vanaf niveau 2 en begrensd op 3; de rest is gunning"
+    - "U herschreven tot min(taak, max(bereik, tijd_eff)): zelfde uitkomst, eenvoudiger uit te leggen"
+    - "ondergrens is een verzwaring van een niveau (hooguit 3): geen sprongen van twee niveaus meer"
+    - "scope beheer krijgt SOV-1, scope software krijgt SOV-7; schalen taak, gegevens en concentratie scherper"
+
+# ---- Alleen voor de kalibratie op TenderNed (daar staan de factoren niet in) ----
+kalibratie:
+  bereik_uit_soort_organisatie:   # exacte waarde van de kolom 'soort organisatie'; anders standaard
+    exact: {"Rijk": 4, "Provincie": 3, "Waterschap": 3, "Gemeenschappelijke regeling / uitvoeringsorganisatie": 3, "Gemeente": 2}
+    standaard: 2
+  signaalwoorden:           # kleine letters; 'waar' = titel of beide (titel+beschrijving); zetten een ondergrens
+    - {regex: '\bdigid\b|\beherkenning\b|\bmijnoverheid\b|\bdigipoort\b', waar: titel, taak_min: 4, tijd_min: 4, bereik_min: 4}
+    - {regex: '\bmeldkamer\w*|\bc2000\b', waar: titel, taak_min: 4, tijd_min: 4}
+    - {regex: '\bscada\b|\bprocesautomatisering\b|\bgemalen\b|\bgemaal\b|\bsluizen\b|\bstormvloedkering\b', waar: titel, taak_min: 3, tijd_min: 4}
+    - {regex: '24/7|\bhoge beschikbaarheid\b|\bbedrijfskritisch\w*|\bmissiekritisch\w*', waar: beide, tijd_min: 3}
+    - {regex: '\bbasisregistratie\w*|\bbrp\b', waar: titel, taak_min: 3, ondergrens: 3}
+    - {regex: '\bstaatsgeheim\w*|\bgerubriceerd\w*', waar: beide, gegevens_min: 4}
+    - {regex: '\bmedisch\w*|\bpati[eë]nt\w*|\bcli[eë]ntdossier\w*|\bjeugdhulp\b|\bstrafrecht\w*', waar: titel, gegevens_min: 3}
+  # per tendersoort: [taak, tijd, uitwijk, gegevens, scope]; bereik komt uit de organisatie
+  per_tendersoort:
+    ict-saas:           [2, 2, 0, 2, cloud]
+    ict-iaas:           [3, 3, 0, 2, cloud]
+    ict-m365:           [2, 3, 0, 2, cloud]
+    ict-zaak:           [3, 2, 0, 2, cloud]
+    ict-dms:            [2, 1, 0, 2, cloud]
+    ict-burgerzaken:    [3, 3, 0, 2, cloud]
+    ict-bi:             [1, 1, 0, 2, cloud]
+    ict-iam:            [3, 3, 0, 2, cloud]
+    ict-soc:            [3, 3, 0, 2, beheer]
+    ict-pentest:        [1, 0, 0, 2, geen]
+    ict-integratie:     [3, 3, 0, 2, cloud]
+    ict-ai:             [1, 1, 0, 2, cloud]
+    ict-werkplek:       [2, 2, 0, 1, geen]
+    ict-contact:        [2, 3, 0, 2, cloud]
+    ict-web:            [1, 1, 0, 1, cloud]
+    ict-maatwerk:       [2, 1, 0, 2, software]
+    ict-beheer:         [2, 2, 0, 2, beheer]
+    ict-datacenter:     [3, 4, 0, 2, cloud]
+    ict-netwerk:        [3, 3, 0, 1, beheer]
+    ict-gis:            [1, 1, 0, 0, cloud]
+    ict-iot:            [1, 1, 0, 1, cloud]
+    ict-tenderplatform: [1, 1, 0, 2, cloud]
+    fac-print:          [1, 1, 0, 2, geen]
+    inh-ict:            [1, 0, 0, 2, geen]
+    vei-camera:         [2, 2, 0, 3, cloud]
+    vei-crisis:         [3, 4, 0, 2, cloud]
+    vei-anpr:           [2, 1, 0, 3, cloud]
+    prov-gis:           [1, 1, 0, 0, cloud]
+    ws-scada:           [3, 4, 0, 1, software]
+    rijk-pdirekt:       [2, 2, 0, 3, cloud]
+    rijk-reisdocumenten: [3, 2, 0, 3, cloud]
+    rijk-defensie:      [4, 4, 0, 4, cloud]
+    rijk-gerubriceerd:  [3, 2, 0, 4, cloud]
+    rijk-justitie:      [3, 3, 0, 3, cloud]
+    rijk-belasting:     [3, 3, 0, 3, cloud]
+    rijk-uitkeringen:   [3, 3, 0, 3, cloud]
+    rijk-logius:        [4, 4, 0, 2, cloud]
+    rijk-douane:        [3, 3, 0, 2, cloud]
+    rijk-vreemdelingen: [3, 2, 0, 3, cloud]
+    rijk-statistiek:    [1, 1, 0, 2, cloud]
+    rijk-subsidies:     [2, 1, 0, 2, cloud]
+    rijk-diplomatie:    [3, 3, 0, 4, cloud]
+    rijk-inlichtingen:  [4, 4, 0, 4, cloud]
+    rijk-rws-ot:        [4, 4, 0, 1, software]
+    rijk-kamerstukken:  [2, 2, 0, 3, cloud]
+    rijk-rijksmail:     [2, 3, 0, 3, cloud]
+    rijk-onderwijs:     [3, 2, 0, 2, cloud]
+  ondergrens_per_tendersoort: [ict-burgerzaken, vei-camera, vei-crisis, vei-anpr, rijk-justitie, rijk-defensie, rijk-inlichtingen, rijk-reisdocumenten]
+  eerdere_inschatting:      # niveau in de bestandsnaam van contracten/per-tendersoort/*.docx; eigen eerdere schatting, GEEN waarheid
+    bron: "/mnt/project-files/contracten/per-tendersoort/"
+
+# ---- Voorbeelden die de test moet halen (verwacht = hoofdniveau; null = geen SEAL-uitkomst) ----
+# niet genoemde invoer is 0; scope is cloud tenzij genoemd
+voorbeelden:
+  - {naam: "DigiD valt uit",                    taak: 4, bereik: 4, tijd: 4, gegevens: 2, verwacht: 4}
+  - {naam: "Zaaksysteem gemeente",              taak: 3, bereik: 2, tijd: 2, gegevens: 2, verwacht: 2}
+  - {naam: "Zaaksysteem, vastzittend contract", taak: 3, bereik: 2, tijd: 2, gegevens: 2, contract: 1, verwacht: 3}
+  - {naam: "Burgerzaken gemeente (BRP)",        taak: 3, bereik: 2, tijd: 3, gegevens: 2, ondergrens: 3, verwacht: 3}
+  - {naam: "Kaartviewer open data",             taak: 1, bereik: 2, tijd: 1, gegevens: 0, verwacht: 1}
+  - {naam: "Uitval maakt niet uit",             taak: 0, bereik: 1, tijd: 0, gegevens: 0, verwacht: 0}
+  - {naam: "Rijksbrede lunch-app, altijd aan",  taak: 1, bereik: 4, tijd: 4, gegevens: 1, verwacht: 1}
+  - {naam: "Lage impact, medische gegevens",    taak: 1, bereik: 1, tijd: 1, gegevens: 3, verwacht: 3}
+  - {naam: "Meldkamer met beproefde uitwijk",   taak: 4, bereik: 3, tijd: 4, uitwijk: 1, gegevens: 2, verwacht: 3}
+  - {naam: "Open kaart politie",                taak: 1, bereik: 2, tijd: 1, gegevens: 0, ondergrens: 3, verwacht: 2}
+  - {naam: "Hosting 126 applicaties",           taak: 3, bereik: 2, tijd: 2, gegevens: 3, concentratie: 1, verwacht: 3}
+  - {naam: "Inhuur programmeurs",               taak: 1, bereik: 1, tijd: 0, gegevens: 2, scope: geen, verwacht: null}
+  - {naam: "Applicatiebeheer zonder hosting",   taak: 2, bereik: 2, tijd: 2, gegevens: 2, scope: beheer, verwacht: 2}
+  - {naam: "Wettelijk minimum 3",               taak: 1, bereik: 1, tijd: 1, gegevens: 1, wettelijk_minimum: 3, verwacht: 3}
