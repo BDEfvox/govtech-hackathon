@@ -39,3 +39,16 @@ ggd-hn:
     datasoorten: [persoonsgegevens]
     voorwaarden: {}
   scope_uitleg: 'Licenties via een reseller onder een raamovereenkomst; de GGD draait de software zelf. Aanname van het team: de leverancier bewaart geen gegevens van de GGD. Of hij er toegang toe heeft (telemetrie, licentieservers, updates, support) is niet bevestigd; zonder bevestiging blijven niet-kern-eisen staan met open vraag scope-toegang, en kern-eisen vallen sowieso nooit af op scope (R-KERN). Het aantal applicaties is niet bekend, dus R-OMVANG wordt niet toegepast.'
+ggd-forensisch:
+  titel: 'Applicatie forensische geneeskunde, een GGD (geanonimiseerd, aangeleverd door de challenge owners)'
+  bron: 'cases/ggd-forensische-geneeskunde.md'
+  niveau: 3
+  niveau_aanname: 'Aanname: bijzondere persoonsgegevens (medisch, lijkschouw, letselonderzoek) en gegevens over mensen in arrestantenzorg (strafrechtelijk). Uitval tijdens een lijkschouw of in een cellencomplex raakt een wettelijke taak; we nemen aan dat tijdelijk handmatig vastleggen mogelijk is. Daarom SEAL-3, niet SEAL-4. De DACC-matrix kan anders uitvallen.'
+  tendersoort: [soc-ggd, ict-saas]
+  scope:
+    omvang: [saas]
+    schaal: {applicaties: 1, organisaties: 5}
+    veldgroepen: [gezondheid, strafrecht, bsn, naam, geboortedatum]
+    datasoorten: [bijzonder]
+    voorwaarden: {}
+  scope_uitleg: 'Vervanging van één zelfgebouwde applicatie door een product van de markt (aanname: SaaS, de leverancier host en beheert). Meerdere GGDen gebruiken hem (aanname: vijf). Offline werken in cellencomplexen met latere synchronisatie is een functionele eis; het raakt de eisenset doordat gegevens tijdelijk op het apparaat staan (de versleutelingseisen blijven dus staan).'
