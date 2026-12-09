@@ -135,23 +135,24 @@
   function svbAantal(gekozen) { return svbIds(gekozen).length; }
 
   // ---------- export (puur: geen DOM, geen netwerk) ----------
-  var KOLOMMEN = ['id', 'eis', 'bron', 'regel', 'reden'];
+  var KOLOMMEN = ['id', 'eis', 'bron', 'regel', 'reden', 'vorm', 'letop'];
 
   // Rijen van de eisenset: eerst de gekozen eisen (regel 'gekozen'), dan alle afvallers met hun regel en reden.
   // Een ingevulde onderbouwing (waarom lager dan het voorstel) komt als laatste rij mee.
   function exportRijen(r, opties) {
     opties = opties || {};
     var bron = {};
-    (CS.selectieregels && CS.selectieregels.eisen || []).forEach(function (e) { bron[e.id] = e.bron || ''; });
+    var vorm = {}, letop = {};
+    (CS.selectieregels && CS.selectieregels.eisen || []).forEach(function (e) { bron[e.id] = e.bron || ''; vorm[e.id] = e.vorm || ''; letop[e.id] = e.letop || ''; });
     var rijen = [];
     ((r && r.gekozen) || []).forEach(function (e) {
-      rijen.push({ id: e.id, eis: e.titel, bron: e.bron || bron[e.id] || '', regel: 'gekozen', reden: e.reden || '' });
+      rijen.push({ id: e.id, eis: e.titel, bron: e.bron || bron[e.id] || '', regel: 'gekozen', reden: e.reden || '', vorm: vorm[e.id] || '', letop: letop[e.id] || '' });
     });
     ((r && r.afvallers) || []).forEach(function (a) {
-      rijen.push({ id: a.id, eis: a.titel, bron: bron[a.id] || '', regel: a.regel, reden: a.reden || '' });
+      rijen.push({ id: a.id, eis: a.titel, bron: bron[a.id] || '', regel: a.regel, reden: a.reden || '', vorm: vorm[a.id] || '', letop: letop[a.id] || '' });
     });
     var ond = String(opties.onderbouwing == null ? '' : opties.onderbouwing).trim();
-    if (ond) rijen.push({ id: 'ONDERBOUWING', eis: 'Onderbouwing gekozen niveau', bron: '', regel: 'onderbouwing', reden: ond });
+    if (ond) rijen.push({ id: 'ONDERBOUWING', eis: 'Onderbouwing gekozen niveau', bron: '', regel: 'onderbouwing', reden: ond, vorm: '', letop: '' });
     return rijen;
   }
 

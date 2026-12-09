@@ -31,10 +31,11 @@ function parseCsv(t) {
   return rijen;
 }
 
-test('kolommen: id, eis, bron, regel, reden', function () {
+test('kolommen: id, eis, bron, regel, reden, vorm, letop', function () {
   var rijen = parseCsv(S.exportCsv(r));
-  assert.deepStrictEqual(rijen[0], ['id', 'eis', 'bron', 'regel', 'reden']);
-  rijen.forEach(function (x) { assert.strictEqual(x.length, 5); });
+  assert.deepStrictEqual(rijen[0], ['id', 'eis', 'bron', 'regel', 'reden', 'vorm', 'letop']);
+  rijen.forEach(function (x) { assert.strictEqual(x.length, 7); });
+  assert.ok(rijen.slice(1).some(function (x) { return x[5]; }), 'vorm gevuld');
   assert.strictEqual(rijen.length, 1 + r.gekozen.length + r.afvallers.length);
 });
 test('afvallers staan in de export, met regel en reden', function () {
@@ -49,7 +50,7 @@ test('CSV-escaping: komma, aanhalingsteken en regeleinde', function () {
   var t = S.exportCsv(nep);
   assert.ok(t.indexOf('"Eis, met ""komma"""') > 0);
   var rijen = parseCsv(t);
-  assert.deepStrictEqual(rijen[1], ['a', 'Eis, met "komma"', 'B', 'gekozen', 'regel1\nregel2']);
+  assert.deepStrictEqual(rijen[1], ['a', 'Eis, met "komma"', 'B', 'gekozen', 'regel1\nregel2', '', '']);
 });
 test('JSON is parsebaar en bevat gekozen en afvallers', function () {
   var j = JSON.parse(S.exportJson(r, { voorstel: 'seal3' }));

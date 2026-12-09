@@ -890,7 +890,15 @@
     var zicht = r.afvallers.filter(function (x) { return x.zichtbaar && x.regel !== 'R-TENDER'; });
     var niveauGroep = zicht.filter(function (x) { return x.regel === 'R-NIVEAU'; });
     var perEis = zicht.filter(function (x) { return x.regel !== 'R-NIVEAU'; });
-    var item = function (e) { return '<li><strong>' + esc(e.titel) + '</strong><br><span class="toelichting">' + esc(e.reden) + '</span></li>'; };
+    var regelVan = {};
+    ((CS.selectieregels && CS.selectieregels.eisen) || []).forEach(function (x) { regelVan[x.id] = x; });
+    var VORM = { contract: 'contract', pve: 'Programma van Eisen', geschiktheid: 'geschiktheid', gunning: 'gunning' };
+    var item = function (e) {
+      var x = regelVan[e.id] || {}, lo = x.letop && x.letop !== 'geen' ? x.letop : '';
+      return '<li><strong>' + esc(e.titel) + '</strong><br><span class="toelichting">' + esc(e.reden) + '</span>' +
+        (x.vorm ? '<br><span class="toelichting">Vorm: ' + esc(VORM[x.vorm] || x.vorm) + '</span>' : '') +
+        (lo ? '<br><span class="toelichting">Let op: ' + esc(lo) + '</span>' : '') + '</li>';
+    };
     var scopeTekst = lijstOf(z.scopes).length ? z.scopes.map(function (k) { return (CS.selectie.scopes()[k] || {}).omschrijving || k; }).join(', ') : ((CS.selectie.scopes()[z.scope] || {}).omschrijving || z.scope);
     var sv = svbBestemming(r.niveau, r);
     var bst = CS.selectie.svbPerBestemming((CS.sjabloonTeksten && CS.sjabloonTeksten.svbMaatregelen) || [], r.niveau);
