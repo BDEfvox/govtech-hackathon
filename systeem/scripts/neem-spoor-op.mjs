@@ -1,7 +1,8 @@
-// Neemt één volledige analyse op met elke AI-aanroep erin, voor het proeflab (ui/lab/).
-//   node scripts/neem-spoor-op.mjs [casussen/hilversum-esb.json] [--mock] [--uit ui/lab/spoor-hilversum.json]
+// Neemt één volledige analyse op met elke AI-aanroep erin (de catalogus-pijplijn).
+// Let op: het Proeflab (ui/lab/) speelt nu de bronnen-eerst-opname af en gebruikt scripts/neem-bronnen-op.mjs.
+// Dit script schrijft daarom naar data/proef/ en niet meer naar ui/lab/.
+//   node scripts/neem-spoor-op.mjs [casussen/hilversum-esb.json] [--mock] [--uit data/proef/spoor-hilversum.json]
 // Zonder --mock gebruikt dit GreenPT (sleutel uit systeem/.env) en kost het één echte run (~100 aanroepen).
-// Het lab speelt het bestand daarna af zonder nieuwe aanroepen.
 import fs from 'node:fs';
 import path from 'node:path';
 import { maakAnalyse, voerAiStapUit } from '../src/analyse.js';
@@ -13,7 +14,7 @@ const args = process.argv.slice(2);
 const mock = args.includes('--mock');
 const uitIdx = args.indexOf('--uit');
 const casusPad = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--uit') || 'casussen/hilversum-esb.json';
-const uitPad = path.resolve(SYSTEEM, uitIdx >= 0 ? args[uitIdx + 1] : `ui/lab/spoor-${path.basename(casusPad, '.json').split('-')[0]}${mock ? '-mock' : ''}.json`);
+const uitPad = path.resolve(SYSTEEM, uitIdx >= 0 ? args[uitIdx + 1] : `data/proef/spoor-${path.basename(casusPad, '.json').split('-')[0]}${mock ? '-mock' : ''}.json`);
 
 const deps = maakNodeDeps({ mock });
 if (!deps.provider?.beschikbaar) {
