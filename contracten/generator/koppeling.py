@@ -621,6 +621,38 @@ KOPPELING = {'voorwerp': {'svb': [],
                                                'niveau.',
                           'afvalreden_tender': 'Alleen bij dijkverbetering met UAV-GC.'}}
 
+# Koppeling van de artikelen die zijn toegevoegd bij de herziening van de contractteksten (dichten van mazen).
+def _k(svb, niv, tender='', wet=False, ondergrens=''):
+    return dict(svb=list(svb), wettelijk=wet, ondergrens=ondergrens, afvalreden_niveau=niv, afvalreden_tender=tender)
+_GELD = 'Valt niet af op niveau: geldt vanaf niveau 0, dus bij elk niveau.'
+_T = 'Alleen bij ICT-tendersoorten waar de leverancier de dienst, het beheer of de sleutels zelf in handen heeft.'
+KOPPELING.update({
+ # Algemene artikelen. Sancties: geen SVB-maatregel past, want de SVB regelt maatregelen en geen handhaving; daarom svb=[] (de vorm voor 'geen').
+ 'begrippen': _k(['SVB-C-DS-07'], _GELD),
+ 'antiomzeiling': _k(['SVB-C-DS-07'], _GELD),
+ 'sancties': _k([], _GELD),
+ 'overdracht': _k(['SVB-C-OS-04', 'SVB-B-TS-05'], _GELD),
+ 'telemetrie': _k(['SVB-B-DS-01', 'SVB-C-DS-07'], 'Onder niveau 1 verlaat geen gegeven het contract via telemetrie dat bescherming vraagt.'),
+ 'conflict-van-recht': _k(['SVB-A-OS-05', 'SVB-C-DS-04'], 'Onder niveau 1 is er geen buitenlands bevel dat persoonsgegevens kan raken.', wet=True, ondergrens='AVG art. 48'),
+ 'meldplichten': _k(['SVB-C-DS-04', 'SVB-C-OS-06', 'SVB-B-OS-10'], 'Onder niveau 1 is er geen datalek, bevel of wijziging van zeggenschap om te melden.', wet=True, ondergrens='AVG art. 33 lid 2 en art. 34 (alleen het deel over datalekken)'),
+ 'kettingbeding': _k(['SVB-C-DS-08', 'SVB-B-OS-05'], 'Onder niveau 1 zet de leverancier geen onderaannemers in voor gegevens die bescherming vragen.'),
+ 'bewijs': _k(['SVB-A-OS-01', 'SVB-B-OS-06'], 'Onder niveau 2 volstaat de verklaring van de leverancier zonder aanvullend bewijs.'),
+ 'logboek': _k(['SVB-C-OS-05', 'SVB-B-OS-07'], 'Onder niveau 2 is een logboek van toegang door de leverancier niet in verhouding tot het risico.'),
+ 'toegang': _k(['SVB-C-DS-05', 'SVB-B-OS-07'], 'Onder niveau 2 is een aparte regeling van toegang tot de gegevens niet in verhouding tot het risico.'),
+ 'opschortingsmiddel': _k(['SVB-B-TS-09', 'SVB-A-TS-08'], 'Onder niveau 2 is een stopgezette dienst geen kritiek risico.'),
+ # Tendersoort-artikelen (ICT).
+ 'ict-telemetrie-uitgaand': _k(['SVB-B-DS-01', 'SVB-C-DS-07'], 'Onder niveau 2 is uitgaande telemetrie geen eis.', _T),
+ 'ict-geen-uitschakeling': _k(['SVB-B-TS-09', 'SVB-A-TS-08', 'SVB-C-OS-17'], 'Onder niveau 2 is een stopgezette dienst geen kritiek risico.', _T),
+ 'ict-noodtoegang-support': _k(['SVB-B-TS-10', 'SVB-C-OS-05', 'SVB-C-OS-08'], 'Onder niveau 2 is een eigen regeling voor supporttoegang niet in verhouding tot het risico.', 'Alleen bij diensten met ondersteuning of beheer door de leverancier.'),
+ 'ict-toegangslogging': _k(['SVB-C-OS-05', 'SVB-C-DS-05'], 'Onder niveau 2 is vastlegging van elke toegang niet in verhouding tot het risico.', _T),
+ 'ict-sleutels-hsm': _k(['SVB-B-DS-02', 'SVB-B-DS-04', 'SVB-C-DS-03'], 'Onder niveau 3 is de volledige sleutelketen in een HSM onder regie van de organisatie niet vereist.', 'Alleen bij diensten waar de leverancier versleutelde gegevens van de organisatie verwerkt.'),
+ 'ict-modelhosting-eu': _k(['SVB-B-DS-07', 'SVB-C-DS-06'], 'Onder niveau 2 is hosting van het AI-model binnen de EU niet vereist.', 'Alleen bij AI-diensten en diensten met ingebouwde AI.'),
+ 'ict-step-in': _k(['SVB-C-TS-04', 'SVB-B-TS-06', 'SVB-C-OS-18'], 'Onder niveau 3 volstaat het exitplan; overname van de dienst is niet in verhouding tot het risico.', _T),
+ 'ict-product-einde-ondersteuning': _k(['SVB-B-TS-07', 'SVB-A-TS-05'], 'Onder niveau 2 is een regeling voor het einde van een product niet nodig.', 'Alleen bij een product of dienst die de leverancier zelf kan beëindigen.'),
+ 'ict-technische-zelfstandigheid': _k(['SVB-B-OS-12', 'SVB-C-OS-17'], 'Onder niveau 3 is een dienst zonder afhankelijkheid van de groep buiten de EU niet vereist.', 'Alleen bij diensten waar de leverancier deel is van een groep buiten de EU.'),
+ 'ict-geen-achterdeur': _k(['SVB-C-OS-10', 'SVB-C-DS-05'], 'Onder niveau 2 is een verbod op medewerking aan onderschepping niet in verhouding tot het risico.', _T),
+})
+
 SVB_ZONDER_EIS = ['SVB-A-DS-02',
  'SVB-A-DS-06',
  'SVB-A-DS-07',
@@ -766,8 +798,8 @@ _w('nis2', 'ict-beschikbaarheid ict-leverancier-supply')
 _w('wbni-cbw', 'ws-ot-beveiliging')
 _w('hoog-risico-ai', 'ict-ai-toezicht')
 _w('verwerker', 'verwerkersrelatie doelbinding audit-1 audit-2 audit-4 subverwerkers-1 subverwerkers-2 vernietiging '
-                'bijlage-b bijlage-d ict-subverwerkers ict-ai-geen-training ict-soc-meldplicht incidenten')
-_w('persoonsgegevens', 'versleuteling-1 backup locatie-1 verzoeken buitenlandse-bevelen dpf-onafhankelijk ict-iot-wifi parkeren-kenteken')
+                'bijlage-b bijlage-d ict-subverwerkers ict-ai-geen-training ict-soc-meldplicht incidenten meldplichten')
+_w('persoonsgegevens', 'conflict-van-recht versleuteling-1 backup locatie-1 verzoeken buitenlandse-bevelen dpf-onafhankelijk ict-iot-wifi parkeren-kenteken')
 _w('aanbesteder', 'ict-open-standaarden')
 _w('digitale-dienst', 'ict-toegankelijkheid')
 _w('geen-artikel', 'inhuur-waadi cao-naleving rijk-wiv crisis-24-7 rijk-digid-betrouwbaarheid')
