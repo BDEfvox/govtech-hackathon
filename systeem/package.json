@@ -11,6 +11,7 @@
     "test": "node --test",
     "start": "node src/node/server.js",
     "proef": "node src/node/cli.js",
+    "proef:bronnen": "node scripts/proef-bronnen-eerst.mjs",
     "bouw:bronnen": "node scripts/bouw-bronnen.mjs",
     "bouw:catalogus": "node scripts/bouw-catalogus.mjs",
     "bouw:worker": "node scripts/bouw-worker.mjs",
