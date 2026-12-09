@@ -1,0 +1,54 @@
+# Eigen matrix: kritikaliteit K1-K4 × gegevens D1-D4 → SEAL-niveau
+
+Concept, opgesteld met hulp van AI. **De definities zijn voorlopig en wachten op bevestiging van Octavian.** Niet getoetst door een inkoopdeskundige of jurist. Dit is onze eigen matrix. Er is niets overgenomen uit de niet-openbare DACC-matrix.
+
+De matrix is de korte vorm van formule versie 3 (`bereken.py`). Een test rekent ruim 5.000 combinaties na: de cel van de matrix is altijd gelijk aan de minimumeis van de formule.
+
+## De matrix (cel = minimumeis)
+
+| | **D1** openbaar of intern | **D2** persoonsgegevens | **D3** zeer gevoelig | **D4** staatsgeheim |
+|---|---|---|---|---|
+| **K1** ondersteunend of snel vervangbaar | 1 (0 als uitval niets uitmaakt en alles openbaar is) | 2 | 3 | 4 |
+| **K2** belangrijk | 2 | 2 | 3 | 4 |
+| **K3** kern | 3 | 3 | 3 | 4 |
+| **K4** vitaal | 3, streefniveau 4 | 3, streefniveau 4 | 3, streefniveau 4 | 4 |
+
+Het hoogste van de twee assen bepaalt de cel. Bij K4 is het streefniveau 4, maar de harde eis is 3, omdat geen aanbieder SEAL-4 aantoonbaar haalt. Alleen staatsgeheim (D4) of een wettelijk minimum geeft een harde eis op 4.
+
+## Voorlopige definities kritikaliteit
+
+Kritikaliteit is geen enkele vraag. Ze volgt uit vier scores: taak, bereik, tijd en vervangtijd, plus de bondgenoot-regel.
+
+| Klasse | Wat het betekent | Wanneer |
+|---|---|---|
+| **K1** | Uitval hindert alleen ondersteunend werk, of de dienst is binnen twee weken te vervangen of opnieuw te bouwen. | Uitvalimpact 0 of 1. |
+| **K2** | Dienstverlening aan inwoners of bedrijven is merkbaar verstoord. Vervangen kan binnen drie maanden. | Uitvalimpact 2. |
+| **K3** | Een wettelijke taak ligt stil, het raakt de hele organisatie of meer, en vervangen duurt langer dan drie maanden. Ook K3: een K2-dienst die niet binnen een jaar te vervangen is. | Uitvalimpact 3, of 2 met vervangtijd langer dan een jaar. |
+| **K4** | Vitaal proces (bijvoorbeeld 112 of DigiD), of andere overheden kunnen hun wettelijke taak niet uitvoeren zonder deze dienst. Landelijk of regionaal, binnen een dag voelbaar, en niet snel te vervangen. | Uitvalimpact 4. |
+
+**Vervangbaarheid** begrenst de klasse: wat binnen drie dagen te vervangen is, komt hooguit op K1, binnen twee weken hooguit op K2, binnen drie maanden hooguit op K3. Is uitval binnen een dag al een probleem, dan schuift die grens één klasse op.
+
+**Bondgenoot.** Draait een bondgenoot in de EU een gelijkwaardige dienst en is er een getekend, wederkerig en jaarlijks geoefend verdrag, dan zakt de kritikaliteit één klasse. Dat geldt niet voor K4 en nooit voor de gegevens-as.
+
+## Voorlopige definities gegevens
+
+De vraag is: wat kan een tegenstander met deze gegevens?
+
+| Klasse | Wat het betekent |
+|---|---|
+| **D1** | Niets van belang. Openbare gegevens of interne gegevens zonder personen. |
+| **D2** | Schade voor personen of bedrijven. Gewone persoonsgegevens, ook het BSN, of bedrijfsvertrouwelijk. |
+| **D3** | Ernstige schade of chantage. Bijzondere of strafrechtelijke persoonsgegevens, of gemerkt Departementaal Vertrouwelijk. |
+| **D4** | Gevaar voor de staatsveiligheid. Staatsgeheim. |
+
+## Wat na de matrix nog bovenop de cel komt
+- **Wettelijk minimum.** Schrijft een wet of beleid een niveau voor, dan is dat de ondergrens. De vindplaats is verplicht.
+- **Verzwaring.** Systemen voor openbare orde, veiligheid, justitie, opsporing of defensie, en brongegevens van een basisregistratie: één niveau hoger, hooguit 3.
+- **Zeer gevoelig en moeilijk vervangbaar.** D3 met een vervangtijd van meer dan drie maanden en minstens K2 krijgt streefniveau 4. De harde eis blijft 3.
+- **Het profiel per doel.** De cel is het hoogste niveau. Per soevereiniteitsdoel (SOV-1 tot en met SOV-8) kan de eis lager zijn. Dat rekent `bereken.py` uit.
+
+## Crisisdoel met bondgenoten (beleid, geen rekenregel)
+Uitgangspunt is een crisis waarin de EU op zichzelf staat. Niet alles kan meteen op SEAL-4. Het doel is daarom dat elke bondgenoot minstens één functie op SEAL-4 heeft die hij kan delen, en liefst alle. Met een verdrag over die deling kan Nederland prioriteiten stellen: wat een bondgenoot al op 4 heeft en met ons deelt, hoeft hier niet als eerste naar 4. De formule kent hiervoor de bondgenoot-regel. Welke bondgenoot welke functie op 4 heeft, is nog nergens vastgelegd.
+
+## Voorrangsregel
+Een SEAL-eis wint altijd van een functionele eis. Botsen ze, dan vervalt of wijzigt de functionele eis, niet de SEAL-eis.

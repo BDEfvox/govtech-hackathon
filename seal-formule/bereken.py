@@ -292,3 +292,29 @@ def gevoeligheid(**invoer):
                     uit.setdefault(f, {})["omlaag" if stap < 0 else "omhoog"] = nieuw
     return {"eisniveau": basis, "bepalende_scores": uit,
             "advies": "Laat een tweede persoon de bepalende scores onafhankelijk invullen." if uit else ""}
+
+
+# ---- Matrix K1-K4 x D1-D4 (eigen matrix; voorlopige definities, zie MATRIX-K-D.md) ----
+# Rij = kritikaliteit (uitval, vervangbaarheid en bondgenoot samen), kolom = gegevens. Cel = minimumeis.
+MATRIX = {
+    1: {1: 1, 2: 2, 3: 3, 4: 4},
+    2: {1: 2, 2: 2, 3: 3, 4: 4},
+    3: {1: 3, 2: 3, 3: 3, 4: 4},
+    4: {1: 3, 2: 3, 3: 3, 4: 4},     # K4: streefniveau 4, minimumeis 3 (plafond), behalve bij D4
+}
+
+
+def matrix_klasse(uitkomst):
+    """Leest uit een uitkomst van bereken() de klasse K1-K4 en D1-D4 en de cel van de matrix.
+
+    K volgt uit de uitvalimpact U (na vervangbaarheid en bondgenoot) plus een stap als vervangen langer
+    dan een jaar duurt (hooguit K3). D volgt uit de gegevens. Verzwaring en wettelijk minimum komen
+    daarna bovenop de cel en staan niet in de matrix.
+    """
+    U, G, K = uitkomst["U"], uitkomst["G"], uitkomst["K"]
+    k = 4 if U == 4 else max(1, min(3, U + K))
+    d = max(1, G)
+    cel = MATRIX[k][d]
+    if U + K == 0 and G == 0:
+        cel = 0                      # uitval maakt niet uit en alles is openbaar: geen eis
+    return {"K": f"K{k}", "D": f"D{d}", "eis_volgens_matrix": cel, "streef_volgens_matrix": 4 if k == 4 else cel}

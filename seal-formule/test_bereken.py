@@ -468,3 +468,25 @@ def test_bondgenoot_verlaging():
         assert m["eisniveau"] >= min(g, a["eisniveau"])                # gegevens houden hun niveau
         for d in ("SOV-2", "SOV-7"):
             assert m["per_doel"][d] >= g
+
+
+def test_matrix_k_d_geeft_dezelfde_eis_als_de_formule():
+    import itertools
+    from bereken import bereken, matrix_klasse, MATRIX
+    v = "Verdrag X"
+    n = 0
+    for t, b, ti, vt, g, sc, bg in itertools.product(range(5), range(5), range(5), range(5), range(5),
+                                                    ("cloud", "beheer"), (0, 1)):
+        if t == 4 and (b < 3 or ti < 3):
+            continue
+        uit = bereken(t, b, ti, vt, g, scope=sc, bondgenoot=bg, bondgenoot_verdrag=v if bg else "")
+        m = matrix_klasse(uit)
+        assert uit["eisniveau"] == m["eis_volgens_matrix"], (t, b, ti, vt, g, sc, bg, uit["eisniveau"], m)
+        n += 1
+    assert n > 5000
+    for k in MATRIX:                                    # matrix stijgt nooit omlaag
+        for d in (1, 2, 3):
+            assert MATRIX[k][d] <= MATRIX[k][d + 1]
+    for d in MATRIX[1]:
+        for k in (1, 2, 3):
+            assert MATRIX[k][d] <= MATRIX[k + 1][d]
