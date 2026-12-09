@@ -133,6 +133,13 @@
     }
     return '<p class="conceptstempel">' + inner + '</p>';
   }
+  // Zonder vastgestelde onboarding van de organisatie: dezelfde melding als op het scherm.
+  function onboardingAlinea(state, ctx) {
+    var o = ((state || {}).aankoop || {}).organisatie, v = null;
+    try { v = o && CS.consensus ? CS.consensus.vastgesteld(o) : null; } catch (e) { v = null; }
+    if (v) return '';
+    return '<p class="onboarding-melding">' + (CS.esc || esc)('Uw organisatie heeft nog geen onboarding gedaan. Deze indeling moet eerst door juristen worden nagekeken.') + '</p>';
+  }
   function voet() {
     return '<hr/>\n<p><small>Geen juridisch advies. ' + esc((teksten().disclaimer) || DISCLAIMER_STANDAARD) + '</small></p>';
   }
@@ -274,6 +281,18 @@
     }
     return '';
   }
+  // Waarom u een weggevallen eis misschien toch wilt: afgeleid uit de motivering of het doel van het artikel.
+  function tochTekst(x) {
+    if (!x) return '';
+    var m = x.motivering || {};
+    var bron = [x.toelichting, m.conclusie, m.grondslag].filter(function (z) { return typeof z === 'string' && z.trim(); })[0];
+    if (!bron) {
+      var l0 = lijst(x.leden)[0];
+      if (typeof l0 === 'string' && l0.trim()) return 'De eis regelt het volgende: ' + l0.trim().replace(/\{\{[^}]*\}\}/g, '...');
+      return 'De eis kan helpen als uw situatie afwijkt van wat wij hebben aangenomen.';
+    }
+    return bron.trim();
+  }
   // Elk artikel dat niet in dit compartiment komt, met de reden.
   function afgevallen(state, compartiment) {
     if (!compartiment || compartiment.niveau === 'uitzoeken') return [];
@@ -282,7 +301,7 @@
     var uit = [];
     (Array.isArray(teksten().artikelen) ? teksten().artikelen : []).forEach(function (x, i) {
       var reden = afvalReden(x, compartiment, soorten);
-      if (reden) uit.push({ id: x && x.id != null ? String(x.id) : 'artikel-' + (i + 1), titel: (x && x.titel) || 'Eis zonder titel', reden: reden });
+      if (reden) uit.push({ id: x && x.id != null ? String(x.id) : 'artikel-' + (i + 1), titel: (x && x.titel) || 'Eis zonder titel', reden: reden, toch: tochTekst(x) });
     });
     return uit;
   }
@@ -606,6 +625,15 @@
   function wetBronnen(ondergrens) {
     return String(ondergrens || '').split(';').map(function (d) { return d.trim(); }).filter(Boolean).map(wetVan).filter(function (w) { return w.naam; });
   }
+  // wettelijk is in de bron een boolean (oud) of { altijd, voorwaarde, voorwaardeTekst } (nieuw).
+  // Voorzichtige kant: ook eisen die gelden zodra er persoonsgegevens of een verwerker zijn, tellen als ondergrens en kunnen niet vervallen.
+  function isWettelijk(a) {
+    var w = a && a.wettelijk;
+    if (w === true) return true;
+    if (!w || typeof w !== 'object') return false;
+    return w.altijd === true || w.voorwaarde === 'persoonsgegevens' || w.voorwaarde === 'verwerker';
+  }
+
   function wettelijkRegel(e) {
     if (!e || !e.wettelijk || !e.ondergrens) return '';
     return 'Wettelijk: ' + e.ondergrens.replace(/\.$/, '') + '. Bron: ' + (e.wetten || wetBronnen(e.ondergrens)).map(function (w) { return w.naam; }).join(', ');
@@ -660,6 +688,14 @@
       return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 16);
     });
   }
+  var FUNCTIES = ['Inkoper', 'Inkoopadviseur', 'Jurist', 'Privacy officer / FG', 'CISO', 'Informatiebeveiligingsadviseur', 'Contractmanager', 'Budgethouder', 'Projectleider'];
+  // keuze: een functie uit FUNCTIES of 'anders' (met vrije tekst). De functie die op het document komt staat in state.aftekenaar.functie.
+  function zetAftekenaar(state, naam, keuze, anders) {
+    var k = keuze === 'anders' ? 'anders' : (FUNCTIES.indexOf(keuze) >= 0 ? keuze : '');
+    var vrij = String(anders || '').trim();
+    state.aftekenaar = { naam: String(naam || '').trim(), keuze: k, anders: k === 'anders' ? vrij : '', functie: k === 'anders' ? vrij : k };
+    return state.aftekenaar;
+  }
   function aftekenaar(state) {
     var a = (state && state.aftekenaar) || {};
     return { naam: String(a.naam || '').trim(), functie: String(a.functie || '').trim() };
@@ -670,7 +706,7 @@
     if (!wie.naam || !wie.functie) return Promise.reject(new Error('Vul naam en functie in.'));
     var tijdstip = (nu instanceof Date ? nu : new Date()).toISOString();
     var lijstE = eisen(state, compartiment).filter(function (e) {
-      return !e.vervallen && !e.afgetekend && (!ids || ids.indexOf(e.id) >= 0);
+      return !e.afgetekend && (ids ? ids.indexOf(e.id) >= 0 : !e.vervallen);
     });
     if (!state.aftekeningen || typeof state.aftekeningen !== 'object') state.aftekeningen = {};
     if (!state.aftekeningen[compartiment.niveau]) state.aftekeningen[compartiment.niveau] = {};
@@ -704,6 +740,24 @@
     if (!inv) return Promise.resolve('');
     return kenmerkVan(inv.sleutel).then(function (k) { docKenmerken[inv.sleutel] = k; return k; });
   }
+  // Kenmerk over het hele document: alle actieve eisen van alle contracten, met hun tekst.
+  function inhoudSleutel(state) {
+    zetKeuze(state);
+    return compartimenten(state).filter(function (c) { return c.niveau !== 'uitzoeken'; }).map(function (c) {
+      return c.niveau + '=' + eisen(state, c).filter(function (e) { return !e.vervallen; }).map(function (e) { return e.id + ':' + e.tekst; }).join('|');
+    }).join('||');
+  }
+  function documentKenmerkAlles(state) { return kenmerkVan(inhoudSleutel(state)); }
+  function documentAftekenen(state, nu) {
+    var wie = aftekenaar(state);
+    if (!wie.naam || !wie.functie) return Promise.reject(new Error('Vul naam en functie in.'));
+    var tijdstip = (nu instanceof Date ? nu : new Date()).toISOString();
+    var sleutel = inhoudSleutel(state);
+    return kenmerkVan([sleutel, wie.naam, wie.functie, tijdstip].join('|')).then(function (k) {
+      state.documentAftekening = { naam: wie.naam, functie: wie.functie, tijdstip: tijdstip, kenmerk: k };
+      return state.documentAftekening;
+    });
+  }
   function aftekenRegel(a) {
     return 'Afgetekend door ' + a.naam + ', ' + a.functie + ', ' + datumNl(new Date(a.tijdstip)) + ' · kenmerk ' + a.kenmerk;
   }
@@ -730,8 +784,8 @@
     var uit = [], nr = 0;
     // Wettelijke eisen eerst: dat is de ondergrens.
     var volgorde = [];
-    groepen.forEach(function (g) { g.forEach(function (paar) { if (paar[0].wettelijk === true) volgorde.push(paar); }); });
-    groepen.forEach(function (g) { g.forEach(function (paar) { if (paar[0].wettelijk !== true) volgorde.push(paar); }); });
+    groepen.forEach(function (g) { g.forEach(function (paar) { if (isWettelijk(paar[0])) volgorde.push(paar); }); });
+    groepen.forEach(function (g) { g.forEach(function (paar) { if (!isWettelijk(paar[0])) volgorde.push(paar); }); });
     [volgorde].forEach(function (g) {
       g.forEach(function (paar) {
         var a = paar[0];
@@ -740,8 +794,8 @@
         var eis = {
           id: id, nr: '', titel: vul(a.titel || '', ctx), hoofdstuk: vul(a.hoofdstuk || '', ctx),
           tekst: plat(a.leden, ctx), motivering: bouwMotivering(state, compartiment, a, ctx),
-          bron: vul(a.bron, ctx), aangepast: false, wettelijk: a.wettelijk === true,
-          ondergrens: a.wettelijk === true ? vul(a.ondergrens || '', ctx) : ''
+          bron: vul(a.bron, ctx), aangepast: false, wettelijk: isWettelijk(a),
+          ondergrens: isWettelijk(a) ? vul(a.ondergrens || '', ctx) : ''
         };
         if (eis.wettelijk) eis.wetten = wetBronnen(eis.ondergrens);
         var opg = opgenomenVan(compartiment.niveau, id);
@@ -773,7 +827,7 @@
           if (typeof aa.onderbouwing === 'string' && aa.onderbouwing.trim()) eis.onderbouwing = aa.onderbouwing.trim();
         }
         var aft = aftekeningVan(state, compartiment, id);
-        if (aft && aft.tekst === eis.tekst && !eis.vervallen) {
+        if (aft && aft.tekst === eis.tekst) {
           eis.afgetekend = { naam: aft.naam, functie: aft.functie, tijdstip: aft.tijdstip, kenmerk: aft.kenmerk };
         }
         if (!eis.vervallen) { nr++; eis.nr = 'E-' + (nr < 10 ? '0' : '') + nr; }
@@ -830,7 +884,7 @@
     return h.join('\n');
   }
   function bouwPve(state, compartiment, ctx) {
-    var h = [stempel(ctx), '<h1>' + t('Programma van Eisen: {{aankoop}}', ctx) + '</h1>', kenmerken(state, compartiment, ctx)];
+    var h = [stempel(ctx), '<h1>' + t('Programma van Eisen: {{aankoop}}', ctx) + '</h1>', onboardingAlinea(state, ctx), kenmerken(state, compartiment, ctx)];
     var actief = eisen(state, compartiment).filter(function (e) { return !e.vervallen; });
     var wet = actief.filter(function (e) { return e.wettelijk; });
     var rest = actief.filter(function (e) { return !e.wettelijk; });
@@ -867,7 +921,7 @@
 
   function bouwMotiveringDoc(state, compartiment, ctx) {
     var r = regels();
-    var h = [stempel(ctx), '<h1>' + t('Motivering van de eisen: {{aankoop}}', ctx) + '</h1>', kenmerken(state, compartiment, ctx)];
+    var h = [stempel(ctx), '<h1>' + t('Motivering van de eisen: {{aankoop}}', ctx) + '</h1>', onboardingAlinea(state, ctx), kenmerken(state, compartiment, ctx)];
     var pd = teksten().peildatum;
     h.push(p('Regelversie: ' + (r.versie || 'onbekend') + '. ' + (pd ? 'Peildatum van de bronnen: ' + pd + '.' : 'Gemaakt op ' + datumNl() + '.'), ctx));
     var alle = eisen(state, compartiment);
@@ -1095,6 +1149,14 @@
     };
   }
 
+  // De twee contractopties van het scherm Indeling: 'hoogste' (één contract op het hoogste niveau)
+  // of 'perceel' (één contract met meerdere niveaus). Vooraf gekozen: de zuinigste volgens regels.splitsing.
+  function contractAdvies(state) {
+    var adv = splitsAdvies(state);
+    return adv && adv.advies === 'hoogste' ? 'hoogste' : 'perceel';
+  }
+  function kiesContract(state, keuze) { return kiesSplits(state, keuze === 'hoogste' ? 'hoogste' : 'perceel'); }
+
   // keuze: 'buiten' | 'perceel' | 'hoogste' | 'meerdere'. Wisselen draait de vorige keuze eerst terug.
   function kiesSplits(state, keuze) {
     var adv = splitsAdvies(state);
@@ -1138,7 +1200,7 @@
   function bouwTender(state, cs, ctx) {
     var r = regels();
     var a = (state && state.aankoop) || {};
-    var h = [stempel(ctx), '<h1>' + t('Contractstukken voor de tender: {{aankoop}}', ctx) + '</h1>'];
+    var h = [stempel(ctx), '<h1>' + t('Contractstukken voor de tender: {{aankoop}}', ctx) + '</h1>', onboardingAlinea(state, ctx)];
     var buiten = buitenKolommen(state);
     var kolTotaal = cs.reduce(function (n, c) { return n + (c.kolommen || []).length; }, 0);
     h.push('<h2>Kenmerken</h2>');
@@ -1231,6 +1293,57 @@
     };
   }
 
+  // Eén document: Programma van Eisen, motivering per eis en contractsjabloon(s) achter elkaar.
+  function kaal(html) {
+    return String(html)
+      .replace(/<p class="conceptstempel"[\s\S]*?<\/p>/, '')
+      .replace(/<h1>[\s\S]*?<\/h1>/, '')
+      .replace(/<p class="onboarding-melding">[\s\S]*?<\/p>/, '')
+      .replace(/<hr\/>\n<p><small>[\s\S]*?<\/small><\/p>/, '');
+  }
+  function bouwAlles(state, cs, ctx) {
+    var percelen = cs.filter(function (c) { return c.niveau !== 'uitzoeken'; });
+    var delen = [
+      ['pve', 'Programma van Eisen', bouwPve],
+      ['motivering', 'Motivering per eis', bouwMotiveringDoc],
+      ['contract', 'Contractsjabloon', bouwContract]
+    ];
+    var h = [stempel(ctx), '<h1>' + t('Alle contractstukken: {{aankoop}}', ctx) + '</h1>', onboardingAlinea(state, ctx), '<h2>Inhoudsopgave</h2>'];
+    var toc = [], body = [];
+    delen.forEach(function (d, di) {
+      percelen.forEach(function (c, ci) {
+        var kopId = d[0] + '-' + c.niveau;
+        var kop = 'Deel ' + (di + 1) + (percelen.length > 1 ? '.' + (ci + 1) : '') + ': ' + d[1] + ' ' + niveauLabel(c.niveau);
+        toc.push('<li><a href="#' + esc(kopId) + '">' + esc(kop) + '</a></li>');
+        var cx = { word: ctx.word, vars: basisVars(state, c) };
+        body.push('<h1 id="' + esc(kopId) + '" style="page-break-before:always">' + esc(kop) + '</h1>');
+        body.push(kaal(d[2](state, c, cx)));
+      });
+    });
+    h.push('<ul>' + toc.join('\n') + '</ul>');
+    h = h.concat(body);
+    var a = state && state.documentAftekening;
+    if (a) {
+      h.push('<h2>Ondertekening van het hele document</h2>');
+      h.push('<p>' + esc('Naam: ' + a.naam) + '</p><p>' + esc('Functie: ' + a.functie) + '</p><p>' + esc('Datum: ' + datumNl(new Date(a.tijdstip))) + '</p><p>' + esc('Kenmerk: ' + a.kenmerk) + '</p>');
+    }
+    h.push(voet());
+    return h.join('\n');
+  }
+  function alles(state) {
+    var cs = compartimenten(state);
+    zetKeuze(state);
+    var ctxW = { word: true, vars: basisVars(state, null) };
+    var ctxV = { word: false, vars: ctxW.vars };
+    var titel = vul('Alle contractstukken: {{aankoop}}', ctxW);
+    return {
+      bestandsnaam: 'alles-' + slug(((state || {}).aankoop || {}).naam) + '.doc',
+      titel: titel,
+      html: omhul(titel, bouwAlles(state, cs, ctxW)),
+      voorbeeldHtml: bouwAlles(state, cs, ctxV)
+    };
+  }
+
   function verantwoording(state) {
     var c = comps(state);
     var ctxW = { word: true, vars: basisVars(state, null) };
@@ -1262,6 +1375,13 @@
   function download(state, compartiment) { return bewaar(maak(state, compartiment)); }
   function downloadVerantwoording(state) { return bewaar(verantwoording(state)); }
   function downloadTender(state) { return bewaar(tender(state)); }
+  // Eerst de kenmerken over de delen berekenen, dan alles in één document bewaren.
+  function downloadAlles(state) {
+    var cs = compartimenten(state).filter(function (c) { return c.niveau !== 'uitzoeken'; });
+    return Promise.all(cs.map(function (c) {
+      return documentKenmerk(state, c, 'pve').then(function () { return documentKenmerk(state, c, 'motivering'); });
+    })).then(function () { return bewaar(alles(state)); });
+  }
   // Eerst het kenmerk over het hele document berekenen (asynchroon), daarna bewaren.
   function downloadPve(state, compartiment) {
     return documentKenmerk(state, compartiment, 'pve').then(function () { return bewaar(pve(state, compartiment)); });
@@ -1274,10 +1394,11 @@
     maak: maak, download: download, verantwoording: verantwoording, downloadVerantwoording: downloadVerantwoording,
     eisen: eisen, pve: pve, motivering: motivering, downloadPve: downloadPve, downloadMotivering: downloadMotivering,
     afgevallen: afgevallen, voorstellen: voorstellen, voorstelReden: voorstelReden, svbOverzicht: svbOverzicht, tender: tender, downloadTender: downloadTender, compartimenten: compartimenten, buitenKolommen: buitenKolommen,
-    splitsAdvies: splitsAdvies, adviesVoor: adviesVoor, kiesSplits: kiesSplits, splitsTekst: splitsTekst,
+    splitsAdvies: splitsAdvies, contractAdvies: contractAdvies, kiesContract: kiesContract, adviesVoor: adviesVoor, kiesSplits: kiesSplits, splitsTekst: splitsTekst,
     wetVan: wetVan, wetBronnen: wetBronnen, wettelijkRegel: wettelijkRegel, bronnen: bronnenLijst,
     opnemen: opnemen, weghalen: weghalen, aftekenen: aftekenen, aftekeningIntrekken: aftekeningIntrekken, aftekenRegel: aftekenRegel,
-    kenmerkVan: kenmerkVan, documentKenmerk: documentKenmerk,
+    kenmerkVan: kenmerkVan, documentKenmerk: documentKenmerk, documentKenmerkAlles: documentKenmerkAlles, documentAftekenen: documentAftekenen,
+    alles: alles, downloadAlles: downloadAlles, functies: FUNCTIES, zetAftekenaar: zetAftekenaar,
     motiveringTekst: motiveringTekst, slug: slug, datumNl: datumNl
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
