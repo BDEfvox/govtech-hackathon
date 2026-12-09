@@ -52,7 +52,7 @@ Octavian kiest dus *welke* clausules gelden en maakt ze waterdicht. Wij maken ze
    7. **SOV-koppeling:** het doel komt uit Octavians bronveld (bijvoorbeeld "SOV-3"), de vorm (minimumeis of gunningscriterium) uit het profiel.
    8. **Soort regel in het bestek** (brief §6.2), per clausule: `contractbepaling`, `knock-out-eis`, `gunningscriterium`, `uitvoeringsvoorwaarde` of `voorbereiding` (bijvoorbeeld de marktconsultatie, die niet in het bestek staat). De meeste van Octavians teksten zijn contractartikelen (113 artikelen, 6 bijlagen). Het bewijsmoment hangt van deze soort af.
 5. **Dekking:** wettelijke plichten uit `wet.js` die geen gekozen clausule dekt, worden gemeld als "niet gedekt", met bron. Ze worden nooit stil weggelaten.
-6. **Metis-kansen:** na de chataanroepen beoordeelt Metis of de gecontroleerde kandidaten bij de open plek passen. Alleen een signaal; zie hieronder.
+6. **Metis-kansen:** na de chataanroepen beoordeelt Metis of de gecontroleerde kandidaten bij de open plek passen. In een aparte stap beoordeelt het ook elke gekozen clausule (toetsbaar, maas, uitsluiting, relevant). Alleen een signaal; zie hieronder.
 7. **Beoordeling:** de ambtenaar beoordeelt elke open plek: akkoord, andere waarde (met reden) of afwijzen. Een aangepaste waarde krijgt het label "aangepast door ambtenaar".
 8. **PvE:** per clausule de tekst met de ingevulde waarden, plus meetmethode, bewijs, moment, SOV-doel, vorm en bronnen. Export als JSON, CSV en Markdown.
 
@@ -166,8 +166,8 @@ regel, het bewijs, het moment en de leden. Op een open plek staat de waarde die 
 feit), anders `[nog in te vullen: …]`; `{{opdrachtgever}}` is de organisatie. Nooit SVB- of ATLAS-velden.
 
 Grenzen: een latere beoordeling door de ambtenaar verandert `plek.waarde` niet en de ronde draait niet vanzelf opnieuw;
-de kansen gaan dus over het voorstel. De andere variabelen (`{{aankoop}}`, `{{niveau}}`, `{{niveaunaam}}`,
-`{{gegevens}}`) gaan onvervangen mee, zoals in de proef. De kansen zijn niet gekalibreerd.
+de kansen gaan dus over het voorstel. Alleen `{{opdrachtgever}}` wordt vervangen; de andere variabelen
+(`{{aankoop}}`, `{{niveau}}`, `{{niveaunaam}}`, `{{gegevens}}`) gaan onvervangen mee. De kansen zijn niet gekalibreerd.
 
 Ook hier is Metis alleen een signaal: selectie, tekst, soort regel, waarden en zekerheid blijven gelijk. Een vlag
 `mogelijk-niet-relevant` haalt niets uit Octavians selectie; de regel beslist en de ambtenaar bespreekt het. Een
