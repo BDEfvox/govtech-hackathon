@@ -238,5 +238,19 @@
     "taal": "nl",
     "licentie": "Publieke website van Forum Standaardisatie",
     "tekens": 4248
+  },
+  {
+    "id": "dictu-toetsingsinstrument-2026",
+    "titel": "Toetsingsinstrument Soevereiniteit Clouddiensten",
+    "uitgever": "DICTU (Rijksoverheid)",
+    "versie": "v1.0.1 (januari 2026)",
+    "datum": "2026-01",
+    "url": "https://www.dictu.nl/sites/default/files/bestanden/website/DICTU%20Toetsingsinstrument%20Soevereiniteit%20Clouddiensten%20v1.0.1.pdf",
+    "opgehaald": "2026-12-09",
+    "sha256": "6a6a1535436ad0af3ac2aaa3bbe4f5bf5518a66fe0737b50eebecc95bf0c7d46",
+    "soort": "handreiking",
+    "taal": "nl",
+    "licentie": "Rijksoverheid (DICTU), publiek gepubliceerd; geen licentievermelding in het document gevonden",
+    "tekens": 73922
   }
 ]

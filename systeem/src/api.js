@@ -1,13 +1,16 @@
-// Portable request handler for the JSON API in CONTRACT.md.
-// The Node server (src/node/server.js) and the Cloudflare Worker (src/worker/) both wrap this.
-// No platform APIs here: data, storage, clock and id generator arrive through `deps`.
+// Portable afhandeling van de JSON-API uit CONTRACT.md.
+// De Node-server (src/node/server.js) en de Cloudflare Worker (src/worker/) gebruiken allebei deze module.
+// Geen platform-API's hier: data, opslag, klok en id-maker komen binnen via `deps`.
 
 import { maakAnalyse, voerAiStapUit, heranalyseer } from './analyse.js';
 import { beoordeel, pasAan, markeerOpnieuw } from './beoordeling.js';
 import { individueleEisen, pve } from './pve.js';
 import { bouwBoom } from './boom.js';
-import { context as bronContext, vindCitaat } from './bronnen.js';
+import * as bronnen from './bronnen.js';
 import { controleer } from './wet.js';
+import { maakMeetbaar, selectieUitIds, beoordeelVoorstel, wijzigProfiel, voegMetisToe } from './meetbaar.js';
+import { meetbaarPve, MOCK_UITLEG } from './meetbaar-pve.js';
+import { valideerAanvraag, valideerOordeel, valideerProfiel } from './meetbaar-invoer.js';
 
 export const VERSIE = '0.1.0';
 
@@ -16,8 +19,11 @@ const BESTUURSLAGEN = ['gemeente', 'provincie', 'waterschap', 'rijk'];
 const KRITIKALITEIT = ['kritiek', 'kern', 'ondersteunend'];
 const BBN = ['BBN1', 'BBN2', 'BBN3'];
 const FORMATEN = ['json', 'md', 'csv', 'doc'];
-const DOMEINFOUTEN = ['BeoordelingFout', 'PveFout', 'InvoerFout', 'AnalyseFout'];
-// Shared across API handlers, including the per-request Worker handlers.
+const MEETBAAR_FORMATEN = ['json', 'csv', 'md'];
+const DOMEINFOUTEN = ['BeoordelingFout', 'PveFout', 'InvoerFout', 'AnalyseFout', 'MeetbaarFout'];
+// Analyses en meetbaar-resultaten delen één opslag; het voorvoegsel van het id houdt ze uit elkaar.
+const isMeetbaarId = (id) => String(id).startsWith('mb_');
+// Gedeeld door alle handlers, ook die de Worker per verzoek maakt.
 const mutaties = new Map();
 
 export class ApiFout extends Error {
@@ -52,14 +58,22 @@ function json(status, body) {
   return { status, headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify(body) };
 }
 
+function bijlage(uit) {
+  return {
+    status: 200,
+    headers: { 'content-type': uit.mime, 'content-disposition': `attachment; filename="${uit.bestandsnaam}"` },
+    body: uit.inhoud,
+  };
+}
+
 function vereist(waarde, veld) {
   if (typeof waarde !== 'string' || !waarde.trim()) throw new ApiFout(400, 'ontbrekend_veld', `Veld '${veld}' ontbreekt.`);
   return waarde.trim();
 }
 
 /**
- * @param {object} deps  { site, catalogusVng, corpus, kandidaatPassages, provider, casussen, opslag, nu, id, aiAllesToegestaan, logFout }
- *   opslag: { lees(id) → Analyse|null, schrijf(analyse), lijst() → [{id, naam, bijgewerkt}] }
+ * @param {object} deps  { site, catalogusVng, corpus, kandidaatPassages, clausules, provider, casussen, opslag, nu, id, aiAllesToegestaan, logFout }
+ *   opslag: { lees(id) → object|null, schrijf(object), lijst() → [{id, naam, bijgewerkt}] }
  */
 export function maakApi(deps) {
   const { opslag } = deps;
@@ -73,9 +87,60 @@ export function maakApi(deps) {
   }
 
   async function laad(id) {
-    const a = await opslag.lees(id);
+    const a = isMeetbaarId(id) ? null : await opslag.lees(id);
     if (!a) throw new ApiFout(404, 'onbekende_analyse', `Analyse '${id}' bestaat niet (meer).`);
     return a;
+  }
+
+  async function laadMeetbaar(id) {
+    const m = isMeetbaarId(id) ? await opslag.lees(id) : null;
+    if (!m) throw new ApiFout(404, 'onbekend_meetbaar', `Meetbaar-resultaat '${id}' bestaat niet (meer).`);
+    return m;
+  }
+
+  /** Lees, wijzig (puur), zet de tijd en bewaar; wijzigingen op hetzelfde id lopen na elkaar. */
+  function wijzigMeetbaar(id, wijzig) {
+    return metMutatie(id, async () => {
+      const oud = await laadMeetbaar(id);
+      const nieuw = await kern(() => wijzig(oud));
+      nieuw.bijgewerkt = nu().toISOString();
+      await opslag.schrijf(nieuw);
+      return json(200, nieuw);
+    });
+  }
+
+  async function nieuwMeetbaar(body) {
+    const aanvraag = await kern(() => valideerAanvraag(body, { aantalClausules: deps.clausules.aantal }));
+    const selectie = await kern(() => selectieUitIds(deps.clausules, {
+      ...aanvraag.casus.selectie, gekozen: aanvraag.gekozen, afvallers: aanvraag.afvallers,
+    }));
+    const { provider } = deps;
+    if (!provider || provider.beschikbaar === false) {
+      throw new ApiFout(503, 'geen_provider', `Meetbaar maken kan nu niet. ${provider?.reden || 'Er is geen AI-provider geconfigureerd.'} Er is niets bewaard.`);
+    }
+    const zonderMetis = await kern(() => maakMeetbaar(aanvraag.casus, {
+      selectie, corpus: deps.corpus, bronnen, provider, nu, inkoperDocumenten: aanvraag.inkoperDocumenten,
+    }));
+    const { perAanroep } = zonderMetis.ai;
+    if (perAanroep.length && perAanroep.every((a) => a.fout)) {
+      throw new ApiFout(502, 'ai_fout', `Alle ${perAanroep.length} modelaanroepen zijn mislukt: ${perAanroep[0].fout} Er is niets bewaard.`);
+    }
+    // Metis-kansen na de chataanroepen (hoogstens twee per grootheid). Mislukt Metis, dan staat dat per voorstel
+    // als 'niet-gedraaid' met een reden; het Meetbaar wordt toch bewaard.
+    const { meetbaar } = await kern(() => voegMetisToe(zonderMetis, { provider, nu }));
+    const tijd = nu().toISOString();
+    const uit = {
+      id: `mb_${deps.id().replace(/^an_/, '')}`,
+      soort: 'meetbaar',
+      status: 'meetbaar',
+      aangemaakt: tijd,
+      bijgewerkt: tijd,
+      ...(provider.naam === 'mock' ? { mock: true, mockUitleg: MOCK_UITLEG } : {}),
+      invoer: aanvraag.casus,
+      ...meetbaar,
+    };
+    await opslag.schrijf(uit);
+    return json(201, uit);
   }
 
   function vindSuggestie(analyse, sid) {
@@ -91,7 +156,7 @@ export function maakApi(deps) {
       if (e instanceof ApiFout) throw e;
       if (e?.name === 'AiFout') throw new ApiFout(502, 'ai_fout', e.message);
       if (e?.domein === true || DOMEINFOUTEN.includes(e?.name)) {
-        throw new ApiFout(e.status || 400, e.code || 'ongeldige_invoer', e.message);
+        throw new ApiFout(e.status || (e.code === 'onbekend_voorstel' ? 404 : 400), e.code || 'ongeldige_invoer', e.message);
       }
       throw e;
     }
@@ -133,12 +198,12 @@ export function maakApi(deps) {
     ['GET', /^\/api\/bronnen\/([^/]+)\/context$/, async ({ params: [bronId], query }) => {
       const citaat = vereist(query.get('citaat'), 'citaat');
       if (!deps.corpus.bronnen.some((b) => b.id === bronId)) throw new ApiFout(404, 'onbekende_bron', `Bron '${bronId}' bestaat niet.`);
-      const ctx = bronContext(deps.corpus, bronId, citaat);
+      const ctx = bronnen.context(deps.corpus, bronId, citaat);
       if (!ctx) throw new ApiFout(404, 'citaat_niet_gevonden', 'Dit citaat staat niet letterlijk in de opgeslagen bron.');
       return json(200, ctx);
     }],
 
-    ['GET', /^\/api\/analyses$/, async () => json(200, await opslag.lijst())],
+    ['GET', /^\/api\/analyses$/, async () => json(200, (await opslag.lijst()).filter((a) => !isMeetbaarId(a.id)))],
 
     ['POST', /^\/api\/analyses$/, async ({ body }) => {
       const analyse = await kern(() => maakAnalyse(body, deps));
@@ -180,7 +245,7 @@ export function maakApi(deps) {
         door: vereist(body && body.door, 'door'),
         toelichting: (body && body.toelichting) || null,
       }, {
-        vindCitaat: (t, o) => vindCitaat(deps.corpus, t, o),
+        vindCitaat: (t, o) => bronnen.vindCitaat(deps.corpus, t, o),
         controleer: (s, inv) => controleer(s, inv),
       }, nu()));
       return json(200, await bewaar(nieuw));
@@ -203,15 +268,25 @@ export function maakApi(deps) {
       const formaat = query.get('formaat') || 'json';
       if (!FORMATEN.includes(formaat)) throw new ApiFout(400, 'onbekend_formaat', `Formaat moet een van ${FORMATEN.join(', ')} zijn.`);
       const analyse = await laad(id);
-      const uit = await kern(() => pve(analyse, formaat));
-      return {
-        status: 200,
-        headers: {
-          'content-type': uit.mime,
-          'content-disposition': `attachment; filename="${uit.bestandsnaam}"`,
-        },
-        body: uit.inhoud,
-      };
+      return bijlage(await kern(() => pve(analyse, formaat)));
+    }],
+
+    ['POST', /^\/api\/meetbaar$/, ({ body }) => nieuwMeetbaar(body)],
+
+    ['GET', /^\/api\/meetbaar\/([^/]+)$/, async ({ params: [id] }) => json(200, await laadMeetbaar(id))],
+
+    ['POST', /^\/api\/meetbaar\/([^/]+)\/voorstellen\/([^/]+)\/oordeel$/, ({ params: [id, vid], body }) =>
+      wijzigMeetbaar(id, (m) => beoordeelVoorstel(m, vid, valideerOordeel(body), nu))],
+
+    ['POST', /^\/api\/meetbaar\/([^/]+)\/profiel$/, ({ params: [id], body }) => wijzigMeetbaar(id, (m) => {
+      const { doel, niveau, reden, door } = valideerProfiel(body);
+      return wijzigProfiel(m, doel, niveau, reden, door, nu);
+    })],
+
+    ['GET', /^\/api\/meetbaar\/([^/]+)\/pve$/, async ({ params: [id], query }) => {
+      const formaat = query.get('formaat') || 'json';
+      if (!MEETBAAR_FORMATEN.includes(formaat)) throw new ApiFout(400, 'onbekend_formaat', `Formaat moet een van ${MEETBAAR_FORMATEN.join(', ')} zijn.`);
+      return bijlage(meetbaarPve(await laadMeetbaar(id), formaat));
     }],
   ];
 

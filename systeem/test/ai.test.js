@@ -442,7 +442,7 @@ test('GreenPT chat: verzoekvorm, headers, model en impact genormaliseerd', async
   const r = await p.chat({ systeem: 'S', gebruiker: 'G', json: true, maxTokens: 500, temperatuur: 0 });
   assert.equal(req.url, 'https://api.greenpt.ai/v1/chat/completions');
   assert.equal(req.init.headers.Authorization, `Bearer ${SLEUTEL}`);
-  assert.equal(req.body.model, 'glm-5.3');
+  assert.equal(req.body.model, 'deepseek-v4.1-flash-1017');
   assert.deepEqual(req.body.response_format, { type: 'json_object' });
   assert.deepEqual(req.body.messages.map((m) => m.role), ['system', 'user']);
   assert.equal(req.body.max_tokens, 500);

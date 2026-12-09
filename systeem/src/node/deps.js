@@ -15,7 +15,7 @@ export const REPO = path.resolve(SYSTEEM, '..');
 function leesJson(rel) {
   const p = path.join(SYSTEEM, rel);
   if (!fs.existsSync(p)) {
-    throw new Error(`${rel} ontbreekt. Bouw eerst de data: npm run bouw:bronnen && npm run bouw:catalogus`);
+    throw new Error(`${rel} ontbreekt. Bouw eerst de data: npm run bouw:bronnen && npm run bouw:catalogus (data/clausules.json: python3 scripts/bouw_selectie.py)`);
   }
   return JSON.parse(fs.readFileSync(p, 'utf8'));
 }
@@ -48,6 +48,7 @@ export function maakNodeDeps(opties = {}) {
     catalogusVng: leesJson('data/catalogus-vng.json'),
     kandidaatPassages: leesJson('data/kandidaat-passages.json'),
     sjabloonLetterlijk: leesJson('data/sjabloon-letterlijk.json'),
+    clausules: leesJson('data/clausules.json'),
     casussen: laadCasussen(),
     provider,
     opslag: maakBestandsOpslag(opties.opslagMap || path.join(SYSTEEM, 'data', 'sessies')),

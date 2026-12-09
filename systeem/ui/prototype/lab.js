@@ -1,4 +1,4 @@
-// Proeflab: speelt één opgenomen run af (bronnen-eerst). De pagina haalt alleen ./bronnen-eerst-hilversum-esb.json op
+// Prototype bronnen-eerst (voorheen Proeflab): speelt één opgenomen run af (bronnen-eerst). De pagina haalt alleen ./bronnen-eerst-hilversum-esb.json op
 // en doet geen API-aanroepen. Alle getallen komen uit het bestand (zie lab-data.js); alleen uitleg staat vast in de tekst.
 import * as L from './lab-data.js';
 
@@ -68,7 +68,7 @@ function toonIdee() {
   const r = run();
   const c = L.runCijfers(r);
   const stappen = [
-    { wie: 'Inkoper', titel: 'Invoer: FUNC en SEAL', badge: ['beslist', 'beslist'], tekst: 'De inkoper vult in wat de dienst moet doen (leveringsmodel, gegevens, schaal, omschrijving) en welk SEAL-niveau gevraagd wordt.', cijfers: [[L.profielRijen(r.profiel).length, 'velden ingevuld']] },
+    { wie: 'Inkoper', titel: 'Invoer: FUNC en SEAL', badge: ['beslist', 'beslist'], tekst: 'De inkoper vult in wat de dienst moet doen (leveringsmodel, gegevens, schaal, omschrijving). In deze opname is het SEAL-niveau ook invoer, overgenomen uit de aanbesteding. In het doelsysteem bepalen vaste regels het niveau per SOV-doel.', cijfers: [[L.profielRijen(r.profiel).length, 'velden ingevuld']] },
     { wie: 'Regels', titel: 'Welke bronnen gelden', badge: ['vaste regel, 100% herleidbaar', 'vast'], tekst: 'Regels van ons bepalen uit SEAL, FUNC en WET welke bronnen gelden. De regel zelf is geen bron.', cijfers: [[c.regels, 'regels toegepast'], [c.bronnen, 'bronnen']] },
     { wie: 'Zoeken', titel: 'Passages ophalen', badge: ['geen AI', 'vast'], tekst: 'Alleen in de normbronnen. Eerdere aanbestedingen zijn uitgesloten als bron.', cijfers: [[c.passages, 'passages']] },
     { wie: 'Chat-model', titel: 'Eisen opstellen', badge: ['stelt voor', 'ai'], tekst: 'Het model schrijft eisen uitsluitend uit de gegeven passages en geeft per eis een letterlijk citaat.', cijfers: [[c.eisen, 'eisen opgesteld'], [c.aanroepen, 'aanroepen']] },
@@ -84,7 +84,7 @@ function toonIdee() {
     h('p', null, s.tekst),
     s.cijfers.length ? h('div', { class: 'cijfers' }, s.cijfers.map(([n, t, k]) => h('div', { class: `cijfer ${k || ''}` }, h('b', null, getal(n)), t))) : null)));
   vul($('#stelling'),
-    h('div', { class: 'kern' }, h('strong', null, 'De AI kiest niet welke bronnen gelden en beslist niet. Regels kiezen, de code controleert, de ambtenaar beslist.')),
+    h('div', { class: 'kern' }, h('strong', null, 'De AI kiest niet welke bronnen gelden: regels kiezen, de code controleert de citaten, de ambtenaar beslist. Let op: in dit prototype kiest het model nog wel de soort van elke eis (knock-out, wens) en het aantal eisen.')),
     h('div', null,
       h('strong', null, 'Nog niet in deze run'),
       h('p', { class: 'klein' }, 'Functionele eisen (wat de dienst moet kunnen) worden straks opgesteld uit FUNC plus bronnen als GEMMA. In deze run komen alle eisen uit SEAL-, FUNC- en WET-regels met normbronnen.')));
@@ -125,7 +125,7 @@ function toonInvoer() {
         h('div', null, h('h4', null, 'Herkomst van het SEAL-niveau'), label('niet meegestuurd', 'bad'), h('p', { class: 'klein' }, bm.sealHerkomst))),
       h('h4', { class: 'tussen' }, `Eerdere aanbestedingen: uitgesloten als bron (${bm.uitgesloten.length})`),
       h('ul', { class: 'lijst' }, bm.uitgesloten.map((u) => h('li', null, u.titel, ' ', h('span', { class: 'zacht klein' }, `(${u.id})`)))),
-      h('p', { class: 'klein' }, 'Reden: een eerdere aanbesteding is geen bron. Later gebruiken we ze als antwoordsleutel om te meten wat we missen.'),
+      h('p', { class: 'klein' }, 'In deze run waren eerdere aanbestedingen uitgesloten als bron. In de meetbaar-stroom tellen ze wel als precedent: nooit als bron voor zichzelf, en met een plafond op de zekerheid.'),
       h('div', { class: `controle-lijn ${bm.schoon ? 'ok' : 'bad'}`, role: 'status' },
         h('strong', null, bm.schoon ? 'Gecontroleerd: ' : 'Let op: '),
         bm.schoon
@@ -336,7 +336,7 @@ function toonOntbreekt() {
 // ---------------------------------------------------------------- 8. woordenlijst
 
 const WOORDEN = [
-  ['SEAL', 'Zekerheidsniveau voor digitale soevereiniteit in het EU Cloud Sovereignty Framework, van SEAL-0 tot SEAL-4. Hoe hoger, hoe meer controle binnen de EU. De inkoper kiest het niveau.'],
+  ['SEAL', 'Zekerheidsniveau voor digitale soevereiniteit in het EU Cloud Sovereignty Framework, van SEAL-0 tot SEAL-4. Hoe hoger, hoe meer controle binnen de EU. In dit prototype is het niveau invoer; in het doelsysteem bepalen vaste regels het per SOV-doel (Octavians formule v3, later op main).'],
   ['SOV', 'De 8 soevereiniteitsdoelstellingen van het CSF: SOV-1 strategisch, SOV-2 juridisch, SOV-3 data en AI, SOV-4 operationeel, SOV-5 toeleveringsketen, SOV-6 technologie, SOV-7 veiligheid en naleving, SOV-8 duurzaamheid. Per doelstelling geldt een minimaal SEAL-niveau.'],
   ['FUNC', 'Wat de dienst moet doen: leveringsmodel, gegevens, schaal en een omschrijving. Dit vult de inkoper in.'],
   ['WET', 'De wettelijke ondergrens en grenzen die het systeem toevoegt, zoals proportionaliteit, gelijke behandeling, "of gelijkwaardig" en geen merknamen.'],

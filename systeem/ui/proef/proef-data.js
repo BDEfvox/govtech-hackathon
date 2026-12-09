@@ -1,0 +1,646 @@
+// Datalogica van de weergave "Proef: zaaksysteem": een afgespeelde opname van de meetbaar-stroom.
+// Pure functies zonder imports. De functies uit de portable core (beoordeelVoorstel, wijzigProfiel, maakMeetbaarPve,
+// meetbaarPve) worden meegegeven als `kern`: in de browser uit kern/meetbaar.js, in de test uit src/meetbaar.js.
+// Zo staat er nergens een tweede versie van de logica. Alle aantallen komen uit de opname en de browserstaat.
+
+export const KERN_NODIG = ['beoordeelVoorstel', 'wijzigProfiel', 'maakMeetbaarPve', 'meetbaarPve'];
+
+export const SOORTEN = ['aanbestedingsfeit', 'profielkeuze', 'meetwaarde', 'beleidskeuze', 'inschrijver', 'onbekend'];
+export const SOORT_LABEL = {
+  aanbestedingsfeit: 'Aanbestedingsfeit',
+  profielkeuze: 'Profielkeuze',
+  meetwaarde: 'Meetwaarde',
+  beleidskeuze: 'Beleidskeuze',
+  inschrijver: 'Inschrijver',
+  onbekend: 'Onbekende open plek',
+};
+
+/** Wie deed een stap. Dezelfde rollen als in het swimlane-diagram; Metis geeft alleen een signaal en beslist niets. */
+export const WIE = { regel: 'Regel', taalmodel: 'Taalmodel', code: 'Code', metis: 'Metis (signaal)', ambtenaar: 'Ambtenaar' };
+
+export const STATUS_VOORSTEL = {
+  voorgesteld: 'voorstel met gecontroleerd citaat',
+  'waarde-niet-in-citaat': 'waarde staat niet letterlijk in het citaat',
+  afgewezen: 'citaat niet letterlijk gevonden: door code afgewezen',
+  'geen-waarde': 'geen waarde in de bronnen',
+  'geen-passages': 'geen passages gevonden',
+  'niet-gedraaid': 'niet gedraaid',
+  fout: 'fout bij de aanroep',
+};
+
+export const OORDEEL_LABEL = { open: 'nog niet beoordeeld', akkoord: 'akkoord', 'andere-waarde': 'andere waarde', afgewezen: 'afgewezen' };
+
+export class ProefFout extends Error {
+  constructor(bericht) {
+    super(bericht);
+    this.name = 'ProefFout';
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Opname
+
+/** Controleert de vorm van de opname (CONTRACT.md, "Meetbaar"). Gooit een ProefFout met een leesbare reden. */
+export function controleerOpname(o) {
+  if (!o || typeof o !== 'object') throw new ProefFout('De opname is geen object.');
+  if (o.versie !== 'proeflab-meetbaar-1') throw new ProefFout(`Onbekende versie van de opname: ${String(o.versie)}.`);
+  const m = o.meetbaar;
+  if (!m || !Array.isArray(m.clausules) || !Array.isArray(m.voorstellen)) throw new ProefFout('De opname mist meetbaar.clausules of meetbaar.voorstellen.');
+  if (!o.spoor || !Array.isArray(o.spoor.aanroepen)) throw new ProefFout('De opname mist het spoor (prompts en antwoorden).');
+  return o;
+}
+
+/** De kern moet de vier functies leveren; anders weigeren we liever dan iets na te bouwen. */
+export function controleerKern(kern) {
+  const mist = KERN_NODIG.filter((k) => typeof kern?.[k] !== 'function');
+  if (mist.length) throw new ProefFout(`De kernmodules ontbreken: ${mist.join(', ')}.`);
+  return kern;
+}
+
+const allePlekken = (m) => m.clausules.flatMap((c) => c.openPlekken.map((p) => ({ clausule: c, plek: p })));
+
+// ---------------------------------------------------------------------------------------------
+// Metis: alleen lezen wat in de opname staat. Een kans is een signaal; hij verandert niets aan waarde of zekerheid.
+
+/** Een kans in Nederlandse notatie met twee decimalen (0.206 → "0,21"). */
+export const kansTekst = (x) => (typeof x === 'number' && Number.isFinite(x) ? x.toFixed(2).replace('.', ',') : 'n.v.t.');
+
+/** De kans van één kandidaat met de rondes erachter, of null als Metis hem niet beoordeelde. */
+export function metisKans(metis) {
+  if (typeof metis?.kans !== 'number') return null;
+  const kansen = Array.isArray(metis.kansen) ? metis.kansen : [];
+  const spreiding = typeof metis.spreiding === 'number' ? metis.spreiding : null;
+  return {
+    kans: metis.kans,
+    kansen,
+    spreiding,
+    tekst: kansTekst(metis.kans),
+    rondes: kansen.length > 1 ? `twee rondes: ${kansen.map(kansTekst).join(' en ')}; spreiding ${kansTekst(spreiding)}` : 'één ronde (één kandidaat), geen spreiding',
+  };
+}
+
+const vlaggenVan = (v) => v?.signalen?.vlaggen ?? [];
+
+/** De Metis-aanroepen van één voorstel uit het spoor: state, vragen en antwoorden per ronde. */
+export function metisSpoor(opname, voorstelId) {
+  return (opname.spoor.metis ?? []).filter((a) => a.voorstelId === voorstelId);
+}
+
+/** Het verbruik en de uitkomst van Metis, apart van de aanroepen van het taalmodel. Null zonder Metis in de opname. */
+export function metisFeiten(m) {
+  const x = m.metis;
+  if (!x) return null;
+  return {
+    model: x.model ?? null,
+    beschikbaar: x.beschikbaar !== false,
+    aanroepen: x.aanroepen ?? 0,
+    invoerTokens: x.invoerTokens ?? null,
+    energieWh: x.energieWh ?? null,
+    co2Gram: x.co2Gram ?? null,
+    fouten: x.fouten ?? 0,
+    gesignaleerd: x.gesignaleerd ?? 0,
+    gevlagd: x.gevlagd ?? 0,
+  };
+}
+
+/** Sorteert de kaarten: 'regeltabel' (zoals de opname) of 'metis' (de vaste regel uit beoordelingsvolgorde). */
+export function sorteerGrootheden(gs, m, volgorde = 'regeltabel') {
+  const ids = m.beoordelingsvolgorde?.ids;
+  if (volgorde !== 'metis' || !ids?.length) return [...gs];
+  const plaats = new Map(ids.map((id, i) => [id, i]));
+  const op = (g) => plaats.get(g.id) ?? ids.length;
+  return [...gs].sort((a, b) => op(a) - op(b));
+}
+
+/** Feiten van de run: casus, model, aanroepen, tokens, energie, duur. */
+export function feiten(opname) {
+  const m = opname.meetbaar;
+  const ai = m.ai ?? {};
+  return {
+    casus: m.casus?.naam ?? opname.casusId,
+    organisatie: m.casus?.organisatie ?? null,
+    voorbeeld: m.casus?.voorbeeld === true,
+    mock: opname.mock === true,
+    gemaakt: opname.gemaakt ?? null,
+    model: ai.model ?? null,
+    aanroepen: ai.aanroepen ?? opname.spoor.aanroepen.length,
+    invoerTokens: ai.invoerTokens ?? null,
+    uitvoerTokens: ai.uitvoerTokens ?? null,
+    energieWh: ai.energieWh ?? null,
+    co2Gram: ai.co2Gram ?? null,
+    fouten: ai.fouten ?? 0,
+    duurMs: m.duurMs ?? null,
+    versie: m.versie ?? null,
+    metis: metisFeiten(m),
+  };
+}
+
+/** Het profiel dat in de prompts aan het model is meegegeven (blok OPDRACHT). Uit het spoor, niet verzonnen. */
+export function opdrachtUitSpoor(opname) {
+  for (const a of opname.spoor.aanroepen) {
+    const t = String(a.gebruiker ?? '');
+    const i = t.indexOf('\nOPDRACHT\n');
+    if (i < 0) continue;
+    const rest = t.slice(i + '\nOPDRACHT\n'.length);
+    const eind = rest.indexOf('\n\nBRONPASSAGES');
+    try {
+      return JSON.parse(eind >= 0 ? rest.slice(0, eind) : rest);
+    } catch {
+      /* volgende aanroep proberen */
+    }
+  }
+  return null;
+}
+
+/** De casusvelden zoals de opname ze bewaart, plus de feiten die code uit de casus invulde (met afleiding). */
+export function casusVelden(opname) {
+  const m = opname.meetbaar;
+  const c = m.casus ?? {};
+  const velden = [
+    ['Naam', c.naam],
+    ['Organisatie', c.organisatie],
+    ['Niveau (aanname)', Number.isInteger(c.niveau) ? `SEAL-${c.niveau}` : null],
+    ['Herkomst niveau', c.niveauHerkomst],
+    ['Tendersoort', c.tendersoort],
+    ['Voorbeeldcasus', c.voorbeeld === true ? 'ja: zelfgekozen voorbeeldwaarden, geen echte aanbesteding' : 'nee'],
+    ['Uitgesloten bronnen (leave-one-out)', (c.uitsluitenBronnen ?? []).length ? c.uitsluitenBronnen.join(', ') : 'geen (er is geen eigen aanbestedingsdocument)'],
+  ].filter(([, v]) => v != null && v !== '');
+  const opdracht = opdrachtUitSpoor(opname);
+  const ingevuld = allePlekken(m)
+    .filter(({ plek }) => (plek.soort === 'aanbestedingsfeit' || plek.soort === 'profielkeuze') && plek.waarde)
+    .map(({ clausule, plek }) => ({ clausuleId: clausule.id, titel: clausule.titel, label: plek.label, waarde: plek.waarde, afleiding: plek.afleiding ?? null, herkomst: plek.herkomst ?? null }));
+  return { velden, opdracht, ingevuld };
+}
+
+/** Aantal passages dat de opname voor de documenten van de inkoper meldt (logstap "bronnen"), of null. */
+function gemeldePassages(m) {
+  const stap = (m.log ?? []).find((l) => l.actie === 'bronnen' && /document/.test(l.uitkomst ?? ''));
+  const r = stap ? /\((\d+) passages?\)/.exec(stap.uitkomst) : null;
+  return r ? Number(r[1]) : null;
+}
+
+/** De documenten van de inkoper, met de tekst opgebouwd uit de passages in het spoor (deel 1, 2, …). */
+export function inkoperDocumenten(opname) {
+  const m = opname.meetbaar;
+  const passages = Object.values(opname.spoor.passages ?? {});
+  const gemeld = gemeldePassages(m);
+  const docs = (m.casus?.inkoperDocumenten ?? []).map((d) => {
+    const delen = passages
+      .filter((p) => p.bronId === d.bronId)
+      .map((p) => ({ ...p, n: Number(/#(\d+)$/.exec(p.id)?.[1] ?? 0) }))
+      .sort((a, b) => a.n - b.n);
+    const nrs = delen.map((p) => p.n);
+    const aaneengesloten = nrs.every((n, i) => n === i + 1);
+    return { bronId: d.bronId, titel: d.titel, delen, tekst: delen.map((p) => p.tekst).join('\n\n'), aaneengesloten };
+  });
+  const totaal = docs.reduce((s, d) => s + d.delen.length, 0);
+  const volledig = gemeld == null ? null : gemeld === totaal && docs.every((d) => d.aaneengesloten);
+  return docs.map((d) => ({ ...d, volledig, gemeldePassages: gemeld }));
+}
+
+/** Octavians selectie: gekozen per hoofdstuk, afvallers per regel en daarbinnen per reden. */
+export function selectie(opname) {
+  const m = opname.meetbaar;
+  const s = m.selectie ?? {};
+  const gekozenPerHoofdstuk = new Map();
+  for (const c of m.clausules) {
+    const h = c.hoofdstuk ?? 'Zonder hoofdstuk';
+    if (!gekozenPerHoofdstuk.has(h)) gekozenPerHoofdstuk.set(h, []);
+    gekozenPerHoofdstuk.get(h).push(c);
+  }
+  const perRegel = new Map();
+  for (const a of s.afvallers ?? []) {
+    if (!perRegel.has(a.regel)) perRegel.set(a.regel, new Map());
+    const r = perRegel.get(a.regel);
+    if (!r.has(a.reden)) r.set(a.reden, []);
+    r.get(a.reden).push(a);
+  }
+  const afvallers = [...perRegel].map(([regel, redenen]) => ({
+    regel,
+    aantal: [...redenen.values()].reduce((t, l) => t + l.length, 0),
+    redenen: [...redenen].map(([reden, items]) => ({ reden, items })),
+  })).sort((a, b) => b.aantal - a.aantal || a.regel.localeCompare(b.regel));
+  return {
+    bron: s.bron ?? null,
+    bibliotheek: s.bibliotheek?.aantal ?? m.clausules.length + (s.afvallers ?? []).length,
+    gekozen: m.clausules.length,
+    afgevallen: (s.afvallers ?? []).length,
+    gekozenPerHoofdstuk: [...gekozenPerHoofdstuk].map(([hoofdstuk, clausules]) => ({ hoofdstuk, clausules })),
+    afvallers,
+    redenGekozenInOpname: m.clausules.some((c) => c.reden != null),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Open plekken
+
+/** Wat er met één open plek gebeurt, op grond van soort, status en wie (zoals de kern ze vastlegde). */
+export function plekUitkomst(m, plek) {
+  if ((plek.soort === 'aanbestedingsfeit' || plek.soort === 'profielkeuze') && plek.waarde) {
+    return { soort: 'code', tekst: `ingevuld door code: ${plek.waarde}`, detail: [plek.afleiding, plek.herkomst && `herkomst: ${plek.herkomst}`].filter(Boolean).join(' · ') || null };
+  }
+  if (plek.soort === 'meetwaarde') {
+    const v = (m.voorstellen ?? []).find((x) => x.id === plek.voorstelId);
+    if (plek.status === 'voorgesteld') return { soort: 'voorstel', tekst: `voorstel: ${plek.waarde}`, detail: v ? `${v.zekerheid}% volgens regel` : null, voorstelId: plek.voorstelId };
+    if (plek.status === 'eenheid-past-niet') return { soort: 'ambtenaar', tekst: 'open: de ambtenaar vult in (eenheid past niet)', detail: plek.reden ?? null, voorstelId: plek.voorstelId };
+    return { soort: 'ambtenaar', tekst: 'open: de ambtenaar vult in (geen waarde uit de bronnen)', detail: plek.reden ?? null, voorstelId: plek.voorstelId };
+  }
+  if (plek.soort === 'inschrijver') return { soort: 'inschrijver', tekst: 'open: in te vullen door inschrijver', detail: plek.toelichting ?? null };
+  if (plek.soort === 'beleidskeuze') return { soort: 'inkoper', tekst: 'open: beleidskeuze van de inkoper (geen voorstel)', detail: plek.toelichting ?? null };
+  return { soort: 'inkoper', tekst: 'open: in te vullen door inkoper', detail: plek.reden ?? plek.toelichting ?? null };
+}
+
+/** Alle open plekken, gegroepeerd per soort, met de uitkomst. */
+export function openPlekken(m) {
+  const alle = allePlekken(m).map(({ clausule, plek }) => ({ clausuleId: clausule.id, clausuleTitel: clausule.titel, plek, uitkomst: plekUitkomst(m, plek) }));
+  const groepen = SOORTEN.map((soort) => ({ soort, label: SOORT_LABEL[soort], plekken: alle.filter((x) => x.plek.soort === soort) })).filter((g) => g.plekken.length);
+  const perUitkomst = {};
+  for (const x of alle) perUitkomst[x.uitkomst.soort] = (perUitkomst[x.uitkomst.soort] ?? 0) + 1;
+  return { totaal: alle.length, groepen, perUitkomst, alle };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Grootheden (één voorstel per grootheid)
+
+export function bronSoortLabel(soort) {
+  if (soort === 'wet') return 'wet';
+  if (['norm', 'handreiking', 'beleid', 'voorwaarden'].includes(soort)) return 'norm';
+  if (soort === 'inkoper') return 'document van de inkoper';
+  if (soort === 'aanbesteding') return 'precedent';
+  return soort ? `onbekend (${soort})` : null;
+}
+
+const GETALWOORDEN = ['een', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien', 'elf', 'twaalf', 'dertien', 'veertien', 'vijftien', 'twintig', 'dertig', 'veertig', 'vijftig', 'zestig', 'negentig', 'honderd'];
+
+/** Delen van `tekst` met de waarde gemarkeerd: [{ t, m }]. Eerst de hele waarde (hoofdletterongevoelig), anders elk
+ *  getal of getalwoord uit de waarde, van links naar rechts. Alleen voor de weergave; de controle zelf doet de kern. */
+export function markeer(tekst, waarde) {
+  const t = String(tekst ?? '');
+  if (!waarde || !t) return [{ t, m: false }];
+  const laag = t.toLowerCase();
+  const heel = String(waarde).toLowerCase().trim();
+  const bereiken = [];
+  const i = laag.indexOf(heel);
+  if (heel && i >= 0) bereiken.push([i, i + heel.length]);
+  else {
+    let cursor = 0;
+    for (const w of heel.split(/[\s()]+/).filter(Boolean)) {
+      const kaal = w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%]+$/gu, '');
+      if (!kaal || !(/\d/.test(kaal) || GETALWOORDEN.includes(kaal))) continue;
+      let j = laag.indexOf(kaal, cursor);
+      if (j < 0) j = laag.indexOf(kaal);
+      if (j < 0) continue;
+      bereiken.push([j, j + kaal.length]);
+      cursor = j + kaal.length;
+    }
+  }
+  bereiken.sort((a, b) => a[0] - b[0]);
+  const uit = [];
+  let pos = 0;
+  for (const [a, b] of bereiken) {
+    if (a < pos) continue;
+    if (a > pos) uit.push({ t: t.slice(pos, a), m: false });
+    uit.push({ t: t.slice(a, b), m: true });
+    pos = b;
+  }
+  if (pos < t.length) uit.push({ t: t.slice(pos), m: false });
+  return uit;
+}
+
+/** De alternatieven van een voorstel (veld `alternatieven`, zelfde velden als een voorstel). Leeg als het veld ontbreekt. */
+export function alternatieven(v) {
+  return (Array.isArray(v?.alternatieven) ? v.alternatieven : [])
+    .map((a, index) => ({ ...a, index }))
+    .filter((a) => a && typeof a.waarde === 'string' && a.waarde.trim());
+}
+
+export function bronNaam(bron) {
+  if (!bron) return 'onbekende bron';
+  return [bron.titel ?? bron.bronId, bron.plaats].filter(Boolean).join(', ');
+}
+
+/** Per grootheid de kaartgegevens: voorstel, citaat met markering, bron, controles, zekerheid, spoor, clausules. */
+export function grootheden(opname, m) {
+  const titel = new Map(m.clausules.map((c) => [c.id, c.titel]));
+  return m.voorstellen.map((v) => {
+    const aanroep = opname.spoor.aanroepen.find((a) => a.voorstelId === v.id) ?? null;
+    const passages = (v.passageIds ?? []).map((id) => opname.spoor.passages?.[id] ?? { id, bronId: id.split('#')[0], titel: null, plaats: null, tekst: null });
+    const plekken = (v.gebruiktIn ?? []).map((g) => {
+      const c = m.clausules.find((x) => x.id === g.clausuleId);
+      const p = c?.openPlekken.find((x) => x.nr === g.plekNr);
+      return { ...g, titel: titel.get(g.clausuleId) ?? g.clausuleId, status: p?.status ?? null, reden: p?.reden ?? null, label: p?.label ?? null };
+    });
+    return {
+      id: v.id,
+      naam: v.naam,
+      grootheid: v.grootheid,
+      eenheid: v.eenheid,
+      status: v.status,
+      statusLabel: STATUS_VOORSTEL[v.status] ?? v.status,
+      waarde: v.waarde,
+      citaat: v.citaat,
+      citaatDelen: markeer(v.citaat, v.waarde),
+      bron: v.bron,
+      bronSoort: bronSoortLabel(v.bron?.soort),
+      controles: v.controles ?? {},
+      zekerheid: v.zekerheid,
+      zekerheidRegel: v.zekerheidRegel,
+      label: v.label,
+      toelichting: v.toelichting,
+      afgewezenDoorCode: v.afgewezen ?? null,
+      kanAkkoord: Boolean(v.waarde) && v.controles?.citaatInBron === true,
+      regel: v.bronnen?.regel ?? null,
+      toegestaan: v.bronnen?.toegestaan ?? [],
+      passages,
+      plekken,
+      aanroep,
+      alternatieven: alternatieven(v).map((a) => ({
+        ...a,
+        bronSoort: bronSoortLabel(a.bron?.soort),
+        citaatDelen: markeer(a.citaat, a.waarde),
+        metisKans: metisKans(a.metis),
+        pastBeter: vlaggenVan(v).some((x) => x.code === 'alternatief-past-beter' && x.alternatief === a.index),
+      })),
+      metisKans: metisKans(v.metis),
+      vlaggen: vlaggenVan(v),
+      metisReden: v.signalen?.reden ?? null,
+      metisSpoor: metisSpoor(opname, v.id),
+      beoordeling: v.beoordeling ?? { status: 'open' },
+    };
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Browserstaat: een lijst acties, afgespeeld met de kernfuncties
+
+export function staatSleutel(opname) {
+  return `inkooptafel-proef:${opname.casusId}:${opname.gemaakt}`;
+}
+
+/** Speelt de acties af op de opname. Een actie die de kern weigert, wordt overgeslagen en gemeld. */
+export function pasActiesToe(opname, acties, kern) {
+  controleerKern(kern);
+  let m = opname.meetbaar;
+  const toegepast = [];
+  const overgeslagen = [];
+  for (const a of Array.isArray(acties) ? acties : []) {
+    const nu = () => new Date(a?.op ?? 0);
+    try {
+      if (a?.type === 'oordeel') m = kern.beoordeelVoorstel(m, a.voorstelId, oordeelInvoer(a), nu);
+      else if (a?.type === 'profiel') m = kern.wijzigProfiel(m, a.doel, a.niveau, a.reden, a.door, nu);
+      else throw new ProefFout(`Onbekende actie: ${String(a?.type)}`);
+      toegepast.push(a);
+    } catch (e) {
+      overgeslagen.push({ actie: a, fout: e?.message ?? String(e) });
+    }
+  }
+  return { meetbaar: m, toegepast, overgeslagen };
+}
+
+/** Probeer één nieuwe actie; gooit de fout van de kern door, zodat de pagina hem bij het formulier kan tonen. */
+export function probeerActie(m, actie, kern) {
+  const nu = () => new Date(actie.op);
+  if (actie.type === 'oordeel') return kern.beoordeelVoorstel(m, actie.voorstelId, oordeelInvoer(actie), nu);
+  if (actie.type === 'profiel') return kern.wijzigProfiel(m, actie.doel, actie.niveau, actie.reden, actie.door, nu);
+  throw new ProefFout(`Onbekende actie: ${String(actie.type)}`);
+}
+
+/** Invoer voor beoordeelVoorstel. Een gekozen alternatief gaat als index naar de kern, zodat waarde, bron en citaat
+ *  van dat alternatief meegaan naar het PvE; dan geen losse waarde meesturen (de kern weigert beide tegelijk). */
+function oordeelInvoer(a) {
+  if (Number.isInteger(a.alternatief)) return { oordeel: 'andere-waarde', alternatief: a.alternatief, reden: a.reden, door: a.door };
+  return { oordeel: a.oordeel, waarde: a.waarde, reden: a.reden, door: a.door };
+}
+
+/** De actie die hoort bij het kiezen van een alternatief: oordeel andere-waarde, reden "alternatief uit <bron>". */
+export function actieAlternatief(m, voorstelId, index, door, op) {
+  const v = m.voorstellen.find((x) => x.id === voorstelId);
+  if (!v) throw new ProefFout(`Onbekend voorstel: ${voorstelId}`);
+  const a = alternatieven(v).find((x) => x.index === index);
+  if (!a) throw new ProefFout(`Voorstel ${voorstelId} heeft geen alternatief ${index}.`);
+  return { type: 'oordeel', voorstelId, oordeel: 'andere-waarde', waarde: a.waarde, reden: `alternatief uit ${bronNaam(a.bron)}`, door, op, alternatief: index };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Eisentrechter
+
+/** Elke stap van de trechter, berekend uit de opname (en voor de laatste stappen uit de browserstaat). */
+export function trechter(opname, m) {
+  const s = selectie(opname);
+  const alle = allePlekken(m).map((x) => x.plek);
+  const meet = alle.filter((p) => p.soort === 'meetwaarde');
+  const grootheden = new Set(meet.map((p) => p.grootheid ?? p.voorstelId));
+  const gecontroleerd = m.voorstellen.filter((v) => v.waarde && v.controles?.citaatInBron === true);
+  const gevlagd = gecontroleerd.filter((v) => vlaggenVan(v).length).length;
+  const metisDetail = m.metis?.beschikbaar ? `; ${gevlagd} gevlagd door Metis (signaal, beslist niets)` : '';
+  const oordeel = (st) => m.voorstellen.filter((v) => (v.beoordeling?.status ?? 'open') === st).length;
+  return [
+    { k: 'bibliotheek', n: s.bibliotheek, eenheid: 'clausules', label: 'in Octavians bibliotheek', wie: 'regel' },
+    { k: 'gekozen', n: s.gekozen, eenheid: 'clausules', label: 'gekozen door de vaste selectie', detail: `${s.afgevallen} afgevallen, elk met regel en reden`, wie: 'regel' },
+    { k: 'metPlekken', n: m.clausules.filter((c) => c.openPlekken.length).length, eenheid: 'clausules', label: 'met open plekken', detail: `${m.clausules.filter((c) => !c.openPlekken.length).length} zonder open plek gaan ongewijzigd door`, wie: 'code' },
+    { k: 'plekken', n: alle.length, eenheid: 'open plekken', label: 'gevonden en ingedeeld per soort', detail: SOORTEN.map((so) => [so, alle.filter((p) => p.soort === so).length]).filter(([, n]) => n).map(([so, n]) => `${n} ${SOORT_LABEL[so].toLowerCase()}`).join(', '), wie: 'regel' },
+    { k: 'meetwaarden', n: meet.length, eenheid: 'meetwaarden', label: `in ${grootheden.size} grootheden`, detail: `één aanroep van het taalmodel per grootheid (${grootheden.size})`, wie: 'regel', grootheden: grootheden.size },
+    { k: 'gecontroleerd', n: gecontroleerd.length, eenheid: 'voorstellen', label: 'met een gecontroleerd citaat', detail: `${m.voorstellen.length - gecontroleerd.length} grootheden zonder bruikbare waarde${metisDetail}`, wie: 'code' },
+    { k: 'goedgekeurd', n: oordeel('akkoord'), eenheid: 'voorstellen', label: 'goedgekeurd door de ambtenaar (live)', detail: `${oordeel('andere-waarde')} aangepast, ${oordeel('afgewezen')} afgewezen, ${oordeel('open')} nog open`, wie: 'ambtenaar', live: true },
+  ];
+}
+
+// ---------------------------------------------------------------------------------------------
+// Redeneerboom
+
+function stap(stapNaam, wie, tekst, detail = null) {
+  return { stap: stapNaam, wie, tekst, detail };
+}
+
+/** De Metis-stap van een voorstel, of null als de opname geen signalen heeft. */
+function metisStap(v) {
+  if (!v.signalen) return null;
+  const k = metisKans(v.metis);
+  if (!k) return stap('Metis', 'metis', 'geen kans', v.signalen.reden ?? null);
+  const vlaggen = vlaggenVan(v);
+  const detail = [`${k.rondes}.`, ...vlaggen.map((x) => `Vlag: ${x.uitleg}`), 'Alleen een signaal: waarde en zekerheid blijven gelijk.'].join(' ');
+  return stap('Metis', 'metis', `kans ${k.tekst} dat de waarde past${vlaggen.length ? ': Metis twijfelt' : ''}`, detail);
+}
+
+function oordeelStap(v) {
+  const b = v?.beoordeling ?? { status: 'open' };
+  const kans = typeof b.metisKans === 'number' ? ` · kans volgens Metis ${Number.isInteger(b.alternatief) ? 'voor dit alternatief ' : ''}${kansTekst(b.metisKans)}` : '';
+  if (b.status === 'akkoord') return stap('Oordeel', 'ambtenaar', `akkoord met "${b.waarde}"`, `door ${b.door}${b.reden ? `: ${b.reden}` : ''}${kans}`);
+  if (b.status === 'andere-waarde') return stap('Oordeel', 'ambtenaar', `andere waarde "${b.waarde}" (aangepast door ambtenaar)`, `door ${b.door}: ${b.reden}${kans}`);
+  if (b.status === 'afgewezen') return stap('Oordeel', 'ambtenaar', 'afgewezen: de inkoper vult in', `door ${b.door}: ${b.reden}`);
+  return stap('Oordeel', 'ambtenaar', 'nog niet beoordeeld');
+}
+
+/** De keten voor één open plek: soort → (grootheid → passages → voorstel → controles → zekerheid → Metis → oordeel). */
+export function plekKeten(opname, m, plek) {
+  const s = [stap('Soort', 'regel', SOORT_LABEL[plek.soort] ?? plek.soort, [plek.regel, plek.toelichting].filter(Boolean).join(': '))];
+  if (plek.soort === 'aanbestedingsfeit' || plek.soort === 'profielkeuze') {
+    if (plek.waarde) s.push(stap('Invullen', 'code', `ingevuld: ${plek.waarde}`, [plek.afleiding, plek.herkomst && `herkomst: ${plek.herkomst}`].filter(Boolean).join(' · ') || null));
+    else s.push(stap('Invullen', 'code', 'open: in te vullen door inkoper', plek.reden ?? null));
+    return s;
+  }
+  if (plek.soort !== 'meetwaarde') {
+    const u = plekUitkomst(m, plek);
+    s.push(stap('Uitkomst', 'regel', u.tekst, plek.reden ?? null));
+    return s;
+  }
+  const v = m.voorstellen.find((x) => x.id === plek.voorstelId);
+  if (!v) {
+    s.push(stap('Grootheid', 'regel', 'geen voorstel gevonden in de opname', plek.voorstelId ?? null));
+    return s;
+  }
+  s.push(stap('Grootheid', 'regel', v.naam, `${v.bronnen?.regel ?? plek.regel} (regel van ons, geen bron); eenheid ${v.eenheid}`));
+  const titels = [...new Set((v.passageIds ?? []).map((id) => opname.spoor.passages?.[id]?.titel ?? id.split('#')[0]))];
+  s.push(stap('Passages', 'code', `${(v.passageIds ?? []).length} passages (BM25) uit ${titels.length} bronnen`, titels.join('; ')));
+  if (v.waarde) s.push(stap('Voorstel', 'taalmodel', `"${v.waarde}" uit ${bronNaam(v.bron)}`, v.toelichting ?? null));
+  else s.push(stap('Voorstel', 'taalmodel', STATUS_VOORSTEL[v.status] ?? v.status, v.toelichting ?? null));
+  if (v.status !== 'geen-waarde' && v.status !== 'geen-passages' && v.status !== 'niet-gedraaid') {
+    const c = v.controles ?? {};
+    const ja = (x) => (x === true ? 'ja' : x === false ? 'nee' : 'niet gecontroleerd');
+    let t = `citaat letterlijk: ${ja(c.citaatInBron)}; waarde in citaat: ${ja(c.waardeInCitaat)}`;
+    if (plek.status === 'eenheid-past-niet') t += '; eenheid past niet bij deze plek';
+    s.push(stap('Controles', 'code', t, plek.status === 'eenheid-past-niet' ? plek.reden : v.afgewezen?.reden ?? null));
+  }
+  s.push(stap('Zekerheid', 'regel', `${v.zekerheid}%`, v.zekerheidRegel ?? null));
+  const metis = metisStap(v);
+  if (metis) s.push(metis);
+  s.push(oordeelStap(v));
+  return s;
+}
+
+/** Het hele model van de boom: selectie, afvallers, en elke gekozen clausule met elke open plek. Niets valt weg. */
+export function boomModel(opname, m) {
+  const s = selectie(opname);
+  const vaag = m.vaag ?? [];
+  const clausules = m.clausules.map((c, i) => ({
+    nr: `C-${String(i + 1).padStart(2, '0')}`,
+    id: c.id,
+    titel: c.titel,
+    soortRegel: c.soortRegel,
+    sov: c.sov ?? [],
+    vaag: vaag.filter((x) => x.clausuleId === c.id),
+    plekken: c.openPlekken.map((p) => ({ nr: p.nr, label: p.label, soort: p.soort, uitkomst: plekUitkomst(m, p), keten: plekKeten(opname, m, p) })),
+  }));
+  return { selectie: s, clausules, aantalPlekken: clausules.reduce((t, c) => t + c.plekken.length, 0) };
+}
+
+// ---------------------------------------------------------------------------------------------
+// PvE: waarden in de definitieve tekst markeren (de tekst zelf komt uit maakMeetbaarPve)
+
+/** Splitst een definitieve lidtekst in delen; elk deel dat de tekst van een plek is, krijgt die plek erbij.
+ *  Van links naar rechts, in de volgorde van de plekken. → { delen: [{ t, plek? }], gevonden, gemist } */
+export function pveDelen(lid, plekken) {
+  const t = String(lid);
+  const delen = [];
+  let pos = 0;
+  let gevonden = 0;
+  const gemist = [];
+  for (const p of plekken) {
+    const j = t.indexOf(p.tekst, pos);
+    if (j < 0 || !p.tekst) {
+      gemist.push(p);
+      continue;
+    }
+    if (j > pos) delen.push({ t: t.slice(pos, j) });
+    delen.push({ t: p.tekst, plek: p });
+    pos = j + p.tekst.length;
+    gevonden++;
+  }
+  if (pos < t.length) delen.push({ t: t.slice(pos) });
+  return { delen, gevonden, gemist };
+}
+
+/** De plekken met een waarde waarvoor een zekerheid of een Metis-kans bestaat, als tekst voor de weergave. */
+export function pveSignalen(plekken, voorstellen = []) {
+  return plekken
+    .map((p) => {
+      const delen = [];
+      if (typeof p.zekerheid === 'number' && p.zekerheid > 0) delen.push(`zekerheid ${p.zekerheid}% volgens regel`);
+      if (typeof p.metisKans === 'number') delen.push(`kans volgens Metis ${kansTekst(p.metisKans)}`);
+      // niet p.label: na een oordeel staat daar de status ("alternatief gekozen door ambtenaar")
+      const naam = voorstellen.find((v) => v.id === p.voorstelId)?.naam ?? `plek ${p.nr}`;
+      return delen.length ? { nr: p.nr, naam, voorstelId: p.voorstelId, tekst: delen.join(' · ') } : null;
+    })
+    .filter(Boolean);
+}
+
+/** Per clausule van het PvE de leden als delen. */
+export function pveWeergave(pve) {
+  return pve.clausules.map((c) => ({
+    ...c,
+    leden: c.tekst.map((lid, i) => pveDelen(lid, c.plekken.filter((p) => p.lid === i).sort((a, b) => a.nr - b.nr))),
+  }));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Aantallen voor het swimlane-diagram en "wat ontbreekt nog"
+
+export function swimlaneCijfers(opname) {
+  const m = opname.meetbaar;
+  const s = selectie(opname);
+  const op = openPlekken(m);
+  const f = feiten(opname);
+  const meet = op.alle.filter((x) => x.plek.soort === 'meetwaarde');
+  return {
+    niveau: m.casus?.niveau ?? null,
+    bibliotheek: s.bibliotheek,
+    gekozen: s.gekozen,
+    afgevallen: s.afgevallen,
+    afvallersPerRegel: s.afvallers.map((a) => [a.regel, a.aantal]),
+    metPlekken: m.clausules.filter((c) => c.openPlekken.length).length,
+    plekken: op.totaal,
+    metSov: m.clausules.filter((c) => (c.sov ?? []).length).length,
+    perSoort: Object.fromEntries(op.groepen.map((g) => [g.soort, g.plekken.length])),
+    meetwaarden: meet.length,
+    grootheden: m.voorstellen.length,
+    gecontroleerd: m.voorstellen.filter((v) => v.waarde && v.controles?.citaatInBron === true).length,
+    geenWaarde: m.voorstellen.filter((v) => !v.waarde).length,
+    model: f.model,
+    aanroepen: f.aanroepen,
+    metisAanroepen: f.metis?.aanroepen ?? 0,
+    metisGesignaleerd: f.metis?.gesignaleerd ?? 0,
+    metisGevlagd: f.metis?.gevlagd ?? 0,
+    clausulesPve: m.clausules.length,
+  };
+}
+
+/** Wat ontbreekt nog: eerlijk, uit de opname. */
+export function ontbreekt(opname, m) {
+  const op = openPlekken(m);
+  const perBewijs = new Map();
+  for (const c of m.clausules) perBewijs.set(c.bewijsRegel ?? 'onbekend', (perBewijs.get(c.bewijsRegel ?? 'onbekend') ?? 0) + 1);
+  return {
+    geenWaarde: m.voorstellen.filter((v) => !v.waarde).map((v) => ({ id: v.id, naam: v.naam, reden: v.toelichting })),
+    eenheidPastNiet: op.alle.filter((x) => x.plek.status === 'eenheid-past-niet').map((x) => ({ clausuleId: x.clausuleId, titel: x.clausuleTitel, label: x.plek.label, reden: x.plek.reden })),
+    vaag: (m.vaag ?? []).map((v) => ({ ...v })),
+    dekking: (m.dekking ?? []).map((d) => ({ titel: d.titel, status: d.status, bron: d.bron, toelichting: d.toelichting ?? null, gedektDoor: d.gedektDoor ?? [] })),
+    beleidskeuzes: op.alle.filter((x) => x.plek.soort === 'beleidskeuze').map((x) => ({ clausuleId: x.clausuleId, titel: x.clausuleTitel, label: x.plek.label, toelichting: x.plek.toelichting })),
+    bewijsregels: [...perBewijs].map(([regel, aantal]) => ({ regel, aantal })).sort((a, b) => b.aantal - a.aantal),
+    profielHerkomst: [...new Set(Object.values(m.profiel ?? {}).map((p) => p.herkomst))],
+    metis: metisBeperkingen(m),
+  };
+}
+
+/** Wat u over de Metis-kansen moet weten, met de gevlagde voorstellen als voorbeeld. Null zonder Metis in de opname. */
+export function metisBeperkingen(m) {
+  if (!m.metis) return null;
+  const punten = [
+    'Metis-kansen zijn niet gekalibreerd: 0,90 betekent niet dat de waarde in 90 van de 100 gevallen past.',
+    'De kandidaten van een grootheid worden samen beoordeeld, dus een kans is relatief ten opzichte van de andere kandidaten. Een kans bij één enkele kandidaat ligt daarom niet op dezelfde schaal.',
+    'Uit een proef bleek dat de positie in de lijst meetelt. Daarom beoordeelt Metis in twee rondes (regelvolgorde en omgekeerd) en telt het gemiddelde.',
+    'Metis beslist niets: het verandert geen waarde, volgorde van kandidaten, zekerheid of selectie. De ambtenaar beslist.',
+    'Beter passend is niet hetzelfde als meetbaar. Een alternatief kan over het goede onderwerp gaan zonder concrete waarde, zoals "buiten de openingstijden van de helpdesk" bij de storingsdienst: dan moet de ambtenaar nog een tijdvenster kiezen.',
+  ];
+  const voorbeelden = m.voorstellen
+    .filter((v) => vlaggenVan(v).length)
+    .map((v) => ({
+      id: v.id,
+      naam: v.naam,
+      waarde: v.waarde,
+      zekerheid: v.zekerheid,
+      kans: metisKans(v.metis),
+      uitleg: vlaggenVan(v).map((x) => x.uitleg),
+      eneKandidaat: v.metis?.kansen?.length === 1,
+    }));
+  return { punten, voorbeelden };
+}

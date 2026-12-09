@@ -10,6 +10,7 @@ import catalogusVng from '../../data/catalogus-vng.json';
 import kandidaatPassages from '../../data/kandidaat-passages.json';
 import sjabloonLetterlijk from '../../data/sjabloon-letterlijk.json';
 import casussen from '../../data/casussen.json';
+import clausules from '../../data/clausules.json';
 import { laadSiteData } from '../sitedata.js';
 import { laadCorpus } from '../bronnen.js';
 import { maakGreenPT } from '../ai/provider.js';
@@ -36,7 +37,7 @@ function nieuwId() {
 
 function maakWorkerApi(env) {
   return maakApi({
-    site, corpus, catalogusVng, kandidaatPassages, sjabloonLetterlijk, casussen,
+    site, corpus, catalogusVng, kandidaatPassages, sjabloonLetterlijk, casussen, clausules,
     provider: maakGreenPT({
       apiKey: env.GREENPT_API_KEY || '',
       basisUrl: env.GREENPT_BASE_URL || undefined,
