@@ -9,7 +9,7 @@
     "urenZonder": 72,
     "d": 3,
     "herkomst": "aanname van het team (voorbeeldcasus), geen gegevens van een gemeente",
-    "toelichting": "Stap 0 'kern': een belangrijke taak, uitval is tijdelijk op te vangen. Uitvalduur: aangenomen dat de gemeente 72 uur zonder het zaaksysteem kan; de voorbeeld-BIA noemt een hersteltijd van 8 uur, en ook dan blijft de uitkomst K2 omdat stap 0 'kern' op K2 begrenst. D3: zaken uit het sociaal domein met BSN en bijzondere persoonsgegevens."
+    "toelichting": "Stap 0 'kern': een belangrijke taak, uitval is tijdelijk op te vangen. Uitvalduur: aangenomen dat de gemeente 72 uur zonder het zaaksysteem kan; de voorbeeld-BIA noemt een hersteltijd van 8 uur, en ook dan blijft de uitkomst K2 omdat stap 0 'kern' op K2 begrenst. D3: de voorbeeld-BIA noemt zaakdossiers met BSN, naam en adres van inwoners en bedrijven, voor de hele gemeente; de matrix noemt 'BSN in bulk' als voorbeeld bij D3. De casus noemt geen bijzondere persoonsgegevens."
   },
   "toelichting": "Dit is de persona van de challenge (ICT-inkoopadviseur van een middelgrote gemeente die een nieuw zaaksysteem aanbesteedt). Alle waarden zijn voorbeeldwaarden die wij zelf kozen, er is geen echte aanbesteding: organisatie 'Gemeente Voorbeeldstad', SEAL-3, SaaS, tendersoort 'ict-zaak', persoonsgegevens, 12 koppelingen, € 450.000 over 48 maanden, kritikaliteit 'kern', BBN2.",
   "func": {

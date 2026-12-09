@@ -215,6 +215,28 @@ function toetsHtml() {
 ${x.grootheden.length ? `<p class="pf-klein">Gaat over: ${grootheden(x.grootheden)}</p>` : ''}${x.herkomst ? `<p class="pf-klein">Herkomst: ${E(x.herkomst)}</p>` : ''}</li>`).join('')}</ul></div>`;
 }
 
+/** Waar het niveau vandaan komt: de matrix K×D (met invoer en meldingen) of de aanname van de casus. */
+function profielUitlegHtml() {
+  const m = S.meetbaar;
+  const p = m.profiel?.['SOV-1'];
+  const wijzig = 'Afwijken mag alleen met een reden en nooit onder de ondergrens; dat doet <code>wijzigProfiel</code> uit de kern.';
+  if (!p?.bepaling) return `<p class="cs">Deze casus heeft geen invoer voor de matrix K×D: elk doel krijgt het aangenomen casusniveau, met herkomst "aanname casus". ${wijzig}</p>`;
+  const b = p.bepaling;
+  const kd = huidigeCasus()?.kd;
+  const her = m.profielHerberekend;
+  const opname = her
+    ? `<p class="note">De opname is gemaakt vóór de matrix. ${wieChip('regel')} De kern rekende het profiel opnieuw uit met de invoer hieronder (<code>maakNiveauprofiel</code>, geen taalmodel). ${her.gelijk ? `De matrix komt uit op het niveau dat de opname aannam (SEAL-${E(her.aanname)}), dus selectie en voorstellen blijven geldig.` : `De opname nam SEAL-${E(her.aanname)} aan; selectie en voorstellen volgen nog dat niveau, alleen het profiel en de SEAL-eisen volgen de matrix.`}</p>`
+    : '';
+  return `<p class="cs">${wieChip('regel')} Octavians matrix K×D (voorlopig) bepaalt het niveau: <b>${E(b.K)} × ${E(b.D)}</b> geeft eis <b>SEAL-${E(b.eis)}</b>, streefniveau SEAL-${E(b.streef)}. Alle acht doelen krijgen dat niveau; een verschil per doel (formule v3) staat nog niet op main. ${wijzig}</p>
+${kv([
+    ['Invoer', `stap 0 "${E(b.invoer?.stap0)}", ${E(b.invoer?.urenZonder)} uur zonder het systeem, D${E(b.invoer?.d)}${kd?.herkomst ? `<span class="rk">${E(kd.herkomst)}</span>` : ''}`],
+    ...(kd?.toelichting ? [['Toelichting', E(kd.toelichting)]] : []),
+    ...(b.meldingen?.length ? [['Meldingen van de matrix', b.meldingen.map((x) => `<span class="rk">${E(x)}</span>`).join('')]] : []),
+    ['Bron', E(b.bron)],
+  ])}
+${opname}`;
+}
+
 function profielHtml() {
   const prof = S.meetbaar.profiel ?? {};
   const rijen = Object.entries(prof).map(([doel, p]) => {
@@ -226,7 +248,7 @@ function profielHtml() {
 <button type="submit" class="btn pf-prim">Niveau aanpassen</button><button type="button" class="btn" data-act="sluit">Annuleren</button>${foutRegel(`p:${doel}`)}</form>` : '';
     return `<tr><td class="id">${E(doel)}</td><td>SEAL-${E(p.niveau)}</td><td>${E(p.vorm)}</td><td>${chip(p.herkomst, p.herkomst === 'aanname casus' ? 'warn' : 'acc')}${gesch}</td><td>${E(p.ondergrens)}<span class="rk">${E(p.ondergrensHerkomst ?? '')}</span></td><td>${open ? '' : `<button type="button" class="btn pf-sm" data-act="profiel" data-doel="${E(doel)}">Aanpassen</button>`}</td></tr>${open ? `<tr class="pf-formrij"><td colspan="6">${formulier}</td></tr>` : ''}`;
   }).join('');
-  return `<div class="card" id="pf-profiel"><div class="ch">Invoer: niveauprofiel per SOV-doel</div><p class="cs">Op main vult nog geen formule het profiel: elk doel krijgt het aangenomen casusniveau, met herkomst "aanname casus". Octavians formule v3 per SOV-doel komt later (PR 16, nog niet op main). Afwijken mag alleen met een reden en nooit onder de ondergrens; dat doet <code>wijzigProfiel</code> uit de kern.</p>
+  return `<div class="card" id="pf-profiel"><div class="ch">Invoer: niveauprofiel per SOV-doel</div>${profielUitlegHtml()}
 <div class="tw"><table><thead><tr><th>SOV-doel</th><th>Niveau</th><th>Vorm</th><th>Herkomst</th><th>Ondergrens</th><th></th></tr></thead><tbody>${rijen}</tbody></table></div>
 <p class="note">Na een wijziging wordt Octavians selectie <b>niet</b> opnieuw gedraaid: de gekozen clausules blijven die van SEAL-${E(S.meetbaar.casus?.niveau)}. De kern legt dat vast in de log ("niet-gedraaid").</p></div>`;
 }
@@ -617,7 +639,7 @@ ${clausuleKaart}
 <p class="pf-klein">Alleen de wettelijke ondergrenzen die wet.js kent, worden gecontroleerd. Een plicht die daar niet in staat, ziet het systeem niet.</p>
 <div class="sh4">Beleidskeuzes zonder voorbeeld (${o.beleidskeuzes.length})</div>${lijst(o.beleidskeuzes, (x) => `<li>${E(x.titel)}: ${E(x.label)}<span class="rk">${E(x.toelichting)} Het systeem zoekt (nog) geen voorbeeld met citaat.</span></li>`)}
 <div class="sh4">Bewijsregels zijn grof</div><p>Bewijs en bewijsmoment komen uit een kleine regeltabel per onderwerp, niet per clausule. Zo vaak komt elke regel voor in de ${S.meetbaar.clausules.length} clausules:</p>${lijst(o.bewijsregels, (x) => `<li><b>${E(x.regel)}</b>: ${x.aantal}</li>`)}
-<div class="sh4">Niveau</div><p>Het profiel is een aanname per casus (herkomst: ${E(o.profielHerkomst.join(', '))}). Octavians formule v3 per SOV-doel staat nog niet op main.</p>
+<div class="sh4">Niveau</div><p>${S.meetbaar.profiel?.['SOV-1']?.bepaling ? `Het niveau komt uit de voorlopige matrix K×D (herkomst: ${E(o.profielHerkomst.join(', '))}); de invoer K en D is een aanname van het team. Alle acht doelen krijgen hetzelfde niveau: een verschil per doel (formule v3) staat nog niet op main.` : `Het profiel is een aanname per casus (herkomst: ${E(o.profielHerkomst.join(', '))}). Deze casus heeft geen invoer voor de matrix K×D.`}</p>
 </div></div>`;
 }
 
@@ -907,7 +929,9 @@ function koppel() {
 export async function start({ root, zetSwimlane } = {}) {
   S.root = root;
   P.controleerKern(kern);
-  S.casussen = await laadOpnames(CASUSSEN, (url) => fetch(url), P.controleerOpname);
+  const opnames = await laadOpnames(CASUSSEN, (url) => fetch(url), P.controleerOpname);
+  // Opnames van vóór de matrix: de kern rekent het profiel opnieuw uit het kd-blok van de casus (vaste regel).
+  S.casussen = opnames.map((c) => (c.status === 'ok' ? { ...c, opname: P.metMatrixProfiel(c.opname, c.kd, kern) } : c));
   const h = gevraagd();
   const { casus, tab } = kiesCasus(h);
   wisselCasus(casus);

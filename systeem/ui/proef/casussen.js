@@ -1,6 +1,8 @@
 // Register van de opnames die de weergave "Proef: casussen" kan afspelen, plus de logica van de casuskeuze.
 // Pure functies zonder imports, zodat de tests ze in Node draaien.
 // Een casus toevoegen: een regel in CASUSSEN en de opname (versie proeflab-meetbaar-1) naast dit bestand.
+// `kd` is een kopie van het kd-blok uit casussen/<id>.json (de invoer van de matrix K×D); een test houdt ze gelijk.
+// Opnames van vóór de matrix krijgen daarmee in de browser het profiel uit de matrix (proef-data.js, metMatrixProfiel).
 
 export const CASUSSEN = [
   {
@@ -8,12 +10,14 @@ export const CASUSSEN = [
     titel: 'Zaaksysteem als SaaS',
     scope: 'SEAL-3 · SaaS voor één gemeente · persoonsgegevens (BSN, naam, adres)',
     url: new URL('./meetbaar-zaaksysteem-saas.json', import.meta.url).href,
+    kd: {"stap0": "kern", "urenZonder": 72, "d": 3, "herkomst": "aanname van het team (voorbeeldcasus), geen gegevens van een gemeente", "toelichting": "Stap 0 'kern': een belangrijke taak, uitval is tijdelijk op te vangen. Uitvalduur: aangenomen dat de gemeente 72 uur zonder het zaaksysteem kan; de voorbeeld-BIA noemt een hersteltijd van 8 uur, en ook dan blijft de uitkomst K2 omdat stap 0 'kern' op K2 begrenst. D3: de voorbeeld-BIA noemt zaakdossiers met BSN, naam en adres van inwoners en bedrijven, voor de hele gemeente; de matrix noemt 'BSN in bulk' als voorbeeld bij D3. De casus noemt geen bijzondere persoonsgegevens."},
   },
   {
     id: 'bag-purmerend',
     titel: 'BAG Purmerend',
     scope: 'SEAL-2 · SaaS voor vier gemeenten · vooral openbare registergegevens',
     url: new URL('./meetbaar-bag-purmerend.json', import.meta.url).href,
+    kd: {"stap0": "kern", "urenZonder": 168, "d": 2, "herkomst": "aanname van het team, geen gegevens van de gemeente Purmerend", "toelichting": "Stap 0 'kern': een belangrijke taak, uitval is tijdelijk op te vangen. Uitvalduur: aangenomen 168 uur (een week); elke duur tot en met 336 uur geeft met stap 0 'kern' dezelfde K2. D2: vooral openbare registergegevens plus accounts van medewerkers (naam, e-mail). De verzwaring voor brongegevens van een basisregistratie (MATRIX-K-D.md, PR 20) zit niet in deze matrix en is hier niet toegepast."},
   },
 ];
 

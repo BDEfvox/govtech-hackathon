@@ -504,6 +504,32 @@ export function staatSleutel(opname) {
   return `inkooptafel-proef:${opname.casusId}:${opname.gemaakt}`;
 }
 
+/**
+ * Een opname van vóór de matrix K×D heeft een profiel zonder `bepaling` (herkomst "aanname casus"). Staat er bij de
+ * casus een kd-blok (casussen.js), dan rekent de kern het profiel opnieuw uit met maakNiveauprofiel: een vaste regel,
+ * geen taalmodel. Het profiel uit de opname blijft bewaard in `profielOpname`; selectie en voorstellen blijven die van
+ * de opname, want die volgen het aangenomen niveau (`profielHerberekend.gelijk` zegt of de matrix daarop uitkomt).
+ * Zonder kd, met een profiel dat al een bepaling heeft, of als de kern weigert: de opname ongewijzigd.
+ */
+export function metMatrixProfiel(opname, kd, kern) {
+  const m = opname?.meetbaar;
+  if (!kd || !m?.profiel || typeof kern?.maakNiveauprofiel !== 'function') return opname;
+  if (Object.values(m.profiel).some((p) => p?.bepaling)) return opname;
+  const aanname = m.casus?.niveau;
+  let profiel;
+  try {
+    profiel = kern.maakNiveauprofiel({ selectie: { niveau: aanname, niveauHerkomst: m.casus?.niveauHerkomst ?? null }, kd });
+  } catch {
+    return opname;
+  }
+  const niveaus = [...new Set(Object.values(profiel).map((p) => p.niveau))];
+  const gelijk = niveaus.length === 1 && niveaus[0] === aanname;
+  return {
+    ...opname,
+    meetbaar: { ...m, profiel, profielOpname: m.profiel, profielHerberekend: { aanname: aanname ?? null, gelijk } },
+  };
+}
+
 /** Speelt de acties af op de opname. Een actie die de kern weigert, wordt overgeslagen en gemeld. */
 export function pasActiesToe(opname, acties, kern) {
   controleerKern(kern);
