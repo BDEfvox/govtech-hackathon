@@ -33,7 +33,7 @@ flowchart TD
 ## Stappen
 
 1. **Productvraag.** Een ambtenaar wil iets inkopen en opent de site.
-2. **Tender beschrijven.** De ambtenaar geeft aan waarvoor de tender is: de categorie (een van de tendersoorten) en de tenderspecifieke richtlijnen. Die richtlijnen worden daarna omgezet in goedgekeurde SMART-eisen uit de database.
+2. **Tender beschrijven.** De ambtenaar geeft aan waarvoor de tender is: de categorie (een van de tendersoorten) en de tenderspecifieke richtlijnen.
 3. **Drie invoerstromen.** Uit de tender volgen:
    - de **richtlijnen** die voor deze tender gelden;
    - de **gegevens** die een rol spelen, ingedeeld in D1–D4;
