@@ -1,0 +1,198 @@
+# -*- coding: utf-8 -*-
+import json, os, re, sys
+from docx import Document
+from docx.shared import Pt, RGBColor, Cm
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.section import WD_SECTION
+from openpyxl import Workbook
+from openpyxl.styles import Font, Alignment, PatternFill
+import data as D
+import tenders as T
+for _x in T.EXTRA:
+    D.ARTIKELEN.append(dict(_x, alsSoort=_x.get('alsSoort')))
+import motiveringen_basis as MB
+import motiveringen_tender as MT
+MOTIVERING = dict(MB.MOTIVERING); MOTIVERING.update(MT.MOTIVERING)
+PEILDATUM = '2026-12-09'
+for _x in D.ARTIKELEN + D.BIJLAGEN:
+    assert _x['id'] in MOTIVERING, 'geen motivering voor %s' % _x['id']
+TENDER = None  # gezet bij sjabloon per tendersoort
+
+OUT = sys.argv[1]
+os.makedirs(os.path.join(OUT, 'den-haag'), exist_ok=True)
+ROOD = RGBColor(0xB0, 0x00, 0x20); GRIJS = RGBColor(0x55, 0x55, 0x55)
+
+def vul(t, n, org, aankoop):
+    return (t.replace('{{opdrachtgever}}', org).replace('{{aankoop}}', aankoop)
+             .replace('{{niveau}}', 'SEAL-%d' % n).replace('{{niveaunaam}}', D.NAMEN[n])
+             .replace('{{gegevens}}', '[INVULLEN: namen van de gegevens of kolommen]')
+             .replace('{{datum}}', '[INVULLEN: datum]').replace('{{aantalMaatregelen}}', '[INVULLEN: aantal]'))
+
+def arts(n): return [a for a in D.ARTIKELEN if n in a['niveaus'] and (not a.get('alsTender') or TENDER in a['alsTender'])]
+def bijl(n): return [b for b in D.BIJLAGEN if n in b['niveaus']]
+
+def stempel(doc, extra=None):
+    p = doc.add_paragraph(); r = p.add_run('AI-CONCEPT. ' + D.DISCLAIMER); r.bold = True; r.font.color.rgb = ROOD
+    if extra:
+        r = doc.add_paragraph().add_run(extra); r.italic = True; r.font.color.rgb = ROOD
+
+def klein(doc, label, tekst):
+    p = doc.add_paragraph(); p.paragraph_format.left_indent = Cm(0.8)
+    r = p.add_run(label + ' '); r.bold = True; r.font.size = Pt(8.5); r.font.color.rgb = GRIJS
+    r = p.add_run(tekst); r.font.size = Pt(8.5); r.font.color.rgb = GRIJS
+
+def maak_docx(n, dh=False):
+    org = 'Gemeente Den Haag' if dh else '[INVULLEN: opdrachtgever]'
+    aankoop = '[INVULLEN: naam opdracht]'
+    v = lambda t: vul(t, n, org if not dh else 'Opdrachtgever', aankoop)
+    doc = Document()
+    doc.styles['Normal'].font.name = 'Arial'; doc.styles['Normal'].font.size = Pt(10)
+    if dh:
+        H = D.DENHAAG
+        for _ in range(6): doc.add_paragraph()
+        for i, regel in enumerate(H['voorblad']):
+            p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            r = p.add_run(vul(regel, n, org, aankoop)); r.font.size = Pt(22 if i == 0 else 14); r.bold = (i in (0, 3))
+        for _ in range(4): doc.add_paragraph()
+        p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        r = p.add_run('Sjabloon voor gegevens op niveau SEAL-%d (%s)' % (n, D.NAMEN[n])); r.font.size = Pt(11)
+        stempel(doc, H['let_op'])
+        doc.add_page_break()
+        doc.sections[0].footer.paragraphs[0].text = H['voettekst'] + '        AI-concept, niet getoetst door een jurist'
+        for i, regel in enumerate(H['kop']):
+            p = doc.add_paragraph(); r = p.add_run(vul(regel, n, org, aankoop)); r.bold = True; r.font.size = Pt(14 if i < 2 else 10)
+        doc.add_paragraph().add_run('ONDERGETEKENDEN:').bold = True
+        doc.add_paragraph('1. ' + H['partij']); doc.add_paragraph('2. ' + H['leverancier'])
+    else:
+        doc.add_heading(vul(D.OVEREENKOMST['titel'], n, org, aankoop), 0)
+        doc.add_paragraph('Versimpeld contractsjabloon voor gegevens op niveau SEAL-%d (%s)' % (n, D.NAMEN[n]))
+        stempel(doc)
+        doc.sections[0].footer.paragraphs[0].text = 'AI-concept, niet getoetst door een jurist'
+    # verantwoording
+    doc.add_heading('Hoe dit sjabloon is opgebouwd', 1)
+    doc.add_paragraph('Niveau: SEAL-%d, %s. %s' % (n, D.NAMEN[n], D.DUIDING[n]))
+    doc.add_paragraph('Elk artikel heeft drie vaste onderdelen: de eis zelf, de reden waarom de eis op dit niveau staat, en de bron. '
+                      'Bij elke eis staat of die in een bron is gevonden of door ons is afgeleid. De indeling van eisen over de niveaus is een eigen afleiding uit de definities van het EU Cloud Sovereignty Framework; '
+                      'het kader zelf schrijft geen contractteksten voor. Eisen die op dit niveau niet staan, zijn weggelaten omdat een eis in verhouding moet staan tot de opdracht (Aanbestedingswet 2012, artikel 1.10).')
+    weg = [a for a in D.ARTIKELEN if n not in a['niveaus'] and min(a['niveaus']) > n and (not a.get('alsTender') or TENDER in a['alsTender'])]
+    if weg:
+        doc.add_paragraph('Niet in dit sjabloon, wel op een hoger niveau: ' + '; '.join(sorted({'%s (vanaf SEAL-%d)' % (a['titel'], min(a['niveaus'])) for a in weg})) + '.')
+    if dh:
+        doc.add_paragraph('Voorblad, partijomschrijving, ondertekening en paraafregel volgen de Concept Overeenkomst e-depot Den Haag (aanbesteding 210162) en de Overeenkomst Nieuw Haags Bibliotheeksysteem (kenmerk 210078). Voorwaarden: ' + D.DENHAAG['voorwaarden'] + '. De artikelnummers van GIBIT in de bronvermeldingen komen uit GIBIT 2025.')
+    if not dh:
+        doc.add_heading('Partijen', 1)
+        for r in D.OVEREENKOMST['aanhef']: doc.add_paragraph(v(r).replace('Opdrachtgever, gevestigd', org + ', gevestigd') if False else vul(r, n, org, aankoop))
+    doc.add_paragraph().add_run('OVERWEGENDE DAT:' if dh else 'Overwegingen').bold = True
+    for r in D.OVEREENKOMST['overwegingen']: doc.add_paragraph(v(r), style='List Bullet')
+    doc.add_paragraph().add_run('KOMEN OVEREEN ALS VOLGT:' if dh else 'Partijen komen overeen:').bold = True
+    hfd = None; nr = 0
+    for a in arts(n):
+        if a['hoofdstuk'] != hfd:
+            hfd = a['hoofdstuk']; doc.add_heading(hfd.replace('continuiteit', 'continuïteit'), 1)
+        nr += 1
+        doc.add_heading('Artikel %d. %s' % (nr, a['titel']), 2)
+        if a['alsSoort']:
+            klein(doc, 'Alleen opnemen als', 'het contract persoonsgegevens bevat.')
+        for i, lid in enumerate(a['leden'], 1):
+            doc.add_paragraph('%d.%d  %s' % (nr, i, v(lid)))
+        klein(doc, 'Reden:', a['reden']); klein(doc, 'Bron:', a['bron']); klein(doc, 'Status:', a['status'])
+        m = MOTIVERING[a['id']]
+        klein(doc, 'Grondslag:', m['grondslag']); klein(doc, 'Feiten:', m['feiten'])
+        klein(doc, 'Afweging:', m['afweging']); klein(doc, 'Conclusie:', m['conclusie'])
+    doc.add_heading('Ondertekening', 1)
+    for r in (D.DENHAAG['slot'] if dh else D.OVEREENKOMST['slot']): doc.add_paragraph(r)
+    doc.add_page_break()
+    for b in bijl(n):
+        doc.add_heading(b['titel'], 1)
+        if b['alsSoort']: klein(doc, 'Alleen opnemen als', 'het contract persoonsgegevens bevat.')
+        for r in b['inhoud']: doc.add_paragraph(v(r))
+        klein(doc, 'Toelichting:', b['toelichting']); klein(doc, 'Bron:', b['bron'])
+    doc.add_heading('Bronnen', 1)
+    for s in D.BRONNEN:
+        if s['id'].startswith('dh-') and not dh: continue
+        doc.add_paragraph('%s. %s Geraadpleegd: %s.' % (s['label'], (s['url'] + ' ') if s['url'] else '', s['gelezen']), style='List Bullet')
+    pad = os.path.join(OUT, 'den-haag' if dh else '', ('den-haag-' if dh else '') + 'sjabloon-seal%d.docx' % n)
+    doc.save(pad); return pad, nr
+
+def maak_xlsx():
+    wb = Workbook(); kop = Font(bold=True, color='FFFFFF'); vulk = PatternFill('solid', fgColor='154273')
+    def blad(naam, kolommen, rijen, breedtes):
+        ws = wb.create_sheet(naam); ws.append(kolommen)
+        for c in ws[1]: c.font = kop; c.fill = vulk
+        for r in rijen: ws.append(r)
+        for i, b in enumerate(breedtes): ws.column_dimensions[chr(65 + i)].width = b
+        for row in ws.iter_rows(min_row=2):
+            for c in row: c.alignment = Alignment(wrap_text=True, vertical='top')
+        ws.freeze_panes = 'A2'; return ws
+    ws = wb.active; ws.title = 'Leeswijzer'; ws.column_dimensions['A'].width = 120
+    for r in ['Bronnenoverzicht aanbestedingscontracten IT-uitbesteding en eisen per SEAL-niveau',
+              'AI-CONCEPT. ' + D.DISCLAIMER, '',
+              'Bronnen: welke stukken zijn gebruikt en hoe grondig ze zijn gelezen. "Alleen op naam" betekent: niet op artikel gecontroleerd.',
+              'Opbouw contracten: hoe bestaande leidraden en overeenkomsten zijn ingedeeld.',
+              'Eisenmatrix: elke eis met tekst, reden, bron en status, en een kruisje per niveau waarin de eis staat.',
+              'Status "gevonden": de eis staat in de genoemde bron. Status "afgeleid": eigen afleiding, vooral de keuze op welk niveau een eis hoort.',
+              'De indeling van eisen over SEAL-niveaus is in geen enkele bron voorgeschreven en is dus altijd een afleiding. Het kader zelf geeft alleen de definities per niveau.',
+              'Den Haag: de opmaakkenmerken die uit Haagse stukken zijn overgenomen voor het demo-sjabloon.',
+              'Niet gebruikt: DACC-matrix en andere inhoud die alleen op Alkemio staat.']:
+        ws.append([r])
+    ws['A1'].font = Font(bold=True, size=14); ws['A2'].font = Font(bold=True, color='B00020')
+    blad('Bronnen', ['Id', 'Bron', 'Soort', 'Gebruikt voor', 'Hoe geraadpleegd (9 dec 2026)', 'URL'],
+         [[s['id'], s['label'], s['soort'], s['gebruikt'], s['gelezen'], s['url']] for s in D.BRONNEN], [14, 60, 20, 60, 34, 60])
+    blad('Opbouw contracten', ['Document', 'Bron-id', 'Indeling'], [list(o) for o in D.OPBOUW], [44, 14, 130])
+    blad('Eisenmatrix', ['Id', 'Hoofdstuk', 'Titel', 'SEAL-0', 'SEAL-1', 'SEAL-2', 'SEAL-3', 'SEAL-4', 'Alleen bij', 'Eistekst', 'Reden', 'Bron', 'Status', 'Grondslag', 'Feiten', 'Afweging', 'Conclusie'],
+         [[a['id'], a['hoofdstuk'], a['titel']] + ['x' if n in a['niveaus'] else '' for n in range(5)] +
+          [', '.join((a['alsSoort'] or []) + (['tender: ' + ', '.join(a['alsTender'])] if a.get('alsTender') else [])), '\n'.join('%d. %s' % (i, l) for i, l in enumerate(a['leden'], 1)), a['reden'], a['bron'], a['status']] +
+          [MOTIVERING[a['id']][k] for k in ('grondslag', 'feiten', 'afweging', 'conclusie')]
+          for a in D.ARTIKELEN], [20, 22, 34, 8, 8, 8, 8, 8, 16, 80, 60, 46, 22, 60, 60, 60, 60])
+    blad('Bijlagen', ['Letter', 'Titel', 'Niveaus', 'Inhoud', 'Toelichting', 'Bron'],
+         [[b['id'], b['titel'], ', '.join('SEAL-%d' % n for n in b['niveaus']), '\n'.join(b['inhoud']), b['toelichting'], b['bron']] for b in D.BIJLAGEN], [8, 40, 30, 90, 50, 40])
+    H = D.DENHAAG
+    blad('Den Haag', ['Onderdeel', 'Overgenomen uit Haagse stukken', 'Bron-id'],
+         [['Voorblad (volgorde)', ' / '.join(H['voorblad']), 'dh-edepot, dh-bieb'], ['Kop binnenwerk', ' / '.join(H['kop']), 'dh-bieb'],
+          ['Omschrijving gemeente', H['partij'], 'dh-edepot'], ['Omschrijving leverancier', H['leverancier'], 'dh-edepot'],
+          ['Ondertekening', ' | '.join(H['slot']).replace('\t', '  /  '), 'dh-edepot, dh-bieb'], ['Voettekst', H['voettekst'], 'dh-edepot'],
+          ['Voorwaarden', H['voorwaarden'], 'dh-voorwaarden'], ['Let op', H['let_op'], '']], [26, 120, 22])
+    blad('Tendersoorten', ['Id', 'Tendersoort', 'Groep', 'Standaard SEAL', 'Typische datasoorten', 'Extra artikelen'],
+         [[t['id'], t['label'], t['groep'], 'SEAL-%d' % t['seal'], '; '.join(t['datasoorten']), ', '.join(t['extra'])] for t in T.TENDERSOORTEN], [18, 40, 22, 12, 60, 70])
+    pad = os.path.join(OUT, 'bronnenoverzicht-aanbestedingscontracten.xlsx'); wb.save(pad); return pad
+
+def maak_js():
+    S = lambda ns: ['seal%d' % n for n in ns]
+    obj = dict(status='concept', disclaimer=D.DISCLAIMER,
+               bronnen=[dict(id=s['id'], label=s['label'], url=s['url'], geraadpleegd=s['gelezen'], gecontroleerdOp=PEILDATUM) for s in D.BRONNEN],
+               overeenkomst=D.OVEREENKOMST,
+               peildatum=PEILDATUM,
+               artikelen=[dict(id=a['id'], titel=a['titel'], hoofdstuk=a['hoofdstuk'], niveaus=S(a['niveaus']), alsSoort=a['alsSoort'],
+                               leden=a['leden'], toelichting=a['reden'], bron=a['bron'], status=a['status'], motivering=MOTIVERING[a['id']], **({'alsTender': a['alsTender']} if a.get('alsTender') else {})) for a in D.ARTIKELEN],
+               bijlagen=[dict(id=b['id'], titel=b['titel'], niveaus=S(b['niveaus']), alsSoort=b['alsSoort'], inhoud=b['inhoud'],
+                              toelichting=b['toelichting'], bron=b['bron'], motivering=MOTIVERING[b['id']]) for b in D.BIJLAGEN],
+               opmaak={'gemeente-den-haag': D.DENHAAG})
+    js = ('(function (root) {\n  var CS = root.CS = root.CS || {};\n  // ' + D.DISCLAIMER +
+          '\n  // Gegenereerd uit de eisenmatrix (bronnenoverzicht-aanbestedingscontracten.xlsx). Alleen data, geen logica.\n  CS.sjabloonTeksten = ' +
+          json.dumps(obj, ensure_ascii=False, indent=2).replace('\n', '\n  ') +
+          ';\n  if (typeof module !== "undefined" && module.exports) { module.exports = CS.sjabloonTeksten; }\n})(typeof window !== "undefined" ? window : globalThis);\n')
+    pad = os.path.join(OUT, 'sjabloon-teksten.js'); open(pad, 'w', encoding='utf-8').write(js); return pad
+
+for n in range(5):
+    for dh in (False, True):
+        p, nr = maak_docx(n, dh); print(os.path.basename(p), nr, 'artikelen', len(bijl(n)), 'bijlagen')
+print(maak_xlsx()); print(maak_js())
+tjs = ('(function (root) {\n  var CS = root.CS = root.CS || {};\n  // ' + D.DISCLAIMER + '\n  // Gegenereerd uit generator/tenders.py. Alleen data, geen logica.\n  CS.tendersoorten = ' +
+       json.dumps([dict(id=t['id'], label=t['label'], groep=t['groep'], seal='seal%d' % t['seal'], datasoorten=t['datasoorten'], extra=t['extra']) for t in T.TENDERSOORTEN], ensure_ascii=False, indent=2).replace('\n', '\n  ') +
+       ';\n  if (typeof module !== "undefined" && module.exports) { module.exports = CS.tendersoorten; }\n})(typeof window !== "undefined" ? window : globalThis);\n')
+open(os.path.join(OUT, 'tendersoorten.js'), 'w', encoding='utf-8').write(tjs); print('tendersoorten.js', len(T.TENDERSOORTEN))
+# maximaal sjabloon per tendersoort (op de standaard-SEAL van die soort)
+os.makedirs(os.path.join(OUT, 'per-tendersoort'), exist_ok=True)
+for t in T.TENDERSOORTEN:
+    TENDER = t['id']
+    p, nr = maak_docx(t['seal'], False)
+    doel = os.path.join(OUT, 'per-tendersoort', '%s-seal%d.docx' % (t['id'], t['seal'])); os.replace(p, doel)
+print('per tendersoort', len(T.TENDERSOORTEN), 'sjablonen')
+TENDER = None
+for n in range(5): maak_docx(n, False)  # algemene sjablonen herstellen
+alle = {a['id'] for a in D.ARTIKELEN}
+for t in T.TENDERSOORTEN: assert set(t['extra']) <= alle, t['id']
+# controles
+ids = [a['id'] for a in D.ARTIKELEN]; assert len(ids) == len(set(ids))
+for a in D.ARTIKELEN: assert a['reden'] and a['bron'] and a['status'], a['id']
+print(len(D.ARTIKELEN), 'artikelobjecten;', 'em-dash' if any('—' in json.dumps(a, ensure_ascii=False) for a in D.ARTIKELEN) else 'geen em-dash')
