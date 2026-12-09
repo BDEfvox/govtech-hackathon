@@ -91,9 +91,9 @@ SEAL = de hoogste van K en D. K4 geeft eis 3 en streef 4. D4 geeft eis 4. K1 met
 
 Grenzen op 1 uur, 1 dag, 1 week. Dat is makkelijker te onthouden, maar vraagt een andere tijdschaal in bereken.py en een nieuwe kalibratie.
 
-## Vastgesteld 9 dec 21:49 (Octavian: "oke", bondgenoot-regel nu laten zitten)
+## Voorlopig gebouwd 9 dec 21:49 (K en D nog niet af, wacht op Octavian; bondgenoot-regel laten zitten)
 
-De definities uit de tabel "Aansluiting op proceskritikaliteit" gelden nu, met deze grenzen. Regels: `matrix-k-d.yaml`, code: `matrix.py`, tests: `test_matrix.py`.
+De definities uit de tabel "Aansluiting op proceskritikaliteit" zijn voorlopig ingebouwd, met deze grenzen. Octavian werkt K en D nog verder uit (9 dec 22:22). Regels: `matrix-k-d.yaml`, code: `matrix.py`, tests: `test_matrix.py`.
 
 - **K uit de tijd:** tot 4 uur K4, tot 72 uur K3, tot 2 weken K2, langer K1.
 - **Stap 0 begrenst K:** Kritiek geeft K3 of K4, Kern K1 of K2, Ondersteunend K1. Botsen tijd en stap 0, dan meldt de site dat en kijkt de proceseigenaar het na. Onbekend geeft geen niveau.

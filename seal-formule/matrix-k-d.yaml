@@ -3,8 +3,8 @@
 # Stap 0 (proceskritikaliteit) komt uit docs/classification-model.md van de openbare starter-repo
 # govtechnl/onegov3-inkooptafel (CC BY 4.0). De grenzen in uren zijn een eigen keuze; geen openbare
 # bron legt ze vast. Niet getoetst door een jurist of inkoopdeskundige.
-# Stand: definities voorgelegd aan Octavian op 9 dec 2026 21:47, akkoord ("oke") om 21:49 met de
-# kanttekening de bondgenoot-regel nu te laten zitten. De bondgenoot-regel staat alleen in bereken.py.
+# Stand: VOORLOPIG. K en D zijn nog niet af (Octavian 9 dec 22:22); grenzen en voorbeelden kunnen veranderen.
+# Bondgenoot-regel nu laten zitten; die staat alleen in bereken.py.
 versie: 1
 licentie: CC BY 4.0
 
