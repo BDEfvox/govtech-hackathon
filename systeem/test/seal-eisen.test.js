@@ -158,8 +158,8 @@ test('verwante clausules uit Octavians selectie per doel', () => {
 test('de twee casussen verschillen zichtbaar: BAG Purmerend (SEAL-2) en zaaksysteem (SEAL-3)', () => {
   const bag = maakSealEisen(profiel(2), { selectie: lees('data/selectie-bag-purmerend.json') });
   const zaak = maakSealEisen(profiel(3), { selectie: lees('data/selectie-zaaksysteem-saas.json') });
-  assert.deepEqual(bag.telling, { eisen: 17, minimumeisen: 14, gunningscriteria: 3, nietGevraagd: 6, doelenZonderEis: [] });
-  assert.deepEqual(zaak.telling, { eisen: 21, minimumeisen: 18, gunningscriteria: 3, nietGevraagd: 2, doelenZonderEis: [] });
+  assert.deepEqual(bag.telling, { eisen: 17, minimumeisen: 13, gunningscriteria: 4, nietGevraagd: 6, doelenZonderEis: [] });
+  assert.deepEqual(zaak.telling, { eisen: 21, minimumeisen: 17, gunningscriteria: 4, nietGevraagd: 2, doelenZonderEis: [] });
   const ids = (r) => new Set(r.eisen.map((e) => e.criterium.id));
   const alleenZaak = [...ids(zaak)].filter((id) => !ids(bag).has(id)).sort();
   assert.deepEqual(alleenZaak, ['csf-roadmap', 'dictu-5.1.3', 'dictu-5.3.2', 'dictu-5.3.3']);
@@ -371,8 +371,9 @@ test('EU-recht: de toets toetst per niveau precies wat de eis vraagt (Belgisch r
 test('punten tellen gepubliceerde niveaus: keten-audit 2 → 4 is één stap; een Nederland-niveau telt niet', () => {
   const keten = maakSealEisen(profiel(2)).eisen.find((x) => x.criterium.id === 'csf-keten-audit');
   assert.deepEqual(keten.schaal.map((s) => [s.niveau, s.punten]), [[2, 0], [4, 1]]);
+  // 5.5.2 is een gunningscriterium (drempel 4 op SEAL-4); niveau 5 (NL) geeft geen extra punt.
   const capaciteit = maakSealEisen(profiel(4)).eisen.find((x) => x.criterium.id === 'dictu-5.5.2');
-  assert.deepEqual(capaciteit.schaal.map((s) => s.punten), [null, null, null, 0, 0]);
+  assert.deepEqual(capaciteit.schaal.map((s) => s.punten), [0, 0, 0, 1, 1]);
   const logs = maakSealEisen(profiel(2)).eisen.find((x) => x.criterium.id === 'csf-logs');
   assert.deepEqual(logs.schaal.map((s) => s.punten), [0, 1, 2, 3]);
 });
@@ -395,7 +396,8 @@ test('5.1.3: de toets zegt welk resultaat volstaat, met beide routes en de expor
   const e = maakSealEisen(profiel(3)).eisen.find((x) => x.criterium.id === 'dictu-5.1.3');
   assert.match(e.tekst, /exportrestricties/);
   assert.match(e.toets, /\(a\) het concern valt niet onder zulke wetgeving, of \(b\) een gelijkwaardige juridische en technische afscherming/);
-  assert.match(e.toets, /exportrestricties van niet-EU-landen de dienst niet kunnen stilleggen/);
+  assert.match(e.toets, /welke exportrestricties van niet-EU-landen de dienst kunnen raken .* met welke maatregelen de inschrijver de continuïteit dan borgt/);
+  assert.doesNotMatch(e.toets, /stilleggen/);
   assert.match(e.bewijs.tekst, /exportrestricties/);
 });
 
