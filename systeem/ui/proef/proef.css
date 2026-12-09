@@ -173,3 +173,5 @@ details.pf-bd[open]>summary::before{transform:rotate(45deg)}
 .pf-nw{white-space:nowrap}
 /* Vanaf tablet alle tabbladen zichtbaar: de schuifbalk van .ctabs is verborgen, dus anders vielen de laatste weg. */
 @media (min-width:720px){.pf-tabs{flex-wrap:wrap}}
+/* Smal scherm: het formulier in de profieltabel over de hele breedte, niet in de labelkolom van .st. */
+@media (max-width:719px){table.st tr.pf-formrij td{display:block}table.st tr.pf-formrij td::before{content:none}}

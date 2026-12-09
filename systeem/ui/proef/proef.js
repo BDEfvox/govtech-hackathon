@@ -251,10 +251,11 @@ function profielHtml() {
 <label>Nieuw niveau <select name="niveau">${[0, 1, 2, 3, 4].map((n) => `<option value="${n}"${n === p.niveau ? ' selected' : ''}>SEAL-${n}</option>`).join('')}</select></label>
 <label class="pf-groei">Reden (verplicht) <input type="text" name="reden" required maxlength="200" placeholder="bijvoorbeeld: BIA noemt dit een kernproces"></label>
 <button type="submit" class="btn pf-prim">Niveau aanpassen</button><button type="button" class="btn" data-act="sluit">Annuleren</button>${foutRegel(`p:${doel}`)}</form>` : '';
-    return `<tr><td class="id">${E(doel)}</td><td>SEAL-${E(p.niveau)}</td><td>${E(p.vorm)}</td><td>${chip(p.herkomst, p.herkomst === 'aanname casus' ? 'warn' : 'acc')}${gesch}</td><td>${E(p.ondergrens)}<span class="rk">${E(p.ondergrensHerkomst ?? '')}</span></td><td>${open ? '' : `<button type="button" class="btn pf-sm" data-act="profiel" data-doel="${E(doel)}">Aanpassen</button>`}</td></tr>${open ? `<tr class="pf-formrij"><td colspan="6">${formulier}</td></tr>` : ''}`;
+    const cel = (label, inhoud, cls = '') => `<td${cls ? ` class="${cls}"` : ''} data-l="${label}"><div>${inhoud}</div></td>`;
+    return `<tr>${cel('SOV-doel', E(doel), 'id')}${cel('Niveau', `<span class="pf-nw">SEAL-${E(p.niveau)}</span>`)}${cel('Vorm', E(p.vorm))}${cel('Herkomst', `${chip(p.herkomst, p.herkomst === 'aanname casus' ? 'warn' : 'acc')}${gesch}`)}${cel('Ondergrens', `${E(p.ondergrens)}<span class="rk">${E(p.ondergrensHerkomst ?? '')}</span>`)}${cel('', open ? '' : `<button type="button" class="btn pf-sm" data-act="profiel" data-doel="${E(doel)}">Aanpassen</button>`)}</tr>${open ? `<tr class="pf-formrij"><td colspan="6">${formulier}</td></tr>` : ''}`;
   }).join('');
   return `<div class="card" id="pf-profiel"><div class="ch">Invoer: niveauprofiel per SOV-doel</div>${profielUitlegHtml()}
-<div class="tw"><table><thead><tr><th>SOV-doel</th><th>Niveau</th><th>Vorm</th><th>Herkomst</th><th>Ondergrens</th><th></th></tr></thead><tbody>${rijen}</tbody></table></div>
+<div class="tw"><table class="st pf-vgl"><thead><tr><th scope="col">SOV-doel</th><th scope="col">Niveau</th><th scope="col">Vorm</th><th scope="col">Herkomst</th><th scope="col">Ondergrens</th><th></th></tr></thead><tbody>${rijen}</tbody></table></div>
 <p class="note">Na een wijziging wordt Octavians selectie <b>niet</b> opnieuw gedraaid: de gekozen clausules blijven die van SEAL-${E(S.meetbaar.casus?.niveau)}. De kern legt dat vast in de log ("niet-gedraaid").</p></div>`;
 }
 
