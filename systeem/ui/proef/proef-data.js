@@ -88,7 +88,11 @@ export function metisSpoor(opname, voorstelId) {
 
 /** Het verbruik en de uitkomst van Metis, apart van de aanroepen van het taalmodel. Null zonder Metis in de opname. */
 export function metisFeiten(m) {
-  const x = m.metis;
+  return rondeFeiten(m.metis);
+}
+
+/** Dezelfde boekhouding voor elke Metis-ronde (per waarde, per gekozen clausule, per afgevallen clausule). */
+export function rondeFeiten(x) {
   if (!x) return null;
   return {
     model: x.model ?? null,
@@ -101,6 +105,113 @@ export function metisFeiten(m) {
     gesignaleerd: x.gesignaleerd ?? 0,
     gevlagd: x.gevlagd ?? 0,
   };
+}
+
+const RONDES = [
+  ['waarden', 'metis', 'per waarde'],
+  ['clausules', 'metisClausules', 'per gekozen clausule'],
+  ['afvallers', 'metisAfvallers', 'per afgevallen clausule'],
+];
+
+/** De Metis-rondes die in de opname staan, elk met zijn eigen verbruik. Nooit bij elkaar of bij het taalmodel opgeteld. */
+export function metisRondes(m) {
+  return RONDES.filter(([, veld]) => m[veld]).map(([k, veld, label]) => ({ k, label, ...rondeFeiten(m[veld]) }));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Metis per clausule: vier kansen en vaste vlaggen. Een signaal; selectie en tekst veranderen niet.
+
+export const CLAUSULE_KANSEN = ['toetsbaar', 'maas', 'uitsluiting', 'relevant'];
+
+export const VLAG_LABEL = {
+  'niet-toetsbaar': 'niet toetsbaar',
+  maas: 'mogelijke maas',
+  uitsluiting: 'uitsluiting op herkomst',
+  'mogelijk-niet-relevant': 'mogelijk niet relevant',
+  'mogelijk-gemist': 'mogelijk gemist',
+};
+
+/** Zoals de kern: drie decimalen als een kans net onder 0,5 anders als "0,50" naast een vlag "onder 0,5" zou staan. */
+export const clausuleKansTekst = (x) => (typeof x === 'number' && x < 0.5 && Number(x.toFixed(2)) >= 0.5 ? x.toFixed(3).replace('.', ',') : kansTekst(x));
+
+const nlGetallen = (t) => String(t ?? '').replace(/(\d)\.(\d)/g, '$1,$2');
+
+/** Kansen en vlaggen van één gekozen clausule, of null als Metis haar niet voorgelegd kreeg. */
+export function clausuleSignaal(c) {
+  if (!c?.signalen && !c?.metis) return null;
+  return {
+    kansen: c.metis ? CLAUSULE_KANSEN.map((id) => ({ id, kans: c.metis[id] ?? null, tekst: clausuleKansTekst(c.metis[id]) })) : [],
+    vlaggen: vlaggenVan(c),
+    reden: c.signalen?.reden ?? null,
+  };
+}
+
+/** Het overzicht "Clausules volgens Metis". Null als de opname geen ronde per clausule heeft. */
+export function clausulesMetis(opname, m) {
+  const x = m.metisClausules;
+  if (!x) return null;
+  const spoor = new Map((opname.spoor.metisClausules ?? []).map((a) => [a.clausuleId, a]));
+  const clausules = m.clausules.map((c, i) => ({
+    nr: `C-${String(i + 1).padStart(2, '0')}`,
+    id: c.id,
+    titel: c.titel,
+    hoofdstuk: c.hoofdstuk ?? null,
+    ...(clausuleSignaal(c) ?? { kansen: [], vlaggen: [], reden: 'Metis heeft deze clausule niet beoordeeld.' }),
+    spoor: spoor.get(c.id) ?? null,
+  }));
+  return {
+    model: x.model ?? null,
+    totaal: clausules.length,
+    gesignaleerd: x.gesignaleerd ?? 0,
+    gevlagd: x.gevlagd ?? 0,
+    fouten: x.fouten ?? 0,
+    reden: x.beschikbaar === false ? x.reden ?? null : null,
+    perVlag: Object.entries(x.perVlag ?? {}).map(([code, aantal]) => ({ code, label: VLAG_LABEL[code] ?? code, aantal, regel: nlGetallen(x.vlagRegels?.[code]) })),
+    clausules,
+  };
+}
+
+export function filterClausules(clausules, filter = 'alle') {
+  return filter === 'gevlagd' ? clausules.filter((c) => c.vlaggen.length) : [...clausules];
+}
+
+/** Wat Metis over één afgevallen clausule zei, of null als de opname daar niets over heeft. */
+export function afvallerSignaal(a) {
+  if (!a?.signalen && !a?.metis) return null;
+  const relevant = a.metis?.relevant;
+  return {
+    kans: typeof relevant === 'number' ? clausuleKansTekst(relevant) : null,
+    mogelijkGemist: vlaggenVan(a).find((x) => x.code === 'mogelijk-gemist') ?? null,
+    reden: a.signalen?.reden ?? null,
+  };
+}
+
+/** Telling over de afvallers. `beschikbaar` is false zolang de opname deze ronde niet heeft. */
+export function afvallersMetis(opname) {
+  const m = opname.meetbaar;
+  const alle = (m.selectie?.afvallers ?? []).map(afvallerSignaal).filter(Boolean);
+  return {
+    beschikbaar: Boolean(m.metisAfvallers),
+    beoordeeld: alle.filter((x) => x.kans != null).length,
+    nietBeoordeeld: alle.filter((x) => x.kans == null).length,
+    mogelijkGemist: alle.filter((x) => x.mogelijkGemist).length,
+  };
+}
+
+/** De afvallers uit selectie() per regel en reden; met 'gemist' alleen die Metis als mogelijk gemist vlagt. */
+export function filterAfvallers(groepen, filter = 'alle') {
+  if (filter !== 'gemist') return groepen;
+  return groepen
+    .map((g) => {
+      const redenen = g.redenen.map((r) => ({ ...r, items: r.items.filter((a) => afvallerSignaal(a)?.mogelijkGemist) })).filter((r) => r.items.length);
+      return { ...g, redenen, aantal: redenen.reduce((t, r) => t + r.items.length, 0) };
+    })
+    .filter((g) => g.aantal);
+}
+
+/** De Metis-aanroep over één afgevallen clausule uit het spoor, of null. */
+export function afvallerSpoor(opname, id) {
+  return (opname.spoor.metisAfvallers ?? []).find((a) => (a.afvallerId ?? a.clausuleId ?? a.id) === id) ?? null;
 }
 
 /** Sorteert de kaarten: 'regeltabel' (zoals de opname) of 'metis' (de vaste regel uit beoordelingsvolgorde). */
@@ -132,6 +243,7 @@ export function feiten(opname) {
     duurMs: m.duurMs ?? null,
     versie: m.versie ?? null,
     metis: metisFeiten(m),
+    metisRondes: metisRondes(m),
   };
 }
 
@@ -433,10 +545,15 @@ export function trechter(opname, m) {
   const gecontroleerd = m.voorstellen.filter((v) => v.waarde && v.controles?.citaatInBron === true);
   const gevlagd = gecontroleerd.filter((v) => vlaggenVan(v).length).length;
   const metisDetail = m.metis?.beschikbaar ? `; ${gevlagd} gevlagd door Metis (signaal, beslist niets)` : '';
+  const clausuleDetail = m.metisClausules && m.metisClausules.beschikbaar !== false
+    ? `; ${m.clausules.filter((c) => vlaggenVan(c).length).length} van de ${s.gekozen} gekozen clausules gevlagd door Metis (signaal)`
+    : '';
+  const afv = afvallersMetis(opname);
+  const gemistDetail = afv.beschikbaar && afv.beoordeeld ? `; ${afv.mogelijkGemist} afgevallen clausules mogelijk gemist volgens Metis (signaal)` : '';
   const oordeel = (st) => m.voorstellen.filter((v) => (v.beoordeling?.status ?? 'open') === st).length;
   return [
     { k: 'bibliotheek', n: s.bibliotheek, eenheid: 'clausules', label: 'in Octavians bibliotheek', wie: 'regel' },
-    { k: 'gekozen', n: s.gekozen, eenheid: 'clausules', label: 'gekozen door de vaste selectie', detail: `${s.afgevallen} afgevallen, elk met regel en reden`, wie: 'regel' },
+    { k: 'gekozen', n: s.gekozen, eenheid: 'clausules', label: 'gekozen door de vaste selectie', detail: `${s.afgevallen} afgevallen, elk met regel en reden${clausuleDetail}${gemistDetail}`, wie: 'regel' },
     { k: 'metPlekken', n: m.clausules.filter((c) => c.openPlekken.length).length, eenheid: 'clausules', label: 'met open plekken', detail: `${m.clausules.filter((c) => !c.openPlekken.length).length} zonder open plek gaan ongewijzigd door`, wie: 'code' },
     { k: 'plekken', n: alle.length, eenheid: 'open plekken', label: 'gevonden en ingedeeld per soort', detail: SOORTEN.map((so) => [so, alle.filter((p) => p.soort === so).length]).filter(([, n]) => n).map(([so, n]) => `${n} ${SOORT_LABEL[so].toLowerCase()}`).join(', '), wie: 'regel' },
     { k: 'meetwaarden', n: meet.length, eenheid: 'meetwaarden', label: `in ${grootheden.size} grootheden`, detail: `één aanroep van het taalmodel per grootheid (${grootheden.size})`, wie: 'regel', grootheden: grootheden.size },
@@ -460,6 +577,24 @@ function metisStap(v) {
   const vlaggen = vlaggenVan(v);
   const detail = [`${k.rondes}.`, ...vlaggen.map((x) => `Vlag: ${x.uitleg}`), 'Alleen een signaal: waarde en zekerheid blijven gelijk.'].join(' ');
   return stap('Metis', 'metis', `kans ${k.tekst} dat de waarde past${vlaggen.length ? ': Metis twijfelt' : ''}`, detail);
+}
+
+/** De Metis-stap van een gekozen clausule (op clausuleniveau, niet in de keten van een open plek). */
+export function clausuleStap(c) {
+  const x = clausuleSignaal(c);
+  if (!x) return null;
+  if (!x.kansen.length) return stap('Metis', 'metis', 'geen kansen', x.reden);
+  const kansen = x.kansen.map((k) => `${k.id} ${k.tekst}`).join(' · ');
+  const vlag = x.vlaggen.length ? `: vlag ${x.vlaggen.map((v) => VLAG_LABEL[v.code] ?? v.code).join(', ')}` : '';
+  return stap('Metis', 'metis', `${kansen}${vlag}`, [...x.vlaggen.map((v) => v.uitleg), 'Alleen een signaal: selectie en tekst blijven gelijk.'].join(' '));
+}
+
+/** De Metis-stap van een afgevallen clausule, of null als de opname daar niets over heeft. */
+export function afvallerStap(a) {
+  const x = afvallerSignaal(a);
+  if (!x) return null;
+  if (x.kans == null) return stap('Metis', 'metis', 'niet voorgelegd', x.reden);
+  return stap('Metis', 'metis', `relevant ${x.kans}${x.mogelijkGemist ? `: vlag ${VLAG_LABEL['mogelijk-gemist']}` : ''}`, [x.mogelijkGemist?.uitleg, 'Alleen een signaal: de vaste selectie beslist.'].filter(Boolean).join(' '));
 }
 
 function oordeelStap(v) {
@@ -519,6 +654,8 @@ export function boomModel(opname, m) {
     soortRegel: c.soortRegel,
     sov: c.sov ?? [],
     vaag: vaag.filter((x) => x.clausuleId === c.id),
+    metisStap: clausuleStap(c),
+    gevlagd: vlaggenVan(c).length,
     plekken: c.openPlekken.map((p) => ({ nr: p.nr, label: p.label, soort: p.soort, uitkomst: plekUitkomst(m, p), keten: plekKeten(opname, m, p) })),
   }));
   return { selectie: s, clausules, aantalPlekken: clausules.reduce((t, c) => t + c.plekken.length, 0) };
@@ -601,6 +738,8 @@ export function swimlaneCijfers(opname) {
     metisGesignaleerd: f.metis?.gesignaleerd ?? 0,
     metisGevlagd: f.metis?.gevlagd ?? 0,
     clausulesPve: m.clausules.length,
+    ...(m.metisClausules ? { metisClausuleAanroepen: m.metisClausules.aanroepen ?? 0, metisClausulesGevlagd: m.metisClausules.gevlagd ?? 0 } : {}),
+    ...(m.metisAfvallers ? { metisAfvallerAanroepen: m.metisAfvallers.aanroepen ?? 0, metisAfvallersGemist: afvallersMetis(opname).mogelijkGemist } : {}),
   };
 }
 
@@ -618,7 +757,20 @@ export function ontbreekt(opname, m) {
     bewijsregels: [...perBewijs].map(([regel, aantal]) => ({ regel, aantal })).sort((a, b) => b.aantal - a.aantal),
     profielHerkomst: [...new Set(Object.values(m.profiel ?? {}).map((p) => p.herkomst))],
     metis: metisBeperkingen(m),
+    metisClausules: metisClausuleBeperkingen(m),
   };
+}
+
+/** Wat u over de Metis-rondes per clausule moet weten. Null als de opname geen van beide heeft. */
+export function metisClausuleBeperkingen(m) {
+  if (!m.metisClausules && !m.metisAfvallers) return null;
+  return [
+    'Metis-kansen per clausule zijn niet gekalibreerd: 0,74 betekent niet dat er in 74 van de 100 gevallen echt een maas is.',
+    'Relevantie is een tweede blik. Octavians vaste selectie beslist; Metis voegt niets toe en haalt niets weg.',
+    'De vlag "uitsluiting op herkomst" is geen verbod: soevereiniteitseisen raken herkomst bewust. Ze betekent: controleer of de herkomsteis gekoppeld is aan een benoemd risico en proportioneel is (jurycriterium X2).',
+    'De clausules zijn beoordeeld met de voorgestelde waarden van de opname. Kiest u als ambtenaar een andere waarde, dan draait de ronde niet opnieuw.',
+    ...(m.metisAfvallers ? ['"Mogelijk gemist" bij een afgevallen clausule is een vraag om nog eens te kijken. Afvallers door R-NIVEAU worden niet aan Metis voorgelegd.'] : []),
+  ];
 }
 
 /** Wat u over de Metis-kansen moet weten, met de gevlagde voorstellen als voorbeeld. Null zonder Metis in de opname. */

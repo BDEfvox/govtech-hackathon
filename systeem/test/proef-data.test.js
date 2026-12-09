@@ -306,6 +306,145 @@ test('Metis wordt apart geteld: het taalmodel houdt zijn 14 aanroepen', () => {
 });
 
 // ---------------------------------------------------------------------------------------------
+// Metis per gekozen clausule en per afgevallen clausule (beide in de opname). Voor randgevallen een kopie zonder
+// afvallerronde of met nagemaakte afvallerkansen, alleen in deze test.
+
+test('Metis per clausule: telling per vlag klopt met de vlaggen op de clausules', () => {
+  const x = P.clausulesMetis(OPNAME, M);
+  assert.equal(x.clausules.length, 46);
+  const tel = Object.fromEntries(x.perVlag.map((v) => [v.code, v.aantal]));
+  assert.deepEqual(tel, { 'niet-toetsbaar': 4, maas: 10, uitsluiting: 5, 'mogelijk-niet-relevant': 3 });
+  for (const [code, n] of Object.entries(tel)) assert.equal(x.clausules.filter((c) => c.vlaggen.some((v) => v.code === code)).length, n, code);
+  for (const v of x.perVlag) assert.doesNotMatch(v.regel, /\d\.\d/, 'Nederlandse notatie');
+  const a = x.clausules.find((c) => c.id === 'aansprakelijkheid');
+  assert.deepEqual(a.kansen.map((k) => [k.id, k.tekst]).slice(0, 2), [['toetsbaar', '0,38'], ['maas', '0,74']]);
+  assert.equal(a.spoor.vragen.length, 4);
+  assert.ok(a.spoor.state.clausule.tekst.length);
+  assert.ok(x.clausules.every((c) => c.spoor && c.kansen.length === 4));
+  assert.equal(P.clausulesMetis(OPNAME, { ...M, metisClausules: undefined }), null);
+  assert.equal(P.clausuleKansTekst(0.4996), '0,500', 'zoals de kern: net onder 0,5 niet als 0,50 tonen');
+});
+
+test('Metis per clausule: "alleen gevlagd" houdt de 18 gevlagde clausules over', () => {
+  const alle = P.clausulesMetis(OPNAME, M).clausules;
+  const g = P.filterClausules(alle, 'gevlagd');
+  assert.equal(g.length, 18);
+  assert.equal(g.length, M.metisClausules.gevlagd);
+  const codes = (id) => g.find((c) => c.id === id)?.vlaggen.map((v) => v.code);
+  assert.deepEqual(codes('jurisdictie-3'), ['uitsluiting']);
+  assert.deepEqual(codes('europese-jurisdictie-uitsluiting'), ['uitsluiting', 'mogelijk-niet-relevant']);
+  assert.deepEqual(codes('prijs'), ['maas']);
+  assert.deepEqual(codes('gunning-soevereiniteit'), ['mogelijk-niet-relevant']);
+  assert.equal(P.filterClausules(alle).length, 46);
+});
+
+test('Metis per clausule: stap in de boom, detail in de trechter, aantallen ongewijzigd', () => {
+  const b = P.boomModel(OPNAME, M);
+  const c = b.clausules.find((x) => x.id === 'aansprakelijkheid');
+  assert.equal(c.metisStap.wie, 'metis');
+  assert.match(c.metisStap.tekst, /^toetsbaar 0,38 · maas 0,74 · .*: vlag niet toetsbaar, mogelijke maas$/);
+  assert.ok(b.clausules.every((x) => x.metisStap));
+  const t = P.trechter(OPNAME, M).find((s) => s.k === 'gekozen');
+  assert.equal(t.n, 46);
+  assert.match(t.detail, /18 van de 46 gekozen clausules gevlagd door Metis \(signaal\)/);
+  assert.match(t.detail, /; 6 afgevallen clausules mogelijk gemist volgens Metis \(signaal\)$/);
+  assert.equal(P.ontbreekt(OPNAME, M).metisClausules.length, 5);
+  const z = zonderAfvallers();
+  assert.doesNotMatch(P.trechter(z, z.meetbaar).find((s) => s.k === 'gekozen').detail, /mogelijk gemist/);
+  assert.equal(P.ontbreekt(z, z.meetbaar).metisClausules.length, 4);
+});
+
+/** Een kopie van de opname zonder de afvallerronde, zoals vóór 9 dec. */
+function zonderAfvallers() {
+  const o = structuredClone(OPNAME);
+  delete o.meetbaar.metisAfvallers;
+  for (const a of o.meetbaar.selectie.afvallers) {
+    delete a.metis;
+    delete a.signalen;
+  }
+  o.meetbaar.log = o.meetbaar.log.filter((s) => !(s.wie === 'metis' && s.actie === 'afvaller'));
+  delete o.spoor.metisAfvallers;
+  return o;
+}
+
+test('afvallers zonder Metis-ronde: niets te tonen en niets weg', () => {
+  const z = zonderAfvallers();
+  assert.deepEqual(P.afvallersMetis(z), { beschikbaar: false, beoordeeld: 0, nietBeoordeeld: 0, mogelijkGemist: 0 });
+  const s = P.selectie(z);
+  assert.equal(P.filterAfvallers(s.afvallers), s.afvallers);
+  assert.equal(P.afvallerStap(z.meetbaar.selectie.afvallers[0]), null);
+  assert.equal('metisAfvallerAanroepen' in P.swimlaneCijfers(z), false);
+  assert.deepEqual(P.feiten(z).metisRondes.map((r) => r.k), ['waarden', 'clausules']);
+});
+
+test('afvallers in de opname: 42 met een kans, 31 op niveau overgeslagen, 6 mogelijk gemist', () => {
+  assert.deepEqual(P.afvallersMetis(OPNAME), { beschikbaar: true, beoordeeld: 42, nietBeoordeeld: 31, mogelijkGemist: 6 });
+  const s = P.selectie(OPNAME);
+  const f = P.filterAfvallers(s.afvallers, 'gemist');
+  const ids = f.flatMap((g) => g.redenen.flatMap((r) => r.items.map((a) => a.id))).sort();
+  assert.deepEqual(ids, ['ict-ai-geen-training', 'ict-leverancier-supply', 'keten-3', 'ketenafhankelijkheid-laag', 'rijk-geheimhouding-belasting', 'soc-beroepsgeheim']);
+  assert.equal(s.afvallers.reduce((t, g) => t + g.aantal, 0), 73, 'het filter verandert de selectie niet');
+  for (const a of M.selectie.afvallers) {
+    if (a.regel === 'R-NIVEAU') assert.equal(P.afvallerStap(a).tekst, 'niet voorgelegd', a.id);
+    else assert.ok(P.afvallerSpoor(OPNAME, a.id), a.id);
+  }
+  const sup = M.selectie.afvallers.find((a) => a.id === 'ict-leverancier-supply');
+  assert.match(P.afvallerStap(sup).tekst, /^relevant 0,7\d: vlag mogelijk gemist$/);
+  assert.match(P.afvallerSignaal(sup).mogelijkGemist.uitleg, /^De regel R-TENDER liet deze clausule weg: .* De regel beslist; bespreek het als de reden niet klopt\.$/);
+  assert.equal(M.metisAfvallers.aanroepen, OPNAME.spoor.metisAfvallers.length);
+  const c = P.swimlaneCijfers(OPNAME);
+  assert.deepEqual([c.metisAfvallerAanroepen, c.metisAfvallersGemist], [42, 6]);
+});
+
+function metAfvallers() {
+  const o = zonderAfvallers();
+  const afv = o.meetbaar.selectie.afvallers;
+  const tender = afv.filter((a) => a.regel === 'R-TENDER');
+  const niveau = afv.find((a) => a.regel === 'R-NIVEAU');
+  Object.assign(tender[0], { metis: { relevant: 0.81 }, signalen: { bron: 'metis', vlaggen: [{ code: 'mogelijk-gemist', kans: 0.81, uitleg: 'Bespreek het.' }] } });
+  Object.assign(tender[1], { metis: { relevant: 0.12 }, signalen: { bron: 'metis', vlaggen: [] } });
+  Object.assign(niveau, { signalen: { bron: 'niet-gedraaid', vlaggen: [], reden: 'R-NIVEAU: vervangen door een andere variant.' } });
+  o.meetbaar.metisAfvallers = { beschikbaar: true, model: 'metis', aanroepen: 2, invoerTokens: 900, energieWh: 0.02, fouten: 0, gesignaleerd: 2, gevlagd: 1 };
+  o.spoor.metisAfvallers = [{ afvallerId: tender[0].id, state: {}, vragen: [], antwoorden: [{ id: 'relevant', kans: 0.81 }] }];
+  return { o, gemist: tender[0], niet: tender[1], niveau };
+}
+
+test('afvallers met Metis (synthetisch): kans, vlag mogelijk-gemist, filter, boom en trechter', () => {
+  const { o, gemist, niet, niveau } = metAfvallers();
+  assert.deepEqual(P.afvallersMetis(o), { beschikbaar: true, beoordeeld: 2, nietBeoordeeld: 1, mogelijkGemist: 1 });
+  const s = P.selectie(o);
+  const f = P.filterAfvallers(s.afvallers, 'gemist');
+  assert.deepEqual(f.map((g) => [g.regel, g.aantal]), [['R-TENDER', 1]]);
+  assert.deepEqual(f[0].redenen.flatMap((r) => r.items.map((a) => a.id)), [gemist.id]);
+  assert.equal(s.afvallers.reduce((t, g) => t + g.aantal, 0), s.afgevallen, 'het filter verandert de selectie niet');
+  assert.equal(P.afvallerSignaal(gemist).kans, '0,81');
+  assert.equal(P.afvallerSignaal(niet).mogelijkGemist, null);
+  assert.match(P.afvallerStap(gemist).tekst, /^relevant 0,81: vlag mogelijk gemist$/);
+  assert.equal(P.afvallerStap(niveau).tekst, 'niet voorgelegd');
+  assert.match(P.afvallerStap(niveau).detail, /R-NIVEAU/);
+  assert.ok(P.afvallerSpoor(o, gemist.id));
+  assert.equal(P.afvallerSpoor(o, niet.id), null);
+  const t = P.trechter(o, o.meetbaar).find((x) => x.k === 'gekozen');
+  assert.equal(t.n, 46);
+  assert.match(t.detail, /1 afgevallen clausules mogelijk gemist volgens Metis/);
+  assert.equal(P.ontbreekt(o, o.meetbaar).metisClausules.length, 5);
+  const c = P.swimlaneCijfers(o);
+  assert.deepEqual([c.metisAfvallerAanroepen, c.metisAfvallersGemist], [2, 1]);
+});
+
+test('Metis: het verbruik van de drie rondes blijft apart', () => {
+  const { o } = metAfvallers();
+  const f = P.feiten(o);
+  assert.deepEqual(f.metisRondes.map((r) => [r.k, r.aanroepen, r.invoerTokens]), [['waarden', 19, 10555], ['clausules', 46, 36618], ['afvallers', 2, 900]]);
+  assert.equal(f.aanroepen, 14);
+  assert.equal(f.metis.aanroepen, 19);
+  assert.deepEqual(P.feiten(OPNAME).metisRondes.map((r) => [r.k, r.aanroepen, r.invoerTokens]), [['waarden', 19, 10555], ['clausules', 46, 36618], ['afvallers', 42, 11761]]);
+  assert.equal(M.metisClausules.aanroepen, OPNAME.spoor.metisClausules.length);
+  const c = P.swimlaneCijfers(OPNAME);
+  assert.deepEqual([c.aanroepen, c.metisAanroepen, c.metisClausuleAanroepen, c.metisClausulesGevlagd], [14, 19, 46, 18]);
+});
+
+// ---------------------------------------------------------------------------------------------
 // Alternatieven: de huidige opname heeft dit veld nog niet. Een kleine nagemaakte opname, ALLEEN in deze test.
 
 function miniOpname() {
