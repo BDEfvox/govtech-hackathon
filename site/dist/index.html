@@ -21125,7 +21125,13 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (!heeftPersoonsgegevens(soorten) && keuzes.persoonsgegevens === 'ja') { soorten.push('persoonsgegevens'); }
     var inv = invoerVoor(state, { niveau: SEAL[r.niveau], soorten: soorten }, keuzes);
     var bekend = CS.selectie.scopes();
-    var scopes = (lijstVan(z.scopes).length ? z.scopes : [z.scope]).filter(function (s) { return !!bekend[s]; });
+    var bron = lijstVan(z.scopes).length ? z.scopes : [z.scope];
+    // Gegevensroute: dezelfde scope als de selectie van het scherm. Die kan ook uit de korte vragen komen ("Wat koopt u in?",
+    // zie CS.niveau.selectieInvoer); alleen state.zelf lezen gaf dan een lege scope in het dossier.
+    if (state && state.ingang !== 'zelf' && CS.niveau && typeof CS.niveau.selectieInvoer === 'function') {
+      try { bron = lijstVan(CS.niveau.selectieInvoer(state, r.niveau).scope); } catch (e) { /* defensief: dan de scope uit state.zelf */ }
+    }
+    var scopes = bron.filter(function (s) { return !!bekend[s]; });
     var casus = {
       naam: inv.naam,
       organisatie: inv.organisatie,
@@ -21543,7 +21549,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (!kaart) { return ''; }
     var p = paneel(i);
     p.nr = i;
-    var h = '<h3 class="os-kaart__titel">' + niveauKop(SEAL[kaart.r.niveau]) + ' <span class="toelichting">voor het hele systeem</span></h3>';
+    var h = '<h3 class="os-kaart__titel" id="os-titel-' + i + '" tabindex="-1">' + niveauKop(SEAL[kaart.r.niveau]) + ' <span class="toelichting">voor het hele systeem</span></h3>';
     if (p.fase === 'bezig') { return h + wachtHtml(); }
     if (p.fase === 'laden') { return h + '<p class="os-bezig" role="status">Het bewaarde resultaat wordt opgehaald.</p>'; }
     if (p.fase === 'klaar' && p.uit) {
@@ -21648,6 +21654,15 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       p.metisBezig = false; p.metisFout = foutTekst(e); tekenPaneel(p);
     });
   }
+  // De startknop verdwijnt bij het hertekenen; zonder dit viel de focus terug op <body> (toetsenbord en schermlezer kwijt).
+  // Alleen als de focus nog op <body> of in deze kaart staat: wie intussen elders verder werkt, houdt zijn plek.
+  // Pas bij de uitkomst, niet tijdens "bezig": de korte bezig-weergave maakt de pagina tijdelijk korter, en een focus op de
+  // kop op dat moment liet de pagina 350 tot 980 px wegscrollen (gemeten met npm run doorklik:site). Tijdens bezig meldt
+  // het statusvak (role="status") de voortgang.
+  function focusNaarKop(i) {
+    var d = root.document, a = d && d.activeElement, el = d && d.getElementById('os-k-' + i);
+    if (!a || a === d.body || (el && el.contains(a))) { paneel(i).focus = 'os-titel-' + i; }
+  }
   function start(i) {
     var p = paneel(i), kaart = KAARTEN[i];
     if (!kaart || p.fase === 'bezig' || nogTeKiezen(HUIDIG, p.keuzes).length) { return; }
@@ -21660,9 +21675,10 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     vraag('POST', '/api/meetbaar', body).then(function (uit) {
       p.uit = uit; p.fase = 'klaar'; p.afdruk = merk; p.stale = false;
       bewaar(sleutel, { id: uit.id, basis: basis, keuzes: keuzes, afdruk: merk });
+      var j = indexVan(p); if (j >= 0) { focusNaarKop(j); }
       tekenPaneel(p);
       controleerClausules(p);
-    }, function (e) { p.fase = 'rust'; p.fout = foutTekst(e); tekenPaneel(p); });
+    }, function (e) { p.fase = 'rust'; p.fout = foutTekst(e); var j = indexVan(p); if (j >= 0) { focusNaarKop(j); } tekenPaneel(p); });
   }
   function laadBewaard(i) {
     var p = paneel(i), kaart = KAARTEN[i];

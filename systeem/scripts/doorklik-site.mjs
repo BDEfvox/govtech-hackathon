@@ -28,7 +28,9 @@ import { fileURLToPath } from 'node:url';
      typ   { selector? | label?, tekst }                typt in een tekstveld (gevonden op labeltekst of selector)
      kies  { selector? | label?, waarde? | optie? }     kiest in een keuzelijst: op optiewaarde of op optietekst (regex)
      vink  { selector? | label?, aan: true }            zet een vinkje of keuzerondje aan (echte klik)
-   Extra velden: `optioneel: true` (ontbreken is geen FAIL), `alleenAlsLeeg: true` (alleen een lege keuzelijst invullen).
+   Extra velden: `optioneel: true` (ontbreken is geen FAIL), `alleenAlsLeeg: true` (alleen een lege keuzelijst invullen),
+   `gaatVerder: true` (deze klik brengt zelf naar het volgende scherm; dan klikt het script niet op Volgende),
+   `anders: [stappen]` (is het element er niet of staat het uit, voer dan deze stappen uit).
    In tekst en selectors worden {organisatie}, {tender}, {niveau}, {scope}, {omvang} en {id} vervangen door de casuswaarden.
    ===================================================================================================== */
 
@@ -53,15 +55,26 @@ const ROUTES = {
     begin: [{ doe: 'klik', selector: 'button[data-casus="{id}"]' }],
     // Wat het script per scherm invult voordat het op Volgende klikt. Sleutel: de stap uit de hash (#stap=...).
     perScherm: {
+      // "Welk niveau past bij uw systeem?" (voorstelHtml in schermen-b.js): het voorstel komt uit de SEAL-formule
+      // (js/niveau.js). De ambtenaar bevestigt met één knop; die gaat zelf verder, er is geen Volgende.
       indeling: [
-        { doe: 'kies', label: /^SEAL-niveau$/i, waarde: 'seal{niveau}', alleenAlsLeeg: true }, // het voorstel van de site blijft staan
-        { doe: 'vink', selector: 'input[data-voorstel-scope="{scope}"]', aan: true },
-        { doe: 'vink', label: /Ik bevestig dit niveau/i, aan: true },
+        {
+          doe: 'klik', selector: '[data-niveau-actie="bevestig"]', tekst: /^Bevestig SEAL-\d$/i, gaatVerder: true,
+          // Geen voorstel: zelf kiezen onder "Zelf een ander niveau kiezen".
+          anders: [
+            { doe: 'kies', label: /^SEAL-niveau$/i, waarde: 'seal{niveau}' },
+            { doe: 'klik', selector: '[data-niveau-actie="kies"]', tekst: /Kies dit niveau/i, gaatVerder: true },
+          ],
+        },
       ],
     },
   },
   zelf: {
     naam: 'Ik weet het niveau al',
+    // Sinds 92abeee toont de site deze ingang alleen als CS.toonIngangen waar is, en dat staat nergens aan.
+    // De test zet de vlag in de pagina aan om de route en het paneel bij deze ingang te blijven testen; zolang de site
+    // het zelf niet doet, meldt het rapport dat als INFO.
+    vlag: 'toonIngangen',
     begin: [{ doe: 'klik', selector: '#knop-volgende', tekst: /^Start$/i }],
     perScherm: {
       aankoop: [
@@ -82,7 +95,8 @@ const SITE = {
   foutmeldingen: '#fouten',
   resultaatStap: 'resultaat',
   // Op het resultaatscherm moet dit zichtbaar zijn: één niveau voor het hele systeem en een eisenlijst.
-  resultaatTekst: /SEAL-\d+: \d+ eis(en)? voor het hele systeem/i,
+  // Groep 1 is het niveau, groep 2 het aantal eisen (daarmee vergelijkt het script wat het paneel naar de server stuurt).
+  resultaatTekst: /SEAL-(\d+): (\d+) eis(en)? voor het hele systeem/i,
   maxSchermen: 8,
 };
 
@@ -91,6 +105,9 @@ const PANEEL = {
   // Het paneel is het eerste element dat aan een selector voldoet én de kop bevat; anders de sectie rond een kop met deze tekst.
   wortel: ['[data-os-paneel]', '#os-sectie'],
   kop: /Eisen meetbaar maken/i,
+  // Staat het paneel in een dichtgeklapt <details> (zoals "Meer" op het resultaatscherm), dan opent het script dat
+  // met een echte klik op de <summary>, zoals een gebruiker moet doen, en meldt het dat als INFO.
+  openIngeklapt: true,
   // Tekst in het paneel zodra de verbinding met de API bekend is.
   verbonden: /Verbonden met Ons systeem/i,
   onbereikbaar: /niet bereikbaar/i,
@@ -131,6 +148,12 @@ const PANEEL = {
   // Zoveel pixels mag het aangeklikte onderdeel in beeld verschuiven voordat het "wegscrollen" heet.
   maxVerschuiving: 80,
   // Welke API-verzoeken een run met het paneel moet doen, en welke niet meer.
+  // De aanvraag waarmee het paneel start: het aantal gekozen eisen en het niveau moeten gelijk zijn aan het resultaatscherm.
+  aanvraag: {
+    methode: 'POST', pad: /^\/api\/meetbaar$/,
+    aantal: (body) => (Array.isArray(body && body.gekozen) ? body.gekozen.length : null),
+    niveau: (body) => (body && body.casus && body.casus.selectie ? body.casus.selectie.niveau : null),
+  },
   api: {
     verwacht: [
       { methode: 'POST', pad: /^\/api\/meetbaar$/, naam: 'POST /api/meetbaar' },
@@ -477,6 +500,13 @@ class Tabblad {
       this.verzoeken.set(p.requestId, v);
       this.open.set(p.requestId, Date.now());
       if (u.pathname.startsWith('/api/')) run.api.push(v);
+      // De startaanvraag van het paneel bewaren (body), voor de vergelijking met het resultaatscherm.
+      const a = PANEEL.aanvraag;
+      if (a && p.request.method === a.methode && a.pad.test(u.pathname)) {
+        const lees = p.request.postData != null ? Promise.resolve({ postData: p.request.postData })
+          : this.stuur('Network.getRequestPostData', { requestId: p.requestId });
+        run.aanvragen.push(lees.then((d) => JSON.parse(d.postData)).catch((e) => ({ __fout: e.message })));
+      }
     } else if (method === 'Network.responseReceived') {
       const v = this.verzoeken.get(p.requestId);
       if (v) v.status = p.response.status;
@@ -606,7 +636,11 @@ class Tabblad {
   async meetNa(ctx, anker) {
     return this.evalueer((ctx, anker) => {
       const a = anker === 'paneel' ? (paneelZoek(ctx.paneel) || {}).el : anker === 'voorstel' ? wortelVan('voorstel', ctx) : null;
-      return { scrollY: window.scrollY, ankerTop: a ? a.getBoundingClientRect().top : null, focus: beschrijf(document.activeElement) };
+      const w = (paneelZoek(ctx.paneel) || {}).el;
+      return {
+        scrollY: window.scrollY, ankerTop: a ? a.getBoundingClientRect().top : null, focus: beschrijf(document.activeElement),
+        focusInPaneel: !!(w && document.activeElement && w.contains(document.activeElement)),
+      };
     }, ctx, anker);
   }
 
@@ -754,11 +788,33 @@ function nieuweRun(casus, route, breedte, uitMap) {
   const run = {
     naam, casus: casus.id, casusTitel: casus.titel, route, routeNaam: ROUTES[route].naam, breedte, map: path.join(uitMap, naam),
     controles: [], api: [], console: [], netwerk: [], extern: [], fotos: [], waarschuwingen: 0, schermen: [],
+    aanvragen: [], resultaat: null, paneelTekst: '',
   };
   const voeg = (status) => (naam, detail = '') => { run.controles.push({ status, naam, detail }); };
-  run.pass = voeg('PASS'); run.fail = voeg('FAIL'); run.skip = voeg('SKIP');
+  // INFO is een opmerking over de site, geen oordeel: telt niet mee voor de exitcode.
+  run.pass = voeg('PASS'); run.fail = voeg('FAIL'); run.skip = voeg('SKIP'); run.info = voeg('INFO');
   run.oordeel = (ok, naam, detail) => (ok ? run.pass : run.fail)(naam, detail);
   return run;
+}
+
+// Voer de stappen van één scherm uit. Geeft { ok, stap, detail, verder } terug; verder = een stap ging zelf naar
+// het volgende scherm (gaatVerder), dus Volgende is niet nodig.
+async function voerStappenUit(tab, stappen, casus, ctx) {
+  let verder = false;
+  for (const ruw of stappen) {
+    const s = vulIn(ruw, casus);
+    let r = await voerUit(tab, s.anders ? { ...s, optioneel: true } : s, ctx);
+    if (r.overgeslagen && s.anders) {
+      const sub = await voerStappenUit(tab, s.anders, casus, ctx);
+      if (!sub.ok) return sub;
+      verder = verder || sub.verder;
+      continue;
+    }
+    if (!r.ok) return { ok: false, stap: s, detail: r.detail };
+    if (s.gaatVerder && !r.overgeslagen) verder = true;
+    if (!r.overgeslagen) await slaap(120);
+  }
+  return { ok: true, verder };
 }
 
 async function meetScherm(tab, run, label) {
@@ -798,26 +854,26 @@ async function loopRoute(tab, run, basis, casus) {
     tab.stap = `scherm ${info.stap}`;
     if (info.stap === SITE.resultaatStap) break;
     await meetScherm(tab, run, `scherm ${info.stap}`);
-    for (const s of route.perScherm[info.stap] || []) {
-      const r = await voerUit(tab, vulIn(s, casus), {});
-      if (!r.ok) { run.fail(`scherm ${info.stap}: ${s.doe} ${specTekst(s)}`, r.detail); return false; }
-      if (!r.overgeslagen) await slaap(120);
+    const st = await voerStappenUit(tab, route.perScherm[info.stap] || [], casus, {});
+    if (!st.ok) { run.fail(`scherm ${info.stap}: ${st.stap.doe} ${specTekst(st.stap)}`, st.detail); await tab.foto(`vast-op-${info.stap}`); return false; }
+    if (!st.verder) {
+      const kl = await voerUit(tab, SITE.volgende, {});
+      if (!kl.ok) { run.fail(`scherm ${info.stap}: Volgende`, kl.detail); await tab.foto(`vast-op-${info.stap}`); return false; }
     }
-    const kl = await voerUit(tab, SITE.volgende, {});
-    if (!kl.ok) { run.fail(`scherm ${info.stap}: Volgende`, kl.detail); return false; }
     const verder = await nieuwScherm(info.stap);
     if (!verder) {
       const fouten = await tab.evalueer((sel) => { const f = document.querySelector(sel); return f ? norm(f.innerText) : ''; }, SITE.foutmeldingen);
       await tab.foto(`vast-op-${info.stap}`);
-      run.fail(`scherm ${info.stap}: Volgende brengt verder`, fouten ? `meldingen: ${fouten}` : 'geen melding en geen nieuw scherm');
+      run.fail(`scherm ${info.stap}: ${st.verder ? 'de knop' : 'Volgende'} brengt verder`, fouten ? `meldingen: ${fouten}` : 'geen melding en geen nieuw scherm');
       return false;
     }
     info = verder;
   }
   if (info.stap !== SITE.resultaatStap) { run.fail('route bereikt het resultaatscherm', `gestopt op ${info.stap}`); return false; }
   run.pass('route bereikt het resultaatscherm', run.schermen.map((s) => s.stap).join(' → '));
-  const tekst = await tab.evalueer((re) => { const m = norm(document.querySelector('#scherm').innerText).match(re); return m ? m[0] : ''; }, SITE.resultaatTekst);
-  run.oordeel(!!tekst, 'resultaat: één niveau en een eisenlijst', tekst || `tekst ${SITE.resultaatTekst} niet gevonden`);
+  const m = await tab.evalueer((re) => { const m = norm(document.querySelector('#scherm').innerText).match(re); return m ? Array.from(m) : null; }, SITE.resultaatTekst);
+  run.oordeel(!!m, 'resultaat: één niveau en een eisenlijst', m ? m[0] : `tekst ${SITE.resultaatTekst} niet gevonden`);
+  if (m) run.resultaat = { tekst: m[0], niveau: Number(m[1]), aantal: Number(m[2]) };
   await meetScherm(tab, run, 'scherm resultaat');
   return true;
 }
@@ -833,6 +889,33 @@ async function testPaneel(tab, run) {
     return;
   }
   run.pass('paneel gevonden', gevonden.via);
+
+  // Staat het paneel in een dichtgeklapt <details>? Open dat zoals een gebruiker: klik op de buitenste <summary>.
+  tab.stap = 'paneel openklappen';
+  const geopend = [];
+  for (let n = 0; n < 5; n++) {
+    const dicht = await tab.evalueer((ctx) => {
+      const w = paneelZoek(ctx.paneel).el;
+      let buitenste = null;
+      for (let d = w.closest('details:not([open])'); d; d = d.parentElement && d.parentElement.closest('details:not([open])')) buitenste = d;
+      if (!buitenste) return null;
+      const s = buitenste.querySelector(':scope > summary');
+      const alle = zoekAlle({ selector: 'details:not([open]) > summary' }, ctx);
+      return { nr: alle.indexOf(s), tekst: norm(s ? s.textContent : ''), sleutel: buitenste.getAttribute('data-sleutel') || '' };
+    }, ctx);
+    if (!dicht) break;
+    if (!PANEEL.openIngeklapt || dicht.nr < 0) {
+      run.fail('paneel zichtbaar', `het paneel staat in een dichtgeklapt blok "${dicht.tekst}"${dicht.nr < 0 ? ' waarvan de kop niet zichtbaar is' : ''}`);
+      return;
+    }
+    const r = await voerUit(tab, { doe: 'klik', selector: 'details:not([open]) > summary', nr: dicht.nr }, ctx);
+    if (!r.ok) { run.fail('paneel zichtbaar', `openklappen van "${dicht.tekst}" lukte niet: ${r.detail}`); return; }
+    geopend.push(`"${dicht.tekst}"${dicht.sleutel ? ` (data-sleutel="${dicht.sleutel}")` : ''}`);
+    await slaap(150);
+  }
+  if (geopend.length) {
+    run.info('paneel stond ingeklapt', `de gebruiker moet eerst ${geopend.join(' en daarna ')} openen; de test deed dat met een klik`);
+  }
 
   tab.stap = 'paneel verbinding';
   const verb = await tab.wachtTot(async () => {
@@ -919,6 +1002,15 @@ async function testPaneel(tab, run) {
     return;
   }
   run.pass('paneel: analyse klaar', `${duur} s`);
+  run.paneelTekst = (await panieleTekst()).slice(0, 12000);
+  // Het paneel zegt dat het de eisen van het resultaatscherm gebruikt: klopt het aantal en het niveau in de aanvraag?
+  const aanvraag = (await Promise.all(run.aanvragen))[0];
+  if (!aanvraag || aanvraag.__fout) run.fail('paneel stuurt dezelfde eisen als het resultaatscherm', `startaanvraag niet te lezen: ${aanvraag ? aanvraag.__fout : 'geen'}`);
+  else if (run.resultaat) {
+    const n = PANEEL.aanvraag.aantal(aanvraag), niv = PANEEL.aanvraag.niveau(aanvraag);
+    run.oordeel(n === run.resultaat.aantal && niv === run.resultaat.niveau, 'paneel stuurt dezelfde eisen als het resultaatscherm',
+      `aanvraag: SEAL-${niv}, ${n} eisen; resultaatscherm: SEAL-${run.resultaat.niveau}, ${run.resultaat.aantal} eisen`);
+  }
   await tab.foto('paneel-uitkomst', { element: ctx });
   await meetScherm(tab, run, 'resultaat met paneel');
 
@@ -970,6 +1062,8 @@ async function klikEnMeet(tab, run, spec, ctx, anker, naam, optioneel = false) {
   await slaap(200);
   const na = await tab.meetNa(ctx, anker);
   const dy = na.scrollY - voor.scrollY;
+  // Toetsenbord en schermlezer: na een klik in het paneel moet de focus in het paneel blijven, niet terugvallen op <body>.
+  run.oordeel(na.focusInPaneel, `paneel klik "${naam}": focus blijft in het paneel`, `focus: ${na.focus.slice(0, 80)}`);
   if (voor.ankerTop == null || na.ankerTop == null) {
     run.oordeel(Math.abs(dy) <= PANEEL.maxVerschuiving, label, `anker (${anker}) niet meer te vinden; scrollY ${Math.round(voor.scrollY)} → ${Math.round(na.scrollY)}; focus: ${na.focus}`);
     return true;
@@ -1004,6 +1098,14 @@ async function draaiRun(cdp, basis, casus, route, breedte, uitMap, opties) {
   const t0 = Date.now();
   try {
     await tab.begin(breedte);
+    const vlag = ROUTES[route].vlag;
+    if (vlag) {
+      // Zet een verborgen ingang aan vóór de scripts van de site laden (alle bestanden doen `root.CS = root.CS || {}`).
+      await tab.stuur('Page.addScriptToEvaluateOnNewDocument', { source: `window.CS = window.CS || {}; window.CS[${JSON.stringify(vlag)}] = true;` });
+      if (!opties.siteVlaggen[vlag]) {
+        run.info(`ingang "${ROUTES[route].naam}" is in de site verborgen`, `CS.${vlag} staat nergens aan, dus gebruikers zien deze ingang niet; de test zette hem aan`);
+      }
+    }
     const ok = await loopRoute(tab, run, basis, casus);
     if (ok && opties.paneel) {
       await testPaneel(tab, run);
@@ -1025,6 +1127,11 @@ async function draaiRun(cdp, basis, casus, route, breedte, uitMap, opties) {
   run.oordeel(run.netwerk.length === 0, 'geen mislukte netwerkverzoeken', run.netwerk.map((v) => `[${v.stap}] ${v.methode} ${v.pad}: ${v.fout}`).join(' | '));
   run.oordeel(run.extern.length === 0, 'geen verzoeken buiten de eigen server', run.extern.map((v) => `[${v.stap}] ${v.url} (geblokkeerd)`).join(' | '));
   run.duur = ((Date.now() - t0) / 1000).toFixed(1);
+  // Voor rapport.json: van elke startaanvraag alleen de kern, niet de hele body.
+  run.aanvragen = (await Promise.all(run.aanvragen)).map((b) => (b && !b.__fout ? {
+    niveau: PANEEL.aanvraag.niveau(b), gekozen: PANEEL.aanvraag.aantal(b),
+    afvallers: Array.isArray(b.afvallers) ? b.afvallers.length : null, casus: b.casus,
+  } : b));
   return run;
 }
 
@@ -1040,7 +1147,10 @@ async function haalCasussen(cdp, basis) {
   try {
     await Promise.all([tab.stuur('Page.enable'), tab.stuur('Runtime.enable')]);
     await tab.ga(`${basis}/`);
-    return await tab.wachtTot(() => tab.evalueer(() => (window.CS && Array.isArray(CS.casussen) ? JSON.parse(JSON.stringify(CS.casussen)) : null)), { ms: 10000 });
+    // De casussen en de vlaggen die de site zelf zet (zonder hulp van de test).
+    const vlaggen = [...new Set(Object.values(ROUTES).map((r) => r.vlag).filter(Boolean))];
+    return await tab.wachtTot(() => tab.evalueer((vlaggen) => (window.CS && Array.isArray(CS.casussen)
+      ? { casussen: JSON.parse(JSON.stringify(CS.casussen)), vlaggen: Object.fromEntries(vlaggen.map((v) => [v, CS[v] === true])) } : null), vlaggen), { ms: 10000 });
   } finally {
     tab.sluit();
     await cdp.stuur('Target.closeTarget', { targetId }).catch(() => {});
@@ -1093,7 +1203,7 @@ function rapport(runs, info) {
   const alle = runs.flatMap((x) => x.controles.map((c) => ({ ...c, run: x })));
   const tel = (s) => alle.filter((c) => c.status === s).length;
   r(`\n=== Samenvatting ===`);
-  r(`${tel('PASS')} PASS · ${tel('FAIL')} FAIL · ${tel('SKIP')} SKIP`);
+  r(`${tel('PASS')} PASS · ${tel('FAIL')} FAIL · ${tel('SKIP')} SKIP · ${tel('INFO')} INFO (opmerkingen, tellen niet mee)`);
   const kort = (ns) => ns.replace(/^paneel klik "(.*)": pagina scrollt niet weg$/, 'klik: $1');
   const tabel = new Map();
   for (const c of alle) {
@@ -1138,9 +1248,10 @@ async function hoofd() {
   await cdp.open();
   OPRUIMEN.push(async () => { await cdp.stuur('Browser.close', {}, undefined, 3000).catch(() => {}); cdp.sluit(); });
 
-  const casussen = await haalCasussen(cdp, basis);
-  if (!casussen) throw new Error('CS.casussen niet gevonden in de site.');
-  const gekozen = kies(casussen, opties.casussen).map(casusWaarden);
+  const site = await haalCasussen(cdp, basis);
+  if (!site) throw new Error('CS.casussen niet gevonden in de site.');
+  opties.siteVlaggen = site.vlaggen;
+  const gekozen = kies(site.casussen, opties.casussen).map(casusWaarden);
   const runs = [];
   for (const c of gekozen) {
     for (const route of opties.routes) {
