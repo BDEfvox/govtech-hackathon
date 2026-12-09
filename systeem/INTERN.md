@@ -127,3 +127,26 @@ export function haalJson(tekst)                     // JSON robuust uit modeluit
 
 `src/node/` (Node-server, CLI, opslag in bestanden) en `src/worker/` (Cloudflare Worker, opslag in D1) zijn dunne
 adapters die data laden, `deps` bouwen en de kern aanroepen.
+
+## De pagina (`ui/`) en de kern in de browser
+
+De routekaart `ui/index.html` laat in "Proef: zaaksysteem" een opname van de meetbaar-stroom afspelen
+(`ui/proef/meetbaar-zaaksysteem-saas.json`). Beoordelen (`beoordeelVoorstel`), niveau aanpassen (`wijzigProfiel`) en het
+PvE (`maakMeetbaarPve`, `meetbaarPve`) draaien in de browser met **dezelfde** portable core als de server. Er staat geen
+tweede kopie van die logica in de repo:
+
+- `ui/proef/proef.js` importeert `../kern/meetbaar.js`. De map `kern/` bestaat alleen naast een geserveerde `ui/`:
+  - **Worker:** `scripts/bouw-worker.mjs` kopieert `src/` zonder `node/` en `worker/` naar `dist-site/systeem/kern/`
+    (en met `--zonder-site` ook naar `dist-site/kern/`, omdat `ui/` dan op `/` staat). Zie `scripts/kern.mjs`.
+  - **Lokaal:** `cd systeem && npm run ui` (of `node scripts/serveer-ui.mjs --poort 8790`) serveert `ui/` op `/` en
+    `src/` (zonder `node/` en `worker/`) op `/kern/`. Niets anders uit `systeem/` (daar staat `.env`).
+  - Als bestand geopend (`file://`) laadt de Proef niet; de pagina zegt dan welke opdracht wel werkt.
+- `ui/proef/proef-data.js` bevat de datalogica (aantallen, trechter, redeneerboom, open plekken, alternatieven, het
+  afspelen van acties). Het importeert niets: de kernfuncties worden meegegeven. `test/proef-data.test.js` test het op de
+  echte opname met de functies uit `src/meetbaar.js`.
+- De staat per kijker is een lijst acties in `localStorage` (sleutel `inkooptafel-proef:<casus>:<gemaakt>`), bij het laden
+  opnieuw afgespeeld met de kernfuncties. Een actie die de kern weigert, valt weg met een melding. Zonder `localStorage`
+  werkt alles tot de pagina sluit.
+- Een voorstel heeft een lijst `alternatieven` (zelfde velden als een voorstel; leeg in oude opnames). Kiezen gaat via
+  `beoordeelVoorstel(…, { oordeel: 'andere-waarde', alternatief: <index> })`: waarde en bron van het alternatief gaan mee
+  naar het PvE.
