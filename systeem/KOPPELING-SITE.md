@@ -115,6 +115,12 @@ fetch(basis + '/api/meetbaar/' + uit.id + '/voorstellen/' + encodeURIComponent(v
 - `andere-waarde`: `waarde` en `reden` verplicht. Zo vult de ambtenaar ook een lege grootheid in. Gebruik de eenheid van
   de open plek: het systeem rekent niet om en laat de plek anders open in het PvE.
 - `afgewezen`: `reden` verplicht.
+- Een alternatief kiezen: `{ oordeel: 'andere-waarde', alternatief: <index in v.alternatieven>, door }`. Waarde en bron
+  van het alternatief gaan mee. Zonder eigen `reden` wordt die "alternatief uit <titel van de bron>".
+
+Toon bij elk voorstel ook `v.alternatieven` (dezelfde velden: waarde, citaat, bron, controles, zekerheid,
+zekerheidRegel, toelichting) en de vaste regel voor de volgorde (`v.volgordeRegel`). Toon ook `v.afgewezenKandidaten`
+(kandidaten met een citaat dat niet letterlijk in de bron staat). Zo ziet de ambtenaar wat er afviel en waarom.
 
 Het antwoord is het hele bijgewerkte resultaat. Niveau per soevereiniteitsdoel aanpassen:
 `POST /api/meetbaar/:id/profiel` met `{ doel: 'SOV-3', niveau: 4, reden, door }`. Je selectie wordt dan niet opnieuw
