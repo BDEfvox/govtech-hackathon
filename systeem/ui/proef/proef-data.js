@@ -756,6 +756,12 @@ export function pveWeergave(pve) {
   }));
 }
 
+/** De SEAL-eisen van één doel in de twee delen van het PvE; ook een leeg deel blijft staan. */
+export function pveSealDelen(eisen) {
+  return [['minimumeis', 'Minimumeisen (knock-out)'], ['gunningscriterium', 'Gunningscriteria']]
+    .map(([vorm, titel]) => ({ vorm, titel, eisen: eisen.filter((e) => e.vorm === vorm) }));
+}
+
 // ---------------------------------------------------------------------------------------------
 // Aantallen voor het swimlane-diagram en "wat ontbreekt nog"
 

@@ -5,6 +5,7 @@
 import * as kern from '../kern/meetbaar.js';
 import * as P from './proef-data.js';
 import { sealEisenVoor, sealBronTitel } from '../kern/seal-meetbaar.js';
+import { heeftScorendeNiveaus } from '../kern/meetbaar-pve.js';
 import * as SE from './seal-data.js';
 import { laadSealMetis, metisVoorEis } from './seal-metis.js';
 import { CASUSSEN, HOOFDCASUS, leesHash, maakHash, kiesCasus, laadOpnames } from './casussen.js';
@@ -622,6 +623,59 @@ ${am.beschikbaar ? `<p class="pf-klein">Ook de afgevallen clausules: ${am.mogeli
 // ---------------------------------------------------------------------------------------------
 // PvE-voorbeeld
 
+/** Eén SEAL-eis in het PvE-voorbeeld: compacter dan op het tabblad SEAL-eisen (geen koppeling, geen Metis). */
+function pveSealEisHtml(e) {
+  const s = SE.schaalWeergave(e.schaal);
+  const bronnen = SE.bronnenSamen(e.bronnen);
+  const cel = (label, inhoud) => `<td data-l="${E(label)}"><div>${inhoud}</div></td>`;
+  const bewijs = (b) => (b ? `${E(b.tekst)}<span class="rk">sterkte ${E(b.sterkte)} van 5: ${E(b.sterkteNaam)}</span>` : '<span class="muted">–</span>');
+  const extra = (r, i) => `${r.citaten.map((c) => `<blockquote class="quote">${E(c)}</blockquote>`).join('')}${(e.schaal[i].openPlekken ?? []).map((p) => `<span class="rk">Nog in te vullen: ${E(SE.openPlekTekst(p))}</span>`).join('')}`;
+  const rij = (r, i) => `<tr>${cel('Niveau', E(r.niveau))}${cel('Omschrijving', `${E(r.naam)}${extra(r, i)}`)}${s.metPunten ? cel('Punten', r.punten === null ? '<span class="muted">–</span>' : E(getalKort(r.punten))) : ''}${cel('Status', E(r.status))}${s.metBewijs ? cel('Bewijs', bewijs(r.bewijs)) : ''}</tr>`;
+  const tabel = `<div class="tw"><table class="st pf-vgl"><thead><tr><th scope="col">Niveau</th><th scope="col">Omschrijving</th>${s.metPunten ? '<th scope="col">Punten</th>' : ''}<th scope="col">Status</th>${s.metBewijs ? '<th scope="col">Bewijs</th>' : ''}</tr></thead><tbody>${s.rijen.map(rij).join('')}</tbody></table></div>`;
+  const schaal = e.vorm === 'gunningscriterium' ? tabel : heeftScorendeNiveaus(e) ? det(`pses:${e.id}`, 'Schaal en punten boven het minimum', tabel) : '';
+  return `<li class="pf-seis">
+<p class="pf-ph">${chip(...(SE.VORM_CHIP[e.vorm] ?? [e.vorm]))} <b>${E(SE.eisNaam(e))}</b></p>
+<p>${E(e.tekst)}</p>
+${kv([
+    ['Toets', E(e.toets)],
+    ['Bewijs', `${E(e.bewijs.tekst)}<span class="rk">sterkte ${E(e.bewijs.sterkte)} van 5: ${E(e.bewijs.sterkteNaam)}</span>`],
+    ['Moment', E(e.moment)],
+    ...(e.vervolg ? [['Vervolg', E(e.vervolg)]] : []),
+    ...(e.openPlekken?.length ? [['Nog in te vullen', e.openPlekken.map((p) => `<span class="rk">${E(SE.openPlekTekst(p))}</span>`).join('')]] : []),
+    ['Zekerheid volgens regel', `${E(e.zekerheid.waarde)}%`],
+  ])}
+${e.waarschuwingen.map((w) => `<p class="pf-waarschuwing" role="note">⚠ ${E(w)}</p>`).join('')}
+${schaal}
+${det(`pseb:${e.id}`, `Bronnen (${bronnen.length})`, `<ul class="pf-lijst">${bronnen.map((b) => `<li><b>${E(sealBronTitel(b.bronId))}</b> <span class="muted">${E(b.rollen.join('; '))}</span><blockquote class="quote">${E(b.citaat)}</blockquote></li>`).join('')}</ul>`)}
+</li>`;
+}
+
+function pveSealDoelHtml(d) {
+  const delen = P.pveSealDelen(d.eisen);
+  const x = SE.doelExtra(d);
+  const [min, gun] = delen.map((deel) => deel.eisen.length);
+  const kop = `<span class="pf-kn">${E(d.sov)} · ${E(d.nl)}</span>${chip(`SEAL-${d.niveau}${d.streef > d.niveau ? ` · streef SEAL-${d.streef}` : ''}`)}${d.eisen.length ? `${chip(`${min} minimum`, min ? 'bad' : '')}${chip(`${gun} gunning`, gun ? 'acc' : '')}` : chip('geen eis', 'warn')}`;
+  const citaat = (tekst, bronId) => `<blockquote class="quote">${E(tekst)}<cite>${E(sealBronTitel(bronId))}</cite></blockquote>`;
+  const body = `<div class="pf-kb">
+${x.weging ? `<p><b>Weging in de CSF: ${E(SE.procentTekst(x.weging.waarde))}%</b></p>${x.weging.citaat ? citaat(x.weging.citaat, x.weging.bronId) : ''}` : ''}
+${x.onvolledig.map((c) => `<p class="pf-onvolledig">${chip(c.label, 'warn')}</p>${citaat(c.tekst, c.bronId)}`).join('')}
+${d.geenEisReden ? `<p class="note"><b>Geen eis.</b> ${E(d.geenEisReden)}</p>` : delen.map((deel) => `<h4 class="sh4 pf-kopje">${E(deel.titel)} (${deel.eisen.length})</h4>${deel.eisen.length ? `<ul class="pf-sealpve">${deel.eisen.map(pveSealEisHtml).join('')}</ul>` : '<p class="muted">Geen bij dit doel.</p>'}`).join('')}
+${d.nietGevraagd.length ? `<h4 class="sh4 pf-kopje">Niet gevraagd (${d.nietGevraagd.length})</h4><ul class="pf-lijst">${d.nietGevraagd.map((n) => `<li><b>${E(n.titel)}</b><span class="rk">${E(n.reden)}</span></li>`).join('')}</ul>` : ''}
+</div>`;
+  return `<article class="pf-kaart">${det(`pse:${d.sov}`, kop, body, 'pf-k')}</article>`;
+}
+
+/** De SEAL-eisen zoals ze in het PvE-model staan (live uit het profiel). */
+function pveSealHtml(pve) {
+  const u = pve.sealEisen;
+  const kop = '<div class="card" id="pf-pve-seal"><div class="trb"><h3>SEAL-eisen in het PvE</h3>';
+  if (!u) return `${kop}</div><p class="cs">${E(pve.sealEisenReden)}</p></div>`;
+  const t = u.telling;
+  return `${kop}<span><button type="button" class="btn" data-act="alles" data-pre="pse:" data-aan="1">Alles uitklappen</button> <button type="button" class="btn" data-act="alles" data-pre="pse:" data-aan="0">Alles inklappen</button></span></div>
+<p class="cs">${chip('concept, nog goed te keuren', 'warn')} ${wieChip('regel')} ${E(t.eisen)} eisen uit het huidige profiel: ${E(t.minimumeisen)} minimumeisen en ${E(t.gunningscriteria)} gunningscriteria. Past u op het Overzicht een niveau aan, dan verandert dit mee. De Markdown-export bevat het volledige hoofdstuk met de vaste regels.</p>
+<div class="pf-kaarten">${SE.sealGroepen(u).map(pveSealDoelHtml).join('')}</div></div>`;
+}
+
 function pveHtml() {
   const pve = kern.maakMeetbaarPve(S.meetbaar);
   const w = P.pveWeergave(pve);
@@ -629,8 +683,8 @@ function pveHtml() {
   const lijst = S.pveFilter === 'open' ? w.filter((c) => c.plekken.length) : w;
   const plekKlasse = (p) => (p.ingevuld ? (p.label === 'aangepast door ambtenaar' ? 'pf-m-aan' : 'pf-m-in') : p.wie === 'ambtenaar' && p.herkomst ? 'pf-m-vs' : 'pf-m-open');
   const lid = (l) => l.delen.map((d) => (d.plek ? `<mark class="${plekKlasse(d.plek)}" title="${E(d.plek.ingevuld ? `${d.plek.label ?? ''} ${d.plek.herkomst ?? ''}`.trim() : `in te vullen door ${d.plek.wie}`)}">${E(d.t)}</mark>` : E(d.t))).join('');
-  return `<div class="card"><div class="trb"><h3>PvE-voorbeeld (${m.aantalClausules} clausules)</h3><span class="pf-knoppen"><button type="button" class="btn" data-act="dl" data-f="csv">CSV</button><button type="button" class="btn" data-act="dl" data-f="md">Markdown</button><button type="button" class="btn" data-act="dl" data-f="json">JSON</button></span></div>
-<p class="cs">Gemaakt in uw browser met <code>maakMeetbaarPve</code> uit de kern, op de opname plus uw beoordelingen. Open plekken: ${m.openPlekken.ingevuld} van ${m.openPlekken.totaal} ingevuld, ${m.openPlekken.open} nog open. Voorstellen: ${m.voorstellen.akkoord} akkoord, ${m.voorstellen.andereWaarde} aangepast, ${m.voorstellen.afgewezen} afgewezen, ${m.voorstellen.open} nog niet beoordeeld. De Markdown- en CSV-export zijn voor inschrijvers en bevatten geen Metis-signalen; de JSON is volledig en bevat ze wel.</p>
+  return `<div class="stack"><div class="card"><div class="trb"><h3>PvE-voorbeeld (${m.aantalClausules} clausules)</h3><span class="pf-knoppen"><button type="button" class="btn" data-act="dl" data-f="csv">CSV</button><button type="button" class="btn" data-act="dl" data-f="md">Markdown</button><button type="button" class="btn" data-act="dl" data-f="json">JSON</button></span></div>
+<p class="cs">Gemaakt in uw browser met <code>maakMeetbaarPve</code> uit de kern, op de opname plus uw beoordelingen. Open plekken: ${m.openPlekken.ingevuld} van ${m.openPlekken.totaal} ingevuld, ${m.openPlekken.open} nog open. Voorstellen: ${m.voorstellen.akkoord} akkoord, ${m.voorstellen.andereWaarde} aangepast, ${m.voorstellen.afgewezen} afgewezen, ${m.voorstellen.open} nog niet beoordeeld. De Markdown- en CSV-export bevatten geen Metis-signalen; de JSON is volledig en bevat ze wel. De CSV is voor inschrijvers. Haal uit de Markdown eerst de vaste regels, zekerheid en waarschuwingen van de SEAL-eisen; die zijn voor de inkoper. De SEAL-eisen staan onder de clausules.</p>
 <div class="pf-chips"><span class="pf-lg"><mark class="pf-m-in">waarde</mark> ingevuld</span><span class="pf-lg"><mark class="pf-m-aan">waarde</mark> aangepast door ambtenaar</span><span class="pf-lg"><mark class="pf-m-vs">[voorstel]</mark> nog te beoordelen</span><span class="pf-lg"><mark class="pf-m-open">[open]</mark> nog in te vullen</span>
 <span class="seg-c" role="group" aria-label="Filter"><button type="button" data-act="pvef" data-v="alle" aria-pressed="${S.pveFilter === 'alle'}">Alle clausules</button><button type="button" data-act="pvef" data-v="open" aria-pressed="${S.pveFilter === 'open'}">Alleen met open plekken</button></span></div>
 <p class="note">${E(pve.disclaimer)}</p>
@@ -643,7 +697,8 @@ ${kv([
     ...(c.plekken.filter((p) => !p.ingevuld).length ? [['Nog in te vullen', c.plekken.filter((p) => !p.ingevuld).map((p) => `${E(p.label || p.soort)}: <b>${E(p.wie)}</b>`).join('; ')]] : []),
     ...(c.bronnen.length ? [['Bron van de waarde', c.bronnen.map((b) => `${E(P.bronNaam(b))}<span class="rk">"${E(b.citaat)}"</span>`).join('')]] : []),
     ...(c.bronClausule ? [['Bron van de clausule', `${E(c.bronClausule)} <span class="muted">(Octavian; niet de bron van de waarde)</span>`]] : []),
-  ])}</li>`).join('')}</ol></div>`;
+  ])}</li>`).join('')}</ol></div>
+${pveSealHtml(pve)}</div>`;
 }
 
 function download(fmt) {
