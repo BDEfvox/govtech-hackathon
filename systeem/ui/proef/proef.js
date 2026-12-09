@@ -1036,6 +1036,19 @@ function koppel() {
       default:
     }
   });
+  // Alleen de gekozen tab zit in de tabvolgorde (tabindex 0): de andere zijn met de pijltjes, Home en End te kiezen.
+  root.addEventListener('keydown', (e) => {
+    const t = e.target.closest?.('.pf-tabs [role=tab]');
+    if (!t) return;
+    const tabs = tabsZichtbaar().map(([k]) => k);
+    const i = tabs.indexOf(t.dataset.tab);
+    const n = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+    if (n === undefined) return;
+    e.preventDefault();
+    kies(tabs[n]);
+    schrijfHash();
+    root.querySelector(`#pf-t-${tabs[n]}`)?.focus();
+  });
   root.addEventListener('submit', (e) => {
     const f = e.target.closest('form[data-form]');
     if (!f) return;
