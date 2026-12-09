@@ -153,7 +153,7 @@ Met `leveranciersafhankelijk: ja` moeten deze clausules in de selectie zitten. O
 - **Ons meetbaar-deel draait nu op één verzonnen casus** (zaaksysteem, Voorbeeldstad).
 - **Advies:** voeg minstens één aangeleverde casus toe met een andere scope, bijvoorbeeld BAG Purmerend. Neem die op als tweede opname, en laat zien dat er andere clausules, grootheden en waarden uitkomen. Let op leave-one-out: een casus die zelf in het corpus staat, mag geen bron voor zichzelf zijn.
 
-### G. Metis per clausule (wij, in aanbouw)
+### G. Metis per clausule (wij, gebouwd)
 
 Per gekozen clausule geeft Metis een kans op vier vragen:
 - **toetsbaar**: past bij het "meetbaar maken" uit de challenge.
@@ -162,6 +162,11 @@ Per gekozen clausule geeft Metis een kans op vier vragen:
 - **relevant voor deze opdracht**: een tweede blik op de vaste selectie.
 
 Metis classificeert niet en selecteert niet. Het zet alleen vlaggen voor de ambtenaar. Omdat Metis-aanroepen bijna niets kosten, krijgen ook de **afgevallen** clausules een relevantiekans. Acht Metis een afgevallen clausule wél relevant, dan is dat een signaal om de regel te bespreken. De regel blijft beslissen.
+
+In de opname van het zaaksysteem (9 dec):
+- **Per gekozen clausule:** 46 aanroepen, 18 clausules gevlagd (4 niet toetsbaar, 10 maas, 5 uitsluiting, 3 mogelijk niet relevant).
+- **Per afgevallen clausule:** 42 aanroepen (R-TENDER en R-OMVANG; de 31 R-NIVEAU-varianten slaan we over). Zes daarvan zijn "mogelijk gemist" bij een drempel van 0,6, zoals `ict-leverancier-supply` en `ketenafhankelijkheid-laag`.
+- Alles staat op de pagina "Proef: zaaksysteem", tab "Clausules volgens Metis" en bij de selectie in het Overzicht.
 
 ## 4. Ontwerpkeuzes die we expliciet moeten maken
 

@@ -190,10 +190,27 @@ door `R-TENDER` en `R-OMVANG` scoorden in die proef er 6 op 0,6 of hoger, onder 
 `ketenafhankelijkheid-laag` (0,75), `ict-leverancier-supply` (0,73) en `ict-ai-geen-training` (0,68). De drempel is niet
 gekalibreerd.
 
-Opname 3 bevat deze ronde nog niet. Die komt erin met een live run van `--alleen-metis-afvallers`.
+In opname 3 staat deze ronde live (`--alleen-metis-afvallers`, 9 dec): 42 aanroepen, 11.761 invoertokens, ongeveer
+0,15 Wh en 0 fouten. 31 afvallers door `R-NIVEAU` zijn overgeslagen. Zes afvallers kregen `mogelijk-gemist`; de
+kansen zijn dezelfde als in de proef, op één na (0,72 tegen 0,73; waarschijnlijk doordat de tekst nu met ingevulde
+variabelen gaat):
 
-**Opname 3** (`ui/proef/meetbaar-zaaksysteem-saas.json`): alleen de Metis-ronde is toegevoegd; de chataanroepen zijn
-niet opnieuw gedaan (`--alleen-metis`). De opname telt 19 Metis-aanroepen, 10.555 invoertokens,
+| Afvaller | Regel | Kans relevant |
+|---|---|---|
+| `soc-beroepsgeheim` | R-TENDER | 0,75 |
+| `ketenafhankelijkheid-laag` | R-OMVANG | 0,75 |
+| `ict-leverancier-supply` | R-TENDER | 0,72 |
+| `ict-ai-geen-training` | R-TENDER | 0,68 |
+| `keten-3` | R-OMVANG | 0,68 |
+| `rijk-geheimhouding-belasting` | R-TENDER | 0,61 |
+
+Of de regel terecht wegliet, hangt van de opdracht af. Een gemeentelijk zaaksysteem kan zaken uit het sociaal domein
+bevatten, en dan is beroepsgeheim wel aan de orde; belastinggegevens van het Rijk horen er niet in. Daarom zegt de vlag
+"bespreek het" en verandert ze niets aan de selectie.
+
+**Opname 3** (`ui/proef/meetbaar-zaaksysteem-saas.json`): alleen de Metis-rondes zijn toegevoegd; de chataanroepen zijn
+niet opnieuw gedaan. Per ronde apart: per waarde 19 aanroepen (0,13 Wh), per gekozen clausule 46 (36.618 tokens,
+0,40 Wh, 18 gevlagd), per afvaller 42 (0,15 Wh, 6 mogelijk gemist). Hieronder de ronde per waarde (`--alleen-metis`). De opname telt 19 Metis-aanroepen, 10.555 invoertokens,
 ongeveer 0,13 Wh en 0 fouten. Er zijn 12 voorstellen met kans en 3 gevlagde voorstellen:
 
 | Grootheid | Bovenste waarde | Zekerheid volgens regel | Kans volgens Metis | Spreiding | Vlaggen |
