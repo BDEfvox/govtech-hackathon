@@ -13,58 +13,46 @@ weet. Let op: bij "Ik weet het niveau al" selecteert de site zonder gegevenssoor
 verwerkersrelatie, ook als er persoonsgegevens zijn. Het paneel meldt dat.
 
 ```js
-// Hetzelfde als zelfSelectie in schermen-b.js, met de gegevens erbij als je die hebt.
-var r = CS.selectie.selecteer({
-  niveau: niveau,            // 0..4
-  tender: tender,            // 'ict-zaak' of null
-  scope: scopeId,            // z.scope: 'saas', 'hosting', …; onbekend = null (een lege tekst geeft een fout)
-  omvang: omvangKlasse,      // z.omvang: 'klein' | 'middel' | 'groot' of een aantal applicaties
-  veldgroepen: veldgroepen,  // ['bsn', 'naam', 'adres'] (mag leeg)
-  datasoorten: datasoorten   // 'openbaar' | 'persoonsgegevens' | 'identificatienummer' | 'bijzonder' (mag leeg)
-});
+// schermen-b.js, zelfResultaat: de selectie van het scherm en de datasoorten waarmee die gemaakt is.
+var r = zelfSelectie(state);                          // r.gekozen, r.afvallers, r.niveau, r.applicaties
+var datasoorten = state.ingang === 'zelf' ? [] : datasoortenUitGegevens(state);
+CS.onsSysteem.sectie(state, r, datasoorten);          // geen paneel zonder niveau of zonder gekozen eisen
 
-// naam, organisatie, sealHerkomst en func komen uit je bestaande vertaler.
-var inv = CS.onsSysteem.invoerVoor(state, { niveau: 'seal' + niveau, soorten: soorten }, keuzes);
-
-var body = {
-  casus: {
-    naam: inv.naam,
-    organisatie: inv.organisatie,
-    bestuurslaag: inv.func.bestuurslaag,
-    func: inv.func,
-    selectie: {
-      niveau: niveau,
-      niveauHerkomst: inv.sealHerkomst,   // pas aan als de gebruiker het niveau zelf koos
-      tendersoort: inv.func.tendersoort || null,
-      scope: {                            // vorm van selecteer.py: let op de namen
-        omvang: scopeId ? [scopeId] : [], // dit is jouw `scope`
-        schaal: r.applicaties ? { applicaties: r.applicaties } : {},  // dit is jouw `omvang`
-        veldgroepen: veldgroepen,
-        datasoorten: datasoorten,
-        voorwaarden: {}
-      }
-    }
-  },
-  gekozen: r.gekozen.map(function (e) { return e.id; }),
-  afvallers: r.afvallers                  // zo doorgeven: { id, titel, regel, groep, reden, zichtbaar }
-};
-
+// ons-systeem.js, bij "Maak de eisen meetbaar": pas als nogTeKiezen(state, keuzes) leeg is.
+// keuzes = { bestuurslaag?, leveringsmodel, persoonsgegevens?: 'ja' | 'nee', B3?, B7? }
+var body = CS.onsSysteem.aanvraagVoor(state, r, datasoorten, keuzes);
 fetch(basis + '/api/meetbaar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 ```
 
-Voorbeeld van wat er dan verstuurd wordt (`gekozen` en `afvallers` ingekort; bij het zaaksysteem zijn het er 46 en 73):
+`aanvraagVoor` vult de body zo (vorm van `selecteer.py` in `scope`; let op de namen):
+
+| Veld | Waarde |
+|---|---|
+| `casus.func` | `invoerVoor` met de kolomsoorten zonder `onbekend` (gegevensroute), of `['persoonsgegevens']` / `[]` uit het antwoord (ingang zelf) |
+| `selectie.niveau` | `r.niveau` |
+| `selectie.niveauHerkomst` | eigen tekst per route: voorstel bevestigd, door de gebruiker gekozen (met het voorstel en de onderbouwing), of zelf gekozen (met profiel); afgekapt op 1000 tekens |
+| `selectie.tendersoort` | één id (`func.tendersoort`); een tweede tendersoort (`z.tender2`) kan niet mee, haar eisen zitten wel in `gekozen` |
+| `scope.omvang` | `z.scopes` (of `[z.scope]`), een platte lijst met tekst |
+| `scope.schaal` | `{ applicaties: r.applicaties }` (dit is `z.omvang`) of `{}` |
+| `scope.veldgroepen` | `[]`: de site geeft geen veldgroepen aan `selecteer` |
+| `scope.datasoorten` | precies wat `selecteer` kreeg; `[]` bij de ingang zelf (dan nam `selecteer` `openbaar` aan) |
+| `gekozen`, `afvallers` | ongewijzigd uit `r`: `{ id, titel, regel, groep, reden, zichtbaar }` |
+
+Voorbeeld van wat er verstuurd wordt (`gekozen` en `afvallers` ingekort; bij het zaaksysteem op SEAL-3 zijn het er 46 en
+73, gelijk aan `selecteer.py`):
 
 ```json
 {
   "casus": {
-    "naam": "Zaaksysteem als SaaS",
-    "organisatie": "Gemeente Voorbeeldstad",
+    "naam": "Voorbeeld: Nieuw zaaksysteem",
+    "organisatie": "Amersfoort",
     "bestuurslaag": "gemeente",
-    "func": { "tendersoort": "ict-zaak", "leveringsmodel": "saas", "bestuurslaag": "gemeente", "persoonsgegevens": true,
-              "gegevenssoorten": ["persoonsgegevens"], "kritikaliteit": "kern", "looptijdMaanden": 48 },
-    "selectie": { "niveau": 3, "niveauHerkomst": "Eigen risicoafweging", "tendersoort": "ict-zaak",
-                  "scope": { "omvang": ["saas"], "schaal": { "applicaties": 1 }, "veldgroepen": ["bsn", "naam", "adres"],
-                             "datasoorten": ["persoonsgegevens"], "voorwaarden": {} } }
+    "func": { "omschrijving": "Soort inkoop: …", "tendersoort": "ict-zaak", "leveringsmodel": "saas", "bestuurslaag": "gemeente",
+              "persoonsgegevens": true, "gegevenssoorten": ["persoonsgegevens", "openbaar"], "kritikaliteit": "kern" },
+    "selectie": { "niveau": 3, "niveauHerkomst": "Door de gebruiker gekozen; het voorstel uit de gegevens was SEAL-4. Onderbouwing: …",
+                  "tendersoort": "ict-zaak",
+                  "scope": { "omvang": ["saas"], "schaal": { "applicaties": 1 }, "veldgroepen": [],
+                             "datasoorten": ["persoonsgegevens", "openbaar"], "voorwaarden": {} } }
   },
   "gekozen": ["voorwerp", "rangorde", "duur", "voorwaarden"],
   "afvallers": [ { "id": "geen-persoonsgegevens", "titel": "Geen persoonsgegevens", "regel": "R-NIVEAU", "groep": "vervangen",
@@ -72,15 +60,27 @@ Voorbeeld van wat er dan verstuurd wordt (`gekozen` en `afvallers` ingekort; bij
 }
 ```
 
+`test/site-meetbaar-aanvraag.test.js` controleert dit voor elke casus en beide routes: de selectie is die van het scherm,
+de body is gelijk aan een onafhankelijke referentie (`bouwAanvraag`), en de API geeft 201.
+
 Let op:
 
 - `soorten` en `datasoorten` zijn twee verschillende woordenlijsten; zet niet `soorten = datasoorten`. `soorten` (naar
   `invoerVoor`, wordt `func.gegevenssoorten`) kent `openbaar`, `wettelijk`, `persoonsgegevens`, `bijzonder`,
-  `staatsgeheim`. `datasoorten` (naar `selecteer`) kent ook `identificatienummer`, en dat geeft in `func` een 400.
-- `func.persoonsgegevens`, `func.leveringsmodel` en de bestuurslaag zijn verplicht. Bij de ingang "Ik weet het niveau al"
-  kent de site de gegevenssoorten niet: `invoerVoor` maakt dan `persoonsgegevens: false` van een lege lijst. **Vraag het
-  de gebruiker** en zet het antwoord erin, anders valt de AVG-plicht uit de dekking. `CS.onsSysteem.nogTeKiezen` vertelt wat
-  de gebruiker nog moet kiezen (bestuurslaag, leveringsmodel, persoonsgegevens).
+  `staatsgeheim`. `datasoorten` (naar `selecteer`) kent ook `identificatienummer`, en dat geeft in `func` een 400. De
+  soorten van alle contractkaarten bevatten `onbekend` (kaart "uitzoeken"); ook dat geeft 400.
+- `func.persoonsgegevens`, `func.leveringsmodel` en de bestuurslaag zijn verplicht. `CS.onsSysteem.nogTeKiezen` vertelt wat
+  de gebruiker nog moet kiezen (bestuurslaag, leveringsmodel, persoonsgegevens). De site leidt het leveringsmodel alleen af
+  bij `ict-saas`, `ict-maatwerk` en `ict-datacenter`; bij 5 van de 7 casussen geeft een body zonder keuze 400.
+- **AVG-gat bij "Ik weet het niveau al".** `zelfSelectie` geeft daar geen datasoorten aan `selecteer`, dus vallen de
+  AVG-eisen af (BAG op SEAL-2: 31 in plaats van 46, onder meer `verwerkersrelatie`; bij de andere casussen met
+  persoonsgegevens 4 tot 13). Het antwoord "ja" op persoonsgegevens komt alleen in `func`; de dekking toont dan AVG
+  art. 28 als "niet gedekt". Hetzelfde gebeurt in de gegevensroute als de kolommen geen persoonsgegevens tonen en de
+  gebruiker toch "ja" zegt. **Te repareren in de site:** geef het antwoord ook als `datasoorten` aan `selecteer` (in
+  `zelfSelectie`); dan is de selectie gelijk aan die van de gegevensroute en van `selecteer.py`.
+- De site en `data/clausules.json` hebben elk 119 clausules; `contracten/regels/eisen.yaml` heeft er nu 141. Wordt
+  `site/js/selectieregels.js` opnieuw gemaakt, draai dan ook `python3 systeem/scripts/bouw_selectie.py`, commit
+  `data/clausules.json` en deploy de worker opnieuw. Anders geeft de API 400 `onbekende_clausule`.
 - Kent de site looptijd, ingangsdatum, verlengingen, arrondissement of facturering, zet ze in `func`: dan zijn die open
   plekken meteen ingevuld.
 - Onbekende velden worden geweigerd. Fouten komen als `{ fout, code }`; `fout` is een Nederlandse zin die je kunt tonen.
