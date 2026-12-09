@@ -1,0 +1,2172 @@
+# Hoe leveren ambtenaren informatie aan per tendersoort, en welke korte vragen volstaan om de scope te bepalen.
+# Gegenereerd door maak_invoer.py uit ../tendersoorten.js. Alleen data. Concept, opgesteld met behulp van AI.
+# Nog niet getoetst door een inkoopdeskundige. Geen juridisch advies. Bepaalt niets zelf: de antwoorden vullen alleen de scope-velden
+# die selectie.yaml en selecteer.py gebruiken; de vaste regels (0/1, geen taalmodel) bepalen daarna welke eisen gelden.
+# bronnen: formulier (korte vragen), vrije_tekst (plakken), word_pdf (bestand of tekst plakken), spreadsheet (alleen kolomkoppen),
+#   database (alleen structuur/kolomnamen), cv_of_profiel, offerte_of_prijslijst, tekening_of_bestek.
+# voedt: scope-veld in selecteer.py. waarde: wat bij 'ja' wordt toegevoegd (scope.omvang / datasoorten / veldgroepen) of ingesteld.
+# lichte_route: true bij tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig.
+versie: 1
+tendersoorten:
+- id: ict-saas
+  label: Software als dienst (SaaS)
+  groep: ICT
+  bronnen: &id001
+  - formulier
+  - vrije_tekst
+  - word_pdf
+  - spreadsheet
+  - database
+  lichte_route: false
+  vragen:
+  - &id002
+    id: omschrijving
+    vraag: Wat wordt ingekocht? Een korte omschrijving of plak tekst uit een Word, PDF of mail.
+    type: tekst
+    voedt: null
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: &id003
+    - saas
+    - hosting
+    - beheer
+    - advies
+    - standaardsoftware
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - &id004
+    id: applicaties
+    vraag: Op hoeveel systemen of applicaties gaat dit contract van toepassing zijn?
+    type: getal
+    voedt: scope.schaal.applicaties
+    min: 1
+  - &id005
+    id: persoonsgegevens
+    vraag: Verwerkt de leverancier gegevens van personen (naam, adres, e-mail)?
+    type: janee
+    voedt: scope.datasoorten
+    waarde: persoonsgegevens
+  - &id006
+    id: authenticatie
+    vraag: Loggen medewerkers of burgers in bij de leverancier?
+    type: janee
+    voedt: scope.veldgroepen
+    waarde: authenticatie
+  - &id007
+    id: nis2
+    vraag: Valt uw organisatie onder de NIS2 (Cyberbeveiligingswet)?
+    type: janee
+    voedt: scope.voorwaarden.nis2
+    uitleg: 'Niet zeker? Antwoord "weet ik niet": de eis blijft staan met een open vraag.'
+- id: ict-iaas
+  label: Cloudhosting (IaaS en PaaS)
+  groep: ICT
+  bronnen: *id001
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+  - id: locatie-opslag
+    vraag: Slaat de leverancier gegevens van u op (opslag of back-up)?
+    type: janee
+    voedt: scope.omvang
+    waarde: hosting
+- id: ict-m365
+  label: Kantoorautomatisering en samenwerking (Microsoft 365 of gelijkwaardig)
+  groep: ICT
+  bronnen: *id001
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+- id: ict-zaak
+  label: Zaaksysteem en workflow
+  groep: ICT
+  bronnen: *id001
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+- id: ict-dms
+  label: Documentbeheer en e-depot
+  groep: ICT
+  bronnen: *id001
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+- id: ict-burgerzaken
+  label: Applicatie burgerzaken (BRP, reisdocumenten, burgerlijke stand)
+  groep: ICT
+  bronnen: *id001
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+- id: ict-bi
+  label: Data-, analyse- en BI-platform
+  groep: ICT
+  bronnen:
+  - database
+  - spreadsheet
+  - formulier
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+- id: ict-iam
+  label: Identiteits- en toegangsbeheer
+  groep: ICT
+  bronnen: *id001
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+- id: ict-soc
+  label: Security Operations Center en logmonitoring
+  groep: ICT
+  bronnen: *id001
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+- id: ict-pentest
+  label: Penetratietests en beveiligingsaudits
+  groep: ICT
+  bronnen:
+  - formulier
+  - vrije_tekst
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+  - id: toegang
+    vraag: Krijgt de tester toegang tot productiegegevens?
+    type: janee
+    voedt: scope.omvang
+    waarde: beheer
+- id: ict-integratie
+  label: Integratieplatform en koppelingen (ESB, API-gateway)
+  groep: ICT
+  bronnen: *id001
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+- id: ict-ai
+  label: AI-toepassingen en taalmodellen
+  groep: ICT
+  bronnen:
+  - formulier
+  - word_pdf
+  - vrije_tekst
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+  - id: ai-hoogrisico
+    vraag: Neemt de toepassing beslissingen over personen (bijv. toekenning, controle)?
+    type: janee
+    voedt: scope.voorwaarden.hoog-risico-ai
+- id: ict-werkplek
+  label: Werkplekken en eindgebruikersapparatuur (inclusief beheer)
+  groep: ICT
+  bronnen: *id001
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+  - id: standaardsoftware
+    vraag: Draait de organisatie de software zelf (alleen licenties)?
+    type: janee
+    voedt: scope.omvang
+    waarde: standaardsoftware
+- id: ict-contact
+  label: Telefonie en contactcentrumplatform
+  groep: ICT
+  bronnen: *id001
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+- id: ict-web
+  label: Website, intranet en contentbeheer
+  groep: ICT
+  bronnen: *id001
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+- id: ict-maatwerk
+  label: Softwareontwikkeling op maat
+  groep: ICT
+  bronnen:
+  - word_pdf
+  - vrije_tekst
+  - formulier
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+- id: ict-beheer
+  label: Applicatiebeheer en onderhoud
+  groep: ICT
+  bronnen: *id001
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+  - id: toegang
+    vraag: Krijgt de beheerder toegang tot gegevens in productie?
+    type: janee
+    voedt: scope.omvang
+    waarde: beheer
+- id: ict-datacenter
+  label: Datacenter en colocatie
+  groep: ICT
+  bronnen: *id001
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+  - id: locatie-opslag
+    vraag: Slaat de leverancier gegevens van u op (opslag of back-up)?
+    type: janee
+    voedt: scope.omvang
+    waarde: hosting
+- id: ict-netwerk
+  label: Netwerk, WAN en connectiviteit
+  groep: ICT
+  bronnen: *id001
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+- id: ict-gis
+  label: Geo-informatiesysteem en kaartviewers
+  groep: ICT
+  bronnen:
+  - formulier
+  - database
+  - spreadsheet
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+- id: ict-iot
+  label: Sensornetwerken en smart city (IoT)
+  groep: ICT
+  bronnen: *id001
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+- id: ict-tenderplatform
+  label: Aanbestedingsplatform en contractmanagement
+  groep: ICT
+  bronnen:
+  - formulier
+  - vrije_tekst
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+- id: soc-wmo
+  label: Maatwerkvoorzieningen Wmo (huishoudelijke hulp, begeleiding)
+  groep: Sociaal domein en zorg
+  bronnen: &id008
+  - formulier
+  - vrije_tekst
+  - word_pdf
+  - spreadsheet
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - &id009
+    id: bijzonder
+    vraag: Gaat het om gezondheid, strafrecht, biometrie of een kopie van een identiteitsbewijs?
+    type: janee
+    voedt: scope.datasoorten
+    waarde: bijzonder
+  - &id010
+    id: bsn
+    vraag: Wordt het BSN verwerkt?
+    type: janee
+    voedt: scope.veldgroepen
+    waarde: bsn
+  - &id011
+    id: kinderen
+    vraag: Gaat het (ook) om kinderen?
+    type: janee
+    voedt: scope.veldgroepen
+    waarde: kinderen
+- id: soc-jeugd
+  label: Jeugdhulp (ambulant, pleegzorg, residentieel)
+  groep: Sociaal domein en zorg
+  bronnen: *id008
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id009
+  - *id010
+  - *id011
+- id: soc-beschermd
+  label: Beschermd wonen en maatschappelijke opvang
+  groep: Sociaal domein en zorg
+  bronnen: *id008
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id009
+  - *id010
+  - *id011
+- id: soc-schuld
+  label: Schuldhulpverlening
+  groep: Sociaal domein en zorg
+  bronnen: *id008
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id009
+  - *id010
+  - *id011
+- id: soc-reintegratie
+  label: Re-integratie en arbeidsparticipatie (Participatiewet)
+  groep: Sociaal domein en zorg
+  bronnen: *id008
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id009
+  - *id010
+  - *id011
+- id: soc-inburgering
+  label: Inburgeringsonderwijs en maatschappelijke begeleiding
+  groep: Sociaal domein en zorg
+  bronnen: *id008
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id009
+  - *id010
+  - *id011
+- id: soc-leerlingenvervoer
+  label: Leerlingenvervoer
+  groep: Sociaal domein en zorg
+  bronnen: *id008
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id009
+  - *id010
+  - *id011
+- id: soc-wmo-vervoer
+  label: Collectief vraagafhankelijk vervoer (Wmo-vervoer)
+  groep: Sociaal domein en zorg
+  bronnen: *id008
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id009
+  - *id010
+  - *id011
+- id: soc-veilig-thuis
+  label: Advies- en meldpunt huiselijk geweld en kindermishandeling
+  groep: Sociaal domein en zorg
+  bronnen: *id008
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id009
+  - *id010
+  - *id011
+- id: soc-jgz
+  label: Jeugdgezondheidszorg
+  groep: Sociaal domein en zorg
+  bronnen: *id008
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id009
+  - *id010
+  - *id011
+- id: soc-ggd
+  label: GGD-taken en infectieziektebestrijding
+  groep: Sociaal domein en zorg
+  bronnen: *id008
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id009
+  - *id010
+  - *id011
+- id: soc-hulpmiddelen
+  label: Hulpmiddelen en woningaanpassingen
+  groep: Sociaal domein en zorg
+  bronnen: *id008
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id009
+  - *id010
+  - *id011
+- id: soc-fraude
+  label: Handhaving en fraudeonderzoek sociaal domein (data-analyse)
+  groep: Sociaal domein en zorg
+  bronnen:
+  - database
+  - spreadsheet
+  - formulier
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id009
+  - *id010
+  - *id011
+- id: soc-clientondersteuning
+  label: Onafhankelijke cliëntondersteuning
+  groep: Sociaal domein en zorg
+  bronnen: *id008
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id009
+  - *id010
+  - *id011
+- id: soc-kinderopvang
+  label: Toezicht en registratie kinderopvang
+  groep: Sociaal domein en zorg
+  bronnen: *id008
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id009
+  - *id010
+  - *id011
+- id: fys-bouw
+  label: Utiliteitsbouw en renovatie (UAV 2012)
+  groep: Fysiek domein en bouw
+  bronnen: &id012
+  - formulier
+  - vrije_tekst
+  - word_pdf
+  - tekening_of_bestek
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - &id013
+    id: adres
+    vraag: Worden adressen van bewoners of eigenaren gebruikt?
+    type: janee
+    voedt: scope.veldgroepen
+    waarde: adres
+- id: fys-gww
+  label: Grond-, weg- en waterbouw (UAV-GC)
+  groep: Fysiek domein en bouw
+  bronnen: *id012
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id013
+- id: fys-onderhoud-openbare-ruimte
+  label: Beheer en onderhoud openbare ruimte
+  groep: Fysiek domein en bouw
+  bronnen: *id012
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id013
+- id: fys-afval
+  label: Afvalinzameling en -verwerking
+  groep: Fysiek domein en bouw
+  bronnen: *id012
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id013
+- id: fys-riolering
+  label: Riolering en watersystemen
+  groep: Fysiek domein en bouw
+  bronnen: *id012
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id013
+- id: fys-energie
+  label: Energietransitie en warmtenetten
+  groep: Fysiek domein en bouw
+  bronnen: *id012
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id013
+- id: fys-vastgoed
+  label: Vastgoedonderhoud en facility services gebouwen
+  groep: Fysiek domein en bouw
+  bronnen: *id012
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id013
+- id: fys-ontwerp
+  label: Architect, ontwerp en ingenieursdiensten
+  groep: Fysiek domein en bouw
+  bronnen: *id012
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id013
+- id: fys-verlichting
+  label: Openbare verlichting
+  groep: Fysiek domein en bouw
+  bronnen: *id012
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id013
+- id: fys-groen
+  label: Groenbeheer en bomen
+  groep: Fysiek domein en bouw
+  bronnen: *id012
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id013
+- id: fys-bodemsanering
+  label: Bodemonderzoek en -sanering
+  groep: Fysiek domein en bouw
+  bronnen: *id012
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id013
+- id: fys-verkeer
+  label: Verkeersmanagement en verkeersregelinstallaties
+  groep: Fysiek domein en bouw
+  bronnen: *id012
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id013
+- id: fys-vergunningen
+  label: Uitbesteding vergunningverlening en toezicht (omgevingsdienst)
+  groep: Fysiek domein en bouw
+  bronnen: *id012
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id013
+  - id: adres2
+    vraag: Worden aanvragers met adres vastgelegd?
+    type: janee
+    voedt: scope.veldgroepen
+    waarde: adres
+- id: fys-parkeren
+  label: Parkeerbeheer en parkeerhandhaving
+  groep: Fysiek domein en bouw
+  bronnen: *id012
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id013
+  - id: kenteken
+    vraag: Worden kentekens vastgelegd?
+    type: janee
+    voedt: scope.veldgroepen
+    waarde: locatie
+- id: fys-woz
+  label: Taxatie WOZ en gemeentelijke belastingen
+  groep: Fysiek domein en bouw
+  bronnen:
+  - database
+  - spreadsheet
+  - formulier
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id013
+- id: fac-schoonmaak
+  label: Schoonmaak
+  groep: Facilitair
+  bronnen: &id014
+  - formulier
+  - vrije_tekst
+  - offerte_of_prijslijst
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - &id015
+    id: toegang
+    vraag: Krijgt de leverancier toegang tot gebouwen, systemen of gegevens?
+    type: janee
+    voedt: scope.omvang
+    waarde: beheer
+- id: fac-catering
+  label: Catering en bedrijfsrestaurant
+  groep: Facilitair
+  bronnen: *id014
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id015
+- id: fac-beveiliging
+  label: Bewaking, receptie en toegangscontrole gebouwen
+  groep: Facilitair
+  bronnen: *id014
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id015
+  - id: beeld
+    vraag: Worden foto's of camerabeelden van personen gemaakt?
+    type: janee
+    voedt: scope.veldgroepen
+    waarde: biometrie
+- id: fac-inrichting
+  label: Kantoormeubilair en inrichting
+  groep: Facilitair
+  bronnen: *id014
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id015
+- id: fac-print
+  label: Printen, scannen en postverwerking
+  groep: Facilitair
+  bronnen: *id014
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id015
+- id: fac-wagenpark
+  label: Wagenpark en mobiliteit
+  groep: Facilitair
+  bronnen: *id014
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id015
+- id: fac-drukwerk
+  label: Communicatie, drukwerk en campagnes
+  groep: Facilitair
+  bronnen:
+  - formulier
+  - offerte_of_prijslijst
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id015
+- id: fac-opleiding
+  label: Opleidingen en trainingen
+  groep: Facilitair
+  bronnen: *id014
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id015
+- id: fac-reizen
+  label: Dienstreizen en evenementen
+  groep: Facilitair
+  bronnen: *id014
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id015
+- id: inh-interim
+  label: Interim-professionals en zzp (raamovereenkomst)
+  groep: Inhuur en advies
+  bronnen:
+  - formulier
+  - cv_of_profiel
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - &id016
+    id: toegang
+    vraag: Krijgt de inhuurkracht toegang tot systemen of gegevens van de organisatie?
+    type: janee
+    voedt: scope.omvang
+    waarde: beheer
+- id: inh-detachering
+  label: Detachering en uitzendkrachten
+  groep: Inhuur en advies
+  bronnen:
+  - formulier
+  - cv_of_profiel
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id016
+- id: inh-ict
+  label: ICT-inhuur (programmeurs, architecten, testers)
+  groep: Inhuur en advies
+  bronnen: &id017
+  - formulier
+  - vrije_tekst
+  - word_pdf
+  - cv_of_profiel
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id016
+- id: inh-advies
+  label: Organisatie- en managementadvies
+  groep: Inhuur en advies
+  bronnen: *id017
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id016
+- id: inh-juridisch
+  label: Juridisch advies en procesvertegenwoordiging
+  groep: Inhuur en advies
+  bronnen: *id017
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id016
+  - id: vertrouwelijk
+    vraag: Gaat het om stukken over personen of lopende procedures?
+    type: janee
+    voedt: scope.datasoorten
+    waarde: persoonsgegevens
+- id: inh-accountant
+  label: Accountantscontrole en financiele audit
+  groep: Inhuur en advies
+  bronnen: *id017
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id016
+- id: inh-onderzoek
+  label: Onderzoek, evaluatie en beleidsadvies
+  groep: Inhuur en advies
+  bronnen: *id017
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id016
+- id: inh-salaris
+  label: Salaris- en personeelsadministratie
+  groep: Inhuur en advies
+  bronnen:
+  - spreadsheet
+  - database
+  - formulier
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id016
+  - id: iban
+    vraag: Worden bankrekeningnummers en salarisgegevens verwerkt?
+    type: janee
+    voedt: scope.veldgroepen
+    waarde: iban
+  - *id010
+- id: inh-projectbureau
+  label: Projectbureau en programmamanagement
+  groep: Inhuur en advies
+  bronnen: *id017
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: advies
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id005
+  - *id016
+- id: vei-camera
+  label: Cameratoezicht openbare ruimte
+  groep: Veiligheid en handhaving
+  bronnen: &id018
+  - formulier
+  - vrije_tekst
+  - word_pdf
+  - database
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - &id019
+    id: locatie
+    vraag: Worden locaties of kentekens van personen vastgelegd?
+    type: janee
+    voedt: scope.veldgroepen
+    waarde: locatie
+  - id: beeld
+    vraag: Worden camerabeelden van personen opgeslagen?
+    type: janee
+    voedt: scope.veldgroepen
+    waarde: biometrie
+- id: vei-boa
+  label: Handhavingssysteem en BOA-uitrusting (bodycams, bonnen)
+  groep: Veiligheid en handhaving
+  bronnen: *id018
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id019
+- id: vei-crisis
+  label: Crisisbeheersing en meldkamersystemen
+  groep: Veiligheid en handhaving
+  bronnen: *id018
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id019
+- id: vei-bibob
+  label: Bibob-screening en integriteitsonderzoek
+  groep: Veiligheid en handhaving
+  bronnen: *id018
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id019
+- id: vei-persoonsgericht
+  label: Persoonsgerichte aanpak en zorg- en veiligheidshuis (casusregie)
+  groep: Veiligheid en handhaving
+  bronnen: *id018
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id019
+- id: vei-anpr
+  label: Kentekenherkenning (ANPR)
+  groep: Veiligheid en handhaving
+  bronnen: *id018
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id019
+- id: vei-brandweer
+  label: Brandweermaterieel en -systemen
+  groep: Veiligheid en handhaving
+  bronnen: *id018
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id019
+- id: vei-evenementen
+  label: Evenementen- en horecavergunningen met toezicht
+  groep: Veiligheid en handhaving
+  bronnen: *id018
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id019
+- id: rijk-pdirekt
+  label: HR- en salarisdienstverlening Rijk
+  groep: Rijk-specifiek
+  bronnen: &id020
+  - formulier
+  - word_pdf
+  - spreadsheet
+  - database
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id010
+  - *id007
+- id: rijk-reisdocumenten
+  label: Productie en uitgifte van reisdocumenten
+  groep: Rijk-specifiek
+  bronnen: *id020
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id010
+  - *id007
+- id: rijk-defensie
+  label: Defensie-ICT en operationele systemen
+  groep: Rijk-specifiek
+  bronnen: *id020
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id010
+  - *id007
+- id: rijk-gerubriceerd
+  label: Gerubriceerde informatieverwerking (VIR-BI)
+  groep: Rijk-specifiek
+  bronnen: *id020
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id010
+  - *id007
+  - id: gerubriceerd
+    vraag: Zijn de stukken gerubriceerd (Departementaal Vertrouwelijk of hoger)?
+    type: janee
+    voedt: scope.opmerking
+    uitleg: 'Geen selectieveld: leidt tot melding "buiten dit hulpmiddel, volg het Rijksbeleid"'
+- id: rijk-justitie
+  label: Justitieketen-ICT (OM, DJI, reclassering)
+  groep: Rijk-specifiek
+  bronnen: *id020
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id010
+  - *id007
+- id: rijk-belasting
+  label: Belastingdienst, toeslagen en fraudesignalering
+  groep: Rijk-specifiek
+  bronnen: *id020
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id010
+  - *id007
+- id: rijk-uitkeringen
+  label: Uitkeringsuitvoering (UWV, SVB)
+  groep: Rijk-specifiek
+  bronnen: *id020
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id010
+  - *id007
+- id: rijk-logius
+  label: Digitale identiteit en overheidsvoorzieningen (DigiD, eHerkenning)
+  groep: Rijk-specifiek
+  bronnen: *id020
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id010
+  - *id007
+- id: rijk-douane
+  label: Douane en goederenstromen
+  groep: Rijk-specifiek
+  bronnen: *id020
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id010
+  - *id007
+- id: rijk-vreemdelingen
+  label: Vreemdelingen- en asielketen (IND, COA)
+  groep: Rijk-specifiek
+  bronnen: *id020
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id010
+  - *id007
+- id: rijk-statistiek
+  label: Statistiek en onderzoeksdata (CBS, WODC)
+  groep: Rijk-specifiek
+  bronnen: *id020
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id010
+  - *id007
+- id: rijk-subsidies
+  label: Subsidie-uitvoering Rijk (RVO)
+  groep: Rijk-specifiek
+  bronnen: *id020
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id010
+  - *id007
+- id: rijk-diplomatie
+  label: Diplomatiek berichtenverkeer
+  groep: Rijk-specifiek
+  bronnen: *id020
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id010
+  - *id007
+- id: rijk-inlichtingen
+  label: Inlichtingen- en veiligheidsdiensten
+  groep: Rijk-specifiek
+  bronnen: *id020
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id010
+  - *id007
+- id: rijk-rws-ot
+  label: Operationele technologie waterstaat (sluizen, kunstwerken)
+  groep: Rijk-specifiek
+  bronnen: *id020
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id010
+  - *id007
+- id: rijk-kamerstukken
+  label: Informatievoorziening Kamerstukken en Ministerraad
+  groep: Rijk-specifiek
+  bronnen: *id020
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id010
+  - *id007
+- id: rijk-rijksmail
+  label: Rijksbrede e-mail en kantoorautomatisering
+  groep: Rijk-specifiek
+  bronnen: *id020
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id010
+  - *id007
+- id: rijk-onderwijs
+  label: Studiefinanciering en onderwijsregistratie (DUO)
+  groep: Rijk-specifiek
+  bronnen: *id020
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: saas
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id009
+  - *id010
+  - *id007
+- id: prov-ov
+  label: Concessie openbaar vervoer
+  groep: Provincie en waterschap
+  bronnen: &id021
+  - formulier
+  - vrije_tekst
+  - word_pdf
+  - spreadsheet
+  - database
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: beheer
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+- id: prov-wegen
+  label: Provinciale wegen en kunstwerken
+  groep: Provincie en waterschap
+  bronnen: *id021
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: beheer
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+- id: prov-natuur
+  label: Natuurbeheer en stikstofmaatregelen
+  groep: Provincie en waterschap
+  bronnen: *id021
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: beheer
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+- id: prov-subsidies
+  label: Subsidieverlening en -beheer
+  groep: Provincie en waterschap
+  bronnen: *id021
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: beheer
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id007
+- id: prov-omgeving
+  label: Omgevingsdienst en vergunningverlening
+  groep: Provincie en waterschap
+  bronnen: *id021
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: beheer
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id007
+- id: prov-gis
+  label: Geo-informatie en ruimtelijke data provincie
+  groep: Provincie en waterschap
+  bronnen: *id021
+  lichte_route: true
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: beheer
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+- id: ws-keringen
+  label: Waterkeringen en dijkversterking
+  groep: Provincie en waterschap
+  bronnen: *id021
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: beheer
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id007
+- id: ws-zuivering
+  label: Afvalwaterzuivering (RWZI) en procesautomatisering
+  groep: Provincie en waterschap
+  bronnen: *id021
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: beheer
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id007
+- id: ws-scada
+  label: SCADA en telemetrie waterbeheer
+  groep: Provincie en waterschap
+  bronnen: *id021
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: beheer
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id007
+- id: ws-belasting
+  label: Waterschapsbelastingen en heffing
+  groep: Provincie en waterschap
+  bronnen:
+  - database
+  - spreadsheet
+  - formulier
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: beheer
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id007
+- id: ws-peilbeheer
+  label: Peilbeheer en sensoren
+  groep: Provincie en waterschap
+  bronnen: *id021
+  lichte_route: false
+  vragen:
+  - *id002
+  - id: omvang
+    vraag: Wat koopt u in?
+    type: keuze
+    voedt: scope.omvang
+    opties: *id003
+    standaard: beheer
+    uitleg: saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware
+      = u draait het zelf
+  - *id004
+  - *id005
+  - *id007
