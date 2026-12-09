@@ -86,6 +86,33 @@ Let op:
 - Documenten van de inkoper (`inkoperDocumenten`) gaan in passages naar het taalmodel: zeg dat vóór het uploaden.
 - Bewaar het `id` (`mb_…`). Er is geen aanmelding: wie het id kent, kan lezen en beoordelen.
 
+### Toetsvragen B3 en B7 vragen en meesturen
+
+Stel de inkoper deze twee vragen **letterlijk** (bron: `data/toets.yaml` van GovTechNL / Gemeente Amsterdam, CC BY 4.0;
+noem die bron op het scherm) en toon de antwoord-id's als keuzes. toets.yaml heeft geen aparte labels.
+
+| Vraag | Tekst | Keuzes (antwoord-id) |
+|---|---|---|
+| B3 | Hoe lang kan informatie ontbreken voordat dienstverlening aan inwoners, bedrijven of ketenpartners hapert? Hoe snel moet herstel plaatsvinden? | `max-4-werkuren`, `8-werkuren`, `16-werkuren`, `40-werkuren`, `meer-dan-40-werkuren` |
+| B7 | Hoeveel tijd mag herstel kosten voordat dienstverlening hapert of herstelkosten hoog worden? Hoeveel dataverlies is aanvaardbaar? | `minder-dan-4-uur`, `tot-8-uur`, `8-tot-24-uur`, `meer-dan-24-uur`, `meer-dan-een-week` |
+
+```js
+body.casus.toets = {
+  beschikbaarheid: { B3: '16-werkuren', B7: '8-tot-24-uur' },  // één van beide mag ontbreken
+  herkomst: 'inkoper'                                          // of 'voorbeeldantwoord van het team'
+};
+```
+
+- Is niets beantwoord (ook "weet ik niet"), laat `toets` dan weg. Vul niets voor de gebruiker in, en laat geen model dat
+  doen.
+- Een onbekend veld of antwoord-id geeft 400.
+- Ons systeem zet het antwoord met een vaste regel om in een waarde voor hersteltijd en herstelpunt (`CONTRACT.md`,
+  "Toetsantwoorden"). Toon `uit.toetsantwoorden`: vraag, antwoord, `waarde` (`null` = open band: de inkoper moet zelf een
+  grens noemen) en `herkomst`.
+- Een kandidaat uit de toets heeft `bron.bronId` `toets:B3` of `toets:B7`. Voor die id's is er geen
+  `/api/bronnen/…/context`; toon `citaat` zelf.
+- B3 antwoordt in werkuren. Open plekken in uren blijven dan open voor de ambtenaar; B7 vult ze wel.
+
 ## 2. Voorstellen tonen
 
 `uit.voorstellen` heeft één voorstel per grootheid (niet per clausule). Toon per voorstel:
@@ -94,8 +121,8 @@ Let op:
 |---|---|
 | Naam en waarde | `naam`, `waarde` (`null` = de ambtenaar vult in) |
 | Citaat | `citaat` (letterlijk uit de bron, door code gecontroleerd) |
-| Bron | `bron.titel`, `bron.plaats`, `bron.url`; meer tekst eromheen: `GET /api/bronnen/:bronId/context?citaat=…` (niet voor `inkoper:…`) |
-| Zekerheid en de regel erachter | `zekerheid` (%) **altijd met** `zekerheidRegel`; noem het "zekerheid volgens regel", niet een kans. Plus `label` ("alleen precedent", "document van de inkoper") |
+| Bron | `bron.titel`, `bron.plaats`, `bron.url`; meer tekst eromheen: `GET /api/bronnen/:bronId/context?citaat=…` (niet voor `inkoper:…` of `toets:…`) |
+| Zekerheid en de regel erachter | `zekerheid` (%) **altijd met** `zekerheidRegel`; noem het "zekerheid volgens regel", niet een kans. Plus `label` ("alleen precedent", "document van de inkoper", "toetsantwoord van de inkoper", "voorbeeld-toetsantwoord, niet van de inkoper") |
 | Kans volgens Metis | `metis.kans` (0–1), naast de zekerheid volgens regel. Toon ook `metis.kansen` en `metis.spreiding` als toelichting; `null` bij spreiding betekent één ronde. |
 | Metis-vlaggen | `signalen.vlaggen[]`: toon `code` en `uitleg`. Bij `alternatief-past-beter` verwijst `alternatief` naar de index in `v.alternatieven`. |
 | Waarom geen of een gemarkeerde waarde | `status`, `toelichting`, `afgewezen.reden`; `controles.waardeInCitaat === false` = markeren |
@@ -217,6 +244,10 @@ kans). Een eigen waarde van de ambtenaar heeft geen kans. In de JSON staat `clau
 passende gekozen waarde en ook bij een nog niet beoordeeld voorstel. Na de ronde per clausule staan in de JSON ook
 `clausules[].metis` en `clausules[].metisVlaggen`, en in `afvallers[]` per afvaller met een kans `metis` en `vlaggen`.
 Markdown en CSV bevatten geen Metis-kansen of -vlaggen: dat zijn de documenten voor inschrijvers.
+
+Besluit (9 dec): de JSON blijft het volledige dossier voor de ambtenaar, met de Metis-signalen erin. Hij is niet
+bedoeld voor inschrijvers en hoeft dus niet schoon te zijn. Publiceer Markdown of CSV; zet de JSON-knop alleen
+binnen de eigen omgeving van de inkoper.
 
 ## 5. Afspraak: de open plek is de interface
 

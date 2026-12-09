@@ -471,3 +471,15 @@ test('D1-opslag bewaart een meetbaar-resultaat zonder undefined te binden', asyn
   assert.equal((await vraag('GET', `/api/meetbaar/${r.data.id}`)).data.id, r.data.id);
   assert.equal((await vraag('GET', '/api/analyses')).status, 200);
 });
+
+test('casus.toets gaat via de API de kern in; een onbekend antwoord is een 400', async () => {
+  const { vraag } = maakTestApi();
+  const r = await vraag('POST', '/api/meetbaar', aanvraag((b) => { b.casus.toets = { beschikbaarheid: { B7: 'tot-8-uur' }, herkomst: 'inkoper' }; }));
+  assert.equal(r.status, 201, r.body);
+  assert.deepEqual(r.data.toetsantwoorden.map((a) => [a.vraag, a.waarde]), [['B7', '8 uur']]);
+  assert.equal(r.data.voorstellen.find((v) => v.grootheid === 'herstelpunt').bron.bronId, 'toets:B7');
+  const bewaard = await vraag('GET', `/api/meetbaar/${r.data.id}`);
+  assert.equal(bewaard.data.toetsantwoorden.length, 1);
+  const fout = await vraag('POST', '/api/meetbaar', aanvraag((b) => { b.casus.toets = { beschikbaarheid: { B7: 'twee-uur' }, herkomst: 'inkoper' }; }));
+  isFout(fout, 400, 'ongeldige_invoer', /casus\.toets\.beschikbaarheid\.B7/);
+});

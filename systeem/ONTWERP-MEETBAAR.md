@@ -69,13 +69,25 @@ Octavian kiest dus *welke* clausules gelden en maakt ze waterdicht. Wij maken ze
   - de site-sjablonen;
   - velden over SVB of ATLAS (alleen via Alkemio gedeeld).
 
+### Toetsantwoorden B3 en B7 als bron (vaste regel)
+
+Vraagt de inkoper zich af hoe snel herstel moet (B7, B3), dan is dat antwoord zijn eigen norm. `src/toets-b.js` zet het
+met een tabel om in een waarde: de grens van de gekozen band, de langste duur die hij nog accepteert. Een open band geeft
+geen waarde. Per grootheid (`hersteltijd`, `herstelpunt`) komt er hoogstens één kandidaat bij, soort `inkoper`, 80%,
+met B7 vóór B3. Daarna gelden de gewone ordening en Metis per waarde. Geen taalmodel vult de toets in of leidt er een
+waarde uit af; de redeneerboom toont de stap met `wie: regel`. Het systeem rekent werkuren niet om in uren. Details:
+`CONTRACT.md`, "Toetsantwoorden".
+
+Grens: B7 stelt twee vragen (hersteltijd en dataverlies) en kent maar één antwoord. Dezelfde bovengrens gaat dus naar
+beide grootheden. De ambtenaar kan elk apart aanpassen.
+
 ## 5. Zekerheid (vaste regel)
 
 | Basis van de waarde | Zekerheid |
 |---|---|
 | Wettekst noemt de waarde | 95% |
 | Norm of handreiking noemt de waarde | 85% |
-| Document van de inkoper noemt de waarde | 80% |
+| Document of toetsantwoord (B3, B7) van de inkoper | 80% |
 | Precedent in ≥ 2 andere aanbestedingen | 70% |
 | Precedent in 1 andere aanbesteding | 55% |
 | Citaat klopt, maar de waarde staat er niet letterlijk in | max. 30%, gemarkeerd |
@@ -146,7 +158,9 @@ doordat vijf voorstellen maar één kandidaat hebben.
 Na akkoord of een gekozen alternatief bewaart `beoordeling.metisKans` de kans van die waarde (`null` zonder kans).
 Een eigen waarde heeft dit veld niet. De PvE-JSON draagt `clausules[].plekken[].metisKans` bij een passende ingevulde
 waarde uit een voorstel of alternatief, en ook bij een nog niet beoordeeld voorstel. Bij een eigen waarde ontbreekt
-het veld. Markdown en CSV bevatten geen Metis-kansen: dat zijn de documenten voor inschrijvers.
+het veld. Markdown en CSV bevatten geen Metis-kansen: dat zijn de documenten voor inschrijvers. De JSON blijft
+bewust het volledige dossier voor de ambtenaar, met alle Metis-signalen (besluit 9 dec); hij gaat niet naar
+inschrijvers.
 
 #### Tweede ronde: per gekozen clausule
 
@@ -249,12 +263,11 @@ passen bij de open plek afzonderlijk worden getoond.
 
 ## 8. Inperking voor donderdag 11:00
 
-- Metis zit in de API en in opname 3. De demo speelt de opname af. De beoordeling en het PvE draaien in de browser, met de portable core (`meetbaar.js`, `meetbaar-pve.js`).
+- Metis zit in de API en in opname 3 (zaaksysteem) en opname 4 (BAG Purmerend). De demo speelt de opnames af. De beoordeling en het PvE draaien in de browser, met de portable core (`meetbaar.js`, `meetbaar-pve.js`).
 - Bijgewerkt (9 dec, 21:00): de API bestaat toch al, maar is niet gedeployd. Eindpunten: `POST /api/meetbaar`, `GET /api/meetbaar/:id`, het oordeel per voorstel, het profiel en de PvE-export. Zie `CONTRACT.md` en, voor Octavian, `KOPPELING-SITE.md`. De site roept nog de oude stroom aan.
 - Later, niet voor donderdag:
   - de site zelf laten aanroepen (Octavians PR 11);
   - het uitfaseren van `analyse.js`;
-  - de contrastcasus BAG.
 - De kansen en vlaggen zijn beschikbaar in de opname. De site-koppeling moet de twee maten en de beoordelingsvolgorde tonen zoals in `KOPPELING-SITE.md`.
 - De dekking is een vaste lijst uit `wet.js`.
 
@@ -264,7 +277,19 @@ passen bij de open plek afzonderlijk worden getoond.
   - Dit is de persona van de challenge. De waarden zijn zelf gekozen en zo gelabeld.
   - Aanname SEAL-3, tendersoort `ict-zaak`.
   - Octavians selectie geeft 46 clausules (`data/selectie-zaaksysteem-saas.json`, gemaakt met `scripts/bouw_selectie.py`). 22 daarvan hebben samen 36 open plekken, en 13 verwijzen naar een SOV-doel.
-- **Contrast (als er tijd is): BAG Purmerend, SEAL-2.** Dit is Octavians casus, een echte TenderNed-aanbesteding.
+- **Contrast: BAG Purmerend, SEAL-2** (`casussen/bag-purmerend.json`, `data/selectie-bag-purmerend.json`). Dit is Octavians casus, een echte TenderNed-aanbesteding (TN-569372).
+  - 46 clausules en 73 afvallers, gelijk aan `contracten/casussen/bag-purmerend.md`. Evenveel als bij het zaaksysteem, maar 8 clausules zitten alleen in de ene en 8 alleen in de andere.
+  - De toetsantwoorden B3 en B7 zijn voorbeeldantwoorden van het team, niet van de gemeente.
+  - **Opname 4** (`ui/proef/meetbaar-bag-purmerend.json`, live op 9 dec, deepseek-v4.1-flash-1017):
+    - 37 open plekken en 13 grootheden. 10 krijgen een voorstel, 3 geen waarde. 13 chataanroepen, 0,77 Wh.
+    - Hersteltijd en herstelpunt krijgen "24 uur" uit het voorbeeld-toetsantwoord B7 (80%). B3 ("16 werkuren")
+      valt bij hersteltijd af volgens de vaste voorkeur; GIBIT's "16 werkuren" blijft het alternatief.
+    - Metis per waarde: 15 aanroepen, 2 gevlagd (storingsdienst, overgangsperiode-sanctie).
+    - Metis per clausule: 46 aanroepen, 18 gevlagd (3 niet toetsbaar, 13 maas, 1 uitsluiting, 2 mogelijk niet relevant).
+    - Metis per afvaller: 30 aanroepen, 43 op niveau overgeslagen, 11 "mogelijk gemist". Daaronder
+      `ict-datakwaliteit-terugmelden` en `basisregistratie-bsn`: bij een basisregistratie als de BAG een signaal om
+      R-TENDER te bespreken.
+    - `test/proef-bag.test.js` zet deze cijfers vast.
 
 ## 10. Modules
 
@@ -272,6 +297,7 @@ passen bij de open plek afzonderlijk worden getoond.
 |---|---|
 | `src/meetbaar.js` | Kern: open plekken, passages, voorstel, controles, zekerheid, bewijs, dekking |
 | `src/meetbaar-metis.js` | Metis-kansen per waarde, per clausule en per afvaller, vaste vlaggen en volgorde van beoordelen; verandert geen kandidaat, clausuletekst of selectie |
+| `src/toets-b.js` | Toetsvragen B3 en B7 (letterlijk, CC BY 4.0), de vaste tabel antwoord → waarde, validatie van `casus.toets` |
 | `src/meetregels.js` | `MEETREGELS` (grootheden), `SOORT_REGELS` (open plek → soort), `BEWIJSREGELS`, `VAGE_TERMEN` (alleen data + kleine helpers) |
 | `scripts/bouw_selectie.py` | Draait `selecteer.py` per casus met een blok `selectie` → `data/selectie-<casus>.json` (zonder `svb`) |
 | `scripts/bouw-bronnen.mjs` | DICTU-toetsingsinstrument erbij, precedenten gemarkeerd, leave-one-out |

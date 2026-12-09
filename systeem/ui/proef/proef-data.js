@@ -1,4 +1,4 @@
-// Datalogica van de weergave "Proef: zaaksysteem": een afgespeelde opname van de meetbaar-stroom.
+// Datalogica van de weergave "Proef: casussen": afgespeelde opnames van de meetbaar-stroom.
 // Pure functies zonder imports. De functies uit de portable core (beoordeelVoorstel, wijzigProfiel, maakMeetbaarPve,
 // meetbaarPve) worden meegegeven als `kern`: in de browser uit kern/meetbaar.js, in de test uit src/meetbaar.js.
 // Zo staat er nergens een tweede versie van de logica. Alle aantallen komen uit de opname en de browserstaat.
@@ -275,7 +275,7 @@ export function casusVelden(opname) {
     ['Herkomst niveau', c.niveauHerkomst],
     ['Tendersoort', c.tendersoort],
     ['Voorbeeldcasus', c.voorbeeld === true ? 'ja: zelfgekozen voorbeeldwaarden, geen echte aanbesteding' : 'nee'],
-    ['Uitgesloten bronnen (leave-one-out)', (c.uitsluitenBronnen ?? []).length ? c.uitsluitenBronnen.join(', ') : 'geen (er is geen eigen aanbestedingsdocument)'],
+    ['Uitgesloten bronnen (leave-one-out)', (c.uitsluitenBronnen ?? []).length ? c.uitsluitenBronnen.join(', ') : c.voorbeeld === true ? 'geen (er is geen eigen aanbestedingsdocument)' : 'geen'],
   ].filter(([, v]) => v != null && v !== '');
   const opdracht = opdrachtUitSpoor(opname);
   const ingevuld = allePlekken(m)
@@ -426,8 +426,22 @@ export function alternatieven(v) {
     .filter((a) => a && typeof a.waarde === 'string' && a.waarde.trim());
 }
 
+// Antwoorden uit de classificatietoets als bron. De titel van de bron zegt wie antwoordde: de inkoper, of het team met
+// een voorbeeldantwoord. Een voorbeeld mag nooit als antwoord van de inkoper op de pagina komen.
+
+/** Het vraagnummer van een toetsbron ("toets:B7" → "B7"), of null bij elke andere bron. */
+export const toetsVraag = (bron) => /^toets:([^#]+)/.exec(bron?.bronId ?? '')?.[1] ?? null;
+
+/** De soort van een bron voor de weergave; een toetsantwoord is geen "document van de inkoper". */
+export function bronSoortVan(bron) {
+  if (!toetsVraag(bron)) return bronSoortLabel(bron?.soort);
+  return /voorbeeld/i.test(bron.titel ?? '') ? 'voorbeeld-toetsantwoord, niet van de inkoper' : 'toetsantwoord van de inkoper';
+}
+
 export function bronNaam(bron) {
   if (!bron) return 'onbekende bron';
+  const vraag = toetsVraag(bron);
+  if (vraag) return bron.titel ?? `Classificatietoets, vraag ${vraag} (antwoord van de inkoper)`;
   return [bron.titel ?? bron.bronId, bron.plaats].filter(Boolean).join(', ');
 }
 
@@ -453,7 +467,8 @@ export function grootheden(opname, m) {
       citaat: v.citaat,
       citaatDelen: markeer(v.citaat, v.waarde),
       bron: v.bron,
-      bronSoort: bronSoortLabel(v.bron?.soort),
+      bronSoort: bronSoortVan(v.bron),
+      voorsteller: voorsteller(v),
       controles: v.controles ?? {},
       zekerheid: v.zekerheid,
       zekerheidRegel: v.zekerheidRegel,
@@ -468,7 +483,7 @@ export function grootheden(opname, m) {
       aanroep,
       alternatieven: alternatieven(v).map((a) => ({
         ...a,
-        bronSoort: bronSoortLabel(a.bron?.soort),
+        bronSoort: bronSoortVan(a.bron),
         citaatDelen: markeer(a.citaat, a.waarde),
         metisKans: metisKans(a.metis),
         pastBeter: vlaggenVan(v).some((x) => x.code === 'alternatief-past-beter' && x.alternatief === a.index),
@@ -597,6 +612,12 @@ export function afvallerStap(a) {
   return stap('Metis', 'metis', `relevant ${x.kans}${x.mogelijkGemist ? `: vlag ${VLAG_LABEL['mogelijk-gemist']}` : ''}`, [x.mogelijkGemist?.uitleg, 'Alleen een signaal: de vaste selectie beslist.'].filter(Boolean).join(' '));
 }
 
+/** Wie de waarde voorstelde. Een toetsantwoord dat het model niet als passage kreeg, komt uit een vaste regel. */
+export function voorsteller(v) {
+  const vraag = toetsVraag(v?.bron);
+  return vraag && !(v.passageIds ?? []).some((id) => toetsVraag({ bronId: id }) === vraag) ? 'regel' : 'taalmodel';
+}
+
 function oordeelStap(v) {
   const b = v?.beoordeling ?? { status: 'open' };
   const kans = typeof b.metisKans === 'number' ? ` · kans volgens Metis ${Number.isInteger(b.alternatief) ? 'voor dit alternatief ' : ''}${kansTekst(b.metisKans)}` : '';
@@ -625,14 +646,14 @@ export function plekKeten(opname, m, plek) {
     return s;
   }
   s.push(stap('Grootheid', 'regel', v.naam, `${v.bronnen?.regel ?? plek.regel} (regel van ons, geen bron); eenheid ${v.eenheid}`));
-  const titels = [...new Set((v.passageIds ?? []).map((id) => opname.spoor.passages?.[id]?.titel ?? id.split('#')[0]))];
+  const titels = [...new Set((v.passageIds ?? []).map((id) => (toetsVraag({ bronId: id }) ? bronNaam({ bronId: id }) : opname.spoor.passages?.[id]?.titel ?? id.split('#')[0])))];
   s.push(stap('Passages', 'code', `${(v.passageIds ?? []).length} passages (BM25) uit ${titels.length} bronnen`, titels.join('; ')));
-  if (v.waarde) s.push(stap('Voorstel', 'taalmodel', `"${v.waarde}" uit ${bronNaam(v.bron)}`, v.toelichting ?? null));
+  if (v.waarde) s.push(stap('Voorstel', voorsteller(v), `"${v.waarde}" uit ${bronNaam(v.bron)}`, v.toelichting ?? null));
   else s.push(stap('Voorstel', 'taalmodel', STATUS_VOORSTEL[v.status] ?? v.status, v.toelichting ?? null));
   if (v.status !== 'geen-waarde' && v.status !== 'geen-passages' && v.status !== 'niet-gedraaid') {
     const c = v.controles ?? {};
     const ja = (x) => (x === true ? 'ja' : x === false ? 'nee' : 'niet gecontroleerd');
-    let t = `citaat letterlijk: ${ja(c.citaatInBron)}; waarde in citaat: ${ja(c.waardeInCitaat)}`;
+    let t = `citaat letterlijk: ${ja(c.citaatInBron)}; ${c.waardeUitTabel === undefined ? `waarde in citaat: ${ja(c.waardeInCitaat)}` : `waarde volgt uit de vaste tabel: ${ja(c.waardeUitTabel)}`}`;
     if (plek.status === 'eenheid-past-niet') t += '; eenheid past niet bij deze plek';
     s.push(stap('Controles', 'code', t, plek.status === 'eenheid-past-niet' ? plek.reden : v.afgewezen?.reden ?? null));
   }
@@ -776,12 +797,13 @@ export function metisClausuleBeperkingen(m) {
 /** Wat u over de Metis-kansen moet weten, met de gevlagde voorstellen als voorbeeld. Null zonder Metis in de opname. */
 export function metisBeperkingen(m) {
   if (!m.metis) return null;
+  const metStoringsdienst = m.voorstellen.some((v) => v.id === 'voorstel:storingsdienst');
   const punten = [
     'Metis-kansen zijn niet gekalibreerd: 0,90 betekent niet dat de waarde in 90 van de 100 gevallen past.',
     'De kandidaten van een grootheid worden samen beoordeeld, dus een kans is relatief ten opzichte van de andere kandidaten. Een kans bij één enkele kandidaat ligt daarom niet op dezelfde schaal.',
     'Uit een proef bleek dat de positie in de lijst meetelt. Daarom beoordeelt Metis in twee rondes (regelvolgorde en omgekeerd) en telt het gemiddelde.',
     'Metis beslist niets: het verandert geen waarde, volgorde van kandidaten, zekerheid of selectie. De ambtenaar beslist.',
-    'Beter passend is niet hetzelfde als meetbaar. Een alternatief kan over het goede onderwerp gaan zonder concrete waarde, zoals "buiten de openingstijden van de helpdesk" bij de storingsdienst: dan moet de ambtenaar nog een tijdvenster kiezen.',
+    `Beter passend is niet hetzelfde als meetbaar. Een alternatief kan over het goede onderwerp gaan zonder concrete waarde${metStoringsdienst ? ', zoals "buiten de openingstijden van de helpdesk" bij de storingsdienst: dan moet de ambtenaar nog een tijdvenster kiezen' : ''}.`,
   ];
   const voorbeelden = m.voorstellen
     .filter((v) => vlaggenVan(v).length)
@@ -795,4 +817,130 @@ export function metisBeperkingen(m) {
       eneKandidaat: v.metis?.kansen?.length === 1,
     }));
   return { punten, voorbeelden };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Antwoorden uit de classificatietoets (meetbaar.toetsantwoorden, optioneel)
+
+/** De toetsantwoorden in één vorm. Verdraagt "vraag" als nummer (B7) of als tekst; leeg als het veld ontbreekt. */
+export function toetsantwoorden(m) {
+  const lijst = Array.isArray(m?.toetsantwoorden) ? m.toetsantwoorden : [];
+  const namen = new Map((m?.voorstellen ?? []).map((v) => [v.grootheid, { naam: v.naam, voorstelId: v.id }]));
+  const nummer = /^[A-Z]\d+[a-z]?$/;
+  return lijst.filter(Boolean).map((x) => {
+    const vraag = String(x.vraag ?? '');
+    const vraagId = x.vraagId ?? (nummer.test(vraag) ? vraag : nummer.test(String(x.id ?? '')) ? x.id : null);
+    return {
+      vraagId,
+      vraag: x.vraagtekst ?? (vraag && vraag !== vraagId ? vraag : null),
+      onderwerp: x.onderwerp ?? null,
+      voorbeeld: /^voorbeeld/i.test(x.herkomst ?? ''),
+      antwoordId: x.antwoordId ?? x['antwoord-id'] ?? x.antwoord_id ?? x.antwoord ?? null,
+      label: x.label ?? null,
+      waarde: x.waarde ?? null,
+      grootheden: [x.grootheden ?? []].flat().map((g) => ({ grootheid: g, naam: namen.get(g)?.naam ?? g, voorstelId: namen.get(g)?.voorstelId ?? null })),
+      herkomst: x.herkomst ?? null,
+    };
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Twee casussen vergelijken: wat verschilt en waarom. Alleen uit de twee opnames, zonder beoordelingen.
+
+/** Wat elke regel van Octavians selectie betekent, in de volgorde waarin de pagina ze toont: scope eerst. */
+export const REGEL_UITLEG = {
+  'R-TENDER': 'door de tendersoort',
+  'R-SCOPE': 'door de scope',
+  'R-OMVANG': 'door de omvang',
+  'R-DATASOORT': 'door de soort gegevens',
+  'R-VOORWAARDE': 'door een voorwaarde die niet geldt',
+  'R-NIVEAU': 'door het niveau',
+};
+const REGEL_VOLGORDE = Object.keys(REGEL_UITLEG);
+const regelPlaats = (r) => (REGEL_VOLGORDE.includes(r) ? REGEL_VOLGORDE.indexOf(r) : REGEL_VOLGORDE.length);
+const GEEN_REDEN = 'De opname van de andere casus noemt deze clausule niet bij de afvallers, dus er is geen reden bekend.';
+
+/** Niveau, tendersoort en wat de opname verder over de opdracht bewaart. */
+export function casusProfiel(opname) {
+  const m = opname.meetbaar;
+  const c = m.casus ?? {};
+  const o = opdrachtUitSpoor(opname) ?? {};
+  const s = selectie(opname);
+  return {
+    casusId: opname.casusId,
+    naam: c.naam ?? opname.casusId,
+    organisatie: c.organisatie ?? null,
+    niveau: c.niveau ?? null,
+    tendersoort: c.tendersoort ?? null,
+    voorbeeld: c.voorbeeld === true,
+    omschrijving: o.omschrijving ?? null,
+    leveringsmodel: o.leveringsmodel ?? null,
+    bestuurslaag: o.bestuurslaag ?? null,
+    kritikaliteit: o.kritikaliteit ?? null,
+    persoonsgegevens: o.persoonsgegevens ?? null,
+    bibliotheek: s.bibliotheek,
+    gekozen: s.gekozen,
+    openPlekken: allePlekken(m).length,
+  };
+}
+
+const afvallerOpId = (opname) => new Map((opname.meetbaar.selectie?.afvallers ?? []).map((a) => [a.id, a]));
+
+function waaromAfgevallen(afvallers, clausule) {
+  const a = afvallers.get(clausule.id);
+  return { id: clausule.id, titel: clausule.titel ?? clausule.id, regel: a?.regel ?? null, groep: a?.groep ?? null, reden: a?.reden ?? GEEN_REDEN };
+}
+
+/** De clausules die in `van` gekozen zijn en in `ander` niet, per regel waarop ze daar afvielen. */
+function alleenGekozenIn(van, ander) {
+  const gekozen = new Set(ander.meetbaar.clausules.map((c) => c.id));
+  const afvallers = afvallerOpId(ander);
+  const items = van.meetbaar.clausules.filter((c) => !gekozen.has(c.id)).map((c) => waaromAfgevallen(afvallers, c));
+  const perRegel = new Map();
+  for (const x of items) perRegel.set(x.regel, [...(perRegel.get(x.regel) ?? []), x]);
+  const groepen = [...perRegel]
+    .map(([regel, clausules]) => ({ regel, uitleg: REGEL_UITLEG[regel] ?? (regel ? 'door een andere regel' : 'reden onbekend'), clausules }))
+    .sort((a, b) => regelPlaats(a.regel) - regelPlaats(b.regel));
+  return { aantal: items.length, groepen };
+}
+
+const kandidaat = (v) => (v ? { voorstelId: v.id, waarde: v.waarde ?? null, status: v.status, bron: v.waarde && v.bron ? bronNaam(v.bron) : null, bronSoort: v.waarde ? bronSoortVan(v.bron) : null, zekerheid: v.zekerheid ?? null } : null);
+
+/** Per grootheid beide kanten naast elkaar. Ontbreekt een grootheid aan één kant, dan met de reden: waarom de
+ *  clausules die erom vragen daar niet gekozen zijn. */
+function vergelijkGrootheden(a, b) {
+  const perId = (o) => new Map(o.meetbaar.voorstellen.map((v) => [v.grootheid, v]));
+  const [va, vb] = [perId(a), perId(b)];
+  const ontbreektOmdat = (v, van, ander) => {
+    const gekozen = new Set(ander.meetbaar.clausules.map((c) => c.id));
+    const afvallers = afvallerOpId(ander);
+    const titel = new Map(van.meetbaar.clausules.map((c) => [c.id, c.titel]));
+    return [...new Set((v.gebruiktIn ?? []).map((g) => g.clausuleId))].filter((id) => !gekozen.has(id)).map((id) => waaromAfgevallen(afvallers, { id, titel: titel.get(id) }));
+  };
+  return [...new Set([...va.keys(), ...vb.keys()])].map((grootheid) => {
+    const [x, y] = [va.get(grootheid), vb.get(grootheid)];
+    // 'zonder-waarde': minstens één van de twee heeft de grootheid wel, maar nog geen waarde.
+    const verschil = !y ? 'alleen-a' : !x ? 'alleen-b' : !x.waarde || !y.waarde ? 'zonder-waarde' : x.waarde === y.waarde ? 'gelijk' : 'anders';
+    return {
+      grootheid,
+      naam: (x ?? y).naam,
+      a: kandidaat(x),
+      b: kandidaat(y),
+      verschil,
+      waarom: !y ? ontbreektOmdat(x, a, b) : !x ? ontbreektOmdat(y, b, a) : [],
+    };
+  });
+}
+
+/** Alles wat tussen twee opnames verschilt. Pure functie: verandert niets aan de opnames. */
+export function vergelijk(a, b) {
+  const ids = new Set(b.meetbaar.clausules.map((c) => c.id));
+  return {
+    a: casusProfiel(a),
+    b: casusProfiel(b),
+    gedeeld: a.meetbaar.clausules.filter((c) => ids.has(c.id)).length,
+    alleenA: alleenGekozenIn(a, b),
+    alleenB: alleenGekozenIn(b, a),
+    grootheden: vergelijkGrootheden(a, b),
+  };
 }

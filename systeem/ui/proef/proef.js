@@ -1,12 +1,14 @@
-// Weergave "Proef: zaaksysteem": speelt de opname van een echte run van de meetbaar-stroom af.
+// Weergave "Proef: casussen": speelt per casus de opname van een echte run van de meetbaar-stroom af.
 // Geen AI-aanroepen. Beoordelen, niveau aanpassen en het PvE gebruiken de portable core uit kern/ (= systeem/src/,
-// gekopieerd door scripts/bouw-worker.mjs, lokaal geserveerd door scripts/serveer-ui.mjs). Datalogica: proef-data.js.
+// gekopieerd door scripts/bouw-worker.mjs, lokaal geserveerd door scripts/serveer-ui.mjs). Datalogica: proef-data.js;
+// register van opnames en casuskeuze: casussen.js.
 import * as kern from '../kern/meetbaar.js';
 import * as P from './proef-data.js';
+import { CASUSSEN, HOOFDCASUS, leesHash, maakHash, kiesCasus, laadOpnames } from './casussen.js';
 
-const OPNAME_URL = new URL('./meetbaar-zaaksysteem-saas.json', import.meta.url);
 const TABS = [
   ['overzicht', 'Overzicht en invoer'],
+  ['verschil', 'Wat verschilt en waarom'],
   ['plekken', 'Open plekken'],
   ['kaarten', 'Grootheden'],
   ['clausules', 'Clausules volgens Metis'],
@@ -34,6 +36,9 @@ const mark = (delen) => delen.map((d) => (d.m ? `<mark>${E(d.t)}</mark>` : E(d.t
 const vlagChip = (t = 'Metis twijfelt') => `<span class="chip pf-vlag">⚠ ${E(t)}</span>`;
 
 const S = {
+  casussen: [], // het register met per casus de geladen opname of de reden dat die er niet is
+  casus: HOOFDCASUS,
+  geheugen: new Map(), // per casus wat bij wisselen bewaard blijft (ook zonder localStorage)
   opname: null,
   meetbaar: null,
   acties: [],
@@ -100,6 +105,29 @@ function voerUit(actie, foutSleutel) {
   }
 }
 
+// ---------------------------------------------------------------------------------------------
+// Casuskeuze
+
+const PER_CASUS = ['acties', 'overgeslagen', 'open', 'fout', 'pveFilter', 'clausuleFilter', 'afvFilter', 'kaartVolgorde'];
+const verseStaat = () => ({ acties: [], overgeslagen: [], open: new Set(), fout: {}, pveFilter: 'alle', clausuleFilter: 'alle', afvFilter: 'alle', kaartVolgorde: 'regeltabel' });
+const geladen = () => S.casussen.filter((c) => c.status === 'ok');
+const huidigeCasus = () => S.casussen.find((c) => c.id === S.casus);
+
+/** Maak `id` de getoonde casus. Beoordelingen, uitgeklapte delen en filters horen bij één casus. */
+function wisselCasus(id) {
+  if (S.opname) S.geheugen.set(S.opname.casusId, Object.fromEntries(PER_CASUS.map((k) => [k, S[k]])));
+  S.casus = id;
+  S.form = null;
+  S.wisBevestig = false;
+  S.opname = huidigeCasus()?.opname ?? null;
+  S.meetbaar = null;
+  const bewaard = S.opname ? S.geheugen.get(S.opname.casusId) : null;
+  Object.assign(S, verseStaat(), bewaard);
+  if (!S.opname) return;
+  if (!bewaard) laadStaat();
+  speelAf();
+}
+
 const nu = () => new Date().toISOString();
 const door = () => (S.door && S.door.trim()) || STANDAARD_DOOR;
 
@@ -125,7 +153,7 @@ ${S.overgeslagen.length ? `<p class="pf-fout">${S.overgeslagen.length} eerder be
 </div>`;
 }
 
-const tabsZichtbaar = () => TABS.filter(([k]) => k !== 'clausules' || S.meetbaar.metisClausules);
+const tabsZichtbaar = () => TABS.filter(([k]) => (k !== 'clausules' || S.meetbaar?.metisClausules) && (k !== 'verschil' || geladen().length > 1));
 
 function tabsHtml() {
   const tel = { plekken: P.openPlekken(S.meetbaar).totaal, kaarten: S.meetbaar.voorstellen.length };
@@ -167,11 +195,21 @@ ${S.meetbaar.metisClausules ? '<p class="pf-klein">De clausules zijn beoordeeld 
 function invoerHtml() {
   const c = P.casusVelden(S.opname);
   const opd = c.opdracht ? kv(Object.entries(c.opdracht).map(([k, v]) => [k, E(typeof v === 'boolean' ? (v ? 'ja' : 'nee') : v)])) : '<p class="muted">Niet in het spoor gevonden.</p>';
-  return `<div class="card"><div class="ch">Invoer: de casus</div><p class="cs">De velden zoals de opname ze bewaart. Alles is een zelfgekozen voorbeeld; er is geen echte aanbesteding.</p>
+  return `<div class="card"><div class="ch">Invoer: de casus</div><p class="cs">De velden zoals de opname ze bewaart.${S.opname.meetbaar.casus?.voorbeeld === true ? ' Alles is een zelfgekozen voorbeeld; er is geen echte aanbesteding.' : ''}</p>
 ${kv(c.velden.map(([k, v]) => [k, E(v)]))}
 <div class="sh4">Wat het taalmodel over de casus kreeg</div><p class="pf-klein">Het blok OPDRACHT in elke prompt (uit het spoor).</p>${opd}
 <div class="sh4">Aanbestedingsfeiten die code uit de casus invulde</div>
 <ul class="pf-lijst">${c.ingevuld.map((x) => `<li><b>${E(x.waarde)}</b> in ${E(x.titel)} (${E(x.label)}) ${chip(x.herkomst ?? 'herkomst onbekend', 'warn')}<span class="rk">${E(x.afleiding ?? '')}</span></li>`).join('')}</ul></div>`;
+}
+
+function toetsHtml() {
+  const lijst = P.toetsantwoorden(S.meetbaar);
+  if (!lijst.length) return '';
+  const grootheden = (gs) => gs.map((g) => (g.voorstelId ? `<a href="${maakHash(S.casus, 'kaarten')}" data-kaart="${E(g.voorstelId)}">${E(g.naam)}</a>` : E(g.naam))).join(', ');
+  return `<div class="card" id="pf-toets"><div class="ch">Invoer: antwoorden op de classificatietoets (${lijst.length})</div><p class="cs">${lijst.some((x) => x.voorbeeld) ? `${chip('voorbeeldantwoorden, niet van de inkoper', 'warn')} ` : ''}Bij elk antwoord staat wie antwoordde (herkomst). Een vaste regel zet een antwoord om in een waarde; die staat dan als kandidaat bij de grootheid.</p>
+<ul class="pf-toets">${lijst.map((x) => `<li><p><b>${x.vraagId ? `Vraag ${E(x.vraagId)}` : 'Vraag'}${x.onderwerp ? ` · ${E(x.onderwerp)}` : ''}</b></p>${x.vraag ? `<p>${E(x.vraag)}</p>` : ''}
+<p>Antwoord${x.antwoordId != null && x.antwoordId !== x.label ? ` <span class="muted">(${E(x.antwoordId)})</span>` : ''}: <b>${E(x.label ?? x.antwoordId ?? 'geen omschrijving')}</b> ${x.waarde != null ? chip(`waarde: ${x.waarde}`, 'acc') : chip('geen waarde')}</p>
+${x.grootheden.length ? `<p class="pf-klein">Gaat over: ${grootheden(x.grootheden)}</p>` : ''}${x.herkomst ? `<p class="pf-klein">Herkomst: ${E(x.herkomst)}</p>` : ''}</li>`).join('')}</ul></div>`;
 }
 
 function profielHtml() {
@@ -192,7 +230,7 @@ function profielHtml() {
 
 function documentHtml() {
   return P.inkoperDocumenten(S.opname).map((d) => `<div class="card"><div class="ch">Invoer: document van de inkoper</div>
-<p class="cs">${chip('voorbeelddocument, door het team opgesteld', 'warn')} ${E(d.titel)}. De tekst hieronder komt uit de passages in het spoor van de opname (${d.delen.length} delen)${d.volledig === true ? '; de log meldt hetzelfde aantal passages, dus dit is het hele document' : d.volledig === false ? '; let op: de log meldt een ander aantal passages, dus de tekst is mogelijk onvolledig' : ''}.</p>
+<p class="cs">${/voorbeelddocument/i.test(d.titel) ? `${chip('voorbeelddocument, door het team opgesteld', 'warn')} ` : ''}${E(d.titel)}. De tekst hieronder komt uit de passages in het spoor van de opname (${d.delen.length} delen)${d.volledig === true ? '; de log meldt hetzelfde aantal passages, dus dit is het hele document' : d.volledig === false ? '; let op: de log meldt een ander aantal passages, dus de tekst is mogelijk onvolledig' : ''}.</p>
 ${det(`doc:${d.bronId}`, 'Tekst tonen', `<div class="pf-doc">${d.delen.map((p) => `<p class="pf-klein">${E(p.plaats)} (${E(p.id)})</p><pre>${E(p.tekst)}</pre>`).join('')}</div>`)}</div>`).join('');
 }
 
@@ -219,7 +257,7 @@ function selectieHtml() {
 }
 
 function overzichtHtml() {
-  return `<div class="stack">${feitenHtml()}<div class="grid2">${invoerHtml()}<div class="stack">${documentHtml()}</div></div>${profielHtml()}${selectieHtml()}</div>`;
+  return `<div class="stack">${feitenHtml()}<div class="grid2">${invoerHtml()}<div class="stack">${documentHtml()}${toetsHtml()}</div></div>${profielHtml()}${selectieHtml()}</div>`;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -229,7 +267,7 @@ function plekkenHtml() {
   const op = P.openPlekken(S.meetbaar);
   const samen = Object.entries(op.perUitkomst).map(([k, n]) => chip(`${n} ${UITKOMST[k]?.[0] ?? k}`, UITKOMST[k]?.[1] ?? '')).join(' ');
   return `<div class="card"><div class="ch">Alle ${op.totaal} open plekken, per soort</div><p class="cs">De soort komt uit een vaste regel (label en tekst rond de plek, nooit het clausule-id). Alleen meetwaarden gaan naar het taalmodel.</p><div class="pf-chips">${samen}</div>
-${op.groepen.map((g) => `<div class="sh4">${E(g.label)} (${g.plekken.length})</div><div class="tw"><table class="st"><thead><tr><th>Clausule</th><th>Plek</th><th>Wat er gebeurt</th><th>Waarom</th></tr></thead><tbody>${g.plekken.map((x) => `<tr><td data-l="Clausule">${E(x.clausuleTitel)}<span class="rk">${E(x.clausuleId)} #${E(x.plek.nr)}</span></td><td data-l="Plek">${E(x.plek.label || '(geen label)')}</td><td data-l="Uitkomst">${chip(UITKOMST[x.uitkomst.soort]?.[0] ?? x.uitkomst.soort, UITKOMST[x.uitkomst.soort]?.[1] ?? '')}<span class="rk">${E(x.uitkomst.tekst)}${x.uitkomst.voorstelId ? ` · <a href="#proef/kaarten" data-kaart="${E(x.uitkomst.voorstelId)}">naar de kaart</a>` : ''}</span></td><td data-l="Waarom">${E(x.uitkomst.detail ?? '')}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`;
+${op.groepen.map((g) => `<div class="sh4">${E(g.label)} (${g.plekken.length})</div><div class="tw"><table class="st"><thead><tr><th>Clausule</th><th>Plek</th><th>Wat er gebeurt</th><th>Waarom</th></tr></thead><tbody>${g.plekken.map((x) => `<tr><td data-l="Clausule">${E(x.clausuleTitel)}<span class="rk">${E(x.clausuleId)} #${E(x.plek.nr)}</span></td><td data-l="Plek">${E(x.plek.label || '(geen label)')}</td><td data-l="Uitkomst">${chip(UITKOMST[x.uitkomst.soort]?.[0] ?? x.uitkomst.soort, UITKOMST[x.uitkomst.soort]?.[1] ?? '')}<span class="rk">${E(x.uitkomst.tekst)}${x.uitkomst.voorstelId ? ` · <a href="${maakHash(S.casus, 'kaarten')}" data-kaart="${E(x.uitkomst.voorstelId)}">naar de kaart</a>` : ''}</span></td><td data-l="Waarom">${E(x.uitkomst.detail ?? '')}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -252,7 +290,9 @@ ${b.status !== 'open' ? `<button type="button" class="btn" data-act="terug" data
 
 function controleHtml(c) {
   const r = (x, ja, nee) => (x === true ? `<li class="ja">${E(ja)}</li>` : x === false ? `<li class="nee">${E(nee)}</li>` : `<li class="nvt">${E(ja)}: niet gecontroleerd (geen citaat)</li>`);
-  return `<ul class="pf-ctl">${r(c.citaatInBron, 'Citaat staat letterlijk in de bron', 'Citaat staat niet letterlijk in de bron')}${r(c.waardeInCitaat, 'Waarde staat in het citaat', 'Waarde staat niet in het citaat')}</ul>`;
+  // Bij een toetsantwoord staat de waarde niet letterlijk in het citaat: ze volgt uit een vaste tabel.
+  const waarde = c.waardeUitTabel === undefined ? r(c.waardeInCitaat, 'Waarde staat in het citaat', 'Waarde staat niet in het citaat') : r(c.waardeUitTabel, 'Waarde volgt uit de vaste tabel bij dit antwoord', 'Waarde volgt niet uit de vaste tabel');
+  return `<ul class="pf-ctl">${r(c.citaatInBron, 'Citaat staat letterlijk in de bron', 'Citaat staat niet letterlijk in de bron')}${waarde}</ul>`;
 }
 
 function alternatievenHtml(g) {
@@ -284,26 +324,28 @@ function metisAanroepenHtml(g) {
 const isDataAct25 = (bron) => bron?.bronId === 'data-act' && /art\.\s*25\b/.test(bron.plaats ?? '');
 
 function dataActNoot(g) {
-  if (!isDataAct25(g.bron)) return '';
+  if (g.grootheid !== 'overgangsperiode-sanctie' || !isDataAct25(g.bron)) return '';
   return `<p class="note"><b>Let op bij deze kaart.</b> ${E(g.zekerheid)}% zegt dat de bron een wettekst is, niet dat de waarde bij deze clausule past. ${E(g.bron.plaats)} van de Data Act gaat over overstappen wanneer dat technisch niet haalbaar is, niet over sancties.${g.metisKans ? ` Metis geeft een kans van ${E(g.metisKans.tekst)} dat de waarde past${g.metisKans.kansen.length === 1 ? '; er is hier maar één kandidaat, dus die kans ligt niet op dezelfde schaal als bij kaarten met alternatieven' : ''}.` : ''} Of "${E(g.waarde)}" hier past, beoordeelt de ambtenaar.</p>`;
 }
 
 function kaartHtml(g) {
   const b = g.beoordeling?.status ?? 'open';
   const kop = `<span class="pf-kn">${E(g.naam)}</span><span class="pf-kw">${g.waarde ? E(g.waarde) : '<i>geen waarde</i>'}</span>${chip(g.statusLabel, g.status === 'voorgesteld' ? 'ok' : g.waarde ? 'warn' : 'bad')}${chip(`${g.zekerheid}%`, '')}${g.metisKans ? chip(`Metis ${g.metisKans.tekst}`) : ''}${g.vlaggen.length ? vlagChip() : ''}${chip(P.OORDEEL_LABEL[b], OORDEEL_CHIP[b])}`;
+  const toets = P.toetsVraag(g.bron);
+  const wie = g.voorsteller;
   const bron = g.bron ? kv([
-    ['Bron', `${E(g.bron.titel ?? g.bron.bronId)}${g.bron.url ? ` <a href="${E(g.bron.url)}" target="_blank" rel="noopener">openen ↗</a>` : ''}`],
-    ['Plaats', E(g.bron.plaats ?? 'onbekend')],
+    ['Bron', `${E(toets ? P.bronNaam(g.bron) : g.bron.titel ?? g.bron.bronId)}${g.bron.url ? ` <a href="${E(g.bron.url)}" target="_blank" rel="noopener">openen ↗</a>` : ''}`],
+    ...(toets && !g.bron.plaats ? [] : [['Plaats', E(g.bron.plaats ?? 'onbekend')]]),
     ['Soort', `${chip(g.bronSoort ?? 'onbekend', g.bronSoort === 'precedent' ? 'warn' : '')}${g.label && g.label !== g.bronSoort ? ` ${chip(g.label, 'warn')}` : ''}`],
   ]) : '';
-  const passages = det(`pas:${g.id}`, `Passages die het model kreeg (${g.passages.length}, BM25)`, `<ul class="pf-lijst">${g.passages.map((p) => `<li>${E(p.titel ?? p.bronId)}, ${E(p.plaats ?? '')} <span class="muted">${E(p.id)}</span>${p.id === g.bron?.passageId ? ` ${chip('geciteerd', 'acc')}` : ''}</li>`).join('')}</ul><p class="pf-klein">Toegestane bronnen volgens ${wieChip('regel')} ${E(g.regel ?? '')} (regel van ons, geen bron): ${E(g.toegestaan.join(', '))}.</p>`);
+  const passages = det(`pas:${g.id}`, `Passages die het model kreeg (${g.passages.length}, BM25)`, `<ul class="pf-lijst">${g.passages.map((p) => `<li>${E(P.bronNaam(p))} <span class="muted">${E(p.id)}</span>${p.id === g.bron?.passageId ? ` ${chip('geciteerd', 'acc')}` : ''}</li>`).join('')}</ul><p class="pf-klein">Toegestane bronnen volgens ${wieChip('regel')} ${E(g.regel ?? '')} (regel van ons, geen bron): ${E(g.toegestaan.join(', '))}.</p>`);
   const spoor = g.aanroep ? `${det(`pr:${g.id}`, 'Prompt (gebruikersbericht) tonen', `<pre class="pf-pre">${E(g.aanroep.gebruiker)}</pre>`)}${det(`an:${g.id}`, 'Ruw antwoord van het model tonen', `<pre class="pf-pre">${E(g.aanroep.antwoord)}</pre>${g.aanroep.afgekapt ? '<p class="pf-fout">Het antwoord is afgekapt.</p>' : ''}${g.aanroep.fout ? `<p class="pf-fout">Fout: ${E(g.aanroep.fout)}</p>` : ''}`)}` : '<p class="pf-klein">Geen aanroep in het spoor.</p>';
   const body = `<div class="pf-kb">
 <div class="pf-k2"><div>
 ${g.waarde ? `<div class="sh4">Waarde</div><p class="pf-groot">${E(g.waarde)} <span class="muted">(eenheid van de grootheid: ${E(g.eenheid)})</span></p>` : `<div class="sh4">Geen waarde</div><p>Het model vond in de passages geen waarde. Reden van het model:</p>`}
 ${g.citaat ? `<div class="sh4">Citaat</div><blockquote class="quote">${mark(g.citaatDelen)}<cite>${E(P.bronNaam(g.bron))}</cite></blockquote>` : ''}
 ${g.afgewezenDoorCode ? `<p class="pf-fout">Door code afgewezen: ${E(g.afgewezenDoorCode.reden)} (voorgestelde waarde "${E(g.afgewezenDoorCode.waarde)}").</p>` : ''}
-<div class="sh4">${g.waarde ? 'Toelichting van het model' : ''}</div><p>${wieChip('taalmodel')} ${E(g.toelichting ?? '')}</p>
+<div class="sh4">${g.waarde ? (wie === 'taalmodel' ? 'Toelichting van het model' : 'Toelichting') : ''}</div><p>${wieChip(wie)} ${E(g.toelichting ?? '')}</p>
 </div><div>
 ${bron}
 <div class="sh4">Controles</div>${wieChip('code')}${controleHtml(g.controles)}
@@ -382,7 +424,7 @@ ${c.spoor ? det(`mc:${c.id}`, 'Metis-aanroep: tekst, vragen en antwoorden', meti
 ${x.reden ? `<p class="pf-fout">Metis niet gedraaid: ${E(x.reden)}</p>` : ''}
 <div class="pf-chips" id="pf-pervlag">${x.perVlag.map((v) => chip(`${v.aantal} ${v.label}`, v.aantal ? 'warn' : '')).join('')}<span class="pf-klein">${x.gevlagd} van de ${x.totaal} clausules gevlagd; een clausule kan meer dan één vlag hebben.</span></div>
 ${det('cm:regels', 'Wanneer komt er een vlag?', `<ul class="pf-lijst">${x.perVlag.map((v) => `<li><b>${E(v.label)}</b>: ${E(v.regel)}</li>`).join('')}</ul>`)}
-${am.beschikbaar ? `<p class="pf-klein">Ook de afgevallen clausules: ${am.mogelijkGemist} mogelijk gemist volgens Metis. Zie <a href="#proef/overzicht">Overzicht, Selectie</a>.</p>` : ''}
+${am.beschikbaar ? `<p class="pf-klein">Ook de afgevallen clausules: ${am.mogelijkGemist} mogelijk gemist volgens Metis. Zie <a href="${maakHash(S.casus, 'overzicht')}">Overzicht, Selectie</a>.</p>` : ''}
 <div class="pf-chips" id="pf-clausulefilter"><span class="seg-c" role="group" aria-label="Filter clausules">${filterKnop('clf', 'alle', `Alle (${x.totaal})`, S.clausuleFilter)}${filterKnop('clf', 'gevlagd', `Alleen gevlagd (${x.gevlagd})`, S.clausuleFilter)}</span></div>
 <ol class="pf-pve">${lijst.map(kaart).join('')}</ol></div>`;
 }
@@ -466,7 +508,7 @@ function trechterHtml() {
 
 function eerlijkHtml() {
   const o = P.ontbreekt(S.opname, S.meetbaar);
-  const da = S.meetbaar.voorstellen.find((v) => isDataAct25(v.bron) && v.waarde);
+  const da = S.meetbaar.voorstellen.find((v) => v.grootheid === 'overgangsperiode-sanctie' && isDataAct25(v.bron) && v.waarde);
   const voorbeeld = da ? `<p>Voorbeeld uit deze opname: "<b>${E(da.waarde)}</b>" uit de Data Act (${E(da.bron.plaats)}) krijgt <b>${E(da.zekerheid)}%</b>, omdat de bron een wettekst is.${da.metis ? ` Metis geeft een kans van <b>${E(P.kansTekst(da.metis.kans))}</b> dat de waarde hier past${da.metis.kansen.length === 1 ? ' (één kandidaat, dus niet te vergelijken met kansen uit een lijst met alternatieven)' : ''}.` : ''} Die bepaling gaat over overstappen wanneer dat technisch niet haalbaar is, niet over sancties. De waarde komt toch in de clausule over sancties of blokkades (${E(da.gebruiktIn.map((g) => g.clausuleId).join(', '))}). Dit is precies wat de ambtenaar moet beoordelen.</p><blockquote class="quote">${mark(P.markeer(da.citaat, da.waarde))}<cite>${E(P.bronNaam(da.bron))}</cite></blockquote>` : '';
   const lijst = (items, f) => (items.length ? `<ul class="pf-lijst">${items.map(f).join('')}</ul>` : '<p class="muted">Geen.</p>');
   const me = o.metis;
@@ -491,18 +533,103 @@ ${clausuleKaart}
 }
 
 // ---------------------------------------------------------------------------------------------
+// Wat verschilt en waarom (alleen als er twee opnames zijn)
+
+const jaNee = (x) => (x === true ? 'ja' : x === false ? 'nee' : null);
+const VERSCHIL_CHIP = { gelijk: ['zelfde waarde', 'ok'], anders: ['andere waarde', 'warn'], 'zonder-waarde': ['waarde ontbreekt', ''] };
+
+/** De twee vergeleken casussen, altijd in de volgorde van het register. */
+const paar = () => geladen().slice(0, 2);
+
+function profielVergelijkHtml(v, ca, cb) {
+  const rijen = [
+    ['Niveau (aanname of keuze per casus)', (p) => (p.niveau == null ? null : `SEAL-${p.niveau}`)],
+    ['Tendersoort', (p) => p.tendersoort],
+    ['Scope (korte omschrijving)', (p, c) => c.scope],
+    ['Organisatie', (p) => p.organisatie],
+    ['Opdracht', (p) => p.omschrijving],
+    ['Leveringsmodel', (p) => p.leveringsmodel],
+    ['Bestuurslaag', (p) => p.bestuurslaag],
+    ['Kritikaliteit', (p) => p.kritikaliteit],
+    ['Persoonsgegevens', (p) => jaNee(p.persoonsgegevens)],
+    ['Gekozen clausules', (p) => `${p.gekozen} van ${p.bibliotheek}`],
+    ['Open plekken', (p) => p.openPlekken],
+  ];
+  const tr = rijen.map(([naam, f]) => {
+    const [x, y] = [f(v.a, ca) ?? 'niet in de opname', f(v.b, cb) ?? 'niet in de opname'];
+    return `<tr${x === y ? '' : ' class="pf-anders"'}><td data-l="Kenmerk"><div>${E(naam)}</div></td><td data-l="${E(ca.titel)}"><div>${E(x)}</div></td><td data-l="${E(cb.titel)}"><div>${E(y)}</div></td></tr>`;
+  }).join('');
+  return `<div class="tw"><table class="st pf-vgl"><thead><tr><th scope="col">Kenmerk</th><th scope="col">${E(ca.titel)}</th><th scope="col">${E(cb.titel)}</th></tr></thead><tbody>${tr}</tbody></table></div>
+<p class="pf-klein">Gemarkeerde regels verschillen. De korte scope-omschrijving staat in het register van deze pagina; de rest komt uit de opnames.</p>`;
+}
+
+function alleenHtml(kant, hier, daar, key) {
+  const groepen = kant.groepen.map((g) => det(`${key}:${g.regel}`, `${E(g.regel ?? 'Geen regel bekend')} · ${E(g.uitleg)}: ${g.clausules.length}`, `<ul class="pf-lijst">${g.clausules.map((c) => `<li><b>${E(c.titel)}</b> <span class="muted">${E(c.id)}</span><span class="rk">${E(daar.titel)}: ${c.regel ? `${E(c.regel)}. ` : ''}${E(c.reden)}</span></li>`).join('')}</ul>`)).join('');
+  return `<div><div class="sh4">Wel in ${E(hier.titel)}, niet in ${E(daar.titel)} (${kant.aantal})</div>${groepen || '<p class="muted">Geen.</p>'}</div>`;
+}
+
+function kandidaatCel(k, c) {
+  if (!k) return '<span class="muted">komt in deze casus niet voor</span>';
+  if (!k.waarde) return `<span class="muted">geen waarde: ${E(P.STATUS_VOORSTEL[k.status] ?? k.status)}</span>`;
+  return `<a href="${maakHash(c.id, 'kaarten')}" data-casus="${E(c.id)}" data-kaart="${E(k.voorstelId)}"><b>${E(k.waarde)}</b></a><span class="rk">${E(k.bron ?? 'onbekende bron')}</span><span class="rk">${E(k.bronSoort ?? 'soort onbekend')} · zekerheid ${E(k.zekerheid ?? 0)}% volgens regel</span>`;
+}
+
+function verschilHtml() {
+  const [ca, cb] = paar();
+  const v = P.vergelijk(ca.opname, cb.opname);
+  const tel = (s) => v.grootheden.filter((g) => g.verschil === s).length;
+  const uitslag = (g) => {
+    if (VERSCHIL_CHIP[g.verschil]) return chip(...VERSCHIL_CHIP[g.verschil]);
+    const c = g.verschil === 'alleen-a' ? ca : cb;
+    return `${chip(`alleen ${c.titel}`, 'acc')}${g.waarom.map((w) => `<span class="rk">${w.regel ? `${E(w.regel)}: ` : ''}${E(w.titel)}. ${E(w.reden)}</span>`).join('')}`;
+  };
+  const rijen = v.grootheden.map((g) => `<tr><td data-l="Grootheid"><div><b>${E(g.naam)}</b></div></td><td data-l="${E(ca.titel)}"><div>${kandidaatCel(g.a, ca)}</div></td><td data-l="${E(cb.titel)}"><div>${kandidaatCel(g.b, cb)}</div></td><td data-l="Verschil"><div>${uitslag(g)}</div></td></tr>`).join('');
+  return `<div class="stack"><div class="card"><div class="ch">Wat verschilt en waarom</div>
+<p class="cs">${E(ca.titel)} naast ${E(cb.titel)}, berekend uit de twee opnames (zonder uw beoordelingen).</p>
+${v.a.bibliotheek === v.b.bibliotheek ? '' : `<p class="pf-waarschuwing">⚠ Let op: de twee opnames gebruiken een verschillende bibliotheek (${v.a.bibliotheek} en ${v.b.bibliotheek} clausules).</p>`}
+${profielVergelijkHtml(v, ca, cb)}</div>
+<div class="card" id="pf-vgl-clausules"><div class="trb"><h3>Verschil in clausules</h3><span><button type="button" class="btn" data-act="alles" data-pre="v:" data-aan="1">Alles uitklappen</button> <button type="button" class="btn" data-act="alles" data-pre="v:" data-aan="0">Alles inklappen</button></span></div>
+<p class="cs">${v.gedeeld} clausules zijn in beide casussen gekozen. Hieronder de rest, gegroepeerd op de ${wieChip('regel')} waarop de clausule in de andere casus afviel, met de reden.</p>
+<div class="grid2">${alleenHtml(v.alleenA, ca, cb, 'v:a')}${alleenHtml(v.alleenB, cb, ca, 'v:b')}</div></div>
+<div class="card"><div class="ch">Verschil in meetwaarden</div>
+<p class="cs">Per grootheid de waarde, de bron en de zekerheid: ${tel('anders')} met een andere waarde, ${tel('gelijk')} gelijk, ${tel('zonder-waarde')} waar minstens één casus nog geen waarde heeft, ${tel('alleen-a')} alleen in ${E(ca.titel)}, ${tel('alleen-b')} alleen in ${E(cb.titel)}.</p>
+<div class="tw"><table class="st pf-vgl"><thead><tr><th scope="col">Grootheid</th><th scope="col">${E(ca.titel)}</th><th scope="col">${E(cb.titel)}</th><th scope="col">Verschil</th></tr></thead><tbody>${rijen}</tbody></table></div></div></div>`;
+}
+
+// ---------------------------------------------------------------------------------------------
 // Tekenen
 
-const PANEEL = { overzicht: overzichtHtml, plekken: plekkenHtml, kaarten: kaartenHtml, clausules: clausulesHtml, pve: pveHtml, boom: boomHtml, trechter: trechterHtml, eerlijk: eerlijkHtml };
+const PANEEL = { overzicht: overzichtHtml, verschil: verschilHtml, plekken: plekkenHtml, kaarten: kaartenHtml, clausules: clausulesHtml, pve: pveHtml, boom: boomHtml, trechter: trechterHtml, eerlijk: eerlijkHtml };
+
+function keuzeHtml() {
+  const STATUS = { ontbreekt: ['nog geen opname', 'warn'], fout: ['opname onleesbaar', 'bad'] };
+  const knop = (c) => `<button type="button" class="pf-casusknop" data-casus="${E(c.id)}" aria-pressed="${c.id === S.casus}"><b>${E(c.titel)}</b><span>${E(c.scope)}</span>${STATUS[c.status] ? chip(...STATUS[c.status]) : ''}</button>`;
+  const verschil = geladen().length > 1 && S.opname && S.tab !== 'verschil' ? '<button type="button" class="btn" data-tab="verschil">Wat verschilt en waarom →</button>' : '';
+  return `<div class="pf-casussen" role="group" aria-label="Kies een casus">${S.casussen.map(knop).join('')}</div>${verschil}`;
+}
+
+/** De kop van de gekozen casus: wat er is afgespeeld, of waarom er niets te zien is. */
+function casusHtml() {
+  const c = huidigeCasus();
+  if (c.status === 'ontbreekt') return `<div class="card"><div class="ch">Nog geen opname voor deze casus</div><p class="cs">${E(c.titel)} (${E(c.scope)}) is nog niet met de meetbaar-stroom gedraaid. Zodra de opname er staat, verschijnt ze hier.</p></div>`;
+  if (c.status === 'fout') return `<div class="card"><div class="ch">De opname kon niet worden geladen</div><p class="cs">${E(c.titel)}: ${E(c.reden)}</p></div>`;
+  const f = P.feiten(S.opname);
+  return `<p class="pf-intro">Een afgespeelde opname van de meetbaar-stroom op de casus "${E(f.casus)}" (${E(f.organisatie ?? 'organisatie onbekend')}${f.voorbeeld ? ', een voorbeeld met zelfgekozen waarden' : ''}). Octavians vaste regels kozen de clausules; ons systeem vulde elke open meetwaarde met een waarde uit een letterlijk citaat, liet code dat controleren en gaf een zekerheid volgens regel.${f.metis ? ` Metis, een beslismodel van GreenPT, gaf per waarde een kans dat die bij de open plek past${S.meetbaar.metisClausules ? ' en per gekozen clausule vier kansen' : ''}${S.meetbaar.metisAfvallers ? ', en keek nog eens naar de afgevallen clausules' : ''}; dat is alleen een signaal.` : ''} U beslist als ambtenaar.</p>
+<div class="note pf-geen-ai"><b>Er worden hier geen nieuwe AI-aanroepen gedaan.</b> Alles komt uit de opname van één ${f.mock ? 'mock-run' : 'echte run'} (${E(f.model ?? 'model onbekend')}, ${getal(f.aanroepen)} aanroepen)${f.metisRondes.length ? `, met daarnaast Metis, per ronde apart geteld: ${f.metisRondes.map((r) => `${getal(r.aanroepen)} aanroepen ${r.label} (ongeveer ${getal(r.invoerTokens)} tokens en ${getal(r.energieWh, 2)} Wh)`).join('; ')}; uw browser leest alleen de opgeslagen kansen` : ''}. Beoordelen, het niveau aanpassen en het PvE draaien in uw browser, met dezelfde code als de server (<code>kern/meetbaar.js</code>).</div>`;
+}
 
 function teken(anker) {
   const root = S.root;
   const oud = anker ? root.querySelector(anker) : null;
   const top = oud ? oud.getBoundingClientRect().top : null;
-  root.querySelector('#pf-status').outerHTML = statusBalk();
-  root.querySelector('#pf-tabs').innerHTML = tabsHtml();
-  root.querySelector('#pf-paneel').innerHTML = PANEEL[S.tab]();
-  root.querySelector('#pf-paneel').setAttribute('aria-labelledby', `pf-t-${S.tab}`);
+  root.querySelector('#pf-keuze').innerHTML = keuzeHtml();
+  root.querySelector('#pf-casus').innerHTML = casusHtml();
+  root.querySelector('#pf-status').outerHTML = S.opname ? statusBalk() : '<div id="pf-status" hidden></div>';
+  root.querySelector('#pf-tabs').innerHTML = S.opname ? tabsHtml() : '';
+  const paneel = root.querySelector('#pf-paneel');
+  paneel.innerHTML = S.opname ? PANEEL[S.tab]() : '';
+  paneel.hidden = !S.opname;
+  if (S.opname) paneel.setAttribute('aria-labelledby', `pf-t-${S.tab}`);
   if (top != null) {
     const nieuw = root.querySelector(anker);
     if (nieuw) {
@@ -512,18 +639,21 @@ function teken(anker) {
   }
 }
 
-function kies(tab) {
-  if (!tabsZichtbaar().some(([k]) => k === tab)) tab = 'overzicht';
-  S.tab = tab;
+/** Een tab die deze casus niet heeft, wordt het overzicht. */
+const geldigeTab = (tab) => (S.opname && !tabsZichtbaar().some(([k]) => k === tab) ? 'overzicht' : tab);
+
+/** Toon een casus en tabblad. */
+function kies(tab, casus = S.casus, anker) {
+  if (casus !== S.casus) wisselCasus(casus);
+  S.tab = geldigeTab(tab);
   S.form = null;
-  teken();
+  teken(anker);
 }
 
-function tabUitHash() {
-  const [v, sub] = location.hash.replace(/^#/, '').split('/');
-  if (v !== 'proef') return null;
-  return PANEEL[sub] ? sub : 'overzicht';
-}
+const gevraagd = () => leesHash(location.hash, S.casussen.map((c) => c.id), TABS.map(([k]) => k));
+
+/** Zet casus en tab in de hash, zodat de link ze bewaart. */
+const schrijfHash = () => history.replaceState(null, '', maakHash(S.casus, S.tab));
 
 function koppel() {
   const root = S.root;
@@ -540,19 +670,29 @@ function koppel() {
     }
   });
   root.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-tab],[data-act],[data-kaart]');
+    const t = e.target.closest('[data-tab],[data-act],[data-kaart],[data-casus]');
     if (!t) return;
     if (t.dataset.tab) {
-      history.replaceState(null, '', `#proef/${t.dataset.tab}`);
+      const bovenDeTabs = t.closest('#pf-keuze'); // vóór het tekenen: daarna bestaat de knop niet meer
       kies(t.dataset.tab);
+      schrijfHash();
+      // De knop "Wat verschilt en waarom" verdwijnt bij het klikken: breng de gekozen tab in beeld.
+      if (bovenDeTabs) root.querySelector('#pf-tabs').scrollIntoView({ block: 'start' });
       return;
     }
     if (t.dataset.kaart) {
       e.preventDefault();
+      if (t.dataset.casus && t.dataset.casus !== S.casus) wisselCasus(t.dataset.casus);
       S.open.add(`k:${t.dataset.kaart}`);
-      history.replaceState(null, '', '#proef/kaarten');
       kies('kaarten');
+      schrijfHash();
       root.querySelector(`#kaart-${t.dataset.kaart.replace(/[^a-z0-9-]/gi, '-')}`)?.scrollIntoView({ block: 'start' });
+      return;
+    }
+    if (t.dataset.casus) {
+      kies(S.tab, t.dataset.casus, '#pf-keuze');
+      schrijfHash();
+      root.querySelector(`.pf-casusknop[data-casus="${S.casus}"]`)?.focus({ preventScroll: true });
       return;
     }
     const id = t.dataset.id;
@@ -661,33 +801,39 @@ function koppel() {
     }
   });
   window.addEventListener('hashchange', () => {
-    const t = tabUitHash();
-    if (t && t !== S.tab) kies(t);
+    const h = gevraagd();
+    if (!h) return;
+    const { casus, tab } = kiesCasus(h, S);
+    if (casus !== S.casus || tab !== S.tab) kies(tab, casus);
+    schrijfHash();
   });
 }
 
 /**
- * Start de weergave in `root`. `zetSwimlane(cijfers)` krijgt de aantallen uit de opname voor het diagram.
- * @returns {Promise<object>} de cijfers
+ * Start de weergave in `root`. `zetSwimlane(cijfers)` krijgt de aantallen van de hoofdcasus voor het diagram,
+ * welke casus de pagina ook toont. Een ontbrekende of onleesbare opname laat de andere casussen gewoon werken.
+ * @returns {Promise<object|null>} de cijfers
  */
 export async function start({ root, zetSwimlane } = {}) {
   S.root = root;
-  const antwoord = await fetch(OPNAME_URL);
-  if (!antwoord.ok) throw new Error(`De opname kon niet worden geladen (${antwoord.status}).`);
-  S.opname = P.controleerOpname(await antwoord.json());
   P.controleerKern(kern);
-  laadStaat();
-  speelAf();
-  S.tab = tabUitHash() ?? 'overzicht';
-  const f = P.feiten(S.opname);
-  root.innerHTML = `<div class="vh"><h2>Proef: zaaksysteem</h2><p>Een afgespeelde opname van de meetbaar-stroom op de demo-casus "${E(f.casus)}" (${E(f.organisatie)}, een voorbeeld met zelfgekozen waarden). Octavians vaste regels kozen de clausules; ons systeem vulde elke open meetwaarde met een waarde uit een letterlijk citaat, liet code dat controleren en gaf een zekerheid volgens regel.${f.metis ? ` Metis, een beslismodel van GreenPT, gaf per waarde een kans dat die bij de open plek past${S.meetbaar.metisClausules ? ' en per gekozen clausule vier kansen' : ''}${S.meetbaar.metisAfvallers ? ', en keek nog eens naar de afgevallen clausules' : ''}; dat is alleen een signaal.` : ''} U beslist als ambtenaar.</p></div>
-<div class="note pf-geen-ai"><b>Er worden hier geen nieuwe AI-aanroepen gedaan.</b> Alles komt uit de opname van één echte run (${E(f.model)}, ${getal(f.aanroepen)} aanroepen)${f.metisRondes.length ? `, met daarnaast Metis, per ronde apart geteld: ${f.metisRondes.map((r) => `${getal(r.aanroepen)} aanroepen ${r.label} (ongeveer ${getal(r.invoerTokens)} tokens en ${getal(r.energieWh, 2)} Wh)`).join('; ')}; uw browser leest alleen de opgeslagen kansen` : ''}. Beoordelen, het niveau aanpassen en het PvE draaien in uw browser, met dezelfde code als de server (<code>kern/meetbaar.js</code>).</div>
+  S.casussen = await laadOpnames(CASUSSEN, (url) => fetch(url), P.controleerOpname);
+  const h = gevraagd();
+  const { casus, tab } = kiesCasus(h);
+  wisselCasus(casus);
+  S.tab = geldigeTab(tab);
+  root.innerHTML = `<div class="vh"><h2>Proef: casussen</h2><p>Kies een casus. Elke casus is een eigen opname van de meetbaar-stroom.</p></div>
+<div id="pf-keuze"></div>
+<div id="pf-casus"></div>
 <div id="pf-status"></div>
 <div id="pf-tabs"></div>
 <div id="pf-paneel" role="tabpanel"></div>`;
   koppel();
   teken();
-  const cijfers = P.swimlaneCijfers(S.opname);
+  if (h) schrijfHash();
+  const hoofd = S.casussen.find((c) => c.id === HOOFDCASUS);
+  if (hoofd?.status !== 'ok') return null;
+  const cijfers = P.swimlaneCijfers(hoofd.opname);
   if (typeof zetSwimlane === 'function') zetSwimlane(cijfers);
   return cijfers;
 }
