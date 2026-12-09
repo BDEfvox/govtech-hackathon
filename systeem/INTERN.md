@@ -101,7 +101,10 @@ export function haalJson(tekst)                     // JSON robuust uit modeluit
 //                        één ronde per grootheid; met alternatieven ook omgekeerd; maximaal 4 tegelijk
 //                        verandert geen waarde, kandidaatvolgorde, zekerheid of selectie; fouten krijgen een reden
 //                        ook geëxporteerd uit meetbaar.js; API en proefscript roepen dit na maakMeetbaar aan
-// src/meetbaar-invoer.js  valideerAanvraag / valideerOordeel / valideerProfiel (strenge controle voor de API), LIMIETEN
+//                        voegClausuleMetisToe(meetbaar, { provider, nu?, max?, spoor?, opnieuw? }) → { meetbaar, spoor, voortgang }
+//                        puur: vier kansen en vlaggen per clausule, in stukken van `max`; eigen velden, tellers en logstappen
+//                        API: eigen eindpunt …/metis-clausules (hoogstens 40 per verzoek); proefscript: alles in één keer
+// src/meetbaar-invoer.js  valideerAanvraag / valideerOordeel / valideerProfiel / valideerMetisClausules (strenge controle voor de API), LIMIETEN
 // src/meetbaar-pve.js     maakMeetbaarPve(meetbaar); meetbaarPve(meetbaar, 'json'|'md'|'csv')
 // src/meetregels.js       SOORT_REGELS, MEETREGELS, BEWIJSREGELS, VAGE_TERMEN (regels van ons, alleen data + kleine hulp)
 // src/getallen.js         normaliseerWaarde / waardeInTekst / hoeveelheden (Nederlandse getallen en eenheden)
@@ -114,12 +117,13 @@ export function haalJson(tekst)                     // JSON robuust uit modeluit
 
 | Opdracht (vanuit `systeem/`) | Wat |
 |---|---|
-| `node scripts/meetbaar-proef.mjs --casus zaaksysteem-saas [--mock] [--uit <pad>]` | Draait chat, daarna Metis en schrijft Meetbaar plus spoor weg. Standaard `ui/proef/meetbaar-<casus>.json`, met `--mock` eindigt de naam op `-mock.json`. |
-| Dezelfde opdracht met `--alleen-metis` | Leest de bestaande opname op het uitvoerpad en schrijft die terug met de Metis-ronde. Geen nieuwe chataanroepen. Voegt `metisToegevoegd` en `spoor.metis` toe. Zonder bestaande opname volgt een fout. |
+| `node scripts/meetbaar-proef.mjs --casus zaaksysteem-saas [--mock] [--uit <pad>]` | Draait chat, daarna Metis (per waarde en per clausule) en schrijft Meetbaar plus spoor weg. Standaard `ui/proef/meetbaar-<casus>.json`, met `--mock` eindigt de naam op `-mock.json`. |
+| Dezelfde opdracht met `--alleen-metis` | Leest de bestaande opname op het uitvoerpad en schrijft die terug met beide Metis-rondes. Geen nieuwe chataanroepen. Voegt `metisToegevoegd`, `spoor.metis` en `spoor.metisClausules` toe. Zonder bestaande opname volgt een fout. |
 
 `--mock` werkt zonder netwerk. Zonder die vlag gebruikt het script GreenPT met de sleutel uit `systeem/.env`.
 `spoor.metis` bevat per ronde `voorstelId`, `volgorde`, `state`, `vragen`, `antwoorden` en bij een fout `fout`.
-Opnieuw draaien met `--alleen-metis` vervangt de vorige Metis-ronde: oude kansen, signalen en Metis-stappen in de log
+`spoor.metisClausules` bevat per clausule `clausuleId`, `state`, `vragen`, `antwoorden` en bij een fout `fout`.
+Opnieuw draaien met `--alleen-metis` vervangt de vorige Metis-rondes: oude kansen, signalen en Metis-stappen in de log
 gaan eerst weg. De rest van de log en alle chatuitkomsten blijven gelijk.
 
 ## Kern van `src/`: oude stroom (wordt uitgefaseerd; de site roept die nu nog aan)

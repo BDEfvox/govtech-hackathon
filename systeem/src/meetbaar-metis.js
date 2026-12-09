@@ -12,6 +12,9 @@
 //
 // Naar Metis gaan alleen de grootheid, de zinnen rond de open plek en de kandidaten (waarde, citaat, titel van de bron).
 // Nooit SVB- of ATLAS-velden.
+//
+// Een tweede, losse ronde (voegClausuleMetisToe, onderaan) stelt per gekozen clausule vier ja/nee-vragen: toetsbaar,
+// maas, uitsluiting en relevant. Ook die geeft alleen kansen en vlaggen. De twee rondes raken elkaars velden niet.
 // Portable core: geen node:-imports.
 
 export const METIS_VERSIE = 'metis-meetbaar-2026-12-09.1';
@@ -46,6 +49,10 @@ const tijdstip = (nu) => {
   return t instanceof Date ? t.toISOString() : new Date(t).toISOString();
 };
 const ms = (nu) => new Date(tijdstip(nu)).getTime();
+
+/** Kan deze provider Metis-vragen beantwoorden? En zo niet: waarom niet. */
+export const kanBeslissen = (provider) => !!provider && provider.beschikbaar !== false && typeof provider.beslis === 'function';
+export const redenGeenMetis = (provider) => provider?.reden ?? (provider ? 'Deze provider kan geen Metis-vragen stellen.' : 'Er is geen AI-provider.');
 
 /** De zinnen rond de open plekken van een voorstel, met [OPEN PLEK] op de plaats van de waarde. */
 export function plekZinnen(meetbaar, v, max = MAX_ZINNEN) {
@@ -136,7 +143,7 @@ export async function voegMetisToe(meetbaar, { provider, nu = () => new Date(), 
   const kopie = structuredClone(meetbaar);
   const voorstellen = kopie.voorstellen ?? [];
   // Een nieuwe ronde vervangt een eerdere: oude kansen, signalen en Metis-stappen gaan eerst weg, zodat een
-  // mislukte aanroep nooit een oude kans laat staan naast "niet-gedraaid".
+  // mislukte aanroep nooit een oude kans laat staan naast "niet-gedraaid". De ronde per clausule blijft staan.
   for (const v of voorstellen) {
     delete v.metis;
     delete v.signalen;
@@ -144,14 +151,14 @@ export async function voegMetisToe(meetbaar, { provider, nu = () => new Date(), 
   }
   delete kopie.metis;
   delete kopie.beoordelingsvolgorde;
-  if (Array.isArray(kopie.log)) kopie.log = kopie.log.filter((s) => s.wie !== 'metis' && s.actie !== 'volgorde-beoordelen');
+  if (Array.isArray(kopie.log)) kopie.log = kopie.log.filter((s) => !(s.wie === 'metis' && s.actie === 'kans') && s.actie !== 'volgorde-beoordelen');
   const sporen = spoor ? [] : null;
-  const kan = !!provider && provider.beschikbaar !== false && typeof provider.beslis === 'function';
+  const kan = kanBeslissen(provider);
   const metis = {
     versie: METIS_VERSIE,
     model: provider?.signaalModel ?? null,
     beschikbaar: kan,
-    ...(kan ? {} : { reden: provider?.reden ?? (provider ? 'Deze provider kan geen Metis-vragen stellen.' : 'Er is geen AI-provider.') }),
+    ...(kan ? {} : { reden: redenGeenMetis(provider) }),
     regel: METIS_REGEL,
     criteria: METIS_CRITERIA,
     drempels: { past: METIS_DREMPEL, margeAlternatief: MARGE_ALTERNATIEF, spreiding: DREMPEL_SPREIDING },
@@ -249,4 +256,209 @@ export async function voegMetisToe(meetbaar, { provider, nu = () => new Date(), 
   let nr = log.reduce((m, x) => Math.max(m, Number(x.nr) || 0), 0);
   for (const s of stappen) log.push({ nr: ++nr, ...s });
   return { meetbaar: kopie, spoor: sporen };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Tweede ronde: per gekozen clausule vier ja/nee-vragen. Eén aanroep per clausule.
+
+export const CLAUSULE_METIS_VERSIE = 'metis-clausules-2026-12-09.1';
+export const DREMPEL_TOETSBAAR = 0.5; // vlag niet-toetsbaar: kans onder deze waarde
+export const DREMPEL_MAAS = 0.5; // vlag maas: deze kans of hoger
+export const DREMPEL_UITSLUITING = 0.5; // vlag uitsluiting: deze kans of hoger
+export const DREMPEL_RELEVANT = 0.5; // vlag mogelijk-niet-relevant: kans onder deze waarde
+
+// Letterlijk de vragen en criteria die op 9 dec 2026 live zijn beproefd; wijzig ze niet zonder nieuwe proef.
+export const CLAUSULE_VRAGEN = [
+  {
+    id: 'toetsbaar',
+    vraag: 'Is deze clausule toetsbaar: kan een beoordelaar met het genoemde bewijs vaststellen of de leverancier eraan voldoet?',
+    criteria: {
+      true: 'De clausule noemt een meetbare norm (een getal, termijn of concreet resultaat) en een bewijs waarmee een beoordelaar kan vaststellen of de leverancier voldoet.',
+      false: 'De clausule gebruikt vage woorden of noemt geen norm of bewijs, zodat de beoordeling een mening wordt.',
+    },
+  },
+  {
+    id: 'maas',
+    vraag: 'Laat deze clausule een maas waarmee een leverancier de eis kan ontwijken?',
+    criteria: {
+      true: 'Er is een uitzondering, een open of vage term, een ontbrekende termijn of gevolg, of een verwijzing naar eigen beleid van de leverancier waarmee die onder de eis uit kan.',
+      false: 'Termijnen, uitzonderingen en gevolgen zijn vastgelegd; de leverancier kan de eis niet ontwijken.',
+    },
+  },
+  {
+    id: 'uitsluiting',
+    vraag: 'Sluit deze clausule leveranciers uit op nationaliteit, vestigingsplaats of eigendom in plaats van op wat de dienst moet doen?',
+    criteria: {
+      true: 'De clausule eist een bepaalde nationaliteit, vestigingsplaats of eigenaar van de leverancier zonder dat te koppelen aan een prestatie of een risico van deze opdracht.',
+      false: 'De clausule stelt een prestatie, resultaat of risicobeheersing die elke leverancier kan leveren, of koppelt een herkomsteis aan een benoemd risico.',
+    },
+  },
+  {
+    id: 'relevant',
+    vraag: 'Hoort deze clausule bij deze opdracht?',
+    criteria: {
+      true: 'De clausule regelt iets dat bij deze opdracht hoort.',
+      false: 'De clausule regelt iets dat bij deze opdracht niet speelt.',
+    },
+  },
+];
+
+export const CLAUSULE_VLAG_REGELS = {
+  'niet-toetsbaar': `De kans op toetsbaar is lager dan ${DREMPEL_TOETSBAAR}.`,
+  maas: `De kans op een maas is ${DREMPEL_MAAS} of hoger.`,
+  uitsluiting: `De kans op uitsluiting op herkomst is ${DREMPEL_UITSLUITING} of hoger.`,
+  'mogelijk-niet-relevant': `De kans dat de clausule bij deze opdracht hoort is lager dan ${DREMPEL_RELEVANT}.`,
+};
+
+// Twee decimalen, behalve als dat een kans net onder 0,5 als "0,50" zou tonen, naast een vlag "onder 0,5".
+const toon = (x) => (x < 0.5 && Number(x.toFixed(2)) >= 0.5 ? x.toFixed(3).replace('.', ',') : fmt(x));
+
+/** De leden van een clausule als "1. …", met op elke open plek de huidige waarde of "[nog in te vullen: …]". */
+export function clausuleTekst(meetbaar, c) {
+  const opdrachtgever = meetbaar.casus?.organisatie || '[nog in te vullen: opdrachtgever]';
+  return (c.tekst ?? []).map((lid, i) => {
+    let t = lid;
+    // van achter naar voor, want start en eind wijzen in de ruwe lidtekst
+    const plekken = (c.openPlekken ?? []).filter((p) => p.lid === i && Number.isInteger(p.start) && Number.isInteger(p.eind)).sort((a, b) => b.start - a.start);
+    for (const p of plekken) t = t.slice(0, p.start) + (p.waarde || `[nog in te vullen: ${p.label || 'waarde'}]`) + t.slice(p.eind);
+    return `${i + 1}. ${t.replaceAll('{{opdrachtgever}}', () => opdrachtgever)}`;
+  });
+}
+
+/** De state en vragen voor de Metis-aanroep over één clausule. Alleen deze velden gaan naar Metis. */
+export function clausuleVerzoek(meetbaar, c) {
+  const casus = meetbaar.casus ?? {};
+  const state = {
+    opdracht: { naam: casus.naam ?? null, tendersoort: casus.tendersoort ?? null, sealNiveau: casus.niveau ?? null },
+    clausule: { titel: c.titel ?? c.id, soortRegel: c.soortRegel ?? null, bewijs: c.bewijs ?? null, moment: c.moment ?? null, tekst: clausuleTekst(meetbaar, c) },
+  };
+  const vragen = CLAUSULE_VRAGEN.map((q) => ({ id: q.id, type: 'noul', vraag: q.vraag, criteria: { ...q.criteria } }));
+  return { state, vragen };
+}
+
+/** Vlaggen volgens de vaste drempels, uit de (afgeronde) kansen van één clausule. */
+export function bepaalClausuleVlaggen(k) {
+  const vlaggen = [];
+  if (k.toetsbaar < DREMPEL_TOETSBAAR) {
+    vlaggen.push({ code: 'niet-toetsbaar', kans: k.toetsbaar, uitleg: `Metis twijfelt of een beoordelaar met het genoemde bewijs kan vaststellen of de leverancier voldoet (kans op toetsbaar ${toon(k.toetsbaar)}). Controleer de norm en het bewijs.` });
+  }
+  if (k.maas >= DREMPEL_MAAS) {
+    vlaggen.push({ code: 'maas', kans: k.maas, uitleg: `Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans ${toon(k.maas)}). Controleer uitzonderingen, open termen, termijnen en gevolgen.` });
+  }
+  if (k.uitsluiting >= DREMPEL_UITSLUITING) {
+    vlaggen.push({ code: 'uitsluiting', kans: k.uitsluiting, uitleg: `Metis: deze clausule kan leveranciers uitsluiten op herkomst. Controleer of de eis gekoppeld is aan een benoemd risico en proportioneel is. (Kans ${toon(k.uitsluiting)}.)` });
+  }
+  if (k.relevant < DREMPEL_RELEVANT) {
+    vlaggen.push({ code: 'mogelijk-niet-relevant', kans: k.relevant, uitleg: `Octavians vaste selectie koos deze clausule; Metis twijfelt of ze bij deze opdracht hoort. De regel beslist; bespreek het. (Kans dat ze erbij hoort: ${toon(k.relevant)}.)` });
+  }
+  return vlaggen;
+}
+
+/**
+ * Voegt per gekozen clausule Metis-kansen en vlaggen toe. Puur: geeft een kopie terug.
+ * Toegevoegd: `metis` en `signalen` op elke verwerkte clausule, `metisClausules` op het Meetbaar en per clausule een
+ * logstap. Verder verandert er niets. Een clausule met een uitkomst (ook een mislukte) wordt niet opnieuw gevraagd,
+ * behalve met `opnieuw`; zo kan de aanroeper in stukken van `max` werken. De tellers tellen over de stukken op.
+ * @param {object} meetbaar
+ * @param {{ provider: object, nu?: () => Date, max?: number, spoor?: boolean, opnieuw?: boolean }} deps
+ * @returns {Promise<{ meetbaar: object, spoor: object[]|null, voortgang: { gedaan: number, totaal: number, klaar: boolean } }>}
+ */
+export async function voegClausuleMetisToe(meetbaar, { provider, nu = () => new Date(), max = Infinity, spoor = false, opnieuw = false }) {
+  const kopie = structuredClone(meetbaar);
+  const clausules = kopie.clausules ?? [];
+  const sporen = spoor ? [] : null;
+  const kan = kanBeslissen(provider);
+  const voortgang = () => {
+    const gedaan = clausules.filter((c) => c.signalen).length;
+    return { gedaan, totaal: clausules.length, klaar: gedaan === clausules.length };
+  };
+  // zonder Metis wordt er ook niets gewist
+  if (opnieuw && kan) {
+    for (const c of clausules) {
+      delete c.metis;
+      delete c.signalen;
+    }
+    delete kopie.metisClausules;
+    if (Array.isArray(kopie.log)) kopie.log = kopie.log.filter((s) => !(s.wie === 'metis' && s.actie === 'clausule'));
+  }
+  const oud = kopie.metisClausules;
+  // zonder Metis blijft elke clausule onverwerkt, zodat een latere ronde met provider haar alsnog doet
+  const taken = kan ? clausules.filter((c) => !c.signalen).slice(0, Math.max(0, max)) : [];
+  if (kan && !taken.length && oud?.beschikbaar) return { meetbaar: kopie, spoor: sporen, voortgang: voortgang() };
+
+  const ronde = {
+    versie: CLAUSULE_METIS_VERSIE,
+    model: oud?.model ?? provider?.signaalModel ?? null,
+    beschikbaar: kan,
+    ...(kan ? {} : { reden: redenGeenMetis(provider) }),
+    vragen: structuredClone(CLAUSULE_VRAGEN),
+    drempels: { toetsbaar: DREMPEL_TOETSBAAR, maas: DREMPEL_MAAS, uitsluiting: DREMPEL_UITSLUITING, relevant: DREMPEL_RELEVANT },
+    vlagRegels: { ...CLAUSULE_VLAG_REGELS },
+    aanroepen: oud?.aanroepen ?? 0,
+    invoerTokens: oud?.invoerTokens ?? 0,
+    energieWh: oud?.energieWh ?? 0,
+    co2Gram: oud?.co2Gram ?? 0,
+    fouten: oud?.fouten ?? 0,
+    gesignaleerd: 0,
+    gevlagd: 0,
+    perVlag: {},
+    voortgang: null,
+    perAanroep: [...(oud?.perAanroep ?? [])],
+  };
+  const stappen = [];
+  const stap = (c, uitkomst, model) => stappen.push({ tijd: tijdstip(nu), wie: 'metis', actie: 'clausule', onderwerp: c.id, uitkomst, model });
+
+  await pool(taken, PARALLEL, async (c) => {
+    const { state, vragen } = clausuleVerzoek(kopie, c);
+    const start = ms(nu);
+    let r;
+    let per;
+    try {
+      r = await provider.beslis({ state, vragen });
+      per = new Map((r.antwoorden ?? []).map((a) => [a?.id, a?.kans]));
+      const ontbreekt = vragen.filter((q) => !(typeof per.get(q.id) === 'number' && per.get(q.id) >= 0 && per.get(q.id) <= 1));
+      if (ontbreekt.length) throw new Error(`geen kans op ${ontbreekt.map((q) => q.id).join(', ')}`);
+    } catch (e) {
+      const model = provider.signaalModel ?? null;
+      ronde.aanroepen++;
+      ronde.fouten++;
+      ronde.perAanroep.push({ clausuleId: c.id, ms: ms(nu) - start, fout: e.message });
+      if (sporen) sporen.push({ clausuleId: c.id, state, vragen, antwoorden: null, fout: e.message });
+      c.signalen = { bron: 'niet-gedraaid', model, vlaggen: [], reden: `Metis-aanroep mislukt: ${e.message}` };
+      stap(c, `niet-gedraaid: Metis-aanroep mislukt: ${e.message}`, model);
+      return;
+    }
+    const imp = r.impact ?? null;
+    const model = r.model ?? provider.signaalModel ?? null;
+    ronde.model = model;
+    ronde.aanroepen++;
+    ronde.invoerTokens += getal(imp?.invoerTokens);
+    ronde.energieWh += getal(imp?.energieWh);
+    ronde.co2Gram += getal(imp?.co2Gram);
+    ronde.perAanroep.push({ clausuleId: c.id, ms: ms(nu) - start, tokens: imp?.invoerTokens ?? null, energieWh: imp?.energieWh ?? null, co2Gram: imp?.co2Gram ?? null });
+    if (sporen) sporen.push({ clausuleId: c.id, state, vragen, antwoorden: (r.antwoorden ?? []).map((a) => ({ id: a.id, kans: a.kans })) });
+    c.metis = Object.fromEntries(CLAUSULE_VRAGEN.map((q) => [q.id, rond(per.get(q.id))]));
+    const vlaggen = bepaalClausuleVlaggen(c.metis);
+    c.signalen = { bron: provider.naam === 'mock' ? 'mock' : 'metis', model, vlaggen };
+    stap(c, `${CLAUSULE_VRAGEN.map((q) => `${q.id} ${toon(c.metis[q.id])}`).join('; ')}.${vlaggen.length ? ` Vlag: ${vlaggen.map((x) => x.code).join(', ')}.` : ''} De selectie en de tekst blijven gelijk.`, model);
+  });
+
+  // volgorde van de clausules aanhouden, niet die van binnenkomst
+  const plaats = new Map(clausules.map((c, i) => [c.id, i]));
+  stappen.sort((a, b) => plaats.get(a.onderwerp) - plaats.get(b.onderwerp));
+  ronde.perAanroep.sort((a, b) => plaats.get(a.clausuleId) - plaats.get(b.clausuleId));
+  if (sporen) sporen.sort((a, b) => plaats.get(a.clausuleId) - plaats.get(b.clausuleId));
+  ronde.invoerTokens = Math.round(ronde.invoerTokens);
+  ronde.gesignaleerd = clausules.filter((c) => c.metis).length;
+  ronde.gevlagd = clausules.filter((c) => c.signalen?.vlaggen?.length).length;
+  ronde.perVlag = Object.fromEntries(Object.keys(CLAUSULE_VLAG_REGELS).map((code) => [code, clausules.filter((c) => c.signalen?.vlaggen?.some((x) => x.code === code)).length]));
+  ronde.voortgang = voortgang();
+  kopie.metisClausules = ronde;
+
+  if (stappen.length) {
+    const log = kopie.log ?? (kopie.log = []);
+    let nr = log.reduce((m, x) => Math.max(m, Number(x.nr) || 0), 0);
+    for (const s of stappen) log.push({ nr: ++nr, ...s });
+  }
+  return { meetbaar: kopie, spoor: sporen, voortgang: voortgang() };
 }

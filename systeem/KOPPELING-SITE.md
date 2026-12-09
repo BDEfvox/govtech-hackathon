@@ -134,6 +134,42 @@ ontbrekende geschikte provider of het ontbreken van een gecontroleerde waarde. `
 of de provider geschikt is; het bewijst niet dat alle aanroepen slaagden. Bij `bron: 'mock'` moet zichtbaar MOCK staan.
 Een oudere opname zonder Metis-velden toont "geen Metis-kans beschikbaar".
 
+### Daarna: elke clausule door Metis
+
+Het aanmaken doet dit niet (grens van 50 subrequests). Roep de stap zelf aan en herhaal tot `klaar`; je kunt de
+voorstellen intussen al tonen.
+
+```js
+async function controleerClausules(id, toon) {
+  var gedaan = -1;
+  for (;;) {
+    var res = await fetch(basis + '/api/meetbaar/' + id + '/metis-clausules', { method: 'POST' });
+    var uit = await res.json();
+    if (!res.ok) throw new Error(uit.fout);
+    toon(uit);                                  // altijd het hele bijgewerkte resultaat
+    var v = uit.metisClausules.voortgang;       // { gedaan, totaal, klaar }
+    if (v.klaar || v.gedaan <= gedaan) return uit;
+    gedaan = v.gedaan;
+  }
+}
+```
+
+- Bij 46 clausules zijn dat twee aanroepen (hoogstens 40 per keer). Is de ronde klaar, dan doet nog een aanroep niets.
+- Opnieuw draaien: body `{ "opnieuw": true }`, **alleen in de eerste aanroep**; herhaal daarna zonder body.
+- Bij `metisClausules.fouten > 0`: toon een waarschuwing. Een mislukte clausule komt alleen met `opnieuw` terug.
+- Toon bij elke clausule `signalen.vlaggen[]` (`code` en `uitleg`) en eventueel de vier kansen uit `metis`. Bij
+  `signalen.bron === 'niet-gedraaid'`: "Metis niet gedraaid" met `reden`. Zonder `signalen`: nog niet gecontroleerd.
+  Geen van beide is groen of "geen problemen". Bij `bron: 'mock'` moet zichtbaar MOCK staan.
+- Een vlag verandert niets: geen clausule verbergen, verwijderen of herschrijven. De ambtenaar beslist. De kansen zijn
+  niet gekalibreerd en gaan over de tekst met de waarde van het voorstel, niet over een latere aanpassing.
+
+| Vlag | Betekenis voor de ambtenaar |
+|---|---|
+| `niet-toetsbaar` | Norm of bewijs lijkt te vaag om te beoordelen. |
+| `maas` | Een leverancier kan de eis mogelijk ontwijken. |
+| `uitsluiting` | Mogelijk uitsluiting op herkomst: controleer het benoemde risico en de proportionaliteit. |
+| `mogelijk-niet-relevant` | Metis twijfelt of de clausule bij deze opdracht hoort. De selectieregel beslist; bespreek het. |
+
 ## 3. Oordeel terugsturen
 
 ```js
@@ -170,8 +206,9 @@ gedraaid; wil de gebruiker andere clausules, selecteer opnieuw en doe een nieuwe
 Niet-beoordeelde voorstellen staan er als "[voorstel: …, nog niet beoordeeld]" in; open plekken blijven zichtbaar.
 Na akkoord of een gekozen alternatief bewaart `beoordeling.metisKans` de kans van de gekozen waarde (`null` zonder
 kans). Een eigen waarde van de ambtenaar heeft geen kans. In de JSON staat `clausules[].plekken[].metisKans` bij een
-passende gekozen waarde en ook bij een nog niet beoordeeld voorstel. Markdown en CSV bevatten geen Metis-kansen:
-dat zijn de documenten voor inschrijvers.
+passende gekozen waarde en ook bij een nog niet beoordeeld voorstel. Na de ronde per clausule staan in de JSON ook
+`clausules[].metis` en `clausules[].metisVlaggen`. Markdown en CSV bevatten geen Metis-kansen of -vlaggen: dat zijn de
+documenten voor inschrijvers.
 
 ## 5. Afspraak: de open plek is de interface
 
