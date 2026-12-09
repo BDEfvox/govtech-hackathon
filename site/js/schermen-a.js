@@ -1259,7 +1259,7 @@
 
   function aanleverenBestandRender(state) {
     var bron = bronVan(state);
-    var select = '<div class="veld"><label class="verborgen" for="aanleveren-bron-keuze">Waar staan uw gegevens?</label>' +
+    var select = '<div class="veld"><label class="veld__label" for="aanleveren-bron-keuze">Soort bestand of systeem</label>' +
       '<select class="keuze" id="aanleveren-bron-keuze" name="aanleveren-bron"><option value="">Kies</option>' +
       GROEPEN.map(function (g) {
         var leden = BRONNEN.filter(function (b) { return b.groep === g; });
