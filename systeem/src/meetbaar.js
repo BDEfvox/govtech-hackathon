@@ -173,7 +173,7 @@ export function maakNiveauprofiel(casus, { ondergrens = {} } = {}) {
 /** De logregel bij een zelf gemaakt profiel. */
 function profielUitleg(profiel, niveau) {
   const p = profiel[SOV_DOELEN[0]];
-  if (!p.bepaling) return `Niveauprofiel: alle acht doelen op niveau ${niveau}, vorm minimumeis, herkomst "aanname casus". Op main bepaalt nog geen formule het profiel.`;
+  if (!p.bepaling) return `Niveauprofiel: alle acht doelen op niveau ${niveau}, vorm minimumeis, herkomst "aanname casus". De casus heeft geen invoer voor de matrix K×D (casus.kd).`;
   const { K, D, meldingen, regels, bron } = p.bepaling;
   return [
     `Niveauprofiel uit de matrix K×D: ${K} × ${D}, alle acht doelen op niveau ${p.niveau} (streef ${p.streef}), vorm minimumeis, herkomst "${p.herkomst}", bron ${bron}.`,

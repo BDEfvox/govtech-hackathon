@@ -271,8 +271,8 @@ export function casusVelden(opname) {
   const velden = [
     ['Naam', c.naam],
     ['Organisatie', c.organisatie],
-    ['Niveau (aanname)', Number.isInteger(c.niveau) ? `SEAL-${c.niveau}` : null],
-    ['Herkomst niveau', c.niveauHerkomst],
+    [m.profielHerberekend ? 'Niveau in de opname (aanname, vóór de matrix)' : 'Niveau (aanname)', Number.isInteger(c.niveau) ? `SEAL-${c.niveau}` : null],
+    ['Herkomst niveau', m.profielHerberekend && c.niveauHerkomst ? `${c.niveauHerkomst} (Tekst uit de opname van vóór de matrix. Het niveauprofiel komt nu uit de matrix K×D; zie "Invoer: niveauprofiel per SOV-doel".)` : c.niveauHerkomst],
     ['Tendersoort', c.tendersoort],
     ['Voorbeeldcasus', c.voorbeeld === true ? 'ja: zelfgekozen voorbeeldwaarden, geen echte aanbesteding' : 'nee'],
     ['Uitgesloten bronnen (leave-one-out)', (c.uitsluitenBronnen ?? []).length ? c.uitsluitenBronnen.join(', ') : c.voorbeeld === true ? 'geen (er is geen eigen aanbestedingsdocument)' : 'geen'],
