@@ -32,10 +32,11 @@ export const BEWIJS_STERKTE = {
  * Zekerheid volgens regel: hoe sterk steunt de CSF-tekst de keuze van dít criteriumniveau bij dít SEAL-niveau?
  * Geen bron legt SEAL-niveaus naast DICTU-niveaus (DICTU verscheen vóór de SEAL-niveaus), dus nooit hoger dan 60%.
  */
-export const ZEKERHEID_SEAL = { ankerDitNiveau: 60, ankerLagerNiveau: 45 };
+export const ZEKERHEID_SEAL = { ankerDitNiveau: 60, ankerGestapeld: 60, ankerLagerNiveau: 45 };
 export const ZEKERHEID_UITLEG = {
   ankerDitNiveau: 'De CSF-tabel noemt dit onderwerp bij dit SEAL-niveau (citaat). Welk niveau van het criterium daarbij hoort, is onze koppeling: 60%.',
-  ankerLagerNiveau: 'De CSF-tabel noemt dit onderwerp bij een lager SEAL-niveau; de stap omhoog volgt onze vaste regel (SEAL-n → criteriumniveau n+1): 45%.',
+  ankerGestapeld: 'De CSF-tabel noemt dit onderwerp bij een lager SEAL-niveau en hier geldt hetzelfde criteriumniveau (de niveaus stapelen). Welk niveau daarbij hoort, is onze koppeling: 60%.',
+  ankerLagerNiveau: 'De CSF-tabel noemt dit onderwerp bij een lager SEAL-niveau; de stap omhoog naar dit criteriumniveau volgt onze vaste regel (SEAL-n → niveau n+1): 45%.',
 };
 
 export const REGELS = {
@@ -102,7 +103,8 @@ function eisTekst(c, vorm, k) {
 function toetsTekst(c, vorm, k, bewijs) {
   const n = niveauVan(c, k);
   if (vorm === 'minimumeis') {
-    return `Voldoet als ${bewijs.tekst.replace(/\.$/, '').replace(/^./, (x) => x.toLowerCase())} laat zien dat: “${citaatTekst(n)}” Voldoet niet als dat bewijs ontbreekt of alleen een lager niveau aantoont.`;
+    const wat = citaatTekst(n) ? `“${citaatTekst(n)}”` : `“${n.naam}”.`;
+    return `Voldoet als ${bewijs.tekst.replace(/\.$/, '').replace(/^./, (x) => x.toLowerCase())} laat zien dat: ${wat} Voldoet niet als dat bewijs ontbreekt of alleen een lager niveau aantoont.`;
   }
   return `De beoordelaar kent punten toe per niveau van de schaal, op grond van ${bewijs.tekst.replace(/\.$/, '').replace(/^./, (x) => x.toLowerCase())}. Zonder bewijs: geen punten.`;
 }
@@ -113,7 +115,10 @@ function bronnenVan(c, k, ankers) {
   for (const citaat of n.citaten ?? []) uit.push({ bronId: c.bronId, rol: `niveau ${k}`, citaat });
   if (c.leidendeVraag) uit.push({ bronId: c.bronId, rol: 'leidende vraag', citaat: c.leidendeVraag });
   for (const f of c.factoren ?? []) uit.push({ bronId: 'eu-csf-2025', rol: `bijdragende factor ${c.sov}`, citaat: f });
-  for (const a of ankers) uit.push({ bronId: a.bronId, rol: `CSF-tabel, ${c.sov} bij SEAL-${a.seal}`, citaat: a.citaat });
+  for (const a of ankers) {
+    const rol = a.bronId === 'eu-csf-2025' ? `CSF-definitie SEAL-${a.seal}` : `CSF-tabel, ${c.sov} bij SEAL-${a.seal}`;
+    uit.push({ bronId: a.bronId, rol, citaat: a.citaat, ...(a.fragment ? { fragment: true } : {}), ...(a.kort ? { kort: true } : {}) });
+  }
   return uit;
 }
 
@@ -171,11 +176,12 @@ export function maakSealEisen(profiel, { selectie = null } = {}) {
       const streefNiveau = ruwStreef != null && ruwStreef > k ? ruwStreef : null;
       const ankers = ankersTot(c, ruw != null ? n : streef);
       const ankerSeal = ruw != null ? n : streef;
-      const ankerHier = ankers.some((a) => a.seal === ankerSeal);
-      const zekerheid = ankerHier
-        ? { waarde: ZEKERHEID_SEAL.ankerDitNiveau, regel: ZEKERHEID_UITLEG.ankerDitNiveau }
-        : { waarde: ZEKERHEID_SEAL.ankerLagerNiveau, regel: ZEKERHEID_UITLEG.ankerLagerNiveau };
       if (!ankers.length) throw new Error(`Criterium ${c.id} vraagt op SEAL-${ankerSeal} iets zonder CSF-anker; dat verbiedt de regel.`);
+      const ankerHier = ankers.some((a) => a.seal === ankerSeal);
+      const hoogsteAnker = Math.max(...ankers.map((a) => a.seal));
+      const gestapeld = !ankerHier && c.minimum?.[hoogsteAnker] === c.minimum?.[ankerSeal];
+      const ankerStatus = ankerHier ? 'ankerDitNiveau' : gestapeld ? 'ankerGestapeld' : 'ankerLagerNiveau';
+      const zekerheid = { waarde: ZEKERHEID_SEAL[ankerStatus], regel: ZEKERHEID_UITLEG[ankerStatus] };
       const bewijs = bewijsVoor(c, k);
       for (const t of vindVageTermen(citaatTekst(niveauVan(c, k)))) waarschuwingen.push(`Vage term in de bron: “${t.term}”. De ambtenaar maakt die meetbaar of aanvaardt hem met een reden.`);
       if (c.letOp) waarschuwingen.push(c.letOp);
@@ -192,9 +198,19 @@ export function maakSealEisen(profiel, { selectie = null } = {}) {
         schaal: schaalVan(c, { minimum, drempel: k, streefNiveau }),
         bewijs, moment: c.moment, vervolg: c.vervolg ?? null,
         bronnen: bronnenVan(c, k, ankers),
-        anker: { status: ankerHier ? 'anker-dit-niveau' : 'anker-lager-niveau', seal: ankerSeal },
+        anker: { status: { ankerDitNiveau: 'anker-dit-niveau', ankerGestapeld: 'anker-gestapeld', ankerLagerNiveau: 'anker-lager-niveau' }[ankerStatus], seal: ankerSeal, hoogsteAnker },
         zekerheid,
-        koppeling: { regel: REGEL_LABEL, waarom: c.waarom, keuze: c.keuze?.[ankerSeal] ?? null },
+        koppeling: {
+          regel: REGEL_LABEL,
+          waarom: c.waarom,
+          keuze: c.keuze?.[ankerSeal] ?? `Geen eigen toelichting bij SEAL-${ankerSeal}: het niveau volgt de vaste regel SEAL-n → niveau n+1, vanaf het CSF-anker bij SEAL-${Math.min(...ankers.map((a) => a.seal))}.`,
+        },
+        clausules: (c.clausules ?? []).map((id) => {
+          const g = selectie?.gekozen?.find((x) => x.id === id);
+          const a = selectie?.afvallers?.find((x) => x.id === id);
+          return { id, titel: g?.titel ?? a?.titel ?? null, inSelectie: selectie ? Boolean(g) : null, afvalregel: a?.regel ?? null };
+        }),
+        spanning: c.spanning ?? null,
         waarschuwingen,
         openPlekken: c.openPlekken?.[k] ?? [],
         beslisser: 'regel',

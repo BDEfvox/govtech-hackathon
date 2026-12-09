@@ -86,7 +86,7 @@ test('elke eis is volledig: tekst, toets, bewijs met sterkte, moment, bron met c
       assert.ok(BEWIJS_STERKTE[e.bewijs.sterkte] === e.bewijs.sterkteNaam, e.id);
       assert.ok(e.moment, e.id);
       assert.ok(e.bronnen.some((b) => b.citaat), e.id);
-      assert.ok([ZEKERHEID_SEAL.ankerDitNiveau, ZEKERHEID_SEAL.ankerLagerNiveau].includes(e.zekerheid.waarde), e.id);
+      assert.ok(Object.values(ZEKERHEID_SEAL).includes(e.zekerheid.waarde) && e.zekerheid.waarde <= 60, e.id);
       assert.equal(e.beslisser, 'regel');
       assert.ok(['minimumeis', 'gunningscriterium'].includes(e.vorm));
     }
@@ -125,4 +125,26 @@ test('verwante clausules uit Octavians selectie per doel', () => {
   const r = maakSealEisen(profiel(3), { selectie });
   const totaal = r.doelen.reduce((s, d) => s + d.verwanteClausules.length, 0);
   assert.ok(totaal > 0, 'geen enkele gekozen clausule noemt een SOV-doel');
+});
+
+test('de twee casussen verschillen zichtbaar: BAG Purmerend (SEAL-2) en zaaksysteem (SEAL-3)', () => {
+  const bag = maakSealEisen(profiel(2), { selectie: lees('data/selectie-bag-purmerend.json') });
+  const zaak = maakSealEisen(profiel(3), { selectie: lees('data/selectie-zaaksysteem-saas.json') });
+  assert.deepEqual(bag.telling, { eisen: 17, minimumeisen: 15, gunningscriteria: 2, nietGevraagd: 6, doelenZonderEis: [] });
+  assert.deepEqual(zaak.telling, { eisen: 21, minimumeisen: 19, gunningscriteria: 2, nietGevraagd: 2, doelenZonderEis: [] });
+  const ids = (r) => new Set(r.eisen.map((e) => e.criterium.id));
+  const alleenZaak = [...ids(zaak)].filter((id) => !ids(bag).has(id)).sort();
+  assert.deepEqual(alleenZaak, ['csf-roadmap', 'dictu-5.1.3', 'dictu-5.3.2', 'dictu-5.3.3']);
+  const niveau = (r, id) => r.eisen.find((e) => e.criterium.id === id)?.niveau;
+  assert.equal(niveau(bag, 'dictu-5.2.1'), 3);
+  assert.equal(niveau(zaak, 'dictu-5.2.1'), 4);
+});
+
+test('gestapeld: zelfde criteriumniveau op een hoger SEAL-niveau houdt 60%', () => {
+  const e = maakSealEisen(profiel(3)).eisen.find((x) => x.criterium.id === 'csf-verwijdering');
+  assert.equal(e.anker.status, 'anker-gestapeld');
+  assert.equal(e.zekerheid.waarde, 60);
+  const stap = maakSealEisen(profiel(3)).eisen.find((x) => x.criterium.id === 'dictu-5.2.2');
+  assert.equal(stap.anker.status, 'anker-lager-niveau');
+  assert.equal(stap.zekerheid.waarde, 45);
 });

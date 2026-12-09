@@ -43,7 +43,8 @@ Geen taalmodel beslist het niveau, de criteria of het criteriumniveau.
 | Basis | Zekerheid |
 |---|---|
 | CSF-tabel noemt het onderwerp bij dit SEAL-niveau | 60% |
-| CSF-tabel noemt het onderwerp bij een lager SEAL-niveau; de stap omhoog volgt de regel | 45% |
+| CSF-tabel noemt het onderwerp bij een lager SEAL-niveau en hier geldt hetzelfde criteriumniveau (stapelen) | 60% |
+| CSF-tabel noemt het onderwerp bij een lager SEAL-niveau; de stap omhoog volgt de regel n+1 | 45% |
 
 ## 5. Uitvoer (`maakSealEisen(profiel, { selectie })`)
 
@@ -64,7 +65,37 @@ Geen taalmodel beslist het niveau, de criteria of het criteriumniveau.
 
 `alleCitaten()` geeft elk citaat uit de tabel voor de controle.
 
-## 6. Open punten
+## 6. De regeltabel (stand 10 dec)
+
+24 criteria: de 15 van het DICTU-toetsingsinstrument en negen onderwerpen die alleen de CSF-tabel noemt (EU-recht, logs, verwijdering, AI, roadmap, auditbaarheid van de keten, Common Criteria-niveau, duurzaamheid). `csf-ai` wordt nooit vanzelf gevraagd: de invoer weet nog niet of de dienst AI gebruikt. 196 citaten, alle gecontroleerd.
+
+| Doel | Criteria |
+|---|---|
+| SOV-1 | 5.1.1 Vestiging (nooit knock-out), 5.1.2 Zeggenschap (nooit knock-out), 5.3.4 Operationele omkeerbaarheid, roadmap |
+| SOV-2 | EU-recht (ook SEAL-1), 5.1.3 Toepasselijk recht (vanaf SEAL-3), 5.2.3 Juridische toegangsbeveiliging |
+| SOV-3 | 5.2.1 Data residency, 5.2.2 Technische toegangsbeveiliging, logs, verwijdering, AI (alleen op verzoek) |
+| SOV-4 | 5.4.1 EU-infrastructuur en control plane, 5.4.2 Europees personeel (nooit knock-out), 5.5.2 Capaciteit |
+| SOV-5 | 5.4.3 Supply chain resilience, auditbaarheid van de keten |
+| SOV-6 | 5.3.1 Interoperabiliteit, 5.3.2 Open source (vanaf SEAL-3), 5.3.3 Software transparantie (vanaf SEAL-3) |
+| SOV-7 | Common Criteria-niveau, 5.5.1 Screening en training |
+| SOV-8 | Duurzaamheid |
+
+Uitkomst voor de twee casussen (vastgezet in `test/seal-eisen.test.js`):
+
+| Casus | Niveau | Eisen | Minimumeisen | Gunningscriteria | Alleen hier |
+|---|---|---|---|---|---|
+| BAG Purmerend | SEAL-2 | 17 | 15 | 2 | |
+| Zaaksysteem | SEAL-3 | 21 | 19 | 2 | 5.1.3, 5.3.2, 5.3.3, roadmap |
+
+## 7. Verhouding tot Octavians clausulebibliotheek
+
+Per criterium staan de verwante clausules (`clausules`, met of ze in de selectie zitten) en een gevonden `spanning`. Belangrijkste spanningen:
+- `jurisdictie-3` en `europese-jurisdictie-uitsluiting` maken EU-vestiging tot (toelatings)eis; onze regel maakt vestiging nooit knock-out.
+- `locatie-2` (SEAL-2 en 3) noemt metadata en logs niet; onze eis vraagt die op SEAL-3 in de EU. Bij tegenspraak wint de SEAL-eis.
+- Geen clausule over 5.5.2 Capaciteit, HSM/HYOK, Common Criteria of duurzaamheid voor ICT. Open source alleen in `keten-4` (SEAL-4).
+- In de selectie voor het zaaksysteem vallen `exitplan-3`, `keten-3` en `ketenafhankelijkheid-laag` af op R-OMVANG.
+
+## 8. Open punten
 
 - De koppeltabel is een concept: Octavian of een inkoopdeskundige moet hem goedkeuren.
 - SEAL-niveau per doel (formule v3) staat niet op main: nu krijgt elk doel het matrixniveau.
