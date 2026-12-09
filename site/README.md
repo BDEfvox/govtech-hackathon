@@ -25,6 +25,15 @@ De site volgt de vormgeving van rijksoverheid.nl: witte kop met het merk in het 
 - `stijl.css`: ontwerpwaarden, basis en de paginaschil. `stijl-formulier.css`: knoppen en formulieren. `stijl-inhoud.css`: meldingen, tabellen, kaarten, eisen. `stijl-paneel.css`: het paneel Ons systeem, onboarding en archief. Gebruik in nieuwe regels alleen de waarden uit `stijl.css`.
 - Lettertype: Source Sans 3 (`lettertypen/`, SIL Open Font License, zie `lettertypen/OFL.txt`). Het lettertype RijksSans en het Rijkslogo zijn van de Rijksoverheid en staan niet in deze site. Source Sans 3 wijkt in breedte en letterhoogte 1 tot 3% af van RijksSans.
 - De gele regel bovenaan ("Geen officiële website van de overheid") blijft op elk scherm staan, juist omdat de pagina op een overheidssite lijkt.
+- De eenvoudige site (`ambtenaar.html`, `eenvoudig.css`) heeft nog haar eigen opmaak en gebruikt deze stylesheets niet.
+- Snel kijken: open `dist/index.html` in een browser (werkt zonder server en zonder internet).
+
+| Was | Is nu |
+| --- | --- |
+| ![Startscherm in de oude vormgeving](vormgeving/oud-start.png) | ![Startscherm in de nieuwe vormgeving](vormgeving/nieuw-start.png) |
+| ![Resultaatscherm in de oude vormgeving](vormgeving/oud-resultaat.png) | ![Resultaatscherm in de nieuwe vormgeving](vormgeving/nieuw-resultaat.png) |
+
+De schermfoto's in `vormgeving/` zijn van 10 december 2026 (casus BAG, 1280 px breed). Meer: `vormgeving/nieuw-indeling.png` en `vormgeving/nieuw-telefoon.png` (390 px).
 
 ## Status
 Concept. De juridische teksten, de indeling van gegevenssoorten, de combinatieregels en de drempelwaarden zijn afgeleid en niet door een jurist getoetst. Geheugen, archief, leren en onboarding werken per browser (localStorage).
