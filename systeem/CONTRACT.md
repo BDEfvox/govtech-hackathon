@@ -11,9 +11,9 @@ Er zijn nu twee stromen:
 2. **De oude catalogus-eerst-stroom** (`/api/analyse…`, `analyse.js`, VNG-59 + sjablonen): **wordt uitgefaseerd: de site
    roept die nu nog aan.** Sectie "Oude stroom".
 
-Live demo (API en testpagina): https://ons-systeem.goals-app.workers.dev *(de eindpunten voor meetbaar maken zijn nog niet
-gedeployd)*. Een echt (ingekort) antwoord van de oude stroom voor de casus Hilversum staat in
-`voorbeelden/hilversum-analyse.json`.
+Live demo (API en testpagina): https://ons-systeem.goals-app.workers.dev. Ook de eindpunten voor meetbaar maken draaien
+daar (main 632b87a; op 9 dec getest met de casus BAG Purmerend, zie "Eindpunt voor de Metis-controle"). Een echt
+(ingekort) antwoord van de oude stroom voor de casus Hilversum staat in `voorbeelden/hilversum-analyse.json`.
 
 ## Eindpunten
 
@@ -674,6 +674,20 @@ een nieuwe controle; dat wist de uitkomsten van beide rondes. Fouten: 404 `onbek
 body, 503 `geen_provider` zonder geschikte provider. Mislukte Metis-aanroepen geven wel 200: kijk naar
 `metisClausules.fouten` en `metisAfvallers.fouten`. De provider herhaalt HTTP 429 en 5xx eenmaal; die extra
 HTTP-verzoeken tellen niet in `aanroepen`, dus 40 aanroepen bewaken de grens van 50 subrequests niet hard.
+
+Gelijktijdige wijzigingen: binnen één proces lopen wijzigingen op hetzelfde id na elkaar. Een oordeel of
+profielwijziging tijdens een Metis-stap wacht dan tot die stap klaar is (live gemeten: 1,9 s). In de Worker kan een
+verzoek ook in een andere instantie draaien. Daarom leest de Metis-stap het resultaat vlak voor het bewaren opnieuw.
+Is het intussen gewijzigd, dan zet zij alleen haar eigen velden op die nieuwe versie (`voegMetisRondesSamen` in
+`src/meetbaar-metis.js`) en blijft het oordeel staan. *(Staat in de code sinds 9 dec, na main 632b87a; live na de
+volgende deploy.)*
+
+Live gemeten op 9 dec (casus BAG Purmerend, 46 gekozen clausules en 73 afvallers, met toetsantwoorden):
+
+- `POST /api/meetbaar`: 4,8 s, met 13 chataanroepen (39.306 invoer- en 1.883 uitvoertokens) en 14 Metis-aanroepen.
+- De Metis-controle: twee stappen van 2,9 s en 1,9 s, met 46 + 30 aanroepen. 43 afvallers op niveau zijn overgeslagen.
+- Oordeel, profiel, ophalen en PvE: elk onder 0,15 s.
+- Geen fouten, geen 1102. De CPU-tijd van het aanmaken was 194 ms; het gratis plan liet dat toe.
 
 ### Dekking
 

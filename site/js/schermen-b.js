@@ -1026,6 +1026,8 @@
         '<details class="uitklap svbmaatregelen"><summary>' + esc(sv.opgenomen.length + ' opgenomen') + '</summary><ul class="lijst">' + sv.opgenomen.map(svRij).join('') + '</ul></details>' +
         '<details class="uitklap svbmaatregelen"><summary>' + esc(sv.niet.length + ' niet opgenomen, met reden') + '</summary><ul class="lijst">' + sv.niet.map(svRij).join('') + '</ul></details>'
       : '<p>' + esc('SEAL-' + r.niveau + ': geen maatregelen uit de SVB-bibliotheek op dit niveau.') + '</p>');
+    var os = '';
+    try { os = CS.onsSysteem ? CS.onsSysteem.sectie(state, r, state.ingang === 'zelf' ? [] : datasoortenUitGegevens(state)) : ''; } catch (eo) { /* defensief */ }
     var gekozenTekst = 'SEAL-' + r.niveau + (z.voorstel && z.voorstel !== z.niveau ? ' (door u gekozen; het voorstel was ' + z.voorstel.replace('seal', 'SEAL-') + ')' : (z.voorstel ? ' (voorstel bevestigd)' : ''));
     var keuzes = eind
       ? '<h2 class="tussenkop">Uw keuzes</h2><dl class="overzicht">' +
@@ -1047,7 +1049,7 @@
       '<h2 class="tussenkop">Weggevallen eisen</h2>' +
       (perEis.length ? '<details class="uitklap"' + (eind ? '' : ' open') + '><summary>' + esc(aantalTekst(perEis.length, 'eis valt', 'eisen vallen') + ' af door scope, omvang of gegevens') + '</summary><ul class="lijst">' + perEis.map(item).join('') + '</ul></details>' : '<p>Geen eisen vallen af door scope of omvang.</p>') +
       (niveauGroep.length ? '<details class="uitklap"><summary>' + esc(aantalTekst(niveauGroep.length, 'eis geldt', 'eisen gelden') + ' pas vanaf een ander niveau') + '</summary><ul class="lijst">' + niveauGroep.map(item).join('') + '</ul></details>' : '') +
-      svHtml + voet +
+      svHtml + voet + os +
       '<div class="melding melding--waarschuwing"><p>' + esc((CS.sjabloonTeksten && CS.sjabloonTeksten.disclaimer) || DISCLAIMER) + '</p></div>';
     // Open: niveau en aantal eisen, de downloadknop en de eisenlijst; al het andere staat onder Meer.
     return kantoorMelding(state) + '<div class="melding melding--succes"><p>SEAL-' + r.niveau + ': ' + esc(aantalTekst(r.gekozen.length, 'eis', 'eisen')) + ' voor het hele systeem.</p></div>' +
@@ -1137,7 +1139,6 @@
           contracten.map(function (c, i) { return aanwezig ? sjabloonKaart(state, c, i === 0) : ''; }).join('') + '</div>';
       }
       if (n && aanwezig) { h += documentAftekenHtml(state); }
-      try { h += CS.onsSysteem ? CS.onsSysteem.sectie(state, contracten) : ''; } catch (eo) { /* defensief */ }
       if (buiten.length) {
         h += '<div class="kaart kaart--buiten"><div class="kaart__kop"><h3 class="kaart__titel">Niet uitbesteed</h3></div>' +
           '<div class="kaart__inhoud"><p>Uw organisatie bewaart ' + (buiten.length === 1 ? 'dit gegeven' : 'deze gegevens') + ' zelf. ' + (buiten.length === 1 ? 'Het valt' : 'Ze vallen') + ' niet onder een contract.</p><ul class="lijst">' +
