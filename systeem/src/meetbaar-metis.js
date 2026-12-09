@@ -623,3 +623,46 @@ export async function voegAfvallerMetisToe(meetbaar, { provider, bibliotheek, nu
   }
   return { meetbaar: kopie, spoor: sporen, voortgang: voortgang() };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Samenvoegen na gelijktijdig werk. In de Worker loopt een tweede verzoek soms in een andere instantie, buiten de
+// wachtrij per id van de API. Een oordeel van de ambtenaar tijdens een stap van de ronde per clausule of per afvaller
+// zou dan verdwijnen, omdat die stap het resultaat bewaart dat ze vóór de Metis-aanroepen las.
+
+const isRondeStap = (s) => s?.wie === 'metis' && (s.actie === 'clausule' || s.actie === 'afvaller');
+const stapSleutel = (s) => `${s.nr}|${s.actie}|${s.onderwerp}|${s.tijd}`;
+
+/**
+ * Zet de uitkomsten van de rondes per clausule en per afvaller uit `metMetis` op `vers`.
+ * `basis` is de versie waarop die rondes draaiden, `vers` de bewaarde versie die intussen veranderde (bijvoorbeeld
+ * door een oordeel of een profielwijziging). Uit `metMetis` komen alleen `clausules[].metis/signalen`,
+ * `selectie.afvallers[].metis/signalen`, `metisClausules`, `metisAfvallers`, `metisVoortgang` en de logstappen van
+ * deze twee rondes; al het andere komt uit `vers`. Stappen die in `basis` nog niet stonden, krijgen een nieuw nummer
+ * na de laatste stap van `vers`.
+ */
+export function voegMetisRondesSamen(vers, metMetis, basis) {
+  const uit = structuredClone(vers);
+  const neem = (doel, bron) => {
+    for (const veld of ['metis', 'signalen']) {
+      if (bron && bron[veld] !== undefined) doel[veld] = structuredClone(bron[veld]);
+      else delete doel[veld];
+    }
+  };
+  const clausules = new Map((metMetis.clausules ?? []).map((c) => [c.id, c]));
+  for (const c of uit.clausules ?? []) neem(c, clausules.get(c.id));
+  const afvallers = new Map((metMetis.selectie?.afvallers ?? []).map((a) => [a.id, a]));
+  for (const a of uit.selectie?.afvallers ?? []) neem(a, afvallers.get(a.id));
+  for (const veld of ['metisClausules', 'metisAfvallers', 'metisVoortgang']) {
+    if (metMetis[veld] !== undefined) uit[veld] = structuredClone(metMetis[veld]);
+    else delete uit[veld];
+  }
+
+  const bekend = new Set((basis.log ?? []).filter(isRondeStap).map(stapSleutel));
+  const rondeStappen = (metMetis.log ?? []).filter(isRondeStap);
+  const behouden = rondeStappen.filter((s) => bekend.has(stapSleutel(s)));
+  const overig = (uit.log ?? []).filter((s) => !isRondeStap(s));
+  let nr = [...overig, ...behouden].reduce((m, s) => Math.max(m, Number(s.nr) || 0), 0);
+  const nieuw = rondeStappen.filter((s) => !bekend.has(stapSleutel(s))).map((s) => ({ ...structuredClone(s), nr: ++nr }));
+  uit.log = [...overig, ...structuredClone(behouden), ...nieuw].sort((a, b) => (Number(a.nr) || 0) - (Number(b.nr) || 0));
+  return uit;
+}

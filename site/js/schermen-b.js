@@ -949,10 +949,23 @@
   function downloadExport(state, soort) {
     var z = state.zelf || {}, r = zelfSelectie(state);
     var o = { kantoor: CS.kantoor ? CS.kantoor.vanState(state) : [], onderbouwing: z.onderbouwing, voorstel: z.voorstel || null, richtlijnen: (state.aankoop || {}).richtlijnen || '', formule: (CS.formuleUi && CS.formuleUi.exportVan(state)) || null };
-    var tekst = soort === 'json' ? CS.selectie.exportJson(r, o) : CS.selectie.exportCsv(r, o);
+    var naam = 'eisenset-seal' + r.niveau + '.' + soort, tekst;
+    if (soort === 'register') {
+      // Eén register over alle tenders van deze browser: dezelfde tender wordt vervangen, andere blijven staan.
+      var ctx = kantoorContext(state);
+      var nieuw = CS.register.maak({ context: { organisatie: ctx.organisatie, tendersoort: ctx.tendersoort, naam: (state.aankoop || {}).naam || '', sealNiveau: r.niveau, richtlijnen: ctx.richtlijnen },
+        profiel: { niveau: r.niveau, voorstel: z.voorstel == null ? null : CS.selectie.niveauVan(z.voorstel), onderbouwing: z.onderbouwing, formule: o.formule }, eisen: CS.selectie.exportRijen(r, o), kantoor: o.kantoor });
+      var oud = null;
+      try { oud = JSON.parse(root.localStorage.getItem('cs-verantwoordingsregister') || 'null'); } catch (e1) { oud = null; }
+      var reg = CS.register.samenvoegen(oud, nieuw);
+      try { root.localStorage.setItem('cs-verantwoordingsregister', JSON.stringify(reg)); } catch (e2) { /* opslag vol of uit: alleen downloaden */ }
+      tekst = CS.register.exportJson(reg); soort = 'json'; naam = 'verantwoordingsregister.json';
+    } else {
+      tekst = soort === 'json' ? CS.selectie.exportJson(r, o) : CS.selectie.exportCsv(r, o);
+    }
     var blob = new Blob(['\ufeff' + tekst], { type: soort === 'json' ? 'application/json' : 'text/csv' });
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'eisenset-seal' + r.niveau + '.' + soort;
+    a.href = URL.createObjectURL(blob); a.download = naam;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
@@ -970,7 +983,7 @@
     var d = haalIndeling(state);
     var contracten = d.comps.filter(function (c) { return (niveauId(c.niveau) || c.niveau) !== 'uitzoeken'; });
     var h = '';
-    try { h += CS.onsSysteem ? CS.onsSysteem.sectie(state, contracten) : ''; } catch (eo) { /* defensief */ }
+    // Het paneel Ons systeem staat niet hier maar in het resultaatscherm zelf (sectie(state, r, datasoorten), op de selectie van het scherm).
     var losse = '';
     if (aanwezig && contracten.length && typeof CS.sjabloon.downloadTender === 'function') {
       losse += downloadRij('tender', '', 'Download het sjabloon voor deze tender', 'Eén bestand met alle percelen, eisen, weggevallen eisen en motivering.');
@@ -989,7 +1002,7 @@
     if (CS.leren && typeof CS.leren.download === 'function') {
       losse += downloadRij('leren-export', '', 'Download geleerde aanpassingen', 'Uw eerdere wijzigingen op grond van de wet, om te delen.');
     }
-    losse += '<li><button type="button" class="knop knop--link knop--klein" data-export="csv"' + kUit() + '>Eisenset als CSV</button> <button type="button" class="knop knop--link knop--klein" data-export="json"' + kUit() + '>Eisenset als JSON</button></li>';
+    losse += '<li><button type="button" class="knop knop--link knop--klein" data-export="csv"' + kUit() + '>Eisenset als CSV</button> <button type="button" class="knop knop--link knop--klein" data-export="json"' + kUit() + '>Eisenset als JSON</button>' + (CS.register ? ' <button type="button" class="knop knop--link knop--klein" data-export="register"' + kUit() + '>Verantwoordingsregister</button>' : '') + '</li>';
     h += '<details class="uitklap print-verberg" data-sleutel="losse"><summary>Losse onderdelen</summary><ul class="downloads">' + losse + '</ul></details>';
     h += '<div class="knoppenrij print-verberg"><button type="button" class="knop knop--secundair" data-actie="print"' + kUit() + '>Print dit overzicht</button>' +
       '<button type="button" class="knop knop--link" data-actie="opnieuw">Opnieuw beginnen</button></div>';
@@ -1026,6 +1039,8 @@
         '<details class="uitklap svbmaatregelen"><summary>' + esc(sv.opgenomen.length + ' opgenomen') + '</summary><ul class="lijst">' + sv.opgenomen.map(svRij).join('') + '</ul></details>' +
         '<details class="uitklap svbmaatregelen"><summary>' + esc(sv.niet.length + ' niet opgenomen, met reden') + '</summary><ul class="lijst">' + sv.niet.map(svRij).join('') + '</ul></details>'
       : '<p>' + esc('SEAL-' + r.niveau + ': geen maatregelen uit de SVB-bibliotheek op dit niveau.') + '</p>');
+    var os = '';
+    try { os = CS.onsSysteem ? CS.onsSysteem.sectie(state, r, state.ingang === 'zelf' ? [] : datasoortenUitGegevens(state)) : ''; } catch (eo) { /* defensief */ }
     var gekozenTekst = 'SEAL-' + r.niveau + (z.voorstel && z.voorstel !== z.niveau ? ' (door u gekozen; het voorstel was ' + z.voorstel.replace('seal', 'SEAL-') + ')' : (z.voorstel ? ' (voorstel bevestigd)' : ''));
     var keuzes = eind
       ? '<h2 class="tussenkop">Uw keuzes</h2><dl class="overzicht">' +
@@ -1041,13 +1056,13 @@
       overzichtRij('SEAL-niveau of profiel', /^profiel/.test(z.niveau || '') ? 'Profiel ' + z.niveau.slice(-1) + ' (SEAL-' + r.niveau + ')' : 'SEAL-' + r.niveau, doel) +
       overzichtRij('Scope', scopeTekst, doel) +
       overzichtRij('Omvang', (CS.selectie.omvangKlassen()[z.omvang] || {}).omschrijving || 'Niet bekend', doel) + '</dl>';
-    var voet = eind ? eindVoet(state, r) : '<h2 class="tussenkop">Eisenset downloaden</h2><p class="print-verberg"><button type="button" class="knop knop--secundair knop--klein" data-export="csv"' + kUit() + '>Eisenset als CSV</button> <button type="button" class="knop knop--secundair knop--klein" data-export="json"' + kUit() + '>Eisenset als JSON</button></p>';
+    var voet = eind ? eindVoet(state, r) : '<h2 class="tussenkop">Eisenset downloaden</h2><p class="print-verberg"><button type="button" class="knop knop--secundair knop--klein" data-export="csv"' + kUit() + '>Eisenset als CSV</button> <button type="button" class="knop knop--secundair knop--klein" data-export="json"' + kUit() + '>Eisenset als JSON</button>' + (CS.register ? ' <button type="button" class="knop knop--secundair knop--klein" data-export="register"' + kUit() + '>Verantwoordingsregister</button>' : '') + '</p>';
     var meer = keuzes +
       ((state.ingang === 'zelf' && z.via === 'formule' && CS.formuleUi) ? CS.formuleUi.resultaatHtml(state) : '') +
       '<h2 class="tussenkop">Weggevallen eisen</h2>' +
       (perEis.length ? '<details class="uitklap"' + (eind ? '' : ' open') + '><summary>' + esc(aantalTekst(perEis.length, 'eis valt', 'eisen vallen') + ' af door scope, omvang of gegevens') + '</summary><ul class="lijst">' + perEis.map(item).join('') + '</ul></details>' : '<p>Geen eisen vallen af door scope of omvang.</p>') +
       (niveauGroep.length ? '<details class="uitklap"><summary>' + esc(aantalTekst(niveauGroep.length, 'eis geldt', 'eisen gelden') + ' pas vanaf een ander niveau') + '</summary><ul class="lijst">' + niveauGroep.map(item).join('') + '</ul></details>' : '') +
-      svHtml + voet +
+      svHtml + voet + os +
       '<div class="melding melding--waarschuwing"><p>' + esc((CS.sjabloonTeksten && CS.sjabloonTeksten.disclaimer) || DISCLAIMER) + '</p></div>';
     // Open: niveau en aantal eisen, de downloadknop en de eisenlijst; al het andere staat onder Meer.
     return kantoorMelding(state) + '<div class="melding melding--succes"><p>SEAL-' + r.niveau + ': ' + esc(aantalTekst(r.gekozen.length, 'eis', 'eisen')) + ' voor het hele systeem.</p></div>' +
@@ -1137,7 +1152,6 @@
           contracten.map(function (c, i) { return aanwezig ? sjabloonKaart(state, c, i === 0) : ''; }).join('') + '</div>';
       }
       if (n && aanwezig) { h += documentAftekenHtml(state); }
-      try { h += CS.onsSysteem ? CS.onsSysteem.sectie(state, contracten) : ''; } catch (eo) { /* defensief */ }
       if (buiten.length) {
         h += '<div class="kaart kaart--buiten"><div class="kaart__kop"><h3 class="kaart__titel">Niet uitbesteed</h3></div>' +
           '<div class="kaart__inhoud"><p>Uw organisatie bewaart ' + (buiten.length === 1 ? 'dit gegeven' : 'deze gegevens') + ' zelf. ' + (buiten.length === 1 ? 'Het valt' : 'Ze vallen') + ' niet onder een contract.</p><ul class="lijst">' +

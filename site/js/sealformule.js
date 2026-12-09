@@ -14,7 +14,7 @@
     'geen': []
   };
   var MET_TOEGANG = ['cloud', 'beheer', 'beheer+software'];
-  var ONDERGRENS_ATLAS = 2;   // ATLAS profiel A ~ SEAL-2; geldt als wettelijk minimum
+  var ONDERGRENS_ATLAS = 2; // ATLAS profiel A ~ SEAL-2; geldt als wettelijk minimum (bereken.py)
   var EIS_DOELEN = ['SOV-2', 'SOV-3', 'SOV-4', 'SOV-7'];
   var GEWICHT = { 'SOV-1': 15, 'SOV-2': 10, 'SOV-3': 10, 'SOV-4': 15, 'SOV-5': 20, 'SOV-6': 15, 'SOV-7': 10, 'SOV-8': 5 };
   var PARAMETERS = {
@@ -60,6 +60,7 @@
     var taak = inv.taak, bereik = inv.bereik, tijd = inv.tijd, vervangtijd = inv.vervangtijd;
     var gegevens = of('gegevens', 0), ondergrens = of('ondergrens', 0), wettelijk_minimum = of('wettelijk_minimum', 0);
     var wettelijk_bron = of('wettelijk_bron', ''), scope = of('scope', 'cloud'), toegang_uitgesloten = of('toegang_uitgesloten', false);
+    var bondgenoot = of('bondgenoot', 0), bondgenoot_verdrag = of('bondgenoot_verdrag', '');
     var r5 = [0, 1, 2, 3, 4];
     [['taak', taak, r5], ['bereik', bereik, r5], ['tijd', tijd, r5], ['vervangtijd', vervangtijd, r5], ['gegevens', gegevens, r5],
       ['ondergrens', ondergrens, [0, 3]], ['wettelijk_minimum', wettelijk_minimum, r5]].forEach(function (x) { controle(x[0], x[1], x[2]); });
@@ -70,16 +71,17 @@
       throw new Error('taak 4 (vitaal proces) vraagt bereik >= 3 en tijd >= 3: een vitaal proces is per definitie ' +
         'breed en snel voelbaar. Controleer de scores.');
     }
-    var bondgenoot = of('bondgenoot', 0), bondgenoot_verdrag = of('bondgenoot_verdrag', '');
     controle('bondgenoot', bondgenoot, [0, 1]);
-    if (bondgenoot && leeg(bondgenoot_verdrag)) throw new Error('bondgenoot vraagt een getekend verdrag: noem het in bondgenoot_verdrag');
+    if (bondgenoot && leeg(bondgenoot_verdrag)) {
+      throw new Error('bondgenoot vraagt een getekend verdrag: noem het in bondgenoot_verdrag');
+    }
     if (wettelijk_minimum && leeg(wettelijk_bron)) {
       throw new Error('wettelijk_minimum vraagt een vindplaats in wettelijk_bron');
     }
     var invoer = { taak: taak, bereik: bereik, tijd: tijd, vervangtijd: vervangtijd, gegevens: gegevens,
       ondergrens: ondergrens, wettelijk_minimum: wettelijk_minimum, wettelijk_bron: wettelijk_bron,
       scope: scope, toegang_uitgesloten: !!toegang_uitgesloten,
-      bondgenoot: bondgenoot, bondgenoot_verdrag: bondgenoot_verdrag };   // bondgenoot-regel geparkeerd (Octavian 9 dec 22:24); site geeft altijd 0
+      bondgenoot: bondgenoot, bondgenoot_verdrag: bondgenoot_verdrag };
     var waarschuwingen = [], bewijsplicht = [];
 
     var scope_eff = scope;
@@ -101,13 +103,15 @@
     var impact = Math.min(taak, Math.max(bereik, tijd));
     var grens = Math.min(4, vervangtijd + 1 + (tijd >= 3 ? 1 : 0));
     var U = Math.min(impact, grens);
-    // Bondgenoot (geparkeerd; de site geeft altijd 0): alleen uitvalimpact, hooguit een niveau, niet bij taak 4. Gelijk aan bereken.py.
+    // Bondgenoot (bereken.py): alleen uitvalimpact, hooguit een niveau, niet voor vitale processen.
     if (bondgenoot) {
-      if (taak === 4) waarschuwingen.push('Bondgenoot-verlaging geldt niet voor een vitaal proces (taak 4).');
-      else if (U >= 1) {
+      if (taak === 4) {
+        waarschuwingen.push('Bondgenoot-verlaging geldt niet voor een vitaal proces (taak 4).');
+      } else if (U >= 1) {
         U -= 1;
         bewijsplicht.push('Bondgenoot-verlaging toegepast (verdrag: ' + bondgenoot_verdrag + '): aantonen dat het verdrag ' +
-          'getekend en wederkerig is, capaciteit voor ons reserveert, en dat de overname in de laatste 12 maanden is geoefend.');
+          'getekend en wederkerig is, capaciteit voor ons reserveert, en dat de overname in de ' +
+          'laatste 12 maanden is geoefend.');
       }
     }
     var G = inLijst(MET_TOEGANG, scope_eff) ? gegevens : 0;
@@ -197,7 +201,7 @@
         eis[doel] = 0;
         vorm[doel] = (n >= 1 || doel === 'SOV-8') ? 'gunning' : 'geen';
       }
-      // Ondergrens ATLAS/SVB (Octavian 9 dec 2026, telt als wet): op de eisdoelen nooit lager dan SEAL 2 (zoals bereken.py, PR 32).
+      // Ondergrens ATLAS/SVB (Octavian 9 dec 2026, telt als wet): op de eisdoelen nooit lager dan SEAL 2 (profiel A).
       if (inLijst(EIS_DOELEN, doel) && eis[doel] < ONDERGRENS_ATLAS) {
         r[doel] += '; verhoogd tot ' + ONDERGRENS_ATLAS + ' door de ondergrens ATLAS/SVB (profiel A)';
         per_doel[doel] = Math.max(per_doel[doel], ONDERGRENS_ATLAS);

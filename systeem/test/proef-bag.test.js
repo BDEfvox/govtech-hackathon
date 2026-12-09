@@ -26,10 +26,17 @@ test('BAG-opname: echte run op de casus bag-purmerend, geldig voor de pagina', (
   assert.equal(M.ai.fouten, 0);
 });
 
-test('BAG-opname: de selectie is die van data/selectie-bag-purmerend.json (46 gekozen, 73 afgevallen)', () => {
-  assert.deepEqual(M.clausules.map((c) => c.id), SELECTIE.gekozen.map((g) => g.id));
+// De opname is een echte live-run op de bibliotheek van 119 eisen en is niet opnieuw opgenomen na de overstap naar 141
+// (daar is een live taalmodel en Metis voor nodig). Daarom hoort ze bij de vastgezette casus van 119 eisen, niet bij
+// data/selectie-bag-purmerend.json (nu 141 eisen: 66 gekozen, 75 afgevallen).
+test('BAG-opname: de selectie is die van de vastgezette casus van 119 eisen (46 gekozen, 73 afgevallen)', () => {
+  const md = fs.readFileSync(path.join(SYSTEEM, 'casussen/bag-purmerend-119-eisen.md'), 'utf8');
+  const tabel = md.split('## Gekozen eisen')[1].split('## Afvallers')[0];
+  const ids = [...tabel.matchAll(/^\| ([a-z][a-z0-9-]*) \|/gm)].map((m) => m[1]);
+  assert.deepEqual(M.clausules.map((c) => c.id), ids);
   assert.equal(M.clausules.length, 46);
   assert.equal(M.selectie.afvallers.length, 73);
+  assert.equal(SELECTIE.bibliotheek.aantal, 141, 'data/ is al op 141 eisen; de opname nog niet');
 });
 
 test('BAG-opname: de eisenset verschilt van het zaaksysteem waar de scope verschilt', () => {
