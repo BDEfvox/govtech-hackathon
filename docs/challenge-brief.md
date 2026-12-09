@@ -195,7 +195,7 @@ The premise "requirements are immutable from publication" is **legally not quite
 | **Equivalent certificates and labels** | Equivalent certificates and other proof must be accepted | Aw 2.78a–b; Dir. 62(1) | "ISO 27001 *of gelijkwaardig*"; never a single certifier |
 | **Supplier requirements linked to the contract** | Only requirements on bidder and bid "die verband houden met en … in een redelijke verhouding staan tot het voorwerp van de opdracht" | Aw 2.90 lid 8 | Keep supplier-level SEAL criteria (ownership, control) tied to the service delivered |
 | **Non-discrimination / GPA** | Equal treatment of suppliers from GPA countries; no less favourable treatment "on the basis of the degree of foreign affiliation or ownership" | Dir. 18, 25; GPA art. IV | Avoid nationality/ownership knock-outs. Prefer **functional** sovereignty requirements: enforceable EU law, no exposure to extraterritorial access, customer-held keys, EU-based operations, exit capability. Cabinet policy is country-neutral too |
-| **Accessibility** | Technical specifications take accessibility into account | Aw 2.75 lid 4; Wet digitale overheid | WCAG 2.2 / EN 301 549 is a legal floor for public-facing software |
+| **Accessibility** | Technical specifications take accessibility into account | Aw 2.75 lid 4; Wet digitale overheid | EN 301 549 is a legal floor for public-facing software: today that means WCAG 2.1 A and AA ([Digitoegankelijk](https://www.digitoegankelijk.nl/wetgeving/wat-is-verplicht), checked 9 Dec 2026); an update to WCAG 2.2 is announced |
 | **Open standards** | Gemeenten, provincies, Rijk, waterschappen and uitvoeringsorganisaties must ask for the relevant standards on the Forum Standaardisatie list, or explain in the annual report | Forum Standaardisatie; Instructie Rijksdienst art. 3 (Rijk, ≥ €50k) | Select only the standards *relevant to the scope* (Hilversum asked an ESB for election and water standards; see [§10](#10-lessons-from-the-example-tenders)) |
 
 ---
@@ -330,7 +330,7 @@ Even these public requirements often rest on weak proof ("Verklaring", "Contract
 | **Grip op SSD** v3.0 | CIP | PDF | Secure software development requirements |
 | **VNG model verwerkersovereenkomst** | VNG Beheergroep VWO | Document | Standard GDPR annex |
 | **Haven, Common Ground, GEMMA** | VNG | Web | Platform independence and architecture references |
-| **Digitoegankelijk / EN 301 549 (WCAG 2.2)** | Logius | Web | Legal accessibility floor |
+| **Digitoegankelijk / EN 301 549 (WCAG 2.1 A and AA; update to 2.2 announced)** | Logius | Web | Legal accessibility floor |
 | **PIANOo MVI criteriatool** | Rijkswaterstaat / PIANOo | Web tool | UX precedent: ready-made minimum requirements and award criteria per product group at three ambition levels (basis / significant / ambitieus), each with a unique number. Its own warning: "Het zonder nadere afweging overnemen van eisen en criteria is niet de bedoeling." |
 | **TenderNed open data** | PIANOo, CC0 | Dataset + API (account needed); individual documents downloadable | Real tender texts to test against |
 | **RVICTO-MDA 2026** (Rijk, TenderNed 414368) | Rijk framework agreement | Tender document | Example of SEAL used as a *wish* under the sub-criterion "Risico's/Kansen", not as a knock-out |

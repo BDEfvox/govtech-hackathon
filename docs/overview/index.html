@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inkooptafel route map</title>
-<meta name="claude:search" content="Product-style overview of how Dutch public IT procurement works and where the Inkooptafel challenge tool fits, in seven views. The first view, Our system, is the team's system design from the 9 Dec sketch as a node diagram (inputs SEAL, FUNC and WET, the AI that suggests sourced requirements, the ambtenaar check, and the PvE), with a detail card per box and an optional GreenPT overlay. The second view, Redeneerboom, is the reasoning tree: step by step how the system reaches its result on VNG's cloud catalogue, who decided each step (rule, chat model, Metis signal or ambtenaar) and what was left out and why. The procurement flow shows seven phases with how much the requirements can still change; the requirement funnel narrows VNG's real 59-requirement cloud catalogue to the knock-out eisen of one tender. Further views cover SEAL and classification (including the core problem that SEAL levels must first be translated into measurable criteria), the lock points and legal guardrails, and a searchable reference of the rest of the challenge brief.">
+<meta name="claude:search" content="Product-style overview of how Dutch public IT procurement works and where the Inkooptafel challenge tool fits, in seven views. The first view, Our system, is the team's system design from the 9 Dec sketch as a node diagram (inputs SEAL, FUNC and WET, the AI that suggests sourced requirements, the ambtenaar check, and the PvE), with a detail card per box and an optional GreenPT overlay. Below the sketch, the WET branch is worked out in two bands: band 1, the WET pipeline at build time (finding sources, the source register, fetching, parsing with scripts and open-source tools, source fragments with an exact quote check, rule cards drafted by the chat model and approved by a person), and band 2, a zoom into the AI and Suggesties boxes showing how SEAL, FUNC and WET combine per tender (threshold and regime, legal floors added, selection, proportionality weighed, wording checked). Each box is tagged demo (Thursday 10 Dec) or later, and a summary card lists the roles of scripts, GreenPT embeddings, the chat model and Metis, the limitations, the work list and what is still unconfirmed. The second view, Redeneerboom, is the reasoning tree: step by step how the system reaches its result on VNG's cloud catalogue, who decided each step (rule, chat model, Metis signal or ambtenaar) and what was left out and why. The procurement flow shows seven phases with how much the requirements can still change; the requirement funnel narrows VNG's real 59-requirement cloud catalogue to the knock-out eisen of one tender. Further views cover SEAL and classification (including the core problem that SEAL levels must first be translated into measurable criteria), the lock points and legal guardrails, and a searchable reference of the rest of the challenge brief.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:#f4f5f7;--card:#fff;--line:#e3e5e9;--ink:#16181d;--muted:#667085;--accent:#2f5bea;--aink:#2f5bea;--ok:#12a150;--warn:#d08700;--bad:#d92d20;--dark:#9b1c1c;--okt:#0e7d3d;--warnt:#9a6400;--badt:#d92d20;--darkt:#9b1c1c}
@@ -292,6 +292,32 @@ td details p{color:var(--muted);font-size:13px;margin-top:4px}
 .sy .gm text{fill:var(--warnt)}
 .sy .dash .sy-bx{stroke-dasharray:6 4}
 #sy-card .sy-lk{margin-top:12px}
+
+/* wet-pijplijn bands inside our system */
+.sy text.wp-s{font-size:12px;font-weight:500;fill:var(--muted)}
+.sy .wp-tg rect{stroke-width:1.25}
+.sy .wp-tg text{font-size:10.5px;font-weight:600}
+.sy .wp-tg.d rect{fill:color-mix(in srgb,var(--ok) 14%,var(--card));stroke:var(--ok)}
+.sy .wp-tg.d text{fill:var(--okt)}
+.sy .wp-tg.l rect{fill:var(--card);stroke:color-mix(in srgb,var(--ink) 32%,var(--card))}
+.sy .wp-tg.l text{fill:var(--muted)}
+.sy .sy-nb{pointer-events:none}
+.sy .sy-nb circle{fill:var(--card);stroke:var(--accent);stroke-width:1.5}
+.sy .sy-nb text{font-size:11px;font-weight:700;fill:var(--aink)}
+#sy-card .wp-band{color:var(--muted);font-size:13px;font-weight:500;margin-bottom:4px}
+#sy-card ul{display:grid;gap:4px}
+#sy-card .wp-parts{gap:8px}
+.wp-parts{list-style:none;padding:0;display:grid;gap:8px}
+.wp-parts>li{padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.wp-parts>li[aria-current=true]{border-color:var(--accent);background:var(--tint)}
+.wp-ph{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.wp-ph b{font-weight:600}
+.wp-parts p{color:var(--muted);font-size:14px;margin-top:4px}
+#wp-sum>h3{font-size:18px;font-weight:600;line-height:1.35;margin-bottom:4px}
+#wp-sum .cs{color:var(--muted);font-size:14px;max-width:80ch}
+#wp-sum ul,#wp-sum ol{display:grid;gap:4px;max-width:90ch}
+#wp-sum .wp-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin-top:16px}
+@media (max-width:959px){#wp-sum .wp-two{grid-template-columns:minmax(0,1fr)}}
 
 /* redeneerboom */
 .chip.mt{color:var(--warnt);border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--card))}
@@ -663,7 +689,7 @@ const GR=[
  [`Equivalent certificates and labels`,`Equivalent certificates and other proof must be accepted`,`Aw 2.78a–b; Dir. 62(1)`,`"ISO 27001 of gelijkwaardig"; never a single certifier`],
  [`Supplier requirements linked to the contract`,`Only requirements on bidder and bid "die verband houden met en … in een redelijke verhouding staan tot het voorwerp van de opdracht"`,`Aw 2.90 lid 8`,`Keep supplier-level SEAL criteria (ownership, control) tied to the service delivered`],
  [`Non-discrimination / GPA`,`Equal treatment of suppliers from GPA countries; no less favourable treatment "on the basis of the degree of foreign affiliation or ownership"`,`Dir. 18, 25; GPA art. IV`,`Avoid nationality/ownership knock-outs. Prefer functional sovereignty requirements: enforceable EU law, no exposure to extraterritorial access, customer-held keys, EU-based operations, exit capability. Cabinet policy is country-neutral too`],
- [`Accessibility`,`Technical specifications take accessibility into account`,`Aw 2.75 lid 4; Wet digitale overheid`,`WCAG 2.2 / EN 301 549 is a legal floor for public-facing software`],
+ [`Accessibility`,`Technical specifications take accessibility into account`,`Aw 2.75 lid 4; Wet digitale overheid`,`EN 301 549 is a legal floor for public-facing software: today that means WCAG 2.1 A and AA (Digitoegankelijk, checked 9 Dec 2026); an update to WCAG 2.2 is announced`],
  [`Open standards`,`Gemeenten, provincies, Rijk, waterschappen and uitvoeringsorganisaties must ask for the relevant standards on the Forum Standaardisatie list, or explain in the annual report`,`Forum Standaardisatie; Instructie Rijksdienst art. 3 (Rijk, ≥ €50k)`,`Select only the standards relevant to the scope (Hilversum asked an ESB for election and water standards; see Lessons)`]
 ];
 const BIO2C=[
@@ -726,7 +752,7 @@ const RS=[
  [`Grip op SSD v3.0`,`CIP`,`PDF`,`Secure software development requirements`],
  [`VNG model verwerkersovereenkomst`,`VNG Beheergroep VWO`,`Document`,`Standard GDPR annex`],
  [`Haven, Common Ground, GEMMA`,`VNG`,`Web`,`Platform independence and architecture references`],
- [`Digitoegankelijk / EN 301 549 (WCAG 2.2)`,`Logius`,`Web`,`Legal accessibility floor`],
+ [`Digitoegankelijk / EN 301 549 (WCAG 2.1 A and AA; update to 2.2 announced)`,`Logius`,`Web`,`Legal accessibility floor`],
  [`PIANOo MVI criteriatool`,`Rijkswaterstaat / PIANOo`,`Web tool`,`UX precedent: ready-made minimum requirements and award criteria per product group at three ambition levels (basis / significant / ambitieus), each with a unique number. Its own warning: "Het zonder nadere afweging overnemen van eisen en criteria is niet de bedoeling."`],
  [`TenderNed open data`,`PIANOo, CC0`,`Dataset + API (account needed); individual documents downloadable`,`Real tender texts to test against`],
  [`RVICTO-MDA 2026 (Rijk, TenderNed 414368)`,`Rijk framework agreement`,`Tender document`,`Example of SEAL used as a wish under the sub-criterion "Risico's/Kansen", not as a knock-out`]
@@ -1178,26 +1204,38 @@ const SYS={
   p:`One SEAL level for the whole solution (team decision, 9 Dec). It comes from step 2 of the challenge (DACC matrix, ATLAS profile or own risk assessment), and the tool records where it came from. An LLM may not decide it (challenge rule). Open: one overall level, or a minimum per sovereignty objective as the EU framework does. In the tool, the SEAL level expands into measurable criteria per sovereignty objective, each with a test, a proof and its strength (see SEAL & classification).`},
  func:{t:`FUNC`,
   s:`The inkoper supplies the functionality: what is being bought.`,
-  p:`Structured choices, not free text: delivery model (SaaS, PaaS, IaaS, on-premise, hosting, development), module or core system, personal data yes/no, integrations, contract value and term, and buyer type (gemeente → GIBIT; Rijk → ARBIT/ARVODI and the Rijk cloud policy).`},
+  p:`Structured choices, not free text: delivery model (SaaS, PaaS, IaaS, on-premise, hosting, development), module or core system, personal data yes/no, integrations, contract value and term, and buyer type (gemeente → GIBIT; Rijk → ARBIT/ARVODI and the Rijk cloud policy). The WET rules also need three fields: a public-facing website or app, whether the buyer falls under the Cyberbeveiligingswet (ja / nee / onbekend), and the functional domain, which picks the Forum standards. See band 2, step 1.`},
  wet:{t:`WET`,
   s:`The law is not the inkoper's job: our system supplies the current rules that apply. In the sketch, WET is crossed out on the inkoper side and moved here.`,
-  p:`Each rule is stored with its source, version and the date it was last checked, and the tool shows that date. Three groups: Proportionaliteit, Specificaties & gelijke behandeling, Wettelijke ondergrenzen.`},
+  p:`Built by the WET pipeline in band 1 below the sketch. Scripts fetch and parse public sources, the Chat-LLM drafts rule cards, and a person approves each card. The approved cards form a versioned regelset. Each rule keeps its source fragment, version and retrieval date, and the tool shows that date. In band 2 the three groups act on the requirement list in different ways: Wettelijke ondergrenzen add requirements, Proportionaliteit weighs each one against the purchase, and Specificaties & gelijke behandeling checks the wording.`,
+  b1:1},
  prop:{t:`Proportionaliteit`,
   s:`Proportionaliteit.`,
-  p:`Only requirements "die in een redelijke verhouding staan tot het voorwerp van de opdracht" (Aw art. 1.10 lid 1). The Gids Proportionaliteit (3rd revision, Jan 2022) is pas toe of leg uit (Aw 1.10 lid 3–4). Requirements on the supplier must relate to the contract (Aw 2.90 lid 8). Tool: warn when a heavy requirement meets a small purchase, and draft the motivation text.`},
+  p:`Weighs every candidate requirement against the purchase (band 2, step 5). The law allows only requirements "die in een redelijke verhouding staan tot het voorwerp van de opdracht" (Aw art. 1.10 lid 1). The Gids Proportionaliteit (3rd revision, Jan 2022) is pas toe of leg uit (Aw 1.10 lid 3–4). Requirements on the supplier must relate to the contract (Aw 2.90 lid 8), and a required minimum turnover may be at most 3× the contract value (Aw 2.90 lid 5). The tool blocks a requirement only at a hard legal limit. Otherwise it warns when a heavy requirement meets a small purchase and drafts the motivation text. The ambtenaar decides.`,
+  src:[`Aanbestedingswet 2012 (wetten.overheid.nl, BWBR0032203): art. 1.10, art. 2.90 lid 5 and lid 8.`,`Gids Proportionaliteit, 3e herziening (PIANOo PDF, "gewijzigd op 1 januari 2022"): the voorschriften in chapters 3–4.`,`PIANOo threshold page: the 2026–2027 amounts.`],
+  lim:[`"Redelijke verhouding" is an open norm. The tool can flag it but not decide it.`,`What counts as "heavy" or "small" is our own heuristic and still needs validating.`],
+  b1:1},
  spec:{t:`Specificaties & gelijke behandeling`,
   s:`An empty box under WET in the sketch.`,
-  p:`Technical specifications may not create unjustified obstacles to competition (Aw 2.75 lid 6). No brands or origins; references carry "of gelijkwaardig" (Aw 2.76 lid 2–4). Equivalent certificates must be accepted (Aw 2.78a–b). Suppliers from GPA countries may not be treated worse because of foreign ownership (Directive 2014/24/EU art. 25; GPA art. IV). Tool: flag brand names, append "of gelijkwaardig", and prefer functional sovereignty requirements over nationality knock-outs.`},
+  p:`Technical specifications may not create unjustified obstacles to competition (Aw 2.75 lid 6). No brands or origins; references carry "of gelijkwaardig" (Aw 2.76 lid 2–4). Equivalent certificates must be accepted (Aw 2.78a–b). Suppliers from GPA countries may not be treated worse because of foreign ownership (Directive 2014/24/EU art. 25; GPA art. IV). Tool: flag brand names, append "of gelijkwaardig", and prefer functional sovereignty requirements over nationality knock-outs. In band 2, step 6, a script checks the wording against word lists, Metis adds yes/no signals, and the Chat-LLM proposes a functional rewrite next to the original.`,
+  src:[`Aanbestedingswet 2012: art. 2.75 lid 6, art. 2.76 lid 2–4, art. 2.78a–b.`,`Directive 2014/24/EU (EUR-Lex, CELEX 32014L0024), official Dutch text: art. 18, 25, 42 and 62.`,`WTO GPA art. IV (wto.org).`,`Kabinet, Visie Digitale autonomie en soevereiniteit (Dec 2025): the country-neutral policy.`],
+  lim:[`Word lists give false positives and miss new brand names, so they only flag.`,`A rewritten requirement is no longer verbatim source text.`],
+  b1:1},
  floor:{t:`Wettelijke ondergrenzen`,
   s:`An empty box under WET in the sketch.`,
-  p:`Always included when they apply: BIO2 (mandatory through the Cyberbeveiligingswet since 15 Aug 2026 for entities in scope), the AVG art. 28 verwerkersovereenkomst, accessibility (Wet digitale overheid; EN 301 549 / WCAG 2.2), the Forum Standaardisatie "pas toe of leg uit" list (only the standards that fit the scope), and for the Rijk the cloud policy of 3 Jul 2026.`},
+  p:`Added whenever their condition is met (band 2, step 3) and marked as legal floors; removing one needs a written reason. BIO2 (mandatory through the Cyberbeveiligingswet since 15 Aug 2026 for entities in scope). The AVG art. 28 verwerkersovereenkomst. Accessibility: the Besluit digitale toegankelijkheid overheid requires EN 301 549, which today means WCAG 2.1 A and AA, and Digitoegankelijk has announced an update to WCAG 2.2. The Forum Standaardisatie "pas toe of leg uit" list, only the standards that fit the scope. For the Rijk, the cloud policy of 3 Jul 2026.`,
+  src:[`BIO2 v1.3 (Stcrt. 2026, 7416), supplier controls 5.19–5.23; Cyberbeveiligingsbesluit (Stb. 2026, 189).`,`AVG art. 28 (EUR-Lex, CELEX 32016R0679); VNG model verwerkersovereenkomst.`,`Besluit digitale toegankelijkheid overheid (BWBR0040936), art. 2.3–2.4 as linked from Digitoegankelijk's "Wat is verplicht" page.`,`Forum Standaardisatie list as open data: SPARQL endpoint sparql.noraonline.nl/nora/sparql, licence CC0.`,`Herziening rijksbreed cloudbeleid (3 Jul 2026), Rijk only.`],
+  lim:[`The floors depend on facts the inkoper supplies (personal data, public-facing, Cbw scope). An "onbekend" answer gives a flag, never a silent skip.`],
+  b1:1},
  ai:{t:`AI: analyse substituenten, verificatie door opsporing bronnen`,
   s:`The AI combines SEAL, FUNC and WET, analyses them, and verifies every requirement by finding its sources.`,
-  p:`Search a fixed corpus of public sources (EU Cloud Sovereignty Framework, VNG cloud catalogue, GIBIT 2025, BIO2, Forum Standaardisatie list and more). Verification is mechanical: every candidate carries a verbatim quote, and the system checks that exact text against the stored source document and records version, article or ID, URL and retrieval date. A candidate whose quote isn't found never reaches the ambtenaar. Prompts contain only public sources and the structured SEAL and FUNC inputs, never case documents shared only via Alkemio.`,
+  p:`Search a fixed corpus of public sources (EU Cloud Sovereignty Framework, VNG cloud catalogue, GIBIT 2025, BIO2, Forum Standaardisatie list and more). Verification is mechanical: every candidate carries a verbatim quote, and the system checks that exact text against the stored source document and records version, article or ID, URL and retrieval date. A candidate whose quote isn't found never reaches the ambtenaar. Prompts contain only public sources and the structured SEAL and FUNC inputs, never case documents shared only via Alkemio. Band 2 below the sketch zooms into this box and the next one.`,
+  b2:1,
   g:`Chat-LLM: searches the public sources for extra candidates outside the catalogue and writes the plain-Dutch "why this applies". Every candidate it finds still needs a verbatim quote that passes the exact-match check. Metis (signal only): (1) relevance per candidate given the FUNC profile, e.g. "Is deze eis relevant voor een SaaS-zaaksysteem met persoonsgegevens?", which sorts the list and flags uncertain items but never drops one; (2) tags: type (knock-out eis / wens / uitvoeringsvoorwaarde / contractbepaling), SOV objective (SOV-1…8) and delivery model, best set once when the catalogue is built, with a person confirming.`},
  sug:{t:`Suggesties voor eisen, onderbouwd met bronnen`,
   s:`Suggested requirements, each backed by its sources.`,
-  p:`Two streams. (1) Rule stream: a catalogue of sourced requirements plus a rule table that picks by SEAL and FUNC, with the same result every time and a reason for every requirement it leaves out. (2) AI stream: extra candidates the AI found in the sources, marked "AI-voorstel". The challenge asks for a reason per dropped requirement, and the jury compares coverage with the DACC library; the rule stream is what makes both possible.`,
+  p:`Two streams. (1) Rule stream: a catalogue of sourced requirements plus a rule table that picks by SEAL and FUNC, with the same result every time and a reason for every requirement it leaves out. (2) AI stream: extra candidates the AI found in the sources, marked "AI-voorstel". The challenge asks for a reason per dropped requirement, and the jury compares coverage with the DACC library; the rule stream is what makes both possible. Band 2, step 4 shows where the two streams sit between the WET steps.`,
+  b2:1,
   g:`Metis (signal only): (1) support check after the exact-quote match: "Ondersteunt deze bronpassage deze eis?" A low probability flags "bron dekt de eis mogelijk niet". (2) Text flags: "Noemt deze eis een merk, product of herkomst?", "Is deze eis toetsbaar met het genoemde bewijs?", "Vraagt deze eis kennis in plaats van een prestatie?", "Sluit deze eis leveranciers uit op nationaliteit of eigendom?".`},
  tree:{t:`Redeneerboom`,
   s:`Team decision (9 Dec): the AI shows its reasoning as a tree: which requirements it found, in which sources, which it chose, why, and how it reached the result. The ambtenaar checks the suggestions with this tree next to them.`,
@@ -1211,8 +1249,249 @@ const SYS={
   s:`If incorrect, the official can edit the requirement directly, or let the analysis run again. An edited requirement goes into Individuele eisen (team decision, 9 Dec).`,
   p:`The edited requirement keeps its original source and is marked "aangepast door ambtenaar". If the edit no longer matches what the source says, it is marked "eigen tekst, geen bron".`}
 };
+/* ---------- WET-pijplijn: band 1 (bouwtijd) and band 2 (per aanbesteding) ---------- */
+/* Proposal of 9 Dec. Box labels Dutch, card text English. Tags: d = in the demo (do 10 dec), l = later. */
+const WHO={s:[`Script`,``],r:[`Regel`,`ok`],o:[`Open source`,``],e:[`GreenPT-embedding`,`acc`],c:[`Chat-LLM`,`acc`],m:[`Metis (signaal)`,`mt`],h:[`Team / jurist`,`bd`],i:[`Inkoper`,``],a:[`Ambtenaar`,`bd`]};
+const TAG={d:[`demo · do 10 dec`,`ok`],l:[`later`,``]};
+const WP1=[
+ {id:`b1`,t:`1. Bronnen vinden`,w:`mens kiest · script telt`,g:`d`,who:`hsc`,
+  k:[[[`Startlijst`,`brief §9 en §15`],`d`,`Hand-picked from the challenge brief: Aanbestedingswet 2012, Gids Proportionaliteit, Directive 2014/24/EU, WTO GPA, BIO2, Cyberbeveiligingsbesluit, AVG, Besluit digitale toegankelijkheid overheid, the Forum Standaardisatie list, the Rijk cloud policy and the PIANOo thresholds.`],
+     [[`Verwijzingen in`,`opgehaalde teksten`],`l`,`A script scans every fetched text for references (article numbers, "Stcrt.", "Stb.", CELEX numbers, BWBR ids, ECLI numbers) and lists the ones not yet in the register, most-cited first. For example, the Gids cites Aw articles and BIO2 cites standards.`],
+     [[`Voorstellen van`,`de Chat-LLM`],`l`,`Given a FUNC profile, the GreenPT chat model suggests sources it thinks apply, each with a URL. A person checks each one and adds it or not. A model suggestion never enters the register on its own.`],
+     [[`Dekkingscheck`],`d`,`A script checks that every article, control or ID cited in the brief or in a rule card resolves to a stored fragment, and that every registered source yields at least one fragment. It reports the gaps. It cannot find a source nobody named.`]],
+  what:`Decides which public texts count as WET. Nothing enters the register automatically: a script and the Chat-LLM only propose, and a team member adds the source.`,
+  io:`Brief §9 and §15, references inside fetched texts and Chat-LLM proposals → a reviewed list of sources to register, plus a gap report.`,
+  now:`Not built. The brief's source lists (§9, §15) are the start list. site/js/sjabloon-teksten.js already names a source per clause in its "bron" field.`,
+  lim:[`Coverage is limited to what someone names: a source missing from the register is invisible to the whole system.`,`The jury compares against the DACC library, which is shared only via Alkemio, so we cannot measure our coverage against it.`,`Chat-LLM source suggestions can be outdated or invented, which is why a person adds every source.`],
+  todo:[`Demo: write the start list into the register (step 2).`,`Demo: a coverage-check script over the demo rule cards.`,`Later: a citation extractor, and Chat-LLM source suggestions with a review queue.`]},
+ {id:`b2`,t:`2. Bronregister`,w:`mens beheert`,g:`d`,who:`h`,
+  k:[[[`wetten.overheid.nl`,`Aw · Bdto · Cbw`],`d`,`Basiswettenbestand. Aw 2012 is BWBR0032203; the Besluit digitale toegankelijkheid overheid is BWBR0040936. Our fetcher got a bot check on wetten.overheid.nl, so the machine route (SRU search, XML per version) is still to be confirmed. Legislation and court rulings carry no copyright (Auteurswet art. 11).`],
+     [[`Staatscourant +`,`Staatsblad`,`BIO2 · Cbb`],`d`,`officielebekendmakingen.nl: BIO2 v1.3 (Stcrt. 2026, 7416) and the Cyberbeveiligingsbesluit (Stb. 2026, 189). The HTML pages load, with numbered headings and "Artikel n". An XML version and an SRU endpoint are still to be confirmed.`],
+     [[`EUR-Lex`,`2014/24/EU · AVG`],`d`,`Directive 2014/24/EU (CELEX 32014L0024) and the AVG/GDPR (CELEX 32016R0679). The HTML text loads by CELEX number. Quote the official Dutch language version, so no translation is needed. Formex XML and the CELLAR API are still to be confirmed.`],
+     [[`Forum`,`Standaardisatie`,`SPARQL · CC0`],`d`,`The pas-toe-of-leg-uit list as linked open data (FSKM model, published via NORA). SPARQL endpoint sparql.noraonline.nl/nora/sparql, licence CC0 1.0. Fields include status, functioneel toepassingsgebied, nut and werking.`],
+     [[`PDF's en pagina's`,`Gids · cloudbeleid`,`GPA · drempels`],`d`,`Gids Proportionaliteit, 3e herziening (PIANOo PDF, "gewijzigd op 1 januari 2022", no other version id). Herziening rijksbreed cloudbeleid (3 Jul 2026, Tweede Kamer document). WTO GPA art. IV. The PIANOo threshold page, the VNG model verwerkersovereenkomst and Digitoegankelijk's "Wat is verplicht".`],
+     [[`Jurisprudentie`,`Rechtspraak-API`,`HvJ EU`],`l`,`Rechtspraak open data: an Atom index (data.rechtspraak.nl/uitspraken/zoeken) and XML per ECLI (data.rechtspraak.nl/uitspraken/content?id=…), at most 10 requests per second. CJEU judgments come via EUR-Lex. Used as context for motivation texts, not as rules.`]],
+  what:`One versioned file listing every WET source and how to fetch it. It is the only input for fetching: the pipeline never fetches a source that is not in it. The same register and pipeline also take the catalogue sources (VNG cloud catalogue, GIBIT 2025, EU Cloud Sovereignty Framework) for the rule stream; this band shows the WET part.`,
+  io:`Reviewed source list → one entry per source: id, title, issuer, kind (wet, AMvB, beleidsregel, EU-richtlijn, verordening, verdrag, richtsnoer, standaardenlijst), binding strength (dwingend, pas toe of leg uit, beleid, advies), who it applies to (Rijk, gemeente or all; above or below the threshold), access method and URL, format, version id, licence, check frequency and owner.`,
+  now:`Not built. The VNG catalogue (docs/overview/data/vng-cloud-pve.json) already has the source block this register generalises: title, URL, status and retrieval date.`,
+  lim:[`Several machine routes are unconfirmed: BWB SRU/XML, Staatscourant XML/SRU, EUR-Lex Formex/CELLAR. The demo uses downloaded snapshots instead.`,`Licences differ. Legislation and court rulings carry no copyright and the Forum list is CC0, but the PIANOo, VNG and Tweede Kamer documents state no licence. Store snapshots privately and publish quotes only.`,`Who a source applies to (Rijk or gemeente, above or below the threshold) is a judgement per source and needs a jurist's check.`],
+  todo:[`Demo: register.json with about 10 WET sources.`,`Later: confirm each machine route and licence, and add a source review screen.`]},
+ {id:`b3`,t:`3. Ophalen`,w:`script`,g:`d`,who:`s`,
+  k:[[[`Download per bron`,`API of bestand`],`d`,`One small fetcher per access method: SRU/XML, HTML by CELEX, a SPARQL query, a PDF download. Demo: manual download, then the same hashing script.`],
+     [[`SHA-256 +`,`ophaaldatum`],`d`,`The hash identifies the exact file. If the hash changes, the file changed.`],
+     [[`Versie-ID`,`geldig vanaf · nr.`],`d`,`Whatever version id the source exposes: the BWB "geldig vanaf" date, the Stcrt/Stb number, the CELEX number and consolidation date, the PDF's revision text ("3e herziening"). If there is none, the hash plus the retrieval date is the version.`],
+     [[`Dagelijks opnieuw:`,`diff per fragment`],`l`,`Monitoring: re-fetch on the register's schedule, re-parse, and compare fragment hashes. A changed fragment sends every rule card that cites it back to concept (step 7).`]],
+  what:`A script downloads each registered source and stores the exact bytes as a snapshot that never changes, so every quote can be traced to the file it came from.`,
+  io:`Register entry → snapshot file + SHA-256 hash + retrieval date + version id.`,
+  now:`Not built.`,
+  lim:[`Bot checks and rate limits: wetten.overheid.nl showed our fetcher a bot check, and Rechtspraak allows at most 10 requests per second.`,`A changed hash means the file changed, not that the law changed: a new layout changes the hash too. The fragment diff narrows it down.`,`PDFs often carry no version id, so "is this the latest version?" cannot always be proven automatically.`],
+  todo:[`Demo: snapshots of the demo texts and the hash script.`,`Later: a fetcher per access method, a schedule and the diff.`]},
+ {id:`b4`,t:`4. Ontleden`,w:`script + open source`,g:`d`,who:`so`,
+  k:[[[`XML / HTML`,`artikel · lid`],`l`,`Legal XML and HTML already mark up articles and paragraphs, so a parser reads them directly. This gives the best fidelity.`],
+     [[`SPARQL → tabel`],`l`,`The Forum list comes back as rows, one per standard with its toepassingsgebied. No prose to parse.`],
+     [[`PDF met tekstlaag`,`pdfplumber · Docling`],`l`,`pdfplumber (MIT) for plain text PDFs. Docling (MIT, runs locally) for layout, reading order and tables. Not PyMuPDF, which is AGPL.`],
+     [[`Scan → OCR`,`Tesseract (nld)`],`l`,`Only for scanned pages: Tesseract (Apache-2.0) with its Dutch "nld" model, via Docling. OCR text is marked as OCR and a person always spot-checks it. GreenPT has no OCR endpoint, and its vision chat models generate text, so they are never used to transcribe law.`],
+     [[`Tellingen +`,`steekproef`],`l`,`Checks per source: the number of articles, controls or rows found against the expected count (for example BIO2 controls 5.19–5.23, or VNG's 59 requirements). A person compares a random sample with the original.`]],
+  what:`Splits each snapshot into the smallest citable units (article, lid, onderdeel, control, voorschrift, table row) with deterministic parsers. No language model touches the text, so no word can change.`,
+  io:`Snapshot → structured units with their locator.`,
+  now:`Not built. Demo: the roughly 30 fragments the demo rule cards need are cut by hand from the snapshots. They then go through the same quote check as everything else.`,
+  lim:[`PDFs break text: line-end hyphens, soft hyphens, headers and footers, footnotes, two columns, tables across pages.`,`OCR makes character errors, and an OCR fragment passes the quote check against its own wrong text. That is why OCR text needs a person.`,`A PDF's page numbers and its printed page numbers can differ, so store both.`],
+  todo:[`Demo: hand-cut fragments for the cited articles.`,`Later: a parser per format, the Docling/Tesseract pipeline and the count checks.`]},
+ {id:`b5`,t:`5. Bronfragmenten`,w:`script · GreenPT`,g:`d`,who:`se`,
+  k:[[[`ID + vindplaats`,`art. · lid · § · p.`],`d`,`A stable id per fragment (for example aw2012/art2.76/lid2 plus the version), with a locator people can read.`],
+     [[`Originele tekst,`,`genormaliseerd,`,`hash`],`d`,`Normalisation is fixed and small: Unicode NFC, whitespace collapsed, soft hyphens removed, words split by a line-end hyphen joined, curly quotes made straight, ligatures expanded. Nothing else. The original text and its offsets are kept for display.`],
+     [[`Citaatcontrole`,`exact, geen fuzzy`],`d`,`A quote passes only if its normalised form occurs in the normalised fragment and the cited locator is that fragment. No fuzzy matching. A pass proves the words exist in the source; it does not prove they support the requirement.`],
+     [[`Zoekindex: BM25 +`,`green-embedding`],`l`,`Hybrid search for the AI stream. SQLite FTS5 with BM25 handles exact legal terms (article numbers, "of gelijkwaardig"). GreenPT green-embedding (Qwen3-Embedding-4B, EU only) plus green-rerank handles meaning. Without GreenPT, bge-m3 (MIT) runs locally as a fallback.`]],
+  what:`The store every later step cites. Each fragment is addressable, so a requirement or rule card can point to "Aw 2012 art. 2.76 lid 2, version X" and the system can show the exact text.`,
+  io:`Parsed units → fragments (id, source id, version, locator, original text with offsets, normalised text, hash), plus a search index for the AI stream.`,
+  now:`Not built for WET. The overview page already stores VNG requirement texts verbatim with their IDs. The redeneerboom describes the quote check but doesn't run it.`,
+  lim:[`In a rare case, normalisation could make two different texts equal, which is why its rules stay minimal.`,`Search recall on Dutch legal text is unproven. The AI stream may miss things, which is why the rule stream is the floor.`,`Embedding means sending text to GreenPT's API: public texts only, never case documents.`],
+  todo:[`Demo: fragment JSON and the quote-check script, run on the VNG catalogue and the demo rule cards.`,`Later: the FTS5 index, green-embedding with green-rerank, and a retrieval test set.`]},
+ {id:`b6`,t:`6. Regelkaarten`,w:`Chat-LLM stelt voor`,g:`d`,who:`csm`,
+  k:[[[`Concept-kaart`,`door Chat-LLM`],`l`,`A GreenPT chat model (for example glm-5.3: build time, low volume) reads the fragments and drafts a card in a fixed JSON schema, citing fragment ids. In the demo the cards are written by hand.`],
+     [[`Voorwaarde + effect`,`+ sterkte`],`d`,`The condition uses fixed FUNC and SEAL fields only (bestuurslaag, waarde, looptijd, leveringsmodel, persoonsgegevens, publiek gericht, Cbw-scope, functioneel domein), so the engine can evaluate it without a model. Effect: add a requirement, block, flag, ask for a motivation, or suggest a rewrite. Strength: dwingend, pas toe of leg uit, beleid or advies.`],
+     [[`Citaten exact`,`gecontroleerd`],`d`,`Every quote in the card passes the step-5 quote check, or the card is rejected before a person sees it.`],
+     [[`Metis: groep +`,`steun (signaal)`],`l`,`Metis (POST /v1/systemone) answers one question per call: "Ondersteunt deze passage deze regel?" and "Hoort deze regel bij toevoegen, wegen of toetsen?". Low probabilities put a card at the top of the review list. It never approves or rejects.`],
+     [[`Proefcasussen`,`Hilversum`],`d`,`Each card runs on golden cases before approval. Hilversum Eis 32 (names "MS Entra ID of GovConext") must be flagged. Eis 36–49 (the Aquo and EML_NL standards for an ESB) must be left out as not applicable. Eis 3 (a bare "SEAL-4") must get a measurability flag.`]],
+  what:`Turns legal text into rules the engine can run. A rule card holds the fragments it rests on (verbatim), its group (toevoegen, wegen or toetsen), a condition on FUNC and SEAL fields, its effect, its binding strength and a motivation template. The condition is selection logic, so the Chat-LLM only drafts it: a named person approves it in step 7, and a script executes it.`,
+  io:`Fragments → concept rule cards.`,
+  now:`site/js/sjabloon-teksten.js has hand-written clauses with "bron", "grondslag", a status ("gevonden" or "afgeleid") and a proportionality conclusion per clause. That is the closest thing to rule cards today, and it is marked as not checked by a jurist.`,
+  lim:[`Open norms ("redelijke verhouding", "gelijkwaardig") cannot become a yes/no rule. Their cards flag and draft a motivation; the ambtenaar decides.`,`A Chat-LLM draft can be plausible and wrong (a wrong condition, a wrong scope). The quote check doesn't catch that; only the reviewer does.`,`Metis has no published calibration and its Dutch support is undocumented, so test it on the golden cases before trusting the signal. Questions in one request are decided jointly, so send one question per call. The account limit is 600 requests per 5 minutes.`],
+  todo:[`Demo: about 15 hand-written cards across the three groups.`,`Demo: run the golden cases.`,`Later: Chat-LLM drafting with schema validation, and Metis signals cached by fragment hash, question and model version.`]},
+ {id:`b7`,t:`7. Goedkeuren`,w:`mens beslist`,g:`d`,who:`h`,
+  k:[[[`Team of jurist`,`keurt elke kaart`],`d`,`Approve, reject or edit. An edited card goes through the quote check and the golden cases again.`],
+     [[`Log: wie, wanneer,`,`welke versie`],`d`,`Every approval logs the reviewer, the date, the card version and the fragment versions. For a drafted card it also logs the model id and version.`],
+     [[`Regelset vN`,`bevroren per PvE`],`d`,`Each generated PvE records the regelset version and source dates it used. A published PvE keeps them, because requirements are frozen after the deadline. A draft gets a warning when a newer regelset exists.`],
+     [[`Bron gewijzigd:`,`kaart opnieuw`,`beoordelen`],`l`,`When monitoring (step 3) finds a changed fragment, every card citing it returns to concept and leaves the regelset until it is approved again.`]],
+  what:`A named person approves each card: the team now, a jurist later. Only approved cards enter the regelset that runs per tender. This is where the selection logic becomes a human decision, as the challenge requires.`,
+  io:`Concept cards → regelset vN (approved cards only) → WET.`,
+  now:`Not built. The site's rules carry the status "voorbeeld" or "concept", and there is no approval log yet.`,
+  lim:[`No jurist review during the hackathon, so every card stays "concept, niet juridisch getoetst".`,`An approval is only as good as the reviewer's time. The review list is sorted so the least certain cards come first.`],
+  todo:[`Demo: approval fields in the card file (reviewer, date).`,`Later: a review screen, a jurist pass and the re-approval flow.`]}
+];
+const WP2=[
+ {id:`c1`,t:`1. Invoer`,w:`SEAL · FUNC · WET`,g:`d`,who:`is`,cap:[`inkoper · systeem`],
+  k:[[[`SEAL-niveau`,`+ herkomst`],`d`,`One level for the whole solution (team decision), with where it came from: DACC matrix, ATLAS profile or own risk assessment. Never set by a model.`],
+     [[`FUNC-profiel`,`vaste velden`],`d`,`The WET rules need these fields: bestuurslaag, estimated value, term, delivery model, personal data (and special categories), a public-facing website or app, whether the buyer falls under the Cbw (ja / nee / onbekend), and the functional domain (for the Forum list). An "onbekend" answer leads to a flag, never a silent skip.`],
+     [[`Regelset vN`,`+ zoekindex`],`d`,`The approved rule cards and the fragment search index from band 1. The run records both versions.`]],
+  what:`Everything the run needs, fixed before it starts: the inkoper's SEAL level and FUNC profile, and the current regelset from band 1.`,
+  io:`SEAL (level + origin), FUNC (fixed fields), regelset vN, search index → one run record.`,
+  now:`The overview page's mock-up takes SaaS + BBN2 as its input. site/js has the classification questions that lead to a SEAL level.`,
+  lim:[`Wrong FUNC answers give wrong floors: "no personal data" drops the verwerkersovereenkomst. The tool asks; it doesn't guess.`,`The brief marks as unverified which gemeenten fall under the Cbw, so "onbekend" must be a valid answer.`],
+  todo:[`Demo: add "publiek gericht", "Cbw-scope" and "functioneel domein" to the FUNC form.`]},
+ {id:`c2`,t:`2. Drempel & regime`,w:`waarde · bestuurslaag`,g:`d`,who:`r`,cap:[`regel`],
+  k:[[[`Europees of`,`nationaal?`],`d`,`The 2026–2027 thresholds for supplies and services: €140,000 for central government, €216,000 for decentral authorities. Above them, a European procedure. A dated rule, because the thresholds change every two years.`],
+     [[`GIBIT of`,`ARBIT/ARVODI`],`d`,`Gemeente → GIBIT 2025; Rijk → ARBIT-2022 / ARVODI-2025. Decides which contract articles the catalogue offers.`],
+     [[`Rijk:`,`cloudbeleid`],`l`,`Rijk buyers get the floors from the cloud policy of 3 Jul 2026: storage and processing in the EER plus Switzerland, and an exit plan. For other buyers it is advice only.`]],
+  what:`Works out which legal regime applies before any requirement is picked.`,
+  io:`Value + bestuurslaag (+ term) → procedure type and the sets of rules that apply.`,
+  now:`The thresholds are in the brief. The site uses example thresholds for classification, not for procedures.`,
+  lim:[`Which Aw articles still apply below the threshold, and how strictly, needs a jurist's check before it becomes a rule card.`,`The estimated value is the inkoper's figure. The tool cannot detect a contract split up to stay under the threshold.`],
+  todo:[`Demo: the threshold card and the GIBIT/ARBIT switch.`,`Later: the Rijk branch.`]},
+ {id:`c3`,t:`3. Toevoegen`,w:`wettelijke ondergrenzen`,g:`d`,who:`r`,cap:[`regel`],
+  k:[[[`Voorwaarde ×`,`FUNC-velden`],`d`,`Examples. Personal data = ja → AVG art. 28 verwerkersovereenkomst. Public-facing = ja → EN 301 549 (WCAG 2.1 A and AA today per Digitoegankelijk; an update to WCAG 2.2 is announced). Cbw scope = ja → BIO2 supplier controls 5.19–5.23. Rijk → cloud policy. Forum list → only the standards whose toepassingsgebied matches the functional domain.`],
+     [[`Label: wettelijke`,`ondergrens`],`d`,`Shown apart from ordinary requirements, with the card's binding strength (dwingend, or pas toe of leg uit).`],
+     [[`Schrappen alleen`,`met motivering`],`d`,`The ambtenaar can still remove a floor, but only with a written reason. The reason goes into the log and the redeneerboom (pas toe of leg uit).`]],
+  what:`Adds the requirements the law demands whenever their condition is met, before the selection, and marks them as legal floors.`,
+  io:`FUNC fields × approved floor cards → mandatory requirements with source quotes.`,
+  now:`site/js/tendersoorten.js adds extra clauses per tender type (for example ict-toegankelijkheid, ict-open-standaarden), but not yet driven by FUNC fields or legal sources.`,
+  lim:[`The Forum list's toepassingsgebied is prose. Matching it to a functional domain takes a human-approved rule per standard, not text matching.`,`The floors depend on facts the inkoper may not know, such as Cbw scope.`],
+  todo:[`Demo: floor cards for AVG art. 28, accessibility, BIO2 and a few Forum standards, plus the Hilversum ESB golden case.`]},
+ {id:`c4`,t:`4. Selecteren`,w:`catalogus + AI-extra's`,g:`d`,who:`rcs`,cap:[`regel · Chat-LLM stelt`,`voor · script controleert`],
+  k:[[[`Catalogus ×`,`SEAL × FUNC`],`d`,`The rule stream: deterministic, the same result every time, and a reason for every requirement it leaves out. It already runs on VNG's 59 requirements (overview page, compute()).`],
+     [[`AI-extra's uit`,`zoekindex`],`l`,`A GreenPT chat model (for example glm-5.3-flash) searches the fragment index for requirements outside the catalogue and proposes each one with a verbatim quote, marked "AI-voorstel".`],
+     [[`Citaatcontrole`,`(exact)`],`d`,`Any proposal whose quote fails the exact match is dropped before the ambtenaar sees it.`]],
+  what:`The two streams from "Suggesties", placed between the WET steps. The rule stream picks catalogue requirements by SEAL and FUNC, with a reason for every drop. The AI stream adds extras found in the sources.`,
+  io:`Catalogue + SEAL + FUNC → included, or left out with a reason. Search index + Chat-LLM → AI proposals with quotes.`,
+  now:`The rule stream runs in the overview page (compute(), redeneerboom). The AI stream shows 0 candidates in the mock-up.`,
+  lim:[`The AI stream raises recall but adds review work. It can also miss things, so the catalogue stays the floor.`,`An LLM may not decide the selection. AI proposals are always shown as proposals and need the ambtenaar.`],
+  todo:[`Later: the AI stream on the green-embedding index.`]},
+ {id:`c5`,t:`5. Wegen`,w:`proportionaliteit`,g:`d`,who:`rmca`,cap:[`regel · Metis (signaal)`,`Chat-LLM: motivering`],
+  k:[[[`Harde grens:`,`blokkeren`],`d`,`For example, a minimum turnover above 3× the contract value (Aw 2.90 lid 5) is blocked unless a motivation is written.`],
+     [[`Gids-voorschrift:`,`vlag + motivering`],`d`,`Each binding voorschrift in chapters 3–4 of the Gids Proportionaliteit becomes a card. Deviating is allowed with a motivation in the tender documents (pas toe of leg uit). The Chat-LLM drafts that motivation from the card's template, and the ambtenaar edits it.`],
+     [[`Zwaar voor kleine`,`opdracht → wens?`],`d`,`A heuristic card. A knock-out requirement with heavy proof (independent audit, certificate) on a small, short or non-critical purchase gets the suggestion "make it a wens, or ask for lighter proof". Metis can add a signal ("Is deze eis zwaar voor deze opdracht?"); it only sorts.`]],
+  what:`Weighs every candidate against the size and nature of the purchase. It never drops a requirement by itself: it blocks only where the law sets a hard limit, and otherwise flags and drafts a motivation.`,
+  io:`Candidates + FUNC (value, term, criticality) + proportionality cards → flags, blocks and motivation drafts per requirement.`,
+  now:`site/js/sjabloon-teksten.js has a hand-written proportionality "afweging" and "conclusie" per clause, not yet computed from FUNC.`,
+  lim:[`"Redelijke verhouding" is an open norm, so the system can only flag. The decision and the motivation are the ambtenaar's.`,`The heuristic thresholds (what counts as "small" or "heavy") are our own and need validating.`],
+  todo:[`Demo: the Aw 2.90 lid 5 card, one or two Gids voorschriften, and the heavy-on-small heuristic.`]},
+ {id:`c6`,t:`6. Toetsen`,w:`gelijke behandeling`,g:`d`,who:`smca`,cap:[`script · Metis (signaal)`,`Chat-LLM: voorstel`],
+  k:[[[`Woordlijsten:`,`merk, herkomst,`,`vaagheid`],`d`,`Script checks. Brand and product names (Aw 2.76 lid 2–4). A standard or certificate without "of gelijkwaardig" (Aw 2.76, 2.78a–b). Nationality or ownership terms such as "Nederlandse leverancier" or "Europese eigenaar" (Directive art. 25, GPA art. IV). Vague words without a threshold ("voldoende", "passend", "meerderheid", a bare "SEAL-n"). A missing proof.`],
+     [[`Metis:`,`ja/nee-vlaggen`],`d`,`A second signal on the same questions as in "Suggesties": does it name a brand, product or origin? Is it testable with the stated proof? Does it ask for knowledge instead of performance? Does it exclude on nationality or ownership? One question per call; the probabilities only sort and flag.`],
+     [[`Chat-LLM:`,`herschrijfvoorstel`],`l`,`A GreenPT chat model (for example glm-5.3-flash) proposes a functional rewrite, such as "EU law enforceable, no extraterritorial access" instead of a nationality knock-out. It is shown next to the original. If chosen, the text is marked "eigen tekst, bron: … (aangepast)".`]],
+  what:`Checks the wording of every requirement against the rules on specifications and equal treatment, and for measurability.`,
+  io:`Requirement text + proof field → flags, "of gelijkwaardig" suggestions and rewrite proposals.`,
+  now:`Not built. The redeneerboom lists the questions as "niet gedraaid in deze mock-up".`,
+  lim:[`Word lists give false positives (a brand named to describe the current landscape) and miss new names, so they only flag.`,`A rewrite is no longer verbatim source text, so it loses the "letterlijk uit bron" status.`],
+  todo:[`Demo: word lists and the "of gelijkwaardig" suggestion; Metis flags if the API key is available.`,`Later: rewrite proposals.`]},
+ {id:`c7`,t:`Suggesties voor eisen, met WET-labels`,w:`naar redeneerboom en ambtenaar (boven)`,g:`d`,who:`a`,k:[],
+  what:`Every suggestion carries which cards fired, their effect (added as a floor, blocked, flagged, rewrite proposed), the binding strength, a motivation draft, and its source quotes with versions. These go into "Suggesties voor eisen", show in the redeneerboom, and the ambtenaar decides on each one.`,
+  io:`Annotated candidates → the review list (top of the diagram).`,
+  now:`The redeneerboom already shows who decided each step (Regel, Chat-LLM, Metis, Ambtenaar). The WET labels are not in it yet.`,
+  lim:[`More labels per requirement means more to read. Sort by the least certain and the most serious flag first.`],
+  todo:[`Demo: show the fired WET cards per requirement in the redeneerboom.`]}
+];
+const WPI={};WP1.forEach(s=>{s.band=1;WPI[s.id]=s});WP2.forEach(s=>{s.band=2;WPI[s.id]=s});
+const WPSUM={
+ lead:`Applies to bands 1 and 2. Proposal of 9 Dec, not decided. It builds on the team's decisions: WET comes from our system, an LLM may not decide SEAL, classification or selection, every requirement keeps a verbatim source, and an ambtenaar approves each one.`,
+ roles:[[`Script (our code)`,`Fetches, hashes, parses XML/HTML/SPARQL, checks quotes, runs approved rule cards, word lists, thresholds and diffs`,`Interpret law: every rule it runs was approved by a person`],
+  [`Open-source tools`,`pdfplumber (MIT) and Docling (MIT) for PDF text, layout and tables; Tesseract (Apache-2.0, Dutch model) for scans; bge-m3 (MIT) as an offline embedding fallback`,`Generate or rewrite text`],
+  [`GreenPT green-embedding + green-rerank`,`Hybrid search over the fragments for the AI stream (Qwen3-Embedding-4B, EU only)`,`Decide relevance or selection`],
+  [`GreenPT chat model (e.g. glm-5.3 at build time, glm-5.3-flash per tender)`,`Drafts rule cards and source suggestions; finds extra candidates with quotes; writes explanations, motivation drafts and rewrite proposals`,`Set SEAL, classify, select, approve, or transcribe legal text`],
+  [`Metis (POST /v1/systemone)`,`Probabilities on yes/no and multiple-choice questions, one question per call: sorts review lists and raises flags`,`Drop, approve or explain anything`],
+  [`Team / jurist`,`Adds every source to the register and approves every rule card`,`Approve a card whose quotes fail the check`],
+  [`Inkoper`,`Supplies SEAL (with its origin) and the FUNC answers`,`Supply the law (WET)`],
+  [`Ambtenaar`,`Decides every requirement, writes or edits motivations, and may remove a floor with a reason`,`Skip the review`]],
+ lim:[`No jurist has reviewed any rule card. Every card is "concept, niet juridisch getoetst", like the rules in site/js.`,`Coverage equals the register: a source nobody adds is invisible. The DACC library is shared only via Alkemio, so we cannot measure coverage against the jury's checklist.`,`Machine access is unconfirmed for wetten.overheid.nl (our fetcher got a bot check), for Staatscourant and Staatsblad XML and SRU, and for EUR-Lex Formex/CELLAR. The demo uses downloaded snapshots.`,`An exact quote match proves the words are in the source, not that they support the requirement. Metis gives only a signal; the ambtenaar decides.`,`GreenPT can replace the model behind an id without changing the id. Log the model id and version with every output, and rerun the golden cases when it changes.`,`Metis has no published calibration, its Dutch support is undocumented, and the account limit is 600 requests per 5 minutes across all endpoints.`,`Only public texts and the structured SEAL and FUNC inputs go to GreenPT. No material shared only via Alkemio, and no case documents.`,`EU acts are quoted from their official Dutch versions. The EU Cloud Sovereignty Framework exists in English only, so any Dutch wording from it is a marked translation, with the English quote kept for the check.`,`Case law and Commissie van Aanbestedingsexperts advice are context for motivations, not rules.`,`A published PvE keeps its regelset version on purpose (lock point). A law that changes later does not update it.`],
+ demo:[`register.json with about 10 WET sources (band 1, step 2).`,`Snapshots and a hash script for the texts we cite (step 3).`,`About 30 hand-cut fragments and the quote-check script, also run on the VNG catalogue (steps 4–5).`,`About 15 hand-written rule cards across toevoegen, wegen and toetsen, each with a reviewer and date (steps 6–7).`,`FUNC form: public-facing, Cbw scope, functional domain (band 2, step 1).`,`Engine: threshold rule, floors, proportionality flags and word lists, with the fired cards shown in the redeneerboom (band 2, steps 2–6).`,`Golden cases: Hilversum Eis 3, Eis 32 and Eis 36–49.`,`Metis text flags on the demo set if the API key is available, logged with the model version.`],
+ later:[`A fetcher per access method, once each route and licence is confirmed.`,`A parser per format, Docling/Tesseract for PDFs and scans, and count checks.`,`A fragment search index: SQLite FTS5 (BM25) plus green-embedding and green-rerank, with a retrieval test set.`,`Chat-LLM drafting of rule cards with schema validation, and a review screen with an approval log.`,`Monitoring: scheduled re-fetch, fragment diff, cards back to concept, warnings on drafts.`,`Source discovery: a citation extractor and Chat-LLM suggestions with a review queue.`,`The AI stream and rewrite proposals per tender.`,`The Rijk branch (ARBIT/ARVODI, cloud policy), and case law as context.`,`A jurist review of every card, and a licence check per source.`],
+ open:[`The BWB machine route for wetten.overheid.nl (SRU search, XML per version).`,`An XML version and SRU endpoint for Staatscourant and Staatsblad publications.`,`EUR-Lex Formex XML, CELLAR access and the reuse terms.`,`Which Forum list fields give organisation type and werkingsgebied.`,`The licences of the PIANOo, VNG and Tweede Kamer documents.`,`Which Aw articles apply below the EU threshold, and how strictly.`],
+ checked:[[`GreenPT model cards`,`https://docs.greenpt.ai/model-cards`],[`GreenPT embeddings`,`https://docs.greenpt.ai/embeddings`],[`Forum Standaardisatie open data`,`https://www.forumstandaardisatie.nl/open-data-lijst-open-standaarden`],[`Rechtspraak open data`,`https://www.rechtspraak.nl/uitspraken/open-data`],[`Gids Proportionaliteit`,`https://www.pianoo.nl/nl/regelgeving/document/12664/gids-proportionaliteit`],[`Digitoegankelijk: wat is verplicht`,`https://www.digitoegankelijk.nl/wetgeving/wat-is-verplicht`],[`Docling`,`https://github.com/docling-project/docling`],[`Tesseract tessdata (nld)`,`https://github.com/tesseract-ocr/tessdata`],[`pdfplumber licence`,`https://github.com/jsvine/pdfplumber/blob/stable/LICENSE.txt`],[`PyMuPDF licence`,`https://pymupdf.readthedocs.io/en/latest/about.html`],[`bge-m3`,`https://huggingface.co/BAAI/bge-m3`],[`SQLite FTS5 (bm25)`,`https://www.sqlite.org/fts5.html`]]
+};
+function wpNode(n){
+ const cx=n.x+n.w/2,cy=n.y+n.h/2;
+ const L=n.l.map(t=>[t,n.b?`sy-b6`:``]);if(n.sub)L.push([n.sub,`wp-s`]);
+ const k=L.length;
+ const tx=L.map(([t,c],i)=>`<text x="${cx}" y="${(cy+(i-(k-1)/2)*17+4.5).toFixed(1)}" text-anchor="middle"${c?` class="${c}"`:''}>${E(t)}</text>`).join('');
+ const tw=n.tag===`d`?`demo`:`later`;
+ const tg=n.tag?`<g class="wp-tg ${n.tag}" aria-hidden="true"><rect x="${n.x+n.w-46}" y="${n.y-8}" width="40" height="16" rx="8"/><text x="${n.x+n.w-26}" y="${n.y+3.8}" text-anchor="middle">${tw}</text></g>`:'';
+ const lab=n.l.join(' ')+(n.sub?` (${n.sub})`:'')+(n.tag?`, ${tw}`:'');
+ return `<g class="sy-nd wp" data-n="${n.id}"${n.c!=null?` data-c="${n.c}"`:''} tabindex="0" role="button" aria-pressed="false" aria-label="${E(lab)}"><rect class="sy-ol" x="${n.x-5}" y="${n.y-5}" width="${n.w+10}" height="${n.h+10}" rx="12"/><rect class="sy-bx" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>${tx}${tg}</g>`;
+}
+const wpNB=(x,y,n)=>`<g class="sy-nb" aria-hidden="true"><circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y+4}" text-anchor="middle">${n}</text></g>`;
+const wpPill=(x,y,k)=>`<g class="wp-tg ${k}" aria-hidden="true"><rect x="${x}" y="${y-8}" width="40" height="16" rx="8"/><text x="${x+20}" y="${y+3.8}" text-anchor="middle">${k===`d`?`demo`:`later`}</text></g>`;
+/* landscape: band 1 = stage column with parts to the right; band 2 = chain of stages with parts below */
+function wpL(o){
+ const {P,A,B,T,H}=o;let s='';
+ const hy=776;
+ s+=wpNB(26,hy-4,1)+H(44,hy,`WET-pijplijn · bouwtijd: van openbare bron naar goedgekeurde regel`)
+  +wpPill(752,hy-4,`d`)+T(800,hy,`in de demo (do 10 dec)`)+wpPill(960,hy-4,`l`)+T(1008,hy,`na de hackathon`)
+  +B(`M16,${hy+12}H1136`);
+ const SX=16,SW=184,CX0=232,CX1=1136,G=12,SH=56,GAP=48;
+ let y=824,yl=0,sb=0;
+ WP1.forEach((st,i)=>{
+  const n=st.k.length,kw=(CX1-CX0-(n-1)*G)/n,KH=st.k.some(k=>k[0].length>2)?68:56;
+  s+=wpNode({id:st.id,x:SX,y,w:SW,h:SH,l:[st.t],b:1,sub:st.w,tag:st.g});
+  const ny=y+KH+GAP;
+  if(i<WP1.length-1)s+=A(`M${SX+SW/2},${y+SH}V${ny}`);
+  const cxs=st.k.map((k,j)=>CX0+j*(kw+G)+kw/2);
+  s+=P(`M${SX+SW},${y+SH/2}H${CX0-16}V${y-14}H${cxs[n-1].toFixed(1)}`);
+  cxs.forEach(cx=>{s+=P(`M${cx.toFixed(1)},${y-14}V${y}`)});
+  st.k.forEach((k,j)=>{s+=wpNode({id:st.id,c:j,x:+(CX0+j*(kw+G)).toFixed(1),y,w:+kw.toFixed(1),h:KH,l:k[0],tag:k[1]})});
+  yl=y+KH;sb=y+SH;y=ny;
+ });
+ s+=A(`M${SX+SW/2},${sb}V${yl+24}H1150V540H1120V500`)+T(640,yl+18,`goedgekeurde regelset vN gaat naar WET (boven)`,`middle`)+T(1142,562,`regelset vN`,`end`);
+ const h2=yl+76,Y2=h2+44,W2=160,GX=32;
+ s+=wpNB(26,h2-4,2)+H(44,h2,`Uitvergroting van AI + Suggesties · per aanbesteding: SEAL, FUNC en WET combineren`)+B(`M16,${h2+12}H1136`);
+ let low=0;const tops=[];
+ WP2.slice(0,6).forEach((st,i)=>{
+  const x=16+i*(W2+GX),kx=x+24,kw=W2-24;
+  s+=wpNode({id:st.id,x,y:Y2,w:W2,h:56,l:[st.t],b:1,sub:st.w,tag:st.g});
+  if(i<5)s+=A(`M${x+W2},${Y2+28}H${x+W2+GX}`);
+  let cy=Y2+72;const mids=[];
+  st.k.forEach((k,j)=>{const kh=k[0].length>2?64:50;s+=wpNode({id:st.id,c:j,x:kx,y:cy,w:kw,h:kh,l:k[0],tag:k[1]});mids.push(cy+kh/2);cy+=kh+14});
+  s+=P(`M${x+12},${Y2+56}V${mids[mids.length-1]}`);mids.forEach(m=>{s+=P(`M${x+12},${m}H${kx}`)});
+  low=Math.max(low,cy-14);tops.push(x);
+ });
+ const by=low+12;
+ WP2.slice(0,6).forEach((st,i)=>{const x=tops[i];s+=B(`M${x+24},${by}V${by+8}H${x+W2}V${by}`);st.cap.forEach((c,j)=>{s+=T(x+24+(W2-24)/2,by+28+j*16,c,`middle`)})});
+ const ty=by+64,t7=WP2[6];
+ s+=A(`M1136,${Y2+28}H1150V${ty+28}H1136`);
+ s+=wpNode({id:t7.id,x:784,y:ty,w:352,h:56,l:[t7.t],b:1,sub:t7.w,tag:t7.g});
+ s+=wpNB(904,360,1)+wpNB(712,96,2);
+ return {s,h:ty+80};
+}
+/* portrait: stages only; the parts are listed in the card */
+function wpP(o){
+ const {A,B,T,H}=o;let s='',y=1124;
+ const col=(arr,y0)=>{let yy=y0;arr.forEach((st,i)=>{s+=wpNode({id:st.id,x:0,y:yy,w:328,h:48,l:[st.t],b:1,sub:st.w,tag:st.g});if(i<arr.length-1)s+=A(`M164,${yy+48}V${yy+76}`);yy+=76});return yy};
+ s+=wpNB(10,y-4,1)+H(26,y,`WET-pijplijn · bouwtijd`)+B(`M0,${y+12}H328`);
+ s+=wpPill(0,y+36,`d`)+T(46,y+40,`in de demo`)+wpPill(140,y+36,`l`)+T(186,y+40,`na de hackathon`);
+ y=col(WP1,y+76);
+ s+=T(164,y-6,`Goedgekeurde regelset gaat naar WET (1)`,`middle`);
+ y+=48;
+ s+=wpNB(10,y-4,2)+H(26,y,`Uitvergroting van AI + Suggesties`)+B(`M0,${y+12}H328`)+T(0,y+34,`Per aanbesteding: SEAL, FUNC en WET combineren`);
+ y=col(WP2,y+60);
+ s+=wpNB(280,160,1)+wpNB(280,420,2);
+ return {s,h:y};
+}
+function wpCard(st,c){
+ const ci=c==null||c===''?-1:+c;
+ const who=[...st.who].map(x=>chip(WHO[x][0],WHO[x][1])).join('');
+ const parts=st.k.length?`<div class="sh4">Parts</div><ul class="wp-parts">${st.k.map((k,j)=>`<li${j===ci?' aria-current="true"':''}><div class="wp-ph"><b>${E(k[0].join(' '))}</b>${chip(TAG[k[1]][0],TAG[k[1]][1])}</div><p>${E(k[2])}</p></li>`).join('')}</ul>`:'';
+ return `<p class="wp-band">${E(st.band===1?`Band 1 · WET-pijplijn, bouwtijd`:`Band 2 · uitvergroting van AI + Suggesties, per aanbesteding`)}</p><h3>${E(st.t)}</h3><div class="sy-ph">${chip(TAG[st.g][0],TAG[st.g][1])}${chip(`Proposal, not decided`,`acc`)}</div><div class="sh4">What it does</div><p>${E(st.what)}</p><div class="sh4">Input → output</div><p>${E(st.io)}</p><div class="sh4">Who decides</div><div class="lgrow">${who}</div>${parts}<div class="sh4">Status in the repo</div><p>${E(st.now)}</p><div class="sh4">Limitations</div>${lis(st.lim)}<div class="sh4">To do</div>${lis(st.todo)}<p class="sy-lk"><a href="#" class="wp-back">↑ Terug naar het diagram</a></p>`;
+}
+function wpSum(){
+ const S=WPSUM;
+ return `<h3>WET-pijplijn: rollen, beperkingen en werklijst</h3><p class="cs">${E(S.lead)}</p>
+<div class="sh4">Who does what</div>${tbl([`Who`,`Does`,`Never`],S.roles)}
+<div class="sh4">Limitations across the pipeline</div>${lis(S.lim)}
+<div class="wp-two"><div><div class="sh4">Work list: demo (Thu 10 Dec, before the 11:00 tour)</div>${lis(S.demo)}</div><div><div class="sh4">Work list: later</div>${lis(S.later)}</div></div>
+<div class="sh4">Still to confirm</div>${lis(S.open)}
+<div class="sh4">Checked on 9 Dec</div><ul>${S.checked.map(([t,u])=>`<li><a href="${E(u)}">${E(t)} ↗</a></li>`).join('')}</ul>`;
+}
 const SYSOUR=[`ai`,`sug`,`check`,`tree`];
-const SYSCAP=`The inkoper supplies SEAL and FUNC; our system supplies WET. The AI suggests requirements backed by sources, an ambtenaar approves each one, and approved requirements form the PvE.`;
+const SYSCAP=`The inkoper supplies SEAL and FUNC; our system supplies WET. Band 1 shows how WET is built from public sources: scripts fetch and parse, the Chat-LLM drafts rule cards, and a person approves each card. Band 2 zooms into the AI and Suggesties boxes and shows how SEAL, FUNC and WET combine per tender. The AI suggests requirements backed by sources, an ambtenaar approves each one, and approved requirements form the PvE.`;
 function sysNode(n){
  const our=SYSOUR.includes(n.id),cx=n.x+n.w/2,cy=n.y+n.h/2,k=n.l.length;
  const tx=n.l.map((t,i)=>`<text x="${cx}" y="${cy+(i-(k-1)/2)*17+4.5}" text-anchor="middle"${n.b?' class="sy-b6"':''}>${E(t)}</text>`).join('');
@@ -1268,7 +1547,8 @@ function sysSVG(kind){
    N(`floor`,952,424,184,48,[`Wettelijke ondergrenzen`]),
    B(`M952,488V496H1136V488`),T(1044,520,`Ons systeem levert`,`middle`)
   ].join('');
-  return `<svg class="sy sy-l" viewBox="0 0 1160 736" role="img" aria-label="${E(SYSCAP)}">${defs}${g}</svg>`;
+  const wp=wpL({P,A,B,T,H});
+  return `<svg class="sy sy-l" viewBox="0 0 1160 ${wp.h}" role="img" aria-label="${E(SYSCAP)}">${defs}${g}${wp.s}</svg>`;
  }
  const pveIcon=`<rect class="sy-ic" x="24" y="1000" width="40" height="56" rx="3"/><path class="sy-ic" d="M32,1012H56M32,1024H56M32,1036H56M32,1048H48"/><text x="100" y="1034" text-anchor="middle" class="sy-b6">PvE</text>`;
  g=[
@@ -1307,22 +1587,33 @@ function sysSVG(kind){
   A(`M150,976H135V912H120`),T(130,958,`aangepast`,`end`),
   A(`M226,884H316V464`),T(266,876,`(rerun analyse)`,`middle`)
  ].join('');
- return `<svg class="sy sy-p" viewBox="0 0 328 1084" role="img" aria-label="${E(SYSCAP)}">${defs}${g}</svg>`;
+ const wp=wpP({A,B,T,H});
+ return `<svg class="sy sy-p" viewBox="0 0 328 ${wp.h}" role="img" aria-label="${E(SYSCAP)}">${defs}${g}${wp.s}</svg>`;
 }
 let sysSel=`ai`;
-function selSys(k){
+function sysVisNode(){return $(`#v-system svg.${mobile.matches?'sy-p':'sy-l'} .sy-nd.sel`)}
+function selSys(k,c,scroll){
  sysSel=k;
- $$('#v-system .sy-nd').forEach(g=>{const on=g.dataset.n===k;g.classList.toggle('sel',on);g.setAttribute('aria-pressed',on)});
- const d=SYS[k];
- $('#sy-card').innerHTML=`<h3>${E(d.t)}</h3><div class="sh4">From the sketch</div><p>${E(d.s)}</p><div class="sh4 sy-ph">Proposal ${chip(`Proposal, not decided`,`acc`)}</div><p>${E(d.p)}</p>${d.g?`<div class="sh4">GreenPT</div><p>${E(d.g)}</p>`:''}${d.link?`<p class="sy-lk"><a href="#tree">Open de redeneerboom →</a></p>`:''}`;
+ const cs=c==null?'':String(c);
+ $$('#v-system .sy-nd').forEach(g=>{const on=g.dataset.n===k&&(g.dataset.c||'')===cs;g.classList.toggle('sel',on);g.setAttribute('aria-pressed',on)});
+ const w=WPI[k],card=$('#sy-card');
+ if(w)card.innerHTML=wpCard(w,cs);
+ else{const d=SYS[k];
+  card.innerHTML=`<h3>${E(d.t)}</h3><div class="sh4">From the sketch</div><p>${E(d.s)}</p><div class="sh4 sy-ph">Proposal ${chip(`Proposal, not decided`,`acc`)}</div><p>${E(d.p)}</p>${d.src?`<div class="sh4">Sources (band 1)</div>${lis(d.src)}`:''}${d.lim?`<div class="sh4">Limitations</div>${lis(d.lim)}`:''}${d.g?`<div class="sh4">GreenPT</div><p>${E(d.g)}</p>`:''}${d.link?`<p class="sy-lk"><a href="#tree">Open de redeneerboom →</a></p>`:''}${d.b1?`<p class="sy-lk"><a href="#" class="wp-go" data-k="b1">Bekijk de WET-pijplijn (band 1) →</a></p>`:''}${d.b2?`<p class="sy-lk"><a href="#" class="wp-go" data-k="c1">Bekijk de uitvergroting (band 2) →</a></p>`:''}${scroll?`<p class="sy-lk"><a href="#" class="wp-back">↑ Terug naar het diagram</a></p>`:''}`;
+ }
+ if(scroll)card.scrollIntoView({block:'nearest',behavior:reduce.matches?'auto':'smooth'});
 }
 function viewSystem(){
  const root=$('#v-system');
- root.innerHTML=`<div class="vh"><h2>Our system</h2><p>The team's design from the 9 Dec sketch. Pick a box to see what it does. "From the sketch" is the team's own words; "Proposal" is not decided yet.</p></div>
-<div class="stack"><figure class="card sysf" id="sy-fig"><div class="gtog"><span class="lb" id="lb-g">GreenPT tonen</span><div class="seg-c" role="group" aria-labelledby="lb-g" id="c-g"><button type="button" data-v="0" aria-pressed="true">Uit</button><button type="button" data-v="1" aria-pressed="false">Aan</button></div><p class="glg">${E(`Chat-LLM: vindt extra kandidaten en schrijft de uitleg · Metis: geeft kansen op ja/nee- en meerkeuzevragen, beslist nooit. Niet over SEAL, niet over de selectie; het zoekt niets op en schrijft geen tekst.`)}</p></div>${sysSVG(`l`)}${sysSVG(`p`)}<figcaption>${E(SYSCAP)}</figcaption></figure><div class="card" id="sy-card" aria-live="polite"></div></div>`;
+ root.innerHTML=`<div class="vh"><h2>Our system</h2><p>The team's design from the 9 Dec sketch, with the WET branch worked out below it. Band 1 shows how WET is built from public sources; band 2 shows how SEAL, FUNC and WET combine per tender. Pick a box to see what it does. "From the sketch" is the team's own words; "Proposal" is not decided yet. In the bands, a green "demo" tag marks what we aim to show on Thursday 10 Dec and "later" marks what comes after the hackathon.</p></div>
+<div class="stack"><figure class="card sysf" id="sy-fig"><div class="gtog"><span class="lb" id="lb-g">GreenPT tonen</span><div class="seg-c" role="group" aria-labelledby="lb-g" id="c-g"><button type="button" data-v="0" aria-pressed="true">Uit</button><button type="button" data-v="1" aria-pressed="false">Aan</button></div><p class="glg">${E(`Chat-LLM: vindt extra kandidaten en schrijft de uitleg · Metis: geeft kansen op ja/nee- en meerkeuzevragen, beslist nooit. Niet over SEAL, niet over de selectie; het zoekt niets op en schrijft geen tekst.`)}</p></div>${sysSVG(`l`)}${sysSVG(`p`)}<figcaption>${E(SYSCAP)}</figcaption></figure><div class="card" id="sy-card" aria-live="polite"></div><div class="card" id="wp-sum">${wpSum()}</div></div>`;
  $('#c-g').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#sy-fig').classList.toggle('g-on',b.dataset.v===`1`);$$('#c-g button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
- root.addEventListener('click',e=>{const g=e.target.closest('.sy-nd');if(g)selSys(g.dataset.n)});
- root.addEventListener('keydown',e=>{const g=e.target.closest('.sy-nd');if(g&&(e.key===`Enter`||e.key===` `)){e.preventDefault();selSys(g.dataset.n)}});
+ root.addEventListener('click',e=>{
+  const g=e.target.closest('.sy-nd');if(g){selSys(g.dataset.n,g.dataset.c,true);return}
+  const bk=e.target.closest('.wp-back');if(bk){e.preventDefault();const n=sysVisNode();if(n){n.scrollIntoView({block:'center',behavior:reduce.matches?'auto':'smooth'});n.focus({preventScroll:true})}return}
+  const go=e.target.closest('.wp-go');if(go){e.preventDefault();selSys(go.dataset.k,null,false);const n=sysVisNode();if(n){n.scrollIntoView({block:'center',behavior:reduce.matches?'auto':'smooth'});n.focus({preventScroll:true})}}
+ });
+ root.addEventListener('keydown',e=>{const g=e.target.closest('.sy-nd');if(g&&(e.key===`Enter`||e.key===` `)){e.preventDefault();selSys(g.dataset.n,g.dataset.c,true)}});
  selSys(`ai`);
 }
 
