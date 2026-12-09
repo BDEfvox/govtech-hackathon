@@ -11,35 +11,65 @@ www.gibit.nl
 
 Inhoud
 I Algemeen deel
+
 Artikel 1. Begrippen
+
 Artikel 2. Toepasselijkheid
+
 Artikel 3. Totstandkoming Overeenkomst
+
 Artikel 4. Uitvoering Overeenkomst
+
 Artikel 5. Transport, eigendom en risico van Producten
+
 Artikel 6. Implementatie ICT Prestatie
+
 Artikel 7. Afhankelijkheid van en afstemming met derde partijen
+
 Artikel 8. Interoperabiliteitseisen, normen en standaarden
+
 Artikel 9. Acceptatie
+
 Artikel 10. Onderhoud en ondersteuning
+
 Artikel 11. Vergoeding, facturatie en betaling
+
 Artikel 12. Garanties
+
 Artikel 13. Algoritmische toepassingen
+
 Artikel 14. AI-systemen
+
 Artikel 15. Documentatie en informatie
+
 Artikel 16. Productmanagement
+
 Artikel 17. Aansprakelijkheid
+
 Artikel 18. Verzekering
+
 Artikel 19. Geheimhouding
+
 Artikel 20. Overmacht
+
 Artikel 21. Intellectuele eigendom
+
 Artikel 22. Toegang tot Data en autorisaties
+
 Artikel 23. Derdenprogrammatuur
+
 Artikel 24. Vervanging Personeel
+
 Artikel 25. Software Bill of Materials
+
 Artikel 26. Overname van onderneming
+
 Artikel 27. Opschorting, opzegging en ontbinding
+
 Artikel 28. Controlerecht en medewerking audits bij Opdrachtgever
+
 Artikel 29. Exit-plan, overstap, beperkte voortzetting, overdracht en verlengd gebruik
+
 Artikel 30. Toepasselijk recht en geschillen
 
 4
@@ -75,8 +105,11 @@ Artikel 30. Toepasselijk recht en geschillen
 32
 
 II Privacy, beveiliging en archivering
+
 Artikel 31. Verwerkersrelatie
+
 Artikel 32. Informatiebeveiliging
+
 Artikel 33. Archivering
 
 33
@@ -85,11 +118,17 @@ Artikel 33. Archivering
 34
 
 III Dienstverlening op Afstand
+
 Artikel 34. Algemeen
+
 Artikel 35. Acceptatieprocedure
+
 Artikel 36. Opgeslagen Data
+
 Artikel 37. Onderhoud en Beschikbaarheid
+
 Artikel 38. Periodieke derdenverklaring
+
 Artikel 39. Waarborgen continuïteit
 
 35
@@ -101,12 +140,19 @@ Artikel 39. Waarborgen continuïteit
 36
 
 IV Open Source
+
 Artikel 40. Algemeen
+
 Artikel 41. Oplevering en rechten
+
 Artikel 42. Repository
+
 Artikel 43. Open source licentie
+
 Artikel 44. Beheer en Onderhoud
+
 Artikel 45. Aanvullende financiële afspraken
+
 Artikel 46. Beëindiging
 
 38
@@ -121,6 +167,7 @@ Vereniging van Nederlandse Gemeenten
 
 I
 Algemeen deel
+
 Artikel 1. Begrippen
 Deze Inkoopvoorwaarden maken onderdeel uit van de GIBIT 2025. In deze voorwaarden worden de
 navolgende begrippen met een (begin)hoofdletter gebruikt (begrippen kunnen zowel in enkelvoud
@@ -130,19 +177,13 @@ als in meervoud worden gebruikt):
 Acceptatie: de formele goedkeuring van (onderdelen van) de ICT Prestatie door of namens
 Opdrachtgever, afzonderlijk en in samenhang met elkaar.
 
-1.2
-
 Acceptatieprocedure: de procedure aan de hand waarvan, op basis van vooraf vastgestelde
 criteria en testmethodes, door of namens Opdrachtgever tot Acceptatie gekomen kan
 worden.
 
-1.3
-
 Aflevering: de bezorging door Leverancier van de tot de ICT Prestatie behorende Producten
 op de bij de Overeenkomst bepaalde wijze, blijkend uit een door Opdrachtgever afgegeven
 bewijs van ontvangst daarvan.
-
-1.4
 
 AI-systeem: een ICT Prestatie die (mede) bestaat of zal gaan bestaan uit een op een machine
 gebaseerd systeem dat is ontworpen om met verschillende niveaus van autonomie te werken
@@ -151,135 +192,89 @@ impliciete doelstellingen, uit de ontvangen input afleidt hoe output te generere
 voorspellingen, inhoud, aanbevelingen of beslissingen die van invloed kunnen zijn op fysieke
 of virtuele omgevingen.
 
-1.5
-
 Algoritmische toepassing: een ICT Prestatie die (mede) bestaat of zal gaan bestaan uit – al
 dan niet nog te ontwikkelen – software waarmee op geautomatiseerde wijze voorspellingen
 worden gedaan, beslissingen worden genomen en/of adviezen worden gegeven door gebruik
 te maken van data-analyse, statistiek en/of zelflerende logica, inclusief AI-systemen.
 
-1.6
-
 Applicatielandschap: het geheel van interne en externe systemen, software, databanken,
 koppelingen, apparatuur, ICT-infrastructuur en hulpmiddelen die voor Opdrachtgever de
 geautomatiseerde informatievoorziening vormt.
 
-1.7
-
 Beschikbaarheid: de mate waarin de ICT Prestatie daadwerkelijk beschikbaar is voor
 Opdrachtgever en gebruikt kan worden.
-
-1.8
 
 Bestek: de aan Leverancier als zodanig tijdens de aanbestedingsprocedure ter beschikking
 gestelde documenten (inclusief nadere toelichtingen en wijzigingen).
 
-1.9
-
 Conversie: het omzetten van Data van het ene medium naar het andere, of van het ene
 formaat naar het andere.
-
-1.10
 
 Correctief Onderhoud: het opsporen en herstellen door Leverancier van Gebreken die
 Opdrachtgever hem heeft gemeld of die Leverancier anderszins bekend zijn geworden.
 
-1.11
-
 CSIRT: het Computer Security Incident Response Team dat is aangewezen als aanspreekpunt
 van Opdrachtgever.
-
-1.12
 
 Data: digitale weergaves van handelingen, feiten of informatie en/of compilaties van
 dergelijke handelingen, feiten of informatie, ook in de vorm van geluids-, visuele of
 audiovisuele opnames.
-
-1.13
 
 Derdenprogrammatuur: Programmatuur waarvan zowel de intellectuele eigendomsrechten
 geheel niet bij Leverancier en/of een aan Leverancier gelieerde vennootschap rusten, als
 waarbij Leverancier niet in staat is bepaalde ontwikkelingen aan / wijzigingen in die
 programmatuur af te dwingen.
 
-1.14
-
 Dienstverlening op Afstand: het door Leverancier door middel van technieken voor
 communicatie op afstand aan Opdrachtgever ter beschikking stellen van de ICT Prestatie
 (zoals cloud, ASP, SaaS, PaaS).
 
-1.15
-
 Documentatie: de te leveren en te onderhouden gebruikers-, beheer- en/of
 integratiedocumentatie.
-
-1.16
 
 Exit-plan: het plan van aanpak voor de exit en migratie in aanloop naar en/of na het einde van
 de Overeenkomst, waarin een concrete uitwerking is opgenomen van de door de betrokken
 partijen in dit kader te verrichten activiteiten, de verantwoordelijkheden van Leverancier,
 Opdrachtgever en eventuele betrokken derden, en de tijdsplanning.
 
-1.17
-
 Gebrek: het niet of niet volledig voldoen van de ICT Prestatie aan het Overeengekomen
 gebruik.
-
-1.18
 
 Gebruikersondersteuning: het door Leverancier beantwoorden van vragen van
 Opdrachtgever, waaronder in ieder geval de vragen in verband met het Overeengekomen
 gebruik van de ICT Prestatie.
-
-1.19
 
 Gemeentelijke ICT-kwaliteitsnormen: het door de Vereniging Nederlandse Gemeenten
 (VNG) en VNG Realisatie op www.gibit.nl gepubliceerde en van tijd tot tijd bijgewerkte
 document met een gebundelde verzameling van normen en standaarden voor ICT-producten
 en -diensten.
 
-1.20
-
 GIBIT 2025: de Gemeentelijke Inkoop bij IT Toolbox, bestaande uit de Inkoopvoorwaarden, de
 toelichting op die voorwaarden, de Gemeentelijke ICT-kwaliteitsnormen en diverse tools voor
 gemeenten, een en ander zoals gepubliceerd op www.gibit.nl
 
-1.21
-
 ICT Prestatie: alle door Leverancier op grond van de Overeenkomst te leveren goederen,
 waaronder Producten, Licenties en diensten.
-
-1.22
 
 Implementatie: het geheel van handelingen en activiteiten dat nodig is om alle onderdelen
 van de ICT Prestatie, afzonderlijk en in onderlinge samenhang, in gebruik te kunnen nemen in
 de organisatie van Opdrachtgever, zodanig dat alle beoogde gebruikers van Opdrachtgever
 ermee kunnen werken overeenkomstig het Overeengekomen gebruik.
 
-1.23
-
 Implementatieplan: het plan van aanpak voor de Implementatie, waarin een concrete
 uitwerking is opgenomen van de door de betrokken partijen in dit kader te verrichten
 activiteiten, de te implementeren en/ of te ontwikkelen ICT Prestatie, de
 verantwoordelijkheden van Leverancier en Opdrachtgever en de tijdsplanning.
 
-1.24
-
 Inkoopvoorwaarden: de onderhavige inkoopvoorwaarden, zoals vastgesteld door VNG
 Realisatie op 12 februari 2026.
-
-1.25
 
 Innovatief Onderhoud: het beschikbaar stellen door Leverancier aan Opdrachtgever van
 Upgrades van de ICT Prestatie.
 
-1.26
-
 Interoperabiliteitseisen: de in de Overeenkomst opgenomen eisen die aan de ICT Prestatie
 worden gesteld om Data uit te kunnen wisselen met of anderszins samen te kunnen werken
 met andere onderdelen van het Applicatielandschap.
-
-1.27
 
 Jaarvergoeding: de gemiddelde jaarlijkse vergoeding, te berekenen door de Vergoeding te
 delen door de initieel beoogde looptijd van de Overeenkomst in jaren. Voor Overeenkomsten
@@ -289,50 +284,32 @@ betaalde vergoeding te delen door de feitelijke looptijd van de Overeenkomst in 
 Overeenkomsten met een looptijd van korter dan 1 jaar, staat de Jaarvergoeding gelijk aan de
 Vergoeding.
 
-1.28
-
 Koppeling: de systematiek voor uitwisseling van Data tussen enerzijds de ICT Prestatie en
 anderzijds (onderdelen van) het Applicatielandschap of niet tot het Applicatielandschap
 behorende andere systemen, software, databanken, koppelingen, apparatuur, ICTinfrastructuur en hulpmiddelen.
 
-1.29
-
 Leverancier: de Partij waarmee Opdrachtgever een Overeenkomst gesloten heeft.
-
-1.30
 
 Licentie: het gebruiksrecht op grond waarvan Opdrachtgever bevoegd is tot het gebruik van
 de ICT Prestatie binnen de kaders als gesteld in de Overeenkomst.
-
-1.31
 
 Maatwerkprogrammatuur: specifiek ten behoeve van Opdrachtgever en in diens schriftelijke
 opdracht en voor diens kosten te ontwikkelen of ontwikkelde (i) Programmatuur of (ii)
 aanpassingen in of inrichtingen van Standaardprogrammatuur waarbij de broncode wordt
 aangepast.
 
-1.32
-
 Migratie: het overzetten van Data naar de ICT Prestatie.
-
-1.33
 
 Onderhoud: Correctief Onderhoud, Preventief Onderhoud, Innovatief Onderhoud en
 Gebruikersondersteuning, een en ander voor zover overeengekomen en zoals nader
 uitgewerkt in de Inkoopvoorwaarden, de Overeenkomst en de (eventuele) SLA.
 
-1.34
-
 Opdrachtgever: de partij ten behoeve waarvan de ICT Prestatie wordt geleverd.
-
-1.35
 
 Open Source-programmatuur: Programmatuur waarvan de broncode openbaar beschikbaar
 is c.q. wordt gesteld en die wordt verspreid onder een licentie die de gebruiker het recht
 geeft om de Programmatuur te gebruiken, te bestuderen, te wijzigen en te distribueren, al
 dan niet in gewijzigde vorm, zonder dat daarvoor licentiekosten verschuldigd zijn.
-
-1.36
 
 Overeengekomen gebruik: het door Opdrachtgever beoogde gebruik van de ICT Prestatie
 zoals dat ten tijde van het sluiten van de Overeenkomst voor Leverancier (al dan niet op basis
@@ -340,71 +317,45 @@ van de offerteaanvraag of andere aan de Overeenkomst voorafgaande documenten) be
 was of op grond van artikel 3 voor Leverancier bekend behoorde te zijn, een en ander voor
 zover dat gebruik in de Overeenkomst niet uitdrukkelijk is uitgesloten of beperkt.
 
-1.37
-
 Overeenkomst: de afspraken tussen Opdrachtgever en Leverancier met betrekking tot de
 levering van de ICT Prestatie, waarvan deze Inkoopvoorwaarden onderdeel uitmaken.
 
-1.38
-
 Partij: Leverancier of Opdrachtgever, gezamenlijk ook ‘Partijen’ genoemd.
-
-1.39
 
 Personeel: de door Partijen bij de uitvoering van de Overeenkomst in te schakelen
 personeelsleden en/of hulppersonen.
-
-1.40
 
 Preventief Onderhoud: het treffen van maatregelen door Leverancier ter voorkoming van
 Gebreken en andere technische problemen en andere daarmee verband houdende vormen
 van dienstverlening, al dan niet door het ter beschikking stellen van Updates.
 
-1.41
-
 Product: de zaak die Leverancier op basis van de Overeenkomst aan Opdrachtgever levert.
-
-1.42
 
 Programmatuur: het geheel van de door Leverancier te leveren software. Programmatuur
 kan worden onderscheiden in Standaard-, Derden- of Maatwerkprogrammatuur en
 Koppelingen.
 
-1.43
-
 Service Levels: ten aanzien van Onderhoud en andere overeengekomen vormen van
 dienstverlening in de Overeenkomst opgenomen eisen en prestatienormen.
-
-1.44
 
 Service Level Agreement (SLA): de nadere overeenkomst met betrekking tot het Onderhoud,
 waaronder begrepen het soort Onderhoud dat wordt verleend en de daarop toepasselijke
 Service Levels.
 
-1.45
-
 Standaardprogrammatuur: voor algemeen gebruik ontwikkelde Programmatuur die niet
 exclusief aan Opdrachtgever beschikbaar wordt gesteld.
 
-1.46
-
 Update: een opvolgende versie (ongeacht naamgeving of nummering) van de ICT Prestatie
 waarin Gebreken zijn hersteld en/of de werking van de ICT Prestatie anderszins is verbeterd.
-
-1.47
 
 Upgrade: een opvolgende versie (ongeacht naamgeving of nummering) van de ICT Prestatie
 met in overwegende mate nieuwe of gewijzigde functionaliteiten, niet zijnde
 Maatwerkprogrammatuur die specifiek ten behoeve van Opdrachtgever en na diens
 afzonderlijke opdracht en voor diens kosten is ontwikkeld.
 
-1.48
-
 Vergoeding: de in totaal voor de ICT Prestatie overeengekomen dan wel feitelijk betaalde
 prijs, waaronder begrepen de begroting van de werkzaamheden waarvoor geen (vaste) prijs
 is overeengekomen, exclusief btw.
-
-1.49
 
 Verwerkersovereenkomst: de bij de Overeenkomst gevoegde verwerkersovereenkomst,
 althans bij gebreke daarvan de ten tijde van het sluiten van de Overeenkomst door de
@@ -1897,6 +1848,7 @@ bevoegde rechter bij het arrondissement van Opdrachtgever.
 II
 Privacy, beveiliging en
 archivering
+
 Artikel 31. Verwerkersrelatie
 31.1
 
@@ -1978,6 +1930,7 @@ documenten zijn opgenomen in Derdenprogrammatuur).
 
 III
 Dienstverlening op Afstand
+
 Artikel 34. Algemeen
 34.1
 
@@ -2105,6 +2058,7 @@ Leverancier te kunnen (gaan) verrichten.
 
 IV
 Open Source
+
 Artikel 40. Algemeen
 40.1
 

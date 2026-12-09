@@ -155,3 +155,45 @@ test('corpus.json: vormt een geldig corpus en blijft binnen het budget', () => {
   const lengtes = corpus.passages.map((p) => p.tekst.length);
   assert.ok(Math.max(...lengtes) <= 1200, 'passage langer dan 1200 tekens');
 });
+
+test('VNG: alle 59 eisen uit de bijlage PvE hebben een passage met plaats "Bijlage PvE, <id>"', () => {
+  const ids = new Set(corpus.passages.filter((p) => p.bronId === VNG).map((p) => /^Bijlage PvE, ([GSP]\d\d)$/.exec(p.plaats)?.[1]).filter(Boolean));
+  assert.equal(ids.size, 59, [...ids].join(' '));
+  assert.ok(ids.has('G01') && ids.has('S10') && ids.has('P11'));
+  // na de laatste eis begint de EMVI-bijlage: die tabel hoort niet meer bij een eis
+  const laatste = corpus.passages.filter((p) => p.bronId === VNG).at(-1);
+  assert.doesNotMatch(laatste.plaats, /^Bijlage PvE/);
+});
+
+test('artikelbronnen: elke passage met een regel "Artikel N …" heeft artikel N (of later) in de plaats', () => {
+  const artikelBronnen = ['arvodi-2025', 'gibit-2025'];
+  let gecontroleerd = 0;
+  for (const p of corpus.passages.filter((x) => artikelBronnen.includes(x.bronId))) {
+    const nummers = [...p.tekst.matchAll(/^Artikel\s+(\d+)\b\.?(?:\s+[A-Z][^.\n]{0,140})?$/gm)].map((m) => Number(m[1]));
+    if (!nummers.length) continue;
+    const plaatsNr = Number(/^art\. (\d+)/.exec(p.plaats)?.[1]);
+    assert.ok(plaatsNr >= Math.min(...nummers), `${p.id} bevat "Artikel ${nummers}" maar heeft plaats "${p.plaats}"`);
+    assert.ok(plaatsNr >= Math.max(...nummers) || p.plaats.includes('–'), `${p.id} bevat "Artikel ${nummers}" maar heeft plaats "${p.plaats}"`);
+    gecontroleerd++;
+  }
+  assert.ok(gecontroleerd >= 60, `slechts ${gecontroleerd} passages met een artikelkop`);
+});
+
+test('ARVODI: artikelen 10 t/m 28 hebben een eigen plaats en de definitie "Bijlage:" reset niets', () => {
+  const plaatsen = new Set(corpus.passages.filter((p) => p.bronId === 'arvodi-2025').map((p) => /^art\. (\d+)/.exec(p.plaats)?.[1]).filter(Boolean));
+  for (const n of ['10', '12', '20', '21', '23', '28', '32']) assert.ok(plaatsen.has(n), `art. ${n} ontbreekt als plaats`);
+  const a12 = corpus.passages.find((p) => p.bronId === 'arvodi-2025' && /^Artikel 12 Verwerking gegevens/m.test(p.tekst));
+  assert.match(a12.plaats, /^art\. 12/);
+  const gibit = (n) => corpus.passages.filter((p) => p.bronId === 'gibit-2025' && new RegExp(`^Artikel ${n}\\b`, 'm').test(p.tekst));
+  for (const n of [34, 40]) { assert.ok(gibit(n).length); for (const p of gibit(n)) assert.match(p.plaats, new RegExp(`^art\\. ${n}\\b`), p.id); }
+  // artikel 1 bevat de definitie "Bijlage: …" en blijft artikel 1 tot en met de definities
+  const bijlageDef = corpus.passages.find((p) => p.bronId === 'arvodi-2025' && /^Bijlage:/m.test(p.tekst));
+  if (bijlageDef) assert.match(bijlageDef.plaats, /^art\. 1\b/);
+});
+
+test('ARBIT-2022: de metadata zegt eerlijk dat alleen het besluit is opgeslagen', () => {
+  const b = bron(corpus, 'arbit-2022');
+  assert.match(b.titel, /alleen het besluit/);
+  assert.match(b.titel, /voorwaarden zelf staan niet in de bronnen/);
+  assert.ok(b.tekens < 3000, `arbit-2022 heeft ${b.tekens} tekens: lijkt de volledige voorwaarden te bevatten, pas de metadata aan`);
+});

@@ -53,7 +53,7 @@
     "soort": "voorwaarden",
     "taal": "nl",
     "licentie": "© VNG Realisatie, publiek gepubliceerd (gibit.nl)",
-    "tekens": 121964
+    "tekens": 121734
   },
   {
     "id": "bio2-2026",
@@ -81,13 +81,13 @@
     "soort": "voorwaarden",
     "taal": "nl",
     "licentie": "Besluit van de Minister-president, publiek gepubliceerd door PIANOo",
-    "tekens": 31316
+    "tekens": 31268
   },
   {
     "id": "arbit-2022",
-    "titel": "Rectificatie besluit vaststelling Algemene Rijksvoorwaarden bij IT-overeenkomsten 2022 (ARBIT-2022)",
+    "titel": "Rectificatie besluit vaststelling ARBIT-2022 (alleen het besluit; de voorwaarden zelf staan niet in de bronnen)",
     "uitgever": "Staatscourant (officiële bekendmaking)",
-    "versie": "Stcrt. 2022, 22806 (rectificatie)",
+    "versie": "Stcrt. 2022, 22806 (besluit van één pagina; de voorwaarden zelf staan niet in de bronnen)",
     "datum": "2022-11-08",
     "url": "https://zoek.officielebekendmakingen.nl/stcrt-2022-22806-n1.pdf",
     "opgehaald": "2026-12-09",
@@ -95,7 +95,7 @@
     "soort": "voorwaarden",
     "taal": "nl",
     "licentie": "Officiële bekendmaking in de Staatscourant, geen auteursrecht (Auteurswet art. 11)",
-    "tekens": 1177
+    "tekens": 1180
   },
   {
     "id": "aanbestedingswet-2012",

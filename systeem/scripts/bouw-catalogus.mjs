@@ -32,7 +32,14 @@ if (!meta) {
   process.exit(1);
 }
 
-function controle(tekst) {
+// Eerst de eigen rij van de eis in de bijlage PvE ("Bijlage PvE, G27"); pas daarna de hele handreiking.
+// Zo wijst een toelichting die ook in hoofdstuk 3 onder een andere eis staat, naar de juiste plek.
+function controle(tekst, eisId) {
+  const eigen = corpus.passages.filter((p) => p.bronId === VNG_BRON_ID && p.plaats === `Bijlage PvE, ${eisId}`);
+  for (const p of eigen) {
+    const r = vindCitaat(corpus, tekst, { bronId: VNG_BRON_ID, passageId: p.id });
+    if (r.gevonden) return { gevonden: true, plaats: r.plaats ?? null, passageId: r.passageId ?? null };
+  }
   const r = vindCitaat(corpus, tekst, { bronId: VNG_BRON_ID });
   if (r.gevonden) return { gevonden: true, plaats: r.plaats ?? null, passageId: r.passageId ?? null };
   return { gevonden: false, reden: r.reden ?? 'niet gevonden' };
@@ -46,7 +53,7 @@ const eisen = vng.requirements.map((r) => ({
   name: r.name,
   explanation: r.explanation,
   proof: r.proof,
-  controle: { naam: controle(r.name), uitleg: controle(r.explanation) },
+  controle: { naam: controle(r.name, r.id), uitleg: controle(r.explanation, r.id) },
 }));
 
 const catalogus = {

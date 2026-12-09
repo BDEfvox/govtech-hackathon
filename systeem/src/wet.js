@@ -7,6 +7,15 @@
 export const DREMPEL_DECENTRAAL = 216000;
 export const DREMPEL_RIJK = 140000;
 
+// Het bedrag komt uit de Europese richtlijnen en staat niet in het bronnenkorpus; elke tekst die het noemt zegt dat.
+const DREMPEL_NOOT = ' (Het bedrag volgt uit de Europese richtlijnen en staat niet in de opgeslagen bronnen.)';
+
+// Richtlijn 2014/24/EU en het GPA zijn niet opgeslagen; een verwijzing ernaar zegt dat zelf.
+function wetVerwijzing(tekst) {
+  const mist = [/Richtlijn 2014\/24\/EU/.test(tekst) && 'Richtlijn 2014/24/EU', /\bGPA\b/.test(tekst) && 'GPA'].filter(Boolean);
+  return mist.length ? `${tekst} (${mist.join(' en ')}: niet in de opgeslagen bronnen)` : tekst;
+}
+
 const euro = (n) => `€ ${Math.round(n).toLocaleString('nl-NL')}`;
 
 export function drempelVoor(bestuurslaag) {
@@ -38,6 +47,7 @@ const CITATEN = {
   'aw-2.78b-2': { bronId: AW, plaats: 'art. 2.78b lid 2', citaat: 'Indien een aanbestedende dienst een certificaat van een specifieke conformiteitsbeoordelingsinstantie eist, aanvaardt hij ook een certificaat van een gelijkwaardige conformiteitsbeoordelingsinstantie.' },
   drempel: { bronId: GIDS, plaats: 'p. 30', citaat: 'Aanbestedende diensten zijn verplicht om opdrachten met een waarde boven de Europese drempelbedragen' },
   gibit: { bronId: GIBIT, plaats: 'art. 2.1', citaat: 'De Inkoopvoorwaarden zijn van toepassing op en maken deel uit van alle aanvragen, offertes, aanbiedingen, opdrachtbevestigingen, bestellingen, overeenkomsten' },
+  // alleen het besluit (één pagina) is opgeslagen, niet de voorwaarden zelf: de regel mag dus alleen de vaststelling melden
   arbit: { bronId: ARBIT, plaats: 'art. 1 van het besluit', citaat: 'Vastgesteld worden de bij dit besluit gevoegde Algemene Rijksvoorwaarden bij IT-overeenkomsten 2022 (ARBIT-2022).' },
   arvodi: { bronId: ARVODI, plaats: 'art. 1.4', citaat: 'Opdrachtgever: de Staat der Nederlanden of elke andere opdrachtgever die van deze algemene voorwaarden gebruik maakt.' },
   cloudbeleid: { bronId: CLOUDBELEID, plaats: 'hoofdstuk 1 Inleiding', citaat: 'Dit Cloudbeleid is leidend voor alle onderdelen van de Rijksoverheid, exclusief de Hoge Colleges van Staat.' },
@@ -78,17 +88,17 @@ export function wetRegels(invoer, bron = {}) {
     regels.push({ id, groep, titel, regel, bron: bronVan(sleutel || id, bron), uitkomst });
 
   const waardeZin = waarde == null
-    ? `Opdrachtwaarde onbekend: of de Europese drempel (${euro(drempel)} voor ${drempelNaam(laag)}) wordt gehaald is niet te toetsen.`
+    ? `Opdrachtwaarde onbekend: of de Europese drempel (${euro(drempel)} voor ${drempelNaam(laag)}) wordt gehaald is niet te toetsen.${DREMPEL_NOOT}`
     : waarde >= drempel
-      ? `Opdrachtwaarde ${euro(waarde)} ligt boven de Europese drempel voor ${drempelNaam(laag)} (${euro(drempel)}). Zware eisen hebben hier meer ruimte, maar blijven proportioneel aan het voorwerp.`
-      : `Opdrachtwaarde ${euro(waarde)} ligt onder de Europese drempel voor ${drempelNaam(laag)} (${euro(drempel)}). Zware eisen (bijvoorbeeld bewijs door onafhankelijke audit of een knock-out op soevereiniteit) vragen hier extra onderbouwing.`;
+      ? `Opdrachtwaarde ${euro(waarde)} ligt boven de Europese drempel voor ${drempelNaam(laag)} (${euro(drempel)}). Zware eisen hebben hier meer ruimte, maar blijven proportioneel aan het voorwerp.${DREMPEL_NOOT}`
+      : `Opdrachtwaarde ${euro(waarde)} ligt onder de Europese drempel voor ${drempelNaam(laag)} (${euro(drempel)}). Zware eisen (bijvoorbeeld bewijs door onafhankelijke audit of een knock-out op soevereiniteit) vragen hier extra onderbouwing.${DREMPEL_NOOT}`;
 
   // --- proportionaliteit ---
   voeg('aw-1.10-1', 'proportionaliteit', 'Proportionaliteit',
     'Eisen staan in redelijke verhouding tot het voorwerp van de opdracht.', waardeZin);
   voeg('aw-1.10-4', 'proportionaliteit', 'Gids Proportionaliteit: pas toe of leg uit',
     'Afwijken van de voorschriften in de Gids Proportionaliteit mag alleen met een motivering in de aanbestedingsstukken.',
-    'Elke eis die zwaarder is dan de Gids toelaat, krijgt een motivering in de aanbestedingsstukken. Het systeem markeert zulke eisen; de motivering schrijft de inkoper.');
+    'Elke eis die zwaarder is dan de Gids toelaat, krijgt een motivering in de aanbestedingsstukken. Het systeem toetst de eisen niet aan de Gids zelf: het waarschuwt alleen bij zwaar bewijs (onafhankelijke audit of certificaat) of een knock-out op soevereiniteit, en alleen bij een opdrachtwaarde onder de Europese drempel of een module (controle "proportionaliteit"). Of een andere eis zwaarder is dan de Gids toelaat, beoordeelt de inkoper; de motivering schrijft de inkoper ook.');
   voeg('aw-2.75-2', 'proportionaliteit', 'Kenmerken in verhouding tot de waarde',
     'De kenmerken die u voorschrijft hebben verband met het voorwerp en staan in verhouding tot de waarde en de doelstellingen.',
     f.onderdeel === 'module'
@@ -99,21 +109,21 @@ export function wetRegels(invoer, bron = {}) {
     waarde != null ? `Bij een opdrachtwaarde van ${euro(waarde)} mag een omzeteis maximaal ${euro(waarde * 3)} zijn.` : 'Opdrachtwaarde onbekend: het maximum voor een omzeteis is niet te berekenen.');
   voeg('aw-2.90-8', 'proportionaliteit', 'Eisen aan de inschrijver horen bij de opdracht',
     'Eisen aan de inschrijver en de inschrijving houden verband met en staan in redelijke verhouding tot het voorwerp van de opdracht.',
-    'Eisen aan de leverancier zelf (zoals zeggenschap, eigendom of vestigingsplaats) zijn alleen toelaatbaar als ze aantoonbaar bij deze opdracht horen; het systeem controleert elke eis hierop.');
+    'Eisen aan de leverancier zelf (zoals zeggenschap, eigendom of vestigingsplaats) zijn alleen toelaatbaar als ze aantoonbaar bij deze opdracht horen. Het systeem waarschuwt alleen als een eis in de tekst nationaliteit, herkomst, vestigingsplaats of eigendom van de leverancier noemt (controle "nationaliteit", op vaste tekstpatronen). Of een andere eis aan de inschrijver bij de opdracht hoort, beoordeelt de inkoper.');
 
   // --- specificaties ---
   voeg('aw-2.75-6', 'specificaties', 'Gelijke toegang',
     'Technische specificaties bieden inschrijvers gelijke toegang en maken de aanbesteding niet onnodig moeilijk om aan mee te doen.',
-    'Elke eis wordt gecontroleerd op belemmeringen voor mededinging (merken, herkomst, onnodig zware bewijslast).');
+    'Het systeem controleert elke eis op een merk- of productnaam (vaste lijst), op herkomst of eigendom van de leverancier (vaste tekstpatronen) en op zwaar bewijs bij een kleine waarde of een module. Andere belemmeringen voor mededinging herkent het niet; die beoordeelt de inkoper.');
   voeg('aw-2.76-2', 'specificaties', 'Verwijzing naar een norm: "of gelijkwaardig"',
     'Een verwijzing naar een norm of specificatie gaat vergezeld van de woorden "of gelijkwaardig".',
-    'Elke eis die een norm of standaard noemt (ISO, NEN, EN, enzovoort) krijgt een controle op "of gelijkwaardig".');
+    'Het systeem herkent een vaste lijst normen (ISO, NEN, EN, ISAE, SOC, TISAX, WCAG, BIO, NIST, Common Criteria, EAL, CSA STAR) en certificaat- of keurmerkwoorden, en meldt als "of gelijkwaardig" ontbreekt. Andere normen herkent het niet.');
   voeg('aw-2.76-3', 'specificaties', 'Geen merk of herkomst',
     'U verwijst niet naar een bepaald merk, fabrikaat of een bepaalde herkomst, tenzij het voorwerp van de opdracht dat rechtvaardigt.',
-    'Elke eis wordt gecontroleerd op merk- en productnamen (bijvoorbeeld Microsoft, Azure, AWS, GovConext).');
+    'Het systeem controleert elke eis op een vaste lijst van bekende merk- en leveranciersnamen (bijvoorbeeld Microsoft, Azure, AWS, GovConext). Namen die niet op die lijst staan, herkent het niet.');
   voeg('aw-2.78a-3', 'specificaties', 'Gelijkwaardige keurmerken',
     'Eist u een specifiek keurmerk, dan aanvaardt u ook gelijkwaardige keurmerken.',
-    'Een eis om een keurmerk of certificaat noemt dat er gelijkwaardige zijn.');
+    'Het systeem meldt een eis om een keurmerk of certificaat waarin geen "gelijkwaardig" (of equivalent, vergelijkbaar) staat.');
   voeg('aw-2.78b-2', 'specificaties', 'Gelijkwaardige certificaten',
     'Eist u een certificaat van een specifieke instantie, dan aanvaardt u ook een certificaat van een gelijkwaardige instantie.',
     'Eist u bijvoorbeeld een ISO 27001-certificaat, dan accepteert u ook een gelijkwaardig certificaat van een andere erkende instantie.');
@@ -122,13 +132,13 @@ export function wetRegels(invoer, bron = {}) {
   voeg('drempel', 'ondergrens', 'Europese drempel',
     'Boven de Europese drempelbedragen moet Europees worden aanbesteed.',
     waarde == null
-      ? `De drempel voor ${drempelNaam(laag)} is ${euro(drempel)} (excl. btw); opdrachtwaarde onbekend.`
-      : `${waarde >= drempel ? 'Europees aanbesteden is verplicht' : 'Geen Europese aanbestedingsplicht'}: opdrachtwaarde ${euro(waarde)} tegenover drempel ${euro(drempel)} voor ${drempelNaam(laag)}. (Het bedrag volgt uit de Europese richtlijnen en staat niet in de opgeslagen bronnen.)`);
+      ? `De drempel voor ${drempelNaam(laag)} is ${euro(drempel)} (excl. btw); opdrachtwaarde onbekend.${DREMPEL_NOOT}`
+      : `${waarde >= drempel ? 'Europees aanbesteden is verplicht' : 'Geen Europese aanbestedingsplicht'}: opdrachtwaarde ${euro(waarde)} tegenover drempel ${euro(drempel)} voor ${drempelNaam(laag)}.${DREMPEL_NOOT}`);
 
   if (rijk) {
-    voeg('arbit', 'ondergrens', 'Algemene voorwaarden: ARBIT-2022',
-      'Voor ICT-overeenkomsten van het Rijk gelden de Algemene Rijksvoorwaarden bij IT-overeenkomsten 2022 (ARBIT-2022).',
-      'Bestuurslaag Rijk: ARBIT-2022 geldt voor deze ICT-overeenkomst. GIBIT 2025 is voor gemeenten, provincies en waterschappen.');
+    voeg('arbit', 'ondergrens', 'Algemene voorwaarden: ARBIT-2022 (alleen het besluit)',
+      'De Algemene Rijksvoorwaarden bij IT-overeenkomsten 2022 (ARBIT-2022) zijn bij besluit van de Minister-President vastgesteld.',
+      'Bestuurslaag Rijk: ARBIT-2022 is vastgesteld (besluit van 22 augustus 2022, Staatscourant 2022, 22806). Alleen dat besluit is opgeslagen; wat de artikelen van de voorwaarden zeggen en of ze op deze overeenkomst van toepassing worden verklaard, staat niet in de opgeslagen bronnen en beoordeelt de inkoper.');
     voeg('arvodi', 'ondergrens', 'Algemene voorwaarden: ARVODI-2025',
       'Voor diensten zonder ICT-levering gelden de Algemene Rijksvoorwaarden voor het verstrekken van opdrachten tot het uitvoeren van diensten 2025 (ARVODI-2025).',
       'Bestuurslaag Rijk: ARVODI-2025 geldt voor het deel van de opdracht dat uit diensten bestaat en niet onder ARBIT-2022 valt.');
@@ -190,6 +200,8 @@ const NATIONALITEIT = [
 ];
 
 const SOEVEREINITEIT_RE = /soevereini|jurisdictie|extraterritoria|buitenlandse|niet[-\s]?europese|europese\s+(?:bodem|wetgeving|leverancier)|eu\/eer|\bzeggenschap\b|autonomie|\bSEAL[-\s]?\d/i;
+// Een contractbepaling die een audit of certificaat noemt.
+const AUDIT_RE = /\b(audit\w*|certificaat|certificaten|gecertificeerd\w*|certificeer\w*|certificering\w*|assurance\w*|ISAE\s?\d{4}|SOC\s?[12])\b/i;
 const KENNIS_RE = /\b(kennis van|kennis hebben van|kennis over|bekend met|bekendheid met|vertrouwd met|ervaring met|ervaring hebben met)\b/i;
 
 function uniek(lijst) {
@@ -218,7 +230,7 @@ export function controleer(suggestie, invoer) {
     controles.push({
       code: 'merk', ernst: 'waarschuwing',
       tekst: `Noemt een merk of product: ${merken.join(', ')}. Verwijzen naar een merk mag alleen als het voorwerp van de opdracht dat rechtvaardigt, en dan met "of gelijkwaardig". Formuleer liever functioneel.`,
-      wet: 'Aw 2012 art. 2.76 lid 3 en 4; Richtlijn 2014/24/EU art. 42 lid 4',
+      wet: wetVerwijzing('Aw 2012 art. 2.76 lid 3 en 4; Richtlijn 2014/24/EU art. 42 lid 4'),
     });
   }
 
@@ -230,7 +242,7 @@ export function controleer(suggestie, invoer) {
     controles.push({
       code: 'of-gelijkwaardig', ernst: 'waarschuwing',
       tekst: `Verwijst naar ${wat} zonder "of gelijkwaardig". Voeg "of gelijkwaardig" toe en accepteer gelijkwaardige certificaten en bewijsmiddelen.`,
-      wet: 'Aw 2012 art. 2.76 lid 2–4; art. 2.78a–b; Richtlijn 2014/24/EU art. 43 en 44',
+      wet: wetVerwijzing('Aw 2012 art. 2.76 lid 2–4; art. 2.78a–b; Richtlijn 2014/24/EU art. 43 en 44'),
     });
   }
 
@@ -240,7 +252,7 @@ export function controleer(suggestie, invoer) {
     controles.push({
       code: 'nationaliteit', ernst: 'waarschuwing',
       tekst: `Mogelijk een eis op herkomst, nationaliteit of eigendom van de leverancier (${uniek(nat.map((n) => n.wat)).join('; ')}). Dat kan in strijd zijn met gelijke behandeling. Formuleer functioneel: toepasselijk recht, locatie van gegevens, sleutelbeheer, exit.`,
-      wet: 'Richtlijn 2014/24/EU art. 18 en 25; GPA art. IV; Aw 2012 art. 1.10 lid 1 en art. 2.90 lid 8',
+      wet: wetVerwijzing('Richtlijn 2014/24/EU art. 18 en 25; GPA art. IV; Aw 2012 art. 1.10 lid 1 en art. 2.90 lid 8'),
     });
   }
 
@@ -249,20 +261,32 @@ export function controleer(suggestie, invoer) {
   const onderDrempel = typeof f.waarde === 'number' && f.waarde < drempel;
   const module = f.onderdeel === 'module';
   if (onderDrempel || module) {
+    const context = [];
+    if (onderDrempel) context.push(`de opdrachtwaarde ${euro(f.waarde)} onder de Europese drempel (${euro(drempel)}) ligt${DREMPEL_NOOT.trimEnd()}`);
+    if (module) context.push('het om een module gaat');
     const zwaarBewijs = suggestie.bewijs && suggestie.bewijs.sterkte === 5;
     const soevereinKnockOut = suggestie.soort === 'knock-out eis' && SOEVEREINITEIT_RE.test(tekst);
     if (zwaarBewijs || soevereinKnockOut) {
       const waarom = [];
       if (zwaarBewijs) waarom.push(`vraagt zwaar bewijs (${suggestie.bewijs.wat}, onafhankelijke audit of certificaat)`);
       if (soevereinKnockOut) waarom.push('is een knock-out eis op soevereiniteit');
-      const context = [];
-      if (onderDrempel) context.push(`de opdrachtwaarde ${euro(f.waarde)} onder de Europese drempel (${euro(drempel)}) ligt`);
-      if (module) context.push('het om een module gaat');
       controles.push({
         code: 'proportionaliteit', ernst: 'waarschuwing',
         tekst: `Deze eis ${waarom.join(' en ')}, terwijl ${context.join(' en ')}. Motiveer waarom dit in verhouding staat tot het voorwerp van de opdracht, of ${suggestie.soort === 'knock-out eis' ? 'maak er een wens van' : 'laat de eis weg'}.`,
         wet: 'Aw 2012 art. 1.10 lid 1; art. 2.75 lid 2; Gids Proportionaliteit',
       });
+    } else if (suggestie.soort === 'contractbepaling') {
+      // sjabloonbepalingen hebben geen soort of bewijs; hier telt alleen wat de bepaling zelf noemt
+      const waarom = [];
+      if (SOEVEREINITEIT_RE.test(tekst)) waarom.push('noemt soevereiniteit, jurisdictie, zeggenschap of herkomst van de leverancier');
+      if (AUDIT_RE.test(tekst)) waarom.push('noemt een audit of certificaat');
+      if (waarom.length) {
+        controles.push({
+          code: 'proportionaliteit', ernst: 'let-op',
+          tekst: `Deze contractbepaling ${waarom.join(' en ')}, terwijl ${context.join(' en ')}. Dat kan zwaar zijn voor dit voorwerp; motiveer waarom het in verhouding staat, of neem de bepaling lichter op of laat haar weg. Het systeem leest alleen de tekst van de bepaling; of ze de leverancier echt zo belast, beoordeelt de inkoper.`,
+          wet: 'Aw 2012 art. 1.10 lid 1; art. 2.75 lid 2; Gids Proportionaliteit',
+        });
+      }
     }
   }
 

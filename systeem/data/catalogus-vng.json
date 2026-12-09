@@ -1,6 +1,6 @@
 {
  "versie": 1,
- "gebouwd": "2026-12-09T14:22:48.458Z",
+ "gebouwd": "2026-12-09T14:55:56.594Z",
  "bron": {
   "bronId": "vng-handreiking-cloud-2026",
   "titel": "Handreiking Eisen aan gemeentelijke Cloudvoorzieningen",
@@ -242,12 +242,12 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 9",
-     "passageId": "vng-handreiking-cloud-2026#23"
+     "plaats": "Bijlage PvE, G01",
+     "passageId": "vng-handreiking-cloud-2026#144"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 46",
+     "plaats": "Bijlage PvE, G01",
      "passageId": "vng-handreiking-cloud-2026#144"
     }
    }
@@ -267,8 +267,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 46",
-     "passageId": "vng-handreiking-cloud-2026#144"
+     "plaats": "Bijlage PvE, G02",
+     "passageId": "vng-handreiking-cloud-2026#145"
     }
    }
   },
@@ -283,13 +283,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 9",
-     "passageId": "vng-handreiking-cloud-2026#23"
+     "plaats": "Bijlage PvE, G03",
+     "passageId": "vng-handreiking-cloud-2026#146"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 46",
-     "passageId": "vng-handreiking-cloud-2026#145"
+     "plaats": "Bijlage PvE, G03",
+     "passageId": "vng-handreiking-cloud-2026#146"
     }
    }
   },
@@ -304,13 +304,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 9",
-     "passageId": "vng-handreiking-cloud-2026#23"
+     "plaats": "Bijlage PvE, G04",
+     "passageId": "vng-handreiking-cloud-2026#147"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 46",
-     "passageId": "vng-handreiking-cloud-2026#146"
+     "plaats": "Bijlage PvE, G04",
+     "passageId": "vng-handreiking-cloud-2026#147"
     }
    }
   },
@@ -325,13 +325,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 9",
-     "passageId": "vng-handreiking-cloud-2026#23"
+     "plaats": "Bijlage PvE, G05",
+     "passageId": "vng-handreiking-cloud-2026#148"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 46",
-     "passageId": "vng-handreiking-cloud-2026#146"
+     "plaats": "Bijlage PvE, G05",
+     "passageId": "vng-handreiking-cloud-2026#148"
     }
    }
   },
@@ -346,13 +346,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 7",
-     "passageId": "vng-handreiking-cloud-2026#17"
+     "plaats": "Bijlage PvE, G06",
+     "passageId": "vng-handreiking-cloud-2026#149"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 46",
-     "passageId": "vng-handreiking-cloud-2026#147"
+     "plaats": "Bijlage PvE, G06",
+     "passageId": "vng-handreiking-cloud-2026#149"
     }
    }
   },
@@ -367,13 +367,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 9",
-     "passageId": "vng-handreiking-cloud-2026#25"
+     "plaats": "Bijlage PvE, G07",
+     "passageId": "vng-handreiking-cloud-2026#150"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 46",
-     "passageId": "vng-handreiking-cloud-2026#148"
+     "plaats": "Bijlage PvE, G07",
+     "passageId": "vng-handreiking-cloud-2026#150"
     }
    }
   },
@@ -388,13 +388,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 9",
-     "passageId": "vng-handreiking-cloud-2026#25"
+     "plaats": "Bijlage PvE, G08",
+     "passageId": "vng-handreiking-cloud-2026#151"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 46",
-     "passageId": "vng-handreiking-cloud-2026#148"
+     "plaats": "Bijlage PvE, G08",
+     "passageId": "vng-handreiking-cloud-2026#151"
     }
    }
   },
@@ -409,13 +409,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 9",
-     "passageId": "vng-handreiking-cloud-2026#25"
+     "plaats": "Bijlage PvE, G09",
+     "passageId": "vng-handreiking-cloud-2026#152"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 46",
-     "passageId": "vng-handreiking-cloud-2026#149"
+     "plaats": "Bijlage PvE, G09",
+     "passageId": "vng-handreiking-cloud-2026#152"
     }
    }
   },
@@ -430,13 +430,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 9",
-     "passageId": "vng-handreiking-cloud-2026#25"
+     "plaats": "Bijlage PvE, G10",
+     "passageId": "vng-handreiking-cloud-2026#153"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 46",
-     "passageId": "vng-handreiking-cloud-2026#150"
+     "plaats": "Bijlage PvE, G10",
+     "passageId": "vng-handreiking-cloud-2026#153"
     }
    }
   },
@@ -451,13 +451,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 10",
-     "passageId": "vng-handreiking-cloud-2026#26"
+     "plaats": "Bijlage PvE, G11",
+     "passageId": "vng-handreiking-cloud-2026#154"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 46",
-     "passageId": "vng-handreiking-cloud-2026#150"
+     "plaats": "Bijlage PvE, G11",
+     "passageId": "vng-handreiking-cloud-2026#154"
     }
    }
   },
@@ -472,13 +472,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 10",
-     "passageId": "vng-handreiking-cloud-2026#26"
+     "plaats": "Bijlage PvE, G12",
+     "passageId": "vng-handreiking-cloud-2026#155"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 46",
-     "passageId": "vng-handreiking-cloud-2026#151"
+     "plaats": "Bijlage PvE, G12",
+     "passageId": "vng-handreiking-cloud-2026#155"
     }
    }
   },
@@ -493,13 +493,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 10",
-     "passageId": "vng-handreiking-cloud-2026#26"
+     "plaats": "Bijlage PvE, G13",
+     "passageId": "vng-handreiking-cloud-2026#156"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 46",
-     "passageId": "vng-handreiking-cloud-2026#152"
+     "plaats": "Bijlage PvE, G13",
+     "passageId": "vng-handreiking-cloud-2026#156"
     }
    }
   },
@@ -514,13 +514,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 10",
-     "passageId": "vng-handreiking-cloud-2026#26"
+     "plaats": "Bijlage PvE, G14",
+     "passageId": "vng-handreiking-cloud-2026#157"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 46",
-     "passageId": "vng-handreiking-cloud-2026#152"
+     "plaats": "Bijlage PvE, G14",
+     "passageId": "vng-handreiking-cloud-2026#157"
     }
    }
   },
@@ -539,8 +539,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 46–47",
-     "passageId": "vng-handreiking-cloud-2026#153"
+     "plaats": "Bijlage PvE, G15",
+     "passageId": "vng-handreiking-cloud-2026#158"
     }
    }
   },
@@ -555,13 +555,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 10",
-     "passageId": "vng-handreiking-cloud-2026#26"
+     "plaats": "Bijlage PvE, G16",
+     "passageId": "vng-handreiking-cloud-2026#159"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47",
-     "passageId": "vng-handreiking-cloud-2026#154"
+     "plaats": "Bijlage PvE, G16",
+     "passageId": "vng-handreiking-cloud-2026#159"
     }
    }
   },
@@ -576,13 +576,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 10",
-     "passageId": "vng-handreiking-cloud-2026#28"
+     "plaats": "Bijlage PvE, G17",
+     "passageId": "vng-handreiking-cloud-2026#160"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47",
-     "passageId": "vng-handreiking-cloud-2026#154"
+     "plaats": "Bijlage PvE, G17",
+     "passageId": "vng-handreiking-cloud-2026#160"
     }
    }
   },
@@ -597,13 +597,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 10",
-     "passageId": "vng-handreiking-cloud-2026#28"
+     "plaats": "Bijlage PvE, G18",
+     "passageId": "vng-handreiking-cloud-2026#161"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47",
-     "passageId": "vng-handreiking-cloud-2026#155"
+     "plaats": "Bijlage PvE, G18",
+     "passageId": "vng-handreiking-cloud-2026#161"
     }
    }
   },
@@ -618,13 +618,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 10",
-     "passageId": "vng-handreiking-cloud-2026#28"
+     "plaats": "Bijlage PvE, G19",
+     "passageId": "vng-handreiking-cloud-2026#162"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47",
-     "passageId": "vng-handreiking-cloud-2026#155"
+     "plaats": "Bijlage PvE, G19",
+     "passageId": "vng-handreiking-cloud-2026#162"
     }
    }
   },
@@ -643,8 +643,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47",
-     "passageId": "vng-handreiking-cloud-2026#156"
+     "plaats": "Bijlage PvE, G20",
+     "passageId": "vng-handreiking-cloud-2026#163"
     }
    }
   },
@@ -659,13 +659,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 10",
-     "passageId": "vng-handreiking-cloud-2026#28"
+     "plaats": "Bijlage PvE, G21",
+     "passageId": "vng-handreiking-cloud-2026#164"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47",
-     "passageId": "vng-handreiking-cloud-2026#156"
+     "plaats": "Bijlage PvE, G21",
+     "passageId": "vng-handreiking-cloud-2026#164"
     }
    }
   },
@@ -680,13 +680,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 10",
-     "passageId": "vng-handreiking-cloud-2026#29"
+     "plaats": "Bijlage PvE, G22",
+     "passageId": "vng-handreiking-cloud-2026#165"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47",
-     "passageId": "vng-handreiking-cloud-2026#157"
+     "plaats": "Bijlage PvE, G22",
+     "passageId": "vng-handreiking-cloud-2026#165"
     }
    }
   },
@@ -701,13 +701,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 10",
-     "passageId": "vng-handreiking-cloud-2026#29"
+     "plaats": "Bijlage PvE, G23",
+     "passageId": "vng-handreiking-cloud-2026#166"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47",
-     "passageId": "vng-handreiking-cloud-2026#158"
+     "plaats": "Bijlage PvE, G23",
+     "passageId": "vng-handreiking-cloud-2026#166"
     }
    }
   },
@@ -722,13 +722,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 10",
-     "passageId": "vng-handreiking-cloud-2026#29"
+     "plaats": "Bijlage PvE, G24",
+     "passageId": "vng-handreiking-cloud-2026#167"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47",
-     "passageId": "vng-handreiking-cloud-2026#158"
+     "plaats": "Bijlage PvE, G24",
+     "passageId": "vng-handreiking-cloud-2026#167"
     }
    }
   },
@@ -743,13 +743,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 10",
-     "passageId": "vng-handreiking-cloud-2026#29"
+     "plaats": "Bijlage PvE, G25",
+     "passageId": "vng-handreiking-cloud-2026#168"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47",
-     "passageId": "vng-handreiking-cloud-2026#159"
+     "plaats": "Bijlage PvE, G25",
+     "passageId": "vng-handreiking-cloud-2026#168"
     }
    }
   },
@@ -764,13 +764,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 11",
-     "passageId": "vng-handreiking-cloud-2026#30"
+     "plaats": "Bijlage PvE, G26",
+     "passageId": "vng-handreiking-cloud-2026#169"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47",
-     "passageId": "vng-handreiking-cloud-2026#159"
+     "plaats": "Bijlage PvE, G26",
+     "passageId": "vng-handreiking-cloud-2026#169"
     }
    }
   },
@@ -785,13 +785,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 11",
-     "passageId": "vng-handreiking-cloud-2026#30"
+     "plaats": "Bijlage PvE, G27",
+     "passageId": "vng-handreiking-cloud-2026#170"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "G35",
-     "passageId": "vng-handreiking-cloud-2026#91"
+     "plaats": "Bijlage PvE, G27",
+     "passageId": "vng-handreiking-cloud-2026#170"
     }
    }
   },
@@ -806,13 +806,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 11",
-     "passageId": "vng-handreiking-cloud-2026#30"
+     "plaats": "Bijlage PvE, G28",
+     "passageId": "vng-handreiking-cloud-2026#171"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47",
-     "passageId": "vng-handreiking-cloud-2026#160"
+     "plaats": "Bijlage PvE, G28",
+     "passageId": "vng-handreiking-cloud-2026#171"
     }
    }
   },
@@ -831,8 +831,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47",
-     "passageId": "vng-handreiking-cloud-2026#161"
+     "plaats": "Bijlage PvE, G29",
+     "passageId": "vng-handreiking-cloud-2026#172"
     }
    }
   },
@@ -851,8 +851,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47",
-     "passageId": "vng-handreiking-cloud-2026#161"
+     "plaats": "Bijlage PvE, G30",
+     "passageId": "vng-handreiking-cloud-2026#173"
     }
    }
   },
@@ -867,13 +867,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 11",
-     "passageId": "vng-handreiking-cloud-2026#30"
+     "plaats": "Bijlage PvE, G31",
+     "passageId": "vng-handreiking-cloud-2026#174"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47",
-     "passageId": "vng-handreiking-cloud-2026#162"
+     "plaats": "Bijlage PvE, G31",
+     "passageId": "vng-handreiking-cloud-2026#174"
     }
    }
   },
@@ -888,13 +888,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 11",
-     "passageId": "vng-handreiking-cloud-2026#31"
+     "plaats": "Bijlage PvE, G32",
+     "passageId": "vng-handreiking-cloud-2026#175"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47",
-     "passageId": "vng-handreiking-cloud-2026#162"
+     "plaats": "Bijlage PvE, G32",
+     "passageId": "vng-handreiking-cloud-2026#175"
     }
    }
   },
@@ -909,13 +909,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 11",
-     "passageId": "vng-handreiking-cloud-2026#31"
+     "plaats": "Bijlage PvE, G33",
+     "passageId": "vng-handreiking-cloud-2026#176"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47",
-     "passageId": "vng-handreiking-cloud-2026#163"
+     "plaats": "Bijlage PvE, G33",
+     "passageId": "vng-handreiking-cloud-2026#176"
     }
    }
   },
@@ -930,13 +930,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 11",
-     "passageId": "vng-handreiking-cloud-2026#31"
+     "plaats": "Bijlage PvE, G34",
+     "passageId": "vng-handreiking-cloud-2026#177"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47–48",
-     "passageId": "vng-handreiking-cloud-2026#164"
+     "plaats": "Bijlage PvE, G34",
+     "passageId": "vng-handreiking-cloud-2026#177"
     }
    }
   },
@@ -951,13 +951,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 11",
-     "passageId": "vng-handreiking-cloud-2026#31"
+     "plaats": "Bijlage PvE, G35",
+     "passageId": "vng-handreiking-cloud-2026#178"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 47–48",
-     "passageId": "vng-handreiking-cloud-2026#164"
+     "plaats": "Bijlage PvE, G35",
+     "passageId": "vng-handreiking-cloud-2026#178"
     }
    }
   },
@@ -976,8 +976,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#165"
+     "plaats": "Bijlage PvE, G36",
+     "passageId": "vng-handreiking-cloud-2026#179"
     }
    }
   },
@@ -992,13 +992,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 11",
-     "passageId": "vng-handreiking-cloud-2026#31"
+     "plaats": "Bijlage PvE, G37",
+     "passageId": "vng-handreiking-cloud-2026#180"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#166"
+     "plaats": "Bijlage PvE, G37",
+     "passageId": "vng-handreiking-cloud-2026#180"
     }
    }
   },
@@ -1013,13 +1013,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 11",
-     "passageId": "vng-handreiking-cloud-2026#31"
+     "plaats": "Bijlage PvE, G38",
+     "passageId": "vng-handreiking-cloud-2026#181"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#166"
+     "plaats": "Bijlage PvE, G38",
+     "passageId": "vng-handreiking-cloud-2026#181"
     }
    }
   },
@@ -1034,13 +1034,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 9",
-     "passageId": "vng-handreiking-cloud-2026#25"
+     "plaats": "Bijlage PvE, S01",
+     "passageId": "vng-handreiking-cloud-2026#182"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#167"
+     "plaats": "Bijlage PvE, S01",
+     "passageId": "vng-handreiking-cloud-2026#182"
     }
    }
   },
@@ -1059,8 +1059,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#167"
+     "plaats": "Bijlage PvE, S02",
+     "passageId": "vng-handreiking-cloud-2026#183"
     }
    }
   },
@@ -1075,13 +1075,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 10",
-     "passageId": "vng-handreiking-cloud-2026#27"
+     "plaats": "Bijlage PvE, S03",
+     "passageId": "vng-handreiking-cloud-2026#184"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#167"
+     "plaats": "Bijlage PvE, S03",
+     "passageId": "vng-handreiking-cloud-2026#184"
     }
    }
   },
@@ -1096,13 +1096,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 10",
-     "passageId": "vng-handreiking-cloud-2026#27"
+     "plaats": "Bijlage PvE, S04",
+     "passageId": "vng-handreiking-cloud-2026#185"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#168"
+     "plaats": "Bijlage PvE, S04",
+     "passageId": "vng-handreiking-cloud-2026#185"
     }
    }
   },
@@ -1117,13 +1117,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 9",
-     "passageId": "vng-handreiking-cloud-2026#24"
+     "plaats": "Bijlage PvE, S05",
+     "passageId": "vng-handreiking-cloud-2026#186"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#168"
+     "plaats": "Bijlage PvE, S05",
+     "passageId": "vng-handreiking-cloud-2026#186"
     }
    }
   },
@@ -1142,8 +1142,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#169"
+     "plaats": "Bijlage PvE, S06",
+     "passageId": "vng-handreiking-cloud-2026#187"
     }
    }
   },
@@ -1162,8 +1162,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#169"
+     "plaats": "Bijlage PvE, S07",
+     "passageId": "vng-handreiking-cloud-2026#188"
     }
    }
   },
@@ -1182,8 +1182,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#169"
+     "plaats": "Bijlage PvE, S08",
+     "passageId": "vng-handreiking-cloud-2026#189"
     }
    }
   },
@@ -1202,8 +1202,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#170"
+     "plaats": "Bijlage PvE, S09",
+     "passageId": "vng-handreiking-cloud-2026#190"
     }
    }
   },
@@ -1218,13 +1218,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 9",
-     "passageId": "vng-handreiking-cloud-2026#24"
+     "plaats": "Bijlage PvE, S10",
+     "passageId": "vng-handreiking-cloud-2026#191"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#170"
+     "plaats": "Bijlage PvE, S10",
+     "passageId": "vng-handreiking-cloud-2026#191"
     }
    }
   },
@@ -1243,8 +1243,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#171"
+     "plaats": "Bijlage PvE, P01",
+     "passageId": "vng-handreiking-cloud-2026#192"
     }
    }
   },
@@ -1263,8 +1263,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#171"
+     "plaats": "Bijlage PvE, P02",
+     "passageId": "vng-handreiking-cloud-2026#193"
     }
    }
   },
@@ -1283,8 +1283,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#171"
+     "plaats": "Bijlage PvE, P03",
+     "passageId": "vng-handreiking-cloud-2026#194"
     }
    }
   },
@@ -1303,8 +1303,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#172"
+     "plaats": "Bijlage PvE, P04",
+     "passageId": "vng-handreiking-cloud-2026#195"
     }
    }
   },
@@ -1323,8 +1323,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#172"
+     "plaats": "Bijlage PvE, P05",
+     "passageId": "vng-handreiking-cloud-2026#196"
     }
    }
   },
@@ -1343,8 +1343,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#173"
+     "plaats": "Bijlage PvE, P06",
+     "passageId": "vng-handreiking-cloud-2026#197"
     }
    }
   },
@@ -1363,8 +1363,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#173"
+     "plaats": "Bijlage PvE, P07",
+     "passageId": "vng-handreiking-cloud-2026#198"
     }
    }
   },
@@ -1379,13 +1379,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 9",
-     "passageId": "vng-handreiking-cloud-2026#24"
+     "plaats": "Bijlage PvE, P08",
+     "passageId": "vng-handreiking-cloud-2026#199"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#173"
+     "plaats": "Bijlage PvE, P08",
+     "passageId": "vng-handreiking-cloud-2026#199"
     }
    }
   },
@@ -1400,13 +1400,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 9",
-     "passageId": "vng-handreiking-cloud-2026#25"
+     "plaats": "Bijlage PvE, P09",
+     "passageId": "vng-handreiking-cloud-2026#200"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#174"
+     "plaats": "Bijlage PvE, P09",
+     "passageId": "vng-handreiking-cloud-2026#200"
     }
    }
   },
@@ -1425,8 +1425,8 @@
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48",
-     "passageId": "vng-handreiking-cloud-2026#174"
+     "plaats": "Bijlage PvE, P10",
+     "passageId": "vng-handreiking-cloud-2026#201"
     }
    }
   },
@@ -1441,13 +1441,13 @@
    "controle": {
     "naam": {
      "gevonden": true,
-     "plaats": "p. 9",
-     "passageId": "vng-handreiking-cloud-2026#24"
+     "plaats": "Bijlage PvE, P11",
+     "passageId": "vng-handreiking-cloud-2026#202"
     },
     "uitleg": {
      "gevonden": true,
-     "plaats": "p. 48–49",
-     "passageId": "vng-handreiking-cloud-2026#175"
+     "plaats": "Bijlage PvE, P11",
+     "passageId": "vng-handreiking-cloud-2026#202"
     }
    }
   }

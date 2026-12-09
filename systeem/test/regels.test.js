@@ -121,6 +121,15 @@ test('vng: PaaS/IaaS/hosting gebruikt de PaaS/IaaS-lijsten', { skip: vngSkip }, 
   }
 });
 
+test('vng: bij leveringsmodel hosting zegt de reden dat PaaS/IaaS onze aanname is', { skip: vngSkip }, () => {
+  const vng = leesJson('data/catalogus-vng.json');
+  const inv = (lm) => ({ ...hilversum(), func: { ...hilversum().func, leveringsmodel: lm } });
+  const hosting = vngStroom(inv('hosting'), vng).kandidaten;
+  assert.ok(hosting.length > 0);
+  for (const k of hosting) assert.match(k.reden, /onze aanname.*ambtenaar bevestigt/s, k.id);
+  for (const k of vngStroom(inv('paas'), vng).kandidaten) assert.doesNotMatch(k.reden, /onze aanname/, k.id);
+});
+
 test('vng: on-premise en maatwerk vallen expliciet weg, met reden', { skip: vngSkip }, () => {
   const vng = leesJson('data/catalogus-vng.json');
   for (const lm of ['on-premise', 'maatwerk']) {
@@ -155,10 +164,17 @@ test('vng: bewijs, bron en verificatie volgen de catalogus', { skip: vngSkip }, 
     assert.equal(k.bron.verificatie, gevonden ? 'letterlijk-in-bron' : 'geen-bron-gevonden', k.id);
   }
   assert.equal(verhaal('vng:G11'), 'letterlijk-in-bron');
-  for (const k of kandidaten.filter((x) => x.bron.verificatie === 'letterlijk-in-bron')) assert.match(k.bron.plaats, /^Bijlage PvE, [GSP]\d\d( \(p\. 4\d(–4\d)?\))?$/, k.id);
+  // de getoonde plaats is exact de plaats van de passage waarin het citaat is gevonden (corpus), nooit een aanname uit het eis-id
+  const corpus = leesJson('data/corpus.json');
+  const plaatsVanPassage = new Map(corpus.passages.map((p) => [p.id, p.plaats]));
+  for (const k of kandidaten.filter((x) => x.bron.verificatie === 'letterlijk-in-bron')) {
+    assert.ok(plaatsVanPassage.has(k.bron.passageId), `${k.id}: passage ${k.bron.passageId} bestaat niet`);
+    assert.equal(k.bron.plaats, plaatsVanPassage.get(k.bron.passageId), k.id);
+    assert.match(k.bron.plaats, /^(Bijlage PvE, [GSP]\d\d|[GSP]\d\d)$/, k.id);
+  }
   const g11 = kandidaten.find((k) => k.id === 'vng:G11');
   assert.equal(g11.bron.citaat, g11.tekst);
-  assert.match(g11.bron.plaats, /^Bijlage PvE, G11/);
+  assert.equal(g11.bron.plaats, 'Bijlage PvE, G11');
 });
 
 test('vng: een eis waarvan de toelichting niet letterlijk in de bron staat krijgt geen-bron-gevonden, zonder citaat of plaats', { skip: vngSkip }, () => {

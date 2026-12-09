@@ -50,6 +50,16 @@ export function isGesignaleerd(s) {
   return !!sig && (sig.bron === 'metis' || sig.bron === 'mock' || (sig.bron === 'niet-gedraaid' && !!sig.reden));
 }
 
+const METIS_TEGELIJK = 5;
+
+async function metPool(lijst, n, fn) {
+  let i = 0;
+  const werker = async () => {
+    while (i < lijst.length) await fn(lijst[i++]);
+  };
+  await Promise.all(Array.from({ length: Math.min(n, lijst.length) }, werker));
+}
+
 /**
  * @param {object[]} suggesties
  * @param {object} invoer
@@ -62,7 +72,8 @@ export async function signaleer(suggesties, invoer, { provider, log = () => {}, 
   const func = invoer.func || {};
   const open = suggesties.filter((s) => !isGesignaleerd(s)).slice(0, max);
 
-  for (const s of open) {
+  // Tot METIS_TEGELIJK aanroepen tegelijk (Workers staat 6 open verbindingen per verzoek toe).
+  const een = async (s) => {
     const heeftBron = !!s.bron?.citaat;
     const vragen = [
       { id: 'relevantie', type: 'noul', vraag: VRAGEN.relevantie(func) },
@@ -76,7 +87,7 @@ export async function signaleer(suggesties, invoer, { provider, log = () => {}, 
       const reden = `Metis-aanroep mislukt: ${e.message}`;
       uit.set(s.id, { bron: 'niet-gedraaid', relevantie: null, bronSteunt: null, vlaggen: [], reden });
       log({ wie: 'Metis', actie: 'signalen', kandidaatId: s.id, uitkomst: `niet-gedraaid: ${reden}`, model: provider.signaalModel ?? null, impact: null });
-      continue;
+      return;
     }
     const antwoorden = Array.isArray(r.antwoorden) ? r.antwoorden : [];
     const kans = (id) => antwoorden.find((a) => a?.id === id)?.kans ?? null;
@@ -85,7 +96,7 @@ export async function signaleer(suggesties, invoer, { provider, log = () => {}, 
       const reden = `Metis gaf geen antwoord op: ${onbeantwoord.join(', ')}`;
       uit.set(s.id, { bron: 'niet-gedraaid', relevantie: null, bronSteunt: null, vlaggen: [], reden, model: r.model });
       log({ wie: 'Metis', actie: 'signalen', kandidaatId: s.id, uitkomst: `niet-gedraaid: ${reden}`, model: r.model, impact: impactKort(r.impact) });
-      continue;
+      return;
     }
     const vlaggen = [];
     for (const v of VLAGGEN) {
@@ -109,7 +120,8 @@ export async function signaleer(suggesties, invoer, { provider, log = () => {}, 
       model: r.model,
       impact: impactKort(r.impact),
     });
-  }
+  };
+  await metPool(open, METIS_TEGELIJK, een);
   return uit;
 }
 

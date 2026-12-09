@@ -135,3 +135,61 @@ test('controles zijn deterministisch en geven elk een wettelijke grondslag', () 
   assert.deepEqual(codes(a).sort(), ['kennis-ipv-prestatie', 'merk', 'nationaliteit', 'of-gelijkwaardig', 'proportionaliteit']);
   for (const x of a) assert.ok(x.wet && x.tekst && x.ernst);
 });
+
+// ---------- eerlijkheid van de regeltekst ----------
+
+test('controle proportionaliteit: ook een contractbepaling uit het sjabloon, bij kleine waarde of module', () => {
+  const bep = (tekst) => ({ titel: 'Bepaling', tekst, soort: 'contractbepaling', bewijs: null });
+  const audit = bep('De leverancier laat jaarlijks een onafhankelijke audit uitvoeren en overlegt het certificaat.');
+  const so = bep('De leverancier valt uitsluitend onder Europese jurisdictie en geeft geen zeggenschap aan derde landen.');
+  const gewoon = bep('De leverancier levert de dienst binnen vijf werkdagen na bestelling.');
+  const klein = inv({ waarde: 60000 });
+  const c = controleer(audit, klein).filter((x) => x.code === 'proportionaliteit');
+  assert.equal(c.length, 1);
+  assert.match(c[0].tekst, /contractbepaling noemt een audit of certificaat/);
+  assert.match(c[0].tekst, /staat niet in de opgeslagen bronnen/, 'drempelbedrag is niet uit de bronnen');
+  assert.match(controleer(so, klein).find((x) => x.code === 'proportionaliteit').tekst, /soevereiniteit, jurisdictie, zeggenschap of herkomst/);
+  assert.ok(codes(controleer(audit, inv({ onderdeel: 'module', waarde: 5000000 }))).includes('proportionaliteit'));
+  assert.ok(!codes(controleer(audit, inv({ waarde: 790000 }))).includes('proportionaliteit'), 'boven de drempel en geen module');
+  assert.deepEqual(codes(controleer(gewoon, klein)), [], 'zonder audit of soevereiniteit geen waarschuwing');
+});
+
+test('WET: de regeltekst belooft geen controles die niet bestaan', () => {
+  const r = wetRegels(inv());
+  const tekst = r.map((w) => w.uitkomst).join('\n');
+  assert.doesNotMatch(tekst, /Het systeem markeert zulke eisen/);
+  assert.doesNotMatch(tekst, /het systeem controleert elke eis hierop/);
+  assert.match(r.find((w) => w.id === 'aw-1.10-4').uitkomst, /toetst de eisen niet aan de Gids zelf/);
+  assert.match(r.find((w) => w.id === 'aw-2.90-8').uitkomst, /beoordeelt de inkoper/);
+  assert.match(r.find((w) => w.id === 'aw-2.76-3').uitkomst, /vaste lijst/);
+});
+
+test('WET: elke tekst met een drempelbedrag zegt dat het bedrag niet in de opgeslagen bronnen staat', () => {
+  for (const waarde of [undefined, 60000, 790000]) {
+    for (const laag of ['gemeente', 'rijk']) {
+      for (const w of wetRegels(inv({ waarde, bestuurslaag: laag }))) {
+        const noemtDrempel = /Europese drempel/.test(w.uitkomst) && /€ (216|140)\.000/.test(w.uitkomst);
+        if (noemtDrempel) assert.match(w.uitkomst, /staat niet in de opgeslagen bronnen/, `${w.id} waarde=${waarde} laag=${laag}`);
+      }
+    }
+  }
+  const s = sug({ tekst: 'Jaarlijkse audit.', soort: 'wens', bewijs: { wat: 'Auditrapport', sterkte: 5, moment: 'bij inschrijving' } });
+  assert.match(controleer(s, inv({ waarde: 60000 }))[0].tekst, /staat niet in de opgeslagen bronnen/);
+});
+
+test('controles: Richtlijn 2014/24/EU en GPA worden als niet-opgeslagen bron gelabeld', () => {
+  const merk = controleer(sug({ tekst: 'Alleen via Microsoft Azure.' }), inv()).find((c) => c.code === 'merk');
+  assert.match(merk.wet, /Richtlijn 2014\/24\/EU: niet in de opgeslagen bronnen/);
+  const nat = controleer(sug({ tekst: 'Alleen Europese leveranciers.' }), inv())[0];
+  assert.match(nat.wet, /Richtlijn 2014\/24\/EU en GPA: niet in de opgeslagen bronnen/);
+  const kennis = controleer(sug({ tekst: 'Kennis van GEMMA.' }), inv())[0];
+  assert.doesNotMatch(kennis.wet, /niet in de opgeslagen bronnen/, 'alleen Aw-verwijzingen: geen label nodig');
+});
+
+test('WET: de ARBIT-regel zegt alleen dat het besluit is vastgesteld, niet wat de artikelen zeggen', () => {
+  const a = wetRegels(inv({ bestuurslaag: 'rijk' })).find((w) => w.id === 'arbit');
+  assert.match(a.regel, /zijn bij besluit .* vastgesteld/);
+  assert.match(a.uitkomst, /Alleen dat besluit is opgeslagen/);
+  assert.doesNotMatch(`${a.regel} ${a.uitkomst}`, /geldt voor deze ICT-overeenkomst|GIBIT/);
+  assert.match(a.bron.plaats, /besluit/);
+});

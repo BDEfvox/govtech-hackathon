@@ -24,7 +24,6 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = resolve(ROOT, '..');
 const ORIGINEEL = join(ROOT, 'bronnen', 'origineel');
 const TEKSTEN = join(ROOT, 'bronnen', 'teksten');
-const OPGEHAALD = '2026-12-09';
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 const PASSAGE_MIN = 400;
 const PASSAGE_MAX = 1200;
@@ -54,7 +53,7 @@ const BRONNEN = [
   { id: 'arvodi-2025', titel: 'Algemene Rijksvoorwaarden voor het verstrekken van opdrachten tot het uitvoeren van diensten 2025 (ARVODI-2025)', uitgever: 'Rijksoverheid (PIANOo)', versie: 'ARVODI-2025', datum: '2025-03-17',
     url: 'https://www.pianoo.nl/sites/default/files/media/documents/2025-03/arvodi-2025-maart2025.pdf',
     soort: 'voorwaarden', taal: 'nl', licentie: 'Besluit van de Minister-president, publiek gepubliceerd door PIANOo', bestand: 'arvodi-2025.pdf', formaat: 'pdf', plaats: 'artikel-punt' },
-  { id: 'arbit-2022', titel: 'Rectificatie besluit vaststelling Algemene Rijksvoorwaarden bij IT-overeenkomsten 2022 (ARBIT-2022)', uitgever: 'Staatscourant (officiële bekendmaking)', versie: 'Stcrt. 2022, 22806 (rectificatie)', datum: '2022-11-08',
+  { id: 'arbit-2022', titel: 'Rectificatie besluit vaststelling ARBIT-2022 (alleen het besluit; de voorwaarden zelf staan niet in de bronnen)', uitgever: 'Staatscourant (officiële bekendmaking)', versie: 'Stcrt. 2022, 22806 (besluit van één pagina; de voorwaarden zelf staan niet in de bronnen)', datum: '2022-11-08',
     url: 'https://zoek.officielebekendmakingen.nl/stcrt-2022-22806-n1.pdf',
     soort: 'voorwaarden', taal: 'nl', licentie: 'Officiële bekendmaking in de Staatscourant, geen auteursrecht (Auteurswet art. 11)', bestand: 'arbit-2022.pdf', formaat: 'pdf', plaats: 'artikel-punt' },
   { id: 'aanbestedingswet-2012', titel: 'Aanbestedingswet 2012', uitgever: 'Rijksoverheid (wetten.overheid.nl, BWB)', versie: 'geconsolideerde tekst', datum: null,
@@ -85,7 +84,7 @@ const BRONNEN = [
   { id: 'dh-bieb', titel: 'Overeenkomst Nieuw Haags Bibliotheeksysteem (kenmerk 210078)', uitgever: 'Gemeente Den Haag', versie: 'concept-overeenkomst', datum: '2021-07-21',
     url: 'https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/233644/documenten/6921901/content',
     soort: 'aanbesteding', taal: 'nl', licentie: 'Publiek aanbestedingsdocument (TenderNed)', bestand: 'dh-bieb.pdf', formaat: 'pdf', plaats: 'pagina' },
-  { id: 'forum-standaardisatie', titel: 'Open standaarden: verplicht (pas toe of leg uit)', uitgever: 'Forum Standaardisatie (Logius)', versie: 'webpagina zoals opgehaald', datum: OPGEHAALD,
+  { id: 'forum-standaardisatie', titel: 'Open standaarden: verplicht (pas toe of leg uit)', uitgever: 'Forum Standaardisatie (Logius)', versie: 'webpagina zoals opgehaald', datum: null, // datum = opgehaald-datum van het bestand (zie main)
     url: 'https://www.forumstandaardisatie.nl/open-standaarden/verplicht',
     soort: 'norm', taal: 'nl', licentie: 'Publieke website van Forum Standaardisatie', bestand: 'forum-standaardisatie.html', formaat: 'html', plaats: 'kop', htmlBegin: '<main', htmlEind: '</main>', optioneel: true },
 ];
@@ -245,7 +244,26 @@ function plaatsPagina(blokken) {
   return blokken.map((b) => ({ ...b, plaats: `p. ${b.pagina}`, groep: null, kort: String(b.pagina) }));
 }
 
-function plaatsArtikel(blokken, stijl, heeftPaginas) {
+// pdftotext zet een artikelkop soms zonder lege regel achter de vorige alinea; knip het blok dan vóór die regel,
+// zodat de kop het artikel opent in plaats van onzichtbaar midden in een blok te staan.
+function splitOpArtikelkop(blokken) {
+  const uit = [];
+  for (const b of blokken) {
+    const regels = b.tekst.split('\n');
+    if (regels.length < 2) { uit.push(b); continue; }
+    let huidig = [];
+    const leeg = () => { const t = huidig.join('\n').trim(); if (t) uit.push({ ...b, tekst: t }); huidig = []; };
+    for (const r of regels) {
+      if (huidig.length && KOP_ARTIKEL.test(r.trim())) leeg();
+      huidig.push(r);
+    }
+    leeg();
+  }
+  return uit;
+}
+
+function plaatsArtikel(ruweBlokken, stijl, heeftPaginas) {
+  const blokken = splitOpArtikelkop(ruweBlokken);
   const uit = [];
   let art = null;
   let overweging = null;
@@ -255,7 +273,8 @@ function plaatsArtikel(blokken, stijl, heeftPaginas) {
     const kop = KOP_ARTIKEL.exec(regel);
     if (kop) {
       art = kop[1]; overweging = null; sub = null;
-    } else if (/^(BIJLAGE|Bijlage)\b/.test(regel) && regel.length < 80) {
+    } else if (/^(BIJLAGE|Bijlage)\b(?!\s*:)/.test(regel) && regel.length < 80) {
+      // "Bijlage: een aanhangsel ..." is een definitie in artikel 1, geen bijlagekop
       art = null; sub = null;
     } else if (!art && stijl === 'artikel-lid' && /^\((\d{1,3})\)$/.test(b.tekst)) {
       overweging = b.tekst.slice(1, -1);
@@ -296,7 +315,10 @@ function plaatsKop(blokken) {
 
 // VNG: eisen G/S/P + nummer. In het hoofdstuk staan ze als "G11 – Titel", in de bijlage PvE als losse regel "G11".
 function plaatsVng(blokken) {
-  const laatsteBijlage = blokken.map((b) => b.tekst).lastIndexOf('Bijlage PvE Gemeentelijke Cloud');
+  // de echte kop staat in pdftotext vaak als regel binnen een blok ("10\nBijlage PvE Gemeentelijke Cloud\nEis/\nWens");
+  // de inhoudsopgave heeft hem ook, dus de LAATSTE blok met die kop als regel is de bijlage zelf
+  let laatsteBijlage = -1;
+  blokken.forEach((b, i) => { if (b.tekst.split('\n').some((r) => r.trim() === 'Bijlage PvE Gemeentelijke Cloud')) laatsteBijlage = i; });
   const uit = [];
   let id = null;
   let inBijlage = false;
@@ -307,7 +329,7 @@ function plaatsVng(blokken) {
     if (!inBijlage && b.pagina !== paginaVorig) id = null;
     paginaVorig = b.pagina;
     if (i === laatsteBijlage) { inBijlage = true; id = null; }
-    if (inBijlage && /^Bijlage\s+EMVI/i.test(b.tekst)) { inBijlage = false; id = null; }
+    if (inBijlage && /(^|\n)Bijlage\s+EMVI/i.test(b.tekst)) { inBijlage = false; id = null; }
     const regel = eerstelijn(b.tekst);
     const kopMatch = /^([GSP]\d{2})\s+[–—-]\s+\S/.exec(regel);
     if (kopMatch) id = kopMatch[1];
@@ -442,6 +464,11 @@ function extraheer(b, pad) {
   throw new Error(`onbekend formaat ${b.formaat}`);
 }
 
+// Opgehaald-datum = datum van het opgeslagen bestand (mtime), niet een vaste waarde.
+function opgehaaldOp(b, pad) {
+  return statSync(pad).mtime.toISOString().slice(0, 10);
+}
+
 function main() {
   const forceer = process.argv.includes('--download');
   mkdirSync(ORIGINEEL, { recursive: true });
@@ -451,6 +478,7 @@ function main() {
   const metas = [];
   const passages = [];
   const mislukt = [];
+  const teksten = [];
   for (const b of BRONNEN) {
     let pad;
     try {
@@ -459,12 +487,13 @@ function main() {
       const ps = pakPassages(b.id, blokken);
       const tekst = ps.map((p) => p.tekst).join('\n\n');
       if (tekst.length < 500) throw new Error(`te weinig tekst uitgepakt (${tekst.length} tekens)`);
-      writeFileSync(join(TEKSTEN, `${b.id}.txt`), `${tekst}\n`);
+      teksten.push([join(TEKSTEN, `${b.id}.txt`), `${tekst}\n`]);
       const meta = {
         id: b.id, titel: b.titel, uitgever: b.uitgever, versie: b.versie, datum: b.datum, url: b.url,
         ...(b.downloadUrl ? { downloadUrl: b.downloadUrl } : {}),
-        opgehaald: OPGEHAALD, sha256: sha256(pad), soort: b.soort, taal: b.taal, licentie: b.licentie, tekens: tekst.length,
+        opgehaald: opgehaaldOp(b, pad), sha256: sha256(pad), soort: b.soort, taal: b.taal, licentie: b.licentie, tekens: tekst.length,
       };
+      if (b.id === 'forum-standaardisatie') meta.datum = meta.opgehaald; // webpagina: de toestand op de ophaaldatum
       if (b.id === 'aanbestedingswet-2012') {
         const inwerking = /inwerkingtreding="(\d{4}-\d{2}-\d{2})"/.exec(readFileSync(pad, 'utf8').slice(0, 2000))?.[1];
         meta.datum = inwerking ?? null;
@@ -480,7 +509,11 @@ function main() {
     }
   }
 
-  writeFileSync(join(ROOT, 'bronnen', 'bronnen.json'), `${JSON.stringify(metas, null, 2)}\n`);
+  const kritiek = mislukt.filter((m) => !BRONNEN.find((b) => b.id === m.id).optioneel);
+  if (kritiek.length) {
+    console.error(`\nMislukt (niet optioneel), er wordt niets geschreven: ${kritiek.map((m) => `${m.id} (${m.reden})`).join('; ')}`);
+    process.exit(1);
+  }
 
   const geenIndex = new Set();
   let json;
@@ -497,6 +530,12 @@ function main() {
     if (Buffer.byteLength(json) <= MAX_CORPUS_BYTES) break;
     console.warn(`corpus.json is ${(Buffer.byteLength(json) / 1048576).toFixed(1)} MB: index van ${kandidaat ?? 'eerste kandidaat'} wordt weggelaten`);
   }
+  if (Buffer.byteLength(json) > MAX_CORPUS_BYTES) {
+    console.error(`\ncorpus.json is nog ${(Buffer.byteLength(json) / 1048576).toFixed(2)} MB, boven de grens van ${MAX_CORPUS_BYTES / 1048576} MB, ook zonder index van ${[...geenIndex].join(', ')}; niet geschreven.`);
+    process.exit(1);
+  }
+  for (const [pad, inhoud] of teksten) writeFileSync(pad, inhoud);
+  writeFileSync(join(ROOT, 'bronnen', 'bronnen.json'), `${JSON.stringify(metas, null, 2)}\n`);
   writeFileSync(join(ROOT, 'data', 'corpus.json'), json);
   console.log(`\ncorpus.json: ${(Buffer.byteLength(json) / 1048576).toFixed(2)} MB, ${passages.length} passages, ${metas.length} bronnen${geenIndex.size ? `, zonder index: ${[...geenIndex].join(', ')}` : ''}`);
   if (mislukt.length) console.log(`Overgeslagen bronnen: ${mislukt.map((m) => `${m.id} (${m.reden})`).join('; ')}`);

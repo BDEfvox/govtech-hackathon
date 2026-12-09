@@ -9,7 +9,9 @@
 
 export const VNG_BRON_ID = 'vng-handreiking-cloud-2026';
 
+// 'hosting' → PaaS/IaaS is onze aanname, niet iets uit de tabel van de VNG; de reden bij de eis zegt dat (zie HOSTING_NOOT).
 const CLOUD_MODELLEN = { saas: 'SaaS', paas: 'PaaS/IaaS', iaas: 'PaaS/IaaS', hosting: 'PaaS/IaaS' };
+const HOSTING_NOOT = ' Let op: de VNG-tabel kent geen leveringsmodel "hosting"; dat we het als PaaS/IaaS behandelen is onze aanname. De ambtenaar bevestigt of dat klopt.';
 const MODEL_NAAM = { saas: 'SaaS', paas: 'PaaS', iaas: 'IaaS', hosting: 'hosting', 'on-premise': 'on-premise', maatwerk: 'maatwerk' };
 
 // Sterkte van het bewijs, 1 zelfverklaring · 2 contractuele toezegging · 3 document · 4 test/demonstratie · 5 onafhankelijke audit/certificaat.
@@ -51,8 +53,10 @@ function scopeSleutel(scope) {
   return scope === 'Algemeen' ? 'all' : scope;
 }
 
-function plaatsVan(eis, treffer) {
-  return `Bijlage PvE, ${eis.id}${treffer && /^p\. /.test(treffer.plaats || '') ? ` (${treffer.plaats})` : ''}`;
+// De plaats is die van de passage waarin het geverifieerde citaat echt staat (uit het corpus), niet een aanname
+// op basis van het eis-id: dezelfde toelichting kan ook onder een andere eis in hoofdstuk 3 staan.
+function plaatsVan(treffer) {
+  return treffer.plaats ?? null;
 }
 
 function verificatieVan(eis, vng) {
@@ -66,7 +70,7 @@ function verificatieVan(eis, vng) {
     gevondenDoor: 'catalogus',
   };
   if (c.uitleg && c.uitleg.gevonden) {
-    return { ...bronBasis, plaats: plaatsVan(eis, c.uitleg), passageId: c.uitleg.passageId ?? null, citaat: eis.explanation, verificatie: 'letterlijk-in-bron' };
+    return { ...bronBasis, plaats: plaatsVan(c.uitleg), passageId: c.uitleg.passageId ?? null, citaat: eis.explanation, verificatie: 'letterlijk-in-bron' };
   }
   return {
     ...bronBasis, plaats: null, passageId: null, citaat: null, verificatie: 'geen-bron-gevonden',
@@ -110,6 +114,7 @@ export function vngStroom(invoer, vng) {
         : `Geldt alleen voor PaaS/IaaS-diensten (toepassingsgebied PaaS/IaaS); dit contract is ${MODEL_NAAM[model]}.`);
       continue;
     }
+    const hostingNoot = model === 'hosting' ? HOSTING_NOOT : '';
     const gebiedTekst = eis.scope === 'Algemeen' ? `geldt voor ${MODEL_NAAM[model]} (toepassingsgebied Algemeen)` : `geldt voor ${MODEL_NAAM[model]} (toepassingsgebied ${eis.scope})`;
 
     // 2. niveau (BBN)
@@ -117,17 +122,17 @@ export function vngStroom(invoer, vng) {
     let reden;
     if (!niveau) {
       soort = 'wens';
-      reden = `BBN onbekend: ambtenaar beslist. De eis ${gebiedTekst}; of hij verplicht is hangt van het BBN-niveau af (VNG §4.3).`;
+      reden = `BBN onbekend: ambtenaar beslist. De eis ${gebiedTekst}; of hij verplicht is hangt van het BBN-niveau af (VNG §4.3).${hostingNoot}`;
     } else {
       const sleutel = scopeSleutel(eis.scope);
       const verplicht = (niveau.required?.[sleutel] || []).includes(eis.id);
       const gewenst = (niveau.desired?.[sleutel] || []).includes(eis.id);
       if (verplicht) {
         soort = 'knock-out eis';
-        reden = `Vereist bij ${bbn} (VNG §4.3) en ${gebiedTekst}.${eis.type === 'Wens' ? ' De bijlage zelf noemt deze eis een wens; de tabel in §4.3 maakt hem vereist bij dit niveau.' : ''}`;
+        reden = `Vereist bij ${bbn} (VNG §4.3) en ${gebiedTekst}.${eis.type === 'Wens' ? ' De bijlage zelf noemt deze eis een wens; de tabel in §4.3 maakt hem vereist bij dit niveau.' : ''}${hostingNoot}`;
       } else if (gewenst) {
         soort = 'wens';
-        reden = `Gewenst bij ${bbn} (VNG §4.3) en ${gebiedTekst}.`;
+        reden = `Gewenst bij ${bbn} (VNG §4.3) en ${gebiedTekst}.${hostingNoot}`;
       } else {
         weg(eis, `Niet vereist en niet gewenst bij ${bbn} (VNG §4.3).`);
         continue;

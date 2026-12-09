@@ -170,7 +170,7 @@ IDs in paths are URL-encoded (suggestion IDs contain `:`).
 | `signalen.bron` | `metis`, `mock` (offline demo mode only) or `niet-gedraaid` (with `reden`); `signalen.model` names the model that answered |
 | `signalen.relevantie`, `signalen.bronSteunt` | 0–1 probability from Metis, or `null` |
 | `signalen.vlaggen[]` | `{ "code": "merk" \| "niet-toetsbaar" \| "kennis-ipv-prestatie" \| "nationaliteit", "vraag": "…", "kans": 0.83 }` |
-| `controles[]` | Deterministic WET checks: `merk`, `of-gelijkwaardig`, `nationaliteit`, `proportionaliteit`, `kennis-ipv-prestatie` |
+| `controles[]` | Deterministic WET checks: `merk`, `of-gelijkwaardig`, `nationaliteit`, `proportionaliteit`, `kennis-ipv-prestatie`. `ernst`: `waarschuwing`, or `let-op` (a sjabloon clause that names an audit, certificate or sovereignty at small value or for a module: the system only reads the clause text) |
 | `beoordeling.status` | `open`, `correct`, `incorrect`, `aangepast`, `opnieuw-geanalyseerd` (back to the ambtenaar after a rerun) |
 | `volgorde` | Review order. Least certain first when Metis ran; otherwise catalogue order |
 

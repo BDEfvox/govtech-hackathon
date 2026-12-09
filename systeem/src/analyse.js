@@ -12,7 +12,7 @@ import * as aiModule from './ai/index.js';
 
 export const AI_VERIFICATIE_BATCH = 8;
 export const AI_VERIFICATIE_AANROEPEN = 5;
-export const AI_SIGNALEN_PER_STAP = 10;
+export const AI_SIGNALEN_PER_STAP = 30;
 const FASEN = ['verificatie', 'extra', 'signalen'];
 
 export class InvoerFout extends Error {
@@ -280,15 +280,19 @@ export async function voerAiStapUit(analyse, deps, { alles = false } = {}) {
       const open = a.suggesties.filter((s) => s.bron?.verificatie === 'niet-gecontroleerd' && !gedaan.has(s.id));
       const totaal = a.suggesties.filter((s) => s.bron?.verificatie === 'niet-gecontroleerd' || gedaan.has(s.id)).length;
       const stuk = alles ? open : open.slice(0, AI_VERIFICATIE_BATCH * AI_VERIFICATIE_AANROEPEN);
-      for (let i = 0; i < stuk.length; i += AI_VERIFICATIE_BATCH) {
-        const batch = stuk.slice(i, i + AI_VERIFICATIE_BATCH);
-        let resultaten;
+      const batches = [];
+      for (let i = 0; i < stuk.length; i += AI_VERIFICATIE_BATCH) batches.push(stuk.slice(i, i + AI_VERIFICATIE_BATCH));
+      // De aanroepen van één stuk lopen tegelijk (elk ~30 s bij GreenPT); na afloop passen we ze in vaste volgorde toe.
+      const uitslagen = await Promise.all(batches.map(async (batch) => {
         try {
-          resultaten = await ai.verifieer(batch.map((s) => kandidaatVoor(s, deps)), { provider, corpus, bronnen, log });
+          return await ai.verifieer(batch.map((s) => kandidaatVoor(s, deps)), { provider, corpus, bronnen, log });
         } catch (e) {
           log({ wie: 'Chat-LLM', actie: 'verificatie', kandidaatId: null, uitkomst: `niet gedraaid: ${e.message}`, model: provider.chatModel ?? null, impact: null });
-          resultaten = batch.map((s) => ({ kandidaatId: s.id, bron: null, uitleg: null, steunt: null, fout: e.message }));
+          return batch.map((s) => ({ kandidaatId: s.id, bron: null, uitleg: null, steunt: null, fout: e.message }));
         }
+      }));
+      batches.forEach((batch, b) => {
+        const resultaten = uitslagen[b];
         batch.forEach((s, j) => {
           const r = (resultaten || []).find((x) => x && x.kandidaatId === s.id) ?? (resultaten || [])[j];
           if (!r || r.kandidaatId !== s.id) {
@@ -299,7 +303,7 @@ export async function voerAiStapUit(analyse, deps, { alles = false } = {}) {
           s.controles = controleer(s, a.invoer);
           a.ai.verwerkt.verificatie.push(s.id);
         });
-      }
+      });
       const rest = a.suggesties.filter((s) => s.bron?.verificatie === 'niet-gecontroleerd' && !a.ai.verwerkt.verificatie.includes(s.id)).length;
       a.voortgang = { stap: 'verificatie', gedaan: totaal - rest, totaal };
       if (rest === 0) a.voortgang = { stap: 'extra', gedaan: 0, totaal: 1 };

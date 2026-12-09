@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { maakAnalyse, voerAiStapUit, heranalyseer, maakSamenvatting, InvoerFout, AiNietBeschikbaar } from '../src/analyse.js';
+import { maakAnalyse, voerAiStapUit, heranalyseer, maakSamenvatting, InvoerFout, AiNietBeschikbaar, AI_SIGNALEN_PER_STAP } from '../src/analyse.js';
 import { laadSite } from '../src/node/laad-site.js';
 import { laadCorpus } from '../src/bronnen.js';
 import * as bronnen from '../src/bronnen.js';
@@ -137,7 +137,7 @@ function maakNepAi(opties = {}) {
       },
       async signaleer(suggesties, invoer, o) {
         tel.signaleer.push(suggesties.length);
-        assert.ok(suggesties.length <= (opties.maxSignalen ?? 10));
+        assert.ok(suggesties.length <= (opties.maxSignalen ?? AI_SIGNALEN_PER_STAP));
         o.log({ wie: 'Metis', actie: 'signalen', kandidaatId: null, uitkomst: 'gesignaleerd', model: 'nep-metis', impact: { energieWh: 0.25, co2Gram: 0.05 } });
         const kaart = new Map();
         suggesties.forEach((s, i) => kaart.set(s.id, {
@@ -153,7 +153,7 @@ function maakNepAi(opties = {}) {
 }
 const nepProvider = { naam: 'nep', beschikbaar: true, chatModel: 'nep-chat', signaalModel: 'nep-metis' };
 
-test('AI-stappen lopen in stukken: eerst verificatie (max 5 aanroepen), dan extra, dan signalen (max 10)', { skip }, async () => {
+test('AI-stappen lopen in stukken: eerst verificatie (max 5 aanroepen), dan extra, dan signalen (max AI_SIGNALEN_PER_STAP)', { skip }, async () => {
   const { ai, tel } = maakNepAi();
   const deps = maakDeps({ provider: nepProvider, ai });
   let a = maakAnalyse(casus('hilversum-esb'), deps);
@@ -188,7 +188,7 @@ test('AI-stappen lopen in stukken: eerst verificatie (max 5 aanroepen), dan extr
   let a4 = a3; let stappen = 0;
   while (a4.status !== 'klaar') { a4 = await voerAiStapUit(a4, deps); if (++stappen > 20) assert.fail('loopt niet af'); }
   assert.equal(a4.voortgang.stap, 'klaar');
-  assert.ok(tel.signaleer.every((n) => n <= 10));
+  assert.ok(tel.signaleer.every((n) => n <= AI_SIGNALEN_PER_STAP));
   assert.equal(tel.signaleer.reduce((x, y) => x + y, 0), a4.suggesties.length);
   assert.ok(a4.suggesties.every((s) => s.signalen.bron === 'metis'));
 

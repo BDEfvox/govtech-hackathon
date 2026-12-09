@@ -60,7 +60,8 @@ function normaliseerKern(tekst, metKaart) {
 }
 
 /** NFKC, zachte streepjes weg, gekrulde aanhalingstekens recht, afbreking aan regeleinde samengevoegd,
- *  overige streepjes als spatie, whitespace samengevouwen, kleine letters. */
+ *  overige streepjes als spatie, whitespace samengevouwen, kleine letters. Tekens uit het Private Use Area
+ *  (pdftotext-restanten van symbolen) worden spaties; « en » worden gewone aanhalingstekens ("). */
 export function normaliseer(tekst) {
   return normaliseerKern(tekst, false).tekst;
 }

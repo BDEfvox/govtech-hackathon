@@ -17,39 +17,23 @@ gebruikt. Onder deze begrippen wordt verstaan:
 
 Bijlage: een aanhangsel bij de Overeenkomst dat daar onderdeel van uitmaakt.
 
-1.2
-
 Diensten: de door Opdrachtnemer op basis van de Overeenkomst ten behoeve van
 Opdrachtgever te verrichten werkzaamheden.
-
-1.3
 
 Meerwerk: niet in de Overeenkomst begrepen werkzaamheden die leiden tot extra
 kosten.
 
-1.4
-
 Opdrachtgever: de Staat der Nederlanden of elke andere opdrachtgever die van deze
 algemene voorwaarden gebruik maakt.
 
-1.5
-
 Opdrachtnemer: de wederpartij van Opdrachtgever.
-
-1.6
 
 Overeenkomst: de overeenkomst tussen Opdrachtgever en Opdrachtnemer waarvan
 de Voorwaarden onderdeel uitmaken.
 
-1.7
-
 Partij: Opdrachtgever of Opdrachtnemer, afhankelijk van de context.
 
-1.8
-
 Partijen: Opdrachtgever en Opdrachtnemer.
-
-1.9
 
 Personeel: de door Partijen bij het uitvoeren van de Diensten in te schakelen
 hulppersonen, waaronder mede begrepen ondergeschikten en onderaannemers.
@@ -57,14 +41,13 @@ hulppersonen, waaronder mede begrepen ondergeschikten en onderaannemers.
 1.10 Voorwaarden: deze algemene voorwaarden.
 1.11 Werkdag: kalenderdag, met uitzondering van zaterdagen en zondagen en algemeen
 erkende feestdagen in de zin van artikel 3 lid 1 van de Algemene termijnenwet.
+
 Artikel 2 Toepassing
 2.1
 
 Wijzigingen van of aanvulling op de Overeenkomst of afwijkingen van de Voorwaarden
 zijn alleen bindend als deze uitdrukkelijk schriftelijk of per e-mail tussen Partijen zijn
 overeengekomen.
-
-2.2
 
 Als sprake is van strijdigheid tussen de Nederlandse tekst van deze Voorwaarden en
 vertalingen daarvan, gaat de Nederlandse tekst steeds voor.
@@ -73,6 +56,7 @@ Artikel 3 Eisen aan de Diensten
 De uit te voeren Diensten moeten voldoen aan de in de Overeenkomst vastgelegde eisen,
 zijn geschikt voor het beoogd gebruik zoals dat uit de Overeenkomst voortvloeit en moeten
 op vakbekwame wijze worden uitgevoerd.
+
 Artikel 4 Vervanging personen die belast zijn met het uitvoeren van de Diensten
 4.1
 
@@ -82,15 +66,11 @@ definitief vervangen. Opdrachtgever weigert deze toestemming niet op onredelijke
 gronden en kan hieraan voorwaarden verbinden. Opdrachtnemer rekent voor de
 vervanger geen hoger tarief.
 
-4.2
-
 Als Opdrachtgever verzoekt een persoon die is belast met het uitvoeren van de
 Diensten te vervangen omdat Opdrachtgever vindt dat dit in het belang van een goede
 uitvoering van de Diensten nodig of wenselijk is, vervangt Opdrachtnemer deze
 persoon zo spoedig mogelijk, tenzij dat van Opdrachtnemer redelijkerwijs niet kan
 worden verlangd. Opdrachtnemer rekent voor de vervanger geen hoger tarief.
-
-4.3
 
 Bij het vervangen van een persoon die is belast met het uitvoeren van de Diensten
 Pagina 2 van 12
@@ -98,10 +78,12 @@ Pagina 2 van 12
 stelt Opdrachtnemer een persoon beschikbaar die qua deskundigheid, opleiding en
 ervaring ten minste gelijkwaardig is aan de te vervangen persoon of die voldoet aan
 wat Partijen zijn overeengekomen.
+
 Artikel 5 Gebruik van zaken van Opdrachtgever
 Partijen kunnen overeenkomen dat Opdrachtnemer bij het uitvoeren van de Diensten zaken
 die eigendom zijn van Opdrachtgever in bruikleen krijgt. Aan deze bruikleen kan
 Opdrachtgever voorwaarden verbinden.
+
 Artikel 6 Onderaanneming
 6.1
 
@@ -109,8 +91,6 @@ Opdrachtnemer kan voor het uitvoeren van de Diensten alleen na toestemming van
 Opdrachtgever onderaannemers inschakelen of vervangen. Opdrachtgever weigert
 deze toestemming niet op onredelijke gronden. Opdrachtgever kan hieraan
 voorwaarden verbinden.
-
-6.2
 
 Als Opdrachtgever toestemming geeft voor het inschakelen of vervangen van
 onderaannemers is en blijft Opdrachtnemer verantwoordelijk en aansprakelijk voor het
@@ -121,14 +101,13 @@ Artikel 7 Voortgangsrapportage
 Opdrachtnemer rapporteert over de voortgang van het uitvoeren van de Diensten aan
 Opdrachtgever zo vaak en op de wijze als in de Overeenkomst is bepaald, en daarnaast als
 Opdrachtgever daar om vraagt.
+
 Artikel 8 Contactpersonen
 8.1
 
 Partijen wijzen elk een contactpersoon aan die het dagelijkse contact onderhoudt over
 het uitvoeren van de Diensten. Partijen laten elkaar weten wie zij als contactpersoon
 hebben aangewezen.
-
-8.2
 
 Contactpersonen kunnen Partijen alleen vertegenwoordigen en binden voor zover het
 betreft het uitvoeren van de Diensten. Ze zijn niet bevoegd de Overeenkomst te
@@ -138,6 +117,7 @@ Artikel 9 Begeleidingscommissie of stuurgroep
 Partijen kunnen in de Overeenkomst afspraken maken over de instelling van een
 begeleidingscommissie of stuurgroep. Daarbij kunnen ook de taken en bevoegdheden, en de
 samenstelling van de begeleidingscommissie of stuurgroep worden vastgelegd.
+
 Artikel 10 Status van mededelingen, toezeggingen of afspraken
 Mededelingen, toezeggingen of afspraken die van belang zijn voor de uitvoering van de
 Overeenkomst binden Partijen alleen als deze schriftelijk of per e-mail door een daartoe
@@ -159,6 +139,7 @@ worden vastgesteld.
 
 In geval van afspraken moet bovendien het moment van het tot stand komen van de
 afspraak met voldoende zekerheid kunnen worden vastgesteld.
+
 Artikel 11 Geheimhouding
 11.1 Partijen maken dat wat hen bij de uitvoering van de Overeenkomst ter kennis komt,
 en waarvan zij het vertrouwelijke karakter kennen of redelijkerwijs kunnen
@@ -172,11 +153,12 @@ geheimhoudingsverplichting na te komen.
 11.3 Opdrachtnemer verleent op verzoek van Opdrachtgever medewerking aan het
 uitoefenen van toezicht door of namens Opdrachtgever op de bewaring en het gebruik
 van vertrouwelijke informatie door Opdrachtnemer.
-
 11.4 Opdrachtnemer mag de resultaten van de Diensten in geen enkele vorm aan derden
 beschikbaar stellen, en hierover aan derden ook geen mededelingen doen, tenzij
 Opdrachtgever hiervoor voorafgaand uitdrukkelijk schriftelijk of per e-mail
-toestemming heeft verleend. Opdrachtgever kan aan deze toestemming voorwaarden
+toestemming heeft verleend.
+
+Opdrachtgever kan aan deze toestemming voorwaarden
 verbinden.
 11.5 Nadat de Overeenkomst is geëindigd stelt Opdrachtnemer gegevens die
 Opdrachtnemer in het kader van de uitvoering van de Overeenkomst onder zich heeft
@@ -206,6 +188,7 @@ behoeve van Opdrachtgever bij overeenkomst.
 12.4 Partijen betrekken elkaar tijdig bij het voeren van verweer tegen aanspraken van
 derden in verband met de verwerking van persoonsgegevens in het kader van de
 uitvoering van de Overeenkomst.
+
 Artikel 13 Beveiliging
 13.1 Als de Diensten op de locatie van Opdrachtgever worden uitgevoerd, draagt
 Opdrachtnemer diens Personeel op de door Opdrachtgever aangegeven
@@ -216,13 +199,12 @@ aanvang van de Diensten bij Opdrachtgever verklaringen omtrent het gedrag van he
 Personeel van Opdrachtnemer verstrekken.
 13.3 Opdrachtgever kan Personeel van Opdrachtnemer onderwerpen aan een
 veiligheidsonderzoek volgens de bij Opdrachtgever gebruikelijke regels.
-Opdrachtnemer verleent volledige medewerking aan dit onderzoek.
-
-Opdrachtgever kan
+Opdrachtnemer verleent volledige medewerking aan dit onderzoek. Opdrachtgever kan
 op grond van de uitkomsten van een dergelijk veiligheidsonderzoek of bij weigering
 van Personeel van Opdrachtnemer om aan een dergelijk veiligheidsonderzoek mee te
 werken, de inzet van de betrokken persoon bij de uitvoering van de Overeenkomst
 weigeren.
+
 Artikel 14 Vergoeding, Meerwerk en minderwerk
 14.1 Opdrachtgever vergoedt aan Opdrachtnemer de werkelijk door Opdrachtnemer
 gemaakte kosten en uren, tenzij Partijen in de Overeenkomst een vaste prijs zijn
@@ -235,16 +217,16 @@ voorzien.
 14.3 Opdrachtnemer kan door Opdrachtgever gewenst Meerwerk tot 10% van de
 oorspronkelijke opdracht niet weigeren. Opdrachtnemer brengt voor het Meerwerk
 schriftelijk of per e-mail een offerte uit waarin de omvang van het verwachte
-Meerwerk en de daaraan verbonden tijdsduur en kosten zijn vermeld.
-
-Op het door
+Meerwerk en de daaraan verbonden tijdsduur en kosten zijn vermeld. Op het door
 Opdrachtnemer te verrichten Meerwerk zijn de bepalingen van de Overeenkomst,
 waaronder de tarieven en eventuele kortingen, van toepassing, tenzij Partijen daar
 andere afspraken over maken.
+
 14.4 Als een Partij van mening is dat er sprake is van minderwerk, meldt deze Partij dat zo
 spoedig mogelijk aan de andere Partij. Partijen stellen vervolgens gezamenlijk
 schriftelijk of per e-mail vast welke werkzaamheden niet worden uitgevoerd door
 Opdrachtnemer en welke gevolgen dat heeft voor de overeengekomen vergoeding.
+
 Artikel 15 Facturering
 15.1 Opdrachtnemer factureert alleen elektronisch met een e-factuur op de in de
 Overeenkomst voorgeschreven wijze en met inachtneming van de door Opdrachtgever
@@ -263,10 +245,10 @@ verrichte werkzaamheden en van eventuele reis- en verblijfkosten voor zover die 
 basis van de Overeenkomst in rekening mogen worden gebracht.
 15.4 Opdrachtnemer factureert Meerwerk apart. De factuur moet voldoen aan het bepaalde
 in de Overeenkomst.
+
 Artikel 16 Betaling en controle
 16.1 Opdrachtgever betaalt de factuur binnen 30 kalenderdagen na de dag van ontvangst
 ervan, mits de Diensten en de factuur voldoen aan de Overeenkomst.
-
 16.2 Als Opdrachtgever een factuur zonder geldige reden niet binnen 30 kalenderdagen na
 ontvangst heeft voldaan, is Opdrachtgever van rechtswege verschuldigd:
 a.
@@ -306,6 +288,7 @@ aan de Overeenkomst,
 
 schort Opdrachtnemer de werkzaamheden niet op en beëindigt deze de Overeenkomst
 niet.
+
 Artikel 17 Voorschot
 17.1 Als Opdrachtgever voor het uitvoeren van de Diensten een voorschot betaalt voor
 Pagina 6 van 12
@@ -318,6 +301,7 @@ komen voor rekening van Opdrachtnemer.
 financieel beheer van het Rijk afgegeven met gebruikmaking van het bij de
 Overeenkomst gevoegde model. Na het uitvoeren van de Diensten ontvangt
 Opdrachtnemer het document waarin de garantie is vastgelegd terug.
+
 Artikel 18 Dreigende vertraging
 18.1 Als er vertraging dreigt in het uitvoeren van de Diensten meldt Opdrachtnemer dat
 onmiddellijk aan Opdrachtgever en vermeldt daarbij de oorzaak en de consequenties
@@ -325,12 +309,11 @@ daarvan. Opdrachtnemer neemt daarnaast maatregelen om (verdere) vertraging te
 voorkomen.
 18.2 Opdrachtgever laat Opdrachtnemer zo snel mogelijk na ontvangst van de in lid 1
 bedoelde melding weten of Opdrachtgever instemt met de voorgestelde maatregelen
-en de genoemde gevolgen.
-
-Als Opdrachtgever instemt houdt dat niet in dat
+en de genoemde gevolgen. Als Opdrachtgever instemt houdt dat niet in dat
 Opdrachtgever de oorzaak van de dreigende vertraging erkent en doet dat niet af aan
 rechten of vorderingen die Opdrachtgever op grond van de Overeenkomst en wet- en
 regelgeving toekomen.
+
 Artikel 19 Aansprakelijkheid
 19.1 Als een Partij tekortschiet in de nakoming van diens verplichting(en) uit de
 Overeenkomst, kan de andere Partij deze nalatige Partij schriftelijk of per e-mail in
@@ -461,6 +444,7 @@ Als een Partij nalaat om binnen een in de Overeenkomst genoemde termijn nakoming
 een bepaling te verlangen, houdt deze Partij het recht om alsnog nakoming te verlangen,
 tenzij deze Partij uitdrukkelijk schriftelijk of per e-mail met de niet-nakoming heeft
 ingestemd.
+
 Artikel 23 Intellectuele eigendomsrechten
 23.1 Tenzij Partijen daarover andere afspraken maken komen alle auteursrechten en
 databankrechten op de resultaten van de Diensten toe aan Opdrachtgever.
@@ -472,11 +456,12 @@ Opdrachtgever een niet-exclusief, niet-opzegbaar gebruiksrecht voor onbepaalde t
 om onder meer de resultaten van de Diensten openbaar te (laten) maken en te (laten)
 verveelvoudigen. Opdrachtnemer garandeert in dat geval dat Opdrachtnemer dit
 gebruiksrecht kan verlenen.
-
 23.3 Als voor de overdracht van de in lid 1 bedoelde intellectuele eigendomsrechten op enig
 moment een nadere akte nodig is, machtigt Opdrachtnemer Opdrachtgever bij
 voorbaat om zo’n akte op te maken en mede namens Opdrachtnemer te
-ondertekenen. Opdrachtnemer zal daarbij op eerste verzoek van Opdrachtgever aan
+ondertekenen.
+
+Opdrachtnemer zal daarbij op eerste verzoek van Opdrachtgever aan
 de overdracht van deze rechten en inschrijving in de daartoe bestemde registers
 medewerking verlenen, en kan daarbij geen voorwaarden stellen.
 23.4 Als Partijen van mening verschillen over de in lid 1 bedoelde intellectuele
@@ -518,6 +503,7 @@ Opdrachtgever worden tegengeworpen en verstrekt Opdrachtnemer aan
 Opdrachtgever kosteloos een niet-exclusief, niet opzegbaar gebruiksrecht voor
 onbepaalde tijd om onder meer de resultaten van de Diensten openbaar te (laten)
 maken en te (laten) verveelvoudigen.
+
 Artikel 24 Overdracht rechten en verplichtingen uit de Overeenkomst
 24.1 Partijen mogen de uit de Overeenkomst voortvloeiende rechten en verplichtingen niet
 aan een derde overdragen zonder voorafgaande schriftelijke of per e-mail gegeven
@@ -525,10 +511,10 @@ toestemming van de andere Partij. Toestemming wordt niet zonder redelijke grond
 geweigerd. Partijen kunnen aan de toestemming voorwaarden verbinden.
 24.2 Het eerste lid geldt niet ten aanzien van het vestigen van beperkte rechten, zoals een
 pandrecht.
+
 Artikel 25 Verzekering
 25.1 Opdrachtnemer heeft en houdt zich op een naar verkeersnormen passende en
 gebruikelijke wijze verzekerd.
-
 25.2 Opdrachtnemer verstrekt op verzoek van Opdrachtgever zo spoedig mogelijk een
 verklaring van de verzekeraar waarin deze verklaart welke verzekeringen zijn
 Pagina 10 van 12
@@ -536,6 +522,7 @@ Pagina 10 van 12
 afgesloten en dat de premies zijn betaald.
 25.3 De door Opdrachtnemer verschuldigde verzekeringspremies zijn inbegrepen in de
 overeengekomen prijzen en tarieven.
+
 Artikel 26 Arbeidsvoorwaarden
 26.1 Opdrachtnemer houdt zich bij het uitvoeren van de Diensten aan de geldende wet- en
 regelgeving op het gebied van arbeidsvoorwaarden en aan de collectieve
@@ -550,12 +537,14 @@ werkt Opdrachtnemer mee aan controles, audits of loonvalidatie.
 behandeling van een loonvordering met betrekking tot verrichte arbeid ten behoeve
 van het uitvoeren van de Diensten, geeft Opdrachtnemer zo spoedig mogelijk toegang
 tot de in lid 2 genoemde arbeidsvoorwaardelijke afspraken.
-
 26.5 Opdrachtnemer legt de verplichtingen die voortvloeien uit de vorige artikelleden
 onverkort op aan alle partijen waarmee Opdrachtnemer contracten aangaat ten
-behoeve van het uitvoeren van de Diensten. Opdrachtnemer bedingt daarnaast dat
+behoeve van het uitvoeren van de Diensten.
+
+Opdrachtnemer bedingt daarnaast dat
 deze partijen die verplichtingen onverkort opleggen aan alle partijen met wie zij op
 hun beurt contracten aangaan ten behoeve van het uitvoeren van de Diensten.
+
 Artikel 27 Omkoping en belangenverstrengeling
 27.1 Partijen zullen geen schenking, beloning, compensatie of voordeel van welke aard dan
 ook aan elkaar of derden doen die uitgelegd kan worden als een onwettige praktijk. Als
@@ -563,7 +552,6 @@ blijkt dat hiervan sprake is, kan de andere Partij de Overeenkomst zonder
 ingebrekestelling met onmiddellijke ingang buiten rechte geheel of gedeeltelijk
 schriftelijk of per e-mail ontbinden zonder tot enige schadevergoeding te zijn
 gehouden.
-
 27.2 Als blijkt dat een lid van het Personeel van Opdrachtgever een al dan niet betaalde
 nevenfunctie vervult bij Opdrachtnemer of ten tijde van de aanbesteding of de
 onderhandelingen over de totstandkoming van de Overeenkomst heeft vervuld, zonder
@@ -572,6 +560,7 @@ Opdrachtnemer is ingelicht, kan Opdrachtgever de Overeenkomst zonder
 ingebrekestelling met onmiddellijke ingang buiten rechte geheel of gedeeltelijk
 schriftelijk of per e-mail ontbinden zonder tot enige schadevergoeding te zijn
 gehouden.
+
 Artikel 28 Nietige en vernietigde bepalingen
 Als één of meer bepalingen van de Voorwaarden of de Overeenkomst nietig blijken te zijn of
 door de rechter vernietigd worden, behouden de overige bepalingen van de Voorwaarden of
@@ -583,19 +572,21 @@ Pagina 11 van 12
 Artikel 29 Vervolgopdracht
 Opdrachtnemer kan aan de Overeenkomst geen enkel recht ontlenen voor het verkrijgen van
 een vervolgopdracht.
+
 Artikel 30 Melding in publicaties of reclame-uitingen
 Opdrachtnemer maakt in publicaties (persberichten daaronder begrepen) of reclame-uitingen
 geen impliciete of expliciete melding van de opdracht(verlening) en gebruikt de naam van
 Opdrachtgever alleen als referentie met voorafgaande schriftelijke of per e-mail gegeven
 toestemming van Opdrachtgever.
+
 Artikel 31 Voortdurende bepalingen
 Bepalingen die naar hun aard bestemd zijn om voort te duren blijven na afloop van de
 Overeenkomst van kracht. Dit geldt in ieder geval voor de bepalingen met betrekking tot
 eisen aan de Diensten (artikel 3), geheimhouding (artikel 11), aansprakelijkheid (artikel 19),
 intellectuele eigendomsrechten (artikel 23), geschillen en toepasselijk recht (artikel 32).
+
 Artikel 32 Geschillen en toepasselijk recht
 32.1 Elk geschil tussen Partijen in verband met de Overeenkomst wordt bij uitsluiting
 voorgelegd aan de daartoe bevoegde rechter in het arrondissement Den Haag, tenzij
 Partijen alsnog een andere vorm van geschillenbeslechting overeenkomen.
-
 32.2 Op de Overeenkomst is uitsluitend Nederlands recht van toepassing.
