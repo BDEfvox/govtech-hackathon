@@ -84,6 +84,13 @@ export function normaliseerImpact(impact) {
   return { energieWh, co2Gram, inferentieMs, raw: impact };
 }
 
+/** Voegt de tokentelling van GreenPT (`usage`) toe aan de impact; zonder telling blijft de impact zoals hij was. */
+function metTokens(impact, invoer, uitvoer) {
+  const getal = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+  if (getal(invoer) === null && getal(uitvoer) === null) return impact;
+  return { ...(impact || { energieWh: null, co2Gram: null, inferentieMs: null, raw: null }), invoerTokens: getal(invoer), uitvoerTokens: getal(uitvoer) };
+}
+
 const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function scrub(tekst, sleutel) {
@@ -208,7 +215,7 @@ export function maakGreenPT({
       return {
         tekst: inhoud,
         model: r.model || chatModel,
-        impact: normaliseerImpact(r.impact),
+        impact: metTokens(normaliseerImpact(r.impact), r.usage?.prompt_tokens, r.usage?.completion_tokens),
         afgekapt: keuze.finish_reason === 'length',
       };
     },
@@ -228,7 +235,7 @@ export function maakGreenPT({
         'Metis'
       );
       const antwoorden = vragen.map((v) => leesAntwoord(v, r?.answers?.[v.id]));
-      return { antwoorden, model: r.model || signaalModel, impact: normaliseerImpact(r.impact), ruw: r };
+      return { antwoorden, model: r.model || signaalModel, impact: metTokens(normaliseerImpact(r.impact), r.usage?.input_tokens, r.usage?.output_tokens), ruw: r };
     },
   };
 }

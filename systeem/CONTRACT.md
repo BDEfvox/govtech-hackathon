@@ -102,7 +102,7 @@ IDs in paths are URL-encoded (suggestion IDs contain `:`).
     "reden": "Geen GREENPT_API_KEY ingesteld; AI-stappen niet gedraaid.",
     "chatModel": "glm-5.3",
     "signaalModel": "metis",
-    "impact": { "energieWh": 0.0, "co2Gram": 0.0, "aanroepen": 0 },
+    "impact": { "energieWh": 0.0, "co2Gram": 0.0, "aanroepen": 0, "invoerTokens": 0, "uitvoerTokens": 0 },
     "fouten": { "verificatie": 0, "extra": 0, "signalen": 0 }
   },
   "wet": [ "WetRegel" ],
@@ -118,6 +118,8 @@ IDs in paths are URL-encoded (suggestion IDs contain `:`).
   }
 }
 ```
+
+`ai.impact` sums what GreenPT reports per call: energy (Wh), CO₂ (gram) and tokens (`invoerTokens`/`uitvoerTokens`, absent until the first live call and in mock mode). `aanroepen` is the number of real model calls; one verification call covers up to 8 suggestions, so each of its log steps carries `impact.aandeel` (1/n) of that call. A full Hilversum run is about 100 calls, 150k input tokens, 12k output tokens and 13.5 Wh.
 
 `ai.fouten` accumulates per `/ai` chunk. `verificatie` counts batches with at least one failed or missing result, `extra` is 1 if the extra proposal step failed, and `signalen` counts suggestions whose signal check failed or returned no result. Older analyses may lack these counters. The UI should show a warning when any count is above 0, including at status `klaar`.
 
@@ -216,7 +218,7 @@ Suggestions may also carry `eisLabel` and `eisNotitie` (set by an edit) and `bro
 ```json
 { "nr": 17, "tijd": "2026-12-09T16:02:12.004Z", "wie": "Chat-LLM", "actie": "verificatie",
   "kandidaatId": "sjabloon:exit-plan", "uitkomst": "Citaat gevonden in GIBIT 2025 art. 29.1",
-  "model": "glm-5.3", "impact": { "energieWh": 0.02, "co2Gram": 0.001 } }
+  "model": "glm-5.3", "impact": { "energieWh": 0.22, "co2Gram": 0.017, "invoerTokens": 1260, "uitvoerTokens": 227, "aandeel": 0.125 } }
 ```
 
 | `actie` | What it records |

@@ -47,9 +47,13 @@ function maakLogger(analyse, deps) {
     analyse.log.push(volledig);
     const imp = stap.impact;
     if (imp && typeof imp === 'object') {
-      analyse.ai.impact.aanroepen += 1;
-      analyse.ai.impact.energieWh = afronden(analyse.ai.impact.energieWh + (Number(imp.energieWh) || 0));
-      analyse.ai.impact.co2Gram = afronden(analyse.ai.impact.co2Gram + (Number(imp.co2Gram) || 0));
+      const t = analyse.ai.impact;
+      // een verificatie-aanroep beoordeelt meerdere eisen; elke stap draagt dan zijn aandeel (1/n) van die ene aanroep
+      t.aanroepen = Math.round((t.aanroepen + (typeof imp.aandeel === 'number' ? imp.aandeel : 1)) * 1000) / 1000;
+      t.energieWh = afronden(t.energieWh + (Number(imp.energieWh) || 0));
+      t.co2Gram = afronden(t.co2Gram + (Number(imp.co2Gram) || 0));
+      if (imp.invoerTokens != null) t.invoerTokens = afronden((t.invoerTokens || 0) + Number(imp.invoerTokens));
+      if (imp.uitvoerTokens != null) t.uitvoerTokens = afronden((t.uitvoerTokens || 0) + Number(imp.uitvoerTokens));
     }
   };
 }

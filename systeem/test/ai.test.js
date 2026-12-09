@@ -233,7 +233,7 @@ test('verifieer: afgekapt, zonder resultaten-key of onleesbaar geeft batchfouten
     for (const stap of l) {
       assert.match(stap.uitkomst, /^niet-gedraaid/);
       assert.equal(stap.model, 'm');
-      assert.deepEqual(stap.impact, { energieWh: 0.01, co2Gram: 0.001 });
+      assert.deepEqual(stap.impact, { energieWh: 0.01, co2Gram: 0.001, aandeel: 0.5 }); // één aanroep, gedeeld over 2 eisen
     }
   }
 });
@@ -598,4 +598,20 @@ test('dekking: zelftest controleert parafrase, titeldekking, toevoeging en onged
   const script = fileURLToPath(new URL('../eval/dekking.mjs', import.meta.url));
   const uitvoer = execFileSync(process.execPath, [script, '--zelftest'], { encoding: 'utf8' });
   assert.match(uitvoer, /Zelftest geslaagd/);
+});
+
+test('GreenPT: tokentelling (usage) komt mee in de impact van chat en Metis', async () => {
+  const fetch = async (url) => ({
+    ok: true, status: 200, headers: { get: () => null },
+    text: async () => JSON.stringify(url.endsWith('/v1/systemone')
+      ? { model: 'metis', answers: { a: { type: 'noul', noul: 0.7 } }, usage: { input_tokens: 267, output_tokens: 0 }, impact: { energy: { total: 11171, unit: 'Wms' }, emissions: { total: 123, unit: 'ugCO2e' } } }
+      : { model: 'glm-5.3', choices: [{ message: { content: '{"ok":true}' }, finish_reason: 'stop' }], usage: { prompt_tokens: 900, completion_tokens: 40 }, impact: { energy: { total: 96259, unit: 'Wms' }, emissions: { total: 2094, unit: 'ugCO2e' } } }),
+  });
+  const p = maakGreenPT({ apiKey: 'test', fetch });
+  const c = await p.chat({ gebruiker: 'x' });
+  assert.equal(c.impact.invoerTokens, 900);
+  assert.equal(c.impact.uitvoerTokens, 40);
+  const m = await p.beslis({ state: 's', vragen: [{ id: 'a', type: 'noul', vraag: 'v' }] });
+  assert.equal(m.impact.invoerTokens, 267);
+  assert.equal(m.impact.uitvoerTokens, 0);
 });
