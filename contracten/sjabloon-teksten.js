@@ -150,6 +150,9 @@
           "afweging": "Lid 1 is gewoon contractgebruik en kost niets extra. Lid 2 is eigen afleiding: het koppelt het contract aan één datacompartiment. Zo gelden dure eisen alleen waar ze nodig zijn. Dat is de kern van proportionaliteit.",
           "conclusie": "De eis is proportioneel op elk niveau, omdat hij zelf het niveau begrenst."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat onduidelijk is wat er geleverd wordt en voor welke gegevens strengere eisen gelden.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -185,6 +188,9 @@
           "afweging": "Een vaste volgorde voorkomt discussie achteraf. Het kost de leverancier niets. De uitzondering voor persoonsgegevens volgt uit art. 28 AVG: de verwerkersovereenkomst moet leidend zijn voor die verwerking.",
           "conclusie": "De eis is proportioneel op elk niveau, omdat hij geen last legt maar duidelijkheid geeft."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico van tegenstrijdige documenten, waardoor algemene voorwaarden van de leverancier de eisen terzijde schuiven.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -220,6 +226,9 @@
           "afweging": "De tekst laat de getallen open. Het artikel stelt geen eis aan de leverancier die met het SEAL-niveau samenhangt. Een te lange looptijd zou wel de overstap bemoeilijken; daarom blijft de keuze bij de opdrachtgever.",
           "conclusie": "De eis is proportioneel op elk niveau, omdat alleen de opdrachtgever de duur bepaalt."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico van een onbepaalde looptijd of stilzwijgende verlenging zonder hernieuwde keuze.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -256,6 +265,9 @@
           "afweging": "Het uitsluiten van leveranciersvoorwaarden is gebruikelijk bij overheidsopdrachten. Of GIBIT 2025 of ARBIT geldt, is een keuze van de jurist. Ik heb ARBIT alleen op naam gecontroleerd.",
           "conclusie": "De eis is proportioneel op elk niveau, omdat alleen de eigen standaardvoorwaarden worden toegepast."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat leveranciersvoorwaarden de gestelde eisen in stilte overrulen.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -287,6 +299,9 @@
           "afweging": "Dit niveau is alleen te verantwoorden als de gegevens al openbaar zijn. Daarom is een melding bij twijfel nodig. Dat de gegevens openbaar zijn, is een feit dat de opdrachtgever zelf moet vaststellen. Het artikel is eigen afleiding uit de definitie van SEAL-0.",
           "conclusie": "De eis is proportioneel: hij is licht en voorkomt dat gevoelige gegevens ongemerkt op dit niveau belanden."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat er toch persoonsgegevens in een opdracht belanden die daarvoor niet is ingericht.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -324,6 +339,9 @@
           "afweging": "De wet laat hier geen keuze. Een verwerkersovereenkomst is verplicht, ongeacht het niveau. Het lage niveau maakt de plicht niet lichter.",
           "conclusie": "De eis is verplicht en daarmee proportioneel op alle niveaus vanaf 1."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat de leverancier persoonsgegevens voor eigen doelen of zonder AVG-afspraken verwerkt.",
+        "letop": "alleen-verwerker",
         "svb": [
           "SVB-A-DS-03"
         ],
@@ -360,6 +378,9 @@
           "afweging": "Lid 1 volgt de wet. Lid 2 maakt de wet concreet voor huidige diensten. Het kost een zorgvuldige leverancier niets, want hij mocht dit al niet. Het gebruik voor eigen doelen zou een nieuwe verwerkingsverantwoordelijke maken.",
           "conclusie": "De eis is proportioneel: hij herhaalt de wet en maakt hem controleerbaar."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat gegevens voor andere doelen dan de opdracht worden gebruikt.",
+        "letop": "alleen-verwerker",
         "svb": [
           "SVB-A-DS-03",
           "SVB-A-DS-05"
@@ -398,6 +419,9 @@
           "afweging": "Bij hogere niveaus kan een langere termijn passen. Dat is mijn eigen afleiding en geen eis uit een bron. De boete moet in verhouding staan tot de schade.",
           "conclusie": "De eis is proportioneel op elk niveau, omdat termijn en boete per niveau kunnen worden gekozen."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat medewerkers van de leverancier gegevens delen of lekken.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -429,6 +453,9 @@
           "afweging": "Op niveau 1 is doorgifte met waarborgen en toestemming genoeg. Een verbod op alle doorgifte zou veel aanbieders uitsluiten, terwijl de impact laag is. Dat zou niet proportioneel zijn.",
           "conclusie": "De eis is proportioneel: EER als regel, doorgifte alleen met toestemming en waarborgen."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat persoonsgegevens zonder passende waarborgen buiten de EER worden opgeslagen.",
+        "letop": "geen",
         "svb": [
           "SVB-A-DS-03"
         ],
@@ -464,6 +491,9 @@
           "afweging": "Een eis die back-ups en beheer buiten beschouwing laat, zou de EU-rechtsgebieden uithollen. Daarom gelden ze mee. De EER is genoeg: een verbod op alles buiten de EU is pas nodig op niveau 4.",
           "conclusie": "De eis is proportioneel voor niveau 2 en 3, omdat hij strikt is waar de gegevens gevoelig zijn en niet verder gaat dan de EER."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat gegevens buiten de EER staan en daar onder een vreemd recht vallen.",
+        "letop": "geen",
         "svb": [
           "SVB-B-DS-01",
           "SVB-B-DS-08"
@@ -499,6 +529,9 @@
           "afweging": "SEAL-4 vraagt volledige EU-controle. Daarom is ook tijdelijke toegang van buiten de EU uitgesloten. De Europese Commissie noemt dit niveau moeilijk haalbaar. De eis is dus zwaar en alleen te verdedigen als het risico dat echt rechtvaardigt.",
           "conclusie": "De eis is alleen proportioneel op niveau 4 en voor zeer kritieke gegevens."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat gegevens op een locatie buiten Nederland staan, buiten het bereik van Nederlands toezicht.",
+        "letop": "kan-markt-beperken",
         "svb": [
           "SVB-B-DS-01",
           "SVB-B-DS-08",
@@ -533,6 +566,9 @@
           "afweging": "Een ISO-certificaat zou hier te veel vragen. Een algemene zorgplicht volstaat voor gegevens zonder vertrouwelijkheid.",
           "conclusie": "De eis is proportioneel: licht en gericht op beschikbaarheid en juistheid."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico van basale beveiligingslekken bij gegevens met weinig gevoeligheid.",
+        "letop": "geen",
         "svb": [
           "SVB-A-DS-01"
         ],
@@ -570,6 +606,9 @@
           "afweging": "Een certificaat en een jaarlijkse toets maken beveiliging controleerbaar. Veel aanbieders hebben ISO 27001 al, dus de last is beperkt. De BIO is door mij alleen op naam gecontroleerd.",
           "conclusie": "De eis is proportioneel vanaf niveau 1, omdat hij bewijs vraagt dat een goede aanbieder al heeft."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico van datalekken door onvoldoende technische en organisatorische beveiliging.",
+        "letop": "geen",
         "svb": [
           "SVB-A-DS-01",
           "SVB-B-OS-02"
@@ -607,6 +646,9 @@
           "afweging": "De wet verplicht de melding zonder vertraging. De termijn in uren blijft open voor de opdrachtgever. Een korte termijn is zwaarder voor de leverancier, maar nodig om de 72 uur te halen.",
           "conclusie": "De eis is proportioneel vanaf niveau 1, omdat hij uit de wet volgt."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat een datalek te laat of niet bij de opdrachtgever komt, waardoor de meldtermijn van de AVG wordt gemist.",
+        "letop": "alleen-verwerker",
         "svb": [
           "SVB-A-OS-02",
           "SVB-A-OS-09",
@@ -641,6 +683,9 @@
           "afweging": "Standaardversleuteling door de leverancier is genoeg. Eigen sleutelbeheer is hier niet nodig, want de impact is laag. Meer vragen zou duurder zijn dan het risico rechtvaardigt.",
           "conclusie": "De eis is proportioneel op niveau 1."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat onderschepte of gestolen gegevens direct leesbaar zijn.",
+        "letop": "geen",
         "svb": [
           "SVB-A-DS-09"
         ],
@@ -674,6 +719,9 @@
           "afweging": "Eigen sleutelbeheer, of beheer door een EER-partij, beperkt wat niet-EU-partijen kunnen lezen. Het is minder zwaar dan een volledig EU-beheer en past bij de rest van niveau 2.",
           "conclusie": "De eis is proportioneel op niveau 2."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat de leverancier of een derde de gegevens kan lezen, doordat de sleutel bij de leverancier ligt.",
+        "letop": "geen",
         "svb": [
           "SVB-A-DS-09",
           "SVB-B-DS-02"
@@ -710,6 +758,9 @@
           "afweging": "Alleen met sleutels bij de opdrachtgever in de EU kan de leverancier technisch niet zelf bij de inhoud. Dat is zwaar. Het is nodig, want een belofte in het contract houdt een bevel van een derde land niet tegen. Versleuteling tijdens verwerking is \"waar mogelijk\": niet elke dienst kan dat nu.",
           "conclusie": "De eis is proportioneel op niveau 3 en 4."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat een buitenlandse overheid of leverancier gegevens kan lezen: de sleutel blijft bij de opdrachtgever of in Nederland.",
+        "letop": "geen",
         "svb": [
           "SVB-B-DS-02",
           "SVB-B-DS-04",
@@ -750,6 +801,9 @@
           "afweging": "Het artikel vraagt geen vaste getallen. De opdrachtgever kiest per niveau en per dienst. Een jaarlijkse test is licht en geeft zekerheid.",
           "conclusie": "De eis is proportioneel op elk niveau, omdat de zwaarte van de getallen vrij te kiezen is."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico van dataverlies door storing, ransomware of fout van de leverancier.",
+        "letop": "geen",
         "svb": [
           "SVB-A-TS-02",
           "SVB-A-TS-08"
@@ -785,6 +839,10 @@
           "afweging": "Beheer vanuit de EU door EU-personeel is dan nodig om de soevereiniteit echt te maken. Een VOG is zwaar, maar past bij bijzondere gegevens. De eis kost veel en beperkt het aantal aanbieders. Daarom geldt hij niet voor niveau 2.",
           "conclusie": "De eis is proportioneel op niveau 3 en 4."
         },
+        "vorm": "geschiktheid",
+        "verband": "Dekt het risico dat personeel met toegang tot gevoelige gegevens misbruik maakt of onder druk wordt gezet.",
+        "letop": "kan-markt-beperken",
+        "motivering_knockout": "Toegang tot gegevens op dit niveau zonder screening van personeel laat een kwaadwillende medewerker ongezien bij gevoelige gegevens; de eis geldt alleen voor wie werkelijk toegang heeft.",
         "svb": [
           "SVB-B-OS-11",
           "SVB-C-OS-08"
@@ -818,6 +876,9 @@
           "afweging": "Een verklaring van een onafhankelijke derde is genoeg. Dat is minder zwaar dan een recht op controle ter plaatse en past bij het risico.",
           "conclusie": "De eis is proportioneel op niveau 1."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat de opdrachtgever niet kan controleren of de verwerker de afspraken naleeft.",
+        "letop": "alleen-verwerker",
         "svb": [
           "SVB-A-OS-01"
         ],
@@ -853,6 +914,9 @@
           "afweging": "GIBIT geeft een controlerecht bij gerede twijfel. Een controle met vooraankondiging is minder zwaar dan zonder aankondiging. Het is nodig, want zonder toetsing is bijlage E niets waard.",
           "conclusie": "De eis is proportioneel op niveau 2 en 3."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat controle alleen op papier plaatsvindt, terwijl de werkelijke naleving niet wordt getoetst.",
+        "letop": "alleen-verwerker",
         "svb": [
           "SVB-A-OS-01",
           "SVB-B-OS-06"
@@ -888,6 +952,9 @@
           "afweging": "Controle zonder aanleiding en zonder aankondiging, ook bij onderaannemers, is zwaar voor de leverancier. Het past alleen bij het hoogste niveau. Het beveiligingstoezicht binnen de EU volgt uit dezelfde lijn.",
           "conclusie": "De eis is alleen proportioneel op niveau 4."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat een onafhankelijke toezichthouder of auditor geen toegang heeft tot de locatie en systemen.",
+        "letop": "kan-markt-beperken",
         "svb": [
           "SVB-A-OS-01",
           "SVB-B-OS-06",
@@ -926,6 +993,9 @@
           "afweging": "De opdrachtgever kiest het percentage. Een hoger percentage kost meer. Het artikel dwingt dat niet af.",
           "conclusie": "De eis is proportioneel op elk niveau, omdat het percentage vrij te kiezen is."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat de dienst uitvalt en de opdrachtgever zijn taak niet kan uitvoeren.",
+        "letop": "geen",
         "svb": [
           "SVB-A-TS-08"
         ],
@@ -963,6 +1033,9 @@
           "afweging": "Een Nederlandstalige helpdesk is gebruikelijk bij gemeenten. De tijden blijven open. Een DAP is licht en voorkomt discussie.",
           "conclusie": "De eis is proportioneel op elk niveau."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat storingen of vragen niet binnen redelijke tijd worden opgepakt.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -997,6 +1070,9 @@
           "afweging": "De eis vraagt melding, aanvechten en niet meer geven dan verplicht. Dat is mild, want hij verbiedt niets. Hij maakt het risico zichtbaar. Dat past vanaf niveau 1, waar persoonsgegevens spelen. Een melding is niet altijd toegestaan; daarom staat er \"voor zover de wet dat toelaat\".",
           "conclusie": "De eis is proportioneel vanaf niveau 1, omdat hij weinig kost en het risico zichtbaar maakt."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat inzage- of verwijderverzoeken van betrokkenen niet binnen de AVG-termijn kunnen worden afgehandeld.",
+        "letop": "geen",
         "svb": [
           "SVB-C-DS-04",
           "SVB-A-OS-05"
@@ -1031,6 +1107,9 @@
           "afweging": "Een verklaring is licht en eerlijk. Een verbod op niet-EU-recht zou te zwaar zijn, want dat is pas het doel van niveau 3. Jaarlijkse vernieuwing houdt de verklaring actueel.",
           "conclusie": "De eis is proportioneel op niveau 2."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat een niet-Europese overheid via haar eigen recht gegevens kan opeisen bij de leverancier.",
+        "letop": "kan-markt-beperken",
         "svb": [
           "SVB-A-OS-05",
           "SVB-C-OS-10"
@@ -1067,6 +1146,9 @@
           "afweging": "Een EU-vestiging alleen is niet genoeg. Een moederbedrijf buiten de EU kan toch toegang afdwingen. De eis is daardoor zwaar en beperkt de markt. Hij is nodig, want anders is de EU-locatie schijn.",
           "conclusie": "De eis is proportioneel op niveau 3 en 4."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat een vreemde overheid via het recht van de leverancier, ook buiten de EER, toegang tot gegevens afdwingt.",
+        "letop": "kan-markt-beperken",
         "svb": [
           "SVB-A-OS-05",
           "SVB-A-OS-06",
@@ -1103,6 +1185,9 @@
           "afweging": "Een melding vooraf en een recht op ontbinding laten de opdrachtgever weg kunnen, zonder dat hij schade lijdt. Dat is een gematigd middel. Het verbiedt de overname niet.",
           "conclusie": "De eis is proportioneel op niveau 3 en 4."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat een niet-Europese eigenaar of moeder zeggenschap uitoefent over de dienst of de gegevens.",
+        "letop": "kan-markt-beperken",
         "svb": [
           "SVB-A-OS-06",
           "SVB-B-OS-10",
@@ -1141,6 +1226,9 @@
           "afweging": "De wet staat algemene toestemming met bezwaarrecht toe. Toestemming per geval zou hier te zwaar zijn voor beide kanten.",
           "conclusie": "De eis is proportioneel op niveau 1."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat een onbekende onderaannemer ongemerkt met persoonsgegevens werkt.",
+        "letop": "alleen-verwerker",
         "svb": [
           "SVB-A-DS-03"
         ],
@@ -1177,6 +1265,9 @@
           "afweging": "Toestemming per geval geeft de opdrachtgever controle. Het vertraagt de leverancier, maar het risico is hoger dan op niveau 1. De wet staat het toe: de opdrachtgever mag specifieke toestemming eisen.",
           "conclusie": "De eis is proportioneel op niveau 2, 3 en 4."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat onderaannemers dezelfde eisen niet naleven of buiten de EER gegevens verwerken.",
+        "letop": "alleen-verwerker",
         "svb": [
           "SVB-A-DS-03",
           "SVB-B-OS-05",
@@ -1213,6 +1304,9 @@
           "afweging": "Een overzicht van onderdelen is werk, maar veel leveranciers hebben het al. Het is minder zwaar dan het verbod op afhankelijkheden van niveau 4.",
           "conclusie": "De eis is proportioneel op niveau 3."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat de dienst steunt op een onderdeel waarvan de leverancier buiten Europees bereik valt.",
+        "letop": "kan-markt-beperken",
         "svb": [
           "SVB-B-OS-05",
           "SVB-B-OS-09",
@@ -1249,6 +1343,9 @@
           "afweging": "Dit is de definitie van SEAL-4. De Europese Commissie noemt dit niveau nu moeilijk haalbaar. Open source of escrow beschermt tegen uitval van de leverancier. De eis kan het aantal aanbieders tot bijna nul brengen. Vraag hem alleen als het echt nodig is.",
           "conclusie": "De eis is alleen proportioneel op niveau 4, en alleen met een duidelijke onderbouwing van het risico."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat de volledige keten, tot en met onderleveranciers, onder niet-Europees recht valt.",
+        "letop": "kan-markt-beperken",
         "svb": [
           "SVB-C-OS-03",
           "SVB-C-OS-17",
@@ -1289,6 +1386,9 @@
           "afweging": "Kosteloze toegang en een open formaat zijn gewoon contractgebruik. Het artikel verbiedt de leverancier niets wat hij redelijk nodig heeft.",
           "conclusie": "De eis is proportioneel op elk niveau."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat de opdrachtgever bij einde van de overeenkomst zijn gegevens niet of onbruikbaar terugkrijgt.",
+        "letop": "geen",
         "svb": [
           "SVB-A-TS-06",
           "SVB-B-TS-09"
@@ -1324,6 +1424,9 @@
           "afweging": "Een plan op papier is genoeg. Een jaarlijkse test is hier niet nodig. Ik heb de details van het rijksbeleid alleen als samenvatting gelezen.",
           "conclusie": "De eis is proportioneel op niveau 1 en 2."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico van afhankelijkheid van een leverancier zonder uitstapweg.",
+        "letop": "geen",
         "svb": [
           "SVB-A-TS-01",
           "SVB-A-TS-04",
@@ -1361,6 +1464,9 @@
           "afweging": "Een plan op papier is dan niet genoeg. Een test laat zien of overstappen echt kan. Het kost tijd van beide partijen, maar het risico van een mislukte overstap is groter.",
           "conclusie": "De eis is proportioneel op niveau 3 en 4."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat overstappen onmogelijk is door vendor lock-in of een leverancier die onder buitenlandse druk stopt.",
+        "letop": "kan-markt-beperken",
         "svb": [
           "SVB-B-TS-02",
           "SVB-B-TS-06",
@@ -1400,6 +1506,9 @@
           "afweging": "Wissen met een schriftelijke bevestiging volgt uit de wet en is licht. De termijn blijft open, zodat back-ups mee kunnen.",
           "conclusie": "De eis is proportioneel vanaf niveau 1."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat gegevens na afloop bij de leverancier achterblijven.",
+        "letop": "alleen-verwerker",
         "svb": [
           "SVB-A-DS-05"
         ],
@@ -1436,6 +1545,9 @@
           "afweging": "Het artikel verwijst naar de Inschrijving en legt niets extra op.",
           "conclusie": "De eis is proportioneel op elk niveau."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico van onvoorziene kosten en prijsstijgingen tijdens de looptijd.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -1471,6 +1583,9 @@
           "afweging": "De standaardgrens is een keuze van de voorwaarden. Een hogere grens bij gevoelige gegevens is denkbaar, maar kost de leverancier meer en maakt de prijs hoger. Dat oordeel laat ik aan de jurist. Het verzekeringsvereiste is gebruikelijk.",
           "conclusie": "De eis is proportioneel met de standaardgrens. Een hogere grens vraagt een eigen afweging."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat schade door een datalek of storing niet op de veroorzaker kan worden verhaald.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -1502,6 +1617,9 @@
           "afweging": "De standaardregels zijn genoeg. Extra ontbindingsgronden zouden de leverancier onnodig belasten.",
           "conclusie": "De eis is proportioneel op niveau 0 en 1."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat een overeenkomst niet beeindigd kan worden bij wanprestatie.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -1535,6 +1653,9 @@
           "afweging": "Zonder ontbindingsrecht heeft de opdrachtgever geen middel bij schending. De eis geldt alleen voor de kernartikelen, niet voor kleine fouten. Of dit in het gekozen kader werkt, is een vraag voor de jurist.",
           "conclusie": "De eis is proportioneel op niveau 2, 3 en 4."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat de opdrachtgever niet kan stoppen bij een datalek, sanctie of wijziging van zeggenschap.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -1577,6 +1698,9 @@
           "soc-reintegratie",
           "soc-wmo-vervoer"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat zorg of hulp aan inwoners stokt als de leverancier uitvalt.",
+        "letop": "geen",
         "svb": [
           "SVB-A-TS-01"
         ],
@@ -1621,6 +1745,9 @@
           "soc-ggd",
           "soc-veilig-thuis"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat dossiers te vroeg worden vernietigd of onnodig lang bewaard worden.",
+        "letop": "geen",
         "svb": [
           "SVB-A-DS-05"
         ],
@@ -1667,6 +1794,9 @@
           "soc-schuld",
           "soc-clientondersteuning"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat medewerkers van de leverancier het beroepsgeheim schenden.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -1708,6 +1838,9 @@
           "soc-hulpmiddelen",
           "soc-wmo-vervoer"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat gegevens niet uitwisselbaar zijn met ketenpartners.",
+        "letop": "geen",
         "svb": [
           "SVB-A-TS-06"
         ],
@@ -1751,6 +1884,9 @@
           "soc-hulpmiddelen",
           "soc-reintegratie"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat uitgaven niet controleerbaar zijn en rechtmatigheid wordt afgekeurd.",
+        "letop": "geen",
         "svb": [
           "SVB-A-OS-01"
         ],
@@ -1794,6 +1930,9 @@
           "ict-ai",
           "rijk-uitkeringen"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat een systeem zonder menselijke toets een besluit over een inwoner neemt.",
+        "letop": "geen",
         "svb": [
           "SVB-B-DS-07"
         ],
@@ -1832,6 +1971,9 @@
         "alsTender": [
           "soc-schuld"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat schuldgegevens van inwoners onbevoegd worden gedeeld of misbruikt.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -1871,6 +2013,9 @@
           "soc-wmo-vervoer",
           "soc-beschermd"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat kwetsbare reizigers worden vervoerd door ongeschikte chauffeurs.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -1917,6 +2062,9 @@
           "ict-dms",
           "ict-ai"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat de opdrachtgever bij het overstappen naar een andere clouddienst wordt gehinderd (Data Act).",
+        "letop": "geen",
         "svb": [
           "SVB-A-TS-01",
           "SVB-B-TS-09",
@@ -1966,6 +2114,9 @@
           "ict-soc",
           "inh-salaris"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat een clouddienst ongemerkt onderaannemers gebruikt die persoonsgegevens zien.",
+        "letop": "alleen-verwerker",
         "svb": [
           "SVB-A-DS-03",
           "SVB-B-OS-05"
@@ -2015,6 +2166,9 @@
           "ict-datacenter",
           "ict-integratie"
         ],
+        "vorm": "pve",
+        "verband": "Dekt het risico dat een essentiele ICT-dienst uitvalt waar de NIS2-plicht op rust.",
+        "letop": "alleen-nis2",
         "svb": [
           "SVB-A-TS-08",
           "SVB-A-TS-02"
@@ -2059,6 +2213,9 @@
           "rijk-belasting",
           "vei-camera"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat een hoog-risico-AI-systeem zonder menselijk toezicht besluiten beinvloedt.",
+        "letop": "geen",
         "svb": [
           "SVB-B-DS-07"
         ],
@@ -2100,6 +2257,9 @@
           "ict-saas",
           "ict-m365"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat gegevens van de opdrachtgever worden gebruikt om modellen van de leverancier te trainen.",
+        "letop": "alleen-verwerker",
         "svb": [
           "SVB-B-DS-07",
           "SVB-C-DS-06"
@@ -2144,6 +2304,9 @@
           "ict-zaak",
           "ict-integratie"
         ],
+        "vorm": "pve",
+        "verband": "Dekt het risico dat maatwerksoftware onbruikbaar wordt als de leverancier stopt.",
+        "letop": "kan-markt-beperken",
         "svb": [
           "SVB-B-TS-06",
           "SVB-C-TS-04"
@@ -2191,6 +2354,9 @@
           "ict-gis",
           "ict-bi"
         ],
+        "vorm": "pve",
+        "verband": "Dekt het risico dat gegevens vastzitten in een gesloten formaat.",
+        "letop": "geen",
         "svb": [
           "SVB-A-TS-06",
           "SVB-B-TS-07"
@@ -2236,6 +2402,9 @@
           "ict-contact",
           "ict-burgerzaken"
         ],
+        "vorm": "pve",
+        "verband": "Dekt het risico dat inwoners met een beperking de dienst niet kunnen gebruiken.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -2275,6 +2444,9 @@
           "ict-pentest",
           "ict-soc"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat een pentest buiten afspraken om schade of datalekken veroorzaakt.",
+        "letop": "geen",
         "svb": [
           "SVB-B-DS-06"
         ],
@@ -2322,6 +2494,9 @@
           "ws-scada",
           "rijk-rws-ot"
         ],
+        "vorm": "pve",
+        "verband": "Dekt het risico dat een aanval op de leverancier pas laat bij de opdrachtgever bekend wordt.",
+        "letop": "alleen-verwerker",
         "svb": [
           "SVB-A-OS-02",
           "SVB-A-OS-09",
@@ -2367,6 +2542,9 @@
           "vei-camera",
           "vei-anpr"
         ],
+        "vorm": "pve",
+        "verband": "Dekt het risico dat sensoren of wifi-tracking personen volgen zonder passende beveiliging.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -2406,6 +2584,9 @@
           "fys-woz",
           "ws-belasting"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat fouten in basisgegevens niet worden teruggemeld aan de bron.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -2447,6 +2628,9 @@
           "ict-iot",
           "ict-saas"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat een aanval via de leveranciersketen de opdrachtgever bereikt.",
+        "letop": "alleen-nis2",
         "svb": [
           "SVB-B-TS-04",
           "SVB-B-OS-05"
@@ -2493,6 +2677,9 @@
           "ict-m365",
           "rijk-kamerstukken"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat archiefstukken in strijd met de Archiefwet worden bewaard of vernietigd.",
+        "letop": "geen",
         "svb": [
           "SVB-A-DS-05"
         ],
@@ -2537,6 +2724,9 @@
           "inh-juridisch",
           "ict-ai"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat informatie niet kan worden gepubliceerd of verstrekt op grond van de Woo.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -2577,6 +2767,9 @@
           "prov-ov",
           "fac-drukwerk"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat openbare data niet voor hergebruik beschikbaar komt.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -2617,6 +2810,9 @@
           "fys-vergunningen",
           "fys-onderhoud-openbare-ruimte"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat klachten of bezwaren van inwoners niet bij de opdrachtgever aankomen.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -2659,6 +2855,9 @@
           "inh-salaris",
           "soc-kinderopvang"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat BSN buiten wettelijk toegestane doelen wordt gebruikt, wat identiteitsfraude mogelijk maakt.",
+        "letop": "geen",
         "svb": [
           "SVB-A-DS-04"
         ],
@@ -2699,6 +2898,9 @@
           "vei-persoonsgericht",
           "rijk-reisdocumenten"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat een inwoner met een verstrekkingsbeperking wordt gelokaliseerd, met gevaar voor leven.",
+        "letop": "geen",
         "svb": [
           "SVB-C-DS-05"
         ],
@@ -2737,6 +2939,9 @@
           "ict-burgerzaken",
           "rijk-reisdocumenten"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat biometrische gegevens uit reisdocumenten worden misbruikt voor identiteitsfraude.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -2776,6 +2981,9 @@
           "fys-parkeren",
           "vei-anpr"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat cameratoezicht buiten de wettelijke grondslag wordt ingezet.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -2812,6 +3020,9 @@
           "vei-boa",
           "fys-parkeren"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat een BOA buiten zijn bevoegdheid gegevens verwerkt.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -2850,6 +3061,9 @@
           "vei-crisis",
           "vei-boa"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat politiegegevens buiten de Wet politiegegevens worden gebruikt.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -2887,6 +3101,9 @@
           "fys-vergunningen",
           "vei-evenementen"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat Bibob-adviezen uitlekken naar de betrokken ondernemer.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -2927,6 +3144,9 @@
           "ws-scada",
           "ws-keringen"
         ],
+        "vorm": "pve",
+        "verband": "Dekt het risico dat een crisisdienst buiten kantooruren niet bereikbaar is.",
+        "letop": "geen",
         "svb": [
           "SVB-B-OS-22",
           "SVB-C-OS-18"
@@ -2969,6 +3189,10 @@
           "rijk-diplomatie",
           "rijk-kamerstukken"
         ],
+        "vorm": "geschiktheid",
+        "verband": "Dekt het risico dat gerubriceerde gegevens worden verwerkt door een partij zonder Rijksscreening.",
+        "letop": "kan-markt-beperken",
+        "motivering_knockout": "Alleen leveranciers met een screening op Rijksniveau mogen gerubriceerde gegevens verwerken; zonder die screening is de opdracht wettelijk niet uitvoerbaar (VIR-BI).",
         "svb": [
           "SVB-C-OS-11"
         ],
@@ -3006,6 +3230,9 @@
           "rijk-inlichtingen",
           "rijk-defensie"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat gegevens van inlichtingendiensten worden gedeeld buiten de Wiv.",
+        "letop": "kan-markt-beperken",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -3040,6 +3267,9 @@
         "alsTender": [
           "rijk-diplomatie"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat diplomatieke archieven in strijd met verdragen toegankelijk worden voor derden.",
+        "letop": "kan-markt-beperken",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -3077,6 +3307,9 @@
           "rijk-douane",
           "rijk-defensie"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat exportgecontroleerde technologie of gegevens naar een niet-toegestane bestemming gaan.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -3114,6 +3347,9 @@
           "inh-salaris",
           "ws-belasting"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat fiscale geheimhouding wordt geschonden.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -3152,6 +3388,9 @@
           "soc-fraude",
           "ict-integratie"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat Suwinet-gegevens door onbevoegden worden geraadpleegd.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -3188,6 +3427,9 @@
           "rijk-logius",
           "ict-iam"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat een DigiD-koppeling het betrouwbaarheidsniveau niet haalt, waardoor accounts kunnen worden overgenomen.",
+        "letop": "geen",
         "svb": [
           "SVB-C-OS-11"
         ],
@@ -3226,6 +3468,9 @@
           "rijk-pdirekt",
           "inh-salaris"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat personeelsgegevens van Rijksambtenaren onbevoegd worden gebruikt.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -3262,6 +3507,9 @@
           "rijk-statistiek",
           "inh-onderzoek"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat CBS-microdata herleidbaar wordt tot personen.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -3301,6 +3549,9 @@
           "fys-riolering",
           "fys-verlichting"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat bij bouwwerken de rolverdeling en aansprakelijkheid onduidelijk zijn.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -3343,6 +3594,9 @@
           "inh-detachering",
           "fys-onderhoud-openbare-ruimte"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat de opdrachtgever aansprakelijk is voor onbetaalde loonheffing van onderaannemers.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -3386,6 +3640,9 @@
           "fac-catering",
           "fac-inrichting"
         ],
+        "vorm": "gunning",
+        "verband": "Dekt het risico dat de opdracht niet bijdraagt aan de duurzaamheidsdoelen van de opdrachtgever.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -3427,6 +3684,9 @@
           "fys-onderhoud-openbare-ruimte",
           "fys-afval"
         ],
+        "vorm": "gunning",
+        "verband": "Dekt het risico dat de opdracht niet bijdraagt aan werk voor mensen met een afstand tot de arbeidsmarkt.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -3466,6 +3726,9 @@
           "fys-groen",
           "fys-afval"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat werknemers onder de CAO worden betaald.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -3505,6 +3768,9 @@
           "soc-wmo-vervoer",
           "prov-ov"
         ],
+        "vorm": "pve",
+        "verband": "Dekt het risico dat het wagenpark niet voldoet aan de zero-emissie-afspraken.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -3542,6 +3808,9 @@
           "vei-anpr",
           "fys-verkeer"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat kentekens en locaties van personen onbeveiligd of te lang worden bewaard.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -3581,6 +3850,10 @@
           "inh-ict",
           "soc-kinderopvang"
         ],
+        "vorm": "geschiktheid",
+        "verband": "Dekt het risico dat personeel zonder betrouwbaarheidsscreening bij panden of gegevens komt.",
+        "letop": "kan-markt-beperken",
+        "motivering_knockout": "Een VOG voor personeel met toegang is een gangbare, goedkope en wettelijk geregelde toets; zonder VOG ontbreekt zicht op de betrouwbaarheid van wie bij de gegevens kan.",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -3621,6 +3894,9 @@
           "inh-detachering",
           "inh-juridisch"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat een inhuurkracht als werknemer wordt gezien (schijnzelfstandigheid) met naheffing.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -3657,6 +3933,9 @@
           "inh-detachering",
           "inh-interim"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat uitzendkrachten via een niet-geregistreerd bureau worden ingehuurd.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -3695,6 +3974,9 @@
           "inh-ict",
           "inh-advies"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico van tarieven boven het rijksmaximum.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -3734,6 +4016,9 @@
           "inh-juridisch",
           "inh-onderzoek"
         ],
+        "vorm": "geschiktheid",
+        "verband": "Dekt het risico dat een adviseur belang heeft bij het resultaat, waardoor het advies niet onafhankelijk is.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -3772,6 +4057,9 @@
           "ict-saas",
           "ws-belasting"
         ],
+        "vorm": "geschiktheid",
+        "verband": "Dekt het risico dat de jaarrekening niet controleerbaar is door ontbrekende gegevens of toegang.",
+        "letop": "geen",
         "svb": [
           "SVB-A-OS-01"
         ],
@@ -3809,6 +4097,9 @@
         "alsTender": [
           "prov-ov"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat reizigers geen continuiteit van openbaar vervoer krijgen.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -3846,6 +4137,9 @@
           "rijk-subsidies",
           "prov-natuur"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat een subsidiebesluit niet aan de Awb voldoet.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -3886,6 +4180,9 @@
           "rijk-rws-ot",
           "ws-peilbeheer"
         ],
+        "vorm": "pve",
+        "verband": "Dekt het risico dat een aanval op besturingssystemen van gemalen, sluizen of zuivering fysieke schade veroorzaakt.",
+        "letop": "geen",
         "svb": [
           "SVB-B-OS-07",
           "SVB-B-TS-10"
@@ -3926,6 +4223,9 @@
           "rijk-rws-ot",
           "prov-wegen"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat gegevens over zwakke plekken in waterkeringen bij kwaadwillenden terechtkomen.",
+        "letop": "geen",
         "svb": [
           "SVB-B-DS-01"
         ],
@@ -3964,6 +4264,9 @@
           "ws-belasting",
           "fys-woz"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat belastinggegevens van inwoners onbevoegd worden gebruikt.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": true,
@@ -4001,6 +4304,9 @@
           "fys-gww",
           "prov-wegen"
         ],
+        "vorm": "contract",
+        "verband": "Dekt het risico dat dijkwerken zonder passende bouwvoorwaarden en kennis worden uitgevoerd.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -4035,6 +4341,9 @@
           "afweging": "De eis legt niets op wat de leverancier niet kan voldoen als hij onder Europees recht valt. Hij vraagt melding, een overgangsperiode en een vastgelegd beleid. Dat is proportioneel vanaf niveau 2, waar een stopgezette dienst een kritiek proces raakt. Onder niveau 2 volstaat het exitplan.",
           "conclusie": "Opnemen vanaf niveau 2. Het sanctierisico is concreet, maar het voorval met Microsoft is betwist en wordt niet als feit gebruikt."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat de dienst stopt doordat een buitenlandse overheid sancties of handelsbeperkingen oplegt aan de leverancier.",
+        "letop": "kan-markt-beperken",
         "svb": [
           "SVB-B-TS-02",
           "SVB-A-TS-04"
@@ -4073,6 +4382,9 @@
           "afweging": "De bestaande eis \"Verzoeken van buitenlandse autoriteiten\" vraagt alleen melding en aanvechten. Deze eis voegt vastlegging van de wetgeving, rapportage en sleutelbeheer toe. Sleutelbeheer is zwaar en past alleen bij de meest gevoelige gegevens. Daarom is lid 4 beperkt tot SEAL-3 en hoger.",
           "conclusie": "Opnemen vanaf niveau 2; lid 4 alleen vanaf SEAL-3. Controleer lid 1 bij elke herijking, omdat de juridische situatie snel verschuift."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat een buitenlandse bevel persoonsgegevens bij de leverancier opeist zonder dat de opdrachtgever het weet.",
+        "letop": "kan-markt-beperken",
         "svb": [
           "SVB-A-OS-05"
         ],
@@ -4110,6 +4422,9 @@
           "afweging": "Toestaan voorkomt uitsluiting van kleine Europese aanbieders. De eis aan de hoofdaannemer en de openheid over onderaannemers beperken het risico op een zwakke schakel. De eis past bij elk niveau waar de aanbesteding de markt kan beperken.",
           "conclusie": "Opnemen. De eis is een aanbestedingsvoorwaarde en hoort in het bestek, niet in de overeenkomst."
         },
+        "vorm": "gunning",
+        "verband": "Dekt het risico dat te weinig Europese aanbieders alleen kunnen inschrijven, en stimuleert samenwerking in een combinatie.",
+        "letop": "geen",
         "svb": [
           "SVB-B-OS-05"
         ],
@@ -4146,6 +4461,9 @@
           "afweging": "Splitsen maakt zware eisen alleen waar nodig mogelijk. Het kost meer regie en meer overdrachten tussen leveranciers. Daarom pas vanaf niveau 2, waar de eisen zwaar genoeg zijn om de moeite te rechtvaardigen.",
           "conclusie": "Opnemen vanaf niveau 2, in het bestek. Motiveer elke samenvoeging."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat een hoog niveau voor de hele opdracht wordt geeist terwijl het voor een klein deel nodig is.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -4179,6 +4497,9 @@
           "afweging": "Een consultatie kost tijd en is bij lichte eisen niet nodig. Vanaf SEAL-3 is de leveranciersmarkt klein genoeg om haar nodig te maken.",
           "conclusie": "Opnemen vanaf niveau 3, in het bestek."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat een niveau wordt geeist dat de markt niet kan leveren, waardoor de aanbesteding mislukt.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -4213,6 +4534,9 @@
           "afweging": "Een groeipad is eerlijker dan een eis die niemand haalt of die niemand toetst. Het risico is dat de leverancier de datum niet haalt; daarom staat er een gevolg bij.",
           "conclusie": "Opnemen vanaf niveau 2 als de markt het doelniveau nog niet kan leveren."
         },
+        "vorm": "gunning",
+        "verband": "Dekt het risico dat een hoog niveau nu niet haalbaar is, door een groeipad naar een hoger niveau mogelijk te maken.",
+        "letop": "geen",
         "svb": [
           "SVB-A-TS-05"
         ],
@@ -4249,6 +4573,9 @@
           "afweging": "Het gewicht is een bestuurlijke keuze die we niet vastleggen. Een te hoog gewicht kan de markt beperken. Daarom blijft het percentage open.",
           "conclusie": "Opnemen vanaf niveau 2 in het bestek. Het gewicht en de scoreregels vult de inkoper in en motiveert."
         },
+        "vorm": "gunning",
+        "verband": "Dekt het risico dat inschrijvers boven het minimumniveau niet worden beloond, waardoor de markt niet gestimuleerd wordt.",
+        "letop": "geen",
         "svb": [],
         "wettelijk": {
           "altijd": false,
@@ -4284,6 +4611,9 @@
           "afweging": "Dit gaat verder dan de bestaande eis \"Overdracht van gegevens\", omdat het ook koppelingen en open interfaces omvat. Lid 4 kost de leverancier moeite en is daarom beperkt tot vanaf niveau 2 en moet in verhouding staan tot de omvang van de opdracht.",
           "conclusie": "Opnemen vanaf niveau 2. Lid 3 alleen bij de drie genoemde categorieën."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat gegevens bij de uitstap niet in een bruikbaar formaat worden overgedragen.",
+        "letop": "geen",
         "svb": [
           "SVB-B-TS-09"
         ],
@@ -4319,6 +4649,9 @@
           "afweging": "De eis is licht: opslag in de EU en geen enkele grondslag. Hij kost een leverancier die al in de EU verwerkt niets. Vanaf niveau 2 past hij bij persoonsgegevens met een hogere gevoeligheid.",
           "conclusie": "Opnemen vanaf niveau 2."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat doorgifte naar de VS blijft steunen op een besluit dat kan worden ingetrokken.",
+        "letop": "kan-markt-beperken",
         "svb": [
           "SVB-A-DS-03"
         ],
@@ -4354,6 +4687,9 @@
           "afweging": "De eis is zwaar voor aanbieders die geen overzicht hebben. Ze past daarom vanaf niveau 3, waar het bestaande overzicht al geldt.",
           "conclusie": "Opnemen vanaf niveau 3."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat een lager gelegen onderdeel (hosting, software) onder niet-Europees recht valt, terwijl de bovenste laag Europees lijkt.",
+        "letop": "kan-markt-beperken",
         "svb": [
           "SVB-C-OS-03"
         ],
@@ -4390,6 +4726,10 @@
           "afweging": "De eis kost weinig en voorkomt dat een verouderde claim de gunning bepaalt. De herijking is een taak van de opdrachtgever zelf.",
           "conclusie": "Opnemen vanaf niveau 2."
         },
+        "vorm": "geschiktheid",
+        "verband": "Dekt het risico dat een inschrijver een niveau claimt met een verouderd of ontbrekend certificaat.",
+        "letop": "kan-markt-beperken",
+        "motivering_knockout": "Zonder actueel bewijs van de gestelde niveaus is niet te toetsen of de overige eisen worden gehaald; het bewijs is een geldig document, geen extra bijzondere eis.",
         "svb": [
           "SVB-A-OS-01"
         ],
@@ -4424,6 +4764,9 @@
           "afweging": "Uitsluiting is de zwaarste maatregel en moet in verhouding staan tot de opdracht. Ze past alleen bij SEAL-3 en hoger en bij vitale diensten. Bij andere diensten is weging via het gunningscriterium de lichtere keuze.",
           "conclusie": "Opnemen vanaf niveau 3 en alleen bij een vitale dienst. Motiveer de proportionaliteit in het dossier."
         },
+        "vorm": "pve",
+        "verband": "Dekt het risico dat een niet-Europese aanbieder met een Europese tussenlaag toch onder vreemd recht blijft vallen.",
+        "letop": "kan-markt-beperken",
         "svb": [
           "SVB-C-OS-10"
         ],
@@ -4461,6 +4804,9 @@
           "afweging": "Deze lijst begrenst de dure eisen tot de gegevens die ze nodig hebben. Dat is de praktische uitwerking van proportionaliteit.",
           "conclusie": "De bijlage is nodig op elk niveau."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat onduidelijk is voor welke gegevens en op welk niveau het contract geldt.",
+        "letop": "geen",
         "svb": [
           "SVB-A-DS-04",
           "SVB-A-DS-03"
@@ -4499,6 +4845,9 @@
           "afweging": "De wet verplicht deze inhoud. De modeltekst is bewust niet overgenomen. De opdrachtgever gebruikt het eigen model. De opsomming is mijn samenvatting van artikel 28 lid 3.",
           "conclusie": "De bijlage is verplicht en proportioneel vanaf niveau 1."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat verwerkingen en doelen niet vastliggen, wat de verwerkersovereenkomst onbruikbaar maakt.",
+        "letop": "alleen-verwerker",
         "svb": [
           "SVB-A-DS-03"
         ],
@@ -4536,6 +4885,9 @@
           "afweging": "De vergelijking met Hilversum is alleen ter oriëntatie. De opdrachtgever kiest per dienst. Hogere waarden zijn duurder.",
           "conclusie": "De bijlage is proportioneel op elk niveau."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat dienstniveaus niet meetbaar zijn, waardoor ze niet af te dwingen zijn.",
+        "letop": "geen",
         "svb": [
           "SVB-A-TS-08"
         ],
@@ -4570,6 +4922,9 @@
           "afweging": "Zonder lijst van subverwerkers en landen is het niveau niet te beoordelen. Het opstellen is weinig werk voor een leverancier die zijn keten kent. Op niveau 0 is de lijst niet nodig.",
           "conclusie": "De bijlage is proportioneel vanaf niveau 1."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat de lijst van onderaannemers niet bekend is of niet wordt bijgehouden.",
+        "letop": "alleen-verwerker",
         "svb": [
           "SVB-A-DS-03",
           "SVB-B-OS-05",
@@ -4605,6 +4960,9 @@
           "afweging": "Een verklaring is het lichtste middel om dit vast te leggen. Een onjuiste verklaring is een tekortkoming, waardoor de leverancier zich eraan houdt. Op niveau 1 is zo een verklaring te veel.",
           "conclusie": "De bijlage is proportioneel vanaf niveau 2."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat bewijsstukken van het niveau niet als vaste bijlage bij het contract zijn gevoegd.",
+        "letop": "geen",
         "svb": [
           "SVB-A-OS-05",
           "SVB-A-OS-06",
@@ -4642,6 +5000,9 @@
           "afweging": "De inhoud staat los van het niveau, maar de test is zwaarder op niveau 3 en 4. Op niveau 0 volstaat de overdracht van gegevens.",
           "conclusie": "De bijlage is proportioneel vanaf niveau 1."
         },
+        "vorm": "contract",
+        "verband": "Dekt het risico dat het beveiligingsniveau, de maatregelen en meldprocedure niet vastliggen.",
+        "letop": "geen",
         "svb": [
           "SVB-A-TS-04",
           "SVB-A-TS-07",

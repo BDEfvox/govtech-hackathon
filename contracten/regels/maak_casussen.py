@@ -36,8 +36,8 @@ def schrijf(naam, c):
          '- Wettelijk-altijd gekozen: %d (nooit afgevallen op scope, datasoort of voorwaarde).' % sum(1 for g in gekozen if g['wettelijk_altijd']),
          '- Open vragen (wettelijke voorwaarde nog niet beantwoord): %d.' % sum(1 for g in gekozen if g['open_vraag']),
          '', '## Gekozen eisen', '',
-         tabel([(g['id'], g['titel'], 'ja' if g['wettelijk_altijd'] else ('vraag: ' + g['open_vraag'] if g['open_vraag'] else 'nee'), g['reden']) for g in gekozen],
-               ['Id', 'Eis', 'Wettelijk altijd', 'Reden']),
+         tabel([(g['id'], g['titel'], g['vorm'], g['verband'], g['letop'] + (' (' + g['opmerking'] + ')' if g['opmerking'] else ''), 'ja' if g['wettelijk_altijd'] else ('vraag: ' + g['open_vraag'] if g['open_vraag'] else 'nee'), g['reden']) for g in gekozen],
+               ['Id', 'Eis', 'Vorm', 'Verband (risico)', 'Let op', 'Wettelijk altijd', 'Reden']),
          '', '## Afvallers met reden', '',
          'Eisen die bij een andere tendersoort horen (%d) zijn niet per stuk getoond; reden voor allen: de eis hoort bij een tendersoort die hier niet van toepassing is (reden per eis in `eisen.yaml`, veld `afvalreden_tender`).' % n.get('andere-tendersoort', 0), '']
     for groep, kop in (('scope', 'Vervalt door de scope'), ('omvang', 'Vervalt door de omvang van de inkoop'), ('datasoort', 'Vervalt door de datasoort'), ('voorwaarde', 'Vervalt door een wettelijke voorwaarde'),
