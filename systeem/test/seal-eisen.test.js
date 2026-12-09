@@ -322,3 +322,26 @@ test('per doel de weging uit het CSF en de onvolledige cellen met label', () => 
   }
   assert.ok(r.doelen.find((d) => d.sov === 'SOV-2').csfCelOnvolledig.length);
 });
+
+test('vage termen uit de SEAL-bronnen worden gemeld; logs krijgen bewaartermijn en maximale vertraging als open plek', () => {
+  const vaag = (n, id) => maakSealEisen(profiel(n)).eisen.find((x) => x.criterium.id === id).waarschuwingen.filter((w) => w.startsWith('Vage term')).map((w) => w.match(/“(.+?)”/)[1]);
+  assert.deepEqual(vaag(2, 'dictu-5.3.4'), ['grotendeels', 'hoogover', 'op termijn']);
+  assert.ok(vaag(2, 'dictu-5.3.1').includes('veelvuldig'));
+  assert.ok(vaag(3, 'csf-logs').includes('real time'));
+  const logs = (n) => maakSealEisen(profiel(n)).eisen.find((x) => x.criterium.id === 'csf-logs').openPlekken.map((o) => o.label);
+  assert.equal(logs(2).length, 1);
+  assert.match(logs(2)[0], /bewaartermijn/);
+  assert.equal(logs(3).length, 2);
+  assert.match(logs(3)[1], /maximale vertraging/);
+});
+
+test('afgekapte citaten zijn aangevuld met de rest van de zin', () => {
+  const c = (id, k) => SEAL_CRITERIA.find((x) => x.id === id).niveaus[k].citaten;
+  assert.match(c('dictu-5.4.3', 2).join(' '), /continuïteit van de dienstverlening te waarborgen/);
+  assert.match(c('dictu-5.4.3', 3)[1], /^software te beperken/);
+  assert.match(c('dictu-5.4.3', 5)[0], /^De clouddienstverlener moet/);
+  assert.match(c('dictu-5.4.1', 5)[0], /control plane zijn gegarandeerd volledig in de EU/);
+  assert.match(c('dictu-5.3.4', 5)[0], /^De dienst is volledig overdraagbaar/);
+  assert.match(c('dictu-5.4.2', 4)[1], /Voor hoge uitzondering/);
+  assert.deepEqual(c('dictu-5.1.3', 5), []);
+});

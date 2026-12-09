@@ -12,13 +12,16 @@
 //
 // Portable core: geen node:-imports, geen fs, geen process.env.
 import { SEAL_CRITERIA, CSF_DOELEN, CSF_SEAL, CSF_CELLEN, CSF_CELLEN_ONVOLLEDIG, CSF_OVERIG, CSF_WEGING, KORTE_CITATEN, REGELS_VERSIE } from './seal-criteria.js';
-import { vindVageTermen, sovDoelen } from './meetregels.js';
+import { vindVageTermen, sovDoelen, VAGE_TERMEN } from './meetregels.js';
 
 export const versie = 'seal-eisen-2026-12-10.2';
 export const REGEL_LABEL = 'regel van ons, geen bron';
 export const SOV_DOELEN = ['SOV-1', 'SOV-2', 'SOV-3', 'SOV-4', 'SOV-5', 'SOV-6', 'SOV-7', 'SOV-8'];
 export const DICTU = 'dictu-toetsingsinstrument-2026';
 export const ONVOLLEDIG_LABEL = 'tekst uit de opmaak, niet automatisch gecontroleerd';
+
+/** Vage termen die in de SEAL-bronnen voorkomen, bovenop de algemene lijst (VAGE_TERMEN). Alleen een melding. */
+export const SEAL_VAGE_TERMEN = ['grotendeels', 'hoogover', 'op termijn', 'veelvuldig', 'majority', 'real time', 'realtime', 'periodiek', 'regelmatig'];
 
 /** Bewijs van zwak naar sterk (brief §8.5). */
 export const BEWIJS_STERKTE = {
@@ -287,7 +290,11 @@ export function maakSealEisen(profiel, { selectie = null } = {}) {
       const ankerStatus = ankerHier ? 'ankerDitNiveau' : gestapeld ? 'ankerGestapeld' : 'ankerLagerNiveau';
       const zekerheid = { waarde: ZEKERHEID_SEAL[ankerStatus], regel: ZEKERHEID_UITLEG[ankerStatus] };
       const bewijs = bewijsVoor(c, k);
-      for (const t of vindVageTermen(citaatTekst(niveauVan(c, k)))) waarschuwingen.push(`Vage term in de bron: “${t.term}”. De ambtenaar maakt die meetbaar of aanvaardt hem met een reden.`);
+      // Vage termen in het citaat, de zinnen van de toets en de eistekst; elke term één keer.
+      const vaagIn = [citaatTekst(niveauVan(c, k)), ...toetsCitaten(c, niveauVan(c, k)).map((x) => x.citaat), eisTekst(c, vorm, k)].join(' \n ');
+      for (const term of new Set(vindVageTermen(vaagIn, [...VAGE_TERMEN, ...SEAL_VAGE_TERMEN]).map((t) => t.term.toLowerCase()))) {
+        waarschuwingen.push(`Vage term: “${term}”. De ambtenaar maakt die meetbaar (zie de open plekken) of aanvaardt hem met een reden.`);
+      }
       if (c.letOp) waarschuwingen.push(c.letOp);
       const keuzeTabel = stap == null ? c.keuze?.[ankerSeal] : null;
       const keuze = [keuzeTabel ?? standaardKeuze(c, { ankerSeal, ankers, ankerHier, hoogsteAnker, k, ruwDoel, stap, vorm }), c.lezing ? `Lezing: ${c.lezing}` : null].filter(Boolean).join(' ');

@@ -110,7 +110,8 @@ export const CSF_CELLEN = {
   'SOV-6': {
     // "onpremises" zo in de tekstversie (in de PDF afgebroken als "on-premises").
     2: ['The services are partially interoperable. HPC is hosted onpremises.'],
-    3: ['European and public standards for core services.', 'Auditability of the architecture.'],
+    // "Opensource" zo in de tekstversie (in de PDF afgebroken als "Open-source").
+    3: ['European and public standards for core services.', 'Opensource majority and predominance of European contributors.', 'Auditability of the architecture.'],
     4: ['Full compliance: EU Open AI, public standard, open source.'],
   },
   'SOV-7': {
@@ -135,7 +136,6 @@ export const CSF_CELLEN_ONVOLLEDIG = [
   { sov: 'SOV-4', seal: 4, tekst: 'Complete European autonomy, including security clearances and the integration of key skills of subcontractors.', reden: 'kolommen lopen door elkaar in de tekstversie' },
   { sov: 'SOV-5', seal: 2, tekst: 'Deployments are carried out locally, according to procedures that can be external. Critical suppliers and subcontractors can be audited.', reden: 'kolommen lopen door elkaar in de tekstversie' },
   { sov: 'SOV-5', seal: 3, tekst: 'They are deployed and orchestrated locally. No subcontractors involved in critical services.', reden: 'kolommen lopen door elkaar in de tekstversie' },
-  { sov: 'SOV-6', seal: 3, tekst: 'Open-source majority and predominance of European contributors.', reden: 'afgebroken over regels in de tekstversie' },
   { sov: 'SOV-7', seal: 3, tekst: 'ELA 3.', reden: 'korter dan 25 tekens; zo staat het in de bron (bedoeld is vermoedelijk EAL 3)' },
 ];
 
@@ -178,7 +178,7 @@ const CEL = {
   sov6_2: 'The services are partially interoperable.',
   sov6_3a: 'European and public standards for core services.',
   sov6_3b: 'Auditability of the architecture.',
-  sov6_3c: 'source majority and predominance of European',
+  sov6_3c: 'Opensource majority and predominance of European contributors.',
   sov6_4: 'Full compliance: EU Open AI, public standard, open source.',
   sov7_2: 'EAL2 level security. Local operations, transparent and immediate feedback of information, audits allowed.',
   sov7_4: 'EAL 4-5, ENISA integration, immutable logs',
@@ -186,6 +186,10 @@ const CEL = {
   sov8_4: 'EU-certified lifecycle, EU-audited reporting.',
 };
 const gids = (citaat, extra = {}) => ({ bronId: GIDS, citaat, ...extra });
+// Cellen die in de tekstversie in stukken staan (kolommen door elkaar): elk stuk letterlijk, als fragment.
+const SOV2_3 = [gids(CEL.sov2_3, { fragment: true }), gids('EU legislation.', { fragment: true, kort: true })];
+const SOV4_4 = [gids(CEL.sov4_4, { fragment: true }), gids('clearances and the integration of key skills of', { fragment: true }), gids('subcontractors.', { fragment: true, kort: true })];
+const SOV5_2B = [gids(CEL.sov5_2b, { fragment: true }), gids('audited.', { fragment: true, kort: true })];
 
 /**
  * Eistekst naar vorm. Een minimumeis sluit uit; een gunningscriterium leest nooit als verplichting, maar zegt waarvoor
@@ -258,7 +262,7 @@ export const SEAL_CRITERIA = [
       2: { naam: 'Beperkte omkeerbaarheid', citaten: ['Documentatie is beperkt aanwezig, maar overdracht aan een derde partij is complex en niet volledig mogelijk.'] },
       3: { naam: 'Contractuele omkeerbaarheid', citaten: ['De dienst is grotendeels overdraagbaar; documentatie en ontwerp zijn hoogover beschikbaar, om een derde partij in staat te stellen de dienst op termijn zelfstandig te exploiteren.'] },
       4: { naam: 'Actieve omkeerbaarheid', citaten: ['De dienst is volledig overdraagbaar; documentatie en ontwerp zijn voldoende gedetailleerd om een derde partij in staat te stellen de dienst zelfstandig te exploiteren.'] },
-      5: { naam: 'Volledige operationele omkeerbaarheid', citaten: ['documentatie en ontwerp zijn voldoende gedetailleerd en getest om een derde partij in staat te stellen de dienst zelfstandig te exploiteren.'] },
+      5: { naam: 'Volledige operationele omkeerbaarheid', citaten: ['De dienst is volledig overdraagbaar; documentatie en ontwerp zijn voldoende gedetailleerd en getest om een derde partij in staat te stellen de dienst zelfstandig te exploiteren.'] },
     },
     minimum: { 1: null, 2: 3, 3: 4, 4: 5 },
     anker: { 2: [gids(CEL.sov1_2b)], 3: [gids(CEL.sov1_3b)] },
@@ -346,7 +350,7 @@ export const SEAL_CRITERIA = [
     },
     beschrijving: [BESCHRIJVING_513],
     minimum: { 1: null, 2: null, 3: 5, 4: 5 },
-    anker: { 3: [gids(CEL.sov2_3, { fragment: true })], 4: [gids(CEL.sov2_4)] },
+    anker: { 3: SOV2_3, 4: [gids(CEL.sov2_4)] },
     keuze: { 3: 'SEAL-3 vraagt "Complete insulation guaranteeing the inapplicability of non-EU legislation". Het criterium kent alleen niveau 1 en 5: niveau 5.' },
     nietGevraagdReden: { 2: 'Criterium 5.1.3 kent alleen niveau 1 (niet-EU-rechtsmacht) en 5 (EU-rechtsmacht). SEAL-2 vraagt alleen "Limited exposure to export control-type measures", geen volledige afscherming. Op SEAL-2 dekken 5.2.3 en de eis over EU-recht dit.' },
     letOp: 'In de praktijk hangt dit af van de concernstructuur. Motiveer de proportionaliteit (Aanbestedingswet 1.10) en sta gelijkwaardige juridische en technische afscherming toe: het criterium vraagt bescherming, geen nationaliteit.',
@@ -372,12 +376,13 @@ export const SEAL_CRITERIA = [
       5: { naam: 'Volledige juridische bescherming', citaten: ['Clouddienstverlener verplicht verzoeken te melden, voldoet niet aan verzoek en verwijst de zaak naar internationale juridische mechanismen zoals het MLAT (overeenkomst wederzijdse juridische bijstand).'] },
     },
     minimum: { 1: null, 2: 3, 3: 4, 4: 5 },
-    anker: { 2: [gids(CEL.sov2_2)], 3: [gids(CEL.sov2_3, { fragment: true })] },
+    anker: { 2: [gids(CEL.sov2_2)], 3: SOV2_3 },
     keuze: {
-      2: 'SEAL-2 vraagt "Limited exposure" aan buitenlandse maatregelen. Regel n+1: niveau 3 (verzoeken verplicht melden).',
+      2: 'SEAL-2 noemt "Isolation by creating separate entities. Limited exposure to export control-type measures." Het tweede deel gaat over exportcontrole; het eerste (afscherming via aparte entiteiten) past bij juridische toegang tot gegevens. Regel n+1: niveau 3 (verzoeken verplicht melden).',
       3: 'SEAL-3 vraagt volledige afscherming van niet-EU-wetgeving: niveau 4 (melden en niet voldoen, doorverwijzen naar de klant).',
     },
-    bewijs: { tekst: 'De contractuele verplichting in de conceptovereenkomst plus een beschreven procedure voor verzoeken van buitenlandse autoriteiten', sterkte: 2 },
+    lezing: 'Een meldplicht (niveau 3 en hoger) is een contractuele belofte; onder een zwijgplicht (gag order) kan de leverancier soms niet melden. Daarom vragen we bij de inschrijving ook het laatste transparantierapport, als de inschrijver dat publiceert.',
+    bewijs: { tekst: 'De contractuele verplichting in de conceptovereenkomst plus een beschreven procedure voor verzoeken van buitenlandse autoriteiten, en het laatste transparantierapport over zulke verzoeken als de inschrijver dat publiceert', sterkte: 2 },
     moment: 'inschrijving',
     vervolg: 'Jaarlijks tijdens de uitvoering: transparantierapport met het aantal verzoeken en wat ermee gebeurde.',
     clausules: ['verzoeken', 'buitenlandse-bevelen'],
@@ -404,6 +409,7 @@ export const SEAL_CRITERIA = [
       3: 'SEAL-3 vraagt "Logs recorded in real time in the EU": niveau 4 (ook metadata en logs in de EU).',
       4: 'De regel geeft niveau 5, maar dat vraagt opslag "landelijk": het minimum blijft niveau 4, niveau 5 telt in de gunning.',
     },
+    lezing: 'De leidende vraag noemt "het Europese grondgebied (EU, EER, EFTA)", de niveaus zeggen "binnen de EU". Wij volgen de niveautekst (EU). Octavians locatie-2 vindt de EER genoeg tot en met SEAL-3; dat verschil ligt bij Octavian en de jurist (§9).',
     bewijs: { tekst: 'Een opgave van alle opslag- en verwerkingslocaties, ook van back-ups, metadata en logs, per datacenter en land (bijlage D)', sterkte: 3 },
     moment: 'inschrijving',
     vervolg: 'Jaarlijks tijdens de uitvoering: een auditrapport (bijvoorbeeld ISAE 3402 of gelijkwaardig) dat de locaties bevestigt.',
@@ -425,7 +431,7 @@ export const SEAL_CRITERIA = [
     minimum: { 1: null, 2: 3, 3: 4, 4: 5 },
     anker: { 2: [gids(CEL.sov3_2)] },
     keuze: {
-      2: 'SEAL-2 noemt "encryption control" bij "full control of the data". Regel n+1: niveau 3 (klant levert of beheert de sleutels). Niveau 4 is ook verdedigbaar; de ambtenaar kan met een reden ophogen.',
+      2: 'SEAL-2 noemt "encryption control" bij "full control of the data". Regel n+1: niveau 3 (klant levert of beheert de sleutels). Spanning: "full control" past slecht bij niveau 3, waar de clouddienstverlener nog rechten kan aanpassen of toegang kan verkrijgen; niveau 4 (externe HSM) past beter, maar is voor SaaS vaak niet haalbaar. De ambtenaar kan met een reden ophogen.',
     },
     bewijs: { tekst: 'Een beschrijving van versleuteling en sleutelbeheer: wie sleutels maakt, bewaart en kan gebruiken, met een architectuurschema', sterkte: 3 },
     bewijsPerNiveau: {
@@ -464,6 +470,10 @@ export const SEAL_CRITERIA = [
       4: { tekst: `Een auditrapport van ${AUDITOR} dat de onveranderlijkheid van de logs bevestigt, plus een demonstratie van de logtoegang`, sterkte: 5 },
       5: { tekst: 'Een auditrapport over de logs, met de plaats van waaruit het auditteam werkte, plus een demonstratie van de logtoegang', sterkte: 5 },
     },
+    openPlekken: Object.fromEntries([2, 3, 4, 5].map((k) => [k, [
+      { label: 'bewaartermijn van de logbestanden', soort: 'meetwaarde', grootheid: null, toelichting: 'Het CSF noemt geen bewaartermijn. De meetregels hebben er nog geen grootheid voor; de inkoper vult de termijn in.' },
+      ...(k >= 3 ? [{ label: 'maximale vertraging tussen gebeurtenis en vastlegging ("real time")', soort: 'meetwaarde', grootheid: null, toelichting: 'Het CSF zegt "in real time" zonder getal. De inkoper vult de maximale vertraging in (bijvoorbeeld in seconden).' }] : []),
+    ]])),
     moment: 'verificatie vóór definitieve gunning',
     vervolg: 'Jaarlijks tijdens de uitvoering: steekproef op de logbestanden.',
     clausules: ['locatie-4', 'audit-4'],
@@ -509,7 +519,7 @@ export const SEAL_CRITERIA = [
     factoren: ['Assurance that operational support is delivered from within the EU and subject exclusively to EU legal frameworks'],
     leidendeVraag: 'Bevindt de volledige technische infrastructuur (datacenters, netwerk) en operatie ervan (control plane) zich fysiek binnen de EU/EER/EFTA?',
     niveaus: {
-      1: { naam: 'Volledige non-EU operatie', citaten: ['De fysieke infrastructuur (datacenters, netwerk) en control plane bevinden zich volledig buiten de EU'] },
+      1: { naam: 'Volledige non-EU operatie', citaten: ['De fysieke infrastructuur (datacenters, netwerk) en control plane bevinden zich volledig buiten de EU en worden volledig beheerd door nietEuropese partijen.'] },
       2: { naam: 'EU-infra en non-EU control plane', citaten: ['De fysieke infrastructuur (datacenters, netwerk) zijn in de EU, maar de control plane wordt extern beheerd en bevindt zich buiten de EU.'] },
       3: { naam: 'EU-infra en control plane', citaten: ['De fysieke infrastructuur (datacenters, netwerk) en control plane zijn in de EU, maar de control plane wordt (deels) extern beheerd.'] },
       4: { naam: 'Volledige EU-operatie', citaten: ['De fysieke infrastructuur (datacenters, netwerk) en de control plane zijn gegarandeerd volledig in de EU.'] },
@@ -517,7 +527,7 @@ export const SEAL_CRITERIA = [
     },
     herkomst: [5],
     minimum: { 1: null, 2: 3, 3: 4, 4: 5 },
-    anker: { 2: [gids(CEL.sov4_2)], 3: [gids(CEL.sov4_3b)], 4: [gids(CEL.sov4_4, { fragment: true })] },
+    anker: { 2: [gids(CEL.sov4_2)], 3: [gids(CEL.sov4_3b)], 4: [...SOV4_4] },
     keuze: {
       2: 'SEAL-2: "Operations carried out and documented locally". Regel n+1: niveau 3 (infrastructuur en control plane in de EU; beheer mag deels extern).',
       3: 'SEAL-3: "Processes are designed and documented locally": niveau 4 (gegarandeerd volledig in de EU).',
@@ -537,9 +547,9 @@ export const SEAL_CRITERIA = [
     niveaus: {
       1: { naam: 'Geen controle personeel', citaten: ['Beheerwerkzaamheden met privileged access worden volledig uitgevoerd door non-EU personeel, buiten Europa uitgevoerd, en zijn in dienst van een non-EU organisatie.'] },
       2: { naam: 'Beperkte controle personeel', citaten: ['Beheerwerkzaamheden met privileged access worden deels uitgevoerd door non-EU personeel, buiten Europa uitgevoerd, maar zijn in dienst van een EU entiteit.'] },
-      3: { naam: 'Controle personeel soevereine diensten', citaten: ['Voor soevereine diensten is 100% van het personeel met privileged acces tot service-infrastructuur en klantdata, ingezetenen en burger van de EU en fysiek werkzaam in Europa onder Europees entiteit.'] },
-      4: { naam: 'Volledige personele soevereiniteit beheer', citaten: ['100% van het personeel met privileged acces tot service-infrastructuur en klantdata zijn ingezetenen en burger van de EU en fysiek werkzaam in Europa, onder Europees entiteit.'] },
-      5: { naam: 'Volledige personele soevereiniteit beheer gegarandeerd', citaten: ['Wordt periodiek geaudit door erkende EU-partner, daarmee gegarandeerd.'] },
+      3: { naam: 'Controle personeel soevereine diensten', citaten: ['Voor soevereine diensten is 100% van het personeel met privileged acces tot service-infrastructuur en klantdata, ingezetenen en burger van de EU en fysiek werkzaam in Europa onder Europees entiteit.', 'Voor hoge uitzondering zoals kritieke specialistische ondersteuning kan een non-EU persoon worden ingeschakeld.'] },
+      4: { naam: 'Volledige personele soevereiniteit beheer', citaten: ['100% van het personeel met privileged acces tot service-infrastructuur en klantdata zijn ingezetenen en burger van de EU en fysiek werkzaam in Europa, onder Europees entiteit.', 'Voor hoge uitzondering zoals kritieke specialistische ondersteuning kan een non-EU persoon worden ingeschakeld.'] },
+      5: { naam: 'Volledige personele soevereiniteit beheer gegarandeerd', citaten: ['100% van het personeel met privileged acces tot service-infrastructuur en klantdata zijn ingezetenen van de EU en fysiek werkzaam in Europa, onder Europees entiteit. Wordt periodiek geaudit door erkende EU-partner, daarmee gegarandeerd.'] },
     },
     nooitKnockOut: 'dit criterium vraagt burgerschap en ingezetenschap van personeel.',
     herkomst: [5],
@@ -547,7 +557,7 @@ export const SEAL_CRITERIA = [
     lezing: 'DICTU definieert "ingezetene" als iemand die in Nederland woont en in de BRP staat, maar de niveautekst zegt "ingezetenen en burger van de EU". Die twee spreken elkaar tegen. Wij lezen het als EU-ingezetene; anders worden niveau 3 tot en met 5 een Nederland-niveau. Vraag voor de jurist (ONTWERP-SEAL-EISEN.md §9).',
     letOp: 'Tegenspraak in de bron: DICTU definieert "ingezetene" als ingeschreven in de Nederlandse BRP, de niveaus zeggen "ingezetenen van de EU". Wij lezen EU-ingezetene; de jurist beslist.',
     minimum: { 1: null, 2: 2, 3: 3, 4: 5 },
-    anker: { 2: [gids(CEL.sov4_2)], 3: [gids(CEL.sov4_3a)], 4: [gids(CEL.sov4_4, { fragment: true })] },
+    anker: { 2: [gids(CEL.sov4_2)], 3: [gids(CEL.sov4_3a)], 4: [...SOV4_4] },
     keuze: {
       2: 'SEAL-2 zegt "Expertise from outside the EU may be necessary": niveau 2 (deels niet-EU-personeel), lager dan de regel n+1.',
       3: 'SEAL-3 vraagt "Availability of expertise in Europe": niveau 3, lager dan de regel n+1.',
@@ -558,7 +568,7 @@ export const SEAL_CRITERIA = [
     moment: 'inschrijving',
     vervolg: 'Jaarlijks tijdens de uitvoering: steekproef op de toegangsregistratie.',
     clausules: ['personeel', 'ws-ot-beveiliging', 'rijk-wiv'],
-    spanning: 'Octavians clausule personeel (SEAL-3 en 4) vraagt beheer uitsluitend vanuit de EU door een EU-onderneming. Dat gaat over plaats, niet over nationaliteit, en kan als contractbepaling blijven.',
+    spanning: 'Octavians clausule personeel (SEAL-3 en 4) vraagt beheer "uitsluitend vanuit de Europese Unie, door personeel dat in dienst is van een in de Europese Unie gevestigde onderneming". Het eerste deel gaat over de plaats van het werk; het tweede is een eis aan de vestiging van de werkgever en botst als knock-out met de regel dat vestiging nooit knock-out is. Bespreken met Octavian: de plaats kan blijven, de vestiging van de werkgever hooguit als gunningscriterium.',
   },
   {
     id: 'dictu-5.5.2', bronId: DICTU, nummer: '5.5.2', sov: 'SOV-4', titel: 'Capaciteit en vaardigheden',
@@ -566,7 +576,8 @@ export const SEAL_CRITERIA = [
     factoren: ['Existence of an EU-based talent pool with the expertise to operate and sustain the service.'],
     leidendeVraag: 'Beschikt de clouddienstverlener over voldoende capaciteit en de juiste vaardigheden om autonoom een soevereine cloudomgeving te bouwen, te beheren en door te ontwikkelen?',
     niveaus: {
-      1: { naam: 'Volledig afhankelijk non-EU', citaten: ['of is compleet afhankelijk van externe non-EU capaciteit voor het bouwen, beheren en door ontwikkelen van een (soevereine) cloudomgeving.'] },
+      // In de tekstversie staat "nonEU" aan het eind van een regel: twee letterlijke stukken.
+      1: { naam: 'Volledig afhankelijk non-EU', citaten: ['De clouddienstverlener beschikt enkel over interne nonEU capaciteit', 'of is compleet afhankelijk van externe non-EU capaciteit voor het bouwen, beheren en door ontwikkelen van een (soevereine) cloudomgeving.'] },
       2: { naam: 'Beperkt EU-capaciteit, sterk afhankelijk non-EU', citaten: ['De clouddienstverlener beschikt beperkt over interne EU-capaciteit voor kritieke beheer. Structurele (externe) non-EU ondersteuning is nodig voor bouw en doorontwikkeling.'] },
       3: { naam: 'Basis EU-capaciteit, deels afhankelijk non-EU', citaten: ['De clouddienstverlener beschikt over voldoende interne EU-capaciteit voor bouw en beheer. Structurele (externe) non-EU ondersteuning is nodig voor doorontwikkeling.'] },
       4: { naam: 'Volwaardig EU cloudteam', citaten: ['De clouddienstverlener beschikt over voldoende interne EU-capaciteit voor bouw, beheer en doorontwikkeling.'] },
@@ -574,7 +585,7 @@ export const SEAL_CRITERIA = [
     },
     nationaal: [5],
     minimum: { 1: null, 2: 2, 3: 3, 4: 4 },
-    anker: { 2: [gids(CEL.sov4_2)], 3: [gids(CEL.sov4_3a)], 4: [gids(CEL.sov4_4, { fragment: true })] },
+    anker: { 2: [gids(CEL.sov4_2)], 3: [gids(CEL.sov4_3a)], 4: [...SOV4_4] },
     keuze: {
       2: 'SEAL-2 zegt "Expertise from outside the EU may be necessary": niveau 2, lager dan de regel n+1.',
       3: 'SEAL-3 vraagt "Availability of expertise in Europe": niveau 3 (bouw en beheer in de EU; voor doorontwikkeling mag niet-EU-hulp).',
@@ -595,11 +606,11 @@ export const SEAL_CRITERIA = [
     leidendeVraag: 'Heeft de aanbieder een aantoonbare strategie om afhankelijkheid van nietEuropese hardware en software te minimaliseren?',
     niveaus: {
       1: { naam: 'Afwezig', citaten: ['Geen strategie beschreven hoe om te gaan met supply chain disruptie.'] },
-      2: { naam: 'Ad-hoc', citaten: ['De clouddienstverlener beschikt over een initiële of gedeeltelijke strategie (datacenters/infrastructuur of diensten) om de afhankelijkheid van non-EU hardware en kritieke software te beperken'] },
+      2: { naam: 'Ad-hoc', citaten: ['De clouddienstverlener beschikt over een initiële of gedeeltelijke strategie (datacenters/infrastructuur of diensten) om de afhankelijkheid van non-EU hardware en kritieke software te beperken en zo continuïteit van de dienstverlening te waarborgen in het geval van geopolitieke sancties of verstoringen in de supply chain.'] },
       // De zin loopt in de bron door na een paginagrens: twee letterlijke stukken.
       3: { naam: 'Herhaalbaar gedocumenteerd', citaten: ['De clouddienstverlener moet over een complete (datacenters, infrastructuur en diensten) gedocumenteerde strategie beschikken die herhaalbaar en auditeerbaar is om de afhankelijkheid van non-EU hardware en kritieke', 'software te beperken en zo de continuïteit van de dienstverlening te waarborgen in het geval van geopolitieke sancties of verstoringen in de supply chain.'] },
       4: { naam: 'Systematisch', citaten: ['De clouddienstverlener moet over een complete (datacenters, infrastructuur en diensten) gedocumenteerde strategie beschikken die regelmatig geaudit wordt door erkende Europese partij om de afhankelijkheid van non-EU hardware en kritieke software te beperken'] },
-      5: { naam: 'Leidend', citaten: ['gedocumenteerde strategie beschikken die geaudit is om de afhankelijkheid van non-EU hardware en kritieke software te beperken en zo de continuïteit van de dienstverlening aantoonbaar te waarborgen voor een minimaal afgesproken termijn in het geval van geopolitieke sancties of verstoringen in de supply chain.'] },
+      5: { naam: 'Leidend', citaten: ['De clouddienstverlener moet over een complete (datacenters, infra en diensten) gedocumenteerde strategie beschikken die geaudit is om de afhankelijkheid van non-EU hardware en kritieke software te beperken en zo de continuïteit van de dienstverlening aantoonbaar te waarborgen voor een minimaal afgesproken termijn in het geval van geopolitieke sancties of verstoringen in de supply chain.'] },
     },
     herkomst: [4],
     minimum: { 1: null, 2: 2, 3: 4, 4: 5 },
@@ -629,7 +640,7 @@ export const SEAL_CRITERIA = [
       4: { naam: 'Alle leveranciers en onderaannemers zijn te auditen', citaten: [CEL.sov5_4b] },
     },
     minimum: { 1: null, 2: 2, 3: 2, 4: 4 },
-    anker: { 2: [gids(CEL.sov5_2b, { fragment: true })], 4: [gids(CEL.sov5_4b)] },
+    anker: { 2: SOV5_2B, 4: [gids(CEL.sov5_4b)] },
     eisTekst: (vorm, k) => {
       const wie = k >= 4 ? 'alle leveranciers en onderaannemers in de keten' : 'zijn kritieke leveranciers en onderaannemers';
       const tekst = `De inschrijver noemt ${wie} (bijlage D) en zorgt dat de opdrachtgever, of een auditor die zij aanwijst, hen kan auditen.`;
@@ -680,7 +691,7 @@ export const SEAL_CRITERIA = [
       5: { naam: 'Opensource evangelist', citaten: ['Clouddienstverlener is tevens grote bijdrager aan de ontwikkeling van (eigen in gebruik genomen) opensource software.'] },
     },
     minimum: { 1: null, 2: null, 3: 3, 4: 4 },
-    anker: { 3: [gids(CEL.sov6_3c, { fragment: true })], 4: [gids(CEL.sov6_4)] },
+    anker: { 3: [gids(CEL.sov6_3c)], 4: [gids(CEL.sov6_4)] },
     keuze: {
       3: 'SEAL-3 vraagt "Open-source majority": niveau 3 (kerncomponenten deels open source), lager dan de regel n+1. "Predominance of European contributors" nemen we niet op: dat gaat over herkomst van mensen.',
       4: 'SEAL-4 vraagt "open source" bij "Full compliance": niveau 4. Niveau 5 (de leverancier draagt zelf bij) noemt het CSF niet.',
@@ -701,8 +712,8 @@ export const SEAL_CRITERIA = [
       1: { naam: 'Geen transparantie', citaten: ['Kerntechnologie is volledig gesloten; geen inzage in design of broncode, werking en veiligheid zijn een "black box".'] },
       2: { naam: 'Beperkte transparantie', citaten: ['Kerntechnologie is deels inzichtelijk via beperkte documentatie. Enige toelichting broncode op werking en beveiliging. Verifieerbaarheid is beperkt.'] },
       3: { naam: 'Contractuele transparantie', citaten: ['Broncode is beschikbaar voor de klant of erkende Europese partij ter inspectie. Broncode verifieerbaar, maar software supply chain is beperkt verifieerbaar en traceerbaar.'] },
-      4: { naam: 'Volledig transparant', citaten: ['Broncode en gehele software supply chain (zoals AI/algoritmen) is traceerbaar en verifieerbaar.'] },
-      5: { naam: 'Volledig transparant en geaudit', citaten: ['alle software is reproduceerbaar en periodiek geaudit door onafhankelijke partijen.'] },
+      4: { naam: 'Volledig transparant', citaten: ['Broncode is beschikbaar voor de klant of erkende Europese partij ter inspectie. Broncode en gehele software supply chain (zoals AI/algoritmen) is traceerbaar en verifieerbaar.'] },
+      5: { naam: 'Volledig transparant en geaudit', citaten: ['Broncode is beschikbaar voor de klant of erkende Europese partij ter inspectie. Gehele software supply chain (zoals AI/algoritmen) is traceerbaar en verifieerbaar; alle software is reproduceerbaar en periodiek geaudit door onafhankelijke partijen.'] },
     },
     minimum: { 1: null, 2: null, 3: 2, 4: 4 },
     anker: { 3: [gids(CEL.sov6_3b)], 4: [gids(CEL.sov6_4)] },
