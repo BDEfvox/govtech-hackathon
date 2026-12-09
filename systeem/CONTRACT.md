@@ -164,7 +164,7 @@ IDs in paths are URL-encoded (suggestion IDs contain `:`).
 | `aanleiding` | which inputs triggered it: `SEAL`, `FUNC`, `WET` |
 | `bron.verificatie` | `letterlijk-in-bron` (the requirement text itself is in the source) · `onderbouwd-met-citaat` (a verbatim supporting passage was found; the requirement text is derived) · `geen-bron-gevonden` · `niet-gecontroleerd` (AI step not run yet) |
 | `bron.gevondenDoor` | `catalogus`, `regel` (deterministic exact-text search), `chat-llm` |
-| `signalen.bron` | `metis` or `niet-gedraaid` |
+| `signalen.bron` | `metis`, `mock` (offline demo mode only) or `niet-gedraaid` (with `reden`); `signalen.model` names the model that answered |
 | `signalen.relevantie`, `signalen.bronSteunt` | 0–1 probability from Metis, or `null` |
 | `signalen.vlaggen[]` | `{ "code": "merk" \| "niet-toetsbaar" \| "kennis-ipv-prestatie" \| "nationaliteit", "vraag": "…", "kans": 0.83 }` |
 | `controles[]` | Deterministic WET checks: `merk`, `of-gelijkwaardig`, `nationaliteit`, `proportionaliteit`, `kennis-ipv-prestatie` |
@@ -199,6 +199,9 @@ IDs in paths are URL-encoded (suggestion IDs contain `:`).
 `ref`: a suggestion id, so the UI can jump from the tree to the suggestion.
 The first level always lists **every** catalogue candidate (proposed and left out), so nothing disappears unseen.
 
+`label` "geen geverifieerde bron" = approved by the ambtenaar although the system found no verified quote.
+Suggestions may also carry `eisLabel` and `eisNotitie` (set by an edit) and `bronHint` (the catalogue's free-text source).
+
 ### Stap (log entry)
 
 ```json
@@ -207,13 +210,18 @@ The first level always lists **every** catalogue candidate (proposed and left ou
   "model": "glm-5.3", "impact": { "energieWh": 0.02, "co2Gram": 0.001 } }
 ```
 
+`actie` values: `invoer`, `selectie`, `weggelaten`, `citaatcontrole`, `verificatie`, `passages-zoeken`,
+`extra-voorstellen`, `extra-verworpen` (an AI proposal whose quote was not found; carries `titel` and `citaat`),
+`signalen`, `beoordeling`, `aanpassing`, `opnieuw`. A step that could not run has an `uitkomst` starting with
+"niet gedraaid" / "niet-gedraaid" plus the reason.
+
 ### Individuele eis (`/eisen`)
 
 ```json
 { "nr": "E-01", "suggestieId": "vng:G11", "titel": "…", "tekst": "…", "soort": "knock-out eis",
   "bewijs": { "wat": "Contract", "sterkte": 2, "moment": "bij inschrijving" },
   "bron": { "…": "as in Suggestie" },
-  "label": "bron geverifieerd | aangepast door ambtenaar | eigen tekst, geen bron",
+  "label": "bron geverifieerd | aangepast door ambtenaar | eigen tekst, geen bron | geen geverifieerde bron",
   "goedgekeurdDoor": "naam", "goedgekeurdOp": "2026-12-09T16:10:00.000Z" }
 ```
 

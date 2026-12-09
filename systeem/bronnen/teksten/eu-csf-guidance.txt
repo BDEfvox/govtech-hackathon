@@ -1,0 +1,635 @@
+Cloud Sovereignty Framework
+Implementation guidance
+Introduction ........................................................................................................ 1
+Sovereignty Objectives ......................................................................................... 1
+Sovereignty Effective Assurance Levels.................................................................. 2
+Assessment of Sovereignty Objectives................................................................... 3
+The Sovereign Cloud Framework Matrix ................................................................. 6
+Depth of analysis ............................................................................................... 12
+Lessons learnt ................................................................................................... 13
+
+Introduction
+The Commission's Cloud Sovereignty Framework was first presented in October 2025 as part of
+a call for tenders launched under Cloud III Dynamic Purchasing System (Cloud III DPS) that aimed
+to procure sovereign cloud for the European Union institutions, bodies, offices and agencies. The
+Framework lays out criteria used to evaluate the sovereignty of the providers that applied to the
+call for tenders. It also shows how its two main components – the Sovereignty Effectiveness
+Assurance Level (SEAL) and the Global Sovereignty Score – were calculated.
+This document is published at a time when the tender process implementing the framework has
+been successfully concluded. It aims to support public entities that intend to apply similar
+approach when assessing the level of sovereignty of digital services, and provide direction to
+providers who wish to achieve higher level of sovereignty and resilience. The document is
+complemented with a calculator, described in the present document, that provides information
+regarding the various computations performed in the context of the framework, based on the
+return on experience of the cloud tender.
+
+For the sake of clarity, the text below includes the relevant excerpts from the original document
+in order to allow the reader to refer to this document alone.
+
+Sovereignty Objectives
+The list of Sovereignty Objectives of the framework is provided in the following table:
+#
+
+Sovereignty
+Objectives
+
+Sovereignty Objective Descriptions
+
+SOV-1
+
+Strategic
+Sovereignty
+
+Strategic sovereignty captures the degree to which a cloud provider
+(or technology actor) is anchored within the European Union/EEA
+legal, financial, and industrial ecosystem. It assesses ownership
+stability, governance influence, and alignment with EU strategic
+priorities.
+
+#
+
+Sovereignty
+Objectives
+
+Sovereignty Objective Descriptions
+
+SOV-2
+
+Legal &
+Jurisdictional
+Sovereignty
+
+Legal & Jurisdictional sovereignty evaluates the legal environment,
+exposure to foreign authority, and enforceability of rights that govern
+a technology provider and its services. It determines the extent to
+which a provider is anchored in European jurisdiction and insulated
+from external legal claims.
+
+SOV-3
+
+Data & AI
+Sovereignty
+
+Data & AI sovereignty focuses on the protection, control, and
+independence of data assets and AI services within the EU/EEA. It
+addresses how data is secured, where it is processed, and the
+degree of autonomy customers retain over AI capabilities.
+
+SOV-4
+
+Operational
+Sovereignty
+
+Operational sovereignty measures the practical ability of EU actors
+to run, support, and evolve a technology independently of foreign
+control. It focuses on continuity of operations, skill availability, and
+resilience against external dependencies.
+
+SOV-5
+
+Supply Chain
+Sovereignty
+
+Supply chain sovereignty evaluates the geographic origin,
+transparency, and resilience of the technology supply chain,
+focusing on the extent to which critical components and processes
+remain under EU control or exposed to non-EU dependencies.
+
+SOV-6
+
+Technology
+Sovereignty
+
+Technology sovereignty evaluates the degree of openness,
+transparency, and independence in the underlying technological
+stack, ensuring EU actors can interoperate, audit, and evolve
+solutions without lock-in to foreign proprietary systems.
+
+SOV-7
+
+Security &
+Compliance
+Sovereignty
+
+Security & Compliance sovereignty measures the extent to which
+security operations, compliance obligations, and resilience
+measures are controlled within the EU, ensuring independence
+from foreign jurisdictions and long-term operational assurance.
+
+SOV-8
+
+Environmental
+Sustainability
+
+Environmental sustainability assesses autonomy and resilience of
+cloud services over the long term in relation to energy usage,
+dependency and raw material scarcity.
+
+Sovereignty Effective Assurance Levels
+The detailed list of Sovereignty Effectiveness Assurance Levels (SEAL) relevant for the
+framework is provided in the table below:
+Sovereignty
+Effectiveness
+Assurance
+Levels
+SEAL-0
+
+SEAL-1
+
+SEAL-2
+
+Sovereignty Objective Descriptions
+No Sovereignty:
+Service, technology or operations under exclusive control of non-EU third
+parties, governed entirely by non-EU jurisdictions.
+Jurisdictional Sovereignty:
+EU law formally applies with limited practical enforceability; service,
+technology or operations under exclusive control of non-EU third parties.
+Data Sovereignty:
+
+SEAL-3
+
+SEAL-4
+
+EU jurisdictions apply, with material dependencies remain; service,
+technology or operations under indirect control of non-EU third parties.
+Technological Sovereignty:
+EU jurisdictions apply, EU actors exercising meaningful but not full
+influence; service, technology or operations under marginal control of nonEU third parties.
+Full Digital Sovereignty:
+Technology and operations under complete EU control, subject only to EU
+jurisdiction, with no critical non-EU dependencies.
+
+Assessment of Sovereignty Objectives
+The framework aims at assessing sovereignty according to eight Sovereignty Objectives. In the
+context of public procurement, the assessment performed by the Contracting Authority is based
+on the answers of the bidders, supporting documents provided with the answers, and public
+information made available by the provider. The quality assessment performed on the questions
+involved and used in the computation of the Sovereign Score are considered for the assessment.
+Criteria involved in the assessments are described in the following table; questions and
+assessment are described more in detail in later sections of the document:
+#
+
+SOV-1
+
+SOV-2
+
+Sovereignty
+Objectives
+
+Strategic
+Sovereignty
+
+Legal &
+Jurisdictional
+Sovereignty
+
+Criteria
+•
+
+Ensuring that ultimate decision-making authority resides within EU
+jurisdiction,
+
+•
+
+Evaluating the likelihood of takeover or transfer to non-sovereign
+owners, measuring the capacity of EU stakeholders to shape the
+provider’s technological and service evolution.
+
+•
+
+Degree to which the provider relies on EU-based financing rather
+than external capital.
+
+•
+
+Extent of investment, jobs, and value creation within EU/EEA.
+
+•
+
+Involvement in EU initiatives, Consistency with digital, green, and
+industrial sovereignty objectives defined at EU level.
+
+•
+
+Ability to sustain secure operations even if vendor support is
+withdrawn or disrupted.
+
+•
+
+The national legal system governing the provider’s operations and
+contracts.
+
+•
+
+Degree of exposure to non-EU laws with cross-border reach (e.g.,
+US CLOUD Act, Chinese Cybersecurity Law).
+
+•
+
+Existence of legal, contractual, or technical channels through
+which non-EU authorities could compel access to data or systems.
+
+•
+
+Applicability of international regimes, which may restrict usage or
+transfer.
+
+#
+
+SOV-3
+
+SOV-4
+
+SOV-5
+
+SOV-6
+
+Sovereignty
+Objectives
+
+Data & AI
+Sovereignty
+
+Operational
+Sovereignty
+
+Supply Chain
+Sovereignty
+
+Technology
+Sovereignty
+
+Criteria
+•
+
+Location of intellectual property creation, registration, and
+development (EU vs. third countries), legal jurisdiction where IP
+rights are owned and enforced.
+
+•
+
+Ensuring that only the customer, not the provider, has effective
+control over cryptographic access to their data.
+
+•
+
+Visibility into when, where, and by whom data is accessed,
+including auditability of AI model usage, mechanisms guaranteeing
+irreversible removal of data, with verifiable evidence.
+
+•
+
+Strict confinement of storage and processing to European
+jurisdictions, with no fallback to third countries.
+
+•
+
+Extent to which AI models and data pipelines are developed,
+trained, hosted, and governed under EU control, minimizing
+dependence on non-EU technology stacks.
+
+•
+
+Ease of migrating workloads or integrating with alternative EUcontrolled solutions without vendor lock-in.
+
+•
+
+Capacity for EU operators to manage, maintain, and support the
+technology without requiring non-EU vendor involvement
+
+•
+
+Existence of an EU-based talent pool with the expertise to operate
+and sustain the service.
+
+•
+
+Assurance that operational support is delivered from within the EU
+and subject exclusively to EU/EEA legal frameworks
+
+•
+
+Availability of full technical documentation, source code, and
+operational know-how enabling long-term autonomy.
+
+•
+
+Location and legal control of critical suppliers or subcontractors
+involved in service delivery.
+
+•
+
+Geographic source of key physical parts, manufacturing Location countries where hardware is manufactured or assembled
+
+•
+
+Jurisdiction and provenance of embedded code controlling
+hardware, firmware
+
+•
+
+Origin of Software: where and by whom software is architected and
+programmed, location and jurisdiction governing software
+packaging, distribution, and updates.
+
+•
+
+Degree of reliance on non-EU vendors, facilities, or proprietary
+technologies
+
+•
+
+Visibility into the entire supplier and sub-supplier chain, including
+audit rights.
+
+•
+
+Ability to integrate with other technologies through welldocumented and non-proprietary APIs or protocols, extent to which
+the solution adheres to publicly governed and widely adopted
+standards, reducing dependency on single vendors
+
+#
+
+SOV-7
+
+SOV-8
+
+Sovereignty
+Objectives
+
+Criteria
+•
+
+Whether software is accessible under open licenses, with rights to
+audit, modify, and redistribute, ensuring transparency and
+adaptability
+
+•
+
+Visibility into the design and functioning of the service, including
+architectural documentation, data flows, and dependencies
+
+•
+
+Degree of European independence in high-performance computing
+capabilities, including processors, accelerators, and software
+ecosystems.
+
+•
+
+Attainment of EU and internationally recognized certifications (e.g.,
+ISO, ENISA schemes)
+
+•
+
+Adherence to GDPR, NIS2, DORA, and other EU frameworks
+
+•
+
+Security Operations Centres and response teams operating
+exclusively under EU jurisdiction, control over security
+monitoring/logging - customer or EU authority ability to oversee
+logs, alerts, and monitoring functions directly.
+
+•
+
+Transparent, timely, and EU-compliant reporting of breaches or
+vulnerabilities, maintenance Autonomy - ability to develop, test,
+and apply security patches independently of non-EU vendors
+
+•
+
+Capacity for EU entities to perform independent security and
+compliance audits with full access.
+
+Environmental •
+Sustainability
+
+Adoption of energy-efficient infrastructure (e.g., low PUE) and
+measurable improvement targets.
+
+•
+
+Circular economy practices ensuring reuse, refurbishment, and
+responsible end-of-life treatment of hardware.
+
+•
+
+Transparent measurement and disclosure of carbon emissions,
+water usage, and other sustainability indicators.
+
+•
+
+Sourcing of renewable or
+infrastructure and operations
+
+Security &
+Compliance
+Sovereignty
+
+low-carbon
+
+energy
+
+to
+
+power
+
+The Sovereign Cloud Framework Matrix
+This section is an instruction for reading the new sections of the document, and the attached calculator.
+Please check the table below, and refer to the corresponding section to have a detailed explanation of the various elements of the calculator:
+
+This part is the Cloud Sovereignty Framework, split in Sovereignty Objectives. Each objective is further split in several Specific Objectives which
+will be accompanied by one or more questions. It is also indicated how much the score in each category weights in the final score calculation
+of the sovereignty mark.
+
+The detailed guidelines to evaluate the Specific Objectives. The levels have a short specific description.
+For each specific objective there is a list of proposed answers, each associated with a certain score.
+
+The same answers are used to determine the SEAL of each row, with each answer defining the SEAL level of the question. The evaluator
+ultimately decides whether the guaranteed sovereignty level corresponds to the framework proposal. When all responses grant SEAL-4, it
+must be understood that the criterion has no impact on the SEAL calculation.
+
+The overall SEAL level is the lowest SEAL level achieved in any of the objectives.
+
+It is important to emphasize the prevalence of the SEAL criterion over the Sovereignty Score. In the context of cloud services procurement, the
+Contracting Authority decides what is the minimum SEAL required. Sovereignty score is used to compare the offers that have reached the minimum
+required SEAL.
+The table below shows the main requirements met by each level from SEAL-2, which was the minimum level set for the competition:
+SEAL 2- Data Sovereignty:
+EU jurisdictions apply, with material dependencies
+remain; service, technology or operations under indirect
+control of non-EU third parties.
+
+SEAL 3 - Technological Sovereignty:
+EU jurisdictions apply, EU actors exercising meaningful
+but not full influence; service, technology or operations
+under marginal control of non-EU third parties.
+
+SEAL 4 - Full Digital Sovereignty:
+Technology and operations under complete EU control,
+subject only to EU jurisdiction, with no critical non-EU
+dependencies.
+
+SOV-1 Strategic
+Sovereignty
+
+An autonomous entity in its organization, but not in its
+technical choices. The service continues but no longer has
+access to updates and security patches in the event of a
+break in access to the underlying technology.
+
+Access to the roadmap.
+Complete guarantee of operations continuity.
+
+Decision-making centres exclusively in the EU.
+Priority European customers in roadmap arbitrations.
+
+SOV-2 Legal &
+Jurisdictional
+Sovereignty
+
+Isolation by creating separate entities. Limited exposure to
+export control-type measures.
+
+Complete insulation guaranteeing the inapplicability of non- Operations are designed and carried out exclusively in the
+EU legislation. No exposure of Member States to export
+EU. Protection of international institutions against export
+control measures.
+control measures.
+
+SOV 3 Data & AI
+Sovereignty
+
+Full control of the data, including encryption control, data
+localization and deletion guarantee. Logs available.
+
+EU design AI. Logs recorded in real time in the EU.
+
+SOV-4 Operational
+Sovereignty
+
+Operations carried out and documented locally. Expertise
+from outside the EU may be necessary. Open and
+documented alternatives exist.
+
+Complete European autonomy, including security
+Availability of expertise in Europe, including subcontractors.
+clearances and the integration of key skills of
+Processes are designed and documented locally.
+subcontractors.
+
+Majority of the supply chains are documented. Deployments
+The majority of services are designed in the EU. They are
+SOV-5 Supply Chain are carried out locally, according to procedures that can be
+deployed and orchestrated locally. No subcontractors
+Sovereignty
+external. Critical suppliers and subcontractors can be
+involved in critical services.
+audited.
+
+Immutability of logs, audits carried out by European teams.
+
+EU-certified components origin. EU design, build and
+compliance check. No dependence on non-EU suppliers.
+Complete auditability of suppliers and subcontractors.
+
+SOV-6 Technology
+Sovereignty
+
+The services are partially interoperable. HPC is hosted onpremises.
+
+European and public standards for core services. Opensource majority and predominance of European
+contributors.
+Auditability of the architecture.
+
+Full compliance: EU Open AI, public standard, open source.
+
+SOV-7 Security &
+Compliance
+Sovereignty
+
+EAL2 level security. Local operations, transparent and
+immediate feedback of information, audits allowed.
+
+ELA 3.
+
+EAL 4-5, ENISA integration, immutable logs
+
+SOV-8 Environmental
+Documented and transparent approach.
+Sustainability
+
+EU-certified lifecycle, EU-audited reporting.
+
+In the calculator, each answer is awarded a score, that can be adapted by contracting authorities. Values provided are values taking into account
+the return of experience of the tender where it is has been first used. Each Sovereignty Objective has in a final score. The total score is the
+consolidation of the Sovereignty Objective scores according to their respective weights. The calculator provides more detail on the applied
+formula.
+
+Depth of analysis
+The Contracting Authority used the Sovereign Cloud Framework in the procurement procedure to
+assess the sovereignty of the offers. As such, the framework is generic, however it enables the
+Contracting Authority to gather detailed information on the cloud providers that will allow for a
+comprehensive and efficient assessment,
+The information based on which the SEAL levels and the sovereignty score will be determined is
+therefore asked across:
+-
+
+all sovereignty dimensions;
+all the technical layers, to identify all the hidden dependencies and supply chain.
+
+The diagram below depicts the technical dimensions which are typically asked in the context of
+a cloud IaaS/PaaS tender such as the tender in progress:
+
+Only through its extensive analysis, the contracting authority can get assurance that its
+sovereignty objectives are fulfilled. The evaluation must not stop at the level of the legal entity
+
+which applied to the tender but all its chains of sub-contractors1 and suppliers2. This approach
+allows to address the variety of solutions that the market creates. It also allows to investigate the
+sovereignty of all supplies such as third-party hardware or open-source that could be controlled
+by entities that could impair sovereignty objectives of the contracting authorities.
+The sovereignty assessment, in the version of the framework used for this first tender is
+composed of 43 questions spread other the sovereignty objectives. On these 43 questions
+(corresponding to the points of interest of each sovereignty objectives listed in section 3.4), 9 are
+targeting solely the contractors and sub-contractors entities and covered most of the strategic
+and jurisdictional dimensions, while 19 questions are asked for every technical dimensions. This
+deep analysis of the technical dimensions allows Contracting Authority to investigate in depth
+any potential non-sovereign part of a solution and take it into account in the global sovereignty
+score.
+
+In parallel, the SEAL levels evaluation takes into account this analysis, but it focuses on critical
+aspects that must be guaranteed in each technical dimensions for critical services. The
+Contracting Authority can decide on this list of critical services based on their needs. However,
+these should at least comprise the foundation technical layers such as compute, storage,
+network, security, IAM and critical PaaS services.
+
+Lessons learnt
+In the version of the Sovereignty Framework, we identified the following limitations that could be
+fixed in further iterations. We consider that the most relevant are:
+•
+
+The level SEAL-4, however relevant, since it describes the highest level of Sovereignty, is
+not today relevant in the context of EU Sovereignty considering existing dependence to
+specific supply chains (chips, hardware). Relaxing the level SEAL-4, at least temporarily,
+would allow to make more difference between providers, especially when it comes to
+sensitiveness to hostile take-overs.
+
+•
+
+However, we consider the framework was instrumental in the success of identifying
+sovereign solutions, relying on self-assessment and self-declaration requires a
+significant effort for contracting authorities during the evaluation of the declaration of the
+bidders. Further standardising the questions and the evidence to provide would certainly
+relieve the contracting authority from this workload.
+
+For future assessment of sovereignty of IT supplies or services, we foresee to update the
+procedure based on these lessons.
+
+Sub-contractors : legal entities involved in the delivery of the contract
+Suppliers : legal entities that delivers supplies (hardware, software…) but that are not involved in the
+delivery of the service other than for technical support reasons triggered by contractors and subcontractors involved in the delivery of the service. Suppliers never have access to infrastructure without
+supervision of the contractors.
+1
+2

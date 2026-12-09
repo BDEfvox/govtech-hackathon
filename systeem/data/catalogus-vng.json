@@ -1,0 +1,1455 @@
+{
+ "versie": 1,
+ "gebouwd": "2026-12-09T14:22:48.458Z",
+ "bron": {
+  "bronId": "vng-handreiking-cloud-2026",
+  "titel": "Handreiking Eisen aan gemeentelijke Cloudvoorzieningen",
+  "versie": "juli 2026 (concept na marktconsultatie)",
+  "url": "https://vng.nl/sites/default/files/2026-07/handreiking-cloud-voor-gemeenten.pdf",
+  "opgehaald": "2026-12-09",
+  "status": "Draft after market consultation; not adopted policy",
+  "opmerking": "Levels are BBN1-3 (security levels from BIV), not SEAL. Requirement names and explanations are verbatim from the annex. 'type' is the annex's own Eis/Wens column; per-level required/desired comes from the §4.3 table."
+ },
+ "risks": {
+  "R1": "Afhankelijkheid van één leverancier of ecosysteem",
+  "R2": "Beperkte verplaatsbaarheid van systemen, data en configuraties",
+  "R3": "Afhankelijkheid van niet-Europese jurisdicties en digitale infrastructuren",
+  "R4": "Structurele afhankelijkheid door beperkte Europese alternatieven",
+  "R5": "Onvoldoende functiescheiding en governance-afhankelijkheid",
+  "R6": "Onvoldoende operationele continuïteit bij verstoringen",
+  "R7": "Onvoldoende borging van databeschikbaarheid en herstel"
+ },
+ "levels": {
+  "BBN1": {
+   "required": {
+    "all": [
+     "G26",
+     "G27",
+     "G28",
+     "G29",
+     "G30",
+     "G31",
+     "G32",
+     "G33",
+     "G34",
+     "G35",
+     "G36",
+     "G37",
+     "G38"
+    ],
+    "SaaS": [],
+    "PaaS/IaaS": []
+   },
+   "desired": {
+    "all": [
+     "G01",
+     "G02",
+     "G03",
+     "G04",
+     "G05",
+     "G06",
+     "G07",
+     "G08",
+     "G09",
+     "G10",
+     "G17",
+     "G18",
+     "G19",
+     "G20",
+     "G21",
+     "G22",
+     "G23",
+     "G24",
+     "G25"
+    ],
+    "SaaS": [
+     "S01",
+     "S02",
+     "S03",
+     "S07",
+     "S08",
+     "S09",
+     "S10"
+    ],
+    "PaaS/IaaS": [
+     "P07",
+     "P08",
+     "P09",
+     "P11"
+    ]
+   }
+  },
+  "BBN2": {
+   "required": {
+    "all": [
+     "G01",
+     "G02",
+     "G03",
+     "G04",
+     "G05",
+     "G06",
+     "G07",
+     "G08",
+     "G09",
+     "G10",
+     "G17",
+     "G18",
+     "G19",
+     "G20",
+     "G21",
+     "G22",
+     "G23",
+     "G24",
+     "G25",
+     "G26",
+     "G27",
+     "G28",
+     "G29",
+     "G30",
+     "G31",
+     "G32",
+     "G33",
+     "G34",
+     "G35",
+     "G36",
+     "G37",
+     "G38"
+    ],
+    "SaaS": [
+     "S01",
+     "S02",
+     "S03",
+     "S07",
+     "S08",
+     "S09",
+     "S10"
+    ],
+    "PaaS/IaaS": [
+     "P01",
+     "P02",
+     "P03",
+     "P07",
+     "P08",
+     "P09",
+     "P11"
+    ]
+   },
+   "desired": {
+    "all": [
+     "G11",
+     "G12",
+     "G13",
+     "G14",
+     "G15",
+     "G16"
+    ],
+    "SaaS": [
+     "S04",
+     "S05",
+     "S06"
+    ],
+    "PaaS/IaaS": [
+     "P04",
+     "P05",
+     "P06"
+    ]
+   }
+  },
+  "BBN3": {
+   "required": {
+    "all": [
+     "G01",
+     "G02",
+     "G03",
+     "G04",
+     "G05",
+     "G06",
+     "G07",
+     "G08",
+     "G09",
+     "G10",
+     "G11",
+     "G12",
+     "G13",
+     "G14",
+     "G15",
+     "G16",
+     "G17",
+     "G18",
+     "G19",
+     "G20",
+     "G21",
+     "G22",
+     "G23",
+     "G24",
+     "G25",
+     "G26",
+     "G27",
+     "G28",
+     "G29",
+     "G30",
+     "G31",
+     "G32",
+     "G33",
+     "G34",
+     "G35",
+     "G36",
+     "G37",
+     "G38"
+    ],
+    "SaaS": [
+     "S01",
+     "S02",
+     "S03",
+     "S04",
+     "S05",
+     "S06",
+     "S07",
+     "S08",
+     "S09",
+     "S10"
+    ],
+    "PaaS/IaaS": [
+     "P01",
+     "P02",
+     "P03",
+     "P04",
+     "P05",
+     "P06",
+     "P07",
+     "P08",
+     "P09",
+     "P10",
+     "P11"
+    ]
+   },
+   "desired": {
+    "all": [],
+    "SaaS": [],
+    "PaaS/IaaS": []
+   }
+  }
+ },
+ "eisen": [
+  {
+   "id": "G01",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R1",
+   "name": "Beperking leveranciersafhankelijkheid",
+   "explanation": "Contractuele bepalingen staan de inzet van andere leveranciers toe en voorkomen afhankelijkheid van één partij.",
+   "proof": "Contract",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 9",
+     "passageId": "vng-handreiking-cloud-2026#23"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 46",
+     "passageId": "vng-handreiking-cloud-2026#144"
+    }
+   }
+  },
+  {
+   "id": "G02",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R1",
+   "name": "Multi-provider inzet",
+   "explanation": "De gemeente kan meerdere leveranciers gelijktijdig inzetten en combineren binnen één oplossing of architectuur.",
+   "proof": "Architectuurdocument",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (20 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 46",
+     "passageId": "vng-handreiking-cloud-2026#144"
+    }
+   }
+  },
+  {
+   "id": "G03",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R1",
+   "name": "Inzicht in ketenafhankelijkheden",
+   "explanation": "Leverancier verschaft volledig inzicht in onderliggende infrastructuur, subverwerkers en afhankelijkheden.",
+   "proof": "Ketenoverzicht",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 9",
+     "passageId": "vng-handreiking-cloud-2026#23"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 46",
+     "passageId": "vng-handreiking-cloud-2026#145"
+    }
+   }
+  },
+  {
+   "id": "G04",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R1",
+   "name": "Spreiding van kritieke workloads",
+   "explanation": "Kritieke workloads kunnen technisch worden verdeeld over meerdere omgevingen.",
+   "proof": "Architectuurdocument",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 9",
+     "passageId": "vng-handreiking-cloud-2026#23"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 46",
+     "passageId": "vng-handreiking-cloud-2026#146"
+    }
+   }
+  },
+  {
+   "id": "G05",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R1",
+   "name": "Verkaveling van systemen en leveranciers",
+   "explanation": "Functionele componenten en data worden verdeeld over meerdere logisch gescheiden omgevingen om afhankelijkheid en cascade failures te voorkomen.",
+   "proof": "Architectuurdocument",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 9",
+     "passageId": "vng-handreiking-cloud-2026#23"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 46",
+     "passageId": "vng-handreiking-cloud-2026#146"
+    }
+   }
+  },
+  {
+   "id": "G06",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R2",
+   "name": "Gebruik van open standaarden",
+   "explanation": "Systemen maken gebruik van open standaarden zodat migratie en interoperabiliteit mogelijk blijven.",
+   "proof": "Architectuurdocument",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 7",
+     "passageId": "vng-handreiking-cloud-2026#17"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 46",
+     "passageId": "vng-handreiking-cloud-2026#147"
+    }
+   }
+  },
+  {
+   "id": "G07",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R2",
+   "name": "Volledige data-export inclusief metadata",
+   "explanation": "Data inclusief structuur en metadata is volledig exporteerbaar in open formaat zodat migratie mogelijk blijft.",
+   "proof": "Testrapport",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 9",
+     "passageId": "vng-handreiking-cloud-2026#25"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 46",
+     "passageId": "vng-handreiking-cloud-2026#148"
+    }
+   }
+  },
+  {
+   "id": "G08",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R2",
+   "name": "Toegang tot data en technische artefacten",
+   "explanation": "Leverancier garandeert toegang tot configuraties, scripts en technische documentatie zodat systemen opnieuw ingericht kunnen worden.",
+   "proof": "Contract",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 9",
+     "passageId": "vng-handreiking-cloud-2026#25"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 46",
+     "passageId": "vng-handreiking-cloud-2026#148"
+    }
+   }
+  },
+  {
+   "id": "G09",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R2",
+   "name": "Contractueel vastgelegde exit- en migratievoorwaarden",
+   "explanation": "Exit en migratie zijn vooraf contractueel geregeld inclusief ondersteuning door leverancier.",
+   "proof": "Contract",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 9",
+     "passageId": "vng-handreiking-cloud-2026#25"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 46",
+     "passageId": "vng-handreiking-cloud-2026#149"
+    }
+   }
+  },
+  {
+   "id": "G10",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R2",
+   "name": "Vendor-agnostische architectuur",
+   "explanation": "Oplossing is ontworpen zonder afhankelijkheid van specifieke leverancierscomponenten.",
+   "proof": "Architectuurdocument",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 9",
+     "passageId": "vng-handreiking-cloud-2026#25"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 46",
+     "passageId": "vng-handreiking-cloud-2026#150"
+    }
+   }
+  },
+  {
+   "id": "G11",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R3",
+   "name": "EU/EER-jurisdictie of gelijkwaardig beschermingsniveau",
+   "explanation": "Data en dienstverlening vallen onder Europese wetgeving of gelijkwaardige bescherming.",
+   "proof": "Contract",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 10",
+     "passageId": "vng-handreiking-cloud-2026#26"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 46",
+     "passageId": "vng-handreiking-cloud-2026#150"
+    }
+   }
+  },
+  {
+   "id": "G12",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R3",
+   "name": "Transparantie eigendomsstructuur en zeggenschap",
+   "explanation": "Leverancier geeft inzicht in eigendom en governance zodat juridische afhankelijkheden inzichtelijk zijn.",
+   "proof": "Overzicht",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 10",
+     "passageId": "vng-handreiking-cloud-2026#26"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 46",
+     "passageId": "vng-handreiking-cloud-2026#151"
+    }
+   }
+  },
+  {
+   "id": "G13",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R3",
+   "name": "Data-eigendom bij gemeente",
+   "explanation": "Alle data blijft volledig eigendom van de gemeente.",
+   "proof": "Contract",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 10",
+     "passageId": "vng-handreiking-cloud-2026#26"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 46",
+     "passageId": "vng-handreiking-cloud-2026#152"
+    }
+   }
+  },
+  {
+   "id": "G14",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R3",
+   "name": "Verplichting tot juridisch betwisten van datavorderingen",
+   "explanation": "Leverancier betwist externe toegangsvorderingen en informeert de gemeente.",
+   "proof": "Verklaring",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 10",
+     "passageId": "vng-handreiking-cloud-2026#26"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 46",
+     "passageId": "vng-handreiking-cloud-2026#152"
+    }
+   }
+  },
+  {
+   "id": "G15",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R3",
+   "name": "EU-by-design",
+   "explanation": "Europese oplossingen vormen het uitgangspunt bij architectuurkeuzes.",
+   "proof": "Architectuurdocument",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (12 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 46–47",
+     "passageId": "vng-handreiking-cloud-2026#153"
+    }
+   }
+  },
+  {
+   "id": "G16",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R3",
+   "name": "Beperking inzet niet-EU leveranciers",
+   "explanation": "Niet-EU leveranciers alleen indien geen alternatief beschikbaar is.",
+   "proof": "Motivatie",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 10",
+     "passageId": "vng-handreiking-cloud-2026#26"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47",
+     "passageId": "vng-handreiking-cloud-2026#154"
+    }
+   }
+  },
+  {
+   "id": "G17",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R4",
+   "name": "Geen contractuele blokkades voor migratie",
+   "explanation": "Contracten bevatten geen beperkingen op overstap naar alternatieve leveranciers.",
+   "proof": "Contract",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 10",
+     "passageId": "vng-handreiking-cloud-2026#28"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47",
+     "passageId": "vng-handreiking-cloud-2026#154"
+    }
+   }
+  },
+  {
+   "id": "G18",
+   "type": "Wens",
+   "scope": "Algemeen",
+   "risk": "R4",
+   "name": "Recht op periodieke heroverweging",
+   "explanation": "Gemeente kan contract periodiek evalueren en aanpassen.",
+   "proof": "Contract",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 10",
+     "passageId": "vng-handreiking-cloud-2026#28"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47",
+     "passageId": "vng-handreiking-cloud-2026#155"
+    }
+   }
+  },
+  {
+   "id": "G19",
+   "type": "Wens",
+   "scope": "Algemeen",
+   "risk": "R4",
+   "name": "Ondersteuning bij toetsing alternatieven",
+   "explanation": "Leverancier levert informatie voor vergelijking van alternatieven.",
+   "proof": "Rapport",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 10",
+     "passageId": "vng-handreiking-cloud-2026#28"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47",
+     "passageId": "vng-handreiking-cloud-2026#155"
+    }
+   }
+  },
+  {
+   "id": "G20",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R4",
+   "name": "Verplicht migratieplan",
+   "explanation": "Er is een toetsbaar en uitvoerbaar migratieplan beschikbaar.",
+   "proof": "Plan",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (22 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47",
+     "passageId": "vng-handreiking-cloud-2026#156"
+    }
+   }
+  },
+  {
+   "id": "G21",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R4",
+   "name": "Tijdelijkheid niet-EU oplossingen",
+   "explanation": "Gebruik van niet-EU oplossingen is expliciet tijdelijk en wordt periodiek heroverwogen.",
+   "proof": "Contract",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 10",
+     "passageId": "vng-handreiking-cloud-2026#28"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47",
+     "passageId": "vng-handreiking-cloud-2026#156"
+    }
+   }
+  },
+  {
+   "id": "G22",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R5",
+   "name": "Onafhankelijk audit- en toezichtrecht",
+   "explanation": "Gemeente kan audits laten uitvoeren door onafhankelijke partijen op dienstverlening en beveiliging.",
+   "proof": "Auditrapport",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 10",
+     "passageId": "vng-handreiking-cloud-2026#29"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47",
+     "passageId": "vng-handreiking-cloud-2026#157"
+    }
+   }
+  },
+  {
+   "id": "G23",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R5",
+   "name": "Transparantie in logging en processen",
+   "explanation": "Logging en processen zijn volledig inzichtelijk voor toezicht en controle.",
+   "proof": "Monitoringrapport",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 10",
+     "passageId": "vng-handreiking-cloud-2026#29"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47",
+     "passageId": "vng-handreiking-cloud-2026#158"
+    }
+   }
+  },
+  {
+   "id": "G24",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R5",
+   "name": "Geen beperkingen op toezicht",
+   "explanation": "Leverancier legt geen beperkingen op voor toezicht door derden.",
+   "proof": "Contract",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 10",
+     "passageId": "vng-handreiking-cloud-2026#29"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47",
+     "passageId": "vng-handreiking-cloud-2026#158"
+    }
+   }
+  },
+  {
+   "id": "G25",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R5",
+   "name": "Scheiding control-plane en uitvoering",
+   "explanation": "Beheer kan onafhankelijk van leverancier plaatsvinden.",
+   "proof": "Architectuurdocument",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 10",
+     "passageId": "vng-handreiking-cloud-2026#29"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47",
+     "passageId": "vng-handreiking-cloud-2026#159"
+    }
+   }
+  },
+  {
+   "id": "G26",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R6",
+   "name": "Contractuele borging continuïteit en incidentrespons",
+   "explanation": "Continuïteit en incidentafhandeling zijn contractueel vastgelegd inclusief responstijden.",
+   "proof": "SLA",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 11",
+     "passageId": "vng-handreiking-cloud-2026#30"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47",
+     "passageId": "vng-handreiking-cloud-2026#159"
+    }
+   }
+  },
+  {
+   "id": "G27",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R6",
+   "name": "Periodieke tests van herstel- en uitwijkscenario’s",
+   "explanation": "Herstel- en uitwijkprocedures worden periodiek getest en gevalideerd.",
+   "proof": "Testrapport",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 11",
+     "passageId": "vng-handreiking-cloud-2026#30"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "G35",
+     "passageId": "vng-handreiking-cloud-2026#91"
+    }
+   }
+  },
+  {
+   "id": "G28",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R6",
+   "name": "Verplichte informatievoorziening bij verstoringen",
+   "explanation": "Gemeente wordt tijdig geïnformeerd bij incidenten en verstoringen.",
+   "proof": "Rapport",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 11",
+     "passageId": "vng-handreiking-cloud-2026#30"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47",
+     "passageId": "vng-handreiking-cloud-2026#160"
+    }
+   }
+  },
+  {
+   "id": "G29",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R6",
+   "name": "Geo-redundantie",
+   "explanation": "Systemen zijn verdeeld over meerdere geografische locaties.",
+   "proof": "Architectuurdocument",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (15 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47",
+     "passageId": "vng-handreiking-cloud-2026#161"
+    }
+   }
+  },
+  {
+   "id": "G30",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R6",
+   "name": "Topografische spreiding",
+   "explanation": "Spreiding over geografisch gescheiden regio’s.",
+   "proof": "Architectuurdocument",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (23 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47",
+     "passageId": "vng-handreiking-cloud-2026#161"
+    }
+   }
+  },
+  {
+   "id": "G31",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R6",
+   "name": "Crisis- en escalatieprocedures",
+   "explanation": "Incidentmanagement en escalatieprocessen zijn ingericht.",
+   "proof": "Plan",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 11",
+     "passageId": "vng-handreiking-cloud-2026#30"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47",
+     "passageId": "vng-handreiking-cloud-2026#162"
+    }
+   }
+  },
+  {
+   "id": "G32",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R7",
+   "name": "Inzicht in back-up- en herstelprocessen",
+   "explanation": "Gemeente heeft inzicht in hoe data wordt beschermd en hersteld.",
+   "proof": "Documentatie",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 11",
+     "passageId": "vng-handreiking-cloud-2026#31"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47",
+     "passageId": "vng-handreiking-cloud-2026#162"
+    }
+   }
+  },
+  {
+   "id": "G33",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R7",
+   "name": "Geen afhankelijkheid van één leverancier voor herstel",
+   "explanation": "Back-up en herstel zijn onafhankelijk uitvoerbaar van één leverancier.",
+   "proof": "Architectuur",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 11",
+     "passageId": "vng-handreiking-cloud-2026#31"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47",
+     "passageId": "vng-handreiking-cloud-2026#163"
+    }
+   }
+  },
+  {
+   "id": "G34",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R7",
+   "name": "Scheiding van back-up- en productieomgeving",
+   "explanation": "Back-upomgeving is gescheiden van productieomgeving.",
+   "proof": "Architectuurdocument",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 11",
+     "passageId": "vng-handreiking-cloud-2026#31"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47–48",
+     "passageId": "vng-handreiking-cloud-2026#164"
+    }
+   }
+  },
+  {
+   "id": "G35",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R7",
+   "name": "Aantoonbaar geteste herstelprocedures",
+   "explanation": "Herstelprocedures zijn getest en aantoonbaar effectief.",
+   "proof": "Testrapport",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 11",
+     "passageId": "vng-handreiking-cloud-2026#31"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 47–48",
+     "passageId": "vng-handreiking-cloud-2026#164"
+    }
+   }
+  },
+  {
+   "id": "G36",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R7",
+   "name": "Data shattering",
+   "explanation": "Data wordt zodanig gescheiden opgeslagen dat compromittering van één dataset niet leidt tot totaalverlies.",
+   "proof": "Ontwerp",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (15 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#165"
+    }
+   }
+  },
+  {
+   "id": "G37",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R7",
+   "name": "Onafhankelijke restore mogelijkheid",
+   "explanation": "Data kan hersteld worden zonder afhankelijkheid van de leverancier.",
+   "proof": "Test",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 11",
+     "passageId": "vng-handreiking-cloud-2026#31"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#166"
+    }
+   }
+  },
+  {
+   "id": "G38",
+   "type": "Eis",
+   "scope": "Algemeen",
+   "risk": "R7",
+   "name": "Aantoonbaar herstel buiten leverancier",
+   "explanation": "Herstel wordt getest buiten de primaire leverancieromgeving.",
+   "proof": "Testrapport",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 11",
+     "passageId": "vng-handreiking-cloud-2026#31"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#166"
+    }
+   }
+  },
+  {
+   "id": "S01",
+   "type": "Eis",
+   "scope": "SaaS",
+   "risk": "R2",
+   "name": "Scheiding data en applicatie",
+   "explanation": "Data is logisch gescheiden van applicatielogica zodat hergebruik mogelijk blijft.",
+   "proof": "Architectuurdocument",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 9",
+     "passageId": "vng-handreiking-cloud-2026#25"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#167"
+    }
+   }
+  },
+  {
+   "id": "S02",
+   "type": "Eis",
+   "scope": "SaaS",
+   "risk": "R2",
+   "name": "Volledige data-export",
+   "explanation": "Data blijft functioneel bruikbaar na export.",
+   "proof": "Testrapport",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (21 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#167"
+    }
+   }
+  },
+  {
+   "id": "S03",
+   "type": "Eis",
+   "scope": "SaaS",
+   "risk": "R3",
+   "name": "Transparantie subverwerkers",
+   "explanation": "Volledig inzicht in subverwerkers en locaties.",
+   "proof": "Register",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 10",
+     "passageId": "vng-handreiking-cloud-2026#27"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#167"
+    }
+   }
+  },
+  {
+   "id": "S04",
+   "type": "Eis",
+   "scope": "SaaS",
+   "risk": "R3",
+   "name": "Toegangsbeperking leverancier",
+   "explanation": "Toegang tot data is beperkt, gecontroleerd en gelogd.",
+   "proof": "Auditrapport",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 10",
+     "passageId": "vng-handreiking-cloud-2026#27"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#168"
+    }
+   }
+  },
+  {
+   "id": "S05",
+   "type": "Eis",
+   "scope": "SaaS",
+   "risk": "R6",
+   "name": "Continuïteit bij beëindiging",
+   "explanation": "Dienst blijft beschikbaar tijdens exitfase.",
+   "proof": "Plan",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 9",
+     "passageId": "vng-handreiking-cloud-2026#24"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#168"
+    }
+   }
+  },
+  {
+   "id": "S06",
+   "type": "Eis",
+   "scope": "SaaS",
+   "risk": "R6",
+   "name": "Toegang tijdens migratie",
+   "explanation": "Gemeente behoudt toegang tot data tijdens migratie.",
+   "proof": "Plan",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (24 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#169"
+    }
+   }
+  },
+  {
+   "id": "S07",
+   "type": "Wens",
+   "scope": "SaaS",
+   "risk": "R4",
+   "name": "Lifecycle transparantie",
+   "explanation": "Leverancier geeft inzicht in roadmap en lifecycle.",
+   "proof": "Roadmap",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (23 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#169"
+    }
+   }
+  },
+  {
+   "id": "S08",
+   "type": "Eis",
+   "scope": "SaaS",
+   "risk": "R2",
+   "name": "Datamobiliteit",
+   "explanation": "Data kan onafhankelijk van applicatie worden hergebruikt.",
+   "proof": "Test",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (14 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#169"
+    }
+   }
+  },
+  {
+   "id": "S09",
+   "type": "Eis",
+   "scope": "SaaS",
+   "risk": "R3",
+   "name": "Meldplicht subverwerkers",
+   "explanation": "Wijzigingen in subverwerkers worden actief gemeld.",
+   "proof": "Rapport",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (24 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#170"
+    }
+   }
+  },
+  {
+   "id": "S10",
+   "type": "Eis",
+   "scope": "SaaS",
+   "risk": "R1",
+   "name": "Continuïteit bij faillissement",
+   "explanation": "Escrow of vergelijkbare regeling voor continuïteit.",
+   "proof": "Contract",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 9",
+     "passageId": "vng-handreiking-cloud-2026#24"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#170"
+    }
+   }
+  },
+  {
+   "id": "P01",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R2",
+   "name": "Infrastructure as Code",
+   "explanation": "Omgevingen zijn volledig reproduceerbaar via code.",
+   "proof": "Repository",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (22 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#171"
+    }
+   }
+  },
+  {
+   "id": "P02",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R2",
+   "name": "Configuratietoegang",
+   "explanation": "Gemeente heeft toegang tot alle configuraties.",
+   "proof": "Architectuurdocument",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (19 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#171"
+    }
+   }
+  },
+  {
+   "id": "P03",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R3",
+   "name": "Control-plane binnen EU",
+   "explanation": "Control-plane valt onder EU-jurisdictie.",
+   "proof": "Architectuurdocument",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (23 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#171"
+    }
+   }
+  },
+  {
+   "id": "P04",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R5",
+   "name": "Logging en monitoring",
+   "explanation": "Volledige inzichtelijkheid in prestaties en security.",
+   "proof": "Monitoringrapport",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (21 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#172"
+    }
+   }
+  },
+  {
+   "id": "P05",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R6",
+   "name": "Geo-redundantie",
+   "explanation": "Systemen verdeeld over locaties.",
+   "proof": "Architectuurdocument",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (15 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#172"
+    }
+   }
+  },
+  {
+   "id": "P06",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R6",
+   "name": "Hersteltests",
+   "explanation": "Herstel wordt periodiek getest.",
+   "proof": "Testrapport",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (12 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#173"
+    }
+   }
+  },
+  {
+   "id": "P07",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R5",
+   "name": "Onafhankelijk beheer",
+   "explanation": "Beheer kan door derden worden uitgevoerd.",
+   "proof": "Governance",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (20 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#173"
+    }
+   }
+  },
+  {
+   "id": "P08",
+   "type": "Wens",
+   "scope": "PaaS/IaaS",
+   "risk": "R1",
+   "name": "Transparantie infrastructuur",
+   "explanation": "Inzicht in onderliggende infrastructuur en afhankelijkheden.",
+   "proof": "Documentatie",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 9",
+     "passageId": "vng-handreiking-cloud-2026#24"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#173"
+    }
+   }
+  },
+  {
+   "id": "P09",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R2",
+   "name": "Reproduceerbare omgevingen",
+   "explanation": "Omgevingen kunnen opnieuw worden opgebouwd.",
+   "proof": "Code",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 9",
+     "passageId": "vng-handreiking-cloud-2026#25"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#174"
+    }
+   }
+  },
+  {
+   "id": "P10",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R6",
+   "name": "Onafhankelijk herstel",
+   "explanation": "Herstel kan zonder leverancier plaatsvinden.",
+   "proof": "Test",
+   "controle": {
+    "naam": {
+     "gevonden": false,
+     "reden": "citaat te kort (21 tekens; minimaal 25 na normalisatie)"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48",
+     "passageId": "vng-handreiking-cloud-2026#174"
+    }
+   }
+  },
+  {
+   "id": "P11",
+   "type": "Eis",
+   "scope": "PaaS/IaaS",
+   "risk": "R6",
+   "name": "Parallelle multi-stack inzet",
+   "explanation": "Workloads draaien gelijktijdig op meerdere technologiestacks zodat directe failover mogelijk is.",
+   "proof": "Architectuurdocument",
+   "controle": {
+    "naam": {
+     "gevonden": true,
+     "plaats": "p. 9",
+     "passageId": "vng-handreiking-cloud-2026#24"
+    },
+    "uitleg": {
+     "gevonden": true,
+     "plaats": "p. 48–49",
+     "passageId": "vng-handreiking-cloud-2026#175"
+    }
+   }
+  }
+ ]
+}
