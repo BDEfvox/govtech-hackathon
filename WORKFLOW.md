@@ -20,7 +20,7 @@ flowchart TD
     C3 --> M
     M --> S[SEAL-niveau 0–4]
     C1 --> DB[(Database met goedgekeurde<br/>SMART-eisen per richtlijn)]
-    S --> E[SMART-eisen voor soevereiniteit<br/>SEAL-eis wint altijd van functionele eis]
+    S --> E[SMART-eisen voor soevereiniteit<br/>bij tegenspraak wint SEAL-eis van functionele eis]
     DB --> E
     E --> T[Sjabloon met eisen]
     T --> P{Ambtenaar en jurist<br/>van de organisatie:<br/>eisen + of −, met reden}
@@ -39,7 +39,7 @@ flowchart TD
    - de **gegevens** die een rol spelen, ingedeeld in D1–D4;
    - de **kritikaliteit**: hoe belangrijk is deze dienst, ingedeeld in K1–K4. Hierin tellen o.a. vervangbaarheid, de infrastructuur van bondgenoten en verdragen over kennisdeling in een crisis mee.
 4. **Matrix → SEAL.** Onze eigen matrix combineert K en D tot een SEAL-niveau (0–4). De matrix is afgeleid van het classificatiemodel; definities en matrix staan in het aparte matrixdocument.
-5. **SMART-eisen.** De site haalt uit de database de goedgekeurde SMART-eisen die bij de richtlijnen en het SEAL-niveau horen. Brede richtlijnen worden zo concrete, toetsbare eisen. **Een SEAL-eis wint altijd van een functionele eis.**
+5. **SMART-eisen.** De site haalt uit de database de goedgekeurde SMART-eisen die bij de richtlijnen en het SEAL-niveau horen. Brede richtlijnen worden zo concrete, toetsbare eisen. **Spreken een SEAL-eis en een functionele eis elkaar tegen (lijnrecht tegenover elkaar), dan wint altijd de SEAL-eis.**
 6. **Sjabloon.** De eisen komen in een contractsjabloon.
 7. **Aanpassen met reden.** De ambtenaar (samen met de jurist van de eigen organisatie) mag eisen toevoegen (+) of weghalen (−). Bij elke wijziging geeft hij aan of die **tenderspecifiek** is, of een **fout in het systeem** (dan moet het overal anders).
 8. **Naar het Kantoor.** Elke + en − gaat met reden naar het Kantoor ter goedkeuring. Het Kantoor beslist of de wijziging alleen voor deze tender geldt of in de database voor iedereen komt.
