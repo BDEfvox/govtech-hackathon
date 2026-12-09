@@ -1,118 +1,97 @@
 # Eigen matrix: kritikaliteit K1-K4 × gegevens D1-D4 → SEAL-niveau
 
-Concept, opgesteld met hulp van AI. **De definities zijn voorlopig en wachten op bevestiging van Octavian.** Niet getoetst door een inkoopdeskundige of jurist. Dit is onze eigen matrix. Er is niets overgenomen uit de niet-openbare DACC-matrix.
+**Status: voorstel, wacht op Octavian.** Versie 2, 9 dec 2026 22:40. Opgesteld met hulp van AI, niet getoetst door een jurist of inkoopdeskundige. Dit is onze eigen matrix; er is niets overgenomen uit de niet-openbare DACC-matrix. Eerdere versies staan in de git-geschiedenis van dit bestand.
 
-De matrix is de korte vorm van formule versie 3 (`bereken.py`). Een test rekent ruim 5.000 combinaties na: de cel van de matrix is altijd gelijk aan de minimumeis van de formule.
+Schaal: overal is 4 het hoogste (SEAL 4, K4, D4) en 1 het laagste. SEAL 0 bestaat alleen als er echt niets te beschermen valt.
 
-## De matrix (cel = minimumeis)
+## 1. Waar de matrix in de workflow zit
 
-| | **D1** openbaar of intern | **D2** persoonsgegevens | **D3** zeer gevoelig | **D4** staatsgeheim |
-|---|---|---|---|---|
-| **K1** ondersteunend of snel vervangbaar | 1 (0 als uitval niets uitmaakt en alles openbaar is) | 2 | 3 | 4 |
-| **K2** belangrijk | 2 | 2 | 3 | 4 |
-| **K3** kern | 3 | 3 | 3 | 4 |
-| **K4** vitaal | 3, streefniveau 4 | 3, streefniveau 4 | 3, streefniveau 4 | 4 |
+Zie `WORKFLOW.md` (PR 19). De matrix is stap 3 en 4:
 
-Het hoogste van de twee assen bepaalt de cel. Bij K4 is het streefniveau 4, maar de harde eis is 3, omdat geen aanbieder SEAL-4 aantoonbaar haalt. Alleen staatsgeheim (D4) of een wettelijk minimum geeft een harde eis op 4.
+1. De ambtenaar kiest de **tendersoort**. De site zet een **startwaarde** voor K en D klaar (uit `tendersoorten.js`).
+2. De **proceseigenaar** kiest de proceskritikaliteit (stap 0 van de toets): Kritiek, Kern, Ondersteunend of Onbekend.
+3. De ambtenaar beantwoordt de **B-vragen** (hoe lang kunnen we zonder) en de **V-vragen** (wat als het op straat ligt) van de toets. Daaruit volgen K en D.
+4. **Matrix** K × D geeft het SEAL-niveau. Daarna komen het wettelijk minimum en de verzwaring erbovenop.
+5. SEAL-niveau → SMART-eisen → sjabloon. Een SEAL-eis wint altijd van een functionele eis.
 
-## Voorlopige definities kritikaliteit
+Mensen blijven verantwoordelijk:
+- Wijkt K of D af van de startwaarde van de tendersoort, dan geeft de ambtenaar een reden: **tenderspecifiek** of **fout in het systeem**. Dat gaat net als een + of − op een eis naar het **Kantoor**.
+- Staat ergens **Onbekend** of "weet ik niet", dan geeft de site geen niveau. Het sjabloon blijft "onderhevig aan wijziging" en kan niet geprint worden tot het uitgezocht is.
+- Bij een groot orgaan scoren meerdere mensen K en D onafhankelijk. Daarna volgt consensus.
+- Er beslist geen AI. Alles is een vaste rekenregel.
 
-Kritikaliteit is geen enkele vraag. Ze volgt uit vier scores: taak, bereik, tijd en vervangtijd, plus de bondgenoot-regel.
+## 2. K: hoe lang kunnen we zonder?
 
-| Klasse | Wat het betekent | Wanneer |
+Bron: de B-vragen uit de classificatietoets (`data/toets.yaml` in de starter-repo). Elke vraag geeft 1 tot 5; **de hoogste telt**, nooit optellen. Ankers van Octavian: geen minuut zonder = hoogste, een maand zonder = laagste.
+
+| Klasse | We kunnen er zonder | B-score (hoogste) | Voorbeeld |
+|---|---|---|---|
+| **K4** | geen minuut tot hooguit 4 uur | 5 (uren, max 4 werkuren, herstel < 4 uur) | DigiD, meldkamer 112, betalingen uitkeringen |
+| **K3** | hooguit een dag | 4 (dagdeel, 8 werkuren, herstel tot 8 uur) | burgerzaken aan de balie, zaaksysteem sociaal domein |
+| **K2** | hooguit een week | 3 (week, 16 werkuren, herstel 8-24 uur) | vergunningen, belastinginning |
+| **K1** | een week tot een maand of langer | 1 of 2 | archief, enquête, intranet, planning |
+
+Twee begrenzingen, beide al in formule v3:
+
+**a. Proceskritikaliteit (stap 0) begrenst K.** Tijd alleen is niet genoeg: de kantinekassa kan ook geen uur uit, maar is geen DigiD.
+
+| Stap 0 | K hooguit | K minstens |
 |---|---|---|
-| **K1** | Uitval hindert alleen ondersteunend werk, of de dienst is binnen twee weken te vervangen of opnieuw te bouwen. | Uitvalimpact 0 of 1. |
-| **K2** | Dienstverlening aan inwoners of bedrijven is merkbaar verstoord. Vervangen kan binnen drie maanden. | Uitvalimpact 2. |
-| **K3** | Een wettelijke taak ligt stil, het raakt de hele organisatie of meer, en vervangen duurt langer dan drie maanden. Ook K3: een K2-dienst die niet binnen een jaar te vervangen is. | Uitvalimpact 3, of 2 met vervangtijd langer dan een jaar. |
-| **K4** | Vitaal proces (bijvoorbeeld 112 of DigiD), of andere overheden kunnen hun wettelijke taak niet uitvoeren zonder deze dienst. Landelijk of regionaal, binnen een dag voelbaar, en niet snel te vervangen. | Uitvalimpact 4. |
+| Kritiek | K4 | K3 als formeel aangewezen (vitaal, essentieel onder de Cyberbeveiligingswet) |
+| Kern | K3 | – |
+| Ondersteunend | K2 | – |
+| Onbekend | geen K | site geeft geen niveau, laten uitzoeken |
 
-**Vervangbaarheid** begrenst de klasse: wat binnen drie dagen te vervangen is, komt hooguit op K1, binnen twee weken hooguit op K2, binnen drie maanden hooguit op K3. Is uitval binnen een dag al een probleem, dan schuift die grens één klasse op.
+**b. Vervangbaarheid begrenst K.** Wat we zonder deze leverancier snel kunnen vervangen of herbouwen, is minder kritiek. Reken met de bouwsnelheid van nu, ook met AI; de tijd zit meestal in gegevens overzetten, koppelingen en testen.
+- binnen 3 dagen te vervangen: hooguit K1
+- binnen 2 weken: hooguit K2
+- binnen 3 maanden: hooguit K3
+- langer dan een jaar of niet: één klasse hoger (hooguit K3; K4 alleen via de tijd)
 
-**Bondgenoot.** Draait een bondgenoot in de EU een gelijkwaardige dienst en is er een getekend, wederkerig en jaarlijks geoefend verdrag, dan zakt de kritikaliteit één klasse. Dat geldt niet voor K4 en nooit voor de gegevens-as.
+## 3. D: wat kan iemand ermee als het op straat ligt?
 
-## Voorlopige definities gegevens
+Bron: de V-vragen uit de toets (Openbaar, Vertrouwelijk, Geheim), verfijnd naar wat een ander met de gegevens **kan**. Beoordeel de **hele gegevensset**, niet één record: honderdduizend adressen met BSN zijn iets anders dan één adres. Een combinatie van velden die iemand herkenbaar maakt telt (V5).
 
-De vraag is: wat kan een tegenstander met deze gegevens?
-
-| Klasse | Wat het betekent |
-|---|---|
-| **D1** | Niets van belang. Openbare gegevens of interne gegevens zonder personen. |
-| **D2** | Schade voor personen of bedrijven. Gewone persoonsgegevens, ook het BSN, of bedrijfsvertrouwelijk. |
-| **D3** | Ernstige schade of chantage. Bijzondere of strafrechtelijke persoonsgegevens, of gemerkt Departementaal Vertrouwelijk. |
-| **D4** | Gevaar voor de staatsveiligheid. Staatsgeheim. |
-
-## Wat na de matrix nog bovenop de cel komt
-- **Wettelijk minimum.** Schrijft een wet of beleid een niveau voor, dan is dat de ondergrens. De vindplaats is verplicht.
-- **Verzwaring.** Systemen voor openbare orde, veiligheid, justitie, opsporing of defensie, en brongegevens van een basisregistratie: één niveau hoger, hooguit 3.
-- **Zeer gevoelig en moeilijk vervangbaar.** D3 met een vervangtijd van meer dan drie maanden en minstens K2 krijgt streefniveau 4. De harde eis blijft 3.
-- **Het profiel per doel.** De cel is het hoogste niveau. Per soevereiniteitsdoel (SOV-1 tot en met SOV-8) kan de eis lager zijn. Dat rekent `bereken.py` uit.
-
-## Crisisdoel met bondgenoten (beleid, geen rekenregel)
-Uitgangspunt is een crisis waarin de EU op zichzelf staat. Niet alles kan meteen op SEAL-4. Het doel is daarom dat elke bondgenoot minstens één functie op SEAL-4 heeft die hij kan delen, en liefst alle. Met een verdrag over die deling kan Nederland prioriteiten stellen: wat een bondgenoot al op 4 heeft en met ons deelt, hoeft hier niet als eerste naar 4. De formule kent hiervoor de bondgenoot-regel. Welke bondgenoot welke functie op 4 heeft, is nog nergens vastgelegd.
-
-## Voorrangsregel
-Een SEAL-eis wint altijd van een functionele eis. Botsen ze, dan vervalt of wijzigt de functionele eis, niet de SEAL-eis.
-
-## Aanbeveling definities K en D (9 dec 21:50, voorlopig, wacht op Octavian)
-
-Vraag van Octavian: K volgt uit "hoe lang kunnen we zonder", D uit "wat kan iemand met de gegevens als ze op straat liggen".
-Dit is een eigen voorstel. Geen openbare bron legt deze grenzen vast. Niet getoetst door een jurist.
-
-### K: hoe lang kunnen we zonder deze functie?
-
-| Klasse | We kunnen er zonder | Voorbeeld | Invoer `tijd` in de formule |
+| Klasse | Wat kan een ander ermee | Toets | Voorbeeld |
 |---|---|---|---|
-| K4 | geen minuut tot hooguit 4 uur | DigiD, meldkamer 112, betalingen | 4 |
-| K3 | hooguit 1 dag | uitkeringen betalen, burgerzaken aan de balie | 3 |
-| K2 | hooguit 3 dagen | vergunningen, zaaksysteem achterkant | 2 |
-| K1 | een week, een maand of langer | archief, enquete, intranet | 0 of 1 |
+| **D1** | niets | Openbaar (V8 ja, verder alles nee) | open data, gepubliceerde besluiten, kaarten |
+| **D2** | hinder, herstelbare schade: spam, phishing, gezichtsverlies | Vertrouwelijk via V5 of V6 | naam, adres, e-mail, interne notities, bedrijfsvertrouwelijk |
+| **D3** | zware schade die moeilijk te herstellen is: identiteitsfraude, afpersing, discriminatie, of een belangrijke dienst verstoren | Vertrouwelijk met V4 ja, of Geheim via V1, V2 of V7 | BSN in bulk, gezondheid, jeugdzorg, schulden, strafrecht, inloggegevens, bestuurlijk geheim (art. 87 Gemeentewet) |
+| **D4** | levensgevaar, onomkeerbare schade of gevaar voor de staat | Geheim via V3, of staatsgeheim | afgeschermde adressen, getuigen, Veilig Thuis-meldingen, defensie, sleutels van vitale systemen |
 
-Twee correcties, beide bestaan al in formule v3:
-1. Tijd alleen is niet genoeg. De kassa van de kantine kan ook geen uur uit, maar is geen DigiD. Daarom telt mee hoe zwaar de taak is en hoeveel mensen het raakt. K is nooit hoger dan de taak.
-2. Vervangbaarheid. Kunnen wij het zelf in 3 dagen opnieuw bouwen, dan zakt K. Duurt herbouw langer dan een jaar, dan stijgt K met 1 (tot K3).
-Een bondgenoot met getekend en geoefend verdrag verlaagt K met 1, nooit K4, nooit D.
+Let op het verschil met de toets: **Geheim is niet altijd D4.** Een geheim gemeentelijk besluit over een grondaankoop (V1) is D3; pas levensgevaar (V3) of staatsgeheim is D4.
 
-### D: wat kan iemand met de gegevens als ze op straat liggen?
+D1 geeft het laagste niveau voor het gegevensdeel. Het SEAL-niveau is dan alleen zo hoog als K vraagt.
 
-| Klasse | Wat kan een ander ermee | Voorbeeld | Invoer `gegevens` |
-|---|---|---|---|
-| D1 | niets | open data, al openbare stukken | 0 of 1 |
-| D2 | hinder: spam, phishing, gezichtsverlies | naam, adres, e-mail, interne notities | 2 |
-| D3 | zware schade voor mensen: fraude, afpersing, discriminatie | BSN in bulk, gezondheid, strafrecht, schulden, inloggegevens | 3 |
-| D4 | gevaar voor levens of voor de staat | afgeschermde adressen, getuigen, defensie, staatsgeheim, sleutels van vitale systemen | 4 |
+## 4. De matrix (cel = minimumeis)
 
-D1 geeft het laagste niveau voor het gegevensdeel. Het SEAL-niveau is dan alleen nog zo hoog als K vraagt.
+| | **D1** niets | **D2** hinder | **D3** zware schade | **D4** levensgevaar / staat |
+|---|---|---|---|---|
+| **K1** maand zonder | 1 (0 als alles openbaar is en uitval niets uitmaakt) | 2 | 3 | 4 |
+| **K2** week zonder | 2 | 2 | 3 | 4 |
+| **K3** dag zonder | 3 | 3 | 3 | 4 |
+| **K4** geen minuut zonder | 3, streef 4 | 3, streef 4 | 3, streef 4 | 4 |
 
-### Matrix (ongewijzigd)
+Regel: de hoogste van de twee assen telt. D4 geeft altijd een harde eis 4.
 
-SEAL = de hoogste van K en D. K4 geeft eis 3 en streef 4. D4 geeft eis 4. K1 met D1 geeft 1, of 0 als er echt niets te beschermen valt.
+**Open beslissing K4:** harde eis 4, of eis 3 met streefniveau 4 (zoals nu). Aanbeveling: eis 3 met streef 4 als gunningscriterium. Geen aanbieder haalt SEAL 4 nu aantoonbaar; een harde 4 geeft bij K4-tenders nul inschrijvingen. Met streef 4 als gunningscriterium beloon je wie het wel haalt, ook via een combinatie of consortium. Dat stimuleert de EU-markt, wat de kern van ons verhaal is.
 
-### Alternatief van de coordinator
+## 5. Wat na de cel nog bovenop komt
 
-Grenzen op 1 uur, 1 dag, 1 week. Dat is makkelijker te onthouden, maar vraagt een andere tijdschaal in bereken.py en een nieuwe kalibratie.
+- **Wettelijk minimum.** Schrijft een wet of beleid een niveau voor, dan is dat de ondergrens. Vindplaats verplicht.
+- **Verzwaring.** Openbare orde, veiligheid, justitie, opsporing of defensie, en brongegevens van een basisregistratie: één niveau hoger, hooguit 3.
+- **Zeer gevoelig en moeilijk vervangbaar.** D3, vervangtijd langer dan 3 maanden en minstens K2: streef 4, eis blijft 3.
+- **Profiel per doel.** De cel is het hoogste niveau. Per soevereiniteitsdoel (SOV-1 t/m SOV-8) kan de eis lager zijn; dat rekent `bereken.py` uit.
+- **Integriteit (I)** verandert de cel niet, maar telt per doel: I5 (wettelijke verplichtingen) geeft minstens 3 op SOV-3 en SOV-7, I4 (vertrouwen) minstens 2. Voorstel, nog niet gebouwd.
 
-## Voorlopig gebouwd 9 dec 21:49 (K en D nog niet af, wacht op Octavian; bondgenoot-regel laten zitten)
+## 6. Geparkeerd
 
-De definities uit de tabel "Aansluiting op proceskritikaliteit" zijn voorlopig ingebouwd, met deze grenzen. Octavian werkt K en D nog verder uit (9 dec 22:22). Regels: `matrix-k-d.yaml`, code: `matrix.py`, tests: `test_matrix.py`.
+- **Bondgenoot-regel** (Octavian 9 dec 22:24): telt niet mee in K of de matrix. De code in `bereken.py` staat standaard uit (`bondgenoot=0`).
+- **Crisisdoel**: elke bondgenoot minstens één functie op SEAL 4 om te delen. Beleid, geen rekenregel.
 
-- **K uit de tijd:** tot 4 uur K4, tot 72 uur K3, tot 2 weken K2, langer K1.
-- **Stap 0 begrenst K:** Kritiek geeft K3 of K4, Kern K1 of K2, Ondersteunend K1. Botsen tijd en stap 0, dan meldt de site dat en kijkt de proceseigenaar het na. Onbekend geeft geen niveau.
-- **D:** zoals in de tabel hierboven: D1 niets, D2 hinder, D3 zware schade, D4 gevaar voor levens of de staat.
-- **Matrix:** de cellen zijn gelijk aan `MATRIX` in `bereken.py`, behalve K1 x D1. Dat is hier 0.
-- **K4:** eis 3, streefniveau 4. Of K4 een harde eis op 4 wordt, beslist Octavian nog. De schakelaar is `k4_harde_eis_4`.
-- **Bondgenoot:** ongewijzigd en alleen in `bereken.py`. De directe matrix gebruikt de bondgenoot-regel niet.
-## Aansluiting op proceskritikaliteit, stap 0 van het classificatiemodel (9 dec 21:55, voorlopig)
+## 7. Wat nog moet
 
-Octavian gaf stap 0: Kritiek, Kern, Ondersteunend, Onbekend. Voorstel: stap 0 kiest de groep, de tijd kiest de klasse.
-
-| Klasse | Stap 0 | We kunnen er zonder | Voorbeeld |
-|---|---|---|---|
-| K4 | Kritiek | geen minuut tot hooguit 4 uur | DigiD, meldkamer 112 |
-| K3 | Kritiek | hooguit 3 dagen (de 72 uur uit stap 0), geen betrouwbare terugval | uitkeringen betalen, burgerzaken |
-| K2 | Kern | dagen tot weken, tijdelijk op te vangen | vergunningen, zaaksysteem |
-| K1 | Ondersteunend | een maand of langer | planning, rapportage, intranet |
-| geen | Onbekend | nog niet bekend | proceseigenaar laat het uitzoeken, de site geeft nog geen niveau |
-
-Deze tabel vervangt de K-tabel hierboven als Octavian ja zegt.
-Verschil met bereken.py v3: een Kritiek proces dat 1 tot 3 dagen gemist kan worden komt nu op K2, tenzij het veel mensen raakt. In dit voorstel wordt dat K3. Dat is nog niet gebouwd.
-In de formule is stap 0 de invoer `taak` (Ondersteunend 1, Kern 2, Kritiek 3 of 4). Vervangbaarheid en bondgenoot blijven zoals ze zijn.
+- Octavian: K-tabel, D-tabel en de beslissing over K4 bevestigen.
+- Daarna in code: `tijd` in `bereken.py` laten volgen uit de B-score (5→4, 4→3, 3→2, 2→1, 1→0), stap 0 als grens, D uit de V-antwoorden; tests en kalibratie opnieuw.
+- Front-end: de toets noemt gegevenssets ook D1, D2. Op de site die sets "gegevensset 1, 2" noemen, zodat D1-D4 alleen onze gevoeligheidsklasse is.
+- Jurist laten toetsen.
