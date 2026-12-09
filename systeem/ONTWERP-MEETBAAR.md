@@ -2,7 +2,7 @@
 
 Stand: 9 dec 2026, avond. Vervangt de eerdere aanname dat de inkoper één SEAL-niveau invoert.
 
-**Spanning, eerlijk benoemd.** Octavians selectie kiest met vaste regels uit een vaste bibliotheek van 119 clausules. Dat is catalogus-eerst: precies wat het team voor ons eigen deel had afgewezen. Wat wij bouwen, gaat bronnen-eerst *per waarde*: elke ingevulde waarde komt uit een letterlijk citaat. Een clausule kiezen is dus Octavians regel; wat erin staat, moet uit de bron komen.
+**Spanning, eerlijk benoemd.** Octavians selectie kiest met vaste regels uit een vaste bibliotheek van clausules (9 dec: 119, sinds 10 dec: 141; zie §7a). Dat is catalogus-eerst: precies wat het team voor ons eigen deel had afgewezen. Wat wij bouwen, gaat bronnen-eerst *per waarde*: elke ingevulde waarde komt uit een letterlijk citaat. Een clausule kiezen is dus Octavians regel; wat erin staat, moet uit de bron komen.
 
 ## 1. De echte challenge
 
@@ -17,13 +17,13 @@ Bronnen: `WERKSTAND.md` en `seal-formule/` (PR 16), `pitch/PITCHTEKST.md` (PR 15
 | Onderdeel | Wie | Waar | Stand op main |
 |---|---|---|---|
 | Niveau bepalen: profiel per soevereiniteitsdoel SOV-1..8, met per doel de vorm (minimumeis of gunningscriterium) | Octavian | `seal-formule/` (PR 16) | Niet op main. Op main is het niveau een **aanname per casus** (`contracten/regels/casussen.yaml`). |
-| Clausulebibliotheek: 119 artikelen en bijlagen, met bron en motivering | Octavian | `contracten/generator/` → `contracten/regels/eisen.yaml` | Op main, wordt "zonder mazen" herschreven in PR 16 |
+| Clausulebibliotheek: 141 artikelen en bijlagen (9 dec: 119), met bron en motivering | Octavian | `contracten/generator/` → `contracten/regels/eisen.yaml` | Op main; de API leest hem uit `data/clausules.json` (§7a) |
 | Selectie met vaste regels: R-NIVEAU, R-TENDER, R-SCOPE, R-OMVANG, R-DATASOORT, R-VOORWAARDE (+ R-KERN in PR 16) | Octavian | `contracten/regels/selecteer.py` | Op main |
 | Wet- en rechtspraakwacht | Octavian | `wetwacht/` (PR 14) | Niet op main |
 | **Elke gekozen clausule meetbaar maken voor déze aanbesteding** | **wij** | `systeem/` | Nieuw (dit ontwerp) |
 
 Waarom dit het gat is:
-- 42 van de 119 clausules bevatten open plekken als `[INVULLEN: termijn]`, `[INVULLEN: percentage]` of `[INVULLEN: uren]`. In PR 16 zijn dat er al 63.
+- 42 van de 119 clausules van 9 dec bevatten open plekken als `[INVULLEN: termijn]`, `[INVULLEN: percentage]` of `[INVULLEN: uren]` (60 plekken). In de bibliotheek van 141 zijn dat 66 clausules met 115 plekken.
 - Een paar teksten gebruiken vage termen ("stand van de techniek", "passend", "gangbaar").
 - Bijna geen clausule zegt hoe en wanneer de inkoper controleert (bewijs en bewijsmoment).
 
@@ -260,6 +260,35 @@ passen bij de open plek afzonderlijk worden getoond.
 - Hij houdt die schrijfwijze aan.
 - Een label zegt welke grootheid er hoort (liefst met de eenheid erachter, bijvoorbeeld "[INVULLEN: aantal] uur").
 - Nieuwe labels zijn welkom: wat onze tabel niet kent, toont het systeem als "onbekende open plek, in te vullen door inkoper", nooit stil.
+- Een standaardwaarde in het label (`[INVULLEN: aantal, voorstel 6]`) telt niet mee voor de herkenning en wordt nooit een voorstel: een voorstel heeft altijd een citaat uit een bron.
+
+## 7a. Bibliotheek van 141 (10 dec)
+
+- **De API kent 141 clausules** (`data/clausules.json`, gebouwd met `scripts/bouw_selectie.py` uit `eisen.yaml` na Octavians PR 11). Alle 119 ids van 9 dec bestaan nog, dus de site mag 119 of 141 ids sturen.
+- **De opnames blijven op de bibliotheek van 9 dec (119).** Dat geldt voor `ui/proef/meetbaar-zaaksysteem-saas.json`, `ui/proef/meetbaar-bag-purmerend.json` en hun selecties `data/selectie-*.json`. Die selectiebestanden bevatten zelf de oude teksten; de pinnen in `test/proef-*.test.js` en `test/casus-bag.test.js` blijven daarom gelijk. Wie ze naar 141 wil zetten, draait `bouw_selectie.py`, commit de selectiebestanden, neemt opnieuw op en zet de pinnen bewust om.
+- **Herkenning.** Octavian herschreef veel teksten. Drie grootheden vielen daardoor weg en zijn hersteld; oude en nieuwe zin worden allebei herkend (`test/meetregels-141.test.js`):
+  - `meldtermijn-incident`: "meldt elk incident … uiterlijk binnen [] uur nadat" en, op niveau 0, "meldt een incident binnen [] uur aan";
+  - `meldtermijn-zeggenschap`: "ten minste [] maanden voor de wijziging";
+  - `overgangsperiode-sanctie`: "blijft de dienst bovendien ten minste [] maanden werken", in een lid over sancties of blokkades.
+- **Eén valse herkenning voorkomen.** Een kaal label `datum` is alleen de ingangsdatum na "gaat in op". "Voorwaardelijk bewijs geldt tot uiterlijk [datum]" (`bewijs`, `bewijs-actueel`) en "uiterlijk op [datum] aan SEAL-…" (`groeipad-seal`) zijn nu onbekend in plaats van de ingangsdatum van het contract.
+- **Onder een bestaande regel gebracht:** "volgens het model [VNG of rijksmodel]" is het aanbestedingsfeit verwerkersovereenkomst. Een boete als percentage van de vergoeding, in dezelfde zin als "boete", is een beleidskeuze (`beleid-boetepercentage`).
+- **Vergelijking per casus** (mock, dezelfde 46 ids uit het selectiebestand, oude tegen nieuwe teksten):
+
+  | | zaaksysteem 9 dec | zaaksysteem 141 | BAG 9 dec | BAG 141 |
+  |---|---|---|---|---|
+  | open plekken | 36 | 60 | 37 | 64 |
+  | meetwaarde | 21 | 21 | 20 | 20 |
+  | aanbestedingsfeit | 9 | 10 | 9 | 10 |
+  | beleidskeuze | 4 | 8 | 3 | 7 |
+  | inschrijver | 2 | 2 | 2 | 2 |
+  | onbekend | 0 | 19 | 3 | 25 |
+  | grootheden (met voorstel) | 14 (13) | 14 (13) | 13 (12) | 13 (12) |
+  | dekking (gedekt van totaal) | 2 van 3 | 2 van 3 | 2 van 3 | 2 van 3 |
+  | vage termen | 4 | 7 | 4 | 7 |
+
+  Dezelfde grootheden krijgen een voorstel (alleen storingsdienst niet, zoals op 9 dec). De extra onbekende plekken zijn nieuwe plekken in herschreven teksten, geen verloren herkenning.
+- **De 22 nieuwe clausules** hebben samen 15 open plekken. Alleen de drie boetes in `sancties` worden herkend (beleidskeuze: twee boetebedragen en één boetepercentage); de andere 12 zijn onbekend, in te vullen door de inkoper. Geen ervan valt onder een bestaande grootheid. 14 nieuwe clausules hebben geen open plek.
+- **Kandidaten voor een nieuwe grootheid** (niet gebouwd; elke grootheid kost een chataanroep en vraagt bronnen): de duur van de medewerking aan de overstap (`dataoverdracht`, `exitplan-1`, `exitplan-3`, `sancties`, `zeggenschap`), de bewaartermijn van logs (`logboek`, `ict-toegangslogging`), de termijn om bevindingen of gebreken te herstellen (`backup`, `audit-1`, `audit-2`, `exitplan-1`, `exitplan-3`) en de grenzen van de aansprakelijkheid.
 
 ## 8. Inperking voor donderdag 11:00
 

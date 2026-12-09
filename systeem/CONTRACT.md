@@ -359,8 +359,8 @@ Bij `--alleen-metis` komt ook `metisToegevoegd` (tijdstip) op de opname, bij `--
 | `casus.selectie.tendersoort` | id van de tendersoort, of `null` | nee |
 | `casus.selectie.scope` | `{ omvang, schaal: { applicaties, organisaties }, veldgroepen, datasoorten, voorwaarden }`, de vorm van `selecteer.py` | nee |
 | `casus.toets` | antwoorden van de inkoper op toetsvraag B3 en/of B7: `{ beschikbaarheid: { B3?, B7? }, herkomst }`. Zie "Toetsantwoorden" | nee |
-| `gekozen` | 1 tot 119 clausule-id's uit `data/clausules.json`, elk één keer | ja |
-| `afvallers` | hoogstens 119, elk met `id` en `reden` (hoogstens 1000 tekens); `titel`, `regel`, `groep`, `zichtbaar` optioneel. De uitvoer van `CS.selectie` past zo | nee |
+| `gekozen` | 1 tot het aantal clausules in `data/clausules.json` (sinds 10 dec: 141), elk één keer. Alle 119 ids van 9 dec bestaan nog: een site op 119 of op 141 geeft een geldige aanvraag. De opnames zijn gemaakt met de bibliotheek van 9 dec (119) | ja |
+| `afvallers` | hoogstens zoveel als er clausules zijn (141), elk met `id` en `reden` (hoogstens 1000 tekens); `titel`, `regel`, `groep`, `zichtbaar` optioneel. De uitvoer van `CS.selectie` past zo | nee |
 | `inkoperDocumenten` | hoogstens 5, elk hoogstens 60.000 tekens, samen hoogstens 120.000. De tekst wordt niet bewaard (wel de geciteerde zinnen), maar passages gaan naar het taalmodel | nee |
 
 `voorbeeld` en `uitsluitenBronnen` kan de aanroeper niet meegeven: via de API is er dus geen leave-one-out.

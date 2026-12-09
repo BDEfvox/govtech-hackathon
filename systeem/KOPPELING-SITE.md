@@ -78,9 +78,14 @@ Let op:
   art. 28 als "niet gedekt". Hetzelfde gebeurt in de gegevensroute als de kolommen geen persoonsgegevens tonen en de
   gebruiker toch "ja" zegt. **Te repareren in de site:** geef het antwoord ook als `datasoorten` aan `selecteer` (in
   `zelfSelectie`); dan is de selectie gelijk aan die van de gegevensroute en van `selecteer.py`.
-- De site en `data/clausules.json` hebben elk 119 clausules; `contracten/regels/eisen.yaml` heeft er nu 141. Wordt
-  `site/js/selectieregels.js` opnieuw gemaakt, draai dan ook `python3 systeem/scripts/bouw_selectie.py`, commit
-  `data/clausules.json` en deploy de worker opnieuw. Anders geeft de API 400 `onbekende_clausule`.
+- De API kent sinds 10 dec alle 141 clausules uit `contracten/regels/eisen.yaml` (`data/clausules.json`). Alle 119 ids
+  van 9 dec bestaan nog. De site mag dus 119 of 141 ids sturen; beide geven 201 (`test/site-meetbaar-aanvraag.test.js`).
+  - Met een site van 119 toont het resultaatscherm de oude teksten, terwijl de API de teksten van 141 meetbaar maakt.
+    De 22 nieuwe clausules zijn dan niet gekozen en ook geen afvaller.
+  - De opnames (zaaksysteem en BAG Purmerend) zijn gemaakt met de bibliotheek van 9 dec (119) en blijven zo.
+  - Verandert `eisen.yaml` opnieuw: draai `python3 systeem/scripts/bouw_selectie.py`, commit alleen
+    `data/clausules.json` (zet `data/selectie-*.json` terug zolang de opnames op 119 staan) en deploy de worker opnieuw.
+    Anders geeft de API 400 `onbekende_clausule` voor nieuwe ids.
 - Kent de site looptijd, ingangsdatum, verlengingen, arrondissement of facturering, zet ze in `func`: dan zijn die open
   plekken meteen ingevuld.
 - Onbekende velden worden geweigerd. Fouten komen als `{ fout, code }`; `fout` is een Nederlandse zin die je kunt tonen.
