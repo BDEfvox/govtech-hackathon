@@ -188,8 +188,9 @@ dl.velden dd { margin: 0; overflow-wrap: anywhere; }
 .sbalken { display: grid; gap: .25rem; }
 .sb { position: relative; height: 1.5rem; background: var(--grijs-1); border-radius: 4px; }
 .sb .bar { position: absolute; left: 0; top: 0; bottom: 0; min-width: 2px; border-radius: 4px; }
-.sb .b0 { background: var(--blauw-donker); }
-.sb .b1 { background: var(--waarschuwing-lijn); }
+/* lichte vulling met donkere rand, zodat het donkere label op beide balken leesbaar blijft */
+.sb .b0 { background: #c7dcef; box-shadow: inset 0 0 0 2px var(--blauw-donker); }
+.sb .b1 { background: var(--waarschuwing-bg); box-shadow: inset 0 0 0 2px var(--waarschuwing-lijn); }
 .sb em { position: absolute; left: .5rem; top: 50%; transform: translateY(-50%); font-style: normal; font-size: .78rem; font-weight: 600; text-shadow: 0 0 3px #fff, 0 0 3px #fff; color: #1a1a1a; white-space: nowrap; }
 table.vergelijk-tabel { min-width: 40rem; }
 
