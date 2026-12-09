@@ -18,7 +18,7 @@
 
   // ---------------------------------------------------------------- toestand
   function nieuw() {
-    return { stap: 1, org: '', naam: '', richtlijnen: '', bestand: '', tender: '', tenderHand: false,
+    return { stap: 1, orgSoort: '', org: '', naam: '', richtlijnen: '', bestand: '', tender: '', tenderHand: false,
       gegevens: {}, gegevensHand: false, niveauOk: false, afwijking: null, weg: {}, toe: [], aftekenaar: '', functie: '' };
   }
   var S = nieuw();
@@ -185,6 +185,66 @@
   }
   var SOORT_REDEN = { tender: 'Alleen voor deze tender', systeem: 'Het systeem klopt hier niet' };
 
+
+  // ---------------------------------------------------------------- keuzelijsten (eerst soort organisatie, dan zoeken in de lijst)
+  var ORG_SOORTEN = [['gemeente', 'Gemeente', 'gemeente'], ['provincie', 'Provincie', 'provincie'], ['waterschap', 'Waterschap', 'waterschap'],
+    ['ministerie', 'Ministerie', 'ministerie'], ['uitvoering', 'Uitvoeringsorganisatie', 'organisatie'], ['samenwerking', 'Veiligheidsregio', 'veiligheidsregio'],
+    ['hogecolleges', 'Hoog College of adviesorgaan', 'organisatie'], ['openbaarlichaam', 'Caribisch Nederland', 'openbaar lichaam']];
+  function orgSoort() { if (!S.orgSoort && S.org) { orgNamen(); S.orgSoort = ORG_GROEP[S.org] || ''; } return S.orgSoort; }
+  function zichtbareNaam(n) { return String(n || '').replace(/ \((gemeente|provincie|openbaar lichaam)\)$/, ''); }
+  function orgKeuze() {
+    var gs = orgSoort(), rij = ORG_SOORTEN.filter(function (x) { return x[0] === gs; })[0];
+    return '<fieldset class="e-orgsoort"><legend class="e-label-veld">Ik werk voor een</legend><div class="e-tegels">' +
+      ORG_SOORTEN.map(function (x) { return '<button type="button" class="e-tegel" data-actie="orgsoort" data-id="' + x[0] + '" aria-pressed="' + (x[0] === gs) + '">' + esc(x[1]) + '</button>'; }).join('') +
+      '</div></fieldset>' +
+      (rij ? '<label class="e-label-veld" for="e-org">Welke ' + esc(rij[2]) + '?</label>' + combo('e-org', zichtbareNaam(S.org) || S._orgTekst || '', 'Typ de naam, bijvoorbeeld de eerste letters', 'Toon de lijst') : '');
+  }
+  function combo(id, waarde, placeholder, knopTekst) {
+    return '<div class="e-combo"><input id="' + id + '" class="e-veld e-combo__veld" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + id + '-lijst" autocomplete="off" value="' + esc(waarde) + '" placeholder="' + esc(placeholder) + '">' +
+      '<button type="button" class="e-combo__knop" tabindex="-1" data-combo="' + id + '" aria-label="' + esc(knopTekst) + '"></button>' +
+      '<ul class="e-combo__lijst" role="listbox" id="' + id + '-lijst" hidden></ul></div>';
+  }
+  function comboOpties(id) {
+    if (id === 'e-org') { orgNamen(); var gs = orgSoort(); return Object.keys(ORG_GROEP).filter(function (n) { return ORG_GROEP[n] === gs; }).map(function (n) { return { waarde: n, label: zichtbareNaam(n) }; }); }
+    return soorten().map(function (x) { return { waarde: x.id, label: x.label, extra: x.groep }; });
+  }
+  function plat(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function toonLijst(id, alles) {
+    var inv = document.getElementById(id), ul = document.getElementById(id + '-lijst'); if (!inv || !ul) return;
+    var q = alles ? '' : plat(inv.value).trim(), op = comboOpties(id);
+    var tref = op.filter(function (o) { return !q || plat(o.label).indexOf(q) >= 0 || plat(o.extra).indexOf(q) >= 0; });
+    tref.sort(function (a, b) { return (plat(b.label).indexOf(q) === 0) - (plat(a.label).indexOf(q) === 0); });
+    var max = 80;
+    ul.innerHTML = tref.slice(0, max).map(function (o, i) { return '<li role="option" id="' + id + '-o' + i + '" data-waarde="' + esc(o.waarde) + '" aria-selected="false">' + esc(o.label) + (o.extra ? ' <small>' + esc(o.extra) + '</small>' : '') + '</li>'; }).join('') +
+      (tref.length > max ? '<li class="e-combo__meer" aria-disabled="true">Nog ' + (tref.length - max) + ' meer. Typ verder om te zoeken.</li>' : '') +
+      (!tref.length ? '<li class="e-combo__meer" aria-disabled="true">Niets gevonden' + (id === 'e-naam' ? '. U kunt de naam gewoon zelf typen.' : '.') + '</li>' : '');
+    ul.hidden = false; inv.setAttribute('aria-expanded', 'true'); comboActief = { id: id, i: -1 };
+  }
+  var comboActief = null;
+  function sluitLijsten() { document.querySelectorAll('.e-combo__lijst').forEach(function (u) { u.hidden = true; }); document.querySelectorAll('.e-combo__veld').forEach(function (i) { i.setAttribute('aria-expanded', 'false'); i.removeAttribute('aria-activedescendant'); }); comboActief = null; }
+  function kies(id, waarde) {
+    var o = comboOpties(id).filter(function (x) { return x.waarde === waarde; })[0]; if (!o) return;
+    var inv = document.getElementById(id);
+    if (id === 'e-org') { S.org = o.waarde; S._orgTekst = ''; inv.value = o.label; }
+    else { S.tender = o.waarde; S.tenderHand = true; S.naam = o.label; inv.value = S.naam; }
+    sluitLijsten(); tekenHerkend();
+  }
+  function comboToets(ev) {
+    var inv = ev.target; if (!inv.classList || !inv.classList.contains('e-combo__veld')) return;
+    var ul = document.getElementById(inv.id + '-lijst'), items = ul ? ul.querySelectorAll('li[role="option"]') : [];
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      ev.preventDefault(); if (ul.hidden) toonLijst(inv.id); items = ul.querySelectorAll('li[role="option"]'); if (!items.length) return;
+      var i = comboActief && comboActief.id === inv.id ? comboActief.i : -1;
+      i = ev.key === 'ArrowDown' ? Math.min(items.length - 1, i + 1) : Math.max(0, i - 1);
+      items.forEach(function (li, k) { li.setAttribute('aria-selected', String(k === i)); });
+      items[i].scrollIntoView({ block: 'nearest' }); inv.setAttribute('aria-activedescendant', items[i].id); comboActief = { id: inv.id, i: i };
+    } else if (ev.key === 'Enter' && ul && !ul.hidden) {
+      var j = comboActief && comboActief.id === inv.id ? comboActief.i : -1;
+      if (j < 0 && items.length === 1) j = 0;
+      if (j >= 0) { ev.preventDefault(); kies(inv.id, items[j].getAttribute('data-waarde')); }
+    } else if (ev.key === 'Escape') sluitLijsten();
+  }
+
   // ---------------------------------------------------------------- schermen
   var STAPPEN = ['Uw tender', 'Beschermingsniveau', 'Eisen', 'Afronden'];
   function voortgang() {
@@ -224,11 +284,9 @@
       '<fieldset class="e-vinkjes"><legend>Welke gegevens komen in de dienst?</legend>' + vinkjes + '</fieldset></details></div>';
     return '<h1>Waar is uw tender voor?</h1>' +
       '<p class="e-intro">Vertel in uw eigen woorden wat u wilt inkopen. Plak de tekst uit uw stukken of kies een Word- of PDF-bestand. De site zoekt het beschermingsniveau en de eisen erbij.</p>' +
-      '<label class="e-label-veld" for="e-org">Ik werk voor</label>' +
-      '<input id="e-org" class="e-veld" list="e-orglijst" value="' + esc(S.org) + '" placeholder="Typ de naam van uw organisatie" autocomplete="off">' +
-      '<datalist id="e-orglijst">' + orgNamen().map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
+      orgKeuze() +
       '<label class="e-label-veld" for="e-naam">Naam van de inkoop</label>' +
-      '<input id="e-naam" class="e-veld" value="' + esc(S.naam) + '" placeholder="Bijvoorbeeld: nieuw zaaksysteem">' +
+      combo('e-naam', S.naam, 'Typ zelf een naam of kies een soort inkoop', 'Toon soorten inkoop') +
       '<label class="e-label-veld" for="e-tekst">Richtlijnen voor deze tender</label>' +
       '<div class="e-sleep" id="e-sleep"><textarea id="e-tekst" class="e-veld e-tekst" rows="8" placeholder="Bijvoorbeeld: Wij zoeken een zaaksysteem voor vergunningen en meldingen van inwoners. Medewerkers werken er dagelijks mee...">' + esc(S.richtlijnen) + '</textarea>' +
       '<p class="e-bestand"><label class="e-knop e-knop--licht" for="e-file">Word- of PDF-bestand kiezen</label><input type="file" id="e-file" accept=".docx,.pdf,.txt" hidden> ' +
@@ -500,11 +558,17 @@
     richtlijnen: 'Wij zoeken een zaaksysteem als dienst voor vergunningen, meldingen openbare ruimte en bezwaarschriften. Ongeveer 400 medewerkers werken er dagelijks mee. Het systeem bevat dossiers van inwoners met naam, adres en BSN, en koppelt met de BRP en DigiD. De voorkeur gaat uit naar Microsoft Azure.' };
 
   function opKlik(ev) {
+    var li = ev.target.closest('.e-combo__lijst li[data-waarde]');
+    if (li) return kies(li.parentNode.id.replace(/-lijst$/, ''), li.getAttribute('data-waarde'));
+    var ck = ev.target.closest('[data-combo]');
+    if (ck) { var cid = ck.getAttribute('data-combo'), ul = document.getElementById(cid + '-lijst'); if (ul && !ul.hidden) sluitLijsten(); else { toonLijst(cid, true); document.getElementById(cid).focus(); } return; }
+    if (!ev.target.closest('.e-combo')) sluitLijsten();
     var t = ev.target.closest('[data-actie]'); if (!t) return;
     var a = t.getAttribute('data-actie');
+    if (a === 'orgsoort') { var nid = t.getAttribute('data-id'); if (nid !== S.orgSoort) { S.orgSoort = nid; orgNamen(); if (ORG_GROEP[S.org] !== nid) { S.org = ''; S._orgTekst = ''; } } teken(); var vo = document.getElementById('e-org'); if (vo) { vo.focus(); toonLijst('e-org', true); } return; }
     if (a === 'verder') { if (S.stap === 2 && !S.afwijking) S.niveauOk = true; S.stap = Math.min(5, S.stap + 1); return teken(true); }
     if (a === 'terug') { S.stap = Math.max(1, S.stap - 1); return teken(true); }
-    if (a === 'voorbeeld') { S.org = VOORBEELD.org; S.naam = VOORBEELD.naam; S.richtlijnen = VOORBEELD.richtlijnen; S.tenderHand = false; S.gegevensHand = false; return teken(); }
+    if (a === 'voorbeeld') { S.org = VOORBEELD.org; S.orgSoort = ''; S.naam = VOORBEELD.naam; S.richtlijnen = VOORBEELD.richtlijnen; S.tenderHand = false; S.gegevensHand = false; return teken(); }
     if (a === 'afwijking-open') { S._afwijkOpen = true; return teken(); }
     if (a === 'afwijking-weg') { S.afwijking = null; S._afwijkOpen = false; return teken(); }
     if (a === 'afwijking-opslaan') {
@@ -536,8 +600,11 @@
   }
   function opInvoer(ev) {
     var t = ev.target;
-    if (t.id === 'e-org') { S.org = t.value; tekenHerkend(); }
-    else if (t.id === 'e-naam') { S.naam = t.value; tekenHerkend(); }
+    if (t.id === 'e-org') {
+      var gev = comboOpties('e-org').filter(function (o) { return plat(o.label) === plat(t.value).trim(); })[0];
+      S.org = gev ? gev.waarde : ''; S._orgTekst = gev ? '' : t.value; toonLijst('e-org'); tekenHerkend();
+    }
+    else if (t.id === 'e-naam') { S.naam = t.value; toonLijst('e-naam'); tekenHerkend(); }
     else if (t.id === 'e-tekst') { S.richtlijnen = t.value; clearTimeout(opInvoer.w); opInvoer.w = setTimeout(tekenHerkend, 250); }
     else if (t.id === 'e-wie') { S.aftekenaar = t.value; var ok = S.aftekenaar.trim().length > 1; document.querySelectorAll('[data-actie="word"],[data-actie="rapport"]').forEach(function (k) { k.disabled = !ok; }); var hint = document.getElementById('e-naamhint'); if (hint) hint.hidden = ok; bewaar(); }
     else if (t.id === 'e-functie') { S.functie = t.value; bewaar(); }
@@ -563,6 +630,9 @@
     m.addEventListener('click', opKlik);
     m.addEventListener('input', opInvoer);
     m.addEventListener('change', opWijzig);
+    m.addEventListener('keydown', comboToets);
+    m.addEventListener('focusin', function (e) { if (e.target.classList && e.target.classList.contains('e-combo__veld')) toonLijst(e.target.id, !e.target.value); });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.e-combo')) sluitLijsten(); });
     m.addEventListener('toggle', function (e) {
       var d = e.target; if (!d.getAttribute || !d.getAttribute('data-h')) return;
       S._open = S._open || {}; if (d.open) S._open[d.getAttribute('data-h')] = true; else delete S._open[d.getAttribute('data-h')];

@@ -97,3 +97,23 @@ details summary{cursor:pointer;color:#154273}
 
 .r-logovak{display:inline-block;border:1px dashed #aaa;color:#888;font-size:11px;font-weight:normal;padding:6px 8px;margin-right:8px;vertical-align:middle}
 .r-demo{font-size:11px;color:#777;border-top:1px solid #ddd;margin-top:16px;padding-top:6px}
+
+/* Keuzelijsten in Rijksoverheid-stijl: veld zo breed als de kolom, eigen pijl verticaal gecentreerd */
+.e-tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:4px 0 18px}
+.e-orgsoort{border:0;padding:0;margin:0}
+.e-tegel{font:inherit;text-align:left;background:#fff;color:#154273;border:2px solid #b4b4b4;border-radius:4px;padding:12px 14px;cursor:pointer;min-height:48px}
+.e-tegel:hover{border-color:#154273}
+.e-tegel[aria-pressed="true"]{border-color:#154273;background:#e5f1f9;font-weight:bold;box-shadow:inset 4px 0 0 #154273}
+.e-tegel:focus-visible{outline:3px solid #ffb612;outline-offset:1px}
+.e-combo{position:relative;width:100%}
+.e-combo__veld{padding-right:48px}
+.e-combo__knop{position:absolute;top:2px;right:2px;bottom:2px;width:44px;border:0;border-left:1px solid #d0d0d0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.e-combo__knop::before{content:"";width:9px;height:9px;border-right:2.5px solid #154273;border-bottom:2.5px solid #154273;transform:translateY(-3px) rotate(45deg)}
+.e-combo__veld[aria-expanded="true"]~.e-combo__knop::before{transform:translateY(3px) rotate(-135deg)}
+.e-combo__lijst{position:absolute;left:0;right:0;top:100%;z-index:30;margin:0;padding:0;list-style:none;background:#fff;border:2px solid #154273;border-top:0;max-height:320px;overflow-y:auto;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+.e-combo__lijst li{padding:10px 14px;cursor:pointer;border-top:1px solid #eee}
+.e-combo__lijst li small{color:#696969;margin-left:6px}
+.e-combo__lijst li:hover,.e-combo__lijst li[aria-selected="true"]{background:#e5f1f9;color:#154273}
+.e-combo__lijst li.e-combo__meer{cursor:default;color:#696969;font-style:italic}
+.e-combo__lijst li.e-combo__meer:hover{background:#fff}
+select.e-veld{appearance:none;-webkit-appearance:none;padding-right:48px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23154273' stroke-width='2.5'/%3E%3C/svg%3E") no-repeat right 16px center;cursor:pointer}
