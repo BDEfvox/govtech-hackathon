@@ -1,0 +1,144 @@
+# Applicatiefamilies: vaste toetsinvoer per soort applicatie (MATRIX-K-D.md hoofdstuk 0, 7b).
+# Bands vervangtijd: 0 tot 3 dagen, 1 tot 2 weken, 2 tot 3 maanden, 3 tot een jaar, 4 langer dan een jaar.
+# v_ja: V-vragen met ja (de rest nee). Alles is een startwaarde; het Kantoor stelt vast en kan afwijken.
+label: "teamvoorstel, Kantoor stelt vast"
+families:
+  zaaksysteem:
+    stap0: kern
+    b_scores: {B3: 3, B4: 3, B7: 3}
+    vervangtijd_band: 3
+    atlas_profiel: B
+    v_ja: [V4, V5]
+    bsn_aantal: 100000
+    integriteit_max: 4
+    onderbouwing: "Draagt vergunningen en zaken; een week zonder is op te vangen. Standaard-SaaS met koppelingen: 3 tot 12 maanden vervangen. Bevat BSN in bulk."
+  burgerzaken-brp:
+    stap0: kritiek
+    formeel_kritiek: true
+    b_scores: {B3: 4, B4: 4, B7: 4}
+    vervangtijd_band: 4
+    atlas_profiel: C
+    v_ja: [V3, V4, V5]
+    bsn_aantal: 1000000
+    integriteit_max: 5
+    verzwaring: true
+    onderbouwing: "Basisregistratie, balie kan hooguit een dag zonder. Bevat afgeschermde adressen (D4). Brongegevens basisregistratie, I5."
+  digid-koppeling:
+    stap0: kritiek
+    formeel_kritiek: true
+    b_scores: {B3: 5, B4: 4, B7: 5}
+    vervangtijd_band: 3
+    atlas_profiel: C
+    v_ja: [V4, V5]
+    financieel_of_inlog: true
+    integriteit_max: 4
+    onderbouwing: "Toegang tot vrijwel alle digitale dienstverlening; geen minuut zonder. Draagt inlog en BSN-verkeer."
+  m365-kantoor:
+    stap0: kern
+    b_scores: {B3: 4, B4: 3, B7: 4}
+    vervangtijd_band: 4
+    atlas_profiel: B
+    v_ja: [V4, V5, V6]
+    bijzonder: true
+    integriteit_max: 3
+    onderbouwing: "Mail en documenten; een dag zonder hapert het werk. Niet in een jaar te vervangen. Bevat verspreid bijzondere persoonsgegevens, dus D3."
+  website:
+    stap0: ondersteunend
+    b_scores: {B3: 3, B4: 2, B7: 3}
+    vervangtijd_band: 1
+    atlas_profiel: A
+    v_ja: [V8]
+    integriteit_max: 3
+    onderbouwing: "Publieke informatie, binnen 2 weken te herbouwen. Gegevens zijn openbaar."
+  intranet:
+    stap0: ondersteunend
+    b_scores: {B3: 2, B4: 1, B7: 2}
+    vervangtijd_band: 1
+    atlas_profiel: A
+    v_ja: [V5, V6]
+    integriteit_max: 2
+    onderbouwing: "Interne informatie; een week of meer zonder kan. Interne notities en namen (D2)."
+  gis:
+    stap0: kern
+    b_scores: {B3: 3, B4: 3, B7: 3}
+    vervangtijd_band: 2
+    atlas_profiel: A
+    v_ja: [V8]
+    integriteit_max: 3
+    onderbouwing: "Kaartlagen en ruimtelijke gegevens; een week zonder is op te vangen. Hoofdzakelijk openbare kaartdata."
+  belastingen-woz:
+    stap0: kern
+    b_scores: {B3: 3, B4: 4, B7: 3}
+    vervangtijd_band: 4
+    atlas_profiel: B
+    v_ja: [V4, V5]
+    bsn_aantal: 100000
+    financieel_of_inlog: true
+    integriteit_max: 5
+    onderbouwing: "Aanslagen kennen wettelijke termijnen (B4). Maatwerk en gekoppeld aan basisregistraties, dus langer dan een jaar. BSN en financiele gegevens."
+  sociaal-domein:
+    stap0: kern
+    b_scores: {B3: 4, B4: 4, B7: 4}
+    vervangtijd_band: 4
+    atlas_profiel: B
+    v_ja: [V4, V5]
+    bijzonder: true
+    bsn_aantal: 20000
+    integriteit_max: 5
+    onderbouwing: "Wmo en jeugdzorg: zorg aan kwetsbare inwoners mag niet stilvallen. Bijzondere persoonsgegevens (gezondheid), D3. Ketens met zorgaanbieders."
+  uitkeringen:
+    stap0: kritiek
+    b_scores: {B3: 5, B4: 5, B7: 5}
+    vervangtijd_band: 4
+    atlas_profiel: C
+    v_ja: [V4, V5]
+    bsn_aantal: 50000
+    financieel_of_inlog: true
+    integriteit_max: 5
+    onderbouwing: "Betalingen van levensonderhoud; geen minuut zonder. Maatwerk, ketens, langer dan een jaar. BSN en financiele gegevens."
+  iam:
+    stap0: kritiek
+    b_scores: {B3: 5, B4: 4, B7: 5}
+    vervangtijd_band: 4
+    atlas_profiel: C
+    v_ja: [V4, V5]
+    financieel_of_inlog: true
+    integriteit_max: 5
+    onderbouwing: "Identiteit en toegang: als dit uitvalt, valt alles uit. Bevat inloggegevens en sleutels. Identiteit en sleutelbeheer krijgen altijd minstens profiel B, hier C."
+  soc-logging:
+    stap0: kern
+    b_scores: {B3: 3, B4: 4, B7: 4}
+    vervangtijd_band: 4
+    atlas_profiel: B
+    v_ja: [V4, V5]
+    financieel_of_inlog: true
+    integriteit_max: 5
+    onderbouwing: "Logging en detectie; wettelijke plicht tot meldingen. Logs bevatten inloggegevens en IP-adressen. Logging krijgt altijd minstens profiel B."
+  back-up-herstel:
+    stap0: kritiek
+    b_scores: {B3: 4, B4: 4, B7: 5}
+    vervangtijd_band: 4
+    atlas_profiel: C
+    v_ja: [V3, V4, V5]
+    bijzonder: true
+    financieel_of_inlog: true
+    integriteit_max: 5
+    onderbouwing: "Herstel moet binnen uren. Back-ups bevatten alle gegevens, dus ook de zwaarste (erfregel): D4. Herstel krijgt altijd minstens profiel B, hier C."
+  meldkamer:
+    stap0: kritiek
+    formeel_kritiek: true
+    b_scores: {B3: 5, B4: 5, B7: 5}
+    vervangtijd_band: 4
+    atlas_profiel: C
+    v_ja: [V3, V4, V5]
+    integriteit_max: 5
+    verzwaring: true
+    onderbouwing: "Hulpverlening en openbare orde; geen minuut zonder. Gegevens kunnen levensgevaar opleveren (V3)."
+  facilitair:
+    stap0: ondersteunend
+    b_scores: {B3: 1, B4: 1, B7: 2}
+    vervangtijd_band: 0
+    atlas_profiel: A
+    v_ja: [V5]
+    integriteit_max: 2
+    onderbouwing: "Gebouwbeheer, kantine, reserveringen; weken zonder kan. Binnen 3 dagen te vervangen. Namen en kenmerken (D2)."
