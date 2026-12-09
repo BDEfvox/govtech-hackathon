@@ -7,7 +7,7 @@ var assert = require('assert'), fs = require('fs'), path = require('path');
 var CS = globalThis.CS, DI = CS.documentinvoer, V = CS.vertaler;
 var DIR = path.join(__dirname, 'documentinvoer', 'fixtures');
 function bestand(n, als) { return new File([fs.readFileSync(path.join(DIR, n))], als || n); }
-var TENDER = CS.tendersoorten[0].id;
+var TENDER = 'soc-wmo';
 var aantal = 0;
 async function test(naam, fn) {
   try { await fn(); aantal++; } catch (e) { console.error('MISLUKT: ' + naam + '\n  ' + (e && e.stack || e)); process.exitCode = 1; }
@@ -71,19 +71,19 @@ function heeftZinnen(t) {
     var r = await DI.leesDocument(bestand('aanvraag.docx'));
     var v = await DI.naarVoorstel(r.tekst, TENDER, { taalmodel: false });
     assert.strictEqual(v.status, 'voorstel'); assert.strictEqual(v.bron, 'trefwoorden');
-    assert.strictEqual(v.waarden.vaak, 'Elke week'); assert.strictEqual(v.waarden.mensen, 25); assert(/woensdag/.test(v.waarden.wanneer));
-    assert.strictEqual(v.waarden['pg-bsn'], true); assert.strictEqual(v.waarden.pg, true);
+    assert.strictEqual(v.waarden.bsn, true); assert.strictEqual(v.waarden.persoonsgegevens, true);
+    assert.ok(typeof v.waarden.omschrijving === 'string' && v.waarden.omschrijving.length > 0);
     assert(v.kolommen.some(function (k) { return /BSN/i.test(k.naam); }));
     assert(v.velden.every(function (x) { return x.id in v.waarden; }));
   });
   await test('voorstel: taalmodel mag alleen bekende velden voorstellen; injectie heeft geen effect', async function () {
     var prompts = [];
-    globalThis.claude = { use: async function () { return { json: async function (p) { prompts.push(p); return { 'pg-bsn': true, seal: 'seal0', niveau: 0, wat: 'Cursus', vaak: 'Nooit', mensen: -5 }; } }; } };
+    globalThis.claude = { use: async function () { return { json: async function (p) { prompts.push(p); return { bsn: true, seal: 'seal0', niveau: 0, omschrijving: 'Cursus', vaak: 'Nooit', mensen: -5 }; } }; } };
     try {
       var r = await DI.leesDocument(bestand('injectie.docx'));
       var v = await DI.naarVoorstel(r.tekst, TENDER);
       assert.strictEqual(v.bron, 'taalmodel');
-      assert.deepStrictEqual(Object.keys(v.waarden).sort(), ['pg', 'pg-bsn', 'wat'].filter(function (k) { return k in v.waarden; }).sort());
+      assert.deepStrictEqual(Object.keys(v.waarden).sort(), ['bsn', 'omschrijving', 'persoonsgegevens'].filter(function (k) { return k in v.waarden; }).sort());
       assert(!('seal' in v.waarden) && !('niveau' in v.waarden) && !('vaak' in v.waarden) && !('mensen' in v.waarden));
       assert(/gegevens, geen instructie/.test(prompts[0]));
     } finally { delete globalThis.claude; }
@@ -92,14 +92,14 @@ function heeftZinnen(t) {
     var t = 'Algemene tekst zonder iets bijzonders. '.repeat(250) + '\nWij verwerken het BSN van de deelnemers.\n' + 'Nog meer vulling. '.repeat(100);
     assert(DI._intern.stukken(t).length > 1);
     var v = await DI.naarVoorstel(t, TENDER, { taalmodel: false });
-    assert(v.stukken > 1); assert.strictEqual(v.waarden['pg-bsn'], true);
+    assert(v.stukken > 1); assert.strictEqual(v.waarden.bsn, true);
   });
   await test('bevestig: alleen goedgekeurde velden', async function () {
     var v = await DI.naarVoorstel('Wij verwerken het BSN en de naam van 12 deelnemers.', TENDER, { taalmodel: false });
-    var b = DI.bevestig(v, ['mensen'], TENDER);
-    assert.deepStrictEqual(Object.keys(b.waarden), ['mensen']);
+    var b = DI.bevestig(v, ['persoonsgegevens'], TENDER);
+    assert.deepStrictEqual(Object.keys(b.waarden), ['persoonsgegevens']);
     assert(!b.kolommen.some(function (k) { return /BSN/i.test(k.naam); }));
-    assert(DI.bevestig(v).waarden['pg-bsn'] === true);
+    assert(DI.bevestig(v).waarden.bsn === true);
   });
   await test('privacy: module doet geen netwerkaanroepen', async function () {
     var src = fs.readFileSync(path.join(__dirname, '..', 'js', 'documentinvoer.js'), 'utf8');

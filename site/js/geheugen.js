@@ -52,6 +52,18 @@
   /* ---- archief: complete tenders per organisatie ---- */
   function kloon(x) { return JSON.parse(JSON.stringify(x)); }
   function nieuwId() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  // Titel van een bewaarde tender: tendersoort plus datum, met de eigen naam erachter als die is ingevuld.
+  // Zonder bekende tendersoort blijft het de eigen naam (of 'Zonder naam'), zoals bij oudere bewaarde items.
+  function archiefTitel(state, datum) {
+    var a = (state && state.aankoop) || {};
+    var naam = ((a.naam || '') + '').trim();
+    var label = '';
+    ((CS.tendersoorten) || []).forEach(function (t) { if (t && t.id === a.tender) label = t.label || ''; });
+    if (!label) return naam || 'Zonder naam';
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datum || '');
+    var tekst = label + ' ' + (m ? m[3] + '-' + m[2] + '-' + m[1] : (datum || ''));
+    return naam && naam !== label ? tekst + ' - ' + naam : tekst;
+  }
   function bewaarTender(state) {
     try {
       var org = ((state && state.aankoop && state.aankoop.organisatie) || '').trim();
@@ -67,10 +79,11 @@
           nv.forEach(function (n) { if (sm.perNiveau && sm.perNiveau[n.id] && n.id !== 'uitzoeken') niveaus.push(n.label || n.id); });
         }
       } catch (e1) { /* niveaus zijn een extra */ }
+      var datum = new Date().toISOString().slice(0, 10);
       var item = {
         id: state.tenderId,
-        titel: ((state.aankoop.naam || '') + '').trim() || 'Zonder naam',
-        datum: new Date().toISOString().slice(0, 10),
+        titel: archiefTitel(state, datum),
+        datum: datum,
         aantal: state.kolommen.length,
         niveaus: niveaus,
         state: kopie
@@ -120,7 +133,7 @@
       nieuw.titel = 'Kopie van ' + bron.titel;
       nieuw.datum = new Date().toISOString().slice(0, 10);
       nieuw.state.tenderId = nieuw.id;
-      if (nieuw.state.aankoop) nieuw.state.aankoop.naam = nieuw.titel;
+      if (nieuw.state.aankoop) { var nm = ((nieuw.state.aankoop.naam || '') + '').trim(); nieuw.state.aankoop.naam = nm ? 'Kopie van ' + nm : 'Kopie'; }
       d.tenders.unshift(nieuw);
       schrijf(org, d);
       return nieuw.id;

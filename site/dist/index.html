@@ -3931,7 +3931,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       {
         id: 'kern',
         label: 'Kern',
-        proces: 'een kernproces',
+        proces: 'een proces',
         uitleg: 'Het proces is een belangrijke taak van uw organisatie. De gevolgen van uitval zijn tijdelijk op te vangen.'
       },
       {
@@ -4042,7 +4042,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       },
       {
         id: 'n-matrix', type: 'matrix',
-        reden: '{soort} in {proces}: {niveau} volgens de voorbeeldmatrix.'
+        reden: '{soort} in {proces}: {niveau} volgens de regels.'
       },
       {
         id: 'n-geheim', type: 'als', als: { v: 'geheim' }, niveau: 'seal4',
@@ -4209,7 +4209,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         uitleg: 'Bron van het aantal maatregelen per niveau: SEAL-2 28, SEAL-3 72, SEAL-4 113.'
       },
       lijst: ['euCsf', 'toets', 'svb'],
-      matrixHerkomst: 'Eigen voorbeeldmatrix van het team. Niet vastgesteld beleid.'
+      matrixHerkomst: 'Eigen regels van het team. Niet vastgesteld beleid.'
     }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -4225,6 +4225,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   {
     "id": "bsn",
     "naam": "BSN",
+    "label": "wettelijk identificatienummer (art. 46 UAVG)",
+    "datasoort": "identificatienummer",
     "trefwoorden": [
       "bsn",
       "burgerservicenummer",
@@ -4472,352 +4474,469 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   }
 ];
   CS.combinatieregels = [
-    {
-      "id": "bsn-geboorte-naam",
-      "groepen": [
-        "bsn",
-        "naam",
-        "geboortedatum"
-      ],
-      "naam": "Identiteitsmisbruik op naam van de burger",
-      "schade": "Aanvragen van krediet, abonnementen of toeslagen op naam van de burger; schulden en fraudesignalering bij het slachtoffer.",
-      "minSeal": "seal4",
-      "motivering": {
-        "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
-        "feiten": "AP en RvIG waarschuwen dat BSN met naam en geboortedatum voldoende is voor identiteitsfraude bij instanties die op deze gegevens vertrouwen.",
-        "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
-        "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL."
-      },
-      "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
-      "bronnen": [
-        "https://www.rijksoverheid.nl/onderwerpen/persoonsgegevens/burgerservicenummer-bsn",
-        "https://rvig.nl/sites/default/files/2024-09/Folder%20Identiteitsfraude.pdf",
-        "https://zoek.officielebekendmakingen.nl/stb-2007-288.pdf"
-      ],
-      "status": "afgeleid",
-      "gecontroleerd": "2026-12-09: BSN strikt persoonlijk en bekend als fraudemiddel (rijksoverheid); Wabb-gebruiksbeperkingen gezien. Combinatie BSN+naam+geboortedatum in geen enkele bron gevonden. AP- en RvIG-URL dood; feiten-tekst noemt AP/RvIG zonder bron."
+  {
+    "id": "bsn-geboorte-naam",
+    "groepen": [
+      "bsn",
+      "naam",
+      "geboortedatum"
+    ],
+    "naam": "Identiteitsmisbruik op naam van de burger",
+    "schade": "Aanvragen van krediet, abonnementen of toeslagen op naam van de burger; schulden en fraudesignalering bij het slachtoffer.",
+    "minSeal": "seal4",
+    "motivering": {
+      "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
+      "feiten": "AP en RvIG waarschuwen dat BSN met naam en geboortedatum voldoende is voor identiteitsfraude bij instanties die op deze gegevens vertrouwen.",
+      "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
+      "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL.",
+      "uitgebreid": "Het burgerservicenummer is bedoeld als sleutel waarmee overheidsorganen gegevens over dezelfde persoon betrouwbaar aan elkaar koppelen. Daarom mag het alleen worden gebruikt waar een wet dat toestaat. Naam en geboortedatum zijn daarentegen gegevens die veel mensen over u kennen. Elk van de drie is afzonderlijk beperkt schadelijk. Samen vormen ze echter de kern van wat veel instanties gebruiken om vast te stellen wie iemand is. Komt de combinatie in verkeerde handen, dan kan een derde zich bij instanties die hierop vertrouwen voordoen als u. Voor u betekent dat: schulden, abonnementen of aanvragen op uw naam, een onterechte registratie als wanbetaler of fraudeur en maanden werk om dit recht te zetten. Die schade is moeilijk te herstellen, omdat een BSN niet zomaar kan worden vervangen. Daarom krijgt de combinatie het hoogste niveau (SEAL-4), ook als de losse velden lager scoren. De AVG vraagt in artikel 32 om beveiliging die past bij het risico voor de betrokkene, en artikel 46 UAVG beperkt het gebruik van het BSN. Op rijksoverheid.nl staat dat het BSN strikt persoonlijk is en dat misbruik ervan identiteitsfraude kan opleveren. De precieze combinatie BSN, naam en geboortedatum is in de geraadpleegde bronnen niet letterlijk genoemd; dit is een eigen afleiding en moet nog juridisch worden getoetst."
     },
-    {
-      "id": "bsn-idkopie",
-      "groepen": [
-        "bsn",
-        "idKopie"
-      ],
-      "naam": "Volledige identiteitsovername",
-      "schade": "Een scan met BSN laat een derde zich overtuigend voordoen; schade is moeilijk terug te draaien.",
-      "minSeal": "seal4",
-      "motivering": {
-        "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
-        "feiten": "Combinatie van foto, documentnummer en BSN is de zwaarste identificatieset.",
-        "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
-        "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL."
-      },
-      "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
-      "bronnen": [
-        "https://rvig.nl/sites/default/files/2024-09/Folder%20Identiteitsfraude.pdf",
-        "https://www.rijksoverheid.nl/themas/onderwijs/hoger-onderwijs/vraag-en-antwoord/identiteitsfraude/wat-doe-ik-bij-mogelijke-identiteitsfraude"
-      ],
-      "status": "afgeleid",
-      "gecontroleerd": "2026-12-09: RvIG-folder: ID-kopie wordt misbruikt, een kopie is geen geldig ID; BSN niet genoemd. Zwaarste-set-claim (BSN+foto+documentnummer) niet onderbouwd."
+    "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
+    "bronnen": [
+      "https://www.rijksoverheid.nl/onderwerpen/persoonsgegevens/burgerservicenummer-bsn",
+      "https://rvig.nl/sites/default/files/2024-09/Folder%20Identiteitsfraude.pdf",
+      "https://zoek.officielebekendmakingen.nl/stb-2007-288.pdf"
+    ],
+    "status": "afgeleid",
+    "gecontroleerd": "2026-12-09: BSN strikt persoonlijk en bekend als fraudemiddel (rijksoverheid); Wabb-gebruiksbeperkingen gezien. Combinatie BSN+naam+geboortedatum in geen enkele bron gevonden. AP- en RvIG-URL dood; feiten-tekst noemt AP/RvIG zonder bron."
+  },
+  {
+    "id": "bsn-idkopie",
+    "groepen": [
+      "bsn",
+      "idKopie"
+    ],
+    "naam": "Volledige identiteitsovername",
+    "schade": "Een scan met BSN laat een derde zich overtuigend voordoen; schade is moeilijk terug te draaien.",
+    "minSeal": "seal4",
+    "motivering": {
+      "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
+      "feiten": "Combinatie van foto, documentnummer en BSN is de zwaarste identificatieset.",
+      "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
+      "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL.",
+      "uitgebreid": "Een kopie van een identiteitsbewijs bevat naam, geboortedatum, documentnummer, pasfoto en vaak het BSN. Het is bedoeld als bewijs dat u bent wie u zegt te zijn. Wie een kopie met BSN in handen krijgt, heeft daarmee in feite uw bewijs van identiteit, zonder dat u dat kunt intrekken zoals een wachtwoord. Voor u betekent dat het risico dat anderen op uw naam abonnementen, leningen of rekeningen afsluiten, en dat u daar later aan moet bewijzen dat u het niet was. Een identiteitskopie leeft bovendien lang: het gelekte bestand blijft jaren bruikbaar. De RvIG en rijksoverheid.nl waarschuwen dat kopieen van identiteitsbewijzen misbruikt kunnen worden en adviseren BSN en pasfoto af te schermen en een kopie te voorzien van een vermelding van doel en datum. Omdat de schade groot is en vaak niet te herstellen, ligt de combinatie op SEAL-4. Het zwaarst weegt dat het bewijs de burger zelf is, niet een systeem: u kunt niet 'nieuw' worden. Dit uitgangspunt volgt uit het risicogerichte beveiligingsprincipe van AVG artikel 32 en het proportionaliteitsbeginsel; de combinatie zelf is een eigen afleiding op basis van de RvIG-folder en moet nog worden getoetst."
     },
+    "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
+    "bronnen": [
+      "https://rvig.nl/sites/default/files/2024-09/Folder%20Identiteitsfraude.pdf",
+      "https://www.rijksoverheid.nl/themas/onderwijs/hoger-onderwijs/vraag-en-antwoord/identiteitsfraude/wat-doe-ik-bij-mogelijke-identiteitsfraude"
+    ],
+    "status": "afgeleid",
+    "gecontroleerd": "2026-12-09: RvIG-folder: ID-kopie wordt misbruikt, een kopie is geen geldig ID; BSN niet genoemd. Zwaarste-set-claim (BSN+foto+documentnummer) niet onderbouwd."
+  },
+  {
+    "id": "naam-iban-tel",
+    "groepen": [
+      "naam",
+      "iban",
+      "telefoon"
+    ],
+    "naam": "Betaalfraude en bankhelpdeskfraude",
+    "schade": "Geloofwaardige telefonische oplichting met rekeninggegevens; direct financieel verlies.",
+    "minSeal": "seal3",
+    "motivering": {
+      "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
+      "feiten": "Fraudehelpdesk en CBS melden hoge aantallen slachtoffers van bankhelpdeskfraude; kennis van IBAN verhoogt geloofwaardigheid.",
+      "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
+      "conclusie": "Minimaal SEAL-3 voor de combinatie, met opslag en sleutels in NL.",
+      "uitgebreid": "Wie uw naam, rekeningnummer en telefoonnummer kent, kan u bellen alsof hij van uw bank of een andere vertrouwde instantie is, en daarbij echt klinkende details noemen. Het is die geloofwaardigheid die oplichting succesvol maakt: u denkt dat alleen uw bank deze gegevens heeft. Elk van de drie gegevens is afzonderlijk algemeen bekend of weinig schadelijk, maar samen geven ze een aanvaller een overtuigend verhaal. De Fraudehelpdesk en banken melden jaarlijks grote bedragen aan schade door bankhelpdeskfraude, waarbij slachtoffers worden verleid tot overboeken of het delen van codes. Voor slachtoffers gaat het vaak om grote bedragen, soms uit spaargeld, en om schaamte en stress. Daarom krijgt deze combinatie SEAL-3: de schade is groot en komt snel, maar is in veel gevallen beperkt tot geld en door de bank gedeeltelijk te vergoeden, in tegenstelling tot identiteitsovername of medische blootstelling. Dit is risicogericht beveiligen zoals bedoeld in AVG artikel 32. De combinatie is op de websites van de Fraudehelpdesk en het CBS terug te vinden als kenmerk van deze fraudevorm, zij het niet als formele classificatie."
+    },
+    "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
+    "bronnen": [
+      "https://fraudehelpdesk.nl/wp-content/uploads/2025/02/Persbericht10022025final.pdf",
+      "https://www.cbs.nl/nl-nl/longread/rapportages/2025/online-veiligheid-en-criminaliteit-2024/4-online-oplichting-en-fraude"
+    ],
+    "status": "gevonden",
+    "gecontroleerd": "2026-12-09: Fraudehelpdesk persbericht (feb 2025): bankhelpdeskfraude, oplichter kent persoonsgegevens en rekeningnummer; financiele schade gemeld. CBS 2024: bankspoofing 11,7% van phishingslachtoffers."
+  },
+  {
+    "id": "email-authenticatie",
+    "groepen": [
+      "email",
+      "authenticatie"
+    ],
+    "naam": "Accountovername",
+    "schade": "Overname van accounts, ook van andere diensten via wachtwoordherstel en hergebruikte wachtwoorden.",
+    "minSeal": "seal4",
+    "motivering": {
+      "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
+      "feiten": "NCSC wijst op hergebruik van inloggegevens en de domino-effecten van een gelekt account.",
+      "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
+      "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL.",
+      "uitgebreid": "Een e-mailadres is bij veel diensten tegelijk uw gebruikersnaam en de plek waar een wachtwoordherstel naartoe gaat. Authenticatiegegevens zijn de sleutels: wachtwoorden, tokens, herstelcodes. Komen beide samen in verkeerde handen, dan kan een derde niet alleen inloggen op die ene dienst, maar via wachtwoordherstel ook op andere diensten waar u hetzelfde adres of hetzelfde wachtwoord gebruikt. Veel mensen hergebruiken wachtwoorden, waardoor een lek bij een kleine dienst gevolgen kan hebben bij uw bank, overheid of werkgever. Het NCSC wijst op de risico's van hergebruik van inloggegevens en van het niet gebruiken van meerdere inlogstappen. Voor u betekent een accountovername: toegang tot uw post, bestanden en betalingen, misbruik van uw naam richting contacten en het verlies van toegang tot uw eigen accounts. Dit hoogste niveau (SEAL-4) volgt uit de verspreiding van de schade over andere organisaties, waardoor ook een lek bij een organisatie met weinig gevoelige data grote gevolgen kan hebben. Authenticatiegegevens worden daarom nooit in leesbare vorm bewaard, ook niet bij een bewerker, en nooit buiten de EU verwerkt. Grondslag is AVG artikel 32 (passende beveiliging, waaronder pseudonimisering en versleuteling)."
+    },
+    "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
+    "bronnen": [
+      "https://www.rijksoverheid.nl/actueel/nieuws/2025/11/12/nederlanders-zetten-online-de-deur-open-voor-criminelen-driekwart-gebruikers-stelt-geen-tweestapsverificatie-in-voor-e-mail"
+    ],
+    "status": "gevonden",
+    "gecontroleerd": "2026-12-09: Rijksoverheid nov 2025: met toegang tot mailbox kunnen criminelen wachtwoorden van gekoppelde accounts wijzigen; 25% gebruikt 2FA op e-mail. NCSC-homepage niet gebruikt (geen inhoud)."
+  },
+  {
+    "id": "authenticatie-tel",
+    "groepen": [
+      "authenticatie",
+      "telefoon"
+    ],
+    "naam": "Omzeilen van tweede factor",
+    "schade": "Onderscheppen of omzetten van sms-codes en herstelprocedures; overname van DigiD-achtige toegang.",
+    "minSeal": "seal4",
+    "motivering": {
+      "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
+      "feiten": "Een telefoonnummer is vaak herstelkanaal voor accounts; samen met inloggegevens ontstaat volledige toegang.",
+      "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
+      "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL.",
+      "uitgebreid": "Veel diensten sturen een eenmalige code per sms of bellen u terug om vast te stellen dat u het zelf bent. Het telefoonnummer is daarmee een onderdeel van de beveiliging geworden en niet alleen een contactgegeven. Wie authenticatiegegevens en het telefoonnummer samen kent, staat dichter bij het overnemen van een account, omdat een tweede factor die via dat nummer loopt, kwetsbaarder is dan een factor die op uw eigen apparaat blijft. Voor u betekent het risico dat iemand anders toegang krijgt tot uw bank, uw overheidsaccount of uw e-mail, en dat u dat pas merkt als er al schade is. Het NCSC en andere beveiligingsorganisaties raden aan sms-codes waar mogelijk te vervangen door sterkere methoden. Omdat de volgende stap vaak een heel ander systeem is (zoals een DigiD-achtige toegang of een bankaccount), kan de schade verder reiken dan de organisatie die lekt. Daarom SEAL-4. De combinatie is een eigen afleiding uit het algemene advies over tweede factoren en moet nog door een deskundige worden getoetst. De juridische grondslag is AVG artikel 32 (beveiliging passend bij het risico)."
+    },
+    "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
+    "bronnen": [
+      "https://www.ncsc.nl/binaries/ncsc/documenten/factsheets/2019/juni/01/factsheet-gebruik-tweefactorauthenticatie/Factsheet_Gebruik+tweefactorauthenticatie+v1.2_mrt23_NL.pdf"
+    ],
+    "status": "afgeleid",
+    "gecontroleerd": "2026-12-09: NCSC-factsheet: 2FA veiliger dan alleen wachtwoord. SMS-codes en onderschepping worden niet genoemd: kernclaim niet gesteund."
+  },
+  {
+    "id": "gezondheid-naam",
+    "groepen": [
+      "gezondheid",
+      "naam"
+    ],
+    "naam": "Blootstelling van medische gegevens",
+    "schade": "Stigma, chantage, discriminatie bij verzekering of werk; niet herstelbaar na openbaarmaking.",
+    "minSeal": "seal4",
+    "motivering": {
+      "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
+      "feiten": "Gezondheid is bijzonder persoonsgegeven (AVG art. 9); een naam maakt het herleidbaar.",
+      "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
+      "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL.",
+      "uitgebreid": "Gezondheidsgegevens zijn bijzondere persoonsgegevens (AVG artikel 9). Het zijn gegevens die u niet kunt veranderen en waarvan openbaarmaking u kan raken in uw werk, uw verzekering, uw relaties en uw eigen gevoel van veiligheid. Zonder naam zijn zulke gegevens veel minder gevaarlijk: ze zijn dan niet aan een persoon te koppelen. Met naam wordt het een dossier over u. Voor u betekent een lek dat anderen van uw diagnose, medicatie of verzuim kunnen weten. Dat kan leiden tot stigma, chantage, benadeling door een werkgever of verzekeraar en schaamte. Eenmaal openbaar kan dit niet meer worden teruggedraaid. De AVG geeft deze gegevens een zwaardere bescherming, en de AP wijst er in zijn toezicht op zorg herhaaldelijk op dat beveiliging in de zorg op orde moet zijn. Daarom SEAL-4 voor de combinatie, ook als de gezondheidsgegevens zelf in een pseudoniem zijn opgeslagen: de sleutel waarmee de naam terug te vinden is, moet apart en hoger beveiligd zijn. Deze uitwerking van het risico is een eigen afleiding op basis van AVG artikel 9 en 32."
+    },
+    "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
+    "bronnen": [
+      "https://eur-lex.europa.eu/eli/reg/2016/679/oj/nld"
+    ],
+    "status": "afgeleid",
+    "gecontroleerd": "2026-12-09: EUR-Lex bereikbaar, AVG-identiteit bevestigd (2016/679). Artikel 9 niet zichtbaar in opgehaalde tekst. Wetten-URL (BWBR0040940) gaf veiligheidscontrole, verwijderd."
+  },
+  {
+    "id": "gezondheid-bsn",
+    "groepen": [
+      "gezondheid",
+      "bsn"
+    ],
+    "naam": "Medisch dossier gekoppeld aan identiteit",
+    "schade": "Koppeling van zorgdossiers aan de identiteit maakt misbruik en verkeerde zorgverlening mogelijk.",
+    "minSeal": "seal4",
+    "motivering": {
+      "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
+      "feiten": "BSN in de zorg is wettelijk beperkt; combinatie verhoogt impact aanzienlijk.",
+      "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
+      "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL.",
+      "uitgebreid": "In de zorg wordt het BSN wettelijk gebruikt om dossiers aan de juiste persoon te koppelen. Dat maakt het BSN daar tegelijk de sleutel tot het medisch dossier. Komt een bestand met gezondheidsgegevens en BSN in verkeerde handen, dan kan het aan elk ander bestand met dat BSN worden gekoppeld, ook zonder dat uw naam erin staat. Voor u betekent dat een groter risico dan een losse naam: het dossier kan niet alleen worden gelezen, maar ook worden verbonden met uw financiele, juridische en overheidsgegevens. Verkeerde of valse koppelingen kunnen leiden tot verkeerde zorg of verkeerde beslissingen. Omdat het BSN een wettelijk beperkt identificatiemiddel is (art. 46 UAVG en de Wet aanvullende bepalingen verwerking persoonsgegevens in de zorg) en gezondheidsgegevens bijzonder zijn (AVG artikel 9), is een lek van beide samen een van de zwaarste vormen van schade. SEAL-4, met koppelsleutel in Nederland. Het precieze risico van deze combinatie is een eigen afleiding en moet worden getoetst door een jurist met zorgkennis."
+    },
+    "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
+    "bronnen": [
+      "https://zoek.officielebekendmakingen.nl/stb-2007-288.pdf",
+      "https://eur-lex.europa.eu/eli/reg/2016/679/oj/nld"
+    ],
+    "status": "afgeleid",
+    "gecontroleerd": "2026-12-09: Wabb (Stb 2007 288) art. 1d, 10, 11: BSN-gebruik beperkt tot wettelijk aangewezen gebruikers. Zorg wordt niet specifiek genoemd."
+  },
+  {
+    "id": "strafrecht-naam",
+    "groepen": [
+      "strafrecht",
+      "naam"
+    ],
+    "naam": "Reputatie- en veiligheidsschade",
+    "schade": "Blootstelling van strafrechtelijke gegevens leidt tot stigma, bedreiging en verlies van werk.",
+    "minSeal": "seal4",
+    "motivering": {
+      "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
+      "feiten": "Strafrechtelijke gegevens vallen onder AVG art. 10 en UAVG art. 32.",
+      "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
+      "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL.",
+      "uitgebreid": "Strafrechtelijke gegevens krijgen in de AVG een eigen, strenge regeling (artikel 10), uitgewerkt in de UAVG. De reden is dat zulke gegevens iemand blijvend kunnen stigmatiseren, ook als de zaak is afgedaan of de verdenking onterecht was. Zonder naam is een strafzaak anoniem; met naam is het een label op een persoon. Voor u betekent een lek dat buren, collega's, werkgevers of kwaadwillenden uw justitiele verleden of een onterechte verdenking kunnen kennen. Dat kan leiden tot verlies van werk, bedreiging, afpersing en uitsluiting uit gemeenschappen. Het kan bovendien leiden tot geweld jegens verdachten, getuigen en slachtoffers. De schade is in de praktijk niet terug te draaien, omdat informatie online blijft circuleren. Daarom SEAL-4, ook voor dossiers die nog maar kort geleden zijn aangelegd. Dit is een eigen afleiding op basis van de regels voor strafrechtelijke gegevens in de AVG en UAVG; de classificatie moet nog worden getoetst door een jurist."
+    },
+    "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
+    "bronnen": [
+      "https://eur-lex.europa.eu/eli/reg/2016/679/oj/nld"
+    ],
+    "status": "afgeleid",
+    "gecontroleerd": "2026-12-09: EUR-Lex bevestigd; art. 10 AVG niet zichtbaar. UAVG-verwijzing niet te openen (veiligheidscontrole), verwijderd."
+  },
+  {
+    "id": "biometrie-naam",
+    "groepen": [
+      "biometrie",
+      "naam"
+    ],
+    "naam": "Onomkeerbare biometrische compromittering",
+    "schade": "Biometrie kan niet worden vervangen; permanente impersonatie en deepfake-risico.",
+    "minSeal": "seal4",
+    "motivering": {
+      "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
+      "feiten": "Biometrie voor identificatie is bijzonder persoonsgegeven (AVG art. 9).",
+      "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
+      "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL.",
+      "uitgebreid": "Biometrische gegevens, zoals een gezichtsfoto, vingerafdruk of stem, zijn uniek voor u. In tegenstelling tot een wachtwoord kunt u ze niet vervangen na een lek. De AVG behandelt biometrie voor identificatie als bijzondere persoonsgegevens (artikel 9). Zonder naam is een foto of vingerafdruk een los kenmerk; met naam wordt het een bewijsmiddel dat aan u gekoppeld is. Voor u betekent een lek dat anderen met uw gezicht of stem kunnen proberen systemen te misleiden die op biometrie vertrouwen, en dat uw gezicht kan worden gebruikt in nagemaakte beelden of geluidsopnames. Dat risico neemt toe met de ontwikkeling van technieken om beeld en geluid na te maken. De schade is blijvend, omdat het kenmerk niet kan worden ingetrokken. Daarom SEAL-4: bewaar biometrie bij voorkeur niet, of alleen als niet-omkeerbaar sjabloon, en bewaar het gescheiden van de naam. Dit is een eigen afleiding op basis van AVG artikel 9 en 32; het risico van nagemaakte beelden is in de literatuur breed beschreven maar hier niet aan een enkele bron gebonden."
+    },
+    "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
+    "bronnen": [
+      "https://eur-lex.europa.eu/eli/reg/2016/679/oj/nld"
+    ],
+    "status": "afgeleid",
+    "gecontroleerd": "2026-12-09: EUR-Lex bevestigd; art. 9 (biometrie) niet zichtbaar in opgehaalde tekst."
+  },
+  {
+    "id": "adres-locatie-kind",
+    "groepen": [
+      "kinderen",
+      "adres",
+      "locatie"
+    ],
+    "naam": "Fysieke veiligheid van kinderen",
+    "schade": "Kennis van waar een kind woont en verblijft schept risico op stalking of ontvoering.",
+    "minSeal": "seal4",
+    "motivering": {
+      "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
+      "feiten": "Minderjarigen verdienen specifieke bescherming (AVG overweging 38).",
+      "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
+      "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL.",
+      "uitgebreid": "Kinderen zijn een kwetsbare groep en krijgen in de AVG extra aandacht (overweging 38). Het woonadres van een kind in combinatie met waar het zich regelmatig bevindt, zoals school of sportclub, geeft een goed beeld van wanneer en waar het te vinden is. Voor het kind en de ouders betekent een lek een risico op stalking, intimidatie of erger, en op ongewenst contact van volwassenen. Voor kinderen in een onveilige thuissituatie, zoals na een scheiding of bij een beschermde woonplek, kan een lek levensbedreigend zijn. Ook zonder kwade opzet kan zulke informatie het gevoel van veiligheid van het gezin aantasten. De schade is fysiek en emotioneel en kan niet worden hersteld door een correctie achteraf. Daarom SEAL-4, ook als het adres en de locatie los van elkaar bij verschillende afdelingen staan: de combinatie moet gescheiden worden gehouden. Dit is een eigen afleiding op basis van het risicobeginsel van AVG artikel 32 en de extra bescherming van kinderen; de combinatie is niet aan een specifieke bron ontleend."
+    },
+    "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
+    "bronnen": [
+      "https://eur-lex.europa.eu/eli/reg/2016/679/oj/nld"
+    ],
+    "status": "afgeleid",
+    "gecontroleerd": "2026-12-09: EUR-Lex bevestigd; overweging 38 niet zichtbaar. Bron steunt kinderbescherming niet inhoudelijk; schade-claim is eigen redenering."
+  },
+  {
+    "id": "adres-familie-locatie",
+    "groepen": [
+      "adres",
+      "familie",
+      "locatie"
+    ],
+    "naam": "Stalking en bedreiging",
+    "schade": "Opsporen van personen, vooral bij beschermde adressen of huiselijk geweld.",
+    "minSeal": "seal4",
+    "motivering": {
+      "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
+      "feiten": "Adres en bewegingspatroon samen maken fysieke bedreiging mogelijk.",
+      "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
+      "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL.",
+      "uitgebreid": "Het woonadres, de gezinsrelaties en de plekken waar iemand komt maken samen duidelijk waar een persoon te vinden is en wie bij hem hoort. Voor mensen die bescherming nodig hebben, zoals slachtoffers van huiselijk geweld, getuigen of mensen met een beschermd adres, kan dat gevaarlijk zijn. Het gevaar is dat een ex-partner of een ander met slechte bedoelingen iemand weer kan opsporen. Ook voor andere burgers kan het een gevoel van onveiligheid geven, bijvoorbeeld als bedreigingen gericht worden op familieleden. Voor u betekent een lek een kans op stalking, bedreiging of fysiek geweld. Zulke schade is niet te herstellen met een nieuw wachtwoord of een schadevergoeding. Daarom SEAL-4, met in het bijzonder een strikte scheiding tussen adresgegevens en bewegings- of familiegegevens. De combinatie is een eigen afleiding op basis van AVG artikel 32 (risico voor rechten en vrijheden) en is niet aan een specifieke bron ontleend; de uitwerking moet nog worden getoetst door een deskundige op het gebied van veiligheid."
+    },
+    "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
+    "bronnen": [
+      "https://eur-lex.europa.eu/eli/reg/2016/679/oj/nld"
+    ],
+    "status": "afgeleid",
+    "gecontroleerd": "2026-12-09: EUR-Lex bevestigd; stalking/bedreiging-claim staat niet in de bron. Eigen redenering."
+  },
+  {
+    "id": "inkomen-iban-naam",
+    "groepen": [
+      "inkomen",
+      "iban",
+      "naam"
+    ],
+    "naam": "Gerichte financiele uitbuiting",
+    "schade": "Gerichte oplichting en afpersing op basis van vermogenspositie.",
+    "minSeal": "seal3",
+    "motivering": {
+      "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
+      "feiten": "Financiele data maakt oplichting gerichter en geloofwaardiger.",
+      "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
+      "conclusie": "Minimaal SEAL-3 voor de combinatie, met opslag en sleutels in NL.",
+      "uitgebreid": "Inkomen, vermogen of schulden zeggen veel over iemands kwetsbaarheid en draagkracht. Met een naam en rekeningnummer erbij is het een profiel van een bepaald persoon. Dat kan door oplichters worden gebruikt om iemand gericht te benaderen: wie weinig heeft en schulden, is vatbaar voor 'snelle' leningen; wie veel heeft, voor beleggingsfraude of afpersing. Voor u betekent een lek het risico op gerichte oplichting, het verlies van uw spaargeld en schaamte over uw financiele situatie, ook als er geen fraude plaatsvindt. Gegevens over inkomen, toeslagen of uitkeringen zijn bovendien vaak onderdeel van overheidsdossiers, waardoor misbruik ook uw positie bij de overheid kan raken. Dit niveau (SEAL-3) is lager dan voor identiteit of gezondheid, omdat de schade doorgaans financieel is en gedeeltelijk te beperken door bank en melding, maar het blijft hoog. Het is een eigen afleiding op basis van AVG artikel 32; de combinatie is niet aan een specifieke bron ontleend en moet nog worden getoetst."
+    },
+    "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
+    "bronnen": [
+      "https://fraudehelpdesk.nl/wp-content/uploads/2025/02/Persbericht10022025final.pdf",
+      "https://www.cbs.nl/nl-nl/longread/rapportages/2025/online-veiligheid-en-criminaliteit-2024/4-online-oplichting-en-fraude"
+    ],
+    "status": "afgeleid",
+    "gecontroleerd": "2026-12-09: Persbericht: oplichter kent persoonsgegevens en rekeningnummer. Selectie op vermogenspositie niet gezien in bronnen."
+  },
+  {
+    "id": "werkgever-email-naam",
+    "groepen": [
+      "werkgever",
+      "email",
+      "naam"
+    ],
+    "naam": "Gerichte phishing en CEO-fraude",
+    "schade": "Spearphishing richting collega's en leidinggevenden met betalingsopdrachten.",
+    "minSeal": "seal3",
+    "motivering": {
+      "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
+      "feiten": "NCSC beschrijft gerichte phishing als hoofdvector voor compromittering van organisaties.",
+      "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
+      "conclusie": "Minimaal SEAL-3 voor de combinatie, met opslag en sleutels in NL.",
+      "uitgebreid": "Als iemand weet voor wie u werkt, wat uw functie is en wat uw e-mailadres is, kan hij berichten sturen die lijken te komen van een collega, leidinggevende of leverancier. Dat maakt phishing veel overtuigender dan een algemeen bericht. Het NCSC beschrijft gerichte phishing als een veelvoorkomende manier om binnen te komen bij organisaties. Voor u betekent het risico dat u wordt verleid om geld over te maken, inloggegevens te geven of een bijlage te openen, vaak met het idee dat u de organisatie helpt. U kunt daar zelf op worden aangesproken, terwijl de oorzaak bij een lek elders lag. Voor de organisatie betekent het mogelijk grote financiele schade en een verdere inbraak. Dit niveau (SEAL-3) weerspiegelt dat de schade groot kan zijn, maar dat de gegevens zelf minder gevoelig zijn dan identiteits- of gezondheidsgegevens en dat organisaties zich er met training en controles op kunnen voorbereiden. De classificatie is een eigen afleiding op basis van de NCSC-informatie en AVG artikel 32."
+    },
+    "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
+    "bronnen": [
+      "https://www.enisa.europa.eu/sites/default/files/2026-09/ENISA%20Threat%20Landscape%202026_Final.pdf"
+    ],
+    "status": "afgeleid",
+    "gecontroleerd": "2026-12-09: ENISA TL 2026 p.11: phishing 77,8% van social-engineering-intrusies; p.38/40: BEC genoemd. CEO-fraude niet gezien. NCSC-claim uit feiten niet bevestigd (homepage zonder phishinginhoud)."
+  },
+  {
+    "id": "bijzonder-naam",
+    "groepen": [
+      "bijzonder",
+      "naam"
+    ],
+    "naam": "Discriminatie en vervolging",
+    "schade": "Herleidbare informatie over herkomst, religie of overtuiging kan tot discriminatie of vervolging leiden.",
+    "minSeal": "seal4",
+    "motivering": {
+      "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
+      "feiten": "AVG art. 9 verbiedt verwerking, behoudens uitzonderingen; impact bij lek is zeer ernstig.",
+      "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
+      "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL.",
+      "uitgebreid": "Gegevens over ras of etnische afkomst, politieke opvattingen, godsdienst, vakbondslidmaatschap of seksuele gerichtheid zijn bijzondere persoonsgegevens: AVG artikel 9 verbiedt de verwerking ervan, behoudens uitzonderingen. De reden is de geschiedenis van discriminatie en vervolging op basis van zulke kenmerken. Zonder naam zijn het statistieken; met naam zijn het uitspraken over een persoon. Voor u betekent een lek dat anderen kunnen weten wat u zelf privé houdt. Dat kan leiden tot discriminatie bij werk of huisvesting, uitsluiting, bedreiging, geweld of, in andere landen of onder andere omstandigheden, vervolging. De schade is persoonlijk en onomkeerbaar: iemand die zijn overtuiging of geaardheid niet heeft gedeeld, kan dat niet ongedaan maken. Daarom SEAL-4, ook voor losse gegevens die indirect iets zeggen over zulke kenmerken, zoals achternamen of postcodes in combinatie met andere data. Dit is een eigen afleiding op basis van AVG artikel 9 en 32; de indirecte afleiding van kenmerken is een risico dat nader moet worden onderzocht."
+    },
+    "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
+    "bronnen": [
+      "https://eur-lex.europa.eu/eli/reg/2016/679/oj/nld"
+    ],
+    "status": "afgeleid",
+    "gecontroleerd": "2026-12-09: EUR-Lex bevestigd; art. 9 niet zichtbaar. Eerdere status gevonden was niet onderbouwd, nu afgeleid."
+  },
+  {
+    "id": "volmacht-bsn-idKopie",
+    "groepen": [
+      "kluis",
+      "bsn",
+      "naam"
+    ],
+    "naam": "Misbruik van machtigingen",
+    "schade": "Handtekeningen met identiteit maken valse volmachten en transacties mogelijk.",
+    "minSeal": "seal3",
+    "motivering": {
+      "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
+      "feiten": "Handtekening met BSN en naam is voldoende voor documentvervalsing.",
+      "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
+      "conclusie": "Minimaal SEAL-3 voor de combinatie, met opslag en sleutels in NL.",
+      "uitgebreid": "Een handtekening in combinatie met naam en BSN is wat nodig is om namens iemand op te treden: een machtiging, een volmacht of een formulier. Voor u betekent een lek het risico dat een derde stukken opstelt die lijken uit te gaan van u, bijvoorbeeld om een overeenkomst aan te gaan, gegevens op te vragen of een overdracht te laten verlopen. Omdat handtekeningen weinig worden gecontroleerd en machtigingen vaak als bewijs worden gezien, kan zo'n document lang geloofd worden voordat de misleiding blijkt. U kunt dan worden geconfronteerd met verplichtingen die u nooit bent aangegaan en moet bewijzen dat het niet uw handtekening of uw wil was. De RvIG en rijksoverheid.nl beschrijven misbruik van kopieen van identiteitsbewijzen en noemen handtekeningen niet specifiek; deze combinatie is daarom een eigen afleiding. SEAL-3 past omdat de schade doorgaans beperkt is tot de betreffende transactie en te betwisten is, maar de combinatie blijft kwetsbaar voor identiteitsmisbruik. De grondslag is AVG artikel 32."
+    },
+    "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
+    "bronnen": [
+      "https://www.rijksoverheid.nl/themas/onderwijs/hoger-onderwijs/vraag-en-antwoord/identiteitsfraude/wat-doe-ik-bij-mogelijke-identiteitsfraude",
+      "https://rvig.nl/sites/default/files/2024-09/Folder%20Identiteitsfraude.pdf"
+    ],
+    "status": "afgeleid",
+    "gecontroleerd": "2026-12-09: RvIG-folder en rijksoverheid: ID-kopie misbruik en abonnementen op naam; handtekening/volmacht niet genoemd. Combinatie BSN+naam+handtekening niet gevonden."
+  }
+];
+  // Aanname: twee organisaties lekken allebei. Concept, status per rij eerlijk aangegeven.
+  CS.kruisbesmetting = {
+  "aanname": "Twee organisaties, bijvoorbeeld twee ministeries of een gemeente en een zorgverlener, lekken allebei hun gegevens. Een kwaadwillende kan beide bestanden samenvoegen. Wat in elk bestand afzonderlijk beperkt schadelijk is, kan na samenvoeging een volledig profiel van de burger opleveren. Het risico zit dus niet alleen in wat een organisatie bewaart, maar in de sleutel waarmee bestanden aan elkaar passen.",
+  "algemeneRegel": "Geen gedeelde koppelsleutels of pseudoniemen tussen organisaties: elke organisatie gebruikt een eigen pseudoniem per burger, afgeleid met een sleutel die alleen die organisatie (of een Nederlandse vertrouwde partij) kent. Een koppelsleutel verlaat nooit de EU, bij voorkeur nooit Nederland. Koppeling tussen organisaties loopt via een wettelijk aangewezen tussenpartij en alleen waar een wettelijke grondslag bestaat.",
+  "sleutels": [
     {
-      "id": "naam-iban-tel",
-      "groepen": [
-        "naam",
-        "iban",
-        "telefoon"
-      ],
-      "naam": "Betaalfraude en bankhelpdeskfraude",
-      "schade": "Geloofwaardige telefonische oplichting met rekeninggegevens; direct financieel verlies.",
-      "minSeal": "seal3",
-      "motivering": {
-        "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
-        "feiten": "Fraudehelpdesk en CBS melden hoge aantallen slachtoffers van bankhelpdeskfraude; kennis van IBAN verhoogt geloofwaardigheid.",
-        "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
-        "conclusie": "Minimaal SEAL-3 voor de combinatie, met opslag en sleutels in NL."
-      },
-      "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
-      "bronnen": [
-        "https://fraudehelpdesk.nl/wp-content/uploads/2025/02/Persbericht10022025final.pdf",
-        "https://www.cbs.nl/nl-nl/longread/rapportages/2025/online-veiligheid-en-criminaliteit-2024/4-online-oplichting-en-fraude"
-      ],
+      "id": "bsn",
+      "naam": "BSN",
+      "minSeal": "seal4",
+      "gebruikRisico": "Is bedoeld als sleutel om overheidsgegevens aan elkaar te koppelen; wie twee gelekte bestanden met BSN heeft, kan ze zonder moeite samenvoegen tot een profiel van de burger.",
+      "ontwerpregel": "BSN alleen waar een wet het toestaat; nooit als gedeeld veld tussen organisaties in bestanden die buiten de eigen omgeving komen. Gebruik per organisatie een eigen afgeleid pseudoniem (bijvoorbeeld via de BSN-koppelregister-aanpak met polymorfe pseudonimisering). BSN-sleutelbeheer in Nederland.",
       "status": "gevonden",
-      "gecontroleerd": "2026-12-09: Fraudehelpdesk persbericht (feb 2025): bankhelpdeskfraude, oplichter kent persoonsgegevens en rekeningnummer; financiele schade gemeld. CBS 2024: bankspoofing 11,7% van phishingslachtoffers."
+      "bron": [
+        "https://logius.nl/sites/default/files/public/bestanden/diensten/eIDAS/Documentatie_Informatie%20privacyvriendelijk%20BSN.pdf"
+      ],
+      "bronOpmerking": "Logius-document: BSN is 'de sleutel tot gepersonaliseerde dienstverlening' en mag alleen aan organen voor hun wettelijke taak; BSNk geeft pseudoniemen die alleen de dienstverlener kan lezen. Dat het ontwerp 'per organisatie' hoort, is eigen afleiding."
     },
     {
-      "id": "email-authenticatie",
-      "groepen": [
-        "email",
-        "authenticatie"
-      ],
-      "naam": "Accountovername",
-      "schade": "Overname van accounts, ook van andere diensten via wachtwoordherstel en hergebruikte wachtwoorden.",
-      "minSeal": "seal4",
-      "motivering": {
-        "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
-        "feiten": "NCSC wijst op hergebruik van inloggegevens en de domino-effecten van een gelekt account.",
-        "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
-        "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL."
-      },
-      "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
-      "bronnen": [
-        "https://www.rijksoverheid.nl/actueel/nieuws/2025/11/12/nederlanders-zetten-online-de-deur-open-voor-criminelen-driekwart-gebruikers-stelt-geen-tweestapsverificatie-in-voor-e-mail"
-      ],
-      "status": "gevonden",
-      "gecontroleerd": "2026-12-09: Rijksoverheid nov 2025: met toegang tot mailbox kunnen criminelen wachtwoorden van gekoppelde accounts wijzigen; 25% gebruikt 2FA op e-mail. NCSC-homepage niet gebruikt (geen inhoud)."
-    },
-    {
-      "id": "authenticatie-tel",
-      "groepen": [
-        "authenticatie",
-        "telefoon"
-      ],
-      "naam": "Omzeilen van tweede factor",
-      "schade": "Onderscheppen of omzetten van sms-codes en herstelprocedures; overname van DigiD-achtige toegang.",
-      "minSeal": "seal4",
-      "motivering": {
-        "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
-        "feiten": "Een telefoonnummer is vaak herstelkanaal voor accounts; samen met inloggegevens ontstaat volledige toegang.",
-        "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
-        "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL."
-      },
-      "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
-      "bronnen": [
-        "https://www.ncsc.nl/binaries/ncsc/documenten/factsheets/2019/juni/01/factsheet-gebruik-tweefactorauthenticatie/Factsheet_Gebruik+tweefactorauthenticatie+v1.2_mrt23_NL.pdf"
-      ],
-      "status": "afgeleid",
-      "gecontroleerd": "2026-12-09: NCSC-factsheet: 2FA veiliger dan alleen wachtwoord. SMS-codes en onderschepping worden niet genoemd: kernclaim niet gesteund."
-    },
-    {
-      "id": "gezondheid-naam",
-      "groepen": [
-        "gezondheid",
-        "naam"
-      ],
-      "naam": "Blootstelling van medische gegevens",
-      "schade": "Stigma, chantage, discriminatie bij verzekering of werk; niet herstelbaar na openbaarmaking.",
-      "minSeal": "seal4",
-      "motivering": {
-        "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
-        "feiten": "Gezondheid is bijzonder persoonsgegeven (AVG art. 9); een naam maakt het herleidbaar.",
-        "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
-        "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL."
-      },
-      "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
-      "bronnen": [
-        "https://eur-lex.europa.eu/eli/reg/2016/679/oj/nld"
-      ],
-      "status": "afgeleid",
-      "gecontroleerd": "2026-12-09: EUR-Lex bereikbaar, AVG-identiteit bevestigd (2016/679). Artikel 9 niet zichtbaar in opgehaalde tekst. Wetten-URL (BWBR0040940) gaf veiligheidscontrole, verwijderd."
-    },
-    {
-      "id": "gezondheid-bsn",
-      "groepen": [
-        "gezondheid",
-        "bsn"
-      ],
-      "naam": "Medisch dossier gekoppeld aan identiteit",
-      "schade": "Koppeling van zorgdossiers aan de identiteit maakt misbruik en verkeerde zorgverlening mogelijk.",
-      "minSeal": "seal4",
-      "motivering": {
-        "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
-        "feiten": "BSN in de zorg is wettelijk beperkt; combinatie verhoogt impact aanzienlijk.",
-        "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
-        "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL."
-      },
-      "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
-      "bronnen": [
-        "https://zoek.officielebekendmakingen.nl/stb-2007-288.pdf",
-        "https://eur-lex.europa.eu/eli/reg/2016/679/oj/nld"
-      ],
-      "status": "afgeleid",
-      "gecontroleerd": "2026-12-09: Wabb (Stb 2007 288) art. 1d, 10, 11: BSN-gebruik beperkt tot wettelijk aangewezen gebruikers. Zorg wordt niet specifiek genoemd."
-    },
-    {
-      "id": "strafrecht-naam",
-      "groepen": [
-        "strafrecht",
-        "naam"
-      ],
-      "naam": "Reputatie- en veiligheidsschade",
-      "schade": "Blootstelling van strafrechtelijke gegevens leidt tot stigma, bedreiging en verlies van werk.",
-      "minSeal": "seal4",
-      "motivering": {
-        "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
-        "feiten": "Strafrechtelijke gegevens vallen onder AVG art. 10 en UAVG art. 32.",
-        "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
-        "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL."
-      },
-      "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
-      "bronnen": [
-        "https://eur-lex.europa.eu/eli/reg/2016/679/oj/nld"
-      ],
-      "status": "afgeleid",
-      "gecontroleerd": "2026-12-09: EUR-Lex bevestigd; art. 10 AVG niet zichtbaar. UAVG-verwijzing niet te openen (veiligheidscontrole), verwijderd."
-    },
-    {
-      "id": "biometrie-naam",
-      "groepen": [
-        "biometrie",
-        "naam"
-      ],
-      "naam": "Onomkeerbare biometrische compromittering",
-      "schade": "Biometrie kan niet worden vervangen; permanente impersonatie en deepfake-risico.",
-      "minSeal": "seal4",
-      "motivering": {
-        "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
-        "feiten": "Biometrie voor identificatie is bijzonder persoonsgegeven (AVG art. 9).",
-        "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
-        "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL."
-      },
-      "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
-      "bronnen": [
-        "https://eur-lex.europa.eu/eli/reg/2016/679/oj/nld"
-      ],
-      "status": "afgeleid",
-      "gecontroleerd": "2026-12-09: EUR-Lex bevestigd; art. 9 (biometrie) niet zichtbaar in opgehaalde tekst."
-    },
-    {
-      "id": "adres-locatie-kind",
-      "groepen": [
-        "kinderen",
-        "adres",
-        "locatie"
-      ],
-      "naam": "Fysieke veiligheid van kinderen",
-      "schade": "Kennis van waar een kind woont en verblijft schept risico op stalking of ontvoering.",
-      "minSeal": "seal4",
-      "motivering": {
-        "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
-        "feiten": "Minderjarigen verdienen specifieke bescherming (AVG overweging 38).",
-        "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
-        "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL."
-      },
-      "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
-      "bronnen": [
-        "https://eur-lex.europa.eu/eli/reg/2016/679/oj/nld"
-      ],
-      "status": "afgeleid",
-      "gecontroleerd": "2026-12-09: EUR-Lex bevestigd; overweging 38 niet zichtbaar. Bron steunt kinderbescherming niet inhoudelijk; schade-claim is eigen redenering."
-    },
-    {
-      "id": "adres-familie-locatie",
-      "groepen": [
-        "adres",
-        "familie",
-        "locatie"
-      ],
-      "naam": "Stalking en bedreiging",
-      "schade": "Opsporen van personen, vooral bij beschermde adressen of huiselijk geweld.",
-      "minSeal": "seal4",
-      "motivering": {
-        "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
-        "feiten": "Adres en bewegingspatroon samen maken fysieke bedreiging mogelijk.",
-        "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
-        "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL."
-      },
-      "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
-      "bronnen": [
-        "https://eur-lex.europa.eu/eli/reg/2016/679/oj/nld"
-      ],
-      "status": "afgeleid",
-      "gecontroleerd": "2026-12-09: EUR-Lex bevestigd; stalking/bedreiging-claim staat niet in de bron. Eigen redenering."
-    },
-    {
-      "id": "inkomen-iban-naam",
-      "groepen": [
-        "inkomen",
-        "iban",
-        "naam"
-      ],
-      "naam": "Gerichte financiele uitbuiting",
-      "schade": "Gerichte oplichting en afpersing op basis van vermogenspositie.",
+      "id": "naam+geboortedatum",
+      "naam": "Naam + geboortedatum",
       "minSeal": "seal3",
-      "motivering": {
-        "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
-        "feiten": "Financiele data maakt oplichting gerichter en geloofwaardiger.",
-        "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
-        "conclusie": "Minimaal SEAL-3 voor de combinatie, met opslag en sleutels in NL."
-      },
-      "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
-      "bronnen": [
-        "https://fraudehelpdesk.nl/wp-content/uploads/2025/02/Persbericht10022025final.pdf",
-        "https://www.cbs.nl/nl-nl/longread/rapportages/2025/online-veiligheid-en-criminaliteit-2024/4-online-oplichting-en-fraude"
-      ],
+      "gebruikRisico": "Zonder BSN is dit de meest gebruikte reserve-sleutel; bestanden zijn er met enige onzekerheid mee te koppelen, vooral bij zeldzame namen.",
+      "ontwerpregel": "Niet als koppelveld tussen organisaties; bewaar geboortedatum zo grof als mogelijk (jaar of leeftijdsklasse) waar het doel dat toelaat.",
       "status": "afgeleid",
-      "gecontroleerd": "2026-12-09: Persbericht: oplichter kent persoonsgegevens en rekeningnummer. Selectie op vermogenspositie niet gezien in bronnen."
+      "bron": [
+        "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679"
+      ],
+      "bronOpmerking": "Dataminimalisatie (AVG art. 5 lid 1 c) en art. 25; koppelbaarheid van deze combinatie is eigen redenering."
     },
     {
-      "id": "werkgever-email-naam",
-      "groepen": [
-        "werkgever",
-        "email",
-        "naam"
-      ],
-      "naam": "Gerichte phishing en CEO-fraude",
-      "schade": "Spearphishing richting collega's en leidinggevenden met betalingsopdrachten.",
+      "id": "adres",
+      "naam": "Woonadres",
       "minSeal": "seal3",
-      "motivering": {
-        "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
-        "feiten": "NCSC beschrijft gerichte phishing als hoofdvector voor compromittering van organisaties.",
-        "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
-        "conclusie": "Minimaal SEAL-3 voor de combinatie, met opslag en sleutels in NL."
-      },
-      "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
-      "bronnen": [
-        "https://www.enisa.europa.eu/sites/default/files/2026-09/ENISA%20Threat%20Landscape%202026_Final.pdf"
-      ],
+      "gebruikRisico": "Adres is bij veel organisaties aanwezig en verbindt bestanden op huishoudniveau, ook zonder naam.",
+      "ontwerpregel": "Adres in een tweede organisatie alleen via eigen pseudoniem of grof (wijk); niet gedeeld tussen organisaties zonder wettelijke koppeling.",
       "status": "afgeleid",
-      "gecontroleerd": "2026-12-09: ENISA TL 2026 p.11: phishing 77,8% van social-engineering-intrusies; p.38/40: BEC genoemd. CEO-fraude niet gezien. NCSC-claim uit feiten niet bevestigd (homepage zonder phishinginhoud)."
+      "bron": [],
+      "bronOpmerking": "Eigen redenering; geen specifieke bron."
     },
     {
-      "id": "bijzonder-naam",
-      "groepen": [
-        "bijzonder",
-        "naam"
-      ],
-      "naam": "Discriminatie en vervolging",
-      "schade": "Herleidbare informatie over herkomst, religie of overtuiging kan tot discriminatie of vervolging leiden.",
-      "minSeal": "seal4",
-      "motivering": {
-        "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
-        "feiten": "AVG art. 9 verbiedt verwerking, behoudens uitzonderingen; impact bij lek is zeer ernstig.",
-        "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
-        "conclusie": "Minimaal SEAL-4 voor de combinatie, met opslag en sleutels in NL."
-      },
-      "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
-      "bronnen": [
-        "https://eur-lex.europa.eu/eli/reg/2016/679/oj/nld"
-      ],
-      "status": "afgeleid",
-      "gecontroleerd": "2026-12-09: EUR-Lex bevestigd; art. 9 niet zichtbaar. Eerdere status gevonden was niet onderbouwd, nu afgeleid."
-    },
-    {
-      "id": "volmacht-bsn-idKopie",
-      "groepen": [
-        "kluis",
-        "bsn",
-        "naam"
-      ],
-      "naam": "Misbruik van machtigingen",
-      "schade": "Handtekeningen met identiteit maken valse volmachten en transacties mogelijk.",
+      "id": "kenteken",
+      "naam": "Kenteken",
       "minSeal": "seal3",
-      "motivering": {
-        "grondslag": "AVG art. 5 lid 1 f en art. 32 (passende beveiliging naar risico); assume-breach uitgangspunt.",
-        "feiten": "Handtekening met BSN en naam is voldoende voor documentvervalsing.",
-        "afweging": "Elk veld afzonderlijk heeft beperkte schade; de combinatie maakt de aanvaller direct handelingsbekwaam. Schade is voor de burger vaak niet herstelbaar.",
-        "conclusie": "Minimaal SEAL-3 voor de combinatie, met opslag en sleutels in NL."
-      },
-      "ontwerpregel": "Een kritieke combinatie wordt nooit samen buiten EU/NL verwerkt of opgeslagen. Buiten de EU alleen gepseudonimiseerd of losgekoppeld, zodat de sleutel in NL blijft.",
-      "bronnen": [
-        "https://www.rijksoverheid.nl/themas/onderwijs/hoger-onderwijs/vraag-en-antwoord/identiteitsfraude/wat-doe-ik-bij-mogelijke-identiteitsfraude",
-        "https://rvig.nl/sites/default/files/2024-09/Folder%20Identiteitsfraude.pdf"
-      ],
+      "gebruikRisico": "Een kenteken is aan een persoon en aan bewegingen te koppelen en kruist bestanden van parkeren, handhaving en verkeer.",
+      "ontwerpregel": "Kenteken per organisatie pseudonimiseren; geen gedeelde kentekenregisters tussen organisaties zonder wettelijke grondslag; sleutel in NL.",
       "status": "afgeleid",
-      "gecontroleerd": "2026-12-09: RvIG-folder en rijksoverheid: ID-kopie misbruik en abonnementen op naam; handtekening/volmacht niet genoemd. Combinatie BSN+naam+handtekening niet gevonden."
+      "bron": [],
+      "bronOpmerking": "Eigen redenering; geen specifieke bron."
+    },
+    {
+      "id": "email",
+      "naam": "E-mailadres",
+      "minSeal": "seal2",
+      "gebruikRisico": "Mensen gebruiken hetzelfde adres bij veel diensten; het verbindt bestanden en dient als doel van wachtwoordherstel.",
+      "ontwerpregel": "Niet als koppelveld; waar mogelijk een eigen alias per organisatie.",
+      "status": "afgeleid",
+      "bron": [
+        "https://www.ncsc.nl"
+      ],
+      "bronOpmerking": "NCSC wijst algemeen op risico's van hergebruik van inloggegevens; koppeling tussen bestanden is eigen redenering."
+    },
+    {
+      "id": "telefoon",
+      "naam": "Telefoonnummer",
+      "minSeal": "seal2",
+      "gebruikRisico": "Verbindt bestanden en wordt gebruikt voor sms-verificatie.",
+      "ontwerpregel": "Niet als koppelveld; niet delen tussen organisaties zonder grondslag.",
+      "status": "afgeleid",
+      "bron": [],
+      "bronOpmerking": "Eigen redenering; geen specifieke bron."
+    },
+    {
+      "id": "iban",
+      "naam": "Bankrekening (IBAN)",
+      "minSeal": "seal3",
+      "gebruikRisico": "Verbindt betalingen en dossiers over organisaties heen en wordt gebruikt bij betaalfraude.",
+      "ontwerpregel": "IBAN per organisatie versleuteld of gepseudonimiseerd bewaren; geen gedeelde sleutel; sleutel in NL.",
+      "status": "afgeleid",
+      "bron": [],
+      "bronOpmerking": "Eigen redenering; geen specifieke bron."
     }
-  ];
-  if (typeof module !== "undefined" && module.exports) { module.exports = { veldgroepen: CS.veldgroepen, combinatieregels: CS.combinatieregels }; }
+  ],
+  "pseudoniem": {
+    "regel": "Pseudoniem per organisatie, niet per systeem of project dat toevallig dezelfde sleutel hergebruikt. Elke organisatie heeft een eigen sleutel; sleutels worden niet gedeeld en niet in dezelfde omgeving bewaard als de gegevens.",
+    "motivering": "AVG artikel 4 lid 5 definieert pseudonimisering als verwerking waarbij de gegevens niet meer aan een persoon zijn toe te schrijven zonder aanvullende informatie, die apart wordt bewaard. Artikelen 25 en 32 vragen om pseudonimisering als passende maatregel. Gebruiken twee organisaties hetzelfde pseudoniem, dan is die aanvullende informatie bij een lek niet meer nodig: de bestanden passen op elkaar. ENISA beschrijft in het rapport over geavanceerde pseudonimisering dat deterministische pseudoniemen koppelbaarheid tussen records behouden en dat domeinspecifieke pseudoniemen onkoppelbaarheid tussen domeinen kunnen geven.",
+    "status": "gevonden",
+    "bron": [
+      "https://www.enisa.europa.eu/sites/default/files/publications/ENISA%20Report%20-%20Data%20Pseudonymisation%20-%20Advanced%20Techniques%20and%20Use%20Cases.pdf",
+      "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679"
+    ],
+    "bronOpmerking": "ENISA-passage (par. 2.2 en 3.1) geopend en bevestigd. AVG-artikelen niet geopend (eur-lex gaf robots-fout); inhoud uit eigen kennis, nog te verifieren."
+  },
+  "buitenEU": {
+    "regel": "Een koppelsleutel of de sleutel tot een pseudoniem verlaat nooit de EU; kritieke sleutels blijven in Nederland. Bestanden buiten de EU bevatten uitsluitend pseudoniemen waarmee zonder die sleutel niets te doen is.",
+    "motivering": "Alleen de organisatie met de sleutel kan een pseudoniem terugvoeren naar de persoon. Staat de sleutel buiten de EU, dan kan een buitenlandse autoriteit of aanvaller de sleutel en de gegevens samen bemachtigen, en vervalt het effect van pseudonimisering. Dit past bij AVG hoofdstuk V (doorgifte) en het uitgangspunt van de opdrachtgever dat gegevens in het buitenland 'alleen data' moeten zijn, zonder koppeling naar een persoon.",
+    "status": "afgeleid",
+    "bron": [
+      "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679"
+    ],
+    "bronOpmerking": "Eigen ontwerpredenering; AVG-tekst niet geopend."
+  }
+};
+  if (typeof module !== "undefined" && module.exports) { module.exports = { veldgroepen: CS.veldgroepen, combinatieregels: CS.combinatieregels, kruisbesmetting: CS.kruisbesmetting }; }
 })(typeof window !== "undefined" ? window : globalThis);
 
 </script>
@@ -5306,7 +5425,58 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     return plan;
   }
 
+  // ---------- kruisbesmetting (CS.kruisbesmetting): koppelsleutels die bestanden van twee organisaties verbinden ----------
+  function sleutelIdsVoorKop(naam, aanwezigeGroepen) {
+    var delen = kopDelen(naam), uit = [];
+    var gr = kolomGroepen({ naam: naam });
+    if (gr.indexOf('bsn') >= 0) uit.push('bsn');
+    if ((gr.indexOf('naam') >= 0 || gr.indexOf('geboortedatum') >= 0) && aanwezigeGroepen.naam && aanwezigeGroepen.geboortedatum) uit.push('naam+geboortedatum');
+    if (gr.indexOf('adres') >= 0) uit.push('adres');
+    if (trefwoordInKop(delen, 'kenteken')) uit.push('kenteken');
+    if (gr.indexOf('email') >= 0) uit.push('email');
+    if (gr.indexOf('telefoon') >= 0) uit.push('telefoon');
+    if (gr.indexOf('iban') >= 0) uit.push('iban');
+    return uit;
+  }
+
+  // Per kolom: hoogste vereiste uit de koppelsleutels, met een reden per sleutel. Alleen verhogen, nooit verlagen.
+  function kruisPlan(state) {
+    var kb = CS.kruisbesmetting, plan = {};
+    var sleutels = lijst(kb && kb.sleutels);
+    if (!sleutels.length) return plan;
+    var kols = lijst(state && state.kolommen).filter(Boolean), aanwezig = {};
+    kols.forEach(function (k) { kolomGroepen(k).forEach(function (g) { aanwezig[g] = true; }); });
+    kols.forEach(function (k) {
+      sleutelIdsVoorKop(k.naam, aanwezig).forEach(function (id) {
+        var sl = sleutels.filter(function (x) { return x.id === id; })[0];
+        if (!sl || !niveau(sl.minSeal)) return;
+        var p = plan[k.id] = plan[k.id] || { niveau: null, redenen: [] };
+        if (!p.niveau || rang(sl.minSeal) > rang(p.niveau)) p.niveau = sl.minSeal;
+        var tekst = 'kruisbesmetting: ' + sl.naam + ' verbindt bestanden van twee organisaties. ' + (sl.gebruikRisico || '') +
+          (sl.ontwerpregel ? ' Ontwerpregel: ' + sl.ontwerpregel : '') + (sl.status ? ' (status: ' + sl.status + ').' : '');
+        p.redenen.push(tekst);
+      });
+    });
+    return plan;
+  }
+
+  function metKruis(state, kolom, uit) {
+    var kp = kruisPlan(state || {})[kolom.id];
+    if (!kp || !kp.niveau || uit.niveau === 'uitzoeken' || uit.handmatig) return uit;
+    if (rang(kp.niveau) <= rang(uit.niveau)) return uit;
+    var r = {};
+    Object.keys(uit).forEach(function (n) { r[n] = uit[n]; });
+    r.niveau = kp.niveau;
+    r.redenen = kp.redenen.concat(uit.redenen);
+    return r;
+  }
+
   function niveauVoorKolom(state, kolom, plan) {
+    if (!kolom) return basisNiveau(state, kolom);
+    return metKruis(state, kolom, niveauVoorKolomZonderKruis(state, kolom, plan));
+  }
+
+  function niveauVoorKolomZonderKruis(state, kolom, plan) {
     var u = basisNiveau(state, kolom);
     if (!kolom) return u;
     plan = plan || combiPlan(state || {});
@@ -14688,6 +14858,18 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   /* ---- archief: complete tenders per organisatie ---- */
   function kloon(x) { return JSON.parse(JSON.stringify(x)); }
   function nieuwId() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  // Titel van een bewaarde tender: tendersoort plus datum, met de eigen naam erachter als die is ingevuld.
+  // Zonder bekende tendersoort blijft het de eigen naam (of 'Zonder naam'), zoals bij oudere bewaarde items.
+  function archiefTitel(state, datum) {
+    var a = (state && state.aankoop) || {};
+    var naam = ((a.naam || '') + '').trim();
+    var label = '';
+    ((CS.tendersoorten) || []).forEach(function (t) { if (t && t.id === a.tender) label = t.label || ''; });
+    if (!label) return naam || 'Zonder naam';
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datum || '');
+    var tekst = label + ' ' + (m ? m[3] + '-' + m[2] + '-' + m[1] : (datum || ''));
+    return naam && naam !== label ? tekst + ' - ' + naam : tekst;
+  }
   function bewaarTender(state) {
     try {
       var org = ((state && state.aankoop && state.aankoop.organisatie) || '').trim();
@@ -14703,10 +14885,11 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
           nv.forEach(function (n) { if (sm.perNiveau && sm.perNiveau[n.id] && n.id !== 'uitzoeken') niveaus.push(n.label || n.id); });
         }
       } catch (e1) { /* niveaus zijn een extra */ }
+      var datum = new Date().toISOString().slice(0, 10);
       var item = {
         id: state.tenderId,
-        titel: ((state.aankoop.naam || '') + '').trim() || 'Zonder naam',
-        datum: new Date().toISOString().slice(0, 10),
+        titel: archiefTitel(state, datum),
+        datum: datum,
         aantal: state.kolommen.length,
         niveaus: niveaus,
         state: kopie
@@ -14756,7 +14939,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       nieuw.titel = 'Kopie van ' + bron.titel;
       nieuw.datum = new Date().toISOString().slice(0, 10);
       nieuw.state.tenderId = nieuw.id;
-      if (nieuw.state.aankoop) nieuw.state.aankoop.naam = nieuw.titel;
+      if (nieuw.state.aankoop) { var nm = ((nieuw.state.aankoop.naam || '') + '').trim(); nieuw.state.aankoop.naam = nm ? 'Kopie van ' + nm : 'Kopie'; }
       d.tenders.unshift(nieuw);
       schrijf(org, d);
       return nieuw.id;
@@ -15322,217 +15505,38 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
 
 </script>
 <script>
+// GEGENEREERD door tools/maak_tenderinvoer.py uit contracten/regels/invoer-per-tendersoort.yaml. Niet met de hand wijzigen.
 (function (root) {
   var CS = root.CS = root.CS || {};
-  // VOORLOPIG. Concept, opgesteld met behulp van AI. Vragen om gegevens te beschrijven zonder database.
+  // Concept, opgesteld met behulp van AI, nog niet getoetst door een inkoopdeskundige. Geen juridisch advies.
   // Het veld bepaalt niets over het niveau: het zegt alleen welke gegevens er zijn. De vaste regels beslissen daarna.
-  // veld = { id, label, type: 'tekst'|'getal'|'keuze'|'janee', opties?, alsId?, gegevens?: [{ naam, veldgroep | soort }] }
-  function t(id, label, gegevens, alsId) { return { id: id, label: label, type: 'tekst', gegevens: gegevens || [], alsId: alsId }; }
-  function n(id, label, gegevens) { return { id: id, label: label, type: 'getal', gegevens: gegevens || [] }; }
-  function k(id, label, opties) { return { id: id, label: label, type: 'keuze', opties: opties, gegevens: [] }; }
-  function j(id, label, gegevens, alsId) { return { id: id, label: label, type: 'janee', gegevens: gegevens || [], alsId: alsId }; }
-  function o(naam) { return { naam: naam, soort: 'openbaar' }; }
-  function g(veldgroep) { return { veldgroep: veldgroep }; }
-
-  var PG = 'pg';
-  var ti = CS.tenderinvoer = {
-    status: 'voorlopig',
-    algemeen: [
-      t('wat', 'Wat wilt u inkopen of laten doen?', [o('Omschrijving van de dienst')]),
-      k('vaak', 'Hoe vaak?', ['Eenmalig', 'Elke dag', 'Elke week', 'Elke maand', 'Elk jaar']),
-      t('wanneer', 'Wanneer (dag en tijd)?', [o('Planning en tijden')]),
-      n('mensen', 'Voor hoeveel mensen?', [o('Aantal deelnemers')]),
-      j(PG, 'Verwerkt de leverancier gegevens van personen?'),
-      j('pg-naam', 'Naam', [g('naam')], PG),
-      j('pg-contact', 'Contactgegevens (adres, telefoon, e-mail)', [g('adres'), g('telefoon'), g('email')], PG),
-      j('pg-bsn', 'BSN', [g('bsn')], PG),
-      j('pg-financieel', 'Financiele gegevens (bankrekening, inkomen)', [g('iban'), g('inkomen')], PG),
-      j('pg-gezondheid', 'Gezondheid', [g('gezondheid')], PG),
-      j('pg-anders', 'Andere gegevens van personen', [{ naam: 'Overige gegevens van personen', soort: 'persoonsgegevens' }], PG)
-    ],
-    perGroep: {
-      'ICT': [
-        j('ict-inloggen', 'Medewerkers loggen in bij de leverancier', [g('authenticatie')]),
-        j('ict-burgers', 'Burgers of bedrijven gebruiken het systeem', [o('Gebruik door burgers of bedrijven')]),
-        j('ict-geboorte', 'Geboortedatum wordt vastgelegd', [g('geboortedatum')], PG),
-        n('ict-gebruikers', 'Aantal gebruikers van het systeem', [o('Gebruikersaantallen')]),
-        j('ict-koppeling', 'Koppeling met andere systemen', [o('Koppelingen met andere systemen')])
-      ],
-      'Sociaal domein en zorg': [
-        j('soc-dossier', 'Er is een dossier per cliënt', [{ naam: 'Cliëntdossier', soort: 'persoonsgegevens' }]),
-        j('soc-geboorte', 'Geboortedatum wordt vastgelegd', [g('geboortedatum')], PG),
-        j('soc-minderjarig', 'Het gaat (ook) om kinderen', [{ naam: 'Gegevens van minderjarigen', soort: 'bijzonder' }]),
-        j('soc-werkgever', 'Werkgever of inkomensbron wordt vastgelegd', [g('werkgever')], PG),
-        j('soc-familie', 'Gezinssituatie wordt vastgelegd', [g('familie')], PG),
-        j('soc-strafrecht', 'Strafrechtelijke gegevens komen voor', [g('strafrecht')], PG)
-      ],
-      'Fysiek domein en bouw': [
-        t('fys-plaats', 'Waar vindt het werk plaats?', [o('Plaats van het werk')]),
-        n('fys-bedrag', 'Geschatte waarde in euro', [o('Geschatte waarde')]),
-        j('fys-tekeningen', 'Er zijn tekeningen of plannen', [o('Tekeningen en plannen')]),
-        j('fys-kenteken', 'Kentekens worden vastgelegd', [{ naam: 'Kentekengegevens', soort: 'persoonsgegevens' }]),
-        j('fys-bewoners', 'Bewoners of eigenaren worden benaderd', [g('adres')], PG)
-      ],
-      'Facilitair': [
-        t('fac-gebouw', 'Voor welk gebouw of welke ruimte?', [o('Gebouw of ruimte')]),
-        j('fac-personeel', 'Personeel van de leverancier komt op locatie', [o('Aanwezigheid van leveranciers op locatie')]),
-        j('fac-pas', 'Er worden toegangspassen of sleutels uitgegeven', [{ naam: 'Toegangspassen en sleutels', soort: 'persoonsgegevens' }]),
-        j('fac-foto', 'Er worden foto\'s of beelden gemaakt', [g('biometrie')]),
-        j('fac-bezoekers', 'Bezoekers worden geregistreerd', [{ naam: 'Bezoekersregistratie', soort: 'persoonsgegevens' }])
-      ],
-      'Inhuur en advies': [
-        t('inh-functie', 'Welke functie of welk advies?', [o('Functie of adviesonderwerp')]),
-        n('inh-uren', 'Aantal uren per week', [o('Omvang in uren')]),
-        j('inh-systemen', 'Toegang tot systemen van de organisatie', [g('authenticatie')]),
-        j('inh-cv', 'Cv\'s of beoordelingen van kandidaten', [g('werkgever')]),
-        j('inh-vertrouwelijk', 'Vertrouwelijke stukken', [{ naam: 'Vertrouwelijke stukken', soort: 'wettelijk' }])
-      ],
-      'Veiligheid en handhaving': [
-        j('vei-beeld', 'Camerabeelden of foto\'s van personen', [g('biometrie')]),
-        j('vei-kenteken', 'Kentekens worden gelezen', [{ naam: 'Kentekengegevens', soort: 'persoonsgegevens' }]),
-        j('vei-strafrecht', 'Strafrechtelijke gegevens komen voor', [g('strafrecht')], PG),
-        j('vei-melding', 'Meldingen of verslagen van incidenten', [{ naam: 'Incidentmeldingen', soort: 'persoonsgegevens' }]),
-        j('vei-bewaren', 'Beelden of stukken moeten bewaard blijven', [o('Bewaarde stukken')])
-      ],
-      'Rijk-specifiek': [
-        j('rijk-geheim', 'Stukken zijn gerubriceerd', [{ naam: 'Gerubriceerde stukken', soort: 'staatsgeheim' }]),
-        j('rijk-wet', 'Gegevens die de wet noemt', [{ naam: 'Wettelijk geregelde gegevens', soort: 'wettelijk' }]),
-        j('rijk-burgers', 'Gegevens van burgers', [{ naam: 'Gegevens van burgers', soort: 'persoonsgegevens' }]),
-        j('rijk-ambtenaren', 'Gegevens van ambtenaren', [g('werkgever')], PG)
-      ],
-      'Provincie en waterschap': [
-        j('prov-gebied', 'Gegevens over een gebied of object', [o('Gebied of object')]),
-        j('prov-eigenaren', 'Eigenaren of grondgebruikers', [g('adres')], PG),
-        j('prov-belasting', 'Aanslagen of heffingen', [g('iban')], PG),
-        j('prov-sturing', 'Besturing van installaties op afstand', [{ naam: 'Besturingsgegevens', soort: 'wettelijk' }]),
-        n('prov-aantal', 'Aantal objecten', [o('Aantal objecten')])
-      ]
-    },
-    perTender: {
-      'fac-inrichting': [
-        t('inr-ruimte', 'Welke ruimte of ruimtes?', [o('Ruimte en inrichting')]),
-        n('inr-opp', 'Oppervlakte in m2', [o('Oppervlakte')]),
-        j('inr-reservering', 'Wie de ruimte huurt of reserveert wordt vastgelegd', [{ naam: 'Reserveringen op naam', soort: 'persoonsgegevens' }])
-      ],
-      'fac-schoonmaak': [
-        t('sch-gebouw', 'Welke gebouwen?', [o('Gebouwen en ruimtes')]),
-        j('sch-sleutel', 'De leverancier krijgt sleutels of toegang buiten kantoortijd', [o('Toegang buiten kantoortijd')]),
-        n('sch-opp', 'Oppervlakte in m2', [o('Oppervlakte')])
-      ],
-      'fac-catering': [
-        j('cat-allergie', 'Allergieën of dieetwensen van personen', [g('gezondheid')]),
-        j('cat-bestelling', 'Bestellingen op naam', [g('naam')], PG),
-        n('cat-porties', 'Aantal maaltijden per dag', [o('Aantal maaltijden')])
-      ],
-      'fac-beveiliging': [
-        j('bev-pas', 'Passen of foto\'s van medewerkers', [g('biometrie')]),
-        j('bev-bezoekers', 'Bezoekerslijst met namen', [g('naam')], PG),
-        t('bev-tijden', 'Op welke tijden is bewaking nodig?', [o('Bewakingstijden')])
-      ],
-      'fac-print': [
-        j('prt-scans', 'Gescande post of documenten', [o('Gescande documenten')]),
-        j('prt-post', 'Post met persoonlijke inhoud', [{ naam: 'Persoonlijke post', soort: 'persoonsgegevens' }]),
-        n('prt-pagina', 'Aantal pagina\'s per maand', [o('Aantal pagina\'s')])
-      ],
-      'fac-wagenpark': [
-        j('wag-kenteken', 'Kentekens en bestuurders', [{ naam: 'Kentekens en bestuurders', soort: 'persoonsgegevens' }]),
-        j('wag-rit', 'Ritgegevens met plaats en tijd', [g('locatie')]),
-        n('wag-aantal', 'Aantal voertuigen', [o('Aantal voertuigen')])
-      ],
-      'fac-reizen': [
-        j('rei-paspoort', 'Paspoortnummers van reizigers', [g('idDoc')]),
-        j('rei-geboorte', 'Geboortedatum van reizigers', [g('geboortedatum')]),
-        t('rei-bestemming', 'Naar welke bestemming?', [o('Bestemming')])
-      ],
-      'fac-opleiding': [
-        j('opl-cursisten', 'Cursisten staan op naam', [g('naam')], PG),
-        j('opl-resultaat', 'Resultaten per cursist', [{ naam: 'Cursusresultaten', soort: 'persoonsgegevens' }]),
-        t('opl-onderwerp', 'Welk onderwerp?', [o('Onderwerp van de opleiding')])
-      ],
-      'ict-saas': [
-        j('saas-inlog', 'Medewerkers loggen in', [g('authenticatie')]),
-        n('saas-gebruikers', 'Aantal gebruikers', [o('Aantal gebruikers')]),
-        j('saas-dossiers', 'Er worden dossiers of documenten opgeslagen', [o('Documenten en dossiers')])
-      ],
-      'ict-m365': [
-        j('m365-mail', 'E-mail en agenda\'s', [g('email')]),
-        n('m365-licenties', 'Aantal licenties', [o('Aantal licenties')]),
-        j('m365-bestanden', 'Bestanden op een gedeelde schijf', [o('Gedeelde bestanden')])
-      ],
-      'ict-web': [
-        j('web-formulier', 'Formulieren met gegevens van bezoekers', [g('email')]),
-        j('web-inlog', 'Inloggen met DigiD of een account', [g('authenticatie')]),
-        t('web-onderwerp', 'Waar gaat de website over?', [o('Onderwerp van de website')])
-      ],
-      'ict-werkplek': [
-        n('wp-aantal', 'Aantal werkplekken', [o('Aantal werkplekken')]),
-        j('wp-inlog', 'Medewerkers loggen in', [g('authenticatie')]),
-        j('wp-thuis', 'Thuiswerken', [o('Thuiswerken')])
-      ],
-      'soc-wmo': [
-        j('wmo-inwoners', 'Aanvragen van inwoners', [g('naam')]),
-        j('wmo-bsn', 'BSN van inwoners', [g('bsn')]),
-        j('wmo-gezondheid', 'Gezondheid of beperking', [g('gezondheid')])
-      ],
-      'soc-jeugd': [
-        j('jeu-kind', 'Gegevens van kinderen', [{ naam: 'Gegevens van minderjarigen', soort: 'bijzonder' }]),
-        j('jeu-bsn', 'BSN van kind of ouder', [g('bsn')]),
-        j('jeu-gezondheid', 'Gezondheid of zorgvraag', [g('gezondheid')])
-      ],
-      'fys-vastgoed': [
-        t('vas-pand', 'Welk pand?', [o('Pand')]),
-        j('vas-huurders', 'Huurders staan op naam', [g('naam')], PG),
-        n('vas-opp', 'Oppervlakte in m2', [o('Oppervlakte')])
-      ],
-      'fys-parkeren': [
-        j('par-kenteken', 'Kentekens', [{ naam: 'Kentekengegevens', soort: 'persoonsgegevens' }]),
-        j('par-vergunning', 'Vergunninghouders met adres', [g('adres')]),
-        j('par-betaling', 'Betalingen met bankrekening', [g('iban')])
-      ],
-      'vei-camera': [
-        j('cam-beeld', 'Beelden van personen', [g('biometrie')]),
-        j('cam-plaats', 'Plaats en tijd van de beelden', [g('locatie')]),
-        n('cam-aantal', 'Aantal camera\'s', [o('Aantal camera\'s')])
-      ],
-      'vei-evenementen': [
-        t('eve-evenement', 'Welk evenement?', [o('Evenement')]),
-        j('eve-aanvrager', 'Aanvrager staat op naam', [g('naam')]),
-        n('eve-bezoekers', 'Verwacht aantal bezoekers', [o('Aantal bezoekers')])
-      ],
-      'inh-interim': [
-        j('int-cv', 'Cv\'s en gesprekken', [g('werkgever')]),
-        j('int-systemen', 'Toegang tot systemen', [g('authenticatie')]),
-        n('int-uren', 'Aantal uren per week', [o('Omvang in uren')])
-      ]
-    }
-  };
-
-  // Een veld met gegevens van personen verschijnt pas als bij "gegevens van personen" ja is gekozen.
-  function persoonlijk(gg) {
-    return gg.veldgroep ? gg.veldgroep !== 'authenticatie' : (gg.soort === 'persoonsgegevens' || gg.soort === 'bijzonder');
-  }
-  function sluit(v) { if (!v.alsId && v.id !== PG && (v.gegevens || []).some(persoonlijk)) v.alsId = PG; }
-  ti.algemeen.forEach(sluit);
-  Object.keys(ti.perGroep).forEach(function (x) { ti.perGroep[x].forEach(sluit); });
-  Object.keys(ti.perTender).forEach(function (x) { ti.perTender[x].forEach(sluit); });
+  // veld = { id, label, type: tekst|getal|keuze|janee, voedt, waarde?, opties?, standaard?, min?, uitleg?, gegevens: [{ veldgroep | soort }] }
+  var P = [{"id":"omschrijving","label":"Wat wordt ingekocht? Een korte omschrijving of plak tekst uit een Word, PDF of mail.","type":"tekst","voedt":null,"gegevens":[]},{"id":"omvang","label":"Wat koopt u in?","type":"keuze","voedt":"scope.omvang","opties":["saas","hosting","beheer","advies","standaardsoftware"],"standaard":"saas","uitleg":"saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware = u draait het zelf","gegevens":[]},{"id":"applicaties","label":"Op hoeveel systemen of applicaties gaat dit contract van toepassing zijn?","type":"getal","voedt":"scope.schaal.applicaties","min":1,"gegevens":[]},{"id":"persoonsgegevens","label":"Verwerkt de leverancier gegevens van personen (naam, adres, e-mail)?","type":"janee","voedt":"scope.datasoorten","waarde":"persoonsgegevens","gegevens":[{"soort":"persoonsgegevens"}]},{"id":"authenticatie","label":"Loggen medewerkers of burgers in bij de leverancier?","type":"janee","voedt":"scope.veldgroepen","waarde":"authenticatie","gegevens":[{"veldgroep":"authenticatie"}]},{"id":"nis2","label":"Valt uw organisatie onder de NIS2 (Cyberbeveiligingswet)?","type":"janee","voedt":"scope.voorwaarden.nis2","uitleg":"Niet zeker? Antwoord \"weet ik niet\": de eis blijft staan met een open vraag.","gegevens":[]},{"id":"locatie-opslag","label":"Slaat de leverancier gegevens van u op (opslag of back-up)?","type":"janee","voedt":"scope.omvang","waarde":"hosting","gegevens":[]},{"id":"toegang","label":"Krijgt de tester toegang tot productiegegevens?","type":"janee","voedt":"scope.omvang","waarde":"beheer","gegevens":[]},{"id":"ai-hoogrisico","label":"Neemt de toepassing beslissingen over personen (bijv. toekenning, controle)?","type":"janee","voedt":"scope.voorwaarden.hoog-risico-ai","gegevens":[]},{"id":"standaardsoftware","label":"Draait de organisatie de software zelf (alleen licenties)?","type":"janee","voedt":"scope.omvang","waarde":"standaardsoftware","gegevens":[]},{"id":"toegang","label":"Krijgt de beheerder toegang tot gegevens in productie?","type":"janee","voedt":"scope.omvang","waarde":"beheer","gegevens":[]},{"id":"bijzonder","label":"Gaat het om gezondheid, strafrecht, biometrie of een kopie van een identiteitsbewijs?","type":"janee","voedt":"scope.datasoorten","waarde":"bijzonder","gegevens":[{"soort":"bijzonder"}]},{"id":"bsn","label":"Wordt het BSN verwerkt?","type":"janee","voedt":"scope.veldgroepen","waarde":"bsn","gegevens":[{"veldgroep":"bsn"}]},{"id":"kinderen","label":"Gaat het (ook) om kinderen?","type":"janee","voedt":"scope.veldgroepen","waarde":"kinderen","gegevens":[{"veldgroep":"kinderen"}]},{"id":"omvang","label":"Wat koopt u in?","type":"keuze","voedt":"scope.omvang","opties":["saas","hosting","beheer","advies","standaardsoftware"],"standaard":"advies","uitleg":"saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware = u draait het zelf","gegevens":[]},{"id":"adres","label":"Worden adressen van bewoners of eigenaren gebruikt?","type":"janee","voedt":"scope.veldgroepen","waarde":"adres","gegevens":[{"veldgroep":"adres"}]},{"id":"adres2","label":"Worden aanvragers met adres vastgelegd?","type":"janee","voedt":"scope.veldgroepen","waarde":"adres","gegevens":[{"veldgroep":"adres"}]},{"id":"kenteken","label":"Worden kentekens vastgelegd?","type":"janee","voedt":"scope.veldgroepen","waarde":"locatie","gegevens":[{"veldgroep":"locatie"}]},{"id":"toegang","label":"Krijgt de leverancier toegang tot gebouwen, systemen of gegevens?","type":"janee","voedt":"scope.omvang","waarde":"beheer","gegevens":[]},{"id":"beeld","label":"Worden foto's of camerabeelden van personen gemaakt?","type":"janee","voedt":"scope.veldgroepen","waarde":"biometrie","gegevens":[{"veldgroep":"biometrie"}]},{"id":"toegang","label":"Krijgt de inhuurkracht toegang tot systemen of gegevens van de organisatie?","type":"janee","voedt":"scope.omvang","waarde":"beheer","gegevens":[]},{"id":"vertrouwelijk","label":"Gaat het om stukken over personen of lopende procedures?","type":"janee","voedt":"scope.datasoorten","waarde":"persoonsgegevens","gegevens":[{"soort":"persoonsgegevens"}]},{"id":"iban","label":"Worden bankrekeningnummers en salarisgegevens verwerkt?","type":"janee","voedt":"scope.veldgroepen","waarde":"iban","gegevens":[{"veldgroep":"iban"}]},{"id":"locatie","label":"Worden locaties of kentekens van personen vastgelegd?","type":"janee","voedt":"scope.veldgroepen","waarde":"locatie","gegevens":[{"veldgroep":"locatie"}]},{"id":"beeld","label":"Worden camerabeelden van personen opgeslagen?","type":"janee","voedt":"scope.veldgroepen","waarde":"biometrie","gegevens":[{"veldgroep":"biometrie"}]},{"id":"gerubriceerd","label":"Zijn de stukken gerubriceerd (Departementaal Vertrouwelijk of hoger)?","type":"janee","voedt":"scope.opmerking","uitleg":"Geen selectieveld: leidt tot melding \"buiten dit hulpmiddel, volg het Rijksbeleid\"","gegevens":[]},{"id":"omvang","label":"Wat koopt u in?","type":"keuze","voedt":"scope.omvang","opties":["saas","hosting","beheer","advies","standaardsoftware"],"standaard":"beheer","uitleg":"saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware = u draait het zelf","gegevens":[]}];
+  var ti = CS.tenderinvoer = { status: "voorlopig", bron: "invoer-per-tendersoort.yaml", versie: 1 };
+  ti.algemeen = [P[0],P[3]];
+  ti.perGroep = {"ICT":[P[1],P[2]],"Sociaal domein en zorg":[P[1],P[11],P[12],P[13]],"Fysiek domein en bouw":[P[14],P[15]],"Facilitair":[P[14],P[18]],"Inhuur en advies":[P[14],P[20]],"Veiligheid en handhaving":[P[1],P[2],P[11],P[23]],"Rijk-specifiek":[P[1],P[2],P[11],P[12],P[5]],"Provincie en waterschap":[P[26],P[2]]};
+  ti.perTender = {"ict-saas":[P[4],P[5]],"ict-iaas":[P[4],P[5],P[6]],"ict-m365":[P[4],P[5]],"ict-zaak":[P[4],P[5]],"ict-dms":[P[4],P[5]],"ict-burgerzaken":[P[4],P[5]],"ict-bi":[P[4],P[5]],"ict-iam":[P[4],P[5]],"ict-soc":[P[4],P[5]],"ict-pentest":[P[4],P[5],P[7]],"ict-integratie":[P[4],P[5]],"ict-ai":[P[4],P[5],P[8]],"ict-werkplek":[P[4],P[5],P[9]],"ict-contact":[P[4],P[5]],"ict-maatwerk":[P[4],P[5]],"ict-beheer":[P[4],P[5],P[10]],"ict-datacenter":[P[4],P[5],P[6]],"ict-netwerk":[P[4],P[5]],"ict-iot":[P[4],P[5]],"ict-tenderplatform":[P[4],P[5]],"fys-vergunningen":[P[16]],"fys-parkeren":[P[17]],"fac-beveiliging":[P[19]],"inh-juridisch":[P[21]],"inh-salaris":[P[22],P[12]],"vei-camera":[P[24]],"rijk-gerubriceerd":[P[25]],"prov-subsidies":[P[5]],"prov-omgeving":[P[5]],"ws-keringen":[P[5]],"ws-zuivering":[P[5]],"ws-scada":[P[5]],"ws-belasting":[P[5]],"ws-peilbeheer":[P[5]]};
+  var GROEP = {"ict-saas":"ICT","ict-iaas":"ICT","ict-m365":"ICT","ict-zaak":"ICT","ict-dms":"ICT","ict-burgerzaken":"ICT","ict-bi":"ICT","ict-iam":"ICT","ict-soc":"ICT","ict-pentest":"ICT","ict-integratie":"ICT","ict-ai":"ICT","ict-werkplek":"ICT","ict-contact":"ICT","ict-web":"ICT","ict-maatwerk":"ICT","ict-beheer":"ICT","ict-datacenter":"ICT","ict-netwerk":"ICT","ict-gis":"ICT","ict-iot":"ICT","ict-tenderplatform":"ICT","soc-wmo":"Sociaal domein en zorg","soc-jeugd":"Sociaal domein en zorg","soc-beschermd":"Sociaal domein en zorg","soc-schuld":"Sociaal domein en zorg","soc-reintegratie":"Sociaal domein en zorg","soc-inburgering":"Sociaal domein en zorg","soc-leerlingenvervoer":"Sociaal domein en zorg","soc-wmo-vervoer":"Sociaal domein en zorg","soc-veilig-thuis":"Sociaal domein en zorg","soc-jgz":"Sociaal domein en zorg","soc-ggd":"Sociaal domein en zorg","soc-hulpmiddelen":"Sociaal domein en zorg","soc-fraude":"Sociaal domein en zorg","soc-clientondersteuning":"Sociaal domein en zorg","soc-kinderopvang":"Sociaal domein en zorg","fys-bouw":"Fysiek domein en bouw","fys-gww":"Fysiek domein en bouw","fys-onderhoud-openbare-ruimte":"Fysiek domein en bouw","fys-afval":"Fysiek domein en bouw","fys-riolering":"Fysiek domein en bouw","fys-energie":"Fysiek domein en bouw","fys-vastgoed":"Fysiek domein en bouw","fys-ontwerp":"Fysiek domein en bouw","fys-verlichting":"Fysiek domein en bouw","fys-groen":"Fysiek domein en bouw","fys-bodemsanering":"Fysiek domein en bouw","fys-verkeer":"Fysiek domein en bouw","fys-vergunningen":"Fysiek domein en bouw","fys-parkeren":"Fysiek domein en bouw","fys-woz":"Fysiek domein en bouw","fac-schoonmaak":"Facilitair","fac-catering":"Facilitair","fac-beveiliging":"Facilitair","fac-inrichting":"Facilitair","fac-print":"Facilitair","fac-wagenpark":"Facilitair","fac-drukwerk":"Facilitair","fac-opleiding":"Facilitair","fac-reizen":"Facilitair","inh-interim":"Inhuur en advies","inh-detachering":"Inhuur en advies","inh-ict":"Inhuur en advies","inh-advies":"Inhuur en advies","inh-juridisch":"Inhuur en advies","inh-accountant":"Inhuur en advies","inh-onderzoek":"Inhuur en advies","inh-salaris":"Inhuur en advies","inh-projectbureau":"Inhuur en advies","vei-camera":"Veiligheid en handhaving","vei-boa":"Veiligheid en handhaving","vei-crisis":"Veiligheid en handhaving","vei-bibob":"Veiligheid en handhaving","vei-persoonsgericht":"Veiligheid en handhaving","vei-anpr":"Veiligheid en handhaving","vei-brandweer":"Veiligheid en handhaving","vei-evenementen":"Veiligheid en handhaving","rijk-pdirekt":"Rijk-specifiek","rijk-reisdocumenten":"Rijk-specifiek","rijk-defensie":"Rijk-specifiek","rijk-gerubriceerd":"Rijk-specifiek","rijk-justitie":"Rijk-specifiek","rijk-belasting":"Rijk-specifiek","rijk-uitkeringen":"Rijk-specifiek","rijk-logius":"Rijk-specifiek","rijk-douane":"Rijk-specifiek","rijk-vreemdelingen":"Rijk-specifiek","rijk-statistiek":"Rijk-specifiek","rijk-subsidies":"Rijk-specifiek","rijk-diplomatie":"Rijk-specifiek","rijk-inlichtingen":"Rijk-specifiek","rijk-rws-ot":"Rijk-specifiek","rijk-kamerstukken":"Rijk-specifiek","rijk-rijksmail":"Rijk-specifiek","rijk-onderwijs":"Rijk-specifiek","prov-ov":"Provincie en waterschap","prov-wegen":"Provincie en waterschap","prov-natuur":"Provincie en waterschap","prov-subsidies":"Provincie en waterschap","prov-omgeving":"Provincie en waterschap","prov-gis":"Provincie en waterschap","ws-keringen":"Provincie en waterschap","ws-zuivering":"Provincie en waterschap","ws-scada":"Provincie en waterschap","ws-belasting":"Provincie en waterschap","ws-peilbeheer":"Provincie en waterschap"};
+  var LICHT = {"ict-web":{"label":"Website, intranet en contentbeheer","reden":"Lichte route: Website, intranet en contentbeheer valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"ict-gis":{"label":"Geo-informatiesysteem en kaartviewers","reden":"Lichte route: Geo-informatiesysteem en kaartviewers valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-bouw":{"label":"Utiliteitsbouw en renovatie (UAV 2012)","reden":"Lichte route: Utiliteitsbouw en renovatie (UAV 2012) valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-gww":{"label":"Grond-, weg- en waterbouw (UAV-GC)","reden":"Lichte route: Grond-, weg- en waterbouw (UAV-GC) valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-onderhoud-openbare-ruimte":{"label":"Beheer en onderhoud openbare ruimte","reden":"Lichte route: Beheer en onderhoud openbare ruimte valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-afval":{"label":"Afvalinzameling en -verwerking","reden":"Lichte route: Afvalinzameling en -verwerking valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-riolering":{"label":"Riolering en watersystemen","reden":"Lichte route: Riolering en watersystemen valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-energie":{"label":"Energietransitie en warmtenetten","reden":"Lichte route: Energietransitie en warmtenetten valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-vastgoed":{"label":"Vastgoedonderhoud en facility services gebouwen","reden":"Lichte route: Vastgoedonderhoud en facility services gebouwen valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-ontwerp":{"label":"Architect, ontwerp en ingenieursdiensten","reden":"Lichte route: Architect, ontwerp en ingenieursdiensten valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-verlichting":{"label":"Openbare verlichting","reden":"Lichte route: Openbare verlichting valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-groen":{"label":"Groenbeheer en bomen","reden":"Lichte route: Groenbeheer en bomen valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fys-bodemsanering":{"label":"Bodemonderzoek en -sanering","reden":"Lichte route: Bodemonderzoek en -sanering valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fac-schoonmaak":{"label":"Schoonmaak","reden":"Lichte route: Schoonmaak valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fac-catering":{"label":"Catering en bedrijfsrestaurant","reden":"Lichte route: Catering en bedrijfsrestaurant valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fac-inrichting":{"label":"Kantoormeubilair en inrichting","reden":"Lichte route: Kantoormeubilair en inrichting valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fac-wagenpark":{"label":"Wagenpark en mobiliteit","reden":"Lichte route: Wagenpark en mobiliteit valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fac-drukwerk":{"label":"Communicatie, drukwerk en campagnes","reden":"Lichte route: Communicatie, drukwerk en campagnes valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fac-opleiding":{"label":"Opleidingen en trainingen","reden":"Lichte route: Opleidingen en trainingen valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"fac-reizen":{"label":"Dienstreizen en evenementen","reden":"Lichte route: Dienstreizen en evenementen valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"inh-interim":{"label":"Interim-professionals en zzp (raamovereenkomst)","reden":"Lichte route: Interim-professionals en zzp (raamovereenkomst) valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"inh-detachering":{"label":"Detachering en uitzendkrachten","reden":"Lichte route: Detachering en uitzendkrachten valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"inh-advies":{"label":"Organisatie- en managementadvies","reden":"Lichte route: Organisatie- en managementadvies valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"inh-onderzoek":{"label":"Onderzoek, evaluatie en beleidsadvies","reden":"Lichte route: Onderzoek, evaluatie en beleidsadvies valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"inh-projectbureau":{"label":"Projectbureau en programmamanagement","reden":"Lichte route: Projectbureau en programmamanagement valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"prov-ov":{"label":"Concessie openbaar vervoer","reden":"Lichte route: Concessie openbaar vervoer valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"prov-wegen":{"label":"Provinciale wegen en kunstwerken","reden":"Lichte route: Provinciale wegen en kunstwerken valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"prov-natuur":{"label":"Natuurbeheer en stikstofmaatregelen","reden":"Lichte route: Natuurbeheer en stikstofmaatregelen valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."},"prov-gis":{"label":"Geo-informatie en ruimtelijke data provincie","reden":"Lichte route: Geo-informatie en ruimtelijke data provincie valt onder tendersoorten met SEAL-0 of 1; maximaal 5 vragen, geen database nodig."}};
 
   var SOORT_PER_GROEP = { biometrie: 'bijzonder', gezondheid: 'bijzonder', inkomen: 'bijzonder', strafrecht: 'bijzonder', bijzonder: 'bijzonder', authenticatie: 'wettelijk' };
-
-  function groepVan(tenderId) {
-    var l = CS.tendersoorten || [];
-    for (var i = 0; i < l.length; i++) if (l[i].id === tenderId) return l[i].groep;
-    return '';
-  }
   function eigen(obj, sleutel) { return Object.prototype.hasOwnProperty.call(obj, sleutel); }
 
   // De velden voor een tendersoort: algemeen, dan de groep, dan de soort.
   ti.velden = function (tenderId) {
-    var grp = groepVan(tenderId);
+    var grp = tenderId && eigen(GROEP, tenderId) ? GROEP[tenderId] : '';
     var uit = ti.algemeen.slice();
     if (grp && eigen(ti.perGroep, grp)) uit = uit.concat(ti.perGroep[grp]);
     if (tenderId && eigen(ti.perTender, tenderId)) uit = uit.concat(ti.perTender[tenderId]);
     return uit;
   };
+
+  // Lichte route volgens de yaml (lichte_route: true). Geen taalmodel, geen eigen drempel.
+  ti.lichteRoute = function (tenderId) {
+    if (tenderId && eigen(LICHT, tenderId)) return { licht: true, reden: LICHT[tenderId].reden, label: LICHT[tenderId].label };
+    return { licht: false, reden: '', label: '' };
+  };
+  ti.lichteTenders = function () { return Object.keys(LICHT); };
 
   ti.ingevuld = function (veld, waarde) {
     if (veld.type === 'janee') return waarde === true;
@@ -15549,6 +15553,11 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i];
     return null;
   }
+  function soortLabel(id) {
+    var l = (CS.regels && CS.regels.gegevenssoorten) || [];
+    for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i].label || id;
+    return id;
+  }
   function hoofd(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   // Kolomnaam voor een veldgroep, zo dat de bestaande combinatieregels de groep herkennen.
@@ -15564,27 +15573,33 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
 
   // Antwoorden -> kolomregels zoals state.kolommen ze heeft. Alleen de gegevens, geen niveau.
   ti.naarKolommen = function (tenderId, waarden) {
-    var uit = [], gezien = {};
+    var uit = [], gezien = {}, iets = false;
     waarden = waarden || {};
+    function voeg(naam, soort) {
+      if (gezien[naam.toLowerCase()]) return;
+      gezien[naam.toLowerCase()] = true;
+      uit.push({
+        blad: 'Uw antwoorden', naam: naam, itemId: null, regelId: null,
+        soort: soort, voorstelSoort: soort, reden: 'U gaf dit zelf op.', handmatig: false
+      });
+    }
     ti.velden(tenderId).forEach(function (v) {
       if (!ti.zichtbaar(v, waarden) || !ti.ingevuld(v, waarden[v.id])) return;
+      iets = true;
       (v.gegevens || []).forEach(function (gg) {
-        var naam, soort;
         if (gg.veldgroep) {
           var gr = veldgroep(gg.veldgroep);
-          if (!gr) return;
-          naam = naamVoorGroep(gr); soort = SOORT_PER_GROEP[gr.id] || 'persoonsgegevens';
-        } else { naam = gg.naam; soort = gg.soort; }
-        if (gezien[naam.toLowerCase()]) return;
-        gezien[naam.toLowerCase()] = true;
-        uit.push({
-          blad: 'Uw antwoorden', naam: naam, itemId: null, regelId: null,
-          soort: soort, voorstelSoort: soort, reden: 'U gaf dit zelf op.', handmatig: false
-        });
+          if (gr) voeg(naamVoorGroep(gr), SOORT_PER_GROEP[gr.id] || 'persoonsgegevens');
+        } else if (gg.soort) {
+          voeg(gg.naam || soortLabel(gg.soort), gg.soort);
+        }
       });
     });
+    // Wie de vragen heeft beantwoord zonder gegevens van personen te melden, houdt openbare gegevens over.
+    if (!uit.length && iets) voeg(soortLabel('openbaar'), 'openbaar');
     return uit;
   };
+
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -15657,9 +15672,9 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var m = laag.match(/\b(\d{1,6})\s*(mensen|personen|deelnemers|gasten|bezoekers|medewerkers|cursisten|werkplekken|gebruikers)\b/);
     if (m && ids.mensen) w.mensen = parseInt(m[1], 10);
 
-    if (ids.wat) {
+    if (ids.omschrijving) {
       var zin = t.trim().split(/(?<=[.!?])\s+/)[0] || '';
-      if (zin) w.wat = zin.slice(0, 200);
+      if (zin) w.omschrijving = zin.slice(0, 200);
     }
 
     // Soorten gegevens: de trefwoorden van de veldgroepen (zelfde als bij kolomnamen).
@@ -15669,8 +15684,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       if (v.type !== 'janee' || !v.gegevens) return;
       if (v.gegevens.some(function (gg) { return gg.veldgroep && groepen.indexOf(gg.veldgroep) >= 0; })) w[v.id] = true;
     });
-    if (ids.pg && (/persoonsgegevens|gegevens van (de )?(mensen|personen|deelnemers|gasten|bezoekers)|deelnemerslijst/.test(laag) ||
-      (velden || []).some(function (v) { return w[v.id] === true && v.alsId === 'pg'; }))) w.pg = true;
+    if (ids.persoonsgegevens && (/persoonsgegevens|gegevens van (de )?(mensen|personen|deelnemers|gasten|bezoekers)|deelnemerslijst/.test(laag) ||
+      (velden || []).some(function (v) { return w[v.id] === true && (v.gegevens || []).some(function (gg) { return gg.soort === 'persoonsgegevens' || gg.soort === 'bijzonder' || (gg.veldgroep && gg.veldgroep !== 'authenticatie'); }); }))) w.persoonsgegevens = true;
 
     // Keuzevelden: een optie die letterlijk in de tekst staat.
     (velden || []).forEach(function (v) {
@@ -15703,6 +15718,489 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   }
 
   CS.vertaler = { vertaal: vertaal, valideer: valideer, trefwoorden: trefwoorden, maakPrompt: maakPrompt, tijdslimiet: TIJDSLIMIET };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function (root) {
+  var CS = root.CS = root.CS || {};
+
+  // Leest Word (.docx), PDF en geplakte tekst in de browser, zonder netwerk en zonder bibliotheken.
+  // Alleen de tekst wordt gelezen; het bestand wordt niet bewaard of verstuurd.
+  // Een taalmodel (via CS.vertaler, alleen als dat beschikbaar is) mag alleen velden VOORSTELLEN;
+  // de gebruiker bevestigt en de vaste regels (indeling.js) beslissen daarna. Zonder taalmodel: trefwoorden.
+
+  var MAX_BESTAND = 50 * 1024 * 1024;
+  var MAX_UITGEPAKT = 32 * 1024 * 1024;
+  var MAX_TEKST = 40000;          // tekens die naar het voorstel gaan
+  var STUK = 3800;                // vertaler.js kapt af op 4000 tekens
+  var MAX_STUKKEN = 8;
+
+  var M_OUD_DOC = 'Dit is een oud Word-bestand (.doc). Sla het op als .docx of plak de tekst.';
+  var M_WACHTWOORD = 'Dit bestand is met een wachtwoord beveiligd. Sla het zonder wachtwoord op of plak de tekst.';
+  var M_KAPOT = 'Dit is geen geldig bestand, of het is beschadigd. Sla het opnieuw op of plak de tekst.';
+  var M_GROOT = 'Dit bestand is te groot. Plak alleen het relevante deel van de tekst.';
+  var M_TYPE = 'Dit bestandstype wordt niet ondersteund. Kies een .docx of .pdf, of plak de tekst.';
+  var M_GEEN_TEKST = 'In dit bestand is geen leesbare tekst gevonden. Het is mogelijk een scan (beelden herkennen we niet) of gebruikt een lettertype dat we niet kunnen lezen. Plak de tekst in het tekstvak.';
+  var M_STROOM = 'Uw browser kan dit bestand niet uitpakken. Plak de tekst in het tekstvak.';
+
+  function fout(t) { var e = new Error(t); e.documentFout = true; return e; }
+
+  function schoon(t) {
+    return String(t || '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ' ')
+      .replace(/[ \t ]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  // ---------- inflate (zip-onderdelen en PDF-streams) ----------
+
+  async function inflate(u8, formaat) {
+    if (typeof DecompressionStream === 'undefined') throw fout(M_STROOM);
+    var ds = new DecompressionStream(formaat);
+    var w = ds.writable.getWriter();
+    var schrijf = w.write(u8).then(function () { return w.close(); }).catch(function () {});
+    var r = ds.readable.getReader(), delen = [], totaal = 0;
+    try {
+      for (;;) {
+        var x = await r.read();
+        if (x.done) break;
+        totaal += x.value.length;
+        if (totaal > MAX_UITGEPAKT) { try { await r.cancel(); } catch (e) {} throw fout(M_GROOT); }
+        delen.push(x.value);
+      }
+    } catch (e) { if (e && e.documentFout) throw e; throw fout(M_KAPOT); }
+    await schrijf;
+    var uit = new Uint8Array(totaal), o = 0;
+    delen.forEach(function (d) { uit.set(d, o); o += d.length; });
+    return uit;
+  }
+
+  // ---------- DOCX ----------
+
+  function zipItems(u8) {
+    var d = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), p = -1;
+    for (var i = u8.length - 22; i >= Math.max(0, u8.length - 22 - 65535); i--) {
+      if (d.getUint32(i, true) === 0x06054b50) { p = i; break; }
+    }
+    if (p < 0) throw fout(M_KAPOT);
+    var aantal = d.getUint16(p + 10, true), o = d.getUint32(p + 16, true), items = {}, dec = new TextDecoder('utf-8');
+    for (var n = 0; n < aantal; n++) {
+      if (o + 46 > u8.length || d.getUint32(o, true) !== 0x02014b50) throw fout(M_KAPOT);
+      var vlag = d.getUint16(o + 8, true), methode = d.getUint16(o + 10, true);
+      var gcomp = d.getUint32(o + 20, true), gonc = d.getUint32(o + 24, true);
+      var nl = d.getUint16(o + 28, true), el = d.getUint16(o + 30, true), cl = d.getUint16(o + 32, true);
+      var lokaal = d.getUint32(o + 42, true);
+      if (gcomp === 0xFFFFFFFF || gonc === 0xFFFFFFFF || lokaal === 0xFFFFFFFF) throw fout(M_GROOT);
+      items[dec.decode(u8.subarray(o + 46, o + 46 + nl)).replace(/^\/+/, '')] = { methode: methode, gcomp: gcomp, gonc: gonc, lokaal: lokaal, versleuteld: (vlag & 1) === 1 };
+      o += 46 + nl + el + cl;
+    }
+    return items;
+  }
+
+  async function zipLees(u8, items, naam) {
+    var e = items[naam];
+    if (!e) return null;
+    if (e.versleuteld) throw fout(M_WACHTWOORD);
+    if (e.gonc > MAX_UITGEPAKT) throw fout(M_GROOT);
+    var d = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    if (e.lokaal + 30 > u8.length || d.getUint32(e.lokaal, true) !== 0x04034b50) throw fout(M_KAPOT);
+    var start = e.lokaal + 30 + d.getUint16(e.lokaal + 26, true) + d.getUint16(e.lokaal + 28, true);
+    if (start + e.gcomp > u8.length) throw fout(M_KAPOT);
+    var data = u8.subarray(start, start + e.gcomp);
+    if (e.methode === 0) return data;
+    if (e.methode !== 8) throw fout(M_KAPOT);
+    return inflate(data, 'deflate-raw');
+  }
+
+  function decodeerEntiteiten(s) {
+    return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g, function (m, e) {
+      var t = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+      if (t[e]) return t[e];
+      var n = e.charAt(1) === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      try { return String.fromCodePoint(n); } catch (x) { return ''; }
+    });
+  }
+
+  function tekstUitWordXml(xml) {
+    var uit = '';
+    var re = /<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:tab\s*\/>|<w:br\s*\/>|<w:cr\s*\/>|<\/w:p>|<\/w:tc>/g, m;
+    while ((m = re.exec(xml))) {
+      if (m[1] !== undefined) uit += decodeerEntiteiten(m[1]);
+      else if (m[0].indexOf('w:tab') === 1 || m[0] === '</w:tc>') uit += '\t';
+      else uit += '\n';
+    }
+    return uit;
+  }
+
+  async function leesDocx(u8) {
+    // Een wachtwoord-docx is een OLE-bestand, geen zip.
+    if (u8.length > 8 && u8[0] === 0xD0 && u8[1] === 0xCF && u8[2] === 0x11 && u8[3] === 0xE0) throw fout(M_WACHTWOORD);
+    var items = zipItems(u8);
+    if (items['EncryptedPackage']) throw fout(M_WACHTWOORD);
+    var hoofd = await zipLees(u8, items, 'word/document.xml');
+    if (!hoofd) throw fout(M_KAPOT);
+    var dec = new TextDecoder('utf-8');
+    var tekst = tekstUitWordXml(dec.decode(hoofd));
+    // Voetnoten en koptekst bevatten zelden eisen, maar wel eens een toelichting: alleen voetnoten meenemen.
+    var vn = await zipLees(u8, items, 'word/footnotes.xml');
+    if (vn) { var f = schoon(tekstUitWordXml(dec.decode(vn))); if (f) tekst += '\n' + f; }
+    return tekst;
+  }
+
+  // ---------- PDF (eenvoudige tekst-PDF's; geen OCR) ----------
+
+  var WIN = null;
+  function latin1(u8) {
+    var s = '', CH = 8192;
+    for (var i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH));
+    return s;
+  }
+  function bytesVan(s) { var u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255; return u; }
+  function winAnsi(bytes) {
+    if (WIN === null) { try { WIN = new TextDecoder('windows-1252'); } catch (e) { WIN = false; } }
+    if (WIN) return WIN.decode(bytes);
+    return String.fromCharCode.apply(null, bytes);
+  }
+
+  function ascii85(s) {
+    s = s.replace(/\s+/g, '');
+    if (s.slice(0, 2) === '<~') s = s.slice(2);
+    var e = s.indexOf('~>'); if (e >= 0) s = s.slice(0, e);
+    var uit = [], g = [];
+    function leeg(n) {
+      var v = 0, k;
+      for (k = 0; k < 5; k++) v = v * 85 + (k < g.length ? g[k] : 84);
+      var b = [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255];
+      for (k = 0; k < n; k++) uit.push(b[k]);
+    }
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      if (c === 'z' && !g.length) { uit.push(0, 0, 0, 0); continue; }
+      var x = s.charCodeAt(i) - 33;
+      if (x < 0 || x > 84) continue;
+      g.push(x);
+      if (g.length === 5) { leeg(4); g = []; }
+    }
+    if (g.length > 1) leeg(g.length - 1);
+    return new Uint8Array(uit);
+  }
+
+  function asciiHex(s) {
+    s = s.replace(/[^0-9a-fA-F>]/g, ''); var e = s.indexOf('>'); if (e >= 0) s = s.slice(0, e);
+    if (s.length % 2) s += '0';
+    var u = new Uint8Array(s.length / 2);
+    for (var i = 0; i < u.length; i++) u[i] = parseInt(s.substr(i * 2, 2), 16);
+    return u;
+  }
+
+  function filtersVan(dict) {
+    var m = /\/Filter\s*(\[[^\]]*\]|\/\w+)/.exec(dict);
+    return m ? (m[1].match(/\/\w+/g) || []).map(function (x) { return x.slice(1); }) : [];
+  }
+
+  async function decodeerStream(dict, ruw) {
+    var data = ruw, f = filtersVan(dict);
+    for (var i = 0; i < f.length; i++) {
+      var n = f[i];
+      if (n === 'FlateDecode' || n === 'Fl') {
+        if (/\/DecodeParms[^>]*\/Predictor\s*(1[0-9]|[2-9])/.test(dict)) return null;
+        data = await inflate(data, 'deflate');
+      } else if (n === 'ASCII85Decode' || n === 'A85') data = ascii85(latin1(data));
+      else if (n === 'ASCIIHexDecode' || n === 'AHx') data = asciiHex(latin1(data));
+      else return null;                       // LZW, beeldfilters, ...
+    }
+    return data;
+  }
+
+  // Splits een PDF in objecten { nr, dict, stream(ruwe bytes) }.
+  function pdfObjecten(s, u8) {
+    var obj = [], re = /(\d+)\s+(\d+)\s+obj\b/g, m, vorige = null;
+    var starts = [];
+    while ((m = re.exec(s))) starts.push({ nr: parseInt(m[1], 10), pos: m.index, body: m.index + m[0].length });
+    for (var i = 0; i < starts.length; i++) {
+      var eind = i + 1 < starts.length ? starts[i + 1].pos : s.length;
+      var t = s.slice(starts[i].body, eind);
+      var si = t.search(/stream\r?\n|stream\r(?!\n)/);
+      var o = { nr: starts[i].nr, dict: t, stream: null };
+      if (si >= 0) {
+        var kop = /stream(\r\n|\n|\r)/.exec(t.slice(si));
+        var van = starts[i].body + si + kop[0].length;
+        var tot = s.indexOf('endstream', van);
+        if (tot < 0) tot = eind;
+        o.dict = t.slice(0, si);
+        o.stream = u8.subarray(van, tot);
+        if (tot > van && s.charAt(tot - 1) === '\n') o.stream = u8.subarray(van, tot - (s.charAt(tot - 2) === '\r' ? 2 : 1));
+      }
+      obj.push(o);
+    }
+    return obj;
+  }
+
+  function parseCmap(tekst) {
+    var map = {}, m, re;
+    var twee = 2;
+    var cs = /begincodespacerange\s*<([0-9a-fA-F]+)>/.exec(tekst);
+    if (cs) twee = cs[1].length / 2;
+    function u16(h) {
+      var s = '';
+      for (var i = 0; i + 3 < h.length + 1; i += 4) s += String.fromCharCode(parseInt(h.substr(i, 4), 16));
+      return s;
+    }
+    var blokken = tekst.match(/beginbfchar[\s\S]*?endbfchar/g) || [];
+    blokken.forEach(function (b) {
+      re = /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g;
+      while ((m = re.exec(b))) map[parseInt(m[1], 16)] = u16(m[2]);
+    });
+    (tekst.match(/beginbfrange[\s\S]*?endbfrange/g) || []).forEach(function (b) {
+      re = /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*(<[0-9a-fA-F]+>|\[[^\]]*\])/g;
+      while ((m = re.exec(b))) {
+        var a = parseInt(m[1], 16), z = Math.min(parseInt(m[2], 16), a + 65535);
+        if (m[3].charAt(0) === '[') {
+          var l = m[3].match(/<([0-9a-fA-F]+)>/g) || [];
+          for (var k = 0; k < l.length && a + k <= z; k++) map[a + k] = u16(l[k].slice(1, -1));
+        } else {
+          var basis = m[3].slice(1, -1), lastCode = parseInt(basis.slice(-4), 16), pre = basis.slice(0, -4);
+          for (var c = a; c <= z; c++) map[c] = u16(pre + ('0000' + (lastCode + c - a).toString(16)).slice(-4));
+        }
+      }
+    });
+    return { map: map, breedte: twee };
+  }
+
+  // Tokenizer voor content-streams: levert operatoren met hun operanden.
+  function inhoudOperatoren(s, ga) {
+    var i = 0, n = s.length, ops = [];
+    function spaties() { for (;;) { while (i < n && /[\s\0]/.test(s.charAt(i))) i++; if (s.charAt(i) === '%') { while (i < n && s.charAt(i) !== '\n' && s.charAt(i) !== '\r') i++; } else return; } }
+    function letterlijk() {
+      var diep = 1, uit = '';
+      i++;
+      while (i < n && diep > 0) {
+        var c = s.charAt(i++);
+        if (c === '\\') {
+          var d = s.charAt(i++);
+          if (d === 'n') uit += '\n'; else if (d === 'r') uit += '\r'; else if (d === 't') uit += '\t';
+          else if (d === 'b') uit += '\b'; else if (d === 'f') uit += '\f';
+          else if (/[0-7]/.test(d)) {
+            var o = d;
+            while (o.length < 3 && /[0-7]/.test(s.charAt(i))) o += s.charAt(i++);
+            uit += String.fromCharCode(parseInt(o, 8) & 255);
+          } else if (d === '\r') { if (s.charAt(i) === '\n') i++; }
+          else if (d === '\n') { /* regelvoortzetting */ }
+          else uit += d;
+        } else if (c === '(') { diep++; uit += c; }
+        else if (c === ')') { diep--; if (diep > 0) uit += c; }
+        else uit += c;
+      }
+      return { s: uit };
+    }
+    function token() {
+      spaties();
+      var c = s.charAt(i);
+      if (c === '(') return letterlijk();
+      if (c === '<' && s.charAt(i + 1) !== '<') { var e = s.indexOf('>', i); if (e < 0) e = n; var h = s.slice(i + 1, e).replace(/\s+/g, ''); i = e + 1; if (h.length % 2) h += '0'; var b = ''; for (var k = 0; k < h.length; k += 2) b += String.fromCharCode(parseInt(h.substr(k, 2), 16)); return { s: b, hex: true }; }
+      if (c === '<' || c === '>') { i += 2; return { op: c + c }; }
+      if (c === '[') { i++; var arr = []; for (;;) { spaties(); if (i >= n) break; if (s.charAt(i) === ']') { i++; break; } var t = token(); if (!t) break; arr.push(t); } return { arr: arr }; }
+      if (c === '/') { var m = /^\/[^\s\/\[\]()<>%]*/.exec(s.slice(i, i + 200)); i += m[0].length; return { naam: m[0].slice(1) }; }
+      var m2 = /^[^\s\/\[\]()<>%]+/.exec(s.slice(i, i + 200));
+      if (!m2) { i++; return {}; }
+      i += m2[0].length;
+      if (/^[-+]?(\d+\.?\d*|\.\d+)$/.test(m2[0])) return { num: parseFloat(m2[0]) };
+      return { op: m2[0] };
+    }
+    var stapel = [], teller = 0;
+    while (i < n && teller++ < 2000000) {
+      spaties();
+      if (i >= n) break;
+      var t = token();
+      if (t.op === 'BI') { var ei = s.indexOf('EI', i); i = ei < 0 ? n : ei + 2; stapel = []; continue; }
+      if (t.op !== undefined) { ga(t.op, stapel); stapel = []; }
+      else stapel.push(t);
+    }
+  }
+
+  function pdfTekstUitInhoud(inh, cmapVoorFont) {
+    var uit = '', cmap = null, lastY = null;
+    function decode(t) {
+      if (!t.hex && !cmap) return winAnsi(bytesVan(t.s));
+      if (cmap) {
+        var r = '', br = cmap.breedte === 1 ? 1 : 2;
+        for (var k = 0; k + br <= t.s.length; k += br) {
+          var code = br === 1 ? t.s.charCodeAt(k) : (t.s.charCodeAt(k) << 8) | t.s.charCodeAt(k + 1);
+          if (cmap.map[code] !== undefined) r += cmap.map[code];
+          else if (br === 1) r += winAnsi(bytesVan(t.s.charAt(k)));
+        }
+        return r;
+      }
+      // Hex zonder cmap: UTF-16BE als er veel nulbytes zijn, anders één byte per teken.
+      var nul = (t.s.match(/\0/g) || []).length;
+      if (t.s.length % 2 === 0 && nul >= t.s.length / 3) { var u = ''; for (var q = 0; q < t.s.length; q += 2) u += String.fromCharCode((t.s.charCodeAt(q) << 8) | t.s.charCodeAt(q + 1)); return u; }
+      return winAnsi(bytesVan(t.s));
+    }
+    function regel() { if (uit && uit.charAt(uit.length - 1) !== '\n') uit += '\n'; }
+    inhoudOperatoren(inh, function (op, a) {
+      if (op === 'Tf') { var f = a[0]; if (f && f.naam !== undefined) cmap = cmapVoorFont(f.naam) || null; }
+      else if (op === 'Tj') { if (a[0] && a[0].s !== undefined) uit += decode(a[0]); }
+      else if (op === "'" || op === '"') { regel(); var l = a[a.length - 1]; if (l && l.s !== undefined) uit += decode(l); }
+      else if (op === 'TJ') {
+        (a[0] && a[0].arr || []).forEach(function (x) {
+          if (x.s !== undefined) uit += decode(x);
+          else if (x.num !== undefined && x.num < -250) uit += ' ';
+        });
+      }
+      else if (op === 'Td' || op === 'TD') { if (a.length >= 2 && a[1].num !== undefined && a[1].num !== 0) regel(); else if (a.length >= 2 && a[0].num > 0) uit += ' '; }
+      else if (op === 'T*') regel();
+      else if (op === 'Tm') { var y = a[5] && a[5].num; if (lastY !== null && y !== lastY) regel(); lastY = y; }
+      else if (op === 'ET') regel();
+    });
+    return uit;
+  }
+
+  async function leesPdf(u8) {
+    var s = latin1(u8);
+    if (s.indexOf('%PDF-') < 0 && s.slice(0, 1024).indexOf('%PDF') < 0) throw fout(M_KAPOT);
+    if (/\/Encrypt\s+\d+\s+\d+\s+R|\/Encrypt\s*<</.test(s)) throw fout(M_WACHTWOORD);
+    var objecten = pdfObjecten(s, u8), waarschuwingen = [];
+    var perNr = {}, inhoud = [], cmaps = {}, objTekst = {};
+    var onleesbaar = 0;
+    for (var i = 0; i < objecten.length; i++) {
+      var o = objecten[i];
+      perNr[o.nr] = o;
+      if (!o.stream) continue;
+      var d = o.dict;
+      if (/\/Subtype\s*\/(Image|Form)\b/.test(d) && /\/Subtype\s*\/Image/.test(d)) continue;
+      if (/\/Type\s*\/(XRef|Metadata)\b/.test(d) || /\/Length1\b|\/FontFile/.test(d)) continue;
+      var data;
+      try { data = await decodeerStream(d, o.stream); } catch (e) { if (e && e.documentFout && e.message === M_GROOT) throw e; data = null; }
+      if (!data) { onleesbaar++; continue; }
+      var t = latin1(data);
+      if (/\/Type\s*\/ObjStm/.test(d)) { objTekst[o.nr] = t; continue; }
+      if (/begin(bfchar|bfrange)/.test(t) && /begincmap/.test(t)) { cmaps[o.nr] = parseCmap(t); continue; }
+      o.data = t;
+      if (/\/Type\s*\/(Font|Page|Pages|Catalog)\b/.test(d)) continue;
+      inhoud.push(o);
+    }
+    // Lettertypen: naam (/F1) -> ToUnicode-cmap, gezocht in gewone objecten en objectstromen.
+    var alleDicts = objecten.filter(function (o) { return !o.stream; }).map(function (o) { return o.dict; });
+    Object.keys(objTekst).forEach(function (k) { alleDicts.push(objTekst[k]); });
+    var fontNr = {};
+    alleDicts.forEach(function (t) {
+      var re = /\/Font\s*<<([^>]*)>>/g, m;
+      while ((m = re.exec(t))) {
+        var re2 = /\/([^\s\/\[\]()<>]+)\s+(\d+)\s+\d+\s+R/g, m2;
+        while ((m2 = re2.exec(m[1]))) if (!(m2[1] in fontNr)) fontNr[m2[1]] = parseInt(m2[2], 10);
+      }
+    });
+    var toUni = {};
+    alleDicts.forEach(function (t) {
+      var re = /(\d+)\s+0\s+obj([\s\S]*?)(?=\d+\s+0\s+obj|$)/g, m;
+      while ((m = re.exec(t))) { var u = /\/ToUnicode\s+(\d+)\s+\d+\s+R/.exec(m[2]); if (u) toUni[m[1]] = parseInt(u[1], 10); }
+    });
+    objecten.forEach(function (o) { if (!o.stream) { var u = /\/ToUnicode\s+(\d+)\s+\d+\s+R/.exec(o.dict); if (u) toUni[o.nr] = parseInt(u[1], 10); } });
+    function cmapVoorFont(naam) { var nr = fontNr[naam]; var c = nr !== undefined && toUni[nr] !== undefined ? cmaps[toUni[nr]] : null; return c; }
+    var tekst = '';
+    inhoud.forEach(function (o) {
+      if (!/\b(BT|Tj|TJ)\b/.test(o.data)) return;
+      tekst += pdfTekstUitInhoud(o.data, cmapVoorFont) + '\n\n';
+    });
+    if (onleesbaar) waarschuwingen.push('Een deel van het bestand kon niet worden gelezen (' + onleesbaar + ' onderdelen). Controleer de tekst.');
+    return { tekst: tekst, waarschuwingen: waarschuwingen };
+  }
+
+  // ---------- invoer: bestand of geplakte tekst ----------
+
+  function naam(file) { return String((file && file.name) || ''); }
+  function soortVan(file, u8) {
+    var n = naam(file).toLowerCase();
+    if (/\.docx$/.test(n)) return 'docx';
+    if (/\.pdf$/.test(n)) return 'pdf';
+    if (/\.doc$/.test(n)) throw fout(M_OUD_DOC);
+    if (/\.(txt|md|text)$/.test(n)) return 'tekst';
+    if (u8 && u8.length > 4) {
+      if (u8[0] === 0x25 && u8[1] === 0x50 && u8[2] === 0x44 && u8[3] === 0x46) return 'pdf';
+      if (u8[0] === 0x50 && u8[1] === 0x4B) return 'docx';
+      if (u8[0] === 0xD0 && u8[1] === 0xCF) throw fout(M_OUD_DOC);
+    }
+    throw fout(M_TYPE);
+  }
+
+  // leesTekst(tekst) -> { soort:'tekst', tekst, waarschuwingen, afgekapt }
+  function leesTekst(t) {
+    var s = schoon(t), w = [], afgekapt = false;
+    if (s.length > MAX_TEKST) { s = s.slice(0, MAX_TEKST); afgekapt = true; w.push('De tekst is lang; alleen de eerste ' + MAX_TEKST + ' tekens zijn gebruikt.'); }
+    return { soort: 'tekst', bestandsnaam: null, tekst: s, tekens: s.length, waarschuwingen: w, afgekapt: afgekapt };
+  }
+
+  // leesDocument(file) -> Promise<{ soort, bestandsnaam, tekst, tekens, waarschuwingen, afgekapt }>
+  // Gooit een Error met e.documentFout === true en een Nederlandse melding bij een onleesbaar bestand.
+  async function leesDocument(file) {
+    if (!file || typeof file.arrayBuffer !== 'function') throw fout(M_KAPOT);
+    if (file.size > MAX_BESTAND) throw fout(M_GROOT);
+    var u8 = new Uint8Array(await file.arrayBuffer());
+    var soort = soortVan(file, u8), tekst, w = [];
+    if (soort === 'docx') tekst = await leesDocx(u8);
+    else if (soort === 'pdf') { var p = await leesPdf(u8); tekst = p.tekst; w = p.waarschuwingen; }
+    else tekst = new TextDecoder('utf-8').decode(u8);
+    var r = leesTekst(tekst);
+    r.soort = soort; r.bestandsnaam = naam(file) || null;
+    r.waarschuwingen = w.concat(r.waarschuwingen);
+    if (r.tekst.replace(/\s/g, '').length < 20) throw fout(M_GEEN_TEKST);
+    return r;
+  }
+
+  // ---------- van tekst naar voorstel (nog niet bevestigd) ----------
+
+  function stukken(tekst) {
+    var uit = [], rest = tekst;
+    while (rest && uit.length < MAX_STUKKEN) {
+      if (rest.length <= STUK) { uit.push(rest); break; }
+      var k = rest.lastIndexOf('\n', STUK);
+      if (k < STUK / 2) k = rest.lastIndexOf(' ', STUK);
+      if (k < STUK / 2) k = STUK;
+      uit.push(rest.slice(0, k)); rest = rest.slice(k).replace(/^\s+/, '');
+    }
+    return uit;
+  }
+
+  // naarVoorstel(tekst, tenderId, { taalmodel: true }) -> Promise<voorstel>
+  // voorstel = { status:'voorstel', waarden:{veldId:waarde}, bron:'taalmodel'|'trefwoorden'|'gemengd', kolommen:[...], velden:[...], stukken }
+  // Het voorstel beslist niets: de gebruiker bevestigt met bevestig(); daarna bepalen de vaste regels het niveau.
+  async function naarVoorstel(tekst, tenderId, opties) {
+    var TI = CS.tenderinvoer, V = CS.vertaler;
+    if (!TI || !V) throw new Error('tenderinvoer.js en vertaler.js moeten eerst geladen zijn');
+    var velden = TI.velden(tenderId);
+    var delen = stukken(schoon(tekst).slice(0, MAX_TEKST));
+    var gebruikTaalmodel = !opties || opties.taalmodel !== false;
+    var waarden = {}, bronnen = {};
+    for (var i = 0; i < delen.length; i++) {
+      var r = gebruikTaalmodel ? await V.vertaal(delen[i], velden) : { waarden: V.trefwoorden(delen[i], velden), bron: 'trefwoorden' };
+      bronnen[r.bron] = true;
+      Object.keys(r.waarden).forEach(function (k) {
+        var w = r.waarden[k];
+        if (!(k in waarden)) waarden[k] = w;
+        else if (w === true) waarden[k] = true;     // een ja in één stuk telt (voorzichtig)
+      });
+    }
+    var b = Object.keys(bronnen);
+    return {
+      status: 'voorstel',
+      waarden: waarden,
+      bron: b.length > 1 ? 'gemengd' : (b[0] || 'trefwoorden'),
+      velden: velden.filter(function (v) { return v.id in waarden; }).map(function (v) { return { id: v.id, label: v.label, type: v.type, waarde: waarden[v.id] }; }),
+      kolommen: TI.naarKolommen(tenderId, waarden),
+      stukken: delen.length
+    };
+  }
+
+  // bevestig(voorstel, ids?) -> { waarden, kolommen }: alleen wat de gebruiker heeft goedgekeurd (standaard alles in het voorstel).
+  function bevestig(voorstel, ids, tenderId) {
+    var w = {};
+    Object.keys(voorstel.waarden || {}).forEach(function (k) { if (!ids || ids.indexOf(k) >= 0) w[k] = voorstel.waarden[k]; });
+    return { waarden: w, kolommen: tenderId !== undefined && CS.tenderinvoer ? CS.tenderinvoer.naarKolommen(tenderId, w) : null };
+  }
+
+  CS.documentinvoer = {
+    leesDocument: leesDocument, leesTekst: leesTekst, naarVoorstel: naarVoorstel, bevestig: bevestig,
+    _intern: { tekstUitWordXml: tekstUitWordXml, ascii85: ascii85, parseCmap: parseCmap, stukken: stukken }
+  };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -16470,14 +16968,23 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (typeof i.bron !== 'string') i.bron = '';
     return i;
   }
+  // Lichte route volgens de yaml (CS.tenderinvoer.lichteRoute): alleen de korte vragen, zonder controle- en indelingsstap.
+  function lichteRouteVan(state) {
+    var ti = CS.tenderinvoer;
+    if (!ti || typeof ti.lichteRoute !== 'function' || !state || state.ingang === 'zelf') return { licht: false, reden: '', label: '' };
+    return ti.lichteRoute((state.aankoop || {}).tender || '');
+  }
+  CS.lichteRoute = function (state) { return lichteRouteVan(state).licht === true; };
+
   function wijzeVan(state) {
+    if (lichteRouteVan(state).licht) return 'vragen';
     var w = invoerVan(state).wijze;
     if (w) return w;
     return (state.bron || state.aanlevering || (state.kolommen || []).length) ? 'bestand' : '';
   }
   function invoerActief(state) {
     var w = wijzeVan(state);
-    return w === 'vragen' || (w === 'woorden' && state.invoer.omgezet);
+    return w === 'vragen' || ((w === 'woorden' || w === 'document') && state.invoer.omgezet);
   }
 
   function bouwKolommen(state) {
@@ -16964,7 +17471,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   /* ================================================================== */
   /* Scherm 2: aanleveren                                                */
   /* ================================================================== */
-  var ui = { lezen: false, fout: '', zoek: '', open: {}, token: 0, herkendOpen: false, geheugenMelding: '', modus: '' };
+  var ui = { lezen: false, fout: '', zoek: '', open: {}, token: 0, herkendOpen: false, geheugenMelding: '', modus: '', docBezig: false, docFout: '', docWaarschuwingen: [] };
   var MAX_ZOEK = 200, MAX_CHIPS = 60, MAX_VOORBEELD = 200;
 
   var Q_STANDAARD = 'SELECT table_name, column_name FROM information_schema.columns ORDER BY 1, 2;';
@@ -17301,7 +17808,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       (modus === 'bestand' ? 'Liever plakken?' : 'Liever een bestand?') + '</button></p>';
   }
 
-  var WIJZEN = [['vragen', 'Vragen beantwoorden'], ['woorden', 'In eigen woorden beschrijven'], ['bestand', 'Bestand of database']];
+  var WIJZEN = [['vragen', 'Vragen beantwoorden'], ['woorden', 'In eigen woorden beschrijven'], ['document', 'Word, PDF of plakken'], ['bestand', 'Bestand of database']];
 
   function wijzeHtml(w) {
     return '<fieldset class="keuzegroep"><legend class="keuzegroep__legenda">Hoe wilt u het aanleveren?</legend>' +
@@ -17317,16 +17824,18 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (!ti) return '';
     return ti.velden(aankoopVan(state).tender).filter(function (v) { return ti.zichtbaar(v, inv.waarden); }).map(function (v) {
       var id = 'invoer-' + esc(v.id), at = ' id="' + id + '" data-veld="' + esc(v.id) + '"';
+      var uit = v.uitleg ? '<p class="toelichting" id="' + id + '-uitleg">' + esc(v.uitleg) + '</p>' : '';
+      var ad = v.uitleg ? ' aria-describedby="' + id + '-uitleg"' : '';
       if (v.type === 'janee') {
-        return '<div class="veld"><label class="vinkje"><input type="checkbox"' + at + '><span>' + esc(v.label) + '</span></label></div>';
+        return '<div class="veld"><label class="vinkje"><input type="checkbox"' + at + ad + '><span>' + esc(v.label) + '</span></label>' + uit + '</div>';
       }
-      var l = '<div class="veld"><label class="veld__label" for="' + id + '">' + esc(v.label) + '</label>';
+      var l = '<div class="veld"><label class="veld__label" for="' + id + '">' + esc(v.label) + '</label>' + uit;
       if (v.type === 'keuze') {
-        return l + '<select class="keuze"' + at + '><option value="">Kies</option>' +
+        return l + '<select class="keuze"' + at + ad + '><option value="">Kies</option>' +
           (v.opties || []).map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('') + '</select></div>';
       }
-      if (v.type === 'getal') return l + '<input class="invoer invoer--kort" type="number" min="0" step="1"' + at + '></div>';
-      return l + '<input class="invoer" type="text" maxlength="300"' + at + '></div>';
+      if (v.type === 'getal') return l + '<input class="invoer invoer--kort" type="number" min="' + (typeof v.min === 'number' ? v.min : 0) + '" step="1"' + at + ad + '></div>';
+      return l + '<input class="invoer" type="text" maxlength="300"' + at + ad + '></div>';
     }).join('');
   }
 
@@ -17339,6 +17848,16 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     });
   }
 
+  function documentStatusHtml() {
+    var h = '';
+    if (ui.docBezig) h += '<p class="toelichting">Bezig met lezen.</p>';
+    if (ui.docFout) h += '<div class="melding melding--fout" role="alert"><p>' + esc(ui.docFout) + '</p></div>';
+    if ((ui.docWaarschuwingen || []).length) {
+      h += '<div class="melding melding--waarschuwing"><ul class="lijst">' + ui.docWaarschuwingen.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    }
+    return h;
+  }
+
   function invoerHtml(state, w) {
     var inv = invoerVan(state), h = '';
     if (w === 'woorden') {
@@ -17346,7 +17865,19 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         '<textarea class="invoer plak__vak" id="invoer-tekst" rows="5" maxlength="4000"></textarea></div>' +
         '<p><button type="button" class="knop knop--secundair" id="invoer-zet-om" data-actie="zet-om">Zet om</button></p>';
     }
+    if (w === 'document') {
+      h += '<div class="veld"><label class="veld__label" for="invoer-document">Word- of PDF-bestand</label>' +
+        '<input class="invoer" type="file" id="invoer-document" accept=".docx,.pdf,.txt"></div>' +
+        '<div class="veld"><label class="veld__label" for="invoer-document-tekst">Of plak hier de tekst</label>' +
+        '<textarea class="invoer plak__vak" id="invoer-document-tekst" rows="5" maxlength="40000"></textarea></div>' +
+        '<p><button type="button" class="knop knop--secundair" id="invoer-lees-document" data-actie="lees-document">Lees in</button></p>' +
+        '<div id="invoer-document-status" aria-live="polite">' + documentStatusHtml() + '</div>';
+    }
     if (w === 'vragen' || inv.omgezet) {
+      if (w === 'document') {
+        h += '<p class="toelichting" id="invoer-uitleg">Uw document is in uw browser gelezen en omgezet naar deze antwoorden. Het bestand is niet bewaard.' +
+          ' Controleer ze. De vaste regels bepalen daarna het niveau.</p>';
+      }
       if (w === 'woorden') {
         h += '<p class="toelichting" id="invoer-uitleg">' + (inv.bron === 'taalmodel' ? 'Een taalmodel heeft uw tekst omgezet naar deze antwoorden.' : 'Uw tekst is omgezet naar deze antwoorden.') +
           ' Controleer ze. De vaste regels bepalen daarna het niveau.</p>';
@@ -17358,6 +17889,10 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
 
   function aanleverenRender(state) {
     var w = wijzeVan(state);
+    var lr = lichteRouteVan(state);
+    if (lr.licht) {
+      return '<div class="melding melding--info" id="lichte-route"><p>' + esc(lr.reden) + '</p></div>' + invoerHtml(state, 'vragen');
+    }
     if (w === 'bestand') return wijzeHtml(w) + aanleverenBestandRender(state);
     return wijzeHtml(w) + invoerHtml(state, w);
   }
@@ -17428,6 +17963,35 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         inv.waarden = r.waarden || {}; inv.omgezet = true; inv.bron = r.bron || '';
         bouwKolommen(state); bewaar(app); herteken(app);
       }, function () { if (knop) knop.disabled = false; });
+    }
+
+    function leesDocument() {
+      var DI = CS.documentinvoer;
+      var knop = q('#invoer-lees-document');
+      function status() { var c = q('#invoer-document-status'); if (c) c.innerHTML = documentStatusHtml(); }
+      if (!DI || !CS.vertaler || ui.docBezig) { if (!DI) { ui.docFout = 'Documenten lezen is nu niet beschikbaar.'; status(); } return; }
+      var fi = q('#invoer-document'), file = fi && fi.files && fi.files[0];
+      var plak = ((q('#invoer-document-tekst') || {}).value || '');
+      if (!file && !plak.trim()) { ui.docFout = 'Kies een bestand of plak tekst.'; ui.docWaarschuwingen = []; status(); return; }
+      ui.docBezig = true; ui.docFout = ''; ui.docWaarschuwingen = []; status();
+      if (knop) knop.disabled = true;
+      var tender = aankoopVan(state).tender;
+      var lees;
+      try { lees = file ? DI.leesDocument(file) : Promise.resolve(DI.leesTekst(plak)); } catch (e) { lees = Promise.reject(e); }
+      Promise.resolve(lees).then(function (doc) {
+        ui.docWaarschuwingen = doc.waarschuwingen || [];
+        return DI.naarVoorstel(doc.tekst, tender, {});
+      }).then(function (voorstel) {
+        var b = DI.bevestig(voorstel);
+        inv.waarden = b.waarden || {}; inv.omgezet = true; inv.bron = voorstel.bron || '';
+        ui.docBezig = false;
+        bouwKolommen(state); bewaar(app); herteken(app);
+      }).catch(function (e) {
+        ui.docBezig = false;
+        ui.docFout = (e && e.message) || 'Dit document kon niet worden gelezen.';
+        if (knop) knop.disabled = false;
+        status();
+      });
     }
 
     function vulStatus() {
@@ -17568,6 +18132,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       var actie = b.getAttribute('data-actie');
       if (actie === 'zet-om') {
         zetOm();
+      } else if (actie === 'lees-document') {
+        leesDocument();
       } else if (actie === 'catalogus-open') {
         if (!bronVan(state)) { state.bron = 'zelf'; state.aanlevering = 'kiezen'; ui.modus = ''; } else { ui.modus = 'catalogus'; }
         bewaar(app); herteken(app);
@@ -17664,10 +18230,18 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     render: aanleverenRender,
     koppel: aanleverenKoppel,
     valideer: function (state) {
-      if ((state.kolommen || []).length > 0) return [];
+      if ((state.kolommen || []).length > 0) {
+        if (lichteRouteVan(state).licht) {
+          // Lichte route: de controle- en indelingsstap vervallen, de vaste regels rekenen direct met de antwoorden.
+          state.gegevensBevestigd = true;
+          if (CS.geheugen) CS.geheugen.bewaar(state);
+        }
+        return [];
+      }
       var w = wijzeVan(state);
-      if (w === 'vragen') return [{ veldId: 'invoer-wat', tekst: 'Kies minstens één gegeven.' }];
+      if (w === 'vragen') return [{ veldId: 'invoer-omschrijving', tekst: 'Kies minstens één gegeven.' }];
       if (w === 'woorden') return [{ veldId: 'invoer-tekst', tekst: 'Kies minstens één gegeven.' }];
+      if (w === 'document') return [{ veldId: 'invoer-document-tekst', tekst: 'Lees een document in of plak tekst.' }];
       if (!w) return [{ veldId: 'invoer-wijze-vragen', tekst: 'Kies waar uw gegevens staan.' }];
       var b = bronVan(state);
       if (!b) return [{ veldId: 'aanleveren-bron-keuze', tekst: 'Kies waar uw gegevens staan.' }];
@@ -19288,6 +19862,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   /* ================= SCHERM resultaat ================= */
   function aanleveringTekst(state) {
     var delen = [];
+    if (typeof CS.lichteRoute === 'function' && CS.lichteRoute(state)) return 'korte vragen (lichte route)';
     var b = state.bestand;
     if (b && b.bestandsnaam && b.soort !== 'handmatig') { delen.push(b.bestandsnaam); }
     if (lijstVan(state.gekozenItems).length || state.aanlevering === 'kiezen' || (b && b.soort === 'handmatig')) {
@@ -19990,6 +20565,11 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   CS.schermen.forEach(function (s) {
     if (s.id === 'aanleveren' || s.id === 'gegevens' || s.id === 'indeling') {
       s.overslaan = function (state) { return !!state && state.ingang === 'zelf'; };
+    }
+    // Lichte route (yaml): controle en indeling vervallen; aanleveren blijft voor de korte vragen.
+    if (s.id === 'gegevens' || s.id === 'indeling') {
+      var eerder = s.overslaan;
+      s.overslaan = function (state) { return eerder(state) || (typeof CS.lichteRoute === 'function' && CS.lichteRoute(state)); };
     }
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

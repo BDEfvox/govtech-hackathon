@@ -31,7 +31,7 @@ test('regels: structuur', function () {
   assert.strictEqual(R.bivSchaal.length, 5);
   assert.strictEqual(R.vNiveaus.length, 4);
   assert.ok(R.herkenning.length >= 25);
-  assert.strictEqual(R.bronnen.matrixHerkomst, 'Eigen voorbeeldmatrix van het team. Niet vastgesteld beleid.');
+  assert.strictEqual(R.bronnen.matrixHerkomst, 'Eigen regels van het team. Niet vastgesteld beleid.');
   var drempel = R.niveauRegels.filter(function (r) { return r.type === 'drempel'; })[0];
   assert.strictEqual(drempel.drempelHoog, 4);
 });
@@ -74,7 +74,7 @@ test('matrixcel zuiver (BIV 1/1, v openbaar)', function () {
 test('voorbeeld uit de spec: persoonsgegevens in een kernproces', function () {
   var u = I.niveauVoorGroep('kern', { b: 3, i: 3, v: 'vertrouwelijk' }, 'persoonsgegevens');
   assert.strictEqual(u.niveau, 'seal3');
-  assert.ok(u.redenen.indexOf('Persoonsgegevens in een kernproces: SEAL-3 volgens de voorbeeldmatrix.') >= 0, u.redenen.join(' | '));
+  assert.ok(u.redenen.indexOf('Persoonsgegevens in een proces: SEAL-3 volgens de regels.') >= 0, u.redenen.join(' | '));
 });
 
 // ---------- regels 3 t/m 5 ----------

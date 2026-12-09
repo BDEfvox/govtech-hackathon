@@ -504,6 +504,7 @@
   /* ================= SCHERM resultaat ================= */
   function aanleveringTekst(state) {
     var delen = [];
+    if (typeof CS.lichteRoute === 'function' && CS.lichteRoute(state)) return 'korte vragen (lichte route)';
     var b = state.bestand;
     if (b && b.bestandsnaam && b.soort !== 'handmatig') { delen.push(b.bestandsnaam); }
     if (lijstVan(state.gekozenItems).length || state.aanlevering === 'kiezen' || (b && b.soort === 'handmatig')) {
@@ -1206,6 +1207,11 @@
   CS.schermen.forEach(function (s) {
     if (s.id === 'aanleveren' || s.id === 'gegevens' || s.id === 'indeling') {
       s.overslaan = function (state) { return !!state && state.ingang === 'zelf'; };
+    }
+    // Lichte route (yaml): controle en indeling vervallen; aanleveren blijft voor de korte vragen.
+    if (s.id === 'gegevens' || s.id === 'indeling') {
+      var eerder = s.overslaan;
+      s.overslaan = function (state) { return eerder(state) || (typeof CS.lichteRoute === 'function' && CS.lichteRoute(state)); };
     }
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -149,14 +149,23 @@
     if (typeof i.bron !== 'string') i.bron = '';
     return i;
   }
+  // Lichte route volgens de yaml (CS.tenderinvoer.lichteRoute): alleen de korte vragen, zonder controle- en indelingsstap.
+  function lichteRouteVan(state) {
+    var ti = CS.tenderinvoer;
+    if (!ti || typeof ti.lichteRoute !== 'function' || !state || state.ingang === 'zelf') return { licht: false, reden: '', label: '' };
+    return ti.lichteRoute((state.aankoop || {}).tender || '');
+  }
+  CS.lichteRoute = function (state) { return lichteRouteVan(state).licht === true; };
+
   function wijzeVan(state) {
+    if (lichteRouteVan(state).licht) return 'vragen';
     var w = invoerVan(state).wijze;
     if (w) return w;
     return (state.bron || state.aanlevering || (state.kolommen || []).length) ? 'bestand' : '';
   }
   function invoerActief(state) {
     var w = wijzeVan(state);
-    return w === 'vragen' || (w === 'woorden' && state.invoer.omgezet);
+    return w === 'vragen' || ((w === 'woorden' || w === 'document') && state.invoer.omgezet);
   }
 
   function bouwKolommen(state) {
@@ -643,7 +652,7 @@
   /* ================================================================== */
   /* Scherm 2: aanleveren                                                */
   /* ================================================================== */
-  var ui = { lezen: false, fout: '', zoek: '', open: {}, token: 0, herkendOpen: false, geheugenMelding: '', modus: '' };
+  var ui = { lezen: false, fout: '', zoek: '', open: {}, token: 0, herkendOpen: false, geheugenMelding: '', modus: '', docBezig: false, docFout: '', docWaarschuwingen: [] };
   var MAX_ZOEK = 200, MAX_CHIPS = 60, MAX_VOORBEELD = 200;
 
   var Q_STANDAARD = 'SELECT table_name, column_name FROM information_schema.columns ORDER BY 1, 2;';
@@ -980,7 +989,7 @@
       (modus === 'bestand' ? 'Liever plakken?' : 'Liever een bestand?') + '</button></p>';
   }
 
-  var WIJZEN = [['vragen', 'Vragen beantwoorden'], ['woorden', 'In eigen woorden beschrijven'], ['bestand', 'Bestand of database']];
+  var WIJZEN = [['vragen', 'Vragen beantwoorden'], ['woorden', 'In eigen woorden beschrijven'], ['document', 'Word, PDF of plakken'], ['bestand', 'Bestand of database']];
 
   function wijzeHtml(w) {
     return '<fieldset class="keuzegroep"><legend class="keuzegroep__legenda">Hoe wilt u het aanleveren?</legend>' +
@@ -996,16 +1005,18 @@
     if (!ti) return '';
     return ti.velden(aankoopVan(state).tender).filter(function (v) { return ti.zichtbaar(v, inv.waarden); }).map(function (v) {
       var id = 'invoer-' + esc(v.id), at = ' id="' + id + '" data-veld="' + esc(v.id) + '"';
+      var uit = v.uitleg ? '<p class="toelichting" id="' + id + '-uitleg">' + esc(v.uitleg) + '</p>' : '';
+      var ad = v.uitleg ? ' aria-describedby="' + id + '-uitleg"' : '';
       if (v.type === 'janee') {
-        return '<div class="veld"><label class="vinkje"><input type="checkbox"' + at + '><span>' + esc(v.label) + '</span></label></div>';
+        return '<div class="veld"><label class="vinkje"><input type="checkbox"' + at + ad + '><span>' + esc(v.label) + '</span></label>' + uit + '</div>';
       }
-      var l = '<div class="veld"><label class="veld__label" for="' + id + '">' + esc(v.label) + '</label>';
+      var l = '<div class="veld"><label class="veld__label" for="' + id + '">' + esc(v.label) + '</label>' + uit;
       if (v.type === 'keuze') {
-        return l + '<select class="keuze"' + at + '><option value="">Kies</option>' +
+        return l + '<select class="keuze"' + at + ad + '><option value="">Kies</option>' +
           (v.opties || []).map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('') + '</select></div>';
       }
-      if (v.type === 'getal') return l + '<input class="invoer invoer--kort" type="number" min="0" step="1"' + at + '></div>';
-      return l + '<input class="invoer" type="text" maxlength="300"' + at + '></div>';
+      if (v.type === 'getal') return l + '<input class="invoer invoer--kort" type="number" min="' + (typeof v.min === 'number' ? v.min : 0) + '" step="1"' + at + ad + '></div>';
+      return l + '<input class="invoer" type="text" maxlength="300"' + at + ad + '></div>';
     }).join('');
   }
 
@@ -1018,6 +1029,16 @@
     });
   }
 
+  function documentStatusHtml() {
+    var h = '';
+    if (ui.docBezig) h += '<p class="toelichting">Bezig met lezen.</p>';
+    if (ui.docFout) h += '<div class="melding melding--fout" role="alert"><p>' + esc(ui.docFout) + '</p></div>';
+    if ((ui.docWaarschuwingen || []).length) {
+      h += '<div class="melding melding--waarschuwing"><ul class="lijst">' + ui.docWaarschuwingen.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    }
+    return h;
+  }
+
   function invoerHtml(state, w) {
     var inv = invoerVan(state), h = '';
     if (w === 'woorden') {
@@ -1025,7 +1046,19 @@
         '<textarea class="invoer plak__vak" id="invoer-tekst" rows="5" maxlength="4000"></textarea></div>' +
         '<p><button type="button" class="knop knop--secundair" id="invoer-zet-om" data-actie="zet-om">Zet om</button></p>';
     }
+    if (w === 'document') {
+      h += '<div class="veld"><label class="veld__label" for="invoer-document">Word- of PDF-bestand</label>' +
+        '<input class="invoer" type="file" id="invoer-document" accept=".docx,.pdf,.txt"></div>' +
+        '<div class="veld"><label class="veld__label" for="invoer-document-tekst">Of plak hier de tekst</label>' +
+        '<textarea class="invoer plak__vak" id="invoer-document-tekst" rows="5" maxlength="40000"></textarea></div>' +
+        '<p><button type="button" class="knop knop--secundair" id="invoer-lees-document" data-actie="lees-document">Lees in</button></p>' +
+        '<div id="invoer-document-status" aria-live="polite">' + documentStatusHtml() + '</div>';
+    }
     if (w === 'vragen' || inv.omgezet) {
+      if (w === 'document') {
+        h += '<p class="toelichting" id="invoer-uitleg">Uw document is in uw browser gelezen en omgezet naar deze antwoorden. Het bestand is niet bewaard.' +
+          ' Controleer ze. De vaste regels bepalen daarna het niveau.</p>';
+      }
       if (w === 'woorden') {
         h += '<p class="toelichting" id="invoer-uitleg">' + (inv.bron === 'taalmodel' ? 'Een taalmodel heeft uw tekst omgezet naar deze antwoorden.' : 'Uw tekst is omgezet naar deze antwoorden.') +
           ' Controleer ze. De vaste regels bepalen daarna het niveau.</p>';
@@ -1037,6 +1070,10 @@
 
   function aanleverenRender(state) {
     var w = wijzeVan(state);
+    var lr = lichteRouteVan(state);
+    if (lr.licht) {
+      return '<div class="melding melding--info" id="lichte-route"><p>' + esc(lr.reden) + '</p></div>' + invoerHtml(state, 'vragen');
+    }
     if (w === 'bestand') return wijzeHtml(w) + aanleverenBestandRender(state);
     return wijzeHtml(w) + invoerHtml(state, w);
   }
@@ -1107,6 +1144,35 @@
         inv.waarden = r.waarden || {}; inv.omgezet = true; inv.bron = r.bron || '';
         bouwKolommen(state); bewaar(app); herteken(app);
       }, function () { if (knop) knop.disabled = false; });
+    }
+
+    function leesDocument() {
+      var DI = CS.documentinvoer;
+      var knop = q('#invoer-lees-document');
+      function status() { var c = q('#invoer-document-status'); if (c) c.innerHTML = documentStatusHtml(); }
+      if (!DI || !CS.vertaler || ui.docBezig) { if (!DI) { ui.docFout = 'Documenten lezen is nu niet beschikbaar.'; status(); } return; }
+      var fi = q('#invoer-document'), file = fi && fi.files && fi.files[0];
+      var plak = ((q('#invoer-document-tekst') || {}).value || '');
+      if (!file && !plak.trim()) { ui.docFout = 'Kies een bestand of plak tekst.'; ui.docWaarschuwingen = []; status(); return; }
+      ui.docBezig = true; ui.docFout = ''; ui.docWaarschuwingen = []; status();
+      if (knop) knop.disabled = true;
+      var tender = aankoopVan(state).tender;
+      var lees;
+      try { lees = file ? DI.leesDocument(file) : Promise.resolve(DI.leesTekst(plak)); } catch (e) { lees = Promise.reject(e); }
+      Promise.resolve(lees).then(function (doc) {
+        ui.docWaarschuwingen = doc.waarschuwingen || [];
+        return DI.naarVoorstel(doc.tekst, tender, {});
+      }).then(function (voorstel) {
+        var b = DI.bevestig(voorstel);
+        inv.waarden = b.waarden || {}; inv.omgezet = true; inv.bron = voorstel.bron || '';
+        ui.docBezig = false;
+        bouwKolommen(state); bewaar(app); herteken(app);
+      }).catch(function (e) {
+        ui.docBezig = false;
+        ui.docFout = (e && e.message) || 'Dit document kon niet worden gelezen.';
+        if (knop) knop.disabled = false;
+        status();
+      });
     }
 
     function vulStatus() {
@@ -1247,6 +1313,8 @@
       var actie = b.getAttribute('data-actie');
       if (actie === 'zet-om') {
         zetOm();
+      } else if (actie === 'lees-document') {
+        leesDocument();
       } else if (actie === 'catalogus-open') {
         if (!bronVan(state)) { state.bron = 'zelf'; state.aanlevering = 'kiezen'; ui.modus = ''; } else { ui.modus = 'catalogus'; }
         bewaar(app); herteken(app);
@@ -1343,10 +1411,18 @@
     render: aanleverenRender,
     koppel: aanleverenKoppel,
     valideer: function (state) {
-      if ((state.kolommen || []).length > 0) return [];
+      if ((state.kolommen || []).length > 0) {
+        if (lichteRouteVan(state).licht) {
+          // Lichte route: de controle- en indelingsstap vervallen, de vaste regels rekenen direct met de antwoorden.
+          state.gegevensBevestigd = true;
+          if (CS.geheugen) CS.geheugen.bewaar(state);
+        }
+        return [];
+      }
       var w = wijzeVan(state);
-      if (w === 'vragen') return [{ veldId: 'invoer-wat', tekst: 'Kies minstens één gegeven.' }];
+      if (w === 'vragen') return [{ veldId: 'invoer-omschrijving', tekst: 'Kies minstens één gegeven.' }];
       if (w === 'woorden') return [{ veldId: 'invoer-tekst', tekst: 'Kies minstens één gegeven.' }];
+      if (w === 'document') return [{ veldId: 'invoer-document-tekst', tekst: 'Lees een document in of plak tekst.' }];
       if (!w) return [{ veldId: 'invoer-wijze-vragen', tekst: 'Kies waar uw gegevens staan.' }];
       var b = bronVan(state);
       if (!b) return [{ veldId: 'aanleveren-bron-keuze', tekst: 'Kies waar uw gegevens staan.' }];

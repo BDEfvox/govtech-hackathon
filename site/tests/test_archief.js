@@ -69,6 +69,54 @@ test('verwijderen haalt één item weg', function () {
   var rest = G.tenders(org); assert.strictEqual(rest.length, 1); assert.strictEqual(rest[0].id, l[1].id);
 });
 
+function metTendersoorten(fn) {
+  var oud = CS.tendersoorten;
+  CS.tendersoorten = [{ id: 'ict-saas', label: 'Software als dienst (SaaS)' }];
+  try { fn(); } finally { CS.tendersoorten = oud; }
+}
+function datumNl() { var d = new Date().toISOString().slice(0, 10).split('-'); return d[2] + '-' + d[1] + '-' + d[0]; }
+
+test('archieftitel: tendersoort plus datum, zonder eigen naam', function () {
+  metTendersoorten(function () {
+    var org = 'Gemeente Acht'; G.bewaarTender(maak(org, ''));
+    assert.strictEqual(G.tenders(org)[0].titel, 'Software als dienst (SaaS) ' + datumNl());
+  });
+});
+
+test('archieftitel: eigen naam komt erachter', function () {
+  metTendersoorten(function () {
+    var org = 'Gemeente Negen'; G.bewaarTender(maak(org, 'Zaaksysteem 2027'));
+    assert.strictEqual(G.tenders(org)[0].titel, 'Software als dienst (SaaS) ' + datumNl() + ' - Zaaksysteem 2027');
+    assert.strictEqual(G.tenders(org, 'zaaksysteem').length, 1, 'zoeken op eigen naam');
+    assert.strictEqual(G.tenders(org, 'software').length, 1, 'zoeken op tendersoort');
+  });
+});
+
+test('archieftitel: onbekende tendersoort valt terug op de eigen naam (oud gedrag)', function () {
+  var org = 'Gemeente Tien'; var s = maak(org, 'Eigen naam'); s.aankoop.tender = 'bestaat-niet'; G.bewaarTender(s);
+  assert.strictEqual(G.tenders(org)[0].titel, 'Eigen naam');
+});
+
+test('bestaande bewaarde items blijven leesbaar', function () {
+  var org = 'Gemeente Elf'; var s = maak(org, 'Oude naam'); s.aankoop.tender = 'bestaat-niet'; G.bewaarTender(s);
+  var raw = JSON.parse(G.exporteerTenders(org));
+  assert.strictEqual(raw.tenders[0].titel, 'Oude naam');
+  raw.organisatie = 'Gemeente Twaalf'; raw.tenders[0].id = 'oud1';
+  G.importeerTenders(JSON.stringify(raw));
+  var l = G.tenders('Gemeente Twaalf');
+  assert.strictEqual(l.length, 1); assert.strictEqual(l[0].titel, 'Oude naam');
+  assert.ok(G.laadTender('Gemeente Twaalf', 'oud1'));
+  metTendersoorten(function () { assert.strictEqual(G.tenders('Gemeente Twaalf')[0].titel, 'Oude naam'); });
+});
+
+test('kopie met nieuwe titel gebruikt de eigen naam, niet de hele titel', function () {
+  metTendersoorten(function () {
+    var org = 'Gemeente Dertien'; G.bewaarTender(maak(org, 'Basis'));
+    var nieuw = G.kopieerTender(org, G.tenders(org)[0].id);
+    assert.strictEqual(G.laadTender(org, nieuw).aankoop.naam, 'Kopie van Basis');
+  });
+});
+
 var fout = 0;
 tests.forEach(function (t) { try { t[1](); console.log('ok   ' + t[0]); } catch (e) { fout++; console.log('FOUT ' + t[0] + ': ' + e.message); } });
 console.log(fout ? fout + ' fouten' : 'geen fouten');
