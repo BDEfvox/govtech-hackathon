@@ -65,7 +65,9 @@ test('koppeling-ronde: kandidaten uit de schaal, zonder status of gekozen niveau
   assert.deepEqual(Object.keys(state).sort(), ['criterium', 'doel', 'kandidaten', 'sealNiveau']);
   for (const k of state.kandidaten) assert.ok(!('status' in k) && !('gekozen' in k));
   assert.doesNotMatch(JSON.stringify(state), /uitsluiting|onder het minimum/);
-  assert.deepEqual(kandidaatNiveaus(DATA).filter((k) => k.citaat).map((k) => k.niveau), [DATA.niveau]);
+  // Elke kandidaat met een citaat in de bron krijgt dat citaat mee, niet alleen het gekozen niveau.
+  assert.deepEqual(kandidaatNiveaus(DATA).filter((k) => k.citaat).map((k) => k.niveau), [1, 2, 3, 4, 5]);
+  for (const k of state.kandidaten) assert.equal(k.citaat, DATA.schaal.find((s) => s.niveau === k.niveau).citaten.join(' … '));
 });
 
 test('vlaggen van de eis-ronde: zelfde drempels als per clausule', () => {
@@ -95,6 +97,11 @@ test('een niveau dat nooit minimum mag zijn, staat zo in de vlag', () => {
   assert.match(vijf.uitleg, /nooit een minimum/);
   const drie = vlag([k(3, 0.6), k(4, 0.3)]);
   assert.ok(!('nooitMinimum' in drie));
+  // Ook een niveau met een herkomsteis (5.4.1 niveau 5: "erkende EU-partner") is nooit minimum.
+  const infra = maakSealEisen(profiel(4)).eisen.find((e) => e.criterium.id === 'dictu-5.4.1');
+  const herkomst = bepaalKoppelingVlaggen(4, [k(4, 0.3), k(5, 0.7)], infra.schaal).find((v) => v.code === 'ander-niveau-past-beter');
+  assert.equal(herkomst.nooitMinimum, true);
+  assert.match(herkomst.uitleg, /Europese herkomst en is volgens onze regel nooit een minimum/);
 });
 
 test('twee volgordes: gemiddelde en spreiding per niveau', async () => {

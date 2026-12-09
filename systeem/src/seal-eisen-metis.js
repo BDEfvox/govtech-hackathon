@@ -9,8 +9,8 @@
 //
 // Naar Metis gaan van de opdracht alleen naam en tendersoort, plus het SEAL-niveau. Nooit SVB- of ATLAS-velden. In de
 // koppeling-ronde gaan de status uit de schaal en het gekozen niveau bewust niet mee: dat zou het antwoord voorzeggen.
-// Grens: het uitvoercontract heeft alleen voor het gekozen niveau een citaat (bronnen met rol "niveau k"); de andere
-// kandidaten krijgen alleen nummer en naam.
+// Elke kandidaat krijgt het citaat van zijn niveau mee (eis.schaal[].citaten), zodat de ronde eerlijk is verdeeld; een
+// niveau zonder citaat in de bron krijgt alleen nummer en naam.
 // Portable core: geen node:-imports.
 
 import {
@@ -21,7 +21,7 @@ import {
 } from './meetbaar-metis.js';
 import { CSF_SEAL } from './seal-criteria.js';
 
-export const SEAL_METIS_VERSIE = 'metis-seal-eisen-2026-12-10.1';
+export const SEAL_METIS_VERSIE = 'metis-seal-eisen-2026-12-10.2';
 
 export const KOPPELING_CRITERIA = {
   true: 'Dit is het laagste niveau van het criterium dat waarmaakt wat de CSF-tekst op dit SEAL-niveau voor dit doel vraagt.',
@@ -65,10 +65,14 @@ export function eisVerzoek(eis, opdracht) {
   return { state, vragen };
 }
 
-/** De niveaus van de schaal als kandidaten, met het citaat als de eis dat voor dat niveau meedraagt. */
+/**
+ * De niveaus van de schaal als kandidaten, elk met het citaat van dat niveau (schaal[].citaten). Een oude uitvoer zonder
+ * citaten in de schaal valt terug op de bronnen (dan heeft alleen het gekozen niveau een citaat).
+ */
 export function kandidaatNiveaus(eis) {
-  return (eis.schaal ?? []).map(({ niveau, naam }) => {
-    const citaat = (eis.bronnen ?? []).filter((b) => b.rol === `niveau ${niveau}`).map((b) => b.citaat).join(' … ');
+  return (eis.schaal ?? []).map(({ niveau, naam, citaten }) => {
+    const lijst = Array.isArray(citaten) ? citaten : (eis.bronnen ?? []).filter((b) => b.rol === `niveau ${niveau}`).map((b) => b.citaat);
+    const citaat = lijst.join(' … ');
     return { niveau, naam, ...(citaat ? { citaat } : {}) };
   });
 }
@@ -138,8 +142,10 @@ export function bepaalKoppelingVlaggen(gekozen, kandidaten, schaal = []) {
     }
     if (v.code === 'alternatief-past-beter') {
       const ander = rest[v.alternatief];
-      const verboden = !!schaal.find((s) => s.niveau === ander.niveau)?.status.includes('nooit minimum');
-      const letOp = verboden ? ` Let op: niveau ${ander.niveau} vraagt iets in Nederland en is volgens onze regel nooit een minimum; neem het niet over als minimumeis.` : '';
+      const status = schaal.find((s) => s.niveau === ander.niveau)?.status ?? '';
+      const verboden = status.includes('nooit minimum');
+      const waarom = [status.includes('Nederland') ? 'vraagt iets in Nederland' : null, status.includes('Europese herkomst') ? 'vraagt een partij van Europese herkomst' : null].filter(Boolean).join(' en ');
+      const letOp = verboden ? ` Let op: niveau ${ander.niveau}${waarom ? ` ${waarom} en` : ''} is volgens onze regel nooit een minimum; neem het niet over als minimumeis.` : '';
       return { code: 'ander-niveau-past-beter', niveau: ander.niveau, naam: ander.naam, kans: ander.kans, ...(verboden ? { nooitMinimum: true } : {}), uitleg: `Metis acht niveau ${ander.niveau} ("${ander.naam}") beter passend als minimum dan het gekozen niveau ${top.niveau} (${fmt(ander.kans)} tegen ${fmt(top.kans)}). De regel beslist; bespreek de koppeling.${letOp}` };
     }
     return { code: v.code, niveau: top.niveau, kans: top.kans, spreiding: v.spreiding, uitleg: `Metis gaf het gekozen niveau in de twee volgordes sterk verschillende kansen (${top.kansen.map(fmt).join(' en ')}).` };

@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as bronnen from '../src/bronnen.js';
-import { maakSealEisen, alleCitaten, SOV_DOELEN, ZEKERHEID_SEAL, BEWIJS_STERKTE } from '../src/seal-eisen.js';
-import { SEAL_CRITERIA, CSF_CELLEN } from '../src/seal-criteria.js';
+import { maakSealEisen, alleCitaten, SOV_DOELEN, ZEKERHEID_SEAL, BEWIJS_STERKTE, ONVOLLEDIG_LABEL } from '../src/seal-eisen.js';
+import { SEAL_CRITERIA, CSF_CELLEN, CSF_CELLEN_ONVOLLEDIG } from '../src/seal-criteria.js';
 
 const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lees = (rel) => JSON.parse(fs.readFileSync(path.join(SYSTEEM, rel), 'utf8'));
@@ -14,10 +14,9 @@ const corpus = bronnen.laadCorpus(lees('data/corpus.json'));
 const profiel = (niveau, streef = niveau) => Object.fromEntries(SOV_DOELEN.map((d) => [d, { niveau, streef, herkomst: 'test' }]));
 
 test('elk citaat in de regeltabel staat letterlijk in de bron', () => {
-  const kort = new Set(SEAL_CRITERIA.flatMap((c) => Object.values(c.anker ?? {}).flat().filter((a) => a.kort).map((a) => a.citaat)));
   const missers = [];
-  for (const { bronId, citaat, waar } of alleCitaten()) {
-    if (kort.has(citaat)) {
+  for (const { bronId, citaat, waar, kort } of alleCitaten()) {
+    if (kort) {
       const tekst = bronnen.normaliseer(corpus.passages.filter((p) => p.bronId === bronId).map((p) => p.tekst).join(' '));
       if (!tekst.includes(bronnen.normaliseer(citaat))) missers.push(`${waar}: ${citaat}`);
       continue;
@@ -130,8 +129,8 @@ test('verwante clausules uit Octavians selectie per doel', () => {
 test('de twee casussen verschillen zichtbaar: BAG Purmerend (SEAL-2) en zaaksysteem (SEAL-3)', () => {
   const bag = maakSealEisen(profiel(2), { selectie: lees('data/selectie-bag-purmerend.json') });
   const zaak = maakSealEisen(profiel(3), { selectie: lees('data/selectie-zaaksysteem-saas.json') });
-  assert.deepEqual(bag.telling, { eisen: 17, minimumeisen: 15, gunningscriteria: 2, nietGevraagd: 6, doelenZonderEis: [] });
-  assert.deepEqual(zaak.telling, { eisen: 21, minimumeisen: 19, gunningscriteria: 2, nietGevraagd: 2, doelenZonderEis: [] });
+  assert.deepEqual(bag.telling, { eisen: 17, minimumeisen: 14, gunningscriteria: 3, nietGevraagd: 6, doelenZonderEis: [] });
+  assert.deepEqual(zaak.telling, { eisen: 21, minimumeisen: 18, gunningscriteria: 3, nietGevraagd: 2, doelenZonderEis: [] });
   const ids = (r) => new Set(r.eisen.map((e) => e.criterium.id));
   const alleenZaak = [...ids(zaak)].filter((id) => !ids(bag).has(id)).sort();
   assert.deepEqual(alleenZaak, ['csf-roadmap', 'dictu-5.1.3', 'dictu-5.3.2', 'dictu-5.3.3']);
@@ -144,9 +143,29 @@ test('gestapeld: zelfde criteriumniveau op een hoger SEAL-niveau houdt 60%', () 
   const e = maakSealEisen(profiel(3)).eisen.find((x) => x.criterium.id === 'csf-verwijdering');
   assert.equal(e.anker.status, 'anker-gestapeld');
   assert.equal(e.zekerheid.waarde, 60);
-  const stap = maakSealEisen(profiel(3)).eisen.find((x) => x.criterium.id === 'dictu-5.2.2');
-  assert.equal(stap.anker.status, 'anker-lager-niveau');
-  assert.equal(stap.zekerheid.waarde, 45);
+  // 45% alleen nog bij een gunningscriterium: 5.1.2 op SEAL-3 (anker op SEAL-2 en 4, stap n+1 naar 4).
+  const gunning = maakSealEisen(profiel(3)).eisen.find((x) => x.criterium.id === 'dictu-5.1.2');
+  assert.equal(gunning.vorm, 'gunningscriterium');
+  assert.equal(gunning.anker.status, 'anker-lager-niveau');
+  assert.equal(gunning.zekerheid.waarde, 45);
+});
+
+test('stap omhoog zonder eigen anker wordt geen minimum; een minimumeis krijgt nooit 45%', () => {
+  for (let n = 1; n <= 4; n++) {
+    for (const e of maakSealEisen(profiel(n, 4)).eisen.filter((x) => x.vorm === 'minimumeis')) assert.equal(e.zekerheid.waarde, 60, `SEAL-${n} ${e.id}`);
+  }
+  const drie = maakSealEisen(profiel(3)).eisen.find((x) => x.criterium.id === 'dictu-5.2.2');
+  assert.deepEqual([drie.vorm, drie.minimumNiveau, drie.anker.status], ['minimumeis', 3, 'anker-gestapeld']);
+  assert.match(drie.schaal.find((x) => x.niveau === 4).status, /zonder eigen CSF-anker/);
+  assert.match(drie.koppeling.keuze, /geen minimum/);
+  const vier = maakSealEisen(profiel(4)).eisen;
+  const min = (id) => vier.find((x) => x.criterium.id === id).minimumNiveau;
+  assert.deepEqual(['dictu-5.3.4', 'dictu-5.2.3', 'dictu-5.2.2'].map(min), [4, 4, 3]);
+});
+
+test('zekerheid vergelijkt het effectieve niveau: 5.2.1 op SEAL-4 is 60% gestapeld', () => {
+  const e = maakSealEisen(profiel(4)).eisen.find((x) => x.criterium.id === 'dictu-5.2.1');
+  assert.deepEqual([e.minimumNiveau, e.anker.status, e.zekerheid.waarde], [4, 'anker-gestapeld', 60]);
 });
 
 test('geen lege aanhaling in eistekst of toets, ook niet als een niveau geen citaat heeft', () => {
@@ -156,5 +175,113 @@ test('geen lege aanhaling in eistekst of toets, ook niet als een niveau geen cit
     }
   }
   const eal = maakSealEisen(profiel(3)).eisen.find((e) => e.id === 'seal-7-csf-eal');
-  assert.match(eal.toets, /niveau 3 aantoont: Common Criteria EAL3/);
+  assert.equal(eal.vorm, 'gunningscriterium');
+  assert.match(eal.tekst, /Vanaf Common Criteria EAL3/);
+});
+
+const PROFIELEN = [[1, 1], [2, 2], [3, 3], [4, 4], [0, 2], [1, 3], [2, 4], [3, 4], [0, 4]];
+
+test('de toets citeert alleen letterlijke zinnen uit de tabel, nooit een hele CSF-cel', () => {
+  const norm = (t) => bronnen.normaliseer(t);
+  const bekend = new Set(alleCitaten().map((x) => norm(x.citaat)));
+  // Een cel met meer dan één zin mag de toets nooit in haar geheel citeren.
+  const cellen = new Set(Object.values(CSF_CELLEN).flatMap((c) => Object.values(c).flat()).filter((t) => /\.\s+\S/.test(t)).map(norm));
+  for (const [niveau, streef] of PROFIELEN) {
+    for (const e of maakSealEisen(profiel(niveau, streef)).eisen) {
+      for (const [, binnen] of e.toets.matchAll(/“([^”]+)”/g)) {
+        for (const stuk of binnen.split(' … ')) {
+          assert.ok(bekend.has(norm(stuk)), `${e.id}: “${stuk}” is geen gecontroleerd citaat`);
+          assert.ok(!cellen.has(norm(stuk)), `${e.id}: de toets citeert een hele CSF-cel: ${stuk}`);
+        }
+      }
+    }
+  }
+});
+
+test('een gunningscriterium leest nooit als verplichting', () => {
+  for (const [niveau, streef] of PROFIELEN) {
+    for (const e of maakSealEisen(profiel(niveau, streef)).eisen.filter((x) => x.vorm === 'gunningscriterium')) {
+      assert.match(e.tekst, /punten/i, e.id);
+      assert.doesNotMatch(e.tekst, /wordt uitgesloten\./, e.id);
+    }
+  }
+  const eu = maakSealEisen(profiel(0, 2)).eisen.find((e) => e.criterium.id === 'csf-eu-recht');
+  assert.equal(eu.vorm, 'gunningscriterium');
+  assert.match(eu.tekst, /^Punten in de gunning als de inschrijver aantoont dat/);
+});
+
+test('EU-recht: het recht van een lidstaat, afdwingbaar in de EU; Nederlands recht is geen SEAL-eis', () => {
+  for (let n = 1; n <= 4; n++) {
+    const e = maakSealEisen(profiel(n)).eisen.find((x) => x.criterium.id === 'csf-eu-recht');
+    assert.match(e.tekst, /recht van een lidstaat van de Europese Unie/);
+    assert.doesNotMatch(e.tekst + e.toets, /Nederlands recht|Nederlandse rechter/);
+  }
+  const e = maakSealEisen(profiel(2)).eisen.find((x) => x.criterium.id === 'csf-eu-recht');
+  assert.match(e.koppeling.keuze, /losse contractbepaling/);
+});
+
+test('verwijdering: toezegging met methode bij inschrijving, het rapport bij exit, termijn als open plek', () => {
+  const e = maakSealEisen(profiel(2)).eisen.find((x) => x.criterium.id === 'csf-verwijdering');
+  assert.equal(e.moment, 'inschrijving');
+  assert.match(e.vervolg, /vernietigingsrapport/);
+  assert.match(e.vervolg, /2\.80/);
+  assert.doesNotMatch(e.tekst, /back-ups|tussentijds/);
+  assert.deepEqual(e.openPlekken.map((o) => o.grootheid), ['vernietigingstermijn']);
+});
+
+test('herkomst van auditor of team en het Common Criteria-niveau: nooit minimum', () => {
+  for (let n = 1; n <= 4; n++) {
+    for (const e of maakSealEisen(profiel(n, 4)).eisen) {
+      const c = SEAL_CRITERIA.find((x) => x.id === e.criterium.id);
+      if (c.geenKnockOut) assert.equal(e.vorm, 'gunningscriterium', e.id);
+      if (e.minimumNiveau != null) assert.ok(!(c.herkomst ?? []).includes(e.minimumNiveau), `${e.id} minimum op herkomstniveau`);
+      for (const k of c.herkomst ?? []) {
+        const s = e.schaal.find((x) => x.niveau === k);
+        if (s) assert.match(s.status, /nooit minimum/, `${e.id} niveau ${k}`);
+      }
+    }
+  }
+  const vier = maakSealEisen(profiel(4)).eisen;
+  const min = (id) => vier.find((x) => x.criterium.id === id).minimumNiveau;
+  assert.deepEqual(['dictu-5.4.1', 'dictu-5.5.1', 'csf-logs', 'dictu-5.4.3'].map(min), [4, 3, 4, 5]);
+  assert.equal(maakSealEisen(profiel(3)).eisen.find((x) => x.criterium.id === 'dictu-5.4.3').minimumNiveau, 3);
+});
+
+test('schaal: citaten, bewijs en punten bij elk niveau; Nederland-niveau geeft geen extra punten', () => {
+  for (const [niveau, streef] of PROFIELEN) {
+    for (const e of maakSealEisen(profiel(niveau, streef)).eisen) {
+      const c = SEAL_CRITERIA.find((x) => x.id === e.criterium.id);
+      for (const s of e.schaal) {
+        assert.deepEqual(s.citaten, c.niveaus[s.niveau].citaten ?? [], `${e.id} niveau ${s.niveau}`);
+        if (e.vorm === 'minimumeis' && s.niveau < e.minimumNiveau) {
+          assert.equal(s.punten, null);
+          assert.equal(s.bewijs, null);
+        } else {
+          assert.ok(Number.isInteger(s.punten) && s.punten >= 0, `${e.id} niveau ${s.niveau}: punten ${s.punten}`);
+          assert.equal(s.bewijs.sterkteNaam, BEWIJS_STERKTE[s.bewijs.sterkte]);
+        }
+        if (s.niveau === e.niveau) assert.equal(s.punten, e.vorm === 'minimumeis' ? 0 : 1, e.id);
+      }
+    }
+  }
+  // 5.2.1 op SEAL-4: minimum 4, niveau 5 vraagt opslag in Nederland: geen extra punt.
+  const e = maakSealEisen(profiel(4)).eisen.find((x) => x.criterium.id === 'dictu-5.2.1');
+  assert.deepEqual(e.schaal.map((s) => s.punten), [null, null, null, 0, 0]);
+  assert.match(e.schaal[4].status, /geen extra punten/);
+  const g = maakSealEisen(profiel(4)).eisen.find((x) => x.criterium.id === 'dictu-5.1.1');
+  assert.deepEqual(g.schaal.map((s) => s.punten), [0, 0, 0, 1, 1]);
+});
+
+test('per doel de weging uit het CSF en de onvolledige cellen met label', () => {
+  const r = maakSealEisen(profiel(3));
+  assert.deepEqual(r.doelen.map((d) => d.weging.waarde), [15, 10, 10, 15, 20, 15, 10, 5]);
+  assert.equal(r.doelen.reduce((s, d) => s + d.weging.waarde, 0), 100);
+  for (const d of r.doelen) {
+    assert.equal(d.weging.bronId, 'eu-csf-2025');
+    assert.ok(alleCitaten().some((x) => x.citaat === d.weging.citaat), d.sov);
+    const verwacht = CSF_CELLEN_ONVOLLEDIG.filter((x) => x.sov === d.sov && x.seal === 3).map((x) => x.tekst);
+    assert.deepEqual(d.csfCelOnvolledig.map((x) => x.tekst), verwacht, d.sov);
+    for (const x of d.csfCelOnvolledig) assert.deepEqual([x.bronId, x.label], ['eu-csf-guidance', ONVOLLEDIG_LABEL]);
+  }
+  assert.ok(r.doelen.find((d) => d.sov === 'SOV-2').csfCelOnvolledig.length);
 });
