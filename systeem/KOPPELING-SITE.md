@@ -122,7 +122,7 @@ body.casus.toets = {
 | Naam en waarde | `naam`, `waarde` (`null` = de ambtenaar vult in) |
 | Citaat | `citaat` (letterlijk uit de bron, door code gecontroleerd) |
 | Bron | `bron.titel`, `bron.plaats`, `bron.url`; meer tekst eromheen: `GET /api/bronnen/:bronId/context?citaat=…` (niet voor `inkoper:…` of `toets:…`) |
-| Zekerheid en de regel erachter | `zekerheid` (%) **altijd met** `zekerheidRegel`; noem het "zekerheid volgens regel", niet een kans. Plus `label` ("alleen precedent", "document van de inkoper", "toetsantwoord van de inkoper") |
+| Zekerheid en de regel erachter | `zekerheid` (%) **altijd met** `zekerheidRegel`; noem het "zekerheid volgens regel", niet een kans. Plus `label` ("alleen precedent", "document van de inkoper", "toetsantwoord van de inkoper", "voorbeeld-toetsantwoord, niet van de inkoper") |
 | Kans volgens Metis | `metis.kans` (0–1), naast de zekerheid volgens regel. Toon ook `metis.kansen` en `metis.spreiding` als toelichting; `null` bij spreiding betekent één ronde. |
 | Metis-vlaggen | `signalen.vlaggen[]`: toon `code` en `uitleg`. Bij `alternatief-past-beter` verwijst `alternatief` naar de index in `v.alternatieven`. |
 | Waarom geen of een gemarkeerde waarde | `status`, `toelichting`, `afgewezen.reden`; `controles.waardeInCitaat === false` = markeren |

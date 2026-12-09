@@ -124,7 +124,7 @@ De B-vragen geven de inkoper zelf een norm:
 - **Metis** beoordeelt daarna gewoon of de waarde bij de open plek past.
 - De GIBIT-waarde "16 werkuren" die we nu als alternatief tonen, is precies een B3-band.
 - Beschikbaarheid in procenten volgt **niet** uit de toets. Daar blijven het BIA-document en de normen de bron.
-- Dit vervangt in de demo het BIA-document dat het team zelf heeft opgesteld, door iets wat de opdrachtgever zelf aanreikt.
+- In een echte aanbesteding is dit iets wat de opdrachtgever zelf aanreikt, in plaats van een document dat wij opstellen. In de demo houdt het zaaksysteem zijn BIA-document; bij BAG Purmerend zijn de antwoorden voorbeelden van het team.
 - **Daarvoor moet de site B3 en B7 vragen.** De site leidt B nu af uit voorstellen per soort gegevens en stelt de vragen B1 tot en met B7 niet. Dat is een verzoek aan Octavian: vraag minstens B3 en B7 letterlijk, en stuur de antwoorden mee. Voor de demo kan de casus de antwoorden zelf bevatten.
 
 ### D. "Afhankelijk van een leverancier" koppelen aan grootheden en clausules (wij)
@@ -152,7 +152,7 @@ Met `leveranciersafhankelijk: ja` moeten deze clausules in de selectie zitten. O
 
 - **M1** vraagt een werkend hulpmiddel op minstens **twee casussen met verschillende scope**, waarbij de sets verschillen waar de scope verschilt.
 - **S1** vraagt de aangeleverde casussen in `cases/`: BAG Purmerend, HENT Amsterdam, standaardprogrammatuur GGD Hollands Noorden en GGD forensische geneeskunde.
-- **Ons meetbaar-deel draait nu op één verzonnen casus** (zaaksysteem, Voorbeeldstad).
+- **De opname van ons meetbaar-deel draait nu op één verzonnen casus** (zaaksysteem, Voorbeeldstad).
 - **Stand 9 dec:** casus en selectie van BAG Purmerend staan klaar (`systeem/casussen/bag-purmerend.json`, `systeem/data/selectie-bag-purmerend.json`): SEAL-2, 46 clausules, 73 afvallers, met voorbeeld-toetsantwoorden van het team op B3 en B7. Er zit geen eigen aanbestedingsdocument in het corpus. De opname met het echte model volgt.
 - **Advies:** voeg minstens één aangeleverde casus toe met een andere scope, bijvoorbeeld BAG Purmerend. Neem die op als tweede opname, en laat zien dat er andere clausules, grootheden en waarden uitkomen. Let op leave-one-out: een casus die zelf in het corpus staat, mag geen bron voor zichzelf zijn.
 

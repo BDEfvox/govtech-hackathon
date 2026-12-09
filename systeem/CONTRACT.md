@@ -455,7 +455,7 @@ de Metis-bovengrens 24; werkelijk waren het er 19.
   "soort": "meetwaarde", "regel": "meet-herstelpunt", "toelichting": "…",
   "grootheid": "herstelpunt", "eenheid": { "vorm": "volledig", "eenheden": ["minuut"] }, "voorstelId": "voorstel:herstelpunt",
   "feit": "alleen bij aanbestedingsfeit", "afleiding": "alleen bij een ingevuld feit",
-  "waarde": "in te vullen tekst of null", "herkomst": "voorbeeldwaarde casus | invoer inkoper | aanname casus | voorstel taalmodel met citaat | null",
+  "waarde": "in te vullen tekst of null", "herkomst": "voorbeeldwaarde casus | invoer inkoper | aanname casus | voorstel taalmodel met citaat | toetsantwoord, omgezet door een vaste regel | null",
   "status": "ingevuld | open | voorgesteld | eenheid-past-niet | geen-voorstel", "gemarkeerd": true,
   "wie": "systeem | inkoper | inschrijver | ambtenaar", "reden": "waarom nog open, of waarom gemarkeerd" }
 ```
@@ -500,6 +500,10 @@ rond de plek staan niet dubbel in de clausule komen.
                    "label": "voorstel goedgekeurd | aangepast door ambtenaar | alternatief gekozen door ambtenaar | null",
                    "alternatief": "alleen na een gekozen alternatief: de index, met ook bron, citaat en zekerheid", "geschiedenis": [] } }
 ```
+
+`label` van een voorstel of alternatief: `alleen precedent`, `document van de inkoper`, `toetsantwoord van de inkoper`,
+`voorbeeld-toetsantwoord, niet van de inkoper` of `null`. `controles.waardeUitTabel` staat alleen bij een kandidaat uit
+de toets.
 
 **Kandidaten.** Het taalmodel geeft per grootheid hoogstens 3 kandidaten, elk uit een andere bron:
 `{ "kandidaten": [ { "waarde", "passageId", "citaat", "toelichting" } ] }`, of `{ "geenWaarde": true, "reden" }`. Eén los
