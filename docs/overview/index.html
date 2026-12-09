@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inkooptafel route map</title>
-<meta name="claude:search" content="Product-style overview of Dutch public IT procurement and the team's Inkooptafel challenge tool, in seven views. Our system is the team's design as a clickable box-and-line diagram: SEAL and FUNC from the buyer, WET from the system, plus a WET pipeline (sources fetched, parsed and turned into rule cards a person approves) and a zoom showing how SEAL, FUNC and WET combine per tender, with the parts for after the hackathon tagged later. Other views: reasoning tree, procurement flow, requirement funnel, SEAL and classification, lock points, and a searchable reference.">
+<meta name="claude:search" content="Product-style overview of Dutch public IT procurement and the team's Inkooptafel challenge tool, in seven views. Ons systeem is the team's design as one clickable swimlane diagram in Dutch: SEAL and FUNC from the buyer, WET from the system, the WET pipeline (sources fetched, parsed and turned into rule cards a person approves) and how SEAL, FUNC and WET combine per tender, with the parts for after the hackathon tagged later. Other views: reasoning tree, procurement flow, requirement funnel, SEAL and classification, rules and lock points, and a searchable reference.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:#f4f5f7;--card:#fff;--line:#e3e5e9;--ink:#16181d;--muted:#667085;--accent:#2f5bea;--aink:#2f5bea;--ok:#12a150;--warn:#d08700;--bad:#d92d20;--dark:#9b1c1c;--okt:#0e7d3d;--warnt:#9a6400;--badt:#d92d20;--darkt:#9b1c1c}
@@ -455,12 +455,12 @@ td details p{color:var(--muted);font-size:13px;margin-top:4px}
 <header class="top"><div class="wrap hd"><h1>Inkooptafel</h1><p class="sub">How Dutch public IT procurement works and where our tool fits</p></div></header>
 <div class="wrap">
 <nav class="tabs" id="tabs" aria-label="Views">
-<a href="#system" data-v="system">Our system</a>
+<a href="#system" data-v="system">Ons systeem</a>
 <a href="#tree" data-v="tree">Redeneerboom</a>
 <a href="#flow" data-v="flow">Procurement flow</a>
 <a href="#funnel" data-v="funnel">Requirement funnel</a>
 <a href="#seal" data-v="seal">SEAL &amp; classification</a>
-<a href="#rules" data-v="rules">Rules &amp; lock points</a>
+<a href="#rules" data-v="rules">Regels &amp; vergrendelpunten</a>
 <a href="#reference" data-v="reference">Reference</a>
 </nav>
 </div>
@@ -1161,7 +1161,7 @@ function renderLock(){
  $('#lcard').innerHTML=`<div class="ph" style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center"><h3 style="font-size:18px;font-weight:600">${E(l[0])}</h3>${chip(s[0],s[1])}</div><div style="margin-top:16px">${kv([[`Fixed`,[l[1]]],[`Can change`,[l[2]]],[`Instrument`,[l[3]]],[`Risk`,[l[4]]]])}</div>`;
 }
 function viewRules(){
- $('#v-rules').innerHTML=`<div class="vh"><h2>Rules &amp; lock points</h2><p>The premise "requirements are immutable from publication" is legally not quite right, but practically close. Deep-research result (full analysis: docs/research/immutability-legal-analysis.md).</p></div>
+ $('#v-rules').innerHTML=`<div class="vh"><h2>Regels &amp; vergrendelpunten</h2><p>The premise "requirements are immutable from publication" is legally not quite right, but practically close. Deep-research result (full analysis: docs/research/immutability-legal-analysis.md).</p></div>
 <div class="stack">
 <div class="card"><div class="ch">When is it final?</div><p class="cs">Pick a segment to see what is fixed and what can still change.</p><div class="lb4" id="lbar">${LK.map((l,i)=>`<button type="button" class="sg" style="--c:var(${LKS[i][2]})" aria-pressed="${i===0}" data-i="${i}"><i></i><span>${E(l[0])}</span></button>`).join('')}</div>
 <div class="lgd"><span style="--c:var(--ok)"><i></i>Changeable</span><span style="--c:var(--warn)"><i></i>Limited</span><span style="--c:var(--bad)"><i></i>Frozen</span><span style="--c:var(--dark)"><i></i>Contract: closed list</span></div>
