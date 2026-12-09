@@ -101,3 +101,18 @@ De definities uit de tabel "Aansluiting op proceskritikaliteit" gelden nu, met d
 - **Matrix:** de cellen zijn gelijk aan `MATRIX` in `bereken.py`, behalve K1 x D1. Dat is hier 0.
 - **K4:** eis 3, streefniveau 4. Of K4 een harde eis op 4 wordt, beslist Octavian nog. De schakelaar is `k4_harde_eis_4`.
 - **Bondgenoot:** ongewijzigd en alleen in `bereken.py`. De directe matrix gebruikt de bondgenoot-regel niet.
+## Aansluiting op proceskritikaliteit, stap 0 van het classificatiemodel (9 dec 21:55, voorlopig)
+
+Octavian gaf stap 0: Kritiek, Kern, Ondersteunend, Onbekend. Voorstel: stap 0 kiest de groep, de tijd kiest de klasse.
+
+| Klasse | Stap 0 | We kunnen er zonder | Voorbeeld |
+|---|---|---|---|
+| K4 | Kritiek | geen minuut tot hooguit 4 uur | DigiD, meldkamer 112 |
+| K3 | Kritiek | hooguit 3 dagen (de 72 uur uit stap 0), geen betrouwbare terugval | uitkeringen betalen, burgerzaken |
+| K2 | Kern | dagen tot weken, tijdelijk op te vangen | vergunningen, zaaksysteem |
+| K1 | Ondersteunend | een maand of langer | planning, rapportage, intranet |
+| geen | Onbekend | nog niet bekend | proceseigenaar laat het uitzoeken, de site geeft nog geen niveau |
+
+Deze tabel vervangt de K-tabel hierboven als Octavian ja zegt.
+Verschil met bereken.py v3: een Kritiek proces dat 1 tot 3 dagen gemist kan worden komt nu op K2, tenzij het veel mensen raakt. In dit voorstel wordt dat K3. Dat is nog niet gebouwd.
+In de formule is stap 0 de invoer `taak` (Ondersteunend 1, Kern 2, Kritiek 3 of 4). Vervangbaarheid en bondgenoot blijven zoals ze zijn.
