@@ -1,5 +1,5 @@
-// Het SEAL-niveau volgt automatisch uit de tender: tendersoort (stap Uitbesteding) en soort organisatie geven via de
-// kalibratietabel uit seal-formule.yaml (CS.sealformuleRegels.kalibratie) de invoer voor CS.sealformule.bereken.
+// Het SEAL-niveau volgt automatisch uit de tender: de tendersoort geeft K (hoe lang zonder) en D (gegevens) via de matrix
+// K x D v2 (CS.matrix, matrix-regels.js). Formule v3 (CS.sealformule) is alleen nog terugval als CS.matrix ontbreekt.
 // De aangeleverde gegevens (hoogste klasse uit de indeling, inclusief kruisbesmetting) mogen de factor gegevens alleen verhogen.
 // Geen taalmodel, geen vragen aan de ambtenaar. Het resultaat is een voorstel; de ambtenaar bevestigt het of kiest zelf een niveau.
 // Concept, indicatief; niet getoetst door inkoopdeskundige of jurist; geen juridisch advies.
@@ -84,10 +84,29 @@
     return namen.slice(0, 6).join(', ') + (namen.length > 6 ? ' en ' + (namen.length - 6) + ' andere' : '');
   }
 
-  // { niveau: 0..4 of null, bron: 'formule' | 'gegevens' | 'geen', redenen: [..], uitkomst, invoer, gegevens }
+  // Soorten gegevens van de kolommen voor de matrix. Koppelsleutels (kruisbesmetting) die de kolom op klasse 3 brengen
+  // zonder dat een soort dat al doet, tellen als identificatienummer (D3).
+  function matrixDatasoorten(state, g) {
+    var uit = [];
+    lijst(state && state.kolommen).filter(Boolean).forEach(function (k) {
+      if (k.soort && CS.matrix.dVan(k.soort) != null && uit.indexOf(k.soort) < 0) uit.push(k.soort);
+    });
+    var hoogste = uit.reduce(function (m, x) { return Math.max(m, CS.matrix.dVan(x)); }, 0);
+    if (g && g.klasse != null && g.klasse >= 3 && hoogste < 3) uit.push('identificatienummer');
+    return uit;
+  }
+
+  // { niveau: 0..4 of null, bron: 'matrix' | 'formule' | 'gegevens' | 'geen', redenen: [..], uitkomst, invoer, gegevens }
+  // Bij bron 'matrix': niveau is de eis; verder streef, uitleg (gewone taal), twijfel, K, D, bepalend en matrix (het volledige resultaat).
   function voorstel(state) {
     var a = (state && state.aankoop) || {};
     var g = gegevensHoogste(state || {});
+    var heeftGegevens = lijst(state && state.kolommen).filter(Boolean).length > 0;
+    if (CS.matrix && CS.matrixRegels && (a.tender || heeftGegevens)) {
+      var m = CS.matrix.voorstel({ tender: a.tender, datasoorten: matrixDatasoorten(state, g), organisatieGroep: a.organisatieGroep });
+      return { niveau: m.eis, streef: m.streef, uitleg: m.uitleg, twijfel: m.twijfel, K: m.K, D: m.D, bepalend: m.bepalend, bron: 'matrix',
+        redenen: m.redenen, matrix: m, uitkomst: null, invoer: null, gegevens: g };
+    }
     var inv = kalibratieInvoer(a.tender, a.organisatieGroep, g.klasse);
     if (inv && CS.sealformule) {
       var u = null;
@@ -125,6 +144,7 @@
     if (!Array.isArray(z.scopes)) z.scopes = z.scope ? [z.scope] : [];
     if (!Array.isArray(z.tenders)) z.tenders = [];
     z.bevestigd = z.bevestigd === true;
+    if (!z.afwijking || typeof z.afwijking !== 'object') z.afwijking = null;
     return z;
   }
 
@@ -132,7 +152,7 @@
   function zorg(state) {
     var z = zelfVan(state), v = voorstel(state);
     var s = v.niveau == null ? '' : 'seal' + v.niveau;
-    if (z.voorstel !== s) { z.voorstel = s; z.niveau = s; z.bevestigd = false; }
+    if (z.voorstel !== s) { z.voorstel = s; z.niveau = s; z.bevestigd = false; z.afwijking = null; }
     return v;
   }
   // Eén knop: het voorstel bevestigen.
@@ -142,10 +162,25 @@
     z.niveau = z.voorstel; z.bevestigd = true;
     return true;
   }
-  // Zelf een ander niveau kiezen (seal0 .. seal4).
+  // Zelf een ander niveau kiezen. Nooit onder seal2; lager dan het voorstel kan alleen met een reden via verlaag().
+  // Hoger dan het voorstel mag zonder reden.
   function kies(state, niveauId) {
-    var z = zelfVan(state);
-    if (nr(niveauId) == null) return false;
+    var z = zelfVan(state), n = nr(niveauId);
+    if (n == null || n < 2) return false;
+    var v = nr(z.voorstel);
+    if (v != null && n < v) return false;
+    z.niveau = niveauId; z.bevestigd = true;
+    if (v == null || n >= v) z.afwijking = null;
+    return true;
+  }
+  // Lager dan het voorstel, met reden. soort: 'tender' (past alleen bij deze tender) of 'systeem' (fout in het systeem).
+  // De afwijking gaat naar het Kantoor; tot die beslist blijft de status 'bij Kantoor'.
+  function verlaag(state, niveauId, reden, soort) {
+    var z = zelfVan(state), n = nr(niveauId), v = nr(z.voorstel);
+    if (n == null || n < 2 || v == null || n >= v) return false;
+    if (typeof reden !== 'string' || !reden.trim()) return false;
+    if (soort !== 'tender' && soort !== 'systeem') return false;
+    z.afwijking = { van: z.voorstel, naar: niveauId, reden: reden.trim(), soort: soort, status: 'bij Kantoor' };
     z.niveau = niveauId; z.bevestigd = true;
     return true;
   }
@@ -180,6 +215,6 @@
   }
 
   CS.niveau = { SOORT_ORGANISATIE: SOORT_ORGANISATIE, soortOrganisatie: soortOrganisatie, kalibratieInvoer: kalibratieInvoer, gegevensHoogste: gegevensHoogste,
-    voorstel: voorstel, zorg: zorg, bevestig: bevestig, kies: kies, selectieInvoer: selectieInvoer, selecteer: selecteer, kolommen: kolommen, zelfVan: zelfVan };
+    voorstel: voorstel, zorg: zorg, bevestig: bevestig, kies: kies, verlaag: verlaag, selectieInvoer: selectieInvoer, selecteer: selecteer, kolommen: kolommen, zelfVan: zelfVan };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.niveau;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

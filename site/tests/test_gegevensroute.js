@@ -6,7 +6,7 @@ var path = require('path');
 var cp = require('child_process');
 var fs = require('fs');
 ['organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'tendersoorten', 'tenderinvoer', 'vertaler',
-  'sjabloon-teksten', 'sjabloon', 'selectieregels', 'selectie', 'sealformule-regels', 'sealformule', 'niveau', 'casussen', 'app', 'geheugen', 'schermen-a', 'schermen-b'].forEach(function (f) {
+  'sjabloon-teksten', 'sjabloon', 'selectieregels', 'selectie', 'sealformule-regels', 'sealformule', 'herkenning', 'matrix-regels', 'matrix', 'niveau', 'casussen', 'app', 'geheugen', 'schermen-a', 'schermen-b'].forEach(function (f) {
   require(path.join(__dirname, '..', 'js', f + '.js'));
 });
 var CS = globalThis.CS, I = CS.indeling;
@@ -30,6 +30,8 @@ catch (e) { console.log('selecteer.py niet aan te roepen (' + REGELS + '): ' + (
 
 var n = 0;
 function test(naam, f) { f(); n++; console.log('ok: ' + naam); }
+var MATRIX = CS.matrix;
+function terugvalTest(naam, f) { test(naam + ' (terugval formule v3)', function () { CS.matrix = undefined; try { f(); } finally { CS.matrix = MATRIX; } }); }
 function scherm(id) { return CS.schermen.filter(function (x) { return x.id === id; })[0]; }
 function casus(id) { return CS.casussen.filter(function (x) { return x.id === id; })[0]; }
 function klasse(app) { return !app ? '' : (app >= 20 ? 'groot' : (app >= 2 ? 'middel' : 'klein')); }
@@ -52,7 +54,8 @@ function doorloop(c, state) {
   var html = ind.render(state);
   var voorstel = state.zelf.voorstel;
   assert.ok(ind.valideer(state).length > 0, 'zonder bevestiging geen verder');
-  assert.ok(CS.niveau.kies(state, 'seal' + c.selectie.niveau));
+  // de matrix kan hoger uitkomen dan het casusniveau; lager kiezen kan alleen met reden (verlaag)
+  assert.ok(CS.niveau.kies(state, 'seal' + c.selectie.niveau) || CS.niveau.verlaag(state, 'seal' + c.selectie.niveau, 'De casus kiest bewust lager.', 'tender'));
   assert.deepStrictEqual(ind.valideer(state), []);
   return { voorstel: voorstel, voorstelHtml: html, resultaat: scherm('resultaat').render(state) };
 }
@@ -101,7 +104,17 @@ test('SVB-aantallen 28, 72 en 113 op SEAL-2, 3 en 4; geen maatregelen op SEAL-0 
   assert.ok(/geen maatregelen uit de SVB-bibliotheek/.test(scherm('resultaat').render(s0)));
 });
 
-test('zonder kalibratie voor de tendersoort is het voorstel het hoogste niveau van de gegevens; zonder gegevens geen voorstel', function () {
+test('onbekende tendersoort: de matrix rekent K4 met twijfel (eis 3, streef 4); bij een aangevinkte D4 wint die', function () {
+  var s = begin(casus('hosting-amsterdam')); s.aankoop.tender = 'anders';
+  scherm('indeling').render(s);
+  var v = CS.niveau.voorstel(s);
+  assert.strictEqual(v.bron, 'matrix'); assert.strictEqual(v.K, 4); assert.strictEqual(v.twijfel, true);
+  assert.ok(v.niveau >= 3 && v.streef === 4, 'eis ' + v.niveau + ' streef ' + v.streef);
+  assert.strictEqual(s.zelf.voorstel, 'seal' + v.niveau);
+});
+
+// Terugval: zonder CS.matrix rekent de site met formule v3 (de gegevens bepalen het niveau).
+terugvalTest('zonder kalibratie voor de tendersoort is het voorstel het hoogste niveau van de gegevens; zonder gegevens geen voorstel', function () {
   var s = begin(casus('hosting-amsterdam')); s.aankoop.tender = 'anders';
   scherm('indeling').render(s);
   assert.strictEqual(s.zelf.voorstel, I.samenvatting(s).hoogste);
