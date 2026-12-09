@@ -129,8 +129,7 @@ beslist via de bestaande oordelen.
 | `wisselvallig` | De spreiding van de bovenste waarde is minstens 0,3. Toon beide rondekansen. |
 
 Bij `v.signalen.bron === 'niet-gedraaid'`: toon "Metis niet gedraaid" met `v.signalen.reden`. Toon geen 0% of groene
-status voor een ontbrekende kans. Eventuele oude `metis`-velden na een mislukte nieuwe ronde gelden niet als nieuwe
-geslaagde kansen. Het voorstel blijft beoordeelbaar. Dit kan komen door een mislukte ronde, een
+status voor een ontbrekende kans. Het voorstel blijft beoordeelbaar. Dit kan komen door een mislukte ronde, een
 ontbrekende geschikte provider of het ontbreken van een gecontroleerde waarde. `uit.metis.beschikbaar` zegt alleen
 of de provider geschikt is; het bewijst niet dat alle aanroepen slaagden. Bij `bron: 'mock'` moet zichtbaar MOCK staan.
 Een oudere opname zonder Metis-velden toont "geen Metis-kans beschikbaar".

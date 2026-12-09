@@ -119,9 +119,8 @@ export function haalJson(tekst)                     // JSON robuust uit modeluit
 
 `--mock` werkt zonder netwerk. Zonder die vlag gebruikt het script GreenPT met de sleutel uit `systeem/.env`.
 `spoor.metis` bevat per ronde `voorstelId`, `volgorde`, `state`, `vragen`, `antwoorden` en bij een fout `fout`.
-De Metis-module voegt bij opnieuw draaien logstappen toe; `--alleen-metis` is geen manier om het bestaande log te wissen.
-Eerdere kansen worden niet vooraf gewist. Bij een mislukte nieuwe ronde kunnen ze blijven staan; controleer daarom
-`signalen.bron` en `signalen.reden`.
+Opnieuw draaien met `--alleen-metis` vervangt de vorige Metis-ronde: oude kansen, signalen en Metis-stappen in de log
+gaan eerst weg. De rest van de log en alle chatuitkomsten blijven gelijk.
 
 ## Kern van `src/`: oude stroom (wordt uitgefaseerd; de site roept die nu nog aan)
 

@@ -549,10 +549,8 @@ en `false` (ander onderwerp, andere partij of ander doel, of waarde niet daarvoo
 Met meer kandidaten zijn er twee rondes (regelvolgorde en omgekeerd). `kansen` bevat de rondekansen, afgerond op drie
 decimalen. `kans` is hun gemiddelde, `spreiding` hun absolute verschil, beide ook op drie decimalen afgerond.
 Met één kandidaat is er één aanroep en `spreiding: null`. Zonder gecontroleerde waarde, geschikte provider of bij een
-mislukte ronde krijgt het voorstel `niet-gedraaid` met reden. Op een Meetbaar zonder eerdere kansen worden bij een
-mislukte ronde geen gedeeltelijke kansen toegevoegd. Andere voorstellen gaan door. Bij opnieuw draaien op een
-bestaande opname worden eerdere `metis`-velden niet vooraf gewist. Bij een fout kunnen die blijven staan naast
-`signalen.bron: 'niet-gedraaid'`; toon ze niet als nieuwe geslaagde kansen.
+mislukte ronde krijgt het voorstel `niet-gedraaid` met reden, zonder gedeeltelijke kansen. Andere voorstellen gaan
+door. Een nieuwe ronde op een bestaand Meetbaar wist eerst alle oude kansen, signalen en Metis-stappen.
 
 | Vlagcode | Vaste regel |
 |---|---|

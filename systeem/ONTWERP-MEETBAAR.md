@@ -128,12 +128,12 @@ Toon twee maten naast elkaar: **zekerheid volgens regel** zegt hoe sterk de bron
 de waarde bij deze open plek past. De Metis-kansen zijn niet gekalibreerd. Bij meerdere kandidaten zijn ze relatief
 ten opzichte van elkaar. Een kans is nooit een beslissing; de ambtenaar beoordeelt elke waarde.
 
-Mislukt een ronde, dan krijgt het voorstel `signalen.bron: 'niet-gedraaid'`, lege `vlaggen` en een `reden`. Op een
-Meetbaar zonder eerdere kansen worden dan geen gedeeltelijke kansen toegevoegd. Andere voorstellen gaan door.
+Mislukt een ronde, dan krijgt het voorstel `signalen.bron: 'niet-gedraaid'`, lege `vlaggen` en een `reden`, en
+geen gedeeltelijke kansen. Andere voorstellen gaan door.
 Ook zonder geschikte provider of gecontroleerde waarde staat er een reden. De API bewaart het Meetbaar ondanks een
 Metis-fout. `meetbaar.metis` telt verbruik en fouten; logstappen met `wie: 'metis'` leggen de uitkomst vast.
-Bij opnieuw draaien op een opname wist de module eerdere kansen niet vooraf. Mislukt die ronde, dan kunnen oude
-`metis`-velden blijven staan naast `signalen.bron: 'niet-gedraaid'`. Toon die niet als een nieuwe geslaagde beoordeling.
+Een nieuwe ronde vervangt de vorige: de module wist eerst alle oude kansen, signalen en Metis-stappen. Er blijft dus
+nooit een oude kans staan naast `signalen.bron: 'niet-gedraaid'`.
 
 De API doet eerst de chataanroepen, daarna Metis (maximaal vier tegelijk per fase). De huidige regeltabel heeft
 14 grootheden: hoogstens 14 chataanroepen en 28 Metis-aanroepen (twee per grootheid). Dat zijn samen 42 subrequests,
@@ -149,7 +149,7 @@ het veld. Markdown en CSV bevatten geen Metis-kansen: dat zijn de documenten voo
 
 **Opname 3** (`ui/proef/meetbaar-zaaksysteem-saas.json`): alleen de Metis-ronde is toegevoegd; de chataanroepen zijn
 niet opnieuw gedaan (`--alleen-metis`). De opname telt 19 Metis-aanroepen, 10.555 invoertokens,
-0,13356916666666666 Wh en 0 fouten. Er zijn 12 voorstellen met kans en 3 gevlagde voorstellen:
+ongeveer 0,13 Wh en 0 fouten. Er zijn 12 voorstellen met kans en 3 gevlagde voorstellen:
 
 | Grootheid | Bovenste waarde | Zekerheid volgens regel | Kans volgens Metis | Spreiding | Vlaggen |
 |---|---|---|---|---|---|
