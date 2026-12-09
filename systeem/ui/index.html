@@ -6,165 +6,125 @@
 <title>Inkooptafel-routekaart</title>
 <meta name="claude:search" content="Routekaart van ons systeem voor de Inkooptafel-challenge: één swimlane-diagram van SEAL-niveau en clausuleselectie (vaste regels) tot meetbare eisen met bron, controle, bewijs en moment, plus het bronnen-eerst-prototype, het aanbestedingsproces, de regels en de naslag.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="thema.js"></script>
+<link href="thema.css" rel="stylesheet">
 <link href="proef/proef.css" rel="stylesheet">
 <link rel="icon" href="data:,">
 <style>
-:root{color-scheme:light dark;--bg:#f4f5f7;--card:#fff;--line:#e3e5e9;--ink:#16181d;--muted:#667085;--accent:#2f5bea;--aink:#2f5bea;--ok:#12a150;--warn:#d08700;--bad:#d92d20;--dark:#9b1c1c;--okt:#0e7d3d;--warnt:#9a6400;--badt:#d92d20;--darkt:#9b1c1c}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1115;--card:#171a20;--line:#2a2e36;--ink:#e7e9ee;--muted:#9aa3b2;--aink:#8aa6ff;--okt:#3ecf85;--warnt:#e8ac2c;--badt:#f4786d;--darkt:#ef7b7b;--dark:#b73535}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0f1115;--card:#171a20;--line:#2a2e36;--ink:#e7e9ee;--muted:#9aa3b2;--aink:#8aa6ff;--okt:#3ecf85;--warnt:#e8ac2c;--badt:#f4786d;--darkt:#ef7b7b;--dark:#b73535}
-:root[data-theme=light]{color-scheme:light}
-:root{--tint:color-mix(in srgb,var(--accent) 8%,var(--card));--soft:color-mix(in srgb,var(--ink) 4%,var(--card));--hatch:repeating-linear-gradient(135deg,color-mix(in srgb,var(--accent) 30%,transparent) 0 2px,transparent 2px 7px);--hatchw:repeating-linear-gradient(135deg,var(--warn) 0 2px,transparent 2px 7px);--bh:220px}
+/* kleurtokens en gedeelde onderdelen (knop, schakelaar, tabbladen, chip, kaart, veld, paginapatroon): zie thema.css */
+:root{--bh:220px;--zb:256px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+a{overflow-wrap:anywhere}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-wrap:break-word}
+/* vaste cijferbreedte alleen in tabellen: op de hele pagina maakt ze ook elk streepje breed ("SEAL - 3") */
+table{font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
-a{color:var(--aink);text-underline-offset:3px;overflow-wrap:anywhere}
-a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 h1,h2,h3,h4,p,ul,ol,dl,dd{margin:0}
 ul,ol{padding-left:20px}
-.wrap{max-width:1480px;margin:0;padding:0 clamp(16px,3vw,32px)}
 .muted{color:var(--muted)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+svg.ik{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
-/* header + tabs */
-.top{background:var(--card);border-bottom:1px solid var(--line)}
-.hd{padding-top:16px;padding-bottom:16px}
-.hd h1{font-size:19px;font-weight:700;line-height:1.3}
-.hd .sub{color:var(--muted);font-size:14px}
-.tabs{display:flex;gap:2px;margin:24px 0 24px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow-x:auto;scrollbar-width:none;max-width:100%;width:max-content}
-.tabs::-webkit-scrollbar{display:none}
-.tabs a{display:flex;align-items:center;min-height:40px;padding:0 14px;border-radius:7px;color:var(--muted);text-decoration:none;font-weight:500;white-space:nowrap}
-.tabs a:hover{color:var(--ink)}
-.tabs a[aria-current=page]{background:var(--accent);color:#fff}
-.view{min-width:0}
-.vh{margin-bottom:24px}
-.vh h2{font-size:24px;line-height:1.25;font-weight:700}
-.vh p{color:var(--muted);margin-top:4px;max-width:70ch}
-.foot{padding-top:32px;padding-bottom:32px;color:var(--muted);font-size:13px}
+/* schil: zijbalk links (sticky, volle hoogte), inhoud rechts */
+.app{display:grid;grid-template-columns:var(--zb) minmax(0,1fr);min-height:100vh}
+.zij{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;min-width:0;background:var(--side);border-right:1px solid var(--line);z-index:30}
+.zij-kop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:72px;padding:16px 14px 8px 22px}
+.merk{display:inline-flex;align-items:center;min-height:36px;color:var(--ink);font-size:22px;font-weight:500;letter-spacing:-.02em;line-height:1;text-decoration:none;white-space:nowrap}
+.merk:hover{color:var(--ink)}
+#tabs{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-height:0;padding:12px 12px 12px;overflow-y:auto;overflow-x:hidden}
+.nv{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 10px;border-radius:10px;color:var(--ink);font-size:15px;font-weight:500;line-height:1.25;text-decoration:none;white-space:nowrap;overflow:hidden;overflow-wrap:normal}
+.nv>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.nv:hover,.nv[aria-current=page]{background:var(--raise)}
+.nv:focus-visible{outline-offset:-2px}
+.groep{margin-top:22px}
+.groep>summary{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:10px;color:var(--muted);font-size:14px;font-weight:500;cursor:pointer;list-style:none;user-select:none}
+.groep>summary::-webkit-details-marker{display:none}
+.groep>summary::after{content:"";flex:none;width:6px;height:6px;margin-left:2px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.groep[open]>summary::after{transform:rotate(45deg)}
+.groep>summary:hover{color:var(--ink)}
+.groep>summary:focus-visible{outline-offset:-2px}
+.zij-voet{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 4px;margin-top:auto;padding-top:16px}
+.nv.klein{min-height:36px;padding:0 10px;gap:8px;color:var(--muted);font-size:13px}
+.nv.klein svg.ik{width:16px;height:16px}
+.nv.klein:hover,.nv.klein[aria-current=page]{color:var(--ink)}
+.zij-voet .btn{grid-column:2;grid-row:1/span 2;margin-bottom:-2px}
+.zij-achter{display:none}
 
-/* cards + grids */
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px;min-width:0}
-.card>h3,.card>.ch{font-size:16px;font-weight:600;line-height:1.35;margin-bottom:4px}
+/* inhoud: een stille bovenbalk, de weergaven, onderaan "Over deze pagina" */
+.inhoud{display:flex;flex-direction:column;min-width:0;min-height:100vh}
+.balk{display:flex;align-items:center;gap:12px;min-height:72px;padding:16px clamp(16px,3vw,28px) 8px}
+.balk .merk,.balk .menu{display:none}
+.status{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 16px;border-radius:var(--r-pil);background:var(--raise);color:var(--ink);font-size:14px;font-weight:500;white-space:nowrap}
+.status span{color:var(--muted)}
+main{flex:1 0 auto;min-width:0}
+.view{min-width:0;padding:16px clamp(16px,4vw,56px) 56px}
+.over{padding:8px clamp(16px,4vw,56px) 24px}
+.over details.uitleg{max-width:800px;margin-inline:auto;text-align:center}
+.over details.uitleg>summary{margin-left:0}
+.over .uitleg-b{text-align:left;margin-inline:auto}
+.over .uitleg-b code{font-size:12px}
+
+/* oude paginakop: alias met het uiterlijk van .kop (nieuwe weergaven gebruiken .kop) */
+.vh{margin:0 0 32px}
+.vh h2{margin:0;font-size:28px;line-height:1.2;font-weight:500;letter-spacing:-.01em}
+.vh p{margin:8px 0 0;color:var(--muted);font-size:16px;line-height:1.5;max-width:60ch}
+.kop-rij{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+.kolom>details.uitleg+details.uitleg{margin-top:2px}
+.kolom.breed{max-width:none}
+.kolom.links{margin-inline:0}
+
+/* startscherm: één vraag, één kaart, verder lucht */
+#v-start{display:flex;flex-direction:column;align-items:center;padding-top:clamp(40px,17vh,190px)}
+.st-merk{width:40px;height:40px;color:var(--ink);stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.st-vraag{margin:22px 0 36px;font-size:32px;line-height:1.2;font-weight:400;letter-spacing:-.015em;text-align:center;text-wrap:balance}
+.st-kaart{width:min(100%,720px);padding:10px;background:var(--card);border:1px solid var(--line);border-radius:24px}
+.st-keuzen{display:grid;gap:2px}
+.st-keuzen a{display:flex;align-items:center;gap:16px;min-height:60px;padding:10px 14px;border-radius:16px;color:var(--ink);text-decoration:none}
+.st-keuzen a:hover{background:var(--raise)}
+.st-keuzen a:focus-visible{outline-offset:-2px}
+.st-keuzen .t{flex:1 1 auto;min-width:0;display:grid;gap:2px}
+.st-keuzen b{font-size:16px;font-weight:500}
+.st-keuzen small{color:var(--muted);font-size:13px}
+.st-keuzen svg{width:18px;height:18px;flex:none;color:var(--muted);stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.st-onder{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:8px 4px 2px 6px;border-top:1px solid var(--line)}
+.st-gids{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:28px}
+.st-gids .btn{color:var(--muted)}
+.st-gids .btn:hover{color:var(--ink)}
+
+/* kaarten en roosters (ook gebruikt door de andere weergaven) */
+.card>h3,.card>.ch{font-size:16px;font-weight:500;line-height:1.35;margin-bottom:4px}
 .card>.cs{color:var(--muted);font-size:14px;margin-bottom:16px}
-.stack{display:grid;gap:24px;min-width:0}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.stack{display:grid;gap:32px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start}
 .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:24px}
 .span2{grid-column:1/-1}
-.chip{display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:1px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:500;color:var(--muted);background:var(--card);white-space:normal}
-.chip.acc{color:var(--aink);border-color:color-mix(in srgb,var(--accent) 40%,var(--line));background:var(--tint)}
-.chip.nw{white-space:nowrap}
-.chip.ok{color:var(--okt);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
-.chip.warn{color:var(--warnt);border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
-.chip.bad{color:var(--badt);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
-.chip.dk{color:var(--darkt);border-color:color-mix(in srgb,var(--dark) 55%,var(--line))}
-.badge{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:600;flex:none}
-.quote{margin:0;padding:12px 16px;border-left:3px solid var(--accent);background:var(--tint);border-radius:0 8px 8px 0}
-.quote cite{display:block;font-style:normal;color:var(--muted);font-size:14px;margin-top:8px}
+.badge{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--raise);color:var(--ink);font-size:13px;font-weight:500;flex:none}
+.quote{margin:0;padding:4px 0 4px 16px;border-left:2px solid var(--line2)}
+.quote cite{display:block;font-style:normal;color:var(--muted);font-size:13px;margin-top:8px}
 details.more{margin-top:12px}
-details.more>summary,.det>summary{cursor:pointer;color:var(--aink);font-weight:500;min-height:44px;display:flex;align-items:center;list-style:none}
+details.more>summary,.det>summary{cursor:pointer;color:var(--aink);font-weight:500;min-height:40px;display:flex;align-items:center;list-style:none}
 details.more>summary::-webkit-details-marker{display:none}
-details.more>summary::before{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-right:10px;transition:transform .15s}
+details.more>summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);margin-right:10px;transition:transform .15s}
 details.more[open]>summary::before{transform:rotate(45deg)}
-details.more .body{color:var(--muted);font-size:14px;padding-bottom:4px}
-.kv{display:grid;gap:12px}
-.kv>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px}
-.kv dt{color:var(--muted);font-size:14px}
+details.more .body{color:var(--muted);font-size:14px;line-height:1.6;padding-bottom:4px}
+.kv{display:grid;gap:0;border-top:1px solid var(--line)}
+.kv>div{display:grid;grid-template-columns:160px minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.kv dt{color:var(--muted);font-size:13px;padding-top:2px}
 .kv dd ul{margin:0;padding-left:18px}
 .kv dd li+li{margin-top:4px}
 .lst{list-style:none;padding:0;display:grid;gap:12px}
 
 /* segmented control */
-.seg-c{display:inline-flex;padding:3px;gap:2px;border:1px solid var(--line);border-radius:9px;background:var(--bg);max-width:100%}
-.seg-c button{min-height:40px;padding:0 14px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-weight:500;cursor:pointer}
-.seg-c button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
 .ctl{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end}
 .ctl label,.ctl .lb{display:block;color:var(--muted);font-size:13px;font-weight:500;margin-bottom:6px}
 
 /* tabs inside cards */
-.ctabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:16px 0 16px;overflow-x:auto;scrollbar-width:none}
-.ctabs::-webkit-scrollbar{display:none}
-.ctabs button{min-height:44px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}
-.ctabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
 
 /* flow: node strip */
-.nodes{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);align-items:stretch}
-.node{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px;min-width:0}
-.node.ours{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.node .nh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
-.node .nh b{font-weight:600;font-size:16px}
-.node p{color:var(--muted);font-size:14px}
-.nodes .ar{display:grid;place-items:center;color:var(--muted)}
-.dropw{position:relative;height:56px;margin-bottom:0}
-.dropw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.dropw .ln{stroke:var(--accent);stroke-width:2;fill:none}
-.dropw .hd2{fill:var(--accent)}
-.dropw text{fill:var(--muted);font:500 13px Inter,system-ui,sans-serif}
-
-/* flow: chart */
-.chart{padding:24px}
-.chart .cap{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:16px}
-.plot{display:grid;grid-template-columns:84px repeat(7,minmax(0,1fr));column-gap:12px}
-.axis{position:relative;height:var(--bh);margin-top:30px}
-.axis span{position:absolute;right:0;transform:translateY(50%);font-size:13px;color:var(--muted);white-space:nowrap}
-.axis span:first-child{transform:none}
-.col{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"lvl" "bw" "lh" "ld";grid-template-rows:auto auto auto 1fr;align-content:start;gap:0;padding:0 8px 12px;border:1px solid transparent;border-radius:10px;cursor:pointer;min-width:0}
-.col:hover{background:var(--soft)}
-.col[aria-checked=true]{border-color:var(--accent);background:var(--tint)}
-.col .lvl{grid-area:lvl;font-size:13px;font-weight:600;color:var(--ink);height:30px;display:flex;align-items:flex-end;padding-bottom:4px}
-.bw{grid-area:bw;height:var(--bh)}
-.bar{position:relative;height:100%;border-radius:6px;overflow:hidden;background:var(--hatch),color-mix(in srgb,var(--accent) 7%,var(--card))}
-.seg{position:absolute;left:0;right:0;bottom:var(--b,0%);height:var(--h,0%);transition:height .35s,bottom .35s}
-.seg.solid{background:var(--accent)}
-.seg.wens{background:var(--hatchw),color-mix(in srgb,var(--warn) 14%,var(--card));border-top:2px solid var(--warn)}
-.seg .sl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;padding:1px 10px;border-radius:999px;background:var(--card);border:1px solid var(--warn);font-size:13px;font-weight:600;color:var(--warnt);white-space:nowrap}
-.lh{grid-area:lh;display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-weight:600;font-size:14px;line-height:1.3}
-.lh .badge{margin-top:-1px}
-.ld{grid-area:ld;margin-top:6px;display:grid;gap:6px;align-content:start}
-.ld p{display:flex;gap:6px;color:var(--muted);font-size:13px;line-height:1.35}
-.col .lh span,.col .ld span{min-width:0;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-.ld svg{margin-top:1px;width:14px;height:14px}
-.lock{position:absolute;left:-19px;top:128px;width:26px;height:26px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center;z-index:2}
-.lock .lt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.lock svg{width:14px;height:14px}
-.keys{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:16px;color:var(--muted);font-size:13px;align-items:center}
-.keys span{display:inline-flex;gap:8px;align-items:center}
-.sw{width:18px;height:12px;border-radius:3px;display:inline-block;background:var(--hatch),color-mix(in srgb,var(--accent) 7%,var(--card));border:1px solid var(--line)}
-.sw.s{background:var(--accent);border-color:var(--accent)}
-.sw.w{background:var(--hatchw),color-mix(in srgb,var(--warn) 14%,var(--card));border-color:var(--warn)}
-.pc .ph{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.pc .ph h3{font-size:18px;font-weight:600}
-.mini{list-style:none;padding:0;margin:0;display:grid;gap:0}
-.mini li{position:relative;padding:0 0 16px 28px}
-.mini li::before{content:"";position:absolute;left:5px;top:6px;width:10px;height:10px;border-radius:50%;border:2px solid var(--accent);background:var(--card)}
-.mini li::after{content:"";position:absolute;left:9px;top:18px;bottom:0;width:2px;background:var(--line)}
-.mini li:last-child{padding-bottom:0}
-.mini li:last-child::after{display:none}
-.mini b{font-weight:600}
-.mini p{color:var(--muted);font-size:14px}
-.sh4{font-size:14px;font-weight:600;margin:16px 0 8px}
-.sh4:first-child{margin-top:0}
-.note{padding:12px 16px;background:var(--tint);border-radius:8px;font-size:14px;margin-top:16px}
-
-/* funnel */
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
-.stat{padding:0 20px;border-left:1px solid var(--line);min-width:0}
-.stat:first-child{padding-left:0;border-left:0}
-.stat .k{color:var(--muted);font-size:13px;font-weight:500}
-.stat .n{font-size:30px;font-weight:600;line-height:1.2;margin-top:2px}
-.stat .n.a{color:var(--aink)}
-.stat .t{color:var(--muted);font-size:13px}
-.fplot{display:grid;grid-template-columns:48px repeat(4,minmax(0,1fr));column-gap:24px}
-.fax{position:relative;height:var(--bh);margin-top:30px}
-.fax span{position:absolute;right:0;transform:translateY(50%);font-size:13px;color:var(--muted)}
-.fax span:first-child{transform:none}
-.fc{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"val" "bw" "lh" "ld";grid-template-rows:auto auto auto 1fr;align-content:start;min-width:0}
-.fc .val{grid-area:val;height:30px;display:flex;align-items:flex-end;padding-bottom:4px;font-weight:600;font-size:14px}
-.fc .val small{color:var(--muted);font-weight:400;font-size:13px;margin-left:8px}
-.fc .bar{background:var(--hatch),color-mix(in srgb,var(--accent) 7%,var(--card))}
-.ld.f{gap:4px}
-.ld.f p{color:var(--ink);font-size:14px;display:block}
-.ld.f p.d{color:var(--muted);font-size:13px}
+/* Dit deel: (1) stijlen die Proef en Ons systeem ook gebruiken (tabel, .tw, .rk, .sh4, .note): laten staan;
+   (2) de herbouwde weergaven Aanbestedingsproces, SEAL, Regels en Naslag, met voorvoegsel ag-. */
 .tw{overflow-x:auto;max-width:100%}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th{text-align:left;color:var(--muted);font-weight:500;font-size:13px;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -177,92 +137,203 @@ td details summary::after{content:" +";color:var(--aink)}
 td details[open] summary::after{content:" \2212"}
 td details p{color:var(--muted);font-size:13px;margin-top:4px}
 .rk{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-.empty{padding:24px 0;color:var(--muted)}
+.sh4{font-size:14px;font-weight:600;margin:16px 0 8px}
+.sh4:first-child{margin-top:0}
+.note{padding:12px 16px;background:var(--tint);border-radius:8px;font-size:14px;margin-top:16px}
 
-/* seal view */
-.rung{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line)}
-.rung:first-of-type{border-top:0;padding-top:0}
-.rung .lvn{font-size:32px;font-weight:600;line-height:1;color:var(--aink)}
-.rung q{display:block;color:var(--muted);font-size:14px;quotes:none;margin-top:2px}
-.sov{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 44px;gap:12px;align-items:center;padding:6px 0}
-.sov .trk{height:10px;border-radius:5px;background:var(--hatch),color-mix(in srgb,var(--accent) 7%,var(--card));overflow:hidden}
-.sov .trk i{display:block;height:100%;background:var(--accent)}
-.sov .w{text-align:right;font-weight:600}
-.sov .fac{grid-column:1/-1;color:var(--muted);font-size:13px;margin-top:-4px}
-.tc{border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
-.tc .th{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:4px}
-.tc b{font-weight:600}
-.tc .th .chip{white-space:nowrap;flex:none}
-.tc p{color:var(--muted);font-size:14px}
-.src3{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
-.src3:first-of-type{border-top:0;padding-top:0}
-.src3 p{grid-column:1/-1;color:var(--muted);font-size:14px}
-.ol2{padding:0;list-style:none;display:grid;gap:12px;counter-reset:n}
-.ol2 li{counter-increment:n;position:relative;padding-left:32px}
-.ol2 li::before{content:counter(n);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--tint);color:var(--aink);font-size:13px;font-weight:600;display:grid;place-items:center}
+/* ---------- herbouwde weergaven: weinig tekst, veel lucht (voorvoegsel ag-) ---------- */
+:is(#v-seal,#v-flow,#v-rules,#v-reference){padding-bottom:64px;overflow-wrap:break-word}
+:is(#v-seal,#v-flow,#v-rules,#v-reference) b{font-weight:500}
+.ag-blok{margin-top:40px}
+.ag-v-uitleg{margin:-16px 0 32px}
+/* aanraakdoelen minstens 36px (thema.css geeft de uitleg-uitklapper 32px) */
+:is(#v-seal,#v-flow,#v-rules,#v-reference) details.uitleg>summary{min-height:36px}
+#v-funnel td details summary{display:block;min-height:36px;padding:7px 0}
+/* inhoud van een uitklaprij */
+.ag-b>*+*{margin-top:14px}
+.ag-b p{max-width:68ch;line-height:1.6}
+.ag-noot{color:var(--muted);font-size:15px;line-height:1.55}
+.ag-h4{margin:28px 0 4px;font-size:13px;font-weight:500;color:var(--muted)}
+.ag-b>.ag-h4:first-child{margin-top:0}
+.ag-k{font-weight:500}
+.ag-m{display:block;margin-top:2px;color:var(--muted);font-size:15px;line-height:1.5}
+.ag-ul{margin:0;padding-left:18px}
+.ag-ul li+li{margin-top:4px}
+/* eigen maat voor de icoontjes (IC.*), los van de algemene stijl */
+:is(#v-seal,#v-flow,#v-rules,#v-reference) svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ag-acc{color:var(--aink)}
+q.ag-m{quotes:none}
+/* lijst met haarlijnen */
+.ag-lijst{list-style:none;padding:0}
+:where(.ag-lijst,.ag-dl,.ag-cit,.ag-nums){margin:0}
+.ag-lijst>li{padding:12px 0;border-top:1px solid var(--line);line-height:1.55;min-width:0}
+.ag-lijst>li:first-child{border-top:0;padding-top:4px}
+.ag-ol{counter-reset:ag}
+.ag-ol>li{counter-increment:ag;position:relative;padding-left:32px}
+.ag-ol>li::before{content:counter(ag);position:absolute;left:0;top:12px;color:var(--muted);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+.ag-ol>li:first-child::before{top:4px}
+/* citaat */
+.ag-cit{padding:2px 0 2px 16px;border-left:2px solid var(--line2);line-height:1.6;max-width:68ch}
+.ag-cit cite{display:block;margin-top:8px;font-style:normal;color:var(--muted);font-size:14px}
+/* tabel: rustige koppen, alleen haarlijnen, scrolt binnen haar vlak */
+.ag-tw{overflow-x:auto;max-width:100%}
+.ag-tab{min-width:var(--ag-min,520px)}
+.ag-tab th{padding:8px 16px 8px 0}
+.ag-tab td{padding:12px 16px 12px 0;line-height:1.5}
+.ag-tab th:last-child,.ag-tab td:last-child{padding-right:0}
+.ag-tab .ag-id{font-weight:500;white-space:nowrap}
+.ag-nw{white-space:nowrap}
+/* lang vlak dat zelf scrolt */
+.ag-vlak{max-height:min(60vh,520px);overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--line);padding:0 2px}
+/* sleutel-waarde, onder elkaar */
+.ag-dl{display:grid;gap:16px}
+.ag-dl dt{color:var(--muted);font-size:13px}
+.ag-dl dd{margin:2px 0 0;line-height:1.55}
+/* tweede laag in Naslag: een stille uitklapregel */
+details.ag-sub{border-top:1px solid var(--line)}
+details.ag-sub:first-of-type{border-top:0}
+details.ag-sub>summary{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 0;cursor:pointer;list-style:none}
+details.ag-sub>summary::-webkit-details-marker{display:none}
+details.ag-sub>summary::before{content:"";flex:none;width:6px;height:6px;margin:0 2px 0 2px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details.ag-sub[open]>summary::before{transform:rotate(45deg)}
+details.ag-sub>summary:hover{color:var(--aink)}
+details.ag-sub>summary .rij-t{font-weight:400}
+.ag-sub-b{padding:0 0 20px 22px}
+.ag-sub-b>*+*{margin-top:12px}
 
-/* rules view */
-.lb4{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.sg{display:block;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 0 12px;cursor:pointer;font:inherit;color:var(--ink);min-width:0;overflow:hidden}
-.sg i{display:block;height:10px;background:var(--c)}
-.sg span{display:block;padding:10px 12px 0;font-size:13px;font-weight:500;line-height:1.35}
-.sg[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--tint)}
-.lgd{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;color:var(--muted);font-size:13px}
-.lgd span{display:inline-flex;gap:8px;align-items:center}
-.lgd i{width:12px;height:12px;border-radius:3px;background:var(--c)}
-.gr .gh{font-weight:600;margin-bottom:6px}
-.gr p{color:var(--muted);font-size:14px}
-.gr .tm{margin-top:12px;font-size:14px;padding-top:12px;border-top:1px solid var(--line)}
-.gr .tm b{color:var(--aink);font-weight:600}
-.chk{list-style:none;padding:0;display:grid;gap:12px}
-.chk li{position:relative;padding-left:32px}
-.chk li::before{content:"";position:absolute;left:0;top:2px;width:18px;height:18px;border:2px solid var(--accent);border-radius:5px}
-.chk li::after{content:"";position:absolute;left:6px;top:5px;width:5px;height:9px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(40deg)}
-.tier h4{font-size:14px;font-weight:600;color:var(--aink);margin-bottom:6px}
-.tier p{font-size:14px}
+/* SEAL: de kern in drie stappen */
+.ag-stappen{list-style:none;margin:0 auto 24px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ag-stappen>li{position:relative;min-width:0;padding-right:20px}
+.ag-stappen>li::after{content:"";position:absolute;top:12px;left:36px;right:12px;height:1px;background:var(--line2)}
+.ag-stappen>li:last-child::after{display:none}
+.ag-nr{position:relative;z-index:1;display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid var(--line2);border-radius:50%;background:var(--bg);color:var(--muted);font-size:13px;font-weight:500}
+.ag-stappen b{display:block;margin-top:16px;font-size:17px;line-height:1.3}
+.ag-stappen .ag-r{display:block;margin-top:4px;color:var(--muted);font-size:14px;line-height:1.45}
+.ag-stappen .ag-w{display:block;margin-top:8px;color:var(--muted);font-size:13px}
+.ag-stappen .ours .ag-nr{border-color:var(--accent);color:var(--aink)}
+.ag-stappen .ours .ag-w{color:var(--aink)}
+/* balkjes (wegingen) */
+.ag-balk{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 44px;gap:4px 16px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ag-balk:first-child{border-top:0}
+.ag-balk .ag-trk{height:6px;border-radius:3px;background:var(--raise2);overflow:hidden}
+.ag-balk .ag-trk i{display:block;height:100%;border-radius:3px;background:color-mix(in srgb,var(--ink) 55%,var(--raise2))}
+.ag-balk .ag-pc{text-align:right;font-variant-numeric:tabular-nums}
+.ag-balk .ag-m{grid-column:1/-1;margin-top:0;font-size:13px}
 
-/* reference */
-.srch{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:24px}
-.srch input{flex:1 1 280px;min-width:0;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 14px}
-.acc{display:grid;gap:12px}
-.acc>details{background:var(--card);border:1px solid var(--line);border-radius:10px}
-.acc>details>summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 24px;font-weight:600;font-size:16px;list-style:none}
-.acc>details>summary::-webkit-details-marker{display:none}
-.acc>details>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;flex:none;margin-right:4px}
-.acc>details[open]>summary::after{transform:rotate(-135deg)}
-.acc .ab{padding:4px 24px 24px;display:grid;gap:16px;min-width:0}
-.acc .ab h4{font-size:14px;font-weight:600;margin-top:8px}
-.tl{display:grid;gap:0}
-.tl .it{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line)}
-.tl .it:first-child{border-top:0}
-.tl .dt{font-weight:600}
-.tl .now .dt{color:var(--aink)}
-.tl p+p{color:var(--muted);font-size:14px;margin-top:4px}
-.tree .it{padding:6px 0 6px calc(var(--d,0)*20px)}
-.tree .h{font-weight:600;margin-top:8px}
-.tree .meta{display:block;color:var(--muted);font-size:13px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.two>div{border:1px solid var(--line);border-radius:8px;padding:16px}
-.two b{display:block;margin-bottom:4px}
-.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line)}
-.pair:first-child{border-top:0}
-.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 24px}
-.gl .it{padding:8px 0;border-top:1px solid var(--line)}
-.gl b{display:block}
-.gl span{color:var(--muted);font-size:14px}
-.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:12px}
-.nums .it{border:1px solid var(--line);border-radius:8px;padding:12px 16px}
-.nums .big{display:block;font-size:26px;font-weight:600;line-height:1.2}
-.nums .c{color:var(--muted);font-size:13px}
-.srcl{padding-left:18px;display:grid;gap:4px}
-.un{font-weight:600;color:var(--warnt)}
+/* Aanbestedingsproces: drie stappen, de lijn naar fase 1, zeven fasen */
+.ag-instap{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ag-stap{min-width:0;padding-top:12px;border-top:2px solid var(--line2)}
+.ag-stap b{display:block}
+.ag-stap span{display:block;color:var(--muted);font-size:13px}
+.ag-stap.ours{border-top-color:var(--accent)}
+.ag-stap.ours span{color:var(--aink)}
+.ag-drop{position:relative;height:60px}
+.ag-drop svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ag-drop .ln{stroke:var(--accent);stroke-width:1.5;fill:none}
+.ag-drop .hd2{fill:var(--accent)}
+.ag-drop text{fill:var(--muted);font:400 13px var(--font)}
+.ag-fasen{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.ag-fase{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:8px 6px;border-radius:var(--r-kaart);cursor:pointer;transition:background-color .12s}
+.ag-fase:hover{background:var(--soft)}
+.ag-fase[aria-checked=true]{background:var(--raise)}
+.ag-lvl{color:var(--muted);font-size:13px;line-height:1.25}
+@media (min-width:720px){.ag-lvl{min-height:2.5em;display:flex;align-items:flex-end}} /* label mag op twee regels; de balken blijven op één lijn */
+.ag-fase[aria-checked=true] .ag-lvl{color:var(--ink)}
+.ag-buis{position:relative;display:block;height:150px;border-radius:var(--r-klein);background:var(--raise);overflow:hidden}
+.ag-fase[aria-checked=true] .ag-buis{background:var(--raise2)}
+.ag-buis i{position:absolute;left:0;right:0;bottom:0;height:var(--h);background:color-mix(in srgb,var(--ink) 28%,var(--raise));transition:background-color .15s}
+.ag-fase[aria-checked=true] .ag-buis i{background:var(--accent)}
+.ag-fn{display:flex;align-items:baseline;gap:4px;min-width:0;font-weight:500;font-size:13px;hyphens:auto;-webkit-hyphens:auto}
+.ag-slot{position:absolute;left:-18px;top:100px;z-index:1;display:grid;place-items:center;width:26px;height:26px;border:1px solid var(--line2);border-radius:50%;background:var(--bg);color:var(--muted)}
+.ag-slot svg{width:13px;height:13px}
+.ag-keys{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 24px}
+.ag-keys li{display:inline-flex;align-items:center;gap:8px}
+.ag-sw{display:inline-block;width:16px;height:10px;border-radius:3px;background:var(--raise2)}
+.ag-sw.s{background:color-mix(in srgb,var(--ink) 28%,var(--raise))}
+.ag-sw.a{background:var(--accent)}
+.ag-sw.w{background:repeating-linear-gradient(135deg,var(--muted) 0 1.5px,transparent 1.5px 5px),var(--raise)}
+/* gekozen fase */
+.ag-fk{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:40px}
+.ag-fk h3{margin:0;font-size:20px;font-weight:500;line-height:1.3}
+.ag-feiten{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;color:var(--muted);font-size:14px}
+.ag-feiten li{display:flex;gap:10px;align-items:flex-start}
+.ag-feiten svg{margin-top:3px}
+.ag-paneel{line-height:1.55}
+.ag-paneel{padding-top:4px}
+.ag-hint{margin-top:40px;text-align:center}
+
+/* Regels: vergrendelpunt kiezen */
+.ag-lk{display:grid;grid-template-columns:232px minmax(0,1fr);gap:40px;align-items:start}
+.ag-lkl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ag-lkb{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-weight:500;text-align:left;cursor:pointer;transition:background-color .12s,color .12s}
+.ag-lkb:hover{color:var(--ink);background:var(--soft)}
+.ag-lkb[aria-pressed=true]{color:var(--ink);background:var(--raise);box-shadow:inset 2px 0 0 var(--accent)}
+.ag-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
+.ag-lkd h3{margin:0;font-size:20px;font-weight:500;line-height:1.35}
+.ag-lkd .ag-dl{margin-top:20px}
+.ag-lkd>p{margin-top:10px}
+
+/* Naslag: zoekveld als pil */
+.ag-zoek{position:relative;margin-bottom:8px}
+.ag-zoek svg{position:absolute;left:18px;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--muted);pointer-events:none}
+.ag-zoek .veld{width:100%;min-height:52px;padding-left:48px;font-size:16px}
+.ag-qc{min-height:20px;margin-bottom:24px}
+.ag-tl>li{display:grid;grid-template-columns:132px minmax(0,1fr);gap:4px 16px}
+.ag-tl .ag-dt{color:var(--muted);font-size:14px}
+.ag-tl .nu .ag-dt{color:var(--aink)}
+.ag-gl>li{display:grid;grid-template-columns:200px minmax(0,1fr);gap:2px 16px}
+.ag-nums{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:20px 24px}
+.ag-nums b{display:block;font-size:22px;line-height:1.2}
+.ag-nums span{color:var(--muted);font-size:13px}
+.ag-in2{padding-left:20px}
+
+/* trechter van de VNG (in Naslag) */
+.ag-ctl{display:flex;flex-wrap:wrap;gap:16px 32px}
+.ag-lb{display:block;margin-bottom:6px;color:var(--muted);font-size:13px}
+.ag-stat{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+.ag-stat b{font-size:22px}
+.ag-stat .ag-acc b{color:var(--aink)}
+.ag-tr{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.ag-tr:first-child{border-top:0}
+.ag-tr-b{position:relative;height:8px;border-radius:4px;background:var(--raise);overflow:hidden}
+.ag-tr-b i{position:absolute;top:0;bottom:0;left:var(--b,0%);width:var(--h,0%);transition:width .35s,left .35s}
+.ag-tr-b i.v{background:color-mix(in srgb,var(--ink) 28%,var(--raise))}
+.ag-tr:last-child .ag-tr-b i.v{background:var(--accent)}
+.ag-tr-b i.w{background:repeating-linear-gradient(135deg,var(--muted) 0 1.5px,transparent 1.5px 5px)}
+.ag-tr-w{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ag-tr-d{grid-column:2/-1;color:var(--muted);font-size:13px}
+
+@media (max-width:719px){
+ .ag-stappen{grid-template-columns:minmax(0,1fr);gap:20px}
+ .ag-stappen>li{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:14px;padding-right:0}
+ .ag-stappen>li::after{top:30px;bottom:-18px;left:12px;right:auto;width:1px;height:auto}
+ .ag-stappen b{margin-top:1px}
+ .ag-balk{grid-template-columns:minmax(0,1fr) 44px}
+ .ag-balk .ag-trk{grid-column:1/-1;order:3}
+ .ag-instap{grid-template-columns:minmax(0,1fr);gap:12px}
+ .ag-fasen{grid-template-columns:minmax(0,1fr);gap:4px}
+ .ag-fase{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"fn slot lvl" "buis buis buis";align-items:center;gap:8px 10px;min-height:56px;padding:10px 12px}
+ .ag-fn{grid-area:fn}
+ .ag-lvl{grid-area:lvl;text-align:right}
+ .ag-buis{grid-area:buis;height:6px;border-radius:3px}
+ .ag-buis i{top:0;right:auto;width:var(--h);height:auto}
+ .ag-slot{position:static;grid-area:slot;width:24px;height:24px}
+ .ag-lk{grid-template-columns:minmax(0,1fr);gap:24px}
+ .ag-tl>li,.ag-gl>li{grid-template-columns:minmax(0,1fr)}
+ .ag-tr{grid-template-columns:minmax(0,1fr) auto}
+ .ag-tr-b{grid-column:1/-1;order:3}
+ .ag-tr-d{grid-column:1/-1;order:4}
+ .ag-sub-b{padding-left:0}
+}
+@media (prefers-reduced-motion:reduce){.ag-fase,.ag-buis i,.ag-lkb,.ag-tr-b i,details.ag-sub>summary::before{transition:none}}
 
 /* our system: one swimlane chart */
-.sysf{margin:0;padding:24px}
+.sysf{margin:24px calc(24px - clamp(16px,4vw,56px)) 0;min-width:0}
+/* het diagram schaalt mee met het vlak, maar nooit kleiner dan 1240px breed (tekst blijft ongeveer 11px); smaller vlak: horizontaal scrollen binnen de figuur */
+.sy-scroll{overflow-x:auto;overflow-y:hidden;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}
 .sysf svg{display:block;width:100%;height:auto;margin:0 auto;overflow:visible}
-.sysf figcaption{margin-top:16px;color:var(--muted);font-size:14px;max-width:70ch}
+.sysf svg.sy-l{min-width:1240px}
 .sysf svg.sy-p{display:none;max-width:480px}
-#sy-svgs{margin:0 -12px}
 .sy text{font:500 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--ink);pointer-events:none}
 .sy text.sy-b6{font-weight:600}
 .sy text.sy-t{font-size:13px;font-weight:500;fill:var(--muted)}
@@ -308,7 +379,7 @@ td details p{color:var(--muted);font-size:13px;margin-top:4px}
 .sy .sy-nb circle{fill:var(--card);stroke:var(--accent);stroke-width:1.5}
 .sy .sy-nb text{font-size:13px;font-weight:700;fill:var(--aink)}
 /* greenpt toggle chips */
-.gtog{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:12px}
+.gtog{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
 .gtog .lb{color:var(--muted);font-size:13px;font-weight:500}
 .gtog .sp{flex:1 1 auto}
 .sysf .glg{display:none;flex:1 1 100%;margin:0;color:var(--muted);font-size:13px;max-width:90ch}
@@ -355,54 +426,21 @@ td details p{color:var(--muted);font-size:13px;margin-top:4px}
 .sy .hk rect{fill:color-mix(in srgb,var(--warn) 14%,var(--card));stroke:color-mix(in srgb,var(--warn) 60%,var(--card));stroke-width:1}
 .sy .hk text{font-size:10.5px;font-weight:600;fill:var(--warnt)}
 .lgd i.oc{width:16px;height:12px;border-radius:4px;border:2px solid color-mix(in srgb,var(--warn) 70%,var(--card))}
-.proto{padding:0;overflow:hidden}
-.proto iframe{display:block;width:100%;height:calc(100vh - 220px);min-height:640px;border:0;background:var(--card)}
-#wp-sum>h3{font-size:18px;font-weight:600;line-height:1.35;margin-bottom:4px}
-#wp-sum .cs{color:var(--muted);font-size:14px;max-width:80ch}
-#wp-sum ul,#wp-sum ol{display:grid;gap:4px;max-width:90ch}
+.proto{max-width:1480px;margin:0 auto;border:1px solid var(--line);border-radius:var(--r-kaart);overflow:hidden;background:var(--card)}
+.proto iframe{display:block;width:100%;height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:560px;border:0;background:var(--card)}
+#wp-sum{margin-top:40px}
+#wp-sum ul,#wp-sum ol{display:grid;gap:6px;max-width:70ch;color:var(--muted);font-size:14px;line-height:1.6}
 #wp-sum .wp-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin-top:16px}
 @media (max-width:959px){#wp-sum .wp-two{grid-template-columns:minmax(0,1fr)}}
 
 /* redeneerboom */
+/* De oude redeneerboom is weg; deze klassen gebruiken Proef (proef/proef.js) en Ons systeem nog. */
 .chip.mt{color:var(--warnt);border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--card))}
 .chip.bd{font-weight:700;color:var(--ink)}
 .lgrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .lgrow .lb{color:var(--muted);font-size:13px;font-weight:500;margin-right:4px}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr));gap:12px;list-style:none;padding:0;margin:0}
-.steps>li{border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:8px;background:var(--card)}
-.steps .sh{display:flex;gap:8px;align-items:center}
-.steps .sh b{font-weight:600;font-size:14px}
-.steps .wc{display:flex;flex-wrap:wrap;gap:4px}
-.steps p{font-size:13px;color:var(--muted)}
-.steps details.more{margin-top:0}
-.steps details.more>summary{min-height:36px;font-size:13px}
-.steps details ul{list-style:none;padding:0;display:grid;gap:8px;font-size:13px;color:var(--muted)}
-.steps details li{display:grid;gap:4px;justify-items:start}
-.sumline{margin-top:16px;font-size:14px}
 .trb{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .trb h3{font-size:16px;font-weight:600}
-.btn{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-weight:500;cursor:pointer}
-.btn:hover{background:var(--soft)}
-.tr3,.tr3 ul{list-style:none;margin:0;padding:0}
-.tr3 ul{margin-left:10px;padding-left:14px;border-left:1px solid var(--line)}
-.tr3 li{position:relative;min-width:0}
-.tr3 ul>li::before{content:"";position:absolute;left:-14px;top:19px;width:10px;border-top:1px solid var(--line)}
-.tg{display:flex;flex-wrap:wrap;align-items:flex-start;gap:2px 8px;width:100%;min-height:38px;padding:6px 8px 6px 4px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.tg:hover{background:var(--soft)}
-.tg::before{content:"";flex:none;width:6px;height:6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);margin:7px 6px 0 4px;transition:transform .15s}
-.tg[aria-expanded=true]::before{transform:rotate(45deg)}
-.tg .tx{flex:1 1 12ch;min-width:0;overflow-wrap:anywhere}
-.tg .cid{flex:none;font-weight:700}
-.mk{flex:0 0 auto;margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;white-space:nowrap;padding-top:2px}
-.od{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none}
-.od.w{background:var(--hatchw),color-mix(in srgb,var(--warn) 14%,var(--card));border:1px solid var(--warn)}
-.od.l{background:transparent;border:2px solid var(--muted)}
-.lf,.stp{padding:6px 8px 6px 4px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:14px}
-.lf{padding-left:22px}
-.stp .rs{flex:1 1 14ch;min-width:0;color:var(--muted)}
-.stp b{font-weight:600}
-.lf .rs{color:var(--muted)}
-.lf .tx{flex:1 1 14ch;min-width:0}
 
 /* tables stacked on phones */
 @media (max-width:959px){
@@ -460,22 +498,78 @@ td details p{color:var(--muted);font-size:13px;margin-top:4px}
  table.st td.id{white-space:normal}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* schil: ingeklapt tot een rail met alleen iconen (alleen op een breed scherm) */
+@media (min-width:900px){
+ .app.ingeklapt{--zb:64px}
+ .ingeklapt .zij-kop{justify-content:center;padding:16px 0 8px}
+ .ingeklapt .zij-kop .merk{display:none}
+ .ingeklapt #tabs{padding:12px 10px}
+ .ingeklapt .nv{justify-content:center;padding:0;gap:0}
+ .ingeklapt .nv>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ .ingeklapt .groep{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+ .ingeklapt .groep>summary{display:none}
+ .ingeklapt .zij-voet{grid-template-columns:minmax(0,1fr)}
+ .ingeklapt .zij-voet .btn{grid-column:1;grid-row:auto;margin:6px auto 0}
+}
+/* schil op een smal scherm: de zijbalk is een lade over de inhoud, met een bovenbalk met menuknop en woordmerk */
+@media (max-width:899px){
+ html{scroll-padding-top:68px}
+ .app{display:block}
+ .zij{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);height:auto;visibility:hidden;transform:translateX(-100%);transition:transform .2s ease,visibility .2s;box-shadow:0 0 40px rgba(0,0,0,.25);z-index:40}
+ html.lade-open,html.lade-open body{overflow:hidden}
+ html.lade-open .zij{visibility:visible;transform:none;transition:transform .2s ease,visibility 0s}
+ html.lade-open .zij-achter{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:35}
+ #zij-klap{display:none}
+ .balk{position:sticky;top:0;z-index:20;min-height:60px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+ .balk .menu{display:inline-flex}
+ .balk .merk{display:inline-flex;font-size:20px}
+ .balk .status{display:none}
+ .nv{min-height:44px}
+ .btn.sm,.btn.rond.sm,details.uitleg>summary{min-height:36px}
+ .btn.rond.sm{width:36px}
+ #v-start{padding-top:clamp(32px,9vh,96px)}
+ .st-vraag{font-size:26px;margin:18px 0 28px}
+}
+@media (pointer:coarse){.btn.sm,.btn.rond.sm,details.uitleg>summary{min-height:36px}.btn.rond.sm{width:36px}}
+@media (max-width:519px){
+ .st-onder .seg-c{min-width:0}
+ .st-onder .seg-c button{padding:0 11px}
+ .st-keuzen a{padding:10px 10px}
+}
+@media (prefers-reduced-motion:reduce){.zij,.groep>summary::after{transition:none}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap hd"><h1>Inkooptafel</h1><p class="sub">Wat ons systeem per aanbesteding doet, wat al gebouwd is en wat later komt, en hoe de Nederlandse openbare IT-inkoop werkt</p></div></header>
-<div class="wrap">
-<nav class="tabs" id="tabs" aria-label="Weergaven">
-<a href="#system" data-v="system">Ons systeem</a>
-<a href="#seal" data-v="seal">SEAL &amp; meetbaar</a>
-<a href="#prototype" data-v="prototype">Prototype bronnen-eerst</a>
-<a href="#proef" data-v="proef">Proef: casussen</a>
-<a href="#flow" data-v="flow">Aanbestedingsproces</a>
-<a href="#rules" data-v="rules">Regels &amp; vergrendelpunten</a>
-<a href="#reference" data-v="reference">Naslag</a>
-</nav>
+<div class="app" id="app">
+<aside class="zij" id="zij" aria-label="Zijbalk">
+<div class="zij-kop"><a class="merk" href="#start">inkooptafel</a><button type="button" class="btn kaal rond sm" id="zij-klap" aria-expanded="true" aria-controls="zij" aria-label="Zijbalk inklappen" title="Zijbalk inklappen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button></div>
+<nav id="tabs" aria-label="Weergaven">
+<a class="nv" href="#start" data-v="start"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9v10.5h11V9"/></svg><span>Start</span></a>
+<details class="groep" open><summary>Casussen</summary><div id="nv-casussen"></div></details>
+<details class="groep" open><summary>Uitleg</summary>
+<a class="nv" href="#system" data-v="system"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7" height="5" rx="1.5"/><rect x="13.5" y="15" width="7" height="5" rx="1.5"/><path d="M7 9v4.5A1.5 1.5 0 0 0 8.5 15h5"/></svg><span>Ons systeem</span></a>
+<a class="nv" href="#seal" data-v="seal"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6v5.5c0 4.2 3 7.6 7 9 4-1.4 7-4.8 7-9V6z"/></svg><span>SEAL</span></a>
+<a class="nv" href="#flow" data-v="flow"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h6.5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 0 0 7H16"/></svg><span>Aanbestedingsproces</span></a>
+<a class="nv" href="#rules" data-v="rules"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span>Regels</span></a>
+<a class="nv" href="#reference" data-v="reference"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9.5a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9.5"/></svg><span>Naslag</span></a>
+</details>
+<div class="zij-voet">
+<a class="nv klein" href="#prototype" data-v="prototype"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.5h5M10.5 3.5V9l-5 9a1.8 1.8 0 0 0 1.6 2.5h9.8a1.8 1.8 0 0 0 1.6-2.5l-5-9V3.5"/></svg><span>Prototype</span></a>
+<a class="nv klein" href="test/"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="m7.5 10 2.5 2-2.5 2M12.5 14.5h4"/></svg><span>API-test</span></a>
+<button type="button" class="btn kaal rond" id="thema-knop" aria-label="Thema wisselen" title="Thema wisselen"></button>
 </div>
-<main class="wrap" id="main">
+</nav>
+</aside>
+<div class="zij-achter" id="zij-achter"></div>
+<div class="inhoud" id="inhoud">
+<h1 class="sr">Inkooptafel</h1>
+<header class="balk">
+<button type="button" class="btn kaal rond menu" id="menu-knop" aria-label="Menu openen" aria-expanded="false" aria-controls="zij"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="merk" href="#start">inkooptafel</a>
+<span class="status">Opnames <span>· geen nieuwe AI-aanroepen</span></span>
+</header>
+<main id="main">
+<section class="view" id="v-start" hidden></section>
 <section class="view" id="v-system" hidden></section>
 <section class="view" id="v-seal" hidden></section>
 <section class="view" id="v-prototype" hidden></section>
@@ -484,7 +578,9 @@ td details p{color:var(--muted);font-size:13px;margin-top:4px}
 <section class="view" id="v-rules" hidden></section>
 <section class="view" id="v-reference" hidden></section>
 </main>
-<footer class="wrap foot">Stand van zaken 9 dec 2026 · ontwerp: systeem/ONTWERP-MEETBAAR.md · lokaal bekijken: <code>cd systeem &amp;&amp; npm run ui</code> (serveert ui/ met de kernmodules op kern/) · context uit docs/challenge-brief.md · materiaal dat alleen via Alkemio is gedeeld, is weggelaten · <a href="test/">API-testpagina (catalogus-eerst, wordt uitgefaseerd)</a></footer>
+<footer class="over"><details class="uitleg"><summary>Over deze pagina</summary><div class="uitleg-b">Stand van zaken 9 dec 2026 · ontwerp: systeem/ONTWERP-MEETBAAR.md · lokaal bekijken: <code>cd systeem &amp;&amp; npm run ui</code> (serveert ui/ met de kernmodules op kern/) · context uit docs/challenge-brief.md · materiaal dat alleen via Alkemio is gedeeld, is weggelaten · <a href="test/">API-testpagina (catalogus-eerst, wordt uitgefaseerd)</a></div></details></footer>
+</div>
+</div>
 <script>
 /* fouten zichtbaar maken voor een controle met headless Chrome (--dump-dom) */
 window.addEventListener('error',e=>{const d=document.documentElement;d.dataset.fouten=(d.dataset.fouten||'')+' | '+(e.message||'fout')});
@@ -942,6 +1038,27 @@ const reduce=window.matchMedia('(prefers-reduced-motion:reduce)');
 const mobile=window.matchMedia('(max-width:719px)');
 
 /* ---------- view 1: procurement flow ---------- */
+/* Hulpjes van de herbouwde weergaven (Aanbestedingsproces, SEAL, Regels, Naslag). Patroon uit thema.css:
+   een kop (.kop) met één zin, een leeskolom (.kolom), uitklaprijen (.rijen > details.rij) en uitleg-uitklappers (details.uitleg). */
+const agKop=(t,z)=>`<div class="kop kolom"><h2>${E(t)}</h2><p>${E(z)}</p></div>`;
+const agRij=(t,m,b,x)=>`<details class="rij"${x||''}><summary><span class="rij-t">${E(t)}</span>${m?`<span class="rij-m">${E(m)}</span>`:''}</summary><div class="rij-b ag-b">${b}</div></details>`;
+const agSub=(t,m,b)=>`<details class="ag-sub" data-t="${E(t.toLowerCase())}"><summary><span class="rij-t">${E(t)}</span>${m?`<span class="rij-m">${E(m)}</span>`:''}</summary><div class="ag-sub-b">${b}</div></details>`;
+const agUitleg=(t,b,c)=>`<details class="uitleg${c?' '+c:''}"><summary>${E(t)}</summary><div class="uitleg-b">${b}</div></details>`;
+const agIt=it=>it?' class="it"':'';
+const agP=(t,it)=>`<p${agIt(it)}>${E(t)}</p>`;
+const agNoot=t=>`<p class="ag-noot">${E(t)}</p>`;
+const agH4=t=>`<h4 class="ag-h4">${E(t)}</h4>`;
+const agUl=(a,it)=>`<ul class="ag-lijst">${a.map(x=>`<li${agIt(it)}>${E(x)}</li>`).join('')}</ul>`;
+const agOl=(a,it)=>`<ol class="ag-lijst ag-ol">${a.map(x=>`<li${agIt(it)}>${E(x)}</li>`).join('')}</ol>`;
+/* een cel is tekst (wordt ge-escapet) of {h:'html'} */
+const agCel=x=>x&&typeof x===`object`?x.h:E(x);
+const agTab=(h,rows,o={})=>`<div class="ag-tw"><table class="ag-tab" style="--ag-min:${o.min||520}px"><thead><tr>${h.map(x=>`<th scope="col">${E(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr${agIt(o.it)}>${r.map(x=>`<td>${agCel(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const agDl=rows=>`<dl class="ag-dl">${rows.map(r=>`<div><dt>${E(r[0])}</dt><dd>${E(r[1])}</dd></div>`).join('')}</dl>`;
+/* zelfde, met een lijst als waarde: één item → tekst, meer → opsomming */
+const agDlA=rows=>`<dl class="ag-dl">${rows.map(r=>`<div><dt>${E(r[0])}</dt><dd>${r[1].length>1?`<ul class="ag-ul">${r[1].map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:E(r[1][0])}</dd></div>`).join('')}</dl>`;
+/* "Label: tekst" → label licht benadrukt */
+const agSplit=s=>{const i=s.indexOf(': ');return i<0?E(s):`<span class="ag-k">${E(s.slice(0,i))}:</span> ${E(s.slice(i+2))}`};
+
 const LV=[{n:`Volledig`,v:100},{n:`Beperkt`,v:60},{n:`Bevroren`,v:5},{n:`Gesloten lijst`,v:17}];
 const PH=[
  {n:`Voorbereiden`,st:[0,1,2],lv:0,doc:`Profiel en indicatief SEAL-niveau`,tm:`Geen termijn in de brief`},
@@ -957,61 +1074,71 @@ const NODEX=[
  {badge:`Vaste regels, geen LLM`,line:`Een niveau per SOV-doel uit vaste regels (formule v3, later op main); nu een aanname per casus, met herkomst.`},
  {badge:`Ons systeem`,line:`Clausules uit Octavians selectie, met een reden per afvaller, elk meetbaar gemaakt met bron, bewijs en moment.`,ours:1}
 ];
-let selP=0,tabP='ov';
+/* geen fase gekozen bij het openen: de toelichting verschijnt pas na een klik */
+let selP=-1,tabP='ov';
 function perStation(S,get,none){
  const bl=S.map(s=>[s,get(s)]).filter(b=>b[1].length);
- if(!bl.length)return `<p class="muted">${E(none)}</p>`;
- return bl.map(([s,a])=>`${S.length>1?`<h4 class="sh4">${E(s.n)}</h4>`:''}${lis(a)}`).join('');
+ if(!bl.length)return `<p class="ag-noot">${E(none)}</p>`;
+ return bl.map(([s,a])=>`${S.length>1?agH4(s.n):''}${agUl(a)}`).join('');
 }
 function phaseBody(p,k){
  const S=p.st.map(i=>ST[i]);
  if(k==='ov'){
   const our=S.map(s=>(s.x||[]).filter(r=>r[0]===`Waar onze tool instapt`)).flat();
-  return `<ul class="mini">${S.map(s=>`<li><b>${E(s.n)}</b>${s.sub?` ${chip(s.sub)}`:''}<p>${E(s.what.join(' '))}</p></li>`).join('')}</ul>`+our.map(r=>`<div class="note"><b>${E(r[0])}.</b> ${E(r[1].join(' '))}</div>`).join('');
+  return `<ul class="ag-lijst">${S.map(s=>`<li><span class="ag-k">${E(s.n)}</span>${s.sub?` ${chip(s.sub)}`:''}<span class="ag-m">${E(s.what.join(' '))}</span></li>`).join('')}</ul>`+our.map(r=>`<p class="ag-cit" style="margin-top:16px"><span class="ag-k">${E(r[0])}.</span> ${E(r[1].join(' '))}</p>`).join('');
  }
  if(k==='who')return perStation(S,s=>s.who,NODOC);
  if(k==='docs')return perStation(S,s=>s.docs.filter(d=>d!==NODOC),NODOC);
  if(k==='hil')return perStation(S,s=>s.hil.filter(d=>d!==NOHIL),NOHIL.replace(`voor deze stap`,`voor deze fase`));
- return S.map(s=>`${S.length>1?`<h4 class="sh4">${E(s.n)}</h4>`:''}${kv([[`Artikel of regel`,s.rule],[`Ligt vast`,s.fx],[`Kan nog veranderen`,s.ch],...(s.x||[]).filter(r=>r[0]!==`Waar onze tool instapt`)])}`).join('');
+ return S.map(s=>`${S.length>1?agH4(s.n):''}${agDlA([[`Artikel of regel`,s.rule],[`Ligt vast`,s.fx],[`Kan nog veranderen`,s.ch],...(s.x||[]).filter(r=>r[0]!==`Waar onze tool instapt`)])}`).join('');
 }
 function renderPhase(){
- const p=PH[selP],card=$('#pcard');
- card.innerHTML=`<div class="ph"><span class="badge">${selP+1}</span><h3>${E(p.n)}</h3>${chip(`Ruimte om te wijzigen: ${LV[p.lv].n}`,'acc')}${chip(`${p.st.length} ${p.st.length>1?'stappen':'stap'}`)}</div>`
+ const card=$('#pcard');
+ if(selP<0){card.innerHTML=`<p class="stil ag-hint">Kies een fase: wat er gebeurt, wie handelt, welke regels gelden.</p>`;return}
+ const p=PH[selP],l=LV[p.lv];
+ card.innerHTML=`<div class="ag-fk"><h3>${selP+1} · ${E(p.n)}</h3><span class="rij-m">Ruimte om te wijzigen: ${E(l.n)} · ${p.st.length} ${p.st.length>1?'stappen':'stap'}</span></div>`
+  +`<ul class="ag-feiten"><li>${IC.doc}<span>${E(p.doc)}</span></li><li>${IC.clock}<span>${E(p.tm)}</span></li>${p.lock?`<li>${IC.lock}<span>Vergrendelpunt: ${E(p.lock)}</span></li>`:''}</ul>`
   +tabsHTML('pt',[[`ov`,`Overzicht`],[`who`,`Wie handelt`],[`docs`,`Documenten`],[`rules`,`Regels`],[`hil`,`Voorbeeld Hilversum`]],tabP,`Onderdelen van de fase`)
-  +`<div role="tabpanel" aria-labelledby="pt-${tabP}">${phaseBody(p,tabP)}</div>`;
+  +`<div role="tabpanel" class="ag-paneel" aria-labelledby="pt-${tabP}">${phaseBody(p,tabP)}</div>`;
+ /* op een smal scherm het gekozen tabblad in beeld schuiven */
+ const t=$(`#pt-${tabP}`);if(t)t.parentNode.scrollLeft=Math.max(0,t.offsetLeft-t.parentNode.offsetLeft-16);
 }
 function selectPhase(i,focus){
  selP=i;
- $$('#v-flow .col').forEach((c,j)=>{c.setAttribute('aria-checked',j===i);c.tabIndex=j===i?0:-1});
+ $$('#v-flow .ag-fase').forEach((c,j)=>{c.setAttribute('aria-checked',j===i);c.tabIndex=j===i?0:-1});
  renderPhase();
- if(focus){const c=$$('#v-flow .col')[i];if(c)c.focus()}
+ if(focus){const c=$$('#v-flow .ag-fase')[i];if(c)c.focus()}
 }
 function viewFlow(){
- const nodes=TL.map((t,i)=>{
-  const x=NODEX[i],det=t.rows.filter(r=>r[0]!==`Route`);
-  return `<div class="node${x.ours?' ours':''}"><div class="nh"><b>${E(t.n)}</b>${chip(x.badge,x.ours?'acc':'')}</div><p>${E(x.line)}</p><details class="more"><summary>Details</summary><div class="body">${det.map(r=>`<p><b>${E(r[0])}:</b> ${E(r[1].join(' '))}</p>`).join('')}</div></details></div>`;
- }).join(`<div class="ar" aria-hidden="true">${IC.arrow}</div>`);
+ const stappen=TL.map((t,i)=>{const x=NODEX[i];return `<li class="ag-stap${x.ours?' ours':''}"><b>${E(t.n)}</b><span>${E(x.badge)}</span></li>`}).join('');
  const cols=PH.map((p,i)=>{
   const l=LV[p.lv];
-  return `<div class="col" role="radio" aria-checked="${i===0}" tabindex="${i===0?0:-1}" data-i="${i}" aria-label="${E(`${i+1}. ${p.n}. Ruimte om eisen te wijzigen: ${l.n}. ${p.doc}. ${p.tm}`)}">`
-   +(p.lock?`<span class="lock" title="${E(p.lock)}" aria-hidden="true">${IC.lock}<span class="lt">${E(p.lock)}</span></span>`:'')
-   +`<span class="lvl">${E(l.n)}</span><div class="bw"><div class="bar"><i class="seg solid" style="--h:${l.v}%"></i></div></div>`
-   +`<div class="lh"><span class="badge">${i+1}</span><span>${E(p.n)}</span></div>`
-   +`<div class="ld"><p>${IC.doc}<span>${E(p.doc)}</span></p><p>${IC.clock}<span>${E(p.tm)}</span></p></div></div>`;
+  return `<div class="ag-fase" role="radio" aria-checked="false" tabindex="${i===0?0:-1}" data-i="${i}" aria-label="${E(`${i+1}. ${p.n}. Ruimte om eisen te wijzigen: ${l.n}. ${p.doc}. ${p.tm}`)}">`
+   +(p.lock?`<span class="ag-slot" title="${E(p.lock)}" aria-hidden="true">${IC.lock}</span>`:'')
+   +`<span class="ag-lvl">${E(l.n)}</span><span class="ag-buis"><i style="--h:${l.v}%"></i></span>`
+   +`<span class="ag-fn">${E(p.n)}</span></div>`;
  }).join('');
- const axis=LV.map((l,i)=>`<span style="${i===0?'top:0':`bottom:${l.v}%`}">${E(l.n)}</span>`).join('');
- $('#v-flow').innerHTML=`<div class="vh"><h2>Aanbestedingsproces</h2><p>De volgorde die een Europese aanbesteding volgt. De challenge beschrijft drie stappen: stap 1 (classificeren) ligt buiten ons systeem, stap 2 (SEAL-niveau) doen vaste regels, stap 3 (meetbare eisen) is ons systeem. Kies een fase om de details te zien.</p></div>
-<div class="stack">
-<div><div class="nodes">${nodes}</div><div class="dropw" id="dropw"><svg id="dropsvg" aria-hidden="true"></svg></div></div>
-<div class="card chart"><div class="cap"><span>Balk = ruimte om eisen te wijzigen (kwalitatief)</span><span>Beperkt: verduidelijking via een NvI, of rectificatie met verlenging · Bevroren: alleen intrekken en opnieuw aanbesteden · Gesloten lijst: alleen art. 2.163a–g, dus vooraf opgestelde clausules zijn de enige ruimte die overblijft</span></div>
-<div class="plot" role="radiogroup" aria-label="Fasen van de aanbesteding"><div class="axis" aria-hidden="true">${axis}</div>${cols}</div>
-<div class="keys"><span><i class="sw s"></i>Resterende ruimte om te wijzigen</span><span><i class="sw"></i>Ligt al vast</span><span>${IC.lock}Vergrendeling: inschrijvingsdeadline (na Vragen), ondertekening contract (na Gunnen)</span></div></div>
-<div class="card pc" id="pcard"></div></div>`;
+ const lezen=agUitleg(`Hoe lees ik dit?`,`<p>De volgorde die een Europese aanbesteding volgt. De challenge beschrijft drie stappen: stap 1 (classificeren) ligt buiten ons systeem, stap 2 (SEAL-niveau) doen vaste regels, stap 3 (meetbare eisen) is ons systeem. Kies een fase om de details te zien.</p>`
+  +`<p style="margin-top:8px">Balk = ruimte om eisen te wijzigen (kwalitatief)</p><p style="margin-top:8px">Beperkt: verduidelijking via een NvI, of rectificatie met verlenging · Bevroren: alleen intrekken en opnieuw aanbesteden · Gesloten lijst: alleen art. 2.163a–g, dus vooraf opgestelde clausules zijn de enige ruimte die overblijft</p>`
+  +`<ul class="ag-keys"><li><i class="ag-sw s"></i>Resterende ruimte om te wijzigen</li><li><i class="ag-sw"></i>Ligt al vast</li><li><i class="ag-sw a"></i>Gekozen fase</li><li>${IC.lock}Vergrendeling: inschrijvingsdeadline (na Vragen), ondertekening contract (na Gunnen)</li></ul>`);
+ const rows=TL.map((t,i)=>{
+  const x=NODEX[i],det=t.rows.filter(r=>r[0]!==`Route`);
+  return agRij(t.n,x.badge,`<p>${E(x.line)}</p>${agDl(det.map(r=>[r[0],r[1].join(' ')]))}`);
+ }).join('');
+ $('#v-flow').innerHTML=`${agKop(`Aanbestedingsproces`,`De zeven fasen van een Europese aanbesteding; kies er één.`)}
+<div class="kolom">
+<ol class="ag-instap" aria-label="De drie stappen van de challenge">${stappen}</ol>
+<div class="ag-drop" id="dropw"><svg id="dropsvg" aria-hidden="true"></svg></div>
+<div class="ag-fasen" role="radiogroup" aria-label="Fasen van de aanbesteding">${cols}</div>
+<div style="margin-top:12px">${lezen}</div>
+</div>
+<div class="kolom"><div id="pcard"></div>
+<h3 class="sectie ag-blok">De drie stappen van de challenge</h3><div class="rijen">${rows}</div></div>`;
  renderPhase();
- const plot=$('#v-flow .plot');
- plot.addEventListener('click',e=>{const c=e.target.closest('.col');if(!c)return;selectPhase(+c.dataset.i);if(mobile.matches)$('#pcard').scrollIntoView({block:'nearest'})});
+ const plot=$('#v-flow .ag-fasen');
+ plot.addEventListener('click',e=>{const c=e.target.closest('.ag-fase');if(!c)return;selectPhase(+c.dataset.i);if(mobile.matches)$('#pcard').scrollIntoView({block:'nearest'})});
  plot.addEventListener('keydown',e=>{
-  const c=e.target.closest('.col');if(!c)return;
+  const c=e.target.closest('.ag-fase');if(!c)return;
   const i=+c.dataset.i,n=PH.length;let t=-1;
   if(e.key==='ArrowRight'||e.key==='ArrowDown')t=Math.min(n-1,i+1);
   else if(e.key==='ArrowLeft'||e.key==='ArrowUp')t=Math.max(0,i-1);
@@ -1022,17 +1149,18 @@ function viewFlow(){
  const pc=$('#pcard');
  bindTabs(pc,'pt',k=>{tabP=k;renderPhase();const b=$(`#pt-${k}`);if(b)b.focus()});
 }
+/* de lijn van "03 Meetbare eisenset" naar de eerste fase: ons systeem werkt vóór publicatie */
 function drawDrop(){
  const v=$('#v-flow'),w=$('#dropw'),s=$('#dropsvg');
  if(!v||v.hidden||!w||!s)return;
- const n3=$('.node.ours',v),c1=$('.col',v);if(!n3||!c1)return;
+ const n3=$('.ag-stap.ours',v),c1=$('.ag-fase .ag-buis',v);if(!n3||!c1)return;
  const r=w.getBoundingClientRect(),a=n3.getBoundingClientRect(),b=c1.getBoundingClientRect(),H=r.height,W=r.width;
  let x1=a.left+a.width/2-r.left,x2=b.left+b.width/2-r.left;
- if(mobile.matches)x1=x2=28;
+ if(mobile.matches)x1=x2=20;
  s.setAttribute('viewBox',`0 0 ${W} ${H}`);
- const path=x1===x2?`M${x1} 0V${H-8}`:`M${x1} 0V26H${x2}V${H-8}`;
- const lx=x1===x2?x1+14:(x1+x2)/2,ly=x1===x2?H/2+4:18;
- s.innerHTML=`<path class="ln" d="${path}"/><path class="hd2" d="M${x2-6} ${H-9}L${x2+6} ${H-9}L${x2} ${H-1}Z"/><text x="${lx}" y="${ly}" text-anchor="${x1===x2?'start':'middle'}">vóór publicatie</text>`;
+ const path=x1===x2?`M${x1} 0V${H-8}`:`M${x1} 0V18H${x2}V${H-8}`;
+ const lx=x1===x2?x1+14:(x1+x2)/2,ly=x1===x2?H/2+4:38;
+ s.innerHTML=`<path class="ln" d="${path}"/><path class="hd2" d="M${x2-5} ${H-9}L${x2+5} ${H-9}L${x2} ${H-1}Z"/><text x="${lx}" y="${ly}" text-anchor="${x1===x2?'start':'middle'}">vóór publicatie</text>`;
 }
 const dropObserver=new ResizeObserver(()=>drawDrop());
 
@@ -1051,19 +1179,19 @@ function compute(scope,lvl){
 const VNGSRC={title:`VNG Handreiking 'Eisen aan gemeentelijke Cloudvoorzieningen' (jul 2026), Bijlage PvE Gemeentelijke Cloud (hfst. 10) en BBN-tabel in §4.3`,status:`Concept na marktconsultatie; geen vastgesteld beleid`,note:`De niveaus zijn BBN1-3 (beveiligingsniveaus uit BIV), niet SEAL. Namen en toelichtingen van de eisen zijn letterlijk uit de bijlage. 'type' is de eigen kolom Eis/Wens van de bijlage; vereist/gewenst per niveau komt uit de tabel in §4.3.`};
 const pct=(n,t)=>Math.round(n/t*100);
 const segc=(g,b,h)=>{g.style.setProperty('--b',b+'%');g.style.setProperty('--h',h+'%')};
+/* getekend in Naslag, in de rij "Eisentrechter van de VNG" (#v-funnel) */
 function viewFunnel(){
  const fcs=[`Catalogus`,`Binnen scope`,`Geldt op niveau`,`Knock-out eisen`];
- const cols=fcs.map((n,i)=>`<div class="fc" data-s="${i}"><span class="val"></span><div class="bw"><div class="bar"><i class="seg solid"></i>${i===3?`<i class="seg wens"><span class="sl">→ wensen (gescoord)</span></i>`:''}</div></div><div class="lh"><span class="badge">${i+1}</span><span>${E(n)}</span></div><div class="ld f"></div></div>`).join('');
- const axis=[100,75,50,25,0].map((t,i)=>`<span style="${i===0?'top:0':i===4?'bottom:0;transform:none':`bottom:${t}%`}">${t}%</span>`).join('');
- $('#v-funnel').innerHTML=`<div class="vh"><p>Hoe de conceptcloudcatalogus van de VNG (59 eisen) een set eisen vernauwt tot de knock-out eisen van één aanbesteding, op BBN-beveiligingsniveaus.</p><p class="note" style="max-width:80ch">Dit is de werkwijze van de VNG, niet die van ons systeem. Bij ons kiest Octavians selectie de clausules uit zijn eigen bibliotheek (119), en maakt ons systeem de gekozen clausules meetbaar (zie Ons systeem). De VNG-catalogus is een van de 18 bronnen in ons corpus.</p></div>
-<div class="stack">
-<div class="card"><div class="ctl"><div><span class="lb" id="lb-scope">Scope</span><div class="seg-c" role="group" aria-labelledby="lb-scope" id="c-scope">${SCOPES.map(s=>`<button type="button" data-v="${E(s)}">${E(s)}</button>`).join('')}</div></div><div><span class="lb" id="lb-lvl">Niveau</span><div class="seg-c" role="group" aria-labelledby="lb-lvl" id="c-lvl">${BBN.map(s=>`<button type="button" data-v="${s}">${s}</button>`).join('')}</div></div><p class="muted" style="font-size:13px;max-width:44ch">BBN1 B/I/V laag · BBN2 midden · BBN3 V hoog (BIO 1.04). SaaS of PaaS/IaaS kiest de eisen die specifiek voor die scope gelden.</p></div></div>
-<div class="card"><div class="stats" id="stats"></div></div>
-<div class="card"><div class="cap muted" style="font-size:13px;margin-bottom:16px">Balken op een as van 0–100%, 100% = ${VNG.requirements.length} eisen</div>
-<div class="fplot"><div class="fax" aria-hidden="true">${axis}</div>${cols}</div>
-<div class="keys"><span><i class="sw s"></i>Over</span><span><i class="sw"></i>Afgevallen</span><span><i class="sw w"></i>→ wensen (gescoord)</span></div></div>
-<div class="card"><div class="ch">De eisen achter de trechter</div><div id="ftabs"></div><div id="flist"></div></div>
-<div class="card"><div class="ch">Bron</div><p><a href="${E(VNG.source.url)}">${E(VNGSRC.title)}</a></p><p style="margin-top:8px">${chip(`Status: ${VNGSRC.status}`,'warn')} ${chip(`Opgehaald ${VNG.source.retrieved}`)}</p><p class="muted" style="margin-top:12px">${E(VNGSRC.note)}</p><p class="muted" style="margin-top:8px">De trechter gebruikt de BBN-tabel uit §4.3, die zelf onderscheid maakt tussen "vereiste maatregelen, die als knock-out moeten worden meegenomen in een aanbesteding, en wenselijke maatregelen"; §4.5 en de EMVI-bijlage maken van de wenselijke maatregelen gunningscriteria. Het is een concept, geen vastgesteld beleid. Onder elk ID toont "bijlage" de eigen kolom Eis/Wens van de bijlage; waar die twee verschillen (G18, G19, S07, P08 zijn "Wens" in de bijlage maar vereist bij BBN2 en BBN3 in §4.3), volgt de trechter §4.3.</p></div></div>`;
+ const rij=(n,i)=>`<div class="ag-tr" data-s="${i}"><span><span class="stil">${i+1}</span> ${E(n)}</span><span class="ag-tr-b"><i class="v"></i>${i===3?`<i class="w" title="→ wensen (gescoord)"></i>`:''}</span><span class="ag-tr-w"></span><span class="ag-tr-d"></span></div>`;
+ $('#v-funnel').innerHTML=`<p>Hoe de conceptcloudcatalogus van de VNG (59 eisen) een set eisen vernauwt tot de knock-out eisen van één aanbesteding, op BBN-beveiligingsniveaus.</p>
+${agUitleg(`Dit is niet onze werkwijze`,`<p>Dit is de werkwijze van de VNG, niet die van ons systeem. Bij ons kiest Octavians selectie de clausules uit zijn eigen bibliotheek (119), en maakt ons systeem de gekozen clausules meetbaar (zie Ons systeem). De VNG-catalogus is een van de 18 bronnen in ons corpus.</p>`)}
+<div class="ag-ctl"><div><span class="ag-lb" id="lb-scope">Scope</span><div class="seg-c" role="group" aria-labelledby="lb-scope" id="c-scope">${SCOPES.map(s=>`<button type="button" data-v="${E(s)}">${E(s)}</button>`).join('')}</div></div><div><span class="ag-lb" id="lb-lvl">Niveau</span><div class="seg-c" role="group" aria-labelledby="lb-lvl" id="c-lvl">${BBN.map(s=>`<button type="button" data-v="${s}">${s}</button>`).join('')}</div></div></div>
+${agUitleg(`Wat betekenen scope en niveau?`,`<p>BBN1 B/I/V laag · BBN2 midden · BBN3 V hoog (BIO 1.04). SaaS of PaaS/IaaS kiest de eisen die specifiek voor die scope gelden.</p>`)}
+<div class="ag-stat" id="stats" aria-live="polite"></div>
+<div>${fcs.map(rij).join('')}</div>
+<ul class="ag-keys stil"><li><i class="ag-sw s"></i>Over</li><li><i class="ag-sw"></i>Afgevallen</li><li><i class="ag-sw w"></i>→ wensen (gescoord)</li><li>Balken op een as van 0–100%, 100% = ${VNG.requirements.length} eisen</li></ul>
+${agH4(`De eisen achter de trechter`)}<div id="ftabs"></div><div id="flist"></div>
+${agUitleg(`Bron en status`,`<p><a href="${E(VNG.source.url)}">${E(VNGSRC.title)}</a></p><p style="margin-top:8px">${chip(`Status: ${VNGSRC.status}`,'warn')} ${chip(`Opgehaald ${VNG.source.retrieved}`)}</p><p style="margin-top:12px">${E(VNGSRC.note)}</p><p style="margin-top:8px">De trechter gebruikt de BBN-tabel uit §4.3, die zelf onderscheid maakt tussen "vereiste maatregelen, die als knock-out moeten worden meegenomen in een aanbesteding, en wenselijke maatregelen"; §4.5 en de EMVI-bijlage maken van de wenselijke maatregelen gunningscriteria. Het is een concept, geen vastgesteld beleid. Onder elk ID toont "bijlage" de eigen kolom Eis/Wens van de bijlage; waar die twee verschillen (G18, G19, S07, P08 zijn "Wens" in de bijlage maar vereist bij BBN2 en BBN3 in §4.3), volgt de trechter §4.3.</p>`)}`;
  const setBtns=()=>{$$('#c-scope button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===fs.scope));$$('#c-lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===fs.lvl))};
  $('#c-scope').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fs.scope=b.dataset.v;updateFunnel()}});
  $('#c-lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fs.lvl=b.dataset.v;updateFunnel()}});
@@ -1075,29 +1203,27 @@ function updateFunnel(tabOnly){
  const c=compute(fs.scope,fs.lvl),T=c.total,pc=n=>pct(n,T);
  viewFunnel.setBtns();
  if(!tabOnly){
-  $('#stats').innerHTML=[[`Knock-out eisen`,c.ko.length,'a'],[`Wensen (gescoord)`,c.wens.length,''],[`Niet van toepassing`,T-c.ko.length-c.wens.length,''],[`van de catalogus wordt knock-out`,pc(c.ko.length)+'%','']].map((s,i)=>`<div class="stat"><div class="k">${i===3?'':E(s[0])}</div><div class="n ${s[2]}">${E(s[1])}</div>${i===3?`<div class="t">${E(s[0])}</div>`:''}</div>`).join('');
-  const f=$$('#v-funnel .fc'),vals=[T,c.inScope,c.applies,c.ko.length];
+  $('#stats').innerHTML=`<span class="ag-acc"><b>${c.ko.length}</b> Knock-out eisen</span><span><b>${c.wens.length}</b> Wensen (gescoord)</span><span><b>${T-c.ko.length-c.wens.length}</b> Niet van toepassing</span><span><b>${pc(c.ko.length)}%</b> van de catalogus wordt knock-out</span>`;
+  const f=$$('#v-funnel .ag-tr'),vals=[T,c.inScope,c.applies,c.ko.length];
+  const D=[
+   [`↘ 0 afgevallen`,`Start: de hele catalogus.`],
+   [`↘ ${c.outScope} afgevallen`,`Eisen die alleen voor de andere scope gelden.`],
+   [`↘ ${c.inScope-c.applies} afgevallen`,`Binnen de scope, maar bij ${fs.lvl} niet vereist en niet gewenst.`],
+   [`↘ 0 afgevallen`,`De andere ${c.wens.length} vallen niet af: ze worden wensen, de gescoorde gunningscriteria.`]
+  ];
   f.forEach((el,i)=>{
    const n=vals[i];
-   $('.val',el).innerHTML=`${pc(n)}%<small>${n}</small>`;
-   segc($('.seg.solid',el),0,n/T*100);
+   $('.ag-tr-w',el).textContent=`→ ${n} eisen (${pc(n)}%)`;
+   $('.ag-tr-d',el).textContent=`${D[i][0]} · ${D[i][1]}`;
+   segc($('i.v',el),0,n/T*100);
   });
-  const w=$('#v-funnel .seg.wens');segc(w,c.ko.length/T*100,c.wens.length/T*100);
-  const ln=(a,b,d)=>`<p>${E(a)}</p><p>${E(b)}</p><p class="d">${E(d)}</p>`;
-  const L=[
-   ln(`→ ${T} eisen (100%)`,`↘ 0 afgevallen`,`Start: de hele catalogus.`),
-   ln(`→ ${c.inScope} eisen (${pc(c.inScope)}%)`,`↘ ${c.outScope} afgevallen`,`Eisen die alleen voor de andere scope gelden.`),
-   ln(`→ ${c.applies} eisen (${pc(c.applies)}%)`,`↘ ${c.inScope-c.applies} afgevallen`,`Binnen de scope, maar bij ${fs.lvl} niet vereist en niet gewenst.`),
-   ln(`→ ${c.ko.length} eisen (${pc(c.ko.length)}%)`,`↘ 0 afgevallen`,`De andere ${c.wens.length} vallen niet af: ze worden wensen, de gescoorde gunningscriteria.`)
-  ];
-  $$('#v-funnel .fc .ld').forEach((el,i)=>{el.innerHTML=L[i]});
+  const w=$('#v-funnel i.w');segc(w,c.ko.length/T*100,c.wens.length/T*100);
  }
  const tabs=[[`ko`,`Knock-out eisen (${c.ko.length})`],[`wens`,`Wensen (${c.wens.length})`],[`left`,`Weggelaten (${c.left.length})`]];
  $('#ftabs').innerHTML=tabsHTML('ft',tabs,fs.tab,`Eisen per uitkomst`);
  const rows=fs.tab===`ko`?c.ko:fs.tab===`wens`?c.wens:c.left,left=fs.tab===`left`;
  const head=[`ID`,`Eis`,`Risico`,`Bewijs`].concat(left?[`Reden`]:[]);
- $('#flist').innerHTML=rows.length?`<div class="tw"><table class="st"><thead><tr>${head.map(h=>`<th scope="col">${E(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td class="id" data-l="ID">${E(r.id)}<span class="rk">bijlage: ${E(r.type)}</span></td><td data-l="Eis"><details><summary>${E(r.name)}</summary><p>${E(r.explanation)}</p></details></td><td data-l="Risico">${chip(r.risk)}<span class="rk">${E(VNG.risks[r.risk])}</span></td><td data-l="Bewijs">${E(r.proof)}</td>${left?`<td data-l="Reden">${E(r.why)}</td>`:''}</tr>`).join('')}</tbody></table></div>`:`<p class="empty">Geen bij ${E(fs.lvl)} voor ${E(fs.scope)}.</p>`;
- if(left)$('#flist').insertAdjacentHTML('afterbegin',`<p class="muted" style="margin-bottom:12px">Elke eis die wordt weggelaten, zegt waarom.</p>`);
+ $('#flist').innerHTML=(left?`<p class="ag-noot" style="margin-bottom:8px">Elke eis die wordt weggelaten, zegt waarom.</p>`:'')+(rows.length?`<div class="ag-vlak" tabindex="0" role="region" aria-label="Eisen"><div class="ag-tw"><table class="ag-tab" style="--ag-min:${left?720:600}px"><thead><tr>${head.map(h=>`<th scope="col">${E(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td class="ag-id">${E(r.id)}<span class="rk">bijlage: ${E(r.type)}</span></td><td><details><summary>${E(r.name)}</summary><p>${E(r.explanation)}</p></details></td><td>${chip(r.risk)}<span class="rk">${E(VNG.risks[r.risk])}</span></td><td>${E(r.proof)}</td>${left?`<td>${E(r.why)}</td>`:''}</tr>`).join('')}</tbody></table></div></div>`:`<p class="ag-noot">Geen bij ${E(fs.lvl)} voor ${E(fs.scope)}.</p>`);
 }
 
 /* ---------- view 3: SEAL & classification ---------- */
@@ -1137,28 +1263,20 @@ const VMAP=[
  [`SOV-5 Supply Chain, "sub-supplier visibility"`,`VNG S03 "Transparantie subverwerkers"; S09 "Meldplicht subverwerkers"; GIBIT art. 25 SBOM`,`Register; Rapport`],
  [`SOV-7 Security & Compliance`,`Guidance: "EAL2 level security" (SEAL-2), "EAL 4-5" (SEAL-4)`,`Common Criteria-certificaat`]
 ];
-function veriCard(){
- const flow=`<div class="nodes" style="margin-top:16px"><div class="node"><div class="nh"><b>Label</b>${chip(`nu`,`warn`)}</div><p>${E(`"SEAL-3" in de aanbesteding, achteraf beoordeeld.`)}</p></div><div class="ar" aria-hidden="true">${IC.arrow}</div><div class="node"><div class="nh"><b>Per doel</b>${chip(`vaste regels`)}</div><p>${E(`Een minimumniveau voor elk van SOV-1…8, zoals het raamwerk bedoelt: Octavians formule v3 (later op main). Nu een aanname per casus.`)}</p></div><div class="ar" aria-hidden="true">${IC.arrow}</div><div class="node ours"><div class="nh"><b>Meetbaar per clausule</b>${chip(`ons systeem`,`acc`)}</div><p>${E(`Elke open plek in een gekozen clausule krijgt een meetwaarde met citaat, een bewijsmiddel en een bewijsmoment. Vastgelegd vóór publicatie.`)}</p></div></div>`;
- const desc=`<div class="tw"><table class="st"><thead><tr><th scope="col">Doel</th><th scope="col">Niveau</th><th scope="col">Omschrijving (letterlijk)</th><th scope="col">Onze lezing</th></tr></thead><tbody>${VDESC.map(r=>`<tr><td data-l="Doel">${E(r[0])}</td><td data-l="Niveau" style="white-space:nowrap">${E(r[1])}</td><td data-l="Omschrijving">"${E(r[2])}"</td><td data-l="Onze lezing" style="white-space:nowrap"><span>${r[3]?chip(`toetsbaar`,`ok nw`):chip(`geen drempel`,`warn nw`)}</span></td></tr>`).join('')}</tbody></table></div>`;
- const ladder=PROOF.map((s,i)=>`<div class="sov"><span><b>${i+1}.</b> ${E(s[0])}</span><span class="trk" role="img" aria-label="${E(`stap ${i+1} van 5`)}"><i style="width:${(i+1)*20}%"></i></span><span class="w">${i+1}</span><span class="fac">${E(s[1])}</span></div>`).join('');
- const det=(t,b)=>`<details class="more"><summary>${E(t)}</summary><div class="body">${b}</div></details>`;
- return `<div class="card span2"><div class="ch">Kernprobleem: SEAL is nog geen verifieerbare eis</div><p class="cs">${E(`Inzicht van het team, 9 dec. De SEAL-niveaus zijn algemene omschrijvingen; een inkoper kan achteraf hooguit globaal controleren of een aanbod bij een niveau past. Om in een aanbesteding te werken, moet elk niveau vóór publicatie worden vertaald naar meetbare criteria met een vast bewijs. Zonder dat is "SEAL-3" een label, geen eis.`)}</p>${flow}
-<div class="grid2" style="margin-top:24px"><div><div class="sh4">De eigen omschrijvingen per niveau uit het raamwerk</div><p class="muted" style="font-size:13px;margin-bottom:8px">${E(`Uit de tabel in de implementation guidance met "the main requirements met by each level". De meeste gebruiken woorden als "majority" of "complete" zonder drempel; een paar zijn direct te controleren.`)}</p>${desc}</div>
-<div><div class="sh4">Hoe sterk is het bewijs? (ons voorstel)</div><p class="muted" style="font-size:13px;margin-bottom:8px">${E(`Geordende stappen: een hogere stap is moeilijker te vervalsen. Geen gemeten score.`)}</p>${ladder}</div></div>
-${det(`Wat de bronnen zeggen`,lis(VSRC))}${det(`Waarom het juridisch ertoe doet`,lis(VLAW))}${det(`Openbare eisen die delen van SEAL al meetbaar maken (onze koppeling, nog te valideren)`,tbl([`SOV-doel, formulering in het raamwerk`,`Meetbare openbare eis`,`Bewijs (zoals in de bron vermeld)`],VMAP)+`<p style="margin-top:8px">${E(`Zelfs deze rusten vaak op zwak bewijs ("Verklaring", "Contract"). Daarom legt ons systeem per clausule het bewijsmiddel en het moment vast (BEWIJSREGELS).`)}</p>`)}</div>`;
-}
 const SOVN=[`SOV-1 Strategic`,`SOV-2 Legal & Jurisdictional`,`SOV-3 Data & AI`,`SOV-4 Operational`,`SOV-5 Supply Chain`,`SOV-6 Technology`,`SOV-7 Security & Compliance`,`SOV-8 Environmental Sustainability`];
-function profielCard(){
- const rows=SOVN.map(n=>[n,`SEAL-3`,`volgt uit formule v3 (later)`,`aanname casus`]);
- return `<div class="card span2"><div class="ch">Stap 1: het niveau per SOV-doel</div><p class="cs">${E(`Het EU-raamwerk vraagt een minimum per soevereiniteitsdoel, niet één label. Octavians formule v3 (PR 16, nog niet op main) berekent per doel een streefniveau, een minimumeis en de vorm (minimumeis of gunningscriterium), gekalibreerd op 7.815 TenderNed-aanbestedingen. Op main is het niveau een aanname per casus; in de casus zaaksysteem staat dus voor elk doel hetzelfde niveau, met die herkomst erbij.`)}</p>${tbl([`SOV-doel`,`Niveau (casus zaaksysteem)`,`Vorm`,`Herkomst`],rows)}<p class="muted" style="margin-top:8px;font-size:13px">${E(`Bron: systeem/data/selectie-zaaksysteem-saas.json ("Aanname van het team (voorbeeldcasus)"). Afwijken per doel kan in Proef: casussen, alleen met een reden en nooit onder de wettelijke ondergrens.`)}</p></div>`;
-}
 const ZEK=[[`Wettekst noemt de waarde`,`95%`],[`Norm of handreiking noemt de waarde`,`85%`],[`Document van de inkoper noemt de waarde`,`80%`],[`Precedent in ≥ 2 andere aanbestedingen`,`70%`],[`Precedent in 1 andere aanbesteding`,`55%`],[`Citaat klopt, maar de waarde staat er niet letterlijk in`,`hoogstens 30%, gemarkeerd`],[`Geen bron`,`0%: de ambtenaar vult in`]];
-function meetCard(){
- const velden=[`Soort open plek: aanbestedingsfeit, profielkeuze, inschrijver, beleidskeuze of meetwaarde (vaste regel).`,`Meetwaarde: alleen uit passages van toegestane bronnen, met letterlijk citaat en vindplaats (voorstel door het GreenPT-chatmodel).`,`Controles door code: het citaat staat letterlijk in de bron, en de waarde staat in het citaat.`,`Zekerheid volgens regel (tabel hiernaast), geen gekalibreerde kans.`,`Bewijsmiddel: conformiteitsverklaring, certificaat "of gelijkwaardig", auditrapport, exittest of bijlage (BEWIJSREGELS).`,`Bewijsmoment: inschrijving, verificatie vóór definitieve gunning, jaarlijks tijdens de uitvoering, of exit.`,`Soort regel in het bestek (contractbepaling, knock-out-eis, gunningscriterium, uitvoeringsvoorwaarde, voorbereiding), en het SOV-doel met zijn vorm.`,`Beoordeling door de ambtenaar: akkoord, andere waarde met reden, of afwijzen.`];
- return `<div class="card span2"><div class="ch">Stap 2: per clausule een meetwaarde, bewijs en moment</div><p class="cs">${E(`Wat ons systeem per gekozen clausule vastlegt. In de casus zaaksysteem hebben 22 van de 46 gekozen clausules samen 36 open plekken. De echte waarden komen uit de opname van de meetbaar-run; die staan per casus in de weergave "Proef: casussen". Hier staat alleen de vorm, geen voorbeeldwaarden.`)}</p><div class="grid2"><div><div class="sh4">Per open plek</div>${OL(velden)}</div><div><div class="sh4">Zekerheid volgens regel</div>${tbl([`Basis van de waarde`,`Zekerheid`],ZEK)}</div></div></div>`;
+/* de inhoud van de uitklaprijen; elke functie geeft de html van één rij */
+function sealStap1(){
+ const rows=SOVN.map(n=>[n,`SEAL-3`,`volgt uit formule v3 (later)`,`aanname casus`]);
+ return agP(`Het EU-raamwerk vraagt een minimum per soevereiniteitsdoel, niet één label. Octavians formule v3 (PR 16, nog niet op main) berekent per doel een streefniveau, een minimumeis en de vorm (minimumeis of gunningscriterium), gekalibreerd op 7.815 TenderNed-aanbestedingen. Op main is het niveau een aanname per casus; in de casus zaaksysteem staat dus voor elk doel hetzelfde niveau, met die herkomst erbij.`)
+  +agTab([`SOV-doel`,`Niveau (casus zaaksysteem)`,`Vorm`,`Herkomst`],rows,{min:600})
+  +agNoot(`Bron: systeem/data/selectie-zaaksysteem-saas.json ("Aanname van het team (voorbeeldcasus)"). Afwijken per doel kan bij een casus (zijbalk, Casussen), alleen met een reden en nooit onder de wettelijke ondergrens.`);
 }
-function dictuCard(){
- return `<div class="card span2"><div class="ch">Bron: DICTU Toetsingsinstrument Soevereiniteit Clouddiensten v1.0.1</div><p class="cs">${E(`Een openbare pdf met vijf dimensies, niveaus 1–5 en deels meetbare criteria. Sinds 9 dec avond staat het in ons corpus (109 passages), naast het EU Cloud Sovereignty Framework en de implementation guidance. Het is een van de bronnen waaruit een meetwaarde mag komen. Een openbare "Soeverein-app" met criteria hebben we niet gevonden.`)}</p></div>`;
+function sealStap2(){
+ const velden=[`Soort open plek: aanbestedingsfeit, profielkeuze, inschrijver, beleidskeuze of meetwaarde (vaste regel).`,`Meetwaarde: alleen uit passages van toegestane bronnen, met letterlijk citaat en vindplaats (voorstel door het GreenPT-chatmodel).`,`Controles door code: het citaat staat letterlijk in de bron, en de waarde staat in het citaat.`,`Zekerheid volgens regel (tabel hieronder), geen gekalibreerde kans.`,`Bewijsmiddel: conformiteitsverklaring, certificaat "of gelijkwaardig", auditrapport, exittest of bijlage (BEWIJSREGELS).`,`Bewijsmoment: inschrijving, verificatie vóór definitieve gunning, jaarlijks tijdens de uitvoering, of exit.`,`Soort regel in het bestek (contractbepaling, knock-out-eis, gunningscriterium, uitvoeringsvoorwaarde, voorbereiding), en het SOV-doel met zijn vorm.`,`Beoordeling door de ambtenaar: akkoord, andere waarde met reden, of afwijzen.`];
+ return agP(`Wat ons systeem per gekozen clausule vastlegt. In de casus zaaksysteem hebben 22 van de 46 gekozen clausules samen 36 open plekken. De echte waarden komen uit de opname van de meetbaar-run; die staan per casus onder Casussen in de zijbalk. Hier staat alleen de vorm, geen voorbeeldwaarden.`)
+  +agH4(`Per open plek`)+`<ol class="ag-lijst ag-ol">${velden.map(v=>`<li>${agSplit(v)}</li>`).join('')}</ol>`
+  +agH4(`Zekerheid volgens regel`)+agTab([`Basis van de waarde`,`Zekerheid`],ZEK,{min:420});
 }
 function viewSeal(){
  const BIVN=[
@@ -1167,91 +1285,158 @@ function viewSeal(){
   `BIO2 v1.3 (Stcrt. 2026, 7416) verving de BBN's door een expliciet risicogebaseerde aanpak. Maatregel 5.12.01: informatie classificeren "met een expliciete risicoafweging" volgens een vastgestelde methode voor impactclassificatie. Sinds 15 aug 2026 is de BIO via de Cyberbeveiligingswet verplicht voor overheidsentiteiten die eronder vallen; anders is het bindende zelfregulering.`,
   `Alleen het Rijk: classificaties uit het VIR-BI 2025 (Departementaal Vertrouwelijk = TBB 4; Staatsgeheim Confidentieel/Geheim/Zeer Geheim = TBB 3/2/1). Publieke cloud is verboden voor staatsgeheim en TBB 1–3.`
  ];
- const tools=TOOLS.map(t=>{const pub=/^Ja/.test(t[3]);return `<div class="tc"><div class="th"><b>${E(t[0])}</b>${chip(`Openbaar: ${pub?'ja':'nee'}`,pub?'ok':'bad')}</div><p>${E(t[1])}</p><details class="more"><summary>Schalen en openbaarheid</summary><div class="body"><p><b>Schalen:</b> ${E(t[2])}</p><p style="margin-top:8px"><b>Openbaar?</b> ${E(t[3])}</p></div></details></div>`}).join('');
- $('#v-seal').innerHTML=`<div class="vh"><h2>SEAL &amp; meetbaar</h2><p>SEAL is een richtlijn: een brede omschrijving per niveau, waarvan een inkoper nu pas achteraf kan zien of een aanbod eraan voldoet. Per aanbesteding moet het niveau per SOV-doel worden bepaald en elke eis vóór publicatie meetbaar worden gemaakt. Dat tweede is wat ons systeem doet.</p></div>
-<div class="grid2">
-${veriCard()}
-${profielCard()}
-${meetCard()}
-${dictuCard()}
-<div class="card"><div class="ch">SEAL-0…4</div><p class="cs">Cloud Sovereignty Framework, Version 1.2.1, Oct. 2025, European Commission, DG Digital Services; plus Implementation guidance (vermeld op 1 jun 2026). De definities zijn letterlijk en daarom in het Engels. De implementation guidance noemt SEAL-3 &quot;Technological Sovereignty&quot; en formuleert sommige definities iets anders (bijv. &quot;EU jurisdictions apply&quot; voor &quot;EU law applicable and enforceable&quot;); de namen en citaten hier komen uit het raamwerk v1.2.1 zelf.</p>${SEALS.map((s,k)=>`<div class="rung"><span class="lvn">${k}</span><div><b>${E(s[0])}: ${E(s[1])}</b><q>${E(s[2])}</q></div></div>`).join('')}</div>
-<div class="card"><div class="ch">Acht soevereiniteitsdoelen en gunningswegingen</div><p class="cs">De balken zijn getekend tot het maximum van 20%; de acht wegingen tellen op tot 100%. De namen van de doelen zijn die van het raamwerk.</p>${SOV.map(s=>`<div class="sov"><span>${E(s[0])}</span><span class="trk" role="img" aria-label="${s[1]} procent"><i style="width:${s[1]*5}%"></i></span><span class="w">${s[1]}%</span>${s[2]?`<span class="fac">${E(s[2])}</span>`:''}</div>`).join('')}</div>
-<div class="card"><div class="ch">Een minimum per doel</div><p class="cs">Hoe het raamwerk bedoeld is om te gebruiken. Citaten uit het raamwerk en de guidance staan in het Engels.</p><ul class="lst">${USE.map((u,i)=>`<li>${i<4?`<div class="quote">${E(u)}</div>`:E(u)}</li>`).join('')}</ul></div>
-<div class="card"><div class="ch">Waar komt BIV → SEAL vandaan?</div><p class="cs">Geen vastgesteld Nederlands beleid koppelt BIV aan een SEAL-niveau. Wat er wel is:</p>${FROM.map(f=>`<div class="src3"><b>${E(f[0])}</b>${chip(f[1],fromChip(f[1]))}<p>${E(f[2])}</p></div>`).join('')}<p class="note">Daarom bepalen bij ons vaste regels het niveau, met herkomst: Octavians formule v3 per SOV-doel (PR 16, later op main). Tot die op main staat, is het niveau in de demo een aanname per casus, en dat staat er ook bij.</p></div>
-<div class="card span2"><div class="ch">De classificatietools die de challenge noemt</div><p class="cs">Vier tools die de challenge noemt. Ons systeem gebruikt ze niet rechtstreeks; ze laten zien waar een niveau nu vandaan kan komen.</p><div class="grid3">${tools}</div></div>
-<div class="card span2"><blockquote class="quote" style="margin:0">"Het SEAL-niveau volgt niet automatisch uit de BIV-score; de toets gaat over de concrete dienst die wordt ingekocht."<cite>Classificatietoets, p. 8. Met andere woorden: de eigen inhoudelijk deskundige van de challenge owners zegt dat SEAL afhangt van wat er wordt ingekocht, niet alleen van de gegevens. Daarom kijkt de selectie naar tendersoort en scope, niet alleen naar de gegevens.</cite></blockquote></div>
-<div class="card"><div class="ch">Twee kanttekeningen die het team moet onthouden</div><ol class="ol2" style="margin-top:12px"><li>SEAL meet soevereiniteit; BIV/BIO meet beveiliging. Het zijn verschillende assen. De VNG zegt het zo: "Compliance staat daarmee niet gelijk aan soevereiniteit". Ons systeem heeft beide nodig: een ondergrens voor beveiliging (BIO2, Cbw, AVG) plus soevereiniteitseisen.</li><li>Het raamwerk is geschreven voor clouddiensten. Het toepassen op een ESB, een zaaksysteem of een hostingcontract is een analogie die we expliciet moeten benoemen.</li></ol></div>
-<div class="card"><div class="ch">BIV en BIO2 (beveiliging)</div>${lis(BIVN).replace('<ul>','<ul style="margin-top:12px;display:grid;gap:8px">')}<p style="margin-top:12px"><span class="un">(niet geverifieerd)</span> welke gemeenten precies onder de Cbw vallen.</p></div>
-<div class="card span2"><div class="ch">BIO2-maatregelen die eisen aan de leverancier worden</div><ul class="lst" style="margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${BIO2C.map(c=>{const i=c.indexOf(': ');return `<li><b>${E(c.slice(0,i))}</b><br>${E(c.slice(i+2))}</li>`}).join('')}</ul></div>
-</div>`;
+ /* de kern: drie stappen, elk met één korte regel; de volledige tekst staat in de uitleg eronder */
+ const ST3=[
+  [`Label`,`"SEAL-3" in de aanbesteding, achteraf beoordeeld.`,`nu`,`"SEAL-3" in de aanbesteding, achteraf beoordeeld.`],
+  [`Per doel`,`Een minimum voor elk van SOV-1…8.`,`vaste regels`,`Een minimumniveau voor elk van SOV-1…8, zoals het raamwerk bedoelt: Octavians formule v3 (later op main). Nu een aanname per casus.`],
+  [`Meetbaar per clausule`,`Meetwaarde, bewijs en moment, vóór publicatie.`,`ons systeem`,`Elke open plek in een gekozen clausule krijgt een meetwaarde met citaat, een bewijsmiddel en een bewijsmoment. Vastgelegd vóór publicatie.`,1]
+ ];
+ const stappen=`<ol class="ag-stappen kolom" aria-label="De kern in drie stappen">${ST3.map((s,i)=>`<li${s[4]?' class="ours"':''}><span class="ag-nr" aria-hidden="true">${i+1}</span><div><b>${E(s[0])}</b><span class="ag-r">${E(s[1]).replace(`SOV-1…8`,`<span class="ag-nw">SOV-1…8</span>`)}</span><span class="ag-w">${E(s[2])}</span></div></li>`).join('')}</ol>`;
+ const waarom=agUitleg(`Waarom deze drie stappen?`,`<p>SEAL is een richtlijn: een brede omschrijving per niveau, waarvan een inkoper nu pas achteraf kan zien of een aanbod eraan voldoet. Per aanbesteding moet het niveau per SOV-doel worden bepaald en elke eis vóór publicatie meetbaar worden gemaakt. Dat tweede is wat ons systeem doet.</p>`
+  +`<p style="margin-top:12px"><span class="ag-k">Kernprobleem: SEAL is nog geen verifieerbare eis.</span> Inzicht van het team, 9 dec. De SEAL-niveaus zijn algemene omschrijvingen; een inkoper kan achteraf hooguit globaal controleren of een aanbod bij een niveau past. Om in een aanbesteding te werken, moet elk niveau vóór publicatie worden vertaald naar meetbare criteria met een vast bewijs. Zonder dat is "SEAL-3" een label, geen eis.</p>`
+  +`<div style="margin-top:12px">${agDl(ST3.map(s=>[`${s[0]} (${s[2]})`,s[3]]))}</div>`);
+ const desc=agNoot(`Uit de tabel in de implementation guidance met "the main requirements met by each level". De meeste gebruiken woorden als "majority" of "complete" zonder drempel; een paar zijn direct te controleren.`)
+  +agTab([`Doel`,`Niveau`,`Omschrijving (letterlijk)`,`Onze lezing`],VDESC.map(r=>[r[0],{h:`<span class="ag-nw">${E(r[1])}</span>`},`"${r[2]}"`,{h:r[3]?chip(`toetsbaar`,`ok nw`):chip(`geen drempel`,`warn nw`)}]),{min:640});
+ const bewijs=agNoot(`Geordende stappen: een hogere stap is moeilijker te vervalsen. Geen gemeten score.`)
+  +`<ol class="ag-lijst ag-ol">${PROOF.map(s=>`<li><span class="ag-k">${E(s[0])}</span><span class="ag-m">${E(s[1])}</span></li>`).join('')}</ol>`;
+ const dictu=agNoot(`DICTU Toetsingsinstrument Soevereiniteit Clouddiensten v1.0.1`)+agP(`Een openbare pdf met vijf dimensies, niveaus 1–5 en deels meetbare criteria. Sinds 9 dec avond staat het in ons corpus (109 passages), naast het EU Cloud Sovereignty Framework en de implementation guidance. Het is een van de bronnen waaruit een meetwaarde mag komen. Een openbare "Soeverein-app" met criteria hebben we niet gevonden.`);
+ const koppel=agNoot(`Openbare eisen die delen van SEAL al meetbaar maken. Onze koppeling, nog te valideren.`)
+  +agTab([`SOV-doel, formulering in het raamwerk`,`Meetbare openbare eis`,`Bewijs (zoals in de bron vermeld)`],VMAP,{min:640})
+  +agP(`Zelfs deze rusten vaak op zwak bewijs ("Verklaring", "Contract"). Daarom legt ons systeem per clausule het bewijsmiddel en het moment vast (BEWIJSREGELS).`);
+ const seals=agNoot(`Cloud Sovereignty Framework, Version 1.2.1, Oct. 2025, European Commission, DG Digital Services; plus Implementation guidance (vermeld op 1 jun 2026). De definities zijn letterlijk en daarom in het Engels. De implementation guidance noemt SEAL-3 "Technological Sovereignty" en formuleert sommige definities iets anders (bijv. "EU jurisdictions apply" voor "EU law applicable and enforceable"); de namen en citaten hier komen uit het raamwerk v1.2.1 zelf.`)
+  +`<ul class="ag-lijst">${SEALS.map(s=>`<li><span class="ag-k">${E(s[0])}: ${E(s[1])}</span><q class="ag-m">${E(s[2])}</q></li>`).join('')}</ul>`;
+ const doelen=agNoot(`De balken zijn getekend tot het maximum van 20%; de acht wegingen tellen op tot 100%. De namen van de doelen zijn die van het raamwerk.`)
+  +`<div>${SOV.map(s=>`<div class="ag-balk"><span>${E(s[0])}</span><span class="ag-trk" role="img" aria-label="${s[1]} procent"><i style="width:${s[1]*5}%"></i></span><span class="ag-pc">${s[1]}%</span>${s[2]?`<span class="ag-m">${E(s[2])}</span>`:''}</div>`).join('')}</div>`;
+ const minimum=agNoot(`Hoe het raamwerk bedoeld is om te gebruiken. Citaten uit het raamwerk en de guidance staan in het Engels.`)
+  +`<ul class="ag-lijst">${USE.map((u,i)=>`<li>${i<4?`<p class="ag-cit">${E(u)}</p>`:E(u)}</li>`).join('')}</ul>`;
+ const biv=agNoot(`Geen vastgesteld Nederlands beleid koppelt BIV aan een SEAL-niveau. Wat er wel is:`)
+  +`<ul class="ag-lijst">${FROM.map(f=>`<li><span class="ag-k">${E(f[0])}</span> ${chip(f[1],fromChip(f[1]))}<span class="ag-m">${E(f[2])}</span></li>`).join('')}</ul>`
+  +agP(`Daarom bepalen bij ons vaste regels het niveau, met herkomst: Octavians formule v3 per SOV-doel (PR 16, later op main). Tot die op main staat, is het niveau in de demo een aanname per casus, en dat staat er ook bij.`);
+ const tools=agNoot(`Vier tools die de challenge noemt. Ons systeem gebruikt ze niet rechtstreeks; ze laten zien waar een niveau nu vandaan kan komen.`)
+  +`<ul class="ag-lijst">${TOOLS.map(t=>{const pub=/^Ja/.test(t[3]);return `<li><span class="ag-k">${E(t[0])}</span> ${chip(`Openbaar: ${pub?'ja':'nee'}`,pub?'ok':'bad')}<span class="ag-m">${E(t[1])}</span><span class="ag-m"><span class="ag-k" style="color:var(--ink)">Schalen:</span> ${E(t[2])}</span><span class="ag-m"><span class="ag-k" style="color:var(--ink)">Openbaar?</span> ${E(t[3])}</span></li>`}).join('')}</ul>`;
+ const citaat=`<blockquote class="ag-cit">"Het SEAL-niveau volgt niet automatisch uit de BIV-score; de toets gaat over de concrete dienst die wordt ingekocht."<cite>Classificatietoets, p. 8. Met andere woorden: de eigen inhoudelijk deskundige van de challenge owners zegt dat SEAL afhangt van wat er wordt ingekocht, niet alleen van de gegevens. Daarom kijkt de selectie naar tendersoort en scope, niet alleen naar de gegevens.</cite></blockquote>`;
+ const kant=agOl([`SEAL meet soevereiniteit; BIV/BIO meet beveiliging. Het zijn verschillende assen. De VNG zegt het zo: "Compliance staat daarmee niet gelijk aan soevereiniteit". Ons systeem heeft beide nodig: een ondergrens voor beveiliging (BIO2, Cbw, AVG) plus soevereiniteitseisen.`,`Het raamwerk is geschreven voor clouddiensten. Het toepassen op een ESB, een zaaksysteem of een hostingcontract is een analogie die we expliciet moeten benoemen.`]);
+ const bio=agUl(BIVN)+`<p><span class="ag-k" style="color:var(--warnt)">(niet geverifieerd)</span> welke gemeenten precies onder de Cbw vallen.</p>`;
+ const bio2=`<ul class="ag-lijst">${BIO2C.map(c=>{const i=c.indexOf(': ');return `<li><span class="ag-k">${E(c.slice(0,i))}</span><span class="ag-m">${E(c.slice(i+2))}</span></li>`}).join('')}</ul>`;
+ $('#v-seal').innerHTML=`${agKop(`SEAL`,`Van een label naar eisen die u per clausule kunt toetsen.`)}
+${stappen}
+<div class="kolom">${waarom}
+<div class="rijen ag-blok">
+${agRij(`Stap 1: niveau per doel`,`8 doelen`,sealStap1())}
+${agRij(`Stap 2: meetwaarde, bewijs, moment`,`36 open plekken`,sealStap2())}
+${agRij(`Omschrijvingen per niveau`,`${VDESC.length} uit de guidance`,desc)}
+${agRij(`Hoe sterk is het bewijs?`,`ons voorstel`,bewijs)}
+${agRij(`Bron: DICTU`,`109 passages`,dictu)}
+${agRij(`Wat de bronnen zeggen`,`${VSRC.length} punten`,agUl(VSRC))}
+${agRij(`Waarom het juridisch ertoe doet`,`${VLAW.length} punten`,agUl(VLAW))}
+${agRij(`Openbare eisen die SEAL meetbaar maken`,`${VMAP.length} koppelingen`,koppel)}
+</div>
+<h3 class="sectie ag-blok">Achtergrond</h3>
+<div class="rijen">
+${agRij(`SEAL-0…4`,`raamwerk v1.2.1`,seals)}
+${agRij(`Acht doelen en wegingen`,`samen 100%`,doelen)}
+${agRij(`Een minimum per doel`,`${USE.length} punten`,minimum)}
+${agRij(`Waar komt BIV → SEAL vandaan?`,`${FROM.length} bronnen`,biv)}
+${agRij(`Classificatietools uit de challenge`,`${TOOLS.length} tools`,tools)}
+${agRij(`SEAL volgt niet uit BIV`,`classificatietoets, p. 8`,citaat)}
+${agRij(`Twee kanttekeningen`,`2 punten`,kant)}
+${agRij(`BIV en BIO2`,`beveiliging`,bio)}
+${agRij(`BIO2-maatregelen voor leveranciers`,`${BIO2C.length} maatregelen`,bio2)}
+</div></div>`;
 }
 
 /* ---------- view 4: rules & lock points ---------- */
 const LKS=[[`Wijzigbaar`,'ok','--ok'],[`Beperkt`,'warn','--warn'],[`Beperkt`,'warn','--warn'],[`Bevroren`,'bad','--bad'],[`Beperkt`,'warn','--warn'],[`Gesloten lijst`,'dk','--dark']];
+/* korte namen voor de keuzelijst; de volledige naam staat boven de uitleg */
+const LKK=[`Vóór publicatie`,`Tot de deadline`,`Onderhandeling`,`Na de deadline`,`Vóór het contract`,`Na ondertekening`];
 let selL=0;
 function renderLock(){
  const l=LK[selL],s=LKS[selL];
- $$('#v-rules .sg').forEach((b,i)=>b.setAttribute('aria-pressed',i===selL));
- $('#lcard').innerHTML=`<div class="ph" style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center"><h3 style="font-size:18px;font-weight:600">${E(l[0])}</h3>${chip(s[0],s[1])}</div><div style="margin-top:16px">${kv([[`Ligt vast`,[l[1]]],[`Kan veranderen`,[l[2]]],[`Instrument`,[l[3]]],[`Risico`,[l[4]]]])}</div>`;
+ $$('#v-rules .ag-lkb').forEach((b,i)=>b.setAttribute('aria-pressed',i===selL));
+ $('#lcard').innerHTML=`<h3>${E(l[0])}</h3><p>${chip(s[0],s[1])}</p>${agDl([[`Ligt vast`,l[1]],[`Kan veranderen`,l[2]],[`Instrument`,l[3]],[`Risico`,l[4]]])}`;
 }
 function viewRules(){
- $('#v-rules').innerHTML=`<div class="vh"><h2>Regels &amp; vergrendelpunten</h2><p>Het uitgangspunt "eisen liggen vast vanaf publicatie" klopt juridisch niet helemaal, maar in de praktijk bijna wel. Resultaat van diepgaand onderzoek (volledige analyse: docs/research/immutability-legal-analysis.md).</p></div>
-<div class="stack">
-<div class="card"><div class="ch">Wanneer ligt het vast?</div><p class="cs">Kies een segment om te zien wat vastligt en wat nog kan veranderen.</p><div class="lb4" id="lbar">${LK.map((l,i)=>`<button type="button" class="sg" style="--c:var(${LKS[i][2]})" aria-pressed="${i===0}" data-i="${i}"><i></i><span>${E(l[0])}</span></button>`).join('')}</div>
-<div class="lgd"><span style="--c:var(--ok)"><i></i>Wijzigbaar</span><span style="--c:var(--warn)"><i></i>Beperkt</span><span style="--c:var(--bad)"><i></i>Bevroren</span><span style="--c:var(--dark)"><i></i>Contract: gesloten lijst</span></div>
-<div class="card" id="lcard" style="margin-top:24px;background:var(--soft)"></div></div>
-<div><h3 style="font-size:16px;font-weight:600;margin-bottom:12px">Vóór de deadline: categorie 1–3</h3><div class="grid3">${TIERS.map(t=>{const i=t.indexOf(': ');return `<div class="card tier"><h4>${E(t.slice(0,i))}</h4><p>${E(t.slice(i+2))}</p></div>`}).join('')}</div></div>
-<div><h3 style="font-size:16px;font-weight:600;margin-bottom:12px">Juridische randvoorwaarden voor het schrijven van eisen</h3><div class="grid3">${GR.map(g=>`<div class="card gr"><div class="gh">${E(g[0])}</div><p>${E(g[1])}</p><p style="margin-top:12px">${chip(g[2])}</p><p class="tm"><b>Ons systeem:</b> ${E(g[3])}</p></div>`).join('')}</div></div>
-<div class="grid2"><div class="card"><div class="ch">Grossmann-regel (HvJ EU C-230/02)</div><p style="margin-top:8px">Inschrijvers die vóór de deadline niet klagen over onduidelijke of onevenredige eisen, verliezen dat recht later meestal (bijv. ECLI:NL:RBOBR:2025:5624). De regel beschermt de inkoper niet tegen fundamentele gebreken of voorwaarden die pas na de gunning begrijpelijk werden.</p></div>
-<div class="card"><div class="ch">Wat dit betekent voor ons systeem: "in één keer goed"</div><ul class="chk" style="margin-top:12px">${RFT.map(r=>`<li>${E(r[1])}</li>`).join('')}</ul></div></div>
-</div>`;
- $('#lbar').addEventListener('click',e=>{const b=e.target.closest('.sg');if(b){selL=+b.dataset.i;renderLock()}});
+ const grs=`<ul class="ag-lijst">${GR.map(g=>`<li><span class="ag-k">${E(g[0])}</span><span class="ag-m" style="color:var(--ink)">${E(g[1])}</span><span class="ag-m">${E(g[2])}</span><span class="ag-m"><span class="ag-k">Ons systeem:</span> ${E(g[3])}</span></li>`).join('')}</ul>`;
+ const tiers=`<ul class="ag-lijst">${TIERS.map(t=>{const i=t.indexOf(': ');return `<li><span class="ag-k">${E(t.slice(0,i))}</span><span class="ag-m">${E(t.slice(i+2))}</span></li>`}).join('')}</ul>`;
+ $('#v-rules').innerHTML=`${agKop(`Regels`,`Wanneer liggen eisen vast, en wat kan daarna nog?`)}
+<div class="kolom">${agUitleg(`Klopt "vast vanaf publicatie"?`,`<p>Het uitgangspunt "eisen liggen vast vanaf publicatie" klopt juridisch niet helemaal, maar in de praktijk bijna wel. Resultaat van diepgaand onderzoek (volledige analyse: docs/research/immutability-legal-analysis.md).</p>`,'ag-v-uitleg')}
+<div class="ag-lk"><ul class="ag-lkl" id="lbar" aria-label="Vergrendelpunten">${LK.map((l,i)=>`<li><button type="button" class="ag-lkb" aria-pressed="${i===0}" aria-controls="lcard" data-i="${i}" title="${E(l[0])}"><span class="ag-dot" style="--c:var(${LKS[i][2]})" aria-hidden="true"></span>${E(LKK[i])}</button></li>`).join('')}</ul>
+<div class="ag-lkd" id="lcard" aria-live="polite"></div></div>
+<div class="rijen ag-blok">
+${agRij(`Vóór de deadline: categorie 1–3`,`${TIERS.length} categorieën`,tiers)}
+${agRij(`Juridische randvoorwaarden`,`${GR.length} regels`,agNoot(`Juridische randvoorwaarden voor het schrijven van eisen.`)+grs)}
+${agRij(`Grossmann-regel`,`HvJ EU C-230/02`,agP(`Inschrijvers die vóór de deadline niet klagen over onduidelijke of onevenredige eisen, verliezen dat recht later meestal (bijv. ECLI:NL:RBOBR:2025:5624). De regel beschermt de inkoper niet tegen fundamentele gebreken of voorwaarden die pas na de gunning begrijpelijk werden.`))}
+${agRij(`In één keer goed`,`${RFT.length} gevolgen`,agNoot(`Wat dit betekent voor ons systeem: "in één keer goed".`)+agUl(RFT.map(r=>r[1])))}
+</div></div>`;
+ const lbar=$('#lbar');
+ lbar.addEventListener('click',e=>{const b=e.target.closest('.ag-lkb');if(b){selL=+b.dataset.i;renderLock()}});
+ lbar.addEventListener('keydown',e=>{
+  const b=e.target.closest('.ag-lkb');if(!b)return;
+  const n=LK.length,i=+b.dataset.i;let t=-1;
+  if(e.key==='ArrowDown'||e.key==='ArrowRight')t=Math.min(n-1,i+1);else if(e.key==='ArrowUp'||e.key==='ArrowLeft')t=Math.max(0,i-1);else if(e.key==='Home')t=0;else if(e.key==='End')t=n-1;
+  if(t<0)return;e.preventDefault();selL=t;renderLock();$$('#v-rules .ag-lkb')[t].focus();
+ });
  renderLock();
 }
 
 /* ---------- view 5: reference ---------- */
 function viewRef(){
- const sec=(t,meta,body)=>`<details data-t="${E(t.toLowerCase())}"><summary><span>${E(t)}</span>${meta?`<span class="chip">${E(meta)}</span>`:''}</summary><div class="ab">${body}</div></details>`;
- const h4=t=>`<h4>${E(t)}</h4>`;
- const challenge=h4(`De vraag`)+P(`Hoe geven we een inkoper de eisen die bij zijn of haar aanbesteding passen? Ze moeten passen bij het vereiste soevereiniteitsniveau (SEAL) en bij wat er echt wordt ingekocht, met een uitleg voor elke eis die wordt weggelaten.`)
-  +P(`De challenge beschrijft drie stappen. Stap 1 ligt buiten ons systeem, stap 2 doen vaste regels (Octavian), en stap 3, meetbare eisen, is ons systeem.`)
-  +tbl([`Stap`,`Wat er gebeurt`,`Bestaande tools`,`Onze taak`],CH_STEPS)
-  +h4(`Harde grenzen van de challengepagina`)+LST([`Een LLM die het SEAL-niveau, de classificatie of de selectie bepaalt, valt buiten de scope. Een LLM mag helpen eisen in bronnen te vinden en te ordenen, zolang elke eis zijn bron behoudt en elk besluit toetsbaar blijft.`,`De DACC-eisenbibliotheek wordt niet met teams gedeeld. De jury gebruikt haar als checklist, dus onze uitvoer wordt ermee vergeleken. Dekking van wat een goede inkoper zou vragen telt.`,`Challenge owners: VNG Realisatie en DACC / AMS Institute. De lead datagovernance van de Gemeente Amsterdam is aanwezig als inhoudelijk deskundige voor de classificatietoets.`])
-  +h4(`De twee kernproblemen die we aanpakken`)+OL([`Selectie. Kies uit alles wat gevraagd zou kunnen worden de eisen die passen bij dit SEAL-niveau en deze inkoop, en leg elke weggelaten eis uit. Dat doen Octavians vaste regels op zijn bibliotheek van 119 clausules (demo: 46 gekozen, 73 afvallers met reden).`,`Verifieerbaarheid (inzicht van het team, 9 dec, bevestigd door de opdrachtgever). De SEAL-niveaus zijn algemene, generieke omschrijvingen. Nu kan een inkoper hooguit achteraf globaal controleren of een aanbod bij een niveau past. Om in een aanbesteding te werken, moet elke eis vooraf meetbaar zijn, met een vast bewijs, vóór publicatie in de stukken opgenomen. Dit is wat ons systeem doet; zie SEAL & meetbaar.`])
-  +h4(`De persona op de challengepagina`)+P(`Een ICT-inkoopadviseur bij een middelgrote gemeente die een nieuw zaaksysteem aanbesteedt. De raad wil dat digitale autonomie meetelt, maar het beleid geeft haar geen eisen die ze in het bestek kan zetten, dus kopieert ze delen van eerdere aanbestedingen en hoopt ze dat het klopt. Haar collega beheert 200+ applicaties en heeft geen gedeelde methode om te bepalen welke echt kritiek zijn.`)
-  +`<blockquote class="quote it" style="margin:0">"Ik wil niet weten wat autonomie is. Ik wil weten wat ik mag eisen."</blockquote>`
-  +h4(`Wat het team tot nu toe heeft besloten (uit onze vragenronde, 9 dec)`)+LST([`Achterhaald (9 dec avond): "één SEAL-niveau per hele oplossing". Nu bepalen vaste regels een niveau per soevereiniteitsdoel, zoals het EU-raamwerk bedoelt: Octavians formule v3 (PR 16, later op main). Op main is het niveau een aanname per casus, met herkomst.`,`De uitvoer moet een volledig Programma van Eisen plus bewijs zijn: elke eis met hoe hij wordt geverifieerd (conformiteitsverklaring, certificaat, document, audit, en wanneer).`,`Betrouwbaarheid komt eerst. De inkoper moet erop kunnen vertrouwen dat elke eis juist, onderbouwd met een bron en juridisch solide is.`])
-  +h4(`Repo-regel van de challenge owners`)+P(`Materiaal dat alleen via Alkemio wordt gedeeld, gaat niet in deze repository, niet in prompts en niet in de pitchdeck. Dat geldt voor de DACC-eisenbibliotheek (de checklist van de jury), de conceptdocumenten van SVB ATLAS, de demotool en eventuele casussen die daar worden uitgedeeld. Deze brief gebruikt alleen openbare bronnen en de openbaar leesbare challengepagina.`)
-  +h4(`Getallen in de brief`)+`<div class="nums">${NUMS.map(n=>`<div class="it"><span class="big">${E(n[0])}</span><span class="c">${E(n[1])}</span></div>`).join('')}</div>`;
- const timeline=`<div class="tl">${TLN.map(t=>`<div class="it${t[3]?' now':''}"><div class="dt">${E(t[0])}</div><div><p>${E(t[1])}</p><p><b>Waarom het voor ons ertoe doet:</b> ${E(t[2])}</p></div></div>`).join('')}</div>`;
- const parties=`<div class="tree">${PARTIES.map(p=>`<div class="it${p[1]===0?' h':''}" style="--d:${Math.max(0,p[1]-1)}">${p[1]===0?E(p[0]):`<b>${E(p[0])}</b>${p[2]?` ${E(p[2])}`:''}${p[3]?`<span class="meta">Geeft: ${E(p[3])}</span>`:''}${p[4]?`<span class="meta">Krijgt: ${E(p[4])}</span>`:''}`}</div>`).join('')}</div>`;
- const dn=d=>`<div class="it" style="--d:1"><b>${E(d[0])}</b> ${E(d[1])}<span class="meta">Bestand Hilversum: ${E(d[2])}</span></div>`;
- const docs=`<p class="muted">Uitgewerkt voorbeeld: de aanbesteding ESB van Hilversum in aanbestedingen/aanbesteding-hilversum-esb/.</p><div class="tree">${h4(`Van inkoper naar markt`)}${DB.map(dn).join('')}${h4(`Van markt naar inkoper (de inschrijving)`)}${MB.map(dn).join('')}${h4(`Na gunning`)}<div class="it" style="--d:1">Gunningsbeslissing → (standstill) → ondertekende overeenkomst (incl. verificatierapport) → aankondiging van de gegunde opdracht op TenderNed.</div></div>`;
- const crit=tbl([`Type`,`Gaat over`,`Effect`,`Artikel`,`Voorbeeld`],CR)
-  +h4(`Hoe Hilversum inschrijvingen beoordeelde (leidraad §2.9.3)`)+OL(AS)
-  +h4(`De belangrijkste ontwerpkeuze: knock-out of gescoord`)+P(`Dezelfde soevereiniteitszorg kan worden geschreven als knock-out eis of als gescoord gunningscriterium.`)
-  +`<div class="two"><div class="it"><b>Knock-out eis</b>Streng, beperkt de mededinging, moet proportioneel zijn. Elk voorbehoud = uitgesloten.</div><div class="it"><b>Gescoord gunningscriterium</b>Zachter, beloont betere aanbiedingen. Wegingen moeten worden gepubliceerd. Een minimumscore binnen de kwaliteitsbeoordeling is ook rechtmatig (HvJ EU Montte, C-546/16).</div></div>`
-  +P(`De eigen SEAL-aanbesteding van de Commissie doet beide: een minimaal SEAL-niveau per doel als knock-out, plus een gewogen Sovereignty Score als gunningscriterium.`);
- const less=`<div class="pair muted"><span>Wat er gebeurde</span><span>Les</span></div>`+LS.map(l=>`<div class="it pair"><div>${E(l[0])}</div><div><b>→ ${E(l[1])}</b></div></div>`).join('');
- const reqs=tbl([`Bron`,`Beheerder / status`,`Formaat`,`Waarom nuttig`],RS)
-  +h4(`Een voorbeeldrij uit de tabel met cloudeisen van de VNG`)+P(`De tabel met cloudeisen van de VNG heeft precies de kolommen die een uitvoer "PvE + bewijs" nodig heeft:`)
-  +tbl(VNGH,[[`G11`,`Eis`,`Algemeen`,`R3 niet-EU-jurisdictie`,`EU/EER-jurisdictie of gelijkwaardig beschermingsniveau`,`Data en dienstverlening vallen onder Europese wetgeving of gelijkwaardige bescherming`,`Contractueel`,`Contract`,`Juridische structuur`]]);
- const fid=`<blockquote class="quote it" style="margin:0">Een inkoper weet wat er wordt ingekocht (scope); vaste regels bepalen hoe soeverein het moet zijn (SEAL-niveau per doel). Die inkoper heeft een volledige, proportionele, juridisch solide en verifieerbare set eisen nodig om in de aanbesteding te plakken, en moet elke opname en elke uitsluiting kunnen uitleggen. "Verifieerbaar" betekent dat elke eis vóór publicatie meetbaar is, met een vast bewijs en moment.</blockquote>`
-  +h4(`Wat "betrouwbaarheid" hier betekent`)+`<ol class="ol2">${FID.map(f=>`<li class="it"><b>${E(f[0])}</b> ${E(f[1])}</li>`).join('')}</ol>`
-  +h4(`Het ontwerp (stand 9 dec avond, systeem/ONTWERP-MEETBAAR.md)`)+`<div class="two">${FLOW.map(f=>`<div class="it"><b>${E(f[0])}</b>${E(f[1])}</div>`).join('')}</div>`
-  +h4(`Democasussen (de challenge vraagt er meerdere)`)+LST([`Hoofdcasus: een zaaksysteem als SaaS voor één gemeente (de casus van de persona), aanname SEAL-3, tendersoort ict-zaak: 46 gekozen clausules, 36 open plekken. De waarden zijn zelf gekozen en zo gelabeld.`,`Contrast: BAG Purmerend, SEAL-2, SaaS voor vier gemeenten, vooral openbare registergegevens (Octavians casus, een echte TenderNed-aanbesteding). De verschillen staan in Proef: casussen.`,`Prototype bronnen-eerst: Hilversum ESB, twee opgenomen runs (SEAL-4 uit de aanbesteding en een SEAL-2-testvariant).`])
-  +h4(`Kwaliteitscontrole`)+P(`Leg onze uitvoer naast de eisen in de voorbeeldaanbestedingen en de openbare VNG-catalogus. De jury vergelijkt met de DACC-bibliotheek, dus meet de dekking.`);
- const gl=`<div class="gl">${GL.map(g=>`<div class="it"><b>${E(g[0])}</b><span>${E(g[1])}</span></div>`).join('')}</div>`;
- const src=SRC.map(g=>`${h4(g[0])}<ul class="srcl">${g[1].map(l=>`<li class="it"><a href="${E(l[1])}">${E(l[0])}</a></li>`).join('')}</ul>`).join('');
- const S=[[`De challenge`,`Brief §0`,challenge],[`Waarom nu`,`${TLN.length} gedateerde punten`,timeline],[`Partijen`,`Brief §2`,parties],[`Documenten`,`Brief §4`,docs],[`Soorten criteria`,`Brief §5`,crit],[`Lessen uit de voorbeeldaanbestedingen`,`${LS.length} lessen`,less],[`Openbare bronnen van eisen`,`${RS.length} bronnen`,reqs],[`Betrouwbaarheid & gevolgen voor het ontwerp`,`Brief §11–12`,fid],[`Zo doet de VNG het: de eisentrechter`,`VNG-catalogus, 59 eisen`,`<div id="v-funnel"></div>`],[`Open vragen voor de challenge owners`,`${QS.length} vragen`,OL(QS)],[`Woordenlijst`,`${GL.length} termen`,gl],[`Bronnen`,`alle links`,src]];
- $('#v-reference').innerHTML=`<div class="vh"><h2>Naslag</h2><p>Al het overige uit de challenge-brief. De onderdelen zijn ingeklapt; zoeken klapt de onderdelen uit die overeenkomen.</p></div>
-<div class="srch"><input type="search" id="q" placeholder="Zoek in de naslag" aria-label="Zoek in de naslag" autocomplete="off"><span class="muted" id="qc" aria-live="polite"></span></div>
-<div class="acc" id="acc">${S.map(s=>sec(s[0],s[1],s[2])).join('')}</div>`;
+ const sec=(t,meta,body)=>`<details class="rij" data-t="${E((t+' '+meta).toLowerCase())}"><summary><span class="rij-t">${E(t)}</span>${meta?`<span class="rij-m">${E(meta)}</span>`:''}</summary><div class="rij-b ag-b">${body}</div></details>`;
+ const vlak=(lbl,b)=>`<div class="ag-vlak" tabindex="0" role="region" aria-label="${E(lbl)}">${b}</div>`;
+ const challenge=agSub(`De vraag`,`3 stappen`,agP(`Hoe geven we een inkoper de eisen die bij zijn of haar aanbesteding passen? Ze moeten passen bij het vereiste soevereiniteitsniveau (SEAL) en bij wat er echt wordt ingekocht, met een uitleg voor elke eis die wordt weggelaten.`,1)
+   +agP(`De challenge beschrijft drie stappen. Stap 1 ligt buiten ons systeem, stap 2 doen vaste regels (Octavian), en stap 3, meetbare eisen, is ons systeem.`,1)
+   +agTab([`Stap`,`Wat er gebeurt`,`Bestaande tools`,`Onze taak`],CH_STEPS,{it:1,min:760}))
+  +agSub(`Harde grenzen van de challengepagina`,`3`,agUl([`Een LLM die het SEAL-niveau, de classificatie of de selectie bepaalt, valt buiten de scope. Een LLM mag helpen eisen in bronnen te vinden en te ordenen, zolang elke eis zijn bron behoudt en elk besluit toetsbaar blijft.`,`De DACC-eisenbibliotheek wordt niet met teams gedeeld. De jury gebruikt haar als checklist, dus onze uitvoer wordt ermee vergeleken. Dekking van wat een goede inkoper zou vragen telt.`,`Challenge owners: VNG Realisatie en DACC / AMS Institute. De lead datagovernance van de Gemeente Amsterdam is aanwezig als inhoudelijk deskundige voor de classificatietoets.`],1))
+  +agSub(`De twee kernproblemen die we aanpakken`,`2`,agOl([`Selectie. Kies uit alles wat gevraagd zou kunnen worden de eisen die passen bij dit SEAL-niveau en deze inkoop, en leg elke weggelaten eis uit. Dat doen Octavians vaste regels op zijn bibliotheek van 119 clausules (demo: 46 gekozen, 73 afvallers met reden).`,`Verifieerbaarheid (inzicht van het team, 9 dec, bevestigd door de opdrachtgever). De SEAL-niveaus zijn algemene, generieke omschrijvingen. Nu kan een inkoper hooguit achteraf globaal controleren of een aanbod bij een niveau past. Om in een aanbesteding te werken, moet elke eis vooraf meetbaar zijn, met een vast bewijs, vóór publicatie in de stukken opgenomen. Dit is wat ons systeem doet; zie SEAL.`],1))
+  +agSub(`De persona op de challengepagina`,``,agP(`Een ICT-inkoopadviseur bij een middelgrote gemeente die een nieuw zaaksysteem aanbesteedt. De raad wil dat digitale autonomie meetelt, maar het beleid geeft haar geen eisen die ze in het bestek kan zetten, dus kopieert ze delen van eerdere aanbestedingen en hoopt ze dat het klopt. Haar collega beheert 200+ applicaties en heeft geen gedeelde methode om te bepalen welke echt kritiek zijn.`,1)
+   +`<blockquote class="ag-cit it">"Ik wil niet weten wat autonomie is. Ik wil weten wat ik mag eisen."</blockquote>`)
+  +agSub(`Wat het team tot nu toe heeft besloten`,`vragenronde 9 dec`,agNoot(`Uit onze vragenronde, 9 dec.`)+agUl([`Achterhaald (9 dec avond): "één SEAL-niveau per hele oplossing". Nu bepalen vaste regels een niveau per soevereiniteitsdoel, zoals het EU-raamwerk bedoelt: Octavians formule v3 (PR 16, later op main). Op main is het niveau een aanname per casus, met herkomst.`,`De uitvoer moet een volledig Programma van Eisen plus bewijs zijn: elke eis met hoe hij wordt geverifieerd (conformiteitsverklaring, certificaat, document, audit, en wanneer).`,`Betrouwbaarheid komt eerst. De inkoper moet erop kunnen vertrouwen dat elke eis juist, onderbouwd met een bron en juridisch solide is.`],1))
+  +agSub(`Repo-regel van de challenge owners`,``,agP(`Materiaal dat alleen via Alkemio wordt gedeeld, gaat niet in deze repository, niet in prompts en niet in de pitchdeck. Dat geldt voor de DACC-eisenbibliotheek (de checklist van de jury), de conceptdocumenten van SVB ATLAS, de demotool en eventuele casussen die daar worden uitgedeeld. Deze brief gebruikt alleen openbare bronnen en de openbaar leesbare challengepagina.`,1))
+  +agSub(`Getallen in de brief`,`${NUMS.length}`,`<ul class="ag-nums">${NUMS.map(n=>`<li class="it"><b>${E(n[0])}</b><span>${E(n[1])}</span></li>`).join('')}</ul>`);
+ const timeline=vlak(`Tijdlijn`,`<ul class="ag-lijst ag-tl">${TLN.map(t=>`<li class="it${t[3]?' nu':''}"><span class="ag-dt">${E(t[0])}</span><div>${E(t[1])}<span class="ag-m"><span class="ag-k">Waarom het voor ons ertoe doet:</span> ${E(t[2])}</span></div></li>`).join('')}</ul>`);
+ /* partijen: drie groepen, elk een tweede laag */
+ const groepen=[];PARTIES.forEach(p=>{if(p[1]===0)groepen.push([p[0],[]]);else groepen[groepen.length-1][1].push(p)});
+ const parties=groepen.map(([g,a])=>agSub(g,`${a.length}`,`<ul class="ag-lijst">${a.map(p=>`<li class="it${p[1]>1?' ag-in2':''}"><span class="ag-k">${E(p[0])}</span>${p[2]?` ${E(p[2])}`:''}${p[3]?`<span class="ag-m">Geeft: ${E(p[3])}</span>`:''}${p[4]?`<span class="ag-m">Krijgt: ${E(p[4])}</span>`:''}</li>`).join('')}</ul>`)).join('');
+ const dn=d=>`<li class="it"><span class="ag-k">${E(d[0])}</span> ${E(d[1])}<span class="ag-m">Bestand Hilversum: ${E(d[2])}</span></li>`;
+ const docs=agNoot(`Uitgewerkt voorbeeld: de aanbesteding ESB van Hilversum in aanbestedingen/aanbesteding-hilversum-esb/.`)
+  +`<div>${agSub(`Van inkoper naar markt`,`${DB.length}`,`<ul class="ag-lijst">${DB.map(dn).join('')}</ul>`)
+  +agSub(`Van markt naar inkoper (de inschrijving)`,`${MB.length}`,`<ul class="ag-lijst">${MB.map(dn).join('')}</ul>`)
+  +agSub(`Na gunning`,`1`,`<p class="it">Gunningsbeslissing → (standstill) → ondertekende overeenkomst (incl. verificatierapport) → aankondiging van de gegunde opdracht op TenderNed.</p>`)}</div>`;
+ const crit=agTab([`Type`,`Gaat over`,`Effect`,`Artikel`,`Voorbeeld`],CR,{it:1,min:820})
+  +`<div>${agSub(`Hoe Hilversum inschrijvingen beoordeelde`,`leidraad §2.9.3`,agOl(AS,1))
+  +agSub(`De belangrijkste ontwerpkeuze: knock-out of gescoord`,`2 vormen`,agP(`Dezelfde soevereiniteitszorg kan worden geschreven als knock-out eis of als gescoord gunningscriterium.`,1)
+   +`<ul class="ag-lijst"><li class="it"><span class="ag-k">Knock-out eis</span><span class="ag-m">Streng, beperkt de mededinging, moet proportioneel zijn. Elk voorbehoud = uitgesloten.</span></li><li class="it"><span class="ag-k">Gescoord gunningscriterium</span><span class="ag-m">Zachter, beloont betere aanbiedingen. Wegingen moeten worden gepubliceerd. Een minimumscore binnen de kwaliteitsbeoordeling is ook rechtmatig (HvJ EU Montte, C-546/16).</span></li></ul>`
+   +agP(`De eigen SEAL-aanbesteding van de Commissie doet beide: een minimaal SEAL-niveau per doel als knock-out, plus een gewogen Sovereignty Score als gunningscriterium.`,1))}</div>`;
+ const less=agNoot(`Per voorbeeld: wat er gebeurde, en daaronder de les.`)
+  +vlak(`Lessen`,`<ul class="ag-lijst">${LS.map(l=>`<li class="it">${E(l[0])}<span class="ag-m"><span class="ag-k">Les:</span> ${E(l[1])}</span></li>`).join('')}</ul>`);
+ const reqs=vlak(`Bronnen van eisen`,agTab([`Bron`,`Beheerder / status`,`Formaat`,`Waarom nuttig`],RS,{it:1,min:820}))
+  +`<div>${agSub(`Een voorbeeldrij uit de tabel met cloudeisen van de VNG`,`G11`,agP(`De tabel met cloudeisen van de VNG heeft precies de kolommen die een uitvoer "PvE + bewijs" nodig heeft:`,1)
+   +agTab(VNGH,[[`G11`,`Eis`,`Algemeen`,`R3 niet-EU-jurisdictie`,`EU/EER-jurisdictie of gelijkwaardig beschermingsniveau`,`Data en dienstverlening vallen onder Europese wetgeving of gelijkwaardige bescherming`,`Contractueel`,`Contract`,`Juridische structuur`]],{it:1,min:1100}))}</div>`;
+ const fid=`<blockquote class="ag-cit it">Een inkoper weet wat er wordt ingekocht (scope); vaste regels bepalen hoe soeverein het moet zijn (SEAL-niveau per doel). Die inkoper heeft een volledige, proportionele, juridisch solide en verifieerbare set eisen nodig om in de aanbesteding te plakken, en moet elke opname en elke uitsluiting kunnen uitleggen. "Verifieerbaar" betekent dat elke eis vóór publicatie meetbaar is, met een vast bewijs en moment.</blockquote>`
+  +`<div>${agSub(`Wat "betrouwbaarheid" hier betekent`,`${FID.length}`,`<ol class="ag-lijst ag-ol">${FID.map(f=>`<li class="it"><span class="ag-k">${E(f[0])}</span> ${E(f[1])}</li>`).join('')}</ol>`)
+  +agSub(`Het ontwerp`,`stand 9 dec avond`,agNoot(`Stand 9 dec avond, systeem/ONTWERP-MEETBAAR.md.`)+`<ol class="ag-lijst ag-ol">${FLOW.map(f=>`<li class="it"><span class="ag-k">${E(f[0])}</span><span class="ag-m">${E(f[1])}</span></li>`).join('')}</ol>`)
+  +agSub(`Democasussen`,`3`,agNoot(`De challenge vraagt er meerdere.`)+agUl([`Hoofdcasus: een zaaksysteem als SaaS voor één gemeente (de casus van de persona), aanname SEAL-3, tendersoort ict-zaak: 46 gekozen clausules, 36 open plekken. De waarden zijn zelf gekozen en zo gelabeld.`,`Contrast: BAG Purmerend, SEAL-2, SaaS voor vier gemeenten, vooral openbare registergegevens (Octavians casus, een echte TenderNed-aanbesteding). De verschillen staan onder Vergelijk in de zijbalk.`,`Prototype bronnen-eerst: Hilversum ESB, twee opgenomen runs (SEAL-4 uit de aanbesteding en een SEAL-2-testvariant).`],1))
+  +agSub(`Kwaliteitscontrole`,``,agP(`Leg onze uitvoer naast de eisen in de voorbeeldaanbestedingen en de openbare VNG-catalogus. De jury vergelijkt met de DACC-bibliotheek, dus meet de dekking.`,1))}</div>`;
+ const gl=vlak(`Woordenlijst`,`<ul class="ag-lijst ag-gl">${GL.map(g=>`<li class="it"><span class="ag-k">${E(g[0])}</span><span class="ag-noot">${E(g[1])}</span></li>`).join('')}</ul>`);
+ const src=`<div>${SRC.map(g=>agSub(g[0],`${g[1].length}`,`<ul class="ag-lijst">${g[1].map(l=>`<li class="it"><a href="${E(l[1])}">${E(l[0])}</a></li>`).join('')}</ul>`)).join('')}</div>`;
+ const S=[[`De challenge`,`Brief §0`,`<div>${challenge}</div>`],[`Waarom nu`,`${TLN.length} gedateerde punten`,timeline],[`Partijen`,`Brief §2`,`<div>${parties}</div>`],[`Documenten`,`Brief §4`,docs],[`Soorten criteria`,`Brief §5`,crit],[`Lessen uit voorbeelden`,`${LS.length} lessen`,less],[`Bronnen van eisen`,`${RS.length} bronnen`,reqs],[`Betrouwbaarheid en ontwerp`,`Brief §11–12`,fid],[`Eisentrechter van de VNG`,`59 eisen`,`<div id="v-funnel"></div>`],[`Open vragen`,`${QS.length} vragen`,agOl(QS,1)],[`Woordenlijst`,`${GL.length} termen`,gl],[`Bronnen`,`alle links`,src]];
+ $('#v-reference').innerHTML=`${agKop(`Naslag`,`Alles uit de challenge-brief: zoek, of klap een onderdeel open.`)}
+<div class="kolom">${agUitleg(`Wat staat hier?`,`<p>Al het overige uit de challenge-brief. De onderdelen zijn ingeklapt; zoeken klapt de onderdelen uit die overeenkomen.</p>`,'ag-v-uitleg')}
+<div class="ag-zoek">${svg(`<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>`)}<input type="search" class="veld pil" id="q" placeholder="Zoek in de naslag" aria-label="Zoek in de naslag" autocomplete="off"></div>
+<p class="stil ag-qc" id="qc" aria-live="polite"></p>
+<div class="rijen" id="acc">${S.map(s=>sec(s[0],s[1],s[2])).join('')}</div></div>`;
+ /* zoeken: treffers (.it) blijven staan, de rest verdwijnt; onderdelen en tweede lagen met een treffer klappen open */
  $('#q').addEventListener('input',()=>{
   const q=$('#q').value.trim().toLowerCase();let n=0;
-  $$('#acc>details').forEach(d=>{
+  $$('#acc>details.rij').forEach(d=>{
    const th=!q||d.dataset.t.includes(q);let vis=0;
    $$('.it',d).forEach(el=>{const hit=!q||th||el.textContent.toLowerCase().includes(q);el.hidden=!hit;if(hit)vis++});
+   $$('details.ag-sub',d).forEach(s=>{
+    const sth=!!q&&s.dataset.t.includes(q);
+    if(sth)$$('.it',s).forEach(el=>{el.hidden=false});
+    const sv=!q||th||sth||$$('.it',s).some(el=>!el.hidden);
+    s.hidden=!sv;s.open=!!q&&!th&&sv;if(sth)vis++;
+   });
    const show=!q||th||vis>0;d.hidden=!show;d.open=!!q&&show;if(show&&q)n++;
   });
   $('#qc').textContent=q?`${n} ${n===1?'onderdeel komt':'onderdelen komen'} overeen`:'';
@@ -1261,12 +1446,12 @@ function viewRef(){
 /* ---------- weergave: ons systeem (één swimlane-diagram) ---------- */
 /* Elk vak is een stap. ⊕ klapt de onderdelen uit op hun plek; een klik op een vak klapt de uitleg uit in het diagram.
    g:`l` = later (na de hackathon) en wordt getekend. Een vak zonder "later" zit in de demo van do 10 dec.
-   st = stand op 9 dec: g gebouwd, p gebouwd en te zien in Proef: casussen (pl = subtabblad), a in aanbouw, l later. Onderdeel: [[regels], `l`|`d`, uitleg, wie]. */
+   st = stand op 9 dec: g gebouwd, p gebouwd en te zien bij de casus (pl = subtabblad), a in aanbouw, l later. Onderdeel: [[regels], `l`|`d`, uitleg, wie]. */
 const WHO={s:[`Script (onze code)`,``],r:[`Vaste regel`,`ok`],c:[`GreenPT-chatmodel`,`acc`],m:[`Metis (signaal)`,`mt`],o:[`Teamgenoot (Octavian)`,`warn`],h:[`Team / jurist`,`bd`],t:[`Team`,`bd`],i:[`Inkoper`,``],a:[`Ambtenaar`,`bd`]};
 const DOTC={s:`s`,r:`s`,o:`s`,c:`c`,m:`m`,h:`p`,t:`p`,i:`p`,a:`p`};
 const whoDots=w=>[...new Set([...w].map(x=>DOTC[x]))];
 const whoChips=w=>[...new Set([...w])].map(x=>chip(WHO[x][0],WHO[x][1])).join('');
-const STAT={g:[`gebouwd`,`ok`],p:[`gebouwd, te zien in Proef: casussen`,`ok`],a:[`in aanbouw voor de demo van do 10 dec`,`warn`],l:[`later: na de hackathon`,``]};
+const STAT={g:[`gebouwd`,`ok`],p:[`gebouwd, te zien bij de casus`,`ok`],a:[`in aanbouw voor de demo van do 10 dec`,`warn`],l:[`later: na de hackathon`,``]};
 /* aantallen van de casus zaaksysteem (de hoofdcasus): komen uit haar opname (proef/proef.js zet ze via zetSwimlane); tot dan staat er … */
 const OP={};const n=k=>OP[k]??`…`;
 const AFV_UITLEG={'R-TENDER':`hoort niet bij deze tendersoort`,'R-NIVEAU':`bijvoorbeeld vervangen door een strengere variant op dit niveau`};
@@ -1330,10 +1515,10 @@ const VAK={
      [[`Eigen documenten`,`(optioneel)`],`d`,`Als de inkoper ze heeft, bijvoorbeeld een BIA of het informatiebeveiligingsbeleid, als tekst. Ze gelden per sessie, met het label "document van de inkoper".`,`i`]],
   what:`Wat de inkoper aanlevert. Het SEAL-niveau hoort daar niet bij: dat bepalen vaste regels (volgende vak).`,
   io:`Invoer van de inkoper → de casus waarop alle volgende stappen draaien.`,
-  now:`Gebouwd voor vaste casussen (systeem/casussen/), elk afgespeeld uit een eigen opname; de keuze staat bovenaan Proef: casussen. De casus zaaksysteem heeft een voorbeelddocument van de inkoper (een door het team opgestelde BIA). Een invoerscherm voor eigen casussen komt later.`,lim:[]},
+  now:`Gebouwd voor vaste casussen (systeem/casussen/), elk afgespeeld uit een eigen opname; de keuze staat in de zijbalk onder Casussen. De casus zaaksysteem heeft een voorbeelddocument van de inkoper (een door het team opgestelde BIA). Een invoerscherm voor eigen casussen komt later.`,lim:[]},
  s1:{t:[`Niveau`],w:[`aanname met herkomst`],st:`p`,pl:`overzicht`,who:`r`,ons:1,
   get k(){return [[[`Aanname casus:`,`SEAL-${n('niveau')}`],`d`,`Demo: SEAL-${n('niveau')} voor alle acht SOV-doelen, met als herkomst "aanname casus" ("aanname van het team (voorbeeldcasus)"). Op main bepaalt nog geen formule het niveau.`,`r`],
-     [[`Afwijken met`,`reden`],`d`,`Afwijken mag per SOV-doel, alleen met een reden en nooit onder de ondergrens (wijzigProfiel); elke afwijking wordt gelogd. In Proef: casussen doet de ambtenaar dit in de browser. Octavians selectie wordt daarna niet opnieuw gedraaid, en dat staat erbij.`,`ia`],
+     [[`Afwijken met`,`reden`],`d`,`Afwijken mag per SOV-doel, alleen met een reden en nooit onder de ondergrens (wijzigProfiel); elke afwijking wordt gelogd. Bij een casus doet de ambtenaar dit in de browser. Octavians selectie wordt daarna niet opnieuw gedraaid, en dat staat erbij.`,`ia`],
      [[`Formule v3:`,`profiel per SOV-doel`],`l`,`Zodra PR 16 op main staat, vult Octavians formule v3 het profiel: per SOV-doel een niveau en een vorm (minimumeis of gunningscriterium).`,`o`]]},
   what:`Legt het SEAL-niveau vast, met waar het vandaan komt. Geen model en geen keuze van de inkoper.`,
   io:`Casus → profiel { SOV-1 … SOV-8: niveau, vorm, herkomst }.`,
@@ -1424,7 +1609,7 @@ function syTxt(k){
  const [a,b]=k.split('.');
  if(b!=null){const s=VAK[a],p=s.k[+b];return `<h5>${E(p[0].join(' '))}</h5><div class="ph">${p[1]===`l`?chip(`later`):''}${whoChips(p[3]||s.who)}</div><p>${E(p[2])}</p>`}
  const s=VAK[k],st=STAT[s.st];
- return `<h5>${E(s.t.join(' '))}</h5><div class="ph">${s.g===`l`?chip(`later`):''}${chip(st[0],st[1])}${s.hk?chip(`herkomst: ${s.hk}`,`warn`):''}</div><h6>Wat het doet</h6><p>${E(s.what)}</p>${s.io?`<h6>Invoer → uitvoer</h6><p>${E(s.io)}</p>`:''}<h6>Wie beslist</h6><div class="ph">${whoChips(s.who)}</div><h6>Stand op 9 dec</h6><p>${E(s.now)}</p>${s.st===`p`?`<p><a href="#proef/zaaksysteem-saas/${s.pl||`overzicht`}">Te zien in Proef: casussen →</a></p>`:''}${s.lim&&s.lim.length?`<h6>Beperkingen</h6>${rlis(s.lim)}`:''}`;
+ return `<h5>${E(s.t.join(' '))}</h5><div class="ph">${s.g===`l`?chip(`later`):''}${chip(st[0],st[1])}${s.hk?chip(`herkomst: ${s.hk}`,`warn`):''}</div><h6>Wat het doet</h6><p>${E(s.what)}</p>${s.io?`<h6>Invoer → uitvoer</h6><p>${E(s.io)}</p>`:''}<h6>Wie beslist</h6><div class="ph">${whoChips(s.who)}</div><h6>Stand op 9 dec</h6><p>${E(s.now)}</p>${s.st===`p`?`<p><a href="#proef/zaaksysteem-saas/${s.pl||`overzicht`}">Te zien bij de casus →</a></p>`:''}${s.lim&&s.lim.length?`<h6>Beperkingen</h6>${rlis(s.lim)}`:''}`;
 }
 const rlis=a=>`<ul>${a.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`;
 let syMZ;const syTH={};
@@ -1574,7 +1759,7 @@ function syNode(n,o,K){
  return `<g class="nw" data-k="${n.k}" data-t="${n.x},${n.y}" style="transform:translate(${n.x}px,${n.y}px)">${s}</g>`;
 }
 function syPanel(p){return `<g class="nw pnl" data-k="p:${p.k}" data-t="${p.x},${p.y}" style="transform:translate(${p.x}px,${p.y}px)"><foreignObject width="${p.w}" height="${p.h}"><div xmlns="http://www.w3.org/1999/xhtml" class="sy-tx" style="width:${p.w}px">${syTxt(p.k)}</div></foreignObject></g>`}
-const SYSCAP=`Eén swimlane-diagram met een baan per actor: de inkoper, openbare bronnen en scripts (onze code en de vaste regels van teamgenoot Octavian), het chatmodel van GreenPT, en de mens die beslist. Links staat wat eenmalig wordt klaargezet (bouwtijd), rechts wat er per aanbesteding gebeurt. Een vak zonder "later" zit in de demo van donderdag 10 dec; de uitleg van elk vak zegt of het gebouwd is en linkt naar de plek in Proef: casussen.`;
+const SYSCAP=`Eén swimlane-diagram met een baan per actor: de inkoper, openbare bronnen en scripts (onze code en de vaste regels van teamgenoot Octavian), het chatmodel van GreenPT, en de mens die beslist. Links staat wat eenmalig wordt klaargezet (bouwtijd), rechts wat er per aanbesteding gebeurt. Een vak zonder "later" zit in de demo van donderdag 10 dec; de uitleg van elk vak zegt of het gebouwd is en linkt naar de plek bij de casus.`;
 function sySVG(){
  const o=syLayL(),K=syKit(`l`);
  const defs=`<defs><marker id="ah-l" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="sy-ah" d="M0,0.5L8,4L0,7.5z"/></marker></defs>`;
@@ -1611,10 +1796,12 @@ const SYROLES=[
  [`Inkoper`,`Tendersoort, scope, FUNC en eventueel eigen documenten`,`Het SEAL-niveau kiezen: dat doen vaste regels`],
  [`Ambtenaar`,`Beoordeelt elke waarde: akkoord, andere waarde met reden, of afwijzen`,`De beoordeling overslaan`]
 ];
+/* samenvatting onder het diagram: drie uitklaprijen (zetSwimlane tekent ze opnieuw en houdt open rijen open) */
+const syRij=(t,m,b)=>`<details class="rij"><summary><span class="rij-t">${E(t)}</span>${m?`<span class="rij-m">${E(m)}</span>`:''}</summary><div class="rij-b">${b}</div></details>`;
 function sySum(){
- return `<h3>Wie doet wat</h3>${tbl([`Wie`,`Doet`,`Nooit`],SYROLES)}
-<div class="sh4">Hoe lees je het diagram</div>${rlis([`Een vak zonder "later" zit in de demo van donderdag 10 dec. De stroom per aanbesteding is gebouwd; de uitleg van elk vak linkt naar de plek in Proef: casussen. De aantallen in het diagram horen bij de casus zaaksysteem.`,`De demo speelt een opname af van een echte run op de casus "zaaksysteem als SaaS" (${n('gekozen')} gekozen clausules, ${n('plekken')} open plekken, ${n('grootheden')} grootheden, ${n('aanroepen')} aanroepen van ${n('model')}). Te zien in de weergave "Proef: casussen".`,`De aantallen van de casus zaaksysteem komen uit die opname (systeem/ui/proef/meetbaar-zaaksysteem-saas.json). De corpusaantallen zijn op 9 dec nageteld in systeem/bronnen/bronnen.json en systeem/data/corpus.json.`])}
-<div class="sh4">Noot: wat er niet in het diagram staat</div>${rlis([`Pijplijn A (catalogus-eerst: analyse.js met de 59 VNG-eisen en de site-sjablonen) is wat de site en de API-testpagina nu aanroepen. Die stroom wordt uitgefaseerd zodra de koppeling met de site over is, en staat daarom niet als vak in het diagram.`,`De redeneerboom en de eisentrechter van de vorige gids werkten op de VNG-catalogus (catalogus-eerst) en zijn weggehaald als weergave van ons systeem. De trechter staat nu in de Naslag als "zo doet de VNG het". De redeneerboom en de eisentrechter op de echte meetbaar-opnames staan in Proef: casussen.`])}`;
+ return syRij(`Wie doet wat`,`${SYROLES.length} rollen`,tbl([`Wie`,`Doet`,`Nooit`],SYROLES))+
+syRij(`Hoe lees je het diagram`,``,rlis([`Een vak zonder "later" zit in de demo van donderdag 10 dec. De stroom per aanbesteding is gebouwd; de uitleg van elk vak linkt naar de plek bij de casus. De aantallen in het diagram horen bij de casus zaaksysteem.`,`De demo speelt een opname af van een echte run op de casus "zaaksysteem als SaaS" (${n('gekozen')} gekozen clausules, ${n('plekken')} open plekken, ${n('grootheden')} grootheden, ${n('aanroepen')} aanroepen van ${n('model')}). Te zien bij de casus (zijbalk, Casussen).`,`De aantallen van de casus zaaksysteem komen uit die opname (systeem/ui/proef/meetbaar-zaaksysteem-saas.json). De corpusaantallen zijn op 9 dec nageteld in systeem/bronnen/bronnen.json en systeem/data/corpus.json.`]))+
+syRij(`Wat er niet in het diagram staat`,``,rlis([`Pijplijn A (catalogus-eerst: analyse.js met de 59 VNG-eisen en de site-sjablonen) is wat de site en de API-testpagina nu aanroepen. Die stroom wordt uitgefaseerd zodra de koppeling met de site over is, en staat daarom niet als vak in het diagram.`,`De redeneerboom en de eisentrechter van de vorige gids werkten op de VNG-catalogus (catalogus-eerst) en zijn weggehaald als weergave van ons systeem. De trechter staat nu in de Naslag als "zo doet de VNG het". De redeneerboom en de eisentrechter op de echte meetbaar-opnames staan bij de casussen (zijbalk).`]));
 }
 function syZetUitUrl(){
  const q=new URLSearchParams(location.search);
@@ -1624,10 +1811,12 @@ function syZetUitUrl(){
 }
 function viewSystem(){
  const root=$('#v-system');
- root.innerHTML=`<div class="vh"><h2>Ons systeem</h2><p>Per aanbesteding bepalen vaste regels het SEAL-niveau en kiest Octavians selectie de clausules. Ons systeem maakt elke gekozen clausule meetbaar: het vult elke open plek met een waarde uit een openbare bron, met letterlijk citaat, controle door code, zekerheid volgens regel, bewijs en moment. De ambtenaar beslist. ⊕ klapt een vak uit in zijn onderdelen; een klik op een vak klapt de uitleg uit in het diagram.</p></div>
-<div class="stack"><figure class="card sysf" id="sy-fig"><div class="gtog"><span class="sp"></span><button type="button" class="btn" id="sy-all" aria-pressed="false">Alles uitklappen</button><button type="button" class="btn" id="sy-txt" aria-pressed="false">Alle teksten tonen</button></div>
-<div class="lgd" aria-label="Legenda"><span><i class="s"></i>Script of vaste regel</span><span><i class="c"></i>GreenPT-chatmodel</span><span><i class="m"></i>Metis (signaal)</span><span><i class="p"></i>Mens (inkoper, team, ambtenaar)</span><span><i class="ou"></i>Blauw vak: ons systeem</span><span><i class="oc"></i>Vak met label: teamgenoot (Octavian)</span><span><i class="bx"></i>Dikke rand: mens levert of beslist</span><span><span class="lt">later</span>na de hackathon</span><span><i class="x"></i>onderdelen tonen · klik een vak voor uitleg</span></div>
-<div id="sy-svgs"></div><figcaption>${E(SYSCAP)}</figcaption></figure><div class="card" id="wp-sum">${sySum()}</div></div>`;
+ root.innerHTML=`<div class="kolom breed"><div class="kop"><h2>Ons systeem</h2><p>Per aanbesteding: vaste regels kiezen, ons systeem maakt meetbaar, de ambtenaar beslist.</p></div>
+<details class="uitleg"><summary>Hoe lees ik dit?</summary><div class="uitleg-b"><p>Per aanbesteding bepalen vaste regels het SEAL-niveau en kiest Octavians selectie de clausules. Ons systeem maakt elke gekozen clausule meetbaar: het vult elke open plek met een waarde uit een openbare bron, met letterlijk citaat, controle door code, zekerheid volgens regel, bewijs en moment. De ambtenaar beslist. ⊕ klapt een vak uit in zijn onderdelen; een klik op een vak klapt de uitleg uit in het diagram.</p><p style="margin-top:8px">${E(SYSCAP)}</p></div></details>
+<details class="uitleg"><summary>Legenda</summary><div class="uitleg-b"><div class="lgd" aria-label="Legenda"><span><i class="s"></i>Script of vaste regel</span><span><i class="c"></i>GreenPT-chatmodel</span><span><i class="m"></i>Metis (signaal)</span><span><i class="p"></i>Mens (inkoper, team, ambtenaar)</span><span><i class="ou"></i>Blauw vak: ons systeem</span><span><i class="oc"></i>Vak met label: teamgenoot (Octavian)</span><span><i class="bx"></i>Dikke rand: mens levert of beslist</span><span><span class="lt">later</span>na de hackathon</span><span><i class="x"></i>onderdelen tonen · klik een vak voor uitleg</span></div></div></details></div>
+<figure class="sysf" id="sy-fig"><div class="gtog"><span class="sp"></span><button type="button" class="btn sm" id="sy-all" aria-pressed="false">Alles uitklappen</button><button type="button" class="btn sm" id="sy-txt" aria-pressed="false">Alle teksten tonen</button></div>
+<div class="sy-scroll"><div id="sy-svgs"></div></div></figure>
+<div class="kolom links"><div class="rijen" id="wp-sum">${sySum()}</div></div>`;
  const act=t=>{
   const x=t.closest('.sy-x');if(x){l1Toggle(x.dataset.x);syRender(`.sy-x[data-x="${x.dataset.x}"]`);return true}
   const g=t.closest('.sy-nd');if(g){const k=g.dataset.k;SY.txt.has(k)?SY.txt.delete(k):SY.txt.add(k);syRender(`.sy-nd[data-k="${k}"]`);return true}
@@ -1644,40 +1833,153 @@ function viewSystem(){
 
 /* ---------- weergave: prototype bronnen-eerst (het voormalige Proeflab) ---------- */
 function viewPrototype(){
- $('#v-prototype').innerHTML=`<div class="vh"><h2>Prototype bronnen-eerst</h2><p>Het voormalige Proeflab: een afgespeelde opname van twee echte runs van de bronnen-eerst-bouwer (opbouw.js) op de casus Hilversum ESB. Dit is de aanvulling onderaan het diagram in "Ons systeem", niet de hoofdstroom.</p></div>
-<div class="note" style="max-width:90ch;margin-bottom:16px"><b>Prototype, hangt nog niet aan de API.</b> De opname is van 9 dec, van vóór de DICTU-bron (13 normbronnen), en gebruikte het model deepseek-v4.1-flash-1017. In deze opname is het SEAL-niveau invoer (overgenomen uit Hilversum Eis 3) en kiest het model nog de soort van elke eis. In het doelsysteem bepalen vaste regels het niveau en de soort.</div>
-<div class="card proto"><iframe src="prototype/index.html" title="Prototype bronnen-eerst (afgespeelde opname)" loading="lazy"></iframe></div>
-<p class="muted" style="margin-top:12px;font-size:13px"><a href="prototype/index.html" target="_blank" rel="noopener">Open het prototype in een eigen venster ↗</a></p>`;
+ $('#v-prototype').innerHTML=`<div class="kolom breed"><div class="kop kop-rij"><div><h2>Prototype bronnen-eerst</h2><p>Een afgespeelde opname van de bronnen-eerst-bouwer op de casus Hilversum ESB.</p></div><a class="btn sm" href="prototype/index.html" target="_blank" rel="noopener">Eigen venster ↗</a></div>
+<details class="uitleg" style="margin:-16px 0 24px"><summary>Hangt nog niet aan de API</summary><div class="uitleg-b"><p>Het voormalige Proeflab: een afgespeelde opname van twee echte runs van de bronnen-eerst-bouwer (opbouw.js) op de casus Hilversum ESB. Dit is de aanvulling onderaan het diagram in "Ons systeem", niet de hoofdstroom.</p><p style="margin-top:8px">Prototype, hangt nog niet aan de API. De opname is van 9 dec, van vóór de DICTU-bron (13 normbronnen), en gebruikte het model deepseek-v4.1-flash-1017. In deze opname is het SEAL-niveau invoer (overgenomen uit Hilversum Eis 3) en kiest het model nog de soort van elke eis. In het doelsysteem bepalen vaste regels het niveau en de soort.</p></div></details></div>
+<div class="proto"><iframe src="prototype/index.html" title="Prototype bronnen-eerst (afgespeelde opname)" loading="lazy"></iframe></div>`;
+ const f=$('#v-prototype iframe');if(f)f.addEventListener('load',iframeThema);
 }
 
 /* ---------- weergave: proef casussen (een module: proef/proef.js met de kern uit kern/) ---------- */
 function zetSwimlane(c){Object.assign(OP,c);for(const k in syTH)delete syTH[k];
  /* anker: het eerste vak met open uitleg, anders het bovenste zichtbare vak; zo verspringt het diagram niet */
  const nds=$$('#sy-svgs .sy-nd'),open=nds.find(g=>g.getAttribute('aria-expanded')===`true`),zicht=nds.find(g=>{const b=g.getBoundingClientRect();return b.top>=0&&b.top<innerHeight});
- const ank=open||zicht;const a=SY.anim;SY.anim=false;syRender(ank&&!$('#v-system').hidden?`.sy-nd[data-k="${ank.dataset.k}"]`:undefined);SY.anim=a;const w=$('#wp-sum');if(w)w.innerHTML=sySum()}
+ const ank=open||zicht;const a=SY.anim;SY.anim=false;syRender(ank&&!$('#v-system').hidden?`.sy-nd[data-k="${ank.dataset.k}"]`:undefined);SY.anim=a;
+ /* de samenvatting opnieuw tekenen; rijen die open stonden, blijven open */
+ const w=$('#wp-sum');if(w){const was=$$('details.rij',w).map(d=>d.open);w.innerHTML=sySum();$$('details.rij',w).forEach((d,i)=>{if(was[i])d.open=true})}}
 function viewProef(){
  const root=$('#v-proef');
- root.innerHTML=`<div class="vh"><h2>Proef: casussen</h2><p>De opnames worden geladen…</p></div>`;
- import('./proef/proef.js').then(m=>m.start({root,zetSwimlane})).catch(e=>{
-  root.innerHTML=`<div class="vh"><h2>Proef: casussen</h2></div><div class="card"><div class="ch">De Proef kon niet worden geladen</div><p class="cs">${E(e&&e.message||e)}</p><p class="cs">Open de pagina via een webserver, niet als bestand: lokaal met <code>cd systeem &amp;&amp; npm run ui</code>. Die serveert ook de kernmodules op kern/.</p></div>`;
+ root.innerHTML=`<div class="kolom"><div class="kop"><h2>Casus</h2><p>De opnames worden geladen…</p></div></div>`;
+ import('./proef/proef.js').then(m=>m.start({root,zetSwimlane})).then(()=>setTimeout(markeer,0),e=>{
+  root.innerHTML=`<div class="kolom"><div class="kop"><h2>Casus</h2><p>De Proef kon niet worden geladen.</p></div><div class="card"><p class="cs">${E(e&&e.message||e)}</p><p class="cs">Open de pagina via een webserver, niet als bestand: lokaal met <code>cd systeem &amp;&amp; npm run ui</code>. Die serveert ook de kernmodules op kern/.</p></div></div>`;
   const d=document.documentElement;d.dataset.fouten=(d.dataset.fouten||'')+' | proef: '+(e&&e.message||e);
  });
 }
 
+/* ---------- casussen: één keer laden, gedeeld door de zijbalk en het startscherm ---------- */
+/* Zonder webserver (file://) lukt de import niet; dan blijven de casusregels leeg en meldt de Proef zelf de fout. */
+let HOOFD=null;
+const casussenP=import('./proef/casussen.js').catch(()=>null);
+const IK_CASUS=`<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4"/></svg>`;
+const IK_VERGELIJK=`<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="6.5" height="14" rx="1.5"/><rect x="13.5" y="5" width="6.5" height="14" rx="1.5"/></svg>`;
+const IK_PIJL=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+const IK_ZON=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>`;
+const IK_MAAN=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>`;
+/* scope inkorten voor het startscherm: de eerste twee delen (niveau en soort); de hele scope staat in de tooltip */
+const kortScope=s=>String(s||'').split(' · ').slice(0,2).join(' · ');
+
+/* ---------- weergave: start (zo leeg mogelijk: één vraag, één kaart) ---------- */
+const ST_TABS=[[`overzicht`,`Overzicht`],[`kaarten`,`Beoordelen`],[`pve`,`PvE`]];
+let stTab=`overzicht`;
+function viewStart(){
+ const root=$('#v-start');
+ root.innerHTML=`<svg class="st-merk" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="9" width="14" height="14" rx="3.5"/><path d="M13 4.5h6M13 27.5h6M4.5 13v6M27.5 13v6"/></svg>
+<h2 class="st-vraag" id="st-vraag">Welke aanbesteding wilt u meetbaar maken?</h2>
+<div class="st-kaart" role="group" aria-labelledby="st-vraag">
+<div class="st-keuzen" id="st-keuzen"></div>
+<div class="st-onder"><div class="seg-c" role="group" aria-label="Waar opent de casus?">${ST_TABS.map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${k===stTab}">${l}</button>`).join('')}</div>
+<a class="btn prim rond" id="st-ga" href="#proef" aria-label="Open de hoofdcasus" title="Open de hoofdcasus">${IK_PIJL}</a></div>
+</div>
+<nav class="st-gids" aria-label="Uitleg"><a class="btn sm" href="#system">Hoe werkt het?</a><a class="btn sm" href="#seal">Wat is SEAL?</a><a class="btn sm" href="#flow">Het proces</a><a class="btn sm" href="#reference">Naslag</a></nav>`;
+ root.addEventListener('click',e=>{const b=e.target.closest('.seg-c button');if(!b)return;stTab=b.dataset.tab;$$('.seg-c button',root).forEach(x=>x.setAttribute('aria-pressed',x===b));stLinks()});
+}
+function stLinks(){
+ $$('#st-keuzen a').forEach(a=>{a.href=`#proef/${a.dataset.casus}/${stTab}`});
+ const ga=$('#st-ga');if(ga&&HOOFD)ga.href=`#proef/${HOOFD}/${stTab}`;
+}
+
+/* ---------- schil: zijbalk, lade, inklappen, thema ---------- */
+const html=document.documentElement,app=$('#app'),zij=$('#zij'),menuK=$('#menu-knop'),klapK=$('#zij-klap'),themaK=$('#thema-knop');
+const smal=window.matchMedia('(max-width:899px)');
+function vulCasussen(m){
+ if(!m)return;
+ HOOFD=m.HOOFDCASUS;
+ $('#nv-casussen').innerHTML=m.CASUSSEN.map(c=>`<a class="nv" href="#proef/${E(c.id)}" data-v="proef" data-casus="${E(c.id)}">${IK_CASUS}<span>${E(c.titel)}</span></a>`).join('')+
+  `<a class="nv" href="#proef/${E(HOOFD)}/verschil" data-v="proef" data-vergelijk="1">${IK_VERGELIJK}<span>Vergelijk</span></a>`;
+ $('#st-keuzen').innerHTML=m.CASUSSEN.map(c=>`<a href="#proef/${E(c.id)}/${stTab}" data-casus="${E(c.id)}" title="${E(c.scope)}"><span class="t"><b>${E(c.titel)}</b><small>${E(kortScope(c.scope))}</small></span>${IK_PIJL}</a>`).join('');
+ const hc=m.CASUSSEN.find(c=>c.id===HOOFD);
+ const ga=$('#st-ga');if(ga&&hc){ga.setAttribute('aria-label',`Open ${hc.titel}`);ga.title=`Open ${hc.titel}`}
+ stLinks();zetTitels();markeer();
+}
+/* de huidige regel in de zijbalk; bij de Proef de regel van de casus (tab verschil: Vergelijk) */
+function huidigeView(){
+ let v=location.hash.replace(/^#/,'').split('/')[0];
+ if(!v){const q=new URLSearchParams(location.search);if(q.has('open')||q.has('tekst'))v=`system`}
+ return VIEWS.includes(v)?v:`start`;
+}
+function markeer(){
+ const v=huidigeView(),d=location.hash.replace(/^#/,'').split('/');
+ const ids=$$('#tabs a[data-casus]').map(a=>a.dataset.casus);
+ const casus=ids.includes(d[1])?d[1]:HOOFD,tab=ids.includes(d[1])?d[2]:d[1],verschil=tab===`verschil`;
+ $$('#tabs a[data-v]').forEach(a=>{
+  let aan=a.dataset.v===v;
+  if(aan&&v===`proef`)aan=a.dataset.vergelijk?verschil:(!verschil&&a.dataset.casus===casus);
+  if(aan)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+ });
+}
+/* lade (smal scherm) */
+function openLade(){
+ html.classList.add('lade-open');$('#inhoud').inert=true;menuK.setAttribute('aria-expanded','true');
+ setTimeout(()=>{const a=$('#tabs a[aria-current]')||$('#tabs a');if(a)a.focus()},0);
+}
+function sluitLade(terug){
+ if(!html.classList.contains('lade-open'))return;
+ html.classList.remove('lade-open');$('#inhoud').inert=false;menuK.setAttribute('aria-expanded','false');
+ if(terug)menuK.focus();
+}
+/* rail (breed scherm): alleen iconen; de stand blijft bewaard */
+const KLAP=`inkooptafel-zijbalk`;
+function zetTitels(){const r=app.classList.contains('ingeklapt');$$('#zij .nv').forEach(a=>{if(r)a.title=a.textContent.trim();else a.removeAttribute('title')})}
+function zetKlap(aan,bewaar){
+ app.classList.toggle('ingeklapt',aan);
+ const t=aan?`Zijbalk uitklappen`:`Zijbalk inklappen`;klapK.setAttribute('aria-label',t);klapK.title=t;klapK.setAttribute('aria-expanded',String(!aan));
+ if(aan)$$('#zij .groep').forEach(g=>{g.open=true});
+ zetTitels();
+ if(bewaar)try{localStorage.setItem(KLAP,aan?`1`:`0`)}catch(e){/* zonder opslag geldt de stand tot de pagina sluit */}
+}
+/* thema: het icoon volgt de stand; de iframe van het prototype krijgt dezelfde keuze */
+function iframeThema(){
+ const f=$('#v-prototype iframe');if(!f)return;
+ try{const d=f.contentDocument&&f.contentDocument.documentElement;if(!d)return;if(html.dataset.theme)d.dataset.theme=html.dataset.theme;else delete d.dataset.theme}catch(e){/* andere herkomst: niets te doen */}
+}
+function themaIcoon(){
+ if(!window.thema){themaK.hidden=true;return}
+ const donker=window.thema.huidig()===`dark`,t=donker?`Licht thema kiezen`:`Donker thema kiezen`;
+ themaK.innerHTML=donker?IK_ZON:IK_MAAN;themaK.setAttribute('aria-label',t);themaK.title=t;
+ iframeThema();
+}
+function schil(){
+ menuK.addEventListener('click',openLade);
+ $('#zij-achter').addEventListener('click',()=>sluitLade(true));
+ document.addEventListener('keydown',e=>{if(e.key===`Escape`&&html.classList.contains('lade-open')){e.preventDefault();sluitLade(true)}});
+ zij.addEventListener('click',e=>{if(e.target.closest('a')&&smal.matches)sluitLade(true)});
+ klapK.addEventListener('click',()=>{if(smal.matches)sluitLade(true);else zetKlap(!app.classList.contains('ingeklapt'),true)});
+ smal.addEventListener('change',()=>{if(!smal.matches)sluitLade(false)});
+ let bewaard=null;try{bewaard=localStorage.getItem(KLAP)}catch(e){/* geen opslag */}
+ if(bewaard===`1`)zetKlap(true,false);
+ themaK.addEventListener('click',()=>{if(window.thema)window.thema.wissel()});
+ html.addEventListener('themawissel',themaIcoon);
+ themaIcoon();
+ /* de Proef schrijft de hash soms met history.replaceState (geen hashchange): na elke klik in de inhoud opnieuw markeren */
+ $('#main').addEventListener('click',()=>setTimeout(markeer,0));
+}
+
 /* ---------- router ---------- */
-const VIEWS=[`system`,`seal`,`prototype`,`proef`,`flow`,`rules`,`reference`];
+const VIEWS=[`start`,`system`,`seal`,`prototype`,`proef`,`flow`,`rules`,`reference`];
 let firstRoute=true,lastView=null;
 function route(){
- let v=location.hash.replace(/^#/,'').split('/')[0];if(!VIEWS.includes(v))v=`system`;
+ const v=huidigeView();
  VIEWS.forEach(k=>{$('#v-'+k).hidden=k!==v});
- $$('#tabs a').forEach(a=>{if(a.dataset.v===v){a.setAttribute('aria-current','page');const t=$('#tabs');t.scrollLeft=Math.max(0,a.offsetLeft-16)}else a.removeAttribute('aria-current')});
+ markeer();setTimeout(markeer,0);
  if(v===`flow`)drawDrop();
- if(!firstRoute&&v!==lastView)window.scrollTo(0,0);
+ /* elke navigatie begint bovenaan, ook van de ene casus naar de andere; de Proef wisselt haar eigen tabbladen zonder hashchange */
+ if(!firstRoute)window.scrollTo(0,0);
  firstRoute=false;lastView=v;
 }
 
 /* ---------- start ---------- */
+schil();viewStart();
 viewSystem();viewSeal();viewPrototype();viewProef();viewFlow();viewRules();viewRef();viewFunnel();
+casussenP.then(vulCasussen);
 window.addEventListener('hashchange',route);
 dropObserver.observe($('#v-flow'));
 route();
