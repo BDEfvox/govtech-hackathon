@@ -1,0 +1,603 @@
+{
+ "project": "voorbeeld-gemeenschapsproject",
+ "bron": "verzonnen voorbeeld (geen echte meting)",
+ "peildatum": "2026-12-01",
+ "licentie": "EUPL-1.2",
+ "laatste_release": "2026-10-02",
+ "bijdragers": {
+  "ontw-a0": {
+   "organisatie": "gemeente x",
+   "land": "NL"
+  },
+  "ontw-a1": {
+   "organisatie": "gemeente x",
+   "land": "NL"
+  },
+  "ontw-a2": {
+   "organisatie": "leverancier noord",
+   "land": "DE"
+  },
+  "ontw-a3": {
+   "organisatie": "leverancier noord",
+   "land": "DE"
+  },
+  "ontw-a4": {
+   "organisatie": "coöperatie zuid",
+   "land": "BE"
+  },
+  "ontw-a5": {
+   "organisatie": "leverancier west",
+   "land": "FR"
+  },
+  "ontw-a6": {
+   "organisatie": null,
+   "land": "US"
+  },
+  "ontw-a7": {
+   "organisatie": "coöperatie zuid",
+   "land": null
+  }
+ },
+ "commits": [
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-11-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-10-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-09-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-08-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-07-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-06-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-05-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-04-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-03-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-02-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-01-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-11-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-10-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-09-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-08-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-07-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-06-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-05-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-04-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-03-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-02-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-01-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-11-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-10-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-09-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-08-10"
+  },
+  {
+   "auteur": "ontw-a0",
+   "datum": "2026-07-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-11-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-10-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-09-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-08-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-07-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-06-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-05-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-04-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-03-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-02-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-01-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-11-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-10-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-09-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-08-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-07-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-06-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-05-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-04-10"
+  },
+  {
+   "auteur": "ontw-a1",
+   "datum": "2026-03-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-11-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-10-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-09-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-08-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-07-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-06-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-05-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-04-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-03-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-02-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-01-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-11-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-10-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-09-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-08-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-07-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-06-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-05-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-04-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-03-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-02-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-01-10"
+  },
+  {
+   "auteur": "ontw-a2",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-a3",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-a3",
+   "datum": "2026-11-10"
+  },
+  {
+   "auteur": "ontw-a3",
+   "datum": "2026-10-10"
+  },
+  {
+   "auteur": "ontw-a3",
+   "datum": "2026-09-10"
+  },
+  {
+   "auteur": "ontw-a3",
+   "datum": "2026-08-10"
+  },
+  {
+   "auteur": "ontw-a3",
+   "datum": "2026-07-10"
+  },
+  {
+   "auteur": "ontw-a3",
+   "datum": "2026-06-10"
+  },
+  {
+   "auteur": "ontw-a3",
+   "datum": "2026-05-10"
+  },
+  {
+   "auteur": "ontw-a3",
+   "datum": "2026-04-10"
+  },
+  {
+   "auteur": "ontw-a3",
+   "datum": "2026-03-10"
+  },
+  {
+   "auteur": "ontw-a3",
+   "datum": "2026-02-10"
+  },
+  {
+   "auteur": "ontw-a3",
+   "datum": "2026-01-10"
+  },
+  {
+   "auteur": "ontw-a3",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-a3",
+   "datum": "2026-11-10"
+  },
+  {
+   "auteur": "ontw-a3",
+   "datum": "2026-10-10"
+  },
+  {
+   "auteur": "ontw-a3",
+   "datum": "2026-09-10"
+  },
+  {
+   "auteur": "ontw-a3",
+   "datum": "2026-08-10"
+  },
+  {
+   "auteur": "ontw-a3",
+   "datum": "2026-07-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-11-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-10-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-09-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-08-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-07-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-06-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-05-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-04-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-03-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-02-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-01-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-11-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-10-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-09-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-08-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-07-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-06-10"
+  },
+  {
+   "auteur": "ontw-a4",
+   "datum": "2026-05-10"
+  },
+  {
+   "auteur": "ontw-a5",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-a5",
+   "datum": "2026-11-10"
+  },
+  {
+   "auteur": "ontw-a5",
+   "datum": "2026-10-10"
+  },
+  {
+   "auteur": "ontw-a5",
+   "datum": "2026-09-10"
+  },
+  {
+   "auteur": "ontw-a5",
+   "datum": "2026-08-10"
+  },
+  {
+   "auteur": "ontw-a5",
+   "datum": "2026-07-10"
+  },
+  {
+   "auteur": "ontw-a5",
+   "datum": "2026-06-10"
+  },
+  {
+   "auteur": "ontw-a5",
+   "datum": "2026-05-10"
+  },
+  {
+   "auteur": "ontw-a5",
+   "datum": "2026-04-10"
+  },
+  {
+   "auteur": "ontw-a5",
+   "datum": "2026-03-10"
+  },
+  {
+   "auteur": "ontw-a5",
+   "datum": "2026-02-10"
+  },
+  {
+   "auteur": "ontw-a5",
+   "datum": "2026-01-10"
+  },
+  {
+   "auteur": "ontw-a5",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-a5",
+   "datum": "2026-11-10"
+  },
+  {
+   "auteur": "ontw-a5",
+   "datum": "2026-10-10"
+  },
+  {
+   "auteur": "ontw-a6",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-a6",
+   "datum": "2026-11-10"
+  },
+  {
+   "auteur": "ontw-a6",
+   "datum": "2026-10-10"
+  },
+  {
+   "auteur": "ontw-a6",
+   "datum": "2026-09-10"
+  },
+  {
+   "auteur": "ontw-a6",
+   "datum": "2026-08-10"
+  },
+  {
+   "auteur": "ontw-a6",
+   "datum": "2026-07-10"
+  },
+  {
+   "auteur": "ontw-a7",
+   "datum": "2026-12-10"
+  },
+  {
+   "auteur": "ontw-a7",
+   "datum": "2026-11-10"
+  },
+  {
+   "auteur": "ontw-a7",
+   "datum": "2026-10-10"
+  },
+  {
+   "auteur": "ontw-a7",
+   "datum": "2026-09-10"
+  }
+ ]
+}
