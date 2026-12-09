@@ -565,12 +565,19 @@ test('vallen alle kandidaten af, dan is de status "afgewezen" zoals eerder', asy
   assert.equal(plek.status, 'geen-voorstel');
 });
 
-test('een waarde buiten het citaat blijft staan met hoogstens 30%; de soort bron gaat vóór de zekerheid', async () => {
-  const { v, plek } = await kleineRun({ kandidaten: [kandidaat('gibit-2025'), kandidaat('inkoper:1', { waarde: '99,7%' })] });
-  assert.equal(v.status, 'waarde-niet-in-citaat');
-  assert.equal(v.zekerheid, 30);
-  assert.equal(plek.gemarkeerd, true);
-  assert.equal(v.alternatieven[0].zekerheid, 85);
+test('een waarde buiten het citaat blijft staan met hoogstens 30%, maar komt onder een volledig gecontroleerde waarde', async () => {
+  // De inkoper staat in de bronvolgorde vóór de norm, maar haar waarde staat niet in het citaat: dan gaat de norm voor.
+  const { v } = await kleineRun({ kandidaten: [kandidaat('gibit-2025'), kandidaat('inkoper:1', { waarde: '99,7%' })] });
+  assert.equal(v.status, 'voorgesteld');
+  assert.equal(v.bron.bronId, 'gibit-2025');
+  assert.equal(v.zekerheid, 85);
+  assert.equal(v.alternatieven[0].bron.bronId, 'inkoper:1');
+  assert.equal(v.alternatieven[0].zekerheid, 30);
+  // Alleen een kandidaat met een waarde buiten het citaat: die blijft staan, gemarkeerd, met hoogstens 30%.
+  const enkel = await kleineRun({ kandidaten: [kandidaat('inkoper:1', { waarde: '99,7%' })] });
+  assert.equal(enkel.v.status, 'waarde-niet-in-citaat');
+  assert.equal(enkel.v.zekerheid, 30);
+  assert.equal(enkel.plek.gemarkeerd, true);
 });
 
 test('per bron één kandidaat en hoogstens drie; de vaste regel bepaalt welke, niet de plek in het antwoord', async () => {
@@ -645,3 +652,4 @@ test('mockrun: twee grootheden met kandidaten uit verschillende bronnen en één
   assert.ok(besch.alternatieven.length >= 1);
   assert.equal(besch.afgewezenKandidaten.length, 1);
 });
+

@@ -36,14 +36,17 @@ export const MAX_KANDIDATEN = 3;
 const MAX_GECONTROLEERD = 10;
 /** Vaste regel voor de volgorde van de kandidaten, op de soort van de geciteerde bron. */
 export const BRONVOLGORDE = ['inkoper', 'wet', 'norm', 'handreiking', 'beleid', 'voorwaarden', 'aanbesteding'];
-export const VOLGORDE_REGEL = 'Bovenaan staat wat de inkoper zelf vastlegde, dan de wet, dan normen en voorwaarden, dan eerdere aanbestedingen (vaste regel). De ambtenaar kiest.';
+export const VOLGORDE_REGEL = 'Bovenaan staat wat de inkoper zelf vastlegde, dan de wet, dan normen en voorwaarden, dan eerdere aanbestedingen (vaste regel). Een waarde die niet letterlijk in haar citaat staat, komt altijd onder de volledig gecontroleerde waarden. De ambtenaar kiest.';
 
 const bronRang = (soort) => {
   const i = BRONVOLGORDE.indexOf(soort);
   return i === -1 ? BRONVOLGORDE.length : i;
 };
-/** Eerst de soort bron, binnen een soort de hoogste zekerheid, daarna de volgorde van het model (`nr`). */
-const vergelijkKandidaten = (a, b) => bronRang(a.bron.soort) - bronRang(b.bron.soort) || b.zekerheid - a.zekerheid || a.nr - b.nr;
+/** Eerst volledig gecontroleerd (citaat én waarde in het citaat) vóór alleen het citaat, dan de soort bron,
+ *  binnen een soort de hoogste zekerheid, daarna de volgorde van het model (`nr`). Zo staat een waarde die niet
+ *  letterlijk in haar citaat staat nooit boven een volledig gecontroleerde waarde, ook niet als ze van de inkoper komt. */
+const volledig = (k) => (k.controles?.waardeInCitaat ? 0 : 1);
+const vergelijkKandidaten = (a, b) => volledig(a) - volledig(b) || bronRang(a.bron.soort) - bronRang(b.bron.soort) || b.zekerheid - a.zekerheid || a.nr - b.nr;
 
 export class MeetbaarFout extends Error {
   constructor(code, bericht) {
