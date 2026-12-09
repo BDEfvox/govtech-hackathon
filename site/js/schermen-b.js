@@ -895,7 +895,7 @@
     if (!CS.kantoor) return '';
     var n = CS.kantoor.aantal(CS.kantoor.vanState(state));
     if (!n) return '';
-    return '<div class="melding melding--waarschuwing kantoor-melding" id="kantoor-melding"><p><strong>' + esc(n === 1 ? '1 wijziging ligt bij het Kantoor.' : n + ' wijzigingen liggen bij het Kantoor.') + '</strong> ' + esc(CS.kantoor.REDEN_BLOKKADE) + '</p>' +
+    return '<div class="melding melding--waarschuwing kantoor-melding" id="kantoor-melding"><p><strong>' + esc(n === 1 ? '1 wijziging ligt bij het Kantoor.' : n + ' wijzigingen liggen bij het Kantoor.') + '</strong>' + (kantoorBlok ? ' ' + esc(CS.kantoor.REDEN_BLOKKADE) : '') + '</p>' +
       '<p class="print-verberg"><button type="button" class="knop knop--secundair knop--klein" data-kantoor="export">Download terugkoppeling voor het Kantoor</button></p></div>';
   }
   function kantoorFormulier(state, f) {
@@ -941,7 +941,7 @@
 
   function downloadExport(state, soort) {
     var z = state.zelf || {}, r = zelfSelectie(state);
-    var o = { onderbouwing: z.onderbouwing, voorstel: z.voorstel || null, formule: (CS.formuleUi && CS.formuleUi.exportVan(state)) || null };
+    var o = { kantoor: CS.kantoor ? CS.kantoor.vanState(state) : [], onderbouwing: z.onderbouwing, voorstel: z.voorstel || null, formule: (CS.formuleUi && CS.formuleUi.exportVan(state)) || null };
     var tekst = soort === 'json' ? CS.selectie.exportJson(r, o) : CS.selectie.exportCsv(r, o);
     var blob = new Blob(['\ufeff' + tekst], { type: soort === 'json' ? 'application/json' : 'text/csv' });
     var a = document.createElement('a');

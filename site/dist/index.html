@@ -15120,7 +15120,15 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var a = state && state.aanpassingen;
     var n = a && compartiment && a[compartiment.niveau];
     var x = n && id != null ? n[id] : null;
+    if (!(x && typeof x === 'object') && kantoorWeg(state, id)) return { vervallen: true };
     return (x && typeof x === 'object') ? x : null;
+  }
+  // Een eis die de ambtenaar via het Kantoor heeft weggehaald (state.aanpassingen.kantoor) geldt niet meer; de wettelijke ondergrens blijft.
+  function kantoorWeg(state, id) {
+    var w = state && state.aanpassingen && state.aanpassingen.kantoor;
+    if (!Array.isArray(w) || id == null || !w.some(function (x) { return x && x.soort === 'weghalen' && x.eisId === id; })) return false;
+    var art = (Array.isArray(teksten().artikelen) ? teksten().artikelen : []).filter(function (a) { return a && a.id === id; })[0];
+    return !(art && isWettelijk(art));
   }
 
   function plat(x, ctx) { return lijst(x).map(function (s) { return vul(s, ctx); }).join('\n'); }
@@ -19451,8 +19459,25 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
 
   // Rijen van de eisenset: eerst de gekozen eisen (regel 'gekozen'), dan alle afvallers met hun regel en reden.
   // Een ingevulde onderbouwing (waarom lager dan het voorstel) komt als laatste rij mee.
+  // Een eis die de ambtenaar via het Kantoor heeft weggehaald (opties.kantoor = de wachtrij) geldt niet meer: hij gaat van gekozen naar
+  // afvallers, met regel 'weggehaald' en de keuze plus toelichting als reden. De wettelijke ondergrens blijft staan.
+  function metKantoor(r, opties) {
+    var weg = {};
+    (Array.isArray(opties && opties.kantoor) ? opties.kantoor : []).forEach(function (x) {
+      if (x && x.soort === 'weghalen' && x.eisId) weg[x.eisId] = x;
+    });
+    var gekozen = [], afvallers = ((r && r.afvallers) || []).slice();
+    ((r && r.gekozen) || []).forEach(function (e) {
+      var x = weg[e.id];
+      if (!x || e.wettelijk_altijd) { gekozen.push(e); return; }
+      afvallers.push({ id: e.id, titel: e.titel, regel: 'weggehaald', groep: '', zichtbaar: true, kern: !!e.kern,
+        reden: [x.keuzeTekst, x.toelichting].filter(Boolean).join(': ') });
+    });
+    return { gekozen: gekozen, afvallers: afvallers };
+  }
   function exportRijen(r, opties) {
     opties = opties || {};
+    r = r ? Object.assign({}, r, metKantoor(r, opties)) : r;
     var bron = {};
     var vorm = {}, letop = {};
     (CS.selectieregels && CS.selectieregels.eisen || []).forEach(function (e) { bron[e.id] = e.bron || ''; vorm[e.id] = e.vorm || ''; letop[e.id] = e.letop || ''; });
@@ -19481,11 +19506,12 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     opties = opties || {};
     var rijen = exportRijen(r, opties).filter(function (x) { return x.id !== 'ONDERBOUWING'; });
     var ond = String(opties.onderbouwing == null ? '' : opties.onderbouwing).trim();
+    var kr = metKantoor(r, opties);
     var uit = {
       niveau: r && r.niveau != null ? r.niveau : null,
       voorstel: opties.voorstel == null ? null : opties.voorstel,
       onderbouwing: ond,
-      aantallen: { gekozen: ((r && r.gekozen) || []).length, afvallers: ((r && r.afvallers) || []).length },
+      aantallen: { gekozen: kr.gekozen.length, afvallers: kr.afvallers.length },
       eisen: rijen
     };
     if (opties.formule) uit.formule = opties.formule;
@@ -19516,7 +19542,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   var CS = root.CS = root.CS || {};
   var STATUS = 'bij het Kantoor';
   var KEUZES = { tender: 'Alleen voor deze tender', systeemfout: 'Fout van het systeem' };
-  var REDEN_BLOKKADE = 'Downloaden en afdrukken kan pas als het Kantoor ze heeft nagekeken.';
+  var REDEN_BLOKKADE = 'Downloaden en afdrukken kan zodra het Kantoor elke toegevoegde eis op rechtmatigheid heeft beoordeeld.';
 
   function tekst(x) { return String(x == null ? '' : x).trim(); }
   function lijst(w) { return Array.isArray(w) ? w : []; }
@@ -19582,7 +19608,9 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   function weggehaald(wachtrij, eisId) { return openstaand(wachtrij).filter(function (x) { return x.soort === 'weghalen' && x.eisId === eisId; })[0] || null; }
   function toegevoegd(wachtrij) { return openstaand(wachtrij).filter(function (x) { return x.soort === 'toevoegen'; }); }
   function magDownloaden(wachtrij) {
-    var n = aantal(wachtrij);
+    // Alleen een zelf toegevoegde eis is nog niet op rechtmatigheid beoordeeld. Een weggehaalde eis laat alleen
+    // goedgekeurde eisen over en blokkeert dus niet; de wettelijke ondergrens is niet weg te halen.
+    var n = toegevoegd(wachtrij).length;
     return n ? { mag: false, reden: REDEN_BLOKKADE, aantal: n } : { mag: true, reden: '', aantal: 0 };
   }
   function exportJson(wachtrij, ctx) {
@@ -24900,7 +24928,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (!CS.kantoor) return '';
     var n = CS.kantoor.aantal(CS.kantoor.vanState(state));
     if (!n) return '';
-    return '<div class="melding melding--waarschuwing kantoor-melding" id="kantoor-melding"><p><strong>' + esc(n === 1 ? '1 wijziging ligt bij het Kantoor.' : n + ' wijzigingen liggen bij het Kantoor.') + '</strong> ' + esc(CS.kantoor.REDEN_BLOKKADE) + '</p>' +
+    return '<div class="melding melding--waarschuwing kantoor-melding" id="kantoor-melding"><p><strong>' + esc(n === 1 ? '1 wijziging ligt bij het Kantoor.' : n + ' wijzigingen liggen bij het Kantoor.') + '</strong>' + (kantoorBlok ? ' ' + esc(CS.kantoor.REDEN_BLOKKADE) : '') + '</p>' +
       '<p class="print-verberg"><button type="button" class="knop knop--secundair knop--klein" data-kantoor="export">Download terugkoppeling voor het Kantoor</button></p></div>';
   }
   function kantoorFormulier(state, f) {
@@ -24946,7 +24974,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
 
   function downloadExport(state, soort) {
     var z = state.zelf || {}, r = zelfSelectie(state);
-    var o = { onderbouwing: z.onderbouwing, voorstel: z.voorstel || null, formule: (CS.formuleUi && CS.formuleUi.exportVan(state)) || null };
+    var o = { kantoor: CS.kantoor ? CS.kantoor.vanState(state) : [], onderbouwing: z.onderbouwing, voorstel: z.voorstel || null, formule: (CS.formuleUi && CS.formuleUi.exportVan(state)) || null };
     var tekst = soort === 'json' ? CS.selectie.exportJson(r, o) : CS.selectie.exportCsv(r, o);
     var blob = new Blob(['\ufeff' + tekst], { type: soort === 'json' ? 'application/json' : 'text/csv' });
     var a = document.createElement('a');

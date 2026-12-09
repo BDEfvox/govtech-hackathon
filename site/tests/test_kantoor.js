@@ -52,11 +52,14 @@ test('de invoerlijst wordt niet veranderd (puur)', function () {
   var w = []; var r = weg(w);
   assert.strictEqual(w.length, 0); assert.strictEqual(r.wachtrij.length, 1);
 });
-test('blokkade staat aan met een wijziging en uit zonder', function () {
+test('blokkade alleen bij een toegevoegde eis; weghalen blokkeert niet', function () {
   assert.strictEqual(K.magDownloaden([]).mag, true);
-  var m = K.magDownloaden(weg([]).wachtrij);
-  assert.strictEqual(m.mag, false); assert.ok(m.reden.length > 10); assert.strictEqual(m.aantal, 1);
+  assert.strictEqual(K.magDownloaden(weg([]).wachtrij).mag, true);
   assert.strictEqual(K.aantal(weg([]).wachtrij), 1);
+  var plus = K.toevoegen([], { titel: 'T', tekst: 'X', keuze: 'tender', toelichting: 'Nodig.', context: CTX });
+  var m = K.magDownloaden(plus.wachtrij);
+  assert.strictEqual(m.mag, false); assert.ok(m.reden.length > 10); assert.strictEqual(m.aantal, 1);
+  assert.strictEqual(K.magDownloaden(K.terugzetten(plus.wachtrij, plus.wijziging.id).wachtrij).mag, true);
 });
 test('terugzetten haalt de blokkade weer weg', function () {
   var r = weg([]);
@@ -82,5 +85,33 @@ test('state-hulp leest en schrijft state.aanpassingen.kantoor', function () {
   assert.deepStrictEqual(K.vanState(s), []);
   K.zetInState(s, weg([]).wachtrij);
   assert.strictEqual(K.vanState(s).length, 1);
+});
+// Gevolgen van weghalen voor de downloads (Word, CSV, JSON).
+['sjabloon-teksten', 'selectieregels', 'selectie', 'sjabloon'].forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
+var CSx = globalThis.CS;
+var COMP = { niveau: 'seal3', info: { id: 'seal3', label: 'SEAL-3', naam: 'x', maatregelen: 72 }, kolommen: [], soorten: ['persoonsgegevens'] };
+function dlState(w) { var s = { aankoop: { naam: 'T', organisatie: 'O', tender: 'ict-saas' }, aanpassingen: {} }; if (w) K.zetInState(s, w); return s; }
+function selectie() { return CSx.selectie.selecteer({ niveau: 3, tender: ['ict-saas'], scope: ['saas'] }); }
+function titelVan(id) { return CSx.sjabloonTeksten.artikelen.filter(function (a) { return a.id === id; })[0].titel; }
+test('weggehaalde eis staat niet meer als geldende eis in het Word-sjabloon', function () {
+  var w = weg([], { eisId: 'begrippen', titel: 'Begrippen' }).wachtrij;
+  var voor = CSx.sjabloon.maak(dlState(), COMP).html, na = CSx.sjabloon.maak(dlState(w), COMP).html;
+  assert.ok(voor.indexOf('<h3>Artikel 1 ' + titelVan('begrippen') + '</h3>') >= 0 || /<h3>[^<]*Begrippen<\/h3>/.test(voor));
+  assert.ok(!/<h3>[^<]*Begrippen<\/h3>/.test(na));
+  assert.ok(!CSx.sjabloon.eisen(dlState(w), COMP).some(function (e) { return e.id === 'begrippen' && !e.vervallen; }));
+});
+test('weggehaalde eis staat in CSV en JSON als afvaller met regel weggehaald en de reden van de ambtenaar', function () {
+  var w = weg([], { eisId: 'begrippen', titel: 'Begrippen' }).wachtrij, r = selectie();
+  var rij = JSON.parse(CSx.selectie.exportJson(r, { kantoor: w })).eisen.filter(function (e) { return e.id === 'begrippen'; });
+  assert.strictEqual(rij.length, 1); assert.strictEqual(rij[0].regel, 'weggehaald');
+  assert.strictEqual(rij[0].reden, 'Alleen voor deze tender: Past niet bij deze tender.');
+  assert.ok(/^begrippen,.*,weggehaald,Alleen voor deze tender: Past niet bij deze tender\.,/m.test(CSx.selectie.exportCsv(r, { kantoor: w })));
+  assert.strictEqual(JSON.parse(CSx.selectie.exportJson(r, { kantoor: w })).aantallen.gekozen, r.gekozen.length - 1);
+  assert.ok(JSON.parse(CSx.selectie.exportJson(r, {})).eisen.some(function (e) { return e.id === 'begrippen' && e.regel === 'gekozen'; }));
+});
+test('een wettelijke eis blijft staan, ook als hij in de wachtrij staat', function () {
+  var r = selectie(), wet = r.gekozen.filter(function (e) { return e.wettelijk_altijd; })[0];
+  var w = [{ soort: 'weghalen', eisId: wet.id, keuze: 'tender', keuzeTekst: 'Alleen voor deze tender', toelichting: 'x', status: K.STATUS }];
+  assert.ok(JSON.parse(CSx.selectie.exportJson(r, { kantoor: w })).eisen.some(function (e) { return e.id === wet.id && e.regel === 'gekozen'; }));
 });
 console.log(n + ' tests geslaagd');

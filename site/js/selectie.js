@@ -187,8 +187,25 @@
 
   // Rijen van de eisenset: eerst de gekozen eisen (regel 'gekozen'), dan alle afvallers met hun regel en reden.
   // Een ingevulde onderbouwing (waarom lager dan het voorstel) komt als laatste rij mee.
+  // Een eis die de ambtenaar via het Kantoor heeft weggehaald (opties.kantoor = de wachtrij) geldt niet meer: hij gaat van gekozen naar
+  // afvallers, met regel 'weggehaald' en de keuze plus toelichting als reden. De wettelijke ondergrens blijft staan.
+  function metKantoor(r, opties) {
+    var weg = {};
+    (Array.isArray(opties && opties.kantoor) ? opties.kantoor : []).forEach(function (x) {
+      if (x && x.soort === 'weghalen' && x.eisId) weg[x.eisId] = x;
+    });
+    var gekozen = [], afvallers = ((r && r.afvallers) || []).slice();
+    ((r && r.gekozen) || []).forEach(function (e) {
+      var x = weg[e.id];
+      if (!x || e.wettelijk_altijd) { gekozen.push(e); return; }
+      afvallers.push({ id: e.id, titel: e.titel, regel: 'weggehaald', groep: '', zichtbaar: true, kern: !!e.kern,
+        reden: [x.keuzeTekst, x.toelichting].filter(Boolean).join(': ') });
+    });
+    return { gekozen: gekozen, afvallers: afvallers };
+  }
   function exportRijen(r, opties) {
     opties = opties || {};
+    r = r ? Object.assign({}, r, metKantoor(r, opties)) : r;
     var bron = {};
     var vorm = {}, letop = {};
     (CS.selectieregels && CS.selectieregels.eisen || []).forEach(function (e) { bron[e.id] = e.bron || ''; vorm[e.id] = e.vorm || ''; letop[e.id] = e.letop || ''; });
@@ -217,11 +234,12 @@
     opties = opties || {};
     var rijen = exportRijen(r, opties).filter(function (x) { return x.id !== 'ONDERBOUWING'; });
     var ond = String(opties.onderbouwing == null ? '' : opties.onderbouwing).trim();
+    var kr = metKantoor(r, opties);
     var uit = {
       niveau: r && r.niveau != null ? r.niveau : null,
       voorstel: opties.voorstel == null ? null : opties.voorstel,
       onderbouwing: ond,
-      aantallen: { gekozen: ((r && r.gekozen) || []).length, afvallers: ((r && r.afvallers) || []).length },
+      aantallen: { gekozen: kr.gekozen.length, afvallers: kr.afvallers.length },
       eisen: rijen
     };
     if (opties.formule) uit.formule = opties.formule;

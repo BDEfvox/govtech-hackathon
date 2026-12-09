@@ -4,7 +4,7 @@
   var CS = root.CS = root.CS || {};
   var STATUS = 'bij het Kantoor';
   var KEUZES = { tender: 'Alleen voor deze tender', systeemfout: 'Fout van het systeem' };
-  var REDEN_BLOKKADE = 'Downloaden en afdrukken kan pas als het Kantoor ze heeft nagekeken.';
+  var REDEN_BLOKKADE = 'Downloaden en afdrukken kan zodra het Kantoor elke toegevoegde eis op rechtmatigheid heeft beoordeeld.';
 
   function tekst(x) { return String(x == null ? '' : x).trim(); }
   function lijst(w) { return Array.isArray(w) ? w : []; }
@@ -70,7 +70,9 @@
   function weggehaald(wachtrij, eisId) { return openstaand(wachtrij).filter(function (x) { return x.soort === 'weghalen' && x.eisId === eisId; })[0] || null; }
   function toegevoegd(wachtrij) { return openstaand(wachtrij).filter(function (x) { return x.soort === 'toevoegen'; }); }
   function magDownloaden(wachtrij) {
-    var n = aantal(wachtrij);
+    // Alleen een zelf toegevoegde eis is nog niet op rechtmatigheid beoordeeld. Een weggehaalde eis laat alleen
+    // goedgekeurde eisen over en blokkeert dus niet; de wettelijke ondergrens is niet weg te halen.
+    var n = toegevoegd(wachtrij).length;
     return n ? { mag: false, reden: REDEN_BLOKKADE, aantal: n } : { mag: true, reden: '', aantal: 0 };
   }
   function exportJson(wachtrij, ctx) {

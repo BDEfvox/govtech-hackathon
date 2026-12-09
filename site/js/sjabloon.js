@@ -482,7 +482,15 @@
     var a = state && state.aanpassingen;
     var n = a && compartiment && a[compartiment.niveau];
     var x = n && id != null ? n[id] : null;
+    if (!(x && typeof x === 'object') && kantoorWeg(state, id)) return { vervallen: true };
     return (x && typeof x === 'object') ? x : null;
+  }
+  // Een eis die de ambtenaar via het Kantoor heeft weggehaald (state.aanpassingen.kantoor) geldt niet meer; de wettelijke ondergrens blijft.
+  function kantoorWeg(state, id) {
+    var w = state && state.aanpassingen && state.aanpassingen.kantoor;
+    if (!Array.isArray(w) || id == null || !w.some(function (x) { return x && x.soort === 'weghalen' && x.eisId === id; })) return false;
+    var art = (Array.isArray(teksten().artikelen) ? teksten().artikelen : []).filter(function (a) { return a && a.id === id; })[0];
+    return !(art && isWettelijk(art));
   }
 
   function plat(x, ctx) { return lijst(x).map(function (s) { return vul(s, ctx); }).join('\n'); }
