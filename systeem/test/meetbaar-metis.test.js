@@ -221,3 +221,18 @@ test('spoor legt elke aanroep vast met state, vragen en antwoorden', async () =>
   const { spoor: geen } = await voegMetisToe(basis(), { provider: p, nu: klok });
   assert.equal(geen, null);
 });
+
+test('een nieuwe ronde vervangt de vorige: geen oude kans naast niet-gedraaid, geen dubbele stappen', async () => {
+  const { meetbaar: eerste } = await voegMetisToe(basis(), { provider: nep(), nu: klok });
+  const faalBij = (state) => state.openPlek.grootheid.startsWith('Hersteltijd');
+  const { meetbaar: tweede } = await voegMetisToe(eerste, { provider: nep({ faalBij, kansVan: () => 0.6 }), nu: klok });
+  const v = tweede.voorstellen.find((x) => x.id === 'voorstel:hersteltijd');
+  assert.equal(v.signalen.bron, 'niet-gedraaid');
+  assert.equal(v.metis, undefined);
+  assert.ok(v.alternatieven.every((a) => a.metis === undefined));
+  const ander = tweede.voorstellen.find((x) => x.id === 'voorstel:beschikbaarheid');
+  assert.equal(ander.metis.kans, 0.6);
+  const stappen = (m) => m.log.filter((s) => s.wie === 'metis' || s.actie === 'volgorde-beoordelen').length;
+  assert.equal(stappen(tweede), stappen(eerste));
+  assert.deepEqual(zonderMetis(tweede), zonderMetis(eerste));
+});

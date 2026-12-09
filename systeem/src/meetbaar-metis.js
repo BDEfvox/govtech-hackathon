@@ -135,6 +135,16 @@ export function beoordelingsvolgorde(voorstellen) {
 export async function voegMetisToe(meetbaar, { provider, nu = () => new Date(), spoor = false }) {
   const kopie = structuredClone(meetbaar);
   const voorstellen = kopie.voorstellen ?? [];
+  // Een nieuwe ronde vervangt een eerdere: oude kansen, signalen en Metis-stappen gaan eerst weg, zodat een
+  // mislukte aanroep nooit een oude kans laat staan naast "niet-gedraaid".
+  for (const v of voorstellen) {
+    delete v.metis;
+    delete v.signalen;
+    for (const a of v.alternatieven ?? []) delete a.metis;
+  }
+  delete kopie.metis;
+  delete kopie.beoordelingsvolgorde;
+  if (Array.isArray(kopie.log)) kopie.log = kopie.log.filter((s) => s.wie !== 'metis' && s.actie !== 'volgorde-beoordelen');
   const sporen = spoor ? [] : null;
   const kan = !!provider && provider.beschikbaar !== false && typeof provider.beslis === 'function';
   const metis = {
