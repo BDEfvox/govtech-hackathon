@@ -211,7 +211,7 @@ export function filterAfvallers(groepen, filter = 'alle') {
 
 /** De Metis-aanroep over één afgevallen clausule uit het spoor, of null. */
 export function afvallerSpoor(opname, id) {
-  return (opname.spoor.metisAfvallers ?? []).find((a) => (a.clausuleId ?? a.id) === id) ?? null;
+  return (opname.spoor.metisAfvallers ?? []).find((a) => (a.afvallerId ?? a.clausuleId ?? a.id) === id) ?? null;
 }
 
 /** Sorteert de kaarten: 'regeltabel' (zoals de opname) of 'metis' (de vaste regel uit beoordelingsvolgorde). */

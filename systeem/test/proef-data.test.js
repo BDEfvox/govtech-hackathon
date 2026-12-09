@@ -367,7 +367,7 @@ function metAfvallers() {
   Object.assign(tender[1], { metis: { relevant: 0.12 }, signalen: { bron: 'metis', vlaggen: [] } });
   Object.assign(niveau, { signalen: { bron: 'niet-gedraaid', vlaggen: [], reden: 'R-NIVEAU: vervangen door een andere variant.' } });
   o.meetbaar.metisAfvallers = { beschikbaar: true, model: 'metis', aanroepen: 2, invoerTokens: 900, energieWh: 0.02, fouten: 0, gesignaleerd: 2, gevlagd: 1 };
-  o.spoor.metisAfvallers = [{ clausuleId: tender[0].id, state: {}, vragen: [], antwoorden: [{ id: 'relevant', kans: 0.81 }] }];
+  o.spoor.metisAfvallers = [{ afvallerId: tender[0].id, state: {}, vragen: [], antwoorden: [{ id: 'relevant', kans: 0.81 }] }];
   return { o, gemist: tender[0], niet: tender[1], niveau };
 }
 
