@@ -1,0 +1,38 @@
+{
+  "versie": "0.1",
+  "toelichting": "Soorten landingszones met typische eigenschappen. Dit zijn aannames per soort, geen oordeel over een bepaald product: vul voor een concreet aanbod de eigenschappen in op basis van bewijs (contract, verklaringen, architectuur). Bronnen: SVB-checklists profiel A/B/C (concept v0.4) en ATLAS v0.7-begrippenlijst, beide openbaar in govtechnl/onegov3-inkooptafel.",
+  "begrip": "Landing zone: de set van gestandaardiseerde inrichting en controls binnen een landingsplaats (identity & access, netwerksegmentatie, logging, monitoring, policies, baselinebeveiliging). Bron: ATLAS v0.7, begrippenlijst.",
+  "eigenschappen": {
+    "datalocatie": ["nl", "eer", "buiten_eer"],
+    "beheerlocatie": ["nl_eer", "buiten_eer"],
+    "moeder": ["eu", "buiten_eu"],
+    "toegangskanaal": ["geen_geverifieerd", "marginaal", "aanwezig"],
+    "sleutels": ["klant_extern", "klant_primair", "klant_beschikbaar", "leverancier"],
+    "control_plane": ["eigen", "eu_regie", "buiten_eu"],
+    "export": ["volledig_contract", "beperkt"],
+    "auditrecht": [true, false]
+  },
+  "zones": [
+    {"id": "LZ-01", "naam": "Eigen datacenter, eigen beheer",
+     "datalocatie": "nl", "beheerlocatie": "nl_eer", "moeder": "eu", "toegangskanaal": "geen_geverifieerd",
+     "sleutels": "klant_extern", "control_plane": "eigen", "export": "volledig_contract", "auditrecht": true},
+    {"id": "LZ-02", "naam": "Gedeeld overheidsdatacenter of samenwerkingsverband van overheden",
+     "datalocatie": "nl", "beheerlocatie": "nl_eer", "moeder": "eu", "toegangskanaal": "geen_geverifieerd",
+     "sleutels": "klant_extern", "control_plane": "eu_regie", "export": "volledig_contract", "auditrecht": true},
+    {"id": "LZ-03", "naam": "Europese cloudaanbieder met erkende kwalificatie tegen rechtsmacht buiten de EU (zoals SecNumCloud 3.2)",
+     "datalocatie": "eer", "beheerlocatie": "nl_eer", "moeder": "eu", "toegangskanaal": "geen_geverifieerd",
+     "sleutels": "klant_extern", "control_plane": "eu_regie", "export": "volledig_contract", "auditrecht": true},
+    {"id": "LZ-04", "naam": "Europese cloudaanbieder zonder zo'n kwalificatie",
+     "datalocatie": "eer", "beheerlocatie": "nl_eer", "moeder": "eu", "toegangskanaal": "marginaal",
+     "sleutels": "klant_primair", "control_plane": "eu_regie", "export": "volledig_contract", "auditrecht": true},
+    {"id": "LZ-05", "naam": "Niet-Europese hyperscaler, aparte Europese entiteit met EU-beheer en EU-control plane",
+     "datalocatie": "eer", "beheerlocatie": "nl_eer", "moeder": "buiten_eu", "toegangskanaal": "marginaal",
+     "sleutels": "klant_primair", "control_plane": "eu_regie", "export": "volledig_contract", "auditrecht": true},
+    {"id": "LZ-06", "naam": "Niet-Europese hyperscaler, standaard EU-regio",
+     "datalocatie": "eer", "beheerlocatie": "buiten_eer", "moeder": "buiten_eu", "toegangskanaal": "aanwezig",
+     "sleutels": "klant_beschikbaar", "control_plane": "buiten_eu", "export": "volledig_contract", "auditrecht": true},
+    {"id": "LZ-07", "naam": "SaaS met opslag of verwerking buiten de EER",
+     "datalocatie": "buiten_eer", "beheerlocatie": "buiten_eer", "moeder": "buiten_eu", "toegangskanaal": "aanwezig",
+     "sleutels": "leverancier", "control_plane": "buiten_eu", "export": "beperkt", "auditrecht": false}
+  ]
+}
