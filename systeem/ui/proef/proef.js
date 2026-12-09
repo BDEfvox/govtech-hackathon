@@ -152,7 +152,7 @@ const door = () => (S.door && S.door.trim()) || STANDAARD_DOOR;
 // Bouwstenen: uitklaprij, uitleg-uitklapper, feitregel, paneelkop
 
 /** Een uitleg-uitklapper (details.uitleg): een stille tekstknop die toelichting toont. */
-const uitleg = (key, summary, body, extra = '') => `<details class="uitleg${extra ? ` ${extra}` : ''}" data-d="${E(key)}"${S.open.has(key) ? ' open' : ''}><summary>${summary}</summary><div class="uitleg-b">${body}</div></details>`;
+const uitleg = (key, summary, body, extra = '') => `<details class="uitleg pf-u${extra ? ` ${extra}` : ''}" data-d="${E(key)}"${S.open.has(key) ? ' open' : ''}><summary>${summary}</summary><div class="uitleg-b">${body}</div></details>`;
 
 /** Een uitklaprij (details.rij): links een titel, rechts hooguit twee stille gegevens, de inhoud na een klik. */
 function rij(key, { t, voor = '', m = '', w = '', na = '', id = '', cls = '' }, body) {
@@ -206,7 +206,7 @@ function casusHtml() {
   const intro = `<p>Een afgespeelde opname van de meetbaar-stroom op de casus "${E(f.casus)}" (${E(f.organisatie ?? 'organisatie onbekend')}${f.voorbeeld ? ', een voorbeeld met zelfgekozen waarden' : ''}). Octavians vaste regels kozen de clausules; ons systeem vulde elke open meetwaarde met een waarde uit een letterlijk citaat, liet code dat controleren en gaf een zekerheid volgens regel.${f.metis ? ` Metis, een beslismodel van GreenPT, gaf per waarde een kans dat die bij de open plek past${S.meetbaar.metisClausules ? ' en per gekozen clausule vier kansen' : ''}${S.meetbaar.metisAfvallers ? ', en keek nog eens naar de afgevallen clausules' : ''}; dat is alleen een signaal.` : ''} U beslist als ambtenaar.</p>`;
   const geenAi = `<p>Er worden hier geen nieuwe AI-aanroepen gedaan. Alles komt uit de opname van één ${f.mock ? 'mock-run' : 'echte run'} (${E(f.model ?? 'model onbekend')}, ${getal(f.aanroepen)} aanroepen)${f.metisRondes.length ? `, met daarnaast Metis, per ronde apart geteld: ${f.metisRondes.map((r) => `${getal(r.aanroepen)} aanroepen ${r.label} (ongeveer ${getal(r.invoerTokens)} tokens en ${getal(r.energieWh, 2)} Wh)`).join('; ')}; uw browser leest alleen de opgeslagen kansen` : ''}. Beoordelen, het niveau aanpassen en het PvE draaien in uw browser, met dezelfde code als de server (<code>kern/meetbaar.js</code>).</p>`;
   return `${titel}<p>${E(c.scope)}${f.voorbeeld ? ` ${chip('voorbeeldcasus', 'warn')}` : ''}</p>
-${uitleg('pf:over', 'Over deze opname', `${intro}${geenAi}`, 'pf-over')}`;
+${uitleg('pf:over', 'Over deze opname · geen nieuwe AI-aanroepen', `${intro}${geenAi}`, 'pf-over')}`;
 }
 
 function statusHtml() {
@@ -308,7 +308,7 @@ function profielHtml() {
     const formulier = open ? `<form class="pf-form" data-form="profiel" data-doel="${E(doel)}">
 <label>Nieuw niveau <select class="veld" name="niveau">${[0, 1, 2, 3, 4].map((n) => `<option value="${n}"${n === p.niveau ? ' selected' : ''}>SEAL-${n}</option>`).join('')}</select></label>
 <label class="pf-groei">Reden (verplicht) <input type="text" class="veld" name="reden" required maxlength="200" placeholder="bijvoorbeeld: BIA noemt dit een kernproces"></label>
-<button type="submit" class="btn prim pf-36">Niveau aanpassen</button><button type="button" class="btn pf-36" data-act="sluit">Annuleren</button>${foutRegel(`p:${doel}`)}</form>` : '';
+<span class="pf-knoppen"><button type="submit" class="btn prim pf-36">Niveau aanpassen</button><button type="button" class="btn pf-36" data-act="sluit">Annuleren</button></span>${foutRegel(`p:${doel}`)}</form>` : '';
     return `<li><div class="pf-prof"><span class="pf-ink">${E(doel)}</span><span class="pf-acc">SEAL-${E(p.niveau)}</span>${open ? '' : `<button type="button" class="btn pf-36" data-act="profiel" data-doel="${E(doel)}">Aanpassen</button>`}</div>
 <span class="pf-rk">Vorm: ${E(p.vorm)} · herkomst: ${E(p.herkomst)} · ondergrens: ${E(p.ondergrens)}${p.ondergrensHerkomst ? ` (${E(p.ondergrensHerkomst)})` : ''}</span>${gesch}${formulier}</li>`;
   }).join('');
@@ -377,7 +377,7 @@ function oordeelHtml(g) {
   const b = g.beoordeling ?? { status: 'open' };
   const huidig = b.status === 'open' ? '' : `<p class="pf-oo">${statusTeken(b.status)}<span>${E(P.OORDEEL_LABEL[b.status])}${b.label ? ` (${E(b.label)})` : ''}${b.waarde ? ` · waarde "${E(b.waarde)}"` : ''}${b.reden ? ` · reden: ${E(b.reden)}` : ''} · door ${E(b.door)}</span></p>`;
   const f = S.form && S.form.id === g.id ? S.form : null;
-  const formulier = f ? `<form class="pf-form" data-form="oordeel" data-id="${E(g.id)}" data-oordeel="${E(f.oordeel)}">${f.oordeel === 'andere-waarde' ? `<label>Waarde <input type="text" class="veld" name="waarde" required maxlength="80" value="${E(g.waarde ?? '')}"></label>` : ''}<label class="pf-groei">Reden (verplicht) <input type="text" class="veld" name="reden" required maxlength="200"></label><button type="submit" class="btn prim pf-36">${f.oordeel === 'andere-waarde' ? 'Andere waarde opslaan' : 'Afwijzen'}</button><button type="button" class="btn pf-36" data-act="sluit">Annuleren</button></form>` : '';
+  const formulier = f ? `<form class="pf-form" data-form="oordeel" data-id="${E(g.id)}" data-oordeel="${E(f.oordeel)}">${f.oordeel === 'andere-waarde' ? `<label>Waarde <input type="text" class="veld" name="waarde" required maxlength="80" value="${E(g.waarde ?? '')}"></label>` : ''}<label class="pf-groei">Reden (verplicht) <input type="text" class="veld" name="reden" required maxlength="200"></label><span class="pf-knoppen"><button type="submit" class="btn prim pf-36">${f.oordeel === 'andere-waarde' ? 'Andere waarde opslaan' : 'Afwijzen'}</button><button type="button" class="btn pf-36" data-act="sluit">Annuleren</button></span></form>` : '';
   const akkoord = !g.kanAkkoord ? '<span class="stil">Akkoord kan niet: er is geen gecontroleerde waarde.</span>' : b.status === 'akkoord' ? '' : `<button type="button" class="btn prim pf-36" data-act="akkoord" data-id="${E(g.id)}">Akkoord</button>`;
   return `<div class="pf-oordeel">${huidig}
 <div class="pf-knoppen" role="group" aria-label="Oordeel over ${E(g.naam)}">${akkoord}
@@ -499,7 +499,7 @@ function kaartenHtml() {
   const gs = P.sorteerGrootheden(P.grootheden(S.opname, S.meetbaar), S.meetbaar, S.kaartVolgorde);
   const v = S.meetbaar.beoordelingsvolgorde;
   const rollen = `Taalmodel stelt voor, Code controleert, Regel geeft de zekerheid, ${S.meetbaar.metis ? 'Metis (signaal) geeft een kans dat de waarde past, ' : ''}Ambtenaar beslist.`;
-  const hoe = uitleg('k:uitleg', 'Hoe dit werkt', `<p>Eén aanroep van het taalmodel per grootheid; de waarde geldt voor alle plekken van die grootheid. ${rollen}</p>${v ? `<p>Volgorde: ${S.kaartVolgorde === 'metis' ? E(v.regel) : 'de volgorde van de regeltabel.'}</p>` : ''}
+  const hoe = uitleg('u:kaarten', 'Hoe dit werkt', `<p>Eén aanroep van het taalmodel per grootheid; de waarde geldt voor alle plekken van die grootheid. ${rollen}</p>${v ? `<p>Volgorde: ${S.kaartVolgorde === 'metis' ? E(v.regel) : 'de volgorde van de regeltabel.'}</p>` : ''}
 ${uitleg('systeemprompt', 'Systeemprompt (voor alle aanroepen gelijk) en Metis-vraag', `${pre(S.opname.spoor.systeem)}${metisUitlegHtml()}`)}`);
   return `${kop('Voorstellen beoordelen', 'Eén waarde per grootheid; akkoord, een andere waarde of afwijzen.')}
 <div class="pf-balk">${volgordeHtml()}${allesKnop('k:', gs.map((g) => `k:${g.id}`))}</div>
@@ -538,7 +538,7 @@ function clausulesHtml() {
 ${c.kansen.length ? `<dl class="pf-kansen">${c.kansen.map((k) => `<div${c.vlaggen.some((v) => v.code.endsWith(k.id)) ? ' class="vlag"' : ''}><dt>${E(k.id)}</dt><dd>${E(k.tekst)}</dd></div>`).join('')}</dl>` : `<p>${E(c.reden ?? '')}</p>`}
 ${vlagWaarschuwingen(c.vlaggen)}
 ${c.spoor ? uitleg(`mc:${c.id}`, 'Metis-aanroep: tekst, vragen en antwoorden', metisAanroepHtml(c.spoor)) : ''}`);
-  return `${kop('Clausules volgens Metis', `${x.gevlagd} van de ${x.totaal} clausules gevlagd. Metis verandert niets.`)}
+  return `${kop('Clausules volgens Metis', `${x.gevlagd} van de ${x.totaal} clausules gevlagd; Metis verandert niets.`)}
 ${x.reden ? `<p class="pf-fout">Metis niet gedraaid: ${E(x.reden)}</p>` : ''}
 <p class="pf-stilregel" id="pf-pervlag">${x.perVlag.map((v) => `${v.aantal} ${E(v.label)}`).join(' · ')}</p>
 ${uitleg('cm:regels', 'Wat de kansen betekenen', `<p>${wie('metis')}: per gekozen clausule vier kansen op een ja/nee-vraag: toetsbaar, maas, uitsluiting en relevant. Bij toetsbaar en relevant is laag een waarschuwing, bij maas en uitsluiting hoog.</p>
@@ -581,9 +581,10 @@ ${c.metisVlaggen?.length ? `${sub('Metis-vlaggen bij de clausule (alleen voor de
   };
   const export_ = `<span class="pf-knoppen" role="group" aria-label="Exporteren"><button type="button" class="btn pf-36" data-act="dl" data-f="csv">CSV</button><button type="button" class="btn pf-36" data-act="dl" data-f="md">Markdown</button><button type="button" class="btn pf-36" data-act="dl" data-f="json">JSON</button></span>`;
   return `${kop('Programma van eisen', `${m.aantalClausules} clausules; ${m.openPlekken.ingevuld} van ${m.openPlekken.totaal} open plekken ingevuld.`, export_)}
+<p class="pf-stilregel">${E(pve.disclaimer)}</p>
 <div class="pf-balk"><span class="seg-c" role="group" aria-label="Filter"><button type="button" data-act="pvef" data-v="alle" aria-pressed="${S.pveFilter === 'alle'}">Alle clausules</button><button type="button" data-act="pvef" data-v="open" aria-pressed="${S.pveFilter === 'open'}">Met open plekken</button></span>${allesKnop('pve:', lijst.map((c) => `pve:${c.id}`))}</div>
 <p class="pf-legenda"><span><mark class="pf-m-in">waarde</mark> ingevuld</span><span><mark class="pf-m-aan">waarde</mark> aangepast door ambtenaar</span><span><mark class="pf-m-vs">[voorstel]</mark> nog te beoordelen</span><span><mark class="pf-m-open">[open]</mark> nog in te vullen</span></p>
-${uitleg('pve:uitleg', 'Over dit PvE', `<p>${E(pve.disclaimer)}</p><p>Gemaakt in uw browser met <code>maakMeetbaarPve</code> uit de kern, op de opname plus uw beoordelingen. Open plekken: ${m.openPlekken.ingevuld} van ${m.openPlekken.totaal} ingevuld, ${m.openPlekken.open} nog open. Voorstellen: ${m.voorstellen.akkoord} akkoord, ${m.voorstellen.andereWaarde} aangepast, ${m.voorstellen.afgewezen} afgewezen, ${m.voorstellen.open} nog niet beoordeeld. De Markdown- en CSV-export zijn voor inschrijvers en bevatten geen Metis-signalen; de JSON is volledig en bevat ze wel.</p>`)}
+${uitleg('u:pve', 'Over dit PvE', `<p>${E(pve.disclaimer)}</p><p>Gemaakt in uw browser met <code>maakMeetbaarPve</code> uit de kern, op de opname plus uw beoordelingen. Open plekken: ${m.openPlekken.ingevuld} van ${m.openPlekken.totaal} ingevuld, ${m.openPlekken.open} nog open. Voorstellen: ${m.voorstellen.akkoord} akkoord, ${m.voorstellen.andereWaarde} aangepast, ${m.voorstellen.afgewezen} afgewezen, ${m.voorstellen.open} nog niet beoordeeld. De Markdown- en CSV-export zijn voor inschrijvers en bevatten geen Metis-signalen; de JSON is volledig en bevat ze wel.</p>`)}
 <div class="rijen pf-ruimte">${lijst.map(clausule).join('')}</div>`;
 }
 
@@ -621,7 +622,7 @@ function boomHtml() {
   };
   const sleutels = ['b:afv', 'b:gek', ...s.afvallers.map((a) => `b:afv:${a.regel}`), ...b.clausules.map((c) => `b:c:${c.id}`)];
   return `${kop('Redeneerboom', 'Van bibliotheek tot oordeel, voor elke open plek.')}
-<div class="pf-balk">${uitleg('b:uitleg', 'Hoe u de boom leest', `<p>De keten per open plek: clausule → open plek → soort (regel) → grootheid (regel) → passages (BM25, met bron) → voorstel (GreenPT) → controles (code) → zekerheid (regel) → kans dat de waarde past (Metis, alleen een signaal) → oordeel (ambtenaar, live uit uw beoordelingen). Elke clausule en elke open plek staat erin, ook als hij open blijft.${S.meetbaar.metisClausules ? ' Per gekozen clausule staat er daarnaast een Metis-stap met vier kansen en de vlaggen.' : ''}</p><p>Bij elke stap staat wie hem deed: ${Object.keys(P.WIE).map(wie).join(', ')}.</p>`)}${allesKnop('b:', sleutels)}</div>
+<div class="pf-balk">${uitleg('u:boom', 'Hoe u de boom leest', `<p>De keten per open plek: clausule → open plek → soort (regel) → grootheid (regel) → passages (BM25, met bron) → voorstel (GreenPT) → controles (code) → zekerheid (regel) → kans dat de waarde past (Metis, alleen een signaal) → oordeel (ambtenaar, live uit uw beoordelingen). Elke clausule en elke open plek staat erin, ook als hij open blijft.${S.meetbaar.metisClausules ? ' Per gekozen clausule staat er daarnaast een Metis-stap met vier kansen en de vlaggen.' : ''}</p><p>Bij elke stap staat wie hem deed: ${Object.keys(P.WIE).map(wie).join(', ')}.</p>`)}${allesKnop('b:', sleutels)}</div>
 <ul class="pf-boom pf-wortel"><li><div class="pf-bkop"><span class="pf-bt">Bibliotheek: ${s.bibliotheek} clausules</span><span class="stil">${wie('regel')} · selectie: ${E(s.bron ?? 'selecteer.py')}</span></div>
 <ul class="pf-boom"><li>${afv}</li><li>${boomDet('b:gek', `<span class="pf-bt">${s.gekozen} gekozen</span><span class="stil">${b.aantalPlekken} open plekken</span>`, `<ul class="pf-boom">${b.clausules.map(clausule).join('')}</ul>`)}</li></ul></li></ul>`;
 }
@@ -638,7 +639,7 @@ function trechterHtml() {
     const m = `${wie(s.wie)}${s.live ? ' · live' : ''}`;
     return s.detail ? rij(`tr:${i}`, { t: titel, voor, m }, `<p>${E(s.detail)}</p>`) : lijn({ t: titel, voor, m });
   };
-  return `${kop('Eisentrechter', 'Van bibliotheek tot goedgekeurd voorstel, berekend uit de opname.')}
+  return `${kop('Eisentrechter', 'Van bibliotheek tot goedgekeurd voorstel, uit de opname en uw beoordelingen.')}
 ${uitleg('tr:uitleg', 'Hoe u de trechter leest', '<p>Elk aantal is berekend uit de opname; de laatste stap uit uw beoordelingen in deze browser. De eenheid verandert onderweg (clausules, open plekken, voorstellen), dus de balken zijn geen percentages van één geheel.</p>')}
 <div class="rijen pf-ruimte pf-tr">${t.map(stap).join('')}</div>`;
 }

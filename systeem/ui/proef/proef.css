@@ -20,6 +20,8 @@
 .pf-stilregel{color:var(--muted);font-size:13px;margin:0 0 8px}
 .pf-ruimte{margin-top:16px}
 .pf .chip{flex:none}
+/* index.html maakt van .acc (accordeon in Naslag) een blok; een chip blijft inline (twee klassen wint). */
+.chip.acc{display:inline-flex}
 
 /* ---------- kop: casus als titel, scope als stille regel, keuzeschakelaar ---------- */
 .pf-kop-r{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
@@ -97,14 +99,13 @@ details.uitleg+.pf-balk{margin-top:12px}
 .pf mark{background:color-mix(in srgb,var(--accent) 26%,transparent);color:inherit;padding:0 2px;border-radius:3px}
 .pf-bronnen{margin-top:-6px}
 /* bron als kleine chip op één regel; de volledige naam staat in de title en in "Controles en zekerheid" */
-.chip.pf-bron{display:inline-block;max-width:100%;min-height:32px;padding:7px 14px;border-color:transparent;background:var(--raise);color:var(--ink);text-decoration:none;font-weight:400;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.chip.pf-bron{position:relative;display:inline-block;max-width:100%;min-height:32px;padding:7px 14px;border-color:transparent;background:var(--raise);color:var(--ink);text-decoration:none;font-weight:400;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 a.chip.pf-bron{min-height:36px;padding-block:9px}
 a.chip.pf-bron:hover{background:var(--raise2)}
 .pf-let{padding:10px 14px;border-left:2px solid var(--warn);border-radius:0 var(--r-klein) var(--r-klein) 0;background:color-mix(in srgb,var(--warn) 9%,transparent);color:var(--ink);font-size:14px;line-height:1.55}
 .pf-oordeel{display:grid;gap:12px}
 .pf-oo{display:flex;align-items:flex-start;gap:8px;font-size:14px;color:var(--muted)}
-.pf-meerinfo{display:grid;justify-items:start;gap:2px;margin-top:4px}
-.pf-meerinfo>details{width:100%}
+.pf-meerinfo{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin-top:4px}
 .pf-metis{font-size:14px}
 .pf-alt p+p,.pf-alt blockquote,.pf-alt .pf-ctl{margin-top:8px}
 
@@ -113,9 +114,11 @@ a.chip.pf-bron:hover{background:var(--raise2)}
 .pf-feit{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:2px 20px;font-size:14px;line-height:1.5}
 .pf-feit>span:first-child{color:var(--muted)}
 .pf-feit>span:last-child{color:var(--ink);overflow-wrap:anywhere;min-width:0}
-.uitleg-b p+p,.uitleg-b p+ul,.uitleg-b ul+p{margin-top:10px}
-.uitleg-b details.uitleg{margin-top:4px}
-.uitleg-b details.uitleg>summary{margin-left:-12px}
+.pf .uitleg-b p+p,.pf .uitleg-b p+ul,.pf .uitleg-b ul+p{margin-top:10px}
+.pf .uitleg-b details.uitleg{margin-top:4px}
+.pf .uitleg-b details.uitleg>summary{margin-left:-12px}
+/* aanraakdoel van minstens 36px voor de uitleg-uitklapper (thema.css: 32px) */
+details.pf-u>summary{min-height:36px}
 
 /* ---------- controles en zekerheid ---------- */
 .pf-ctl{list-style:none;padding:0;margin:0;display:grid;gap:4px}
@@ -131,17 +134,16 @@ a.chip.pf-bron:hover{background:var(--raise2)}
 /* ---------- formulieren ---------- */
 .pf-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;padding-top:4px}
 .pf-form label{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--muted);min-width:0}
-.pf-form .veld{width:100%;font-size:15px}
+.pf-form .veld,.pf-door .veld{width:100%;font-size:15px;font-weight:400}
 .pf-form .pf-groei{flex:1 1 260px}
 .pf-form .pf-fout{flex:1 1 100%}
-select.veld{padding-right:32px}
+.pf select.veld{padding-right:32px}
 
 /* ---------- overzicht: kerngetallen op één regel ---------- */
 .pf-getallen{display:flex;flex-wrap:wrap;gap:24px 56px;margin:8px 0 40px}
 .pf-getal b{display:block;font-size:28px;font-weight:500;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .pf-getal span{display:block;margin-top:6px;color:var(--muted);font-size:13px}
-.pf-groepen{display:grid;justify-items:start;gap:2px}
-.pf-groepen>details{width:100%}
+.pf-groepen{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
 .pf-reden+.pf-reden{margin-top:12px}
 .pf-prof{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .pf-prof .pf-ink{flex:1 1 auto}
