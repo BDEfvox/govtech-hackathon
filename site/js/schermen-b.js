@@ -706,8 +706,12 @@
       CS.leren.registreerToevoeging({ organisatie: a.organisatie || '', tender: a.tender || '', groep: (tt && tt.groep) || '', eisId: eid });
     });
   }
+  // Kantoor: zolang er wijzigingen bij het Kantoor liggen, zijn afdrukken en downloaden van het sjabloon uitgeschakeld.
+  var kantoorBlok = false;
+  function kUit() { return kantoorBlok ? ' disabled aria-disabled="true"' : ''; }
+  var KANTOOR_ACTIES = { alles: 1, tender: 1, pve: 1, motivering: 1, download: 1, verantwoording: 1, print: 1 };
   function downloadRij(actie, id, tekst, doel) {
-    return '<li><button type="button" class="knop knop--link knop--klein" data-actie="' + esc(actie) + '" data-niveau="' + esc(id) + '">' + esc(tekst) + '</button> <span class="downloads__doel">' + esc(doel) + '</span></li>';
+    return '<li><button type="button" class="knop knop--link knop--klein" data-actie="' + esc(actie) + '" data-niveau="' + esc(id) + '"' + (KANTOOR_ACTIES[actie] ? kUit() : '') + '>' + esc(tekst) + '</button> <span class="downloads__doel">' + esc(doel) + '</span></li>';
   }
 
   function ondertekenbaar(e) { return !!(e.aangepast || e.geleerd || e.toegevoegd || e.opgenomen || e.vervallen); }
@@ -875,6 +879,66 @@
     return uit;
   }
 
+  function kantoorContext(state) {
+    var a = state.aankoop || {}, z = state.zelf || {};
+    var n = null;
+    try { n = CS.niveau && CS.niveau.selecteer ? CS.niveau.selecteer(state).niveau : CS.selectie.niveauVan(z.niveau); } catch (e) { n = null; }
+    return { tendersoort: a.tender || '', organisatie: a.organisatie || '', sealNiveau: n == null ? '' : n };
+  }
+  function zetKantoorBlok(state) {
+    kantoorBlok = !!(CS.kantoor && !CS.kantoor.magDownloaden(CS.kantoor.vanState(state)).mag);
+    return kantoorBlok;
+  }
+  var KANTOOR_REGEL = 'Deze eis is nog onderhevig aan wijziging door het Kantoor.';
+  var kantoorForm = null;   // { soort: 'weghalen', eisId, titel } of { soort: 'toevoegen' }
+  function kantoorMelding(state) {
+    if (!CS.kantoor) return '';
+    var n = CS.kantoor.aantal(CS.kantoor.vanState(state));
+    if (!n) return '';
+    return '<div class="melding melding--waarschuwing kantoor-melding" id="kantoor-melding"><p><strong>' + esc(n === 1 ? '1 wijziging ligt bij het Kantoor.' : n + ' wijzigingen liggen bij het Kantoor.') + '</strong> ' + esc(CS.kantoor.REDEN_BLOKKADE) + '</p>' +
+      '<p class="print-verberg"><button type="button" class="knop knop--secundair knop--klein" data-kantoor="export">Download terugkoppeling voor het Kantoor</button></p></div>';
+  }
+  function kantoorFormulier(state, f) {
+    var uid = 'kantoor-form';
+    var nieuw = f.soort === 'toevoegen';
+    return '<div class="kantoor-form" id="' + uid + '" role="group" aria-labelledby="' + uid + '-kop"><h3 class="kantoor-form__kop" id="' + uid + '-kop">' + esc(nieuw ? 'Eis toevoegen' : 'Eis weghalen: ' + f.titel) + '</h3>' +
+      (nieuw ? '<div class="veld"><label for="' + uid + '-titel">Titel van de eis</label><input type="text" class="invoer" id="' + uid + '-titel"></div>' +
+        '<div class="veld"><label for="' + uid + '-tekst">Tekst van de eis</label><textarea id="' + uid + '-tekst" rows="4"></textarea></div>' : '') +
+      '<fieldset class="keuzegroep"><legend class="keuzegroep__legenda">' + esc(nieuw ? 'Waarom voegt u deze eis toe?' : 'Waarom haalt u deze eis weg?') + '</legend>' +
+      '<label class="radio"><input type="radio" name="' + uid + '-keuze" value="tender"><span class="radio__tekst"><span>' + esc(CS.kantoor.KEUZES.tender) + '</span></span></label>' +
+      '<label class="radio"><input type="radio" name="' + uid + '-keuze" value="systeemfout"><span class="radio__tekst"><span>' + esc(CS.kantoor.KEUZES.systeemfout) + '</span></span></label></fieldset>' +
+      '<div class="veld"><label for="' + uid + '-toelichting">Korte toelichting</label><textarea id="' + uid + '-toelichting" rows="3"></textarea></div>' +
+      '<p class="eis__fout" role="alert" hidden></p>' +
+      '<div class="knoppenrij print-verberg"><button type="button" class="knop knop--primair knop--klein" data-kantoor="opslaan">Opslaan</button>' +
+      '<button type="button" class="knop knop--secundair knop--klein" data-kantoor="annuleer">Annuleren</button></div></div>';
+  }
+  function kantoorEisen(state, r, item) {
+    var K = CS.kantoor, w = K.vanState(state);
+    var rij = function (e) {
+      var wij = K.weggehaald(w, e.id);
+      var kern = e.wettelijk_altijd;
+      var open = kantoorForm && kantoorForm.soort === 'weghalen' && kantoorForm.eisId === e.id;
+      var li = item(e).replace(/<\/li>$/, '');
+      var knop;
+      if (wij) {
+        li = li.replace('<li>', '<li class="eis--vervallen" data-kantoor-eis="' + esc(e.id) + '">') + '<br><span class="toelichting">Weggehaald door u.</span> <span class="toelichting kantoor-regel">' + esc(KANTOOR_REGEL) + '</span>';
+        knop = '<button type="button" class="knop knop--link knop--klein" data-kantoor="terugzetten" data-wijziging="' + esc(wij.id) + '">Terugzetten<span class="verborgen"> ' + esc(e.titel) + '</span></button>';
+      } else {
+        li = li.replace('<li>', '<li data-kantoor-eis="' + esc(e.id) + '">');
+        knop = kern ? '<span class="toelichting">Wettelijke ondergrens: kan niet weg.</span>'
+          : '<button type="button" class="knop knop--secundair knop--klein" data-kantoor="weghalen" data-eis-id="' + esc(e.id) + '" data-titel="' + esc(e.titel) + '">Eis weghalen<span class="verborgen"> ' + esc(e.titel) + '</span></button>';
+      }
+      return li + '<div class="print-verberg kantoor-knop">' + knop + '</div>' + (open ? kantoorFormulier(state, kantoorForm) : '') + '</li>';
+    };
+    var nieuwe = K.toegevoegd(w).map(function (x) {
+      return '<li data-kantoor-nieuw="' + esc(x.id) + '"><strong>' + esc(x.titel) + '</strong> <span class="label label--neutraal">Toegevoegd</span><br><span class="toelichting">' + esc(x.nieuweEis.tekst) + '</span><br>' +
+        '<span class="toelichting kantoor-regel">' + esc(KANTOOR_REGEL) + '</span><div class="print-verberg kantoor-knop"><button type="button" class="knop knop--link knop--klein" data-kantoor="terugzetten" data-wijziging="' + esc(x.id) + '">Weer weghalen<span class="verborgen"> ' + esc(x.titel) + '</span></button></div></li>';
+    });
+    var nieuwKnop = kantoorForm && kantoorForm.soort === 'toevoegen' ? kantoorFormulier(state, kantoorForm)
+      : '<p class="print-verberg"><button type="button" class="knop knop--secundair knop--klein" data-kantoor="toevoegen">Eis toevoegen</button></p>';
+    return '<ul class="lijst kantoor-eisen">' + r.gekozen.map(rij).join('') + nieuwe.join('') + '</ul>' + nieuwKnop;
+  }
+
   function downloadExport(state, soort) {
     var z = state.zelf || {}, r = zelfSelectie(state);
     var o = { onderbouwing: z.onderbouwing, voorstel: z.voorstel || null, formule: (CS.formuleUi && CS.formuleUi.exportVan(state)) || null };
@@ -891,7 +955,7 @@
     var aanwezig = !!(CS.sjabloon && typeof CS.sjabloon.maak === 'function');
     var contracten = haalIndeling(state).comps.filter(function (c) { return (niveauId(c.niveau) || c.niveau) !== 'uitzoeken'; });
     if (!aanwezig || !contracten.length || typeof CS.sjabloon.downloadAlles !== 'function') return '<div id="resultaat-melding" aria-live="polite"></div>';
-    return '<div id="resultaat-melding" aria-live="polite"></div><div class="knoppenrij print-verberg"><button type="button" class="knop knop--primair" data-actie="alles">Download alles in één document</button></div>' +
+    return '<div id="resultaat-melding" aria-live="polite"></div><div class="knoppenrij print-verberg"><button type="button" class="knop knop--primair" data-actie="alles"' + kUit() + '>Download alles in één document</button></div>' +
       '<p class="downloads__doel">Programma van Eisen, motivering per eis en contractsjabloon achter elkaar in één Word-bestand.</p>';
   }
   function eindVoet(state, r) {
@@ -918,9 +982,9 @@
     if (CS.leren && typeof CS.leren.download === 'function') {
       losse += downloadRij('leren-export', '', 'Download geleerde aanpassingen', 'Uw eerdere wijzigingen op grond van de wet, om te delen.');
     }
-    losse += '<li><button type="button" class="knop knop--link knop--klein" data-export="csv">Eisenset als CSV</button> <button type="button" class="knop knop--link knop--klein" data-export="json">Eisenset als JSON</button></li>';
+    losse += '<li><button type="button" class="knop knop--link knop--klein" data-export="csv"' + kUit() + '>Eisenset als CSV</button> <button type="button" class="knop knop--link knop--klein" data-export="json"' + kUit() + '>Eisenset als JSON</button></li>';
     h += '<details class="uitklap print-verberg" data-sleutel="losse"><summary>Losse onderdelen</summary><ul class="downloads">' + losse + '</ul></details>';
-    h += '<div class="knoppenrij print-verberg"><button type="button" class="knop knop--secundair" data-actie="print">Print dit overzicht</button>' +
+    h += '<div class="knoppenrij print-verberg"><button type="button" class="knop knop--secundair" data-actie="print"' + kUit() + '>Print dit overzicht</button>' +
       '<button type="button" class="knop knop--link" data-actie="opnieuw">Opnieuw beginnen</button></div>';
     return h;
   }
@@ -928,6 +992,7 @@
   // eind: het resultaat van de vijf stappen (met Word-downloads en Ons systeem); anders het resultaat van de ingang "Ik weet het niveau al".
   function zelfResultaat(state, eind) {
     var a = state.aankoop || {}, z = state.zelf || {}, r = zelfSelectie(state);
+    zetKantoorBlok(state);
     var doel = state.ingang === 'zelf' ? 'aankoop' : 'indeling';
     // R-TENDER staat niet in de lijst; R-NIVEAU is één ingeklapte groep; de rest staat per eis met reden.
     var zicht = r.afvallers.filter(function (x) { return x.zichtbaar && x.regel !== 'R-TENDER'; });
@@ -969,11 +1034,11 @@
       overzichtRij('SEAL-niveau of profiel', /^profiel/.test(z.niveau || '') ? 'Profiel ' + z.niveau.slice(-1) + ' (SEAL-' + r.niveau + ')' : 'SEAL-' + r.niveau, doel) +
       overzichtRij('Scope', scopeTekst, doel) +
       overzichtRij('Omvang', (CS.selectie.omvangKlassen()[z.omvang] || {}).omschrijving || 'Niet bekend', doel) + '</dl>';
-    var voet = eind ? eindVoet(state, r) : '<h2 class="tussenkop">Eisenset downloaden</h2><p class="print-verberg"><button type="button" class="knop knop--secundair knop--klein" data-export="csv">Eisenset als CSV</button> <button type="button" class="knop knop--secundair knop--klein" data-export="json">Eisenset als JSON</button></p>';
-    return '<div class="melding melding--succes"><p>SEAL-' + r.niveau + ': ' + esc(aantalTekst(r.gekozen.length, 'eis', 'eisen')) + ' voor het hele systeem.</p></div>' +
+    var voet = eind ? eindVoet(state, r) : '<h2 class="tussenkop">Eisenset downloaden</h2><p class="print-verberg"><button type="button" class="knop knop--secundair knop--klein" data-export="csv"' + kUit() + '>Eisenset als CSV</button> <button type="button" class="knop knop--secundair knop--klein" data-export="json"' + kUit() + '>Eisenset als JSON</button></p>';
+    return kantoorMelding(state) + '<div class="melding melding--succes"><p>SEAL-' + r.niveau + ': ' + esc(aantalTekst(r.gekozen.length, 'eis', 'eisen')) + ' voor het hele systeem.</p></div>' +
       (eind ? eindKop(state) : '') + keuzes +
       ((state.ingang === 'zelf' && z.via === 'formule' && CS.formuleUi) ? CS.formuleUi.resultaatHtml(state) : '') +
-      '<h2 class="tussenkop">Eisen</h2><details class="uitklap"><summary>' + esc(aantalTekst(r.gekozen.length, 'eis', 'eisen')) + '</summary><ul class="lijst">' + r.gekozen.map(item).join('') + '</ul></details>' +
+      '<h2 class="tussenkop">Eisen</h2><details class="uitklap" data-sleutel="kantoor-eisen"' + (kantoorForm || (CS.kantoor && CS.kantoor.aantal(CS.kantoor.vanState(state))) ? ' open' : '') + '><summary>' + esc(aantalTekst(r.gekozen.length, 'eis', 'eisen')) + '</summary>' + (CS.kantoor ? kantoorEisen(state, r, item) : '<ul class="lijst">' + r.gekozen.map(item).join('') + '</ul>') + '</details>' +
       '<h2 class="tussenkop">Weggevallen eisen</h2>' +
       (perEis.length ? '<details class="uitklap"' + (eind ? '' : ' open') + '><summary>' + esc(aantalTekst(perEis.length, 'eis valt', 'eisen vallen') + ' af door scope, omvang of gegevens') + '</summary><ul class="lijst">' + perEis.map(item).join('') + '</ul></details>' : '<p>Geen eisen vallen af door scope of omvang.</p>') +
       (niveauGroep.length ? '<details class="uitklap"><summary>' + esc(aantalTekst(niveauGroep.length, 'eis geldt', 'eisen gelden') + ' pas vanaf een ander niveau') + '</summary><ul class="lijst">' + niveauGroep.map(item).join('') + '</ul></details>' : '') +
@@ -1045,7 +1110,8 @@
       var a = state.aankoop || {};
       try { if (CS.geheugen && typeof CS.geheugen.bewaarTender === 'function') { CS.geheugen.bewaarTender(state); } } catch (eg) { /* defensief */ }
       var buiten = lijstVan(aanwezig && CS.sjabloon.buitenKolommen ? CS.sjabloon.buitenKolommen(state) : []);
-      var h = onboardingMelding(state) + '<div id="resultaat-melding" aria-live="polite"></div>';
+      zetKantoorBlok(state);
+      var h = kantoorMelding(state) + onboardingMelding(state) + '<div id="resultaat-melding" aria-live="polite"></div>';
       if (n && aanwezig) {
         h += '';
       } else if (n) {
@@ -1054,7 +1120,7 @@
         h += '<div class="melding melding--waarschuwing"><p>Wij konden nog geen sjabloon maken.</p></div>';
       }
       if (n && aanwezig && typeof CS.sjabloon.downloadAlles === 'function') {
-        h += '<div class="knoppenrij print-verberg"><button type="button" class="knop knop--primair" data-actie="alles">Download alles in één document</button></div>' +
+        h += '<div class="knoppenrij print-verberg"><button type="button" class="knop knop--primair" data-actie="alles"' + kUit() + '>Download alles in één document</button></div>' +
           '<p class="downloads__doel">Programma van Eisen, motivering per eis en contractsjabloon achter elkaar in één Word-bestand.</p>';
       }
       h += overzichtHtml(state);
@@ -1094,7 +1160,7 @@
         losse += downloadRij('leren-export', '', 'Download geleerde aanpassingen', 'Uw eerdere wijzigingen op grond van de wet, om te delen.');
       }
       if (losse) { h += '<details class="uitklap print-verberg" data-sleutel="losse"><summary>Losse onderdelen</summary><ul class="downloads">' + losse + '</ul></details>'; }
-      h += '<div class="knoppenrij print-verberg"><button type="button" class="knop knop--secundair" data-actie="print">Print dit overzicht</button>' +
+      h += '<div class="knoppenrij print-verberg"><button type="button" class="knop knop--secundair" data-actie="print"' + kUit() + '>Print dit overzicht</button>' +
         '<button type="button" class="knop knop--link" data-actie="opnieuw">Opnieuw beginnen</button></div>';
       var disc = (CS.sjabloonTeksten && CS.sjabloonTeksten.disclaimer) || DISCLAIMER;
       h += '<div class="melding melding--waarschuwing"><p>' + esc(disc) + '</p></div>';
@@ -1289,11 +1355,59 @@
         var t = ev.target;
         if (t.matches && t.matches('.aftekenaar__anders, .aftekenaar__naam')) { var bx = dichtstbij(t, '.aftekenaar', el); if (bx) { leesAftekenaar(bx); } }
       });
+      function kantoorKlik(kk) {
+        var K = CS.kantoor, soort = kk.getAttribute('data-kantoor');
+        var w = K.vanState(state);
+        if (soort === 'export') {
+          var blob = new Blob([K.exportJson(w, kantoorContext(state))], { type: 'application/json' });
+          var an = document.createElement('a');
+          an.href = URL.createObjectURL(blob); an.download = 'terugkoppeling-voor-het-kantoor.json';
+          document.body.appendChild(an); an.click(); document.body.removeChild(an);
+          setTimeout(function () { URL.revokeObjectURL(an.href); }, 1000);
+          return;
+        }
+        if (soort === 'weghalen') { kantoorForm = { soort: 'weghalen', eisId: kk.getAttribute('data-eis-id'), titel: kk.getAttribute('data-titel') }; verversStand(function () {}); return; }
+        if (soort === 'toevoegen') { kantoorForm = { soort: 'toevoegen' }; verversStand(function () {}); return; }
+        if (soort === 'annuleer') { kantoorForm = null; verversStand(function () {}); return; }
+        if (soort === 'terugzetten') {
+          var tz = K.terugzetten(w, kk.getAttribute('data-wijziging'));
+          if (tz.ok) { K.zetInState(state, tz.wachtrij); if (CS.geheugen) { CS.geheugen.bewaarKantoor(tz.wachtrij); } app.bewaar(); verversStand(function () {}); }
+          return;
+        }
+        if (soort === 'opslaan') {
+          var f = kantoorForm, form = dichtstbij(kk, '.kantoor-form', el);
+          if (!f || !form) { return; }
+          var rd = form.querySelector('input[type=radio]:checked');
+          var val = function (suffix) { var x = form.querySelector('#kantoor-form-' + suffix); return x ? x.value : ''; };
+          var inv = { keuze: rd ? rd.value : '', toelichting: val('toelichting'), context: kantoorContext(state) };
+          var res;
+          if (f.soort === 'weghalen') {
+            var kern = false;
+            zelfSelectie(state).gekozen.forEach(function (e) { if (e.id === f.eisId && e.wettelijk_altijd) { kern = true; } });
+            inv.eisId = f.eisId; inv.titel = f.titel; inv.wettelijk = kern;
+            res = K.weghalen(w, inv);
+          } else { inv.titel = val('titel'); inv.tekst = val('tekst'); res = K.toevoegen(w, inv); }
+          if (!res.ok) {
+            var fe = form.querySelector('.eis__fout');
+            if (fe) { fe.textContent = res.fout; fe.hidden = false; }
+            var fx = !rd ? form.querySelector('input[type=radio]') : null;
+            if (fx) { fx.focus(); }
+            return;
+          }
+          K.zetInState(state, res.wachtrij);
+          if (CS.geheugen) { CS.geheugen.bewaarKantoor(res.wachtrij); }
+          kantoorForm = null;
+          app.bewaar(); verversStand(function () {});
+        }
+      }
       bind(el, 'resultaat', 'click', function (ev) {
         var t = ev.target;
+        var kk = CS.kantoor ? dichtstbij(t, '[data-kantoor]', el) : null;
+        if (kk) { ev.preventDefault(); try { kantoorKlik(kk); } catch (ek) { melding('fout', 'Dit is niet gelukt. Probeer het opnieuw.'); } return; }
         var ex = dichtstbij(t, '[data-export]', el);
         if (ex) {
           ev.preventDefault();
+          if (zetKantoorBlok(state)) { return; }
           try { downloadExport(state, ex.getAttribute('data-export')); } catch (ee) { melding('fout', 'Dit is niet gelukt. Probeer het opnieuw.'); }
           return;
         }
@@ -1360,9 +1474,10 @@
         var actie = knop.getAttribute('data-actie');
         var niveau = knop.getAttribute('data-niveau');
         ev.preventDefault();
+        if (KANTOOR_ACTIES[actie] && zetKantoorBlok(state)) { return; }
         try {
           if (actie === 'print') { root.print(); }
-          else if (actie === 'opnieuw') { wijzigingMelding = null; bewerkOpen = ''; app.opnieuw(); }
+          else if (actie === 'opnieuw') { wijzigingMelding = null; bewerkOpen = ''; kantoorForm = null; app.opnieuw(); }
           else if (actie === 'alles') { CS.sjabloon.downloadAlles(state).then(function () { registreerToevoegingen(state); }).catch(function (e6) { melding('fout', 'Dit is niet gelukt. Probeer het opnieuw. ' + (e6 && e6.message ? e6.message : '')); }); }
           else if (actie === 'tender') { CS.sjabloon.downloadTender(state); registreerToevoegingen(state); }
           else if (actie === 'leren-export') { CS.leren.download(); }

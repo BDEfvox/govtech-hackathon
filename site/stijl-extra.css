@@ -191,3 +191,13 @@ details.uitklap[open] > summary::after, .catalogus__domein[open] > summary::afte
 .os-eis [aria-pressed="true"] { background: var(--blauw-licht); border-color: var(--blauw-donker); font-weight: bold; }
 .aanbevelingen { margin-top: .5rem; }
 .aanbevelingen__kop { font-size: 1rem; margin: .75rem 0 .25rem; }
+
+/* Kantoor: eisen weghalen of toevoegen met terugkoppeling */
+.kantoor-melding p { margin: 0 0 .5rem; }
+.kantoor-melding p:last-child { margin-bottom: 0; }
+.kantoor-regel { font-weight: 600; }
+.kantoor-knop { margin-top: .5rem; }
+.kantoor-form { margin: .75rem 0; padding: 1rem; border: 1px solid var(--grijs-2, #ccc); border-radius: 4px; background: #fff; max-width: 40rem; }
+.kantoor-form__kop { margin: 0 0 .75rem; font-size: 1.1rem; }
+.kantoor-eisen > li.eis--vervallen strong { color: var(--grijs-3); text-decoration: line-through; }
+.knop:disabled { opacity: .5; cursor: not-allowed; }
