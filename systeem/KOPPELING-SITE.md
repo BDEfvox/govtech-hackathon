@@ -134,7 +134,7 @@ ontbrekende geschikte provider of het ontbreken van een gecontroleerde waarde. `
 of de provider geschikt is; het bewijst niet dat alle aanroepen slaagden. Bij `bron: 'mock'` moet zichtbaar MOCK staan.
 Een oudere opname zonder Metis-velden toont "geen Metis-kans beschikbaar".
 
-### Daarna: elke clausule door Metis
+### Daarna: de clausules door Metis, gekozen en afgevallen
 
 Het aanmaken doet dit niet (grens van 50 subrequests). Roep de stap zelf aan en herhaal tot `klaar`; je kunt de
 voorstellen intussen al tonen.
@@ -147,16 +147,19 @@ async function controleerClausules(id, toon) {
     var uit = await res.json();
     if (!res.ok) throw new Error(uit.fout);
     toon(uit);                                  // altijd het hele bijgewerkte resultaat
-    var v = uit.metisClausules.voortgang;       // { gedaan, totaal, klaar }
+    var v = uit.metisVoortgang;                 // { gedaan, totaal, klaar }: clausules en afvallers samen
     if (v.klaar || v.gedaan <= gedaan) return uit;
     gedaan = v.gedaan;
   }
 }
 ```
 
-- Bij 46 clausules zijn dat twee aanroepen (hoogstens 40 per keer). Is de ronde klaar, dan doet nog een aanroep niets.
+- Eerst komen de gekozen clausules, daarna de afvallers, hoogstens 40 per keer. In de demo (46 en 42) zijn dat drie
+  aanroepen. Is alles klaar, dan doet nog een aanroep niets. Wacht niet alleen op `metisClausules.voortgang.klaar`: dan
+  mis je de afvallers.
 - Opnieuw draaien: body `{ "opnieuw": true }`, **alleen in de eerste aanroep**; herhaal daarna zonder body.
-- Bij `metisClausules.fouten > 0`: toon een waarschuwing. Een mislukte clausule komt alleen met `opnieuw` terug.
+- Bij `metisClausules.fouten > 0` of `metisAfvallers.fouten > 0`: toon een waarschuwing. Een mislukte clausule komt
+  alleen met `opnieuw` terug.
 - Toon bij elke clausule `signalen.vlaggen[]` (`code` en `uitleg`) en eventueel de vier kansen uit `metis`. Bij
   `signalen.bron === 'niet-gedraaid'`: "Metis niet gedraaid" met `reden`. Zonder `signalen`: nog niet gecontroleerd.
   Geen van beide is groen of "geen problemen". Bij `bron: 'mock'` moet zichtbaar MOCK staan.
@@ -169,6 +172,11 @@ async function controleerClausules(id, toon) {
 | `maas` | Een leverancier kan de eis mogelijk ontwijken. |
 | `uitsluiting` | Mogelijk uitsluiting op herkomst: controleer het benoemde risico en de proportionaliteit. |
 | `mogelijk-niet-relevant` | Metis twijfelt of de clausule bij deze opdracht hoort. De selectieregel beslist; bespreek het. |
+
+**Afvallers** staan in `uit.selectie.afvallers[]`. Na de controle heeft elk `signalen`, en met een kans ook
+`metis.relevant`. Toon bij de reden van het afvallen de vlag `mogelijk-gemist` (kans 0,6 of hoger) met `uitleg`: "de
+regel liet haar weg, Metis acht haar wel passend". Voeg de clausule niet zelf toe. Afvallers op niveau (`R-NIVEAU`)
+worden niet gevraagd (`signalen.bron === 'niet-gedraaid'`, met reden); dat is geen goed- of afkeuring.
 
 ## 3. Oordeel terugsturen
 
@@ -207,8 +215,8 @@ Niet-beoordeelde voorstellen staan er als "[voorstel: …, nog niet beoordeeld]"
 Na akkoord of een gekozen alternatief bewaart `beoordeling.metisKans` de kans van de gekozen waarde (`null` zonder
 kans). Een eigen waarde van de ambtenaar heeft geen kans. In de JSON staat `clausules[].plekken[].metisKans` bij een
 passende gekozen waarde en ook bij een nog niet beoordeeld voorstel. Na de ronde per clausule staan in de JSON ook
-`clausules[].metis` en `clausules[].metisVlaggen`. Markdown en CSV bevatten geen Metis-kansen of -vlaggen: dat zijn de
-documenten voor inschrijvers.
+`clausules[].metis` en `clausules[].metisVlaggen`, en in `afvallers[]` per afvaller met een kans `metis` en `vlaggen`.
+Markdown en CSV bevatten geen Metis-kansen of -vlaggen: dat zijn de documenten voor inschrijvers.
 
 ## 5. Afspraak: de open plek is de interface
 
