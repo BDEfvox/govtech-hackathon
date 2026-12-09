@@ -482,7 +482,15 @@
     var a = state && state.aanpassingen;
     var n = a && compartiment && a[compartiment.niveau];
     var x = n && id != null ? n[id] : null;
+    if (!(x && typeof x === 'object') && kantoorWeg(state, id)) return { vervallen: true };
     return (x && typeof x === 'object') ? x : null;
+  }
+  // Een eis die de ambtenaar via het Kantoor heeft weggehaald (state.aanpassingen.kantoor) geldt niet meer; de wettelijke ondergrens blijft.
+  function kantoorWeg(state, id) {
+    var w = state && state.aanpassingen && state.aanpassingen.kantoor;
+    if (!Array.isArray(w) || id == null || !w.some(function (x) { return x && x.soort === 'weghalen' && x.eisId === id; })) return false;
+    var art = (Array.isArray(teksten().artikelen) ? teksten().artikelen : []).filter(function (a) { return a && a.id === id; })[0];
+    return !(art && isWettelijk(art));
   }
 
   function plat(x, ctx) { return lijst(x).map(function (s) { return vul(s, ctx); }).join('\n'); }
@@ -1063,8 +1071,23 @@
     var b = (state && state.buiten) || {};
     return ((state && state.kolommen) || []).filter(function (k) { return k && b[k.id]; });
   }
+  // Heeft de ambtenaar een niveau voor het hele systeem bevestigd (stap Indeling), dan is er één compartiment op dat niveau.
+  function opBevestigdNiveau(state, comps) {
+    var z = state && state.zelf;
+    if (!z || z.bevestigd !== true || state.ingang === 'zelf' || !/^seal[0-4]$/.test(z.niveau || '')) return comps;
+    var alle = comps.filter(function (c) { return c.niveau !== 'uitzoeken'; });
+    if (!alle.length && !comps.length) return comps;
+    var info = null;
+    ((regels().niveaus) || []).forEach(function (n) { if (n.id === z.niveau) info = n; });
+    var kol = [], soorten = [];
+    comps.forEach(function (c) {
+      (c.kolommen || []).forEach(function (e) { kol.push(e); });
+      (c.soorten || []).forEach(function (s) { if (soorten.indexOf(s) < 0) soorten.push(s); });
+    });
+    return [{ niveau: z.niveau, info: info || niveauObj(z.niveau), kolommen: kol, soorten: soorten }];
+  }
   function ruweComps(state) {
-    try { return (CS.indeling && CS.indeling.compartimenten(state)) || []; } catch (e) { return []; }
+    try { return opBevestigdNiveau(state, (CS.indeling && CS.indeling.compartimenten(state)) || []); } catch (e) { return []; }
   }
   // Compartimenten zonder de gegevens die buiten de uitbesteding blijven.
   function compartimenten(state) {

@@ -22,7 +22,7 @@
 .melding a:not(.knop):hover { color: var(--link-alt-hover); }
 
 /* ============ Tabellen ============ */
-.tabelwrap { overflow-x: auto; max-width: 100%; margin: 0 0 var(--ruimte-l); border: 0; }
+.tabelwrap, .tabel-wrap { overflow-x: auto; max-width: 100%; margin: 0 0 var(--ruimte-l); border: 0; }
 table.tabel {
   width: 100%; border-collapse: collapse; background: var(--vlak); color: var(--tekst);
   font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift);
@@ -285,6 +285,21 @@ ul.eisen__lijst { margin-left: 0; }
 .weggevallen__lijst p { margin: 4px 0; }
 .svbmaatregelen li { margin-bottom: var(--ruimte-xs); }
 
+/* ============ Kantoor: een eis weghalen of toevoegen, met terugkoppeling ============ */
+.kantoor-melding p { margin: 0 0 var(--ruimte-s); }
+.kantoor-melding p:last-child { margin-bottom: 0; }
+/* De regel van het Kantoor staat als kleine, vette regel onder de eis. */
+.kantoor-regel, span.toelichting.kantoor-regel { display: block; margin: 2px 0 0; font-weight: 600; }
+.kantoor-knop { margin-top: var(--ruimte-s); }
+/* Het formulier is een grijs vlak, zoals een formulierblok van rijksoverheid.nl. */
+.kantoor-form { max-width: 40rem; margin: var(--ruimte-m) 0; padding: var(--ruimte-l); background: var(--vlak); }
+.kantoor-form__kop { margin: 0 0 var(--ruimte-m); font-size: var(--fs-subkop); line-height: var(--lh-subkop); }
+.kantoor-form > :last-child { margin-bottom: 0; }
+.kantoor-eisen > li.eis--vervallen strong { color: var(--tekst-zacht); text-decoration: line-through; }
+/* Lijst zonder opsommingstekens (de regels beginnen zelf met een vinkje of een label). */
+.lijst--vinkjes, ul.lijst--vinkjes { list-style: none; margin-left: 0; padding-left: 0; }
+.lijst--vinkjes > li { margin-bottom: 0; }
+
 /* ============ Downloads en bronnen: linklijst met een pijltje ervoor ============ */
 .downloads, .bronnen__lijst { list-style: none; margin: var(--ruimte-s) 0 var(--ruimte-m); padding: 0; }
 ul.downloads, ol.bronnen__lijst { margin-left: 0; }
@@ -403,7 +418,7 @@ ul.casussen__lijst, .casussen__lijst {
   details.uitklap > summary { padding: 8px 0; }
   details.uitklap > summary::before { display: none; }
   details.uitklap:not([open]) > :not(summary) { display: block; }
-  .tabelwrap { overflow: visible; }
+  .tabelwrap, .tabel-wrap { overflow: visible; }
 }
 /* Apart gehouden: een onbekend pseudo-element zou anders de regels hierboven ongeldig maken. */
 @media print {

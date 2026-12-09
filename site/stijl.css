@@ -284,7 +284,7 @@ blockquote > :last-child { margin-bottom: 0; }
 .inhoud:focus { outline: none; }
 .inhoud--breed { grid-template-columns: var(--zijrand) minmax(0, var(--breedte-breed)) var(--zijrand); }
 .inhoud--breed > :not(#scherm), .inhoud--breed > #scherm > * { width: 100%; max-width: var(--breedte-smal); margin-inline: auto; }
-.inhoud--breed > #scherm > :is(.tabelwrap, .kaartenrij, table, .document, .kolomvoorbeeld, .cijfers),
+.inhoud--breed > #scherm > :is(.tabelwrap, .tabel-wrap, .kaartenrij, table, .document, .kolomvoorbeeld, .cijfers),
 .inhoud--breed > #scherm > :has(.tabelwrap, .kaartenrij, .document, .kolomvoorbeeld) { max-width: none; }
 /* De rustige lijst op het scherm Controle is geen brede tabel: die blijft in de tekstkolom. */
 .inhoud--breed > #scherm > .tabelwrap:has(> .tabel--rustig),
