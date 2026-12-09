@@ -56,7 +56,17 @@ def md_naar_docx(md, pad):
         elif r.strip():
             inline(d.add_paragraph(), r)
         i += 1
-    d.save(pad)
+    import datetime, io, zipfile
+    d.core_properties.created = d.core_properties.modified = datetime.datetime(2026, 1, 1)
+    buf = io.BytesIO()
+    d.save(buf)
+    # Vaste datum in het zip-archief: dezelfde invoer geeft byte-gelijke .docx.
+    with zipfile.ZipFile(io.BytesIO(buf.getvalue())) as zin, \
+            zipfile.ZipFile(pad, 'w', zipfile.ZIP_DEFLATED) as zuit:
+        for item in zin.infolist():
+            info = zipfile.ZipInfo(item.filename, date_time=(2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            zuit.writestr(info, zin.read(item.filename))
 
 
 def schrijf(md, pad):

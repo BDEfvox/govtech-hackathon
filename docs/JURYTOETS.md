@@ -30,7 +30,7 @@ Stand 9 december 2026, avond. Criteria uit `docs/judging-criteria.md` van de cha
 | X2 | Leveranciers uitsluiten zonder proportionele onderbouwing | Test `test_markt_beperkende_geschiktheidseis_op_seal_3_4_nooit_knockout_zonder_motivering`. |
 | X3 | Alle eisen van een niveau tonen | Per casus valt 44 tot 56 procent van de bibliotheek af, met reden. |
 | X4 | Autonomy washing | Niveau per casus is gemotiveerd; BAG en GGD HN blijven op SEAL-2, niets op SEAL-4. |
-| X5 | Niet reproduceerbaar | `python3 contracten/regels/maak_casussen.py` geeft byte-gelijke Markdown; tests in `contracten/regels/`. |
+| X5 | Niet reproduceerbaar | `python3 contracten/regels/maak_casussen.py` geeft byte-gelijke Markdown én, sinds 10 december, byte-gelijke Word-bestanden (vaste datum in het archief; test `test_docx_export_byte_gelijk`). Tests in `contracten/regels/`. |
 
 ## Export
 
@@ -39,3 +39,23 @@ Stand 9 december 2026, avond. Criteria uit `docs/judging-criteria.md` van de cha
 ## Wat de forensische casus laat zien
 
 SEAL-3 (aanname: bijzondere persoonsgegevens, wettelijke taak). 79 eisen gekozen, waarvan 35 kern-eisen. Offline werken in een cellencomplex is een functionele eis; gegevens staan dan tijdelijk op het apparaat, en de eis voor versleuteling en sleutelbeheer (`versleuteling-3`) blijft staan. Specifieke eisen voor offline opslag op het apparaat zitten nog niet in de bibliotheek. Meerdere GGD'en gebruiken de applicatie: de exit-eisen zijn kern-eisen en vallen niet af, wat gezamenlijk inkopen en gezamenlijk uittreden ondersteunt.
+
+## Bonus
+
+| # | Bonus | Bewijs | Stand |
+|---|---|---|---|
+| C1 | Levensvatbaarheid open source | `levensvatbaarheid/beoordeel.py`, `regels.json` (vaste drempels), drie voorbeelden in `levensvatbaarheid/voorbeelden/`; ook als bijlage B in het printrapport. | Voldoet. Drempels zijn een aanname van het team. |
+| C2 | Koppeling Volwassenheidsmodel DACC | Samengevoegd via PR 27. | Voldoet als koppeling; niet door DACC getoetst. |
+| C3 | Meerdere organisaties tegelijk | Exit-eisen zijn kern-eisen (forensische casus, meerdere GGD'en); consensus bij classificeren (`site/tests/test_consensus.js`). | Deels: geen aparte uitvoer voor gezamenlijke inkoop. |
+| C4 | Vertaling classificatietoets naar K1-K4 en D1-D4 | Eigen matrix en vaste K- en D-tabel per soort: `seal-formule/MATRIX-K-D.md`, `seal-formule/kd-per-soort.yaml`. Niets uit de niet-openbare DACC-matrix. | Voorstel; definities wachten op het team. |
+| C5 | Landingsplaatsen per SVB-profiel | `docs/landingszones.md` (PR 25). | Voldoet. |
+| C6 | Eén keer vastleggen, meerdere keren verantwoorden | `site/js/register.js` (Cbw/NIS2, Wwke, AVG, bestuursrapportage), `site/tests/test_register.js`; bijlage A in het printrapport. | Voldoet. |
+
+## Meting 10 december 2026, 00:45
+
+Gemeten op `main` (90c8300) plus concept-PR 40 (site en rapporten) en PR 41 (deck).
+
+- 45 van 45 Python-tests in `contracten/regels/` slagen; alle `site/tests/test_*.js` slagen.
+- Deck en pitchtekst (PR 41): alleen verwijzingen naar de DACC-matrix ("niet gebruikt"), geen inhoud.
+- **Gat in de demo (PR 40):** het printrapport van de ambtenaarsite toont geen bron per eis en geen afgevallen eisen met reden, terwijl `CS.selectie.selecteer` beide levert (`site/js/eenvoudig.js`, functies `eisenlijst` en het rapport, hoofdstuk 4). M2 en M3 zijn in de repo voldaan (casussen, `eisen.yaml`), maar niet in wat de jury bij de demo ziet. Doorgegeven aan de Front-end-thread; alleen uitvoer, geen nieuwe invoer.
+- **Open, alleen het team:** de repository is privé. Openbaar maken en PR 40 en 41 mergen kan alleen Octavian.
