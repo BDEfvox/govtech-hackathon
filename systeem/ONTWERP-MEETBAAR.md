@@ -186,9 +186,11 @@ stelt Metis alleen de vraag `relevant`, met de clausuletekst uit de bibliotheek.
 "past bij de opdracht" niets over zegt.
 
 Waarom 0,6 en niet 0,5: in een live-proef van 9 dec gaven gekozen clausules meestal 0,64 tot 0,81. Van de 42 afvallers
-door `R-TENDER` en `R-OMVANG` in de demo scoorden er 6 op 0,6 of hoger, onder meer `soc-beroepsgeheim` (0,75),
+door `R-TENDER` en `R-OMVANG` scoorden in die proef er 6 op 0,6 of hoger, onder meer `soc-beroepsgeheim` (0,75),
 `ketenafhankelijkheid-laag` (0,75), `ict-leverancier-supply` (0,73) en `ict-ai-geen-training` (0,68). De drempel is niet
 gekalibreerd.
+
+Opname 3 bevat deze ronde nog niet. Die komt erin met een live run van `--alleen-metis-afvallers`.
 
 **Opname 3** (`ui/proef/meetbaar-zaaksysteem-saas.json`): alleen de Metis-ronde is toegevoegd; de chataanroepen zijn
 niet opnieuw gedaan (`--alleen-metis`). De opname telt 19 Metis-aanroepen, 10.555 invoertokens,
