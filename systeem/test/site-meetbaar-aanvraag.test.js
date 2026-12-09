@@ -377,16 +377,21 @@ test('elke clausule van de site kent het systeem (anders 400 onbekende_clausule)
   t.diagnostic(`site/js/selectieregels.js: ${site.length}; data/clausules.json: ${systeem.length} (${alleenSysteem.length} alleen in het systeem); contracten/regels/eisen.yaml: ${inYaml}`);
 });
 
-// Compatibiliteit: een aanvraag met alleen de 119 ids van 9 dec (de huidige site) blijft geldig, en een aanvraag met een
-// id die alleen de bibliotheek van 141 kent (een site die opnieuw is gegenereerd) is nu ook geldig.
+// Compatibiliteit: een aanvraag met alleen de 119 ids van 9 dec (een site die nog op de oude bibliotheek staat) blijft
+// geldig, en een aanvraag met een id die alleen de bibliotheek van 141 kent, is ook geldig. De 119-keuze komt uit de
+// opname van het zaaksysteem (live gemaakt op de bibliotheek van 9 dec): 46 gekozen en 73 afvallers.
 test('compatibiliteit: 119 ids van 9 dec → 201; met de nieuwe ids begrippen en ict-step-in → ook 201', async () => {
   const c = casus('zaaksysteem');
   const state = stateGegevens(c);
-  const { body } = paneelBody(state, c);
-  const oud = new Set(lees('data/selectie-zaaksysteem-saas.json').afvallers.map((a) => a.id)
-    .concat(lees('data/selectie-zaaksysteem-saas.json').gekozen.map((g) => g.id)));
+  const opname = lees('ui/proef/meetbaar-zaaksysteem-saas.json').meetbaar;
+  assert.equal(opname.selectie.bibliotheek.aantal, 119);
+  const body = {
+    ...paneelBody(state, c).body,
+    gekozen: opname.clausules.map((x) => x.id),
+    afvallers: opname.selectie.afvallers.map(({ id, titel, regel, groep, reden }) => ({ id, titel, regel, groep, reden })),
+  };
+  const oud = new Set([...body.gekozen, ...body.afvallers.map((a) => a.id)]);
   assert.equal(oud.size, 119);
-  assert.deepEqual(body.gekozen.filter((id) => !oud.has(id)), [], 'deze body gebruikt alleen ids van 9 dec');
 
   const eerst = await post(body);
   assert.equal(eerst.status, 201, eerst.data.fout);

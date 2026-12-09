@@ -167,7 +167,6 @@ export const MEETREGELS = [
     // 9 dec: "… een overgangsperiode van ten minste [INVULLEN: aantal] maanden". 141: "Kan dat niet, dan blijft de dienst
     // bovendien ten minste [INVULLEN: aantal] maanden werken, zodat …", in een lid dat over sancties en blokkades gaat.
     herken: (p) => (/^\s*maanden/.test(p.direktNa) && /overgangsperiode/.test(p.voor))
-      || (/^\s*maanden werken\b/.test(p.direktNa) && /blijft de dienst bovendien ten minste\s*$/.test(p.direktVoor))
       || (/^\s*maanden werken\b/.test(p.direktNa) && /\bblijft de dienst\b[^.]*$/.test(p.voor) && /sanctie|blokkade/.test(`${p.voor} ${p.na}`)),
     bronIds: ['data-act', VNG, 'rijk-cloudbeleid-2026'], bronsoorten: AANBESTEDING,
     zoekvraag: 'overgangsperiode maanden overdragen gegevens beëindiging dienst', kernwoorden: ['overgangsperiode', 'overgangstermijn'] },

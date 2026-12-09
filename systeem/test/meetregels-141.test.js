@@ -1,5 +1,6 @@
 // Herkenning van open plekken op de bibliotheek van 141 (contracten/regels/eisen.yaml na PR 11) én op die van 9 dec (119).
-// De oude teksten staan nog in data/selectie-*.json (de opnames zijn daarmee gemaakt); de nieuwe in data/clausules.json.
+// De oude teksten staan in de opnames (ui/proef/meetbaar-*.json, live gemaakt op de bibliotheek van 119; de
+// selectiebestanden in data/ staan sinds PR 11 op 141). De nieuwe teksten staan in data/clausules.json.
 // Per aangepaste regel: de oude en de nieuwe zin worden allebei herkend. De ids hieronder zoeken alleen de testdata op;
 // de herkenning zelf kijkt nooit naar het id.
 import test from 'node:test';
@@ -13,12 +14,13 @@ const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const lees = (rel) => JSON.parse(fs.readFileSync(path.join(SYSTEEM, rel), 'utf8'));
 const nieuw = lees('data/clausules.json');
 const oud = new Map();
-// De 119 ids van 9 dec: gekozen plus afvallers van een selectiebestand (dat is de hele bibliotheek van toen).
+// De 119 ids van 9 dec: gekozen plus afvallers van een opname (dat is de hele bibliotheek van toen).
 const oudeIds = new Set();
-for (const f of ['data/selectie-zaaksysteem-saas.json', 'data/selectie-bag-purmerend.json']) {
-  const s = lees(f);
-  for (const g of s.gekozen) { oud.set(g.id, g.clausule); oudeIds.add(g.id); }
-  for (const a of s.afvallers) oudeIds.add(a.id);
+for (const f of ['ui/proef/meetbaar-zaaksysteem-saas.json', 'ui/proef/meetbaar-bag-purmerend.json']) {
+  const m = lees(f).meetbaar;
+  assert.equal(m.selectie.bibliotheek.aantal, 119, f);
+  for (const c of m.clausules) { oud.set(c.id, c); oudeIds.add(c.id); }
+  for (const a of m.selectie.afvallers) oudeIds.add(a.id);
 }
 const perIdNieuw = new Map(nieuw.clausules.map((c) => [c.id, c]));
 
@@ -122,11 +124,14 @@ test('Octavians standaardwaarde in het label (", voorstel 6") telt niet mee voor
 test('geen terugval: elke grootheid en elk feit van een clausule van 9 dec wordt in de tekst van 141 nog herkend', () => {
   const herkend = (c) => new Set(c.openPlekken.map((p) => deelIn(plekContext(c, p))).filter((d) => d.soort !== 'onbekend').map(naam));
   const weg = [];
+  let getoetst = 0;
   for (const [id, c] of oud) {
     const nu = herkend(perIdNieuw.get(id));
-    for (const g of herkend(c)) if (!nu.has(g)) weg.push(`${id}: ${g}`);
+    for (const g of herkend(c)) { getoetst++; if (!nu.has(g)) weg.push(`${id}: ${g}`); }
   }
   assert.deepEqual(weg, []);
+  // De toets is niet leeg: de oude teksten uit de opnames geven echt herkende plekken (zaaksysteem en BAG samen).
+  assert.ok(getoetst >= 30, `${getoetst} herkende (clausule, grootheid of feit)-paren`);
 });
 
 test('de 22 nieuwe clausules: herkend wat onder een bestaande regel valt, de rest onbekend met uitleg', () => {

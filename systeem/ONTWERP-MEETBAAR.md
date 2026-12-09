@@ -272,7 +272,7 @@ passen bij de open plek afzonderlijk worden getoond.
   - `overgangsperiode-sanctie`: "blijft de dienst bovendien ten minste [] maanden werken", in een lid over sancties of blokkades.
 - **Eén valse herkenning voorkomen.** Een kaal label `datum` is alleen de ingangsdatum na "gaat in op". "Voorwaardelijk bewijs geldt tot uiterlijk [datum]" (`bewijs`, `bewijs-actueel`) en "uiterlijk op [datum] aan SEAL-…" (`groeipad-seal`) zijn nu onbekend in plaats van de ingangsdatum van het contract.
 - **Onder een bestaande regel gebracht:** "volgens het model [VNG of rijksmodel]" is het aanbestedingsfeit verwerkersovereenkomst. Een boete als percentage van de vergoeding, in dezelfde zin als "boete", is een beleidskeuze (`beleid-boetepercentage`).
-- **Vergelijking per casus** (mock, dezelfde 46 ids uit het selectiebestand, oude tegen nieuwe teksten):
+- **Vergelijking per casus** (mock, de 46 ids van de opname op 119, oude tegen nieuwe teksten):
 
   | | zaaksysteem 9 dec | zaaksysteem 141 | BAG 9 dec | BAG 141 |
   |---|---|---|---|---|
