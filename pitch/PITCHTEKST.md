@@ -1,5 +1,5 @@
 # Pitchtekst (3 minuten): workflow en site om en om
-Afwisselend een workflowstap (donkere dia) en het scherm op de site (lichte dia). Tijden zijn cumulatief. Schermen: `pitch/screens/` (voorbeeld Gemeente Den Haag, nieuw zaaksysteem).
+Afwisselend een workflowstap (donkere dia) en het scherm op de site (lichte dia). Tijden zijn cumulatief. Schermen: `pitch/screens/` (voorbeeld Gemeente Den Haag, nieuw zaaksysteem, 72 eisen).
 
 **Dia 1: Wat gebeurt er als je leverancier morgen stopt?**
 
@@ -11,7 +11,7 @@ Vandaag krijgt Sanne geen antwoord: nul van 75.758 aanbestedingen noemt een SEAL
 
 **Dia 3: “Waarvoor is de tender?”**
 
-Sanne vult in voor wie ze werkt en plakt haar richtlijnen in gewone taal: een zaaksysteem met BSN, gekoppeld aan BRP en DigiD. De site haalt eruit wat ze inkoopt en welke gegevens erin staan. (0:30–0:45)
+Sanne vult in voor wie ze werkt en plakt haar richtlijnen in gewone taal: een zaaksysteem als SaaS, met BSN en inloggen via DigiD. De site haalt eruit wat ze inkoopt en welke gegevens erin staan. (0:30–0:45)
 
 **Dia 4: Twee vragen bepalen het SEAL-niveau**
 
@@ -27,7 +27,7 @@ Dan de eisen. De database heeft 141 goedgekeurde SMART-eisen, elk met een openba
 
 **Dia 7: Eis erbij of eraf, altijd met reden**
 
-Elke eis staat er in één zin, met waarom. Sanne haalt er één weg: de opdracht is te klein om te knippen. Dat kan, maar alleen met een reden, en die gaat naar het Kantoor. (1:40–1:55)
+Sanne krijgt 72 eisen, in groepen: soevereiniteit, exit, specifiek voor deze tendersoort. Ze hoeft niets te doen. Past een eis niet, dan haalt ze hem weg. Dat kan, maar alleen met een reden, en die gaat naar het Kantoor. (1:40–1:55)
 
 **Dia 8: Een fout voor één, is een fout voor iedereen**
 
@@ -35,8 +35,8 @@ Meldt Sanne een fout in het systeem, dan gaat die naar het Kantoor: een centrale
 
 **Dia 9: Definitief zodra elke eis rechtmatig is**
 
-Afronden: SEAL-3, 71 eisen, één punt ligt bij het Kantoor. Ze kan nu al printen, als concept. De site rekent alleen; Sanne tekent met naam en functie. (2:20–2:30)
+Afronden: SEAL-3, 72 eisen, niets ligt bij het Kantoor, dus het rapport is meteen gereed. De site rekent alleen; Sanne tekent met naam en functie. (2:20–2:30)
 
 **Dia 10: Het rapport**
 
-En dit krijgt Sanne in handen: het niveau en waarom, de eisen met hun bron, en bij elke eis die afvalt de reden. Klaar voor het bestek, in vijf minuten. Alles is open source. Onze vraag aan DACC en VNG: toets dit met ons op drie echte aanbestedingen. Dank u wel. (2:30–2:55)
+En dit krijgt Sanne in handen: het niveau en waarom, de eisen met hun bron, wat de jurist nog moet uitzoeken en welke soorten oplossingen passen. Klaar voor het bestek, in vijf minuten. Alles is open source. Onze vraag aan DACC en VNG: toets dit met ons op drie echte aanbestedingen. Dank u wel. (2:30–2:55)
