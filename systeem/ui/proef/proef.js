@@ -206,9 +206,9 @@ function toetsHtml() {
   const lijst = P.toetsantwoorden(S.meetbaar);
   if (!lijst.length) return '';
   const grootheden = (gs) => gs.map((g) => (g.voorstelId ? `<a href="${maakHash(S.casus, 'kaarten')}" data-kaart="${E(g.voorstelId)}">${E(g.naam)}</a>` : E(g.naam))).join(', ');
-  return `<div class="card" id="pf-toets"><div class="ch">Invoer: antwoorden op de classificatietoets (${lijst.length})</div><p class="cs">De antwoorden die als invoer van de inkoper tellen, met hun herkomst. Een antwoord met een waarde kan als kandidaat bij een grootheid staan.</p>
-<ul class="pf-toets">${lijst.map((x) => `<li><p><b>${x.vraagId ? `Vraag ${E(x.vraagId)}` : 'Vraag'}</b>${x.vraag ? `: ${E(x.vraag)}` : ''}</p>
-<p>Antwoord${x.antwoordId != null ? ` <span class="muted">(${E(x.antwoordId)})</span>` : ''}: ${E(x.label ?? 'geen omschrijving')} ${x.waarde != null ? chip(`waarde: ${x.waarde}`, 'acc') : chip('geen waarde')}</p>
+  return `<div class="card" id="pf-toets"><div class="ch">Invoer: antwoorden op de classificatietoets (${lijst.length})</div><p class="cs">${lijst.some((x) => x.voorbeeld) ? `${chip('voorbeeldantwoorden, niet van de inkoper', 'warn')} ` : ''}Bij elk antwoord staat wie antwoordde (herkomst). Een vaste regel zet een antwoord om in een waarde; die staat dan als kandidaat bij de grootheid.</p>
+<ul class="pf-toets">${lijst.map((x) => `<li><p><b>${x.vraagId ? `Vraag ${E(x.vraagId)}` : 'Vraag'}${x.onderwerp ? ` · ${E(x.onderwerp)}` : ''}</b></p>${x.vraag ? `<p>${E(x.vraag)}</p>` : ''}
+<p>Antwoord${x.antwoordId != null && x.antwoordId !== x.label ? ` <span class="muted">(${E(x.antwoordId)})</span>` : ''}: <b>${E(x.label ?? x.antwoordId ?? 'geen omschrijving')}</b> ${x.waarde != null ? chip(`waarde: ${x.waarde}`, 'acc') : chip('geen waarde')}</p>
 ${x.grootheden.length ? `<p class="pf-klein">Gaat over: ${grootheden(x.grootheden)}</p>` : ''}${x.herkomst ? `<p class="pf-klein">Herkomst: ${E(x.herkomst)}</p>` : ''}</li>`).join('')}</ul></div>`;
 }
 
@@ -290,7 +290,9 @@ ${b.status !== 'open' ? `<button type="button" class="btn" data-act="terug" data
 
 function controleHtml(c) {
   const r = (x, ja, nee) => (x === true ? `<li class="ja">${E(ja)}</li>` : x === false ? `<li class="nee">${E(nee)}</li>` : `<li class="nvt">${E(ja)}: niet gecontroleerd (geen citaat)</li>`);
-  return `<ul class="pf-ctl">${r(c.citaatInBron, 'Citaat staat letterlijk in de bron', 'Citaat staat niet letterlijk in de bron')}${r(c.waardeInCitaat, 'Waarde staat in het citaat', 'Waarde staat niet in het citaat')}</ul>`;
+  // Bij een toetsantwoord staat de waarde niet letterlijk in het citaat: ze volgt uit een vaste tabel.
+  const waarde = c.waardeUitTabel === undefined ? r(c.waardeInCitaat, 'Waarde staat in het citaat', 'Waarde staat niet in het citaat') : r(c.waardeUitTabel, 'Waarde volgt uit de vaste tabel bij dit antwoord', 'Waarde volgt niet uit de vaste tabel');
+  return `<ul class="pf-ctl">${r(c.citaatInBron, 'Citaat staat letterlijk in de bron', 'Citaat staat niet letterlijk in de bron')}${waarde}</ul>`;
 }
 
 function alternatievenHtml(g) {
@@ -333,7 +335,7 @@ function kaartHtml(g) {
   const wie = g.voorsteller;
   const bron = g.bron ? kv([
     ['Bron', `${E(toets ? P.bronNaam(g.bron) : g.bron.titel ?? g.bron.bronId)}${g.bron.url ? ` <a href="${E(g.bron.url)}" target="_blank" rel="noopener">openen ↗</a>` : ''}`],
-    ...(toets ? [] : [['Plaats', E(g.bron.plaats ?? 'onbekend')]]),
+    ...(toets && !g.bron.plaats ? [] : [['Plaats', E(g.bron.plaats ?? 'onbekend')]]),
     ['Soort', `${chip(g.bronSoort ?? 'onbekend', g.bronSoort === 'precedent' ? 'warn' : '')}${g.label && g.label !== g.bronSoort ? ` ${chip(g.label, 'warn')}` : ''}`],
   ]) : '';
   const passages = det(`pas:${g.id}`, `Passages die het model kreeg (${g.passages.length}, BM25)`, `<ul class="pf-lijst">${g.passages.map((p) => `<li>${E(P.bronNaam(p))} <span class="muted">${E(p.id)}</span>${p.id === g.bron?.passageId ? ` ${chip('geciteerd', 'acc')}` : ''}</li>`).join('')}</ul><p class="pf-klein">Toegestane bronnen volgens ${wieChip('regel')} ${E(g.regel ?? '')} (regel van ons, geen bron): ${E(g.toegestaan.join(', '))}.</p>`);
@@ -343,7 +345,7 @@ function kaartHtml(g) {
 ${g.waarde ? `<div class="sh4">Waarde</div><p class="pf-groot">${E(g.waarde)} <span class="muted">(eenheid van de grootheid: ${E(g.eenheid)})</span></p>` : `<div class="sh4">Geen waarde</div><p>Het model vond in de passages geen waarde. Reden van het model:</p>`}
 ${g.citaat ? `<div class="sh4">Citaat</div><blockquote class="quote">${mark(g.citaatDelen)}<cite>${E(P.bronNaam(g.bron))}</cite></blockquote>` : ''}
 ${g.afgewezenDoorCode ? `<p class="pf-fout">Door code afgewezen: ${E(g.afgewezenDoorCode.reden)} (voorgestelde waarde "${E(g.afgewezenDoorCode.waarde)}").</p>` : ''}
-<div class="sh4">${g.waarde ? (wie === 'code' ? 'Toelichting' : 'Toelichting van het model') : ''}</div><p>${wieChip(wie)} ${E(g.toelichting ?? '')}</p>
+<div class="sh4">${g.waarde ? (wie === 'taalmodel' ? 'Toelichting van het model' : 'Toelichting') : ''}</div><p>${wieChip(wie)} ${E(g.toelichting ?? '')}</p>
 </div><div>
 ${bron}
 <div class="sh4">Controles</div>${wieChip('code')}${controleHtml(g.controles)}

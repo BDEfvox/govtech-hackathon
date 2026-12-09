@@ -73,12 +73,12 @@ test('toets: een kandidaat uit de classificatietoets heeft geen passage, plaats 
   const g = P.grootheden(B, m).find((x) => x.grootheid === 'hersteltijd');
   assert.equal(g.bronSoort, 'toetsantwoord van de inkoper');
   assert.equal(g.label, g.bronSoort);
-  assert.equal(g.voorsteller, 'code');
+  assert.equal(g.voorsteller, 'regel');
   assert.deepEqual(g.passages, []);
   assert.equal(P.bronNaam(g.bron), 'Classificatietoets, vraag B7 (antwoord van de inkoper)');
   const keten = P.plekKeten(B, m, m.clausules[1].openPlekken[0]);
   const stap = keten.find((s) => s.stap === 'Voorstel');
-  assert.equal(stap.wie, 'code');
+  assert.equal(stap.wie, 'regel');
   assert.match(stap.tekst, /Classificatietoets, vraag B7/);
   assert.equal(P.voorsteller({ bron: g.bron, passageIds: ['toets:B7#1'] }), 'taalmodel');
   assert.equal(P.bronSoortVan({ bronId: 'inkoper:1', soort: 'inkoper' }), 'document van de inkoper');
@@ -94,6 +94,14 @@ test('toets: een toetsantwoord als alternatief kiezen loopt door de kern tot in 
   const bronnen = kern.maakMeetbaarPve(m).clausules.flatMap((c) => c.bronnen).filter((b) => b.bronId === 'toets:B7');
   assert.ok(bronnen.length);
   assert.equal(P.bronNaam(bronnen[0]), 'Classificatietoets, vraag B7 (antwoord van de inkoper)');
+});
+
+test('toets: een voorbeeldantwoord van het team heet nergens antwoord van de inkoper', () => {
+  const bron = { bronId: 'toets:B7', soort: 'inkoper', titel: 'Classificatietoets, vraag B7 (voorbeeldantwoord van het team)', plaats: 'vraag B7, herstel' };
+  assert.equal(P.bronNaam(bron), bron.titel);
+  assert.equal(P.bronSoortVan(bron), 'voorbeeld-toetsantwoord, niet van de inkoper');
+  const [x] = P.toetsantwoorden({ toetsantwoorden: [{ vraag: 'B7', onderwerp: 'Herstel', vraagtekst: 'Hoe lang?', antwoord: 'tot-8-uur', label: 'tot-8-uur', waarde: '8 uur', grootheden: ['hersteltijd'], herkomst: 'voorbeeldantwoord van het team' }] });
+  assert.deepEqual([x.vraagId, x.vraag, x.onderwerp, x.voorbeeld], ['B7', 'Hoe lang?', 'Herstel', true]);
 });
 
 test('toetsantwoorden: één vorm, met nummer of tekst als vraag; leeg als het veld ontbreekt', () => {

@@ -426,18 +426,22 @@ export function alternatieven(v) {
     .filter((a) => a && typeof a.waarde === 'string' && a.waarde.trim());
 }
 
-// Antwoorden uit de classificatietoets: de inkoper is zelf de bron. Zo'n bron heeft geen passage, plaats of url nodig.
+// Antwoorden uit de classificatietoets als bron. De titel van de bron zegt wie antwoordde: de inkoper, of het team met
+// een voorbeeldantwoord. Een voorbeeld mag nooit als antwoord van de inkoper op de pagina komen.
 
 /** Het vraagnummer van een toetsbron ("toets:B7" → "B7"), of null bij elke andere bron. */
 export const toetsVraag = (bron) => /^toets:([^#]+)/.exec(bron?.bronId ?? '')?.[1] ?? null;
 
 /** De soort van een bron voor de weergave; een toetsantwoord is geen "document van de inkoper". */
-export const bronSoortVan = (bron) => (toetsVraag(bron) ? 'toetsantwoord van de inkoper' : bronSoortLabel(bron?.soort));
+export function bronSoortVan(bron) {
+  if (!toetsVraag(bron)) return bronSoortLabel(bron?.soort);
+  return /voorbeeld/i.test(bron.titel ?? '') ? 'voorbeeld-toetsantwoord, niet van de inkoper' : 'toetsantwoord van de inkoper';
+}
 
 export function bronNaam(bron) {
   if (!bron) return 'onbekende bron';
   const vraag = toetsVraag(bron);
-  if (vraag) return `Classificatietoets, vraag ${vraag} (antwoord van de inkoper)`;
+  if (vraag) return bron.titel ?? `Classificatietoets, vraag ${vraag} (antwoord van de inkoper)`;
   return [bron.titel ?? bron.bronId, bron.plaats].filter(Boolean).join(', ');
 }
 
@@ -608,10 +612,10 @@ export function afvallerStap(a) {
   return stap('Metis', 'metis', `relevant ${x.kans}${x.mogelijkGemist ? `: vlag ${VLAG_LABEL['mogelijk-gemist']}` : ''}`, [x.mogelijkGemist?.uitleg, 'Alleen een signaal: de vaste selectie beslist.'].filter(Boolean).join(' '));
 }
 
-/** Wie de waarde voorstelde. Een toetsantwoord dat het model niet als passage kreeg, is door code overgenomen. */
+/** Wie de waarde voorstelde. Een toetsantwoord dat het model niet als passage kreeg, komt uit een vaste regel. */
 export function voorsteller(v) {
   const vraag = toetsVraag(v?.bron);
-  return vraag && !(v.passageIds ?? []).some((id) => toetsVraag({ bronId: id }) === vraag) ? 'code' : 'taalmodel';
+  return vraag && !(v.passageIds ?? []).some((id) => toetsVraag({ bronId: id }) === vraag) ? 'regel' : 'taalmodel';
 }
 
 function oordeelStap(v) {
@@ -649,7 +653,7 @@ export function plekKeten(opname, m, plek) {
   if (v.status !== 'geen-waarde' && v.status !== 'geen-passages' && v.status !== 'niet-gedraaid') {
     const c = v.controles ?? {};
     const ja = (x) => (x === true ? 'ja' : x === false ? 'nee' : 'niet gecontroleerd');
-    let t = `citaat letterlijk: ${ja(c.citaatInBron)}; waarde in citaat: ${ja(c.waardeInCitaat)}`;
+    let t = `citaat letterlijk: ${ja(c.citaatInBron)}; ${c.waardeUitTabel === undefined ? `waarde in citaat: ${ja(c.waardeInCitaat)}` : `waarde volgt uit de vaste tabel: ${ja(c.waardeUitTabel)}`}`;
     if (plek.status === 'eenheid-past-niet') t += '; eenheid past niet bij deze plek';
     s.push(stap('Controles', 'code', t, plek.status === 'eenheid-past-niet' ? plek.reden : v.afgewezen?.reden ?? null));
   }
@@ -828,7 +832,9 @@ export function toetsantwoorden(m) {
     const vraagId = x.vraagId ?? (nummer.test(vraag) ? vraag : nummer.test(String(x.id ?? '')) ? x.id : null);
     return {
       vraagId,
-      vraag: vraag && vraag !== vraagId ? vraag : null,
+      vraag: x.vraagtekst ?? (vraag && vraag !== vraagId ? vraag : null),
+      onderwerp: x.onderwerp ?? null,
+      voorbeeld: /^voorbeeld/i.test(x.herkomst ?? ''),
       antwoordId: x.antwoordId ?? x['antwoord-id'] ?? x.antwoord_id ?? x.antwoord ?? null,
       label: x.label ?? null,
       waarde: x.waarde ?? null,
