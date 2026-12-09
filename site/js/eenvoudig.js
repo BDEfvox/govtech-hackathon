@@ -346,7 +346,7 @@
     var v = voorstel(), n = niveau(), l = eisenlijst(), k = bijKantoor(), t = soort(tender()) || {};
     var concept = k.length || v.twijfel;
     var datum = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
-    var h = '<article class="e-rapport">' +
+    var h = '<article class="e-rapport" style="--accent:#' + huisstijl().kleur + '">' +
       '<header class="r-kop"><div class="r-org">' + esc(opdrachtgever()) + '</div><div class="r-stempel' + (concept ? ' concept' : '') + '">' + (concept ? 'Concept' : 'Gereed') + '</div></header>' +
       '<h1>Beschermingsniveau en eisen</h1><p class="r-sub">' + esc(S.naam || t.label || 'Uw inkoop') + ' &middot; ' + esc(datum) + '</p>' +
       '<section class="r-uitkomst"><div class="r-getal"><small>SEAL</small>' + n.eis + '</div><div><p><strong>Uw contract vraagt beschermingsniveau ' + n.eis + '.</strong>' +
@@ -396,11 +396,46 @@
       rapportHtml(false);
   }
 
-  function wordBestand() {
-    var css = 'body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{font-size:20pt;color:#154273}h2{font-size:14pt;color:#154273}h3{font-size:12pt}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px;vertical-align:top;text-align:left}.r-klein{font-size:9pt;color:#444}';
-    var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Rapport</title><style>' + css + '</style></head><body>' + rapportHtml(true) + '</body></html>';
-    download(html, 'application/msword', 'rapport-' + slug() + '.doc');
+  // Huisstijl per organisatie: alleen in het eindproduct (rapport en contractsjabloon), de site zelf blijft in één stijl.
+  // Kleuren zijn een demo-benadering van het team, geen officiële huisstijl. Den Haag volgt de opmaak uit contracten/sjabloon-teksten.js.
+  var HUISSTIJL = {
+    'Den Haag': { kleur: '00804A', adres: 'zetelende te 2511 BT Den Haag aan het Spui 70', voorwaarden: 'GIBIT 2023 (controleer of inmiddels GIBIT 2025 geldt)' },
+    'Amsterdam': { kleur: 'EC0000', adres: 'zetelende te 1011 PN Amsterdam aan het Amstel 1' },
+    'Purmerend': { kleur: '005EA5' }
+  };
+  function huisstijl() {
+    var h = HUISSTIJL[orgKort()] || {};
+    return { kleur: CS.docx ? CS.docx.kleurHex(h.kleur || CS.docx.STANDAARD) : (h.kleur || '154273'), adres: h.adres || 'gevestigd te [INVULLEN: adres]', voorwaarden: h.voorwaarden || (orgGroep() === 'gemeente' ? 'GIBIT (controleer de geldende versie)' : 'ARBIT (controleer de geldende versie)') };
   }
+  // Voorblad, partijen en slot van het contractsjabloon, in de opmaak van de organisatie. Daarna volgen de eisen uit het rapport.
+  function contractBlokken() {
+    var t = soort(tender()) || {}, wie = opdrachtgever(), hs = huisstijl(), aankoop = S.naam || t.label || 'uw inkoop';
+    var p = function (tekst, b) { return { soort: 'p', runs: [{ t: tekst, b: !!b }] }; };
+    return {
+      voor: [
+        { soort: 'h1', runs: [{ t: 'Concept overeenkomst ' + aankoop }] },
+        p(wie + ' - [Leverancier]'), p('Kenmerk: [INVULLEN: aanbestedingsnummer]. Looptijd: [INVULLEN].'),
+        { soort: 'h2', runs: [{ t: 'Partijen' }] },
+        p('1. ' + (orgGroep() === 'gemeente' ? 'De ' + wie.charAt(0).toLowerCase() + wie.slice(1) : wie) + ', ' + hs.adres + ', te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], hierna te noemen: Opdrachtgever;'),
+        p('2. [INVULLEN: volledige statutaire naam Leverancier], statutair gevestigd te [INVULLEN: plaats], ingeschreven bij de Kamer van Koophandel onder nummer [INVULLEN], hierna te noemen: Leverancier.'),
+        p('Op deze overeenkomst zijn van toepassing: ' + hs.voorwaarden + '. De eisen hieronder gaan voor als zij strenger zijn.'),
+        p('Beschermingsniveau: SEAL ' + niveau().eis + '. De onderbouwing en de volledige eisen staan hieronder.', true)
+      ],
+      na: [
+        { soort: 'h2', runs: [{ t: 'Ondertekening' }] },
+        p('Aldus overeengekomen en in tweevoud ondertekend.'),
+        p(orgKort() + ', [datum]          [Plaats], [datum]'),
+        p('[functie en naam ondertekenaar]          [naam en functie Leverancier]')
+      ]
+    };
+  }
+  var DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  function docxBytes() {
+    var t = soort(tender()) || {}, c = contractBlokken(), k = bijKantoor(), v = voorstel();
+    return CS.docx.maak({ titel: 'Contractsjabloon: ' + (S.naam || t.label || 'uw inkoop'), organisatie: opdrachtgever(), kleur: huisstijl().kleur,
+      status: (k.length || v.twijfel) ? 'Concept' : 'Gereed', demo: false, blokken: c.voor.concat(CS.docx.vanHtml(rapportHtml(true)), c.na) });
+  }
+  function wordBestand() { download(docxBytes(), DOCX_TYPE, 'contractsjabloon-' + slug() + '.docx'); }
 
   // Aanvraag voor het Kantoor: elke afwijking met reden, soort en wie het vraagt. Nu een bestand; later een koppeling.
   function kantoorBestand() {
@@ -414,7 +449,7 @@
   // In de artifact-viewer gaat een download via claude.use('downloads'); daarbuiten via een gewone link.
   function download(inhoud, type, naam) {
     var tekst = (type === 'application/msword' ? '\ufeff' : '') + inhoud;
-    if (root.claude && typeof root.claude.use === 'function') {
+    if (typeof inhoud === 'string' && root.claude && typeof root.claude.use === 'function') {
       root.claude.use('downloads').then(function (d) {
         if (d) return d.save({ filename: naam, data: tekst }).catch(function () { /* geweigerd door de gebruiker */ });
         linkDownload(inhoud, type, naam);
