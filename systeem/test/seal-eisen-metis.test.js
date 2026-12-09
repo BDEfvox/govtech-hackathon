@@ -101,7 +101,7 @@ test('een niveau dat nooit minimum mag zijn, staat zo in de vlag', () => {
   const infra = maakSealEisen(profiel(4)).eisen.find((e) => e.criterium.id === 'dictu-5.4.1');
   const herkomst = bepaalKoppelingVlaggen(4, [k(4, 0.3), k(5, 0.7)], infra.schaal).find((v) => v.code === 'ander-niveau-past-beter');
   assert.equal(herkomst.nooitMinimum, true);
-  assert.match(herkomst.uitleg, /Europese herkomst en is volgens onze regel nooit een minimum/);
+  assert.match(herkomst.uitleg, /vraagt Europese herkomst en is volgens onze regel nooit een minimum/);
 });
 
 test('twee volgordes: gemiddelde en spreiding per niveau', async () => {

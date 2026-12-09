@@ -144,7 +144,7 @@ export function bepaalKoppelingVlaggen(gekozen, kandidaten, schaal = []) {
       const ander = rest[v.alternatief];
       const status = schaal.find((s) => s.niveau === ander.niveau)?.status ?? '';
       const verboden = status.includes('nooit minimum');
-      const waarom = [status.includes('Nederland') ? 'vraagt iets in Nederland' : null, status.includes('Europese herkomst') ? 'vraagt een partij van Europese herkomst' : null].filter(Boolean).join(' en ');
+      const waarom = [status.includes('Nederland') ? 'vraagt iets in Nederland' : null, status.includes('Europese herkomst') ? 'vraagt Europese herkomst' : null].filter(Boolean).join(' en ');
       const letOp = verboden ? ` Let op: niveau ${ander.niveau}${waarom ? ` ${waarom} en` : ''} is volgens onze regel nooit een minimum; neem het niet over als minimumeis.` : '';
       return { code: 'ander-niveau-past-beter', niveau: ander.niveau, naam: ander.naam, kans: ander.kans, ...(verboden ? { nooitMinimum: true } : {}), uitleg: `Metis acht niveau ${ander.niveau} ("${ander.naam}") beter passend als minimum dan het gekozen niveau ${top.niveau} (${fmt(ander.kans)} tegen ${fmt(top.kans)}). De regel beslist; bespreek de koppeling.${letOp}` };
     }

@@ -244,7 +244,15 @@ test('herkomst van auditor of team en het Common Criteria-niveau: nooit minimum'
   const vier = maakSealEisen(profiel(4)).eisen;
   const min = (id) => vier.find((x) => x.criterium.id === id).minimumNiveau;
   assert.deepEqual(['dictu-5.4.1', 'dictu-5.5.1', 'csf-logs', 'dictu-5.4.3'].map(min), [4, 3, 4, 5]);
-  assert.equal(maakSealEisen(profiel(3)).eisen.find((x) => x.criterium.id === 'dictu-5.4.3').minimumNiveau, 3);
+  assert.equal(maakSealEisen(profiel(4)).eisen.find((x) => x.criterium.id === 'csf-roadmap').minimumNiveau, 3);
+});
+
+test('niveaukeuzes volgens de CSF-tekst: 5.4.3 op SEAL-2 niveau 2, 5.3.3 op SEAL-3 niveau 2, met het hogere niveau in de gunning', () => {
+  const min = (n, id) => maakSealEisen(profiel(n)).eisen.find((x) => x.criterium.id === id);
+  assert.deepEqual([2, 3, 4].map((n) => min(n, 'dictu-5.4.3').minimumNiveau), [2, 2, 5]);
+  assert.deepEqual([3, 4].map((n) => min(n, 'dictu-5.3.3').minimumNiveau), [2, 4]);
+  assert.equal(min(3, 'dictu-5.3.3').schaal.find((x) => x.niveau === 3).punten, 1);
+  assert.match(min(3, 'dictu-5.3.3').bewijs.tekst, /architectuur/);
 });
 
 test('schaal: citaten, bewijs en punten bij elk niveau; Nederland-niveau geeft geen extra punten', () => {

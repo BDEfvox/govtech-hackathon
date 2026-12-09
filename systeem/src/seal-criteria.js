@@ -281,15 +281,17 @@ export const SEAL_CRITERIA = [
       3: { naam: 'Toegang tot de roadmap', citaten: ['Access to the roadmap.'] },
       4: { naam: 'Voorrang voor Europese klanten bij keuzes in de roadmap', citaten: [CEL.sov1_4b] },
     },
+    herkomst: [4],
     minimum: { 1: null, 2: null, 3: 3, 4: 4 },
     anker: { 3: [gids(CEL.sov1_3)], 4: [gids(CEL.sov1_4b)] },
+    keuze: { 4: 'SEAL-4 vraagt "Priority European customers in roadmap arbitrations": voorrang op grond van Europese herkomst (van klanten) en nauwelijks toetsbaar. Daarom nooit minimum: het minimum blijft niveau 3 (toegang tot de roadmap), niveau 4 telt alleen in de gunning.' },
     eisTekst: (vorm, k) => {
       const basis = 'De leverancier geeft de opdrachtgever inzage in de roadmap van de dienst (geplande wijzigingen en het einde van ondersteuning van onderdelen) en houdt die bij';
       const tekst = k >= 4 ? `${basis}, en geeft Europese klanten, onder wie de opdrachtgever, voorrang bij keuzes in die roadmap.` : `${basis}.`;
       return naarVorm(vorm, tekst, 'Een inschrijving die dit niet toezegt, wordt uitgesloten.');
     },
-    letOp: 'Voorrang bij keuzes in de roadmap (SEAL-4) is moeilijk toetsbaar; overweeg dat deel als gunningscriterium.',
-    bewijs: { tekst: 'Het roadmapdocument bij de inschrijving en een toezegging van een jaarlijkse roadmapsessie in de overeenkomst', sterkte: 3 },
+    letOp: 'Voorrang voor Europese klanten bij keuzes in de roadmap (niveau 4) is moeilijk toetsbaar en een voorkeur op herkomst; het telt alleen in de gunning.',
+    bewijs: { tekst: 'Het roadmapdocument bij de inschrijving en de toezegging in de overeenkomst dat de opdrachtgever inzage houdt', sterkte: 3 },
     moment: 'inschrijving',
     vervolg: 'Jaarlijks tijdens de uitvoering: roadmapsessie.',
     clausules: [],
@@ -600,10 +602,10 @@ export const SEAL_CRITERIA = [
       5: { naam: 'Leidend', citaten: ['gedocumenteerde strategie beschikken die geaudit is om de afhankelijkheid van non-EU hardware en kritieke software te beperken en zo de continuïteit van de dienstverlening aantoonbaar te waarborgen voor een minimaal afgesproken termijn in het geval van geopolitieke sancties of verstoringen in de supply chain.'] },
     },
     herkomst: [4],
-    minimum: { 1: null, 2: 3, 3: 4, 4: 5 },
+    minimum: { 1: null, 2: 2, 3: 4, 4: 5 },
     anker: { 2: [gids(CEL.sov5_2a)], 4: [gids(CEL.sov5_4a)] },
     keuze: {
-      2: 'SEAL-2: "Majority of the supply chains are documented". Niveau 2 (gedeeltelijke strategie) is lager, niveau 3 vraagt een complete gedocumenteerde strategie. Regel n+1: niveau 3; de ambtenaar kan met een reden naar 2.',
+      2: 'SEAL-2: "Majority of the supply chains are documented": een meerderheid, niet alles. Dat past bij niveau 2 (een gedeeltelijke strategie), lager dan de regel n+1; niveau 3 vraagt een complete gedocumenteerde strategie en telt in de gunning.',
       4: 'SEAL-4: "No dependence on non-EU suppliers": niveau 5 (geaudit, continuïteit voor een afgesproken termijn). Niveau 5 noemt geen herkomst van de auditor; niveau 4 wel ("erkende Europese partij") en telt daarom alleen in de gunning.',
     },
     openPlekken: { 5: [{ label: 'minimaal afgesproken termijn van continuïteit bij sancties of verstoringen', soort: 'meetwaarde', grootheid: 'overgangsperiode-sanctie', toelichting: 'De bron noemt "een minimaal afgesproken termijn" zonder getal. De waarde komt via de meetbaar-stroom (grootheid overgangsperiode bij sancties) of van de inkoper.' }] },
@@ -702,19 +704,22 @@ export const SEAL_CRITERIA = [
       4: { naam: 'Volledig transparant', citaten: ['Broncode en gehele software supply chain (zoals AI/algoritmen) is traceerbaar en verifieerbaar.'] },
       5: { naam: 'Volledig transparant en geaudit', citaten: ['alle software is reproduceerbaar en periodiek geaudit door onafhankelijke partijen.'] },
     },
-    minimum: { 1: null, 2: null, 3: 3, 4: 4 },
+    minimum: { 1: null, 2: null, 3: 2, 4: 4 },
     anker: { 3: [gids(CEL.sov6_3b)], 4: [gids(CEL.sov6_4)] },
     keuze: {
-      3: 'SEAL-3 vraagt "Auditability of the architecture": niveau 3 (broncode ter inspectie voor de klant of een erkende partij, bijvoorbeeld via escrow), lager dan de regel n+1.',
+      3: 'SEAL-3 vraagt "Auditability of the architecture": dat is inzicht in de architectuur, geen inzage in de broncode. Minimum niveau 2 (kerntechnologie deels inzichtelijk via documentatie), met een architectuurbeschrijving als bewijs; niveau 3 (broncode ter inspectie) telt in de gunning.',
       4: 'SEAL-4 vraagt volledige openheid ("open source"): niveau 4. Niveau 5 (reproduceerbaar en periodiek geaudit) noemt het CSF niet.',
     },
     lezing: 'Niveau 3 tot en met 5 zeggen "beschikbaar voor de klant of erkende Europese partij ter inspectie". Inzage door de klant zelf volstaat, dus dit is geen eis aan de herkomst van een partij; de niveaus zijn daarom niet als herkomstniveau gemarkeerd.',
     bewijs: { tekst: 'Een escrowovereenkomst of inspectierecht op de broncode, met een beschrijving van architectuur en datastromen', sterkte: 3 },
-    bewijsPerNiveau: { 4: { tekst: 'Inspectierecht op de broncode plus een overzicht van de hele software supply chain (bijvoorbeeld een SBOM met herkomst)', sterkte: 3 } },
+    bewijsPerNiveau: {
+      2: { tekst: 'Een beschrijving van de architectuur, de datastromen en de afhankelijkheden van de kerntechnologie, gedetailleerd genoeg om de architectuur te auditen', sterkte: 3 },
+      4: { tekst: 'Inspectierecht op de broncode plus een overzicht van de hele software supply chain (bijvoorbeeld een SBOM met herkomst)', sterkte: 3 },
+    },
     moment: 'verificatie vóór definitieve gunning',
     vervolg: 'Jaarlijks tijdens de uitvoering: escrow-storting of inspectie bijgewerkt.',
     clausules: ['ict-escrow', 'keten-4'],
-    spanning: 'Octavians ict-escrow geldt niet voor tendersoort ict-saas; deze eis vraagt broncode-inzage op SEAL-3 ongeacht de tendersoort.',
+    spanning: 'Octavians ict-escrow geldt niet voor tendersoort ict-saas. Deze eis vraagt broncode-inzage pas op SEAL-4 als minimum; op SEAL-3 telt broncode-inzage (niveau 3) alleen in de gunning.',
   },
 
   // =========================================================================================== SOV-7

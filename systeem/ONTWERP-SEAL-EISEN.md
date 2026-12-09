@@ -38,7 +38,7 @@ Geen taalmodel beslist het niveau, de criteria of het criteriumniveau.
 - **Stap omhoog zonder anker (nieuw, 10 dec; beleidskeuze, wacht op goedkeuring, §9).** Noemt de CSF-tabel het onderwerp niet opnieuw op dit SEAL-niveau, dan wordt de stap omhoog volgens n+1 geen minimumeis: het minimum blijft het niveau bij het hoogste anker, het hogere niveau telt in de gunning. Voorbeeld: 5.2.2 op SEAL-3 heeft minimum 3 (anker SEAL-2), niveau 4 (HSM) telt in de gunning. Op SEAL-4 geldt dit ook voor 5.3.4, 5.2.3 en 5.2.2.
 - **Nooit knock-out** op vestiging, eigendom of nationaliteit van personeel (Aw 2.90 lid 8, richtlijn 2014/24 art. 18 en 25, GPA art. IV; brief §7). Hooguit een gunningscriterium.
 - **Geen Nederland-voorkeur.** Een niveau dat iets in Nederland vraagt (5.1.1 niveau 5, 5.2.1 niveau 5, 5.5.2 niveau 5), is nooit een minimum en geeft geen extra punten: art. 18 VWEU geldt ook voor gunningscriteria. Wie zo een niveau haalt, krijgt de punten van het niveau eronder.
-- **Geen herkomst van auditor of team als minimum (nieuw).** Een niveau dat een "erkende Europese partij", "erkende EU-partner" of "European teams" vraagt, is nooit een minimum: het minimum zakt naar het hoogste niveau zonder herkomsteis, het herkomstniveau telt alleen in de gunning (Aw 2.76 lid 2-4). Nu: 5.4.1 niveau 5, 5.4.2 niveau 5, 5.4.3 niveau 4, 5.5.1 niveau 4 en 5, logs niveau 5. Een knock-out met een audit vraagt een onafhankelijke auditor, geaccrediteerd door een nationale accreditatie-instantie (of gelijkwaardig). 5.3.3 ("voor de klant of erkende Europese partij") is géén herkomstniveau: inzage door de klant volstaat.
+- **Geen herkomst als minimum (nieuw).** Een niveau dat een "erkende Europese partij", "erkende EU-partner", "European teams" of voorrang voor Europese klanten vraagt, is nooit een minimum: het minimum zakt naar het hoogste niveau zonder herkomsteis, het herkomstniveau telt alleen in de gunning (Aw 2.76 lid 2-4). Nu: 5.4.1 niveau 5, 5.4.2 niveau 5, 5.4.3 niveau 4, 5.5.1 niveau 4 en 5, logs niveau 5, roadmap niveau 4. Een knock-out met een audit vraagt een onafhankelijke auditor, geaccrediteerd door een nationale accreditatie-instantie (of gelijkwaardig). 5.3.3 ("voor de klant of erkende Europese partij") is géén herkomstniveau: inzage door de klant volstaat.
 - **Geen knock-out op Common Criteria (nieuw).** Het EAL-niveau (SOV-7) is op elk SEAL-niveau een gunningscriterium met drempel: CC certificeert producten, geen SaaS-dienst (proportionaliteit, Aw 1.10).
 - **Toets citeert de eis, niet de cel.** De toets citeert alleen de zin die bij de eistekst hoort (bijvoorbeeld "Logs recorded in real time in the EU.", niet "EU design AI. Logs recorded …"). De hele cel staat als anker bij de bronnen. Een gunningscriterium leest nooit als verplichting ("Punten in de gunning als de inschrijver … aantoont").
 - **Punten per niveau (regel van ons).** Minimumeis: 0 punten op het minimum, 1 punt per niveau erboven. Gunningscriterium: 0 onder de drempel, 1 op de drempel, 1 extra per niveau erboven. Onder het minimum: geen punten (uitsluiting). De score per doel weegt met de weging uit het CSF (`doel.weging`, aanpasbaar).
@@ -81,12 +81,12 @@ Het "lager SEAL-niveau" vergelijkt het effectieve niveau (na de Nederland- en de
 
 | Doel | Criteria |
 |---|---|
-| SOV-1 | 5.1.1 Vestiging (nooit knock-out), 5.1.2 Zeggenschap (nooit knock-out), 5.3.4 Operationele omkeerbaarheid, roadmap |
+| SOV-1 | 5.1.1 Vestiging (nooit knock-out), 5.1.2 Zeggenschap (nooit knock-out), 5.3.4 Operationele omkeerbaarheid, roadmap (voorrang voor Europese klanten alleen gunning) |
 | SOV-2 | EU-recht (ook SEAL-1; recht van een lidstaat, afdwingbaar in de EU), 5.1.3 Toepasselijk recht (vanaf SEAL-3, gelijkwaardige afscherming toegestaan), 5.2.3 Juridische toegangsbeveiliging |
 | SOV-3 | 5.2.1 Data residency, 5.2.2 Technische toegangsbeveiliging, logs (niveau 5 "European teams" alleen gunning), verwijdering (toezegging bij inschrijving, rapport bij exit), AI (alleen op verzoek) |
 | SOV-4 | 5.4.1 EU-infrastructuur en control plane, 5.4.2 Europees personeel (nooit knock-out), 5.5.2 Capaciteit |
-| SOV-5 | 5.4.3 Supply chain resilience, auditbaarheid van de keten |
-| SOV-6 | 5.3.1 Interoperabiliteit, 5.3.2 Open source (vanaf SEAL-3), 5.3.3 Software transparantie (vanaf SEAL-3) |
+| SOV-5 | 5.4.3 Supply chain resilience (SEAL-2 en 3: niveau 2, "Majority of the supply chains are documented"), auditbaarheid van de keten |
+| SOV-6 | 5.3.1 Interoperabiliteit, 5.3.2 Open source (vanaf SEAL-3), 5.3.3 Software transparantie (vanaf SEAL-3; op SEAL-3 niveau 2 met architectuurbeschrijving, broncode-inzage in de gunning) |
 | SOV-7 | Common Criteria-niveau (nooit knock-out), 5.5.1 Screening en training |
 | SOV-8 | Duurzaamheid |
 

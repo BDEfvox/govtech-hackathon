@@ -48,7 +48,7 @@ export const REGELS = {
   vorm: 'Tot het eisniveau is het een minimumeis. Een hoger niveau (tot het streefniveau en daarboven) telt alleen in de gunning, zoals het CSF zegt: de score vergelijkt inschrijvingen die het minimum halen.',
   nooitKnockOut: 'Criteria over vestiging, eigendom of nationaliteit van personeel worden nooit een knock-out-eis (Aanbestedingswet 2.90 lid 8, richtlijn 2014/24 art. 18 en 25, GPA art. IV; brief §7). Ze tellen hooguit als gunningscriterium; de functionele criteria doen het uitsluitende werk.',
   nationaal: 'Een niveau dat iets in Nederland vraagt (filiaal, opslag of capaciteit in NL) is nooit een minimumeis en levert geen extra punten op: binnen de EU geen voorkeur voor het eigen land (art. 18 VWEU geldt ook voor gunningscriteria). Wie zo een niveau haalt, krijgt de punten van het hoogste niveau eronder zonder Nederland-eis.',
-  herkomst: 'Een niveau dat een partij van Europese herkomst vraagt (een "erkende Europese partij" of "erkende EU-partner" als auditor, of "European teams") is nooit een minimumeis: het minimum zakt naar het hoogste niveau zonder herkomsteis, het herkomstniveau telt alleen in de gunning (Aanbestedingswet 2.76 lid 2-4). Een knock-out met een audit vraagt een onafhankelijke auditor, geaccrediteerd door een nationale accreditatie-instantie (of gelijkwaardig).',
+  herkomst: 'Een niveau dat Europese herkomst vraagt (een "erkende Europese partij" of "erkende EU-partner" als auditor, "European teams", of voorrang voor Europese klanten) is nooit een minimumeis: het minimum zakt naar het hoogste niveau zonder herkomsteis, het herkomstniveau telt alleen in de gunning (Aanbestedingswet 2.76 lid 2-4). Een knock-out met een audit vraagt een onafhankelijke auditor, geaccrediteerd door een nationale accreditatie-instantie (of gelijkwaardig).',
   geenKnockOut: 'Een criterium dat voor een clouddienst niet proportioneel als knock-out te stellen is (nu: het Common Criteria-niveau, dat producten certificeert en geen dienst) is op elk SEAL-niveau een gunningscriterium met drempel (Aanbestedingswet 1.10).',
   punten: 'Punten per niveau van de schaal (regel van ons): bij een minimumeis 0 punten op het minimum en 1 punt per niveau erboven; bij een gunningscriterium 0 punten onder de drempel, 1 punt op de drempel en 1 punt extra per niveau erboven. Een Nederland-niveau geeft geen extra punten. Onder het minimum: geen punten (uitsluiting).',
   weging: 'Per doel weegt de score met de weging uit het CSF ("weighted as below"); de opdrachtgever mag die weging aanpassen.',
@@ -114,7 +114,7 @@ function schaalVan(c, { minimum, drempel, streefNiveau, stap }) {
     if (streefNiveau != null && k === streefNiveau) status += ' (streefniveau)';
     if (stap != null && k === stap) status += ' (regel n+1 zonder eigen CSF-anker op dit SEAL-niveau: telt alleen in de gunning)';
     if (isNationaal(c, k)) status += '; vraagt iets in Nederland, daarom nooit minimum en geen extra punten (art. 18 VWEU geldt ook voor gunningscriteria)';
-    if (isHerkomst(c, k)) status += '; vraagt een partij van Europese herkomst (auditor of team), daarom nooit minimum (Aanbestedingswet 2.76)';
+    if (isHerkomst(c, k)) status += '; vraagt Europese herkomst (van een auditor, team of klant), daarom nooit minimum (Aanbestedingswet 2.76)';
     const telt = minimum != null ? k >= minimum : true;
     return {
       niveau: k, naam: n.naam, status,
@@ -177,7 +177,7 @@ function standaardKeuze(c, { ankerSeal, ankers, ankerHier, hoogsteAnker, k, ruwD
     return `Op SEAL-${ankerSeal} noemt de CSF-tabel dit onderwerp niet opnieuw. De regel SEAL-n → niveau n+1 geeft niveau ${stap}, maar een stap omhoog zonder eigen anker wordt geen minimum: het minimum blijft niveau ${k} (anker bij SEAL-${hoogsteAnker}); niveau ${stap} telt alleen in de gunning.`;
   }
   if (ruwDoel != null && ruwDoel !== k) {
-    const waarom = [isNationaal(c, ruwDoel) ? 'iets in Nederland' : null, isHerkomst(c, ruwDoel) ? 'een partij van Europese herkomst' : null].filter(Boolean).join(' en ');
+    const waarom = [isNationaal(c, ruwDoel) ? 'iets in Nederland' : null, isHerkomst(c, ruwDoel) ? 'Europese herkomst' : null].filter(Boolean).join(' en ');
     return `De tabel geeft niveau ${ruwDoel}, maar dat niveau vraagt ${waarom}: ${vorm === 'minimumeis' ? 'minimum' : 'drempel'} niveau ${k}; niveau ${ruwDoel} telt alleen in de gunning.`;
   }
   if (!ankerHier) return `Zelfde niveau als bij het CSF-anker op SEAL-${hoogsteAnker}: de niveaus stapelen.`;
