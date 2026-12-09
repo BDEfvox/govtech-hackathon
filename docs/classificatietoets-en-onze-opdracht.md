@@ -117,12 +117,14 @@ De B-vragen geven de inkoper zelf een norm:
 | B3 Dienstverlening / hersteltijd | max-4-werkuren, 8-werkuren, 16-werkuren, 40-werkuren, meer-dan-40-werkuren | `hersteltijd` |
 | B7 Herstel / dataverlies (RTO/RPO) | minder-dan-4-uur, tot-8-uur, 8-tot-24-uur, meer-dan-24-uur, meer-dan-een-week | `hersteltijd` en `herstelpunt` |
 
-- **Vaste regel:** de strengste grens van de gekozen band wordt de waarde. Bijvoorbeeld "tot-8-uur" wordt "8 uur" en "16-werkuren" wordt "16 werkuren".
+- **Gebouwd (9 dec):** `systeem/src/toets-b.js`, het veld `casus.toets`, en de uitvoer `toetsantwoorden`. De site vraagt B3 en B7 nog niet (`systeem/KOPPELING-SITE.md`).
+- **Vaste regel:** de waarde is de grens van de gekozen band, namelijk de langste duur die de inkoper nog accepteert. Bijvoorbeeld "tot-8-uur" wordt "8 uur", "16-werkuren" wordt "16 werkuren" en "8-tot-24-uur" wordt "24 uur". Een open band zonder bovengrens geeft geen waarde: de inkoper moet zelf een grens noemen.
+- **Per grootheid hoogstens één kandidaat uit de toets:** B7 gaat voor B3. Werkuren rekent het systeem niet om in uren.
 - **Rang en zekerheid:** de bron heet "toetsantwoord van de inkoper". Ze krijgt soort `inkoper` (rang 1 in de bronvolgorde, zekerheid 80) met als citaat de vraag plus het gekozen antwoord.
 - **Metis** beoordeelt daarna gewoon of de waarde bij de open plek past.
 - De GIBIT-waarde "16 werkuren" die we nu als alternatief tonen, is precies een B3-band.
 - Beschikbaarheid in procenten volgt **niet** uit de toets. Daar blijven het BIA-document en de normen de bron.
-- Dit vervangt in de demo het BIA-document dat het team zelf heeft opgesteld, door iets wat de opdrachtgever zelf aanreikt.
+- In een echte aanbesteding is dit iets wat de opdrachtgever zelf aanreikt, in plaats van een document dat wij opstellen. In de demo houdt het zaaksysteem zijn BIA-document; bij BAG Purmerend zijn de antwoorden voorbeelden van het team.
 - **Daarvoor moet de site B3 en B7 vragen.** De site leidt B nu af uit voorstellen per soort gegevens en stelt de vragen B1 tot en met B7 niet. Dat is een verzoek aan Octavian: vraag minstens B3 en B7 letterlijk, en stuur de antwoorden mee. Voor de demo kan de casus de antwoorden zelf bevatten.
 
 ### D. "Afhankelijk van een leverancier" koppelen aan grootheden en clausules (wij)
@@ -150,7 +152,8 @@ Met `leveranciersafhankelijk: ja` moeten deze clausules in de selectie zitten. O
 
 - **M1** vraagt een werkend hulpmiddel op minstens **twee casussen met verschillende scope**, waarbij de sets verschillen waar de scope verschilt.
 - **S1** vraagt de aangeleverde casussen in `cases/`: BAG Purmerend, HENT Amsterdam, standaardprogrammatuur GGD Hollands Noorden en GGD forensische geneeskunde.
-- **Ons meetbaar-deel draait nu op één verzonnen casus** (zaaksysteem, Voorbeeldstad).
+- **De opname van ons meetbaar-deel draait nu op één verzonnen casus** (zaaksysteem, Voorbeeldstad).
+- **Stand 9 dec:** casus en selectie van BAG Purmerend staan klaar (`systeem/casussen/bag-purmerend.json`, `systeem/data/selectie-bag-purmerend.json`): SEAL-2, 46 clausules, 73 afvallers, met voorbeeld-toetsantwoorden van het team op B3 en B7. Er zit geen eigen aanbestedingsdocument in het corpus. De opname met het echte model volgt.
 - **Advies:** voeg minstens één aangeleverde casus toe met een andere scope, bijvoorbeeld BAG Purmerend. Neem die op als tweede opname, en laat zien dat er andere clausules, grootheden en waarden uitkomen. Let op leave-one-out: een casus die zelf in het corpus staat, mag geen bron voor zichzelf zijn.
 
 ### G. Metis per clausule (wij, gebouwd)

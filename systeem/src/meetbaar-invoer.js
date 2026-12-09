@@ -3,6 +3,7 @@
 // Fouten zijn MeetbaarFout; te grote invoer krijgt status 413. Portable core: geen node:-imports.
 import { valideer } from './invoer.js';
 import { MeetbaarFout, OORDELEN, SOV_DOELEN } from './meetbaar.js';
+import { leesToets } from './toets-b.js';
 
 export const LIMIETEN = {
   naam: 200,
@@ -109,7 +110,7 @@ function leesFeiten(f) {
 }
 
 function leesCasus(x) {
-  const c = object(x, 'casus', ['naam', 'organisatie', 'bestuurslaag', 'func', 'selectie']);
+  const c = object(x, 'casus', ['naam', 'organisatie', 'bestuurslaag', 'func', 'selectie', 'toets']);
   const f = object(c.func, 'casus.func', [...FUNC_BASIS, ...FUNC_FEITEN]);
   const s = object(c.selectie, 'casus.selectie', ['niveau', 'niveauHerkomst', 'tendersoort', 'scope']);
   const niveau = geheel(s.niveau, 'casus.selectie.niveau', 0, 4);
@@ -134,12 +135,15 @@ function leesCasus(x) {
   });
   if (!v.ok) throw ongeldig(v.fouten.map((e) => `casus.${e.veld}: ${e.bericht}`).join(' ').slice(0, 1000));
   if (v.invoer.func.looptijdMaanden > 600) throw ongeldig('"casus.func.looptijdMaanden" is hoogstens 600.');
+  const toets = leesToets(c.toets);
+  if (toets.fout) throw fout(toets.fout.code, toets.fout.bericht);
   // Alleen bekende velden gaan door: de aanroeper kan geen "voorbeeld" of "uitsluitenBronnen" meegeven.
   return {
     naam: v.invoer.naam,
     organisatie: v.invoer.organisatie || null,
     func: { ...v.invoer.func, ...leesFeiten(f) },
     selectie: { niveau, niveauHerkomst, tendersoort, scope: leesScope(s.scope) },
+    ...(toets.toets ? { toets: toets.toets } : {}),
   };
 }
 
