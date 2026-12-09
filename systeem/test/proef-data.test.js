@@ -554,6 +554,7 @@ test('lokale server (npm run ui): serveert ui/ en kern/, nooit node/, worker/ of
   const ui = path.join(hier, '../ui');
   assert.equal(bestandVoor('/kern/meetbaar.js'), path.join(src, 'meetbaar.js'));
   assert.equal(bestandVoor('/kern/ai/json.js'), path.join(src, 'ai', 'json.js'));
+  for (const f of ['seal-eisen.js', 'seal-criteria.js', 'seal-meetbaar.js']) assert.equal(bestandVoor(`/kern/${f}`), path.join(src, f));
   assert.equal(bestandVoor('/'), path.join(ui, 'index.html'));
   assert.equal(bestandVoor('/proef/proef.js?x=1'), path.join(ui, 'proef', 'proef.js'));
   for (const slecht of ['/kern/node/server.js', '/kern/worker/index.js', '/kern/../.env', '/kern/%2e%2e/package.json', '/../.env', '/%2e%2e/.env', '/kern/meetbaar.json', '/kern/.verborgen.js']) {
