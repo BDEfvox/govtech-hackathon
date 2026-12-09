@@ -94,7 +94,9 @@ function eisTekst(c, vorm, k) {
   if (c.eisTekst) return c.eisTekst(vorm, k, n);
   const wat = c.nummer ? `niveau ${k} (“${n.naam}”) van criterium ${label(c)} van het DICTU-toetsingsinstrument` : `“${n.naam}”`;
   if (vorm === 'minimumeis') {
-    return `De inschrijver toont aan dat de dienst minimaal voldoet aan ${wat}: “${citaatTekst(n)}” Een inschrijving die dit niet aantoont, wordt uitgesloten.`;
+    // Een niveau zonder aaneengesloten citaat in de bron: dan geen lege aanhaling.
+    const citaat = citaatTekst(n);
+    return `De inschrijver toont aan dat de dienst minimaal voldoet aan ${wat}${citaat ? `: “${citaat}”` : '.'} Een inschrijving die dit niet aantoont, wordt uitgesloten.`;
   }
   return `De inschrijver geeft aan welk niveau van ${c.nummer ? `criterium ${label(c)}` : c.titel} de dienst haalt, met bewijs. Vanaf ${wat} krijgt de inschrijving punten volgens de gepubliceerde schaal; een lager niveau sluit niet uit.`;
 }
@@ -102,7 +104,9 @@ function eisTekst(c, vorm, k) {
 function toetsTekst(c, vorm, k, bewijs) {
   const n = niveauVan(c, k);
   if (vorm === 'minimumeis') {
-    return `Voldoet als ${bewijs.tekst.replace(/\.$/, '').replace(/^./, (x) => x.toLowerCase())} laat zien dat: “${citaatTekst(n)}” Voldoet niet als dat bewijs ontbreekt of alleen een lager niveau aantoont.`;
+    const citaat = citaatTekst(n);
+    const toont = citaat ? `laat zien dat: “${citaat}”` : `niveau ${k} aantoont: ${n.naam}.`;
+    return `Voldoet als ${bewijs.tekst.replace(/\.$/, '').replace(/^./, (x) => x.toLowerCase())} ${toont} Voldoet niet als dat bewijs ontbreekt of alleen een lager niveau aantoont.`;
   }
   return `De beoordelaar kent punten toe per niveau van de schaal, op grond van ${bewijs.tekst.replace(/\.$/, '').replace(/^./, (x) => x.toLowerCase())}. Zonder bewijs: geen punten.`;
 }

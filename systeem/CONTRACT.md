@@ -706,7 +706,7 @@ drempel) is daarom "niet gedekt", met toelichting.
   kans van die waarde, of `null` als die ontbreekt. Bij een eigen waarde of afwijzing ontbreekt `metisKans`.
 - `wijzigProfiel(meetbaar, doel, niveau, reden, door, nu?)` (en het pure `pasProfielAan(profiel, …)`): alleen met reden,
   niveau 0–4, nooit onder `ondergrens`. Logt ook "niet-gedraaid: Octavians selectie is niet opnieuw gedraaid".
-- `maakMeetbaarPve(meetbaar)` → `{ meta, clausules: [{ nr: 'C-01', id, titel, hoofdstuk, soortRegel, sov, vorm, bewijs, moment, tekst: [definitieve leden], plekken: [{ nr, lid, label, soort, voorstelId, tekst, ingevuld, wie, label, herkomst, bron, zekerheid, metisKans? }], bronnen: [{ bronId, titel, plaats, citaat, voorstelId }], bronClausule, metis?, metisVlaggen? }], afvallers: [{ id, titel, regel, groep, reden, metis?, vlaggen? }], dekking, vaag, disclaimer }`.
+- `maakMeetbaarPve(meetbaar)` → `{ meta, clausules: [{ nr: 'C-01', id, titel, hoofdstuk, soortRegel, sov, vorm, bewijs, moment, tekst: [definitieve leden], plekken: [{ nr, lid, label, soort, voorstelId, tekst, ingevuld, wie, label, herkomst, bron, zekerheid, metisKans? }], bronnen: [{ bronId, titel, plaats, citaat, voorstelId }], bronClausule, metis?, metisVlaggen? }], afvallers: [{ id, titel, regel, groep, reden, metis?, vlaggen? }], sealEisen, sealEisenReden?, dekking, vaag, disclaimer }` (`sealEisen`: zie "SEAL-eisen bij een Meetbaar").
   In de tekst: een goedgekeurde of aangepaste waarde; "[voorstel: X, nog niet beoordeeld]"; anders "[in te vullen door
   inkoper | inschrijver | ambtenaar: label]" of "[beleidskeuze, in te vullen door inkoper: label]". Variabelen
   (`{{opdrachtgever}}`, `{{aankoop}}`, `{{niveau}}`, `{{niveaunaam}}`) komen uit de casus; een onbekende blijft zichtbaar als
