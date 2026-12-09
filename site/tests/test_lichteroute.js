@@ -102,7 +102,7 @@ test('aanleveren in lichte route toont de reden en alleen de vragen', function (
   assert.ok(h.indexOf('name="invoer-wijze"') < 0, 'geen keuze tussen aanlevermanieren');
   var z = scherm('aanleveren').render(stateVoor('ict-saas'));
   assert.ok(z.indexOf('id="lichte-route"') < 0);
-  assert.ok(z.indexOf('invoer-wijze-document') >= 0, 'zware route biedt Word, PDF of plakken');
+  assert.ok(z.indexOf('invoer-wijze-beschrijven') >= 0, 'zware route biedt de samengevoegde wijze: beschrijven, plakken of Word/PDF uploaden');
 });
 
 test('valideer: zonder antwoorden blokkeert, met antwoorden bevestigt de gegevens', function () {

@@ -202,6 +202,12 @@
     try { v = o && CS.consensus ? CS.consensus.vastgesteld(o) : null; } catch (e) { v = null; }
     return v && v.soorten ? v : null;
   }
+  // Het ene ingeklapte blok per stap met alles wat secundair is.
+  function meerHtml(inhoud, open) {
+    if (!inhoud) return '';
+    if (typeof CS.meerHtml === 'function' && !open) return CS.meerHtml(inhoud);
+    return '<details class="uitklap meer" data-sleutel="meer"' + (open ? ' open' : '') + '><summary>Meer</summary>' + inhoud + '</details>';
+  }
   var ONBOARDING_MELDING = 'Uw organisatie heeft nog geen onboarding gedaan. Deze indeling moet eerst door juristen worden nagekeken.';
   function onboardingMelding(state) {
     return vastgesteldVan(state) ? '' : '<div class="melding melding--waarschuwing"><p>' + esc(ONBOARDING_MELDING) + '</p></div>';
@@ -387,7 +393,7 @@
       zorgSplits(state, false);
       var d = haalIndeling(state);
       var sm = d.sm || { totaal: kolommenVan(state).length, perNiveau: {}, hoogste: null, nietOpHoogste: 0, contracten: 0 };
-      var h = '<p>Wij hebben uw gegevens ingedeeld in niveaus. Hoe hoger het niveau, hoe strenger de eisen in uw contract.</p>' + onboardingMelding(state) + splitsHtml(state);
+      var h = '<p>Wij hebben uw gegevens ingedeeld in niveaus. Hoe hoger het niveau, hoe strenger de eisen in uw contract.</p>' + splitsHtml(state);
       var buitenN = lijstVan(CS.sjabloon && CS.sjabloon.buitenKolommen ? CS.sjabloon.buitenKolommen(state) : []).length;
       if (buitenN) { h += '<p>' + esc(aantalTekst(buitenN, 'gegeven blijft', 'gegevens blijven') + ' buiten de uitbesteding. Uw organisatie bewaart ' + (buitenN === 1 ? 'dit' : 'deze') + ' zelf.') + '</p>'; }
       if (!d.comps.length) {
@@ -1036,15 +1042,18 @@
       overzichtRij('Scope', scopeTekst, doel) +
       overzichtRij('Omvang', (CS.selectie.omvangKlassen()[z.omvang] || {}).omschrijving || 'Niet bekend', doel) + '</dl>';
     var voet = eind ? eindVoet(state, r) : '<h2 class="tussenkop">Eisenset downloaden</h2><p class="print-verberg"><button type="button" class="knop knop--secundair knop--klein" data-export="csv"' + kUit() + '>Eisenset als CSV</button> <button type="button" class="knop knop--secundair knop--klein" data-export="json"' + kUit() + '>Eisenset als JSON</button></p>';
-    return kantoorMelding(state) + '<div class="melding melding--succes"><p>SEAL-' + r.niveau + ': ' + esc(aantalTekst(r.gekozen.length, 'eis', 'eisen')) + ' voor het hele systeem.</p></div>' +
-      (eind ? eindKop(state) : '') + keuzes +
+    var meer = keuzes +
       ((state.ingang === 'zelf' && z.via === 'formule' && CS.formuleUi) ? CS.formuleUi.resultaatHtml(state) : '') +
-      '<h2 class="tussenkop">Eisen</h2><details class="uitklap" data-sleutel="kantoor-eisen"' + (kantoorForm || (CS.kantoor && CS.kantoor.aantal(CS.kantoor.vanState(state))) ? ' open' : '') + '><summary>' + esc(aantalTekst(r.gekozen.length, 'eis', 'eisen')) + '</summary>' + (CS.kantoor ? kantoorEisen(state, r, item) : '<ul class="lijst">' + r.gekozen.map(item).join('') + '</ul>') + '</details>' +
       '<h2 class="tussenkop">Weggevallen eisen</h2>' +
       (perEis.length ? '<details class="uitklap"' + (eind ? '' : ' open') + '><summary>' + esc(aantalTekst(perEis.length, 'eis valt', 'eisen vallen') + ' af door scope, omvang of gegevens') + '</summary><ul class="lijst">' + perEis.map(item).join('') + '</ul></details>' : '<p>Geen eisen vallen af door scope of omvang.</p>') +
       (niveauGroep.length ? '<details class="uitklap"><summary>' + esc(aantalTekst(niveauGroep.length, 'eis geldt', 'eisen gelden') + ' pas vanaf een ander niveau') + '</summary><ul class="lijst">' + niveauGroep.map(item).join('') + '</ul></details>' : '') +
       svHtml + voet +
       '<div class="melding melding--waarschuwing"><p>' + esc((CS.sjabloonTeksten && CS.sjabloonTeksten.disclaimer) || DISCLAIMER) + '</p></div>';
+    // Open: niveau en aantal eisen, de downloadknop en de eisenlijst; al het andere staat onder Meer.
+    return kantoorMelding(state) + '<div class="melding melding--succes"><p>SEAL-' + r.niveau + ': ' + esc(aantalTekst(r.gekozen.length, 'eis', 'eisen')) + ' voor het hele systeem.</p></div>' +
+      (eind ? eindKop(state) : '') +
+      '<h2 class="tussenkop">Eisen</h2><details class="uitklap" data-sleutel="kantoor-eisen"' + (kantoorForm || (CS.kantoor && CS.kantoor.aantal(CS.kantoor.vanState(state))) ? ' open' : '') + '><summary>' + esc(aantalTekst(r.gekozen.length, 'eis', 'eisen')) + '</summary>' + (CS.kantoor ? kantoorEisen(state, r, item) : '<ul class="lijst">' + r.gekozen.map(item).join('') + '</ul>') + '</details>' +
+      meerHtml(meer);
   }
 
   // Gegevensroute: één niveau per systeem. Het voorstel komt uit de SEAL-formule (tendersoort, soort organisatie, gegevens);
@@ -1060,16 +1069,14 @@
     if (v.niveau == null) {
       kop = '<div class="melding melding--waarschuwing"><p>Wij kunnen nog geen niveau voorstellen: het soort van sommige gegevens is nog onbekend, of er zijn nog geen gegevens. Kies het niveau zelf of zoek dit eerst uit.</p></div>';
     } else {
-      var namen = v.gegevens && v.gegevens.namen || [];
-      kop = '<div class="melding melding--succes"><p>Voorstel: SEAL-' + v.niveau + ' voor het hele systeem.' +
-        (v.bron === 'gegevens' ? ' Dit is het hoogste niveau van uw gegevens' + (namen.length ? ', bepaald door ' + esc(namen.slice(0, 6).join(', ')) + (namen.length > 6 ? ' en ' + (namen.length - 6) + ' andere' : '') : '') + '.' : '') + '</p>' +
-        (v.redenen.length ? '<p>Waarom dit niveau:</p><ul class="lijst">' + v.redenen.slice(0, 8).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') + '</div>' +
+      kop = '<div class="melding melding--succes"><p>Voorstel: SEAL-' + v.niveau + ' voor het hele systeem.' + (v.redenen.length ? ' ' + esc(v.redenen[0]) : '') + '</p></div>' +
         '<p><button type="button" class="knop knop--primair" id="niveau-bevestig" data-niveau-actie="bevestig">Bevestig SEAL-' + v.niveau + '</button></p>';
     }
-    return '<p>Eén niveau voor het hele systeem. Bevestig het voorstel of kies zelf een ander niveau.</p>' + onboardingMelding(state) + kop +
-      '<details class="uitklap"' + (v.niveau == null ? ' open' : '') + '><summary>Zelf een ander niveau kiezen</summary>' +
+    var anders = '<h3 class="tussenkop">Zelf een ander niveau kiezen</h3>' +
       '<div class="veld"><label class="veld__label" for="niveau-kies">SEAL-niveau</label><select class="keuze" id="niveau-kies">' + opties + '</select></div>' +
-      '<p><button type="button" class="knop knop--secundair" id="niveau-kies-knop" data-niveau-actie="kies">Kies dit niveau</button></p></details>';
+      '<p><button type="button" class="knop knop--secundair" id="niveau-kies-knop" data-niveau-actie="kies">Kies dit niveau</button></p>';
+    var meer = (v.niveau != null && v.redenen.length > 1 ? '<p>Waarom dit niveau:</p><ul class="lijst">' + v.redenen.slice(1, 8).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') + anders;
+    return '<p>Eén niveau voor het hele systeem. Bevestig het voorstel of kies zelf een ander niveau.</p>' + kop + meerHtml(meer, v.niveau == null);
   }
   function voorstelFouten(state) {
     var z = CS.niveau.zelfVan(state);

@@ -17,6 +17,11 @@
   }
   function bewaar(app) { if (app && typeof app.bewaar === 'function') app.bewaar(); }
   function herteken(app) { if (app && typeof app.herteken === 'function') app.herteken(); }
+  // Het ene ingeklapte blok per stap met alles wat secundair is. Leeg: niets tonen.
+  function meerHtml(inhoud, sleutel) {
+    return inhoud ? '<details class="uitklap meer" data-sleutel="' + (sleutel || 'meer') + '"><summary>Meer</summary>' + inhoud + '</details>' : '';
+  }
+  CS.meerHtml = meerHtml;
   function meervoud(n, een, meer) { return n + ' ' + (n === 1 ? een : meer); }
 
   function aankoopVan(state) {
@@ -143,6 +148,7 @@
     var i = state.invoer;
     if (!i || typeof i !== 'object' || Array.isArray(i)) i = state.invoer = {};
     if (typeof i.wijze !== 'string') i.wijze = '';
+    if (i.wijze === 'woorden' || i.wijze === 'document') i.wijze = 'beschrijven';   // oude bewaarde state: één samengevoegde wijze, tekst blijft in i.tekst
     if (typeof i.tekst !== 'string') i.tekst = '';
     if (!i.waarden || typeof i.waarden !== 'object' || Array.isArray(i.waarden)) i.waarden = {};
     if (typeof i.omgezet !== 'boolean') i.omgezet = false;
@@ -161,11 +167,12 @@
     if (lichteRouteVan(state).licht) return 'vragen';
     var w = invoerVan(state).wijze;
     if (w) return w;
-    return (state.bron || state.aanlevering || (state.kolommen || []).length) ? 'bestand' : '';
+    if (state.invoer.omgezet) return 'beschrijven';
+    return (state.bron || state.aanlevering || (state.kolommen || []).length) ? 'bestand' : 'beschrijven';
   }
   function invoerActief(state) {
     var w = wijzeVan(state);
-    return w === 'vragen' || ((w === 'woorden' || w === 'document') && state.invoer.omgezet);
+    return w === 'vragen' || (w === 'beschrijven' && state.invoer.omgezet);
   }
 
   function bouwKolommen(state) {
@@ -374,13 +381,13 @@
     });
     return '<div class="veld"><label class="veld__label" for="aankoop-tender">Waarvoor is de tender?</label>' +
       '<select class="keuze" id="aankoop-tender">' + html + '</select></div>' +
-      '<div id="aankoop-kenmerken">' + kenmerkenHtml(a) + '</div>' +
       '<div class="veld" id="aankoop-anders-veld"' + (a.tender === 'anders' ? '' : ' hidden style="display:none"') + '>' +
       '<label class="veld__label" for="aankoop-anders">Wat is het onderwerp?</label>' +
       '<input class="invoer" type="text" id="aankoop-anders" autocomplete="off" value="' + esc(a.tenderAnders || '') + '">' +
       '<div id="aankoop-anders-voorstellen" aria-live="polite">' + voorstellenHtml(a.tenderAnders || '') + tenderSpellingHtml(a.tenderAnders || '') + '</div></div>' +
       '<div class="veld"><label class="veld__label" for="aankoop-richtlijnen">Richtlijnen voor deze tender</label>' +
-      '<textarea class="invoer" id="aankoop-richtlijnen" rows="4">' + esc(a.richtlijnen || '') + '</textarea></div>';
+      '<textarea class="invoer" id="aankoop-richtlijnen" rows="4">' + esc(a.richtlijnen || '') + '</textarea></div>' +
+      '<details class="uitklap meer" data-sleutel="meer" id="aankoop-meer"' + (kenmerkenHtml(a) ? '' : ' hidden style="display:none"') + '><summary>Meer</summary><div id="aankoop-kenmerken">' + kenmerkenHtml(a) + '</div></details>';
   }
 
   // Verfijning (V9): kenmerken bij de gekozen tendersoort.
@@ -645,7 +652,11 @@
           else a.naam = a.tender && opt ? opt.textContent : '';
           a.kenmerken = [];
           var kv = el.querySelector('#aankoop-kenmerken');
-          if (kv) kv.innerHTML = kenmerkenHtml(a);
+          if (kv) {
+            kv.innerHTML = kenmerkenHtml(a);
+            var km = el.querySelector('#aankoop-meer');
+            if (km) { km.hidden = !kv.innerHTML; km.style.display = kv.innerHTML ? '' : 'none'; }
+          }
           bewaar(app);
         }
         if (e.target && e.target.getAttribute && e.target.getAttribute('data-kenmerk')) {
@@ -972,47 +983,42 @@
   }
 
   function modusVan(state, bron) {
-    if (ui.modus) return ui.modus;
-    return bron.id === 'zelf' ? 'catalogus' : bron.id === 'computer' ? 'bestand' : 'plak';
+    if (ui.modus === 'catalogus' || bron.id === 'zelf') return 'catalogus';
+    return 'bestand';   // plakken staat bij "Beschrijven, plakken of Word/PDF uploaden"
+
   }
 
   function bronPaneelHtml(state, bron) {
     var modus = modusVan(state, bron);
     var h = '';
     if (modus === 'catalogus') {
-      return (bron.id !== 'zelf' ? '<p><button type="button" class="knop knop--link knop--klein" data-actie="catalogus-dicht">Terug naar \u201c' + esc(bron.titel) + '\u201d</button></p>' : '') + '<div class="catalogus">' +
+      return { open: (bron.id !== 'zelf' ? '<p><button type="button" class="knop knop--link knop--klein" data-actie="catalogus-dicht">Terug naar \u201c' + esc(bron.titel) + '\u201d</button></p>' : '') + '<div class="catalogus">' +
         '<div class="veld catalogus__zoek"><label class="veld__label" for="catalogus-zoek">Zoek een gegeven</label>' +
         '<input class="invoer" type="text" id="catalogus-zoek" autocomplete="off" value="' + esc(ui.zoek) + '"></div>' +
         '<p class="catalogus__teller" id="catalogus-teller" aria-live="polite">' + keuzeLijst(state).length + ' gekozen</p>' +
         '<div id="catalogus-gekozen">' + chipsHtml(state) + '</div>' +
-        '<div id="catalogus-resultaat">' + resultaatHtml(state) + '</div></div>';
+        '<div id="catalogus-resultaat">' + resultaatHtml(state) + '</div></div>', meer: '' };
     }
+    var meer = '';
     if (bron.stappen.length) {
-      h += '<ol class="lijst bron__stappen">' + bron.stappen.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>';
+      meer += '<ol class="lijst bron__stappen">' + bron.stappen.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>';
     }
     if (bron.link) {
-      h += '<p><a href="' + esc(bron.link.url) + '" target="_blank" rel="noopener">Open ' + esc(bron.link.tekst) + '<span class="verborgen"> (opent in een nieuw tabblad)</span></a></p>';
+      meer += '<p><a href="' + esc(bron.link.url) + '" target="_blank" rel="noopener">Open ' + esc(bron.link.tekst) + '<span class="verborgen"> (opent in een nieuw tabblad)</span></a></p>';
     }
     (bron.queries || []).forEach(function (q, i) {
-      h += '<div class="bron__query"><p class="bron__querykop">' + esc(q.label) + '</p>' +
+      meer += '<div class="bron__query"><p class="bron__querykop">' + esc(q.label) + '</p>' +
         '<pre class="bron__code" tabindex="0"><code>' + esc(q.tekst) + '</code></pre>' +
         '<button type="button" class="knop knop--secundair knop--klein" data-kopieer="' + i + '">Kopieer</button></div>';
     });
-    if ((bron.queries || []).length) h += '<p class="toelichting" id="bron-kopieer-status" role="status"></p>';
-    h += programmaHtml(bron);
-    if (modus === 'bestand') {
-      h += '<input type="file" id="aanleveren-bestand" class="verborgen" accept=".xlsx,.csv" tabindex="-1">' +
-        '<div id="aanleveren-bestandsstatus" aria-live="polite">' + bestandHtml(state) + '</div>';
-    } else {
-      h += '<div class="plak"><div class="veld"><label class="veld__label" for="aanleveren-plak">Plak hier uw kolomnamen</label>' +
-        '<textarea class="invoer plak__vak" id="aanleveren-plak" rows="5" spellcheck="false">' + esc(state.plakTekst || '') + '</textarea></div>' +
-        '<div id="plak-voorbeeld" aria-live="polite">' + plakVoorbeeldHtml(state) + '</div></div>';
-    }
-    return h + '<p><button type="button" class="knop knop--link knop--klein" data-actie="wissel">' +
-      (modus === 'bestand' ? 'Liever plakken?' : 'Liever een bestand?') + '</button></p>';
+    if ((bron.queries || []).length) meer += '<p class="toelichting" id="bron-kopieer-status" role="status"></p>';
+    meer += programmaHtml(bron);
+    h += '<input type="file" id="aanleveren-bestand" class="verborgen" accept=".xlsx,.csv" tabindex="-1">' +
+      '<div id="aanleveren-bestandsstatus" aria-live="polite">' + bestandHtml(state) + '</div>';
+    return { open: h, meer: meer };
   }
 
-  var WIJZEN = [['vragen', 'Vragen beantwoorden'], ['woorden', 'In eigen woorden beschrijven'], ['document', 'Word, PDF of plakken'], ['bestand', 'Bestand of database']];
+  var WIJZEN = [['beschrijven', 'Beschrijven, plakken of Word/PDF uploaden'], ['vragen', 'Vragen beantwoorden'], ['bestand', 'Bestand of database']];
 
   function wijzeHtml(w) {
     return '<fieldset class="keuzegroep"><legend class="keuzegroep__legenda">Hoe wilt u het aanleveren?</legend>' +
@@ -1064,31 +1070,22 @@
 
   function invoerHtml(state, w) {
     var inv = invoerVan(state), h = '';
-    if (w === 'woorden') {
+    if (w === 'beschrijven') {
       h += '<div class="veld"><label class="veld__label" for="invoer-tekst">In eigen woorden beschrijven</label>' +
-        '<textarea class="invoer plak__vak" id="invoer-tekst" rows="5" maxlength="4000"></textarea>' +
+        '<textarea class="invoer plak__vak" id="invoer-tekst" rows="5" maxlength="40000">' + esc(inv.tekst) + '</textarea>' +
         '<div class="aanbevelingen" id="aanbevelingen-woorden" aria-live="polite"></div></div>' +
-        '<p><button type="button" class="knop knop--secundair" id="invoer-zet-om" data-actie="zet-om">Zet om</button></p>';
-    }
-    if (w === 'document') {
-      h += '<div class="veld"><label class="veld__label" for="invoer-document">Word- of PDF-bestand</label>' +
+        '<div class="veld"><label class="veld__label" for="invoer-document">Word- of PDF-bestand</label>' +
         '<input class="invoer" type="file" id="invoer-document" accept=".docx,.pdf,.txt"></div>' +
-        '<div class="veld"><label class="veld__label" for="invoer-document-tekst">Of plak hier de tekst</label>' +
-        '<textarea class="invoer plak__vak" id="invoer-document-tekst" rows="5" maxlength="40000"></textarea>' +
-        '<div class="aanbevelingen" id="aanbevelingen-document" aria-live="polite"></div></div>' +
-        '<p><button type="button" class="knop knop--secundair" id="invoer-lees-document" data-actie="lees-document">Lees in</button></p>' +
+        '<p><button type="button" class="knop knop--secundair" id="invoer-zet-om" data-actie="zet-om">Zet om</button></p>' +
         '<div id="invoer-document-status" aria-live="polite">' + documentStatusHtml() + '</div>';
     }
     if (w === 'vragen' || inv.omgezet) {
-      if (w === 'document') {
-        h += '<p class="toelichting" id="invoer-uitleg">Uw document is in uw browser gelezen en omgezet naar deze antwoorden. Het bestand is niet bewaard.' +
+      var uitleg = '';
+      if (w === 'beschrijven') {
+        uitleg = '<p class="toelichting" id="invoer-uitleg">' + (inv.bron === 'taalmodel' ? 'Een taalmodel heeft uw tekst omgezet naar deze antwoorden.' : 'Uw tekst is omgezet naar deze antwoorden.') +
           ' Controleer ze. De vaste regels bepalen daarna het niveau.</p>';
       }
-      if (w === 'woorden') {
-        h += '<p class="toelichting" id="invoer-uitleg">' + (inv.bron === 'taalmodel' ? 'Een taalmodel heeft uw tekst omgezet naar deze antwoorden.' : 'Uw tekst is omgezet naar deze antwoorden.') +
-          ' Controleer ze. De vaste regels bepalen daarna het niveau.</p>';
-      }
-      h += '<div id="invoer-formulier">' + formulierHtml(state) + '</div>';
+      h += '<div id="invoer-formulier">' + formulierHtml(state) + '</div>' + meerHtml(uitleg);
     }
     return h;
   }
@@ -1118,8 +1115,9 @@
     if (!bron || (bron.id !== 'zelf' && modusVan(state, bron) !== 'catalogus')) {
       zelfLink = '<p class="aanleveren__zelf"><button type="button" class="knop knop--link" data-actie="catalogus-open" id="aanleveren-catalogus-link">Kies zelf uit een lijst van gegevenssoorten</button></p>';
     }
-    if (!bron) return select + zelfLink;
-    return select + zelfLink + geheugenHtml(state) + bronPaneelHtml(state, bron);
+    if (!bron) return select + meerHtml(zelfLink);
+    var paneel = bronPaneelHtml(state, bron);
+    return select + paneel.open + meerHtml(zelfLink + geheugenHtml(state) + paneel.meer);
   }
 
   function kopieer(tekst, klaar) {
@@ -1174,25 +1172,20 @@
       function doe() { var c2 = q(uitId); if (c2) c2.innerHTML = aanbHtml(tekst !== undefined ? tekst : (q(vakId) || {}).value); }
       if (direct) doe(); else aanbTimer = setTimeout(doe, 250);
     }
-    ui.aanbDoc = ui.aanbDoc || '';
     if (q('#aanbevelingen-woorden')) aanbVul('#invoer-tekst', '#aanbevelingen-woorden', inv.tekst, true);
-    if (q('#aanbevelingen-document')) aanbVul('#invoer-document-tekst', '#aanbevelingen-document', ui.aanbDoc, true);
     el.addEventListener('input', function (e) {
       var t = e.target;
-      if (t && t.id === 'invoer-tekst') aanbVul('#invoer-tekst', '#aanbevelingen-woorden');
-      else if (t && t.id === 'invoer-document-tekst') { ui.aanbDoc = t.value; aanbVul('#invoer-document-tekst', '#aanbevelingen-document'); }
+      if (t && t.id === 'invoer-tekst') { inv.tekst = t.value; bewaar(app); aanbVul('#invoer-tekst', '#aanbevelingen-woorden'); }
     });
     el.addEventListener('click', function (e) {
       var b = e.target && e.target.closest && e.target.closest('[data-aanbeveling]');
       if (!b) return;
-      var w = b.closest('#aanbevelingen-woorden') ? '#invoer-tekst' : '#invoer-document-tekst';
-      var uit = w === '#invoer-tekst' ? '#aanbevelingen-woorden' : '#aanbevelingen-document';
-      var vak = q(w);
+      var vak = q('#invoer-tekst');
       if (!vak) return;
-      var cur = vak.value || (w === '#invoer-document-tekst' ? ui.aanbDoc : '') || '';
+      var cur = vak.value || '';
       vak.value = (cur && !/[\s]$/.test(cur) ? cur + ', ' : cur) + b.getAttribute('data-aanbeveling');
-      if (w === '#invoer-tekst') { inv.tekst = vak.value; bewaar(app); } else ui.aanbDoc = vak.value;
-      aanbVul(w, uit, vak.value, true);
+      inv.tekst = vak.value; bewaar(app);
+      aanbVul('#invoer-tekst', '#aanbevelingen-woorden', vak.value, true);
       vak.focus();
     });
 
@@ -1206,47 +1199,49 @@
       else delete inv.waarden[id];
       bouwKolommen(state); bewaar(app);
     }
+    function docStatus() { var c = q('#invoer-document-status'); if (c) c.innerHTML = documentStatusHtml(); }
+    // Eén knop: een gekozen Word- of PDF-bestand wordt gelezen en de tekst komt in het vak; getypte of geplakte tekst wordt direct omgezet.
     function zetOm() {
       var knop = q('#invoer-zet-om');
-      if (!CS.vertaler || (knop && knop.disabled)) return;
-      var tekst = (q('#invoer-tekst') || {}).value || inv.tekst;
-      if (!String(tekst).trim()) return;
-      if (knop) knop.disabled = true;
-      var velden = CS.tenderinvoer.velden(aankoopVan(state).tender);
-      CS.vertaler.vertaal(tekst, velden).then(function (r) {
-        inv.waarden = r.waarden || {}; inv.omgezet = true; inv.bron = r.bron || '';
-        bouwKolommen(state); bewaar(app); herteken(app);
-      }, function () { if (knop) knop.disabled = false; });
-    }
-
-    function leesDocument() {
+      if (knop && knop.disabled) return;
+      inv.wijze = 'beschrijven';
       var DI = CS.documentinvoer;
-      var knop = q('#invoer-lees-document');
-      function status() { var c = q('#invoer-document-status'); if (c) c.innerHTML = documentStatusHtml(); }
-      if (!DI || !CS.vertaler || ui.docBezig) { if (!DI) { ui.docFout = 'Documenten lezen is nu niet beschikbaar.'; status(); } return; }
       var fi = q('#invoer-document'), file = fi && fi.files && fi.files[0];
-      var plak = ((q('#invoer-document-tekst') || {}).value || '');
-      if (!file && !plak.trim()) { ui.docFout = 'Kies een bestand of plak tekst.'; ui.docWaarschuwingen = []; status(); return; }
-      ui.docBezig = true; ui.docFout = ''; ui.docWaarschuwingen = []; status();
-      if (knop) knop.disabled = true;
+      var tekst = (q('#invoer-tekst') || {}).value || inv.tekst || '';
+      var lang = String(tekst).length > 4000;
+      if (!file && !String(tekst).trim()) { ui.docFout = 'Kies een bestand of plak tekst.'; ui.docWaarschuwingen = []; docStatus(); return; }
+      var velden = CS.tenderinvoer.velden(aankoopVan(state).tender);
       var tender = aankoopVan(state).tender;
+      if (knop) knop.disabled = true;
+      ui.docBezig = true; ui.docFout = ''; ui.docWaarschuwingen = []; docStatus();
+      function klaar() { ui.docBezig = false; bouwKolommen(state); bewaar(app); herteken(app); }
+      function fout(e) {
+        ui.docBezig = false;
+        ui.docFout = (e && e.message) || 'Dit document kon niet worden gelezen.';
+        if (knop) knop.disabled = false;
+        docStatus();
+      }
+      if (!file && !lang) {
+        if (!CS.vertaler) { ui.docBezig = false; if (knop) knop.disabled = false; return; }
+        inv.tekst = tekst;
+        CS.vertaler.vertaal(tekst, velden).then(function (r) {
+          inv.waarden = r.waarden || {}; inv.omgezet = true; inv.bron = r.bron || '';
+          klaar();
+        }, function () { ui.docBezig = false; if (knop) knop.disabled = false; docStatus(); });
+        return;
+      }
+      if (!DI || !CS.vertaler) { fout(new Error('Documenten lezen is nu niet beschikbaar.')); return; }
       var lees;
-      try { lees = file ? DI.leesDocument(file) : Promise.resolve(DI.leesTekst(plak)); } catch (e) { lees = Promise.reject(e); }
+      try { lees = file ? DI.leesDocument(file) : Promise.resolve(DI.leesTekst(tekst)); } catch (e) { lees = Promise.reject(e); }
       Promise.resolve(lees).then(function (doc) {
         ui.docWaarschuwingen = doc.waarschuwingen || [];
-        ui.aanbDoc = doc.tekst || '';
+        inv.tekst = String(doc.tekst || '').slice(0, 40000);
         return DI.naarVoorstel(doc.tekst, tender, {});
       }).then(function (voorstel) {
         var b = DI.bevestig(voorstel);
         inv.waarden = b.waarden || {}; inv.omgezet = true; inv.bron = voorstel.bron || '';
-        ui.docBezig = false;
-        bouwKolommen(state); bewaar(app); herteken(app);
-      }).catch(function (e) {
-        ui.docBezig = false;
-        ui.docFout = (e && e.message) || 'Dit document kon niet worden gelezen.';
-        if (knop) knop.disabled = false;
-        status();
-      });
+        klaar();
+      }).catch(fout);
     }
 
     function vulStatus() {
@@ -1387,8 +1382,6 @@
       var actie = b.getAttribute('data-actie');
       if (actie === 'zet-om') {
         zetOm();
-      } else if (actie === 'lees-document') {
-        leesDocument();
       } else if (actie === 'catalogus-open') {
         if (!bronVan(state)) { state.bron = 'zelf'; state.aanlevering = 'kiezen'; ui.modus = ''; } else { ui.modus = 'catalogus'; }
         bewaar(app); herteken(app);
@@ -1495,15 +1488,11 @@
       }
       var w = wijzeVan(state);
       if (w === 'vragen') return [{ veldId: 'invoer-omschrijving', tekst: 'Kies minstens één gegeven.' }];
-      if (w === 'woorden') return [{ veldId: 'invoer-tekst', tekst: 'Kies minstens één gegeven.' }];
-      if (w === 'document') return [{ veldId: 'invoer-document-tekst', tekst: 'Lees een document in of plak tekst.' }];
-      if (!w) return [{ veldId: 'invoer-wijze-vragen', tekst: 'Kies waar uw gegevens staan.' }];
+      if (w === 'beschrijven') return [{ veldId: 'invoer-tekst', tekst: 'Kies een bestand of plak tekst.' }];
       var b = bronVan(state);
       if (!b) return [{ veldId: 'aanleveren-bron-keuze', tekst: 'Kies waar uw gegevens staan.' }];
       if (ui.modus === 'catalogus') return [{ veldId: 'catalogus-zoek', tekst: 'Kies minstens één gegeven.' }];
-      var plakken = b.id !== 'zelf' && !(ui.modus === 'bestand' || (!ui.modus && b.id === 'computer'));
-      if (plakken) return [{ veldId: 'aanleveren-plak', tekst: 'Plak minstens één kolomnaam.' }];
-      var veld = !b ? 'aanleveren-bron-keuze' : (b.id === 'zelf' ? 'catalogus-zoek' : (ui.modus === 'bestand' || (!ui.modus && b.id === 'computer') ? 'aanleveren-bestand-knop' : 'aanleveren-plak'));
+      var veld = b.id === 'zelf' ? 'catalogus-zoek' : 'aanleveren-bestand-knop';
       return [{ veldId: veld, tekst: 'Kies minstens één gegeven.' }];
     }
   });
@@ -1731,7 +1720,7 @@
     var boven;
     if (onb.length) {
       boven = '<h2 class="tussenkop">Nog onbekend (' + onb.length + ')</h2>' +
-        '<div id="gegevens-waarschuwing" aria-live="polite">' + waarschuwingHtml(onb.length) + '</div>' + soortenHulpHtml() +
+        '<div id="gegevens-waarschuwing" aria-live="polite">' + waarschuwingHtml(onb.length) + '</div>' +
         '<div class="rij" id="gegevens-bulk">' +
         '<label for="gegevens-bulk-soort">Zet alle onbekende op</label>' +
         '<select class="keuze" id="gegevens-bulk-soort">' + bulkOpties + '</select>' +
@@ -1743,15 +1732,13 @@
     var herkend = her.length ? '<details class="uitklap" id="gegevens-herkend"' + (ui.herkendOpen ? ' open' : '') + '><summary>Automatisch herkend (' + her.length + ')</summary>' +
       tabelHtml(her, toonBlad) + '</details>' : '';
 
-    var uitleg = soorten().map(function (s) {
-      return '<li><strong>' + esc(s.label) + '.</strong> ' + esc(s.uitleg || '') + (s.voorbeelden ? ' Bijvoorbeeld: ' + esc(s.voorbeelden) + '.' : '') + '</li>';
-    }).join('');
-
-    return profielHtml(state) + '<dl class="overzicht">' +
+    var cijfers = '<dl class="overzicht">' +
       '<div class="overzicht__rij"><dt>Gegevens</dt><dd id="cijfer-totaal">' + t.totaal + '</dd></div>' +
       '<div class="overzicht__rij"><dt>Onbekend</dt><dd id="cijfer-onbekend">' + t.onbekend + '</dd></div></dl>' +
-      '<span id="cijfer-herkend" hidden>' + t.herkend + '</span>' +
-      boven + herkend;
+      '<span id="cijfer-herkend" hidden>' + t.herkend + '</span>';
+    // Open staat alleen wat de gebruiker nog moet kiezen; profiel, cijfers, hulp en de herkende gegevens staan onder Meer.
+    var hulp = onb.length ? soortenHulpHtml() : '';
+    return boven + meerHtml(profielHtml(state) + cijfers + hulp + herkend);
   }
 
   function gegevensKoppel(el, state, app) {
