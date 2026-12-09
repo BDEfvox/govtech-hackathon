@@ -71,6 +71,8 @@ Het "lager SEAL-niveau" vergelijkt het effectieve niveau (na de Nederland- en de
   log: [{ wie: 'regel', actie, sov, eisId?, uitkomst }] }
 ```
 
+Invoer: per doel `niveau` (geheel getal 0-4) en optioneel `streef` (geheel getal, niveau ≤ streef ≤ 4; ontbreekt het, dan het niveau). Een ongeldig streefniveau geeft een fout, geen stille terugval. Andere sleutels dan SOV-1..8 tellen niet. `streefNiveau` bij een eis is ook gezet als het streefprofiel de eis pas oplevert (dan is het gelijk aan de drempel).
+
 `regels` bevat ook `stapZonderAnker`, `herkomst`, `geenKnockOut`, `punten` en `weging`. `koppeling.keuze` kan eindigen op "Lezing: …" (hoe wij een woord uit de bron lezen). `csfCelOnvolledig` heeft het label "tekst uit de opmaak, niet automatisch gecontroleerd".
 
 `alleCitaten()` geeft elk citaat uit de tabel voor de controle (`kort: true` voor citaten korter dan 25 tekens; die worden als letterlijke tekst gecontroleerd).

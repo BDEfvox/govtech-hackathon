@@ -82,7 +82,7 @@ test('elke eis is volledig: tekst, toets, bewijs met sterkte, moment, bron met c
     const r = maakSealEisen(profiel(n, Math.min(4, n + 1)));
     for (const e of r.eisen) {
       assert.ok(e.tekst && e.toets, e.id);
-      assert.ok(BEWIJS_STERKTE[e.bewijs.sterkte] === e.bewijs.sterkteNaam, e.id);
+      assert.ok(e.bewijs.sterkteNaam && BEWIJS_STERKTE[e.bewijs.sterkte] === e.bewijs.sterkteNaam, e.id);
       assert.ok(e.moment, e.id);
       assert.ok(e.bronnen.some((b) => b.citaat), e.id);
       assert.ok(Object.values(ZEKERHEID_SEAL).includes(e.zekerheid.waarde) && e.zekerheid.waarde <= 60, e.id);
@@ -109,7 +109,31 @@ test('streefniveau: hoger niveau telt alleen in de gunning, het minimum blijft g
   const minZonder = Object.fromEntries(zonder.eisen.filter((e) => e.vorm === 'minimumeis').map((e) => [e.criterium.id, e.minimumNiveau]));
   const minMet = Object.fromEntries(met.eisen.filter((e) => e.vorm === 'minimumeis').map((e) => [e.criterium.id, e.minimumNiveau]));
   assert.deepEqual(minMet, minZonder);
-  assert.ok(met.eisen.length >= zonder.eisen.length);
+  assert.ok(met.eisen.length > zonder.eisen.length, 'het streefniveau voegt gunningscriteria toe');
+  // Streef 4 doet echt iets: 5.1.1 komt er alleen door, met de drempel op het streefniveau.
+  const vestiging = met.eisen.find((e) => e.criterium.id === 'dictu-5.1.1');
+  assert.deepEqual([vestiging.vorm, vestiging.drempel, vestiging.streefNiveau], ['gunningscriterium', 4, 4]);
+  assert.ok(!zonder.eisen.some((e) => e.criterium.id === 'dictu-5.1.1'));
+  // Een minimumeis met een hoger streefniveau: het streefniveau staat in de schaal.
+  const data = met.eisen.find((e) => e.criterium.id === 'dictu-5.2.1');
+  assert.equal(data.minimumNiveau, 4);
+  assert.equal(zonder.eisen.find((e) => e.criterium.id === 'dictu-5.2.1').streefNiveau, null);
+});
+
+test('streefniveau gelijk aan de drempel: streefNiveau gezet en gemarkeerd in de schaal', () => {
+  const e = maakSealEisen(profiel(2, 3)).eisen.find((x) => x.criterium.id === 'dictu-5.3.2');
+  assert.deepEqual([e.vorm, e.drempel, e.streefNiveau], ['gunningscriterium', 3, 3]);
+  assert.match(e.schaal.find((x) => x.niveau === 3).status, /\(streefniveau\)/);
+});
+
+test('ongeldig streefniveau geeft een duidelijke fout, geen stille terugval', () => {
+  for (const streef of [5, 3.5, 2, -1, '4']) {
+    assert.throws(() => maakSealEisen(profiel(3, streef)), /ongeldig streefniveau voor SOV-1/, String(streef));
+  }
+  const p = profiel(3);
+  for (const d of SOV_DOELEN) delete p[d].streef;
+  assert.equal(maakSealEisen(p).doelen[0].streef, 3);
+  assert.doesNotThrow(() => maakSealEisen({ ...profiel(2), 'SOV-9': { niveau: 99 } }));
 });
 
 test('CSF-cellen: alleen SEAL-2 tot en met 4', () => {
@@ -124,6 +148,11 @@ test('verwante clausules uit Octavians selectie per doel', () => {
   const r = maakSealEisen(profiel(3), { selectie });
   const totaal = r.doelen.reduce((s, d) => s + d.verwanteClausules.length, 0);
   assert.ok(totaal > 0, 'geen enkele gekozen clausule noemt een SOV-doel');
+  // Niet elke clausule bij elk doel: per doel alleen de clausules die dat doel noemen.
+  for (const d of r.doelen) assert.ok(d.verwanteClausules.length < selectie.gekozen.length, d.sov);
+  const sov8 = r.doelen.find((d) => d.sov === 'SOV-8').verwanteClausules.map((c) => c.id);
+  const sov3 = r.doelen.find((d) => d.sov === 'SOV-3').verwanteClausules.map((c) => c.id);
+  assert.notDeepEqual(sov8, sov3);
 });
 
 test('de twee casussen verschillen zichtbaar: BAG Purmerend (SEAL-2) en zaaksysteem (SEAL-3)', () => {

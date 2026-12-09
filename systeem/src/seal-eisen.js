@@ -186,7 +186,20 @@ function standaardKeuze(c, { ankerSeal, ankers, ankerHier, hoogsteAnker, k, ruwD
 }
 
 /**
+ * Het streefniveau van één doel: ontbreekt het, dan het niveau zelf. Anders een geheel getal met niveau ≤ streef ≤ 4;
+ * alles daarbuiten is een fout (geen stille terugval). → { streef } of { fout }.
+ */
+export function leesStreef(p) {
+  if (p?.streef == null) return { streef: p?.niveau };
+  if (!Number.isInteger(p.streef) || p.streef < p.niveau || p.streef > 4) {
+    return { fout: `streefniveau ${JSON.stringify(p.streef)} is geen geheel getal van ${p.niveau} (het niveau) tot en met 4` };
+  }
+  return { streef: p.streef };
+}
+
+/**
  * Maak de SEAL-eisen voor één aanbesteding uit het niveauprofiel.
+ * Alleen SOV-1 tot en met SOV-8 tellen; andere sleutels in het profiel worden genegeerd.
  * @param {Record<string,{niveau:number, streef?:number, herkomst?:string, vorm?:string}>} profiel  zoals maakNiveauprofiel
  * @param {{ selectie?: { gekozen: {id,titel,bron}[] } }} [opties]  Octavians selectie, alleen om verwante clausules te tonen
  */
@@ -199,7 +212,9 @@ export function maakSealEisen(profiel, { selectie = null } = {}) {
     const p = profiel[sov];
     if (!p || !Number.isInteger(p.niveau) || p.niveau < 0 || p.niveau > 4) throw new Error(`Het profiel heeft geen geldig niveau voor ${sov}.`);
     const n = p.niveau;
-    const streef = Number.isInteger(p.streef) && p.streef > n ? Math.min(p.streef, 4) : n;
+    const gelezen = leesStreef(p);
+    if (gelezen.fout) throw new Error(`Het profiel heeft een ongeldig streefniveau voor ${sov}: ${gelezen.fout}.`);
+    const streef = gelezen.streef;
     const meta = CSF_DOELEN[sov];
     const weging = CSF_WEGING[sov];
     const doel = {
@@ -264,7 +279,8 @@ export function maakSealEisen(profiel, { selectie = null } = {}) {
       }
       const k = minimum ?? drempel;
       const streefEff = ruwStreef != null ? zonderNationaal(c, ruwStreef) : null;
-      const streefNiveau = streefEff != null && streefEff > k ? streefEff : null;
+      // Ook als het streefprofiel de eis pas oplevert (dan is de drempel het streefniveau).
+      const streefNiveau = streefEff != null && (streefEff > k || ruw == null) ? streefEff : null;
       // Zekerheid vergelijkt het effectieve niveau met het effectieve niveau bij het hoogste anker.
       const ankerK = ankerRuw == null ? null : vorm === 'minimumeis' ? effectief(c, ankerRuw) : zonderNationaal(c, ankerRuw);
       const gestapeld = !ankerHier && ankerK != null && ankerK === k;
