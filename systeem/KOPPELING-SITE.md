@@ -1,10 +1,16 @@
 # Koppeling site → meetbaar maken (voor Octavian)
 
 Jouw selectie kiest de clausules, ons systeem maakt ze meetbaar. De volledige vormen staan in `CONTRACT.md`, "Meetbaar".
-De eindpunten zijn nog **niet gedeployd**. Lokaal proberen zonder sleutel: `cd systeem && npm start -- --mock`
+De eindpunten staan op https://ons-systeem.goals-app.workers.dev (gecontroleerd op 9 december). Lokaal proberen zonder sleutel: `cd systeem && npm start -- --mock`
 (alles heet dan zichtbaar MOCK en de waarden zijn onzin).
 
 ## 1. Aanroepen na je selectie
+
+De site doet dit nu in `site/js/ons-systeem.js` (`CS.onsSysteem.aanvraagVoor`, getest in `test/site-koppeling.test.js`).
+Het voorbeeld hieronder past bij de ingang "Ik weet het niveau al", waar scope en omvang bekend zijn. Het paneel staat
+bij de ingang "Ik lever gegevens aan"; daar kent de site die niet en vraagt het paneel ze. Zonder scope vallen veel
+clausules weg (zaaksysteem op SEAL-3: 26 in plaats van 52). Veldgroepen komen daar uit de kolomkoppen
+(`CS.indeling.kolomGroepen`); het leveringsmodel kiest de gebruiker altijd zelf, ook als de tendersoort het suggereert.
 
 ```js
 // Hetzelfde als zelfSelectie in schermen-b.js, met de gegevens erbij als je die hebt.
@@ -73,8 +79,8 @@ Let op:
   `staatsgeheim`. `datasoorten` (naar `selecteer`) kent ook `identificatienummer`, en dat geeft in `func` een 400.
 - `func.persoonsgegevens`, `func.leveringsmodel` en de bestuurslaag zijn verplicht. Bij de ingang "Ik weet het niveau al"
   kent de site de gegevenssoorten niet: `invoerVoor` maakt dan `persoonsgegevens: false` van een lege lijst. **Vraag het
-  de gebruiker** en zet het antwoord erin, anders valt de AVG-plicht uit de dekking. `CS.onsSysteem.ontbreekt` vertelt of
-  leveringsmodel of bestuurslaag nog ontbreekt.
+  de gebruiker** en zet het antwoord erin, anders valt de AVG-plicht uit de dekking. `CS.onsSysteem.nogTeKiezen` vertelt wat
+  de gebruiker nog moet kiezen (bestuurslaag, leveringsmodel, persoonsgegevens, scope, omvang).
 - Kent de site looptijd, ingangsdatum, verlengingen, arrondissement of facturering, zet ze in `func`: dan zijn die open
   plekken meteen ingevuld.
 - Onbekende velden worden geweigerd. Fouten komen als `{ fout, code }`; `fout` is een Nederlandse zin die je kunt tonen.
