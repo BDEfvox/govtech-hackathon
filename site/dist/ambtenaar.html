@@ -3976,7 +3976,8 @@ select.e-veld{appearance:none;-webkit-appearance:none;padding-right:48px;backgro
       return { id: 'eigen-' + (i + 1), titel: x.titel, hoofdstuk: 'Toegevoegd door u', reden: x.reden, tekst: [x.tekst], toegevoegd: true, afwijking: x };
     });
     var vragen = eisen.filter(function (e) { return e.openVraag; }).map(function (e) { return { titel: e.titel, vraag: VRAAG[e.openVraag] || 'Geldt de wettelijke voorwaarde "' + e.openVraag + '" voor uw organisatie?' }; });
-    return { eisen: eisen.concat(toe), weg: weg, toe: toe, vragen: vragen };
+    var afvallers = lijst(r.afvallers).filter(function (a) { return a.zichtbaar; });
+    return { eisen: eisen.concat(toe), weg: weg, toe: toe, vragen: vragen, afvallers: afvallers };
   }
   function hoofdstukken(eisen) {
     var volg = [], per = {};
@@ -4257,9 +4258,19 @@ select.e-veld{appearance:none;-webkit-appearance:none;padding-right:48px;backgro
     h += '<h2>4. De eisen (' + l.eisen.length + ')</h2>' + hoofdstukken(l.eisen).map(function (g) {
       return '<h3>' + esc(g.naam) + '</h3><ol class="r-eisen">' + g.eisen.map(function (e) {
         return '<li><strong>' + esc(e.titel) + '</strong>' + (e.toegevoegd ? ' <em>(door u toegevoegd, ligt bij het Kantoor)</em>' : '') + (e.wachtKantoor ? ' <em>(u wilt deze eis weghalen; dat ligt bij het Kantoor)</em>' : '') +
-          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(vul(p)) + '</p>'; }).join('') : '<br><span class="r-klein">' + esc(eersteZin(e.reden)) + '</span>') + '</li>';
+          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(vul(p)) + '</p>'; }).join('') : '<br><span class="r-klein">' + esc(eersteZin(e.reden)) + '</span>') +
+          (e.bron ? '<br><span class="r-klein r-bron">Bron: ' + esc(e.bron) + '</span>' : '') + '</li>';
       }).join('') + '</ol>';
     }).join('');
+    if (l.afvallers.length) {
+      var GROEP = { 'vervangen': 'Vervangen door een strengere variant van dezelfde eis', 'hoger-niveau': 'Pas nodig bij een hoger beschermingsniveau' }, per = {}, volg = [];
+      l.afvallers.forEach(function (a) { var g = a.groep || 'overig'; if (!per[g]) { per[g] = []; volg.push(g); } per[g].push(a); });
+      h += '<h2>5. Eisen die voor deze tender niet gelden (' + l.afvallers.length + ')</h2><p class="r-klein">Elke weglating heeft een reden. Deze eisen staan in de eisenset, maar horen niet in dit contract.</p>' +
+        volg.map(function (g) {
+          return '<h3>' + esc(GROEP[g] || (g.charAt(0).toUpperCase() + g.slice(1).replace(/-/g, ' '))) + '</h3><ul class="r-afvallers">' +
+            per[g].map(function (a) { return '<li><strong>' + esc(a.titel) + '.</strong> <span class="r-klein">' + esc(a.reden || '') + '</span></li>'; }).join('') + '</ul>';
+        }).join('');
+    }
     var reg = register();
     if (reg) {
       h += '<h2>Bijlage A. Verantwoording per wet</h2><p class="r-klein">Eén keer vastgelegd, voor elke verantwoording te gebruiken. Of een wet voor uw organisatie geldt, beoordeelt de jurist.</p><table class="r-tabel r-rijen"><tr><th>Kader</th><th>Eisen</th><th>Geldt</th></tr>' +
