@@ -872,6 +872,17 @@
     return uit;
   }
 
+  function downloadExport(state, soort) {
+    var z = state.zelf || {}, r = zelfSelectie(state);
+    var o = { onderbouwing: z.onderbouwing, voorstel: z.voorstel || null };
+    var tekst = soort === 'json' ? CS.selectie.exportJson(r, o) : CS.selectie.exportCsv(r, o);
+    var blob = new Blob(['\ufeff' + tekst], { type: soort === 'json' ? 'application/json' : 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'eisenset-seal' + r.niveau + '.' + soort;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
   function zelfResultaat(state) {
     var a = state.aankoop || {}, z = state.zelf || {}, r = zelfSelectie(state);
     var doel = state.ingang === 'zelf' ? 'aankoop' : 'indeling';
@@ -882,9 +893,13 @@
     var item = function (e) { return '<li><strong>' + esc(e.titel) + '</strong><br><span class="toelichting">' + esc(e.reden) + '</span></li>'; };
     var scopeTekst = lijstOf(z.scopes).length ? z.scopes.map(function (k) { return (CS.selectie.scopes()[k] || {}).omschrijving || k; }).join(', ') : ((CS.selectie.scopes()[z.scope] || {}).omschrijving || z.scope);
     var sv = svbBestemming(r.niveau, r);
+    var bst = CS.selectie.svbPerBestemming((CS.sjabloonTeksten && CS.sjabloonTeksten.svbMaatregelen) || [], r.niveau);
+    var BST = { contract: 'contract', pve: 'Programma van Eisen', 'eigen-organisatie': 'eigen organisatie', geschiktheid: 'geschiktheid', gunning: 'gunning', 'nvt-scope': 'niet van toepassing op deze scope' };
+    var bstTekst = Object.keys(bst.perBestemming).map(function (k) { return bst.perBestemming[k] + ' ' + (BST[k] || k); }).join(', ');
     var svRij = function (m) { return '<li><strong>' + esc(m.titel || m.id) + '</strong><br><span class="toelichting">' + esc(m.bestemming) + '</span></li>'; };
     var svHtml = '<h2 class="tussenkop">SVB-maatregelen</h2>' + (sv.totaal
       ? '<p>' + esc('SEAL-' + r.niveau + ': ' + sv.totaal + ' maatregelen uit de SVB-bibliotheek (concept). ' + sv.opgenomen.length + ' opgenomen in uw eisen, ' + sv.niet.length + ' niet opgenomen.') + '</p>' +
+        '<p>' + esc('Bestemming van deze ' + sv.totaal + ': ' + bstTekst + '.') + '</p>' +
         '<details class="uitklap svbmaatregelen"><summary>' + esc(sv.opgenomen.length + ' opgenomen') + '</summary><ul class="lijst">' + sv.opgenomen.map(svRij).join('') + '</ul></details>' +
         '<details class="uitklap svbmaatregelen"><summary>' + esc(sv.niet.length + ' niet opgenomen, met reden') + '</summary><ul class="lijst">' + sv.niet.map(svRij).join('') + '</ul></details>'
       : '<p>' + esc('SEAL-' + r.niveau + ': geen maatregelen uit de SVB-bibliotheek op dit niveau.') + '</p>');
@@ -900,6 +915,7 @@
       (perEis.length ? '<details class="uitklap" open><summary>' + esc(aantalTekst(perEis.length, 'eis valt', 'eisen vallen') + ' af door scope, omvang of gegevens') + '</summary><ul class="lijst">' + perEis.map(item).join('') + '</ul></details>' : '<p>Geen eisen vallen af door scope of omvang.</p>') +
       (niveauGroep.length ? '<details class="uitklap"><summary>' + esc(aantalTekst(niveauGroep.length, 'eis geldt', 'eisen gelden') + ' pas vanaf een ander niveau') + '</summary><ul class="lijst">' + niveauGroep.map(item).join('') + '</ul></details>' : '') +
       svHtml +
+      '<h2 class="tussenkop">Eisenset downloaden</h2><p class="print-verberg"><button type="button" class="knop knop--secundair knop--klein" data-export="csv">Eisenset als CSV</button> <button type="button" class="knop knop--secundair knop--klein" data-export="json">Eisenset als JSON</button></p>' +
       '<div class="melding melding--waarschuwing"><p>' + esc((CS.sjabloonTeksten && CS.sjabloonTeksten.disclaimer) || DISCLAIMER) + '</p></div>';
   }
 
@@ -908,14 +924,17 @@
     var sm = null, hoogste = null;
     try { sm = CS.indeling.samenvatting(state); } catch (e) { sm = null; }
     if (sm && sm.hoogste) hoogste = CS.selectie.niveauVan(sm.hoogste);
-    var namen = [];
+    var namen = [], redenen = [];
     if (hoogste != null) {
       var d = haalIndeling(state);
       d.comps.forEach(function (c) {
-        if (CS.selectie.niveauVan(niveauId(c.niveau) || c.niveau) === hoogste) lijstVan(c.kolommen).forEach(function (e) { if (e.kolom && e.kolom.naam) namen.push(e.kolom.naam); });
+        if (CS.selectie.niveauVan(niveauId(c.niveau) || c.niveau) === hoogste) lijstVan(c.kolommen).forEach(function (e) {
+          if (e.kolom && e.kolom.naam) namen.push(e.kolom.naam);
+          lijstVan(e.redenen).forEach(function (t) { if (t && redenen.indexOf(t) < 0) redenen.push(t); });
+        });
       });
     }
-    return { niveau: hoogste, namen: namen };
+    return { niveau: hoogste, namen: namen, redenen: redenen };
   }
   function voorstelZelf(state) {
     if (!state.zelf || typeof state.zelf !== 'object') state.zelf = {};
@@ -925,6 +944,7 @@
     if (typeof z.omvang !== 'string') z.omvang = '';
     if (!Array.isArray(z.scopes)) z.scopes = z.scope ? [z.scope] : [];
     if (typeof z.tender2 !== 'string') z.tender2 = '';
+    if (typeof z.onderbouwing !== 'string') z.onderbouwing = '';
     return z;
   }
   function voorstelHtml(state) {
@@ -945,11 +965,14 @@
       tenders.map(function (t) { return '<option value="' + esc(t.id) + '"' + (z.tender2 === t.id ? ' selected' : '') + '>' + esc(t.label || t.naam || t.id) + '</option>'; }).join('') + '</select></div>' : '';
     var kop = v.niveau == null
       ? '<div class="melding melding--waarschuwing"><p>Wij kunnen nog geen niveau voorstellen: het soort van sommige gegevens is nog onbekend, of er zijn nog geen gegevens. Kies het niveau zelf of zoek dit eerst uit.</p></div>'
-      : '<div class="melding melding--succes"><p>Voorstel: SEAL-' + v.niveau + ' voor het hele systeem. Dit is het hoogste niveau van uw gegevens' + (v.namen.length ? ', bepaald door ' + esc(v.namen.slice(0, 6).join(', ')) + (v.namen.length > 6 ? ' en ' + (v.namen.length - 6) + ' andere' : '') : '') + '.</p></div>';
+      : '<div class="melding melding--succes"><p>Voorstel: SEAL-' + v.niveau + ' voor het hele systeem. Dit is het hoogste niveau van uw gegevens' + (v.namen.length ? ', bepaald door ' + esc(v.namen.slice(0, 6).join(', ')) + (v.namen.length > 6 ? ' en ' + (v.namen.length - 6) + ' andere' : '') : '') + '.</p>' +
+        (v.redenen.length ? '<p>Waarom dit niveau:</p><ul class="lijst">' + v.redenen.slice(0, 8).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
+        '<p>U mag een lager niveau kiezen. Leg dan hieronder uit waarom dat kan; die onderbouwing gaat mee in de download.</p></div>';
     return '<p>Eén niveau voor het hele systeem. Bevestig het voorstel of kies zelf een ander niveau.</p>' + onboardingMelding(state) + kop +
       '<div class="veld"><label class="veld__label" for="voorstel-niveau">SEAL-niveau</label><select class="keuze" id="voorstel-niveau"><option value="">Kies</option>' + opties + '</select></div>' +
       '<fieldset class="keuzegroep" id="voorstel-scope"><legend class="keuzegroep__legenda">Scope</legend>' + scopes + '</fieldset>' +
       '<div class="veld"><label class="veld__label" for="voorstel-omvang">Omvang</label><select class="keuze" id="voorstel-omvang">' + klassen + '</select></div>' + tender2 +
+      '<div class="veld"><label class="veld__label" for="voorstel-onderbouwing">Onderbouwing bij een lager niveau dan het voorstel (niet verplicht)</label><textarea class="invoer" id="voorstel-onderbouwing" rows="3">' + esc(z.onderbouwing || '') + '</textarea></div>' +
       '<label class="vinkje"><input type="checkbox" id="voorstel-bevestig"' + (z.bevestigd ? ' checked' : '') + '><span>Ik bevestig dit niveau</span></label>';
   }
   function voorstelFouten(state) {
@@ -966,6 +989,7 @@
       if (t.id === 'voorstel-niveau') { z.niveau = t.value; z.bevestigd = false; var b = el.querySelector('#voorstel-bevestig'); if (b) b.checked = false; }
       else if (t.id === 'voorstel-omvang') z.omvang = t.value;
       else if (t.id === 'voorstel-tender2') z.tender2 = t.value;
+      else if (t.id === 'voorstel-onderbouwing') z.onderbouwing = t.value;
       else if (t.id === 'voorstel-bevestig') z.bevestigd = !!t.checked;
       else if (t.getAttribute && t.getAttribute('data-voorstel-scope')) {
         var k = t.getAttribute('data-voorstel-scope');
@@ -1238,6 +1262,12 @@
       });
       bind(el, 'resultaat', 'click', function (ev) {
         var t = ev.target;
+        var ex = dichtstbij(t, '[data-export]', el);
+        if (ex) {
+          ev.preventDefault();
+          try { downloadExport(state, ex.getAttribute('data-export')); } catch (ee) { melding('fout', 'Dit is niet gelukt. Probeer het opnieuw.'); }
+          return;
+        }
         var bw = dichtstbij(t, '[data-bewerk]', el);
         if (bw) {
           ev.preventDefault();

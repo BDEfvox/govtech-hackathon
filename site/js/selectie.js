@@ -134,6 +134,61 @@
   }
   function svbAantal(gekozen) { return svbIds(gekozen).length; }
 
-  CS.selectie = { selecteer: selecteer, niveauVan: niveauVan, svbIds: svbIds, svbAantal: svbAantal, PROFIEL: PROFIEL,
+  // ---------- export (puur: geen DOM, geen netwerk) ----------
+  var KOLOMMEN = ['id', 'eis', 'bron', 'regel', 'reden'];
+
+  // Rijen van de eisenset: eerst de gekozen eisen (regel 'gekozen'), dan alle afvallers met hun regel en reden.
+  // Een ingevulde onderbouwing (waarom lager dan het voorstel) komt als laatste rij mee.
+  function exportRijen(r, opties) {
+    opties = opties || {};
+    var bron = {};
+    (CS.selectieregels && CS.selectieregels.eisen || []).forEach(function (e) { bron[e.id] = e.bron || ''; });
+    var rijen = [];
+    ((r && r.gekozen) || []).forEach(function (e) {
+      rijen.push({ id: e.id, eis: e.titel, bron: e.bron || bron[e.id] || '', regel: 'gekozen', reden: e.reden || '' });
+    });
+    ((r && r.afvallers) || []).forEach(function (a) {
+      rijen.push({ id: a.id, eis: a.titel, bron: bron[a.id] || '', regel: a.regel, reden: a.reden || '' });
+    });
+    var ond = String(opties.onderbouwing == null ? '' : opties.onderbouwing).trim();
+    if (ond) rijen.push({ id: 'ONDERBOUWING', eis: 'Onderbouwing gekozen niveau', bron: '', regel: 'onderbouwing', reden: ond });
+    return rijen;
+  }
+
+  function csvVeld(x) {
+    var t = x == null ? '' : String(x);
+    return /[";,\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  }
+  function exportCsv(r, opties) {
+    var regels = [KOLOMMEN.join(',')];
+    exportRijen(r, opties).forEach(function (x) { regels.push(KOLOMMEN.map(function (k) { return csvVeld(x[k]); }).join(',')); });
+    return regels.join('\r\n') + '\r\n';
+  }
+  function exportJson(r, opties) {
+    opties = opties || {};
+    var rijen = exportRijen(r, opties).filter(function (x) { return x.id !== 'ONDERBOUWING'; });
+    var ond = String(opties.onderbouwing == null ? '' : opties.onderbouwing).trim();
+    return JSON.stringify({
+      niveau: r && r.niveau != null ? r.niveau : null,
+      voorstel: opties.voorstel == null ? null : opties.voorstel,
+      onderbouwing: ond,
+      aantallen: { gekozen: ((r && r.gekozen) || []).length, afvallers: ((r && r.afvallers) || []).length },
+      eisen: rijen
+    }, null, 2);
+  }
+
+  // SVB-maatregelen op een niveau (cumulatief: 28 op SEAL-2, 72 op SEAL-3, 113 op SEAL-4), uitgesplitst per bestemming.
+  function svbPerBestemming(maatregelen, niveau) {
+    var uit = { totaal: 0, perBestemming: {} };
+    (maatregelen || []).forEach(function (m) {
+      var ns = lijst(m.niveaus).map(function (n) { return Number(String(n).replace('seal', '')); });
+      if (!ns.length || Math.min.apply(null, ns) > niveau) return;
+      var b = m.bestemming || 'onbekend';
+      uit.perBestemming[b] = (uit.perBestemming[b] || 0) + 1; uit.totaal++;
+    });
+    return uit;
+  }
+
+  CS.selectie = { exportRijen: exportRijen, exportCsv: exportCsv, exportJson: exportJson, svbPerBestemming: svbPerBestemming, selecteer: selecteer, niveauVan: niveauVan, svbIds: svbIds, svbAantal: svbAantal, PROFIEL: PROFIEL,
     scopes: function () { return regels().selectie.scopes; }, omvangKlassen: function () { return regels().selectie.omvang_klassen; } };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
