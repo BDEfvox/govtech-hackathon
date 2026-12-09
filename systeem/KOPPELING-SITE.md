@@ -6,6 +6,12 @@ De eindpunten zijn nog **niet gedeployd**. Lokaal proberen zonder sleutel: `cd s
 
 ## 1. Aanroepen na je selectie
 
+De site doet dit nu in `site/js/ons-systeem.js` (`CS.onsSysteem.aanvraagVoor`, getest in `test/site-koppeling.test.js`).
+Het voorbeeld hieronder past bij de ingang "Ik weet het niveau al", waar scope en omvang bekend zijn. Het paneel staat
+bij de ingang "Ik lever gegevens aan"; daar kent de site die niet en vraagt het paneel ze. Zonder scope vallen veel
+clausules weg (zaaksysteem op SEAL-3: 26 in plaats van 52). Veldgroepen komen daar uit de kolomkoppen
+(`CS.indeling.kolomGroepen`); het leveringsmodel kiest de gebruiker altijd zelf, ook als de tendersoort het suggereert.
+
 ```js
 // Hetzelfde als zelfSelectie in schermen-b.js, met de gegevens erbij als je die hebt.
 var r = CS.selectie.selecteer({
