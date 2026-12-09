@@ -68,4 +68,3 @@ Crisisscenario: een conflict van de wereld tegen de EU (bijv. afsluiting van Ame
 ## Nog open
 
 - Definities K1–K4 en D1–D4 en de matrix: in het aparte matrixdocument.
-- Hoe de "specifieke dataset selecteren en goedkeuren" (links in de schets) precies loopt, is nog niet uitgewerkt.
