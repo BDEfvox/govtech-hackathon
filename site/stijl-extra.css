@@ -117,3 +117,32 @@ details.uitklap[open] > summary::after, .catalogus__domein[open] > summary::afte
 .zoeklijst > .rij > .zoeklijst__invoer { width: 100%; padding-right: 3rem; }
 .zoeklijst > .rij > .knop--pijl { position: absolute; right: 2px; top: 2px; bottom: 2px; height: auto; min-height: 0; margin: 0; border: 0; background: transparent; color: #154273; }
 .zoeklijst > .rij > .knop--pijl:hover { background: #eef3f8; }
+
+/* Ons systeem: eisen onderbouwen met bronnen (js/ons-systeem.js) */
+.os { margin: 2rem 0; }
+.os-api { margin: 0 0 1rem; color: var(--tekst-zacht, #444); font-size: .9375rem; }
+.os-geenapi { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: 0; }
+.os-naamveld { max-width: 24rem; }
+.os-kaart { margin: 0 0 1.5rem; }
+.os-kaart__titel { margin: 0 0 .75rem; font-size: 1.125rem; }
+.os-voortgang progress { width: 100%; max-width: 24rem; height: 1rem; vertical-align: middle; }
+.os-groep { margin: 0 0 1rem; }
+.os-lijst { margin-bottom: 1rem; }
+.os-eis { border: 1px solid var(--grijs-2); border-left: 6px solid var(--grijs-3); margin: 0 0 .5rem; background: var(--wit); }
+.os-eis--correct { border-left-color: var(--succes); }
+.os-eis--aangepast { border-left-color: var(--blauw-hemel); }
+.os-eis--incorrect { border-left-color: var(--fout); }
+.os-eis--opnieuw-geanalyseerd { border-left-color: var(--waarschuwing); }
+.os-eis > summary { cursor: pointer; padding: .625rem .875rem; min-height: 2.75rem; }
+.os-eis > summary:hover { background: var(--blauw-licht); }
+.os-eis__titel { font-weight: bold; margin-right: .5rem; }
+.os-eis__inhoud { padding: 0 .875rem .875rem; }
+.os-eis__label { margin: 1rem 0 .25rem; font-weight: bold; font-size: .9375rem; }
+.os-citaat { margin: 0 0 .5rem; padding: .5rem 1rem; border-left: 4px solid var(--blauw-hemel); background: var(--blauw-licht); }
+.os-citaat p { margin: 0 0 .25rem; }
+.os-citaat footer { font-size: .9375rem; color: var(--tekst-zacht, #444); }
+.os-form { margin-top: 1rem; }
+.os-form textarea { width: 100%; box-sizing: border-box; }
+.os-voet { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--grijs-2); }
+.os-voet__kop { margin: 1rem 0 .5rem; font-size: 1rem; }
+.os-eis [aria-pressed="true"] { background: var(--blauw-licht); border-color: var(--blauw-donker); font-weight: bold; }
