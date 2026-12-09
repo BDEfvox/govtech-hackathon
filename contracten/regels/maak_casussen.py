@@ -1,0 +1,54 @@
+# -*- coding: utf-8 -*-
+"""Schrijft ../casussen/*.md uit casussen.yaml met selecteer(). Gebruik: python3 maak_casussen.py"""
+import os, yaml
+from collections import Counter
+import selecteer as S
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+UIT = os.path.join(HIER, '..', 'casussen')
+os.makedirs(UIT, exist_ok=True)
+CASUS = yaml.safe_load(open(os.path.join(HIER, 'casussen.yaml'), encoding='utf-8'))
+
+
+def tabel(rijen, kop):
+    t = ['| ' + ' | '.join(kop) + ' |', '|' + '---|' * len(kop)]
+    t += ['| ' + ' | '.join(str(c).replace('|', '/').replace('\n', ' ') for c in r) + ' |' for r in rijen]
+    return '\n'.join(t)
+
+
+def schrijf(naam, c):
+    gekozen, af = S.selecteer(c['niveau'], c['tendersoort'], c['scope'])
+    eisen, r = S.laad()
+    tot = len(eisen)
+    n = Counter(a['groep'] for a in af)
+    L = ['# %s' % c['titel'], '',
+         'Concept, opgesteld met behulp van AI. Nog niet getoetst door een jurist. Geen juridisch advies.',
+         'Gegenereerd door `regels/maak_casussen.py` met `regels/selecteer.py`, zonder taalmodel. Bron: `%s`.' % c['bron'], '',
+         '## Invoer', '',
+         '- **Niveau: SEAL-%d (AANNAME).** %s' % (c['niveau'], c['niveau_aanname']),
+         '- **Tendersoort:** %s' % (', '.join(c['tendersoort']) if isinstance(c['tendersoort'], list) else c['tendersoort']),
+         '- **Scope:** %s. %s' % (', '.join(c['scope']['omvang']), c['scope_uitleg']),
+         '- **Omvang (R-OMVANG):** %s' % (', '.join('%s: %s' % kv for kv in sorted((c['scope'].get('schaal') or {}).items())) or 'niet opgegeven') + ('; klasse %s' % S.omvangklasse(c['scope'], S.laad()[1])[0] if S.omvangklasse(c['scope'], S.laad()[1])[0] else '; klasse onbekend, R-OMVANG niet toegepast'),
+         '- **Veldgroepen:** %s; **datasoorten (direct):** %s' % (', '.join(c['scope']['veldgroepen']) or '-', ', '.join(c['scope']['datasoorten']) or '-'),
+         '', '## Uitkomst', '',
+         '- Bibliotheek: %d eisen. **Gekozen: %d.** Afgevallen: %d.' % (tot, len(gekozen), len(af)),
+         '- Afgevallen naar groep: ' + ', '.join('%s %d' % (k, v) for k, v in sorted(n.items())),
+         '- Wettelijk-altijd gekozen: %d (nooit afgevallen op scope, datasoort of voorwaarde).' % sum(1 for g in gekozen if g['wettelijk_altijd']),
+         '- Open vragen (wettelijke voorwaarde nog niet beantwoord): %d.' % sum(1 for g in gekozen if g['open_vraag']),
+         '', '## Gekozen eisen', '',
+         tabel([(g['id'], g['titel'], 'ja' if g['wettelijk_altijd'] else ('vraag: ' + g['open_vraag'] if g['open_vraag'] else 'nee'), g['reden']) for g in gekozen],
+               ['Id', 'Eis', 'Wettelijk altijd', 'Reden']),
+         '', '## Afvallers met reden', '',
+         'Eisen die bij een andere tendersoort horen (%d) zijn niet per stuk getoond; reden voor allen: de eis hoort bij een tendersoort die hier niet van toepassing is (reden per eis in `eisen.yaml`, veld `afvalreden_tender`).' % n.get('andere-tendersoort', 0), '']
+    for groep, kop in (('scope', 'Vervalt door de scope'), ('omvang', 'Vervalt door de omvang van de inkoop'), ('datasoort', 'Vervalt door de datasoort'), ('voorwaarde', 'Vervalt door een wettelijke voorwaarde'),
+                       ('vervangen', 'Vervangen door een strengere variant op dit niveau'), ('hoger-niveau', 'Geldt pas op een ander niveau')):
+        rij = [(a['id'], a['titel'], a['regel'], a['reden']) for a in af if a['groep'] == groep]
+        L += ['### %s (%d)' % (kop, len(rij)), '', tabel(rij, ['Id', 'Eis', 'Regel', 'Reden']) if rij else 'Geen.', '']
+    open(os.path.join(UIT, naam), 'w', encoding='utf-8').write('\n'.join(L))
+    return len(gekozen), len(af)
+
+
+if __name__ == '__main__':
+    print('bag-purmerend.md', schrijf('bag-purmerend.md', CASUS['bag-purmerend']))
+    print('hent-amsterdam.md', schrijf('hent-amsterdam.md', CASUS['amsterdam-hent']))
+    print('ggd-hn.md', schrijf('ggd-hn.md', CASUS['ggd-hn']))
