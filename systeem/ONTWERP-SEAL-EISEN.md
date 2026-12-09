@@ -1,0 +1,72 @@
+# Ontwerp: van SEAL-niveau naar SEAL-eisen
+
+Stand: 10 dec 2026, nacht. Concept van het team, opgesteld met hulp van AI. Niet getoetst door een jurist of inkoopdeskundige.
+
+## 1. Waar dit in de keten zit
+
+1. **Niveau bepalen.** Octavians matrix K×D (PR 20, voorlopig) geeft het SEAL-niveau en een streefniveau. Het niveauprofiel (`maakNiveauprofiel`) zet dat op alle acht soevereiniteitsdoelen SOV-1..8. Een lager niveau per doel is formule v3 (PR 16), nog niet op main.
+2. **Van niveau naar eisen (dit ontwerp).** Per doel en niveau maken vaste regels meetbare eisen uit openbare bronnen.
+3. **Clausules meetbaar maken** (`ONTWERP-MEETBAAR.md`). Octavians clausules (contractartikelen) blijven apart; per doel tonen we welke gekozen clausules hetzelfde doel noemen.
+
+## 2. Zelfde werkwijze als de andere eisen
+
+| Stap in de meetbaar-stroom | Hier |
+|---|---|
+| Regeltabel kiest de bronnen per open plek (`MEETREGELS`) | Regeltabel `SEAL_CRITERIA` (`src/seal-criteria.js`) kiest per doel de criteria en per SEAL-niveau het criteriumniveau |
+| Waarde uit een letterlijk citaat, gecontroleerd door code | Eistekst = letterlijk citaat van het criteriumniveau; elk citaat gecontroleerd met `vindCitaat` (test) |
+| Zekerheid volgens vaste regel | Zekerheid volgens vaste regel: 60% of 45% (§4) |
+| Bewijs en bewijsmoment (`BEWIJSREGELS`) | Per criterium eigen bewijs met sterkte 1-5 (brief §8.5), moment en vervolg |
+| SOV-doel en vorm uit het profiel | Vorm: minimumeis tot het eisniveau, gunningscriterium daarboven |
+| Wettelijke plichten zonder clausule: "niet gedekt" | Doel zonder eis: "geen meetbare eis in de bronnen", met reden; criterium niet gevraagd: met reden |
+| Metis: signaal | Later: Metis per SEAL-eis (toetsbaar, maas, uitsluiting, relevant), alleen signaal |
+| Ambtenaar beoordeelt | Ambtenaar beoordeelt elke eis (akkoord, ander niveau met reden, afwijzen) |
+
+Geen taalmodel beslist het niveau, de criteria of het criteriumniveau.
+
+## 3. Bronnen
+
+- **EU Cloud Sovereignty Framework** (`eu-csf-2025`): de acht doelen, hun bijdragende factoren, de SEAL-definities, en "The tender specification defines the minimum Sovereignty Effective Assurance Level of each Sovereignty Objective required in the scope of the tender."
+- **CSF-implementatiegids** (`eu-csf-guidance`, p. 10): de tabel "main requirements met by each level from SEAL-2" per doel. In de tekstversie lopen de kolommen door elkaar; de celindeling komt uit de opmaak van de PDF (`CSF_CELLEN`, met `CSF_CELLEN_ONVOLLEDIG` voor wat niet aaneengesloten te citeren is).
+- **DICTU Toetsingsinstrument Soevereiniteit Clouddiensten** v1.0.1 (`dictu-toetsingsinstrument-2026`): 15 criteria met elk vijf concrete niveaus. Dit zijn de meetbare toetsen.
+- Geen bron legt SEAL-niveaus naast DICTU-niveaus. DICTU zegt zelf dat de SEALs van de Commissie pas verschenen nadat het instrument klaar was. Elke koppeling is dus een regel van ons.
+
+## 4. Vaste regels
+
+- **Minimum alleen met anker.** Een minimumeis (knock-out) alleen waar de CSF-tabel het onderwerp op dit of een lager SEAL-niveau noemt. Het criteriumniveau volgt SEAL-n → niveau n+1, tenzij de CSF-tekst een ander niveau aanwijst (`keuze` bij de eis).
+- **Stapelen.** Wat SEAL-2 vraagt, geldt ook op SEAL-3 en SEAL-4. Een minimum daalt nooit bij een hoger niveau (test).
+- **Vorm.** Tot het eisniveau minimumeis. Hogere niveaus tellen in de gunning: "Sovereignty score is used to compare the offers that have reached the minimum required SEAL." Het streefniveau (K4 in de matrix) voegt gunningscriteria toe, nooit een hoger minimum.
+- **Nooit knock-out** op vestiging, eigendom of nationaliteit van personeel (Aw 2.90 lid 8, richtlijn 2014/24 art. 18 en 25, GPA art. IV; brief §7). Hooguit een gunningscriterium.
+- **Geen Nederland-voorkeur.** Een niveau dat iets in Nederland vraagt, is nooit een minimum.
+- **SEAL-0:** geen eisen. **SEAL-1:** het CSF geeft per doel niets; alleen de eis over EU-recht uit de definitie.
+- **Zekerheid volgens regel** (hoe sterk de CSF-tekst de keuze van dít criteriumniveau steunt; nooit hoger dan 60%, omdat de koppeling van ons is):
+
+| Basis | Zekerheid |
+|---|---|
+| CSF-tabel noemt het onderwerp bij dit SEAL-niveau | 60% |
+| CSF-tabel noemt het onderwerp bij een lager SEAL-niveau; de stap omhoog volgt de regel | 45% |
+
+## 5. Uitvoer (`maakSealEisen(profiel, { selectie })`)
+
+```
+{ versie, regelsVersie, label: 'regel van ons, geen bron', regels, csf,
+  doelen: [{ sov, naam, nl, niveau, streef, herkomst, csfCel: [{bronId, citaat}],
+             eisIds, nietGevraagd: [{criterium, titel, reden}], geenEisReden, verwanteClausules: [{id, titel}] }],
+  eisen:  [{ id: 'seal-3-dictu-5.2.1', sov, sovNaam, criterium: {id, nummer, titel, bronId},
+             sealNiveau, streef, vorm: 'minimumeis'|'gunningscriterium', soortRegel,
+             niveau, niveauNaam, minimumNiveau, drempel, streefNiveau,
+             tekst, toets, schaal: [{niveau, naam, status}],
+             bewijs: {tekst, sterkte, sterkteNaam}, moment, vervolg,
+             bronnen: [{bronId, rol, citaat}], anker: {status, seal}, zekerheid: {waarde, regel},
+             koppeling: {regel, waarom, keuze}, waarschuwingen: [..], openPlekken: [..], beslisser: 'regel' }],
+  telling: { eisen, minimumeisen, gunningscriteria, nietGevraagd, doelenZonderEis },
+  log: [{ wie: 'regel', actie, sov, eisId?, uitkomst }] }
+```
+
+`alleCitaten()` geeft elk citaat uit de tabel voor de controle.
+
+## 6. Open punten
+
+- De koppeltabel is een concept: Octavian of een inkoopdeskundige moet hem goedkeuren.
+- SEAL-niveau per doel (formule v3) staat niet op main: nu krijgt elk doel het matrixniveau.
+- Metis per SEAL-eis en de beoordeling door de ambtenaar volgen in een volgende stap.
+- Overlap met Octavians clausules (bijvoorbeeld locatie, exit) tonen we per doel; een tegenstrijdig niveau melden we nog niet automatisch.
