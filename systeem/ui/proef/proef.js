@@ -224,8 +224,11 @@ function alternatievenHtml(g) {
   return `<div class="sh4">Alternatieven (${g.alternatieven.length})</div><ul class="pf-alt">${g.alternatieven.map((a) => `<li><p><b>${E(a.waarde)}</b> ${a.bronSoort ? chip(a.bronSoort) : ''} ${a.zekerheid != null ? chip(`${a.zekerheid}% volgens regel`) : ''}</p>${a.citaat ? `<blockquote class="quote">${mark(a.citaatDelen)}<cite>${E(P.bronNaam(a.bron))}</cite></blockquote>` : ''}${a.controles ? controleHtml(a.controles) : ''}${a.zekerheidRegel ? `<p class="pf-klein">${E(a.zekerheidRegel)}</p>` : ''}${a.toelichting ? `<p class="pf-klein">Toelichting: ${E(a.toelichting)}</p>` : ''}<button type="button" class="btn" data-act="alt" data-id="${E(g.id)}" data-i="${a.index}">Kies dit alternatief</button></li>`).join('')}</ul><p class="pf-klein">Een alternatief kiezen telt als oordeel "andere waarde", met als reden "alternatief uit &lt;bron&gt;".</p>`;
 }
 
+/** De noot geldt alleen voor art. 25 van de Data Act: daarover gaat de uitleg (overstappen, niet sancties). */
+const isDataAct25 = (bron) => bron?.bronId === 'data-act' && /art\.\s*25\b/.test(bron.plaats ?? '');
+
 function dataActNoot(g) {
-  if (g.bron?.bronId !== 'data-act') return '';
+  if (!isDataAct25(g.bron)) return '';
   return `<p class="note"><b>Let op bij deze kaart.</b> ${E(g.zekerheid)}% zegt dat de bron een wettekst is, niet dat de waarde bij deze clausule past. ${E(g.bron.plaats)} van de Data Act gaat over overstappen wanneer dat technisch niet haalbaar is, niet over sancties. Of "${E(g.waarde)}" hier past, beoordeelt de ambtenaar.</p>`;
 }
 
@@ -344,7 +347,7 @@ function trechterHtml() {
 
 function eerlijkHtml() {
   const o = P.ontbreekt(S.opname, S.meetbaar);
-  const da = S.meetbaar.voorstellen.find((v) => v.bron?.bronId === 'data-act');
+  const da = S.meetbaar.voorstellen.find((v) => isDataAct25(v.bron) && v.waarde);
   const voorbeeld = da ? `<p>Voorbeeld uit deze opname: "<b>${E(da.waarde)}</b>" uit de Data Act (${E(da.bron.plaats)}) krijgt <b>${E(da.zekerheid)}%</b>, omdat de bron een wettekst is. Die bepaling gaat over overstappen wanneer dat technisch niet haalbaar is, niet over sancties. De waarde komt toch in de clausule over sancties of blokkades (${E(da.gebruiktIn.map((g) => g.clausuleId).join(', '))}). Dit is precies wat de ambtenaar moet beoordelen.</p><blockquote class="quote">${mark(P.markeer(da.citaat, da.waarde))}<cite>${E(P.bronNaam(da.bron))}</cite></blockquote>` : '';
   const lijst = (items, f) => (items.length ? `<ul class="pf-lijst">${items.map(f).join('')}</ul>` : '<p class="muted">Geen.</p>');
   return `<div class="stack"><div class="card"><div class="ch">De zekerheid zegt hoe sterk de soort bron is, niet of de waarde past</div><p class="cs">Zekerheid volgens regel: wettekst 95%, norm of handreiking 85%, document van de inkoper 80%, precedent 70% of 55%, waarde niet letterlijk in het citaat hoogstens 30%, geen bron 0%. Geen gekalibreerde kans.</p>${voorbeeld}</div>

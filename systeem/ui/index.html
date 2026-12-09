@@ -1298,14 +1298,14 @@ const VAK={
   what:`Eerdere aanbestedingen tellen als voorbeeld: welke waarde vroegen andere overheden? Ze zijn nooit bron voor zichzelf.`,
   io:`Corpus (soort "aanbesteding") + de casus → toegestane precedenten, zonder de eigen aanbesteding.`,
   now:`De precedenten staan gemarkeerd in het corpus. Leave-one-out is gebouwd: in de meetbaar-stroom via casus.uitsluitenBronnen (meetbaar.js), en getest in het prototype bronnen-eerst. In de zaaksysteem-proef is er geen eigen aanbesteding om uit te sluiten; het precedent uit Hilversum staat daar met het label "alleen precedent".`,
-  lim:[`Drie aanbestedingen is weinig; een waarde uit één precedent blijft zwak.`,`20 van Octavians 119 clausules noemen Hilversum ESB als bron. Een Hilversum-casus kan daarom niet zonder lek met deze clausules worden gedemonstreerd.`]},
- b_bib:{t:[`Clausulebibliotheek`],w:[`119 + selectieregels`],st:`g`,who:`o`,hk:OCT,
-  k:[[[`119 artikelen`,`en bijlagen`],`d`,`contracten/regels/eisen.yaml: 113 artikelen en 6 bijlagen, elk met bron en motivering. De bibliotheek noemt zichzelf: concept, opgesteld met behulp van AI, nog niet getoetst door een jurist.`,`o`],
+  get lim(){return [`Drie aanbestedingen is weinig; een waarde uit één precedent blijft zwak.`,`20 van Octavians ${n('bibliotheek')} clausules noemen Hilversum ESB als bron. Een Hilversum-casus kan daarom niet zonder lek met deze clausules worden gedemonstreerd.`]}},
+ b_bib:{t:[`Clausulebibliotheek`],get w(){return [`${n('bibliotheek')} + selectieregels`]},st:`g`,who:`o`,hk:OCT,
+  get k(){return [[[`${n('bibliotheek')} artikelen`,`en bijlagen`],`d`,`contracten/regels/eisen.yaml: 113 artikelen en 6 bijlagen, elk met bron en motivering. De bibliotheek noemt zichzelf: concept, opgesteld met behulp van AI, nog niet getoetst door een jurist.`,`o`],
      [[`Selectieregels`],`d`,`contracten/regels/selecteer.py: vaste regels in een vaste volgorde: niveau, tendersoort, scope, aantal applicaties, datasoort, voorwaarde. De Python- en de JS-versie geven dezelfde uitkomst (getest).`,`o`],
      [[`Open plek als`,`koppeling`],`d`,`[INVULLEN: label] in eisen.yaml is de afgesproken koppeling tussen Octavians bibliotheek en ons systeem. Een label dat wij niet kennen, tonen we als "onbekende open plek, in te vullen door inkoper", nooit stil.`,`o`],
-     [[`Zonder mazen`,`(PR 16)`],`l`,`Octavian herschrijft de bibliotheek "zonder mazen" in PR 16; daar zijn het al 63 open plekken. Niet op main.`,`o`]],
+     [[`Zonder mazen`,`(PR 16)`],`l`,`Octavian herschrijft de bibliotheek "zonder mazen" in PR 16; daar zijn het al 63 open plekken. Niet op main.`,`o`]]},
   what:`Octavians vaste bibliotheek met contractclausules, plus de regels die per aanbesteding kiezen welke gelden. Geen model.`,
-  io:`eisen.yaml (119) + selecteer.py → per casus de gekozen clausules en de afvallers met regel en reden.`,
+  get io(){return `eisen.yaml (${n('bibliotheek')}) + selecteer.py → per casus de gekozen clausules en de afvallers met regel en reden.`},
   now:`Gebouwd door teamgenoot Octavian (contracten/, op main). Ons systeem leest zijn bestanden alleen.`,
   lim:[`Dit is catalogus-eerst: een clausule die niet in de bibliotheek staat, kan niet gekozen worden. Daarvoor is de aanvulling (onderaan, apart) bedoeld.`]},
  b_formule:{t:[`Formule v3`],w:[`gekalibreerd op 7.815 tenders`],g:`l`,st:`l`,who:`o`,hk:OCT,k:[],
@@ -1650,7 +1650,10 @@ function viewPrototype(){
 }
 
 /* ---------- weergave: proef zaaksysteem (een module: proef/proef.js met de kern uit kern/) ---------- */
-function zetSwimlane(c){Object.assign(OP,c);for(const k in syTH)delete syTH[k];const a=SY.anim;SY.anim=false;syRender();SY.anim=a;const w=$('#wp-sum');if(w)w.innerHTML=sySum()}
+function zetSwimlane(c){Object.assign(OP,c);for(const k in syTH)delete syTH[k];
+ /* anker: het eerste vak met open uitleg, anders het bovenste zichtbare vak; zo verspringt het diagram niet */
+ const nds=$$('#sy-svgs .sy-nd'),open=nds.find(g=>g.getAttribute('aria-expanded')===`true`),zicht=nds.find(g=>{const b=g.getBoundingClientRect();return b.top>=0&&b.top<innerHeight});
+ const ank=open||zicht;const a=SY.anim;SY.anim=false;syRender(ank&&!$('#v-system').hidden?`.sy-nd[data-k="${ank.dataset.k}"]`:undefined);SY.anim=a;const w=$('#wp-sum');if(w)w.innerHTML=sySum()}
 function viewProef(){
  const root=$('#v-proef');
  root.innerHTML=`<div class="vh"><h2>Proef: zaaksysteem</h2><p>De opname wordt geladen…</p></div>`;
