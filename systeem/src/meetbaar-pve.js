@@ -108,6 +108,9 @@ export function maakMeetbaarPve(meetbaar) {
       plekken,
       bronnen,
       bronClausule: c.bronClausule,
+      // Alleen in de JSON (Markdown en CSV zijn voor inschrijvers). Zonder kansen geen lege vlaggenlijst: dat zou
+      // lezen als "niets gevonden".
+      ...(c.metis ? { metis: { ...c.metis }, metisVlaggen: (c.signalen?.vlaggen ?? []).map((x) => ({ ...x })) } : {}),
     };
   });
   const alle = clausules.flatMap((c) => c.plekken);

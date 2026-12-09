@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import '../../site/js/selectieregels.js';
 import '../../site/js/selectie.js';
-import { maakApi } from '../src/api.js';
+import { maakApi, MAX_CLAUSULES_PER_VERZOEK } from '../src/api.js';
 import * as bronnen from '../src/bronnen.js';
 import { maakMockProvider, maakGreenPT, AiFout } from '../src/ai/provider.js';
 import { maakMeetbaar, maakSessieCorpus, selectieUitIds, MeetbaarFout } from '../src/meetbaar.js';
@@ -363,6 +363,72 @@ test('een echte provider levert geen mock-label op', async () => {
   assert.equal(r.status, 201);
   assert.equal(r.data.mock, undefined);
   assert.doesNotMatch((await vraag('GET', `/api/meetbaar/${r.data.id}/pve?formaat=md`)).body, /MOCK/);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Metis per clausule: een aparte stap, in stukken (hoogstens 50 subrequests per verzoek)
+
+/** De mock, met een teller op de Metis-aanroepen. */
+function telMock() {
+  const mock = maakMockProvider();
+  const telling = { beslis: 0 };
+  return { telling, provider: { ...mock, async beslis(v) { telling.beslis++; return mock.beslis(v); } } };
+}
+
+test('metis-clausules: twee aanroepen voor 46 clausules, daarna niets meer, en opnieuw begint over', async () => {
+  assert.equal(MAX_CLAUSULES_PER_VERZOEK, 40);
+  let tik = 0;
+  const { provider, telling } = telMock();
+  const { vraag, deps } = maakTestApi({ provider, nu: () => new Date(Date.UTC(2026, 11, 10, 9, 0, 0, tik++)) });
+  const { data: m } = await vraag('POST', '/api/meetbaar', aanvraag());
+  assert.equal(m.metisClausules, undefined, 'het aanmaken doet de clausuleronde niet');
+  const pad = `/api/meetbaar/${m.id}/metis-clausules`;
+
+  telling.beslis = 0;
+  const een = await vraag('POST', pad);
+  assert.equal(een.status, 200, een.body);
+  assert.equal(telling.beslis, 40);
+  assert.deepEqual(een.data.metisClausules.voortgang, { gedaan: 40, totaal: 46, klaar: false });
+  const twee = await vraag('POST', pad, {});
+  assert.equal(telling.beslis, 46);
+  assert.deepEqual(twee.data.metisClausules.voortgang, { gedaan: 46, totaal: 46, klaar: true });
+  assert.equal(twee.data.metisClausules.aanroepen, 46);
+  assert.ok(twee.data.clausules.every((c) => c.signalen.bron === 'mock'));
+  assert.deepEqual(twee.data.metis, m.metis, 'de ronde per waarde blijft staan');
+  assert.deepEqual((await vraag('GET', `/api/meetbaar/${m.id}`)).data, twee.data, 'het resultaat is bewaard');
+
+  const drie = await vraag('POST', pad, { opnieuw: false });
+  assert.equal(drie.status, 200);
+  assert.equal(telling.beslis, 46);
+  assert.deepEqual(drie.data, twee.data, 'ook de tijd van bijwerken verandert niet');
+  assert.equal(deps.opslag.rijen.get(m.id).bijgewerkt, twee.data.bijgewerkt);
+
+  const opnieuw = await vraag('POST', pad, { opnieuw: true });
+  assert.equal(telling.beslis, 86);
+  assert.deepEqual(opnieuw.data.metisClausules.voortgang, { gedaan: 40, totaal: 46, klaar: false });
+  assert.equal(opnieuw.data.metisClausules.aanroepen, 40);
+  assert.equal(opnieuw.data.log.filter((s) => s.actie === 'clausule').length, 40);
+  const vier = await vraag('POST', pad);
+  assert.equal(vier.data.metisClausules.voortgang.klaar, true);
+
+  const pve = (await vraag('GET', `/api/meetbaar/${m.id}/pve`)).data;
+  assert.ok(pve.clausules.every((c) => typeof c.metis.maas === 'number' && Array.isArray(c.metisVlaggen)));
+});
+
+test('metis-clausules: onbekend id, ongeldige body en zonder provider', async () => {
+  const opslag = geheugenOpslag();
+  const { vraag } = maakTestApi({ opslag });
+  const { data: m } = await vraag('POST', '/api/meetbaar', aanvraag());
+  const pad = `/api/meetbaar/${m.id}/metis-clausules`;
+  isFout(await vraag('POST', '/api/meetbaar/mb_nietbestaand/metis-clausules'), 404, 'onbekend_meetbaar');
+  isFout(await vraag('POST', pad, { opnieuw: 'ja' }), 400, 'ongeldige_invoer', /opnieuw/);
+  isFout(await vraag('POST', pad, { max: 100 }), 400, 'onbekend_veld', /max/);
+  isFout(await vraag('GET', pad), 405, 'methode_niet_toegestaan');
+  for (const [provider, patroon] of [[null, /geen AI-provider/], [maakGreenPT({ apiKey: '' }), /GREENPT_API_KEY/], [{ naam: 'x', beschikbaar: true }, /geen Metis-vragen/]]) {
+    const zonder = maakTestApi({ provider, opslag });
+    isFout(await zonder.vraag('POST', pad), 503, 'geen_provider', patroon);
+  }
+  assert.deepEqual((await vraag('GET', `/api/meetbaar/${m.id}`)).data, m);
 });
 
 // ---------------------------------------------------------------------------------------------

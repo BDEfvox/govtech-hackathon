@@ -214,3 +214,10 @@ export function valideerProfiel(body) {
     door: tekst(b.door, 'door', LIMIETEN.door, { verplicht: true }),
   };
 }
+
+/** Body van POST …/metis-clausules; mag ontbreken. */
+export function valideerMetisClausules(body) {
+  const b = object(body ?? {}, 'body', ['opnieuw']);
+  if (b.opnieuw !== undefined && typeof b.opnieuw !== 'boolean') throw ongeldig('"opnieuw" moet waar of onwaar zijn.');
+  return { opnieuw: b.opnieuw === true };
+}

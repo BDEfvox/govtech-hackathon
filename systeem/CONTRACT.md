@@ -36,6 +36,7 @@ Een verzoek is hoogstens 1.000.000 bytes (413 `te_groot`).
 | POST | `/api/meetbaar` | Maakt de gekozen clausules meetbaar, bewaart het resultaat en geeft het terug (201) met een `id` (`mb_…`). Body: zie "Aanvraag" |
 | GET | `/api/meetbaar/:id` | Het huidige resultaat |
 | POST | `/api/meetbaar/:id/voorstellen/:voorstelId/oordeel` | Body `{ "oordeel": "akkoord" \| "andere-waarde" \| "afgewezen", "waarde"?: "…", "alternatief"?: 0, "reden"?: "…", "door": "naam" }`. `alternatief` is de index in `voorstel.alternatieven`; alleen bij `andere-waarde`, in plaats van `waarde`. Geeft het bijgewerkte resultaat |
+| POST | `/api/meetbaar/:id/metis-clausules` | Metis-ronde per clausule, hoogstens 40 per verzoek. Body (mag ontbreken) `{ "opnieuw"?: boolean }`. Geeft het bijgewerkte resultaat; herhaal tot `metisClausules.voortgang.klaar` |
 | POST | `/api/meetbaar/:id/profiel` | Body `{ "doel": "SOV-3", "niveau": 4, "reden": "…", "door": "naam" }`. Geeft het bijgewerkte resultaat. De selectie wordt niet opnieuw gedraaid |
 | GET | `/api/meetbaar/:id/pve?formaat=json\|csv\|md` | PvE als download (standaard `json`) |
 
@@ -315,9 +316,9 @@ Metis-kansen: `src/meetbaar-metis.js`, getallen en eenheden: `src/getallen.js`, 
 opname. De API-eindpunten (zie "Eindpunten") draaien dezelfde functies en bewaren het object hieronder.
 
 Proef en opname: `node scripts/meetbaar-proef.mjs --casus zaaksysteem-saas [--mock] [--uit <pad>] [--alleen-metis]`.
-Een volledige proef draait chat en daarna Metis. `--alleen-metis` leest de bestaande opname op het uitvoerpad en
-schrijft die terug met Metis-kansen; de chataanroepen worden niet herhaald. De opname is
-`{ versie: 'proeflab-meetbaar-1', gemaakt, mock, mockFouten?, casusId, meetbaar: Meetbaar, spoor: { systeem, aanroepen: [{ voorstelId, gebruiker, antwoord, afgekapt?, fout? }], passages: { <passageId>: { id, bronId, titel, plaats, tekst } }, metis: [{ voorstelId, volgorde, state, vragen, antwoorden, fout? }] } }`.
+Een volledige proef draait chat en daarna Metis, per waarde en per clausule. `--alleen-metis` leest de bestaande opname
+op het uitvoerpad en schrijft die terug met beide Metis-rondes; de chataanroepen worden niet herhaald. De opname is
+`{ versie: 'proeflab-meetbaar-1', gemaakt, mock, mockFouten?, casusId, meetbaar: Meetbaar, spoor: { systeem, aanroepen: [{ voorstelId, gebruiker, antwoord, afgekapt?, fout? }], passages: { <passageId>: { id, bronId, titel, plaats, tekst } }, metis: [{ voorstelId, volgorde, state, vragen, antwoorden, fout? }], metisClausules: [{ clausuleId, state, vragen, antwoorden, fout? }] } }`.
 `volgorde` is `regelvolgorde` of `omgekeerd`; `antwoorden` bevat `{ id, kans }` of is `null` bij een fout.
 Bij `--alleen-metis` komt ook `metisToegevoegd` (tijdstip) op de opname. Dit spoor wordt niet door de API opgeslagen.
 
@@ -416,6 +417,7 @@ bestaande `status` van het voorstel niet. De 502 hierboven gaat over mislukte ch
 `ai` telt zoals de bestaande pijplijn: wat GreenPT per aanroep meldt (tokens, energie, CO₂). In mock-modus zijn tokens en
 energie 0. `ai` telt alleen chat: één aanroep per **grootheid**, nooit per clausule; maximaal 4 tegelijk.
 `maakMeetbaar` zelf doet geen Metis-ronde. De API en het proefscript roepen daarna `voegMetisToe` aan.
+De ronde per clausule is een aparte stap; zie "Metis per clausule".
 De huidige 14 grootheden geven hoogstens 14 chat- en 28 Metis-aanroepen (42 subrequests, binnen de 50 van het gratis
 Workers-plan zonder herhaalpogingen). De provider herhaalt HTTP 429 en 5xx eenmaal; extra HTTP-verzoeken tellen niet
 apart in `aanroepen`. De grens van 50 is dus niet hard bewaakt. Bij de 12 gecontroleerde voorstellen van opname 3 is
@@ -550,7 +552,8 @@ Met meer kandidaten zijn er twee rondes (regelvolgorde en omgekeerd). `kansen` b
 decimalen. `kans` is hun gemiddelde, `spreiding` hun absolute verschil, beide ook op drie decimalen afgerond.
 Met één kandidaat is er één aanroep en `spreiding: null`. Zonder gecontroleerde waarde, geschikte provider of bij een
 mislukte ronde krijgt het voorstel `niet-gedraaid` met reden, zonder gedeeltelijke kansen. Andere voorstellen gaan
-door. Een nieuwe ronde op een bestaand Meetbaar wist eerst alle oude kansen, signalen en Metis-stappen.
+door. Een nieuwe ronde op een bestaand Meetbaar wist eerst alle oude kansen, signalen en Metis-stappen van deze ronde
+(`actie: 'kans'`), niet die van de ronde per clausule.
 
 | Vlagcode | Vaste regel |
 |---|---|
@@ -571,6 +574,41 @@ en een `uitkomst` met kansen en vlaggen, of `niet-gedraaid` met reden. Zonder ge
 met gecontroleerde waarde ook zo'n stap. Zonder gecontroleerde waarde staat de reden alleen in `signalen`.
 Een afsluitende stap met `wie: 'regel'`, `actie: 'volgorde-beoordelen'` legt de vaste beoordelingsvolgorde vast.
 Alle stappen krijgen `nr` en `tijd`; Metis-stappen en `perAanroep` staan in de regeltabelvolgorde.
+
+### Metis per clausule
+
+Een tweede, losse ronde: `voegClausuleMetisToe(meetbaar, { provider, nu?, max?, spoor?, opnieuw? })` →
+`{ meetbaar, spoor, voortgang: { gedaan, totaal, klaar } }`. `maakMeetbaar` en `POST /api/meetbaar` draaien haar niet.
+Eén Metis-aanroep per gekozen clausule met vier `noul`-vragen (`toetsbaar`, `maas`, `uitsluiting`, `relevant`), hoogstens
+4 tegelijk. De state is precies `{ opdracht: { naam, tendersoort, sealNiveau }, clausule: { titel, soortRegel, bewijs,
+moment, tekst: ["1. …"] } }`; `sealNiveau` is het getal 0–4. Op elke open plek staat `plek.waarde`, anders
+`[nog in te vullen: <label>]`; `{{opdrachtgever}}` is `casus.organisatie`. Andere variabelen blijven staan.
+
+| Veld | Vorm en betekenis |
+|---|---|
+| `clausules[].metis` | `{ toetsbaar, maas, uitsluiting, relevant }`: kansen op ja, 0–1, drie decimalen. Ontbreekt zonder uitkomst. |
+| `clausules[].signalen` | `{ bron: 'metis' \| 'mock' \| 'niet-gedraaid', model, vlaggen: [{ code, kans, uitleg }], reden? }`. `kans` is de kans op ja van de bijbehorende vraag. Ontbreekt zolang de clausule niet aan de beurt is geweest. |
+| `metisClausules` | `{ versie, model, beschikbaar, reden?, vragen: [{ id, vraag, criteria }], drempels, vlagRegels, aanroepen, invoerTokens, energieWh, co2Gram, fouten, gesignaleerd, gevlagd, perVlag: { <code>: aantal }, voortgang, perAanroep }`. `gesignaleerd` en `gevlagd` tellen clausules. Telt nooit op bij `ai` of `metis`. |
+| `metisClausules.perAanroep[]` | `{ clausuleId, ms, tokens, energieWh, co2Gram }`; bij een fout `{ clausuleId, ms, fout }`. |
+
+| Vlagcode | Vaste regel |
+|---|---|
+| `niet-toetsbaar` | `toetsbaar` onder 0,5. |
+| `maas` | `maas` 0,5 of hoger. |
+| `uitsluiting` | `uitsluiting` 0,5 of hoger. |
+| `mogelijk-niet-relevant` | `relevant` onder 0,5. |
+
+Het log krijgt per verwerkte clausule een stap `{ wie: 'metis', actie: 'clausule', onderwerp: clausuleId, uitkomst,
+model }`, in de volgorde van `clausules`. Een clausule met een uitkomst, ook `niet-gedraaid`, wordt niet opnieuw
+gevraagd; `opnieuw: true` wist eerst alle uitkomsten, tellers en logstappen van deze ronde (niet die per waarde). Zonder
+geschikte provider is `metisClausules.beschikbaar: false` met `reden`, en verandert er verder niets.
+
+**Eindpunt.** `POST /api/meetbaar/:id/metis-clausules` verwerkt hoogstens 40 clausules per verzoek en bewaart het
+resultaat. Is de ronde klaar, dan doet een volgende aanroep niets (ook `bijgewerkt` blijft gelijk). Stuur `opnieuw: true`
+alleen in de eerste aanroep van een nieuwe ronde. Fouten: 404 `onbekend_meetbaar`, 400 bij een ongeldige body, 503
+`geen_provider` zonder geschikte provider. Mislukte Metis-aanroepen geven wel 200: kijk naar `metisClausules.fouten`.
+De provider herhaalt HTTP 429 en 5xx eenmaal; die extra HTTP-verzoeken tellen niet in `aanroepen`, dus 40 clausules
+bewaken de grens van 50 subrequests niet hard.
 
 ### Dekking
 
@@ -602,14 +640,16 @@ drempel) is daarom "niet gedekt", met toelichting.
   kans van die waarde, of `null` als die ontbreekt. Bij een eigen waarde of afwijzing ontbreekt `metisKans`.
 - `wijzigProfiel(meetbaar, doel, niveau, reden, door, nu?)` (en het pure `pasProfielAan(profiel, …)`): alleen met reden,
   niveau 0–4, nooit onder `ondergrens`. Logt ook "niet-gedraaid: Octavians selectie is niet opnieuw gedraaid".
-- `maakMeetbaarPve(meetbaar)` → `{ meta, clausules: [{ nr: 'C-01', id, titel, hoofdstuk, soortRegel, sov, vorm, bewijs, moment, tekst: [definitieve leden], plekken: [{ nr, lid, label, soort, voorstelId, tekst, ingevuld, wie, label, herkomst, bron, zekerheid, metisKans? }], bronnen: [{ bronId, titel, plaats, citaat, voorstelId }], bronClausule }], dekking, vaag, disclaimer }`.
+- `maakMeetbaarPve(meetbaar)` → `{ meta, clausules: [{ nr: 'C-01', id, titel, hoofdstuk, soortRegel, sov, vorm, bewijs, moment, tekst: [definitieve leden], plekken: [{ nr, lid, label, soort, voorstelId, tekst, ingevuld, wie, label, herkomst, bron, zekerheid, metisKans? }], bronnen: [{ bronId, titel, plaats, citaat, voorstelId }], bronClausule, metis?, metisVlaggen? }], dekking, vaag, disclaimer }`.
   In de tekst: een goedgekeurde of aangepaste waarde; "[voorstel: X, nog niet beoordeeld]"; anders "[in te vullen door
   inkoper | inschrijver | ambtenaar: label]" of "[beleidskeuze, in te vullen door inkoper: label]". Variabelen
   (`{{opdrachtgever}}`, `{{aankoop}}`, `{{niveau}}`, `{{niveaunaam}}`) komen uit de casus; een onbekende blijft zichtbaar als
   "[naam: in te vullen door inkoper]".
   `clausules[].plekken[].metisKans` staat bij een passende waarde na akkoord of een gekozen alternatief, en bij een
   nog niet beoordeeld voorstel (`null` zonder kans). Bij een eigen waarde, afwijzing of een plek die open blijft omdat
-  de eenheid niet past, ontbreekt het veld. Markdown en CSV bevatten geen Metis-kansen; die zijn voor inschrijvers.
+  de eenheid niet past, ontbreekt het veld. `clausules[].metis` en `clausules[].metisVlaggen` staan er alleen als de
+  ronde per clausule voor die clausule kansen gaf. Markdown en CSV bevatten geen Metis-kansen of -vlaggen; die zijn voor
+  inschrijvers.
 - `meetbaarPve(meetbaar, 'json' | 'md' | 'csv')` → `{ inhoud, mime, bestandsnaam }`. De CSV heeft per clausule één rij met
   kolommen Nr, Clausule, Hoofdstuk, Soort regel, SOV-doel, Vorm, Tekst, Nog in te vullen (wie), Bewijs, Moment van bewijs,
   Bronnen, Voldoet (ja/nee), Toelichting inschrijver.
