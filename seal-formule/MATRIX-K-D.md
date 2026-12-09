@@ -4,20 +4,31 @@
 
 Schaal: overal is 4 het hoogste (SEAL 4, K4, D4) en 1 het laagste. Het SEAL-niveau is minimaal 2 (ondergrens ATLAS/SVB).
 
+## 0. K en D staan vast per soort (Octavian, 9 dec 22:38)
+
+**K staat vast per soort applicatie, D staat vast per soort gegeven.** De ambtenaar scoort K en D niet zelf per tender. Hij kiest alleen welke soort applicatie hij inkoopt en welke soorten gegevens erin zitten. De site zoekt K en D op in twee vaste tabellen:
+- **K-tabel per applicatiesoort** (bijv. zaaksysteem, DigiD-koppeling, intranet), op basis van de 107 tendersoorten (`tendersoorten.js`).
+- **D-tabel per gegevenssoort** (bijv. BSN, gezondheid, openbare kaart), op basis van de catalogus van 108 datasoorten (`onderzoek/beschermingsniveau-per-datasoort.xlsx`).
+- Bevat een tender meerdere gegevenssoorten, dan telt de hoogste D.
+- **Het Kantoor stelt de tabellen vast.** Dat doet het met de toetsvragen (B voor K, V voor D) en de definities hieronder. Een wijziging van een tabel geldt voor iedereen.
+- Past een soort niet, dan zet de ambtenaar een + of − met reden (tenderspecifiek of fout in het systeem). Dat gaat naar het Kantoor. Tot het Kantoor beslist, kan het sjabloon niet geprint worden.
+
+Zo is de uitkomst voor dezelfde soort overal gelijk, en kan niemand laag scoren om kosten te besparen.
+
 ## 1. Waar de matrix in de workflow zit
 
 Zie `WORKFLOW.md` (PR 19). De matrix is stap 3 en 4:
 
-1. De ambtenaar kiest de **tendersoort**. De site zet een **startwaarde** voor K en D klaar (uit `tendersoorten.js`).
-2. De **proceseigenaar** kiest de proceskritikaliteit (stap 0 van de toets): Kritiek, Kern, Ondersteunend of Onbekend.
-3. De ambtenaar beantwoordt de **B-vragen** (hoe lang kunnen we zonder) en de **V-vragen** (wat als het op straat ligt) van de toets. Daaruit volgen K en D.
+1. De ambtenaar kiest de **soort applicatie** (tendersoort) en de **soorten gegevens**. De site zoekt K en D op in de vaste tabellen (zie 0).
+2. Bij het vaststellen van de tabellen gebruikt het Kantoor stap 0 (Kritiek, Kern, Ondersteunend), de **B-vragen** (hoe lang kunnen we zonder) en de **V-vragen** (wat als het op straat ligt).
+3. Hoofdstukken 2 en 3 hieronder zijn de regels waarmee het Kantoor elke soort indeelt.
 4. **Matrix** K × D geeft het SEAL-niveau. Daarna komen het wettelijk minimum en de verzwaring erbovenop.
 5. SEAL-niveau → SMART-eisen → sjabloon. Een SEAL-eis wint altijd van een functionele eis.
 
 Mensen blijven verantwoordelijk:
-- Wijkt K of D af van de startwaarde van de tendersoort, dan geeft de ambtenaar een reden: **tenderspecifiek** of **fout in het systeem**. Dat gaat net als een + of − op een eis naar het **Kantoor**.
+- Vindt de ambtenaar dat K of D voor zijn tender niet klopt, dan geeft hij een reden: **tenderspecifiek** of **fout in het systeem**. Dat gaat net als een + of − op een eis naar het **Kantoor**.
 - Staat ergens **Onbekend** of "weet ik niet", dan geeft de site geen niveau. Het sjabloon blijft "onderhevig aan wijziging" en kan niet geprint worden tot het uitgezocht is.
-- Bij een groot orgaan scoren meerdere mensen K en D onafhankelijk. Daarna volgt consensus.
+- Bij het vaststellen van de tabellen scoren meerdere juristen of experts elke soort onafhankelijk. Daarna volgt consensus.
 - Er beslist geen AI. Alles is een vaste rekenregel.
 
 ## 2. K: hoe lang kunnen we zonder?
