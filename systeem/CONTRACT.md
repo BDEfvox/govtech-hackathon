@@ -259,3 +259,169 @@ A step that could not run has an `uitkomst` starting with "niet gedraaid" or "ni
   exact-quote checks, WET checks, tree, review and export all work; AI steps are marked "niet gedraaid".
 - Hosted *(may change)*: one Cloudflare Worker serving `site/` + `/api/*`, review state in D1,
   the key as a Worker secret.
+
+## Meetbaar (v1, 10 dec 2026): gekozen clausules meetbaar maken
+
+Ontwerp: `ONTWERP-MEETBAAR.md` (leidend). Kern: `src/meetbaar.js` (`maakMeetbaar`), regeltabellen: `src/meetregels.js`,
+getallen en eenheden: `src/getallen.js`, PvE: `src/meetbaar-pve.js`. Alles is portable en draait ook in de browser op een
+opname. Er zijn **geen nieuwe API-eindpunten**: de beoordeling en het PvE werken op het object hieronder.
+
+Proef en opname: `node scripts/meetbaar-proef.mjs --casus zaaksysteem-saas [--mock] [--uit <pad>]`. De opname is
+`{ versie: 'proeflab-meetbaar-1', gemaakt, mock, mockFouten?, casusId, meetbaar: Meetbaar, spoor: { systeem, aanroepen: [{ voorstelId, gebruiker, antwoord, afgekapt?, fout? }], passages: { <passageId>: { id, bronId, titel, plaats, tekst } } } }`.
+
+### Invoer
+
+- `casus`: zoals `casussen/zaaksysteem-saas.json`, met `func`, `selectie` (`niveau` 0–4, `niveauHerkomst`, `tendersoort`,
+  `scope`), `uitsluitenBronnen` (leave-one-out: eigen aanbesteding nooit als bron) en optioneel `voorbeeld: true` (een
+  verzonnen casus: ingevulde feiten krijgen herkomst "voorbeeldwaarde casus" in plaats van "invoer inkoper").
+- `selectie`: uitvoer van Octavians `selecteer.py` (`data/selectie-<casus>.json`): `gekozen[]` met `clausule.tekst[]` en
+  `clausule.openPlekken[]` (`{ lid, label, start, eind, voor, na }`), plus `afvallers[]` met reden. Alleen gelezen.
+- `inkoperDocumenten` (optioneel): `[{ titel, tekst }]` → sessiebron `inkoper:<n>` (soort `inkoper`), eigen BM25-index.
+
+### Meetbaar
+
+```json
+{
+  "versie": "meetbaar-2026-12-09.1",
+  "casus": { "naam": "Zaaksysteem als SaaS", "organisatie": "Gemeente Voorbeeldstad", "niveau": 3, "niveauHerkomst": "…",
+             "tendersoort": "ict-zaak", "voorbeeld": true, "uitsluitenBronnen": [], "inkoperDocumenten": [] },
+  "profiel": { "SOV-1": { "niveau": 3, "vorm": "minimumeis", "herkomst": "aanname casus", "toelichting": "…",
+                          "ondergrens": 0, "ondergrensHerkomst": "…", "geschiedenis": [] }, "…": "SOV-2 t/m SOV-8" },
+  "selectie": { "bron": "…selecteer.py…", "bibliotheek": { "…": "…" }, "telling": { "gekozen": 46, "afgevallen": 73, "metOpenPlekken": 22, "openPlekken": 36 },
+                "afvallers": [ { "id": "…", "titel": "…", "regel": "R-NIVEAU", "groep": "…", "reden": "…" } ] },
+  "clausules": [ "Clausule" ],
+  "voorstellen": [ "Voorstel" ],
+  "vaag": [ { "clausuleId": "dataoverdracht", "lid": 0, "term": "gangbaar", "context": "…", "melding": "…" } ],
+  "dekking": [ "Dekking" ],
+  "telling": { "clausules": 46, "openPlekken": 36, "perSoort": { "aanbestedingsfeit": 9, "meetwaarde": 21, "beleidskeuze": 4, "inschrijver": 2 },
+               "grootheden": 14, "ingevuld": 3, "voorgesteld": 18, "open": 15 },
+  "log": [ { "nr": 1, "tijd": "…", "wie": "regel | taalmodel | code | ambtenaar", "actie": "…", "onderwerp": "…", "uitkomst": "…", "model": "…", "impact": { "…": "…" } } ],
+  "ai": { "model": "deepseek-v4.1-flash-1017", "beschikbaar": true, "reden": "alleen als niet beschikbaar", "aanroepen": 14,
+          "invoerTokens": 0, "uitvoerTokens": 0, "energieWh": 0, "co2Gram": 0, "fouten": 0,
+          "perAanroep": [ { "voorstelId": "voorstel:beschikbaarheid", "ms": 0, "tokens": { "invoer": 0, "uitvoer": 0 }, "energieWh": null, "co2Gram": null } ] },
+  "duurMs": 0
+}
+```
+
+`ai` telt zoals de bestaande pijplijn: wat GreenPT per aanroep meldt (tokens, energie, CO₂). In mock-modus zijn tokens en
+energie 0. Eén aanroep per **grootheid**, nooit per clausule; maximaal 4 tegelijk.
+
+### Clausule
+
+```json
+{ "id": "ict-beschikbaarheid", "titel": "…", "hoofdstuk": "Specifiek voor deze tendersoort",
+  "soortRegel": "uitvoeringsvoorwaarde", "sov": ["SOV-4"], "vorm": "minimumeis",
+  "bewijs": "Servicerapportage volgens bijlage C …", "moment": "jaarlijks tijdens uitvoering", "bewijsRegel": "service-levels",
+  "bronClausule": "Octavians bronveld (bron van de clausule, niet van de waarde)",
+  "tekst": ["ruwe lidtekst met [INVULLEN: …] en {{variabelen}}"],
+  "openPlekken": [ "OpenPlek" ] }
+```
+
+| Veld | Waarden |
+|---|---|
+| `soortRegel` | `contractbepaling`, `knock-out-eis`, `gunningscriterium`, `uitvoeringsvoorwaarde`, `voorbereiding` (uit `BEWIJSREGELS`, herkend aan titel en tekst, hoofdstuk als terugval) |
+| `moment` | `inschrijving`, `verificatie vóór definitieve gunning`, `jaarlijks tijdens uitvoering`, `exit`, `vóór publicatie` (alleen bij `voorbereiding`) |
+| `sov` | alle `SOV-n` uit Octavians bronveld, reeksen uitgeschreven ("SOV-1 t/m SOV-5"); leeg = geen doel |
+| `vorm` | uit het profiel (`minimumeis` of `gunningscriterium`), `null` zonder SOV-doel |
+
+### OpenPlek
+
+```json
+{ "nr": 2, "lid": 1, "label": "minuten", "start": 93, "eind": 112,
+  "soort": "meetwaarde", "regel": "meet-herstelpunt", "toelichting": "…",
+  "grootheid": "herstelpunt", "eenheid": { "vorm": "volledig", "eenheden": ["minuut"] }, "voorstelId": "voorstel:herstelpunt",
+  "feit": "alleen bij aanbestedingsfeit", "afleiding": "alleen bij een ingevuld feit",
+  "waarde": "in te vullen tekst of null", "herkomst": "voorbeeldwaarde casus | invoer inkoper | aanname casus | voorstel taalmodel met citaat | null",
+  "status": "ingevuld | open | voorgesteld | eenheid-past-niet | geen-voorstel", "gemarkeerd": true,
+  "wie": "systeem | inkoper | inschrijver | ambtenaar", "reden": "waarom nog open, of waarom gemarkeerd" }
+```
+
+| `soort` | Wat gebeurt er |
+|---|---|
+| `aanbestedingsfeit` | Gewone code uit de casus (bestuurslaag → "GIBIT 2025" / "VNG Standaard Verwerkersovereenkomst Gemeenten"; `looptijdMaanden` → jaren als dat exact kan). Ontbreekt het feit: `status: open`, `wie: inkoper`. **Gaat nooit naar het taalmodel.** |
+| `profielkeuze` | Huidig of minimumniveau uit het niveauprofiel (`SEAL-n`). Een doel-, eind- of groeiniveau volgt niet uit het profiel en blijft open (`wie: inkoper`). |
+| `inschrijver` | Blijft open: in te vullen door inschrijver. |
+| `beleidskeuze` | Blijft open: in te vullen door inkoper. Het systeem stelt geen waarde voor (log: "niet-gedraaid"). |
+| `meetwaarde` | Per grootheid één voorstel (zie Voorstel). |
+| `onbekend` | Geen regel kent het label: "onbekende open plek, in te vullen door inkoper". Nooit stil. |
+
+De indeling gebruikt het label en de tekst rond de plek, nooit het clausule-id. `eenheid.vorm: 'getal'` betekent dat
+de eenheid al achter de plek staat ("[INVULLEN: aantal] uur na ontdekking"): dan komt alleen het getal in de tekst.
+Een voorstel in een andere eenheid wordt niet omgerekend: `status: eenheid-past-niet`. Heeft de waarde precies één
+hoeveelheid, dan wordt de ingevulde tekst uit getal en eenheid opgebouwd ("99,5% per maand" → "99,5%"), zodat woorden die al
+rond de plek staan niet dubbel in de clausule komen.
+
+### Voorstel
+
+```json
+{ "id": "voorstel:helpdesktijden", "grootheid": "helpdesktijden", "naam": "Bereikbaarheid helpdesk", "eenheid": "tijd",
+  "waarde": "08:00-17:00", "citaat": "De helpdesk is telefonisch bereikbaar op werkdagen tussen 08:00 en 17:00",
+  "bron": { "bronId": "hilversum-esb-leidraad", "titel": "…", "plaats": "p. 60", "passageId": "hilversum-esb-leidraad#152", "soort": "aanbesteding", "versie": null, "url": "…" },
+  "controles": { "citaatInBron": true, "waardeInCitaat": true },
+  "zekerheid": 55, "zekerheidRegel": "Precedent in 1 andere aanbesteding (55%)", "label": "alleen precedent",
+  "precedenten": [ { "aanbesteding": "kenmerk-210162", "bronId": "dh-edepot", "passageId": "…", "titel": "…" } ],
+  "toelichting": "uitleg van het taalmodel (of de reden van geen waarde / fout)",
+  "gebruiktIn": [ { "clausuleId": "helpdesk", "plekNr": 1 }, { "clausuleId": "bijlage-c", "plekNr": 4 } ],
+  "bronnen": { "regel": "meet-helpdesktijden", "label": "regel van ons, geen bron", "toegestaan": ["…"], "uitgesloten": [] },
+  "passageIds": ["…"],
+  "status": "voorgesteld | waarde-niet-in-citaat | afgewezen | geen-waarde | geen-passages | niet-gedraaid | fout",
+  "afgewezen": { "waarde": "…", "citaat": "…", "passageId": "…", "reden": "citaat niet letterlijk gevonden …" },
+  "beoordeling": { "status": "open | akkoord | andere-waarde | afgewezen", "waarde": null, "reden": null, "door": null, "op": null,
+                   "label": "voorstel goedgekeurd | aangepast door ambtenaar | null", "geschiedenis": [] } }
+```
+
+Controles (code, geen model): (a) `citaatInBron`: het citaat staat letterlijk (na normalisatie, minimaal 25 tekens) in een
+van de **aangeboden** passages; die komen nooit uit `uitsluitenBronnen`. Faalt (a), dan `status: afgewezen`, `waarde: null`,
+zekerheid 0. (b) `waardeInCitaat`: elke hoeveelheid uit de waarde staat als hoeveelheid in het citaat ("vier uur" = "4 uur",
+"99,5 procent" = "99.5%", "vier (4) jaar" = "4 jaar"; "4 uur" telt niet in "24 uur"). Faalt (b), dan
+`status: waarde-niet-in-citaat`, zekerheid max. 30, en de plekken krijgen `gemarkeerd: true`.
+
+Zekerheid (vaste regel, "zekerheid volgens regel", geen gekalibreerde kans), op de `soort` van de geciteerde bron:
+
+| Basis | Zekerheid |
+|---|---|
+| `wet` | 95 |
+| `norm`, `handreiking`, `beleid`, `voorwaarden` | 85 |
+| `inkoper` (document van de inkoper) | 80 |
+| `aanbesteding`, en dezelfde genormaliseerde waarde staat ook in een passage over hetzelfde onderwerp (een van de `kernwoorden` van de grootheid) van een **andere** aanbesteding | 70 |
+| `aanbesteding`, alleen deze | 55 |
+| (b) niet gehaald | max. 30 |
+| geen bron, geen waarde, afgewezen, fout of niet gedraaid | 0 |
+
+Aanbestedingen worden per aanbesteding geteld, niet per document: documenten met hetzelfde kenmerk in de titel (Den Haag
+`dh-leidraad` en `dh-edepot`, kenmerk 210162) zijn één aanbesteding. Een uitgesloten bron telt nooit mee.
+
+### Dekking
+
+```json
+{ "wetRegel": "avg-28-1", "titel": "Verwerkersovereenkomst (AVG art. 28)", "regel": "…",
+  "bron": { "bronId": "avg", "titel": "…", "plaats": "art. 28 lid 1", "citaat": "…", "url": "…" },
+  "status": "gedekt | niet gedekt",
+  "gedektDoor": [ { "clausuleId": "verwerkersrelatie", "via": "bronveld" }, { "clausuleId": "voorwaarden", "plekNr": 1, "via": "aanbestedingsfeit" } ],
+  "toelichting": "alleen bij niet gedekt" }
+```
+
+Alleen de wettelijke plichten van `wet.js` (groep `ondergrens`): de grenzen voor het schrijven van eisen (groepen
+`proportionaliteit` en `specificaties`) zijn geen plicht om met een clausule te dekken. Een clausule dekt een plicht als één
+deel van haar bronveld (gesplitst op `;`) dezelfde wet en hetzelfde artikelnummer noemt (het lid telt niet mee), of als een
+ingevuld aanbestedingsfeit de wet bij naam noemt (bijvoorbeeld "GIBIT 2025"). Een plicht zonder artikelnummer (de Europese
+drempel) is daarom "niet gedekt", met toelichting.
+
+### Beoordeling en PvE (portable, geen eindpunten)
+
+- `beoordeelVoorstel(meetbaar, voorstelId, { oordeel, waarde?, reden?, door }, nu?)` → nieuw Meetbaar. `oordeel`:
+  `akkoord` (alleen bij een gecontroleerde waarde), `andere-waarde` (waarde en reden verplicht; label "aangepast door
+  ambtenaar"; werkt ook op een voorstel zonder waarde, zo vult de ambtenaar in) of `afgewezen` (reden verplicht). Het
+  oordeel geldt voor alle plekken in `gebruiktIn`. Logstap `wie: 'ambtenaar'`, `actie: 'beoordeling'`.
+- `wijzigProfiel(meetbaar, doel, niveau, reden, door, nu?)` (en het pure `pasProfielAan(profiel, …)`): alleen met reden,
+  niveau 0–4, nooit onder `ondergrens`. Logt ook "niet-gedraaid: Octavians selectie is niet opnieuw gedraaid".
+- `maakMeetbaarPve(meetbaar)` → `{ meta, clausules: [{ nr: 'C-01', id, titel, hoofdstuk, soortRegel, sov, vorm, bewijs, moment, tekst: [definitieve leden], plekken: [{ nr, lid, label, soort, voorstelId, tekst, ingevuld, wie, label, herkomst, bron, zekerheid }], bronnen: [{ bronId, titel, plaats, citaat, voorstelId }], bronClausule }], dekking, vaag, disclaimer }`.
+  In de tekst: een goedgekeurde of aangepaste waarde; "[voorstel: X, nog niet beoordeeld]"; anders "[in te vullen door
+  inkoper | inschrijver | ambtenaar: label]" of "[beleidskeuze, in te vullen door inkoper: label]". Variabelen
+  (`{{opdrachtgever}}`, `{{aankoop}}`, `{{niveau}}`, `{{niveaunaam}}`) komen uit de casus; een onbekende blijft zichtbaar als
+  "[naam: in te vullen door inkoper]".
+- `meetbaarPve(meetbaar, 'json' | 'md' | 'csv')` → `{ inhoud, mime, bestandsnaam }`. De CSV heeft per clausule één rij met
+  kolommen Nr, Clausule, Hoofdstuk, Soort regel, SOV-doel, Vorm, Tekst, Nog in te vullen (wie), Bewijs, Moment van bewijs,
+  Bronnen, Voldoet (ja/nee), Toelichting inschrijver.
+
+Het veld `svb` (en elk ander SVB- of ATLAS-veld) komt nergens in een Meetbaar of PvE voor.

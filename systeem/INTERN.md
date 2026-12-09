@@ -97,6 +97,11 @@ export function haalJson(tekst)                     // robust JSON extraction fr
 // src/boom.js       export function bouwBoom(analyse) → Knoop
 // src/beoordeling.js  beoordeel / pasAan / markeerOpnieuw (pure: analyse in, new analyse out)
 // src/pve.js        export function individueleEisen(analyse); export function pve(analyse, formaat)
+// src/meetbaar.js   export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider, nu, inkoperDocumenten, spoor }) → Meetbaar
+//                   beoordeelVoorstel / wijzigProfiel / pasProfielAan / maakNiveauprofiel (puur); zie CONTRACT.md, "Meetbaar"
+// src/meetregels.js SOORT_REGELS, MEETREGELS, BEWIJSREGELS, VAGE_TERMEN (regels van ons, alleen data + kleine hulp)
+// src/getallen.js   normaliseerWaarde / waardeInTekst / hoeveelheden (Nederlandse getallen en eenheden)
+// src/meetbaar-pve.js maakMeetbaarPve(meetbaar); meetbaarPve(meetbaar, 'json'|'md'|'csv')
 // src/analyse.js    export function maakAnalyse(invoer, deps) → Analyse (status 'regels-klaar')
 //                   export async function voerAiStapUit(analyse, deps, { alles = false }) → Analyse
 //                   export async function heranalyseer(analyse, suggestieId, toelichting, deps) → Analyse

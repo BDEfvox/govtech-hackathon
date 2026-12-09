@@ -37,6 +37,7 @@
 // (nooit raden) en de ruwe waarde blijft in `impact.raw`.
 
 import { korteHash } from './json.js';
+import { hoeveelheden, normaliseerWaarde, DUUR_EENHEDEN } from '../getallen.js';
 
 export const STANDAARD_BASIS = 'https://api.greenpt.ai';
 
@@ -319,7 +320,9 @@ function leesPassages(prompt) {
 
 /**
  * Deterministische, offline provider voor tests en de expliciete `--mock`-demovlag. Meldt model 'mock' en impact null.
- * Leest de gestructureerde blokken uit de prompts van prompts.js; er gebeurt geen echte analyse.
+ * Leest de gestructureerde blokken uit de prompts van prompts.js en meetbaar.js; er gebeurt geen echte analyse.
+ * `meetwaardeFouten: { verzonnenCitaat: [grootheid-id], waardeNietInCitaat: [grootheid-id] }` laat de mock voor die
+ * grootheden bewust een verzonnen citaat of een waarde buiten het citaat geven, om de controles te laten zien.
  */
 export function maakMockProvider(opties = {}) {
   const modelNaam = opties.model || 'mock';
@@ -335,6 +338,7 @@ export function maakMockProvider(opties = {}) {
       let uit;
       if (taak === 'verificatie') uit = mockVerificatie(gebruiker, passages);
       else if (taak === 'extra') uit = mockExtra(passages);
+      else if (taak === 'meetwaarde') uit = mockMeetwaarde(gebruiker, passages, opties.meetwaardeFouten ?? {});
       else throw new AiFout('mock', 'De mock-provider kent deze taak niet.');
       return { tekst: JSON.stringify(uit), model: modelNaam, impact: null };
     },
@@ -416,4 +420,42 @@ function mockExtra(passages) {
     });
   }
   return { voorstellen };
+}
+
+// Meetwaarde: de eerste zin (in passagevolgorde) met een hoeveelheid in de gevraagde eenheid. Geen oordeel over de
+// inhoud; alleen getallen en eenheden. Voor eenheid 'tekst' geeft de mock geen waarde.
+const MOCK_EENHEID_WOORD = { uur: ['uur', 'uur'], minuut: ['minuut', 'minuten'], werkdag: ['werkdag', 'werkdagen'], dag: ['dag', 'dagen'], week: ['week', 'weken'], maand: ['maand', 'maanden'], jaar: ['jaar', 'jaar'] };
+
+function mockWaardeUit(zin, eenheid) {
+  const toks = hoeveelheden(zin);
+  const nl = (n) => String(n).replace('.', ',');
+  const metWoord = (t) => `${nl(t.getal)} ${MOCK_EENHEID_WOORD[t.eenheid][t.getal === 1 ? 0 : 1]}`;
+  if (eenheid === '%') { const t = toks.find((x) => x.eenheid === '%'); return t ? `${nl(t.getal)}%` : null; }
+  if (eenheid === 'tijd') { const t = toks.filter((x) => x.tijd); return t.length >= 2 ? `${t[0].tijd}-${t[1].tijd}` : null; }
+  if (eenheid === 'frequentie') { const m = /per (dag|week|maand|kwartaal|jaar)/.exec(normaliseerWaarde(zin)); return m ? m[0] : null; }
+  if (eenheid === 'duur') { const t = toks.find((x) => DUUR_EENHEDEN.includes(x.eenheid)); return t ? metWoord(t) : null; }
+  if (MOCK_EENHEID_WOORD[eenheid]) { const t = toks.find((x) => x.eenheid === eenheid); return t ? metWoord(t) : null; }
+  return null;
+}
+
+function mockMeetwaarde(prompt, passages, fouten) {
+  const id = /^id: (\S+)/m.exec(prompt)?.[1] ?? 'onbekend';
+  const naam = /^naam: ([^\n]+)/m.exec(prompt)?.[1] ?? id;
+  const eenheid = /^eenheid: (\S+)/m.exec(prompt)?.[1] ?? 'tekst';
+  for (const [pid, tekst] of passages) {
+    for (const zin of zinnen(tekst)) {
+      if (zin.includes('…')) continue;
+      const waarde = mockWaardeUit(zin, eenheid);
+      if (!waarde) continue;
+      if ((fouten.verzonnenCitaat ?? []).includes(id)) {
+        return { waarde, passageId: pid, citaat: `Volgens deze bron bedraagt de ${naam.toLowerCase()} altijd ${waarde}.`, toelichting: '[mock] Bewust verzonnen citaat, om de citaatcontrole te laten zien.' };
+      }
+      if ((fouten.waardeNietInCitaat ?? []).includes(id)) {
+        const anders = waarde.replace(/\d+/, (n) => String(Number(n) + 1));
+        return { waarde: anders, passageId: pid, citaat: zin, toelichting: '[mock] Bewust een waarde die niet in het citaat staat, om de waardecontrole te laten zien.' };
+      }
+      return { waarde, passageId: pid, citaat: zin, toelichting: `[mock] Eerste zin in de passages met een hoeveelheid in de eenheid "${eenheid}".` };
+    }
+  }
+  return { geenWaarde: true, reden: `[mock] Geen zin met een hoeveelheid in de eenheid "${eenheid}" in de passages.` };
 }
