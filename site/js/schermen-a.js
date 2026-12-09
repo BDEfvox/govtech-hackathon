@@ -17,9 +17,31 @@
   }
   function bewaar(app) { if (app && typeof app.bewaar === 'function') app.bewaar(); }
   function herteken(app) { if (app && typeof app.herteken === 'function') app.herteken(); }
+  // Het ene ingeklapte blok per stap met alles wat secundair is. Leeg: niets tonen.
+  function meerHtml(inhoud, sleutel, open, id) {
+    return inhoud ? '<details class="uitklap meer" data-sleutel="' + (sleutel || 'meer') + '"' + (id ? ' id="' + id + '"' : '') + (open ? ' open' : '') + '><summary>Meer</summary>' + inhoud + '</details>' : '';
+  }
+  CS.meerHtml = meerHtml;
   function meervoud(n, een, meer) { return n + ' ' + (n === 1 ? een : meer); }
 
+  // Oude bewaarde state: tekst uit de oude wijzen 'beschrijven', 'woorden' en 'document' (state.invoer.tekst) komt in de richtlijnen
+  // als die nog leeg zijn. Eén keer: daarna beslist alleen het vak "Richtlijnen voor deze tender".
+  function migreer(state) {
+    if (!state || typeof state !== 'object') return state;
+    var i = state.invoer;
+    if (!i || typeof i !== 'object' || Array.isArray(i) || i.naarRichtlijnen === true) return state;
+    if (typeof i.tekst !== 'string' || !i.tekst.trim()) return state;
+    if (!state.aankoop || typeof state.aankoop !== 'object') state.aankoop = {};
+    var a = state.aankoop;
+    if (typeof a.richtlijnen !== 'string') a.richtlijnen = '';
+    if (!a.richtlijnen.trim()) a.richtlijnen = i.tekst;
+    i.naarRichtlijnen = true;
+    return state;
+  }
+  CS.migreerState = migreer;
+
   function aankoopVan(state) {
+    migreer(state);
     if (!state.aankoop) state.aankoop = {};
     var a = state.aankoop;
     ['naam', 'organisatie', 'organisatieGroep', 'bestuurslaag', 'kritikaliteit', 'tender'].forEach(function (k) {
@@ -27,6 +49,7 @@
     });
     if (!a.kritikaliteit) a.kritikaliteit = 'kern';
     if (!Array.isArray(a.kenmerken)) a.kenmerken = [];
+    if (typeof a.richtlijnen !== 'string') a.richtlijnen = '';
     return a;
   }
   function keuzeLijst(state) {
@@ -143,6 +166,7 @@
     var i = state.invoer;
     if (!i || typeof i !== 'object' || Array.isArray(i)) i = state.invoer = {};
     if (typeof i.wijze !== 'string') i.wijze = '';
+    if (i.wijze === 'woorden' || i.wijze === 'document') i.wijze = 'beschrijven';   // oude bewaarde state: één samengevoegde wijze, tekst blijft in i.tekst
     if (typeof i.tekst !== 'string') i.tekst = '';
     if (!i.waarden || typeof i.waarden !== 'object' || Array.isArray(i.waarden)) i.waarden = {};
     if (typeof i.omgezet !== 'boolean') i.omgezet = false;
@@ -152,7 +176,7 @@
   // Lichte route volgens de yaml (CS.tenderinvoer.lichteRoute): alleen de korte vragen, zonder controle- en indelingsstap.
   function lichteRouteVan(state) {
     var ti = CS.tenderinvoer;
-    if (!ti || typeof ti.lichteRoute !== 'function' || !state || state.ingang === 'zelf') return { licht: false, reden: '', label: '' };
+    if (CS.lichteRouteActief !== true || !ti || typeof ti.lichteRoute !== 'function' || !state || state.ingang === 'zelf') return { licht: false, reden: '', label: '' };
     return ti.lichteRoute((state.aankoop || {}).tender || '');
   }
   CS.lichteRoute = function (state) { return lichteRouteVan(state).licht === true; };
@@ -161,11 +185,57 @@
     if (lichteRouteVan(state).licht) return 'vragen';
     var w = invoerVan(state).wijze;
     if (w) return w;
-    return (state.bron || state.aanlevering || (state.kolommen || []).length) ? 'bestand' : '';
+    if (state.invoer.omgezet) return 'beschrijven';
+    return (state.bron || state.aanlevering || (state.kolommen || []).some(function (k) { return k.blad !== AFGELEID_BLAD; })) ? 'bestand' : '';   // '' = de gegevens volgen uit de tender
+  }
+
+  // Gegevens die uit de tender volgen: de soorten gegevens van de tendersoort en wat de richtlijnen noemen (bestaande herkenning, geen taalmodel).
+  // De ambtenaar zet ze aan of uit; wat uit staat bewaart state.gegevensUit (sleutels).
+  var AFGELEID_BLAD = 'Uw tender';
+  function gegevenSleutel(naam) { return norm(naam).replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function afgeleideGegevens(state) {
+    var a = aankoopVan(state), uit = [], gezien = {}, ind = CS.indeling;
+    if (!ind) return uit;
+    function voeg(naam, soort, itemId, reden) {
+      var k = gegevenSleutel(naam);
+      if (!k || gezien[k]) return;
+      gezien[k] = true;
+      uit.push({ sleutel: k, naam: naam, soort: soort, itemId: itemId || null, reden: reden });
+    }
+    var ts = null;
+    (Array.isArray(CS.tendersoorten) ? CS.tendersoorten : []).forEach(function (t) { if (t.id === a.tender) ts = t; });
+    ((ts && ts.datasoorten) || []).forEach(function (naam) {
+      var r = ind.herkenKolom(naam, a.bestuurslaag);
+      voeg(naam, r.soort, r.itemId, 'Hoort bij deze tender.');
+    });
+    if (typeof ind.herkenTekst === 'function') {
+      ind.herkenTekst(a.richtlijnen || '').forEach(function (g) { voeg(g.naam, g.soort, g.itemId, g.reden); });
+    }
+    return uit;
+  }
+  CS.afgeleideGegevens = function (state) { return afgeleideGegevens(state).filter(function (g) { return gegevensUitLijst(state).indexOf(g.sleutel) < 0; }); };
+  function gegevensUitLijst(state) {
+    if (!Array.isArray(state.gegevensUit)) state.gegevensUit = [];
+    return state.gegevensUit;
+  }
+  function afgeleideKolommen(state) {
+    var uit = gegevensUitLijst(state);
+    return afgeleideGegevens(state).filter(function (g) { return uit.indexOf(g.sleutel) < 0; }).map(function (g) {
+      return { blad: AFGELEID_BLAD, naam: g.naam, itemId: g.itemId, regelId: g.itemId, soort: g.soort, voorstelSoort: g.soort, reden: g.reden, handmatig: false };
+    });
+  }
+  // Is de gegevenslijst de afgeleide (en niet een bestand, plakwerk, keuze of antwoorden uit "Meer")?
+  function afgeleidActief(state) {
+    var k = state.kolommen || [];
+    return !k.length || k.every(function (x) { return x.blad === AFGELEID_BLAD; });
+  }
+  // Na een wijziging van tendersoort of richtlijnen: de afgeleide lijst opnieuw opbouwen (andere bronnen blijven ongemoeid).
+  function herleid(state) {
+    if (afgeleidActief(state)) bouwKolommen(state);
   }
   function invoerActief(state) {
     var w = wijzeVan(state);
-    return w === 'vragen' || ((w === 'woorden' || w === 'document') && state.invoer.omgezet);
+    return w === 'vragen' || (w === 'beschrijven' && state.invoer.omgezet);
   }
 
   function bouwKolommen(state) {
@@ -192,6 +262,7 @@
         nieuw = nieuw.concat(ind.kolommenUitKeuze(keuze) || []);
       }
     }
+    if (!nieuw.length) nieuw = afgeleideKolommen(state);
     nieuw = nieuw.map(function (k, i) {
       var c = {};
       for (var p in k) if (Object.prototype.hasOwnProperty.call(k, p)) c[p] = k[p];
@@ -260,13 +331,22 @@
     bouwKolommen(state);
     state.gegevensBevestigd = false;
     state.ingang = 'gegevens';
+    // De voorbeeldcasus kent de scope en omvang van de inkoop; de ambtenaar krijgt daar geen vragen over.
+    var z = zelfVan(state), sel = c.selectie || null;
+    z.niveau = ''; z.voorstel = ''; z.bevestigd = false; z.onderbouwing = '';
+    z.scopes = sel && Array.isArray(sel.scope) ? sel.scope.slice() : [];
+    z.scope = z.scopes[0] || '';
+    z.omvang = sel && sel.applicaties ? (sel.applicaties >= 20 ? 'groot' : (sel.applicaties >= 2 ? 'middel' : 'klein')) : '';
+    z.tender2 = '';
+    z.tenders = sel && sel.tender ? (Array.isArray(sel.tender) ? sel.tender.slice() : [sel.tender]) : [];
   }
+  CS.laadCasus = laadCasus;
 
   CS.schermen.push({
     id: 'start', volgorde: 0, titel: 'Contractsjablonen die passen bij uw gegevens', kort: 'Start',
     volgendeTekst: 'Start', inVoortgang: false,
     render: function () {
-      return '<div class="melding melding--info"><p>Wij lezen alleen de kolomkoppen van uw bestand. De inhoud verlaat uw computer niet.</p></div>' + casussenHtml();
+      return '<div class="melding melding--info"><p>Uw bestand blijft op uw computer.</p></div>' + casussenHtml();
     },
     koppel: function (el, state, app) {
       el.addEventListener('click', function (e) {
@@ -289,6 +369,7 @@
   var MAX_ORG = 400;
 
   function aankoopRender(state) {
+    if (CS.toonIngangen !== true && state.ingang === 'zelf') state.ingang = 'gegevens';   // één route: de gegevensroute
     var a = aankoopVan(state);
     return '' +
       '<div class="veld">' +
@@ -307,15 +388,16 @@
       '<div class="verborgen" id="aankoop-organisatie-status" aria-live="polite"></div>' +
       '</div></div>' +
 
-      tenderVeld(a) + ingangHtml(state);
+      tenderVeld(a) + (CS.toonIngangen === true ? ingangHtml(state) : '');
   }
 
   // Ingang: het niveau zelf invullen of gegevens aanleveren (de bestaande route).
   function zelfVan(state) {
     if (state.ingang !== 'zelf') state.ingang = 'gegevens';
     if (!state.zelf || typeof state.zelf !== 'object') state.zelf = {};
-    ['niveau', 'scope', 'omvang'].forEach(function (k) { if (typeof state.zelf[k] !== 'string') state.zelf[k] = ''; });
-    if (!state.zelf.omvang) state.zelf.omvang = 'klein';
+    ['niveau', 'scope', 'omvang', 'via'].forEach(function (k) { if (typeof state.zelf[k] !== 'string') state.zelf[k] = ''; });
+    if (state.ingang !== 'zelf') state.zelf.via = '';
+    if (!state.zelf.omvang && state.ingang === 'zelf') state.zelf.omvang = 'klein';
     return state.zelf;
   }
   function optieLijst(items, gekozen) {
@@ -324,9 +406,11 @@
     }).join('');
   }
   function ingangHtml(state) {
-    var z = zelfVan(state), zelf = state.ingang === 'zelf';
+    var z = zelfVan(state), zelf = state.ingang === 'zelf', formule = zelf && z.via === 'formule';
+    var kan = !!(CS.formuleUi && CS.formuleUi.beschikbaar());
     var h = '<fieldset class="keuzegroep"><legend class="keuzegroep__legenda">Hoe wilt u het niveau bepalen?</legend>' +
-      '<label class="vinkje"><input type="radio" name="ingang" data-ingang="zelf"' + (zelf ? ' checked' : '') + '><span>Ik weet het niveau of profiel al</span></label>' +
+      '<label class="vinkje"><input type="radio" name="ingang" data-ingang="zelf"' + (zelf && !formule ? ' checked' : '') + '><span>Ik weet het niveau of profiel al</span></label>' +
+      (kan ? '<label class="vinkje"><input type="radio" name="ingang" data-ingang="formule"' + (formule ? ' checked' : '') + '><span>Ik bepaal het niveau met de SEAL-formule</span></label>' : '') +
       '<label class="vinkje"><input type="radio" name="ingang" data-ingang="gegevens"' + (zelf ? '' : ' checked') + '><span>Ik lever gegevens aan</span></label></fieldset>';
     if (!zelf || !CS.selectie || !CS.selectieregels) return h;
     var niveaus = [0, 1, 2, 3, 4].map(function (n) { return ['seal' + n, 'SEAL-' + n]; })
@@ -334,9 +418,8 @@
     var sc = CS.selectie.scopes(), ok = CS.selectie.omvangKlassen();
     var scopes = Object.keys(sc).map(function (k) { return [k, sc[k].omschrijving]; });
     var klassen = Object.keys(ok).map(function (k) { return [k, ok[k].omschrijving]; });
-    return h +
-      '<div class="veld"><label class="veld__label" for="zelf-niveau">SEAL-niveau of profiel</label>' +
-      '<select class="keuze" id="zelf-niveau">' + optieLijst(niveaus, z.niveau) + '</select></div>' +
+    return h + (formule ? CS.formuleUi.blokHtml(z) : '<div class="veld"><label class="veld__label" for="zelf-niveau">SEAL-niveau of profiel</label>' +
+      '<select class="keuze" id="zelf-niveau">' + optieLijst(niveaus, z.niveau) + '</select></div>') +
       '<div class="veld"><label class="veld__label" for="zelf-scope">Scope</label>' +
       '<select class="keuze" id="zelf-scope">' + optieLijst(scopes, z.scope) + '</select></div>' +
       '<div class="veld"><label class="veld__label" for="zelf-omvang">Omvang</label>' +
@@ -360,13 +443,105 @@
       }).join('');
       html += g ? '<optgroup label="' + esc(g) + '">' + opties + '</optgroup>' : opties;
     });
-    return '<div class="veld"><label class="veld__label" for="aankoop-tender">Waarvoor is de tender?</label>' +
-      '<select class="keuze" id="aankoop-tender">' + html + '</select></div>' +
-      '<div id="aankoop-kenmerken">' + kenmerkenHtml(a) + '</div>' +
+    return richtlijnenHtml(a) +
+      '<div class="veld"><label class="veld__label" for="aankoop-tender">Waarvoor is de tender?</label>' +
+      '<select class="keuze" id="aankoop-tender">' + html + '</select>' +
+      '<div id="aankoop-tender-voorstel" aria-live="polite">' + tenderVoorstelHtml(a) + '</div></div>' +
       '<div class="veld" id="aankoop-anders-veld"' + (a.tender === 'anders' ? '' : ' hidden style="display:none"') + '>' +
       '<label class="veld__label" for="aankoop-anders">Wat is het onderwerp?</label>' +
       '<input class="invoer" type="text" id="aankoop-anders" autocomplete="off" value="' + esc(a.tenderAnders || '') + '">' +
-      '<div id="aankoop-anders-voorstellen" aria-live="polite">' + voorstellenHtml(a.tenderAnders || '') + tenderSpellingHtml(a.tenderAnders || '') + '</div></div>';
+      '<div id="aankoop-anders-voorstellen" aria-live="polite">' + voorstellenHtml(a.tenderAnders || '') + tenderSpellingHtml(a.tenderAnders || '') + '</div></div>' +
+      '<details class="uitklap meer" data-sleutel="meer" id="aankoop-meer"' + (kenmerkenHtml(a) ? '' : ' hidden style="display:none"') + '><summary>Meer</summary><div id="aankoop-kenmerken">' + kenmerkenHtml(a) + '</div></details>';
+  }
+
+  // Het ene invoervak: typen of plakken, of een Word- of PDF-bestand (de tekst komt in hetzelfde vak), met aanbevelingen uit vergelijkbare tenders.
+  function richtlijnenHtml(a) {
+    return '<div class="veld"><label class="veld__label" for="aankoop-richtlijnen">Richtlijnen voor deze tender</label>' +
+      '<textarea class="invoer plak__vak" id="aankoop-richtlijnen" rows="8" maxlength="40000">' + esc(a.richtlijnen || '') + '</textarea></div>' +
+      '<div class="veld"><label class="veld__label" for="aankoop-document">Word- of PDF-bestand</label>' +
+      '<input class="invoer" type="file" id="aankoop-document" accept=".docx,.pdf,.txt">' +
+      '<div id="aankoop-document-status" aria-live="polite"></div>' +
+      '<div class="aanbevelingen" id="aanbevelingen-woorden" aria-live="polite">' + aanbevelingenHtml(a.richtlijnen, a.tender) + '</div></div>';
+  }
+  function aanbevelingenHtml(tekst, tender) {
+    var AB = CS.aanbevelingen;
+    if (!AB || !String(tekst || '').trim()) return '';
+    var r = AB.geef(tekst, { tendersoort: tender });
+    var h = '';
+    if (r.tenders.length) {
+      h += '<h3 class="aanbevelingen__kop">Vergelijkbare tenders</h3><ul class="lijst">' + r.tenders.map(function (t) {
+        return '<li><a href="' + esc(t.url) + '" target="_blank" rel="noopener">' + esc(t.titel) + '</a> (' + esc(t.organisatie) + (t.jaar ? ', ' + t.jaar : '') + ')</li>';
+      }).join('') + '</ul>';
+    }
+    if (r.onderwerpen.length) {
+      h += '<h3 class="aanbevelingen__kop">Vaak genoemd in vergelijkbare tenders</h3><p>' + r.onderwerpen.map(function (o) {
+        return '<button type="button" class="knop knop--secundair knop--klein" data-aanbeveling="' + esc(o.tekst) + '">+ ' + esc(o.tekst) + '</button>';
+      }).join(' ') + '</p>';
+    }
+    return h;
+  }
+
+  // Tendersoort voorstellen uit de tekst: woordovereenkomst met de naam en de gegevens van elke tendersoort, zwaarder voor zeldzame woorden.
+  // Vaste regels, geen taalmodel; de ambtenaar beslist met één klik.
+  var TS_STOP = {};
+  ('voor met bij als dat dit deze die wij zijn wordt worden door ook naar niet aan uit over onder tot dan maar nog meer alle andere kan moet moeten willen heeft hebben ons onze hun haar zich wat wie hoe waar wanneer omdat zodat tussen binnen eventueel inclusief gemeente organisatie diensten dienst nieuwe nieuw gaan graag eisen eis richtlijnen tender').split(' ').forEach(function (w) { TS_STOP[w] = 1; });
+  function tsStam(w) {
+    if (w.length > 6 && /(en|er)$/.test(w)) return w.slice(0, -2);
+    if (w.length > 5 && /(s|e)$/.test(w)) return w.slice(0, -1);
+    return w;
+  }
+  function tsStammen(t) {
+    var uit = [], gezien = {};
+    zonderDiakrieten(t).split(/[^a-z0-9]+/).forEach(function (w) {
+      if (w.length < 4 || TS_STOP[w] || /^\d+$/.test(w)) return;
+      var x = tsStam(w);
+      if (!gezien[x]) { gezien[x] = 1; uit.push(x); }
+    });
+    return uit;
+  }
+  var tsIndex = null;
+  function tsBouw() {
+    var lijst = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
+    if (tsIndex && tsIndex.lijst === lijst) return tsIndex;
+    var df = {}, rijen = lijst.map(function (t) {
+      var naam = tsStammen(t.label || t.naam || ''), geg = tsStammen((t.datasoorten || []).join(' '));
+      var w = {};
+      geg.forEach(function (x) { w[x] = 1; });
+      naam.forEach(function (x) { w[x] = 3; });
+      Object.keys(w).forEach(function (x) { df[x] = (df[x] || 0) + 1; });
+      return { t: t, w: w };
+    });
+    tsIndex = { lijst: lijst, rijen: rijen, df: df, n: lijst.length };
+    return tsIndex;
+  }
+  function tenderVoorstel(tekst) {
+    var q = tsStammen(tekst);
+    if (!q.length) return null;
+    var I = tsBouw(), beste = null, tweede = 0;
+    I.rijen.forEach(function (r, i) {
+      var som = 0;
+      q.forEach(function (x) {
+        var gewicht = r.w[x], sleutel = x;
+        if (!gewicht) {
+          // samenstellingen: "schoonmaakwerk" past bij "schoonmaak"; telt minder dan een gelijk woord
+          Object.keys(r.w).forEach(function (y) {
+            if (y.length >= 5 && x.length >= 5 && (x.indexOf(y) === 0 || y.indexOf(x) === 0) && r.w[y] * 0.75 > gewicht) { gewicht = r.w[y] * 0.75; sleutel = y; }
+          });
+        }
+        if (gewicht) som += gewicht * Math.log(1 + I.n / (I.df[sleutel] || 1));
+      });
+      if (som > 0 && (!beste || som > beste.som)) { if (beste) tweede = beste.som; beste = { t: r.t, som: som, i: i }; }
+      else if (som > tweede) tweede = som;
+    });
+    if (!beste || beste.som < 5 || beste.som - tweede < 1) return null;
+    return beste.t;
+  }
+  CS.tenderVoorstel = tenderVoorstel;
+  function tenderVoorstelHtml(a) {
+    var t = tenderVoorstel(a.richtlijnen || '');
+    if (!t || t.id === a.tender) return '';
+    return '<p class="veld__hulp">Misschien past een van deze soorten:</p><p><strong>' + esc(t.label || t.naam || t.id) + '</strong> ' +
+      '<button type="button" class="knop knop--secundair knop--klein" data-tender-voorstel="' + esc(t.id) + '">Neem over</button></p>';
   }
 
   // Verfijning (V9): kenmerken bij de gekozen tendersoort.
@@ -595,8 +770,32 @@
     koppel: function (el, state, app) {
       var a = aankoopVan(state);
       koppelCombobox(el, state, app);
+      // Voorstel voor de tendersoort en aanbevelingen volgen de tekst (kort na het laatste toetsaanslag).
+      var tekstTimer = null, docStatus = { bezig: false, fout: '', waarschuwingen: [] };
+      function vulDocStatus() {
+        var c = el.querySelector('#aankoop-document-status');
+        if (!c) return;
+        var h = '';
+        if (docStatus.bezig) h += '<p class="toelichting">Bezig met lezen.</p>';
+        if (docStatus.fout) h += '<div class="melding melding--fout" role="alert"><p>' + esc(docStatus.fout) + '</p></div>';
+        if (docStatus.waarschuwingen.length) h += '<div class="melding melding--waarschuwing"><ul class="lijst">' + docStatus.waarschuwingen.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+        c.innerHTML = h;
+      }
+      function volgTekst(direct) {
+        clearTimeout(tekstTimer);
+        function doe() {
+          var v = el.querySelector('#aankoop-tender-voorstel'), ab = el.querySelector('#aanbevelingen-woorden');
+          if (v) v.innerHTML = tenderVoorstelHtml(a);
+          if (ab) ab.innerHTML = aanbevelingenHtml(a.richtlijnen, a.tender);
+          herleid(state);
+        }
+        if (direct) doe(); else tekstTimer = setTimeout(doe, 300);
+      }
+      volgTekst(true);
       el.addEventListener('input', function (e) {
+        if (e.target && e.target.id === 'fq-wm_bron' && state.zelf && state.zelf.via === 'formule' && CS.formuleUi) { CS.formuleUi.verwerk(e, el, state, app); return; }
         if (e.target && e.target.id === 'aankoop-naam') { a.naam = e.target.value; bewaar(app); }
+        if (e.target && e.target.id === 'aankoop-richtlijnen') { a.richtlijnen = e.target.value; bewaar(app); volgTekst(false); }
         if (e.target && e.target.id === 'aankoop-anders') {
           a.tenderAnders = e.target.value; a.naam = e.target.value; bewaar(app);
           var vb = el.querySelector('#aankoop-anders-voorstellen');
@@ -604,6 +803,16 @@
         }
       });
       el.addEventListener('click', function (e) {
+        var ab = e.target && e.target.closest ? e.target.closest('[data-aanbeveling]') : null;
+        if (ab) {
+          var vak = el.querySelector('#aankoop-richtlijnen');
+          if (!vak) return;
+          var cur = vak.value || '';
+          vak.value = (cur && !/[\s]$/.test(cur) ? cur + ', ' : cur) + ab.getAttribute('data-aanbeveling');
+          a.richtlijnen = vak.value; bewaar(app); volgTekst(true);
+          vak.focus();
+          return;
+        }
         var b = e.target && e.target.closest ? e.target.closest('[data-tender-voorstel]') : null;
         var sel = el.querySelector('#aankoop-tender');
         if (!b || !sel) return;
@@ -611,8 +820,33 @@
         sel.dispatchEvent(new Event('change', { bubbles: true }));
       });
       el.addEventListener('change', function (e) {
+        if (e.target && e.target.id === 'aankoop-document') {
+          var file = e.target.files && e.target.files[0], DI = CS.documentinvoer;
+          if (!file) return;
+          docStatus = { bezig: true, fout: '', waarschuwingen: [] }; vulDocStatus();
+          var lees;
+          try { lees = DI ? DI.leesDocument(file) : Promise.reject(new Error('Documenten lezen is nu niet beschikbaar.')); } catch (x) { lees = Promise.reject(x); }
+          Promise.resolve(lees).then(function (doc) {
+            var vak = el.querySelector('#aankoop-richtlijnen'), nu = (vak ? vak.value : a.richtlijnen) || '';
+            var tekst = String(doc.tekst || '');
+            a.richtlijnen = (nu.trim() ? nu.replace(/\s+$/, '') + '\n\n' + tekst : tekst).slice(0, 40000);
+            if (vak) vak.value = a.richtlijnen;
+            docStatus = { bezig: false, fout: '', waarschuwingen: doc.waarschuwingen || [] }; vulDocStatus();
+            bewaar(app); volgTekst(true);
+          }).catch(function (x) {
+            docStatus = { bezig: false, fout: (x && x.message) || 'Dit document kon niet worden gelezen.', waarschuwingen: [] }; vulDocStatus();
+          });
+          try { e.target.value = ''; } catch (x2) { /* ok */ }
+          return;
+        }
         var ing = e.target && e.target.getAttribute ? e.target.getAttribute('data-ingang') : null;
-        if (ing) { state.ingang = ing === 'zelf' ? 'zelf' : 'gegevens'; zelfVan(state); bewaar(app); herteken(app); return; }
+        if (ing) {
+          state.ingang = ing === 'gegevens' ? 'gegevens' : 'zelf'; zelfVan(state);
+          state.zelf.via = ing === 'formule' ? 'formule' : '';
+          if (ing === 'formule') { state.zelf.niveau = ''; }
+          bewaar(app); herteken(app); return;
+        }
+        if (state.ingang === 'zelf' && state.zelf && state.zelf.via === 'formule' && CS.formuleUi && CS.formuleUi.verwerk(e, el, state, app)) return;
         if (e.target && /^zelf-(niveau|scope|omvang)$/.test(e.target.id || '')) { zelfVan(state)[e.target.id.slice(5)] = e.target.value; bewaar(app); return; }
         if (e.target && e.target.id === 'aankoop-tender') {
           a.tender = e.target.value;
@@ -622,8 +856,13 @@
           if (a.tender === 'anders') a.naam = a.tenderAnders || '';
           else a.naam = a.tender && opt ? opt.textContent : '';
           a.kenmerken = [];
+          volgTekst(true);
           var kv = el.querySelector('#aankoop-kenmerken');
-          if (kv) kv.innerHTML = kenmerkenHtml(a);
+          if (kv) {
+            kv.innerHTML = kenmerkenHtml(a);
+            var km = el.querySelector('#aankoop-meer');
+            if (km) { km.hidden = !kv.innerHTML; km.style.display = kv.innerHTML ? '' : 'none'; }
+          }
           bewaar(app);
         }
         if (e.target && e.target.getAttribute && e.target.getAttribute('data-kenmerk')) {
@@ -642,7 +881,8 @@
       if (a.tender === 'anders' && !(a.tenderAnders || '').trim()) f.push({ veldId: 'aankoop-anders', tekst: 'Vul in wat het onderwerp is.' });
       if (state.ingang === 'zelf') {
         var z = zelfVan(state);
-        if (CS.selectie.niveauVan(z.niveau) == null) f.push({ veldId: 'zelf-niveau', tekst: 'Kies het SEAL-niveau of het profiel.' });
+        if (z.via === 'formule' && CS.formuleUi) CS.formuleUi.fouten(state).forEach(function (x) { f.push(x); });
+        else if (CS.selectie.niveauVan(z.niveau) == null) f.push({ veldId: 'zelf-niveau', tekst: 'Kies het SEAL-niveau of het profiel.' });
         if (!z.scope) f.push({ veldId: 'zelf-scope', tekst: 'Kies de scope.' });
       }
       return f;
@@ -949,47 +1189,42 @@
   }
 
   function modusVan(state, bron) {
-    if (ui.modus) return ui.modus;
-    return bron.id === 'zelf' ? 'catalogus' : bron.id === 'computer' ? 'bestand' : 'plak';
+    if (ui.modus === 'catalogus' || bron.id === 'zelf') return 'catalogus';
+    return 'bestand';   // plakken staat bij "Beschrijven, plakken of Word/PDF uploaden"
+
   }
 
   function bronPaneelHtml(state, bron) {
     var modus = modusVan(state, bron);
     var h = '';
     if (modus === 'catalogus') {
-      return (bron.id !== 'zelf' ? '<p><button type="button" class="knop knop--link knop--klein" data-actie="catalogus-dicht">Terug naar \u201c' + esc(bron.titel) + '\u201d</button></p>' : '') + '<div class="catalogus">' +
+      return { open: (bron.id !== 'zelf' ? '<p><button type="button" class="knop knop--link knop--klein" data-actie="catalogus-dicht">Terug naar \u201c' + esc(bron.titel) + '\u201d</button></p>' : '') + '<div class="catalogus">' +
         '<div class="veld catalogus__zoek"><label class="veld__label" for="catalogus-zoek">Zoek een gegeven</label>' +
         '<input class="invoer" type="text" id="catalogus-zoek" autocomplete="off" value="' + esc(ui.zoek) + '"></div>' +
         '<p class="catalogus__teller" id="catalogus-teller" aria-live="polite">' + keuzeLijst(state).length + ' gekozen</p>' +
         '<div id="catalogus-gekozen">' + chipsHtml(state) + '</div>' +
-        '<div id="catalogus-resultaat">' + resultaatHtml(state) + '</div></div>';
+        '<div id="catalogus-resultaat">' + resultaatHtml(state) + '</div></div>', meer: '' };
     }
+    var meer = '';
     if (bron.stappen.length) {
-      h += '<ol class="lijst bron__stappen">' + bron.stappen.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>';
+      meer += '<ol class="lijst bron__stappen">' + bron.stappen.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>';
     }
     if (bron.link) {
-      h += '<p><a href="' + esc(bron.link.url) + '" target="_blank" rel="noopener">Open ' + esc(bron.link.tekst) + '<span class="verborgen"> (opent in een nieuw tabblad)</span></a></p>';
+      meer += '<p><a href="' + esc(bron.link.url) + '" target="_blank" rel="noopener">Open ' + esc(bron.link.tekst) + '<span class="verborgen"> (opent in een nieuw tabblad)</span></a></p>';
     }
     (bron.queries || []).forEach(function (q, i) {
-      h += '<div class="bron__query"><p class="bron__querykop">' + esc(q.label) + '</p>' +
+      meer += '<div class="bron__query"><p class="bron__querykop">' + esc(q.label) + '</p>' +
         '<pre class="bron__code" tabindex="0"><code>' + esc(q.tekst) + '</code></pre>' +
         '<button type="button" class="knop knop--secundair knop--klein" data-kopieer="' + i + '">Kopieer</button></div>';
     });
-    if ((bron.queries || []).length) h += '<p class="toelichting" id="bron-kopieer-status" role="status"></p>';
-    h += programmaHtml(bron);
-    if (modus === 'bestand') {
-      h += '<input type="file" id="aanleveren-bestand" class="verborgen" accept=".xlsx,.csv" tabindex="-1">' +
-        '<div id="aanleveren-bestandsstatus" aria-live="polite">' + bestandHtml(state) + '</div>';
-    } else {
-      h += '<div class="plak"><div class="veld"><label class="veld__label" for="aanleveren-plak">Plak hier uw kolomnamen</label>' +
-        '<textarea class="invoer plak__vak" id="aanleveren-plak" rows="5" spellcheck="false">' + esc(state.plakTekst || '') + '</textarea></div>' +
-        '<div id="plak-voorbeeld" aria-live="polite">' + plakVoorbeeldHtml(state) + '</div></div>';
-    }
-    return h + '<p><button type="button" class="knop knop--link knop--klein" data-actie="wissel">' +
-      (modus === 'bestand' ? 'Liever plakken?' : 'Liever een bestand?') + '</button></p>';
+    if ((bron.queries || []).length) meer += '<p class="toelichting" id="bron-kopieer-status" role="status"></p>';
+    meer += programmaHtml(bron);
+    h += '<input type="file" id="aanleveren-bestand" class="verborgen" accept=".xlsx,.csv" tabindex="-1">' +
+      '<div id="aanleveren-bestandsstatus" aria-live="polite">' + bestandHtml(state) + '</div>';
+    return { open: h, meer: meer };
   }
 
-  var WIJZEN = [['vragen', 'Vragen beantwoorden'], ['woorden', 'In eigen woorden beschrijven'], ['document', 'Word, PDF of plakken'], ['bestand', 'Bestand of database']];
+  var WIJZEN = [['beschrijven', 'Beschrijven, plakken of Word/PDF uploaden'], ['vragen', 'Vragen beantwoorden'], ['bestand', 'Bestand of database']];
 
   function wijzeHtml(w) {
     return '<fieldset class="keuzegroep"><legend class="keuzegroep__legenda">Hoe wilt u het aanleveren?</legend>' +
@@ -1041,31 +1276,21 @@
 
   function invoerHtml(state, w) {
     var inv = invoerVan(state), h = '';
-    if (w === 'woorden') {
+    if (w === 'beschrijven') {
       h += '<div class="veld"><label class="veld__label" for="invoer-tekst">In eigen woorden beschrijven</label>' +
-        '<textarea class="invoer plak__vak" id="invoer-tekst" rows="5" maxlength="4000"></textarea>' +
-        '<div class="aanbevelingen" id="aanbevelingen-woorden" aria-live="polite"></div></div>' +
-        '<p><button type="button" class="knop knop--secundair" id="invoer-zet-om" data-actie="zet-om">Zet om</button></p>';
-    }
-    if (w === 'document') {
-      h += '<div class="veld"><label class="veld__label" for="invoer-document">Word- of PDF-bestand</label>' +
+        '<textarea class="invoer plak__vak" id="invoer-tekst" rows="5" maxlength="40000">' + esc(inv.tekst) + '</textarea></div>' +
+        '<div class="veld"><label class="veld__label" for="invoer-document">Word- of PDF-bestand</label>' +
         '<input class="invoer" type="file" id="invoer-document" accept=".docx,.pdf,.txt"></div>' +
-        '<div class="veld"><label class="veld__label" for="invoer-document-tekst">Of plak hier de tekst</label>' +
-        '<textarea class="invoer plak__vak" id="invoer-document-tekst" rows="5" maxlength="40000"></textarea>' +
-        '<div class="aanbevelingen" id="aanbevelingen-document" aria-live="polite"></div></div>' +
-        '<p><button type="button" class="knop knop--secundair" id="invoer-lees-document" data-actie="lees-document">Lees in</button></p>' +
+        '<p><button type="button" class="knop knop--secundair" id="invoer-zet-om" data-actie="zet-om">Zet om</button></p>' +
         '<div id="invoer-document-status" aria-live="polite">' + documentStatusHtml() + '</div>';
     }
     if (w === 'vragen' || inv.omgezet) {
-      if (w === 'document') {
-        h += '<p class="toelichting" id="invoer-uitleg">Uw document is in uw browser gelezen en omgezet naar deze antwoorden. Het bestand is niet bewaard.' +
+      var uitleg = '';
+      if (w === 'beschrijven') {
+        uitleg = '<p class="toelichting" id="invoer-uitleg">' + (inv.bron === 'taalmodel' ? 'Een taalmodel heeft uw tekst omgezet naar deze antwoorden.' : 'Uw tekst is omgezet naar deze antwoorden.') +
           ' Controleer ze. De vaste regels bepalen daarna het niveau.</p>';
       }
-      if (w === 'woorden') {
-        h += '<p class="toelichting" id="invoer-uitleg">' + (inv.bron === 'taalmodel' ? 'Een taalmodel heeft uw tekst omgezet naar deze antwoorden.' : 'Uw tekst is omgezet naar deze antwoorden.') +
-          ' Controleer ze. De vaste regels bepalen daarna het niveau.</p>';
-      }
-      h += '<div id="invoer-formulier">' + formulierHtml(state) + '</div>';
+      h += '<div id="invoer-formulier">' + formulierHtml(state) + '</div>' + meerHtml(uitleg);
     }
     return h;
   }
@@ -1076,8 +1301,13 @@
     if (lr.licht) {
       return '<div class="melding melding--info" id="lichte-route"><p>' + esc(lr.reden) + '</p></div>' + invoerHtml(state, 'vragen');
     }
-    if (w === 'bestand') return wijzeHtml(w) + aanleverenBestandRender(state);
-    return wijzeHtml(w) + invoerHtml(state, w);
+    // Standaard: de soorten gegevens die bij de tender horen, met vinkjes. Al het andere staat in "Meer".
+    var andere = !afgeleidActief(state), lijst = andere ? [] : afgeleideGegevens(state), uit = gegevensUitLijst(state);
+    var h = lijst.length ? '<ul class="lijst lijst--vinkjes" id="gegevens-afgeleid">' + lijst.map(function (g) {
+      return '<li><label class="vinkje"><input type="checkbox" data-gegeven="' + esc(g.sleutel) + '"' + (uit.indexOf(g.sleutel) < 0 ? ' checked' : '') + '><span>' + esc(g.naam) + '</span></label></li>';
+    }).join('') + '</ul>' : '';
+    var meer = w === 'bestand' ? wijzeHtml(w) + aanleverenBestandRender(state) : wijzeHtml(w) + invoerHtml(state, w);
+    return h + meerHtml(meer, 'meer', andere || !lijst.length || !!w, 'gegevens-meer');
   }
 
   function aanleverenBestandRender(state) {
@@ -1095,8 +1325,9 @@
     if (!bron || (bron.id !== 'zelf' && modusVan(state, bron) !== 'catalogus')) {
       zelfLink = '<p class="aanleveren__zelf"><button type="button" class="knop knop--link" data-actie="catalogus-open" id="aanleveren-catalogus-link">Kies zelf uit een lijst van gegevenssoorten</button></p>';
     }
-    if (!bron) return select + zelfLink;
-    return select + zelfLink + geheugenHtml(state) + bronPaneelHtml(state, bron);
+    if (!bron) return select + meerHtml(zelfLink);
+    var paneel = bronPaneelHtml(state, bron);
+    return select + paneel.open + meerHtml(zelfLink + geheugenHtml(state) + paneel.meer);
   }
 
   function kopieer(tekst, klaar) {
@@ -1125,54 +1356,6 @@
     if (tekstVak) tekstVak.value = inv.tekst;
     vulFormulier(el, state);
 
-    // Vergelijkbare tenders onder het invoervak: meebewegend tijdens het typen.
-    var aanbTimer = null;
-    function aanbHtml(tekst) {
-      var AB = CS.aanbevelingen;
-      if (!AB || !String(tekst || '').trim()) return '';
-      var r = AB.geef(tekst, { tendersoort: aankoopVan(state).tender });
-      var h = '';
-      if (r.tenders.length) {
-        h += '<h3 class="aanbevelingen__kop">Vergelijkbare tenders</h3><ul class="lijst">' + r.tenders.map(function (t) {
-          return '<li><a href="' + esc(t.url) + '" target="_blank" rel="noopener">' + esc(t.titel) + '</a> (' + esc(t.organisatie) + (t.jaar ? ', ' + t.jaar : '') + ')</li>';
-        }).join('') + '</ul>';
-      }
-      if (r.onderwerpen.length) {
-        h += '<h3 class="aanbevelingen__kop">Vaak genoemd in vergelijkbare tenders</h3><p>' + r.onderwerpen.map(function (o) {
-          return '<button type="button" class="knop knop--secundair knop--klein" data-aanbeveling="' + esc(o.tekst) + '">+ ' + esc(o.tekst) + '</button>';
-        }).join(' ') + '</p>';
-      }
-      return h;
-    }
-    function aanbVul(vakId, uitId, tekst, direct) {
-      var c = q(uitId);
-      if (!c) return;
-      clearTimeout(aanbTimer);
-      function doe() { var c2 = q(uitId); if (c2) c2.innerHTML = aanbHtml(tekst !== undefined ? tekst : (q(vakId) || {}).value); }
-      if (direct) doe(); else aanbTimer = setTimeout(doe, 250);
-    }
-    ui.aanbDoc = ui.aanbDoc || '';
-    if (q('#aanbevelingen-woorden')) aanbVul('#invoer-tekst', '#aanbevelingen-woorden', inv.tekst, true);
-    if (q('#aanbevelingen-document')) aanbVul('#invoer-document-tekst', '#aanbevelingen-document', ui.aanbDoc, true);
-    el.addEventListener('input', function (e) {
-      var t = e.target;
-      if (t && t.id === 'invoer-tekst') aanbVul('#invoer-tekst', '#aanbevelingen-woorden');
-      else if (t && t.id === 'invoer-document-tekst') { ui.aanbDoc = t.value; aanbVul('#invoer-document-tekst', '#aanbevelingen-document'); }
-    });
-    el.addEventListener('click', function (e) {
-      var b = e.target && e.target.closest && e.target.closest('[data-aanbeveling]');
-      if (!b) return;
-      var w = b.closest('#aanbevelingen-woorden') ? '#invoer-tekst' : '#invoer-document-tekst';
-      var uit = w === '#invoer-tekst' ? '#aanbevelingen-woorden' : '#aanbevelingen-document';
-      var vak = q(w);
-      if (!vak) return;
-      var cur = vak.value || (w === '#invoer-document-tekst' ? ui.aanbDoc : '') || '';
-      vak.value = (cur && !/[\s]$/.test(cur) ? cur + ', ' : cur) + b.getAttribute('data-aanbeveling');
-      if (w === '#invoer-tekst') { inv.tekst = vak.value; bewaar(app); } else ui.aanbDoc = vak.value;
-      aanbVul(w, uit, vak.value, true);
-      vak.focus();
-    });
-
     function veldWijzig(t) {
       var id = t.getAttribute('data-veld'), ti = CS.tenderinvoer, v = null;
       ti.velden(aankoopVan(state).tender).forEach(function (x) { if (x.id === id) v = x; });
@@ -1183,47 +1366,49 @@
       else delete inv.waarden[id];
       bouwKolommen(state); bewaar(app);
     }
+    function docStatus() { var c = q('#invoer-document-status'); if (c) c.innerHTML = documentStatusHtml(); }
+    // Eén knop: een gekozen Word- of PDF-bestand wordt gelezen en de tekst komt in het vak; getypte of geplakte tekst wordt direct omgezet.
     function zetOm() {
       var knop = q('#invoer-zet-om');
-      if (!CS.vertaler || (knop && knop.disabled)) return;
-      var tekst = (q('#invoer-tekst') || {}).value || inv.tekst;
-      if (!String(tekst).trim()) return;
-      if (knop) knop.disabled = true;
-      var velden = CS.tenderinvoer.velden(aankoopVan(state).tender);
-      CS.vertaler.vertaal(tekst, velden).then(function (r) {
-        inv.waarden = r.waarden || {}; inv.omgezet = true; inv.bron = r.bron || '';
-        bouwKolommen(state); bewaar(app); herteken(app);
-      }, function () { if (knop) knop.disabled = false; });
-    }
-
-    function leesDocument() {
+      if (knop && knop.disabled) return;
+      inv.wijze = 'beschrijven';
       var DI = CS.documentinvoer;
-      var knop = q('#invoer-lees-document');
-      function status() { var c = q('#invoer-document-status'); if (c) c.innerHTML = documentStatusHtml(); }
-      if (!DI || !CS.vertaler || ui.docBezig) { if (!DI) { ui.docFout = 'Documenten lezen is nu niet beschikbaar.'; status(); } return; }
       var fi = q('#invoer-document'), file = fi && fi.files && fi.files[0];
-      var plak = ((q('#invoer-document-tekst') || {}).value || '');
-      if (!file && !plak.trim()) { ui.docFout = 'Kies een bestand of plak tekst.'; ui.docWaarschuwingen = []; status(); return; }
-      ui.docBezig = true; ui.docFout = ''; ui.docWaarschuwingen = []; status();
-      if (knop) knop.disabled = true;
+      var tekst = (q('#invoer-tekst') || {}).value || inv.tekst || '';
+      var lang = String(tekst).length > 4000;
+      if (!file && !String(tekst).trim()) { ui.docFout = 'Kies een bestand of plak tekst.'; ui.docWaarschuwingen = []; docStatus(); return; }
+      var velden = CS.tenderinvoer.velden(aankoopVan(state).tender);
       var tender = aankoopVan(state).tender;
+      if (knop) knop.disabled = true;
+      ui.docBezig = true; ui.docFout = ''; ui.docWaarschuwingen = []; docStatus();
+      function klaar() { ui.docBezig = false; bouwKolommen(state); bewaar(app); herteken(app); }
+      function fout(e) {
+        ui.docBezig = false;
+        ui.docFout = (e && e.message) || 'Dit document kon niet worden gelezen.';
+        if (knop) knop.disabled = false;
+        docStatus();
+      }
+      if (!file && !lang) {
+        if (!CS.vertaler) { ui.docBezig = false; if (knop) knop.disabled = false; return; }
+        inv.tekst = tekst;
+        CS.vertaler.vertaal(tekst, velden).then(function (r) {
+          inv.waarden = r.waarden || {}; inv.omgezet = true; inv.bron = r.bron || '';
+          klaar();
+        }, function () { ui.docBezig = false; if (knop) knop.disabled = false; docStatus(); });
+        return;
+      }
+      if (!DI || !CS.vertaler) { fout(new Error('Documenten lezen is nu niet beschikbaar.')); return; }
       var lees;
-      try { lees = file ? DI.leesDocument(file) : Promise.resolve(DI.leesTekst(plak)); } catch (e) { lees = Promise.reject(e); }
+      try { lees = file ? DI.leesDocument(file) : Promise.resolve(DI.leesTekst(tekst)); } catch (e) { lees = Promise.reject(e); }
       Promise.resolve(lees).then(function (doc) {
         ui.docWaarschuwingen = doc.waarschuwingen || [];
-        ui.aanbDoc = doc.tekst || '';
+        inv.tekst = String(doc.tekst || '').slice(0, 40000);
         return DI.naarVoorstel(doc.tekst, tender, {});
       }).then(function (voorstel) {
         var b = DI.bevestig(voorstel);
         inv.waarden = b.waarden || {}; inv.omgezet = true; inv.bron = voorstel.bron || '';
-        ui.docBezig = false;
-        bouwKolommen(state); bewaar(app); herteken(app);
-      }).catch(function (e) {
-        ui.docBezig = false;
-        ui.docFout = (e && e.message) || 'Dit document kon niet worden gelezen.';
-        if (knop) knop.disabled = false;
-        status();
-      });
+        klaar();
+      }).catch(fout);
     }
 
     function vulStatus() {
@@ -1306,7 +1491,12 @@
     el.addEventListener('change', function (e) {
       var t = e.target;
       if (!t) return;
-      if (t.name === 'invoer-wijze') {
+      if (t.getAttribute && t.getAttribute('data-gegeven')) {
+        var sl = t.getAttribute('data-gegeven'), uitL = gegevensUitLijst(state).filter(function (x) { return x !== sl; });
+        if (!t.checked) uitL.push(sl);
+        state.gegevensUit = uitL;
+        bouwKolommen(state); bewaar(app);
+      } else if (t.name === 'invoer-wijze') {
         inv.wijze = t.value; ui.modus = '';
         bouwKolommen(state); bewaar(app); herteken(app);
       } else if (t.getAttribute && t.getAttribute('data-veld') && el.querySelector('#invoer-formulier')) {
@@ -1364,8 +1554,6 @@
       var actie = b.getAttribute('data-actie');
       if (actie === 'zet-om') {
         zetOm();
-      } else if (actie === 'lees-document') {
-        leesDocument();
       } else if (actie === 'catalogus-open') {
         if (!bronVan(state)) { state.bron = 'zelf'; state.aanlevering = 'kiezen'; ui.modus = ''; } else { ui.modus = 'catalogus'; }
         bewaar(app); herteken(app);
@@ -1458,11 +1646,17 @@
   }
 
   CS.schermen.push({
-    id: 'aanleveren', volgorde: 2, titel: 'Waar staan uw gegevens?', kort: 'Gegevens',
+    id: 'aanleveren', volgorde: 2, titel: 'Deze gegevens horen bij uw tender', kort: 'Gegevens',
     render: aanleverenRender,
     koppel: aanleverenKoppel,
     valideer: function (state) {
+      if (afgeleidActief(state) && !lichteRouteVan(state).licht) bouwKolommen(state);   // de lijst volgt de actuele tender en richtlijnen
       if ((state.kolommen || []).length > 0) {
+        if (!lichteRouteVan(state).licht && !state.kolommen.some(function (k) { return k.soort === 'onbekend'; })) {
+          // Niets onbekends: de stap Controle valt weg.
+          state.gegevensBevestigd = true;
+          if (CS.geheugen) CS.geheugen.bewaar(state);
+        }
         if (lichteRouteVan(state).licht) {
           // Lichte route: de controle- en indelingsstap vervallen, de vaste regels rekenen direct met de antwoorden.
           state.gegevensBevestigd = true;
@@ -1471,16 +1665,13 @@
         return [];
       }
       var w = wijzeVan(state);
+      if (w === '') return [{ veldId: 'gegevens-meer', tekst: 'Kies minstens één gegeven.' }];
       if (w === 'vragen') return [{ veldId: 'invoer-omschrijving', tekst: 'Kies minstens één gegeven.' }];
-      if (w === 'woorden') return [{ veldId: 'invoer-tekst', tekst: 'Kies minstens één gegeven.' }];
-      if (w === 'document') return [{ veldId: 'invoer-document-tekst', tekst: 'Lees een document in of plak tekst.' }];
-      if (!w) return [{ veldId: 'invoer-wijze-vragen', tekst: 'Kies waar uw gegevens staan.' }];
+      if (w === 'beschrijven') return [{ veldId: 'invoer-tekst', tekst: 'Kies een bestand of plak tekst.' }];
       var b = bronVan(state);
       if (!b) return [{ veldId: 'aanleveren-bron-keuze', tekst: 'Kies waar uw gegevens staan.' }];
       if (ui.modus === 'catalogus') return [{ veldId: 'catalogus-zoek', tekst: 'Kies minstens één gegeven.' }];
-      var plakken = b.id !== 'zelf' && !(ui.modus === 'bestand' || (!ui.modus && b.id === 'computer'));
-      if (plakken) return [{ veldId: 'aanleveren-plak', tekst: 'Plak minstens één kolomnaam.' }];
-      var veld = !b ? 'aanleveren-bron-keuze' : (b.id === 'zelf' ? 'catalogus-zoek' : (ui.modus === 'bestand' || (!ui.modus && b.id === 'computer') ? 'aanleveren-bestand-knop' : 'aanleveren-plak'));
+      var veld = b.id === 'zelf' ? 'catalogus-zoek' : 'aanleveren-bestand-knop';
       return [{ veldId: veld, tekst: 'Kies minstens één gegeven.' }];
     }
   });
@@ -1708,7 +1899,7 @@
     var boven;
     if (onb.length) {
       boven = '<h2 class="tussenkop">Nog onbekend (' + onb.length + ')</h2>' +
-        '<div id="gegevens-waarschuwing" aria-live="polite">' + waarschuwingHtml(onb.length) + '</div>' + soortenHulpHtml() +
+        '<div id="gegevens-waarschuwing" aria-live="polite">' + waarschuwingHtml(onb.length) + '</div>' +
         '<div class="rij" id="gegevens-bulk">' +
         '<label for="gegevens-bulk-soort">Zet alle onbekende op</label>' +
         '<select class="keuze" id="gegevens-bulk-soort">' + bulkOpties + '</select>' +
@@ -1720,15 +1911,13 @@
     var herkend = her.length ? '<details class="uitklap" id="gegevens-herkend"' + (ui.herkendOpen ? ' open' : '') + '><summary>Automatisch herkend (' + her.length + ')</summary>' +
       tabelHtml(her, toonBlad) + '</details>' : '';
 
-    var uitleg = soorten().map(function (s) {
-      return '<li><strong>' + esc(s.label) + '.</strong> ' + esc(s.uitleg || '') + (s.voorbeelden ? ' Bijvoorbeeld: ' + esc(s.voorbeelden) + '.' : '') + '</li>';
-    }).join('');
-
-    return profielHtml(state) + '<dl class="overzicht">' +
+    var cijfers = '<dl class="overzicht">' +
       '<div class="overzicht__rij"><dt>Gegevens</dt><dd id="cijfer-totaal">' + t.totaal + '</dd></div>' +
       '<div class="overzicht__rij"><dt>Onbekend</dt><dd id="cijfer-onbekend">' + t.onbekend + '</dd></div></dl>' +
-      '<span id="cijfer-herkend" hidden>' + t.herkend + '</span>' +
-      boven + herkend;
+      '<span id="cijfer-herkend" hidden>' + t.herkend + '</span>';
+    // Open staat alleen wat de gebruiker nog moet kiezen; profiel, cijfers, hulp en de herkende gegevens staan onder Meer.
+    var hulp = onb.length ? soortenHulpHtml() : '';
+    return boven + meerHtml(profielHtml(state) + cijfers + hulp + herkend);
   }
 
   function gegevensKoppel(el, state, app) {
@@ -1810,6 +1999,11 @@
   CS.schermen.push({
     id: 'gegevens', volgorde: 3, titel: 'Klopt het soort gegevens?', kort: 'Controle',
     inhoudBreed: true,
+    // Staat er niets onbekends in de gegevens, dan valt deze stap vanzelf weg (de stappenbalk houdt vijf stappen).
+    vanzelfOverslaan: function (state) {
+      var k = (state && state.kolommen) || [];
+      return k.length > 0 && !k.some(function (x) { return x.soort === 'onbekend'; });
+    },
     render: gegevensRender,
     koppel: gegevensKoppel,
     valideer: function (state) {

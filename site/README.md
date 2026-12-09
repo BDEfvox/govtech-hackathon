@@ -39,3 +39,10 @@ CS.documentinvoer.bevestig(voorstel, ids?, tenderId?) // alleen de door de gebru
 - Het taalmodel (via `vertaler.js`) mag alleen bekende velden voorstellen; antwoorden worden gevalideerd. Zonder taalmodel of met `{ taalmodel: false }` gelden trefwoorden. Niveau, classificatie en selectie blijven bij de vaste regels, nadat de gebruiker het voorstel heeft bevestigd.
 - Grenzen: PDF alleen met tekstlaag (geen OCR, geen versleuteling, geen LZW); `.doc` wordt niet gelezen; tabellen komen als tekst, zonder opmaak. Lange tekst wordt in stukken van 3800 tekens verwerkt (max. 40.000 tekens).
 - Testen: `python3 tests/documentinvoer/maak_fixtures.py && node tests/test_documentinvoer.js`
+
+## Koppeling met de K x D-matrix
+- `js/niveau.js` is de enige plek waar het SEAL-voorstel ontstaat (`voorstel(state)`, via `CS.niveau.selecteer`).
+- Andere bestanden (schermen, export, Kantoor) lezen dat voorstel alleen; ze berekenen zelf geen niveau.
+- Als de K x D-matrix klaar is, vervang dan alleen `voorstel(state)` in `js/niveau.js`. Nu rekent die met `kalibratieInvoer` en `CS.sealformule.bereken`.
+- Houd de uitvoer gelijk: `{ niveau, bron, redenen, ... }`; `gegevensHoogste` blijft de gegevensklasse leveren.
+- De rest van de site hoeft dan niet te veranderen.

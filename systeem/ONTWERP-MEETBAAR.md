@@ -2,7 +2,7 @@
 
 Stand: 9 dec 2026, avond. Vervangt de eerdere aanname dat de inkoper één SEAL-niveau invoert.
 
-**Spanning, eerlijk benoemd.** Octavians selectie kiest met vaste regels uit een vaste bibliotheek van 119 clausules. Dat is catalogus-eerst: precies wat het team voor ons eigen deel had afgewezen. Wat wij bouwen, gaat bronnen-eerst *per waarde*: elke ingevulde waarde komt uit een letterlijk citaat. Een clausule kiezen is dus Octavians regel; wat erin staat, moet uit de bron komen.
+**Spanning, eerlijk benoemd.** Octavians selectie kiest met vaste regels uit een vaste bibliotheek van 141 clausules. Dat is catalogus-eerst: precies wat het team voor ons eigen deel had afgewezen. Wat wij bouwen, gaat bronnen-eerst *per waarde*: elke ingevulde waarde komt uit een letterlijk citaat. Een clausule kiezen is dus Octavians regel; wat erin staat, moet uit de bron komen.
 
 ## 1. De echte challenge
 
@@ -17,13 +17,13 @@ Bronnen: `WERKSTAND.md` en `seal-formule/` (PR 16), `pitch/PITCHTEKST.md` (PR 15
 | Onderdeel | Wie | Waar | Stand op main |
 |---|---|---|---|
 | Niveau bepalen: profiel per soevereiniteitsdoel SOV-1..8, met per doel de vorm (minimumeis of gunningscriterium) | Octavian | `seal-formule/` (PR 16) | Niet op main. Op main is het niveau een **aanname per casus** (`contracten/regels/casussen.yaml`). |
-| Clausulebibliotheek: 119 artikelen en bijlagen, met bron en motivering | Octavian | `contracten/generator/` → `contracten/regels/eisen.yaml` | Op main, wordt "zonder mazen" herschreven in PR 16 |
+| Clausulebibliotheek: 141 artikelen en bijlagen, met bron en motivering | Octavian | `contracten/generator/` → `contracten/regels/eisen.yaml` | Op main, wordt "zonder mazen" herschreven in PR 16 |
 | Selectie met vaste regels: R-NIVEAU, R-TENDER, R-SCOPE, R-OMVANG, R-DATASOORT, R-VOORWAARDE (+ R-KERN in PR 16) | Octavian | `contracten/regels/selecteer.py` | Op main |
 | Wet- en rechtspraakwacht | Octavian | `wetwacht/` (PR 14) | Niet op main |
 | **Elke gekozen clausule meetbaar maken voor déze aanbesteding** | **wij** | `systeem/` | Nieuw (dit ontwerp) |
 
 Waarom dit het gat is:
-- 42 van de 119 clausules bevatten open plekken als `[INVULLEN: termijn]`, `[INVULLEN: percentage]` of `[INVULLEN: uren]`. In PR 16 zijn dat er al 63.
+- 66 van de 141 clausules bevatten open plekken als `[INVULLEN: termijn]`, `[INVULLEN: percentage]` of `[INVULLEN: uren]` (in de eerdere bibliotheek van 119 waren dat er 42).
 - Een paar teksten gebruiken vage termen ("stand van de techniek", "passend", "gangbaar").
 - Bijna geen clausule zegt hoe en wanneer de inkoper controleert (bewijs en bewijsmoment).
 
@@ -164,7 +164,7 @@ inschrijvers.
 
 #### Tweede ronde: per gekozen clausule
 
-Los van de ronde per waarde krijgt elke gekozen clausule (46 in de demo) één Metis-aanroep met vier ja/nee-vragen.
+Los van de ronde per waarde krijgt elke gekozen clausule (72 in de demo) één Metis-aanroep met vier ja/nee-vragen.
 De letterlijke vragen en criteria staan in `CLAUSULE_VRAGEN` (`src/meetbaar-metis.js`); ze zijn zo op 9 dec 2026 live
 beproefd.
 
@@ -276,9 +276,9 @@ passen bij de open plek afzonderlijk worden getoond.
 - **Hoofdcasus: zaaksysteem als SaaS.**
   - Dit is de persona van de challenge. De waarden zijn zelf gekozen en zo gelabeld.
   - Aanname SEAL-3, tendersoort `ict-zaak`.
-  - Octavians selectie geeft 46 clausules (`data/selectie-zaaksysteem-saas.json`, gemaakt met `scripts/bouw_selectie.py`). 22 daarvan hebben samen 36 open plekken, en 13 verwijzen naar een SOV-doel.
+  - Octavians selectie geeft 72 clausules (`data/selectie-zaaksysteem-saas.json`, gemaakt met `scripts/bouw_selectie.py`). 43 daarvan hebben samen 87 open plekken, en 15 verwijzen naar een SOV-doel.
 - **Contrast: BAG Purmerend, SEAL-2** (`casussen/bag-purmerend.json`, `data/selectie-bag-purmerend.json`). Dit is Octavians casus, een echte TenderNed-aanbesteding (TN-569372).
-  - 46 clausules en 73 afvallers, gelijk aan `contracten/casussen/bag-purmerend.md`. Evenveel als bij het zaaksysteem, maar 8 clausules zitten alleen in de ene en 8 alleen in de andere.
+  - 66 clausules en 75 afvallers, gelijk aan `contracten/casussen/bag-purmerend.md` (bibliotheek van 141 eisen). De opname hieronder is nog van de vorige bibliotheek van 119 eisen (46 clausules en 73 afvallers, vastgezet in `casussen/bag-purmerend-119-eisen.md`): daarin zaten 8 clausules alleen in de ene casus en 8 alleen in de andere.
   - De toetsantwoorden B3 en B7 zijn voorbeeldantwoorden van het team, niet van de gemeente.
   - **Opname 4** (`ui/proef/meetbaar-bag-purmerend.json`, live op 9 dec, deepseek-v4.1-flash-1017):
     - 37 open plekken en 13 grootheden. 10 krijgen een voorstel, 3 geen waarde. 13 chataanroepen, 0,77 Wh.

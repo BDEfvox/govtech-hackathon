@@ -13,7 +13,7 @@ function casus(id) {
   var app = s.applicaties, r = S.selecteer({ niveau: s.niveau, tender: s.tender, scope: s.scope, veldgroepen: s.veldgroepen, datasoorten: s.datasoorten, omvang: !app ? '' : (app >= 20 ? 'groot' : (app >= 2 ? 'middel' : 'klein')) });
   r.niveau = s.niveau; return r;
 }
-var CASUSSEN = { bag: [casus('bag'), 46], ggd: [casus('standaardsoftware'), 21], ams: [casus('hosting-amsterdam'), 50] };
+var CASUSSEN = { bag: [casus('bag'), 66], ggd: [casus('standaardsoftware'), 62], ams: [casus('hosting-amsterdam'), 73] };
 var r = CASUSSEN.bag[0];
 
 // CSV eenvoudig parsen (RFC 4180, aanhalingstekens, komma's en regeleinden in velden).
@@ -31,10 +31,10 @@ function parseCsv(t) {
   return rijen;
 }
 
-test('kolommen: id, eis, bron, regel, reden, vorm, letop', function () {
+test('kolommen: id, eis, bron, regel, reden, vorm, letop, kern, opmerking', function () {
   var rijen = parseCsv(S.exportCsv(r));
-  assert.deepStrictEqual(rijen[0], ['id', 'eis', 'bron', 'regel', 'reden', 'vorm', 'letop']);
-  rijen.forEach(function (x) { assert.strictEqual(x.length, 7); });
+  assert.deepStrictEqual(rijen[0], ['id', 'eis', 'bron', 'regel', 'reden', 'vorm', 'letop', 'kern', 'opmerking']);
+  rijen.forEach(function (x) { assert.strictEqual(x.length, 9); });
   assert.ok(rijen.slice(1).some(function (x) { return x[5]; }), 'vorm gevuld');
   assert.strictEqual(rijen.length, 1 + r.gekozen.length + r.afvallers.length);
 });
@@ -50,12 +50,12 @@ test('CSV-escaping: komma, aanhalingsteken en regeleinde', function () {
   var t = S.exportCsv(nep);
   assert.ok(t.indexOf('"Eis, met ""komma"""') > 0);
   var rijen = parseCsv(t);
-  assert.deepStrictEqual(rijen[1], ['a', 'Eis, met "komma"', 'B', 'gekozen', 'regel1\nregel2', '', '']);
+  assert.deepStrictEqual(rijen[1], ['a', 'Eis, met "komma"', 'B', 'gekozen', 'regel1\nregel2', '', '', 'false', '']);
 });
 test('JSON is parsebaar en bevat gekozen en afvallers', function () {
   var j = JSON.parse(S.exportJson(r, { voorstel: 'seal3' }));
   assert.strictEqual(j.eisen.length, r.gekozen.length + r.afvallers.length);
-  assert.deepStrictEqual(Object.keys(j.eisen[0]), ['id', 'eis', 'bron', 'regel', 'reden', 'vorm', 'letop']);
+  assert.deepStrictEqual(Object.keys(j.eisen[0]), ['id', 'eis', 'bron', 'regel', 'reden', 'vorm', 'letop', 'kern', 'opmerking']);
   assert.strictEqual(j.niveau, 2); assert.strictEqual(j.voorstel, 'seal3');
 });
 test('onderbouwing gaat mee in CSV en JSON, alleen als ingevuld', function () {
@@ -66,7 +66,7 @@ test('onderbouwing gaat mee in CSV en JSON, alleen als ingevuld', function () {
   assert.strictEqual(JSON.parse(S.exportJson(r)).onderbouwing, '');
   assert.ok(parseCsv(S.exportCsv(r)).every(function (x) { return x[0] !== 'ONDERBOUWING'; }));
 });
-test('aantallen gekozen eisen 46/50/21 voor de drie casussen', function () {
+test('aantallen gekozen eisen 66/73/62 voor de drie casussen', function () {
   Object.keys(CASUSSEN).forEach(function (k) {
     var rr = CASUSSEN[k][0];
     assert.strictEqual(rr.gekozen.length, CASUSSEN[k][1], k);
