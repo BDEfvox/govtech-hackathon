@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proeflab · Ons systeem</title>
+<link rel="stylesheet" href="./lab.css">
+</head>
+<body>
+<div class="balk">
+  <div class="breed">
+    <strong>Proeflab</strong>
+    <nav aria-label="Onderdelen">
+      <a href="#wie">Wie beslist wat</a>
+      <a href="#verbruik">Verbruik</a>
+      <a href="#stappen">Stap voor stap</a>
+      <a href="#eis">Volg één eis</a>
+      <a href="#woorden">Woordenlijst</a>
+    </nav>
+    <a class="terug" href="../">Testpagina</a>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="breed">
+    <h1>Proeflab</h1>
+    <p class="onder">Zo komt een eis tot stand: wat de regels doen, wat de AI doet en wat onze eigen code controleert.</p>
+    <dl class="feiten" id="feiten"></dl>
+    <div class="opname" role="note">
+      <span class="afspeel" aria-hidden="true">▶</span>
+      <div>
+        <strong>Afgespeelde opname van één echte run</strong>
+        Er worden geen nieuwe AI-aanroepen gedaan. Alles wat u hier ziet, is eerder vastgelegd.
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="inhoud">
+  <div class="breed"><p class="zacht" id="laden">De opname wordt geladen…</p></div>
+
+  <section class="blok" id="wie" hidden>
+    <div class="breed">
+      <header>
+        <h2>Wie beslist wat</h2>
+        <p>Vijf stations, van invoer tot PvE. Alleen de regels en de ambtenaar beslissen. De AI stelt voor of sorteert, en onze code controleert elk citaat.</p>
+      </header>
+      <div class="lijn" id="lijn"></div>
+      <div class="stelling" id="stelling"></div>
+    </div>
+  </section>
+
+  <section class="blok" id="verbruik" hidden>
+    <div class="breed">
+      <header>
+        <h2>Verbruik</h2>
+        <p>Wat de AI in deze run kostte aan rekenwerk, energie en tijd, per fase.</p>
+      </header>
+      <div class="kaarten" id="kaarten"></div>
+      <div class="aandeel" id="aandeel"></div>
+      <div class="tijdlijn" id="tijdlijn"></div>
+    </div>
+  </section>
+
+  <section class="blok" id="stappen" hidden>
+    <div class="breed">
+      <header>
+        <h2>Stap voor stap</h2>
+        <p>Kies een fase en open een aanroep. U ziet wat er erin ging, wat het model antwoordde en wat onze controle ermee deed.</p>
+      </header>
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div id="tabinhoud"></div>
+    </div>
+  </section>
+
+  <section class="blok" id="eis" hidden>
+    <div class="breed">
+      <header>
+        <h2>Volg één eis</h2>
+        <p>Kies een eis en zie de hele reis: regel, bron, AI, controle, signalen en status.</p>
+      </header>
+      <div class="volg">
+        <div class="zoek">
+          <label for="zoek" class="klein zacht">Zoek op titel, id of woord</label>
+          <input id="zoek" type="search" autocomplete="off" placeholder="Bijvoorbeeld: exit">
+          <div class="filters">
+            <label><input type="checkbox" id="f-weg"> Ook weggelaten eisen</label>
+          </div>
+          <ul id="eislijst"></ul>
+        </div>
+        <div class="reis" id="reis" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blok" id="woorden" hidden>
+    <div class="breed">
+      <header><h2>Woordenlijst</h2></header>
+      <dl class="woorden">
+        <div><dt>SEAL</dt><dd>Niveau van digitale soevereiniteit, van SEAL-0 tot SEAL-4. Hoe hoger, hoe meer zeggenschap over data en leverancier. De inkoper kiest het niveau.</dd></div>
+        <div><dt>BBN</dt><dd>Baseline Informatiebeveiliging Overheid-niveau (BBN1 t/m BBN3): hoe zwaar de beveiligingseisen zijn, afhankelijk van het belang van het systeem.</dd></div>
+        <div><dt>VNG-catalogus</dt><dd>De lijst met eisen uit de VNG-handreiking voor gemeentelijke cloudvoorzieningen, met een tabel die zegt welke eis bij welk niveau hoort.</dd></div>
+        <div><dt>Sjabloon</dt><dd>Een kant-en-klare contractclausule die uit de eigen regels volgt, op basis van SEAL, soort tender en soort gegevens.</dd></div>
+        <div><dt>WET-controles</dt><dd>Vaste controles op de Aanbestedingswet: merknamen, nationaliteit, proportionaliteit en kennis in plaats van prestatie. Geen AI.</dd></div>
+        <div><dt>Letterlijk in bron</dt><dd>De eistekst zelf staat woord voor woord in de opgeslagen bron. Daar is geen AI voor nodig.</dd></div>
+        <div><dt>Onderbouwd met citaat</dt><dd>Het model gaf een citaat en onze code vond het woord voor woord terug in de bron.</dd></div>
+        <div><dt>Geen bron gevonden</dt><dd>Er is geen citaat dat de controle doorstond. De eis blijft staan, maar zonder bron, en dat is zichtbaar.</dd></div>
+        <div><dt>Metis</dt><dd>Een signaalmodel dat per eis zes ja/nee-vragen beantwoordt met een kans. Het sorteert en vlagt, maar voegt niets toe en haalt niets weg.</dd></div>
+        <div><dt>Token</dt><dd>Een stukje tekst (ongeveer drie tot vier letters) waarin een model rekent. Invoer is wat het model leest, uitvoer wat het schrijft.</dd></div>
+        <div><dt>Wh</dt><dd>Wattuur: de energie die de aanroep volgens de provider kostte. 1.000 Wh is 1 kWh.</dd></div>
+        <div><dt>CO₂</dt><dd>Gram CO₂ die bij die energie hoort, volgens de opgave van de provider.</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer class="eind">
+  <div class="breed" id="voet"></div>
+</footer>
+
+<script type="module" src="./lab.js"></script>
+</body>
+</html>
