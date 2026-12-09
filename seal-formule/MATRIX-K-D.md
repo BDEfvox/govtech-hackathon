@@ -2,7 +2,7 @@
 
 **Status: voorstel, wacht op Octavian.** Versie 2, 9 dec 2026 22:40. Opgesteld met hulp van AI, niet getoetst door een jurist of inkoopdeskundige. Dit is onze eigen matrix; er is niets overgenomen uit de niet-openbare DACC-matrix. Eerdere versies staan in de git-geschiedenis van dit bestand.
 
-Schaal: overal is 4 het hoogste (SEAL 4, K4, D4) en 1 het laagste. SEAL 0 bestaat alleen als er echt niets te beschermen valt.
+Schaal: overal is 4 het hoogste (SEAL 4, K4, D4) en 1 het laagste. Het SEAL-niveau is minimaal 2 (ondergrens ATLAS/SVB).
 
 ## 1. Waar de matrix in de workflow zit
 
@@ -61,18 +61,20 @@ Bron: de V-vragen uit de toets (Openbaar, Vertrouwelijk, Geheim), verfijnd naar 
 
 Let op het verschil met de toets: **Geheim is niet altijd D4.** Een geheim gemeentelijk besluit over een grondaankoop (V1) is D3; pas levensgevaar (V3) of staatsgeheim is D4.
 
-D1 geeft het laagste niveau voor het gegevensdeel. Het SEAL-niveau is dan alleen zo hoog als K vraagt.
+D1 geeft het laagste niveau voor het gegevensdeel. Het SEAL-niveau is dan alleen zo hoog als K vraagt, en minstens 2.
 
 ## 4. De matrix (cel = minimumeis)
 
 | | **D1** niets | **D2** hinder | **D3** zware schade | **D4** levensgevaar / staat |
 |---|---|---|---|---|
-| **K1** maand zonder | 1 (0 als alles openbaar is en uitval niets uitmaakt) | 2 | 3 | 4 |
+| **K1** maand zonder | 2 | 2 | 3 | 4 |
 | **K2** week zonder | 2 | 2 | 3 | 4 |
 | **K3** dag zonder | 3 | 3 | 3 | 4 |
 | **K4** geen minuut zonder | 3, streef 4 | 3, streef 4 | 3, streef 4 | 4 |
 
 Regel: de hoogste van de twee assen telt. D4 geeft altijd een harde eis 4.
+
+**Ondergrens ATLAS/SVB (Octavian, 9 dec 22:31).** Het niveau is nooit lager dan SEAL 2 (profiel A). Is het ATLAS-profiel voor deze dienst bepaald, dan is het ook nooit lager dan dat profiel: A = 2, B = 3, C = 4 (C als streef, zie K4). SEAL 0 en 1 vervallen.
 
 **Besluit K4 (Octavian, 9 dec 22:27):** eis 3 met streefniveau 4 als gunningscriterium. Geen aanbieder haalt SEAL 4 nu aantoonbaar; een harde 4 geeft bij K4-tenders nul inschrijvingen. Met streef 4 als gunningscriterium beloon je wie het wel haalt, ook via een combinatie of consortium. Dat stimuleert de EU-markt, wat de kern van ons verhaal is.
 
@@ -92,6 +94,7 @@ Regel: de hoogste van de twee assen telt. D4 geeft altijd een harde eis 4.
 ## 7. Wat nog moet
 
 - Octavian: K-tabel en D-tabel bevestigen. (K4 is besloten: eis 3, streef 4.)
+- In code: ondergrens 2 en ATLAS-profiel als ondergrens in `bereken.py` en `MATRIX`.
 - Daarna in code: `tijd` in `bereken.py` laten volgen uit de B-score (5→4, 4→3, 3→2, 2→1, 1→0), stap 0 als grens, D uit de V-antwoorden; tests en kalibratie opnieuw.
 - Front-end: de toets noemt gegevenssets ook D1, D2. Op de site die sets "gegevensset 1, 2" noemen, zodat D1-D4 alleen onze gevoeligheidsklasse is.
 - Jurist laten toetsen.
@@ -117,7 +120,8 @@ Wat het ons oplevert:
 3. **Per onderdeel beoordelen.** ATLAS zegt: beoordeel componenten apart (identiteit, sleutelbeheer, logging, herstel kunnen C vragen terwijl de rest B is). Dat past bij onze compartimenten en de erfregel.
 4. **Bewijs.** De checklists A, B, C maken elke maatregel toetsbaar met kern-, verdieping- en signaalpunten. Bruikbaar voor de bewijsplicht en voor het Kantoor.
 
-Verschillen om te beslissen:
-- **Ondergrens.** ATLAS begint bij A (SEAL-2); bij ons kan K1 × D1 SEAL 1 of 0 geven. Ook EU-aanbestedingen vragen minimaal SEAL-2.
-- **Burgerimpact** ontbreekt bij ons. Voorstel: stand 3 of hoger geeft één niveau extra, hooguit 3 (zoals de verzwaring).
+Besloten (Octavian, 9 dec 22:31): **ATLAS en SVB zijn de ondergrens.**
+- Minimaal SEAL 2 (profiel A); SEAL 0 en 1 vervallen. Ook EU-aanbestedingen vragen minimaal SEAL-2.
+- Is het ATLAS-profiel bepaald, dan geldt het als ondergrens (A 2, B 3, C 4 als streef). Zo telt **burgerimpact** via de ATLAS-stelknop toch mee.
+- De SVB-maatregelen van dat profiel zitten altijd in de eisenset.
 - **Geen mechanisch model.** ATLAS laat de weging aan mensen; wij rekenen vast. Ons antwoord: de rekenregel geeft een startwaarde, een mens tekent en kan met reden afwijken via het Kantoor.
