@@ -227,6 +227,7 @@
     ui.modus = 'plak'; ui.zoek = '';
     bouwKolommen(state);
     state.gegevensBevestigd = false;
+    state.ingang = 'gegevens';
   }
 
   CS.schermen.push({
@@ -274,7 +275,40 @@
       '<div class="verborgen" id="aankoop-organisatie-status" aria-live="polite"></div>' +
       '</div></div>' +
 
-      tenderVeld(a);
+      tenderVeld(a) + ingangHtml(state);
+  }
+
+  // Ingang: het niveau zelf invullen of gegevens aanleveren (de bestaande route).
+  function zelfVan(state) {
+    if (state.ingang !== 'zelf') state.ingang = 'gegevens';
+    if (!state.zelf || typeof state.zelf !== 'object') state.zelf = {};
+    ['niveau', 'scope', 'omvang'].forEach(function (k) { if (typeof state.zelf[k] !== 'string') state.zelf[k] = ''; });
+    if (!state.zelf.omvang) state.zelf.omvang = 'klein';
+    return state.zelf;
+  }
+  function optieLijst(items, gekozen) {
+    return '<option value="">Kies</option>' + items.map(function (x) {
+      return '<option value="' + esc(x[0]) + '"' + (gekozen === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>';
+    }).join('');
+  }
+  function ingangHtml(state) {
+    var z = zelfVan(state), zelf = state.ingang === 'zelf';
+    var h = '<fieldset class="keuzegroep"><legend class="keuzegroep__legenda">Hoe wilt u het niveau bepalen?</legend>' +
+      '<label class="vinkje"><input type="radio" name="ingang" data-ingang="zelf"' + (zelf ? ' checked' : '') + '><span>Ik weet het niveau of profiel al</span></label>' +
+      '<label class="vinkje"><input type="radio" name="ingang" data-ingang="gegevens"' + (zelf ? '' : ' checked') + '><span>Ik lever gegevens aan</span></label></fieldset>';
+    if (!zelf || !CS.selectie || !CS.selectieregels) return h;
+    var niveaus = [0, 1, 2, 3, 4].map(function (n) { return ['seal' + n, 'SEAL-' + n]; })
+      .concat(['A', 'B', 'C'].map(function (p) { return ['profiel' + p, 'Profiel ' + p]; }));
+    var sc = CS.selectie.scopes(), ok = CS.selectie.omvangKlassen();
+    var scopes = Object.keys(sc).map(function (k) { return [k, sc[k].omschrijving]; });
+    var klassen = Object.keys(ok).map(function (k) { return [k, ok[k].omschrijving]; });
+    return h +
+      '<div class="veld"><label class="veld__label" for="zelf-niveau">SEAL-niveau of profiel</label>' +
+      '<select class="keuze" id="zelf-niveau">' + optieLijst(niveaus, z.niveau) + '</select></div>' +
+      '<div class="veld"><label class="veld__label" for="zelf-scope">Scope</label>' +
+      '<select class="keuze" id="zelf-scope">' + optieLijst(scopes, z.scope) + '</select></div>' +
+      '<div class="veld"><label class="veld__label" for="zelf-omvang">Omvang</label>' +
+      '<select class="keuze" id="zelf-omvang">' + optieLijst(klassen, z.omvang).replace('<option value="">Kies</option>', '') + '</select></div>';
   }
 
   // Keuze "Waarvoor is de tender?": alleen zichtbaar als CS.tendersoorten is geladen.
@@ -545,6 +579,9 @@
         sel.dispatchEvent(new Event('change', { bubbles: true }));
       });
       el.addEventListener('change', function (e) {
+        var ing = e.target && e.target.getAttribute ? e.target.getAttribute('data-ingang') : null;
+        if (ing) { state.ingang = ing === 'zelf' ? 'zelf' : 'gegevens'; zelfVan(state); bewaar(app); herteken(app); return; }
+        if (e.target && /^zelf-(niveau|scope|omvang)$/.test(e.target.id || '')) { zelfVan(state)[e.target.id.slice(5)] = e.target.value; bewaar(app); return; }
         if (e.target && e.target.id === 'aankoop-tender') {
           a.tender = e.target.value;
           var opt = e.target.options[e.target.selectedIndex];
@@ -571,6 +608,11 @@
       if (!a.organisatie.trim()) f.push({ veldId: 'aankoop-organisatie', tekst: 'Kies uw organisatie of typ de naam.' });
       if (Array.isArray(CS.tendersoorten) && CS.tendersoorten.length && !a.tender) f.push({ veldId: 'aankoop-tender', tekst: 'Kies waarvoor de tender is.' });
       if (a.tender === 'anders' && !(a.tenderAnders || '').trim()) f.push({ veldId: 'aankoop-anders', tekst: 'Vul in wat het onderwerp is.' });
+      if (state.ingang === 'zelf') {
+        var z = zelfVan(state);
+        if (CS.selectie.niveauVan(z.niveau) == null) f.push({ veldId: 'zelf-niveau', tekst: 'Kies het SEAL-niveau of het profiel.' });
+        if (!z.scope) f.push({ veldId: 'zelf-scope', tekst: 'Kies de scope.' });
+      }
       return f;
     }
   });

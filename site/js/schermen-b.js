@@ -772,9 +772,35 @@
     return null;
   }
 
+  // Resultaat van de ingang "Ik weet het niveau al": een niveau voor het hele systeem, eisen uit CS.selectie.
+  function zelfSelectie(state) {
+    var z = state.zelf || {}, a = state.aankoop || {};
+    var niveau = CS.selectie.niveauVan(z.niveau);
+    var r = CS.selectie.selecteer({ niveau: niveau, tender: a.tender && a.tender !== 'anders' ? a.tender : null, scope: z.scope, omvang: z.omvang });
+    r.niveau = niveau;
+    return r;
+  }
+  function zelfResultaat(state) {
+    var a = state.aankoop || {}, z = state.zelf || {}, r = zelfSelectie(state);
+    var zicht = r.afvallers.filter(function (x) { return x.zichtbaar; });
+    var eis = function (e) { return '<li><strong>' + esc(e.titel) + '</strong><br><span class="toelichting">' + esc(e.reden) + '</span></li>'; };
+    var af = function (e) { return '<li><strong>' + esc(e.titel) + '</strong><br><span class="toelichting">' + esc(e.reden) + '</span></li>'; };
+    return '<div class="melding melding--succes"><p>SEAL-' + r.niveau + ': ' + esc(aantalTekst(r.gekozen.length, 'eis', 'eisen')) + ' voor het hele systeem.</p></div>' +
+      '<h2 class="tussenkop">Uw keuzes</h2><dl class="overzicht">' +
+      overzichtRij('Organisatie', a.organisatie || 'Niet ingevuld', 'aankoop') +
+      overzichtRij('Uitbesteding', a.naam || 'Niet ingevuld', 'aankoop') +
+      overzichtRij('SEAL-niveau of profiel', /^profiel/.test(z.niveau || '') ? 'Profiel ' + z.niveau.slice(-1) + ' (SEAL-' + r.niveau + ')' : 'SEAL-' + r.niveau, 'aankoop') +
+      overzichtRij('Scope', (CS.selectie.scopes()[z.scope] || {}).omschrijving || z.scope, 'aankoop') +
+      overzichtRij('Omvang', (CS.selectie.omvangKlassen()[z.omvang] || {}).omschrijving || z.omvang, 'aankoop') + '</dl>' +
+      '<h2 class="tussenkop">Eisen</h2><details class="uitklap" open><summary>' + esc(aantalTekst(r.gekozen.length, 'eis', 'eisen')) + '</summary><ul class="lijst">' + r.gekozen.map(eis).join('') + '</ul></details>' +
+      '<h2 class="tussenkop">Weggevallen eisen</h2><details class="uitklap"><summary>' + esc(aantalTekst(zicht.length, 'eis', 'eisen')) + '</summary><ul class="lijst">' + zicht.map(af).join('') + '</ul></details>' +
+      '<div class="melding melding--waarschuwing"><p>' + esc((CS.sjabloonTeksten && CS.sjabloonTeksten.disclaimer) || DISCLAIMER) + '</p></div>';
+  }
+
   var resultaat = {
     id: 'resultaat', volgorde: 6, titel: 'Uw contractsjablonen', kort: 'Resultaat', geenVolgende: true, inhoudBreed: true,
     render: function (state) {
+      if (state.ingang === 'zelf' && CS.selectie && CS.selectieregels) return zelfResultaat(state);
       zorgKrit(state);
       try { CS.indeling.zorgVoorGroepen(state); } catch (e) { /* defensief */ }
       var d = haalIndeling(state);
@@ -1067,5 +1093,12 @@
   [indeling, resultaat].forEach(function (s) {
     var bestaand = CS.schermen.filter(function (x) { return x.id === s.id; });
     if (!bestaand.length) { CS.schermen.push(s); }
+  });
+
+  // Bij de ingang "Ik weet het niveau al" vervallen de stappen voor gegevens, controle en indeling.
+  CS.schermen.forEach(function (s) {
+    if (s.id === 'aanleveren' || s.id === 'gegevens' || s.id === 'indeling') {
+      s.overslaan = function (state) { return !!state && state.ingang === 'zelf'; };
+    }
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
