@@ -162,20 +162,20 @@ npm run proef:seal-metis -- --casus zaaksysteem-saas --env <map met .env>
 npm run proef:seal-metis -- --casus bag-purmerend --env <map met .env>
 ```
 
-**Live-run** (10 dec 2026, regeltabel `seal-criteria-2026-12-10.3`, profiel uit matrix K×D versie 2 via
-`metMatrixProfiel`, 0 fouten). Beide casussen staan op SEAL-3; het zaaksysteem heeft streef 4. Op de pagina hebben alle
-43 eisen status `ok`.
+**Live-run** (10 dec 2026, regeltabel `seal-criteria-2026-12-10.4`, motor `seal-eisen-2026-12-10.4`, profiel uit matrix
+K×D versie 2 via `metMatrixProfiel`, 0 fouten). Beide casussen staan op SEAL-3; het zaaksysteem heeft streef 4. Op de
+pagina hebben alle 43 eisen status `ok`.
 
 | | zaaksysteem-saas (22 eisen) | bag-purmerend (21 eisen) |
 |---|---|---|
 | Aanroepen | 65 | 62 |
-| Invoertokens | 69.638 | 66.212 |
-| Energie (ongeveer) | 2,10 Wh | 2,05 Wh |
-| Eisen gevlagd | 19 | 17 |
+| Invoertokens | 71.291 | 67.848 |
+| Energie (ongeveer) | 2,20 Wh | 2,20 Wh |
+| Eisen gevlagd | 18 | 16 |
 | `niet-toetsbaar` / `maas` | 0 / 0 | 0 / 0 |
-| `uitsluiting` | 1: 5.1.1 (0,59, gunningscriterium) | 0 |
-| `mogelijk-niet-relevant` | 7: 5.1.1, 5.1.2, roadmap, 5.4.2, ketenaudit, 5.3.2, duurzaamheid | 4: 5.1.2, 5.4.2, ketenaudit, duurzaamheid |
-| `koppeling-twijfel` | 13 (laagst: 5.4.3 niveau 2: 0,09; 5.3.3 niveau 2: 0,10; 5.3.2 niveau 3: 0,15) | 13 (zelfde eisen en kansen) |
+| `uitsluiting` | 1: 5.1.1 (0,51, gunningscriterium) | 0 |
+| `mogelijk-niet-relevant` | 5: 5.1.1, 5.1.2, 5.4.2, ketenaudit, duurzaamheid | 3: 5.1.2, 5.4.2, duurzaamheid |
+| `koppeling-twijfel` | 13 | 13 (zelfde eisen en kansen) |
 | `ander-niveau-past-beter` | 5.4.3 niveau 3 (0,62), 5.3.2 niveau 4 (0,69), 5.3.4 niveau 5 (0,70), 5.3.3 niveau 5 (0,55) | idem |
 | `wisselvallig` | 5 | 5 |
 
