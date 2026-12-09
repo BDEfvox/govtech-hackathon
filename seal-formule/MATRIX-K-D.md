@@ -27,7 +27,7 @@ Zie `WORKFLOW.md` (PR 19). De matrix is stap 3 en 4:
 
 Mensen blijven verantwoordelijk:
 - Vindt de ambtenaar dat K of D voor zijn tender niet klopt, dan geeft hij een reden: **tenderspecifiek** of **fout in het systeem**. Dat gaat net als een + of − op een eis naar het **Kantoor**.
-- Staat ergens **Onbekend** of "weet ik niet", dan geeft de site geen niveau. Het sjabloon blijft "onderhevig aan wijziging" en kan niet geprint worden tot het uitgezocht is.
+- Staat ergens **Onbekend** of "weet ik niet", dan rekent de site voorlopig met de hoogste waarde. Het sjabloon blijft "onderhevig aan wijziging" en kan niet geprint worden tot het uitgezocht is.
 - Bij het vaststellen van de tabellen scoren meerdere juristen of experts elke soort onafhankelijk. Daarna volgt consensus.
 - Er beslist geen AI. Alles is een vaste rekenregel.
 
@@ -117,12 +117,12 @@ Met voorstel; elk punt wacht op Octavian.
 2. **Applicatie naar proces.** De toets scoort processen, niet apps. Per applicatiesoort vastleggen welk proces hij draagt (GEMMA-procestype) en welke stap 0 daarbij hoort.
 3. **Welke B-vragen tellen voor K.** Voorstel: alleen B3 (dienstverlening), B4 (wettelijke plicht) en B7 (herstel). B2 imago, B5 kosten en B6 moraal niet, anders komt de kantinekassa op K4.
 4. **Grens tussen D2 en D3.** "Vertrouwelijk" in de toets omvat beide. Voorstel D3: V4 = ja, of bijzondere of strafrechtelijke persoonsgegevens (AVG art. 9 en 10), of BSN van meer dan 1.000 personen, of financiële of inloggegevens. De grens van 1.000 is een eigen keuze.
-5. **Integriteit (I).** Voorstel: I = 5 geeft minstens SEAL 3; I verandert verder de cel niet.
-6. **Vervangtijd per applicatiesoort.** Omdat K vast is, moet ook de vervangtijd per soort vast zijn (standaardwaarde, met bewijs bij afwijken).
-7. **ATLAS-profiel per applicatiesoort.** Nodig voor de ondergrens: per soort de zes stelknoppen invullen.
+5. **Integriteit (I).** I = 5 (fraude of verkeerde besluiten met grote gevolgen) geeft minstens SEAL 3; I verandert verder de cel niet.
+6. **Vervangtijd per applicatiesoort.** Omdat K vast is, staat ook de vervangtijd per soort vast. Voorstel standaard: eenvoudige website of facilitair 2 weken; standaard-SaaS (M365, zaaksysteem) 3 tot 12 maanden; maatwerk, ketens en basisregistraties langer dan een jaar. Onbekend = langer dan een jaar. Lager alleen met exitplan als bewijs.
+7. **ATLAS-profiel per applicatiesoort.** Het Kantoor vult per soort één keer de zes stelknoppen in, beginnend bij de workloadfamilies uit hoofdstuk 6 van de SVB-handreiking. Burgerimpact = gebruiken inwoners de dienst direct. Identiteit, sleutelbeheer, logging en herstel krijgen altijd minstens profiel B.
 8. **Wie scoort.** Voorstel: drie mensen van het Kantoor onafhankelijk; geen consensus = hoogste score.
-9. **Onbekend.** Wie zoekt het uit en binnen welke termijn; tot dan geen printbaar sjabloon.
-10. **Herbeoordeling.** Voorstel: tabel jaarlijks opnieuw, en direct na een wetswijziging uit Wetwacht.
+9. **Onbekend.** De proceseigenaar zoekt het binnen 10 werkdagen uit. Tot dan rekent de site met de hoogste waarde en markeert 'twijfel' (zelfde regel als formule v3); het sjabloon is niet printbaar.
+10. **Herbeoordeling.** Jaarlijks; direct na een wetswijziging uit Wetwacht; na een ernstig incident; en als er zwaardere gegevens in een dienst komen (gebruiksdrift).
 
 ## 8. Wat ATLAS van de SVB toevoegt (gelezen 9 dec 22:35)
 
