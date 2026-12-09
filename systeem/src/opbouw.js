@@ -32,7 +32,8 @@ export function normBronnenVan(corpus) {
 }
 
 const CSF = ['eu-csf-2025', 'eu-csf-guidance'];
-const SEAL_NAMEN = ['No Sovereignty', 'Jurisdictional Sovereignty', 'Digital Resilience', 'Digital Autonomy', 'Full Digital Sovereignty'];
+// Namen zoals in het CSF zelf (eu-csf-2025, p. 3). De implementatiegids noemt SEAL-3 "Technological Sovereignty".
+const SEAL_NAMEN = ['No Sovereignty', 'Jurisdictional Sovereignty', 'Data Sovereignty', 'Digital Resilience', 'Full Digital Sovereignty'];
 const CLOUD = ['saas', 'paas', 'iaas', 'hosting'];
 
 /** Het SEAL-niveau (0–4) uit invoer.seal ("seal4", "SEAL-3"), of null als het ontbreekt of onleesbaar is. */
@@ -348,7 +349,7 @@ export async function bouwUitBronnen(invoer, { corpus, bronnen, provider, nu = (
     const start = nu().getTime();
     let antwoord;
     try {
-      antwoord = await provider.chat({ systeem: OPBOUW_SYSTEEM, gebruiker, json: true, maxTokens: 3000, temperatuur: 0 });
+      antwoord = await provider.chat({ systeem: OPBOUW_SYSTEEM, gebruiker, json: true, maxTokens: 5000, temperatuur: 0 });
     } catch (e) {
       aanroepen.push({ regelId: r.id, ms: nu().getTime() - start, tokens: null, fout: e.message });
       impact.aanroepen++;
