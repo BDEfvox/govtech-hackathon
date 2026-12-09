@@ -807,8 +807,9 @@ niveaus en de vaste vorm van de gunningstekst pas sinds `10.3`; bestaande velden
   niet als stap (0 extra punten). `openPlekken`: `[{ label, soort, grootheid, toelichting }]` bij elk niveau dat telt
   (minimum of punten), lege array als er geen zijn; bijvoorbeeld `seal-5-dictu-5.4.3` niveau 5 met grootheid
   `overgangsperiode-sanctie`. `eis.openPlekken` blijft die van het eisniveau. De `status` van een niveau dat nooit minimum mag zijn, bevat
-  "nooit minimum" (Nederland-niveau of herkomstniveau). Ligt zo een niveau ónder het minimum, dan is de status alleen
-  "telt niet: herkomstniveau; het minimum ligt hoger" (of "telt niet: Nederland-niveau; …"), met `punten: null`
+  "nooit minimum" (Nederland-niveau of herkomstniveau; `seal-eisen-metis.js` leest dat). Ligt zo een niveau ónder het
+  minimum, dan is de status alleen "telt niet: herkomstniveau (vraagt Europese herkomst, daarom nooit minimum); het
+  minimum ligt hoger" (of "telt niet: Nederland-niveau (vraagt iets in Nederland, …); …"), zonder "uitsluiting", met `punten: null`
   (sinds motor `seal-eisen-2026-12-10.4`; bijvoorbeeld `seal-5-dictu-5.4.3` op SEAL-4, niveau 4).
 - `eis.maxPunten` (sinds motor `10.4`): het hoogste getal in `schaal[].punten`, of `null` als de schaal geen punten
   geeft (alle punten 0 of `null`, bijvoorbeeld een minimum op het hoogste niveau). Een eis met `maxPunten: null` telt
@@ -819,7 +820,8 @@ niveaus en de vaste vorm van de gunningstekst pas sinds `10.3`; bestaande velden
   eisen, wegingCsf, weging, gewicht }], eisen: [{ eisId, sov, vorm, gekozen, niveau, punten, maxPunten, score,
   uitgesloten }] }`. Volgens `regels.score`: score per eis = punten / maxPunten (0–1, `null` zonder maxPunten); per
   doel het gemiddelde van de eisen met punten (`telt: false`, `score: null` zonder zulke eisen); `totaal` = som van
-  `gewicht` × doelscore, waarbij `gewicht` de weging is, herschaald over de doelen die tellen (totaal 0–1). Ontbreekt
+  `gewicht` × doelscore, waarbij `gewicht` de weging is, herschaald over de doelen die tellen (totaal 0–1; `null` als
+  geen doel telt). Ontbreekt
   de weging bij een doel dat telt: gelijke weging (`weging: 'gelijk'`). Geen keuze voor een eis: 0 punten,
   `gekozen: false`, geen uitsluiting. Een niveau onder het minimum (`punten: null`): `uitgesloten: true` en
   `totaal: null`. Een onbekend eisId of een niveau buiten de schaal geeft een fout.

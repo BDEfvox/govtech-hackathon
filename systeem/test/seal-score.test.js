@@ -67,7 +67,7 @@ test('M6: een herkomstniveau onder het minimum heeft één eenduidige status (5.
   const e = maakSealEisen(profiel(4)).eisen.find((x) => x.criterium.id === 'dictu-5.4.3');
   assert.equal(e.minimumNiveau, 5);
   const vier = e.schaal.find((x) => x.niveau === 4);
-  assert.equal(vier.status, 'telt niet: herkomstniveau; het minimum ligt hoger');
+  assert.equal(vier.status, 'telt niet: herkomstniveau (vraagt Europese herkomst, daarom nooit minimum); het minimum ligt hoger');
   assert.equal(vier.punten, null);
   for (const x of alleEisen()) {
     for (const s of x.schaal) {
@@ -158,6 +158,9 @@ test('berekenScore: aangepaste weging, geen keuze is 0 punten, onder het minimum
   assert.deepEqual(onder.uitgeslotenOp, ['a']);
   assert.equal(onder.totaal, null);
   assert.throws(() => berekenScore(u, { onbekend: 1 }), /Onbekende eis/);
+  // Geen enkele eis met punten: geen score mogelijk, niet 0.
+  const zonder = { doelen: [doel('SOV-2', 10)], eisen: [eis('b', 'SOV-2', 2, 2)] };
+  assert.equal(berekenScore(zonder, { b: 2 }).totaal, null);
   assert.throws(() => berekenScore(u, { a: 9 }), /niet in de schaal/);
 });
 

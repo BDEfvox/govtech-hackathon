@@ -124,7 +124,10 @@ function schaalVan(c, { minimum, drempel, streefNiveau, stap }) {
     // Een Nederland- of herkomstniveau onder het minimum: één eenduidige status, niet "uitsluiting" én "nooit minimum".
     const onderMinimum = minimum != null && k < minimum;
     if (onderMinimum && (isHerkomst(c, k) || isNationaal(c, k))) {
-      status = `telt niet: ${isHerkomst(c, k) ? 'herkomstniveau' : 'Nederland-niveau'}; het minimum ligt hoger`;
+      // "nooit minimum", "Europese herkomst" en "Nederland" blijven erin: seal-eisen-metis.js leest die woorden.
+      status = isHerkomst(c, k)
+        ? 'telt niet: herkomstniveau (vraagt Europese herkomst, daarom nooit minimum); het minimum ligt hoger'
+        : 'telt niet: Nederland-niveau (vraagt iets in Nederland, daarom nooit minimum); het minimum ligt hoger';
     } else {
       if (minimum != null) status = onderMinimum ? 'onder het minimum: uitsluiting' : k === minimum ? 'minimum' : 'boven het minimum: telt in de gunning';
       else status = k < drempel ? 'geen punten (sluit niet uit)' : 'punten in de gunning';
@@ -406,7 +409,7 @@ export function maakSealEisen(profiel, { selectie = null } = {}) {
  *   geen keuze voor een eis: 0 punten (zonder bewijs: 0 punten, geen uitsluiting), `gekozen: false`;
  *   een niveau onder het minimum (punten null): uitsluiting, de totaalscore is dan null;
  * - per doel: gemiddelde van de eisen met punten; een doel zonder eisen met punten telt niet mee (score null);
- * - totaal: som van weging × doelscore over de doelen die meetellen. De weging (CSF, of `opties.weging`) wordt over
+ * - totaal: som van weging × doelscore over de doelen die meetellen (null als geen doel meetelt). De weging (CSF, of `opties.weging`) wordt over
  *   die doelen herschaald naar 1, zodat het totaal 0–1 is. Ontbreekt de weging bij een doel dat meetelt: gelijke weging.
  * Een onbekend eisId of een niveau dat niet in de schaal staat, geeft een fout (geen stille terugval).
  * @param {{doelen:any[], eisen:any[]}} uitkomst  van maakSealEisen
@@ -442,7 +445,8 @@ export function berekenScore(uitkomst, gekozen = {}, { weging = null } = {}) {
   const wegingBron = gelijk ? 'gelijk' : weging ? 'aangepast' : 'csf';
   for (const d of tellend) d.gewicht = som > 0 ? (gelijk ? 1 : d.weging) / som : 0;
   const uitgeslotenOp = eisen.filter((x) => x.uitgesloten).map((x) => x.eisId);
-  const totaal = uitgeslotenOp.length ? null : tellend.reduce((s, d) => s + d.gewicht * d.score, 0);
+  // Geen doel telt mee: geen score mogelijk (null), niet 0.
+  const totaal = uitgeslotenOp.length || !tellend.length ? null : tellend.reduce((s, d) => s + d.gewicht * d.score, 0);
   return {
     regel: REGELS.score,
     weging: wegingBron,
