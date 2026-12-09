@@ -1,5 +1,6 @@
-// Prepares the Cloudflare Worker deploy: copies site/ to dist-site/ (with the test UI at /systeem/)
-// and bundles the demo cases into data/casussen.json (the Worker cannot read directories).
+// Bereidt de Worker-deploy voor: kopieert site/ naar dist-site/ (met de routekaart van ons systeem op /systeem/,
+// de API-testpagina op /systeem/test/ en het prototype op /systeem/prototype/)
+// en bundelt de democasussen in data/casussen.json (de Worker kan geen mappen lezen).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
