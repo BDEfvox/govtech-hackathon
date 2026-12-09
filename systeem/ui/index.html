@@ -6,20 +6,18 @@
 <title>Inkooptafel-routekaart</title>
 <meta name="claude:search" content="Routekaart van ons systeem voor de Inkooptafel-challenge: één swimlane-diagram van SEAL-niveau en clausuleselectie (vaste regels) tot meetbare eisen met bron, controle, bewijs en moment, plus het bronnen-eerst-prototype, het aanbestedingsproces, de regels en de naslag.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="thema.js"></script>
+<link href="thema.css" rel="stylesheet">
 <link href="proef/proef.css" rel="stylesheet">
 <link rel="icon" href="data:,">
 <style>
-:root{color-scheme:light dark;--bg:#f4f5f7;--card:#fff;--line:#e3e5e9;--ink:#16181d;--muted:#667085;--accent:#2f5bea;--aink:#2f5bea;--ok:#12a150;--warn:#d08700;--bad:#d92d20;--dark:#9b1c1c;--okt:#0e7d3d;--warnt:#9a6400;--badt:#d92d20;--darkt:#9b1c1c}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1115;--card:#171a20;--line:#2a2e36;--ink:#e7e9ee;--muted:#9aa3b2;--aink:#8aa6ff;--okt:#3ecf85;--warnt:#e8ac2c;--badt:#f4786d;--darkt:#ef7b7b;--dark:#b73535}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0f1115;--card:#171a20;--line:#2a2e36;--ink:#e7e9ee;--muted:#9aa3b2;--aink:#8aa6ff;--okt:#3ecf85;--warnt:#e8ac2c;--badt:#f4786d;--darkt:#ef7b7b;--dark:#b73535}
-:root[data-theme=light]{color-scheme:light}
-:root{--tint:color-mix(in srgb,var(--accent) 8%,var(--card));--soft:color-mix(in srgb,var(--ink) 4%,var(--card));--hatch:repeating-linear-gradient(135deg,color-mix(in srgb,var(--accent) 30%,transparent) 0 2px,transparent 2px 7px);--hatchw:repeating-linear-gradient(135deg,var(--warn) 0 2px,transparent 2px 7px);--bh:220px}
+/* kleurtokens en gedeelde onderdelen (knop, schakelaar, tabbladen, chip, kaart, veld): zie thema.css */
+:root{--bh:220px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
+a{overflow-wrap:anywhere}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
 [hidden]{display:none!important}
-a{color:var(--aink);text-underline-offset:3px;overflow-wrap:anywhere}
-a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 h1,h2,h3,h4,p,ul,ol,dl,dd{margin:0}
 ul,ol{padding-left:20px}
 .wrap{max-width:1480px;margin:0;padding:0 clamp(16px,3vw,32px)}
@@ -44,20 +42,12 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .foot{padding-top:32px;padding-bottom:32px;color:var(--muted);font-size:13px}
 
 /* cards + grids */
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px;min-width:0}
 .card>h3,.card>.ch{font-size:16px;font-weight:600;line-height:1.35;margin-bottom:4px}
 .card>.cs{color:var(--muted);font-size:14px;margin-bottom:16px}
 .stack{display:grid;gap:24px;min-width:0}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
 .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:24px}
 .span2{grid-column:1/-1}
-.chip{display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:1px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:500;color:var(--muted);background:var(--card);white-space:normal}
-.chip.acc{color:var(--aink);border-color:color-mix(in srgb,var(--accent) 40%,var(--line));background:var(--tint)}
-.chip.nw{white-space:nowrap}
-.chip.ok{color:var(--okt);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
-.chip.warn{color:var(--warnt);border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
-.chip.bad{color:var(--badt);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
-.chip.dk{color:var(--darkt);border-color:color-mix(in srgb,var(--dark) 55%,var(--line))}
 .badge{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:600;flex:none}
 .quote{margin:0;padding:12px 16px;border-left:3px solid var(--accent);background:var(--tint);border-radius:0 8px 8px 0}
 .quote cite{display:block;font-style:normal;color:var(--muted);font-size:14px;margin-top:8px}
@@ -75,17 +65,10 @@ details.more .body{color:var(--muted);font-size:14px;padding-bottom:4px}
 .lst{list-style:none;padding:0;display:grid;gap:12px}
 
 /* segmented control */
-.seg-c{display:inline-flex;padding:3px;gap:2px;border:1px solid var(--line);border-radius:9px;background:var(--bg);max-width:100%}
-.seg-c button{min-height:40px;padding:0 14px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-weight:500;cursor:pointer}
-.seg-c button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
 .ctl{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end}
 .ctl label,.ctl .lb{display:block;color:var(--muted);font-size:13px;font-weight:500;margin-bottom:6px}
 
 /* tabs inside cards */
-.ctabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:16px 0 16px;overflow-x:auto;scrollbar-width:none}
-.ctabs::-webkit-scrollbar{display:none}
-.ctabs button{min-height:44px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}
-.ctabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
 
 /* flow: node strip */
 .nodes{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);align-items:stretch}
@@ -381,8 +364,6 @@ td details p{color:var(--muted);font-size:13px;margin-top:4px}
 .sumline{margin-top:16px;font-size:14px}
 .trb{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .trb h3{font-size:16px;font-weight:600}
-.btn{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-weight:500;cursor:pointer}
-.btn:hover{background:var(--soft)}
 .tr3,.tr3 ul{list-style:none;margin:0;padding:0}
 .tr3 ul{margin-left:10px;padding-left:14px;border-left:1px solid var(--line)}
 .tr3 li{position:relative;min-width:0}

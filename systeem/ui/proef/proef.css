@@ -8,10 +8,6 @@
 .pf-door{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .pf-door input,.pf-form input,.pf-form select{min-height:40px;font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 10px;min-width:0}
 .pf-door input{width:220px;max-width:100%}
-.btn[disabled]{opacity:.5;cursor:not-allowed}
-.btn.pf-prim{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.pf-prim:hover{background:color-mix(in srgb,var(--accent) 85%,#000)}
-.btn.pf-sm{min-height:32px;padding:0 10px;font-size:13px}
 .pf-tabs{margin-top:8px}
 .pf-klein{color:var(--muted);font-size:13px}
 .pf-fout{color:var(--badt);font-size:14px;margin-top:8px}
