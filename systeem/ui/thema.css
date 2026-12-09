@@ -25,7 +25,7 @@
   --primink:#fbfbf8;
   /* status: vulkleur en tekstkleur */
   --ok:#12a150;--warn:#d08700;--bad:#d92d20;--dark:#9b1c1c;
-  --okt:#0e7d3d;--warnt:#9a6400;--badt:#d92d20;--darkt:#9b1c1c;
+  --okt:#0e7d3d;--warnt:#8f5c00;--badt:#c4281c;--darkt:#9b1c1c;   /* ook op --raise minstens 4,5:1 */
   /* maten */
   --r-pil:999px;--r-kaart:16px;--r-veld:12px;--r-klein:8px;
   --knop:40px;--knop-klein:32px;
