@@ -189,3 +189,5 @@ details.uitklap[open] > summary::after, .catalogus__domein[open] > summary::afte
 .os-voet { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--grijs-2); }
 .os-voet__kop { margin: 1rem 0 .5rem; font-size: 1rem; }
 .os-eis [aria-pressed="true"] { background: var(--blauw-licht); border-color: var(--blauw-donker); font-weight: bold; }
+.aanbevelingen { margin-top: .5rem; }
+.aanbevelingen__kop { font-size: 1rem; margin: .75rem 0 .25rem; }

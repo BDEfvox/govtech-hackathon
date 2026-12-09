@@ -625,6 +625,15 @@
   function wetBronnen(ondergrens) {
     return String(ondergrens || '').split(';').map(function (d) { return d.trim(); }).filter(Boolean).map(wetVan).filter(function (w) { return w.naam; });
   }
+  // wettelijk is in de bron een boolean (oud) of { altijd, voorwaarde, voorwaardeTekst } (nieuw).
+  // Voorzichtige kant: ook eisen die gelden zodra er persoonsgegevens of een verwerker zijn, tellen als ondergrens en kunnen niet vervallen.
+  function isWettelijk(a) {
+    var w = a && a.wettelijk;
+    if (w === true) return true;
+    if (!w || typeof w !== 'object') return false;
+    return w.altijd === true || w.voorwaarde === 'persoonsgegevens' || w.voorwaarde === 'verwerker';
+  }
+
   function wettelijkRegel(e) {
     if (!e || !e.wettelijk || !e.ondergrens) return '';
     return 'Wettelijk: ' + e.ondergrens.replace(/\.$/, '') + '. Bron: ' + (e.wetten || wetBronnen(e.ondergrens)).map(function (w) { return w.naam; }).join(', ');
@@ -775,8 +784,8 @@
     var uit = [], nr = 0;
     // Wettelijke eisen eerst: dat is de ondergrens.
     var volgorde = [];
-    groepen.forEach(function (g) { g.forEach(function (paar) { if (paar[0].wettelijk === true) volgorde.push(paar); }); });
-    groepen.forEach(function (g) { g.forEach(function (paar) { if (paar[0].wettelijk !== true) volgorde.push(paar); }); });
+    groepen.forEach(function (g) { g.forEach(function (paar) { if (isWettelijk(paar[0])) volgorde.push(paar); }); });
+    groepen.forEach(function (g) { g.forEach(function (paar) { if (!isWettelijk(paar[0])) volgorde.push(paar); }); });
     [volgorde].forEach(function (g) {
       g.forEach(function (paar) {
         var a = paar[0];
@@ -785,8 +794,8 @@
         var eis = {
           id: id, nr: '', titel: vul(a.titel || '', ctx), hoofdstuk: vul(a.hoofdstuk || '', ctx),
           tekst: plat(a.leden, ctx), motivering: bouwMotivering(state, compartiment, a, ctx),
-          bron: vul(a.bron, ctx), aangepast: false, wettelijk: a.wettelijk === true,
-          ondergrens: a.wettelijk === true ? vul(a.ondergrens || '', ctx) : ''
+          bron: vul(a.bron, ctx), aangepast: false, wettelijk: isWettelijk(a),
+          ondergrens: isWettelijk(a) ? vul(a.ondergrens || '', ctx) : ''
         };
         if (eis.wettelijk) eis.wetten = wetBronnen(eis.ondergrens);
         var opg = opgenomenVan(compartiment.niveau, id);

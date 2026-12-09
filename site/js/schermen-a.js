@@ -1043,14 +1043,16 @@
     var inv = invoerVan(state), h = '';
     if (w === 'woorden') {
       h += '<div class="veld"><label class="veld__label" for="invoer-tekst">In eigen woorden beschrijven</label>' +
-        '<textarea class="invoer plak__vak" id="invoer-tekst" rows="5" maxlength="4000"></textarea></div>' +
+        '<textarea class="invoer plak__vak" id="invoer-tekst" rows="5" maxlength="4000"></textarea>' +
+        '<div class="aanbevelingen" id="aanbevelingen-woorden" aria-live="polite"></div></div>' +
         '<p><button type="button" class="knop knop--secundair" id="invoer-zet-om" data-actie="zet-om">Zet om</button></p>';
     }
     if (w === 'document') {
       h += '<div class="veld"><label class="veld__label" for="invoer-document">Word- of PDF-bestand</label>' +
         '<input class="invoer" type="file" id="invoer-document" accept=".docx,.pdf,.txt"></div>' +
         '<div class="veld"><label class="veld__label" for="invoer-document-tekst">Of plak hier de tekst</label>' +
-        '<textarea class="invoer plak__vak" id="invoer-document-tekst" rows="5" maxlength="40000"></textarea></div>' +
+        '<textarea class="invoer plak__vak" id="invoer-document-tekst" rows="5" maxlength="40000"></textarea>' +
+        '<div class="aanbevelingen" id="aanbevelingen-document" aria-live="polite"></div></div>' +
         '<p><button type="button" class="knop knop--secundair" id="invoer-lees-document" data-actie="lees-document">Lees in</button></p>' +
         '<div id="invoer-document-status" aria-live="polite">' + documentStatusHtml() + '</div>';
     }
@@ -1123,6 +1125,54 @@
     if (tekstVak) tekstVak.value = inv.tekst;
     vulFormulier(el, state);
 
+    // Vergelijkbare tenders onder het invoervak: meebewegend tijdens het typen.
+    var aanbTimer = null;
+    function aanbHtml(tekst) {
+      var AB = CS.aanbevelingen;
+      if (!AB || !String(tekst || '').trim()) return '';
+      var r = AB.geef(tekst, { tendersoort: aankoopVan(state).tender });
+      var h = '';
+      if (r.tenders.length) {
+        h += '<h3 class="aanbevelingen__kop">Vergelijkbare tenders</h3><ul class="lijst">' + r.tenders.map(function (t) {
+          return '<li><a href="' + esc(t.url) + '" target="_blank" rel="noopener">' + esc(t.titel) + '</a> (' + esc(t.organisatie) + (t.jaar ? ', ' + t.jaar : '') + ')</li>';
+        }).join('') + '</ul>';
+      }
+      if (r.onderwerpen.length) {
+        h += '<h3 class="aanbevelingen__kop">Vaak genoemd in vergelijkbare tenders</h3><p>' + r.onderwerpen.map(function (o) {
+          return '<button type="button" class="knop knop--secundair knop--klein" data-aanbeveling="' + esc(o.tekst) + '">+ ' + esc(o.tekst) + '</button>';
+        }).join(' ') + '</p>';
+      }
+      return h;
+    }
+    function aanbVul(vakId, uitId, tekst, direct) {
+      var c = q(uitId);
+      if (!c) return;
+      clearTimeout(aanbTimer);
+      function doe() { var c2 = q(uitId); if (c2) c2.innerHTML = aanbHtml(tekst !== undefined ? tekst : (q(vakId) || {}).value); }
+      if (direct) doe(); else aanbTimer = setTimeout(doe, 250);
+    }
+    ui.aanbDoc = ui.aanbDoc || '';
+    if (q('#aanbevelingen-woorden')) aanbVul('#invoer-tekst', '#aanbevelingen-woorden', inv.tekst, true);
+    if (q('#aanbevelingen-document')) aanbVul('#invoer-document-tekst', '#aanbevelingen-document', ui.aanbDoc, true);
+    el.addEventListener('input', function (e) {
+      var t = e.target;
+      if (t && t.id === 'invoer-tekst') aanbVul('#invoer-tekst', '#aanbevelingen-woorden');
+      else if (t && t.id === 'invoer-document-tekst') { ui.aanbDoc = t.value; aanbVul('#invoer-document-tekst', '#aanbevelingen-document'); }
+    });
+    el.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('[data-aanbeveling]');
+      if (!b) return;
+      var w = b.closest('#aanbevelingen-woorden') ? '#invoer-tekst' : '#invoer-document-tekst';
+      var uit = w === '#invoer-tekst' ? '#aanbevelingen-woorden' : '#aanbevelingen-document';
+      var vak = q(w);
+      if (!vak) return;
+      var cur = vak.value || (w === '#invoer-document-tekst' ? ui.aanbDoc : '') || '';
+      vak.value = (cur && !/[\s]$/.test(cur) ? cur + ', ' : cur) + b.getAttribute('data-aanbeveling');
+      if (w === '#invoer-tekst') { inv.tekst = vak.value; bewaar(app); } else ui.aanbDoc = vak.value;
+      aanbVul(w, uit, vak.value, true);
+      vak.focus();
+    });
+
     function veldWijzig(t) {
       var id = t.getAttribute('data-veld'), ti = CS.tenderinvoer, v = null;
       ti.velden(aankoopVan(state).tender).forEach(function (x) { if (x.id === id) v = x; });
@@ -1161,6 +1211,7 @@
       try { lees = file ? DI.leesDocument(file) : Promise.resolve(DI.leesTekst(plak)); } catch (e) { lees = Promise.reject(e); }
       Promise.resolve(lees).then(function (doc) {
         ui.docWaarschuwingen = doc.waarschuwingen || [];
+        ui.aanbDoc = doc.tekst || '';
         return DI.naarVoorstel(doc.tekst, tender, {});
       }).then(function (voorstel) {
         var b = DI.bevestig(voorstel);
