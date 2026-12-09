@@ -16006,7 +16006,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   function procent(kans) { return getal(Number(kans) * 100) + '%'; }
   function meervoud(n, een, meer) { return n + ' ' + (n === 1 ? een : meer); }
   function enc(x) { return encodeURIComponent(x); }
-  function idVan(x) { return String(x).replace(/[^A-Za-z0-9_-]/g, '_'); }
+  // Uniek per kaart: dezelfde voorstellen kunnen in meer onderdelen op één scherm staan.
+  function domId(nr, x) { return 'os-d-' + nr + '-' + String(x).replace(/[^A-Za-z0-9_-]/g, '_'); }
   function chip(t) { return '<span class="label label--neutraal">' + esc(t) + '</span>'; }
   function niveauKop(id) {
     var n = lijstVan(CS.regels && CS.regels.niveaus).filter(function (x) { return x.id === id; })[0] || {};
@@ -16015,7 +16016,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   // Uitklapblok dat zijn stand onthoudt, ook als de kaart opnieuw getekend wordt.
   function uitklap(p, sleutel, kop, inhoud, standaardOpen, klasse) {
     var open = p.open[sleutel] == null ? !!standaardOpen : p.open[sleutel];
-    return '<details class="' + (klasse || 'uitklap') + '" data-os-d="' + esc(sleutel) + '"' + (open ? ' open' : '') + '><summary id="os-d-' + esc(idVan(sleutel)) + '">' + kop + '</summary>' +
+    return '<details class="' + (klasse || 'uitklap') + '" data-os-d="' + esc(sleutel) + '"' + (open ? ' open' : '') + '><summary id="' + esc(domId(p.nr, sleutel)) + '">' + kop + '</summary>' +
       '<div class="os-inhoud">' + inhoud + '</div></details>';
   }
   function bronRegel(b) {
@@ -16137,11 +16138,11 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (!f || f.vid !== v.id) { return ''; }
     var h = '<div class="os-form">';
     if (f.soort === 'andere-waarde') {
-      h += '<div class="veld"><label for="os-waarde">Uw waarde' + (v.eenheid ? ' (eenheid: ' + esc(v.eenheid) + ')' : '') + '</label>' +
-        '<input type="text" id="os-waarde" class="invoer" maxlength="200" data-os-form="waarde" value="' + esc(f.waarde || '') + '"></div>';
+      h += '<div class="veld"><label for="os-waarde-' + p.nr + '">Uw waarde' + (v.eenheid ? ' (eenheid: ' + esc(v.eenheid) + ')' : '') + '</label>' +
+        '<input type="text" id="os-waarde-' + p.nr + '" class="invoer" maxlength="200" data-os-form="waarde" value="' + esc(f.waarde || '') + '"></div>';
     }
-    h += '<div class="veld"><label for="os-reden">' + (f.soort === 'afgewezen' ? 'Waarom wijst u dit af?' : 'Waarom deze waarde?') + '</label>' +
-      '<textarea id="os-reden" class="invoer" rows="3" maxlength="2000" data-os-form="reden">' + esc(f.reden || '') + '</textarea></div>';
+    h += '<div class="veld"><label for="os-reden-' + p.nr + '">' + (f.soort === 'afgewezen' ? 'Waarom wijst u dit af?' : 'Waarom deze waarde?') + '</label>' +
+      '<textarea id="os-reden-' + p.nr + '" class="invoer" rows="3" maxlength="2000" data-os-form="reden">' + esc(f.reden || '') + '</textarea></div>';
     return h + '<div class="knoppenrij os-knoppen"><button type="button" class="knop knop--primair knop--klein" data-os="form-opslaan">Opslaan</button>' +
       '<button type="button" class="knop knop--secundair knop--klein" data-os="form-annuleer">Annuleren</button></div></div>';
   }
@@ -16154,7 +16155,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var h = kandidaatHtml(v, sig);
     h += vlaggenHtml(sig.vlaggen, function (x) {
       var a = x.code === 'alternatief-past-beter' ? alts[x.alternatief] : null;
-      return a ? esc(' Dit gaat om alternatief ' + (x.alternatief + 1) + ': ' + a.waarde + ' (' + ((a.bron && a.bron.titel) || '') + ').') : '';
+      return a ? esc(' Zie alternatief ' + (x.alternatief + 1) + ' hieronder.') : '';
     });
     if (v.status !== 'voorgesteld') { h += '<p class="toelichting">' + esc('Status: ' + v.status + '.') + '</p>'; }
     if (v.toelichting) { h += '<p class="toelichting">' + esc(v.toelichting) + '</p>'; }
@@ -16197,7 +16198,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     }
     if (v.volgordeRegel && alts.length) { h += '<p class="toelichting">' + esc(v.volgordeRegel) + '</p>'; }
     return '<details class="os-eis os-eis--' + esc(status) + '" data-os-d="' + esc(v.id) + '" data-os-vid="' + esc(v.id) + '"' + (p.open[v.id] ? ' open' : '') + '>' +
-      '<summary id="os-d-' + esc(idVan(v.id)) + '">' + kop + '</summary><div class="os-eis__inhoud">' + h + '</div></details>';
+      '<summary id="' + esc(domId(p.nr, v.id)) + '">' + kop + '</summary><div class="os-eis__inhoud">' + h + '</div></details>';
   }
   function voorstellenHtml(p, uit) {
     var alle = lijstVan(uit.voorstellen), volgorde = uit.beoordelingsvolgorde || {};
@@ -16253,7 +16254,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       (wacht ? '<p class="toelichting">' + esc(meervoud(wacht, 'clausule is', 'clausules zijn') + ' nog niet gecontroleerd.') + '</p>' : '') +
       (nietGedraaid.length ? '<p class="toelichting">' + esc('Metis niet gedraaid bij ' + meervoud(nietGedraaid.length, 'clausule', 'clausules') + ': ' + (nietGedraaid[0].signalen.reden || '')) + '</p>' : '') +
       (gevlagd.length ? '<ul class="lijst">' + gevlagd.map(function (c) { return '<li><strong>' + esc(c.titel) + '</strong>' + vlaggenHtml(c.signalen.vlaggen) + '</li>'; }).join('') + '</ul>' :
-        '<p class="toelichting">Nog geen vlaggen. Dat is geen goedkeuring.</p>'), gevlagd.length > 0);
+        '<p class="toelichting">Nog geen vlaggen. Dat is geen goedkeuring.</p>'));
     var af = lijstVan(uit.selectie && uit.selectie.afvallers);
     var gemist = af.filter(function (a) { return a.signalen && lijstVan(a.signalen.vlaggen).some(function (x) { return x.code === 'mogelijk-gemist'; }); });
     var nietGevraagd = af.filter(function (a) { return a.signalen && a.signalen.bron === 'niet-gedraaid'; }).length;
@@ -16278,7 +16279,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   }
   function resultaatHtml(i, p) {
     var uit = p.uit, h = '';
-    if (isMock(uit)) { h += '<div class="melding melding--waarschuwing"><p><strong>MOCK.</strong> ' + esc(uit.mockUitleg || 'Er draait geen echt model. De waarden en kansen zijn onzin.') + '</p></div>'; }
+    if (isMock(uit)) { h += '<div class="melding melding--waarschuwing"><p><strong>MOCK.</strong> ' + esc(String(uit.mockUitleg || 'Er draait geen echt model. De waarden en kansen zijn onzin.').replace(/^MOCK:\s*een/, 'Een')) + '</p></div>'; }
     if (p.stale) { h += '<div class="melding melding--waarschuwing"><p>Uw keuzes zijn veranderd sinds dit resultaat. Wat hieronder staat hoort bij de oude keuzes. Kies onderaan "Opnieuw meetbaar maken".</p></div>'; }
     var f = [['chat', uit.ai], ['Metis (waarden)', uit.metis], ['Metis (clausules)', uit.metisClausules], ['Metis (afvallers)', uit.metisAfvallers]]
       .filter(function (x) { return x[1] && x[1].fouten > 0; });
@@ -16294,6 +16295,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var kaart = KAARTEN[i];
     if (!kaart) { return ''; }
     var p = paneel(i);
+    p.nr = i;
     var h = '<h3 class="os-kaart__titel">' + niveauKop(niveauVan(kaart.comp)) + '</h3>';
     var nee = onmogelijk(HUIDIG, kaart.comp);
     if (nee) { return h + '<p class="toelichting">' + esc(nee) + '</p>'; }
@@ -16329,7 +16331,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     el.innerHTML = kaartHtml(i);
     p.focus = '';
     var f = focus && d.getElementById(focus);
-    if (f && el.contains(f)) {
+    if (f) {
       try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); }
       if (cursor) { try { f.setSelectionRange(cursor[0], cursor[1]); } catch (e) { /* niet bij elk veld */ } }
     }
@@ -16447,7 +16449,11 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     p.bezigItem = vid; p.itemFout[vid] = ''; teken(i);
     vraag('POST', '/api/meetbaar/' + enc(id) + '/voorstellen/' + enc(vid) + '/oordeel', body).then(function (uit) {
       p.bezigItem = '';
-      if (p.uit && p.uit.id === id) { neemOver(p, uit); p.form = null; p.focus = 'os-d-' + idVan(vid); }
+      if (p.uit && p.uit.id === id) {
+        neemOver(p, uit);
+        if (p.form && p.form.vid === vid) { p.form = null; } // een concept bij een ander voorstel blijft staan
+        p.focus = domId(indexVan(p), vid);
+      }
       tekenPaneel(p);
     }, function (e) { p.bezigItem = ''; p.itemFout[vid] = foutTekst(e); tekenPaneel(p); });
   }
@@ -16482,8 +16488,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     else if (actie === 'akkoord') { oordeel(i, vid, { oordeel: 'akkoord' }); }
     else if (actie === 'alternatief') { oordeel(i, vid, { oordeel: 'andere-waarde', alternatief: Number(knop.getAttribute('data-os-alt')) }); }
     else if (actie === 'andere-waarde' || actie === 'afgewezen') {
-      p.form = { vid: vid, soort: actie }; p.itemFout[vid] = ''; p.focus = actie === 'afgewezen' ? 'os-reden' : 'os-waarde'; teken(i);
-    } else if (actie === 'form-annuleer') { p.form = null; p.itemFout[vid] = ''; p.focus = 'os-d-' + idVan(vid); teken(i); }
+      p.form = { vid: vid, soort: actie }; p.open[vid] = true; p.itemFout[vid] = ''; p.focus = (actie === 'afgewezen' ? 'os-reden-' : 'os-waarde-') + i; teken(i);
+    } else if (actie === 'form-annuleer') { p.form = null; p.itemFout[vid] = ''; p.focus = domId(i, vid); teken(i); }
     else if (actie === 'form-opslaan' && p.form) {
       var waarde = String(p.form.waarde || '').trim(), reden = String(p.form.reden || '').trim();
       if (p.form.soort === 'andere-waarde' && !waarde) { p.itemFout[vid] = 'Vul uw waarde in.'; teken(i); return; }
