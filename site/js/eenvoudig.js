@@ -346,8 +346,9 @@
     var v = voorstel(), n = niveau(), l = eisenlijst(), k = bijKantoor(), t = soort(tender()) || {};
     var concept = k.length || v.twijfel;
     var datum = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
-    var h = '<article class="e-rapport" style="--accent:#' + huisstijl().kleur + '">' +
-      '<header class="r-kop"><div class="r-org">' + esc(opdrachtgever()) + '</div><div class="r-stempel' + (concept ? ' concept' : '') + '">' + (concept ? 'Concept' : 'Gereed') + '</div></header>' +
+    var hs = huisstijl();
+    var h = '<article class="e-rapport" style="--accent:#' + hs.kleur + ';--accent2:#' + hs.kleur2 + (hs.web ? ';font-family:' + esc(hs.web) : '') + '">' +
+      '<header class="r-kop"><div class="r-org"><span class="r-logovak">[logo gemeente]</span> ' + esc(opdrachtgever()) + '</div><div class="r-stempel' + (concept ? ' concept' : '') + '">' + (concept ? 'Concept' : 'Gereed') + '</div></header>' +
       '<h1>Beschermingsniveau en eisen</h1><p class="r-sub">' + esc(S.naam || t.label || 'Uw inkoop') + ' &middot; ' + esc(datum) + '</p>' +
       '<section class="r-uitkomst"><div class="r-getal"><small>SEAL</small>' + n.eis + '</div><div><p><strong>Uw contract vraagt beschermingsniveau ' + n.eis + '.</strong>' +
       (n.streef > n.eis ? ' Een aanbieder die niveau ' + n.streef + ' haalt, krijgt extra punten bij de gunning.' : '') + '</p><p>' + esc(BETEKENIS[n.eis]) + '</p>' +
@@ -386,7 +387,7 @@
     if (lv) h += '<h2>Bijlage B. Overweegt u open source?</h2><p class="r-klein">Toets dan of het project levensvatbaar is. Vaste drempels, aanname van het team:</p><ul class="r-klein">' +
       lv.regels.map(function (r) { return '<li><strong>' + esc(r.naam) + '.</strong> ' + esc(r.waarom) + '</li>'; }).join('') + '</ul>';
     h += '<footer class="r-voet"><p><strong>Verantwoordelijk:</strong> ' + esc(S.aftekenaar) + (S.functie ? ', ' + esc(S.functie) : '') + ', ' + esc(opdrachtgever()) + '. Handtekening: ______________________</p>' +
-      '<p>Dit rapport is gemaakt met vaste rekenregels. Geen AI heeft iets besloten. De eisen zijn een voorstel van het team en nog niet getoetst door een jurist of het Kantoor. Geen juridisch advies.</p></footer></article>';
+      '<p>Dit rapport is gemaakt met vaste rekenregels. Geen AI heeft iets besloten. De eisen zijn een voorstel van het team en nog niet getoetst door een jurist of het Kantoor. Geen juridisch advies.</p><p class="r-demo">' + esc(demoRegel()) + '</p></footer></article>';
     return h;
   }
 
@@ -397,43 +398,52 @@
   }
 
   // Huisstijl per organisatie: alleen in het eindproduct (rapport en contractsjabloon), de site zelf blijft in één stijl.
-  // Kleuren zijn een demo-benadering van het team, geen officiële huisstijl. Den Haag volgt de opmaak uit contracten/sjabloon-teksten.js.
+  // Lettertype en kleuren gemeten op de eigen website van de gemeente (10 dec 2026); Den Haag-teksten uit openbare stukken op TenderNed
+  // (contracten/generator/data.py). Bewust zonder logo en met de regel "Demo": het blijft een nagebouwd sjabloon, geen stuk van de gemeente.
   var HUISSTIJL = {
-    'Den Haag': { kleur: '00804A', adres: 'zetelende te 2511 BT Den Haag aan het Spui 70', voorwaarden: 'GIBIT 2023 (controleer of inmiddels GIBIT 2025 geldt)' },
-    'Amsterdam': { kleur: 'EC0000', adres: 'zetelende te 1011 PN Amsterdam aan het Amstel 1' },
-    'Purmerend': { kleur: '005EA5' }
+    'Den Haag': { kleur: '1160A0', kleur2: '1C8641', font: 'TheSans', web: 'TheSans, Arial, sans-serif',
+      adres: 'zetelende te 2511 BT Den Haag aan het Spui 70', vertegenwoordiger: 'daartoe aangewezen door de burgemeester of door het college van burgemeester en wethouders',
+      voorwaarden: 'GIBIT 2023 (volgens denhaag.nl de voorwaarden voor alle ICT-opdrachten; controleer of inmiddels GIBIT 2025 geldt)',
+      voorblad: ['Concept Overeenkomst {aankoop}', '[INVULLEN: dienst, bijvoorbeeld DPZ]', '[INVULLEN: looptijd, bijvoorbeeld 2027-2031]', 'Gemeente Den Haag', '-', '[Leverancier]'],
+      kop: ['OVEREENKOMST', '{aankoop}', 'Kenmerk [INVULLEN: aanbestedingsnummer]'],
+      slot: ['Aldus op de laatste van de twee hierna genoemde data overeengekomen en in tweevoud ondertekend,', 'Den Haag, [datum]          [Plaats], [datum]', '[functienaam ondertekenaar]          [naam Leverancier]', '[naam ondertekenaar]          [functie en naam ondertekenaar]'],
+      paraaf: 'Paraaf Opdrachtgever:            Paraaf Leverancier:' },
+    'Amsterdam': { kleur: '004699', kleur2: 'EC0000', font: 'Amsterdam Sans', web: '"Amsterdam Sans", Arial, sans-serif',
+      adres: 'gevestigd te 1011 PN Amsterdam aan het Amstel 1', vertegenwoordiger: 'daartoe gemandateerd door het college van burgemeester en wethouders' },
+    'Purmerend': { kleur: '00365F', kleur2: '007C57', font: 'Cantarell', web: 'Cantarell, Arial, sans-serif' }
   };
   function huisstijl() {
-    var h = HUISSTIJL[orgKort()] || {};
-    return { kleur: CS.docx ? CS.docx.kleurHex(h.kleur || CS.docx.STANDAARD) : (h.kleur || '154273'), adres: h.adres || 'gevestigd te [INVULLEN: adres]', voorwaarden: h.voorwaarden || (orgGroep() === 'gemeente' ? 'GIBIT (controleer de geldende versie)' : 'ARBIT (controleer de geldende versie)') };
+    var h = HUISSTIJL[orgKort()] || {}, std = CS.docx ? CS.docx.STANDAARD.slice(1) : '154273';
+    return { eigen: !!HUISSTIJL[orgKort()], kleur: h.kleur || std, kleur2: h.kleur2 || h.kleur || std, font: h.font || 'Calibri', web: h.web || '',
+      adres: h.adres || 'gevestigd te [INVULLEN: adres]', vertegenwoordiger: h.vertegenwoordiger || 'daartoe bevoegd',
+      voorwaarden: h.voorwaarden || (orgGroep() === 'gemeente' ? 'GIBIT (controleer de geldende versie)' : 'ARBIT (controleer de geldende versie)'),
+      voorblad: h.voorblad || ['Concept Overeenkomst {aankoop}', '[INVULLEN: looptijd]', opdrachtgever(), '-', '[Leverancier]'],
+      kop: h.kop || ['OVEREENKOMST', '{aankoop}', 'Kenmerk [INVULLEN: aanbestedingsnummer]'],
+      slot: h.slot || ['Aldus overeengekomen en in tweevoud ondertekend,', orgKort() + ', [datum]          [Plaats], [datum]', '[functie en naam ondertekenaar]          [naam en functie Leverancier]'],
+      paraaf: h.paraaf || 'Paraaf Opdrachtgever:            Paraaf Leverancier:' };
   }
+  function demoRegel() { return 'Demo: nagebouwd sjabloon van een hackathonteam, geen document van ' + opdrachtgever().replace(/^Gemeente/, 'de gemeente') + '.'; }
   // Voorblad, partijen en slot van het contractsjabloon, in de opmaak van de organisatie. Daarna volgen de eisen uit het rapport.
   function contractBlokken() {
     var t = soort(tender()) || {}, wie = opdrachtgever(), hs = huisstijl(), aankoop = S.naam || t.label || 'uw inkoop';
     var p = function (tekst, b) { return { soort: 'p', runs: [{ t: tekst, b: !!b }] }; };
-    return {
-      voor: [
-        { soort: 'h1', runs: [{ t: 'Concept overeenkomst ' + aankoop }] },
-        p(wie + ' - [Leverancier]'), p('Kenmerk: [INVULLEN: aanbestedingsnummer]. Looptijd: [INVULLEN].'),
-        { soort: 'h2', runs: [{ t: 'Partijen' }] },
-        p('1. ' + (orgGroep() === 'gemeente' ? 'De ' + wie.charAt(0).toLowerCase() + wie.slice(1) : wie) + ', ' + hs.adres + ', te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], hierna te noemen: Opdrachtgever;'),
-        p('2. [INVULLEN: volledige statutaire naam Leverancier], statutair gevestigd te [INVULLEN: plaats], ingeschreven bij de Kamer van Koophandel onder nummer [INVULLEN], hierna te noemen: Leverancier.'),
-        p('Op deze overeenkomst zijn van toepassing: ' + hs.voorwaarden + '. De eisen hieronder gaan voor als zij strenger zijn.'),
-        p('Beschermingsniveau: SEAL ' + niveau().eis + '. De onderbouwing en de volledige eisen staan hieronder.', true)
-      ],
-      na: [
-        { soort: 'h2', runs: [{ t: 'Ondertekening' }] },
-        p('Aldus overeengekomen en in tweevoud ondertekend.'),
-        p(orgKort() + ', [datum]          [Plaats], [datum]'),
-        p('[functie en naam ondertekenaar]          [naam en functie Leverancier]')
-      ]
-    };
+    var vul = function (r) { return r.replace('{aankoop}', aankoop); };
+    var voor = hs.voorblad.map(function (r, i) { return { soort: 'voorblad', voor: i === 0 ? 2400 : 0, runs: [{ t: vul(r), b: i === 0, sz: i === 0 ? 48 : 28, kleur: i === 0 ? hs.kleur : '333333' }] }; });
+    voor.push({ soort: 'voorblad', voor: 2400, runs: [{ t: demoRegel(), sz: 18, kleur: '888888' }] }, { soort: 'pagina' });
+    hs.kop.forEach(function (r, i) { voor.push({ soort: 'voorblad', runs: [{ t: vul(r), b: i < 2, sz: i === 0 ? 32 : 24, kleur: i === 0 ? hs.kleur : '333333' }] }); });
+    voor.push({ soort: 'h2', runs: [{ t: 'Partijen' }] },
+      p('1. ' + (orgGroep() === 'gemeente' ? 'De ' + wie.charAt(0).toLowerCase() + wie.slice(1) : wie) + ', ' + hs.adres + ', te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], ' + hs.vertegenwoordiger + ', hierna te noemen: Opdrachtgever;'),
+      p('2. [INVULLEN: volledige statutaire naam Leverancier], statutair gevestigd te [INVULLEN: plaats], ingeschreven bij de Kamer van Koophandel onder nummer [INVULLEN: KvK-nummer], te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: naam, functie], hierna te noemen: Leverancier;'),
+      p('Op deze overeenkomst zijn van toepassing: ' + hs.voorwaarden + '. De eisen hieronder gaan voor als zij strenger zijn.'),
+      p('Beschermingsniveau: SEAL ' + niveau().eis + '. De onderbouwing en de volledige eisen staan hieronder.', true), { soort: 'pagina' });
+    return { voor: voor, na: [{ soort: 'h2', runs: [{ t: 'Ondertekening' }] }].concat(hs.slot.map(function (r) { return p(r); })) };
   }
   var DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
   function docxBytes() {
     var t = soort(tender()) || {}, c = contractBlokken(), k = bijKantoor(), v = voorstel();
-    return CS.docx.maak({ titel: 'Contractsjabloon: ' + (S.naam || t.label || 'uw inkoop'), organisatie: opdrachtgever(), kleur: huisstijl().kleur,
-      status: (k.length || v.twijfel) ? 'Concept' : 'Gereed', demo: false, blokken: c.voor.concat(CS.docx.vanHtml(rapportHtml(true)), c.na) });
+    var hs = huisstijl();
+    return CS.docx.maak({ titel: 'Overeenkomst ' + (S.naam || t.label || 'uw inkoop'), organisatie: opdrachtgever(), kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font,
+      logoVak: '[logo gemeente]', voetregels: [hs.paraaf, demoRegel()], status: 'Concept', demo: true, blokken: c.voor.concat(CS.docx.vanHtml(rapportHtml(true)), c.na) });
   }
   function wordBestand() { download(docxBytes(), DOCX_TYPE, 'contractsjabloon-' + slug() + '.docx'); }
 

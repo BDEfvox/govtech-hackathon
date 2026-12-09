@@ -96,6 +96,8 @@
     var body = (o.blokken || []).map(function (b) {
       if (b.soort === 'tabel') return tabelXml(b.rijen || [], kleur);
       if (b.soort === 'li') return alinea('Lijst', b.runs, { inspring: 567 });
+      if (b.soort === 'pagina') return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+      if (b.soort === 'voorblad') return '<w:p><w:pPr><w:spacing w:before="' + (b.voor || 0) + '" w:after="120"/></w:pPr>' + (b.runs || []).map(function (r) { return runXml(r, '<w:color w:val="' + (r.kleur ? kleurHex(r.kleur) : kleur) + '"/><w:sz w:val="' + (r.sz || 22) + '"/><w:szCs w:val="' + (r.sz || 22) + '"/>'); }).join('') + '</w:p>';
       var stijl = { h1: 'Kop1', h2: 'Kop2', h3: 'Kop3', klein: 'Klein' }[b.soort] || '';
       return alinea(stijl, b.runs);
     }).join('');
@@ -103,16 +105,17 @@
       '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1418" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>';
     return KOP + '<w:document ' + NS + '><w:body>' + body + sect + '</w:body></w:document>';
   }
-  function stijlenXml(kleur) {
+  function stijlenXml(kleur, o) {
+    o = o || {}; var f = x(o.lettertype || 'Calibri'), k2 = o.kleur2 ? kleurHex(o.kleur2) : kleur;
     function par(id, naam, rpr, ppr, basis, volgende) {
       return '<w:style w:type="paragraph" w:styleId="' + id + '"><w:name w:val="' + naam + '"/>' + (basis ? '<w:basedOn w:val="' + basis + '"/>' : '') +
         (volgende ? '<w:next w:val="' + volgende + '"/>' : '') + '<w:qFormat/>' + (ppr ? '<w:pPr>' + ppr + '</w:pPr>' : '') + (rpr ? '<w:rPr>' + rpr + '</w:rPr>' : '') + '</w:style>';
     }
-    return KOP + '<w:styles ' + NS + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri" w:eastAsia="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="nl-NL"/></w:rPr></w:rPrDefault>' +
+    return KOP + '<w:styles ' + NS + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + f + '" w:hAnsi="' + f + '" w:cs="' + f + '" w:eastAsia="' + f + '"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="nl-NL"/></w:rPr></w:rPrDefault>' +
       '<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
       '<w:style w:type="paragraph" w:default="1" w:styleId="Standaard"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
       par('Kop1', 'heading 1', '<w:b/><w:color w:val="' + kleur + '"/><w:sz w:val="40"/><w:szCs w:val="40"/>', '<w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="0"/>', 'Standaard', 'Standaard') +
-      par('Kop2', 'heading 2', '<w:b/><w:color w:val="' + kleur + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>', '<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="' + kleur + '"/></w:pBdr><w:spacing w:before="320" w:after="100"/><w:outlineLvl w:val="1"/>', 'Standaard', 'Standaard') +
+      par('Kop2', 'heading 2', '<w:b/><w:color w:val="' + k2 + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>', '<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="' + kleur + '"/></w:pBdr><w:spacing w:before="320" w:after="100"/><w:outlineLvl w:val="1"/>', 'Standaard', 'Standaard') +
       par('Kop3', 'heading 3', '<w:b/><w:sz w:val="24"/><w:szCs w:val="24"/>', '<w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="2"/>', 'Standaard', 'Standaard') +
       par('Lijst', 'List Paragraph', '', '<w:spacing w:after="60"/>', 'Standaard') +
       par('Klein', 'Small', '<w:color w:val="555555"/><w:sz w:val="18"/><w:szCs w:val="18"/>', '', 'Standaard') +
@@ -125,13 +128,15 @@
   function koptekstXml(o, kleur) {
     var rechts = [o.status, o.demo ? 'Demo' : ''].filter(Boolean).join(' · ');
     return KOP + '<w:hdr ' + NS + '><w:p><w:pPr><w:pStyle w:val="Koptekst"/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="' + kleur + '"/></w:pBdr></w:pPr>' +
+      (o.logoVak ? runXml({ t: ' ' + o.logoVak + ' ' }, '<w:color w:val="888888"/><w:sz w:val="16"/><w:szCs w:val="16"/><w:bdr w:val="single" w:sz="4" w:space="0" w:color="AAAAAA"/>') + '<w:r><w:t xml:space="preserve">  </w:t></w:r>' : '') +
       runXml({ t: o.organisatie || '', b: true }, '<w:color w:val="' + kleur + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>') +
       (rechts ? '<w:r><w:tab/></w:r>' + runXml({ t: rechts, b: true }, '<w:color w:val="' + kleur + '"/>') : '') + '</w:p></w:hdr>';
   }
   function voettekstXml(o) {
     var veld = function (code) { return '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ' + code + ' </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'; };
     return KOP + '<w:ftr ' + NS + '><w:p><w:pPr><w:pStyle w:val="Koptekst"/></w:pPr>' + runXml({ t: o.titel || '' }, '<w:color w:val="555555"/><w:sz w:val="18"/>') +
-      '<w:r><w:tab/></w:r>' + runXml({ t: 'Pagina ' }, '<w:sz w:val="18"/>') + veld('PAGE') + '</w:p></w:ftr>';
+      '<w:r><w:tab/></w:r>' + runXml({ t: 'Pagina ' }, '<w:sz w:val="18"/>') + veld('PAGE') + '</w:p>' +
+      (o.voetregels || []).map(function (t) { return '<w:p><w:pPr><w:pStyle w:val="Koptekst"/></w:pPr>' + runXml({ t: t }, '<w:color w:val="555555"/><w:sz w:val="16"/><w:szCs w:val="16"/>') + '</w:p>'; }).join('') + '</w:ftr>';
   }
 
   function maak(o) {
@@ -150,7 +155,7 @@
       { naam: 'word/_rels/document.xml.rels', tekst: KOP + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + R + '/styles" Target="styles.xml"/>' +
         '<Relationship Id="rId10" Type="' + R + '/header" Target="header1.xml"/><Relationship Id="rId11" Type="' + R + '/footer" Target="footer1.xml"/></Relationships>' },
       { naam: 'word/document.xml', tekst: documentXml(o, kleur) },
-      { naam: 'word/styles.xml', tekst: stijlenXml(kleur) },
+      { naam: 'word/styles.xml', tekst: stijlenXml(kleur, o) },
       { naam: 'word/header1.xml', tekst: koptekstXml(o, kleur) },
       { naam: 'word/footer1.xml', tekst: voettekstXml(o) },
       { naam: 'docProps/core.xml', tekst: KOP + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
