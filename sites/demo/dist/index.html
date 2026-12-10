@@ -10469,7 +10469,7 @@ CS.tenderDocumenten = {
     if (!persoonsgegevensUitData(state)) h += veld('persoonsgegevens', 'Verwerkt de leverancier persoonsgegevens?', { ja: 'Ja', nee: 'Nee' }, k.persoonsgegevens);
     h += '<p>' + knop('start', opnieuw ? 'Opnieuw zoeken (uw oordelen vervallen)' : 'Zoek waarden in de bronnen', opnieuw ? 'secundair' : 'primair', mist.length ? ' disabled' : '') + '</p>';
     if (mist.length) h += '<p class="r-klein">Kies eerst ' + esc(mist.join(', ')) + '.</p>';
-    return h + '<p class="r-klein">Dit start live AI en kost tokens. Het duurt een minuut of langer. De server: ' + esc(apiBasis().replace(/^https?:\/\//, '')) + '.</p>';
+    return h + '<p class="r-klein">Dit start live AI en kost tokens. Het kan een minuut of langer duren. De server: ' + esc(apiBasis().replace(/^https?:\/\//, '')) + '.</p>';
   }
   function kandidaatHtml(k, geenMetis) {
     var h = '<p class="op-waarde"><strong>' + (k.waarde != null ? esc(k.waarde) : 'Geen waarde gevonden: vul zelf in') + '</strong> ' +
