@@ -1,6 +1,6 @@
 # Vormgeving: nieuwe schermen bouwen
 De wizard volgt de vormgeving van rijksoverheid.nl. `stijl.css` heeft de ontwerpwaarden, de basis en de paginaschil; `stijl-formulier.css` knoppen, velden, keuzes en de zoeklijst.
-`stijl-inhoud.css` heeft meldingen, tabellen, labels, kaarten, overzicht, uitklappers, eisen, Kantoor, downloads en document; `stijl-paneel.css` het paneel Ons systeem, onboarding en archief.
+`stijl-inhoud.css` heeft meldingen, tabellen, labels, kaarten, overzicht, uitklappers, eisen, Kantoor en downloads; `stijl-paneel.css` het paneel Ons systeem, onboarding en archief.
 `ambtenaar.html` met `eenvoudig.css` valt hier buiten.
 
 ## Vaste regels
@@ -96,16 +96,12 @@ Volgende en Vorige onder het scherm maakt `app.js`; stuur ze met `volgendeTekst`
 ```html
 <span class="label label--seal3">SEAL-3</span> <span class="label label--neutraal">Voorstel</span>
 ```
-**Kaart.** Een rand per niveau met `kaart--seal3`, `kaart--uitzoeken` of `kaart--buiten`. Zet meer kaarten in `kaartenrij`; `kaartenrij--een` houdt ze onder elkaar.
+**Kaart.**
 ```html
-<div class="kaartenrij kaartenrij--een">
-  <div class="kaart kaart--buiten">
-    <div class="kaart__kop"><h3 class="kaart__titel">Niet uitbesteed</h3></div>
-    <div class="kaart__inhoud"><p>Uw organisatie bewaart dit gegeven zelf.</p></div>
-  </div>
+<div class="kaart">
+  <div class="kaart__inhoud"><p>Uw organisatie bewaart dit gegeven zelf.</p></div>
 </div>
 ```
-Onderaan kan een `div.kaart__voet`.
 
 **Overzichtslijst.** Zeg in de verborgen tekst wát er gewijzigd wordt.
 ```html
@@ -127,7 +123,7 @@ Onderaan kan een `div.kaart__voet`.
 ## Breedte
 Tekst blijft in de smalle kolom. Wil een scherm brede onderdelen tonen, zet dan `inhoudBreed: true` in het schermobject. `app.js` geeft `main` dan de klasse `inhoud--breed`.
 
-- Op een breed scherm lopen dan door: een direct kind van het scherm met `tabelwrap`, `kaartenrij`, `document` of `kolomvoorbeeld`, of een losse `table`.
+- Op een breed scherm lopen dan door: een direct kind van het scherm met `tabelwrap` of `kolomvoorbeeld`, of een losse `table`.
 - Een omhullend element dat zo'n onderdeel (behalve een losse `table`) bevat, wordt in zijn geheel breed, ook de tekst erin. Zet tekst er dus naast, niet erin.
 - Een `tabel--rustig` in zijn `tabelwrap` blijft smal.
 
