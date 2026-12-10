@@ -124,6 +124,19 @@
       '<p class="tn-klein">Tussen haakjes: het niveau dat extra meeweegt bij de gunning.</p>';
   }
 
+  // Uitleg onder de matrix in gewone taal, zonder interne regelcodes (wens Octavian 10 dec).
+  function gewoneRedenen(v) {
+    var t = CS.matrix.tabel(), rij = {}, kol = {};
+    t.rijen.forEach(function (r) { rij[r.k] = r.label; }); t.kolommen.forEach(function (k) { kol[k.d] = k.label; });
+    var uit = ['K' + v.K + ': ' + (rij[v.K] || '') + '.', 'D' + v.D + ': ' + (kol[v.D] || '') + '.', 'Cel K' + v.K + ' en D' + v.D + ' geeft SEAL-' + v.eis + '.'];
+    if (v.streef > v.eis) {
+      var vervang = (v.redenen || []).some(function (r) { return /vervangtijd|moeilijk vervangbaar/i.test(r); });
+      uit.push(vervang ? 'De dienst is moeilijk te vervangen (langer dan 3 maanden) en bevat zware gegevens. Daarom telt SEAL-' + v.streef + ' extra mee bij de gunning; de eis blijft SEAL-' + v.eis + '.'
+        : 'SEAL-' + v.streef + ' telt extra mee bij de gunning; de eis blijft SEAL-' + v.eis + '.');
+    }
+    return uit;
+  }
+
   // Blok bovenaan Indeling en Resultaat.
   function html(state, opties) {
     var v = voorstel(state);
@@ -153,7 +166,7 @@
       '<p>Twee vaste vragen bepalen het niveau: hoe lang kan uw organisatie zonder deze dienst (K), en wat kan iemand met de gegevens als ze op straat liggen (D). K staat vast per soort tender, D per soort gegevens. De hoogste telt; SEAL-2 is altijd de ondergrens.</p>' +
       '<p class="tn-assen">Uw tender: kritikaliteit K' + v.K + ' en gegevens D' + v.D + '.</p>' +
       matrixTabel(v) +
-      '<ul class="tn-klein">' + (v.redenen || []).map(function (r) { return '<li>' + esc(String(r).replace(/^[A-Z][A-Za-z0-9-]*:\s*/, '')) + '</li>'; }).join('') + '</ul>' +
+      '<ul class="tn-klein">' + gewoneRedenen(v).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
       '</div></details>';
   }
 
