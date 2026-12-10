@@ -473,7 +473,10 @@
       return '<h3>' + esc(g.naam === 'Bijlage' ? 'Bijlagen bij het contract' : g.naam) + '</h3><' + lt + ' class="r-eisen' + (lt === 'ul' ? ' r-bijlagen' : '') + '">' + g.eisen.map(function (e) {
         return '<li><strong>' + esc(e.titel) + '</strong>' + (e.wettelijk ? ' <em>(wettelijk verplicht)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') +
           (knoppen ? (e.extra ? terugKnop(e.id) : eisKnop(e, v.eis, 'er-r-' + e.id)) : '') +
-          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('') : '<span class="r-klein r-reden"><br>' + esc(eersteZin(e.reden)) + '</span>') +
+          // De eis zelf (de contracttekst uit de database, ingevuld waar dat kan), daarna waarom (wens Octavian 10 dec).
+          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('')
+            : (lijst(e.tekst).length ? '<div class="r-eistekst">' + lijst(e.tekst).map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('') + '</div>' : '') +
+              '<span class="r-klein r-reden">' + (lijst(e.tekst).length ? '<strong>Waarom:</strong> ' : '<br>') + esc(eersteZin(e.reden)) + '</span>') +
           '<br><span class="r-klein r-bron">Bron: ' + bronHtml(e.id, e.bron) + '</span></li>';
       }).join('') + '</' + lt + '>';
     }).join('') + (knoppen ? toevoegHtml() : '');

@@ -606,7 +606,7 @@ table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 
   body.print-rapport #print-vak{display:block!important}
   #print-vak .e-rapport{margin:0;padding:0;border:0;box-shadow:none;font-size:9.5pt;line-height:1.35}
   /* Uitdeelversie: geen toelichting per eis, eisen en afvallers in twee kolommen. Reden staat in Word en CSV. */
-  #print-vak .r-reden,#print-vak .r-meerbron{display:none}
+  #print-vak .r-reden,#print-vak .r-meerbron,#print-vak .r-eistekst{display:none}
   #print-vak .r-eisen,#print-vak .r-afvallers{columns:2;column-gap:18px}
   #print-vak .r-eisen li,#print-vak .r-afvallers li{break-inside:avoid;margin-bottom:3px}
   #print-vak h2{font-size:13pt;margin:12px 0 4px}#print-vak h3{font-size:10.5pt;margin:8px 0 2px}
@@ -636,6 +636,12 @@ input, select, textarea, option, optgroup, .invoer, .keuze, .zoeklijst__opties {
   background-color: #fff; color: #1b1b1b; color-scheme: light;
 }
 input::placeholder, textarea::placeholder { color: #6b6b6b; }
+/* De eis zelf (contracttekst uit de database) onder de titel, daarna waarom. */
+.r-eistekst{margin:6px 0 4px;padding-left:12px;border-left:3px solid #ccc}
+.r-eistekst p{margin:4px 0}
+.r-eisen .r-reden{display:block;margin-top:2px}
+@media print{.r-eistekst{display:none}}
+.r-eisen .r-reden + br{display:none}
 
 </style>
 
@@ -6562,7 +6568,10 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       return '<h3>' + esc(g.naam === 'Bijlage' ? 'Bijlagen bij het contract' : g.naam) + '</h3><' + lt + ' class="r-eisen' + (lt === 'ul' ? ' r-bijlagen' : '') + '">' + g.eisen.map(function (e) {
         return '<li><strong>' + esc(e.titel) + '</strong>' + (e.wettelijk ? ' <em>(wettelijk verplicht)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') +
           (knoppen ? (e.extra ? terugKnop(e.id) : eisKnop(e, v.eis, 'er-r-' + e.id)) : '') +
-          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('') : '<span class="r-klein r-reden"><br>' + esc(eersteZin(e.reden)) + '</span>') +
+          // De eis zelf (de contracttekst uit de database, ingevuld waar dat kan), daarna waarom (wens Octavian 10 dec).
+          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('')
+            : (lijst(e.tekst).length ? '<div class="r-eistekst">' + lijst(e.tekst).map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('') + '</div>' : '') +
+              '<span class="r-klein r-reden">' + (lijst(e.tekst).length ? '<strong>Waarom:</strong> ' : '<br>') + esc(eersteZin(e.reden)) + '</span>') +
           '<br><span class="r-klein r-bron">Bron: ' + bronHtml(e.id, e.bron) + '</span></li>';
       }).join('') + '</' + lt + '>';
     }).join('') + (knoppen ? toevoegHtml() : '');
