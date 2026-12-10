@@ -126,6 +126,41 @@
     };
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
+
+/* Gedeeld door de schermen Archief en Onboarding (schermen-archief.js, schermen-onboarding.js). */
+(function (root) {
+  var CS = root.CS, H = CS.hulp;
+
+  // De organisatie van een scherm: eenmalig uit de aankoop (zolang ui.org null is), daarna wat de gebruiker typt.
+  H.orgVan = function (ui, state) {
+    if (ui.org === null) ui.org = ((state.aankoop || {}).organisatie || '').trim();
+    return ui.org;
+  };
+  // Tekstveld voor de organisatie, met alle overheidsorganisaties als suggestie.
+  H.orgVeld = function (id, lijstId, label, waarde, na) {
+    var namen = ((CS.organisaties && CS.organisaties.groepen) || []).reduce(function (l, g) { return l.concat(g.namen || []); }, []);
+    return '<div class="veld"><label class="veld__label" for="' + id + '">' + label + '</label>' +
+      '<input class="invoer" type="text" id="' + id + '" list="' + lijstId + '" autocomplete="off" value="' + H.esc(waarde) + '">' +
+      '<datalist id="' + lijstId + '">' + namen.map(function (n) { return '<option value="' + H.esc(n) + '"></option>'; }).join('') +
+      '</datalist>' + (na || '') + '</div>';
+  };
+  H.tabel = function (klasse, koppen, rijen) {
+    return '<div class="tabelwrap"><table class="' + klasse + '"><thead><tr>' +
+      koppen.map(function (k) { return '<th scope="col">' + k + '</th>'; }).join('') +
+      '</tr></thead><tbody>' + rijen + '</tbody></table></div>';
+  };
+  H.downloadJson = function (naam, tekst) { H.download(naam, tekst, 'application/json', { stil: true }); };
+  // Belofte met de tekst van een gekozen bestand; FileReader voor browsers zonder File.text().
+  H.leesBestand = function (bestand) {
+    if (bestand.text) return bestand.text();
+    return new Promise(function (ok, nee) {
+      var fr = new FileReader();
+      fr.onload = function () { ok(fr.result); };
+      fr.onerror = nee;
+      fr.readAsText(bestand);
+    });
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
 /* ---- site/js/tendersoorten.js ---- */
 (function (root) {
   var CS = root.CS = root.CS || {};
