@@ -44,10 +44,11 @@ export const VLAG_REGELS = {
 export const VOLGORDE_BEOORDELEN_REGEL =
   'Eerst de voorstellen met een Metis-vlag, dan de laagste Metis-kans van de bovenste waarde, dan de volgorde van de regeltabel. Voorstellen zonder waarde of zonder kans komen daarna (vaste regel).';
 
-const rond = (x) => Math.round(x * 1000) / 1000;
-const fmt = (x) => (typeof x === 'number' ? x.toFixed(2).replace('.', ',') : 'n.v.t.');
-// Twee decimalen, behalve als dat een kans net onder de drempel als de drempel zelf zou tonen ("0,50" bij 0,498).
-const toon = (x, drempel = 0.5) => (x < drempel && Number(x.toFixed(2)) >= drempel ? x.toFixed(3).replace('.', ',') : fmt(x));
+const duizendsten = (x) => Math.round(x * 1000);
+export const rond = (x) => duizendsten(x) / 1000;
+export const fmt = (x) => (typeof x === 'number' ? x.toFixed(2).replace('.', ',') : 'n.v.t.');
+// seal-eisen-metis.js gebruikt deze gedeelde hulp via deze module.
+export { PARALLEL, getal, tijdstip, ms, pool };
 
 /** Kan deze provider Metis-vragen beantwoorden? En zo niet: waarom niet. */
 export const kanBeslissen = (provider) => !!provider && provider.beschikbaar !== false && typeof provider.beslis === 'function';
@@ -196,20 +197,28 @@ export function metisVerzoek(meetbaar, v, kandidaten, volgorde) {
   return { state, vragen };
 }
 
+/** De kans van één kandidaat uit de rondes: gemiddelde en (bij twee volgordes) het verschil, op drie decimalen. */
+export function middelKansen(ruw) {
+  const kansen = ruw.map(rond);
+  const kans = rond(kansen.reduce((a, b) => a + b, 0) / kansen.length);
+  return { kans, kansen, spreiding: kansen.length > 1 ? rond(Math.abs(kansen[0] - kansen[1])) : null };
+}
+
 /** Vlaggen volgens de vaste drempels, uit de kansen van de kandidaten (index 0 is de bovenste waarde). */
 export function bepaalVlaggen(kandidaten) {
   const top = kandidaten[0]?.metis;
   if (!top) return [];
   const vlaggen = [];
-  if (top.kans < METIS_DREMPEL) {
+  const topKans = duizendsten(top.kans);
+  if (topKans < duizendsten(METIS_DREMPEL)) {
     vlaggen.push({ code: 'past-twijfel', kans: top.kans, uitleg: `Metis acht het onwaarschijnlijk dat "${kandidaten[0].waarde}" bij deze open plek past (kans ${fmt(top.kans)}).` });
   }
   kandidaten.slice(1).forEach((k, i) => {
-    if (k.metis && k.metis.kans - top.kans >= MARGE_ALTERNATIEF) {
+    if (k.metis && duizendsten(k.metis.kans) - topKans >= duizendsten(MARGE_ALTERNATIEF)) {
       vlaggen.push({ code: 'alternatief-past-beter', alternatief: i, kans: k.metis.kans, uitleg: `Metis acht alternatief "${k.waarde}" uit ${k.bron?.titel ?? 'een andere bron'} beter passend (${fmt(k.metis.kans)} tegen ${fmt(top.kans)}).` });
     }
   });
-  if (typeof top.spreiding === 'number' && top.spreiding >= DREMPEL_SPREIDING) {
+  if (typeof top.spreiding === 'number' && duizendsten(top.spreiding) >= duizendsten(DREMPEL_SPREIDING)) {
     vlaggen.push({ code: 'wisselvallig', spreiding: top.spreiding, uitleg: `Metis gaf de bovenste waarde in de twee volgordes sterk verschillende kansen (${top.kansen.map(fmt).join(' en ')}).` });
   }
   return vlaggen;
@@ -299,9 +308,7 @@ export async function voegMetisToe(meetbaar, deps) {
         volgorde.forEach((i, pos) => kansen[i].push(per.get(`past_${pos + 1}`)));
       }
       kandidaten.forEach((k, i) => {
-        const ks = kansen[i].map(rond);
-        const kans = rond(ks.reduce((a, b) => a + b, 0) / ks.length);
-        k.metis = { kans, kansen: ks, spreiding: ks.length > 1 ? rond(Math.abs(ks[0] - ks[1])) : null };
+        k.metis = middelKansen(kansen[i]);
       });
       const vlaggen = bepaalVlaggen(kandidaten);
       v.signalen = { bron, model, aanroepen: uitkomsten.length, vlaggen };
@@ -379,6 +386,12 @@ export const CLAUSULE_VLAG_REGELS = {
   'mogelijk-niet-relevant': `De kans dat de clausule bij deze opdracht hoort is lager dan ${DREMPEL_RELEVANT}.`,
 };
 
+// Twee decimalen, behalve als dat een kans net onder de drempel als de drempel zelf zou tonen ("0,50" bij 0,498).
+export function toon(x, drempel = 0.5) {
+  const grens = duizendsten(drempel);
+  return duizendsten(x) < grens && duizendsten(Number(x.toFixed(2))) >= grens ? x.toFixed(3).replace('.', ',') : fmt(x);
+}
+
 /** De leden van een clausule als "1. …", met op elke open plek de huidige waarde of "[nog in te vullen: …]". */
 export function clausuleTekst(meetbaar, c) {
   // dezelfde variabelen als in het PvE ({{opdrachtgever}}, {{aankoop}}, {{niveau}}, {{niveaunaam}}); een onbekende
@@ -409,13 +422,13 @@ export function clausuleVerzoek(meetbaar, c) {
 
 // per vlag: code, vraag, of de kans te laag (of juist te hoog) is, en de uitleg
 const CLAUSULE_VLAGGEN = [
-  ['niet-toetsbaar', 'toetsbaar', (k) => k < DREMPEL_TOETSBAAR, (k) =>
+  ['niet-toetsbaar', 'toetsbaar', (k) => duizendsten(k) < duizendsten(DREMPEL_TOETSBAAR), (k) =>
     `Metis twijfelt of een beoordelaar met het genoemde bewijs kan vaststellen of de leverancier voldoet (kans op toetsbaar ${k}). Controleer de norm en het bewijs.`],
-  ['maas', 'maas', (k) => k >= DREMPEL_MAAS, (k) =>
+  ['maas', 'maas', (k) => duizendsten(k) >= duizendsten(DREMPEL_MAAS), (k) =>
     `Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans ${k}). Controleer uitzonderingen, open termen, termijnen en gevolgen.`],
-  ['uitsluiting', 'uitsluiting', (k) => k >= DREMPEL_UITSLUITING, (k) =>
+  ['uitsluiting', 'uitsluiting', (k) => duizendsten(k) >= duizendsten(DREMPEL_UITSLUITING), (k) =>
     `Metis: deze clausule kan leveranciers uitsluiten op herkomst. Controleer of de eis gekoppeld is aan een benoemd risico en proportioneel is. (Kans ${k}.)`],
-  ['mogelijk-niet-relevant', 'relevant', (k) => k < DREMPEL_RELEVANT, (k) =>
+  ['mogelijk-niet-relevant', 'relevant', (k) => duizendsten(k) < duizendsten(DREMPEL_RELEVANT), (k) =>
     `Octavians vaste selectie koos deze clausule; Metis twijfelt of ze bij deze opdracht hoort. De regel beslist; bespreek het. (Kans dat ze erbij hoort: ${k}.)`],
 ];
 
@@ -522,7 +535,7 @@ export function afvallerVerzoek(meetbaar, c) {
 
 /** De vlag volgens de vaste drempel, uit de (afgeronde) kans van één afvaller. */
 export function bepaalAfvallerVlaggen(a, relevant) {
-  if (!(relevant >= DREMPEL_GEMIST)) return [];
+  if (!(duizendsten(relevant) >= duizendsten(DREMPEL_GEMIST))) return [];
   const reden = String(a.reden ?? 'geen reden opgegeven').replace(/[\s.]+$/, '');
   return [{ code: 'mogelijk-gemist', kans: relevant, uitleg: `De regel ${a.regel} liet deze clausule weg: ${reden}. Metis acht haar wel passend bij deze opdracht (${toon(relevant, DREMPEL_GEMIST)}). De regel beslist; bespreek het als de reden niet klopt.` }];
 }

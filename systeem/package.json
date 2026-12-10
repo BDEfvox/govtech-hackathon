@@ -13,6 +13,7 @@
     "ui": "node scripts/serveer-ui.mjs",
     "proef:bronnen": "node scripts/proef-bronnen-eerst.mjs",
     "proef:meetbaar": "node scripts/meetbaar-proef.mjs",
+    "proef:seal-metis": "node scripts/seal-metis-proef.mjs",
     "doorklik:site": "node scripts/doorklik-site.mjs",
     "bouw:bronnen": "node scripts/bouw-bronnen.mjs",
     "bouw:worker": "node scripts/bouw-worker.mjs",

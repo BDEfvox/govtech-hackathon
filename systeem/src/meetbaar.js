@@ -23,6 +23,7 @@ import {
   TOETS_BRON, TOETS_REGEL, TOETS_VOORKEUR, LABEL_TOETS, LABEL_TOETS_VOORBEELD,
   leesToets, toetsAntwoorden, toetsCitaat, controleerToets, isVoorbeeldAntwoord,
 } from './toets-b.js';
+import { MATRIX_KD, sealUitMatrix, leesKd } from './matrix-kd.js';
 
 import {
   PARALLEL, MeetbaarFout, LABEL_AANGEPAST, LABEL_GOEDGEKEURD, LABEL_ALTERNATIEF, isTekst, sealUitTekst, tijdstip, ms, pool,
@@ -111,14 +112,38 @@ function eisNiveau(niveau) {
   if (!isNiveau(niveau)) throw new MeetbaarFout('ongeldig_niveau', `Niveau moet 0 tot en met 4 zijn (SEAL-schaal), niet: ${niveau}.`);
 }
 
+const KD_HERKOMST = 'matrix K×D (voorlopig)';
+const KD_BRON = `${MATRIX_KD.bron.pad} @ ${MATRIX_KD.bron.commit} (versie ${MATRIX_KD.versie}, ${MATRIX_KD.bron.status})`;
+const KD_TWIJFEL = "Melding 'twijfel': iets is onbekend, dus de matrix rekende met de hoogste waarde. De proceseigenaar zoekt het uit.";
+
+/** casus.kd → niveau uit de matrix K×D, of null zonder kd. Versie 2 geeft altijd een niveau (onbekend: de hoogste waarde). */
+function bepalingUitKd(casus) {
+  const gelezen = leesKd(casus?.kd);
+  if (gelezen.fout) throw new MeetbaarFout(gelezen.fout.code, gelezen.fout.bericht);
+  if (!gelezen.kd) return null;
+  const { herkomst, toelichting: _toelichting, ...invoer } = gelezen.kd;
+  const { K, D, eis, streef, meldingen, regels } = sealUitMatrix(invoer);
+  const toelichting = [
+    `${K} × ${D} geeft eis SEAL-${eis}, streefniveau SEAL-${streef} (voorlopige matrix).`,
+    `Invoer: ${herkomst}.`,
+    ...(meldingen.includes('twijfel') ? [KD_TWIJFEL] : []),
+    'Alle acht SOV-doelen krijgen hetzelfde niveau: een verlaging per doel is formule v3 (PR 16) en staat niet op main.',
+  ].join(' ');
+  return { toelichting, bepaling: { K, D, eis, streef, meldingen, regels, invoer, bron: KD_BRON } };
+}
+
 /**
- * Profiel per soevereiniteitsdoel: { 'SOV-1': { niveau, vorm, herkomst, ondergrens, ondergrensHerkomst, geschiedenis }, … }.
- * Op main vult geen formule het profiel: elk doel krijgt het aangenomen casusniveau (herkomst "aanname casus").
+ * Profiel per soevereiniteitsdoel: { 'SOV-1': { niveau, streef, vorm, herkomst, ondergrens, ondergrensHerkomst, geschiedenis }, … }.
+ * Met `casus.kd` komt het niveau uit de voorlopige matrix K×D (matrix-kd.js); elk doel krijgt dan ook `bepaling`, en
+ * `afwijkingAanname` als het aangenomen casusniveau anders is. Zonder `casus.kd` krijgt elk doel het aangenomen
+ * casusniveau (herkomst "aanname casus"). Een verschil per doel (formule v3) staat nog niet op main.
  * `ondergrens`: de wettelijke ondergrens per doel (SEAL-schaal 0–4), expliciet meegegeven. Het corpus bevat geen
  * bron die zo'n ondergrens per doel geeft, dus zonder argument is de ondergrens 0 en dat staat erbij.
  */
 export function maakNiveauprofiel(casus, { ondergrens = {} } = {}) {
-  const niveau = sealNiveauVan(casus);
+  const aanname = sealNiveauVan(casus);
+  const kd = bepalingUitKd(casus);
+  const niveau = kd ? kd.bepaling.eis : aanname;
   if (niveau === null) throw new MeetbaarFout('geen_niveau', 'De casus heeft geen leesbaar niveau (selectie.niveau of seal).');
   const profiel = {};
   for (const doel of SOV_DOELEN) {
@@ -126,15 +151,31 @@ export function maakNiveauprofiel(casus, { ondergrens = {} } = {}) {
     if (og != null && !isNiveau(og)) throw new MeetbaarFout('ongeldige_ondergrens', `Ongeldige ondergrens voor ${doel}: ${og}.`);
     profiel[doel] = {
       niveau,
+      streef: kd ? kd.bepaling.streef : niveau,
       vorm: 'minimumeis',
-      herkomst: 'aanname casus',
-      toelichting: casus?.selectie?.niveauHerkomst ?? null,
+      herkomst: kd ? KD_HERKOMST : 'aanname casus',
+      toelichting: kd ? kd.toelichting : casus?.selectie?.niveauHerkomst ?? null,
       ondergrens: og ?? 0,
       ondergrensHerkomst: og != null ? 'meegegeven bij het maken van het profiel' : 'geen wettelijke ondergrens per doel in de bronnen; 0 aangehouden',
       geschiedenis: [],
+      ...(kd ? { bepaling: structuredClone(kd.bepaling) } : {}),
+      ...(kd && aanname !== null && aanname !== niveau ? { afwijkingAanname: { aanname, matrix: niveau } } : {}),
     };
   }
   return profiel;
+}
+
+/** De logregel bij een zelf gemaakt profiel. */
+function profielUitleg(profiel, niveau) {
+  const p = profiel[SOV_DOELEN[0]];
+  if (!p.bepaling) return `Niveauprofiel: alle acht doelen op niveau ${niveau}, vorm minimumeis, herkomst "aanname casus". De casus heeft geen invoer voor de matrix K×D (casus.kd).`;
+  const { K, D, meldingen, regels, bron } = p.bepaling;
+  return [
+    `Niveauprofiel uit de matrix K×D: ${K} × ${D}, alle acht doelen op niveau ${p.niveau} (streef ${p.streef}), vorm minimumeis, herkomst "${p.herkomst}", bron ${bron}.`,
+    `Toegepaste regels: ${regels.map((r) => r.id).join(', ')}.`,
+    ...(meldingen.includes('twijfel') ? [KD_TWIJFEL] : []),
+    ...(p.afwijkingAanname ? [`Dit wijkt af van het aangenomen casusniveau ${p.afwijkingAanname.aanname}; de selectie volgt nog dat aangenomen niveau.`] : []),
+  ].join(' ');
 }
 
 function verplicht(waarde, naam) {
@@ -156,6 +197,7 @@ export function pasProfielAan(profiel, doel, niveau, reden, door, nu = () => new
   kopie[doel] = {
     ...oud,
     niveau,
+    streef: Math.max(oud.streef ?? oud.niveau, niveau),
     herkomst: LABEL_AANGEPAST,
     geschiedenis: [...oud.geschiedenis, { van: oud.niveau, naar: niveau, vorigeHerkomst: oud.herkomst, reden: r, door: wie, op: tijdstip(nu) }],
   };
@@ -434,8 +476,8 @@ function toetsKandidaat(g, antwoorden) {
 
 /**
  * Maak de gekozen clausules meetbaar.
- * @param {object} casus casus met func, selectie, uitsluitenBronnen, optioneel voorbeeld: true en toets
- *   ({ beschikbaarheid: { B3?, B7? }, herkomst }, zie toets-b.js)
+ * @param {object} casus casus met func, selectie, uitsluitenBronnen, optioneel voorbeeld: true, toets
+ *   ({ beschikbaarheid: { B3?, B7? }, herkomst }, zie toets-b.js) en kd ({ stap0, vervangtijd, b, v, …, herkomst }, zie matrix-kd.js)
  * @param {{ selectie: object, corpus: object, bronnen: object, provider: object, nu?: () => Date,
  *           inkoperDocumenten?: {titel:string, tekst:string}[], profiel?: object, spoor?: boolean }} deps
  * @returns {Promise<object>} Meetbaar (zie CONTRACT.md)
@@ -455,12 +497,15 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
   const gelezen = leesToets(casus.toets);
   if (gelezen.fout) throw new MeetbaarFout(gelezen.fout.code, gelezen.fout.bericht);
   const antwoorden = toetsAntwoorden(gelezen.toets);
+  // Ook met een meegegeven profiel: een ongeldig blok kd gaat nooit stil mee.
+  const gelezenKd = leesKd(casus.kd);
+  if (gelezenKd.fout) throw new MeetbaarFout(gelezenKd.fout.code, gelezenKd.fout.bericht);
 
   const niveau = sealNiveauVan(casus);
   stap({ wie: 'code', actie: 'invoer', uitkomst: `Casus "${casus.naam ?? '?'}", niveau ${niveau ?? 'onbekend'}, tendersoort ${casus.selectie?.tendersoort ?? casus.func?.tendersoort ?? 'onbekend'}${voorbeeld ? '; een verzonnen voorbeeldcasus: ingevulde feiten heten "voorbeeldwaarde casus"' : ''}.` });
 
   const profiel = gegevenProfiel ? structuredClone(gegevenProfiel) : maakNiveauprofiel(casus);
-  stap({ wie: 'regel', actie: 'profiel', uitkomst: gegevenProfiel ? 'Niveauprofiel meegegeven.' : `Niveauprofiel: alle acht doelen op niveau ${niveau}, vorm minimumeis, herkomst "aanname casus". Op main bepaalt nog geen formule het profiel.` });
+  stap({ wie: 'regel', actie: 'profiel', uitkomst: gegevenProfiel ? 'Niveauprofiel meegegeven.' : profielUitleg(profiel, niveau) });
 
   stap({ wie: 'regel', actie: 'selectie', uitkomst: `Octavians vaste selectie (${selectie.bron ?? 'selecteer.py'}): ${selectie.gekozen.length} gekozen, ${(selectie.afvallers ?? []).length} afgevallen, elk met reden. Niet opnieuw gedraaid in deze stap.` });
   if (uitsluiten.size) stap({ wie: 'regel', actie: 'bronnen', uitkomst: `Leave-one-out: ${[...uitsluiten].join(', ')} is uitgesloten van zoeken, citaatcontrole en precedenttelling (eigen aanbesteding).` });

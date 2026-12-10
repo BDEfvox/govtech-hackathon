@@ -263,6 +263,14 @@ Besluit (9 dec): de JSON blijft het volledige dossier voor de ambtenaar, met de 
 bedoeld voor inschrijvers en hoeft dus niet schoon te zijn. Publiceer Markdown of CSV; zet de JSON-knop alleen
 binnen de eigen omgeving van de inkoper.
 
+### SEAL-eisen tonen (optioneel)
+
+`GET {basis}/api/meetbaar/{id}/seal-eisen` geeft per SOV-doel de eisen die vaste regels uit het niveau afleiden:
+`doelen[]` (niveau, `csfCel`, `eisIds`, `geenEisReden`, `verwanteClausules`) en `eisen[]` (vorm, `tekst`, `toets`,
+`bewijs`, `moment`, `bronnen`, `zekerheid` volgens regel). Toon erbij dat de koppeltabel een concept is
+(`label`: regel van ons, geen bron). De PvE-download bevat ze al in JSON en Markdown, niet in CSV. Vorm:
+`ONTWERP-SEAL-EISEN.md` §5.
+
 ## 5. Afspraak: de open plek is de interface
 
 `[INVULLEN: label]` in `eisen.yaml` is de koppeling tussen jouw bibliotheek en ons systeem.
