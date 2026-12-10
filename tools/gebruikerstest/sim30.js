@@ -1,6 +1,6 @@
 const { chromium, devices } = require('playwright');
 const fs=require('fs');
-const URL='file://'+(process.env.SITE||require('path').resolve(__dirname,'../../demo/dist/index.html'));
+const URL='file://'+(process.env.SITE||require('path').resolve(__dirname,'../../sites/demo/dist/index.html'));
 // 10 dec: aangepast aan de demo na PR 87 (downloads via er-dl, eerst per eis aftekenen door een jurist).
 // tijdschatting (aanname): 12 s lezen per scherm, 3 s per klik, 6 s per keuzelijst, 20 s zoeken in een lange lijst (>40 opties), 0,3 s per getypt teken, 15 s per foutmelding
 const P = require('./personas.js');

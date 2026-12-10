@@ -1,8 +1,8 @@
 const { chromium } = require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage();const out=[];
-await p.goto('file:///home/claude/r2/demo/dist/index.html');await p.click('text=Start');
+await p.goto('file:///home/claude/r2/sites/demo/dist/index.html');await p.click('text=Start');
 const vs=await p.$$eval('#aankoop-tender option',xs=>xs.map(x=>[x.value,x.innerText]).filter(x=>x[0]&&x[0]!=='anders'));
-for(const [v,l] of vs){ await p.evaluate(()=>{localStorage.clear();sessionStorage.clear()}); await p.goto('file:///home/claude/r2/demo/dist/index.html');await p.click('text=Start');
+for(const [v,l] of vs){ await p.evaluate(()=>{localStorage.clear();sessionStorage.clear()}); await p.goto('file:///home/claude/r2/sites/demo/dist/index.html');await p.click('text=Start');
  await p.fill('#aankoop-organisatie','Utrecht');await p.click('#org-opt-0');await p.selectOption('#aankoop-tender',v);await p.click('[data-actie="snel"]');await p.waitForTimeout(150);
  for(let i=0;i<4;i++){ if(await p.$('[data-actie="er-word"]'))break; await p.click('#knop-volgende');await p.waitForTimeout(120);}
  const t=await p.evaluate(()=>document.querySelector('main').innerText);

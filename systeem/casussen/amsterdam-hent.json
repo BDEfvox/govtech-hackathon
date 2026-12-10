@@ -1,9 +1,9 @@
 {
   "naam": "Dienst HenT (Hosting en Technisch Applicatiebeheer)",
   "organisatie": "Gemeente Amsterdam",
-  "seal": "seal2",
-  "sealHerkomst": "Voorbeeldkeuze van ons: de aanbesteding stelde geen SEAL-niveau, want er was nog geen vastgesteld beleid voor digitale autonomie",
-  "toelichting": "Uit de aanbesteding (AICT2024-0184, aanbesteding-hent): naam, organisatie, Europese niet-openbare procedure, scope hosting en technisch applicatiebeheer van 126 applicaties, raming € 153,4 mln over 13 jaar (156 maanden), gemeente. De aanbesteding had geen harde soevereiniteitseisen. Voorbeeldwaarden die wij zelf kozen, niet uit de aanbesteding: SEAL-2 (om te laten zien wat bij hosting zou volgen als beleid er wel was), leveringsmodel 'hosting', tendersoort 'ict-datacenter', persoonsgegevens ja (de applicaties van een gemeente verwerken die vrijwel zeker), kritikaliteit 'kern' en BBN2.",
+  "seal": "seal3",
+  "sealHerkomst": "Aanname van ons: de aanbesteding stelde geen SEAL-niveau, want er was nog geen vastgesteld beleid voor digitale autonomie. SEAL-3 volgt contracten/regels/casussen.yaml: 126 applicaties met bijzondere persoonsgegevens, en voor de hostinglaag geldt het hoogste profiel",
+  "toelichting": "Uit de aanbesteding (AICT2024-0184, aanbesteding-hent): naam, organisatie, Europese niet-openbare procedure, scope hosting en technisch applicatiebeheer van 126 applicaties, raming € 153,4 mln over 13 jaar (156 maanden), gemeente. De aanbesteding had geen harde soevereiniteitseisen. Voorbeeldwaarden die wij zelf kozen, niet uit de aanbesteding: SEAL-3 (gelijk aan contracten/regels/casussen.yaml, om te laten zien wat bij hosting zou volgen als beleid er wel was), leveringsmodel 'hosting', tendersoort 'ict-datacenter', persoonsgegevens ja (de applicaties van een gemeente verwerken die vrijwel zeker), kritikaliteit 'kern' en BBN2.",
   "func": {
     "omschrijving": "Hosting en technisch applicatiebeheer (ITIL) voor 126 applicaties: projectdiensten, beheer, applicatiediensten, infrastructuur en optioneel co-locatie. De winnaar moet applicaties van een hyperscaler kunnen terughalen naar de hostingomgeving.",
     "tendersoort": "ict-datacenter",

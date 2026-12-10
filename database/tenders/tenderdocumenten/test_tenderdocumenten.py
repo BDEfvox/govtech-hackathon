@@ -20,7 +20,7 @@ def test_geen_contactgegevens_in_fragmenten():
 
 
 def test_uitvoer_is_actueel(tmp_path):
-    js = os.path.join(REPO, 'demo/js/tenderdocumenten.js')
+    js = os.path.join(REPO, 'sites/demo/js/tenderdocumenten.js')
     voor = open(js).read()
     subprocess.run([sys.executable, os.path.join(HIER, 'maak_aanbevelingen.py')], check=True, capture_output=True)
     assert open(js).read() == voor

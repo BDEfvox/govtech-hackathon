@@ -1,14 +1,17 @@
 # Ons systeem: API-contract (v0.1, 9 dec 2026)
 
-De backend van "Ons systeem". De front-end (`site/`) praat ermee via JSON. Veldnamen zijn Nederlands, net als in de rest
-van de site. Alles hier is stabiel, tenzij er *(kan veranderen)* bij staat.
+De backend van "Ons systeem". De wizard (`sites/wizard/`) praat ermee via JSON. De wizard is een [niet-actieve sitevariant](../sites/README.md).
+Veldnamen zijn Nederlands. Alles hier is stabiel, tenzij er *(kan veranderen)* bij staat.
 
 De site kiest de clausules met vaste regels; ons systeem maakt ze **meetbaar**, met een bron bij elke waarde (ontwerp:
 `ONTWERP-MEETBAAR.md`, eindpunten `/api/meetbaar…`, sectie "Meetbaar"). Hoe de site dit aanroept, staat in
 `KOPPELING-SITE.md`.
 
-Live demo (API en testpagina): https://ons-systeem.goals-app.workers.dev. De eindpunten voor meetbaar maken draaien
-daar (op 9 dec getest met de casus BAG Purmerend, zie "Eindpunt voor de Metis-controle").
+De live Worker op https://ons-systeem.goals-app.workers.dev draait sinds 10 december 2026, rond 11:05, `main` op
+`543a5ae` (versie `03a47b2f`, uitgerold met `npm run deploy`: alleen API en eigen schermen, niet de site). Daarvoor
+draaide versie `8eacba66` (10 december, 01:19). Rooktest na de uitrol: `/api/status` geeft GreenPT beschikbaar,
+18 bronnen, 2.907 passages en 141 clausules. De `/kantoor/*`-routes zitten niet in de Worker (het Kantoor is een
+concept). Dit contract beschrijft de code in de repository.
 
 ## Eindpunten
 
@@ -54,11 +57,11 @@ geverifieerde identiteit.
 
 ## Draaien
 
-- Lokaal: `cd systeem && npm start` → http://localhost:8787 levert `site/` en `/api/*`. Met `-- --mock` zonder sleutel en netwerk.
+- Lokaal: `cd systeem && npm start` → http://localhost:8787 levert `sites/wizard/` en `/api/*`. Met `-- --mock` zonder sleutel en netwerk.
 - Proefrun zonder server: `npm run proef:meetbaar -- --casus zaaksysteem-saas --mock`.
 - GreenPT: zet `GREENPT_API_KEY` in `systeem/.env` (nooit committen). Zonder sleutel geeft `POST /api/meetbaar` 503.
   Het model komt uit `GREENPT_CHAT_MODEL`, anders `deepseek-v4.1-flash-1017` (het model van de live opnames).
-- Gehost *(kan veranderen)*: één Cloudflare Worker die `site/` en `/api/*` levert, beoordelingen in D1 (de tabel heet
+- Gehost *(kan veranderen)*: één Cloudflare Worker die `sites/wizard/` en `/api/*` levert, beoordelingen in D1 (de tabel heet
   `analyses` om historische redenen; resultaten krijgen het voorvoegsel `mb_`), de sleutel als Worker-geheim.
 
 ## Meetbaar (v1, 10 dec 2026): gekozen clausules meetbaar maken
@@ -466,8 +469,7 @@ Gelijktijdige wijzigingen: binnen één proces lopen wijzigingen op hetzelfde id
 profielwijziging tijdens een Metis-stap wacht dan tot die stap klaar is (live gemeten: 1,9 s). In de Worker kan een
 verzoek ook in een andere instantie draaien. Daarom leest de Metis-stap het resultaat vlak voor het bewaren opnieuw.
 Is het intussen gewijzigd, dan zet zij alleen haar eigen velden op die nieuwe versie (`voegMetisRondesSamen` in
-`src/meetbaar-metis.js`) en blijft het oordeel staan. *(Staat in de code sinds 9 dec, na main 632b87a; live na de
-volgende deploy.)*
+`src/meetbaar-metis.js`) en blijft het oordeel staan. Deze wijziging staat in de code van na `632b87a` en draait live sinds 10 december.
 
 Live gemeten op 9 dec (casus BAG Purmerend, 46 gekozen clausules en 73 afvallers, met toetsantwoorden):
 

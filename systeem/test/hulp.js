@@ -10,7 +10,7 @@ import { laadCorpus } from '../src/bronnen.js';
 
 export const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const REPO = path.resolve(SYSTEEM, '..');
-export const SITE = path.join(REPO, 'site');
+export const SITE = path.join(REPO, 'sites', 'wizard');
 
 export const leesTekst = (rel) => fs.readFileSync(path.join(SYSTEEM, rel), 'utf8');
 export const lees = (rel) => JSON.parse(leesTekst(rel));
@@ -104,7 +104,7 @@ export const clausuleMet = (tekst) => ({
     .map((m) => ({ lid: 0, label: (m[1] ?? '').trim(), start: m.index, eind: m.index + m[0].length })),
 });
 
-/** Laad alle <script src="js/…"> uit site/index.html in volgorde zonder DOM in een verse CS. */
+/** Laad alle <script src="js/…"> uit sites/wizard/index.html in volgorde zonder DOM in een verse CS. */
 export function laadVolledigeSite() {
   const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
   const scripts = [...html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g)].map((m) => m[1]);

@@ -1,5 +1,7 @@
 # De classificatietoets en wat die voor onze opdracht betekent
 
+**Historisch.** Stand 9 december 2026. De [eigen openbare matrix K × D versie 2](../seal-formule/matrix-k-d.yaml) met vloer SEAL-2 vervangt formule v3, de bibliotheek telt nu 141 eisen en [alleen de demo is actief](../sites/README.md).
+
 *Stand 9 december 2026, avond. Gelezen in de openbare starter-repo van GovTechNL, [`govtechnl/onegov3-inkooptafel`](https://github.com/govtechnl/onegov3-inkooptafel):*
 
 - *[`docs/classification-model.md`](https://github.com/govtechnl/onegov3-inkooptafel/blob/main/docs/classification-model.md)*
@@ -16,9 +18,9 @@
 
 - **De toets bepaalt geen SEAL-niveau.** De classificatietoets (beta, Gemeente Amsterdam) zegt per proces en per kritiek gegeven *hoe kritiek* en *hoe gevoelig* het is: proceskritikaliteit, en de scores B, I en V. Een SEAL-niveau volgt daar niet uit: "The SEAL level does not follow automatically from the BIV score".
 - **De challenge vraagt de stappen erna.** Van toetsprofiel plus kennis van de dienst naar een SEAL-minimum per doel, met de wet als ondergrens. Daarna naar eisen en gunningscriteria in het PvE.
-- **Stap 01 bestaat al op Octavians site.** `site/js/indeling.js` met het blok `toets` in `regels.js` rekent een toetsprofiel uit: proceskritikaliteit, B, I en V volgens de rekenregels van de toets, plus het SVB-profiel. Het niveau komt daar uit een eigen voorbeeldmatrix van het team.
-- **Formule v3 rekent nog niet met dat profiel.** Formule v3 (PR 16, nog niet op main) bepaalt het niveau per doel met eigen schalen: taak, bereik, tijd, vervangtijd en gegevens. Ze zegt zelf dat ze de officiële toets niet vervangt. Er ontbreekt een **vertaling van toetsprofiel naar formule-invoer**.
-- **Het Meetbaar gebruikt het profiel nog niet.** Het neemt het niveau over uit de casus.
+- **Stap 01 stond in de wizard.** `sites/wizard/js/indeling.js` met het blok `toets` in `regels.js` rekent een toetsprofiel uit: proceskritikaliteit, B, I en V volgens de rekenregels van de toets, plus het SVB-profiel. Het niveau komt daar uit een eigen voorbeeldmatrix van het team.
+- **Formule v3 gebruikte dat profiel niet.** Het toenmalige voorstel in PR 16 bepaalde het niveau per doel met eigen schalen: taak, bereik, tijd, vervangtijd en gegevens. Het verving de officiële toets niet. De **vertaling van toetsprofiel naar formule-invoer** hieronder was een voorstel voor v3.
+- **Het Meetbaar nam het niveau over uit de casus.** De [huidige versie](../systeem/src/meetbaar.js) kan het niveau ook uit K en D afleiden.
 - **Voor ons deel zijn de B-antwoorden een directe bron.** B3 (hersteltijd in werkuren) en B7 (hersteltijd en dataverlies) zijn precies de meetwaarden die wij invullen: hersteltijd en herstelpunt. Ze horen als **document van de inkoper** in de bronnen, met de hoogste rang.
 - **Het eindadvies van de toets valt samen met onze grootheden.** Voor "afhankelijkheid van een leverancier of platform" noemt de toets opslaglocatie, toegang, export, overdracht, herstel en exit. Dat zijn onze grootheden en Octavians exitclausules.
 - **De jury toetst ook dingen buiten de toets.** Een demo op minstens twee casussen met verschillende scope (M1), bij voorkeur de aangeleverde casussen (S1). Regels die zonder de UI te lezen zijn (M4). Geen taalmodel dat classificeert of selecteert (X1).
@@ -64,11 +66,11 @@ De referentiecode `toets.py` doet dit al in Python. `advies.py` laat zien hoe re
 
 ## 2. Waar de toets in onze keten zit
 
-| Stap van de challenge | Wie bij ons | Stand op main |
+| Stap van de challenge | Wie bij ons | Stand op 9 december |
 |---|---|---|
-| 01 Classificeren (toets) | Octavian, site | **Op main, in de site.** `CS.indeling.profiel` geeft proceskritikaliteit, B, I, V en het SVB-profiel. Het hoogste B en I telt, V volgt de beslisregels van de toets, en "onbekend" betekent uitzoeken. B en I komen uit voorstellen per soort gegevens, niet uit de vragen B1 tot en met B7. De V-antwoorden per soort gegevens zijn een eigen vertaling van het team. Het Meetbaar neemt het niveau nog over uit de casus, als "aanname casus". |
-| 02 SEAL per doel | Octavian, formule v3 | In PR 16, nog niet op main. Gebruikt eigen schalen, niet het toetsprofiel. |
-| 03 Gerichte eisenset | Octavian, `selecteer.py` | Op main: 46 van de 119 clausules voor de demo, elk afvaller met regel en reden. |
+| 01 Classificeren (toets) | Octavian, site | **In de wizard.** `CS.indeling.profiel` geeft proceskritikaliteit, B, I, V en het SVB-profiel. Het hoogste B en I telt, V volgt de beslisregels van de toets, en "onbekend" betekent uitzoeken. B en I komen uit voorstellen per soort gegevens, niet uit de vragen B1 tot en met B7. De V-antwoorden per soort gegevens zijn een eigen vertaling van het team. Het Meetbaar neemt het niveau nog over uit de casus, als "aanname casus". |
+| 02 SEAL per doel | Octavian, formule v3 | Toen een voorstel in PR 16, met eigen schalen. Inmiddels vervangen door de eigen matrix K × D. |
+| 03 Gerichte eisenset | Octavian, `selecteer.py` | In de toenmalige Proef-selectie vielen 46 van de 119 clausules in de set. De afvallers kregen een regel en reden. |
 | Meetbaar maken | wij, `meetbaar.js` met Metis | Op main: waarden met citaat, zekerheid volgens regel en een Metis-kans per waarde. Metis per clausule is in aanbouw. |
 | PvE | wij, `meetbaar-pve.js` | Op main: JSON, CSV en Markdown. |
 
@@ -83,9 +85,9 @@ De referentiecode `toets.py` doet dit al in Python. `advies.py` laat zien hoe re
 - **Een test zet de uitkomst vast.** Die test controleert dat site en kern op hetzelfde voorbeeld hetzelfde profiel geven.
 - **Geen taalmodel vult de toets in of leidt het profiel af** (X1). Metis ook niet.
 
-### B. Vertaling van toetsprofiel naar formule-invoer (Octavian, met ons)
+### B. Oud voorstel voor vertaling van toetsprofiel naar formule v3 (Octavian, met ons)
 
-De toets en formule v3 meten deels hetzelfde, op andere schalen. Hieronder ons **voorstel**; het is nog niet afgestemd met Octavian. Elke keuze moet in een regelbestand staan en met een test zijn vastgezet.
+Voor formule v3 stelden we de vertaling hieronder voor. Die was nog niet afgestemd met Octavian. De actieve demo gebruikt de eigen matrix K × D versie 2.
 
 | Toets | Formule v3 | Voorstel | Open punt |
 |---|---|---|---|
@@ -106,7 +108,7 @@ De toets en formule v3 meten deels hetzelfde, op andere schalen. Hieronder ons *
 - B en I worden nooit gemiddeld.
 - "Onbekend" geeft nooit stil een getal.
 
-**Bonus C4 van de jury** is een vertaling van de toets naar de DACC-matrix (K1–K4 × D1–D4). Die matrix is niet openbaar en Octavian gebruikt hem bewust niet. Laat C4 liggen, of beperk je tot de openbare schalen.
+**Bonus C4 van de jury** is een vertaling van de toets naar de DACC-matrix (K1–K4 × D1–D4). De DACC-matrix is niet openbaar. De demo gebruikt onze [eigen openbare matrix K × D](../seal-formule/matrix-k-d.yaml).
 
 ### C. B-antwoorden als bron voor onze meetwaarden (wij)
 
@@ -152,9 +154,9 @@ Met `leveranciersafhankelijk: ja` moeten deze clausules in de selectie zitten. O
 
 - **M1** vraagt een werkend hulpmiddel op minstens **twee casussen met verschillende scope**, waarbij de sets verschillen waar de scope verschilt.
 - **S1** vraagt de aangeleverde casussen in `cases/`: BAG Purmerend, HENT Amsterdam, standaardprogrammatuur GGD Hollands Noorden en GGD forensische geneeskunde.
-- **De opname van ons meetbaar-deel draait nu op één verzonnen casus** (zaaksysteem, Voorbeeldstad).
-- **Stand 9 dec:** casus en selectie van BAG Purmerend staan klaar (`systeem/casussen/bag-purmerend.json`, `systeem/data/selectie-bag-purmerend.json`): SEAL-2, 46 clausules, 73 afvallers, met voorbeeld-toetsantwoorden van het team op B3 en B7. Er zit geen eigen aanbestedingsdocument in het corpus. De live-opname staat erbij (opname 4, `systeem/ui/proef/meetbaar-bag-purmerend.json`): andere clausules (8 alleen hier, 8 alleen bij het zaaksysteem, elk met de regel waardoor ze in de andere casus afviel), andere waarden (hersteltijd en herstelpunt "24 uur" uit B7) en 11 "mogelijk gemist" bij de afvallers, waaronder terugmelden bij een basisregistratie.
-- **Advies:** voeg minstens één aangeleverde casus toe met een andere scope, bijvoorbeeld BAG Purmerend. Neem die op als tweede opname, en laat zien dat er andere clausules, grootheden en waarden uitkomen. Let op leave-one-out: een casus die zelf in het corpus staat, mag geen bron voor zichzelf zijn.
+- **De eerste opname van het Meetbaar** gebruikte een verzonnen casus (zaaksysteem, Voorbeeldstad).
+- **Stand 9 dec:** casus en selectie van BAG Purmerend stonden klaar (`systeem/casussen/bag-purmerend.json`, `systeem/data/selectie-bag-purmerend.json`): SEAL-2, 46 clausules en 73 afvallers uit de toenmalige bibliotheek van 119, met voorbeeld-toetsantwoorden van het team op B3 en B7. Er zit geen eigen aanbestedingsdocument in het corpus. De live-opname staat erbij (opname 4, `systeem/ui/proef/meetbaar-bag-purmerend.json`): andere clausules (8 alleen hier, 8 alleen bij het zaaksysteem, elk met de regel waardoor ze in de andere casus afviel), andere waarden (hersteltijd en herstelpunt "24 uur" uit B7) en 11 "mogelijk gemist" bij de afvallers, waaronder terugmelden bij een basisregistratie.
+- **Toenmalig advies:** neem een aangeleverde casus op met een andere scope. BAG Purmerend staat in opname 4. Een casus in het corpus mag geen bron voor zichzelf zijn. De [actieve demo](../sites/demo/tests/test_voorbeelden.js) kiest voor BAG 68 eisen op SEAL-2.
 
 ### G. Metis per clausule (wij, gebouwd)
 

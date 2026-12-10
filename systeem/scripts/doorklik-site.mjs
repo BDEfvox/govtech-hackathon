@@ -41,7 +41,7 @@ const STANDAARD = {
   breedtes: [390, 1280],
 };
 
-// Casuswaarden die site/js/casussen.js niet geeft (daar staat `selectie` alleen bij sommige casussen).
+// Casuswaarden die sites/wizard/js/casussen.js niet geeft (daar staat `selectie` alleen bij sommige casussen).
 // Dit zijn AANNAMES VAN DE TEST, alleen om zelf een niveau te kunnen kiezen als de site geen voorstel doet.
 const CASUS_AANNAMES = {
   zaaksysteem: { niveau: 3, scope: 'saas', omvang: 'klein' }, // zelfde als het voorbeeld in systeem/KOPPELING-SITE.md
@@ -1150,7 +1150,7 @@ function omvangVan(applicaties) {
   if (!Number.isFinite(applicaties)) return null;
   return applicaties <= 1 ? 'klein' : applicaties < 20 ? 'middel' : 'groot';
 }
-// De waarden die de stappen invullen. Uit site/js/casussen.js; wat daar ontbreekt uit CASUS_AANNAMES.
+// De waarden die de stappen invullen. Uit sites/wizard/js/casussen.js; wat daar ontbreekt uit CASUS_AANNAMES.
 function casusWaarden(c) {
   const s = c.selectie || {};
   const a = CASUS_AANNAMES[c.id] || CASUS_AANNAMES.standaard;

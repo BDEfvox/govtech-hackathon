@@ -53,7 +53,7 @@ def test_redteam_telt_niet_als_openbaar():
     c = con()
     assert c.execute("SELECT openbaar FROM bronnen WHERE id='redteam'").fetchone()[0] == 0
     # een eis met alleen redteam + svb zou openbare_bron = 0 krijgen; controleer dat de regel zo is gebouwd
-    # op pad laden: er staan ook een bouw.py in de root en in site/, 'import bouw' pakt dan de verkeerde
+    # op pad laden: er staan ook een bouw.py in de root en in sites/wizard/, 'import bouw' pakt dan de verkeerde
     spec = importlib.util.spec_from_file_location('database_bouw', os.path.join(HIER, 'bouw.py'))
     bouw = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(bouw)
@@ -110,7 +110,7 @@ def test_selecteer_leest_database_en_gelijk_aan_yaml():
 
 
 def test_site_export_leesbaar():
-    js = open(os.path.join(REPO, 'site/js/eisendatabase.js'), encoding='utf-8').read()
+    js = open(os.path.join(REPO, 'sites/wizard/js/eisendatabase.js'), encoding='utf-8').read()
     data = json.loads(js.split('CS.eisendatabase = ', 1)[1].rsplit(';\n})', 1)[0])
     assert len(data['eisen']) == 147 and all(e['bronnen'] for e in data['eisen'])
     assert len(data['organisaties']) >= 4

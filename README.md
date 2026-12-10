@@ -13,16 +13,18 @@ De hele werkwijze in negen stappen staat in [docs/workflow/README.md](docs/workf
 Nodig: Node 20+ en Python 3.10+ met `pip install pyyaml python-docx openpyxl pytest`.
 
 ```
-# Open een van deze bestanden in een browser (geen server nodig)
-demo/dist/index.html    # de demo-site van de pitch: rapport en Word in de huisstijl van de organisatie
-site/index.html         # de volledige wizard (als één los bestand: site/dist/index.html)
-site/ambtenaar.html     # de eenvoudige site in vier stappen
-schermen/index.html     # het nieuwe systeem: kies een rol (ambtenaar, jurist, Kantoor)
+# De actieve site: open in een browser (één bestand, geen server nodig)
+sites/demo/dist/index.html          # ACTIEF: de demo-site van de pitch, met rapport en Word in de huisstijl van de organisatie
+
+# Niet-actieve varianten (wat ze zijn en waarom ze blijven: sites/README.md)
+sites/wizard/dist/index.html        # de oorspronkelijke wizard in vijf stappen
+sites/wizard/dist/ambtenaar.html    # de eenvoudige site in vier stappen
+sites/schermen/index.html           # het nieuwe systeem op kern/: kies een rol (ambtenaar, jurist, Kantoor als prototype)
 
 # De backend met de eigen schermen (routekaart, proef, prototype)
 cd systeem && npm start            # http://127.0.0.1:8787, zie systeem/CONTRACT.md
 
-# Alles opnieuw genereren uit de bronbestanden (eisen, sjablonen, sitegegevens, losse site in site/dist/)
+# Alles opnieuw genereren uit de bronbestanden (eisen, sjablonen, sitegegevens, losse site in sites/wizard/dist/)
 python3 bouw.py                    # --controleer faalt als een gegenereerd bestand in git niet bij is
 
 # Alle tests
@@ -41,15 +43,16 @@ python3 contracten/regels/exporteer.py --niveau 2 --tendersoort ict-saas --omvan
 
 | Map | Inhoud | Begin bij |
 |---|---|---|
-| `site/` | De website: draait volledig in de browser, zonder server en zonder bouwstap | `site/README.md` |
-| `demo/` | De demo-site van de pitch: zonder server, met rapport en Word in de huisstijl van de organisatie | `demo/README.md` |
-| `kern/` | Het nieuwe systeem: één domeinkern (zuivere JavaScript) die van invoer naar niveau, eisen, Kantoor en contract rekent, met één dossier per tender | `kern/ONTWERP.md` |
-| `schermen/` | Vijf schermen op de kern, per rol: gesprek, zes zinnen, document, stap voor stap, en de werkbank van het Kantoor | `schermen/README.md` |
+| `sites/` | Alle site-varianten bij elkaar, met per variant de status en waar hij van afstamt | `sites/README.md` |
+| `sites/demo/` | **Actief.** De demo-site van de pitch: zonder server, met rapport en Word in de huisstijl van de organisatie | `sites/demo/README.md` |
+| `sites/wizard/` | Niet actief. De oorspronkelijke site (wizard en eenvoudige site); `bouw.py` schrijft hier nog de gegenereerde sitegegevens | `sites/wizard/README.md` |
+| `sites/schermen/` | Niet actief. Vijf schermen op de kern, per rol: gesprek, zes zinnen, document, stap voor stap, en de werkbank van het Kantoor (het Kantoor is een concept; dit is een prototype) | `sites/schermen/README.md` |
+| `kern/` | De domeinkern (zuivere JavaScript) onder `sites/schermen/`: rekent van invoer naar niveau, eisen, Kantoor (prototype van het concept) en contract, met één dossier per tender | `kern/ONTWERP.md` |
 | `systeem/` | De backend (Node en Cloudflare Worker, zonder afhankelijkheden): maakt eisen meetbaar met citaten uit bronnen, met controle door de ambtenaar | `systeem/CONTRACT.md` |
 | `contracten/` | De eisenbibliotheek (`regels/eisen.yaml`, 141 eisen met bron), de selectieregels, de generator van de contractsjablonen en de uitgewerkte casussen | `contracten/README.md` |
 | `database/` | De eisendatabase (SQLite en CSV): de 141 eisen met bron, de tendersoorten, de opmaak per organisatie en recente tenders | `database/README.md` |
 | `gezamenlijk/` | Gezamenlijke inkoop voor meerdere organisaties tegelijk | `gezamenlijk/README.md` |
-| `seal-formule/` | Van tender naar SEAL-niveau: de matrix kritikaliteit × gegevens, de formule, kalibratie en kritiek | `seal-formule/README.md` |
+| `seal-formule/` | Van tender naar SEAL-niveau: de matrix kritikaliteit × gegevens (vloer SEAL-2, [verdeling over 7.815 tenders](seal-formule/verdeling-matrix.md)), de eerdere formule v3, kalibratie en kritiek | `seal-formule/README.md` |
 | `wetwacht/` | Volgt nieuwe wetten en uitspraken en stelt voor welke eisen een jurist opnieuw moet bekijken | `wetwacht/README.md` |
 | `levensvatbaarheid/` | Beoordeelt of een open-sourceproject levensvatbaar genoeg is om op te bouwen | `levensvatbaarheid/README.md` |
 | `onderzoek/` | Onderzoeksgegevens: kaders, jurisprudentie, markt, ingedeelde tenders | `onderzoek/README.md` |
@@ -67,10 +70,10 @@ Wijzig alleen de bronbestanden; `python3 bouw.py` maakt de rest.
 
 | Bron (met de hand onderhouden) | Wordt gegenereerd |
 |---|---|
-| `contracten/regels/eisen.yaml`, `selectie.yaml`, `contracten/generator/bron/` | Contractsjablonen (Word, Excel), `site/js/sjabloon-teksten.js`, `tendersoorten.js`, `selectieregels.js`, `systeem/data/clausules.json` en `selectie-*.json` |
-| `seal-formule/matrix-k-d.yaml`, `kd-per-soort.yaml` | `site/js/matrix-regels.js` |
-| dezelfde bronnen, samen | `database/eisen.sqlite`, `database/csv/` en `site/js/eisendatabase.js`; de gegevensbundel van de kern (`kern/gegevens/bundel.js`, `kern/dist/kern.js`) |
-| `demo/js/`, `demo/index.html` | `demo/dist/index.html` (`python3 demo/bouw.py`) |
+| `contracten/regels/eisen.yaml`, `selectie.yaml`, `contracten/generator/bron/` | Contractsjablonen (Word, Excel), `sites/wizard/js/sjabloon-teksten.js`, `tendersoorten.js`, `selectieregels.js`, `systeem/data/clausules.json` en `selectie-*.json` |
+| `seal-formule/matrix-k-d.yaml`, `kd-per-soort.yaml` | `sites/wizard/js/matrix-regels.js` |
+| dezelfde bronnen, samen | `database/eisen.sqlite`, `database/csv/` en `sites/wizard/js/eisendatabase.js`; de gegevensbundel van de kern (`kern/gegevens/bundel.js`, `kern/dist/kern.js`) |
+| `sites/demo/js/`, `sites/demo/index.html` | `sites/demo/dist/index.html` (`python3 sites/demo/bouw.py`) |
 | `contracten/regels/casussen.yaml` | `contracten/casussen/*.md` en `*.docx` |
 | `systeem/bronnen/` | `systeem/data/corpus.json` (`npm run bouw:bronnen` in `systeem/`) |
 
