@@ -1,6 +1,6 @@
 # Pitchtekst (3 minuten): workflow en site om en om
 
-Afwisselend een workflowstap (donkere dia) en het scherm op de demo (lichte dia). Tijden zijn cumulatief. Schermen: `pitch/screens/`, gemaakt op de demo-site (branch `claude/project-thread-njo9rl`, commit 48d498a, voorbeeld Gemeente Den Haag, nieuw zaaksysteem: SEAL-3, 72 eisen, 69 vallen af met reden). Live tonen: `demo/dist/index.html#voorbeeld=zaaksysteem`.
+Afwisselend een workflowstap (donkere dia) en het scherm op de demo (lichte dia). Tijden zijn cumulatief. Schermen: `pitch/screens/`, gemaakt op de demo-site (`demo/`, toen commit 48d498a; voorbeeld Gemeente Den Haag, nieuw zaaksysteem: SEAL-3, 72 eisen, 69 vallen af met reden). Live tonen: `demo/dist/index.html#voorbeeld=zaaksysteem`.
 
 **Dia 1: **
 
