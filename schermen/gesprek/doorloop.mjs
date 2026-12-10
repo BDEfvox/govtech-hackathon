@@ -610,7 +610,7 @@ async function randgevallen(blad) {
   await blad.typ('Bij nader inzien toch nodig.'); await blad.toets('Enter');
   toets(/Ingetrokken/.test(await tekstVan(blad)) && await eisen() === aantal, 'intrekken zet de eis terug');
   await blad.js('location.hash = "contract"'); await tot(blad, 'contract');
-  toets(/Nu u\./.test(await tekstVan(blad, '[data-aan-zet]')), 'het contract zegt wie nu aan zet is');
+  toets(/Nu bent u aan zet\./.test(await tekstVan(blad, '[data-aan-zet]')), 'het contract zegt wie nu aan zet is');
 }
 
 async function zonderOpslag(blad) {

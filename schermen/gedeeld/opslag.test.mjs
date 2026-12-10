@@ -36,6 +36,12 @@ test('een dossier komt ongewijzigd terug, ook in een ander scherm', () => {
   equal(tweede.huidig(), 'd1');
   equal(Kern.bewaar(tweede.leesDossier('d1')), Kern.bewaar(dossier));
   deepEqual(tweede.dossiers().map((d) => [d.id, d.naam, d.status]), [['d1', 'Zaaksysteem', 'concept']]);
+  // De werkbank werkt een dossier van een ander bij zonder dat het het huidige dossier van de ambtenaar wordt.
+  const ander = Kern.beginDossier({ naam: 'Meldkamer', tendersoort: Kern.naslag().tendersoorten[0].id }, ambtenaar, { id: 'd2' });
+  tweede.schrijfDossier(ander, { huidig: false });
+  equal(eerste.huidig(), 'd1');
+  equal(eerste.dossiers().length, 2);
+  tweede.verwijderDossier('d2');
   tweede.verwijderDossier('d1');
   equal(eerste.leesDossier('d1'), null);
   equal(eerste.huidig(), null);

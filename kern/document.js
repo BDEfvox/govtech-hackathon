@@ -212,7 +212,7 @@ export function maakDocument(bundel, dossier, opties) {
     datum: dossier.logboek.length ? dossier.logboek[dossier.logboek.length - 1].wanneer : '',
     tellingen,
     delen: DEELSOORTEN.filter((s) => wil.includes(s)).map((s) => ({ soort: s, titel: inhoud[s][0], blokken: inhoud[s][1] })),
-    voetnoot: 'Concept, opgesteld met hulp van AI; geen juridisch advies. Gegevensbundel ' + dossier.bundel +
+    voetnoot: (dossier.status === 'definitief' ? 'Opgesteld' : 'Concept, opgesteld') + ' met hulp van AI; geen juridisch advies. Gegevensbundel ' + dossier.bundel +
       '. Geen taalmodel besliste over niveau, eisen of waarden.',
   };
 }

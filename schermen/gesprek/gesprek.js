@@ -939,7 +939,7 @@
     var m = document.getElementById('gedaan');
     if (m) m.textContent = 'Gedownload: ' + f.naam;
   }
-  var AAN_ZET = { ambtenaar: 'Nu u.', kantoor: 'Nu het Kantoor.' };
+  var AAN_ZET = { ambtenaar: 'Nu bent u aan zet.', kantoor: 'Nu is het Kantoor aan zet.' };
   var BIJ_KANTOOR = ['eis-niet-rechtmatig', 'wacht-op-kantoor', 'vraag-van-kantoor'];
   function schermContract() {
     terugNaarOverzicht = true;

@@ -6,6 +6,7 @@
 //   Opslag.dossiers()                 → [{ id, naam, bijgewerkt, status, niveau }], nieuwste eerst
 //   Opslag.leesDossier(id)            → Dossier of null
 //   Opslag.schrijfDossier(dossier)    → bewaart het dossier (met Kern.bewaar) en maakt het het huidige
+//   Opslag.schrijfDossier(dossier, { huidig: false })  → bewaart alleen; voor de werkbank, die dossiers van anderen bijwerkt
 //   Opslag.verwijderDossier(id)
 //   Opslag.huidig() / Opslag.zetHuidig(id)   → het dossier waar de ambtenaar mee bezig is
 //   Opslag.leesKantoor()              → het ene gedeelde Kantoor (leeg bij het begin: geen eis is beoordeeld)
@@ -55,7 +56,7 @@
       return rij ? w.Kern.laad(rij.tekst) : null;
     },
 
-    schrijfDossier: function (dossier) {
+    schrijfDossier: function (dossier, opties) {
       var stand = lees();
       stand.dossiers[dossier.id] = {
         naam: (dossier.invoer && dossier.invoer.naam) || dossier.id,
@@ -64,7 +65,7 @@
         niveau: dossier.niveau && dossier.niveau.geldend,
         tekst: w.Kern.bewaar(dossier)
       };
-      stand.huidig = dossier.id;
+      if (!opties || opties.huidig !== false) stand.huidig = dossier.id;
       schrijf(stand);
     },
 
