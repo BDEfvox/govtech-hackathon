@@ -9,7 +9,7 @@ Bron: officiële publicaties op TenderNed (opgehaald 9 dec 2026).
 | Kenmerk | AICT2024-0184 |
 | Procedure | Europees, niet-openbaar (selectie → max. 5 gegadigden → inschrijving) |
 | Scope | Hosting + technisch applicatiebeheer; start met overname van 126 applicaties uit het oude HenT-contract |
-| Percelen/onderdelen | 1 Projectdiensten · 2 Beheerdiensten (TAB, ITIL) · 3 Applicatiediensten (stacks, middleware, DB's) · 4 Infrastructuur (servers, storage, back-up, cloud-integratie) · 5 Co-locatie (optioneel) |
+| Onderdelen (één perceel) | 1 Projectdiensten · 2 Beheerdiensten (TAB, ITIL) · 3 Applicatiediensten (stacks, middleware, DB's) · 4 Infrastructuur (servers, storage, back-up, cloud-integratie) · 5 Co-locatie (optioneel) |
 | Raming | € 153,4 mln excl. btw over 13 jaar (5 jaar + 4 × 2 jaar), ≈ € 11,8 mln/jaar |
 | Gunningscriteria | Kwaliteit 60% · Duurzaamheid (ESG) 10% · Prijs 30% |
 | Kwaliteit-subcriteria | product-/dienstencatalogus & pay-per-use · visie/roadmap/innovatie · cultuur/ecosysteem/operating model · migratie-aanpak |
