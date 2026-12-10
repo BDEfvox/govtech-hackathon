@@ -76,7 +76,8 @@ Dezelfde opslag als de meetbaar-stroom (bestanden in `data/sessies/`, in de Work
 - `naar-kantoor` bewaart eerst het Kantoor en dan het dossier. Mislukt het tweede, dan staan bij opnieuw sturen de zaken
   van de wijzigingen dubbel in de wachtrij.
 - `meetbaar` over het hele corpus kost in Node ongeveer 0,3 seconde rekentijd. Dat is ver boven de CPU-grens van het
-  gratis Workers-plan (10 ms): daar moet u rekenen op een afgebroken verzoek.
+  gratis Workers-plan (10 ms): daar moet u rekenen op een afgebroken verzoek. Lokaal (`wrangler dev`) draait het wel,
+  maar die grens geldt daar niet.
 - Het gratis Workers-plan staat 50 externe aanroepen per verzoek toe. Zijn er meer gevulde plekken, dan mislukken de
   signalen daarna en staat dat in het logboek; vraag ze dan per groep met `eisIds`.
 - **Niet publiceren zolang `src/kern-ingang.js` op de voorlopige kern staat.** Die laadt de gegevensbestanden uit
