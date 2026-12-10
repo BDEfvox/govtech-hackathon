@@ -20,3 +20,6 @@ __pycache__/
 
 # Schermfoto's en rapport van tools/doorklik-demo.mjs
 tools/uitvoer/
+
+# werkmap van de agents (gids bijwerken)
+.gids-werk/

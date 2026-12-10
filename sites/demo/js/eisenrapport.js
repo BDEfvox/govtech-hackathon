@@ -538,7 +538,7 @@
   function hoofdstukken(eisen) {
     var volg = [], per = {};
     eisen.forEach(function (e) { if (!per[e.hoofdstuk]) { per[e.hoofdstuk] = []; volg.push(e.hoofdstuk); } per[e.hoofdstuk].push(e); });
-    return volg.map(function (h) { return { naam: h, eisen: per[h] }; });
+    return volg.map(function (h) { return { naam: h === 'Specifiek voor deze tendersoort' ? 'Bijzondere bepalingen' : h, eisen: per[h] }; });
   }
 
   // ---------------------------------------------------------------- bonus
@@ -800,11 +800,11 @@
     var om = CS.contractOpmaak && CS.contractOpmaak.voor(hs.naam, { wie: wie, kort: orgKort(state), naam: naam, datum: datumNu, kleur: hs.kleur,
       kenmerk: CS.contractOpmaak.kenmerk(orgKort(state), naam, new Date().getFullYear()), niveauZin: niveauZin, tekstSz: hs.zet ? Math.round(hs.zet.grootte * 2) : 18, voorwaarden: String(hs.voorwaarden || '').replace(/\.$/, ''), demoRegel: demoRegel(state) });
     if (om) {
-      var slotregel = p('Beschermingsniveau: ' + (s.geenIct ? 'geen SEAL-niveau nodig.' : 'SEAL ' + s.niveau.eis + '.') + ' De onderbouwing en de volledige eisen staan hieronder; zij gaan voor als zij strenger zijn dan de algemene voorwaarden.', true);
+      var slotregel = p(s.geenIct ? 'Op deze Overeenkomst is geen SEAL-niveau van toepassing, omdat de opdracht geen ICT-dienst omvat.' : 'Op deze Overeenkomst is beschermingsniveau SEAL-' + s.niveau.eis + ' van het EU Cloud Sovereignty Framework van toepassing. De bepalingen hieronder gaan voor als zij strenger zijn dan de algemene voorwaarden.', true);
       var bronregel = { soort: 'klein', runs: [{ t: 'Opmaak nagebouwd naar: ' + om.bron.label + ', ' + om.bron.url }] };
       return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, zet: hs.zet, voorbladMidden: true, watermerk: true, kopLinks: om.kopLinks, kopRegel2: om.kopRegel2, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.font,
         voetregels: om.voetregels, status: 'Concept', demo: true,
-        blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(metCpv(om.voor, state, hs.zet), [slotregel], CS.docx.vanHtml(inhoudVoor(state, soort)), om.na, [bronregel]) });
+        blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(metCpv(om.voor, state, hs.zet), [slotregel], CS.docx.vanHtml(inhoudVoor(state, soort)), om.na) });
     }
     var na = [{ soort: 'h2', runs: [{ t: 'Ondertekening' }] }, p('Aldus overeengekomen en in tweevoud ondertekend,'),
       p((huisstijl(state).plaats || orgKort(state)) + ', ..................          ..................., ..................'), p('[naam en functie ondertekenaar]          [naam en functie Leverancier]')];
@@ -837,8 +837,15 @@
   // bewijs en proportionaliteit en de eisen die niet gekozen zijn met reden; leeg = zoals voorheen.
   function inhoudVoor(state, soort) {
     if (soort === 'motivering') {
-      var rl = String(aankoop(state).richtlijnen || '').trim();
-      return (rl ? '<h2>Richtlijnen van de opdrachtgever</h2><p>' + esc(rl) + '</p>' : '') + html(state, false);
+      // Zoals een echte tender: eerst de bepalingen (met per artikel de toelichting voor de jurist), daarna de toelichting.
+      // De vergelijking met gelezen tenders hoort niet in het contract (wens Octavian 10 dec 13:12); die staat in het rapport.
+      var rl = String(aankoop(state).richtlijnen || '').trim(), vol = html(state, false);
+      var i1 = vol.indexOf('<h2>1. '), i3 = vol.indexOf('<h2>3. De eisen'), iv = vol.indexOf('<h2>Vergeleken met ');
+      var i4 = vol.indexOf('<details class="r-sectie" id="r-niet-gekozen"'); if (i4 < 0) i4 = vol.indexOf('<h2>Verantwoording'); if (i4 < 0) i4 = vol.indexOf('<footer');
+      if (i1 < 0 || i3 < 0 || i4 < 0) return (rl ? '<h2>Richtlijnen van de opdrachtgever</h2><p>' + esc(rl) + '</p>' : '') + vol;
+      var art = vol.slice(i3, i4).replace(/^<h2>[^<]*<\/h2>(\s*<p class="r-klein">[\s\S]*?<\/p>)?/, '<h2>Bepalingen</h2><p class="r-klein">Onder elk artikel staat in een grijs vak de toelichting voor de jurist: waarom de bepaling erin staat en de bron. Die toelichting staat niet in de tender die naar de markt gaat.</p>');
+      var toel = vol.slice(i1, iv > i1 && iv < i3 ? iv : i3) + vol.slice(i4);
+      return art + '<h1>Toelichting bij deze overeenkomst</h1>' + (rl ? '<h2>Richtlijnen van de opdrachtgever</h2><p>' + esc(rl) + '</p>' : '') + toel;
     }
     var h = html(state, true);
     if (soort !== 'schoon') return h;
