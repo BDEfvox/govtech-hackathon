@@ -1,6 +1,6 @@
 // Workflowstap 7 (aanpassen met reden) en de regel van stap 5 (SEAL-eis wint van functionele eis) in js/eisenrapport.js.
 global.CS = {};
-['tendersoorten', 'organisaties', 'casussen', 'matrix-regels', 'matrix', 'tenderniveau', 'selectieregels', 'selectie', 'register', 'bijlagen-data', 'eisendatabase', 'docx', 'eisenrapport']
+['tendersoorten', 'organisaties', 'casussen', 'matrix-regels', 'matrix', 'tenderniveau', 'selectieregels', 'selectie', 'register', 'bijlagen-data', 'eisendatabase', 'docx', 'kantoor-voorbeeld', 'eisenrapport']
   .forEach(function (f) { require('../js/' + f + '.js'); });
 var fout = 0;
 function is(naam, ok) { if (ok) console.log('ok   ' + naam); else { fout++; console.log('MISLUKT  ' + naam); } }
@@ -33,8 +33,14 @@ var h = ER.html(st, false);
 is('rapport: hoofdstuk Aanpassingen met reden', h.indexOf('Aanpassingen met reden') >= 0);
 is('rapport: leeg veld wie wordt ambtenaar', /Door: ambtenaar/.test(h));
 is('rapport: ingevulde naam staat erin', h.indexOf('Jansen') >= 0);
-is('rapport: voorstel voor het Kantoor apart', h.indexOf('Voorstel voor het Kantoor (volgende stap, nog niet gebouwd)') >= 0);
-is('rapport: Kantoor-voorstel bevat alleen systeemfout', (function () { var d = h.split('Voorstel voor het Kantoor (volgende stap')[1]; return d.indexOf(seal.titel) >= 0 && d.indexOf(vrij.titel) < 0; })());
+is('rapport: voorstel voor het Kantoor apart', h.indexOf('Voorstel voor het Kantoor (concept)') >= 0);
+is('rapport: Kantoor-voorstel bevat alleen systeemfout', (function () { var d = h.split('Voorstel voor het Kantoor (concept)')[1]; return d.indexOf(seal.titel) >= 0 && d.indexOf(vrij.titel) < 0; })());
+// Kantoor: concept, met voorbeelddata (js/kantoor-voorbeeld.js). Status bij het voorstel; eerdere besluiten alleen op het scherm.
+is('rapport: Kantoor-voorbeeld gelabeld als voorbeeld', h.indexOf(CS.kantoorVoorbeeld.LABEL) >= 0 && h.indexOf('in behandeling') >= 0);
+is('rapport (print): geen verzonnen besluiten', h.indexOf('Zo beslist het Kantoor') < 0);
+is('scherm: verzonnen besluiten uitklapbaar en niet in print', /<details class="print-verberg"><summary>Zo beslist het Kantoor/.test(ER.html(st, false, { knoppen: true })));
+is('Word-html: geen verzonnen besluiten', ER.html(st, true).indexOf('Zo beslist het Kantoor') < 0);
+is('zonder systeemvoorstel geen Kantoor-blok', ER.html(nieuw(), false, { knoppen: true }).indexOf(CS.kantoorVoorbeeld.LABEL) < 0);
 is('rapport zonder knoppen bevat geen Weghalen-knop', h.indexOf('data-actie="er-weg"') < 0);
 is('weggehaald staat in de afvallerslijst', h.indexOf('Weggehaald door de organisatie') >= 0);
 var hk = ER.html(st, false, { knoppen: true });

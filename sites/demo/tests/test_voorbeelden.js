@@ -1,8 +1,9 @@
 // De zes voorbeelden (#voorbeeld=...) zoals de demo ze laadt, met kolomherkenning: niveau en aantal eisen staan vast.
+// Met de Kantoor-voorbeelddata geladen: die mag geen niveau of aantal veranderen.
 // GGD-HN sluit aan op contracten/regels/selecteer.py (SEAL-2, 62 eisen).
 global.CS = {}; global.window = global;
 ['regels', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'tendersoorten', 'organisaties', 'casussen', 'matrix-regels', 'matrix', 'tenderniveau',
-  'selectieregels', 'selectie', 'register', 'bijlagen-data', 'eisendatabase', 'docx', 'indeling', 'eisenrapport', 'schermen-a']
+  'selectieregels', 'selectie', 'register', 'bijlagen-data', 'eisendatabase', 'docx', 'indeling', 'kantoor-voorbeeld', 'eisenrapport', 'schermen-a']
   .forEach(function (f) { require('../js/' + f + '.js'); });
 var fout = 0;
 function is(naam, ok) { if (ok) console.log('ok   ' + naam); else { fout++; console.log('MISLUKT  ' + naam); } }

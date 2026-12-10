@@ -168,7 +168,8 @@
 
   // ---------------------------------------------------------------- aanpassen met reden (workflowstap 7)
   // Een eis weghalen of toevoegen kan alleen met een soort en een toelichting. Soort 'tender': geldt alleen voor deze tender.
-  // Soort 'systeem': fout in het systeem; dat gaat later als voorstel naar het Kantoor (nog niet gebouwd).
+  // Soort 'systeem': fout in het systeem; dat gaat als voorstel naar het Kantoor. Het Kantoor is een concept (niet gebouwd);
+  // de demo toont voorbeelddata uit js/kantoor-voorbeeld.js.
   // Stap 5: een eis die uit het SEAL-niveau volgt wint van een functionele eis, dus niet weg met reden 'tender'.
   var SOORTEN = { tender: 'Alleen voor deze tender', systeem: 'Fout in het systeem (moet overal anders)' };
   var AP_VOORVOEGSEL = 'cs-aanpassen-v1:';
@@ -316,7 +317,7 @@
     });
     return { eisen: rest, ruw: { gekozen: gek, afvallers: afv, klasse: r.klasse, applicaties: r.applicaties } };
   }
-  function aanpasHtml(state) {
+  function aanpasHtml(state, knoppen) {
     var a = ap(state), h = '';
     if (!a.weg.length && !a.toegevoegd.length && !a.gewijzigd.length && !a.opgenomen.length) return '';
     function rij(x, wat, tekst) {
@@ -328,7 +329,8 @@
       a.opgenomen.map(function (x) { return '<li><strong>Opgenomen uit de aanbevelingen:</strong> ' + esc((eisVan(x.id) || {}).titel || x.id) + '<br><span class="r-klein">Door: ' + esc(wieTekst(x.door)) + (x.datum ? ', ' + esc(x.datum) : '') + '.</span></li>'; }).join('') + '</ul>';
     var sys = a.weg.filter(function (x) { return x.soort === 'systeem'; }).map(function (x) { return rij(x, 'Weghalen', x.titel); })
       .concat(a.toegevoegd.filter(function (x) { return x.soort === 'systeem'; }).map(function (x) { return rij(x, 'Toevoegen', x.tekst); }));
-    if (sys.length) h += '<h3>Voorstel voor het Kantoor (volgende stap, nog niet gebouwd)</h3><p class="r-klein">Deze aanpassingen zijn een fout in het systeem en moeten overal anders. Het Kantoor beoordeelt ze straks. Nu gelden ze alleen in dit rapport.</p><ul class="r-afvallers">' + sys.join('') + '</ul>';
+    if (sys.length) h += '<h3>Voorstel voor het Kantoor (concept)</h3><p class="r-klein">Deze aanpassingen zijn een fout in het systeem en moeten overal anders. Het Kantoor zou ze beoordelen; een besluit geldt dan voor iedereen. Nu gelden ze alleen in dit rapport.</p><ul class="r-afvallers">' + sys.join('') + '</ul>' +
+      (CS.kantoorVoorbeeld ? CS.kantoorVoorbeeld.html(sys.length, !!knoppen) : '');
     return h;
   }
   // Knoppen op het scherm (niet in print en Word).
@@ -720,7 +722,7 @@
       h += svbNietGekozenHtml(s);
       h += '</div></details>';
     }
-    h += aanpasHtml(state);
+    h += aanpasHtml(state, knoppen);
     var reg = register(state, s);
     if (reg && CS.register.KADERS) {
       h += '<h2>Verantwoording I. Eén keer vastleggen, per wet verantwoorden</h2><p class="r-klein">Dezelfde vastlegging dient voor elke verantwoording. Of een wet voor uw organisatie geldt, beoordeelt de jurist.</p><table class="r-tabel r-rijen"><tr><th>Kader</th><th>Eisen</th><th>Geldt</th></tr>' +
