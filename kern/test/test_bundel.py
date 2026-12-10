@@ -140,6 +140,19 @@ def test_wettelijk_minimum_zonder_vindplaats():
     faalt(bron, 'wettelijk minimum zonder vindplaats')
 
 
+def test_wettelijk_minimum_leeg_of_in_de_vorm_van_matrix_v2():
+    bron = proef()
+    bron['kd']['soorten']['proef']['wettelijk_minimum'] = None
+    assert 'wettelijk_minimum' not in bb.stel_samen(bron, [])['soorten']['proef']
+    bron['kd']['soorten']['proef']['wettelijk_minimum'] = {'niveau': None, 'vindplaats': None}
+    assert 'wettelijk_minimum' not in bb.stel_samen(bron, [])['soorten']['proef']
+    bron['kd']['soorten']['proef']['wettelijk_minimum'] = {'niveau': 3, 'vindplaats': ''}
+    faalt(bron, 'wettelijk minimum zonder vindplaats')
+    met = {'proef': {**bron['kd']['soorten']['proef'], 'wettelijk_minimum': {'niveau': 3, 'vindplaats': 'Proefwet art. 1'}}}
+    soort = bb.maak_soorten(met, bron['tendersoorten']['tendersoorten'])['proef']
+    assert (soort['wettelijk_minimum'], soort['wettelijk_bron']) == (3, 'Proefwet art. 1')
+
+
 def test_d_regel_zonder_gegevenssoort():
     bron = proef()
     bron['gegevenssoorten']['soorten'] = [g for g in bron['gegevenssoorten']['soorten'] if g['id'] != 'beveiligingsinformatie']

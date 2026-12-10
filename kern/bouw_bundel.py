@@ -97,21 +97,42 @@ def zonder_verboden_velden(waarde):
 
 # ------------------------------------------------------------------------------------------- de onderdelen
 
+def wettelijk_minimum(s):
+    """Het wettelijk minimum van een tendersoort of familie als (niveau, vindplaats); leeg of 0 is geen minimum.
+
+    kd-per-soort.yaml kent twee vormen: `wettelijk_minimum: 3` met `wettelijk_bron: '...'`, en de vorm van matrix K×D v2,
+    `wettelijk_minimum: {niveau: 3, vindplaats: '...'}`. De bundel krijgt altijd de eerste vorm.
+    """
+    m = s.get('wettelijk_minimum')
+    if isinstance(m, dict):
+        return m.get('niveau') or None, m.get('vindplaats')
+    return m or None, s.get('wettelijk_bron')
+
+
 def maak_soorten(kd_soorten, tendersoorten):
     namen = {t['id']: t for t in tendersoorten}
     fouten = [f'tendersoort {i} heeft geen naam en groep in tendersoorten.yaml' for i in kd_soorten
               if not (namen.get(i, {}).get('label') and namen.get(i, {}).get('groep'))]
     fouten += [f'tendersoort {i} uit tendersoorten.yaml ontbreekt in kd-per-soort.yaml' for i in namen if i not in kd_soorten]
     for i, s in kd_soorten.items():
-        if s.get('wettelijk_minimum') and not s.get('wettelijk_bron'):
+        minimum, vindplaats = wettelijk_minimum(s)
+        if minimum and not vindplaats:
             fouten.append(f'tendersoort {i}: wettelijk minimum zonder vindplaats (wettelijk_bron)')
         onbekend = set(s) - set(SOORTVELDEN) - set(VERBODEN_VELDEN) - {'wettelijk_minimum', 'wettelijk_bron'}
         if onbekend or any(v not in s for v in SOORTVELDEN):
             fouten.append(f'tendersoort {i}: onbekende of ontbrekende velden {sorted(onbekend)}')
     if fouten:
         raise BouwFout(fouten)
-    return {i: {'naam': namen[i]['label'], 'groep': namen[i]['groep'], **zonder_verboden_velden(s)}
-            for i, s in kd_soorten.items()}
+
+    def soort(i, s):
+        uit = {'naam': namen[i]['label'], 'groep': namen[i]['groep'],
+               **{k: v for k, v in zonder_verboden_velden(s).items() if k not in ('wettelijk_minimum', 'wettelijk_bron')}}
+        minimum, vindplaats = wettelijk_minimum(s)
+        if minimum:
+            uit.update(wettelijk_minimum=minimum, wettelijk_bron=vindplaats)
+        return uit
+
+    return {i: soort(i, s) for i, s in kd_soorten.items()}
 
 
 def maak_gegevenssoorten(bron, matrix, selectie):
@@ -225,7 +246,7 @@ def controleer_families(families, soorten, matrix, koppelingen):
     def eis(stap0, b, band, formeel, d, toets):
         k = m.k_uit_toets(stap0, b, band, formeel)
         return m.seal(k, d, verzwaring=toets.get('verzwaring', False), vervangtijd_band=band,
-                      wettelijk_minimum=toets.get('wettelijk_minimum'))['eis']
+                      wettelijk_minimum=wettelijk_minimum(toets)[0])['eis']
 
     koppel = koppelingen['families']
     bekend = {(v['familie'], v['soort']): v for v in koppelingen.get('bekende_verschillen') or []}

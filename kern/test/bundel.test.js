@@ -46,7 +46,10 @@ test('bundel.js heeft precies de sleutels uit het ontwerp en staat op één rege
   assert.equal(BUNDEL.eisen.length, 141);
   assert.equal(Object.keys(BUNDEL.soorten).length, 107);
   for (const [id, s] of Object.entries(BUNDEL.soorten)) {
-    assert.deepEqual(Object.keys(s).sort(), ['b', 'd', 'formeel', 'groep', 'naam', 'onderbouwing', 'stap0', 'vervangtijd_band', 'verzwaring'], id);
+    // Een wettelijk minimum is er alleen als de tabel er een noemt, en dan altijd met zijn vindplaats.
+    const vast = Object.keys(s).filter((k) => k !== 'wettelijk_minimum' && k !== 'wettelijk_bron').sort();
+    assert.deepEqual(vast, ['b', 'd', 'formeel', 'groep', 'naam', 'onderbouwing', 'stap0', 'vervangtijd_band', 'verzwaring'], id);
+    assert.equal(Boolean(s.wettelijk_minimum), Boolean(s.wettelijk_bron), id);
   }
 });
 
