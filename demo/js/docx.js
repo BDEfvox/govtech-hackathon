@@ -106,7 +106,7 @@
     return KOP + '<w:document ' + NS + '><w:body>' + body + sect + '</w:body></w:document>';
   }
   function stijlenXml(kleur, o) {
-    o = o || {}; var f = x(o.lettertype || 'Calibri'), k2 = o.kleur2 ? kleurHex(o.kleur2) : kleur;
+    o = o || {}; var f = x(o.lettertype || 'Calibri'), fk = x(o.lettertypeKop || o.lettertype || 'Calibri'), rfk = '<w:rFonts w:ascii="' + fk + '" w:hAnsi="' + fk + '" w:cs="' + fk + '"/>', k2 = o.kleur2 ? kleurHex(o.kleur2) : kleur;
     function par(id, naam, rpr, ppr, basis, volgende) {
       return '<w:style w:type="paragraph" w:styleId="' + id + '"><w:name w:val="' + naam + '"/>' + (basis ? '<w:basedOn w:val="' + basis + '"/>' : '') +
         (volgende ? '<w:next w:val="' + volgende + '"/>' : '') + '<w:qFormat/>' + (ppr ? '<w:pPr>' + ppr + '</w:pPr>' : '') + (rpr ? '<w:rPr>' + rpr + '</w:rPr>' : '') + '</w:style>';
@@ -114,9 +114,9 @@
     return KOP + '<w:styles ' + NS + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + f + '" w:hAnsi="' + f + '" w:cs="' + f + '" w:eastAsia="' + f + '"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="nl-NL"/></w:rPr></w:rPrDefault>' +
       '<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
       '<w:style w:type="paragraph" w:default="1" w:styleId="Standaard"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
-      par('Kop1', 'heading 1', '<w:b/><w:color w:val="' + kleur + '"/><w:sz w:val="40"/><w:szCs w:val="40"/>', '<w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="0"/>', 'Standaard', 'Standaard') +
-      par('Kop2', 'heading 2', '<w:b/><w:color w:val="' + k2 + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>', '<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="' + kleur + '"/></w:pBdr><w:spacing w:before="320" w:after="100"/><w:outlineLvl w:val="1"/>', 'Standaard', 'Standaard') +
-      par('Kop3', 'heading 3', '<w:b/><w:sz w:val="24"/><w:szCs w:val="24"/>', '<w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="2"/>', 'Standaard', 'Standaard') +
+      par('Kop1', 'heading 1', rfk + '<w:b/><w:color w:val="' + kleur + '"/><w:sz w:val="40"/><w:szCs w:val="40"/>', '<w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="0"/>', 'Standaard', 'Standaard') +
+      par('Kop2', 'heading 2', rfk + '<w:b/><w:color w:val="' + k2 + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>', '<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="' + kleur + '"/></w:pBdr><w:spacing w:before="320" w:after="100"/><w:outlineLvl w:val="1"/>', 'Standaard', 'Standaard') +
+      par('Kop3', 'heading 3', rfk + '<w:b/><w:sz w:val="24"/><w:szCs w:val="24"/>', '<w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="2"/>', 'Standaard', 'Standaard') +
       par('Lijst', 'List Paragraph', '', '<w:spacing w:after="60"/>', 'Standaard') +
       par('Klein', 'Small', '<w:color w:val="555555"/><w:sz w:val="18"/><w:szCs w:val="18"/>', '', 'Standaard') +
       par('Tabeltekst', 'Table Text', '<w:sz w:val="20"/><w:szCs w:val="20"/>', '<w:spacing w:after="40"/>', 'Standaard') +

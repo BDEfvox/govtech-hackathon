@@ -148,3 +148,6 @@ table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 
 .snelroute .tussenkop{margin-top:0}
 
 .casussen__label{white-space:nowrap}
+/* Huisstijl per organisatie: koppen in de koptekstletter (Den Haag: Arial, broodtekst Georgia); kleuren ook op papier. */
+.e-rapport h1,.e-rapport h2,.e-rapport h3,.r-org{font-family:var(--kopletter,inherit)}
+.e-rapport{-webkit-print-color-adjust:exact;print-color-adjust:exact}
