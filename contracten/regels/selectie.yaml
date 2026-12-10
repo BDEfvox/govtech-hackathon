@@ -1,0 +1,168 @@
+# Selectieregels: welke eisen horen bij welk niveau, welke tendersoort en welke scope.
+# Alleen data. De functie selecteer() in selecteer.py past deze regels toe op regels/eisen.yaml. Geen taalmodel.
+# Concept, opgesteld met behulp van AI. Nog niet getoetst door een jurist. Geen juridisch advies.
+versie: 2
+volgorde: >
+  Per eis wordt in deze volgorde getoetst: R-NIVEAU; daarna, alleen als de eis geen kern-eis is (R-KERN), R-TENDER;
+  daarna, alleen als de eis ook niet wettelijk-altijd is, R-SCOPE, R-OMVANG, R-DATASOORT, R-VOORWAARDE.
+  De eerste regel die afwijst bepaalt de reden. Een kern-eis kan dus alleen op niveau afvallen.
+wettelijk_altijd: >
+  Een eis met wettelijk.altijd=true valt nooit af op scope, datasoort of voorwaarde. Alleen niveau en tendersoort
+  kunnen hem afwijzen, omdat de wettelijke grondslag zelf aan dat niveau of die tendersoort is gebonden.
+
+scopes:   # wat wordt er gekocht (review punt 2, scope-as)
+  saas:              {omschrijving: 'Applicatie als dienst; leverancier host en beheert gegevens'}
+  hosting:           {omschrijving: 'Hosting, opslag en back-up van gegevens van de opdrachtgever'}
+  beheer:            {omschrijving: 'Technisch applicatiebeheer; toegang tot gegevens, geen eigen opslag'}
+  advies:            {omschrijving: 'Advies of projectondersteuning; geen toegang tot productiegegevens'}
+  standaardsoftware: {omschrijving: 'Licenties voor software die de opdrachtgever zelf draait'}
+
+datasoorten: [openbaar, persoonsgegevens, identificatienummer, bijzonder]
+datasoorten_impliceert:   # identificatienummer is een persoonsgegeven (art. 46 UAVG), maar geen bijzonder persoonsgegeven (art. 9 AVG)
+  identificatienummer: [persoonsgegevens]
+  bijzonder: [persoonsgegevens]
+
+veldgroepen:   # veldgroep-id (combinatieregels.js) naar de laagst mogelijke datasoort; alles behalve de bijzondere groepen is persoonsgegevens
+  bsn: identificatienummer   # wettelijk identificatienummer (art. 46 UAVG); niet bijzonder in de zin van art. 9 AVG
+  naam: persoonsgegevens
+  geboortedatum: persoonsgegevens
+  adres: persoonsgegevens
+  telefoon: persoonsgegevens
+  email: persoonsgegevens
+  iban: persoonsgegevens
+  idDoc: bijzonder
+  idKopie: bijzonder
+  biometrie: bijzonder
+  gezondheid: bijzonder
+  inkomen: persoonsgegevens
+  authenticatie: persoonsgegevens
+  locatie: persoonsgegevens
+  strafrecht: bijzonder
+  kinderen: persoonsgegevens
+  bijzonder: bijzonder
+  werkgever: persoonsgegevens
+  familie: persoonsgegevens
+  kluis: persoonsgegevens
+  verzekering: persoonsgegevens
+  technisch: persoonsgegevens   # IP-adres, gebruikers- en apparaat-id, logs, telemetrie, supportgesprekken (red team SEL-2)
+
+omvang_klassen:   # R-OMVANG: schaal van de inkoop uit scope.schaal.applicaties (aantal systemen waarop het contract van toepassing is)
+  klein:  {vanaf_applicaties: 1,  omschrijving: 'Eén applicatie of dienst'}
+  middel: {vanaf_applicaties: 2,  omschrijving: 'Enkele applicaties (2 tot 19)'}
+  groot:  {vanaf_applicaties: 20, omschrijving: 'Twintig of meer applicaties'}
+# Is scope.schaal.applicaties niet opgegeven, dan wordt R-OMVANG niet toegepast (de eis blijft staan: schaal onbekend).
+
+voorwaarden_afgeleid:   # voorwaardecode uit eisen.yaml, waar te maken door de datasoort
+  verwerker: [persoonsgegevens, bijzonder]
+  persoonsgegevens: [persoonsgegevens, bijzonder]
+# Andere voorwaarden (nis2, hoog-risico-ai, aanbesteder, digitale-dienst, geen-artikel, verdrag, wbni-cbw) beantwoordt
+# de gebruiker in scope.voorwaarden (true/false). Niet beantwoord: de eis blijft staan met een open vraag.
+
+regels:
+  - {id: R-KERN,       soort: kern,       tekst: 'Een kern-eis (sleutelbeheer, toegang door buitenlandse overheden, locatie, zeggenschap, onderaannemers, meldplicht bij bevelen, exit, audit, sancties) kan alleen afvallen op niveau (R-NIVEAU); nooit op scope, omvang, datasoort, tendersoort of voorwaarde.'}
+  - {id: R-NIVEAU,     soort: niveau,     tekst: 'De eis moet gelden op het gekozen SEAL-niveau (eisen.yaml: niveaus).'}
+  - {id: R-TENDER,     soort: tendersoort, tekst: 'Een eis voor een bepaalde tendersoort geldt alleen bij die tendersoort (eisen.yaml: tendersoorten).'}
+  - {id: R-SCOPE,      soort: scope,      tekst: 'Een eis in een scopegroep geldt alleen als de scope minstens een van de genoemde scopes bevat.'}
+  - {id: R-DATASOORT,  soort: datasoort,  tekst: 'Een eis met datasoorten geldt alleen als de scope een van die datasoorten bevat (direct of via een veldgroep).'}
+  - {id: R-OMVANG,     soort: omvang,     tekst: 'Een eis in een omvanggroep geldt alleen als de inkoop minstens de genoemde omvangklasse heeft (aantal applicaties); wettelijke eisen die altijd gelden zijn uitgezonderd.'}
+  - {id: R-VOORWAARDE, soort: voorwaarde, tekst: 'Een wettelijke eis onder voorwaarde vervalt als de voorwaarde aantoonbaar niet geldt. Een door de gebruiker beantwoorde voorwaarde "nee" telt alleen met een schriftelijke motivering (scope.voorwaarden_motivering); zonder motivering blijft de eis staan met een open vraag.'}
+  - {id: R-SCOPE-FEITELIJK, soort: scope, tekst: 'Een niet-kern-eis uit een groep met vereist_toegang_bevestiging vervalt op scope alleen als de opdrachtgever feitelijk vastlegt dat de leverancier geen toegang heeft (scope.toegang_leverancier = geen, plus scope.toegang_bevestiging), ook niet via telemetrie, licentievalidatie, updates of support. Anders blijft de eis staan met open vraag scope-toegang. Is scope.omvang leeg, dan valt niets af op scope.'}
+  - {id: R-OMVANG-GEVOELIG, soort: omvang, tekst: 'Omvang is geen gevoeligheid: bevat de scope bijzondere persoonsgegevens of een identificatienummer, dan valt geen eis af op omvang. Splitsing wordt geteld als een inkoop: de omvangklasse volgt uit het grootste van scope.schaal.applicaties en scope.schaal.applicaties_totaal_inkoop.'}
+  - {id: R-DATASOORT-STANDAARD, soort: datasoort, tekst: 'Zodra de dienst door natuurlijke personen wordt gebruikt (standaard: ja), of logs, telemetrie of supportgegevens bestaan, geldt minimaal datasoort persoonsgegevens, ongeacht wat is aangekruist. Alleen scope.gebruikers_natuurlijke_personen = false met een schriftelijke scope.geen_persoonsgegevens_motivering heft dat op.'}
+
+scope_groepen:
+  - id: G-GEGEVENS-BIJ-LEVERANCIER
+    geldtVoor: [saas, hosting]
+    vereist_toegang_bevestiging: true
+    reden: 'Vervalt: de leverancier bewaart bij deze scope geen gegevens van de opdrachtgever (scope: {scope}).'
+    eisen: [locatie-1, locatie-2, locatie-4, versleuteling-1, versleuteling-2, versleuteling-3, backup, dataoverdracht,
+            exitplan-1, exitplan-3, vernietiging, exit-portabiliteit, percelen-datacompartiment, keten-3, keten-4,
+            ketenafhankelijkheid-laag, dpf-onafhankelijk]
+  - id: G-TOEGANG-TOT-GEGEVENS
+    geldtVoor: [saas, hosting, beheer]
+    vereist_toegang_bevestiging: true
+    reden: 'Vervalt: de leverancier heeft bij deze scope geen toegang tot gegevens van de opdrachtgever (scope: {scope}).'
+    eisen: [verwerkersrelatie, doelbinding, personeel, audit-1, audit-2, audit-4, incidenten, verzoeken, jurisdictie-2,
+            jurisdictie-3, zeggenschap, subverwerkers-1, subverwerkers-2, buitenlandse-bevelen,
+            europese-jurisdictie-uitsluiting, sanctiebestendigheid, bijlage-b]
+  - id: G-DOORLOPENDE-DIENST
+    geldtVoor: [saas, hosting, beheer]
+    reden: 'Vervalt: er is bij deze scope geen doorlopende dienst met beschikbaarheidsverplichting (scope: {scope}).'
+    eisen: [beschikbaarheid]
+  - id: G-SUPPORT
+    geldtVoor: [saas, hosting, beheer, standaardsoftware]
+    reden: 'Vervalt: advies kent geen helpdesk of supportdienst (scope: {scope}).'
+    eisen: [helpdesk]
+
+omvang_groepen:   # eisen die pas in verhouding staan tot een inkoop met meerdere of veel applicaties (Aanbestedingswet 2012 art. 1.10)
+  - id: O-MEERDERE-SYSTEMEN
+    minimaal: middel
+    reden: 'Vervalt: percelen per datacompartiment heeft pas zin bij meerdere applicaties met een verschillend profiel; deze inkoop heeft {applicaties} applicatie(s), omvangklasse {klasse}.'
+    eisen: [percelen-datacompartiment]
+  - id: O-GROTE-INKOOP
+    minimaal: groot
+    reden: 'Vervalt: deze eis legt een zwaar beheer-, test- of bewijstraject op dat pas in verhouding staat bij een inkoop van 20 of meer applicaties; hier {applicaties} applicatie(s), omvangklasse {klasse}.'
+    eisen: [groeipad-seal, bewijs-actueel, exitplan-3, keten-3, ketenafhankelijkheid-laag]
+
+omvang_nooit_bij_datasoorten: [bijzonder, identificatienummer]   # R-OMVANG-GEVOELIG
+
+# R-KERN. Kern-eisen vallen alleen af op niveau. Reden: dit zijn de eisen die voorkomen dat een niet-EU-leverancier of
+# -overheid bij de gegevens kan, of dat de opdrachtgever er niet meer uit kan. Ze mogen niet verdwijnen door een slimme
+# keuze van scope, omvang, datasoort, tendersoort of voorwaarde (red team: SEL-1 t/m SEL-3, contracten-B 7, 8, 10, 11).
+# Een eis is kern als hij (a) in 'eisen' staat, (b) in een kern-hoofdstuk staat of (c) een kern-trefwoord in het id heeft,
+# tenzij hij onder 'uitzonderingen' staat. (b) en (c) laten nieuwe eisen automatisch meedoen; valideer() eist dat
+# elk patroon minstens een eis raakt en dat elke uitzondering een reden heeft.
+kern:
+  eisen:
+    versleuteling-1: 'Sleutelbeheer: gegevens versleuteld, sleutel niet bij de leverancier.'
+    versleuteling-2: 'Sleutelbeheer: sleutel bij de opdrachtgever; zonder dit kan elk bevel de gegevens leesbaar maken.'
+    versleuteling-3: 'Sleutelbeheer: uitsluitend door de opdrachtgever; kern van weerstand tegen buitenlandse bevelen.'
+    locatie-1: 'Locatie van gegevens, ook metagegevens, logs en back-ups.'
+    locatie-2: 'Locatie van gegevens en beheer op afstand, ook metagegevens, logs en back-ups.'
+    locatie-4: 'Locatie van gegevens en beheer op afstand, ook metagegevens, logs en back-ups.'
+    backup: 'Back-ups zijn gegevens: locatie en versleuteling van back-ups mogen niet afvallen.'
+    dataoverdracht: 'Overdracht van gegevens bij exit en doorgifte; zonder dit is er geen exit.'
+    vernietiging: 'Vernietiging van gegevens, inclusief kopieen, logs en back-ups, bij exit.'
+    verzoeken: 'Meldplicht en weigeringsplicht bij verzoeken en bevelen van buitenlandse autoriteiten.'
+    buitenlandse-bevelen: 'Meldplicht en weigeringsplicht bij bevelen (CLOUD Act, FISA).'
+    jurisdictie-2: 'Toegang door buitenlandse overheden: blootstelling aan niet-EU-recht.'
+    jurisdictie-3: 'Toegang door buitenlandse overheden: zeggenschap en rechtsmacht.'
+    europese-jurisdictie-uitsluiting: 'Toegang door buitenlandse overheden bij vitale diensten.'
+    dpf-onafhankelijk: 'Doorgifte naar de VS mag niet op een opzegbaar adequaatheidsbesluit rusten.'
+    zeggenschap: 'Zeggenschap en groepsmaatschappijen: wijziging van zeggenschap mag niet ongemerkt gebeuren.'
+    personeel: 'Personeel met toegang: ook bij beheer of support op afstand is toegang het kernrisico.'
+    verwerkersrelatie: 'Verwerkersrelatie: grondslag om gebruik door de leverancier (ook telemetrie) te beperken.'
+    doelbinding: 'Gebruik van gegevens alleen voor de opdracht: sluit telemetrie en productverbetering uit.'
+    bijlage-b: 'Verwerkersovereenkomst: legt onderaannemers, locatie en bevelen contractueel vast.'
+    bijlage-d: 'Overzicht van onderaannemers en locaties.'
+    bijlage-e: 'Soevereiniteitsverklaring: zeggenschap en bevelen.'
+    bijlage-f: 'Exitplan als bijlage.'
+    audit-1: 'Audit: controle op naleving, ook bij onderaannemers.'
+    audit-2: 'Audit: controle op naleving, ook bij onderaannemers.'
+    audit-4: 'Audit: controle op naleving, ook bij onderaannemers.'
+    bewijs-actueel: 'Audit: bewijs moet actueel blijven; zonder dit veroudert elke verklaring.'
+    sanctiebestendigheid: 'Sancties: ook bij licenties (kill-switch) valt het risico niet weg door scope of omvang.'
+  hoofdstukken:   # elk eis met dit hoofdstuk in eisen.yaml is kern
+    Soevereiniteit: 'Hoofdstuk Soevereiniteit: toegang door buitenlandse overheden, zeggenschap, onderaannemers en keten.'
+    Exit: 'Hoofdstuk Exit: de opdrachtgever moet er altijd uit kunnen.'
+  id_trefwoorden:   # elk eis waarvan het id dit woord bevat is kern
+    versleuteling: 'Sleutelbeheer: wie de sleutel heeft, heeft de gegevens.'
+    sleutel: 'Sleutelbeheer: wie de sleutel heeft, heeft de gegevens.'
+    locatie: 'Locatie van gegevens, metagegevens, logs en back-ups.'
+    backup: 'Back-ups zijn gegevens: locatie en versleuteling tellen mee.'
+    back-up: 'Back-ups zijn gegevens: locatie en versleuteling tellen mee.'
+    jurisdictie: 'Toegang door buitenlandse overheden.'
+    buitenland: 'Toegang door buitenlandse overheden.'
+    bevel: 'Meldplicht bij bevelen.'
+    verzoeken: 'Meldplicht bij verzoeken van autoriteiten.'
+    zeggenschap: 'Zeggenschap en groepsmaatschappijen.'
+    groepsmaatschappij: 'Zeggenschap en groepsmaatschappijen.'
+    subverwerker: 'Onderaannemers.'
+    onderaann: 'Onderaannemers.'
+    keten: 'Onderaannemers en keten.'
+    exit: 'Exit: de opdrachtgever moet er altijd uit kunnen.'
+    audit: 'Audit: controle op naleving, ook bij onderaannemers.'
+    sanctie: 'Sancties en blokkades: de dienst moet blijven werken.'
+    dpf: 'Doorgifte buiten de EU.'
+  uitzonderingen:   # id-trefwoord raakt de eis, maar hij gaat niet over de kern
+    bouw-ketenaansprakelijkheid: 'Gaat over loonheffingen in de bouwketen, niet over de dataketen; blijft een gewone tendersoort-eis.'

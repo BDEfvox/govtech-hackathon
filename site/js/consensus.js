@@ -36,6 +36,12 @@
     return m ? m[3] + '-' + m[2] + '-' + m[1] : (d || '');
   }
 
+  var MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+  function datumLang(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || '');
+    return m ? parseInt(m[3], 10) + ' ' + MAANDEN[parseInt(m[2], 10) - 1] + ' ' + m[1] : String(d || '');
+  }
+
   // ---------- items ----------
   function soorten() {
     var l = (CS.regels && CS.regels.gegevenssoorten) || [];
@@ -165,7 +171,7 @@
     exporteer: function (org, opties) {
       var d = lees(org), naam = opties && opties.naam ? norm(opties.naam) : null, ronde = opties && opties.ronde;
       var l = d.beoordelingen.filter(function (b) { return (!naam || norm(b.naam) === naam) && (!ronde || b.ronde === ronde); });
-      return JSON.stringify({ soort: 'cs-beoordelingen', versie: 1, organisatie: org, ronde: d.ronde, beoordelingen: l }, null, 2);
+      return JSON.stringify({ soort: 'cs-beoordelingen', versie: 1, organisatie: org, ronde: d.ronde, vastgesteld: d.vastgesteld, beoordelingen: l }, null, 2);
     },
     importeer: function (tekst) {
       var p;
@@ -181,6 +187,7 @@
         nieuw++;
       });
       if (p.ronde === 2 && d.ronde < 2) d.ronde = 2;
+      if (!d.vastgesteld && p.vastgesteld && typeof p.vastgesteld === 'object' && p.vastgesteld.soorten) d.vastgesteld = p.vastgesteld;
       schrijf(p.organisatie, d);
       return { ok: true, organisatie: p.organisatie, toegevoegd: nieuw };
     },
@@ -223,7 +230,7 @@
       return s.items.filter(function (x) { return x.inRonde2; });
     },
 
-    stelVast: function (org, door) {
+    stelVast: function (org, door, team) {
       var d = lees(org), s = consensus.stand(org);
       if (s.teWeinig || !s.items.length) return null;
       var soortenUit = {}, krit = {}, redenen = {};
@@ -235,8 +242,13 @@
         }
         if (x.eindregel) redenen[x.id] = x.reden;
       });
+      var namen = [], gezien = {};
+      d.beoordelingen.forEach(function (b) {
+        var nm = String(b.naam || '').trim();
+        if (nm && !gezien[norm(nm)]) { gezien[norm(nm)] = true; namen.push(nm); }
+      });
       d.vastgesteld = {
-        organisatie: org, datum: vandaag(), door: String(door || '').trim(), aantal: s.n, overeenstemming: s.overeenstemming,
+        organisatie: org, datum: vandaag(), door: String(door || '').trim(), namen: namen, team: String(team || '').trim(), aantal: s.n, overeenstemming: s.overeenstemming,
         soorten: soortenUit, kritikaliteit: krit, redenen: redenen
       };
       schrijf(org, d);
@@ -245,6 +257,13 @@
     vastgesteld: function (org) {
       if (!String(org || '').trim()) return null;
       return lees(org).vastgesteld;
+    },
+    datumLang: datumLang,
+    // Wie heeft vastgesteld: de teamnaam, anders de namen van de beoordelaars gescheiden door komma's.
+    vastgesteldDoor: function (v) {
+      if (!v) return '';
+      if (v.team) return v.team;
+      return (Array.isArray(v.namen) && v.namen.length ? v.namen : (v.door ? [v.door] : [])).join(', ');
     },
     exporteerVastgesteld: function (org) {
       var v = consensus.vastgesteld(org);

@@ -31,7 +31,7 @@ test('regels: structuur', function () {
   assert.strictEqual(R.bivSchaal.length, 5);
   assert.strictEqual(R.vNiveaus.length, 4);
   assert.ok(R.herkenning.length >= 25);
-  assert.strictEqual(R.bronnen.matrixHerkomst, 'Eigen voorbeeldmatrix van het team. Niet vastgesteld beleid.');
+  assert.strictEqual(R.bronnen.matrixHerkomst, 'Eigen regels van het team. Niet vastgesteld beleid.');
   var drempel = R.niveauRegels.filter(function (r) { return r.type === 'drempel'; })[0];
   assert.strictEqual(drempel.drempelHoog, 4);
 });
@@ -74,7 +74,7 @@ test('matrixcel zuiver (BIV 1/1, v openbaar)', function () {
 test('voorbeeld uit de spec: persoonsgegevens in een kernproces', function () {
   var u = I.niveauVoorGroep('kern', { b: 3, i: 3, v: 'vertrouwelijk' }, 'persoonsgegevens');
   assert.strictEqual(u.niveau, 'seal3');
-  assert.ok(u.redenen.indexOf('Persoonsgegevens in een kernproces: SEAL-3 volgens de voorbeeldmatrix.') >= 0, u.redenen.join(' | '));
+  assert.ok(u.redenen.indexOf('Persoonsgegevens in een proces: SEAL-3 volgens de regels.') >= 0, u.redenen.join(' | '));
 });
 
 // ---------- regels 3 t/m 5 ----------
@@ -539,8 +539,12 @@ test('herkenning B2: zakelijke gegevens zijn geen persoonsgegevens', function ()
   });
   ['URL', 'afbeelding', 'locatie'].forEach(function (n) { assert.strictEqual(I.herkenKolom(n).soort, 'openbaar', n); });
 });
-test('herkenning B2: wachtwoordhash en geheime sleutel blijven wettelijk met juiste reden', function () {
-  ['wachtwoordhash', 'geheime_sleutel'].forEach(function (n) {
+// De geheime sleutel is bewust niet meer 'wettelijk' (review sectie 3): hij wordt minstens bij persoonsgegevens ingedeeld.
+test('herkenning B2: geheime sleutel is niet wettelijk', function () {
+  assert.strictEqual(I.herkenKolom('geheime_sleutel').soort, 'persoonsgegevens');
+});
+test('herkenning B2: wachtwoordhash blijft wettelijk met juiste reden', function () {
+  ['wachtwoordhash'].forEach(function (n) {
     var h = I.herkenKolom(n);
     assert.strictEqual(h.soort, 'wettelijk', n);
     assert.ok(/geen persoonsgegeven/.test(h.reden), n + ': ' + h.reden);
@@ -564,7 +568,8 @@ test('herkenning B2: met de volledige catalogus', function () {
     assert.strictEqual(I.herkenKolom('URL').soort, 'openbaar');
     assert.strictEqual(I.herkenKolom('afbeelding').soort, 'openbaar');
     assert.strictEqual(I.herkenKolom('locatie').soort, 'openbaar');
-    ['wachtwoordhash', 'geheime_sleutel'].forEach(function (n) {
+    assert.strictEqual(I.herkenKolom('geheime_sleutel').soort, 'persoonsgegevens');
+    ['wachtwoordhash'].forEach(function (n) {
       var h = I.herkenKolom(n);
       assert.strictEqual(h.soort, 'wettelijk', n);
       assert.ok(/geen persoonsgegeven/.test(h.reden), n + ': ' + h.reden);

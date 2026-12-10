@@ -1,0 +1,58 @@
+{
+  "naam": "Zaaksysteem als SaaS",
+  "voorbeeld": true,
+  "organisatie": "Gemeente Voorbeeldstad",
+  "seal": "seal3",
+  "sealHerkomst": "Voorbeeld: eigen risicoafweging van de gemeente op basis van kritikaliteit en dataclassificatie",
+  "toelichting": "Dit is de persona van de challenge (ICT-inkoopadviseur van een middelgrote gemeente die een nieuw zaaksysteem aanbesteedt). Alle waarden zijn voorbeeldwaarden die wij zelf kozen, er is geen echte aanbesteding: organisatie 'Gemeente Voorbeeldstad', SEAL-3, SaaS, tendersoort 'ict-zaak', persoonsgegevens, 12 koppelingen, € 450.000 over 48 maanden, kritikaliteit 'kern', BBN2.",
+  "func": {
+    "omschrijving": "Nieuw zaaksysteem voor de behandeling van aanvragen, vergunningen en meldingen, als SaaS-dienst, gekoppeld aan de basisregistraties en het DMS.",
+    "tendersoort": "ict-zaak",
+    "leveringsmodel": "saas",
+    "onderdeel": "kernsysteem",
+    "persoonsgegevens": true,
+    "gegevenssoorten": [
+      "persoonsgegevens",
+      "wettelijk"
+    ],
+    "koppelingen": 12,
+    "waarde": 450000,
+    "looptijdMaanden": 48,
+    "bestuurslaag": "gemeente",
+    "kritikaliteit": "kern",
+    "bbn": "BBN2"
+  },
+  "selectie": {
+    "niveau": 3,
+    "niveauHerkomst": "Aanname van het team (voorbeeldcasus). Op main bepaalt nog geen formule het niveau; formule v3 (PR 16) vult straks een profiel per SOV-doel.",
+    "tendersoort": "ict-zaak",
+    "scope": {
+      "omvang": [
+        "saas"
+      ],
+      "schaal": {
+        "applicaties": 1,
+        "organisaties": 1
+      },
+      "veldgroepen": [
+        "bsn",
+        "naam",
+        "adres"
+      ],
+      "datasoorten": [
+        "persoonsgegevens"
+      ],
+      "voorwaarden": {}
+    },
+    "scopeUitleg": "Zelf gekozen voorbeeldwaarden: een zaaksysteem als SaaS voor één gemeente; de leverancier host en beheert zaakgegevens met BSN, naam en adres."
+  },
+  "uitsluitenBronnen": [],
+  "uitsluitenToelichting": "Geen echte aanbesteding, dus er is geen eigen aanbestedingsdocument dat als bron moet worden uitgesloten.",
+  "inkoperDocumenten": [
+    {
+      "titel": "Business impact analyse zaaksysteem, Gemeente Voorbeeldstad",
+      "pad": "documenten/voorbeeldstad-bia-zaaksysteem.md",
+      "herkomst": "voorbeelddocument, door het team opgesteld"
+    }
+  ]
+}

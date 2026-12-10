@@ -1,1 +1,14 @@
 .DS_Store
+.env
+systeem/.env
+systeem/.dev.vars
+systeem/bronnen/origineel/
+systeem/data/sessies/
+node_modules/
+systeem/dist-site/
+systeem/.wrangler/
+systeem/data/proef/
+systeem/data/casussen.json
+__pycache__/
+*.pyc
+.pytest_cache/

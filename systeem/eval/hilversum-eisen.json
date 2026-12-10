@@ -1,0 +1,362 @@
+{
+  "bron": {
+    "titel": "Aanbestedingsleidraad Enterprise Service Bus, versie 1.3",
+    "organisatie": "Gemeente Hilversum",
+    "tenderned": "TN-588272",
+    "bestand": "aanbestedingen/aanbesteding-hilversum-esb/documenten/Aanbestedingsleidraad ESB versie 1.3.pdf",
+    "paragraaf": "4.2 Programma van Eisen",
+    "opgehaald": "2026-12-09"
+  },
+  "eisen": [
+    {
+      "nr": 1,
+      "groep": "Algemene eisen",
+      "tekst": "Open source: De Oplossing is een Open source-oplossing. Hieronder wordt verstaan dat de licentie waaronder de broncode wordt gepubliceerd erkend is door de the Open Source Initiative (OSI). Lijst met erkende licenties"
+    },
+    {
+      "nr": 2,
+      "groep": "Algemene eisen",
+      "tekst": "Referentiecomponent: De oplossing ondersteunt de services zoals beschreven in referentiecomponent “Gemeentelijke servicebuscomponent” van de GEMMA referentiearchitectuur. Zie: Overzicht_alle_referentiecomponenten"
+    },
+    {
+      "nr": 3,
+      "groep": "Algemene eisen",
+      "tekst": "Autonoom: Leverancier en de aangeboden Oplossing voldoen (en blijven gedurende de Overeenkomst) aan SEAL-4. Conform het Cloud Sovereignty Framework"
+    },
+    {
+      "nr": 4,
+      "groep": "Algemene eisen",
+      "tekst": "Onafhankelijk: Koppelingen worden zo opgezet dat ze zoveel mogelijk onafhankelijk zijn van wijzigingen in de te koppelen systemen, door waar mogelijk gebruik te maken van standaarden."
+    },
+    {
+      "nr": 5,
+      "groep": "Algemene eisen",
+      "tekst": "Gebruik: De Oplossing beschikt over een webbased userinterface, die zonder beperking van functionaliteit benaderbaar is door de laatste twee versies van de meest gangbare en ondersteunde browsers (m.n. Mozilla Firefox, Microsoft Edge). Daarbij zijn geen plug-ins of extensies vereist."
+    },
+    {
+      "nr": 6,
+      "groep": "Algemene eisen",
+      "tekst": "Inventarisatie integraties: De oplossing ondersteunt de benodigde koppelingen zoals opgenomen in Bijlage I."
+    },
+    {
+      "nr": 7,
+      "groep": "Algemene eisen",
+      "tekst": "Opleiding: De leverancier leidt alle beheerders van de oplossing op. Hierbij worden zij voorzien van alle benodigde documentatie (incl. alle technische documentatie) en eventuele hulpmiddelen zodat het functioneel beheer volledig zelfstandig kan plaatsvinden en gebruikers zelfstandig met de oplossing kunnen werken."
+    },
+    {
+      "nr": 8,
+      "groep": "Algemene eisen",
+      "tekst": "Documentatie: Alle documentatie wordt geleverd in een digitaal formaat, welke bewerkbaar en deelbaar is in gangbare bestandsformaten. Documentatie is in de Nederlandse of Engelse taal. De leverancier levert eveneens een lijst met meest voorkomende foutmeldingen en afgekeurde of niet verwerkbare berichten in de oplossing, in begrijpelijke taal."
+    },
+    {
+      "nr": 9,
+      "groep": "Algemene eisen",
+      "tekst": "Werkplekinstructie: De leverancier verzorgt een uitgebreide Nederlandstalige werkplekinstructie op locatie. Daarnaast krijgen beheerders een volledige instructie over de werking en functies van de oplossing."
+    },
+    {
+      "nr": 10,
+      "groep": "Algemene eisen",
+      "tekst": "Training: De Leverancier biedt bovendien een Nederlandstalige training voor beheer, configuratie en overige benodigde functionaliteiten."
+    },
+    {
+      "nr": 11,
+      "groep": "Algemene eisen",
+      "tekst": "Ondersteuning: Leverancier zorgt voor een ondersteunende helpfunctie, in het Nederlands, in de vorm van een E‐learning instrument voor uitleg over het gebruik en werking van functies van de oplossing."
+    },
+    {
+      "nr": 12,
+      "groep": "Algemene eisen",
+      "tekst": "Dataoverdracht: Leverancier draagt binnen een redelijke termijn na beëindiging van de overeenkomst alle data kosteloos aan Opdrachtgever over conform het bepaalde in artikel 22 lid 2 van de GIBIT 2025."
+    },
+    {
+      "nr": 13,
+      "groep": "Algemene eisen",
+      "tekst": "Exit plan: De leverancier beschikt over een expliciete exit-strategie, waarin minimaal het volgende beschreven is: bij faillissement, overname of ontbinding van het bedrijf van de leverancier of kritische ketenpartners van de leverancier dient te zijn vastgesteld op welke wijze de dienstverlening blijvend kan worden gewaarborgd (verzekeringen, overdracht bij ketenpartners)."
+    },
+    {
+      "nr": 14,
+      "groep": "Functionele eisen",
+      "tekst": "Dashboard: De oplossing biedt een dashboard omgeving ter inzage van o.a. berichten, metrieken, statistieken, monitoring, audit-trail, overzichten, rapportages etc."
+    },
+    {
+      "nr": 15,
+      "groep": "Functionele eisen",
+      "tekst": "Overzichten: Binnen de dashboard omgeving is het mogelijk om overzichten te genereren van alle (actuele) koppelingen, verzendprocessen, distributieregels & certificaten en de status van de koppeling en verzendprocessen."
+    },
+    {
+      "nr": 16,
+      "groep": "Functionele eisen",
+      "tekst": "Rapportages: Rapportages kunnen eenvoudig samengesteld worden in een dashboard omgeving, zonder dat configuratie verloren gaat."
+    },
+    {
+      "nr": 17,
+      "groep": "Functionele eisen",
+      "tekst": "Gebruikersvriendelijk: De oplossing moet een gebruiksvriendelijk dashboard bieden die eenvoudig, intuïtief en consistent is vormgegeven, met een duidelijke visuele hiërarchie, logische navigatie en directe feedback op gebruikersacties, die toegankelijk is volgens WCAG-richtlijnen, voldoende overzicht biedt, en gebruikers efficiënt ondersteunt bij het bereiken van hun doelen zonder onnodige stappen of afleiding."
+    },
+    {
+      "nr": 18,
+      "groep": "Functionele eisen",
+      "tekst": "Beheer van informatie: Beheerders kunnen zelfstandig informatie toevoegen, wijzigen, verwijderen en opnieuw verwerken. Alle beheeracties worden direct opgeslagen, gelogd en zichtbaar in het systeem. Onjuiste of onvolledige invoer wordt automatisch herkend en leidt tot een duidelijke foutmelding."
+    },
+    {
+      "nr": 19,
+      "groep": "Functionele eisen",
+      "tekst": "Notificatievoorkeuren: Beheerders kunnen zelf bepalen voor welke integraties zij notificaties ontvangen en daarbij kiezen uit meerdere notificatietypen, zoals e-mail of dashboardmeldingen, inclusief het instellen van de gewenste adressering."
+    },
+    {
+      "nr": 20,
+      "groep": "Functionele eisen",
+      "tekst": "Zoek- en filterfunctionaliteit: De oplossing beschikt over zoekfunctionaliteit waarmee de beheerder met diverse zoekingangen, zoals bijvoorbeeld soort koppeling, status, datum/tijd, inhoud bericht, door alle berichten kan zoeken."
+    },
+    {
+      "nr": 21,
+      "groep": "Functionele eisen",
+      "tekst": "Realtime monitoring: De logging is realtime te monitoren en kan indien nodig worden gepauzeerd. Monitoring toont de actuele status van tunnels met slechts enkele seconden vertraging, en eventuele storingen of afwijkingen worden direct zichtbaar in het dashboard."
+    },
+    {
+      "nr": 22,
+      "groep": "Functionele eisen",
+      "tekst": "Integratiespecifieke berichtinformatie: Voor elke koppeling wordt relevante berichtinformatie weergegeven op een aparte detailpagina. De informatie is actueel en wordt automatisch bijgewerkt wanneer de status van de koppeling of het bericht verandert."
+    },
+    {
+      "nr": 23,
+      "groep": "Functionele eisen",
+      "tekst": "Rollen en rechten: De aangeboden Oplossing moet voorzieningen hebben om toegang, gebruikers en gebruiksrechten te beheren. De Oplossing biedt een duidelijk overzicht van de autorisatie en daaraan gekoppelde rechten, zowel op groeps- als medewerkersniveau. Bij het definiëren van autorisaties wordt onderscheid gemaakt in creatie-, raadpleeg-, mutatie- en verwijderrechten (CRUD) en autorisaties op onderdelen en gebruikers van de oplossing via gebruikersprofielen."
+    },
+    {
+      "nr": 24,
+      "groep": "Functionele eisen",
+      "tekst": "Koppeling configuraties: Koppeling configuraties zijn eenvoudig aan te passen en direct actief, zoals: Retention Period (bewaartermijn) en Retry Mechanism (herhaal mechanisme)."
+    },
+    {
+      "nr": 25,
+      "groep": "Functionele eisen",
+      "tekst": "Gateway: De oplossing moet voorzien in een gateway — een component die de distributie van berichten ondersteunt voor on-premise geïnstalleerde applicaties. SaaS Lokaal A B C Enterprise Service Bus Firewall D GateWay Key2Financien Key2Belastingen Suite4Sociaaldomein Dit moet resulteren in een technisch ontwerp en/of oplossing die wordt afgestemd met ons team ICT en netwerkbeheer."
+    },
+    {
+      "nr": 26,
+      "groep": "Technische en overige eisen",
+      "tekst": "Acceptatietest- en productieomgeving: Er wordt een acceptatietest- en productieomgeving opgeleverd. Waarbij de acceptatietestomgeving functioneel (inclusief koppelingen) gelijkwaardig is aan de productieomgeving."
+    },
+    {
+      "nr": 27,
+      "groep": "Technische en overige eisen",
+      "tekst": "Synchroon en asynchroon berichtenverkeer: De oplossing dient zowel synchroon als asynchroon berichtenverkeer te ondersteunen en te kunnen verwerken."
+    },
+    {
+      "nr": 28,
+      "groep": "Technische en overige eisen",
+      "tekst": "Bestandsgrootte: De oplossing moet het verzenden en ontvangen van berichten met bijlagen tot een maximale bestandsgrootte van 2 GB per bijlage mogelijk maken, waarbij de betrouwbaarheid, integriteit en volledigheid van de gegevensuitwisseling zijn geborgd."
+    },
+    {
+      "nr": 29,
+      "groep": "Technische en overige eisen",
+      "tekst": "Certificatenbeheer: Het certificatenbeheer voor eindpunten zal worden uitgevoerd door de leverancier. Opdrachtgever heeft de mogelijkheid om deze in te zien ter controle, als onderdeel van haar regiefunctie."
+    },
+    {
+      "nr": 30,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "Berichtenstandaard: Onder berichtenstandaard verwachten wij de standaarden van het forum standaardisatie en zowel de berichtenstandaarden van eindproducten als halffabricaten benoemd binnen GEMMA."
+    },
+    {
+      "nr": 31,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "Integratiestandaarden en protocollen: De Oplossing moet gebruik maken van gangbare integratiestandaarden en protocollen (zoals REST, SOAP, messaging queues)."
+    },
+    {
+      "nr": 32,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "Single-sign-on: Aanmelden voor de Oplossing is voor medewerkers van Opdrachtgever mogelijk via SAML of Oauth via MS Entra ID of GovConext."
+    },
+    {
+      "nr": 33,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "Haal Centraal API’s Zie: https://vng.nl/projecten/haal-centraal-gegevens-ophalen-bij-basisregistraties"
+    },
+    {
+      "nr": 34,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "Logboek dataverwerkingen https://logius-standaarden.github.io/logboek-dataverwerkingen-juridisch-beleidskader/"
+    },
+    {
+      "nr": 35,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "FSC (Federated Service Connectivity) Zie: https://logius-standaarden.github.io/fsc-core/ Met de aanbevolen FSC logging Zie: https://logius-standaarden.github.io/fsc-logging/"
+    },
+    {
+      "nr": 36,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "ACME standaard: https://www.forumstandaardisatie.nl/open-standaarden/acme"
+    },
+    {
+      "nr": 37,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "Aquo-standaard: deze standaard maakt het mogelijk om op een uniforme manier gegevens uit te wisselen tussen partijen die betrokken zijn bij het beheer van oppervlakte- en grondwater en de zuivering van afvalwater en draagt daarmee bij aan een kwaliteitsverbetering van het waterbeheer. https://www.forumstandaardisatie.nl/open-standaarden/aquo-standaard"
+    },
+    {
+      "nr": 38,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "Digikoppeling: deze realiseert geautomatiseerde, veilige gegevensuitwisseling tussen informatiesystemen voor sectoroverstijgende gegevensuitwisseling, op basis van vier koppelvlakstandaarden (DK ebMS standaard voor meldingen tussen informatiesystemen, DK WUS standaard voor de bevraging van informatiesystemen, DK GB standaard voor de uitwisseling van grote berichten, of REST API om gegevens veilig uit te wisselen volgens het REST principe). https://www.forumstandaardisatie.nl/open-standaarden/digikoppeling"
+    },
+    {
+      "nr": 39,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "EML_NL: deze standaardiseert de definitie en uitwisseling van kandidaatgegevens en uitslaggegevens bij verkiezingen die onder de Nederlandse Kieswet vallen. https://www.forumstandaardisatie.nl/open-standaarden/emlnl"
+    },
+    {
+      "nr": 40,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "Geo-Standaarden: deze standaarden voorzien in uitwisseling van geografische informatie tussen organisaties, waarbij de ruimtelijke dimensie van significant belang is. https://www.forumstandaardisatie.nl/open-standaarden/geo-standaarden"
+    },
+    {
+      "nr": 41,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "HTTPS en HSTS: deze zorgen samen voor beveiligde verbindingen met websites, met als doel de veilige uitwisseling van gegevens tussen een webserver en client (vaak een webbrowser). Let op: per 1 juli 2023 zijn overheidsorganisaties wettelijk verplicht om HTTPS en HSTS te gebruiken voor beveiligen van publiek toegankelijke websites en webapplicaties. Kijk voor meer informatie. https://www.forumstandaardisatie.nl/open-standaarden/https-en-hsts"
+    },
+    {
+      "nr": 42,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "NL GOV Assurance profile for OAuth 2.0: zorgt ervoor dat de autorisatie van gebruikers van REST APIs van de overheid op een uniforme en eenduidige wijze plaatsvindt. https://www.forumstandaardisatie.nl/open-standaarden/nl-gov-assurance-profile-oauth-20"
+    },
+    {
+      "nr": 43,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "NL GOV profile for CloudEvents https://www.forumstandaardisatie.nl/open-standaarden/nl-gov-profile-cloudevents"
+    },
+    {
+      "nr": 44,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "OpenAPI Specification: een OpenAPI Specification (OAS) beschrijft de eigenschappen van de data die een API als input accepteert en als output teruggeeft. Met OAS 3.0 kunnen zowel mensen als machines de dataset attributen van een REST API vinden, bekijken en verwerken zonder toegang tot de programmatuur en zonder aanvullende documentatie. https://www.forumstandaardisatie.nl/open-standaarden/openapi-specification"
+    },
+    {
+      "nr": 45,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "REST-API Design Rules: de standaard NLGov REST API Design Rules geeft een verzameling basisregels voor structuur en naamgeving waarmee de overheid op een uniforme en eenduidige manier REST-API's aanbiedt ten behoeve van het ontsluiten van overheidsinformatie en/of functionaliteit. https://www.forumstandaardisatie.nl/open-standaarden/rest-api-design-rules"
+    },
+    {
+      "nr": 46,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "RPKI: met Resource Public Key Infrastructure (RPKI) kan de rechtmatige houder van een blok IP-adressen een autoritatieve, digitaal getekende verklaring publiceren met betrekking tot de intenties van de routering vanaf haar netwerk. Deze verklaringen kunnen andere netwerkbeheerders cryptografisch valideren en vervolgens gebruiken om filters in te stellen die onrechtmatige routering negeren. https://www.forumstandaardisatie.nl/open-standaarden/rpki"
+    },
+    {
+      "nr": 47,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "STARTTLS en DANE: STARTTLS in combinatie met DANE gaan afluisteren of manipuleren van mailverkeer door internetcriminelen tegen. https://www.forumstandaardisatie.nl/open-standaarden/starttls-en-dane"
+    },
+    {
+      "nr": 48,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "StUF: StUF regelt uitwisseling en bevraging van basisgegevens die behoren tot een aantal wettelijk vastgestelde basisregistraties, zoals Personen (GBA), Adressen (BRA), Gebouwen (BGA), Kadaster (BRK), Nieuw Handelsregister (NHR) en Waarde Onroerende Zaken (WOZ); uitwisseling en bevraging van zaakgegevens die behoren tot het producten- en dienstenportfolio van gemeenten; uitwisseling van domein- of sectorspecifieke gegevens waarin ook basis- en/of zaakgegevens voorkomen en waarvoor geen andere (inter)nationale (XML-gebaseerde) berichtenstandaard is vastgesteld. https://www.forumstandaardisatie.nl/open-standaarden/stuf"
+    },
+    {
+      "nr": 49,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "TLS: beveiligt met behulp van certificaten de verbinding (op de transport laag) tussen client- en serversystemen of tussen serversystemen onderling, voor zover deze gerealiseerd wordt met internettechnologie. https://www.forumstandaardisatie.nl/open-standaarden/tls"
+    },
+    {
+      "nr": 50,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "ZGW API Zie o.a.: https://vng-realisatie.github.io/gemma-zaken/standaard/"
+    },
+    {
+      "nr": 51,
+      "groep": "Te ondersteunen standaarden",
+      "tekst": "Zaak en Documentservices Zie o.a.: https://vng-realisatie.github.io/Zaak-en-Documentservices/"
+    },
+    {
+      "nr": 52,
+      "groep": "Privacy en informatiebeveiliging",
+      "tekst": "Verwerkersrelatie: Omdat Leverancier in het kader van de uitvoering van de overeenkomst persoonsgegevens voor Opdrachtgever verwerkt, wordt leverancier als verwerker in de zin van de EU verordening 2016/679 (AVG) aangemerkt. De overeenkomst wordt door partijen aangemerkt als overeenkomst in de zin van artikel 28 AVG. Er dient een verwerkersovereenkomst met de gemeente te worden getekend, die op basis van de VNG model verwerkersovereenkomst. Leverancier verklaart zich bereid een separate verwerkersovereenkomst (bijlage 5) af te sluiten met opdrachtgever met daarin opgenomen aanvullende of afwijkende afspraken over de verwerking van persoonsgegevens. De betreffende verwerkersovereenkomst, die is bijgevoegd, prevaleert op hetgeen in de onderhavige voorwaarden is bepaald."
+    },
+    {
+      "nr": 53,
+      "groep": "Privacy en informatiebeveiliging",
+      "tekst": "Verwerking persoonsgegevens: Leverancier is niet gerechtigd om op enig moment de persoonsgegevens die zij ter beschikking krijgt op enige wijze geheel of gedeeltelijk anders te (doen) gebruiken dan voor de uitvoering van de overeenkomst, een en ander met uitzondering van afwijkende wettelijke verplichtingen. Leverancier verwerkt persoonsgegevens op behoorlijke en zorgvuldige wijze en in overeenstemming met de toepasselijke wet‐ en regelgeving, de instructies van opdrachtgever en ook een eventueel toepasselijke gedragscode van opdrachtgever. Leverancier verwerkt persoonsgegevens alleen binnen de EER."
+    },
+    {
+      "nr": 54,
+      "groep": "Privacy en informatiebeveiliging",
+      "tekst": "Informatiebeveiliging: Leverancier accepteert de voorwaarden uit de GIBIT 2025 (zie Bijlage C) en de gemeentelijke kwaliteitsnormen. Leverancier staat ervoor in dat al het door hem ingeschakelde personeel en andere derden zullen werken in overeenstemming met de algemeen geldende (informatie)beveiligingseisen. Informatie over de getroffen beveiligingsmaatregelen wordt als vertrouwelijke informatie beschouwd."
+    },
+    {
+      "nr": 55,
+      "groep": "Privacy en informatiebeveiliging",
+      "tekst": "Beveiligingsincidenten: Leverancier geeft inzicht in opgetreden beveiligingsincidenten. Beveiligingsincidenten zijn incidenten die inbreuk maken op beveiligingseisen betreffende de beschikbaarheid, integriteit en vertrouwelijkheid. De beveiligingsincidenten worden direct gemeld bij de daarvoor aangewezen contactpersoon van de opdrachtgever. Eventuele gevolgschade voortkomende uit aanwijsbare fouten van de oplossing/leverancier worden te lasten gelegd bij de leverende partij."
+    },
+    {
+      "nr": 56,
+      "groep": "Privacy en informatiebeveiliging",
+      "tekst": "Jaarlijks verantwoording Gegevensbescherming: De toepassing wordt jaarlijks getoetst op de implementatie van de Baseline Informatiebeveiliging Overheid (BIO). De inschrijver dient daar jaarlijks zijn medewerking aan te verlenen door vragen te beantwoorden en daar waar nodig, kosteloos, bewijs voor aan te leveren."
+    },
+    {
+      "nr": 57,
+      "groep": "Communicatie",
+      "tekst": "Leverancier communiceert nu en in de toekomst in de Nederlandse taal."
+    },
+    {
+      "nr": 58,
+      "groep": "Communicatie",
+      "tekst": "Van Leverancier wordt verlangd dat hij een vast contactpersoon (accountmanager) aanwijst voor alle communicatie tussen Opdrachtgever en Leverancier. Naast de accountmanager wijst Leverancier een vast contactpersoon aan voor de dagelijkse gang van zaken. Opdrachtgever stelt ook een vast contactpersoon aan."
+    },
+    {
+      "nr": 59,
+      "groep": "Managementinformatie",
+      "tekst": "Opdrachtgever verlangt in de derde week na afloop van ieder kwartaal een managementrapportage van de Leverancier. De onderwerpen worden in overleg tussen Opdrachtgever en Leverancier nader bepaald, maar bevatten ten minste een overzicht met de volgende kwalitatieve en kwantitatieve informatie: • totaal gefactureerde kosten; • alle aantallen per maand; • de cijfers van afgelopen periode ten opzichte van dezelfde periode een jaar eerder; • niet/wel behaalde kwalitatieve en kwantitatieve dienstverleningsnormen / Eisen en prestatieafspraken. Leverancier levert bij het niet halen van de kwalitatieve en/of kwantitatieve normen een plan van aanpak op om tot verbetering / herstel over te gaan. De rapportage komt overeen met de gefactureerde aantallen en wordt digitaal per mail naar Opdrachtgever gestuurd. De 4e kwartaalrapportage wordt gecombineerd met de jaarrapportage."
+    },
+    {
+      "nr": 60,
+      "groep": "Financiële eisen",
+      "tekst": "Tarieven dienen integraal (“all-in”) te zijn en te zijn gebaseerd op alle in deze Aanbestedingsleidraad gestelde Eisen en Gunningscriteria, (zoals, maar niet beperkt tot, kosten van administratie, overhead, materiaal, reis- en verblijfkosten, analyses, kosten voor overleg, kosten voor gebruik eigen verzekeringspremies, belastingen, heffingen ………………………..etc.). Uw Inschrijving bevat tevens de van toepassing zijnde Btw-tarieven. Opdrachtgever accepteert geen overschrijdingen achteraf."
+    },
+    {
+      "nr": 61,
+      "groep": "Financiële eisen",
+      "tekst": "Prijzen niet genoemd in het invulformulier tarieven kunnen niet in rekening worden gebracht. Indien tijdens de uitvoering van de Opdracht blijkt dat bepaalde kosten niet voorzien waren, kunnen deze alleen worden gedeclareerd in overleg en na uitdrukkelijke toestemming van Opdrachtgever."
+    },
+    {
+      "nr": 62,
+      "groep": "Financiële eisen",
+      "tekst": "Prijzen op het invulformulier tarieven die een duidelijke verbruikscomponent hebben, zoals dataverkeer of opslag, worden verrekend op basis van daadwerkelijk verbruik."
+    },
+    {
+      "nr": 63,
+      "groep": "Financiële eisen",
+      "tekst": "De Leverancier factureert per maand achteraf. De (verzamel)factuur dient voldoende gespecificeerd te zijn met daarop alle kosten. De factuur (en eventuele Bijlagen) dient: 1. gericht te zijn aan de contactpersoon bij de gemeente Hilversum; 2. als e-factuur in ubl-formaat aangeleverd via het OpenPEPPOL netwerk (OIN) 0000 0001 0019 4191 4000; 3. te voldoen aan de door Belastingdienst gestelde Eisen; 4. het door Opdrachtgever nader te verstrekken kenmerk en verplichting- of routenummer te bevatten; 5. omschrijving van geleverde geleverde dienst en de periode van de dienstverlening; 6. de factuurperiode te bevatten;"
+    },
+    {
+      "nr": 64,
+      "groep": "Financiële eisen",
+      "tekst": "Indien blijkt dat een factuur onjuistheden bevat, behoudt Opdrachtgever zich het recht voor de betaling op te schorten, totdat overeenstemming is bereikt tussen beide partijen."
+    },
+    {
+      "nr": 65,
+      "groep": "Financiële eisen",
+      "tekst": "Op verzoek van Opdrachtgever kan de frequentie van de facturering worden aangepast. Het omschakelen naar een andere wijze van facturering geschiedt in overleg en kosteloos."
+    },
+    {
+      "nr": 66,
+      "groep": "Servicemanagement",
+      "tekst": "De Leverancier verzorgt een Nederlandstalige helpdesk voor zowel technische als functionele ondersteuning. De helpdesk is het centrale punt voor het melden van incidenten, het stellen van vragen, indienen van wijzigingsvoorstellen en geeft informatie/ inzicht in de afhandeling daarvan. De helpdesk van de Leverancier levert zowel telefonische ondersteuning als ondersteuning via een webportaal. De helpdesk is telefonisch bereikbaar op werkdagen tussen 08:00 en 17:00 uur (CET). Voor ondersteuning door de helpdesk van de Leverancier worden geen aanvullende kosten in rekening gebracht. Voor incidenten buiten de openingstijden van de helpdesk is er een storingsdienst/ noodnummer beschikbaar."
+    },
+    {
+      "nr": 67,
+      "groep": "Servicemanagement",
+      "tekst": "De Leverancier garandeert adequate backup- en restorevoorzieningen van de Oplossing waarbij indien nodig de afgesproken dienstverlening binnen 4 uur kan worden gecontinueerd en waarbij het verlies van gegevens maximaal 1 werkdag kan bedragen. Dit dient jaarlijks getest te worden en hiervan ontvangt de Opdrachtgever een rapportage."
+    },
+    {
+      "nr": 68,
+      "groep": "Servicemanagement",
+      "tekst": "Onderdeel van de Service Level Agreement is een Dossier Afspraken en Procedures (DAP)."
+    },
+    {
+      "nr": 69,
+      "groep": "Servicemanagement",
+      "tekst": "De beschikbaarheid van de Oplossing wordt voor minimaal 99,5% per maand gegarandeerd. Er wordt uitgegaan van een beschikbaarheid van de verbinding vanuit Opdrachtgever van 99,5% waarbij gepland onderhoud niet wordt meegenomen."
+    },
+    {
+      "nr": 70,
+      "groep": "Servicemanagement",
+      "tekst": "Regulier gepland onderhoud wordt minimaal twee (2) weken tevoren gemeld aan Opdrachtgever."
+    }
+  ]
+}

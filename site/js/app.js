@@ -17,14 +17,20 @@
       stap: 'start',
       verst: 'start',
       aankoop: { naam: '', organisatie: '', organisatieGroep: '', bestuurslaag: '', kritikaliteit: 'kern', tender: '', kenmerken: [] },
+      ingang: 'gegevens',
+      zelf: { niveau: '', scope: '', omvang: 'klein' },
       aanlevering: '',
       gekozenItems: [],
+      gegevensUit: [],
+      invoer: { wijze: '', tekst: '', waarden: {}, omgezet: false, bron: '' },
       bestand: null,
       kolommen: [],
       gegevensBevestigd: false,
       groepen: {},
       verplaatsingen: {},
-      aanpassingen: {}
+      aanpassingen: {},
+      aftekenaar: { naam: '', functie: '' },
+      aftekeningen: {}
     };
   };
 
@@ -39,7 +45,21 @@
     for (var i = 0; i < lijst.length; i++) if (lijst[i].id === id) return i;
     return -1;
   }
-  function inVoortgang(s) { return s.inVoortgang !== false; }
+  function inVoortgang(s) { return s.inVoortgang !== false && !overgeslagen(s); }
+  // Een scherm kan zich laten overslaan (bijvoorbeeld bij de ingang "Ik weet het niveau al").
+  function overgeslagen(s) {
+    try { return typeof s.overslaan === 'function' && s.overslaan(app.state) === true; } catch (e) { return false; }
+  }
+  // Een scherm dat zichzelf overslaat als er niets te kiezen valt (bijvoorbeeld Controle zonder onbekende gegevens).
+  // Anders dan overslaan blijft het in de stappenbalk staan.
+  function vanzelfOvergeslagen(s) {
+    try { return typeof s.vanzelfOverslaan === 'function' && s.vanzelfOverslaan(app.state) === true; } catch (e) { return false; }
+  }
+  function buur(lijst, i, richting) {
+    var j = i + richting;
+    while (j >= 0 && j < lijst.length && (overgeslagen(lijst[j]) || vanzelfOvergeslagen(lijst[j]))) j += richting;
+    return j;
+  }
 
   function herstelState(ruw) {
     var basis = CS.nieuweState();
@@ -52,6 +72,7 @@
           if (typeof r[kk] === 'string') b[kk] = r[kk];
           else if (kk === 'kenmerken' && Array.isArray(r[kk])) b[kk] = r[kk].filter(function (x) { return typeof x === 'string'; });
         });
+        ['richtlijnen', 'tenderAnders'].forEach(function (kk) { if (r && typeof r[kk] === 'string') b[kk] = r[kk]; });
       } else if (Array.isArray(b)) {
         if (Array.isArray(r)) basis[k] = r;
       } else if (b !== null && typeof b === 'object') {
@@ -64,6 +85,7 @@
         if (r === null || typeof r === 'object') basis[k] = r;
       }
     });
+    if (typeof CS.migreerState === 'function') CS.migreerState(basis);   // oude state: tekst uit de oude wijzen komt in de richtlijnen
     return basis;
   }
 
@@ -116,6 +138,7 @@
       var i = index(lijst, app.state.stap);
       if (i < 0 || i >= lijst.length - 1) return;
       var s = lijst[i];
+      if (buur(lijst, i, 1) >= lijst.length) return;
       var fouten = [];
       if (!app.renderMislukt && typeof s.valideer === 'function') {
         try { fouten = s.valideer(app.state) || []; }
@@ -127,14 +150,18 @@
       if (fouten.length) { toonFouten(fouten); return; }
       wisFouten();
       app.bewaar();
-      toon(lijst[i + 1].id, { historie: 'duw', focus: true });
+      var j = buur(lijst, i, 1);   // na het valideren: dat kan bepalen of een volgend scherm vanzelf wordt overgeslagen
+      if (j >= lijst.length) return;
+      toon(lijst[j].id, { historie: 'duw', focus: true });
     },
 
     vorige: function () {
       var lijst = schermen();
       var i = index(lijst, app.state.stap);
       if (i <= 0) return;
-      toon(lijst[i - 1].id, { historie: 'duw', focus: true });
+      var j = buur(lijst, i, -1);
+      if (j < 0) return;
+      toon(lijst[j].id, { historie: 'duw', focus: true });
     },
 
     herteken: function () {
@@ -146,6 +173,7 @@
       try { if (actief && actief.selectionStart != null) { selStart = actief.selectionStart; selEind = actief.selectionEnd; } } catch (e) {}
       var x = root.pageXOffset || 0, y = root.pageYOffset || 0;
       wisFouten();
+      voortgang(schermen(), s);
       vulScherm(s);
       if (id) {
         var nieuw = document.getElementById(id);
@@ -270,15 +298,27 @@
   }
 
   // ---------- voortgang en knoppen ----------
+  // De voortgang staat als kruimelpad in de blauwe balk: Start, daarna alle stappen. Afgeronde en al bereikte stappen
+  // zijn links, de huidige stap is vet, latere stappen zijn lichter. Onder de balk staat de regel "Stap 2 van 5 | Gegevens".
   function voortgang(lijst, huidig) {
     var c = el('voortgang');
+    var info = el('stapinfo');
+    if (info) info.innerHTML = '';
     if (!c) return '';
     var vs = lijst.filter(inVoortgang);
-    if (!huidig || !inVoortgang(huidig) || !vs.length) { c.innerHTML = ''; return ''; }
+    var begin = lijst.length ? lijst[0] : null;
+    var thuis = (huidig && begin && huidig !== begin)
+      ? '<li class="kruimels__thuis"><a href="#stap=' + esc(begin.id) + '" data-stap="' + esc(begin.id) + '"><span class="kruimels__thuistekst">' + esc(begin.kort || begin.titel || 'Start') + '</span></a></li>'
+      : '';
+    if (!huidig || !inVoortgang(huidig) || !vs.length) {
+      c.innerHTML = thuis ? '<ol class="kruimels__lijst">' + thuis + '</ol>' : '';
+      c.hidden = !thuis;
+      return '';
+    }
     var nu = vs.indexOf(huidig);
     var vIdxAlles = index(lijst, app.state.verst);
     var pos = 'Stap ' + (nu + 1) + ' van ' + vs.length;
-    var h = '<p class="stapteller">' + esc(pos) + '</p><ol class="voortgang" aria-label="Voortgang">';
+    var h = '<ol class="kruimels__lijst voortgang">' + thuis;
     vs.forEach(function (s, j) {
       var naam = esc(s.kort || s.titel || s.id);
       var bereikt = index(lijst, s.id) <= vIdxAlles;
@@ -289,10 +329,12 @@
       } else if (bereikt) {
         h += '<li class="voortgang__stap"><a href="#stap=' + esc(s.id) + '" data-stap="' + esc(s.id) + '">' + naam + '</a></li>';
       } else {
-        h += '<li class="voortgang__stap">' + naam + '</li>';
+        h += '<li class="voortgang__stap voortgang__stap--later">' + naam + '</li>';
       }
     });
     c.innerHTML = h + '</ol>';
+    c.hidden = false;
+    if (info) info.innerHTML = '<p class="stapteller"><span>' + esc(pos) + '</span><span>' + esc(huidig.kort || huidig.titel || huidig.id) + '</span></p>';
     return pos;
   }
 
@@ -301,10 +343,12 @@
     if (!c) return;
     var h = '';
     var laatste = i >= lijst.length - 1;
-    if (s.geenVolgende !== true && !laatste) {
+    var geen = typeof s.geenVolgende === 'function' ? s.geenVolgende(app.state) === true : s.geenVolgende === true;
+    if (!geen && !laatste) {
       h += '<button type="button" class="knop knop--primair" id="knop-volgende">' + esc(s.volgendeTekst || 'Volgende') + '</button>';
     }
     if (i > 0) h += '<button type="button" class="knop knop--link" id="knop-vorige">Vorige</button>';
+    if (s.id === 'start') h += '<p class="knoppenrij__extra"><a href="#stap=onboarding" class="onboarding-link">Onboarding</a></p>';
     c.innerHTML = h;
   }
 
@@ -366,8 +410,28 @@
         veld.setAttribute('aria-describedby', (d ? d + ' ' : '') + pid);
       }
     });
+    // Onthoud bij welke regels het veld zelf ook een foutmarkering heeft: alleen die regels verdwijnen vanzelf (werkSamenvattingBij).
+    Array.prototype.forEach.call(c.querySelectorAll('a[data-veld]'), function (a) {
+      if (veldHeeftFout(a.getAttribute('data-veld'))) a.setAttribute('data-gemarkeerd', '1');
+    });
     var sam = el('foutsamenvatting');
     if (sam) { sam.focus(); if (sam.scrollIntoView) { try { sam.scrollIntoView({ block: 'start' }); } catch (e) {} } }
+  }
+
+  function veldHeeftFout(id) {
+    var veld = document.getElementById(id);
+    var doos = veld && veld.closest ? (veld.closest('.veld') || veld.closest('fieldset')) : null;
+    return !!(doos && (doos.classList.contains('veld--fout') || doos.querySelector('.veld__fout')));
+  }
+
+  // Een regel in de foutsamenvatting verdwijnt zodra de fout bij dat veld is opgelost; de lege samenvatting verdwijnt helemaal.
+  function werkSamenvattingBij() {
+    var sam = el('foutsamenvatting');
+    if (!sam) return;
+    Array.prototype.forEach.call(sam.querySelectorAll('a[data-veld][data-gemarkeerd]'), function (a) {
+      if (!veldHeeftFout(a.getAttribute('data-veld')) && a.parentNode && a.parentNode.parentNode) a.parentNode.parentNode.removeChild(a.parentNode);
+    });
+    if (!sam.querySelector('li')) { var c = el('fouten'); if (c) c.innerHTML = ''; }
   }
 
   // ---------- opnieuw beginnen ----------
@@ -402,6 +466,13 @@
       var t = e.target;
       if (!t || !t.closest) return;
       var a;
+      // De skiplink zet de focus op de titel van het scherm; zonder dit zou de sprong naar #inhoud als een stapwissel gelden.
+      if ((a = t.closest('.skiplink'))) {
+        e.preventDefault();
+        var naar = el('titel') || el('inhoud');
+        if (naar) naar.focus();
+        return;
+      }
       if ((a = t.closest('#knop-volgende'))) { e.preventDefault(); app.volgende(); return; }
       if ((a = t.closest('#knop-vorige'))) { e.preventDefault(); app.vorige(); return; }
       if ((a = t.closest('#opnieuw-ja'))) { e.preventDefault(); doeOpnieuw(); return; }
@@ -419,7 +490,44 @@
         return;
       }
       if ((a = t.closest('#fouten a[data-veld]'))) { e.preventDefault(); focusVeld(a.getAttribute('data-veld')); return; }
+      if ((a = t.closest('#merk-link'))) {
+        e.preventDefault();
+        var eerste = schermen()[0];
+        if (eerste) toon(eerste.id, { historie: 'duw', focus: true });
+        return;
+      }
+      if ((a = t.closest('#naar-boven'))) {
+        e.preventDefault();
+        root.scrollTo(0, 0);
+        var kop = el('titel');
+        if (kop) { try { kop.focus({ preventScroll: true }); } catch (err) { kop.focus(); } }
+        return;
+      }
     });
+    // Een foutmelding die de app zelf bij een veld zette, verdwijnt zodra de gebruiker dat veld aanpast.
+    function wisVeldFout(e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var doos = t.closest('[data-app-fout].veld--fout');
+      if (!doos) return;
+      doos.classList.remove('veld--fout');
+      doos.removeAttribute('data-app-fout');
+      Array.prototype.forEach.call(doos.querySelectorAll('.veld__fout[data-app-fout]'), function (n) {
+        Array.prototype.forEach.call(doos.querySelectorAll('[aria-describedby]'), function (v) {
+          var rest = (v.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (x) { return x && x !== n.id; });
+          if (rest.length) v.setAttribute('aria-describedby', rest.join(' ')); else v.removeAttribute('aria-describedby');
+        });
+        n.parentNode.removeChild(n);
+      });
+      Array.prototype.forEach.call(doos.querySelectorAll('[aria-invalid="true"]'), function (v) { v.removeAttribute('aria-invalid'); });
+    }
+    document.addEventListener('input', wisVeldFout);
+    document.addEventListener('change', wisVeldFout);
+    // Na elke wijziging (en nadat het scherm zichzelf heeft bijgewerkt) de samenvatting gelijk trekken met de velden.
+    function naWijziging() { setTimeout(werkSamenvattingBij, 0); }
+    document.addEventListener('input', naWijziging);
+    document.addEventListener('change', naWijziging);
+    document.addEventListener('click', naWijziging);
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && el('opnieuw-melding') && (el('bevestiging') || {}).contains(document.activeElement)) {
         wisBevestiging();

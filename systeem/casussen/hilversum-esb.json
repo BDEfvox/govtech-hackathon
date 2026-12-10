@@ -1,0 +1,21 @@
+{
+  "naam": "Enterprise Service Bus",
+  "organisatie": "Gemeente Hilversum",
+  "seal": "seal4",
+  "sealHerkomst": "Eis 3 in de aanbestedingsleidraad: leverancier en oplossing voldoen aan SEAL-4 volgens het EU Cloud Sovereignty Framework",
+  "toelichting": "Uit de aanbesteding (TenderNed 1893008, aanbesteding-hilversum-esb): naam, organisatie, SEAL-4 (Eis 3), gemeente, raming € 790.000, looptijd 41 maanden (3 jaar en 5 maanden), gehost integratieplatform met 25 koppelingen (Bijlage I), de leverancier host en bouwt de koppelingen, tendersoort integratieplatform, berichten met persoonsgegevens (de leidraad werkt met een verwerkersovereenkomst). Voorbeeldwaarden die wij zelf kozen, niet uit de aanbesteding: leveringsmodel 'saas' (een beheerde dienst die de leverancier host; PaaS of hosting is ook verdedigbaar), kritikaliteit 'kern' en BBN2 (de aanbesteding noemt geen BBN-niveau; zonder BBN markeert de VNG-stroom alles als 'BBN onbekend').",
+  "func": {
+    "omschrijving": "Gehost integratieplatform dat koppelingen routeert, transformeert en logt; de leverancier host het platform, bouwt en onderhoudt de koppelingen en levert support.",
+    "tendersoort": "ict-integratie",
+    "leveringsmodel": "saas",
+    "onderdeel": "kernsysteem",
+    "persoonsgegevens": true,
+    "gegevenssoorten": ["persoonsgegevens", "wettelijk"],
+    "koppelingen": 25,
+    "waarde": 790000,
+    "looptijdMaanden": 41,
+    "bestuurslaag": "gemeente",
+    "kritikaliteit": "kern",
+    "bbn": "BBN2"
+  }
+}

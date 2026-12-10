@@ -106,4 +106,28 @@ test('vastgestelde indeling komt terug in bivVoorstel en kritikaliteit', functio
   assert.strictEqual(CS.indeling.kritikaliteitVoor(st), 'ondersteunend');
   assert.strictEqual(CS.indeling.bivVoorstel('openbaar', 'Andere organisatie zonder indeling').b, standaard.b);
 });
+test('vastgesteld bevat datum, namen en team; standaardwaarden en afwijking', function () {
+  var o = 'Testorganisatie Uitgangspunten';
+  ['Anna', 'Bram', 'Cor'].forEach(function (nm) { C.leverIn(o, { naam: nm, rol: 'x', ronde: 1, antwoorden: alles(5, 4, 'geheim', 'kritiek') }); });
+  var v = C.stelVast(o, 'Anna', 'Team Informatiebeveiliging');
+  assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(v.datum));
+  assert.strictEqual(v.organisatie, o);
+  assert.deepStrictEqual(v.namen, ['Anna', 'Bram', 'Cor']);
+  assert.strictEqual(v.team, 'Team Informatiebeveiliging');
+  assert.strictEqual(C.vastgesteldDoor(v), 'Team Informatiebeveiliging');
+  assert.strictEqual(C.vastgesteldDoor({ namen: ['Anna', 'Bram'], team: '' }), 'Anna, Bram');
+  assert.strictEqual(C.datumLang('2026-12-09'), '9 december 2026');
+  assert.strictEqual(C.vastgesteld(o).team, 'Team Informatiebeveiliging');
+  var std = CS.indeling.bivVoorstel('openbaar', o);
+  assert.strictEqual(std.b, 5); assert.strictEqual(std.v, 'geheim');
+  var ts = CS.tendersoorten[0];
+  var st = { aankoop: { organisatie: o, kritikaliteit: 'kern', tender: ts.id }, kolommen: [], verplaatsingen: {} };
+  assert.strictEqual(CS.indeling.standaardKritikaliteit(st), 'kritiek');
+  st.aankoop.kritikaliteit = 'kern'; st.aankoop.kritAangepast = true;
+  assert.strictEqual(CS.indeling.kritikaliteitVoor(st), 'kern');
+  st.aankoop.kritAangepast = false;
+  assert.strictEqual(CS.indeling.kritikaliteitVoor(st), 'kritiek');
+  var imp = C.exporteer(o);
+  assert.strictEqual(JSON.parse(imp).vastgesteld.team, 'Team Informatiebeveiliging');
+});
 console.log(n + ' tests geslaagd');

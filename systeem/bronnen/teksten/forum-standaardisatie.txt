@@ -1,0 +1,389 @@
+'Pas toe leg uit'-standaarden (verplicht)
+
+Content
+
+De standaarden op deze lijst hebben een 'Pas toe of leg uit'-verplichting. Als u op de naam van een standaard klikt, gaat u naar de webpagina van de registratie van de standaard met meer informatie. Met de Beslisboom open standaarden krijgt u via vragen over uw ICT-project een beeld welke van onderstaande standaarden waarschijnlijk relevant zijn voor uw specifieke situatie.
+
+Standaard
+
+Typering
+
+Versie
+
+Beheerorganisatie
+
+ACME
+
+Protocol voor het geautomatiseerd uitgeven en vernieuwen van beveiligingscertificaten
+
+2.0
+
+IETF
+
+Ades Baseline Profiles
+
+Geavanceerde en gekwalificeerde digitale handtekeningen
+
+Xades v2.1, Pades v2.1, Cades v2.2 en Asic v2.2
+
+ETSI
+
+Aquo-standaard
+
+Watermanagement informatie
+
+Aquo 2026-06
+
+Informatiehuis Water
+
+Authenticatie-standaarden (OpenID.NLGov en SAML)
+
+Authenticatie
+
+Zie 'Toelichting bij opname'
+
+Logius, OASIS
+
+BWB
+
+Identificatie van en verwijzing naar wet- en regelgeving
+
+1.3.1
+
+KOOP
+
+DCAT-AP-NL
+
+Uniform vastleggen en delen van informatie over datasets (metadata)
+
+3.0
+
+Geonovum
+
+Digikoppeling
+
+Veilige gegevensuitwisseling
+
+Logius
+
+Digitoegankelijk (EN 301 549 met WCAG 2.1)
+
+Toegankelijkheid websites, webapplicaties en documenten
+
+3.2.1
+
+ETSI
+
+DKIM
+
+Bescherming tegen e-mailphishing
+
+RFC 6376
+
+IETF
+
+DMARC
+
+Bescherming tegen e-mailphishing
+
+RFC 7489
+
+IETF
+
+DNSSEC
+
+Domeinnaambeveiliging
+
+RFC 4033, RFC4034, RFC4035
+
+IETF
+
+E-Portfolio NL
+
+Onderwijs en Ontwikkeling
+
+NEN 2035:2014 nl
+
+NEN
+
+ECLI
+
+Verwijzing naar rechterlijke uitspraken
+
+1.0
+
+Juriconnect
+
+EML_NL
+
+Verkiezingsgegevens
+
+1.0
+
+Kiesraad
+
+Geo-Standaarden
+
+Geografische informatie
+
+Zie 'Toelichting bij Opname'
+
+Geonovum
+
+GWSW
+
+Uniform vastleggen, uitwisselen en hergebruiken van gegevens in het stedelijke waterbeheer
+
+1.6.1
+
+RIONED
+
+HTTPS en HSTS
+
+Beveiligde websiteverbinding
+
+RFC 9110 en RFC 6797
+
+IETF
+
+IFC
+
+Bestandsformaat voor bouwwerkinformatiemodellen
+
+2x3 TC1
+
+BuildingSMART
+
+IPv6
+
+Adressering van ICT-systemen binnen een netwerk
+
+6
+
+IETF
+
+JCDR
+
+Identificatie van en verwijzingen naar decentrale regelgeving
+
+1.0
+
+KOOP
+
+MDTO
+
+Eenduidig vastleggen en uitwisselen van metagegevens
+
+1.0
+
+Nationaal Archief
+
+NEN-ISO/IEC 27001
+
+Managementsysteem voor informatiebeveiliging
+
+NEN-ISO/IEC 27001:2013
+
+NEN
+
+NEN-ISO/IEC 27002
+
+Richtlijnen en principes voor informatiebeveiliging
+
+NEN-ISO/IEC 27002:2013
+
+NEN
+
+NL GOV Assurance profile for OAuth 2.0
+
+Beveiligingstandaard voor het autoriseren van toegang tot REST API’s
+
+1.1 (per 1 januari 2017)
+
+Logius
+
+NL GOV profile for CloudEvents
+
+Leveranciersneutrale specificatie die de geautomatiseerde uitwisseling van gebeurtenisgegevens standaardiseert, specifiek voor toepassing binnen de Nederlands overheid.
+
+1.1
+
+Logius
+
+NL-SBB
+
+Eenduidig vastleggen van begrippen
+
+1.0
+
+Geonovum
+
+NLCIUS
+
+Elektronische factureren
+
+1.03
+
+NEN (normcommissie e-facturatie)
+
+NLCS
+
+2D tekenstandaard
+
+5.0
+
+digiGO
+
+ODF
+
+Format documentbewerking
+
+1.2
+
+OASIS
+
+OpenAPI Specification
+
+Beschrijven van REST APIs
+
+3.0
+
+OpenAPI Initiative
+
+PDF (NEN-ISO)
+
+Formaat documentpublicatie
+
+ISO
+
+REST-API Design Rules
+
+Verzameling regels voor het structureren en documenteren van REST API’s
+
+2.2
+
+Logius
+
+RPKI
+
+Beveiligen van de routing infrastructuur
+
+RFC 6480
+
+IETF
+
+security.txt
+
+Publicatie van contactinformatie voor beveiligingsmeldingen
+
+RFC 9116
+
+IETF
+
+SETU
+
+Inhuur van flexibele arbeidskrachten
+
+Zie toelichting bij opname
+
+SETU
+
+SIKB0101
+
+Bodeminformatie
+
+14.9
+
+SIKB
+
+SIKB0102
+
+Archeologische informatie
+
+4.4
+
+SIKB
+
+SKOS
+
+Linked data en begrippenlijsten
+
+SKOS W3C Recommendation 18 August 2009
+
+W3C
+
+SPF
+
+Bescherming tegen e-mailphishing
+
+1
+
+IETF
+
+STARTTLS en DANE
+
+Beveiligde verbinding tussen mailservers
+
+RFC 3207 en RFC 7672
+
+IETF
+
+STIX en TAXII
+
+Uitwisseling van cyberdreigingsinformatie
+
+2.1 (STIX) en 2.1 (TAXII)
+
+OASIS
+
+StUF
+
+Uitwisseling administratieve overheidsgegevens
+
+VNG Realisatie
+
+TLS
+
+Beveiligde internetverbinding
+
+1.3 en 1.2
+
+IETF
+
+VISI
+
+Bouwprocesinformatie
+
+1.6
+
+digiGO
+
+WDO Datamodel
+
+Douane-informatie
+
+3.3
+
+Wereld Douane Organisatie
+
+WPA2 Enterprise
+
+Beveiligde WiFi-netwerken
+
+Versie 2 (802.11)
+
+IEEE-ISTO
+
+XBRL
+
+Bedrijfsrapportages met een financiële component
+
+XBRL 2.1
+
+XBRL International
+
+Filter
+
+Standaarden delen als open data?
+
+Lees meer

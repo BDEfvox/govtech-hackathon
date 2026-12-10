@@ -73,7 +73,7 @@
       {
         id: 'kern',
         label: 'Kern',
-        proces: 'een kernproces',
+        proces: 'een proces',
         uitleg: 'Het proces is een belangrijke taak van uw organisatie. De gevolgen van uitval zijn tijdelijk op te vangen.'
       },
       {
@@ -184,7 +184,7 @@
       },
       {
         id: 'n-matrix', type: 'matrix',
-        reden: '{soort} in {proces}: {niveau} volgens de voorbeeldmatrix.'
+        reden: '{soort} in {proces}: {niveau} volgens de regels.'
       },
       {
         id: 'n-geheim', type: 'als', als: { v: 'geheim' }, niveau: 'seal4',
@@ -204,6 +204,20 @@
       }
     ],
 
+    // Uitzonderingen op de herkenning: hele kolomnamen of woorddelen die de catalogus te streng of te mild indeelt.
+    // namen = de hele kolomnaam (na normaliseren), woorden = een los woorddeel van de kolomnaam.
+    herkenningUitzonderingen: [
+      { id: 'u-zaak-openbaar', soort: 'openbaar',
+        namen: ['zaaknummer', 'zaak nummer', 'zaaktype', 'zaak type', 'behandelaar', 'afdeling', 'documentnummer', 'document nummer', 'titel', 'documenttype', 'document type', 'vergaderdatum', 'publicatiedatum', 'bestandsformaat', 'raadscommissie', 'naam product', 'naam afdeling', 'productnaam', 'afdelingsnaam', 'zaakstatus', 'case number', 'meldingstype', 'evenementnaam', 'taal'],
+        reden: 'Dit is een gewoon administratief gegeven over een zaak, document of vergadering. Het is op zichzelf geen persoonsgegeven.' },
+      { id: 'u-letsel', soort: 'bijzonder', woorden: ['letsel', 'letselbeschrijving', 'arts', 'huisarts', 'specialist', 'zorgdossier', 'medisch', 'medische', 'religious', 'bloeddruk', 'dx'],
+        reden: 'Letsel en artsen wijzen op gezondheidsgegevens. Dat zijn bijzondere persoonsgegevens.' },
+      { id: 'u-sleutel', soort: 'persoonsgegevens', namen: ['geheime sleutel', 'geheimesleutel', 'secret key', 'private key'],
+        reden: 'Een geheime sleutel is beveiligingsinformatie en geen wettelijk beperkt gegeven. Wij delen hem bij de persoonsgegevens in, zodat hij minstens zo streng wordt behandeld.' }
+    ],
+    // Woorden die van "naam" een samenstelling maken die niet over een persoon gaat (naam product, naam afdeling).
+    naamKwalificeerders: ['product', 'afdeling', 'dienst', 'project', 'applicatie', 'systeem', 'bestand', 'document', 'zaaktype', 'regeling', 'vergadering', 'commissie', 'locatie', 'gebouw', 'team', 'taak', 'rapport', 'formulier', 'dataset', 'tabel', 'kolom', 'veld', 'software'],
+
     // Vangnet: algemene woorden voor als de catalogus niets vindt. Strengste soorten bovenaan.
     herkenning: [
       { id: 'h-staatsgeheim', soort: 'staatsgeheim', patronen: ['staatsgeheim', 'stg', 'gerubriceerd', 'classified'],
@@ -222,11 +236,11 @@
         reden: 'Seksuele gerichtheid is een bijzonder persoonsgegeven.' },
       { id: 'h-biometrisch', soort: 'bijzonder', patronen: ['biometrisch', 'biometrie', 'biometric', 'vingerafdruk', 'fingerprint', 'dna', 'genetisch', 'genetic'],
         reden: 'Biometrische en genetische gegevens zijn bijzondere persoonsgegevens.' },
-      { id: 'h-strafrecht', soort: 'bijzonder', patronen: ['strafblad', 'strafrechtelijk', 'veroordeling', 'criminal record', 'conviction'],
+      { id: 'h-strafrecht', soort: 'bijzonder', patronen: ['strafblad', 'strafrechtelijk', 'veroordeling', 'criminal record', 'crim record', 'conviction'],
         reden: 'Strafrechtelijke gegevens delen wij bij de bijzondere persoonsgegevens in.' },
-      { id: 'h-bsn', soort: 'persoonsgegevens', patronen: ['bsn', 'burgerservicenummer', 'sofinummer'],
+      { id: 'h-bsn', soort: 'persoonsgegevens', patronen: ['bsn', 'b s n', 'burgerservicenummer', 'sofinummer', 'social security number', 'ssn'],
         reden: 'Het BSN is een persoonsgegeven.' },
-      { id: 'h-geboorte', soort: 'persoonsgegevens', patronen: ['geboortedatum', 'geboorte datum', 'birth date', 'birthdate', 'date of birth', 'dob'],
+      { id: 'h-geboorte', soort: 'persoonsgegevens', patronen: ['geboortedatum', 'geboorte datum', 'geb dat', 'geb datum', 'gebdat', 'birth date', 'birthdate', 'date of birth', 'dob'],
         reden: 'Een geboortedatum is een persoonsgegeven.' },
       { id: 'h-naam', soort: 'persoonsgegevens', patronen: ['naam', 'voornaam', 'achternaam', 'name', 'first name', 'last name', 'surname', 'full name', 'fname', 'lname', 'f name', 'l name'],
         reden: 'De naam van een persoon is een persoonsgegeven.' },
@@ -308,6 +322,18 @@
 
     splitsing: { status: 'voorbeeld', kleinAantal: 5, kleinAandeel: 0.02, grootAandeel: 0.5 },
 
+    // Vaste tabel: wet -> officiele tekst. De wet wordt herkend aan het begin van de ondergrens.
+    wetLinks: {
+      'AVG': 'https://eur-lex.europa.eu/eli/reg/2016/679/oj',
+      'UAVG': 'https://wetten.overheid.nl/BWBR0040940',
+      'Aanbestedingswet 2012': 'https://wetten.overheid.nl/BWBR0032203',
+      'Archiefwet': 'https://wetten.overheid.nl/BWBR0007376',
+      'Woo': 'https://wetten.overheid.nl/BWBR0045754',
+      'Wet open overheid': 'https://wetten.overheid.nl/BWBR0045754',
+      'Data Act': 'https://eur-lex.europa.eu/eli/reg/2023/2854/oj',
+      'NIS2': 'https://eur-lex.europa.eu/eli/dir/2022/2555/oj'
+    },
+
     bronnen: {
       euCsf: {
         id: 'eu-csf',
@@ -325,7 +351,7 @@
         uitleg: 'Bron van het aantal maatregelen per niveau: SEAL-2 28, SEAL-3 72, SEAL-4 113.'
       },
       lijst: ['euCsf', 'toets', 'svb'],
-      matrixHerkomst: 'Eigen voorbeeldmatrix van het team. Niet vastgesteld beleid.'
+      matrixHerkomst: 'Eigen regels van het team. Niet vastgesteld beleid.'
     }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

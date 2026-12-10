@@ -1,0 +1,93 @@
+[
+ {
+  "niveau": "SEAL-0",
+  "officiele_omschrijving": "No Sovereignty: 'Service, technology or operations under exclusive control of non-EU third parties, governed entirely by non-EU jurisdictions.'",
+  "bron_url": "https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en",
+  "praktische_betekenis_voor_inkoop": "Niet bruikbaar voor gevoelige data; alleen openbare data. (praktische duiding is eigen inschatting)",
+  "status": "gevonden (omschrijving); afgeleid (inkoopduiding)"
+ },
+ {
+  "niveau": "SEAL-1",
+  "officiele_omschrijving": "Jurisdictional Sovereignty: 'EU law formally applies with limited practical enforceability.' Operaties onder exclusieve controle van niet-EU-partijen.",
+  "bron_url": "https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en",
+  "praktische_betekenis_voor_inkoop": "Alleen voor lage-impact persoonsgegevens met exit en versleuteling. (praktische duiding is eigen inschatting)",
+  "status": "gevonden (omschrijving); afgeleid (inkoopduiding)"
+ },
+ {
+  "niveau": "SEAL-2",
+  "officiele_omschrijving": "Data Sovereignty: 'EU jurisdictions apply, with material dependencies remain.' Operaties onder indirecte controle van niet-EU-partijen.",
+  "bron_url": "https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en",
+  "praktische_betekenis_voor_inkoop": "Minimum in Commissie Cloud III DPS; geschikt voor BBN2-achtig. (praktische duiding is eigen inschatting)",
+  "status": "gevonden (omschrijving); afgeleid (inkoopduiding)"
+ },
+ {
+  "niveau": "SEAL-3",
+  "officiele_omschrijving": "Technological Sovereignty: 'EU actors exercising meaningful but not full influence.' Operaties onder marginale controle van niet-EU-partijen.",
+  "bron_url": "https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en",
+  "praktische_betekenis_voor_inkoop": "Voor bijzondere/strafrechtelijke gegevens en kritieke processen. (praktische duiding is eigen inschatting)",
+  "status": "gevonden (omschrijving); afgeleid (inkoopduiding)"
+ },
+ {
+  "niveau": "SEAL-4",
+  "officiele_omschrijving": "Full Digital Sovereignty: 'Technology and operations under complete EU control, subject only to EU jurisdiction.' Geen kritieke niet-EU-afhankelijkheden.",
+  "bron_url": "https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en",
+  "praktische_betekenis_voor_inkoop": "Volgens Commissie nu niet realistisch; vraag alleen voor zeer kritieke data, anders eigen beheer. (praktische duiding is eigen inschatting)",
+  "status": "gevonden (omschrijving); afgeleid (inkoopduiding)"
+ },
+ {
+  "niveau": "SOV-1",
+  "officiele_omschrijving": "Strategic Sovereignty: Eigendomsstabiliteit, bestuur en afstemming met EU-prioriteiten. (namen letterlijk uit framework; omschrijving ingekort)",
+  "bron_url": "https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en",
+  "praktische_betekenis_voor_inkoop": "Weging 15%: niet in de officiële PDF-tekst bevestigd; afkomstig uit blog dri.es met screenshot van framework v1.2.1 (https://dri.es/album/blog/eu-cloud-sovereignty-framework-weights). Wegingen niet voor SOV-nummers 1-5,7,8 individueel gekoppeld; mapping afgeleid op volgorde van de objectieven.",
+  "status": "gevonden (naam); afgeleid (weging/mapping)"
+ },
+ {
+  "niveau": "SOV-2",
+  "officiele_omschrijving": "Legal & Jurisdictional Sovereignty: Juridische omgeving, blootstelling aan buitenlandse autoriteit. (namen letterlijk uit framework; omschrijving ingekort)",
+  "bron_url": "https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en",
+  "praktische_betekenis_voor_inkoop": "Weging 10%: niet in de officiële PDF-tekst bevestigd; afkomstig uit blog dri.es met screenshot van framework v1.2.1 (https://dri.es/album/blog/eu-cloud-sovereignty-framework-weights). Wegingen niet voor SOV-nummers 1-5,7,8 individueel gekoppeld; mapping afgeleid op volgorde van de objectieven.",
+  "status": "gevonden (naam); afgeleid (weging/mapping)"
+ },
+ {
+  "niveau": "SOV-3",
+  "officiele_omschrijving": "Data & AI Sovereignty: Bescherming en controle van data en AI-diensten. (namen letterlijk uit framework; omschrijving ingekort)",
+  "bron_url": "https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en",
+  "praktische_betekenis_voor_inkoop": "Weging 10%: niet in de officiële PDF-tekst bevestigd; afkomstig uit blog dri.es met screenshot van framework v1.2.1 (https://dri.es/album/blog/eu-cloud-sovereignty-framework-weights). Wegingen niet voor SOV-nummers 1-5,7,8 individueel gekoppeld; mapping afgeleid op volgorde van de objectieven.",
+  "status": "gevonden (naam); afgeleid (weging/mapping)"
+ },
+ {
+  "niveau": "SOV-4",
+  "officiele_omschrijving": "Operational Sovereignty: Praktisch vermogen van EU-actoren om technologie zelfstandig te draaien. (namen letterlijk uit framework; omschrijving ingekort)",
+  "bron_url": "https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en",
+  "praktische_betekenis_voor_inkoop": "Weging 15%: niet in de officiële PDF-tekst bevestigd; afkomstig uit blog dri.es met screenshot van framework v1.2.1 (https://dri.es/album/blog/eu-cloud-sovereignty-framework-weights). Wegingen niet voor SOV-nummers 1-5,7,8 individueel gekoppeld; mapping afgeleid op volgorde van de objectieven.",
+  "status": "gevonden (naam); afgeleid (weging/mapping)"
+ },
+ {
+  "niveau": "SOV-5",
+  "officiele_omschrijving": "Supply Chain Sovereignty: Herkomst, transparantie en veerkracht van de toeleveringsketen. (namen letterlijk uit framework; omschrijving ingekort)",
+  "bron_url": "https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en",
+  "praktische_betekenis_voor_inkoop": "Weging 20%: niet in de officiële PDF-tekst bevestigd; afkomstig uit blog dri.es met screenshot van framework v1.2.1 (https://dri.es/album/blog/eu-cloud-sovereignty-framework-weights). Wegingen niet voor SOV-nummers 1-5,7,8 individueel gekoppeld; mapping afgeleid op volgorde van de objectieven.",
+  "status": "gevonden (naam); afgeleid (weging/mapping)"
+ },
+ {
+  "niveau": "SOV-6",
+  "officiele_omschrijving": "Technology Sovereignty: Openheid en onafhankelijkheid van de technologiestack. (namen letterlijk uit framework; omschrijving ingekort)",
+  "bron_url": "https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en",
+  "praktische_betekenis_voor_inkoop": "Weging 15%: niet in de officiële PDF-tekst bevestigd; afkomstig uit blog dri.es met screenshot van framework v1.2.1 (https://dri.es/album/blog/eu-cloud-sovereignty-framework-weights). Wegingen niet voor SOV-nummers 1-5,7,8 individueel gekoppeld; mapping afgeleid op volgorde van de objectieven.",
+  "status": "gevonden (naam); afgeleid (weging/mapping)"
+ },
+ {
+  "niveau": "SOV-7",
+  "officiele_omschrijving": "Security & Compliance Sovereignty: Certificeringen, SOC-locatie, auditrechten. (namen letterlijk uit framework; omschrijving ingekort)",
+  "bron_url": "https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en",
+  "praktische_betekenis_voor_inkoop": "Weging 10%: niet in de officiële PDF-tekst bevestigd; afkomstig uit blog dri.es met screenshot van framework v1.2.1 (https://dri.es/album/blog/eu-cloud-sovereignty-framework-weights). Wegingen niet voor SOV-nummers 1-5,7,8 individueel gekoppeld; mapping afgeleid op volgorde van de objectieven.",
+  "status": "gevonden (naam); afgeleid (weging/mapping)"
+ },
+ {
+  "niveau": "SOV-8",
+  "officiele_omschrijving": "Environmental Sustainability: Energie-efficiëntie, circulariteit, hernieuwbare bronnen. (namen letterlijk uit framework; omschrijving ingekort)",
+  "bron_url": "https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en",
+  "praktische_betekenis_voor_inkoop": "Weging 5%: niet in de officiële PDF-tekst bevestigd; afkomstig uit blog dri.es met screenshot van framework v1.2.1 (https://dri.es/album/blog/eu-cloud-sovereignty-framework-weights). Wegingen niet voor SOV-nummers 1-5,7,8 individueel gekoppeld; mapping afgeleid op volgorde van de objectieven.",
+  "status": "gevonden (naam); afgeleid (weging/mapping)"
+ }
+]
