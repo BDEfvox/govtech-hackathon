@@ -1,6 +1,6 @@
 # Proces en systemen: Bijhouden van de BAG (basisregistratie adressen en gebouwen)
 
-Concept, opgesteld met behulp van AI. Niet getoetst door een jurist. Geen juridisch advies. Gegenereerd door `volwassenheid/koppel.py` zonder taalmodel; SEAL-niveau en eisenselectie worden niet gewijzigd.
+Concept, opgesteld met behulp van AI. Niet getoetst door een jurist. Geen juridisch advies. Gegenereerd door `contracten/volwassenheid/koppel.py` zonder taalmodel; SEAL-niveau en eisenselectie worden niet gewijzigd.
 
 - **Organisatie:** Gemeente Purmerend (voorbeeld)
 - **Herkomst scores:** Voorbeeldinvoer van het team, niet gemeten.

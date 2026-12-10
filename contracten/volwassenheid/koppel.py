@@ -82,7 +82,7 @@ def koppel(proces):
 def markdown(r):
     L = ['# Proces en systemen: %s' % r['proces'], '',
          'Concept, opgesteld met behulp van AI. Niet getoetst door een jurist. Geen juridisch advies. '
-         'Gegenereerd door `volwassenheid/koppel.py` zonder taalmodel; SEAL-niveau en eisenselectie worden niet gewijzigd.', '',
+         'Gegenereerd door `contracten/volwassenheid/koppel.py` zonder taalmodel; SEAL-niveau en eisenselectie worden niet gewijzigd.', '',
          '- **Organisatie:** %s' % r['organisatie'],
          '- **Herkomst scores:** %s' % r['bron_score'],
          '- **Proces leunt op:** SEAL-%d, door %s (hoogste niveau van een onmisbaar systeem).' % (r['proces_seal'], ', '.join(r['leidend'])),
