@@ -9260,7 +9260,8 @@ CS.tenderDocumenten = {
     return '<button type="button" class="knop knop--' + (soort || 'secundair') + ' knop--klein" data-actie="' + actie + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + '>' + esc(tekst) + '</button>';
   }
   // Wat er nu speelt: bezig, fout, verouderd, opname, testdata. Op Niveau en op het resultaatscherm.
-  function meldingen(state) {
+  // kort: op het resultaatscherm bovenaan. De foutmelding zelf staat daar alleen bij het kopje; bovenaan één regel met een link.
+  function meldingen(state, kort) {
     var i = invoer(state), t = ts(state), k = i.body ? sleutelVan(i.body) : '', h = '';
     var eigenApi = apiAdres() !== STANDAARD_API ? ' <span class="r-klein">(via ' + esc(apiAdres()) + ')</span>' : '';
     if (t) {
@@ -9268,6 +9269,7 @@ CS.tenderDocumenten = {
       if (t.uitkomst.mock) h += '<div class="ts-balk"><p>Testdata (mock): geen echte uitvoer van een taalmodel.</p></div>';
     }
     if (k && bezig[k]) h += '<p class="ts-bezig">Tenderspecifieke eisen worden opgesteld&hellip; <span class="r-klein">dit duurt meestal 30 tot 90 seconden; u kunt gewoon verder.</span>' + eigenApi + '</p>';
+    else if (k && fouten[k] && kort) h += '<p class="ts-foutkort">Tenderspecifieke eisen: ophalen mislukt. ' + knop('ts-naar', 'Bekijk de melding', '', 'link') + '</p>';
     else if (k && fouten[k]) {
       var o = opnameVan(state);
       h += '<div class="ts-fout" role="alert"><p>' + esc(fouten[k]) + eigenApi + '</p><p>' + knop('ts-opnieuw', 'Opnieuw proberen') +
@@ -9280,8 +9282,8 @@ CS.tenderDocumenten = {
     return h;
   }
   function statusHtml(state) {
-    var h = meldingen(state), t = ts(state);
-    if (t) {
+    var kort = state.stap === 'resultaat', h = meldingen(state, kort), t = ts(state);
+    if (t && h.indexOf('ts-foutkort') < 0) {
       var n = openAantal(state);
       h += '<p class="r-klein">' + t.uitkomst.eisen.length + ' voorstellen voor tenderspecifieke eisen' + (n ? ', ' + n + ' nog te beoordelen' : ', alle beoordeeld') + '.' +
         (state.stap === 'resultaat' ? ' ' + knop('ts-naar', 'Bekijk de voorstellen', '', 'link') : ' U vindt ze bij het resultaat.') + '</p>';
@@ -9563,6 +9565,7 @@ CS.tenderDocumenten = {
     r = Object.assign({}, r, { afvallers: lijst(r.afvallers).map(function (a) { return verrijkAfvaller(a, eisen, t, ef.niveau); }) });
     // Aangenomen tenderspecifieke eisen komen na de vaste eisen: in rapport, Word, CSV, JSON en bij het aftekenen.
     var extra = !(opties && opties.zonderTs) && CS.tenderspecifiek ? CS.tenderspecifiek.aangenomen(state) : [];
+    if (opties && opties.afgetekendeTs) extra = extra.filter(function (e) { return !!CS.aftekenen && CS.aftekenen.status(state, e).ok; });
     if (extra.length) {
       eisen = eisen.concat(extra);
       r = Object.assign({}, r, { gekozen: lijst(r.gekozen).concat(extra.map(CS.tenderspecifiek.gekozenRij)) });
@@ -10084,7 +10087,7 @@ CS.tenderDocumenten = {
   }
   function html(state, metTekst, opties) {
     var knoppen = !!(opties && opties.knoppen) && !metTekst;
-    var s = selectie(state);
+    var s = selectie(state, opties);
     if (!s) return '';
     var v = s.niveau, hs = huisstijl(state);
     var vast = s.eisen.filter(function (e) { return !e.ts; }), nTs = s.eisen.length - vast.length;
@@ -10355,10 +10358,12 @@ CS.tenderDocumenten = {
         hoofdstukken(s.eisen).map(function (g) {
           var bij = g.naam === 'Bijlage';
           return '<h3>' + esc(bij ? 'Bijlagen bij het contract' : g.naam) + '</h3><ul class="r-kortlijst">' + g.eisen.map(function (e) {
-            return '<li>' + (bij ? '' : 'Artikel ' + (++nr) + ': ') + esc(e.titel) + (e.wettelijk ? ' <em>(wettelijk)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') + (e.aangepast ? ' <em>(aangepast)</em>' : '') + '</li>';
+            return '<li>' + (bij ? '' : 'Artikel ' + (++nr) + ': ') + esc(e.titel) + (e.wettelijk ? ' <em>(wettelijk)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') + (e.aangepast ? ' <em>(aangepast)</em>' : '') +
+              (e.ts ? ' <em>(voorstel van een taalmodel, aangenomen' + (e.ts.herkomst ? '; ' + esc(e.ts.herkomst) : '') + ')</em>' : '') + '</li>';
           }).join('') + '</ul>';
         }).join('');
-      if (CS.openPlekken) lijstHtml += CS.openPlekken.bijlageHtml(state, s.eisen);
+      if (CS.openPlekken) lijstHtml += CS.openPlekken.bijlageHtml(state, s.eisen.filter(function (x) { return !x.ts; }));
+      if (CS.tenderspecifiek) lijstHtml += CS.tenderspecifiek.openRegel(state);
       var weg = s.alleAfvallers.length ? '<p class="r-klein">' + s.alleAfvallers.length + ' eisen uit de database vallen af, elk met een reden en bron. Die staan in het volledige rapport.</p>' : '';
       var rest = h.slice(b < 0 ? h.length : b);
       rest = rest.replace(/<details class="r-sectie" id="r-niet-gekozen">[\s\S]*?<\/div><\/details>/, '');
@@ -10518,6 +10523,14 @@ CS.tenderDocumenten = {
       }
     });
   }
+  // Keuze: printen (knop "Print dit overzicht" of Ctrl+P) blijft altijd mogelijk, maar een tenderspecifieke eis komt pas op
+  // papier na aftekening door de jurist. Geeft '' als er niets weg te laten is (dan volstaat het rapport van het scherm).
+  function printHtml(state) {
+    if (!CS.tenderspecifiek) return '';
+    var n = CS.tenderspecifiek.aangenomen(state).filter(function (e) { return !CS.aftekenen || !CS.aftekenen.status(state, e).ok; }).length;
+    if (!n) return '';
+    return html(state, false, { afgetekendeTs: true }).replace(/<\/article>$/, '<p class="r-klein">Niet in deze afdruk: ' + n + (n === 1 ? ' tenderspecifieke eis' : ' tenderspecifieke eisen') + ' zonder aftekening door een jurist.</p></article>');
+  }
   // Printen (knop of Ctrl+P) op een scherm met het rapport: alleen het rapport, zonder websitekop en knoppen.
   function voorPrint() {
     if (typeof document === 'undefined') return;
@@ -10525,7 +10538,8 @@ CS.tenderDocumenten = {
     if (!r) return;
     var vak = document.getElementById('print-vak');
     if (!vak) { vak = document.createElement('div'); vak.id = 'print-vak'; document.body.appendChild(vak); }
-    vak.innerHTML = r.outerHTML;
+    var st = CS.app && CS.app.state;
+    vak.innerHTML = (st && r.closest('.er-rapportvak') && printHtml(st)) || r.outerHTML;
     Array.prototype.forEach.call(vak.querySelectorAll('details.r-sectie, details.r-reden-uitklap'), function (d) { d.open = true; });
     document.body.classList.add('print-rapport');
   }
@@ -10540,7 +10554,7 @@ CS.tenderDocumenten = {
     if (root.matchMedia) { try { root.matchMedia('print').addListener(function (m) { if (m.matches) voorPrint(); else naPrint(); }); } catch (x) { /* oud */ } }
   }
 
-  CS.eisenRapport = { vulIn: vulIn, downloads: downloads, rapportHtml: rapportHtml, kortRapportHtml: kortRapportHtml, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
+  CS.eisenRapport = { vulIn: vulIn, downloads: downloads, rapportHtml: rapportHtml, kortRapportHtml: kortRapportHtml, printHtml: printHtml, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
     apBewaar: apBewaar, apLog: apLog, weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.eisenRapport;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -24970,6 +24984,8 @@ CS.tenderDocumenten = {
         '<p>De SVB-bibliotheek is een concept. Deze maatregelen zijn niet opgenomen. Bij elke maatregel staat waarom.</p>' +
         redenLijst(sv.nietOpgenomen.map(function (x) { return { titel: x.id + ' ' + x.titel, reden: x.reden }; })) + '</details>';
     }
+    // De sjablonen per perceel bevatten de tenderspecifieke eisen niet: die gaan alleen (na aftekening) in het hoofdcontract.
+    if (CS.tenderspecifiek) { h += '<p class="downloads__doel print-verberg">Tenderspecifieke eisen staan in het hoofdcontract.</p>'; }
     h += '<ul class="downloads print-verberg">' +
       downloadRij('pve', id, 'Download Programma van Eisen', 'De eisenlijst om in uw bestek te zetten.') +
       downloadRij('motivering', id, 'Download motivering', 'Bij elke eis de bron en de reden. Ook de weggevallen eisen en uw onderbouwingen.') +

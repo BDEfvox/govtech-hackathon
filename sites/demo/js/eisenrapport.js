@@ -128,6 +128,7 @@
     r = Object.assign({}, r, { afvallers: lijst(r.afvallers).map(function (a) { return verrijkAfvaller(a, eisen, t, ef.niveau); }) });
     // Aangenomen tenderspecifieke eisen komen na de vaste eisen: in rapport, Word, CSV, JSON en bij het aftekenen.
     var extra = !(opties && opties.zonderTs) && CS.tenderspecifiek ? CS.tenderspecifiek.aangenomen(state) : [];
+    if (opties && opties.afgetekendeTs) extra = extra.filter(function (e) { return !!CS.aftekenen && CS.aftekenen.status(state, e).ok; });
     if (extra.length) {
       eisen = eisen.concat(extra);
       r = Object.assign({}, r, { gekozen: lijst(r.gekozen).concat(extra.map(CS.tenderspecifiek.gekozenRij)) });
@@ -649,7 +650,7 @@
   }
   function html(state, metTekst, opties) {
     var knoppen = !!(opties && opties.knoppen) && !metTekst;
-    var s = selectie(state);
+    var s = selectie(state, opties);
     if (!s) return '';
     var v = s.niveau, hs = huisstijl(state);
     var vast = s.eisen.filter(function (e) { return !e.ts; }), nTs = s.eisen.length - vast.length;
@@ -920,10 +921,12 @@
         hoofdstukken(s.eisen).map(function (g) {
           var bij = g.naam === 'Bijlage';
           return '<h3>' + esc(bij ? 'Bijlagen bij het contract' : g.naam) + '</h3><ul class="r-kortlijst">' + g.eisen.map(function (e) {
-            return '<li>' + (bij ? '' : 'Artikel ' + (++nr) + ': ') + esc(e.titel) + (e.wettelijk ? ' <em>(wettelijk)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') + (e.aangepast ? ' <em>(aangepast)</em>' : '') + '</li>';
+            return '<li>' + (bij ? '' : 'Artikel ' + (++nr) + ': ') + esc(e.titel) + (e.wettelijk ? ' <em>(wettelijk)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') + (e.aangepast ? ' <em>(aangepast)</em>' : '') +
+              (e.ts ? ' <em>(voorstel van een taalmodel, aangenomen' + (e.ts.herkomst ? '; ' + esc(e.ts.herkomst) : '') + ')</em>' : '') + '</li>';
           }).join('') + '</ul>';
         }).join('');
-      if (CS.openPlekken) lijstHtml += CS.openPlekken.bijlageHtml(state, s.eisen);
+      if (CS.openPlekken) lijstHtml += CS.openPlekken.bijlageHtml(state, s.eisen.filter(function (x) { return !x.ts; }));
+      if (CS.tenderspecifiek) lijstHtml += CS.tenderspecifiek.openRegel(state);
       var weg = s.alleAfvallers.length ? '<p class="r-klein">' + s.alleAfvallers.length + ' eisen uit de database vallen af, elk met een reden en bron. Die staan in het volledige rapport.</p>' : '';
       var rest = h.slice(b < 0 ? h.length : b);
       rest = rest.replace(/<details class="r-sectie" id="r-niet-gekozen">[\s\S]*?<\/div><\/details>/, '');
@@ -1083,6 +1086,14 @@
       }
     });
   }
+  // Keuze: printen (knop "Print dit overzicht" of Ctrl+P) blijft altijd mogelijk, maar een tenderspecifieke eis komt pas op
+  // papier na aftekening door de jurist. Geeft '' als er niets weg te laten is (dan volstaat het rapport van het scherm).
+  function printHtml(state) {
+    if (!CS.tenderspecifiek) return '';
+    var n = CS.tenderspecifiek.aangenomen(state).filter(function (e) { return !CS.aftekenen || !CS.aftekenen.status(state, e).ok; }).length;
+    if (!n) return '';
+    return html(state, false, { afgetekendeTs: true }).replace(/<\/article>$/, '<p class="r-klein">Niet in deze afdruk: ' + n + (n === 1 ? ' tenderspecifieke eis' : ' tenderspecifieke eisen') + ' zonder aftekening door een jurist.</p></article>');
+  }
   // Printen (knop of Ctrl+P) op een scherm met het rapport: alleen het rapport, zonder websitekop en knoppen.
   function voorPrint() {
     if (typeof document === 'undefined') return;
@@ -1090,7 +1101,8 @@
     if (!r) return;
     var vak = document.getElementById('print-vak');
     if (!vak) { vak = document.createElement('div'); vak.id = 'print-vak'; document.body.appendChild(vak); }
-    vak.innerHTML = r.outerHTML;
+    var st = CS.app && CS.app.state;
+    vak.innerHTML = (st && r.closest('.er-rapportvak') && printHtml(st)) || r.outerHTML;
     Array.prototype.forEach.call(vak.querySelectorAll('details.r-sectie, details.r-reden-uitklap'), function (d) { d.open = true; });
     document.body.classList.add('print-rapport');
   }
@@ -1105,7 +1117,7 @@
     if (root.matchMedia) { try { root.matchMedia('print').addListener(function (m) { if (m.matches) voorPrint(); else naPrint(); }); } catch (x) { /* oud */ } }
   }
 
-  CS.eisenRapport = { vulIn: vulIn, downloads: downloads, rapportHtml: rapportHtml, kortRapportHtml: kortRapportHtml, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
+  CS.eisenRapport = { vulIn: vulIn, downloads: downloads, rapportHtml: rapportHtml, kortRapportHtml: kortRapportHtml, printHtml: printHtml, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
     apBewaar: apBewaar, apLog: apLog, weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.eisenRapport;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

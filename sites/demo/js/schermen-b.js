@@ -666,6 +666,8 @@
         '<p>De SVB-bibliotheek is een concept. Deze maatregelen zijn niet opgenomen. Bij elke maatregel staat waarom.</p>' +
         redenLijst(sv.nietOpgenomen.map(function (x) { return { titel: x.id + ' ' + x.titel, reden: x.reden }; })) + '</details>';
     }
+    // De sjablonen per perceel bevatten de tenderspecifieke eisen niet: die gaan alleen (na aftekening) in het hoofdcontract.
+    if (CS.tenderspecifiek) { h += '<p class="downloads__doel print-verberg">Tenderspecifieke eisen staan in het hoofdcontract.</p>'; }
     h += '<ul class="downloads print-verberg">' +
       downloadRij('pve', id, 'Download Programma van Eisen', 'De eisenlijst om in uw bestek te zetten.') +
       downloadRij('motivering', id, 'Download motivering', 'Bij elke eis de bron en de reden. Ook de weggevallen eisen en uw onderbouwingen.') +

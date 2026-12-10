@@ -240,7 +240,8 @@
     return '<button type="button" class="knop knop--' + (soort || 'secundair') + ' knop--klein" data-actie="' + actie + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + '>' + esc(tekst) + '</button>';
   }
   // Wat er nu speelt: bezig, fout, verouderd, opname, testdata. Op Niveau en op het resultaatscherm.
-  function meldingen(state) {
+  // kort: op het resultaatscherm bovenaan. De foutmelding zelf staat daar alleen bij het kopje; bovenaan één regel met een link.
+  function meldingen(state, kort) {
     var i = invoer(state), t = ts(state), k = i.body ? sleutelVan(i.body) : '', h = '';
     var eigenApi = apiAdres() !== STANDAARD_API ? ' <span class="r-klein">(via ' + esc(apiAdres()) + ')</span>' : '';
     if (t) {
@@ -248,6 +249,7 @@
       if (t.uitkomst.mock) h += '<div class="ts-balk"><p>Testdata (mock): geen echte uitvoer van een taalmodel.</p></div>';
     }
     if (k && bezig[k]) h += '<p class="ts-bezig">Tenderspecifieke eisen worden opgesteld&hellip; <span class="r-klein">dit duurt meestal 30 tot 90 seconden; u kunt gewoon verder.</span>' + eigenApi + '</p>';
+    else if (k && fouten[k] && kort) h += '<p class="ts-foutkort">Tenderspecifieke eisen: ophalen mislukt. ' + knop('ts-naar', 'Bekijk de melding', '', 'link') + '</p>';
     else if (k && fouten[k]) {
       var o = opnameVan(state);
       h += '<div class="ts-fout" role="alert"><p>' + esc(fouten[k]) + eigenApi + '</p><p>' + knop('ts-opnieuw', 'Opnieuw proberen') +
@@ -260,8 +262,8 @@
     return h;
   }
   function statusHtml(state) {
-    var h = meldingen(state), t = ts(state);
-    if (t) {
+    var kort = state.stap === 'resultaat', h = meldingen(state, kort), t = ts(state);
+    if (t && h.indexOf('ts-foutkort') < 0) {
       var n = openAantal(state);
       h += '<p class="r-klein">' + t.uitkomst.eisen.length + ' voorstellen voor tenderspecifieke eisen' + (n ? ', ' + n + ' nog te beoordelen' : ', alle beoordeeld') + '.' +
         (state.stap === 'resultaat' ? ' ' + knop('ts-naar', 'Bekijk de voorstellen', '', 'link') : ' U vindt ze bij het resultaat.') + '</p>';

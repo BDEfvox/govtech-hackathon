@@ -2,7 +2,7 @@
 // De fixture is testdata (mock: true), geen uitvoer van een taalmodel.
 global.CS = {}; global.window = global;
 ['regels', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'tendersoorten', 'organisaties', 'casussen', 'matrix-regels', 'matrix', 'tenderniveau',
-  'selectieregels', 'selectie', 'register', 'bijlagen-data', 'eisendatabase', 'docx', 'contractopmaak', 'indeling', 'tenderspecifiek-opnames', 'tenderspecifiek', 'eisenrapport', 'aftekenen', 'app', 'schermen-a']
+  'selectieregels', 'selectie', 'register', 'bijlagen-data', 'eisendatabase', 'docx', 'contractopmaak', 'indeling', 'tenderspecifiek-opnames', 'tenderspecifiek', 'eisenrapport', 'aftekenen', 'app', 'schermen-a', 'sjabloon-teksten', 'sjabloon', 'schermen-b']
   .forEach(function (f) { require('../js/' + f + '.js'); });
 var fixture = require('./fixtures/tenderspecifiek.json');
 var TS = CS.tenderspecifiek, ER = CS.eisenRapport, AF = CS.aftekenen;
@@ -107,12 +107,20 @@ function gedownload(st) {
   is('vaste invoer verandert niet door aannemen', !TS.verouderd(st) && TS.invoer(st).body.gekozen.every(function (id) { return !/^ts-/.test(id); }));
   is('aangenomen artikel heeft geen knoppen Wijzig of Verwijder van de vaste eisen', ER.html(st, false, { knoppen: true }).indexOf('id="er-r-' + docId) < 0);
 
+  var kort1 = ER.kortRapportHtml(st);
+  is('kort rapport: aangenomen eis met herkomst, niet de open of verwijderde, met regel over open voorstellen', kort1.indexOf('TESTDATA koppeling') > 0 &&
+    /voorstel van een taalmodel, aangenomen; testdata \(mock\)/.test(kort1) && kort1.indexOf('TESTDATA melden') < 0 && kort1.indexOf('TESTDATA archivering') < 0 && /2 voorstellen niet beoordeeld/.test(kort1));
+  var pr = ER.printHtml(st);
+  is('printen zonder aftekening laat de tenderspecifieke eis weg en zegt dat', pr.indexOf('<article') === 0 && pr.indexOf('TESTDATA koppeling') < 0 && pr.indexOf('id="r-art-' + docId) < 0 &&
+    /Niet in deze afdruk: 1 tenderspecifieke eis zonder aftekening/.test(pr));
+
   AF.inloggen(st, 'Mr. J. de Vries');
   var o1 = AF.overzicht(st);
   is('aangenomen eis moet apart afgetekend worden', o1.totaal === nVast + 1 && o1.open.some(function (e) { return e.id === docId; }));
   ER.selectie(st).eisen.forEach(function (e) { if (e.id !== docId) AF.aftekenen(st, e.id); });
   is('zonder die aftekening niet klaar voor download', !AF.klaar(st));
   is('met aftekening klaar', AF.aftekenen(st, docId).ok && AF.klaar(st));
+  is('na aftekening print het gewone rapport, met de eis', ER.printHtml(st) === '' && ER.html(st, false).indexOf('TESTDATA koppeling') > 0);
   is('wijzigen laat de aftekening vervallen', TS.wijzigen(st, 'ts-1', 'De leverancier koppelt met BRP en Suwinet.').ok && !AF.klaar(st));
   var vak2 = TS.vakHtml(st);
   is('label "gewijzigd door u" met uitleg over de Metis-kans', /gewijzigd door u/.test(vak2) && /de Metis-kans gold voor de oorspronkelijke tekst/.test(vak2));
@@ -130,6 +138,12 @@ function gedownload(st) {
   stub(503, { fout: 'GreenPT is niet ingesteld', code: 'geen-sleutel' });
   var f = voorbeeld(); await TS.start(f);
   is('503: eerlijke melding met knop, geen uitkomst', /Live AI niet bereikbaar: GreenPT is niet ingesteld/.test(TS.vakHtml(f)) && /Opnieuw proberen/.test(TS.statusHtml(f)) && !f.tenderspecifiek);
+  f.stap = 'resultaat';
+  var boven = TS.statusHtml(f), bijKopje = TS.vakHtml(f);
+  is('resultaat: foutmelding één keer, bij het kopje; bovenaan één regel met link', !/Live AI niet bereikbaar/.test(boven) && !/ts-opnieuw/.test(boven) && /data-actie="ts-naar"/.test(boven) &&
+    (boven.match(/<p/g) || []).length === 1 && bijKopje.split('Live AI niet bereikbaar').length === 2);
+  f.stap = 'indeling';
+  is('op Niveau (zonder kopje) staat de hele melding bovenaan', /Live AI niet bereikbaar/.test(TS.statusHtml(f)));
   is('zonder opname geen opnameknop', !/Toon opname/.test(TS.vakHtml(f)));
   var n1 = verzoeken.length; TS.naScherm('indeling', 'resultaat', f);
   is('na een fout niet vanzelf opnieuw', verzoeken.length === n1);
@@ -157,6 +171,11 @@ function gedownload(st) {
   global.location = { search: '?api=javascript:alert(1)' };
   is('alleen http(s) als adres', TS.apiAdres() === 'https://ons-systeem.goals-app.workers.dev');
   delete global.location;
+
+  var r = voorbeeld(); r.stap = 'resultaat';
+  var scherm = CS.schermen.filter(function (x) { return x.id === 'resultaat'; })[0].render(r);
+  var nKnop = (scherm.match(/data-actie="download" data-niveau=/g) || []).length;
+  is('bij de sjablonen per perceel staat dat tenderspecifieke eisen in het hoofdcontract staan', nKnop > 0 && scherm.split('Tenderspecifieke eisen staan in het hoofdcontract.').length - 1 === nKnop);
 
   console.log(fout ? fout + ' MISLUKT' : 'alle tests geslaagd');
   process.exit(fout ? 1 : 0);
