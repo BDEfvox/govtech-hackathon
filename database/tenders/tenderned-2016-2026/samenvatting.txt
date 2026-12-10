@@ -1,0 +1,188 @@
+Samenvatting indeling (raw.json.gz)
+============================================================
+Totaal tenders: 75758
+Ingedeeld: 50774 (67.0%)  hoog 15914 (21.0%), middel 33068 (43.6%), laag 1792 (2.4%)
+Buiten de 107 soorten: 12278 (16.2%)
+Niet ingedeeld: 12706 (16.8%)
+
+Per groep
+------------------------------------------------------------
+ 22742   30.0%  Fysiek domein en bouw
+ 10648   14.1%  Facilitair
+  6838    9.0%  Inhuur en advies
+  6293    8.3%  ICT
+  2707    3.6%  Sociaal domein en zorg
+   775    1.0%  Provincie en waterschap
+   696    0.9%  Veiligheid en handhaving
+    75    0.1%  Rijk-specifiek
+
+Per tendersoort (aantal | hoog/middel/laag)
+------------------------------------------------------------
+  3512  fys-gww                        Grond-, weg- en waterbouw (UAV-GC) | 1615/1897/0
+  3497  fys-groen                      Groenbeheer en bomen | 1326/1887/284
+  3402  fys-bouw                       Utiliteitsbouw en renovatie (UAV 2012) | 1040/2362/0
+  3291  fys-ontwerp                    Architect, ontwerp en ingenieursdiensten | 288/1981/1022
+  2347  ict-werkplek                   Werkplekken en eindgebruikersapparatuur (inclusief beheer) | 83/2264/0
+  2160  inh-detachering                Detachering en uitzendkrachten | 1062/1090/8
+  2129  fac-inrichting                 Kantoormeubilair en inrichting | 813/1316/0
+  2083  fac-schoonmaak                 Schoonmaak | 995/1088/0
+  1893  fys-afval                      Afvalinzameling en -verwerking | 934/959/0
+  1618  fac-drukwerk                   Communicatie, drukwerk en campagnes | 552/947/119
+  1505  fac-wagenpark                  Wagenpark en mobiliteit | 604/901/0
+  1394  fys-riolering                  Riolering en watersystemen | 607/787/0
+  1260  inh-accountant                 Accountantscontrole en financiele audit | 370/890/0
+  1238  fys-vastgoed                   Vastgoedonderhoud en facility services gebouwen | 328/910/0
+  1149  fys-energie                    Energietransitie en warmtenetten | 311/838/0
+  1120  fys-onderhoud-openbare-ruimte  Beheer en onderhoud openbare ruimte | 233/887/0
+   922  inh-onderzoek                  Onderzoek, evaluatie en beleidsadvies | 88/477/357
+   909  fac-print                      Printen, scannen en postverwerking | 526/383/0
+   845  fac-catering                   Catering en bedrijfsrestaurant | 361/482/2
+   742  fac-beveiliging                Bewaking, receptie en toegangscontrole gebouwen | 489/253/0
+   728  fys-verlichting                Openbare verlichting | 434/294/0
+   672  inh-salaris                    Salaris- en personeelsadministratie | 10/662/0
+   590  ict-saas                       Software als dienst (SaaS) | 85/505/0
+   535  ict-netwerk                    Netwerk, WAN en connectiviteit | 15/520/0
+   527  fys-verkeer                    Verkeersmanagement en verkeersregelinstallaties | 247/280/0
+   506  ict-beheer                     Applicatiebeheer en onderhoud | 107/399/0
+   499  ict-contact                    Telefonie en contactcentrumplatform | 114/385/0
+   479  soc-wmo                        Maatwerkvoorzieningen Wmo (huishoudelijke hulp, begeleiding) | 9/470/0
+   477  vei-brandweer                  Brandweermaterieel en -systemen | 212/265/0
+   471  fac-opleiding                  Opleidingen en trainingen | 141/330/0
+   469  fys-bodemsanering              Bodemonderzoek en -sanering | 138/331/0
+   455  soc-hulpmiddelen               Hulpmiddelen en woningaanpassingen | 208/247/0
+   448  soc-jeugd                      Jeugdhulp (ambulant, pleegzorg, residentieel) | 16/432/0
+   418  inh-advies                     Organisatie- en managementadvies | 33/385/0
+   384  inh-ict                        ICT-inhuur (programmeurs, architecten, testers) | 4/380/0
+   378  inh-projectbureau              Projectbureau en programmamanagement | 40/338/0
+   376  inh-interim                    Interim-professionals en zzp (raamovereenkomst) | 276/100/0
+   346  fac-reizen                     Dienstreizen en evenementen | 128/218/0
+   315  soc-leerlingenvervoer          Leerlingenvervoer | 146/169/0
+   307  soc-wmo-vervoer                Collectief vraagafhankelijk vervoer (Wmo-vervoer) | 111/196/0
+   268  fys-parkeren                   Parkeerbeheer en parkeerhandhaving | 102/166/0
+   268  inh-juridisch                  Juridisch advies en procesvertegenwoordiging | 25/243/0
+   240  prov-wegen                     Provinciale wegen en kunstwerken | 186/54/0
+   238  ict-web                        Website, intranet en contentbeheer | 93/145/0
+   235  fys-vergunningen               Uitbesteding vergunningverlening en toezicht (omgevingsdienst) | 0/235/0
+   227  soc-inburgering                Inburgeringsonderwijs en maatschappelijke begeleiding | 38/189/0
+   222  ict-gis                        Geo-informatiesysteem en kaartviewers | 76/146/0
+   211  ict-m365                       Kantoorautomatisering en samenwerking (Microsoft 365 of gelijkwaardig) | 3/208/0
+   211  ws-keringen                    Waterkeringen en dijkversterking | 90/121/0
+   210  ws-zuivering                   Afvalwaterzuivering (RWZI) en procesautomatisering | 46/164/0
+   164  ict-maatwerk                   Softwareontwikkeling op maat | 2/162/0
+   156  ict-zaak                       Zaaksysteem en workflow | 0/156/0
+   152  soc-beschermd                  Beschermd wonen en maatschappelijke opvang | 24/128/0
+   149  soc-reintegratie               Re-integratie en arbeidsparticipatie (Participatiewet) | 2/147/0
+   140  ict-iaas                       Cloudhosting (IaaS en PaaS) | 2/138/0
+   124  ict-bi                         Data-, analyse- en BI-platform | 5/119/0
+   116  ict-dms                        Documentbeheer en e-depot | 16/100/0
+   105  ict-soc                        Security Operations Center en logmonitoring | 16/89/0
+    80  ict-burgerzaken                Applicatie burgerzaken (BRP, reisdocumenten, burgerlijke stand) | 0/80/0
+    72  vei-camera                     Cameratoezicht openbare ruimte | 43/29/0
+    68  ict-tenderplatform             Aanbestedingsplatform en contractmanagement | 0/68/0
+    61  soc-schuld                     Schuldhulpverlening | 0/61/0
+    56  vei-crisis                     Crisisbeheersing en meldkamersystemen | 0/56/0
+    51  vei-boa                        Handhavingssysteem en BOA-uitrusting (bodycams, bonnen) | 0/51/0
+    47  ict-datacenter                 Datacenter en colocatie | 0/47/0
+    43  ict-integratie                 Integratieplatform en koppelingen (ESB, API-gateway) | 0/43/0
+    34  ict-pentest                    Penetratietests en beveiligingsaudits | 0/34/0
+    33  prov-ov                        Concessie openbaar vervoer | 23/10/0
+    33  soc-ggd                        GGD-taken en infectieziektebestrijding | 0/33/0
+    31  prov-natuur                    Natuurbeheer en stikstofmaatregelen | 5/26/0
+    30  ict-iot                        Sensornetwerken en smart city (IoT) | 1/29/0
+    29  ict-iam                        Identiteits- en toegangsbeheer | 0/29/0
+    25  soc-clientondersteuning        Onafhankelijke cliëntondersteuning | 0/25/0
+    23  soc-kinderopvang               Toezicht en registratie kinderopvang | 10/13/0
+    19  fys-woz                        Taxatie WOZ en gemeentelijke belastingen | 0/19/0
+    18  vei-anpr                       Kentekenherkenning (ANPR) | 0/18/0
+    17  rijk-rws-ot                    Operationele technologie waterstaat (sluizen, kunstwerken) | 0/17/0
+    16  ws-peilbeheer                  Peilbeheer en sensoren | 0/16/0
+    15  prov-omgeving                  Omgevingsdienst en vergunningverlening | 0/15/0
+    13  vei-persoonsgericht            Persoonsgerichte aanpak en zorg- en veiligheidshuis (casusregie) | 0/13/0
+    12  soc-fraude                     Handhaving en fraudeonderzoek sociaal domein (data-analyse) | 0/12/0
+    12  soc-jgz                        Jeugdgezondheidszorg | 0/12/0
+    10  rijk-belasting                 Belastingdienst, toeslagen en fraudesignalering | 0/10/0
+     9  ict-ai                         AI-toepassingen en taalmodellen | 0/9/0
+     9  soc-veilig-thuis               Advies- en meldpunt huiselijk geweld en kindermishandeling | 0/9/0
+     8  rijk-vreemdelingen             Vreemdelingen- en asielketen (IND, COA) | 0/8/0
+     6  rijk-douane                    Douane en goederenstromen | 0/6/0
+     6  ws-belasting                   Waterschapsbelastingen en heffing | 0/6/0
+     5  prov-subsidies                 Subsidieverlening en -beheer | 0/5/0
+     5  rijk-defensie                  Defensie-ICT en operationele systemen | 0/5/0
+     5  rijk-logius                    Digitale identiteit en overheidsvoorzieningen (DigiD, eHerkenning) | 0/5/0
+     5  rijk-pdirekt                   HR- en salarisdienstverlening Rijk | 0/5/0
+     5  rijk-statistiek                Statistiek en onderzoeksdata (CBS, WODC) | 3/2/0
+     5  vei-bibob                      Bibob-screening en integriteitsonderzoek | 0/5/0
+     4  prov-gis                       Geo-informatie en ruimtelijke data provincie | 4/0/0
+     4  rijk-reisdocumenten            Productie en uitgifte van reisdocumenten | 0/4/0
+     4  rijk-rijksmail                 Rijksbrede e-mail en kantoorautomatisering | 0/4/0
+     4  vei-evenementen                Evenementen- en horecavergunningen met toezicht | 0/4/0
+     4  ws-scada                       SCADA en telemetrie waterbeheer | 0/4/0
+     2  rijk-justitie                  Justitieketen-ICT (OM, DJI, reclassering) | 0/2/0
+     2  rijk-kamerstukken              Informatievoorziening Kamerstukken en Ministerraad | 0/2/0
+     1  rijk-inlichtingen              Inlichtingen- en veiligheidsdiensten | 0/1/0
+     1  rijk-subsidies                 Subsidie-uitvoering Rijk (RVO) | 0/1/0
+     0  rijk-diplomatie                Diplomatiek berichtenverkeer | 0/0/0
+     0  rijk-gerubriceerd              Gerubriceerde informatieverwerking (VIR-BI) | 0/0/0
+     0  rijk-onderwijs                 Studiefinanciering en onderwijsregistratie (DUO) | 0/0/0
+     0  rijk-uitkeringen               Uitkeringsuitvoering (UWV, SVB) | 0/0/0
+
+Niet ingedeeld: top-25 CPV-klassen (4 cijfers)
+------------------------------------------------------------
+  1538  7200
+  1377  4800
+  1269  7900
+  1092  4500
+   406  5000
+   377  8500
+   324  4520
+   284  4524
+   217  7011
+   210  9000
+   190  8530
+   174  8531
+   174  4525
+   154  8514
+   148  8000
+   141  6010
+   130  3843
+   130  6000
+   115  7513
+   110  7521
+    91  8532
+    85  3922
+    84  7500
+    82  4819
+    81  7990
+
+Buiten indeling per CPV-hoofdgroep
+------------------------------------------------------------
+  2257  66       Financiele en verzekeringsdiensten
+  1046  33       Medische apparatuur, farmaceutica
+   929  42       Industriemachines
+   896  34       Vervoermiddelen, vervoerapparatuur
+   834  44       Bouwconstructies, -materialen
+   830  18       Kleding, schoeisel, bagage
+   661  38       Laboratorium-, optische en precisieapparatuur
+   537  09       Aardolie, brandstof, elektriciteit, energie
+   514  32       Radio, tv, telecommunicatie-apparatuur
+   458  92       Recreatie, cultuur, sport
+   440  98       Overige gemeenschaps- en persoonlijke diensten
+   434  31       Elektrische machines, verlichting
+   321  37       Muziek, sport, spellen
+   266  16       Landbouwmachines
+   264  63       Ondersteunende vervoersdiensten, reisbureaus
+   223  22       Drukwerk
+   217  24       Chemische producten
+   189  15       Voedingsmiddelen, dranken
+   179  03       Landbouw, visserij, bosbouw
+   144  35       Veiligheids-, brandweer-, politie- en defensieapparatuur
+   136  30       Kantoor- en computerapparatuur
+   100  76       Diensten olie- en gaswinning
+    88  19       Leer, textiel
+    85  43       Mijnbouw- en bouwmachines
+    84  14       Mijnbouw, basismetalen
+    77  65       Nutsvoorzieningen
+    47  55       Horeca, verblijf en catering
+    22  41       Gezuiverd water
+
+Looptijd: 19.7 s
