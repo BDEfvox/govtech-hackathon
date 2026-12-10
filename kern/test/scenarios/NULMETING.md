@@ -1,11 +1,11 @@
 # Nulmeting: de scenario's tegen het oude systeem
 
 Dit bestand is gemaakt door `node kern/test/draai-scenarios.mjs --nulmeting`; wijzig het niet met de hand.
-Stand van de oude code: `a6bcff5 Eenvoudige site: knop zegt dat hij een Kantoor-aanvraag downloadt (concept)`. Gedraaid op 10 december 2026, zonder taalmodel en zonder netwerk.
+Stand van de oude code: `e70da05 Wizard: keuzelijst voor een ander niveau biedt alleen SEAL-2, 3 en 4`. Gedraaid op 10 december 2026, zonder taalmodel en zonder netwerk.
 
 ## Uitkomst per systeem
 
-- oud-site (wizard): 58 van 95 geslaagd (61%), 37 gefaald waarvan 2 "bestaat niet", 25 niet meegeteld
+- oud-site (wizard): 59 van 95 geslaagd (62%), 36 gefaald waarvan 2 "bestaat niet", 25 niet meegeteld
 - oud-site (eenvoudige site): 62 van 94 geslaagd (66%), 32 gefaald waarvan 7 "bestaat niet", 26 niet meegeteld
 - oud-systeem: 8 van 14 geslaagd (57%), 6 gefaald waarvan 2 "bestaat niet", 106 niet meegeteld
 - kern: 104 van 108 geslaagd (96%), 4 gefaald waarvan 2 "bestaat niet" en 4 met een verklaring, 12 niet meegeteld
@@ -29,7 +29,7 @@ Nieuw gehaald (geen enkel oud systeem haalde ze): 31 scenario's (N09, N10, N11, 
 
 | Systeem | Geslaagd | Telt mee |
 |---|---|---|
-| oud-site (wizard) | 58 | 95 |
+| oud-site (wizard) | 59 | 95 |
 | oud-site (eenvoudige site) | 62 | 94 |
 | oud-systeem | 8 | 14 |
 | kern | 104 | 108 |
@@ -135,7 +135,7 @@ Nieuw gehaald (geen enkel oud systeem haalde ze): 31 scenario's (N09, N10, N11, 
 | A09 | Een lager niveau kiezen zonder reden wordt geweigerd | geslaagd | geslaagd | – | geslaagd |
 | A10 | Een lager niveau kiezen met reden: de afwijking gaat naar het Kantoor en tot dan gelden de eisen van het voorstel | **gefaald** | geslaagd | – | geslaagd |
 | A11 | Onder niveau 2 kiezen kan nooit, ook niet met reden | geslaagd | geslaagd | – | geslaagd |
-| A12 | De keuzelijst voor een ander niveau biedt geen 0 of 1 aan | **gefaald** | geslaagd | – | geslaagd |
+| A12 | De keuzelijst voor een ander niveau biedt geen 0 of 1 aan | geslaagd | geslaagd | – | geslaagd |
 | A13 | Een hoger niveau kiezen geldt direct en hoeft niet langs het Kantoor | geslaagd | geslaagd | – | geslaagd |
 | A14 | Een door het Kantoor goedgekeurde nieuwe eis komt voor iedereen in de bibliotheek | **bestaat niet** | **bestaat niet** | **bestaat niet** | geslaagd |
 | A15 | Zonder echte gegevens van het Kantoor heet geen eis "bij het Kantoor" | **gefaald** | geslaagd | – | geslaagd |
@@ -334,7 +334,7 @@ Dekt: docs/workflow/README.md stap 7, 8 en 9; seal-formule/MATRIX-K-D.md hoofdst
 | A09 | Een lager niveau kiezen zonder reden wordt geweigerd | geslaagd | geslaagd | – |
 | A10 | Een lager niveau kiezen met reden: de afwijking gaat naar het Kantoor en tot dan gelden de eisen van het voorstel | **gefaald** | geslaagd | – |
 | A11 | Onder niveau 2 kiezen kan nooit, ook niet met reden | geslaagd | geslaagd | – |
-| A12 | De keuzelijst voor een ander niveau biedt geen 0 of 1 aan | **gefaald** | geslaagd | – |
+| A12 | De keuzelijst voor een ander niveau biedt geen 0 of 1 aan | geslaagd | geslaagd | – |
 | A13 | Een hoger niveau kiezen geldt direct en hoeft niet langs het Kantoor | geslaagd | geslaagd | – |
 | A14 | Een door het Kantoor goedgekeurde nieuwe eis komt voor iedereen in de bibliotheek | **bestaat niet** | **bestaat niet** | **bestaat niet** |
 | A15 | Zonder echte gegevens van het Kantoor heet geen eis "bij het Kantoor" | **gefaald** | geslaagd | – |
@@ -349,7 +349,6 @@ Gefaald:
 - **A07, wizard.** Wat er gebeurde: bestaat niet: de wizard kan geen besluit van het Kantoor ontvangen: de status komt bij het bouwen uit sites/wizard/js/kantoor-status.js, in de browser kan niemand goedkeuren (docs/controles/werking-site.md:38) | kantoor.open: verwacht 0, kreeg 1 | document.bevatToegevoegd: verwacht true, kreeg false. De documenten verwachten: Het Kantoor beoordeelt de eis; dat besluit hoort de tender te bereiken. Nu is er geen uitweg. (docs/workflow/README.md:45; docs/controles/werking-site.md:38-39); Na het besluit ligt er niets meer bij het Kantoor. (docs/workflow/README.md:45); De goedgekeurde eis staat in het sjabloon. (docs/controles/werking-site.md:40).
 - **A07, eenvoudige site.** Wat er gebeurde: bestaat niet: de eenvoudige site kan geen besluit van het Kantoor ontvangen: de knop "Aanvraag voor het Kantoor downloaden (concept)" downloadt alleen een bestand en er komt niets terug (docs/controles/werking-site.md:75-78) | document.bevatToegevoegd: verwacht true, kreeg false. De documenten verwachten: Het Kantoor beoordeelt de eis; dat besluit hoort de tender te bereiken. Nu is er geen uitweg. (docs/workflow/README.md:45; docs/controles/werking-site.md:38-39); De goedgekeurde eis staat in het sjabloon. (docs/controles/werking-site.md:40).
 - **A10, wizard.** Wat er gebeurde: handeling.1.aanvaard: verwacht true, kreeg false | kantoor.open: verwacht 1, kreeg 0. De documenten verwachten: Met een reden kan de ambtenaar afwijken; nu doet de knop niets. (seal-formule/MATRIX-K-D.md:29; docs/controles/werking-site.md:42-47); De afwijking gaat naar het Kantoor. (seal-formule/MATRIX-K-D.md:29).
-- **A12, wizard.** Wat er gebeurde: niveau.aangeboden: verwacht niets met 0 erin, kreeg [0,1,2,3,4] | niveau.aangeboden: verwacht niets met 1 erin, kreeg [0,1,2,3,4]. De documenten verwachten: SEAL 0 en 1 mogen nooit; de lijst hoort ze niet aan te bieden. (seal-formule/MATRIX-K-D.md:88; docs/controles/werking-site.md:44).
 - **A14, wizard.** Wat er gebeurde: bestaat niet: de wizard kan geen besluit van het Kantoor ontvangen: de status komt bij het bouwen uit sites/wizard/js/kantoor-status.js, in de browser kan niemand goedkeuren (docs/controles/werking-site.md:38) | bestaat niet: de wizard kan geen besluit van het Kantoor ontvangen: de status komt bij het bouwen uit sites/wizard/js/kantoor-status.js, in de browser kan niemand goedkeuren (docs/controles/werking-site.md:38). De documenten verwachten: Het Kantoor beslist of een wijziging in de database voor iedereen komt. (docs/workflow/README.md:45); De goedgekeurde eis komt in de database; nu bereikt het besluit de eisenset niet. (docs/workflow/README.md:45; docs/controles/werking-systeem.md:135-142).
 - **A14, eenvoudige site.** Wat er gebeurde: bestaat niet: de eenvoudige site kan geen besluit van het Kantoor ontvangen: de knop "Aanvraag voor het Kantoor downloaden (concept)" downloadt alleen een bestand en er komt niets terug (docs/controles/werking-site.md:75-78) | bestaat niet: de eenvoudige site kan geen besluit van het Kantoor ontvangen: de knop "Aanvraag voor het Kantoor downloaden (concept)" downloadt alleen een bestand en er komt niets terug (docs/controles/werking-site.md:75-78). De documenten verwachten: Het Kantoor beslist of een wijziging in de database voor iedereen komt. (docs/workflow/README.md:45); De goedgekeurde eis komt in de database; nu bereikt het besluit de eisenset niet. (docs/workflow/README.md:45; docs/controles/werking-systeem.md:135-142).
 - **A14, systeem.** Wat er gebeurde: bestaat niet: het systeem kent het Kantoor niet: een besluit bereikt de eisenset niet (docs/controles/werking-systeem.md:135-142) | bestaat niet: het systeem kent het Kantoor niet: een besluit bereikt de eisenset niet (docs/controles/werking-systeem.md:135-142). De documenten verwachten: Het Kantoor beslist of een wijziging in de database voor iedereen komt. (docs/workflow/README.md:45); De goedgekeurde eis komt in de database; nu bereikt het besluit de eisenset niet. (docs/workflow/README.md:45; docs/controles/werking-systeem.md:135-142).
