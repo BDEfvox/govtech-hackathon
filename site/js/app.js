@@ -111,8 +111,8 @@
       toon(gewenst >= 0 && gewenst <= verst ? lijst[gewenst].id : app.state.stap, { historie: 'vervang', focus: false });
     },
 
-    gaNaar(id, opties = {}) {
-      toon(id, { historie: opties.vanafHistorie ? 'geen' : 'duw', focus: true });
+    gaNaar(id, opties) {
+      toon(id, { historie: opties?.vanafHistorie ? 'geen' : 'duw', focus: true });
     },
 
     volgende() {
