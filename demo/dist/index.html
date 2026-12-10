@@ -8003,6 +8003,7 @@ CS.tenderDocumenten = {
       var opvolgers = eisen.filter(function (x) { return x.id !== a.id && (stam(x.id) === stam(a.id) || lijst(OPVOLGER[a.id]).indexOf(x.id) >= 0); });
       var opvolger = opvolgers[0];
       uit.vervangenDoor = opvolger ? opvolger.id : '';
+      uit.vervangenDoorAlle = opvolgers.map(function (o) { return { id: o.id, titel: o.titel }; });
       uit.reden = opvolger
         ? 'Deze lichtere variant geldt tot en met SEAL-' + hi + '. Op SEAL-' + niveau + ' staat de strengere variant in het contract: ' + opvolgers.map(function (o) { return 'artikel "' + o.titel + '"'; }).join(' en ') + '. Twee varianten van dezelfde eis naast elkaar zouden elkaar tegenspreken.'
         : 'Deze eis geldt tot en met SEAL-' + hi + '. Op SEAL-' + niveau + ' regelen strengere artikelen in het contract hetzelfde onderwerp' + (e.hoofdstuk ? ' (hoofdstuk ' + e.hoofdstuk + ')' : '') + '.';
@@ -8465,17 +8466,17 @@ CS.tenderDocumenten = {
     // Opbouw zoals een echte conceptovereenkomst op TenderNed (Den Haag e-depot 210162): doorlopend genummerde
     // artikelen, leden 3.1, 3.2, volledige tekst. De verantwoording (waarom, bron) staat er in een echte tender niet;
     // hier staat die per artikel in een apart grijs vak (wens Octavian 10 dec: het moet juist op een echte tender lijken).
-    var artNr = 0;
+    var artNr = 0, nrVan = {};
     h += '<h2>3. De eisen (' + s.eisen.length + ')</h2><p class="r-klein">Zo staan de eisen in de conceptovereenkomst. Het grijze vak onder elk artikel is de verantwoording: die staat niet in de tender zelf.</p>' + hoofdstukken(s.eisen).map(function (g) {
       var bijlage = g.naam === 'Bijlage';
       return '<h3>' + esc(bijlage ? 'Bijlagen bij het contract' : g.naam) + '</h3><div class="r-eisen r-artikelen' + (bijlage ? ' r-bijlagen' : '') + '">' + g.eisen.map(function (e) {
         var leden = lijst(e.tekst);
-        var nr = bijlage ? '' : String(++artNr);
+        var nr = bijlage ? '' : String(++artNr); if (nr) nrVan[e.id] = nr;
         var kop = bijlage ? esc(e.titel) : 'Artikel ' + nr + ': ' + esc(e.titel);
         var tekst = (leden.length ? '<table class="r-leden">' + leden.map(function (p, i) {
           return '<tr><td class="r-lidnr">' + (bijlage ? '' : (leden.length > 1 ? nr + '.' + (i + 1) : nr + '.1')) + '</td><td>' + esc(vulIn(p, state, v)) + '</td></tr>';
         }).join('') + '</table>' : '');
-        return '<div class="r-artikel"><p class="r-artkop"><strong>' + kop + '</strong>' + (e.wettelijk ? ' <em>(wettelijk verplicht)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') + (e.aangepast ? ' <em>(tekst aangepast)</em>' : '') + (e.opgenomen ? ' <em>(opgenomen uit de aanbevelingen)</em>' : '') + '</p>' + tekst +
+        return '<div class="r-artikel" id="r-art-' + esc(e.id) + '"><p class="r-artkop"><strong>' + kop + '</strong>' + (e.wettelijk ? ' <em>(wettelijk verplicht)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') + (e.aangepast ? ' <em>(tekst aangepast)</em>' : '') + (e.opgenomen ? ' <em>(opgenomen uit de aanbevelingen)</em>' : '') + '</p>' + tekst +
           (metTekst ? '' : '<div class="r-verantw"><span class="r-reden"><strong>Waarom:</strong> ' + esc(e.reden || '') + '</span>' + eisFeiten(e) +
           (e.aangepast ? '<span><strong>Aangepast:</strong> ' + esc(SOORTEN[e.aangepast.soort] || '') + '. ' + esc(e.aangepast.reden) + ' (' + esc(wieTekst(e.aangepast.door)) + ', ' + esc(e.aangepast.datum || '') + ')</span>' : '') +
           (e.opgenomen ? '<span><strong>Eerst niet gekozen:</strong> ' + esc(e.nietGekozenOmdat || '') + ' Opgenomen door ' + esc(wieTekst(e.opgenomen.door)) + '.</span>' : '') +
@@ -8504,9 +8505,12 @@ CS.tenderDocumenten = {
           return '<h3>' + esc(GROEP[g] || (g.charAt(0).toUpperCase() + g.slice(1).replace(/-/g, ' '))) + ' (' + per[g].length + ')</h3><ul class="r-afvallers">' +
             per[g].map(function (a) {
               var inhoud = '<span class="r-afv-reden"><strong>Reden:</strong> ' + esc(a.reden || '') + '</span>' +
+                (lijst(a.vervangenDoorAlle).length ? '<span class="r-afv-reden r-opvolger"><strong>Strengere variant in dit contract:</strong> ' + lijst(a.vervangenDoorAlle).map(function (o) {
+                  var t = (nrVan[o.id] ? 'Artikel ' + nrVan[o.id] + ': ' : '') + esc(o.titel);
+                  return nrVan[o.id] ? '<a href="#r-art-' + esc(o.id) + '">' + t + '</a>' : t; }).join('; ') + '</span>' : '') +
                 (a.bron ? '<span class="r-afv-reden r-bron"><strong>Bron van de eis:</strong> ' + bronHtml(a.id, a.bron) + '</span>' : '');
               // Bij de SEAL-groepen is de reden uitklapbaar (wens Octavian 10 dec 08:16); bij printen gaat hij open.
-              if (g === 'hoger-niveau' || g === 'vervangen') return '<li><details class="r-reden-uitklap"' + (knoppen ? '' : ' open') + '><summary><strong class="r-afv-titel">' + esc(a.titel) + '</strong></summary>' + inhoud + '</details></li>';
+              if (g === 'hoger-niveau' || g === 'vervangen') return '<li><details class="r-reden-uitklap"' + (knoppen ? '' : ' open') + '><summary><strong class="r-afv-titel">' + esc(a.titel) + '</strong>' + (g === 'vervangen' && lijst(a.vervangenDoorAlle).some(function (o) { return nrVan[o.id]; }) ? ' <span class="r-klein">(strengere variant: ' + lijst(a.vervangenDoorAlle).filter(function (o) { return nrVan[o.id]; }).map(function (o) { return 'Artikel ' + nrVan[o.id]; }).join(' en ') + ')</span>' : '') + '</summary>' + inhoud + '</details></li>';
               return '<li><strong class="r-afv-titel">' + esc(a.titel) + '</strong>' + inhoud + (knoppen && g === 'weggehaald' ? terugKnop(a.id) : '') + '</li>'; }).join('') + '</ul>';
         }).join('');
       h += '</div></details>';
