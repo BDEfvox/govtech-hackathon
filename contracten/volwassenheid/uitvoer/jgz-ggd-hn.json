@@ -47,8 +47,8 @@
    "rol": "onmisbaar",
    "seal": 2,
    "niveau_herkomst": "Aanname: licenties voor kantoor- en beveiligingssoftware bij een GGD (gezondheidszorg). De software draait bij de GGD zelf; welke gegevens erin komen hangt van het product af. SEAL-2 is hier gekozen als gelijk niveau aan de BAG-casus, zodat alleen de scope verschilt. De DACC-matrix kan anders uitvallen.",
-   "aantal_eisen": 21,
-   "aantal_afvallers": 98,
+   "aantal_eisen": 62,
+   "aantal_afvallers": 79,
    "aandachtspunten": [
     {
      "domein": "strategie",
@@ -56,8 +56,16 @@
      "advies": "Leg vóór gunning vast wie het exitplan bezit en oefent; plan de jaarlijkse herijking in de eigen jaarcyclus.",
      "actief_beheren": [
       {
+       "id": "exitplan-1",
+       "titel": "Exitplan"
+      },
+      {
        "id": "bijlage-f",
        "titel": "Bijlage F: Exitplan"
+      },
+      {
+       "id": "backup",
+       "titel": "Back-up en herstel"
       },
       {
        "id": "groeipad-seal",
@@ -65,18 +73,6 @@
       }
      ],
      "overweeg_met_onderbouwing": [
-      {
-       "id": "exitplan-1",
-       "titel": "Exitplan",
-       "regel": "R-SCOPE",
-       "reden": "Vervalt: de leverancier bewaart bij deze scope geen gegevens van de opdrachtgever (scope: standaardsoftware)."
-      },
-      {
-       "id": "backup",
-       "titel": "Back-up en herstel",
-       "regel": "R-SCOPE",
-       "reden": "Vervalt: de leverancier bewaart bij deze scope geen gegevens van de opdrachtgever (scope: standaardsoftware)."
-      },
       {
        "id": "beschikbaarheid",
        "titel": "Beschikbaarheid",
