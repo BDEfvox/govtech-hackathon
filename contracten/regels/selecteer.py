@@ -41,14 +41,50 @@ def laad_kantoor_eisen(pad=None):
         return [kantoor_eis(e) for e in (yaml.safe_load(f) or {}).get('eisen') or []]
 
 
-def laad():
+DB = os.path.join(HIER, '..', '..', 'database', 'eisen.sqlite')
+
+
+def _hash(pad):
+    import hashlib
+    with open(pad, 'rb') as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def laad_uit_database(pad=DB):
+    """Eisen en selectieregels uit de eisendatabase (database/eisen.sqlite). None als die ontbreekt of verouderd is."""
+    import json
+    import sqlite3
+    if not os.path.exists(pad):
+        return None
+    con = sqlite3.connect(pad)
+    try:
+        meta = dict(con.execute('SELECT sleutel, waarde FROM meta'))
+        if (meta.get('hash_eisen') != _hash(os.path.join(HIER, 'eisen.yaml'))
+                or meta.get('hash_selectie') != _hash(os.path.join(HIER, 'selectie.yaml'))):
+            return None  # database is ouder dan de yaml: draai python3 database/bouw.py
+        eisen = [json.loads(r[0]) for r in con.execute('SELECT json FROM eisen ORDER BY volgorde')]
+        regels = json.loads(con.execute('SELECT json FROM selectieregels').fetchone()[0])
+    finally:
+        con.close()
+    return eisen, regels
+
+
+def laad(bron=None):
+    """Eisen en regels. Standaard uit de eisendatabase; valt terug op eisen.yaml als de database ontbreekt of verouderd is.
+    bron='yaml' of omgevingsvariabele EISEN_BRON=yaml dwingt de yaml af."""
+    bron = bron or os.environ.get('EISEN_BRON', 'database')
     if not _cache:
-        with open(os.path.join(HIER, 'eisen.yaml'), encoding='utf-8') as f:
-            eisen = yaml.safe_load(f)['eisen']
-        eisen = eisen + laad_kantoor_eisen()   # eisen.yaml zelf blijft ongewijzigd
-        with open(os.path.join(HIER, 'selectie.yaml'), encoding='utf-8') as f:
-            regels = yaml.safe_load(f)
-        _cache['eisen'] = eisen
+        uit_db = laad_uit_database() if bron != 'yaml' else None
+        if uit_db:
+            eisen, regels = uit_db
+            _cache['bron'] = 'database'
+        else:
+            with open(os.path.join(HIER, 'eisen.yaml'), encoding='utf-8') as f:
+                eisen = yaml.safe_load(f)['eisen']
+            with open(os.path.join(HIER, 'selectie.yaml'), encoding='utf-8') as f:
+                regels = yaml.safe_load(f)
+            _cache['bron'] = 'yaml'
+        _cache['eisen'] = eisen + laad_kantoor_eisen()   # eisen.yaml en de database blijven ongewijzigd
         _cache['regels'] = regels
     return _cache['eisen'], _cache['regels']
 

@@ -1,0 +1,75 @@
+# Opmaak en voorwaardenkader per organisatie voor de contractsjablonen. Handwerk, CC BY 4.0.
+# De inhoud van de sjablonen is voor iedereen gelijk; alleen voorblad, partijomschrijving, ondertekening, kleur,
+# lettertype en voorwaardenkader verschillen (besluit Octavian 9 dec 11:32).
+# GEEN logo's en geen officiële huisstijlbestanden: elk sjabloon draagt een demo-markering.
+# status per veld: bevestigd = op een gelezen openbare pagina gezien; aanname = door het team gekozen, niet bevestigd.
+versie: 1
+peildatum: '2026-12-10'
+demo_markering: 'DEMO. Opmaak nagebouwd naar openbare stukken; geen officieel document van {naam}. Geen logo, geen huisstijlbestanden. AI-concept, niet getoetst door een jurist.'
+organisaties:
+  gemeente-den-haag:
+    naam: Gemeente Den Haag
+    soort: gemeente
+    kleur: {hex: '1D6E3A', status: aanname, toelichting: 'Groen uit het stadswapen; de gemeente publiceert de kleuren alleen als afbeelding.'}
+    lettertype: {huisstijl: Thesis, word: Arial, status: bevestigd, toelichting: 'Den Haag gebruikt zelf Arial en Georgia in Word.'}
+    partij: 'De gemeente Den Haag, zetelende te 2511 BT Den Haag aan het Spui 70, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe aangewezen door de burgemeester op grond van artikel 171 Gemeentewet en artikel 10:3 Algemene wet bestuursrecht, hierna te noemen: "Opdrachtgever";'
+    plaats: Den Haag
+    voorwaarden: {ict: 'GIBIT 2023 (voor alle ICT-opdrachten, ongeacht het bedrag)', overig: 'VNG Model Algemene Inkoopvoorwaarden 2024; boven de drempel ARIV-2026 (leveringen) en ARVODI-2025 (diensten); UAV 2012 voor werken', status: bevestigd}
+    opbouw: 'Voorblad, ONDERGETEKENDEN, OVERWEGENDE DAT, artikelen, ondertekening in tweevoud, paraafregel per pagina (Concept Overeenkomst e-depot, TenderNed 210162).'
+    paraafregel: true
+    bronnen:
+      - {label: 'Den Haag, algemene inkoopvoorwaarden', url: 'https://www.denhaag.nl/inkoopvoorwaarden', gebruikt: voorwaardenkader, gelezen: pagina gelezen}
+      - {label: 'Den Haag, de huisstijl van Den Haag', url: 'https://www.denhaag.nl/nl/gemeentelijke-organisatie/de-huisstijl-van-den-haag/', gebruikt: lettertype, gelezen: pagina gelezen}
+      - {label: 'Concept Overeenkomst e-depot Den Haag (TenderNed 210162)', url: 'https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/247525/documenten/7560759/content', gebruikt: 'voorblad, partijomschrijving, ondertekening, paraafregel', gelezen: samenvatting gelezen}
+  gemeente-amsterdam:
+    naam: Gemeente Amsterdam
+    soort: gemeente
+    kleur: {hex: 'EC0000', status: bevestigd, toelichting: 'Amsterdam Design System, token primary red.'}
+    lettertype: {huisstijl: Amsterdam Sans, word: Arial, status: aanname, toelichting: 'Huisletter niet vrij beschikbaar; Arial als vervanger.'}
+    partij: 'De gemeente Amsterdam, zetelende te 1011 PN Amsterdam aan de Amstel 1, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe gemachtigd door de burgemeester op grond van artikel 171 Gemeentewet, hierna te noemen: "Opdrachtgever";'
+    plaats: Amsterdam
+    voorwaarden: {ict: '[CONTROLEREN: ICT-voorwaarden Amsterdam; voorstel GIBIT 2025]', overig: 'Algemene Inkoopvoorwaarden Gemeente Amsterdam (leveringen en diensten)', status: 'overig bevestigd via zoekresultaat; ICT aanname'}
+    opbouw: 'Voorblad, partijen, overwegingen, artikelen, ondertekening (standaardopbouw; geen Amsterdams modelcontract gelezen).'
+    paraafregel: false
+    bronnen:
+      - {label: 'Amsterdam Design System tokens', url: 'https://www.npmjs.com/package/@amsterdam/design-system-tokens', gebruikt: kleur, gelezen: pagina gelezen}
+      - {label: 'Algemene Inkoopvoorwaarden Gemeente Amsterdam (pdf)', url: 'https://assets.amsterdam.nl/publish/pages/1061165/algemene_inkoopvoorwaarden_gemeente_amsterdam.pdf', gebruikt: voorwaardenkader, gelezen: alleen zoekresultaat}
+  gemeente-purmerend:
+    naam: Gemeente Purmerend
+    soort: gemeente
+    kleur: {hex: '2B4A6F', status: aanname, toelichting: 'Neutrale demo-kleur; geen openbare huisstijlbron gevonden.'}
+    lettertype: {huisstijl: onbekend, word: Arial, status: aanname, toelichting: ''}
+    partij: 'De gemeente Purmerend, zetelende te 1441 DM Purmerend aan de Purmersteenweg 42, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe gemachtigd door de burgemeester op grond van artikel 171 Gemeentewet, hierna te noemen: "Opdrachtgever";'
+    plaats: Purmerend
+    voorwaarden: {ict: '[CONTROLEREN: voorstel GIBIT 2025]', overig: '[CONTROLEREN: voorstel VNG Model Algemene Inkoopvoorwaarden 2024]', status: aanname}
+    opbouw: 'Voorblad, partijen, overwegingen, artikelen, ondertekening (standaardopbouw).'
+    paraafregel: false
+    bronnen:
+      - {label: 'Purmerend, zakendoen met de gemeente', url: 'https://purmerend.nl/ondernemen/zakendoen-met-de-gemeente', gebruikt: 'aanbesteden via TenderNed; noemt geen voorwaarden', gelezen: pagina gelezen}
+      - {label: 'Purmerend, contact', url: 'https://purmerend.nl/contact', gebruikt: adres, gelezen: alleen zoekresultaat}
+  gemeente-rotterdam:
+    naam: Gemeente Rotterdam
+    soort: gemeente
+    kleur: {hex: '00811F', status: aanname, toelichting: 'Groen zoals op rotterdam.nl; tokens van Rotterdam zijn niet vrij te gebruiken.'}
+    lettertype: {huisstijl: 'eigen letter (niet vrij te gebruiken)', word: Arial, status: bevestigd, toelichting: 'NL Design System Rotterdam: letter alleen voor de gemeente.'}
+    partij: 'De gemeente Rotterdam, zetelende te 3011 AD Rotterdam aan de Coolsingel 40, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe gemachtigd door de burgemeester op grond van artikel 171 Gemeentewet, hierna te noemen: "Opdrachtgever";'
+    plaats: Rotterdam
+    voorwaarden: {ict: '[CONTROLEREN: voorstel GIBIT 2025]', overig: 'Inkoop- en aanbestedingsbeleid Rotterdam; voor advies DNR 2011 met Addendum 2021', status: 'DNR bevestigd; ICT aanname'}
+    opbouw: 'Voorblad, partijen, overwegingen, artikelen, ondertekening (standaardopbouw).'
+    paraafregel: false
+    bronnen:
+      - {label: 'Rotterdam, inkoop en aanbesteding', url: 'https://www.rotterdam.nl/inkoop-en-aanbesteding', gebruikt: voorwaardenkader, gelezen: pagina gelezen}
+      - {label: 'NL Design System Rotterdam', url: 'https://github.com/nl-design-system/rotterdam', gebruikt: lettertype, gelezen: pagina gelezen}
+  rijksoverheid:
+    naam: Rijksoverheid (ministerie)
+    soort: rijk
+    kleur: {hex: '154273', status: aanname, toelichting: 'Lintblauw van de Rijkshuisstijl; niet op een gelezen pagina als hex bevestigd.'}
+    lettertype: {huisstijl: Rijksoverheid Sans, word: Verdana, status: bevestigd, toelichting: 'Rijkshuisstijl noemt Verdana of Arial als vervanger.'}
+    partij: 'De Staat der Nederlanden, waarvan de zetel is gevestigd te Den Haag, te dezen vertegenwoordigd door [INVULLEN: ministerie en functie, naam], krachtens het Mandaatbesluit van [INVULLEN: ministerie], hierna te noemen: "Opdrachtgever";'
+    plaats: Den Haag
+    voorwaarden: {ict: 'ARBIT-2022 (Algemene Rijksvoorwaarden bij IT-overeenkomsten)', overig: 'ARVODI-2025 (diensten), ARIV-2026 (leveringen), UAV 2012 (werken)', status: bevestigd}
+    opbouw: 'Voorblad, partijen, overwegingen, artikelen, ondertekening (standaardopbouw).'
+    paraafregel: false
+    bronnen:
+      - {label: 'Rijksoverheid, voorwaarden voor rijksopdrachten', url: 'https://www.rijksoverheid.nl/onderwerpen/zakendoen-met-het-rijk/voorwaarden-voor-rijksopdrachten', gebruikt: voorwaardenkader, gelezen: pagina gelezen}
+      - {label: Rijkshuisstijl, url: 'https://www.rijkshuisstijl.nl/', gebruikt: lettertype, gelezen: pagina gelezen}

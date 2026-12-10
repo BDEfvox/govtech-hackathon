@@ -1,0 +1,120 @@
+# Catalogus van openbare bronnen voor de eisendatabase. Handwerk, CC BY 4.0.
+# Per bron: id, label, soort, url en patronen (reguliere expressies) waarmee de bronvermelding in eisen.yaml
+# aan deze bron wordt gekoppeld. url_gecontroleerd zet bouw.py niet zelf; zie controleer_urls.py.
+# openbaar: false = eigen teamwerk (redteam, eigen afleiding). Zo'n bron telt niet als openbare herleiding.
+versie: 1
+bronnen:
+  # Wetten en regelgeving (Nederland)
+  - {id: aw2012, label: Aanbestedingswet 2012, soort: wet, url: 'https://wetten.overheid.nl/BWBR0032203', patronen: ['Aanbestedingswet'], url_status: bevestigd}
+  - {id: awb, label: Algemene wet bestuursrecht, soort: wet, url: 'https://wetten.overheid.nl/BWBR0005537', patronen: ['Algemene wet bestuursrecht', '\bAwb\b'], url_status: niet gecontroleerd}
+  - {id: awr, label: Algemene wet inzake rijksbelastingen, soort: wet, url: 'https://wetten.overheid.nl/BWBR0002320', patronen: ['Algemene wet inzake rijksbelastingen'], url_status: bevestigd}
+  - {id: arbowet, label: Arbeidsomstandighedenwet, soort: wet, url: 'https://wetten.overheid.nl/BWBR0010346', patronen: ['Arbeidsomstandighedenwet'], url_status: bevestigd}
+  - {id: archiefwet, label: Archiefwet 1995, soort: wet, url: 'https://wetten.overheid.nl/BWBR0007376', patronen: ['Archiefwet'], url_status: niet gecontroleerd}
+  - {id: bdto, label: Besluit digitale toegankelijkheid overheid, soort: wet, url: 'https://wetten.overheid.nl/BWBR0040936', patronen: ['Besluit digitale toegankelijkheid'], url_status: bevestigd}
+  - {id: bw6, label: Burgerlijk Wetboek Boek 6, soort: wet, url: 'https://wetten.overheid.nl/BWBR0005289', patronen: ['Burgerlijk Wetboek', '\bBW\b'], url_status: bevestigd}
+  - {id: cbw, label: Cyberbeveiligingswet, soort: wet, url: 'https://wetten.overheid.nl/BWBR0052872', patronen: ['Cyberbeveiligingswet', '\bCbw\b'], url_status: niet gecontroleerd}
+  - {id: gemeentewet, label: Gemeentewet, soort: wet, url: 'https://wetten.overheid.nl/BWBR0005416', patronen: ['Gemeentewet'], url_status: bevestigd}
+  - {id: invorderingswet, label: Invorderingswet 1990, soort: wet, url: 'https://wetten.overheid.nl/BWBR0004770', patronen: ['Invorderingswet'], url_status: niet gecontroleerd}
+  - {id: jeugdwet, label: Jeugdwet, soort: wet, url: 'https://wetten.overheid.nl/BWBR0034925', patronen: ['Jeugdwet'], url_status: niet gecontroleerd}
+  - {id: paspoortwet, label: Paspoortwet, soort: wet, url: 'https://wetten.overheid.nl/BWBR0004923', patronen: ['Paspoortwet'], url_status: niet gecontroleerd}
+  - {id: provinciewet, label: Provinciewet, soort: wet, url: 'https://wetten.overheid.nl/BWBR0005645', patronen: ['Provinciewet'], url_status: bevestigd}
+  - {id: sanctiewet, label: Sanctiewet 1977, soort: wet, url: 'https://wetten.overheid.nl/BWBR0003296', patronen: ['Sanctiewet'], url_status: niet gecontroleerd}
+  - {id: tw, label: Telecommunicatiewet, soort: wet, url: 'https://wetten.overheid.nl/BWBR0009950', patronen: ['Telecommunicatiewet'], url_status: niet gecontroleerd}
+  - {id: uavg, label: Uitvoeringswet Algemene verordening gegevensbescherming, soort: wet, url: 'https://wetten.overheid.nl/BWBR0040940', patronen: ['UAVG'], url_status: niet gecontroleerd}
+  - {id: waterschapswet, label: Waterschapswet, soort: wet, url: 'https://wetten.overheid.nl/BWBR0005108', patronen: ['Waterschapswet'], url_status: bevestigd}
+  - {id: waterwet, label: Waterwet, soort: wet, url: 'https://wetten.overheid.nl/BWBR0025458', patronen: ['Waterwet'], url_status: niet gecontroleerd}
+  - {id: bibob, label: Wet Bibob, soort: wet, url: 'https://wetten.overheid.nl/BWBR0013798', patronen: ['Bibob'], url_status: bevestigd}
+  - {id: wabb, label: Wet algemene bepalingen burgerservicenummer, soort: wet, url: 'https://wetten.overheid.nl/BWBR0022428', patronen: ['Wet algemene bepalingen burgerservicenummer'], url_status: niet gecontroleerd}
+  - {id: waadi, label: Wet allocatie arbeidskrachten door intermediairs, soort: wet, url: 'https://wetten.overheid.nl/BWBR0009652', patronen: ['Wet allocatie arbeidskrachten'], url_status: niet gecontroleerd}
+  - {id: wbrp, label: Wet basisregistratie personen, soort: wet, url: 'https://wetten.overheid.nl/BWBR0033715', patronen: ['Wet basisregistratie personen'], url_status: niet gecontroleerd}
+  - {id: wdo, label: Wet digitale overheid, soort: wet, url: 'https://wetten.overheid.nl/BWBR0048156', patronen: ['Wet digitale overheid'], url_status: niet gecontroleerd}
+  - {id: wgs, label: Wet gemeentelijke schuldhulpverlening, soort: wet, url: 'https://wetten.overheid.nl/BWBR0031964', patronen: ['schuldhulpverlening'], url_status: niet gecontroleerd}
+  - {id: who, label: Wet hergebruik van overheidsinformatie, soort: wet, url: 'https://wetten.overheid.nl/BWBR0036795', patronen: ['Wet hergebruik'], url_status: niet gecontroleerd}
+  - {id: wjsg, label: Wet justitiële en strafvorderlijke gegevens, soort: wet, url: 'https://wetten.overheid.nl/BWBR0014194', patronen: ['Wet justiti'], url_status: niet gecontroleerd}
+  - {id: wiv, label: Wet op de inlichtingen- en veiligheidsdiensten 2017, soort: wet, url: 'https://wetten.overheid.nl/BWBR0039896', patronen: ['inlichtingen- en veiligheidsdiensten'], url_status: niet gecontroleerd}
+  - {id: wcbs, label: Wet op het Centraal bureau voor de statistiek, soort: wet, url: 'https://wetten.overheid.nl/BWBR0015926', patronen: ['Centraal bureau voor de statistiek'], url_status: niet gecontroleerd}
+  - {id: woo, label: Wet open overheid, soort: wet, url: 'https://wetten.overheid.nl/BWBR0045754', patronen: ['Wet open overheid'], url_status: niet gecontroleerd}
+  - {id: wpbr, label: Wet particuliere beveiligingsorganisaties en recherchebureaus, soort: wet, url: 'https://wetten.overheid.nl/BWBR0006460', patronen: ['particuliere beveiligingsorganisaties'], url_status: niet gecontroleerd}
+  - {id: wp2000, label: Wet personenvervoer 2000, soort: wet, url: 'https://wetten.overheid.nl/BWBR0011470', patronen: ['Wet personenvervoer'], url_status: niet gecontroleerd}
+  - {id: wpg, label: Wet politiegegevens, soort: wet, url: 'https://wetten.overheid.nl/BWBR0022463', patronen: ['Wet politiegegevens'], url_status: niet gecontroleerd}
+  - {id: suwi, label: Wet structuur uitvoeringsorganisatie werk en inkomen, soort: wet, url: 'https://wetten.overheid.nl/BWBR0013060', patronen: ['Wet structuur uitvoeringsorganisatie'], url_status: bevestigd}
+  - {id: wta, label: Wet toezicht accountantsorganisaties, soort: wet, url: 'https://wetten.overheid.nl/BWBR0019428', patronen: ['Wet toezicht accountantsorganisaties'], url_status: niet gecontroleerd}
+  - {id: wvo, label: Wet veiligheidsonderzoeken, soort: wet, url: 'https://wetten.overheid.nl/BWBR0008837', patronen: ['Wet veiligheidsonderzoeken'], url_status: niet gecontroleerd}
+  - {id: wvr, label: Wet veiligheidsregio's, soort: wet, url: 'https://wetten.overheid.nl/BWBR0027466', patronen: ["Wet veiligheidsregio"], url_status: niet gecontroleerd}
+  - {id: sr, label: Wetboek van Strafrecht, soort: wet, url: 'https://wetten.overheid.nl/BWBR0001854', patronen: ['Wetboek van Strafrecht'], url_status: bevestigd}
+  - {id: sv, label: Wetboek van Strafvordering, soort: wet, url: 'https://wetten.overheid.nl/BWBR0001903', patronen: ['Wetboek van Strafvordering'], url_status: bevestigd}
+  - {id: wmo, label: Wet maatschappelijke ondersteuning 2015, soort: wet, url: 'https://wetten.overheid.nl/BWBR0035362', patronen: ['Wmo 2015'], url_status: niet gecontroleerd}
+  - {id: vir-bi, label: Voorschrift Informatiebeveiliging Rijksdienst Bijzondere Informatie 2013, soort: wet, url: 'https://wetten.overheid.nl/BWBR0033507', patronen: ['Voorschrift Informatiebeveiliging Rijksdienst'], url_status: niet gecontroleerd}
+  - {id: wavv, label: Wet op het algemeen verbindend en onverbindend verklaren van bepalingen van collectieve arbeidsovereenkomsten, soort: wet, url: 'https://wetten.overheid.nl/BWBR0002297', patronen: ['algemeen verbindend en onverbindend'], url_status: niet gecontroleerd}
+  # EU-regelgeving
+  - {id: cra, label: 'Cyberweerbaarheidsverordening (EU) 2024/2847', soort: eu, url: 'https://eur-lex.europa.eu/eli/reg/2024/2847/oj', patronen: ['2024/2847', 'Cyberweerbaarheidsverordening'], url_status: niet gecontroleerd}
+  - {id: avg, label: 'Algemene verordening gegevensbescherming (EU) 2016/679', soort: eu, url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj', patronen: ['\bAVG\b'], url_status: niet gecontroleerd}
+  - {id: dataact, label: 'Data Act, Verordening (EU) 2023/2854', soort: eu, url: 'https://eur-lex.europa.eu/eli/reg/2023/2854/oj', patronen: ['Data Act', '2023/2854'], url_status: niet gecontroleerd}
+  - {id: nis2, label: 'NIS2-richtlijn (EU) 2022/2555', soort: eu, url: 'https://eur-lex.europa.eu/eli/dir/2022/2555/oj', patronen: ['NIS2', '2022/2555'], url_status: niet gecontroleerd}
+  - {id: aiact, label: 'AI-verordening (EU) 2024/1689', soort: eu, url: 'https://eur-lex.europa.eu/eli/reg/2024/1689/oj', patronen: ['2024/1689', 'AI-verordening'], url_status: niet gecontroleerd}
+  - {id: richtlijn2014-24, label: 'Aanbestedingsrichtlijn 2014/24/EU', soort: eu, url: 'https://eur-lex.europa.eu/eli/dir/2014/24/oj', patronen: ['2014/24'], url_status: niet gecontroleerd}
+  - {id: richtlijn2016-2102, label: 'Richtlijn (EU) 2016/2102 toegankelijkheid websites', soort: eu, url: 'https://eur-lex.europa.eu/eli/dir/2016/2102/oj', patronen: ['2016/2102'], url_status: niet gecontroleerd}
+  - {id: richtlijn2019-1024, label: 'Richtlijn (EU) 2019/1024 open data', soort: eu, url: 'https://eur-lex.europa.eu/eli/dir/2019/1024/oj', patronen: ['2019/1024'], url_status: niet gecontroleerd}
+  - {id: richtlijn2019-1161, label: 'Richtlijn (EU) 2019/1161 schone voertuigen', soort: eu, url: 'https://eur-lex.europa.eu/eli/dir/2019/1161/oj', patronen: ['2019/1161'], url_status: niet gecontroleerd}
+  - {id: vo1370, label: 'Verordening (EG) 1370/2007 openbaar personenvervoer', soort: eu, url: 'https://eur-lex.europa.eu/eli/reg/2007/1370/oj', patronen: ['1370/2007'], url_status: niet gecontroleerd}
+  - {id: vo2021-821, label: 'Verordening (EU) 2021/821 producten voor tweeërlei gebruik', soort: eu, url: 'https://eur-lex.europa.eu/eli/reg/2021/821/oj', patronen: ['2021/821'], url_status: niet gecontroleerd}
+  - {id: vo537, label: 'Verordening (EU) 537/2014 wettelijke controles', soort: eu, url: 'https://eur-lex.europa.eu/eli/reg/2014/537/oj', patronen: ['537/2014'], url_status: niet gecontroleerd}
+  - {id: eidas, label: 'eIDAS, Verordening (EU) 910/2014', soort: eu, url: 'https://eur-lex.europa.eu/eli/reg/2014/910/oj', patronen: ['910/2014', 'eIDAS'], url_status: niet gecontroleerd}
+  - {id: eu-csf, label: 'Europese Commissie, Cloud Sovereignty Framework (SEAL-niveaus, SOV-doelstellingen)', soort: beleid, url: 'https://commission.europa.eu/news-and-media/news/commission-advances-cloud-sovereignty-through-strategic-procurement-2025-10-20_en', patronen: ['Cloud Sovereignty Framework', 'Commissiekader Sovereign Cloud', 'Commission advances cloud sovereignty', 'Commissie, Commission'], url_status: niet gecontroleerd}
+  # Inkoopvoorwaarden en modellen
+  - {id: gibit2025, label: 'GIBIT 2025, Gemeentelijke Inkoopvoorwaarden bij IT', soort: voorwaarden, url: 'https://vng.nl/artikelen/gibit', patronen: ['GIBIT'], url_status: niet gecontroleerd}
+  - {id: arbit2022, label: 'ARBIT-2022, Algemene Rijksvoorwaarden bij IT-overeenkomsten', soort: voorwaarden, url: 'https://www.rijksoverheid.nl/onderwerpen/zakendoen-met-het-rijk/voorwaarden-voor-rijksopdrachten', patronen: ['ARBIT'], url_status: niet gecontroleerd}
+  - {id: uav, label: 'UAV 2012 en UAV-GC 2005', soort: voorwaarden, url: 'https://www.crow.nl/uav-gc', patronen: ['UAV-GC', 'Uniforme Administratieve Voorwaarden'], url_status: niet gecontroleerd}
+  - {id: raam-rijk, label: Raamovereenkomsten Rijk (Categoriemanagement), soort: voorwaarden, url: 'https://www.rijksoverheid.nl/onderwerpen/zakendoen-met-het-rijk', patronen: ['Raamovereenkomsten Rijk'], url_status: niet gecontroleerd}
+  - {id: esb, label: 'Aanbesteding Hilversum ESB (TenderNed), leidraad en programma van eisen', soort: aanbestedingsstuk, url: 'https://www.tenderned.nl', patronen: ['\bESB\b'], url_status: niet gecontroleerd}
+  - {id: dh-edepot, label: 'Concept Overeenkomst e-depot Den Haag (TenderNed 210162)', soort: aanbestedingsstuk, url: 'https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/247525/documenten/7560759/content', patronen: ['Den Haag conceptovereenkomst'], url_status: niet gecontroleerd}
+  - {id: gids-prop, label: 'Gids Proportionaliteit (PIANOo)', soort: beleid, url: 'https://www.pianoo.nl/nl/regelgeving/gids-proportionaliteit', patronen: ['Gids Proportionaliteit'], url_status: niet gecontroleerd}
+  - {id: pianoo-mvi, label: 'PIANOo MVI-criteria', soort: beleid, url: 'https://www.mvicriteria.nl', patronen: ['MVI-criteria'], url_status: niet gecontroleerd}
+  - {id: forum-std, label: 'Forum Standaardisatie, pas-toe-of-leg-uit-lijst', soort: beleid, url: 'https://www.forumstandaardisatie.nl/open-standaarden', patronen: ['Forum Standaardisatie'], url_status: niet gecontroleerd}
+  - {id: istandaarden, label: 'iStandaarden Wmo en Jeugd (Zorginstituut)', soort: standaard, url: 'https://www.istandaarden.nl', patronen: ['iStandaarden'], url_status: niet gecontroleerd}
+  - {id: stelselcat, label: Stelselcatalogus basisregistraties, soort: standaard, url: 'https://www.digitaleoverheid.nl/overzicht-van-alle-onderwerpen/stelsel-van-basisregistraties/', patronen: ['Stelselcatalogus'], url_status: niet gecontroleerd}
+  # Beleid
+  - {id: rijk-cloud, label: 'Rijksoverheid, cloudbeleid', soort: beleid, url: 'https://www.rijksoverheid.nl/onderwerpen/ict/cloud', patronen: ['Rijksoverheid cloudbeleid'], url_status: niet gecontroleerd}
+  - {id: visie-da, label: 'Rijksoverheid, Visie Digitale autonomie (december 2025)', soort: beleid, url: 'https://www.rijksoverheid.nl', patronen: ['Visie Digitale autonomie'], url_status: niet gecontroleerd}
+  - {id: toezichthouders, label: 'ACM, AFM, AP, DNB en RDI, De route naar digitale autonomie (juli 2026)', soort: beleid, url: 'https://www.autoriteitpersoonsgegevens.nl', patronen: ['route naar digitale auton'], url_status: niet gecontroleerd}
+  - {id: vng-pp, label: 'VNG, position paper digitale autonomie', soort: beleid, url: 'https://vng.nl', patronen: ['VNG position paper'], url_status: niet gecontroleerd}
+  - {id: svb-atlas, label: 'SVB ATLAS-maatregelenbibliotheek (concept, 113 maatregelen)', soort: concept, url: 'https://github.com/govtechnl/onegov3-inkooptafel', patronen: ['SVB-'], url_status: niet gecontroleerd}
+  - {id: bio2, label: 'Baseline Informatiebeveiliging Overheid 2 (BIO2)', soort: standaard, url: 'https://www.digitaleoverheid.nl/overzicht-van-alle-onderwerpen/cybersecurity/bio-en-ensia/', patronen: ['\bBIO2?\b'], url_status: niet gecontroleerd}
+  # Buitenlandse bronnen en jurisprudentie
+  - {id: cloud-act, label: 'Amerikaanse CLOUD Act (18 U.S.C. 2713)', soort: buitenland, url: 'https://www.law.cornell.edu/uscode/text/18/2713', patronen: ['CLOUD Act'], url_status: niet gecontroleerd}
+  - {id: fisa702, label: 'FISA Section 702 (50 U.S.C. 1881a)', soort: buitenland, url: 'https://www.law.cornell.edu/uscode/text/50/1881a', patronen: ['FISA'], url_status: niet gecontroleerd}
+  - {id: eo14203, label: 'Executive Order 14203 (sancties ICC)', soort: buitenland, url: 'https://www.federalregister.gov/d/2025-02612', patronen: ['Executive Order 14203'], url_status: niet gecontroleerd}
+  - {id: anssi, label: 'ANSSI, gekwalificeerde SecNumCloud-diensten', soort: buitenland, url: 'https://cyber.gouv.fr/produits-services-qualifies', patronen: ['ANSSI'], url_status: niet gecontroleerd}
+  - {id: latombe, label: 'Gerecht EU, T-553/23 Latombe tegen Commissie', soort: rechtspraak, url: 'https://curia.europa.eu/juris/liste.jsf?num=T-553/23', patronen: ['Latombe'], url_status: niet gecontroleerd}
+  - {id: wenen, label: 'Verdrag van Wenen inzake diplomatiek verkeer', soort: verdrag, url: 'https://wetten.overheid.nl/BWBV0001115', patronen: ['Verdrag van Wenen'], url_status: niet gecontroleerd}
+  # Eigen teamwerk (niet openbaar als herleiding)
+  - {id: redteam, label: 'Redteam-onderzoek team (9 dec 2026)', soort: eigen, openbaar: false, url: 'https://github.com/BDEfvox/govtech-hackathon/tree/main/redteam', patronen: ['redteam', 'contracten-[AB]', 'eisen\.md', 'loopholes'], url_status: niet gecontroleerd}
+  - {id: eigen, label: 'Eigen afleiding team', soort: eigen, openbaar: false, url: '', patronen: ['Eigen opzet', 'Eigen afleiding'], url_status: niet gecontroleerd}
+
+# Aanvulling: openbare grondslag voor eisen die alleen eigen teamwerk als bron hadden (melding M2, 10 dec).
+# Eigen keuze van het team welk artikel de eis draagt; jurist moet toetsen.
+aanvulling:
+  antiomzeiling: [{bron: eu-csf, citaat: 'SOV-2 juridische soevereiniteit: geen zeggenschap van buiten de EU via constructies'}, {bron: aw2012, citaat: 'art. 1.10 (proportionaliteit, eis volgt uit het risico)'}]
+  telemetrie: [{bron: avg, citaat: 'art. 28 lid 3 onder a (verwerking alleen op schriftelijke instructie)'}, {bron: dataact, citaat: 'art. 32 (onrechtmatige doorgifte van niet-persoonsgegevens buiten de EU)'}]
+  bewijs: [{bron: avg, citaat: 'art. 28 lid 3 onder h (informatie en audits)'}, {bron: bio2, citaat: 'aantoonbaarheid van maatregelen (ENSIA-verantwoording)'}]
+  beschikbaarheid: [{bron: avg, citaat: 'art. 32 lid 1 onder b en c (beschikbaarheid en tijdig herstel)'}, {bron: nis2, citaat: 'art. 21 lid 2 onder c (bedrijfscontinuïteit)'}]
+  logboek: [{bron: avg, citaat: 'art. 32 lid 1 en art. 5 lid 2 (verantwoordingsplicht)'}, {bron: nis2, citaat: 'art. 21 lid 2 onder i (toegangsbeleid)'}]
+  toegang: [{bron: avg, citaat: 'art. 28 lid 3 onder b en art. 32 lid 4 (alleen geautoriseerde personen)'}, {bron: nis2, citaat: 'art. 21 lid 2 onder i en j (toegangsbeheer, MFA)'}]
+  conflict-van-recht: [{bron: avg, citaat: 'art. 48 (buitenlands bevel geeft geen grond voor doorgifte)'}, {bron: dataact, citaat: 'art. 32 (verzoeken van autoriteiten buiten de EU)'}]
+  meldplichten: [{bron: avg, citaat: 'art. 33 lid 2 (verwerker meldt inbreuk onverwijld)'}, {bron: nis2, citaat: 'art. 23 (meldplicht incidenten)'}]
+  opschortingsmiddel: [{bron: bw6, citaat: 'art. 6:52 en 6:262 (opschortingsrecht; hier contractueel beperkt)'}, {bron: dataact, citaat: 'art. 25 lid 2 (dienst blijft beschikbaar tijdens overstap)'}]
+  kettingbeding: [{bron: avg, citaat: 'art. 28 lid 2 en 4 (subverwerkers onder dezelfde verplichtingen)'}, {bron: gibit2025, citaat: 'bepalingen over inschakeling van derden'}]
+  sancties: [{bron: bw6, citaat: 'art. 6:91 t/m 6:94 (boetebeding)'}]
+  overdracht: [{bron: bw6, citaat: 'art. 6:159 (contractsoverneming)'}, {bron: aw2012, citaat: 'art. 2.163g (vervanging van de opdrachtnemer)'}]
+  bijlage-a: [{bron: avg, citaat: 'art. 28 lid 3 (onderwerp, soort persoonsgegevens en categorieën betrokkenen vastleggen)'}, {bron: avg, citaat: 'art. 30 (register van verwerkingen)'}]
+  bijlage-c: [{bron: avg, citaat: 'art. 32 lid 1 onder b en c (beschikbaarheid en tijdig herstel)'}, {bron: esb, citaat: 'eis 66 t/m 69 (service levels in een openbare aanbesteding)'}]
+  ict-telemetrie-uitgaand: [{bron: avg, citaat: 'art. 28 lid 3 onder a (verwerking alleen op schriftelijke instructie)'}, {bron: dataact, citaat: 'art. 32 (doorgifte van niet-persoonsgegevens buiten de EU)'}]
+  ict-geen-uitschakeling: [{bron: dataact, citaat: 'art. 25 lid 2 (dienst blijft beschikbaar tijdens overstap)'}, {bron: bw6, citaat: 'art. 6:52 en 6:262 (opschortingsrecht; hier contractueel beperkt)'}]
+  ict-noodtoegang-support: [{bron: avg, citaat: 'art. 32 lid 4 (alleen op instructie van de verwerkingsverantwoordelijke)'}, {bron: nis2, citaat: 'art. 21 lid 2 onder i (toegangsbeleid)'}]
+  ict-toegangslogging: [{bron: avg, citaat: 'art. 5 lid 2 en art. 32 lid 1 (verantwoordingsplicht, passende beveiliging)'}, {bron: nis2, citaat: 'art. 21 lid 2 onder i (toegangsbeleid)'}]
+  ict-sleutels-hsm: [{bron: avg, citaat: 'art. 32 lid 1 onder a (versleuteling)'}, {bron: nis2, citaat: 'art. 21 lid 2 onder h (cryptografie en versleuteling)'}]
+  ict-modelhosting-eu: [{bron: avg, citaat: 'art. 44 (doorgifte buiten de EU alleen onder voorwaarden)'}, {bron: dataact, citaat: 'art. 32 (doorgifte van niet-persoonsgegevens buiten de EU)'}]
+  ict-step-in: [{bron: nis2, citaat: 'art. 21 lid 2 onder c (bedrijfscontinuïteit en crisisbeheer)'}, {bron: avg, citaat: 'art. 32 lid 1 onder c (tijdig herstel)'}]
+  ict-product-einde-ondersteuning: [{bron: cra, citaat: 'art. 13 lid 8 (ondersteuningsperiode en beveiligingsupdates)'}, {bron: nis2, citaat: 'art. 21 lid 2 onder e (beveiliging bij onderhoud, omgang met kwetsbaarheden)'}]
+  ict-technische-zelfstandigheid: [{bron: dataact, citaat: 'art. 30 (functionele gelijkwaardigheid en open interfaces bij overstap)'}, {bron: forum-std, citaat: 'verplichte open standaarden (pas toe of leg uit)'}]
+  ict-geen-achterdeur: [{bron: cra, citaat: 'bijlage I (essentiële cyberbeveiligingseisen)'}, {bron: nis2, citaat: 'art. 21 lid 2 onder e (beveiliging bij aanschaf en onderhoud)'}]

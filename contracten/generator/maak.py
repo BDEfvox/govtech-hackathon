@@ -23,6 +23,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 BRON_MAP = os.path.join(HIER, 'bron')
 REGELS_MAP = os.path.abspath(os.path.join(HIER, '..', 'regels'))
 REPO = os.path.abspath(os.path.join(HIER, '..', '..'))
+ORGANISATIES_YAML = os.path.join(REPO, 'database', 'organisaties.yaml')
 BESTEMMINGEN = ('contract', 'pve', 'gunning', 'geschiktheid', 'eigen-organisatie', 'nvt-scope')
 VORMEN = ('contract', 'pve', 'gunning', 'geschiktheid')
 LETOP = ('kan-markt-beperken', 'alleen-verwerker', 'alleen-nis2', 'geen')
@@ -176,18 +177,24 @@ def klein(doc, label, tekst):
     r.font.color.rgb = GRIJS
 
 
-def maak_docx(bronnen, niveau, pad, dh=False, tender=None):
+def maak_docx(bronnen, niveau, pad, dh=False, tender=None, opmaak=None):
+    # opmaak: blok in de vorm van bronnen['denhaag'] (+ kleur, lettertype, organisatie); dh=True is de Haagse opmaak
+    haags = opmaak or (bronnen['denhaag'] if dh else None)
+    dh = haags is not None
     namen = bronnen['namen']
-    org = 'Gemeente Den Haag' if dh else '[INVULLEN: opdrachtgever]'
+    org = haags.get('organisatie', 'Gemeente Den Haag') if dh else '[INVULLEN: opdrachtgever]'
     aankoop = '[INVULLEN: naam opdracht]'
     vul_tekst = lambda t: vul_invulvelden(t, niveau, org if not dh else 'Opdrachtgever', aankoop, namen)
 
     doc = Document()
-    doc.styles['Normal'].font.name = 'Arial'
+    doc.styles['Normal'].font.name = (haags or {}).get('lettertype', 'Arial')
     doc.styles['Normal'].font.size = Pt(10)
+    if dh and haags.get('kleur'):
+        for stijl in ('Title', 'Heading 1', 'Heading 2'):
+            doc.styles[stijl].font.color.rgb = RGBColor.from_string(haags['kleur'])
+            doc.styles[stijl].font.name = haags.get('lettertype', 'Arial')
 
     if dh:
-        haags = bronnen['denhaag']
         for _ in range(6):
             doc.add_paragraph()
         for i, regel in enumerate(haags['voorblad']):
@@ -196,6 +203,8 @@ def maak_docx(bronnen, niveau, pad, dh=False, tender=None):
             r = p.add_run(vul_invulvelden(regel, niveau, org, aankoop, namen))
             r.font.size = Pt(22 if i == 0 else 14)
             r.bold = (i in (0, 3))
+            if haags.get('kleur') and i in (0, 3):
+                r.font.color.rgb = RGBColor.from_string(haags['kleur'])
         for _ in range(4):
             doc.add_paragraph()
         p = doc.add_paragraph()
@@ -236,9 +245,10 @@ def maak_docx(bronnen, niveau, pad, dh=False, tender=None):
             sorted({'%s (vanaf SEAL-%d)' % (a['titel'], min(a['niveaus'])) for a in weg})) + '.')
     if dh:
         doc.add_paragraph(
-            'Voorblad, partijomschrijving, ondertekening en paraafregel volgen de Concept Overeenkomst e-depot Den Haag '
-            '(aanbesteding 210162) en de Overeenkomst Nieuw Haags Bibliotheeksysteem (kenmerk 210078). Voorwaarden: '
-            + bronnen['denhaag']['voorwaarden'] + '. De artikelnummers van GIBIT in de bronvermeldingen komen uit GIBIT 2025.'
+            haags.get('opbouwtekst',
+                      'Voorblad, partijomschrijving, ondertekening en paraafregel volgen de Concept Overeenkomst e-depot Den Haag '
+                      '(aanbesteding 210162) en de Overeenkomst Nieuw Haags Bibliotheeksysteem (kenmerk 210078).')
+            + ' Voorwaarden: ' + haags['voorwaarden'] + '. De artikelnummers van GIBIT in de bronvermeldingen komen uit GIBIT 2025.'
         )
     if not dh:
         kop(doc, 'Partijen', 1)
@@ -299,7 +309,7 @@ def maak_docx(bronnen, niveau, pad, dh=False, tender=None):
         klein(doc, 'Conclusie:', m['conclusie'])
 
     kop(doc, 'Ondertekening', 1)
-    for regel in (bronnen['denhaag']['slot'] if dh else bronnen['overeenkomst']['slot']):
+    for regel in (haags['slot'] if dh else bronnen['overeenkomst']['slot']):
         doc.add_paragraph(regel)
     doc.add_page_break()
 
@@ -338,9 +348,11 @@ def maak_docx(bronnen, niveau, pad, dh=False, tender=None):
 
     kop(doc, 'Bronnen', 1)
     for s in bronnen['bronnen']:
-        if s['id'].startswith('dh-') and not dh:
+        if s['id'].startswith('dh-') and not (dh and not opmaak):
             continue
         alinea(doc, '%s. %s Geraadpleegd: %s.' % (s['label'], (s['url'] + ' ') if s['url'] else '', s['gelezen']), 'ListBullet')
+    for s in (opmaak or {}).get('extra_bronnen', []):
+        doc.add_paragraph('%s. %s Geraadpleegd: %s.' % (s['label'], s['url'] + ' ', s['gelezen']), style='List Bullet')
 
     os.makedirs(os.path.dirname(pad), exist_ok=True)
     doc.save(pad)
@@ -508,6 +520,29 @@ def maak_tendersoorten_js(bronnen, pad):
     return pad
 
 
+def organisatie_opmaak(bronnen):
+    """{id: opmaakblok} uit database/organisaties.yaml; de inhoud van de sjablonen is voor iedereen gelijk."""
+    doc = _lees_yaml(ORGANISATIES_YAML)
+    uit = {}
+    for oid, o in doc['organisaties'].items():
+        naam = o['naam'].replace(' (ministerie)', '')
+        uit[oid] = dict(
+            organisatie=naam, kleur=o['kleur']['hex'], lettertype=o['lettertype']['word'],
+            voorblad=['Concept Overeenkomst {{aankoop}}', '[INVULLEN: dienst]', '[INVULLEN: looptijd]', naam, '-', '[Leverancier]'],
+            kop=['OVEREENKOMST', '{{aankoop}}', 'Kenmerk [INVULLEN: aanbestedingsnummer]'],
+            partij=o['partij'], leverancier=bronnen['denhaag']['leverancier'],
+            slot=['Aldus op de laatste van de twee hierna genoemde data overeengekomen en in tweevoud ondertekend,',
+                  '%s, [datum]\t[Plaats], [datum]' % o['plaats'], '[functienaam ondertekenaar]\t[naam Leverancier]',
+                  '[naam ondertekenaar]\t[functie en naam ondertekenaar]'],
+            voettekst=('Paraaf Opdrachtgever:            Paraaf Leverancier:' if o.get('paraafregel') else naam + ', concept'),
+            voorwaarden='ICT: %s; overig: %s (status: %s)' % (o['voorwaarden']['ict'], o['voorwaarden']['overig'], o['voorwaarden']['status']),
+            opbouwtekst='Opbouw: ' + o['opbouw'] + ' Kleur #%s (%s), lettertype in Word: %s.' % (
+                o['kleur']['hex'], o['kleur']['status'], o['lettertype']['word']),
+            extra_bronnen=o['bronnen'],
+            let_op=doc['demo_markering'].format(naam=naam))
+    return uit
+
+
 _WERKER = {}
 
 
@@ -516,18 +551,18 @@ def _start_werker(bronnen):
 
 
 def _maak_docx_taak(taak):
-    niveau, pad, dh, tender = taak
-    return maak_docx(_WERKER['bronnen'], niveau, pad, dh=dh, tender=tender)
+    niveau, pad, dh, tender, opmaak = taak
+    return maak_docx(_WERKER['bronnen'], niveau, pad, dh=dh, tender=tender, opmaak=opmaak)
 
 
 def maak_alle_docx(bronnen, taken, processen=None):
-    """Maak de Word-bestanden uit taken = [(niveau, pad, dh, tender)], verdeeld over processen.
+    """Maak de Word-bestanden uit taken = [(niveau, pad, dh, tender, opmaak)], verdeeld over processen.
 
     Geeft de uitkomsten van maak_docx in de volgorde van taken. Een fout in een proces komt hier naar boven.
     """
     processen = min(processen or os.cpu_count() or 1, len(taken))
     if processen <= 1:
-        return [maak_docx(bronnen, n, pad, dh=dh, tender=tender) for n, pad, dh, tender in taken]
+        return [maak_docx(bronnen, n, pad, dh=dh, tender=tender, opmaak=o) for n, pad, dh, tender, o in taken]
     with ProcessPoolExecutor(max_workers=processen, initializer=_start_werker, initargs=(bronnen,)) as pool:
         return list(pool.map(_maak_docx_taak, taken))
 
@@ -539,6 +574,7 @@ def uitvoerpaden(basis):
         algemeen=os.path.join(sjablonen, 'algemeen'),
         den_haag=os.path.join(sjablonen, 'den-haag'),
         per_tendersoort=os.path.join(sjablonen, 'per-tendersoort'),
+        organisaties=os.path.join(contracten, 'organisaties'),
         xlsx=os.path.join(sjablonen, 'bronnenoverzicht-aanbestedingscontracten.xlsx'),
         sjabloon_teksten=os.path.join(basis, 'site', 'js', 'sjabloon-teksten.js'),
         tendersoorten=os.path.join(basis, 'site', 'js', 'tendersoorten.js'),
@@ -553,15 +589,21 @@ def genereer(uit_map=None):
 
     taken = []
     for n in range(5):
-        taken.append((n, os.path.join(paden['algemeen'], 'sjabloon-seal%d.docx' % n), False, None))
-        taken.append((n, os.path.join(paden['den_haag'], 'den-haag-sjabloon-seal%d.docx' % n), True, None))
+        taken.append((n, os.path.join(paden['algemeen'], 'sjabloon-seal%d.docx' % n), False, None, None))
+        taken.append((n, os.path.join(paden['den_haag'], 'den-haag-sjabloon-seal%d.docx' % n), True, None, None))
     aantal_per_niveau = len(taken)
     for t in bronnen['tendersoorten']:
         doel = os.path.join(paden['per_tendersoort'], '%s-seal%d.docx' % (t['id'], t['seal']))
-        taken.append((t['seal'], doel, False, t['id']))
+        taken.append((t['seal'], doel, False, t['id'], None))
+    # sjablonen per organisatie: opmaak en voorwaardenkader uit database/organisaties.yaml
+    organisaties = organisatie_opmaak(bronnen)
+    for oid, opmaak in organisaties.items():
+        for n in range(5):
+            doel = os.path.join(paden['organisaties'], '%s-sjabloon-seal%d.docx' % (oid, n))
+            taken.append((n, doel, False, None, opmaak))
 
     uitkomsten = maak_alle_docx(bronnen, taken)
-    for (n, _, _, _), (p, nr) in zip(taken[:aantal_per_niveau], uitkomsten):
+    for (n, _, _, _, _), (p, nr) in zip(taken[:aantal_per_niveau], uitkomsten):
         print(os.path.basename(p), nr, 'artikelen', len(bijlagen_op_niveau(bronnen, n)), 'bijlagen')
 
     print(maak_xlsx(bronnen, paden['xlsx']))
@@ -569,6 +611,7 @@ def genereer(uit_map=None):
     print(maak_tendersoorten_js(bronnen, paden['tendersoorten']), len(bronnen['tendersoorten']))
 
     print('per tendersoort', len(bronnen['tendersoorten']), 'sjablonen')
+    print('organisaties', len(organisaties), 'x 5 sjablonen')
 
     if uit_map:
         os.makedirs(os.path.dirname(paden['eisen_yaml']), exist_ok=True)
