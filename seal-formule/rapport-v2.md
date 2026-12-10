@@ -1,5 +1,7 @@
 # SEAL-formule versie 2.1: rapport voor de jury
 
+> **Historisch.** Stand 9 december 2026. Dit rapport beschrijft formule v2.1. De huidige demo gebruikt de [matrix K × D](MATRIX-K-D.md).
+
 **Concept, opgesteld met hulp van AI. Niet getoetst door een inkoopdeskundige of jurist. Geen juridisch advies.** De formule is indicatief. Ze vervangt de officiële classificatietoets niet. Wettelijke minimumeisen blijven de ondergrens.
 
 Labels: **[bron]** staat in een openbare bron. **[gemeten]** is door ons geteld of berekend. **[aanname]** is onze eigen keuze. Uit de niet-openbare DACC-matrix is niets gebruikt.

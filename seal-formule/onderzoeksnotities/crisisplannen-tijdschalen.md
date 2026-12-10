@@ -1,5 +1,7 @@
 # Crisisplannen en tijdschalen voor de soevereiniteitsformule
 
+> **Historisch.** Stand 9 december 2026. De voorstellen over tijdbanden horen bij de eerdere formule. De [huidige matrixregels](../MATRIX-K-D.md) gebruiken ook een vervangbaarheidsklasse.
+
 Datum onderzoek: 2026-12-09. Maximaal 25 zoek/lees-acties. Labels: **[bron]** = gevonden in bron (pagina zelf gelezen), **[samenvatting]** = alleen via zoekresultaat of samenvatting, **[afleiding]** = eigen redenering, **[geheugen]** = uit eigen kennis, niet nagezocht in dit onderzoek (nog te verifiëren).
 
 ## Kern in het kort
