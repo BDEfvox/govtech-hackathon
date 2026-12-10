@@ -597,7 +597,11 @@
     el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('.er-aanpas')) e.stopPropagation(); }, true);
     function ververs() {
       var vak = el.querySelector('.er-rapportvak');
+      var y = root.pageYOffset || 0;
+      var zetTerug = CS.onthoudOpen ? CS.onthoudOpen(vak) : function () {};
       if (vak) vak.innerHTML = html(state, false, { knoppen: true });
+      zetTerug(vak);
+      try { root.scrollTo(root.pageXOffset || 0, y); } catch (x) {}
       if (app && typeof app.bewaar === 'function') app.bewaar();
     }
     function velden(v) {
