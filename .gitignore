@@ -17,3 +17,6 @@ __pycache__/
 # Hashes waarmee bouw.py ongewijzigde stappen overslaat
 .bouwcache.json
 .bouwcache.json.tmp
+
+# Schermfoto's en rapport van tools/doorklik-demo.mjs
+tools/uitvoer/

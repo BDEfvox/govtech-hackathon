@@ -1,6 +1,8 @@
 # Koppeling site, database en Kantoor
 
-Stand: 10 december 2026. Dit document legt de afspraken vast waarmee de open gaten tussen [de workflow](README.md) en de site worden gedicht. Het is ook de werkbrief voor wie eraan bouwt.
+**Historisch.** Stand 10 december 2026. Het Kantoor blijft een concept. De [werkbank](../../sites/schermen/werkbank/) is een niet-actief prototype.
+
+Stand: 10 december 2026. Dit was de werkbrief voor een koppeling tussen [de workflow](README.md), de site en het Kantoor.
 
 ## Uitgangspunten
 
@@ -114,4 +116,4 @@ CS.wetwacht = { datum: '...', demo: true, voorstellen: [
 
 **B. Site van de ambtenaar.** `sites/wizard/js/eenvoudig.js`, `eenvoudig.css`, `ambtenaar.html`, nieuw `sites/wizard/js/smart.js`, `sites/wizard/js/docx.js`. Status per eis op scherm en in rapport; besluitenbestand inlezen; versie van de eisenset; open vragen als ja/nee/weet niet op het eisenscherm; "niet in uw contract en waarom" (elke weglating met reden); eisen die uit een herkende richtlijn volgen; reden en nieuwe eis getoetst (reden minstens 20 tekens en 3 woorden; nieuwe eis SMART-toets, vergelijking met bestaande eisen, en geweigerd als hij tegen een beschermingseis ingaat); aanvraag volgens versie 2; echte `.docx` met kleur en naam van de organisatie; definitief maken volgens de regels hierboven. Met tests.
 
-**C. Kantoor-scherm.** `sites/wizard/kantoor.html`, `sites/wizard/js/kantoor-scherm.js`, `bouw.py`. Aanvragen inlezen, Wetwacht-voorstellen zien, per eis of punt goedkeuren of afkeuren met naam, rol en reden, bereik kiezen, besluitenbestand met hashketen downloaden. Met tests en een demo-besluitenbestand (`demo: true`).
+**C. Kantoor-scherm.** Dit pakket beschrijft het geplande scherm. De genoemde wizardpagina en het bijbehorende script bestaan niet. Aanvragen inlezen, Wetwacht-voorstellen zien, per eis of punt goedkeuren of afkeuren met naam, rol en reden, bereik kiezen, besluitenbestand met hashketen downloaden. Met tests en een demo-besluitenbestand (`demo: true`).

@@ -1,0 +1,34 @@
+{
+  "versie": "tenderspecifiek-1",
+  "gemaakt": "2026-12-10T11:00:00Z",
+  "mock": true,
+  "model": { "chat": "mock-chat", "signaal": "mock-metis" },
+  "drempel": 0.5,
+  "invoer": { "tendersoort": "ict-zaak", "niveau": { "eis": 3, "streef": 4 }, "aantalGekozen": 72, "contextTekens": 120 },
+  "eisen": [
+    {
+      "id": "ts-1",
+      "titel": "Mock: export van alle zaakdossiers in een open formaat",
+      "tekst": "De opdrachtnemer levert op verzoek alle zaakdossiers met metadata in een open, gedocumenteerd formaat.",
+      "meetwaarde": "100% van de dossiers binnen 10 werkdagen",
+      "bewijs": "Proefexport met controlegetal",
+      "moment": "Bij oplevering en daarna jaarlijks",
+      "stappen": [
+        { "id": "aanleiding", "label": "Aanleiding", "citaat": "Voorbeeldcitaat uit de context (mock).", "gecontroleerd": true },
+        { "id": "sjabloon", "label": "Vaste eis als voorbeeld", "eisId": "begrippen", "titel": "Begrippen" },
+        { "id": "bron", "label": "Bron", "bronId": "mock-bron", "titel": "Voorbeeldbron (mock)", "plaats": "hoofdstuk 1", "url": "https://example.org/mock", "citaat": "Voorbeeldcitaat uit een bron (mock).", "gecontroleerd": true },
+        { "id": "redenering", "label": "Redenering", "tekst": "Verzonnen redenering voor de test." }
+      ],
+      "metis": {
+        "kans": 0.72,
+        "vlag": false,
+        "vlaggen": [],
+        "vragen": [ { "id": "aanleiding", "vraag": "Past de eis bij de context?", "kans": 0.72, "goed": 0.72, "spreiding": 0.05, "vlag": false } ],
+        "fout": null
+      }
+    }
+  ],
+  "afgevallen": [ { "titel": "Mock: afgevallen voorstel", "reden": "Al gedekt door de vaste eisen." } ],
+  "verbruik": { "chatAanroepen": 1, "metisAanroepen": 1, "energieWh": 0.1, "co2Gram": 0.03 },
+  "log": [ { "stap": "mock", "wie": "doorkliktest", "wat": "Verzonnen antwoord; geen echte uitvoer van een taalmodel." } ]
+}

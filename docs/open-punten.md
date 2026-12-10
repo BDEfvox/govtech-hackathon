@@ -1,5 +1,21 @@
 # Open punten voor demo en inlevering
 
+> **Let op:** dit overzicht is opgesteld op 10 dec om 02:25, vóór de refactor (PR #50), het samenvoegen van alle PR's (PR #74) en de verhuizing naar `sites/` (PR #83). Een deel van de punten is inmiddels opgelost. Controleer een punt in de code voordat je erop bouwt.
+
+## 0. Bekende beperking in de actieve demo (10 dec, besloten: niet aanpassen vóór de inlevering)
+
+**‘Weet ik niet’ bij gegevens telt in `sites/demo/` niet als het strengste niveau.** [MATRIX-K-D.md](../seal-formule/MATRIX-K-D.md) zegt: staat ergens Onbekend of ‘weet ik niet’, dan rekent de site voorlopig met de hoogste waarde en kan het sjabloon niet geprint worden tot het uitgezocht is. Die regel blijft staan.
+
+De demo doet het anders. Een kolom zonder herkende soort komt in de groep ‘onbekend’. Die groep telt niet mee voor D (`sites/demo/js/tenderniveau.js:20`), en het scherm zegt: ‘Gegevens die nog onbekend zijn, tellen nog niet mee. Het niveau kan omhoog als ze bekend zijn.’ (`tenderniveau.js:164`). Printen en Word wachten alleen op het aftekenen per eis, niet op het uitzoeken (`sites/demo/js/eisenrapport.js:1014`). Alleen een onbekende soort tender krijgt nu het strengste niveau.
+
+Gevolg voor de voorbeelden: vier van de zes hebben één kolom die de demo niet herkent. Het gaat om ‘oppervlakte’ (BAG), ‘arts’ (forensisch), ‘productnaam’ (GGD Hollands Noorden) en ‘zorgindicatie’ (HenT). Met de regel letterlijk zouden die vier op SEAL-4 komen. Dat is doorgerekend in Node, niet in de browser. Worden die vier kolommen eerst herkend, dan blijven niveau en aantal eisen van alle zes gelijk aan nu.
+
+Herstel na de inlevering: de vier kolommen laten herkennen (zorgindicatie als gevoelige gegevens), onbekende gegevens als D4 met melding laten tellen, en printen en Word dicht houden zolang er iets onbekend is.
+
+Op 10 december is de AI-stap teruggebracht in de demo. Die omvat tenderspecifieke eisen, waarden voor open plekken uit bronnen en beoordeling door Metis.
+
+De AI-stap ontbrak eerder doordat de demo op 10 december om 00:08 UTC is gekopieerd van een oudere site zonder het paneel `ons-systeem.js` (commit `7cf157d`).
+
 ## 1. In het kort
 
 - **11:00** — Toon het zaaksysteem op de eenvoudige site (eis 3, streef 4, 72 eisen). In de wizard blokkeert een toegevoegde eis de downloads en wijkt het Word-aantal af. [Site §A1–A4](controles/werking-site.md#a-bevindingen-die-de-demo-van-1100-of-de-inlevering-van-1400-raken)

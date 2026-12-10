@@ -88,7 +88,7 @@ CS.tenderDocumenten = {
    "tenders": 29,
    "aandeel": 0.69,
    "status": "gedekt",
-   "onze-eisen": "geheimhouding helpdesk conflict-van-recht subverwerkers-2 aansprakelijkheid beeindiging-2 bouw-ketenaansprakelijkheid"
+   "onze-eisen": "geheimhouding helpdesk conflict-van-recht subverwerkers-2 aansprakelijkheid beeindiging-2 bouw-ketenaansprakelijkheid tender-verzekering"
   },
   {
    "thema": "verzekering",
@@ -96,7 +96,7 @@ CS.tenderDocumenten = {
    "tenders": 28,
    "aandeel": 0.67,
    "status": "deels",
-   "onze-eisen": "aansprakelijkheid"
+   "onze-eisen": "aansprakelijkheid tender-verzekering"
   },
   {
    "thema": "datalocatie_eu",
@@ -120,7 +120,7 @@ CS.tenderDocumenten = {
    "tenders": 26,
    "aandeel": 0.62,
    "status": "deels",
-   "onze-eisen": "exitplan-3"
+   "onze-eisen": "exitplan-3 tender-kennisoverdracht"
   },
   {
    "thema": "mvi_duurzaam",
@@ -168,7 +168,7 @@ CS.tenderDocumenten = {
    "tenders": 21,
    "aandeel": 0.5,
    "status": "gedekt",
-   "onze-eisen": "aansprakelijkheid ict-soc-meldplicht basisregistratie-bsn"
+   "onze-eisen": "aansprakelijkheid ict-soc-meldplicht basisregistratie-bsn tender-verzekering"
   },
   {
    "thema": "vernietiging",
@@ -248,7 +248,7 @@ CS.tenderDocumenten = {
    "tenders": 15,
    "aandeel": 0.36,
    "status": "deels",
-   "onze-eisen": "soc-geautomatiseerd-besluit ict-iot-wifi"
+   "onze-eisen": "soc-geautomatiseerd-besluit ict-iot-wifi tender-dpia"
   },
   {
    "thema": "iso_overig",
@@ -264,7 +264,7 @@ CS.tenderDocumenten = {
    "tenders": 14,
    "aandeel": 0.33,
    "status": "gedekt",
-   "onze-eisen": "incidenten versleuteling-3 toegang verzoeken meldplichten zeggenschap soc-vervoer-chauffeur ict-soc-meldplicht ict-leverancier-supply"
+   "onze-eisen": "incidenten versleuteling-3 toegang verzoeken meldplichten zeggenschap soc-vervoer-chauffeur ict-soc-meldplicht ict-leverancier-supply tender-servicelevels"
   },
   {
    "thema": "mfa_toegang",

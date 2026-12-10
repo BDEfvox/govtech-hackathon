@@ -202,7 +202,8 @@
 
   // Voorbeeldcasussen: vult de state en slaat de eerste schermen over.
   function casussenHtml() {
-    var l = Array.isArray(CS.casussen) ? CS.casussen : [];
+    // Alleen voorbeelden op een soort inkoop met veel TenderNed-data (veel-data.js); de andere blijven via #voorbeeld= bereikbaar.
+    var l = (Array.isArray(CS.casussen) ? CS.casussen : []).filter(function (c) { return !CS.veelData || CS.veelData.geldt(c.tender); });
     if (!l.length) return '';
     return '<section class="casussen" aria-labelledby="casussen-kop"><h2 class="tussenkop" id="casussen-kop">Probeer een voorbeeld</h2>' +
       '<p class="toelichting">Een voorbeeld vult alles in en brengt u direct bij de controle van de gegevens. De kolomnamen zijn een aanname.</p>' +
@@ -226,23 +227,38 @@
     state.gekozenItems = [];
     state.plakTekst = (c.kolommen || []).join('\n');
     state.groepen = {}; state.verplaatsingen = {}; state.aanpassingen = {};
+    state.aankoop.richtlijnen = c.richtlijnen || ''; state.casus = c.id; state.tenderspecifiek = null;
+    // Een voorbeeld begint schoon: geen open-plek-keuzes en geen aanpassingen of aftekeningen van een eerdere oefenronde.
+    state.openPlekken = {};
+    state.eisAanpassingen = { weg: [], toegevoegd: [], gewijzigd: [], opgenomen: [], afgetekend: {}, log: [] };
+    if (CS.eisenRapport && CS.eisenRapport.apBewaar) CS.eisenRapport.apBewaar(state);
     ui.modus = 'plak'; ui.zoek = '';
     bouwKolommen(state);
     state.gegevensBevestigd = false;
   }
 
+  // Voorbeelden openen al afgetekend door een fictieve demo-jurist (keuze Octavian 10 dec), zodat de downloads direct werken.
+  // Eigen invoer moet nog steeds per eis worden afgetekend. Aftekeningen zijn in te trekken; alles staat in het log.
+  function demoAftekenen(state) {
+    if (!CS.aftekenen || !CS.eisenRapport) return;
+    try {
+      CS.aftekenen.inloggen(state, 'Demo-jurist (fictief)', 'jurist inkoop, alleen voor de demo');
+      CS.aftekenen.aftekenenAlle(state, true);
+    } catch (e) { /* geen aftekening: dan per eis aftekenen zoals bij eigen invoer */ }
+  }
   // Vaste link voor de pitch: index.html#voorbeeld=zaaksysteem (of ministerie, forensisch, ...).
   CS.laadVoorbeeld = function (state, id) {
     var l = CS.casussen || [], c = null;
     for (var n = 0; n < l.length; n++) if (l[n].id === id) c = l[n];
     if (!c) return false;
     laadCasus(state, c); state.gegevensBevestigd = true;
+    demoAftekenen(state);
     return true;
   };
 
   CS.schermen.push({
     id: 'start', volgorde: 0, titel: 'Contractsjablonen die passen bij uw gegevens', kort: 'Start',
-    volgendeTekst: 'Start', inVoortgang: false,
+    volgendeTekst: 'Nieuwe tender', inVoortgang: false,
     render: function () {
       return casussenHtml();
     },
@@ -256,6 +272,7 @@
         // Eén klik: meteen het niveau, de eisen en het rapport. De stappen ervoor blijven aan te klikken.
         laadCasus(state, c);
         state.gegevensBevestigd = true;
+        demoAftekenen(state);
         bewaar(app);
         if (app && typeof app.gaNaar === 'function') app.gaNaar('resultaat');
       });
@@ -308,6 +325,7 @@
     return '' +
       '<div class="veld">' +
       '<label class="veld__label" for="aankoop-organisatie">Voor welke organisatie werkt u?</label>' +
+      '<p class="veld__hint">In deze demo hebben het Ministerie van Binnenlandse Zaken en Koninkrijksrelaties, de gemeente Amsterdam en de gemeente Den Haag een goed sjabloon. We raden aan een van deze te kiezen.</p>' +
       '<div class="org-tegels" role="group" aria-label="Soort organisatie">' + orgTegels() + '</div>' +
       '<label class="verborgen" for="aankoop-organisatie-soort">Soort organisatie</label>' +
       '<select class="keuze verborgen" id="aankoop-organisatie-soort" tabindex="-1" aria-hidden="true">' + soortOpties() + '</select>' +
@@ -323,16 +341,38 @@
       '<div class="verborgen" id="aankoop-organisatie-status" aria-live="polite"></div>' +
       '</div></div>' +
 
-      tenderVeld(a) + richtlijnenVeld(a);
+      tenderVeld(a) + kritikaliteitVeld(a) + richtlijnenVeld(a);
+  }
+  // Kritikaliteit (besluit Octavian 10 dec): stap 0 van de classificatietoets en de vragen B3, B4 en B7, elk met vijf vaste antwoorden
+  // (seal-formule/matrix-k-d.yaml). De vaste K van de soort inkoop blijft de ondergrens; de antwoorden kunnen K alleen verhogen.
+  var K_STAP0 = [['kritiek', 'Kritiek', 'zonder deze dienst staat een vitale of wettelijke taak stil'], ['kern', 'Kern', 'de dienst hoort bij uw primaire proces'], ['ondersteunend', 'Ondersteunend', 'bedrijfsvoering, zoals facilitair of intranet']];
+  var K_VRAGEN = [['B3', 'Hoe lang kan uw dienstverlening aan inwoners of bedrijven zonder deze dienst?'], ['B4', 'Hoe lang kunt u zonder voordat u een wettelijke plicht of termijn niet haalt?'], ['B7', 'Hoe snel moet de dienst na een storing hersteld zijn?']];
+  var K_ANTW = [[5, 'Geen minuut, of hooguit 4 uur'], [4, 'Hooguit een dag'], [3, 'Hooguit een week'], [2, 'Een week tot een maand'], [1, 'Een maand of langer']];
+  function kritikaliteitVeld(a) {
+    var b = a.bScores || {};
+    return '<fieldset class="veld k-vragen"><legend class="veld__label">Hoe kritiek is deze dienst? <span class="veld__optioneel">(niet verplicht)</span></legend>' +
+      '<p class="veld__hint">Wij gaan uit van wat gebruikelijk is voor deze soort inkoop. Uw antwoorden kunnen het niveau alleen verhogen, nooit verlagen.</p>' +
+      '<div class="radiogroep">' + K_STAP0.map(function (o) {
+        return '<label class="radio"><input type="radio" name="aankoop-kritikaliteit" value="' + o[0] + '"' + (a.kritikaliteitGekozen && a.kritikaliteit === o[0] ? ' checked' : '') + '> <span><strong>' + o[1] + '</strong>: ' + o[2] + '</span></label>';
+      }).join('') + '</div>' +
+      K_VRAGEN.map(function (q) {
+        return '<div class="veld"><label class="veld__label" for="aankoop-' + q[0] + '">' + esc(q[1]) + '</label><select class="keuze" id="aankoop-' + q[0] + '" data-b="' + q[0] + '"><option value="">Weet ik niet (gebruikelijk voor deze soort)</option>' +
+          K_ANTW.map(function (o) { return '<option value="' + o[0] + '"' + (Number(b[q[0]]) === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></div>';
+      }).join('') +
+      // Derde laag V: vervangbaarheid (Octavian 10 dec 11:08). Alleen verhogen; leeg = gebruikelijk voor deze soort.
+      '<div class="veld"><label class="veld__label" for="aankoop-V">Hoe lang duurt het om over te stappen naar een andere aanbieder?</label><select class="keuze" id="aankoop-V"><option value="">Weet ik niet (gebruikelijk voor deze soort)</option>' +
+      [1, 2, 3, 4].map(function (n) { var l = (CS.matrix && CS.matrix.vLabel) || {}; return '<option value="' + n + '"' + (Number(a.vAntwoord) === n ? ' selected' : '') + '>' + esc(l[n] || String(n)) + '</option>'; }).join('') + '</select></div>' +
+      '</fieldset>';
   }
   // Optioneel vak voor context en richtlijnen (wens Octavian 10 dec). Gaat mee in de tender met motivering.
   function richtlijnenVeld(a) {
     return '<div class="veld"><label class="veld__label" for="aankoop-richtlijnen">Context en richtlijnen voor deze tender <span class="veld__optioneel">(niet verplicht)</span></label>' +
       '<p class="veld__hint">Wat wilt u precies, wat is er bij deze tender bijzonder, welke afspraken of beleid gelden? Dit komt in de tender met motivering, zodat de jurist en latere collega\'s het terug kunnen lezen.</p>' +
+      '<p class="veld__hint"><strong>Let op:</strong> vult u minstens 20 tekens in, dan gaat deze tekst (met de soort tender en de naam van uw organisatie) naar onze online dienst en een taalmodel (GreenPT), dat er tenderspecifieke eisen uit voorstelt. Zet er geen persoonsgegevens of geheimen in.</p>' +
       '<textarea class="invoer" id="aankoop-richtlijnen" rows="5">' + esc(a.richtlijnen || '') + '</textarea>' +
       '<div class="context-bestand"><label class="knop knop--secundair knop--klein" for="aankoop-context-bestand">Word-document toevoegen</label>' +
       '<input type="file" id="aankoop-context-bestand" class="verborgen" accept=".docx,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">' +
-      ' <span class="veld__hint" id="aankoop-context-status" aria-live="polite">' + (a.contextBestanden && a.contextBestanden.length ? 'Toegevoegd: ' + esc(a.contextBestanden.join(', ')) + '.' : 'Bijvoorbeeld een nota, beleidsstuk of notitie (.docx of .txt). De tekst komt in het vak hierboven; het bestand verlaat uw computer niet.') + '</span></div></div>';
+      ' <span class="veld__hint" id="aankoop-context-status" aria-live="polite">' + (a.contextBestanden && a.contextBestanden.length ? 'Toegevoegd: ' + esc(a.contextBestanden.join(', ')) + '.' : 'Bijvoorbeeld een nota, beleidsstuk of notitie (.docx of .txt). De tekst komt in het vak hierboven en gaat, zoals die tekst, mee naar onze online dienst en het taalmodel. Controleer hem op persoonsgegevens en geheimen.') + '</span></div></div>';
   }
 
   // Keuze "Waarvoor is de tender?": alleen zichtbaar als CS.tendersoorten is geladen.
@@ -340,15 +380,23 @@
     var lijst = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
     if (!lijst.length) return '';
     var html = tenderOpties(a);
-    return '<div class="veld"><label class="veld__label" for="aankoop-tender">Waarvoor is de tender?</label>' +
+    var goed = (CS.tendersoortenKeuze || []).map(function (t) { return t.label || t.naam || t.id; });
+    var uitleg = goed.length ? '<div class="veld__hint" id="aankoop-tender-uitleg">Voor deze demo zijn alleen genoeg tenders verzameld voor ' + goed.length +
+      ' van de ' + lijst.length + ' soorten inkoop. Die staan bovenaan de lijst, onder \u2018Genoeg tenders verzameld voor deze demo\u2019. ' +
+      '<details class="veld__meer"><summary>Welke soorten?</summary>' + esc(goed.join(', ')) + '.</details></div>' : '';
+    return '<div class="veld"><label class="veld__label" for="aankoop-tender">Waarvoor is de tender?</label>' + uitleg +
       '<select class="keuze" id="aankoop-tender">' + html + '</select></div>' + tenderVeldRest(a);
   }
   // Eigen soort organisatie eerst; soorten van andere overheden onderaan.
   function tenderOpties(a) {
+    // Octavian 10 dec 10:58: alle soorten blijven kiesbaar; de soorten met genoeg verzamelde tenders (veel-data.js) staan bovenaan.
     var lijst = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
+    var goed = CS.veelData ? CS.veelData.geldt : function () { return false; };
+    var GOED = 'Genoeg tenders verzameld voor deze demo';
     var groepen = [], per = {};
+    if (lijst.some(function (t) { return goed(t.id); })) { per[GOED] = []; groepen.push(GOED); }
     lijst.forEach(function (t) {
-      var g = t.groep || '';
+      var g = goed(t.id) ? GOED : (t.groep || '');
       if (!per[g]) { per[g] = []; groepen.push(g); }
       per[g].push(t);
     });
@@ -356,7 +404,8 @@
     var eigen = /ministerie|rijk|zbo|agentschap|uitvoering/.test(og) ? 'Rijk-specifiek' : /provincie|waterschap/.test(og) ? 'Provincie en waterschap' : '';
     var ander = ['Rijk-specifiek', 'Provincie en waterschap'].filter(function (g) { return g !== eigen; });
     if (og) {
-      groepen = (eigen ? [eigen] : []).concat(groepen.filter(function (g) { return g !== eigen && ander.indexOf(g) < 0; }), groepen.filter(function (g) { return ander.indexOf(g) >= 0; }));
+      var rest = groepen.filter(function (g) { return g !== GOED; });
+      groepen = (per[GOED] ? [GOED] : []).concat(eigen && per[eigen] ? [eigen] : [], rest.filter(function (g) { return g !== eigen && ander.indexOf(g) < 0; }), rest.filter(function (g) { return ander.indexOf(g) >= 0; }));
     }
     var html = '<option value="">Kies</option><option value="anders"' + (a.tender === 'anders' ? ' selected' : '') + '>Anders</option>';
     groepen.forEach(function (g) {
@@ -670,6 +719,13 @@
         sel.dispatchEvent(new Event('change', { bubbles: true }));
       });
       el.addEventListener('change', function (e) {
+        if (e.target && e.target.name === 'aankoop-kritikaliteit') { a.kritikaliteit = e.target.value; a.kritikaliteitGekozen = true; bewaar(app); return; }
+        if (e.target && e.target.id === 'aankoop-V') { a.vAntwoord = Number(e.target.value) || 0; bewaar(app); return; }
+        if (e.target && e.target.getAttribute && e.target.getAttribute('data-b')) {
+          a.bScores = Object.assign({}, a.bScores || {}); var w = Number(e.target.value);
+          if (w) a.bScores[e.target.getAttribute('data-b')] = w; else delete a.bScores[e.target.getAttribute('data-b')];
+          bewaar(app); return;
+        }
         if (e.target && e.target.id === 'aankoop-context-bestand' && e.target.files && e.target.files[0] && CS.contextBestand) {
           var f = e.target.files[0], st = el.querySelector('#aankoop-context-status');
           if (st) st.textContent = 'Bezig met lezen van ' + f.name + '...';

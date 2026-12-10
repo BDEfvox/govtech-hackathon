@@ -1,0 +1,511 @@
+Controle-steekproef: 4 willekeurige rijen per tendersoort (seed 7). Per rij: titel (80 tekens) | CPV | zekerheid | reden
+
+== ict-saas  Software als dienst (SaaS)  (590 tenders)
+  Softwarebroker, levering licenties en aanverwante dienstverlening | 72260000 | middel | CPV 72260000 (prefix 7226)
+  Ter beschikkingstelling, inrichting, migratie en beheer cloudoplossing voor HRM | 72212450 | middel | 'cloudoplossing' in titel; 'cloudoplossing' in beschrijving
+  Vervanging Financieel systeem Enterprise One | 72260000 | middel | CPV 72260000 (prefix 7226)
+  Gebruik van de SaaS-applicatie Relatics en dienstverlening | 48000000 | middel | CPV 48000000 (prefix 48); 'saas applicatie' in titel; 'saas applicatie' in beschrijving
+== ict-iaas  Cloudhosting (IaaS en PaaS)  (140 tenders)
+  Aanschaf Beheer Management Systeem | 72315000 | middel | CPV 72315000 (prefix 7231)
+  Integratie Software Defined WAN | 72315000 | middel | CPV 72315000 (prefix 7231)
+  Monitoring Basisnet Vervoer Gevaarlijke Stoffen (MVGS) | 72310000 | middel | CPV 72310000 (prefix 7231)
+  Raamovereenkomst Referentiemetingen motorvoertuigen NDW | 72310000 | middel | CPV 72310000 (prefix 7231); extra CPV 72313000 (prefix 7231)
+== ict-m365  Kantoorautomatisering en samenwerking (Microsoft 365 of gelijkwaardig)  (211 tenders)
+  Microsoft Licenties Oost NL | 48000000 | middel | 'microsoft licenties' in titel; 'microsoft licenties' in beschrijving
+  Microsoft licenties | 48920000 | middel | 'microsoft licenties' in titel
+  Europese aanbesteding voor Microsoft licenties op basis van een Enterprise contr | 48218000 | middel | 'microsoft licenties' in titel; 'microsoft licenties' in beschrijving
+  Kantoorautomatisering en infrastructuur Energie Beheer Nederland B.V. | 72000000 | middel | 'kantoorautomatisering' in titel; 'kantoorautomatisering' in beschrijving
+== ict-zaak  Zaaksysteem en workflow  (156 tenders)
+  Niet-openbare aanbesteding zaaksysteem gemeente Brummen | 48000000 | middel | 'zaaksysteem' in titel; 'zaaksysteem' in beschrijving
+  Werkprocesapplicatie met zaakgerichte, objectgerichte en DMS-functionaliteit | 48000000 | middel | 'zaakgericht' in titel
+  Zaaksysteem | 48000000 | middel | 'zaaksysteem' in titel; 'zaaksysteem' in beschrijving
+  Zaaksysteem KempenPlus | 72000000 | middel | 'zaaksysteem' in titel; 'zaaksysteem' in beschrijving
+== ict-dms  Documentbeheer en e-depot  (116 tenders)
+  Levering, implementatie, hosting en beheer van een workflow systeem (workflow, d | 48810000 | middel | 'document management' in titel; 'document management' in beschrijving
+  E-depot | 72000000 | middel | 'e depot' in titel; 'digitale archivering', 'e depot' in beschrijving
+  MARKET SURVEY: Automatic conversion of field sketches. | 48313100 | middel | CPV 48313100 (prefix 4831)
+  Document workflow management oplossing ten behoeve dan de OER | 48311000 | middel | CPV 48311000 (prefix 4831)
+== ict-burgerzaken  Applicatie burgerzaken (BRP, reisdocumenten, burgerlijke stand)  (80 tenders)
+  Europese openbare aanbesteding Burgerzakenapplicatie | 72260000 | middel | 'burgerzaken' in titel; 'burgerzaken' in beschrijving
+  Kwaliteitsmedewerker / Applicatiebeheerder Burgerzaken | 79000000 | middel | 'burgerzaken' in titel; 'burgerlijke stand', 'verkiezingen' in beschrijving
+  Burgerzaken Software | 72000000 | middel | 'burgerzaken' in titel; 'burgerzaken' in beschrijving
+  Ter beschikking stellen, implementeren, migreren en beheren van Burgerzaken appl | 72000000 | middel | 'burgerzaken' in titel; 'burgerzaken' in beschrijving
+== ict-bi  Data-, analyse- en BI-platform  (124 tenders)
+  Databeheer LMVW | 72322000 | middel | CPV 72322000 (prefix 72322)
+  Adviseur Business Intelligence (BI) | 79000000 | middel | 'business intelligence' in titel
+  Levering en ondersteuning Datawarehouse automation tool | 48000000 | middel | 'datawarehouse' in titel; 'dataplatform', 'datawarehouse' in beschrijving
+  Thermische energiemeters & tapwatermeters | 48614000 | middel | CPV 48614000 (prefix 4861)
+== ict-iam  Identiteits- en toegangsbeheer  (29 tenders)
+  IAM Hogeschool Utrecht | 48731000 | middel | CPV 48731000 (prefix 48731)
+  BHV app (heraanbesteding) | 48730000 | middel | CPV 48730000 (prefix 48730)
+  Best Value aanbesteding Identity & Access Management (IAM) + bijbehorende dienst | 72000000 | middel | 'identity access management' in titel; 'identity access management' in beschrijving
+  Openbare Europese aanbesteding GGI-Veilig | 48730000 | middel | CPV 48730000 (prefix 48730)
+== ict-soc  Security Operations Center en logmonitoring  (105 tenders)
+  Technische informatiebeveiliging | 48000000 | middel | 'informatiebeveiliging' in titel; 'informatiebeveiliging' in beschrijving
+  SOC/SIEM-dienstverlening gemeente Groningen (herpublicatie) | 72000000 | middel | 'siem' in titel; 'cybersecurity', 'informatiebeveiliging' in beschrijving
+  Vervanging Firewall | 72000000 | middel | 'firewall' in titel; 'firewall' in beschrijving
+  SIEM/Soc dienstverlening | 72000000 | middel | 'siem' in titel; 'security monitoring' in beschrijving
+== ict-pentest  Penetratietests en beveiligingsaudits  (34 tenders)
+  Pentesten | 72800000 | middel | 'pentest' in titel; 'pentest' in beschrijving
+  Pentesten | 72800000 | middel | 'pentest' in titel; 'pentest' in beschrijving
+  Europese aanbesteding volgens de openbare procedure voor IT Audits | 72000000 | middel | 'it audit' in titel; 'beveiligingsaudit', 'it audit' in beschrijving
+  Security audits in het mbo | 79212000 | middel | 'security audit' in titel; 'security audit' in beschrijving
+== ict-integratie  Integratieplatform en koppelingen (ESB, API-gateway)  (43 tenders)
+  Integratieplatform | 72000000 | middel | 'integratieplatform' in titel; 'integratieplatform' in beschrijving
+  Enterprise Servicebus (ESB) | 72000000 | middel | 'servicebus' in titel; 'service bus' in beschrijving
+  Burgerzaken, Gegevensdistributie, Gegevensmagazijn,  Servicebus en Digikoppeling | 72263000 | middel | 'digikoppeling', 'servicebus' in titel; 'digikoppeling', 'servicebus' in beschrijving
+  Common Ground Platform | 72000000 | middel | 'common ground' in titel; 'common ground' in beschrijving
+== ict-ai  AI-toepassingen en taalmodellen  (9 tenders)
+  Aankondiging gunning - Pre-Commercial Procurement (PCP)Artificial Intelligence m | 73100000 | middel | 'artificial intelligence' in titel; 'artificial intelligence' in beschrijving
+  SBIR AI, Beeldherkenning en remote sensing voor de Leefomgeving | 73000000 | middel | 'beeldherkenning' in titel; 'ai toepassing', 'beeldherkenning' in beschrijving
+  Virtuele Assistent | 48510000 | middel | 'virtuele assistent' in titel
+  Innovatiepartnerschap Virtuele Assistent | 48461000 | middel | 'virtuele assistent' in titel; 'virtuele assistent' in beschrijving
+== ict-werkplek  Werkplekken en eindgebruikersapparatuur (inclusief beheer)  (2347 tenders)
+  Werkplekbeheerder DOWRi | 79000000 | middel | 'werkplekbeheer' in titel; 'laptops', 'werkplekken' in beschrijving
+  DAS Computertoebehoren | 30230000 | middel | CPV 30230000 (prefix 302); 'ict hardware' in beschrijving
+  Werkplekapparatuur | 30213000 | middel | CPV 30213000 (prefix 302); 'werkplek' in titel; 'werkplek' in beschrijving
+  Revisie en onderhoud MER | 30230000 | middel | CPV 30230000 (prefix 302)
+== ict-contact  Telefonie en contactcentrumplatform  (499 tenders)
+  Omnichannel contactcenter platform | 72000000 | middel | 'omnichannel' in titel; 'ccaas', 'klantcontact', 'omnichannel' in beschrijving
+  EA Mobiele telefonie en Datacommunicatie en aanverwante diensten t.b.v. de voert | 64212000 | hoog | CPV 64212000 (prefix 6421); 'mobiele telefonie' in titel
+  Bron -en Contactonderzoeken ten behoeve van Covid-19 | 64214200 | middel | CPV 64214200 (prefix 6421)
+  EA CRM Digital Marketing | 64216120 | middel | CPV 64216120 (prefix 6421)
+== ict-web  Website, intranet en contentbeheer  (238 tenders)
+  Vervangen afvalkalender-app, website en CMS Afvalstoffendienst | 72000000 | middel | 'website' in titel; 'website' in beschrijving
+  Beheer en doorontwikkeling websites | 72413000 | hoog | CPV 72413000 (prefix 72413); 'websites' in titel; 'website' in beschrijving
+  Gemeentelijke website | 48200000 | middel | 'website' in titel; 'website' in beschrijving
+  Hosting, beheer en doorontwikkeling Typo3 Website | 72420000 | middel | 'typo3', 'website' in titel; 'typo3', 'websites' in beschrijving
+== ict-maatwerk  Softwareontwikkeling op maat  (164 tenders)
+  Koudeherkenning | 72212180 | middel | CPV 72212180 (prefix 72212)
+  ROVK Basis Data Infrastructuur Ontwikkeling en Beheer IAA-stelsel obv iSHARE | 72211000 | middel | CPV 72211000 (prefix 72211)
+  BI totaaloplossing (DevOps) | 72000000 | middel | 'devops' in titel
+  Dynamic Purchasing System - Expertise for the Control Room of the Future program | 72212100 | middel | CPV 72212100 (prefix 72212)
+== ict-beheer  Applicatiebeheer en onderhoud  (506 tenders)
+  ICT Beheer KA | 72250000 | hoog | CPV 72250000 (prefix 7225); 'ict beheer' in titel; 'applicatiebeheer', 'functioneel beheer', 'ict beheer' in beschrijving
+  Marktconsultatie Servicedesk ICT medewerkers | 79000000 | middel | 'servicedesk' in titel; 'servicedesk' in beschrijving
+  Subsidie Beheer Applicatie Gemeente Maastricht | 48000000 | middel | 'beheer applicat' in titel
+  Outsourcing IT-infrastructuur- en beheerdiensten | 72510000 | middel | CPV 72510000 (prefix 7251)
+== ict-datacenter  Datacenter en colocatie  (47 tenders)
+  Vervanging datacenter infrastructuur, levering beheer en clouddiensten | 72315000 | middel | 'datacenter' in titel; 'datacenter' in beschrijving
+  EA Uithuizing GVB Datacenter LCM | 72700000 | middel | 'datacenter' in titel; 'datacenter' in beschrijving
+  Datacenter | 72315000 | middel | 'datacenter' in titel
+  ICT Dienstverlening –   Datacenter-, Netwerk-,   Werkplekdiensten en Support | 72000000 | middel | 'datacenter' in titel; 'datacenter' in beschrijving
+== ict-netwerk  Netwerk, WAN en connectiviteit  (535 tenders)
+  Netwerk Infrastructuur  (LAN & WLAN) | 72710000 | middel | CPV 72710000 (prefix 727); 'netwerk' in titel
+  EU Aanbesteding Servermigratie en beheer t.b.v. Sint Jozefmavo i.s.m. Verus | 72700000 | middel | CPV 72700000 (prefix 727)
+  Netwerkbeheer en beheer Microsoft 365 | 72700000 | middel | CPV 72700000 (prefix 727); 'netwerkbeheer' in titel; 'netwerkbeheer', 'switches' in beschrijving
+  Landelijke E-VPN datacommunicatiediensten | 64214000 | hoog | CPV 64214000 (prefix 6421); 'datacommunicatie' in titel; 'datacommunicatie', 'netwerk' in beschrijving
+== ict-gis  Geo-informatiesysteem en kaartviewers  (222 tenders)
+  Europese openbare aanbesteding voor  Landmeetkundige werkzaamheden | 71355000 | hoog | CPV 71355000 (prefix 71355); 'landmeetkundig' in titel; 'landmeetkundig' in beschrijving
+  Medewerker Geo-informatie (nieuwbouwproces) | 79000000 | middel | 'geo informatie' in titel
+  Consolidatie GEO-informatievoorziening Drechtsteden | 48610000 | middel | 'geo informatie' in titel; 'geo informatie' in beschrijving
+  Luchtfotografie, Obliek, panoramabeelden en ontsluiting via een viewer | 79961000 | middel | 'luchtfoto' in titel; 'luchtfoto' in beschrijving
+== ict-iot  Sensornetwerken en smart city (IoT)  (30 tenders)
+  Acquisition and 3rd line maintenance Present Weather Sensors 2023 for KNMI | 38120000 | middel | 'sensor' in titel; 'sensor' in beschrijving
+  Digitale smart city diensten voor gastvrijheid en toegankelijkheid van de binnen | 72000000 | middel | 'smart city' in titel; 'smart city' in beschrijving
+  Tender Dynamic Line Rating (sensors and services) Framework Agreement(s) | 31680000 | middel | 'sensor' in titel; 'sensor' in beschrijving
+  17345655 Delivery of Sensor Platforms including maintenance services | 35000000 | middel | 'sensor' in titel; 'sensor' in beschrijving
+== ict-tenderplatform  Aanbestedingsplatform en contractmanagement  (68 tenders)
+  Contract Lifecycle Management Systeem (CLMS) | 72200000 | middel | 'contract lifecycle' in titel; 'contract lifecycle', 'contractmanagement' in beschrijving
+  Future State Finance en Inkoop & Contractmanagement | 48000000 | middel | 'contractmanagement' in titel; 'contractmanagement' in beschrijving
+  Inkoopdienstverlening en contractmanagement | 79000000 | middel | 'contractmanagement' in titel
+  Installatietechnisch contractbeheerder/projectleider | 79000000 | middel | 'contractbeheer' in titel
+== soc-wmo  Maatwerkvoorzieningen Wmo (huishoudelijke hulp, begeleiding)  (479 tenders)
+  Open House - Ambulante Ondersteuning Wmo | 85000000 | middel | 'ambulante ondersteuning' in titel
+  Ambulante ondersteuning, Dagbesteding, Kortdurend verblijf, Hulp bij huishouden, | 85310000 | middel | 'ambulante ondersteuning', 'dagbesteding', 'hulp bij huishouden' in titel; 'ambulante ondersteuning', 'dagbesteding', 'hulp bij huishouden' in beschrijving
+  Hulp bij het Huishouden | 79622000 | middel | 'hulp bij het huishouden' in titel; 'hulp bij het huishouden' in beschrijving
+  Maatwerkvoorziening logeerzorg 2023 e.v. De6 gemeenten Open House procedure | 85100000 | middel | 'maatwerkvoorziening' in titel; 'maatwerkvoorziening' in beschrijving
+== soc-jeugd  Jeugdhulp (ambulant, pleegzorg, residentieel)  (448 tenders)
+  Ambulante Jeugdhulp en Ontwikkeling Zuid-Limburg | 85000000 | middel | 'ambulante jeugd' in titel; 'ambulante jeugd' in beschrijving
+  Inkoop 2022 Maatwerkvoorzieningen Wmo en Jeugdwet gemeenten Maasdriel en Zaltbom | 85000000 | middel | 'jeugdwet' in titel; 'jeugdwet' in beschrijving
+  Lokale Jeugdhulp Gemeente Lelystad 2026 - 2038 Perceel 4a: Gezinsbegeleiding I e | 85300000 | middel | 'gezinsbegeleiding', 'jeugdhulp' in titel; 'gezinsbegeleiding', 'jeugdhulp' in beschrijving
+  Instroom Hoogspecialistische Jeugdhulp Segment C Westfriesland | 85000000 | middel | 'jeugdhulp' in titel; 'specialistische jeugdhulp' in beschrijving
+== soc-beschermd  Beschermd wonen en maatschappelijke opvang  (152 tenders)
+  Gezinsvervangende Woonvormen | 85311000 | middel | CPV 85311000 (prefix 85311)
+  Ambulante Hulp bij Spoed & Time-Outvoorziening | 85311000 | middel | CPV 85311000 (prefix 85311)
+  Beschermd Wonen Zeeland 2026 | 85300000 | middel | 'beschermd wonen' in titel; 'beschermd wonen' in beschrijving
+  Begeleid wonen Waarlamke Bolsward | 85000000 | middel | 'begeleid wonen' in titel; 'begeleid wonen' in beschrijving
+== soc-schuld  Schuldhulpverlening  (61 tenders)
+  Schuldhulpverlening voor particulieren | 85000000 | middel | 'schuldhulpverlening' in titel; 'schuldhulpverlening' in beschrijving
+  Gemeente Epe - Offerteaanvraag Schuldhulpverlening met Europese aankondiging op  | 85300000 | middel | 'schuldhulpverlening' in titel; 'schuldhulpverlening' in beschrijving
+  Schuldhulpverlening | 85320000 | middel | 'schuldhulpverlening' in titel; 'schuldhulpverlening' in beschrijving
+  Schuldhulpverlening 2026-2031 | 85300000 | middel | 'schuldhulpverlening' in titel
+== soc-reintegratie  Re-integratie en arbeidsparticipatie (Participatiewet)  (149 tenders)
+  SOCIALE EN ANDERE SPECIFIEKE DIENSTEN Aanbodversterking re-integratie en arbeids | 85300000 | middel | 'arbeidsbemiddeling', 're integratie' in titel; 'arbeidsbemiddeling', 'loonwaarde', 're integratie' in beschrijving
+  Re-integratiediensten gemeenten Alphen-Chaam, Baarle-Nassau en Gilze en Rijen | 85320000 | middel | 're integratie' in titel; 're integratie' in beschrijving
+  Arbeidsparticipatietrainingen gemeente Eindhoven | 85300000 | middel | 'arbeidsparticipatie' in titel; 'arbeidsparticipatie' in beschrijving
+  Werkconsulent Actief naar Werk Weener XL | 79000000 | middel | 'naar werk' in titel; 'naar werk', 'werkzoekenden' in beschrijving
+== soc-inburgering  Inburgeringsonderwijs en maatschappelijke begeleiding  (227 tenders)
+  Taalopleidingen | 80000000 | middel | 'taalopleiding' in titel; 'taalopleiding' in beschrijving
+  Onderwijsroute mbo en hbo | 80000000 | middel | 'onderwijsroute' in titel; 'inburgeraars', 'inburgering', 'nederlandse taal' in beschrijving
+  Taalroutes inburgering | 80400000 | middel | 'inburgering' in titel; 'inburgeraars', 'z route' in beschrijving
+  210086SDD – Inkoop Inburgeringsaanbod Onderwijsroute MBO | 80000000 | middel | 'inburgering', 'onderwijsroute' in titel; 'onderwijsroute' in beschrijving
+== soc-leerlingenvervoer  Leerlingenvervoer  (315 tenders)
+  Leerlingenvervoer Touringcar gemeente Enschede en Losser | 60130000 | hoog | CPV 60130000 (prefix 6013); 'leerlingenvervoer' in titel
+  Gym- en zwemvervoer - gemeente West Betuwe | 60140000 | middel | CPV 60140000 (prefix 6014)
+  Aanbesteding leerlingenvervoer SUN-gemeenten | 60130000 | hoog | CPV 60130000 (prefix 6013); 'leerlingenvervoer' in titel; 'leerlingenvervoer' in beschrijving
+  Leerlingenvervoer Veldhoven 2022/20023 e.v. | 60100000 | middel | 'leerlingenvervoer' in titel
+== soc-wmo-vervoer  Collectief vraagafhankelijk vervoer (Wmo-vervoer)  (307 tenders)
+  Versis aanbesteding vraagafhankelijk vervoer | 60000000 | middel | 'vraagafhankelijk vervoer' in titel; 'vraagafhankelijk vervoer' in beschrijving
+  Taxivervoer College | 60140000 | hoog | CPV 60140000 (prefix 6014); 'taxivervoer' in titel; 'taxivervoer' in beschrijving
+  EOA Gymvervoer Gemeente Eindhoven | 60172000 | middel | CPV 60172000 (prefix 6017)
+  Doelgroepenvervoer | 60120000 | hoog | CPV 60120000 (prefix 6012); 'doelgroepenvervoer' in titel; 'doelgroepenvervoer' in beschrijving
+== soc-veilig-thuis  Advies- en meldpunt huiselijk geweld en kindermishandeling  (9 tenders)
+  Veiligheidstaken Veilig Thuis Haaglanden | 85310000 | middel | 'veilig thuis' in titel
+  1-D-90036-18 Subsidietender Crisisopvang voor slachtoffers van huiselijk geweld | 85144000 | middel | 'huiselijk geweld' in titel; 'huiselijk geweld' in beschrijving
+  Opvang na Geweld in Afhankelijkheidsrelaties | 85320000 | middel | 'geweld in afhankelijkheidsrelaties' in titel; 'geweld in afhankelijkheidsrelaties' in beschrijving
+  Europese openbare aanbesteding voor de inhuur van medewerkers Veilig Thuis t.b.v | 85310000 | middel | 'veilig thuis' in titel; 'advies en meldpunt', 'veilig thuis' in beschrijving
+== soc-jgz  Jeugdgezondheidszorg  (12 tenders)
+  Jeugdgezondheidszorg 0-4 jaar gemeente Tynaarlo | 85323000 | middel | '0 4 jaar', 'jeugdgezondheidszorg' in titel; '0 4 jaar' in beschrijving
+  Levering en implementatie van en onderhoud aan een CE-IVD gecertificeerde Totaal | 33696200 | middel | 'hielprik' in titel; 'hielprik' in beschrijving
+  Jeugdgezondheidszorg 2020 | 85100000 | middel | 'jeugdgezondheidszorg' in titel; 'jeugdgezondheidszorg' in beschrijving
+  Gevalideerde Totaaloplossing voor de hielprikscreening op stofwisselingsziekten  | 33696200 | middel | 'hielprik' in titel; 'hielprik' in beschrijving
+== soc-ggd  GGD-taken en infectieziektebestrijding  (33 tenders)
+  Dienstverlening rondom het inrichten van tijdelijke huisvesting in geval van pan | 79956000 | middel | 'vaccinatiecampagne' in titel; 'vaccinatiecampagne', 'vaccinatielocatie' in beschrijving
+  Raamovereenkomst Gezondheidsmonitor | 79310000 | middel | 'gezondheidsmonitor' in titel; 'gezondheidsmonitor' in beschrijving
+  Europese Aanbesteding voor de uitvoering van de Monitor Volksgezondheid 2016 GGD | 79310000 | middel | 'volksgezondheid' in titel; 'publieke gezondheid' in beschrijving; organisatie past ('ggd')
+  Gezondheidsmonitor Volwassenen en Ouderen 2020 GGD Oost-5 | 79311200 | middel | 'gezondheidsmonitor' in titel; 'gezondheidsmonitor' in beschrijving
+== soc-hulpmiddelen  Hulpmiddelen en woningaanpassingen  (455 tenders)
+  Wmo Trapliften | 44115600 | middel | 'trapliften' in titel; 'trapliften' in beschrijving
+  Trapliften gemeente Barneveld, Ede, Rhenen, Scherpenzeel, Veenendaal en Wagening | 44115600 | middel | 'trapliften' in titel; 'trapliften' in beschrijving
+  Trapliften | 44115600 | middel | 'trapliften' in titel; 'trapliften' in beschrijving
+  Levering van WMO-hulpmiddelen | 33193000 | hoog | CPV 33193000 (prefix 33193); 'hulpmiddelen' in titel; 'hulpmiddelen' in beschrijving
+== soc-fraude  Handhaving en fraudeonderzoek sociaal domein (data-analyse)  (12 tenders)
+  Fraudepreventiemedewerker/Toezichthouder Sociaal Domein | 79000000 | middel | 'fraudepreventie' in titel
+  Begeleiding huisbezoeken in kader van Wvggz | 79998000 | middel | 'huisbezoeken' in titel
+  Smart sensoring en datagestuurd zuiveren | 72212600 | middel | 'datagestuurd' in titel; 'datagestuurd' in beschrijving
+  Sociale Recherche | 79212400 | middel | 'sociale recherche' in titel; 'fraude' in beschrijving
+== soc-clientondersteuning  Onafhankelijke cliëntondersteuning  (25 tenders)
+  Subsidietender Mantelzorgondersteuning | 85310000 | middel | 'mantelzorgondersteuning' in titel; 'mantelzorg' in beschrijving
+  Onafhankelijke Cliëntondersteuning | 85312310 | middel | 'onafhankelijke clientondersteuning' in titel
+  Onafhankelijke cliëntondersteuning Westfriesland | 85323000 | middel | 'onafhankelijke clientondersteuning' in titel; 'mantelzorg', 'onafhankelijke clientondersteuning' in beschrijving
+  Onafhankelijke cliëntondersteuning | 85300000 | middel | 'onafhankelijke clientondersteuning' in titel; 'onafhankelijke clientondersteuning' in beschrijving
+== soc-kinderopvang  Toezicht en registratie kinderopvang  (23 tenders)
+  Voorschoolse educatie | 85312110 | hoog | CPV 85312110 (prefix 8531211); 'kinderopvang' in beschrijving
+  Peuteropvang en Vroeg- en Voorschoolse educatie (VVE) | 80000000 | middel | 'peuteropvang' in titel; 'peuteropvang' in beschrijving
+  Kinderopvang - sociale en andere specifieke diensten | 85312110 | hoog | CPV 85312110 (prefix 8531211); 'kinderopvang' in titel; 'kinderopvang' in beschrijving
+  Integrale dienstverlening voor de bemiddeling van kinderopvang sociaal medische  | 85310000 | middel | 'kinderopvang' in titel; 'kinderopvang' in beschrijving
+== fys-bouw  Utiliteitsbouw en renovatie (UAV 2012)  (3402 tenders)
+  design & build sportcomplex locatie Elsenlaan te Rijswijk | 45212000 | middel | CPV 45212000 (prefix 4521)
+  Bouw Campus Lelystad | 45214500 | middel | CPV 45214500 (prefix 4521)
+  Huurappartementengebouw Parkzoom 4 | 45211341 | middel | CPV 45211341 (prefix 4521)
+  Renovatie kunstgrasvelden 2025-2028 | 45212200 | hoog | CPV 45212200 (prefix 4521); 'renovatie' in titel
+== fys-gww  Grond-, weg- en waterbouw (UAV-GC)  (3512 tenders)
+  A3.571 2018 levering gebakken bestratingsmaterialen ten behoeve van gemeente Lei | 44113100 | middel | 'bestrating' in titel
+  Wagnerplein, Raambestek WRM | 45220000 | middel | CPV 45220000 (prefix 4522)
+  Wegenonderhoud gemeente Het Hogeland 2022 | 45233141 | hoog | CPV 45233141 (prefix 45233); 'asfalt' in beschrijving
+  47135 | Bouw- en woonrijp maken legeringslocatie te vliegbasis Leeuwarden | 45000000 | middel | 'woonrijp maken' in titel; 'grondwerk' in beschrijving
+== fys-onderhoud-openbare-ruimte  Beheer en onderhoud openbare ruimte  (1120 tenders)
+  Bestek 2361 N319 traject 130 Ruurlo / Groenlo tussen km 21.8 en km 33.8 | 45233141 | middel | CPV 45233141 (prefix 4523314)
+  31164096: Het coördineren en het uitvoeren van gladheidbestrijding Noord- Nederl | 90620000 | hoog | CPV 90620000 (prefix 9062); 'gladheidbestrijding' in titel; 'gladheidbestrijding' in beschrijving
+  E5221030W-Beheer en Onderhoud wandelknooppunten-netwerk PE Zuid-Holland 2022 e.v | 50230000 | middel | CPV 50230000 (prefix 50230)
+  2015-8332 Reparatiebestek 2017-2021 | 45233141 | middel | CPV 45233141 (prefix 4523314)
+== fys-afval  Afvalinzameling en -verwerking  (1893 tenders)
+  Verwerking GFT verwerking zeeuwse gemeenten (variant toegestaan) | 90510000 | hoog | CPV 90510000 (prefix 9051); extra CPV 90512000 (prefix 90512); 'afval' in beschrijving
+  Aanschaf 1 Inzamelvoertuig afval ABG-organisatie | 34144500 | middel | 'afval' in titel; 'afvalinzameling', 'huisvuil', 'inzamelvoertuigen' in beschrijving
+  Afvalophaaldiensten bedrijfsafval | 90510000 | hoog | CPV 90510000 (prefix 9051); 'bedrijfsafval' in titel; 'afvalinzameling' in beschrijving
+  Eindverwerking groenafval 2021-2022 Gemeente Helmond | 90510000 | hoog | CPV 90510000 (prefix 9051); 'afval' in beschrijving
+== fys-riolering  Riolering en watersystemen  (1394 tenders)
+  Reinigen en inspectie riolering 2- gemeenten Tiel en Buren | 90470000 | hoog | CPV 90470000 (prefix 9047); 'riolering' in titel; 'riolering' in beschrijving
+  Raamovereenkomst Rioleringsprojecten afdeling Uitvoering | 45232400 | hoog | CPV 45232400 (prefix 452324); 'riolering' in titel
+  Reinigen en inspecteren riolering Gemeente Midden Drenthe | 90470000 | hoog | CPV 90470000 (prefix 9047); 'riolering' in titel; 'riolering' in beschrijving
+  Preventief en correctief onderhoud mini- en rioolgemalen gemeenten Bloemendaal e | 90430000 | middel | 'rioolgemalen' in titel
+== fys-energie  Energietransitie en warmtenetten  (1149 tenders)
+  Uitvoering SPUK LAI | 71314300 | middel | CPV 71314300 (prefix 713143)
+  Erkenningsregeling Montagewerkzaamheden EBS | 65310000 | middel | CPV 65310000 (prefix 653)
+  heraanbestedig Energieloket 2.0 | 71314300 | hoog | CPV 71314300 (prefix 713143); 'energieloket' in titel; 'energieloket' in beschrijving
+  Potentie Industriële Flexibiliteit | 71314300 | middel | CPV 71314300 (prefix 713143)
+== fys-vastgoed  Vastgoedonderhoud en facility services gebouwen  (1238 tenders)
+  Bouwkundig onderhoud | 50800000 | middel | 'bouwkundig onderhoud' in titel; 'planmatig onderhoud' in beschrijving
+  Elektrotechnisch Partner Contract (EPC) 2023 - Provincie Noord-Brabant | 50232000 | middel | 'elektrotechnisch' in titel; 'elektrotechnisch' in beschrijving
+  Tijdelijke huisvestiging het Fundament | 70333000 | middel | CPV 70333000 (prefix 7033)
+  Onderhoud, storingen en vervangingen E&W | 50700000 | middel | CPV 50700000 (prefix 50700); extra CPV 50710000 (prefix 5071)
+== fys-ontwerp  Architect, ontwerp en ingenieursdiensten  (3291 tenders)
+  Stedenbouwkundig tekenaar | 79000000 | middel | 'stedenbouwkundig' in titel
+  Interieurarchitect Diensten | 71200000 | middel | CPV 71200000 (prefix 712)
+  ERTMS - Procesondersteuning voorkeursvariant Nigtestraat | 71300000 | laag | alleen CPV-divisie 71 (Architecten, ingenieurs, inspectie) wijst eenduidig op deze soort; geen trefwoord of langere CPV-prefix
+  10 PoCo krooshekreinigers | 71334000 | middel | CPV 71334000 (prefix 7133)
+== fys-verlichting  Openbare verlichting  (728 tenders)
+  Sfeerverlichting t.b.v. Centrum Management Utrecht | 31527200 | hoog | CPV 31527200 (prefix 31527); 'sfeerverlichting' in titel; 'sfeerverlichting' in beschrijving
+  Renovatie Openbare Verlichting Gemeente Hof van Twente Batch 3 | 45316110 | hoog | CPV 45316110 (prefix 453161); 'openbare verlichting' in titel; 'armaturen', 'lichtmasten' in beschrijving
+  Contract openbare verlichting Zeeland | 45316110 | hoog | CPV 45316110 (prefix 453161); 'openbare verlichting' in titel; 'openbare verlichting' in beschrijving
+  Onderhouds- en vervangingsbestek Openbare Verlichting 2020-2023 | 45316110 | hoog | CPV 45316110 (prefix 453161); 'openbare verlichting' in titel; 'lichtmasten', 'openbare verlichting', 'verlichtingsarmaturen' in beschrijving
+== fys-groen  Groenbeheer en bomen  (3497 tenders)
+  Terreinonderhoud | 77314000 | middel | CPV 77314000 (prefix 77314)
+  Maaibestek gazons 2019-2021 Weesp | 45233229 | middel | 'gazon' in titel; 'bomen', 'gazon', 'maaien' in beschrijving
+  AI 2018-0153 Boomveiligheids- en onderhoudsinspectie en registratie (BVR/BVO) Am | 77000000 | middel | 'boomveiligheid' in titel; 'boomveiligheid' in beschrijving
+  AI 2021-0134 Trekproeven Bomen 2022-2025 | 77211500 | middel | CPV 77211500 (prefix 772); 'bomen' in titel; 'bomen' in beschrijving
+== fys-bodemsanering  Bodemonderzoek en -sanering  (469 tenders)
+  Saneren zieke iepen in Hollands Kroon 2023-2026 | 77211500 | middel | 'saneren' in titel
+  Tender Monitoring Equipment CLINSH | 90731400 | middel | CPV 90731400 (prefix 9073)
+  Continuous Monitoring CLINSH | 90731400 | middel | CPV 90731400 (prefix 9073)
+  AI 2016-194 Sanering Sluisbuurt Zeeburgereiland | 90522300 | middel | 'sanering' in titel; 'saneren' in beschrijving
+== fys-verkeer  Verkeersmanagement en verkeersregelinstallaties  (527 tenders)
+  bestek 19-11: Preventief en correctief onderhoud verkeersregelinstallaties te Ro | 50232200 | hoog | CPV 50232200 (prefix 502322); 'verkeersregelinstallaties' in titel; 'verkeersmaatregelen', 'vri s' in beschrijving
+  Renovatie 2 VRI's incl 15 jaar onderhoud | 45316212 | hoog | CPV 45316212 (prefix 453162); 'vri s' in titel; 'verkeersmaatregelen', 'vri s' in beschrijving
+  A08.271.2022 Wegbebakening en verkeersvoorzieningen | 34992200 | middel | CPV 34992200 (prefix 3499)
+  Bestek 2221, N224 verplaatsen VRI 109 te Ede | 45316212 | middel | CPV 45316212 (prefix 453162)
+== fys-vergunningen  Uitbesteding vergunningverlening en toezicht (omgevingsdienst)  (235 tenders)
+  2017-B006 Raamovereenkomst Toezichthouders | 79421100 | middel | 'toezichthouders' in titel; 'toezichthouders' in beschrijving
+  Directievoerder UAV & Toezichthouder Noorderwold-Eemvallei | 71500000 | middel | 'toezichthouder' in titel; 'toezichthouder' in beschrijving
+  Toezichthouder Bodem | 79000000 | middel | 'toezichthouder' in titel; 'toezicht en handhaving', 'toezichthouder' in beschrijving
+  Projectleider Omgevingsvergunningen (3 fte), vanaf juli 2021 | 79000000 | middel | 'omgevingsvergunningen' in titel
+== fys-parkeren  Parkeerbeheer en parkeerhandhaving  (268 tenders)
+  Scanoplossing parkeren gemeente Maastricht | 34926000 | middel | 'parkeren' in titel; 'betaald parkeren', 'parkeerhandhaving', 'scanauto' in beschrijving
+  Gastvrij beheer fietsenstallingen, buurtstallingen en fietstrommels | 98351000 | hoog | CPV 98351000 (prefix 98351); 'fietsenstallingen' in titel
+  Parkeerbeheer en Geldstromen | 98350000 | middel | 'parkeerbeheer' in titel; 'parkeerbeheer' in beschrijving
+  Parkeervergunningensysteem | 72000000 | middel | 'parkeervergunningen' in titel; 'parkeervergunningen' in beschrijving
+== fys-woz  Taxatie WOZ en gemeentelijke belastingen  (19 tenders)
+  Gemeente Molenlanden en Gemeente Vijfheerenlanden - WOZ taxatiewerkzaamheden | 70000000 | middel | 'woz taxatie' in titel
+  Uitvoering Wet Waardering Onroerende Zaken (Wet WOZ) | 70000000 | middel | 'waardering onroerende zaken' in titel; 'waardering onroerende zaken', 'woz waarde', 'wozwaarde' in beschrijving
+  Waardering Onroerende Zaken | 75100000 | middel | 'waardering onroerende zaken' in titel; 'waardering onroerende zaken' in beschrijving
+  Mailservice Belastingaanslagen | 79900000 | middel | 'belastingaanslagen' in titel; 'gemeentelijke belastingen', 'woz beschikking' in beschrijving
+== fac-schoonmaak  Schoonmaak  (2083 tenders)
+  Schoonmaakonderhoud | 90919200 | hoog | CPV 90919200 (prefix 90919); 'schoonmaak' in titel; 'glasbewassing', 'sanitaire', 'schoonhouden' in beschrijving
+  Schoonmaak, Glasbewassing, Dieptereiniging, Vloeronderhoud en het aanvullen van  | 90900000 | middel | CPV 90900000 (prefix 909); 'glasbewassing', 'sanitaire', 'schoonmaak' in titel; 'glasbewassing', 'sanitaire', 'schoonmaak' in beschrijving
+  Schoonmaakdiensten gemeentelijke gebouwen en opvanglocaties – Gemeente Nijkerk | 90910000 | hoog | CPV 90910000 (prefix 9091); 'schoonmaakdiensten' in titel; 'glasbewassing', 'schoonmaak' in beschrijving
+  Gemeente Leusden - Schoonmaak opvang Oekraïners | 90910000 | hoog | CPV 90910000 (prefix 9091); 'schoonmaak' in titel; 'schoonmaak' in beschrijving
+== fac-catering  Catering en bedrijfsrestaurant  (845 tenders)
+  Cateringdienstverlening KNAW Stafbureau en NIAS | 55500000 | middel | CPV 55500000 (prefix 555); extra CPV 55520000 (prefix 5552); 'catering' in titel; 'bedrijfsrestaurant', 'catering', 'lunch' in beschrijving
+  Catering Gemeente Nijmegen (4 lokaties) | 55520000 | hoog | CPV 55520000 (prefix 5552); 'catering' in titel; 'catering' in beschrijving
+  Warme dranken voorziening en ingrediënten Werkorganisatie CGM 2018 | 15860000 | hoog | CPV 15860000 (prefix 1586); 'dranken' in titel; 'dranken' in beschrijving
+  1-312-16 Representatieve Catering | 55520000 | hoog | CPV 55520000 (prefix 5552); 'catering' in titel; 'cateraar', 'catering' in beschrijving
+== fac-beveiliging  Bewaking, receptie en toegangscontrole gebouwen  (742 tenders)
+  Beveiligingsdiensten | 79710000 | hoog | CPV 79710000 (prefix 7971); 'beveiligingsdiensten' in titel; 'beveiligingsbedrijf', 'beveiligingsdiensten' in beschrijving
+  EA Inhuur beveiligingspersoneel | 79710000 | hoog | CPV 79710000 (prefix 7971); 'beveiliging' in titel; 'beveiliging' in beschrijving
+  Beveiligingsdiensten | 79710000 | hoog | CPV 79710000 (prefix 7971); 'beveiligingsdiensten' in titel; 'beveiligingsdiensten' in beschrijving
+  Gemeente Leusden - Beveiliging | 79710000 | hoog | CPV 79710000 (prefix 7971); 'beveiliging' in titel; 'beveiliging' in beschrijving
+== fac-inrichting  Kantoormeubilair en inrichting  (2129 tenders)
+  Europese aanbesteding Kantoor- en onderwijsmeubilair | 39100000 | middel | CPV 39100000 (prefix 391)
+  OLP Stichting Meerkring i.s.m. de Onderwijs Inkoop Groep | 39162100 | middel | CPV 39162100 (prefix 3916)
+  Levering meubilair voor de gemeente Capelle aan den IJssel | 39100000 | middel | CPV 39100000 (prefix 391); 'meubilair' in titel; 'interieur', 'meubilair' in beschrijving
+  EA verhuisdiensten - Koninklijk Conservatorium - Stichting Hogeschool der Kunste | 98392000 | middel | 'verhuisdiensten' in titel
+== fac-print  Printen, scannen en postverwerking  (909 tenders)
+  EA printapparatuur en service voor Stichting voor Christelijk Voortgezet Onderwi | 30232100 | hoog | CPV 30232100 (prefix 302321); 'printers' in beschrijving
+  EA Internationale koeriersdiensten | 64100000 | middel | CPV 64100000 (prefix 641); 'koeriersdiensten' in titel; 'koeriersdiensten' in beschrijving
+  Worldwide regional courier services for the ministry of Foreign Affairs | 64100000 | middel | CPV 64100000 (prefix 641)
+  EA Koeriersdiensten (Nationaal en Internationaal) tbv Radboudumc | 64120000 | hoog | CPV 64120000 (prefix 6412); 'koeriersdiensten' in titel; 'koeriersdiensten' in beschrijving
+== fac-wagenpark  Wagenpark en mobiliteit  (1505 tenders)
+  Wagenparkverzekering ten behoeve van Gemeente Meppel | 66510000 | middel | 'wagenpark' in titel; 'wagenpark' in beschrijving
+  Verzekering wagenpark en werkmaterieel Diamant-groep | 66514110 | middel | 'wagenpark' in titel; 'bestelwagens', 'wagenpark' in beschrijving
+  Openbare Europese Aanbestedingsprocedure Wagenpark Lease  voor  Omgevingsdienst  | 50111000 | hoog | CPV 50111000 (prefix 5011); 'wagenpark' in titel; 'wagenpark' in beschrijving
+  Onderhoudsdiensten ten behoeve van ambulancevoertuigen GGD Brabant-Zuidoost | 50111000 | hoog | CPV 50111000 (prefix 5011); 'banden', 'schadeherstel', 'voertuigen' in beschrijving
+== fac-drukwerk  Communicatie, drukwerk en campagnes  (1618 tenders)
+  EA Grafische vormgeving en drukwerk | 79800000 | middel | CPV 79800000 (prefix 798); 'drukwerk', 'vormgeving' in titel; 'drukwerk', 'vormgeving' in beschrijving
+  Kwalitatief Communicatieonderzoek (Ea0050) | 73000000 | middel | 'communicatie' in titel; 'communicatie' in beschrijving
+  Drukwerk | 22000000 | middel | CPV 22000000 (prefix 22); 'drukwerk' in titel; 'drukwerk' in beschrijving
+  WFRL-11-14783 Communicatie en vormgeving | 79822500 | hoog | CPV 79822500 (prefix 79822); 'communicatie', 'vormgeving' in titel; 'communicatieadvies', 'social media', 'vormgeving' in beschrijving
+== fac-opleiding  Opleidingen en trainingen  (471 tenders)
+  Ontwikkeltraject ruimtelijke ordening medewerkers | 80521000 | middel | CPV 80521000 (prefix 80521); extra CPV 80520000 (prefix 8052)
+  Leergang Persoonlijk Leiderschap Young Professionals | 80000000 | middel | 'leergang' in titel; 'leergang' in beschrijving
+  Opleidingen/bijscholen brandweerchauffeurs | 80500000 | middel | CPV 80500000 (prefix 805); 'opleidingen' in titel
+  Opleidingsintermediair | 80500000 | middel | CPV 80500000 (prefix 805); 'opleiding' in titel; 'opleidingen' in beschrijving
+== fac-reizen  Dienstreizen en evenementen  (346 tenders)
+  Dienstreizen en (hotel)accommodaties | 79997000 | middel | 'dienstreizen', 'hotel' in titel; 'hotel', 'reizen' in beschrijving
+  Viering Oud en Nieuw Amsterdam 2020/2021 | 79952000 | middel | CPV 79952000 (prefix 79952)
+  Organisatie- en evenementenbureau MomenTUm | 92000000 | middel | 'evenementenbureau' in titel; 'evenementenbureau' in beschrijving
+  Onbeperkt OV reizen voor HU medewerker | 60112000 | middel | 'reizen' in titel; 'reizen' in beschrijving
+== inh-interim  Interim-professionals en zzp (raamovereenkomst)  (376 tenders)
+  DAS Projectpersoneel | 79620000 | hoog | CPV 79620000 (prefix 7962); 'zzp ers' in beschrijving
+  Inhuur Flexibele Schil Team Inkoop | 79620000 | hoog | CPV 79620000 (prefix 7962); 'flexibele schil' in titel; 'flexibele schil' in beschrijving
+  Flexpool Servicemedewerkers Servicepunten | 79600000 | hoog | CPV 79600000 (prefix 79600); 'flexpool' in titel
+  Raamovereenkomst inhuur Projectleiders Bouw, Stadsinfra en Stedelijke ontwikkeli | 71000000 | middel | 'raamovereenkomst inhuur' in titel
+== inh-detachering  Detachering en uitzendkrachten  (2160 tenders)
+  Managed Service Provider - Inhuurdesk | 79620000 | middel | CPV 79620000 (prefix 7962); 'inhuur' in titel; 'inhuur' in beschrijving
+  Inhuurdesk gemeente Almere | 79600000 | hoog | CPV 79600000 (prefix 79600); 'inhuur' in titel; 'flexibele arbeid', 'inhuur' in beschrijving
+  EA Inhuur technisch uitvoerend personeel  | 79600000 | middel | CPV 79600000 (prefix 79600); 'inhuur' in titel
+  Inhuur Surveillanten | 79620000 | middel | CPV 79620000 (prefix 7962); 'inhuur' in titel; 'inhuur' in beschrijving
+== inh-ict  ICT-inhuur (programmeurs, architecten, testers)  (384 tenders)
+  Inhuur ICT-Professionals tbv OCW en DUO Den Haag | 79620000 | middel | 'inhuur ict' in titel
+  Beheersysteem Openbare Ruimte | 72200000 | middel | CPV 72200000 (prefix 72200)
+  Inkoop tot Betalen (S2P) applicatie | 72200000 | middel | CPV 72200000 (prefix 72200)
+  Direct Betalen 2023 t.b.v. het ministerie van Justitie en Veiligheid | 72600000 | middel | CPV 72600000 (prefix 72600)
+== inh-advies  Organisatie- en managementadvies  (418 tenders)
+  Professionalisering assetmanagement in de maritieme keten | 79410000 | hoog | CPV 79410000 (prefix 7941); 'bedrijfsvoering' in beschrijving
+  Organisatieadviesdiensten | 79410000 | hoog | CPV 79410000 (prefix 7941); 'organisatieadvies' in titel; 'organisatieadvies' in beschrijving
+  Strategisch (organisatie)advies | 79400000 | middel | CPV 79400000 (prefix 794)
+  Ondersteuning bij de inrichting van de dienst RPA en IA | 79411100 | middel | CPV 79411100 (prefix 79411)
+== inh-juridisch  Juridisch advies en procesvertegenwoordiging  (268 tenders)
+  ERTMS - Raamovereenkomst AsBo/ISA-NoBo EKB | 79132000 | middel | CPV 79132000 (prefix 7913)
+  Jurist privacy Sociaal Domein | 79000000 | middel | 'jurist' in titel
+  Senior jurist Omgevingsrecht | 79000000 | middel | 'jurist' in titel
+  Europese aanbesteding voor het project toezicht, handhaving  en juridisch advies | 79700000 | middel | 'juridisch advies' in titel; 'advocaten', 'juridische' in beschrijving
+== inh-accountant  Accountantscontrole en financiele audit  (1260 tenders)
+  Accountantsdiensten, gemeente Zevenaar | 66170000 | middel | 'accountantsdiensten' in titel; 'accountantsdienstverlening' in beschrijving
+  Accountantdienstverlening | 79210000 | hoog | CPV 79210000 (prefix 7921); 'accountant' in titel; 'accountantsdienstverlening' in beschrijving
+  Accountancydiensten en fiscale dienstverlening | 79200000 | middel | CPV 79200000 (prefix 792)
+  Landelijk - Salarisdienstverlening en eHRM systeem | 79211110 | middel | CPV 79211110 (prefix 79211)
+== inh-onderzoek  Onderzoek, evaluatie en beleidsadvies  (922 tenders)
+  Zaak 31143928 "Actualisatie Sociaal Economische Gegevens ( SEG ) 2020 t/m 2023" | 73000000 | laag | alleen CPV-divisie 73 (Onderzoek en ontwikkeling) wijst eenduidig op deze soort; geen trefwoord of langere CPV-prefix
+  Inhuur adviseur op het gebied van de GGZ | 73000000 | laag | alleen CPV-divisie 73 (Onderzoek en ontwikkeling) wijst eenduidig op deze soort; geen trefwoord of langere CPV-prefix
+  Procesbegeleiding omgevingsvisie | 73300000 | laag | alleen CPV-divisie 73 (Onderzoek en ontwikkeling) wijst eenduidig op deze soort; geen trefwoord of langere CPV-prefix
+  Extern maatwerk onderzoek | 79342311 | middel | CPV 79342311 (prefix 793); 'kwalitatief onderzoek', 'onderzoeksvraag' in beschrijving
+== inh-salaris  Salaris- en personeelsadministratie  (672 tenders)
+  DAS-dienstverlener | 79630000 | middel | CPV 79630000 (prefix 7963)
+  Arbodienstverlening 2023 - e.v. Omgevingsdienst Zuidoost-Brabant | 85000000 | middel | 'arbodienstverlening' in titel; 'arbodienst' in beschrijving
+  EHRM-systeem en salarisverwerking ODZOB | 48000000 | middel | 'salarisverwerking' in titel; 'salarisverwerking' in beschrijving
+  Europese aanbesteding Arbodiensten | 85000000 | middel | 'arbodienst' in titel; 'arbodienst' in beschrijving
+== inh-projectbureau  Projectbureau en programmamanagement  (378 tenders)
+  Projectleider IHP Passend Onderwijs Goeree-Overflakkee | 79620000 | middel | 'projectleider' in titel; 'projectleider' in beschrijving
+  “BRAVE” projectsecretariaat & -administratie voor Rotterdam | 79420000 | middel | CPV 79420000 (prefix 7942)
+  Projectleider Natuur en Duurzaamheidseducatie | 79000000 | middel | 'projectleider' in titel
+  Projectleider majeure projecten | 71000000 | middel | 'projectleider' in titel; 'projectleider' in beschrijving
+== vei-camera  Cameratoezicht openbare ruimte  (72 tenders)
+  Handhavingssoftware gemeente Geldrop-Mierlo, gemeente Nuenen, gemeente Son & Bre | 72000000 | middel | 'camera s' in titel; 'camera s' in beschrijving
+  OVCP in beeld(camerasystemen) | 35120000 | hoog | CPV 35120000 (prefix 3512); 'camerasystemen' in titel; 'camera s' in beschrijving
+  Cameratoezicht Rotterdam Seaport | 35120000 | hoog | CPV 35120000 (prefix 3512); 'cameratoezicht' in titel; 'camera s' in beschrijving
+  Cameratoezicht | 72000000 | middel | 'cameratoezicht' in titel; 'cameratoezicht' in beschrijving
+== vei-boa  Handhavingssysteem en BOA-uitrusting (bodycams, bonnen)  (51 tenders)
+  Wasserijdiensten | 35800000 | middel | CPV 35800000 (prefix 358)
+  BOA-bedrijfskleding | 35811200 | middel | CPV 35811200 (prefix 358); extra CPV 35810000 (prefix 35810); 'boa s' in beschrijving
+  Raamovereenkomst Onderscheidingstekens en Emblemen | 35811300 | middel | CPV 35811300 (prefix 358)
+  IBT Materieel | 35800000 | middel | CPV 35800000 (prefix 358)
+== vei-crisis  Crisisbeheersing en meldkamersystemen  (56 tenders)
+  strandbewaking Ameland 2022-2025 | 75252000 | middel | CPV 75252000 (prefix 75252)
+  Meldkamersysteem Gebouw Atlas | 32000000 | middel | 'meldkamersysteem' in titel; 'meldkamer' in beschrijving
+  C2000 SCL | 32000000 | middel | 'c2000' in titel; 'c2000' in beschrijving
+  C2000 portofoons en C2000 mobilofoons t.b.v. VRR en VRZHZ | 35000000 | middel | 'c2000', 'portofoons' in titel; 'c2000', 'portofoons' in beschrijving; organisatie past ('veiligheidsregio')
+== vei-bibob  Bibob-screening en integriteitsonderzoek  (5 tenders)
+  Specialistische ondersteuning Bibob | 79100000 | middel | 'bibob' in titel; 'bibob onderzoek', 'wet bibob' in beschrijving
+  Integriteitsonderzoeken bij zorgorganisaties | 79212000 | middel | 'integriteitsonderzoek' in titel; 'integriteitsonderzoek' in beschrijving
+  Integriteitsonderzoeken | 79000000 | middel | 'integriteitsonderzoek' in titel
+  BZK-HIS-EA Integriteitsonderzoek voor het Huis voor Klokkenluiders | 73110000 | middel | 'integriteitsonderzoek' in titel; 'integriteitsonderzoek' in beschrijving
+== vei-persoonsgericht  Persoonsgerichte aanpak en zorg- en veiligheidshuis (casusregie)  (13 tenders)
+  Casusregisseur Jeugd en Gezin (28-32 uur / 4 maanden) | 85000000 | middel | 'casusregisseur' in titel; 'casusregisseur' in beschrijving
+  3 casusregisseurs Jeugd en Gezin (28-32 uur) | 85000000 | middel | 'casusregisseur' in titel; 'casusregisseur' in beschrijving
+  Projectleider concretisering plan van aanpak personen met verward gedrag regio N | 79000000 | middel | 'personen met verward gedrag' in titel
+  Marktconsultatie Jeugd ondersteuning, Wmo ondersteuning, Hulp bij het Huishouden | 85300000 | middel | 'casusregie' in titel; 'casusregie' in beschrijving
+== vei-anpr  Kentekenherkenning (ANPR)  (18 tenders)
+  Camerahandhaving door kentekenregistratie | 72000000 | middel | 'kentekenregistratie' in titel; 'kentekenherkenning' in beschrijving
+  Raamovereenkomst inzake levering, installatie en onderhoud dynamische afsluiting | 34923000 | middel | 'kentekenherkenning' in titel; 'kentekenherkenning' in beschrijving
+  AI 2016-272 Levering, plaatsing en onderhoud van ANPR camera-systeem | 34923000 | middel | 'anpr camera' in titel; 'anpr camera' in beschrijving
+  Mobiel Automatisch Kentekenherkenning- systeem | 48000000 | middel | 'kentekenherkenning' in titel; 'kentekenherkenning' in beschrijving
+== vei-brandweer  Brandweermaterieel en -systemen  (477 tenders)
+  Controle, onderhoud en levering van Kleine Blusmiddelen | 50000000 | middel | 'blusmiddelen' in titel; 'blusmiddelen' in beschrijving
+  Heraanbesteding aanschaf 8 ZE sleepvoertuigen | 34144220 | middel | CPV 34144220 (prefix 341442)
+  Blussystemen - preventief en correctief onderhoud | 50413200 | hoog | CPV 50413200 (prefix 504132); 'brandblus' in beschrijving
+  Raamovereenkomst toebehoren CBRN GP - Pak | 35113200 | middel | CPV 35113200 (prefix 35113)
+== vei-evenementen  Evenementen- en horecavergunningen met toezicht  (4 tenders)
+  Exploitatievergunning speelautomatenhal Zevenaar | 92300000 | middel | 'exploitatievergunning' in titel
+  BOA controlecapaciteit Alcoholwet | 79620000 | middel | 'alcoholwet' in titel; 'alcoholwet' in beschrijving
+  Raamovereenkomst "Strategische en operationele inzet evenementenveiligheid en ev | 79710000 | middel | 'evenementenveiligheid' in titel; 'evenementenveiligheid' in beschrijving
+  Exploitatievergunning speelautomatenhal Zwolle | 92351200 | middel | 'exploitatievergunning' in titel; 'exploitatievergunning' in beschrijving
+== rijk-pdirekt  HR- en salarisdienstverlening Rijk  (5 tenders)
+  EA Raamovereenkomst tijdelijke ICT-medewerkers t.b.v. P-Direkt (ministerie van B | 79620000 | middel | 'p direkt' in titel; organisatie past ('ministerie')
+  BZ EA Internationaal HR-systeem en verbetering HR landschap | 72000000 | middel | 'hr systeem' in titel; 'hr systeem', 'personeelsadministratie' in beschrijving; organisatie past ('ministerie')
+  eHRM en online salarisverwerking | 48400000 | middel | 'salarisverwerking' in titel; 'salarisadministratie' in beschrijving; organisatie past ('rijks')
+  Salarisverwerking | 79211110 | middel | 'salarisverwerking' in titel; 'salarisverwerking' in beschrijving; organisatie past ('rijks')
+== rijk-reisdocumenten  Productie en uitgifte van reisdocumenten  (4 tenders)
+  Apparatuur en programmatuur t.b.v. aanvraagproces Reisdocumenten | 30200000 | middel | 'reisdocumenten' in titel; 'reisdocumenten' in beschrijving; organisatie past ('ministerie')
+  Niet-Openbare EA Halffabricaat Kentekencard en Rijbewijskaart Dienst Wegverkeer  | 22450000 | middel | 'rijbewijs' in titel; 'rijbewijs' in beschrijving; organisatie past ('rdw')
+  BZK EA Identiteitskaart Caribisch Nederland-configuratie en materiaal | 72322000 | middel | 'identiteitskaart' in titel; 'identiteitskaart' in beschrijving; organisatie past ('ministerie')
+  Europese aanbesteding Specifieke Biometrische Componenten (SBC’s) voor vingerafd | 72260000 | middel | 'biometrisch' in titel; 'biometrie', 'biometrisch' in beschrijving; organisatie past ('ministerie')
+== rijk-defensie  Defensie-ICT en operationele systemen  (5 tenders)
+  Raamovereenkomst 76mm en 26,5mm munitie (871.19.7936.02) | 35330000 | middel | CPV 35330000 (prefix 353); 'munitie' in titel; 'munitie' in beschrijving; organisatie past ('commando')
+  WSE Reserveonderdelen Wapensysteem gebonden Support & Test Equipment | 35400000 | middel | CPV 35400000 (prefix 354); 'wapensysteem' in titel; 'wapensysteem' in beschrijving; organisatie past ('defensie')
+  Raamovereenkomst diverse munitieartikelen (871.19.7936.01) | 35330000 | middel | CPV 35330000 (prefix 353); 'munitie' in titel; organisatie past ('commando')
+  Raamovereenkomst Klein Kaliber Wapensystemen en Niet-wapengebonden Optronica | 38600000 | middel | 'wapensystemen' in titel; organisatie past ('commando')
+== rijk-gerubriceerd  Gerubriceerde informatieverwerking (VIR-BI)  (0 tenders)
+== rijk-justitie  Justitieketen-ICT (OM, DJI, reclassering)  (2 tenders)
+  Rekening Courant Justitiabelen | 72000000 | middel | 'justitiabelen' in titel; 'justitiabelen' in beschrijving; organisatie past ('dienst justiti')
+  Rekening Courant voor Justitiabelen t.b.v. de Dienst Justitiële Inrichtingen | 72000000 | middel | 'justitiabelen' in titel; 'justitiabelen' in beschrijving; organisatie past ('dienst justiti')
+== rijk-belasting  Belastingdienst, toeslagen en fraudesignalering  (10 tenders)
+  Invordering - Inhuur Personeel | 79940000 | middel | 'invordering' in titel; 'invordering' in beschrijving; organisatie past ('belasting')
+  Advies Keuzetraject Omzetbelasting | 79410000 | middel | 'omzetbelasting' in titel; 'omzetbelasting' in beschrijving; organisatie past ('belastingdienst')
+  IT Omzetbelasting | 48000000 | middel | 'omzetbelasting' in titel; 'omzetbelasting' in beschrijving; organisatie past ('belastingdienst')
+  EA Belastingsysteem | 72000000 | middel | 'belastingsysteem' in titel; 'belastingsysteem' in beschrijving; organisatie past ('belasting')
+== rijk-uitkeringen  Uitkeringsuitvoering (UWV, SVB)  (0 tenders)
+== rijk-logius  Digitale identiteit en overheidsvoorzieningen (DigiD, eHerkenning)  (5 tenders)
+  MINBZK - EA Peppol-Digipoort | 72000000 | middel | 'digipoort', 'peppol' in titel; 'digipoort', 'peppol' in beschrijving; organisatie past ('ministerie')
+  MINBZK - EA Toetsingsprocedures Bureau Forum Standaardisatie | 79419000 | middel | 'forum standaardisatie' in titel; 'forum standaardisatie' in beschrijving; organisatie past ('ministerie')
+  Marktscan Generieke inrichting Digikoppeling adapter - King en Logius | 48000000 | middel | 'digikoppeling' in titel; 'digikoppeling' in beschrijving; organisatie past ('ministerie')
+  Het leveren van PKIoverheid-certificaten | 79132000 | middel | 'pkioverheid' in titel; 'pkioverheid' in beschrijving; organisatie past ('ministerie')
+== rijk-douane  Douane en goederenstromen  (6 tenders)
+  Accijnszegels | 79000000 | middel | 'accijns' in titel; 'accijns' in beschrijving; organisatie past ('belastingdienst')
+  Leveren en onderhouden X-Ray containerscan Uniport | 38431000 | middel | 'containerscan' in titel; 'containerscan' in beschrijving; organisatie past ('belastingdienst')
+  Leveren en onderhouden X-Ray containerscan RIT Maasvlakte | 38431000 | middel | 'containerscan' in titel; 'containerscan' in beschrijving; organisatie past ('belastingdienst')
+  Leveren en onderhouden Mobiele X-Ray Containerscans | 38431000 | middel | 'containerscan' in titel; 'containerscan' in beschrijving; organisatie past ('belastingdienst')
+== rijk-vreemdelingen  Vreemdelingen- en asielketen (IND, COA)  (8 tenders)
+  Gezondheidszorg asielzoekers | 85000000 | middel | 'asielzoekers' in titel; 'asielzoekers' in beschrijving; organisatie past ('centraal orgaan opvang')
+  GIC.2026.001 Geïntegreerd instandhoudingscontract gebouw en gebouwinstallaties I | 45000000 | middel | 'naturalisatie' in titel; organisatie past ('rijks')
+  EA Tolkdienstverlening Regulier verblijf en Nederlanderschap en Dienstverlenen t | 79540000 | middel | 'naturalisatie' in titel; organisatie past ('ministerie van justitie')
+  Diverse Tolkdiensten voor Centraal Orgaan opvang asielzoekers en Dienst Terugkee | 79540000 | middel | 'opvang asielzoekers' in titel; 'opvang asielzoekers' in beschrijving; organisatie past ('ministerie van justitie')
+== rijk-statistiek  Statistiek en onderzoeksdata (CBS, WODC)  (5 tenders)
+  Zaaknr. 31220688 Gedurende tenminste 4 jaar instandhouden van het Klantenpanel R | 79320000 | middel | CPV 79320000 (prefix 793); 'panelonderzoek' in titel; 'panelonderzoek' in beschrijving; organisatie past ('rijks')
+  Dataverzameling 'Verschil in Nederland 2019 ' | 79311200 | hoog | CPV 79311200 (prefix 79311); 'dataverzameling' in titel; organisatie past ('ministerie')
+  DAS Dataverzameling | 79311200 | hoog | CPV 79311200 (prefix 79311); 'dataverzameling' in titel; 'panelonderzoek' in beschrijving; organisatie past ('centraal bureau voor de statistiek')
+  Onderzoek naar de positie van statushouders  (PSH2016) | 79315000 | hoog | CPV 79315000 (prefix 79315); 'panelonderzoek' in beschrijving; organisatie past ('ministerie')
+== rijk-subsidies  Subsidie-uitvoering Rijk (RVO)  (1 tenders)
+  Europese aanbesteding Uitvoering Regeling Medische zorg Ontheemden uit Oekraïne | 75300000 | middel | 'uitvoering regeling' in titel; 'uitvoering regeling' in beschrijving; organisatie past ('ministerie')
+== rijk-diplomatie  Diplomatiek berichtenverkeer  (0 tenders)
+== rijk-inlichtingen  Inlichtingen- en veiligheidsdiensten  (1 tenders)
+  Facilitaire dienstverlening en adviesdiensten ten behoeve van FMH, Algemene Inli | 79400000 | middel | 'inlichtingen', 'veiligheidsdienst' in titel; organisatie past ('binnenlandse zaken')
+== rijk-rws-ot  Operationele technologie waterstaat (sluizen, kunstwerken)  (17 tenders)
+  31121592 : het  reviseren dokdeur noord en lieren van de Maeslantkering | 45246410 | middel | 'maeslant' in titel; 'maeslant' in beschrijving; organisatie past ('rijkswaterstaat')
+  31115263: het opstellen van een faalkansanalyse van de Stormvloedkering Ramspol | 71600000 | middel | 'stormvloedkering' in titel; 'stormvloedkering' in beschrijving; organisatie past ('rijkswaterstaat')
+  31115857: het meerjarig onderhouden van de stormvloedkeringen Maeslantkering en  | 45246410 | middel | 'maeslant', 'stormvloedkering' in titel; 'maeslant', 'stormvloedkering' in beschrijving; organisatie past ('rijkswaterstaat')
+  31152626: Onderhoud van Dokdeuren Noord en Zuid Maeslantkering | 45240000 | middel | 'maeslant' in titel; 'maeslant' in beschrijving; organisatie past ('rijkswaterstaat')
+== rijk-kamerstukken  Informatievoorziening Kamerstukken en Ministerraad  (2 tenders)
+  IUC202507058 Opstellen van mediaplannen en het verzorgen van bekendmakingen in d | 79341000 | middel | 'bekendmakingen', 'staatscourant' in titel; 'bekendmakingen', 'staatscourant' in beschrijving; organisatie past ('ministerie')
+  Eerste Kamer der Staten-Generaal - EA Nieuw informatiesysteem Eerste Kamer | 72000000 | middel | 'staten generaal' in titel; organisatie past ('eerste kamer')
+== rijk-rijksmail  Rijksbrede e-mail en kantoorautomatisering  (4 tenders)
+  Kantoorautomatisering diensten ten behoeve van het Openbaar Ministerie | 72513000 | middel | 'kantoorautomatisering' in titel; 'kantoorautomatisering' in beschrijving; organisatie past ('ministerie')
+  Beheer Kantoorautomatisering en Technische Infrastructuur | 72000000 | middel | 'kantoorautomatisering' in titel; 'kantoorautomatisering' in beschrijving; organisatie past ('ministerie')
+  Outsourcing Kantoorautomatisering Invest-NL | 72513000 | middel | 'kantoorautomatisering' in titel; 'kantoorautomatisering' in beschrijving; organisatie past ('ministerie')
+  Kantoorautomatisering diensten ten behoeve van het Openbaar Ministerie | 72513000 | middel | 'kantoorautomatisering' in titel; 'kantoorautomatisering' in beschrijving; organisatie past ('ministerie')
+== rijk-onderwijs  Studiefinanciering en onderwijsregistratie (DUO)  (0 tenders)
+== prov-ov  Concessie openbaar vervoer  (33 tenders)
+  Europese aanbesteding Openbaar Vervoer Drechtsteden, Alblasserwaard-Vijfheerenla | 60112000 | hoog | CPV 60112000 (prefix 60112); 'openbaar vervoer' in titel; 'openbaar vervoer' in beschrijving; organisatie past ('provincie')
+  Concessie Twente - ZHO | 60112000 | hoog | CPV 60112000 (prefix 60112); 'openbaar vervoer' in beschrijving; organisatie past ('provincie')
+  Marktconsultatie en aanbesteding OV-concessie Gooi en Vechtstreek | 34121100 | hoog | CPV 34121100 (prefix 341211); 'ov concessie' in titel; organisatie past ('provincie')
+  Ontwerp-Programma van Eisen OV-concessie West-Brabant | 60112000 | hoog | CPV 60112000 (prefix 60112); 'ov concessie' in titel; 'ov concessie' in beschrijving; organisatie past ('provincie')
+== prov-wegen  Provinciale wegen en kunstwerken  (240 tenders)
+  RAAMOVEREENKOMST SCHADE- EN INCIDENTENAFHANDELING OP PROVINCIALE WEGEN IN DE PRO | 50230000 | hoog | CPV 50230000 (prefix 50230); 'provinciale wegen' in titel; 'provinciale wegen' in beschrijving; organisatie past ('provincie')
+  Baggeren vaarwegtrajecten T2-T9 - DOS-2024-0001436 | 45240000 | middel | 'vaarweg' in titel; 'vaarwegen' in beschrijving; organisatie past ('provincie')
+  Contractnummer 618.04.01.RE Groot onderhoud N618 Boxtel - Schijndel | 45233139 | hoog | CPV 45233139 (prefix 45233); 'provinciale weg' in beschrijving; organisatie past ('provincie')
+  Levering kunststof vaarwegmarkering | 34930000 | middel | 'vaarweg' in titel; 'vaarwegen' in beschrijving; organisatie past ('provincie')
+== prov-natuur  Natuurbeheer en stikstofmaatregelen  (31 tenders)
+  Uitvraag kartering vegetatie, flora, structuur en habitattypen N2000 Duinen Ters | 77231500 | hoog | CPV 77231500 (prefix 77231); 'natura 2000' in beschrijving; organisatie past ('provincie')
+  Vegetatiekartering Maasduinen | 77231500 | hoog | CPV 77231500 (prefix 77231); 'natura 2000' in beschrijving; organisatie past ('provincie')
+  Monitoring biodiversiteit | 90720000 | middel | 'biodiversiteit' in titel; 'weidevogel' in beschrijving; organisatie past ('provincie')
+  (water-)bodem- & waterkwaliteit stikstofgevoelige N2000-gebieden | 90721700 | middel | 'stikstof' in titel; 'natura 2000', 'stikstof' in beschrijving; organisatie past ('provincie')
+== prov-subsidies  Subsidieverlening en -beheer  (5 tenders)
+  Levering, inrichting, implementatie en onderhoud subsidieadministratiesysteem | 72000000 | middel | 'subsidieadministratie' in titel; 'subsidieadministratie', 'subsidieregeling' in beschrijving; organisatie past ('provincie')
+  Subsidiesysteem | 72260000 | middel | 'subsidiesysteem' in titel; 'subsidiesysteem' in beschrijving; organisatie past ('provincie')
+  Subsidiesysteem | 48000000 | middel | 'subsidiesysteem' in titel; 'subsidiesysteem' in beschrijving; organisatie past ('provincie')
+  Nieuw subsidiesysteem | 72000000 | middel | 'subsidiesysteem' in titel; 'subsidiebeheer' in beschrijving; organisatie past ('provincie')
+== prov-omgeving  Omgevingsdienst en vergunningverlening  (15 tenders)
+  Vergunningverlening, Toetsing en Toezicht BRIKS | 71000000 | middel | 'vergunningverlening' in titel; 'vergunningverlening' in beschrijving; organisatie past ('omgevingsdienst')
+  Adviseurs / Vergunningverleners Wet natuurbescherming (ruimtelijk inbegrepen - S | 90720000 | middel | CPV 90720000 (prefix 907); 'wet natuurbescherming' in titel; organisatie past ('omgevingsdienst')
+  Adviseurs / Vergunningverleners Wet natuurbescherming (ruimtelijk inbegrepen - S | 90720000 | middel | CPV 90720000 (prefix 907); 'wet natuurbescherming' in titel; organisatie past ('omgevingsdienst')
+  Provincie Overijssel - Vergunningverlening Wet Natuurbeheer | 75111000 | middel | 'vergunningverlening' in titel; 'wet natuurbescherming' in beschrijving; organisatie past ('provincie')
+== prov-gis  Geo-informatie en ruimtelijke data provincie  (4 tenders)
+  Landmeetkundige werkzaamheden | 71355000 | hoog | CPV 71355000 (prefix 71355); 'landmeetkundig' in titel; 'landmeetkundig' in beschrijving; organisatie past ('provincie')
+  Raamovereenkomst voor het meten en uitwerken van Digitaal Terrein Model (DTM) t. | 71355000 | hoog | CPV 71355000 (prefix 71355); 'landmeetkundig' in beschrijving; organisatie past ('provincie')
+  Landmeetkundige werkzaamheden | 71355000 | hoog | CPV 71355000 (prefix 71355); 'landmeetkundig' in titel; 'landmeetkundig' in beschrijving; organisatie past ('provincie')
+  Landmeetkundige werkzaamheden - provincie Utrecht | 71355000 | hoog | CPV 71355000 (prefix 71355); 'landmeetkundig' in titel; 'landmeetkundig' in beschrijving; organisatie past ('provincie')
+== ws-keringen  Waterkeringen en dijkversterking  (211 tenders)
+  Dijkversterking Stammerdijk | 45220000 | middel | 'dijkversterking' in titel; 'dijkversterking' in beschrijving; organisatie past ('waternet')
+  AM-W-02-18 Onderhoud waterkeringen 2018-2019 | 77314000 | middel | 'waterkeringen' in titel; 'waterkeringen' in beschrijving; organisatie past ('waterschap')
+  Europese openbare aanbesteding groenonderhoud watergangen en dijken - Tielerwaar | 77000000 | middel | 'dijken' in titel; 'dijken' in beschrijving; organisatie past ('waterschap')
+  Vervolg waterspanningsmetingen grondonderzoek dijkversterkingen Gorinchem-Waarde | 71332000 | middel | 'dijkversterking' in titel; 'dijkversterking' in beschrijving; organisatie past ('waterschap')
+== ws-zuivering  Afvalwaterzuivering (RWZI) en procesautomatisering  (210 tenders)
+  het plaatsen van slibreinigers op rwzi Apeldoorn | 45232420 | middel | 'rwzi' in titel; 'rwzi' in beschrijving; organisatie past ('waterschap')
+  Best Value aanbesteding Procesautomatisering RWZI's | 48000000 | middel | 'procesautomatisering', 'rwzi' in titel; 'procesautomatisering', 'rwzi' in beschrijving; organisatie past ('waterschap')
+  Gistingsinstallatie Echten, veilig en duurzaam | 45252100 | hoog | CPV 45252100 (prefix 45252); 'gistingsinstallatie' in titel; 'gistingsinstallatie', 'rioolwaterzuivering' in beschrijving; organisatie past ('waterschap')
+  Procesautomatisering t.b.v. rioolwaterzuiveringen | 72000000 | middel | 'procesautomatisering', 'rioolwaterzuivering' in titel; 'rioolwaterzuivering' in beschrijving; organisatie past ('waterschap')
+== ws-scada  SCADA en telemetrie waterbeheer  (4 tenders)
+  Raamovereenkomst beheer & onderhoud installed base telemetrie HHNK | 50000000 | middel | 'telemetrie' in titel; 'telemetrie' in beschrijving; organisatie past ('hoogheemraadschap')
+  Marktdialoog industriële automatisering, security, big data en internet of thing | 72000000 | middel | 'industriele automatisering' in titel; organisatie past ('waterschap')
+  Raamovereenkomst leveren en onderhouden van pompen, mengers, vijzels, aandrijvin | 42120000 | middel | 'telemetrie' in titel; 'telemetrie' in beschrijving; organisatie past ('waterschap')
+  SCADA automatisering Waterschap Vallei en Veluwe | 48921000 | middel | 'scada' in titel; 'scada' in beschrijving; organisatie past ('waterschap')
+== ws-belasting  Waterschapsbelastingen en heffing  (6 tenders)
+  Inlezen, digitaliseren, printen, couverteren, archiveren en ter post aanbieden v | 79824000 | middel | 'belastingaanslagen', 'waterschapsheffing' in titel; 'belastingaanslagen', 'waterschapsheffing' in beschrijving; organisatie past ('rijnland')
+  Invorderingsdiensten belastingschulden Hoogheemraadschap Hollands Noorderkwartie | 75242110 | middel | 'invordering' in titel; 'invordering' in beschrijving; organisatie past ('hoogheemraadschap')
+  Invorderingsdiensten | 79940000 | middel | 'invordering' in titel; 'invordering' in beschrijving; organisatie past ('waternet')
+  Deurwaardersdienstverlening tbv Waterschapsbelasting | 75242110 | middel | 'deurwaarder', 'waterschapsbelasting' in titel; 'deurwaarder', 'waterschapsbelasting' in beschrijving; organisatie past ('waternet')
+== ws-peilbeheer  Peilbeheer en sensoren  (16 tenders)
+  Debietmeters en Debietmeetdata (DIG-12468) | 38420000 | middel | CPV 38420000 (prefix 384); 'debietmeter' in titel; 'debietmeter' in beschrijving; organisatie past ('hoogheemraadschap')
+  Debietmetingen (Data-as-a-service) | 71631440 | middel | 'debietmeting' in titel; organisatie past ('waterschap')
+  Beheer Telemetrische grondwaterstandsmetingen Kademuren 2025-2032 | 72316000 | middel | 'grondwaterstand' in titel; 'grondwaterstand' in beschrijving; organisatie past ('waternet')
+  Telemetrisch beheer grondwaterstandsmetingen meetnet Amsterdam 2026-2033 | 72310000 | middel | 'grondwaterstand' in titel; 'grondwatermeetnet', 'grondwaterstand', 'peilbuizen' in beschrijving; organisatie past ('waternet')
