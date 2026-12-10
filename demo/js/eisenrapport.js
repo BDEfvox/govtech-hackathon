@@ -139,7 +139,11 @@
     return uit;
   }
   function bronHtml(id, ruw) {
-    return bronnenVan(id, ruw).map(function (b) { return b.url ? '<a href="' + esc(b.url) + '" target="_blank" rel="noopener">' + esc(b.tekst) + '</a>' : esc(b.tekst); }).join('; ');
+    // Op papier alleen de eerste twee bronnen; de rest staat op het scherm, in Word en in de export.
+    return bronnenVan(id, ruw).map(function (b, i) {
+      var t = b.url ? '<a href="' + esc(b.url) + '" target="_blank" rel="noopener">' + esc(b.tekst) + '</a>' : esc(b.tekst);
+      return i < 2 ? (i ? '; ' : '') + t : '<span class="r-meerbron">; ' + t + '</span>';
+    }).join('');
   }
   // Bron in gewone taal: interne werkbestanden van het team worden "eigen afleiding projectteam".
   function bronTekst(b) {
@@ -222,7 +226,7 @@
     h += '<h2>3. De eisen (' + s.eisen.length + ')</h2>' + hoofdstukken(s.eisen).map(function (g) {
       return '<h3>' + esc(g.naam) + '</h3><ol class="r-eisen">' + g.eisen.map(function (e) {
         return '<li><strong>' + esc(e.titel) + '</strong>' + (e.wettelijk ? ' <em>(wettelijk verplicht)</em>' : '') +
-          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(String(p).replace(/\{\{\s*opdrachtgever\s*\}\}/g, opdrachtgever(state))) + '</p>'; }).join('') : '<br><span class="r-klein">' + esc(eersteZin(e.reden)) + '</span>') +
+          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(String(p).replace(/\{\{\s*opdrachtgever\s*\}\}/g, opdrachtgever(state))) + '</p>'; }).join('') : '<span class="r-klein r-reden"><br>' + esc(eersteZin(e.reden)) + '</span>') +
           '<br><span class="r-klein r-bron">Bron: ' + bronHtml(e.id, e.bron) + '</span></li>';
       }).join('') + '</ol>';
     }).join('');
