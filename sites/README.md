@@ -11,7 +11,7 @@ De generators van de sitegegevens staan nu in `sites/demo/tools/`. De Worker (`s
 de testschermen op `/systeem/` en de API op `/api/*`; `systeem/scripts/bouw-worker.mjs` zet de bestanden klaar in
 `systeem/dist-site/`.
 
-Uitrollen: `cd systeem && npm run deploy` (bouwt de demo mee). De live site vraagt geen wachtwoord. De code voor een
+Uitrollen: `cd systeem && npm run deploy` (neemt de bestaande build `sites/demo/dist/` mee; bouw die eerst met `python3 bouw.py`). De live site vraagt geen wachtwoord. De code voor een
 wachtwoordpoort (`systeem/src/worker/poort.js`) staat in de repo, maar werkt alleen als het Worker-geheim
 `SITE_WACHTWOORD` is gezet; dat is op 10 december 2026 verwijderd.
 `npm run deploy:zonder-site` zet de routekaart op `/` en hoort niet bij de live versie.
