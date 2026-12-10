@@ -41,7 +41,11 @@ function gedownload(st) {
   is('sleutel verandert bij andere context', k !== anders(function (x) { x.aankoop.richtlijnen += ' En nog iets.'; }));
   is('sleutel verandert bij ander niveau', k !== anders(function (x) { CS.tenderNiveau.kies(x, 2, 'Geen BSN in dit zaaksysteem, wij bewaren dat zelf', 'A. Jansen'); }));
   is('sleutel verandert bij andere soort tender', k !== anders(function (x) { x.aankoop.tender = 'ict-saas'; }));
-  is('sleutel verandert bij andere gekozen eisen', k !== anders(function (x) { ER.toevoegen(x, 'Extra eis', 'tender', 'reden'); }));
+  is('sleutel verandert bij andere gekozen eisen', k !== anders(function (x) {
+    var s0 = ER.selectie(x), vrij = s0.eisen.filter(function (e) { return !ER.volgtUitSeal(e, s0.niveau.eis); })[0];
+    ER.weghalen(x, vrij.id, 'tender', 'Past niet bij deze opdracht');
+  }));
+  is('zelf toegevoegde eisen (extra-N) gaan niet naar de API', k === anders(function (x) { ER.toevoegen(x, 'Extra eis', 'tender', 'reden'); }));
   is('sleutel negeert de volgorde van de ids', TS.sleutelVan(body) === TS.sleutelVan(Object.assign({}, body, { gekozen: body.gekozen.slice().reverse() })));
 
   stub(200, fixture);
