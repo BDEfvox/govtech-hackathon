@@ -1,6 +1,6 @@
 # Alleen de kern: een meting
 
-**Deze tak is een meting en wordt niet gemerged.** Hij laat zien hoeveel code er overblijft als het nieuwe systeem (`kern/`, `schermen/`, de dossier-API) het oude vervangt. Hij volgt `t3/kern-en-schermen` (commit `e142d51`, de eindstand van de schermen). In `kern/` en `schermen/` is de code gelijk; alleen drie testbestanden van de kern zijn aangepast (zie "Alleen voor vergelijking" hieronder).
+**Deze tak is een meting en wordt niet gemerged.** Hij laat zien hoeveel code er overblijft als het nieuwe systeem (`kern/`, `schermen/`, de dossier-API) het oude vervangt. Hij volgt `t3/kern-en-schermen` (commit `e142d51`, de eindstand van de schermen). In `kern/` en `schermen/` is de code gelijk; in de tests van de kern zijn twee bestanden aangepast en twee verwijderd (zie "Alleen voor vergelijking" hieronder).
 
 ## Het antwoord
 
