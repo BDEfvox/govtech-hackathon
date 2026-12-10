@@ -12,6 +12,8 @@ const ONZICHTBAAR = /[­​‌‍⁠﻿]/;
 const PRIVATE_USE = /[-]/;
 const LETTER = /\p{L}/u;
 const KLEINE_LETTER = /\p{Ll}/u;
+// Reeks die de normalisatie niet verandert, op hoofdletters na: zichtbare ASCII behalve '-' en '`', met losse spaties.
+const GEWOON = /[!-,.-_a-~]+(?: [!-,.-_a-~]+)*/y;
 
 // Kern van de normalisatie. Met `metKaart` geeft hij ook voor elk uitvoerteken de index in de
 // NFKC-vorm van de invoer terug, zodat context() de originele tekst kan tonen.
@@ -22,13 +24,23 @@ function normaliseerKern(tekst, metKaart) {
   const n = t.length;
   let i = 0;
   while (i < n) {
+    // Snel pad: zo'n reeks in één keer. Met kaart (alleen voor context) gaat het teken voor teken.
+    if (!kaart) {
+      GEWOON.lastIndex = i;
+      const reeks = GEWOON.exec(t);
+      if (reeks) {
+        uit.push(reeks[0].toLowerCase());
+        i = GEWOON.lastIndex;
+        continue;
+      }
+    }
     let c = t[i];
     if (ONZICHTBAAR.test(c)) { i++; continue; }
     if (CURLY_ENKEL.test(c)) c = "'";
     else if (CURLY_DUBBEL.test(c)) c = '"';
     else if (STREEPJES.test(c)) c = '-';
 
-    if (c === '-' && uit.length && LETTER.test(uit[uit.length - 1])) {
+    if (c === '-' && uit.length && LETTER.test(uit[uit.length - 1].slice(-1))) {
       // afbreekstreepje aan het regeleinde: "verwer-\nking" -> "verwerking"
       let j = i + 1;
       while (j < n && (t[j] === ' ' || t[j] === '\t' || t[j] === '\r')) j++;

@@ -3,13 +3,13 @@
 
     python3 site/tools/genereer.py                     # alles
     python3 site/tools/genereer.py --alleen <naam>     # één bestand
+    python3 site/tools/genereer.py --zonder <naam>     # alles behalve dit bestand
 
 Elke uitvoer is deterministisch en wordt pas geschreven als de bronbestanden aanwezig zijn.
 Vereist PyYAML, openpyxl en Node (voor bijlagen-data.js).
 """
 import argparse
 import json
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -24,7 +24,7 @@ SITE_JS = SITE / 'js'
 # --- gedeelde hulpfuncties ---
 
 def _lees_yaml(*delen):
-    return yaml.safe_load(REPO.joinpath(*delen).read_text(encoding='utf-8'))
+    return yaml.load(REPO.joinpath(*delen).read_text(encoding='utf-8'), Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
 
 
 def _json(data, **opties):
@@ -66,13 +66,6 @@ TENDERINVOER_RUNTIME = r'''
     if (tenderId && eigen(ti.perTender, tenderId)) uit = uit.concat(ti.perTender[tenderId]);
     return uit;
   };
-
-  // Lichte route volgens de yaml (lichte_route: true). Geen taalmodel, geen eigen drempel.
-  ti.lichteRoute = function (tenderId) {
-    if (tenderId && eigen(LICHT, tenderId)) return { licht: true, reden: LICHT[tenderId].reden, label: LICHT[tenderId].label };
-    return { licht: false, reden: '', label: '' };
-  };
-  ti.lichteTenders = function () { return Object.keys(LICHT); };
 
   ti.ingevuld = function (veld, waarde) {
     if (veld.type === 'janee') return waarde === true;
@@ -147,13 +140,7 @@ def _maak_invoerveld(v):
 
 
 def genereer_tenderinvoer():
-    pad = REPO / 'contracten' / 'regels' / 'invoer-per-tendersoort.yaml'
-    tekst = pad.read_text(encoding='utf-8')
-    data = yaml.safe_load(tekst)
-    m = re.search(r'^#\s*lichte_route:\s*true bij (.+?)\s*$', tekst, re.M)
-    if not m:
-        raise ValueError('Geen toelichting op lichte_route gevonden in ' + str(pad))
-    uitleg = m.group(1).rstrip('.')
+    data = _lees_yaml('contracten', 'regels', 'invoer-per-tendersoort.yaml')
 
     pool, index = [], {}
 
@@ -166,14 +153,11 @@ def genereer_tenderinvoer():
 
     # Elke vraag staat één keer in de pool P; wat elke soort (of elke soort van een groep) deelt, staat één keer.
     soorten = data['tendersoorten']
-    per_tender, groepen, groep_van, licht = {}, {}, {}, {}
+    per_tender, groepen, groep_van = {}, {}, {}
     for t in soorten:
         groep_van[t['id']] = t['groep']
         groepen.setdefault(t['groep'], []).append(t['id'])
         per_tender[t['id']] = [zet(_maak_invoerveld(v)) for v in t['vragen']]
-        if t.get('lichte_route') is True:
-            reden = 'Lichte route: ' + t['label'] + ' valt onder ' + uitleg + '.'
-            licht[t['id']] = {'label': t['label'], 'reden': reden}
 
     def haal_gedeelde_eruit(ids):
         gedeeld = set.intersection(*[set(per_tender[i]) for i in ids])
@@ -209,7 +193,6 @@ def genereer_tenderinvoer():
         '  ti.perGroep = ' + tabel(per_groep) + ';',
         '  ti.perTender = ' + tabel(per_tender) + ';',
         '  var GROEP = ' + _json(groep_van) + ';',
-        '  var LICHT = ' + _json(licht) + ';',
         TENDERINVOER_RUNTIME,
         "})(typeof window !== 'undefined' ? window : globalThis);",
     ]
@@ -335,9 +318,9 @@ STAPPEN = {
 }
 
 
-def genereer_alles(alleen=None, stil=False):
+def genereer_alles(alleen=None, stil=False, zonder=None):
     regels = []
-    for naam in [alleen] if alleen else STAPPEN:
+    for naam in [alleen] if alleen else [n for n in STAPPEN if n != zonder]:
         if naam not in STAPPEN:
             raise ValueError(f'Onbekende site-generator: {naam}. Kies uit: {", ".join(STAPPEN)}')
         regels.append(STAPPEN[naam]())
@@ -348,8 +331,11 @@ def genereer_alles(alleen=None, stil=False):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description='Genereer afgeleide JS-databestanden voor site/js/.')
-    p.add_argument('--alleen', choices=list(STAPPEN), help='Draai slechts één generator.')
-    genereer_alles(alleen=p.parse_args(argv).alleen)
+    keuze = p.add_mutually_exclusive_group()
+    keuze.add_argument('--alleen', choices=list(STAPPEN), help='Draai slechts één generator.')
+    keuze.add_argument('--zonder', choices=list(STAPPEN), help='Draai alle generators behalve deze.')
+    a = p.parse_args(argv)
+    genereer_alles(alleen=a.alleen, zonder=a.zonder)
     return 0
 
 
