@@ -1,5 +1,7 @@
 ## Bevindingen uit de controlerapporten zonder scenario
 
+> **Historisch.** Stand 10 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../../../sites/README.md)).
+
 Niet elke bevinding laat zich als uitvoerbaar scenario schrijven. Hieronder staat per bevinding waarom niet. Afkortingen: S = `docs/controles/werking-site.md`, Y = `werking-systeem.md`, M = `matrix-model.md`, G = `matrix-gelijk-in-alle-systemen.md`, K = `k-per-tendersoort.md`, D = `d-per-gegevenssoort.md`.
 
 | Bevinding | Waarom geen scenario |
