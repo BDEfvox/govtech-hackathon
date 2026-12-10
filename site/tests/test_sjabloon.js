@@ -319,20 +319,20 @@ function metData(regels, teksten, fn) {
     });
   });
 
-  test('aanpassing en vervallen', function () {
+  test('een via het Kantoor weggehaalde eis vervalt; de nummering sluit aan', function () {
     metEisen(function () {
-      var st = state({ seal3: { a1: { tekst: 'Nieuwe tekst', motivering: 'Eigen motivering' }, a2: { vervallen: true } } });
+      var st = state({ kantoor: [{ soort: 'weghalen', eisId: 'a2' }] });
       var l = S.eisen(st, comp3);
-      assert(l[0].aangepast && l[0].tekst === 'Nieuwe tekst' && l[0].motiveringVrij === 'Eigen motivering');
+      assert(l[0].aangepast === false && l[0].nr === 'E-01');
       assert(l[1].vervallen && l[1].aangepast && l[1].nr === '');
       assert.strictEqual(l[2].nr, 'E-02');
       assert(S.eisen(st, comp2)[0].aangepast === false);
       var pve = S.pve(st, comp3).html;
-      assert(pve.indexOf('Nieuwe tekst') > -1 && pve.indexOf('Alleen SEAL-3') < 0 && pve.indexOf('E-02') > -1);
+      assert(pve.indexOf('Alleen SEAL-3') < 0 && pve.indexOf('E-02') > -1);
       var mot = S.motivering(st, comp3).html;
-      assert(mot.indexOf('Alleen SEAL-3') > -1 && mot.indexOf('Vervallen') > -1 && mot.indexOf('Eigen motivering') > -1);
+      assert(mot.indexOf('Alleen SEAL-3') > -1 && mot.indexOf('Vervallen') > -1);
       assert(mot.indexOf('Aangepast door de jurist: ja') > -1 && mot.indexOf('Gemaakt op') > -1);
-      assert(S.maak(st, comp3).html.indexOf('Nieuwe tekst') > -1 && S.maak(st, comp3).html.indexOf('Alleen SEAL-3') < 0);
+      assert(S.maak(st, comp3).html.indexOf('Alleen SEAL-3') < 0);
       assert(/^programma-van-eisen-seal3-zaak\.doc$/.test(S.pve(st, comp3).bestandsnaam));
       assert(/^motivering-seal3-zaak\.doc$/.test(S.motivering(st, comp3).bestandsnaam));
     });
@@ -467,65 +467,21 @@ function metData(regels, teksten, fn) {
     var wet = S.eisen(st, c).filter(function (e) { return e.wettelijk; });
     assert.ok(wet.length > 0);
     assert.ok(S.eisen(st, c).slice(0, wet.length).every(function (e) { return e.wettelijk; }), 'wettelijke eisen eerst');
-    st.aanpassingen = {}; st.aanpassingen[c.niveau] = {};
-    st.aanpassingen[c.niveau][wet[0].id] = { vervallen: true };
+    st.aanpassingen = { kantoor: [{ soort: 'weghalen', eisId: wet[0].id }] };
     var na = S.eisen(st, c).filter(function (e) { return e.id === wet[0].id; })[0];
     assert.ok(!na.vervallen && na.nr);
     var gewoon = S.eisen(maak(5, 0), c).filter(function (e) { return !e.wettelijk; })[0];
-    st.aanpassingen[c.niveau][gewoon.id] = { vervallen: true, onderbouwing: 'Reden X' };
+    st.aanpassingen.kantoor.push({ soort: 'weghalen', eisId: gewoon.id });
     var g = S.eisen(st, c).filter(function (e) { return e.id === gewoon.id; })[0];
-    assert.ok(g.vervallen && g.onderbouwing === 'Reden X');
+    assert.ok(g.vervallen && !g.nr);
     var md = S.motivering(st, c).html;
-    assert.ok(md.indexOf('Wettelijke ondergrens') > -1 && md.indexOf('Reden X') > -1);
+    assert.ok(md.indexOf('Wettelijke ondergrens') > -1 && md.indexOf('Vervallen ' + g.titel) > -1);
     assert.ok(S.pve(st, c).html.indexOf('Wettelijke ondergrens') > -1);
   });
 })();
 
-/* ---- Verfijningen, voorstellen en toegevoegde eisen ---- */
+/* ---- Verfijningen ---- */
 (function () {
-  function maak(kenmerken, toegevoegd) {
-    return {
-      aankoop: { naam: 'Zaak', organisatie: 'Gemeente X', kritikaliteit: 'kern', tender: 'ict-saas', kenmerken: kenmerken || [] },
-      kolommen: [{ id: 'l0', naam: 'Info', soort: 'openbaar' }], verplaatsingen: {},
-      aanpassingen: toegevoegd ? { toegevoegd: toegevoegd } : {}
-    };
-  }
-  var EIS = 'ict-escrow';
-  function ids(st) { return S.voorstellen(st).map(function (v) { return v.id; }); }
-  function eisIds(st) { return S.compartimenten(st).reduce(function (a, c) { return a.concat(S.eisen(st, c).map(function (e) { return e.id; })); }, []); }
-
-  test('zonder kenmerk: geen voorstel voor de eis', function () {
-    assert.ok(ids(maak()).indexOf(EIS) < 0);
-  });
-
-  test('kenmerk geeft kandidaat met score 3', function () {
-    var v = S.voorstellen(maak(['ict-g-broncode'])).filter(function (x) { return x.id === EIS; })[0];
-    assert.ok(v); assert.strictEqual(v.score, 3); assert.ok(/Kenmerk/.test(v.reden));
-  });
-
-  test('toegevoegde eis staat in eisen, pve en motivering', function () {
-    var st = maak(['ict-g-broncode']);
-    assert.ok(eisIds(st).indexOf(EIS) < 0);
-    st = maak(['ict-g-broncode'], [EIS]);
-    assert.ok(eisIds(st).indexOf(EIS) >= 0);
-    var c = S.compartimenten(st)[0];
-    var titel = CS.sjabloonTeksten.artikelen.filter(function (a) { return a.id === EIS; })[0].titel;
-    assert.ok(S.pve(st, c).voorbeeldHtml.indexOf(titel) >= 0);
-    var m = S.motivering(st, c).voorbeeldHtml;
-    assert.ok(m.indexOf(titel) >= 0); assert.ok(/Kenmerk/.test(m));
-    assert.ok(S.maak(st, c).voorbeeldHtml.indexOf(titel) >= 0);
-    assert.ok(S.afgevallen(st, c).every(function (x) { return x.id !== EIS; }));
-  });
-
-  test('wettelijke ondergrens ongewijzigd', function () {
-    var a = maak(), b = maak(['ict-g-broncode'], [EIS]);
-    function wet(st) { var c = S.compartimenten(st)[0]; return S.eisen(st, c).filter(function (e) { return e.wettelijk; }).map(function (e) { return e.id + e.ondergrens; }); }
-    assert.deepStrictEqual(wet(b), wet(a));
-    assert.strictEqual(S.compartimenten(a)[0].niveau, S.compartimenten(b)[0].niveau);
-    var basis = eisIds(a);
-    basis.forEach(function (id) { assert.ok(eisIds(b).indexOf(id) >= 0); });
-  });
-
   test('alle kenmerk-eisen verwijzen naar bestaande artikel-id\'s', function () {
     var ok = {};
     CS.sjabloonTeksten.artikelen.forEach(function (a) { ok[a.id] = 1; });
@@ -545,7 +501,7 @@ function metData(regels, teksten, fn) {
   });
 })();
 
-/* ---- Wet-links, toch opnemen en bronnenlijst ---- */
+/* ---- Wet-links ---- */
 (function () {
   function maak() {
     return {
@@ -572,41 +528,6 @@ function metData(regels, teksten, fn) {
     var meer = S.wetBronnen('Burgerlijk Wetboek art. 7:457; Wetboek van Strafrecht art. 272');
     assert.strictEqual(meer.length, 2); assert.strictEqual(meer[0].url, '');
     assert.strictEqual(S.wettelijkRegel({ wettelijk: true, ondergrens: 'AVG art. 32' }), 'Wettelijk: AVG art. 32. Bron: AVG');
-  });
-
-  test('toch opnemen komt in eisen, pve en motivering; weghalen kan', function () {
-    var st = maak(), c = comp(st);
-    var uit = S.afgevallen(st, c).filter(function (x) { return !/ontbreekt/.test(x.reden); });
-    assert.ok(uit.length > 0);
-    var id = uit[0].id;
-    assert.ok(S.eisen(st, c).every(function (e) { return e.id !== id; }));
-    S.opnemen(st, c, id, 'Omdat het hier nodig is.');
-    var e = S.eisen(st, c).filter(function (x) { return x.id === id; })[0];
-    assert.ok(e && e.opgenomen && e.nr, 'eis staat in de lijst');
-    assert.ok(S.afgevallen(st, c).every(function (x) { return x.id !== id; }));
-    assert.ok(S.pve(st, c).html.indexOf(e.titel) > -1);
-    var mot = S.motivering(st, c).html;
-    assert.ok(mot.indexOf(e.titel) > -1 && mot.indexOf('Omdat het hier nodig is') > -1);
-    assert.ok(S.maak(st, c).html.length > 0);
-    S.weghalen(st, c, id);
-    assert.ok(S.eisen(st, c).every(function (x) { return x.id !== id; }));
-    assert.ok(S.afgevallen(st, c).some(function (x) { return x.id === id; }));
-  });
-
-  test('bronnenlijst bevat alleen gebruikte bronnen', function () {
-    var st = maak(), c = comp(st);
-    var l = S.bronnen(st, [c]);
-    assert.ok(l.length > 0);
-    l.forEach(function (b, i) { assert.strictEqual(b.nr, i + 1); assert.ok(b.label); });
-    var urls = l.map(function (b) { return b.url; }).filter(Boolean);
-    assert.strictEqual(new Set(urls).size, urls.length, 'geen dubbele bronnen');
-    var gebruikt = S.eisen(st, c).filter(function (e) { return !e.vervallen; });
-    var tekst = gebruikt.map(function (e) { return e.bron + ' ' + e.ondergrens; }).join(' ');
-    assert.ok(/AVG/.test(tekst));
-    assert.ok(l.some(function (b) { return /^https:\/\/eur-lex\.europa\.eu\/eli\/reg\/2016\/679/.test(b.url); }));
-    assert.strictEqual(S.bronnen(st, []).length, 0);
-    assert.ok(!l.some(function (b) { return b.id === 'bio' || b.id === 'arbit'; }) || /BIO|ARBIT/.test(tekst));
-    assert.ok(l.every(function (b) { return !b.url || /^https?:\/\//.test(b.url); }));
   });
 })();
 
@@ -665,18 +586,6 @@ function metData(regels, teksten, fn) {
     assert.strictEqual((d.html.match(/id="pve-seal/g) || []).length, n);
     assert.strictEqual((d.html.match(/id="contract-seal/g) || []).length, n);
     assert.ok(d.html.indexOf('Programma van Eisen') < d.html.indexOf('Motivering per eis'));
-  });
-
-  test('weggevallen eis heeft beide redenregels', function () {
-    var st = maak();
-    S.kiesContract(st, 'perceel');
-    var c = percelen(st)[0];
-    var uit = S.afgevallen(st, c);
-    assert.ok(uit.length > 0);
-    uit.forEach(function (x) {
-      assert.ok(x.reden && x.reden.length > 3, 'reden: ' + x.id);
-      assert.ok(x.toch && x.toch.length > 3, 'toch-tekst: ' + x.id);
-    });
   });
 })();
 

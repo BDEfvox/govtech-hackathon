@@ -196,34 +196,10 @@
     return tabel(['Kenmerk', 'Waarde'], rijen, ctx);
   }
 
+  // De tendersoort van de state waarvoor nu een document wordt gebouwd; bepaalt welke artikelen meedoen.
   var huidigeTender = '';
-  var huidigeToegevoegd = [];
   function zetKeuze(state) {
     huidigeTender = (state && state.aankoop && state.aankoop.tender) || '';
-    var t = state && state.aanpassingen && state.aanpassingen.toegevoegd;
-    huidigeToegevoegd = Array.isArray(t) ? t : [];
-    var o = state && state.aanpassingen && state.aanpassingen.opgenomen;
-    huidigeOpgenomen = (o && typeof o === 'object') ? o : {};
-  }
-  // Toch opgenomen eisen (per niveau): state.aanpassingen.opgenomen[niveau][eisId] = { motivering }
-  var huidigeOpgenomen = {};
-  function opgenomenVan(niveau, id) {
-    var n = huidigeOpgenomen[niveau];
-    var x = n && id != null ? n[id] : null;
-    return (x && typeof x === 'object') ? x : null;
-  }
-  function opgenomenStore(state, compartiment) {
-    if (!state.aanpassingen || typeof state.aanpassingen !== 'object') state.aanpassingen = {};
-    if (!state.aanpassingen.opgenomen || typeof state.aanpassingen.opgenomen !== 'object') state.aanpassingen.opgenomen = {};
-    var o = state.aanpassingen.opgenomen;
-    if (!o[compartiment.niveau] || typeof o[compartiment.niveau] !== 'object') o[compartiment.niveau] = {};
-    return o[compartiment.niveau];
-  }
-  function opnemen(state, compartiment, id, motivering) {
-    opgenomenStore(state, compartiment)[id] = { motivering: String(motivering || '').trim() };
-  }
-  function weghalen(state, compartiment, id) {
-    delete opgenomenStore(state, compartiment)[id];
   }
   function tenderLabel(id) {
     var l = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
@@ -234,8 +210,6 @@
   function selecteer(items, compartiment) {
     var soorten = compartiment.soorten || [];
     return (Array.isArray(items) ? items : []).filter(function (x) {
-      if (x && huidigeToegevoegd.indexOf(x.id) >= 0 && compartiment.niveau !== 'uitzoeken') return true;
-      if (x && compartiment.niveau !== 'uitzoeken' && opgenomenVan(compartiment.niveau, x.id)) return true;
       if (!x || !Array.isArray(x.niveaus) || x.niveaus.indexOf(compartiment.niveau) < 0) return false;
       if (Array.isArray(x.alsTender) && x.alsTender.length && huidigeTender && x.alsTender.indexOf(huidigeTender) < 0) return false;
       var als = x.alsSoort;
@@ -256,10 +230,8 @@
     return l.length > 1 ? l.slice(0, -1).join(', ') + ' of ' + l[l.length - 1] : (l[0] || '');
   }
   // Reden waarom een artikel niet in dit compartiment komt; '' als het er wel in komt.
-  function afvalReden(x, compartiment, soorten, zonderKeuze) {
+  function afvalReden(x, compartiment, soorten) {
     if (!x || !Array.isArray(x.niveaus) || !x.niveaus.length) return 'Van deze eis ontbreekt het niveau waarop hij geldt.';
-    if (!zonderKeuze && x.id != null && huidigeToegevoegd.indexOf(x.id) >= 0) return '';
-    if (!zonderKeuze && x.id != null && opgenomenVan(compartiment.niveau, x.id)) return '';
     if (x.niveaus.indexOf(compartiment.niveau) < 0) {
       var r = niveauRang(compartiment.niveau);
       var rangen = x.niveaus.map(niveauRang);
@@ -281,18 +253,6 @@
     }
     return '';
   }
-  // Waarom u een weggevallen eis misschien toch wilt: afgeleid uit de motivering of het doel van het artikel.
-  function tochTekst(x) {
-    if (!x) return '';
-    var m = x.motivering || {};
-    var bron = [x.toelichting, m.conclusie, m.grondslag].filter(function (z) { return typeof z === 'string' && z.trim(); })[0];
-    if (!bron) {
-      var l0 = lijst(x.leden)[0];
-      if (typeof l0 === 'string' && l0.trim()) return 'De eis regelt het volgende: ' + l0.trim().replace(/\{\{[^}]*\}\}/g, '...');
-      return 'De eis kan helpen als uw situatie afwijkt van wat wij hebben aangenomen.';
-    }
-    return bron.trim();
-  }
   // Elk artikel dat niet in dit compartiment komt, met de reden.
   function afgevallen(state, compartiment) {
     if (!compartiment || compartiment.niveau === 'uitzoeken') return [];
@@ -301,7 +261,7 @@
     var uit = [];
     (Array.isArray(teksten().artikelen) ? teksten().artikelen : []).forEach(function (x, i) {
       var reden = afvalReden(x, compartiment, soorten);
-      if (reden) uit.push({ id: x && x.id != null ? String(x.id) : 'artikel-' + (i + 1), titel: (x && x.titel) || 'Eis zonder titel', reden: reden, toch: tochTekst(x) });
+      if (reden) uit.push({ id: x && x.id != null ? String(x.id) : 'artikel-' + (i + 1), titel: (x && x.titel) || 'Eis zonder titel', reden: reden });
     });
     return uit;
   }
@@ -379,7 +339,7 @@
 
     var artikelen = selecteer(T.artikelen, compartiment);
     var groepen = [], index = {};
-    artikelen = artikelen.filter(function (a) { var aa = aanpassing(state, compartiment, a.id); return !(aa && aa.vervallen); });
+    artikelen = artikelen.filter(function (a) { return !kantoorWeg(state, a.id); });
     artikelen.forEach(function (a) {
       var key = a.hoofdstuk || '';
       if (!(key in index)) { index[key] = groepen.length; groepen.push({ naam: key, items: [] }); }
@@ -393,9 +353,7 @@
       g.items.forEach(function (a) {
         nr++;
         h.push('<h3>Artikel ' + nr + ' ' + t(a.titel || '', ctx) + '</h3>');
-        var aaa = aanpassing(state, compartiment, a.id);
-        var leden = (aaa && typeof aaa.tekst === 'string' && aaa.tekst.trim()) ? aaa.tekst.split(/\n+/).filter(Boolean) : lijst(a.leden);
-        leden.forEach(function (lid, i) { h.push('<p>' + nr + '.' + (i + 1) + ' ' + t(lid, ctx) + '</p>'); });
+        lijst(a.leden).forEach(function (lid, i) { h.push('<p>' + nr + '.' + (i + 1) + ' ' + t(lid, ctx) + '</p>'); });
         h.push(toelichting(a.toelichting, ctx));
         h.push(bron(a.bron, ctx));
       });
@@ -478,13 +436,6 @@
 
   // ---------- eisen met motivering (V4) ----------
 
-  function aanpassing(state, compartiment, id) {
-    var a = state && state.aanpassingen;
-    var n = a && compartiment && a[compartiment.niveau];
-    var x = n && id != null ? n[id] : null;
-    if (!(x && typeof x === 'object') && kantoorWeg(state, id)) return { vervallen: true };
-    return (x && typeof x === 'object') ? x : null;
-  }
   // Een eis die de ambtenaar via het Kantoor heeft weggehaald (state.aanpassingen.kantoor) geldt niet meer; de wettelijke ondergrens blijft.
   function kantoorWeg(state, id) {
     var w = state && state.aanpassingen && state.aanpassingen.kantoor;
@@ -540,67 +491,6 @@
     return { grondslag: grondslag, feiten: feiten, overweging: overweging, conclusie: conclusie };
   }
 
-  function motiveringTekst(eis) {
-    if (eis.motiveringVrij) return eis.motiveringVrij;
-    var m = eis.motivering || {};
-    return ['Grondslag: ' + m.grondslag, 'Feiten: ' + m.feiten, 'Overweging: ' + m.overweging, 'Conclusie: ' + m.conclusie].join('\n');
-  }
-
-  // ---------- voorgestelde extra eisen (V9) ----------
-  function scoreVoor(state, art) {
-    var w = (regels().voorstellen) || {};
-    var a = (state && state.aankoop) || {};
-    var kens = Array.isArray(a.kenmerken) ? a.kenmerken : [];
-    var punten = 0, redenen = [];
-    var gekoppeld = kens.filter(function (kid) {
-      var kk = CS.verfijningen && typeof CS.verfijningen.zoek === 'function' ? CS.verfijningen.zoek(kid) : null;
-      return kk && Array.isArray(kk.eisen) && kk.eisen.indexOf(art.id) >= 0;
-    });
-    if (gekoppeld.length) {
-      punten += w.kenmerk != null ? w.kenmerk : 3;
-      redenen.push('Kenmerk: ' + gekoppeld.map(function (kid) { return CS.verfijningen.zoek(kid).label; }).join(', '));
-    }
-    return { score: punten, reden: redenen.join('; ') };
-  }
-  // Artikelen die in geen enkel compartiment zitten, zonder de toegevoegde eisen.
-  function basisIds(state, comps) {
-    var bewaard = huidigeToegevoegd;
-    zetKeuze(state);
-    var t = huidigeTender;
-    huidigeToegevoegd = [];
-    var ids = {};
-    (comps || []).forEach(function (c) {
-      if (!c || c.niveau === 'uitzoeken') return;
-      selecteer(teksten().artikelen, c).forEach(function (x) { ids[x.id] = true; });
-    });
-    huidigeTender = t; huidigeToegevoegd = bewaard;
-    return ids;
-  }
-  function voorstellen(state, comps) {
-    comps = comps || compartimenten(state);
-    var w = (regels().voorstellen) || {};
-    var drempel = w.drempel != null ? w.drempel : 0, max = w.maximum != null ? w.maximum : 8;
-    var inBasis = basisIds(state, comps);
-    var toegevoegd = (state && state.aanpassingen && Array.isArray(state.aanpassingen.toegevoegd)) ? state.aanpassingen.toegevoegd : [];
-    var uit = [], vast = [];
-    (Array.isArray(teksten().artikelen) ? teksten().artikelen : []).forEach(function (x, i) {
-      if (!x || inBasis[x.id]) return;
-      var sc = scoreVoor(state, x);
-      var isToe = toegevoegd.indexOf(x.id) >= 0;
-      var rij = { id: x.id, titel: x.titel || x.id, score: sc.score, reden: sc.reden || (isToe ? 'Door u toegevoegd.' : ''), toegevoegd: isToe, volgorde: i };
-      if (isToe) vast.push(rij);
-      else if (sc.score > drempel) uit.push(rij);
-    });
-    uit.sort(function (p, q) { return q.score - p.score || p.volgorde - q.volgorde; });
-    return vast.concat(uit.slice(0, max));
-  }
-  // Reden bij een toegevoegde eis, voor het motiveringsdocument.
-  function voorstelReden(state, id) {
-    var art = (Array.isArray(teksten().artikelen) ? teksten().artikelen : []).filter(function (x) { return x && x.id === id; })[0];
-    if (!art) return '';
-    return scoreVoor(state, art).reden || 'Door de gebruiker toegevoegd';
-  }
-
   // ---------- wettelijke bronnen ----------
   function wetLinks() { return regels().wetLinks || {}; }
   // Herkent de wet aan het begin van een ondergrens-deel. Geen treffer: naam zonder link.
@@ -632,35 +522,6 @@
     if (!e || !e.wettelijk || !e.ondergrens) return '';
     return 'Wettelijk: ' + e.ondergrens.replace(/\.$/, '') + '. Bron: ' + (e.wetten || wetBronnen(e.ondergrens)).map(function (w) { return w.naam; }).join(', ');
   }
-  // Bronnen in het sjabloon: herkenning van de bronnen uit de teksten aan de brontekst van een eis.
-  var BRON_HERKENNING = {
-    esb: /\bESB\b/, 'dh-edepot': /Den Haag conceptovereenkomst e-depot/, 'dh-bieb': /Nieuw Haags Bibliotheeksysteem/, gibit: /GIBIT 2025/,
-    arbit: /ARBIT/, avg: /\bAVG\b/, ecsf: /EU Cloud Sovereignty Framework/, cloudbeleid: /cloudbeleid/i,
-    'data-act': /Data Act/, bio: /\bBIO\b/, aw: /Aanbestedingswet/
-  };
-  // Genummerde lijst van alle bronnen die in de getoonde eisen voorkomen: [{ nr, id, label, url }]
-  function bronnenLijst(state, comps) {
-    var uit = [], gezien = {};
-    function voeg(id, label, url) {
-      var sleutel = url || ('id:' + id);
-      if (gezien[sleutel]) return;
-      gezien[sleutel] = true;
-      uit.push({ nr: uit.length + 1, id: id, label: label, url: url || '' });
-    }
-    var bekend = Array.isArray(teksten().bronnen) ? teksten().bronnen : [];
-    var alle = [];
-    (comps || []).forEach(function (c) { eisen(state, c).forEach(function (e) { if (!e.vervallen) alle.push(e); }); });
-    bekend.forEach(function (b) {
-      var re = BRON_HERKENNING[b.id];
-      if (!re) return;
-      var gebruikt = alle.some(function (e) { return re.test(e.bron || '') || re.test(e.ondergrens || ''); });
-      if (gebruikt) voeg(b.id, b.label || b.id, /^https?:\/\//i.test(b.url || '') ? b.url : '');
-    });
-    alle.forEach(function (e) {
-      (e.wetten || []).forEach(function (w) { voeg('wet-' + slug(w.naam), w.naam, w.url); });
-    });
-    return uit;
-  }
 
   function eisen(state, compartiment) {
     if (!compartiment || compartiment.niveau === 'uitzoeken') return [];
@@ -682,7 +543,6 @@
       g.forEach(function (paar) {
         var a = paar[0];
         var id = a.id != null ? String(a.id) : 'artikel-' + (paar[1] + 1);
-        var aa = aanpassing(state, compartiment, id);
         var eis = {
           id: id, nr: '', titel: vul(a.titel || '', ctx), hoofdstuk: vul(a.hoofdstuk || '', ctx),
           tekst: plat(a.leden, ctx), motivering: bouwMotivering(state, compartiment, a, ctx),
@@ -690,25 +550,8 @@
           ondergrens: isWettelijk(a) ? vul(a.ondergrens || '', ctx) : ''
         };
         if (eis.wettelijk) eis.wetten = wetBronnen(eis.ondergrens);
-        var opg = opgenomenVan(compartiment.niveau, id);
-        var basisReden = opg ? afvalReden(a, compartiment, compartiment.soorten || [], true) : '';
-        if (opg && basisReden) {
-          eis.opgenomen = true;
-          eis.opgenomenMotivering = typeof opg.motivering === 'string' ? opg.motivering : '';
-          eis.motivering.feiten = [eis.motivering.feiten, 'Deze eis viel weg. Reden: ' + basisReden.replace(/\.$/, '') + '. De gebruiker heeft hem toch opgenomen.' +
-            (eis.opgenomenMotivering ? ' Motivering: ' + eis.opgenomenMotivering.replace(/\.$/, '') + '.' : '')].filter(Boolean).join(' ');
-        }
-        if (huidigeToegevoegd.indexOf(id) >= 0 && (a.niveaus || []).indexOf(compartiment.niveau) < 0) {
-          eis.toegevoegd = true;
-          var rd = voorstelReden(state, id);
-          eis.motivering.feiten = [eis.motivering.feiten, 'Deze eis is op verzoek toegevoegd. Reden: ' + rd.replace(/\.$/, '') + '.'].filter(Boolean).join(' ');
-        }
-        if (aa) {
-          if (typeof aa.tekst === 'string' && aa.tekst.trim()) { eis.tekst = aa.tekst; eis.aangepast = true; }
-          if (typeof aa.motivering === 'string' && aa.motivering.trim()) { eis.motiveringVrij = aa.motivering; eis.aangepast = true; }
-          if (aa.vervallen && !eis.wettelijk) { eis.vervallen = true; eis.aangepast = true; }
-          if (typeof aa.onderbouwing === 'string' && aa.onderbouwing.trim()) eis.onderbouwing = aa.onderbouwing.trim();
-        }
+        // Een eis die via het Kantoor is weggehaald, vervalt (de wettelijke ondergrens niet).
+        if (kantoorWeg(state, id) && !eis.wettelijk) { eis.vervallen = true; eis.aangepast = true; }
         if (!eis.vervallen) { nr++; eis.nr = 'E-' + (nr < 10 ? '0' : '') + nr; }
         uit.push(eis);
       });
@@ -811,16 +654,10 @@
       h.push('<h4>Eis</h4>');
       h.push(e.vervallen ? '<p>Deze eis is door de jurist laten vervallen.</p>' : regelsHtml(e.tekst, ctx));
       if (e.ondergrens) h.push('<p>' + esc(wettelijkRegel(e)) + '</p>');
-      if (e.motiveringVrij) {
-        h.push('<h4>Motivering (aangepast door de jurist)</h4>');
-        h.push(regelsHtml(e.motiveringVrij, ctx));
-      } else {
-        [['Grondslag', 'grondslag'], ['Feiten', 'feiten'], ['Overweging', 'overweging'], ['Conclusie', 'conclusie']].forEach(function (x) {
-          h.push('<h4>' + x[0] + '</h4>');
-          h.push(regelsHtml(e.motivering[x[1]], ctx));
-        });
-      }
-      if (e.onderbouwing) h.push('<h4>Onderbouwing van de afwijking</h4>\n' + regelsHtml(e.onderbouwing, ctx));
+      [['Grondslag', 'grondslag'], ['Feiten', 'feiten'], ['Overweging', 'overweging'], ['Conclusie', 'conclusie']].forEach(function (x) {
+        h.push('<h4>' + x[0] + '</h4>');
+        h.push(regelsHtml(e.motivering[x[1]], ctx));
+      });
       h.push('<p>Aangepast door de jurist: ' + (e.aangepast ? 'ja' : 'nee') + '</p>');
     });
     h.push(afgevallenHtml(state, compartiment, ctx, 'h2'));
@@ -1139,13 +976,9 @@
       x.lijst.forEach(function (e) {
         h.push('<p><strong>' + esc(e.vervallen ? 'Vervallen' : e.nr) + ' ' + esc(e.titel) + '</strong></p>');
         if (e.vervallen) { h.push('<p>Deze eis is door de jurist laten vervallen.</p>'); return; }
-        if (e.motiveringVrij) h.push(regelsHtml(e.motiveringVrij, x.cx));
-        else {
-          [['Grondslag', 'grondslag'], ['Feiten', 'feiten'], ['Overweging', 'overweging'], ['Conclusie', 'conclusie']].forEach(function (y) {
-            h.push('<p><em>' + y[0] + ':</em> ' + markeer(esc(e.motivering[y[1]] || ''), x.cx) + '</p>');
-          });
-        }
-        if (e.onderbouwing) h.push('<p><em>Onderbouwing van de afwijking:</em> ' + markeer(esc(e.onderbouwing), x.cx) + '</p>');
+        [['Grondslag', 'grondslag'], ['Feiten', 'feiten'], ['Overweging', 'overweging'], ['Conclusie', 'conclusie']].forEach(function (y) {
+          h.push('<p><em>' + y[0] + ':</em> ' + markeer(esc(e.motivering[y[1]] || ''), x.cx) + '</p>');
+        });
       });
     });
     h.push('<h2>Niet uitbesteed</h2>');
@@ -1267,11 +1100,10 @@
   CS.sjabloon = {
     maak: maak, download: download, verantwoording: verantwoording, downloadVerantwoording: downloadVerantwoording,
     eisen: eisen, pve: pve, motivering: motivering, downloadPve: downloadPve, downloadMotivering: downloadMotivering,
-    afgevallen: afgevallen, voorstellen: voorstellen, voorstelReden: voorstelReden, svbOverzicht: svbOverzicht, tender: tender, downloadTender: downloadTender, compartimenten: compartimenten, buitenKolommen: buitenKolommen,
+    afgevallen: afgevallen, svbOverzicht: svbOverzicht, tender: tender, downloadTender: downloadTender, compartimenten: compartimenten, buitenKolommen: buitenKolommen,
     splitsAdvies: splitsAdvies, contractAdvies: contractAdvies, kiesContract: kiesContract, adviesVoor: adviesVoor, kiesSplits: kiesSplits, splitsTekst: splitsTekst,
-    wetVan: wetVan, wetBronnen: wetBronnen, wettelijkRegel: wettelijkRegel, bronnen: bronnenLijst,
-    opnemen: opnemen, weghalen: weghalen,
+    wetVan: wetVan, wetBronnen: wetBronnen, wettelijkRegel: wettelijkRegel,
     alles: alles, downloadAlles: downloadAlles,
-    motiveringTekst: motiveringTekst, slug: slug, datumNl: datumNl
+    slug: slug, datumNl: datumNl
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
