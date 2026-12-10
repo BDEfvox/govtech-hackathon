@@ -303,7 +303,7 @@
   function matrixHtml() {
     var r = regels();
     var h = '<p>Het niveau volgt uit twee dingen: hoe belangrijk het proces is (de kritikaliteit) en hoe gevoelig de gegevens zijn (de classificatie).</p>';
-    h += '<p>Deze site rekent met vaste regels en gebruikt geen taalmodel. SVB-profiel A, B en C horen indicatief bij SEAL-2, SEAL-3 en SEAL-4. Wettelijke eisen blijven altijd de ondergrens.</p>';
+    h += '<p>Het niveau komt uit vaste regels, niet uit een taalmodel. Alleen de tenderspecifieke eisen en waarden voor open plekken stelt een taalmodel voor; u beslist erover. SVB-profiel A, B en C horen indicatief bij SEAL-2, SEAL-3 en SEAL-4. Wettelijke eisen blijven altijd de ondergrens.</p>';
     var nrs = lijstVan(r.niveauRegels);
     function regelVan(id) { return nrs.filter(function (x) { return x && x.id === id; })[0]; }
     function lbl(id) { return id ? niveauInfo(id).label : ''; }
