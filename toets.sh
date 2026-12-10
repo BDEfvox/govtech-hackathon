@@ -1,7 +1,7 @@
 #!/bin/sh
 # Draait alle tests van de repository en geeft per onderdeel één regel.
 #   ./toets.sh              alle tests (ongeveer een halve minuut)
-#   ./toets.sh --doorklik   daarna ook de doorkliktest van de site in headless Chrome (ongeveer een minuut)
+#   ./toets.sh --doorklik   daarna ook de doorkliktest van de site in headless Chrome (ongeveer tien seconden)
 # Nodig: Node 20+, en Python 3.10+ met pytest, pyyaml, python-docx en openpyxl.
 # Een andere Python kiezen: PYTHON=/pad/naar/python ./toets.sh
 cd "$(dirname "$0")" || exit 2

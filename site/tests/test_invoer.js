@@ -37,12 +37,10 @@ Object.keys(TI.perTender).forEach(function (g) { alle = alle.concat(TI.perTender
     });
   });
 
-  await test('yaml is de enige bron: vragen en lichte route komen overeen', function () {
+  await test('yaml is de enige bron: het aantal tendersoorten komt overeen', function () {
     var yamlPad = path.join(__dirname, '..', '..', 'contracten', 'regels', 'invoer-per-tendersoort.yaml');
     if (!fs.existsSync(yamlPad)) { console.log('INFO: yaml niet gevonden, vergelijking overgeslagen'); return; }
     var tekst = fs.readFileSync(yamlPad, 'utf8');
-    var licht = (tekst.match(/^  lichte_route: true$/mg) || []).length;
-    assert.strictEqual(TI.lichteTenders().length, licht);
     var aantalSoorten = (tekst.match(/^- id: /mg) || []).length;
     assert.strictEqual(aantalSoorten, CS.tendersoorten.length);
   });

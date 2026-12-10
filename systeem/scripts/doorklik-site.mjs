@@ -307,6 +307,8 @@ async function startChrome(pad, zichtbaar) {
     '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-component-update',
     '--disable-sync', '--disable-extensions', '--disable-default-apps', '--mute-audio', '--hide-scrollbars',
     '--disable-features=Translate,MediaRouter,OptimizationHints', '--password-store=basic', '--use-mock-keychain',
+    // De runs draaien tegelijk: een pagina op de achtergrond moet gewoon blijven tekenen.
+    '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
   ];
   if (!zichtbaar) args.unshift('--headless=new');
   args.push('about:blank');
@@ -559,6 +561,21 @@ class Tabblad {
       await slaap(50);
     }
     return false;
+  }
+
+  // Wacht op het zichtbare resultaat: geen verzoek meer open en het beeld (scrollstand, hoogte, tekst, focus) staat stil.
+  async wachtOpBeeld(max = 20000) {
+    const beeld = () => this.evalueer(async () => {
+      await tweeFrames();
+      return [window.scrollY, document.body.scrollHeight, norm(document.body.innerText), beschrijf(document.activeElement)].join('|');
+    });
+    let vorig = await beeld();
+    await this.wachtTot(async () => {
+      const nu = await beeld();
+      const stil = !this.open.size && nu === vorig;
+      vorig = nu;
+      return stil;
+    }, { ms: max, elke: 30 });
   }
 
   async ga(url) {
@@ -831,7 +848,7 @@ async function loopRoute(tab, run, basis, casus) {
   run.pass(`route begint (${route.naam})`, `naar scherm ${eerste.stap}`);
   info = eerste;
   for (let n = 0; n < SITE.maxSchermen; n++) {
-    await tab.wachtNetwerkStil(300, 5000);
+    await tab.wachtOpBeeld(5000);
     run.schermen.push(info);
     tab.stap = `scherm ${info.stap}`;
     if (info.stap === SITE.resultaatStap) break;
@@ -1039,9 +1056,7 @@ async function klikEnMeet(tab, run, spec, ctx, anker, naam, optioneel = false) {
     run.fail(label, `klik op ${voor.beschrijving} kwam aan op ${k.op}${voor.raak ? '' : ` (bovenop het klikpunt lag ${voor.boven})`}`);
     return false;
   }
-  await slaap(250);
-  await tab.wachtNetwerkStil(400, 20000);
-  await slaap(200);
+  await tab.wachtOpBeeld();
   const na = await tab.meetNa(ctx, anker);
   const dy = na.scrollY - voor.scrollY;
   // Toetsenbord en schermlezer: na een klik in het paneel moet de focus in het paneel blijven, niet terugvallen op <body>.
@@ -1074,7 +1089,8 @@ async function draaiRun(cdp, basis, casus, route, breedte, uitMap, opties) {
   await fs.mkdir(run.map, { recursive: true });
   // Elke run een eigen, lege browsercontext: geen localStorage of sessionStorage van een vorige run.
   const { browserContextId } = await cdp.stuur('Target.createBrowserContext', { disposeOnDetach: true });
-  const { targetId } = await cdp.stuur('Target.createTarget', { url: 'about:blank', browserContextId });
+  // newWindow: de runs draaien tegelijk, en een tabblad op de achtergrond tekent geen frames.
+  const { targetId } = await cdp.stuur('Target.createTarget', { url: 'about:blank', browserContextId, newWindow: true });
   const { sessionId } = await cdp.stuur('Target.attachToTarget', { targetId, flatten: true });
   const tab = new Tabblad(cdp, sessionId, run, [new URL(basis).host]);
   const t0 = Date.now();
@@ -1223,19 +1239,15 @@ async function hoofd() {
   const site = await haalCasussen(cdp, basis);
   if (!site) throw new Error('CS.casussen niet gevonden in de site.');
   const gekozen = kies(site.casussen, opties.casussen).map(casusWaarden);
-  const runs = [];
-  for (const c of gekozen) {
-    for (const route of opties.routes) {
-      for (const b of opties.breedtes) {
-        process.stdout.write(`… ${c.id} · ${ROUTES[route].naam} · ${b} px`);
-        const run = await draaiRun(cdp, basis, c, route, b, uit, opties);
-        run.casusWaarden = c;
-        const nFail = run.controles.filter((x) => x.status === 'FAIL').length;
-        process.stdout.write(`  ${nFail ? `${nFail} FAIL` : 'ok'} (${run.duur} s)\n`);
-        runs.push(run);
-      }
-    }
-  }
+  // Alle runs tegelijk (elk in een eigen browsercontext); het rapport houdt de volgorde casus, route, breedte.
+  const combinaties = gekozen.flatMap((c) => opties.routes.flatMap((route) => opties.breedtes.map((b) => ({ c, route, b }))));
+  const runs = await Promise.all(combinaties.map(async ({ c, route, b }) => {
+    const run = await draaiRun(cdp, basis, c, route, b, uit, opties);
+    run.casusWaarden = c;
+    const nFail = run.controles.filter((x) => x.status === 'FAIL').length;
+    console.log(`… ${c.id} · ${ROUTES[route].naam} · ${b} px  ${nFail ? `${nFail} FAIL` : 'ok'} (${run.duur} s)`);
+    return run;
+  }));
   const info = { basis, root: opties.url ? opties.url : opties.root, uit };
   console.log(rapport(runs, info));
   const json = runs.map(({ pass, fail, skip, oordeel, ...rest }) => rest);
