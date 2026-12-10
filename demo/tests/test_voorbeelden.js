@@ -6,7 +6,8 @@ global.CS = {}; global.window = global;
   .forEach(function (f) { require('../js/' + f + '.js'); });
 var fout = 0;
 function is(naam, ok) { if (ok) console.log('ok   ' + naam); else { fout++; console.log('MISLUKT  ' + naam); } }
-var verwacht = { zaaksysteem: [3, 78], ministerie: [3, 76], forensisch: [3, 68], bag: [2, 74], standaardsoftware: [2, 68], hent: [3, 77] };
+// 10 dec: ministerie -> ict-m365 en hent -> ict-beheer (soorten met veel TenderNed-data).
+var verwacht = { zaaksysteem: [3, 78], ministerie: [3, 78], forensisch: [3, 68], bag: [2, 74], standaardsoftware: [2, 68], hent: [3, 75] };
 is('zes voorbeelden', CS.casussen.length === 6);
 Object.keys(verwacht).forEach(function (id) {
   var st = {};
