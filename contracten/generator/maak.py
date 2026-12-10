@@ -90,18 +90,24 @@ def klein(doc, label, tekst):
     r = p.add_run(label + ' '); r.bold = True; r.font.size = Pt(8.5); r.font.color.rgb = GRIJS
     r = p.add_run(tekst); r.font.size = Pt(8.5); r.font.color.rgb = GRIJS
 
-def maak_docx(n, dh=False):
-    org = 'Gemeente Den Haag' if dh else '[INVULLEN: opdrachtgever]'
+def maak_docx(n, dh=False, opmaak=None):
+    # opmaak: blok in de vorm van D.DENHAAG (+ id, kleur, lettertype, organisatie); dh=True is de Haagse opmaak
+    H = opmaak or (D.DENHAAG if dh else None)
+    dh = H is not None
+    org = H.get('organisatie', 'Gemeente Den Haag') if dh else '[INVULLEN: opdrachtgever]'
     aankoop = '[INVULLEN: naam opdracht]'
     v = lambda t: vul(t, n, org if not dh else 'Opdrachtgever', aankoop)
     doc = Document()
-    doc.styles['Normal'].font.name = 'Arial'; doc.styles['Normal'].font.size = Pt(10)
+    doc.styles['Normal'].font.name = (H or {}).get('lettertype', 'Arial'); doc.styles['Normal'].font.size = Pt(10)
+    if dh and H.get('kleur'):
+        for st in ('Title', 'Heading 1', 'Heading 2'):
+            doc.styles[st].font.color.rgb = RGBColor.from_string(H['kleur']); doc.styles[st].font.name = H.get('lettertype', 'Arial')
     if dh:
-        H = D.DENHAAG
         for _ in range(6): doc.add_paragraph()
         for i, regel in enumerate(H['voorblad']):
             p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             r = p.add_run(vul(regel, n, org, aankoop)); r.font.size = Pt(22 if i == 0 else 14); r.bold = (i in (0, 3))
+            if H.get('kleur') and i in (0, 3): r.font.color.rgb = RGBColor.from_string(H['kleur'])
         for _ in range(4): doc.add_paragraph()
         p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         r = p.add_run('Sjabloon voor gegevens op niveau SEAL-%d (%s)' % (n, D.NAMEN[n])); r.font.size = Pt(11)
@@ -127,7 +133,7 @@ def maak_docx(n, dh=False):
     if weg:
         doc.add_paragraph('Niet in dit sjabloon, wel op een hoger niveau: ' + '; '.join(sorted({'%s (vanaf SEAL-%d)' % (a['titel'], min(a['niveaus'])) for a in weg})) + '.')
     if dh:
-        doc.add_paragraph('Voorblad, partijomschrijving, ondertekening en paraafregel volgen de Concept Overeenkomst e-depot Den Haag (aanbesteding 210162) en de Overeenkomst Nieuw Haags Bibliotheeksysteem (kenmerk 210078). Voorwaarden: ' + D.DENHAAG['voorwaarden'] + '. De artikelnummers van GIBIT in de bronvermeldingen komen uit GIBIT 2025.')
+        doc.add_paragraph(H.get('opbouwtekst', 'Voorblad, partijomschrijving, ondertekening en paraafregel volgen de Concept Overeenkomst e-depot Den Haag (aanbesteding 210162) en de Overeenkomst Nieuw Haags Bibliotheeksysteem (kenmerk 210078).') + ' Voorwaarden: ' + H['voorwaarden'] + '. De artikelnummers van GIBIT in de bronvermeldingen komen uit GIBIT 2025.')
     if not dh:
         doc.add_heading('Partijen', 1)
         for r in D.OVEREENKOMST['aanhef']: doc.add_paragraph(v(r).replace('Opdrachtgever, gevestigd', org + ', gevestigd') if False else vul(r, n, org, aankoop))
@@ -161,7 +167,7 @@ def maak_docx(n, dh=False):
         klein(doc, 'Grondslag:', m['grondslag']); klein(doc, 'Feiten:', m['feiten'])
         klein(doc, 'Afweging:', m['afweging']); klein(doc, 'Conclusie:', m['conclusie'])
     doc.add_heading('Ondertekening', 1)
-    for r in (D.DENHAAG['slot'] if dh else D.OVEREENKOMST['slot']): doc.add_paragraph(r)
+    for r in (H['slot'] if dh else D.OVEREENKOMST['slot']): doc.add_paragraph(r)
     doc.add_page_break()
     for b in bijl(n):
         doc.add_heading(b['titel'], 1)
@@ -191,8 +197,14 @@ def maak_docx(n, dh=False):
         doc.add_paragraph('%s %s: %s' % (m['id'], m['title'], t), style='List Bullet')
     doc.add_heading('Bronnen', 1)
     for s in D.BRONNEN:
-        if s['id'].startswith('dh-') and not dh: continue
+        if s['id'].startswith('dh-') and not (dh and not opmaak): continue
         doc.add_paragraph('%s. %s Geraadpleegd: %s.' % (s['label'], (s['url'] + ' ') if s['url'] else '', s['gelezen']), style='List Bullet')
+    for s in (opmaak or {}).get('extra_bronnen', []):
+        doc.add_paragraph('%s. %s Geraadpleegd: %s.' % (s['label'], s['url'] + ' ', s['gelezen']), style='List Bullet')
+    if opmaak:
+        os.makedirs(os.path.join(OUT, 'organisaties'), exist_ok=True)
+        pad = os.path.join(OUT, 'organisaties', '%s-sjabloon-seal%d.docx' % (opmaak['id'], n))
+        doc.save(pad); return pad, nr
     pad = os.path.join(OUT, 'den-haag' if dh else '', ('den-haag-' if dh else '') + 'sjabloon-seal%d.docx' % n)
     doc.save(pad); return pad, nr
 
@@ -300,3 +312,22 @@ print('regels/eisen.yaml', RE.schrijf_eisen(os.path.join(_REGELS, 'eisen.yaml'),
 sys.path.insert(0, _REGELS)
 import selecteer as SEL
 SEL.valideer(); print('regels/selectie.yaml gevalideerd tegen eisen.yaml')
+
+# sjablonen per organisatie (opmaak en voorwaardenkader uit database/organisaties.yaml; inhoud gelijk voor iedereen)
+_ORG = yaml.safe_load(open(os.path.join(HIER, '..', '..', 'database', 'organisaties.yaml'), encoding='utf-8'))
+for _id, _o in _ORG['organisaties'].items():
+    _naam = _o['naam'].replace(' (ministerie)', '')
+    _H = dict(id=_id, organisatie=_naam, kleur=_o['kleur']['hex'], lettertype=_o['lettertype']['word'],
+              voorblad=['Concept Overeenkomst {{aankoop}}', '[INVULLEN: dienst]', '[INVULLEN: looptijd]', _naam, '-', '[Leverancier]'],
+              kop=['OVEREENKOMST', '{{aankoop}}', 'Kenmerk [INVULLEN: aanbestedingsnummer]'],
+              partij=_o['partij'], leverancier=D.DENHAAG['leverancier'],
+              slot=['Aldus op de laatste van de twee hierna genoemde data overeengekomen en in tweevoud ondertekend,',
+                    '%s, [datum]\t[Plaats], [datum]' % _o['plaats'], '[functienaam ondertekenaar]\t[naam Leverancier]',
+                    '[naam ondertekenaar]\t[functie en naam ondertekenaar]'],
+              voettekst=('Paraaf Opdrachtgever:            Paraaf Leverancier:' if _o.get('paraafregel') else _naam + ', concept'),
+              voorwaarden='ICT: %s; overig: %s (status: %s)' % (_o['voorwaarden']['ict'], _o['voorwaarden']['overig'], _o['voorwaarden']['status']),
+              opbouwtekst='Opbouw: ' + _o['opbouw'] + ' Kleur #%s (%s), lettertype in Word: %s.' % (_o['kleur']['hex'], _o['kleur']['status'], _o['lettertype']['word']),
+              extra_bronnen=_o['bronnen'],
+              let_op=_ORG['demo_markering'].format(naam=_naam))
+    for n in range(5): maak_docx(n, opmaak=_H)
+print('organisaties', len(_ORG['organisaties']), 'x 5 sjablonen')

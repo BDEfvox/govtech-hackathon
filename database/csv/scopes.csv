@@ -1,0 +1,6 @@
+id,omschrijving
+advies,Advies of projectondersteuning; geen toegang tot productiegegevens
+beheer,"Technisch applicatiebeheer; toegang tot gegevens, geen eigen opslag"
+hosting,"Hosting, opslag en back-up van gegevens van de opdrachtgever"
+saas,Applicatie als dienst; leverancier host en beheert gegevens
+standaardsoftware,Licenties voor software die de opdrachtgever zelf draait

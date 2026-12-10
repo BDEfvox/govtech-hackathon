@@ -1,0 +1,537 @@
+eis_id,bron_id,citaat,herkomst
+aansprakelijkheid,esb,ESB par. 3.6.1,eisen.yaml
+aansprakelijkheid,gibit2025,GIBIT 2025 art. 17 en 18,eisen.yaml
+aansprakelijkheid,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M10, contracten-B 21, eisen.md N-9)",eisen.yaml
+accountant-controle,gemeentewet,Gemeentewet art. 213 en 213a,eisen.yaml
+accountant-controle,provinciewet,Provinciewet art. 217,eisen.yaml
+accountant-controle,svb-atlas,SVB-A-OS-01,eisen.yaml (svb)
+antiomzeiling,aw2012,"art. 1.10 (proportionaliteit, eis volgt uit het risico)",database/bronnen.yaml (aanvulling)
+antiomzeiling,eu-csf,SOV-2 juridische soevereiniteit: geen zeggenschap van buiten de EU via constructies,database/bronnen.yaml (aanvulling)
+antiomzeiling,redteam,contracten-A M10 (bewijslast),eisen.yaml
+antiomzeiling,redteam,eisen.md N-15,eisen.yaml
+antiomzeiling,redteam,formule-leverancier-loopholes AB-1,eisen.yaml
+antiomzeiling,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md)",eisen.yaml
+antiomzeiling,svb-atlas,SVB-C-DS-07,eisen.yaml (svb)
+arch-bewaren-vernietigen,archiefwet,Archiefwet 1995 art. 3 en 12,eisen.yaml
+arch-bewaren-vernietigen,svb-atlas,SVB-A-DS-05,eisen.yaml (svb)
+audit-1,avg,AVG art. 28 lid 3 onder h,eisen.yaml
+audit-1,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M11)",eisen.yaml
+audit-1,svb-atlas,SVB-A-OS-01,eisen.yaml (svb)
+audit-2,avg,AVG art. 28 lid 3 onder h,eisen.yaml
+audit-2,eu-csf,"EU Cloud Sovereignty Framework, SOV-7",eisen.yaml
+audit-2,gibit2025,GIBIT 2025 art. 28,eisen.yaml
+audit-2,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M11, contracten-B 27)",eisen.yaml
+audit-2,svb-atlas,SVB-A-OS-01,eisen.yaml (svb)
+audit-2,svb-atlas,SVB-B-OS-06,eisen.yaml (svb)
+audit-4,eu-csf,"EU Cloud Sovereignty Framework, SEAL-4 en SOV-7",eisen.yaml
+audit-4,gibit2025,GIBIT 2025 art. 28,eisen.yaml
+audit-4,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M11)",eisen.yaml
+audit-4,svb-atlas,SVB-A-OS-01,eisen.yaml (svb)
+audit-4,svb-atlas,SVB-B-OS-06,eisen.yaml (svb)
+audit-4,svb-atlas,SVB-C-OS-05,eisen.yaml (svb)
+backup,avg,"AVG art. 32 lid 1 onder c (herstelvermogen, wettelijk)",eisen.yaml
+backup,esb,"de concrete waarden (4 uur, 1 werkdag, jaarlijkse test) komen uit ESB eis 67 en zijn geen wet",eisen.yaml
+backup,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M30)",eisen.yaml
+backup,svb-atlas,SVB-A-TS-02,eisen.yaml (svb)
+backup,svb-atlas,SVB-A-TS-08,eisen.yaml (svb)
+basisregistratie-bsn,svb-atlas,SVB-A-DS-04,eisen.yaml (svb)
+basisregistratie-bsn,uavg,UAVG art. 46,eisen.yaml
+basisregistratie-bsn,wabb,Wet algemene bepalingen burgerservicenummer art. 10,eisen.yaml
+beeindiging-0,gibit2025,GIBIT 2025 art. 27,eisen.yaml
+beeindiging-0,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M8)",eisen.yaml
+beeindiging-2,eu-csf,EU Cloud Sovereignty Framework (niveau als kern van de opdracht),eisen.yaml
+beeindiging-2,gibit2025,GIBIT 2025 art. 27,eisen.yaml
+beeindiging-2,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M8, contracten-B 6)",eisen.yaml
+begrippen,avg,AVG art. 48 (Buitenlands Bevel),eisen.yaml
+begrippen,redteam,contracten-A M1,eisen.yaml
+begrippen,redteam,contracten-B D0,eisen.yaml
+begrippen,redteam,eisen.md N-3 en definitieblok,eisen.yaml
+begrippen,redteam,formule-leverancier-loopholes A.1,eisen.yaml
+begrippen,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md)",eisen.yaml
+begrippen,svb-atlas,SVB-C-DS-07,eisen.yaml (svb)
+beschikbaarheid,avg,art. 32 lid 1 onder b en c (beschikbaarheid en tijdig herstel),database/bronnen.yaml (aanvulling)
+beschikbaarheid,esb,ESB eis 69,eisen.yaml
+beschikbaarheid,nis2,art. 21 lid 2 onder c (bedrijfscontinuïteit),database/bronnen.yaml (aanvulling)
+beschikbaarheid,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M30)",eisen.yaml
+beschikbaarheid,svb-atlas,SVB-A-TS-08,eisen.yaml (svb)
+beveiliging-0,gibit2025,GIBIT 2025 art. 32 (alleen titel gelezen),eisen.yaml
+beveiliging-0,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M29)",eisen.yaml
+beveiliging-0,svb-atlas,SVB-A-DS-01,eisen.yaml (svb)
+beveiliging-1,avg,AVG art. 32,eisen.yaml
+beveiliging-1,esb,"ESB document 15 (ISO 27001), eis 54 en eis 56",eisen.yaml
+beveiliging-1,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M29)",eisen.yaml
+beveiliging-1,svb-atlas,SVB-A-DS-01,eisen.yaml (svb)
+beveiliging-1,svb-atlas,SVB-B-OS-02,eisen.yaml (svb)
+beveiliging-vog,wjsg,Wet justitiële en strafvorderlijke gegevens art. 28,eisen.yaml
+beveiliging-vog,wpbr,Wet particuliere beveiligingsorganisaties en recherchebureaus art. 3,eisen.yaml
+bewijs,avg,art. 28 lid 3 onder h (informatie en audits),database/bronnen.yaml (aanvulling)
+bewijs,bio2,aantoonbaarheid van maatregelen (ENSIA-verantwoording),database/bronnen.yaml (aanvulling)
+bewijs,redteam,contracten-B 26),eisen.yaml
+bewijs,redteam,eisen.md N-16,eisen.yaml
+bewijs,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (formule-leverancier-loopholes AB-4 en B-1 t/m B-6",eisen.yaml
+bewijs,svb-atlas,SVB-A-OS-01,eisen.yaml (svb)
+bewijs,svb-atlas,SVB-B-OS-06,eisen.yaml (svb)
+bewijs-actueel,anssi,"ANSSI, lijst gekwalificeerde SecNumCloud-diensten",eisen.yaml
+bewijs-actueel,eu-csf,Commissiekader Sovereign Cloud (SEAL),eisen.yaml
+bewijs-actueel,fisa702,Brookings over FISA 702,eisen.yaml
+bewijs-actueel,svb-atlas,SVB-A-OS-01,eisen.yaml (svb)
+bibob-geheimhouding,bibob,Wet Bibob art. 3 en 8,eisen.yaml
+bijlage-a,avg,"art. 28 lid 3 (onderwerp, soort persoonsgegevens en categorieën betrokkenen vastleggen)",database/bronnen.yaml (aanvulling)
+bijlage-a,avg,art. 30 (register van verwerkingen),database/bronnen.yaml (aanvulling)
+bijlage-a,eigen,Eigen opzet,eisen.yaml
+bijlage-a,redteam,"redteam 9 dec 2026 (contracten-A M19, contracten-B 1)",eisen.yaml
+bijlage-a,svb-atlas,SVB-A-DS-03,eisen.yaml (svb)
+bijlage-a,svb-atlas,SVB-A-DS-04,eisen.yaml (svb)
+bijlage-b,avg,AVG art. 28 lid 3,eisen.yaml
+bijlage-b,esb,ESB eis 52,eisen.yaml
+bijlage-b,redteam,"redteam 9 dec 2026 (contracten-A M28, contracten-B 12 en 15)",eisen.yaml
+bijlage-b,svb-atlas,SVB-A-DS-03,eisen.yaml (svb)
+bijlage-c,avg,art. 32 lid 1 onder b en c (beschikbaarheid en tijdig herstel),database/bronnen.yaml (aanvulling)
+bijlage-c,esb,ESB eis 66 t/m 69,eisen.yaml
+bijlage-c,esb,eis 66 t/m 69 (service levels in een openbare aanbesteding),database/bronnen.yaml (aanvulling)
+bijlage-c,redteam,redteam 9 dec 2026 (contracten-A M29 en M30),eisen.yaml
+bijlage-c,svb-atlas,SVB-A-TS-08,eisen.yaml (svb)
+bijlage-d,avg,AVG art. 28 lid 2,eisen.yaml
+bijlage-d,gibit2025,GIBIT 2025 art. 25,eisen.yaml
+bijlage-d,redteam,redteam 9 dec 2026 (contracten-A M33),eisen.yaml
+bijlage-d,svb-atlas,SVB-A-DS-03,eisen.yaml (svb)
+bijlage-d,svb-atlas,SVB-B-DS-01,eisen.yaml (svb)
+bijlage-d,svb-atlas,SVB-B-OS-05,eisen.yaml (svb)
+bijlage-e,eu-csf,"EU Cloud Sovereignty Framework, SOV-1 t/m SOV-5",eisen.yaml
+bijlage-e,redteam,"redteam 9 dec 2026 (contracten-A M12, eisen.md N-7)",eisen.yaml
+bijlage-e,svb-atlas,SVB-A-OS-05,eisen.yaml (svb)
+bijlage-e,svb-atlas,SVB-A-OS-06,eisen.yaml (svb)
+bijlage-e,svb-atlas,SVB-B-OS-13,eisen.yaml (svb)
+bijlage-e,svb-atlas,SVB-C-OS-10,eisen.yaml (svb)
+bijlage-f,esb,ESB eis 13,eisen.yaml
+bijlage-f,gibit2025,GIBIT 2025 art. 29,eisen.yaml
+bijlage-f,redteam,"redteam 9 dec 2026 (contracten-A M16 en M34, contracten-B 22)",eisen.yaml
+bijlage-f,svb-atlas,SVB-A-TS-04,eisen.yaml (svb)
+bijlage-f,svb-atlas,SVB-A-TS-07,eisen.yaml (svb)
+bijlage-f,svb-atlas,SVB-B-TS-02,eisen.yaml (svb)
+bijlage-f,svb-atlas,SVB-C-TS-07,eisen.yaml (svb)
+boa-bevoegdheden,avg,AVG art. 9 en 10,eisen.yaml
+boa-bevoegdheden,sv,Wetboek van Strafvordering art. 142,eisen.yaml
+bouw-ketenaansprakelijkheid,invorderingswet,Invorderingswet 1990 art. 34 en 35,eisen.yaml
+bouw-uav-2012,arbowet,Arbeidsomstandighedenwet art. 3 en 5,eisen.yaml
+bouw-uav-2012,uav,Uniforme Administratieve Voorwaarden voor de uitvoering van werken en van technische installatiewerken 2012,eisen.yaml
+brp-verstrekkingsbeperking,svb-atlas,SVB-C-DS-05,eisen.yaml (svb)
+brp-verstrekkingsbeperking,wbrp,Wet basisregistratie personen art. 2.41,eisen.yaml
+buitenlandse-bevelen,avg,AVG art. 48,eisen.yaml
+buitenlandse-bevelen,cloud-act,Amerikaanse CLOUD Act (2018),eisen.yaml
+buitenlandse-bevelen,eu-csf,"EU Cloud Sovereignty Framework, SOV-2",eisen.yaml
+buitenlandse-bevelen,fisa702,FISA Section 702,eisen.yaml
+buitenlandse-bevelen,svb-atlas,SVB-A-OS-05,eisen.yaml (svb)
+cam-gemeentewet,avg,AVG art. 15 en 17,eisen.yaml
+cam-gemeentewet,gemeentewet,Gemeentewet art. 151c,eisen.yaml
+cao-naleving,wavv,Wet op het algemeen verbindend en onverbindend verklaren van bepalingen van collectieve arbeidsovereenkomsten art. 2,eisen.yaml
+combinatievorming,aw2012,"Aanbestedingswet 2012 (onderaanneming, niet op artikel gecontroleerd)",eisen.yaml
+combinatievorming,eu-csf,"EU Cloud Sovereignty Framework, SOV-5",eisen.yaml
+combinatievorming,gids-prop,"Gids Proportionaliteit (2016), combinatievorming en percelen",eisen.yaml
+combinatievorming,svb-atlas,SVB-B-OS-05,eisen.yaml (svb)
+conflict-van-recht,avg,art. 48 (buitenlands bevel geeft geen grond voor doorgifte),database/bronnen.yaml (aanvulling)
+conflict-van-recht,dataact,art. 32 (verzoeken van autoriteiten buiten de EU),database/bronnen.yaml (aanvulling)
+conflict-van-recht,redteam,contracten-A M22 lid 4,eisen.yaml
+conflict-van-recht,redteam,contracten-B 6),eisen.yaml
+conflict-van-recht,redteam,formule-leverancier-loopholes AB-6,eisen.yaml
+conflict-van-recht,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (eisen.md N-6 en N-11",eisen.yaml
+conflict-van-recht,svb-atlas,SVB-A-OS-05,eisen.yaml (svb)
+conflict-van-recht,svb-atlas,SVB-C-DS-04,eisen.yaml (svb)
+crisis-24-7,cbw,"Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni)",eisen.yaml
+crisis-24-7,svb-atlas,SVB-B-OS-22,eisen.yaml (svb)
+crisis-24-7,svb-atlas,SVB-C-OS-18,eisen.yaml (svb)
+crisis-24-7,wvr,Wet veiligheidsregio's hoofdstuk 3 (rampenbestrijding en crisisbeheersing),eisen.yaml
+dataoverdracht,esb,ESB eis 12,eisen.yaml
+dataoverdracht,gibit2025,GIBIT 2025 art. 22,eisen.yaml
+dataoverdracht,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M15, contracten-B 29)",eisen.yaml
+dataoverdracht,svb-atlas,SVB-A-TS-06,eisen.yaml (svb)
+dataoverdracht,svb-atlas,SVB-B-TS-09,eisen.yaml (svb)
+diplomatiek-onschendbaar,wenen,Verdrag van Wenen inzake diplomatiek verkeer (1961) art. 27 lid 2,eisen.yaml
+doelbinding,avg,AVG art. 28 lid 3 onder a,eisen.yaml
+doelbinding,esb,ESB eis 53,eisen.yaml
+doelbinding,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M18, contracten-B 19, eisen.md N-10 en N-13)",eisen.yaml
+doelbinding,svb-atlas,SVB-A-DS-03,eisen.yaml (svb)
+doelbinding,svb-atlas,SVB-A-DS-05,eisen.yaml (svb)
+dpf-onafhankelijk,avg,AVG art. 44 tot 46,eisen.yaml
+dpf-onafhankelijk,eu-csf,"EU Cloud Sovereignty Framework, SOV-3",eisen.yaml
+dpf-onafhankelijk,latombe,"Europees Gerecht, Latombe tegen Commissie (uitspraak 2025)",eisen.yaml
+dpf-onafhankelijk,svb-atlas,SVB-A-DS-03,eisen.yaml (svb)
+duur,dh-edepot,Den Haag conceptovereenkomst e-depot art. 3,eisen.yaml
+duur,esb,ESB par. 1.4,eisen.yaml
+duur,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M31)",eisen.yaml
+europese-jurisdictie-uitsluiting,aw2012,Aanbestedingswet 2012 art. 1.10 (proportionaliteit),eisen.yaml
+europese-jurisdictie-uitsluiting,rijk-cloud,Rijksoverheid cloudbeleid (3 juli 2026),eisen.yaml
+europese-jurisdictie-uitsluiting,svb-atlas,SVB-C-OS-10,eisen.yaml (svb)
+europese-jurisdictie-uitsluiting,toezichthouders,"Toezichthouders, De route naar digitale autonomie (10 juli 2026)",eisen.yaml
+exit-portabiliteit,dataact,Data Act hoofdstuk VI,eisen.yaml
+exit-portabiliteit,eu-csf,"EU Cloud Sovereignty Framework, SOV-4",eisen.yaml
+exit-portabiliteit,gibit2025,GIBIT 2025 art. 22,eisen.yaml
+exit-portabiliteit,svb-atlas,SVB-B-TS-09,eisen.yaml (svb)
+exit-portabiliteit,toezichthouders,"toezichthouders, De route naar digitale autonomie (10 juli 2026)",eisen.yaml
+exit-portabiliteit,vng-pp,VNG position paper (oktober 2025),eisen.yaml
+exitplan-1,dataact,Data Act hoofdstuk VI (alleen op naam),eisen.yaml
+exitplan-1,esb,ESB eis 13,eisen.yaml
+exitplan-1,gibit2025,GIBIT 2025 art. 29,eisen.yaml
+exitplan-1,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M16, contracten-B 22)",eisen.yaml
+exitplan-1,rijk-cloud,Rijksoverheid cloudbeleid 3 juli 2026,eisen.yaml
+exitplan-1,svb-atlas,SVB-A-TS-01,eisen.yaml (svb)
+exitplan-1,svb-atlas,SVB-A-TS-04,eisen.yaml (svb)
+exitplan-1,svb-atlas,SVB-A-TS-07,eisen.yaml (svb)
+exitplan-3,esb,ESB eis 13,eisen.yaml
+exitplan-3,eu-csf,"EU Cloud Sovereignty Framework, SOV-4",eisen.yaml
+exitplan-3,gibit2025,GIBIT 2025 art. 29,eisen.yaml
+exitplan-3,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M16, contracten-B 7 en 22)",eisen.yaml
+exitplan-3,rijk-cloud,Rijksoverheid cloudbeleid 3 juli 2026,eisen.yaml
+exitplan-3,svb-atlas,SVB-B-TS-02,eisen.yaml (svb)
+exitplan-3,svb-atlas,SVB-B-TS-06,eisen.yaml (svb)
+exitplan-3,svb-atlas,SVB-C-TS-01,eisen.yaml (svb)
+exitplan-3,svb-atlas,SVB-C-TS-02,eisen.yaml (svb)
+exitplan-3,svb-atlas,SVB-C-TS-04,eisen.yaml (svb)
+geen-persoonsgegevens,eu-csf,"EU Cloud Sovereignty Framework, definitie SEAL-0",eisen.yaml
+geen-persoonsgegevens,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M27)",eisen.yaml
+geheimhouding,gibit2025,GIBIT 2025 art. 19,eisen.yaml
+geheimhouding,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M26)",eisen.yaml
+groeipad-seal,eu-csf,EU Cloud Sovereignty Framework,eisen.yaml
+groeipad-seal,svb-atlas,SVB-A-TS-05,eisen.yaml (svb)
+groeipad-seal,toezichthouders,"Toezichthouders ACM, AFM, AP, DNB en RDI, De route naar digitale autonomie (10 juli 2026)",eisen.yaml
+gunning-soevereiniteit,eu-csf,EU Cloud Sovereignty Framework,eisen.yaml
+gunning-soevereiniteit,toezichthouders,"Toezichthouders, De route naar digitale autonomie (10 juli 2026)",eisen.yaml
+gunning-soevereiniteit,vng-pp,VNG position paper (oktober 2025),eisen.yaml
+helpdesk,dh-edepot,Den Haag conceptovereenkomst e-depot art. 19,eisen.yaml
+helpdesk,esb,ESB eis 66 en 68,eisen.yaml
+helpdesk,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M35, contracten-B 20, eisen.md N-4)",eisen.yaml
+ict-ai-geen-training,avg,AVG art. 5 lid 1 onder b en 28 lid 3 onder a,eisen.yaml
+ict-ai-geen-training,svb-atlas,SVB-B-DS-07,eisen.yaml (svb)
+ict-ai-geen-training,svb-atlas,SVB-C-DS-06,eisen.yaml (svb)
+ict-ai-toezicht,aiact,"Verordening (EU) 2024/1689 (AI-verordening) art. 13, 14, 26 en 27",eisen.yaml
+ict-ai-toezicht,svb-atlas,SVB-B-DS-07,eisen.yaml (svb)
+ict-beschikbaarheid,gibit2025,GIBIT 2025 (service levels),eisen.yaml
+ict-beschikbaarheid,nis2,NIS2-richtlijn (EU) 2022/2555 art. 21 lid 2 onder c (bedrijfscontinuïteit),eisen.yaml
+ict-beschikbaarheid,svb-atlas,SVB-A-TS-02,eisen.yaml (svb)
+ict-beschikbaarheid,svb-atlas,SVB-A-TS-08,eisen.yaml (svb)
+ict-datakwaliteit-terugmelden,stelselcat,Stelselcatalogus basisregistraties,eisen.yaml
+ict-datakwaliteit-terugmelden,who,Wet hergebruik van overheidsinformatie art. 3,eisen.yaml
+ict-escrow,bw6,Burgerlijk Wetboek art. 6:248,eisen.yaml
+ict-escrow,dh-edepot,Den Haag conceptovereenkomst e-depot art. 16 (continuïteitsmaatregelen),eisen.yaml
+ict-escrow,svb-atlas,SVB-B-TS-06,eisen.yaml (svb)
+ict-escrow,svb-atlas,SVB-C-TS-04,eisen.yaml (svb)
+ict-exit-data-act,dataact,"Data Act, Verordening (EU) 2023/2854 art. 23 t/m 25 en 29",eisen.yaml
+ict-exit-data-act,svb-atlas,SVB-A-TS-01,eisen.yaml (svb)
+ict-exit-data-act,svb-atlas,SVB-A-TS-06,eisen.yaml (svb)
+ict-exit-data-act,svb-atlas,SVB-B-TS-09,eisen.yaml (svb)
+ict-geen-achterdeur,cra,bijlage I (essentiële cyberbeveiligingseisen),database/bronnen.yaml (aanvulling)
+ict-geen-achterdeur,nis2,art. 21 lid 2 onder e (beveiliging bij aanschaf en onderhoud),database/bronnen.yaml (aanvulling)
+ict-geen-achterdeur,redteam,Eigen afleiding uit het redteam-onderzoek van 9 december 2026,eisen.yaml
+ict-geen-achterdeur,svb-atlas,SVB-C-DS-05,eisen.yaml (svb)
+ict-geen-achterdeur,svb-atlas,SVB-C-OS-10,eisen.yaml (svb)
+ict-geen-uitschakeling,bw6,art. 6:52 en 6:262 (opschortingsrecht; hier contractueel beperkt),database/bronnen.yaml (aanvulling)
+ict-geen-uitschakeling,dataact,art. 25 lid 2 (dienst blijft beschikbaar tijdens overstap),database/bronnen.yaml (aanvulling)
+ict-geen-uitschakeling,redteam,Eigen afleiding uit het redteam-onderzoek van 9 december 2026,eisen.yaml
+ict-geen-uitschakeling,svb-atlas,SVB-A-TS-08,eisen.yaml (svb)
+ict-geen-uitschakeling,svb-atlas,SVB-B-TS-09,eisen.yaml (svb)
+ict-geen-uitschakeling,svb-atlas,SVB-C-OS-17,eisen.yaml (svb)
+ict-iot-wifi,avg,AVG art. 5 lid 1 onder c en 35,eisen.yaml
+ict-iot-wifi,tw,Telecommunicatiewet art. 11.7a,eisen.yaml
+ict-leverancier-supply,nis2,"NIS2-richtlijn art. 21 lid 2 onder d en e (toeleveringsketen, kwetsbaarheden)",eisen.yaml
+ict-leverancier-supply,svb-atlas,SVB-B-OS-05,eisen.yaml (svb)
+ict-leverancier-supply,svb-atlas,SVB-B-TS-04,eisen.yaml (svb)
+ict-modelhosting-eu,avg,art. 44 (doorgifte buiten de EU alleen onder voorwaarden),database/bronnen.yaml (aanvulling)
+ict-modelhosting-eu,dataact,art. 32 (doorgifte van niet-persoonsgegevens buiten de EU),database/bronnen.yaml (aanvulling)
+ict-modelhosting-eu,redteam,Eigen afleiding uit het redteam-onderzoek van 9 december 2026,eisen.yaml
+ict-modelhosting-eu,svb-atlas,SVB-B-DS-07,eisen.yaml (svb)
+ict-modelhosting-eu,svb-atlas,SVB-C-DS-06,eisen.yaml (svb)
+ict-noodtoegang-support,avg,art. 32 lid 4 (alleen op instructie van de verwerkingsverantwoordelijke),database/bronnen.yaml (aanvulling)
+ict-noodtoegang-support,nis2,art. 21 lid 2 onder i (toegangsbeleid),database/bronnen.yaml (aanvulling)
+ict-noodtoegang-support,redteam,Eigen afleiding uit het redteam-onderzoek van 9 december 2026,eisen.yaml
+ict-noodtoegang-support,svb-atlas,SVB-B-TS-10,eisen.yaml (svb)
+ict-noodtoegang-support,svb-atlas,SVB-C-OS-05,eisen.yaml (svb)
+ict-noodtoegang-support,svb-atlas,SVB-C-OS-08,eisen.yaml (svb)
+ict-open-standaarden,aw2012,Aanbestedingswet 2012 art. 2.76 (technische specificaties),eisen.yaml
+ict-open-standaarden,forum-std,"Forum Standaardisatie, pas-toe-of-leg-uit-lijst",eisen.yaml
+ict-open-standaarden,svb-atlas,SVB-A-TS-06,eisen.yaml (svb)
+ict-open-standaarden,svb-atlas,SVB-B-TS-07,eisen.yaml (svb)
+ict-pentest-kader,nis2,NIS2-richtlijn art. 21 lid 2 onder f,eisen.yaml
+ict-pentest-kader,sr,Wetboek van Strafrecht art. 138ab (computervredebreuk),eisen.yaml
+ict-pentest-kader,svb-atlas,SVB-B-DS-06,eisen.yaml (svb)
+ict-product-einde-ondersteuning,cra,art. 13 lid 8 (ondersteuningsperiode en beveiligingsupdates),database/bronnen.yaml (aanvulling)
+ict-product-einde-ondersteuning,nis2,"art. 21 lid 2 onder e (beveiliging bij onderhoud, omgang met kwetsbaarheden)",database/bronnen.yaml (aanvulling)
+ict-product-einde-ondersteuning,redteam,Eigen afleiding uit het redteam-onderzoek van 9 december 2026,eisen.yaml
+ict-product-einde-ondersteuning,svb-atlas,SVB-A-TS-05,eisen.yaml (svb)
+ict-product-einde-ondersteuning,svb-atlas,SVB-B-TS-07,eisen.yaml (svb)
+ict-sleutels-hsm,avg,art. 32 lid 1 onder a (versleuteling),database/bronnen.yaml (aanvulling)
+ict-sleutels-hsm,nis2,art. 21 lid 2 onder h (cryptografie en versleuteling),database/bronnen.yaml (aanvulling)
+ict-sleutels-hsm,redteam,Eigen afleiding uit het redteam-onderzoek van 9 december 2026,eisen.yaml
+ict-sleutels-hsm,svb-atlas,SVB-B-DS-02,eisen.yaml (svb)
+ict-sleutels-hsm,svb-atlas,SVB-B-DS-04,eisen.yaml (svb)
+ict-sleutels-hsm,svb-atlas,SVB-C-DS-03,eisen.yaml (svb)
+ict-soc-meldplicht,avg,AVG art. 33 lid 2,eisen.yaml
+ict-soc-meldplicht,nis2,NIS2-richtlijn art. 23,eisen.yaml
+ict-soc-meldplicht,svb-atlas,SVB-A-OS-02,eisen.yaml (svb)
+ict-soc-meldplicht,svb-atlas,SVB-A-OS-09,eisen.yaml (svb)
+ict-soc-meldplicht,svb-atlas,SVB-C-OS-06,eisen.yaml (svb)
+ict-step-in,avg,art. 32 lid 1 onder c (tijdig herstel),database/bronnen.yaml (aanvulling)
+ict-step-in,nis2,art. 21 lid 2 onder c (bedrijfscontinuïteit en crisisbeheer),database/bronnen.yaml (aanvulling)
+ict-step-in,redteam,Eigen afleiding uit het redteam-onderzoek van 9 december 2026,eisen.yaml
+ict-step-in,svb-atlas,SVB-B-TS-06,eisen.yaml (svb)
+ict-step-in,svb-atlas,SVB-C-OS-18,eisen.yaml (svb)
+ict-step-in,svb-atlas,SVB-C-TS-04,eisen.yaml (svb)
+ict-subverwerkers,avg,AVG art. 28 lid 2 en 4,eisen.yaml
+ict-subverwerkers,svb-atlas,SVB-A-DS-03,eisen.yaml (svb)
+ict-subverwerkers,svb-atlas,SVB-B-OS-05,eisen.yaml (svb)
+ict-technische-zelfstandigheid,dataact,art. 30 (functionele gelijkwaardigheid en open interfaces bij overstap),database/bronnen.yaml (aanvulling)
+ict-technische-zelfstandigheid,forum-std,verplichte open standaarden (pas toe of leg uit),database/bronnen.yaml (aanvulling)
+ict-technische-zelfstandigheid,redteam,Eigen afleiding uit het redteam-onderzoek van 9 december 2026,eisen.yaml
+ict-technische-zelfstandigheid,svb-atlas,SVB-B-OS-12,eisen.yaml (svb)
+ict-technische-zelfstandigheid,svb-atlas,SVB-C-OS-17,eisen.yaml (svb)
+ict-telemetrie-uitgaand,avg,art. 28 lid 3 onder a (verwerking alleen op schriftelijke instructie),database/bronnen.yaml (aanvulling)
+ict-telemetrie-uitgaand,dataact,art. 32 (doorgifte van niet-persoonsgegevens buiten de EU),database/bronnen.yaml (aanvulling)
+ict-telemetrie-uitgaand,redteam,Eigen afleiding uit het redteam-onderzoek van 9 december 2026,eisen.yaml
+ict-telemetrie-uitgaand,svb-atlas,SVB-B-DS-01,eisen.yaml (svb)
+ict-telemetrie-uitgaand,svb-atlas,SVB-C-DS-07,eisen.yaml (svb)
+ict-toegangslogging,avg,"art. 5 lid 2 en art. 32 lid 1 (verantwoordingsplicht, passende beveiliging)",database/bronnen.yaml (aanvulling)
+ict-toegangslogging,nis2,art. 21 lid 2 onder i (toegangsbeleid),database/bronnen.yaml (aanvulling)
+ict-toegangslogging,redteam,Eigen afleiding uit het redteam-onderzoek van 9 december 2026,eisen.yaml
+ict-toegangslogging,svb-atlas,SVB-C-DS-05,eisen.yaml (svb)
+ict-toegangslogging,svb-atlas,SVB-C-OS-05,eisen.yaml (svb)
+ict-toegankelijkheid,bdto,Besluit digitale toegankelijkheid overheid art. 2,eisen.yaml
+ict-toegankelijkheid,richtlijn2016-2102,Richtlijn (EU) 2016/2102,eisen.yaml
+incidenten,avg,AVG art. 33 lid 2,eisen.yaml
+incidenten,esb,ESB eis 55,eisen.yaml
+incidenten,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M17)",eisen.yaml
+incidenten,svb-atlas,SVB-A-OS-02,eisen.yaml (svb)
+incidenten,svb-atlas,SVB-A-OS-09,eisen.yaml (svb)
+incidenten,svb-atlas,SVB-C-OS-06,eisen.yaml (svb)
+inhuur-dba,bw6,Burgerlijk Wetboek art. 7:610a,eisen.yaml
+inhuur-onafhankelijk,vo537,Verordening (EU) 537/2014 art. 5,eisen.yaml
+inhuur-onafhankelijk,wta,Wet toezicht accountantsorganisaties art. 21,eisen.yaml
+inhuur-tarieven,aw2012,Aanbestedingswet 2012 art. 1.10,eisen.yaml
+inhuur-tarieven,raam-rijk,Raamovereenkomsten Rijk (Categorie Inhuur),eisen.yaml
+inhuur-waadi,waadi,Wet allocatie arbeidskrachten door intermediairs (Waadi) hoofdstuk 2,eisen.yaml
+jurisdictie-2,eu-csf,"EU Cloud Sovereignty Framework, SEAL-2 en SOV-2",eisen.yaml
+jurisdictie-2,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M3, contracten-B 30)",eisen.yaml
+jurisdictie-2,svb-atlas,SVB-A-OS-05,eisen.yaml (svb)
+jurisdictie-2,svb-atlas,SVB-C-OS-10,eisen.yaml (svb)
+jurisdictie-3,eu-csf,"EU Cloud Sovereignty Framework, SEAL-3, SOV-1 en SOV-2",eisen.yaml
+jurisdictie-3,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M3, contracten-B 13, eisen.md N-15)",eisen.yaml
+jurisdictie-3,svb-atlas,SVB-A-OS-05,eisen.yaml (svb)
+jurisdictie-3,svb-atlas,SVB-A-OS-06,eisen.yaml (svb)
+jurisdictie-3,svb-atlas,SVB-C-OS-10,eisen.yaml (svb)
+keten-3,eu-csf,"EU Cloud Sovereignty Framework, SOV-5",eisen.yaml
+keten-3,gibit2025,GIBIT 2025 art. 25,eisen.yaml
+keten-3,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M21)",eisen.yaml
+keten-3,svb-atlas,SVB-A-TS-05,eisen.yaml (svb)
+keten-3,svb-atlas,SVB-B-OS-05,eisen.yaml (svb)
+keten-3,svb-atlas,SVB-B-OS-09,eisen.yaml (svb)
+keten-4,eu-csf,"EU Cloud Sovereignty Framework, SEAL-4, SOV-5 en SOV-6",eisen.yaml
+keten-4,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M14, contracten-B 23 en 25)",eisen.yaml
+keten-4,svb-atlas,SVB-B-OS-12,eisen.yaml (svb)
+keten-4,svb-atlas,SVB-C-DS-07,eisen.yaml (svb)
+keten-4,svb-atlas,SVB-C-OS-03,eisen.yaml (svb)
+keten-4,svb-atlas,SVB-C-OS-17,eisen.yaml (svb)
+ketenafhankelijkheid-laag,eu-csf,"Commissiekader Sovereign Cloud (SEAL), de acht doelstellingen",eisen.yaml
+ketenafhankelijkheid-laag,eu-csf,Commission advances cloud sovereignty through strategic procurement (17 april 2026),eisen.yaml
+ketenafhankelijkheid-laag,svb-atlas,SVB-C-OS-03,eisen.yaml (svb)
+kettingbeding,avg,art. 28 lid 2 en 4 (subverwerkers onder dezelfde verplichtingen),database/bronnen.yaml (aanvulling)
+kettingbeding,gibit2025,bepalingen over inschakeling van derden,database/bronnen.yaml (aanvulling)
+kettingbeding,redteam,contracten-A M7,eisen.yaml
+kettingbeding,redteam,contracten-B 15),eisen.yaml
+kettingbeding,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (formule-leverancier-loopholes AB-2",eisen.yaml
+kettingbeding,svb-atlas,SVB-B-OS-05,eisen.yaml (svb)
+kettingbeding,svb-atlas,SVB-C-DS-08,eisen.yaml (svb)
+klacht-bezwaar-doorgeven,awb,Algemene wet bestuursrecht art. 7:1 en 9:1,eisen.yaml
+locatie-1,avg,AVG art. 44 t/m 46,eisen.yaml
+locatie-1,esb,ESB eis 53,eisen.yaml
+locatie-1,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M20)",eisen.yaml
+locatie-1,svb-atlas,SVB-A-DS-03,eisen.yaml (svb)
+locatie-2,avg,AVG art. 44 t/m 46,eisen.yaml
+locatie-2,eu-csf,"EU Cloud Sovereignty Framework, SEAL-2 en SOV-3",eisen.yaml
+locatie-2,gibit2025,GIBIT 2025 kent geen artikel over de locatie van data (art. 25 betreft de Software Bill of Materials),eisen.yaml
+locatie-2,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M6, contracten-B 16)",eisen.yaml
+locatie-2,svb-atlas,SVB-B-DS-01,eisen.yaml (svb)
+locatie-2,svb-atlas,SVB-B-DS-08,eisen.yaml (svb)
+locatie-4,eu-csf,"EU Cloud Sovereignty Framework, SEAL-4 en SOV-3",eisen.yaml
+locatie-4,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M6)",eisen.yaml
+locatie-4,svb-atlas,SVB-B-DS-01,eisen.yaml (svb)
+locatie-4,svb-atlas,SVB-B-DS-08,eisen.yaml (svb)
+locatie-4,svb-atlas,SVB-C-DS-01,eisen.yaml (svb)
+logboek,avg,art. 32 lid 1 en art. 5 lid 2 (verantwoordingsplicht),database/bronnen.yaml (aanvulling)
+logboek,nis2,art. 21 lid 2 onder i (toegangsbeleid),database/bronnen.yaml (aanvulling)
+logboek,redteam,contracten-A M2 lid 5),eisen.yaml
+logboek,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (eisen.md N-1",eisen.yaml
+logboek,svb-atlas,SVB-B-OS-07,eisen.yaml (svb)
+logboek,svb-atlas,SVB-C-OS-05,eisen.yaml (svb)
+marktconsultatie,aw2012,Aanbestedingswet 2012,eisen.yaml
+marktconsultatie,eu-csf,"Commissie, Commission advances cloud sovereignty through strategic procurement (17 april 2026)",eisen.yaml
+marktconsultatie,gids-prop,"Gids Proportionaliteit (2016), marktconsultatie",eisen.yaml
+meldplichten,avg,art. 33 lid 2 (verwerker meldt inbreuk onverwijld),database/bronnen.yaml (aanvulling)
+meldplichten,nis2,art. 23 (meldplicht incidenten),database/bronnen.yaml (aanvulling)
+meldplichten,redteam,contracten-A M4,eisen.yaml
+meldplichten,redteam,contracten-B 3),eisen.yaml
+meldplichten,redteam,eisen.md N-7,eisen.yaml
+meldplichten,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (formule-leverancier-loopholes AB-3",eisen.yaml
+meldplichten,svb-atlas,SVB-B-OS-10,eisen.yaml (svb)
+meldplichten,svb-atlas,SVB-C-DS-04,eisen.yaml (svb)
+meldplichten,svb-atlas,SVB-C-OS-06,eisen.yaml (svb)
+mvi-duurzaamheid,pianoo-mvi,PIANOo MVI-criteria,eisen.yaml
+mvi-duurzaamheid,richtlijn2014-24,Richtlijn 2014/24/EU art. 43 en 68,eisen.yaml
+open-data-hergebruik,richtlijn2019-1024,Richtlijn (EU) 2019/1024 art. 5,eisen.yaml
+open-data-hergebruik,who,Wet hergebruik van overheidsinformatie art. 3,eisen.yaml
+opschortingsmiddel,bw6,art. 6:52 en 6:262 (opschortingsrecht; hier contractueel beperkt),database/bronnen.yaml (aanvulling)
+opschortingsmiddel,dataact,art. 25 lid 2 (dienst blijft beschikbaar tijdens overstap),database/bronnen.yaml (aanvulling)
+opschortingsmiddel,redteam,contracten-B 11 en 17,eisen.yaml
+opschortingsmiddel,redteam,"formule-leverancier-loopholes D-14, D-15)",eisen.yaml
+opschortingsmiddel,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (eisen.md N-5",eisen.yaml
+opschortingsmiddel,svb-atlas,SVB-A-TS-08,eisen.yaml (svb)
+opschortingsmiddel,svb-atlas,SVB-B-TS-09,eisen.yaml (svb)
+ov-concessie,vo1370,Verordening (EG) 1370/2007 art. 4 en 5,eisen.yaml
+ov-concessie,wp2000,Wet personenvervoer 2000 art. 20,eisen.yaml
+overdracht,aw2012,art. 2.163g (vervanging van de opdrachtnemer),database/bronnen.yaml (aanvulling)
+overdracht,bw6,art. 6:159 (contractsoverneming),database/bronnen.yaml (aanvulling)
+overdracht,redteam,contracten-B 14,eisen.yaml
+overdracht,redteam,formule-leverancier-loopholes AB-3 lid 3),eisen.yaml
+overdracht,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (eisen.md N-12",eisen.yaml
+overdracht,svb-atlas,SVB-B-TS-05,eisen.yaml (svb)
+overdracht,svb-atlas,SVB-C-OS-04,eisen.yaml (svb)
+parkeren-kenteken,avg,AVG art. 5 lid 1 onder c en e,eisen.yaml
+parkeren-kenteken,gemeentewet,Gemeentewet art. 225,eisen.yaml
+percelen-datacompartiment,aw2012,Aanbestedingswet 2012 art. 1.10 en 1.10a (niet op artikel gecontroleerd voor 1.10a),eisen.yaml
+percelen-datacompartiment,gids-prop,"Gids Proportionaliteit (2016), percelen",eisen.yaml
+personeel,eu-csf,"EU Cloud Sovereignty Framework, SEAL-3 en SOV-4",eisen.yaml
+personeel,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M13, contracten-B 18, eisen.md N-17)",eisen.yaml
+personeel,svb-atlas,SVB-B-OS-11,eisen.yaml (svb)
+personeel,svb-atlas,SVB-C-OS-08,eisen.yaml (svb)
+politiegegevens-verwerker,wpg,Wet politiegegevens art. 3 en 14,eisen.yaml
+prijs,dh-edepot,Den Haag conceptovereenkomst e-depot art. 4 en 5,eisen.yaml
+prijs,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M32)",eisen.yaml
+rangorde,dh-edepot,Den Haag conceptovereenkomst e-depot art. 2.5,eisen.yaml
+rangorde,esb,ESB eis 52,eisen.yaml
+rangorde,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M9, contracten-B 12)",eisen.yaml
+reisdocument-biometrie,paspoortwet,Paspoortwet art. 4b,eisen.yaml
+rijk-digid-betrouwbaarheid,eidas,Verordening (EU) 910/2014 (eIDAS) art. 8,eisen.yaml
+rijk-digid-betrouwbaarheid,svb-atlas,SVB-C-OS-11,eisen.yaml (svb)
+rijk-digid-betrouwbaarheid,wdo,Wet digitale overheid hoofdstuk 2,eisen.yaml
+rijk-exportcontrole,sanctiewet,Sanctiewet 1977 art. 2,eisen.yaml
+rijk-exportcontrole,vo2021-821,Verordening (EU) 2021/821 art. 3 en 4,eisen.yaml
+rijk-geheimhouding-belasting,awr,Algemene wet inzake rijksbelastingen art. 67,eisen.yaml
+rijk-pdirekt-personeel,avg,AVG art. 9,eisen.yaml
+rijk-pdirekt-personeel,uavg,UAVG art. 30,eisen.yaml
+rijk-statistiek-microdata,wcbs,Wet op het Centraal bureau voor de statistiek art. 37 en 38,eisen.yaml
+rijk-vir-bi,svb-atlas,SVB-C-OS-11,eisen.yaml (svb)
+rijk-vir-bi,vir-bi,Voorschrift Informatiebeveiliging Rijksdienst Bijzondere Informatie 2013,eisen.yaml
+rijk-vir-bi,wvo,Wet veiligheidsonderzoeken art. 3,eisen.yaml
+rijk-wiv,wiv,Wet op de inlichtingen- en veiligheidsdiensten 2017 art. 23 en 24,eisen.yaml
+rijk-wiv,wvo,Wet veiligheidsonderzoeken art. 3,eisen.yaml
+sanctiebestendigheid,eo14203,"Executive Order 14203 (Federal Register, 90 FR 9369, 12 februari 2025)",eisen.yaml
+sanctiebestendigheid,svb-atlas,SVB-A-TS-04,eisen.yaml (svb)
+sanctiebestendigheid,svb-atlas,SVB-B-TS-02,eisen.yaml (svb)
+sanctiebestendigheid,visie-da,"Rijksoverheid, Visie Digitale autonomie (12 december 2025)",eisen.yaml
+sanctiebestendigheid,vng-pp,VNG position paper digitale autonomie (oktober 2025),eisen.yaml
+sancties,bw6,art. 6:91 t/m 6:94 (boetebeding),database/bronnen.yaml (aanvulling)
+sancties,redteam,eisen.md N-8,eisen.yaml
+sancties,redteam,formule-leverancier-loopholes AB-5 S-1 t/m S-6),eisen.yaml
+sancties,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M10",eisen.yaml
+soc-beroepsgeheim,bw6,Burgerlijk Wetboek art. 7:457,eisen.yaml
+soc-beroepsgeheim,sr,Wetboek van Strafrecht art. 272,eisen.yaml
+soc-bewaartermijn-dossier,avg,AVG art. 5 lid 1 onder e,eisen.yaml
+soc-bewaartermijn-dossier,bw6,"Burgerlijk Wetboek art. 7:454 lid 3 (WGBO, bewaartermijn 20 jaar)",eisen.yaml
+soc-bewaartermijn-dossier,svb-atlas,SVB-A-DS-05,eisen.yaml (svb)
+soc-continuiteit-zorg,jeugdwet,Jeugdwet art. 2.3 (voorzieningen jeugdhulp),eisen.yaml
+soc-continuiteit-zorg,svb-atlas,SVB-A-TS-01,eisen.yaml (svb)
+soc-continuiteit-zorg,wmo,Wmo 2015 art. 2.3.1 en 2.3.2 (zorgplicht gemeente),eisen.yaml
+soc-geautomatiseerd-besluit,aiact,Verordening (EU) 2024/1689 (AI-verordening) art. 14 en 27,eisen.yaml
+soc-geautomatiseerd-besluit,avg,AVG art. 22 en 35,eisen.yaml
+soc-geautomatiseerd-besluit,awb,Awb art. 3:46,eisen.yaml
+soc-geautomatiseerd-besluit,svb-atlas,SVB-B-DS-07,eisen.yaml (svb)
+soc-istandaarden,istandaarden,iStandaarden Wmo en Jeugd (Informatieberaad Zorg),eisen.yaml
+soc-istandaarden,svb-atlas,SVB-A-TS-06,eisen.yaml (svb)
+soc-istandaarden,wmo,Wmo 2015 hoofdstuk 5,eisen.yaml
+soc-rechtmatigheid,gemeentewet,Gemeentewet art. 213 (controle),eisen.yaml
+soc-rechtmatigheid,svb-atlas,SVB-A-OS-01,eisen.yaml (svb)
+soc-rechtmatigheid,wmo,Wmo 2015 art. 6.1 (toezicht),eisen.yaml
+soc-schuld-gegevens,avg,AVG art. 6 en 7,eisen.yaml
+soc-schuld-gegevens,wgs,Wet gemeentelijke schuldhulpverlening art. 4 (inhoud schuldhulpverlening),eisen.yaml
+soc-vervoer-chauffeur,wjsg,Wet justitiële en strafvorderlijke gegevens art. 28 (VOG),eisen.yaml
+soc-vervoer-chauffeur,wp2000,Wet personenvervoer 2000,eisen.yaml
+social-return,aw2012,Aanbestedingswet 2012 art. 1.10,eisen.yaml
+social-return,richtlijn2014-24,Richtlijn 2014/24/EU art. 70,eisen.yaml
+subsidie-awb,awb,"Algemene wet bestuursrecht art. 4:21, 4:23 en 4:46",eisen.yaml
+subverwerkers-1,avg,AVG art. 28 lid 2 en 4,eisen.yaml
+subverwerkers-1,esb,ESB par. 2.7.6.3,eisen.yaml
+subverwerkers-1,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M7)",eisen.yaml
+subverwerkers-1,svb-atlas,SVB-A-DS-03,eisen.yaml (svb)
+subverwerkers-2,avg,AVG art. 28 lid 2 en 4,eisen.yaml
+subverwerkers-2,eu-csf,"EU Cloud Sovereignty Framework, SOV-5",eisen.yaml
+subverwerkers-2,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M7, contracten-B 15)",eisen.yaml
+subverwerkers-2,svb-atlas,SVB-A-DS-03,eisen.yaml (svb)
+subverwerkers-2,svb-atlas,SVB-B-OS-05,eisen.yaml (svb)
+subverwerkers-2,svb-atlas,SVB-B-OS-09,eisen.yaml (svb)
+subverwerkers-2,svb-atlas,SVB-C-DS-08,eisen.yaml (svb)
+suwinet-toegang,suwi,Wet structuur uitvoeringsorganisatie werk en inkomen art. 62,eisen.yaml
+telemetrie,avg,art. 28 lid 3 onder a (verwerking alleen op schriftelijke instructie),database/bronnen.yaml (aanvulling)
+telemetrie,dataact,art. 32 (onrechtmatige doorgifte van niet-persoonsgegevens buiten de EU),database/bronnen.yaml (aanvulling)
+telemetrie,redteam,contracten-A M18,eisen.yaml
+telemetrie,redteam,"formule-leverancier-loopholes D-10, B-4)",eisen.yaml
+telemetrie,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (eisen.md N-2",eisen.yaml
+telemetrie,svb-atlas,SVB-B-DS-01,eisen.yaml (svb)
+telemetrie,svb-atlas,SVB-C-DS-07,eisen.yaml (svb)
+toegang,avg,art. 28 lid 3 onder b en art. 32 lid 4 (alleen geautoriseerde personen),database/bronnen.yaml (aanvulling)
+toegang,nis2,"art. 21 lid 2 onder i en j (toegangsbeheer, MFA)",database/bronnen.yaml (aanvulling)
+toegang,redteam,contracten-A M1 en M2),eisen.yaml
+toegang,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (formule-leverancier-loopholes D-8, D-25",eisen.yaml
+toegang,svb-atlas,SVB-B-OS-07,eisen.yaml (svb)
+toegang,svb-atlas,SVB-C-DS-05,eisen.yaml (svb)
+vernietiging,avg,AVG art. 28 lid 3 onder g,eisen.yaml
+vernietiging,gibit2025,GIBIT 2025 art. 22,eisen.yaml
+vernietiging,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M15)",eisen.yaml
+vernietiging,svb-atlas,SVB-A-DS-05,eisen.yaml (svb)
+versleuteling-1,avg,AVG art. 32 lid 1 onder a,eisen.yaml
+versleuteling-1,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M2)",eisen.yaml
+versleuteling-1,svb-atlas,SVB-A-DS-09,eisen.yaml (svb)
+versleuteling-2,avg,AVG art. 32 lid 1 onder a,eisen.yaml
+versleuteling-2,eu-csf,"EU Cloud Sovereignty Framework, SOV-3",eisen.yaml
+versleuteling-2,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M2, contracten-B 2)",eisen.yaml
+versleuteling-2,svb-atlas,SVB-A-DS-09,eisen.yaml (svb)
+versleuteling-2,svb-atlas,SVB-B-DS-02,eisen.yaml (svb)
+versleuteling-3,eu-csf,"EU Cloud Sovereignty Framework, SEAL-3 en SOV-3, SOV-4",eisen.yaml
+versleuteling-3,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M2, contracten-B 2 en 4)",eisen.yaml
+versleuteling-3,svb-atlas,SVB-B-DS-02,eisen.yaml (svb)
+versleuteling-3,svb-atlas,SVB-B-DS-04,eisen.yaml (svb)
+versleuteling-3,svb-atlas,SVB-B-DS-10,eisen.yaml (svb)
+versleuteling-3,svb-atlas,SVB-C-DS-03,eisen.yaml (svb)
+verwerkersrelatie,avg,AVG art. 28 lid 3,eisen.yaml
+verwerkersrelatie,esb,ESB eis 52 en par. 2.7.8,eisen.yaml
+verwerkersrelatie,gibit2025,GIBIT 2025 art. 31,eisen.yaml
+verwerkersrelatie,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M28, contracten-B 15)",eisen.yaml
+verwerkersrelatie,svb-atlas,SVB-A-DS-03,eisen.yaml (svb)
+verzoeken,avg,AVG art. 48,eisen.yaml
+verzoeken,eu-csf,"EU Cloud Sovereignty Framework, SOV-2",eisen.yaml
+verzoeken,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M4, contracten-B 3 en 5)",eisen.yaml
+verzoeken,svb-atlas,SVB-A-OS-05,eisen.yaml (svb)
+verzoeken,svb-atlas,SVB-C-DS-04,eisen.yaml (svb)
+voorwaarden,arbit2022,ARBIT-2022 (alleen op naam),eisen.yaml
+voorwaarden,dh-edepot,Den Haag conceptovereenkomst e-depot art. 21,eisen.yaml
+voorwaarden,esb,ESB par. 2.7.7,eisen.yaml
+voorwaarden,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M22, contracten-B 11, eisen.md N-6 en N-11)",eisen.yaml
+voorwerp,aw2012,Aanbestedingswet 2012 art. 1.10,eisen.yaml
+voorwerp,dh-edepot,Den Haag conceptovereenkomst e-depot art. 2,eisen.yaml
+voorwerp,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M19 en M36, contracten-B 1)",eisen.yaml
+wagen-zero-emissie,richtlijn2019-1161,Richtlijn (EU) 2019/1161 art. 5,eisen.yaml
+woo-publicatie,woo,"Wet open overheid art. 2.1, 3.1 en 5.1",eisen.yaml
+ws-dijk-aanbesteding,uav,UAV-GC 2005 art. 4 en 26,eisen.yaml
+ws-heffing-gegevens,invorderingswet,Invorderingswet 1990 art. 2,eisen.yaml
+ws-heffing-gegevens,waterschapswet,Waterschapswet art. 115 (heffingen),eisen.yaml
+ws-ot-beveiliging,cbw,"Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni",eisen.yaml
+ws-ot-beveiliging,nis2,NIS2-richtlijn art. 21,eisen.yaml
+ws-ot-beveiliging,svb-atlas,SVB-B-OS-07,eisen.yaml (svb)
+ws-ot-beveiliging,svb-atlas,SVB-B-TS-10,eisen.yaml (svb)
+ws-waterkering-gegevens,svb-atlas,SVB-B-DS-01,eisen.yaml (svb)
+ws-waterkering-gegevens,waterschapswet,Waterschapswet art. 1,eisen.yaml
+ws-waterkering-gegevens,waterwet,Waterwet hoofdstuk 2 en 5,eisen.yaml
+zeggenschap,esb,ESB eis 13 (overname),eisen.yaml
+zeggenschap,eu-csf,"EU Cloud Sovereignty Framework, SOV-1",eisen.yaml
+zeggenschap,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M5, contracten-B 14, eisen.md N-12)",eisen.yaml
+zeggenschap,svb-atlas,SVB-A-OS-06,eisen.yaml (svb)
+zeggenschap,svb-atlas,SVB-B-OS-10,eisen.yaml (svb)
+zeggenschap,svb-atlas,SVB-B-TS-05,eisen.yaml (svb)
+zeggenschap,svb-atlas,SVB-C-OS-04,eisen.yaml (svb)
+zeggenschap,svb-atlas,SVB-C-OS-07,eisen.yaml (svb)
