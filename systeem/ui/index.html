@@ -1367,7 +1367,7 @@ function viewRules(){
  const grs=`<ul class="ag-lijst">${GR.map(g=>`<li><span class="ag-k">${E(g[0])}</span><span class="ag-m" style="color:var(--ink)">${E(g[1])}</span><span class="ag-m">${E(g[2])}</span><span class="ag-m"><span class="ag-k">Ons systeem:</span> ${E(g[3])}</span></li>`).join('')}</ul>`;
  const tiers=`<ul class="ag-lijst">${TIERS.map(t=>{const i=t.indexOf(': ');return `<li><span class="ag-k">${E(t.slice(0,i))}</span><span class="ag-m">${E(t.slice(i+2))}</span></li>`}).join('')}</ul>`;
  $('#v-rules').innerHTML=`${agKop(`Regels`,`Wanneer liggen eisen vast, en wat kan daarna nog?`)}
-<div class="kolom">${agUitleg(`Klopt "vast vanaf publicatie"?`,`<p>Het uitgangspunt "eisen liggen vast vanaf publicatie" klopt juridisch niet helemaal, maar in de praktijk bijna wel. Resultaat van diepgaand onderzoek (volledige analyse: docs/research/immutability-legal-analysis.md).</p>`,'ag-v-uitleg')}
+<div class="kolom">${agUitleg(`Klopt "vast vanaf publicatie"?`,`<p>Het uitgangspunt "eisen liggen vast vanaf publicatie" klopt juridisch niet helemaal, maar in de praktijk bijna wel. Resultaat van diepgaand onderzoek (volledige analyse: docs/onderzoek/onwijzigbaarheid-juridische-analyse.md).</p>`,'ag-v-uitleg')}
 <div class="ag-lk"><ul class="ag-lkl" id="lbar" aria-label="Vergrendelpunten">${LK.map((l,i)=>`<li><button type="button" class="ag-lkb" aria-pressed="${i===0}" aria-controls="lcard" data-i="${i}" title="${E(l[0])}"><span class="ag-dot" style="--c:var(${LKS[i][2]})" aria-hidden="true"></span>${E(LKK[i])}</button></li>`).join('')}</ul>
 <div class="ag-lkd" id="lcard" aria-live="polite"></div></div>
 <div class="rijen ag-blok">
