@@ -1,0 +1,22 @@
+# Voorbeeld, verzonnen scenario: regio koopt samen een systeem voor het sociaal domein.
+# Veilig Thuis verwerkt afgeschermde adressen (levensgevaar, V3): daardoor D4 en SEAL 4.
+titel: "Sociaal domein regio Haaglanden, met Veilig Thuis (voorbeeld)"
+familie: sociaal-domein
+penvoerder: Gemeente Den Haag
+scope:
+  omvang: [saas]
+  schaal: {applicaties: 1}
+  veldgroepen: [bsn, naam, adres, gezondheid, kinderen]
+  voorwaarden: {}
+deelnemers:
+  - naam: Gemeente Den Haag
+    soort: gemeente
+  - naam: Gemeente Delft
+    soort: gemeente
+  - naam: Gemeente Zoetermeer
+    soort: gemeente
+  - naam: Veilig Thuis Haaglanden
+    soort: gemeenschappelijke regeling
+    afwijkingen: {v_ja: [V3, V4, V5]}
+    reden: "Meldingen over huiselijk geweld bevatten afgeschermde adressen; uitlekken kan levensgevaar opleveren (V3)."
+    vastgesteld_door: "Privacy officer Veilig Thuis (rol)"
