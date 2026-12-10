@@ -10,6 +10,8 @@ import argparse
 import json
 import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
+
 import yaml
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -26,11 +28,13 @@ VORMEN = ('contract', 'pve', 'gunning', 'geschiktheid')
 LETOP = ('kan-markt-beperken', 'alleen-verwerker', 'alleen-nis2', 'geen')
 ROOD = RGBColor(0xB0, 0x00, 0x20)
 GRIJS = RGBColor(0x55, 0x55, 0x55)
+# De C-lezer van libyaml geeft hetzelfde resultaat als safe_load en is ongeveer tien keer zo snel.
+YAML_LEZER = getattr(yaml, 'CSafeLoader', yaml.SafeLoader)
 
 
 def _lees_yaml(pad):
     with open(pad, encoding='utf-8') as f:
-        return yaml.safe_load(f)
+        return yaml.load(f, Loader=YAML_LEZER)
 
 
 def svb_niveaus(maatregel):
@@ -133,6 +137,22 @@ def bijlagen_op_niveau(bronnen, niveau):
     return [b for b in bronnen['bijlagen'] if niveau in b['niveaus']]
 
 
+def alinea(doc, tekst='', stijl_id=None):
+    """Als doc.add_paragraph(tekst, style=...), maar met het stijl-id direct gezet.
+
+    python-docx zoekt bij een stijlnaam per alinea alle stijlen na; dat was bijna de helft van de bouwtijd.
+    """
+    p = doc.add_paragraph(tekst)
+    if stijl_id:
+        p._p.style = stijl_id
+    return p
+
+
+def kop(doc, tekst, niveau):
+    """Als doc.add_heading(tekst, niveau)."""
+    return alinea(doc, tekst, 'Title' if niveau == 0 else 'Heading%d' % niveau)
+
+
 def stempel(doc, disclaimer, extra=None):
     p = doc.add_paragraph()
     r = p.add_run('AI-CONCEPT. ' + disclaimer)
@@ -194,12 +214,12 @@ def maak_docx(bronnen, niveau, pad, dh=False, tender=None):
         doc.add_paragraph('1. ' + haags['partij'])
         doc.add_paragraph('2. ' + haags['leverancier'])
     else:
-        doc.add_heading(vul_invulvelden(bronnen['overeenkomst']['titel'], niveau, org, aankoop, namen), 0)
+        kop(doc, vul_invulvelden(bronnen['overeenkomst']['titel'], niveau, org, aankoop, namen), 0)
         doc.add_paragraph('Versimpeld contractsjabloon voor gegevens op niveau SEAL-%d (%s)' % (niveau, namen[niveau]))
         stempel(doc, bronnen['disclaimer'])
         doc.sections[0].footer.paragraphs[0].text = 'AI-concept, niet getoetst door een jurist'
 
-    doc.add_heading('Hoe dit sjabloon is opgebouwd', 1)
+    kop(doc, 'Hoe dit sjabloon is opgebouwd', 1)
     doc.add_paragraph('Niveau: SEAL-%d, %s. %s' % (niveau, namen[niveau], bronnen['duiding'][niveau]))
     doc.add_paragraph(
         'Elk artikel heeft drie vaste onderdelen: de eis zelf, de reden waarom de eis op dit niveau staat, en de bron. '
@@ -221,13 +241,13 @@ def maak_docx(bronnen, niveau, pad, dh=False, tender=None):
             + bronnen['denhaag']['voorwaarden'] + '. De artikelnummers van GIBIT in de bronvermeldingen komen uit GIBIT 2025.'
         )
     if not dh:
-        doc.add_heading('Partijen', 1)
+        kop(doc, 'Partijen', 1)
         for regel in bronnen['overeenkomst']['aanhef']:
             doc.add_paragraph(vul_tekst(regel))
 
     doc.add_paragraph().add_run('OVERWEGENDE DAT:' if dh else 'Overwegingen').bold = True
     for regel in bronnen['overeenkomst']['overwegingen']:
-        doc.add_paragraph(vul_tekst(regel), style='List Bullet')
+        alinea(doc, vul_tekst(regel), 'ListBullet')
     doc.add_paragraph().add_run('KOMEN OVEREEN ALS VOLGT:' if dh else 'Partijen komen overeen:').bold = True
 
     gekozen_art = artikelen_op_niveau(bronnen, niveau, tender)
@@ -236,13 +256,13 @@ def maak_docx(bronnen, niveau, pad, dh=False, tender=None):
     wet = [x for x in gekozen_art + gekozen_bijl
            if x['wettelijk']['altijd'] or x['wettelijk']['voorwaarde']]
 
-    doc.add_heading('Wettelijke ondergrens', 1)
+    kop(doc, 'Wettelijke ondergrens', 1)
     doc.add_paragraph(
         'Deze onderdelen volgen uit wet- of regelgeving. Onderdelen zonder voorwaarde vormen de ondergrens en vallen niet af; '
         'bij een voorwaarde geldt de ondergrens alleen als aan de voorwaarde is voldaan. Afwijken kan alleen met onderbouwing.'
     )
     for x in wet:
-        p = doc.add_paragraph(style='List Bullet')
+        p = alinea(doc, stijl_id='ListBullet')
         p.add_run('%s: ' % x['titel']).bold = True
         p.add_run(x['ondergrens'])
         if x['wettelijk']['voorwaarde']:
@@ -255,9 +275,9 @@ def maak_docx(bronnen, niveau, pad, dh=False, tender=None):
     for a in gekozen_art:
         if a['hoofdstuk'] != hfd:
             hfd = a['hoofdstuk']
-            doc.add_heading(hfd.replace('continuiteit', 'continuïteit'), 1)
+            kop(doc, hfd.replace('continuiteit', 'continuïteit'), 1)
         nr += 1
-        doc.add_heading('Artikel %d. %s' % (nr, a['titel']), 2)
+        kop(doc, 'Artikel %d. %s' % (nr, a['titel']), 2)
         if a['datasoorten']:
             klein(doc, 'Alleen opnemen als', 'het contract persoonsgegevens bevat.')
         for i, lid in enumerate(a['tekst'], 1):
@@ -278,13 +298,13 @@ def maak_docx(bronnen, niveau, pad, dh=False, tender=None):
         klein(doc, 'Afweging:', m['afweging'])
         klein(doc, 'Conclusie:', m['conclusie'])
 
-    doc.add_heading('Ondertekening', 1)
+    kop(doc, 'Ondertekening', 1)
     for regel in (bronnen['denhaag']['slot'] if dh else bronnen['overeenkomst']['slot']):
         doc.add_paragraph(regel)
     doc.add_page_break()
 
     for b in gekozen_bijl:
-        doc.add_heading(b['titel'], 1)
+        kop(doc, b['titel'], 1)
         if b['datasoorten']:
             klein(doc, 'Alleen opnemen als', 'het contract persoonsgegevens bevat.')
         for regel in b['tekst']:
@@ -292,8 +312,8 @@ def maak_docx(bronnen, niveau, pad, dh=False, tender=None):
         klein(doc, 'Toelichting:', b['reden'])
         klein(doc, 'Bron:', b['bron'])
 
-    doc.add_heading('Bijlage: Weggelaten eisen en waarom', 1)
-    doc.add_heading('Eisen uit deze generator die niet zijn opgenomen', 2)
+    kop(doc, 'Bijlage: Weggelaten eisen en waarom', 1)
+    kop(doc, 'Eisen uit deze generator die niet zijn opgenomen', 2)
     for x in bronnen['alle']:
         if x['id'] in ids_in:
             continue
@@ -306,21 +326,21 @@ def maak_docx(bronnen, niveau, pad, dh=False, tender=None):
             reden = 'Op SEAL-%d vervangen door een strengere variant van deze eis (geldt t/m SEAL-%d).' % (niveau, hi)
         else:
             reden = 'Niveau: ' + x['afvalreden_niveau']
-        doc.add_paragraph('%s (%s): %s' % (x['titel'], x['id'], reden), style='List Bullet')
+        alinea(doc, '%s (%s): %s' % (x['titel'], x['id'], reden), 'ListBullet')
 
-    doc.add_heading('SVB-maatregelen zonder eis in dit sjabloon', 2)
+    kop(doc, 'SVB-maatregelen zonder eis in dit sjabloon', 2)
     doc.add_paragraph('Concept-maatregelen uit ATLAS (SVB), geen vastgesteld beleid.')
     for m in bronnen['svb']:
         soort, tekst = svb_status(m, ids_in, niveau, bronnen['eis_van'], bronnen['svb_zonder_eis'])
         if soort == 'gedekt':
             continue
-        doc.add_paragraph('%s %s: %s' % (m['id'], m['title'], tekst), style='List Bullet')
+        alinea(doc, '%s %s: %s' % (m['id'], m['title'], tekst), 'ListBullet')
 
-    doc.add_heading('Bronnen', 1)
+    kop(doc, 'Bronnen', 1)
     for s in bronnen['bronnen']:
         if s['id'].startswith('dh-') and not dh:
             continue
-        doc.add_paragraph('%s. %s Geraadpleegd: %s.' % (s['label'], (s['url'] + ' ') if s['url'] else '', s['gelezen']), style='List Bullet')
+        alinea(doc, '%s. %s Geraadpleegd: %s.' % (s['label'], (s['url'] + ' ') if s['url'] else '', s['gelezen']), 'ListBullet')
 
     os.makedirs(os.path.dirname(pad), exist_ok=True)
     doc.save(pad)
@@ -488,6 +508,30 @@ def maak_tendersoorten_js(bronnen, pad):
     return pad
 
 
+_WERKER = {}
+
+
+def _start_werker(bronnen):
+    _WERKER['bronnen'] = bronnen
+
+
+def _maak_docx_taak(taak):
+    niveau, pad, dh, tender = taak
+    return maak_docx(_WERKER['bronnen'], niveau, pad, dh=dh, tender=tender)
+
+
+def maak_alle_docx(bronnen, taken, processen=None):
+    """Maak de Word-bestanden uit taken = [(niveau, pad, dh, tender)], verdeeld over processen.
+
+    Geeft de uitkomsten van maak_docx in de volgorde van taken. Een fout in een proces komt hier naar boven.
+    """
+    processen = min(processen or os.cpu_count() or 1, len(taken))
+    if processen <= 1:
+        return [maak_docx(bronnen, n, pad, dh=dh, tender=tender) for n, pad, dh, tender in taken]
+    with ProcessPoolExecutor(max_workers=processen, initializer=_start_werker, initargs=(bronnen,)) as pool:
+        return list(pool.map(_maak_docx_taak, taken))
+
+
 def uitvoerpaden(basis):
     contracten = os.path.join(basis, 'contracten')
     sjablonen = os.path.join(contracten, 'sjablonen')
@@ -507,19 +551,23 @@ def genereer(uit_map=None):
     paden = uitvoerpaden(basis)
     bronnen = laad_bronnen()
 
+    taken = []
     for n in range(5):
-        p, nr = maak_docx(bronnen, n, os.path.join(paden['algemeen'], 'sjabloon-seal%d.docx' % n), dh=False)
+        taken.append((n, os.path.join(paden['algemeen'], 'sjabloon-seal%d.docx' % n), False, None))
+        taken.append((n, os.path.join(paden['den_haag'], 'den-haag-sjabloon-seal%d.docx' % n), True, None))
+    aantal_per_niveau = len(taken)
+    for t in bronnen['tendersoorten']:
+        doel = os.path.join(paden['per_tendersoort'], '%s-seal%d.docx' % (t['id'], t['seal']))
+        taken.append((t['seal'], doel, False, t['id']))
+
+    uitkomsten = maak_alle_docx(bronnen, taken)
+    for (n, _, _, _), (p, nr) in zip(taken[:aantal_per_niveau], uitkomsten):
         print(os.path.basename(p), nr, 'artikelen', len(bijlagen_op_niveau(bronnen, n)), 'bijlagen')
-        p_dh, nr_dh = maak_docx(bronnen, n, os.path.join(paden['den_haag'], 'den-haag-sjabloon-seal%d.docx' % n), dh=True)
-        print(os.path.basename(p_dh), nr_dh, 'artikelen', len(bijlagen_op_niveau(bronnen, n)), 'bijlagen')
 
     print(maak_xlsx(bronnen, paden['xlsx']))
     print(maak_sjabloon_teksten_js(bronnen, paden['sjabloon_teksten']))
     print(maak_tendersoorten_js(bronnen, paden['tendersoorten']), len(bronnen['tendersoorten']))
 
-    for t in bronnen['tendersoorten']:
-        doel = os.path.join(paden['per_tendersoort'], '%s-seal%d.docx' % (t['id'], t['seal']))
-        maak_docx(bronnen, t['seal'], doel, dh=False, tender=t['id'])
     print('per tendersoort', len(bronnen['tendersoorten']), 'sjablonen')
 
     if uit_map:
