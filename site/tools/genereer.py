@@ -3,6 +3,7 @@
 
     python3 site/tools/genereer.py                     # alles
     python3 site/tools/genereer.py --alleen <naam>     # één bestand
+    python3 site/tools/genereer.py --zonder <naam>     # alles behalve dit bestand
 
 Elke uitvoer is deterministisch en wordt pas geschreven als de bronbestanden aanwezig zijn.
 Vereist PyYAML, openpyxl en Node (voor bijlagen-data.js).
@@ -24,7 +25,7 @@ SITE_JS = SITE / 'js'
 # --- gedeelde hulpfuncties ---
 
 def _lees_yaml(*delen):
-    return yaml.safe_load(REPO.joinpath(*delen).read_text(encoding='utf-8'))
+    return yaml.load(REPO.joinpath(*delen).read_text(encoding='utf-8'), Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
 
 
 def _json(data, **opties):
@@ -149,7 +150,7 @@ def _maak_invoerveld(v):
 def genereer_tenderinvoer():
     pad = REPO / 'contracten' / 'regels' / 'invoer-per-tendersoort.yaml'
     tekst = pad.read_text(encoding='utf-8')
-    data = yaml.safe_load(tekst)
+    data = yaml.load(tekst, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
     m = re.search(r'^#\s*lichte_route:\s*true bij (.+?)\s*$', tekst, re.M)
     if not m:
         raise ValueError('Geen toelichting op lichte_route gevonden in ' + str(pad))
@@ -335,9 +336,9 @@ STAPPEN = {
 }
 
 
-def genereer_alles(alleen=None, stil=False):
+def genereer_alles(alleen=None, stil=False, zonder=None):
     regels = []
-    for naam in [alleen] if alleen else STAPPEN:
+    for naam in [alleen] if alleen else [n for n in STAPPEN if n != zonder]:
         if naam not in STAPPEN:
             raise ValueError(f'Onbekende site-generator: {naam}. Kies uit: {", ".join(STAPPEN)}')
         regels.append(STAPPEN[naam]())
@@ -348,8 +349,11 @@ def genereer_alles(alleen=None, stil=False):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description='Genereer afgeleide JS-databestanden voor site/js/.')
-    p.add_argument('--alleen', choices=list(STAPPEN), help='Draai slechts één generator.')
-    genereer_alles(alleen=p.parse_args(argv).alleen)
+    keuze = p.add_mutually_exclusive_group()
+    keuze.add_argument('--alleen', choices=list(STAPPEN), help='Draai slechts één generator.')
+    keuze.add_argument('--zonder', choices=list(STAPPEN), help='Draai alle generators behalve deze.')
+    a = p.parse_args(argv)
+    genereer_alles(alleen=a.alleen, zonder=a.zonder)
     return 0
 
 
