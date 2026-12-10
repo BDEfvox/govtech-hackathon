@@ -122,7 +122,8 @@
   };
   H.tabel = function (klasse, koppen, rijen) {
     return '<div class="tabelwrap"><table class="' + klasse + '"><thead><tr>' +
-      koppen.map(function (k) { return '<th scope="col">' + k + '</th>'; }).join('') + '</tr></thead><tbody>' + rijen + '</tbody></table></div>';
+      koppen.map(function (k) { return '<th scope="col">' + k + '</th>'; }).join('') +
+      '</tr></thead><tbody>' + rijen + '</tbody></table></div>';
   };
   H.downloadJson = function (naam, tekst) { H.download(naam, tekst, 'application/json', { stil: true }); };
   // Belofte met de tekst van een gekozen bestand; FileReader voor browsers zonder File.text().
