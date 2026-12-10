@@ -499,5 +499,5 @@
     return { waarden, kolommen };
   }
 
-  CS.documentinvoer = { leesDocument, leesTekst, naarVoorstel, bevestig, _intern: { tekstUitWordXml, ascii85, parseCmap, stukken } };
+  CS.documentinvoer = { leesDocument, leesTekst, naarVoorstel, bevestig, _intern: { stukken } };
 })(typeof window !== 'undefined' ? window : globalThis);
