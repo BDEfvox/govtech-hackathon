@@ -1,8 +1,10 @@
 # Wat is er nog nodig voor de pitch en inlevering (stand 9 dec 2026, 18:45)
 
+> **Historisch.** Stand 9 december 2026, bijgewerkt 10 december. Paden en aantallen kunnen verouderd zijn.
+
 Gemeten in de repo (branch `claude/project-thread-sg3cxr`, PR 11) en in de projectmap. Eerlijk: wat hier "aanname" heet is niet getoetst.
 
-> **Bijgewerkt 10 dec, 10:50.** Moet-lijst: 2, 4, 5 en 6 zijn klaar (alles staat op `main`, `LICENSE` en `LICENSE-docs` in de root, README van ruim 100 regels; formule v3 is vervangen door de eigen matrix K × D met vloer SEAL-2). **Punt 1 staat nog open: de repo is op 10 dec 10:50 nog privé.** De cijfers hieronder zijn bijgewerkt naar de matrix (`seal-formule/verdeling-matrix.md`) en de demo (`sites/demo/tests/test_voorbeelden.js`). De planning onderaan is van 9 december.
+> **Bijgewerkt 10 dec, 10:50.** Moet-lijst: 2, 4, 5 en 6 zijn klaar (alles staat op `main`, `LICENSE` en `LICENSE-docs` in de root, README van ruim 100 regels; formule v3 is vervangen door de eigen matrix K × D met vloer SEAL-2). **Punt 1 staat nog open: de repo is op 10 dec 10:50 nog privé.** De cijfers hieronder zijn bijgewerkt naar de matrix (`seal-formule/verdeling-matrix.md`) en de demo (`sites/demo/tests/test_voorbeelden.js`). De planning onderaan is van 9 december. Na de inlevering gecontroleerd: de repo is openbaar.
 
 ## Blokkerend voor een geldige inzending (de "Moet"-lijst)
 
@@ -12,7 +14,7 @@ Gemeten in de repo (branch `claude/project-thread-sg3cxr`, PR 11) en in de proje
 | 2 | Werkende tool op `main` | Klaar: alles staat op `main` (10 dec) | PR 11 mergen; deze branch (pitch/) erachteraan | Octavian zegt "merge" |
 | 3 | Niets Alkemio-only in repo/deck | Gecontroleerd: alleen *verwijzingen* naar de DACC-matrix ("niet gebruikt", "aanname"), geen inhoud | Nog één keer grep vlak voor openbaar maken | Claude |
 | 4 | Licentie | Klaar: `LICENSE` en `LICENSE-docs` in de root | `LICENSE` (EUPL-1.2 of MIT voor code) + `LICENSE-docs` (CC BY 4.0) in root; SVB-bron houdt eigen `LICENSE-DATA` | Claude (voorstel op deze branch) |
-| 5 | README die de jury door de repo leidt | Klaar: `README.md` op `main` | Nieuwe README: wat, hoe draaien, waar regels/tests/casussen staan | Claude (concept: `pitch/README-voorstel.md`) |
+| 5 | README die de jury door de repo leidt | Klaar: `README.md` op `main` | Nieuwe README: wat, hoe draaien, waar regels/tests/casussen staan | Claude (het concept is later verwijderd; zie [README.md](../README.md)) |
 | 6 | SEAL-niveau in de repo | Klaar: eigen matrix K × D (`seal-formule/matrix-k-d.yaml`, vloer SEAL-2) op `main`; formule v3 is vervangen | PR 16 mergen | Octavian zegt "merge" |
 
 ## Sterk aanbevolen (de "Zou moeten"-lijst en jury-risico's)

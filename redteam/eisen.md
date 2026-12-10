@@ -1,5 +1,7 @@
 # Red team op de eisen: mazen voor een niet-Europese leverancier
 
+> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn: `contracten/regels/eisen.yaml` telt nu 147 eisen (toen 119).
+
 Concept, opgesteld met behulp van AI. Niet juridisch getoetst; uitsluitingseisen vragen een proportionaliteitstoets (Aanbestedingswet art. 1.10). Geen juridisch advies.
 Basis: contracten/regels/eisen.yaml (119 eisen) en selectie.yaml, branch main. Niets in de repo gewijzigd.
 

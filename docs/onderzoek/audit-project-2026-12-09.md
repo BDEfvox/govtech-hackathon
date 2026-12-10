@@ -1,5 +1,7 @@
 # Audit: wat het project precies doet (9 dec 2026, avond)
 
+> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../../sites/README.md)).
+
 Alleen-lezen audit van main (`75f4691`) en Octavians draft-branches: PR 11 (`8a7b9e2`), PR 16 (`fa92400`), PR 14 (`98ce570`) en PR 15 (`b331c5d`). Er zijn geen live AI-aanroepen gedaan en er is niets gedeployed. Sinds de audit kwam op branch `t3/port-seal-tender-requirements` het ontwerp voor meetbaar maken erbij (`systeem/ONTWERP-MEETBAAR.md`), plus de DICTU-bron.
 
 ## In tien regels

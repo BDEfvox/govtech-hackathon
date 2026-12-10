@@ -1,5 +1,7 @@
 # Omzeilingsonderzoek SEAL-formule 2.1: eerst als leverancier, dan als dichter van de gaten
 
+> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn: SEAL-formule v2.1 is vervangen door [matrix K × D](../../seal-formule/MATRIX-K-D.md); bestanden onder `/mnt/` en `/home/claude/` staan niet in de repo.
+
 Concept, opgesteld met hulp van AI. Niet getoetst door een inkoopdeskundige of jurist. Geen juridisch advies. Hoort bij `seal-formule.yaml` v2.1, `bereken.py` en `motivering-per-categorie.md`. Bedragen, termijnen en percentages tussen [rechte haken] zijn voorstellen die de opdrachtgever zelf moet kiezen en motiveren.
 
 ## 0. Leeswijzer en voorbehouden

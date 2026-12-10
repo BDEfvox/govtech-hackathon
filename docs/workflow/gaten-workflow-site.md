@@ -1,6 +1,6 @@
 # De site volgt de workflow nog niet
 
-**Historisch.** Stand 9 december 2026, 23:35. De [actieve demo](../../sites/README.md) gebruikt de matrix K × D. Een deel van de gaten is gedicht en enkele genoemde bestanden zijn verwijderd. Zie [de open punten](../open-punten.md).
+> **Historisch.** Stand 9 december 2026, 23:35. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../../sites/README.md)). De actieve demo gebruikt de matrix K × D. Zie ook [de open punten](../open-punten.md).
 
 Stand: woensdag 9 december 2026, laat op de avond. Deadline: donderdag 10 december 2026, 14:00.
 Dit is een leesrapport. Er is niets gebouwd, gewijzigd, gecommit of gepusht.

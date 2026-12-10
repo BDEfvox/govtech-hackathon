@@ -4,7 +4,7 @@ Gemaakt met `node seal-formule/verdeling-matrix.js --schrijf`. Niet met de hand 
 
 **Wat:** het SEAL-niveau dat de eigen matrix K × D (versie 2, `matrix-k-d.yaml`) geeft voor elk van de 7.815 IT-tenders uit `kalibratie.csv`. Elke tender heeft daar een tendersoort; K en D staan vast per soort (`kd-per-soort.yaml`, MATRIX-K-D.md hoofdstuk 0). Het niveau komt uit dezelfde code als de actieve demo-site (`sites/demo/js/matrix.js`). Vervangt de cijfers van formule v3 (78% SEAL-2, 1,1% SEAL-4), die nog in oudere teksten staan.
 
-**Let op:** dit is het niveau zonder kolomkoppen. In de demo kunnen aangevinkte gegevens D alleen verhogen (het voorbeeld zaaksysteem gaat met BSN van D2 naar D3, dus van SEAL-2 naar SEAL-3). De verdeling is een ondergrens. De standaardwaarden per soort zijn een teamvoorstel; het Kantoor (een concept) zou ze vaststellen.
+**Let op:** dit is het niveau zonder kolomkoppen en zonder antwoorden in stap 1. In de demo kunnen aangevinkte gegevens D alleen verhogen (het voorbeeld zaaksysteem gaat met BSN van D2 naar D3, dus van SEAL-2 naar SEAL-3), en de antwoorden over uitval en vervangbaarheid kunnen K en V alleen verhogen. De verdeling is een ondergrens. De standaardwaarden per soort zijn een teamvoorstel; het Kantoor (een concept) zou ze vaststellen.
 
 ## Per tender (7.815)
 
@@ -15,7 +15,7 @@ Gemaakt met `node seal-formule/verdeling-matrix.js --schrijf`. Niet met de hand 
 
 - Geen enkele tender komt onder SEAL-2: de vloer geldt altijd.
 - SEAL-4 als harde eis: 6 tenders (rijk-defensie 5, rijk-inlichtingen 1). Alleen bij levensgevaar of staatsgeheim (D4).
-- SEAL-4 als streefniveau (eis 3, extra punten voor 4): 61 tenders in 10 soorten.
+- SEAL-4 als streefniveau (eis 3, extra punten voor 4): 55 tenders in 8 soorten. Samen met de 6 tenders met eis 4 hebben 61 tenders streefniveau 4.
 
 ## Per soort (107 soorten in de tabel, niet gewogen)
 

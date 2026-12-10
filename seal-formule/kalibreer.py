@@ -1,8 +1,8 @@
 """Kalibreert SEAL-formule versie 3 op TenderNed. Alleen regels uit seal-formule.yaml.
 Draaien met: python3 -I kalibreer.py  (uit de map van dit script of met pad).
 
-De ruwe invoer (onderzoek/tenders-indeler/raw.json: de beschrijvingen van de tenders) staat niet in de
-repository. Zonder dat bestand stopt het script met een melding; de vastgelegde uitkomst van de laatste run staat in
+De ruwe invoer (onderzoek/tenders-indeler/raw.json: de beschrijvingen van de tenders) staat gecomprimeerd in
+database/tenders/tenderned-2016-2026/raw.json.gz; pak die daar uit om te kalibreren. Zonder dat bestand stopt het script met een melding; de vastgelegde uitkomst van de laatste run staat in
 kalibratie.csv en kalibratie-samenvatting.md."""
 import csv
 import json
@@ -24,7 +24,7 @@ XLSX = REPO + "onderzoek/tenders-ingedeeld.xlsx"
 RAW = REPO + "onderzoek/tenders-indeler/raw.json"
 DOCX = REPO + "contracten/sjablonen/per-tendersoort/"
 if not os.path.exists(RAW):
-    sys.exit("Kalibreren kan niet: " + RAW + " ontbreekt (de ruwe tenderbeschrijvingen staan niet in de repository).")
+    sys.exit("Kalibreren kan niet: " + RAW + " ontbreekt; pak database/tenders/tenderned-2016-2026/raw.json.gz daar uit.")
 
 with open(MAP + "seal-formule.yaml", encoding="utf-8") as f:
     Y = yaml.safe_load(f)
@@ -114,10 +114,11 @@ ve1 = Counter(u["eis1"] for u in rest)
 sc = Counter(u["scope"] for u in uit)
 
 L = ["# Kalibratie SEAL-formule versie 3 op TenderNed", "",
+     "> **Historisch.** Stand 9 december 2026. Formule v3 is vervangen door de [matrix K × D](MATRIX-K-D.md); de actuele verdeling staat in [verdeling-matrix.md](verdeling-matrix.md).", "",
      "De verdeling volgt grotendeels uit onze eigen standaardwaarden per tendersoort en is dus geen bewijs dat de formule klopt; "
      "ze laat alleen zien dat hij niet alles hoog inschaalt.", "",
      "Concept, indicatief; regels uit seal-formule.yaml, vervangtijd per tendersoort uit de YAML tenzij anders vermeld. "
-     "De eerdere inschatting (bestandsnamen contracten/per-tendersoort) is een eigen schatting, geen waarheid.", "",
+     "De eerdere inschatting (bestandsnamen in contracten/sjablonen/per-tendersoort) is een eigen schatting, geen waarheid.", "",
      f"Totaal aantal tenders in de tendersoorten van de YAML: {n}. Zonder beschrijving in raw.json (alleen titel gebruikt): {geen_besch}.", "",
      "## Aantal tenders per scope", "", "| scope | aantal | % |", "|---|---|---|"]
 L += [f"| {s} | {sc[s]} | {pct(sc[s], n)} |" for s in SCOPES]

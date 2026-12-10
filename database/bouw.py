@@ -3,7 +3,7 @@
 
 Deterministisch, geen taalmodel, alleen standaardbibliotheek + PyYAML.
 Bronnen (enige waarheid, niet in de database met de hand wijzigen):
-  contracten/regels/eisen.yaml       141 eisen (gegenereerd door contracten/generator/maak.py)
+  contracten/regels/eisen.yaml       147 eisen (bron, met de hand onderhouden)
   contracten/regels/selectie.yaml    selectieregels (handwerk)
   contracten/generator/bron/tendersoorten.yaml  107 tendersoorten
   seal-formule/kd-per-soort.yaml     K en D vast per tendersoort, D per gegevenssoort
@@ -130,7 +130,7 @@ def bouw_db(pad=DB):
     con.executescript(SCHEMA)
     meta = {'hash_eisen': bronhash('contracten/regels/eisen.yaml'), 'hash_selectie': bronhash('contracten/regels/selectie.yaml'),
             'peildatum': eisen_doc['peildatum'], 'disclaimer': eisen_doc['disclaimer'], 'schemaversie': '1',
-            'licentie': 'Data CC BY 4.0; code EUPL-1.2 (zie LICENSE in de repo)',
+            'licentie': 'Data CC BY 4.0 (LICENSE-docs); code MIT (LICENSE)',
             'bronbestanden': 'contracten/regels/eisen.yaml, contracten/regels/selectie.yaml, contracten/generator/bron/tendersoorten.yaml, '
                              'seal-formule/kd-per-soort.yaml, seal-formule/applicatiefamilies.yaml, database/bronnen.yaml, database/organisaties.yaml'}
     con.executemany('INSERT INTO meta VALUES (?,?)', sorted(meta.items()))

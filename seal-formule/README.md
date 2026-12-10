@@ -1,28 +1,32 @@
 # SEAL-formule en matrix K × D
 
-Deterministische rekenregels om uit uitvalimpact, vervangtijd en gegevensgevoeligheid (formule v3.0) of uit kritikaliteit K1–K4 × dataclassificatie D1–D4 (eigen matrix v2) een indicatief SEAL-niveau af te leiden. Geen taalmodel; geen juridisch advies.
+De demo gebruikt vaste regels om van kritikaliteit (K1–K4) en datagevoeligheid (D1–D4) naar een indicatief SEAL-niveau te gaan. De matrix heeft een vloer van SEAL-2. De demo kan het voorstel verhogen op basis van onder meer vervangbaarheid.
 
 ## Huidige documenten
 
-- [`rapport-v3.md`](rapport-v3.md): actuele beschrijving van SEAL-formule versie 3.0.
-- [`MATRIX-K-D.md`](MATRIX-K-D.md): actuele beschrijving van de eigen matrix K1–K4 × D1–D4 (versie 2).
-- `rapport-v2.md`, `onderbouwing.md` en `motivering-per-categorie.md` beschrijven eerdere versies en achtergronden; `kritiek/` en `onderzoeksnotities/` bevatten beoordelingen en notities.
+- [MATRIX-K-D.md](MATRIX-K-D.md) beschrijft de matrix en de toepassing in de demo.
+- [lijst-functies-seal.md](lijst-functies-seal.md), [APPLICATIEFAMILIES.md](APPLICATIEFAMILIES.md) en [verdeling-matrix.md](verdeling-matrix.md) tonen uitkomsten voor tendersoorten, applicatiefamilies en de kalibratieset.
+- [motivering-per-categorie.md](motivering-per-categorie.md) licht de niveaus toe aan de hand van een scenario.
+- [rapport-v2.md](rapport-v2.md), [rapport-v3.md](rapport-v3.md) en [onderbouwing.md](onderbouwing.md) beschrijven eerdere formuleversies en hun achtergrond. [kritiek](kritiek/) en [onderzoeksnotities](onderzoeksnotities/) bevatten beoordelingen en bronnotities.
 
 ## Bron en gegenereerd
 
-- **Bronbestanden:**
-  - `seal-formule.yaml` en `bereken.py` (regels en rekenmodule voor formule v3.0).
-  - `matrix-k-d.yaml`, `kd-per-soort.yaml`, `applicatiefamilies.yaml` en `matrix.py` (regels en rekenmodule voor matrix K × D en applicatiefamilies).
-  - `maak_familietabel.py`, `test_bereken.py`, `test_matrix.py`.
-  - `kalibreer.py` (kalibratie van formule v3 op TenderNed; de ruwe invoer `onderzoek/tenders-indeler/raw.json` staat niet in de repository, dus het script draait alleen als dat bestand wordt aangeleverd).
-  - `kalibratie.csv`, `kalibratie-samenvatting.md`, `lijst-functies-seal.md` (vastgelegde uitkomsten van eerdere kalibratieruns).
-- **Gegenereerde bestanden:**
-  - `APPLICATIEFAMILIES.md` (uit `applicatiefamilies.yaml` en `matrix.py` via `maak_familietabel.py`).
-  - `sites/wizard/js/matrix-regels.js` (via `python3 sites/wizard/tools/genereer.py` of `python3 bouw.py`).
+- **Bronbestanden**
+  - `matrix-k-d.yaml`, `kd-per-soort.yaml`, `applicatiefamilies.yaml` en `matrix.py` bevatten de matrixregels, de startwaarden per tendersoort en de invoer voor applicatiefamilies.
+  - `seal-formule.yaml` en `bereken.py` bewaren de vorige formule (v3).
+  - `kalibreer.py` kalibreert formule v3. Het script stopt als de ruwe tenderbeschrijvingen ontbreken. De repository bevat `kalibratie.csv` en `kalibratie-samenvatting.md` als historische uitvoer van 9 december 2026.
+- **Gegenereerde bestanden**
+  - `APPLICATIEFAMILIES.md` komt uit `applicatiefamilies.yaml` en `matrix.py` via `maak_familietabel.py`.
+  - `verdeling-matrix.md` komt uit `kalibratie.csv` en de rekenregels van de demo via `verdeling-matrix.js`.
+  - [sites/demo/js/matrix-regels.js](../sites/demo/js/matrix-regels.js) komt uit `matrix-k-d.yaml` en `kd-per-soort.yaml`. Het commando hieronder genereert alleen de matrixregels. De volledige bouw genereert ze ook.
 
 ## Commando's
 
+Voer deze commando’s uit vanaf de hoofdmap van de repository.
+
 ```bash
-python3 -m pytest seal-formule -q -p no:cacheprovider   # tests voor bereken.py en matrix.py
-python3 seal-formule/maak_familietabel.py               # herschrijft APPLICATIEFAMILIES.md
+python3 -m pytest seal-formule -q -p no:cacheprovider
+python3 seal-formule/maak_familietabel.py
+node seal-formule/verdeling-matrix.js --schrijf
+python3 sites/demo/tools/genereer.py --alleen matrix
 ```

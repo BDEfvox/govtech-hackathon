@@ -1,6 +1,6 @@
 # Ontwerp: van SEAL-richtlijn naar meetbare eisen per aanbesteding
 
-**Historisch.** Stand 9 december 2026, met aanvullingen van 10 december. De actieve demo staat in [sites/demo/](../sites/demo/README.md) en gebruikt [matrix K × D v2](../seal-formule/matrix-k-d.yaml).
+> **Historisch.** Stand 9 december 2026, met aanvullingen van 10 december. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../sites/README.md)).
 
 **Spanning, eerlijk benoemd.** Octavians selectie kiest met vaste regels uit een vaste bibliotheek van clausules (9 dec: 119, sinds 10 dec: 141; zie §7a). Dat is catalogus-eerst: precies wat het team voor ons eigen deel had afgewezen. Wat wij bouwen, gaat bronnen-eerst *per waarde*: elke ingevulde waarde komt uit een letterlijk citaat. Een clausule kiezen is dus Octavians regel; wat erin staat, moet uit de bron komen.
 
@@ -279,7 +279,7 @@ passen bij de open plek afzonderlijk worden getoond.
 
 ## 7a. Bibliotheek van 141 (10 dec)
 
-- **De API in de repository kent 141 clausules** (`data/clausules.json`, gebouwd met `scripts/bouw_selectie.py` uit `eisen.yaml` na Octavians PR 11). Alle 119 ids van 9 dec bestaan nog. Zie [het API-contract](CONTRACT.md) voor de stand van de live Worker.
+- **De API in de repository kent 141 clausules** (`data/clausules.json`, gebouwd met `scripts/bouw_selectie.py` uit `eisen.yaml` na Octavians PR 11). Alle 119 ids van 9 dec bestaan nog. Welke versie live staat, toont `npx wrangler@4 deployments list` in `systeem/`.
 - **De opnames blijven op de bibliotheek van 9 dec (119); de selectiebestanden niet.** `ui/proef/meetbaar-zaaksysteem-saas.json` en `ui/proef/meetbaar-bag-purmerend.json` zijn live-runs op 119 eisen en zijn niet opnieuw opgenomen. `data/selectie-*.json` staan sinds Octavians PR 11 op 141 (BAG 66 gekozen, zaaksysteem 72). Daarom vergelijken `test/proef-*.test.js` de opnames met de vastgezette casussen van 119 eisen (`casussen/*-119-eisen.md`). Een nieuwe opname op 141 vraagt een live-run en het bewust omzetten van de pinnen.
 - **Herkenning.** Octavian herschreef veel teksten. Drie grootheden vielen daardoor weg en zijn hersteld. Oude en nieuwe zinnen worden herkend (`test/meetregels.test.js`):
   - `meldtermijn-incident`: "meldt elk incident … uiterlijk binnen [] uur nadat" en, op niveau 0, "meldt een incident binnen [] uur aan";

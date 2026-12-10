@@ -1,7 +1,7 @@
 // Open plekken invullen uit bronnen: paneel op het resultaatscherm, gekoppeld aan Ons systeem (systeem/CONTRACT.md, "Meetbaar").
 // Het taalmodel stelt per open plek een waarde voor met een letterlijk citaat; Metis geeft een kans en vlaggen.
 // De ambtenaar beslist. Alleen een goedgekeurde waarde vervangt de standaardwaarde in de contracttekst.
-// Geen sleutel in de browser: die staat alleen op de server. Geport uit sites/wizard/js/ons-systeem.js.
+// Geen sleutel in de browser: die staat alleen op de server. Geport uit ons-systeem.js van de oude wizard-site (verwijderd op 10 december 2026).
 (function (root) {
   var CS = root.CS = root.CS || {};
   var API_STANDAARD = 'https://ons-systeem.goals-app.workers.dev';

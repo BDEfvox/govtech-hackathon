@@ -1,5 +1,7 @@
 # Controle van het matrixmodel: definities, vertaalregels en de 16 cellen
 
+> **Historisch.** Stand 10 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../../sites/README.md)).
+
 **Stand 10 december 2026.** De kern voegt vier gegevenssoorten met D3 toe (bevinding 6l) en rekent bij twijfel per vraag (bevinding 3). D4 voor burgerzaken en meldkamer blijft open. Zie [de correcties in de kern](../../kern/gegevens/correcties.yaml). De brontabellen en de matrixregels van de demo en wizard bevatten deze correcties nog niet.
 
 Stand: `origin/main` op `bfd68d4` (10 dec 2026). Alleen gelezen; `git status` is leeg gebleven.

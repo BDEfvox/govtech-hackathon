@@ -21,7 +21,7 @@
     {
      "meet": "eisen.totaal",
      "is": 147,
-     "vindplaats": "README.md:44; docs/controles/werking-systeem.md:151",
+     "vindplaats": "README.md:49; docs/controles/werking-systeem.md:151",
      "waarom": "De eisenbibliotheek heeft 147 eisen; gekozen plus afgevallen is altijd 141."
     }
    ]
@@ -105,7 +105,7 @@
     {
      "meet": "eisen.wettelijkAfgevallenOpScope",
      "is": 0,
-     "vindplaats": "README.md:83; docs/controles/werking-systeem.md:151",
+     "vindplaats": "README.md:95; docs/controles/werking-systeem.md:151",
      "waarom": "Wettelijke minimumeisen zijn de ondergrens en vallen nooit af op scope."
     }
    ]
@@ -273,7 +273,7 @@
     {
      "meet": "vergelijk.gedeeld",
      "is": 66,
-     "vindplaats": "README.md:78; docs/controles/werking-systeem.md:155",
+     "vindplaats": "README.md:90; docs/controles/werking-systeem.md:155",
      "waarom": "BAG en GGD Hollands Noorden (beide SEAL-2): 66 eisen gedeeld."
     },
     {

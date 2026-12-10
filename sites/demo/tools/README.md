@@ -1,27 +1,29 @@
 # Hulpscripts voor de site (`sites/demo/tools/`)
 
-Zet bronbestanden uit de repository om naar afgeleide JavaScript-databestanden in `sites/demo/js/` en levert hulpscripts voor testfixtures en schermfoto's.
+Zetten bronbestanden uit de repository om naar afgeleide JavaScript-databestanden in `sites/demo/js/`.
 
 ## Bestanden
 
-- **`genereer.py`** (bron): samengevoegde generator voor de afgeleide bestanden in `sites/demo/js/`:
-  - `contracten/regels/invoer-per-tendersoort.yaml` → `sites/demo/js/tenderinvoer.js`
-  - `contracten/regels/eisen.yaml` + `selectie.yaml` → `sites/demo/js/selectieregels.js`
-  - `seal-formule/matrix-k-d.yaml` + `kd-per-soort.yaml` → `sites/demo/js/matrix-regels.js`
-  - `onderzoek/tenders-ingedeeld.xlsx` → `sites/demo/js/vergelijkbare-tenders.js`
-  - `wetwacht/data/` (of anders `wetwacht/demo/data/`) → `sites/demo/js/kantoor-status.js`
-  - via `maak_bijlagen.mjs` → `sites/demo/js/bijlagen-data.js`
-  - `--alleen catalogus_d` gebruikt `maak_catalogus_d.py` voor `catalogus-d.js`, met de D-klasse per catalogusitem.
-  - `--alleen eisenstatus` gebruikt `maak_eisenstatus.py` voor `eisen-status.js`, met de status per eis en open Wetwacht-voorstellen.
-  - `--alleen wetwacht_voorstellen` gebruikt `python3 -m wetwacht exporteer-site` voor `wetwacht-voorstellen.js`, met voorstellen voor het Kantoor-prototype.
-- **`maak_bijlagen.mjs`** (bron, Node): bouwt `sites/demo/js/bijlagen-data.js` uit `systeem/data/landingszones.json`, `systeem/src/landingszones.js` en `levensvatbaarheid/regels.json`.
-- **`schermen-ambtenaar.js`** (handmatig, Playwright): maakt schermfoto's van `sites/demo/dist/ambtenaar.html` voor de presentatie.
+- **`genereer.py`**: de generator voor de afgeleide bestanden. Per naam (voor `--alleen` en `--zonder`):
+  - `tenderinvoer`: `contracten/regels/invoer-per-tendersoort.yaml` → `tenderinvoer.js`
+  - `selectieregels`: `contracten/regels/eisen.yaml` + `selectie.yaml` → `selectieregels.js`
+  - `matrix`: `seal-formule/matrix-k-d.yaml` + `kd-per-soort.yaml` → `matrix-regels.js`
+  - `vergelijkbare_tenders`: `onderzoek/tenders-ingedeeld.xlsx` → `vergelijkbare-tenders.js`
+  - `kantoor_status`: `wetwacht/data/` (of anders `wetwacht/demo/data/`) → `kantoor-status.js`
+  - `bijlagen`: via `maak_bijlagen.mjs` → `bijlagen-data.js`
+  - `catalogus_d`: via `maak_catalogus_d.py` → `catalogus-d.js`, met de D-klasse per catalogusitem
+  - `eisenstatus`: via `maak_eisenstatus.py` → `eisen-status.js`, met de status per eis en open Wetwacht-voorstellen
+  - `wetwacht_voorstellen`: via `python3 -m wetwacht exporteer-site` → `wetwacht-voorstellen.js`, met voorstellen voor het Kantoor (concept, niet gebouwd)
+- **`maak_bijlagen.mjs`** (Node): bouwt `bijlagen-data.js` uit `systeem/data/landingszones.json`, `systeem/src/landingszones.js` en `levensvatbaarheid/regels.json`.
 
 ## Commando's
 
+Vanuit de repo-root:
+
 ```bash
-python3 sites/demo/tools/genereer.py                      # genereer alle databestanden in sites/demo/js/
-python3 sites/demo/tools/genereer.py --alleen matrix      # genereer één databestand
-python3 sites/demo/bouw.py                                # genereer databestanden en bouw sites/demo/dist/
-python3 sites/demo/bouw.py --uit /pad/naar/uit            # bouw de losse site naar een andere map
+python3 sites/demo/tools/genereer.py                      # alle databestanden hierboven
+python3 sites/demo/tools/genereer.py --alleen matrix      # één databestand
+python3 sites/demo/tools/genereer.py --zonder vergelijkbare_tenders   # alles behalve dit bestand
+python3 sites/demo/bouw.py                                # alleen sites/demo/dist/index.html bouwen
+python3 bouw.py                                           # genereren en bouwen, in de juiste volgorde
 ```

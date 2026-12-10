@@ -1,5 +1,7 @@
 # SEAL-formule v2.1: gatenlijst van de opdrachtgever (VNG Realisatie)
 
+> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn: SEAL-formule v2.1 is vervangen door [matrix K × D](../../seal-formule/MATRIX-K-D.md); de rekenscripts onder `/tmp/` staan niet in de repo.
+
 Doel: vinden waarom ik dit NIET aan 342 gemeenten, provincies, waterschappen en het Rijk kan geven. Gelezen: seal-formule.yaml, bereken.py, rapport v2, lijst-functies-seal.md, framework v1.2.1 (fw.txt). Alle doorrekeningen met `bereken.py` (python3 -I, bestanden onaangeroerd; rekenscripts in /tmp/gatenwerk). Bronnen buiten de stukken: 2 webzoekacties (Cyberbeveiligingswet in werking 15 aug 2026 volgens Rijksoverheid-koppen; BIO2 v1.3 voor alle overheidslagen), alleen koppen gezien, niet nagelezen.
 
 Notatie invoer: t=taak, b=bereik, ti=tijd, uw=uitwijk, g=gegevens, c=contract, k=concentratie, o=ondergrens, wm=wettelijk_minimum. Uitkomst: H=hoofdniveau, E=eisniveau.

@@ -1,6 +1,6 @@
 # Eigen matrix: kritikaliteit K1-K4 × gegevens D1-D4 → SEAL-niveau
 
-**Status: voorstel, wacht op Octavian.** Versie 2, 9 dec 2026 22:40. Opgesteld met hulp van AI, niet getoetst door een jurist of inkoopdeskundige. Dit is onze eigen matrix; er is niets overgenomen uit de niet-openbare DACC-matrix. Eerdere versies staan in de git-geschiedenis van dit bestand.
+**Status: versie 2, in gebruik; ontwerp van 9 dec 2026 22:40.** De demo en de kern rekenen met deze matrix ([matrix-k-d.yaml](matrix-k-d.yaml), [kd-per-soort.yaml](kd-per-soort.yaml), [matrix.py](matrix.py), [sites/demo/js/matrix.js](../sites/demo/js/matrix.js)); waar deze tekst en de code verschillen, volgt de demo de code. In de demo zijn K en D een startwaarde per tendersoort; de antwoorden in stap 1 en de aangevinkte gegevens kunnen K, V en D alleen verhogen. De hoofdstukken 6 tot en met 8 zijn de stand en de open punten van 9 december. Het Kantoor in deze tekst is een concept en niet gebouwd. Opgesteld met hulp van AI, niet getoetst door een jurist of inkoopdeskundige. Dit is onze eigen matrix; er is niets overgenomen uit de niet-openbare DACC-matrix. Eerdere versies staan in de git-geschiedenis van dit bestand.
 
 Schaal: overal is 4 het hoogste (SEAL 4, K4, D4) en 1 het laagste. Het SEAL-niveau is minimaal 2 (ondergrens ATLAS/SVB).
 
@@ -151,3 +151,16 @@ Besloten (Octavian, 9 dec 22:31): **ATLAS en SVB zijn de ondergrens.**
 - De SVB-maatregelen van dat profiel zitten altijd in de eisenset.
 - **Telt als wet** (Octavian, 9 dec 22:33): de ATLAS/SVB-ondergrens werkt als een wettelijk minimum. Een ambtenaar kan hem niet met een − verlagen; alleen het Kantoor kan er met reden van afwijken. Vindplaats: het ATLAS-profiel en de SVB-maatregel.
 - **Geen mechanisch model.** ATLAS laat de weging aan mensen; wij rekenen vast. Ons antwoord: de rekenregel geeft een startwaarde, een mens tekent en kan met reden afwijken via het Kantoor.
+
+## 9. Stand in de demo en de code (10 dec 2026)
+
+De hoofdstukken hierboven zijn het ontwerp van 9 december. De scenario's in [kern/test/scenarios/](../kern/test/scenarios/) citeren die tekst; waar tekst en code verschillen, staat dat daar als open besluit. Dit is wat de code nu doet:
+
+- **K en D per soort** staan in [kd-per-soort.yaml](kd-per-soort.yaml): 107 tendersoorten en D voor 7 gegevensgroepen. De demo toont er 81: soorten zonder ICT-dienst haalt [alleen-ict.js](../sites/demo/js/alleen-ict.js) uit de keuzelijst. Geen soort heeft een ATLAS-profiel (`atlas: null`).
+- **Onbekend** (stap 0 of tendersoort) geeft K4 met de melding 'twijfel' ([matrix-k-d.yaml](matrix-k-d.yaml), `K-S0-onbekend`), niet "geen niveau" zoals in de tabel van hoofdstuk 2.
+- **De voorbeelden in de K-tabel** zijn ankers. De vaste tabel wijkt op punten af: meldkamersystemen en uitkeringen staan op K3, het sociaal domein op K2 en belastinginning op K3. K1 betekent een week of langer zonder.
+- **Vervangbaarheid (V1–V4)** is sinds 10 december een derde laag naast K en D ([matrix.js](../sites/demo/js/matrix.js)). De startklasse komt uit de vervangtijdband van de soort: band 0–1 geeft V1, 2–3 geeft V2 en 4 geeft V3. Het antwoord in stap 1 kan V alleen verhogen. V1 en V2 vragen niets boven de vloer, V3 minstens eis 3 en V4 eis 3 met streef 4. Het hoogste van K, D en V telt.
+- **Afwijken.** Het Kantoor is een concept en niet gebouwd. In de demo kiest de ambtenaar zelf een ander niveau, met naam en een onderbouwing van minstens 20 tekens ([tenderniveau.js](../sites/demo/js/tenderniveau.js)).
+- **Integriteit 5** geeft in [matrix.py](matrix.py) en matrix.js minstens eis 3. Integriteit per soevereiniteitsdoel is niet gebouwd. [bereken.py](bereken.py) hoort bij de vervangen formule v3.
+- **SVB-maatregelen.** Niet elke maatregel heeft een eis in de bibliotheek; zie [contracten/README.md](../contracten/README.md) voor de dekking.
+

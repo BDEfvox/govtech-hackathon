@@ -1,20 +1,22 @@
 # Scenario's: de meetlat voor oud en nieuw
 
-Deze map bevat de scenario's waarmee we het oude systeem (wizard, eenvoudige site, backend) en de nieuwe kern langs dezelfde lat leggen. Een scenario is gegevens, geen code: een tender in domeintermen, wat een ambtenaar, jurist of het Kantoor doet, en wat de eigen documenten van het team dan verwachten. Bij elke verwachting staat de vindplaats (bestand en regel).
+Deze map bevat de scenario's waarmee we het oude systeem (wizard, eenvoudige site, backend) en de nieuwe kern langs dezelfde lat legden. De wizard en de eenvoudige site zijn op 10 december 2026 verwijderd ([sites/README.md](../../../sites/README.md)); nu zijn de scenario's de toets voor de kern. Een scenario is gegevens, geen code: een tender in domeintermen, wat een ambtenaar, jurist of het Kantoor doet, en wat de eigen documenten van het team dan verwachten. Bij elke verwachting staat de vindplaats (bestand en regel).
 
 Concept, opgesteld met hulp van AI. Geen juridisch advies.
 
 ## Draaien
 
 ```
-node kern/test/draai-scenarios.mjs                 alle systemen, tabel per systeem, eindigt altijd met 0
-node kern/test/draai-scenarios.mjs --eis kern      eindigt met 1 als de kern een scenario niet haalt zonder verklaring (kernAfwijking)
-node kern/test/draai-scenarios.mjs --systeem kern  één systeem: oud-site-wizard, oud-site-eenvoudig, oud-systeem, kern
-node kern/test/draai-scenarios.mjs --groep niveau  één groep;  --scenario N01  één scenario
-node kern/test/draai-scenarios.mjs --kern <pad>    de kern staat ergens anders (bestand of map)
-node kern/test/draai-scenarios.mjs --nulmeting     schrijft NULMETING.md opnieuw
-node kern/test/draai-scenarios.mjs --json          de uitkomsten als JSON
+node kern/test/draai-scenarios.mjs --systeem kern             de kern, tabel per groep
+node kern/test/draai-scenarios.mjs --systeem kern --eis kern  eindigt met 1 als de kern een scenario niet haalt zonder verklaring (kernAfwijking)
+node kern/test/draai-scenarios.mjs --systeem kern --groep niveau   één groep;  --scenario N01  één scenario
+node kern/test/draai-scenarios.mjs --systeem kern --kern <pad>     de kern staat ergens anders (bestand of map)
+node kern/test/draai-scenarios.mjs --systeem kern --json      de uitkomsten als JSON
 ```
+
+Geef altijd `--systeem kern` mee. Zonder dat draait de draaier ook de oude systemen (`oud-site-wizard`, `oud-site-eenvoudig`, `oud-systeem`). Hun koppelstuk laadt de verwijderde wizard, dus de run eindigt met 2 ("MEETLATFOUT"). Dat geldt ook voor scenario H09 onder `oud-systeem`.
+
+Draai `--nulmeting` niet: die schrijft `NULMETING.md` opnieuw, nu vol meetlatfouten. De meting van 10 december 2026 gaat dan verloren.
 
 Alleen Node, geen pakketten, geen netwerk, geen taalmodel. De draaier eindigt met 2 als een scenariobestand niet klopt (ontbrekende vindplaats, regelnummer voorbij het einde van het bestand) of als een koppelstuk zelf vastloopt ("MEETLATFOUT"). Dat laatste is een fout van de meetlat, nooit van een systeem.
 
@@ -23,11 +25,11 @@ Alleen Node, geen pakketten, geen netwerk, geen taalmodel. De draaier eindigt me
 | Bestand | Inhoud |
 |---|---|
 | `01-niveau.json` t/m `09-tabelwaarden.json` | de scenario's, één bestand per groep |
-| `koppelstukken/oud-site.mjs` | wizard en eenvoudige site, via de bestaande code in `sites/wizard/js/` |
+| `koppelstukken/oud-site.mjs` | wizard en eenvoudige site; werkt niet meer, want die code is verwijderd |
 | `koppelstukken/oud-systeem.mjs` | de backend in `systeem/src/`, in het geheugen, met het nepmodel |
 | `koppelstukken/kern.mjs` | de nieuwe kern via `kern/index.js` |
 | `koppelstukken/gemeen.mjs` | gedeelde bouwstenen |
-| `NULMETING.md` | de uitkomst tegen het oude systeem en, onder "Na integratie", oud tegen de kern per scenario (gegenereerd) |
+| `NULMETING.md` | de meting van 10 december 2026: het oude systeem en, onder "Na integratie", oud tegen de kern per scenario (gegenereerd, historisch) |
 | `niet-opgenomen.md` | bevindingen zonder scenario, met de reden, en waar de meting afwijkt van een rapport |
 
 ## Uitkomsten
@@ -146,11 +148,10 @@ Haalt de kern een meegeteld scenario niet, dan staat in het scenario een veld `k
 | `wacht-op-besluit` | de eigenaar moet eerst kiezen |
 | `nog-niet-gebouwd` | het ontwerp belooft het, maar het is er nog niet |
 
-`node kern/test/draai-scenarios.mjs --eis kern` (ook in `toets.sh`) faalt als de kern een scenario niet haalt zonder zo'n verklaring, en ook als een scenario met een verklaring nu wel slaagt: dan is de verklaring verouderd. Bij een scenario met `besluit-eigenaar` kan `kernLezing` in één zin zeggen waarom de kern een lezing volgt, als dat uit de uitkomst alleen niet blijkt.
+`node kern/test/draai-scenarios.mjs --systeem kern --eis kern` (ook in `toets.sh`) faalt als de kern een scenario niet haalt zonder zo'n verklaring, en ook als een scenario met een verklaring nu wel slaagt: dan is de verklaring verouderd. Bij een scenario met `besluit-eigenaar` kan `kernLezing` in één zin zeggen waarom de kern een lezing volgt, als dat uit de uitkomst alleen niet blijkt.
 
 ## Een scenario toevoegen
 
 1. Zoek de vindplaats in een document van het team. Zegt geen document het, of spreken er twee elkaar tegen: maak het een `besluit-eigenaar` met beide lezingen.
 2. Zet het scenario in het bestand van zijn groep, met een nieuw id.
-3. Draai `node kern/test/draai-scenarios.mjs --scenario <id>` en kijk bij elk systeem of de uitkomst klopt met wat je met de hand ziet.
-4. Draai `--nulmeting` als het scenario over het oude systeem gaat.
+3. Draai `node kern/test/draai-scenarios.mjs --systeem kern --scenario <id>` en kijk of de uitkomst klopt met wat je met de hand ziet.

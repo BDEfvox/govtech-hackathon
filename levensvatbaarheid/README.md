@@ -20,14 +20,16 @@ Een kleine, deterministische toets: is een open-source-alternatief betrouwbaar e
 
 Eindoordeel: een harde regel faalt → **niet levensvatbaar**; een zachte regel faalt of twee of meer regels onbekend → **nader onderzoek**; anders **levensvatbaar**.
 
-De drempels zijn aannames van het team, geen norm. Het EU Cloud Sovereignty Framework vraagt bij SOV-6 (SEAL-3) om "predominance of European contributors" zonder getal; "meer dan de helft van het werk" is onze lezing. Organisatie en land komen uit het openbare GitHub-profiel (`company`, `location`). Een locatie telt alleen als die in een vaste tabel staat ([`haal_op.py`](haal_op.py)); is minder dan de helft van het werk toe te wijzen, dan zijn LV-3 tot en met LV-5 onbekend.
+De drempels zijn aannames van het team, geen norm. Het EU Cloud Sovereignty Framework vraagt bij SOV-6 (SEAL-3) om "predominance of European contributors" zonder getal; "meer dan de helft van het werk" is onze lezing. Organisatie en land komen uit het openbare GitHub-profiel (`company`, `location`). Een locatie telt alleen als die in een vaste tabel staat ([`haal_op.py`](haal_op.py)); is minder dan de helft van het werk aan een organisatie toe te wijzen, dan zijn LV-3 en LV-4 onbekend. Voor land geldt hetzelfde bij LV-5.
 
 ## Gebruik
+
+Draai deze commando's vanuit de map `levensvatbaarheid/`.
 
 ```bash
 python3 haal_op.py eigenaar/repo > voorbeelden/repo.json   # openbare GitHub-API, optioneel GITHUB_TOKEN
 python3 beoordeel.py voorbeelden/repo.json                 # Markdown-rapport
-python3 beoordeel.py voorbeelden/repo.json --json          # JSON voor de site
+python3 beoordeel.py voorbeelden/repo.json --json          # JSON-uitvoer
 python3 -m unittest discover -s tests                      # 12 tests
 ```
 
@@ -43,6 +45,9 @@ Alleen Python 3 (standaardbibliotheek). De drie bestanden in `voorbeelden/` zijn
 ## Bron en gegenereerd
 
 - **Bronbestanden:** `regels.json`, `beoordeel.py`, `haal_op.py`, `maak_voorbeelden.py` en `tests/test_levensvatbaarheid.py`.
-- **Gegenereerde bestanden:** de drie voorbeeldbestanden in `voorbeelden/` (via `python3 levensvatbaarheid/maak_voorbeelden.py`) en de bijbehorende sectie in `sites/wizard/js/bijlagen-data.js` (via `node sites/wizard/tools/maak_bijlagen.mjs` of `python3 bouw.py`).
+- **Gegenereerde bestanden** (paden en commando's vanaf de hoofdmap):
+  - `levensvatbaarheid/voorbeelden/*.json`: via `python3 levensvatbaarheid/maak_voorbeelden.py`.
+  - `levensvatbaarheid/voorbeelden/*.md`: de uitvoer van `beoordeel.py` op die JSON-bestanden.
+  - de sectie `levensvatbaarheid` in `sites/demo/js/bijlagen-data.js`: de regels uit `regels.json` (id, naam, soort, waarom), via `node sites/demo/tools/maak_bijlagen.mjs` of `python3 bouw.py`. De demo toont ze in het eisenrapport onder "Overweegt u open source?".
 
 Code onder de MIT-licentie in de hoofdmap ([../LICENSE](../LICENSE)); regels en tekst onder CC BY 4.0 ([../LICENSE-docs](../LICENSE-docs)).

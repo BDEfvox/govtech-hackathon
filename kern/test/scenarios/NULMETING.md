@@ -1,5 +1,7 @@
 # Nulmeting: de scenario's tegen het oude systeem
 
+> **Historisch.** Stand 10 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../../../sites/README.md)).
+
 Dit bestand is gemaakt door `node kern/test/draai-scenarios.mjs --nulmeting`; wijzig het niet met de hand.
 Stand van de oude code: `e70da05 Wizard: keuzelijst voor een ander niveau biedt alleen SEAL-2, 3 en 4`. Gedraaid op 10 december 2026, zonder taalmodel en zonder netwerk.
 

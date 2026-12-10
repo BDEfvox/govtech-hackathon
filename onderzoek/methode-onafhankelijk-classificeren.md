@@ -6,15 +6,15 @@
 
 ## Stappen
 
-1. **Panel kiezen.** Minimaal drie beoordelaars per organisatie, bij voorkeur vijf. Meng rollen: proceseigenaar, informatiebeveiliger, privacy-of-juridisch adviseur, applicatiebeheerder. Niemand beoordeelt zijn eigen systeem alleen.
+1. **Panel kiezen.** Minimaal drie beoordelaars per organisatie, bij voorkeur vijf. Meng rollen: proceseigenaar, informatiebeveiliger, privacyadviseur of juridisch adviseur, applicatiebeheerder. Niemand beoordeelt zijn eigen systeem alleen.
 2. **Blind beoordelen.** Elke beoordelaar vult zelf de classificatietoets in voor dezelfde set systemen. Ze zien elkaars score niet en overleggen niet. Dezelfde vragen, dezelfde schaal, dezelfde bronnen.
 3. **Overeenstemming meten.** Bereken Krippendorffs alfa over alle scores, met een ordinale schaal (K1-K4, D1-D4). Rapporteer ook het percentage items waarop alle beoordelaars gelijk zitten. Leg de drempels vooraf vast:
    - alfa van 0,80 of hoger: de uitkomst is betrouwbaar;
-   - alfa van 0,667 tot 0,80: voorlopig bruikbaar, bespreek de afwijkende items;
+   - alfa van 0,667 tot minder dan 0,80: voorlopig bruikbaar, bespreek de afwijkende items;
    - lager dan 0,667: het panel is het niet eens, de vragen zijn onduidelijk. Verbeter eerst de vragen.
-4. **Delphi-ronde bij onenigheid.** Alleen voor items waarop minder dan [70 tot 80] procent van de beoordelaars dezelfde score geeft. Beoordelaars krijgen anoniem de verdeling en de onderbouwingen van de anderen en scoren opnieuw. Maximaal twee rondes.
+4. **Delphi-ronde bij onenigheid.** Alleen voor items waarop minder dan het vooraf gekozen percentage (voorstel 70 tot 80 procent) van de beoordelaars dezelfde score geeft. Beoordelaars krijgen anoniem de verdeling en de onderbouwingen van de anderen en scoren opnieuw. Maximaal twee rondes.
 5. **Geen consensus.** Een vijfde beoordelaar of een korte groepssessie (nominale groepstechniek) beslist, met de onderbouwing erbij. Bij twijfel geldt de hogere score.
-6. **Vastleggen.** Per systeem: alle individuele scores, de rondes, alfa, de eindscore, de onderbouwing en de datum. Bewaar het zodat een derde het kan nalopen. De uitkomst is een profiel; het SEAL-niveau volgt uit de matrix van het DACC of uit ATLAS, niet uit een taalmodel.
+6. **Vastleggen.** Per systeem: alle individuele scores, de rondes, alfa, de eindscore, de onderbouwing en de datum. Bewaar het zodat een derde het kan nalopen. De uitkomst is een classificatieprofiel. In de demo gebruikt het SEAL-voorstel de [matrix K × D van het team](../seal-formule/MATRIX-K-D.md). Een bekend ATLAS-profiel kan de ondergrens verhogen.
 
 ## Waar komt dit vandaan
 

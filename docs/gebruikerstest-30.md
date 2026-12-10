@@ -1,6 +1,6 @@
 # Gebruikerstest met 30 gesimuleerde gebruikers (ronde 1, 10 december 2026)
 
-**Historisch.** Stand `3f12d7f` (laatste testronde). De bouwopdracht gebruikt nog het oude pad. Zie [het huidige pad naar de demo](../sites/README.md).
+> **Historisch.** Stand 10 december 2026, commit `3f12d7f` (laatste testronde). Paden en aantallen kunnen verouderd zijn: de bouwopdracht `cd demo` is nu `python3 sites/demo/bouw.py` (zie [sites/README.md](../sites/README.md)), en de demo biedt nu 81 van de 107 tendersoorten aan. De branch en eisenaantallen hieronder zijn van toen.
 
 Getest: de demo-site in `sites/demo/` op branch `claude/project-thread-njo9rl` (commit 64a7a8c), gebouwd met `cd demo && python3 bouw.py`.
 Scripts: `tools/gebruikerstest/` (Playwright, Chromium). `node sim30.js` draait alle 30; `node alle.js` loopt de snelle route door voor alle 107 tendersoorten.

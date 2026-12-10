@@ -16,23 +16,23 @@
     {
      "meet": "niveau.D",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:207",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:209",
      "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
     },
     {
      "meet": "niveau.eis",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:207",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:209",
      "waarom": "Met D3 is de eis 3 (nu 3)."
     },
     {
      "meet": "niveau.streef",
      "is": 4,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:207",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:209",
      "waarom": "Met D3 is het streefniveau 4 (nu 3)."
     }
    ],
-   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:202-220 (hoofdstuk 3, fout met gevolg voor het niveau)"
   },
   {
    "id": "T02",
@@ -47,23 +47,23 @@
     {
      "meet": "niveau.D",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:208",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:210",
      "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
     },
     {
      "meet": "niveau.eis",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:208",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:210",
      "waarom": "Met D3 is de eis 3 (nu 3)."
     },
     {
      "meet": "niveau.streef",
      "is": 4,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:208",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:210",
      "waarom": "Met D3 is het streefniveau 4 (nu 3)."
     }
    ],
-   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:202-220 (hoofdstuk 3, fout met gevolg voor het niveau)"
   },
   {
    "id": "T03",
@@ -78,23 +78,23 @@
     {
      "meet": "niveau.D",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:209",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:211",
      "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
     },
     {
      "meet": "niveau.eis",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:209",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:211",
      "waarom": "Met D3 is de eis 3 (nu 3)."
     },
     {
      "meet": "niveau.streef",
      "is": 4,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:209",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:211",
      "waarom": "Met D3 is het streefniveau 4 (nu 3)."
     }
    ],
-   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:202-220 (hoofdstuk 3, fout met gevolg voor het niveau)"
   },
   {
    "id": "T04",
@@ -109,23 +109,23 @@
     {
      "meet": "niveau.D",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:210",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:212",
      "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
     },
     {
      "meet": "niveau.eis",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:210",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:212",
      "waarom": "Met D3 is de eis 3 (nu 3)."
     },
     {
      "meet": "niveau.streef",
      "is": 4,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:210",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:212",
      "waarom": "Met D3 is het streefniveau 4 (nu 3)."
     }
    ],
-   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:202-220 (hoofdstuk 3, fout met gevolg voor het niveau)"
   },
   {
    "id": "T05",
@@ -140,23 +140,23 @@
     {
      "meet": "niveau.D",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:211",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:213",
      "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
     },
     {
      "meet": "niveau.eis",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:211",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:213",
      "waarom": "Met D3 is de eis 3 (nu 2)."
     },
     {
      "meet": "niveau.streef",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:211",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:213",
      "waarom": "Met D3 is het streefniveau 3 (nu 2)."
     }
    ],
-   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:202-220 (hoofdstuk 3, fout met gevolg voor het niveau)"
   },
   {
    "id": "T06",
@@ -171,23 +171,23 @@
     {
      "meet": "niveau.D",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:212",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:214",
      "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
     },
     {
      "meet": "niveau.eis",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:212",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:214",
      "waarom": "Met D3 is de eis 3 (nu 2)."
     },
     {
      "meet": "niveau.streef",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:212",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:214",
      "waarom": "Met D3 is het streefniveau 3 (nu 2)."
     }
    ],
-   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:202-220 (hoofdstuk 3, fout met gevolg voor het niveau)"
   },
   {
    "id": "T07",
@@ -202,23 +202,23 @@
     {
      "meet": "niveau.D",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:213",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:215",
      "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
     },
     {
      "meet": "niveau.eis",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:213",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:215",
      "waarom": "Met D3 is de eis 3 (nu 2)."
     },
     {
      "meet": "niveau.streef",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:213",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:215",
      "waarom": "Met D3 is het streefniveau 3 (nu 2)."
     }
    ],
-   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:202-220 (hoofdstuk 3, fout met gevolg voor het niveau)"
   },
   {
    "id": "T08",
@@ -233,23 +233,23 @@
     {
      "meet": "niveau.D",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:214",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:216",
      "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
     },
     {
      "meet": "niveau.eis",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:214",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:216",
      "waarom": "Met D3 is de eis 3 (nu 2)."
     },
     {
      "meet": "niveau.streef",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:214",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:216",
      "waarom": "Met D3 is het streefniveau 3 (nu 2)."
     }
    ],
-   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:202-220 (hoofdstuk 3, fout met gevolg voor het niveau)"
   },
   {
    "id": "T09",
@@ -264,23 +264,23 @@
     {
      "meet": "niveau.D",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:215",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:217",
      "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
     },
     {
      "meet": "niveau.eis",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:215",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:217",
      "waarom": "Met D3 is de eis 3 (nu 3)."
     },
     {
      "meet": "niveau.streef",
      "is": 4,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:215",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:217",
      "waarom": "Met D3 is het streefniveau 4 (nu 3)."
     }
    ],
-   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:202-220 (hoofdstuk 3, fout met gevolg voor het niveau)"
   },
   {
    "id": "T10",
@@ -295,23 +295,23 @@
     {
      "meet": "niveau.D",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:216",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:218",
      "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
     },
     {
      "meet": "niveau.eis",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:216",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:218",
      "waarom": "Met D3 is de eis 3 (nu 2)."
     },
     {
      "meet": "niveau.streef",
      "is": 4,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:216",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:218",
      "waarom": "Met D3 is het streefniveau 4 (nu 2)."
     }
    ],
-   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:202-220 (hoofdstuk 3, fout met gevolg voor het niveau)"
   },
   {
    "id": "T11",
@@ -326,23 +326,23 @@
     {
      "meet": "niveau.D",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:217",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:219",
      "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
     },
     {
      "meet": "niveau.eis",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:217",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:219",
      "waarom": "Met D3 is de eis 3 (nu 2)."
     },
     {
      "meet": "niveau.streef",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:217",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:219",
      "waarom": "Met D3 is het streefniveau 3 (nu 2)."
     }
    ],
-   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:202-220 (hoofdstuk 3, fout met gevolg voor het niveau)"
   },
   {
    "id": "T12",
@@ -357,23 +357,23 @@
     {
      "meet": "niveau.D",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:218",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:220",
      "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
     },
     {
      "meet": "niveau.eis",
      "is": 3,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:218",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:220",
      "waarom": "Met D3 is de eis 3 (nu 3)."
     },
     {
      "meet": "niveau.streef",
      "is": 4,
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:218",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:220",
      "waarom": "Met D3 is het streefniveau 4 (nu 3)."
     }
    ],
-   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:202-220 (hoofdstuk 3, fout met gevolg voor het niveau)"
   },
   {
    "id": "T13",
@@ -388,17 +388,17 @@
     {
      "meet": "niveau.K",
      "is": 4,
-     "vindplaats": "seal-formule/MATRIX-K-D.md:40; docs/controles/k-per-tendersoort.md:151-165",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:40; docs/controles/k-per-tendersoort.md:153-167",
      "waarom": "Het anker bij K4 noemt meldkamer 112; de tabel geeft de enige soort met meldkamersystemen K3."
     },
     {
      "meet": "niveau.streef",
      "is": 4,
-     "vindplaats": "docs/controles/k-per-tendersoort.md:163",
+     "vindplaats": "docs/controles/k-per-tendersoort.md:165",
      "waarom": "K4 geeft streefniveau 4; de eis blijft 3."
     }
    ],
-   "bevinding": "docs/controles/k-per-tendersoort.md:151-165 (fout 1)"
+   "bevinding": "docs/controles/k-per-tendersoort.md:153-167 (fout 1)"
   },
   {
    "id": "T14",
@@ -413,17 +413,17 @@
     {
      "meet": "niveau.K",
      "is": 4,
-     "vindplaats": "docs/controles/k-per-tendersoort.md:167-180",
+     "vindplaats": "docs/controles/k-per-tendersoort.md:169-182",
      "waarom": "Zelfde vitale proces als rijk-rws-ot (K4); de tabel geeft K3."
     },
     {
      "meet": "niveau.streef",
      "is": 4,
-     "vindplaats": "docs/controles/k-per-tendersoort.md:178",
+     "vindplaats": "docs/controles/k-per-tendersoort.md:180",
      "waarom": "K4 geeft streefniveau 4; de eis blijft 3."
     }
    ],
-   "bevinding": "docs/controles/k-per-tendersoort.md:167-180 (fout 2)"
+   "bevinding": "docs/controles/k-per-tendersoort.md:169-182 (fout 2)"
   },
   {
    "id": "T15",
@@ -439,7 +439,7 @@
    "lezingen": [
     {
      "naam": "A: K4, zoals het anker zegt",
-     "vindplaats": "seal-formule/MATRIX-K-D.md:40; docs/controles/k-per-tendersoort.md:182-187",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:40; docs/controles/k-per-tendersoort.md:184-189",
      "verwacht": [
       {
        "meet": "niveau.K",
@@ -451,18 +451,18 @@
     },
     {
      "naam": "B: K3, zoals de tabel zegt",
-     "vindplaats": "seal-formule/kd-per-soort.yaml:100; docs/controles/k-per-tendersoort.md:195",
+     "vindplaats": "seal-formule/kd-per-soort.yaml:100; docs/controles/k-per-tendersoort.md:197",
      "verwacht": [
       {
        "meet": "niveau.K",
        "is": 3,
-       "vindplaats": "docs/controles/k-per-tendersoort.md:195",
+       "vindplaats": "docs/controles/k-per-tendersoort.md:197",
        "waarom": "Uitkeringen worden in batches betaald; K3 is inhoudelijk te verdedigen."
       }
      ]
     }
    ],
-   "bevinding": "docs/controles/k-per-tendersoort.md:182-195 (fout 3)"
+   "bevinding": "docs/controles/k-per-tendersoort.md:184-197 (fout 3)"
   }
  ]
 }

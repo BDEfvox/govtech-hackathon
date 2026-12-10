@@ -1,5 +1,7 @@
 # Gesprek, één vraag tegelijk (Typeform en TurboTax)
 
+> **Historisch.** Stand 10 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../../../sites/README.md)).
+
 Ontwerponderzoek van 10 december 2026 voor een alternatief scherm. De vraag: hoe maak je van een formele beslissing met gevolgen (welk SEAL-niveau, welke eisen) een gesprek van korte vragen in gewone taal, waarbij de gebruiker steeds ziet wat zijn antwoord met de uitkomst doet? Opgesteld met AI; niet getoetst bij gebruikers.
 
 **Kort antwoord.** Vraag één ding tegelijk, zet onder elke vraag waarom die telt, houd bovenaan de voorlopige uitkomst in beeld met het antwoord dat haar bepaalt, en eindig met een overzicht waarin elk antwoord te wijzigen is. De site stelt de ambtenaar nu geen vragen over het niveau (`sites/wizard/js/niveau.js`): dit scherm is een alternatieve ingang naar dezelfde regels, geen nieuwe rekenregel.

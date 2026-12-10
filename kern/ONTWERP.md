@@ -1,12 +1,12 @@
 # Ontwerp van de kern
 
-Eén domeinkern voor alle schermen en de API. Pure JavaScript (ES-modules), nul afhankelijkheden, geen `node:`-imports, geen klok, schijf of netwerk. Eén dossier (één JSON-vorm) draagt een tender van de eerste vraag tot het printbare contract. Concept, opgesteld met hulp van AI; geen juridisch advies.
+Eén domeinkern, bedoeld voor alle schermen en de API. Nu gebruiken de API in `systeem/`, de tests en `voorbeeld.html` hem; de demo (`sites/demo/`) niet. Pure JavaScript (ES-modules), nul afhankelijkheden, geen `node:`-imports, geen klok, schijf of netwerk. Eén dossier (één JSON-vorm) draagt een tender van de eerste vraag tot het printbare contract. Concept, opgesteld met hulp van AI; geen juridisch advies.
 
 Lees in deze volgorde: `typen.js` (de vormen), `index.js` (het oppervlak), dit bestand (de regels). `test/oppervlak.test.js` loopt het hele pad door. `WERKPAKKETTEN.md` beschrijft hoe de kern in zes pakketten is gebouwd; de integratie is op 10 december 2026 gedaan (§9).
 
 ## 1. Opbouw
 
-Elke module heeft één verantwoordelijkheid en krijgt de gegevensbundel als eerste argument. Alleen `index.js` kent de standaardbundel en bindt die. Modules roepen elkaar alleen aan zoals de tabel zegt; er zijn geen kringen.
+Elke module heeft één verantwoordelijkheid en krijgt de gegevensbundel als eerste argument. Alleen `index.js` kent de standaardbundel en bindt die. Modules roepen elkaar alleen aan zoals de tabel zegt; er zijn geen kringen. Het Kantoor is een concept en niet gebouwd: `kantoor.js` is een niet-actief prototype ervan, en waar dit document "het Kantoor" zegt, gaat het over dat prototype.
 
 | Module | Verantwoordelijkheid | Voert uit (uit `index.js`) | Roept aan |
 |---|---|---|---|
@@ -24,7 +24,7 @@ Elke module heeft één verantwoordelijkheid en krijgt de gegevensbundel als eer
 | `document.js` | Van dossier naar `Document`, met de tellingen | `maakDocument` | |
 | `export/markdown.js`, `csv.js`, `html.js`, `docx.js` | Van `Document` naar een bestand | `exporteer` | |
 
-Buiten de kern (de schil): `bouw_bundel.py` (maakt de bundel), `bundel.mjs` (maakt `dist/kern.js`), de API in `systeem/`, de schermen in `sites/schermen/`. De schil levert tijd (`Door.wanneer`), opslag en het taalmodel; de kern vraagt er nooit zelf om.
+Buiten de kern (de schil): `bouw_bundel.py` (maakt de bundel), `bundel.mjs` (maakt `dist/kern.js`), de API in `systeem/` (`systeem/src/dossier-api.js`) en pagina's zoals `voorbeeld.html`. De schil levert tijd (`Door.wanneer`), opslag en het taalmodel; de kern vraagt er nooit zelf om.
 
 **Kernregel: één functie rekent het dossier uit.** `herbereken(bundel, dossier)` in `dossier.js` is de enige plek waar niveau, eisen en poort worden gezet: `bepaalNiveau(invoer)` → wijzigingen van het niveau toepassen → `kiesEisen(invoer, geldend, bibliotheekstand)` → wijzigingen van eisen toepassen → oordelen over open plekken en "ligt bij het Kantoor" meenemen van de vorige stand → `magDefinitief`. Elke functie die iets verandert, eindigt daar. Daardoor kan een dossier niet half bijgewerkt zijn.
 
@@ -41,9 +41,9 @@ De bronbestanden blijven de YAML- en tekstbestanden die er zijn. `kern/bouw_bund
 | `gegevenssoorten` | `d_per_gegevenssoort` uit `kd-per-soort.yaml` + `kern/gegevens/gegevenssoorten.yaml` (nieuw: naam, voorbeeld, trefwoorden) | `[{id, naam, voorbeeld, d, trefwoorden}]`, oplopend in d |
 | `eisen` | `contracten/regels/eisen.yaml` | de YAML één op één (zelfde vorm als `CS.selectieregels.eisen`), **zonder `svb`** en zonder de velden die geen module leest (`motivering`, `verband`, `status`; scheelt 150 kB). De open plekken herkent de kern zelf (`eisen.js` met `meetregels.js`) |
 | `selectie` | `contracten/regels/selectie.yaml` | de YAML één op één (zelfde vorm als `CS.selectieregels.selectie`) |
-| `herkenning` | `kern/gegevens/herkenning.yaml` (nieuw, overgenomen uit `sites/wizard/js/herkenning.js` en `eenvoudig.js`) | `{soorten: {id: [trefwoorden]}, botsingen: [{trefwoorden, tekst}]}` |
+| `herkenning` | `kern/gegevens/herkenning.yaml` (nieuw, overgenomen uit herkenning.js en eenvoudig.js van de oude wizard, verwijderd op 10 december 2026) | `{soorten: {id: [trefwoorden]}, botsingen: [{trefwoorden, tekst}]}` |
 | `voorbeelden` | `kern/gegevens/koppelingen.yaml` (`demo_voorbeelden`: `zaaksysteem`, `bag`) en `contracten/regels/casussen.yaml` (de vier casussen) | `[{id, titel, invoer: Invoer}]`; elk antwoord uitdrukkelijk 'ja' of 'nee'; een casus met twee tendersoorten krijgt `extraTendersoorten` |
-| `teksten` | `kern/gegevens/teksten.yaml` (nieuw, uit `sites/wizard/js/matrix.js` en `eenvoudig.js`) | gewone-taalnamen van K, D en niveau; de vragen bij voorwaarden |
+| `teksten` | `kern/gegevens/teksten.yaml` (nieuw, uit matrix.js en eenvoudig.js van de oude wizard) | gewone-taalnamen van K, D en niveau; de vragen bij voorwaarden |
 | `correcties` | `kern/gegevens/correcties.yaml` (nieuw) | `[{pad, was, wordt, reden, bevinding}]`: zie hieronder |
 
 Wat er niet in gaat: SVB- en ATLAS-velden (`svb`, `svbMaatregelen`, `atlas`; `systeem/INTERN.md` regel 4), `applicatiefamilies.yaml` (alleen ter controle, zie §4), formule v3, het bronnencorpus (3 MB; wordt ingespoten, §3).
@@ -54,12 +54,12 @@ Wat er niet in gaat: SVB- en ATLAS-velden (`svb`, `svbMaatregelen`, `atlas`; `sy
 
 | Waar | Hoe de kern wordt geladen | Opslag | Taalmodel |
 |---|---|---|---|
-| Scherm in de browser, ook `file://` | `<script src="../../../kern/dist/kern.js">` (vanuit `sites/schermen/<scherm>/`) zet `globalThis.Kern` | het scherm: `localStorage.setItem(sleutel, Kern.bewaar(dossier))`, of een bestand downloaden | niet, of via de API |
+| Pagina in de browser, ook `file://` | `<script src="<pad naar>/kern/dist/kern.js">` zet `globalThis.Kern` (voorbeeld: `voorbeeld.html`) | de pagina: `localStorage.setItem(sleutel, Kern.bewaar(dossier))`, of een bestand downloaden | niet, of via de API |
 | Node (API, tests, scenario's) | `import * as Kern from '../kern/index.js'` | `systeem/src/node/opslag-bestand.js` bewaart de tekst van `bewaar` | de API bouwt `middelen.signalen` uit `systeem/src/ai/` |
 | Cloudflare Worker | dezelfde import; `wrangler` bundelt | `systeem/src/worker/opslag-d1.js` | idem |
 
-- **`dist/kern.js`** is één gewoon script (geen module), gemaakt door `node kern/bundel.mjs` en gecommit. De bundelaar is 100 regels zonder afhankelijkheden en begrijpt alleen wat in de kop van `bundel.mjs` staat (benoemde imports en exports, geen `export default`, geen kringen). Houd je daaraan in elke module.
-- De ingang van de bundel is `index.js`; `dist/kern.js` is ongeveer 510 kB (de gegevensbundel is daarvan 365 kB).
+- **`dist/kern.js`** is één gewoon script (geen module), gemaakt door `node kern/bundel.mjs` en gecommit. De bundelaar is ongeveer 90 regels zonder afhankelijkheden en begrijpt alleen wat in de kop van `bundel.mjs` staat (benoemde imports en exports, geen `export default`, geen kringen). Houd je daaraan in elke module.
+- De ingang van de bundel is `index.js`; `dist/kern.js` is ongeveer 570 kB (de gegevensbundel is daarvan 390 kB).
 - **Opslag** zit niet in de kern. `bewaar` geeft tekst, `laad` leest tekst en rekent niets opnieuw uit. De stand van het Kantoor is een tweede JSON-object (`Kantoor`) dat de schil op dezelfde manier bewaart (`JSON.stringify`).
 - **Het taalmodel** komt alleen binnen als de functie `middelen.signalen` van `maakMeetbaar`. Wat het teruggeeft wordt opgeschoond tot `Signaal` en belandt in `Eis.signalen`; geen ander veld kan erdoor veranderen. Ontbreekt of faalt het, dan staat `niet-gedraaid` met de reden in het logboek. Er is geen sleutel en er komt er geen: de kern en alle tests werken zonder.
 - **Tijd**: de aanroeper geeft `wanneer` mee. Daardoor geven scenario's elke keer exact dezelfde uitvoer.
@@ -93,7 +93,7 @@ Afkortingen: S = `werking-site.md`, Y = `werking-systeem.md`, M = `matrix-model.
 | Y4: de helft van de open plekken is onbekend | Elke plek krijgt bij het bouwen een `grootheid` of `null`. `null` blijft eerlijk `open`; de bundeltest telt ze, zodat het getal zichtbaar daalt. | Bundeltest meldt het aantal plekken zonder meetregel en faalt als het stijgt. |
 | Y6: 95% zekerheid bij een waarde die inhoudelijk niet past (72 uur uit AVG 33) | Zekerheid zegt alleen iets over de soort bron (`Zekerheid.regel`). Een waarde geldt pas na `beoordeelPlek`. Meetregels kunnen een bron uitsluiten voor een grootheid ("termijn van de verantwoordelijke, niet van de leverancier"). | Een voorgestelde waarde staat niet in de leden van het document tot er een oordeel is. |
 | Y12: "goedgekeurd door ChatGPT (AI)" kan als naam | `Door.rol` is `ambtenaar`, `jurist` of `kantoor`; `besluitKantoor` eist `kantoor`. Het taalmodel kan alleen `Signaal` en logregels `niet-gedraaid` opleveren. | `besluitKantoor` met een andere rol gooit `rol-ongeldig`. |
-| Y1, Y2: geen lokaal commando waarmee alles werkt | Eén script `dist/kern.js` dat overal laadt; schermen hebben geen server nodig. | `voorbeeld.html` in headless Chrome via `file://` en via een server. |
+| Y1, Y2: geen lokaal commando waarmee alles werkt | Eén script `dist/kern.js` dat overal laadt; schermen hebben geen server nodig. | `test/bundel.test.js` laadt `gegevens/bundel.js` als gewoon script; `node kern/bundel.mjs --controleer` bewaakt dat `dist/kern.js` bij is. Geen geautomatiseerde test in een browser. |
 | S-C: functies zonder knop, knoppen zonder functie | Het oppervlak is de lijst van wat kan. Wat niet in `index.js` staat, bestaat niet. | Oppervlak-test: `index.js` exporteert precies de afgesproken namen. |
 
 **Niet door het ontwerp opgelost, wel instelbaar gemaakt** (besluit van de eigenaar): D4 als harde eis 4 (M2), de vloer van 2 voor diensten zonder digitale component (M9), de verzwaring voor basisregistraties (M10), "financiële of inloggegevens" als D3 (M11), een minimum per soevereiniteitsdoel (M15; de kern geeft één niveau). Elk is één waarde of regel in `matrix-k-d.yaml` of `correcties.yaml`; de scenario's laten zien wat een andere keuze verandert.
@@ -113,7 +113,7 @@ Afkortingen: S = `werking-site.md`, Y = `werking-systeem.md`, M = `matrix-model.
 
 **Ter kennisname (besluit 10 december 2026, scenario A02).** Het werkschema (`docs/workflow/README.md` stap 7 tot en met 9) stuurt elke + en − naar het Kantoor en zegt ook dat definitief maken niet elke keer langs het Kantoor hoeft. Een eis die alleen voor deze tender is weggehaald, valt daarom direct af en gaat als zaak `ter-kennisname` mee met `stuurNaarKantoor`. Die zaak houdt de poort niet dicht. Het Kantoor kan er alleen kennis van nemen (`goedgekeurd`); met bereik `bibliotheek` laat het de eis voor iedereen vervallen. Afwijzen, aanpassen of een vraag stellen kan bij zo'n zaak niet.
 
-`stuurNaarKantoor` maakt daarnaast één zaak `rechtmatigheid` voor gekozen eisen die het Kantoor nog nooit beoordeelde. Dat is de eerlijke stand: geen eis is nu door een jurist getoetst. Een demo gebruikt het voorbeeld-Kantoor van de kern (`voorbeeldKantoor(wanneer)`): één zichtbare, besloten zaak waarin een als voorbeeld gemerkte jurist ("mr. V. Voorbeeld (voorbeeldjurist, geen echte persoon)") de hele bibliotheek rechtmatig verklaart, met `kantoor.voorbeeld === true`. Schermen, scenario's en de demo gebruiken dat ene gegeven; nergens staat een ingebakken status.
+`stuurNaarKantoor` maakt daarnaast één zaak `rechtmatigheid` voor gekozen eisen die het Kantoor nog nooit beoordeelde. Dat is de eerlijke stand: geen eis is nu door een jurist getoetst. Om toch het hele pad te doorlopen is er het voorbeeld-Kantoor van de kern (`voorbeeldKantoor(wanneer)`): één zichtbare, besloten zaak waarin een als voorbeeld gemerkte jurist ("mr. V. Voorbeeld (voorbeeldjurist, geen echte persoon)") de hele bibliotheek rechtmatig verklaart, met `kantoor.voorbeeld === true`. De scenario's gebruiken dat ene gegeven; de kern zelf bevat geen ingebakken status. De demo gebruikt de kern niet en heeft eigen statusgegevens (`sites/demo/js/kantoor-status.js`, gegenereerd door `python3 -m wetwacht sitestatus --uit sites/demo/js/kantoor-status.js`).
 
 **Wie mag oordelen (scenario S06).** De kern keurt niet op naam: een naam als "ChatGPT (AI)" weigeren is schijnzekerheid, want een andere naam komt er dan wel door. De kern keurt op rol: alleen `ambtenaar`, `jurist` en `kantoor` kunnen handelen, en een oordeel of besluit met rol `taalmodel`, of zonder naam of rol, wordt geweigerd (`door-ongeldig`). Wie iemand werkelijk is, hoort bij de aanmelding in de API; dat is de grens van de kern.
 
@@ -123,13 +123,13 @@ Afkortingen: S = `werking-site.md`, Y = `werking-systeem.md`, M = `matrix-model.
 |---|---|
 | `contracten/regels/eisen.yaml`, `selectie.yaml`, `casussen.yaml` | blijven de bron; gaan één op één de bundel in |
 | `seal-formule/matrix-k-d.yaml`, `kd-per-soort.yaml` | blijven de bron; `applicatiefamilies.yaml` alleen ter controle |
-| `sites/wizard/js/matrix.js`, `selectie.js` (gelijk aan `matrix.py`, `selecteer.py`) | de rekenregels worden overgenomen in `niveau.js` en `eisen.js`; de gewone-taalzinnen gaan naar `teksten.yaml` |
-| `sites/wizard/js/herkenning.js`, trefwoorden uit `eenvoudig.js` | naar `herkenning.yaml` en `gegevenssoorten.yaml` |
+| matrix.js en selectie.js van de oude wizard (gelijk aan `matrix.py`, `selecteer.py`; vaste kopie in `test/oude-site-js/`) | de rekenregels zijn overgenomen in `niveau.js` en `eisen.js`; de gewone-taalzinnen gaan naar `teksten.yaml` |
+| herkenning.js van de oude wizard (kopie in `test/oude-site-js/`), trefwoorden uit eenvoudig.js | naar `herkenning.yaml` en `gegevenssoorten.yaml` |
 | `systeem/src/meetbaar.js`, `meetregels.js`, `bronnen.js`, `getallen.js` | de vaste regels (bronvolgorde, zekerheid, letterlijk citaat, meetregels) worden overgenomen in `meetbaar.js`; de aanroep van het taalmodel blijft in `systeem/` en wordt de signaalgever |
 | `systeem/bronnen/`, `systeem/data/corpus.json` | blijft het bronnencorpus; `bronnen.js` zet het om naar `Bron[]` |
 | `contracten/generator/` (Word) | de opmaak (stijlen, huisstijl) is het voorbeeld voor `export/docx.js`; de generator zelf blijft de sjablonen maken tot de export hem vervangt |
 | `wetwacht/` | blijft signalen maken; de uitvoer wordt als `Wetwachtsignaal[]` aan `stuurNaarKantoor` gegeven. De eigen besluitenketen van Wetwacht vervalt ten gunste van `Kantoor` |
-| `sites/wizard/` (wizard, eenvoudige site) | blijft bestaan in de Rijksoverheid-vormgeving; nieuwe schermen in `sites/schermen/` gebruiken alleen de kern |
+| De oude wizard en de eenvoudige site, en de latere schermen op de kern | verwijderd op 10 december 2026; de enige site is `sites/demo/`, en die gebruikt de kern niet (zie [sites/README.md](../sites/README.md)) |
 
 Vervalt in de kern: formule v3 (`sealformule`), de indeling per compartiment en kruisbesmetting, ATLAS- en SVB-velden, `CS.sjabloon.eisen` als tweede selectie, `kantoor-status.js` (ingebakken status), het niveauprofiel per doel uit `systeem/` (staat als open besluit in §4). `voorlopig.js`, `voorlopig-node.js` en `oude-scripts.js` zijn vervallen: `index.js` voert alles uit.
 
@@ -146,7 +146,7 @@ Vervalt in de kern: formule v3 (`sealformule`), de indeling per compartiment en 
 
 ## 8. Voor wie bouwt
 
-- Vormen wijzigen: eerst `typen.js`, dan de module en de test, en in dezelfde commit de schermen in `sites/schermen/` die het veld gebruiken.
+- Vormen wijzigen: eerst `typen.js`, dan de module en de test, en in dezelfde commit de API (`systeem/src/dossier-api.js`, `systeem/DOSSIER-API.md`) en `voorbeeld.html` als die het veld gebruiken.
 - Fouten: gooi `KernFout(code, melding)`; de codes staan bij elke functie in `index.js`.
 - Geen `Date`, `Math.random`, `fetch`, `localStorage`, `process` of `node:` in de kern. Tests mogen `node:` gebruiken.
 - Een functie wijzigt haar argumenten nooit (de test vergelijkt het dossier van vóór de stap).
@@ -154,11 +154,11 @@ Vervalt in de kern: formule v3 (`sealformule`), de indeling per compartiment en 
 
 ## 9. Integratie: waar de kern anders rekent dan de voorlopige uitvoering
 
-Op 10 december 2026 is `index.js` op de modules gezet en is de voorlopige uitvoering (`voorlopig.js`, op de logica van `sites/wizard/js`) verwijderd. De tests leggen de kern nog steeds naast het oude systeem: `test/niveau.test.js` en `test/naslag.test.js` tegen de matrix van de site, `test/eisen.test.js` tegen `contracten/regels/selecteer.py`, `test/bundel.test.js` tegen de regels van de site, en de scenario's in `test/scenarios/` tegen wizard, eenvoudige site en backend. Elk verschil met de voorlopige uitvoering staat hier, met waar het vandaan komt.
+Op 10 december 2026 is `index.js` op de modules gezet en is de voorlopige uitvoering (`voorlopig.js`, op de logica van de oude wizard) verwijderd. De tests leggen de kern nog steeds naast de oude rekenregels (vaste kopie in `test/oude-site-js/`): `test/niveau.test.js`, `test/naslag.test.js` en `test/bundel.test.js` tegen die kopie, `test/eisen.test.js` tegen `contracten/regels/selecteer.py`. De scenario's in `test/scenarios/` draaiden ook tegen wizard, eenvoudige site en backend; de eerste twee kunnen niet meer draaien (laatste meting: `test/scenarios/NULMETING.md`). Elk verschil met de voorlopige uitvoering staat hier, met waar het vandaan komt.
 
 | Verschil | Waarom | Vindplaats |
 |---|---|---|
-| K of D van 24 tendersoorten (bijvoorbeeld `ict-zaak` D3 in plaats van D2) | de controlerapporten; elke waarde staat zichtbaar in de bundel | `gegevens/correcties.yaml`, `BUNDEL.correcties` |
+| K of D van 23 tendersoorten (bijvoorbeeld `ict-zaak` D3 in plaats van D2) | de controlerapporten; elke waarde staat zichtbaar in de bundel | `gegevens/correcties.yaml`, `BUNDEL.correcties` |
 | Elf gegevenssoorten in plaats van zes | elke D-regel moet bereikbaar zijn (D2.3) | `gegevens/gegevenssoorten.yaml` |
 | Een verlaging van BSN vraagt bij een zaaksysteem geen reden meer | de tabel geeft die soort zelf al D3; er daalt niets | gevolg van de correctie hierboven |
 | Meer tendersoorten per casus (`extraTendersoorten`): hoogste K en D, vereniging van de eisen | besluit 10 december 2026; zoals `contracten/regels/selecteer.py` | `niveau.js`, `eisen.js`; scenario's C03 t/m C07 |
@@ -176,13 +176,13 @@ Op 10 december 2026 is `index.js` op de modules gezet en is de voorlopige uitvoe
 
 ## 10. Wat bij de integratie in de kern is gekomen
 
-Elk scherm miste dezelfde dingen en loste ze zelf op. Die staan nu in de kern; de tests staan in `test/integratie.test.js` en `test/tweede-ronde.test.js`.
+De schermen die toen op de kern stonden (verwijderd op 10 december 2026), misten dezelfde dingen en losten ze zelf op. Die staan nu in de kern; de tests staan in `test/integratie.test.js` en `test/tweede-ronde.test.js`.
 
 | Wat een scherm vraagt | Waar het staat |
 |---|---|
 | Eén telling, als zin en met uitleg | `maakDocument().tellingen` (`zin`, `uitleg`) |
 | Wie is aan zet, en waarom mag het nog niet definitief | `Poort.aanZet`, `Poortreden.wie`, teksten zonder w- en z-nummers |
-| De openbare bron van een eis; eerlijk als die er niet is | `Eis.bron`, `Eis.bronOpenbaar` (22 van de 141 eisen hebben alleen interne herkomst) |
+| De openbare bron van een eis; eerlijk als die er niet is | `Eis.bron`, `Eis.bronOpenbaar` (22 van de 147 eisen hebben in `eisen.yaml` alleen interne herkomst) |
 | Welke invoer het niveau bepaalt | `Niveau.bepaaldDoor` |
 | Kan deze vraag nog iets veranderen | `Melding.kanVeranderen` (`niveau`, `eisen`) |
 | Wat veranderde er door mijn antwoord | `verschil(voor, na)` |
@@ -203,15 +203,14 @@ Eén regel per punt. Niets hiervan houdt de demo tegen.
 - De bijlagen staan in het document vóór het ondertekenblok (zij horen bij het deel `eisen`); het Word-sjabloon van `contracten/generator` zet ze erna.
 - Een signaal van Wetwacht dat veel eisen raakt, geeft evenveel zaken; een besluit over alle eisen tegelijk bestaat niet.
 - De API sluit de zaak van een ingetrokken wijziging pas bij de volgende `naar-kantoor`, niet meteen bij het intrekken.
-- Voor 66 van de 87 open plekken van het zaaksysteem is er geen meetregel (scenario S04); die plekken blijven `[INVULLEN: …]`.
-- 22 van de 141 eisen hebben geen openbare bron, alleen eigen afleiding; de kern zegt dat bij de eis, het Kantoor moet ze nog toetsen.
+- Voor 70 van de 91 open plekken van het zaaksysteem is er geen meetregel (scenario S04); die plekken blijven `[INVULLEN: …]`.
+- 22 van de 147 eisen hebben in `eisen.yaml` geen openbare bron, alleen eigen werk; de kern zegt dat bij de eis. `database/bronnen.yaml` geeft deze eisen wel een door het team gekozen openbare grondslag, maar de kern leest dat bestand niet. Geen jurist heeft ze getoetst.
 - `stelVoor` herkent een uitsluiting alleen na "geen" en "zonder", hooguit twee woorden ervoor; "worden niet verwerkt" herkent het niet.
 - `naslag().begrippen` is niet door een jurist nagelezen; de vindplaatsen noemen de wet, geen artikel.
-- `maakMeetbaar` wordt door geen van de vijf schermen aangeroepen; alleen de API en de tests gebruiken het. Een open plek beoordelen (`beoordeelPlek`) kan alleen in het scherm `document`.
-- De schermen hebben elk eigen woorden voor de soort en de status van een zaak; de kern geeft daar geen namen voor.
-- De gedeelde opslag van de schermen staat in de browser: geen aanmelding, en twee tabbladen die tegelijk hetzelfde dossier of allebei het Kantoor schrijven, overschrijven elkaar.
+- `maakMeetbaar` en `beoordeelPlek` hebben geen scherm; alleen de API (`…/meetbaar`, `…/plekken/:plekId`) en de tests gebruiken ze.
+- De kern geeft geen namen in gewone taal voor de soort en de status van een zaak.
 - `kanVeranderen.eisen` is alleen gevuld voor vragen over gegevens, niet voor vragen over wettelijke voorwaarden.
-- De signaalgever (het taalmodel) is niet tegen een echt model getest: er is geen sleutel in deze omgeving.
+- De signaalgever (het taalmodel) is in de tests niet tegen een echt model getest.
 
 ## 12. Open besluiten voor de eigenaar
 

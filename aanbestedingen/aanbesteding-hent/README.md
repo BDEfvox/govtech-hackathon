@@ -9,7 +9,7 @@ Bron: officiële publicaties op TenderNed (opgehaald 9 dec 2026).
 | Kenmerk | AICT2024-0184 |
 | Procedure | Europees, niet-openbaar (selectie → max. 5 gegadigden → inschrijving) |
 | Scope | Hosting + technisch applicatiebeheer; start met overname van 126 applicaties uit het oude HenT-contract |
-| Percelen/onderdelen | 1 Projectdiensten · 2 Beheerdiensten (TAB, ITIL) · 3 Applicatiediensten (stacks, middleware, DB's) · 4 Infrastructuur (servers, storage, back-up, cloud-integratie) · 5 Co-locatie (optioneel) |
+| Onderdelen (één perceel) | 1 Projectdiensten · 2 Beheerdiensten (TAB, ITIL) · 3 Applicatiediensten (stacks, middleware, DB's) · 4 Infrastructuur (servers, storage, back-up, cloud-integratie) · 5 Co-locatie (optioneel) |
 | Raming | € 153,4 mln excl. btw over 13 jaar (5 jaar + 4 × 2 jaar), ≈ € 11,8 mln/jaar |
 | Gunningscriteria | Kwaliteit 60% · Duurzaamheid (ESG) 10% · Prijs 30% |
 | Kwaliteit-subcriteria | product-/dienstencatalogus & pay-per-use · visie/roadmap/innovatie · cultuur/ecosysteem/operating model · migratie-aanpak |
@@ -34,4 +34,4 @@ Volledige aanbestedingsstukken (selectie-/gunningsleidraad, PvE) staan in Mercel
 
 ## Verwant: Dienstverlening Public Cloud
 - Gegund aan **Solvinity B.V.** op 4 aug 2025 (3 inschrijvingen) – https://www.tenderned.nl/aankondigingen/overzicht/388925 → `04-gunning-PublicCloud-Solvinity-TN388925.pdf`
-- Pers: overname van Solvinity door het Amerikaanse Kyndryl dreigt, wat de autonomie-doelstelling ondermijnt (Binnenlands Bestuur).
+- Pers: overname van Solvinity door het Amerikaanse Kyndryl dreigt, wat de autonomie-doelstelling ondermijnt (Binnenlands Bestuur; stand 9 dec 2026, dit artikel staat niet in deze map).

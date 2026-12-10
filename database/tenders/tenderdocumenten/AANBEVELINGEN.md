@@ -1,6 +1,6 @@
 # Wat staat er in echte tenders? Aanbevelingen voor onze eisen
 
-Gelezen: 74 documenten (programma van eisen, leidraad, conceptovereenkomst, verwerkersovereenkomst) van 42 recente TenderNed-tenders, één per tendersoort uit de demo (42 soorten). Herkenning met vaste zoekpatronen (lees_documenten.py), geen taalmodel. Een treffer betekent dat het onderwerp in het document voorkomt, niet dat het een harde eis is. De documenten zelf staan niet in de repo (alleen fragmenten van max. 260 tekens, zonder e-mail/telefoon/postcode); bron per tender in documenten.csv.
+Gelezen: 74 documenten (programma van eisen, leidraad, conceptovereenkomst, verwerkersovereenkomst) van 42 recente TenderNed-tenders, één per tendersoort uit de demo (42 soorten). Herkenning met vaste zoekpatronen (lees_documenten.py), geen taalmodel. Een treffer betekent dat het onderwerp in het document voorkomt, niet dat het een harde eis is. De documenten staan in documenten/ (zie de README daar); de tabellen tonen alleen fragmenten van max. 260 tekens, zonder e-mail/telefoon/postcode. Bron per tender in documenten.csv.
 
 ## 1. Wat bijna elke tender regelt (en wij ook)
 

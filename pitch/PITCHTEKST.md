@@ -1,6 +1,8 @@
 # Pitchtekst (3 minuten)
 
-Tijden zijn cumulatief. De schermen in `pitch/screens/` komen uit de gepubliceerde demo (branch `claude/project-thread-njo9rl`, commit `4772a44`, voorbeeld Gemeente Den Haag, nieuw zaaksysteem: SEAL-3, 78 eisen, 69 vallen af met reden). Gebruik voor de AI-laag de live demo. Klik zonder internet op **Toon opname** voor de gelabelde opname van een eerdere live run.
+Tijden zijn cumulatief. De schermen in `pitch/screens/` komen uit de gepubliceerde demo (commit `4772a44`, inmiddels op `main`; voorbeeld Gemeente Den Haag, nieuw zaaksysteem: SEAL-3, 78 eisen, 69 vallen af met reden). Gebruik voor de AI-laag de live demo. Klik zonder internet op **Toon opname** voor de gelabelde opname van een eerdere live run.
+
+Correctie na de inlevering, de gesproken tekst is niet aangepast: de "1,1 procent op SEAL-4" bij dia 9 komt uit de vervangen formule v3. Met de matrix K × D is SEAL-4 bij 0,1% een harde eis en bij 0,8% het streefniveau ([verdeling-matrix.md](../seal-formule/verdeling-matrix.md)). Bij dia 8: de demo toont bij open plekken geen aparte kans meer; alleen de uitleg bij een vlag noemt de kans van Metis als getal. Bij "147 SMART-eisen met openbare bronnen" (1:14): elke eis heeft een openbare bron met link, maar 18 eisen komen uit een openbare bron, 123 zijn door het team afgeleid en 6 zijn concepttekst uit tenderdocumenten.
 
 **Dia 1: Wat gebeurt er als je leverancier morgen stopt?**
 

@@ -1,6 +1,8 @@
-> Onderzoeksnotitie, op 9 december 2026 opgesteld door een AI-onderzoeksagent voor de uitdaging van de Inkooptafel. Geen juridisch advies. Wat als niet geverifieerd is gemarkeerd, is niet gecontroleerd aan de hand van de officiële geconsolideerde tekst (wetten.overheid.nl blokkeerde geautomatiseerde toegang).
-
 # Nederlands en Europees aanbestedingsrecht: wanneer de eisen van een aanbesteding vastliggen, wat nog kan veranderen en wat de gevolgen zijn (stand van 9 december 2026)
+
+> **Historisch.** Stand 9 december 2026.
+
+> Onderzoeksnotitie, op 9 december 2026 opgesteld door een AI-onderzoeksagent voor de uitdaging van de Inkooptafel. Geen juridisch advies. Wat als niet geverifieerd is gemarkeerd, is niet gecontroleerd aan de hand van de officiële geconsolideerde tekst (wetten.overheid.nl blokkeerde geautomatiseerde toegang).
 
 Het uitgangspunt "eisen zijn onveranderlijk zodra de aanbesteding is gepubliceerd" klopt niet. De wet kent vier momenten waarop iets vast komt te liggen:
 

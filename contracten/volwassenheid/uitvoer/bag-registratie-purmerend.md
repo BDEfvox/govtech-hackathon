@@ -1,6 +1,6 @@
 # Proces en systemen: Bijhouden van de BAG (basisregistratie adressen en gebouwen)
 
-Concept, opgesteld met behulp van AI. Niet getoetst door een jurist. Geen juridisch advies. Gegenereerd door `volwassenheid/koppel.py` zonder taalmodel; SEAL-niveau en eisenselectie worden niet gewijzigd.
+Concept, opgesteld met behulp van AI. Niet getoetst door een jurist. Geen juridisch advies. Gegenereerd door `contracten/volwassenheid/koppel.py` zonder taalmodel; SEAL-niveau en eisenselectie worden niet gewijzigd.
 
 - **Organisatie:** Gemeente Purmerend (voorbeeld)
 - **Herkomst scores:** Voorbeeldinvoer van het team, niet gemeten.
@@ -18,6 +18,6 @@ Concept, opgesteld met behulp van AI. Niet getoetst door een jurist. Geen juridi
 
 ### SaaS-applicatie BAG
 
-- SEAL-2 (Aanname: BAG-gegevens zijn grotendeels openbaar, maar het is een wettelijke basisregistratie met gebruikersaccounts (persoonsgegevens). SEAL-2 is ook het minimum dat de Europese Commissie zelf hanteert. De DACC-matrix kan anders uitvallen.); onmisbaar; 66 eisen gekozen, 75 afgevallen.
+- SEAL-2 (Aanname: BAG-gegevens zijn grotendeels openbaar, maar het is een wettelijke basisregistratie met gebruikersaccounts (persoonsgegevens). SEAL-2 is ook het minimum dat de Europese Commissie zelf hanteert. De DACC-matrix kan anders uitvallen.); onmisbaar; 72 eisen gekozen, 75 afgevallen.
 - Geen gat tussen proces en systeem: de eisenset volstaat zoals gekozen.
 

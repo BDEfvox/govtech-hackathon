@@ -1,9 +1,9 @@
 # Koppeling site → meetbaar maken (voor Octavian)
 
-**Historisch.** Stand 10 december 2026. Deze koppeling hoort bij de wizard. Alleen [de demo](../sites/README.md) is actief voor de pitch en inzending.
+> **Historisch.** Stand 10 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../sites/README.md)).
 
 Jouw selectie kiest de clausules, ons systeem maakt ze meetbaar. De volledige vormen staan in `CONTRACT.md`, "Meetbaar".
-De live API is op 9 dec getest. Zie [het API-contract](CONTRACT.md) voor de versie van de Worker. Lokaal proberen zonder
+De live API is op 9 dec getest. Welke versie van de Worker live staat, toont `npx wrangler@4 deployments list` in `systeem/`. Lokaal proberen zonder
 sleutel: `cd systeem && npm start -- --mock` (alles heet dan zichtbaar MOCK en de waarden zijn onzin).
 
 ## 1. Aanroepen na je selectie

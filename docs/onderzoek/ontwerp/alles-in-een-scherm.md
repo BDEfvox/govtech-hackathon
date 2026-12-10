@@ -1,5 +1,7 @@
 # Alles in één scherm: links kiezen, rechts zien
 
+> **Historisch.** Stand 10 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../../../sites/README.md)).
+
 Onderzoek van 10 december 2026 naar Stripe en Apple. De vraag: hoe ziet een scherm eruit waarin de gebruiker links een paar keuzes maakt en rechts direct en rustig het resultaat ziet veranderen (bij ons: niveau en eisenset), zonder stappen, met uitleg die pas komt als je erom vraagt?
 
 Kort antwoord (ons voorstel, afgeleid uit wat hieronder staat):

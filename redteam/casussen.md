@@ -1,5 +1,7 @@
 # Red team per casus: niveau met de formule en mazen in de eisenset
 
+> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn: SEAL-formule v2.1 is vervangen door [matrix K × D](../seal-formule/MATRIX-K-D.md); `contracten/regels/eisen.yaml` telt nu 147 eisen (toen 119).
+
 Concept, indicatief; geen juridisch advies. Niveaus komen uit seal-formule v2.1 (bereken.py) met door ons AANGENOMEN invoerwaarden (hieronder per casus); selectie met contracten/regels/selecteer.py. Niets gewijzigd in de repo. Casus-invoer voor GGD forensisch en Den Haag e-depot is zelf bedacht (niet in casussen.yaml).
 
 ## Overzicht: invoer en uitkomst

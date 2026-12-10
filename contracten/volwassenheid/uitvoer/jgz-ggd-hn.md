@@ -1,6 +1,6 @@
 # Proces en systemen: Jeugdgezondheidszorg (kantoorwerkplek)
 
-Concept, opgesteld met behulp van AI. Niet getoetst door een jurist. Geen juridisch advies. Gegenereerd door `volwassenheid/koppel.py` zonder taalmodel; SEAL-niveau en eisenselectie worden niet gewijzigd.
+Concept, opgesteld met behulp van AI. Niet getoetst door een jurist. Geen juridisch advies. Gegenereerd door `contracten/volwassenheid/koppel.py` zonder taalmodel; SEAL-niveau en eisenselectie worden niet gewijzigd.
 
 - **Organisatie:** GGD Hollands Noorden (voorbeeld)
 - **Herkomst scores:** Voorbeeldinvoer van het team, niet gemeten.
@@ -18,7 +18,7 @@ Concept, opgesteld met behulp van AI. Niet getoetst door een jurist. Geen juridi
 
 ### Standaardprogrammatuur via reseller
 
-- SEAL-2 (Aanname: licenties voor kantoor- en beveiligingssoftware bij een GGD (gezondheidszorg). De software draait bij de GGD zelf; welke gegevens erin komen hangt van het product af. SEAL-2 is hier gekozen als gelijk niveau aan de BAG-casus, zodat alleen de scope verschilt. De DACC-matrix kan anders uitvallen.); onmisbaar; 62 eisen gekozen, 79 afgevallen.
+- SEAL-2 (Aanname: licenties voor kantoor- en beveiligingssoftware bij een GGD (gezondheidszorg). De software draait bij de GGD zelf; welke gegevens erin komen hangt van het product af. SEAL-2 is hier gekozen als gelijk niveau aan de BAG-casus, zodat alleen de scope verschilt. De DACC-matrix kan anders uitvallen.); onmisbaar; 68 eisen gekozen, 79 afgevallen.
 
 **Strategie en bedrijfsvoering is zwakker dan dit systeem vraagt.** Leg vóór gunning vast wie het exitplan bezit en oefent; plan de jaarlijkse herijking in de eigen jaarcyclus.
 

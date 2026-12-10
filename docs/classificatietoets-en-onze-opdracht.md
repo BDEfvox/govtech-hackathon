@@ -1,6 +1,6 @@
 # De classificatietoets en wat die voor onze opdracht betekent
 
-**Historisch.** Stand 9 december 2026. De [eigen openbare matrix K × D versie 2](../seal-formule/matrix-k-d.yaml) met vloer SEAL-2 vervangt formule v3, de bibliotheek telt nu 141 eisen en [alleen de demo is actief](../sites/README.md).
+> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` en `sites/schermen/` zijn op 10 december 2026 verwijderd (zie [sites/README.md](../sites/README.md)). De [matrix K × D versie 2](../seal-formule/matrix-k-d.yaml) met vloer SEAL-2 vervangt formule v3 en de bibliotheek telt nu 147 eisen.
 
 *Stand 9 december 2026, avond. Gelezen in de openbare starter-repo van GovTechNL, [`govtechnl/onegov3-inkooptafel`](https://github.com/govtechnl/onegov3-inkooptafel):*
 
@@ -156,7 +156,7 @@ Met `leveranciersafhankelijk: ja` moeten deze clausules in de selectie zitten. O
 - **S1** vraagt de aangeleverde casussen in `cases/`: BAG Purmerend, HENT Amsterdam, standaardprogrammatuur GGD Hollands Noorden en GGD forensische geneeskunde.
 - **De eerste opname van het Meetbaar** gebruikte een verzonnen casus (zaaksysteem, Voorbeeldstad).
 - **Stand 9 dec:** casus en selectie van BAG Purmerend stonden klaar (`systeem/casussen/bag-purmerend.json`, `systeem/data/selectie-bag-purmerend.json`): SEAL-2, 46 clausules en 73 afvallers uit de toenmalige bibliotheek van 119, met voorbeeld-toetsantwoorden van het team op B3 en B7. Er zit geen eigen aanbestedingsdocument in het corpus. De live-opname staat erbij (opname 4, `systeem/ui/proef/meetbaar-bag-purmerend.json`): andere clausules (8 alleen hier, 8 alleen bij het zaaksysteem, elk met de regel waardoor ze in de andere casus afviel), andere waarden (hersteltijd en herstelpunt "24 uur" uit B7) en 11 "mogelijk gemist" bij de afvallers, waaronder terugmelden bij een basisregistratie.
-- **Toenmalig advies:** neem een aangeleverde casus op met een andere scope. BAG Purmerend staat in opname 4. Een casus in het corpus mag geen bron voor zichzelf zijn. De [actieve demo](../sites/demo/tests/test_voorbeelden.js) kiest voor BAG 68 eisen op SEAL-2.
+- **Toenmalig advies:** neem een aangeleverde casus op met een andere scope. BAG Purmerend staat in opname 4. Een casus in het corpus mag geen bron voor zichzelf zijn. De [actieve demo](../sites/demo/tests/test_voorbeelden.js) kiest voor BAG 74 eisen op SEAL-2.
 
 ### G. Metis per clausule (wij, gebouwd)
 

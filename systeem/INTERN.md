@@ -11,8 +11,7 @@ elkaar aanroepen.
 2. **Nul npm-afhankelijkheden.** Gebruik alleen het platform (`fetch`, `crypto.subtle`, `TextEncoder`).
 3. **Lage CPU per verzoek.** Wat bij het bouwen kan worden berekend, berekent een script in `scripts/` en schrijft het
    naar `data/*.json`. Tijdens een verzoek: opzoeken, tekst vergelijken binnen één bron, kleine lussen.
-4. **Geen materiaal dat alleen via Alkemio is gedeeld.** Lees, kopieer of verstuur nooit `svb`, `svbMaatregelen` of enig
-   SVB- of ATLAS-veld uit de data van de site. Haal die velden weg bij het inladen.
+4. **Geen materiaal dat alleen via Alkemio is gedeeld.** Lees, kopieer of verstuur nooit `svb`, `svbMaatregelen` of enig SVB- of ATLAS-veld uit de data van de site; haal die velden weg bij het inladen (`test/api.test.js` bewaakt dat).
 5. **Eerlijkheid in de code.** Geen nepimplementatie die als klaar wordt gepresenteerd, geen `// TODO: echte versie`,
    geen stille terugval die een mislukte stap verbergt. Kan een stap niet draaien, leg dat dan vast in het log en in de
    uitvoer (`"niet-gedraaid"`, met de reden).
@@ -24,11 +23,11 @@ elkaar aanroepen.
 | Bestand | Gebouwd door | Vorm |
 |---|---|---|
 | `data/corpus.json` | `scripts/bouw-bronnen.mjs` | `{ versie, gebouwd, bronnen: BronMeta[], passages: Passage[], index: Bm25Index }` |
-| `data/clausules.json` | `scripts/bouw_selectie.py` | `{ bron, peildatum, disclaimer, aantal, voorwaardenAfgeleid, clausules: [clausule uit eisen.yaml zonder svb, met openPlekken] }` |
-| `data/selectie-<casus>.json` | `scripts/bouw_selectie.py` | Uitvoer van `selecteer.py` per casus met een blok `selectie` |
+| `data/clausules.json` | `scripts/bouw_selectie.py` | `{ bron, peildatum, disclaimer, aantal, voorwaardenAfgeleid, clausules: [clausule zonder svb, met openPlekken] }` |
+| `data/selectie-<casus>.json` | `scripts/bouw_selectie.py` | `{ casus, bron, bibliotheek, invoer, gekozen, afvallers, telling }` per casus met een blok `selectie` |
 
 Verandert `contracten/regels/eisen.yaml`, draai dan `python3 systeem/scripts/bouw_selectie.py` (Python 3 met pyyaml) en
-commit de uitvoer. `test/site-koppeling.test.js` faalt als `clausules.json` en de bibliotheek van de site uit elkaar lopen.
+commit de uitvoer. Het script leest ook de aanvullende eisen die `selecteer.py` laadt. De demo haalt zijn vaste eisen uit de [eisendatabase](../database/README.md).
 
 ```js
 /** BronMeta */ { id, titel, uitgever, versie, datum, url, opgehaald, sha256, soort, taal, licentie, tekens }
@@ -58,7 +57,8 @@ export function context(corpus, bronId, citaat, tekens = 400)  // tekst eromheen
 ```js
 // src/ai/provider.js
 export function maakGreenPT({ apiKey, basisUrl = 'https://api.greenpt.ai', chatModel = 'deepseek-v4.1-flash-1017',
-                              signaalModel = 'metis', fetch = globalThis.fetch, timeoutMs = 60000 })
+                              signaalModel = 'metis', fetch, timeoutMs = 60000, redenering = 'none', slaap, retryWachtMs = 1000 })
+// Zonder meegegeven fetch gebruikt de provider globalThis.fetch.
 export function maakMockProvider(opties)           // deterministisch, offline; zelfde interface
 // Interface van een provider:
 // { naam, beschikbaar: boolean, reden?: string,
@@ -77,7 +77,7 @@ export function haalJson(tekst)                     // JSON robuust uit modeluit
 ## Kern van `src/`: meetbaar maken
 
 ```js
-// src/meetbaar.js   export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider, nu, inkoperDocumenten, spoor }) → Meetbaar
+// src/meetbaar.js   export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider, nu, inkoperDocumenten, profiel, spoor }) → Meetbaar
 //                   export function selectieUitIds(clausules, { niveau, tendersoort, scope, gekozen, afvallers }) → selectie
 //                   beoordeelVoorstel / wijzigProfiel / pasProfielAan / maakNiveauprofiel (puur); zie CONTRACT.md, "Meetbaar"
 // src/meetbaar-metis.js   voegMetisToe(meetbaar, { provider, nu?, spoor? }) → { meetbaar, spoor }
@@ -89,23 +89,23 @@ export function haalJson(tekst)                     // JSON robuust uit modeluit
 //                        puur: vier kansen en vlaggen per clausule, in stukken van `max`; eigen velden, tellers en logstappen
 //                        API: eigen eindpunt …/metis-clausules (hoogstens 40 per verzoek); proefscript: alles in één keer
 //                        voegAfvallerMetisToe(meetbaar, { provider, bibliotheek, nu?, max?, spoor?, opnieuw? }) → idem
-//                        puur: vraag `relevant` per afgevallen clausule (niet bij R-NIVEAU); de selectie blijft gelijk
+//                        puur: vraag `relevant` per afgevallen clausule met een regel in REGELS_MET_METIS; de selectie blijft gelijk
 //                        API: hetzelfde eindpunt, na de clausules en uit hetzelfde budget; zet `metisVoortgang`
 // src/meetbaar-invoer.js  valideerAanvraag / valideerOordeel / valideerProfiel / valideerMetisClausules (strenge controle voor de API), LIMIETEN
 // src/meetbaar-pve.js     maakMeetbaarPve(meetbaar); meetbaarPve(meetbaar, 'json'|'md'|'csv')
 // src/meetregels.js       SOORT_REGELS, MEETREGELS, BEWIJSREGELS, VAGE_TERMEN (regels van ons, alleen data + kleine hulp)
 // src/getallen.js         normaliseerWaarde / waardeInTekst / hoeveelheden (Nederlandse getallen en eenheden)
 // src/toets-b.js          Toetsvragen B3/B7 en vaste tabel antwoord → waarde
-// src/wet.js              export function wetRegels(invoer) → WetRegel[];  export function controleer(suggestie, invoer) → controles[]
+// src/wet.js              export function wetRegels(invoer, bron?) → WetRegel[];  export function controleer(suggestie, invoer) → controles[]
 // src/meetbaar-invoer.js  export function valideer(invoer) → { ok: true, invoer } | { ok: false, fouten: [...] }
 // src/opbouw.js           Prototype "bronnen eerst" (met `src/landingszones.js`, gespeeld via `ui/prototype/`)
 // src/tenderspecifiek.js  export async function maakTenderspecifiek(invoer, { corpus, bronnen, clausules, provider, nu }) → antwoord van
 //                        POST /api/tenderspecifiek (staatloos; CONTRACT.md, "Tenderspecifieke eisen"); valideerTenderspecifiek,
 //                        proef: scripts/tenderspecifiek-proef.mjs
 // src/api.js              export function maakApi(deps) → handel({ method, pad, query, body }) → { status, headers, body }
-// src/limiet.js           maakLimiet({ opslag, nu, regels, logFout }).controleer({ ip, pad, methode }); metLimiet(handel, limiet, ip)
+// src/limiet.js           maakLimiet({ opslag, nu, regels, logFout }).controleer({ ip, pad, methode }); metLimiet(handel, limiet, ip, kostNiets?)
 //                         om `handel` heen; opslag = { verhoog(sleutel, verlooptMs) }: geheugen, of src/worker/opslag-limiet-d1.js
-// deps voor de API = { corpus, clausules, provider, opslag, nu, id }
+// deps voor de API = { corpus, clausules, provider, opslag, nu, id, logFout }
 // opslag = { lees(id) → object|null, schrijf(object) }
 ```
 
@@ -124,55 +124,22 @@ export function haalJson(tekst)                     // JSON robuust uit modeluit
 Opnieuw draaien met `--alleen-metis` vervangt de vorige Metis-rondes: oude kansen, signalen en Metis-stappen in de log
 gaan eerst weg. De rest van de log en alle chatuitkomsten blijven gelijk.
 
-## Doorkliktest van de site (`scripts/doorklik-site.mjs`)
+## Koppeling met de demo
 
-Klikt de site door in Chrome headless, via het Chrome DevTools Protocol. Er zijn geen npm-afhankelijkheden.
-Het script start zelf `src/node/server.js --mock` op een vrije poort (nooit 8787, 8788 of 8795) en Chrome met een tijdelijk
-profiel. Na afloop stopt het beide, ook bij een fout of Ctrl-C. Het wist ook de sessiebestanden van de analyses die het zelf
-aanmaakte (`data/sessies/<id>.json`). Het praat nooit met GreenPT: draait de server niet in mockmodus, dan stopt het.
-Verzoeken naar een andere host blokkeert het en telt het als FAIL.
+De voorbeeldinvoer staat in [casussen.js](../sites/demo/js/casussen.js). De demo stuurt de selectie van het
+resultaatscherm naar `POST /api/meetbaar` vanuit [open-plekken.js](../sites/demo/js/open-plekken.js).
+De demo toont voorstellen zonder Metis-percentages. [tenderspecifiek.js](../sites/demo/js/tenderspecifiek.js)
+stuurt apart een verzoek naar `POST /api/tenderspecifiek` en toont het Metis-signaal bij die eisen.
 
-| Opdracht (vanuit `systeem/`) | Wat |
-|---|---|
-| `npm run doorklik:site` | BAG Purmerend en het zaaksysteem, beide routes ("Probeer een voorbeeld" en "Ik weet het niveau al"), op 390 en 1280 px. |
-| `… -- --casus bag --route zelf --breedte 390` | Een deel daarvan. |
-| `… -- --uit <map>` | Screenshots en `rapport.json` in deze map. Standaard is dat een nieuwe tijdelijke map buiten de repo. |
-| `… -- --root <pad>` | Start de server van een andere checkout, bijvoorbeeld de worktree van wie het paneel bouwt. Daar wordt niets in gewijzigd. |
-| `… -- --url http://127.0.0.1:<poort>` | Test een server die al draait, in mockmodus. |
-| `… -- --zonder-paneel`, `--zichtbaar`, `--hulp` | Alleen de routes testen, Chrome met venster, of alle opties tonen. |
-
-Per run (casus × route × breedte) loopt het script tot het resultaatscherm, zoekt het paneel "Eisen meetbaar maken", vult de
-verplichte keuzes in en start het paneel. Daarna wacht het op de uitkomst en klikt het in het eerste voorstel. Het meet:
-- consolefouten en uitzonderingen;
-- mislukte verzoeken en HTTP-fouten;
-- alle `/api/*`-verzoeken, met methode, pad en status;
-- horizontaal scrollen op elk scherm;
-- bij elke klik in het paneel: of het aangeklikte onderdeel meer dan 80 px in beeld verschuift, en of de focus in het paneel blijft;
-- of een klik echt aankomt op het bedoelde element;
-- of het paneel dezelfde eisen naar `POST /api/meetbaar` stuurt als het resultaatscherm toont (zelfde niveau, zelfde aantal).
-
-Het eindigt met PASS/FAIL per controle en per breedte. INFO is een opmerking over de site (bijvoorbeeld: het paneel stond
-ingeklapt, of een ingang is verborgen) en telt niet mee. Exitcode 0 is alles goed, 1 is minstens één FAIL, 2 betekent dat de test
-zelf niet kon draaien. `rapport.json` bevat per run ook de paneeltekst en de startaanvraag (niveau, gekozen ids, casus).
-
-**Uitbreiden.** Alles wat aan de site of het paneel hangt, staat in het configblok bovenaan het script:
-- `ROUTES`: de stappen per scherm, met `klik`, `typ`, `kies` en `vink` op labeltekst, zichtbare tekst of data-attribuut. Extra
-  velden: `gaatVerder` (de klik brengt zelf naar het volgende scherm, dus geen klik op Volgende), `anders` (stappen voor als het
-  element ontbreekt of uitstaat), `optioneel` en `alleenAlsLeeg`. `vlag` bij een route zet een site-vlag vóór het laden, voor een
-  ingang die de site verbergt (nu `CS.toonIngangen` voor "Ik weet het niveau al");
-- `SITE`: Volgende en het resultaatscherm;
-- `PANEEL`: kop, startknop (`data-os="start"` en "Maak de eisen meetbaar"), uitkomstteksten, voorstel (`data-os-vid`), MOCK, de
-  klikken, de verwachte en verboden API-paden en hoe de startaanvraag te lezen is. Met `openIngeklapt` klapt het script een
-  dichte `<details>` rond het paneel open (het paneel staat nu onder "Meer");
-- `CASUS_AANNAMES`: waarden die `sites/wizard/js/casussen.js` niet geeft. Het niveau van het zaaksysteem voor "Ik weet het niveau al"
-  is een aanname van de test.
-
-Verandert een knoptekst of data-attribuut, pas dan alleen dat blok aan. Een nieuwe controle op het paneel komt in `testPaneel`.
+Draai vanuit de repo-root `node sites/demo/tests/test_voorbeelden.js`,
+`node sites/demo/tests/test_open_plekken.js` en `node sites/demo/tests/test_tenderspecifiek.js`.
+De laatste twee tests gebruiken vaste API-antwoorden.
 
 ## Adapters (`src/node/` en `src/worker/`)
 
 `src/node/` (Node-server, opslag in bestanden) en `src/worker/` (Cloudflare Worker, opslag in D1) zijn dunne adapters die
-data laden, `deps` bouwen en de kern aanroepen.
+data laden, `deps` bouwen en de kern aanroepen. Bij `npm start` en in de Worker staat de demo op `/`,
+de routekaart op `/systeem/` en de API op `/api/*`. De optie `--zonder-site` van de Worker-build zet de routekaart op `/`.
 
 ## De pagina (`ui/`) en de kern in de browser
 
