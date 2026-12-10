@@ -4,30 +4,65 @@
 
 Inzending OneGov AI Hackathon #3, challenge 2. **Concept, opgesteld met hulp van AI. Geen juridisch advies; teksten zijn niet door een jurist getoetst.**
 
-Een inkoper geeft een SEAL-niveau (of laat het uitrekenen), de tendersoort en de scope van de inkoop op. Vaste regels kiezen daaruit een eisenset. Elke eis verwijst naar een openbare bron; elke eis die afvalt krijgt een reden. Geen taalmodel beslist over niveau, classificatie of selectie.
+Een ambtenaar beschrijft wat hij wil inkopen. Vaste regels bepalen daaruit het SEAL-niveau (hoe kritiek is de dienst, welke gegevens spelen een rol) en kiezen een eisenset. Elke eis verwijst naar een openbare bron, elke eis die afvalt krijgt een reden, en open plekken in eisen worden gevuld met letterlijke citaten uit bronnen. Geen taalmodel beslist over niveau, classificatie of selectie; een ambtenaar of jurist keurt alles goed.
+
+De hele werkwijze in negen stappen staat in [docs/workflow/README.md](docs/workflow/README.md).
 
 ## Snel starten
 
-Benodigd: Python 3.10+ met `pyyaml`, `python-docx` en `pytest`; Node 20+ voor de site-tests.
+Nodig: Node 20+ en Python 3.10+ met `pip install pyyaml python-docx openpyxl pytest`.
 
 ```
-pip install pyyaml python-docx pytest
+# De site: open een van deze bestanden in een browser (geen server nodig)
+site/index.html         # de volledige wizard
+site/ambtenaar.html     # de eenvoudige site in vier stappen
 
-# Stap 03 zonder interface: eisenset per casus, als Markdown en Word
-python3 contracten/regels/maak_casussen.py           # schrijft contracten/casussen/*.md en *.docx
+# De backend met de eigen schermen (routekaart, proef, prototype)
+cd systeem && npm start            # http://127.0.0.1:8787, zie systeem/CONTRACT.md
 
-# Eigen inkoop exporteren (.md of .docx, volgt uit de extensie)
+# Alles opnieuw genereren uit de bronbestanden (eisen, sjablonen, sitegegevens, losse site in site/dist/)
+python3 bouw.py                    # --controleer faalt als een gegenereerd bestand in git niet bij is
+
+# Alle tests
+./toets.sh                         # --doorklik klikt daarna de site door in headless Chrome
+```
+
+Eén eisenset zonder interface:
+
+```
 python3 contracten/regels/exporteer.py --casus ggd-forensisch --uit set.docx
 python3 contracten/regels/exporteer.py --niveau 2 --tendersoort ict-saas --omvang saas \
     --veldgroepen naam,email --organisaties 4 --uit set.md
-
-# Tests (regels, casussen, export)
-python3 -m pytest contracten/regels
-python3 -m pytest seal-formule/test_bereken.py
-
-# Website: open site/dist/index.html in een browser (geen server nodig). Opnieuw bouwen:
-python3 site/bouw.py
 ```
+
+## Waar staat wat
+
+| Map | Inhoud | Begin bij |
+|---|---|---|
+| `site/` | De website: draait volledig in de browser, zonder server en zonder bouwstap | `site/README.md` |
+| `systeem/` | De backend (Node en Cloudflare Worker, zonder afhankelijkheden): maakt eisen meetbaar met citaten uit bronnen, met controle door de ambtenaar | `systeem/CONTRACT.md` |
+| `contracten/` | De eisenbibliotheek (`regels/eisen.yaml`, 141 eisen met bron), de selectieregels, de generator van de contractsjablonen en de uitgewerkte casussen | `contracten/README.md` |
+| `seal-formule/` | Van tender naar SEAL-niveau: de matrix kritikaliteit × gegevens, de formule, kalibratie en kritiek | `seal-formule/README.md` |
+| `wetwacht/` | Volgt nieuwe wetten en uitspraken en stelt voor welke eisen een jurist opnieuw moet bekijken | `wetwacht/README.md` |
+| `levensvatbaarheid/` | Beoordeelt of een open-sourceproject levensvatbaar genoeg is om op te bouwen | `levensvatbaarheid/README.md` |
+| `onderzoek/` | Onderzoeksgegevens: kaders, jurisprudentie, markt, ingedeelde tenders | `onderzoek/README.md` |
+| `redteam/` | Aanvallen op de formule, de eisen en de contractteksten, met de status per gat | `redteam/STATUS-mazen-contracten.md` |
+| `aanbestedingen/` | Openbare aanbestedingsstukken die als voorbeeld en bron dienen | |
+| `docs/` | De opdracht, de workflow, de toets aan de jurycriteria en achtergrondonderzoek | `docs/workflow/README.md` |
+| `pitch/` | Pitchtekst, deck en de inlevering | `pitch/PITCHTEKST.md` |
+
+Twee bestanden in de hoofdmap doen het werk voor de hele repository: `bouw.py` (genereren) en `toets.sh` (testen).
+
+### Eén bron, de rest wordt gegenereerd
+
+Wijzig alleen de bronbestanden; `python3 bouw.py` maakt de rest.
+
+| Bron (met de hand onderhouden) | Wordt gegenereerd |
+|---|---|
+| `contracten/regels/eisen.yaml`, `selectie.yaml`, `contracten/generator/bron/` | Contractsjablonen (Word, Excel), `site/js/sjabloon-teksten.js`, `tendersoorten.js`, `selectieregels.js`, `systeem/data/clausules.json` en `selectie-*.json` |
+| `seal-formule/matrix-k-d.yaml`, `kd-per-soort.yaml`, `seal-formule.yaml` | `site/js/matrix-regels.js`, `sealformule-regels.js` |
+| `contracten/regels/casussen.yaml` | `contracten/casussen/*.md` en `*.docx` |
+| `systeem/bronnen/` | `systeem/data/corpus.json` (`npm run bouw:bronnen` in `systeem/`) |
 
 ## Uitgewerkte casussen
 
@@ -42,22 +77,12 @@ De vier casussen uit de challenge, gegenereerd uit `contracten/regels/casussen.y
 
 Zelfde niveau, andere scope, andere set: BAG en GGD Hollands Noorden (beide SEAL-2). Hoe de inzending zich verhoudt tot de jurycriteria: [docs/JURYTOETS.md](docs/JURYTOETS.md).
 
-## Waar staat wat
-
-| Map | Inhoud |
-|---|---|
-| `contracten/regels/` | Eisenbibliotheek (`eisen.yaml`, 141 eisen met bron), selectieregels (`selectie.yaml`), `selecteer.py`, `exporteer.py`, tests |
-| `contracten/casussen/` | Uitgewerkte casussen (.md en .docx) |
-| `contracten/generator/` | Bouwt `eisen.yaml` en de contractsjablonen uit de bronnen |
-| `seal-formule/` | Uitvalimpact naar SEAL-niveau, met kalibratie op TenderNed |
-| `site/` | Webinterface, draait volledig in de browser |
-| `systeem/` | Backend: gebronde eisvoorstellen met controle door de ambtenaar |
-
 ## Uitgangspunten
 
-- Regels staan in leesbare configuratie (`selectie.yaml`); een wijziging daarin verandert de uitkomst en de tests laten zien wat.
+- Regels staan in leesbare configuratie; een wijziging daarin verandert de uitkomst en de tests laten zien wat.
 - Wettelijke minimumeisen zijn de ondergrens en vallen nooit af op scope.
-- Een taalmodel mag helpen bronnen te zoeken; het beslist niets.
+- Een taalmodel mag helpen bronnen te zoeken en geeft signalen; het beslist niets.
+- Alleen openbare bronnen. Materiaal dat alleen via Alkemio is gedeeld, staat niet in deze repository.
 
 ## Licentie
 
