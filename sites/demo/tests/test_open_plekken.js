@@ -55,15 +55,16 @@ function zonderDatum(h) { return h.replace(/\d{1,2} [a-z]+ 20\d\d/g, 'D'); }
   await P.oordeel(st, 'voorstel:beschikbaarheid', { oordeel: 'andere-waarde', alternatief: 0 });
   is('alternatief kiezen: waarde en bron van het alternatief', tekst(st).indexOf('ten minste 96,1% per maand') >= 0 && tekst(st).indexOf('Testbron B') >= 0);
   await P.oordeel(st, 'voorstel:beschikbaarheid', { oordeel: 'andere-waarde', waarde: '98,7', reden: 'eigen BIA' });
-  is('eigen waarde: eenheid aangevuld, zonder bron benoemd', tekst(st).indexOf('ten minste 98,7% per maand') >= 0 && tekst(st).indexOf('eigen waarde van ambtenaar, zonder bron') >= 0);
+  is('eigen waarde: eenheid aangevuld, zonder bron benoemd', tekst(st).indexOf('ten minste 98,7% per maand') >= 0 && R.html(st, false).indexOf('eigen waarde van ambtenaar, zonder bron') >= 0);
+  is('schone tender: geen naam, reden of waarde zonder bron', tekst(st).indexOf('eigen waarde van') < 0 && tekst(st).indexOf('eigen BIA') < 0 && docx(st).indexOf('eigen BIA') < 0);
   await P.oordeel(st, 'voorstel:storingsdienst', { oordeel: 'akkoord' });
   is('bijlage-c met afwijkend label op de server wordt toch gekoppeld', tekst(st).indexOf('Storingsdienst: werkdagen van 07.07 tot 17.17 uur.') >= 0);
 
   // Eenheid past niet: niet in de tekst, wel in de bijlage.
   await P.oordeel(st, 'voorstel:beschikbaarheid', { oordeel: 'andere-waarde', waarde: '3 uur', reden: 'test' });
   h = tekst(st);
-  is('niet te koppelen waarde komt in de bijlage', h.indexOf('Bijlage: waarden uit bronnen') >= 0 && h.indexOf('>3 uur<') >= 0 && artikel(h, 'beschikbaarheid').indexOf('ten minste 99,8% per maand') >= 0);
-  is('bijlage ook in Word', docx(st).indexOf('Bijlage: waarden uit bronnen') >= 0);
+  is('niet te koppelen waarde komt in de bijlage', R.html(st, false).indexOf('Bijlage: waarden uit bronnen') >= 0 && R.html(st, false).indexOf('>3 uur<') >= 0 && artikel(h, 'beschikbaarheid').indexOf('ten minste 99,8% per maand') >= 0);
+  is('bijlage in Word met motivering, niet in de schone tender', Buffer.from(R.docxBytes(st, 'motivering')).toString('utf8').indexOf('Bijlage: waarden uit bronnen') >= 0 && docx(st).indexOf('Bijlage: waarden uit bronnen') < 0 && h.indexOf('Neem ze zelf over') < 0);
 
   var bewaard = JSON.parse(JSON.stringify(st));
   is('alles staat in state.openPlekken en overleeft opslaan', tekst(bewaard) === h);

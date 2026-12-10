@@ -6789,6 +6789,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
 
   function csvVeld(x) {
     var t = x == null ? '' : String(x);
+    // Een cel die met = + - @ tab of CR begint, leest een rekenblad als formule; de apostrof voorkomt dat.
+    if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
     return /[";,\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
   }
   function exportCsv(r, opties) {
@@ -9799,11 +9801,13 @@ CS.tenderDocumenten = {
   }
   // Knoppen op het scherm (niet in print en Word).
   // Knop Wijzig onderaan elk artikel (wens Octavian 10 dec): tekst aanpassen of de eis weghalen, altijd met reden.
-  function eisKnop(e, niveau, uid, state, v) {
+  function eisKnop(e, niveau, uid) {
     var zwaar = volgtUitSeal(e, niveau);
-    var huidig = lijst(e.tekst).map(function (p, i) { return state ? lidTekst(e, i, p, state, v) : p; }).join('\n');
+    // De sjabloontekst, niet de ingevulde: anders staat een waarde uit open plekken daarna vast in het artikel.
+    var huidig = lijst(e.tekst).join('\n');
     return '<details class="er-aanpas er-wijzig print-verberg"><summary class="knop knop--secundair knop--klein">Wijzig</summary><div class="er-aanpas__vak" data-id="' + esc(e.id) + '">' +
       '<label class="veld__label" for="' + uid + '-tekst">Tekst van dit artikel (elk lid op een eigen regel)</label>' +
+      '<p class="veld__hint">Laat wat tussen {{ }} of [ ] staat staan: dat vult het systeem zelf in.</p>' +
       '<textarea class="invoer er-wijzigtekst" id="' + uid + '-tekst" rows="' + Math.min(14, Math.max(5, lijst(e.tekst).length * 3)) + '">' + esc(huidig) + '</textarea>' +
       redenVelden(uid, false) +
       '<div class="er-knoppen"><button type="button" class="knop knop--primair knop--klein" data-actie="er-wijzig">Wijziging opslaan</button></div><p class="r-klein er-fout" role="alert" hidden></p></div></details>' +
@@ -10107,6 +10111,17 @@ CS.tenderDocumenten = {
       return null;
     }).filter(Boolean);
   }
+  // Bronvermelding in de schone tender: alleen waarde en brontitel, zonder namen, redenen of waarden zonder bron.
+  function schoneBronHtml(state, e) {
+    var regels = [];
+    CS.openPlekken.waarden(state, [e]).forEach(function (w) {
+      if (w.positie < 0 || !w.bron) return;
+      var titel = esc(w.bron.titel) + (w.bron.plaats ? ', ' + esc(w.bron.plaats) : '');
+      var r = '„' + esc(w.waarde) + '” (' + (/^https?:\/\//i.test(w.bron.url || '') ? '<a href="' + esc(w.bron.url) + '" target="_blank" rel="noopener">' + titel + '</a>' : titel) + ')';
+      if (regels.indexOf(r) < 0) regels.push(r);
+    });
+    return regels.length ? '<p class="r-klein op-bron">Waarde uit bronnen: ' + regels.join('; ') + '.</p>' : '';
+  }
   function html(state, metTekst, opties) {
     var knoppen = !!(opties && opties.knoppen) && !metTekst;
     var s = selectie(state, opties);
@@ -10121,7 +10136,7 @@ CS.tenderDocumenten = {
       (s.geenIct ? '<section class="r-uitkomst"><div class="r-getal"><small>SEAL</small>&ndash;</div><div><p><strong>Geen SEAL-niveau nodig: u koopt geen ICT-dienst in.</strong></p><p>De leverancier bewaart of beheert geen gegevens voor u. Alleen de algemene eisen en de eisen voor persoonsgegevens gelden.</p>' :
       '<section class="r-uitkomst"><div class="r-getal"><small>SEAL</small>' + v.eis + '</div><div><p><strong>Uw contract vraagt SEAL-niveau ' + v.eis + '.</strong>' +
       (v.streef > v.eis ? ' Een aanbieder die SEAL-' + v.streef + ' haalt, krijgt extra punten bij de gunning.' : '') + '</p><p>' + esc(BETEKENIS[v.eis] || '') + '</p>' + (v.afwijkt ? '<p><strong>Voorgesteld niveau: SEAL-' + v.voorgesteld + '. Gekozen niveau: SEAL-' + v.eis + '.</strong></p><p>Onderbouwing: ' + esc(v.reden) + ' Gekozen door: ' + esc(v.wie) + '.</p>' : '')) +
-      '<p><strong>' + s.eisen.length + ' eisen</strong> in het contract, ' + s.alleAfvallers.length + ' eisen uit de bibliotheek van ' + (vast.length + s.alleAfvallers.length) + ' vallen af met een reden.' + (nTs ? ' Daarbij: ' + nTs + ' tenderspecifiek.' : '') + '</p></div></section>' +
+      '<p><strong>' + s.eisen.length + ' eisen</strong> in het contract, ' + s.alleAfvallers.length + ' eisen uit de bibliotheek van ' + (vast.length + s.alleAfvallers.length) + ' vallen af met een reden.' + (nTs ? ' Daarvan: ' + nTs + ' tenderspecifiek.' : '') + '</p></div></section>' +
       '<h2>1. Waarom dit niveau</h2><ul>' + (s.geenIct ? ['De soort inkoop (' + tenderLabel(state) + ') is geen ICT-dienst. Krijgt de leverancier toch toegang tot uw systemen of gegevens, kies dan een soort ICT-inkoop.'] : lijst(v.uitleg)).map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>' +
       '<table class="r-tabel"><tr><th>Soort inkoop</th><td>' + esc(tenderLabel(state)) + '</td></tr><tr><th>Gegevens</th><td>' +
       esc(CS.tenderNiveau.soorten(state).map(function (d) { return SOORTLABEL[d] || d; }).join(', ') || 'geen gegevens opgegeven') + '</td></tr>' +
@@ -10148,15 +10163,15 @@ CS.tenderDocumenten = {
         var kop = bijlage ? esc(e.titel) : 'Artikel ' + nr + ': ' + esc(e.titel);
         var tekst = (leden.length ? '<table class="r-leden">' + leden.map(function (p, i) {
           return '<tr><td class="r-lidnr">' + (bijlage ? '' : (leden.length > 1 ? nr + '.' + (i + 1) : nr + '.1')) + '</td><td>' + esc(e.ts ? p : lidTekst(e, i, p, state, v)) + '</td></tr>';
-        }).join('') + '</table>' : '') + (CS.openPlekken && !e.ts ? CS.openPlekken.bronHtml(state, e) : '');
+        }).join('') + '</table>' : '') + (CS.openPlekken && !e.ts ? (metTekst ? schoneBronHtml(state, e) : CS.openPlekken.bronHtml(state, e)) : '');
         return '<div class="r-artikel" id="r-art-' + esc(e.id) + '"><p class="r-artkop"><strong>' + kop + '</strong>' + (e.wettelijk ? ' <em>(wettelijk verplicht)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') + (e.aangepast ? ' <em>(tekst aangepast)</em>' : '') + (e.opgenomen ? ' <em>(opgenomen uit de aanbevelingen)</em>' : '') + '</p>' + tekst +
           (metTekst ? '' : e.ts ? CS.tenderspecifiek.verantwHtml(state, e) : '<div class="r-verantw"><span class="r-reden"><strong>Waarom:</strong> ' + esc(e.reden || '') + '</span>' + eisFeiten(e) +
           (e.aangepast ? '<span><strong>Aangepast:</strong> ' + esc(SOORTEN[e.aangepast.soort] || '') + '. ' + esc(e.aangepast.reden) + ' (' + esc(wieTekst(e.aangepast.door)) + ', ' + esc(e.aangepast.datum || '') + ')</span>' : '') +
           (e.opgenomen ? '<span><strong>Eerst niet gekozen:</strong> ' + esc(e.nietGekozenOmdat || '') + ' Opgenomen door ' + esc(wieTekst(e.opgenomen.door)) + '.</span>' : '') +
           '<span class="r-bron"><strong>Bron:</strong> ' + bronHtml(e.id, e.bron) + '</span></div>') +
-          (knoppen && CS.aftekenen ? CS.aftekenen.eisHtml(state, e) : '') + (knoppen && !e.ts ? '<div class="er-artknoppen print-verberg">' + (e.extra || e.opgenomen ? terugKnop(e.id) : eisKnop(e, v.eis, 'er-r-' + e.id, state, v) + (e.aangepast ? terugKnop(e.id) : '')) + '</div>' : '') + '</div>';
+          (knoppen && CS.aftekenen ? CS.aftekenen.eisHtml(state, e) : '') + (knoppen && !e.ts ? '<div class="er-artknoppen print-verberg">' + (e.extra || e.opgenomen ? terugKnop(e.id) : eisKnop(e, v.eis, 'er-r-' + e.id) + (e.aangepast ? terugKnop(e.id) : '')) + '</div>' : '') + '</div>';
       }).join('') + '</div>';
-    }).join('') + (CS.openPlekken ? CS.openPlekken.bijlageHtml(state, s.eisen.filter(function (x) { return !x.ts; })) : '') + (knoppen ? toevoegHtml() : '');
+    }).join('') + (CS.openPlekken && !metTekst ? CS.openPlekken.bijlageHtml(state, s.eisen.filter(function (x) { return !x.ts; })) : '') + (knoppen ? toevoegHtml() : '');
     if (CS.tenderspecifiek && !metTekst) h += CS.tenderspecifiek.openRegel(state) + (knoppen ? CS.tenderspecifiek.vakHtml(state) : '');
     // 4. Alle eisen uit de database die niet zijn gekozen, met reden, plus een lijst "Misschien relevant" waaruit de ambtenaar zelf kiest.
     var nietGekozen = s.alleAfvallers;
@@ -10327,7 +10342,8 @@ CS.tenderDocumenten = {
     return rijen;
   }
   function csvVan(koppen, rijen) {
-    var c = function (v) { v = String(v == null ? '' : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    // Een cel die met = + - @ tab of CR begint, leest een rekenblad als formule; de apostrof voorkomt dat.
+    var c = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[";\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     return '﻿' + [koppen.map(function (k) { return c(k[1]); }).join(';')].concat(rijen.map(function (r) { return koppen.map(function (k) { return c(r[k[0]]); }).join(';'); })).join('\r\n');
   }
   function lijstDocx(state, titel, uitleg, koppen, rijen, leeg) {
@@ -10446,7 +10462,8 @@ CS.tenderDocumenten = {
     wijzigingslog: 'Voor de jurist: wie wat heeft aangepast of afgetekend, wanneer en waarom.',
     'wijzigingslog-csv': 'Hetzelfde log als tabel, voor het archief.'
   };
-  function vrij(naam) { return /invul|log/i.test(String(naam || '')); }
+  // Alleen op id: de bestandsnaam komt van de tendernaam en kan zelf 'log' of 'invul' bevatten.
+  function vrij(id) { return /^(invullen|invullen-csv|wijzigingslog|wijzigingslog-csv)$/.test(String(id || '')); }
   function downloadsHtml(state) {
     var klaar = !CS.aftekenen || CS.aftekenen.klaar(state);
     var dis = klaar ? '' : ' aria-disabled="true"';
@@ -10456,14 +10473,14 @@ CS.tenderDocumenten = {
     function rij(knop, doel) { return '<li>' + knop + ' <span class="downloads__doel">' + doel + '</span></li>'; }
     if (l.length) {
       l.forEach(function (x, i) {
-        var v = vrij((x.id || '') + ' ' + (x.naam || ''));
+        var v = vrij(x.id);
         h += rij('<button type="button" class="knop ' + (i === 0 ? 'knop--primair' : 'knop--secundair') + ' knop--klein" data-actie="er-dl" data-i="' + i + '"' + (v ? '' : dis) + '>' + esc(x.label || x.titel || x.naam) + '</button>', esc(DL_DOEL[x.id] || x.omschrijving || x.naam));
       });
     } else {
       if (CS.docx) h += rij('<button type="button" class="knop knop--primair knop--klein" data-actie="er-word"' + dis + '>Tender om te publiceren (Word)</button>', 'Het contract in de huisstijl van uw organisatie, zonder verantwoording.');
       h += rij('<button type="button" class="knop knop--secundair knop--klein" data-actie="er-print"' + dis + '>Tender met motivering (printen of als PDF)</button>', 'Elke eis met waarom en bron, en de eisen die niet zijn gekozen met hun reden.');
     }
-    if (CS.aftekenen && !l.filter(function (x) { return /log/i.test((x.id || '') + (x.naam || '')); }).length) {
+    if (CS.aftekenen && !l.filter(function (x) { return /log/.test(String(x.id || '')); }).length) {
       h += rij('<button type="button" class="knop knop--secundair knop--klein" data-actie="er-log">Wijzigings- en aftekenlog (CSV)</button>', 'Wie wat heeft aangepast of afgetekend, wanneer en waarom. Voor het dossier en de jurist.');
     }
     h += rij('<button type="button" class="knop knop--secundair knop--klein" data-actie="er-csv"' + dis + '>Eisenset (CSV)</button> <button type="button" class="knop knop--secundair knop--klein" data-actie="er-json"' + dis + '>Eisenset (JSON)</button>', 'Alle eisen en afvallers als tabel, voor uw inkoopsysteem of Excel.');
@@ -10529,7 +10546,7 @@ CS.tenderDocumenten = {
       if (!k) return;
       var a = k.getAttribute('data-actie');
       var l = a === 'er-dl' ? tenderDownloads(state) : [], item = a === 'er-dl' ? l[Number(k.getAttribute('data-i'))] : null;
-      var magAltijd = a === 'er-log' || (item && vrij((item.id || '') + ' ' + (item.naam || '')));
+      var magAltijd = a === 'er-log' || (item && vrij(item.id));
       if (!magAltijd && CS.aftekenen && /^er-(word|print|csv|json|dl)$/.test(a) && !CS.aftekenen.klaar(state)) {
         var m = el.querySelector('.er-dl-fout'), o = CS.aftekenen.overzicht(state);
         if (m) { m.textContent = 'Nog ' + o.open.length + ' van ' + o.totaal + ' eisen zijn niet afgetekend door een jurist. Downloaden kan pas als alle eisen zijn afgetekend.'; m.hidden = false; }

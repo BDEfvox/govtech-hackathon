@@ -223,6 +223,8 @@
 
   function csvVeld(x) {
     var t = x == null ? '' : String(x);
+    // Een cel die met = + - @ tab of CR begint, leest een rekenblad als formule; de apostrof voorkomt dat.
+    if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
     return /[";,\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
   }
   function exportCsv(r, opties) {
