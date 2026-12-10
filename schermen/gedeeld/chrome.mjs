@@ -31,7 +31,10 @@ export async function startChrome({ chrome = CHROME, bestandstoegang = true } = 
     cdp?.ws.close();
     const weg = kind.exitCode != null ? null : new Promise((r) => kind.once('exit', r));
     try { process.kill(-kind.pid, 'SIGTERM'); } catch { /* al weg */ }
-    await Promise.race([weg, slaap(3000)]);
+    let klok;
+    await Promise.race([weg, new Promise((r) => { klok = setTimeout(r, 3000); })]);
+    clearTimeout(klok);
+    kind.stderr.destroy();   // een achtergebleven hulpproces van Chrome mag Node niet openhouden
     await fs.rm(profiel, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {});
   };
   const bestand = path.join(profiel, 'DevToolsActivePort');
