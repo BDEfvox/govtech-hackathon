@@ -48,10 +48,7 @@ is('K en SEAL per tendersoort in database = matrix', CS.eisendatabase.tendersoor
 is('elke gekozen eis heeft een openbare bron uit de database', s.eisen.every(function (e) { return CS.eisenRapport.bronnenVan(e.id, e.bron).some(function (b) { return !/eigen afleiding/.test(b.tekst); }); }));
 is('rapport linkt naar bronnen', /<a href="https:\/\/[^"]+"[^>]*>AVG/.test(h));
 is('Den Haag: partijzin uit de database', /artikel 10:3 Algemene wet bestuursrecht/.test(CS.eisenRapport.huisstijl(st).partij));
-(function () {
-  var fs = require('fs'), pad = require('path').join(__dirname, '..', '..', 'wizard', 'js', 'eisendatabase.js');
-  if (fs.existsSync(pad)) is('sites/demo/js/eisendatabase.js gelijk aan sites/wizard/js/eisendatabase.js', fs.readFileSync(pad, 'utf8') === fs.readFileSync(require('path').join(__dirname, '..', 'js', 'eisendatabase.js'), 'utf8'));
-})();
+// sites/demo/js/eisendatabase.js wordt nu direct door database/bouw.py geschreven (de oude site is weg).
 // Jury: twee voorbeelden op hetzelfde niveau met een andere set (BAG en GGD-HN, zoals contracten/casussen/ggd-hn.md).
 var ggd = CS.eisenRapport.selectie({ aankoop: { tender: 'ict-werkplek', scope: 'standaardsoftware', organisatie: 'GGD Hollands Noorden' }, groepen: { persoonsgegevens: {} }, kolommen: [] });
 var bag = CS.eisenRapport.selectie({ aankoop: { tender: 'ict-saas', organisatie: 'Purmerend', organisatieGroep: 'gemeente' }, groepen: { persoonsgegevens: {}, openbaar: {} }, kolommen: [] });

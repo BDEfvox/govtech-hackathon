@@ -319,7 +319,7 @@ function naIntegratie(r, oud, cel) {
 function schrijfNulmeting() {
   const oud = systemen.filter((s) => OUD.includes(s.id));
   let commit = '';
-  try { commit = execFileSync('git', ['-C', REPO, 'log', '-1', '--format=%h %s', '--', 'sites/wizard', 'systeem', 'contracten', 'seal-formule', 'wetwacht'], { encoding: 'utf8' }).trim(); } catch (e) { commit = 'onbekend'; }
+  try { commit = execFileSync('git', ['-C', REPO, 'log', '-1', '--format=%h %s', '--', 'sites/demo', 'systeem', 'contracten', 'seal-formule', 'wetwacht'], { encoding: 'utf8' }).trim(); } catch (e) { commit = 'onbekend'; }
   const cel = (u) => (!u ? '' : u.uitkomst === 'geslaagd' ? 'geslaagd' : u.uitkomst === 'gefaald' ? (u.bestaatNiet ? '**bestaat niet**' : '**gefaald**') : u.besluit ? 'besluit-eigenaar' : '–');
   const r = [];
   r.push('# Nulmeting: de scenario\'s tegen het oude systeem', '');

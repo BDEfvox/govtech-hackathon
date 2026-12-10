@@ -10,7 +10,7 @@ import selecteer
 import smart
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HIER, '..', '..', 'sites', 'wizard', 'tools'))
+sys.path.insert(0, os.path.join(HIER, '..', '..', 'sites', 'demo', 'tools'))
 import maak_eisenstatus  # noqa: E402
 
 
@@ -83,7 +83,7 @@ def test_eisenstatus_wetwacht_per_eis_alleen_open():
 def test_ingebakken_bestand_is_actueel(tmp_path):
     uit = tmp_path / 's.js'
     maak_eisenstatus.schrijf(str(uit), wetwacht_data=str(tmp_path / 'geen'))
-    echt = os.path.join(HIER, '..', '..', 'sites', 'wizard', 'js', 'eisen-status.js')
+    echt = os.path.join(HIER, '..', '..', 'sites', 'demo', 'js', 'eisen-status.js')
     assert uit.read_text(encoding='utf-8') == open(echt, encoding='utf-8').read()
     tekst = uit.read_text(encoding='utf-8')
     doc = json.loads(tekst[tekst.index('CS.eisenStatus = ') + 17:tekst.rindex('};') + 1])
