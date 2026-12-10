@@ -14,6 +14,7 @@ DATA = besluiten.DATA
 DEMO = os.path.join(HIER, 'demo')
 FIX = os.path.join(HIER, 'fixtures')
 DEMO_JURIST = 'J. Voorbeeld (demo)'
+DEMO_TIJD = '2026-12-09T22:51:55Z'
 
 
 def _lees(pad, standaard):
@@ -115,14 +116,15 @@ def cmd_demo(_a):
     doel = next((v for v in voorstellen.values() if v['signaal']['kenmerk'] == 'ECLI:NL:RBMNE:2026:4009'), None)
     if doel:
         besluiten.beoordeel(doel, 'goedgekeurd', DEMO_JURIST, 'jurist',
-                            'DEMO: voorbeeldbesluit. Uitspraak gelezen; eisen blijven ongewijzigd.', actie='geen-gevolg', data_dir=data)
+                            'DEMO: voorbeeldbesluit. Uitspraak gelezen; eisen blijven ongewijzigd.', actie='geen-gevolg',
+                            data_dir=data, tijd=DEMO_TIJD)
     tk = os.path.join(FIX, 'terugkoppeling-demo.json')
     if os.path.exists(tk):
         importeer_terugkoppeling(_lees(tk, {}), data)
         goed = next((v for v in laad_voorstellen(data).values() if v.get('wijziging') == 'toevoegen' and v['status'] == 'open'), None)
         if goed:
             besluiten.beoordeel(goed, 'goedgekeurd', DEMO_JURIST, 'jurist', 'DEMO: voorbeeldbesluit op een terugkoppeling.',
-                                actie='geen-gevolg', data_dir=data)
+                                actie='geen-gevolg', data_dir=data, tijd=DEMO_TIJD)
     voorstellen = laad_voorstellen(data)
     for v in voorstellen.values():
         v['demo'] = True

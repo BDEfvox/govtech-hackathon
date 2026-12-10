@@ -122,7 +122,7 @@ def bouw(eisen=None):
             eisen = yaml.safe_load(f)['eisen']
     per_eis, per_wet = {}, {}
     for e in eisen:
-        wetten, art = {}, {}
+        wetten = {}
         for afk, nr, frag in vind_verwijzingen(bron_tekst(e)):
             w = wetten.setdefault(afk, {'artikelen': [], 'fragment': frag})
             if nr and nr not in w['artikelen']:

@@ -7,9 +7,11 @@ wetten:
     naam: Algemene verordening gegevensbescherming
     bwb: null
     eisen:
+    - begrippen
     - geen-persoonsgegevens
     - verwerkersrelatie
     - doelbinding
+    - telemetrie
     - locatie-1
     - locatie-2
     - beveiliging-1
@@ -20,7 +22,12 @@ wetten:
     - personeel
     - audit-1
     - audit-2
+    - bewijs
+    - logboek
     - verzoeken
+    - conflict-van-recht
+    - meldplichten
+    - kettingbeding
     - subverwerkers-1
     - subverwerkers-2
     - vernietiging
@@ -40,13 +47,21 @@ wetten:
     - bijlage-b
     - bijlage-d
     artikelen:
+      '48':
+      - begrippen
+      - verzoeken
+      - conflict-van-recht
+      - buitenlandse-bevelen
       '2':
       - geen-persoonsgegevens
       '28':
       - verwerkersrelatie
       - doelbinding
+      - telemetrie
       - audit-1
       - audit-2
+      - bewijs
+      - kettingbeding
       - subverwerkers-1
       - subverwerkers-2
       - vernietiging
@@ -66,12 +81,11 @@ wetten:
       - versleuteling-2
       - backup
       - personeel
+      - logboek
       '33':
       - incidenten
+      - meldplichten
       - ict-soc-meldplicht
-      '48':
-      - verzoeken
-      - buitenlandse-bevelen
       '5':
       - soc-bewaartermijn-dossier
       - ict-ai-geen-training
@@ -448,6 +462,11 @@ eisen:
       artikelen:
       - '46'
       fragment: UAVG art. 46
+  begrippen:
+    AVG:
+      artikelen:
+      - '48'
+      fragment: AVG art. 48 (Buitenlands Bevel
   beveiliging-1:
     AVG:
       artikelen:
@@ -462,6 +481,11 @@ eisen:
       artikelen:
       - '3'
       fragment: Wet particuliere beveiligingsorganisaties en recherchebureaus art. 3
+  bewijs:
+    AVG:
+      artikelen:
+      - '28'
+      fragment: Art. 28 lid 3 onder h AVG geeft een auditrecht.
   bibob-geheimhouding:
     Bibob:
       artikelen:
@@ -472,7 +496,7 @@ eisen:
     Aw:
       artikelen:
       - '1.10'
-      fragment: Art. 1.10 Aanbestedingswet 2012
+      fragment: '| Art. 1.10 Aanbestedingswet 2012'
   bijlage-b:
     AVG:
       artikelen:
@@ -513,6 +537,11 @@ eisen:
     Aw:
       artikelen: []
       fragment: Aanbestedingswet 2012 (onderaanneming, niet op artikel gecontroleerd)
+  conflict-van-recht:
+    AVG:
+      artikelen:
+      - '48'
+      fragment: '| Art. 48 AVG (bevel van een derde land'
   crisis-24-7:
     Wvr:
       artikelen: []
@@ -620,6 +649,11 @@ eisen:
     Waadi:
       artikelen: []
       fragment: Wet allocatie arbeidskrachten door intermediairs (Waadi
+  kettingbeding:
+    AVG:
+      artikelen:
+      - '28'
+      fragment: '| Art. 28 lid 4 AVG'
   klacht-bezwaar-doorgeven:
     Awb:
       artikelen:
@@ -638,10 +672,20 @@ eisen:
       - '44'
       - '46'
       fragment: AVG art. 44 t/m 46
+  logboek:
+    AVG:
+      artikelen:
+      - '32'
+      fragment: Art. 32 AVG vraagt passende maatregelen.
   marktconsultatie:
     Aw:
       artikelen: []
       fragment: Aanbestedingswet 2012
+  meldplichten:
+    AVG:
+      artikelen:
+      - '33'
+      fragment: '| Art. 33 lid 2 AVG voor datalekken'
   open-data-hergebruik:
     Who:
       artikelen:
@@ -793,6 +837,11 @@ eisen:
       artikelen:
       - '62'
       fragment: Wet structuur uitvoeringsorganisatie werk en inkomen art. 62
+  telemetrie:
+    AVG:
+      artikelen:
+      - '28'
+      fragment: volgt uit art. 28 lid 3 onder a AVG (alleen op instructie
   vernietiging:
     AVG:
       artikelen:

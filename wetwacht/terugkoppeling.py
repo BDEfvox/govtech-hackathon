@@ -3,7 +3,6 @@
 Geen taalmodel. Wetwacht verandert nooit een eistekst: elke wijziging wordt een voorstel met status 'open'."""
 import hashlib
 import json
-import os
 import re
 
 from . import koppel
@@ -135,6 +134,3 @@ def als_js(status):
     return ('// Gegenereerd door `python3 -m wetwacht sitestatus`. Niet met de hand wijzigen.\n'
             '(function (root) {\n  var CS = root.CS = root.CS || {};\n  CS.kantoorStatus = %s;\n})(typeof globalThis !== \'undefined\' ? globalThis : this);\n'
             % json.dumps(status, ensure_ascii=False, indent=2, sort_keys=True))
-
-
-LEEG = {'versie': 1, 'eisen': {}, 'terugkoppelingen': {}}
