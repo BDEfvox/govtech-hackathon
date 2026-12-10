@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 // Doorloop van de werkbank in headless Chrome (Chrome DevTools Protocol, geen afhankelijkheden; Node 22 of nieuwer).
 //
-//   node schermen/werkbank/doorloop.mjs            loopt de standaardtaak door op 1280×800 (lokale server, toetsenbord)
-//                                                  en op 390×844 (los bestand via file://, klikken), en maakt schermfoto's
+//   node schermen/werkbank/doorloop.mjs            alles, en maakt de schermfoto's
 //   node schermen/werkbank/doorloop.mjs --chrome <pad>
 //
-// De standaardtaak: de jurist van het Kantoor beoordeelt zes zaken (met reden), daarna opent de jurist van de
-// organisatie het dossier dat het besluit ontving, maakt het definitief en bekijkt het sjabloon.
-// Het script controleert: geen consolefouten; de kern weigert vastleggen zonder reden; na elk besluit staat de focus
-// op de volgende zaak; de eindstand van het scherm is teken voor teken gelijk aan wat de kern in Node voor dezelfde
-// invoer geeft; het sjabloon in het venster is gelijk aan de export van de kern. Het telt ook de maat van de variant.
+// Elke doorloop begint met een lege opslag (een eigen browsercontext).
+// 1. De standaardtaak op 1280×800 en 390×844, via een lokale server en via file://: de voorbeeldzaken laden, zes
+//    zaken beoordelen, een dossier definitief maken en het Word-bestand downloaden. Wat het scherm toont (niveau,
+//    telling, poort) en wat in de opslag staat wordt vergeleken met kern/index.js voor dezelfde invoer.
+// 2. Het samenspel met een tweede tabblad (de ambtenaar): een zaak verschijnt zonder herladen, terug met een vraag,
+//    het antwoord, een eerlijke wachtstand zonder Kantoor en het voorbeeld-Kantoor.
 // Exitcode 0: alles goed. 1: minstens één controle faalt. 2: het script kon niet draaien.
 
 import { spawn } from 'node:child_process';
@@ -19,45 +19,33 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import * as Kern from '../../kern/index.js';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HIER, '..', '..');
 const FOTOS = path.join(HIER, 'schermfotos');
 const arg = (naam, standaard) => { const i = process.argv.indexOf(naam); return i > 0 ? process.argv[i + 1] : standaard; };
 const CHROME = arg('--chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
-const EXTRA = arg('--extra', '');           // map voor extra schermfoto's om na te kijken (smal, donker); niet nodig voor het bewijs
 const MAX_FOTO = 400 * 1024;
 
-// Wat de jurist doet, per zaak in de volgorde van de wachtrij. Redenen en teksten zijn voorbeelden.
-// De kern maakt van een Wetwacht-signaal één zaak per geraakte eis; het plan volgt daarom de wachtrij zoals de
-// kern haar geeft (maakPlan, verderop). STAPPEN is de standaardtaak (hiermee wordt de maat geteld). STAPPEN_B loopt de
-// andere uitkomsten door: een eis voor iedereen in de bibliotheek, een kern-eis die mag vervallen, en een nieuwe
-// tekst bij één eis van een signaal dat negen eisen raakt.
-const AFWIJZEN = { toets: 'a', knop: 'Afwijzen', uitkomst: 'afgewezen' }, GOEDKEUREN = { toets: 'g', knop: 'Goedkeuren', uitkomst: 'goedgekeurd' }, TEKST = { toets: 't', knop: 'Andere tekst', uitkomst: 'aangepast' };
-const STAPPEN = {
-  toevoegen: { ...TEKST, reden: 'Voorbeeld: akkoord voor deze tender; een proefoverdracht maakt de eis toetsbaar.',
+// Wat de jurist doet, per voorbeeldzaak in de volgorde van de wachtrij. Redenen en teksten zijn voorbeelden.
+const AFWIJZEN = { toets: 'a', knop: 'Afwijzen', uitkomst: 'afgewezen' }, GOEDKEUREN = { toets: 'g', knop: 'Goedkeuren', uitkomst: 'goedgekeurd' };
+const KENNIS = { toets: 'g', knop: 'Kennisnemen', uitkomst: 'goedgekeurd' }, TEKST = { toets: 't', knop: 'Andere tekst', uitkomst: 'aangepast' };
+const PLAN = [
+  { ...TEKST, soort: 'eis-toevoegen', knoppen: ['Goedkeuren', 'Afwijzen', 'Andere tekst', 'Terug met vraag'], reden: 'Voorbeeld: akkoord voor deze tender; een proefoverdracht maakt de eis toetsbaar.',
     bewerk: { achteraan: ' Leverancier toont de werking aan met een proefoverdracht.' } },
-  weghalen: [{ ...AFWIJZEN, reden: 'Voorbeeld: dit is een kern-eis; zonder actueel bewijs is het niveau niet te controleren.' },
-    { ...GOEDKEUREN, reden: 'Voorbeeld: bij één applicatie past de eis niet; voor andere tenders blijft zij gelden.' }],
-  signaal: {
-    'VS-af7b5831bd06': () => ({ ...AFWIJZEN, reden: 'Voorbeeld: gelezen; deze eis hoeft niet te veranderen.' }),
-    'VS-5f825af8af0d': () => ({ ...AFWIJZEN, reden: 'Voorbeeld: uitspraak gelezen; de eis blijft ongewijzigd.' }),
-    'VS-voorbeeld-archiefwet': () => ({ ...TEKST, foto: 'wet', reden: 'Voorbeeld: overbrengen moet ook na afloop zonder kosten kunnen.',
-      bewerk: { zoek: 'De kosten zijn voor Leverancier.', door: 'De kosten zijn voor Leverancier, ook na het einde van de overeenkomst.' } }),
-  },
-};
-const STAPPEN_B = {
-  toevoegen: { ...GOEDKEUREN, bereik: 'bibliotheek', reden: 'Voorbeeld: deze eis is voor elke tender bruikbaar.' },
-  weghalen: [{ ...GOEDKEUREN, reden: 'Voorbeeld: voor deze kleine opdracht mag de eis vervallen.' },
-    { ...GOEDKEUREN, bereik: 'bibliotheek', reden: 'Voorbeeld: de eis vervalt voor iedereen.' }],
-  signaal: {
-    'VS-af7b5831bd06': (eisId) => (eisId === 'bijlage-a'
-      ? { ...TEKST, reden: 'Voorbeeld: de bijlage noemt nu ook de wet.', bewerk: { achteraan: ' De indeling volgt de Aanbestedingswet 2012.' } }
-      : { ...AFWIJZEN, reden: 'Voorbeeld: de wetswijziging raakt deze eis niet.' }),
-    'VS-5f825af8af0d': () => ({ ...AFWIJZEN, reden: 'Voorbeeld: de uitspraak raakt deze eis niet.' }),
-    'VS-voorbeeld-archiefwet': () => ({ ...AFWIJZEN, reden: 'Voorbeeld: dit signaal heeft geen gevolg.' }),
-  },
-};
+  { ...AFWIJZEN, soort: 'eis-weghalen', knoppen: ['Goedkeuren', 'Afwijzen', 'Terug met vraag'], reden: 'Voorbeeld: dit is een kern-eis; zonder actueel bewijs is het niveau niet te controleren.' },
+  { ...AFWIJZEN, soort: 'niveau-verlagen', knoppen: ['Goedkeuren', 'Afwijzen', 'Terug met vraag'], reden: 'Voorbeeld: de gegevens blijven gevoelig; het niveau blijft staan.' },
+  { ...KENNIS, soort: 'ter-kennisname', knoppen: ['Kennisnemen'], reden: 'Voorbeeld: gezien; geldt alleen voor deze tender.' },
+  { ...TEKST, soort: 'eis-wijzigen', knoppen: ['Afwijzen', 'Andere tekst'], reden: 'Voorbeeld: overbrengen moet ook na afloop zonder kosten kunnen.',
+    bewerk: { zoek: 'De kosten zijn voor Leverancier.', door: 'De kosten zijn voor Leverancier, ook na het einde van de overeenkomst.' } },
+  { ...AFWIJZEN, soort: 'eis-wijzigen', knoppen: ['Afwijzen', 'Andere tekst'], reden: 'Voorbeeld: de wetswijziging raakt deze eis niet.' },
+];
+const DEFINITIEF = 'voorbeeld-zaaksysteem';
+const NAAM_KANTOOR = 'E. Jurist (voorbeeld)', NAAM_ORGANISATIE = 'D. Jurist (voorbeeld)';
+
+vm.runInThisContext(fs.readFileSync(path.join(HIER, 'opbouw.js'), 'utf8'), { filename: 'opbouw.js' });
+const Opbouw = globalThis.WerkbankOpbouw;
 
 const uitslag = [];
 function toets(naam, goed, detail) { uitslag.push({ naam, goed: !!goed, detail: detail || '' }); console.log((goed ? 'PASS  ' : 'FAIL  ') + naam + (detail ? '  (' + detail + ')' : '')); }
@@ -157,181 +145,331 @@ class Pagina {
     if (!map) toets('schermfoto ' + naam + ' is kleiner dan 400 KB', bytes.length < MAX_FOTO, Math.round(bytes.length / 1024) + ' KB');
   }
 }
-async function nieuwePagina(cdp, { breedte, hoogte, schaal, mobiel }) {
-  const { targetId } = await cdp.stuur('Target.createTarget', { url: 'about:blank' });
+async function nieuweContext(cdp) {
+  const { browserContextId } = await cdp.stuur('Target.createBrowserContext', {});
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'werkbank-download-'));
+  await cdp.stuur('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: map, eventsEnabled: true, browserContextId });
+  return { browserContextId, map };
+}
+async function nieuwePagina(cdp, context, url, { breedte, hoogte }) {
+  const { targetId } = await cdp.stuur('Target.createTarget', { url: 'about:blank', browserContextId: context.browserContextId });
   const { sessionId } = await cdp.stuur('Target.attachToTarget', { targetId, flatten: true });
   const p = new Pagina(cdp, sessionId);
+  p.targetId = targetId; p.map = context.map; p.buiten = [];
   cdp.luisteraars.push((m) => {
     if (m.sessionId !== sessionId) return;
     if (m.method === 'Runtime.exceptionThrown') p.fouten.push('uitzondering: ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
     if (m.method === 'Runtime.consoleAPICalled' && (m.params.type === 'error' || m.params.type === 'assert')) p.fouten.push('console.error: ' + m.params.args.map((a) => a.value || a.description).join(' '));
     if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') p.fouten.push('log: ' + m.params.entry.text + ' ' + (m.params.entry.url || ''));
+    if (m.method === 'Network.requestWillBeSent' && !/^(file:|data:|blob:|about:|http:\/\/127\.0\.0\.1[:\/])/.test(m.params.request.url)) p.buiten.push(m.params.request.url);
   });
-  await p.stuur('Runtime.enable'); await p.stuur('Log.enable'); await p.stuur('Page.enable');
-  await p.stuur('Emulation.setDeviceMetricsOverride', { width: breedte, height: hoogte, deviceScaleFactor: schaal, mobile: !!mobiel });
+  await p.stuur('Runtime.enable'); await p.stuur('Log.enable'); await p.stuur('Page.enable'); await p.stuur('Network.enable');
+  await p.stuur('Emulation.setDeviceMetricsOverride', { width: breedte, height: hoogte, deviceScaleFactor: breedte < 500 ? 2 : 1, mobile: breedte < 500 });
+  await p.stuur('Page.navigate', { url });
+  await p.wachtOp(`document.body && document.body.getAttribute('data-klaar') === 'ja' && document.fonts.status === 'loaded'`, 'de pagina is klaar');
   return p;
 }
+const voor = (p) => p.stuur('Page.bringToFront');
 
-// ------------------------------------------------------------------------------------------ de doorloop
-async function doorloop(p, { url, naam, toetsenbord, fotos, plan }) {
-  const PLAN = plan;
-  await p.stuur('Page.navigate', { url });
-  await p.wachtOp(`document.body.getAttribute('data-klaar') === 'ja' && document.fonts.status === 'loaded'`, 'de pagina is klaar');
-  const gekozen = () => p.js(`(document.querySelector('.rij[aria-current="true"]') || {getAttribute(){return null}}).getAttribute('data-rij')`);
-  const open0 = await p.js(`Werkbank.stand().kantoor.zaken.filter((z) => z.status === 'open').map((z) => z.id + ':' + z.soort)`);
-  toets(naam + ': de wachtrij begint met ' + PLAN.length + ' open zaken (drie van ambtenaren, de rest van Wetwacht: één per geraakte eis)', open0.length === PLAN.length && open0.join() === PLAN.map((s) => s.zaakId + ':' + s.soort).join(), open0.join(' '));
-  toets(naam + ': de teller in de kop toont wat de kern geeft', await p.js(`document.getElementById('teller-open').textContent`) === String(PLAN.length));
-  toets(naam + ': niets steekt uit bij ' + (toetsenbord ? '1280' : '390') + ' pixels', await p.js(`document.documentElement.scrollWidth <= window.innerWidth`));
-  await p.lees('#lijst'); p.toestand();                                   // toestand 1: de wachtrij
-  if (EXTRA) {
-    await p.foto(naam.split(' ')[0] + '-begin.png', EXTRA);
-    await p.stuur('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
-    await slaap(300);
-    await p.foto(naam.split(' ')[0] + '-begin-donker.png', EXTRA);
-    await p.stuur('Emulation.setEmulatedMedia', { features: [] });
-  }
+// Wat in de opslag staat, zoals een ander tabblad het ziet.
+const opslag = (p) => p.js(`(() => { const r = { kantoor: Opslag.leesKantoor(), huidig: Opslag.huidig(), dossiers: {} };
+  Opslag.dossiers().forEach((d) => { r.dossiers[d.id] = Kern.bewaar(Opslag.leesDossier(d.id)); }); return r; })()`);
+const tekst = (p, selector) => p.js(`(document.querySelector(${JSON.stringify(selector)}) || { textContent: '' }).textContent`);
+const teksten = (p, selector) => p.js(`Array.from(document.querySelectorAll(${JSON.stringify(selector)})).map((e) => e.textContent)`);
+const knoppen = (p) => p.js(`Array.from(document.querySelectorAll('.vak-dicht .knop')).map((e) => e.firstChild.textContent)`);
+const uitsteekt = (p) => p.js(`document.documentElement.scrollWidth > window.innerWidth || Array.from(document.querySelectorAll('.rol, .vak, .lijst, .kop')).some((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1)`);
+
+// Het Word-bestand: klikken, wachten tot Chrome klaar is, en de bytes naast de export van de kern leggen.
+async function downloadWord(cdp, p, naam, dossierTekst) {
+  const klaar = new Promise((ok, mis) => {
+    const t = setTimeout(() => mis(new Error('De download kwam niet klaar.')), 10000);
+    cdp.luisteraars.push((m) => { if (m.method === 'Browser.downloadProgress' && m.params.state === 'completed') { clearTimeout(t); ok(); } });
+  });
+  await p.klik('#knop-word');
+  await klaar;
+  const bestand = Kern.exporteer(Kern.maakDocument(Kern.laad(dossierTekst)), 'docx');
+  const pad = path.join(p.map, bestand.naam);
+  toets(naam + ': het Word-bestand ' + bestand.naam + ' is gedownload en byte voor byte gelijk aan de export van de kern',
+    fs.existsSync(pad) && Buffer.from(bestand.inhoud).equals(fs.readFileSync(pad)));
+  if (fs.existsSync(pad)) fs.rmSync(pad);
+}
+
+// Wat het scherm bij een dossier toont, naast wat de kern voor dat dossier zegt.
+async function controleerDossier(p, naam, dossierTekst) {
+  const d = Kern.laad(dossierTekst), doc = Kern.maakDocument(d, { delen: [] }), blok = d.poort.redenen.filter((r) => r.blokkeert);
+  toets(naam + ' ' + d.id + ': niveau en telling zijn die van de kern (SEAL-' + d.niveau.geldend + ', ' + doc.tellingen.zin + ')',
+    (await tekst(p, '.niveau-zin')).startsWith('SEAL-' + d.niveau.geldend + '. ' + Kern.naslag().namen.niveau[d.niveau.geldend])
+    && (await tekst(p, '#telling')) === doc.tellingen.zin && (await teksten(p, '#telling-uitleg li')).join('|') === doc.tellingen.uitleg.join('|'));
+  const knop = await tekst(p, '#knop-definitief'), redenen = await teksten(p, '#redenen li');
+  toets(naam + ' ' + d.id + ': de poort is die van de kern (' + (d.status === 'definitief' ? 'definitief' : d.poort.mag ? 'open' : 'dicht') + ')',
+    d.status === 'definitief' ? knop === '' && redenen.length === 0 : d.poort.mag ? knop === 'Maak dossier definitief' && redenen.length === 0 : knop === '' && redenen.join('|') === blok.map((r) => r.tekst).join('|'),
+    blok.map((r) => r.tekst).join(' ').slice(0, 110));
+  toets(naam + ' ' + d.id + ': Word downloaden staat zichtbaar', await p.js(`!!(document.getElementById('knop-word') && document.getElementById('knop-word').getClientRects().length)`));
+}
+
+// ------------------------------------------------------------------------------------------ de standaardtaak
+async function standaard(cdp, { naam, url, breedte, hoogte, toetsenbord, fotos }) {
+  const context = await nieuweContext(cdp);
+  const p = await nieuwePagina(cdp, context, url, { breedte, hoogte });
+  const gekozen = () => p.js(`(document.querySelector('.rij[aria-current="true"]') || { getAttribute() { return null; } }).getAttribute('data-rij')`);
+
+  const leeg = await opslag(p);
+  toets(naam + ': de doorloop begint met een lege opslag', leeg.kantoor.zaken.length === 0 && Object.keys(leeg.dossiers).length === 0);
+  toets(naam + ': de lege wachtrij biedt de voorbeeldzaken en het voorbeeld-Kantoor aan',
+    (await tekst(p, '.detail h1')) === 'Nog geen zaken' && await p.js(`['voorbeeldzaken', 'voorbeeld-kantoor'].every((a) => { const k = document.querySelector('.detail [data-actie="' + a + '"]'); return k && k.getClientRects().length; })`));
+  toets(naam + ': zonder voorbeelden staat er geen merk "Voorbeeld"', await p.js(`document.getElementById('merk-voorbeeld').getClientRects().length === 0`));
+  await p.lees('#detail'); p.toestand();
   if (fotos.start) await p.foto(fotos.start);
 
-  // Vastleggen zonder reden: de kern weigert, de melding staat bij het veld, de zaak blijft open. Telt niet mee in de maat.
-  p.telt = false;
-  if (toetsenbord) { await p.toets('g'); await p.toets('Enter', { ctrl: true }); }
-  else { await p.klik('.rij', ''); await p.klik('.vak-dicht .knop', 'Goedkeuren'); await p.klik('#vak-leg'); }
-  toets(naam + ': vastleggen zonder reden wordt door de kern geweigerd, met melding bij het veld',
-    (await p.js(`document.getElementById('fout-reden').textContent`)).includes('reden') && (await p.js(`Werkbank.stand().kantoor.zaken.filter((z) => z.status === 'open').length`)) === PLAN.length
-    && await p.js(`document.activeElement.id === 'vak-reden' && document.activeElement.getAttribute('aria-invalid') === 'true'`));
-  await p.toets('Escape');
-  if (toetsenbord) {
-    await p.toets('?');
-    const open = await p.js(`document.getElementById('toetsen').open`);
-    await p.toets('Escape');
-    toets(naam + ': ? toont de toetsen en Esc sluit ze', open && !(await p.js(`document.getElementById('toetsen').open`)));
-  } else await p.klik('.terug');
-  p.telt = true;
+  await p.klik('.detail [data-actie="voorbeeldzaken"]');
+  await p.wachtOp(`Opslag.leesKantoor().zaken.length > 0`, 'de voorbeeldzaken staan in de opslag');
+  const begin = await opslag(p);
+  // Dezelfde opbouw door de kern in Node, met het tijdstip dat het scherm gebruikte.
+  const kern = Opbouw.bouw(Kern, { vorm: 1, zaken: [], bibliotheek: {} }, begin.kantoor.zaken[0].besluit.door.wanneer);
+  let kantoor = kern.kantoor;
+  const dossiers = Object.fromEntries(kern.dossiers.map((d) => [d.id, d]));
+  const open0 = begin.kantoor.zaken.filter((z) => z.status === 'open');
+  toets(naam + ': precies zes open zaken in de gedeelde opslag, gelijk aan de kern in Node',
+    open0.length === 6 && open0.map((z) => z.soort).join() === PLAN.map((s) => s.soort).join() && JSON.stringify(begin.kantoor) === JSON.stringify(kantoor), open0.map((z) => z.soort).join(' '));
+  toets(naam + ': de drie voorbeelddossiers staan in de gedeelde opslag, gelijk aan de kern, en het huidige dossier is niet veranderd',
+    Object.keys(begin.dossiers).sort().join() === Opbouw.dossiers.slice().sort().join() && Object.entries(dossiers).every(([id, d]) => begin.dossiers[id] === Kern.bewaar(d)) && begin.huidig === null);
+  toets(naam + ': de zaken zijn als voorbeeld gemerkt en de knop "Laad zes voorbeeldzaken" is weg',
+    await p.js(`document.getElementById('merk-voorbeeld').hidden === false && Array.from(document.querySelectorAll('.rij-soort')).filter((e) => e.textContent.includes('voorbeeld')).length === 7 && !document.querySelector('[data-actie="voorbeeldzaken"]')`));
+  toets(naam + ': niets steekt uit (lijst)', !(await uitsteekt(p)));
+  await p.lees('#lijst'); p.toestand();
 
-  const tijden = [];
   for (let i = 0; i < PLAN.length; i++) {
-    const stap = PLAN[i], zaakId = open0[i].split(':')[0];
-    if (!toetsenbord && i === 0) await p.klik(`.rij[data-rij="${zaakId}"]`);     // smal: daarna opent de volgende zaak vanzelf
-    toets(naam + ': zaak ' + zaakId + ' is gekozen' + (i && toetsenbord ? ' en heeft na het vorige besluit de focus' : ''),
-      (await gekozen()) === zaakId && (!toetsenbord || await p.js(`document.activeElement.getAttribute('data-rij')`) === zaakId));
-    await p.lees('#rol'); p.toestand();                                   // de zaak: eerst het waarom, dan het verschil
-    if (EXTRA) await p.foto(naam.split(' ')[0] + '-zaak-' + zaakId + '.png', EXTRA);
-    if (i === 1 && fotos.zaak) await p.foto(fotos.zaak);
+    const stap = PLAN[i], zaak = kantoor.zaken.find((z) => z.id === open0[i].id), id = zaak.id;
+    if (!toetsenbord && i === 0) await p.klik(`.rij[data-rij="${id}"]`);     // smal: daarna opent de volgende zaak vanzelf
+    toets(naam + ': zaak ' + (i + 1) + ' is gekozen' + (i && toetsenbord ? ' en heeft na het vorige besluit de focus' : ''),
+      (await gekozen()) === id && (!toetsenbord || await p.js(`document.activeElement.getAttribute('data-rij')`) === id));
+    toets(naam + ': voortgang "zaak ' + (i + 1) + ' van 6"', (await tekst(p, '#voortgang')) === 'zaak ' + (i + 1) + ' van 6', await tekst(p, '#voortgang'));
+    // Wat de jurist nodig heeft, zonder het dossier te openen.
+    const waarom = await p.js(`document.getElementById('blok-waarom').textContent`), verschil = await p.js(`document.getElementById('blok-verschil').textContent`);
+    if (zaak.herkomst.signaal) {
+      const s = zaak.herkomst.signaal;
+      toets(naam + ': zaak ' + (i + 1) + ' toont het signaal van Wetwacht en de tekst van de eis',
+        [s.titel, s.vindplaats, s.datum, s.samenvatting].every((x) => waarom.includes(x)) && zaak.context.eisen[0].tekst.every((l) => verschil.includes(l)));
+    } else {
+      const c = zaak.context;
+      toets(naam + ': zaak ' + (i + 1) + ' toont aankoop, organisatie, niveau en eistekst uit de zaak',
+        [c.aankoop, c.organisatie, c.tendersoortNaam, 'SEAL-' + c.niveau].every((x) => waarom.includes(x))
+        && (c.eisen[0] ? c.eisen[0].tekst.every((l) => l.split(/(?<=[.!?])\s+/).every((z) => verschil.includes(z.trim()))) : true));
+    }
+    if (zaak.soort === 'eis-weghalen') {
+      const bron = Kern.kiesEisen({}, 2, kantoor.bibliotheek).find((e) => e.id === zaak.voorstel.eisIds[0]).bron;
+      toets(naam + ': zaak ' + (i + 1) + ' toont de bron van de eis zoals de kern haar geeft', waarom.includes(bron), bron.slice(0, 80));
+    }
+    toets(naam + ': zaak ' + (i + 1) + ' (' + stap.soort + ') biedt precies wat de kern aanneemt', (await knoppen(p)).join() === stap.knoppen.join(), (await knoppen(p)).join(', '));
+    toets(naam + ': niets steekt uit (zaak ' + (i + 1) + ')', !(await uitsteekt(p)));
+    if (stap.soort === 'ter-kennisname') {
+      p.telt = false; await p.toets('a'); await p.toets('t'); await p.toets('v'); p.telt = true;
+      toets(naam + ': bij ter kennisname openen A, T en V niets', await p.js(`!document.getElementById('vak-reden')`));
+      if (fotos.kennis) await p.foto(fotos.kennis);
+    }
+    await p.lees('#rol'); p.toestand();
+    if (i === 0 && fotos.zaak) await p.foto(fotos.zaak);
     if (toetsenbord) await p.toets(stap.toets); else await p.klik('.vak-dicht .knop', stap.knop);
     await p.wachtOp(`!!document.getElementById('vak-reden')`, 'het besluitvak is open');
-    p.toestand();                                                         // het besluitvak
+    p.toestand();
+    if (i === 0) {
+      toets(naam + ': de reden is een leeg veld met een voorbeeld als plaatsaanduiding', await p.js(`(() => { const v = document.getElementById('vak-reden'); return v.value === '' && v.placeholder.startsWith('Bijvoorbeeld'); })()`));
+      p.telt = false;
+      await p.js(`document.getElementById('vak-reden').focus()`);
+      await p.typ('te kort');
+      if (toetsenbord) await p.toets('Enter', { ctrl: true }); else await p.klik('#vak-leg');
+      let weigering = '';
+      try { Kern.besluitKantoor(kantoor, id, { uitkomst: stap.uitkomst, reden: 'te kort', eis: zaak.voorstel.eis, door: { wie: 'x', rol: 'kantoor', wanneer: '2026-12-10T09:00:00.000Z' } }); } catch (e) { weigering = e.message; }
+      toets(naam + ': een te korte reden wordt geweigerd met de melding van de kern', weigering !== '' && (await tekst(p, '#fout-reden')) === weigering
+        && (await opslag(p)).kantoor.zaken.find((z) => z.id === id).status === 'open', weigering);
+      await p.js(`(() => { const v = document.getElementById('vak-reden'); v.select(); })()`);
+      await p.stuur('Input.insertText', { text: '' });
+      await p.js(`(() => { const v = document.getElementById('vak-reden'); v.value = ''; v.dispatchEvent(new Event('input')); document.getElementById(${JSON.stringify(stap.bewerk ? 'vak-tekst' : 'vak-reden')}).focus(); })()`);
+      p.telt = true;
+    }
+    let eis = null;
     if (stap.bewerk) {
-      toets(naam + ': zaak ' + zaakId + ' zet de cursor in de tekst van de eis', await p.js(`document.activeElement.id === 'vak-tekst'`));
+      const basis = zaak.voorstel.eis || Kern.kiesEisen({}, 2, kantoor.bibliotheek).find((e) => e.id === zaak.voorstel.eisIds[0]);
+      const leden = basis.tekst.slice();
       if (stap.bewerk.achteraan) {
-        await p.js(`(() => { const t = document.getElementById('vak-tekst'); t.setSelectionRange(t.value.length, t.value.length); })()`);
+        leden[leden.length - 1] += stap.bewerk.achteraan;
+        await p.js(`(() => { const t = document.getElementById('vak-tekst'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); })()`);
         p.maat.toetsen++;                                                 // de cursor naar het einde: één toets
         await p.typ(stap.bewerk.achteraan);
       } else {
-        const gevonden = await p.js(`(() => { const t = document.getElementById('vak-tekst'), i = t.value.indexOf(${JSON.stringify(stap.bewerk.zoek)}); if (i < 0) return false; t.setSelectionRange(i, i + ${stap.bewerk.zoek.length}); return true; })()`);
+        const n = leden.findIndex((l) => l.includes(stap.bewerk.zoek));
+        leden[n] = leden[n].replace(stap.bewerk.zoek, stap.bewerk.door);
+        const gevonden = await p.js(`(() => { const t = document.getElementById('vak-tekst'), i = t.value.indexOf(${JSON.stringify(stap.bewerk.zoek)}); if (i < 0) return false; t.focus(); t.setSelectionRange(i, i + ${stap.bewerk.zoek.length}); return true; })()`);
         if (!gevonden) throw new Error('De zin om te vervangen staat niet in de eistekst: ' + stap.bewerk.zoek);
         p.maat.klikken++;                                                 // de zin selecteren: één keer slepen
         await p.typ(stap.bewerk.door);
       }
+      eis = { titel: basis.titel, tekst: leden, hoofdstuk: basis.hoofdstuk, bron: basis.bron };
       await p.wachtOp(`!!document.querySelector('#blok-verschil .zin.nieuw')`, 'het verschil toont de nieuwe zin');
-      toets(naam + ': zaak ' + zaakId + ' toont het verschil per zin met woorden naast de kleur',
-        await p.js(`Array.from(document.querySelectorAll('#blok-verschil .zin.nieuw .zin-woord')).some((e) => e.textContent === 'nieuw')`));
-      if (i === 0 && fotos.tekst) await p.foto(fotos.tekst);
-      if (stap.foto === 'wet' && fotos.wet) await p.foto(fotos.wet);
-      if (toetsenbord) { await p.toets('Tab'); await p.toets('Tab'); } else await p.klik('#vak-reden');
-    }
-    toets(naam + ': zaak ' + zaakId + ' zet de cursor in het veld "Reden"', await p.js(`document.activeElement.id === 'vak-reden' && document.activeElement.value === ''`));
+      toets(naam + ': zaak ' + (i + 1) + ' toont het verschil per zin met woorden naast de kleur', (await teksten(p, '#blok-verschil .zin.nieuw .zin-woord')).includes('nieuw'));
+      await p.klik('#vak-reden');
+    } else await p.js(`document.getElementById('vak-reden').focus()`);
     await p.typ(stap.reden);
-    toets(naam + ': zaak ' + zaakId + ' neemt de reden letterlijk over (lettertoetsen doen niets in een tekstveld)', await p.js(`document.getElementById('vak-reden').value`) === stap.reden);
-    if (stap.bereik) await p.klik(`input[name="bereik"][value="${stap.bereik}"]`);
+    toets(naam + ': zaak ' + (i + 1) + ' neemt de reden letterlijk over', await p.js(`document.getElementById('vak-reden').value`) === stap.reden);
     await p.lees('#vak');
-    if (i === 1 && fotos.vak) await p.foto(fotos.vak);
+    if (i === 0 && fotos.vak) await p.foto(fotos.vak);
     if (toetsenbord) await p.toets('Enter', { ctrl: true }); else await p.klik('#vak-leg');
-    await p.wachtOp(`Werkbank.stand().kantoor.zaken.find((z) => z.id === '${zaakId}').status === 'besloten'`, 'zaak ' + zaakId + ' is besloten');
-    tijden.push(await p.js(`Werkbank.stand().kantoor.zaken.find((z) => z.id === '${zaakId}').besluit.door.wanneer`));
+    await p.wachtOp(`Opslag.leesKantoor().zaken.find((z) => z.id === '${id}').status === 'besloten'`, 'zaak ' + id + ' is besloten');
+    const stand = await opslag(p), wanneer = stand.kantoor.zaken.find((z) => z.id === id).besluit.door.wanneer;
+    kantoor = Kern.besluitKantoor(kantoor, id, { uitkomst: stap.uitkomst, reden: stap.reden, bereik: 'alleen-deze-tender', eis,
+      door: { wie: NAAM_KANTOOR, rol: 'kantoor', functie: 'jurist van het Kantoor', wanneer } });
+    for (const k of Object.keys(dossiers)) dossiers[k] = Kern.verwerkBesluiten(dossiers[k], kantoor, wanneer);
+    toets(naam + ': na besluit ' + (i + 1) + ' zijn Kantoor en dossiers in de opslag gelijk aan de kern',
+      JSON.stringify(stand.kantoor) === JSON.stringify(kantoor) && Object.entries(dossiers).every(([k, d]) => stand.dossiers[k] === Kern.bewaar(d)) && stand.huidig === null);
   }
 
-  // De wachtrij is leeg: het scherm toont wat de dossiers ontvingen.
   await p.wachtOp(`!!document.querySelector('[data-dossier]')`, 'het overzicht van de dossiers');
-  toets(naam + ': de wachtrij is leeg en de teller staat op nul', await p.js(`document.getElementById('teller-open').textContent`) === '0');
+  toets(naam + ': de wachtrij is leeg en de teller staat op nul', (await tekst(p, '#teller-open')) === '0');
   await p.lees('#rol'); p.toestand();
-  if (fotos.leeg) await p.foto(fotos.leeg);
-  const kaarten = await p.js(`Array.from(document.querySelectorAll('[data-dossier]')).map((k) => ({ id: k.getAttribute('data-dossier'), tekst: k.innerText }))`);
 
-  // De jurist van de organisatie: het dossier openen, definitief maken, het sjabloon bekijken.
-  if (toetsenbord) await p.toets('d'); else { await p.klik('.tab[data-weergave="dossiers"]'); await p.klik('.rij'); }
-  await p.wachtOp(`!!document.getElementById('knop-definitief')`, 'het dossier dat definitief kan worden');
+  if (toetsenbord) await p.toets('d'); else await p.klik('.tab[data-weergave="dossiers"]');
+  for (const id of Object.keys(dossiers)) {
+    if (id === DEFINITIEF) continue;
+    p.telt = false;
+    if (!toetsenbord && await p.js(`document.getElementById('werk').getAttribute('data-toon') === 'detail'`)) await p.klik('.terug');
+    await p.klik(`.rij[data-rij="${id}"]`);
+    await controleerDossier(p, naam, Kern.bewaar(dossiers[id]));
+    toets(naam + ': niets steekt uit (dossier ' + id + ')', !(await uitsteekt(p)));
+    if (fotos.dicht && !dossiers[id].poort.mag) await p.foto(fotos.dicht);
+    if (!toetsenbord) await p.klik('.terug');
+    p.telt = true;
+  }
+  await p.klik(`.rij[data-rij="${DEFINITIEF}"]`);
+  await controleerDossier(p, naam, Kern.bewaar(dossiers[DEFINITIEF]));
   await p.lees('#rol'); p.toestand();
   await p.klik('#knop-definitief');
-  await p.wachtOp(`Werkbank.stand().dossiers[0].status === 'definitief'`, 'het dossier is definitief');
+  await p.wachtOp(`Opslag.leesDossier('${DEFINITIEF}').status === 'definitief'`, 'het dossier is definitief');
   p.toestand();
+  const na = await opslag(p), regel = JSON.parse(na.dossiers[DEFINITIEF]).logboek.at(-1);
+  dossiers[DEFINITIEF] = Kern.maakDefinitief(dossiers[DEFINITIEF], { wie: NAAM_ORGANISATIE, rol: 'jurist', functie: 'jurist van de organisatie', wanneer: regel.wanneer });
+  toets(naam + ': het definitieve dossier in de opslag is gelijk aan Kern.maakDefinitief met rol jurist', na.dossiers[DEFINITIEF] === Kern.bewaar(dossiers[DEFINITIEF]) && na.huidig === null);
+  await controleerDossier(p, naam + ' (definitief)', na.dossiers[DEFINITIEF]);
   if (fotos.dossier) await p.foto(fotos.dossier);
+  await downloadWord(cdp, p, naam, na.dossiers[DEFINITIEF]);
+  p.telt = false;
   await p.klik('#knop-sjabloon');
   await p.wachtOp(`document.getElementById('sjabloon').open`, 'het sjabloon is open');
-  p.toestand();
-  const sjabloon = { kop: await p.js(`document.getElementById('sjabloon-kop').textContent`), html: await p.js(`document.getElementById('sjabloon-inhoud').srcdoc`), regel: await p.js(`document.getElementById('sjabloon-regel').textContent`) };
-  const stand = await p.js(`JSON.stringify(Werkbank.stand())`);
-  if (EXTRA) {                                                            // een besloten zaak met haar spoor, om na te kijken
-    await p.js(`document.getElementById('sjabloon').close()`);
-    p.telt = false;
-    await p.klik('.tab[data-weergave="wachtrij"]'); await p.klik('.rij.klaar'); await p.js(`document.getElementById('rol').scrollTo(0, 400)`);
-    await p.foto(naam.split(' ')[0] + '-besloten.png', EXTRA);
-  }
-  toets(naam + ': geen fouten in de console', p.fouten.length === 0, p.fouten.join(' | ').slice(0, 300));
-  return { stand, tijden, kaarten, sjabloon, maat: p.maat };
+  toets(naam + ': het sjabloon in het venster is gelijk aan de export van de kern',
+    await p.js(`document.getElementById('sjabloon-inhoud').srcdoc`) === Kern.exporteer(Kern.maakDocument(dossiers[DEFINITIEF]), 'html').inhoud);
+  await p.js(`document.getElementById('sjabloon').close()`);
+  p.telt = true;
+
+  // Herladen: alles komt terug uit de gedeelde opslag.
+  await p.stuur('Page.reload');
+  await slaap(300);
+  await p.wachtOp(`document.body && document.body.getAttribute('data-klaar') === 'ja'`, 'de pagina is herladen');
+  toets(naam + ': na herladen staat alles er nog', (await tekst(p, '#teller-dossiers')) === '3' && (await tekst(p, '#teller-open')) === '0');
+  toets(naam + ': geen fouten in de console en geen verzoeken naar buiten', p.fouten.length === 0 && p.buiten.length === 0, p.fouten.concat(p.buiten).join(' | ').slice(0, 300));
+  await cdp.stuur('Target.disposeBrowserContext', { browserContextId: context.browserContextId });
+  return p.maat;
 }
 
-// ------------------------------------------------------------------------------------------ dezelfde invoer door de kern in Node
-vm.runInThisContext(fs.readFileSync(path.join(REPO, 'kern', 'dist', 'kern.js'), 'utf8'), { filename: 'kern/dist/kern.js' });
-vm.runInThisContext(fs.readFileSync(path.join(HIER, 'opbouw.js'), 'utf8'), { filename: 'opbouw.js' });
-const Kern = globalThis.Kern, Opbouw = globalThis.WerkbankOpbouw;
+// ------------------------------------------------------------------------------------------ het samenspel met de ambtenaar
+const INSTUREN = (id, org, wanneer, metEis) => `(() => {
+  const door = { wie: 'A. Ambtenaar (proef)', rol: 'ambtenaar', wanneer: '${wanneer}' };
+  const invoer = JSON.parse(JSON.stringify(Kern.naslag().voorbeelden.find((v) => v.id === 'bag').invoer));
+  invoer.organisatie = '${org}';
+  let d = Kern.beginDossier(invoer, door, { id: '${id}', bibliotheekstand: Opslag.leesKantoor().bibliotheek });
+  ${metEis ? `d = Kern.pasWijzigingToe(d, { soort: 'toevoegen', redenSoort: 'tenderspecifiek', reden: 'Proef: wij hebben een koppeling met de landelijke voorziening nodig.', door,
+    eis: { titel: 'Koppeling met de landelijke voorziening', hoofdstuk: 'Specifiek voor deze tendersoort', bron: '', tekst: ['Leverancier levert de koppeling.'] } });` : ''}
+  const r = Kern.stuurNaarKantoor(Opslag.leesKantoor(), { dossier: d, door });
+  Opslag.schrijfKantoor(r.kantoor); Opslag.schrijfDossier(r.dossier);
+})()`;
 
-/** Het plan bij de wachtrij van de kern: per open zaak, in volgorde, de stap die bij haar soort of signaal hoort. */
-function maakPlan(stappen) {
-  let weghalen = 0;
-  return Opbouw.bouw(Kern).kantoor.zaken.filter((z) => z.status === 'open').map((z) => {
-    const stap = z.soort === 'eis-toevoegen' ? stappen.toevoegen : z.soort === 'eis-weghalen' ? stappen.weghalen[weghalen++] : stappen.signaal[z.herkomst.signaalId](z.voorstel.eisIds[0]);
-    return { ...stap, soort: z.soort, zaakId: z.id };
-  });
+async function besluit(p, toets_, reden) {
+  await p.js(`document.querySelector('.rij[aria-current="true"]').focus()`);
+  await p.toets(toets_);
+  await p.wachtOp(`!!document.getElementById('vak-reden')`, 'het besluitvak is open');
+  await p.js(`document.getElementById('vak-reden').focus()`);
+  await p.typ(reden);
+  await p.toets('Enter', { ctrl: true });
 }
-const PLAN = maakPlan(STAPPEN), PLAN_B = maakPlan(STAPPEN_B);
 
-function kernVoorDezelfdeInvoer(PLAN, tijden, tijdDefinitief) {
-  let { kantoor, dossiers } = Opbouw.bouw(Kern);
-  const open = kantoor.zaken.filter((z) => z.status === 'open').map((z) => z.id);
-  PLAN.forEach((stap, i) => {
-    const zaak = kantoor.zaken.find((z) => z.id === open[i]);
-    let eis = null;
-    if (stap.uitkomst === 'aangepast') {
-      const basis = zaak.voorstel.eis || Kern.kiesEisen({}, 2, kantoor.bibliotheek).find((e) => e.id === zaak.voorstel.eisIds[0]);
-      const tekst = basis.tekst.slice();
-      if (stap.bewerk.achteraan) tekst[tekst.length - 1] += stap.bewerk.achteraan;
-      else { const n = tekst.findIndex((l) => l.includes(stap.bewerk.zoek)); tekst[n] = tekst[n].replace(stap.bewerk.zoek, stap.bewerk.door); }
-      eis = { titel: basis.titel, tekst, hoofdstuk: basis.hoofdstuk, bron: basis.bron };
-    }
-    kantoor = Kern.besluitKantoor(kantoor, zaak.id, { uitkomst: stap.uitkomst, reden: stap.reden, bereik: stap.bereik || 'alleen-deze-tender', eis,
-      door: { wie: 'E. Jurist (voorbeeld)', rol: 'kantoor', functie: 'jurist van het Kantoor', wanneer: tijden[i] } });
-    dossiers = dossiers.map((d) => Kern.verwerkBesluiten(d, kantoor, tijden[i]));
-  });
-  dossiers[0] = Kern.maakDefinitief(dossiers[0], { wie: 'D. Jurist (voorbeeld)', rol: 'jurist', functie: 'jurist van de organisatie', wanneer: tijdDefinitief });
-  return { kantoor, dossiers };
-}
-function vergelijk(naam, uit, plan) {
-  const scherm = JSON.parse(uit.stand);
-  const kern = kernVoorDezelfdeInvoer(plan, uit.tijden, scherm.dossiers[0].logboek.at(-1).wanneer);
-  toets(naam + ': de eindstand van het scherm (Kantoor en drie dossiers) is gelijk aan de kern in Node', JSON.stringify(kern) === uit.stand,
-    kern.kantoor.zaken.map((z) => z.id + '=' + (z.besluit ? z.besluit.uitkomst : 'open')).join(' '));
-  kern.dossiers.forEach((d, i) => {
-    const kaart = uit.kaarten.find((k) => k.id === d.id), voorDefinitief = i === 0 ? { mag: true, redenen: [] } : d.poort;
-    const blok = voorDefinitief.redenen.filter((r) => r.blokkeert);
-    toets(naam + ': dossier ' + d.id + ' toont ' + (voorDefinitief.mag ? '"kan definitief worden"' : '"kan nog niet definitief worden" met de reden van de kern'),
-      !!kaart && (voorDefinitief.mag ? kaart.tekst.includes('Kan definitief worden') : kaart.tekst.includes('Kan nog niet definitief worden') && blok.every((r) => kaart.tekst.includes(r.tekst))),
-      blok.map((r) => r.tekst).join(' ').slice(0, 120));
-  });
-  const doc = Kern.maakDocument(kern.dossiers[0]);
-  toets(naam + ': het sjabloon in het venster is gelijk aan de export van de kern (stempel ' + doc.stempel + ', ' + doc.tellingen.gekozen + ' eisen)',
-    uit.sjabloon.html === Kern.exporteer(doc, 'html').inhoud && uit.sjabloon.kop === doc.titel + ' · ' + doc.stempel && doc.stempel === 'DEFINITIEF'
-    && uit.sjabloon.regel === doc.stempel + '. ' + doc.tellingen.gekozen + ' eisen gelden, ' + doc.tellingen.afgevallen + ' gelden niet. ' + doc.tellingen.openPlekken + ' open plekken.');
-  return kern;
+async function samenspel(cdp, { naam, url, breedte, hoogte, fotos }) {
+  const smal = breedte < 900;
+  const context = await nieuweContext(cdp);
+  const w = await nieuwePagina(cdp, context, url, { breedte, hoogte });           // de werkbank
+  const a = await nieuwePagina(cdp, context, url, { breedte, hoogte });           // het tabblad van de ambtenaar
+  w.telt = false; a.telt = false;
+  await voor(w);
+  await w.js(`window.nietHerladen = true`);
+  const nietHerladen = () => w.js(`window.nietHerladen === true`);
+
+  // Zonder Kantoor: de ambtenaar stuurt in, de zaak verschijnt vanzelf, niets is stilzwijgend rechtmatig.
+  await a.js(INSTUREN('proef-een', 'Gemeente Proef', '2026-12-10T09:00:00.000Z', false));
+  await w.wachtOp(`document.getElementById('teller-open').textContent === '1'`, 'de zaak uit het andere tabblad');
+  toets(naam + ': een zaak uit een ander tabblad verschijnt zonder herladen', await nietHerladen() && (await w.js(`document.querySelectorAll('.rij[data-rij="z1"]').length`)) === 1);
+  await w.klik('.tab[data-weergave="dossiers"]');
+  if (smal) await w.klik('.rij[data-rij="proef-een"]');
+  const wacht = await opslag(w);
+  await controleerDossier(w, naam + ' (wacht op het Kantoor)', wacht.dossiers['proef-een']);
+  toets(naam + ': de wachtstand heeft een actie naar de zaak en geen rode foutbalk',
+    await w.js(`!!document.getElementById('knop-zaak') && document.getElementById('fout-definitief').textContent === '' && !document.querySelector('.status.af, .fout')`));
+  // De voorbeeldzaken komen naast de echte zaak; er wordt niets over die zaak besloten.
+  await w.klik('.tab[data-weergave="wachtrij"]');
+  await w.klik('.lijst-actie [data-actie="voorbeeldzaken"]');
+  await w.wachtOp(`Opslag.leesKantoor().zaken.length > 1`, 'de voorbeeldzaken staan naast de echte');
+  const naast = await opslag(w);
+  toets(naam + ': voorbeeldzaken naast een echte zaak besluiten niets en verklaren niets rechtmatig',
+    naast.kantoor.zaken.every((z) => z.status === 'open') && Object.keys(naast.kantoor.bibliotheek).length === 0 && naast.kantoor.zaken[0].herkomst.dossierId === 'proef-een' && naast.huidig === 'proef-een',
+    naast.kantoor.zaken.length + ' open zaken');
+  if (smal) await w.klik('.rij[data-rij="z1"]'); else await w.klik('.rij[data-rij="z1"]');
+  await besluit(w, 'g', 'Proef: de eisen zijn getoetst en rechtmatig bevonden.');
+  await w.wachtOp(`Opslag.leesKantoor().zaken[0].status === 'besloten'`, 'de toets van eisen is besloten');
+  toets(naam + ': de ambtenaar ziet het besluit terug: de poort van het dossier is open', await a.js(`Opslag.leesDossier('proef-een').poort.mag === true && Opslag.huidig() === 'proef-een'`));
+  await w.klik('.tab[data-weergave="dossiers"]');
+  toets(naam + ': de tab Dossiers opent op het huidige dossier', await w.js(`document.querySelector('.rij[aria-current="true"]').getAttribute('data-rij')`) === 'proef-een');
+
+  // Terug met een vraag, en het antwoord van de indiener.
+  await w.klik('.tab[data-weergave="wachtrij"]');
+  await a.js(INSTUREN('proef-twee', 'Provincie Proef', '2026-12-10T09:10:00.000Z', true));
+  await w.wachtOp(`Opslag.leesKantoor().zaken.some((z) => z.herkomst.dossierId === 'proef-twee')`, 'de tweede zaak');
+  const id = await w.js(`Opslag.leesKantoor().zaken.find((z) => z.herkomst.dossierId === 'proef-twee' && z.soort === 'eis-toevoegen').id`);
+  await w.wachtOp(`!!document.querySelector('.rij[data-rij="${id}"]')`, 'de zaak staat in de lijst');
+  if (smal && await w.js(`document.getElementById('werk').getAttribute('data-toon') === 'detail'`)) await w.klik('.terug');
+  await w.klik(`.rij[data-rij="${id}"]`);
+  await w.klik('.vak-dicht .knop', 'Terug met vraag');
+  await w.js(`document.getElementById('vak-reden').focus()`);
+  await w.typ('Met welke landelijke voorziening precies?');
+  // Verandert er intussen iets in een ander tabblad, dan blijft wat u typte staan.
+  await a.js(INSTUREN('proef-drie', 'Waterschap Proef', '2026-12-10T09:20:00.000Z', true));
+  await w.wachtOp(`document.getElementById('teller-dossiers').textContent === '6'`, 'het derde dossier');
+  toets(naam + ': een wijziging elders wist de getypte vraag niet en laat de focus staan',
+    await w.js(`document.getElementById('vak-reden').value === 'Met welke landelijke voorziening precies?' && document.activeElement.id === 'vak-reden'`) && await nietHerladen());
+  await w.klik('#vak-leg');
+  await w.wachtOp(`(Opslag.leesKantoor().zaken.find((z) => z.id === '${id}').vragen || []).length === 1`, 'de vraag is bewaard');
+  toets(naam + ': de vraag staat in de zaak en in het dossier; de zaak blijft open',
+    await a.js(`(() => { const z = Opslag.leesKantoor().zaken.find((x) => x.id === '${id}'), d = Opslag.leesDossier('proef-twee');
+      return z.status === 'open' && z.vragen[0].vraag === 'Met welke landelijke voorziening precies?' && !z.vragen[0].antwoord && d.kantoorvragen.length === 1 && !d.poort.mag; })()`));
+  if (smal) await w.klik('.terug');
+  await w.klik(`.rij[data-rij="${id}"]`);
+  toets(naam + ': bij een open vraag staat "Wacht op antwoord" en kan er geen tweede vraag bij',
+    (await tekst(w, '#blok-vragen')).includes('Wacht op antwoord') && (await knoppen(w)).join() === 'Goedkeuren,Afwijzen,Andere tekst', (await knoppen(w)).join(', '));
+  await a.js(`(() => { const door = { wie: 'A. Ambtenaar (proef)', rol: 'ambtenaar', wanneer: '2026-12-10T09:30:00.000Z' };
+    const r = Kern.stuurNaarKantoor(Opslag.leesKantoor(), { dossier: Opslag.leesDossier('proef-twee'), door, antwoorden: [{ zaakId: '${id}', antwoord: 'Met de landelijke voorziening voor adressen en gebouwen.' }] });
+    Opslag.schrijfKantoor(r.kantoor); Opslag.schrijfDossier(r.dossier); })()`);
+  await w.wachtOp(`(document.getElementById('blok-vragen') || { textContent: '' }).textContent.includes('Met de landelijke voorziening voor adressen en gebouwen.')`, 'het antwoord in beeld');
+  toets(naam + ': het antwoord van de indiener verschijnt bij de zaak zonder herladen', await nietHerladen());
+  if (fotos.vraag) { await voor(w); await w.js(`document.getElementById('blok-vragen').scrollIntoView({ block: 'center' })`); await w.foto(fotos.vraag); }
+  await besluit(w, 'g', 'Proef: met dit antwoord is de eis duidelijk.');
+  await w.wachtOp(`Opslag.leesKantoor().zaken.find((z) => z.id === '${id}').status === 'besloten'`, 'de zaak is besloten');
+  toets(naam + ': het besluit komt terug in het dossier van de ambtenaar', await a.js(`Opslag.leesDossier('proef-twee').wijzigingen[0].status === 'goedgekeurd' && !(Opslag.leesDossier('proef-twee').kantoorvragen || []).length`));
+  toets(naam + ': geen fouten in de console en geen verzoeken naar buiten', w.fouten.concat(a.fouten, w.buiten, a.buiten).length === 0, w.fouten.concat(a.fouten).join(' | ').slice(0, 300));
+  await cdp.stuur('Target.disposeBrowserContext', { browserContextId: context.browserContextId });
+
+  // Het voorbeeld-Kantoor, alleen zolang het Kantoor leeg is.
+  const vers = await nieuweContext(cdp);
+  const v = await nieuwePagina(cdp, vers, url, { breedte, hoogte });
+  v.telt = false;
+  await v.klik('.detail [data-actie="voorbeeld-kantoor"]');
+  toets(naam + ': "Gebruik het voorbeeld-Kantoor" zet het voorbeeld-Kantoor, gemerkt als voorbeeld, en verdwijnt daarna',
+    await v.js(`Opslag.leesKantoor().voorbeeld === true && !document.querySelector('[data-actie="voorbeeld-kantoor"]') && document.getElementById('merk-voorbeeld').hidden === false && !!document.querySelector('.detail [data-actie="voorbeeldzaken"]')`));
+  await cdp.stuur('Target.disposeBrowserContext', { browserContextId: vers.browserContextId });
 }
 
 // ------------------------------------------------------------------------------------------ uitvoeren
@@ -341,25 +479,22 @@ try {
   server = await startServer();
   chrome = await startChrome();
   const cdp = new Cdp(chrome.ws); await cdp.open();
-
-  const breed = await nieuwePagina(cdp, { breedte: 1280, hoogte: 800, schaal: 1 });
   const viaServer = 'http://127.0.0.1:' + server.address().port + '/schermen/werkbank/index.html';
-  const uitBreed = await doorloop(breed, { url: viaServer, naam: '1280 server', toetsenbord: true, plan: PLAN,
-    fotos: { start: '1-wachtrij-1280.png', tekst: '2-andere-tekst-1280.png', wet: '3-wetwacht-1280.png', leeg: '4-wachtrij-leeg-1280.png', dossier: '5-dossier-definitief-1280.png' } });
-  const kern = vergelijk('1280 server', uitBreed, PLAN);
+  const viaBestand = pathToFileURL(path.join(HIER, 'index.html')).href;
+  const BREED = { breedte: 1280, hoogte: 800 }, SMAL = { breedte: 390, hoogte: 844 };
 
-  const smal = await nieuwePagina(cdp, { breedte: 390, hoogte: 844, schaal: 2, mobiel: true });
-  const uitSmal = await doorloop(smal, { url: pathToFileURL(path.join(HIER, 'index.html')).href, naam: '390 file://', toetsenbord: false, plan: PLAN, fotos: { vak: '6-besluitvak-390.png' } });
-  vergelijk('390 file://', uitSmal, PLAN);
+  const maatBreed = await standaard(cdp, { ...BREED, naam: '1280 server', url: viaServer, toetsenbord: true,
+    fotos: { start: '1-lege-wachtrij-1280.png', zaak: '2-zaak-1280.png', dossier: '4-dossier-definitief-1280.png' } });
+  const maatSmal = await standaard(cdp, { ...SMAL, naam: '390 file://', url: viaBestand, toetsenbord: false, fotos: { vak: '5-besluitvak-390.png' } });
+  await standaard(cdp, { ...BREED, naam: '1280 file://', url: viaBestand, toetsenbord: true, fotos: {} });
+  await standaard(cdp, { ...SMAL, naam: '390 server', url: viaServer, toetsenbord: false, fotos: {} });
+  await samenspel(cdp, { ...BREED, naam: 'samenspel 1280 server', url: viaServer, fotos: { vraag: '3-vraag-en-antwoord-1280.png' } });
+  await samenspel(cdp, { ...SMAL, naam: 'samenspel 390 file://', url: viaBestand, fotos: {} });
 
-  const anders = await nieuwePagina(cdp, { breedte: 1280, hoogte: 800, schaal: 1 });
-  vergelijk('andere uitkomsten', await doorloop(anders, { url: viaServer, naam: 'andere uitkomsten', toetsenbord: true, plan: PLAN_B, fotos: {} }), PLAN_B);
-
-  const m = uitBreed.maat, ms = uitSmal.maat;
-  console.log('\nDe maat van de variant (standaardtaak: ' + PLAN.length + ' besluiten, dossier definitief, sjabloon open)');
-  console.log('  1280, toetsenbord: ' + m.toestanden + ' toestanden, ' + m.klikken + ' klikken, ' + m.toetsen + ' toetsaanslagen (waarvan ' + PLAN.reduce((t, s) => t + [...s.reden].length, 0) + ' voor de redenen), ' + m.woorden + ' woorden te lezen');
-  console.log('  390, klikken:      ' + ms.toestanden + ' toestanden, ' + ms.klikken + ' klikken, ' + ms.toetsen + ' toetsaanslagen, ' + ms.woorden + ' woorden te lezen');
-  console.log('  eindstand: ' + kern.dossiers.map((d) => d.invoer.naam + ' ' + (d.status === 'definitief' ? 'definitief' : d.poort.mag ? 'kan definitief worden' : 'kan nog niet definitief worden')).join('; '));
+  console.log('\nDe maat van de variant (standaardtaak: voorbeelden laden, 6 besluiten, dossier definitief, Word gedownload)');
+  for (const [naam, m] of [['1280, toetsenbord', maatBreed], ['390, klikken', maatSmal]]) {
+    console.log('  ' + naam + ': ' + m.toestanden + ' toestanden, ' + m.klikken + ' klikken, ' + m.toetsen + ' toetsaanslagen (waarvan ' + PLAN.reduce((t, s) => t + [...s.reden].length, 0) + ' voor de redenen), ' + m.woorden + ' woorden te lezen');
+  }
 } catch (fout) {
   console.error('\nDe doorloop kon niet draaien: ' + (fout.stack || fout));
   process.exitCode = 2;

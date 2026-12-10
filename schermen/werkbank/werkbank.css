@@ -282,6 +282,19 @@ details.veld[open] > summary { margin-bottom: 6px; }
 .toetsenlijst { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px 12px; margin-bottom: 12px; }
 .vink { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 
+/* ------------------------------------------------------------------ begrippen, vragen, lege toestand */
+[hidden] { display: none !important; }
+.begrippen { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 var(--wb-2); }
+.begrip[open] { flex-basis: 100%; }
+.begrippenlijst dt { font-weight: var(--wb-w-kop); margin-top: 8px; }
+.begrippenlijst dd { font-size: var(--wb-tekst-klein); }
+.lijst-actie { padding: var(--wb-2); }
+.toelichting { margin-top: 8px; }
+.antwoord { margin-top: 8px; }
+.verschil-tekst { padding: 8px var(--wb-2) 8px; border-bottom: 1px solid var(--wb-lijn); }
+.geen-opslag { flex: none; padding: 6px var(--wb-2); background: var(--wb-let-op-vlak); color: var(--wb-let-op); font-size: var(--wb-tekst-klein); }
+textarea::placeholder { color: var(--wb-bij); opacity: 1; }
+
 /* ------------------------------------------------------------------ smal: eerst de lijst, dan de zaak schermvullend */
 @media (max-width: 899px) {
   .werk { grid-template-columns: minmax(0, 1fr); }
