@@ -208,9 +208,9 @@
       h('p', { class: 'teller' }, 'Inkoopgesprek'),
       titel('Wat moet er in uw contract staan?'),
       h('p', { class: 'toelichting' }, 'Ongeveer tien korte vragen. Na elk antwoord ziet u wat het doet. "Weet ik niet" mag altijd.'),
-      uitklap('waarom', 'Wat krijgt u aan het eind?', h('p', {}, 'Een beschermingsniveau, de eisen die daarbij horen met hun bron, en een concept van het contract. Vaste regels rekenen; geen taalmodel beslist iets. Alles blijft in deze browser.')),
+      uitklap('waarom', 'Wat krijgt u aan het eind?', h('p', {}, 'Een beschermingsniveau (SEAL, van 2 tot 4), de eisen die daarbij horen met hun bron, en een concept van het contract. Vaste regels rekenen; geen taalmodel beslist iets. Alles blijft in deze browser.')),
       h('div', { class: 'rij-knoppen' },
-        bezig ? knop('Opnieuw beginnen', function () { S = leeg(); bewaar(); teken(); }) : knop('Bekijk een ingevuld voorbeeld', voorbeeld)));
+        bezig ? knop('Opnieuw beginnen', function () { S = leeg(); V = null; terugNaarOverzicht = false; bewaar(); teken(); }) : knop('Bekijk een ingevuld voorbeeld', voorbeeld)));
     tekenVoet(null, verderKnop(bezig ? 'Ga verder waar u was' : 'Begin', function () {
       var open = bezig ? vragenlijst().filter(function (v) { return !S.gedaan[v]; })[0] : 'wie';
       ga(open ? 'vraag=' + open : 'overzicht');
@@ -238,7 +238,8 @@
     var blok = blokVan(id), inBlok = lijst.filter(function (x) { return blokVan(x) === blok; });
     tekenBalk(blok, inBlok.indexOf(id) / inBlok.length);
     tekenUitkomst(true);
-    var teller = h('p', { class: 'teller' }, BLOKKEN[blok] + ', ' + (inBlok.indexOf(id) + 1) + ' van ' + inBlok.length);
+    var teller = h('p', { class: 'teller' }, BLOKKEN[blok] + ', ' + (inBlok.indexOf(id) + 1) + ' van ' + inBlok.length
+      + (terugNaarOverzicht && !S.gedaan[id] ? ' · deze vraag komt erbij door uw nieuwe antwoord' : ''));
     if (id === 'wie') vraagWie(teller);
     else if (id === 'wat') vraagWat(teller);
     else if (id.indexOf('g-') === 0) vraagGegevens(teller, id.slice(2));
@@ -300,12 +301,13 @@
     ga(terugNaarOverzicht ? 'overzicht' : i > 0 ? 'vraag=' + lijst[i - 1] : 'start');
   }
   function vraagVoet(doe) {
+    var klaar = terugNaarOverzicht && !vragenlijst().some(function (q) { return q !== V.id && !S.gedaan[q]; });
     tekenVoet(knop(terugNaarOverzicht ? 'Terug' : 'Vorige', vorige),
-      verderKnop(terugNaarOverzicht ? 'Naar het overzicht' : 'Verder', doe || volgende, V.keuze == null && V.id !== 'wie' ? { 'aria-disabled': 'true' } : {}), 'Enter');
+      verderKnop(klaar ? 'Naar het overzicht' : 'Verder', doe || volgende, V.keuze == null && V.id !== 'wie' ? { 'aria-disabled': 'true' } : {}), 'Enter');
   }
 
   // Wat deed het antwoord? Vergelijkt het dossier van voor de vraag met het dossier nu.
-  function gevolg(velden, alsNee) {
+  function gevolg(veld0, alsNee) {
     var fout = V.fout ? h('p', { class: 'fout', role: 'alert' }, V.fout) : null;
     if (V.keuze == null) return h('div', { 'aria-live': 'polite' }, fout);
     if (V.nodig) {
@@ -320,8 +322,11 @@
     var a = idsGekozen(voor), b = idsGekozen(na);
     var erbij = na.eisen.filter(function (e) { return e.status === 'gekozen' && a.indexOf(e.id) < 0; });
     var eraf = voor.eisen.filter(function (e) { return e.status === 'gekozen' && b.indexOf(e.id) < 0; });
-    var meldingen = na.niveau.meldingen.filter(function (m) { return velden.indexOf(m.veld) >= 0 || m.code === 'richtlijn-botst' && V.id === 'wat'; });
-    var twijfel = meldingen.some(function (m) { return m.ernst === 'blokkeert'; });
+    // Alleen meldingen over deze vraag, plus tegenspraak of een omschrijving die met een eis botst.
+    var meldingen = na.niveau.meldingen.filter(function (m) {
+      return m.veld === veld0 || (m.code === 'gegevens-tegenstrijdig' && V.id.indexOf('g-') === 0) || (m.code === 'richtlijn-botst' && V.id === 'wat');
+    });
+    var twijfel = V.keuze === 'weet-ik-niet' && meldingen.some(function (m) { return m.ernst === 'blokkeert'; });
     var nv = voor.niveau.geldend, nn = na.niveau.geldend;
     var regel = eerste ? 'Niveau ' + nn + ' en ' + tn.gekozen + ' eisen.'
       : nv !== nn ? 'Niveau ' + nv + ' → ' + nn + (nn < nv ? ' (lager).' : ' (hoger).')
@@ -336,6 +341,7 @@
     }
     return h('div', { class: 'gevolg' + (twijfel ? ' twijfel' : ''), 'aria-live': 'polite' },
       h('p', { class: 'kop' }, regel), aantal ? h('p', {}, aantal) : null,
+      V.id === 'wat' && na.niveau.bepalend === 'onbekend' && !twijfel ? h('p', { class: 'kost' }, 'Nog het strengste: we weten nog niets over de gegevens. Die vragen komen nu.') : null,
       meldingen.map(function (m) { return h('p', { class: 'kost' }, m.tekst); }),
       twijfel ? h('p', { class: 'kost' }, h('b', {}, 'Prijs van "weet ik niet": '), 'het contract kan niet definitief worden zolang dit open staat. ' + (nee || '')) : null,
       !eerste && (erbij.length || eraf.length) ? uitklap('stil-detail', 'Welke eisen?',
@@ -372,16 +378,14 @@
     var invoer = h('input', { id: 'wat-tekst', type: 'text', value: V.tekst, 'data-focus': true, autocomplete: 'off',
       oninput: function () { V.tekst = this.value; V.groep = null; V.alle = false; lijst(); } });
     var plek = h('div', {}), onder = h('div', {});
+    // De naam van de aankoop volgt de omschrijving alleen als de gebruiker die nu verandert.
     function deelVoor(id) {
-      var t = V.tekst.trim(), s = soort(id);
-      return { tendersoort: id, naam: t || (s ? s.naam : ''), omschrijving: t };
+      var t = V.tekst.trim(), s = soort(id), oud = V.basis.invoer, deel = { tendersoort: id };
+      if (t !== oud.omschrijving) { deel.omschrijving = t; deel.naam = t || (s ? s.naam : ''); }
+      else if (!oud.naam && s) deel.naam = s.naam;
+      return deel;
     }
-    function kiesSoort(id) {
-      return function () {
-        // De omschrijving eerst in de uitgangsstand, zodat het gevolg alleen over de soort gaat.
-        kies(id, deelVoor(id));
-      };
-    }
+    function kiesSoort(id) { return function () { kies(id, deelVoor(id)); }; }
     function lijst() {
       var t = V.tekst.trim().toLowerCase();
       var gevonden = Kern.stelVoor(V.tekst).tendersoorten.map(function (x) { return x.id; });
@@ -414,14 +418,14 @@
       uitklap('waarom', 'Waarom vragen we dit?', h('p', {}, 'Elke soort inkoop heeft een vaste inschatting van hoe lang een organisatie zonder kan en hoe gevoelig de gegevens meestal zijn. Daar begint het niveau.')),
       h('label', { class: 'veld', for: 'wat-tekst' }, 'In een paar woorden', h('small', {}, 'Bijvoorbeeld: zaaksysteem'), invoer), plek, onder);
     lijst();
-    zet(onder, gevolg(['tendersoort', 'omschrijving'], null));
+    zet(onder, gevolg('tendersoort', null));
     vraagVoet();
     invoer.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
       e.preventDefault(); e.stopPropagation();
       var eerste = plek.querySelector('.keuze[data-keuze]:not([data-keuze="andere"]):not([data-keuze="weet-ik-niet"])');
-      if (V.keuze && (!eerste || plek.querySelector('.keuze[aria-pressed="true"]'))) volgende();
-      else if (eerste) eerste.click();
+      if (eerste && !plek.querySelector('.keuze[aria-pressed="true"]')) eerste.click();
+      else volgende();
     });
   }
 
@@ -436,7 +440,7 @@
       h('div', { class: 'keuzes' }, JNW.map(function (o) {
         return keuzeKnop({ waarde: o.w, toets: o.toets, tekst: o.t, gekozen: V.keuze === o.w, vooraf: V.keuze === o.w ? '' : vooraf(deel(o.w)), doe: function () { kies(o.w, deel(o.w)); } });
       })),
-      gevolg(['gegevens.' + gid, 'gegevens.openbaar'], V.keuze === 'weet-ik-niet' ? deel('nee') : null));
+      gevolg('gegevens.' + gid, V.keuze === 'weet-ik-niet' ? deel('nee') : null));
     vraagVoet();
   }
 
@@ -449,7 +453,7 @@
       h('div', { class: 'keuzes' }, opties.map(function (o) {
         return keuzeKnop({ waarde: o.w, toets: o.toets, tekst: o.t, sub: o.sub, gekozen: V.keuze === o.w, doe: function () { kies(o.w, deel(o.w)); } });
       })),
-      gevolg(['scope.leveringsmodel'], null));
+      gevolg('scope.leveringsmodel', null));
     vraagVoet();
   }
 
@@ -460,7 +464,7 @@
       h('div', { class: 'keuzes' }, opties.map(function (o) {
         return keuzeKnop({ waarde: o.w, toets: o.toets, tekst: o.t, gekozen: V.keuze === o.w, doe: function () { kies(o.w, { scope: { applicaties: o.w === 'weet-ik-niet' ? null : Number(o.w) } }); } });
       })),
-      gevolg(['scope.applicaties'], null));
+      gevolg('scope.applicaties', null));
     vraagVoet();
   }
 
@@ -474,7 +478,7 @@
       })),
       V.keuze === 'nee' ? h('label', { class: 'veld', for: 'onderbouwing', style: 'margin-top:20px' }, 'Waaruit blijkt dat?',
         h('textarea', { id: 'onderbouwing', rows: '2', oninput: function () { V.onderbouwing = this.value; }, onchange: function () { V.deel = deel('nee'); pasToe(); bewaar(); herteken(); } }, V.onderbouwing)) : null,
-      gevolg(['scope.toegangLeverancier'], null));
+      gevolg('scope.toegangLeverancier', null));
     vraagVoet();
   }
 
@@ -738,12 +742,19 @@
       this.textContent = aan ? 'Verberg de tekst' : 'Lees het hier';
       this.setAttribute('aria-expanded', aan ? 'true' : 'false');
     }, '', { 'aria-expanded': 'false', 'data-actie': 'lees' });
+    // Wie is nu aan zet? Afgelezen uit de poort en de eisen van de kern.
+    var onbekend = redenen.some(function (r) { return r.code === 'weet-ik-niet' || r.code === 'invoer-onvolledig'; });
+    var teVersturen = d.eisen.some(function (e) { return e.status === 'gekozen' && e.rechtmatigheid.status === 'niet-beoordeeld' && e.herkomst === 'bibliotheek'; })
+      || d.wijzigingen.some(function (w) { return w.status === 'wacht-op-kantoor' && !w.zaakId; });
+    var aanZet = d.poort.mag ? null : onbekend ? 'Nu u: zoek uit wat u nog niet wist en wijzig het antwoord.'
+      : teVersturen ? 'Nu u: verstuur de zaken naar het Kantoor.' : 'Nu het Kantoor. (In deze proefversie leest nog niemand mee.)';
     zet(hoofd,
       h('p', { class: 'teller' }, 'Contract, 2 van 2'),
       titel(d.poort.mag ? 'Uw contract kan definitief' : 'Uw contract is klaar als concept'),
       h('div', { class: 'slot', 'data-stempel': doc.stempel, 'data-niveau': d.niveau.geldend, 'data-eisen': t.gekozen },
         h('p', { class: 'groot' }, doc.stempel),
         h('p', {}, 'Niveau ' + d.niveau.geldend + ' · ' + t.gekozen + ' eisen · ' + t.openPlekken + ' plekken nog in te vullen')),
+      aanZet ? h('p', { 'data-aan-zet': true }, h('b', {}, aanZet)) : null,
       redenen.length ? [h('h2', {}, 'Waarom nog niet definitief'), h('ul', { class: 'redenen' }, redenen.map(function (r) { return h('li', {}, r.tekst); }))] : null,
       letop.length ? uitklap('stil-detail', 'Nog iets om op te letten (' + letop.length + ')', h('ul', { class: 'redenen' }, letop.map(function (r) { return h('li', {}, r.tekst); }))) : null,
       h('div', { class: 'rij-knoppen' },
@@ -751,7 +762,7 @@
         knop('Download (tekst)', function () { download('markdown'); }, '', { 'data-actie': 'download-md' }),
         lees),
       h('p', { id: 'gedaan', role: 'status', class: 'toelichting' }),
-      h('p', { class: 'noot' }, doc.voetnoot));
+      h('p', { class: 'toelichting', style: 'font-size:15px' }, doc.voetnoot));
     zet(druk, h('h1', {}, doc.titel), h('p', {}, h('span', { class: 'stempel' }, doc.stempel), ' · kenmerk ' + doc.kenmerk),
       doc.delen.map(function (deel) { return h('section', { 'data-deel': deel.soort }, h('h2', {}, deel.titel), deel.blokken.map(blok)); }),
       h('p', {}, doc.voetnoot));

@@ -336,6 +336,76 @@ async function vergelijk(blad, verwacht, downloads, tik) {
   toets(JSON.stringify(ids) === JSON.stringify(verwacht.ids), 'de download bevat dezelfde eisen', { bestand, aantal: ids.length });
 }
 
+// ------------------------------------------------------------------------------------- randgevallen
+// Wat de standaardtaak niet raakt: een verlaging, een kern-eis, wettelijk, intrekken, onbekende soort, herladen.
+async function randgevallen(blad) {
+  const tot = (hash) => blad.wacht(`document.body.getAttribute("data-scherm") === ${JSON.stringify(hash)}`, hash);
+  const tekst = () => blad.js('document.getElementById("inhoud").innerText');
+  const niveau = () => blad.js('+document.querySelector("[data-niveau]").dataset.niveau');
+  const eisen = () => blad.js('+document.querySelector("[data-niveau]").dataset.eisen');
+  // Verder na een wijziging: door een ander antwoord kan een vraag erbij komen; die wordt aangekondigd.
+  const afronden = async (van) => {
+    await blad.toets('Enter');
+    await blad.wacht(`document.body.getAttribute("data-scherm") !== ${JSON.stringify(van)}`, 'weg van ' + van);
+    while ((await blad.scherm()).startsWith('vraag=')) {
+      const vraag = await blad.scherm();
+      toets(/komt erbij/.test(await tekst()), 'een vraag die erbij komt, wordt aangekondigd (' + vraag + ')');
+      await blad.toets('1'); await blad.toets('Enter');
+      await blad.wacht(`document.body.getAttribute("data-scherm") !== ${JSON.stringify(vraag)}`, 'weg van ' + vraag);
+    }
+    await tot('overzicht');
+  };
+  await blad.klik('#inhoud .rij-knoppen .knop'); await tot('overzicht');
+  const voor = await niveau();
+
+  await blad.klik('[data-wijzig="g-identificatienummer"]'); await tot('vraag=g-identificatienummer');
+  await blad.toets('N');
+  toets(/verlaagt/.test(await tekst()) && await niveau() === voor, 'een verlaging vraagt een reden en geldt nog niet', await tekst());
+  await blad.toets('Enter');
+  toets(await blad.scherm() === 'vraag=g-identificatienummer', 'zonder reden kunt u niet verder');
+  await blad.klik('#reden'); await blad.typ('Het BSN komt toch niet in dit systeem.'); await afronden('vraag=g-identificatienummer');
+  toets(await niveau() < voor, 'met reden daalt het niveau', { voor, na: await niveau() });
+
+  await blad.klik('[data-wijzig="wat"]'); await tot('vraag=wat');
+  await blad.klik('#inhoud .keuze[data-keuze="andere"]');
+  await blad.toets('1'); await blad.toets('1');
+  toets(!!await blad.js('document.querySelector("#inhoud .gevolg")'), 'kiezen uit de lijst met groepen werkt');
+  await blad.klik('#inhoud .keuze[data-keuze="weet-ik-niet"]');
+  toets(/Prijs van "weet ik niet"/.test(await tekst()), 'onbekende soort toont wat dat kost');
+  await afronden('vraag=wat');
+  const invoer = await blad.js(`JSON.parse(JSON.parse(localStorage.getItem('inkoopgesprek-v1')).dossier).invoer`);
+  const strengst = await niveau();
+  toets(invoer.tendersoort === 'weet-ik-niet' && strengst === Kern.bepaalNiveau(invoer).eis && /Voorlopig niveau/.test(await tekst()) && /uitzoeken/.test(await tekst()),
+    'onbekende soort: voorlopig, uit te zoeken, en het niveau van de kern', { strengst, kern: Kern.bepaalNiveau(invoer).eis });
+
+  await blad.toets('Enter'); await tot('eisen');
+  const kern = await blad.js(`(() => { const d = JSON.parse(JSON.parse(localStorage.getItem('inkoopgesprek-v1')).dossier);
+    const g = d.eisen.filter(e => e.status === 'gekozen'); return { kern: g.find(e => e.regel === 'R-KERN' && !e.wettelijk).id,
+    wet: g.find(e => e.wettelijk).id, gewoon: g.find(e => e.regel === 'R-GEKOZEN' && !e.wettelijk).id }; })()`);
+  toets(await blad.js(`!document.querySelector('[data-eisrij="${kern.wet}"] .eis-in .knop')`), 'een wettelijke eis heeft geen knop om weg te halen');
+  const aantal = await eisen();
+  const haalWeg = async (id) => {
+    await blad.klik(`[data-eisrij="${id}"] > summary`); await blad.klik(`[data-eisrij="${id}"] .eis-in .knop`); await tot('weghalen=' + id);
+    await blad.toets('1'); await blad.typ('Proef: hoort niet bij deze aankoop.'); await blad.toets('Enter');
+  };
+  await haalWeg(kern.kern);
+  toets(/nog niet weg/.test(await tekst()) && await eisen() === aantal, 'een kern-eis blijft staan tot het Kantoor akkoord geeft');
+  await blad.toets('Enter'); await tot('eisen');
+  await haalWeg(kern.gewoon);
+  toets(await eisen() === aantal - 1, 'een gewone eis gaat er meteen uit');
+  await blad.toets('Enter'); await tot('eisen');
+  await blad.klik('[data-tab="niet"]'); await tot('eisen=niet');
+  await blad.klik(`[data-eisrij="${kern.gewoon}"] > summary`); await blad.klik(`[data-eisrij="${kern.gewoon}"] .eis-in .knop`);
+  await blad.typ('Bij nader inzien toch nodig.'); await blad.toets('Enter');
+  toets(/Ingetrokken/.test(await tekst()) && await eisen() === aantal, 'intrekken zet de eis terug');
+
+  await blad.stuur('Page.reload'); await slaap(300);
+  await blad.wacht('!!document.querySelector("[data-niveau]")', 'na herladen');
+  toets(await eisen() === aantal && await niveau() === strengst, 'na herladen is alles er nog');
+  await blad.js('location.hash = "contract"'); await tot('contract');
+  toets(/Nu u: zoek uit/.test(await tekst()), 'het contract zegt wie nu aan zet is', await tekst());
+}
+
 // ------------------------------------------------------------------------------------- draaien
 async function main() {
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'gesprek-doorloop-'));
@@ -374,6 +444,16 @@ async function main() {
       toets(!blad.contrast.size, 'alle zichtbare tekst haalt 4,5:1', [...blad.contrast].slice(0, 6));
       await cdp.stuur('Target.disposeBrowserContext', { browserContextId: blad.context });
     }
+    console.log('\n== randgevallen, 1280×800');
+    const extra = new Blad(cdp);
+    try {
+      await extra.open({ url: viaServer, breedte: 1280, hoogte: 800, downloads: tmp });
+      await randgevallen(extra);
+    } catch (e) {
+      toets(false, 'de randgevallen kwamen tot het eind', e.message);
+    }
+    toets(!extra.meldingen.length, 'geen consolefouten of -waarschuwingen', extra.meldingen);
+    toets(!extra.contrast.size, 'alle zichtbare tekst haalt 4,5:1', [...extra.contrast].slice(0, 6));
     if (MET_FOTOS) {
       console.log('\n== schermfoto\'s');
       // Alleen deze zes bewaren: de opdracht vraagt er vier tot zes.
