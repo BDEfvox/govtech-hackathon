@@ -4,7 +4,9 @@
 
 Inzending OneGov AI Hackathon #3, challenge 2. **Concept, opgesteld met hulp van AI. Geen juridisch advies; teksten zijn niet door een jurist getoetst.**
 
-Een ambtenaar beschrijft wat hij wil inkopen. Vaste regels bepalen daaruit het SEAL-niveau (hoe kritiek is de dienst, welke gegevens spelen een rol) en kiezen een eisenset. Elke eis verwijst naar een openbare bron, elke eis die afvalt krijgt een reden, en open plekken in eisen worden gevuld met letterlijke citaten uit bronnen. Geen taalmodel beslist over niveau, classificatie of selectie; een ambtenaar of jurist keurt alles goed.
+Een ambtenaar beschrijft wat hij wil inkopen. Vaste regels bepalen het voorgestelde SEAL-niveau en kiezen uit Octavians vaste database met SMART-eisen per niveau en tendersoort. Van de 141 concepteisen komen er 18 uit een openbare bron. Het team leidde de overige 123 af. Geen van de 141 eisen is door een jurist getoetst. Het Kantoor, de centrale juristeninstantie die de database zou vaststellen, is een concept en is niet gebouwd.
+
+De AI-laag stelt tenderspecifieke eisen en op verzoek waarden voor open plekken voor, met letterlijke broncitaten. De ambtenaar beoordeelt de voorstellen. De jurist tekent de aangenomen eisen per eis af.
 
 De hele werkwijze in negen stappen staat in [docs/workflow/README.md](docs/workflow/README.md).
 
@@ -57,7 +59,7 @@ python3 contracten/regels/exporteer.py --niveau 2 --tendersoort ict-saas --omvan
 | `levensvatbaarheid/` | Beoordeelt of een open-sourceproject levensvatbaar genoeg is om op te bouwen | `levensvatbaarheid/README.md` |
 | `onderzoek/` | Onderzoeksgegevens: kaders, jurisprudentie, markt, ingedeelde tenders | `onderzoek/README.md` |
 | `redteam/` | Aanvallen op de formule, de eisen en de contractteksten, met de status per gat | `redteam/STATUS-mazen-contracten.md` |
-| `aanbestedingen/` | Openbare aanbestedingsstukken die als voorbeeld en bron dienen | |
+| `aanbestedingen/` | Openbare aanbestedingsstukken als voorbeeld | |
 | `docs/` | De opdracht, de workflow, de toets aan de jurycriteria en achtergrondonderzoek | `docs/workflow/README.md` |
 | `pitch/` | Pitchtekst, deck en de inlevering | `pitch/PITCHTEKST.md` |
 | `tools/` | De nagespeelde gebruikerstest op de demo-site | |
@@ -94,8 +96,9 @@ Zelfde niveau, andere scope, andere set: BAG en GGD Hollands Noorden (beide SEAL
 
 - Regels staan in leesbare configuratie; een wijziging daarin verandert de uitkomst en de tests laten zien wat.
 - Wettelijke minimumeisen zijn de ondergrens en vallen nooit af op scope.
-- Een taalmodel mag helpen bronnen te zoeken en geeft signalen; het beslist niets.
-- Alleen openbare bronnen; materiaal dat alleen via Alkemio is gedeeld, gebruiken we niet.
+- Een taalmodel stelt alleen voor. Vaste regels bepalen niveau, classificatie en selectie. Een ambtenaar of jurist beslist.
+- Code zoekt naar passages in openbare normbronnen. Eerdere aanbestedingen zijn nooit een bron voor tenderspecifieke eisen. Materiaal dat alleen via Alkemio is gedeeld, gebruiken we niet.
+- De ambtenaar kan K verhogen onder ‘Uitgangspunten aanpassen’. Een lager SEAL-niveau vraagt om onderbouwing.
 
 ## Licentie
 
