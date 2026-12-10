@@ -545,13 +545,12 @@ function metData(regels, teksten, fn) {
   });
 })();
 
-/* ---- Wet-links, toch opnemen, aftekenen per eis en bronnenlijst ---- */
+/* ---- Wet-links, toch opnemen en bronnenlijst ---- */
 (function () {
   function maak() {
     return {
       aankoop: { naam: 'Zaak', organisatie: 'Gemeente X', kritikaliteit: 'kern', tender: 'ict-saas', kenmerken: [] },
-      kolommen: [{ id: 'l0', naam: 'Info', soort: 'persoonsgegevens' }], verplaatsingen: {}, aanpassingen: {},
-      aftekenaar: { naam: 'A. Jansen', functie: 'Jurist' }, aftekeningen: {}
+      kolommen: [{ id: 'l0', naam: 'Info', soort: 'persoonsgegevens' }], verplaatsingen: {}, aanpassingen: {}
     };
   }
   function comp(st) { return S.compartimenten(st).filter(function (c) { return c.niveau !== 'uitzoeken'; })[0]; }
@@ -594,49 +593,6 @@ function metData(regels, teksten, fn) {
     assert.ok(S.afgevallen(st, c).some(function (x) { return x.id === id; }));
   });
 
-  test('aftekenen maakt kenmerk van 16 hex-tekens', function () {
-    var st = maak(), c = comp(st), nu = new Date('2026-12-09T10:00:00.000Z');
-    var e0 = S.eisen(st, c).filter(function (e) { return !e.vervallen; })[0];
-    return S.aftekenen(st, c, [e0.id], nu).then(function (n) {
-      assert.strictEqual(n, 1);
-      var e = S.eisen(st, c).filter(function (x) { return x.id === e0.id; })[0];
-      assert.ok(e.afgetekend && /^[0-9a-f]{16}$/.test(e.afgetekend.kenmerk));
-      assert.strictEqual(e.afgetekend.naam, 'A. Jansen'); assert.strictEqual(e.afgetekend.functie, 'Jurist');
-      assert.strictEqual(e.afgetekend.tijdstip, '2026-12-09T10:00:00.000Z');
-      return S.kenmerkVan([e.id, e.tekst, 'A. Jansen', e.afgetekend.tijdstip].join('|')).then(function (k) { assert.strictEqual(k, e.afgetekend.kenmerk); });
-    });
-  });
-
-  test('kenmerk vervalt bij wijziging van de eistekst', function () {
-    var st = maak(), c = comp(st);
-    var e0 = S.eisen(st, c).filter(function (e) { return !e.vervallen && !e.wettelijk; })[0];
-    return S.aftekenen(st, c, [e0.id]).then(function () {
-      assert.ok(S.eisen(st, c).filter(function (x) { return x.id === e0.id; })[0].afgetekend);
-      st.aanpassingen[c.niveau] = {}; st.aanpassingen[c.niveau][e0.id] = { tekst: 'Een andere tekst.', onderbouwing: 'x' };
-      var na = S.eisen(st, c).filter(function (x) { return x.id === e0.id; })[0];
-      assert.strictEqual(na.tekst, 'Een andere tekst.');
-      assert.ok(!na.afgetekend, 'aftekening vervallen');
-      assert.ok(S.pve(st, c).html.indexOf('Afgetekend door') < 0);
-    });
-  });
-
-  test('alles aftekenen: pve en motivering tonen aftekening en ondertekeningsblok', function () {
-    var st = maak(), c = comp(st);
-    return S.aftekenen(st, c, null).then(function (n) {
-      assert.ok(n > 0);
-      assert.ok(S.eisen(st, c).filter(function (e) { return !e.vervallen; }).every(function (e) { return e.afgetekend; }));
-      return Promise.all([S.documentKenmerk(st, c, 'pve'), S.documentKenmerk(st, c, 'motivering')]);
-    }).then(function (k) {
-      assert.ok(/^[0-9a-f]{16}$/.test(k[0]) && /^[0-9a-f]{16}$/.test(k[1]) && k[0] !== k[1]);
-      var p = S.pve(st, c).html, m = S.motivering(st, c).html;
-      [p, m].forEach(function (h, i) {
-        assert.ok(h.indexOf('Afgetekend door A. Jansen, Jurist, ') > -1 && h.indexOf('kenmerk ') > -1);
-        assert.ok(h.indexOf('Ondertekening') > -1 && h.indexOf('Naam: A. Jansen') > -1 && h.indexOf('Functie: Jurist') > -1 && h.indexOf('Datum: ') > -1);
-        assert.ok(h.indexOf('Kenmerk: ' + k[i]) > -1);
-      });
-    });
-  });
-
   test('bronnenlijst bevat alleen gebruikte bronnen', function () {
     var st = maak(), c = comp(st);
     var l = S.bronnen(st, [c]);
@@ -654,14 +610,14 @@ function metData(regels, teksten, fn) {
   });
 })();
 
-/* ---- Contractopties, gecombineerd document, aftekenaar en documentkenmerk ---- */
+/* ---- Contractopties en gecombineerd document ---- */
 (function () {
   function maak() {
     var kol = [];
     ['bijzonder', 'bijzonder', 'persoonsgegevens', 'persoonsgegevens', 'persoonsgegevens', 'openbaar', 'openbaar', 'openbaar'].forEach(function (s, i) { kol.push({ id: 'k' + i, naam: 'Veld ' + i, soort: s }); });
     var st = {
       aankoop: { naam: 'Zaak', organisatie: 'Gemeente X', kritikaliteit: 'kern', tender: 'ict-saas', kenmerken: [] },
-      kolommen: kol, verplaatsingen: {}, aanpassingen: {}, aftekeningen: {}, aftekenaar: { naam: 'A. Jansen', functie: 'Jurist' }
+      kolommen: kol, verplaatsingen: {}, aanpassingen: {}
     };
     CS.indeling.zorgVoorGroepen(st);
     return st;
@@ -709,41 +665,6 @@ function metData(regels, teksten, fn) {
     assert.strictEqual((d.html.match(/id="pve-seal/g) || []).length, n);
     assert.strictEqual((d.html.match(/id="contract-seal/g) || []).length, n);
     assert.ok(d.html.indexOf('Programma van Eisen') < d.html.indexOf('Motivering per eis'));
-  });
-
-  test('functie Anders bewaart vrije tekst', function () {
-    var st = maak();
-    assert.strictEqual(S.functies.length, 9);
-    assert.ok(S.functies.indexOf('Privacy officer / FG') >= 0);
-    S.zetAftekenaar(st, ' Eva ', 'anders', ' Datakwartiermaker ');
-    assert.strictEqual(st.aftekenaar.keuze, 'anders');
-    assert.strictEqual(st.aftekenaar.anders, 'Datakwartiermaker');
-    assert.strictEqual(st.aftekenaar.functie, 'Datakwartiermaker');
-    assert.strictEqual(st.aftekenaar.naam, 'Eva');
-    S.zetAftekenaar(st, 'Eva', 'CISO', 'rest');
-    assert.strictEqual(st.aftekenaar.functie, 'CISO');
-    assert.strictEqual(st.aftekenaar.anders, '');
-  });
-
-  test('documentkenmerk verandert bij gewijzigde eis', async function () {
-    var st = maak();
-    S.kiesContract(st, 'perceel');
-    var c = percelen(st)[0];
-    var k1 = await S.documentKenmerkAlles(st);
-    assert.ok(/^[0-9a-f]{16}$/.test(k1));
-    assert.strictEqual(await S.documentKenmerkAlles(st), k1, 'stabiel zolang niets verandert');
-    var e = S.eisen(st, c).filter(function (x) { return !x.wettelijk; })[0];
-    st.aanpassingen[c.niveau] = {}; st.aanpassingen[c.niveau][e.id] = { tekst: 'Een andere tekst.', onderbouwing: 'Reden.' };
-    var k2 = await S.documentKenmerkAlles(st);
-    assert.notStrictEqual(k2, k1);
-    var a = await S.documentAftekenen(st, new Date('2026-12-09T10:00:00Z'));
-    assert.ok(/^[0-9a-f]{16}$/.test(a.kenmerk));
-    assert.strictEqual(st.documentAftekening.naam, 'A. Jansen');
-    assert.ok(S.alles(st).html.indexOf(a.kenmerk) >= 0, 'kenmerk staat in het document');
-    var vervalt = S.eisen(st, c).filter(function (x) { return !x.wettelijk; })[1];
-    st.aanpassingen[c.niveau][vervalt.id] = { vervallen: true, onderbouwing: 'Reden.' };
-    var n = await S.aftekenen(st, c, [vervalt.id]);
-    assert.strictEqual(n, 1);
   });
 
   test('weggevallen eis heeft beide redenregels', function () {

@@ -462,7 +462,7 @@
         try {
           if (actie === 'print') { root.print(); }
           else if (actie === 'opnieuw') { kantoorForm = null; app.opnieuw(); }
-          else if (actie === 'alles') { CS.sjabloon.downloadAlles(state).catch(function (e6) { melding('fout', 'Dit is niet gelukt. Probeer het opnieuw. ' + (e6 && e6.message ? e6.message : '')); }); }
+          else if (actie === 'alles') { CS.sjabloon.downloadAlles(state); }
           else if (actie === 'tender') { CS.sjabloon.downloadTender(state); }
           else if (actie === 'verantwoording') { CS.sjabloon.downloadVerantwoording(state); }
           else if (actie === 'pve' || actie === 'motivering') {

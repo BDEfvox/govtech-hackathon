@@ -295,7 +295,7 @@
     state.bestand = null;
     state.gekozenItems = [];
     state.plakTekst = (c.kolommen || []).join('\n');
-    state.groepen = {}; state.verplaatsingen = {}; state.aanpassingen = {}; state.aftekeningen = {};
+    state.groepen = {}; state.verplaatsingen = {}; state.aanpassingen = {};
     ui.modus = 'plak'; ui.zoek = '';
     bouwKolommen(state);
     state.gegevensBevestigd = false;
