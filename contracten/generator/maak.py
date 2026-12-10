@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Genereert contractsjablonen (.docx), bronnenoverzicht (.xlsx), browserdata (.js) en eisen.yaml.
+"""Genereert contractsjablonen (.docx), bronnenoverzicht (.xlsx) en browserdata (.js)
+uit regels/eisen.yaml en de YAML-bronnen onder generator/bron/.
 
 Gebruik:
     python3 contracten/generator/maak.py              # schrijft naar de vaste plekken in de repo
-    python3 contracten/generator/maak.py --uit <map>  # schrijft alle uitvoer onder <map>
+    python3 contracten/generator/maak.py --uit <map>  # schrijft alle uitvoer (incl. kopie eisen.yaml) onder <map>
 """
 import argparse
 import json
@@ -17,16 +18,19 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 
 HIER = os.path.dirname(os.path.abspath(__file__))
+BRON_MAP = os.path.join(HIER, 'bron')
+REGELS_MAP = os.path.abspath(os.path.join(HIER, '..', 'regels'))
 REPO = os.path.abspath(os.path.join(HIER, '..', '..'))
-PEILDATUM = '2026-12-09'
 BESTEMMINGEN = ('contract', 'pve', 'gunning', 'geschiktheid', 'eigen-organisatie', 'nvt-scope')
+VORMEN = ('contract', 'pve', 'gunning', 'geschiktheid')
+LETOP = ('kan-markt-beperken', 'alleen-verwerker', 'alleen-nis2', 'geen')
 ROOD = RGBColor(0xB0, 0x00, 0x20)
 GRIJS = RGBColor(0x55, 0x55, 0x55)
 
 
-def _zorg_pad(map_pad):
-    if map_pad not in sys.path:
-        sys.path.insert(0, map_pad)
+def _lees_yaml(pad):
+    with open(pad, encoding='utf-8') as f:
+        return yaml.safe_load(f)
 
 
 def svb_niveaus(maatregel):
@@ -37,87 +41,73 @@ def seal_labels(niveaus):
     return ['seal%d' % n for n in niveaus]
 
 
-def bepaal_bestemming(maatregel, artikelen_op_id, eis_van, svb_bestemming):
+def bepaal_bestemming(maatregel, artikelen_op_id, eis_van, svb_zonder_eis):
     """Bepaal (bestemming, geldtVoor) voor een SVB-maatregel."""
     mid = maatregel['id']
     if mid in eis_van:
         tenders = [artikelen_op_id[i] for i in eis_van[mid] if i in artikelen_op_id]
-        if tenders and all(a.get('alsTender') for a in tenders) and len(tenders) == len(eis_van[mid]):
-            return 'contract', sorted({t for a in tenders for t in a['alsTender']})
+        if tenders and all(a.get('tendersoorten') for a in tenders) and len(tenders) == len(eis_van[mid]):
+            return 'contract', sorted({t for a in tenders for t in a['tendersoorten']})
         return 'contract', ['alle']
-    return svb_bestemming[mid]
+    info = svb_zonder_eis[mid]
+    return info['bestemming'], list(info['geldt_voor'])
 
 
 def laad_bronnen():
-    """Laad alle brondata zonder globale objecten in de bronmodules te wijzigen."""
-    _zorg_pad(HIER)
-    import data as D
-    import koppeling as K
-    import markt as MK
-    import motiveringen_basis as MB
-    import motiveringen_tender as MT
-    import tenders as T
-    import vorm as V
+    """Laad eisen.yaml en de YAML-bestanden uit generator/bron/ en leid koppelingen af."""
+    eisen_doc = _lees_yaml(os.path.join(REGELS_MAP, 'eisen.yaml'))
+    alle = eisen_doc['eisen']
+    artikelen = [e for e in alle if e['soort'] == 'artikel']
+    bijlagen = [e for e in alle if e['soort'] == 'bijlage']
 
-    artikelen = [dict(a) for a in D.ARTIKELEN]
-    for extra in T.EXTRA + MK.MARKT_EXTRA:
-        artikelen.append(dict(extra, alsSoort=extra.get('alsSoort')))
-    bijlagen = [dict(b) for b in D.BIJLAGEN]
-    alle = artikelen + bijlagen
+    sjabloon = _lees_yaml(os.path.join(BRON_MAP, 'sjabloon.yaml'))
+    svb_koppeling = _lees_yaml(os.path.join(BRON_MAP, 'svb-koppeling.yaml'))['zonder_eis']
+    svb_pad = os.environ.get('SVB_YAML', os.path.join(BRON_MAP, 'svb-maatregelen.yaml'))
+    svb = [dict(m) for m in _lees_yaml(svb_pad)['requirements']]
 
-    koppeling = {k: dict(v) for k, v in K.KOPPELING.items()}
-    for k, v in MK.KOPPELING.items():
-        koppeling[k] = dict(v)
-    K.splits_wettelijk(koppeling)
-
-    motivering = dict(MB.MOTIVERING)
-    motivering.update(MT.MOTIVERING)
-    motivering.update(MK.MOTIVERING)
-
-    svb_pad = os.environ.get('SVB_YAML', os.path.join(HIER, 'bron', 'svb-maatregelen.yaml'))
-    with open(svb_pad, encoding='utf-8') as f:
-        svb = [dict(m) for m in yaml.safe_load(f)['requirements']]
+    tendersoorten = [dict(t, extra=[]) for t in _lees_yaml(os.path.join(BRON_MAP, 'tendersoorten.yaml'))['tendersoorten']]
+    soorten_op_id = {t['id']: t for t in tendersoorten}
+    for a in artikelen:
+        for tid in (a.get('tendersoorten') or []):
+            soorten_op_id[tid]['extra'].append(a['id'])
 
     eis_van = {}
     for eis in alle:
-        for mid in koppeling[eis['id']]['svb']:
+        for mid in eis['svb']:
             eis_van.setdefault(mid, []).append(eis['id'])
 
     artikelen_op_id = {a['id']: a for a in artikelen}
     for m in svb:
-        m['bestemming'], m['geldtVoor'] = bepaal_bestemming(m, artikelen_op_id, eis_van, K.SVB_BESTEMMING)
+        m['bestemming'], m['geldtVoor'] = bepaal_bestemming(m, artikelen_op_id, eis_van, svb_koppeling)
 
     return dict(
+        eisen_doc=eisen_doc,
         artikelen=artikelen,
         bijlagen=bijlagen,
         alle=alle,
-        koppeling=koppeling,
-        motivering=motivering,
         svb=svb,
         eis_van=eis_van,
-        svb_reden=dict(K.SVB_REDEN),
-        svb_bestemming=dict(K.SVB_BESTEMMING),
-        tendersoorten=[dict(t) for t in T.TENDERSOORTEN],
-        bronnen=list(D.BRONNEN),
-        opbouw=list(D.OPBOUW),
-        namen=dict(D.NAMEN),
-        duiding=dict(D.DUIDING),
-        overeenkomst=dict(D.OVEREENKOMST),
-        denhaag=dict(D.DENHAAG),
-        disclaimer=D.DISCLAIMER,
-        peildatum=PEILDATUM,
-        vorm_velden=V.vorm_velden,
+        svb_zonder_eis=svb_koppeling,
+        tendersoorten=tendersoorten,
+        bronnen=sjabloon['bronnen'],
+        opbouw=sjabloon['opbouw'],
+        namen={int(k): v for k, v in sjabloon['namen'].items()},
+        duiding={int(k): v for k, v in sjabloon['duiding'].items()},
+        overeenkomst=sjabloon['overeenkomst'],
+        denhaag=sjabloon['denhaag'],
+        disclaimer=eisen_doc['disclaimer'],
+        peildatum=eisen_doc['peildatum'],
     )
 
 
-def svb_status(maatregel, ids, niveau, eis_van, svb_reden):
-    """Geeft (soort, tekst) voor SVB-maatregel in een sjabloon op dit niveau."""
+def svb_status(maatregel, ids, niveau, eis_van, svb_zonder_eis):
+    """Geeft (soort, tekst) voor een SVB-maatregel in een sjabloon op dit niveau."""
     niveaus = svb_niveaus(maatregel)
     if niveau not in niveaus:
         return ('buiten', 'Buiten dit niveau: de maatregel geldt vanaf SEAL-%d.' % min(niveaus))
     mid = maatregel['id']
-    if mid in svb_reden:
-        return ('geen', svb_reden[mid])
+    if mid in svb_zonder_eis:
+        return ('geen', svb_zonder_eis[mid]['reden'])
     gedekt = [i for i in eis_van[mid] if i in ids]
     if gedekt:
         return ('gedekt', 'Gedekt door: ' + ', '.join(gedekt))
@@ -136,7 +126,7 @@ def vul_invulvelden(tekst, niveau, org, aankoop, namen):
 
 def artikelen_op_niveau(bronnen, niveau, tender=None):
     return [a for a in bronnen['artikelen']
-            if niveau in a['niveaus'] and (not a.get('alsTender') or tender in a['alsTender'])]
+            if niveau in a['niveaus'] and (not a.get('tendersoorten') or tender in a['tendersoorten'])]
 
 
 def bijlagen_op_niveau(bronnen, niveau):
@@ -168,8 +158,6 @@ def klein(doc, label, tekst):
 
 def maak_docx(bronnen, niveau, pad, dh=False, tender=None):
     namen = bronnen['namen']
-    koppeling = bronnen['koppeling']
-    motivering = bronnen['motivering']
     org = 'Gemeente Den Haag' if dh else '[INVULLEN: opdrachtgever]'
     aankoop = '[INVULLEN: naam opdracht]'
     vul_tekst = lambda t: vul_invulvelden(t, niveau, org if not dh else 'Opdrachtgever', aankoop, namen)
@@ -222,7 +210,7 @@ def maak_docx(bronnen, niveau, pad, dh=False, tender=None):
     )
     weg = [a for a in bronnen['artikelen']
            if niveau not in a['niveaus'] and min(a['niveaus']) > niveau
-           and (not a.get('alsTender') or tender in a['alsTender'])]
+           and (not a.get('tendersoorten') or tender in a['tendersoorten'])]
     if weg:
         doc.add_paragraph('Niet in dit sjabloon, wel op een hoger niveau: ' + '; '.join(
             sorted({'%s (vanaf SEAL-%d)' % (a['titel'], min(a['niveaus'])) for a in weg})) + '.')
@@ -246,7 +234,7 @@ def maak_docx(bronnen, niveau, pad, dh=False, tender=None):
     gekozen_bijl = bijlagen_op_niveau(bronnen, niveau)
     ids_in = {x['id'] for x in gekozen_art + gekozen_bijl}
     wet = [x for x in gekozen_art + gekozen_bijl
-           if koppeling[x['id']]['wettelijk']['altijd'] or koppeling[x['id']]['wettelijk']['voorwaarde']]
+           if x['wettelijk']['altijd'] or x['wettelijk']['voorwaarde']]
 
     doc.add_heading('Wettelijke ondergrens', 1)
     doc.add_paragraph(
@@ -254,12 +242,11 @@ def maak_docx(bronnen, niveau, pad, dh=False, tender=None):
         'bij een voorwaarde geldt de ondergrens alleen als aan de voorwaarde is voldaan. Afwijken kan alleen met onderbouwing.'
     )
     for x in wet:
-        k = koppeling[x['id']]
         p = doc.add_paragraph(style='List Bullet')
         p.add_run('%s: ' % x['titel']).bold = True
-        p.add_run(k['ondergrens'])
-        if k['wettelijk']['voorwaarde']:
-            p.add_run(' (Geldt onder voorwaarde: %s)' % k['wettelijk']['voorwaardeTekst'])
+        p.add_run(x['ondergrens'])
+        if x['wettelijk']['voorwaarde']:
+            p.add_run(' (Geldt onder voorwaarde: %s)' % x['wettelijk']['voorwaardetekst'])
     if not wet:
         doc.add_paragraph('Op dit niveau en voor deze tendersoort zijn geen onderdelen met een wettelijke grondslag opgenomen.')
 
@@ -271,22 +258,21 @@ def maak_docx(bronnen, niveau, pad, dh=False, tender=None):
             doc.add_heading(hfd.replace('continuiteit', 'continuïteit'), 1)
         nr += 1
         doc.add_heading('Artikel %d. %s' % (nr, a['titel']), 2)
-        if a['alsSoort']:
+        if a['datasoorten']:
             klein(doc, 'Alleen opnemen als', 'het contract persoonsgegevens bevat.')
-        for i, lid in enumerate(a['leden'], 1):
+        for i, lid in enumerate(a['tekst'], 1):
             doc.add_paragraph('%d.%d  %s' % (nr, i, vul_tekst(lid)))
         klein(doc, 'Reden:', a['reden'])
         klein(doc, 'Bron:', a['bron'])
         klein(doc, 'Status:', a['status'])
-        k = koppeling[a['id']]
-        w = k['wettelijk']
+        w = a['wettelijk']
         if w['altijd']:
-            klein(doc, 'Wettelijke ondergrens (altijd):', k['ondergrens'])
+            klein(doc, 'Wettelijke ondergrens (altijd):', a['ondergrens'])
         elif w['voorwaarde']:
-            klein(doc, 'Wettelijke ondergrens (onder voorwaarde):', k['ondergrens'] + '. Voorwaarde: ' + w['voorwaardeTekst'])
-        if k['svb']:
-            klein(doc, 'SVB-maatregelen:', ', '.join(k['svb']))
-        m = motivering[a['id']]
+            klein(doc, 'Wettelijke ondergrens (onder voorwaarde):', a['ondergrens'] + '. Voorwaarde: ' + w['voorwaardetekst'])
+        if a['svb']:
+            klein(doc, 'SVB-maatregelen:', ', '.join(a['svb']))
+        m = a['motivering']
         klein(doc, 'Grondslag:', m['grondslag'])
         klein(doc, 'Feiten:', m['feiten'])
         klein(doc, 'Afweging:', m['afweging'])
@@ -299,35 +285,33 @@ def maak_docx(bronnen, niveau, pad, dh=False, tender=None):
 
     for b in gekozen_bijl:
         doc.add_heading(b['titel'], 1)
-        if b['alsSoort']:
+        if b['datasoorten']:
             klein(doc, 'Alleen opnemen als', 'het contract persoonsgegevens bevat.')
-        for regel in b['inhoud']:
+        for regel in b['tekst']:
             doc.add_paragraph(vul_tekst(regel))
-        klein(doc, 'Toelichting:', b['toelichting'])
+        klein(doc, 'Toelichting:', b['reden'])
         klein(doc, 'Bron:', b['bron'])
 
     doc.add_heading('Bijlage: Weggelaten eisen en waarom', 1)
     doc.add_heading('Eisen uit deze generator die niet zijn opgenomen', 2)
-    artikel_ids = {a['id'] for a in bronnen['artikelen']}
     for x in bronnen['alle']:
         if x['id'] in ids_in:
             continue
-        k = koppeling[x['id']]
         lo, hi = min(x['niveaus']), max(x['niveaus'])
-        if x['id'] in artikel_ids and x.get('alsTender') and tender not in x['alsTender'] and niveau in x['niveaus']:
-            reden = 'Tender: ' + (k['afvalreden_tender'] or 'Hoort niet bij deze tendersoort.')
+        if x['soort'] == 'artikel' and x.get('tendersoorten') and tender not in x['tendersoorten'] and niveau in x['niveaus']:
+            reden = 'Tender: ' + (x['afvalreden_tender'] or 'Hoort niet bij deze tendersoort.')
         elif niveau < lo:
-            reden = 'Niveau: %s (geldt vanaf SEAL-%d)' % (k['afvalreden_niveau'], lo)
+            reden = 'Niveau: %s (geldt vanaf SEAL-%d)' % (x['afvalreden_niveau'], lo)
         elif niveau > hi:
             reden = 'Op SEAL-%d vervangen door een strengere variant van deze eis (geldt t/m SEAL-%d).' % (niveau, hi)
         else:
-            reden = 'Niveau: ' + k['afvalreden_niveau']
+            reden = 'Niveau: ' + x['afvalreden_niveau']
         doc.add_paragraph('%s (%s): %s' % (x['titel'], x['id'], reden), style='List Bullet')
 
     doc.add_heading('SVB-maatregelen zonder eis in dit sjabloon', 2)
     doc.add_paragraph('Concept-maatregelen uit ATLAS (SVB), geen vastgesteld beleid.')
     for m in bronnen['svb']:
-        soort, tekst = svb_status(m, ids_in, niveau, bronnen['eis_van'], bronnen['svb_reden'])
+        soort, tekst = svb_status(m, ids_in, niveau, bronnen['eis_van'], bronnen['svb_zonder_eis'])
         if soort == 'gedekt':
             continue
         doc.add_paragraph('%s %s: %s' % (m['id'], m['title'], tekst), style='List Bullet')
@@ -347,8 +331,6 @@ def maak_xlsx(bronnen, pad):
     wb = Workbook()
     kop = Font(bold=True, color='FFFFFF')
     vulk = PatternFill('solid', fgColor='154273')
-    koppeling = bronnen['koppeling']
-    motivering = bronnen['motivering']
 
     def blad(naam, kolommen, rijen, breedtes):
         ws = wb.create_sheet(naam)
@@ -389,31 +371,32 @@ def maak_xlsx(bronnen, pad):
          [[s['id'], s['label'], s['soort'], s['gebruikt'], s['gelezen'], s['url']] for s in bronnen['bronnen']],
          [14, 60, 20, 60, 34, 60])
     blad('Opbouw contracten', ['Document', 'Bron-id', 'Indeling'],
-         [list(o) for o in bronnen['opbouw']], [44, 14, 130])
+         [[o['document'], o['bron_id'], o['indeling']] for o in bronnen['opbouw']], [44, 14, 130])
     blad('Eisenmatrix',
          ['Id', 'Hoofdstuk', 'Titel', 'SEAL-0', 'SEAL-1', 'SEAL-2', 'SEAL-3', 'SEAL-4', 'Alleen bij', 'Eistekst',
           'Reden', 'Bron', 'Status', 'Grondslag', 'Feiten', 'Afweging', 'Conclusie', 'SVB', 'Wettelijk', 'Ondergrens', 'Afvalredenen'],
          [[a['id'], a['hoofdstuk'], a['titel']]
           + ['x' if n in a['niveaus'] else '' for n in range(5)]
-          + [', '.join((a['alsSoort'] or []) + (['tender: ' + ', '.join(a['alsTender'])] if a.get('alsTender') else [])),
-             '\n'.join('%d. %s' % (i, l) for i, l in enumerate(a['leden'], 1)),
+          + [', '.join((a['datasoorten'] or []) + (['tender: ' + ', '.join(a['tendersoorten'])] if a.get('tendersoorten') else [])),
+             '\n'.join('%d. %s' % (i, l) for i, l in enumerate(a['tekst'], 1)),
              a['reden'], a['bron'], a['status']]
-          + [motivering[a['id']][k] for k in ('grondslag', 'feiten', 'afweging', 'conclusie')]
-          + [', '.join(koppeling[a['id']]['svb']),
-             'altijd' if koppeling[a['id']]['wettelijk']['altijd'] else (
-                 'voorwaarde: ' + koppeling[a['id']]['wettelijk']['voorwaardeTekst']
-                 if koppeling[a['id']]['wettelijk']['voorwaarde'] else 'nee'),
-             koppeling[a['id']]['ondergrens'],
-             'Niveau: %s\nTender: %s' % (koppeling[a['id']]['afvalreden_niveau'], koppeling[a['id']]['afvalreden_tender'] or '-')]
+          + [a['motivering'][k] for k in ('grondslag', 'feiten', 'afweging', 'conclusie')]
+          + [', '.join(a['svb']),
+             'altijd' if a['wettelijk']['altijd'] else (
+                 'voorwaarde: ' + a['wettelijk']['voorwaardetekst']
+                 if a['wettelijk']['voorwaarde'] else 'nee'),
+             a['ondergrens'],
+             'Niveau: %s\nTender: %s' % (a['afvalreden_niveau'], a['afvalreden_tender'] or '-')]
           for a in bronnen['artikelen']],
          [20, 22, 34, 8, 8, 8, 8, 8, 16, 80, 60, 46, 22, 60, 60, 60, 60, 28, 10, 28, 70])
     blad('SVB-dekking', ['Id', 'Titel', 'Profiel', 'Niveaus', 'Bron', 'Bestemming', 'Geldt voor', 'Onze eisen', 'Reden niet opgenomen'],
          [[m['id'], m['title'], m['profile'], ', '.join(m['levels']), m['source_label'], m['bestemming'],
-           ', '.join(m['geldtVoor']), ', '.join(bronnen['eis_van'].get(m['id'], [])), bronnen['svb_reden'].get(m['id'], '')]
+           ', '.join(m['geldtVoor']), ', '.join(bronnen['eis_van'].get(m['id'], [])),
+           bronnen['svb_zonder_eis'][m['id']]['reden'] if m['id'] in bronnen['svb_zonder_eis'] else '']
           for m in bronnen['svb']],
          [14, 50, 8, 22, 40, 18, 22, 40, 80])
     blad('Bijlagen', ['Letter', 'Titel', 'Niveaus', 'Inhoud', 'Toelichting', 'Bron'],
-         [[b['id'], b['titel'], ', '.join('SEAL-%d' % n for n in b['niveaus']), '\n'.join(b['inhoud']), b['toelichting'], b['bron']]
+         [[b['id'], b['titel'], ', '.join('SEAL-%d' % n for n in b['niveaus']), '\n'.join(b['tekst']), b['reden'], b['bron']]
           for b in bronnen['bijlagen']],
          [8, 40, 30, 90, 50, 40])
     haags = bronnen['denhaag']
@@ -437,20 +420,20 @@ def maak_xlsx(bronnen, pad):
     return pad
 
 
-def _js_koppeling(bronnen, eis_id):
-    k = bronnen['koppeling'][eis_id]
-    return dict(
-        **bronnen['vorm_velden'](dict(id=eis_id, wettelijk=k['wettelijk'])),
-        svb=k['svb'],
-        wettelijk=k['wettelijk'],
-        ondergrens=k['ondergrens'],
-        afvalredenNiveau=k['afvalreden_niveau'],
-        afvalredenTender=k['afvalreden_tender'],
-    )
+def _js_eis_velden(eis):
+    velden = dict(vorm=eis['vorm'], verband=eis['verband'], letop=eis['letop'])
+    if eis.get('motivering_knockout'):
+        velden['motivering_knockout'] = eis['motivering_knockout']
+    w = eis['wettelijk']
+    velden['svb'] = eis['svb']
+    velden['wettelijk'] = dict(altijd=w['altijd'], voorwaarde=w['voorwaarde'], voorwaardeTekst=w['voorwaardetekst'])
+    velden['ondergrens'] = eis['ondergrens']
+    velden['afvalredenNiveau'] = eis['afvalreden_niveau']
+    velden['afvalredenTender'] = eis['afvalreden_tender'] or ''
+    return velden
 
 
 def maak_sjabloon_teksten_js(bronnen, pad):
-    motivering = bronnen['motivering']
     obj = dict(
         status='concept',
         disclaimer=bronnen['disclaimer'],
@@ -460,20 +443,20 @@ def maak_sjabloon_teksten_js(bronnen, pad):
         peildatum=bronnen['peildatum'],
         artikelen=[dict(
             id=a['id'], titel=a['titel'], hoofdstuk=a['hoofdstuk'], niveaus=seal_labels(a['niveaus']),
-            alsSoort=a['alsSoort'], leden=a['leden'], toelichting=a['reden'], bron=a['bron'], status=a['status'],
-            motivering=motivering[a['id']],
-            **({'alsTender': a['alsTender']} if a.get('alsTender') else {}),
-            **_js_koppeling(bronnen, a['id']),
+            alsSoort=a['datasoorten'], leden=a['tekst'], toelichting=a['reden'], bron=a['bron'], status=a['status'],
+            motivering=a['motivering'],
+            **({'alsTender': a['tendersoorten']} if a.get('tendersoorten') else {}),
+            **_js_eis_velden(a),
         ) for a in bronnen['artikelen']],
         bijlagen=[dict(
-            id=b['id'], titel=b['titel'], niveaus=seal_labels(b['niveaus']), alsSoort=b['alsSoort'],
-            inhoud=b['inhoud'], toelichting=b['toelichting'], bron=b['bron'], motivering=motivering[b['id']],
-            **_js_koppeling(bronnen, b['id']),
+            id=b['id'], titel=b['titel'], niveaus=seal_labels(b['niveaus']), alsSoort=b['datasoorten'],
+            inhoud=b['tekst'], toelichting=b['reden'], bron=b['bron'], motivering=b['motivering'],
+            **_js_eis_velden(b),
         ) for b in bronnen['bijlagen']],
         svbMaatregelen=[dict(
             id=m['id'], titel=m['title'], niveaus=seal_labels(svb_niveaus(m)), bron=m['source_label'],
             bestemming=m['bestemming'], geldtVoor=m['geldtVoor'], eisen=bronnen['eis_van'].get(m['id'], []),
-            redenNietOpgenomen=bronnen['svb_reden'].get(m['id'], ''),
+            redenNietOpgenomen=bronnen['svb_zonder_eis'][m['id']]['reden'] if m['id'] in bronnen['svb_zonder_eis'] else '',
         ) for m in bronnen['svb']],
         opmaak={'gemeente-den-haag': bronnen['denhaag']},
     )
@@ -538,16 +521,14 @@ def genereer(uit_map=None):
         maak_docx(bronnen, t['seal'], doel, dh=False, tender=t['id'])
     print('per tendersoort', len(bronnen['tendersoorten']), 'sjablonen')
 
-    _zorg_pad(HIER)
-    import regels_export as RE
-    os.makedirs(os.path.dirname(paden['eisen_yaml']), exist_ok=True)
-    n_eisen = RE.schrijf_eisen(
-        paden['eisen_yaml'], bronnen['artikelen'], bronnen['bijlagen'],
-        bronnen['koppeling'], bronnen['motivering'], bronnen['peildatum'], bronnen['disclaimer'],
-    )
-    print('regels/eisen.yaml', n_eisen, 'eisen')
+    if uit_map:
+        os.makedirs(os.path.dirname(paden['eisen_yaml']), exist_ok=True)
+        with open(paden['eisen_yaml'], 'w', encoding='utf-8') as f:
+            yaml.safe_dump(bronnen['eisen_doc'], f, allow_unicode=True, sort_keys=False, width=110)
+        print('regels/eisen.yaml (genormaliseerde kopie)', len(bronnen['alle']), 'eisen')
 
-    _zorg_pad(os.path.join(HIER, '..', 'regels'))
+    if REGELS_MAP not in sys.path:
+        sys.path.insert(0, REGELS_MAP)
     import selecteer as SEL
     SEL.valideer()
     print('regels/selectie.yaml gevalideerd tegen eisen.yaml')

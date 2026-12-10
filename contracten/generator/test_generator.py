@@ -17,14 +17,12 @@ def test_elke_eis_heeft_uniek_id_en_verplichte_velden():
     ids = [x['id'] for x in BRONNEN['alle']]
     assert len(ids) == len(set(ids))
     assert len(BRONNEN['alle']) == 141
-    for a in BRONNEN['artikelen']:
-        assert a['reden'] and a['bron'] and a['status'], a['id']
-        assert a['id'] in BRONNEN['motivering'], a['id']
-        assert a['id'] in BRONNEN['koppeling'], a['id']
-    for b in BRONNEN['bijlagen']:
-        assert b['toelichting'] and b['bron'], b['id']
-        assert b['id'] in BRONNEN['motivering'], b['id']
-        assert b['id'] in BRONNEN['koppeling'], b['id']
+    for x in BRONNEN['alle']:
+        assert x['reden'] and x['bron'] and x['status'], x['id']
+        assert x['tekst'], x['id']
+        m = x['motivering']
+        assert all(m.get(k) for k in ('grondslag', 'feiten', 'afweging', 'conclusie')), x['id']
+        assert x['afvalreden_niveau'], x['id']
 
 
 def test_geen_em_dash_in_artikelen():
@@ -37,13 +35,15 @@ def test_svb_maatregelen_compleet_en_geldig():
     assert len(svb) == 113
     alle_ids = {x['id'] for x in BRONNEN['alle']}
     eis_van = BRONNEN['eis_van']
-    svb_reden = BRONNEN['svb_reden']
-    svb_bestemming = BRONNEN['svb_bestemming']
+    svb_zonder_eis = BRONNEN['svb_zonder_eis']
 
-    assert set(svb_reden) == set(svb_bestemming)
+    for mid, info in svb_zonder_eis.items():
+        assert info['bestemming'] in M.BESTEMMINGEN, mid
+        assert info['geldt_voor'] and info['reden'], mid
+
     for m in svb:
         mid = m['id']
-        assert (mid in eis_van) != (mid in svb_reden), 'SVB-maatregel %s: eis of reden, niet beide/geen' % mid
+        assert (mid in eis_van) != (mid in svb_zonder_eis), 'SVB-maatregel %s: eis of reden, niet beide/geen' % mid
         for eis_id in eis_van.get(mid, []):
             assert eis_id in alle_ids, 'verwijzing naar onbekend id %s' % eis_id
 
@@ -61,17 +61,18 @@ def test_tendersoorten_verwijzen_naar_bestaande_artikelen():
     assert len(soorten) == 107
     assert len({t['id'] for t in soorten}) == len(soorten)
     alle_artikelen = {a['id'] for a in BRONNEN['artikelen']}
+    soort_ids = {t['id'] for t in soorten}
     for t in soorten:
         assert set(t['extra']) <= alle_artikelen, t['id']
+    for a in BRONNEN['artikelen']:
+        assert set(a.get('tendersoorten') or []) <= soort_ids, a['id']
 
 
 def test_elke_eis_heeft_vorm_verband_en_letop():
     for x in BRONNEN['alle']:
-        k = BRONNEN['koppeling'][x['id']]
-        velden = BRONNEN['vorm_velden'](dict(id=x['id'], wettelijk=k['wettelijk']))
-        assert velden['vorm'] in ('contract', 'pve', 'gunning', 'geschiktheid'), x['id']
-        assert velden['verband'], x['id']
-        assert velden['letop'] in ('kan-markt-beperken', 'alleen-verwerker', 'alleen-nis2', 'geen'), x['id']
+        assert x['vorm'] in M.VORMEN, x['id']
+        assert x['verband'], x['id']
+        assert x['letop'] in M.LETOP, x['id']
 
 
 def test_genereren_naar_tijdelijke_map_vanuit_willekeurige_werkmap(tmp_path, monkeypatch):
