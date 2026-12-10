@@ -26,6 +26,16 @@
     return uit;
   }
 
+  // Inkoop zonder ICT-dienst (bouw, schoonmaak, catering, inhuur): de leverancier bewaart en beheert geen gegevens.
+  // Regel van de demo: soort tender in fysiek domein, facilitair of inhuur, met SEAL-0/1 in de tenderlijst, en geen BSN of bijzondere gegevens.
+  function geenIct(state) {
+    var a = (state && state.aankoop) || {};
+    var t = ((CS.tendersoorten || []).filter(function (x) { return x.id === a.tender; }))[0];
+    if (!t || !/^(fys|fac|inh)-/.test(t.id) || t.id === 'inh-ict' || ['seal0', 'seal1'].indexOf(t.seal) < 0) return false;
+    var s = soorten(state);
+    return s.indexOf('identificatienummer') < 0 && s.indexOf('bijzonder') < 0 && s.indexOf('levensgevaar') < 0 && s.indexOf('staatsgeheim') < 0;
+  }
+
   function voorstel(state) {
     var a = (state && state.aankoop) || {};
     if (!CS.matrix) return null;
@@ -54,23 +64,30 @@
     var o = opties || {};
     var uitleg = (v.uitleg || []).filter(function (u) { return !/^Wij vragen niveau/.test(u); });
     var onbekend = soorten(state).length === 0 || ((state.groepen || {}).onbekend);
+    if (geenIct(state)) {
+      return '<section class="tn-blok" aria-labelledby="tn-kop"><div class="tn-getal" aria-hidden="true"><small>SEAL</small>&ndash;</div>' +
+        '<div class="tn-tekst"><h2 id="tn-kop" class="tn-kop">Geen SEAL-niveau nodig voor deze tender</h2>' +
+        '<p>U koopt geen ICT-dienst in. De leverancier bewaart of beheert geen gegevens voor u. Daarom gelden alleen de algemene eisen en de eisen voor persoonsgegevens.</p>' +
+        '<p class="tn-klein">Krijgt de leverancier toch toegang tot uw systemen of bewaart hij gegevens voor u? Kies dan bij stap 1 een soort ICT-inkoop.</p></div></section>';
+    }
     return '<section class="tn-blok" aria-labelledby="tn-kop">' +
       '<div class="tn-getal" aria-hidden="true"><small>SEAL</small>' + v.eis + '</div>' +
       '<div class="tn-tekst"><h2 id="tn-kop" class="tn-kop">SEAL-niveau voor deze tender: ' + v.eis + '</h2>' +
       (v.streef > v.eis ? '<p><strong>Wie SEAL-' + v.streef + ' haalt, krijgt extra punten bij de gunning.</strong></p>' : '') +
       '<p>' + esc(BETEKENIS[v.eis] || '') + '</p>' +
-      '<p class="tn-assen">Kritikaliteit K' + v.K + ' en gegevens D' + v.D + '.</p></div>' +
+      '</div>' +
       '</section>' +
       (v.twijfel ? '<div class="melding melding--waarschuwing"><p>De soort tender is niet bekend. Wij rekenen voorlopig met het strengste niveau.</p></div>' : '') +
       (onbekend ? '<p class="tn-klein">Gegevens die nog onbekend zijn, tellen nog niet mee. Het niveau kan omhoog als ze bekend zijn.</p>' : '') +
       (o.kort ? '' : '<h3 class="tn-sub">Waarom dit niveau</h3><ul class="lijst">' + uitleg.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>') +
       '<details class="uitklap tn-details"><summary>Hoe is dit berekend?</summary><div class="uitklap__inhoud">' +
       '<p>Twee vaste vragen bepalen het niveau: hoe lang kan uw organisatie zonder deze dienst (K), en wat kan iemand met de gegevens als ze op straat liggen (D). K staat vast per soort tender, D per soort gegevens. De hoogste telt; SEAL-2 is altijd de ondergrens.</p>' +
+      '<p class="tn-assen">Uw tender: kritikaliteit K' + v.K + ' en gegevens D' + v.D + '.</p>' +
       matrixTabel(v) +
       '<ul class="tn-klein">' + (v.redenen || []).map(function (r) { return '<li>' + esc(String(r).replace(/^[A-Z][A-Za-z0-9-]*:\s*/, '')) + '</li>'; }).join('') + '</ul>' +
       '</div></details>';
   }
 
-  CS.tenderNiveau = { voorstel: voorstel, html: html, soorten: soorten };
+  CS.tenderNiveau = { voorstel: voorstel, html: html, soorten: soorten, geenIct: geenIct };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.tenderNiveau;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

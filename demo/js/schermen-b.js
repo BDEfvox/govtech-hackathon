@@ -668,7 +668,7 @@
       }
       if (e.ondergrens) { h += '<p class="eis__ondergrens"><strong>Ondergrens:</strong> ' + esc(e.ondergrens) + '</p>'; }
       if (e.onderbouwing) { h += '<p class="eis__onderbouwing-weergave"><strong>Onderbouwing van de afwijking:</strong> ' + esc(e.onderbouwing) + '</p>'; }
-      if (e.bron) { h += '<p class="eis__bron"><small>Bron: ' + esc(e.bron) + '</small></p>'; }
+      if (e.bron) { h += '<p class="eis__bron"><small>Bron: ' + esc(CS.eisenRapport ? CS.eisenRapport.bronTekst(e.bron) : e.bron) + '</small></p>'; }
       h += '<div class="print-verberg"><button type="button" class="knop knop--secundair knop--klein" data-eisactie="wijzig">Wijzig<span class="verborgen"> ' + esc(e.titel) + '</span></button>' +
         (e.geleerd ? ' <button type="button" class="knop knop--link knop--klein" data-eisactie="origineel">Terug naar origineel</button>' : '') + '</div>';
     }
@@ -703,6 +703,11 @@
       var buiten = lijstVan(aanwezig && CS.sjabloon.buitenKolommen ? CS.sjabloon.buitenKolommen(state) : []);
       var h = '<div id="resultaat-melding" aria-live="polite"></div>';
       if (CS.tenderNiveau) { h += CS.tenderNiveau.html(state, { kort: true }); }
+      if (state.snelRoute && (state.kolommen || []).length) {
+        h += '<div class="melding melding--info aangenomen print-verberg"><p><strong>Wij gingen uit van deze gegevens:</strong> ' +
+          esc(state.kolommen.map(function (k) { return k.naam; }).join(', ')) + '. ' +
+          '<a href="#" data-ga="aanleveren">Aanpassen</a></p></div>';
+      }
       if (CS.eisenRapport) { h += CS.eisenRapport.blok(state); }
       var hMeer = h.length;
       if (n && aanwezig) {

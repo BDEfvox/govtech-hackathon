@@ -265,15 +265,19 @@
       '<p class="toelichting">Wij vullen de gegevens in die bij deze soort inkoop horen. U kunt ze later aanpassen.</p>' +
       '<button type="button" class="knop knop--primair" data-actie="snel">Direct naar uw eisen en rapport</button></div>';
   }
+  var MET_BSN = /^(ict-(zaak|dms|burgerzaken|integratie|contact)|soc-|vei-(persoonsgericht|bibob|boa)|inh-salaris|fys-woz)/;
   function snelRoute(state, app) {
     var a = aankoopVan(state), t = tenderVan(a.tender);
     var namen = t && Array.isArray(t.datasoorten) && t.datasoorten.length ? t.datasoorten.slice() : ['Naam', 'Adres', 'E-mailadres'];
+    // Bij deze soorten staan vrijwel altijd burgers met hun BSN in het systeem (telt als D3 in de matrix).
+    if (t && MET_BSN.test(t.id)) namen.push('BSN');
     if (!a.naam) a.naam = (t && t.label) || a.tenderAnders || 'Uw inkoop';
     state.aanlevering = 'bestand'; state.bestand = null; state.gekozenItems = [];
     state.plakTekst = namen.join('\n'); ui.modus = 'plak';
     state.groepen = {}; state.verplaatsingen = {}; state.aanpassingen = {};
     bouwKolommen(state);
     state.gegevensBevestigd = true;
+    state.snelRoute = true;
     bewaar(app);
     if (app && typeof app.gaNaar === 'function') app.gaNaar('resultaat');
   }
@@ -430,9 +434,19 @@
       if (!o) { actief = -1; inv.removeAttribute('aria-activedescendant'); }
     }
 
+    // Afkortingen en voorvoegsels: "BZK", "Den haag gemeente", "Provincie Noord-Holland" vinden ook iets.
+    var AFK = { bzk: 'binnenlandse zaken', bz: 'buitenlandse zaken', az: 'algemene zaken', jenv: 'justitie', jv: 'justitie', ocw: 'onderwijs', vws: 'volksgezondheid',
+      ezk: 'economische zaken', ez: 'economische zaken', lnv: 'landbouw', lvvn: 'landbouw', ienw: 'infrastructuur', iw: 'infrastructuur', szw: 'sociale zaken', fin: 'financien', def: 'defensie', mindef: 'defensie' };
+    var STOP = { gemeente: 1, provincie: 1, ministerie: 1, waterschap: 1, van: 1, de: 1, het: 1, en: 1 };
+    function zoekwoorden(term) {
+      var q = norm(term).replace(/[&]/g, '').trim();
+      if (AFK[q.replace(/\s+/g, '')]) q = AFK[q.replace(/\s+/g, '')];
+      var w = q ? q.split(/[^a-z0-9]+/).filter(Boolean) : [];
+      var zonder = w.filter(function (x) { return !STOP[x]; });
+      return zonder.length ? zonder : w;
+    }
     function bouw(term) {
-      var q = norm(term).trim();
-      var woorden = q ? q.split(/\s+/) : [];
+      var woorden = zoekwoorden(term);
       var html = '', n = 0, totaal = 0, afgekapt = false;
       zichtbaar = [];
       var kand = [];
@@ -454,7 +468,9 @@
               if (!raak) return;
             }
             var qs = woorden.join(' ');
-            sc = (zonder === qs || gen === qs) ? 0 : ((zonder.indexOf(qs) === 0 || gen.indexOf(qs) === 0) ? 1 : 2);
+            var plat = function (x) { return x.replace(/[^a-z0-9]+/g, ' ').trim(); };
+            zonder = plat(zonder); var gp = plat(gen);
+            sc = (zonder === qs || gp === qs) ? 0 : ((zonder.indexOf(qs) === 0 || gp.indexOf(qs) === 0) ? 1 : 2);
           }
           if (sc < beste) beste = sc;
           treffers.push({ naam: naam, sc: sc });
@@ -471,7 +487,7 @@
         html += '<li role="presentation" class="zoeklijst__groep">' + esc(g.label) + '</li>';
         for (var i = 0; i < treffers.length; i++) {
           if (n >= MAX_ORG) { afgekapt = true; break; }
-          zichtbaar.push({ naam: treffers[i].naam, g: g });
+          zichtbaar.push({ naam: treffers[i].naam, g: g, sc: treffers[i].sc });
           html += '<li role="option" class="zoeklijst__optie" id="org-opt-' + n + '" data-i="' + n + '" aria-selected="false">' + esc(treffers[i].naam) + '</li>';
           n++;
         }
@@ -531,9 +547,13 @@
       a.organisatie = v;
       var nv = norm(v).trim(), gevonden = null;
       for (var i = 0; i < index.length; i++) if (index[i].nn === nv) { gevonden = index[i]; break; }
+      toon(v);
+      // Getypt maar niet precies: precies één treffer telt als gekozen (naam blijft zoals getypt).
+      if (!gevonden && zichtbaar.length === 1) gevonden = { g: zichtbaar[0].g, naam: zichtbaar[0].naam };
+      if (!gevonden) { var exact = zichtbaar.filter(function (z) { return z.sc === 0; }); if (exact.length === 1) gevonden = { g: exact[0].g, naam: exact[0].naam }; }
+      if (gevonden && gevonden.naam && norm(gevonden.naam) !== nv) a.organisatie = gevonden.naam;
       a.organisatieGroep = gevonden ? (gevonden.g.id || '') : '';
       a.bestuurslaag = gevonden ? (gevonden.g.bestuurslaag || '') : '';
-      toon(v);
       bewaar(app);
     }
 
@@ -762,9 +782,9 @@
       stappen: ['Welke gegevens van de e-mail heeft u nodig? Bijvoorbeeld afzender, onderwerp en datum.', 'Typ of plak die namen hieronder. Of exporteer de map vanuit Outlook naar CSV en kies het bestand.'] },
 
     { id: 'papier', groep: 'Niet digitaal', titel: 'Papier', sub: 'dossiers, formulieren',
-      stappen: ['Pak een voorbeeld van het formulier of de lijst.', 'Typ de koppen of velden over, één per regel.', PLAKKEN] },
+      stappen: ['Pak een voorbeeld van het formulier of de lijst.', 'Typ de koppen of velden over, één per regel.', PLAKKEN, 'Liever niet overtypen? Klik op "Kies zelf uit een lijst van gegevenssoorten" en vink aan wat erop staat.'] },
     { id: 'microfiche', groep: 'Niet digitaal', titel: 'Microfiche', sub: '',
-      stappen: ['Pak een voorbeeld van een fiche of de index erbij.', 'Typ de koppen of velden over, één per regel.', PLAKKEN] },
+      stappen: ['Pak een voorbeeld van een fiche of de index erbij.', 'Typ de koppen of velden over, één per regel.', PLAKKEN, 'Liever niet overtypen? Klik op "Kies zelf uit een lijst van gegevenssoorten" en vink aan wat erop staat.'] },
     { id: 'tapes', groep: 'Niet digitaal', titel: 'Back-uptapes', sub: '',
       stappen: [BEHEERDER, 'Vraag ook uit welk systeem de tapes komen en om de recordbeschrijving.', 'Plak de namen hieronder.'] },
 
@@ -1233,7 +1253,7 @@
       if (!b) return [{ veldId: 'aanleveren-bron-keuze', tekst: 'Kies waar uw gegevens staan.' }];
       if (ui.modus === 'catalogus') return [{ veldId: 'catalogus-zoek', tekst: 'Kies minstens één gegeven.' }];
       var plakken = b.id !== 'zelf' && !(ui.modus === 'bestand' || (!ui.modus && b.id === 'computer'));
-      if (plakken) return [{ veldId: 'aanleveren-plak', tekst: 'Plak minstens één kolomnaam.' }];
+      if (plakken) return [{ veldId: 'aanleveren-plak', tekst: 'Plak of typ minstens één kolomnaam. Geen lijst bij de hand? Klik dan op "Kies zelf uit een lijst van gegevenssoorten".' }];
       var veld = !b ? 'aanleveren-bron-keuze' : (b.id === 'zelf' ? 'catalogus-zoek' : (ui.modus === 'bestand' || (!ui.modus && b.id === 'computer') ? 'aanleveren-bestand-knop' : 'aanleveren-plak'));
       return [{ veldId: veld, tekst: 'Kies minstens één gegeven.' }];
     }
@@ -1397,10 +1417,8 @@
     var voorbeeld = /^Voorbeeld:/.test((state.aankoop || {}).naam || '');
     return '<div class="profiel" id="gegevens-profiel">' +
       (voorbeeld ? '<p class="profiel__voorbeeld"><span class="casussen__label">Voorbeeld</span> ' + esc(String(state.aankoop.naam).replace(/^Voorbeeld: /, '')) + '</p>' : '') +
-      '<p class="profiel__regel">' + esc(ind.profielRegel(p)) + '</p>' +
-      '<details class="uitklap"><summary>Waarom dit profiel?</summary>' +
-      '<p class="toelichting">Het profiel volgt de classificatietoets (beta): hoe kritiek het proces is, hoe snel het weer moet werken (B), hoe betrouwbaar de gegevens moeten zijn (I) en hoe vertrouwelijk (V). Bij B en I telt de hoogste score. Het wordt nooit opgeteld.</p>' +
-      '<ul class="lijst">' + p.redenen.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></details></div>';
+      // Het niveau komt uit de matrix op stap 4; het oude B/I/V-profiel tonen we hier niet meer (minder codes).
+      '</div>';
   }
 
   function soortenHulpHtml() {
@@ -1538,7 +1556,7 @@
       if (!(state.kolommen || []).length) {
         return [{ veldId: 'titel', tekst: 'Er zijn geen gegevens. Ga terug en lever een bestand aan of kies gegevens.' }];
       }
-      state.gegevensBevestigd = true;
+      state.gegevensBevestigd = true; state.snelRoute = false;
       if (CS.geheugen) CS.geheugen.bewaar(state);
       return [];
     }

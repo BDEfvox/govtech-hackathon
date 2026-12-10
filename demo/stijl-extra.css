@@ -117,15 +117,16 @@ table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 
 .r-eisen{padding-left:22px;margin:4px 0}.r-eisen li{margin:3px 0}
 .r-klein{font-size:12.5px;color:#555}
 .r-voet{margin-top:26px;border-top:1px solid #ccc;padding-top:10px;font-size:12.5px;color:#444}
-.r-logovak{display:inline-block;border:1px dashed #aaa;color:#888;font-size:11px;font-weight:normal;padding:6px 8px;margin-right:8px;vertical-align:middle}
+.r-logovak{display:inline-block;width:8px;height:28px;background:var(--accent,#154273);margin-right:10px;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#print-vak{display:none}
 .r-demo{font-size:11px;color:#777;border-top:1px solid #ddd;margin-top:16px;padding-top:6px}
 .r-getal{flex:none;border-radius:50%;background:var(--accent,#154273);color:#fff;font-weight:bold;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .r-getal small{font-size:13px;letter-spacing:2px;margin-bottom:4px}
 .r-afvallers li{margin:3px 0}
 @media print{
-  body.print-rapport *{visibility:hidden}
-  body.print-rapport .e-rapport,body.print-rapport .e-rapport *{visibility:visible}
-  body.print-rapport .e-rapport{position:absolute;left:0;top:0;width:100%}
+  body.print-rapport > *:not(#print-vak){display:none!important}
+  body.print-rapport #print-vak{display:block!important}
+  #print-vak .e-rapport{margin:0;padding:0;border:0;box-shadow:none}
   .r-uitkomst,.r-getal{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .e-rapport h2,.e-rapport h3{break-after:avoid}.r-eisen li{break-inside:avoid}
 }
