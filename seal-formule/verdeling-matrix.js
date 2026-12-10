@@ -89,8 +89,9 @@ if (process.argv.includes('--schrijf')) {
     '(`kd-per-soort.yaml`, MATRIX-K-D.md hoofdstuk 0). Het niveau komt uit dezelfde code als de actieve demo-site ' +
     '(`sites/demo/js/matrix.js`). Vervangt de cijfers van formule v3 (78% SEAL-2, 1,1% SEAL-4), die nog in oudere teksten staan.');
   md.push('');
-  md.push('**Let op:** dit is het niveau zonder kolomkoppen. In de demo kunnen aangevinkte gegevens D alleen verhogen ' +
-    '(het voorbeeld zaaksysteem gaat met BSN van D2 naar D3, dus van SEAL-2 naar SEAL-3). De verdeling is een ondergrens. ' +
+  md.push('**Let op:** dit is het niveau zonder kolomkoppen en zonder antwoorden in stap 1. In de demo kunnen aangevinkte ' +
+    'gegevens D alleen verhogen (het voorbeeld zaaksysteem gaat met BSN van D2 naar D3, dus van SEAL-2 naar SEAL-3), en ' +
+    'de antwoorden over uitval en vervangbaarheid kunnen K en V alleen verhogen. De verdeling is een ondergrens. ' +
     'De standaardwaarden per soort zijn een teamvoorstel; het Kantoor (een concept) zou ze vaststellen.');
   md.push('');
   md.push('## Per tender (' + getal(n) + ')');
@@ -103,7 +104,10 @@ if (process.argv.includes('--schrijf')) {
   md.push('- Geen enkele tender komt onder SEAL-2: de vloer geldt altijd.');
   md.push('- SEAL-4 als harde eis: ' + tel.eis[4] + ' tenders (' + eisVier.map(([s, p]) => s + ' ' + p.n).join(', ') +
     '). Alleen bij levensgevaar of staatsgeheim (D4).');
-  md.push('- SEAL-4 als streefniveau (eis 3, extra punten voor 4): ' + tel.streef[4] + ' tenders in ' + vier.length + ' soorten.');
+  const streefVier = vier.filter(([, p]) => p.eis === 3);
+  md.push('- SEAL-4 als streefniveau (eis 3, extra punten voor 4): ' + streefVier.reduce((t, [, p]) => t + p.n, 0) +
+    ' tenders in ' + streefVier.length + ' soorten. Samen met de ' + tel.eis[4] + ' tenders met eis 4 hebben ' +
+    tel.streef[4] + ' tenders streefniveau 4.');
   md.push('');
   md.push('## Per soort (' + soorten.length + ' soorten in de tabel, niet gewogen)');
   md.push('');

@@ -230,7 +230,7 @@ def genereer_matrix():
                   'atlas_vloer', 'integriteit5_min', 'verzwaring', 'zeer_gevoelig')
     data = {sleutel: m[sleutel] for sleutel in uit_matrix}
     data.update({sleutel: s[sleutel] for sleutel in ('label', 'd_per_gegevenssoort', 'soorten')})
-    kop = ('// Gegenereerd door sites/demo/tools/maak_matrix.py uit seal-formule/matrix-k-d.yaml en kd-per-soort.yaml. '
+    kop = ('// Gegenereerd door sites/demo/tools/genereer.py (stap matrix) uit seal-formule/matrix-k-d.yaml en kd-per-soort.yaml. '
            'Niet met de hand wijzigen.')
     uit = _schrijf('matrix-regels.js', _cs(kop, 'matrixRegels', _json(data, sort_keys=True)))
     return f"{uit} ({len(s['soorten'])} soorten)"

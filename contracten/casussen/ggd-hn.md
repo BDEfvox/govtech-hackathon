@@ -1,7 +1,7 @@
 # Standaardprogrammatuur via een reseller, GGD Hollands Noorden (TenderNed TN-580905)
 
 Concept, opgesteld met behulp van AI. Nog niet getoetst door een jurist. Geen juridisch advies.
-Gegenereerd door `regels/maak_casussen.py` met `regels/selecteer.py`, zonder taalmodel. Bron: `cases/tenderned-standaardprogrammatuur-ggd-hn.md`.
+Gegenereerd door `contracten/regels/maak_casussen.py` met `contracten/regels/selecteer.py`, zonder taalmodel. Bron: `cases/tenderned-standaardprogrammatuur-ggd-hn.md` in de [starter-repo van GovTechNL](https://github.com/govtechnl/onegov3-inkooptafel) (CC BY 4.0).
 
 ## Invoer
 

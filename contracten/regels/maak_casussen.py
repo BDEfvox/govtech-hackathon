@@ -26,7 +26,8 @@ def markdown(c):
     n = Counter(a['groep'] for a in af)
     L = ['# %s' % c['titel'], '',
          'Concept, opgesteld met behulp van AI. Nog niet getoetst door een jurist. Geen juridisch advies.',
-         'Gegenereerd door `regels/maak_casussen.py` met `regels/selecteer.py`, zonder taalmodel. Bron: `%s`.' % c['bron'], '',
+         ('Gegenereerd door `contracten/regels/maak_casussen.py` met `contracten/regels/selecteer.py`, zonder taalmodel. '
+          'Bron: `%s` in de [starter-repo van GovTechNL](https://github.com/govtechnl/onegov3-inkooptafel) (CC BY 4.0).') % c['bron'], '',
          '## Invoer', '',
          '- **Niveau: SEAL-%d (AANNAME).** %s' % (c['niveau'], c['niveau_aanname']),
          '- **Tendersoort:** %s' % (', '.join(c['tendersoort']) if isinstance(c['tendersoort'], list) else c['tendersoort']),

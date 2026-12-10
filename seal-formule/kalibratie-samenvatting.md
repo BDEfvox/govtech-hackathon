@@ -1,8 +1,10 @@
 # Kalibratie SEAL-formule versie 3 op TenderNed
 
+> **Historisch.** Stand 9 december 2026. Formule v3 is vervangen door de [matrix K × D](MATRIX-K-D.md); de actuele verdeling staat in [verdeling-matrix.md](verdeling-matrix.md).
+
 De verdeling volgt grotendeels uit onze eigen standaardwaarden per tendersoort en is dus geen bewijs dat de formule klopt; ze laat alleen zien dat hij niet alles hoog inschaalt.
 
-Concept, indicatief; regels uit seal-formule.yaml, vervangtijd per tendersoort uit de YAML tenzij anders vermeld. De eerdere inschatting (bestandsnamen contracten/per-tendersoort) is een eigen schatting, geen waarheid.
+Concept, indicatief; regels uit seal-formule.yaml, vervangtijd per tendersoort uit de YAML tenzij anders vermeld. De eerdere inschatting (bestandsnamen in contracten/sjablonen/per-tendersoort) is een eigen schatting, geen waarheid.
 
 Totaal aantal tenders in de tendersoorten van de YAML: 7815. Zonder beschrijving in raw.json (alleen titel gebruikt): 0. Het kalibratiescript is `kalibreer.py`; de ruwe invoer (`onderzoek/tenders-indeler/raw.json`, de beschrijvingen van de tenders) maakt geen deel uit van deze repository, dus het script draait alleen als dat bestand wordt aangeleverd.
 
