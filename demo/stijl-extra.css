@@ -164,3 +164,6 @@ input::placeholder, textarea::placeholder { color: #6b6b6b; }
 .r-eisen .r-reden{display:block;margin-top:2px}
 @media print{.r-eistekst{display:none}}
 .r-eisen .r-reden + br{display:none}
+.r-logo{height:40px;width:auto;margin-right:14px;vertical-align:middle}
+@media print{.r-logo{height:14mm}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

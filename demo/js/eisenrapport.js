@@ -2,7 +2,7 @@
 // Eisen: CS.selectie (141 eisen, zelfde regels als contracten/regels/selecteer.py). Niveau: CS.tenderNiveau (matrix K x D).
 // Bijlagen voor de bonuspunten: C6 register (CS.register), C5 landingszones en C1 open source (CS.bijlagen),
 // C2 volwassenheidsmodel (contracten/volwassenheid/domeinen.yaml), C3 gezamenlijke inkoop.
-// Huisstijl alleen in het eindproduct; nagebouwd, zonder logo en met een demoregel.
+// Huisstijl alleen in het eindproduct: kleur, letter en logo van de verzender (CS.logos), verder overal dezelfde opmaak; met een demoregel.
 // Vaste regels, geen taalmodel. Concept, opgesteld met behulp van AI; niet getoetst door een jurist. Geen juridisch advies.
 (function (root) {
   var CS = root.CS = root.CS || {};
@@ -32,7 +32,7 @@
     return o;
   }
   // Kleuren en letter: officiele bronnen per waarde in database/huisstijlen.json (10 dec 2026): huisstijlhandboek of
-  // design tokens van de organisatie zelf, en de letter van eigen aanbestedingsstukken op TenderNed. Geen logo's: hergebruik niet toegestaan.
+  // design tokens van de organisatie zelf, en de letter van eigen aanbestedingsstukken op TenderNed. Logo's uit database/logos (bron per logo in BRONNEN.md), alleen voor de demo.
   // Adres, partijzin en inkoopvoorwaarden: database/organisaties.yaml (PR 51).
   var HUISSTIJL = {
     'Den Haag': { kleur: '238541', kleur2: '1260A1', font: 'Georgia', fontKop: 'Arial', web: 'Georgia, "Times New Roman", serif', webKop: 'Arial, sans-serif',
@@ -65,7 +65,7 @@
   }
   function huisstijl(state) {
     var sl = huisstijlSleutel(state), h = HUISSTIJL[sl] || {};
-    return { eigen: !!sl, naam: sl, kleur: h.kleur || '154273', kleur2: h.kleur2 || h.kleur || '154273', font: h.font || 'Calibri', fontKop: h.fontKop || h.font || 'Calibri', web: h.web || '', webKop: h.webKop || '',
+    return { eigen: !!sl, naam: sl, logo: (sl && CS.logos && CS.logos[sl]) || null, kleur: h.kleur || '154273', kleur2: h.kleur2 || h.kleur || '154273', font: h.font || 'Calibri', fontKop: h.fontKop || h.font || 'Calibri', web: h.web || '', webKop: h.webKop || '',
       partij: (dbOrg(sl) || {}).partij || h.partij || '',
       sjabloon: dbOrg(sl) ? 'contracten/organisaties/' + dbOrg(sl).id + '-sjabloon-seal' : '',
       voorwaarden: (dbOrg(sl) && dbOrg(sl).voorwaarden ? 'ICT: ' + dbOrg(sl).voorwaarden.ict + '. Overig: ' + dbOrg(sl).voorwaarden.overig + '.' : '') || h.voorwaarden || (groepVan(state) === 'gemeente' ? '[CONTROLEREN: voorstel GIBIT 2025 en VNG Model Algemene Inkoopvoorwaarden 2024]' : '[CONTROLEREN: ARBIT-2022 of de eigen inkoopvoorwaarden]') };
@@ -448,7 +448,7 @@
     var v = s.niveau, hs = huisstijl(state);
     var datum = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
     var h = '<article class="e-rapport" style="--accent:#' + hs.kleur + ';--accent2:#' + hs.kleur2 + (hs.web ? ';font-family:' + esc(hs.web) : '') + (hs.webKop ? ';--kopletter:' + esc(hs.webKop) : '') + '">' +
-      '<header class="r-kop"><div class="r-org"><span class="r-logovak" aria-hidden="true"></span>' + esc(opdrachtgever(state)) + '</div><div class="r-stempel concept">Concept</div></header>' +
+      '<header class="r-kop"><div class="r-org">' + (hs.logo ? '<img class="r-logo" src="' + hs.logo.svg + '" alt="Logo ' + esc(hs.naam) + '">' : '<span class="r-logovak" aria-hidden="true"></span>') + (hs.logo && hs.logo.naamInLogo ? '<span class="sr-only">' + esc(opdrachtgever(state)) + '</span>' : esc(opdrachtgever(state))) + '</div><div class="r-stempel concept">Concept</div></header>' +
       '<h1>Beschermingsniveau en eisen</h1><p class="r-sub">' + esc(aankoop(state).naam || tenderLabel(state)) + ' &middot; ' + esc(datum) + '</p>' +
       (s.geenIct ? '<section class="r-uitkomst"><div class="r-getal"><small>SEAL</small>&ndash;</div><div><p><strong>Geen SEAL-niveau nodig: u koopt geen ICT-dienst in.</strong></p><p>De leverancier bewaart of beheert geen gegevens voor u. Alleen de algemene eisen en de eisen voor persoonsgegevens gelden.</p>' :
       '<section class="r-uitkomst"><div class="r-getal"><small>SEAL</small>' + v.eis + '</div><div><p><strong>Uw contract vraagt SEAL-niveau ' + v.eis + '.</strong>' +
@@ -542,13 +542,13 @@
     if (om) {
       var slotregel = p('Beschermingsniveau: ' + (s.geenIct ? 'geen SEAL-niveau nodig.' : 'SEAL ' + s.niveau.eis + '.') + ' De onderbouwing en de volledige eisen staan hieronder; zij gaan voor als zij strenger zijn dan de algemene voorwaarden.', true);
       var bronregel = { soort: 'klein', runs: [{ t: 'Opmaak nagebouwd naar: ' + om.bron.label + ', ' + om.bron.url }] };
-      return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, kopLinks: om.kopLinks, kopRegel2: om.kopRegel2, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.fontKop,
+      return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, kopLinks: om.kopLinks, kopRegel2: om.kopRegel2, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.fontKop,
         voetregels: om.voetregels, status: 'Concept', demo: true,
-        blokken: om.voor.concat([slotregel, { soort: 'pagina' }], CS.docx.vanHtml(html(state, true)), om.na, [bronregel]) });
+        blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(om.voor, [slotregel, { soort: 'pagina' }], CS.docx.vanHtml(html(state, true)), om.na, [bronregel]) });
     }
     var na = [{ soort: 'h2', runs: [{ t: 'Ondertekening' }] }, p('Aldus overeengekomen en in tweevoud ondertekend,'),
       p((huisstijl(state).plaats || orgKort(state)) + ', ..................          ..................., ..................'), p('[naam en functie ondertekenaar]          [naam en functie Leverancier]')];
-    return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.fontKop,
+    return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.fontKop,
       voetregels: ['Paraaf Opdrachtgever:            Paraaf Leverancier:', demoRegel(state)], status: 'Concept', demo: true,
       blokken: voor.concat(CS.docx.vanHtml(html(state, true)), na) });
   }
