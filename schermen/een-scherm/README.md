@@ -24,9 +24,9 @@ Op de telefoon staat het resultaat eerst en schuiven de keuzes als lade omhoog.
 
 | | klikken | toetsaanslagen | meetmomenten | woorden in beeld |
 |---|---|---|---|---|
-| 1280, muis | 30 | 332 | 17 | 1280 |
-| 390, muis | 32 | 332 | 19 | 978 |
-| 1280, toetsenbord | 0 | 571 | 17 | 1282 |
+| 1280, muis | 30 | 332 | 17 | 1440 |
+| 390, muis | 32 | 332 | 19 | 1137 |
+| 1280, toetsenbord | 0 | 576 | 17 | 1459 |
 
 Eén scherm met drie tabbladen (geen stappen); het contract is altijd 1 klik ver. Toetsaanslagen zijn vooral twee redenen,
 een omschrijving en een eigen eis. Woorden: elke regel tekst die op een meetmoment in beeld staat, één keer.
@@ -36,5 +36,5 @@ een omschrijving en een eigen eis. Woorden: elke regel tekst die op een meetmome
 - Geen citaten: de browser heeft geen bronnen, dus open plekken zeggen "nog geen citaat" (zelf invullen kan wel).
 - Geen echt Kantoor: zaken blijven in deze browser; daardoor kan niets definitief worden en is er geen knop voor.
 - Geen Word (de voorlopige kern weigert het); wel afdrukken, HTML en CSV.
-- Noodoplossingen: "3 erbij, 1 eraf" en "bepaalt het niveau" leidt het scherm af uit de kern.
+- Noodoplossing: "3 erbij, 1 eraf" leidt het scherm zelf af; de kern heeft daar nu `verschil(voor, na)` voor. "Bepaalt het niveau" komt uit `niveau.bepaaldDoor` van de kern.
 - Niet met een echte schermlezer of op een echte telefoon geprobeerd.

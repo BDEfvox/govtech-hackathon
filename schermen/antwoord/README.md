@@ -23,7 +23,7 @@ voorlopig met woord en gestreepte rand, antwoorden terug te openen via de pillen
 
 **De maat** (standaardtaak tot en met het contractsjabloon, geteld door `doorloop.mjs`)
 2 schermen (vraag, antwoord), 15 toestanden, 26 klikken, 90 toetsaanslagen (30 vraag, 19 organisatie en aantal, 41 reden),
-ongeveer 1200 woorden (1201 op 1280, 1155 op 390). Woorden = elke zichtbare regel die nieuw is per toestand;
+ongeveer 1250 woorden (1260 op 1280, 1214 op 390). Woorden = elke zichtbare regel die nieuw is per toestand;
 ingeklapte delen en de tekst van het sjabloon tellen niet mee.
 
 **Bewijs**: `node schermen/antwoord/doorloop.mjs` (file:// en server, 1280 en 390, plus randgevallen); foto's in `schermfotos/`.

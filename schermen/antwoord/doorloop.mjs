@@ -264,13 +264,16 @@ async function randgevallen(url) {
   await klik('g:openbaar:nee');
   await klik('g:identificatienummer:ja');
   await klik('g:persoonsgegevens:ja');
+  // Een zaaksysteem is zelf al klasse D3: alleen een zwaarder antwoord (hier: levensgevaar) kan weer omlaag.
+  await klik('g:levensgevaar:ja');
   await klik('rest-nee');
-  await klik('q:als:identificatienummer');
-  await klik('overnemen:identificatienummer');
+  toets(await js(`window.__antwoord.dossier().niveau.geldend === 4`), 'met gegevens die iemand in gevaar brengen geldt niveau 4');
+  await klik('q:als:levensgevaar');
+  await klik('overnemen:levensgevaar');
   toets(await js(`!!document.getElementById('verlaging')`), 'een verlaging vraagt eerst een reden');
-  await vul('v:verlaging', 'Het BSN blijft buiten dit systeem.');
+  await vul('v:verlaging', 'Afgeschermde adressen blijven buiten dit systeem.');
   await klik('verlaging-ok');
-  toets(await js(`window.__antwoord.dossier().niveau.geldend === 2`), 'na de reden geldt niveau 2');
+  toets(await js(`window.__antwoord.dossier().niveau.geldend === 3`), 'na de reden geldt niveau 3');
   await klik('u:f:nieuw');
   await vul('v:nieuw-titel', 'Koppeling met de zaakafhandeling');
   await vul('v:nieuw-tekst', 'Leverancier levert een koppeling met open standaarden.');

@@ -117,10 +117,11 @@ async function maakTab(cdp, breedte, hoogte) {
   }
   async function punt(selector) {
     await wachtOp(`!!document.querySelector(${JSON.stringify(selector)})`, selector);
-    // Alleen scrollen als het element niet vrij in beeld staat (de kop en de onderbalk blijven plakken).
+    // Alleen scrollen als het element niet vrij in beeld staat (de kop en de onderbalk blijven plakken). Ligt een
+    // voorouder onder de muis, dan staat het element zelf daar niet (uit beeld gescrold in de lade): ook dan scrollen.
     const r = await js(`(() => { const e = document.querySelector(${JSON.stringify(selector)});
       const vrij = () => { const r = e.getBoundingClientRect(), x = r.left + Math.min(r.width / 2, 40), y = r.top + r.height / 2, h = document.elementFromPoint(x, y);
-        return { x, y, ok: !!h && (h === e || e.contains(h) || h.contains(e) || h.closest('label') === e.closest('label') && !!e.closest('label')) }; };
+        return { x, y, ok: !!h && (h === e || e.contains(h) || h.closest('label') === e.closest('label') && !!e.closest('label')) }; };
       let p = vrij(); if (!p.ok) { e.scrollIntoView({ block: 'center' }); p = vrij(); } return p; })()`);
     if (!r.ok) throw new Error('Niet aanklikbaar (iets ligt eroverheen): ' + selector);
     return r;
@@ -241,13 +242,21 @@ async function standaardtaak(tab, hand, fotos) {
   // Verlagen vraagt een reden (regel van de kern); annuleren laat de keuze staan.
   // Dit is een controle, geen deel van de taak: het telt niet mee in de maat.
   const voorControle = { ...tab.maat, gezien: new Set(tab.maat.gezien) };
-  await hand.antwoord('g-bijzonder', 'nee');
-  await hand.antwoord('g-identificatienummer', 'nee');
-  await wachtOp(`!!document.querySelector('[data-formulier="g-identificatienummer"]')`, 'redenformulier bij verlagen');
+  // Een zaaksysteem is zelf al klasse D3: alleen een zwaarder antwoord (hier: levensgevaar) kan weer omlaag.
+  await hand.antwoord('g-levensgevaar', 'ja');
+  await hand.antwoord('g-levensgevaar', 'nee');
+  await wachtOp(`!!document.querySelector('[data-formulier="g-levensgevaar"]')`, 'redenformulier bij verlagen');
   await toestand();
-  controle(await js(`document.querySelector('input[name="g-identificatienummer"][value="ja"]').checked`), 'verlagen zonder reden gaat niet in');
-  await hand.klik('[data-formulier="g-identificatienummer"] button[type="button"]');
-  await hand.antwoord('g-bijzonder', 'weet-ik-niet');
+  controle(await js(`document.querySelector('input[name="g-levensgevaar"][value="ja"]').checked`), 'verlagen zonder reden gaat niet in');
+  await hand.klik('[data-formulier="g-levensgevaar"] button[type="button"]');
+  await hand.antwoord('g-levensgevaar', 'nee');
+  await hand.vul('[data-formulier="g-levensgevaar"] textarea[name="reden"]', 'Afgeschermde adressen blijven buiten dit systeem.');
+  await hand.vul('[data-formulier="g-levensgevaar"] input[name="naam"]', 'Controle');
+  await hand.klik('[data-formulier="g-levensgevaar"] button[type="submit"]');
+  await toestand();
+  controle(await js(`document.querySelector('input[name="g-levensgevaar"][value="nee"]').checked`), 'verlagen met reden gaat in');
+  // De naam hoort bij de controle, niet bij de taak: weer leeg, zodat de taak haar zelf invult.
+  await js(`(() => { const n = document.querySelector('[data-fk="uwnaam"]'); n.value = ''; n.dispatchEvent(new Event('change')); })()`);
   Object.assign(tab.maat, voorControle);
   if (smal) { await hand.klik('[data-fk="sluit"]'); await toestand(); }
 
@@ -295,11 +304,11 @@ async function standaardtaak(tab, hand, fotos) {
   // 5. Wat gaat naar het Kantoor, en met welke status.
   await hand.klik('[data-fk="tab-kantoor"]');
   await toestand();
-  controle(await js(`document.querySelectorAll('[data-zaak]').length === 2`), 'twee zaken staan klaar: de toevoeging en de beoordeling');
+  controle(await js(`[...document.querySelectorAll('[data-zaak]')].map((z) => z.dataset.zaak).sort().join(' ') === 'eis-toevoegen rechtmatigheid ter-kennisname'`), 'drie zaken staan klaar: de toevoeging, de weggehaalde eis ter kennisname en de beoordeling');
   await foto('kantoor');
   await hand.klik('[data-fk="verstuur"]');
   await toestand();
-  controle(await js(`document.querySelectorAll('#verstuurd [data-zaak]').length === 2 && /wacht op een besluit/.test(document.getElementById('verstuurd').textContent)`), 'verstuurd, status "wacht op een besluit"');
+  controle(await js(`document.querySelectorAll('#verstuurd [data-zaak]').length === 3 && /wacht op een besluit/.test(document.getElementById('verstuurd').textContent) && /ter kennisname, geldt al/.test(document.getElementById('verstuurd').textContent)`), 'verstuurd, status "wacht op een besluit"; de weggehaalde eis ligt er ter kennisname');
 
   // 6. Het contractsjabloon en waarom het niet definitief mag.
   await hand.klik('[data-fk="tab-contract"]');
@@ -388,11 +397,12 @@ async function zijpaden(tab, hand) {
   controle((await dossier()).wijzigingen.at(-2).status === 'ingetrokken', 'niveauverzoek ingetrokken');
 
   // Verlagen met reden: gaat dan wel in.
-  await hand.antwoord('g-bijzonder', 'nee');
-  await hand.antwoord('g-identificatienummer', 'nee');
-  await reden('g-identificatienummer', 'Het systeem verwerkt geen BSN, nagevraagd.');
+  await hand.antwoord('g-levensgevaar', 'ja');
+  controle((await dossier()).niveau.geldend === 4, 'met gegevens die iemand in gevaar brengen: SEAL-4');
+  await hand.antwoord('g-levensgevaar', 'nee');
+  await reden('g-levensgevaar', 'Afgeschermde adressen blijven buiten dit systeem, nagevraagd.');
   d = await dossier();
-  controle(d.invoer.gegevens.identificatienummer === 'nee' && d.niveau.geldend === 2, 'verlagen met reden gaat in: SEAL-2');
+  controle(d.invoer.gegevens.levensgevaar === 'nee' && d.niveau.geldend === 3, 'verlagen met reden gaat in: SEAL-3');
 
   // Voorbeelden: het label "bepaalt het niveau" volgt wat de kern zegt.
   for (const v of Kern.naslag().voorbeelden) {
