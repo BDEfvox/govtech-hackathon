@@ -329,7 +329,10 @@
   function richtlijnenVeld(a) {
     return '<div class="veld"><label class="veld__label" for="aankoop-richtlijnen">Context en richtlijnen voor deze tender <span class="veld__optioneel">(niet verplicht)</span></label>' +
       '<p class="veld__hint">Wat wilt u precies, wat is er bij deze tender bijzonder, welke afspraken of beleid gelden? Dit komt in de tender met motivering, zodat de jurist en latere collega\'s het terug kunnen lezen.</p>' +
-      '<textarea class="invoer" id="aankoop-richtlijnen" rows="5">' + esc(a.richtlijnen || '') + '</textarea></div>';
+      '<textarea class="invoer" id="aankoop-richtlijnen" rows="5">' + esc(a.richtlijnen || '') + '</textarea>' +
+      '<div class="context-bestand"><label class="knop knop--secundair knop--klein" for="aankoop-context-bestand">Word-document toevoegen</label>' +
+      '<input type="file" id="aankoop-context-bestand" class="verborgen" accept=".docx,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">' +
+      ' <span class="veld__hint" id="aankoop-context-status" aria-live="polite">' + (a.contextBestanden && a.contextBestanden.length ? 'Toegevoegd: ' + esc(a.contextBestanden.join(', ')) + '.' : 'Bijvoorbeeld een nota, beleidsstuk of notitie (.docx of .txt). De tekst komt in het vak hierboven; het bestand verlaat uw computer niet.') + '</span></div></div>';
   }
 
   // Keuze "Waarvoor is de tender?": alleen zichtbaar als CS.tendersoorten is geladen.
@@ -667,6 +670,20 @@
         sel.dispatchEvent(new Event('change', { bubbles: true }));
       });
       el.addEventListener('change', function (e) {
+        if (e.target && e.target.id === 'aankoop-context-bestand' && e.target.files && e.target.files[0] && CS.contextBestand) {
+          var f = e.target.files[0], st = el.querySelector('#aankoop-context-status');
+          if (st) st.textContent = 'Bezig met lezen van ' + f.name + '...';
+          CS.contextBestand.leesTekst(f).then(function (tekst) {
+            if (!tekst) throw new Error('In ' + f.name + ' staat geen tekst.');
+            a.richtlijnen = (String(a.richtlijnen || '').trim() ? String(a.richtlijnen).trim() + '\n\n' : '') + 'Uit ' + f.name + ':\n' + tekst;
+            a.contextBestanden = (Array.isArray(a.contextBestanden) ? a.contextBestanden : []).concat([f.name]);
+            var ta = el.querySelector('#aankoop-richtlijnen'); if (ta) ta.value = a.richtlijnen;
+            if (st) st.textContent = 'Toegevoegd: ' + a.contextBestanden.join(', ') + '. U kunt de tekst in het vak aanpassen.';
+            bewaar(app);
+          }).catch(function (x) { if (st) { st.textContent = x.message || 'Dit bestand kon niet worden gelezen.'; st.classList.add('tekst--fout'); } });
+          e.target.value = '';
+          return;
+        }
         if (e.target && e.target.id === 'aankoop-tender') {
           a.tender = e.target.value; a.scope = '';
           var opt = e.target.options[e.target.selectedIndex];

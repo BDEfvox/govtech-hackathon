@@ -46,6 +46,16 @@
     teken(state, e); er().apBewaar(state);
     return { ok: true };
   }
+  function intrekken(state, id) {
+    if (!state.jurist) return { ok: false, fout: 'Log eerst in als jurist.' };
+    var a = ap(state).afgetekend[id];
+    if (!a) return { ok: false, fout: 'Deze eis is niet afgetekend.' };
+    delete ap(state).afgetekend[id];
+    var e = eisen(state).filter(function (x) { return x.id === id; })[0];
+    er().apLog(state, 'aftekening ingetrokken', id, e ? e.titel : id, 'Eerder afgetekend door ' + a.door);
+    er().apBewaar(state);
+    return { ok: true };
+  }
   function aftekenenAlle(state, gelezen) {
     if (!state.jurist) return { ok: false, fout: 'Log eerst in als jurist.' };
     if (!gelezen) return { ok: false, fout: 'Bevestig eerst dat u alle open eisen volledig hebt gelezen.' };
@@ -63,13 +73,15 @@
   // Per artikel in het rapport op het scherm.
   function eisHtml(state, e) {
     var st = status(state, e);
-    if (st.ok) return '<p class="aft aft--ok print-verberg"><span aria-hidden="true">&#10003;</span> Afgetekend door ' + esc(st.af.door) + ' (' + esc(st.af.functie || 'jurist') + ') op ' + esc(tijdNl(st.af.tijd)) + '</p>';
+    if (st.ok) return '<p class="aft aft--ok print-verberg"><span aria-hidden="true">&#10003;</span> Afgetekend door ' + esc(st.af.door) + ' (' + esc(st.af.functie || 'jurist') + ') op ' + esc(tijdNl(st.af.tijd)) + '.' +
+      (state.jurist ? ' <button type="button" class="knop knop--secundair knop--klein" data-actie="af-intrek" data-id="' + esc(e.id) + '">Aftekening intrekken</button>' : '') + '</p>';
     var h = '<p class="aft aft--open print-verberg">' + (st.vervallen ? 'Aftekening vervallen: de tekst is gewijzigd na aftekening door ' + esc(st.vervallen.door) + '.' : 'Nog niet afgetekend door een jurist.');
-    if (state.jurist) h += ' <button type="button" class="knop knop--secundair knop--klein" data-actie="af-teken" data-id="' + esc(e.id) + '">Aftekenen als ' + esc(state.jurist.naam) + '</button>';
+    if (state.jurist) h += ' <button type="button" class="knop knop--primair knop--klein" data-actie="af-teken" data-id="' + esc(e.id) + '">Aftekenen als ' + esc(state.jurist.naam) + '</button>';
+    else h += ' <a href="#aftekenen" class="r-klein">Log in als jurist om af te tekenen.</a>';
     return h + '</p>';
   }
 
-  var ACTIE = { afgetekend: 'Afgetekend', 'aftekening vervallen': 'Aftekening vervallen', weggehaald: 'Weggehaald', toegevoegd: 'Toegevoegd', gewijzigd: 'Tekst gewijzigd', opgenomen: 'Opgenomen', teruggezet: 'Teruggezet', ingelogd: 'Ingelogd', uitgelogd: 'Uitgelogd' };
+  var ACTIE = { afgetekend: 'Afgetekend', 'aftekening vervallen': 'Aftekening vervallen', weggehaald: 'Weggehaald', toegevoegd: 'Toegevoegd', gewijzigd: 'Tekst gewijzigd', opgenomen: 'Opgenomen', teruggezet: 'Teruggezet', ingelogd: 'Ingelogd', 'aftekening ingetrokken': 'Aftekening ingetrokken', uitgelogd: 'Uitgelogd' };
   function paneelHtml(state) {
     var o = overzicht(state), j = state.jurist, log = ap(state).log;
     var pct = o.totaal ? Math.round(100 * o.klaar / o.totaal) : 0;
@@ -83,9 +95,9 @@
     } else {
       h += '<p class="aft-ingelogd">Ingelogd als <strong>' + esc(j.naam) + '</strong> (' + esc(j.functie) + ') sinds ' + esc(tijdNl(j.sinds)) + '. <button type="button" class="knop knop--link knop--klein" data-actie="af-uit">Uitloggen</button></p>';
     }
-    h += '<p class="aft-voortgang"><strong>' + o.klaar + ' van ' + o.totaal + ' eisen afgetekend.</strong>' + (o.compleet ? ' U kunt de tender downloaden.' : ' Nog ' + o.open.length + ' open. Teken af bij elk artikel in het rapport hieronder.') + '</p>' +
+    h += '<p class="aft-voortgang"><strong>' + o.klaar + ' van ' + o.totaal + ' eisen afgetekend.</strong>' + (o.compleet ? ' U kunt de tender downloaden.' : ' Nog ' + o.open.length + ' open. Teken elke eis apart af, onder het artikel in het rapport hieronder.') + '</p>' +
       '<div class="aft-balk" role="progressbar" aria-valuemin="0" aria-valuemax="' + o.totaal + '" aria-valuenow="' + o.klaar + '"><span style="width:' + pct + '%"></span></div>';
-    if (j && o.open.length) {
+    if (false) {
       h += '<div class="aft-alles"><label class="vinkje"><input type="checkbox" id="aft-gelezen"><span>Ik heb alle ' + o.open.length + ' open eisen volledig gelezen en neem er de verantwoordelijkheid voor.</span></label>' +
         '<button type="button" class="knop knop--secundair" data-actie="af-alles">Alle open eisen aftekenen</button><p class="veld__fout aft-fout2" role="alert" hidden></p></div>';
     }
@@ -114,6 +126,7 @@
       if (a === 'af-login') res = inloggen(state, (el.querySelector('#aft-naam') || {}).value, (el.querySelector('#aft-functie') || {}).value);
       else if (a === 'af-uit') uitloggen(state);
       else if (a === 'af-teken') res = aftekenen(state, k.getAttribute('data-id'));
+      else if (a === 'af-intrek') res = intrekken(state, k.getAttribute('data-id'));
       else if (a === 'af-alles') res = aftekenenAlle(state, (el.querySelector('#aft-gelezen') || {}).checked);
       if (!res.ok) {
         var m = el.querySelector(a === 'af-alles' ? '.aft-fout2' : '.aft-fout');
@@ -130,7 +143,7 @@
     }, true);
   }
 
-  CS.aftekenen = { inloggen: inloggen, uitloggen: uitloggen, aftekenen: aftekenen, aftekenenAlle: aftekenenAlle, status: status, overzicht: overzicht, klaar: klaar,
+  CS.aftekenen = { intrekken: intrekken, inloggen: inloggen, uitloggen: uitloggen, aftekenen: aftekenen, aftekenenAlle: aftekenenAlle, status: status, overzicht: overzicht, klaar: klaar,
     eisHtml: eisHtml, paneelHtml: paneelHtml, logCsv: logCsv, koppel: koppel, tijdNl: tijdNl };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.aftekenen;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

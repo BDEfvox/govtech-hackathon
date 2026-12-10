@@ -27,6 +27,8 @@ is('log-CSV heeft kop en status per eis', /^tijd;wie;rol;actie/.test(csv) && /af
 var b = ER.blok(st);
 is('blok toont kloof nu/straks', /Nu en straks/.test(b) && /loopholes/.test(b));
 is('blok toont paneel en downloads', /Aftekenen door de jurist/.test(b) && /id="er-downloads"/.test(b));
+is('intrekken van aftekening', AF.intrekken(st, e1.id).ok && !AF.status(st, e1).ok && ER.aanpassingen(st).log.some(function (x) { return x.actie === 'aftekening ingetrokken'; }));
+is('paneel heeft geen knop om alles tegelijk af te tekenen', !/af-alles/.test(AF.paneelHtml(st)));
 AF.uitloggen(st);
 is('uitloggen', !st.jurist);
 console.log(fout ? fout + ' MISLUKT' : 'alle tests geslaagd');

@@ -228,3 +228,15 @@ input::placeholder, textarea::placeholder { color: #6b6b6b; }
 .recent__thema--gedekt span[aria-hidden] { color: #39870c; font-weight: 700; }
 .recent__thema--deels span[aria-hidden] { color: #e0a800; font-weight: 700; }
 .recent__thema--gat span[aria-hidden] { color: #d52b1e; font-weight: 700; }
+.er-artknoppen { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-start; }
+.er-artknoppen > details[open] { flex-basis: 100%; }
+.r-sectie { border-top: 2px solid #154273; margin-top: 1.5rem; }
+.r-sectie > summary { cursor: pointer; list-style: revert; padding: .5rem 0; }
+.r-sectie > summary h2 { display: inline; margin: 0; }
+.r-sectie__inhoud { font-size: 1rem; }
+.r-sectie__inhoud h3 { font-size: 1.15rem; margin-top: 1.25rem; }
+.r-sectie .r-afvallers li { margin-bottom: .75rem; }
+.r-afv-titel { display: block; font-size: 1.05rem; }
+.r-afv-reden { display: block; font-size: 1rem; line-height: 1.45; }
+.context-bestand { margin-top: .5rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.context-bestand label.knop { cursor: pointer; }

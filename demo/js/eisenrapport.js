@@ -125,7 +125,30 @@
     var ap = pasToe(state, eisen, r, ef.niveau);
     eisen = ap.eisen; r = ap.ruw;
     v = Object.assign({}, v, { eis: ef.niveau, voorgesteld: ef.voorgesteld, afwijkt: ef.afwijkt, reden: ef.reden, wie: ef.wie, uitleg: v.uitleg });
+    r = Object.assign({}, r, { afvallers: lijst(r.afvallers).map(function (a) { return verrijkAfvaller(a, eisen, t, ef.niveau); }) });
     return { niveau: v, ruw: r, eisen: eisen, geenIct: geen, afvallers: lijst(r.afvallers).filter(function (a) { return a.zichtbaar; }), alleAfvallers: lijst(r.afvallers) };
+  }
+
+  // Motivering per eis die afvalt (opdracht: uitleg bij elke eis die afvalt, herleidbaar). Drie verbeteringen, alleen weergave:
+  // 1. een eis voor een andere soort inkoop heet niet 'vervangen' of 'hoger niveau', ook al valt hij eerst op niveau af;
+  // 2. bij 'vervangen' staat welk artikel de strengere variant is (zelfde id-stam, bijv. locatie-1 -> locatie-2);
+  // 3. elke afvaller krijgt de bron van de eis, zodat de weglating herleidbaar is.
+  function stam(id) { return String(id || '').replace(/-\d+$/, ''); }
+  function verrijkAfvaller(a, eisen, tender, niveau) {
+    var e = eisVan(a.id) || {}, uit = Object.assign({}, a, { bron: a.bron || e.bron || '' });
+    if ((a.groep === 'vervangen' || a.groep === 'hoger-niveau') && lijst(e.tendersoorten).length && tender && tender !== 'anders' && lijst(e.tendersoorten).indexOf(tender) < 0) {
+      uit.groep = 'andere-tendersoort';
+      uit.reden = e.afvalreden_tender || ('Alleen bij andere soorten inkoop (' + lijst(e.tendersoorten).slice(0, 3).join(', ') + ').');
+      return uit;
+    }
+    if (a.groep === 'vervangen') {
+      var opvolger = eisen.filter(function (x) { return x.id !== a.id && stam(x.id) === stam(a.id); })[0];
+      uit.vervangenDoor = opvolger ? opvolger.id : '';
+      uit.reden = opvolger
+        ? 'Deze lichtere variant geldt tot en met SEAL-' + Math.max.apply(null, lijst(e.niveaus).length ? e.niveaus : [0]) + '. Op SEAL-' + niveau + ' staat de strengere variant in het contract: artikel "' + opvolger.titel + '". Twee varianten van dezelfde eis naast elkaar zouden elkaar tegenspreken.'
+        : 'Deze eis geldt tot en met SEAL-' + Math.max.apply(null, lijst(e.niveaus).length ? e.niveaus : [0]) + '. Op SEAL-' + niveau + ' regelen strengere artikelen in het contract hetzelfde onderwerp.';
+    }
+    return uit;
   }
 
   // ---------------------------------------------------------------- aanpassen met reden (workflowstap 7)
@@ -301,10 +324,12 @@
     return '<details class="er-aanpas er-wijzig print-verberg"><summary class="knop knop--secundair knop--klein">Wijzig</summary><div class="er-aanpas__vak" data-id="' + esc(e.id) + '">' +
       '<label class="veld__label" for="' + uid + '-tekst">Tekst van dit artikel (elk lid op een eigen regel)</label>' +
       '<textarea class="invoer er-wijzigtekst" id="' + uid + '-tekst" rows="' + Math.min(14, Math.max(5, lijst(e.tekst).length * 3)) + '">' + esc(huidig) + '</textarea>' +
-      (zwaar ? '<p class="r-klein"><strong>Deze eis volgt uit SEAL-' + niveau + ' en wint van een functionele eis.</strong> Weghalen kan alleen als fout in het systeem.</p>' : '') +
       redenVelden(uid, false) +
-      '<div class="er-knoppen"><button type="button" class="knop knop--primair knop--klein" data-actie="er-wijzig">Wijziging opslaan</button>' +
-      '<button type="button" class="knop knop--secundair knop--klein" data-actie="er-weg">Eis weghalen</button></div><p class="r-klein er-fout" role="alert" hidden></p></div></details>';
+      '<div class="er-knoppen"><button type="button" class="knop knop--primair knop--klein" data-actie="er-wijzig">Wijziging opslaan</button></div><p class="r-klein er-fout" role="alert" hidden></p></div></details>' +
+      '<details class="er-aanpas er-verwijder print-verberg"><summary class="knop knop--secundair knop--klein">Verwijder</summary><div class="er-aanpas__vak" data-id="' + esc(e.id) + '">' +
+      (zwaar ? '<p class="r-klein"><strong>Deze eis volgt uit SEAL-' + niveau + ' en wint van een functionele eis.</strong> Verwijderen kan alleen als fout in het systeem.</p>' : '') +
+      redenVelden(uid + '-v', false) +
+      '<div class="er-knoppen"><button type="button" class="knop knop--primair knop--klein" data-actie="er-weg">Eis verwijderen</button></div><p class="r-klein er-fout" role="alert" hidden></p></div></details>';
   }
   function redenVelden(uid, alleenSysteem) {
     return '<fieldset class="er-reden"><legend class="r-klein">Waarom?</legend>' +
@@ -319,7 +344,7 @@
       '<label class="r-klein">De eis (vrije tekst)<br><textarea class="er-tekst" rows="3"></textarea></label><br>' + redenVelden('er-nieuw', false) +
       '<button type="button" class="knop knop--secundair knop--klein" data-actie="er-toevoeg">Eis toevoegen</button><p class="r-klein er-fout" role="alert" hidden></p></div></details>';
   }
-  function terugKnop(id) { return ' <button type="button" class="knop knop--link knop--klein print-verberg" data-actie="er-terug" data-id="' + esc(id) + '">Terugzetten</button>'; }
+  function terugKnop(id) { return ' <button type="button" class="knop knop--secundair knop--klein print-verberg" data-actie="er-terug" data-id="' + esc(id) + '">Terugzetten</button>'; }
   var GEEN_ICT_HOOFDSTUK = { 'Algemeen': 1, 'Financieel en juridisch': 1, 'Specifiek voor deze tendersoort': 1 };
   var GEEN_ICT_EIS = { verwerkersrelatie: 1, doelbinding: 1, geheimhouding: 1, 'beveiliging-1': 1, incidenten: 1, meldplichten: 1, vernietiging: 1, 'bijlage-b': 1 };
   // Bronnen per eis uit de eisendatabase (database/, PR 51; js/eisendatabase.js is daar gegenereerd).
@@ -605,18 +630,20 @@
       nietGekozen.forEach(function (a) { var g = a.groep || 'overig'; if (!per[g]) { per[g] = []; volg.push(g); } per[g].push(a); });
       volg.sort(function (x, y) { return (VOLG.indexOf(x) + 99) % 99 - (VOLG.indexOf(y) + 99) % 99; });
       var mr = misschienRelevant(state, s);
-      h += '<h2>4. Eisen uit de database die niet zijn gekozen (' + nietGekozen.length + ')</h2><p class="r-klein">De database heeft ' + (s.eisen.length + nietGekozen.length) + ' eisen. Elke eis die niet in het contract staat, staat hieronder met de reden.</p>';
+      h += '<details class="r-sectie" id="r-niet-gekozen"><summary><h2>4. Eisen uit de database die niet zijn gekozen (' + nietGekozen.length + ')</h2></summary><div class="r-sectie__inhoud"><p>De database heeft ' + (s.eisen.length + nietGekozen.length) + ' eisen. Elke eis die niet in het contract staat, staat hieronder met de reden en de bron.</p>';
       if (mr.length) {
         h += '<h3>Misschien relevant: u kiest zelf (' + mr.length + ')</h3><p class="r-klein">Deze eisen zijn niet automatisch gekozen, maar kunnen bij uw inkoop passen. Het systeem beslist dit niet: u kiest. Een opgenomen eis komt als artikel in het contract.</p><ul class="r-afvallers r-misschien">' +
-          mr.map(function (a) { return '<li><strong>' + esc(a.titel) + '.</strong> <span class="r-klein">Waarom misschien: ' + esc(a.waarom) + ' Waarom niet gekozen: ' + esc(a.reden || '') + '</span>' +
+          mr.map(function (a) { return '<li><strong class="r-afv-titel">' + esc(a.titel) + '</strong><span class="r-afv-reden"><strong>Waarom misschien:</strong> ' + esc(a.waarom) + '</span><span class="r-afv-reden"><strong>Waarom niet gekozen:</strong> ' + esc(a.reden || '') + '</span>' +
             (knoppen ? ' <button type="button" class="knop knop--secundair knop--klein print-verberg" data-actie="er-opnemen" data-id="' + esc(a.id) + '">Opnemen in contract</button>' : '') + '</li>'; }).join('') + '</ul>';
       }
       h += volg.map(function (g) {
           if (g === 'geen-ict') return '<h3>' + esc(GROEP[g]) + ' (' + per[g].length + ')</h3><p class="r-klein">De leverancier bewaart en beheert geen gegevens voor u. Daarom vervallen: ' +
             esc(per[g].map(function (a) { return a.titel; }).join(', ')) + '.</p>';
           return '<h3>' + esc(GROEP[g] || (g.charAt(0).toUpperCase() + g.slice(1).replace(/-/g, ' '))) + ' (' + per[g].length + ')</h3><ul class="r-afvallers">' +
-            per[g].map(function (a) { return '<li><strong>' + esc(a.titel) + '.</strong> <span class="r-klein">' + esc(a.reden || '') + '</span>' + (knoppen && g === 'weggehaald' ? terugKnop(a.id) : '') + '</li>'; }).join('') + '</ul>';
+            per[g].map(function (a) { return '<li><strong class="r-afv-titel">' + esc(a.titel) + '</strong><span class="r-afv-reden"><strong>Reden:</strong> ' + esc(a.reden || '') + '</span>' +
+              (a.bron ? '<span class="r-afv-reden r-bron"><strong>Bron van de eis:</strong> ' + bronHtml(a.id, a.bron) + '</span>' : '') + (knoppen && g === 'weggehaald' ? terugKnop(a.id) : '') + '</li>'; }).join('') + '</ul>';
         }).join('');
+      h += '</div></details>';
     }
     h += aanpasHtml(state);
     var reg = register(state, s);
@@ -883,7 +910,7 @@
           res = act === 'er-weg' ? weghalen(state, vak2.getAttribute('data-id'), f.soort, f.tekst, f.wie)
             : toevoegen(state, (vak2.querySelector('.er-tekst') || {}).value, f.soort, f.tekst, f.wie);
         }
-        if (res.ok) ververs(); else if (vak2) toon(vak2, res.fout || '');
+        if (res.ok) { var dt = ak.closest('details'); if (dt) dt.open = false; ververs(); } else if (vak2) toon(vak2, res.fout || '');
         return;
       }
       var k = e.target && e.target.closest ? e.target.closest('[data-actie^="er-"]') : null;
@@ -914,6 +941,7 @@
     var vak = document.getElementById('print-vak');
     if (!vak) { vak = document.createElement('div'); vak.id = 'print-vak'; document.body.appendChild(vak); }
     vak.innerHTML = r.outerHTML;
+    Array.prototype.forEach.call(vak.querySelectorAll('details.r-sectie'), function (d) { d.open = true; });
     document.body.classList.add('print-rapport');
   }
   function naPrint() {
