@@ -774,13 +774,14 @@
       } else {
         h += '<div class="melding melding--waarschuwing"><p>Wij konden nog geen sjabloon maken.</p></div>';
       }
-      if (n && aanwezig && typeof CS.sjabloon.downloadTender === 'function') {
+      if (n && aanwezig && !CS.aftekenen && typeof CS.sjabloon.downloadTender === 'function') {
         h += '<div class="knoppenrij print-verberg"><button type="button" class="knop knop--primair" data-actie="tender">Download het sjabloon voor deze tender</button></div>' +
           '<p class="downloads__doel">Eén bestand met alle percelen, eisen, weggevallen eisen en motivering. Bedoeld voor de tender.</p>';
       }
       h += '<h2 class="tussenkop">Uw keuzes</h2><dl class="overzicht">' +
         overzichtRij('Organisatie', a.organisatie || 'Niet ingevuld', 'aankoop') +
         overzichtRij('Uitbesteding', a.naam || 'Niet ingevuld', 'aankoop') +
+        (String(a.richtlijnen || '').trim() ? overzichtRij('Context en richtlijnen', a.richtlijnen, 'aankoop') : '') +
         overzichtRij('Proceskritikaliteit', kritikaliteitLabel(a.kritikaliteit), 'indeling') +
         overzichtRij('Aanlevering', aanleveringTekst(state), 'aanleveren') + '</dl>';
       if (contracten.length) {

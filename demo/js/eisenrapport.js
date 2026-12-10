@@ -137,10 +137,10 @@
   var apReserve = {};
   function apNorm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
   function apSleutel(state) { return AP_VOORVOEGSEL + apNorm(aankoop(state).organisatie) + '|' + apNorm(aankoop(state).tender) + '|' + apNorm(aankoop(state).naam); }
-  function apLeeg() { return { weg: [], toegevoegd: [], gewijzigd: [], opgenomen: [] }; }
+  function apLeeg() { return { weg: [], toegevoegd: [], gewijzigd: [], opgenomen: [], afgetekend: {}, log: [] }; }
   function apSchoon(d) {
     var u = apLeeg();
-    if (d && typeof d === 'object') { u.weg = lijst(d.weg).filter(function (x) { return x && x.id; }); u.toegevoegd = lijst(d.toegevoegd).filter(function (x) { return x && x.id && x.tekst; }); u.gewijzigd = lijst(d.gewijzigd).filter(function (x) { return x && x.id && lijst(x.tekst).length; }); u.opgenomen = lijst(d.opgenomen).filter(function (x) { return x && x.id; }); }
+    if (d && typeof d === 'object') { u.weg = lijst(d.weg).filter(function (x) { return x && x.id; }); u.toegevoegd = lijst(d.toegevoegd).filter(function (x) { return x && x.id && x.tekst; }); u.gewijzigd = lijst(d.gewijzigd).filter(function (x) { return x && x.id && lijst(x.tekst).length; }); u.opgenomen = lijst(d.opgenomen).filter(function (x) { return x && x.id; }); if (d.afgetekend && typeof d.afgetekend === 'object') u.afgetekend = d.afgetekend; u.log = lijst(d.log); }
     return u;
   }
   function ap(state) {
@@ -165,6 +165,18 @@
     return niveau >= 2 && (!!e.kern || !!e.wettelijk || lijst(e.niveaus).length < 5);
   }
   function wieTekst(w) { w = String(w == null ? '' : w).trim(); return w || 'ambtenaar'; }
+  // Wie past aan: een ingelogde jurist (demo-login) gaat voor op het vrije veld.
+  function wieVan(state, w) { var j = state && state.jurist; return j && j.naam ? j.naam + ' (jurist)' : wieTekst(w); }
+  function nu() { return new Date().toISOString(); }
+  // Wijzigings- en aftekenlog: wie deed wat, wanneer en waarom. Nooit wissen, alleen aanvullen.
+  function apLog(state, actie, id, titel, reden, wie) {
+    var j = state && state.jurist;
+    ap(state).log.push({ tijd: nu(), wie: j && j.naam ? j.naam : wieTekst(wie), rol: j && j.naam ? 'jurist' : 'ambtenaar', actie: actie, eisId: id, titel: titel || '', reden: reden || '' });
+  }
+  function vervalAftekening(state, id, titel) {
+    var a = ap(state);
+    if (a.afgetekend[id]) { delete a.afgetekend[id]; apLog(state, 'aftekening vervallen', id, titel, 'De tekst is gewijzigd; de jurist moet opnieuw aftekenen.'); }
+  }
   function controleReden(soort, toelichting) {
     if (!SOORTEN[soort]) return 'Kies eerst waarom u deze eis aanpast.';
     if (!String(toelichting == null ? '' : toelichting).trim()) return 'Vul een toelichting in. Zonder toelichting mag een eis niet worden aangepast.';
@@ -178,7 +190,8 @@
     if (soort === 'tender' && volgtUitSeal(e, s.niveau.eis)) return { ok: false, fout: 'Deze eis volgt uit SEAL-' + s.niveau.eis + ' en wint van een functionele eis. Weghalen kan alleen als fout in het systeem.' };
     var a = ap(state);
     if (a.weg.filter(function (x) { return x.id === id; })[0]) return { ok: false, fout: 'Deze eis is al weggehaald.' };
-    a.weg.push({ id: id, titel: e.titel, soort: soort, reden: String(toelichting).trim(), door: wieTekst(wie), datum: new Date().toISOString().slice(0, 10) });
+    a.weg.push({ id: id, titel: e.titel, soort: soort, reden: String(toelichting).trim(), door: wieVan(state, wie), datum: new Date().toISOString().slice(0, 10), tijd: nu() });
+    apLog(state, 'weggehaald', id, e.titel, SOORTEN[soort] + ': ' + String(toelichting).trim(), wie); delete a.afgetekend[id];
     apBewaar(state);
     return { ok: true };
   }
@@ -189,7 +202,8 @@
     if (f) return { ok: false, fout: f };
     var a = ap(state), n = 1;
     a.toegevoegd.forEach(function (x) { var m = /^extra-(\d+)$/.exec(x.id); if (m) n = Math.max(n, Number(m[1]) + 1); });
-    a.toegevoegd.push({ id: 'extra-' + n, tekst: tekst, soort: soort, reden: String(toelichting).trim(), door: wieTekst(wie), datum: new Date().toISOString().slice(0, 10) });
+    a.toegevoegd.push({ id: 'extra-' + n, tekst: tekst, soort: soort, reden: String(toelichting).trim(), door: wieVan(state, wie), datum: new Date().toISOString().slice(0, 10), tijd: nu() });
+    apLog(state, 'toegevoegd', 'extra-' + n, tekst.slice(0, 90), SOORTEN[soort] + ': ' + String(toelichting).trim(), wie);
     apBewaar(state);
     return { ok: true };
   }
@@ -201,7 +215,9 @@
     if (f) return { ok: false, fout: f };
     var a = ap(state);
     a.gewijzigd = a.gewijzigd.filter(function (x) { return x.id !== id; });
-    a.gewijzigd.push({ id: id, tekst: leden, soort: soort, reden: String(toelichting).trim(), door: wieTekst(wie), datum: new Date().toISOString().slice(0, 10) });
+    a.gewijzigd.push({ id: id, tekst: leden, soort: soort, reden: String(toelichting).trim(), door: wieVan(state, wie), datum: new Date().toISOString().slice(0, 10), tijd: nu() });
+    var te = (eisVan(id) || {}).titel || id;
+    apLog(state, 'gewijzigd', id, te, SOORTEN[soort] + ': ' + String(toelichting).trim(), wie); vervalAftekening(state, id, te);
     apBewaar(state);
     return { ok: true };
   }
@@ -210,7 +226,8 @@
     if (!eisVan(id)) return { ok: false, fout: 'Deze eis staat niet in de database.' };
     var a = ap(state);
     if (a.opgenomen.filter(function (x) { return x.id === id; })[0]) return { ok: false, fout: 'Deze eis is al opgenomen.' };
-    a.opgenomen.push({ id: id, door: wieTekst(wie), datum: new Date().toISOString().slice(0, 10) });
+    a.opgenomen.push({ id: id, door: wieVan(state, wie), datum: new Date().toISOString().slice(0, 10), tijd: nu() });
+    apLog(state, 'opgenomen', id, (eisVan(id) || {}).titel || id, 'Opgenomen uit Misschien relevant', wie);
     apBewaar(state);
     return { ok: true };
   }
@@ -220,8 +237,10 @@
     a.toegevoegd = a.toegevoegd.filter(function (x) { return x.id !== id; });
     a.gewijzigd = a.gewijzigd.filter(function (x) { return x.id !== id; });
     a.opgenomen = a.opgenomen.filter(function (x) { return x.id !== id; });
+    var terug = tel() < n;
+    if (terug) { var tt = (eisVan(id) || {}).titel || id; apLog(state, 'teruggezet', id, tt, 'Aanpassing ongedaan gemaakt'); vervalAftekening(state, id, tt); }
     apBewaar(state);
-    return tel() < n;
+    return terug;
   }
   function pasToe(state, eisen, r, niveau) {
     var a = ap(state);
@@ -574,7 +593,7 @@
           (e.aangepast ? '<span><strong>Aangepast:</strong> ' + esc(SOORTEN[e.aangepast.soort] || '') + '. ' + esc(e.aangepast.reden) + ' (' + esc(wieTekst(e.aangepast.door)) + ', ' + esc(e.aangepast.datum || '') + ')</span>' : '') +
           (e.opgenomen ? '<span><strong>Eerst niet gekozen:</strong> ' + esc(e.nietGekozenOmdat || '') + ' Opgenomen door ' + esc(wieTekst(e.opgenomen.door)) + '.</span>' : '') +
           '<span class="r-bron"><strong>Bron:</strong> ' + bronHtml(e.id, e.bron) + '</span></div>') +
-          (knoppen ? '<div class="er-artknoppen print-verberg">' + (e.extra || e.opgenomen ? terugKnop(e.id) : eisKnop(e, v.eis, 'er-r-' + e.id, state, v) + (e.aangepast ? terugKnop(e.id) : '')) + '</div>' : '') + '</div>';
+          (knoppen && CS.aftekenen ? CS.aftekenen.eisHtml(state, e) : '') + (knoppen ? '<div class="er-artknoppen print-verberg">' + (e.extra || e.opgenomen ? terugKnop(e.id) : eisKnop(e, v.eis, 'er-r-' + e.id, state, v) + (e.aangepast ? terugKnop(e.id) : '')) + '</div>' : '') + '</div>';
       }).join('') + '</div>';
     }).join('') + (knoppen ? toevoegHtml() : '');
     // 4. Alle eisen uit de database die niet zijn gekozen, met reden, plus een lijst "Misschien relevant" waaruit de ambtenaar zelf kiest.
@@ -774,23 +793,64 @@
   function downloadJson(state) { var s = selectie(state); return s ? download(CS.selectie.exportJson(s.ruw, { voorstel: s.niveau.voorgesteld, onderbouwing: CS.tenderNiveau.keuzeTekst(state) }), 'application/json', 'eisenset-' + slug(state) + '.json') : null; }
 
   // Blok op het scherm Resultaat.
+  // Kloof tussen de demo en hoe het moet worden (wens Octavian 10 dec): één keer, algemeen, voor de opdrachtgever.
+  function kloofHtml() {
+    return '<div class="melding melding--info kloof"><p><strong>Nu en straks.</strong> In deze demo zijn de eisen in de database een concept van het projectteam. ' +
+      'Ze zijn nog niet door juristen goedgekeurd, nog niet allemaal volledig SMART uitgewerkt en nog niet op mazen (loopholes) getoetst. ' +
+      'Straks is elke eis in de database vooraf goedgekeurd door juristen, volledig SMART en zonder mazen. De jurist van uw organisatie tekent daarna per tender elke eis af. ' +
+      'De demo laat zien hoe de werkwijze gaat, niet dat de tekst juridisch klopt.</p></div>';
+  }
+  function tenderDownloads(state) {
+    var l = [];
+    try { l = CS.eisenRapport.downloads ? lijst(CS.eisenRapport.downloads(state)) : []; } catch (x) { l = []; }
+    return l;
+  }
+  var DL_DOEL = {
+    schoon: 'Om te publiceren: het contract in de huisstijl van uw organisatie, zonder verantwoording.',
+    motivering: 'Voor het dossier: elke eis met waarom en bron, uw context en richtlijnen, en de eisen die niet zijn gekozen met hun reden.',
+    invullen: 'Alle plekken die u of de jurist nog moet invullen, per artikel.',
+    'invullen-csv': 'Dezelfde invulpunten als tabel.',
+    wijzigingslog: 'Voor de jurist: wie wat heeft aangepast of afgetekend, wanneer en waarom.',
+    'wijzigingslog-csv': 'Hetzelfde log als tabel, voor het archief.'
+  };
+  function vrij(naam) { return /invul|log/i.test(String(naam || '')); }
+  function downloadsHtml(state) {
+    var klaar = !CS.aftekenen || CS.aftekenen.klaar(state);
+    var dis = klaar ? '' : ' aria-disabled="true"';
+    var l = tenderDownloads(state), h = '<div class="er-downloads print-verberg" id="er-downloads"><h2 class="tussenkop">Downloads</h2>' +
+      (klaar ? '' : '<p class="aft-slot">De tender kunt u downloaden zodra een jurist alle eisen heeft afgetekend. De lijst met invulpunten en het log kunt u nu al downloaden, om aan de jurist te geven.</p>') +
+      '<ul class="downloads">';
+    function rij(knop, doel) { return '<li>' + knop + ' <span class="downloads__doel">' + doel + '</span></li>'; }
+    if (l.length) {
+      l.forEach(function (x, i) {
+        var v = vrij((x.id || '') + ' ' + (x.naam || ''));
+        h += rij('<button type="button" class="knop ' + (i === 0 ? 'knop--primair' : 'knop--secundair') + ' knop--klein" data-actie="er-dl" data-i="' + i + '"' + (v ? '' : dis) + '>' + esc(x.label || x.titel || x.naam) + '</button>', esc(DL_DOEL[x.id] || x.omschrijving || x.naam));
+      });
+    } else {
+      if (CS.docx) h += rij('<button type="button" class="knop knop--primair knop--klein" data-actie="er-word"' + dis + '>Tender om te publiceren (Word)</button>', 'Het contract in de huisstijl van uw organisatie, zonder verantwoording.');
+      h += rij('<button type="button" class="knop knop--secundair knop--klein" data-actie="er-print"' + dis + '>Tender met motivering (printen of als PDF)</button>', 'Elke eis met waarom en bron, en de eisen die niet zijn gekozen met hun reden.');
+    }
+    if (CS.aftekenen && !l.filter(function (x) { return /log/i.test((x.id || '') + (x.naam || '')); }).length) {
+      h += rij('<button type="button" class="knop knop--secundair knop--klein" data-actie="er-log">Wijzigings- en aftekenlog (CSV)</button>', 'Wie wat heeft aangepast of afgetekend, wanneer en waarom. Voor het dossier en de jurist.');
+    }
+    h += rij('<button type="button" class="knop knop--secundair knop--klein" data-actie="er-csv"' + dis + '>Eisenset (CSV)</button> <button type="button" class="knop knop--secundair knop--klein" data-actie="er-json"' + dis + '>Eisenset (JSON)</button>', 'Alle eisen en afvallers als tabel, voor uw inkoopsysteem of Excel.');
+    return h + '</ul><p class="veld__fout er-dl-fout" role="alert" hidden></p></div>';
+  }
   function blok(state) {
     var s = selectie(state);
     if (!s) return '';
-    return '<h2 class="tussenkop">Uw eisen voor deze tender</h2>' +
+    return '<h2 class="tussenkop">Uw eisen voor deze tender</h2>' + kloofHtml() +
       '<div class="melding melding--succes"><p>' + s.eisen.length + ' eisen passen bij ' + (s.geenIct ? 'deze inkoop zonder ICT-dienst' : 'SEAL-' + s.niveau.eis + ' en bij wat u inkoopt') + '. Elke eis heeft een bron. ' +
       s.alleAfvallers.length + ' eisen vallen af, elk met een reden.</p></div>' +
-      '<div class="knoppenrij print-verberg">' +
-      (CS.docx ? '<button type="button" class="knop knop--primair" data-actie="er-word">Download het contract (Word)</button>' : '') +
-      '<button type="button" class="knop knop--secundair" data-actie="er-print">Print het rapport</button>' +
-      '<button type="button" class="knop knop--secundair" data-actie="er-csv">Eisenset als CSV</button>' +
-      '<button type="button" class="knop knop--secundair" data-actie="er-json">Eisenset als JSON</button></div>' +
+      '<div class="er-aftekenvak">' + (CS.aftekenen ? CS.aftekenen.paneelHtml(state) : '') + '</div>' +
+      '<div class="er-downloadvak">' + downloadsHtml(state) + '</div>' +
       '<details class="uitklap er-uitklap" open><summary>Rapport: niveau, eisen, bronnen en verantwoording</summary><div class="uitklap__inhoud er-rapportvak">' + html(state, false, { knoppen: true }) + '</div></details>';
   }
 
   // Knoppen; app.js geeft geen eigen afhandeling voor deze acties.
   function koppel(el, state, app) {
     if (CS.tenderNiveau && CS.tenderNiveau.koppel) CS.tenderNiveau.koppel(el, state, app);
+    if (CS.aftekenen) CS.aftekenen.koppel(el, state, function () { ververs(); });
     // Enter in een tekstveld van dit blok mag het formulier niet naar de volgende stap sturen.
     el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('.er-aanpas')) e.stopPropagation(); }, true);
     function ververs() {
@@ -799,6 +859,9 @@
       var zetTerug = CS.onthoudOpen ? CS.onthoudOpen(vak) : function () {};
       if (vak) vak.innerHTML = html(state, false, { knoppen: true });
       zetTerug(vak);
+      var av = el.querySelector('.er-aftekenvak'), dv = el.querySelector('.er-downloadvak');
+      if (av && CS.aftekenen) { var zt2 = CS.onthoudOpen ? CS.onthoudOpen(av) : function () {}; av.innerHTML = CS.aftekenen.paneelHtml(state); zt2(av); }
+      if (dv) dv.innerHTML = downloadsHtml(state);
       try { root.scrollTo(root.pageXOffset || 0, y); } catch (x) {}
       if (app && typeof app.bewaar === 'function') app.bewaar();
     }
@@ -826,7 +889,16 @@
       var k = e.target && e.target.closest ? e.target.closest('[data-actie^="er-"]') : null;
       if (!k) return;
       var a = k.getAttribute('data-actie');
-      if (a === 'er-word') downloadWord(state);
+      var l = a === 'er-dl' ? tenderDownloads(state) : [], item = a === 'er-dl' ? l[Number(k.getAttribute('data-i'))] : null;
+      var magAltijd = a === 'er-log' || (item && vrij((item.id || '') + ' ' + (item.naam || '')));
+      if (!magAltijd && CS.aftekenen && /^er-(word|print|csv|json|dl)$/.test(a) && !CS.aftekenen.klaar(state)) {
+        var m = el.querySelector('.er-dl-fout'), o = CS.aftekenen.overzicht(state);
+        if (m) { m.textContent = 'Nog ' + o.open.length + ' van ' + o.totaal + ' eisen zijn niet afgetekend door een jurist. Downloaden kan pas als alle eisen zijn afgetekend.'; m.hidden = false; }
+        return;
+      }
+      if (a === 'er-log') download('﻿' + CS.aftekenen.logCsv(state), 'text/csv', 'log-' + slug(state) + '.csv');
+      else if (a === 'er-dl' && item) download(item.bytes != null ? item.bytes : item.tekst, item.mime || 'application/octet-stream', item.naam);
+      else if (a === 'er-word') downloadWord(state);
       else if (a === 'er-csv') downloadCsv(state);
       else if (a === 'er-json') downloadJson(state);
       else if (a === 'er-print') {
@@ -856,6 +928,6 @@
   }
 
   CS.eisenRapport = { downloads: downloads, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
-    weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
+    apBewaar: apBewaar, apLog: apLog, weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.eisenRapport;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

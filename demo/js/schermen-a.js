@@ -323,7 +323,13 @@
       '<div class="verborgen" id="aankoop-organisatie-status" aria-live="polite"></div>' +
       '</div></div>' +
 
-      tenderVeld(a);
+      tenderVeld(a) + richtlijnenVeld(a);
+  }
+  // Optioneel vak voor context en richtlijnen (wens Octavian 10 dec). Gaat mee in de tender met motivering.
+  function richtlijnenVeld(a) {
+    return '<div class="veld"><label class="veld__label" for="aankoop-richtlijnen">Context en richtlijnen voor deze tender <span class="veld__optioneel">(niet verplicht)</span></label>' +
+      '<p class="veld__hint">Wat wilt u precies, wat is er bij deze tender bijzonder, welke afspraken of beleid gelden? Dit komt in de tender met motivering, zodat de jurist en latere collega\'s het terug kunnen lezen.</p>' +
+      '<textarea class="invoer" id="aankoop-richtlijnen" rows="5">' + esc(a.richtlijnen || '') + '</textarea></div>';
   }
 
   // Keuze "Waarvoor is de tender?": alleen zichtbaar als CS.tendersoorten is geladen.
@@ -646,6 +652,7 @@
       });
       el.addEventListener('input', function (e) {
         if (e.target && e.target.id === 'aankoop-naam') { a.naam = e.target.value; bewaar(app); }
+        if (e.target && e.target.id === 'aankoop-richtlijnen') { a.richtlijnen = e.target.value; bewaar(app); }
         if (e.target && e.target.id === 'aankoop-anders') {
           a.tenderAnders = e.target.value; a.naam = e.target.value; bewaar(app);
           var vb = el.querySelector('#aankoop-anders-voorstellen');

@@ -206,3 +206,21 @@ input::placeholder, textarea::placeholder { color: #6b6b6b; }
 .tabel--biv th:first-child{width:auto}
 .tabel--biv td{white-space:nowrap}
 .tabel--biv .biv-afk{display:block;font-weight:normal;font-size:.8125rem}
+
+/* Aftekenen door de jurist, kloof nu/straks, downloads (10 dec) */
+.kloof p { margin: 0; }
+.aftekenen { border: 2px solid #154273; border-radius: 4px; padding: 1rem 1.25rem; margin: 1.25rem 0; background: #f5f8fb; }
+.aftekenen .tussenkop { margin-top: 0; }
+.aft-demo { background: #fff4cc; border-left: 4px solid #e0a800; padding: .5rem .75rem; font-size: .95em; }
+.aft-login { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: flex-end; }
+.aft-login .veld { margin: 0; min-width: 14rem; }
+.aft-balk { height: .6rem; background: #dde3ea; border-radius: 3px; overflow: hidden; margin: .25rem 0 .75rem; }
+.aft-balk span { display: block; height: 100%; background: #39870c; }
+.aft-alles { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: .5rem 0; }
+.aft-log table { font-size: .9em; }
+.aft { margin: .4rem 0 0; font-size: .92em; }
+.aft--ok { color: #2b6a0a; font-weight: 600; }
+.aft--open { color: #8a4b00; }
+.aft-slot { background: #fdecea; border-left: 4px solid #d52b1e; padding: .5rem .75rem; }
+.er-downloads .knop[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.veld__optioneel { font-weight: normal; color: #555; }
