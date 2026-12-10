@@ -1,6 +1,6 @@
 # Ontwerp: van SEAL-richtlijn naar meetbare eisen per aanbesteding
 
-**Historisch.** Stand 9 december 2026, met aanvullingen van 10 december. De actieve demo staat in [sites/demo/](../sites/demo/README.md) en gebruikt [matrix K × D v2](../seal-formule/matrix-k-d.yaml).
+> **Historisch.** Stand 9 december 2026, met aanvullingen van 10 december. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../sites/README.md)).
 
 **Spanning, eerlijk benoemd.** Octavians selectie kiest met vaste regels uit een vaste bibliotheek van clausules (9 dec: 119, sinds 10 dec: 141; zie §7a). Dat is catalogus-eerst: precies wat het team voor ons eigen deel had afgewezen. Wat wij bouwen, gaat bronnen-eerst *per waarde*: elke ingevulde waarde komt uit een letterlijk citaat. Een clausule kiezen is dus Octavians regel; wat erin staat, moet uit de bron komen.
 

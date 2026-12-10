@@ -1,4 +1,7 @@
 # SaaS-applicatie BAG, gemeente Purmerend (TenderNed TN-569372)
+
+> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn. Dit is de vastgezette selectie voor de proefopname met 119 eisen. Zie de [actuele casus](../../contracten/casussen/bag-purmerend.md).
+
 <!-- Vastgezette kopie van contracten/casussen/bag-purmerend.md uit de bibliotheek van 119 eisen (main vóór PR 23). De actuele casus (141 eisen) staat in contracten/casussen/. -->
 
 Concept, opgesteld met behulp van AI. Nog niet getoetst door een jurist. Geen juridisch advies.
