@@ -90,3 +90,23 @@ Demo: `sites/demo/` op `main` (PR 46). Zes voorbeelden met één klik (`index.ht
 - **S2:** 30 gesimuleerde gebruikers (PR 52): ronde 1 29 van 30, geschatte tijd mediaan 2,9 min, langste 3,2 min; volgens de site-thread na herstel 30 van 30. Schatting met vaste aannames, geen meting met mensen.
 - **M1, ook op SEAL-2:** BAG 68 en GGD Hollands Noorden 62 eisen, gelijk aan `selecteer.py`; een site-test bewaakt dat (9fbfa21).
 - Printrapport: 6 A4 (was 14).
+
+## Stand voor de jury, 10 december 2026, 10:00
+
+Demo: gepubliceerd artifact, bron op branch `claude/project-thread-njo9rl` (4772a44, na PR 80, 82 en 85). Nog niet op `main`.
+
+| Voorbeeld (startscherm) | Niveau | Eisen gekozen / niet gekozen |
+|---|---|---|
+| Nieuw zaaksysteem (Den Haag) | SEAL-3 | 78 / 69 |
+| Kantoorautomatisering voor een ministerie | SEAL-3 | 78 / 69 |
+| Hosting en applicatiebeheer (126 applicaties) | SEAL-3 | 75 / 72 |
+| Standaardsoftware via een reseller (GGD HN) | SEAL-2 | 68 / 79 |
+
+Via de link `#voorbeeld=`: BAG 74 / 73 (SEAL-2), forensische geneeskunde 68 / 79 (SEAL-3). Totaal 147 eisen, waarvan 6 concept-eisen uit gelezen tenders.
+
+- **M1:** zaaksysteem en kantoorautomatisering hebben hetzelfde niveau en aantal, maar andere artikelen (bijvoorbeeld escrow en open standaarden tegenover melden van datalekken) **[gemeten]**. Op SEAL-2: BAG 74 tegen GGD HN 68.
+- **M2:** elk artikel toont waarom, bewijs, proportionaliteit, in hoeveel van 42 gelezen tenders het staat, en de bron als link.
+- **M3:** "Eisen uit de database die niet zijn gekozen (69)", elk met reden.
+- **X1:** een jurist tekent elke eis af voordat de tender te downloaden is; wijzigingen en aftekeningen in een log.
+- **S2, open:** de gebruikerstest met 30 personen (PR 52) is gedaan op een eerdere versie. Opnieuw gedraaid op 4772a44: het script loopt vast op gewijzigde knoppen, en bij Rijk-organisaties staat een JavaScript-fout in de console. Doorgegeven aan de site-thread; het deck noemt de test niet meer.
+- **Open:** het printrapport is 73 A4.
