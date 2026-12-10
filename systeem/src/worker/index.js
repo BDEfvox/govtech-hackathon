@@ -22,10 +22,10 @@ const stuurFout = (status, code, fout) => Response.json({ fout, code }, { status
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    // Wachtwoordpoort voor alles (site én API); werkt omdat run_worker_first = true in wrangler.toml.
-    const geweigerd = poort(request, env.SITE_WACHTWOORD, url.pathname.startsWith('/api/') ? CORS : {});
-    if (geweigerd) return geweigerd;
-    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    // Wachtwoordpoort alleen voor de pagina's (werkt omdat run_worker_first = true in wrangler.toml). De API blijft
+    // open: de demo-site (sites/demo, lokaal geopend) roept hem vanaf een andere origin aan en kan geen wachtwoord
+    // meesturen. De dure AI-paden hebben hun eigen limiet per IP.
+    if (!url.pathname.startsWith('/api/')) return poort(request, env.SITE_WACHTWOORD) ?? env.ASSETS.fetch(request);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     let body = null;
     if (request.method === 'POST') {
