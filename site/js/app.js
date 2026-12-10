@@ -10,7 +10,6 @@
     stap: 'start',
     verst: 'start',
     aankoop: { naam: '', organisatie: '', organisatieGroep: '', bestuurslaag: '', kritikaliteit: 'kern', tender: '', kenmerken: [] },
-    ingang: 'gegevens',
     zelf: { niveau: '', scope: '', omvang: 'klein' },
     aanlevering: '',
     gekozenItems: [],
@@ -21,9 +20,7 @@
     gegevensBevestigd: false,
     groepen: {},
     verplaatsingen: {},
-    aanpassingen: {},
-    aftekenaar: { naam: '', functie: '' },
-    aftekeningen: {}
+    aanpassingen: {}
   });
 
   // ---------- hulpfuncties ----------
@@ -42,7 +39,7 @@
   const zegtJa = (s, vraag) => {
     try { return typeof s[vraag] === 'function' && s[vraag](app.state) === true; } catch (e) { return false; }
   };
-  // Een scherm kan zich laten overslaan (bijvoorbeeld bij de ingang "Ik weet het niveau al").
+  // Een scherm kan zich laten overslaan.
   const inVoortgang = (s) => s.inVoortgang !== false && !zegtJa(s, 'overslaan');
   // vanzelfOverslaan: er valt niets te kiezen (bijvoorbeeld Controle zonder onbekende gegevens).
   // Anders dan overslaan blijft het scherm in de stappenbalk staan.
@@ -76,6 +73,8 @@
       else past = typeof r === typeof b;
       if (past) basis[k] = r;
     });
+    // Ons systeem gebruikt de naam uit oude sessies als die daar nog niet is ingevuld.
+    if (isObject(ruw.aftekenaar) && !Array.isArray(ruw.aftekenaar)) basis.aftekenaar = ruw.aftekenaar;
     if (typeof CS.migreerState === 'function') CS.migreerState(basis);   // oude state: tekst uit de oude wijzen komt in de richtlijnen
     return basis;
   }
