@@ -1,7 +1,7 @@
 // GEGENEREERD door kern/bouw_bundel.py uit de bronbestanden in BUNDEL.bronbestanden. Niet met de hand wijzigen.
 // Concept, opgesteld met hulp van AI; geen juridisch advies.
 export const BUNDEL = {
- "versie": "2026-12-09.6b2927e1",
+ "versie": "2026-12-09.04aea94b",
  "bronbestanden": [
   {
    "pad": "contracten/generator/bron/tendersoorten.yaml",
@@ -25,7 +25,7 @@ export const BUNDEL = {
   },
   {
    "pad": "kern/gegevens/gegevenssoorten.yaml",
-   "sha256": "cfc765d6b69d8b4f323fc38bd680781b230eb82981aa74f5243bb6ccd5a18050"
+   "sha256": "2e261009fca57bde2628b61652fb5742bf9051aa49b293e23edf2fd6eec89cf4"
   },
   {
    "pad": "kern/gegevens/herkenning.yaml",
@@ -1469,6 +1469,21 @@ export const BUNDEL = {
     "gepubliceerd",
     "kaartlaag",
     "kaartlagen"
+   ]
+  },
+  {
+   "id": "wettelijk",
+   "naam": "Interne of vertrouwelijke bedrijfsinformatie",
+   "voorbeeld": "offertes en tarieven in een aanbesteding, interne stukken die bij wet of afspraak geheim blijven",
+   "d": 2,
+   "regels": [
+    "D-V6"
+   ],
+   "trefwoorden": [
+    "bedrijfsvertrouwelijk*",
+    "bedrijfsgevoelig*",
+    "offertes",
+    "tarieven"
    ]
   },
   {
@@ -10393,6 +10408,7 @@ export const BUNDEL = {
     "omschrijving": "Een SaaS-applicatie voor vier gemeenten: de leverancier host en beheert de gegevens. Gegevens zijn register-data (openbaar) plus accounts van medewerkers (naam, e-mail).",
     "gegevens": {
      "openbaar": "ja",
+     "wettelijk": "nee",
      "persoonsgegevens": "ja",
      "identificatienummer": "nee",
      "financieel": "nee",
@@ -10425,6 +10441,7 @@ export const BUNDEL = {
     "omschrijving": "Hosting (servers, opslag, back-up) en technisch applicatiebeheer voor 126 applicaties van de gemeente; leverancier bewaart en beheert productiegegevens. Advies- en projectdiensten zitten er ook in, maar de hostinglaag bepaalt de eisenset.",
     "gegevens": {
      "openbaar": "nee",
+     "wettelijk": "nee",
      "persoonsgegevens": "ja",
      "identificatienummer": "ja",
      "financieel": "nee",
@@ -10458,6 +10475,7 @@ export const BUNDEL = {
     "omschrijving": "Licenties via een reseller onder een raamovereenkomst; de GGD draait de software zelf. Aanname van het team: de leverancier bewaart geen gegevens van de GGD. Of hij er toegang toe heeft (telemetrie, licentieservers, updates, support) is niet bevestigd; zonder bevestiging blijven niet-kern-eisen staan met open vraag scope-toegang, en kern-eisen vallen sowieso nooit af op scope (R-KERN). Het aantal applicaties is niet bekend, dus R-OMVANG wordt niet toegepast.",
     "gegevens": {
      "openbaar": "nee",
+     "wettelijk": "nee",
      "persoonsgegevens": "ja",
      "identificatienummer": "nee",
      "financieel": "nee",
@@ -10490,6 +10508,7 @@ export const BUNDEL = {
     "omschrijving": "Vervanging van één zelfgebouwde applicatie door een product van de markt (aanname: SaaS, de leverancier host en beheert). Meerdere GGDen gebruiken hem (aanname: vijf). Offline werken in cellencomplexen met latere synchronisatie is een functionele eis; het raakt de eisenset doordat gegevens tijdelijk op het apparaat staan (de versleutelingseisen blijven dus staan).",
     "gegevens": {
      "openbaar": "nee",
+     "wettelijk": "nee",
      "persoonsgegevens": "ja",
      "identificatienummer": "ja",
      "financieel": "nee",

@@ -4,13 +4,18 @@
 # en dat de D van de soort gelijk is aan de hoogste D van haar regels.
 # trefwoorden: kleine letters zonder accenten; een * aan het eind betekent "en elk vervolg" (in een regex: \w*),
 # zonder * telt alleen het hele woord. Overgenomen uit site/js/eenvoudig.js en kern/voorlopig.js; de trefwoorden van
-# financieel, inloggegevens, bestuurlijk_geheim en beveiligingsinformatie zijn nieuw.
+# wettelijk, financieel, inloggegevens, bestuurlijk_geheim en beveiligingsinformatie zijn nieuw.
 soorten:
   - id: openbaar
     naam: Alleen openbare gegevens
     voorbeeld: open data, kaarten, gepubliceerde besluiten
     regels: [D-OPENBAAR]
     trefwoorden: [open data, openbare gegevens, openbare stukken, openbare informatie, gepubliceerd, kaartlaag, kaartlagen]
+  - id: wettelijk
+    naam: Interne of vertrouwelijke bedrijfsinformatie
+    voorbeeld: offertes en tarieven in een aanbesteding, interne stukken die bij wet of afspraak geheim blijven
+    regels: [D-V6]
+    trefwoorden: [bedrijfsvertrouwelijk*, bedrijfsgevoelig*, offertes, tarieven]
   - id: persoonsgegevens
     naam: Gegevens over mensen
     voorbeeld: namen, adressen, e-mail, dossiers van inwoners of medewerkers
@@ -60,15 +65,7 @@ soorten:
     regels: [D-STAATSGEHEIM]
     trefwoorden: [staatsgeheim*, gerubriceerd*, rubricering, stg geheim, zeer geheim]
 
-# Soorten uit d_per_gegevenssoort die niet als vraag worden aangeboden.
-niet_aangeboden:
-  wettelijk: >
-    Intern of wettelijk geregeld (D2). D2 geeft in de matrix hetzelfde niveau als D1, dus het antwoord kan niets veranderen;
-    de zware voorbeelden die de site hieronder schaarde (fiscale gegevens, wachtwoorden, beveiligingsinformatie) hebben
-    nu een eigen soort.
-
 # D-regels die geen gegevenssoort hoeven te hebben.
 regels_zonder_soort:
-  D-V6: Bedrijfsvertrouwelijk is D2 en verandert in de matrix geen niveau (zie wettelijk hierboven).
   D-REST: De uitkomst als niets anders geldt; geen vraag.
   D-TWIJFEL: Het antwoord 'weet-ik-niet' op elke vraag; geen eigen soort.

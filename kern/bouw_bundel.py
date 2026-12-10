@@ -134,9 +134,7 @@ def maak_gegevenssoorten(bron, matrix, selectie):
     zonder = bron.get('regels_zonder_soort') or {}
     fouten += [f'D-regel {r} is via geen enkele gegevenssoort te bereiken' for r in regels if r not in bereikt and r not in zonder]
     ids = {g['id'] for g in uit}
-    niet = bron.get('niet_aangeboden') or {}
-    fouten += [f'gegevenssoort {i} uit d_per_gegevenssoort ontbreekt in gegevenssoorten.yaml'
-               for i in d_van if i not in ids and i not in niet]
+    fouten += [f'gegevenssoort {i} uit d_per_gegevenssoort ontbreekt in gegevenssoorten.yaml' for i in d_van if i not in ids]
     fouten += [f'datasoort {i} uit selectie.yaml is geen gegevenssoort' for i in selectie['datasoorten'] if i not in ids]
     if fouten:
         raise BouwFout(fouten)
