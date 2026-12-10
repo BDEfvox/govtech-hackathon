@@ -15,7 +15,7 @@ Minimumeisen alleen op een paar doelen en hooguit niveau 3; hoger alleen bij sta
 **5. "Beslist de AI?"**
 Vaste regels bepalen niveau, classificatie en selectie. Deepseek stelt eisen voor en Metis geeft kansen. De ambtenaar kan een voorstel aannemen, wijzigen of verwijderen en beslist over open plekken. De jurist tekent elke tenderspecifieke eis af.
 
-**6. "Waarom krijgen BAG en GGD Hollands Noorden andere eisen bij hetzelfde niveau?"** (demo: 68 en 62; gegenereerde casussen in de README: 66 en 62)
+**6. "Waarom krijgen BAG en GGD Hollands Noorden andere eisen bij hetzelfde niveau?"** (demo: 74 en 68 van de 147 eisen; gegenereerde casussen in de README: 66 en 62)
 Andere scope: de BAG wordt gehost door de leverancier, de GGD-software draait bij de GGD zelf. Kern-eisen vallen alleen af op niveau (regel R-KERN). Elke afvaller heeft een reden in de export.
 
 **7. "Hoe zit het met dekking ten opzichte van de DACC-bibliotheek?"**

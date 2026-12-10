@@ -26,7 +26,7 @@ Een ambtenaar kiest wat de organisatie inkoopt en geeft alleen kolomkoppen van d
 De regels staan in `js/matrix.js`. Zie ook de [matrix K × D](../../seal-formule/matrix-k-d.yaml) en de [verdeling over 7.815 tenders](../../seal-formule/verdeling-matrix.md); die twee bevatten laag V niet.
 
 Het Kantoor is een concept. Markeert u een aanpassing als “fout in het systeem”, dan toont het rapport een “Voorstel voor het Kantoor”
-met een status en drie eerdere besluiten als gelabelde voorbeelddata (`js/kantoor-voorbeeld.js`). Dat zijn geen echte beoordelingen.
+als volgende stap; het Kantoor zelf is niet gebouwd.
 
 ## Tenderspecifieke eisen
 
@@ -70,7 +70,7 @@ internet; voor tenderspecifieke eisen en open plekken uit bronnen is de backend 
 - Eigen voorbeeldmatrix en voorbeelddrempels; geen materiaal dat alleen op Alkemio is gedeeld.
 
 ## Vormgeving
-Dezelfde vormgeving als de wizard op main (`sites/wizard/`, naar rijksoverheid.nl, lettertype Source Sans 3 in `lettertypen/`):
+Vormgeving naar rijksoverheid.nl (overgenomen van de inmiddels verwijderde wizard, lettertype Source Sans 3 in `lettertypen/`):
 `stijl.css`, `stijl-formulier.css`, `stijl-inhoud.css` en `stijl-paneel.css` zijn kopieën daarvan. Wat alleen de demo heeft
 (rapport, aftekenen, matrix, kruimelpad in de blauwe balk) staat in `stijl-demo.css`. Het rapport houdt de huisstijl van de organisatie.
 
