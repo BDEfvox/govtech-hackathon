@@ -6,7 +6,7 @@ Stand 10 dec 2026, nacht. Volgorde: eerst wat de inzending geldig maakt, dan wat
 
 | # | Wat | Hoe | Uiterlijk |
 |---|---|---|---|
-| A1 | Open PR's die de inzending dragen mergen | GitHub → Pull requests: PR 49 (bevat PR 43), deck-PR 41, demo-site (PR 46 of opvolger, zie site-thread). Alles staat als concept; eerst "Ready for review", dan "Merge". | 11:00 |
+| A1 | Open PR's die de inzending dragen mergen | GitHub → Pull requests, in deze volgorde: PR 51 (eisendatabase met openbare bron), PR 46 (demo-site in `demo/`), PR 52 (gebruikerstest), PR 49 (jurytoets en differentiatie, bevat PR 43), PR 41 (deck). Alles staat als concept; eerst "Ready for review", dan "Merge". Draai daarna B1. | 11:00 |
 | A2 | Repo **openbaar** maken (Moet-criterium M5) | github.com/BDEfvox/govtech-hackathon → Settings → General → Danger Zone → Change visibility → Public. Pas ná de controle in B4. | 12:00 |
 | A3 | Teamnaam en naam teamgenoot invullen | In het deck (dia 1 en 10: `[Teamnaam]`, `[teamgenoot]`) en in het Alkemio-formulier. | 12:00 |
 | A4 | Demo-opname (optioneel, dia 5) | Schermopname van 60 seconden van de demo: organisatie kiezen → uitbesteding → SEAL-niveau → eisen → printrapport. | 12:30 |

@@ -70,3 +70,23 @@ Gemeten op `main` (6b27e4c) plus deze toets (PR 43). Demo-site: concept-PR 46 (s
 - **S2:** dertig gesimuleerde gebruikers lopen de demo door (aparte thread); uitkomst volgt.
 - Waarin we verschillen van de bestaande hulpmiddelen en van andere teams: [DIFFERENTIATIE.md](DIFFERENTIATIE.md).
 - **Alleen het team:** repository openbaar maken, PR's mergen, link en teamnaam in Alkemio.
+
+## Meting 10 december 2026, 01:45
+
+Demo: `demo/` op branch `claude/project-thread-njo9rl` (commit 48d498a, PR 46). Zes voorbeelden met één klik (`index.html#voorbeeld=...`).
+
+| Voorbeeld | Niveau | Eisen gekozen / afgevallen |
+|---|---|---|
+| Nieuw zaaksysteem (Den Haag) | SEAL-3 | 72 / 69 |
+| Inlogbeheer ministerie | SEAL-3 | 70 / 71 |
+| Forensische geneeskunde GGD | SEAL-3 | 63 / 78 |
+| Hosting en applicatiebeheer | SEAL-3 | 71 / 70 |
+| BAG-applicatie als dienst | SEAL-2 | 68 / 73 |
+| Standaardsoftware via reseller | SEAL-3 | 72 / 69 |
+
+- **M1:** zelfde niveau, andere set: drie SEAL-3-voorbeelden met 72, 70 en 63 eisen **[gemeten]**.
+- **M2:** gedicht in concept-PR 51 (`database/eisen.sqlite`, openbare bron en `bron_url` per eis; view `eisen_zonder_openbare_bron` is leeg). 12 van 80 links nagelopen; de rest niet. De demo toont de bron per eis als link.
+- **M3:** scherm en printrapport tonen "Eisen die voor deze tender niet gelden" met reden per eis (31 bij het zaaksysteem; 38 van een andere soort inkoop staan met reden in de export).
+- **S2:** 30 gesimuleerde gebruikers (PR 52): ronde 1 29 van 30, geschatte tijd mediaan 2,9 min, langste 3,2 min; volgens de site-thread na herstel 30 van 30. Schatting met vaste aannames, geen meting met mensen.
+- **Gat, doorgegeven aan de site-thread:** het voorbeeld "standaardsoftware" geeft SEAL-3 en dezelfde 72 eisen als het zaaksysteem, terwijl de repo-casus GGD Hollands Noorden SEAL-2 met 62 eisen geeft. Scherm en `selecteer.py` lopen hier uiteen.
+- Printrapport: 6 A4 (was 14).
