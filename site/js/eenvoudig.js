@@ -18,7 +18,7 @@
 
   // ---------------------------------------------------------------- toestand
   function nieuw() {
-    return { stap: 1, org: '', naam: '', richtlijnen: '', bestand: '', tender: '', tenderHand: false,
+    return { stap: 1, orgSoort: '', org: '', naam: '', richtlijnen: '', bestand: '', tender: '', tenderHand: false,
       gegevens: {}, gegevensHand: false, niveauOk: false, afwijking: null, weg: {}, toe: [], aftekenaar: '', functie: '' };
   }
   var S = nieuw();
@@ -149,7 +149,8 @@
       return { id: 'eigen-' + (i + 1), titel: x.titel, hoofdstuk: 'Toegevoegd door u', reden: x.reden, tekst: [x.tekst], toegevoegd: true, afwijking: x };
     });
     var vragen = eisen.filter(function (e) { return e.openVraag; }).map(function (e) { return { titel: e.titel, vraag: VRAAG[e.openVraag] || 'Geldt de wettelijke voorwaarde "' + e.openVraag + '" voor uw organisatie?' }; });
-    return { eisen: eisen.concat(toe), weg: weg, toe: toe, vragen: vragen };
+    var afvallers = lijst(r.afvallers).filter(function (a) { return a.zichtbaar; });
+    return { eisen: eisen.concat(toe), weg: weg, toe: toe, vragen: vragen, afvallers: afvallers };
   }
   function hoofdstukken(eisen) {
     var volg = [], per = {};
@@ -184,6 +185,66 @@
     return uit;
   }
   var SOORT_REDEN = { tender: 'Alleen voor deze tender', systeem: 'Het systeem klopt hier niet' };
+
+
+  // ---------------------------------------------------------------- keuzelijsten (eerst soort organisatie, dan zoeken in de lijst)
+  var ORG_SOORTEN = [['gemeente', 'Gemeente', 'gemeente'], ['provincie', 'Provincie', 'provincie'], ['waterschap', 'Waterschap', 'waterschap'],
+    ['ministerie', 'Ministerie', 'ministerie'], ['uitvoering', 'Uitvoeringsorganisatie', 'organisatie'], ['samenwerking', 'Veiligheidsregio', 'veiligheidsregio'],
+    ['hogecolleges', 'Hoog College of adviesorgaan', 'organisatie'], ['openbaarlichaam', 'Caribisch Nederland', 'openbaar lichaam']];
+  function orgSoort() { if (!S.orgSoort && S.org) { orgNamen(); S.orgSoort = ORG_GROEP[S.org] || ''; } return S.orgSoort; }
+  function zichtbareNaam(n) { return String(n || '').replace(/ \((gemeente|provincie|openbaar lichaam)\)$/, ''); }
+  function orgKeuze() {
+    var gs = orgSoort(), rij = ORG_SOORTEN.filter(function (x) { return x[0] === gs; })[0];
+    return '<fieldset class="e-orgsoort"><legend class="e-label-veld">Ik werk voor een</legend><div class="e-tegels">' +
+      ORG_SOORTEN.map(function (x) { return '<button type="button" class="e-tegel" data-actie="orgsoort" data-id="' + x[0] + '" aria-pressed="' + (x[0] === gs) + '">' + esc(x[1]) + '</button>'; }).join('') +
+      '</div></fieldset>' +
+      (rij ? '<label class="e-label-veld" for="e-org">Welke ' + esc(rij[2]) + '?</label>' + combo('e-org', zichtbareNaam(S.org) || S._orgTekst || '', 'Typ de naam, bijvoorbeeld de eerste letters', 'Toon de lijst') : '');
+  }
+  function combo(id, waarde, placeholder, knopTekst) {
+    return '<div class="e-combo"><input id="' + id + '" class="e-veld e-combo__veld" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + id + '-lijst" autocomplete="off" value="' + esc(waarde) + '" placeholder="' + esc(placeholder) + '">' +
+      '<button type="button" class="e-combo__knop" tabindex="-1" data-combo="' + id + '" aria-label="' + esc(knopTekst) + '"></button>' +
+      '<ul class="e-combo__lijst" role="listbox" id="' + id + '-lijst" hidden></ul></div>';
+  }
+  function comboOpties(id) {
+    if (id === 'e-org') { orgNamen(); var gs = orgSoort(); return Object.keys(ORG_GROEP).filter(function (n) { return ORG_GROEP[n] === gs; }).map(function (n) { return { waarde: n, label: zichtbareNaam(n) }; }); }
+    return soorten().map(function (x) { return { waarde: x.id, label: x.label, extra: x.groep }; });
+  }
+  function plat(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function toonLijst(id, alles) {
+    var inv = document.getElementById(id), ul = document.getElementById(id + '-lijst'); if (!inv || !ul) return;
+    var q = alles ? '' : plat(inv.value).trim(), op = comboOpties(id);
+    var tref = op.filter(function (o) { return !q || plat(o.label).indexOf(q) >= 0 || plat(o.extra).indexOf(q) >= 0; });
+    tref.sort(function (a, b) { return (plat(b.label).indexOf(q) === 0) - (plat(a.label).indexOf(q) === 0); });
+    var max = 80;
+    ul.innerHTML = tref.slice(0, max).map(function (o, i) { return '<li role="option" id="' + id + '-o' + i + '" data-waarde="' + esc(o.waarde) + '" aria-selected="false">' + esc(o.label) + (o.extra ? ' <small>' + esc(o.extra) + '</small>' : '') + '</li>'; }).join('') +
+      (tref.length > max ? '<li class="e-combo__meer" aria-disabled="true">Nog ' + (tref.length - max) + ' meer. Typ verder om te zoeken.</li>' : '') +
+      (!tref.length ? '<li class="e-combo__meer" aria-disabled="true">Niets gevonden' + (id === 'e-naam' ? '. U kunt de naam gewoon zelf typen.' : '.') + '</li>' : '');
+    ul.hidden = false; inv.setAttribute('aria-expanded', 'true'); comboActief = { id: id, i: -1 };
+  }
+  var comboActief = null;
+  function sluitLijsten() { document.querySelectorAll('.e-combo__lijst').forEach(function (u) { u.hidden = true; }); document.querySelectorAll('.e-combo__veld').forEach(function (i) { i.setAttribute('aria-expanded', 'false'); i.removeAttribute('aria-activedescendant'); }); comboActief = null; }
+  function kies(id, waarde) {
+    var o = comboOpties(id).filter(function (x) { return x.waarde === waarde; })[0]; if (!o) return;
+    var inv = document.getElementById(id);
+    if (id === 'e-org') { S.org = o.waarde; S._orgTekst = ''; inv.value = o.label; }
+    else { S.tender = o.waarde; S.tenderHand = true; S.naam = o.label; inv.value = S.naam; }
+    sluitLijsten(); tekenHerkend();
+  }
+  function comboToets(ev) {
+    var inv = ev.target; if (!inv.classList || !inv.classList.contains('e-combo__veld')) return;
+    var ul = document.getElementById(inv.id + '-lijst'), items = ul ? ul.querySelectorAll('li[role="option"]') : [];
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      ev.preventDefault(); if (ul.hidden) toonLijst(inv.id); items = ul.querySelectorAll('li[role="option"]'); if (!items.length) return;
+      var i = comboActief && comboActief.id === inv.id ? comboActief.i : -1;
+      i = ev.key === 'ArrowDown' ? Math.min(items.length - 1, i + 1) : Math.max(0, i - 1);
+      items.forEach(function (li, k) { li.setAttribute('aria-selected', String(k === i)); });
+      items[i].scrollIntoView({ block: 'nearest' }); inv.setAttribute('aria-activedescendant', items[i].id); comboActief = { id: inv.id, i: i };
+    } else if (ev.key === 'Enter' && ul && !ul.hidden) {
+      var j = comboActief && comboActief.id === inv.id ? comboActief.i : -1;
+      if (j < 0 && items.length === 1) j = 0;
+      if (j >= 0) { ev.preventDefault(); kies(inv.id, items[j].getAttribute('data-waarde')); }
+    } else if (ev.key === 'Escape') sluitLijsten();
+  }
 
   // ---------------------------------------------------------------- schermen
   var STAPPEN = ['Uw tender', 'Beschermingsniveau', 'Eisen', 'Afronden'];
@@ -224,11 +285,9 @@
       '<fieldset class="e-vinkjes"><legend>Welke gegevens komen in de dienst?</legend>' + vinkjes + '</fieldset></details></div>';
     return '<h1>Waar is uw tender voor?</h1>' +
       '<p class="e-intro">Vertel in uw eigen woorden wat u wilt inkopen. Plak de tekst uit uw stukken of kies een Word- of PDF-bestand. De site zoekt het beschermingsniveau en de eisen erbij.</p>' +
-      '<label class="e-label-veld" for="e-org">Ik werk voor</label>' +
-      '<input id="e-org" class="e-veld" list="e-orglijst" value="' + esc(S.org) + '" placeholder="Typ de naam van uw organisatie" autocomplete="off">' +
-      '<datalist id="e-orglijst">' + orgNamen().map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
+      orgKeuze() +
       '<label class="e-label-veld" for="e-naam">Naam van de inkoop</label>' +
-      '<input id="e-naam" class="e-veld" value="' + esc(S.naam) + '" placeholder="Bijvoorbeeld: nieuw zaaksysteem">' +
+      combo('e-naam', S.naam, 'Typ zelf een naam of kies een soort inkoop', 'Toon soorten inkoop') +
       '<label class="e-label-veld" for="e-tekst">Richtlijnen voor deze tender</label>' +
       '<div class="e-sleep" id="e-sleep"><textarea id="e-tekst" class="e-veld e-tekst" rows="8" placeholder="Bijvoorbeeld: Wij zoeken een zaaksysteem voor vergunningen en meldingen van inwoners. Medewerkers werken er dagelijks mee...">' + esc(S.richtlijnen) + '</textarea>' +
       '<p class="e-bestand"><label class="e-knop e-knop--licht" for="e-file">Word- of PDF-bestand kiezen</label><input type="file" id="e-file" accept=".docx,.pdf,.txt" hidden> ' +
@@ -346,8 +405,9 @@
     var v = voorstel(), n = niveau(), l = eisenlijst(), k = bijKantoor(), t = soort(tender()) || {};
     var concept = k.length || v.twijfel;
     var datum = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
-    var h = '<article class="e-rapport">' +
-      '<header class="r-kop"><div class="r-org">' + esc(opdrachtgever()) + '</div><div class="r-stempel' + (concept ? ' concept' : '') + '">' + (concept ? 'Concept' : 'Gereed') + '</div></header>' +
+    var hs = huisstijl();
+    var h = '<article class="e-rapport" style="--accent:#' + hs.kleur + ';--accent2:#' + hs.kleur2 + (hs.web ? ';font-family:' + esc(hs.web) : '') + '">' +
+      '<header class="r-kop"><div class="r-org"><span class="r-logovak">[logo gemeente]</span> ' + esc(opdrachtgever()) + '</div><div class="r-stempel' + (concept ? ' concept' : '') + '">' + (concept ? 'Concept' : 'Gereed') + '</div></header>' +
       '<h1>Beschermingsniveau en eisen</h1><p class="r-sub">' + esc(S.naam || t.label || 'Uw inkoop') + ' &middot; ' + esc(datum) + '</p>' +
       '<section class="r-uitkomst"><div class="r-getal"><small>SEAL</small>' + n.eis + '</div><div><p><strong>Uw contract vraagt beschermingsniveau ' + n.eis + '.</strong>' +
       (n.streef > n.eis ? ' Een aanbieder die niveau ' + n.streef + ' haalt, krijgt extra punten bij de gunning.' : '') + '</p><p>' + esc(BETEKENIS[n.eis]) + '</p>' +
@@ -371,9 +431,19 @@
     h += '<h2>4. De eisen (' + l.eisen.length + ')</h2>' + hoofdstukken(l.eisen).map(function (g) {
       return '<h3>' + esc(g.naam) + '</h3><ol class="r-eisen">' + g.eisen.map(function (e) {
         return '<li><strong>' + esc(e.titel) + '</strong>' + (e.toegevoegd ? ' <em>(door u toegevoegd, ligt bij het Kantoor)</em>' : '') + (e.wachtKantoor ? ' <em>(u wilt deze eis weghalen; dat ligt bij het Kantoor)</em>' : '') +
-          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(vul(p)) + '</p>'; }).join('') : '<br><span class="r-klein">' + esc(eersteZin(e.reden)) + '</span>') + '</li>';
+          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(vul(p)) + '</p>'; }).join('') : '<br><span class="r-klein">' + esc(eersteZin(e.reden)) + '</span>') +
+          (e.bron ? '<br><span class="r-klein r-bron">Bron: ' + esc(e.bron) + '</span>' : '') + '</li>';
       }).join('') + '</ol>';
     }).join('');
+    if (l.afvallers.length) {
+      var GROEP = { 'vervangen': 'Vervangen door een strengere variant van dezelfde eis', 'hoger-niveau': 'Pas nodig bij een hoger beschermingsniveau' }, per = {}, volg = [];
+      l.afvallers.forEach(function (a) { var g = a.groep || 'overig'; if (!per[g]) { per[g] = []; volg.push(g); } per[g].push(a); });
+      h += '<h2>5. Eisen die voor deze tender niet gelden (' + l.afvallers.length + ')</h2><p class="r-klein">Elke weglating heeft een reden. Deze eisen staan in de eisenset, maar horen niet in dit contract.</p>' +
+        volg.map(function (g) {
+          return '<h3>' + esc(GROEP[g] || (g.charAt(0).toUpperCase() + g.slice(1).replace(/-/g, ' '))) + '</h3><ul class="r-afvallers">' +
+            per[g].map(function (a) { return '<li><strong>' + esc(a.titel) + '.</strong> <span class="r-klein">' + esc(a.reden || '') + '</span></li>'; }).join('') + '</ul>';
+        }).join('');
+    }
     var reg = register();
     if (reg) {
       h += '<h2>Bijlage A. Verantwoording per wet</h2><p class="r-klein">Eén keer vastgelegd, voor elke verantwoording te gebruiken. Of een wet voor uw organisatie geldt, beoordeelt de jurist.</p><table class="r-tabel r-rijen"><tr><th>Kader</th><th>Eisen</th><th>Geldt</th></tr>' +
@@ -386,7 +456,7 @@
     if (lv) h += '<h2>Bijlage B. Overweegt u open source?</h2><p class="r-klein">Toets dan of het project levensvatbaar is. Vaste drempels, aanname van het team:</p><ul class="r-klein">' +
       lv.regels.map(function (r) { return '<li><strong>' + esc(r.naam) + '.</strong> ' + esc(r.waarom) + '</li>'; }).join('') + '</ul>';
     h += '<footer class="r-voet"><p><strong>Verantwoordelijk:</strong> ' + esc(S.aftekenaar) + (S.functie ? ', ' + esc(S.functie) : '') + ', ' + esc(opdrachtgever()) + '. Handtekening: ______________________</p>' +
-      '<p>Dit rapport is gemaakt met vaste rekenregels. Geen AI heeft iets besloten. De eisen zijn een voorstel van het team en nog niet getoetst door een jurist of het Kantoor. Geen juridisch advies.</p></footer></article>';
+      '<p>Dit rapport is gemaakt met vaste rekenregels. Geen AI heeft iets besloten. De eisen zijn een voorstel van het team en nog niet getoetst door een jurist of het Kantoor. Geen juridisch advies.</p><p class="r-demo">' + esc(demoRegel()) + '</p></footer></article>';
     return h;
   }
 
@@ -396,11 +466,55 @@
       rapportHtml(false);
   }
 
-  function wordBestand() {
-    var css = 'body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{font-size:20pt;color:#154273}h2{font-size:14pt;color:#154273}h3{font-size:12pt}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px;vertical-align:top;text-align:left}.r-klein{font-size:9pt;color:#444}';
-    var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Rapport</title><style>' + css + '</style></head><body>' + rapportHtml(true) + '</body></html>';
-    download(html, 'application/msword', 'rapport-' + slug() + '.doc');
+  // Huisstijl per organisatie: alleen in het eindproduct (rapport en contractsjabloon), de site zelf blijft in één stijl.
+  // Lettertype en kleuren gemeten op de eigen website van de gemeente (10 dec 2026); Den Haag-teksten uit openbare stukken op TenderNed
+  // (contracten/generator/bron/sjabloon.yaml). Bewust zonder logo en met de regel "Demo": het blijft een nagebouwd sjabloon, geen stuk van de gemeente.
+  var HUISSTIJL = {
+    'Den Haag': { kleur: '1160A0', kleur2: '1C8641', font: 'TheSans', web: 'TheSans, Arial, sans-serif',
+      adres: 'zetelende te 2511 BT Den Haag aan het Spui 70', vertegenwoordiger: 'daartoe aangewezen door de burgemeester of door het college van burgemeester en wethouders',
+      voorwaarden: 'GIBIT 2023 (volgens denhaag.nl de voorwaarden voor alle ICT-opdrachten; controleer of inmiddels GIBIT 2025 geldt)',
+      voorblad: ['Concept Overeenkomst {aankoop}', '[INVULLEN: dienst, bijvoorbeeld DPZ]', '[INVULLEN: looptijd, bijvoorbeeld 2027-2031]', 'Gemeente Den Haag', '-', '[Leverancier]'],
+      kop: ['OVEREENKOMST', '{aankoop}', 'Kenmerk [INVULLEN: aanbestedingsnummer]'],
+      slot: ['Aldus op de laatste van de twee hierna genoemde data overeengekomen en in tweevoud ondertekend,', 'Den Haag, [datum]          [Plaats], [datum]', '[functienaam ondertekenaar]          [naam Leverancier]', '[naam ondertekenaar]          [functie en naam ondertekenaar]'],
+      paraaf: 'Paraaf Opdrachtgever:            Paraaf Leverancier:' },
+    'Amsterdam': { kleur: '004699', kleur2: 'EC0000', font: 'Amsterdam Sans', web: '"Amsterdam Sans", Arial, sans-serif',
+      adres: 'gevestigd te 1011 PN Amsterdam aan het Amstel 1', vertegenwoordiger: 'daartoe gemandateerd door het college van burgemeester en wethouders' },
+    'Purmerend': { kleur: '00365F', kleur2: '007C57', font: 'Cantarell', web: 'Cantarell, Arial, sans-serif' }
+  };
+  function huisstijl() {
+    var h = HUISSTIJL[orgKort()] || {}, std = CS.docx ? CS.docx.STANDAARD.slice(1) : '154273';
+    return { eigen: !!HUISSTIJL[orgKort()], kleur: h.kleur || std, kleur2: h.kleur2 || h.kleur || std, font: h.font || 'Calibri', web: h.web || '',
+      adres: h.adres || 'gevestigd te [INVULLEN: adres]', vertegenwoordiger: h.vertegenwoordiger || 'daartoe bevoegd',
+      voorwaarden: h.voorwaarden || (orgGroep() === 'gemeente' ? 'GIBIT (controleer de geldende versie)' : 'ARBIT (controleer de geldende versie)'),
+      voorblad: h.voorblad || ['Concept Overeenkomst {aankoop}', '[INVULLEN: looptijd]', opdrachtgever(), '-', '[Leverancier]'],
+      kop: h.kop || ['OVEREENKOMST', '{aankoop}', 'Kenmerk [INVULLEN: aanbestedingsnummer]'],
+      slot: h.slot || ['Aldus overeengekomen en in tweevoud ondertekend,', orgKort() + ', [datum]          [Plaats], [datum]', '[functie en naam ondertekenaar]          [naam en functie Leverancier]'],
+      paraaf: h.paraaf || 'Paraaf Opdrachtgever:            Paraaf Leverancier:' };
   }
+  function demoRegel() { return 'Demo: nagebouwd sjabloon van een hackathonteam, geen document van ' + opdrachtgever().replace(/^Gemeente/, 'de gemeente') + '.'; }
+  // Voorblad, partijen en slot van het contractsjabloon, in de opmaak van de organisatie. Daarna volgen de eisen uit het rapport.
+  function contractBlokken() {
+    var t = soort(tender()) || {}, wie = opdrachtgever(), hs = huisstijl(), aankoop = S.naam || t.label || 'uw inkoop';
+    var p = function (tekst, b) { return { soort: 'p', runs: [{ t: tekst, b: !!b }] }; };
+    var vul = function (r) { return r.replace('{aankoop}', aankoop); };
+    var voor = hs.voorblad.map(function (r, i) { return { soort: 'voorblad', voor: i === 0 ? 2400 : 0, runs: [{ t: vul(r), b: i === 0, sz: i === 0 ? 48 : 28, kleur: i === 0 ? hs.kleur : '333333' }] }; });
+    voor.push({ soort: 'voorblad', voor: 2400, runs: [{ t: demoRegel(), sz: 18, kleur: '888888' }] }, { soort: 'pagina' });
+    hs.kop.forEach(function (r, i) { voor.push({ soort: 'voorblad', runs: [{ t: vul(r), b: i < 2, sz: i === 0 ? 32 : 24, kleur: i === 0 ? hs.kleur : '333333' }] }); });
+    voor.push({ soort: 'h2', runs: [{ t: 'Partijen' }] },
+      p('1. ' + (orgGroep() === 'gemeente' ? 'De ' + wie.charAt(0).toLowerCase() + wie.slice(1) : wie) + ', ' + hs.adres + ', te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], ' + hs.vertegenwoordiger + ', hierna te noemen: Opdrachtgever;'),
+      p('2. [INVULLEN: volledige statutaire naam Leverancier], statutair gevestigd te [INVULLEN: plaats], ingeschreven bij de Kamer van Koophandel onder nummer [INVULLEN: KvK-nummer], te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: naam, functie], hierna te noemen: Leverancier;'),
+      p('Op deze overeenkomst zijn van toepassing: ' + hs.voorwaarden + '. De eisen hieronder gaan voor als zij strenger zijn.'),
+      p('Beschermingsniveau: SEAL ' + niveau().eis + '. De onderbouwing en de volledige eisen staan hieronder.', true), { soort: 'pagina' });
+    return { voor: voor, na: [{ soort: 'h2', runs: [{ t: 'Ondertekening' }] }].concat(hs.slot.map(function (r) { return p(r); })) };
+  }
+  var DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  function docxBytes() {
+    var t = soort(tender()) || {}, c = contractBlokken(), k = bijKantoor(), v = voorstel();
+    var hs = huisstijl();
+    return CS.docx.maak({ titel: 'Overeenkomst ' + (S.naam || t.label || 'uw inkoop'), organisatie: opdrachtgever(), kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font,
+      logoVak: '[logo gemeente]', voetregels: [hs.paraaf, demoRegel()], status: 'Concept', demo: true, blokken: c.voor.concat(CS.docx.vanHtml(rapportHtml(true)), c.na) });
+  }
+  function wordBestand() { download(docxBytes(), DOCX_TYPE, 'contractsjabloon-' + slug() + '.docx'); }
 
   // Aanvraag voor het Kantoor: elke afwijking met reden, soort en wie het vraagt. Nu een bestand; later een koppeling.
   function kantoorBestand() {
@@ -414,7 +528,7 @@
   // In de artifact-viewer gaat een download via claude.use('downloads'); daarbuiten via een gewone link.
   function download(inhoud, type, naam) {
     var tekst = (type === 'application/msword' ? '\ufeff' : '') + inhoud;
-    if (root.claude && typeof root.claude.use === 'function') {
+    if (typeof inhoud === 'string' && root.claude && typeof root.claude.use === 'function') {
       root.claude.use('downloads').then(function (d) {
         if (d) return d.save({ filename: naam, data: tekst }).catch(function () { /* geweigerd door de gebruiker */ });
         linkDownload(inhoud, type, naam);
@@ -455,11 +569,17 @@
     richtlijnen: 'Wij zoeken een zaaksysteem als dienst voor vergunningen, meldingen openbare ruimte en bezwaarschriften. Ongeveer 400 medewerkers werken er dagelijks mee. Het systeem bevat dossiers van inwoners met naam, adres en BSN, en koppelt met de BRP en DigiD. De voorkeur gaat uit naar Microsoft Azure.' };
 
   function opKlik(ev) {
+    var li = ev.target.closest('.e-combo__lijst li[data-waarde]');
+    if (li) return kies(li.parentNode.id.replace(/-lijst$/, ''), li.getAttribute('data-waarde'));
+    var ck = ev.target.closest('[data-combo]');
+    if (ck) { var cid = ck.getAttribute('data-combo'), ul = document.getElementById(cid + '-lijst'); if (ul && !ul.hidden) sluitLijsten(); else { toonLijst(cid, true); document.getElementById(cid).focus(); } return; }
+    if (!ev.target.closest('.e-combo')) sluitLijsten();
     var t = ev.target.closest('[data-actie]'); if (!t) return;
     var a = t.getAttribute('data-actie');
+    if (a === 'orgsoort') { var nid = t.getAttribute('data-id'); if (nid !== S.orgSoort) { S.orgSoort = nid; orgNamen(); if (ORG_GROEP[S.org] !== nid) { S.org = ''; S._orgTekst = ''; } } teken(); var vo = document.getElementById('e-org'); if (vo) { vo.focus(); toonLijst('e-org', true); } return; }
     if (a === 'verder') { if (S.stap === 2 && !S.afwijking) S.niveauOk = true; S.stap = Math.min(5, S.stap + 1); return teken(true); }
     if (a === 'terug') { S.stap = Math.max(1, S.stap - 1); return teken(true); }
-    if (a === 'voorbeeld') { S.org = VOORBEELD.org; S.naam = VOORBEELD.naam; S.richtlijnen = VOORBEELD.richtlijnen; S.tenderHand = false; S.gegevensHand = false; return teken(); }
+    if (a === 'voorbeeld') { S.org = VOORBEELD.org; S.orgSoort = ''; S.naam = VOORBEELD.naam; S.richtlijnen = VOORBEELD.richtlijnen; S.tenderHand = false; S.gegevensHand = false; return teken(); }
     if (a === 'afwijking-open') { S._afwijkOpen = true; return teken(); }
     if (a === 'afwijking-weg') { S.afwijking = null; S._afwijkOpen = false; return teken(); }
     if (a === 'afwijking-opslaan') {
@@ -491,8 +611,11 @@
   }
   function opInvoer(ev) {
     var t = ev.target;
-    if (t.id === 'e-org') { S.org = t.value; tekenHerkend(); }
-    else if (t.id === 'e-naam') { S.naam = t.value; tekenHerkend(); }
+    if (t.id === 'e-org') {
+      var gev = comboOpties('e-org').filter(function (o) { return plat(o.label) === plat(t.value).trim(); })[0];
+      S.org = gev ? gev.waarde : ''; S._orgTekst = gev ? '' : t.value; toonLijst('e-org'); tekenHerkend();
+    }
+    else if (t.id === 'e-naam') { S.naam = t.value; toonLijst('e-naam'); tekenHerkend(); }
     else if (t.id === 'e-tekst') { S.richtlijnen = t.value; clearTimeout(opInvoer.w); opInvoer.w = setTimeout(tekenHerkend, 250); }
     else if (t.id === 'e-wie') { S.aftekenaar = t.value; var ok = S.aftekenaar.trim().length > 1; document.querySelectorAll('[data-actie="word"],[data-actie="rapport"]').forEach(function (k) { k.disabled = !ok; }); var hint = document.getElementById('e-naamhint'); if (hint) hint.hidden = ok; bewaar(); }
     else if (t.id === 'e-functie') { S.functie = t.value; bewaar(); }
@@ -518,6 +641,9 @@
     m.addEventListener('click', opKlik);
     m.addEventListener('input', opInvoer);
     m.addEventListener('change', opWijzig);
+    m.addEventListener('keydown', comboToets);
+    m.addEventListener('focusin', function (e) { if (e.target.classList && e.target.classList.contains('e-combo__veld')) toonLijst(e.target.id, !e.target.value); });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.e-combo')) sluitLijsten(); });
     m.addEventListener('toggle', function (e) {
       var d = e.target; if (!d.getAttribute || !d.getAttribute('data-h')) return;
       S._open = S._open || {}; if (d.open) S._open[d.getAttribute('data-h')] = true; else delete S._open[d.getAttribute('data-h')];
