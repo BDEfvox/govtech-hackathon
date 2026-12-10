@@ -202,6 +202,9 @@
     apReserve[k] = t;
     try { root.localStorage.setItem(k, t); } catch (e) { /* geblokkeerd: alleen in dit tabblad */ }
   }
+  // Begint opnieuw zonder aanpassingen en aftekeningen voor deze tender (ook in de opslag). Voor een voorbeeldlink:
+  // die moet elke keer hetzelfde tonen, ook na een oefenronde met weghalen of aftekenen.
+  function apWis(state) { state.eisAanpassingen = apLeeg(); apBewaar(state); }
   // Volgt de eis uit het SEAL-niveau? Dan wint hij van een functionele eis (stap 5).
   function volgtUitSeal(e, niveau) {
     if (!e) return false;
@@ -1055,6 +1058,6 @@
   }
 
   CS.eisenRapport = { downloads: downloads, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
-    apBewaar: apBewaar, apLog: apLog, weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
+    apBewaar: apBewaar, apWis: apWis, apLog: apLog, weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.eisenRapport;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,6 +1,6 @@
 // Het Kantoor: VOORBEELDDATA voor de demo. Het Kantoor zelf is een concept en wordt niet gebouwd (besluit 10 dec 2026).
 // Idee: een centrale groep juristen beoordeelt elk voorstel "fout in het systeem" op rechtmatigheid. Drie mensen scoren
-// onafhankelijk; zonder consensus telt de strengste uitkomst (seal-formule/MATRIX-K-D.md, 7b punt 8). Een besluit geldt
+// onafhankelijk (voorstel in seal-formule/MATRIX-K-D.md, 7b punt 8). Een besluit geldt
 // daarna voor iedereen. Niets hieronder is een echte beoordeling: organisaties en besluiten zijn verzonnen.
 // Alleen weergave in het rapport (eisenrapport.js, hoofdstuk 5). Dit bestand verandert geen niveau en geen eisenselectie.
 (function (root) {
@@ -16,8 +16,8 @@
       besluit: 'goedgekeurd', toelichting: 'Klopt: bij meubilair verwerkt de leverancier geen gegevens. De regel is aangepast; de eis valt voortaan voor iedereen af bij deze soort inkoop.' },
     { datum: '2 december 2026', van: 'Een waterschap', voorstel: 'Toevoegen: verplichte broncode-escrow bij elk zaaksysteem.',
       besluit: 'afgekeurd', toelichting: 'Geen openbare bron schrijft dit voor bij elk zaaksysteem. Mag wel als eis alleen voor deze tender, met reden.' },
-    { datum: '8 december 2026', van: 'Een veiligheidsregio', voorstel: 'Meldkamersystemen een klasse hoger voor kritikaliteit (K4 in plaats van K3).',
-      besluit: 'in behandeling', toelichting: 'Twee van de drie juristen zijn het eens. Zonder consensus geldt voorlopig de strengste uitkomst.' }
+    { datum: '8 december 2026', van: 'Een provincie', voorstel: 'Toevoegen: jaarlijkse onafhankelijke audit bij elk SaaS-contract.',
+      besluit: 'in behandeling', toelichting: 'De drie juristen beoordelen het voorstel nog. Tot het besluit geldt het alleen in het rapport van die organisatie.' }
   ];
   var KLEUR = { goedgekeurd: 'Goedgekeurd', afgekeurd: 'Afgekeurd', 'in behandeling': 'In behandeling' };
 

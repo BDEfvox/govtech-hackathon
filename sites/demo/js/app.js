@@ -102,7 +102,8 @@
       var vb = /[#&]voorbeeld=([A-Za-z0-9_-]+)/.exec((root.location && root.location.hash) || '');
       if (vb && CS.laadVoorbeeld) {
         var st = CS.nieuweState();
-        if (CS.laadVoorbeeld(st, vb[1])) { app.state = st; bindVast(); toon('resultaat', { historie: 'vervang', focus: false }); app.bewaar(); return; }
+        // Een voorbeeldlink begint schoon: aanpassingen uit een eerdere oefenronde (localStorage) tellen niet mee.
+        if (CS.laadVoorbeeld(st, vb[1])) { if (CS.eisenRapport && CS.eisenRapport.apWis) CS.eisenRapport.apWis(st); app.state = st; bindVast(); toon('resultaat', { historie: 'vervang', focus: false }); app.bewaar(); return; }
       }
       if (gewenst && index(lijst, gewenst) >= 0 && index(lijst, gewenst) <= vIdx) id = gewenst;
       var f = el('regelstatus');

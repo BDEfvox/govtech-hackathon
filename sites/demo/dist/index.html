@@ -7845,7 +7845,7 @@ CS.tenderDocumenten = {
 <script>
 // Het Kantoor: VOORBEELDDATA voor de demo. Het Kantoor zelf is een concept en wordt niet gebouwd (besluit 10 dec 2026).
 // Idee: een centrale groep juristen beoordeelt elk voorstel "fout in het systeem" op rechtmatigheid. Drie mensen scoren
-// onafhankelijk; zonder consensus telt de strengste uitkomst (seal-formule/MATRIX-K-D.md, 7b punt 8). Een besluit geldt
+// onafhankelijk (voorstel in seal-formule/MATRIX-K-D.md, 7b punt 8). Een besluit geldt
 // daarna voor iedereen. Niets hieronder is een echte beoordeling: organisaties en besluiten zijn verzonnen.
 // Alleen weergave in het rapport (eisenrapport.js, hoofdstuk 5). Dit bestand verandert geen niveau en geen eisenselectie.
 (function (root) {
@@ -7861,8 +7861,8 @@ CS.tenderDocumenten = {
       besluit: 'goedgekeurd', toelichting: 'Klopt: bij meubilair verwerkt de leverancier geen gegevens. De regel is aangepast; de eis valt voortaan voor iedereen af bij deze soort inkoop.' },
     { datum: '2 december 2026', van: 'Een waterschap', voorstel: 'Toevoegen: verplichte broncode-escrow bij elk zaaksysteem.',
       besluit: 'afgekeurd', toelichting: 'Geen openbare bron schrijft dit voor bij elk zaaksysteem. Mag wel als eis alleen voor deze tender, met reden.' },
-    { datum: '8 december 2026', van: 'Een veiligheidsregio', voorstel: 'Meldkamersystemen een klasse hoger voor kritikaliteit (K4 in plaats van K3).',
-      besluit: 'in behandeling', toelichting: 'Twee van de drie juristen zijn het eens. Zonder consensus geldt voorlopig de strengste uitkomst.' }
+    { datum: '8 december 2026', van: 'Een provincie', voorstel: 'Toevoegen: jaarlijkse onafhankelijke audit bij elk SaaS-contract.',
+      besluit: 'in behandeling', toelichting: 'De drie juristen beoordelen het voorstel nog. Tot het besluit geldt het alleen in het rapport van die organisatie.' }
   ];
   var KLEUR = { goedgekeurd: 'Goedgekeurd', afgekeurd: 'Afgekeurd', 'in behandeling': 'In behandeling' };
 
@@ -8094,6 +8094,9 @@ CS.tenderDocumenten = {
     apReserve[k] = t;
     try { root.localStorage.setItem(k, t); } catch (e) { /* geblokkeerd: alleen in dit tabblad */ }
   }
+  // Begint opnieuw zonder aanpassingen en aftekeningen voor deze tender (ook in de opslag). Voor een voorbeeldlink:
+  // die moet elke keer hetzelfde tonen, ook na een oefenronde met weghalen of aftekenen.
+  function apWis(state) { state.eisAanpassingen = apLeeg(); apBewaar(state); }
   // Volgt de eis uit het SEAL-niveau? Dan wint hij van een functionele eis (stap 5).
   function volgtUitSeal(e, niveau) {
     if (!e) return false;
@@ -8947,7 +8950,7 @@ CS.tenderDocumenten = {
   }
 
   CS.eisenRapport = { downloads: downloads, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
-    apBewaar: apBewaar, apLog: apLog, weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
+    apBewaar: apBewaar, apWis: apWis, apLog: apLog, weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.eisenRapport;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -19354,7 +19357,8 @@ CS.tenderDocumenten = {
       var vb = /[#&]voorbeeld=([A-Za-z0-9_-]+)/.exec((root.location && root.location.hash) || '');
       if (vb && CS.laadVoorbeeld) {
         var st = CS.nieuweState();
-        if (CS.laadVoorbeeld(st, vb[1])) { app.state = st; bindVast(); toon('resultaat', { historie: 'vervang', focus: false }); app.bewaar(); return; }
+        // Een voorbeeldlink begint schoon: aanpassingen uit een eerdere oefenronde (localStorage) tellen niet mee.
+        if (CS.laadVoorbeeld(st, vb[1])) { if (CS.eisenRapport && CS.eisenRapport.apWis) CS.eisenRapport.apWis(st); app.state = st; bindVast(); toon('resultaat', { historie: 'vervang', focus: false }); app.bewaar(); return; }
       }
       if (gewenst && index(lijst, gewenst) >= 0 && index(lijst, gewenst) <= vIdx) id = gewenst;
       var f = el('regelstatus');
