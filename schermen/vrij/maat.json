@@ -1,0 +1,18 @@
+{
+  "gemetenOp": "standaardtaak (zaaksysteem voor een gemeente), 1280×800, door doorloop.mjs",
+  "schermen": 1,
+  "toestanden": 19,
+  "totHetNiveau": {
+    "klikken": 3,
+    "toetsen": 24,
+    "woorden": 428
+  },
+  "woordenOpHetSchermBijHetNiveau": 162,
+  "totHetContract": {
+    "klikken": 22,
+    "toetsen": 191,
+    "woorden": 2179,
+    "woordenZonderEisenlijsten": 832
+  },
+  "toelichting": "Klikken zijn echte muisklikken, toetsen echte toetsaanslagen (ook het typen van namen en redenen). Woorden: elke regel tekst die onderweg in beeld kwam, één keer geteld, zonder de tekst van het contract zelf; \"zonder eisenlijsten\" laat ook de titels, redenen en teksten van de 141 eisen weg. Toestanden: het aantal keren dat het beeld na een handeling is gelezen. De taak bevat een eis weghalen én een eis toevoegen, en twee bewuste pogingen zonder reden."
+}

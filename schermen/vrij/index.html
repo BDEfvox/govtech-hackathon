@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uw inkoop in zes zinnen</title>
+<!--
+  Schermvariant "vrij": het dossier als zes zinnen. Geen formulier, geen stappen: de pagina is op elk moment
+  een kloppende tekst over de inkoop, en elke zin klapt open om hem te wijzigen of om de diepte te zien.
+  Alles komt uit de kern (../../kern/dist/kern.js zet globalThis.Kern); het scherm rekent en telt niet zelf.
+  Werkt via een server en als los bestand (dubbelklikken). Zie README.md.
+-->
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<header class="balk">
+  <span class="merknaam">Van beleid naar inkooptafel</span>
+  <span class="knoppen" id="balkknoppen"></span>
+</header>
+<main>
+  <div class="inleiding">
+    <h1>Uw inkoop in zes zinnen</h1>
+    <p>Tik een zin aan om hem te wijzigen of om meer te zien.</p>
+  </div>
+  <ol class="vel" id="vel"></ol>
+  <p class="fout" id="geen-kern" hidden style="max-width:820px;margin:24px auto;padding:0 24px">De rekenkern is niet geladen. Open deze pagina vanuit de map van het project, zodat ../../kern/dist/kern.js bestaat.</p>
+  <noscript><p style="max-width:820px;margin:24px auto;padding:0 24px">Deze pagina heeft JavaScript nodig: de rekenkern draait in uw browser. Er wordt niets verstuurd.</p></noscript>
+</main>
+<p class="voet" id="voet"></p>
+<div class="onzichtbaar" id="meld" role="status" aria-live="polite"></div>
+<script src="../../kern/dist/kern.js"></script>
+<script src="scherm.js"></script>
+</body>
+</html>
