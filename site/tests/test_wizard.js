@@ -408,7 +408,7 @@ var test = H.test, scherm = H.scherm, casus = H.casus;
   });
 })();
 
-/* ---- Tendersoorten met alleen korte vragen (CS.tenderinvoer.lichteRoute; de site biedt er geen aparte route meer voor) ---- */
+/* ---- Tendersoorten met alleen korte vragen ---- */
 (function () {
   var yamlPad = path.join(H.SITE_DIR, '..', 'contracten', 'regels', 'invoer-per-tendersoort.yaml');
   var yamlTekst = fs.existsSync(yamlPad) ? fs.readFileSync(yamlPad, 'utf8') : null;
@@ -420,31 +420,11 @@ var test = H.test, scherm = H.scherm, casus = H.casus;
     return uit;
   }
 
-  test('lichte tendersoorten zijn precies die uit de yaml', function () {
+  test('tendersoorten met korte invoer hebben hooguit 5 vragen', function () {
     assert.ok(yamlTekst, 'yaml niet gevonden');
-    var verwacht = lichteUitYaml().sort();
-    assert.ok(verwacht.length >= 20);
-    assert.deepStrictEqual(TI.lichteTenders().slice().sort(), verwacht);
-    verwacht.forEach(function (id) { assert.strictEqual(TI.lichteRoute(id).licht, true, id); });
-  });
-
-  test('zware tendersoort en onbekende invoer geven geen lichte route', function () {
-    ['ict-saas', 'ict-maatwerk', '', undefined, 'bestaat-niet', '__proto__', 'constructor'].forEach(function (id) {
-      var r = TI.lichteRoute(id);
-      assert.strictEqual(r.licht, false, String(id)); assert.strictEqual(r.reden, '');
-    });
-  });
-
-  test('de reden noemt de tendersoort en de yaml-grond (SEAL-0 of 1)', function () {
-    var r = TI.lichteRoute('fys-bouw');
-    var label = CS.tendersoorten.filter(function (t) { return t.id === 'fys-bouw'; })[0].label;
-    assert.ok(r.reden.indexOf(label) >= 0, r.reden);
-    assert.ok(/SEAL-0 of 1/.test(r.reden), r.reden);
-    assert.ok(/maximaal 5 vragen/.test(r.reden), r.reden);
-  });
-
-  test('lichte route: hooguit 5 korte vragen, geen database, geen bestandsvraag', function () {
-    TI.lichteTenders().forEach(function (id) {
+    var tenders = lichteUitYaml();
+    assert.ok(tenders.length >= 20);
+    tenders.forEach(function (id) {
       var v = TI.velden(id);
       assert.ok(v.length >= 1 && v.length <= 5, id + ': ' + v.length);
       v.forEach(function (x) { assert.ok(x.label && x.label.length > 0, id + ' ' + x.id); });
@@ -459,7 +439,6 @@ var test = H.test, scherm = H.scherm, casus = H.casus;
       var a = JSON.stringify(TI.naarKolommen('fac-schoonmaak', w));
       var b = JSON.stringify(TI.naarKolommen('fac-schoonmaak', w));
       assert.strictEqual(a, b); assert.strictEqual(calls, 0);
-      assert.strictEqual(TI.lichteRoute('fac-schoonmaak').reden, TI.lichteRoute('fac-schoonmaak').reden);
     } finally { delete globalThis.claude; }
   });
 
