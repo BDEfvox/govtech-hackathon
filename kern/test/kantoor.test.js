@@ -83,6 +83,7 @@ test('een besluit dat niets zou doen, wordt geweigerd', () => {
   assert.throws(() => besluit(k, 'z1', 'aangepast'), code('tekst-verplicht'));
   assert.throws(() => besluit(k, 'z1', 'terug-met-vraag'), code('besluit-ongeldig'));
   const v = stuur(null, begin());
+  assert.throws(() => besluit(v.kantoor, 'z1', 'terug-met-vraag'), code('besluit-ongeldig'), 'een rechtmatigheidszaak delen meerdere dossiers');
   assert.throws(() => besluit(v.kantoor, 'z1', 'aangepast', { eis: TEKST }), code('besluit-ongeldig'));
   assert.throws(() => besluit(v.kantoor, 'z9', 'goedgekeurd'), code('zaak-onbekend'));
   assert.throws(() => Kern.besluitKantoor(v.kantoor, 'z1', { uitkomst: 'goedgekeurd', reden: 'Namens de ambtenaar.', door: ambtenaar(1) }), code('rol-ongeldig'));

@@ -119,6 +119,8 @@ function controleerUitkomst(zaak, uitkomst) {
   if (!UITKOMSTEN.includes(uitkomst)) throw new KernFout('besluit-ongeldig', 'Het besluit moet een van deze zijn: ' + UITKOMSTEN.join(', ') + '.');
   if (uitkomst === 'terug-met-vraag') {
     if (zaak.herkomst.van !== 'dossier') throw new KernFout('besluit-ongeldig', 'Een signaal van Wetwacht heeft geen indiener die een vraag kan beantwoorden.');
+    // Bij een rechtmatigheidszaak sluiten ook andere dossiers aan; één indiener kan niet voor allen antwoorden.
+    if (zaak.soort === 'rechtmatigheid') throw new KernFout('besluit-ongeldig', 'Een vraag kan alleen bij een wijziging uit één dossier, niet bij een rechtmatigheidszaak.');
     if (openVraag(zaak)) throw new KernFout('vraag-staat-open', 'Bij deze zaak staat al een vraag open.');
   }
   const kanAanpassen = zaak.soort === 'eis-toevoegen' || zaak.soort === 'eis-wijzigen' || (zaak.soort === 'rechtmatigheid' && zaak.voorstel.eisIds.length === 1);
