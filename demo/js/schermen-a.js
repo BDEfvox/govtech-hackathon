@@ -317,22 +317,41 @@
   function tenderVeld(a) {
     var lijst = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
     if (!lijst.length) return '';
+    var html = tenderOpties(a);
+    return '<div class="veld"><label class="veld__label" for="aankoop-tender">Waarvoor is de tender?</label>' +
+      '<select class="keuze" id="aankoop-tender">' + html + '</select></div>' + tenderVeldRest(a);
+  }
+  // Eigen soort organisatie eerst; soorten van andere overheden onderaan.
+  function tenderOpties(a) {
+    var lijst = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
     var groepen = [], per = {};
     lijst.forEach(function (t) {
       var g = t.groep || '';
       if (!per[g]) { per[g] = []; groepen.push(g); }
       per[g].push(t);
     });
+    var og = a.organisatieGroep || '';
+    var eigen = /ministerie|rijk|zbo|agentschap|uitvoering/.test(og) ? 'Rijk-specifiek' : /provincie|waterschap/.test(og) ? 'Provincie en waterschap' : '';
+    var ander = ['Rijk-specifiek', 'Provincie en waterschap'].filter(function (g) { return g !== eigen; });
+    if (og) {
+      groepen = (eigen ? [eigen] : []).concat(groepen.filter(function (g) { return g !== eigen && ander.indexOf(g) < 0; }), groepen.filter(function (g) { return ander.indexOf(g) >= 0; }));
+    }
     var html = '<option value="">Kies</option><option value="anders"' + (a.tender === 'anders' ? ' selected' : '') + '>Anders</option>';
     groepen.forEach(function (g) {
       var opties = per[g].map(function (t) {
         return '<option value="' + esc(t.id) + '"' + (a.tender === t.id ? ' selected' : '') + '>' + esc(t.label || t.naam || t.id) + '</option>';
       }).join('');
-      html += g ? '<optgroup label="' + esc(g) + '">' + opties + '</optgroup>' : opties;
+      var lab = og && ander.indexOf(g) >= 0 ? 'Voor andere overheden: ' + g : g;
+      html += g ? '<optgroup label="' + esc(lab) + '">' + opties + '</optgroup>' : opties;
     });
-    return '<div class="veld"><label class="veld__label" for="aankoop-tender">Waarvoor is de tender?</label>' +
-      '<select class="keuze" id="aankoop-tender">' + html + '</select></div>' +
-      '<div id="aankoop-kenmerken">' + kenmerkenHtml(a) + '</div>' +
+    return html;
+  }
+  function herOpties(el, a) {
+    var sel = el && el.querySelector('#aankoop-tender');
+    if (sel) { sel.innerHTML = tenderOpties(a); sel.value = a.tender || ''; }
+  }
+  function tenderVeldRest(a) {
+    return '<div id="aankoop-kenmerken">' + kenmerkenHtml(a) + '</div>' +
       '<div class="veld" id="aankoop-anders-veld"' + (a.tender === 'anders' ? '' : ' hidden style="display:none"') + '>' +
       '<label class="veld__label" for="aankoop-anders">Wat is het onderwerp?</label>' +
       '<input class="invoer" type="text" id="aankoop-anders" autocomplete="off" value="' + esc(a.tenderAnders || '') + '">' +
@@ -352,7 +371,7 @@
     var aanRest = v.groep.concat(v.algemeen).some(function (k) { return a.kenmerken && a.kenmerken.indexOf(k.id) >= 0; });
     if (!open && !rest) { return ''; }
     return '<fieldset class="keuzegroep"><legend class="keuzegroep__legenda">Wat hoort erbij?</legend>' + open +
-      (rest ? '<details class="uitklap"' + (aanRest || !open ? ' open' : '') + '><summary>Meer</summary>' + rest + '</details>' : '') + '</fieldset>';
+      (rest ? (open ? '<details class="uitklap"' + (aanRest ? ' open' : '') + '><summary>Meer kenmerken' + (aanRest ? ' (al aangevinkt)' : '') + '</summary>' + rest + '</details>' : rest) : '') + '</fieldset>';
   }
 
   function zonderDiakrieten(s) {
@@ -437,7 +456,7 @@
     // Afkortingen en voorvoegsels: "BZK", "Den haag gemeente", "Provincie Noord-Holland" vinden ook iets.
     var AFK = { bzk: 'binnenlandse zaken', bz: 'buitenlandse zaken', az: 'algemene zaken', jenv: 'justitie', jv: 'justitie', ocw: 'onderwijs', vws: 'volksgezondheid',
       ezk: 'economische zaken', ez: 'economische zaken', lnv: 'landbouw', lvvn: 'landbouw', ienw: 'infrastructuur', iw: 'infrastructuur', szw: 'sociale zaken', fin: 'financien', def: 'defensie', mindef: 'defensie' };
-    var STOP = { gemeente: 1, provincie: 1, ministerie: 1, waterschap: 1, van: 1, de: 1, het: 1, en: 1 };
+    var STOP = { gemeente: 1, provincie: 1, ministerie: 1, waterschap: 1, hoogheemraadschap: 1, wetterskip: 1, van: 1, de: 1, het: 1, en: 1 };
     function zoekwoorden(term) {
       var q = norm(term).replace(/[&]/g, '').trim();
       if (AFK[q.replace(/\s+/g, '')]) q = AFK[q.replace(/\s+/g, '')];
@@ -470,7 +489,8 @@
             var qs = woorden.join(' ');
             var plat = function (x) { return x.replace(/[^a-z0-9]+/g, ' ').trim(); };
             zonder = plat(zonder); var gp = plat(gen);
-            sc = (zonder === qs || gp === qs) ? 0 : ((zonder.indexOf(qs) === 0 || gp.indexOf(qs) === 0) ? 1 : 2);
+            var kern = plat(vol).split(' ').filter(function (x) { return !STOP[x]; }).join(' ');
+            sc = (zonder === qs || gp === qs || kern === qs) ? 0 : ((zonder.indexOf(qs) === 0 || gp.indexOf(qs) === 0) ? 1 : 2);
           }
           if (sc < beste) beste = sc;
           treffers.push({ naam: naam, sc: sc });
@@ -539,6 +559,7 @@
       a.organisatieGroep = o.g.id || '';
       a.bestuurslaag = o.g.bestuurslaag || '';
       zetOpen(false);
+      herOpties(el, a);
       bewaar(app);
     }
 
@@ -554,6 +575,7 @@
       if (gevonden && gevonden.naam && norm(gevonden.naam) !== nv) a.organisatie = gevonden.naam;
       a.organisatieGroep = gevonden ? (gevonden.g.id || '') : '';
       a.bestuurslaag = gevonden ? (gevonden.g.bestuurslaag || '') : '';
+      herOpties(el, a);
       bewaar(app);
     }
 
@@ -782,9 +804,9 @@
       stappen: ['Welke gegevens van de e-mail heeft u nodig? Bijvoorbeeld afzender, onderwerp en datum.', 'Typ of plak die namen hieronder. Of exporteer de map vanuit Outlook naar CSV en kies het bestand.'] },
 
     { id: 'papier', groep: 'Niet digitaal', titel: 'Papier', sub: 'dossiers, formulieren',
-      stappen: ['Pak een voorbeeld van het formulier of de lijst.', 'Typ de koppen of velden over, één per regel.', PLAKKEN, 'Liever niet overtypen? Klik op "Kies zelf uit een lijst van gegevenssoorten" en vink aan wat erop staat.'] },
+      stappen: ['Pak een voorbeeld van het formulier of de lijst.', 'Typ de koppen of velden over, één per regel.', PLAKKEN, 'Vink hieronder aan welke gegevens erop staan. Liever overtypen? Klik op "Terug naar Papier".'] },
     { id: 'microfiche', groep: 'Niet digitaal', titel: 'Microfiche', sub: '',
-      stappen: ['Pak een voorbeeld van een fiche of de index erbij.', 'Typ de koppen of velden over, één per regel.', PLAKKEN, 'Liever niet overtypen? Klik op "Kies zelf uit een lijst van gegevenssoorten" en vink aan wat erop staat.'] },
+      stappen: ['Pak een voorbeeld van een fiche of de index erbij.', 'Typ de koppen of velden over, één per regel.', PLAKKEN, 'Vink hieronder aan welke gegevens erop staan. Liever overtypen? Klik op "Terug naar Microfiche".'] },
     { id: 'tapes', groep: 'Niet digitaal', titel: 'Back-uptapes', sub: '',
       stappen: [BEHEERDER, 'Vraag ook uit welk systeem de tapes komen en om de recordbeschrijving.', 'Plak de namen hieronder.'] },
 
@@ -1113,6 +1135,8 @@
         ui.modus = '';
         if (!t.value) return;
         state.bron = t.value;
+        // Papier en microfiche: meteen aanvinken in de lijst; overtypen kan via "Terug naar".
+        if (t.value === 'papier' || t.value === 'microfiche') ui.modus = 'catalogus';
         state.aanlevering = t.value === 'zelf' ? 'kiezen' : 'bestand';
         bewaar(app); herteken(app);
       } else if (t.id === 'aanleveren-bestand') {
