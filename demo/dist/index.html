@@ -5173,19 +5173,36 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       else bepalend = 'beide';
     }
 
-    var uitleg = [K_ZIN[K], D_ZIN[D]];
+    // Derde laag V (vervangbaarheid, risico op vastzitten; Octavian 10 dec 11:08). Eigen keuze, jurist toetst:
+    // ondergrens uit de vervangtijd van de soort (band 0-1 = V1, 2-3 = V2, 4 = V3; zo blijven de vaste niveaus per soort gelijk aan de database), het antwoord in stap 1 kan alleen verhogen.
+    // V1/V2: geen eisen boven de vloer; V3: minstens SEAL-3; V4: SEAL-3 met SEAL-4 als streef. Het hoogste van K, D en V telt.
+    var vSoort = { 0: 1, 1: 1, 2: 2, 3: 2, 4: 3 }[vt == null ? 4 : vt] || 3, vIn = [1, 2, 3, 4].indexOf(Number(inv.vAntwoord)) >= 0 ? Number(inv.vAntwoord) : 0;
+    var V = Math.max(vSoort, vIn), vEis = V >= 3 ? 3 : rg.vloer, vStreef = V === 4 ? 4 : vEis;
+    redenen.push('V: ' + (vIn > vSoort ? 'uw antwoord in stap 1 geeft V' + V + ' (gebruikelijk voor deze soort: V' + vSoort + ')' : 'gebruikelijk voor deze soort: V' + V) + '; V' + V + ' vraagt minstens SEAL-' + vEis + (vStreef > vEis ? ', streef ' + vStreef : '') + '.');
+    if (vEis > s.eis || vStreef > s.streef) {
+      if (vEis > s.eis) bepalend = 'V';
+      s = { eis: Math.max(s.eis, vEis), streef: Math.max(s.streef, vStreef, vEis), redenen: s.redenen };
+    }
+    var uitleg = [K_ZIN[K], D_ZIN[D], V_ZIN[V]];
     if (inv.kAntwoord) uitleg.push('Uw antwoorden over hoe lang u zonder deze dienst kunt, maken hem kritieker dan gebruikelijk voor deze soort inkoop.');
     if (twijfel) uitleg.push('Wij weten niet zeker welke soort dienst dit is, dus rekenen we voorlopig met het strengste.');
     if (bepalend === 'vloer') uitleg.push('Een ondergrens van niveau 2 geldt altijd.');
     if (bepalend === 'verzwaring') uitleg.push('Het gaat om openbare orde, veiligheid of een basisregister; daarom ligt het niveau een stap hoger.');
+    if (bepalend === 'V') uitleg.push('Overstappen naar een andere aanbieder kost veel tijd; om niet vast te zitten ligt het niveau daarom hoger.');
     if (bepalend === 'atlas') uitleg.push('Een landelijk beveiligingsprofiel schrijft voor deze dienst minstens dit niveau voor.');
     if (s.streef > s.eis) uitleg.push('Wij vragen niveau ' + s.eis + ' en laten niveau ' + s.streef + ' extra meewegen bij de gunning' +
       (K === 4 ? ', omdat bijna niemand dat nu kan aantonen.' : '.'));
-    uitleg = uitleg.slice(0, 4);
+    uitleg = uitleg.slice(0, 5);
 
-    return { K: K, D: D, eis: s.eis, streef: s.streef, twijfel: twijfel, redenen: redenen, uitleg: uitleg, bepalend: bepalend,
+    return { K: K, D: D, V: V, eis: s.eis, streef: s.streef, twijfel: twijfel, redenen: redenen, uitleg: uitleg, bepalend: bepalend,
       cel: cel, soort: soort ? tender : null };
   }
+
+  // Vervangbaarheid: hoe lang duurt overstappen naar een andere aanbieder?
+  var V_ZIN = { 1: 'Overstappen naar een andere aanbieder kan binnen een maand (V1).', 2: 'Overstappen naar een andere aanbieder duurt een tot zes maanden (V2).',
+    3: 'Overstappen naar een andere aanbieder duurt een half jaar tot twee jaar (V3): u zit makkelijk vast aan deze leverancier.',
+    4: 'Overstappen naar een andere aanbieder duurt langer dan twee jaar of kan bijna niet (V4): u zit vast aan deze leverancier.' };
+  var V_LABEL = { 1: 'Binnen een maand', 2: 'Een tot zes maanden', 3: 'Een half jaar tot twee jaar', 4: 'Langer dan twee jaar, of bijna niet' };
 
   // De 4x4 matrix voor een uitklapper "Hoe is dit berekend?".
   var K_LABEL = { 1: 'Een week of langer zonder', 2: 'Hooguit een week zonder', 3: 'Hooguit een dag zonder', 4: 'Geen uur zonder' };
@@ -5202,7 +5219,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     return { vloer: R().vloer, kolommen: [1, 2, 3, 4].map(function (d) { return { d: d, label: D_LABEL[d] }; }), rijen: rijen };
   }
 
-  CS.matrix = { kUitToetsUitleg: kUitToetsUitleg, kUitToets: kUitToets, dUitToetsUitleg: dUitToetsUitleg, dUitToets: dUitToets, seal: seal,
+  CS.matrix = { vLabel: V_LABEL, kUitToetsUitleg: kUitToetsUitleg, kUitToets: kUitToets, dUitToetsUitleg: dUitToetsUitleg, dUitToets: dUitToets, seal: seal,
     voorstel: voorstel, tabel: tabel, dVan: dVan };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.matrix;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -5251,7 +5268,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var a = (state && state.aankoop) || {};
     if (!CS.matrix) return null;
     try {
-      return CS.matrix.voorstel({ tender: a.tender, datasoorten: soorten(state), organisatieGroep: a.organisatieGroep, bScores: a.bScores || {}, stap0: a.kritikaliteitGekozen ? a.kritikaliteit : '' });
+      return CS.matrix.voorstel({ tender: a.tender, datasoorten: soorten(state), organisatieGroep: a.organisatieGroep, bScores: a.bScores || {}, stap0: a.kritikaliteitGekozen ? a.kritikaliteit : '', vAntwoord: a.vAntwoord || 0 });
     } catch (e) { return null; }
   }
 
@@ -5376,7 +5393,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       (o.kort ? '' : '<h3 class="tn-sub">Waarom dit niveau</h3><ul class="lijst">' + uitleg.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>') +
       '<details class="uitklap tn-details"><summary>Hoe is dit berekend?</summary><div class="uitklap__inhoud">' +
       '<p>Twee vaste vragen bepalen het niveau: hoe lang kan uw organisatie zonder deze dienst (K), en wat kan iemand met de gegevens als ze op straat liggen (D). K staat vast per soort tender, D per soort gegevens. De hoogste telt; SEAL-2 is altijd de ondergrens.</p>' +
-      '<p class="tn-assen">Uw tender: kritikaliteit K' + v.K + ' en gegevens D' + v.D + '.</p>' +
+      '<p class="tn-assen">Uw tender: kritikaliteit K' + v.K + ', gegevens D' + v.D + (v.V ? ' en vervangbaarheid V' + v.V : '') + '.</p>' +
       matrixTabel(v) +
       '<ul class="tn-klein">' + gewoneRedenen(v).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
       '</div></details>';
@@ -8518,7 +8535,7 @@ CS.tenderDocumenten = {
       '<table class="r-tabel"><tr><th>Soort inkoop</th><td>' + esc(tenderLabel(state)) + '</td></tr><tr><th>Gegevens</th><td>' +
       esc(CS.tenderNiveau.soorten(state).map(function (d) { return SOORTLABEL[d] || d; }).join(', ') || 'geen gegevens opgegeven') + '</td></tr>' +
       (v.afwijkt && !s.geenIct ? '<tr><th>Voorgesteld niveau</th><td>SEAL-' + v.voorgesteld + '</td></tr><tr><th>Gekozen niveau</th><td>SEAL-' + v.eis + '</td></tr><tr><th>Onderbouwing</th><td>' + esc(v.reden) + ' (' + esc(v.wie) + ')</td></tr>' : '') +
-      (s.geenIct ? '' : '<tr><th>Matrix</th><td>Kritikaliteit K' + v.K + ', gegevens D' + v.D + '. De hoogste telt; SEAL-2 is de ondergrens.</td></tr>') + '</table>' +
+      (s.geenIct ? '' : '<tr><th>Matrix</th><td>Kritikaliteit K' + v.K + ', gegevens D' + v.D + (v.V ? ', vervangbaarheid V' + v.V : '') + '. De hoogste telt; SEAL-2 is de ondergrens.</td></tr>') + '</table>' +
       '<p class="r-klein">Niet hoger dan nodig: een hoger niveau kost geld en sluit aanbieders uit. Daarom kiezen wij het niveau dat bij deze inkoop past, niet standaard het hoogste.</p>';
     var zones = ((CS.bijlagen || {}).landingszones || {}).perNiveau || {};
     var past = lijst(zones[v.eis]).filter(function (z) { return z.uitkomst === 'ja'; });
@@ -8740,7 +8757,8 @@ CS.tenderDocumenten = {
     return [
       { id: 'schoon', label: 'Tender (schoon)', naam: 'tender-' + sl + '.docx', mime: DOCX, bytes: docxBytes(state, 'schoon') },
       { id: 'motivering', label: 'Tender met motivering', naam: 'tender-' + sl + '-met-motivering.docx', mime: DOCX, bytes: docxBytes(state, 'motivering') },
-      { id: 'rapport', label: 'Rapport (om te printen of als PDF)', naam: 'rapport-' + sl + '.html', mime: 'text/html;charset=utf-8', tekst: rapportHtml(state) },
+      { id: 'rapport', label: 'Rapport (om te printen of als PDF)', naam: 'rapport-' + sl + '.html', mime: 'text/html;charset=utf-8', tekst: kortRapportHtml(state) },
+      { id: 'rapport-volledig', label: 'Volledig rapport met alle artikelen', naam: 'rapport-volledig-' + sl + '.html', mime: 'text/html;charset=utf-8', tekst: rapportHtml(state) },
       { id: 'invullen', label: 'Nog in te vullen (' + inv.length + ')', naam: 'in-te-vullen-' + sl + '.docx', mime: DOCX,
         bytes: lijstDocx(state, 'Nog in te vullen of te controleren', 'Alle plekken in de tender met [ ]. Opdrachtgever vult vóór publicatie in; Leverancier vult in bij inschrijving.', KOP_INVUL, inv, 'Er staat niets meer open.') },
       { id: 'invullen-csv', label: 'Nog in te vullen (CSV)', naam: 'in-te-vullen-' + sl + '.csv', mime: CSV, tekst: csvVan(KOP_INVUL, inv) },
@@ -8758,6 +8776,32 @@ CS.tenderDocumenten = {
       '\nbody{max-width:960px;margin:2rem auto;padding:0 1rem}.print-verberg{display:none!important}</style></head><body>' +
       (rl ? '<h2>Context en richtlijnen van de opdrachtgever</h2><p>' + esc(rl) + '</p>' : '') + html(state, false).replace(/<details class="r-sectie"/g, '<details class="r-sectie" open').replace(/<details class="r-reden-uitklap"/g, '<details class="r-reden-uitklap" open') +
       '</body></html>';
+  }
+  // Korte printversie (2 a 3 rapporten uitdelen): samenvatting, niveau en de lijst met eisen, zonder volledige artikeltekst
+  // en zonder de lijst met afgevallen eisen. De volledige versie blijft rapportHtml.
+  function kortRapportHtml(state) {
+    var s = selectie(state); if (!s) return '';
+    var h = html(state, false), a = h.indexOf('<h2>3. De eisen');
+    if (a >= 0) {
+      var b = h.indexOf('<details class="r-sectie" id="r-niet-gekozen"', a); if (b < 0) b = h.indexOf('<h2>Verantwoording', a); if (b < 0) b = h.indexOf('<footer', a);
+      var nr = 0, lijstHtml = '<h2>3. De eisen in het contract (' + s.eisen.length + ')</h2><p class="r-klein">Alleen de titels. De volledige artikeltekst staat in de Word-tender; waarom en bron per eis in het volledige rapport.</p>' +
+        hoofdstukken(s.eisen).map(function (g) {
+          var bij = g.naam === 'Bijlage';
+          return '<h3>' + esc(bij ? 'Bijlagen bij het contract' : g.naam) + '</h3><ul class="r-kortlijst">' + g.eisen.map(function (e) {
+            return '<li>' + (bij ? '' : 'Artikel ' + (++nr) + ': ') + esc(e.titel) + (e.wettelijk ? ' <em>(wettelijk)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') + (e.aangepast ? ' <em>(aangepast)</em>' : '') + '</li>';
+          }).join('') + '</ul>';
+        }).join('');
+      var weg = s.alleAfvallers.length ? '<p class="r-klein">' + s.alleAfvallers.length + ' eisen uit de database vallen af, elk met een reden en bron. Die staan in het volledige rapport.</p>' : '';
+      var rest = h.slice(b < 0 ? h.length : b);
+      rest = rest.replace(/<details class="r-sectie" id="r-niet-gekozen">[\s\S]*?<\/div><\/details>/, '');
+      h = h.slice(0, a) + lijstHtml + weg + rest;
+    }
+    var css = '';
+    try { css = Array.prototype.map.call(root.document.querySelectorAll('style'), function (x) { return x.textContent; }).join('\n'); } catch (e) { css = ''; }
+    var rl = String(aankoop(state).richtlijnen || '').trim();
+    return '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Rapport (kort) ' + esc(aankoop(state).naam || tenderLabel(state)) + '</title><style>' + css +
+      '\nbody{max-width:960px;margin:2rem auto;padding:0 1rem}.print-verberg{display:none!important}.r-kortlijst{columns:2;column-gap:2rem;margin:0 0 .6rem;padding-left:1.1rem}.r-kortlijst li{break-inside:avoid;margin:0}</style></head><body>' +
+      (rl ? '<h2>Context en richtlijnen van de opdrachtgever</h2><p>' + esc(rl) + '</p>' : '') + h + '</body></html>';
   }
   function slug(state) { return String(aankoop(state).naam || 'tender').toLowerCase().replace(/^voorbeeld:\s*/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tender'; }
   // In de artifact-viewer gaat een download via claude.use('downloads'); daarbuiten via een gewone link.
@@ -8800,7 +8844,8 @@ CS.tenderDocumenten = {
   var DL_DOEL = {
     schoon: 'Om te publiceren: het contract in de huisstijl van uw organisatie, zonder verantwoording.',
     motivering: 'Voor het dossier: elke eis met waarom en bron, uw context en richtlijnen, en de eisen die niet zijn gekozen met hun reden.',
-    rapport: 'Het rapport zoals hierboven: open het bestand en kies Printen of Opslaan als PDF.',
+    rapport: 'Kort rapport van 6 à 8 A4 om uit te delen: samenvatting, niveau en de lijst met eisen. Open het bestand en kies Printen of Opslaan als PDF.',
+    'rapport-volledig': 'Het hele rapport zoals hierboven, met de volledige tekst van elk artikel (ruim 60 A4).',
     invullen: 'Alle plekken die u of de jurist nog moet invullen, per artikel.',
     'invullen-csv': 'Dezelfde invulpunten als tabel.',
     wijzigingslog: 'Voor de jurist: wie wat heeft aangepast of afgetekend, wanneer en waarom.',
@@ -8921,7 +8966,7 @@ CS.tenderDocumenten = {
     if (root.matchMedia) { try { root.matchMedia('print').addListener(function (m) { if (m.matches) voorPrint(); else naPrint(); }); } catch (x) { /* oud */ } }
   }
 
-  CS.eisenRapport = { downloads: downloads, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
+  CS.eisenRapport = { downloads: downloads, rapportHtml: rapportHtml, kortRapportHtml: kortRapportHtml, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
     apBewaar: apBewaar, apLog: apLog, weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.eisenRapport;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -20085,7 +20130,11 @@ CS.tenderDocumenten = {
       K_VRAGEN.map(function (q) {
         return '<div class="veld"><label class="veld__label" for="aankoop-' + q[0] + '">' + esc(q[1]) + '</label><select class="keuze" id="aankoop-' + q[0] + '" data-b="' + q[0] + '"><option value="">Weet ik niet (gebruikelijk voor deze soort)</option>' +
           K_ANTW.map(function (o) { return '<option value="' + o[0] + '"' + (Number(b[q[0]]) === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></div>';
-      }).join('') + '</fieldset>';
+      }).join('') +
+      // Derde laag V: vervangbaarheid (Octavian 10 dec 11:08). Alleen verhogen; leeg = gebruikelijk voor deze soort.
+      '<div class="veld"><label class="veld__label" for="aankoop-V">Hoe lang duurt het om over te stappen naar een andere aanbieder?</label><select class="keuze" id="aankoop-V"><option value="">Weet ik niet (gebruikelijk voor deze soort)</option>' +
+      [1, 2, 3, 4].map(function (n) { var l = (CS.matrix && CS.matrix.vLabel) || {}; return '<option value="' + n + '"' + (Number(a.vAntwoord) === n ? ' selected' : '') + '>' + esc(l[n] || String(n)) + '</option>'; }).join('') + '</select></div>' +
+      '</fieldset>';
   }
   // Optioneel vak voor context en richtlijnen (wens Octavian 10 dec). Gaat mee in de tender met motivering.
   function richtlijnenVeld(a) {
@@ -20442,6 +20491,7 @@ CS.tenderDocumenten = {
       });
       el.addEventListener('change', function (e) {
         if (e.target && e.target.name === 'aankoop-kritikaliteit') { a.kritikaliteit = e.target.value; a.kritikaliteitGekozen = true; bewaar(app); return; }
+        if (e.target && e.target.id === 'aankoop-V') { a.vAntwoord = Number(e.target.value) || 0; bewaar(app); return; }
         if (e.target && e.target.getAttribute && e.target.getAttribute('data-b')) {
           a.bScores = Object.assign({}, a.bScores || {}); var w = Number(e.target.value);
           if (w) a.bScores[e.target.getAttribute('data-b')] = w; else delete a.bScores[e.target.getAttribute('data-b')];

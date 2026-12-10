@@ -657,7 +657,7 @@
       '<table class="r-tabel"><tr><th>Soort inkoop</th><td>' + esc(tenderLabel(state)) + '</td></tr><tr><th>Gegevens</th><td>' +
       esc(CS.tenderNiveau.soorten(state).map(function (d) { return SOORTLABEL[d] || d; }).join(', ') || 'geen gegevens opgegeven') + '</td></tr>' +
       (v.afwijkt && !s.geenIct ? '<tr><th>Voorgesteld niveau</th><td>SEAL-' + v.voorgesteld + '</td></tr><tr><th>Gekozen niveau</th><td>SEAL-' + v.eis + '</td></tr><tr><th>Onderbouwing</th><td>' + esc(v.reden) + ' (' + esc(v.wie) + ')</td></tr>' : '') +
-      (s.geenIct ? '' : '<tr><th>Matrix</th><td>Kritikaliteit K' + v.K + ', gegevens D' + v.D + '. De hoogste telt; SEAL-2 is de ondergrens.</td></tr>') + '</table>' +
+      (s.geenIct ? '' : '<tr><th>Matrix</th><td>Kritikaliteit K' + v.K + ', gegevens D' + v.D + (v.V ? ', vervangbaarheid V' + v.V : '') + '. De hoogste telt; SEAL-2 is de ondergrens.</td></tr>') + '</table>' +
       '<p class="r-klein">Niet hoger dan nodig: een hoger niveau kost geld en sluit aanbieders uit. Daarom kiezen wij het niveau dat bij deze inkoop past, niet standaard het hoogste.</p>';
     var zones = ((CS.bijlagen || {}).landingszones || {}).perNiveau || {};
     var past = lijst(zones[v.eis]).filter(function (z) { return z.uitkomst === 'ja'; });
@@ -879,7 +879,8 @@
     return [
       { id: 'schoon', label: 'Tender (schoon)', naam: 'tender-' + sl + '.docx', mime: DOCX, bytes: docxBytes(state, 'schoon') },
       { id: 'motivering', label: 'Tender met motivering', naam: 'tender-' + sl + '-met-motivering.docx', mime: DOCX, bytes: docxBytes(state, 'motivering') },
-      { id: 'rapport', label: 'Rapport (om te printen of als PDF)', naam: 'rapport-' + sl + '.html', mime: 'text/html;charset=utf-8', tekst: rapportHtml(state) },
+      { id: 'rapport', label: 'Rapport (om te printen of als PDF)', naam: 'rapport-' + sl + '.html', mime: 'text/html;charset=utf-8', tekst: kortRapportHtml(state) },
+      { id: 'rapport-volledig', label: 'Volledig rapport met alle artikelen', naam: 'rapport-volledig-' + sl + '.html', mime: 'text/html;charset=utf-8', tekst: rapportHtml(state) },
       { id: 'invullen', label: 'Nog in te vullen (' + inv.length + ')', naam: 'in-te-vullen-' + sl + '.docx', mime: DOCX,
         bytes: lijstDocx(state, 'Nog in te vullen of te controleren', 'Alle plekken in de tender met [ ]. Opdrachtgever vult vóór publicatie in; Leverancier vult in bij inschrijving.', KOP_INVUL, inv, 'Er staat niets meer open.') },
       { id: 'invullen-csv', label: 'Nog in te vullen (CSV)', naam: 'in-te-vullen-' + sl + '.csv', mime: CSV, tekst: csvVan(KOP_INVUL, inv) },
@@ -965,7 +966,8 @@
   var DL_DOEL = {
     schoon: 'Om te publiceren: het contract in de huisstijl van uw organisatie, zonder verantwoording.',
     motivering: 'Voor het dossier: elke eis met waarom en bron, uw context en richtlijnen, en de eisen die niet zijn gekozen met hun reden.',
-    rapport: 'Het rapport zoals hierboven: open het bestand en kies Printen of Opslaan als PDF.',
+    rapport: 'Kort rapport van 6 à 8 A4 om uit te delen: samenvatting, niveau en de lijst met eisen. Open het bestand en kies Printen of Opslaan als PDF.',
+    'rapport-volledig': 'Het hele rapport zoals hierboven, met de volledige tekst van elk artikel (ruim 60 A4).',
     invullen: 'Alle plekken die u of de jurist nog moet invullen, per artikel.',
     'invullen-csv': 'Dezelfde invulpunten als tabel.',
     wijzigingslog: 'Voor de jurist: wie wat heeft aangepast of afgetekend, wanneer en waarom.',

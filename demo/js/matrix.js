@@ -217,19 +217,36 @@
       else bepalend = 'beide';
     }
 
-    var uitleg = [K_ZIN[K], D_ZIN[D]];
+    // Derde laag V (vervangbaarheid, risico op vastzitten; Octavian 10 dec 11:08). Eigen keuze, jurist toetst:
+    // ondergrens uit de vervangtijd van de soort (band 0-1 = V1, 2-3 = V2, 4 = V3; zo blijven de vaste niveaus per soort gelijk aan de database), het antwoord in stap 1 kan alleen verhogen.
+    // V1/V2: geen eisen boven de vloer; V3: minstens SEAL-3; V4: SEAL-3 met SEAL-4 als streef. Het hoogste van K, D en V telt.
+    var vSoort = { 0: 1, 1: 1, 2: 2, 3: 2, 4: 3 }[vt == null ? 4 : vt] || 3, vIn = [1, 2, 3, 4].indexOf(Number(inv.vAntwoord)) >= 0 ? Number(inv.vAntwoord) : 0;
+    var V = Math.max(vSoort, vIn), vEis = V >= 3 ? 3 : rg.vloer, vStreef = V === 4 ? 4 : vEis;
+    redenen.push('V: ' + (vIn > vSoort ? 'uw antwoord in stap 1 geeft V' + V + ' (gebruikelijk voor deze soort: V' + vSoort + ')' : 'gebruikelijk voor deze soort: V' + V) + '; V' + V + ' vraagt minstens SEAL-' + vEis + (vStreef > vEis ? ', streef ' + vStreef : '') + '.');
+    if (vEis > s.eis || vStreef > s.streef) {
+      if (vEis > s.eis) bepalend = 'V';
+      s = { eis: Math.max(s.eis, vEis), streef: Math.max(s.streef, vStreef, vEis), redenen: s.redenen };
+    }
+    var uitleg = [K_ZIN[K], D_ZIN[D], V_ZIN[V]];
     if (inv.kAntwoord) uitleg.push('Uw antwoorden over hoe lang u zonder deze dienst kunt, maken hem kritieker dan gebruikelijk voor deze soort inkoop.');
     if (twijfel) uitleg.push('Wij weten niet zeker welke soort dienst dit is, dus rekenen we voorlopig met het strengste.');
     if (bepalend === 'vloer') uitleg.push('Een ondergrens van niveau 2 geldt altijd.');
     if (bepalend === 'verzwaring') uitleg.push('Het gaat om openbare orde, veiligheid of een basisregister; daarom ligt het niveau een stap hoger.');
+    if (bepalend === 'V') uitleg.push('Overstappen naar een andere aanbieder kost veel tijd; om niet vast te zitten ligt het niveau daarom hoger.');
     if (bepalend === 'atlas') uitleg.push('Een landelijk beveiligingsprofiel schrijft voor deze dienst minstens dit niveau voor.');
     if (s.streef > s.eis) uitleg.push('Wij vragen niveau ' + s.eis + ' en laten niveau ' + s.streef + ' extra meewegen bij de gunning' +
       (K === 4 ? ', omdat bijna niemand dat nu kan aantonen.' : '.'));
-    uitleg = uitleg.slice(0, 4);
+    uitleg = uitleg.slice(0, 5);
 
-    return { K: K, D: D, eis: s.eis, streef: s.streef, twijfel: twijfel, redenen: redenen, uitleg: uitleg, bepalend: bepalend,
+    return { K: K, D: D, V: V, eis: s.eis, streef: s.streef, twijfel: twijfel, redenen: redenen, uitleg: uitleg, bepalend: bepalend,
       cel: cel, soort: soort ? tender : null };
   }
+
+  // Vervangbaarheid: hoe lang duurt overstappen naar een andere aanbieder?
+  var V_ZIN = { 1: 'Overstappen naar een andere aanbieder kan binnen een maand (V1).', 2: 'Overstappen naar een andere aanbieder duurt een tot zes maanden (V2).',
+    3: 'Overstappen naar een andere aanbieder duurt een half jaar tot twee jaar (V3): u zit makkelijk vast aan deze leverancier.',
+    4: 'Overstappen naar een andere aanbieder duurt langer dan twee jaar of kan bijna niet (V4): u zit vast aan deze leverancier.' };
+  var V_LABEL = { 1: 'Binnen een maand', 2: 'Een tot zes maanden', 3: 'Een half jaar tot twee jaar', 4: 'Langer dan twee jaar, of bijna niet' };
 
   // De 4x4 matrix voor een uitklapper "Hoe is dit berekend?".
   var K_LABEL = { 1: 'Een week of langer zonder', 2: 'Hooguit een week zonder', 3: 'Hooguit een dag zonder', 4: 'Geen uur zonder' };
@@ -246,7 +263,7 @@
     return { vloer: R().vloer, kolommen: [1, 2, 3, 4].map(function (d) { return { d: d, label: D_LABEL[d] }; }), rijen: rijen };
   }
 
-  CS.matrix = { kUitToetsUitleg: kUitToetsUitleg, kUitToets: kUitToets, dUitToetsUitleg: dUitToetsUitleg, dUitToets: dUitToets, seal: seal,
+  CS.matrix = { vLabel: V_LABEL, kUitToetsUitleg: kUitToetsUitleg, kUitToets: kUitToets, dUitToetsUitleg: dUitToetsUitleg, dUitToets: dUitToets, seal: seal,
     voorstel: voorstel, tabel: tabel, dVan: dVan };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.matrix;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

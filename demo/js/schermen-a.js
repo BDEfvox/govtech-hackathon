@@ -353,7 +353,11 @@
       K_VRAGEN.map(function (q) {
         return '<div class="veld"><label class="veld__label" for="aankoop-' + q[0] + '">' + esc(q[1]) + '</label><select class="keuze" id="aankoop-' + q[0] + '" data-b="' + q[0] + '"><option value="">Weet ik niet (gebruikelijk voor deze soort)</option>' +
           K_ANTW.map(function (o) { return '<option value="' + o[0] + '"' + (Number(b[q[0]]) === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></div>';
-      }).join('') + '</fieldset>';
+      }).join('') +
+      // Derde laag V: vervangbaarheid (Octavian 10 dec 11:08). Alleen verhogen; leeg = gebruikelijk voor deze soort.
+      '<div class="veld"><label class="veld__label" for="aankoop-V">Hoe lang duurt het om over te stappen naar een andere aanbieder?</label><select class="keuze" id="aankoop-V"><option value="">Weet ik niet (gebruikelijk voor deze soort)</option>' +
+      [1, 2, 3, 4].map(function (n) { var l = (CS.matrix && CS.matrix.vLabel) || {}; return '<option value="' + n + '"' + (Number(a.vAntwoord) === n ? ' selected' : '') + '>' + esc(l[n] || String(n)) + '</option>'; }).join('') + '</select></div>' +
+      '</fieldset>';
   }
   // Optioneel vak voor context en richtlijnen (wens Octavian 10 dec). Gaat mee in de tender met motivering.
   function richtlijnenVeld(a) {
@@ -710,6 +714,7 @@
       });
       el.addEventListener('change', function (e) {
         if (e.target && e.target.name === 'aankoop-kritikaliteit') { a.kritikaliteit = e.target.value; a.kritikaliteitGekozen = true; bewaar(app); return; }
+        if (e.target && e.target.id === 'aankoop-V') { a.vAntwoord = Number(e.target.value) || 0; bewaar(app); return; }
         if (e.target && e.target.getAttribute && e.target.getAttribute('data-b')) {
           a.bScores = Object.assign({}, a.bScores || {}); var w = Number(e.target.value);
           if (w) a.bScores[e.target.getAttribute('data-b')] = w; else delete a.bScores[e.target.getAttribute('data-b')];
