@@ -350,7 +350,7 @@ details.ag-sub>summary .rij-t{font-weight:var(--w4)}
 /* het diagram schaalt mee met het vlak, maar nooit kleiner dan 1240px breed (tekst blijft ongeveer 11px); smaller vlak: horizontaal scrollen binnen de figuur */
 .sy-scroll{overflow-x:auto;overflow-y:hidden;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}
 .sysf svg{display:block;width:100%;height:auto;margin:0 auto;overflow:visible}
-.sysf svg.sy-l{min-width:1240px}
+.sysf svg.sy-l{min-width:1380px}
 .sysf svg.sy-p{display:none;max-width:480px}
 .sy text{font:var(--w5) 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--ink);pointer-events:none}
 .sy text.sy-b6{font-weight:var(--w6)}
@@ -1470,7 +1470,7 @@ function viewRef(){
 /* Elk vak is een stap. ⊕ klapt de onderdelen uit op hun plek; een klik op een vak klapt de uitleg uit in het diagram.
    g:`l` = later (na de hackathon) en wordt getekend. Een vak zonder "later" zit in de demo van do 10 dec.
    st = stand op 9 dec: g gebouwd, p gebouwd en te zien bij de casus (pl = subtabblad), a in aanbouw, l later. Onderdeel: [[regels], `l`|`d`, uitleg, wie]. */
-const WHO={s:[`Script (onze code)`,``],r:[`Vaste regel`,`ok`],c:[`GreenPT-chatmodel (deepseek)`,`acc`],m:[`Metis (signaal)`,`mt`],o:[`Teamgenoot (Octavian)`,`warn`],h:[`Team / jurist`,`bd`],t:[`Team`,`bd`],i:[`Inkoper`,``],a:[`Ambtenaar`,`bd`],j:[`Jurist`,`bd`]};
+const WHO={s:[`Script (onze code)`,``],r:[`Vaste regel`,`ok`],c:[`GreenPT-chatmodel (deepseek)`,`acc`],m:[`Metis (signaal)`,`mt`],o:[`Teamgenoot (Octavian)`,`warn`],h:[`Team / jurist`,`bd`],t:[`Team`,`bd`],i:[`Ambtenaar (invoer)`,``],a:[`Ambtenaar`,`bd`],j:[`Jurist`,`bd`]};
 const DOTC={s:`s`,r:`s`,o:`s`,c:`c`,m:`m`,h:`p`,t:`p`,i:`p`,a:`p`,j:`p`};
 const whoDots=w=>[...new Set([...w].map(x=>DOTC[x]))];
 const whoChips=w=>[...new Set([...w])].map(x=>chip(WHO[x][0],WHO[x][1])).join('');
@@ -1687,7 +1687,7 @@ function syTxt(k){
  const [a,b]=k.split('.');
  if(b!=null){const s=VAK[a],p=s.k[+b];return `<h5>${E(p[0].join(' '))}</h5><div class="ph">${p[1]===`l`?chip(`later`):''}${whoChips(p[3]||s.who)}</div><p>${E(p[2])}</p>`}
  const s=VAK[k],st=STAT[s.st];
- return `<h5>${E(s.t.join(' '))}</h5><div class="ph">${s.g===`l`?chip(`later`):''}${chip(st[0],st[1])}${s.hk?chip(`herkomst: ${s.hk}`,`warn`):''}</div><h6>Wat het doet</h6><p>${E(s.what)}</p>${s.io?`<h6>Invoer → uitvoer</h6><p>${E(s.io)}</p>`:''}<h6>Wie beslist</h6><div class="ph">${whoChips(s.who)}</div><h6>Stand op 10 dec</h6><p>${E(s.now)}</p>${s.st===`p`?`<p><a href="#proef/zaaksysteem-saas/${s.pl||`overzicht`}">Te zien bij de casus →</a></p>`:''}${s.lk&&s.lk.length?s.lk.map(([l,h])=>`<p><a href="${E(h)}"${/^http/.test(h)?' target="_blank" rel="noopener"':''}>${E(l)} →</a></p>`).join(''):''}${s.lim&&s.lim.length?`<h6>Beperkingen</h6>${rlis(s.lim)}`:''}`;
+ return `<h5>${E(s.t.join(' '))}</h5><div class="ph">${s.g===`l`?chip(`later`):''}${chip(st[0],st[1])}${s.hk?chip(`herkomst: ${s.hk}`,`warn`):''}</div><h6>Wat het doet</h6><p>${E(s.what)}</p>${s.io?`<h6>Invoer → uitvoer</h6><p>${E(s.io)}</p>`:''}<h6>Wie beslist</h6><div class="ph">${whoChips(s.who)}</div><h6>Stand op 10 dec</h6><p>${E(s.now.replace(/^Stand op \d+ dec:\s*/,''))}</p>${s.st===`p`?`<p><a href="#proef/zaaksysteem-saas/${s.pl||`overzicht`}">Te zien bij de casus →</a></p>`:''}${s.lk&&s.lk.length?s.lk.map(([l,h])=>`<p><a href="${E(h)}"${/^http/.test(h)?' target="_blank" rel="noopener"':''}>${E(l)} →</a></p>`).join(''):''}${s.lim&&s.lim.length?`<h6>Beperkingen</h6>${rlis(s.lim)}`:''}`;
 }
 const rlis=a=>`<ul>${a.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`;
 let syMZ;const syTH={};
@@ -1803,7 +1803,7 @@ function syLayL(){
  /* onderkant van een vak inclusief zijn uitgeklapte onderdelen */
  const R2=n=>{const ps=N.filter(p=>p.sid===n.k);return ps.length?ps[ps.length-1].b:n.b};
  /* invoer: stap 1 voedt het niveau en, parallel, de tenderspecifieke eisen; de gegevens bepalen D */
- const xi=i1.cx,xd=s1.r-28;
+ const xi=i1.cx,xd=i2.cx+14;
  EG.push(P(`M${xi},${R2(i1)}V${s1.cy}`)+A(`M${xi},${s1.cy}H${s1.x}`)+J(xi,s1.cy)+A(`M${xi},${s1.cy}V${t1.y}`));
  EG.push(T((xi+s1.x)/2,s1.cy-7,`→ K`,`middle`)+T(xi+6,T2+17,`context`));
  EG.push(A(`M${xd},${R2(i2)}V${s1.y}`)+T(xd+6,T1+16,`→ D`));
