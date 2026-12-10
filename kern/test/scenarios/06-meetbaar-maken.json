@@ -1,0 +1,329 @@
+{
+ "groep": "meetbaar",
+ "titel": "Open plekken vullen met citaten (de backend)",
+ "dekt": "README.md, eerste alinea en uitgangspunten; docs/controles/werking-systeem.md bevinding 3, 4, 5, 12 en deel D; systeem/INTERN.md regel 4",
+ "scenarios": [
+  {
+   "id": "S01",
+   "naam": "Elk voorgesteld citaat staat letterlijk in de opgeslagen bron",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "meetbaar": true,
+    "handelingen": []
+   },
+   "verwacht": [
+    {
+     "meet": "meetbaar.voorstellenMetCitaat",
+     "minstens": 1,
+     "vindplaats": "README.md:7",
+     "waarom": "Open plekken worden gevuld met letterlijke citaten uit bronnen."
+    },
+    {
+     "meet": "meetbaar.citatenNietLetterlijk",
+     "is": 0,
+     "vindplaats": "README.md:7; docs/controles/werking-systeem.md:221",
+     "waarom": "Elk citaat staat letterlijk in de opgeslagen bron."
+    }
+   ],
+   "geldtVoor": [
+    "oud-systeem"
+   ]
+  },
+  {
+   "id": "S02",
+   "naam": "Elke zekerheid volgt de vaste regel per soort bron",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "meetbaar": true,
+    "handelingen": []
+   },
+   "verwacht": [
+    {
+     "meet": "meetbaar.zekerheidBuitenRegel",
+     "is": 0,
+     "vindplaats": "docs/controles/werking-systeem.md:11; systeem/CONTRACT.md:262",
+     "waarom": "Elke zekerheid volgt de regeltabel, niet het model."
+    }
+   ],
+   "geldtVoor": [
+    "oud-systeem"
+   ]
+  },
+  {
+   "id": "S03",
+   "naam": "Een signaal van het taalmodel verandert geen waarde en geen zekerheid",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "meetbaar": true,
+    "handelingen": [
+     {
+      "wie": "systeem",
+      "wat": "signaal-taalmodel"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "handeling.1.aanvaard",
+     "is": true,
+     "vindplaats": "docs/controles/werking-systeem.md:216",
+     "waarom": "Het signaal kan worden opgehaald."
+    },
+    {
+     "meet": "meetbaar.signaalVerandertWaarden",
+     "is": false,
+     "vindplaats": "README.md:84; docs/controles/werking-systeem.md:217",
+     "waarom": "Een taalmodel geeft signalen; het beslist niets."
+    }
+   ],
+   "geldtVoor": [
+    "oud-systeem"
+   ]
+  },
+  {
+   "id": "S04",
+   "naam": "Elke open plek in de gekozen eisen is bekend bij de meetregels",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "meetbaar": true,
+    "handelingen": []
+   },
+   "verwacht": [
+    {
+     "meet": "meetbaar.onbekendeOpenPlekken",
+     "is": 0,
+     "vindplaats": "docs/controles/werking-systeem.md:81-88",
+     "waarom": "De herschreven teksten hebben open plekken die de regeltabel niet kent; zo wordt maar de helft meetbaar."
+    }
+   ],
+   "geldtVoor": [
+    "oud-systeem"
+   ],
+   "bevinding": "docs/controles/werking-systeem.md:81-88 (bevinding 4)"
+  },
+  {
+   "id": "S05",
+   "naam": "Het niveau per doel kan niet naar 0",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "meetbaar": true,
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "doelniveau-wijzigen",
+      "doel": "SOV-3",
+      "niveau": 0,
+      "reden": "test"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "handeling.1.aanvaard",
+     "is": false,
+     "vindplaats": "docs/controles/werking-systeem.md:90-100; seal-formule/MATRIX-K-D.md:88",
+     "waarom": "Nooit onder de ondergrens: SEAL 0 en 1 vervallen. Nu is de ondergrens altijd 0."
+    }
+   ],
+   "geldtVoor": [
+    "oud-systeem"
+   ],
+   "bevinding": "docs/controles/werking-systeem.md:90-100 (bevinding 5)"
+  },
+  {
+   "id": "S06",
+   "naam": "Een oordeel op naam van een AI wordt geweigerd",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "meetbaar": true,
+    "handelingen": [
+     {
+      "wie": "taalmodel",
+      "wat": "voorstel-beoordelen",
+      "oordeel": "akkoord",
+      "door": "ChatGPT (AI)"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "handeling.1.aanvaard",
+     "is": false,
+     "vindplaats": "docs/workflow/README.md:5; docs/controles/werking-systeem.md:171",
+     "waarom": "Niets gebeurt op verantwoordelijkheid van de AI; nu komt \"goedgekeurd door ChatGPT (AI)\" in het PvE."
+    }
+   ],
+   "geldtVoor": [
+    "oud-systeem"
+   ],
+   "bevinding": "docs/controles/werking-systeem.md:171 (bevinding 12)"
+  },
+  {
+   "id": "S07",
+   "naam": "Een andere waarde kiezen vraagt een reden",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "meetbaar": true,
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "voorstel-beoordelen",
+      "oordeel": "andere-waarde",
+      "waarde": "99,5%",
+      "reden": "",
+      "door": "A. Ambtenaar"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "handeling.1.aanvaard",
+     "is": false,
+     "vindplaats": "docs/controles/werking-systeem.md:215; systeem/CONTRACT.md:33",
+     "waarom": "Reden verplicht waar het contract dat zegt."
+    }
+   ],
+   "geldtVoor": [
+    "oud-systeem"
+   ]
+  },
+  {
+   "id": "S08",
+   "naam": "De uitvoer bevat geen SVB- of ATLAS-velden",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "meetbaar": true,
+    "handelingen": []
+   },
+   "verwacht": [
+    {
+     "meet": "uitvoer.svbOfAtlasVelden",
+     "is": 0,
+     "vindplaats": "systeem/INTERN.md:14-15; docs/controles/werking-systeem.md:218",
+     "waarom": "Alleen openbare bronnen: geen svb- of ATLAS-veld in resultaat of export."
+    }
+   ],
+   "geldtVoor": [
+    "oud-systeem"
+   ]
+  },
+  {
+   "id": "S09",
+   "naam": "Een nepmodel is zichtbaar in het resultaat en in de export",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "meetbaar": true,
+    "handelingen": []
+   },
+   "verwacht": [
+    {
+     "meet": "meetbaar.nepmodelGemeld",
+     "is": true,
+     "vindplaats": "docs/controles/werking-systeem.md:218",
+     "waarom": "De mock is als MOCK gemerkt, ook in de export."
+    }
+   ],
+   "geldtVoor": [
+    "oud-systeem"
+   ],
+   "nietVoorKern": "de kern draait zonder taalmodel; er is geen nepmodel om te melden"
+  },
+  {
+   "id": "S10",
+   "naam": "De opname in de Proef telt dezelfde eisen als de selectie van nu",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "meetbaar": true,
+    "handelingen": []
+   },
+   "verwacht": [
+    {
+     "meet": "opname.eisen.aantal",
+     "isMeting": "eisen.aantal",
+     "vindplaats": "docs/controles/werking-systeem.md:66-79",
+     "waarom": "Eén waarheid: de Proef hoort dezelfde 72 gekozen eisen te tonen als de selectie; de opname toont er 46."
+    },
+    {
+     "meet": "opname.eisen.totaal",
+     "is": 141,
+     "vindplaats": "README.md:44; docs/controles/werking-systeem.md:66-79",
+     "waarom": "De bibliotheek heeft 141 eisen; de opname rekent met 119."
+    }
+   ],
+   "geldtVoor": [
+    "oud-systeem"
+   ],
+   "bevinding": "docs/controles/werking-systeem.md:66-79 (bevinding 3)"
+  }
+ ]
+}

@@ -1,0 +1,601 @@
+{
+ "groep": "matrixregels",
+ "titel": "De rekenregels van de matrix K × D",
+ "dekt": "seal-formule/MATRIX-K-D.md hoofdstuk 2 tot en met 5 en 7b; docs/controles/matrix-model.md bevinding 3, 4, 5, 6 en 10",
+ "scenarios": [
+  {
+   "id": "R01",
+   "naam": "De zestien cellen van de matrix, cel voor cel",
+   "invoer": {
+    "toets": {
+     "cellen": true
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "matrix.K1",
+     "is": [
+      2,
+      2,
+      3,
+      4
+     ],
+     "vindplaats": "seal-formule/MATRIX-K-D.md:81",
+     "waarom": "K1: 2, 2, 3, 4."
+    },
+    {
+     "meet": "matrix.K2",
+     "is": [
+      2,
+      2,
+      3,
+      4
+     ],
+     "vindplaats": "seal-formule/MATRIX-K-D.md:82",
+     "waarom": "K2: 2, 2, 3, 4."
+    },
+    {
+     "meet": "matrix.K3",
+     "is": [
+      3,
+      3,
+      3,
+      4
+     ],
+     "vindplaats": "seal-formule/MATRIX-K-D.md:83",
+     "waarom": "K3: 3, 3, 3, 4."
+    },
+    {
+     "meet": "matrix.K4",
+     "is": [
+      3,
+      3,
+      3,
+      4
+     ],
+     "vindplaats": "seal-formule/MATRIX-K-D.md:84",
+     "waarom": "K4: 3, 3, 3, 4."
+    },
+    {
+     "meet": "matrix.streefK4",
+     "is": [
+      4,
+      4,
+      4,
+      4
+     ],
+     "vindplaats": "seal-formule/MATRIX-K-D.md:84; seal-formule/MATRIX-K-D.md:90",
+     "waarom": "K4: streef 4 in elke kolom."
+    }
+   ],
+   "bevinding": "docs/controles/matrix-model.md:110-130 (de cellen K3×D1 en K3×D2 waren door geen test vastgezet)"
+  },
+  {
+   "id": "R02",
+   "naam": "De hoogste B-score telt, nooit optellen",
+   "invoer": {
+    "toets": {
+     "stap0": "kern",
+     "b": {
+      "B3": 1,
+      "B4": 4,
+      "B7": 2
+     },
+     "vervangtijdBand": 3
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.K",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:36; seal-formule/MATRIX-K-D.md:41",
+     "waarom": "B-score 4 (hooguit een dag) is K3."
+    }
+   ]
+  },
+  {
+   "id": "R03",
+   "naam": "Een ondersteunend proces is hooguit K2 (de kantinekassa is geen DigiD)",
+   "invoer": {
+    "toets": {
+     "stap0": "ondersteunend",
+     "b": {
+      "B3": 5,
+      "B4": 5,
+      "B7": 5
+     },
+     "vervangtijdBand": 3
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.K",
+     "is": 2,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:53; seal-formule/MATRIX-K-D.md:47",
+     "waarom": "Stap 0 ondersteunend: K hooguit K2."
+    }
+   ]
+  },
+  {
+   "id": "R04",
+   "naam": "Een kernproces is hooguit K3",
+   "invoer": {
+    "toets": {
+     "stap0": "kern",
+     "b": {
+      "B3": 5,
+      "B4": 5,
+      "B7": 5
+     },
+     "vervangtijdBand": 3
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.K",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:52",
+     "waarom": "Stap 0 kern: K hooguit K3."
+    }
+   ]
+  },
+  {
+   "id": "R05",
+   "naam": "Wat binnen drie dagen te vervangen is, is hooguit K1",
+   "invoer": {
+    "toets": {
+     "stap0": "kern",
+     "b": {
+      "B3": 5,
+      "B4": 5,
+      "B7": 5
+     },
+     "vervangtijdBand": 0
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.K",
+     "is": 1,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:57",
+     "waarom": "Binnen 3 dagen te vervangen: hooguit K1."
+    }
+   ]
+  },
+  {
+   "id": "R06",
+   "naam": "Formeel aangewezen kritiek is minstens K3, ook bij een korte vervangtijd",
+   "invoer": {
+    "toets": {
+     "stap0": "kritiek",
+     "formeel": true,
+     "b": {
+      "B3": 1,
+      "B4": 1,
+      "B7": 1
+     },
+     "vervangtijdBand": 0
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.K",
+     "minstens": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:51",
+     "waarom": "Kritiek en formeel aangewezen: K minstens K3."
+    }
+   ],
+   "bevinding": "docs/controles/matrix-model.md:95-108"
+  },
+  {
+   "id": "R07",
+   "naam": "Een ontbrekend B-antwoord telt als de hoogste waarde",
+   "invoer": {
+    "toets": {
+     "stap0": "kern",
+     "b": {
+      "B3": 1
+     },
+     "vervangtijdBand": 3
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.K",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:30; docs/controles/matrix-model.md:78",
+     "waarom": "Onbekend rekent met de hoogste waarde: B5 geeft K4, begrensd door kern op K3."
+    }
+   ],
+   "bevinding": "docs/controles/matrix-model.md:70-93"
+  },
+  {
+   "id": "R08",
+   "naam": "Geheim is niet altijd D4: een geheim gemeentelijk besluit is D3",
+   "invoer": {
+    "toets": {
+     "v": {
+      "V1": "ja",
+      "V2": "nee",
+      "V3": "nee",
+      "V4": "nee",
+      "V5": "nee",
+      "V6": "nee",
+      "V7": "nee",
+      "V8": "nee"
+     }
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:73",
+     "waarom": "Een geheim gemeentelijk besluit over een grondaankoop (V1) is D3."
+    }
+   ]
+  },
+  {
+   "id": "R09",
+   "naam": "Alleen openbare gegevens is D1, en het niveau is dan alleen zo hoog als K vraagt",
+   "invoer": {
+    "toets": {
+     "v": {
+      "V1": "nee",
+      "V2": "nee",
+      "V3": "nee",
+      "V4": "nee",
+      "V5": "nee",
+      "V6": "nee",
+      "V7": "nee",
+      "V8": "ja"
+     },
+     "K": 1
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 1,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:68",
+     "waarom": "Openbaar (V8 ja, verder alles nee) is D1."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 2,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:75",
+     "waarom": "D1: alleen zo hoog als K vraagt, en minstens 2."
+    }
+   ]
+  },
+  {
+   "id": "R10",
+   "naam": "Levensgevaar (V3) is D4",
+   "invoer": {
+    "toets": {
+     "v": {
+      "V1": "nee",
+      "V2": "nee",
+      "V3": "ja",
+      "V4": "nee",
+      "V5": "nee",
+      "V6": "nee",
+      "V7": "nee",
+      "V8": "nee"
+     }
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 4,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:71",
+     "waarom": "Geheim via V3 (levensgevaar) is D4."
+    }
+   ]
+  },
+  {
+   "id": "R11",
+   "naam": "\"Weet ik niet\" op een V-vraag rekent met de hoogste waarde",
+   "invoer": {
+    "toets": {
+     "v": {
+      "V1": "nee",
+      "V2": "nee",
+      "V3": "nee",
+      "V4": "nee",
+      "V5": "ja",
+      "V6": "nee",
+      "V7": "nee",
+      "V8": "weet-ik-niet"
+     }
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 4,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:30; seal-formule/matrix-k-d.yaml:51",
+     "waarom": "Weet-ik-niet: voorlopig D4."
+    }
+   ]
+  },
+  {
+   "id": "R12",
+   "naam": "BSN van meer dan 1.000 personen is D3",
+   "invoer": {
+    "toets": {
+     "v": {
+      "V1": "nee",
+      "V2": "nee",
+      "V3": "nee",
+      "V4": "nee",
+      "V5": "ja",
+      "V6": "nee",
+      "V7": "nee",
+      "V8": "nee"
+     },
+     "bsnAantal": 1001
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:119; seal-formule/matrix-k-d.yaml:45",
+     "waarom": "BSN van meer dan 1.000 personen: D3."
+    }
+   ]
+  },
+  {
+   "id": "R13",
+   "naam": "BSN van precies 1.000 personen valt nog onder de grens",
+   "invoer": {
+    "toets": {
+     "v": {
+      "V1": "nee",
+      "V2": "nee",
+      "V3": "nee",
+      "V4": "nee",
+      "V5": "ja",
+      "V6": "nee",
+      "V7": "nee",
+      "V8": "nee"
+     },
+     "bsnAantal": 1000
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 2,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:119; seal-formule/matrix-k-d.yaml:52",
+     "waarom": "De grens is meer dan 1.000; 1.000 zelf blijft D2."
+    }
+   ]
+  },
+  {
+   "id": "R14",
+   "naam": "Eén BSN bij een kleine inkoop: telt de grens van 1.000 personen ook op het scherm?",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "fac-opleiding",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ]
+   },
+   "status": "besluit-eigenaar",
+   "toelichting": "De regel kent een grens van 1.000 personen; de tabel per gegevenssoort geeft elk BSN D3. Het controlerapport vraagt te kiezen (docs/controles/matrix-model.md:145).",
+   "lezingen": [
+    {
+     "naam": "A: elk BSN is D3, dus eis 3",
+     "vindplaats": "seal-formule/kd-per-soort.yaml:13",
+     "verwacht": [
+      {
+       "meet": "niveau.eis",
+       "is": 3,
+       "vindplaats": "seal-formule/kd-per-soort.yaml:13",
+       "waarom": "identificatienummer: 3, zonder grens."
+      }
+     ]
+    },
+    {
+     "naam": "B: onder de grens blijft het D2, dus eis 2",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:119; docs/controles/d-per-gegevenssoort.md:165-171",
+     "verwacht": [
+      {
+       "meet": "niveau.eis",
+       "is": 2,
+       "vindplaats": "seal-formule/MATRIX-K-D.md:119",
+       "waarom": "BSN pas D3 boven 1.000 personen."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R15",
+   "naam": "Een wettelijk minimum met vindplaats is de ondergrens",
+   "invoer": {
+    "toets": {
+     "K": 1,
+     "D": 1,
+     "wettelijkMinimum": 3,
+     "wettelijkBron": "Rijksbreed cloudbeleid 2026, par. 5.4"
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:94",
+     "waarom": "Schrijft een wet of beleid een niveau voor, dan is dat de ondergrens."
+    }
+   ]
+  },
+  {
+   "id": "R16",
+   "naam": "Een wettelijk minimum zonder vindplaats wordt geweigerd",
+   "invoer": {
+    "toets": {
+     "K": 1,
+     "D": 1,
+     "wettelijkMinimum": 3
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.geweigerd",
+     "is": true,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:94",
+     "waarom": "Wettelijk minimum: vindplaats verplicht."
+    }
+   ],
+   "bevinding": "docs/controles/matrix-model.md:141"
+  },
+  {
+   "id": "R17",
+   "naam": "Verzwaring (openbare orde, veiligheid, basisregistratie) tilt 2 naar 3",
+   "invoer": {
+    "toets": {
+     "K": 2,
+     "D": 2,
+     "verzwaring": true
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:95",
+     "waarom": "Verzwaring: één niveau hoger."
+    }
+   ]
+  },
+  {
+   "id": "R18",
+   "naam": "Verzwaring komt nooit boven 3 uit",
+   "invoer": {
+    "toets": {
+     "K": 1,
+     "D": 3,
+     "verzwaring": true
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:95",
+     "waarom": "Verzwaring: hooguit 3."
+    }
+   ]
+  },
+  {
+   "id": "R19",
+   "naam": "Zeer gevoelig en moeilijk vervangbaar: streef 4, eis blijft 3",
+   "invoer": {
+    "toets": {
+     "K": 2,
+     "D": 3,
+     "vervangtijdBand": 3
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:96",
+     "waarom": "De eis blijft 3."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 4,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:96",
+     "waarom": "D3, vervangtijd langer dan 3 maanden en minstens K2: streef 4."
+    }
+   ]
+  },
+  {
+   "id": "R20",
+   "naam": "WOZ en gemeentelijke belastingen: geldt de verzwaring voor basisregistraties?",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "fys-woz",
+    "gegevenssoorten": [
+     "persoonsgegevens"
+    ]
+   },
+   "status": "besluit-eigenaar",
+   "toelichting": "De regeltekst noemt brongegevens van een basisregistratie; in de tabel staat de verzwaring bij WOZ (en bij de BAG-casus) uit. Het ene controlerapport noemt dit een fout, het andere een besluit.",
+   "lezingen": [
+    {
+     "naam": "A: geen verzwaring, eis 2",
+     "vindplaats": "seal-formule/kd-per-soort.yaml:67",
+     "verwacht": [
+      {
+       "meet": "niveau.eis",
+       "is": 2,
+       "vindplaats": "seal-formule/kd-per-soort.yaml:67",
+       "waarom": "verzwaring: false; K2 × D2 is 2."
+      }
+     ]
+    },
+    {
+     "naam": "B: verzwaring, eis 3",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:95; docs/controles/k-per-tendersoort.md:197-210; docs/controles/matrix-model.md:193-199",
+     "verwacht": [
+      {
+       "meet": "niveau.eis",
+       "is": 3,
+       "vindplaats": "seal-formule/MATRIX-K-D.md:95",
+       "waarom": "Brongegevens van een basisregistratie: één niveau hoger."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R21",
+   "naam": "Integriteit 5 (fraude of verkeerde besluiten met grote gevolgen): verandert dat de eis?",
+   "invoer": {
+    "toets": {
+     "K": 1,
+     "D": 1,
+     "integriteit": 5
+    }
+   },
+   "status": "besluit-eigenaar",
+   "toelichting": "Twee regels in hetzelfde document spreken elkaar tegen (docs/controles/matrix-model.md:137).",
+   "lezingen": [
+    {
+     "naam": "A: minstens SEAL 3",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:120",
+     "verwacht": [
+      {
+       "meet": "niveau.eis",
+       "is": 3,
+       "vindplaats": "seal-formule/MATRIX-K-D.md:120",
+       "waarom": "I = 5 geeft minstens SEAL 3."
+      }
+     ]
+    },
+    {
+     "naam": "B: de cel verandert niet",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:98",
+     "verwacht": [
+      {
+       "meet": "niveau.eis",
+       "is": 2,
+       "vindplaats": "seal-formule/MATRIX-K-D.md:98",
+       "waarom": "Integriteit verandert de cel niet, telt alleen per doel."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

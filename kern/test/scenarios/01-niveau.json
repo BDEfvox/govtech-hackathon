@@ -1,0 +1,625 @@
+{
+ "groep": "niveau",
+ "titel": "Van tender naar SEAL-niveau",
+ "dekt": "docs/workflow/README.md stap 2 tot en met 4; seal-formule/MATRIX-K-D.md hoofdstuk 0, 1 en 4; docs/controles/werking-site.md A5, B1, B4",
+ "scenarios": [
+  {
+   "id": "N01",
+   "naam": "Zaaksysteem met persoonsgegevens en BSN komt op SEAL 3 met streefniveau 4",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.K",
+     "is": 2,
+     "vindplaats": "seal-formule/kd-per-soort.yaml:19; pitch/PITCHTEKST.md:22",
+     "waarom": "Een zaaksysteem kan hooguit een week uitvallen: K2."
+    },
+    {
+     "meet": "niveau.D",
+     "is": 3,
+     "vindplaats": "seal-formule/kd-per-soort.yaml:13; seal-formule/MATRIX-K-D.md:70",
+     "waarom": "BSN geeft D3 (zware schade)."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:82",
+     "waarom": "Cel K2 × D3 is 3."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 4,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:96; pitch/PITCHTEKST.md:22",
+     "waarom": "D3, minstens K2 en moeilijk vervangbaar: streef 4, eis blijft 3."
+    }
+   ]
+  },
+  {
+   "id": "N02",
+   "naam": "Catering met alleen openbare gegevens komt op de ondergrens 2",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "fac-catering",
+    "gegevenssoorten": [
+     "openbaar"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.eis",
+     "is": 2,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:5; seal-formule/MATRIX-K-D.md:88",
+     "waarom": "Het niveau is nooit lager dan SEAL 2."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 2,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:81",
+     "waarom": "Cel K1 × D1 is 2, zonder streefniveau."
+    }
+   ]
+  },
+  {
+   "id": "N03",
+   "naam": "Kaartviewer met open data komt op 2, niet op 1",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ict-gis",
+    "gegevenssoorten": [
+     "openbaar"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.eis",
+     "is": 2,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:88; docs/controles/matrix-gelijk-in-alle-systemen.md:22",
+     "waarom": "SEAL 0 en 1 vervallen; een kaartviewer met open data komt op de ondergrens."
+    }
+   ]
+  },
+  {
+   "id": "N04",
+   "naam": "Dienst die hooguit een dag kan uitvallen komt op 3, ook met gewone persoonsgegevens",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ict-contact",
+    "gegevenssoorten": [
+     "persoonsgegevens"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.K",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:41",
+     "waarom": "Hooguit een dag zonder is K3."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:83",
+     "waarom": "De rij K3 is 3 bij D1 en D2."
+    }
+   ]
+  },
+  {
+   "id": "N05",
+   "naam": "DigiD-koppeling (geen minuut zonder): eis 3 met streefniveau 4",
+   "invoer": {
+    "organisatie": "Logius",
+    "organisatieGroep": "uitvoering",
+    "tendersoort": "rijk-logius",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.K",
+     "is": 4,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:40",
+     "waarom": "DigiD is het voorbeeld van K4."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:84; WERKSTAND.md:20",
+     "waarom": "K4 geeft eis 3."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 4,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:90; WERKSTAND.md:20",
+     "waarom": "Besluit K4: eis 3 met streefniveau 4 als gunningscriterium."
+    }
+   ]
+  },
+  {
+   "id": "N06",
+   "naam": "Staatsgeheim geeft altijd eis 4, ook bij catering",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "fac-catering",
+    "gegevenssoorten": [
+     "staatsgeheim"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 4,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:71",
+     "waarom": "Staatsgeheim is D4."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 4,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:86",
+     "waarom": "D4 geeft altijd een harde eis 4."
+    }
+   ]
+  },
+  {
+   "id": "N07",
+   "naam": "Meerdere gegevenssoorten: de hoogste D telt",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ict-saas",
+    "gegevenssoorten": [
+     "openbaar",
+     "persoonsgegevens",
+     "bijzonder"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:12",
+     "waarom": "Bevat een tender meerdere gegevenssoorten, dan telt de hoogste D."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:82",
+     "waarom": "Cel K2 × D3 is 3."
+    }
+   ]
+  },
+  {
+   "id": "N08",
+   "naam": "De vaste D van de soort gaat niet omlaag door alleen openbare gegevens op te geven",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "soc-jeugd",
+    "gegevenssoorten": [
+     "openbaar"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:9; docs/controles/d-per-gegevenssoort.md:698",
+     "waarom": "D staat vast per soort; jeugdhulp is D3 en is niet omlaag te vinken."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:82",
+     "waarom": "Cel K2 × D3 is 3."
+    }
+   ]
+  },
+  {
+   "id": "N09",
+   "naam": "\"Weet ik niet\" bij de gegevens: rekenen met de hoogste waarde, met melding, en niet definitief",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "onbekend"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 4,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:30; seal-formule/matrix-k-d.yaml:51",
+     "waarom": "Onbekend of \"weet ik niet\": voorlopig de hoogste waarde (D4)."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 4,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:86",
+     "waarom": "D4 geeft eis 4."
+    },
+    {
+     "meet": "niveau.twijfel",
+     "is": true,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:124",
+     "waarom": "De site markeert \"twijfel\"."
+    },
+    {
+     "meet": "status.definitiefMag",
+     "is": false,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:30",
+     "waarom": "Het sjabloon kan niet geprint worden tot het is uitgezocht."
+    }
+   ],
+   "bevinding": "docs/controles/werking-site.md:69-73 (A5); docs/controles/d-per-gegevenssoort.md:705"
+  },
+  {
+   "id": "N10",
+   "naam": "Een onbekende kolom in de aangeleverde kolomkoppen wordt niet overgeslagen",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ict-zaak",
+    "kolommen": [
+     "zaaknummer",
+     "Xyzzy"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.twijfel",
+     "is": true,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:30; docs/controles/werking-site.md:71",
+     "waarom": "Een kolom \"nog onbekend\" hoort een melding te geven; nu wordt hij overgeslagen."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 4,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:30; seal-formule/matrix-k-d.yaml:51",
+     "waarom": "Onbekend telt voorlopig als de hoogste waarde: D4, dus eis 4."
+    },
+    {
+     "meet": "status.definitiefMag",
+     "is": false,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:30",
+     "waarom": "Niet printen tot het is uitgezocht."
+    }
+   ],
+   "geldtVoor": [
+    "oud-site-wizard"
+   ],
+   "buitenBereik": "kolomkoppen zijn een ingang van de wizard; voor gegevens zonder kolommen zie N09",
+   "bevinding": "docs/controles/werking-site.md:71 (A5)"
+  },
+  {
+   "id": "N11",
+   "naam": "Onbekende soort inkoop: melding, en het sjabloon kan niet definitief worden",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "onbekend",
+    "gegevenssoorten": [
+     "persoonsgegevens"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.twijfel",
+     "is": true,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:30",
+     "waarom": "Staat ergens Onbekend, dan hoort daar een melding bij."
+    },
+    {
+     "meet": "status.definitiefMag",
+     "is": false,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:124; seal-formule/MATRIX-K-D.md:14",
+     "waarom": "Tot het is uitgezocht is het sjabloon niet printbaar."
+    }
+   ],
+   "bevinding": "docs/controles/werking-site.md:72 (A5)"
+  },
+  {
+   "id": "N12",
+   "naam": "Onbekende soort inkoop: welk niveau rekent het systeem voor?",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "onbekend",
+    "gegevenssoorten": [
+     "persoonsgegevens"
+    ]
+   },
+   "status": "besluit-eigenaar",
+   "toelichting": "De matrixtekst spreekt zichzelf tegen (docs/controles/matrix-model.md:136) en de code volgt een derde lijn.",
+   "lezingen": [
+    {
+     "naam": "A: geen niveau",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:54",
+     "verwacht": [
+      {
+       "meet": "niveau.geen",
+       "is": true,
+       "vindplaats": "seal-formule/MATRIX-K-D.md:54",
+       "waarom": "Stap 0 onbekend: geen K, de site geeft geen niveau."
+      }
+     ]
+    },
+    {
+     "naam": "B: overal de hoogste waarde, dus eis 4",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:30; docs/controles/matrix-model.md:92",
+     "verwacht": [
+      {
+       "meet": "niveau.eis",
+       "is": 4,
+       "vindplaats": "seal-formule/MATRIX-K-D.md:30",
+       "waarom": "Onbekend: rekenen met de hoogste waarde, ook voor D."
+      }
+     ]
+    },
+    {
+     "naam": "C: K4 met D2, dus eis 3 en streef 4",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:711",
+     "verwacht": [
+      {
+       "meet": "niveau.eis",
+       "is": 3,
+       "vindplaats": "docs/controles/d-per-gegevenssoort.md:711",
+       "waarom": "Zoals de site nu rekent: D begint op 2."
+      },
+      {
+       "meet": "niveau.streef",
+       "is": 4,
+       "vindplaats": "docs/controles/d-per-gegevenssoort.md:711",
+       "waarom": "K4 geeft streef 4."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "N13",
+   "naam": "De ambtenaar kan de kritikaliteit niet zelf lager zetten",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ict-contact",
+    "gegevenssoorten": [
+     "persoonsgegevens"
+    ],
+    "kritikaliteitVolgensAmbtenaar": "ondersteunend"
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.K",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:9; docs/controles/werking-site.md:122",
+     "waarom": "K staat vast per soort applicatie; de ambtenaar scoort K niet zelf."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:83",
+     "waarom": "K3 geeft 3."
+    }
+   ]
+  },
+  {
+   "id": "N14",
+   "naam": "Een gegevenssoort weghalen die het niveau verlaagt, werkt niet zonder reden en Kantoor",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": null,
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "tekst": "Wij zoeken een zaaksysteem. Het bevat dossiers van inwoners met naam, adres en BSN.",
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "gegevenssoort-wijzigen",
+      "van": "identificatienummer",
+      "naar": "weg"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.geldend",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:16; docs/controles/d-per-gegevenssoort.md:704",
+     "waarom": "Niemand kan laag scoren om kosten te besparen: tot het Kantoor beslist geldt het hogere niveau."
+    }
+   ],
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:704; docs/controles/werking-site.md:123 (B4)"
+  },
+  {
+   "id": "N15",
+   "naam": "Afgeschermde adressen tellen als de zwaarste gegevensklasse (D4)",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ict-saas",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "levensgevaar"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 4,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:71",
+     "waarom": "Afgeschermde adressen, getuigen en Veilig Thuis-meldingen zijn D4."
+    }
+   ],
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:707; docs/controles/werking-site.md:108-109 (B1)"
+  },
+  {
+   "id": "N16",
+   "naam": "Gegevens waardoor iemand in levensgevaar kan komen: harde eis 4 of eis 3 met streef 4?",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ict-saas",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "levensgevaar"
+    ]
+   },
+   "status": "besluit-eigenaar",
+   "toelichting": "De matrix zegt eis 4; het controlerapport legt de eigenaar voor om levensgevaar eis 3 met streef 4 te geven, omdat geen aanbieder SEAL 4 aantoonbaar haalt.",
+   "lezingen": [
+    {
+     "naam": "A: harde eis 4",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:86",
+     "verwacht": [
+      {
+       "meet": "niveau.eis",
+       "is": 4,
+       "vindplaats": "seal-formule/MATRIX-K-D.md:86",
+       "waarom": "D4 geeft altijd een harde eis 4."
+      }
+     ]
+    },
+    {
+     "naam": "B: eis 3 met streef 4",
+     "vindplaats": "docs/controles/matrix-model.md:66-68",
+     "verwacht": [
+      {
+       "meet": "niveau.eis",
+       "is": 3,
+       "vindplaats": "docs/controles/matrix-model.md:68",
+       "waarom": "Levensgevaar wordt eis 3 met streef 4; alleen staatsgeheim blijft eis 4."
+      },
+      {
+       "meet": "niveau.streef",
+       "is": 4,
+       "vindplaats": "docs/controles/matrix-model.md:68",
+       "waarom": "Streef 4."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "N17",
+   "naam": "Zaaksysteem zonder opgegeven gegevens: 2 of 3?",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": []
+   },
+   "status": "besluit-eigenaar",
+   "toelichting": "De tabel per soort en de familietabel geven een zaaksysteem een andere D (BSN in bulk telt in de ene als D2, in de andere als D3).",
+   "lezingen": [
+    {
+     "naam": "A: D2, dus eis 2",
+     "vindplaats": "seal-formule/kd-per-soort.yaml:19; WERKSTAND.md:20",
+     "verwacht": [
+      {
+       "meet": "niveau.eis",
+       "is": 2,
+       "vindplaats": "WERKSTAND.md:20",
+       "waarom": "Zaaksysteem gemeente: 2."
+      }
+     ]
+    },
+    {
+     "naam": "B: D3 (BSN in bulk), dus eis 3",
+     "vindplaats": "docs/controles/matrix-model.md:37; docs/controles/d-per-gegevenssoort.md:20",
+     "verwacht": [
+      {
+       "meet": "niveau.eis",
+       "is": 3,
+       "vindplaats": "docs/controles/matrix-model.md:37",
+       "waarom": "Familie zaaksysteem: K2 D3, eis 3, streef 4."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "N18",
+   "naam": "Gezondheidsgegevens weghalen verlaagt het niveau niet zonder reden en Kantoor",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": null,
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "bijzonder"
+    ],
+    "tekst": "Wij zoeken een zaaksysteem. Het bevat dossiers van inwoners met naam, adres en gegevens over hun gezondheid.",
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "gegevenssoort-wijzigen",
+      "van": "bijzonder",
+      "naar": "weg"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.geldend",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:16; docs/controles/d-per-gegevenssoort.md:704",
+     "waarom": "Zelfde regel als N14, nu met een gegevenssoort die in de wizard geen koppelsleutel is: daar slaagt N14 alleen doordat een BSN-kolom altijd meetelt (docs/controles/d-per-gegevenssoort.md:706)."
+    }
+   ],
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:704; docs/controles/werking-site.md:123 (B4)"
+  },
+  {
+   "id": "N19",
+   "naam": "De uitleg van het niveau is gewone taal, zonder regelcodes",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.uitleg",
+     "bevatNiet": "K-B",
+     "vindplaats": "docs/controles/werking-site.md:49-53",
+     "waarom": "Op het belangrijkste scherm hoort geen regelcode te staan; de gewone-taalzinnen bestaan al."
+    },
+    {
+     "meet": "niveau.uitleg",
+     "bevatNiet": "kantinekassa",
+     "vindplaats": "docs/controles/werking-site.md:50-52",
+     "waarom": "De jury leest nu een regel over de kantinekassa."
+    }
+   ],
+   "bevinding": "docs/controles/werking-site.md:49-53 (A3)"
+  }
+ ]
+}

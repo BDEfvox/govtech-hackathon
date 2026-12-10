@@ -1,0 +1,251 @@
+{
+ "groep": "randgevallen",
+ "titel": "Randgevallen",
+ "dekt": "opdracht: lege invoer, onbekende tendersoort (ook N11, N12 en E10), alle gegevenssoorten tegelijk, alleen openbare gegevens (ook N02 en N03), kleinste en grootste scope (ook C03)",
+ "scenarios": [
+  {
+   "id": "X01",
+   "naam": "Lege invoer: er valt niets definitief te maken",
+   "invoer": {},
+   "verwacht": [
+    {
+     "meet": "status.definitiefMag",
+     "is": false,
+     "vindplaats": "docs/workflow/README.md:46; seal-formule/MATRIX-K-D.md:30",
+     "waarom": "Zonder soort inkoop en zonder gegevens is niets uitgezocht; of er dan geen niveau is of het hoogste, staat bij N12 (besluit van de eigenaar)."
+    }
+   ]
+  },
+  {
+   "id": "X02",
+   "naam": "Alle gegevenssoorten tegelijk: de hoogste telt",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ict-saas",
+    "gegevenssoorten": [
+     "openbaar",
+     "wettelijk",
+     "persoonsgegevens",
+     "identificatienummer",
+     "bijzonder",
+     "levensgevaar",
+     "staatsgeheim"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 4,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:12; seal-formule/MATRIX-K-D.md:71",
+     "waarom": "De hoogste D telt; staatsgeheim is D4."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 4,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:86",
+     "waarom": "D4 geeft eis 4."
+    }
+   ]
+  },
+  {
+   "id": "X03",
+   "naam": "Alleen openbare gegevens bij een dienst die hooguit een dag kan uitvallen: het niveau volgt K",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ict-contact",
+    "gegevenssoorten": [
+     "openbaar"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:75; seal-formule/MATRIX-K-D.md:83",
+     "waarom": "Het SEAL-niveau is dan zo hoog als K vraagt."
+    }
+   ]
+  },
+  {
+   "id": "X04",
+   "naam": "Kleinste scope: standaardsoftware waar de leverancier aantoonbaar niet bij de gegevens kan",
+   "invoer": {
+    "selectie": {
+     "niveau": 2,
+     "tendersoort": "ict-saas",
+     "scope": {
+      "omvang": [
+       "standaardsoftware"
+      ],
+      "applicaties": 1,
+      "veldgroepen": [
+       "naam",
+       "email"
+      ],
+      "datasoorten": [
+       "openbaar"
+      ],
+      "toegangLeverancier": "geen",
+      "toegangBevestiging": "Bijlage E, verklaring van de leverancier"
+     }
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "eisen.aantal",
+     "is": 64,
+     "vindplaats": "docs/controles/werking-systeem.md:153",
+     "waarom": "Zelfde niveau en tendersoort: standaardsoftware zonder toegang 64 eisen."
+    },
+    {
+     "meet": "eisen.totaal",
+     "is": 141,
+     "vindplaats": "README.md:44",
+     "waarom": "Gekozen plus afgevallen blijft 141."
+    },
+    {
+     "meet": "eisen.wettelijkAfgevallenOpScope",
+     "is": 0,
+     "vindplaats": "README.md:83",
+     "waarom": "Ook bij de kleinste scope valt geen wettelijke eis af."
+    }
+   ]
+  },
+  {
+   "id": "X05",
+   "naam": "Scope die alleen advies is: 64 eisen",
+   "invoer": {
+    "selectie": {
+     "niveau": 2,
+     "tendersoort": "ict-saas",
+     "scope": {
+      "omvang": [
+       "advies"
+      ],
+      "applicaties": 1,
+      "veldgroepen": [
+       "naam",
+       "email"
+      ],
+      "datasoorten": [
+       "openbaar"
+      ]
+     }
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "eisen.aantal",
+     "is": 64,
+     "vindplaats": "docs/controles/werking-systeem.md:153",
+     "waarom": "Zelfde niveau en tendersoort: advies 64 eisen."
+    }
+   ]
+  },
+  {
+   "id": "X06",
+   "naam": "Grootste scope op het hoogste niveau: nog steeds 141 eisen in totaal, elk met bron of reden",
+   "invoer": {
+    "selectie": {
+     "niveau": 4,
+     "tendersoort": [
+      "ict-datacenter",
+      "ict-beheer"
+     ],
+     "scope": {
+      "omvang": [
+       "saas",
+       "hosting",
+       "beheer",
+       "advies",
+       "standaardsoftware"
+      ],
+      "applicaties": 126,
+      "veldgroepen": [
+       "bsn",
+       "gezondheid",
+       "naam",
+       "adres"
+      ],
+      "datasoorten": [
+       "bijzonder"
+      ]
+     }
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "eisen.totaal",
+     "is": 141,
+     "vindplaats": "README.md:44; docs/controles/werking-systeem.md:151",
+     "waarom": "Gekozen plus afgevallen is altijd 141."
+    },
+    {
+     "meet": "eisen.zonderBron",
+     "is": 0,
+     "vindplaats": "README.md:7",
+     "waarom": "Geen gekozen eis zonder bron."
+    },
+    {
+     "meet": "eisen.afgevallenZonderReden",
+     "is": 0,
+     "vindplaats": "README.md:7",
+     "waarom": "Geen afvaller zonder reden."
+    }
+   ]
+  },
+  {
+   "id": "X07",
+   "naam": "Een reden van alleen spaties telt niet als reden",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "eis-weghalen",
+      "eis": "eerste-vrije",
+      "reden": "   ",
+      "soort": "tenderspecifiek"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "handeling.1.aanvaard",
+     "is": false,
+     "vindplaats": "docs/workflow/README.md:44",
+     "waarom": "Altijd met een reden."
+    }
+   ]
+  },
+  {
+   "id": "X08",
+   "naam": "Eisen kiezen op niveau 1 kan niet meer",
+   "invoer": {
+    "selectie": {
+     "niveau": 1,
+     "tendersoort": "ict-saas"
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "eisen.geweigerd",
+     "is": true,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:88",
+     "waarom": "SEAL 0 en 1 vervallen."
+    }
+   ],
+   "bevinding": "docs/controles/matrix-gelijk-in-alle-systemen.md:22-23 (verouderde SEAL-1 in tekst en regels)"
+  }
+ ]
+}
