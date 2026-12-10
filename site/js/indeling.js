@@ -49,8 +49,43 @@
     lijst(regels().herkenning).forEach((r) => {
       lijst(r.patronen).forEach((t) => voegToe(vangnet, t, r.soort, r.id, { reden: r.reden || '' }));
     });
-    index = { n: items.length, catalogus, vangnet };
+    index = { n: items.length, catalogus, vangnet, zoekCatalogus: zoeklijst(catalogus), zoekVangnet: zoeklijst(vangnet) };
     return index;
+  }
+
+  // Opzoektabellen op trefwoord (hele woorden) en op de aaneengeschreven vorm, zodat een kolomnaam niet elk trefwoord afloopt.
+  function zoeklijst(entries) {
+    const perKw = new Map(), perCompact = new Map();
+    let woorden = 0, tekens = 0;
+    const zet = (m, sleutel, i) => { const l = m.get(sleutel); if (l) l.push(i); else m.set(sleutel, [i]); };
+    entries.forEach((e, i) => {
+      zet(perKw, e.kw, i);
+      if (e.len >= 4) zet(perCompact, e.compact, i);
+      woorden = Math.max(woorden, e.kw.split(' ').length);
+      tekens = Math.max(tekens, e.len);
+    });
+    return { entries, perKw, perCompact, woorden, tekens };
+  }
+
+  // Alle trefwoorden die `raakt` kunnen halen, in de volgorde van de lijst (die telt bij een gelijke stand).
+  function kandidaten({ entries, perKw, perCompact, woorden, tekens }, info) {
+    const raak = new Set();
+    const neem = (l) => { if (l) l.forEach((i) => raak.add(i)); };
+    (info.plat === info.norm ? [info.norm] : [info.norm, info.plat]).forEach((n) => {
+      const t = n.split(' ');
+      for (let i = 0; i < t.length; i++) {
+        let reeks = '';
+        for (let j = i; j < t.length && j < i + woorden; j++) neem(perKw.get(reeks += j === i ? t[j] : ` ${t[j]}`));
+      }
+    });
+    info.ranges.forEach((r) => {
+      neem(perCompact.get(r));
+      for (let n = 5; n < r.length && n <= tekens; n++) {
+        neem(perCompact.get(r.slice(0, n)));
+        neem(perCompact.get(r.slice(-n)));
+      }
+    });
+    return [...raak].sort((a, b) => a - b).map((i) => entries[i]);
   }
 
   const haalIndex = () => (!index || index.n !== catalogusItems().length ? bouwIndex() : index);
@@ -128,8 +163,8 @@
       // Een uitzondering die milder indeelt (openbaar) vervangt alleen een treffer; zonder treffer blijft het onbekend.
       if (uit && uit.soort !== 'openbaar') return uit;
       const idx = haalIndex();
-      const inCatalogus = besteInLagen(idx.catalogus, info, laag);
-      const e = inCatalogus || beste(idx.vangnet, info);
+      const inCatalogus = besteInLagen(kandidaten(idx.zoekCatalogus, info), info, laag);
+      const e = inCatalogus || beste(kandidaten(idx.zoekVangnet, info), info);
       if (e && uit) return uit;
       if (e) {
         const { label, domein, reden } = e.meta;
