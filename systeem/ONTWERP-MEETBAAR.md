@@ -293,11 +293,8 @@ passen bij de open plek afzonderlijk worden getoond.
 ## 8. Inperking voor donderdag 11:00
 
 - Metis zit in de API en in opname 3 (zaaksysteem) en opname 4 (BAG Purmerend). De demo speelt de opnames af. De beoordeling en het PvE draaien in de browser, met de portable core (`meetbaar.js`, `meetbaar-pve.js`).
-- Bijgewerkt (9 dec, 21:00): de API bestaat toch al, maar is niet gedeployd. Eindpunten: `POST /api/meetbaar`, `GET /api/meetbaar/:id`, het oordeel per voorstel, het profiel en de PvE-export. Zie `CONTRACT.md` en, voor Octavian, `KOPPELING-SITE.md`. De site roept nog de oude stroom aan.
-- Later, niet voor donderdag:
-  - de site zelf laten aanroepen (Octavians PR 11);
-  - het uitfaseren van `analyse.js`;
-- De kansen en vlaggen zijn beschikbaar in de opname. De site-koppeling moet de twee maten en de beoordelingsvolgorde tonen zoals in `KOPPELING-SITE.md`.
+- Bijgewerkt: de API is gekoppeld aan de site (`POST /api/meetbaar`, `GET /api/meetbaar/:id`, oordeel per voorstel, Metis-controle, profiel en PvE-export). Zie `CONTRACT.md` en `KOPPELING-SITE.md`. De oude catalogus-eerst-stroom (`analyse.js`) is verwijderd.
+- De kansen en vlaggen zijn beschikbaar in de opname. De site-koppeling toont de twee maten en de beoordelingsvolgorde zoals in `KOPPELING-SITE.md`.
 - De dekking is een vaste lijst uit `wet.js`.
 
 ## 9. Demo-casus (donderdag, afgespeelde opname)
@@ -334,4 +331,4 @@ passen bij de open plek afzonderlijk worden getoond.
 | `scripts/meetbaar-proef.mjs` | Chat en Metis → opname; `--alleen-metis` voegt alleen de drie Metis-rondes toe, `--alleen-metis-afvallers` alleen die per afvaller |
 | `ui/` | Eén pagina: gids en Proeflab samen |
 
-Uitfaseren zodra de site-koppeling over is: de catalogus-eerst-stroom (`analyse.js` met `regels-vng.js`, `regels-sjabloon.js`, `kandidaat-passages.json`, `catalogus-vng.json`).
+De eerdere catalogus-eerst-stroom is volledig verwijderd.

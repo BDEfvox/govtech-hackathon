@@ -514,9 +514,9 @@ class Tabblad {
       const v = this.verzoeken.get(p.requestId);
       if (v && v.status >= 400 && !ALGEMEEN.negeerVerzoeken.some((r) => r.test(v.pad))) run.netwerk.push({ ...v, fout: `HTTP ${v.status}` });
       // Onthoud welke ids deze test aanmaakte, om hun sessiebestanden na afloop te wissen.
-      const id = v && v.pad.match(/^\/api\/(?:meetbaar|analyses)\/([^/]+)/);
+      const id = v && v.pad.match(/^\/api\/meetbaar\/([^/]+)/);
       if (id) AANGEMAAKT.add(decodeURIComponent(id[1]));
-      if (v && v.methode === 'POST' && /^\/api\/(meetbaar|analyses)$/.test(v.pad) && v.status < 300) {
+      if (v && v.methode === 'POST' && v.pad === '/api/meetbaar' && v.status < 300) {
         this.stuur('Network.getResponseBody', { requestId: p.requestId })
           .then((b) => { const d = JSON.parse(b.base64Encoded ? Buffer.from(b.body, 'base64').toString('utf8') : b.body); if (d && d.id) AANGEMAAKT.add(String(d.id)); })
           .catch(() => {})
