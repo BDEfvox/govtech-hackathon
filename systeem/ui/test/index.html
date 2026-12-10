@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ons systeem · test</title>
+<title>Ons systeem · API-testpagina</title>
 <link rel="icon" href="data:,">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="../thema.js"></script>
@@ -14,150 +14,139 @@
   body { margin:0; font-size:15px; line-height:1.55; overflow-wrap:break-word; -webkit-font-smoothing:antialiased; }
   main { max-width:832px; padding:24px 16px 64px; }
   h2 { margin:0 0 12px; font-size:18px; font-weight:500; }
-  b { font-weight:500; }
   .terug { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-bottom:24px; }
   .btn.sm, details.uitleg>summary { min-height:36px; }
-  .kop { margin-bottom:12px; }
-  section { margin-top:40px; padding-top:24px; border-top:1px solid var(--line); }
+  section { margin-top:32px; padding-top:20px; border-top:1px solid var(--line); }
   .mute { color:var(--muted); font-size:13px; }
-  div.rij { display:flex; gap:8px 12px; flex-wrap:wrap; align-items:center; }
-  label { display:inline-flex; align-items:center; gap:8px; min-width:0; max-width:100%; color:var(--muted); }
-  select.veld, input.veld { max-width:100%; }
-  select.veld { min-width:12rem; }
-  textarea.veld { width:100%; min-height:260px; margin-top:8px; font:12px/1.5 var(--mono); }
+  div.rij, .chips, .knoppen { display:flex; gap:8px 10px; flex-wrap:wrap; align-items:center; }
+  label { display:inline-flex; align-items:center; gap:8px; max-width:100%; color:var(--muted); }
+  textarea.veld { width:100%; min-height:220px; margin-top:8px; font:12px/1.5 var(--mono); }
   .pve { display:flex; flex-wrap:wrap; gap:0 16px; margin-top:8px; }
   .pve a { display:inline-flex; align-items:center; min-height:36px; font-size:13px; }
-  #voortgang:empty, #samenvatting:empty { display:none; }
-  #samenvatting { margin-bottom:12px; }
-  #suggesties, #wet { margin-top:12px; }
-  #suggesties:empty::after, #boom:empty::after, #wet:empty::after { content:"Nog geen analyse."; color:var(--muted); font-size:13px; }
-  /* lange lijsten scrollen in hun eigen vlak */
-  #suggesties.rijen, #boom { max-height:640px; overflow:auto; }
-  #suggesties summary:focus-visible, #boom summary:focus-visible { outline-offset:-2px; }
+  #samenvatting:empty, #voortgang:empty, #metis-status:empty { display:none; }
+  #voorstellen, #profiel-lijst, #metis-lijst { margin-top:12px; }
+  #voorstellen:empty::after, #profiel-lijst:empty::after, #metis-lijst:empty::after { content:"Nog geen meetbaar-resultaat."; color:var(--muted); font-size:13px; }
+  #voorstellen.rijen { max-height:600px; overflow:auto; }
   details.kaart.rij>summary { font-weight:400; }
   details.kaart .rij-b>* { margin:0 0 10px; }
-  .chips { display:flex; flex-wrap:wrap; gap:6px; }
-  .knoppen { display:flex; flex-wrap:wrap; gap:8px; }
-  /* smal scherm: de soort naast de titel knijpt de titel fijn; ze staat ook als chip in de open rij */
-  @media (max-width:640px) { #suggesties summary .rij-m:first-of-type { display:none; } }
   .ok { color:var(--aink); } .bad { color:var(--badt); } .warn { color:var(--warnt); }
   blockquote { padding:2px 0 2px 14px; border-left:2px solid var(--line2); color:var(--muted); font-size:13px; }
-  ul.boom { list-style:none; margin:0; padding-left:0; }
-  ul.boom ul.boom { padding-left:18px; }
-  ul.boom li { padding:2px 0; }
-  ul.boom summary { cursor:pointer; min-height:36px; padding:6px 0; }
-  .wie { margin-right:8px; color:var(--muted); font-size:12px; font-weight:500; }
 </style>
 </head>
 <body>
 <main class="kolom">
   <nav class="terug" aria-label="Terug naar de hoofdpagina"><a class="btn sm" href="../">Routekaart</a><a class="btn sm" href="../#prototype">Prototype bronnen-eerst</a></nav>
-  <div class="kop">
-    <h1>API-testpagina</h1>
-    <p>Probeer de API met een democasus.</p>
-  </div>
+  <div class="kop"><h1>API-testpagina</h1><p>Probeer <code>/api/meetbaar</code> met een demo-aanvraag.</p></div>
   <details class="uitleg">
     <summary>Over deze pagina</summary>
-    <div class="uitleg-b">Minimale pagina om de API te proberen. Let op: deze API draait de catalogus-eerst-pijplijn (<code>analyse.js</code>), die wordt uitgefaseerd. De echte interface bouwt de site in <code>/</code>. Contract: <code>systeem/CONTRACT.md</code>.</div>
+    <div class="uitleg-b">Minimale pagina om <code>/api/status</code> en <code>/api/meetbaar…</code> te proberen (werkt ook met <code>--mock</code>). De echte interface draait op de site in <code>/</code>. Contract: <code>systeem/CONTRACT.md</code>.</div>
   </details>
   <div id="status" class="mute">Status laden…</div>
 
   <section>
-    <h2>1. Invoer (SEAL + FUNC)</h2>
-    <div class="rij"><label>Casus <select id="casus" class="veld pil"></select></label><button type="button" id="analyseer" class="btn prim">Analyseer</button><button type="button" id="ai" class="btn">Volgende AI-stap</button><span id="voortgang" class="mute"></span></div>
-    <details class="uitleg">
-      <summary>Invoer bekijken of aanpassen</summary>
-      <textarea id="invoer" class="veld" spellcheck="false" aria-label="Invoer als JSON"></textarea>
-    </details>
+    <h2>1. Aanvraag voor meetbaar maken</h2>
+    <div class="rij"><button type="button" id="maak" class="btn prim">Maak meetbaar</button><span id="voortgang" class="mute"></span></div>
+    <details class="uitleg"><summary>Aanvraag (JSON) bekijken of aanpassen</summary><textarea id="invoer" class="veld" spellcheck="false" aria-label="Aanvraag als JSON"></textarea></details>
   </section>
 
   <section>
-    <h2>2. Suggesties</h2>
+    <h2>2. Voorstellen en oordeel</h2>
     <div class="mute" id="samenvatting"></div>
     <label>Naam ambtenaar <input id="door" class="veld pil" value="Test-ambtenaar"></label>
-    <div class="pve"><a id="pve-md" href="#">PvE (md)</a><a id="pve-csv" href="#">conformiteitenlijst (csv)</a><a id="pve-doc" href="#">PvE (Word)</a><a id="pve-json" href="#">JSON</a></div>
-    <div id="suggesties"></div>
+    <div class="pve"><a id="pve-md" href="#">PvE (md)</a><a id="pve-csv" href="#">PvE (csv)</a><a id="pve-json" href="#">PvE (json)</a></div>
+    <div id="voorstellen"></div>
   </section>
 
   <section>
-    <h2>3. Redeneerboom</h2>
-    <div id="boom"></div>
+    <h2>3. Niveauprofiel (SOV-1 t/m SOV-8)</h2>
+    <div class="rij">
+      <label>Doel <select id="sov-doel" class="veld pil"><option>SOV-1</option><option>SOV-2</option><option>SOV-3</option><option>SOV-4</option><option>SOV-5</option><option>SOV-6</option><option>SOV-7</option><option>SOV-8</option></select></label>
+      <label>Niveau <select id="sov-niveau" class="veld pil"><option value="0">SEAL-0</option><option value="1">SEAL-1</option><option value="2">SEAL-2</option><option value="3" selected>SEAL-3</option><option value="4">SEAL-4</option></select></label>
+      <label>Reden <input id="sov-reden" class="veld pil" value="Aangepast na risicoafweging"></label>
+      <button type="button" id="wijzig-profiel" class="btn">Wijzig profiel</button>
+    </div>
+    <div id="profiel-lijst" class="chips"></div>
   </section>
 
   <section>
-    <h2>4. WET</h2>
-    <div id="wet"></div>
+    <h2>4. Metis-clausules</h2>
+    <div class="rij"><button type="button" id="metis" class="btn">Draai Metis-clausules</button><span id="metis-status" class="mute"></span></div>
+    <div id="metis-lijst" class="mute"></div>
   </section>
 </main>
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-let analyse = null, casussen = [];
+const DEMO = {
+  casus: {
+    naam: 'Zaaksysteem als SaaS', organisatie: 'Gemeente Voorbeeldstad', bestuurslaag: 'gemeente',
+    func: { omschrijving: 'Nieuw zaaksysteem als SaaS-dienst voor een gemeente.', tendersoort: 'ict-zaak', leveringsmodel: 'saas', onderdeel: 'kernsysteem', persoonsgegevens: true, gegevenssoorten: ['persoonsgegevens', 'wettelijk'], bestuurslaag: 'gemeente', kritikaliteit: 'kern', bbn: 'BBN2' },
+    selectie: { niveau: 3, niveauHerkomst: 'Voorbeeldcasus (API-testpagina)', tendersoort: 'ict-zaak', scope: { omvang: ['saas'], veldgroepen: ['bsn', 'naam', 'adres'], datasoorten: ['persoonsgegevens'] } },
+  },
+  gekozen: ['beschikbaarheid', 'backup', 'incidenten', 'geheimhouding', 'dataoverdracht'],
+  afvallers: [{ id: 'locatie-1', reden: 'Op SEAL-3 vervangen door een strengere variant van deze eis (geldt t/m SEAL-1).' }],
+};
+let resultaat = null;
 
-async function api(pad, opties = {}) {
-  const r = await fetch(pad, { method: opties.body ? 'POST' : 'GET', headers: { 'content-type': 'application/json' }, body: opties.body ? JSON.stringify(opties.body) : undefined });
+async function api(pad, body) {
+  const r = await fetch(pad, body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   const data = await r.json();
   if (!r.ok) throw new Error(data.fout || r.statusText);
   return data;
 }
-function fout(e) { alert(e.message); }
+const fout = (e) => alert(e.message);
 
 async function start() {
+  $('#invoer').value = JSON.stringify(DEMO, null, 2);
   const st = await api('/api/status');
-  $('#status').innerHTML = `Versie ${esc(st.versie)} · ${st.bronnen} bronnen, ${st.passages} passages · catalogi: ${esc(JSON.stringify(st.catalogi))} · AI: ${st.ai.beschikbaar ? '<span class="ok">aan</span> (' + esc(st.ai.provider) + ')' : '<span class="warn">uit</span>: ' + esc(st.ai.reden)}`;
-  casussen = await api('/api/casussen');
-  $('#casus').innerHTML = casussen.map((c, i) => `<option value="${i}">${esc(c.naam)} (${esc(c.seal)})</option>`).join('');
-  toonCasus();
+  $('#status').innerHTML = `Versie ${esc(st.versie)} · ${st.bronnen} bronnen, ${st.passages} passages, ${st.clausules} clausules · AI: ${st.ai.beschikbaar ? `<span class="ok">aan</span> (${esc(st.ai.provider)})` : `<span class="warn">uit</span>: ${esc(st.ai.reden)}`}`;
 }
-function toonCasus() { const { id, toelichting, ...invoer } = casussen[$('#casus').value]; $('#invoer').value = JSON.stringify(invoer, null, 2); }
 
 function toon() {
-  const s = analyse.samenvatting;
-  $('#voortgang').textContent = `${analyse.status}${analyse.voortgang ? ' · ' + analyse.voortgang.stap : ''}`;
-  $('#samenvatting').textContent = Object.entries(s).map(([k, v]) => `${k}: ${v}`).join(' · ');
-  for (const f of ['md', 'csv', 'doc', 'json']) $('#pve-' + f).href = `/api/analyses/${analyse.id}/pve?formaat=${f}`;
-  const lijst = [...analyse.suggesties].sort((a, b) => (a.volgorde ?? 0) - (b.volgorde ?? 0));
-  // open rijen blijven open als de lijst na een oordeel opnieuw wordt getekend
-  const open = new Set([...document.querySelectorAll('#suggesties details[open]')].map((d) => d.dataset.id));
-  $('#suggesties').innerHTML = lijst.map((x) => {
-    const b = x.bron, st = x.beoordeling.status;
-    return `<details class="kaart rij" data-id="${esc(x.id)}"${open.has(String(x.id)) ? ' open' : ''}>
-      <summary><span class="rij-t">${esc(x.titel)}</span><span class="rij-m">${esc(x.soort)}</span><span class="rij-m ${st === 'correct' ? 'ok' : st === 'incorrect' ? 'bad' : ''}">${esc(st)}</span></summary>
+  const m = resultaat;
+  $('#voortgang').textContent = `${m.id}${m.mock ? ' · MOCK' : ''}`;
+  const beoordeeld = m.voorstellen.filter((v) => v.beoordeling?.status && v.beoordeling.status !== 'open').length;
+  $('#samenvatting').textContent = `${m.voorstellen.length} voorstellen (${beoordeeld} beoordeeld) · ${m.clausules.length} clausules · ${(m.selectie?.afvallers || []).length} afvallers`;
+  for (const f of ['md', 'csv', 'json']) $('#pve-' + f).href = `/api/meetbaar/${encodeURIComponent(m.id)}/pve?formaat=${f}`;
+  const open = new Set([...document.querySelectorAll('#voorstellen details[open]')].map((d) => d.dataset.id));
+  const box = $('#voorstellen');
+  box.className = 'rijen';
+  box.innerHTML = m.voorstellen.map((v) => {
+    const b = v.beoordeling || { status: 'open' };
+    const bron = v.bron ? `${v.bron.titel || v.bron.bronId}${v.bron.plaats ? ', ' + v.bron.plaats : ''}` : 'geen geverifieerde bron';
+    const metis = v.metis && typeof v.metis.kans === 'number' ? `<span class="chip">Metis ${Math.round(v.metis.kans * 100)}%</span>` : '';
+    return `<details class="kaart rij" data-id="${esc(v.id)}"${open.has(v.id) ? ' open' : ''}>
+      <summary><span class="rij-t">${esc(v.naam)} · <b>${esc(v.waarde ?? v.status)}</b></span><span class="rij-m">${esc(v.zekerheid)}</span><span class="rij-m ${b.status === 'akkoord' ? 'ok' : b.status === 'afgewezen' ? 'bad' : ''}">${esc(b.status)}</span></summary>
       <div class="rij-b">
-      <div class="chips"><span class="chip">${esc(x.catalogus)}</span>${x.stroom === 'ai' ? '<span class="chip acc">AI-voorstel</span>' : ''}<span class="chip">${esc(x.soort)}</span><span class="chip ${st === 'correct' ? 'acc' : st === 'incorrect' ? 'bad' : ''}">${esc(st)}</span></div>
-      <div>${esc(x.tekst)}</div>
-      <div class="mute">Reden: ${esc(x.reden)}${x.bewijs ? ` · Bewijs: ${esc(x.bewijs.wat)} (sterkte ${x.bewijs.sterkte}, ${esc(x.bewijs.moment)})` : ''}</div>
-      ${b && b.citaat ? `<blockquote>"${esc(b.citaat)}"<br>— ${esc(b.titel || b.bronId)}, ${esc(b.plaats || '')} · <b>${esc(b.verificatie)}</b> (${esc(b.gevondenDoor)})</blockquote>` : `<div class="mute warn">Bron: ${esc(b ? b.verificatie : 'geen')}${x.bronHint ? ' · hint: ' + esc(x.bronHint) : ''}</div>`}
-      ${x.uitleg ? `<div class="mute">Uitleg (Chat-LLM): ${esc(x.uitleg)}</div>` : ''}
-      ${x.controles && x.controles.length ? `<div class="warn">${x.controles.map((c) => esc(c.code + ': ' + c.tekst + ' (' + c.wet + ')')).join('<br>')}</div>` : ''}
-      ${x.signalen && x.signalen.bron === 'metis' ? `<div class="mute">Metis: relevantie ${x.signalen.relevantie}, bron steunt ${x.signalen.bronSteunt}${x.signalen.vlaggen.map((v) => ' · ' + v.code + ' ' + v.kans).join('')}</div>` : ''}
-      <div class="knoppen"><button type="button" class="btn sm" data-a="correct">Correct</button><button type="button" class="btn sm" data-a="incorrect">Incorrect</button><button type="button" class="btn sm" data-a="aanpassen">Aanpassen</button><button type="button" class="btn sm" data-a="opnieuw">Opnieuw analyseren</button></div>
-      </div>
-    </details>`;
+        <div class="chips"><span class="chip">${esc(v.grootheid)}</span><span class="chip">${esc(v.status)}</span>${metis}</div>
+        <p class="mute"><b>Bron:</b> ${esc(bron)}</p>${v.citaat ? `<blockquote>${esc(v.citaat)}</blockquote>` : ''}${v.toelichting ? `<p class="mute">${esc(v.toelichting)}</p>` : ''}
+        ${b.waarde ? `<p class="ok">Gekozen waarde: <b>${esc(b.waarde)}</b> (${esc(b.door)}${b.reden ? ' · ' + esc(b.reden) : ''})</p>` : ''}
+        <div class="knoppen">${v.waarde ? `<button type="button" class="btn sm" data-o="akkoord" data-id="${esc(v.id)}">Akkoord</button>` : ''}<button type="button" class="btn sm" data-o="andere-waarde" data-id="${esc(v.id)}">Andere waarde…</button><button type="button" class="btn sm" data-o="afgewezen" data-id="${esc(v.id)}">Afwijzen…</button></div>
+      </div></details>`;
   }).join('');
-  $('#suggesties').classList.toggle('rijen', lijst.length > 0);
-  $('#boom').innerHTML = `<ul class="boom">${knoop(analyse.boom, 0)}</ul>`;
-  $('#wet').innerHTML = analyse.wet.map((w) => `<details class="rij"><summary><span class="rij-t">${esc(w.titel)}</span><span class="rij-m">${esc(w.groep)}</span></summary><div class="rij-b">${esc(w.uitkomst)}<blockquote>"${esc(w.bron && w.bron.citaat)}" — ${esc(w.bron && w.bron.plaats)}</blockquote></div></details>`).join('');
-  $('#wet').classList.toggle('rijen', analyse.wet.length > 0);
-}
-function knoop(k, d) {
-  const kop = `${k.wie ? `<span class="wie">${esc(k.wie)}</span>` : ''}${esc(k.label)}${k.detail ? ` <span class="mute">${esc(k.detail)}</span>` : ''}`;
-  if (!k.kinderen || !k.kinderen.length) return `<li>${kop}</li>`;
-  return `<li><details${d < 1 ? ' open' : ''}><summary>${kop}</summary><ul class="boom">${k.kinderen.map((c) => knoop(c, d + 1)).join('')}</ul></details></li>`;
+  $('#profiel-lijst').innerHTML = Object.entries(m.profiel || {}).map(([doel, p]) => `<span class="chip">${esc(doel)}: SEAL-${esc(p.niveau)}${p.geschiedenis?.length ? ' *' : ''}</span>`).join('');
+  const mv = m.metisVoortgang;
+  $('#metis-status').textContent = mv ? `${mv.gedaan}/${mv.totaal}${mv.klaar ? ' · klaar' : ''}` : '';
+  const gec = m.clausules.filter((c) => c.signalen);
+  $('#metis-lijst').textContent = gec.length ? `${gec.length} clausule(s) gecontroleerd met Metis; ${gec.filter((c) => c.signalen.vlaggen?.length).length} met vlaggen.` : 'Nog niet uitgevoerd.';
 }
 
-$('#casus').onchange = toonCasus;
-$('#analyseer').onclick = async () => { try { analyse = await api('/api/analyses', { body: JSON.parse($('#invoer').value) }); toon(); } catch (e) { fout(e); } };
-$('#ai').onclick = async () => { if (!analyse) return; try { analyse = await api(`/api/analyses/${analyse.id}/ai`, { body: {} }); toon(); } catch (e) { fout(e); } };
-$('#suggesties').onclick = async (ev) => {
-  const a = ev.target.dataset.a; if (!a) return;
-  const id = ev.target.closest('.kaart').dataset.id, door = $('#door').value, p = `/api/analyses/${analyse.id}/suggesties/${encodeURIComponent(id)}`;
-  try {
-    if (a === 'correct' || a === 'incorrect') analyse = await api(p + '/beoordeling', { body: { oordeel: a, door } });
-    if (a === 'aanpassen') { const huidig = analyse.suggesties.find((x) => x.id === id).tekst; const tekst = prompt('Nieuwe tekst', huidig); if (!tekst) return; analyse = await api(p + '/aanpassing', { body: { tekst, door } }); }
-    if (a === 'opnieuw') { const toelichting = prompt('Waarom klopt deze suggestie niet?'); if (!toelichting) return; analyse = await api(p + '/opnieuw', { body: { toelichting, door } }); }
-    toon();
-  } catch (e) { fout(e); }
+$('#maak').onclick = async () => { try { $('#voortgang').textContent = 'Bezig…'; resultaat = await api('/api/meetbaar', JSON.parse($('#invoer').value)); toon(); } catch (e) { $('#voortgang').textContent = ''; fout(e); } };
+$('#voorstellen').onclick = async (e) => {
+  const btn = e.target.closest('button[data-o]');
+  if (!btn || !resultaat) return;
+  const oordeel = btn.dataset.o, body = { oordeel, door: $('#door').value.trim() };
+  if (oordeel === 'andere-waarde') { body.waarde = prompt('Andere waarde (bijv. 99,9%):'); if (!body.waarde) return; body.reden = prompt('Reden:'); if (!body.reden) return; }
+  if (oordeel === 'afgewezen') { body.reden = prompt('Reden voor afwijzing:'); if (!body.reden) return; }
+  try { resultaat = await api(`/api/meetbaar/${encodeURIComponent(resultaat.id)}/voorstellen/${encodeURIComponent(btn.dataset.id)}/oordeel`, body); toon(); } catch (err) { fout(err); }
+};
+$('#wijzig-profiel').onclick = async () => {
+  if (!resultaat) return fout(new Error('Maak eerst een meetbaar-resultaat aan.'));
+  try { resultaat = await api(`/api/meetbaar/${encodeURIComponent(resultaat.id)}/profiel`, { doel: $('#sov-doel').value, niveau: Number($('#sov-niveau').value), reden: $('#sov-reden').value.trim(), door: $('#door').value.trim() }); toon(); } catch (e) { fout(e); }
+};
+$('#metis').onclick = async () => {
+  if (!resultaat) return fout(new Error('Maak eerst een meetbaar-resultaat aan.'));
+  try { for (let i = 0; i < 20; i++) { $('#metis-status').textContent = 'Metis bezig…'; resultaat = await api(`/api/meetbaar/${encodeURIComponent(resultaat.id)}/metis-clausules`, {}); toon(); if (resultaat.metisVoortgang?.klaar) break; } } catch (e) { fout(e); }
 };
 start().catch(fout);
 </script>
