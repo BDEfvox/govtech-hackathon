@@ -200,3 +200,43 @@ input::placeholder, textarea::placeholder { color: #6b6b6b; }
 .recent{margin-top:12px}
 .recent__lijst{margin:4px 0 8px;padding-left:20px}
 .recent__lijst li{margin:3px 0}
+/* BIV-tabel: koppen mogen afbreken, niets wordt afgeknipt (Octavian 10 dec). */
+.tabel--biv{table-layout:auto}
+.tabel--biv thead th{white-space:normal;overflow-wrap:anywhere;vertical-align:bottom;line-height:1.25}
+.tabel--biv th:first-child{width:auto}
+.tabel--biv td{white-space:nowrap}
+.tabel--biv .biv-afk{display:block;font-weight:normal;font-size:.8125rem}
+
+/* Aftekenen door de jurist, kloof nu/straks, downloads (10 dec) */
+.kloof p { margin: 0; }
+.aftekenen { border: 2px solid #154273; border-radius: 4px; padding: 1rem 1.25rem; margin: 1.25rem 0; background: #f5f8fb; }
+.aftekenen .tussenkop { margin-top: 0; }
+.aft-demo { background: #fff4cc; border-left: 4px solid #e0a800; padding: .5rem .75rem; font-size: .95em; }
+.aft-login { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: flex-end; }
+.aft-login .veld { margin: 0; min-width: 14rem; }
+.aft-balk { height: .6rem; background: #dde3ea; border-radius: 3px; overflow: hidden; margin: .25rem 0 .75rem; }
+.aft-balk span { display: block; height: 100%; background: #39870c; }
+.aft-alles { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: .5rem 0; }
+.aft-log table { font-size: .9em; }
+.aft { margin: .4rem 0 0; font-size: .92em; }
+.aft--ok { color: #2b6a0a; font-weight: 600; }
+.aft--open { color: #8a4b00; }
+.aft-slot { background: #fdecea; border-left: 4px solid #d52b1e; padding: .5rem .75rem; }
+.er-downloads .knop[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.veld__optioneel { font-weight: normal; color: #555; }
+.recent__themas { list-style: none; padding-left: 0; columns: 2 18rem; }
+.recent__thema--gedekt span[aria-hidden] { color: #39870c; font-weight: 700; }
+.recent__thema--deels span[aria-hidden] { color: #e0a800; font-weight: 700; }
+.recent__thema--gat span[aria-hidden] { color: #d52b1e; font-weight: 700; }
+.er-artknoppen { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-start; }
+.er-artknoppen > details[open] { flex-basis: 100%; }
+.r-sectie { border-top: 2px solid #154273; margin-top: 1.5rem; }
+.r-sectie > summary { cursor: pointer; list-style: revert; padding: .5rem 0; }
+.r-sectie > summary h2 { display: inline; margin: 0; }
+.r-sectie__inhoud { font-size: 1rem; }
+.r-sectie__inhoud h3 { font-size: 1.15rem; margin-top: 1.25rem; }
+.r-sectie .r-afvallers li { margin-bottom: .75rem; }
+.r-afv-titel { display: block; font-size: 1.05rem; }
+.r-afv-reden { display: block; font-size: 1rem; line-height: 1.45; }
+.context-bestand { margin-top: .5rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.context-bestand label.knop { cursor: pointer; }

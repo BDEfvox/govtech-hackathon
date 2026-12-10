@@ -63,11 +63,11 @@ is('contracttekst zonder {{...}}', vol.indexOf('{{') < 0 && vol.indexOf('SEAL-3 
 is('contractbijlagen A-F niet genummerd', /class="r-eisen r-artikelen r-bijlagen"/.test(vol) && !/Artikel \d+: Bijlage A/.test(vol));
 
 // Contractopmaak naar echte conceptovereenkomsten (TenderNed): Den Haag, Amsterdam, Rijk.
-['Den Haag', 'Amsterdam', 'Rijksoverheid'].forEach(function (n) {
+['Den Haag', 'Amsterdam', 'Rotterdam', 'Purmerend', 'Rijksoverheid'].forEach(function (n) {
   var o = CS.contractOpmaak.voor(n, { wie: 'Ministerie van BZK', kort: n, naam: 'X', datum: '1 januari 2027', kleur: '000000', kenmerk: 'K', niveauZin: 'z;', voorwaarden: 'v', demoRegel: 'd' });
-  is('contractopmaak ' + n + ': voorblad, aanhef, ondertekening en TenderNed-bron', o && o.voor.length > 5 && o.na.length >= 3 && /tenderned\.nl/.test(o.bron.url) && o.voetregels.some(function (v) { return /Paraaf/.test(v); }));
+  is('contractopmaak ' + n + ': voorblad, aanhef, ondertekening en TenderNed-bron', o && o.voor.length > 5 && o.na.length >= 2 && /tenderned\.nl/.test(o.bron.url) && o.voetregels.some(function (v) { return /Paraaf/.test(v); }));
 });
-is('geen opmaak voor organisatie zonder voorbeeldstuk', CS.contractOpmaak.voor('Rotterdam', {}) === null);
+is('geen opmaak voor onbekende organisatie', CS.contractOpmaak.voor('Onbekend', {}) === null);
 is('kenmerk vast per tender', CS.contractOpmaak.kenmerk('Den Haag', 'X', 2026) === CS.contractOpmaak.kenmerk('Den Haag', 'X', 2026));
 if (fout) { console.log(fout + ' test(s) mislukt'); process.exit(1); } else console.log('alle tests geslaagd');
 

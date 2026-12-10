@@ -8,7 +8,7 @@ Goedemiddag. Dit is Sanne, inkoopadviseur ICT bij een gemeente. Ze moet een zaak
 
 **Dia 2: Vijf stappen van productvraag naar rapport**
 
-Vandaag krijgt Sanne geen antwoord: nul van 75.758 aanbestedingen noemt een SEAL-niveau. Wij maken er vijf stappen van, en die laten we nu om en om zien: eerst de stap, dan het scherm. (0:15–0:30)
+Vandaag krijgt Sanne geen antwoord: nul van 75.758 aanbestedingen noemt een SEAL-niveau. En in 41 recente tenders regelen er hooguit twee de CLOUD Act, lock-in of uitschakelen op afstand. Wij maken er vijf stappen van, en die laten we nu om en om zien: eerst de stap, dan het scherm. (0:15–0:35)
 
 **Dia 3: “Waarvoor is de tender?”**
 

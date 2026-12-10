@@ -38,7 +38,7 @@ is('rapport: Kantoor-voorstel bevat alleen systeemfout', (function () { var d = 
 is('rapport zonder knoppen bevat geen Weghalen-knop', h.indexOf('data-actie="er-weg"') < 0);
 is('weggehaald staat in de afvallerslijst', h.indexOf('Weggehaald door de organisatie') >= 0);
 var hk = ER.html(st, false, { knoppen: true });
-is('scherm: knop Wijzig per eis (met Eis weghalen) en Eis toevoegen', hk.indexOf('>Wijzig<') >= 0 && hk.indexOf('Eis weghalen') >= 0 && hk.indexOf('Eis toevoegen') >= 0);
+is('scherm: knoppen Wijzig en Verwijder per eis en Eis toevoegen', hk.indexOf('>Wijzig<') >= 0 && hk.indexOf('>Verwijder<') >= 0 && hk.indexOf('Eis verwijderen') >= 0 && hk.indexOf('Eis toevoegen') >= 0);
 is('scherm: SEAL-regel kort bij de knop', hk.indexOf('wint van een functionele eis') >= 0);
 is('Word-html bevat geen knoppen', ER.html(st, true).indexOf('<button') < 0 && ER.html(st, true).indexOf('De leverancier levert elk kwartaal') >= 0);
 is('Word-bestand is een zip', (function () { var b = ER.docxBytes(st); return b && b[0] === 0x50 && b[1] === 0x4b; })());
