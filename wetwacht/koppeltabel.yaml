@@ -52,6 +52,7 @@ wetten:
     - parkeren-kenteken
     - buitenlandse-bevelen
     - dpf-onafhankelijk
+    - tender-dpia
     - bijlage-b
     - bijlage-d
     artikelen:
@@ -74,6 +75,7 @@ wetten:
       - subverwerkers-2
       - vernietiging
       - ict-subverwerkers
+      - tender-dpia
       - bijlage-b
       - bijlage-d
       '44':
@@ -103,6 +105,7 @@ wetten:
       - soc-geautomatiseerd-besluit
       '35':
       - soc-geautomatiseerd-besluit
+      - tender-dpia
       '6':
       - soc-schuld-gegevens
       '7':
@@ -883,6 +886,12 @@ eisen:
       artikelen:
       - '28'
       fragment: volgt uit art. 28 lid 3 onder a AVG (alleen op instructie
+  tender-dpia:
+    AVG:
+      artikelen:
+      - '28'
+      - '35'
+      fragment: AVG art. 28 lid 3 onder f en art. 35
   vernietiging:
     AVG:
       artikelen:

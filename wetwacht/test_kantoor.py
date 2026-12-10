@@ -47,7 +47,7 @@ def verwerk(p, regels, tmp_path):
 
 def test_startstand_alle_141_concept():
     g = lees(REGELS, 'goedkeuring.yaml')
-    assert len(g['eisen']) == 141 and {e['status'] for e in g['eisen'].values()} == {'concept'}
+    assert len(g['eisen']) == 147 and {e['status'] for e in g['eisen'].values()} == {'concept'}
     assert g['demo'] is False and lees(REGELS, 'eisen-kantoor.yaml')['eisen'] == []
 
 
