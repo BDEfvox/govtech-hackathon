@@ -19,6 +19,10 @@ Begin bij `schermen/index.html`: daar kiest u een rol en ziet u de stand die de 
 Elke map heeft een eigen `README.md` (het idee, de toegepaste ontwerpprincipes uit `docs/onderzoek/ontwerp/`, de maat)
 en een `doorloop.mjs` die het scherm in headless Chrome van begin tot eind doorloopt en met de kern vergelijkt.
 
+**De keten over de rollen heen.** `node schermen/doorloop-rollen.mjs` doorloopt in één browser, per rol een eigen
+tabblad, drie ketens door de echte schermen (ambtenaar → Kantoor → definitief, ook met een vraag terug en een
+afwijzing) en vergelijkt het eindresultaat met de kern.
+
 ## Eén stand voor alle schermen
 
 `gedeeld/opslag.js` bewaart de dossiers en het ene Kantoor in de browser (localStorage). Wat de ambtenaar in het ene
