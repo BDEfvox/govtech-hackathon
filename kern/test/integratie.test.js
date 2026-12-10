@@ -9,18 +9,18 @@ const tekstVan = (doc) => Kern.exporteer(doc, 'markdown').inhoud;
 
 test('één telling in gewone woorden: de zin en de uitleg kloppen met de eisen in het dossier', () => {
   const kaal = Kern.maakDocument(begin());
-  assert.equal(kaal.tellingen.zin, '72 eisen gelden, alle uit de bibliotheek.');
+  assert.equal(kaal.tellingen.zin, '78 eisen gelden, alle uit de bibliotheek.');
   let d = wijzig(begin(), 'weghalen', { eisId: gewoneEis(begin()).id });
   d = wijzig(d, 'toevoegen', { eis: NIEUWE_EIS });
   const t = Kern.maakDocument(d).tellingen;
-  assert.equal(t.zin, '72 eisen gelden: 71 uit de bibliotheek en 1 die u toevoegde.');
-  assert.deepEqual([t.gekozen, t.uitBibliotheek, t.toegevoegd, t.weggehaald, t.nietVanToepassing], [72, 71, 1, 1, 69]);
+  assert.equal(t.zin, '78 eisen gelden: 77 uit de bibliotheek en 1 die u toevoegde.');
+  assert.deepEqual([t.gekozen, t.uitBibliotheek, t.toegevoegd, t.weggehaald, t.nietVanToepassing], [78, 77, 1, 1, 69]);
   assert.equal(t.uitBibliotheek + t.toegevoegd, t.gekozen);
   assert.equal(t.weggehaald + t.nietVanToepassing, t.afgevallen);
   assert.equal(t.gekozen + t.afgevallen, d.eisen.length);
   assert.ok(t.uitleg.includes('1 eis is weggehaald met een reden.'));
   assert.ok(t.uitleg.includes('69 eisen uit de bibliotheek zijn op deze tender niet van toepassing.'));
-  assert.ok(t.uitleg.includes('72 van de 72 eisen zijn nog niet door het Kantoor beoordeeld.'));
+  assert.ok(t.uitleg.includes('78 van de 78 eisen zijn nog niet door het Kantoor beoordeeld.'));
   // Na het oordeel van het Kantoor zegt de telling dat ook.
   const klaar = keurEisenGoed(null, begin());
   assert.ok(Kern.maakDocument(klaar.dossier).tellingen.uitleg.includes('Het Kantoor heeft alle eisen beoordeeld en rechtmatig verklaard.'));
