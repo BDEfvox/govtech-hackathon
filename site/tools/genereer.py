@@ -25,7 +25,7 @@ SITE_JS = SITE / 'js'
 # --- gedeelde hulpfuncties ---
 
 def _lees_yaml(*delen):
-    return yaml.safe_load(REPO.joinpath(*delen).read_text(encoding='utf-8'))
+    return yaml.load(REPO.joinpath(*delen).read_text(encoding='utf-8'), Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
 
 
 def _json(data, **opties):
@@ -150,7 +150,7 @@ def _maak_invoerveld(v):
 def genereer_tenderinvoer():
     pad = REPO / 'contracten' / 'regels' / 'invoer-per-tendersoort.yaml'
     tekst = pad.read_text(encoding='utf-8')
-    data = yaml.safe_load(tekst)
+    data = yaml.load(tekst, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
     m = re.search(r'^#\s*lichte_route:\s*true bij (.+?)\s*$', tekst, re.M)
     if not m:
         raise ValueError('Geen toelichting op lichte_route gevonden in ' + str(pad))
