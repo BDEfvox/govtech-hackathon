@@ -21,22 +21,15 @@
   --hemelblauw: #007bc7;
   --donkerblauw: #01689b;
   --wit: #fff;
-  --zwart: #000;
-  --grijs-50: #f8fafc;
   --grijs-100: #f1f5f9;
   --grijs-200: #e2e8f0;
   --grijs-300: #cbd5e1;
-  --grijs-400: #94a3b8;
   --grijs-500: #64748b;
   --grijs-600: #475569;
-  --grijs-700: #334155;
-  --grijs-800: #1e293b;
   --grijs-900: #0f172a;
   --rood: #d52b1e;
   --groen: #39870c;
   --geel: #ffb612;
-  --oranje: #e17000;
-  --violet: #a90061;
 
   /* Betekenis */
   --tekst: var(--grijs-900);
@@ -57,7 +50,6 @@
   --tint-waarschuwing: #fff4df;
   --tint-bevestiging: #e2eddb;
   --tint-fout: #ffe2da;
-  --tint-logoblauw: #dce0e9;
   --keuze-hover: #dce3ea;                   /* optie in een keuzelijst onder de muis */
   --keuze-gekozen: #b9c6d5;
 
@@ -66,8 +58,6 @@
   --seal3: #154273;
   --seal2: #01689b;
   --seal1: #2f700a;
-  --seal0: #475569;
-  --uitzoeken: #8a6a09;
   --uitzoeken-accent: #ffb612;
   --uitzoeken-bg: #fff4df;
 
@@ -117,10 +107,8 @@
   --icoon-pijl-omlaag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 320'%3E%3Cpolygon points='474.34 79.83 452.92 54.31 256 222.3 58.26 55.67 37.66 79.14 256 265.69'/%3E%3C/svg%3E");
   --icoon-pijl-rechts: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 512'%3E%3Cpolygon points='79.83 474.34 54.31 452.92 222.3 256 55.67 58.26 79.14 37.66 265.69 256'/%3E%3C/svg%3E");
   --icoon-pijl-omhoog: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M224 40 40 224l36 36 122-122v334h52V138l122 122 36-36z'/%3E%3C/svg%3E");
-  --icoon-vink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12.5l5 5 10-11' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E");
   --icoon-kruis: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5l14 14M19 5 5 19' fill='none' stroke='%23000' stroke-width='2.5'/%3E%3C/svg%3E");
   --icoon-huis: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 576 512'%3E%3Cpath d='M288 40 24 272h72v200h136V336h112v136h136V272h72z'/%3E%3C/svg%3E");
-  --icoon-extern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 5h12v12h-3v-6.9L6.6 19.5l-2.1-2.1L13.9 8H7z'/%3E%3C/svg%3E");
 }
 @media (min-width: 1200px) { :root { --ronding-kop: 48px; } }
 
