@@ -12,8 +12,8 @@ De demo is gemaakt voor “Van beleid naar inkooptafel”.
 - Bekijk de eisen met bron en de afvallers met reden. Pas eisen aan met een reden en laat de jurist ze aftekenen.
 - Print het rapport met motivering of download het contract als Word-bestand in de huisstijl van de organisatie.
 
-Het Kantoor is een concept. Voor de pitch is “Voorstel voor het Kantoor” voorzien met gelabelde voorbeelddata
-in `js/kantoor-voorbeeld.js`. Die data stellen geen echte beoordeling voor. De [werkbank](../schermen/werkbank/) is een inactief prototype.
+Het Kantoor is een concept. Markeert u een aanpassing als “fout in het systeem”, dan toont het rapport een “Voorstel voor het Kantoor”
+met een status en drie eerdere besluiten als gelabelde voorbeelddata (`js/kantoor-voorbeeld.js`). Dat zijn geen echte beoordelingen. De [werkbank](../schermen/werkbank/) is een inactief prototype.
 
 ## Openen
 
@@ -23,11 +23,11 @@ aan het adres om een voorbeeld te openen.
 | Id | Voorbeeld | SEAL | Eisen |
 |---|---|---|---:|
 | `zaaksysteem` | Zaaksysteem | 3, streef 4 | 72 |
-| `ministerie` | Inlogbeheer ministerie | 3 | 70 |
+| `ministerie` | Inlogbeheer ministerie | 3, streef 4 | 70 |
 | `bag` | BAG Purmerend | 2 | 68 |
-| `forensisch` | Forensisch | 3 | 63 |
+| `forensisch` | Forensisch | 3, streef 4 | 63 |
 | `standaardsoftware` | Standaardsoftware GGD HN | 2 | 62 |
-| `hent` | HenT | 3 | 71 |
+| `hent` | HenT | 3, streef 4 | 71 |
 
 ## Bouwen en testen
 

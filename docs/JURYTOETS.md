@@ -10,7 +10,7 @@ Stand 10 december 2026, `b5789ef`. De pitch en inzending gebruiken [de actieve d
 | M2 | Elke gekozen eis herleidbaar naar een openbare bron | De demo toont een bronlink per gekozen eis. De bibliotheek telt 141 eisen. | Getest in [de demo](../sites/demo/tests/test_eisenrapport.js). Of alle links nog werken is **niet nagegaan**. |
 | M3 | Reden bij elke eis die afvalt | Het demoverslag en de export tonen de afvallers met reden. De Python-selectie legt per afvaller regel en reden vast. | Getest in [de demo](../sites/demo/tests/test_eisenrapport.js) en [Python](../contracten/regels/test_selectie.py). |
 | M4 | Selectieregels leesbaar zonder UI, geen beslissing in een prompt | `selectie.yaml` (R-NIVEAU, R-KERN, R-TENDER, R-SCOPE, R-OMVANG, R-DATASOORT, R-VOORWAARDE) en `selecteer.py`; test `test_zonder_taalmodel_deterministisch`. | Voldoet. |
-| M5 | Open source, openbare repo, gelinkt in Alkemio | `LICENSE` (MIT) voor code, `LICENSE-docs` (CC BY 4.0) voor regels en documentatie. | Of de repo openbaar staat en de link in Alkemio is ingediend, is **niet nagegaan**. Zie [de inleverchecklist](../pitch/INLEVERING.md). |
+| M5 | Open source, openbare repo, gelinkt in Alkemio | `LICENSE` (MIT) voor code, `LICENSE-docs` (CC BY 4.0) voor regels en documentatie. | **Open:** de repository is op 10 december om 10:50 nog privé. Openbaar maken en de link in Alkemio indienen beslist het team. Zie [de inleverchecklist](../pitch/INLEVERING.md). |
 
 ## Should
 
@@ -56,9 +56,9 @@ De Python-generator kiest voor deze casus 79 eisen op SEAL-3. De actieve demo ki
 | Voorbeeld | SEAL-eis | Eisen gekozen / afgevallen |
 |---|---|---|
 | Zaaksysteem Den Haag (`ict-zaak`) | SEAL-3, streef SEAL-4 (K2 × D3) | 72 / 69 |
-| Inlogbeheer ministerie (`ict-iam`) | SEAL-3 | 70 / 71 |
-| Forensische geneeskunde GGD (`soc-ggd`) | SEAL-3 | 63 / 78 |
-| Hosting en applicatiebeheer HenT Amsterdam (`ict-datacenter`) | SEAL-3 | 71 / 70 |
+| Inlogbeheer ministerie (`ict-iam`) | SEAL-3, streef SEAL-4 (K3 × D3) | 70 / 71 |
+| Forensische geneeskunde GGD (`soc-ggd`) | SEAL-3, streef SEAL-4 (K3 × D3) | 63 / 78 |
+| Hosting en applicatiebeheer HenT Amsterdam (`ict-datacenter`) | SEAL-3, streef SEAL-4 (K3 × D3) | 71 / 70 |
 | BAG Purmerend (`ict-saas`) | SEAL-2 | 68 / 73 |
 | Standaardsoftware GGD Hollands Noorden (`ict-werkplek`) | SEAL-2 | 62 / 79 |
 
@@ -72,7 +72,7 @@ De matrix vervangt formule v3. Voor een kaartviewer met open data geldt de onder
 
 ## Het Kantoor
 
-De eigenaar besloot op 10 december dat het Kantoor een concept blijft en niet wordt gebouwd. De demo toont [Voorstel voor het Kantoor](../sites/demo/js/eisenrapport.js).
+De eigenaar besloot op 10 december dat het Kantoor een concept blijft en niet wordt gebouwd. De demo toont een aanpassing "fout in het systeem" als *Voorstel voor het Kantoor* ([rapport](../sites/demo/js/eisenrapport.js)), met een status en drie eerdere besluiten als voorbeelddata ([`kantoor-voorbeeld.js`](../sites/demo/js/kantoor-voorbeeld.js)). Die zijn verzonnen en zo gelabeld.
 
 ## Eerdere metingen
 

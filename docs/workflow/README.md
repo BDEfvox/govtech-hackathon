@@ -86,9 +86,9 @@ Status van de eisen: 18 gevonden in een openbare bron, 123 afgeleid door het pro
 
 ## Het Kantoor (concept)
 
-- In de demo staat bij een aanpassing met reden "fout in het systeem" het label *Voorstel voor het Kantoor*. Voor de voorbeelddata is `sites/demo/js/kantoor-voorbeeld.js` voorzien. Het voorstel is geen echte beoordeling.
+- In de demo staat bij een aanpassing met reden "fout in het systeem" het label *Voorstel voor het Kantoor*. De demo toont daarbij een status en drie eerdere besluiten als voorbeelddata (`sites/demo/js/kantoor-voorbeeld.js`), gelabeld als voorbeeld; het is geen echte beoordeling.
 - De [werkbank](../../sites/schermen/werkbank/) is een niet-actief prototype.
-- In het concept beoordeelt een jurist de eisen en beslist over voorstellen van Wetwacht.
+- In het concept beoordeelt een jurist de eisen en beslist over voorstellen van Wetwacht. Het Kantoor kijkt elke ochtend naar nieuwe wetten, AMvB's, wetswijzigingen en jurisprudentie; *Wetwacht* stelt alleen voor, een jurist beslist.
 
 ## Printen / definitief maken
 
