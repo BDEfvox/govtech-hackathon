@@ -122,34 +122,43 @@
   }
 
   VRAGEN.opdracht = {
-    titel: 'Wat doet de leverancier?',
+    titel: 'Wat koopt u van de leverancier?',
     html: function (i) {
-      var s = i.scope || {}, eigen = S.uitdrukkelijk('opdracht');
-      var model = s.leveringsmodel || [], toegang = s.toegangLeverancier;
-      var toegangAan = function (w) { return toegang === w && (w !== 'weet-ik-niet' || eigen); };
+      var s = i.scope || {}, eigen = S.uitdrukkelijk('opdracht'), model = s.leveringsmodel || [];
       var meld = meldingen('scope.leveringsmodel').concat(meldingen('scope.applicaties')).map(function (m) { return m.tekst; });
-      var leeg = !eigen && !model.length && s.applicaties == null && (!toegang || toegang === 'weet-ik-niet');
-      return (leeg ? onbeantwoord(meld) : '') +
+      return (!eigen && !model.length && s.applicaties == null ? onbeantwoord(meld) : '') +
         S.groep('model', 'Wat levert de leverancier?', 'Meer antwoorden mogen.',
           N.scopes.map(function (x) { return S.keuze('model', x.id, x.naam, model.indexOf(x.id) >= 0, '', 'checkbox'); }).join('') +
           S.keuze('model', 'onbekend', 'Weet ik niet', eigen && !model.length, '', 'checkbox')) +
-        S.groep('toegangkeuze', 'Kan de leverancier bij uw gegevens?', 'Ook meekijken bij beheer of hulp telt.',
-          S.keuze('toegang', 'ja', 'Ja', toegangAan('ja')) + S.keuze('toegang', 'nee', 'Nee', toegangAan('nee')) +
-          '<div class="vervolg">' + S.veld('onderbouwing', 'Waaruit blijkt dat? (niet verplicht)', s.toegangOnderbouwing || '', { regels: 2, hint: 'Zonder onderbouwing telt ‘Nee’ niet mee.' }) + '</div>' +
-          S.keuze('toegang', 'weet-ik-niet', 'Weet ik niet', toegangAan('weet-ik-niet'))) +
         S.veld('applicaties', 'Hoeveel applicaties koopt u in?', s.applicaties || '', { kort: true, cijfers: true, hint: 'Een geheel getal, bijvoorbeeld 1.' }) +
         S.groep('onbekend-groep', 'Of', '', S.keuze('onbekend', 'ja', 'Weet ik niet hoeveel', eigen && s.applicaties === null, '', 'checkbox'), true);
     },
     lees: function (f) {
       var model = Array.prototype.slice.call(f.querySelectorAll('[name="model"]:checked')).map(function (e) { return e.value; });
-      var toegang = S.waarde(f, 'toegang'), t = S.waarde(f, 'applicaties'), weet = f.querySelector('[name="onbekend"]').checked, fouten = [];
+      var t = S.waarde(f, 'applicaties'), weet = f.querySelector('[name="onbekend"]').checked, fouten = [];
       if (!model.length) fouten.push({ veld: 'model', tekst: 'Kies wat de leverancier levert of ‘Weet ik niet’' });
       else if (model.indexOf('onbekend') >= 0 && model.length > 1) fouten.push({ veld: 'model', tekst: 'Kies óf wat de leverancier levert, óf alleen ‘Weet ik niet’' });
-      if (!toegang) fouten.push({ veld: 'toegangkeuze', tekst: 'Kies of de leverancier bij uw gegevens kan' });
       if (!weet && !/^[1-9]\d{0,4}$/.test(t)) fouten.push({ veld: 'applicaties', tekst: t ? 'Vul een geheel getal van 1 of hoger in' : 'Vul het aantal applicaties in of kies ‘Weet ik niet’' });
       if (fouten.length) return { fouten: fouten };
-      return { deel: { scope: { leveringsmodel: model.filter(function (x) { return x !== 'onbekend'; }), applicaties: weet ? null : Number(t),
-        toegangLeverancier: toegang, toegangOnderbouwing: toegang === 'nee' ? S.waarde(f, 'onderbouwing') : '' } } };
+      return { deel: { scope: { leveringsmodel: model.filter(function (x) { return x !== 'onbekend'; }), applicaties: weet ? null : Number(t) } } };
+    }
+  };
+
+  VRAGEN.toegang = {
+    titel: 'Kan de leverancier bij uw gegevens?',
+    html: function (i) {
+      var s = i.scope || {}, eigen = S.uitdrukkelijk('toegang'), nu = s.toegangLeverancier;
+      var aan = function (w) { return nu === w && (w !== 'weet-ik-niet' || eigen); };
+      return (!eigen && (!nu || nu === 'weet-ik-niet') ? onbeantwoord([]) : '') +
+        S.groep('toegangkeuze', 'Toegang van de leverancier', 'Ook meekijken bij beheer of hulp telt.',
+          S.keuze('toegang', 'ja', 'Ja', aan('ja')) + S.keuze('toegang', 'nee', 'Nee', aan('nee')) +
+          '<div class="vervolg">' + S.veld('onderbouwing', 'Waaruit blijkt dat? (niet verplicht)', s.toegangOnderbouwing || '', { regels: 2, hint: 'Zonder onderbouwing telt ‘Nee’ niet mee.' }) + '</div>' +
+          S.keuze('toegang', 'weet-ik-niet', 'Weet ik niet', aan('weet-ik-niet')), true);
+    },
+    lees: function (f) {
+      var a = S.waarde(f, 'toegang');
+      if (!a) return { fouten: [{ veld: 'toegangkeuze', tekst: 'Kies Ja, Nee of Weet ik niet' }] };
+      return { deel: { scope: { toegangLeverancier: a, toegangOnderbouwing: a === 'nee' ? S.waarde(f, 'onderbouwing') : '' } } };
     }
   };
 
@@ -254,8 +263,8 @@
       ['soort', 'Soort inkoop', soortNaam(i.tendersoort)],
       ['gegevens', 'Gegevens', gegevens.filter(Boolean).join('. ')],
       ['opdracht', 'Leverancier levert', s.leveringsmodel.length ? s.leveringsmodel.map(function (id) { var x = vind(N.scopes, id); return x ? x.kort : id; }).join('; ') : 'Weet ik niet'],
-      ['opdracht', 'Toegang tot uw gegevens', ANTWOORD[s.toegangLeverancier]],
-      ['opdracht', 'Aantal applicaties', s.applicaties === null ? 'Weet ik niet' : String(s.applicaties)]
+      ['opdracht', 'Aantal applicaties', s.applicaties === null ? 'Weet ik niet' : String(s.applicaties)],
+      ['toegang', 'Toegang tot uw gegevens', ANTWOORD[s.toegangLeverancier]]
     ];
   }
 
@@ -264,7 +273,7 @@
     if (eerst) return eerst;
     var vast = S.vast();
     return {
-      titel: 'Controleer uw antwoorden', stap: 1, terug: vast ? 'start' : 'vraag/opdracht',
+      titel: 'Controleer uw antwoorden', stap: 1, terug: vast ? 'start' : 'vraag/toegang',
       html: (vast ? '<p>Dit dossier is definitief; u kunt de antwoorden niet meer wijzigen.</p>' : '') + '<dl class="overzicht">' + antwoorden(S.dossier().invoer).map(function (a) {
         return '<div class="rij"><dt>' + esc(a[1]) + '</dt><dd>' + esc(a[2]) + '</dd><dd>' + (vast ? '' : '<a href="#/vraag/' + a[0] + '?terug=controleer">Wijzig<span class="verborgen">: ' + esc(a[1]) + '</span></a>') + '</dd></div>';
       }).join('') + '</dl>' + S.knoppen('Bekijk het niveau'),
@@ -277,6 +286,7 @@
     if (!veld) return null;
     if (veld === 'tendersoort' || veld === 'extraTendersoorten') return 'soort';
     if (/^gegevens\./.test(veld)) return 'gegevens';
+    if (/^scope\.toegang/.test(veld)) return 'toegang';
     if (/^scope\./.test(veld)) return 'opdracht';
     return 'over';
   };

@@ -61,7 +61,7 @@
   S.nieuw = function () { dossier = null; ui.concept = null; Opslag.zetHuidig(null); S.bewaarUi(); };
 
   // ---------------------------------------------------------------- welke vragen zijn beantwoord
-  S.VRAGEN = ['over', 'soort', 'gegevens', 'opdracht'];
+  S.VRAGEN = ['over', 'soort', 'gegevens', 'opdracht', 'toegang'];
   // Heeft dit scherm de vraag zelf gesteld en een antwoord gekregen?
   S.uitdrukkelijk = function (vraag) { return !!(dossier && ui.beantwoord[dossier.id] && ui.beantwoord[dossier.id][vraag]); };
   S.beantwoord = function (vraag) {

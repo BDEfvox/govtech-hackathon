@@ -61,7 +61,7 @@
     if (eerst) return eerst;
     var d = S.dossier(), kantoor = Opslag.leesKantoor(), vast = S.vast();
     var vragen = d.kantoorvragen || [], z = vast ? null : zending(d), ligt = zaken(d, kantoor);
-    var wacht = d.eisen.some(function (e) { return e.status === 'gekozen' && e.rechtmatigheid.status !== 'rechtmatig'; });
+    var wacht = d.poort.redenen.some(function (r) { return r.code === 'eis-niet-rechtmatig'; });
     var kop = vragen.length ? 'Het Kantoor heeft een vraag'
       : z && !ligt.length && !d.eisen.some(function (e) { return e.status === 'gekozen' && e.rechtmatigheid.status === 'rechtmatig'; }) ? 'Het Kantoor heeft deze eisen nog niet beoordeeld'
       : 'Het Kantoor';

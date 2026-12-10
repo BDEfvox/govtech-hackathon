@@ -254,8 +254,11 @@ async function ronde(chrome, { naam, url, breedte, hoogte, toetsenbord = false, 
   await t.op('vraag/opdracht');
   await onbeantwoord(t, 'opdracht');
   await t.klik('#model-saas');
-  await t.klik('#toegang-ja');
   await t.typ('#applicaties', '1');
+  await t.verder('Verder');
+  await t.op('vraag/toegang');
+  await onbeantwoord(t, 'toegang');
+  await t.klik('#toegang-ja');
   await t.verder('Verder');
   await t.op('controleer');
   await t.verder('Bekijk het niveau');
@@ -432,7 +435,7 @@ async function randgevallen(t) {
   await t.verder('Verder');
   await t.tot("document.querySelector('.foutsamenvatting') && document.getElementById('soortlijst').getAttribute('aria-invalid') === 'true'");
   controleer(true, '"Iets anders" zonder keuze geeft een fout bij de lijst');
-  await ga('vraag/opdracht?terug=controleer');
+  await ga('vraag/toegang?terug=controleer');
   await t.klik('#toegang-nee');
   controleer(await zichtbaar(t, '#onderbouwing'), 'bij "Nee" verschijnt de onderbouwing');
   // Eerst omhoog met gegevens waardoor iemand in gevaar kan komen, daarna weer omlaag: dat vraagt een reden.
