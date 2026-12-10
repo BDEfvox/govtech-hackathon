@@ -88,8 +88,6 @@ De wizard heeft één route: de vijf stappen, met in stap Indeling één SEAL-ni
 
 Een bewaarde toestand uit die tijd laadt nog: `CS.migreerState` zet de ingang op de vijf stappen en de vervallen velden worden niet meer gelezen. Eisen weghalen of toevoegen gaat via het Kantoor (`kantoor.js`).
 
-De generator voor `sealformule-regels.js` staat nog in `site/tools/genereer.py`; `python3 site/bouw.py` maakt dat bestand daardoor opnieuw aan, maar geen pagina laadt het.
-
 ## Vormgeving
 De wizard (`index.html`) volgt de vormgeving van rijksoverheid.nl: witte kop met het merk in het midden, blauwe balk met kruimelpad en paginatitel, tekst in een kolom van 768 px en blauwe voet. Ontwerpwaarden staan bovenaan `stijl.css`:
 - `stijl.css`: ontwerpwaarden, basis en paginaschil.

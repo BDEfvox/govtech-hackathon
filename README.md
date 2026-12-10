@@ -60,7 +60,7 @@ Wijzig alleen de bronbestanden; `python3 bouw.py` maakt de rest.
 | Bron (met de hand onderhouden) | Wordt gegenereerd |
 |---|---|
 | `contracten/regels/eisen.yaml`, `selectie.yaml`, `contracten/generator/bron/` | Contractsjablonen (Word, Excel), `site/js/sjabloon-teksten.js`, `tendersoorten.js`, `selectieregels.js`, `systeem/data/clausules.json` en `selectie-*.json` |
-| `seal-formule/matrix-k-d.yaml`, `kd-per-soort.yaml`, `seal-formule.yaml` | `site/js/matrix-regels.js`, `sealformule-regels.js` |
+| `seal-formule/matrix-k-d.yaml`, `kd-per-soort.yaml` | `site/js/matrix-regels.js` |
 | `contracten/regels/casussen.yaml` | `contracten/casussen/*.md` en `*.docx` |
 | `systeem/bronnen/` | `systeem/data/corpus.json` (`npm run bouw:bronnen` in `systeem/`) |
 
