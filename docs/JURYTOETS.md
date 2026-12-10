@@ -59,3 +59,34 @@ Gemeten op `main` (90c8300) plus concept-PR 40 (site en rapporten) en PR 41 (dec
 - Deck en pitchtekst (PR 41): alleen verwijzingen naar de DACC-matrix ("niet gebruikt"), geen inhoud.
 - **Gat in de demo (PR 40):** het printrapport van de ambtenaarsite toont geen bron per eis en geen afgevallen eisen met reden, terwijl `CS.selectie.selecteer` beide levert (`site/js/eenvoudig.js`, functies `eisenlijst` en het rapport, hoofdstuk 4). M2 en M3 zijn in de repo voldaan (casussen, `eisen.yaml`), maar niet in wat de jury bij de demo ziet. Doorgegeven aan de Front-end-thread; alleen uitvoer, geen nieuwe invoer. **Gedicht 10 december, 01:10** in de demo-site (PR 46, commit 779855b): bron per eis en een hoofdstuk "Eisen die niet gelden" met reden, op het scherm, in het printrapport en in Word. Let op: in de demo komt GGD HN met de K×D-matrix op SEAL-3 uit; het M1-bewijs (twee casussen met SEAL-2, andere eisenset) geldt voor `selecteer.py` en de casusbestanden.
 - **Open, alleen het team:** de repository is privé. Openbaar maken en PR 40 en 41 mergen kan alleen Octavian.
+
+## Meting 10 december 2026, 01:15
+
+Gemeten op `main` (6b27e4c) plus deze toets (PR 43). Demo-site: concept-PR 46 (synthese van de site na de gebruikerstest, met matrix K x D).
+
+- 139 van 139 Python-tests in `contracten/regels/` en `seal-formule/test_bereken.py` slagen.
+- **M2, risico:** 14 van 141 eisen in `eisen.yaml` hebben alleen eigen teamdocumenten (redteam) als bron (onder meer `antiomzeiling`, `telemetrie`, `toegang`, `sancties`, `overdracht`). Geen enkele bron heeft een link. Doorgegeven aan Zakelijk: openbare bron en link per eis toevoegen.
+- **Demo:** M2 en M3 moeten ook zichtbaar zijn in scherm en printrapport van de demo; doorgegeven aan de site-thread met acht punten.
+- **S2:** dertig gesimuleerde gebruikers lopen de demo door (aparte thread); uitkomst volgt.
+- Waarin we verschillen van de bestaande hulpmiddelen en van andere teams: [DIFFERENTIATIE.md](DIFFERENTIATIE.md).
+- **Alleen het team:** repository openbaar maken, PR's mergen, link en teamnaam in Alkemio.
+
+## Meting 10 december 2026, 01:45
+
+Demo: `demo/` op branch `claude/project-thread-njo9rl` (commit 9fbfa21, PR 46). Zes voorbeelden met één klik (`index.html#voorbeeld=...`).
+
+| Voorbeeld | Niveau | Eisen gekozen / afgevallen |
+|---|---|---|
+| Nieuw zaaksysteem (Den Haag) | SEAL-3 | 72 / 69 |
+| Inlogbeheer ministerie | SEAL-3 | 70 / 71 |
+| Forensische geneeskunde GGD | SEAL-3 | 63 / 78 |
+| Hosting en applicatiebeheer | SEAL-3 | 71 / 70 |
+| BAG-applicatie als dienst | SEAL-2 | 68 / 73 |
+| Standaardsoftware via reseller (GGD HN) | SEAL-2 | 62 / 79 |
+
+- **M1:** zelfde niveau, andere set: drie SEAL-3-voorbeelden met 72, 70 en 63 eisen **[gemeten]**.
+- **M2:** gedicht in concept-PR 51 (`database/eisen.sqlite`, openbare bron en `bron_url` per eis; view `eisen_zonder_openbare_bron` is leeg). 12 van 80 links nagelopen; de rest niet. De demo toont de bron per eis als link.
+- **M3:** scherm en printrapport tonen "Eisen die voor deze tender niet gelden" met reden per eis (31 bij het zaaksysteem; 38 van een andere soort inkoop staan met reden in de export).
+- **S2:** 30 gesimuleerde gebruikers (PR 52): ronde 1 29 van 30, geschatte tijd mediaan 2,9 min, langste 3,2 min; volgens de site-thread na herstel 30 van 30. Schatting met vaste aannames, geen meting met mensen.
+- **M1, ook op SEAL-2:** BAG 68 en GGD Hollands Noorden 62 eisen, gelijk aan `selecteer.py`; een site-test bewaakt dat (9fbfa21).
+- Printrapport: 6 A4 (was 14).
