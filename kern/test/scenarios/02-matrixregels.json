@@ -68,7 +68,7 @@
      "waarom": "K4: streef 4 in elke kolom."
     }
    ],
-   "bevinding": "docs/controles/matrix-model.md:110-130 (de cellen K3×D1 en K3×D2 waren door geen test vastgezet)"
+   "bevinding": "docs/controles/matrix-model.md:112-132 (de cellen K3×D1 en K3×D2 waren door geen test vastgezet)"
   },
   {
    "id": "R02",
@@ -185,7 +185,7 @@
      "waarom": "Kritiek en formeel aangewezen: K minstens K3."
     }
    ],
-   "bevinding": "docs/controles/matrix-model.md:95-108"
+   "bevinding": "docs/controles/matrix-model.md:97-110"
   },
   {
    "id": "R07",
@@ -203,11 +203,11 @@
     {
      "meet": "niveau.K",
      "is": 3,
-     "vindplaats": "seal-formule/MATRIX-K-D.md:30; docs/controles/matrix-model.md:78",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:30; docs/controles/matrix-model.md:80",
      "waarom": "Onbekend rekent met de hoogste waarde: B5 geeft K4, begrensd door kern op K3."
     }
    ],
-   "bevinding": "docs/controles/matrix-model.md:70-93"
+   "bevinding": "docs/controles/matrix-model.md:72-95"
   },
   {
    "id": "R08",
@@ -399,7 +399,7 @@
     ]
    },
    "status": "besluit-eigenaar",
-   "toelichting": "De regel kent een grens van 1.000 personen; de tabel per gegevenssoort geeft elk BSN D3. Het controlerapport vraagt te kiezen (docs/controles/matrix-model.md:145).",
+   "toelichting": "De regel kent een grens van 1.000 personen; de tabel per gegevenssoort geeft elk BSN D3. Het controlerapport vraagt te kiezen (docs/controles/matrix-model.md:147).",
    "lezingen": [
     {
      "naam": "A: elk BSN is D3, dus eis 3",
@@ -415,7 +415,7 @@
     },
     {
      "naam": "B: onder de grens blijft het D2, dus eis 2",
-     "vindplaats": "seal-formule/MATRIX-K-D.md:119; docs/controles/d-per-gegevenssoort.md:165-171",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:119; docs/controles/d-per-gegevenssoort.md:167-173",
      "verwacht": [
       {
        "meet": "niveau.eis",
@@ -465,7 +465,7 @@
      "waarom": "Wettelijk minimum: vindplaats verplicht."
     }
    ],
-   "bevinding": "docs/controles/matrix-model.md:141"
+   "bevinding": "docs/controles/matrix-model.md:143"
   },
   {
    "id": "R17",
@@ -558,7 +558,7 @@
     },
     {
      "naam": "B: verzwaring, eis 3",
-     "vindplaats": "seal-formule/MATRIX-K-D.md:95; docs/controles/k-per-tendersoort.md:197-210; docs/controles/matrix-model.md:193-199",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:95; docs/controles/k-per-tendersoort.md:199-212; docs/controles/matrix-model.md:195-201",
      "verwacht": [
       {
        "meet": "niveau.eis",
@@ -582,7 +582,7 @@
     }
    },
    "status": "besluit-eigenaar",
-   "toelichting": "Twee regels in hetzelfde document spreken elkaar tegen (docs/controles/matrix-model.md:137).",
+   "toelichting": "Twee regels in hetzelfde document spreken elkaar tegen (docs/controles/matrix-model.md:139).",
    "lezingen": [
     {
      "naam": "A: minstens SEAL 3",

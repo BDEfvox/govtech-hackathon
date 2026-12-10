@@ -74,13 +74,13 @@
     {
      "meet": "eisen.aantal",
      "is": 77,
-     "vindplaats": "pitch/PITCHTEKST.md:38; docs/controles/werking-site.md:129-130",
+     "vindplaats": "pitch/PITCHTEKST.md:40; docs/controles/werking-site.md:129-130",
      "waarom": "Na één weggehaalde eis telt de set 77 eisen."
     },
     {
      "meet": "kantoor.open",
      "is": 1,
-     "vindplaats": "docs/workflow/README.md:45; pitch/PITCHTEKST.md:38",
+     "vindplaats": "docs/workflow/README.md:45; pitch/PITCHTEKST.md:40",
      "waarom": "Eén punt ligt bij het Kantoor: ter kennisname, zodat het Kantoor het patroon ziet. De poort blijft open (definitief maken hoeft niet elke keer langs het Kantoor)."
     }
    ],
@@ -113,13 +113,13 @@
     {
      "meet": "handeling.1.aanvaard",
      "is": false,
-     "vindplaats": "README.md:83; seal-formule/MATRIX-K-D.md:152; docs/controles/werking-site.md:174",
+     "vindplaats": "README.md:95; seal-formule/MATRIX-K-D.md:152; docs/controles/werking-site.md:174",
      "waarom": "Wettelijke minimumeisen zijn de ondergrens; een ambtenaar kan ze niet met een − verlagen."
     },
     {
      "meet": "eisen.aantal",
      "is": 78,
-     "vindplaats": "README.md:83",
+     "vindplaats": "README.md:95",
      "waarom": "De set blijft 78 eisen."
     }
    ]
@@ -638,12 +638,12 @@
    "lezingen": [
     {
      "naam": "A: een concept mag, definitief niet",
-     "vindplaats": "pitch/PITCHTEKST.md:38; docs/controles/werking-site.md:85",
+     "vindplaats": "pitch/PITCHTEKST.md:40; docs/controles/werking-site.md:85",
      "verwacht": [
       {
        "meet": "status.conceptMag",
        "is": true,
-       "vindplaats": "pitch/PITCHTEKST.md:38",
+       "vindplaats": "pitch/PITCHTEKST.md:40",
        "waarom": "Ze kan nu al printen, als concept."
       }
      ]

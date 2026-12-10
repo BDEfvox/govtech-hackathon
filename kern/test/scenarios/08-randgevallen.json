@@ -102,13 +102,13 @@
     {
      "meet": "eisen.totaal",
      "is": 147,
-     "vindplaats": "README.md:44",
+     "vindplaats": "README.md:49",
      "waarom": "Gekozen plus afgevallen blijft 141."
     },
     {
      "meet": "eisen.wettelijkAfgevallenOpScope",
      "is": 0,
-     "vindplaats": "README.md:83",
+     "vindplaats": "README.md:95",
      "waarom": "Ook bij de kleinste scope valt geen wettelijke eis af."
     }
    ]
@@ -179,7 +179,7 @@
     {
      "meet": "eisen.totaal",
      "is": 147,
-     "vindplaats": "README.md:44; docs/controles/werking-systeem.md:151",
+     "vindplaats": "README.md:49; docs/controles/werking-systeem.md:151",
      "waarom": "Gekozen plus afgevallen is altijd 141."
     },
     {

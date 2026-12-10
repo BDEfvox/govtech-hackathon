@@ -21,7 +21,7 @@
     {
      "meet": "niveau.K",
      "is": 2,
-     "vindplaats": "seal-formule/kd-per-soort.yaml:19; pitch/PITCHTEKST.md:22",
+     "vindplaats": "seal-formule/kd-per-soort.yaml:19; pitch/PITCHTEKST.md:24",
      "waarom": "Een zaaksysteem kan hooguit een week uitvallen: K2."
     },
     {
@@ -39,7 +39,7 @@
     {
      "meet": "niveau.streef",
      "is": 4,
-     "vindplaats": "seal-formule/MATRIX-K-D.md:96; pitch/PITCHTEKST.md:22",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:96; pitch/PITCHTEKST.md:24",
      "waarom": "D3, minstens K2 en moeilijk vervangbaar: streef 4, eis blijft 3."
     }
    ]
@@ -138,13 +138,13 @@
     {
      "meet": "niveau.eis",
      "is": 3,
-     "vindplaats": "seal-formule/MATRIX-K-D.md:84; seal-formule/rapport-v3.md:26",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:84; seal-formule/rapport-v3.md:28",
      "waarom": "K4 geeft eis 3."
     },
     {
      "meet": "niveau.streef",
      "is": 4,
-     "vindplaats": "seal-formule/MATRIX-K-D.md:90; seal-formule/rapport-v3.md:26",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:90; seal-formule/rapport-v3.md:28",
      "waarom": "Besluit K4: eis 3 met streefniveau 4 als gunningscriterium."
     }
    ]
@@ -218,7 +218,7 @@
     {
      "meet": "niveau.D",
      "is": 3,
-     "vindplaats": "seal-formule/MATRIX-K-D.md:9; docs/controles/d-per-gegevenssoort.md:698",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:9; docs/controles/d-per-gegevenssoort.md:700",
      "waarom": "D staat vast per soort; jeugdhulp is D3 en is niet omlaag te vinken."
     },
     {
@@ -266,7 +266,7 @@
      "waarom": "Het sjabloon kan niet geprint worden tot het is uitgezocht."
     }
    ],
-   "bevinding": "docs/controles/werking-site.md:69-73 (A5); docs/controles/d-per-gegevenssoort.md:705"
+   "bevinding": "docs/controles/werking-site.md:69-73 (A5); docs/controles/d-per-gegevenssoort.md:707"
   },
   {
    "id": "N10",
@@ -345,7 +345,7 @@
     ]
    },
    "status": "besluit-eigenaar",
-   "toelichting": "De matrixtekst spreekt zichzelf tegen (docs/controles/matrix-model.md:136) en de code volgt een derde lijn.",
+   "toelichting": "De matrixtekst spreekt zichzelf tegen (docs/controles/matrix-model.md:138) en de code volgt een derde lijn.",
    "lezingen": [
     {
      "naam": "A: geen niveau",
@@ -361,7 +361,7 @@
     },
     {
      "naam": "B: overal de hoogste waarde, dus eis 4",
-     "vindplaats": "seal-formule/MATRIX-K-D.md:30; docs/controles/matrix-model.md:92",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:30; docs/controles/matrix-model.md:94",
      "verwacht": [
       {
        "meet": "niveau.eis",
@@ -373,18 +373,18 @@
     },
     {
      "naam": "C: K4 met D2, dus eis 3 en streef 4",
-     "vindplaats": "docs/controles/d-per-gegevenssoort.md:711",
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:713",
      "verwacht": [
       {
        "meet": "niveau.eis",
        "is": 3,
-       "vindplaats": "docs/controles/d-per-gegevenssoort.md:711",
+       "vindplaats": "docs/controles/d-per-gegevenssoort.md:713",
        "waarom": "Zoals de site nu rekent: D begint op 2."
       },
       {
        "meet": "niveau.streef",
        "is": 4,
-       "vindplaats": "docs/controles/d-per-gegevenssoort.md:711",
+       "vindplaats": "docs/controles/d-per-gegevenssoort.md:713",
        "waarom": "K4 geeft streef 4."
       }
      ]
@@ -445,11 +445,11 @@
     {
      "meet": "niveau.geldend",
      "is": 3,
-     "vindplaats": "seal-formule/MATRIX-K-D.md:16; docs/controles/d-per-gegevenssoort.md:704",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:16; docs/controles/d-per-gegevenssoort.md:706",
      "waarom": "Niemand kan laag scoren om kosten te besparen: tot het Kantoor beslist geldt het hogere niveau."
     }
    ],
-   "bevinding": "docs/controles/d-per-gegevenssoort.md:704; docs/controles/werking-site.md:123 (B4)"
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:706; docs/controles/werking-site.md:123 (B4)"
   },
   {
    "id": "N15",
@@ -471,7 +471,7 @@
      "waarom": "Afgeschermde adressen, getuigen en Veilig Thuis-meldingen zijn D4."
     }
    ],
-   "bevinding": "docs/controles/d-per-gegevenssoort.md:707; docs/controles/werking-site.md:108-109 (B1)"
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:709; docs/controles/werking-site.md:108-109 (B1)"
   },
   {
    "id": "N16",
@@ -502,18 +502,18 @@
     },
     {
      "naam": "B: eis 3 met streef 4",
-     "vindplaats": "docs/controles/matrix-model.md:66-68",
+     "vindplaats": "docs/controles/matrix-model.md:68-70",
      "verwacht": [
       {
        "meet": "niveau.eis",
        "is": 3,
-       "vindplaats": "docs/controles/matrix-model.md:68",
+       "vindplaats": "docs/controles/matrix-model.md:70",
        "waarom": "Levensgevaar wordt eis 3 met streef 4; alleen staatsgeheim blijft eis 4."
       },
       {
        "meet": "niveau.streef",
        "is": 4,
-       "vindplaats": "docs/controles/matrix-model.md:68",
+       "vindplaats": "docs/controles/matrix-model.md:70",
        "waarom": "Streef 4."
       }
      ]
@@ -534,24 +534,24 @@
    "lezingen": [
     {
      "naam": "A: D2, dus eis 2",
-     "vindplaats": "seal-formule/kd-per-soort.yaml:19; seal-formule/rapport-v3.md:27",
+     "vindplaats": "seal-formule/kd-per-soort.yaml:19; seal-formule/rapport-v3.md:29",
      "verwacht": [
       {
        "meet": "niveau.eis",
        "is": 2,
-       "vindplaats": "seal-formule/rapport-v3.md:27",
+       "vindplaats": "seal-formule/rapport-v3.md:29",
        "waarom": "Zaaksysteem gemeente: 2."
       }
      ]
     },
     {
      "naam": "B: D3 (BSN in bulk), dus eis 3",
-     "vindplaats": "docs/controles/matrix-model.md:37; docs/controles/d-per-gegevenssoort.md:20",
+     "vindplaats": "docs/controles/matrix-model.md:39; docs/controles/d-per-gegevenssoort.md:22",
      "verwacht": [
       {
        "meet": "niveau.eis",
        "is": 3,
-       "vindplaats": "docs/controles/matrix-model.md:37",
+       "vindplaats": "docs/controles/matrix-model.md:39",
        "waarom": "Familie zaaksysteem: K2 D3, eis 3, streef 4."
       }
      ]
@@ -585,11 +585,11 @@
     {
      "meet": "niveau.geldend",
      "is": 3,
-     "vindplaats": "seal-formule/MATRIX-K-D.md:16; docs/controles/d-per-gegevenssoort.md:704",
-     "waarom": "Zelfde regel als N14, nu met een gegevenssoort die in de wizard geen koppelsleutel is: daar slaagt N14 alleen doordat een BSN-kolom altijd meetelt (docs/controles/d-per-gegevenssoort.md:706)."
+     "vindplaats": "seal-formule/MATRIX-K-D.md:16; docs/controles/d-per-gegevenssoort.md:706",
+     "waarom": "Zelfde regel als N14, nu met een gegevenssoort die in de wizard geen koppelsleutel is: daar slaagt N14 alleen doordat een BSN-kolom altijd meetelt (docs/controles/d-per-gegevenssoort.md:708)."
     }
    ],
-   "bevinding": "docs/controles/d-per-gegevenssoort.md:704; docs/controles/werking-site.md:123 (B4)"
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:706; docs/controles/werking-site.md:123 (B4)"
   },
   {
    "id": "N19",

@@ -55,7 +55,7 @@
     {
      "meet": "meetbaar.zekerheidBuitenRegel",
      "is": 0,
-     "vindplaats": "docs/controles/werking-systeem.md:11; systeem/CONTRACT.md:262",
+     "vindplaats": "docs/controles/werking-systeem.md:11; systeem/CONTRACT.md:303",
      "waarom": "Elke zekerheid volgt de regeltabel, niet het model."
     }
    ],
@@ -93,7 +93,7 @@
     {
      "meet": "meetbaar.signaalVerandertWaarden",
      "is": false,
-     "vindplaats": "README.md:84; docs/controles/werking-systeem.md:217",
+     "vindplaats": "README.md:96; docs/controles/werking-systeem.md:217",
      "waarom": "Een taalmodel geeft signalen; het beslist niets."
     }
    ],
@@ -232,7 +232,7 @@
     {
      "meet": "handeling.1.aanvaard",
      "is": false,
-     "vindplaats": "docs/controles/werking-systeem.md:215; systeem/CONTRACT.md:33",
+     "vindplaats": "docs/controles/werking-systeem.md:215; systeem/CONTRACT.md:35",
      "waarom": "Reden verplicht waar het contract dat zegt."
     }
    ],
@@ -259,7 +259,7 @@
     {
      "meet": "uitvoer.svbOfAtlasVelden",
      "is": 0,
-     "vindplaats": "systeem/INTERN.md:14-15; docs/controles/werking-systeem.md:218",
+     "vindplaats": "systeem/INTERN.md:14; docs/controles/werking-systeem.md:218",
      "waarom": "Alleen openbare bronnen: geen svb- of ATLAS-veld in resultaat of export."
     }
    ],
@@ -320,7 +320,7 @@
     {
      "meet": "opname.eisen.totaal",
      "is": 147,
-     "vindplaats": "README.md:44; docs/controles/werking-systeem.md:66-79",
+     "vindplaats": "README.md:49; docs/controles/werking-systeem.md:66-79",
      "waarom": "De bibliotheek heeft 147 eisen; de opname rekent met 119."
     }
    ],

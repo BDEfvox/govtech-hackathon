@@ -30,13 +30,13 @@
     {
      "meet": "eisen.aantal",
      "is": 72,
-     "vindplaats": "README.md:73; contracten/regels/casussen.yaml:2-14",
+     "vindplaats": "README.md:80; contracten/regels/casussen.yaml:2-14",
      "waarom": "BAG Purmerend: 72 gekozen."
     },
     {
      "meet": "eisen.afgevallen",
      "is": 75,
-     "vindplaats": "README.md:73",
+     "vindplaats": "README.md:80",
      "waarom": "BAG Purmerend: 75 afgevallen."
     }
    ]
@@ -65,13 +65,13 @@
     {
      "meet": "eisen.aantal",
      "is": 68,
-     "vindplaats": "README.md:74; contracten/regels/casussen.yaml:28-41",
+     "vindplaats": "README.md:84; contracten/regels/casussen.yaml:28-41",
      "waarom": "GGD Hollands Noorden: 68 gekozen."
     },
     {
      "meet": "eisen.afgevallen",
      "is": 79,
-     "vindplaats": "README.md:74",
+     "vindplaats": "README.md:84",
      "waarom": "GGD Hollands Noorden: 79 afgevallen."
     }
    ]
@@ -107,13 +107,13 @@
     {
      "meet": "eisen.aantal",
      "is": 79,
-     "vindplaats": "README.md:75; contracten/regels/casussen.yaml:15-27",
+     "vindplaats": "README.md:87; contracten/regels/casussen.yaml:15-27",
      "waarom": "HenT Amsterdam: 79 gekozen."
     },
     {
      "meet": "eisen.afgevallen",
      "is": 68,
-     "vindplaats": "README.md:75",
+     "vindplaats": "README.md:87",
      "waarom": "HenT Amsterdam: 68 afgevallen."
     }
    ]
@@ -151,13 +151,13 @@
     {
      "meet": "eisen.aantal",
      "is": 85,
-     "vindplaats": "README.md:76; contracten/regels/casussen.yaml:42-55",
+     "vindplaats": "README.md:88; contracten/regels/casussen.yaml:42-55",
      "waarom": "Forensische geneeskunde: 85 gekozen."
     },
     {
      "meet": "eisen.afgevallen",
      "is": 62,
-     "vindplaats": "README.md:76",
+     "vindplaats": "README.md:88",
      "waarom": "Forensische geneeskunde: 62 afgevallen."
     }
    ]
@@ -190,13 +190,13 @@
     {
      "meet": "niveau.eis",
      "is": 2,
-     "vindplaats": "README.md:74; docs/controles/matrix-gelijk-in-alle-systemen.md:17",
+     "vindplaats": "README.md:84; docs/controles/matrix-gelijk-in-alle-systemen.md:17",
      "waarom": "GGD Hollands Noorden: SEAL-2 (werkplekken, K2 × D2)."
     },
     {
      "meet": "eisen.aantal",
      "is": 68,
-     "vindplaats": "README.md:74",
+     "vindplaats": "README.md:84",
      "waarom": "68 eisen gekozen."
     }
    ],
@@ -237,13 +237,13 @@
     {
      "meet": "niveau.eis",
      "is": 3,
-     "vindplaats": "README.md:75",
+     "vindplaats": "README.md:87",
      "waarom": "HenT Amsterdam: SEAL-3."
     },
     {
      "meet": "eisen.aantal",
      "is": 79,
-     "vindplaats": "README.md:75",
+     "vindplaats": "README.md:87",
      "waarom": "79 eisen gekozen."
     }
    ],
@@ -286,7 +286,7 @@
     {
      "meet": "niveau.eis",
      "is": 3,
-     "vindplaats": "README.md:76",
+     "vindplaats": "README.md:88",
      "waarom": "Forensische geneeskunde: SEAL-3."
     },
     {
@@ -298,7 +298,7 @@
     {
      "meet": "eisen.aantal",
      "is": 85,
-     "vindplaats": "README.md:76; docs/controles/matrix-gelijk-in-alle-systemen.md:21",
+     "vindplaats": "README.md:88; docs/controles/matrix-gelijk-in-alle-systemen.md:21",
      "waarom": "85 eisen gekozen."
     }
    ],
@@ -322,7 +322,7 @@
     {
      "meet": "casus.niveau",
      "is": 3,
-     "vindplaats": "README.md:75; docs/controles/matrix-gelijk-in-alle-systemen.md:18",
+     "vindplaats": "README.md:87; docs/controles/matrix-gelijk-in-alle-systemen.md:18",
      "waarom": "README en casussen.yaml zeggen SEAL-3."
     }
    ],
@@ -350,19 +350,19 @@
    "lezingen": [
     {
      "naam": "A: SEAL-2",
-     "vindplaats": "README.md:73; contracten/regels/casussen.yaml:5",
+     "vindplaats": "README.md:80; contracten/regels/casussen.yaml:5",
      "verwacht": [
       {
        "meet": "niveau.eis",
        "is": 2,
-       "vindplaats": "README.md:73",
+       "vindplaats": "README.md:80",
        "waarom": "BAG Purmerend: SEAL-2."
       }
      ]
     },
     {
      "naam": "B: SEAL-3 door de verzwaring voor basisregistraties",
-     "vindplaats": "seal-formule/MATRIX-K-D.md:95; docs/controles/matrix-model.md:193-199",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:95; docs/controles/matrix-model.md:195-201",
      "verwacht": [
       {
        "meet": "niveau.eis",

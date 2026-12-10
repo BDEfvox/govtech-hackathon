@@ -42,7 +42,7 @@
    "samenhang": [
     "niveau.eis"
    ],
-   "vindplaats": "docs/controles/matrix-gelijk-in-alle-systemen.md:16; docs/controles/d-per-gegevenssoort.md:24",
+   "vindplaats": "docs/controles/matrix-gelijk-in-alle-systemen.md:16; docs/controles/d-per-gegevenssoort.md:26",
    "waarom": "Dezelfde BAG-tender krijgt in de wizard 3 en op de eenvoudige site 2.",
    "bevinding": "docs/controles/matrix-gelijk-in-alle-systemen.md:16 (tegenspraak 1); docs/controles/werking-site.md:107-110 (B1)"
   },
@@ -87,13 +87,13 @@
     {
      "meet": "niveau.D",
      "hoogstens": 2,
-     "vindplaats": "seal-formule/MATRIX-K-D.md:68; docs/controles/d-per-gegevenssoort.md:706",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:68; docs/controles/d-per-gegevenssoort.md:708",
      "waarom": "Open data en kaarten zijn D1; een openbaar adres is geen D3."
     },
     {
      "meet": "niveau.eis",
      "is": 2,
-     "vindplaats": "seal-formule/MATRIX-K-D.md:81; docs/controles/d-per-gegevenssoort.md:706",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:81; docs/controles/d-per-gegevenssoort.md:708",
      "waarom": "Kaartviewer met openbare adressen: 2."
     }
    ],
@@ -101,7 +101,7 @@
     "oud-site-wizard"
    ],
    "buitenBereik": "kolomkoppen zijn een ingang van de wizard; de eenvoudige site met alleen openbare gegevens staat in N03",
-   "bevinding": "docs/controles/d-per-gegevenssoort.md:706; docs/controles/matrix-gelijk-in-alle-systemen.md:149"
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:708; docs/controles/matrix-gelijk-in-alle-systemen.md:149"
   },
   {
    "id": "H05",
@@ -283,12 +283,12 @@
    "lezingen": [
     {
      "naam": "A: K2",
-     "vindplaats": "seal-formule/kd-per-soort.yaml:19; pitch/PITCHTEKST.md:22",
+     "vindplaats": "seal-formule/kd-per-soort.yaml:19; pitch/PITCHTEKST.md:24",
      "verwacht": [
       {
        "meet": "niveau.K",
        "is": 2,
-       "vindplaats": "pitch/PITCHTEKST.md:22",
+       "vindplaats": "pitch/PITCHTEKST.md:24",
        "waarom": "De gemeente kan hooguit een week zonder."
       }
      ]
