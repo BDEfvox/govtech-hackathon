@@ -68,6 +68,19 @@
   }
   var NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
   var KOP = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  var NS_TEKENING = ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+  // Logo als afbeelding in de tekst (inline). hoogteCm bepaalt de grootte; breedte volgt de verhouding.
+  function tekening(rid, logo, hoogteCm, id) {
+    var cy = Math.round(hoogteCm * 360000), cx = Math.round(cy * logo.b / logo.h);
+    return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="' + id + '" name="Logo ' + id + '"/>' +
+      '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="' + id + '" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr>' +
+      '<pic:blipFill><a:blip r:embed="' + rid + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
+  }
+  function pngBytes(png) {
+    if (typeof png !== 'string') return png;
+    var bin = typeof atob === 'function' ? atob(png) : Buffer.from(png, 'base64').toString('binary');
+    var u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u;
+  }
 
   function runXml(r, extra) {
     var pr = (r.b ? '<w:b/>' : '') + (r.i ? '<w:i/>' : '') + (extra || '');
@@ -96,6 +109,7 @@
     var body = (o.blokken || []).map(function (b) {
       if (b.soort === 'tabel') return tabelXml(b.rijen || [], kleur, b.rand === false);
       if (b.soort === 'li') return alinea('Lijst', b.runs, { inspring: 567 });
+      if (b.soort === 'logo') return o.logo ? '<w:p><w:pPr><w:spacing w:before="' + (b.voor || 0) + '" w:after="240"/></w:pPr>' + tekening('rId20', o.logo, b.hoogte || 2.2, 2) + '</w:p>' : '';
       if (b.soort === 'pagina') return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
       if (b.soort === 'voorblad') return '<w:p><w:pPr><w:spacing w:before="' + (b.voor || 0) + '" w:after="120"/></w:pPr>' + (b.runs || []).map(function (r) { return runXml(r, '<w:color w:val="' + (r.kleur ? kleurHex(r.kleur) : kleur) + '"/><w:sz w:val="' + (r.sz || 22) + '"/><w:szCs w:val="' + (r.sz || 22) + '"/>'); }).join('') + '</w:p>';
       var stijl = { h1: 'Kop1', h2: 'Kop2', h3: 'Kop3', klein: 'Klein' }[b.soort] || '';
@@ -103,7 +117,7 @@
     }).join('');
     var sect = '<w:sectPr><w:headerReference w:type="default" r:id="rId10"/><w:footerReference w:type="default" r:id="rId11"/>' +
       '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1418" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>';
-    return KOP + '<w:document ' + NS + '><w:body>' + body + sect + '</w:body></w:document>';
+    return KOP + '<w:document ' + NS + NS_TEKENING + '><w:body>' + body + sect + '</w:body></w:document>';
   }
   function stijlenXml(kleur, o) {
     o = o || {}; var f = x(o.lettertype || 'Calibri'), fk = x(o.lettertypeKop || o.lettertype || 'Calibri'), rfk = '<w:rFonts w:ascii="' + fk + '" w:hAnsi="' + fk + '" w:cs="' + fk + '"/>', k2 = o.kleur2 ? kleurHex(o.kleur2) : kleur;
@@ -127,9 +141,11 @@
   }
   function koptekstXml(o, kleur) {
     var rechts = [o.status, o.demo ? 'Demo' : ''].filter(Boolean).join(' · ');
-    return KOP + '<w:hdr ' + NS + '><w:p><w:pPr><w:pStyle w:val="Koptekst"/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="' + kleur + '"/></w:pBdr></w:pPr>' +
+    return KOP + '<w:hdr ' + NS + NS_TEKENING + '><w:p><w:pPr><w:pStyle w:val="Koptekst"/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="' + kleur + '"/></w:pBdr></w:pPr>' +
+      // Logo van de verzender links in de kop van elke pagina (wens Octavian 10 dec: zelfde opmaak, logo laat zien wie verstuurt).
+      (o.logo ? tekening('rId1', o.logo, 1.1, 1) + '<w:r><w:t xml:space="preserve">   </w:t></w:r>' : '') +
       (o.logoVak ? runXml({ t: ' ' + o.logoVak + ' ' }, '<w:color w:val="888888"/><w:sz w:val="16"/><w:szCs w:val="16"/><w:bdr w:val="single" w:sz="4" w:space="0" w:color="AAAAAA"/>') + '<w:r><w:t xml:space="preserve">  </w:t></w:r>' : '') +
-      runXml({ t: o.kopLinks || o.organisatie || '', b: true }, '<w:color w:val="' + kleur + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>') +
+      (o.logo && o.logo.naamInLogo ? '' : runXml({ t: o.kopLinks || o.organisatie || '', b: true }, '<w:color w:val="' + kleur + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>')) +
       (rechts ? '<w:r><w:tab/></w:r>' + (/^concept$/i.test(o.status || '')
         // Groot CONCEPT bovenaan elke pagina (wens Octavian 10 dec).
         ? runXml({ t: 'CONCEPT', b: true }, '<w:color w:val="C00000"/><w:sz w:val="56"/><w:szCs w:val="56"/><w:spacing w:val="20"/>') + (o.demo ? runXml({ t: '  demo' }, '<w:color w:val="888888"/><w:sz w:val="16"/>') : '')
@@ -156,7 +172,8 @@
       { naam: '_rels/.rels', tekst: KOP + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + R + '/officeDocument" Target="word/document.xml"/>' +
         '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="' + R + '/extended-properties" Target="docProps/app.xml"/></Relationships>' },
       { naam: 'word/_rels/document.xml.rels', tekst: KOP + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + R + '/styles" Target="styles.xml"/>' +
-        '<Relationship Id="rId10" Type="' + R + '/header" Target="header1.xml"/><Relationship Id="rId11" Type="' + R + '/footer" Target="footer1.xml"/></Relationships>' },
+        '<Relationship Id="rId10" Type="' + R + '/header" Target="header1.xml"/><Relationship Id="rId11" Type="' + R + '/footer" Target="footer1.xml"/>' +
+        (o.logo ? '<Relationship Id="rId20" Type="' + R + '/image" Target="media/logo.png"/>' : '') + '</Relationships>' },
       { naam: 'word/document.xml', tekst: documentXml(o, kleur) },
       { naam: 'word/styles.xml', tekst: stijlenXml(kleur, o) },
       { naam: 'word/header1.xml', tekst: koptekstXml(o, kleur) },
@@ -166,6 +183,10 @@
         '<dcterms:created xsi:type="dcterms:W3CDTF">' + nu + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + nu + '</dcterms:modified></cp:coreProperties>' },
       { naam: 'docProps/app.xml', tekst: KOP + '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Contracteisen voor uw tender</Application></Properties>' }
     ];
+    if (o.logo) {
+      bestanden.push({ naam: 'word/media/logo.png', bytes: pngBytes(o.logo.png) });
+      bestanden.push({ naam: 'word/_rels/header1.xml.rels', tekst: KOP + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + R + '/image" Target="media/logo.png"/></Relationships>' });
+    }
     return zip(bestanden);
   }
 

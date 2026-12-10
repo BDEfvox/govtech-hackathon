@@ -21,7 +21,7 @@ is('huisstijl Den Haag', CS.eisenRapport.huisstijl(st).kleur === '238541' && CS.
 var HSDB = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'database', 'huisstijlen.json'), 'utf8'));
 is('huisstijl gelijk aan database/huisstijlen.json (kleur, letter) met bron per waarde', Object.keys(HSDB).every(function (n) {
   var org = n === 'Rijksoverheid' ? 'Ministerie van BZK' : n, h = CS.eisenRapport.huisstijl({ aankoop: { organisatie: org, organisatieGroep: n === 'Rijksoverheid' ? 'ministerie' : 'gemeente' } }), d = HSDB[n];
-  return h.naam === n && h.kleur === d.kleur && h.kleur2 === d.kleur2 && h.font === d.font && h.fontKop === d.font_kop && d.bron_per_waarde.kleur.bron && d.bron_per_waarde.font.bron && d.logo === 'geen';
+  return h.naam === n && h.kleur === d.kleur && h.kleur2 === d.kleur2 && h.font === d.font && h.fontKop === d.font_kop && d.bron_per_waarde.kleur.bron && d.bron_per_waarde.font.bron && /^logos\/.+\.svg$/.test(d.logo) && d.bron_per_waarde.logo.url;
 }));
 var a = CS.eisenRapport.selectie(st), b = CS.eisenRapport.selectie(st);
 is('deterministisch', JSON.stringify(a.ruw) === JSON.stringify(b.ruw));
@@ -60,7 +60,7 @@ is('BAG en GGD-HN: zelfde niveau, andere set', bag.niveau.eis === 2 && bag.eisen
 // Contracttekst: geen open invulvelden {{...}} en contractbijlagen zonder nummer ervoor (vraag Octavian: "waar komt bijlage 4 vandaan").
 var vol = CS.eisenRapport.html(st, true);
 is('contracttekst zonder {{...}}', vol.indexOf('{{') < 0 && vol.indexOf('SEAL-3 (Technological Sovereignty)') >= 0);
-is('contractbijlagen A-F niet genummerd', /<ul class="r-eisen r-bijlagen">/.test(vol) && !/<ol class="r-eisen"><li><strong>Bijlage A/.test(vol));
+is('contractbijlagen A-F niet genummerd', /class="r-eisen r-artikelen r-bijlagen"/.test(vol) && !/Artikel \d+: Bijlage A/.test(vol));
 
 // Contractopmaak naar echte conceptovereenkomsten (TenderNed): Den Haag, Amsterdam, Rijk.
 ['Den Haag', 'Amsterdam', 'Rijksoverheid'].forEach(function (n) {

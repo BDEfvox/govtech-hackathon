@@ -128,8 +128,8 @@ table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 
   body.print-rapport #print-vak{display:block!important}
   #print-vak .e-rapport{margin:0;padding:0;border:0;box-shadow:none;font-size:9.5pt;line-height:1.35}
   /* Uitdeelversie: geen toelichting per eis, eisen en afvallers in twee kolommen. Reden staat in Word en CSV. */
-  #print-vak .r-reden,#print-vak .r-meerbron,#print-vak .r-eistekst{display:none}
-  #print-vak .r-eisen,#print-vak .r-afvallers{columns:2;column-gap:18px}
+  #print-vak .r-afvallers .r-reden,#print-vak .r-meerbron{display:none}
+  #print-vak .r-afvallers{columns:2;column-gap:18px}
   #print-vak .r-eisen li,#print-vak .r-afvallers li{break-inside:avoid;margin-bottom:3px}
   #print-vak h2{font-size:13pt;margin:12px 0 4px}#print-vak h3{font-size:10.5pt;margin:8px 0 2px}
   #print-vak .r-bron a{color:inherit;text-decoration:none}
@@ -159,8 +159,16 @@ input, select, textarea, option, optgroup, .invoer, .keuze, .zoeklijst__opties {
 }
 input::placeholder, textarea::placeholder { color: #6b6b6b; }
 /* De eis zelf (contracttekst uit de database) onder de titel, daarna waarom. */
-.r-eistekst{margin:6px 0 4px;padding-left:12px;border-left:3px solid #ccc}
-.r-eistekst p{margin:4px 0}
-.r-eisen .r-reden{display:block;margin-top:2px}
-@media print{.r-eistekst{display:none}}
-.r-eisen .r-reden + br{display:none}
+.r-logo{height:40px;width:auto;margin-right:14px;vertical-align:middle}
+@media print{.r-logo{height:14mm}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Eisen als artikelen van een echte conceptovereenkomst; verantwoording in een grijs vak. */
+.r-artikelen{padding-left:0}
+.r-artikel{margin:14px 0 10px;break-inside:avoid-page}
+.r-artkop{margin:0 0 4px}
+.r-leden{border-collapse:collapse;width:100%;margin:2px 0 6px}
+.r-leden td{vertical-align:top;padding:2px 0;line-height:1.5}
+.r-leden td.r-lidnr{width:3.2em;white-space:nowrap;padding-right:8px}
+.r-verantw{background:#f3f3f3;border-left:3px solid #b4b4b4;padding:6px 10px;font-size:.85rem;color:#333;margin-top:4px}
+.r-verantw span{display:block}
+@media print{.r-artikel{break-inside:auto}.r-leden td{line-height:1.35}.r-verantw{font-size:8.5pt;padding:3px 8px}}
