@@ -101,7 +101,8 @@
  * @property {string} titel       Korte naam van de eis.
  * @property {string[]} tekst     De leden van de eis, in volgorde. Open plekken staan erin als '[INVULLEN: …]' tot ze zijn ingevuld.
  * @property {string} hoofdstuk   Hoofdstuk in het contract ('Algemeen', 'Gegevens', …); bepaalt de plaats in het document.
- * @property {'artikel'|'bijlage'|'pve'|'geschiktheid'|'gunning'} vorm  Waar de eis in de aanbesteding terechtkomt.
+ * @property {'artikel'|'bijlage'} soort  Een artikel in het contract of een bijlage erbij.
+ * @property {'contract'|'pve'|'geschiktheid'|'gunning'} vorm  Waar de eis in de aanbesteding terechtkomt: contractbepaling, programma van eisen, geschiktheidseis of gunningscriterium.
  * @property {string} bron        Openbare vindplaats waar de eis op steunt; nooit leeg bij een eis uit de bibliotheek.
  * @property {boolean} wettelijk  Wettelijke minimumeis: valt nooit af op scope en kan niet worden weggehaald.
  * @property {'bibliotheek'|'toegevoegd'} herkomst  Uit de bibliotheek, of door ambtenaar of jurist toegevoegd.
@@ -209,6 +210,7 @@
  * @property {string[]} tekst     De leden.
  * @property {string} hoofdstuk   Hoofdstuk waarin de eis komt.
  * @property {string} bron        Vindplaats waar de eis op steunt; mag leeg zijn, het Kantoor beoordeelt dat.
+ * @property {'contract'|'pve'|'geschiktheid'|'gunning'} [vorm]  Waar de eis terechtkomt; standaard 'contract'.
  */
 
 // ---------------------------------------------------------------------------------------- dossier
