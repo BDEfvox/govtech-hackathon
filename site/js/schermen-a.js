@@ -346,7 +346,7 @@
     id: 'start', volgorde: 0, titel: 'Contractsjablonen die passen bij uw gegevens', kort: 'Start',
     volgendeTekst: 'Start', inVoortgang: false,
     render: function () {
-      return '<div class="melding melding--info"><p>Uw bestand blijft op uw computer.</p></div>' + casussenHtml();
+      return '<p class="inleiding">Uw bestand blijft op uw computer.</p>' + casussenHtml();
     },
     koppel: function (el, state, app) {
       el.addEventListener('click', function (e) {
