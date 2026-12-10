@@ -127,7 +127,7 @@ function leesCasus(x) {
 
   const basis = Object.fromEntries(FUNC_BASIS.filter((k) => f[k] !== undefined).map((k) => [k, f[k]]));
   basis.bestuurslaag = leeg(c.bestuurslaag) ? f.bestuurslaag : c.bestuurslaag;
-  // Dezelfde controle als voor de analyse: leveringsmodel, persoonsgegevens en bestuurslaag zijn verplicht, omdat de
+  // De witte lijst hieronder (valideer): leveringsmodel, persoonsgegevens en bestuurslaag zijn verplicht, omdat de
   // wettelijke plichten (dekking) ervan afhangen.
   const v = valideer({
     naam: tekst(c.naam, 'casus.naam', LIMIETEN.naam, { verplicht: true }),
