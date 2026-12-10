@@ -148,6 +148,9 @@
     2: 'Uw organisatie kan hooguit een week zonder deze dienst.',
     1: 'Uw organisatie kan een week of langer zonder deze dienst.'
   };
+  // Keuzes waarmee de ambtenaar K mag verhogen (nooit verlagen).
+  var K_KEUZE = { 1: 'Een maand of langer', 2: 'Tot een week', 3: 'Tot een dag', 4: 'Hooguit 4 uur' };
+
   var D_ZIN = {
     4: 'Er staan gegevens in waarmee levens of de veiligheid van de staat in gevaar kunnen komen.',
     3: 'Er staan gegevens in waarmee iemand zware schade kan aanrichten, zoals BSN in bulk.',
@@ -155,8 +158,8 @@
     1: 'De gegevens zijn openbaar.'
   };
 
-  // CS.matrix.voorstel({ tender, datasoorten: [...], organisatieGroep })
-  // -> { K, D, eis, streef, twijfel, redenen[], uitleg[], bepalend }
+  // CS.matrix.voorstel({ tender, datasoorten: [...], organisatieGroep, kMin })
+  // -> { K, kTabel, kVerhoogd, D, eis, streef, twijfel, redenen[], uitleg[], bepalend }
   // bepalend: 'K' | 'D' | 'beide' | 'vloer' | 'verzwaring' | 'atlas'
   function voorstel(inv) {
     inv = inv || {};
@@ -173,6 +176,11 @@
     }
     var K = kRes.K, twijfel = kRes.meldingen.indexOf(TWIJFEL) >= 0;
     redenen = redenen.concat(kRes.regels);
+    var kTabel = K, kVerhoogd = [1, 2, 3, 4].indexOf(inv.kMin) >= 0 && inv.kMin > kTabel;
+    if (kVerhoogd) {
+      K = inv.kMin;
+      redenen.push('K-AMBTENAAR: de ambtenaar verhoogde K van K' + kTabel + ' naar K' + K + ' ("' + K_KEUZE[K] + '").');
+    }
     redenen.push('D-SOORT: ' + (soort ? 'de tabel geeft voor deze soort D' + D + '. ' + soort.onderbouwing
       : 'soort onbekend; D begint op 2 en gaat alleen omhoog door aangevinkte gegevens.'));
     var dData = null, dNamen = [];
@@ -203,15 +211,16 @@
     }
 
     var uitleg = [K_ZIN[K], D_ZIN[D]];
+    if (kVerhoogd) uitleg.push('U hebt de kritikaliteit verhoogd van K' + kTabel + ' naar K' + K + ' ("' + K_KEUZE[K] + '").');
     if (twijfel) uitleg.push('Wij weten niet zeker welke soort dienst dit is, dus rekenen we voorlopig met het strengste.');
     if (bepalend === 'vloer') uitleg.push('Een ondergrens van niveau 2 geldt altijd.');
     if (bepalend === 'verzwaring') uitleg.push('Het gaat om openbare orde, veiligheid of een basisregister; daarom ligt het niveau een stap hoger.');
     if (bepalend === 'atlas') uitleg.push('Een landelijk beveiligingsprofiel schrijft voor deze dienst minstens dit niveau voor.');
     if (s.streef > s.eis) uitleg.push('Wij vragen niveau ' + s.eis + ' en laten niveau ' + s.streef + ' extra meewegen bij de gunning' +
       (K === 4 ? ', omdat bijna niemand dat nu kan aantonen.' : '.'));
-    uitleg = uitleg.slice(0, 4);
+    uitleg = uitleg.slice(0, kVerhoogd ? 5 : 4);
 
-    return { K: K, D: D, eis: s.eis, streef: s.streef, twijfel: twijfel, redenen: redenen, uitleg: uitleg, bepalend: bepalend,
+    return { K: K, kTabel: kTabel, kVerhoogd: kVerhoogd, D: D, eis: s.eis, streef: s.streef, twijfel: twijfel, redenen: redenen, uitleg: uitleg, bepalend: bepalend,
       cel: cel, soort: soort ? tender : null };
   }
 
@@ -231,6 +240,6 @@
   }
 
   CS.matrix = { kUitToetsUitleg: kUitToetsUitleg, kUitToets: kUitToets, dUitToetsUitleg: dUitToetsUitleg, dUitToets: dUitToets, seal: seal,
-    voorstel: voorstel, tabel: tabel, dVan: dVan };
+    voorstel: voorstel, tabel: tabel, dVan: dVan, K_KEUZE: K_KEUZE };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.matrix;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

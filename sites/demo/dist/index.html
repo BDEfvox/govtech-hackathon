@@ -5104,6 +5104,9 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     2: 'Uw organisatie kan hooguit een week zonder deze dienst.',
     1: 'Uw organisatie kan een week of langer zonder deze dienst.'
   };
+  // Keuzes waarmee de ambtenaar K mag verhogen (nooit verlagen).
+  var K_KEUZE = { 1: 'Een maand of langer', 2: 'Tot een week', 3: 'Tot een dag', 4: 'Hooguit 4 uur' };
+
   var D_ZIN = {
     4: 'Er staan gegevens in waarmee levens of de veiligheid van de staat in gevaar kunnen komen.',
     3: 'Er staan gegevens in waarmee iemand zware schade kan aanrichten, zoals BSN in bulk.',
@@ -5111,8 +5114,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     1: 'De gegevens zijn openbaar.'
   };
 
-  // CS.matrix.voorstel({ tender, datasoorten: [...], organisatieGroep })
-  // -> { K, D, eis, streef, twijfel, redenen[], uitleg[], bepalend }
+  // CS.matrix.voorstel({ tender, datasoorten: [...], organisatieGroep, kMin })
+  // -> { K, kTabel, kVerhoogd, D, eis, streef, twijfel, redenen[], uitleg[], bepalend }
   // bepalend: 'K' | 'D' | 'beide' | 'vloer' | 'verzwaring' | 'atlas'
   function voorstel(inv) {
     inv = inv || {};
@@ -5129,6 +5132,11 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     }
     var K = kRes.K, twijfel = kRes.meldingen.indexOf(TWIJFEL) >= 0;
     redenen = redenen.concat(kRes.regels);
+    var kTabel = K, kVerhoogd = [1, 2, 3, 4].indexOf(inv.kMin) >= 0 && inv.kMin > kTabel;
+    if (kVerhoogd) {
+      K = inv.kMin;
+      redenen.push('K-AMBTENAAR: de ambtenaar verhoogde K van K' + kTabel + ' naar K' + K + ' ("' + K_KEUZE[K] + '").');
+    }
     redenen.push('D-SOORT: ' + (soort ? 'de tabel geeft voor deze soort D' + D + '. ' + soort.onderbouwing
       : 'soort onbekend; D begint op 2 en gaat alleen omhoog door aangevinkte gegevens.'));
     var dData = null, dNamen = [];
@@ -5159,15 +5167,16 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     }
 
     var uitleg = [K_ZIN[K], D_ZIN[D]];
+    if (kVerhoogd) uitleg.push('U hebt de kritikaliteit verhoogd van K' + kTabel + ' naar K' + K + ' ("' + K_KEUZE[K] + '").');
     if (twijfel) uitleg.push('Wij weten niet zeker welke soort dienst dit is, dus rekenen we voorlopig met het strengste.');
     if (bepalend === 'vloer') uitleg.push('Een ondergrens van niveau 2 geldt altijd.');
     if (bepalend === 'verzwaring') uitleg.push('Het gaat om openbare orde, veiligheid of een basisregister; daarom ligt het niveau een stap hoger.');
     if (bepalend === 'atlas') uitleg.push('Een landelijk beveiligingsprofiel schrijft voor deze dienst minstens dit niveau voor.');
     if (s.streef > s.eis) uitleg.push('Wij vragen niveau ' + s.eis + ' en laten niveau ' + s.streef + ' extra meewegen bij de gunning' +
       (K === 4 ? ', omdat bijna niemand dat nu kan aantonen.' : '.'));
-    uitleg = uitleg.slice(0, 4);
+    uitleg = uitleg.slice(0, kVerhoogd ? 5 : 4);
 
-    return { K: K, D: D, eis: s.eis, streef: s.streef, twijfel: twijfel, redenen: redenen, uitleg: uitleg, bepalend: bepalend,
+    return { K: K, kTabel: kTabel, kVerhoogd: kVerhoogd, D: D, eis: s.eis, streef: s.streef, twijfel: twijfel, redenen: redenen, uitleg: uitleg, bepalend: bepalend,
       cel: cel, soort: soort ? tender : null };
   }
 
@@ -5187,7 +5196,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   }
 
   CS.matrix = { kUitToetsUitleg: kUitToetsUitleg, kUitToets: kUitToets, dUitToetsUitleg: dUitToetsUitleg, dUitToets: dUitToets, seal: seal,
-    voorstel: voorstel, tabel: tabel, dVan: dVan };
+    voorstel: voorstel, tabel: tabel, dVan: dVan, K_KEUZE: K_KEUZE };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.matrix;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -5235,8 +5244,17 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var a = (state && state.aankoop) || {};
     if (!CS.matrix) return null;
     try {
-      return CS.matrix.voorstel({ tender: a.tender, datasoorten: soorten(state), organisatieGroep: a.organisatieGroep });
+      return CS.matrix.voorstel({ tender: a.tender, datasoorten: soorten(state), organisatieGroep: a.organisatieGroep, kMin: a.kVerhoging });
     } catch (e) { return null; }
+  }
+
+  // Na een andere soort tender: een verhoging die niet boven de K van de tabel uitkomt, vervalt.
+  // Ook bij inkoop zonder ICT-dienst: daar staat de vraag niet op het scherm.
+  function zorgKVerhoging(state) {
+    var a = state && state.aankoop;
+    if (!a) return;
+    var v = voorstel(state);
+    if (!v || geenIct(state) || !(a.kVerhoging > v.kTabel)) a.kVerhoging = null;
   }
 
   // Afwijken van het voorgestelde niveau voor deze casus: alleen met onderbouwing (min. 20 tekens) en naam.
@@ -5359,14 +5377,14 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       (onbekend ? '<p class="tn-klein">Gegevens die nog onbekend zijn, tellen nog niet mee. Het niveau kan omhoog als ze bekend zijn.</p>' : '') +
       (o.kort ? '' : '<h3 class="tn-sub">Waarom dit niveau</h3><ul class="lijst">' + uitleg.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>') +
       '<details class="uitklap tn-details"><summary>Hoe is dit berekend?</summary><div class="uitklap__inhoud">' +
-      '<p>Twee vaste vragen bepalen het niveau: hoe lang kan uw organisatie zonder deze dienst (K), en wat kan iemand met de gegevens als ze op straat liggen (D). K staat vast per soort tender, D per soort gegevens. De hoogste telt; SEAL-2 is altijd de ondergrens.</p>' +
-      '<p class="tn-assen">Uw tender: kritikaliteit K' + v.K + ' en gegevens D' + v.D + '.</p>' +
+      '<p>Twee vaste vragen bepalen het niveau: hoe lang kan uw organisatie zonder deze dienst (K), en wat kan iemand met de gegevens als ze op straat liggen (D). K volgt uit de soort tender (u kunt K alleen verhogen), D uit de soort gegevens. De hoogste telt; SEAL-2 is altijd de ondergrens.</p>' +
+      '<p class="tn-assen">Uw tender: kritikaliteit K' + v.K + (v.kVerhoogd ? ' (door u verhoogd; de soort tender geeft K' + v.kTabel + ')' : '') + ' en gegevens D' + v.D + '.</p>' +
       matrixTabel(v) +
       '<ul class="tn-klein">' + gewoneRedenen(v).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
       '</div></details>';
   }
 
-  CS.tenderNiveau = { voorstel: voorstel, html: html, soorten: soorten, geenIct: geenIct, effectief: effectief, kies: kies, wisKeuze: wisKeuze, keuzeTekst: keuzeTekst, koppel: koppel, MIN_ONDERBOUWING: MIN_ONDERBOUWING };
+  CS.tenderNiveau = { voorstel: voorstel, html: html, soorten: soorten, zorgKVerhoging: zorgKVerhoging, geenIct: geenIct, effectief: effectief, kies: kies, wisKeuze: wisKeuze, keuzeTekst: keuzeTekst, koppel: koppel, MIN_ONDERBOUWING: MIN_ONDERBOUWING };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.tenderNiveau;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -19271,7 +19289,7 @@ CS.tenderDocumenten = {
     return {
       stap: 'start',
       verst: 'start',
-      aankoop: { naam: '', organisatie: '', organisatieGroep: '', bestuurslaag: '', kritikaliteit: 'kern', tender: '', kenmerken: [] },
+      aankoop: { naam: '', organisatie: '', organisatieGroep: '', bestuurslaag: '', kritikaliteit: 'kern', tender: '', kenmerken: [], kVerhoging: null },
       aanlevering: '',
       gekozenItems: [],
       bestand: null,
@@ -19304,7 +19322,8 @@ CS.tenderDocumenten = {
       var b = basis[k], r = ruw[k];
       if (k === 'aankoop') {
         if (r && typeof r === 'object') Object.keys(b).forEach(function (kk) {
-          if (typeof r[kk] === 'string') b[kk] = r[kk];
+          if (kk === 'kVerhoging') { if ([1, 2, 3, 4].indexOf(r[kk]) >= 0) b[kk] = r[kk]; }
+          else if (typeof r[kk] === 'string') b[kk] = r[kk];
           else if (kk === 'kenmerken' && Array.isArray(r[kk])) b[kk] = r[kk].filter(function (x) { return typeof x === 'string'; });
         });
       } else if (Array.isArray(b)) {
@@ -19959,10 +19978,12 @@ CS.tenderDocumenten = {
   }
 
   function laadCasus(state, c) {
+    var kVerhoging = (state.aankoop || {}).kVerhoging || null;
     state.aankoop = {
       naam: 'Voorbeeld: ' + c.titel, organisatie: c.organisatie || '', organisatieGroep: c.organisatieGroep || '',
-      bestuurslaag: c.bestuurslaag || '', kritikaliteit: c.kritikaliteit || 'kern', tender: c.tender || '', tenderAnders: '', kenmerken: [], scope: c.scope || ''
+      bestuurslaag: c.bestuurslaag || '', kritikaliteit: c.kritikaliteit || 'kern', tender: c.tender || '', tenderAnders: '', kenmerken: [], scope: c.scope || '', kVerhoging: kVerhoging
     };
+    if (CS.tenderNiveau) CS.tenderNiveau.zorgKVerhoging(state);
     var cv = CS.recent && c.tender ? CS.recent.voorstelCpv(c.tender) : null;
     state.aankoop.cpv = cv ? cv.cpv + ' ' + cv.omschrijving : '';
     state.bron = c.bron || 'computer';
@@ -20431,6 +20452,7 @@ CS.tenderDocumenten = {
         }
         if (e.target && e.target.id === 'aankoop-tender') {
           a.tender = e.target.value; a.scope = '';
+          if (CS.tenderNiveau) CS.tenderNiveau.zorgKVerhoging(state);
           var opt = e.target.options[e.target.selectedIndex];
           var av = el.querySelector('#aankoop-anders-veld');
           if (av) { av.hidden = a.tender !== 'anders'; av.style.display = a.tender === 'anders' ? '' : 'none'; }
@@ -22382,9 +22404,25 @@ CS.tenderDocumenten = {
     return { comps: comps, sm: sm };
   }
 
+  // De ambtenaar kan K alleen verhogen; lager kan via afwijken van het niveau.
+  function kVerhogingHtml(state) {
+    var tn = CS.tenderNiveau, v = tn && tn.voorstel(state);
+    if (!v || tn.geenIct(state)) { return ''; }
+    var kort = CS.matrix.tabel().rijen.filter(function (r) { return r.k === v.kTabel; })[0];
+    var gekozen = v.kVerhoogd ? v.K : null;
+    function optie(k, label) {
+      return '<label class="radio"><input type="radio" id="kmin-' + (k || 'soort') + '" name="uitgangspunt-kmin" value="' + (k || '') + '" data-kmin="1"' +
+        (gekozen === k ? ' checked' : '') + (k && k <= v.kTabel ? ' disabled' : '') + '><span class="radio__tekst"><span>' + esc(label) + '</span></span></label>';
+    }
+    return '<fieldset class="keuzegroep" id="uitgangspunt-k"><legend class="keuzegroep__legenda">Hoe lang kan uw organisatie zonder deze dienst?</legend>' +
+      optie(null, 'Zoals de soort tender (K' + v.kTabel + ': ' + kort.label.toLowerCase() + ')') +
+      [1, 2, 3, 4].map(function (k) { return optie(k, CS.matrix.K_KEUZE[k] + ' (K' + k + ')'); }).join('') +
+      '<p class="tn-klein">Lager kan alleen via afwijken van het niveau, met onderbouwing.</p></fieldset>';
+  }
   function uitgangspuntenHtml(state) {
     var krit = (state.aankoop || {}).kritikaliteit;
     var h = '<details class="uitklap" id="uitgangspunten"' + (uitgangspuntenOpen ? ' open' : '') + '><summary>Uitgangspunten aanpassen</summary>';
+    h += kVerhogingHtml(state);
     h += '<fieldset class="keuzegroep" id="uitgangspunt-kritikaliteit"><legend class="keuzegroep__legenda">Hoe belangrijk is het proces?</legend>';
     lijstVan(regels().kritikaliteit).filter(function (k) { return k.id !== 'onbekend'; }).forEach(function (k) {
       h += '<label class="radio"><input type="radio" id="krit-' + esc(k.id) + '" name="uitgangspunt-kritikaliteit" value="' + esc(k.id) + '" data-krit="1"' +
@@ -22492,6 +22530,12 @@ CS.tenderDocumenten = {
         var sel = ev.target;
         if (sel && sel.getAttribute && sel.getAttribute('data-splits')) {
           try { CS.sjabloon.kiesSplits(state, sel.value); } catch (e) { /* defensief */ }
+          gaVerder();
+          return;
+        }
+        if (sel && sel.getAttribute && sel.getAttribute('data-kmin')) {
+          state.aankoop.kVerhoging = sel.value ? parseInt(sel.value, 10) : null;
+          uitgangspuntenOpen = true;
           gaVerder();
           return;
         }

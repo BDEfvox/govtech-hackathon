@@ -40,8 +40,17 @@
     var a = (state && state.aankoop) || {};
     if (!CS.matrix) return null;
     try {
-      return CS.matrix.voorstel({ tender: a.tender, datasoorten: soorten(state), organisatieGroep: a.organisatieGroep });
+      return CS.matrix.voorstel({ tender: a.tender, datasoorten: soorten(state), organisatieGroep: a.organisatieGroep, kMin: a.kVerhoging });
     } catch (e) { return null; }
+  }
+
+  // Na een andere soort tender: een verhoging die niet boven de K van de tabel uitkomt, vervalt.
+  // Ook bij inkoop zonder ICT-dienst: daar staat de vraag niet op het scherm.
+  function zorgKVerhoging(state) {
+    var a = state && state.aankoop;
+    if (!a) return;
+    var v = voorstel(state);
+    if (!v || geenIct(state) || !(a.kVerhoging > v.kTabel)) a.kVerhoging = null;
   }
 
   // Afwijken van het voorgestelde niveau voor deze casus: alleen met onderbouwing (min. 20 tekens) en naam.
@@ -164,13 +173,13 @@
       (onbekend ? '<p class="tn-klein">Gegevens die nog onbekend zijn, tellen nog niet mee. Het niveau kan omhoog als ze bekend zijn.</p>' : '') +
       (o.kort ? '' : '<h3 class="tn-sub">Waarom dit niveau</h3><ul class="lijst">' + uitleg.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>') +
       '<details class="uitklap tn-details"><summary>Hoe is dit berekend?</summary><div class="uitklap__inhoud">' +
-      '<p>Twee vaste vragen bepalen het niveau: hoe lang kan uw organisatie zonder deze dienst (K), en wat kan iemand met de gegevens als ze op straat liggen (D). K staat vast per soort tender, D per soort gegevens. De hoogste telt; SEAL-2 is altijd de ondergrens.</p>' +
-      '<p class="tn-assen">Uw tender: kritikaliteit K' + v.K + ' en gegevens D' + v.D + '.</p>' +
+      '<p>Twee vaste vragen bepalen het niveau: hoe lang kan uw organisatie zonder deze dienst (K), en wat kan iemand met de gegevens als ze op straat liggen (D). K volgt uit de soort tender (u kunt K alleen verhogen), D uit de soort gegevens. De hoogste telt; SEAL-2 is altijd de ondergrens.</p>' +
+      '<p class="tn-assen">Uw tender: kritikaliteit K' + v.K + (v.kVerhoogd ? ' (door u verhoogd; de soort tender geeft K' + v.kTabel + ')' : '') + ' en gegevens D' + v.D + '.</p>' +
       matrixTabel(v) +
       '<ul class="tn-klein">' + gewoneRedenen(v).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
       '</div></details>';
   }
 
-  CS.tenderNiveau = { voorstel: voorstel, html: html, soorten: soorten, geenIct: geenIct, effectief: effectief, kies: kies, wisKeuze: wisKeuze, keuzeTekst: keuzeTekst, koppel: koppel, MIN_ONDERBOUWING: MIN_ONDERBOUWING };
+  CS.tenderNiveau = { voorstel: voorstel, html: html, soorten: soorten, zorgKVerhoging: zorgKVerhoging, geenIct: geenIct, effectief: effectief, kies: kies, wisKeuze: wisKeuze, keuzeTekst: keuzeTekst, koppel: koppel, MIN_ONDERBOUWING: MIN_ONDERBOUWING };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.tenderNiveau;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
