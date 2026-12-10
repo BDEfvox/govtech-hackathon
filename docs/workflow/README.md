@@ -33,15 +33,16 @@ flowchart TD
     J --> V[Printen / definitief:<br/>altijd zodra elke eis rechtmatig is]
 ```
 
-## Zo werkt de demo-site nu echt (stand 10 dec 2026)
+## Zo werkt de demo-site nu echt (stand 10 dec 2026, 11:20)
 
 ![Workflow van de demo-site zoals die nu echt werkt](workflow-site-nu.png)
 
-Nagelopen in de code van `demo/` op branch `claude/project-thread-njo9rl` (bron: `workflow-site-nu.html`). Bij elke stap staat welk bestand het doet en waar de gegevens vandaan komen. Kort:
+Nagelopen in de code van `demo/` op branch `claude/project-thread-njo9rl`, commit 108e9ce (bron: `workflow-site-nu.html`). Bij elke stap staat welk bestand het doet en waar de gegevens vandaan komen. Kort:
 
-- **Eisen:** 141 eigen eisen in `contracten/regels/eisen.yaml` uit openbare bronnen (SVB-maatregelen, AVG, EU Cloud Sovereignty Framework, GIBIT, NIS2, Data Act). 23 eisen citeren twee oude tenders (Hilversum ESB, e-depot Den Haag). De 42 gelezen TenderNed-tenders (PR 66 en 75) zijn alleen vergelijking ("N van 42 regelen dit") en voegen geen eisen toe. Het Kantoor bestaat niet.
-- **K:** regels van de classificatietoets (B3/B4/B7, stap 0, vervangtijd), maar de score is een vaste teamschatting per tendersoort (`seal-formule/kd-per-soort.yaml`). De ambtenaar beantwoordt geen toetsvraag.
+- **Eisen:** 147 eisen in `contracten/regels/eisen.yaml`. 141 eigen eisen uit openbare bronnen (SVB-maatregelen, AVG, EU Cloud Sovereignty Framework, GIBIT, NIS2, Data Act) en 6 concept-eisen uit de 42 gelezen TenderNed-tenders (PR 82: servicelevels, verzekering, kennisoverdracht, DPIA, BIO, regie op maatwerk), in eigen woorden en met status "jurist toetst". De 74 tenderdocumenten staan in `database/tenders/tenderdocumenten/documenten/`. Het Kantoor bestaat niet.
+- **K:** vaste waarde per tendersoort (`seal-formule/kd-per-soort.yaml`) is de ondergrens; in stap 1 kunnen kritiek/kern/ondersteunend en de toetsvragen B3, B4, B7 K alleen verhogen.
 - **D:** uit de soort gegevens, herkend in de kolomkoppen, plus een vaste D per tendersoort; de hoogste telt.
+- **V (nieuw):** vervangbaarheid; vervangtijd van de soort is de ondergrens, de vraag over overstappen kan verhogen. Het hoogste van K, D en V telt.
 - **Richtlijnen en kenmerken** komen in de motivering, maar kiezen nog geen eisen.
 
 ## Stappen
