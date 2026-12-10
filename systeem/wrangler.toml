@@ -2,11 +2,13 @@ name = "ons-systeem"
 main = "src/worker/index.js"
 compatibility_date = "2026-11-01"
 
-# The teammate's site is served as static assets; /api/* goes to the Worker.
+# Statische bestanden komen uit dist-site/. Elk verzoek gaat eerst langs de Worker, zodat de wachtwoordpoort
+# (src/worker/poort.js, geheim SITE_WACHTWOORD) ook de pagina's afschermt; daarna bedient de Worker /api/* zelf
+# en de rest via ASSETS.
 [assets]
 directory = "./dist-site"
 binding = "ASSETS"
-run_worker_first = ["/api/*"]
+run_worker_first = true
 
 [[d1_databases]]
 binding = "DB"

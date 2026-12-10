@@ -9,6 +9,7 @@ import { maakGreenPTUitEnv } from '../ai/provider.js';
 import { CORS, MAX_BODY, maakApi, nieuwId } from '../api.js';
 import { metDossierApi } from '../dossier-api.js';
 import { maakD1Opslag } from './opslag-d1.js';
+import { poort } from './poort.js';
 
 const corpus = bronnen.laadCorpus(corpusJson);
 
@@ -21,6 +22,9 @@ const stuurFout = (status, code, fout) => Response.json({ fout, code }, { status
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Wachtwoordpoort voor alles (site én API); werkt omdat run_worker_first = true in wrangler.toml.
+    const geweigerd = poort(request, env.SITE_WACHTWOORD, url.pathname.startsWith('/api/') ? CORS : {});
+    if (geweigerd) return geweigerd;
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     let body = null;
