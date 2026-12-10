@@ -160,6 +160,11 @@ details.begrip>p{margin:4px 0 8px;padding:8px 10px;border-left:2px solid var(--r
 .aftekenen{padding:12px;background:var(--vlak);border-radius:var(--r-blok);margin-bottom:12px}
 #ondertekenblok p{margin:8px 0;overflow-wrap:anywhere}
 
+a{color:var(--ink);text-underline-offset:3px}
+.stuur .hulp{font:var(--klein);color:var(--zacht)}
+#ondertekenblok p,.a4 [data-deel="ondertekening"] p{white-space:pre-wrap}
+@media (min-width:860px){#niveau{max-height:calc(100vh - var(--balk-hoog,56px) - 24px);overflow:auto}}
+
 /* ---------- niveau en Kantoor ---------- */
 .deel{margin-top:40px}
 .deel>.rij>.tekst>h2,.hoofdstuk>.rij>.tekst>h2{font:600 24px/31px var(--font);margin-bottom:8px}

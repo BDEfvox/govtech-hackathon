@@ -93,7 +93,13 @@
     try { fn(); return ''; } catch (e) { if (e && e.code) return e.message; throw e; }
   }
   function leegScherm() { S.open = {}; S.paneel = null; S.form = null; S.lijst = {}; S.fout = ''; S.verschil = ''; }
-  function nieuwDossier(invoer) { return verwerk(Kern.beginDossier(invoer || {}, door())); }
+  function nieuwDossier(invoer) {
+    var wie = door(), d = Kern.beginDossier(invoer || {}, wie), n = 1;
+    // Het kenmerk van de kern gaat op de seconde. Bestaat het al, dan mag een nieuw dossier het oude niet overschrijven.
+    var basis = d.id;
+    while (Opslag.dossiers().some(function (x) { return x.id === d.id; })) d = Kern.beginDossier(invoer || {}, wie, { id: basis + '-' + (++n) });
+    return verwerk(d);
+  }
   function begin(invoer) { leegScherm(); zet(nieuwDossier(invoer)); }
   // Een ander tabblad (bijvoorbeeld de werkbank) bewaarde iets. Alleen schrijven als er echt iets verandert,
   // anders blijven twee tabbladen elkaar wakker maken.
@@ -458,7 +464,7 @@
           (z.besluit ? besluitHtml(z) : '') + vragenHtml(z) + '</li>';
       }).join('') + '</ul>';
     }
-    if (!(A.nieuweZaken.length === 0 && A.blokkades.length && !definitief())) html += '<p class="klein" style="margin-top:8px">' + werkbankLink('', 'werkbank-link') + '</p>';
+    if (html.indexOf('data-f="werkbank"') < 0) html += '<p class="klein" style="margin-top:8px">' + werkbankLink('', 'werkbank-link') + '</p>';
     return html + '</div><div class="kant"></div></div>';
   }
 
