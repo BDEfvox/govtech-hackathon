@@ -69,6 +69,7 @@ legend { padding: 0; font: 600 15px/20px var(--font); }
 .groep > h2 { font-size: 17px; line-height: 22px; }
 .vraag { margin-top: 18px; }
 .vraag legend { display: block; }
+.vraag legend.voorwaarde { font-weight: 400; }
 .tag { display: inline-block; font: 600 13px/18px var(--font); border: 1px solid currentColor; border-radius: var(--r-klein); padding: 0 6px; margin: 2px 4px 0 0; color: var(--muted); }
 .tag.bepaalt { color: var(--accentink); background: var(--bg); }
 .tag.letop { color: var(--letop); background: var(--letopvlak); }

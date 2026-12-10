@@ -394,7 +394,18 @@ async function zijpaden(tab, hand) {
   d = await dossier();
   controle(d.invoer.gegevens.identificatienummer === 'nee' && d.niveau.geldend === 2, 'verlagen met reden gaat in: SEAL-2');
 
-  // Zoeken, afdrukken, herladen.
+  // Voorbeelden: het label "bepaalt het niveau" volgt wat de kern zegt.
+  for (const v of Kern.naslag().voorbeelden) {
+    await tab.kies('[data-fk="voorbeeld"]', v.id);
+    const n = Kern.bepaalNiveau(v.invoer);
+    const labels = await js(`({ soort: !!document.querySelector('#keuzes > div > .tag.bepaalt'), gegevens: document.querySelectorAll('#keuzes fieldset .tag.bepaalt').length, assen: document.querySelectorAll('.as.bepaalt').length })`);
+    const goed = n.bepalend === 'D' ? labels.gegevens > 0 && labels.assen === 1
+      : n.bepalend === 'beide' ? (labels.soort || labels.gegevens > 0) && labels.assen === 2
+      : n.bepalend === 'K' ? labels.soort && labels.assen === 1
+      : !labels.soort && !labels.gegevens && !labels.assen && await js(`!!document.querySelector('.niveau > .waarom')`);
+    controle(goed, `voorbeeld ${v.id}: bepalend "${n.bepalend}", labels ${JSON.stringify(labels)}`);
+  }
+
   await hand.vul('input[aria-label="Zoek in de eisen"]', 'exit');
   controle(await js(`document.querySelectorAll('#lijst .eis').length > 0 && document.querySelectorAll('#lijst .eis').length < 40`), 'zoeken beperkt de lijst');
   await js(`window.dispatchEvent(new Event('beforeprint'))`);
@@ -479,7 +490,7 @@ try {
     controle(!tab.consolefouten.length, 'geen consolefouten of -waarschuwingen' + (tab.consolefouten.length ? ': ' + tab.consolefouten.join(' | ') : ''));
     const buiten = tab.verzoeken.filter((u) => !/^(file:|data:|blob:|http:\/\/127\.0\.0\.1)/.test(u));
     controle(!buiten.length, 'geen verzoeken naar buiten' + (buiten.length ? ': ' + buiten.join(' ') : ''));
-    const maat = `  maat  ${tab.maat.klikken} klikken, ${tab.maat.toetsen} toetsaanslagen, ${tab.maat.toestanden} gemeten toestanden, ${tab.maat.woorden} woorden in beeld, op 1 scherm met 3 tabbladen`;
+    const maat = `  maat  ${tab.maat.klikken} klikken, ${tab.maat.toetsen} toetsaanslagen, ${tab.maat.toestanden} meetmomenten, ${tab.maat.woorden} woorden in beeld, op 1 scherm met 3 tabbladen`;
     if (r.zijpaden) {
       try { await zijpaden(tab, r.hand(tab)); } catch (e) { controle(false, 'zijpaden gestopt: ' + e.message); }
       controle(!tab.consolefouten.length, 'zijpaden zonder consolefouten' + (tab.consolefouten.length ? ': ' + tab.consolefouten.join(' | ') : ''));

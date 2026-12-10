@@ -218,18 +218,20 @@
     }));
   }
 
-  // Welke keuze bepaalt het niveau? Gevraagd aan de kern zelf: wat geeft zij zonder of met alleen die keuze?
+  // Welke keuze bepaalt het niveau? De kern zegt alleen K, D, beide, vloer, … (`bepalend`). Bij D zoekt het
+  // scherm de keuze op door de kern te vragen welke D zij geeft zonder gegevens en met alleen die ene.
+  // Noodoplossing: de kern zou de bepalende invoer zelf moeten noemen.
   function bepalendeKeuzes() {
-    var n = staat.dossier.niveau, inv = staat.dossier.invoer, uit = { gegevens: {}, soort: false };
-    if (n.bepalend === 'onbekend') return uit;
-    function met(alleen) {
+    var n = staat.dossier.niveau, inv = staat.dossier.invoer;
+    var uit = { gegevens: {}, soort: n.bepalend === 'K' || n.bepalend === 'beide' };
+    if (n.bepalend !== 'D' && n.bepalend !== 'beide') return uit;
+    function dMet(alleen) {
       var g = {};
       NASLAG.gegevenssoorten.forEach(function (s) { g[s.id] = s.id === alleen ? 'ja' : 'nee'; });
-      return Kern.bepaalNiveau(Object.assign({}, inv, { gegevens: g })).eis;
+      return Kern.bepaalNiveau(Object.assign({}, inv, { gegevens: g })).D;
     }
-    if (met(null) < n.eis) {
-      NASLAG.gegevenssoorten.forEach(function (s) { if (inv.gegevens[s.id] === 'ja' && met(s.id) === n.eis) uit.gegevens[s.id] = true; });
-    } else uit.soort = true;
+    if (dMet(null) === n.D) uit.soort = true;
+    else NASLAG.gegevenssoorten.forEach(function (s) { if (inv.gegevens[s.id] === 'ja' && dMet(s.id) === n.D) uit.gegevens[s.id] = true; });
     return uit;
   }
 
@@ -405,7 +407,7 @@
       function pas(antwoord, onderbouwing) { var d = {}; d[v.id] = { antwoord: antwoord, onderbouwing: onderbouwing }; kiesInvoer({ voorwaarden: d }, 'scope', 'voorwaarde ' + v.id); }
       var ob = el('textarea', { rows: 2, 'data-fk': 'vw-' + v.id + '-ob', onchange: function () { pas(huidig.antwoord, ob.value.trim()); } });
       ob.value = huidig.onderbouwing;
-      voegToe(s, el('fieldset', { class: 'vraag' }, el('legend', { text: v.id.toUpperCase().replace(/-/g, ' ') }), el('p', { class: 'klein', text: v.vraag }),
+      voegToe(s, el('fieldset', { class: 'vraag' }, el('legend', { class: 'voorwaarde', text: v.vraag }),
         strook('vw-' + v.id, huidig.antwoord, function (a) { pas(a, huidig.onderbouwing); }),
         huidig.antwoord === 'nee' ? el('label', { class: 'veld' }, el('span', { text: 'Waaruit blijkt dat? (zonder dit blijft de eis staan)' }), ob) : null));
     });
@@ -469,17 +471,17 @@
     }
     var actief = staat.dossier.wijzigingen.filter(function (w) { return w.soort === 'niveau' && (w.status === 'geldt' || w.status === 'wacht-op-kantoor'); })[0];
     var anders = [2, 3, 4].filter(function (x) { return x !== n.eis; });
-    var onbekend = n.bepalend === 'onbekend';
+    var geenAs = !kBepaalt && !dBepaalt;
     function waarom() { return el('ul', { class: 'waarom' }, n.uitleg.map(function (u) { return el('li', { text: u }); })); }
     return el('section', { class: 'niveau', 'aria-label': 'Waarom dit niveau' },
       el('p', { class: 'wat', text: namen.niveau[n.geldend] }),
-      onbekend ? waarom() : null,
+      geenAs ? waarom() : null,
       el('div', { class: 'assen' },
         as('Hoe lang kunt u zonder?', 'K', n.K, namen.k[n.K], kBepaalt),
         as('Hoe gevoelig zijn de gegevens?', 'D', n.D, namen.d[n.D], dBepaalt)),
       n.meldingen.filter(function (m) { return m.ernst === 'let-op'; }).map(function (m) { return el('p', { class: 'melding', text: m.tekst }); }),
       uitklap('berekend', 'Waarom SEAL-' + n.geldend + '?', [
-        onbekend ? null : waarom(),
+        geenAs ? null : waarom(),
         el('p', { class: 'klein', text: 'K is hoe lang uw organisatie zonder kan, D hoe gevoelig de gegevens zijn. Een vaste tabel K × D geeft het niveau.' }),
         el('ol', { class: 'stappen' }, n.stappen.map(function (s) {
           return el('li', null, s.uitkomst ? el('strong', { text: s.uitkomst + ': ' }) : null, s.reden, el('br'), el('span', { class: 'klein', text: s.bron }));
@@ -566,7 +568,9 @@
         voegToe(d, rij);
       });
     }
-    if (e.openVragen.length) voegToe(d, el('p', { class: 'melding', text: 'Deze eis blijft staan zolang de vraag “' + e.openVragen.join(', ').toUpperCase() + '” bij uw keuzes niet is beantwoord.' }));
+    NASLAG.voorwaarden.forEach(function (v) {
+      if (e.openVragen.indexOf(v.id) >= 0) voegToe(d, el('p', { class: 'melding', text: 'Blijft staan zolang u bij “Geldt dit voor u?” niet hebt geantwoord op: ' + v.vraag }));
+    });
     voegToe(d, [el('h4', { text: 'Het Kantoor (de centrale juristen)' }), el('p', { class: 'klein', text: e.rechtmatigheid.toelichting })]);
 
     var pending = wachtOpWeghalen(e.id), knop = null, fk = 'weg-' + e.id;

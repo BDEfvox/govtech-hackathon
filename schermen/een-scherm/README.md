@@ -5,7 +5,7 @@ Boven het resultaat staat in woorden wat er veranderde ("3 eisen erbij, 3 eraf")
 Reden, tekst en bron klappen per eis open; hulp staat als vraag bij de keuze zelf.
 Op de telefoon staat het resultaat eerst en schuiven de keuzes als lade omhoog.
 
-**Openen:** dubbelklik `index.html`, of `python3 -m http.server 8000` in de hoofdmap en ga naar
+**Openen:** dubbelklik `index.html`, of `python3 -m http.server 8000` in de hoofdmap, dan
 `http://localhost:8000/schermen/een-scherm/`. **Bewijs:** `node schermen/een-scherm/doorloop.mjs`.
 
 ## Principes uit docs/onderzoek/ontwerp/alles-in-een-scherm.md
@@ -20,16 +20,15 @@ Op de telefoon staat het resultaat eerst en schuiven de keuzes als lade omhoog.
 - 11: vaste kleurparen in `scherm.css`; maten (rij 40 px, stralen 4/8/12, 0,3 s) uit het startpakket.
 - 12: de reden wordt gevraagd waar de keuze staat, met de melding van de kern.
 - Patroon 7 en 8: contract is een tabblad met Afdrukken; op 390 px een lade onder de kop.
-
 ## Maat (door `doorloop.mjs`, leeg scherm tot gedownload contract)
 
-| | klikken | toetsaanslagen | toestanden | woorden in beeld |
+| | klikken | toetsaanslagen | meetmomenten | woorden in beeld |
 |---|---|---|---|---|
-| 1280, muis | 30 | 332 | 17 | 1267 |
-| 390, muis | 32 | 332 | 19 | 966 |
-| 1280, toetsenbord | 0 | 571 | 17 | 1286 |
+| 1280, muis | 30 | 332 | 17 | 1280 |
+| 390, muis | 32 | 332 | 19 | 978 |
+| 1280, toetsenbord | 0 | 571 | 17 | 1282 |
 
-Eén scherm met drie tabbladen; het contract is altijd 1 klik ver. Toetsaanslagen zijn vooral twee redenen,
+Eén scherm met drie tabbladen (geen stappen); het contract is altijd 1 klik ver. Toetsaanslagen zijn vooral twee redenen,
 een omschrijving en een eigen eis. Woorden: elke regel tekst die op een meetmoment in beeld staat, één keer.
 
 ## Nog niet af
@@ -37,4 +36,5 @@ een omschrijving en een eigen eis. Woorden: elke regel tekst die op een meetmome
 - Geen citaten: de browser heeft geen bronnen, dus open plekken zeggen "nog geen citaat" (zelf invullen kan wel).
 - Geen echt Kantoor: zaken blijven in deze browser; daardoor kan niets definitief worden en is er geen knop voor.
 - Geen Word (de voorlopige kern weigert het); wel afdrukken, HTML en CSV.
+- Noodoplossingen: "3 erbij, 1 eraf" en "bepaalt het niveau" leidt het scherm af uit de kern.
 - Niet met een echte schermlezer of op een echte telefoon geprobeerd.
