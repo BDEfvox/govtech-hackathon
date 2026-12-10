@@ -13,9 +13,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Bouwuitvoer: maak opnieuw met python3 site/bouw.py
-site/dist/
-
 # Hashes waarmee bouw.py ongewijzigde stappen overslaat
 .bouwcache.json
 .bouwcache.json.tmp

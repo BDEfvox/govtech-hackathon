@@ -8,7 +8,7 @@ De map bevat twee pagina's die alle scripts onder de globale namespace `CS` lade
 ## Openen en bouwen
 Open `site/index.html` of `site/ambtenaar.html` rechtstreeks vanaf schijf in een browser (`file://`, werkt zonder server en zonder internet).
 
-Een losse één-bestandsversie van beide pagina's (stylesheets, scripts en lettertypen ingesloten) wordt gebouwd in `site/dist/` (niet in git):
+Een losse één-bestandsversie van beide pagina's (stylesheets, scripts en lettertypen ingesloten) staat in `site/dist/` (in git, zodat iemand één bestand kan downloaden en openen). Bouw hem opnieuw na elke wijziging in `site/`; `bouw.py --controleer` en `test_vormgeving` falen als hij achterloopt:
 ```
 python3 site/bouw.py
 ```
@@ -45,7 +45,7 @@ cd systeem && npm run doorklik:site         # klikt de site door in Chrome headl
 
 ### Gegenereerd (`site/tools/` en `site/bouw.py`)
 - `tendersoorten.js` — Lijst van tendersoorten en groepen.
-- `tenderinvoer.js` — Vragen per tendersoort (uit `invoer-per-tendersoort.yaml`). De instellingen voor de lichte route staan er nog in, maar de wizard leest ze niet meer.
+- `tenderinvoer.js` — Vragen per tendersoort (uit `invoer-per-tendersoort.yaml`).
 - `selectieregels.js` — Eisen en selectieregels voor `selectie.js` (uit `contracten/regels/`).
 - `sjabloon-teksten.js` — Teksten van artikelen, bijlagen en SVB-maatregelen voor Word-documenten.
 - `matrix-regels.js` — K×D-tabel per tendersoort en matrixregels (uit `kd-per-soort.yaml`).

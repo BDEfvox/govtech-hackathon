@@ -14,6 +14,7 @@ Deterministische rekenregels om uit uitvalimpact, vervangtijd en gegevensgevoeli
   - `seal-formule.yaml` en `bereken.py` (regels en rekenmodule voor formule v3.0).
   - `matrix-k-d.yaml`, `kd-per-soort.yaml`, `applicatiefamilies.yaml` en `matrix.py` (regels en rekenmodule voor matrix K × D en applicatiefamilies).
   - `maak_familietabel.py`, `test_bereken.py`, `test_matrix.py`.
+  - `kalibreer.py` (kalibratie van formule v3 op TenderNed; de ruwe invoer `onderzoek/tenders-indeler/raw.json` staat niet in de repository, dus het script draait alleen als dat bestand wordt aangeleverd).
   - `kalibratie.csv`, `kalibratie-samenvatting.md`, `lijst-functies-seal.md` (vastgelegde uitkomsten van eerdere kalibratieruns).
 - **Gegenereerde bestanden:**
   - `APPLICATIEFAMILIES.md` (uit `applicatiefamilies.yaml` en `matrix.py` via `maak_familietabel.py`).
