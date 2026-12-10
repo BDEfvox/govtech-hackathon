@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ons systeem · test</title>
 <link rel="icon" href="data:,">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap" rel="stylesheet">
 <script src="../thema.js"></script>
 <link href="../thema.css" rel="stylesheet">
 <style>
@@ -13,10 +13,11 @@
   * { box-sizing:border-box; }
   body { margin:0; font-size:15px; line-height:1.55; overflow-wrap:break-word; -webkit-font-smoothing:antialiased; }
   main { max-width:832px; padding:24px 16px 64px; }
-  h2 { margin:0 0 12px; font-size:18px; font-weight:500; }
-  b { font-weight:500; }
+  h2 { margin:0 0 12px; font-size:18px; font-weight:var(--w5); }
+  b { font-weight:var(--w5); }
   .terug { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-bottom:24px; }
-  .btn.sm, details.uitleg>summary { min-height:36px; }
+  .btn.sm { min-height:max(32px,var(--knop-klein)); padding:0 12px; font-size:13px; }
+  details.uitleg>summary { min-height:36px; }
   .kop { margin-bottom:12px; }
   section { margin-top:40px; padding-top:24px; border-top:1px solid var(--line); }
   .mute { color:var(--muted); font-size:13px; }
@@ -34,7 +35,7 @@
   /* lange lijsten scrollen in hun eigen vlak */
   #suggesties.rijen, #boom { max-height:640px; overflow:auto; }
   #suggesties summary:focus-visible, #boom summary:focus-visible { outline-offset:-2px; }
-  details.kaart.rij>summary { font-weight:400; }
+  details.kaart.rij>summary { font-weight:var(--w4); }
   details.kaart .rij-b>* { margin:0 0 10px; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; }
   .knoppen { display:flex; flex-wrap:wrap; gap:8px; }
@@ -46,7 +47,7 @@
   ul.boom ul.boom { padding-left:18px; }
   ul.boom li { padding:2px 0; }
   ul.boom summary { cursor:pointer; min-height:36px; padding:6px 0; }
-  .wie { margin-right:8px; color:var(--muted); font-size:12px; font-weight:500; }
+  .wie { margin-right:8px; color:var(--muted); font-size:12px; font-weight:var(--w5); }
 </style>
 </head>
 <body>
