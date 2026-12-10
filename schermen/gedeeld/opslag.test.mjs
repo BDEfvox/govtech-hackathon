@@ -1,0 +1,90 @@
+// De gedeelde opslag van de schermen: een dossier en het Kantoor overleven een herlaad, en twee schermen
+// (hier: twee keer hetzelfde script met dezelfde nagemaakte localStorage) zien elkaars werk.
+import test from 'node:test';
+import { equal, deepEqual as strikt, ok } from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import * as Kern from '../../kern/index.js';
+
+// De opslag draait in een eigen omgeving (zoals in de browser een eigen venster); vergelijk daarom op inhoud.
+const deepEqual = (a, b) => strikt(JSON.parse(JSON.stringify(a)), b);
+
+const code = fs.readFileSync(new URL('./opslag.js', import.meta.url), 'utf8');
+const ambtenaar = { wie: 'A. Voorbeeld', rol: 'ambtenaar', wanneer: '2026-12-10T09:00:00Z' };
+const jurist = { wie: 'J. Voorbeeld', rol: 'kantoor', wanneer: '2026-12-10T10:00:00Z' };
+
+function maakOpslag(bak) {
+  const luisteraars = [];
+  const venster = {
+    Kern,
+    localStorage: bak && {
+      getItem: (k) => (k in bak ? bak[k] : null),
+      setItem: (k, v) => { bak[k] = String(v); },
+      removeItem: (k) => { delete bak[k]; }
+    },
+    addEventListener: (soort, f) => luisteraars.push(f)
+  };
+  vm.runInNewContext(code, { window: venster });
+  return { Opslag: venster.Opslag, meld: () => luisteraars.forEach((f) => f({ key: 'inkooptafel-v1' })) };
+}
+
+test('een dossier komt ongewijzigd terug, ook in een ander scherm', () => {
+  const bak = {};
+  const eerste = maakOpslag(bak).Opslag, tweede = maakOpslag(bak).Opslag;
+  const dossier = Kern.beginDossier({ naam: 'Zaaksysteem', tendersoort: Kern.naslag().tendersoorten[0].id }, ambtenaar, { id: 'd1' });
+  eerste.schrijfDossier(dossier);
+  equal(tweede.huidig(), 'd1');
+  equal(Kern.bewaar(tweede.leesDossier('d1')), Kern.bewaar(dossier));
+  deepEqual(tweede.dossiers().map((d) => [d.id, d.naam, d.status]), [['d1', 'Zaaksysteem', 'concept']]);
+  tweede.verwijderDossier('d1');
+  equal(eerste.leesDossier('d1'), null);
+  equal(eerste.huidig(), null);
+});
+
+test('het Kantoor begint leeg; een zaak van de ambtenaar staat in de werkbank en het besluit komt terug', () => {
+  const bak = {};
+  const ambtenaarscherm = maakOpslag(bak).Opslag, werkbank = maakOpslag(bak).Opslag;
+  deepEqual(werkbank.leesKantoor(), { vorm: 1, zaken: [], bibliotheek: {} });
+
+  let dossier = Kern.beginDossier({ naam: 'Zaaksysteem', tendersoort: Kern.naslag().tendersoorten[0].id }, ambtenaar, { id: 'd1' });
+  const zending = Kern.stuurNaarKantoor(ambtenaarscherm.leesKantoor(), { dossier, door: ambtenaar });
+  ambtenaarscherm.schrijfKantoor(zending.kantoor);
+  ambtenaarscherm.schrijfDossier(zending.dossier);
+
+  const redenen = (d) => d.poort.redenen.map((r) => r.code);
+  ok(redenen(ambtenaarscherm.leesDossier('d1')).includes('eis-niet-rechtmatig'), 'zonder besluit van het Kantoor is geen eis rechtmatig');
+  const open = werkbank.leesKantoor().zaken.filter((z) => z.status === 'open');
+  equal(open.length, 1, 'de werkbank ziet de zaak van de ambtenaar');
+  let kantoor = werkbank.leesKantoor();
+  for (const zaak of open) kantoor = Kern.besluitKantoor(kantoor, zaak.id, { uitkomst: 'goedgekeurd', reden: 'Proef: getoetst voor deze test.', door: jurist });
+  werkbank.schrijfKantoor(kantoor);
+
+  dossier = Kern.verwerkBesluiten(ambtenaarscherm.leesDossier('d1'), ambtenaarscherm.leesKantoor(), '2026-12-10T11:00:00Z');
+  ok(!redenen(dossier).includes('eis-niet-rechtmatig'), 'na het besluit zijn de gekozen eisen rechtmatig');
+  ok(!redenen(dossier).includes('wacht-op-kantoor'), 'niets wacht nog op het Kantoor');
+});
+
+test('het voorbeeld-Kantoor is als voorbeeld gemerkt; wissen maakt alles leeg', () => {
+  const bak = {};
+  const { Opslag } = maakOpslag(bak);
+  Opslag.zetVoorbeeldKantoor('2026-12-10T08:00:00Z');
+  equal(Opslag.leesKantoor().voorbeeld, true);
+  Opslag.wis();
+  deepEqual(Opslag.leesKantoor().zaken, []);
+  deepEqual(Opslag.dossiers(), []);
+});
+
+test('zonder localStorage werkt de opslag door in het geheugen van het tabblad', () => {
+  const { Opslag } = maakOpslag(null);
+  Opslag.schrijfKantoor({ vorm: 1, zaken: [], bibliotheek: { x: { status: 'rechtmatig' } } });
+  deepEqual(Object.keys(Opslag.leesKantoor().bibliotheek), ['x']);
+  equal(Opslag.werkt, false);
+});
+
+test('een wijziging in een ander tabblad wordt gemeld', () => {
+  const { Opslag, meld } = maakOpslag({});
+  let keer = 0;
+  Opslag.bijWijziging(() => { keer++; });
+  meld();
+  equal(keer, 1);
+});
