@@ -201,7 +201,12 @@
     var redenen = lijstVan(e.redenen);
     // Verplaatst: laat zien waar het vandaan komt (het voorstel van de regels), waar het nu staat en de reden.
     // De technische regelredenen staan dan alleen nog in de tooltip (wens Octavian 10 dec).
+    // Alleen een verplaatsing door de gebruiker telt als "verplaatst". Een gegeven dat door de keuze
+    // "één contract" op het hoogste niveau valt, krijgt alleen een korte uitleg (Octavian 10 dec).
+    var doorSplits = verpl && !verpl.doorGebruiker;
+    if (doorSplits) { verpl = null; }
     var nuId = verpl ? (niveauId(verpl.niveau) || verpl.niveau) : '';
+    if (verpl && nuId === berekendNiveau) { verpl = null; nuId = ''; }
     var lager = !!verpl && rang(nuId) < rang(berekendNiveau);
     var eigenReden = verpl ? String(verpl.reden || '').trim() : '';
     var mistReden = lager && !eigenReden;
@@ -210,7 +215,8 @@
     var redenCel = verpl
       ? '<strong>' + esc(vanNaar) + '.</strong> ' +
         (eigenReden ? 'Uw reden: ' + esc(eigenReden) : (lager ? '<span class="tekst--fout">Reden ontbreekt nog: een lager niveau vraagt een reden.</span>' : 'Geen reden opgegeven.'))
-      : (redenen.length ? esc(redenen.join(' ')) : 'Geen reden vastgelegd.');
+      : (doorSplits ? '<span class="tn-klein">Valt onder dit contract door uw keuze voor de verdeling over contracten.</span> ' : '') +
+        (redenen.length ? esc(redenen.filter(function (r) { return !/^U verplaatste dit gegeven|^Volgens de regels was dit/.test(r); }).join(' ')) : 'Geen reden vastgelegd.');
     var h = '<tr data-kolom="' + esc(kid) + '"' + (verpl ? ' class="rij--verplaatst"' : '') + '><th scope="row" data-l="Gegeven">' + esc(k.naam) +
       (verpl ? ' <span class="label label--neutraal" title="' + esc(vanNaar) + '">Was ' + esc(niveauInfo(berekendNiveau).label) + '</span>' : '') + '</th>' +
       '<td data-l="Soort">' + esc(soortLabel(k.soort)) + '</td>' +
@@ -340,7 +346,7 @@
       var vlab = {}; lijstVan(regels().vNiveaus).forEach(function (q) { vlab[q.id] = q.label; });
       function score(n) { return n == null || n === '' ? '<span class="biv-leeg">nog niet bepaald</span>' : '<span class="biv-score">' + esc(n) + '</span> <span class="biv-uitleg">' + esc(schaal[n] || '') + '</span>'; }
       h += '<h3 class="biv-kop">Beschikbaarheid, integriteit en vertrouwelijkheid per soort gegevens</h3>' +
-        '<div class="tabelwrap"><table class="tabel tabel--compact tabel--biv"><thead><tr><th scope="col">Soort gegevens</th><th scope="col">Beschikbaarheid (B)</th><th scope="col">Integriteit (I)</th><th scope="col">Vertrouwelijkheid (V)</th></tr></thead><tbody>' +
+        '<div class="tabelwrap"><table class="tabel tabel--compact tabel--biv"><thead><tr><th scope="col">Soort gegevens</th><th scope="col">Beschikbaarheid<span class="biv-afk">B</span></th><th scope="col">Integriteit<span class="biv-afk">I</span></th><th scope="col">Vertrouwelijkheid<span class="biv-afk">V</span></th></tr></thead><tbody>' +
         soorten.map(function (x) {
           var g = (state.groepen || {})[x] || {};
           var sd = lijstVan(regels().gegevenssoorten).filter(function (q) { return q.id === x; })[0];
@@ -486,6 +492,9 @@
         delete keuzeVerplaats[kid];
         if (doc.activeElement && doc.activeElement.blur) { doc.activeElement.blur(); }
         gaVerder();
+        // De kaart waar het gegeven nu staat gaat open; wat open was blijft open (app.herteken).
+        var nieuweRij = doc.querySelector('tr[data-kolom="' + kid + '"]');
+        for (var dd = nieuweRij ? nieuweRij.parentNode : null; dd && dd !== doc; dd = dd.parentNode) { if (dd.tagName === 'DETAILS') { dd.open = true; } }
         var win = doc.defaultView;
         if (buurId != null && win) {
           var nb = doc.querySelector('tr[data-kolom="' + buurId + '"]');
@@ -765,13 +774,14 @@
       } else {
         h += '<div class="melding melding--waarschuwing"><p>Wij konden nog geen sjabloon maken.</p></div>';
       }
-      if (n && aanwezig && typeof CS.sjabloon.downloadTender === 'function') {
+      if (n && aanwezig && !CS.aftekenen && typeof CS.sjabloon.downloadTender === 'function') {
         h += '<div class="knoppenrij print-verberg"><button type="button" class="knop knop--primair" data-actie="tender">Download het sjabloon voor deze tender</button></div>' +
           '<p class="downloads__doel">Eén bestand met alle percelen, eisen, weggevallen eisen en motivering. Bedoeld voor de tender.</p>';
       }
       h += '<h2 class="tussenkop">Uw keuzes</h2><dl class="overzicht">' +
         overzichtRij('Organisatie', a.organisatie || 'Niet ingevuld', 'aankoop') +
         overzichtRij('Uitbesteding', a.naam || 'Niet ingevuld', 'aankoop') +
+        (String(a.richtlijnen || '').trim() ? overzichtRij('Context en richtlijnen', a.richtlijnen, 'aankoop') : '') +
         overzichtRij('Proceskritikaliteit', kritikaliteitLabel(a.kritikaliteit), 'indeling') +
         overzichtRij('Aanlevering', aanleveringTekst(state), 'aanleveren') + '</dl>';
       if (contracten.length) {

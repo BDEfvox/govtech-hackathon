@@ -195,7 +195,7 @@
   // zodat een klik op een keuzelijst of knop niets dichtklapt (wens Octavian 10 dec).
   function sleutelDetails(d, tel) {
     var s = d.querySelector('summary');
-    var k = (d.id || '') + '|' + (s ? s.textContent.replace(/\d+/g, '#').replace(/\s+/g, ' ').trim() : '');
+    var k = (d.id || '') + '|' + (s ? s.textContent.replace(/(^|[^\w-])\d+/g, '$1#').replace(/\s+/g, ' ').trim() : '');
     tel[k] = (tel[k] || 0) + 1;
     return k + '#' + tel[k];
   }

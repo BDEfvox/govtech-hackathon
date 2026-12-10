@@ -678,6 +678,46 @@ input::placeholder, textarea::placeholder { color: #6b6b6b; }
 .recent{margin-top:12px}
 .recent__lijst{margin:4px 0 8px;padding-left:20px}
 .recent__lijst li{margin:3px 0}
+/* BIV-tabel: koppen mogen afbreken, niets wordt afgeknipt (Octavian 10 dec). */
+.tabel--biv{table-layout:auto}
+.tabel--biv thead th{white-space:normal;overflow-wrap:anywhere;vertical-align:bottom;line-height:1.25}
+.tabel--biv th:first-child{width:auto}
+.tabel--biv td{white-space:nowrap}
+.tabel--biv .biv-afk{display:block;font-weight:normal;font-size:.8125rem}
+
+/* Aftekenen door de jurist, kloof nu/straks, downloads (10 dec) */
+.kloof p { margin: 0; }
+.aftekenen { border: 2px solid #154273; border-radius: 4px; padding: 1rem 1.25rem; margin: 1.25rem 0; background: #f5f8fb; }
+.aftekenen .tussenkop { margin-top: 0; }
+.aft-demo { background: #fff4cc; border-left: 4px solid #e0a800; padding: .5rem .75rem; font-size: .95em; }
+.aft-login { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: flex-end; }
+.aft-login .veld { margin: 0; min-width: 14rem; }
+.aft-balk { height: .6rem; background: #dde3ea; border-radius: 3px; overflow: hidden; margin: .25rem 0 .75rem; }
+.aft-balk span { display: block; height: 100%; background: #39870c; }
+.aft-alles { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: .5rem 0; }
+.aft-log table { font-size: .9em; }
+.aft { margin: .4rem 0 0; font-size: .92em; }
+.aft--ok { color: #2b6a0a; font-weight: 600; }
+.aft--open { color: #8a4b00; }
+.aft-slot { background: #fdecea; border-left: 4px solid #d52b1e; padding: .5rem .75rem; }
+.er-downloads .knop[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.veld__optioneel { font-weight: normal; color: #555; }
+.recent__themas { list-style: none; padding-left: 0; columns: 2 18rem; }
+.recent__thema--gedekt span[aria-hidden] { color: #39870c; font-weight: 700; }
+.recent__thema--deels span[aria-hidden] { color: #e0a800; font-weight: 700; }
+.recent__thema--gat span[aria-hidden] { color: #d52b1e; font-weight: 700; }
+.er-artknoppen { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-start; }
+.er-artknoppen > details[open] { flex-basis: 100%; }
+.r-sectie { border-top: 2px solid #154273; margin-top: 1.5rem; }
+.r-sectie > summary { cursor: pointer; list-style: revert; padding: .5rem 0; }
+.r-sectie > summary h2 { display: inline; margin: 0; }
+.r-sectie__inhoud { font-size: 1rem; }
+.r-sectie__inhoud h3 { font-size: 1.15rem; margin-top: 1.25rem; }
+.r-sectie .r-afvallers li { margin-bottom: .75rem; }
+.r-afv-titel { display: block; font-size: 1.05rem; }
+.r-afv-reden { display: block; font-size: 1rem; line-height: 1.45; }
+.context-bestand { margin-top: .5rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.context-bestand label.knop { cursor: pointer; }
 
 </style>
 
@@ -5772,6 +5812,1557 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
 
 </script>
 <script>
+/* Gegenereerd door database/tenders/tenderdocumenten/maak_aanbevelingen.py. Niet met de hand wijzigen. */
+window.CS = window.CS || {};
+CS.tenderDocumenten = {
+ "meta": {
+  "tenders": 42,
+  "documenten": 74,
+  "soorten": 42,
+  "methode": "vaste zoekpatronen in PvE, leidraad en conceptovereenkomst; geen taalmodel"
+ },
+ "namen": {
+  "verwerkersovereenkomst": "Verwerkersovereenkomst",
+  "bio": "BIO (Baseline Informatiebeveiliging Overheid)",
+  "iso27001": "ISO 27001 / NEN 7510",
+  "iso_overig": "Andere ISO-normen (9001, 14001, 27701, 22301)",
+  "certificaat_audit": "Assurance-verklaring (ISAE 3402/3000, SOC 2, TPM)",
+  "auditrecht": "Recht op audit",
+  "datalocatie_eu": "Verwerking binnen EU/EER",
+  "buitenlandse_autoriteit": "Buitenlandse autoriteiten / CLOUD Act",
+  "subverwerkers": "Subverwerkers",
+  "meldplicht_datalek": "Melden van datalekken",
+  "incidentmelding_termijn": "Meldtermijn in uren",
+  "beschikbaarheid_sla": "Beschikbaarheid en service levels",
+  "reactietijd_oplostijd": "Reactie- en oplostijden",
+  "backup_herstel": "Back-up en herstel",
+  "continuiteit_escrow": "Continuïteit / escrow / faillissement",
+  "exit_overdracht": "Exit en teruggave van gegevens",
+  "vernietiging": "Vernietigen van gegevens",
+  "versleuteling": "Versleuteling",
+  "sleutelbeheer": "Sleutelbeheer",
+  "mfa_toegang": "Toegangsbeheer en meerfactor",
+  "logging": "Logging",
+  "pentest": "Pentest en kwetsbaarheden",
+  "patch_updates": "Patches en updates",
+  "vog_screening": "VOG en screening",
+  "geheimhouding": "Geheimhouding",
+  "open_standaarden": "Open standaarden / API / Common Ground",
+  "toegankelijkheid": "Digitale toegankelijkheid",
+  "digid_eherkenning": "DigiD / eHerkenning",
+  "archief": "Archiefwet en bewaartermijnen",
+  "ai": "AI en algoritmen",
+  "mvi_duurzaam": "Duurzaam inkopen (MVI)",
+  "social_return": "Social return",
+  "aansprakelijkheid": "Aansprakelijkheid",
+  "verzekering": "Verzekering",
+  "boete": "Boetes",
+  "algemene_voorwaarden": "Algemene (inkoop)voorwaarden (GIBIT/ARBIT/ARVODI)",
+  "intellectueel_eigendom": "Intellectueel eigendom en broncode",
+  "licentie": "Licenties",
+  "telemetrie": "Telemetrie",
+  "dpia": "DPIA",
+  "bsn": "BSN",
+  "zeggenschap": "Wijziging van zeggenschap",
+  "nis2_bbn": "NIS2 / Cyberbeveiligingswet / BBN",
+  "sancties_rusland": "Sancties (o.a. Rusland)",
+  "opleiding": "Opleiding en kennisoverdracht",
+  "uitschakeling_afstand": "Geen uitschakeling op afstand",
+  "vendor_lock_in": "Leveranciersafhankelijkheid / lock-in",
+  "soevereiniteit": "Digitale soevereiniteit"
+ },
+ "dekking": [
+  {
+   "thema": "reactietijd_oplostijd",
+   "naam": "Reactie- en oplostijden",
+   "tenders": 33,
+   "aandeel": 0.79,
+   "status": "deels",
+   "onze-eisen": "helpdesk"
+  },
+  {
+   "thema": "algemene_voorwaarden",
+   "naam": "Algemene (inkoop)voorwaarden (GIBIT/ARBIT/ARVODI)",
+   "tenders": 33,
+   "aandeel": 0.79,
+   "status": "gedekt",
+   "onze-eisen": "voorwaarden"
+  },
+  {
+   "thema": "geheimhouding",
+   "naam": "Geheimhouding",
+   "tenders": 30,
+   "aandeel": 0.71,
+   "status": "gedekt",
+   "onze-eisen": "begrippen geheimhouding personeel verzoeken meldplichten zeggenschap aansprakelijkheid sancties beeindiging-0 beeindiging-2 soc-beroepsgeheim ict-pentest-kader politiegegevens-verwerker rijk-wiv rijk-geheimhouding-belasting suwinet-toegang bijlage-b"
+  },
+  {
+   "thema": "aansprakelijkheid",
+   "naam": "Aansprakelijkheid",
+   "tenders": 29,
+   "aandeel": 0.69,
+   "status": "gedekt",
+   "onze-eisen": "geheimhouding helpdesk conflict-van-recht subverwerkers-2 aansprakelijkheid beeindiging-2 bouw-ketenaansprakelijkheid"
+  },
+  {
+   "thema": "verzekering",
+   "naam": "Verzekering",
+   "tenders": 28,
+   "aandeel": 0.67,
+   "status": "deels",
+   "onze-eisen": "aansprakelijkheid"
+  },
+  {
+   "thema": "datalocatie_eu",
+   "naam": "Verwerking binnen EU/EER",
+   "tenders": 27,
+   "aandeel": 0.64,
+   "status": "gedekt",
+   "onze-eisen": "begrippen duur voorwaarden doelbinding locatie-1 locatie-4 versleuteling-2 versleuteling-3 personeel audit-4 helpdesk logboek verzoeken conflict-van-recht opschortingsmiddel jurisdictie-2 jurisdictie-3 zeggenschap keten-4 exitplan-3 aansprakelijkheid soc-continuiteit-zorg soc-bewaartermijn-dossier soc-beroepsgeheim soc-rechtmatigheid ict-exit-data-act ict-subverwerkers ict-ai-geen-training ict-escrow ict-pentest-kader ict-soc-meldplicht ict-leverancier-supply arch-bewaren-vernietigen woo-publicatie basisregistratie-bsn cam-gemeentewet politiegegevens-verwerker crisis-24-7 rijk-vir-bi rijk-wiv diplomatiek-onschendbaar rijk-exportcontrole rijk-geheimhouding-belasting suwinet-toegang parkeren-kenteken beveiliging-vog accountant-controle ws-ot-beveiliging ws-waterkering-gegevens ict-telemetrie-uitgaand ict-geen-uitschakeling ict-noodtoegang-support ict-toegangslogging ict-sleutels-hsm ict-modelhosting-eu ict-step-in ict-product-einde-ondersteuning ict-technische-zelfstandigheid ict-geen-achterdeur sanctiebestendigheid buitenlandse-bevelen dpf-onafhankelijk ketenafhankelijkheid-laag bijlage-e"
+  },
+  {
+   "thema": "auditrecht",
+   "naam": "Recht op audit",
+   "tenders": 26,
+   "aandeel": 0.62,
+   "status": "gedekt",
+   "onze-eisen": "audit-1 audit-2 audit-4"
+  },
+  {
+   "thema": "opleiding",
+   "naam": "Opleiding en kennisoverdracht",
+   "tenders": 26,
+   "aandeel": 0.62,
+   "status": "deels",
+   "onze-eisen": "exitplan-3"
+  },
+  {
+   "thema": "mvi_duurzaam",
+   "naam": "Duurzaam inkopen (MVI)",
+   "tenders": 24,
+   "aandeel": 0.57,
+   "status": "gedekt",
+   "onze-eisen": "mvi-duurzaamheid"
+  },
+  {
+   "thema": "verwerkersovereenkomst",
+   "naam": "Verwerkersovereenkomst",
+   "tenders": 22,
+   "aandeel": 0.52,
+   "status": "gedekt",
+   "onze-eisen": "rangorde geen-persoonsgegevens verwerkersrelatie subverwerkers-2 bijlage-b"
+  },
+  {
+   "thema": "beschikbaarheid_sla",
+   "naam": "Beschikbaarheid en service levels",
+   "tenders": 22,
+   "aandeel": 0.52,
+   "status": "gedekt",
+   "onze-eisen": "beschikbaarheid ict-beschikbaarheid"
+  },
+  {
+   "thema": "exit_overdracht",
+   "naam": "Exit en teruggave van gegevens",
+   "tenders": 22,
+   "aandeel": 0.52,
+   "status": "gedekt",
+   "onze-eisen": "begrippen voorwerp rangorde duur meldplichten zeggenschap dataoverdracht exitplan-1 exitplan-3 prijs sancties beeindiging-0 beeindiging-2 ict-exit-data-act ict-subverwerkers ict-step-in sanctiebestendigheid exit-portabiliteit bijlage-f"
+  },
+  {
+   "thema": "iso27001",
+   "naam": "ISO 27001 / NEN 7510",
+   "tenders": 21,
+   "aandeel": 0.5,
+   "status": "gedekt",
+   "onze-eisen": "beveiliging-1 bewijs"
+  },
+  {
+   "thema": "meldplicht_datalek",
+   "naam": "Melden van datalekken",
+   "tenders": 21,
+   "aandeel": 0.5,
+   "status": "gedekt",
+   "onze-eisen": "aansprakelijkheid ict-soc-meldplicht basisregistratie-bsn"
+  },
+  {
+   "thema": "vernietiging",
+   "naam": "Vernietigen van gegevens",
+   "tenders": 21,
+   "aandeel": 0.5,
+   "status": "gedekt",
+   "onze-eisen": "versleuteling-3 vernietiging beeindiging-2 soc-bewaartermijn-dossier ict-pentest-kader arch-bewaren-vernietigen cam-gemeentewet parkeren-kenteken bijlage-f"
+  },
+  {
+   "thema": "licentie",
+   "naam": "Licenties",
+   "tenders": 18,
+   "aandeel": 0.43,
+   "status": "gedekt",
+   "onze-eisen": "begrippen rangorde voorwaarden telemetrie bewijs opschortingsmiddel jurisdictie-2 jurisdictie-3 keten-3 exitplan-3 sancties ict-exit-data-act ict-escrow ict-open-standaarden ict-telemetrie-uitgaand ict-geen-uitschakeling ict-product-einde-ondersteuning ict-technische-zelfstandigheid bijlage-d"
+  },
+  {
+   "thema": "sancties_rusland",
+   "naam": "Sancties (o.a. Rusland)",
+   "tenders": 18,
+   "aandeel": 0.43,
+   "status": "gedekt",
+   "onze-eisen": "sancties sanctiebestendigheid"
+  },
+  {
+   "thema": "open_standaarden",
+   "naam": "Open standaarden / API / Common Ground",
+   "tenders": 17,
+   "aandeel": 0.4,
+   "status": "gedekt",
+   "onze-eisen": "begrippen exitplan-1 ict-open-standaarden crisis-24-7 exit-portabiliteit"
+  },
+  {
+   "thema": "certificaat_audit",
+   "naam": "Assurance-verklaring (ISAE 3402/3000, SOC 2, TPM)",
+   "tenders": 16,
+   "aandeel": 0.38,
+   "status": "gedekt",
+   "onze-eisen": "audit-1 audit-2 bewijs"
+  },
+  {
+   "thema": "boete",
+   "naam": "Boetes",
+   "tenders": 16,
+   "aandeel": 0.38,
+   "status": "gedekt",
+   "onze-eisen": "geen-persoonsgegevens geheimhouding beschikbaarheid verzoeken aansprakelijkheid sancties overdracht soc-beroepsgeheim ict-subverwerkers rijk-wiv inhuur-dba groeipad-seal bijlage-c"
+  },
+  {
+   "thema": "subverwerkers",
+   "naam": "Subverwerkers",
+   "tenders": 15,
+   "aandeel": 0.36,
+   "status": "gedekt",
+   "onze-eisen": "begrippen verwerkersrelatie subverwerkers-1 subverwerkers-2 ict-subverwerkers bijlage-b bijlage-d"
+  },
+  {
+   "thema": "continuiteit_escrow",
+   "naam": "Continuïteit / escrow / faillissement",
+   "tenders": 15,
+   "aandeel": 0.36,
+   "status": "gedekt",
+   "onze-eisen": "ict-escrow ict-step-in"
+  },
+  {
+   "thema": "pentest",
+   "naam": "Pentest en kwetsbaarheden",
+   "tenders": 15,
+   "aandeel": 0.36,
+   "status": "gedekt",
+   "onze-eisen": "ict-pentest-kader"
+  },
+  {
+   "thema": "dpia",
+   "naam": "DPIA",
+   "tenders": 15,
+   "aandeel": 0.36,
+   "status": "deels",
+   "onze-eisen": "soc-geautomatiseerd-besluit ict-iot-wifi"
+  },
+  {
+   "thema": "iso_overig",
+   "naam": "Andere ISO-normen (9001, 14001, 27701, 22301)",
+   "tenders": 14,
+   "aandeel": 0.33,
+   "status": "gat",
+   "onze-eisen": ""
+  },
+  {
+   "thema": "incidentmelding_termijn",
+   "naam": "Meldtermijn in uren",
+   "tenders": 14,
+   "aandeel": 0.33,
+   "status": "gedekt",
+   "onze-eisen": "incidenten versleuteling-3 toegang verzoeken meldplichten zeggenschap soc-vervoer-chauffeur ict-soc-meldplicht ict-leverancier-supply"
+  },
+  {
+   "thema": "mfa_toegang",
+   "naam": "Toegangsbeheer en meerfactor",
+   "tenders": 14,
+   "aandeel": 0.33,
+   "status": "gedekt",
+   "onze-eisen": "toegang ict-toegangslogging"
+  },
+  {
+   "thema": "patch_updates",
+   "naam": "Patches en updates",
+   "tenders": 14,
+   "aandeel": 0.33,
+   "status": "gedekt",
+   "onze-eisen": "ict-leverancier-supply ict-product-einde-ondersteuning bijlage-c"
+  },
+  {
+   "thema": "social_return",
+   "naam": "Social return",
+   "tenders": 14,
+   "aandeel": 0.33,
+   "status": "gedekt",
+   "onze-eisen": "social-return"
+  },
+  {
+   "thema": "backup_herstel",
+   "naam": "Back-up en herstel",
+   "tenders": 13,
+   "aandeel": 0.31,
+   "status": "gedekt",
+   "onze-eisen": "backup"
+  },
+  {
+   "thema": "versleuteling",
+   "naam": "Versleuteling",
+   "tenders": 13,
+   "aandeel": 0.31,
+   "status": "gedekt",
+   "onze-eisen": "versleuteling-1 versleuteling-2 versleuteling-3 jurisdictie-2 subverwerkers-2 basisregistratie-bsn boa-bevoegdheden buitenlandse-bevelen bijlage-c"
+  },
+  {
+   "thema": "vog_screening",
+   "naam": "VOG en screening",
+   "tenders": 13,
+   "aandeel": 0.31,
+   "status": "gedekt",
+   "onze-eisen": "personeel soc-vervoer-chauffeur ict-pentest-kader politiegegevens-verwerker rijk-vir-bi suwinet-toegang beveiliging-vog ws-ot-beveiliging"
+  },
+  {
+   "thema": "bio",
+   "naam": "BIO (Baseline Informatiebeveiliging Overheid)",
+   "tenders": 11,
+   "aandeel": 0.26,
+   "status": "gat",
+   "onze-eisen": ""
+  },
+  {
+   "thema": "archief",
+   "naam": "Archiefwet en bewaartermijnen",
+   "tenders": 10,
+   "aandeel": 0.24,
+   "status": "gedekt",
+   "onze-eisen": "arch-bewaren-vernietigen soc-bewaartermijn-dossier"
+  },
+  {
+   "thema": "intellectueel_eigendom",
+   "naam": "Intellectueel eigendom en broncode",
+   "tenders": 10,
+   "aandeel": 0.24,
+   "status": "gedekt",
+   "onze-eisen": "personeel audit-2 audit-4 keten-4 ict-escrow"
+  },
+  {
+   "thema": "logging",
+   "naam": "Logging",
+   "tenders": 8,
+   "aandeel": 0.19,
+   "status": "gedekt",
+   "onze-eisen": "logboek ict-toegangslogging"
+  },
+  {
+   "thema": "digid_eherkenning",
+   "naam": "DigiD / eHerkenning",
+   "tenders": 8,
+   "aandeel": 0.19,
+   "status": "gedekt",
+   "onze-eisen": "rijk-digid-betrouwbaarheid"
+  },
+  {
+   "thema": "zeggenschap",
+   "naam": "Wijziging van zeggenschap",
+   "tenders": 8,
+   "aandeel": 0.19,
+   "status": "gedekt",
+   "onze-eisen": "meldplichten zeggenschap subverwerkers-2 keten-4 exitplan-1 exitplan-3 overdracht beeindiging-2 ict-subverwerkers ict-escrow ict-geen-uitschakeling ict-step-in ict-product-einde-ondersteuning bijlage-f"
+  },
+  {
+   "thema": "nis2_bbn",
+   "naam": "NIS2 / Cyberbeveiligingswet / BBN",
+   "tenders": 6,
+   "aandeel": 0.14,
+   "status": "zelden, niet gedekt",
+   "onze-eisen": ""
+  },
+  {
+   "thema": "toegankelijkheid",
+   "naam": "Digitale toegankelijkheid",
+   "tenders": 5,
+   "aandeel": 0.12,
+   "status": "gedekt",
+   "onze-eisen": "ict-toegankelijkheid"
+  },
+  {
+   "thema": "ai",
+   "naam": "AI en algoritmen",
+   "tenders": 5,
+   "aandeel": 0.12,
+   "status": "gedekt",
+   "onze-eisen": "ict-ai-toezicht ict-ai-geen-training"
+  },
+  {
+   "thema": "bsn",
+   "naam": "BSN",
+   "tenders": 5,
+   "aandeel": 0.12,
+   "status": "gedekt",
+   "onze-eisen": "basisregistratie-bsn"
+  },
+  {
+   "thema": "soevereiniteit",
+   "naam": "Digitale soevereiniteit",
+   "tenders": 3,
+   "aandeel": 0.07,
+   "status": "gedekt",
+   "onze-eisen": "gunning-soevereiniteit europese-jurisdictie-uitsluiting buitenlandse-bevelen sanctiebestendigheid"
+  },
+  {
+   "thema": "sleutelbeheer",
+   "naam": "Sleutelbeheer",
+   "tenders": 2,
+   "aandeel": 0.05,
+   "status": "gedekt",
+   "onze-eisen": "begrippen versleuteling-2 versleuteling-3 audit-1 audit-2 audit-4 bewijs jurisdictie-2 prijs diplomatiek-onschendbaar ict-sleutels-hsm buitenlandse-bevelen"
+  },
+  {
+   "thema": "vendor_lock_in",
+   "naam": "Leveranciersafhankelijkheid / lock-in",
+   "tenders": 2,
+   "aandeel": 0.05,
+   "status": "gedekt",
+   "onze-eisen": "ketenafhankelijkheid-laag exit-portabiliteit ict-exit-data-act"
+  },
+  {
+   "thema": "telemetrie",
+   "naam": "Telemetrie",
+   "tenders": 1,
+   "aandeel": 0.02,
+   "status": "gedekt",
+   "onze-eisen": "begrippen doelbinding telemetrie locatie-2 locatie-4 basisregistratie-bsn ict-telemetrie-uitgaand bijlage-a bijlage-d"
+  },
+  {
+   "thema": "buitenlandse_autoriteit",
+   "naam": "Buitenlandse autoriteiten / CLOUD Act",
+   "tenders": 0,
+   "aandeel": 0.0,
+   "status": "gedekt",
+   "onze-eisen": "geheimhouding verzoeken jurisdictie-2 jurisdictie-3 buitenlandse-bevelen"
+  },
+  {
+   "thema": "uitschakeling_afstand",
+   "naam": "Geen uitschakeling op afstand",
+   "tenders": 0,
+   "aandeel": 0.0,
+   "status": "gedekt",
+   "onze-eisen": "opschortingsmiddel ict-geen-uitschakeling"
+  }
+ ],
+ "perSoort": {
+  "rijk-douane": {
+   "tender": "315420",
+   "organisatie": "Belastingdienst, IUC Belastingdienst",
+   "titel": "Accijnszegels",
+   "datum": "2023-11-03",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/315420",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "auditrecht",
+    "continuiteit_escrow",
+    "datalocatie_eu",
+    "exit_overdracht",
+    "geheimhouding",
+    "incidentmelding_termijn",
+    "iso27001",
+    "iso_overig",
+    "open_standaarden",
+    "reactietijd_oplostijd",
+    "sancties_rusland",
+    "vernietiging",
+    "verzekering"
+   ]
+  },
+  "rijk-belasting": {
+   "tender": "337426",
+   "organisatie": "Gemeenschappelijke Regeling Belastingsamenwerking gemeenten en hoogheemraadschap Utrecht (BghU)",
+   "titel": "inkoop van publiekrechtelijke invorderingsdiensten Belastingsamenwerking gemeenten en hoogheemraadschap Utrecht",
+   "datum": "2024-05-26",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/337426",
+   "themas": [
+    "aansprakelijkheid",
+    "ai",
+    "archief",
+    "auditrecht",
+    "backup_herstel",
+    "beschikbaarheid_sla",
+    "boete",
+    "bsn",
+    "certificaat_audit",
+    "continuiteit_escrow",
+    "dpia",
+    "geheimhouding",
+    "incidentmelding_termijn",
+    "iso27001",
+    "logging",
+    "meldplicht_datalek",
+    "mfa_toegang",
+    "open_standaarden",
+    "patch_updates",
+    "pentest",
+    "reactietijd_oplostijd",
+    "sleutelbeheer",
+    "subverwerkers",
+    "vernietiging",
+    "versleuteling",
+    "verwerkersovereenkomst",
+    "verzekering",
+    "vog_screening",
+    "zeggenschap"
+   ]
+  },
+  "prov-gis": {
+   "tender": "362386",
+   "organisatie": "Provincie Utrecht",
+   "titel": "Landmeetkundige werkzaamheden",
+   "datum": "2024-12-22",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/362386",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "auditrecht",
+    "beschikbaarheid_sla",
+    "boete",
+    "continuiteit_escrow",
+    "digid_eherkenning",
+    "exit_overdracht",
+    "geheimhouding",
+    "mfa_toegang",
+    "mvi_duurzaam",
+    "open_standaarden",
+    "opleiding",
+    "reactietijd_oplostijd",
+    "sancties_rusland",
+    "social_return",
+    "verzekering"
+   ]
+  },
+  "rijk-justitie": {
+   "tender": "364717",
+   "organisatie": "Inkoop Uitvoeringscentrum Dienst Justitiële Inrichtingen (IUC DJI)",
+   "titel": "Rekening Courant voor Justitiabelen t.b.v. de Dienst Justitiële Inrichtingen",
+   "datum": "2025-01-23",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/364717",
+   "themas": [
+    "algemene_voorwaarden",
+    "beschikbaarheid_sla",
+    "bio",
+    "boete",
+    "datalocatie_eu",
+    "dpia",
+    "mvi_duurzaam",
+    "open_standaarden",
+    "reactietijd_oplostijd",
+    "sancties_rusland",
+    "versleuteling",
+    "verwerkersovereenkomst"
+   ]
+  },
+  "vei-bibob": {
+   "tender": "365573",
+   "organisatie": "Centraal Orgaan opvang asielzoekers (COA)",
+   "titel": "Integriteitsonderzoeken",
+   "datum": "2025-01-30",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/365573",
+   "themas": [
+    "beschikbaarheid_sla",
+    "geheimhouding"
+   ]
+  },
+  "fys-woz": {
+   "tender": "374545",
+   "organisatie": "Gemeente Ede",
+   "titel": "WOZ Waarderingsysteem gemeente Ede",
+   "datum": "2025-04-13",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/374545",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "auditrecht",
+    "backup_herstel",
+    "beschikbaarheid_sla",
+    "bio",
+    "boete",
+    "certificaat_audit",
+    "datalocatie_eu",
+    "dpia",
+    "exit_overdracht",
+    "geheimhouding",
+    "incidentmelding_termijn",
+    "intellectueel_eigendom",
+    "iso27001",
+    "licentie",
+    "meldplicht_datalek",
+    "pentest",
+    "subverwerkers",
+    "vernietiging",
+    "verwerkersovereenkomst",
+    "verzekering"
+   ]
+  },
+  "rijk-vreemdelingen": {
+   "tender": "397353",
+   "organisatie": "Rijksvastgoedbedrijf",
+   "titel": "GIC.2026.001 Geïntegreerd instandhoudingscontract gebouw en gebouwinstallaties Immigratie- en Naturalisatiedienst locatie Zevenaar",
+   "datum": "2025-10-18",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/397353",
+   "themas": [
+    "auditrecht",
+    "beschikbaarheid_sla",
+    "datalocatie_eu",
+    "iso_overig",
+    "mvi_duurzaam",
+    "reactietijd_oplostijd",
+    "sancties_rusland"
+   ]
+  },
+  "prov-omgeving": {
+   "tender": "409746",
+   "organisatie": "Omgevingsdienst Flevoland en Gooi en Vechtstreek",
+   "titel": "Behandeling meldingen en vergunningverlening Milieu",
+   "datum": "2026-01-27",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/409746",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "auditrecht",
+    "bio",
+    "certificaat_audit",
+    "datalocatie_eu",
+    "dpia",
+    "geheimhouding",
+    "incidentmelding_termijn",
+    "iso27001",
+    "meldplicht_datalek",
+    "opleiding",
+    "pentest",
+    "reactietijd_oplostijd",
+    "subverwerkers",
+    "verwerkersovereenkomst",
+    "verzekering",
+    "vog_screening"
+   ]
+  },
+  "soc-kinderopvang": {
+   "tender": "417534",
+   "organisatie": "Gemeente Edam-Volendam",
+   "titel": "Peuteropvang en voor-en vroegschoolse educatie (VVE) 2026-2027",
+   "datum": "2026-03-27",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/417534",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "auditrecht",
+    "beschikbaarheid_sla",
+    "bio",
+    "boete",
+    "bsn",
+    "certificaat_audit",
+    "continuiteit_escrow",
+    "datalocatie_eu",
+    "digid_eherkenning",
+    "dpia",
+    "exit_overdracht",
+    "geheimhouding",
+    "incidentmelding_termijn",
+    "intellectueel_eigendom",
+    "iso27001",
+    "licentie",
+    "meldplicht_datalek",
+    "opleiding",
+    "pentest",
+    "reactietijd_oplostijd",
+    "subverwerkers",
+    "vernietiging",
+    "verwerkersovereenkomst",
+    "verzekering",
+    "vog_screening",
+    "zeggenschap"
+   ]
+  },
+  "vei-persoonsgericht": {
+   "tender": "417803",
+   "organisatie": "Gemeente Utrechtse Heuvelrug",
+   "titel": "Wmo segment B, IB 24/7, bemoeizorg en intensieve begeleiding met casusregie Zuidoost Utrecht",
+   "datum": "2026-03-29",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/417803",
+   "themas": [
+    "bsn",
+    "continuiteit_escrow",
+    "datalocatie_eu",
+    "exit_overdracht",
+    "open_standaarden",
+    "opleiding",
+    "reactietijd_oplostijd",
+    "sancties_rusland",
+    "social_return",
+    "verzekering",
+    "vog_screening"
+   ]
+  },
+  "vei-boa": {
+   "tender": "431455",
+   "organisatie": "Veiligheidsregio Utrecht",
+   "titel": "Wasserijdiensten",
+   "datum": "2026-07-02",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/431455",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "reactietijd_oplostijd",
+    "zeggenschap"
+   ]
+  },
+  "ict-iaas": {
+   "tender": "432940",
+   "organisatie": "Gemeente Leidschendam-Voorburg",
+   "titel": "Consolidatie van dienstverlening, in combinatie met mogelijke oplossingen zoals een Private Cloud (op basis van IaaS), en aanvullende dienstverlening.",
+   "datum": "2026-07-12",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/432940",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "auditrecht",
+    "backup_herstel",
+    "beschikbaarheid_sla",
+    "bio",
+    "certificaat_audit",
+    "exit_overdracht",
+    "geheimhouding",
+    "iso27001",
+    "iso_overig",
+    "licentie",
+    "nis2_bbn",
+    "opleiding",
+    "patch_updates",
+    "reactietijd_oplostijd",
+    "verzekering"
+   ]
+  },
+  "soc-fraude": {
+   "tender": "435847",
+   "organisatie": "Gemeente Utrecht",
+   "titel": "Datagestuurd reinigen van openbare buitenruimtes",
+   "datum": "2026-08-09",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/435847",
+   "themas": [
+    "aansprakelijkheid",
+    "ai",
+    "algemene_voorwaarden",
+    "auditrecht",
+    "beschikbaarheid_sla",
+    "boete",
+    "certificaat_audit",
+    "datalocatie_eu",
+    "dpia",
+    "exit_overdracht",
+    "geheimhouding",
+    "intellectueel_eigendom",
+    "iso27001",
+    "iso_overig",
+    "licentie",
+    "meldplicht_datalek",
+    "mfa_toegang",
+    "mvi_duurzaam",
+    "opleiding",
+    "patch_updates",
+    "pentest",
+    "reactietijd_oplostijd",
+    "social_return",
+    "subverwerkers",
+    "vernietiging",
+    "versleuteling",
+    "verwerkersovereenkomst",
+    "verzekering"
+   ]
+  },
+  "ict-zaak": {
+   "tender": "436081",
+   "organisatie": "Gemeente Rucphen",
+   "titel": "Zaaksysteem gemeente Rucphen",
+   "datum": "2026-08-13",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/436081",
+   "themas": [
+    "aansprakelijkheid",
+    "ai",
+    "algemene_voorwaarden",
+    "archief",
+    "auditrecht",
+    "backup_herstel",
+    "beschikbaarheid_sla",
+    "bio",
+    "boete",
+    "certificaat_audit",
+    "continuiteit_escrow",
+    "datalocatie_eu",
+    "digid_eherkenning",
+    "dpia",
+    "exit_overdracht",
+    "geheimhouding",
+    "incidentmelding_termijn",
+    "intellectueel_eigendom",
+    "iso27001",
+    "iso_overig",
+    "licentie",
+    "logging",
+    "meldplicht_datalek",
+    "mfa_toegang",
+    "mvi_duurzaam",
+    "nis2_bbn",
+    "open_standaarden",
+    "opleiding",
+    "patch_updates",
+    "pentest",
+    "reactietijd_oplostijd",
+    "sancties_rusland",
+    "soevereiniteit",
+    "subverwerkers",
+    "toegankelijkheid",
+    "vernietiging",
+    "versleuteling",
+    "verwerkersovereenkomst",
+    "verzekering",
+    "vog_screening"
+   ]
+  },
+  "soc-veilig-thuis": {
+   "tender": "437956",
+   "organisatie": "Gemeenschappelijke Gezondheidsdienst Hollands Noorden",
+   "titel": "Inhuur externe projectgroep aanpak werkvoorraad Veilig thuis Noord-Holland Noord",
+   "datum": "2026-09-01",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/437956",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "archief",
+    "auditrecht",
+    "bio",
+    "boete",
+    "certificaat_audit",
+    "continuiteit_escrow",
+    "datalocatie_eu",
+    "exit_overdracht",
+    "geheimhouding",
+    "intellectueel_eigendom",
+    "iso27001",
+    "meldplicht_datalek",
+    "opleiding",
+    "reactietijd_oplostijd",
+    "subverwerkers",
+    "vernietiging",
+    "verwerkersovereenkomst",
+    "verzekering",
+    "zeggenschap"
+   ]
+  },
+  "ict-iam": {
+   "tender": "438451",
+   "organisatie": "Hogeschool Van Hall Larenstein",
+   "titel": "Aanbesteding Identity & Access Managementsysteem",
+   "datum": "2026-09-04",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/438451",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "beschikbaarheid_sla",
+    "boete",
+    "datalocatie_eu",
+    "exit_overdracht",
+    "geheimhouding",
+    "licentie",
+    "mfa_toegang",
+    "mvi_duurzaam",
+    "opleiding",
+    "patch_updates",
+    "reactietijd_oplostijd",
+    "sancties_rusland",
+    "verwerkersovereenkomst"
+   ]
+  },
+  "ws-zuivering": {
+   "tender": "438933",
+   "organisatie": "Hoogheemraadschap Hollands Noorderkwartier",
+   "titel": "Onderhoud roostergoedinstallaties RWZI's",
+   "datum": "2026-09-09",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/438933",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "beschikbaarheid_sla",
+    "datalocatie_eu",
+    "digid_eherkenning",
+    "iso_overig",
+    "mvi_duurzaam",
+    "open_standaarden",
+    "opleiding",
+    "reactietijd_oplostijd",
+    "sancties_rusland",
+    "social_return",
+    "verzekering"
+   ]
+  },
+  "soc-beschermd": {
+   "tender": "439701",
+   "organisatie": "Gemeente Utrecht",
+   "titel": "Hotelkamers voor dakloze personen",
+   "datum": "2026-09-13",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/439701",
+   "themas": [
+    "algemene_voorwaarden",
+    "auditrecht",
+    "backup_herstel",
+    "geheimhouding",
+    "iso_overig",
+    "mfa_toegang",
+    "mvi_duurzaam",
+    "open_standaarden",
+    "social_return"
+   ]
+  },
+  "ict-pentest": {
+   "tender": "439725",
+   "organisatie": "Koninklijke Bibliotheek",
+   "titel": "Pentesten",
+   "datum": "2026-09-13",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/439725",
+   "themas": [
+    "algemene_voorwaarden",
+    "archief",
+    "auditrecht",
+    "backup_herstel",
+    "bsn",
+    "certificaat_audit",
+    "datalocatie_eu",
+    "geheimhouding",
+    "licentie",
+    "meldplicht_datalek",
+    "opleiding",
+    "patch_updates",
+    "pentest",
+    "reactietijd_oplostijd",
+    "subverwerkers",
+    "vernietiging",
+    "versleuteling",
+    "verwerkersovereenkomst"
+   ]
+  },
+  "ict-web": {
+   "tender": "439893",
+   "organisatie": "Werkzaak Rivierenland",
+   "titel": "Website Werkzaak Rivierenland",
+   "datum": "2026-09-16",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/439893",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "archief",
+    "auditrecht",
+    "backup_herstel",
+    "beschikbaarheid_sla",
+    "bio",
+    "boete",
+    "bsn",
+    "certificaat_audit",
+    "datalocatie_eu",
+    "digid_eherkenning",
+    "dpia",
+    "exit_overdracht",
+    "geheimhouding",
+    "incidentmelding_termijn",
+    "intellectueel_eigendom",
+    "iso27001",
+    "licentie",
+    "logging",
+    "meldplicht_datalek",
+    "mfa_toegang",
+    "open_standaarden",
+    "opleiding",
+    "patch_updates",
+    "pentest",
+    "reactietijd_oplostijd",
+    "soevereiniteit",
+    "subverwerkers",
+    "toegankelijkheid",
+    "vendor_lock_in",
+    "vernietiging",
+    "versleuteling",
+    "verwerkersovereenkomst",
+    "verzekering"
+   ]
+  },
+  "ict-maatwerk": {
+   "tender": "439914",
+   "organisatie": "Veiligheidsregio Utrecht",
+   "titel": "Narrowcasting",
+   "datum": "2026-09-16",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/439914",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "auditrecht",
+    "beschikbaarheid_sla",
+    "continuiteit_escrow",
+    "datalocatie_eu",
+    "digid_eherkenning",
+    "exit_overdracht",
+    "iso27001",
+    "iso_overig",
+    "licentie",
+    "logging",
+    "mfa_toegang",
+    "mvi_duurzaam",
+    "opleiding",
+    "patch_updates",
+    "pentest",
+    "reactietijd_oplostijd",
+    "social_return",
+    "vernietiging",
+    "versleuteling",
+    "verzekering",
+    "vog_screening"
+   ]
+  },
+  "ict-burgerzaken": {
+   "tender": "440095",
+   "organisatie": "Gemeente IJsselstein",
+   "titel": "Gemeente IJsselstein - Burgerzaken Applicatie",
+   "datum": "2026-09-17",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/440095",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "auditrecht",
+    "beschikbaarheid_sla",
+    "boete",
+    "certificaat_audit",
+    "datalocatie_eu",
+    "dpia",
+    "exit_overdracht",
+    "geheimhouding",
+    "incidentmelding_termijn",
+    "intellectueel_eigendom",
+    "iso27001",
+    "licentie",
+    "meldplicht_datalek",
+    "pentest",
+    "subverwerkers",
+    "vernietiging",
+    "verwerkersovereenkomst",
+    "verzekering"
+   ]
+  },
+  "soc-clientondersteuning": {
+   "tender": "440361",
+   "organisatie": "Gemeente Woerden",
+   "titel": "Onafhankelijke Cliëntondersteuning (OCO)",
+   "datum": "2026-09-18",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/440361",
+   "themas": [
+    "algemene_voorwaarden",
+    "geheimhouding",
+    "opleiding",
+    "reactietijd_oplostijd",
+    "social_return",
+    "vog_screening"
+   ]
+  },
+  "soc-jeugd": {
+   "tender": "440372",
+   "organisatie": "Gemeente Zaltbommel",
+   "titel": "Inkoop 2027-2030 Wmo dagbesteding / Jeugd GGZ voorzieningen gemeenten Zaltbommel en Maasdriel",
+   "datum": "2026-09-17",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/440372",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "auditrecht",
+    "boete",
+    "incidentmelding_termijn",
+    "meldplicht_datalek",
+    "mvi_duurzaam",
+    "open_standaarden",
+    "opleiding",
+    "reactietijd_oplostijd",
+    "sancties_rusland",
+    "social_return",
+    "verwerkersovereenkomst",
+    "verzekering",
+    "vog_screening",
+    "zeggenschap"
+   ]
+  },
+  "ict-bi": {
+   "tender": "440672",
+   "organisatie": "IUC-Noord",
+   "titel": "Monitoringsonderzoek Maatschappelijke Diensttijd",
+   "datum": "2026-09-20",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/440672",
+   "themas": [
+    "algemene_voorwaarden",
+    "archief",
+    "auditrecht",
+    "backup_herstel",
+    "datalocatie_eu",
+    "exit_overdracht",
+    "geheimhouding",
+    "intellectueel_eigendom",
+    "licentie",
+    "meldplicht_datalek",
+    "opleiding",
+    "subverwerkers",
+    "vernietiging",
+    "verwerkersovereenkomst"
+   ]
+  },
+  "ict-netwerk": {
+   "tender": "440888",
+   "organisatie": "Elan Onderwijsgroep, stichting voor openbaar en algemeen bijzonder primair onderwijs",
+   "titel": "Actieve netwerkcomponenten",
+   "datum": "2026-09-23",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/440888",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "continuiteit_escrow",
+    "digid_eherkenning",
+    "licentie",
+    "reactietijd_oplostijd",
+    "sancties_rusland",
+    "verzekering"
+   ]
+  },
+  "fys-vergunningen": {
+   "tender": "440943",
+   "organisatie": "Hotelschool The Hague",
+   "titel": "\"Beveiligers/ toezichthouders voor HTH\"",
+   "datum": "2026-09-23",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/440943",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "archief",
+    "continuiteit_escrow",
+    "datalocatie_eu",
+    "dpia",
+    "exit_overdracht",
+    "geheimhouding",
+    "iso_overig",
+    "mvi_duurzaam",
+    "opleiding",
+    "reactietijd_oplostijd",
+    "verwerkersovereenkomst",
+    "verzekering",
+    "vog_screening"
+   ]
+  },
+  "ict-dms": {
+   "tender": "441250",
+   "organisatie": "Gemeente Utrecht",
+   "titel": "Bewerking papieren archief",
+   "datum": "2026-09-24",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/441250",
+   "themas": [
+    "algemene_voorwaarden",
+    "archief",
+    "backup_herstel",
+    "geheimhouding",
+    "iso_overig",
+    "mfa_toegang",
+    "mvi_duurzaam",
+    "open_standaarden",
+    "opleiding",
+    "sleutelbeheer",
+    "social_return",
+    "vernietiging",
+    "verwerkersovereenkomst",
+    "vog_screening"
+   ]
+  },
+  "soc-inburgering": {
+   "tender": "441251",
+   "organisatie": "Gemeente Horst aan de Maas",
+   "titel": "Openbare Europese aanbesteding voor Taalonderwijs Inburgeraars Gemeente Horst aan de Maas",
+   "datum": "2026-09-24",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/441251",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "continuiteit_escrow",
+    "datalocatie_eu",
+    "geheimhouding",
+    "iso27001",
+    "logging",
+    "mfa_toegang",
+    "mvi_duurzaam",
+    "opleiding",
+    "reactietijd_oplostijd",
+    "sancties_rusland",
+    "social_return",
+    "versleuteling",
+    "verzekering",
+    "zeggenschap"
+   ]
+  },
+  "ict-m365": {
+   "tender": "441398",
+   "organisatie": "N.V. Juva",
+   "titel": "Microsoft licenties",
+   "datum": "2026-09-25",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/441398",
+   "themas": [
+    "aansprakelijkheid",
+    "auditrecht",
+    "beschikbaarheid_sla",
+    "boete",
+    "continuiteit_escrow",
+    "datalocatie_eu",
+    "exit_overdracht",
+    "geheimhouding",
+    "intellectueel_eigendom",
+    "iso27001",
+    "licentie",
+    "meldplicht_datalek",
+    "mvi_duurzaam",
+    "nis2_bbn",
+    "reactietijd_oplostijd",
+    "subverwerkers",
+    "vernietiging",
+    "versleuteling",
+    "verwerkersovereenkomst",
+    "verzekering",
+    "zeggenschap"
+   ]
+  },
+  "inh-ict": {
+   "tender": "441450",
+   "organisatie": "Gemeente Heemstede",
+   "titel": "VTH-systeem voor gemeenten Heemstede en Bloemendaal",
+   "datum": "2026-09-25",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/441450",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "archief",
+    "auditrecht",
+    "backup_herstel",
+    "beschikbaarheid_sla",
+    "bio",
+    "certificaat_audit",
+    "datalocatie_eu",
+    "dpia",
+    "exit_overdracht",
+    "geheimhouding",
+    "incidentmelding_termijn",
+    "iso27001",
+    "licentie",
+    "logging",
+    "meldplicht_datalek",
+    "mfa_toegang",
+    "mvi_duurzaam",
+    "nis2_bbn",
+    "open_standaarden",
+    "opleiding",
+    "patch_updates",
+    "pentest",
+    "reactietijd_oplostijd",
+    "soevereiniteit",
+    "subverwerkers",
+    "toegankelijkheid",
+    "vernietiging",
+    "versleuteling",
+    "verwerkersovereenkomst"
+   ]
+  },
+  "soc-hulpmiddelen": {
+   "tender": "441476",
+   "organisatie": "Gemeente Tilburg",
+   "titel": "Leveren en onderhouden Wmo-hulpmiddelen regio Midden Brabant",
+   "datum": "2026-09-25",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/441476",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "auditrecht",
+    "bio",
+    "certificaat_audit",
+    "continuiteit_escrow",
+    "datalocatie_eu",
+    "dpia",
+    "geheimhouding",
+    "incidentmelding_termijn",
+    "iso27001",
+    "meldplicht_datalek",
+    "mvi_duurzaam",
+    "open_standaarden",
+    "pentest",
+    "reactietijd_oplostijd",
+    "sancties_rusland",
+    "social_return",
+    "vernietiging",
+    "versleuteling",
+    "verzekering",
+    "zeggenschap"
+   ]
+  },
+  "ict-contact": {
+   "tender": "441494",
+   "organisatie": "Stichting Bevolkingsonderzoek Nederland",
+   "titel": "Mobiele telefonie (abonnementen en smartphones) en bijbehorende dienstverlening",
+   "datum": "2026-09-25",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/441494",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "auditrecht",
+    "beschikbaarheid_sla",
+    "boete",
+    "continuiteit_escrow",
+    "datalocatie_eu",
+    "exit_overdracht",
+    "geheimhouding",
+    "intellectueel_eigendom",
+    "iso27001",
+    "iso_overig",
+    "licentie",
+    "logging",
+    "meldplicht_datalek",
+    "mfa_toegang",
+    "mvi_duurzaam",
+    "open_standaarden",
+    "opleiding",
+    "patch_updates",
+    "reactietijd_oplostijd",
+    "vernietiging",
+    "verzekering",
+    "vog_screening"
+   ]
+  },
+  "rijk-statistiek": {
+   "tender": "441631",
+   "organisatie": "Rijkswaterstaat Water, Verkeer en Leefomgeving",
+   "titel": "Zaaknr. 31220688 Gedurende tenminste 4 jaar instandhouden van het Klantenpanel Rijkswaterstaat, alsmede het digitaal begeleiden en rapporteren over de panelonderzoeken",
+   "datum": "2026-09-26",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/441631",
+   "themas": [
+    "algemene_voorwaarden",
+    "beschikbaarheid_sla",
+    "digid_eherkenning",
+    "exit_overdracht",
+    "iso_overig",
+    "mvi_duurzaam",
+    "open_standaarden",
+    "opleiding",
+    "reactietijd_oplostijd",
+    "sancties_rusland",
+    "social_return",
+    "toegankelijkheid",
+    "vernietiging",
+    "verwerkersovereenkomst"
+   ]
+  },
+  "ict-beheer": {
+   "tender": "441686",
+   "organisatie": "Gemeente Purmerend",
+   "titel": "ICT diensten Waterlands Archief",
+   "datum": "2026-09-27",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/441686",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "auditrecht",
+    "backup_herstel",
+    "datalocatie_eu",
+    "dpia",
+    "geheimhouding",
+    "iso27001",
+    "licentie",
+    "meldplicht_datalek",
+    "mfa_toegang",
+    "mvi_duurzaam",
+    "opleiding",
+    "patch_updates",
+    "pentest",
+    "reactietijd_oplostijd",
+    "sancties_rusland",
+    "subverwerkers",
+    "versleuteling",
+    "verwerkersovereenkomst",
+    "verzekering"
+   ]
+  },
+  "fys-parkeren": {
+   "tender": "441731",
+   "organisatie": "Gemeente Leiden",
+   "titel": "A04.113.2026 Dienstverlening Parkeerhandhaving",
+   "datum": "2026-09-27",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/441731",
+   "themas": []
+  },
+  "ict-werkplek": {
+   "tender": "441747",
+   "organisatie": "Hoogheemraadschap De Stichtse Rijnlanden",
+   "titel": "ict-hardware infra (2027)",
+   "datum": "2026-09-27",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/441747",
+   "themas": [
+    "backup_herstel",
+    "beschikbaarheid_sla",
+    "exit_overdracht",
+    "geheimhouding",
+    "incidentmelding_termijn",
+    "licentie",
+    "meldplicht_datalek",
+    "mvi_duurzaam",
+    "patch_updates",
+    "reactietijd_oplostijd",
+    "sancties_rusland",
+    "social_return",
+    "vendor_lock_in",
+    "vernietiging",
+    "verzekering"
+   ]
+  },
+  "vei-camera": {
+   "tender": "441945",
+   "organisatie": "Gemeente Almere",
+   "titel": "Cameratoezicht",
+   "datum": "2026-09-30",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/441945",
+   "themas": [
+    "aansprakelijkheid",
+    "ai",
+    "algemene_voorwaarden",
+    "archief",
+    "auditrecht",
+    "beschikbaarheid_sla",
+    "boete",
+    "certificaat_audit",
+    "dpia",
+    "geheimhouding",
+    "incidentmelding_termijn",
+    "iso27001",
+    "licentie",
+    "logging",
+    "meldplicht_datalek",
+    "mfa_toegang",
+    "mvi_duurzaam",
+    "nis2_bbn",
+    "open_standaarden",
+    "opleiding",
+    "patch_updates",
+    "pentest",
+    "reactietijd_oplostijd",
+    "sancties_rusland",
+    "social_return",
+    "vernietiging",
+    "versleuteling",
+    "verwerkersovereenkomst",
+    "verzekering",
+    "vog_screening"
+   ]
+  },
+  "inh-juridisch": {
+   "tender": "441987",
+   "organisatie": "Provincie Overijssel",
+   "titel": "EA Flexibele schil WOO verzoeken Provincie Overijssel en Gemeente Dalfsen",
+   "datum": "2026-09-30",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/441987",
+   "themas": [
+    "aansprakelijkheid",
+    "ai",
+    "algemene_voorwaarden",
+    "auditrecht",
+    "beschikbaarheid_sla",
+    "bio",
+    "certificaat_audit",
+    "continuiteit_escrow",
+    "datalocatie_eu",
+    "dpia",
+    "exit_overdracht",
+    "geheimhouding",
+    "iso27001",
+    "iso_overig",
+    "meldplicht_datalek",
+    "mvi_duurzaam",
+    "nis2_bbn",
+    "opleiding",
+    "pentest",
+    "sancties_rusland",
+    "subverwerkers",
+    "toegankelijkheid",
+    "vernietiging",
+    "verwerkersovereenkomst",
+    "verzekering"
+   ]
+  },
+  "fys-verkeer": {
+   "tender": "442025",
+   "organisatie": "Gemeente Haarlem",
+   "titel": "Groot Onderhoud VRI's 2027-2030",
+   "datum": "2026-09-30",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/442025",
+   "themas": [
+    "aansprakelijkheid",
+    "algemene_voorwaarden",
+    "iso_overig",
+    "mvi_duurzaam",
+    "verzekering"
+   ]
+  },
+  "vei-brandweer": {
+   "tender": "442210",
+   "organisatie": "Veiligheidsregio Midden- en West-Brabant",
+   "titel": "Schuimblusvoertuigen (IIB)",
+   "datum": "2026-10-01",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/442210",
+   "themas": [
+    "backup_herstel",
+    "datalocatie_eu",
+    "exit_overdracht",
+    "mvi_duurzaam",
+    "open_standaarden",
+    "opleiding",
+    "patch_updates",
+    "reactietijd_oplostijd",
+    "telemetrie"
+   ]
+  },
+  "soc-wmo": {
+   "tender": "442407",
+   "organisatie": "Gemeente Utrechtse Heuvelrug",
+   "titel": "Wmo Huishoudelijke ondersteuning - Reguliere openstelling 2027",
+   "datum": "2026-10-01",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/442407",
+   "themas": [
+    "aansprakelijkheid",
+    "auditrecht",
+    "boete",
+    "certificaat_audit",
+    "datalocatie_eu",
+    "geheimhouding",
+    "incidentmelding_termijn",
+    "iso27001",
+    "meldplicht_datalek",
+    "reactietijd_oplostijd",
+    "sancties_rusland",
+    "verzekering",
+    "vog_screening"
+   ]
+  }
+ }
+};
+
+</script>
+<script>
 // Recente TenderNed-tenders als voorbeeld bij de gekozen soort inkoop (dataset uit PR 63, js/recente-tenders.js).
 // Toont: de CPV-code die het meest wordt gebruikt (voorstel voor uw tender) en de nieuwste tenders van dezelfde soort,
 // eerst van hetzelfde soort organisatie. Alleen ter informatie: het niveau en de eisen hangen er niet van af.
@@ -5806,9 +7397,77 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       (top.length > 1 ? '<p class="tn-klein">Ook gebruikt: ' + top.slice(1).map(function (c) { return esc(c.cpv) + ' ' + esc(c.omschrijving) + ' (' + c.aantal + ')'; }).join('; ') + '.</p>' : '') +
       '<p><strong>Nieuwste tenders' + (SOORT[a.organisatieGroep] ? ', eerst van uw soort organisatie' : '') + ':</strong></p><ul class="recent__lijst">' +
       vb.map(function (t) { return '<li>' + esc(t.datum) + ', ' + esc(t.organisatie) + ': <a href="' + esc(t.url) + '" target="_blank" rel="noopener">' + esc(t.titel) + '<span class="verborgen"> (opent in een nieuw tabblad)</span></a></li>'; }).join('') + '</ul>' +
+      documentenHtml(a) +
       '<p class="tn-klein">Bron: TenderNed, ' + (CS.recenteTendersMeta ? CS.recenteTendersMeta.aantal + ' recente tenders in ' + CS.recenteTendersMeta.soorten + ' soorten' : 'recente tenders') + ', nieuwste van deze soort ' + esc(nieuw) + '. De indeling in soorten is automatisch en kan afwijken. Het SEAL-niveau en de eisen hangen hier niet van af.</p></div></details>';
   }
-  CS.recent = { html: html, cpvTop: function (id, n) { return cpvTop(lijst(id), n || 3); }, voorstelCpv: voorstelCpv, voorbeelden: function (a, n) { return voorbeelden(lijst(a.tender), a.organisatieGroep, n || 5); } };
+  // Wat er in de documenten van een echte recente tender stond, naast ons sjabloon (PR 66, CS.tenderDocumenten).
+  // Zonder die data toont dit niets.
+  var TEKEN = { gedekt: ['&#10003;', 'regelt ons sjabloon'], deels: ['&#126;', 'regelt ons sjabloon deels'], gat: ['&#10007;', 'staat niet in ons sjabloon'] };
+  function documentenHtml(a) {
+    var td = CS.tenderDocumenten, d = td && td.perSoort ? td.perSoort[a.tender] : null;
+    function arr(x) { return Array.isArray(x) ? x : []; }
+    if (!d || !arr(d.themas).length) return '';
+    var dek = {}; arr(td.dekking).forEach(function (x) { dek[x.thema] = x; });
+    var namen = td.namen || {};
+    return '<p><strong>In de tenderdocumenten van ' + esc(d.organisatie) + ' (' + esc(d.datum) + ', <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.titel) + '</a>) stonden:</strong></p><ul class="recent__themas">' +
+      arr(d.themas).map(function (t) {
+        var x = dek[t] || {}, tk = TEKEN[x.status] || TEKEN.gat;
+        return '<li class="recent__thema recent__thema--' + esc(x.status || 'gat') + '"><span aria-hidden="true">' + tk[0] + '</span> ' + esc(namen[t] || x.naam || t) + ' <span class="tn-klein">(' + tk[1] + ')</span></li>';
+      }).join('') + '</ul><p class="tn-klein">Gevonden met vaste zoekpatronen in het programma van eisen, de leidraad en de conceptovereenkomst; geen taalmodel. Wat niet in ons sjabloon staat, is een aanbeveling: u kiest zelf.</p>';
+  }
+  CS.recent = { html: html, documentenHtml: documentenHtml, cpvTop: function (id, n) { return cpvTop(lijst(id), n || 3); }, voorstelCpv: voorstelCpv, voorbeelden: function (a, n) { return voorbeelden(lijst(a.tender), a.organisatieGroep, n || 5); } };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+// Context en richtlijnen uit een bestand (wens Octavian 10 dec): Word (.docx) of tekst (.txt, .md).
+// Alles gebeurt in de browser; het bestand verlaat de computer niet. Alleen de tekst wordt bewaard.
+(function (root) {
+  var CS = root.CS = root.CS || {};
+  function u16(b, i) { return b[i] | (b[i + 1] << 8); }
+  function u32(b, i) { return (b[i] | (b[i + 1] << 8) | (b[i + 2] << 16) | (b[i + 3] << 24)) >>> 0; }
+  async function inflate(bytes) {
+    var ds = new DecompressionStream('deflate-raw');
+    var uit = new Response(new Blob([bytes]).stream().pipeThrough(ds));
+    return new Uint8Array(await uit.arrayBuffer());
+  }
+  // Zoek één onderdeel in een zip (docx) via de centrale map.
+  async function zipOnderdeel(b, naam) {
+    var eocd = -1;
+    for (var i = b.length - 22; i >= Math.max(0, b.length - 66000); i--) { if (u32(b, i) === 0x06054b50) { eocd = i; break; } }
+    if (eocd < 0) throw new Error('Dit is geen geldig Word-bestand (.docx).');
+    var n = u16(b, eocd + 10), p = u32(b, eocd + 16);
+    for (var k = 0; k < n; k++) {
+      if (u32(b, p) !== 0x02014b50) break;
+      var methode = u16(b, p + 10), comp = u32(b, p + 20), ln = u16(b, p + 28), lx = u16(b, p + 30), lc = u16(b, p + 32), lok = u32(b, p + 42);
+      var nm = new TextDecoder().decode(b.subarray(p + 46, p + 46 + ln));
+      if (nm === naam) {
+        var start = lok + 30 + u16(b, lok + 26) + u16(b, lok + 28), data = b.subarray(start, start + comp);
+        return methode === 0 ? data : inflate(data);
+      }
+      p += 46 + ln + lx + lc;
+    }
+    throw new Error('In dit bestand staat geen Word-tekst.');
+  }
+  function xmlNaarTekst(xml) {
+    function ont(t) { return t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&'); }
+    return xml.split(/<\/w:p>/).map(function (par) {
+      var m, uit = '', re = /<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:tab\/>|<w:br\/>/g;
+      while ((m = re.exec(par))) uit += m[1] != null ? ont(m[1]) : (m[0] === '<w:tab/>' ? '\t' : '\n');
+      return uit.trim();
+    }).filter(Boolean).join('\n');
+  }
+  async function leesTekst(bestand) {
+    var naam = String(bestand && bestand.name || '').toLowerCase();
+    if (/\.(txt|md)$/.test(naam)) return (await bestand.text()).trim();
+    if (/\.doc$/.test(naam)) throw new Error('Oude Word-bestanden (.doc) kunnen wij niet lezen. Sla het op als .docx en probeer opnieuw.');
+    if (!/\.docx$/.test(naam)) throw new Error('Kies een Word-bestand (.docx) of een tekstbestand (.txt).');
+    if (typeof DecompressionStream === 'undefined') throw new Error('Uw browser kan dit Word-bestand niet uitpakken. Plak de tekst in het vak.');
+    var b = new Uint8Array(await bestand.arrayBuffer());
+    return xmlNaarTekst(new TextDecoder().decode(await zipOnderdeel(b, 'word/document.xml')));
+  }
+  CS.contextBestand = { leesTekst: leesTekst, xmlNaarTekst: xmlNaarTekst };
+  if (typeof module !== 'undefined' && module.exports) module.exports = CS.contextBestand;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
@@ -5970,15 +7629,19 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (z) { return '<w:' + z + ' w:val="single" w:sz="4" w:space="0" w:color="999999"/>'; }).join('') +
       '</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>';
   }
+  // Groot grijs CONCEPT schuin over elke pagina, zoals in de Haagse conceptovereenkomst (VML-watermerk in de kop).
+  var WATERMERK = '<w:r><w:pict><v:shapetype id="_x0000_t136" coordsize="21600,21600" o:spt="136" adj="10800" path="m@7,l@8,m@5,21600l@6,21600e"><v:path textpathok="t" o:connecttype="custom"/><v:textpath on="t" fitshape="t"/></v:shapetype>' +
+    '<v:shape id="ConceptWatermerk" o:spid="_x0000_s2049" type="#_x0000_t136" style="position:absolute;margin-left:0;margin-top:0;width:520pt;height:130pt;rotation:315;z-index:-251654144;mso-position-horizontal:center;mso-position-horizontal-relative:margin;mso-position-vertical:center;mso-position-vertical-relative:margin" fillcolor="#c8c8c8" stroked="f">' +
+    '<v:fill opacity=".5"/><v:textpath style="font-family:&quot;Arial&quot;;font-size:1pt" string="CONCEPT"/></v:shape></w:pict></w:r>';
   function koptekstXml(o, kleur) {
     var rechts = [o.status, o.demo ? 'Demo' : ''].filter(Boolean).join(' · ');
-    return KOP + '<w:hdr ' + NS + NS_TEKENING + '><w:p><w:pPr><w:pStyle w:val="Koptekst"/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="' + kleur + '"/></w:pBdr></w:pPr>' +
+    return KOP + '<w:hdr ' + NS + NS_TEKENING + ' xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office"><w:p><w:pPr><w:pStyle w:val="Koptekst"/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="' + kleur + '"/></w:pBdr></w:pPr>' +
       (o.logoVak ? runXml({ t: ' ' + o.logoVak + ' ' }, '<w:color w:val="888888"/><w:sz w:val="16"/><w:szCs w:val="16"/><w:bdr w:val="single" w:sz="4" w:space="0" w:color="AAAAAA"/>') + '<w:r><w:t xml:space="preserve">  </w:t></w:r>' : '') +
       (runXml({ t: o.kopLinks || o.organisatie || '', b: true }, '<w:color w:val="' + kleur + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>')) +
       (rechts ? '<w:r><w:tab/></w:r>' + (/^concept$/i.test(o.status || '')
         // Groot CONCEPT bovenaan elke pagina (wens Octavian 10 dec).
         ? runXml({ t: 'CONCEPT', b: true }, '<w:color w:val="C00000"/><w:sz w:val="56"/><w:szCs w:val="56"/><w:spacing w:val="20"/>') + (o.demo ? runXml({ t: '  demo' }, '<w:color w:val="888888"/><w:sz w:val="16"/>') : '')
-        : runXml({ t: rechts, b: true }, '<w:color w:val="' + kleur + '"/>')) : '') + '</w:p>' + (o.kopRegel2 ? '<w:p><w:pPr><w:pStyle w:val="Koptekst"/></w:pPr>' + runXml({ t: o.kopRegel2 }, '<w:color w:val="555555"/><w:sz w:val="16"/><w:szCs w:val="16"/>') + '</w:p>' : '') + '</w:hdr>';
+        : runXml({ t: rechts, b: true }, '<w:color w:val="' + kleur + '"/>')) : '') + (o.watermerk ? WATERMERK : '') + '</w:p>' + (o.kopRegel2 ? '<w:p><w:pPr><w:pStyle w:val="Koptekst"/></w:pPr>' + runXml({ t: o.kopRegel2 }, '<w:color w:val="555555"/><w:sz w:val="16"/><w:szCs w:val="16"/>') + '</w:p>' : '') + '</w:hdr>';
   }
   function voettekstXml(o) {
     var veld = function (code) { return '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ' + code + ' </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'; };
@@ -6092,17 +7755,24 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
 
   // Opmaak van het contract per organisatie, nagebouwd naar echte, openbare conceptovereenkomsten op TenderNed.
   // Alleen de vorm (voorblad, kop, aanhef, overwegingen, ondertekening, paraaf) komt uit die stukken; de eisen niet.
-  // Namen van echte ondertekenaars zijn bewust weggelaten. Geen logo's (hergebruik niet toegestaan).
+  // Namen van echte ondertekenaars zijn bewust weggelaten. Logo staat één keer groot op het voorblad (eisenrapport.js).
   var TN = 'https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/';
-  var BRON = {
-    'Den Haag': { label: 'Concept Overeenkomst e-depot, gemeente Den Haag (aanbesteding 210162) en Overeenkomst Nieuw Haags Bibliotheeksysteem (210078)', url: TN + '247525/documenten/7560759/content' },
-    'Amsterdam': { label: 'Model Raamcontract Recovery Audit, gemeente Amsterdam, versie 1.0 van 16 december 2021 (bijlage 1, TenderNed 258801)', url: TN + '258801/documenten/7403053/content' },
-    'Rijksoverheid': { label: 'Concept Dienstverleningsovereenkomst ARVODI-2025, ministerie van BZK, Re-design CSO (bijlage A, TenderNed 449423, november 2026)', url: TN + '449423/documenten/15274791/content' }
+  // Eén sjabloon voor iedereen (uniformiteit, wens Octavian 10 dec): de opbouw van de Concept Overeenkomst e-depot Den Haag
+  // (bijlage 4, aanbesteding 210162, TenderNed). Per organisatie verschillen alleen logo, kleur, letter, partij en plaats.
+  var EDEPOT = { label: 'Concept Overeenkomst e-depot, gemeente Den Haag (bijlage 4, aanbesteding 210162, TenderNed)', url: TN + '247525/documenten/7560759/content' };
+  var ORG = {
+    'Den Haag': { plaats: 'Den Haag', afdeling: '[directie]', partij: 'De gemeente Den Haag, zetelende te 2511 BT Den Haag aan het Spui 70, te dezen rechtsgeldig vertegenwoordigd door [functie, naam], daartoe aangewezen door de Burgemeester van Den Haag krachtens artikel 171 Gemeentewet en artikel 10:3, eerste lid Algemene Wet Bestuursrecht, hierna te noemen: Opdrachtgever,' },
+    'Amsterdam': { plaats: 'Amsterdam', afdeling: '[directie]', partij: 'De gemeente Amsterdam, zetelende te 1011 PN Amsterdam aan de Amstel 1, te dezen rechtsgeldig vertegenwoordigd door [functie, naam], daartoe gemachtigd door de Burgemeester van Amsterdam krachtens artikel 171 Gemeentewet en artikel 10:3, eerste lid Algemene Wet Bestuursrecht, hierna te noemen: Opdrachtgever,' },
+    'Rotterdam': { plaats: 'Rotterdam', afdeling: '[cluster]', partij: 'De gemeente Rotterdam, zetelende te 3011 AD Rotterdam aan de Coolsingel 40, te dezen rechtsgeldig vertegenwoordigd door [functie, naam], daartoe gemachtigd door de Burgemeester van Rotterdam krachtens artikel 171 Gemeentewet en artikel 10:3, eerste lid Algemene Wet Bestuursrecht, hierna te noemen: Opdrachtgever,' },
+    'Purmerend': { plaats: 'Purmerend', afdeling: '[afdeling]', partij: 'De gemeente Purmerend, zetelende te 1441 DM Purmerend aan de Purmersteenweg 42, te dezen rechtsgeldig vertegenwoordigd door [functie, naam], daartoe gemachtigd door de Burgemeester van Purmerend krachtens artikel 171 Gemeentewet en artikel 10:3, eerste lid Algemene Wet Bestuursrecht, hierna te noemen: Opdrachtgever,' },
+    'Rijksoverheid': { plaats: 'Den Haag', afdeling: '[directie]', rijk: true }
   };
+  var BRON = {}; Object.keys(ORG).forEach(function (k) { BRON[k] = EDEPOT; });
 
   function p(t, b) { return { soort: 'p', runs: [{ t: t, b: !!b }] }; }
-  function kop(t) { return { soort: 'h2', runs: [{ t: t }] }; }
-  function li(t) { return { soort: 'li', runs: [{ t: t }] }; }
+  function vet(t) { return { soort: 'p', runs: [{ t: t, b: true }] }; }
+  function lid(nr, t) { return { soort: 'lid', nr: nr, runs: [{ t: t }] }; }
+  function midden(t, b, sz, voor) { return { soort: 'voorblad', voor: voor || 0, runs: [{ t: t, b: !!b, sz: sz, kleur: '000000' }] }; }
   function cel(t, b) { return { runs: [{ t: String(t), b: !!b }] }; }
   function teken(links, rechts) {
     var n = Math.max(links.length, rechts.length), rijen = [];
@@ -6110,110 +7780,45 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     return { soort: 'tabel', rand: false, rijen: rijen };
   }
 
-  // ctx: { wie, kort, naam, datum, kenmerk, niveauZin, voorwaarden, kleur, demoRegel }
-  var OPMAAK = {
-    'Den Haag': function (c) {
-      return {
-        kopLinks: 'Gemeente Den Haag', kopRegel2: 'Overeenkomst ' + c.naam + ' · kenmerk ' + c.kenmerk,
-        voetregels: ['Paraaf Opdrachtgever: ……………            Paraaf Leverancier: ……………', c.demoRegel],
-        voor: [
-          { soort: 'voorblad', voor: 2400, runs: [{ t: 'Concept Overeenkomst', b: true, sz: 28, kleur: c.kleur }] },
-          { soort: 'voorblad', runs: [{ t: c.naam, b: true, sz: 28, kleur: '333333' }] },
-          { soort: 'voorblad', runs: [{ b: true, t: 'Looptijd: 4 jaar, met tweemaal een verlengoptie van 12 maanden', sz: 28, kleur: '333333' }] },
-          { soort: 'voorblad', voor: 600, runs: [{ b: true, t: 'Gemeente Den Haag', sz: 28, kleur: '333333' }] },
-          { soort: 'voorblad', runs: [{ b: true, t: '-', sz: 28, kleur: '333333' }] },
-          { soort: 'voorblad', runs: [{ b: true, t: '[in te vullen door Leverancier]', sz: 28, kleur: '333333' }] },
-          { soort: 'voorblad', voor: 600, runs: [{ t: 'Kenmerk ' + c.kenmerk + ' · ' + c.datum, sz: 18, kleur: '555555' }] },
-          { soort: 'pagina' },
-          kop('ONDERGETEKENDEN'),
-          p('1. De gemeente Den Haag, zetelende te 2511 BT Den Haag aan het Spui 70, te dezen rechtsgeldig vertegenwoordigd door [naam en functie ondertekenaar], daartoe aangewezen door de burgemeester op grond van artikel 171 Gemeentewet en artikel 10:3 Algemene wet bestuursrecht, hierna te noemen: "Opdrachtgever";'),
-          p('en'),
-          p('2. [in te vullen door Leverancier: volledige statutaire naam], statutair gevestigd te [plaats], ingeschreven bij de Kamer van Koophandel onder nummer [KvK-nummer], te dezen rechtsgeldig vertegenwoordigd door [naam en functie], hierna te noemen: "Leverancier";'),
-          p('hierna gezamenlijk te noemen: "Partijen",'),
-          kop('OVERWEGENDE DAT'),
-          li('Opdrachtgever een Europese aanbesteding heeft gehouden voor ' + c.naam + ' en de opdracht aan Leverancier heeft gegund;'),
-          li(c.niveauZin),
-          li('op deze overeenkomst van toepassing zijn: ' + c.voorwaarden + ';'),
-          li('Partijen in deze overeenkomst vastleggen onder welke voorwaarden Leverancier de dienst levert;'),
-          kop('KOMEN HET VOLGENDE OVEREEN')
-        ],
-        na: [
-          kop('ONDERTEKENING'),
-          p('Aldus op de laatste van de twee hierna genoemde data overeengekomen en in tweevoud ondertekend,'),
-          teken(['Gemeente Den Haag', 'Den Haag, ' + c.datum, '', '', '……………………………………', '[naam en functie ondertekenaar]'],
-                ['Leverancier', '[plaats], [datum]', '', '', '……………………………………', '[naam en functie ondertekenaar]'])
-        ]
-      };
-    },
-    'Amsterdam': function (c) {
-      return {
-        kopLinks: 'Gemeente Amsterdam', kopRegel2: 'Versie 1.0 · Datum ' + c.datum + ' · Raamcontract ' + c.naam,
-        voetregels: ['Paraaf Gemeente: ……………            Paraaf Contractant: ……………', c.demoRegel],
-        voor: [
-          { soort: 'voorblad', voor: 2400, runs: [{ t: 'Raamcontract', b: true, sz: 42, kleur: c.kleur }] },
-          { soort: 'voorblad', runs: [{ t: c.naam, b: true, sz: 28, kleur: '202020' }] },
-          { soort: 'voorblad', voor: 600, runs: [{ t: 'Gemeente Amsterdam · kenmerk ' + c.kenmerk, sz: 21, kleur: '202020' }] },
-          { soort: 'voorblad', runs: [{ t: 'Versie 1.0 · ' + c.datum, sz: 18, kleur: '555555' }] },
-          { soort: 'pagina' },
-          kop('PARTIJEN'),
-          p('1. Gemeente Amsterdam, in deze vertegenwoordigd door [naam en functie ondertekenaar] van de gemeente Amsterdam, gevestigd te 1011 PN Amsterdam aan de Amstel 1, hierna te noemen: de Gemeente,'),
-          p('en'),
-          p('2. [in te vullen door Contractant: volledige naam], statutair gevestigd te [adres], ingeschreven in de Kamer van Koophandel onder nummer [KvK-nummer], te dezen rechtsgeldig vertegenwoordigd door [naam en functie], hierna te noemen: de Contractant.'),
-          p('Bestaat de Contractant uit een combinatie van bedrijven, dan zijn alle tot deze combinatie behorende partijen hoofdelijk aansprakelijk voor alle uit dit Raamcontract voortvloeiende verplichtingen. Een nieuwe onderaannemer inschakelen kan alleen met schriftelijke toestemming van de Gemeente.'),
-          kop('NEMEN HET VOLGENDE IN AANMERKING'),
-          li('a. De doelstelling, context, voorschriften en eisen bij de uitvoering van de opdracht zijn vastgelegd in de aanbestedingsleidraad met kenmerk ' + c.kenmerk + ';'),
-          li('b. ' + c.niveauZin),
-          li('c. De Gemeente wenst naar aanleiding van de gunning dit Raamcontract met de Contractant te sluiten;'),
-          li('d. Dit Raamcontract legt de wederzijdse rechten en verplichtingen tussen partijen vast, zoals die bij de uitvoering van de opdracht gelden. Van toepassing zijn: ' + c.voorwaarden + '.'),
-          kop('EN KOMEN DAAROM OVEREEN')
-        ],
-        na: [
-          kop('ONDERTEKENING'),
-          p('Aldus in tweevoud opgemaakt en ondertekend te Amsterdam op ' + c.datum + '.'),
-          teken(['Namens de Gemeente', '', '', '_______________________', '[naam en functie ondertekenaar]'],
-                ['Namens Contractant', '', '', '_______________________', '[naam en functie ondertekenaar]'])
-        ]
-      };
-    },
-    'Rijksoverheid': function (c) {
-      var min = /^ministerie/i.test(c.wie) ? c.wie.replace(/^Ministerie/, 'het ministerie') : 'het ministerie';
-      return {
-        kopLinks: c.wie, kopRegel2: 'Kenmerk: ' + c.kenmerk,
-        voetregels: ['Paraaf Opdrachtgever: ……………            Paraaf Opdrachtnemer: ……………', c.demoRegel],
-        voor: [
-          { soort: 'voorblad', voor: 2000, runs: [{ t: 'Concept Dienstverleningsovereenkomst op basis van de ARVODI-2025', b: true, sz: 32, kleur: c.kleur }] },
-          { soort: 'voorblad', voor: 400, runs: [{ b: true, t: 'tussen', sz: 32, kleur: '333333' }] },
-          { soort: 'voorblad', runs: [{ b: true, t: min, sz: 32, kleur: '333333' }] },
-          { soort: 'voorblad', runs: [{ b: true, t: 'en', sz: 32, kleur: '333333' }] },
-          { soort: 'voorblad', runs: [{ b: true, t: '[Opdrachtnemer]', sz: 32, kleur: '333333' }] },
-          { soort: 'voorblad', voor: 400, runs: [{ b: true, t: 'inzake ' + c.naam + ' met kenmerk ' + c.kenmerk, sz: 32, kleur: '333333' }] },
-          { soort: 'pagina' },
-          p('Contractnummer: ' + c.kenmerk),
-          p('NAW-gegevens Opdrachtnemer, IBAN, KvK-nummer: [in te vullen door Opdrachtnemer]'),
-          kop('De ondergetekenden:'),
-          p('1. De Staat der Nederlanden, waarvan de zetel is gevestigd te Den Haag, hierbij vertegenwoordigd door de minister van ' + min.replace(/^het ministerie van\s*/i, '') + ', namens deze, [naam en functie ondertekenaar], hierna te noemen: Opdrachtgever,'),
-          p('en'),
-          p('2. [in te vullen door Opdrachtnemer: volledige naam en rechtsvorm], (statutair) gevestigd te [plaats], hierbij vertegenwoordigd door [naam en functie], hierna te noemen: Opdrachtnemer.'),
-          p('Hierna gezamenlijk te noemen: de Partijen.'),
-          kop('OVERWEGENDE DAT:'),
-          li('Opdrachtgever behoefte heeft aan ' + c.naam + ';'),
-          li(c.niveauZin),
-          li('Opdrachtnemer zich in voldoende mate op de hoogte heeft gesteld van wat Opdrachtgever met de opdracht wil bereiken;'),
-          li('Partijen de daaruit voortvloeiende rechtsverhouding schriftelijk wensen vast te leggen in een Overeenkomst;'),
-          kop('KOMEN OVEREEN:'),
-          p('In deze Overeenkomst wordt een aantal begrippen met een beginhoofdletter gebruikt. De betekenis daarvan staat in artikel 1 van de ARVODI-2025. Van toepassing zijn: ' + c.voorwaarden + '.')
-        ],
-        na: [
-          kop('Ondertekening'),
-          p('Aldus op de laatste van de twee hierna genoemde data overeengekomen en in tweevoud ondertekend,'),
-          teken(['Plaats: Den Haag', 'Datum: ' + c.datum, 'De minister van ' + min.replace(/^het ministerie van\s*/i, '') + ',', 'namens deze,', '', '……………………………………', '[naam en functie ondertekenaar]'],
-                ['Plaats: [plaats]', 'Datum: [datum]', '[naam Opdrachtnemer],', 'namens deze,', '', '……………………………………', '[naam en functie gevolmachtigde]'])
-        ]
-      };
-    }
-  };
+  // ctx: { wie, kort, naam, datum, kenmerk, niveauZin, voorwaarden, kleur, demoRegel, titelSz, tekstSz }
+  function eDepot(sleutel, c) {
+    var o = ORG[sleutel], wie = c.wie || sleutel, T = c.titelSz || 28, G = c.tekstSz || 18, jaar = new Date().getFullYear();
+    var partij = o.rijk
+      ? 'De Staat der Nederlanden, waarvan de zetel is gevestigd te Den Haag, te dezen vertegenwoordigd door de ' + String(wie).replace(/^(het\s+)?ministerie van/i, 'Minister van') + ', namens deze [functie, naam], krachtens het Mandaatbesluit van het ' + String(wie).replace(/^Ministerie/, 'ministerie') + ', hierna te noemen: Opdrachtgever,'
+      : o.partij;
+    return {
+      kopLinks: wie, kopRegel2: 'Overeenkomst ' + c.naam + ' · kenmerk ' + c.kenmerk,
+      voetregels: ['Overeenkomst ' + c.naam, 'Paraaf Opdrachtgever: ……………            Paraaf Leverancier: ……………', c.demoRegel],
+      voor: [
+        midden('Concept Overeenkomst ' + c.naam, true, T, 600),
+        midden(o.afdeling, true, T, 300), midden('[' + (jaar + 1) + '-' + (jaar + 5) + ']', true, T),
+        midden(wie, true, T, 300), midden('-', true, T, 120), midden('[Leverancier]', true, T, 120),
+        { soort: 'pagina' },
+        midden('OVEREENKOMST', true, G), midden(c.naam, true, G), midden('Kenmerk ' + c.kenmerk, false, G),
+        vet('ONDERGETEKENDEN,'),
+        lid('1.', partij),
+        lid('2.', '[volledige statutaire naam Leverancier], statutair gevestigd te [plaats] en kantoor houdende aan de [straat], [postcode] te [plaats], ingeschreven in het handelsregister onder nummer [KvK-nummer], te dezen rechtsgeldig vertegenwoordigd door [functie, naam], hierna te noemen: Leverancier,'),
+        p('Hierna gezamenlijk te noemen: Partijen en elk afzonderlijk: Partij,'),
+        vet('OVERWEGENDE DAT:'),
+        lid('1.', 'Opdrachtgever behoefte heeft aan ' + c.naam + ';'),
+        lid('2.', c.niveauZin),
+        lid('3.', 'Opdrachtgever, om te kunnen voorzien in voornoemde behoefte, een Europese openbare aanbestedingsprocedure ' + c.naam + ' met kenmerk ' + c.kenmerk + ' heeft gepubliceerd en partijen heeft uitgenodigd tot het doen van een inschrijving;'),
+        lid('4.', 'Leverancier op [datum] een Inschrijving heeft gedaan met kenmerk [kenmerk];'),
+        lid('5.', 'Leverancier middels het indienen van de Inschrijving kenbaar heeft gemaakt in staat en bereid te zijn de opdracht uit te voeren conform de door Opdrachtgever gestelde eisen en voorwaarden, zoals opgenomen in de Aanbestedingsdocumenten en onderhavige Overeenkomst;'),
+        lid('6.', 'Opdrachtgever uitgegaan is van het criterium van de beste prijs-kwaliteitverhouding;'),
+        lid('7.', 'op deze Overeenkomst van toepassing zijn: ' + c.voorwaarden + ';'),
+        lid('8.', 'Partijen thans een Overeenkomst wensen aan te gaan, waarin is vastgelegd het raamwerk voor de contractuele voorwaarden die van toepassing zijn op de door Leverancier gedurende de looptijd van de Overeenkomst te verrichten ICT Prestaties.'),
+        vet('VERKLAREN TE ZIJN OVEREENGEKOMEN ALS VOLGT:')
+      ],
+      na: [
+        p('Aldus op de laatste van de twee hierna genoemde data overeengekomen en in tweevoud ondertekend,'),
+        teken([wie, o.plaats + ', [datum]', '', '', '[functienaam ondertekenaar]', '[naam ondertekenaar]'],
+              ['Leverancier', '[Plaats], [datum]', '', '', '[naam Leverancier]', '[functie en naam ondertekenaar]'])
+      ]
+    };
+  }
 
-  function voor(sleutel, ctx) { var f = OPMAAK[sleutel]; if (!f) return null; var r = f(ctx); r.bron = BRON[sleutel]; return r; }
+  function voor(sleutel, ctx) { if (!ORG[sleutel]) return null; var r = eDepot(sleutel, ctx || {}); r.bron = BRON[sleutel]; return r; }
   // Kenmerk: vast per organisatie en tender, zodat Word en rapport hetzelfde tonen.
   function kenmerk(kort, naam, jaar) {
     var h = 0, s = String(kort) + '|' + String(naam);
@@ -6221,7 +7826,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     return 'DEMO-' + jaar + '-' + String(h % 100000).padStart(5, '0');
   }
 
-  CS.contractOpmaak = { voor: voor, kenmerk: kenmerk, BRON: BRON, organisaties: Object.keys(OPMAAK) };
+  CS.contractOpmaak = { voor: voor, kenmerk: kenmerk, BRON: BRON, organisaties: Object.keys(ORG) };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
@@ -6353,7 +7958,44 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var ap = pasToe(state, eisen, r, ef.niveau);
     eisen = ap.eisen; r = ap.ruw;
     v = Object.assign({}, v, { eis: ef.niveau, voorgesteld: ef.voorgesteld, afwijkt: ef.afwijkt, reden: ef.reden, wie: ef.wie, uitleg: v.uitleg });
+    r = Object.assign({}, r, { afvallers: lijst(r.afvallers).map(function (a) { return verrijkAfvaller(a, eisen, t, ef.niveau); }) });
     return { niveau: v, ruw: r, eisen: eisen, geenIct: geen, afvallers: lijst(r.afvallers).filter(function (a) { return a.zichtbaar; }), alleAfvallers: lijst(r.afvallers) };
+  }
+
+  // Motivering per eis die afvalt (opdracht: uitleg bij elke eis die afvalt, herleidbaar). Drie verbeteringen, alleen weergave:
+  // 1. een eis voor een andere soort inkoop heet niet 'vervangen' of 'hoger niveau', ook al valt hij eerst op niveau af;
+  // 2. bij 'vervangen' staat welk artikel de strengere variant is (zelfde id-stam, bijv. locatie-1 -> locatie-2);
+  // 3. elke afvaller krijgt de bron van de eis, zodat de weglating herleidbaar is.
+  function stam(id) { return String(id || '').replace(/-\d+$/, ''); }
+  function soortLabel(id) { var t = lijst(CS.tendersoorten).filter(function (x) { return x.id === id; })[0]; return t ? t.label : id; }
+  function soortenTekst(ids) {
+    var l = lijst(ids).map(soortLabel);
+    if (l.length <= 4) return l.length > 1 ? l.slice(0, -1).join(', ') + ' en ' + l[l.length - 1] : (l[0] || '');
+    return l.slice(0, 4).join(', ') + ' en ' + (l.length - 4) + ' andere soorten';
+  }
+  // Opvolger als de id-stam niet overeenkomt (geen persoonsgegevens -> verwerkersrelatie enzovoort).
+  var OPVOLGER = { 'geen-persoonsgegevens': ['verwerkersrelatie', 'doelbinding'] };
+  function verrijkAfvaller(a, eisen, tender, niveau) {
+    var e = eisVan(a.id) || {}, uit = Object.assign({}, a, { bron: a.bron || e.bron || '' });
+    var ts = lijst(e.tendersoorten), anders = ts.length && tender && tender !== 'anders' && ts.indexOf(tender) < 0;
+    if (anders && (a.groep === 'vervangen' || a.groep === 'hoger-niveau' || a.groep === 'andere-tendersoort')) {
+      uit.groep = 'andere-tendersoort';
+      var waarom = String(e.afvalreden_tender || '').trim();
+      uit.reden = 'U koopt in: ' + soortLabel(tender) + '. Deze eis staat in de database voor ' + soortenTekst(ts) + '. ' +
+        (waarom ? waarom + (/[.!?]$/.test(waarom) ? '' : '.') + ' ' : '') +
+        'Het systeem neemt hem daarom niet op. Past hij toch bij deze inkoop, dan kan de jurist hem toevoegen met een reden; die keuze komt in het wijzigingslog.';
+      return uit;
+    }
+    if (a.groep === 'vervangen') {
+      var hi = Math.max.apply(null, lijst(e.niveaus).length ? e.niveaus : [0]);
+      var opvolgers = eisen.filter(function (x) { return x.id !== a.id && (stam(x.id) === stam(a.id) || lijst(OPVOLGER[a.id]).indexOf(x.id) >= 0); });
+      var opvolger = opvolgers[0];
+      uit.vervangenDoor = opvolger ? opvolger.id : '';
+      uit.reden = opvolger
+        ? 'Deze lichtere variant geldt tot en met SEAL-' + hi + '. Op SEAL-' + niveau + ' staat de strengere variant in het contract: ' + opvolgers.map(function (o) { return 'artikel "' + o.titel + '"'; }).join(' en ') + '. Twee varianten van dezelfde eis naast elkaar zouden elkaar tegenspreken.'
+        : 'Deze eis geldt tot en met SEAL-' + hi + '. Op SEAL-' + niveau + ' regelen strengere artikelen in het contract hetzelfde onderwerp' + (e.hoofdstuk ? ' (hoofdstuk ' + e.hoofdstuk + ')' : '') + '.';
+    }
+    return uit;
   }
 
   // ---------------------------------------------------------------- aanpassen met reden (workflowstap 7)
@@ -6365,10 +8007,10 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   var apReserve = {};
   function apNorm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
   function apSleutel(state) { return AP_VOORVOEGSEL + apNorm(aankoop(state).organisatie) + '|' + apNorm(aankoop(state).tender) + '|' + apNorm(aankoop(state).naam); }
-  function apLeeg() { return { weg: [], toegevoegd: [], gewijzigd: [], opgenomen: [] }; }
+  function apLeeg() { return { weg: [], toegevoegd: [], gewijzigd: [], opgenomen: [], afgetekend: {}, log: [] }; }
   function apSchoon(d) {
     var u = apLeeg();
-    if (d && typeof d === 'object') { u.weg = lijst(d.weg).filter(function (x) { return x && x.id; }); u.toegevoegd = lijst(d.toegevoegd).filter(function (x) { return x && x.id && x.tekst; }); u.gewijzigd = lijst(d.gewijzigd).filter(function (x) { return x && x.id && lijst(x.tekst).length; }); u.opgenomen = lijst(d.opgenomen).filter(function (x) { return x && x.id; }); }
+    if (d && typeof d === 'object') { u.weg = lijst(d.weg).filter(function (x) { return x && x.id; }); u.toegevoegd = lijst(d.toegevoegd).filter(function (x) { return x && x.id && x.tekst; }); u.gewijzigd = lijst(d.gewijzigd).filter(function (x) { return x && x.id && lijst(x.tekst).length; }); u.opgenomen = lijst(d.opgenomen).filter(function (x) { return x && x.id; }); if (d.afgetekend && typeof d.afgetekend === 'object') u.afgetekend = d.afgetekend; u.log = lijst(d.log); }
     return u;
   }
   function ap(state) {
@@ -6393,6 +8035,18 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     return niveau >= 2 && (!!e.kern || !!e.wettelijk || lijst(e.niveaus).length < 5);
   }
   function wieTekst(w) { w = String(w == null ? '' : w).trim(); return w || 'ambtenaar'; }
+  // Wie past aan: een ingelogde jurist (demo-login) gaat voor op het vrije veld.
+  function wieVan(state, w) { var j = state && state.jurist; return j && j.naam ? j.naam + ' (jurist)' : wieTekst(w); }
+  function nu() { return new Date().toISOString(); }
+  // Wijzigings- en aftekenlog: wie deed wat, wanneer en waarom. Nooit wissen, alleen aanvullen.
+  function apLog(state, actie, id, titel, reden, wie) {
+    var j = state && state.jurist;
+    ap(state).log.push({ tijd: nu(), wie: j && j.naam ? j.naam : wieTekst(wie), rol: j && j.naam ? 'jurist' : 'ambtenaar', actie: actie, eisId: id, titel: titel || '', reden: reden || '' });
+  }
+  function vervalAftekening(state, id, titel) {
+    var a = ap(state);
+    if (a.afgetekend[id]) { delete a.afgetekend[id]; apLog(state, 'aftekening vervallen', id, titel, 'De tekst is gewijzigd; de jurist moet opnieuw aftekenen.'); }
+  }
   function controleReden(soort, toelichting) {
     if (!SOORTEN[soort]) return 'Kies eerst waarom u deze eis aanpast.';
     if (!String(toelichting == null ? '' : toelichting).trim()) return 'Vul een toelichting in. Zonder toelichting mag een eis niet worden aangepast.';
@@ -6406,7 +8060,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (soort === 'tender' && volgtUitSeal(e, s.niveau.eis)) return { ok: false, fout: 'Deze eis volgt uit SEAL-' + s.niveau.eis + ' en wint van een functionele eis. Weghalen kan alleen als fout in het systeem.' };
     var a = ap(state);
     if (a.weg.filter(function (x) { return x.id === id; })[0]) return { ok: false, fout: 'Deze eis is al weggehaald.' };
-    a.weg.push({ id: id, titel: e.titel, soort: soort, reden: String(toelichting).trim(), door: wieTekst(wie), datum: new Date().toISOString().slice(0, 10) });
+    a.weg.push({ id: id, titel: e.titel, soort: soort, reden: String(toelichting).trim(), door: wieVan(state, wie), datum: new Date().toISOString().slice(0, 10), tijd: nu() });
+    apLog(state, 'weggehaald', id, e.titel, SOORTEN[soort] + ': ' + String(toelichting).trim(), wie); delete a.afgetekend[id];
     apBewaar(state);
     return { ok: true };
   }
@@ -6417,7 +8072,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (f) return { ok: false, fout: f };
     var a = ap(state), n = 1;
     a.toegevoegd.forEach(function (x) { var m = /^extra-(\d+)$/.exec(x.id); if (m) n = Math.max(n, Number(m[1]) + 1); });
-    a.toegevoegd.push({ id: 'extra-' + n, tekst: tekst, soort: soort, reden: String(toelichting).trim(), door: wieTekst(wie), datum: new Date().toISOString().slice(0, 10) });
+    a.toegevoegd.push({ id: 'extra-' + n, tekst: tekst, soort: soort, reden: String(toelichting).trim(), door: wieVan(state, wie), datum: new Date().toISOString().slice(0, 10), tijd: nu() });
+    apLog(state, 'toegevoegd', 'extra-' + n, tekst.slice(0, 90), SOORTEN[soort] + ': ' + String(toelichting).trim(), wie);
     apBewaar(state);
     return { ok: true };
   }
@@ -6429,7 +8085,9 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (f) return { ok: false, fout: f };
     var a = ap(state);
     a.gewijzigd = a.gewijzigd.filter(function (x) { return x.id !== id; });
-    a.gewijzigd.push({ id: id, tekst: leden, soort: soort, reden: String(toelichting).trim(), door: wieTekst(wie), datum: new Date().toISOString().slice(0, 10) });
+    a.gewijzigd.push({ id: id, tekst: leden, soort: soort, reden: String(toelichting).trim(), door: wieVan(state, wie), datum: new Date().toISOString().slice(0, 10), tijd: nu() });
+    var te = (eisVan(id) || {}).titel || id;
+    apLog(state, 'gewijzigd', id, te, SOORTEN[soort] + ': ' + String(toelichting).trim(), wie); vervalAftekening(state, id, te);
     apBewaar(state);
     return { ok: true };
   }
@@ -6438,7 +8096,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (!eisVan(id)) return { ok: false, fout: 'Deze eis staat niet in de database.' };
     var a = ap(state);
     if (a.opgenomen.filter(function (x) { return x.id === id; })[0]) return { ok: false, fout: 'Deze eis is al opgenomen.' };
-    a.opgenomen.push({ id: id, door: wieTekst(wie), datum: new Date().toISOString().slice(0, 10) });
+    a.opgenomen.push({ id: id, door: wieVan(state, wie), datum: new Date().toISOString().slice(0, 10), tijd: nu() });
+    apLog(state, 'opgenomen', id, (eisVan(id) || {}).titel || id, 'Opgenomen uit Misschien relevant', wie);
     apBewaar(state);
     return { ok: true };
   }
@@ -6448,8 +8107,10 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     a.toegevoegd = a.toegevoegd.filter(function (x) { return x.id !== id; });
     a.gewijzigd = a.gewijzigd.filter(function (x) { return x.id !== id; });
     a.opgenomen = a.opgenomen.filter(function (x) { return x.id !== id; });
+    var terug = tel() < n;
+    if (terug) { var tt = (eisVan(id) || {}).titel || id; apLog(state, 'teruggezet', id, tt, 'Aanpassing ongedaan gemaakt'); vervalAftekening(state, id, tt); }
     apBewaar(state);
-    return tel() < n;
+    return terug;
   }
   function pasToe(state, eisen, r, niveau) {
     var a = ap(state);
@@ -6510,10 +8171,12 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     return '<details class="er-aanpas er-wijzig print-verberg"><summary class="knop knop--secundair knop--klein">Wijzig</summary><div class="er-aanpas__vak" data-id="' + esc(e.id) + '">' +
       '<label class="veld__label" for="' + uid + '-tekst">Tekst van dit artikel (elk lid op een eigen regel)</label>' +
       '<textarea class="invoer er-wijzigtekst" id="' + uid + '-tekst" rows="' + Math.min(14, Math.max(5, lijst(e.tekst).length * 3)) + '">' + esc(huidig) + '</textarea>' +
-      (zwaar ? '<p class="r-klein"><strong>Deze eis volgt uit SEAL-' + niveau + ' en wint van een functionele eis.</strong> Weghalen kan alleen als fout in het systeem.</p>' : '') +
       redenVelden(uid, false) +
-      '<div class="er-knoppen"><button type="button" class="knop knop--primair knop--klein" data-actie="er-wijzig">Wijziging opslaan</button>' +
-      '<button type="button" class="knop knop--secundair knop--klein" data-actie="er-weg">Eis weghalen</button></div><p class="r-klein er-fout" role="alert" hidden></p></div></details>';
+      '<div class="er-knoppen"><button type="button" class="knop knop--primair knop--klein" data-actie="er-wijzig">Wijziging opslaan</button></div><p class="r-klein er-fout" role="alert" hidden></p></div></details>' +
+      '<details class="er-aanpas er-verwijder print-verberg"><summary class="knop knop--secundair knop--klein">Verwijder</summary><div class="er-aanpas__vak" data-id="' + esc(e.id) + '">' +
+      (zwaar ? '<p class="r-klein"><strong>Deze eis volgt uit SEAL-' + niveau + ' en wint van een functionele eis.</strong> Verwijderen kan alleen als fout in het systeem.</p>' : '') +
+      redenVelden(uid + '-v', false) +
+      '<div class="er-knoppen"><button type="button" class="knop knop--primair knop--klein" data-actie="er-weg">Eis verwijderen</button></div><p class="r-klein er-fout" role="alert" hidden></p></div></details>';
   }
   function redenVelden(uid, alleenSysteem) {
     return '<fieldset class="er-reden"><legend class="r-klein">Waarom?</legend>' +
@@ -6528,7 +8191,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       '<label class="r-klein">De eis (vrije tekst)<br><textarea class="er-tekst" rows="3"></textarea></label><br>' + redenVelden('er-nieuw', false) +
       '<button type="button" class="knop knop--secundair knop--klein" data-actie="er-toevoeg">Eis toevoegen</button><p class="r-klein er-fout" role="alert" hidden></p></div></details>';
   }
-  function terugKnop(id) { return ' <button type="button" class="knop knop--link knop--klein print-verberg" data-actie="er-terug" data-id="' + esc(id) + '">Terugzetten</button>'; }
+  function terugKnop(id) { return ' <button type="button" class="knop knop--secundair knop--klein print-verberg" data-actie="er-terug" data-id="' + esc(id) + '">Terugzetten</button>'; }
   var GEEN_ICT_HOOFDSTUK = { 'Algemeen': 1, 'Financieel en juridisch': 1, 'Specifiek voor deze tendersoort': 1 };
   var GEEN_ICT_EIS = { verwerkersrelatie: 1, doelbinding: 1, geheimhouding: 1, 'beveiliging-1': 1, incidenten: 1, meldplichten: 1, vernietiging: 1, 'bijlage-b': 1 };
   // Bronnen per eis uit de eisendatabase (database/, PR 51; js/eisendatabase.js is daar gegenereerd).
@@ -6554,19 +8217,22 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       else if (r.bron === 'esb') c = 'Aanbesteding Hilversum, ' + c.replace(/^ESB\s*/, '');
       else if (/^art\./.test(c) && KORT[r.bron]) c = KORT[r.bron] + ' ' + c;
       if (gezien[c]) return; gezien[c] = true;
-      uit.push({ tekst: c, url: b.url && !/^https:\/\/(www\.)?(tenderned\.nl|github\.com\/govtechnl\/onegov3-inkooptafel)\/?$/.test(b.url) ? b.url : '' });
+      uit.push({ tekst: c, url: b.url && !/^https:\/\/(www\.)?(tenderned\.nl|github\.com\/govtechnl\/onegov3-inkooptafel)\/?$/.test(b.url) ? b.url : '', geraadpleegd: /^bevestigd/.test(String(b.url_status || '')) ? GERAADPLEEGD : '' });
     });
     // Wet- en regelgeving eerst, SVB-concept daarna: op papier staan alleen de eerste twee.
     uit = uit.filter(function (b) { return !/^SVB-/.test(b.tekst); }).concat(uit.filter(function (b) { return /^SVB-/.test(b.tekst); }));
     if (eigen) uit.push({ tekst: 'eigen afleiding projectteam, december 2026', url: '' });
     return uit;
   }
+  // Datum waarop de bronlinks met de hand in een browser zijn geopend en vergeleken (database/bronnen.yaml, url_status 'bevestigd').
+  var GERAADPLEEGD = '10 december 2026';
   function bronHtml(id, ruw) {
     // Op papier alleen de eerste twee bronnen; de rest staat op het scherm, in Word en in de export.
-    return bronnenVan(id, ruw).map(function (b, i) {
+    var bb = bronnenVan(id, ruw), datum = bb.some(function (b) { return b.geraadpleegd; }) ? ' <span class="r-geraadpleegd">(links geraadpleegd op ' + GERAADPLEEGD + ')</span>' : '';
+    return bb.map(function (b, i) {
       var t = b.url ? '<a href="' + esc(b.url) + '" target="_blank" rel="noopener">' + esc(b.tekst) + '</a>' : esc(b.tekst);
       return i < 2 ? (i ? '; ' : '') + t : '<span class="r-meerbron">; ' + t + '</span>';
-    }).join('');
+    }).join('') + datum;
   }
   // Bron in gewone taal: interne werkbestanden van het team worden "eigen afleiding projectteam".
   function bronTekst(b) {
@@ -6802,7 +8468,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
           (e.aangepast ? '<span><strong>Aangepast:</strong> ' + esc(SOORTEN[e.aangepast.soort] || '') + '. ' + esc(e.aangepast.reden) + ' (' + esc(wieTekst(e.aangepast.door)) + ', ' + esc(e.aangepast.datum || '') + ')</span>' : '') +
           (e.opgenomen ? '<span><strong>Eerst niet gekozen:</strong> ' + esc(e.nietGekozenOmdat || '') + ' Opgenomen door ' + esc(wieTekst(e.opgenomen.door)) + '.</span>' : '') +
           '<span class="r-bron"><strong>Bron:</strong> ' + bronHtml(e.id, e.bron) + '</span></div>') +
-          (knoppen ? '<div class="er-artknoppen print-verberg">' + (e.extra || e.opgenomen ? terugKnop(e.id) : eisKnop(e, v.eis, 'er-r-' + e.id, state, v) + (e.aangepast ? terugKnop(e.id) : '')) + '</div>' : '') + '</div>';
+          (knoppen && CS.aftekenen ? CS.aftekenen.eisHtml(state, e) : '') + (knoppen ? '<div class="er-artknoppen print-verberg">' + (e.extra || e.opgenomen ? terugKnop(e.id) : eisKnop(e, v.eis, 'er-r-' + e.id, state, v) + (e.aangepast ? terugKnop(e.id) : '')) + '</div>' : '') + '</div>';
       }).join('') + '</div>';
     }).join('') + (knoppen ? toevoegHtml() : '');
     // 4. Alle eisen uit de database die niet zijn gekozen, met reden, plus een lijst "Misschien relevant" waaruit de ambtenaar zelf kiest.
@@ -6814,18 +8480,20 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       nietGekozen.forEach(function (a) { var g = a.groep || 'overig'; if (!per[g]) { per[g] = []; volg.push(g); } per[g].push(a); });
       volg.sort(function (x, y) { return (VOLG.indexOf(x) + 99) % 99 - (VOLG.indexOf(y) + 99) % 99; });
       var mr = misschienRelevant(state, s);
-      h += '<h2>4. Eisen uit de database die niet zijn gekozen (' + nietGekozen.length + ')</h2><p class="r-klein">De database heeft ' + (s.eisen.length + nietGekozen.length) + ' eisen. Elke eis die niet in het contract staat, staat hieronder met de reden.</p>';
+      h += '<details class="r-sectie" id="r-niet-gekozen"><summary><h2>4. Eisen uit de database die niet zijn gekozen (' + nietGekozen.length + ')</h2></summary><div class="r-sectie__inhoud"><p>De database heeft ' + (s.eisen.length + nietGekozen.length) + ' eisen. Elke eis die niet in het contract staat, staat hieronder met de reden en de bron.</p>';
       if (mr.length) {
         h += '<h3>Misschien relevant: u kiest zelf (' + mr.length + ')</h3><p class="r-klein">Deze eisen zijn niet automatisch gekozen, maar kunnen bij uw inkoop passen. Het systeem beslist dit niet: u kiest. Een opgenomen eis komt als artikel in het contract.</p><ul class="r-afvallers r-misschien">' +
-          mr.map(function (a) { return '<li><strong>' + esc(a.titel) + '.</strong> <span class="r-klein">Waarom misschien: ' + esc(a.waarom) + ' Waarom niet gekozen: ' + esc(a.reden || '') + '</span>' +
+          mr.map(function (a) { return '<li><strong class="r-afv-titel">' + esc(a.titel) + '</strong><span class="r-afv-reden"><strong>Waarom misschien:</strong> ' + esc(a.waarom) + '</span><span class="r-afv-reden"><strong>Waarom niet gekozen:</strong> ' + esc(a.reden || '') + '</span>' +
             (knoppen ? ' <button type="button" class="knop knop--secundair knop--klein print-verberg" data-actie="er-opnemen" data-id="' + esc(a.id) + '">Opnemen in contract</button>' : '') + '</li>'; }).join('') + '</ul>';
       }
       h += volg.map(function (g) {
           if (g === 'geen-ict') return '<h3>' + esc(GROEP[g]) + ' (' + per[g].length + ')</h3><p class="r-klein">De leverancier bewaart en beheert geen gegevens voor u. Daarom vervallen: ' +
             esc(per[g].map(function (a) { return a.titel; }).join(', ')) + '.</p>';
           return '<h3>' + esc(GROEP[g] || (g.charAt(0).toUpperCase() + g.slice(1).replace(/-/g, ' '))) + ' (' + per[g].length + ')</h3><ul class="r-afvallers">' +
-            per[g].map(function (a) { return '<li><strong>' + esc(a.titel) + '.</strong> <span class="r-klein">' + esc(a.reden || '') + '</span>' + (knoppen && g === 'weggehaald' ? terugKnop(a.id) : '') + '</li>'; }).join('') + '</ul>';
+            per[g].map(function (a) { return '<li><strong class="r-afv-titel">' + esc(a.titel) + '</strong><span class="r-afv-reden"><strong>Reden:</strong> ' + esc(a.reden || '') + '</span>' +
+              (a.bron ? '<span class="r-afv-reden r-bron"><strong>Bron van de eis:</strong> ' + bronHtml(a.id, a.bron) + '</span>' : '') + (knoppen && g === 'weggehaald' ? terugKnop(a.id) : '') + '</li>'; }).join('') + '</ul>';
         }).join('');
+      h += '</div></details>';
     }
     h += aanpasHtml(state);
     var reg = register(state, s);
@@ -6855,7 +8523,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   }
 
   // ---------------------------------------------------------------- Word-contract in huisstijl (CS.docx uit PR 40)
-  function docxBytes(state) {
+  function docxBytes(state, soort) {
     var s = selectie(state); if (!s || !CS.docx) return null;
     var hs = huisstijl(state), wie = opdrachtgever(state), naam = aankoop(state).naam || tenderLabel(state);
     var p = function (t, b) { return { soort: 'p', runs: [{ t: t, b: !!b }] }; };
@@ -6873,21 +8541,109 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var niveauZin = s.geenIct ? 'de opdracht geen ICT-dienst omvat, zodat geen SEAL-niveau nodig is;' : 'de gegevens en de dienst zijn ingedeeld op SEAL-niveau ' + s.niveau.eis + ' van het EU Cloud Sovereignty Framework' + (s.niveau.streef > s.niveau.eis ? ', met extra punten bij de gunning voor SEAL-' + s.niveau.streef : '') + ';';
     var datumNu = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
     var om = CS.contractOpmaak && CS.contractOpmaak.voor(hs.naam, { wie: wie, kort: orgKort(state), naam: naam, datum: datumNu, kleur: hs.kleur,
-      kenmerk: CS.contractOpmaak.kenmerk(orgKort(state), naam, new Date().getFullYear()), niveauZin: niveauZin, voorwaarden: String(hs.voorwaarden || '').replace(/\.$/, ''), demoRegel: demoRegel(state) });
+      kenmerk: CS.contractOpmaak.kenmerk(orgKort(state), naam, new Date().getFullYear()), niveauZin: niveauZin, tekstSz: hs.zet ? Math.round(hs.zet.grootte * 2) : 18, voorwaarden: String(hs.voorwaarden || '').replace(/\.$/, ''), demoRegel: demoRegel(state) });
     if (om) {
       var slotregel = p('Beschermingsniveau: ' + (s.geenIct ? 'geen SEAL-niveau nodig.' : 'SEAL ' + s.niveau.eis + '.') + ' De onderbouwing en de volledige eisen staan hieronder; zij gaan voor als zij strenger zijn dan de algemene voorwaarden.', true);
       var bronregel = { soort: 'klein', runs: [{ t: 'Opmaak nagebouwd naar: ' + om.bron.label + ', ' + om.bron.url }] };
-      return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, zet: hs.zet, voorbladMidden: hs.naam !== 'Amsterdam', kopLinks: om.kopLinks, kopRegel2: om.kopRegel2, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.font,
+      return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, zet: hs.zet, voorbladMidden: true, watermerk: true, kopLinks: om.kopLinks, kopRegel2: om.kopRegel2, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.font,
         voetregels: om.voetregels, status: 'Concept', demo: true,
-        blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(metCpv(om.voor, state, hs.zet), [slotregel, { soort: 'pagina' }], CS.docx.vanHtml(html(state, true)), om.na, [bronregel]) });
+        blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(metCpv(om.voor, state, hs.zet), [slotregel], CS.docx.vanHtml(inhoudVoor(state, soort)), om.na, [bronregel]) });
     }
     var na = [{ soort: 'h2', runs: [{ t: 'Ondertekening' }] }, p('Aldus overeengekomen en in tweevoud ondertekend,'),
       p((huisstijl(state).plaats || orgKort(state)) + ', ..................          ..................., ..................'), p('[naam en functie ondertekenaar]          [naam en functie Leverancier]')];
-    return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, zet: hs.zet, voorbladMidden: hs.naam !== 'Amsterdam', kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.font,
+    return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, zet: hs.zet, voorbladMidden: true, watermerk: true, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.font,
       voetregels: ['Paraaf Opdrachtgever:            Paraaf Leverancier:', demoRegel(state)], status: 'Concept', demo: true,
-      blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(metCpv(voor, state, hs.zet), CS.docx.vanHtml(html(state, true)), na) });
+      blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(metCpv(voor, state, hs.zet), CS.docx.vanHtml(inhoudVoor(state, soort)), na) });
   }
 
+
+  // ---- Downloads voor de ambtenaar en de jurist (wens Octavian 10 dec) ----
+  // soort: 'schoon' = alleen de artikelen (de tender zoals die de markt op gaat); 'motivering' = alles, met per eis waarom, bron,
+  // bewijs en proportionaliteit en de eisen die niet gekozen zijn met reden; leeg = zoals voorheen.
+  function inhoudVoor(state, soort) {
+    if (soort === 'motivering') {
+      var rl = String(aankoop(state).richtlijnen || '').trim();
+      return (rl ? '<h2>Richtlijnen van de opdrachtgever</h2><p>' + esc(rl) + '</p>' : '') + html(state, false);
+    }
+    var h = html(state, true);
+    if (soort !== 'schoon') return h;
+    var a = h.indexOf('<h2>3. De eisen'); if (a < 0) return h;
+    var b = h.indexOf('<h2>4. ', a);
+    return h.slice(a, b < 0 ? undefined : b).replace(/^<h2>[^<]*<\/h2>(\s*<p class="r-klein">[\s\S]*?<\/p>)?/, '<h2>Bepalingen</h2>');
+  }
+  function tekstUitDocx(bytes) {
+    // Onze docx is een zip zonder compressie: document.xml staat leesbaar in de bytes.
+    var t = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8').decode(bytes) : Buffer.from(bytes).toString('utf8');
+    var a = t.indexOf('<w:body>'), b = t.indexOf('</w:body>');
+    return t.slice(a, b).split('</w:p>').map(function (p) {
+      return p.replace(/<w:tab\/>/g, ' ').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
+    }).filter(Boolean);
+  }
+  // Alle plekken die nog ingevuld of gecontroleerd moeten worden, met het artikel waar ze staan.
+  function invulpunten(state) {
+    var bytes = docxBytes(state, 'schoon'); if (!bytes) return [];
+    var plek = 'Voorblad en partijen', uit = [];
+    tekstUitDocx(bytes).forEach(function (r) {
+      var m = r.match(/^(Artikel\s+\d+[^\[]{0,80}|Ondertekening|ONDERTEKENING|Partijen|PARTIJEN|De ondergetekenden|ONDERGETEKENDEN)/);
+      if (m && r.length < 120) plek = m[1].trim();
+      (r.match(/\[[^\]\[]{2,160}\]/g) || []).forEach(function (x) {
+        if (/^\[\d+\]$/.test(x)) return;
+        uit.push({ plek: plek, wat: x.replace(/^\[|\]$/g, ''), wie: /leverancier|kvk|opdrachtnemer|inschrijver/i.test(x + r) && !/opdrachtgever/i.test(x) ? 'Leverancier' : 'Opdrachtgever', zin: r.length > 220 ? r.slice(0, 217) + '...' : r });
+      });
+    });
+    return uit;
+  }
+  // Wijzigingslog: wie veranderde wat, wanneer en waarom (voor de jurist). Ook aftekeningen als de site die bijhoudt.
+  function wijzigingslog(state) {
+    var a = ap(state), rijen = [];
+    var titel = function (id) { return ((eisVan(id) || {}).titel) || id; };
+    var ACTIE = { weg: 'Eis weggehaald', toegevoegd: 'Eis toegevoegd', gewijzigd: 'Tekst aangepast', opgenomen: 'Opgenomen uit aanbevelingen', teruggezet: 'Teruggezet', afgetekend: 'Afgetekend door jurist', 'aftekening vervallen': 'Aftekening vervallen' };
+    // Het log van de site (ap(state).log) is de bron als het er is: elke actie met tijd, naam en rol.
+    if (Array.isArray(a.log) && a.log.length) {
+      return a.log.map(function (x) { return { datum: String(x.tijd || '').replace('T', ' ').slice(0, 16), door: wieTekst(x.wie) + (x.rol ? ' (' + x.rol + ')' : ''), wat: ACTIE[x.actie] || x.actie || '', eis: x.titel || titel(x.eisId), reden: x.reden || '' }; });
+    }
+    a.weg.forEach(function (x) { rijen.push({ datum: x.datum || '', door: wieTekst(x.door || x.wie), wat: 'Eis weggehaald', eis: titel(x.id), reden: (x.soort ? x.soort + ': ' : '') + (x.reden || x.toelichting || '') }); });
+    a.toegevoegd.forEach(function (x) { rijen.push({ datum: x.datum || '', door: wieTekst(x.door || x.wie), wat: 'Eis toegevoegd', eis: x.titel || x.id, reden: (x.soort ? x.soort + ': ' : '') + (x.reden || x.toelichting || '') }); });
+    a.gewijzigd.forEach(function (x) { rijen.push({ datum: x.datum || '', door: wieTekst(x.door || x.wie), wat: 'Tekst aangepast', eis: titel(x.id), reden: (x.soort ? x.soort + ': ' : '') + (x.reden || x.toelichting || '') }); });
+    a.opgenomen.forEach(function (x) { rijen.push({ datum: x.datum || '', door: wieTekst(x.door || x.wie), wat: 'Opgenomen uit aanbevelingen', eis: titel(x.id), reden: x.reden || '' }); });
+    var af = a.afgetekend || (state && state.aftekening) || [];
+    (Array.isArray(af) ? af : Object.keys(af).map(function (k) { var v = af[k] || {}; v.id = v.id || k; return v; })).forEach(function (x) {
+      rijen.push({ datum: x.datum || x.tijd || '', door: wieTekst(x.door || x.jurist) + (x.rol ? ' (' + x.rol + ')' : ''), wat: 'Afgetekend door jurist' + (x.methode ? ' via ' + x.methode : ''), eis: titel(x.id), reden: x.opmerking || x.reden || '' });
+    });
+    rijen.sort(function (p, q) { return String(p.datum).localeCompare(String(q.datum)); });
+    return rijen;
+  }
+  function csvVan(koppen, rijen) {
+    var c = function (v) { v = String(v == null ? '' : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    return '﻿' + [koppen.map(function (k) { return c(k[1]); }).join(';')].concat(rijen.map(function (r) { return koppen.map(function (k) { return c(r[k[0]]); }).join(';'); })).join('\r\n');
+  }
+  function lijstDocx(state, titel, uitleg, koppen, rijen, leeg) {
+    var hs = huisstijl(state), wie = opdrachtgever(state);
+    var t = function (v, kop) { return { runs: [{ t: String(v == null ? '' : v), b: !!kop }], kop: !!kop }; };
+    var blokken = [{ soort: 'logo', hoogte: 1.6 }, { soort: 'h1', runs: [{ t: titel }] }, { soort: 'p', runs: [{ t: (aankoop(state).naam || tenderLabel(state)).replace(/^Voorbeeld:\s*/, '') + ' · ' + wie + ' · ' + new Date().toLocaleDateString('nl-NL') }] },
+      { soort: 'klein', runs: [{ t: uitleg }] }];
+    if (rijen.length) blokken.push({ soort: 'tabel', rijen: [koppen.map(function (k) { return t(k[1], true); })].concat(rijen.map(function (r) { return koppen.map(function (k) { return t(r[k[0]]); }); })) });
+    else blokken.push({ soort: 'p', runs: [{ t: leeg }] });
+    return CS.docx.maak({ titel: titel, organisatie: wie, logo: hs.logo, zet: hs.zet, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.font,
+      voetregels: [demoRegel(state)], status: 'Concept', demo: true, blokken: blokken });
+  }
+  var KOP_INVUL = [['plek', 'Waar'], ['wat', 'Wat invullen of controleren'], ['wie', 'Wie'], ['zin', 'Zin in het contract']];
+  var KOP_LOG = [['datum', 'Datum'], ['door', 'Door'], ['wat', 'Wat'], ['eis', 'Eis'], ['reden', 'Reden']];
+  // Alle downloads in één lijst: { naam, mime, bytes|tekst }. Het scherm (Front-end) maakt de knoppen.
+  function downloads(state) {
+    var DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', CSV = 'text/csv;charset=utf-8', sl = slug(state);
+    var inv = invulpunten(state), log = wijzigingslog(state);
+    return [
+      { id: 'schoon', label: 'Tender (schoon)', naam: 'tender-' + sl + '.docx', mime: DOCX, bytes: docxBytes(state, 'schoon') },
+      { id: 'motivering', label: 'Tender met motivering', naam: 'tender-' + sl + '-met-motivering.docx', mime: DOCX, bytes: docxBytes(state, 'motivering') },
+      { id: 'invullen', label: 'Nog in te vullen (' + inv.length + ')', naam: 'in-te-vullen-' + sl + '.docx', mime: DOCX,
+        bytes: lijstDocx(state, 'Nog in te vullen of te controleren', 'Alle plekken in de tender met [ ]. Opdrachtgever vult vóór publicatie in; Leverancier vult in bij inschrijving.', KOP_INVUL, inv, 'Er staat niets meer open.') },
+      { id: 'invullen-csv', label: 'Nog in te vullen (CSV)', naam: 'in-te-vullen-' + sl + '.csv', mime: CSV, tekst: csvVan(KOP_INVUL, inv) },
+      { id: 'wijzigingslog', label: 'Wijzigingslog voor de jurist (' + log.length + ')', naam: 'wijzigingslog-' + sl + '.docx', mime: DOCX,
+        bytes: lijstDocx(state, 'Wijzigingslog', 'Elke wijziging ten opzichte van de goedgekeurde eisen, met naam, datum en reden. Voor de jurist die de tender aftekent.', KOP_LOG, log, 'Geen wijzigingen: alle eisen komen ongewijzigd uit de goedgekeurde database.') },
+      { id: 'wijzigingslog-csv', label: 'Wijzigingslog (CSV)', naam: 'wijzigingslog-' + sl + '.csv', mime: CSV, tekst: csvVan(KOP_LOG, log) }
+    ];
+  }
   function slug(state) { return String(aankoop(state).naam || 'tender').toLowerCase().replace(/^voorbeeld:\s*/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tender'; }
   // In de artifact-viewer gaat een download via claude.use('downloads'); daarbuiten via een gewone link.
   function linkDownload(inhoud, type, naam) {
@@ -6914,23 +8670,64 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   function downloadJson(state) { var s = selectie(state); return s ? download(CS.selectie.exportJson(s.ruw, { voorstel: s.niveau.voorgesteld, onderbouwing: CS.tenderNiveau.keuzeTekst(state) }), 'application/json', 'eisenset-' + slug(state) + '.json') : null; }
 
   // Blok op het scherm Resultaat.
+  // Kloof tussen de demo en hoe het moet worden (wens Octavian 10 dec): één keer, algemeen, voor de opdrachtgever.
+  function kloofHtml() {
+    return '<div class="melding melding--info kloof"><p><strong>Nu en straks.</strong> In deze demo zijn de eisen in de database een concept van het projectteam. ' +
+      'Ze zijn nog niet door juristen goedgekeurd, nog niet allemaal volledig SMART uitgewerkt en nog niet op mazen (loopholes) getoetst. ' +
+      'Straks is elke eis in de database vooraf goedgekeurd door juristen, volledig SMART en zonder mazen. De jurist van uw organisatie tekent daarna per tender elke eis af. ' +
+      'De demo laat zien hoe de werkwijze gaat, niet dat de tekst juridisch klopt.</p></div>';
+  }
+  function tenderDownloads(state) {
+    var l = [];
+    try { l = CS.eisenRapport.downloads ? lijst(CS.eisenRapport.downloads(state)) : []; } catch (x) { l = []; }
+    return l;
+  }
+  var DL_DOEL = {
+    schoon: 'Om te publiceren: het contract in de huisstijl van uw organisatie, zonder verantwoording.',
+    motivering: 'Voor het dossier: elke eis met waarom en bron, uw context en richtlijnen, en de eisen die niet zijn gekozen met hun reden.',
+    invullen: 'Alle plekken die u of de jurist nog moet invullen, per artikel.',
+    'invullen-csv': 'Dezelfde invulpunten als tabel.',
+    wijzigingslog: 'Voor de jurist: wie wat heeft aangepast of afgetekend, wanneer en waarom.',
+    'wijzigingslog-csv': 'Hetzelfde log als tabel, voor het archief.'
+  };
+  function vrij(naam) { return /invul|log/i.test(String(naam || '')); }
+  function downloadsHtml(state) {
+    var klaar = !CS.aftekenen || CS.aftekenen.klaar(state);
+    var dis = klaar ? '' : ' aria-disabled="true"';
+    var l = tenderDownloads(state), h = '<div class="er-downloads print-verberg" id="er-downloads"><h2 class="tussenkop">Downloads</h2>' +
+      (klaar ? '' : '<p class="aft-slot">De tender kunt u downloaden zodra een jurist alle eisen heeft afgetekend. De lijst met invulpunten en het log kunt u nu al downloaden, om aan de jurist te geven.</p>') +
+      '<ul class="downloads">';
+    function rij(knop, doel) { return '<li>' + knop + ' <span class="downloads__doel">' + doel + '</span></li>'; }
+    if (l.length) {
+      l.forEach(function (x, i) {
+        var v = vrij((x.id || '') + ' ' + (x.naam || ''));
+        h += rij('<button type="button" class="knop ' + (i === 0 ? 'knop--primair' : 'knop--secundair') + ' knop--klein" data-actie="er-dl" data-i="' + i + '"' + (v ? '' : dis) + '>' + esc(x.label || x.titel || x.naam) + '</button>', esc(DL_DOEL[x.id] || x.omschrijving || x.naam));
+      });
+    } else {
+      if (CS.docx) h += rij('<button type="button" class="knop knop--primair knop--klein" data-actie="er-word"' + dis + '>Tender om te publiceren (Word)</button>', 'Het contract in de huisstijl van uw organisatie, zonder verantwoording.');
+      h += rij('<button type="button" class="knop knop--secundair knop--klein" data-actie="er-print"' + dis + '>Tender met motivering (printen of als PDF)</button>', 'Elke eis met waarom en bron, en de eisen die niet zijn gekozen met hun reden.');
+    }
+    if (CS.aftekenen && !l.filter(function (x) { return /log/i.test((x.id || '') + (x.naam || '')); }).length) {
+      h += rij('<button type="button" class="knop knop--secundair knop--klein" data-actie="er-log">Wijzigings- en aftekenlog (CSV)</button>', 'Wie wat heeft aangepast of afgetekend, wanneer en waarom. Voor het dossier en de jurist.');
+    }
+    h += rij('<button type="button" class="knop knop--secundair knop--klein" data-actie="er-csv"' + dis + '>Eisenset (CSV)</button> <button type="button" class="knop knop--secundair knop--klein" data-actie="er-json"' + dis + '>Eisenset (JSON)</button>', 'Alle eisen en afvallers als tabel, voor uw inkoopsysteem of Excel.');
+    return h + '</ul><p class="veld__fout er-dl-fout" role="alert" hidden></p></div>';
+  }
   function blok(state) {
     var s = selectie(state);
     if (!s) return '';
-    return '<h2 class="tussenkop">Uw eisen voor deze tender</h2>' +
+    return '<h2 class="tussenkop">Uw eisen voor deze tender</h2>' + kloofHtml() +
       '<div class="melding melding--succes"><p>' + s.eisen.length + ' eisen passen bij ' + (s.geenIct ? 'deze inkoop zonder ICT-dienst' : 'SEAL-' + s.niveau.eis + ' en bij wat u inkoopt') + '. Elke eis heeft een bron. ' +
       s.alleAfvallers.length + ' eisen vallen af, elk met een reden.</p></div>' +
-      '<div class="knoppenrij print-verberg">' +
-      (CS.docx ? '<button type="button" class="knop knop--primair" data-actie="er-word">Download het contract (Word)</button>' : '') +
-      '<button type="button" class="knop knop--secundair" data-actie="er-print">Print het rapport</button>' +
-      '<button type="button" class="knop knop--secundair" data-actie="er-csv">Eisenset als CSV</button>' +
-      '<button type="button" class="knop knop--secundair" data-actie="er-json">Eisenset als JSON</button></div>' +
+      '<div class="er-aftekenvak">' + (CS.aftekenen ? CS.aftekenen.paneelHtml(state) : '') + '</div>' +
+      '<div class="er-downloadvak">' + downloadsHtml(state) + '</div>' +
       '<details class="uitklap er-uitklap" open><summary>Rapport: niveau, eisen, bronnen en verantwoording</summary><div class="uitklap__inhoud er-rapportvak">' + html(state, false, { knoppen: true }) + '</div></details>';
   }
 
   // Knoppen; app.js geeft geen eigen afhandeling voor deze acties.
   function koppel(el, state, app) {
     if (CS.tenderNiveau && CS.tenderNiveau.koppel) CS.tenderNiveau.koppel(el, state, app);
+    if (CS.aftekenen) CS.aftekenen.koppel(el, state, function () { ververs(); });
     // Enter in een tekstveld van dit blok mag het formulier niet naar de volgende stap sturen.
     el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('.er-aanpas')) e.stopPropagation(); }, true);
     function ververs() {
@@ -6939,6 +8736,9 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       var zetTerug = CS.onthoudOpen ? CS.onthoudOpen(vak) : function () {};
       if (vak) vak.innerHTML = html(state, false, { knoppen: true });
       zetTerug(vak);
+      var av = el.querySelector('.er-aftekenvak'), dv = el.querySelector('.er-downloadvak');
+      if (av && CS.aftekenen) { var zt2 = CS.onthoudOpen ? CS.onthoudOpen(av) : function () {}; av.innerHTML = CS.aftekenen.paneelHtml(state); zt2(av); }
+      if (dv) dv.innerHTML = downloadsHtml(state);
       try { root.scrollTo(root.pageXOffset || 0, y); } catch (x) {}
       if (app && typeof app.bewaar === 'function') app.bewaar();
     }
@@ -6960,13 +8760,22 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
           res = act === 'er-weg' ? weghalen(state, vak2.getAttribute('data-id'), f.soort, f.tekst, f.wie)
             : toevoegen(state, (vak2.querySelector('.er-tekst') || {}).value, f.soort, f.tekst, f.wie);
         }
-        if (res.ok) ververs(); else if (vak2) toon(vak2, res.fout || '');
+        if (res.ok) { var dt = ak.closest('details'); if (dt) dt.open = false; ververs(); } else if (vak2) toon(vak2, res.fout || '');
         return;
       }
       var k = e.target && e.target.closest ? e.target.closest('[data-actie^="er-"]') : null;
       if (!k) return;
       var a = k.getAttribute('data-actie');
-      if (a === 'er-word') downloadWord(state);
+      var l = a === 'er-dl' ? tenderDownloads(state) : [], item = a === 'er-dl' ? l[Number(k.getAttribute('data-i'))] : null;
+      var magAltijd = a === 'er-log' || (item && vrij((item.id || '') + ' ' + (item.naam || '')));
+      if (!magAltijd && CS.aftekenen && /^er-(word|print|csv|json|dl)$/.test(a) && !CS.aftekenen.klaar(state)) {
+        var m = el.querySelector('.er-dl-fout'), o = CS.aftekenen.overzicht(state);
+        if (m) { m.textContent = 'Nog ' + o.open.length + ' van ' + o.totaal + ' eisen zijn niet afgetekend door een jurist. Downloaden kan pas als alle eisen zijn afgetekend.'; m.hidden = false; }
+        return;
+      }
+      if (a === 'er-log') download('﻿' + CS.aftekenen.logCsv(state), 'text/csv', 'log-' + slug(state) + '.csv');
+      else if (a === 'er-dl' && item) download(item.bytes != null ? item.bytes : item.tekst, item.mime || 'application/octet-stream', item.naam);
+      else if (a === 'er-word') downloadWord(state);
       else if (a === 'er-csv') downloadCsv(state);
       else if (a === 'er-json') downloadJson(state);
       else if (a === 'er-print') {
@@ -6982,6 +8791,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var vak = document.getElementById('print-vak');
     if (!vak) { vak = document.createElement('div'); vak.id = 'print-vak'; document.body.appendChild(vak); }
     vak.innerHTML = r.outerHTML;
+    Array.prototype.forEach.call(vak.querySelectorAll('details.r-sectie'), function (d) { d.open = true; });
     document.body.classList.add('print-rapport');
   }
   function naPrint() {
@@ -6995,9 +8805,161 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (root.matchMedia) { try { root.matchMedia('print').addListener(function (m) { if (m.matches) voorPrint(); else naPrint(); }); } catch (x) { /* oud */ } }
   }
 
-  CS.eisenRapport = { bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
-    weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
+  CS.eisenRapport = { downloads: downloads, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
+    apBewaar: apBewaar, apLog: apLog, weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.eisenRapport;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+// Aftekenen per eis door een jurist (wens Octavian 10 dec): elke eis staat volledig op de site en wordt door een
+// benoemde jurist afgetekend voordat de tender gedownload kan worden. Elke aftekening en elke wijziging komt in een log,
+// zodat later terug te zien is wie de verantwoordelijkheid voor welke eis nam.
+// DEMO: inloggen gaat hier met alleen een naam. In het echt via het inlogsysteem van de organisatie.
+(function (root) {
+  var CS = root.CS = root.CS || {};
+  function lijst(x) { return Array.isArray(x) ? x : []; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function er() { return CS.eisenRapport; }
+  function ap(state) { return er().aanpassingen(state); }
+  function sleutel(e) { return JSON.stringify(lijst(e && e.tekst)); }
+  function tijdNl(iso) {
+    try { return new Date(iso).toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+    catch (x) { return String(iso || '').replace('T', ' ').slice(0, 16); }
+  }
+  function eisen(state) { var s = er().selectie(state); return s ? s.eisen : []; }
+
+  function inloggen(state, naam, functie) {
+    naam = String(naam == null ? '' : naam).trim();
+    if (naam.length < 2) return { ok: false, fout: 'Vul uw volledige naam in.' };
+    state.jurist = { naam: naam, functie: String(functie == null ? '' : functie).trim() || 'jurist', rol: 'jurist', methode: 'demo-login', sinds: new Date().toISOString() };
+    er().apLog(state, 'ingelogd', '', '', 'Ingelogd als jurist (demo-login, alleen naam)');
+    er().apBewaar(state);
+    return { ok: true };
+  }
+  function uitloggen(state) {
+    if (state.jurist) { er().apLog(state, 'uitgelogd', '', '', ''); er().apBewaar(state); }
+    delete state.jurist;
+  }
+  // Geldig afgetekend: er is een aftekening en de tekst is sindsdien niet veranderd.
+  function status(state, e) {
+    var a = ap(state).afgetekend[e.id];
+    if (!a) return { ok: false };
+    if (a.tekst !== sleutel(e)) return { ok: false, vervallen: a };
+    return { ok: true, af: a };
+  }
+  function teken(state, e) {
+    var j = state.jurist;
+    ap(state).afgetekend[e.id] = { door: j.naam, functie: j.functie, rol: 'jurist', methode: j.methode, tijd: new Date().toISOString(), tekst: sleutel(e) };
+    er().apLog(state, 'afgetekend', e.id, e.titel, 'Eis volledig gelezen en goedgekeurd');
+  }
+  function aftekenen(state, id) {
+    if (!state.jurist) return { ok: false, fout: 'Log eerst in als jurist.' };
+    var e = eisen(state).filter(function (x) { return x.id === id; })[0];
+    if (!e) return { ok: false, fout: 'Deze eis staat niet in de tender.' };
+    teken(state, e); er().apBewaar(state);
+    return { ok: true };
+  }
+  function intrekken(state, id) {
+    if (!state.jurist) return { ok: false, fout: 'Log eerst in als jurist.' };
+    var a = ap(state).afgetekend[id];
+    if (!a) return { ok: false, fout: 'Deze eis is niet afgetekend.' };
+    delete ap(state).afgetekend[id];
+    var e = eisen(state).filter(function (x) { return x.id === id; })[0];
+    er().apLog(state, 'aftekening ingetrokken', id, e ? e.titel : id, 'Eerder afgetekend door ' + a.door);
+    er().apBewaar(state);
+    return { ok: true };
+  }
+  function aftekenenAlle(state, gelezen) {
+    if (!state.jurist) return { ok: false, fout: 'Log eerst in als jurist.' };
+    if (!gelezen) return { ok: false, fout: 'Bevestig eerst dat u alle open eisen volledig hebt gelezen.' };
+    var n = 0;
+    eisen(state).forEach(function (e) { if (!status(state, e).ok) { teken(state, e); n++; } });
+    er().apBewaar(state);
+    return { ok: true, aantal: n };
+  }
+  function overzicht(state) {
+    var al = eisen(state), open = al.filter(function (e) { return !status(state, e).ok; });
+    return { totaal: al.length, klaar: al.length - open.length, open: open, compleet: al.length > 0 && open.length === 0 };
+  }
+  function klaar(state) { return overzicht(state).compleet; }
+
+  // Per artikel in het rapport op het scherm.
+  function eisHtml(state, e) {
+    var st = status(state, e);
+    if (st.ok) return '<p class="aft aft--ok print-verberg"><span aria-hidden="true">&#10003;</span> Afgetekend door ' + esc(st.af.door) + ' (' + esc(st.af.functie || 'jurist') + ') op ' + esc(tijdNl(st.af.tijd)) + '.' +
+      (state.jurist ? ' <button type="button" class="knop knop--secundair knop--klein" data-actie="af-intrek" data-id="' + esc(e.id) + '">Aftekening intrekken</button>' : '') + '</p>';
+    var h = '<p class="aft aft--open print-verberg">' + (st.vervallen ? 'Aftekening vervallen: de tekst is gewijzigd na aftekening door ' + esc(st.vervallen.door) + '.' : 'Nog niet afgetekend door een jurist.');
+    if (state.jurist) h += ' <button type="button" class="knop knop--primair knop--klein" data-actie="af-teken" data-id="' + esc(e.id) + '">Aftekenen als ' + esc(state.jurist.naam) + '</button>';
+    else h += ' <a href="#aftekenen" class="r-klein">Log in als jurist om af te tekenen.</a>';
+    return h + '</p>';
+  }
+
+  var ACTIE = { afgetekend: 'Afgetekend', 'aftekening vervallen': 'Aftekening vervallen', weggehaald: 'Weggehaald', toegevoegd: 'Toegevoegd', gewijzigd: 'Tekst gewijzigd', opgenomen: 'Opgenomen', teruggezet: 'Teruggezet', ingelogd: 'Ingelogd', 'aftekening ingetrokken': 'Aftekening ingetrokken', uitgelogd: 'Uitgelogd' };
+  function paneelHtml(state) {
+    var o = overzicht(state), j = state.jurist, log = ap(state).log;
+    var pct = o.totaal ? Math.round(100 * o.klaar / o.totaal) : 0;
+    var h = '<section class="aftekenen print-verberg" id="aftekenen" aria-labelledby="aft-kop"><h2 class="tussenkop" id="aft-kop">Aftekenen door de jurist</h2>' +
+      '<p>Voordat de tender gedownload kan worden, tekent een jurist elke eis af. Zo ligt de verantwoordelijkheid voor elke eis bij een persoon, en kunt u later terugzien wie welke eis heeft goedgekeurd. Past iemand een eis daarna aan, dan vervalt de aftekening van die eis.</p>' +
+      '<p class="aft-demo"><strong>Demo:</strong> hier logt u in met alleen uw naam. In het echt logt de jurist in via het inlogsysteem van de organisatie, zodat vaststaat wie het is.</p>';
+    if (!j) {
+      h += '<div class="aft-login"><div class="veld"><label class="veld__label" for="aft-naam">Naam van de jurist</label><input class="invoer" type="text" id="aft-naam" autocomplete="name" data-enter-blijf="1"></div>' +
+        '<div class="veld"><label class="veld__label" for="aft-functie">Functie (niet verplicht)</label><input class="invoer" type="text" id="aft-functie" placeholder="bijvoorbeeld inkoopjurist" data-enter-blijf="1"></div>' +
+        '<button type="button" class="knop knop--primair" data-actie="af-login">Inloggen als jurist (demo)</button><p class="veld__fout aft-fout" role="alert" hidden></p></div>';
+    } else {
+      h += '<p class="aft-ingelogd">Ingelogd als <strong>' + esc(j.naam) + '</strong> (' + esc(j.functie) + ') sinds ' + esc(tijdNl(j.sinds)) + '. <button type="button" class="knop knop--link knop--klein" data-actie="af-uit">Uitloggen</button></p>';
+    }
+    h += '<p class="aft-voortgang"><strong>' + o.klaar + ' van ' + o.totaal + ' eisen afgetekend.</strong>' + (o.compleet ? ' U kunt de tender downloaden.' : ' Nog ' + o.open.length + ' open. Teken elke eis apart af, onder het artikel in het rapport hieronder.') + '</p>' +
+      '<div class="aft-balk" role="progressbar" aria-valuemin="0" aria-valuemax="' + o.totaal + '" aria-valuenow="' + o.klaar + '"><span style="width:' + pct + '%"></span></div>';
+    if (false) {
+      h += '<div class="aft-alles"><label class="vinkje"><input type="checkbox" id="aft-gelezen"><span>Ik heb alle ' + o.open.length + ' open eisen volledig gelezen en neem er de verantwoordelijkheid voor.</span></label>' +
+        '<button type="button" class="knop knop--secundair" data-actie="af-alles">Alle open eisen aftekenen</button><p class="veld__fout aft-fout2" role="alert" hidden></p></div>';
+    }
+    if (log.length) {
+      h += '<details class="uitklap aft-log"><summary>Wijzigings- en aftekenlog (' + log.length + ' regels)</summary><div class="uitklap__inhoud"><table class="tabel"><thead><tr><th>Tijd</th><th>Wie</th><th>Wat</th><th>Eis</th><th>Reden</th></tr></thead><tbody>' +
+        log.slice().reverse().slice(0, 200).map(function (x) {
+          return '<tr><td>' + esc(tijdNl(x.tijd)) + '</td><td>' + esc(x.wie) + ' (' + esc(x.rol) + ')</td><td>' + esc(ACTIE[x.actie] || x.actie) + '</td><td>' + esc(x.titel || x.eisId) + '</td><td>' + esc(x.reden) + '</td></tr>';
+        }).join('') + '</tbody></table></div></details>';
+    }
+    return h + '</section>';
+  }
+  function csvVeld(v) { v = String(v == null ? '' : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function logCsv(state) {
+    var rijen = [['tijd', 'wie', 'rol', 'actie', 'eis-id', 'eis', 'reden']].concat(ap(state).log.map(function (x) { return [x.tijd, x.wie, x.rol, x.actie, x.eisId, x.titel, x.reden]; }));
+    var per = eisen(state).map(function (e) { var st = status(state, e); return [e.id, e.titel, st.ok ? 'afgetekend' : (st.vervallen ? 'vervallen' : 'open'), st.ok ? st.af.door : '', st.ok ? st.af.tijd : '']; });
+    return rijen.map(function (r) { return r.map(csvVeld).join(';'); }).join('\r\n') + '\r\n\r\n' +
+      [['eis-id', 'eis', 'status', 'afgetekend door', 'tijd']].concat(per).map(function (r) { return r.map(csvVeld).join(';'); }).join('\r\n') + '\r\n';
+  }
+
+  function koppel(el, state, ververs) {
+    el.addEventListener('click', function (ev) {
+      var k = ev.target && ev.target.closest ? ev.target.closest('[data-actie^="af-"]') : null;
+      if (!k) return;
+      ev.preventDefault();
+      var a = k.getAttribute('data-actie'), res = { ok: true };
+      if (a === 'af-login') res = inloggen(state, (el.querySelector('#aft-naam') || {}).value, (el.querySelector('#aft-functie') || {}).value);
+      else if (a === 'af-uit') uitloggen(state);
+      else if (a === 'af-teken') res = aftekenen(state, k.getAttribute('data-id'));
+      else if (a === 'af-intrek') res = intrekken(state, k.getAttribute('data-id'));
+      else if (a === 'af-alles') res = aftekenenAlle(state, (el.querySelector('#aft-gelezen') || {}).checked);
+      if (!res.ok) {
+        var m = el.querySelector(a === 'af-alles' ? '.aft-fout2' : '.aft-fout');
+        if (m) { m.textContent = res.fout; m.hidden = false; }
+        return;
+      }
+      ververs();
+    });
+    el.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' && ev.target && (ev.target.id === 'aft-naam' || ev.target.id === 'aft-functie')) {
+        ev.preventDefault(); ev.stopPropagation();
+        var b = el.querySelector('[data-actie="af-login"]'); if (b) b.click();
+      }
+    }, true);
+  }
+
+  CS.aftekenen = { intrekken: intrekken, inloggen: inloggen, uitloggen: uitloggen, aftekenen: aftekenen, aftekenenAlle: aftekenenAlle, status: status, overzicht: overzicht, klaar: klaar,
+    eisHtml: eisHtml, paneelHtml: paneelHtml, logCsv: logCsv, koppel: koppel, tijdNl: tijdNl };
+  if (typeof module !== 'undefined' && module.exports) module.exports = CS.aftekenen;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
@@ -16722,7 +18684,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   // zodat een klik op een keuzelijst of knop niets dichtklapt (wens Octavian 10 dec).
   function sleutelDetails(d, tel) {
     var s = d.querySelector('summary');
-    var k = (d.id || '') + '|' + (s ? s.textContent.replace(/\d+/g, '#').replace(/\s+/g, ' ').trim() : '');
+    var k = (d.id || '') + '|' + (s ? s.textContent.replace(/(^|[^\w-])\d+/g, '$1#').replace(/\s+/g, ' ').trim() : '');
     tel[k] = (tel[k] || 0) + 1;
     return k + '#' + tel[k];
   }
@@ -17339,7 +19301,16 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       '<div class="verborgen" id="aankoop-organisatie-status" aria-live="polite"></div>' +
       '</div></div>' +
 
-      tenderVeld(a);
+      tenderVeld(a) + richtlijnenVeld(a);
+  }
+  // Optioneel vak voor context en richtlijnen (wens Octavian 10 dec). Gaat mee in de tender met motivering.
+  function richtlijnenVeld(a) {
+    return '<div class="veld"><label class="veld__label" for="aankoop-richtlijnen">Context en richtlijnen voor deze tender <span class="veld__optioneel">(niet verplicht)</span></label>' +
+      '<p class="veld__hint">Wat wilt u precies, wat is er bij deze tender bijzonder, welke afspraken of beleid gelden? Dit komt in de tender met motivering, zodat de jurist en latere collega\'s het terug kunnen lezen.</p>' +
+      '<textarea class="invoer" id="aankoop-richtlijnen" rows="5">' + esc(a.richtlijnen || '') + '</textarea>' +
+      '<div class="context-bestand"><label class="knop knop--secundair knop--klein" for="aankoop-context-bestand">Word-document toevoegen</label>' +
+      '<input type="file" id="aankoop-context-bestand" class="verborgen" accept=".docx,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">' +
+      ' <span class="veld__hint" id="aankoop-context-status" aria-live="polite">' + (a.contextBestanden && a.contextBestanden.length ? 'Toegevoegd: ' + esc(a.contextBestanden.join(', ')) + '.' : 'Bijvoorbeeld een nota, beleidsstuk of notitie (.docx of .txt). De tekst komt in het vak hierboven; het bestand verlaat uw computer niet.') + '</span></div></div>';
   }
 
   // Keuze "Waarvoor is de tender?": alleen zichtbaar als CS.tendersoorten is geladen.
@@ -17662,6 +19633,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       });
       el.addEventListener('input', function (e) {
         if (e.target && e.target.id === 'aankoop-naam') { a.naam = e.target.value; bewaar(app); }
+        if (e.target && e.target.id === 'aankoop-richtlijnen') { a.richtlijnen = e.target.value; bewaar(app); }
         if (e.target && e.target.id === 'aankoop-anders') {
           a.tenderAnders = e.target.value; a.naam = e.target.value; bewaar(app);
           var vb = el.querySelector('#aankoop-anders-voorstellen');
@@ -17676,6 +19648,20 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         sel.dispatchEvent(new Event('change', { bubbles: true }));
       });
       el.addEventListener('change', function (e) {
+        if (e.target && e.target.id === 'aankoop-context-bestand' && e.target.files && e.target.files[0] && CS.contextBestand) {
+          var f = e.target.files[0], st = el.querySelector('#aankoop-context-status');
+          if (st) st.textContent = 'Bezig met lezen van ' + f.name + '...';
+          CS.contextBestand.leesTekst(f).then(function (tekst) {
+            if (!tekst) throw new Error('In ' + f.name + ' staat geen tekst.');
+            a.richtlijnen = (String(a.richtlijnen || '').trim() ? String(a.richtlijnen).trim() + '\n\n' : '') + 'Uit ' + f.name + ':\n' + tekst;
+            a.contextBestanden = (Array.isArray(a.contextBestanden) ? a.contextBestanden : []).concat([f.name]);
+            var ta = el.querySelector('#aankoop-richtlijnen'); if (ta) ta.value = a.richtlijnen;
+            if (st) st.textContent = 'Toegevoegd: ' + a.contextBestanden.join(', ') + '. U kunt de tekst in het vak aanpassen.';
+            bewaar(app);
+          }).catch(function (x) { if (st) { st.textContent = x.message || 'Dit bestand kon niet worden gelezen.'; st.classList.add('tekst--fout'); } });
+          e.target.value = '';
+          return;
+        }
         if (e.target && e.target.id === 'aankoop-tender') {
           a.tender = e.target.value; a.scope = '';
           var opt = e.target.options[e.target.selectedIndex];
@@ -19501,7 +21487,12 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var redenen = lijstVan(e.redenen);
     // Verplaatst: laat zien waar het vandaan komt (het voorstel van de regels), waar het nu staat en de reden.
     // De technische regelredenen staan dan alleen nog in de tooltip (wens Octavian 10 dec).
+    // Alleen een verplaatsing door de gebruiker telt als "verplaatst". Een gegeven dat door de keuze
+    // "één contract" op het hoogste niveau valt, krijgt alleen een korte uitleg (Octavian 10 dec).
+    var doorSplits = verpl && !verpl.doorGebruiker;
+    if (doorSplits) { verpl = null; }
     var nuId = verpl ? (niveauId(verpl.niveau) || verpl.niveau) : '';
+    if (verpl && nuId === berekendNiveau) { verpl = null; nuId = ''; }
     var lager = !!verpl && rang(nuId) < rang(berekendNiveau);
     var eigenReden = verpl ? String(verpl.reden || '').trim() : '';
     var mistReden = lager && !eigenReden;
@@ -19510,7 +21501,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var redenCel = verpl
       ? '<strong>' + esc(vanNaar) + '.</strong> ' +
         (eigenReden ? 'Uw reden: ' + esc(eigenReden) : (lager ? '<span class="tekst--fout">Reden ontbreekt nog: een lager niveau vraagt een reden.</span>' : 'Geen reden opgegeven.'))
-      : (redenen.length ? esc(redenen.join(' ')) : 'Geen reden vastgelegd.');
+      : (doorSplits ? '<span class="tn-klein">Valt onder dit contract door uw keuze voor de verdeling over contracten.</span> ' : '') +
+        (redenen.length ? esc(redenen.filter(function (r) { return !/^U verplaatste dit gegeven|^Volgens de regels was dit/.test(r); }).join(' ')) : 'Geen reden vastgelegd.');
     var h = '<tr data-kolom="' + esc(kid) + '"' + (verpl ? ' class="rij--verplaatst"' : '') + '><th scope="row" data-l="Gegeven">' + esc(k.naam) +
       (verpl ? ' <span class="label label--neutraal" title="' + esc(vanNaar) + '">Was ' + esc(niveauInfo(berekendNiveau).label) + '</span>' : '') + '</th>' +
       '<td data-l="Soort">' + esc(soortLabel(k.soort)) + '</td>' +
@@ -19640,7 +21632,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       var vlab = {}; lijstVan(regels().vNiveaus).forEach(function (q) { vlab[q.id] = q.label; });
       function score(n) { return n == null || n === '' ? '<span class="biv-leeg">nog niet bepaald</span>' : '<span class="biv-score">' + esc(n) + '</span> <span class="biv-uitleg">' + esc(schaal[n] || '') + '</span>'; }
       h += '<h3 class="biv-kop">Beschikbaarheid, integriteit en vertrouwelijkheid per soort gegevens</h3>' +
-        '<div class="tabelwrap"><table class="tabel tabel--compact tabel--biv"><thead><tr><th scope="col">Soort gegevens</th><th scope="col">Beschikbaarheid (B)</th><th scope="col">Integriteit (I)</th><th scope="col">Vertrouwelijkheid (V)</th></tr></thead><tbody>' +
+        '<div class="tabelwrap"><table class="tabel tabel--compact tabel--biv"><thead><tr><th scope="col">Soort gegevens</th><th scope="col">Beschikbaarheid<span class="biv-afk">B</span></th><th scope="col">Integriteit<span class="biv-afk">I</span></th><th scope="col">Vertrouwelijkheid<span class="biv-afk">V</span></th></tr></thead><tbody>' +
         soorten.map(function (x) {
           var g = (state.groepen || {})[x] || {};
           var sd = lijstVan(regels().gegevenssoorten).filter(function (q) { return q.id === x; })[0];
@@ -19786,6 +21778,9 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         delete keuzeVerplaats[kid];
         if (doc.activeElement && doc.activeElement.blur) { doc.activeElement.blur(); }
         gaVerder();
+        // De kaart waar het gegeven nu staat gaat open; wat open was blijft open (app.herteken).
+        var nieuweRij = doc.querySelector('tr[data-kolom="' + kid + '"]');
+        for (var dd = nieuweRij ? nieuweRij.parentNode : null; dd && dd !== doc; dd = dd.parentNode) { if (dd.tagName === 'DETAILS') { dd.open = true; } }
         var win = doc.defaultView;
         if (buurId != null && win) {
           var nb = doc.querySelector('tr[data-kolom="' + buurId + '"]');
@@ -20065,13 +22060,14 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       } else {
         h += '<div class="melding melding--waarschuwing"><p>Wij konden nog geen sjabloon maken.</p></div>';
       }
-      if (n && aanwezig && typeof CS.sjabloon.downloadTender === 'function') {
+      if (n && aanwezig && !CS.aftekenen && typeof CS.sjabloon.downloadTender === 'function') {
         h += '<div class="knoppenrij print-verberg"><button type="button" class="knop knop--primair" data-actie="tender">Download het sjabloon voor deze tender</button></div>' +
           '<p class="downloads__doel">Eén bestand met alle percelen, eisen, weggevallen eisen en motivering. Bedoeld voor de tender.</p>';
       }
       h += '<h2 class="tussenkop">Uw keuzes</h2><dl class="overzicht">' +
         overzichtRij('Organisatie', a.organisatie || 'Niet ingevuld', 'aankoop') +
         overzichtRij('Uitbesteding', a.naam || 'Niet ingevuld', 'aankoop') +
+        (String(a.richtlijnen || '').trim() ? overzichtRij('Context en richtlijnen', a.richtlijnen, 'aankoop') : '') +
         overzichtRij('Proceskritikaliteit', kritikaliteitLabel(a.kritikaliteit), 'indeling') +
         overzichtRij('Aanlevering', aanleveringTekst(state), 'aanleveren') + '</dl>';
       if (contracten.length) {
