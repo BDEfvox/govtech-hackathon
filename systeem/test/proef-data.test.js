@@ -561,3 +561,16 @@ test('lokale server (npm run ui): serveert ui/ en kern/, nooit node/, worker/ of
     assert.ok(b === null || (b.startsWith(ui + path.sep) && !b.includes(`${path.sep}.env`)), `${slecht} → ${b}`);
   }
 });
+
+test('hoofdserver (npm start): serveert /systeem/kern/ en blokkeert node/ en worker/', async () => {
+  const { bestandVoor } = await import('../src/node/server.js');
+  const src = path.join(hier, '../src');
+  const ui = path.join(hier, '../ui');
+  assert.equal(bestandVoor('/systeem/kern/meetbaar.js'), path.join(src, 'meetbaar.js'));
+  assert.equal(bestandVoor('/systeem/kern/ai/json.js'), path.join(src, 'ai', 'json.js'));
+  assert.equal(bestandVoor('/systeem/'), path.join(ui, 'index.html'));
+  assert.equal(bestandVoor('/systeem/proef/proef.js'), path.join(ui, 'proef', 'proef.js'));
+  for (const slecht of ['/systeem/kern/node/server.js', '/systeem/kern/worker/index.js', '/systeem/kern/../.env', '/systeem/../.env', '/%2e%2e/.env']) {
+    assert.equal(bestandVoor(slecht), null, slecht);
+  }
+});
