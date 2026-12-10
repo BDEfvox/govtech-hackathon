@@ -26,7 +26,7 @@ article ol{margin:.25rem 0}
 @media print{
   body{margin:0;max-width:none;padding:0;font-size:10.5pt}
   .tabelwrap{overflow:visible}
-  .concept .paginastempel{display:block;position:fixed;top:0;right:0;font-weight:700;letter-spacing:.15em;color:#d52b1e}
+  .concept .paginastempel{display:block;position:fixed;top:45%;left:0;right:0;text-align:center;transform:rotate(-30deg);font-size:80pt;font-weight:700;color:rgba(213,43,30,.13);pointer-events:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }`;
 
 const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

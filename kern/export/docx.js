@@ -25,11 +25,13 @@ const runs = (tekst) => stukken(tekst).map((s) => run(s.tekst, s.plek ? '<w:high
 const p = (stijl, inhoud) => '<w:p><w:pPr><w:pStyle w:val="' + stijl + '"/></w:pPr>' + inhoud + '</w:p>';
 const tekstP = (stijl, tekst) => p(stijl, runs(tekst));
 
-// Kolommen met meer tekst worden breder; elke kolom houdt een leesbare ondergrens.
+// Kolommen met meer tekst worden breder; het langste korte woord (zoals een regel-id) past op één regel.
 function breedtes(kolommen, rijen) {
   const gewicht = kolommen.map((k, i) => {
-    const gemiddeld = rijen.reduce((t, r) => t + String(r[i]).length, 0) / (rijen.length || 1);
-    return Math.max(k.length, 6, Math.min(60, gemiddeld));
+    const cellen = rijen.map((r) => String(r[i]));
+    const woord = Math.max(...[k, ...cellen].flatMap((c) => c.split(/\s+/)).map((w) => w.length));
+    const gemiddeld = cellen.reduce((t, c) => t + c.length, 0) / (cellen.length || 1);
+    return Math.max(Math.min(woord + 2, 16), Math.min(60, gemiddeld));
   });
   const som = gewicht.reduce((a, b) => a + b, 0);
   return gewicht.map((g) => Math.floor((TEKSTBREEDTE * g) / som));
