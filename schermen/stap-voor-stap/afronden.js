@@ -63,14 +63,14 @@
     var vragen = d.kantoorvragen || [], z = vast ? null : zending(d), ligt = zaken(d, kantoor);
     var wacht = d.eisen.some(function (e) { return e.status === 'gekozen' && e.rechtmatigheid.status !== 'rechtmatig'; });
     var kop = vragen.length ? 'Het Kantoor heeft een vraag'
-      : z && !ligt.length ? 'Het Kantoor heeft deze eisen nog niet beoordeeld'
+      : z && !ligt.length && !d.eisen.some(function (e) { return e.status === 'gekozen' && e.rechtmatigheid.status === 'rechtmatig'; }) ? 'Het Kantoor heeft deze eisen nog niet beoordeeld'
       : 'Het Kantoor';
     return {
       titel: kop, stap: 4, terug: 'eisen',
       html: S.begrippen(['kantoor', 'rechtmatig']) +
         vragen.map(vraagBlok).join('') +
         (z ? '<section id="insturen"><h2>' + (ligt.length ? 'Nog niet ingestuurd' : 'Dit gaat naar het Kantoor') + '</h2>' +
-          (z.nieuw.length ? '<ul class="eisen">' + z.nieuw.map(function (x) { return zaakRij(d, x, false); }).join('') + '</ul>' : '<p>Uw dossier sluit aan bij wat er al ligt.</p>') +
+          (z.nieuw.length ? '<ul class="eisen">' + z.nieuw.map(function (x) { return zaakRij(d, x, false); }).join('') + '</ul>' : '<p>Er komt geen nieuwe zaak bij; de stand bij het Kantoor wordt bijgewerkt.</p>') +
           '<p><button type="submit" class="knop' + (vragen.length ? '' : ' knop--primair') + '" value="insturen">Zet in de wachtrij van het Kantoor</button></p></section>' : '') +
         (ligt.length ? '<h2>Wat er bij het Kantoor ligt</h2><p class="zacht">Kenmerk: ' + esc(d.id) + '</p><ul class="eisen" id="zaken">' + ligt.map(function (x) { return zaakRij(d, x, true); }).join('') + '</ul>'
           : !z ? '<p>' + (wacht ? 'Er ligt niets van dit dossier bij het Kantoor.' : 'Alle eisen die gelden zijn beoordeeld.') + '</p>' : '') +

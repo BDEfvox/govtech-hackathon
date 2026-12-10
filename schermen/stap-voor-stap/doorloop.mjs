@@ -173,6 +173,7 @@ class Tab {
   async foto(naam, anker = '.proefbanner') {
     if (!this.fotos) return;
     await this.js(`document.fonts.ready.then(() => { document.querySelector(${JSON.stringify(anker)}).scrollIntoView(); document.activeElement && document.activeElement.blur(); })`);
+    await this.stuur('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
     await wacht(80);
     const { data } = await this.stuur('Page.captureScreenshot', { format: 'png' });
     const buf = Buffer.from(data, 'base64');
@@ -275,7 +276,7 @@ async function ronde(chrome, { naam, url, breedte, hoogte, toetsenbord = false, 
   await t.klik('details[data-hoofdstuk$="Dienstverlening"] > summary');
   if (extra) {
     t.tellen = false;
-    await t.foto('3-alle-eisen', '#zoek');
+    await t.foto('3-alle-eisen', '#telling');
     const zonderBron = d.eisen.find((e) => e.status === 'gekozen' && !e.bronOpenbaar);
     controleer(await t.js(`document.querySelector('li[data-eis="${zonderBron.id}"]').textContent.includes(${JSON.stringify(zonderBron.bron)})`), 'eis zonder openbare bron: de zin van de kern staat erbij');
     await t.typ('#zoek', 'back-up');
@@ -465,11 +466,19 @@ async function randgevallen(t) {
   const oud = (await dossierUit(t)).id;
   await t.klik('#nieuw');
   await t.tot("document.getElementById('voorbeeld')");
-  if (t.fotos) await t.foto('6-mijn-dossiers', '.navbalk');
+  if (t.fotos) await t.foto('6-mijn-dossiers', '.proefbanner');
   controleer(await t.js('Opslag.huidig() === null && Opslag.dossiers().length === 1'), '"Nieuw dossier" wist niets');
   await t.klik('[data-open]');
   await t.tot("document.body.getAttribute('data-scherm') !== 'start'");
   controleer((await dossierUit(t)).id === oud, 'een dossier uit de lijst weer openen');
+
+  // Een dossier dat een ander scherm in de gedeelde opslag zette (dit scherm kent er niets van).
+  const vreemd = await t.js("(() => { const v = Kern.naslag().voorbeelden.find((x) => x.id === 'bag'); const d = Kern.beginDossier(v.invoer, { wie: 'Ander Scherm', rol: 'ambtenaar', wanneer: new Date().toISOString() }, { id: 'vreemd' }); Opslag.schrijfDossier(d); localStorage.removeItem('stap-voor-stap-scherm'); return d.niveau.geldend; })()");
+  await t.stuur('Page.reload');
+  await t.tot("document.body && document.body.hasAttribute('data-scherm')");
+  await ga('sjabloon');
+  controleer(await tekst(t, '#doctitel') === Kern.maakDocument(await dossierUit(t)).titel && (await dossierUit(t)).id === 'vreemd', `een dossier uit een ander scherm gaat gewoon verder (SEAL-${vreemd})`);
+  await ga('kantoor');
 
   // De demo met het voorbeeld-Kantoor, vanaf een lege opslag tot definitief.
   await t.js("Opslag.wis(); localStorage.removeItem('stap-voor-stap-scherm'); location.hash = '#/start'");
@@ -487,6 +496,7 @@ async function randgevallen(t) {
   await t.klik('#voorbeeldkantoor');
   await t.tot("document.getElementById('isvoorbeeld')");
   controleer((await kantoorUit(t)).voorbeeld === true && (await dossierUit(t)).poort.mag, 'voorbeeld-Kantoor: als "voorbeeld" gemerkt en de poort gaat open');
+  controleer(!(await tekst(t, '#titel')).includes('nog niet beoordeeld'), 'na het voorbeeld-Kantoor zegt de kop niet meer "nog niet beoordeeld"');
   await ga('sjabloon');
   await t.klik('#scherm button[value=definitief]');
   await t.tot("document.querySelector('.stempel').textContent === 'DEFINITIEF'");

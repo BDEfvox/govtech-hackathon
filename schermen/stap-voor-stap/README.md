@@ -1,37 +1,24 @@
 # Stap voor stap (voor de ambtenaar)
 
-De vertrouwde Rijksoverheid-vormgeving van de site, nu op de nieuwe kern en zonder keuzestress.
-Vooraf staat wat u nodig hebt en waar het op stukloopt; daarna één vraag of besluit per scherm.
-Het niveau zegt wat het bepaalt, in de woorden van de kern.
-Eisen staan per onderwerp ingeklapt; reden en bron staan op de pagina van de eis.
-Het eind zegt eerlijk: dit is een concept, en dit zijn de redenen.
+De vertrouwde Rijksoverheid-vormgeving van de site op de nieuwe kern: vier pagina's met vragen, het niveau,
+alle eisen op één pagina, het Kantoor en een contractsjabloon met Word-download. Dossier en Kantoor staan in
+de gedeelde opslag (`../gedeeld/opslag.js`); eigen toestand is alleen uw naam en welke vragen u beantwoordde.
 
-Openen: dubbelklik `index.html`, of start een server in de hoofdmap van de repo en ga naar `schermen/stap-voor-stap/`.
-Bewijs: `node schermen/stap-voor-stap/doorloop.mjs` (Chrome nodig) vergelijkt scherm en download met de kern en maakt `schermfotos/`.
+Openen: dubbelklik `index.html`, of start een server in de hoofdmap en ga naar `schermen/stap-voor-stap/`.
+Bewijs: `node schermen/stap-voor-stap/doorloop.mjs` (Chrome nodig) vergelijkt scherm en Word-bestand met de kern
+en maakt `schermfotos/`.
 
-## Toegepast uit `docs/onderzoek/ontwerp/govuk-stap-voor-stap.md`
-Kleuren, maten en schil komen bewust uit `site/` (768 px, blauwe balk); uit het onderzoek opbouw en patronen. Er is geen beweging.
-
-| Principe | Waar |
-| --- | --- |
-| Eén ding per pagina | 12 vraagpagina's, elk besluit (weghalen, toevoegen, intrekken) apart |
-| Zeg het waarom | hint onder elke vraag ("Dit bepaalt …") |
-| "Weet ik niet" is een antwoord | bij soort, gegevens, leverancier, aantal en toegang, met het gevolg erbij |
-| Afknapper en benodigdheden vooraf | startpagina |
-| Controleren bij "verder", fout bovenaan en bij het veld | foutsamenvatting met focus en links, rode streep, "Fout:" in de titel |
-| Wijzigen kost niets | controlepagina; "Wijzig" komt terug waar u was; antwoorden blijven in de browser |
-| Hoe kwam het besluit tot stand | niveau: wat het bepaalt staat open, matrix en regels ingeklapt |
-| Markeer de uitzondering | alleen wettelijk, toegevoegd en weggehaald krijgen een label |
-| Eindpagina met kenmerk en wat nu | wachtrij en sjabloon; geen groen "klaar"-vlak zolang er gekeurd moet worden |
+Bestanden: `app.js` (opslag, routes, fouten), `vragen.js` (start, vragen, niveau), `eisen.js` (overzicht,
+eis, wijzigen), `afronden.js` (Kantoor, sjabloon, document).
 
 ## Maat van de standaardtaak (geteld door `doorloop.mjs`)
-Zaaksysteem, met één eis weg en één erbij, tot het contractsjabloon:
-**27 schermen, 54 klikken, 262 toetsaanslagen, ongeveer 1370 woorden in beeld** (de kern vraagt elf soorten gegevens, elk op een eigen scherm).
-Alleen met het toetsenbord: 443 toetsaanslagen, 0 klikken. Woorden: titel en inhoud per scherm bij het eerste bezoek, zonder kop, voet en wat dicht staat.
+Zaaksysteem, één eis weg en één erbij, ingestuurd, tot het contractsjabloon:
+**13 schermen (was 27), 33 klikken, 262 toetsaanslagen, ongeveer 1000 woorden in beeld.**
+Alleen toetsenbord: 419 toetsaanslagen, 0 klikken. Een scherm is een eigen adres; na insturen blijft het Kantoor hetzelfde scherm.
 
 ## Niet af
-- Definitief maken kan niet: het scherm heeft geen Kantoor dat antwoordt, dus er is ook geen knop voor.
-- Open plekken (85 in de standaardtaak) blijven `[INVULLEN: …]`: het scherm heeft geen bronnen voor `maakMeetbaar`.
-- Geen Word-download (de voorlopige kern kan dat niet).
-- Open vragen bij wettelijke voorwaarden (NIS2) worden getoond, niet beantwoord. Het niveau zelf aanpassen zit er niet in.
+- Open plekken blijven `[INVULLEN: …]`: het scherm heeft geen bronnen voor `maakMeetbaar`.
+- Vragen bij wettelijke voorwaarden (NIS2) worden getoond, niet beantwoord.
+- Een ander niveau kiezen dan het voorstel kan hier niet.
+- De werkbank op deze tak leest de gedeelde opslag nog niet; de doorloop speelt de jurist na in een tweede tabblad.
 - Alleen getest in Chrome; niet met een schermlezer en niet met echte gebruikers.

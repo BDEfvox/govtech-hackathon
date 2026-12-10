@@ -154,6 +154,7 @@
     teken(true);
     waarden.forEach(function (w) { var e = w.id && $(w.id); if (e) { e.value = w.v; e.checked = w.c; } });
     open.forEach(function (id) { if ($(id)) $(id).open = true; });
+    if ($('zoek') && $('zoek').value) $('zoek').dispatchEvent(new Event('input'));
     if (actief && $(actief)) $(actief).focus({ preventScroll: true });
     window.scrollTo(0, y);
   }
@@ -238,7 +239,7 @@
   // Begrippen van de kern, één klik diep.
   S.begrippen = function (ids, kop) {
     var lijst = ids.map(function (id) { return S.vind(N.begrippen, id); }).filter(Boolean);
-    return '<details class="begrip" id="begrip-' + ids.join('-') + '"><summary>' + esc(kop || 'Wat is ' + lijst.map(function (b) { return b.naam; }).join(' en ') + '?') + '</summary><dl>' +
+    return '<details class="begrip" id="begrip-' + ids.join('-') + '"><summary>' + esc(kop || 'Uitleg: ' + lijst.map(function (b) { return b.naam; }).join(', ')) + '</summary><dl>' +
       lijst.map(function (b) { return '<div data-begrip="' + b.id + '"><dt>' + esc(b.naam) + '</dt><dd>' + esc(b.uitleg) + ' <span class="zacht">Bron: ' + esc(b.bron) + '</span></dd></div>'; }).join('') + '</dl></details>';
   };
   // De telling van de kern: één zin, de rest één klik diep.

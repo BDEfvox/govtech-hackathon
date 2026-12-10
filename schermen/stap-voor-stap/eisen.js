@@ -19,7 +19,7 @@
     if (e.wettelijk) l += label('Wettelijk');
     if (e.regel === 'wijziging' && e.status === 'afgevallen') l += label('Weggehaald');
     if (openWijziging(d, e.id)) l += label('Weghalen wacht op het Kantoor');
-    if (markering) l += label(markering);
+    if (markering) l += '<span class="markering">' + esc(markering) + '</span>';
     return l;
   }
   var leden = function (tekst) { return '<ol>' + tekst.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ol>'; };
@@ -56,12 +56,10 @@
   var ZOEK = '<div class="veld"><label for="zoek">Zoek in de eisen</label><input class="invoer" type="search" id="zoek" autocomplete="off"></div>' +
     '<p><button type="button" class="knop knop--klein" id="alles" aria-pressed="false">Alle onderwerpen openklappen</button></p>' +
     '<p class="verborgen" role="status" id="zoekstatus"></p><p id="niets" hidden>Geen eis gevonden. Probeer een ander woord.</p>';
-  var zoekterm = '';
   function zoekbaar(f) {
     var veld = f.querySelector('#zoek'), knop = f.querySelector('#alles');
     function filter() {
       var t = veld.value.trim().toLowerCase(), iets = false;
-      zoekterm = veld.value;
       f.querySelectorAll('details.onderwerp').forEach(function (det) {
         var raak = false;
         det.querySelectorAll('li[data-zoek]').forEach(function (li) {

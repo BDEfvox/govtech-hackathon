@@ -167,6 +167,9 @@ details.tekst { margin-left: 0; }
 .eisen h3 { margin-top: var(--s); }
 .eisen h3 + p { margin-bottom: var(--s); }
 .reden { display: block; }
+.markering { display: block; color: var(--zacht); font-size: var(--fs-klein); }
+#dossiers { margin-bottom: 0; }
+.compact .knoppenrij + h2 { margin-top: var(--xl); }
 .label { display: inline-block; margin-left: 8px; padding: 0 8px; background: var(--vlak); font-size: var(--fs-klein); border: 1px solid var(--rand); }
 .niveaukaart { margin-bottom: var(--l); padding: 20px; background: var(--vlak); border-left: 8px solid var(--blauw); }
 .niveaukaart__getal { display: block; color: var(--blauw); font-size: 48px; font-weight: 700; line-height: 1.1; }
