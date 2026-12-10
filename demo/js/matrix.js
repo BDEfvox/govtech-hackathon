@@ -173,6 +173,21 @@
     }
     var K = kRes.K, twijfel = kRes.meldingen.indexOf(TWIJFEL) >= 0;
     redenen = redenen.concat(kRes.regels);
+    // Antwoorden van de ambtenaar (stap 1, besluit Octavian 10 dec): B3, B4, B7 en, als gekozen, kritiek/kern/ondersteunend.
+    // De vaste K van de soort blijft de ondergrens; antwoorden kunnen K alleen verhogen.
+    var bIn = inv.bScores || {}, bGegeven = ['B3', 'B4', 'B7'].filter(function (b) { return [1, 2, 3, 4, 5].indexOf(Number(bIn[b])) >= 0; });
+    var s0In = ['kritiek', 'kern', 'ondersteunend'].indexOf(String(inv.stap0 || '')) >= 0 ? String(inv.stap0) : '';
+    inv.kAntwoord = null;
+    if (soort && (bGegeven.length || s0In)) {
+      var bb = { B3: soort.b, B4: soort.b, B7: soort.b };
+      bGegeven.forEach(function (b) { bb[b] = Math.max(soort.b, Number(bIn[b])); });
+      var kA = kUitToetsUitleg(s0In || soort.stap0, bb, soort.vervangtijd_band, !!soort.formeel);
+      if (kA.K > K) {
+        redenen.push('K-ANTWOORD: uw antwoorden in stap 1 geven K' + kA.K + ' (vaste waarde voor deze soort: K' + K + '); K gaat alleen omhoog.');
+        redenen = redenen.concat(kA.regels);
+        K = kA.K; inv.kAntwoord = true;
+      } else redenen.push('K-ANTWOORD: uw antwoorden in stap 1 verhogen K niet; de vaste waarde K' + K + ' voor deze soort blijft de ondergrens.');
+    }
     redenen.push('D-SOORT: ' + (soort ? 'de tabel geeft voor deze soort D' + D + '. ' + soort.onderbouwing
       : 'soort onbekend; D begint op 2 en gaat alleen omhoog door aangevinkte gegevens.'));
     var dData = null, dNamen = [];
@@ -203,6 +218,7 @@
     }
 
     var uitleg = [K_ZIN[K], D_ZIN[D]];
+    if (inv.kAntwoord) uitleg.push('Uw antwoorden over hoe lang u zonder deze dienst kunt, maken hem kritieker dan gebruikelijk voor deze soort inkoop.');
     if (twijfel) uitleg.push('Wij weten niet zeker welke soort dienst dit is, dus rekenen we voorlopig met het strengste.');
     if (bepalend === 'vloer') uitleg.push('Een ondergrens van niveau 2 geldt altijd.');
     if (bepalend === 'verzwaring') uitleg.push('Het gaat om openbare orde, veiligheid of een basisregister; daarom ligt het niveau een stap hoger.');
