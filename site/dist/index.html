@@ -151,9 +151,12 @@ a:hover { color: var(--link-hover); text-decoration: none; }
 /* Focus: zwarte stippellijn, zoals op rijksoverheid.nl. Op een donker vlak wit (zie de schil). */
 :focus-visible { outline: var(--focus); outline-offset: 3px; }
 
+/* Alleen voor schermlezers. De maten zijn dwingend: een regel voor een veld (bijvoorbeeld width: 100% op een bestandsveld)
+   mag een verborgen element nooit breder maken dan 1px, anders krijgt de pagina een horizontale schuifbalk. */
 .verborgen {
-  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
-  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  position: absolute !important; width: 1px !important; height: 1px !important; min-width: 0 !important; min-height: 0 !important;
+  margin: -1px !important; padding: 0 !important; border: 0 !important;
+  overflow: hidden !important; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
 
 /* ============ 3. Tekst in de inhoud ============ */
@@ -207,12 +210,15 @@ blockquote > :last-child { margin-bottom: 0; }
 }
 .skiplink:focus { transform: translateY(22px); color: var(--wit); outline: var(--focus); outline-offset: 3px; box-shadow: 0 0 0 5px var(--wit); }
 
-/* Proefmelding: staat op elk scherm bovenaan, omdat de pagina op een overheidssite lijkt. */
+/* Proefmelding: staat op elk scherm bovenaan, omdat de pagina op een overheidssite lijkt.
+   Rustig grijs en geen waarschuwingsgeel: het is een vaste mededeling, geen foutmelding. */
 .proefbanner {
   display: grid; grid-template-columns: var(--zijrand) minmax(0, var(--breedte-breed)) var(--zijrand);
-  background: var(--tint-waarschuwing); color: var(--tekst); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift);
+  background: var(--grijs-100); color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift);
 }
-.proefbanner > * { grid-column: 2; margin: 0; padding: 8px 0; text-align: center; text-wrap: balance; }
+.proefbanner > * { grid-column: 2; margin: 0; padding: 6px 0; text-align: center; text-wrap: balance; }
+/* Op een telefoon blijft alleen de kern staan (één regel); de rest staat ook in de voet. */
+@media (max-width: 575px) { .proefbanner__extra { display: none; } }
 
 /* Witte kop: het merk staat in het midden van de pagina, de naam rechts ervan (zelfde plaatsing als op rijksoverheid.nl).
    Het beeldmerk is een eigen tekening; het Rijkslogo wordt niet gebruikt. */
@@ -250,10 +256,13 @@ blockquote > :last-child { margin-bottom: 0; }
   grid-column: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "kruimels extra" "titel titel";
   gap: 16px; align-items: center;
 }
+/* Zonder kruimelpad (startscherm, onboarding, archief) staat de titel in de eerste rij, zodat de balk niet half leeg is. */
+.navbalk__binnen:has(> .kruimels[hidden]) { grid-template-areas: "titel extra"; }
 .kruimels { grid-area: kruimels; font-size: var(--fs-tekst); line-height: var(--lh-label); }
 .kruimels__lijst { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; }
 .kruimels__lijst > li { display: block; margin: 0; padding: 0; color: var(--wit); white-space: nowrap; }
-.kruimels__lijst > li:not(:last-child)::after {
+/* Het pijltje hoort bij de stap die volgt: bij afbreken staat het vooraan op de nieuwe regel, niet los aan het eind. */
+.kruimels__lijst > li + li::before {
   content: ""; display: inline-block; position: relative; top: .1em; width: .4em; height: .55lh; margin-inline: 9px; background: currentColor;
   -webkit-mask: var(--icoon-pijl-rechts) center / contain no-repeat; mask: var(--icoon-pijl-rechts) center / contain no-repeat;
 }
@@ -265,13 +274,17 @@ blockquote > :last-child { margin-bottom: 0; }
 }
 .voortgang__stap--actief { font-weight: var(--gewicht-kop); }
 .voortgang__stap--later { color: #c5d0dc; }             /* nog niet bereikt: lichter, nog steeds 6,5:1 op logoblauw */
-.kruimels__lijst > .voortgang__stap--later { color: #c5d0dc; }
 .navbalk__extra { grid-area: extra; align-self: start; margin: 0; font-size: var(--fs-tekst); line-height: var(--lh-label); }
 @media (max-width: 575px) {
   /* Op een telefoon staat Onboarding alleen in de voet en op het startscherm: het kruimelpad heeft de ruimte nodig. */
   .navbalk__extra { display: none; }
-  .navbalk__binnen { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kruimels" "titel"; }
+  .navbalk__binnen, .navbalk__binnen:has(> .kruimels[hidden]) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kruimels" "titel"; }
   .kruimels[hidden] + .navbalk__extra + .titel { grid-row: 1; }
+  /* Het kruimelpad past op één regel: alleen het huisje (zonder het woord Start) en de stappen tot en met de huidige. */
+  .kruimels__lijst > .voortgang__stap--later { display: none; }
+  .kruimels__thuistekst { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .kruimels__thuis a::before { margin-right: 0; }
+  .kruimels__thuis a { display: inline-block; min-width: 24px; }
 }
 .titel {
   grid-area: titel; margin: 0; color: var(--wit); font-size: var(--fs-titel); line-height: var(--lh-titel); font-weight: var(--gewicht-kop);
@@ -279,7 +292,8 @@ blockquote > :last-child { margin-bottom: 0; }
 }
 /* De titel krijgt na een schermwissel de focus via het script (voor schermlezers); hij is geen bedieningselement. */
 .titel:focus, .titel:focus-visible { outline: none; }
-.navbalk :focus-visible, .sitevoet__vlak :focus-visible { outline-color: var(--wit); }
+/* Dubbel geschreven, zodat de witte rand ook wint van een latere regel voor een knop in de balk of de voet. */
+.navbalk :focus-visible:focus-visible, .sitevoet__vlak :focus-visible:focus-visible { outline-color: var(--wit); }
 
 /* Inhoud: smalle tekstkolom in het midden. Op brede schermen (inhoud--breed) blijft tekst in dezelfde smalle kolom
    en lopen alleen brede onderdelen (tabellen, kaartenrijen, het document) door tot 1168 px, zoals op rijksoverheid.nl. */
@@ -298,14 +312,16 @@ blockquote > :last-child { margin-bottom: 0; }
 .inhoud--breed > #scherm > details.uitklap:has(.tabel--rustig):not(:has(.tabel:not(.tabel--rustig))) { max-width: var(--breedte-smal); }
 /* Het laatste onderdeel van een scherm heeft geen ondermarge: de knoppenrij bepaalt de afstand. */
 #scherm > :last-child, #scherm > :last-child > :last-child { margin-bottom: 0; }
+/* Ook als er nog een leeg statusvak achter staat. */
+#scherm > p:has(+ :last-child:empty) { margin-bottom: 0; }
 
 /* Regel onder de blauwe balk: "Stap 2 van 5 | Gegevens", in de stijl van het bijschrift boven een nieuwsbericht. */
 #stapinfo:empty, #bevestiging:empty, #fouten:empty { display: none; }
 .stapteller {
-  display: flex; flex-wrap: wrap; margin: 0 0 var(--rij-afstand); color: var(--tekst-zacht);
+  display: flex; flex-wrap: wrap; margin: 0 0 var(--ruimte-l); color: var(--tekst-zacht);
   font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift);
 }
-.stapteller span + span::before { content: "|"; margin-inline: 4px; }
+.stapteller span + span::before { content: "|"; content: "|" / ""; margin-inline: 4px; }   /* tweede regel: schermlezers slaan het streepje over */
 
 /* Blauwe voet */
 .sitevoet { margin-top: var(--ruimte-xxl); }
@@ -345,6 +361,7 @@ blockquote > :last-child { margin-bottom: 0; }
 .sitevoet__lijst--feiten li { grid-template-columns: minmax(0, 1fr); }
 .sitevoet__lijst--feiten li::before { content: none; }
 .sitevoet a { color: var(--wit); text-decoration: none; }
+.sitevoet__lijst a { display: inline-block; padding-block: 10px; margin-block: -10px; }   /* aanraakdoel van ruim 40px zonder dat de lijst verschuift */
 .sitevoet a:hover { color: var(--wit); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
 
 /* Terug naar boven: omlijnde knop rechts onder de voet */
@@ -362,8 +379,18 @@ blockquote > :last-child { margin-bottom: 0; }
 /* Afdrukken: alleen de inhoud, met de titel in zwart */
 @media print {
   @page { margin: 2cm; }
+  /* De ontwerpwaarden zelf worden papiermaten, zodat ook onderdelen met een eigen lettergrootte kloppen. */
+  :root {
+    --fs-tekst: 11pt; --lh-tekst: 1.45; --lh-label: 1.35; --fs-klein: 10pt; --lh-klein: 1.4;
+    --fs-bijschrift: 9pt; --lh-bijschrift: 1.4; --fs-subkop: 13pt; --lh-subkop: 1.3;
+    --fs-kop: 15pt; --lh-kop: 1.25; --fs-intro: 12pt; --lh-intro: 1.4; --fs-meldingkop: 12pt; --lh-meldingkop: 1.3;
+  }
   body { font-size: 11pt; line-height: 1.45; color: #000; background: #fff; }
-  .skiplink, .proefbanner, .sitekop, .kruimels, .navbalk__extra, .stapteller, .sitevoet__links, .naarboven { display: none !important; }
+  .skiplink, .sitekop, .kruimels, .navbalk__extra, .stapteller, .sitevoet__links, .naarboven { display: none !important; }
+  /* De proefmelding blijft ook op papier staan. */
+  .proefbanner { display: block; margin-bottom: .5rem; background: none; color: #000; border: 1px solid #000; }
+  .proefbanner > * { padding: 4px 8px; text-align: left; }
+  .navbalk__binnen { display: block; }
   .navbalk { display: block; min-height: 0; padding: 0 0 .25rem; background: none; color: #000; border-radius: 0; border-bottom: 2px solid #000; }
   .titel { color: #000; font-size: 20pt; line-height: 1.2; }
   .inhoud, .inhoud--breed { display: block; margin: 1rem 0 0; }
@@ -373,6 +400,12 @@ blockquote > :last-child { margin-bottom: 0; }
   .sitevoet__leus { display: none; }
   a { color: #000; text-decoration: underline; }
   h1, h2, h3, h4 { break-after: avoid; color: #000; }
+}
+
+/* Hoog contrast (Windows): pictogrammen die als masker zijn getekend blijven zichtbaar. */
+@media (forced-colors: active) {
+  .kruimels__lijst > li + li::before, .kruimels__thuis a::before,
+  .sitevoet__lijst li::before, .naarboven__knop::before { forced-color-adjust: none; background: CanvasText; }
 }
 
 </style>
@@ -410,9 +443,14 @@ blockquote > :last-child { margin-bottom: 0; }
 /* Ziet eruit als een link; blijft 44px hoog voor de vinger. */
 .knop--link, .knop--link.knop--klein, :where(#knoppen) .knop--link {
   min-height: 44px; padding: 0; border-color: transparent; background: transparent; color: var(--link);
+  margin-left: -1px; /* doorzichtige rand van 1px: zo staat de tekst op de kolomlijn */
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;
 }
 .knop--link:hover, .knop--link:active { background: transparent; color: var(--link-hover); border-color: transparent; text-decoration: none; }
+/* Op grijze en getinte vlakken haalt --link geen 4,5:1; --link-alt wel. Gevulde knoppen (a.knop, .knop--primair) vallen erbuiten;
+   uitgeschakelde linkknoppen ook, zodat die grijs blijven. */
+:is(.kaart, .melding, .profiel, .bestandskaart, .uploadvak, .os-form, .eis--bewerk, .overzicht__bewerk, .documentaftekenen, .kantoor-form, fieldset.onb-set) :is(a:not(.knop), .knop--link:not([disabled]):not([aria-disabled="true"])) { color: var(--link-alt); }
+:is(.kaart, .melding, .profiel, .bestandskaart, .uploadvak, .os-form, .eis--bewerk, .overzicht__bewerk, .documentaftekenen, .kantoor-form, fieldset.onb-set) :is(a:not(.knop), .knop--link:not([disabled]):not([aria-disabled="true"])):hover { color: var(--link-alt-hover); }
 
 /* Ingedrukt (wisselknop, bijvoorbeeld Akkoord): gevuld. */
 .knop[aria-pressed="true"], button[aria-pressed="true"] { background: var(--knop); color: var(--knop-tekst); border-color: transparent; }
@@ -438,6 +476,8 @@ blockquote > :last-child { margin-bottom: 0; }
 .knoppenrij { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: var(--ruimte-l) 0 0; padding: 0; border: 0; }
 /* Alleen de knoppen onder het scherm (Vorige, Volgende) staan ruim los van de inhoud. */
 #knoppen { margin-top: var(--ruimte-xxl); }
+/* Binnen een eis, kaart, melding of het Kantoor-formulier minder lucht boven de knoppen. */
+:is(.eis, .kaart__inhoud, .melding, .kantoor-form) .knoppenrij { margin-top: var(--ruimte-m); }
 .knoppenrij:empty { display: none; }
 .knoppenrij--klein { margin-top: var(--ruimte-s); gap: 8px 16px; }
 .knoppenrij__extra { flex-basis: 100%; margin: 0; }
@@ -474,12 +514,12 @@ blockquote > :last-child { margin-bottom: 0; }
 .invoer--kort { max-width: 12rem; }
 
 /* Bestand kiezen: geen tekstdoos, de knop van de browser krijgt de omlijnde knopvorm. */
-input[type="file"], input[type="file"].invoer {
+input[type="file"]:not(.verborgen), input[type="file"].invoer:not(.verborgen) {
   display: block; width: 100%; max-width: 100%; height: auto; padding: 0; border: 0; background: none;
-  font-family: inherit; font-size: var(--fs-klein); line-height: var(--lh-klein); color: var(--tekst);
+  font-family: inherit; font-size: var(--fs-tekst); line-height: var(--lh-label); color: var(--tekst);
 }
 input[type="file"]::file-selector-button {
-  min-height: var(--knop-klein); margin: 0 16px 0 0; padding: 6px 12px; border: 1px solid var(--knop); border-radius: 0;
+  min-height: var(--knop-middel); margin: 0 16px 0 0; padding: 8px 12px; border: 1px solid var(--knop); border-radius: 0;
   background: transparent; color: var(--knop); font: inherit; cursor: pointer;
 }
 input[type="file"]::file-selector-button:hover { background: var(--knop-hover); border-color: transparent; color: var(--wit); }
@@ -487,6 +527,11 @@ input[type="file"]:focus-visible { outline: var(--focus); outline-offset: 3px; }
 
 /* Tekstvak: groeit mee, eigen vulling. */
 textarea.invoer, :where(.inhoud) textarea { height: auto; min-height: 180px; padding: 16px; resize: vertical; }
+/* Kleine vakken (rows 1 tot 3) hoeven niet 180px hoog. */
+:where(.inhoud) textarea:is([rows="1"], [rows="2"], [rows="3"]) { min-height: 7.5rem; }
+
+/* Voorbeeldtekst in een veld: gedempt, maar leesbaar (Firefox zet anders de dekking lager). */
+::placeholder { color: var(--tekst-zacht); opacity: 1; }
 
 /* Keuzelijst: zelfde doos en zelfde letter als een tekstveld, eigen pijl rechts (polygoon van --icoon-pijl-omlaag in --knop). */
 .keuze, select.invoer, :where(.inhoud) select {
@@ -503,7 +548,7 @@ textarea.invoer, :where(.inhoud) textarea { height: auto; min-height: 180px; pad
   font-size: var(--fs-tekst); line-height: var(--lh-label); font-weight: 400; overflow-wrap: break-word;
 }
 .veld--fout .invoer, .veld--fout .keuze, .veld--fout :where(input, select, textarea):not([type="checkbox"]):not([type="radio"]) { border-color: var(--rood); }
-.veld--fout .veld__label, .veld--fout > label:not([class]), .veld--fout > .keuzegroep__legenda, .veld--fout > legend { color: var(--rood); }
+.veld--fout .veld__label, .veld--fout > label:not([class]), .veld--fout > .keuzegroep__legenda, .veld--fout > legend { color: var(--tekst); } /* rood haalt op grijs geen 4,5:1; de rode rand en de melding tonen de fout */
 
 /* Foutsamenvatting bovenaan (als een foutmelding van rijksoverheid.nl). */
 .foutsamenvatting {
@@ -595,10 +640,15 @@ label.radio > :not(input), label.vinkje > :not(input) { grid-column: 2; min-widt
 }
 .zoeklijst > .rij > .knop--pijl:hover, .zoeklijst > .rij > .knop--pijl:active { background: var(--grijs-100); color: var(--knop); }
 .zoeklijst > .rij > .knop--pijl:focus-visible { outline-offset: -4px; }
-/* Zelfde pijltje als in een keuzelijst: even groot, even dun, op dezelfde plek. */
+/* Zelfde pijltje als in een keuzelijst: hetzelfde icoon, 16px breed, midden op 24px van rechts (knop van 48px, gecentreerd).
+   De svg uit de JavaScript blijft staan maar wordt verborgen; het pijltje is een ::before met masker. */
 .zoeklijst > .rij > .knop--pijl { width: 48px; min-width: 48px; padding: 0; }
-.zoeklijst > .rij > .knop--pijl .pijl { width: 16px; height: 16px; }
-.zoeklijst > .rij > .knop--pijl .pijl path { stroke-width: 1.5; }
+.zoeklijst > .rij > .knop--pijl .pijl { display: none; }
+.zoeklijst > .rij > .knop--pijl::before {
+  content: ""; flex: none; width: 16px; height: 10px; background: currentColor;
+  -webkit-mask: var(--icoon-pijl-omlaag) center / 16px auto no-repeat; mask: var(--icoon-pijl-omlaag) center / 16px auto no-repeat;
+}
+.zoeklijst > .rij > .knop--pijl[aria-expanded="true"]::before { transform: scaleY(-1); }
 .zoeklijst__opties {
   position: absolute; z-index: 20; top: 100%; left: 0; right: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   max-height: 24rem; overflow-y: auto; margin: 4px 0 0; padding: 0; list-style: none;
@@ -614,8 +664,12 @@ label.radio > :not(input), label.vinkje > :not(input) { grid-column: 2; min-widt
   padding: 12px 16px; color: var(--tekst); cursor: pointer; overflow-wrap: break-word;
   font-size: var(--fs-tekst); line-height: var(--lh-label);
 }
-.zoeklijst__optie:hover, .zoeklijst__optie--actief { background: var(--keuze-hover); color: var(--tekst); }
-.zoeklijst__optie[aria-selected="true"] { background: var(--keuze-gekozen); color: var(--tekst); }
+/* Hover: alleen de lichte tint. Actief (toetsenbord) of gekozen: donkerder tint, balk links en gestippelde rand (WCAG 1.4.11). */
+.zoeklijst__optie:hover { background: var(--keuze-hover); color: var(--tekst); }
+.zoeklijst__optie--actief, .zoeklijst__optie[aria-selected="true"] {
+  background: var(--keuze-gekozen); color: var(--tekst);
+  box-shadow: inset 4px 0 0 var(--knop); outline: 2px dashed var(--tekst); outline-offset: -4px;
+}
 .zoeklijst__leeg { grid-column: 1 / -1; padding: 12px 16px; color: var(--tekst-zacht); font-style: normal; font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
 #aankoop-organisatie-soort { margin-bottom: 8px; }
 #archief-organisatie { max-width: 32rem; }
@@ -708,7 +762,7 @@ label.keuzetegel > input { position: absolute; top: calc(var(--ruimte-l) + 1px);
 label.keuzetegel > span:first-of-type { color: var(--tekst); font-size: var(--fs-tekst); line-height: var(--lh-label); font-weight: 600; }
 label.keuzetegel > span + span, label.keuzetegel .radio__uitleg { color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); font-weight: 400; }
 label.keuzetegel:has(input:checked), label.keuzetegel.keuzetegel--gekozen { border-color: var(--knop); background: var(--tint-info); box-shadow: inset 0 0 0 1px var(--knop); }
-label.keuzetegel:focus-within { outline: var(--focus); outline-offset: 3px; }
+label.keuzetegel:has(input:focus-visible) { outline: var(--focus); outline-offset: 3px; }
 label.keuzetegel > input:focus-visible { outline: 0; }
 .bron__tegels { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
 
@@ -757,7 +811,7 @@ textarea.plak__vak, :where(.inhoud) textarea.plak__vak { font-family: var(--lett
 
 @media (prefers-reduced-motion: no-preference) {
   .knop { transition: background-color .12s, color .12s, border-color .12s; }
-  .knop--pijl .pijl { transition: transform .15s; }
+  .knop--pijl .pijl, .zoeklijst > .rij > .knop--pijl::before { transition: transform .15s; }
   input[type="radio"]:not(.schaal__optie > input)::before { transition: transform .12s ease-in-out; }
   details.catalogus__domein > summary::before { transition: transform .2s; }
   .schaal__optie > span, .chip__weg, label.keuzetegel { transition: background-color .12s, border-color .12s; }
@@ -769,8 +823,10 @@ textarea.plak__vak, :where(.inhoud) textarea.plak__vak { font-family: var(--lett
   .knop { border: 1px solid ButtonText; }
   .knop--link { border-color: transparent; }
   .knop[aria-pressed="true"], button[aria-pressed="true"], .schaal__optie > input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-  details.catalogus__domein > summary::before { background: LinkText; }
-  .chip__weg::before { background: ButtonText; }
+  details.catalogus__domein > summary::before { forced-color-adjust: none; background: LinkText; }
+  .chip__weg::before { forced-color-adjust: none; background: ButtonText; }
+  .zoeklijst > .rij > .knop--pijl::before { forced-color-adjust: none; background: ButtonText; }
+  .knop[disabled], .knop[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
   label.keuzetegel:has(input:checked), label.keuzetegel.keuzetegel--gekozen { border-width: 3px; }
 }
 
@@ -778,6 +834,12 @@ textarea.plak__vak, :where(.inhoud) textarea.plak__vak { font-family: var(--lett
   .knop, .knoppenrij { display: none !important; }
   .keuze, :where(.inhoud) select { background-image: none; }
   .bestandskaart, .foutsamenvatting { break-inside: avoid; }
+}
+
+/* Eigen blok: een browser die ::details-content niet kent, gooit anders het hele printblok weg.
+   Zo komen ook dichte catalogusdomeinen op papier. */
+@media print {
+  details.catalogus__domein:not([open])::details-content { content-visibility: visible; display: contents; }
 }
 
 </style>
@@ -830,7 +892,6 @@ table.tabel {
 .tabel--gegevens tr.tabel__open > td { background: var(--vlak-donker); padding: var(--ruimte-l) var(--ruimte-l) var(--ruimte-s); }
 .tabel--gegevens tr.tabel__open .keuze, .tabel--gegevens tr.tabel__open .invoer { min-width: 0; max-width: 32rem; }
 .tabel--gegevens .label { margin-left: 8px; }
-.tabel__reden > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .verplaatst-tekst { display: block; margin-top: 2px; color: var(--rood); font-weight: 400; font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
 @media (max-width: 40rem) {
   /* Op een telefoon stapelt elke rij: naam, dan soort en reden met hun kolomnaam ervoor. */
@@ -851,7 +912,8 @@ table.tabel.tabel--rustig { display: block; border: 0; background: transparent; 
 .tabel--rustig thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); }
 .tabel--rustig tbody { display: block; }
 .tabel--rustig tr {
-  display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(12rem, 1.3fr); column-gap: var(--ruimte-l); row-gap: 2px;
+  /* 14rem: dezelfde kolomgrens als de lijst "Gegevens / Onbekend" (dl.overzicht) erboven. */
+  display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: var(--ruimte-l); row-gap: 2px;
   align-items: center; padding: 12px 0; border-bottom: 1px solid var(--lijn);
 }
 .tabel--rustig th, .tabel--rustig td {
@@ -860,21 +922,23 @@ table.tabel.tabel--rustig { display: block; border: 0; background: transparent; 
 }
 .tabel--rustig th { font-weight: 600; }
 .tabel--rustig td[data-reden] { grid-column: 2; color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
-/* De keuzelijst in de rustige lijst is een gewone, kleine keuzelijst: herkenbaar als veld. */
-.tabel--rustig select.keuze {
-  width: 100%; max-width: 100%; height: var(--knop-klein); min-height: 0; padding: 0 40px 0 12px;
-  border: 1px solid var(--rand-invoer); border-radius: 0; box-shadow: none; background-color: var(--wit);
-  background-position: right 12px center; color: var(--tekst); font-size: var(--fs-klein); line-height: var(--lh-klein); cursor: pointer;
+/* De keuzelijst in de rustige lijst is een gewone keuzelijst (48px, stijl-formulier.css), even breed als de kolom. */
+.tabel--rustig select.keuze { width: 100%; max-width: 100%; }
+/* Bulkregel: hetzelfde raster als de rijen eronder. Label in kolom 1, keuzelijst in kolom 2, knop eronder in kolom 2.
+   De id maakt de regel sterker dan de flexregel van .rij. */
+#gegevens-bulk {
+  display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: var(--ruimte-l); row-gap: var(--ruimte-s);
+  align-items: center; margin: 0 0 var(--ruimte-l);
 }
-/* Bulkregel: het label erboven, de keuzelijst en de knop naast elkaar op één regel. */
-#gegevens-bulk { margin: 0 0 var(--ruimte-l); gap: 8px 16px; align-items: stretch; }
-#gegevens-bulk > label { flex: 1 0 100%; }
-#gegevens-bulk > select.keuze { flex: 1 1 240px; width: auto; min-width: 0; }
-#gegevens-bulk > .knop { flex: none; min-height: var(--invoer-hoogte); }
+#gegevens-bulk > label { grid-column: 1; }
+#gegevens-bulk > select.keuze { grid-column: 2; width: 100%; min-width: 0; }
+#gegevens-bulk > .knop { grid-column: 2; justify-self: start; }
 .gegeven__voorbeeld { display: block; margin-top: 2px; color: var(--tekst-zacht); font-weight: 400; font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
 @media (max-width: 40rem) {
   .tabel--rustig tr { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
   .tabel--rustig td[data-reden] { grid-column: 1; }
+  #gegevens-bulk { grid-template-columns: minmax(0, 1fr); }
+  #gegevens-bulk > label, #gegevens-bulk > select.keuze, #gegevens-bulk > .knop { grid-column: 1; }
 }
 
 /* ============ Labels ============ */
@@ -889,7 +953,6 @@ table.tabel.tabel--rustig { display: block; border: 0; background: transparent; 
 .label--seal1 { background: var(--seal1); color: var(--wit); }
 .label--seal0 { background: var(--grijs-200); color: var(--tekst); }
 .label--uitzoeken { background: var(--uitzoeken-bg); color: #5c4506; border: 1px solid var(--uitzoeken-accent); }
-.label--buiten { background: var(--grijs-200); color: var(--tekst); }
 .label--neutraal { background: var(--grijs-100); color: var(--tekst); font-weight: 400; }
 
 /* ============ Kaarten (formulierblok van rijksoverheid.nl) ============ */
@@ -940,6 +1003,8 @@ dl.overzicht { margin: 0 0 var(--ruimte-l); border-top: 1px solid var(--lijn); }
 .overzicht__rij dt { font-weight: 600; color: var(--tekst); }
 .overzicht__rij dd { margin: 0; min-width: 0; overflow-wrap: break-word; }
 .overzicht__wijzig { justify-self: start; font-size: var(--fs-klein); line-height: var(--lh-klein); }
+/* Groter aanraakdoel (±43px) zonder dat de regel verschuift: vulling erbij, even veel negatieve marge eraf. */
+.overzicht__wijzig { display: inline-block; padding-block: 10px; margin-block: -10px; }
 .overzicht__rij dd.overzicht__bewerk {
   grid-column: 1 / -1; margin: 8px 0 0; padding: var(--ruimte-l); background: var(--vlak);
 }
@@ -981,7 +1046,8 @@ details.uitklap {
 details.uitklap[open] { border-left-color: var(--uitklap-kleur); }
 details.uitklap:not(:has(+ details.uitklap)) { border-bottom: 1px solid var(--uitklap-kleur); margin-bottom: var(--ruimte-l); }
 /* Geen grid: een summary kan naast tekst ook een label bevatten (ons-systeem.js); dat moet op één regel kunnen doorlopen.
-   Het pijltje staat absoluut in de ruimte links (12px vulling + 12px pijl + 20px tussenruimte = 44px). */
+   Het pijltje staat absoluut in de ruimte links (12px vulling + 16px pijl + 16px tussenruimte = 44px).
+   Hoogte 1lh en top gelijk aan de bovenvulling: het pijltje staat midden op de eerste tekstregel. */
 details.uitklap > summary {
   position: relative; display: block;
   padding: 16px 16px 16px 44px; list-style: none; cursor: pointer;
@@ -991,8 +1057,9 @@ details.uitklap > summary {
 details.uitklap > summary::-webkit-details-marker { display: none; }
 details.uitklap > summary::marker { content: ""; }
 details.uitklap > summary::before {
-  content: ""; position: absolute; left: 12px; top: 16px; width: 12px; height: 1lh; background: currentColor;
-  -webkit-mask: var(--icoon-pijl-omlaag) center / 12px no-repeat; mask: var(--icoon-pijl-omlaag) center / 12px no-repeat;
+  content: ""; position: absolute; left: 12px; top: 16px; width: 16px; height: 1lh; background: currentColor;
+  -webkit-mask: var(--icoon-pijl-omlaag) center / 16px no-repeat; mask: var(--icoon-pijl-omlaag) center / 16px no-repeat;
+  -webkit-mask-size: 16px; mask-size: 16px;
 }
 details.uitklap[open] > summary::before { transform: scaleY(-1); }
 details.uitklap > summary:hover { background: var(--uitklap-hover-vlak); color: var(--uitklap-hover); }
@@ -1023,6 +1090,12 @@ details.uitklap > :last-child:not(summary) { margin-bottom: 16px; }
 .profiel details.uitklap > :not(summary), .melding details.uitklap > :not(summary) { margin-left: 28px; margin-right: 0; }
 /* Een uitklapper als laatste in een kaart of melding: geen extra witruimte eronder. */
 .kaart__inhoud > details.uitklap:last-child, .melding > details.uitklap:last-child, .profiel > details.uitklap:last-child { margin-bottom: 0; }
+/* Een knop (in een eigen alinea of knoppenrij) met direct een uitklapper eronder: meer lucht, bijvoorbeeld
+   "Bevestig SEAL-…" boven "Meer" op het scherm Indeling. */
+p:has(> .knop) + details.uitklap, .knoppenrij + details.uitklap { margin-top: var(--ruimte-xl); }
+/* Lijsten in een uitklapper (eisenlijst: vette titel met kleine regels eronder): meer ruimte tussen de items
+   dan tussen de regels van één item. Lijsten met eigen lijnen of vinkjes houden hun eigen afstand. */
+details.uitklap .lijst:not(.weggevallen__lijst, .lijst--vinkjes) > li:not(:last-child) { margin-bottom: var(--ruimte-m); }
 
 /* ============ Eisenlijst (resultaatscherm) ============ */
 .eisen__lijst { list-style: none; margin: 0; padding: 0; overflow-anchor: none; }
@@ -1046,6 +1119,7 @@ ul.eisen__lijst { margin-left: 0; }
 .eis--bewerk { padding: var(--ruimte-l); background: var(--vlak); border-left: 4px solid var(--knop); }
 .eis--bewerk:last-child { border-bottom: 0; }
 .eis textarea { width: 100%; box-sizing: border-box; }
+.eis textarea, .eis textarea.invoer { min-height: 7.5rem; }
 .eis textarea.eis__onderbouwing { min-height: 4rem; }
 .eis__fout, .eis p.eis__fout {
   margin: 4px 0 0; padding: 6px 10px; background: var(--tint-fout); color: var(--tekst);
@@ -1079,10 +1153,16 @@ ul.eisen__lijst { margin-left: 0; }
 .kantoor-form { max-width: 40rem; margin: var(--ruimte-m) 0; padding: var(--ruimte-l); background: var(--vlak); }
 .kantoor-form__kop { margin: 0 0 var(--ruimte-m); font-size: var(--fs-subkop); line-height: var(--lh-subkop); }
 .kantoor-form > :last-child { margin-bottom: 0; }
+/* In het compacte grijze vlak: minder ruimte onder de velden dan in een volledig formulier, en kleinere tekstvakken. */
+.kantoor-form .veld, .kantoor-form fieldset.keuzegroep { margin-bottom: var(--ruimte-l); }
+.kantoor-form textarea { min-height: 7.5rem; }
 .kantoor-eisen > li.eis--vervallen strong { color: var(--tekst-zacht); text-decoration: line-through; }
 /* Lijst zonder opsommingstekens (de regels beginnen zelf met een vinkje of een label). */
 .lijst--vinkjes, ul.lijst--vinkjes { list-style: none; margin-left: 0; padding-left: 0; }
 .lijst--vinkjes > li { margin-bottom: 0; }
+
+/* Exportknoppen (Eisenset als CSV / JSON): naast elkaar met dezelfde tussenruimte als een knoppenrij. */
+p.print-verberg:has(> [data-export]) { display: flex; flex-wrap: wrap; gap: 12px 24px; }
 
 /* ============ Downloads en bronnen: linklijst met een pijltje ervoor ============ */
 .downloads, .bronnen__lijst { list-style: none; margin: var(--ruimte-s) 0 var(--ruimte-m); padding: 0; }
@@ -1152,6 +1232,9 @@ ul.casussen__lijst, .casussen__lijst {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--ruimte-l);
   margin: var(--ruimte-m) 0 0; padding: 0; list-style: none;
 }
+@media (min-width: 40rem) {
+  ul.casussen__lijst, .casussen__lijst { gap: 32px; }
+}
 /* Eén grijs vlak per voorbeeld: de titel (de knop) met de korte beschrijving eronder in hetzelfde vlak. */
 .casussen__lijst > li.casussen__item { display: flex; flex-direction: column; gap: 0; min-width: 0; margin: 0; background: var(--vlak); }
 .casussen__lijst > li.casussen__item:hover { background: var(--grijs-200); }
@@ -1178,7 +1261,7 @@ ul.casussen__lijst, .casussen__lijst {
   background: var(--uitzoeken-bg); color: #5c4506; white-space: nowrap; word-break: keep-all; overflow-wrap: normal;
   font-weight: 600; font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); text-decoration: none;
 }
-.casussen__kort, .toelichting.casussen__kort { display: block; flex: 1 1 auto; margin: 0; padding: 0 var(--ruimte-l) var(--ruimte-l); color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
+.casussen__kort, .toelichting.casussen__kort { display: block; flex: 1 1 auto; margin: 0; padding: 0 var(--ruimte-l) var(--ruimte-l); color: var(--tekst); font-size: var(--fs-klein); line-height: var(--lh-klein); }
 
 /* Profiel (zoals een infomelding) */
 .profiel {
@@ -1225,7 +1308,7 @@ ul.casussen__lijst, .casussen__lijst {
    Uitklappers volgen het accordeon van rijksoverheid.nl: blauwe lijn erboven, 8px linkerrand, pijl links. */
 
 /* ============ 1. Paneel als geheel ============ */
-.os { margin: var(--ruimte-xxl) 0 0; overflow-wrap: break-word; }
+.os { margin: var(--ruimte-xxl) 0 var(--ruimte-xl); overflow-wrap: break-word; }
 .os .label { white-space: normal; }                         /* "voorstel: …" kan lang zijn */
 .os .keuze { max-width: 100%; text-overflow: ellipsis; }
 
@@ -1240,6 +1323,8 @@ ul.casussen__lijst, .casussen__lijst {
   color: var(--tekst); font-size: var(--fs-tekst); line-height: var(--lh-tekst);
 }
 .os-naamveld { max-width: 24rem; }
+/* Hulptekst direct onder een keuzelijst: niet tegen de keuzelijst aan. */
+.os .veld > select + .toelichting { margin: 8px 0 0; }
 
 /* Het blok met de uitkomst: grijs vlak zonder rand. Dubbele klasse wint van .kaart uit stijl-inhoud.css. */
 .kaart.os-kaart {
@@ -1248,7 +1333,8 @@ ul.casussen__lijst, .casussen__lijst {
 }
 .os-kaart > .kaart__inhoud { padding: 0; margin: 0; background: transparent; border: 0; }
 .os-kaart__titel { margin: 0 0 var(--ruimte-m); }
-.os-kaart__titel .toelichting { margin: 0; font-weight: 400; }
+/* "voor het hele systeem" op een eigen regel, zodat de kop op de telefoon netjes afbreekt. */
+.os-kaart__titel .toelichting { display: block; margin: 4px 0 0; font-weight: 400; }
 .os-kop4 { margin: var(--ruimte-xl) 0 var(--ruimte-s); }
 .os-kop4:first-child { margin-top: 0; }
 .os-tellers, .os-tellers li { font-size: var(--fs-tekst); line-height: var(--lh-tekst); }
@@ -1261,7 +1347,7 @@ ul.casussen__lijst, .casussen__lijst {
 /* ============ 2. Vragenblok ============ */
 .os-toets { min-width: 0; margin: 0 0 var(--ruimte-l); padding: 0; border: 0; }
 .os-toets > legend {
-  margin: 0 0 var(--ruimte-l); padding: 0; color: var(--tekst); font-weight: var(--gewicht-kop);
+  margin: 0 0 var(--ruimte-l); padding: 0; color: var(--koppen); font-weight: var(--gewicht-kop);
   font-size: var(--fs-subkop); line-height: var(--lh-subkop);
 }
 
@@ -1298,15 +1384,16 @@ details.os-eis.os-eis--afgewezen { border-left-color: var(--rood); }
 
 details.os-eis > summary {
   position: relative; display: block; list-style: none; cursor: pointer;
-  margin: 0; padding: 16px 16px 16px 44px;                 /* 12px vulling + 12px pijl + 20px tussenruimte */
+  margin: 0; padding: 16px 16px 16px 44px;                 /* 12px vulling + 16px pijl + 16px tussenruimte */
   color: var(--link-alt); font-size: var(--fs-tekst); line-height: var(--lh-label);
 }
 details.os-eis > summary::-webkit-details-marker { display: none; }
 details.os-eis > summary::marker { content: ""; }
+/* Pijl van 16px, verticaal midden van de eerste tekstregel (hoogte = regelhoogte, masker gecentreerd). */
 details.os-eis > summary::before {
-  content: ""; position: absolute; left: 12px; top: 16px; width: 12px; height: var(--lh-label);
+  content: ""; position: absolute; left: 12px; top: 16px; width: 16px; height: var(--lh-label);
   background: currentColor;
-  -webkit-mask: var(--icoon-pijl-omlaag) center / 12px no-repeat; mask: var(--icoon-pijl-omlaag) center / 12px no-repeat;
+  -webkit-mask: var(--icoon-pijl-omlaag) center / 16px no-repeat; mask: var(--icoon-pijl-omlaag) center / 16px no-repeat;
 }
 details.os-eis[open] > summary::before { transform: scaleY(-1); }
 details.os-eis > summary:hover { background: var(--grijs-100); color: var(--link-alt-hover); }
@@ -1357,15 +1444,31 @@ blockquote.os-citaat::before { content: none; }
 
 /* Formulier bij "Andere waarde" of "Afwijzen". */
 .os-form { margin-top: var(--ruimte-m); padding: var(--ruimte-l); background: var(--vlak); }
-.os-form textarea { display: block; width: 100%; max-width: 100%; }
+/* Lager dan de algemene 180px uit stijl-formulier.css: het formulier staat in een voorstel. */
+.os-form textarea { display: block; width: 100%; max-width: 100%; min-height: 7.5rem; }
 .os .os-knoppen { margin-top: 12px; padding-top: 0; border-top: 0; gap: 8px; }
-/* Het gekozen oordeel blijft zichtbaar als ingedrukte knop. */
+/* Het gekozen oordeel blijft zichtbaar als ingedrukte knop: licht vlak, donkerblauwe tekst en dubbele rand.
+   De tekstkleur moet hier staan, anders blijft de witte tekst van .knop[aria-pressed="true"] staan (1,2:1). */
 .os-eis .knop[aria-pressed="true"] {
-  background: var(--tint-info); box-shadow: inset 0 0 0 2px var(--knop); font-weight: var(--gewicht-kop);
+  background: var(--tint-info); color: var(--knop); border-color: var(--knop);
+  box-shadow: inset 0 0 0 2px var(--knop); font-weight: var(--gewicht-kop);
 }
+.os-eis .knop[aria-pressed="true"]:hover { background: var(--knop-hover); color: var(--knop-tekst); }
 
 /* ============ 6. Onboarding ============ */
-.onb-standaard { margin: 0 0 var(--ruimte-xl); padding-bottom: var(--ruimte-l); border-bottom: 1px solid var(--lijn); }
+/* Geen onderlijn: de eerste uitklapper heeft al een blauwe bovenlijn. */
+.onb-standaard { margin: 0 0 var(--ruimte-xl); padding-bottom: 0; border-bottom: 0; }
+.onb-standaard .veld__hint { margin: 8px 0 0; }            /* hint staat onder het veld */
+.onb-standaard #onb-datum { margin: 0; }
+/* Velden op één lijn, ook als een label over twee regels loopt: label, veld en hint op dezelfde rasterrijen.
+   Alleen waar subgrid werkt; anders blijft het gewone raster. Op de telefoon (één kolom) staan de velden onder elkaar,
+   elk over drie rijen; de rijafstand van de rij komt dan tussen de velden. */
+@supports (grid-template-rows: subgrid) {
+  .onb-standaard .onb-rij { grid-auto-rows: auto; }
+  .onb-standaard .onb-rij > .veld { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
+  .onb-standaard .onb-rij > .veld > .veld__label { align-self: end; }
+  .onb-standaard #onb-datum { display: flex; align-items: center; min-height: var(--invoer-hoogte); }
+}
 
 details.onb-deel {
   margin: 0; background: var(--wit);
@@ -1382,9 +1485,9 @@ details.onb-deel[open] { border-left-color: var(--link); }
 .onb-deel__kop::-webkit-details-marker { display: none; }
 .onb-deel__kop::marker { content: ""; }
 .onb-deel__kop::before {
-  content: ""; position: absolute; left: 12px; top: 16px; width: 12px; height: var(--lh-label);
+  content: ""; position: absolute; left: 12px; top: 16px; width: 16px; height: var(--lh-label);
   background: currentColor;
-  -webkit-mask: var(--icoon-pijl-omlaag) center / 12px no-repeat; mask: var(--icoon-pijl-omlaag) center / 12px no-repeat;
+  -webkit-mask: var(--icoon-pijl-omlaag) center / 16px no-repeat; mask: var(--icoon-pijl-omlaag) center / 16px no-repeat;
 }
 details.onb-deel[open] > .onb-deel__kop::before { transform: scaleY(-1); }
 .onb-deel__kop:hover { background: var(--grijs-100); color: var(--link-hover); }
@@ -1393,9 +1496,16 @@ details.onb-deel[open] > .onb-deel__kop::before { transform: scaleY(-1); }
 .onb-deel__inhoud { padding: 8px 16px 16px 44px; }
 .onb-deel__inhoud > :last-child { margin-bottom: 0; }
 
-.onb-rij { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: var(--ruimte-l); }
+.onb-rij {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  column-gap: var(--ruimte-l); row-gap: var(--ruimte-l); margin: 0 0 var(--ruimte-l);
+}
 .onb-rij--drie { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); }
 .onb-rij > * { min-width: 0; }
+/* De rij geeft de afstand, niet het veld: .veld heeft in stijl-formulier.css een grote ondermarge. */
+.onb-rij > .veld { margin-bottom: 0; }
+fieldset.onb-set > .onb-rij:last-child, .onb-standaard .onb-rij:last-child { margin-bottom: 0; }
+.onb-deel__inhoud .knoppenrij { margin-top: var(--ruimte-xl); }
 
 /* Set per soort gegevens: grijs vlak. De legenda zweeft, zodat ze binnen het vlak staat en niet op de bovenrand. */
 fieldset.onb-set { min-width: 0; margin: 0 0 var(--ruimte-l); padding: var(--ruimte-l); border: 0; background: var(--vlak); }
@@ -1405,7 +1515,7 @@ fieldset.onb-set > legend {
 }
 fieldset.onb-set > legend + * { clear: both; }
 
-table.tabel--onb th, table.tabel--onb td { min-width: 0; padding: 8px; overflow-wrap: break-word; word-break: normal; }
+table.tabel--onb th, table.tabel--onb td { padding: 8px; overflow-wrap: break-word; word-break: normal; }
 table.tabel--onb tbody th { min-width: 7rem; }
 
 /* Melding in het sjabloon zolang de organisatie geen onboarding heeft gedaan. */
@@ -1415,13 +1525,41 @@ table.tabel--onb tbody th { min-width: 7rem; }
 
 /* ============ 7. Archief ============ */
 #archief-organisatie, #archief-zoek { max-width: 32rem; }
-#archief-tabel td:last-child .knop { margin: 0 4px 4px 0; }
+/* Datum, aantal, niveaus en de knoppen breken niet af; alleen de naam van de tender mag over meer regels. */
+#archief-tabel td { white-space: nowrap; }
+/* Acties: "Open" als kleine omrande knop, de andere twee als link. Alle drie even hoog (44px), tekst in het midden,
+   dus op één lijn; 16px ertussen. Ook de vraag "Weet u het zeker?" staat op die lijn. */
+#archief-tabel td:last-child .knop, #archief-tabel td:last-child > span {
+  display: inline-flex; align-items: center; min-height: 44px; margin: 0 16px 0 0; vertical-align: middle;
+}
+#archief-tabel td:last-child > :last-child { margin-right: 0; }
+
+/* Smal scherm: elke rij stapelt (zoals .tabel--gegevens in stijl-inhoud.css). Naam vet, daarna de kolommen met hun naam,
+   dan de knoppen. Stapelpunt 50rem in plaats van 40rem: zonder afbreken zijn Datum, Gegevens, Niveaus en Acties samen
+   ongeveer 650px breed (plus de naam), dus tussen 40 en 50rem zou de kolom Acties weer rechts wegvallen. */
+@media (max-width: 50rem) {
+  #archief-tabel table.tabel, #archief-tabel table.tabel tbody, #archief-tabel table.tabel tr,
+  #archief-tabel table.tabel th, #archief-tabel table.tabel td { display: block; width: 100%; }
+  #archief-tabel table.tabel thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%);
+  }
+  #archief-tabel table.tabel tbody tr { padding: 8px 0; border-bottom: 2px solid var(--wit); }
+  #archief-tabel table.tabel tbody th, #archief-tabel table.tabel td { border: 0; padding: 2px 12px; white-space: normal; }
+  #archief-tabel table.tabel tbody th { font-weight: var(--gewicht-kop); }
+  #archief-tabel table.tabel td[data-l]::before { content: attr(data-l) ": "; font-weight: 600; color: var(--tekst-zacht); }
+  /* Knoppen naast elkaar, bij te weinig ruimte onder elkaar: 16px naast, 8px onder elkaar. */
+  #archief-tabel table.tabel td:last-child { padding: 4px 12px 0; }
+  #archief-tabel td:last-child .knop, #archief-tabel td:last-child > span { margin: 4px 16px 4px 0; }
+  #archief-tabel td:last-child > :last-child { margin-right: 0; }
+}
 
 /* ============ 8. Smal scherm ============ */
 @media (max-width: 767px) {
   details.os-eis, details.onb-deel { border-left-width: 6px; }
   .os-eis__inhoud { padding: 8px 12px 16px 12px; }
-  .onb-deel__inhoud { padding: 8px 12px 16px 12px; }
+  /* Geen kader in kader: rechts geen inspringing, het grijze vlak smaller gevuld. */
+  .onb-deel__inhoud { padding: 8px 0 16px 12px; }
+  fieldset.onb-set { padding: 16px 12px; }
 }
 
 /* ============ 9. Beweging, alleen als die mag ============ */
@@ -1437,12 +1575,25 @@ table.tabel--onb tbody th { min-width: 7rem; }
 }
 @keyframes os-bezig { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
-/* ============ 10. Afdrukken ============ */
+/* ============ 10. Hoog contrast ============ */
+@media (forced-colors: active) {
+  .os-eis .knop[aria-pressed="true"], .os-eis .knop[aria-pressed="true"]:hover {
+    forced-color-adjust: none; background: Highlight; color: HighlightText; box-shadow: none;
+  }
+  /* Het pijltje is een masker op de achtergrond; zonder dit verdwijnt het in hoog contrast. */
+  details.os-eis > summary::before, .onb-deel__kop::before { forced-color-adjust: none; background: LinkText; }
+}
+
+/* ============ 11. Afdrukken ============ */
+/* Het paneel "Ons systeem" heeft print-verberg, dus hier alleen de onboarding. */
 @media print {
-  details.os-eis:not([open]) > :not(summary), details.onb-deel:not([open]) > :not(summary) { display: block; }
-  details.os-eis > summary::before, .onb-deel__kop::before { display: none; }
-  details.os-eis > summary, .onb-deel__kop { padding-left: 12px; }
-  .os-eis__inhoud, .onb-deel__inhoud { padding-left: 12px; }
+  .onb-deel__kop::before { display: none; }
+  .onb-deel__kop { padding-left: 12px; }
+  .onb-deel__inhoud { padding-left: 12px; }
+}
+/* Dichte onderdelen toch afdrukken. Een eigen blok: een browser die ::details-content niet kent, gooit anders het hele blok weg. */
+@media print {
+  details.onb-deel:not([open])::details-content { content-visibility: visible; display: contents; }
 }
 
 </style>
@@ -1451,9 +1602,8 @@ table.tabel--onb tbody th { min-width: 7rem; }
 <div class="pagina" id="bovenkant">
   <a class="skiplink" href="#inhoud">Ga direct naar inhoud</a>
 
-  <div class="proefbanner" role="note"><p>Proefversie voor de OneGov AI Hackathon. Geen officiële website van de overheid. De uitkomst is geen juridisch advies.</p></div>
-
   <header>
+    <div class="proefbanner" role="note"><p>Proefversie<span class="proefbanner__extra"> voor de OneGov AI Hackathon</span>. Geen officiële website van de overheid.<span class="proefbanner__extra"> De uitkomst is geen juridisch advies.</span></p></div>
     <div class="sitekop">
       <div class="sitekop__binnen">
         <a class="sitekop__merk" href="#stap=start" id="merk-link">
@@ -22915,7 +23065,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var vs = lijst.filter(inVoortgang);
     var begin = lijst.length ? lijst[0] : null;
     var thuis = (huidig && begin && huidig !== begin)
-      ? '<li class="kruimels__thuis"><a href="#stap=' + esc(begin.id) + '" data-stap="' + esc(begin.id) + '">' + esc(begin.kort || begin.titel || 'Start') + '</a></li>'
+      ? '<li class="kruimels__thuis"><a href="#stap=' + esc(begin.id) + '" data-stap="' + esc(begin.id) + '"><span class="kruimels__thuistekst">' + esc(begin.kort || begin.titel || 'Start') + '</span></a></li>'
       : '';
     if (!huidig || !inVoortgang(huidig) || !vs.length) {
       c.innerHTML = thuis ? '<ol class="kruimels__lijst">' + thuis + '</ol>' : '';
@@ -23017,8 +23167,28 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         veld.setAttribute('aria-describedby', (d ? d + ' ' : '') + pid);
       }
     });
+    // Onthoud bij welke regels het veld zelf ook een foutmarkering heeft: alleen die regels verdwijnen vanzelf (werkSamenvattingBij).
+    Array.prototype.forEach.call(c.querySelectorAll('a[data-veld]'), function (a) {
+      if (veldHeeftFout(a.getAttribute('data-veld'))) a.setAttribute('data-gemarkeerd', '1');
+    });
     var sam = el('foutsamenvatting');
     if (sam) { sam.focus(); if (sam.scrollIntoView) { try { sam.scrollIntoView({ block: 'start' }); } catch (e) {} } }
+  }
+
+  function veldHeeftFout(id) {
+    var veld = document.getElementById(id);
+    var doos = veld && veld.closest ? (veld.closest('.veld') || veld.closest('fieldset')) : null;
+    return !!(doos && (doos.classList.contains('veld--fout') || doos.querySelector('.veld__fout')));
+  }
+
+  // Een regel in de foutsamenvatting verdwijnt zodra de fout bij dat veld is opgelost; de lege samenvatting verdwijnt helemaal.
+  function werkSamenvattingBij() {
+    var sam = el('foutsamenvatting');
+    if (!sam) return;
+    Array.prototype.forEach.call(sam.querySelectorAll('a[data-veld][data-gemarkeerd]'), function (a) {
+      if (!veldHeeftFout(a.getAttribute('data-veld')) && a.parentNode && a.parentNode.parentNode) a.parentNode.parentNode.removeChild(a.parentNode);
+    });
+    if (!sam.querySelector('li')) { var c = el('fouten'); if (c) c.innerHTML = ''; }
   }
 
   // ---------- opnieuw beginnen ----------
@@ -23053,6 +23223,13 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       var t = e.target;
       if (!t || !t.closest) return;
       var a;
+      // De skiplink zet de focus op de titel van het scherm; zonder dit zou de sprong naar #inhoud als een stapwissel gelden.
+      if ((a = t.closest('.skiplink'))) {
+        e.preventDefault();
+        var naar = el('titel') || el('inhoud');
+        if (naar) naar.focus();
+        return;
+      }
       if ((a = t.closest('#knop-volgende'))) { e.preventDefault(); app.volgende(); return; }
       if ((a = t.closest('#knop-vorige'))) { e.preventDefault(); app.vorige(); return; }
       if ((a = t.closest('#opnieuw-ja'))) { e.preventDefault(); doeOpnieuw(); return; }
@@ -23103,6 +23280,11 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     }
     document.addEventListener('input', wisVeldFout);
     document.addEventListener('change', wisVeldFout);
+    // Na elke wijziging (en nadat het scherm zichzelf heeft bijgewerkt) de samenvatting gelijk trekken met de velden.
+    function naWijziging() { setTimeout(werkSamenvattingBij, 0); }
+    document.addEventListener('input', naWijziging);
+    document.addEventListener('change', naWijziging);
+    document.addEventListener('click', naWijziging);
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && el('opnieuw-melding') && (el('bevestiging') || {}).contains(document.activeElement)) {
         wisBevestiging();
@@ -23471,7 +23653,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     id: 'start', volgorde: 0, titel: 'Contractsjablonen die passen bij uw gegevens', kort: 'Start',
     volgendeTekst: 'Start', inVoortgang: false,
     render: function () {
-      return '<div class="melding melding--info"><p>Uw bestand blijft op uw computer.</p></div>' + casussenHtml();
+      return '<p class="inleiding">Uw bestand blijft op uw computer.</p>' + casussenHtml();
     },
     koppel: function (el, state, app) {
       el.addEventListener('click', function (e) {
@@ -25139,8 +25321,9 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
           '<button type="button" class="knop knop--link knop--klein" data-archief-kopie="' + esc(t.id) + '">Maak kopie</button> ' +
           '<button type="button" class="knop knop--link knop--klein" data-archief-verwijder="' + esc(t.id) + '">Verwijder</button>';
       }
-      return '<tr data-tender="' + esc(t.id) + '"><th scope="row">' + esc(t.titel) + '</th><td>' + esc(datumTekst(t.datum)) + '</td><td>' +
-        esc(t.aantal) + '</td><td>' + esc((t.niveaus || []).join(', ')) + '</td><td>' + knoppen + '</td></tr>';
+      // data-l: de kolomnaam, die op de telefoon voor de waarde staat (stijl-paneel.css, archief).
+      return '<tr data-tender="' + esc(t.id) + '"><th scope="row">' + esc(t.titel) + '</th><td data-l="Datum">' + esc(datumTekst(t.datum)) + '</td><td data-l="Gegevens">' +
+        esc(t.aantal) + '</td><td data-l="Niveaus">' + esc((t.niveaus || []).join(', ')) + '</td><td>' + knoppen + '</td></tr>';
     }).join('');
     return '<div class="tabelwrap"><table class="tabel tabel--compact"><thead><tr><th scope="col">Tender</th><th scope="col">Datum</th>' +
       '<th scope="col">Gegevens</th><th scope="col">Niveaus</th><th scope="col">Acties</th></tr></thead><tbody>' + rijen + '</tbody></table></div>';
@@ -26858,7 +27041,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (CS.leren && typeof CS.leren.download === 'function') {
       losse += downloadRij('leren-export', '', 'Download geleerde aanpassingen', 'Uw eerdere wijzigingen op grond van de wet, om te delen.');
     }
-    losse += '<li><button type="button" class="knop knop--link knop--klein" data-export="csv"' + kUit() + '>Eisenset als CSV</button> <button type="button" class="knop knop--link knop--klein" data-export="json"' + kUit() + '>Eisenset als JSON</button>' + (CS.register ? ' <button type="button" class="knop knop--link knop--klein" data-export="register"' + kUit() + '>Verantwoordingsregister</button>' : '') + '</li>';
+    losse += '<li class="print-verberg"><button type="button" class="knop knop--link knop--klein" data-export="csv"' + kUit() + '>Eisenset als CSV</button> <button type="button" class="knop knop--link knop--klein" data-export="json"' + kUit() + '>Eisenset als JSON</button>' + (CS.register ? ' <button type="button" class="knop knop--link knop--klein" data-export="register"' + kUit() + '>Verantwoordingsregister</button>' : '') + '</li>';
     h += '<details class="uitklap print-verberg" data-sleutel="losse"><summary>Losse onderdelen</summary><ul class="downloads">' + losse + '</ul></details>';
     h += '<div class="knoppenrij print-verberg"><button type="button" class="knop knop--secundair" data-actie="print"' + kUit() + '>Print dit overzicht</button>' +
       '<button type="button" class="knop knop--link" data-actie="opnieuw">Opnieuw beginnen</button></div>';
@@ -26877,11 +27060,17 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var regelVan = {};
     ((CS.selectieregels && CS.selectieregels.eisen) || []).forEach(function (x) { regelVan[x.id] = x; });
     var VORM = { contract: 'contract', pve: 'Programma van Eisen', geschiktheid: 'geschiktheid', gunning: 'gunning' };
+    // Leesbare tekst bij de let-op-codes (contracten/generator/vorm.py); voorwaarden uit generator/koppeling.py.
+    var LETOP = {
+      'alleen-verwerker': 'geldt alleen als de leverancier persoonsgegevens verwerkt in opdracht (verwerker, AVG art. 28)',
+      'alleen-nis2': 'geldt alleen als de organisatie onder NIS2 (in Nederland de Cyberbeveiligingswet) valt',
+      'kan-markt-beperken': 'kan het aantal inschrijvers beperken'
+    };
     var item = function (e) {
       var x = regelVan[e.id] || {}, lo = x.letop && x.letop !== 'geen' ? x.letop : '';
       return '<li><strong>' + esc(e.titel) + '</strong><br><span class="toelichting">' + esc(e.reden) + '</span>' +
         (x.vorm ? '<br><span class="toelichting">Vorm: ' + esc(VORM[x.vorm] || x.vorm) + '</span>' : '') +
-        (lo ? '<br><span class="toelichting">Let op: ' + esc(lo) + '</span>' : '') + '</li>';
+        (lo ? '<br><span class="toelichting">Let op: ' + esc(LETOP[lo] || lo) + '</span>' : '') + '</li>';
     };
     var scopeTekst = lijstOf(z.scopes).length ? z.scopes.map(function (k) { return (CS.selectie.scopes()[k] || {}).omschrijving || k; }).join(', ') : ((CS.selectie.scopes()[z.scope] || {}).omschrijving || z.scope);
     var sv = svbBestemming(r.niveau, r);

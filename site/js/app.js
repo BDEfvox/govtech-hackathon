@@ -308,7 +308,7 @@
     var vs = lijst.filter(inVoortgang);
     var begin = lijst.length ? lijst[0] : null;
     var thuis = (huidig && begin && huidig !== begin)
-      ? '<li class="kruimels__thuis"><a href="#stap=' + esc(begin.id) + '" data-stap="' + esc(begin.id) + '">' + esc(begin.kort || begin.titel || 'Start') + '</a></li>'
+      ? '<li class="kruimels__thuis"><a href="#stap=' + esc(begin.id) + '" data-stap="' + esc(begin.id) + '"><span class="kruimels__thuistekst">' + esc(begin.kort || begin.titel || 'Start') + '</span></a></li>'
       : '';
     if (!huidig || !inVoortgang(huidig) || !vs.length) {
       c.innerHTML = thuis ? '<ol class="kruimels__lijst">' + thuis + '</ol>' : '';
@@ -410,8 +410,28 @@
         veld.setAttribute('aria-describedby', (d ? d + ' ' : '') + pid);
       }
     });
+    // Onthoud bij welke regels het veld zelf ook een foutmarkering heeft: alleen die regels verdwijnen vanzelf (werkSamenvattingBij).
+    Array.prototype.forEach.call(c.querySelectorAll('a[data-veld]'), function (a) {
+      if (veldHeeftFout(a.getAttribute('data-veld'))) a.setAttribute('data-gemarkeerd', '1');
+    });
     var sam = el('foutsamenvatting');
     if (sam) { sam.focus(); if (sam.scrollIntoView) { try { sam.scrollIntoView({ block: 'start' }); } catch (e) {} } }
+  }
+
+  function veldHeeftFout(id) {
+    var veld = document.getElementById(id);
+    var doos = veld && veld.closest ? (veld.closest('.veld') || veld.closest('fieldset')) : null;
+    return !!(doos && (doos.classList.contains('veld--fout') || doos.querySelector('.veld__fout')));
+  }
+
+  // Een regel in de foutsamenvatting verdwijnt zodra de fout bij dat veld is opgelost; de lege samenvatting verdwijnt helemaal.
+  function werkSamenvattingBij() {
+    var sam = el('foutsamenvatting');
+    if (!sam) return;
+    Array.prototype.forEach.call(sam.querySelectorAll('a[data-veld][data-gemarkeerd]'), function (a) {
+      if (!veldHeeftFout(a.getAttribute('data-veld')) && a.parentNode && a.parentNode.parentNode) a.parentNode.parentNode.removeChild(a.parentNode);
+    });
+    if (!sam.querySelector('li')) { var c = el('fouten'); if (c) c.innerHTML = ''; }
   }
 
   // ---------- opnieuw beginnen ----------
@@ -446,6 +466,13 @@
       var t = e.target;
       if (!t || !t.closest) return;
       var a;
+      // De skiplink zet de focus op de titel van het scherm; zonder dit zou de sprong naar #inhoud als een stapwissel gelden.
+      if ((a = t.closest('.skiplink'))) {
+        e.preventDefault();
+        var naar = el('titel') || el('inhoud');
+        if (naar) naar.focus();
+        return;
+      }
       if ((a = t.closest('#knop-volgende'))) { e.preventDefault(); app.volgende(); return; }
       if ((a = t.closest('#knop-vorige'))) { e.preventDefault(); app.vorige(); return; }
       if ((a = t.closest('#opnieuw-ja'))) { e.preventDefault(); doeOpnieuw(); return; }
@@ -496,6 +523,11 @@
     }
     document.addEventListener('input', wisVeldFout);
     document.addEventListener('change', wisVeldFout);
+    // Na elke wijziging (en nadat het scherm zichzelf heeft bijgewerkt) de samenvatting gelijk trekken met de velden.
+    function naWijziging() { setTimeout(werkSamenvattingBij, 0); }
+    document.addEventListener('input', naWijziging);
+    document.addEventListener('change', naWijziging);
+    document.addEventListener('click', naWijziging);
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && el('opnieuw-melding') && (el('bevestiging') || {}).contains(document.activeElement)) {
         wisBevestiging();

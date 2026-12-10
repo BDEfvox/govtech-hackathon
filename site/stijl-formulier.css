@@ -31,9 +31,14 @@
 /* Ziet eruit als een link; blijft 44px hoog voor de vinger. */
 .knop--link, .knop--link.knop--klein, :where(#knoppen) .knop--link {
   min-height: 44px; padding: 0; border-color: transparent; background: transparent; color: var(--link);
+  margin-left: -1px; /* doorzichtige rand van 1px: zo staat de tekst op de kolomlijn */
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;
 }
 .knop--link:hover, .knop--link:active { background: transparent; color: var(--link-hover); border-color: transparent; text-decoration: none; }
+/* Op grijze en getinte vlakken haalt --link geen 4,5:1; --link-alt wel. Gevulde knoppen (a.knop, .knop--primair) vallen erbuiten;
+   uitgeschakelde linkknoppen ook, zodat die grijs blijven. */
+:is(.kaart, .melding, .profiel, .bestandskaart, .uploadvak, .os-form, .eis--bewerk, .overzicht__bewerk, .documentaftekenen, .kantoor-form, fieldset.onb-set) :is(a:not(.knop), .knop--link:not([disabled]):not([aria-disabled="true"])) { color: var(--link-alt); }
+:is(.kaart, .melding, .profiel, .bestandskaart, .uploadvak, .os-form, .eis--bewerk, .overzicht__bewerk, .documentaftekenen, .kantoor-form, fieldset.onb-set) :is(a:not(.knop), .knop--link:not([disabled]):not([aria-disabled="true"])):hover { color: var(--link-alt-hover); }
 
 /* Ingedrukt (wisselknop, bijvoorbeeld Akkoord): gevuld. */
 .knop[aria-pressed="true"], button[aria-pressed="true"] { background: var(--knop); color: var(--knop-tekst); border-color: transparent; }
@@ -59,6 +64,8 @@
 .knoppenrij { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: var(--ruimte-l) 0 0; padding: 0; border: 0; }
 /* Alleen de knoppen onder het scherm (Vorige, Volgende) staan ruim los van de inhoud. */
 #knoppen { margin-top: var(--ruimte-xxl); }
+/* Binnen een eis, kaart, melding of het Kantoor-formulier minder lucht boven de knoppen. */
+:is(.eis, .kaart__inhoud, .melding, .kantoor-form) .knoppenrij { margin-top: var(--ruimte-m); }
 .knoppenrij:empty { display: none; }
 .knoppenrij--klein { margin-top: var(--ruimte-s); gap: 8px 16px; }
 .knoppenrij__extra { flex-basis: 100%; margin: 0; }
@@ -95,12 +102,12 @@
 .invoer--kort { max-width: 12rem; }
 
 /* Bestand kiezen: geen tekstdoos, de knop van de browser krijgt de omlijnde knopvorm. */
-input[type="file"], input[type="file"].invoer {
+input[type="file"]:not(.verborgen), input[type="file"].invoer:not(.verborgen) {
   display: block; width: 100%; max-width: 100%; height: auto; padding: 0; border: 0; background: none;
-  font-family: inherit; font-size: var(--fs-klein); line-height: var(--lh-klein); color: var(--tekst);
+  font-family: inherit; font-size: var(--fs-tekst); line-height: var(--lh-label); color: var(--tekst);
 }
 input[type="file"]::file-selector-button {
-  min-height: var(--knop-klein); margin: 0 16px 0 0; padding: 6px 12px; border: 1px solid var(--knop); border-radius: 0;
+  min-height: var(--knop-middel); margin: 0 16px 0 0; padding: 8px 12px; border: 1px solid var(--knop); border-radius: 0;
   background: transparent; color: var(--knop); font: inherit; cursor: pointer;
 }
 input[type="file"]::file-selector-button:hover { background: var(--knop-hover); border-color: transparent; color: var(--wit); }
@@ -108,6 +115,11 @@ input[type="file"]:focus-visible { outline: var(--focus); outline-offset: 3px; }
 
 /* Tekstvak: groeit mee, eigen vulling. */
 textarea.invoer, :where(.inhoud) textarea { height: auto; min-height: 180px; padding: 16px; resize: vertical; }
+/* Kleine vakken (rows 1 tot 3) hoeven niet 180px hoog. */
+:where(.inhoud) textarea:is([rows="1"], [rows="2"], [rows="3"]) { min-height: 7.5rem; }
+
+/* Voorbeeldtekst in een veld: gedempt, maar leesbaar (Firefox zet anders de dekking lager). */
+::placeholder { color: var(--tekst-zacht); opacity: 1; }
 
 /* Keuzelijst: zelfde doos en zelfde letter als een tekstveld, eigen pijl rechts (polygoon van --icoon-pijl-omlaag in --knop). */
 .keuze, select.invoer, :where(.inhoud) select {
@@ -124,7 +136,7 @@ textarea.invoer, :where(.inhoud) textarea { height: auto; min-height: 180px; pad
   font-size: var(--fs-tekst); line-height: var(--lh-label); font-weight: 400; overflow-wrap: break-word;
 }
 .veld--fout .invoer, .veld--fout .keuze, .veld--fout :where(input, select, textarea):not([type="checkbox"]):not([type="radio"]) { border-color: var(--rood); }
-.veld--fout .veld__label, .veld--fout > label:not([class]), .veld--fout > .keuzegroep__legenda, .veld--fout > legend { color: var(--rood); }
+.veld--fout .veld__label, .veld--fout > label:not([class]), .veld--fout > .keuzegroep__legenda, .veld--fout > legend { color: var(--tekst); } /* rood haalt op grijs geen 4,5:1; de rode rand en de melding tonen de fout */
 
 /* Foutsamenvatting bovenaan (als een foutmelding van rijksoverheid.nl). */
 .foutsamenvatting {
@@ -216,10 +228,15 @@ label.radio > :not(input), label.vinkje > :not(input) { grid-column: 2; min-widt
 }
 .zoeklijst > .rij > .knop--pijl:hover, .zoeklijst > .rij > .knop--pijl:active { background: var(--grijs-100); color: var(--knop); }
 .zoeklijst > .rij > .knop--pijl:focus-visible { outline-offset: -4px; }
-/* Zelfde pijltje als in een keuzelijst: even groot, even dun, op dezelfde plek. */
+/* Zelfde pijltje als in een keuzelijst: hetzelfde icoon, 16px breed, midden op 24px van rechts (knop van 48px, gecentreerd).
+   De svg uit de JavaScript blijft staan maar wordt verborgen; het pijltje is een ::before met masker. */
 .zoeklijst > .rij > .knop--pijl { width: 48px; min-width: 48px; padding: 0; }
-.zoeklijst > .rij > .knop--pijl .pijl { width: 16px; height: 16px; }
-.zoeklijst > .rij > .knop--pijl .pijl path { stroke-width: 1.5; }
+.zoeklijst > .rij > .knop--pijl .pijl { display: none; }
+.zoeklijst > .rij > .knop--pijl::before {
+  content: ""; flex: none; width: 16px; height: 10px; background: currentColor;
+  -webkit-mask: var(--icoon-pijl-omlaag) center / 16px auto no-repeat; mask: var(--icoon-pijl-omlaag) center / 16px auto no-repeat;
+}
+.zoeklijst > .rij > .knop--pijl[aria-expanded="true"]::before { transform: scaleY(-1); }
 .zoeklijst__opties {
   position: absolute; z-index: 20; top: 100%; left: 0; right: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   max-height: 24rem; overflow-y: auto; margin: 4px 0 0; padding: 0; list-style: none;
@@ -235,8 +252,12 @@ label.radio > :not(input), label.vinkje > :not(input) { grid-column: 2; min-widt
   padding: 12px 16px; color: var(--tekst); cursor: pointer; overflow-wrap: break-word;
   font-size: var(--fs-tekst); line-height: var(--lh-label);
 }
-.zoeklijst__optie:hover, .zoeklijst__optie--actief { background: var(--keuze-hover); color: var(--tekst); }
-.zoeklijst__optie[aria-selected="true"] { background: var(--keuze-gekozen); color: var(--tekst); }
+/* Hover: alleen de lichte tint. Actief (toetsenbord) of gekozen: donkerder tint, balk links en gestippelde rand (WCAG 1.4.11). */
+.zoeklijst__optie:hover { background: var(--keuze-hover); color: var(--tekst); }
+.zoeklijst__optie--actief, .zoeklijst__optie[aria-selected="true"] {
+  background: var(--keuze-gekozen); color: var(--tekst);
+  box-shadow: inset 4px 0 0 var(--knop); outline: 2px dashed var(--tekst); outline-offset: -4px;
+}
 .zoeklijst__leeg { grid-column: 1 / -1; padding: 12px 16px; color: var(--tekst-zacht); font-style: normal; font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
 #aankoop-organisatie-soort { margin-bottom: 8px; }
 #archief-organisatie { max-width: 32rem; }
@@ -329,7 +350,7 @@ label.keuzetegel > input { position: absolute; top: calc(var(--ruimte-l) + 1px);
 label.keuzetegel > span:first-of-type { color: var(--tekst); font-size: var(--fs-tekst); line-height: var(--lh-label); font-weight: 600; }
 label.keuzetegel > span + span, label.keuzetegel .radio__uitleg { color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); font-weight: 400; }
 label.keuzetegel:has(input:checked), label.keuzetegel.keuzetegel--gekozen { border-color: var(--knop); background: var(--tint-info); box-shadow: inset 0 0 0 1px var(--knop); }
-label.keuzetegel:focus-within { outline: var(--focus); outline-offset: 3px; }
+label.keuzetegel:has(input:focus-visible) { outline: var(--focus); outline-offset: 3px; }
 label.keuzetegel > input:focus-visible { outline: 0; }
 .bron__tegels { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
 
@@ -378,7 +399,7 @@ textarea.plak__vak, :where(.inhoud) textarea.plak__vak { font-family: var(--lett
 
 @media (prefers-reduced-motion: no-preference) {
   .knop { transition: background-color .12s, color .12s, border-color .12s; }
-  .knop--pijl .pijl { transition: transform .15s; }
+  .knop--pijl .pijl, .zoeklijst > .rij > .knop--pijl::before { transition: transform .15s; }
   input[type="radio"]:not(.schaal__optie > input)::before { transition: transform .12s ease-in-out; }
   details.catalogus__domein > summary::before { transition: transform .2s; }
   .schaal__optie > span, .chip__weg, label.keuzetegel { transition: background-color .12s, border-color .12s; }
@@ -390,8 +411,10 @@ textarea.plak__vak, :where(.inhoud) textarea.plak__vak { font-family: var(--lett
   .knop { border: 1px solid ButtonText; }
   .knop--link { border-color: transparent; }
   .knop[aria-pressed="true"], button[aria-pressed="true"], .schaal__optie > input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-  details.catalogus__domein > summary::before { background: LinkText; }
-  .chip__weg::before { background: ButtonText; }
+  details.catalogus__domein > summary::before { forced-color-adjust: none; background: LinkText; }
+  .chip__weg::before { forced-color-adjust: none; background: ButtonText; }
+  .zoeklijst > .rij > .knop--pijl::before { forced-color-adjust: none; background: ButtonText; }
+  .knop[disabled], .knop[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
   label.keuzetegel:has(input:checked), label.keuzetegel.keuzetegel--gekozen { border-width: 3px; }
 }
 
@@ -399,4 +422,10 @@ textarea.plak__vak, :where(.inhoud) textarea.plak__vak { font-family: var(--lett
   .knop, .knoppenrij { display: none !important; }
   .keuze, :where(.inhoud) select { background-image: none; }
   .bestandskaart, .foutsamenvatting { break-inside: avoid; }
+}
+
+/* Eigen blok: een browser die ::details-content niet kent, gooit anders het hele printblok weg.
+   Zo komen ook dichte catalogusdomeinen op papier. */
+@media print {
+  details.catalogus__domein:not([open])::details-content { content-visibility: visible; display: contents; }
 }
