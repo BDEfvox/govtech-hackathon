@@ -120,57 +120,30 @@ test('GreenPT: kapotte JSON-inhoud komt door en haalJson geeft duidelijke fout; 
   await assert.rejects(() => geenJson.chat({ gebruiker: 'x' }), (e) => e.code === 'antwoord-ongeldig');
 });
 
-test('GreenPT beslis: systemone-verzoek en -antwoord (noul, choice, score)', async () => {
+test('GreenPT beslis: systemone-verzoek en -antwoord (noul)', async () => {
   let req;
   const p = maak(async (url, init) => {
     req = { url, body: JSON.parse(init.body) };
     return json({
       model: 'metis',
-      answers: {
-        a: { type: 'noul', noul: 0.9533 },
-        b: { type: 'choice', choice: 'technical', probabilities: { billing: 0.05, technical: 0.93, sales: 0.02 }, confidence: 0.9 },
-        c: { type: 'score', score: 2.94, legend: { 0: 'x', 1: 'y', 2: 'z' }, probabilities: { 0: 0.01, 1: 0.03, 2: 0.96 }, confidence: 0.94 },
-      },
+      answers: { a: { type: 'noul', noul: 0.9533 } },
       usage: { input_tokens: 409, output_tokens: 0 },
       impact: { inferenceTime: { total: 72, unit: 'ms' }, energy: { total: 16882, unit: 'Wms' }, emissions: { total: 80, unit: 'ugCO2e' }, version: '20250922' },
     });
   });
   const r = await p.beslis({
     state: { eis: 'x' },
-    vragen: [
-      { id: 'a', type: 'noul', vraag: 'Is het zo?' },
-      { id: 'b', type: 'choice', vraag: 'Welk team?', opties: ['billing', 'technical', 'sales'] },
-      { id: 'c', type: 'score', vraag: 'Hoe urgent?', opties: ['laag', 'midden', 'hoog'] },
-    ],
+    vragen: [{ id: 'a', type: 'noul', vraag: 'Is het zo?', criteria: { true: 'ja', false: 'nee' } }],
   });
   assert.equal(req.url, 'https://api.greenpt.ai/v1/systemone');
   assert.equal(req.body.model, 'metis');
   assert.equal(req.body.questions.a.type, 'noul');
   assert.equal(req.body.questions.a.instructions, 'Is het zo?');
-  assert.deepEqual(req.body.questions.b.criteria, { billing: 'billing', technical: 'technical', sales: 'sales' });
-  assert.deepEqual(req.body.questions.c.criteria, ['laag', 'midden', 'hoog']);
-  assert.deepEqual(r.antwoorden.map((a) => [a.id, a.antwoord, a.kans]), [['a', 'ja', 0.9533], ['b', 'technical', 0.93], ['c', '2', 0.96]]);
-  assert.equal(r.antwoorden[1].zekerheid, 0.9);
-  assert.equal(r.antwoorden[2].zekerheid, 0.94);
+  assert.deepEqual(req.body.questions.a.criteria, { true: 'ja', false: 'nee' });
+  assert.deepEqual(r.antwoorden.map((a) => [a.id, a.antwoord, a.kans]), [['a', 'ja', 0.9533]]);
   assert.equal(r.model, 'metis');
   assert.ok(Math.abs(r.impact.energieWh - 16882 / 3.6e6) < 1e-12);
   assert.ok(r.ruw.answers.a);
-});
-
-test('GreenPT beslis: choice vereist een geldige kans voor de gekozen optie', async () => {
-  const vragen = [{ id: 'a', type: 'choice', vraag: 'Welk team?', opties: ['x', 'y'] }];
-  for (const probabilities of [{ y: 0.1 }, { x: '0.9' }, { x: 1.1 }, { x: -0.1 }]) {
-    const p = maak(async () => json({ answers: { a: { choice: 'x', probabilities, confidence: 0.9 } } }));
-    await assert.rejects(() => p.beslis({ state: 's', vragen }), { code: 'antwoord-ongeldig', message: /Metis-antwoord op "a" is niet te lezen/ });
-  }
-});
-
-test('GreenPT beslis: score vereist geldige kansen voor alle niveaus', async () => {
-  const vragen = [{ id: 'a', type: 'score', vraag: 'Hoe urgent?', opties: ['laag', 'hoog'] }];
-  for (const probabilities of [{ 0: 0.9, 1: '0.1' }, { 0: 0.9, 1: null }, { 0: -0.1, 1: 0.9 }, { 0: 1.1, 1: 0.9 }]) {
-    const p = maak(async () => json({ answers: { a: { score: 0, probabilities, confidence: 0.9 } } }));
-    await assert.rejects(() => p.beslis({ state: 's', vragen }), { code: 'antwoord-ongeldig', message: /Metis-antwoord op "a" is niet te lezen/ });
-  }
 });
 
 test('GreenPT beslis: meer dan 32 vragen of onleesbaar antwoord geeft een fout', async () => {
