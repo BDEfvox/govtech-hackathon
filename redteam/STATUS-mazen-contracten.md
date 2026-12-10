@@ -1,6 +1,6 @@
 # Status van de mazen uit de redteam-bronbestanden
 
-**Historisch.** Stand 9 december 2026. De mazentest staat nu in [contracten/regels/test_mazen.py](../contracten/regels/test_mazen.py).
+> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn: `generator/data.py` en `markt.py` bestaan niet meer. De mazentest staat nu in [contracten/regels/test_mazen.py](../contracten/regels/test_mazen.py).
 
 Concept, niet door een jurist getoetst. Gemaakt na de herschrijving van de contractteksten (generator/data.py, tenders.py, markt.py) en de selectieregels (regels/selectie.yaml).
 

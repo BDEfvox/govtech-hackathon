@@ -1,5 +1,7 @@
 # Redteam contracten-B: maas-analyse eisenset per SEAL-niveau
 
+> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn: `contracten/regels/eisen.yaml` telt nu 147 eisen (toen 119); de map `regels/` is `contracten/regels/`.
+
 Concept, opgesteld met behulp van AI. Nog niet getoetst door een jurist. Geen juridisch advies.
 Peildatum analyse: 9 december 2026. Basis: `regels/eisen.yaml` (119 eisen), `regels/selectie.yaml`, `regels/casussen.yaml`, `casussen/*.md` (BAG Purmerend SEAL-2, HenT Amsterdam SEAL-3, GGD HN SEAL-2). Niets in de repo gewijzigd.
 Rol: advocaat van een (buitenlandse of buitenlands gecontroleerde) inschrijver die de eisenset aanvalt, en per maas een dichte herformulering. Alle artikelverwijzingen naar wet en jurisprudentie zijn uit het hoofd en moeten door een jurist worden geverifieerd (gemarkeerd met "te verifiëren").

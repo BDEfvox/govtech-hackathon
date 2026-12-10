@@ -1,6 +1,6 @@
 # Status van alle gaten in de SEAL-formule (versie 3.0)
 
-**Historisch.** Stand `6bdc953`. Formule v3 is vervangen door [matrix K × D versie 2](../seal-formule/MATRIX-K-D.md) met een vloer van SEAL-2.
+> **Historisch.** Stand 9 december 2026 (commit `6bdc953`). Paden en aantallen kunnen verouderd zijn: formule v3 is vervangen door [matrix K × D versie 2](../seal-formule/MATRIX-K-D.md) met een vloer van SEAL-2.
 
 Concept, niet getoetst, geen juridisch advies. Opgesteld met hulp van AI. Niets uit een niet-openbare DACC-matrix gebruikt. Contractconstructies (de 47 uit het leveranciersrapport, deel B) zijn hier niet opgenomen; die horen bij contracten/.
 

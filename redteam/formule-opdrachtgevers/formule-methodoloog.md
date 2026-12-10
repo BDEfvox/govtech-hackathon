@@ -1,5 +1,7 @@
 # SEAL-formule v2.1: methodologische gaten
 
+> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn: SEAL-formule v2.1 is vervangen door [matrix K × D](../../seal-formule/MATRIX-K-D.md); bestanden onder `/home/claude/` staan niet in de repo.
+
 Invalshoek: meetmethode, risicoclassificatie, digitale autonomie. Doel: de formule kapotmaken, niet beoordelen.
 Alles is nagerekend met `bereken.py` (ongewijzigd, aangeroepen met `python3 -I`, `sys.path` naar de map, geen bytecode geschreven). Scripts en ruwe uitvoer: `/home/claude/work/gaten/` (`s1_domein` t/m `s9_fix`, plus `.out`-bestanden). Geen webzoekacties gebruikt (0 van 6): alles volgt uit de vijf gegeven bronnen. Wat uit eigen kennis komt, staat als zodanig aangegeven.
 

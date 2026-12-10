@@ -1,4 +1,7 @@
 # Red team SEAL-formule v2.1: samenvatting (9 dec 2026)
+
+> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn: SEAL-formule v2.1 is vervangen door [matrix K × D](../seal-formule/MATRIX-K-D.md).
+
 Details, bewijs (concrete invoer) en oplossing per gat: [formule-rekenkundig.md](formule-rekenkundig.md) (R1-R12, brute force 200.000 combinaties) en [formule-inhoudelijk.md](formule-inhoudelijk.md) (I1-I13, 150.000 combinaties + casussen). Niets aan de formule gewijzigd.
 
 ## Hoog (eerst herstellen)

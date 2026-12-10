@@ -1,5 +1,7 @@
 # Red team contractsjablonen SEAL 0-4 (Nederlands) – Rapport A
 
+> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn: `contracten/generator/data.py` bestaat niet meer; de eisen staan in [eisen.yaml](../contracten/regels/eisen.yaml).
+
 Concept, opgesteld met behulp van AI. Niet getoetst door een jurist. Geen juridisch advies.
 Bron: /home/claude/repo/contracten/generator/data.py (niets gewijzigd). Invulpunten staan als [INVULLEN: ...].
 Te verifiëren voor gebruik: genoemde wetsartikelen (Aw 2012 art. 1.4 en 1.10; BW 6:92, 6:94, 6:248; 2:24b BW; 18 U.S.C. § 2713 (CLOUD Act); 50 U.S.C. § 1881a (FISA 702); AVG art. 28, 48). Data.py geeft zelf aan dat Aw en AVG "niet opnieuw geraadpleegd" zijn.

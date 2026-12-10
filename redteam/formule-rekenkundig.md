@@ -1,5 +1,7 @@
 # Red team SEAL-formule 2.1: rekenkundige gaten
 
+> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn: SEAL-formule v2.1 is vervangen door [matrix K × D](../seal-formule/MATRIX-K-D.md); de map `onderzoek/seal-formule/` is nu `seal-formule/`.
+
 Opdrachtgever-rol, alleen lezen. Niets in `onderzoek/seal-formule/` gewijzigd. Alles gedraaid op een kopie in /tmp met `python3 -I`; `pytest -p no:cacheprovider` geeft 44 groen (de tests missen de gaten hieronder, zie R12).
 
 Notatie invoer: `bereken(taak, bereik, tijd, uitwijk, gegevens, contract, concentratie, ondergrens, wettelijk_minimum, scope)`. Uitkomst: hoofdniveau (H) en eisniveau (E). "Gemeten" = werkelijk uitgevoerd.

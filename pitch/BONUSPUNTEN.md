@@ -1,5 +1,7 @@
 # Bonuspunten C1-C6: wat we bouwden en hoe we het presenteren
 
+> **Historisch.** Stand 10 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../sites/README.md)).
+
 10 december 2026. Kopie van het gedeelde document; dat document is leidend.
 
 ## In één oogopslag
@@ -8,9 +10,9 @@ We hebben alle zes bonuspunten aangepakt: vijf staan op main (C1, C2, C3, C5, C6
 
 | Bonus | Wat de jury vraagt | Wat wij hebben | Waar te zien | Stand |
 | --- | --- | --- | --- | --- |
-| C1 | Levensvatbaarheid van een open-source-alternatief | Toets met 9 vaste regels (LV-1 tot LV-9) op openbare GitHub-gegevens | `levensvatbaarheid/` (PR 26, op main); bijlage B van het printrapport | Werkt, 12 tests slagen. Drempels zijn aanname; nog geen echt project gemeten |
+| C1 | Levensvatbaarheid van een open-source-alternatief | Toets met 9 vaste regels (LV-1 tot LV-9) op openbare GitHub-gegevens | `levensvatbaarheid/` (PR 26, op main); "Verantwoording IV" in het printrapport | Werkt, 12 tests slagen. Drempels zijn aanname; nog geen echt project gemeten |
 | C2 | Koppeling met het DACC Volwassenheidsmodel | Koppeling van procesniveau (model) naar systeemniveau (onze eisenset), beide richtingen | `contracten/volwassenheid/` (PR 27, op main) | Werkt, 7 tests slagen. Niet door DACC getoetst; voorbeeldscores verzonnen |
-| C3 | Bruikbaar voor meerdere organisaties tegelijk | Gedeelde classificatie van 15 applicatiefamilies, percelen per niveau, eisen voor samen inkopen met wetsartikel | `gezamenlijk/` (PR 56, op main) | Gebouwd, 11 tests. Nog niet op main |
+| C3 | Bruikbaar voor meerdere organisaties tegelijk | Gedeelde classificatie van 15 applicatiefamilies, percelen per niveau, eisen voor samen inkopen met wetsartikel | `gezamenlijk/` (PR 56, op main) | Werkt, 11 tests slagen. Voorbeelden verzonnen |
 | C4 | Vertaling classificatietoets naar K1-K4 en D1-D4 | Eigen K×D-matrix met vaste K per applicatiesoort en D per gegevenssoort | `seal-formule/MATRIX-K-D.md`, `kd-per-soort.yaml` (op main) | Voorstel; definities wachten op het team |
 | C5 | Landingsplaatsen per SVB-profiel | 7 soorten landingszones getoetst op Toestaan, Landen en Leveren met 11 regels uit de SVB-checklists | `docs/landingszones.md` (PR 25, op main) | Werkt. Drie-pijlerindeling is onze werkindeling |
 | C6 | Eén keer vastleggen, meerdere keren verantwoorden | Verantwoordingsregister per tender dat overzichten voedt voor Cbw/NIS2, Wwke, AVG, Rijkscloudbeleid en bestuur | `sites/demo/js/register.js`; bijlage in het printrapport | Werkt in de demo; de eigen tests stonden in de verwijderde wizard |
@@ -43,8 +45,8 @@ Eindoordeel: faalt een harde regel, dan *niet levensvatbaar*; faalt een zachte r
 
 - Code en regels: `levensvatbaarheid/` op main (PR 26), `regels.json`, 12 tests slagen.
 - Drie voorbeelden in `levensvatbaarheid/voorbeelden/`: hobbyproject, bedrijfsproject en gemeenschapsproject, elk met een andere uitkomst.
-- In de site: bijlage B van het printrapport ("Overweegt u open source?").
-- Live te draaien: `python3 haal_op.py eigenaar/repo` en daarna `python3 beoordeel.py`.
+- In de site: "Verantwoording IV. Overweegt u open source?" in het printrapport.
+- Live te draaien: in `levensvatbaarheid/` met `python3 haal_op.py eigenaar/repo > meting.json` en daarna `python3 beoordeel.py meting.json`.
 
 **Eerlijk: aanname.** Alle drempels zijn keuzes van het team, geen norm. "Meer dan de helft" bij LV-5 is onze lezing; het kader geeft geen getal. De drie voorbeelden zijn verzonnen; er is nog geen echt project gemeten. Commits zijn een ruwe maat voor werk.
 
@@ -67,7 +69,7 @@ Eisen die op niveau of tendersoort afvielen, komen nooit terug. De tool voegt ze
 **Bewijs.**
 
 - `contracten/volwassenheid/` op main (PR 27): `koppel.py`, `domeinen.yaml`, drie voorbeeldprocessen, 7 tests slagen.
-- Uitvoer per proces als Markdown en JSON in `uitvoer/`.
+- Uitvoer per proces als Markdown en JSON in `contracten/volwassenheid/uitvoer/`.
 - Openbare bronnen over het model: [VNG](https://vng.nl/nieuws/nieuw-model-geeft-gemeenten-meer-grip-op-digitale-autonomie), [AMS Institute](https://www.ams-institute.org/news/dacc-launches-maturity-model-for-assessing-the-digital-autonomy-of-core-processes/), [het model](https://volwassenheidsmodel.digitaal-autonoom.nl/).
 
 **Eerlijk: aanname.** De scoreschaal en de niveaunamen van het model zijn niet openbaar; daarom vragen we score én maximum. De grenzen laag/midden/hoog (0,4 en 0,7), welke klasse bij welk SEAL-niveau past en welke eis bij welk domein hoort, zijn keuzes van het team. De voorbeeldscores zijn verzonnen. DACC heeft de koppeling niet getoetst.
@@ -98,7 +100,7 @@ Daarnaast eisen die alleen bij samen inkopen gelden, elk met een openbare bron: 
 | Sociaal domein met Veilig Thuis | Drie gemeenten SEAL-3, Veilig Thuis SEAL-4: twee percelen. Eén perceel gaf de gemeenten 3 zwaardere eisen. |
 | Back-up voor vijf gemeenten | Iedereen SEAL-4: één perceel. Samen maakt het hoogste niveau betaalbaar. |
 
-**Eerlijk: aanname.** De scenario's zijn verzonnen, met echte gemeenten uit Haaglanden. De classificatie per applicatiefamilie is een teamvoorstel. De wetsartikelen zijn nagekeken op wetten.overheid.nl, maar niet door een jurist of inkoopdeskundige. PR 56 is nog niet op main; Octavian beslist.
+**Eerlijk: aanname.** De scenario's zijn verzonnen, met echte gemeenten uit Haaglanden. De classificatie per applicatiefamilie is een teamvoorstel. De wetsartikelen zijn nagekeken op wetten.overheid.nl, maar niet door een jurist of inkoopdeskundige.
 
 **Pitchtekst.** "Eén gemeente kan de Europese markt niet veranderen, vijf samen wel. Onze tool deelt één classificatie, maakt percelen per niveau en laat zien wat samen inkopen u bespaart."
 
@@ -156,8 +158,8 @@ Elke afwijzing noemt het criterium, bijvoorbeeld: standaard EU-regio haalt B nie
 **Bewijs.**
 
 - `docs/landingszones.md` op main (PR 25), gegenereerd door `node systeem/scripts/landingszones-overzicht.mjs`.
-- Code en data: `systeem/src/landingszones.js`, `data/landingszones.json`.
-- In de site: hoofdstuk 3 van het printrapport, "Welke oplossingen passen", noemt de zones die bij het niveau passen.
+- Code en data: `systeem/src/landingszones.js`, `systeem/data/landingszones.json`.
+- In de site: hoofdstuk 2 van het printrapport, "Welke oplossingen passen", noemt de zones die bij het niveau passen.
 
 **Eerlijk: aanname.** De eigenschappen per soort zone zijn typische aannames, geen oordeel over een bepaald product. De indeling Toestaan/Landen/Leveren komt uit de challenge; wat elke pijler precies toetst, is onze werkindeling en nog niet met de SVB afgestemd. De SVB-checklists zijn concept v0.4.
 
@@ -174,6 +176,8 @@ Wat de ambtenaar één keer per tender vastlegt, voedt alle verantwoordingen die
 - elke + of − als uitzondering, met reden;
 - elke weggehaalde eis als restrisico, geaccepteerd zodra het Kantoor goedkeurt.
 
+Het Kantoor is een concept en is niet gebouwd. De demo geeft het register alleen het niveau en de gekozen eisen mee.
+
 Uit dat ene register volgen overzichten voor de bestuursrapportage, Cbw/NIS2, Wwke, Rijkscloudbeleid en AVG. Elk overzicht verwijst naar records. De indeling per wet gaat met vaste trefwoorden op de bron van de eis, zonder taalmodel.
 
 **Motivering.** Gemeenten verantwoorden dezelfde maatregel nu vaak drie keer: voor de CISO, de FG en de raad. Een register dat bij de inkoop ontstaat, scheelt dat werk en maakt de keten herleidbaar: van wet naar eis naar contract naar verantwoording.
@@ -181,10 +185,9 @@ Uit dat ene register volgen overzichten voor de bestuursrapportage, Cbw/NIS2, Ww
 **Bewijs.**
 
 - `sites/demo/js/register.js` (oorspronkelijk PR 28 in de inmiddels verwijderde wizard).
-- In de site: knop "Verantwoordingsregister" bij de downloads; het register telt tenders op in de browser.
-- In het printrapport: bijlage A "Verantwoording per wet".
+- In de site: "Verantwoording I. Eén keer vastleggen, per wet verantwoorden" in het printrapport. De demo heeft geen knop om het register te downloaden of tenders op te tellen.
 
-**Eerlijk: aanname.** Of een wet voor een organisatie geldt, beoordeelt de jurist, niet de tool. Het register staat alleen in de browser (localStorage), niet in een gedeelde database. De trefwoordindeling per wet is een teamkeuze.
+**Eerlijk: aanname.** Of een wet voor een organisatie geldt, beoordeelt de jurist, niet de tool. Het register wordt niet bewaard en er is geen gedeelde database. De trefwoordindeling per wet is een teamkeuze.
 
 **Pitchtekst.** "Eén keer invullen bij de inkoop, en u heeft meteen uw verantwoording voor NIS2, de AVG en de raad. Elke regel wijst terug naar de eis en de wet."
 
