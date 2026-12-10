@@ -199,6 +199,14 @@ var test = H.test, scherm = H.scherm, casus = H.casus;
     });
   });
 
+  test('standaardsoftware (GGD Hollands Noorden): het voorstel uit de matrix is SEAL-2 (ict-werkplek, K2 x D2)', function () {
+    var st = CS.nieuweState();
+    CS.laadCasus(st, casus('standaardsoftware'));
+    scherm('indeling').render(st);
+    assert.strictEqual(st.zelf.voorstel, 'seal2');
+    assert.strictEqual(N.zorg(st).niveau, 2);
+  });
+
   test('resultaat: Word-downloads en Ons systeem terug, weggevallen eisen ingeklapt, CSV en JSON als extra knoppen', function () {
     var c = casus('bag'), st = CS.nieuweState();
     CS.laadCasus(st, c); scherm('indeling').render(st); N.verlaag(st, 'seal2', 'De casus kiest bewust lager.', 'tender');
