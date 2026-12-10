@@ -3,7 +3,8 @@
 De backend van "Ons systeem" levert een JSON-API voor de [demo](../sites/README.md) en de [testschermen](ui/README.md).
 De demo gebruikt vaste selectie voor de eisenbibliotheek en vraagt aanvullende eisen aan via
 `POST /api/tenderspecifiek`. Als die aanroep mislukt, kan de demo een gelabelde opname tonen.
-De testschermen gebruiken ook de meetbaar-stroom. Zie [Koppeling met de site](KOPPELING-SITE.md)
+Het paneel "Open plekken invullen uit bronnen" van de demo (`sites/demo/js/open-plekken.js`) en de testschermen gebruiken ook de
+meetbaar-stroom (`POST /api/meetbaar`, `metis-clausules`, `oordeel`). Zie [Koppeling met de site](KOPPELING-SITE.md)
 en [Ontwerp meetbaar](ONTWERP-MEETBAAR.md).
 
 ## Eindpunten
@@ -582,6 +583,8 @@ drempel) is daarom "niet gedekt", met toelichting.
 - `meetbaarPve(meetbaar, 'json' | 'md' | 'csv')` → `{ inhoud, mime, bestandsnaam }`. De CSV heeft per clausule één rij met
   kolommen Nr, Clausule, Hoofdstuk, Soort regel, SOV-doel, Vorm, Tekst, Nog in te vullen (wie), Bewijs, Moment van bewijs,
   Bronnen, Voldoet (ja/nee), Toelichting inschrijver.
+
+Het veld `svb` (en elk ander SVB- of ATLAS-veld) komt nergens in een Meetbaar of PvE voor.
 
 Het opgeslagen Meetbaar kan `atlas` bevatten in `invoer.kd` en in de `bepaling.invoer` van elk profieldoel.
 

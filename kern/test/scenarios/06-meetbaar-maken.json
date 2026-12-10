@@ -55,7 +55,7 @@
     {
      "meet": "meetbaar.zekerheidBuitenRegel",
      "is": 0,
-     "vindplaats": "docs/controles/werking-systeem.md:11; systeem/CONTRACT.md:303",
+     "vindplaats": "docs/controles/werking-systeem.md:11; systeem/CONTRACT.md:408",
      "waarom": "Elke zekerheid volgt de regeltabel, niet het model."
     }
    ],
@@ -232,7 +232,7 @@
     {
      "meet": "handeling.1.aanvaard",
      "is": false,
-     "vindplaats": "docs/controles/werking-systeem.md:215; systeem/CONTRACT.md:35",
+     "vindplaats": "docs/controles/werking-systeem.md:215; systeem/CONTRACT.md:560-561",
      "waarom": "Reden verplicht waar het contract dat zegt."
     }
    ],

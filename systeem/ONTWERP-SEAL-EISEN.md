@@ -136,7 +136,7 @@ Per criterium geeft `clausules` de handmatig gekoppelde ids en hun status in de 
 - `jurisdictie-3` vereist EU-vestiging. `europese-jurisdictie-uitsluiting` vereist dat de inschrijver en hoofdverwerker uitsluitend onder het recht van een EU- of EER-lidstaat vallen. De regel voor criterium 5.1.1 behandelt vestiging als gunningscriterium.
 - `locatie-2` noemt ook metagegevens en logbestanden. Op SEAL-2 geldt de EER. Op SEAL-3 geldt de EU, net als bij criterium 5.2.1.
 - De bibliotheek bevat `ict-sleutels-hsm`. Criterium 5.2.2 telt HSM op SEAL-3 mee in de gunning. `keten-4` schrijft broncode-escrow voor.
-- De [actuele zaaksysteemselectie](data/selectie-zaaksysteem-saas.json) bevat 78 gekozen eisen en 69 afvallers. `exitplan-3`, `keten-3` en `ketenafhankelijkheid-laag` staan niet in die uitvoer. De Proef gebruikt de oudere selectie uit de opname.
+- De [actuele zaaksysteemselectie](data/selectie-zaaksysteem-saas.json) bevat 78 gekozen eisen en 69 afvallers. `exitplan-3`, `keten-3` en `ketenafhankelijkheid-laag` staan daar bij de gekozen eisen; in de BAG-selectie vallen ze af op niveau (`R-NIVEAU`). De Proef gebruikt de oudere selectie uit de opname.
 
 ## 8. Metis per SEAL-eis (signaal)
 

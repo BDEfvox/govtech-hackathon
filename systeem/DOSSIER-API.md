@@ -36,7 +36,7 @@ Gebruik haar alleen voor demonstraties, zonder echte persoons- of bedrijfsgegeve
 - Codeer padparameters als URL-componenten, bijvoorbeeld `:plekId` (`meldplicht%231` voor `meldplicht#1`).
 - Bij `document` is `delen` optioneel en kommagescheiden, bijvoorbeeld `?delen=eisen,niveau`. De geldige
   namen zijn `samenvatting`, `niveau`, `aanhef`, `eisen`, `ondertekening`, `afgevallen`, `wijzigingen`,
-  `open-punten`, `verantwoording` en `logboek`. Onbekende namen worden overgeslagen. Zonder `delen`
+  `open-punten`, `verantwoording` en `logboek`. Een onbekende naam geeft 400 `deel-onbekend`. Zonder `delen`
   geeft de kern alle delen terug.
 - Een id heeft 4 tot 61 tekens uit `a-z`, `0-9`, `-` of `_`. Zonder `id` leidt de kern er een af uit het
   UTC-tijdstip, inclusief milliseconden (`dossier-JJJJMMDDuummssmmm`). Zo’n id is te raden. Bij een bestaand
@@ -98,5 +98,10 @@ het Kantoor-prototype is één record `kantoor_stand`.
   schrijffout kan de stand dus al zaken bevatten die het opgeslagen dossier nog niet toont.
 - De dossierroute `meetbaar` doorzoekt het corpus en kan per voorstel een Metis-aanroep doen. De route heeft
   geen eigen bovengrens voor die aanroepen. Gebruik `eisIds` om het werk per verzoek te beperken.
+- `meetbaar` over het hele corpus kost in Node ongeveer 0,3 seconde rekentijd. Dat is ver boven de CPU-grens van het
+  gratis Workers-plan (10 ms): daar moet u rekenen op een afgebroken verzoek. Lokaal (`wrangler dev`) draait het wel,
+  maar die grens geldt daar niet.
+- Het gratis Workers-plan staat 50 externe aanroepen per verzoek toe. Zijn er meer gevulde plekken, dan mislukken de
+  signalen daarna en staat dat in het logboek; vraag ze dan per groep met `eisIds`.
 - De kern gebruikt haar [gegevensbundel](../kern/gegevens/bundel.js). Zie [INTERN.md](INTERN.md) voor de
   afspraak over SVB en ATLAS.

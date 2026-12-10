@@ -11,7 +11,7 @@ elkaar aanroepen.
 2. **Nul npm-afhankelijkheden.** Gebruik alleen het platform (`fetch`, `crypto.subtle`, `TextEncoder`).
 3. **Lage CPU per verzoek.** Wat bij het bouwen kan worden berekend, berekent een script in `scripts/` en schrijft het
    naar `data/*.json`. Tijdens een verzoek: opzoeken, tekst vergelijken binnen één bron, kleine lussen.
-4. **Gebruik openbare brongegevens.** Laat `svb` en andere besloten bronvelden weg bij het inladen.
+4. **Geen materiaal dat alleen via Alkemio is gedeeld.** Lees, kopieer of verstuur nooit `svb`, `svbMaatregelen` of enig SVB- of ATLAS-veld uit de data van de site; haal die velden weg bij het inladen (`test/api.test.js` bewaakt dat).
 5. **Eerlijkheid in de code.** Geen nepimplementatie die als klaar wordt gepresenteerd, geen `// TODO: echte versie`,
    geen stille terugval die een mislukte stap verbergt. Kan een stap niet draaien, leg dat dan vast in het log en in de
    uitvoer (`"niet-gedraaid"`, met de reden).
