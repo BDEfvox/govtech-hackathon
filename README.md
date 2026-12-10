@@ -82,7 +82,7 @@ Zelfde niveau, andere scope, andere set: BAG en GGD Hollands Noorden (beide SEAL
 - Regels staan in leesbare configuratie; een wijziging daarin verandert de uitkomst en de tests laten zien wat.
 - Wettelijke minimumeisen zijn de ondergrens en vallen nooit af op scope.
 - Een taalmodel mag helpen bronnen te zoeken en geeft signalen; het beslist niets.
-- Alleen openbare bronnen. Materiaal dat alleen via Alkemio is gedeeld, staat niet in deze repository.
+- Alleen openbare bronnen; materiaal dat alleen via Alkemio is gedeeld, gebruiken we niet.
 
 ## Licentie
 
