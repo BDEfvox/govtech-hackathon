@@ -130,7 +130,10 @@
     return KOP + '<w:hdr ' + NS + '><w:p><w:pPr><w:pStyle w:val="Koptekst"/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="' + kleur + '"/></w:pBdr></w:pPr>' +
       (o.logoVak ? runXml({ t: ' ' + o.logoVak + ' ' }, '<w:color w:val="888888"/><w:sz w:val="16"/><w:szCs w:val="16"/><w:bdr w:val="single" w:sz="4" w:space="0" w:color="AAAAAA"/>') + '<w:r><w:t xml:space="preserve">  </w:t></w:r>' : '') +
       runXml({ t: o.organisatie || '', b: true }, '<w:color w:val="' + kleur + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>') +
-      (rechts ? '<w:r><w:tab/></w:r>' + runXml({ t: rechts, b: true }, '<w:color w:val="' + kleur + '"/>') : '') + '</w:p></w:hdr>';
+      (rechts ? '<w:r><w:tab/></w:r>' + (/^concept$/i.test(o.status || '')
+        // Groot CONCEPT bovenaan elke pagina (wens Octavian 10 dec).
+        ? runXml({ t: 'CONCEPT', b: true }, '<w:color w:val="C00000"/><w:sz w:val="56"/><w:szCs w:val="56"/><w:spacing w:val="20"/>') + (o.demo ? runXml({ t: '  demo' }, '<w:color w:val="888888"/><w:sz w:val="16"/>') : '')
+        : runXml({ t: rechts, b: true }, '<w:color w:val="' + kleur + '"/>')) : '') + '</w:p></w:hdr>';
   }
   function voettekstXml(o) {
     var veld = function (code) { return '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ' + code + ' </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'; };

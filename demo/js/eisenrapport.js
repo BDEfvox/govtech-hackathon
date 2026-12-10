@@ -294,11 +294,104 @@
   var NIVEAUNAAM = { 0: 'No Sovereignty', 1: 'Jurisdictional Sovereignty', 2: 'Data Sovereignty', 3: 'Technological Sovereignty', 4: 'Full Digital Sovereignty' };
   function vulIn(t, state, v) {
     var kol = lijst(state && state.kolommen).map(function (k) { return k && k.naam; }).filter(Boolean);
-    return String(t).replace(/\{\{\s*opdrachtgever\s*\}\}/g, opdrachtgever(state))
+    return vulStandaard(String(t).replace(/\{\{\s*opdrachtgever\s*\}\}/g, opdrachtgever(state))
       .replace(/\{\{\s*aankoop\s*\}\}/g, String(aankoop(state).naam || tenderLabel(state)).replace(/^Voorbeeld:\s*/, ''))
       .replace(/\{\{\s*niveau\s*\}\}/g, 'SEAL-' + v.eis).replace(/\{\{\s*niveaunaam\s*\}\}/g, NIVEAUNAAM[v.eis] || '')
       .replace(/\{\{\s*gegevens\s*\}\}/g, kol.length ? kol.join(', ') : '[INVULLEN: namen van de gegevens of kolommen]')
-      .replace(/\{\{\s*\w+\s*\}\}/g, '[INVULLEN]');
+      .replace(/\{\{\s*\w+\s*\}\}/g, '[INVULLEN]'), state, v);
+  }
+  // Invulvelden zoveel mogelijk vooraf invullen (wens Octavian 10 dec): standaardvoorstellen per SEAL-niveau,
+  // gebaseerd op GIBIT/ARBIT-gebruik en de Hilversumse leidraad (herstel 4 uur, 1 werkdag). Alles blijft CONCEPT;
+  // alleen wat alleen de leverancier of de ondertekenaar weet, blijft open.
+  function datumOver(maanden) {
+    var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + maanden);
+    return d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function vulStandaard(t, state, v) {
+    var n = v ? v.eis : 2, streef = v ? v.streef : n, k = Math.max(2, Math.min(4, n || 2));
+    var hs = huisstijl(state), rijk = groepVan(state) === 'ministerie' || hs.naam === 'Rijksoverheid';
+    var P = function (o) { return o[k]; };
+    var REGELS = [
+      [/voorstel (\d+)/, function (m) { return m[1]; }],
+      [/statutaire naam|statutair gevestigd te $|Kamer van Koophandel onder nummer $|tabel door Leverancier|exitplan van Leverancier/, '[in te vullen door Leverancier]'],
+      [/vertegenwoordigd door $/, '[naam en functie ondertekenaar]'],
+      [/looptijd/, '4 jaar, met verlengopties'],
+      [/niet binnen $/, P({ 2: '72', 3: '24', 4: '8' })],
+      [/voldoet binnen $/, '6'],
+      [/gaat in op $/, 'de dag na ondertekening'],
+      [/duurt $/, '4 jaar'],
+      [/overeenkomst $/, '2'],
+      [/verlengen met $/, '12'],
+      [/van toepassing: $/, hs.voorwaarden.replace(/\.$/, '')],
+      [/rechtbank $/, rijk ? 'Den Haag' : 'van het arrondissement waarin Opdrachtgever is gevestigd'],
+      [/het model $|organisatie: $/, rijk ? 'Model verwerkersovereenkomst Rijksoverheid' : 'VNG Standaard Verwerkersovereenkomst Gemeenten'],
+      [/geheim tot $/, P({ 2: '2', 3: '5', 4: '10' })],
+      [/boete van $/, null],
+      [/aan te vragen ten minste $|voor de wijziging|ten minste $(?=)/, null],
+      [/onverwijld, en uiterlijk binnen $/, P({ 2: '24', 3: '12', 4: '4' })],
+      [/dienst na een verstoring binnen $|hersteltijd van $|Hersteltijd: $/, P({ 2: '8 uur', 3: '4 uur', 4: '2 uur' })],
+      [/gegevensverlies van ten hoogste $|gegevensverlies: $/, P({ 2: '4 uur', 3: '1 uur', 4: '15 minuten' })],
+      [/herstelpunt van $/, P({ 2: '240', 3: '60', 4: '15' })],
+      [/Controle vindt plaats $/, P({ 2: '1', 3: '1', 4: '2' })],
+      [/per jaar, na $/, '10'],
+      [/herstelt bevindingen binnen $/, '20'],
+      [/geldt tot uiterlijk $/, datumOver(12)],
+      [/beschikbaarheid van ten minste $|Beschikbaarheid: $/, P({ 2: '99,5%', 3: '99,8%', 4: '99,9%' })],
+      [/verbeurt hij een boete van $/, '5%'],
+      [/Boete bij onderschrijding: $/, '5% van de maandvergoeding'],
+      [/maandvergoeding per $/, '0,1 procentpunt'],
+      [/tot een maximum van $/, '50%'],
+      [/werkdagen van $/, '8.00 tot 18.00 uur'],
+      [/bewaartermijn is $|bewaart de logs ten minste $/, '2'],
+      [/worden pas na $/, '7'],
+      [/beslist binnen $/, '4'],
+      [/kosteloos over|Gegevens binnen $/, '30 dagen'],
+      [/gedurende $/, '12'],
+      [/dienst binnen $/, '6 maanden'],
+      [/Unie binnen $|gebreken binnen $|nadat .{0,40}$|binnen $/, '30 dagen'],
+      [/factureert $/, 'per kwartaal achteraf, elektronisch (e-factuur)'],
+      [/is bepaald: $/, 'geen'],
+      [/maximum van $/, '3'],
+      [/ondergrens van $/, P({ 2: '€ 1.000.000', 3: '€ 2.500.000', 4: '€ 5.000.000' })],
+      [/cyberrisico's voor ten minste $|cyberrisico&#39;s voor ten minste $/, P({ 2: '€ 2.500.000', 3: '€ 5.000.000', 4: '€ 10.000.000' })],
+      [/per overtreding|boete van $|boete opleggen van $/, '€ 25.000'],
+      [/per gebeurtenis, of $|of $/, '10%'],
+      [/meldt dit ten minste $/, '30'],
+      [/ten minste $/, '12'],
+      [/prijsverhoging boven $/, '3%'],
+      [/inschrijver mag op $/, '2'],
+      [/of ten minste $/, '3'],
+      [/SEAL-$/, null],
+      [/gewicht van $/, '20%'],
+      [/uiterlijk $/, '10 werkdagen'],
+      [/proefmigratie van $/, 'een representatieve set van ten minste 10% van de Gegevens'],
+      [/Meetmethode: $/, 'externe monitoring die Opdrachtgever zelf kan inzien'],
+      [/genoemde: $/, 'geen'],
+      [/Helpdesk: $/, 'werkdagen 8.00 tot 18.00 uur'],
+      [/Storingsdienst: $/, '24 uur per dag, 7 dagen per week'],
+      [/Rapportage: $/, 'maandelijks'],
+      [/niveau 0: $/, 'versleuteld transport, toegangsbeheer, logging, patchbeheer'],
+      [/elk jaar op $/, '1 januari'],
+      [/afgelopen $/, '12']
+    ];
+    return String(t).replace(/(SEAL-)?\[(?:INVULLEN|CONTROLEREN)(?::\s*([^\]]*))?\]/g, function (m, seal, label, pos, heel) {
+      label = label || '';
+      var voor = heel.slice(Math.max(0, pos - 120), pos) + (seal || '');
+      if (seal) {
+        if (/startniveau/.test(label)) return 'SEAL-' + n;
+        if (/doelniveau/.test(label)) return 'SEAL-' + Math.min(4, Math.max(streef || n, n + 1));
+      }
+      if (/datum/.test(label) && /uiterlijk op $/.test(voor)) return (seal || '') + datumOver(24);
+      if (/^CONTROLEREN/.test(m.replace(/^SEAL-/, '').slice(1))) return m;
+      var mv = /voorstel (\d+)/.exec(label); if (mv) return (seal || '') + mv[1];
+      for (var i = 0; i < REGELS.length; i++) {
+        var r = REGELS[i];
+        if (r[1] === null) continue;
+        var w = r[0].exec(voor) || r[0].exec(label);
+        if (w) return (seal || '') + (typeof r[1] === 'function' ? r[1](w) : r[1]);
+      }
+      return m;
+    });
   }
   function hoofdstukken(eisen) {
     var volg = [], per = {};
@@ -423,19 +516,20 @@
     var s = selectie(state); if (!s || !CS.docx) return null;
     var hs = huisstijl(state), wie = opdrachtgever(state), naam = aankoop(state).naam || tenderLabel(state);
     var p = function (t, b) { return { soort: 'p', runs: [{ t: t, b: !!b }] }; };
-    var voor = ['Concept Overeenkomst ' + naam, '[INVULLEN: looptijd]', wie, '-', '[Leverancier]'].map(function (r, i) {
+    naam = String(naam).replace(/^Voorbeeld:\s*/, '');
+    var voor = ['Concept Overeenkomst ' + naam, 'Looptijd: 4 jaar, met verlengopties', wie, '-', '[in te vullen door Leverancier]'].map(function (r, i) {
       return { soort: 'voorblad', voor: i === 0 ? 2400 : 0, runs: [{ t: r, b: i === 0, sz: i === 0 ? 48 : 28, kleur: i === 0 ? hs.kleur : '333333' }] };
     });
     voor.push({ soort: 'voorblad', voor: 2400, runs: [{ t: demoRegel(state), sz: 18, kleur: '888888' }] }, { soort: 'pagina' },
       { soort: 'h2', runs: [{ t: 'Partijen' }] },
-      p('1. ' + (hs.partij || (wie + ', gevestigd te [INVULLEN: adres], te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe bevoegd, hierna te noemen: "Opdrachtgever";'))),
-      p('2. [INVULLEN: volledige statutaire naam Leverancier], statutair gevestigd te [INVULLEN: plaats], ingeschreven bij de Kamer van Koophandel onder nummer [INVULLEN], hierna te noemen: Leverancier;'),
+      p('1. ' + vulStandaard(hs.partij || (wie + ', gevestigd te [INVULLEN: adres], te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe bevoegd, hierna te noemen: "Opdrachtgever";'), state, s.niveau)),
+      p('2. [naam Leverancier], statutair gevestigd te [plaats], ingeschreven bij de Kamer van Koophandel onder nummer [KvK-nummer], hierna te noemen: Leverancier (in te vullen door Leverancier bij inschrijving);'),
       p('Op deze overeenkomst zijn van toepassing: ' + hs.voorwaarden + '. De eisen hieronder gaan voor als zij strenger zijn.'),
       p(s.geenIct ? 'Beschermingsniveau: geen SEAL-niveau nodig, want de opdracht omvat geen ICT-dienst. De onderbouwing en de eisen staan hieronder.' : 'Beschermingsniveau: SEAL ' + s.niveau.eis + (s.niveau.afwijkt ? ' (voorgesteld: SEAL ' + s.niveau.voorgesteld + '; gekozen door ' + s.niveau.wie + ': ' + s.niveau.reden + ')' : '') + '. De onderbouwing en de volledige eisen staan hieronder.', true), { soort: 'pagina' });
     var na = [{ soort: 'h2', runs: [{ t: 'Ondertekening' }] }, p('Aldus overeengekomen en in tweevoud ondertekend,'),
-      p(orgKort(state) + ', [datum]          [Plaats], [datum]'), p('[functie en naam ondertekenaar]          [naam en functie Leverancier]')];
+      p((huisstijl(state).plaats || orgKort(state)) + ', ..................          ..................., ..................'), p('[naam en functie ondertekenaar]          [naam en functie Leverancier]')];
     return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.fontKop,
-      logoVak: '[logo]', voetregels: ['Paraaf Opdrachtgever:            Paraaf Leverancier:', demoRegel(state)], status: 'Concept', demo: true,
+      voetregels: ['Paraaf Opdrachtgever:            Paraaf Leverancier:', demoRegel(state)], status: 'Concept', demo: true,
       blokken: voor.concat(CS.docx.vanHtml(html(state, true)), na) });
   }
 
