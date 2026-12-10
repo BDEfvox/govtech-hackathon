@@ -1,157 +1,157 @@
-# Dutch hackathons and innovation challenges, 2021–2026 (excluding OneGov)
+# Nederlandse hackathons en innovatie-uitdagingen, 2021–2026 (exclusief OneGov)
 
-Research date: 9 December 2026. Scope: events on (a) public procurement, (b) digital autonomy / sovereignty / cloud, (c) information-security or compliance requirements, or tools that generate or check such requirements.
+Onderzoeksdatum: 9 december 2026. Reikwijdte: evenementen over (a) openbare aanbesteding, (b) digitale autonomie / soevereiniteit / cloud, (c) informatiebeveiligings- of nalevingseisen, of tools die dergelijke eisen genereren of controleren.
 
-Method: web searches (Dutch and English) and full-text reads via the webread script where a page opened. Search-snippet-only findings are labelled as such. Quotes are verbatim from the source; translations are marked "(transl.)".
+Methode: webzoekopdrachten (Nederlands en Engels) en volledige teksten gelezen via het webread-script waar een pagina opende. Bevindingen die alleen uit een zoekresultaatfragment komen, zijn als zodanig aangegeven. Citaten zijn woordelijk uit de bron; vertalingen zijn gemarkeerd met "(vert.)".
 
-Coverage limit: the search tool returned few event-specific pages. Several candidate organisers (PIANOo, TenderNed, DACC, Logius, Kadaster, Belastingdienst, UWV, Hack the Government, Code for NL, Digicampus, student hackathons) produced no event match in the searches run. See "Not found / open".
-
----
-
-## 1. Open Inkoopdata App Challenge (Rijk procurement data), 2023–2024
-
-- **Organisers:** Open State Foundation with the Ministry of Binnenlandse Zaken en Koninkrijksrelaties (BZK). BZK's Peter Specker (Manager Inkoopinformatie Rijk) gave the background.
-- **Type:** App challenge (open call for an idea plus a development budget). The organiser defines a hackathon as "1-2 dagen snel een prototype app bedenken en bouwen" and an app challenge as "1-3 maanden een goed idee uitwerken; winnaar krijgt geld om het te bouwen" (Open State kick-off report, p. 1).
-- **Dates (kick-off report timeline):** Kick-off 30 November 2023 (Marineterrein, Amsterdam); questions 1 Dec 2023 – 5 Jan 2024; submissions 12 Jan – 5 Feb 2024; assessment early March 2024; winner announced "eind maart 2024 (exacte datum t.b.d.)"; presentation of the winning proposal "juni 2024 (exacte datum t.b.d.)".
-- **Challenge and problem statement (from the kick-off report):** Background, per BZK: about 250 organisations under the Rijksoverheid spend more than €16 billion a year on procurement; "De informatie over die inkopen bestaat overal en nergens." The aim is to use publicly available procurement information. "Ontwikkel een idee voor een app om nu beschikbare, openbare informatie over de inkoop van het Rijk te gebruiken." Ideas had to connect to one of five themes: Klimaat, Circulariteit, Social return, Internationale sociale voorwaarden, Innovatie bevorderen.
-- **Permitted data sources:** (1) documents on "Zakendoen met het Rijk" (incl. categorieplannen, aanbestedingskalender); (2) TenderNed.nl (RSS feed and API); (3) data.overheid.nl. The report states: "Voor deze App Challenge kan je alleen de bovenstaande bronnen gebruiken."
-- **Prize:** €25,000 development budget for the winner (kick-off report; also search snippet of Rijksoverheid page).
-- **Jury criteria (published in the kick-off report):**
-  - A-criteria (required): A1 fits one of the five themes; A2 uses the open Rijk procurement data; A3 submitted on time and complete; A4 budget within €25,000; A5 built application released under an open-source licence.
-  - B-criteria (required): B1 team knowledge and experience (CVs/references); B2 plan of approach with a feasible schedule ending no later than 1 June 2024.
-  - C-criteria (scored, maximum 200 points combined with B): C1 promotes the open data offer of the Rijk; C2 increases reuse of open procurement data; C3 improves internal data quality of public procurement data; C4 contributes to evaluation and creation of policy and strategic planning (categorieplannen).
-  - Selection committee: André Weimar (Directeur Inkoop-, Facilitair- en Huisvestingsbeleid Rijk), Peter Specker (Manager Inkoopinformatie Rijk), Serv Wiemers (Directeur Open State), Tim Vos-Goedhart (Senior projectleider Open State), Sicco van Sas (Senior developer Open State).
-- **Winner:** AI Tenderportaal. Rijksoverheid page states: "AI Tenderportaal is de winnaar van de App Challenge." Jury discussed entries on 14 maart 2024 (search snippet of Rijksoverheid page; page itself returned a TLS error on fetch).
-- **Follow-up:** Per search snippet of the Rijksoverheid page, OSF, BZK and AI Tenderportaal were to build a working application from the winning design, with presentation planned for "shortly before summer 2024". No source found confirming delivery or presentation.
-- **Technology stated:** Data via TenderNed RSS/API (kick-off report). Winner's technology: not found.
-
-Sources: [1], [2], [8]
+Beperking van de dekking: de zoekfunctie leverde weinig evenementspecifieke pagina's op. Verschillende mogelijke organisatoren (PIANOo, TenderNed, DACC, Logius, Kadaster, Belastingdienst, UWV, Hack the Government, Code for NL, Digicampus, studentenhackathons) leverden in de uitgevoerde zoekopdrachten geen evenement op. Zie "Niet gevonden / open".
 
 ---
 
-## 2. Hackathon at Provincie Zuid-Holland (AI Coördinatie Nederland), February 2025
+## 1. Open Inkoopdata App Challenge (Rijksinkoopdata), 2023–2024
 
-- **Organisers:** AI Coördinatie Nederland (AI.Co.NL), hosted at the Provinciehuis Zuid-Holland. Initiators named in search snippet: Daniel Verloop (Gemeente Montferland), Guido Scheuerman (Provincie Zuid-Holland), Bas Kooistra (De Friese Aanpak), Stefan Kunst (Alkemio). Made possible in part by Programma GROEI, part of Kenniscentrum Innovatie of VNG Realisatie (Binnenlands Bestuur, 17 Feb 2025).
-- **Date:** Starts "maandag 10 februari" (2025); final presentation 48 hours later. Article dated 17 February 2025.
+- **Organisatoren:** Open State Foundation met het ministerie van Binnenlandse Zaken en Koninkrijksrelaties (BZK). Peter Specker (Manager Inkoopinformatie Rijk) van BZK gaf de achtergrond.
+- **Type:** App challenge (open oproep voor een idee plus een ontwikkelbudget). De organisator definieert een hackathon als "1-2 dagen snel een prototype app bedenken en bouwen" en een app challenge als "1-3 maanden een goed idee uitwerken; winnaar krijgt geld om het te bouwen" (kick-off-verslag van Open State, p. 1).
+- **Data (tijdlijn uit het kick-off-verslag):** kick-off 30 november 2023 (Marineterrein, Amsterdam); vragen 1 december 2023 – 5 januari 2024; inzendingen 12 januari – 5 februari 2024; beoordeling begin maart 2024; winnaar bekendgemaakt "eind maart 2024 (exacte datum t.b.d.)"; presentatie van het winnende voorstel "juni 2024 (exacte datum t.b.d.)".
+- **Challenge en probleemstelling (uit het kick-off-verslag):** achtergrond, volgens BZK: ongeveer 250 organisaties onder de Rijksoverheid besteden jaarlijks meer dan €16 miljard aan inkoop. "De informatie over die inkopen bestaat overal en nergens." Het doel is publiek beschikbare inkoopinformatie te gebruiken. "Ontwikkel een idee voor een app om nu beschikbare, openbare informatie over de inkoop van het Rijk te gebruiken." Ideeën moesten aansluiten bij een van vijf thema's: Klimaat, Circulariteit, Social return, Internationale sociale voorwaarden, Innovatie bevorderen.
+- **Toegestane databronnen:** (1) documenten op "Zakendoen met het Rijk" (incl. categorieplannen, aanbestedingskalender); (2) TenderNed.nl (RSS-feed en API); (3) data.overheid.nl. Het rapport stelt: "Voor deze App Challenge kan je alleen de bovenstaande bronnen gebruiken."
+- **Prijs:** €25.000 ontwikkelbudget voor de winnaar (kick-off-verslag; ook een zoekfragment van de Rijksoverheid-pagina).
+- **Beoordelingscriteria (gepubliceerd in het kick-off-verslag):**
+  - A-criteria (verplicht): A1 past bij een van de vijf thema's; A2 gebruikt de open inkoopdata van het Rijk; A3 tijdig en compleet ingediend; A4 budget binnen €25.000; A5 gebouwde applicatie vrijgegeven onder een open-sourcelicentie.
+  - B-criteria (verplicht): B1 kennis en ervaring van het team (cv's/referenties); B2 plan van aanpak met een haalbare planning die uiterlijk 1 juni 2024 eindigt.
+  - C-criteria (gescoord, maximaal 200 punten gecombineerd met B): C1 bevordert het open-dataaanbod van het Rijk; C2 vergroot het hergebruik van open inkoopdata; C3 verbetert de interne datakwaliteit van inkoopdata van de overheid; C4 draagt bij aan evaluatie en het opstellen van beleid en strategische planning (categorieplannen).
+  - Selectiecommissie: André Weimar (Directeur Inkoop-, Facilitair- en Huisvestingsbeleid Rijk), Peter Specker (Manager Inkoopinformatie Rijk), Serv Wiemers (Directeur Open State), Tim Vos-Goedhart (Senior projectleider Open State), Sicco van Sas (Senior developer Open State).
+- **Winnaar:** AI Tenderportaal. De Rijksoverheid-pagina stelt: "AI Tenderportaal is de winnaar van de App Challenge." De jury besprak de inzendingen op 14 maart 2024 (zoekfragment van de Rijksoverheid-pagina; de pagina zelf gaf een TLS-fout bij het ophalen).
+- **Vervolg:** volgens een zoekfragment van de Rijksoverheid-pagina zouden OSF, BZK en AI Tenderportaal op basis van het winnende ontwerp een werkende applicatie bouwen, met een presentatie "kort voor de zomer van 2024" (vert.). Er is geen bron gevonden die oplevering of presentatie bevestigt.
+- **Gebruikte technologie:** data via TenderNed RSS/API (kick-off-verslag). Technologie van de winnaar: niet gevonden.
+
+Bronnen: [1], [2], [8]
+
+---
+
+## 2. Hackathon bij Provincie Zuid-Holland (AI Coördinatie Nederland), februari 2025
+
+- **Organisatoren:** AI Coördinatie Nederland (AI.Co.NL), gehuisvest in het Provinciehuis Zuid-Holland. Initiatiefnemers genoemd in het zoekfragment: Daniel Verloop (Gemeente Montferland), Guido Scheuerman (Provincie Zuid-Holland), Bas Kooistra (De Friese Aanpak), Stefan Kunst (Alkemio). Mogelijk gemaakt mede door Programma GROEI, onderdeel van Kenniscentrum Innovatie van VNG Realisatie (Binnenlands Bestuur, 17 februari 2025).
+- **Datum:** start "maandag 10 februari" (2025); eindpresentatie 48 uur later. Artikel gedateerd 17 februari 2025.
 - **Motto:** "schrijf geen memo, maak een demo".
-- **Participants:** 35 "techneuten en beleidsmakers" in 3 working groups on 3 challenges. Article caption refers to about fifty young participants. EuropAI article (24 Aug 2026) says: "In twee dagen met veel pizza en weinig slaap".
-- **Challenges:** The three challenge titles are not stated in the fetched sources. Stated working-group topics:
-  - "Team infra": building blocks to fit AI into existing open government infrastructure. Stated output: the VNG Haven standard (described as "een standaard voor platform-onafhankelijke cloud-hosting") was extended with an "AI-stekker". The article says Haven "voorkomt dat je organisatie afhankelijk bent van één hyperscaler (zoals AWS of Azure) voor rekenkracht."
-  - "Team bouwmarkt": an app store to be available inside the Haven environment of a municipality. Each app shows conditions it meets, e.g. "Is er bijvoorbeeld een DPIA uitgevoerd?". Language models named: Whisper Large V3 Turbo (OpenAI), LLama 3.2 (Meta); a building block for GPT-NL was planned.
-  - A prototype transcription tool "TINA" (transparant, intuïtief, nauwkeurig en afgeschermd) was developed for sensitive conversations (e.g. "keukentafelgesprekken"). The article does not state which working group built it. Daniel Verloop (Gemeente Montferland) is quoted on the scale of the problem.
-- **Winners / selected solutions:** Not stated in fetched sources. Output reported: a prototype app store for responsible AI tools ("een prototype appstore voor verantwoorde AI-tools").
-- **Jury criteria:** not found.
-- **Follow-up (as reported):**
-  - EuropAI (Binnenlands Bestuur, 24 Aug 2026): "Tijdens een hackathon in februari 2025 bij de Provincie Zuid-Holland werd duidelijk wat gedeelde, betrouwbare AI-oplossingen overheidsorganisaties kunnen brengen... ontstond een eerste demo van een overheidsbreed AI-platform. Het idee is daarna met BZK en andere partners uitgewerkt tot een projectvoorstel."
-  - VNG co-organised the hackathon (per search snippet of the EuropAI article).
-  - EuropAI: Netherlands, Belgium, Luxembourg and Denmark; part of GenAI4EU; grant agreement signed; runs until July 2029; coordinated in NL by BZK. Stated aim: solutions "gezamenlijk ingekocht, ontwikkeld, getest en gedeeld" in three areas: legal and administrative simplification; urban analysis and spatial planning; digital assistants for citizens.
+- **Deelnemers:** 35 "techneuten en beleidsmakers" in 3 werkgroepen aan 3 uitdagingen. Het bijschrift bij het artikel noemt ongeveer vijftig jonge deelnemers. Het EuropAI-artikel (24 augustus 2026) zegt: "In twee dagen met veel pizza en weinig slaap".
+- **Uitdagingen:** de titels van de drie uitdagingen staan niet in de opgehaalde bronnen. Genoemde werkgroeponderwerpen:
+  - "Team infra": bouwstenen om AI te laten passen in bestaande open-overheidsinfrastructuur. Genoemde output: de VNG Haven-standaard (omschreven als "een standaard voor platform-onafhankelijke cloud-hosting") is uitgebreid met een "AI-stekker". Het artikel zegt dat Haven "voorkomt dat je organisatie afhankelijk bent van één hyperscaler (zoals AWS of Azure) voor rekenkracht."
+  - "Team bouwmarkt": een appstore die beschikbaar moet zijn binnen de Haven-omgeving van een gemeente. Elke app toont welke voorwaarden hij vervult, bijvoorbeeld "Is er bijvoorbeeld een DPIA uitgevoerd?". Genoemde taalmodellen: Whisper Large V3 Turbo (OpenAI), LLama 3.2 (Meta); een bouwsteen voor GPT-NL was gepland.
+  - Een prototype transcriptietool "TINA" (transparant, intuïtief, nauwkeurig en afgeschermd) is ontwikkeld voor gevoelige gesprekken (bijvoorbeeld "keukentafelgesprekken"). Het artikel vermeldt niet welke werkgroep die bouwde. Daniel Verloop (Gemeente Montferland) wordt geciteerd over de omvang van het probleem.
+- **Winnaars / gekozen oplossingen:** niet vermeld in de opgehaalde bronnen. Gemelde output: een prototype appstore voor verantwoorde AI-tools ("een prototype appstore voor verantwoorde AI-tools").
+- **Beoordelingscriteria:** niet gevonden.
+- **Vervolg (zoals gemeld):**
+  - EuropAI (Binnenlands Bestuur, 24 augustus 2026): "Tijdens een hackathon in februari 2025 bij de Provincie Zuid-Holland werd duidelijk wat gedeelde, betrouwbare AI-oplossingen overheidsorganisaties kunnen brengen... ontstond een eerste demo van een overheidsbreed AI-platform. Het idee is daarna met BZK en andere partners uitgewerkt tot een projectvoorstel."
+  - VNG was mede-organisator (volgens het zoekfragment van het EuropAI-artikel).
+  - EuropAI: Nederland, België, Luxemburg en Denemarken; onderdeel van GenAI4EU; subsidieovereenkomst getekend; loopt tot juli 2029; in Nederland gecoördineerd door BZK. Het gestelde doel: oplossingen "gezamenlijk ingekocht, ontwikkeld, getest en gedeeld" op drie gebieden: juridische en administratieve vereenvoudiging; stedelijke analyse en ruimtelijke planning; digitale assistenten voor burgers.
 
-Sources: [4], [5], [search snippets: Binnenlands Bestuur EuropAI article]
-
----
-
-## 3. "Hackathon Common Ground: Challenge? Accepted!" (VNG Realisatie), dated 2019 — outside 2021–2026
-
-- **Organisers:** VNG Realisatie. Reported by Centric (partner article, Binnenlands Bestuur, dated 3 oktober 2019).
-- **Date:** "Op 25 en 26 september" (article dated 3 October 2019; year therefore 2019 per article date).
-- **Theme and purpose:** "om ontwikkelaars te laten experimenteren met nieuwe API's die vanuit Common Ground zijn opgeleverd."
-- **Challenges:** "Voor deze hackathon heeft VNG Realisatie drie challenges gemaakt."
-- **Challenge taken up by Centric:** "DSO-bericht inlezen" for a dakkapel permit application; Centric's solution: Portaal Leefomgeving, "de aanvraag succesvol ontvangen en verwerkt, een zaak aangemaakt en de persoonsgegevens opgehaald via de API van de Basisregistratie Personen."
-- **Winners / jury criteria:** not stated.
-- **Included here only because it is a VNG Realisatie hackathon on Common Ground (cloud/autonomy-adjacent topic). Date is outside the 2021–2026 window.**
-
-Sources: [3]
+Bronnen: [4], [5], [zoekfragmenten: Binnenlands Bestuur EuropAI-artikel]
 
 ---
 
-## 4. Hackathon Open Overheid 2025 (Rijksprogramma Open Overheid with ECP) — checked, topic outside (a)–(c)
+## 3. "Hackathon Common Ground: Challenge? Accepted!" (VNG Realisatie), gedateerd 2019 — buiten 2021–2026
 
-- Rules document read: ECP, "Spelregels Hackathon Open Overheid 2025" (PDF, March 2025).
-- Theme as stated: "Heel veel overheidsinformatie is openbaar. Toch wordt er nog te weinig gebruik van gemaakt." Teams work on solutions for "het zoeken, vinden en gebruiken van openbare informatie"; examples include AI, automation, interfaces, dashboards.
-- Prizes: €30,000 (1st), €20,000 (2nd), €10,000 (3rd), as commissions.
-- Jury criteria (8 aspects, weighted; weights announced at start). Pitch focus: technical execution, ease of use, innovation, clarity, presentation quality.
-- Registration per rules PDF: 1 April – 1 May 2025. A separate search snippet mentions a later version with closing date 14 October 2025 (not verified in the fetched PDF).
-- Winners: a Binnenlands Bestuur search snippet describes a winning AI chatbot for understanding government information; year and linkage not confirmed.
-- Follow-up event "Terminal WOO" (November, with ECP): search returned no matching page.
-- Not included as a full section because the theme is Woo/public-information access, which is not (a), (b) or (c).
+- **Organisatoren:** VNG Realisatie. Gemeld door Centric (partnerartikel, Binnenlands Bestuur, gedateerd 3 oktober 2019).
+- **Datum:** "Op 25 en 26 september" (artikel gedateerd 3 oktober 2019; het jaar is daarom 2019 volgens de artikeldatum).
+- **Thema en doel:** "om ontwikkelaars te laten experimenteren met nieuwe API's die vanuit Common Ground zijn opgeleverd."
+- **Uitdagingen:** "Voor deze hackathon heeft VNG Realisatie drie challenges gemaakt."
+- **Uitdaging opgepakt door Centric:** "DSO-bericht inlezen" voor een dakkapelvergunningaanvraag. Centric's oplossing: Portaal Leefomgeving, "de aanvraag succesvol ontvangen en verwerkt, een zaak aangemaakt en de persoonsgegevens opgehaald via de API van de Basisregistratie Personen."
+- **Winnaars / beoordelingscriteria:** niet vermeld.
+- **Hier opgenomen omdat het een VNG Realisatie-hackathon over Common Ground is (cloud/autonomie-verwant onderwerp). De datum valt buiten het venster 2021–2026.**
 
-Sources: [6]
-
----
-
-## 5. Vlaanderen Hackathon 2025 — Flemish, outside country scope
-
-- Organisers: Digitaal Vlaanderen, PIO, VLAIO and Sandbox Vlaanderen. Dates: 13–15 October 2025.
-- Checked only to confirm it is a Flemish (Belgian) event. Not a Dutch event; not included as a section.
-- Vlaanderen Hackathon 2026 (search snippet, vlaio/vlaanderen.be): 12–14 October 2026, theme sovereignty and strategic autonomy (search snippet of the VNG/Vlaanderen FAQ). Flanders only.
-
-Sources: [7]
+Bronnen: [3]
 
 ---
 
-## 6. Startup in Residence Intergov (SiR Intergov) — programme, not a hackathon
+## 4. Hackathon Open Overheid 2025 (Rijksprogramma Open Overheid met ECP) — gecontroleerd, onderwerp buiten (a)–(c)
 
-- Organisers: "jointly run by eight local and national government bodies" (search snippet, EU Single Market page, dated 11 Nov 2025).
-- Format: five-stage challenge-based co-creation; startups receive €25,000 innovation budget; residence 4–6 months; access to legal and procurement experts.
-- Latest call: announced 22 October 2025 (per search snippet; not opened). 13 social issues listed on the SiR Intergov site.
-- Award: first award in Category 1 at EEPA 2025 (November 2025).
-- No specific challenge on procurement, digital autonomy or security was found in the snippets.
-- Achterhoek round: tender "Startup in Residence Achterhoek 2025" published 2 October 2025, closing 4 November 2025 (search snippet). Content not opened.
+- Gelezen regelsdocument: ECP, "Spelregels Hackathon Open Overheid 2025" (pdf, maart 2025).
+- Thema zoals vermeld: "Heel veel overheidsinformatie is openbaar. Toch wordt er nog te weinig gebruik van gemaakt." Teams werken aan oplossingen voor "het zoeken, vinden en gebruiken van openbare informatie"; voorbeelden zijn AI, automatisering, interfaces en dashboards.
+- Prijzen: €30.000 (1e), €20.000 (2e), €10.000 (3e), als commissies.
+- Beoordelingscriteria (8 aspecten, gewogen; de weging is bij de start aangekondigd). Focus van de pitch: technische uitvoering, gebruiksgemak, innovatie, duidelijkheid, kwaliteit van de presentatie.
+- Inschrijving volgens het regelsdocument (pdf): 1 april – 1 mei 2025. Een apart zoekfragment noemt een latere versie met sluitingsdatum 14 oktober 2025 (niet geverifieerd in de opgehaalde pdf).
+- Winnaars: een zoekfragment van Binnenlands Bestuur beschrijft een winnende AI-chatbot om overheidsinformatie te begrijpen; jaar en koppeling zijn niet bevestigd.
+- Vervolgevenement "Terminal WOO" (november, met ECP): de zoekopdracht leverde geen passende pagina op.
+- Niet als volledige sectie opgenomen, omdat het thema Woo/toegang tot publieke informatie is, dat niet valt onder (a), (b) of (c).
 
-Sources: [search snippets only; not opened]
+Bronnen: [6]
 
 ---
 
-## Sources
+## 5. Vlaanderen Hackathon 2025 — Vlaams, buiten landenscope
 
-| # | URL | Fetch status |
+- Organisatoren: Digitaal Vlaanderen, PIO, VLAIO en Sandbox Vlaanderen. Data: 13–15 oktober 2025.
+- Alleen gecontroleerd om te bevestigen dat het een Vlaams (Belgisch) evenement is. Geen Nederlands evenement; niet als sectie opgenomen.
+- Vlaanderen Hackathon 2026 (zoekfragment, vlaio/vlaanderen.be): 12–14 oktober 2026, thema soevereiniteit en strategische autonomie (zoekfragment van de VNG/Vlaanderen-FAQ). Alleen Vlaanderen.
+
+Bronnen: [7]
+
+---
+
+## 6. Startup in Residence Intergov (SiR Intergov) — programma, geen hackathon
+
+- Organisatoren: "jointly run by eight local and national government bodies" (zoekfragment, EU Single Market-pagina, gedateerd 11 november 2025). *(Citaat in de taal van de bron, Engels.)*
+- Format: vijffasige, op challenges gebaseerde co-creatie; startups ontvangen een innovatiebudget van €25.000; verblijf van 4–6 maanden; toegang tot juridische en inkoopexperts.
+- Laatste oproep: aangekondigd 22 oktober 2025 (volgens zoekfragment; niet geopend). 13 maatschappelijke thema's vermeld op de SiR Intergov-site.
+- Onderscheiding: eerste prijs in categorie 1 op EEPA 2025 (november 2025).
+- Geen specifieke challenge over inkoop, digitale autonomie of beveiliging gevonden in de fragmenten.
+- Achterhoek-ronde: tender "Startup in Residence Achterhoek 2025" gepubliceerd op 2 oktober 2025, sluiting 4 november 2025 (zoekfragment). Inhoud niet geopend.
+
+Bronnen: [zoekfragmenten alleen; niet geopend]
+
+---
+
+## Bronnen
+
+| # | URL | Ophaalstatus |
 |---|---|---|
-| 1 | https://openstate.eu/wp-content/uploads/sites/14/2024/01/Verslag-Kick-Off-Event-App-Challenge-1.pdf | ok (5 pages, read in full) |
-| 2 | https://www.rijksoverheid.nl/onderwerpen/zakendoen-met-het-rijk/kick-off-open-inkoopdata-app-challenge | error (TLS handshake failure, two attempts); winner statement taken from search snippet only |
+| 1 | https://openstate.eu/wp-content/uploads/sites/14/2024/01/Verslag-Kick-Off-Event-App-Challenge-1.pdf | ok (5 pagina's, volledig gelezen) |
+| 2 | https://www.rijksoverheid.nl/onderwerpen/zakendoen-met-het-rijk/kick-off-open-inkoopdata-app-challenge | fout (TLS-handshake mislukt, twee pogingen); winnaarsverklaring alleen uit zoekfragment overgenomen |
 | 3 | https://www.binnenlandsbestuur.nl/digitaal/centric/hackathon-common-ground-challenge-accepted | ok |
-| 4 | https://www.binnenlandsbestuur.nl/digitaal/hackaton-ai-community-levert-bouwstenen-op-voor-publieke-organisaties (redirects to /digitaal/bestuurlijke-organisatie/veilige-ai-tools-haal-je-straks-uit-de-appstore-van-de) | ok |
+| 4 | https://www.binnenlandsbestuur.nl/digitaal/hackaton-ai-community-levert-bouwstenen-op-voor-publieke-organisaties (doorverwijzing naar /digitaal/bestuurlijke-organisatie/veilige-ai-tools-haal-je-straks-uit-de-appstore-van-de) | ok |
 | 5 | https://www.binnenlandsbestuur.nl/digitaal/europai-helpt-overheden-aan-soevereine-ai-oplossingen | ok |
-| 6 | https://ecp.nl/wp-content/uploads/2025/03/Spelregels-Hackathon-Open-Overheid-2025.pdf | ok (11 pages, read) |
+| 6 | https://ecp.nl/wp-content/uploads/2025/03/Spelregels-Hackathon-Open-Overheid-2025.pdf | ok (11 pagina's, gelezen) |
 | 7 | https://www.vlaanderen.be/trefdag-vlaanderen-digitaal/vlaanderen-hackathon-2025 | ok |
-| 8 | https://vng.nl/nieuws/europai-maakt-herbruikbare-ai-oplossingen-voor-gemeenten | thin (security verification page only; not used for facts) |
-| 9 | https://www.vlaanderen.be/trefdag-vlaanderen-digitaal/veel-gestelde-vragen-vlaanderen-hackathon | search snippet only (not opened) |
-| 10 | https://ecp.nl/wp-content/uploads/2025/05/Spelregels-Woo-2025.pdf | search snippet only (not opened) |
-| 11 | https://www.binnenlandsbestuur.nl/digitaal/bestuurlijke-organisatie/veilige-ai-tools-haal-je-straks-uit-de-appstore-van-de | ok (same article as row 4) |
-| 12 | https://www.ams-institute.org/news/dacc-plans/ | search snippet only (not opened); DACC: no hackathon found |
-| 14 | https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/421604/documenten/14077182/content (BIO2 v1.3 reference) | search snippet only (not opened); not used for event facts |
-| 15 | https://www.nldigitalgovernment.nl/overview/nis2-directive-cyberbeveiligingswet-cbw/tooling-for-the-cyberbeveiligingswet/ | search snippet only (not opened); not used for event facts |
-| 16 | https://www.binnenlandsbestuur.nl/digitaal/evaluatie-bio2-overheden-worstelen-met-de-basis | search snippet only (not opened) |
-| 17 | https://www.nldigitalgovernment.nl/news/could-you-be-the-innovation-partner-the-government-needs/ | search snippet only (not opened) |
-| 18 | https://single-market-economy.ec.europa.eu/news/public-challenges-entrepreneurial-solutions-netherlands-startup-residence-intergov-wins-eepa-2025-2025-11-11_en | search snippet only (not opened) |
-| 19 | https://vng.nl/artikelen/digitale-autonomie-wat-kunnen-gemeenten-nu-al-doen | search snippet only (not opened); documents, not an event |
-| 20 | https://vng.nl/sites/default/files/2026-07/handreiking-cloud-voor-gemeenten.pdf | search snippet only (not opened); document, not an event |
-| 21 | https://www.binnenlandsbestuur.nl/digitaal/cyberveiligheid?page=5 | search snippet only (not opened) |
+| 8 | https://vng.nl/nieuws/europai-maakt-herbruikbare-ai-oplossingen-voor-gemeenten | dun (alleen beveiligingscontrolepagina; niet gebruikt voor feiten) |
+| 9 | https://www.vlaanderen.be/trefdag-vlaanderen-digitaal/veel-gestelde-vragen-vlaanderen-hackathon | alleen zoekfragment (niet geopend) |
+| 10 | https://ecp.nl/wp-content/uploads/2025/05/Spelregels-Woo-2025.pdf | alleen zoekfragment (niet geopend) |
+| 11 | https://www.binnenlandsbestuur.nl/digitaal/bestuurlijke-organisatie/veilige-ai-tools-haal-je-straks-uit-de-appstore-van-de | ok (zelfde artikel als rij 4) |
+| 12 | https://www.ams-institute.org/news/dacc-plans/ | alleen zoekfragment (niet geopend); DACC: geen hackathon gevonden |
+| 14 | https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/421604/documenten/14077182/content (BIO2 v1.3-referentie) | alleen zoekfragment (niet geopend); niet gebruikt voor feiten over evenementen |
+| 15 | https://www.nldigitalgovernment.nl/overview/nis2-directive-cyberbeveiligingswet-cbw/tooling-for-the-cyberbeveiligingswet/ | alleen zoekfragment (niet geopend); niet gebruikt voor feiten over evenementen |
+| 16 | https://www.binnenlandsbestuur.nl/digitaal/evaluatie-bio2-overheden-worstelen-met-de-basis | alleen zoekfragment (niet geopend) |
+| 17 | https://www.nldigitalgovernment.nl/news/could-you-be-the-innovation-partner-the-government-needs/ | alleen zoekfragment (niet geopend) |
+| 18 | https://single-market-economy.ec.europa.eu/news/public-challenges-entrepreneurial-solutions-netherlands-startup-residence-intergov-wins-eepa-2025-2025-11-11_en | alleen zoekfragment (niet geopend) |
+| 19 | https://vng.nl/artikelen/digitale-autonomie-wat-kunnen-gemeenten-nu-al-doen | alleen zoekfragment (niet geopend); documenten, geen evenement |
+| 20 | https://vng.nl/sites/default/files/2026-07/handreiking-cloud-voor-gemeenten.pdf | alleen zoekfragment (niet geopend); document, geen evenement |
+| 21 | https://www.binnenlandsbestuur.nl/digitaal/cyberveiligheid?page=5 | alleen zoekfragment (niet geopend) |
 
-Note on row 13: the DACC search returned https://www.ams-institute.org/news/dacc-plans/ and https://www.ams-institute.org/news/what-can-we-expect-from-the-digital-autonomy-competence-center. Neither was opened.
+Opmerking bij rij 13: de DACC-zoekopdracht leverde https://www.ams-institute.org/news/dacc-plans/ en https://www.ams-institute.org/news/what-can-we-expect-from-the-digital-autonomy-competence-center op. Geen van beide is geopend.
 
-Other pages seen in search results but not opened or used: Haven standard page https://vng.nl/projecten/haven-een-standaard-voor-platform-onafhankelijke-cloud-hosting (linked from row 4); CBS AI hackathon (https://www.cbs.nl/nl-nl/corporate/2026/41/hackathon-toont-aan-dat-ai-kansen-kunnen-worden-verzilverd, snippet only; CBS internal, not procurement/autonomy/security); TNO FutureProof AI challenge finale (https://www.tno.nl/publish/pages/15497/general_slidedeck_futureproof_ai_challenge_finale_master.pdf, snippet only; speakers from UWV, Logius, ABN AMRO; no challenge details); Innovatiebudget Digitale Overheid 2026 (https://www.nldigitalgovernment.nl/netherlands-digitalisation-strategy-nds/dossierpostcontext/15-projects-awarded-2026-innovation-budget/, snippet only; funded projects include a Belastingdienst/UWV personal assistant and a Logius/Kadaster Government Code Platform testing Forgejo; not a hackathon).
+Andere pagina's die in zoekresultaten zijn gezien maar niet geopend of gebruikt: Haven-standaardpagina https://vng.nl/projecten/haven-een-standaard-voor-platform-onafhankelijke-cloud-hosting (gelinkt vanuit rij 4); CBS AI-hackathon (https://www.cbs.nl/nl-nl/corporate/2026/41/hackathon-toont-aan-dat-ai-kansen-kunnen-worden-verzilverd, alleen fragment; CBS-intern, geen inkoop/autonomie/beveiliging); TNO FutureProof AI challenge finale (https://www.tno.nl/publish/pages/15497/general_slidedeck_futureproof_ai_challenge_finale_master.pdf, alleen fragment; sprekers van UWV, Logius, ABN AMRO; geen challengedetails); Innovatiebudget Digitale Overheid 2026 (https://www.nldigitalgovernment.nl/netherlands-digitalisation-strategy-nds/dossierpostcontext/15-projects-awarded-2026-innovation-budget/, alleen fragment; gefinancierde projecten omvatten een persoonlijke assistent van Belastingdienst/UWV en een Government Code Platform van Logius/Kadaster dat Forgejo test; geen hackathon).
 
 ---
 
-## Not found / open
+## Niet gevonden / open
 
-- **Winner and jury criteria for the Zuid-Holland AI hackathon (Feb 2025):** not in fetched sources. Names of the three challenges: not found.
-- **Delivery of the AI Tenderportaal app:** no source confirming delivery or the June 2024 presentation.
-- **Rijksoverheid kick-off page** (row 2): fetch failed (TLS). Winner statement rests on the search snippet.
-- **Hackathon Open Overheid 2025 winners and date:** rules PDF gives registration 1 Apr – 1 May 2025; a second snippet gives 14 Oct 2025. Winner announcement not found. Topic outside scope.
-- **VNG Realisatie hackathon on Common Ground:** dated 2019 per the Centric article; outside 2021–2026. The VNG announcement and the full list of three challenges not found.
-- **PIANOo / TenderNed hackathons or innovation challenges 2021–2026:** no event found beyond the Open Inkoopdata App Challenge (2023–2024).
-- **VNG / Common Ground hackathons 2021–2026 other than the 2019 event:** not found.
-- **Digicampus:** not searched in depth; no result returned.
-- **DACC (Digitale Autonomie Competentiecentrum) events:** no hackathon found. Search snippet: DACC "still in its startup phase" with financing as current milestone; commissioned a study of barriers to joint technology purchasing.
-- **Gemeente Amsterdam, Rotterdam, Utrecht, Den Haag hackathons on procurement / autonomy / security (2021–2026):** no event found. Den Haag: Startup in Residence procurement with five challenges (2021 tender per search snippet), one withdrawn; Hâck The Hague is an ethical-hacking event for municipal ICT, not innovation procurement (snippet only). Rotterdam: 2017 Delfshaven hackathon (out of range). Utrecht: no hackathon found on its procurement page.
-- **BZK / Rijksoverheid AI hackathons:** no BZK-run AI hackathon found beyond the Open Overheid 2025 event (out of topic) and the EuropAI project context.
-- **Logius, Kadaster, Belastingdienst, UWV hackathons 2021–2026:** none found.
-- **SBIR challenges from Dutch ministries on cybersecurity / BIO / NIS2:** none found. Search returned only US DOE SBIR cybersecurity material.
-- **Hack the Government / Code for NL / Open State events on procurement, autonomy or security:** only the Open State App Challenge (section 1) found.
-- **University or student government-tech hackathons on these topics:** none found in searches run (a Utwente "Hackathon AI 2025" on AI in education was found; not on the topic).
-- **Tools that generate or check BIO / BIV / NIS2 requirements from a hackathon:** none found. Government tooling (Cbw/NIS2 control framework, BIO self-assessment tool) is referenced in search snippets from nldigitalgovernment.nl; no hackathon link found.
-- **Cyberbeveiligingsregeling overheid:** draft in public consultation from November 2025 (search snippet, internetconsultatie.nl); adoption status not confirmed.
-- **Startup in Residence Intergov challenges on autonomy/procurement:** not found in snippets; Achterhoek 2025 tender content not opened.
-- **Terminal WOO / ECP November 2025 event:** not found.
-- **Den Haag / Amsterdam Startup in Residence procurement challenges 2021–2026:** not verified beyond snippets.
+- **Winnaar en beoordelingscriteria van de Zuid-Holland AI-hackathon (feb 2025):** niet in de opgehaalde bronnen. Namen van de drie uitdagingen: niet gevonden.
+- **Oplevering van de AI Tenderportaal-app:** geen bron die oplevering of de presentatie van juni 2024 bevestigt.
+- **Rijksoverheid kick-off-pagina** (rij 2): ophalen mislukt (TLS). De winnaarsverklaring berust op het zoekfragment.
+- **Winnaars en datum van Hackathon Open Overheid 2025:** het regelsdocument geeft inschrijving 1 apr – 1 mei 2025; een tweede fragment geeft 14 okt 2025. Winnaarsbekendmaking niet gevonden. Onderwerp buiten scope.
+- **VNG Realisatie-hackathon over Common Ground:** gedateerd 2019 volgens het Centric-artikel; buiten 2021–2026. De VNG-aankondiging en de volledige lijst van drie uitdagingen niet gevonden.
+- **PIANOo / TenderNed-hackathons of innovatie-uitdagingen 2021–2026:** geen evenement gevonden naast de Open Inkoopdata App Challenge (2023–2024).
+- **VNG / Common Ground-hackathons 2021–2026 naast die van 2019:** niet gevonden.
+- **Digicampus:** niet in diepte gezocht; geen resultaat teruggekomen.
+- **DACC (Digitale Autonomie Competentiecentrum) — evenementen:** geen hackathon gevonden. Zoekfragment: DACC is "nog in de opstartfase" met financiering als huidige mijlpaal; heeft een onderzoek laten uitvoeren naar belemmeringen bij gezamenlijke technologie-inkoop.
+- **Gemeenten Amsterdam, Rotterdam, Utrecht, Den Haag — hackathons over inkoop / autonomie / beveiliging (2021–2026):** geen evenement gevonden. Den Haag: Startup in Residence-inkoop met vijf challenges (tender uit 2021 volgens zoekfragment), één ingetrokken; Hâck The Hague is een ethical-hackingevenement voor gemeentelijke ICT, geen innovatie-inkoop (alleen fragment). Rotterdam: hackathon Delfshaven uit 2017 (buiten bereik). Utrecht: geen hackathon gevonden op de inkooppagina.
+- **BZK / Rijksoverheid AI-hackathons:** geen door BZK georganiseerde AI-hackathon gevonden naast de Open Overheid 2025-hackathon (buiten onderwerp) en de EuropAI-context.
+- **Logius-, Kadaster-, Belastingdienst- en UWV-hackathons 2021–2026:** geen gevonden.
+- **SBIR-uitdagingen van Nederlandse ministeries over cybersecurity / BIO / NIS2:** geen gevonden. De zoekopdracht leverde alleen Amerikaans DOE-SBIR-materiaal over cybersecurity op.
+- **Hack the Government / Code for NL / Open State-evenementen over inkoop, autonomie of beveiliging:** alleen de Open State App Challenge (sectie 1) gevonden.
+- **Universitaire of studentenhackathons over deze onderwerpen (overheidstech):** geen gevonden in de uitgevoerde zoekopdrachten (een Utwente "Hackathon AI 2025" over AI in het onderwijs is gevonden; niet over het onderwerp).
+- **Tools die BIO-/BIV-/NIS2-eisen genereren of controleren, voortgekomen uit een hackathon:** geen gevonden. Overheidstooling (Cbw/NIS2-controleraamwerk, BIO-zelfassessmenttool) wordt genoemd in zoekfragmenten van nldigitalgovernment.nl; geen hackathon-link gevonden.
+- **Cyberbeveiligingsregeling overheid:** concept in openbare consultatie vanaf november 2025 (zoekfragment, internetconsultatie.nl); vaststelling niet bevestigd.
+- **Startup in Residence Intergov-challenges over autonomie/inkoop:** niet gevonden in de fragmenten; inhoud van de Achterhoek-tender 2025 niet geopend.
+- **Terminal WOO / ECP-evenement november 2025:** niet gevonden.
+- **Den Haag / Amsterdam Startup in Residence-inkoopchallenges 2021–2026:** niet geverifieerd buiten de fragmenten.
