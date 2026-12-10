@@ -4,9 +4,9 @@ compatibility_date = "2026-11-01"
 # Geen versie-URL's (<versie>-ons-systeem.….workers.dev): oude versies hebben de wachtwoordpoort niet.
 preview_urls = false
 
-# Statische bestanden komen uit dist-site/. Elk verzoek gaat eerst langs de Worker, zodat de wachtwoordpoort
-# (src/worker/poort.js, geheim SITE_WACHTWOORD) ook de pagina's afschermt; daarna bedient de Worker /api/* zelf
-# en de rest via ASSETS.
+# Statische bestanden komen uit dist-site/. Elk verzoek gaat eerst langs de Worker. De wachtwoordpoort
+# (src/worker/poort.js) schermt de pagina's alleen af als het geheim SITE_WACHTWOORD gezet is; sinds 10 december 2026
+# is dat niet zo en zijn de pagina's openbaar. Daarna bedient de Worker /api/* zelf en de rest via ASSETS.
 [assets]
 directory = "./dist-site"
 binding = "ASSETS"

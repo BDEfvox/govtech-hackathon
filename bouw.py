@@ -51,8 +51,8 @@ AFHANKELIJKHEDEN = {
         'invoer': ['contracten/generator/maak.py', 'contracten/generator/bron/*.yaml', 'contracten/regels/eisen.yaml',
                    'contracten/regels/selecteer.py', 'contracten/regels/selectie.yaml', 'database/organisaties.yaml',
                    'database/eisen.sqlite', 'contracten/regels/eisen-kantoor.yaml'],
-        'uitvoer': ['contracten/organisaties/*.docx', 'contracten/sjablonen/**/*.docx', 'contracten/sjablonen/*.xlsx', 'sites/demo/js/sjabloon-teksten.js',
-                    'sites/demo/js/tendersoorten.js'],
+        'uitvoer': ['contracten/organisaties/*.docx', 'contracten/sjablonen/**/*.docx', 'contracten/sjablonen/*.xlsx', 'contracten/generator/uit/sjabloon-teksten.js',
+                    'contracten/generator/uit/tendersoorten.js'],
         'omgeving': ['SVB_YAML'],
     },
     'invoer': {

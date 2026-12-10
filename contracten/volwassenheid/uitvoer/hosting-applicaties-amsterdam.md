@@ -18,7 +18,7 @@ Concept, opgesteld met behulp van AI. Niet getoetst door een jurist. Geen juridi
 
 ### Hosting en technisch applicatiebeheer (HenT)
 
-- SEAL-3 (Aanname: 126 applicaties, waaronder bijzondere persoonsgegevens en processen van de IBD-lijst. Per applicatie kan het profiel afwijken; voor de hostinglaag geldt het hoogste. De DACC-matrix kan anders uitvallen.); onmisbaar; 73 eisen gekozen, 68 afgevallen.
+- SEAL-3 (Aanname: 126 applicaties, waaronder bijzondere persoonsgegevens en processen van de IBD-lijst. Per applicatie kan het profiel afwijken; voor de hostinglaag geldt het hoogste. De DACC-matrix kan anders uitvallen.); onmisbaar; 79 eisen gekozen, 68 afgevallen.
 
 **Technologie is zwakker dan dit systeem vraagt.** Toets bij de oplevering of een proefexport echt in te lezen is bij een ander pakket of in eigen beheer.
 
@@ -30,7 +30,7 @@ Concept, opgesteld met behulp van AI. Niet getoetst door een jurist. Geen juridi
 
 ### Voorbeeld van een ondersteunend SaaS-pakket
 
-- SEAL-2 (Aanname: BAG-gegevens zijn grotendeels openbaar, maar het is een wettelijke basisregistratie met gebruikersaccounts (persoonsgegevens). SEAL-2 is ook het minimum dat de Europese Commissie zelf hanteert. De DACC-matrix kan anders uitvallen.); ondersteunend; 66 eisen gekozen, 75 afgevallen.
+- SEAL-2 (Aanname: BAG-gegevens zijn grotendeels openbaar, maar het is een wettelijke basisregistratie met gebruikersaccounts (persoonsgegevens). SEAL-2 is ook het minimum dat de Europese Commissie zelf hanteert. De DACC-matrix kan anders uitvallen.); ondersteunend; 72 eisen gekozen, 75 afgevallen.
 
 **Technologie is zwakker dan dit systeem vraagt.** Toets bij de oplevering of een proefexport echt in te lezen is bij een ander pakket of in eigen beheer.
 

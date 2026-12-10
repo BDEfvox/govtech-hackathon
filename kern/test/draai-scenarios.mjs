@@ -2,12 +2,14 @@
 // Draait de scenario's uit kern/test/scenarios/*.json tegen het oude systeem en tegen de kern.
 // Nul afhankelijkheden (alleen Node). Uitleg van de indeling: kern/test/scenarios/README.md.
 //
-//   node kern/test/draai-scenarios.mjs                  alle systemen, tabel per systeem, eindigt met exit 0
+//   node kern/test/draai-scenarios.mjs                  alle systemen, tabel per systeem; faalt sinds sites/wizard/ op 10 dec
+//                                                       2026 is verwijderd (oud-site-*), gebruik --systeem kern
 //   node kern/test/draai-scenarios.mjs --eis kern       faalt (exit 1) als de kern een meegeteld scenario niet haalt zonder
 //                                                       verklaring (`kernAfwijking`), of er een haalt dat als afwijking staat
 //   node kern/test/draai-scenarios.mjs --systeem kern   alleen dit systeem (oud-site-wizard, oud-site-eenvoudig, oud-systeem, kern)
 //   node kern/test/draai-scenarios.mjs --groep niveau   alleen deze groep;  --scenario N01  alleen dit scenario
-//   node kern/test/draai-scenarios.mjs --nulmeting      schrijft kern/test/scenarios/NULMETING.md opnieuw
+//   node kern/test/draai-scenarios.mjs --nulmeting      schrijft kern/test/scenarios/NULMETING.md opnieuw (niet draaien:
+//                                                       zonder sites/wizard/ overschrijft dit de meting met een kapotte run)
 //   node kern/test/draai-scenarios.mjs --json           de uitkomsten als JSON op stdout
 //   node kern/test/draai-scenarios.mjs --kern <pad>     de kern staat ergens anders (bestand of map)
 import fs from 'node:fs';

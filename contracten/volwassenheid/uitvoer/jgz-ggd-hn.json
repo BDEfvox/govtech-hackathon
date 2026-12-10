@@ -47,7 +47,7 @@
    "rol": "onmisbaar",
    "seal": 2,
    "niveau_herkomst": "Aanname: licenties voor kantoor- en beveiligingssoftware bij een GGD (gezondheidszorg). De software draait bij de GGD zelf; welke gegevens erin komen hangt van het product af. SEAL-2 is hier gekozen als gelijk niveau aan de BAG-casus, zodat alleen de scope verschilt. De DACC-matrix kan anders uitvallen.",
-   "aantal_eisen": 62,
+   "aantal_eisen": 68,
    "aantal_afvallers": 79,
    "aandachtspunten": [
     {

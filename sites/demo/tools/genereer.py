@@ -282,7 +282,7 @@ def genereer_vergelijkbare_tenders():
                 break
         data[sid] = uit_lijst
 
-    kop = ('// GEGENEREERD door tools/maak_vergelijkbare_tenders.py uit onderzoek/tenders-ingedeeld.xlsx. '
+    kop = ('// GEGENEREERD door sites/demo/tools/genereer.py (stap vergelijkbare_tenders) uit onderzoek/tenders-ingedeeld.xlsx. '
            'Niet met de hand wijzigen.\n'
            '// t[tendersoort] = [titel, organisatie-index, jaar, cpv-omschrijving-index, tenderned-id]')
     payload = _json({'o': list(orgs), 'c': list(cpvs), 'p': pref, 't': data})
