@@ -27,6 +27,6 @@ Voer deze commando’s uit vanaf de hoofdmap van de repository.
 ```bash
 python3 -m pytest seal-formule -q -p no:cacheprovider
 python3 seal-formule/maak_familietabel.py
-node seal-formule/verdeling-matrix.js
+node seal-formule/verdeling-matrix.js --schrijf
 python3 sites/demo/tools/genereer.py --alleen matrix
 ```

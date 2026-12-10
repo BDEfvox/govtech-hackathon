@@ -6,7 +6,7 @@ Concept, opgesteld met hulp van AI. Een inkoopdeskundige of jurist heeft het nog
 
 ## Alleen algemene en persoonsgegevensvereisten bij bepaalde inkoop zonder ICT-dienst
 
-Bij bijvoorbeeld schoonmaak, catering of inhuur zonder ICT-dienst heeft de leverancier geen ICT-dienst te herstellen. Voor deze route toont de demo de algemene eisen en de eisen voor persoonsgegevens. De uitzondering hangt af van de tendersoort en de aangetroffen gegevens. ICT-inhuur valt buiten deze uitzondering.
+Bij bijvoorbeeld schoonmaak, catering of inhuur zonder ICT-dienst heeft de leverancier geen ICT-dienst te herstellen. Voor die inkoop zijn alleen de algemene eisen en de eisen voor persoonsgegevens bedoeld. De demo laat deze soorten niet kiezen: [alleen-ict.js](../sites/demo/js/alleen-ict.js) haalt ze uit de keuzelijst, zodat er 81 van de 107 tendersoorten overblijven. ICT-inhuur blijft wel kiesbaar.
 
 ## SEAL-2: website, kaartviewer en zaaksysteem met de standaardgegevens
 
@@ -18,7 +18,7 @@ Uitval van hosting, netwerken of toegangsbeheer kan meerdere diensten tegelijk t
 
 ## SEAL-4 als streefniveau, harde eis op 3: DigiD en bediening van waterwerken
 
-Uitval van DigiD raakt alle diensten die ervan afhangen. Uitval van de besturing van sluizen en keringen kan de waterveiligheid raken. Bij deze voorbeelden leidt K4 met de standaardgegevens tot eis 3 en streef 4. Extra punten bij de gunning kunnen volledige Europese zeggenschap over techniek en beheer meewegen.
+Uitval van DigiD raakt alle diensten die ervan afhangen. Uitval van de besturing van sluizen en kunstwerken van Rijkswaterstaat (`rijk-rws-ot`) kan de waterveiligheid raken. Bij deze voorbeelden leidt K4 met de standaardgegevens tot eis 3 en streef 4. Extra punten bij de gunning kunnen volledige Europese zeggenschap over techniek en beheer meewegen.
 
 ## SEAL-4 als harde eis: defensie, inlichtingen en diplomatiek verkeer
 

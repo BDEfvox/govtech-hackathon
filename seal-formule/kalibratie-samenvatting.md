@@ -6,7 +6,7 @@ De verdeling volgt grotendeels uit onze eigen standaardwaarden per tendersoort e
 
 Concept, indicatief; regels uit seal-formule.yaml, vervangtijd per tendersoort uit de YAML tenzij anders vermeld. De eerdere inschatting (bestandsnamen in contracten/sjablonen/per-tendersoort) is een eigen schatting, geen waarheid.
 
-Totaal aantal tenders in de tendersoorten van de YAML: 7815. Zonder beschrijving in raw.json (alleen titel gebruikt): 0. Het kalibratiescript is `kalibreer.py`; de ruwe invoer (`onderzoek/tenders-indeler/raw.json`, de beschrijvingen van de tenders) maakt geen deel uit van deze repository, dus het script draait alleen als dat bestand wordt aangeleverd.
+Totaal aantal tenders in de tendersoorten van de YAML: 7815. Zonder beschrijving in raw.json (alleen titel gebruikt): 0. Het kalibratiescript is `kalibreer.py`; de ruwe invoer (`onderzoek/tenders-indeler/raw.json`, de beschrijvingen van de tenders) staat gecomprimeerd in `database/tenders/tenderned-2016-2026/raw.json.gz`; pak die uit naar dat pad om het script te draaien.
 
 ## Aantal tenders per scope
 

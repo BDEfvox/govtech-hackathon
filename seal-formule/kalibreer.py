@@ -1,8 +1,8 @@
 """Kalibreert SEAL-formule versie 3 op TenderNed. Alleen regels uit seal-formule.yaml.
 Draaien met: python3 -I kalibreer.py  (uit de map van dit script of met pad).
 
-De ruwe invoer (onderzoek/tenders-indeler/raw.json: de beschrijvingen van de tenders) staat niet in de
-repository. Zonder dat bestand stopt het script met een melding; de vastgelegde uitkomst van de laatste run staat in
+De ruwe invoer (onderzoek/tenders-indeler/raw.json: de beschrijvingen van de tenders) staat gecomprimeerd in
+database/tenders/tenderned-2016-2026/raw.json.gz; pak die daar uit om te kalibreren. Zonder dat bestand stopt het script met een melding; de vastgelegde uitkomst van de laatste run staat in
 kalibratie.csv en kalibratie-samenvatting.md."""
 import csv
 import json
@@ -24,7 +24,7 @@ XLSX = REPO + "onderzoek/tenders-ingedeeld.xlsx"
 RAW = REPO + "onderzoek/tenders-indeler/raw.json"
 DOCX = REPO + "contracten/sjablonen/per-tendersoort/"
 if not os.path.exists(RAW):
-    sys.exit("Kalibreren kan niet: " + RAW + " ontbreekt (de ruwe tenderbeschrijvingen staan niet in de repository).")
+    sys.exit("Kalibreren kan niet: " + RAW + " ontbreekt; pak database/tenders/tenderned-2016-2026/raw.json.gz daar uit.")
 
 with open(MAP + "seal-formule.yaml", encoding="utf-8") as f:
     Y = yaml.safe_load(f)

@@ -24,7 +24,7 @@ Deze map bevat de eisenbibliotheek van **147 contractbouwstenen** (141 artikelen
 | `python3 contracten/volwassenheid/koppel.py` | `volwassenheid/domeinen.yaml`, `volwassenheid/voorbeeld-processen.yaml`, `regels/casussen.yaml` en de eisen en regels via `regels/selecteer.py` | `volwassenheid/uitvoer/*.md` en `volwassenheid/uitvoer/*.json` |
 
 Draai deze commando's vanuit de hoofdmap van de repository. De uitvoerpaden in de tabel zijn relatief aan `contracten/`, behalve bij `--uit`.
-De demo laadt de gelijknamige JavaScript-bestanden uit [sites/demo/js/](../sites/demo/js/). `bouw.py` registreert die als uitvoer van stap `eisen`. De generator schrijft naar `generator/uit/`.
+De generator schrijft `sjabloon-teksten.js` en `tendersoorten.js` naar `generator/uit/`; `bouw.py` registreert die als uitvoer van stap `eisen`. De demo laadt oudere, afwijkende kopieën uit [sites/demo/js/](../sites/demo/js/), die `bouw.py` niet bijwerkt.
 
 ## Indeling van de map
 

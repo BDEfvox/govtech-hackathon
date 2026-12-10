@@ -1,5 +1,5 @@
 """Vergelijkt wat echte tenders (documenten van TenderNed, alleen demo-categorieën) regelen
-met onze 141 eisen, en maakt de tenderdatabase voor de demo.
+met onze 147 eisen, en maakt de tenderdatabase voor de demo.
 
 Invoer: themas.json (uit lees_documenten.py), ../recente-tenders.csv, contracten/regels/eisen.yaml
 Uitvoer: tenderdocumenten.csv, dekking.csv, AANBEVELINGEN.md, sites/demo/js/tenderdocumenten.js
