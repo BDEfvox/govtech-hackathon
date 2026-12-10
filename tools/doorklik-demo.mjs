@@ -237,9 +237,11 @@ async function draai(cdp, o, fixture, id, maat) {
     if (!punt) {
       // Niet op het startscherm (filter CS.veelData): open het voorbeeld via #voorbeeld=, zoals de README beschrijft.
       run.via = 'adres';
-      // De app leest #voorbeeld= alleen bij het laden (js/app.js): adres zetten en opnieuw laden.
+      // De app leest #voorbeeld= alleen bij het laden (js/app.js). Eerst naar een lege pagina, zodat het daarna een
+      // volledige laadbeurt is en geen sprong binnen hetzelfde document (navigate + reload gaf soms een race).
+      await stuur('Page.navigate', { url: 'about:blank' });
+      await wachtTot(() => location.href === 'about:blank', [], 3000);
       await stuur('Page.navigate', { url: pathToFileURL(o.pagina).href + '#voorbeeld=' + encodeURIComponent(id) });
-      await stuur('Page.reload', {});
     } else {
       if (!punt.raak) run.fouten.push('de voorbeeldknop is bedekt door een ander element');
       for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
