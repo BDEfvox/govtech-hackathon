@@ -200,3 +200,9 @@ input::placeholder, textarea::placeholder { color: #6b6b6b; }
 .recent{margin-top:12px}
 .recent__lijst{margin:4px 0 8px;padding-left:20px}
 .recent__lijst li{margin:3px 0}
+/* BIV-tabel: koppen mogen afbreken, niets wordt afgeknipt (Octavian 10 dec). */
+.tabel--biv{table-layout:auto}
+.tabel--biv thead th{white-space:normal;overflow-wrap:anywhere;vertical-align:bottom;line-height:1.25}
+.tabel--biv th:first-child{width:auto}
+.tabel--biv td{white-space:nowrap}
+.tabel--biv .biv-afk{display:block;font-weight:normal;font-size:.8125rem}
