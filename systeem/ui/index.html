@@ -77,10 +77,17 @@ main{flex:1 0 auto;min-width:0}
 .kolom.breed{max-width:none}
 .kolom.links{margin-inline:0}
 
-/* startscherm: één vraag, één blok in een bak, verder lucht (zie "blok in een bak" in thema.css) */
-#v-start{display:flex;flex-direction:column;align-items:center;padding-top:clamp(40px,17vh,190px)}
-.st-merk{width:32px;height:32px;color:var(--ink);stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.st-vraag{margin:20px 0 40px;font-size:26px;line-height:1.5;font-weight:var(--w4);letter-spacing:-.005em;text-align:center;text-wrap:balance}
+/* startscherm: bovenaan de visuele gids, dan de casuskiezer, dan de wegwijzer (zie "blok in een bak" in thema.css) */
+#v-start{display:flex;flex-direction:column;align-items:center;padding-top:clamp(24px,5vh,64px)}
+.st-held{width:min(100%,652px);background:var(--bak);border-radius:calc(var(--r-blok) + 6px);text-decoration:none;color:var(--ink)}
+.st-held:hover{color:var(--ink)}
+.st-held .blok{display:grid;justify-items:start;gap:10px;padding:28px 28px 24px}
+.st-held:hover .blok{box-shadow:var(--schaduw-blok-focus)}
+.st-held .blok>svg{width:32px;height:32px;color:var(--ink);stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.st-held h2{margin:6px 0 0;font-size:30px;line-height:1.3;font-weight:var(--w5);letter-spacing:-.01em;text-wrap:balance}
+.st-held p{margin:0;color:var(--muted);font-size:16px;line-height:24px;text-wrap:pretty}
+.st-held .btn{margin-top:10px}
+.st-vraag{width:min(100%,652px);margin:40px 0 8px;padding:0 20px;font-size:17px;line-height:1.5;font-weight:var(--w5)}
 .st-bak{width:min(100%,652px)}
 .st-blok{padding:6px 6px 0}
 .st-keuzen{display:grid;gap:1px}
@@ -96,7 +103,13 @@ main{flex:1 0 auto;min-width:0}
 .st-onder{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 6px 12px}
 .st-onder .seg-c{flex:0 1 auto;min-width:0}
 .kin svg.ik{width:14px;height:14px}
-.st-gids{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(100%,640px);margin-top:44px}
+.st-delen{width:min(100%,652px);margin-top:36px;padding:0 6px}
+.st-delen h3{margin:28px 0 4px;padding:0 4px;color:var(--muted);font-size:13px;line-height:20px;font-weight:var(--w5)}
+.st-delen section:first-child h3{margin-top:0}
+.st-delen a.rij{font-weight:var(--w4);text-decoration:none}
+.st-delen a.rij>svg{width:16px;height:16px;flex:none;color:var(--muted);stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.st-delen .rij-t{display:grid}
+.st-delen .rij-t small{color:var(--muted);font-size:13px;line-height:20px}
 
 /* kaarten en roosters (ook gebruikt door de andere weergaven) */
 .card>h3,.card>.ch{font-size:16px;font-weight:var(--w5);line-height:1.35;margin-bottom:4px}
@@ -337,7 +350,7 @@ details.ag-sub>summary .rij-t{font-weight:var(--w4)}
 /* het diagram schaalt mee met het vlak, maar nooit kleiner dan 1240px breed (tekst blijft ongeveer 11px); smaller vlak: horizontaal scrollen binnen de figuur */
 .sy-scroll{overflow-x:auto;overflow-y:hidden;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}
 .sysf svg{display:block;width:100%;height:auto;margin:0 auto;overflow:visible}
-.sysf svg.sy-l{min-width:1240px}
+.sysf svg.sy-l{min-width:1380px}
 .sysf svg.sy-p{display:none;max-width:480px}
 .sy text{font:var(--w5) 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--ink);pointer-events:none}
 .sy text.sy-b6{font-weight:var(--w6)}
@@ -531,8 +544,10 @@ details.ag-sub>summary .rij-t{font-weight:var(--w4)}
  .balk .status{display:none}
  .nv,.nv.klein{min-height:44px}
  .groep>summary{min-height:36px}
- #v-start{padding-top:clamp(32px,9vh,96px)}
- .st-vraag{font-size:24px;line-height:1.35;margin:16px 0 28px}
+ #v-start{padding-top:20px}
+ .st-held .blok{padding:20px 18px 18px}
+ .st-held h2{font-size:24px}
+ .st-vraag{margin-top:32px;padding:0 16px}
 }
 @media (pointer:coarse) and (min-width:900px){.nv,.nv.klein{min-height:40px}.groep>summary{min-height:36px}}
 @media (max-width:479px){.st-onder .seg-c svg{display:none}}
@@ -1455,154 +1470,209 @@ function viewRef(){
 /* Elk vak is een stap. ⊕ klapt de onderdelen uit op hun plek; een klik op een vak klapt de uitleg uit in het diagram.
    g:`l` = later (na de hackathon) en wordt getekend. Een vak zonder "later" zit in de demo van do 10 dec.
    st = stand op 9 dec: g gebouwd, p gebouwd en te zien bij de casus (pl = subtabblad), a in aanbouw, l later. Onderdeel: [[regels], `l`|`d`, uitleg, wie]. */
-const WHO={s:[`Script (onze code)`,``],r:[`Vaste regel`,`ok`],c:[`GreenPT-chatmodel`,`acc`],m:[`Metis (signaal)`,`mt`],o:[`Teamgenoot (Octavian)`,`warn`],h:[`Team / jurist`,`bd`],t:[`Team`,`bd`],i:[`Inkoper`,``],a:[`Ambtenaar`,`bd`]};
-const DOTC={s:`s`,r:`s`,o:`s`,c:`c`,m:`m`,h:`p`,t:`p`,i:`p`,a:`p`};
+const WHO={s:[`Script (onze code)`,``],r:[`Vaste regel`,`ok`],c:[`GreenPT-chatmodel (deepseek)`,`acc`],m:[`Metis (signaal)`,`mt`],o:[`Teamgenoot (Octavian)`,`warn`],h:[`Team / jurist`,`bd`],t:[`Team`,`bd`],i:[`Ambtenaar (invoer)`,``],a:[`Ambtenaar`,`bd`],j:[`Jurist`,`bd`]};
+const DOTC={s:`s`,r:`s`,o:`s`,c:`c`,m:`m`,h:`p`,t:`p`,i:`p`,a:`p`,j:`p`};
 const whoDots=w=>[...new Set([...w].map(x=>DOTC[x]))];
 const whoChips=w=>[...new Set([...w])].map(x=>chip(WHO[x][0],WHO[x][1])).join('');
-const STAT={g:[`gebouwd`,`ok`],p:[`gebouwd, te zien bij de casus`,`ok`],a:[`in aanbouw voor de demo van do 10 dec`,`warn`],l:[`later: na de hackathon`,``]};
+const STAT={g:[`gebouwd`,`ok`],p:[`gebouwd, te zien bij de casus`,`ok`],a:[`in aanbouw voor de demo van do 10 dec`,`warn`],l:[`later: na de hackathon`,``],d:[`live in de demo-site`,`ok`],c:[`concept, niet gebouwd`,``]};
 /* aantallen van de casus zaaksysteem (de hoofdcasus): komen uit haar opname (proef/proef.js zet ze via zetSwimlane); tot dan staat er … */
-const OP={};const n=k=>OP[k]??`…`;
-const AFV_UITLEG={'R-TENDER':`hoort niet bij deze tendersoort`,'R-NIVEAU':`bijvoorbeeld vervangen door een strengere variant op dit niveau`};
-const afvTekst=()=>OP.afvallersPerRegel?OP.afvallersPerRegel.map(([r,a])=>`${r}: ${a}${AFV_UITLEG[r]?` (${AFV_UITLEG[r]})`:''}`).join('. ')+'.':`…`;
+const OP={};
 const OCT=`teamgenoot (Octavian)`;
-const VAK={
- /* bouwtijd, baan scripts */
- b_wet:{t:[`WET-regels`],w:[`met de hand, wet.js`],st:`g`,who:`s`,ons:1,
-  k:[[[`Proportionaliteit`],`d`,`Aw 1.10 lid 1 en 4, 2.75 lid 2, 2.90 lid 5 en lid 8. Het systeem signaleert; het blokkeert niets.`,`s`],
-     [[`Specificaties`],`d`,`Aw 2.75 lid 6, 2.76 lid 2–3, 2.78a–b: woordlijsten voor merk- en productnamen, "of gelijkwaardig" en herkomst of eigendom van de leverancier.`,`s`],
-     [[`Ondergrenzen`],`d`,`Europese drempel, de algemene voorwaarden (GIBIT 2025, of ARBIT-2022 en ARVODI-2025 voor het Rijk), het rijkscloudbeleid en de verwerkersovereenkomst van AVG art. 28. Welke gelden, hangt af van bestuurslaag en waarde.`,`s`]],
-  what:`Wettelijke plichten als vaste regels, elk met zijn bron. In de meetbaar-stroom dienen ze voor de dekkingscheck: welke plicht dekt geen enkele gekozen clausule?`,
-  io:`Bestuurslaag, waarde en scope → de regels die gelden, met bron.`,
-  now:`Gebouwd (systeem/src/wet.js): 16 mogelijke regels in drie groepen; per casus geldt een deel (in de Hilversum-opname 13).`,
-  lim:[`Met de hand geschreven door het team, niet door een jurist getoetst.`,`Geen regelkaarten en geen goedkeuringsstap: die komen later (vak Regelkaarten, baan Mens beslist).`,`Toegankelijkheid (EN 301 549) zit er nog niet in.`]},
- b_corpus:{t:[`Bronnencorpus`],w:[`18 openbare bronnen`],st:`g`,who:`st`,ons:1,
-  k:[[[`Vaste lijst`,`14 wet/norm + 4`],`d`,`14 wet- en normbronnen: EU Cloud Sovereignty Framework en de implementation guidance, VNG-handreiking cloud, GIBIT 2025, BIO2, ARVODI-2025, ARBIT-2022 (alleen het besluit), Aanbestedingswet 2012, Gids Proportionaliteit, AVG, Data Act, rijkscloudbeleid 2026, Forum Standaardisatie en het DICTU-toetsingsinstrument soevereiniteit. Plus 4 documenten uit eerdere aanbestedingen (vak Precedenten). De lijst staat in systeem/bronnen/bronnen.json; het team kiest welke bronnen erin komen.`,`t`],
+/* VAK-BEGIN */const VAK={
+b_db:{t:[`Eisendatabase`],w:[`147 eisen`,`107 soorten`],st:`g`,who:`o`,hk:OCT,
+ k:[[[`Eisen met tekst`,`en bron`],`d`,`contracten/regels/eisen.yaml is de bron. database/bouw.py bouwt daaruit database/eisen.sqlite: 147 eisen, elk met tekst, reden, bron en de niveaus waarop hij geldt.`,`t`],
+    [[`Bronnen`],`d`,`Elke eis heeft minstens een openbare bron met link. Voor 24 eisen koos het team de grondslag in database/bronnen.yaml; een jurist moet die toetsen. Teamwerk telt niet als openbare bron.`,`o`],
+    [[`Tendersoorten`,`met vaste K en D`],`d`,`107 tendersoorten, met K en D vast per soort (seal-formule/kd-per-soort.yaml) en de SEAL-eis per soort.`,`r`]],
+ what:`Eén doorzoekbare bron voor alle eisen, hun bronnen en de tendersoorten. Deterministisch gebouwd, geen taalmodel.`,
+ io:`eisen.yaml, bronnen en tendersoorten → eisen.sqlite en csv-tabellen, plus de export voor de demo.`,
+ now:`Gebouwd in database/ (eisen.sqlite, csv/, bouw.py, 11 tests). Concept, opgesteld met behulp van AI; nog niet getoetst door een jurist.`,
+ lim:[`Concept: een jurist moet de eisen en de bronnen toetsen. Geen juridisch advies.`,`Teamwerk en de SVB-conceptbibliotheek tellen niet als openbare herleiding.`]},
+b_matrix:{t:[`Matrix K×D v2`],w:[`bouwtijd, vaste regels`],st:`d`,who:`r`,ons:1,
+  k:[[[`Vaste regels`,`matrix-k-d.yaml`],`d`,`Versie 2, vloer SEAL-2 (SEAL 0 en 1 vervallen). Elke keuze heeft een waarom-regel. Toets en matrix mappen niet een-op-een; de vertaling staat expliciet in het bestand.`,`r`],
+     [[`Laag V`,`vervangbaarheid`],`d`,`Derde laag, eigen keuze van het team: de vervangtijd van de soort geeft een ondergrens (vervangtijdband 4 geeft minstens SEAL-3). Zit in matrix.js, niet in de YAML. Een jurist toetst dit nog.`,`r`],
+     [[`Verdeling over`,`7.815 tenders`],`d`,`Zonder laag V en zonder de nog niet doorgevoerde correcties op K en D: eis SEAL-2 bij 75,6%, SEAL-3 bij 24,3%, SEAL-4 bij 0,1%; streefniveau 4 bij 0,8%.`,`r`],
+     [[`Port en demo`],`d`,`systeem/src/matrix-kd.js is een port van matrix.py, met een test die de uitkomsten vergelijkt. De demo rekent met sites/demo/js/matrix.js en de regels uit matrix-regels.js.`,`r`]],
+  what:`Legt vaste regels vast waarmee K, D en V het SEAL-niveau bepalen. Geen taalmodel.`,
+  io:`Toetsantwoorden en tendersoort → SEAL-niveau met de regel die het bepaalt. Kader voor het vak Niveau.`,
+  now:`Gebouwd en live in de demo-site (sites/demo/js/matrix.js). De port in systeem/src/matrix-kd.js staat op main. De tabellen zijn een concept, opgesteld met hulp van AI; het Kantoor (een concept) stelt ze vast.`,
+  lim:[`Niet getoetst door een jurist of inkoopdeskundige. De standaardwaarden K en D per soort (kd-per-soort.yaml) zijn een teamvoorstel.`,`In de demo kunnen aangevinkte gegevens D alleen verhogen; de verdeling is daarom een ondergrens.`],
+  lk:[[`Bekijk in de demo`,`/`]]},
+b_seal:{t:[`SEAL-criteria`,`koppeltabel`],w:[`DICTU-toetsingsinstrument`,`en CSF-tabel`],st:`g`,who:`r`,ons:1,
+ k:[[[`DICTU-criteria`],`d`,`Vijftien meetbare criteria uit het DICTU-toetsingsinstrument, elk met vijf concrete niveaus. Elk niveau is letterlijk overgenomen.`,`r`],
+    [[`CSF-criteria`],`d`,`Acht aanvullende criteria uit de CSF-tabel en de implementatiegids, waar DICTU geen tegenhanger heeft (bijvoorbeeld inzage in de roadmap en het EU-recht).`,`r`],
+    [[`Vaste regels`],`d`,`Een minimumeis alleen waar de CSF-tabel het onderwerp op dat of een lager SEAL-niveau noemt. De niveaus stapelen. Nooit een knock-out op vestiging, eigendom, nationaliteit of werkplek van personeel, en nooit een Nederland- of herkomstvoorkeur als minimum.`,`r`]],
+ what:`Koppelt de DICTU-criteria en de CSF-tabel per soevereiniteitsdoel aan de SEAL-niveaus, met vaste regels.`,
+ io:`Criteria en CSF-tabel → per doel en SEAL-niveau het criteriumniveau, de zekerheid en de bron.`,
+ now:`Gebouwd in systeem/src/seal-criteria.js (regels versie 10.4): 23 criteria, 15 uit DICTU en 8 uit het CSF en de gids. Elke koppeling is een regel van ons; het is een concept, nog niet goedgekeurd.`,
+ lim:[`Concept van het team, niet getoetst door een jurist of inkoopdeskundige.`,`Geen openbare bron koppelt SEAL-niveaus aan DICTU-niveaus; elke koppeling is onze regel, met een zekerheid van hooguit 60%.`,`Een stap omhoog zonder eigen anker wordt geen minimum; dat is een beleidskeuze die nog op goedkeuring wacht.`]},
+b_corpus:{t:[`Bronnencorpus`],w:[`18 openbare bronnen`],st:`g`,who:`st`,ons:1,
+  k:[[[`Vaste lijst`,`14 norm- en 4 aanbestedingsbronnen`],`d`,`Veertien wet- en normbronnen: EU Cloud Sovereignty Framework en de implementation guidance, VNG-handreiking cloud, GIBIT 2025, BIO2, ARVODI-2025, ARBIT-2022 (alleen het besluit), Aanbestedingswet 2012, Gids Proportionaliteit, AVG, Data Act, rijkscloudbeleid 2026, Forum Standaardisatie en het DICTU-toetsingsinstrument soevereiniteit. Plus vier documenten uit eerdere aanbestedingen (vak Precedenten). De lijst staat in systeem/bronnen/bronnen.json.`,`t`],
      [[`Ophalen`,`sha256 + datum`],`d`,`scripts/bouw-bronnen.mjs downloadt elke bron en legt de sha256-hash en de ophaaldatum vast. Verandert de hash, dan is het bestand veranderd.`,`s`],
      [[`pdftotext →`,`2.907 passages`],`d`,`pdftotext zet elke pdf om in tekst; het script knipt die in 2.907 passages, elk met een vindplaats. Geen taalmodel raakt de tekst aan.`,`s`],
      [[`BM25-index`],`d`,`Een BM25-zoekindex over alle passages (systeem/data/corpus.json). Zoeken op betekenis (embeddings) is niet gebouwd.`,`s`],
      [[`Citaatcontrole`,`letterlijk (NFKC)`],`d`,`vindCitaat (systeem/src/bronnen.js) controleert of een citaat letterlijk in de passage staat, na een kleine vaste normalisatie (Unicode NFKC, witruimte). Geen fuzzy matching.`,`s`]],
   what:`Alle openbare teksten waaruit een waarde mag komen, eenmalig opgehaald, ontleed en doorzoekbaar gemaakt.`,
   io:`bronnen.json (18 bronnen) → corpus.json: 2.907 passages met vindplaats, plus een BM25-index.`,
-  now:`Gebouwd. Corpus van 9 dec 2026, 18:29: 18 bronnen, 2.907 passages (nageteld in bronnen.json en corpus.json).`,
-  lim:[`De dekking is gelijk aan de lijst: een bron die er niet in staat, bestaat niet voor het systeem.`,`Licenties verschillen per bron; we publiceren alleen citaten.`,`Een letterlijk citaat bewijst dat de woorden in de bron staan, niet dat ze de waarde onderbouwen. Daarom beoordeelt de ambtenaar.`]},
- b_prec:{t:[`Precedenten`],w:[`eerdere aanbestedingen`],st:`g`,who:`sr`,ons:1,
+  now:`Gebouwd. Corpus van 9 dec 2026, 18:29, nog ongewijzigd op 10 dec: 18 bronnen en 2.907 passages (nageteld in bronnen.json en corpus.json).`,
+  lim:[`De dekking is gelijk aan de lijst: een bron die er niet in staat, bestaat niet voor het systeem.`,`Tenderspecifieke eisen citeren alleen de veertien normbronnen; de vier aanbestedingsdocumenten zijn daarvoor uitgesloten.`,`Licenties verschillen per bron; we publiceren alleen citaten.`,`Een letterlijk citaat bewijst dat de woorden in de bron staan, niet dat ze de waarde onderbouwen. Daarom beoordeelt de ambtenaar.`]},
+b_prec:{t:[`Precedenten`],w:[`eerdere aanbestedingen`],st:`g`,who:`sr`,ons:1,
   k:[[[`4 documenten,`,`3 aanbestedingen`],`d`,`Hilversum ESB (leidraad), Den Haag e-depot (leidraad en conceptovereenkomst) en Den Haag bibliotheeksysteem (overeenkomst). Ze staan in het corpus met de soort "aanbesteding".`,`s`],
      [[`Nooit bron voor`,`zichzelf`],`d`,`Leave-one-out: de documenten van de aanbesteding zelf gaan uit de zoekresultaten en uit de toegestane citaten.`,`r`],
-     [[`Plafond op`,`de zekerheid`],`d`,`Een precedent alleen is nooit genoeg: de zekerheid is hoogstens 70% (bij ≥ 2 andere aanbestedingen) of 55% (bij 1), met het label "alleen precedent".`,`r`]],
+     [[`Plafond op`,`de zekerheid`],`d`,`Een precedent alleen is nooit genoeg: de zekerheid is hoogstens 70% (bij twee of meer andere aanbestedingen) of 55% (bij één), met het label "alleen precedent".`,`r`]],
   what:`Eerdere aanbestedingen tellen als voorbeeld: welke waarde vroegen andere overheden? Ze zijn nooit bron voor zichzelf.`,
   io:`Corpus (soort "aanbesteding") + de casus → toegestane precedenten, zonder de eigen aanbesteding.`,
-  now:`De precedenten staan gemarkeerd in het corpus. Leave-one-out is gebouwd: in de meetbaar-stroom via casus.uitsluitenBronnen (meetbaar.js), en getest in het prototype bronnen-eerst. In de casus zaaksysteem is er geen eigen aanbesteding om uit te sluiten; het precedent uit Hilversum staat daar met het label "alleen precedent".`,
-  get lim(){return [`Drie aanbestedingen is weinig; een waarde uit één precedent blijft zwak.`,`20 van Octavians ${n('bibliotheek')} clausules noemen Hilversum ESB als bron. Een Hilversum-casus kan daarom niet zonder lek met deze clausules worden gedemonstreerd.`]}},
- b_bib:{t:[`Clausulebibliotheek`],get w(){return [`${n('bibliotheek')} + selectieregels`]},st:`g`,who:`o`,hk:OCT,
-  get k(){return [[[`${n('bibliotheek')} artikelen`,`en bijlagen`],`d`,`contracten/regels/eisen.yaml: 113 artikelen en 6 bijlagen, elk met bron en motivering. De bibliotheek noemt zichzelf: concept, opgesteld met behulp van AI, nog niet getoetst door een jurist.`,`o`],
-     [[`Selectieregels`],`d`,`contracten/regels/selecteer.py: vaste regels in een vaste volgorde: niveau, tendersoort, scope, aantal applicaties, datasoort, voorwaarde. De Python- en de JS-versie geven dezelfde uitkomst (getest).`,`o`],
-     [[`Open plek als`,`koppeling`],`d`,`[INVULLEN: label] in eisen.yaml is de afgesproken koppeling tussen Octavians bibliotheek en ons systeem. Een label dat wij niet kennen, tonen we als "onbekende open plek, in te vullen door inkoper", nooit stil.`,`o`],
-     [[`Zonder mazen`,`(PR 16)`],`l`,`Octavian herschrijft de bibliotheek "zonder mazen" in PR 16; daar zijn het al 63 open plekken. Niet op main.`,`o`]]},
-  what:`Octavians vaste bibliotheek met contractclausules, plus de regels die per aanbesteding kiezen welke gelden. Geen model.`,
-  get io(){return `eisen.yaml (${n('bibliotheek')}) + selecteer.py → per casus de gekozen clausules en de afvallers met regel en reden.`},
-  now:`Gebouwd door teamgenoot Octavian (contracten/, op main). Ons systeem leest zijn bestanden alleen.`,
-  lim:[`Dit is catalogus-eerst: een clausule die niet in de bibliotheek staat, kan niet gekozen worden. Daarvoor is de aanvulling (onderaan, apart) bedoeld.`]},
- b_formule:{t:[`Formule v3`],w:[`gekalibreerd op 7.815 tenders`],g:`l`,st:`l`,who:`o`,hk:OCT,k:[],
-  what:`Octavians formule bepaalt per SOV-doel een streefniveau, een minimumeis en de vorm (minimumeis of gunningscriterium), gekalibreerd op 7.815 TenderNed-aanbestedingen.`,
-  io:`Classificatie en context van de inkoop → profiel per SOV-doel.`,
-  now:`Later: staat in PR 16, niet op main. Nu komt het niveau uit de matrix K×D (voorlopig), voor alle doelen hetzelfde.`,
-  lim:[`Het ontwerpplafond voor een minimumeis is 3, met uitzonderingen voor staatsgeheim of een wettelijk minimum van 4.`]},
- b_wetwacht:{t:[`Wetwacht`],w:[`wet en rechtspraak volgen`],g:`l`,st:`l`,who:`oh`,hk:OCT,k:[],
-  what:`Koppelt nieuwe wetgeving en rechtspraak aan clausule-id's. Een jurist beslist; alles staat in een hashketen.`,
-  io:`Nieuwe publicaties → voorstellen om clausules te herzien.`,
-  now:`Later: staat in PR 14, niet op main, nog niet gekoppeld aan site of Worker.`,lim:[]},
- /* bouwtijd, baan mens */
- b_kaart:{t:[`Regelkaarten`],w:[`met goedkeuring`],g:`l`,st:`l`,who:`ch`,mens:1,k:[],
-  what:`WET-regels als kaarten: het chatmodel stelt een concept op uit passages, het team of een jurist keurt elke kaart goed, en elk PvE legt vast met welke regelset het is gemaakt.`,
-  io:`Passages → concept-kaarten → goedgekeurde regelset met versienummer.`,
-  now:`Later. Nu zijn de WET-regels met de hand geschreven in wet.js, zonder goedkeuringslog.`,lim:[]},
- /* per aanbesteding */
- i1:{t:[`Invoer`],w:[`tendersoort, scope,`,`FUNC`],st:`p`,pl:`overzicht`,who:`i`,mens:1,
-  k:[[[`Tendersoort`,`+ scope`],`d`,`Octavians velden: tendersoort (bijvoorbeeld ict-zaak), omvang, schaal, veldgroepen, datasoorten en voorwaarden. Demo: een zaaksysteem als SaaS voor één gemeente, met BSN, naam en adres (zelf gekozen voorbeeldwaarden).`,`i`],
-     [[`FUNC`,`omschrijving`],`d`,`Wat er wordt ingekocht, in gewone woorden.`,`i`],
-     [[`Eigen documenten`,`(optioneel)`],`d`,`Als de inkoper ze heeft, bijvoorbeeld een BIA of het informatiebeveiligingsbeleid, als tekst. Ze gelden per sessie, met het label "document van de inkoper".`,`i`]],
-  what:`Wat de inkoper aanlevert. Het SEAL-niveau hoort daar niet bij: dat bepalen vaste regels (volgende vak).`,
-  io:`Invoer van de inkoper → de casus waarop alle volgende stappen draaien.`,
-  now:`Gebouwd voor vaste casussen (systeem/casussen/), elk afgespeeld uit een eigen opname; de keuze staat in de zijbalk onder Casussen. De casus zaaksysteem heeft een voorbeelddocument van de inkoper (een door het team opgestelde BIA). Een invoerscherm voor eigen casussen komt later.`,lim:[]},
- s1:{t:[`Niveau`],w:[`matrix K×D, voorlopig`],st:`p`,pl:`overzicht`,who:`r`,ons:1,
-  get k(){return [[[`Matrix K×D:`,`SEAL-${n('niveau')}`],`d`,`Demo: K3 × D3 geeft SEAL-${n('niveau')} voor alle acht SOV-doelen, streef SEAL-4. K uit de toetsvragen B3, B4 en B7, begrensd door stap 0 en vervangtijd. D uit de V-vragen en gegevenssoorten. Vloer SEAL-2, plus verhogingen. Voorlopig, niet juridisch getoetst; K en D zijn aannames van het team.`,`r`],
-     [[`Afwijken met`,`reden`],`d`,`Afwijken mag per SOV-doel, alleen met een reden en nooit onder de ondergrens (wijzigProfiel); elke afwijking wordt gelogd. Bij een casus doet de ambtenaar dit in de browser. Octavians selectie wordt daarna niet opnieuw gedraaid, en dat staat erbij.`,`ia`],
-     [[`Formule v3:`,`profiel per SOV-doel`],`l`,`Zodra PR 16 op main staat, vult Octavians formule v3 het profiel: per SOV-doel een niveau en een vorm (minimumeis of gunningscriterium).`,`o`]]},
-  what:`Legt het SEAL-niveau vast, met waar het vandaan komt. Geen model en geen keuze van de inkoper.`,
-  io:`Casus → profiel { SOV-1 … SOV-8: niveau, vorm, herkomst }.`,
-  get now(){return `Gebouwd: de meetbaar-stroom vult het profiel per SOV-doel met SEAL-${n('niveau')} uit de matrix K×D (voorlopig). Daarna maken vaste regels er meetbare SEAL-eisen van; Metis geeft alleen een signaal. Afwijken met reden kan in de Proef.`},
-  lim:[`De matrix is voorlopig en niet juridisch getoetst; K en D zijn aannames van het team. Alle doelen krijgen hetzelfde niveau tot formule v3 op main staat.`]},
- s2:{t:[`Selectie`],get w(){return [`${n('bibliotheek')} → ${n('gekozen')} gekozen`]},st:`p`,pl:`overzicht`,who:`o`,hk:OCT,
-  get k(){return [[[`${n('gekozen')} gekozen`],`d`,`${n('gekozen')} clausules gelden voor de casus zaaksysteem. De opname bewaart per gekozen clausule het hoofdstuk, geen aparte reden.`,`o`],
-     [[`${n('afgevallen')} afvallers`,`met reden`],`d`,`${afvTekst()} Elke afvaller houdt zijn regel en reden.`,`o`],
-     [[`${n('metPlekken')} clausules met`,`${n('plekken')} open plekken`],`d`,`${n('metPlekken')} van de ${n('gekozen')} gekozen clausules hebben samen ${n('plekken')} open plekken ([INVULLEN: …]); ${n('metSov')} verwijzen naar een SOV-doel. Die open plekken zijn het werk van ons systeem.`,`s`]]},
-  what:`Octavians selecteer.py kiest met vaste regels welke clausules uit de bibliotheek gelden.`,
-  io:`Niveau + tendersoort + scope → gekozen clausules + afvallers met regel en reden.`,
-  now:`Gebouwd. Draait bij het bouwen (scripts/bouw_selectie.py → systeem/data/selectie-<casus>.json), niet live.`,lim:[]},
- s3:{t:[`Open plekken`,`indelen`],w:[`soort per plek`],st:`p`,pl:`plekken`,who:`r`,ons:1,
-  k:[[[`Aanbestedings-`,`feit`],`d`,`Komt uit de invoer, met gewone code: ingangsdatum, looptijd, arrondissement, GIBIT of ARBIT. Ontbreekt het feit, dan blijft de plek open met "in te vullen door inkoper".`,`r`],
-     [[`Profielkeuze`],`d`,`Komt uit het niveauprofiel, bijvoorbeeld start- en doelniveau in een groeipad.`,`r`],
-     [[`Inschrijver`],`d`,`Blijft open met "in te vullen door inschrijver", bijvoorbeeld de tabel in bijlage D of het exitplan.`,`r`],
-     [[`Beleidskeuze`],`d`,`Een keuze van de inkoper, zoals een gunningsgewicht. Het systeem toont hooguit een voorbeeld met citaat, maar stelt geen waarde voor.`,`r`],
-     [[`Meetwaarde`],`d`,`Een termijn, percentage, aantal uren of andere grootheid die een norm of eerdere aanbesteding noemt. Alleen deze gaan door naar bronnen kiezen en een voorstel.`,`r`]],
-  what:`Vindt elke open plek ([INVULLEN: …] en vage termen zoals "passend") en geeft haar met een vaste regel een soort. Geen model.`,
-  get io(){return `${n('plekken')} open plekken in ${n('metPlekken')} clausules → elke plek met een soort.`},
-  get now(){return `Gebouwd (meetbaar.js en meetregels.js). In de opname: ${OP.perSoort?Object.entries(OP.perSoort).map(([k,v])=>`${v} ${k}`).join(', '):'…'}.`},
-  lim:[`Een label dat de regeltabel niet kent, wordt "onbekende open plek, in te vullen door inkoper".`]},
- s4:{t:[`Bronnen kiezen`],w:[`per grootheid`],st:`p`,pl:`kaarten`,who:`rs`,ons:1,
-  k:[[[`MEETREGELS:`,`plek → grootheid`],`d`,`Een regeltabel van ons (geen bron) koppelt elke meetwaarde aan een grootheid: beschikbaarheid, hersteltijd, herstelpunt, meldtermijn incident, exittermijn, vernietigingstermijn, geheimhoudingsduur … Dat gaat op het label en de tekst rond de plek, nooit op het clausule-id. Dezelfde grootheid in twee clausules krijgt één voorstel.`,`r`],
-     [[`BM25: wet`,`en norm`],`d`,`Alleen in de bronnen die de regel voor deze grootheid toestaat.`,`s`],
-     [[`BM25: precedent`,`min de eigen`],`d`,`Eerdere aanbestedingen, behalve de aanbesteding zelf (leave-one-out).`,`s`],
-     [[`Document van`,`de inkoper`],`d`,`Als de inkoper eigen documenten gaf, met het label "document van de inkoper".`,`s`]],
-  what:`Bepaalt per meetwaarde in welke bronnen gezocht mag worden, en haalt daar passages op.`,
-  io:`Meetwaarde + grootheid → passages uit de toegestane bronnen.`,
-  get now(){return `Gebouwd (meetbaar.js, MEETREGELS). In de opname: ${n('meetwaarden')} meetwaarden in ${n('grootheden')} grootheden; per kaart staan de passages en de toegestane bronnen.`},lim:[]},
- g1:{t:[`Waarde`,`voorstellen`],w:[`uit passages, met citaat`],st:`p`,pl:`kaarten`,who:`c`,ons:1,
-  get k(){return [[[`Alleen uit`,`de passages`],`d`,`Het chatmodel van GreenPT krijgt alleen de opgehaalde passages en stelt een waarde voor met een letterlijk citaat. Staat er geen waarde in, dan antwoordt het "geen waarde in de bronnen".`,`c`],
-     [[`Beslist niets`],`d`,`Het model kiest geen bronnen, geen soort, geen zekerheid en keurt niets goed. Dat doen vaste regels en de ambtenaar. Model-id en verbruik worden per aanroep gelogd.`,`c`],
-     [[`Metis-signalen`],`d`,`Metis, een beslismodel van GreenPT, geeft alleen signalen, volgens vaste drempels: per waarde een kans dat die bij de open plek past; per gekozen clausule kansen op toetsbaar, maas, uitsluiting en relevant; en per afgevallen clausule (behalve bij R-NIVEAU) een kans dat ze toch relevant is. Metis verandert geen waarde, tekst, selectie, volgorde of zekerheid en beslist niets. In de opname, per ronde apart van het chatmodel: ${n('metisAanroepen')} aanroepen per waarde (${n('metisGevlagd')} voorstellen gevlagd) en ${n('metisClausuleAanroepen')} per gekozen clausule (${n('metisClausulesGevlagd')} van de ${n('gekozen')} gevlagd)${typeof OP.metisAfvallerAanroepen==='number'?`, en ${OP.metisAfvallerAanroepen} per afgevallen clausule (${OP.metisAfvallersGemist} mogelijk gemist)`:''}. De kansen zijn niet gekalibreerd.`,`m`]]},
-  what:`Het vak waar AI werkt: het taalmodel leest de passages en stelt een waarde voor, met citaat. Metis geeft daarna alleen signalen: per kandidaat-waarde en per clausule.`,
-  io:`Passages + meetwaarde → voorstel { waarde, citaat, vindplaats } of "geen waarde in de bronnen".`,
-  get now(){return `Gebouwd. De Proef speelt per casus een opgenomen run af; voor de casus zaaksysteem (${n('model')}, ${n('aanroepen')} aanroepen, één per grootheid); ${n('gecontroleerd')} voorstellen met gecontroleerd citaat, ${n('geenWaarde')} keer geen waarde. Op de pagina worden geen nieuwe AI-aanroepen gedaan.`},
-  lim:[`Prompts bevatten alleen openbare bronnen en de gestructureerde invoer, nooit materiaal dat alleen via Alkemio is gedeeld.`]},
- s6:{t:[`Controles`,`door code`],w:[`per voorstel`],st:`p`,pl:`kaarten`,who:`sr`,ons:1,
-  k:[[[`Citaat`,`letterlijk`],`d`,`vindCitaat: het citaat staat letterlijk in de bron.`,`s`],
-     [[`Waarde in`,`het citaat`],`d`,`Na normalisatie van Nederlandse getallen en eenheden ("vier uur" = "4 uur", "99,5 procent" = "99,5%"). Faalt dit, dan wordt het voorstel gemarkeerd.`,`s`],
-     [[`Zekerheid`,`volgens regel`],`d`,`Een vast percentage per soort bron: wettekst 95%, norm of handreiking 85%, document van de inkoper 80%, precedent 70% of 55%, waarde niet letterlijk in het citaat hoogstens 30%, geen bron 0%. Geen gekalibreerde kans.`,`r`],
-     [[`Bewijs en`,`moment`],`d`,`BEWIJSREGELS: per onderwerp het bewijsmiddel (conformiteitsverklaring, certificaat "of gelijkwaardig", auditrapport, exittest) en het moment (inschrijving, verificatie vóór definitieve gunning, jaarlijks, exit).`,`r`],
-     [[`Soort regel`],`d`,`Contractbepaling, knock-out-eis, gunningscriterium, uitvoeringsvoorwaarde of voorbereiding. Het bewijsmoment hangt hiervan af.`,`r`],
-     [[`SOV-doel`],`d`,`Uit Octavians bronveld (bijvoorbeeld "SOV-3"); de vorm uit het profiel.`,`r`],
-     [[`Dekking WET`],`d`,`Wettelijke plichten uit wet.js die geen gekozen clausule dekt, worden gemeld als "niet gedekt", met bron. Nooit stil weggelaten.`,`s`]],
-  what:`Code controleert elk voorstel en vult de rest aan met vaste regels. Het model beslist hier niets.`,
-  io:`Voorstel → voorstel met controles, zekerheid, bewijs, moment, soort regel en SOV-doel; plus een lijst niet-gedekte plichten.`,
-  now:`Gebouwd (meetbaar.js, meetregels.js, getallen.js, wet.js). Per kaart in de Proef: citaat letterlijk, waarde in citaat, zekerheid met de regel erachter. De dekking staat bij Eerlijkheid en wat ontbreekt.`,lim:[`Bewijsregels zijn grof: één kleine tabel per onderwerp, niet per clausule.`,`De zekerheid zegt hoe sterk de soort bron is, niet of de waarde bij de clausule past.`]},
- m1:{t:[`Ambtenaar`,`beoordeelt`],w:[`elke waarde`],st:`p`,pl:`kaarten`,who:`a`,mens:1,
-  k:[[[`Akkoord`],`d`,`De waarde gaat met citaat en zekerheid door naar het PvE.`,`a`],
-     [[`Andere waarde`,`met reden`],`d`,`Krijgt het label "aangepast door ambtenaar"; de reden wordt gelogd.`,`a`],
-     [[`Afwijzen`],`d`,`De plek blijft open en gaat terug naar de inkoper.`,`a`]],
-  what:`Een mens beslist over elke open plek. De zekerheid helpt alleen bij de volgorde.`,
-  io:`Voorstellen met controles → beoordeelde waarden met log (wie, wanneer, reden).`,
-  now:`Gebouwd: beoordelen in de browser op de afgespeelde opname, met beoordeelVoorstel uit de kern (meetbaar.js). De staat blijft per kijker in de browser. Er zijn geen nieuwe API-eindpunten.`,lim:[]},
- m2:{t:[`PvE en contract`],w:[`meetwaarde, bewijs,`,`moment`],st:`p`,pl:`pve`,who:`s`,ons:1,
-  k:[[[`Per clausule`],`d`,`De tekst met de ingevulde waarden, plus soort regel, bewijs, moment, SOV-doel, vorm en bronnen. Open plekken blijven zichtbaar, met wie ze invult.`,`s`],
-     [[`Export`],`d`,`JSON, CSV en Markdown (meetbaar-pve.js).`,`s`]],
-  what:`Het resultaat: Octavians gekozen clausules, met elke open plek ingevuld en meetbaar gemaakt.`,
-  io:`Beoordeelde waarden → PvE en contracttekst met meetwaarde, bewijs en moment.`,
-  now:`Gebouwd: het PvE-voorbeeld in de Proef komt uit maakMeetbaarPve (meetbaar-pve.js), met downloads in CSV, Markdown en JSON.`,lim:[]},
- /* apart */
- av:{t:[`Aanvulling: eisen bouwen waar geen clausule bestaat`],w:[`bronnen-eerst-prototype (opbouw.js), met een eigen opname`],g:`l`,st:`g`,who:`rcs`,ons:1,
-  k:[[[`14 BRONREGELS kiezen de bronnen`],`d`,`Vaste regels van ons (geen bron) bepalen welke bronnen bij de invoer horen. De AI kiest dat niet.`,`r`],
-     [[`BM25 + chatmodel schrijft eisen uit passages`],`d`,`In het prototype kiest het model nog de soort van elke eis (knock-out, wens) en het aantal eisen. Dat moet een vaste regel worden.`,`c`],
-     [[`Citaatcontrole`],`d`,`Zonder letterlijk citaat bereikt een eis de ambtenaar niet.`,`s`],
-     [[`Koppeling met de stroom hierboven`],`l`,`Later: functionele eisen bouwen waar Octavians bibliotheek geen clausule heeft, met dezelfde beoordeling en hetzelfde PvE.`,`s`]],
-  what:`Eisen schrijven uit openbare bronnen waar de clausulebibliotheek niets heeft, bijvoorbeeld functionele eisen.`,
-  io:`Invoer → bronregels → passages → eisvoorstellen met citaat.`,
-  now:`Het prototype is gebouwd en speelt twee opgenomen Hilversum-runs af in de weergave "Prototype bronnen-eerst". Het hangt niet aan de API en niet aan de stroom hierboven: die koppeling is later.`,
-  lim:[`De opname is van vóór de DICTU-bron (13 normbronnen) en gebruikte het model deepseek-v4.1-flash-1017.`,`Het prototype laat geen eisen weg met een reden.`]}
-};
+  now:`Gebouwd in systeem/src/meetbaar.js: leave-one-out via casus.uitsluitenBronnen, het plafond via bepaalZekerheid (ZEKERHEID: 70% of 55%). In de casus zaaksysteem is er geen eigen aanbesteding om uit te sluiten; het precedent uit Hilversum staat daar met het label "alleen precedent".`,
+  lim:[`Drie aanbestedingen is weinig; een waarde uit één precedent blijft zwak.`,`Tenderspecifieke eisen citeren geen aanbestedingsdocument: alleen normbronnen mogen als bron dienen.`]},
+b_wet:{t:[`WET-regels`],w:[`met de hand, wet.js`],st:`g`,who:`s`,ons:1,
+ k:[[[`Proportionaliteit`],`d`,`Aw 1.10 lid 1 en 4, 2.75 lid 2, 2.90 lid 5 en lid 8. Het systeem signaleert; het blokkeert niets.`,`s`],
+    [[`Specificaties`],`d`,`Aw 2.75 lid 6, 2.76 lid 2–3, 2.78a lid 3 en 2.78b lid 2: woordlijsten voor merk- en productnamen, "of gelijkwaardig" en herkomst of eigendom van de leverancier.`,`s`],
+    [[`Ondergrenzen`],`d`,`Europese drempel, de algemene voorwaarden (GIBIT 2025; bij het Rijk ARBIT-2022 en ARVODI-2025), het rijkscloudbeleid 2026 en de verwerkersovereenkomst van AVG art. 28. Welke gelden, hangt af van bestuurslaag, waarde en leveringsmodel.`,`s`]],
+ what:`Wettelijke plichten als vaste regels, elk met zijn bron en een letterlijk citaat. In de meetbaar-stroom dienen ze voor de dekkingscheck: welke plicht dekt geen enkele gekozen clausule?`,
+ io:`Bestuurslaag, waarde, leveringsmodel en persoonsgegevens → de regels die gelden, met bron.`,
+ now:`Gebouwd in systeem/src/wet.js (wetRegels, controleer, bepaalDekking in meetbaar.js). Elk citaat wordt getoetst aan de opgeslagen bron. Nog niet in de demo; de dekkingscheck hoort bij de Proef.`,
+ lim:[`Een drempelbedrag komt uit de Europese richtlijnen en staat niet in het bronnenkorpus; de tekst zegt dat erbij.`,`Alleen het ARBIT-2022-besluit is opgeslagen, niet de voorwaarden zelf.`,`Het systeem ziet alleen vaste lijsten en tekstpatronen; andere belemmeringen voor mededinging beoordeelt de inkoper.`]},
+b_kantoor:{t:[`Kantoor`],w:[`juristen toetsen`,`de eisendatabase`],g:`l`,st:`c`,who:`j`,mens:1,
+ k:[[[`Besluit van`,`een jurist`],`l`,`Een jurist keurt een eis, een weghalen, een toevoegen of een niveau goed of af, met naam, rol en reden. Een taalmodel of systeem beslist niet.`,`j`],
+    [[`Besluitenbestand`],`l`,`Besluiten komen als keten met hashes in de database. Een verbroken keten wordt geweigerd.`,`r`]],
+ what:`De juristen toetsen de eisendatabase en houden die bij. Het Kantoor is een concept en bestaat nog niet als dienst.`,
+ io:`Voorstellen van Wetwacht en de ambtenaar → besluiten van een jurist in een hashketen.`,
+ now:`Concept, niet gebouwd. De routes /kantoor/* zitten niet in de Worker (systeem/CONTRACT.md). De controle van een besluitenbestand staat als code in systeem/src/kantoor.js, niet aangesloten. In de demo staat alleen de tekst "Voorstel voor het Kantoor" als volgende stap.`,
+ lim:[`Een ambtenaar-aanpassing die "fout in het systeem" is, gaat nergens heen: er is geen Kantoor om het te beoordelen.`,`Er zijn geen juristen en geen besluiten in de demo.`]},
+b_wetwacht:{t:[`Wetwacht`],w:[`wet en rechtspraak`,`volgen en koppelen`],st:`g`,who:`sr`,ons:1,mens:1,
+ k:[[[`Bronnen`,`ophalen`],`d`,`BWB (wetten.overheid.nl), Staatsblad en Rechtspraak. Geen taalmodel: ophalen gaat met vaste regels.`,`s`],
+    [[`Koppelen aan`,`de eisen`],`d`,`Vaste regex en tabellen zoeken de eisen die een publicatie raakt, met een letterlijke reden. Een eistekst wijzigt Wetwacht nooit.`,`r`],
+    [[`Wachtrij voor`,`een jurist`],`d`,`Een voorstel krijgt status open. Een jurist keurt het goed of af; elk besluit gaat in een hashketen.`,`r`]],
+ what:`Volgt nieuwe wetgeving en rechtspraak en koppelt die aan de eisen. Maakt voorstellen; een jurist beslist.`,
+ io:`Nieuwe publicaties → voorstellen met status open voor een jurist.`,
+ now:`Gebouwd in wetwacht/ op main, draait op ingekorte fixtures (python3 -m wetwacht demo). Echte bronnen ophalen gaat met de handmatige workflow; die draait niet dagelijks. In de demo-site staat het niet: sites/demo/js/wetwacht-voorstellen.js bestaat, maar sites/demo/dist/index.html laadt het niet.`,
+ lim:[`Bronnen die niet bereikbaar zijn, melden NIET GEDRAAID met de reden in het dagrapport.`,`De koppeling draait op de fixtures van 9 december 2026; de dekking van alle wetgeving is niet nagegaan.`]},
+i1:{t:[`Stap 1:`,`wat koopt u in`],w:[`organisatie, soort`,`en toetsvragen`],st:`d`,who:`i`,mens:1,
+ k:[[[`Organisatie`,`en soort`],`d`,`Kies de organisatie uit de lijst of typ de naam. Soorten van andere overheden staan onderaan.`,`i`],
+    [[`Waarvoor is de tender?`],`d`,`Kies een van de 107 tendersoorten in acht groepen. De vaste K, D en V van de soort vormen de ondergrens.`,`r`],
+    [[`Kritikaliteit`,`B3, B4 en B7`],`d`,`Kritiek, kern of ondersteunend, en drie toetsvragen met vijf vaste antwoorden. De antwoorden kunnen K alleen verhogen. Niet verplicht.`,`i`],
+    [[`Overstappen (V)`],`d`,`Hoe lang duurt het om over te stappen naar een andere aanbieder? Alleen verhogen; leeg is de gebruikelijke waarde voor de soort.`,`i`],
+    [[`Context en richtlijnen`],`d`,`Niet verplicht. Vanaf 20 tekens gaat de tekst, samen met de soort tender en de naam van de organisatie, naar de online dienst (deepseek via GreenPT) voor tenderspecifieke eisen. Een Word- of tekstbestand leest de browser; de tekst komt in het vak en gaat mee.`,`ic`]],
+ what:`De ambtenaar kiest de organisatie en wat er wordt uitbesteed, en kan daarbij de toetsvragen, de vervangbaarheid, de context en de richtlijnen invullen.`,
+ io:`Keuzes en tekst → K, V en de tekst voor de tenderspecifieke eisen.`,
+ now:`Stand op 10 dec: stap 1 staat live in de demo (sites/demo/js/schermen-a.js). Voorbeelden staan in sites/demo/js/casussen.js: vier casussen op basis van openbare OneGov-cases; de kolomnamen daarin zijn een aanname.`,
+ lim:[`Alleen de ingevulde antwoorden tellen mee; wat u niet invult, laat de vaste waarde van de soort staan.`,`De organisatielijst is niet uitputtend voor elke groep; typ een naam die er niet in staat.`],
+ lk:[[`Bekijk in de demo`,`/`]]},
+i2:{t:[`Gegevens`],w:[`alleen kolomkoppen`,`→ D`],st:`d`,who:`i`,mens:1,
+ k:[[[`Gegevensbestand`],`d`,`Een Excel- of CSV-bestand (.xlsx, .csv). De browser leest alleen de kolomkoppen van de eerste niet-lege rij per blad. Oude .xls-bestanden worden niet gelezen.`,`r`],
+    [[`Geplakt of zelf getypt`],`d`,`Kolomnamen uit een query-resultaat of lijst plakken, of zelf intypen en kiezen uit een keuzelijst.`,`i`],
+    [[`Soort gegevens → D`],`d`,`D volgt uit de soort tender en de soort gegevens; de hoogste telt. Gegevensrijen worden nooit bewaard, gelogd of teruggegeven.`,`r`]],
+ what:`De ambtenaar geeft de kolomkoppen van de gegevens; daaruit volgt D, de gevoeligheid van de gegevens.`,
+ io:`Kolomkoppen → D (in de browser, zonder netwerk).`,
+ now:`Stand op 10 dec: live in de demo. Het lezen van kolomkoppen zit in sites/demo/js/lezer.js; de indeling in sites/demo/js/indeling.js.`,
+ lim:[`Alleen kolomkoppen; gegevensrijen verlaten de computer niet.`,`De indeling van gegevenssoorten is afgeleid en niet door een jurist getoetst.`],
+ lk:[[`Bekijk in de demo`,`/`]]},
+s1:{t:[`Niveau`],w:[`matrix K×D, vloer SEAL-2`],st:`d`,who:`r`,ons:1,
+  k:[[[`K: hoogste`,`van B3, B4, B7`],`d`,`Alleen dienstverlening, wettelijke plicht en herstel tellen; de hoogste telt, nooit optellen. Stap 0 en de vervangtijd begrenzen K. De vaste K per soort is de ondergrens.`,`r`],
+     [[`D: gegevens`,`en V-vragen`],`d`,`Een ja op V3 (levensgevaar) of staatsgeheim geeft D4. V1, V2, V4 en V7 geven D3, V5 en V6 D2. Bijzondere persoonsgegevens, een BSN van meer dan 1.000 personen en financiële gegevens geven D3. Weet-ik-niet voorlopig D4, met melding.`,`r`],
+     [[`Matrix en`,`vloer SEAL-2`],`d`,`K1–K2 met D1–D2 geeft SEAL-2, D3 SEAL-3, D4 SEAL-4. K3–K4 met D1–D3 geeft SEAL-3, D4 SEAL-4. Daarna verhogingen (ATLAS-profiel, integriteit 5, verzwaring). Het hoogste van K, D en V telt.`,`r`]],
+  what:`Bepaalt het SEAL-niveau per aanbesteding uit vaste regels: K en D uit de antwoorden, de vloer SEAL-2 en het hoogste van K, D en V. Geen taalmodel.`,
+  io:`Antwoorden stap 0, B-vragen, vervangtijd en V-vragen, met de soort → SEAL-niveau met de regels die het bepalen.`,
+  now:`Live in de demo-site (sites/demo/js/matrix.js). De ambtenaar kiest de soort en de gegevens; K en D staan vast per soort en de antwoorden verhogen ze alleen. Dezelfde regels als systeem/src/matrix-kd.js.`,
+  lim:[`Voorlopig en niet juridisch getoetst; K en D per soort zijn een teamvoorstel.`,`Een afwijkend niveau vraagt een onderbouwing en een naam (systeem/ONTWERP-SEAL-EISEN.md, §1).`],
+  lk:[[`Bekijk in de demo`,`/`]]},
+s2:{t:[`Selectie uit`,`database`],w:[`vaste eisen`,`met bron`],st:`d`,who:`s`,ons:1,
+ k:[[[`Vaste eisen`,`met bron`],`d`,`Kiest uit de eisendatabase de eisen die gelden voor het niveau, de tendersoort en de scope van deze aanbesteding. Elke gekozen eis houdt zijn bron.`,`r`],
+    [[`Afvallers`,`met regel en reden`],`d`,`Elke weggevallen eis krijgt de regel die hem uitsluit (bijvoorbeeld R-NIVEAU, R-TENDER of R-SCOPE) en een reden.`,`r`],
+    [[`Zelfde regels`,`als selecteer.py`],`d`,`Dezelfde regels in dezelfde volgorde als contracten/regels/selecteer.py. De twee geven dezelfde uitkomst (getest).`,`s`]],
+ what:`Kiest met vaste regels welke eisen uit de database gelden voor deze aanbesteding. Geen taalmodel.`,
+ io:`Niveau, tendersoort, scope en omvang → gekozen eisen met bron, plus afvallers met regel en reden.`,
+ now:`Live in de demo-site (sites/demo/js/selectie.js, regels in selectieregels.js). Getest: zaaksysteem op SEAL-3 geeft 78 eisen (sites/demo/tests/test_voorbeelden.js).`,
+ lim:[`Geen taalmodel kiest de vaste selectie. Een ambtenaar kan een vaste eis aanpassen of weghalen, met reden.`,`De selectie is zo goed als de eisendatabase; die is nog concept en niet door een jurist getoetst.`]},
+s3:{t:[`SEAL-eisen`],w:[`per SOV-doel,`,`per aanbesteding`],st:`p`,pl:`seal`,who:`r`,ons:1,
+ k:[[[`Niveau per doel`],`d`,`Het niveau per SOV-doel uit het profiel bepaalt de eisen. De Proef rekent ze opnieuw uit bij elke wijziging. Een streefniveau voegt gunningscriteria toe, nooit een hoger minimum.`,`r`],
+    [[`Minimumeisen en`,`gunningscriteria`],`d`,`Elk criterium krijgt een tekst die letterlijk uit het DICTU-toetsingsinstrument of het CSF komt, met toets, bewijs en bewijsmoment. Een test controleert elk citaat in het corpus.`,`r`],
+    [[`Metis`],`d`,`Metis geeft per SEAL-eis een signaal (toetsbaar, maas, uitsluiting, relevant). Het beslist niets.`,`m`]],
+ what:`Zet per SOV-doel het niveau uit het profiel om in meetbare SEAL-eisen: minimumeisen en gunningscriteria, met bron en bewijs.`,
+ io:`Niveauprofiel per SOV-doel → SEAL-eisen per aanbesteding, met toets, bewijs, zekerheid en open plekken.`,
+ now:`Te zien in de Proef van /systeem/, tab SEAL-eisen (ui/proef/proef.js, berekend door systeem/src/seal-eisen.js). Zaaksysteem op SEAL-3: 21 eisen, 17 minimumeisen, 4 gunningscriteria en 2 criteria niet gevraagd. BAG Purmerend op SEAL-2: 17 eisen, 13 minimumeisen, 4 gunningscriteria en 6 niet gevraagd.`,
+ lim:[`De koppeltabel is een concept en nog niet goedgekeurd.`,`Beoordeling per SEAL-eis (aannemen of wijzigen) staat nog open. Het profiel kan op het Overzicht worden aangepast.`,`Alleen in de Proef, niet in de demo-site.`],
+ lk:[[`Bekijk in de Proef`,`#proef`]]},
+o1:{t:[`Open plekken`,`+ bronnen`],w:[`indelen, bronnen kiezen,`,`controleren`],st:`d`,who:`rs`,ons:1,
+ k:[[[`Indelen per soort`],`d`,`Elke open plek krijgt een vaste soort: aanbestedingsfeit (gewone code, gaat nooit naar het model), profielkeuze, inschrijver, beleidskeuze (blijft open, geen waarde) of meetwaarde. Een label dat geen regel kent, blijft open als onbekend.`,`r`],
+    [[`Bronnen per`,`grootheid`],`d`,`Een regeltabel van ons (geen bron) koppelt een meetwaarde aan een grootheid, op label en tekst rond de plek, nooit op het clausule-id. Per grootheid staan de toegestane bronnen; BM25 haalt hoogstens acht passages op, en hoogstens drie uit het document van de inkoper.`,`s`],
+    [[`Eén voorstel`,`per grootheid`],`d`,`Dezelfde grootheid in twee clausules krijgt één voorstel. Het model krijgt alleen de passages en kiest daaruit.`,`r`],
+    [[`Citaat- en`,`waardecontrole`],`d`,`Gewone code: het citaat moet letterlijk in de passage staan en de waarde moet in het citaat staan; anders vervalt het voorstel of zakt de zekerheid naar 30%. De zekerheid volgt een vaste regel: wet 95%, norm 85%, document van de inkoper 80%, precedent 70% of 55%.`,`r`]],
+ what:`Zoekt per open plek de soort en de grootheid, haalt passages uit de toegestane bronnen op, en controleert of het voorstel letterlijk in de bron staat.`,
+ io:`Open plekken en clausules → per soort een plek, per grootheid passages met citaatcontrole.`,
+ now:`Gebouwd in systeem/src/meetbaar.js en meetregels.js. Live in de demo (sites/demo/js/open-plekken.js): de ambtenaar start het paneel zelf en het roept POST /api/meetbaar aan. Zonder bereikbare backend meldt het paneel dat; "Toon opname" laat een eerdere run zien.`,
+ lim:[`Het taalmodel kiest geen bronnen en geen zekerheid; de controles en de ambtenaar doen dat.`,`Een aanbesteding met een eigen label dat geen regel kent, blijft open tot de inkoper invult.`,`De live aanroep kost tokens en is per IP en per dag begrensd.`],
+ lk:[[`Bekijk in de demo`,`/`]]},
+t1:{t:[`Tenderspecifieke`,`eisen`],w:[`deepseek, per aanbesteding`],st:`d`,who:`c`,ons:1,
+ k:[[[`Context en`,`normbronnen`],`d`,`Zinnen van de context (minstens vier woorden) zoeken met BM25 in openbare normbronnen, nooit in eerdere aanbestedingen. Hoogstens 12 passages, 3 per bron.`,`r`],
+    [[`Eisen opstellen`],`d`,`Deepseek schrijft hoogstens vijf eisen, elk met een letterlijk citaat van minstens 25 tekens uit een passage. Voorbeelden van vorm zijn de gekozen vaste eisen.`,`c`],
+    [[`Controle`],`d`,`Gewone code: de aanleiding staat letterlijk in de context, het citaat staat letterlijk in de bron. Dubbele eisen en het maximum vallen af; elke afval heeft een reden.`,`r`]],
+ what:`Stelt eisen voor die volgen uit de context van de ambtenaar en uit openbare normbronnen, naast de vaste eisen.`,
+ io:`Context, tendersoort en gekozen eisen → voorstellen met aanleiding, broncitaat en redenering.`,
+ now:`Live in de demo-site (sites/demo/js/tenderspecifiek.js) via POST /api/tenderspecifiek (systeem/src/tenderspecifiek.js). Lukt de live aanroep niet, dan komt een opname van een eerdere run in beeld, met de melding dat het een opname is.`,
+ lim:[`Start pas bij een context van minstens 20 tekens. De context, de soort tender en de naam van de organisatie verlaten de computer; de organisatienaam gaat niet naar de modellen.`,`Niveau en vaste selectie veranderen er niet door. Het zijn voorstellen; de ambtenaar beslist.`,`Limiet: per IP 20 verzoeken per 10 minuten, voor iedereen samen 400 per dag.`],
+ lk:[[`Bekijk in de demo`,`/`]]},
+t2:{t:[`Metis-`,`controle`],w:[`zes vragen per eis`],st:`d`,who:`m`,ons:1,
+ k:[[[`Zes vragen`],`d`,`Volgt de eis uit de context? Ondersteunt het citaat de eis? Is de eis toetsbaar? Bij maas, uitsluiting en overlap met gekozen eisen is ja slecht.`,`m`],
+    [[`Twee volgordes`],`d`,`Elke eis gaat twee keer langs Metis, gewoon en omgekeerd. De kans per vraag is het gemiddelde; een spreiding van 0,3 of meer geeft de vlag wisselvallig.`,`m`],
+    [[`Zwakste schakel`],`d`,`De laagste kans van de zes is de kans van de eis. Onder 50% krijgt de eis een vlag. Metis verandert geen tekst en geen selectie.`,`r`]],
+ what:`Geeft per eis zes ja/nee-oordelen en daaruit een kans. Metis signaleert; de ambtenaar beslist.`,
+ io:`Eis, aanleiding, bronpassage en gekozen eisen → kans per eis met vlaggen.`,
+ now:`Live in de demo-site, in dezelfde aanroep als t1 (systeem/src/tenderspecifiek.js, beoordeelMetis). Lukt een Metis-aanroep niet, dan staat de kans leeg met de reden erbij.`,
+ lim:[`De controles gaan over de herkomst van de citaten, niet over de juistheid van de eis.`,`Per eis twee Metis-aanroepen, hoogstens vier tegelijk. Telt mee in de limiet van t1.`],
+ lk:[[`Bekijk in de demo`,`/`]]},
+o2:{t:[`Waarde`,`voorstellen`],w:[`deepseek stelt voor,`,`met letterlijk citaat`],st:`d`,who:`cm`,ons:1,
+ k:[[[`Alleen uit de`,`passages`],`d`,`Het chatmodel (deepseek-v4.1-flash-1017, via GreenPT) krijgt alleen de opgehaalde passages. Het stelt per grootheid hoogstens drie kandidaten voor, elk uit een andere bron, met een letterlijk citaat. Past niets, dan antwoordt het "geen waarde".`,`c`],
+     [[`Citaat en waarde`,`gecontroleerd`],`d`,`Code controleert of het citaat letterlijk in een aangeboden passage staat, en of de waarde als hoeveelheid in het citaat voorkomt. Daarna volgt de zekerheid volgens de vaste regel voor de soort bron.`,`s`],
+     [[`Metis-kans en`,`vlaggen`],`d`,`Metis (GreenPT) geeft per kandidaat een kans dat die bij de open plek past. Onder 50% krijgt het voorstel de vlag "Twijfel of de waarde past". Metis verandert geen waarde en beslist niets.`,`m`],
+     [[`De ambtenaar`,`kiest`],`d`,`Akkoord, Andere waarde of Afwijzen. Alleen een goedgekeurde waarde vervangt de standaardwaarde in de contracttekst.`,`a`]],
+ what:`Vult open plekken met een waarde uit de bronnen. Het model stelt voor, code controleert, Metis geeft een kans, en de ambtenaar beslist.`,
+ io:`Passages + meetwaarde → voorstel met waarde, letterlijk citaat, vindplaats, zekerheid, Metis-kans en vlaggen; of "geen waarde in de bronnen".`,
+ now:`Live in de demo: het paneel "Open plekken invullen uit bronnen" op het resultaatscherm start zelf een run via POST /api/meetbaar (sites/demo/js/open-plekken.js). In de Proef speelt de casus zaaksysteem een opgenomen run af; daar worden geen nieuwe AI-aanroepen gedaan.`,
+ lim:[`De kansen van Metis zijn niet gekalibreerd. Bij meerdere kandidaten zijn ze alleen onderling vergelijkbaar.`,`De zekerheid volgens regel zegt hoe sterk de bron is, niet of de waarde bij de open plek past.`],
+ lk:[[`Bekijk in de demo`,`/`]]},
+m1:{t:[`Ambtenaar`,`beoordeelt`],w:[`voorstellen en`,`open plekken`],st:`d`,who:`a`,mens:1,
+ k:[[[`Tenderspecifieke eisen`],`d`,`Aannemen, wijzigen of verwijderen. Verwijderen vraagt een reden (niet verplicht). Een gewijzigde tekst houdt de Metis-kans van de oorspronkelijke tekst.`,`a`],
+    [[`Open plekken`],`d`,`Akkoord, Andere waarde of Afwijzen. Een goedgekeurde waarde gaat met citaat en bron naar de contracttekst; een afgewezen plek blijft open.`,`a`],
+    [[`Niveau en eisen`],`d`,`Een afwijkend SEAL-niveau vraagt een onderbouwing en een naam. Eisen uit de vaste selectie pas aanpassen of weghalen met een reden.`,`a`]],
+ what:`Een mens beslist over elk voorstel en elke open plek. Het model beslist niets.`,
+ io:`Voorstellen met bron, citaat en Metis-kans → beoordeelde eisen, waarden en niveau, met log (wie, wanneer, reden).`,
+ now:`Gebouwd in sites/demo: tenderspecifiek.js (aannemen, wijzigen, verwijderen, terugdraaien), open-plekken.js (oordeel), eisenrapport.js (wijzigen, verwijderen, toevoegen, afwijkend niveau). Besluiten worden in de browser bewaard.`,
+ lim:[`Een besluit verandert het niveau en de vaste selectie niet.`,`Een gewijzigde tekst krijgt geen nieuwe Metis-kans; de kans geldt nog voor de oorspronkelijke tekst.`],
+ lk:[[`Bekijk in de demo`,`/`]]},
+m2:{t:[`Jurist`,`tekent af`],w:[`per eis, met log`],st:`d`,who:`j`,mens:1,
+ k:[[[`Inloggen`],`d`,`De jurist logt in met een naam. In de demo is dat alleen een naam; in het echt via het inlogsysteem van de organisatie.`,`j`],
+    [[`Per eis aftekenen`],`d`,`Elke eis staat volledig op de site en wordt per eis afgetekend, met de ingevulde waarden. Een aftekening kan worden ingetrokken.`,`j`],
+    [[`Vervallen bij wijziging`],`d`,`Verandert de tekst van een eis na de aftekening, dan vervalt de aftekening. Elke aftekening en wijziging komt in een log.`,`s`]],
+ what:`Een jurist tekent elke eis af, zodat per eis één persoon verantwoordelijk is.`,
+ io:`Eisen met ingevulde waarden → aftekeningen per eis, met naam, functie, tijd en log.`,
+ now:`Gebouwd in sites/demo: aftekenen.js. Downloads van de tender en het rapport zijn pas beschikbaar als alle eisen zijn afgetekend (eisenrapport.js).`,
+ lim:[`De demo-login controleert niemand; de echte inlog is van de organisatie.`,`De juridische teksten zijn niet door een jurist getoetst.`],
+ lk:[[`Bekijk in de demo`,`/`]]},
+m3:{t:[`Rapport`,`en contract`],w:[`motivering, print,`,`Word, CSV, JSON`],st:`d`,who:`s`,
+ k:[[[`Rapport`],`d`,`Met motivering per eis: bron, citaat, Metis-kans en reden bij elke eis die afvalt. Print via de knop op het scherm.`,`s`],
+    [[`Schone tender`],`d`,`Word met alleen de artikelen, zonder verantwoording. Bron en kans staan wel in het rapport en in de Word met motivering.`,`s`],
+    [[`Huisstijl`],`d`,`Kleur en letter van de organisatie, uit database/huisstijlen.json. Voor Rotterdam en Purmerend is de huisstijl een aanname.`,`s`],
+    [[`CSV, JSON en lijsten`],`d`,`Eisenset, nog in te vullen en wijzigingslog als CSV; de eisenset ook als JSON.`,`s`]],
+ what:`Het eindproduct: de tender als Word-contract, het rapport met motivering, en de exports.`,
+ io:`Aangenomen eisen en afgetekende waarden → rapport, Word, print, CSV en JSON.`,
+ now:`Gebouwd in sites/demo: eisenrapport.js, docx.js, contractopmaak.js. Een fout in het systeem komt als voorstel voor het Kantoor in het rapport; het Kantoor is nog niet gebouwd.`,
+ lim:[`De juridische teksten van het contract zijn niet door een jurist getoetst.`,`Het Kantoor is een concept; het voorstel wordt nog niet verwerkt.`],
+ lk:[[`Bekijk in de demo`,`/`]]},
+av:{t:[`Apart: prototype`,`bronnen-eerst`],w:[`eisen uit openbare bronnen,`,`waar geen clausule bestaat`],st:`g`,who:`rcs`,ons:1,
+ k:[[[`Bronregels`,`kiezen de bronnen`],`d`,`Vaste regels van ons (geen bron) bepalen welke normbronnen per aanleiding gelezen worden (BRONREGELS in systeem/src/opbouw.js). Het model kiest dat niet.`,`r`],
+     [[`BM25 zoekt`,`passages`],`d`,`Passages uit de toegestane bronnen. Eisen worden uitsluitend uit deze passages geschreven, niet uit een catalogus.`,`s`],
+     [[`Chatmodel schrijft`,`eisen`],`d`,`deepseek-v4.1-flash-1017 schrijft eisen met een citaat. In het prototype kiest het model nog de soort van elke eis en het aantal; dat moet een vaste regel worden.`,`c`],
+     [[`Citaatcontrole`],`d`,`Een eis zonder letterlijk citaat in de passages bereikt de ambtenaar niet.`,`s`],
+     [[`Koppeling met`,`de stroom`],`l`,`Later: functionele eisen bouwen waar de clausulebibliotheek niets heeft, met dezelfde beoordeling en hetzelfde PvE.`,`s`]],
+ what:`Schrijft eisen uit openbare bronnen waar de clausulebibliotheek niets heeft, bijvoorbeeld functionele eisen. Staat los van de stroom hierboven.`,
+ io:`Invoer → bronregels → passages → eisvoorstellen met citaat.`,
+ now:`Gebouwd als weergave "Prototype bronnen-eerst" in /systeem/. Die speelt twee opgenomen runs van Hilversum ESB af (SEAL-4 en een SEAL-2-variant), gemaakt met deepseek-v4.1-flash-1017. Er worden geen nieuwe AI-aanroepen gedaan.`,
+ lim:[`Niet gekoppeld aan de API of aan de stroom hierboven.`,`Het prototype laat geen eisen weg met een reden.`],
+ lk:[[`Bekijk het prototype`,`#prototype`]]},
+};/* VAK-EINDE */
 const VAKKEN=Object.keys(VAK);
 const WPI=VAK;
-const SYLANE=[{c:`p`,t:`Inkoper`},{c:`s`,t:`Openbare bronnen`,t2:`& scripts`},{c:`c`,t:`GreenPT`,u:`chatmodel`},{c:`p`,t:`Mens beslist`}];
+const SYLANE=[{c:`p`,t:`Ambtenaar`,u:`invoer`},{c:`s`,t:`Vaste regels`,t2:`& bronnen`},{c:`c`,t:`GreenPT`,u:`deepseek + Metis`},{c:`p`,t:`Mens beslist`}];
 const SYF=`Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
 let syCV;const syTW=(t,f)=>{syCV=syCV||document.createElement('canvas').getContext('2d');syCV.font=f;return syCV.measureText(t).width};
 /* toestand: open = vakken met uitgeklapte onderdelen; txt = vakken met uitgeklapte uitleg */
@@ -1617,7 +1687,7 @@ function syTxt(k){
  const [a,b]=k.split('.');
  if(b!=null){const s=VAK[a],p=s.k[+b];return `<h5>${E(p[0].join(' '))}</h5><div class="ph">${p[1]===`l`?chip(`later`):''}${whoChips(p[3]||s.who)}</div><p>${E(p[2])}</p>`}
  const s=VAK[k],st=STAT[s.st];
- return `<h5>${E(s.t.join(' '))}</h5><div class="ph">${s.g===`l`?chip(`later`):''}${chip(st[0],st[1])}${s.hk?chip(`herkomst: ${s.hk}`,`warn`):''}</div><h6>Wat het doet</h6><p>${E(s.what)}</p>${s.io?`<h6>Invoer → uitvoer</h6><p>${E(s.io)}</p>`:''}<h6>Wie beslist</h6><div class="ph">${whoChips(s.who)}</div><h6>Stand op 9 dec</h6><p>${E(s.now)}</p>${s.st===`p`?`<p><a href="#proef/zaaksysteem-saas/${s.pl||`overzicht`}">Te zien bij de casus →</a></p>`:''}${s.lim&&s.lim.length?`<h6>Beperkingen</h6>${rlis(s.lim)}`:''}`;
+ return `<h5>${E(s.t.join(' '))}</h5><div class="ph">${s.g===`l`?chip(`later`):''}${chip(st[0],st[1])}${s.hk?chip(`herkomst: ${s.hk}`,`warn`):''}</div><h6>Wat het doet</h6><p>${E(s.what)}</p>${s.io?`<h6>Invoer → uitvoer</h6><p>${E(s.io)}</p>`:''}<h6>Wie beslist</h6><div class="ph">${whoChips(s.who)}</div><h6>Stand op 10 dec</h6><p>${E(s.now.replace(/^Stand op \d+ dec:\s*/,''))}</p>${s.st===`p`?`<p><a href="#proef/zaaksysteem-saas/${s.pl||`overzicht`}">Te zien bij de casus →</a></p>`:''}${s.lk&&s.lk.length?s.lk.map(([l,h])=>`<p><a href="${E(h)}"${/^http/.test(h)?' target="_blank" rel="noopener"':''}>${E(l)} →</a></p>`).join(''):''}${s.lim&&s.lim.length?`<h6>Beperkingen</h6>${rlis(s.lim)}`:''}`;
 }
 const rlis=a=>`<ul>${a.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`;
 let syMZ;const syTH={};
@@ -1683,67 +1753,87 @@ function syPanels(its,L,PN){
 }
 /* layout: vier banen; bouwtijd links, per aanbesteding rechts, de aanvulling apart eronder */
 function syLayL(){
- const W=1428,N=[],PN=[],BG=[],EG=[],DEC=[];
+ const W=1562,N=[],PN=[],BG=[],EG=[],DEC=[];
  const K=syKit(`l`),{P,A,B,T,H,J,DOT}=K;
- const BX=18,BW=236,GX=[268,280,292,304],C=[0,1,2,3,4,5,6].map(i=>326+i*158),CW=136,ZR=C[6]+CW,L={x0:12,x1:W-12,pw:600};
+ const BX=18,BW=224,GX=[254,266,278,290,302],C=[330,494,686,922,1086,1250,1414],CW=136,ZR=C[6]+CW,L={x0:12,x1:W-12,pw:600};
  const add=n=>{N.push(n);return n};
  const st=(id,x,w)=>{w=w||CW;const L=vakRegels(id,w);return add({k:id,kind:`st`,x,w,L,h:26+17*L.length+(VAK[id].hk?22:0),zone:x<260?`b`:`c`})};
  const pt=(n,j,p)=>{const L=deelRegels(p,n.w-10);return add({k:`${n.k}.${j}`,kind:`pt`,sid:n.k,j,x:n.x+10,w:n.w-10,L,h:syPH(L.length),zone:n.zone})};
  const lane=(li,a,b)=>{const ln=SYLANE[li],ty=a+18;let s=`<rect class="ln ln-${ln.c}" x="4" y="${a}" width="${W-8}" height="${b-a}" rx="10"/>`;
   s+=DOT(ln.c,44,ty-4);s+=`<text class="ln-t" x="54" y="${ty}">${E(ln.t)}</text>`+(ln.u||ln.t2?`<text class="${ln.u?'ln-u':'ln-t'}" x="54" y="${ty+16}">${E(ln.u||ln.t2)}</text>`:'');BG.push(s)};
  /* bouwtijdkolom: vakken onder elkaar, elk met zijn onderdelen */
- const col=ids=>{const rows=[];ids.forEach((id,i)=>{const n=st(id,BX,BW);rows.push({pre:0,items:[n],gap:22},...syPartRows([n],pt))});return rows};
+ const col=ids=>{const rows=[];ids.forEach(id=>{const n=st(id,BX,BW);rows.push({pre:0,items:[n],gap:22},...syPartRows([n],pt))});return rows};
  const since=n0=>N.slice(n0);
- DEC.push(H(BX,20,`Bouwtijd`)+T(BX,38,`eenmalig klaargezet`)+B(`M${BX},54V46H${GX[3]}V54`));
- DEC.push(H(C[0],20,`Per aanbesteding`)+T(C[0],38,`van invoer tot PvE: vaste regels kiezen, GreenPT stelt voor, de ambtenaar beslist`)+B(`M${C[0]},54V46H${ZR}V54`));
- /* baan 0: inkoper */
+ DEC.push(H(BX,20,`Bouwtijd`)+T(BX,38,`eenmalig klaargezet`)+B(`M${BX},54V46H${GX[4]}V54`));
+ DEC.push(H(C[0],20,`Per aanbesteding`)+T(C[0],38,`van invoer tot contract: vaste regels kiezen, GreenPT stelt voor, de mens beslist`)+B(`M${C[0]},54V46H${ZR}V54`));
+ /* baan 0: ambtenaar (invoer) */
  const T0=66;let n0=N.length;
- const i1=st(`i1`,C[0]);
- syRows([{items:[i1]},...syPartRows([i1],pt)],T0+14);
+ const i1=st(`i1`,C[0]),i2=st(`i2`,C[1]);
+ syRows([{items:[i1,i2],mid:1},...syPartRows([i1,i2],pt)],T0+14);
  const B0=Math.max(T0+64,syPanels(since(n0),L,PN)+16);
- /* baan 1: openbare bronnen & scripts */
+ /* baan 1: vaste regels & bronnen. Boven de vakken lopen drie sporen vanuit de bouwtijdkolom. */
  const T1=B0+6;n0=N.length;
- syRows(col([`b_wet`,`b_corpus`,`b_prec`,`b_bib`,`b_formule`,`b_wetwacht`]),T1+50);
- const s1=st(`s1`,C[0]),s2=st(`s2`,C[1]),s3=st(`s3`,C[2]),s4=st(`s4`,C[3]),s6=st(`s6`,C[5]),ss=[s1,s2,s3,s4,s6];
- syRows([{items:ss,mid:1,gap:14},...syPartRows(ss,pt)],T1+112);
+ syRows(col([`b_db`,`b_matrix`,`b_seal`,`b_corpus`,`b_prec`,`b_wet`]),T1+50);
+ const s1=st(`s1`,C[1]),s2=st(`s2`,C[2]),o1=st(`o1`,C[3]),s3=st(`s3`,C[1]);
+ const y1=syRows([{items:[s1,s2,o1],mid:1}],T1+104);
+ syRows(syPartRows([s2,o1],pt),y1);
+ syRows([...syPartRows([s1],pt),{pre:24,items:[s3]},...syPartRows([s3],pt)],y1);
  const B1=syPanels(since(n0),L,PN)+18;
  /* baan 2: GreenPT */
  const T2=B1+6;n0=N.length;
- const g1=st(`g1`,C[4]);
- syRows([{items:[g1]},...syPartRows([g1],pt)],T2+22);
+ const t1=st(`t1`,C[0]),t2=st(`t2`,C[1]),o2=st(`o2`,C[4]);
+ syRows([{items:[t1,t2,o2],mid:1},...syPartRows([t1,t2,o2],pt)],T2+28);
  const B2=Math.max(T2+64,syPanels(since(n0),L,PN)+16);
  /* baan 3: mens beslist */
  const T3=B2+6;n0=N.length;
- syRows(col([`b_kaart`]),T3+50);
- const m1=st(`m1`,C[5]),m2=st(`m2`,C[6]);
- syRows([{items:[m1,m2],mid:1},...syPartRows([m1,m2],pt)],T3+22);
+ syRows(col([`b_kantoor`,`b_wetwacht`]),T3+50);
+ const m1=st(`m1`,C[4]),m2=st(`m2`,C[5]),m3=st(`m3`,C[6]);
+ syRows([{items:[m1,m2,m3],mid:1},...syPartRows([m1,m2,m3],pt)],T3+30);
  const B3=syPanels(since(n0),L,PN)+16;
  /* apart: de aanvulling */
  const T4=B3+20;n0=N.length;
- const av=st(`av`,C[0],2*158+CW);av.zone=`c`;
+ const av=st(`av`,C[0],C[2]+CW-C[0]);
  syRows([{items:[av]},...syPartRows([av],pt)],T4+52);
  const B4=syPanels(since(n0),L,PN)+16;
  const Ht=B4+12;
  N.forEach(syR);
  lane(0,T0,B0);lane(1,T1,B1);lane(2,T2,B2);lane(3,T3,B3);
  BG.push(`<rect class="ln ln-x" x="${C[0]-12}" y="${T4}" width="${ZR-C[0]+24}" height="${B4-T4}" rx="10"/>`);
- DEC.push(H(C[0],T4+22,`Apart: aanvulling`)+T(C[0],T4+40,`los prototype met een eigen opname; de koppeling met de stroom hierboven komt later`));
+ DEC.push(H(C[0],T4+22,`Apart: aanvulling`)+T(C[0],T4+40,`los prototype met een eigen opname; niet gekoppeld aan de stroom hierboven`));
+ /* onderkant van een vak inclusief zijn uitgeklapte onderdelen */
  const R2=n=>{const ps=N.filter(p=>p.sid===n.k);return ps.length?ps[ps.length-1].b:n.b};
- /* stroom per aanbesteding */
- EG.push(A(`M${i1.cx},${R2(i1)}V${s1.y}`)+T(i1.cx-8,B0-6,`invoer`,`end`));
- [[s1,s2],[s2,s3],[s3,s4]].forEach(([a,b])=>EG.push(A(`M${a.r},${a.cy}H${b.x}`)));
- EG.push(A(`M${s4.r},${s4.cy}H${g1.cx}V${g1.y}`)+T((s4.r+g1.cx)/2,s4.cy-7,`passages`,`middle`));
- const xu=s6.cx-24,xd=s6.cx+24,s6b=R2(s6),g1b=R2(g1);
- EG.push(A(`M${g1.r},${g1.cy}H${xu}V${s6b}`)+T(xu-6,(s6b+g1.y)/2+4,`voorstel + citaat`,`end`));
- EG.push(A(`M${xd},${s6b}V${m1.y}`)+T(xd+6,(s6b+g1.y)/2+4,`ter beoordeling`));
- EG.push(A(`M${m1.r},${m1.cy}H${m2.x}`));
- /* bouwtijd levert aan: drie sporen boven de vakken per aanbesteding */
- const vk=k=>N.find(n=>n.k===k),wet=vk(`b_wet`),cor=vk(`b_corpus`),pre=vk(`b_prec`),bib=vk(`b_bib`),fo=vk(`b_formule`);
- const y=[T1+46,T1+62,T1+78,T1+94];
- EG.push(P(`M${wet.r},${wet.cy}H${GX[0]}V${y[0]}H${s6.x+24}`)+A(`M${s6.x+24},${y[0]}V${s6.y}`)+T(s6.x+30,y[0]-4,`WET-regels (dekking)`));
- EG.push(P(`M${cor.r},${cor.cy}H${GX[1]}`)+P(`M${pre.r},${pre.cy}H${GX[1]}V${y[1]}H${s4.x+24}`)+J(GX[1],cor.cy)+A(`M${s4.x+24},${y[1]}V${s4.y}`)+T(s4.x+30,y[1]-4,`corpus + precedenten`));
- EG.push(P(`M${bib.r},${bib.cy}H${GX[2]}V${y[2]}H${s2.x+24}`)+A(`M${s2.x+24},${y[2]}V${s2.y}`)+T(s2.x+30,y[2]-4,`bibliotheek + regels`));
- EG.push(P(`M${fo.r},${fo.cy}H${GX[3]}V${y[3]}H${s1.x+16}`,`lt`)+A(`M${s1.x+16},${y[3]}V${s1.y}`,`lt`));
+ /* invoer: stap 1 voedt het niveau en, parallel, de tenderspecifieke eisen; de gegevens bepalen D */
+ const xi=i1.cx,xd=i2.cx+14;
+ EG.push(P(`M${xi},${R2(i1)}V${s1.cy}`)+A(`M${xi},${s1.cy}H${s1.x}`)+J(xi,s1.cy)+A(`M${xi},${s1.cy}V${t1.y}`));
+ EG.push(T((xi+s1.x)/2,s1.cy-7,`→ K`,`middle`)+T(xi+6,T2+17,`context`));
+ EG.push(A(`M${xd},${R2(i2)}V${s1.y}`)+T(xd+6,T1+16,`→ D`));
+ /* vaste stroom */
+ EG.push(A(`M${s1.r},${s1.cy}H${s2.x}`)+T((s1.r+s2.x)/2,s1.cy-7,`niveau`,`middle`));
+ EG.push(A(`M${s2.r},${s2.cy}H${o1.x}`)+T((s2.r+o1.x)/2,s2.cy-7,`open plekken`,`middle`));
+ EG.push(A(`M${s1.cx},${R2(s1)}V${s3.y}`)+T(s1.cx+8,s3.y-8,`per doel`));
+ EG.push(A(`M${o1.r},${o1.cy}H${o2.cx}V${o2.y}`)+T((o1.r+o2.cx)/2,o1.cy-7,`passages`,`middle`));
+ /* parallelle tak */
+ EG.push(A(`M${t1.r},${t1.cy}H${t2.x}`));
+ /* naar de ambtenaar: voorstel van boven, vaste eisen en Metis van links (twee hoogtes, zodat ze niet kruisen) */
+ EG.push(A(`M${o2.cx},${R2(o2)}V${m1.y}`)+T(o2.cx+8,T3+18,`voorstel + citaat + kans`));
+ EG.push(A(`M${s2.cx},${R2(s2)}V${m1.cy-10}H${m1.x}`)+T(m1.x-8,m1.cy-15,`vaste eisen + afvallers`,`end`));
+ EG.push(A(`M${t2.cx},${R2(t2)}V${m1.cy+10}H${m1.x}`)+T(m1.x-8,m1.cy+25,`eisen, kans, vlag`,`end`));
+ EG.push(A(`M${m1.r},${m1.cy}H${m2.x}`)+A(`M${m2.r},${m2.cy}H${m3.x}`));
+ /* bouwtijd levert aan: gebundeld via sporen (GX = verticaal in de goot, y = horizontaal boven de vakken) */
+ const vk=k=>N.find(n=>n.k===k),db=vk(`b_db`),mx=vk(`b_matrix`),se=vk(`b_seal`),cor=vk(`b_corpus`),pre=vk(`b_prec`),wet=vk(`b_wet`),kan=vk(`b_kantoor`);
+ const yE=T1+46,yB=T1+66,yA=T1+86,xA=s1.x+28,xB=s2.x+24,xE=o1.x+24;
+ /* eisen → selectie */
+ EG.push(P(`M${db.r},${db.cy-8}H${GX[0]}V${yB}H${xB}`)+A(`M${xB},${yB}V${s2.y}`)+T(xB+6,yB-4,`eisen`));
+ /* vaste K en D + matrix → niveau */
+ EG.push(P(`M${db.r},${db.cy+8}H${GX[1]}`)+P(`M${mx.r},${mx.cy}H${GX[1]}V${yA}H${xA}`)+J(GX[1],db.cy+8)+A(`M${xA},${yA}V${s1.y}`)+T(xA-6,yA-4,`K, D, matrix`,`end`));
+ /* koppeltabel → SEAL-eisen */
+ EG.push(A(`M${se.r},${se.cy}H${GX[2]}V${s3.cy}H${s3.x}`)+T(s3.x-8,s3.cy-7,`criteria`,`end`));
+ /* normbronnen → tenderspecifieke eisen */
+ EG.push(A(`M${cor.r},${cor.cy+8}H${GX[3]}V${t1.cy}H${t1.x}`)+T(GX[3]-8,t1.cy+4,`normbronnen`,`end`));
+ /* corpus, precedenten en WET-regels → open plekken */
+ EG.push(P(`M${wet.r},${wet.cy}H${GX[4]}V${yE}H${xE}`)+P(`M${cor.r},${cor.cy-8}H${GX[4]}`)+P(`M${pre.r},${pre.cy}H${GX[4]}`)+J(GX[4],cor.cy-8)+J(GX[4],pre.cy)+A(`M${xE},${yE}V${o1.y}`)+T(xE+6,yE-4,`passages, precedenten, dekking`));
+ /* later: het Kantoor toetst de database */
+ EG.push(A(`M${kan.x},${kan.cy}H10V${db.cy}H${db.x}`,`lt`));
  /* ruggen van uitgeklapte onderdelen, en verbinders naar de uitleg */
  N.filter(n=>n.kind===`st`&&SY.open.has(n.k)).forEach(n=>{const ps=N.filter(p=>p.sid===n.k);if(!ps.length)return;const sx=n.x+5;
   EG.push(P(`M${sx},${n.b}V${ps[ps.length-1].cy}`)+ps.map(p=>P(`M${sx},${p.cy}H${p.x}`)).join(''))});
@@ -1767,7 +1857,41 @@ function syNode(n,o,K){
  return `<g class="nw" data-k="${n.k}" data-t="${n.x},${n.y}" style="transform:translate(${n.x}px,${n.y}px)">${s}</g>`;
 }
 function syPanel(p){return `<g class="nw pnl" data-k="p:${p.k}" data-t="${p.x},${p.y}" style="transform:translate(${p.x}px,${p.y}px)"><foreignObject width="${p.w}" height="${p.h}"><div xmlns="http://www.w3.org/1999/xhtml" class="sy-tx" style="width:${p.w}px">${syTxt(p.k)}</div></foreignObject></g>`}
-const SYSCAP=`Eén swimlane-diagram met een baan per actor: de inkoper, openbare bronnen en scripts (onze code en de vaste regels van teamgenoot Octavian), het chatmodel van GreenPT, en de mens die beslist. Links staat wat eenmalig wordt klaargezet (bouwtijd), rechts wat er per aanbesteding gebeurt. Een vak zonder "later" zit in de demo van donderdag 10 dec; de uitleg van elk vak zegt of het gebouwd is en linkt naar de plek bij de casus.`;
+const SYKOP=`Per aanbesteding kiezen vaste regels het SEAL-niveau, maakt ons systeem de eisen meetbaar en beslist de ambtenaar.`;
+
+const SYUITLEG=`Een aanbesteding loopt van boven naar onder door de banen: de ambtenaar levert de invoer, vaste regels en bronnen bepalen het niveau en de selectie, GreenPT stelt voor en controleert die voorstellen, en de mens beslist. De pijlen geven de volgorde; links staat wat eenmalig is klaargezet. Met ⊕ klapt u een vak uit in zijn onderdelen, en een klik op het vak zelf opent de uitleg in het diagram.`;
+
+const SYSCAP=`Swimlane-diagram met vier banen, van boven naar onder: Ambtenaar, Vaste regels & bronnen, GreenPT (deepseek en Metis) en Mens beslist. Links staat de kolom Bouwtijd: wat eenmalig is klaargezet, zoals de eisendatabase met 147 eisen, de matrix K×D, de SEAL-criteria, het bronnencorpus, de precedenten, de WET-regels en het Kantoor (concept, niet gebouwd). Rechts staat de kolom Per aanbesteding, van invoer tot rapport. Onderaan staat de aparte band Aanvulling. "Later" betekent: na de hackathon. Een vak zonder die markering is gebouwd of staat in de demo; de uitleg van elk vak zegt welke stand het heeft.`;
+
+const SYROLES=[
+[`Vaste regels en scripts (onze code)`,`Zetten de matrix K×D om in een niveau, kiezen de selectie uit de database, kiezen bronnen per grootheid en controleren citaten en waarden`,`Zelf een waarde of een eis bedenken`],
+[`Teamgenoot Octavian (eisendatabase)`,`Beheert de 147 eisen, de tendersoorten met vaste K en D, en de selectieregels`,`Het SEAL-niveau laten bepalen door een taalmodel`],
+[`deepseek (via GreenPT)`,`Stelt hoogstens vijf tenderspecifieke eisen voor, elk met een citaat uit een openbare normbron; stelt per open plek een waarde voor met letterlijk citaat`,`Het niveau, de classificatie of de vaste selectie kiezen; iets goedkeuren`],
+[`Metis (GreenPT)`,`Controleert elke voorgestelde eis met zes vragen en geeft een kans; onder 50% volgt een vlag`,`Een tekst, waarde of eis wijzigen; beslissen`],
+[`Ambtenaar`,`Neemt eisen aan, wijzigt of verwijdert ze; kiest per open plek Akkoord, Andere waarde of Afwijzen`,`Het SEAL-niveau overslaan of afwijken zonder onderbouwing en naam`],
+[`Jurist`,`Toetst de eisendatabase en tekent elke eis af`,`Juridisch advies geven: de uitvoer is geen juridisch advies`]
+];
+
+const SYSUM=[[`Wat is er veranderd sinds 9 dec`,`8 punten`,[
+`De demo van Octavian staat op de hoofdpagina (/) en is de live site; de routekaart van ons systeem staat op /systeem/.`,
+`De eisendatabase telt 147 eisen; op 9 dec was dat de clausulebibliotheek van 119.`,
+`Formule v3 is vervangen door de matrix K×D v2, met een derde laag V (vervangbaarheid) en een vloer op SEAL-2.`,
+`Tenderspecifieke eisen zijn live: deepseek via GreenPT stelt ze voor en Metis controleert ze; bij een mislukte live aanroep staat er een opname.`,
+`De API heeft een limiet tegen misbruik: per IP-adres 20 verzoeken per 10 minuten en 400 per dag voor iedereen samen.`,
+`Open plekken kunnen in de demo uit bronnen worden ingevuld; de ambtenaar kiest akkoord, andere waarde of afwijzen.`,
+`De SEAL-eisen uit de koppeltabel van DICTU en CSF staan in de Proef van /systeem/, niet in de demo.`,
+`De oude sitevarianten wizard en schermen zijn verwijderd; het Kantoor blijft een concept.`
+]],[`Hoe lees je het diagram`,``,[
+`Vier banen van boven naar onder: Ambtenaar, Vaste regels & bronnen, GreenPT (deepseek en Metis) en Mens beslist.`,
+`Links de kolom Bouwtijd, rechts Per aanbesteding; onderaan staat apart de band Aanvulling.`,
+`De pijlen geven de volgorde, van invoer naar voorstel, controle en besluit.`,
+`⊕ klapt een vak uit in zijn onderdelen; een klik op het vak opent de uitleg in het diagram.`
+]],[`Wat er niet in het diagram staat`,``,[
+`De aantallen van de casus zaaksysteem komen uit een opname bij de casus, niet uit het diagram zelf.`,
+`De redeneerboom en de eisentrechter van de oude gids staan niet meer in het diagram; ze zijn bij de casussen te vinden.`,
+`Juridisch advies: de eisendatabase is een concept en nog niet door een jurist getoetst.`,
+`Een taalmodel dat het niveau of de selectie bepaalt: dat doen vaste regels.`
+]]];
 function sySVG(){
  const o=syLayL(),K=syKit(`l`);
  const defs=`<defs><marker id="ah-l" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="sy-ah" d="M0,0.5L8,4L0,7.5z"/></marker></defs>`;
@@ -1797,19 +1921,10 @@ function syRender(anchor){
  b1.textContent=allL1?`Alles inklappen`:`Alles uitklappen`;b1.setAttribute(`aria-pressed`,allL1);
  b2.textContent=allT?`Alle teksten verbergen`:`Alle teksten tonen`;b2.setAttribute(`aria-pressed`,allT);
 }
-const SYROLES=[
- [`Scripts en vaste regels (onze code)`,`Corpus bouwen, open plekken indelen, bronnen kiezen per grootheid (MEETREGELS), citaat- en waardecontrole, zekerheid, bewijs en moment, dekkingscheck`,`Zelf een waarde bedenken`],
- [`Teamgenoot Octavian (vaste regels)`,`Clausulebibliotheek (119) en selectie; matrix K×D (niveau); later formule v3 en Wetwacht. Wij lezen zijn bestanden alleen`,`–`],
- [`GreenPT-chatmodel`,`Een waarde voorstellen uit de opgehaalde passages, met letterlijk citaat`,`Bronnen kiezen, de soort of de zekerheid bepalen, iets goedkeuren`],
- [`Inkoper`,`Tendersoort, scope, FUNC en eventueel eigen documenten`,`Het SEAL-niveau kiezen: dat doen vaste regels`],
- [`Ambtenaar`,`Beoordeelt elke waarde: akkoord, andere waarde met reden, of afwijzen`,`De beoordeling overslaan`]
-];
 /* samenvatting onder het diagram: drie uitklaprijen (zetSwimlane tekent ze opnieuw en houdt open rijen open) */
 const syRij=(t,m,b)=>`<details class="rij"><summary><span class="rij-t">${E(t)}</span>${m?`<span class="rij-m">${E(m)}</span>`:''}</summary><div class="rij-b">${b}</div></details>`;
 function sySum(){
- return syRij(`Wie doet wat`,`${SYROLES.length} rollen`,tbl([`Wie`,`Doet`,`Nooit`],SYROLES))+
-syRij(`Hoe lees je het diagram`,``,rlis([`Een vak zonder "later" zit in de demo van donderdag 10 dec. De stroom per aanbesteding is gebouwd; de uitleg van elk vak linkt naar de plek bij de casus. De aantallen in het diagram horen bij de casus zaaksysteem.`,`De demo speelt een opname af van een echte run op de casus "zaaksysteem als SaaS" (${n('gekozen')} gekozen clausules, ${n('plekken')} open plekken, ${n('grootheden')} grootheden, ${n('aanroepen')} aanroepen van ${n('model')}). Te zien bij de casus (zijbalk, Casussen).`,`De aantallen van de casus zaaksysteem komen uit die opname (systeem/ui/proef/meetbaar-zaaksysteem-saas.json). De corpusaantallen zijn op 9 dec nageteld in systeem/bronnen/bronnen.json en systeem/data/corpus.json.`]))+
-syRij(`Wat er niet in het diagram staat`,``,rlis([`De oude catalogus-eerst-stroom (59 VNG-eisen en site-sjablonen) is verwijderd; zowel de site als de API-testpagina draaien nu op /api/meetbaar.`,`De redeneerboom en de eisentrechter van de vorige gids werkten op de VNG-catalogus (catalogus-eerst) en zijn weggehaald als weergave van ons systeem. De trechter staat nu in de Naslag als "zo doet de VNG het". De redeneerboom en de eisentrechter op de echte meetbaar-opnames staan bij de casussen (zijbalk).`]));
+ return syRij(`Wie doet wat`,`${SYROLES.length} rollen`,tbl([`Wie`,`Doet`,`Nooit`],SYROLES))+SYSUM.map(([t,m,b])=>syRij(t,m,rlis(b))).join('');
 }
 function syZetUitUrl(){
  const q=new URLSearchParams(location.search);
@@ -1819,9 +1934,9 @@ function syZetUitUrl(){
 }
 function viewSystem(){
  const root=$('#v-system');
- root.innerHTML=`<div class="kolom breed"><div class="kop"><h2>Ons systeem</h2><p>Per aanbesteding: vaste regels kiezen, ons systeem maakt meetbaar, de ambtenaar beslist.</p></div>
-<details class="uitleg"><summary>Hoe lees ik dit?</summary><div class="uitleg-b"><p>Per aanbesteding bepalen vaste regels het SEAL-niveau en kiest Octavians selectie de clausules. Ons systeem maakt elke gekozen clausule meetbaar: het vult elke open plek met een waarde uit een openbare bron, met letterlijk citaat, controle door code, zekerheid volgens regel, bewijs en moment. De ambtenaar beslist. ⊕ klapt een vak uit in zijn onderdelen; een klik op een vak klapt de uitleg uit in het diagram.</p><p style="margin-top:8px">${E(SYSCAP)}</p></div></details>
-<details class="uitleg"><summary>Legenda</summary><div class="uitleg-b"><div class="lgd" aria-label="Legenda"><span><i class="s"></i>Script of vaste regel</span><span><i class="c"></i>GreenPT-chatmodel</span><span><i class="m"></i>Metis (signaal)</span><span><i class="p"></i>Mens (inkoper, team, ambtenaar)</span><span><i class="ou"></i>Blauw vak: ons systeem</span><span><i class="oc"></i>Vak met label: teamgenoot (Octavian)</span><span><i class="bx"></i>Dikke rand: mens levert of beslist</span><span><span class="lt">later</span>na de hackathon</span><span><i class="x"></i>onderdelen tonen · klik een vak voor uitleg</span></div></div></details></div>
+ root.innerHTML=`<div class="kolom breed"><div class="kop"><h2>Ons systeem</h2><p>${E(SYKOP)}</p></div>
+<details class="uitleg"><summary>Hoe lees ik dit?</summary><div class="uitleg-b"><p>${E(SYUITLEG)}</p><p style="margin-top:8px">${E(SYSCAP)}</p></div></details>
+<details class="uitleg"><summary>Legenda</summary><div class="uitleg-b"><div class="lgd" aria-label="Legenda"><span><i class="s"></i>Script of vaste regel</span><span><i class="c"></i>GreenPT-chatmodel (deepseek)</span><span><i class="m"></i>Metis (signaal)</span><span><i class="p"></i>Mens (ambtenaar, jurist, team)</span><span><i class="ou"></i>Blauw vak: ons systeem/backend</span><span><i class="oc"></i>Vak met label: teamgenoot (Octavian)</span><span><i class="bx"></i>Dikke rand: mens levert of beslist</span><span><span class="lt">later</span>= na de hackathon</span><span><span class="chip ok">live in de demo-site</span></span><span><i class="x"></i>onderdelen tonen · klik een vak voor uitleg</span></div></div></details></div>
 <figure class="sysf" id="sy-fig"><div class="gtog"><span class="sp"></span><button type="button" class="btn sm" id="sy-all" aria-pressed="false">Alles uitklappen</button><button type="button" class="btn sm" id="sy-txt" aria-pressed="false">Alle teksten tonen</button></div>
 <div class="sy-scroll"><div id="sy-svgs"></div></div></figure>
 <div class="kolom links"><div class="rijen" id="wp-sum">${sySum()}</div></div>`;
@@ -1875,7 +1990,7 @@ const IK_MAAN=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8
 /* scope inkorten voor het startscherm: de eerste twee delen (niveau en soort); de hele scope staat in de tooltip */
 const kortScope=s=>String(s||'').split(' · ').slice(0,2).join(' · ');
 
-/* ---------- weergave: start (zo leeg mogelijk: één vraag, één kaart) ---------- */
+/* ---------- weergave: start (de visuele gids, de casuskiezer en een wegwijzer naar alle delen) ---------- */
 const ik=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const IK_SYSTEEM=ik(`<rect x="3.5" y="4" width="7" height="5" rx="1.5"/><rect x="13.5" y="15" width="7" height="5" rx="1.5"/><path d="M7 9v4.5A1.5 1.5 0 0 0 8.5 15h5"/>`);
 const IK_SCHILD=ik(`<path d="M12 3.5 5 6v5.5c0 4.2 3 7.6 7 9 4-1.4 7-4.8 7-9V6z"/>`);
@@ -1886,27 +2001,49 @@ const IK_API=ik(`<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="m7.
 const IK_LIJST=ik(`<path d="M8.5 7h11M8.5 12h11M8.5 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/>`);
 const IK_VINK=ik(`<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/>`);
 const IK_BLAD=ik(`<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M10 12.5h5M10 16h5"/>`);
+const IK_SITE=ik(`<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 9.5h17M6.5 7.3h.01M9 7.3h.01"/>`);
+const IK_SLOT=ik(`<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>`);
+/* alle delen van /systeem/; velden: id, groep (gids|casus|uitleg|werkplaats|demo), titel, tekst, href, stand (actueel|historisch|prototype) */
+/* DELEN-BEGIN */const DELEN=[
+ {id:`system`,groep:`gids`,titel:`Hoe werkt ons systeem?`,tekst:`De visuele gids: database, matrix K×D v2, deepseek en Metis.`,href:`#system`,stand:`actueel`},
+ {id:`proef`,groep:`casus`,titel:`Casussen`,tekst:`Twee aanbestedingen van begin tot eind, met opgenomen runs.`,href:`#proef`,stand:`historisch`},
+ {id:`verschil`,groep:`casus`,titel:`Vergelijk de casussen`,tekst:`Wat verschilt tussen zaaksysteem en BAG, per stap.`,href:`#proef/zaaksysteem-saas/verschil`,stand:`historisch`},
+ {id:`seal`,groep:`uitleg`,titel:`Wat is SEAL?`,tekst:`Van label naar meetbare eisen per clausule.`,href:`#seal`,stand:`historisch`},
+ {id:`flow`,groep:`uitleg`,titel:`Het aanbestedingsproces`,tekst:`Zeven fasen, en wanneer eisen nog kunnen wijzigen.`,href:`#flow`,stand:`actueel`},
+ {id:`rules`,groep:`uitleg`,titel:`Wanneer liggen eisen vast?`,tekst:`Vergrendelpunten en juridische regels voor de inkoper.`,href:`#rules`,stand:`actueel`},
+ {id:`reference`,groep:`uitleg`,titel:`Naslag`,tekst:`De challenge-brief en achtergrond, doorzoekbaar.`,href:`#reference`,stand:`historisch`},
+ {id:`prototype`,groep:`werkplaats`,titel:`Prototype bronnen-eerst`,tekst:`Twee opgenomen runs op Hilversum ESB, stap voor stap.`,href:`#prototype`,stand:`prototype`},
+ {id:`test`,groep:`werkplaats`,titel:`API-testpagina`,tekst:`Probeer /api/meetbaar met een demo-aanvraag.`,href:`test/`,stand:`actueel`},
+ {id:`demo`,groep:`demo`,titel:`De demo-site`,tekst:`De site die de ambtenaar gebruikt, live op /.`,href:`/`,stand:`actueel`}
+];
+/* DELEN-EINDE */
+/* pictogram per doel (href), zodat DELEN alleen tekst en links bevat */
+const ST_IK={'#system':IK_SYSTEEM,'#seal':IK_SCHILD,'#flow':IK_ROUTE,'#rules':IK_SLOT,'#reference':IK_BOEK,'#proef':IK_CASUS,'#prototype':IK_KOLF,'test/':IK_API,'prototype/index.html':IK_KOLF,'/':IK_SITE};
+const ST_GROEPEN=[[`uitleg`,`Uitleg`],[`casus`,`Casussen`],[`werkplaats`,`Werkplaats`],[`demo`,`Live demo`]];
+const ST_STAND=[`historisch`,`prototype`];
 const ST_TABS=[[`overzicht`,`Overzicht`,IK_LIJST],[`kaarten`,`Beoordelen`,IK_VINK],[`pve`,`PvE`,IK_BLAD]];
 let stTab=`overzicht`;
 function viewStart(){
  const root=$('#v-start');
- root.innerHTML=`<svg class="st-merk" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="9" width="14" height="14" rx="3.5"/><path d="M13 4.5h6M13 27.5h6M4.5 13v6M27.5 13v6"/></svg>
-<h2 class="st-vraag" id="st-vraag">Welke aanbesteding wilt u meetbaar maken?</h2>
+ const held=DELEN.find(d=>d.groep===`gids`);
+ const regel=d=>`<a class="rij" href="${E(d.href)}">${ST_IK[d.href]||(d.href.endsWith('/verschil')?IK_VERGELIJK:IK_BLAD)}<span class="rij-t">${E(d.titel)}<small>${E(d.tekst)}</small></span>${ST_STAND.includes(d.stand)?`<span class="rij-m">${E(d.stand)}</span>`:''}</a>`;
+ const groepen=ST_GROEPEN.map(([g,naam])=>{const r=DELEN.filter(d=>d!==held&&d.groep===g);return r.length?`<section><h3>${naam}</h3>${r.map(regel).join('')}</section>`:''}).join('');
+ root.innerHTML=`${held?`<a class="bak st-held" href="${E(held.href)}"><div class="blok">${IK_SYSTEEM}<h2>${E(held.titel)}</h2><p>${E(held.tekst)}</p><span class="btn prim">Bekijk de gids ${IK_PIJL}</span></div></a>`:''}
+<h3 class="st-vraag" id="st-vraag">Welke aanbesteding wilt u meetbaar maken?</h3>
 <div class="bak st-bak">
 <div class="blok st-blok" role="group" aria-labelledby="st-vraag">
 <div class="st-keuzen" id="st-keuzen"></div>
 <div class="st-onder"><div class="seg-c" role="group" aria-label="Waar opent de casus?">${ST_TABS.map(([k,l,i])=>`<button type="button" data-tab="${k}" aria-pressed="${k===stTab}">${i}${l}</button>`).join('')}</div>
-<a class="btn prim rond" id="st-ga" href="#proef" aria-label="Open de hoofdcasus" title="Open de hoofdcasus">${IK_PIJL}</a></div>
+<a class="btn rond" id="st-ga" href="#proef" aria-label="Open de hoofdcasus" title="Open de hoofdcasus">${IK_PIJL}</a></div>
 </div>
-<div class="kin"><a class="kp" id="st-vergelijk" href="#proef" hidden>${IK_VERGELIJK}Vergelijk</a><a class="kp" href="#prototype">${IK_KOLF}Prototype</a><a class="kp rechts" href="test/">${IK_API}API-test</a></div>
 </div>
-<nav class="st-gids" aria-label="Uitleg"><a class="sug" href="#system">${IK_SYSTEEM}Hoe werkt het?</a><a class="sug" href="#seal">${IK_SCHILD}Wat is SEAL?</a><a class="sug" href="#flow">${IK_ROUTE}Het proces</a><a class="sug" href="#reference">${IK_BOEK}Naslag</a></nav>`;
+<nav class="st-delen" aria-label="Alle delen">${groepen}</nav>`;
  root.addEventListener('click',e=>{const b=e.target.closest('.seg-c button');if(!b)return;stTab=b.dataset.tab;$$('.seg-c button',root).forEach(x=>x.setAttribute('aria-pressed',x===b));stLinks()});
 }
 function stLinks(){
  $$('#st-keuzen a').forEach(a=>{a.href=`#proef/${a.dataset.casus}/${stTab}`});
  const ga=$('#st-ga');if(ga&&HOOFD)ga.href=`#proef/${HOOFD}/${stTab}`;
- const vg=$('#st-vergelijk');if(vg&&HOOFD){vg.href=`#proef/${HOOFD}/verschil`;vg.hidden=false}
+ if(HOOFD)$$('#v-start .st-delen a[href$="/verschil"]').forEach(a=>{a.href=`#proef/${HOOFD}/verschil`});
 }
 
 /* ---------- schil: zijbalk, lade, inklappen, thema ---------- */
