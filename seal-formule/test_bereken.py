@@ -1,71 +1,81 @@
 """Tests voor bereken.py (formule versie 3); voorbeelden en parameters komen uit seal-formule.yaml."""
 import itertools
-import os
+from pathlib import Path
 
 import pytest
 import yaml
 
 import bereken as B
-from bereken import (DOELEN, SCOPE, bereken, bereken_pakket, gevoeligheid, scope_van,
+from bereken import (DOELEN, MATRIX, SCOPE, bereken, bereken_pakket, gevoeligheid, matrix_klasse, scope_van,
                      sovereignty_score, voldoet)
 
-MAP = os.path.dirname(os.path.abspath(__file__))
-with open(os.path.join(MAP, "seal-formule.yaml"), encoding="utf-8") as f:
-    YAML = yaml.safe_load(f)
-
-VOORBEELDEN = YAML["voorbeelden"]
+YAML = yaml.safe_load((Path(__file__).parent / "seal-formule.yaml").read_text(encoding="utf-8"))
+VOORBEELDEN, IJKSET = YAML["voorbeelden"], YAML["ijkset"]
 BRON = "Wet X, artikel Y (test)"
-SCOPES = list(SCOPE)
-# (taak, bereik, tijd, vervangtijd, gegevens, ondergrens, wettelijk_minimum, scope, toegang_uitgesloten)
-NAMEN = ["taak", "bereik", "tijd", "vervangtijd", "gegevens", "ondergrens", "wettelijk_minimum", "scope",
-         "toegang_uitgesloten"]
+FACTOREN = ("taak", "bereik", "tijd", "vervangtijd", "gegevens")
+NAMEN = [*FACTOREN, "ondergrens", "wettelijk_minimum", "scope", "toegang_uitgesloten"]
+
+
 def geldig(c):
     """Taak 4 (vitaal) vraagt bereik >= 3 en tijd >= 3; andere invoer weigert bereken.py met een ValueError."""
     return not (c[0] == 4 and (c[1] < 3 or c[2] < 3))
 
 
 ROOSTER = [c for c in itertools.product(range(5), range(5), range(5), range(5), range(5), (0, 3), (0, 1, 3, 4),
-                                        SCOPES, (False, True)) if geldig(c)]
+                                        list(SCOPE), (False, True)) if geldig(c)]
 _CACHE = {}
-
-
-def kw(c):
-    d = dict(zip(NAMEN, c))
-    d["wettelijk_bron"] = BRON if d["wettelijk_minimum"] else ""
-    return d
 
 
 def uitkomst(c):
     if c not in _CACHE:
-        _CACHE[c] = bereken(**kw(c))
+        invoer = dict(zip(NAMEN, c))
+        _CACHE[c] = bereken(**invoer, wettelijk_bron=BRON if invoer["wettelijk_minimum"] else "")
     return _CACHE[c]
 
 
-def met(c, naam, waarde):
-    lijst = list(c)
-    lijst[NAMEN.index(naam)] = waarde
-    return tuple(lijst)
+def buren(c):
+    """Alle geldige invoer die in een van de vijf factoren precies een stap hoger ligt."""
+    for i, naam in enumerate(FACTOREN):
+        hoger = c[:i] + (c[i] + 1,) + c[i + 1:]
+        if c[i] < 4 and geldig(hoger):
+            yield naam, hoger
+
+
+def stappen_zonder_verhoging():
+    """Buurparen zonder ondergrens en wettelijk minimum, beide met een SEAL-uitkomst."""
+    for c in ROOSTER:
+        if c[5] or c[6] or uitkomst(c)["streefniveau"] is None:
+            continue
+        for naam, c1 in buren(c):
+            if uitkomst(c1)["streefniveau"] is not None:
+                yield naam, c, uitkomst(c), uitkomst(c1)
 
 
 def binnen(uit):
     return [d for d in DOELEN if uit["per_doel"][d] is not None]
 
 
+def alle(waarde):
+    return {d: waarde for d in DOELEN}
+
+
+AUDIT = alle("audit")
+
+
+def invoer_van(v):
+    return {k: x for k, x in v.items() if not k.startswith("verwacht") and k not in ("naam", "uitleg")}
+
+
 @pytest.mark.parametrize("v", VOORBEELDEN, ids=[v["naam"] for v in VOORBEELDEN])
 def test_voorbeeld(v):
-    invoer = {k: x for k, x in v.items() if not k.startswith("verwacht") and k != "naam"}
-    uit = bereken(**invoer)
+    uit = bereken(**invoer_van(v))
     assert uit["streefniveau"] == v["verwacht_streef"]
     assert uit["eisniveau"] == v["verwacht_eis"]
 
 
-IJKSET = YAML["ijkset"]
-
-
 @pytest.mark.parametrize("v", IJKSET, ids=[v["naam"] for v in IJKSET])
 def test_ijkset(v):
-    invoer = {k: x for k, x in v.items() if not k.startswith("verwacht") and k not in ("naam", "uitleg")}
-    uit = bereken(**invoer)
+    uit = bereken(**invoer_van(v))
     assert uit["streefniveau"] == v["verwacht_streef"] and uit["eisniveau"] == v["verwacht_eis"]
 
 
@@ -109,8 +119,7 @@ def test_rooster_niveaus_en_eis_kleiner_gelijk_streef():
     fouten = []
     for c in ROOSTER:
         uit = uitkomst(c)
-        wm = c[NAMEN.index("wettelijk_minimum")]
-        eff = uit["scope_gerekend"]
+        wm, eff = c[6], uit["scope_gerekend"]
         if not binnen(uit):
             if uit["streefniveau"] is not None or uit["eisniveau"] is not None:
                 fouten.append(("scope geen met uitkomst", c))
@@ -154,13 +163,8 @@ def test_monotonie():
         laag = uitkomst(c)
         if not binnen(laag):
             continue
-        for naam in ("taak", "bereik", "tijd", "vervangtijd", "gegevens"):
-            w = c[NAMEN.index(naam)]
-            if w == 4:
-                continue
-            if not geldig(met(c, naam, w + 1)):
-                continue
-            hoog = uitkomst(met(c, naam, w + 1))
+        for naam, c1 in buren(c):
+            hoog = uitkomst(c1)
             for d in binnen(laag):
                 if d in binnen(hoog):
                     if hoog["per_doel"][d] < laag["per_doel"][d]:
@@ -176,27 +180,12 @@ def test_geen_sprong_streef_en_eis():
     Streefniveau: hooguit 1, behalve de bewuste uitzondering van de combinatieregel (zie test hieronder).
     Laat falen staan: tegenvoorbeelden rapporteren, niet de test versoepelen."""
     fouten = []
-    for c in ROOSTER:
-        if c[5] or c[6]:
-            continue
-        u0 = uitkomst(c)
-        if u0["streefniveau"] is None:
-            continue
-        for naam in ("taak", "bereik", "tijd", "vervangtijd", "gegevens"):
-            w = c[NAMEN.index(naam)]
-            if w == 4:
-                continue
-            c1 = met(c, naam, w + 1)
-            if not geldig(c1):
-                continue
-            u1 = uitkomst(c1)
-            if u1["streefniveau"] is None:
-                continue
-            if abs(u1["eisniveau"] - u0["eisniveau"]) > 1:
-                fouten.append(("eis", naam, c, u0["eisniveau"], u1["eisniveau"]))
-            if abs(u1["streefniveau"] - u0["streefniveau"]) > 1:
-                if not (u0["combinatieregel"] != u1["combinatieregel"]):   # alleen de combinatieregel mag springen
-                    fouten.append(("streef", naam, c, u0["streefniveau"], u1["streefniveau"]))
+    for naam, c, u0, u1 in stappen_zonder_verhoging():
+        if abs(u1["eisniveau"] - u0["eisniveau"]) > 1:
+            fouten.append(("eis", naam, c, u0["eisniveau"], u1["eisniveau"]))
+        # alleen de combinatieregel mag het streefniveau laten springen
+        if abs(u1["streefniveau"] - u0["streefniveau"]) > 1 and u0["combinatieregel"] == u1["combinatieregel"]:
+            fouten.append(("streef", naam, c, u0["streefniveau"], u1["streefniveau"]))
     assert not fouten, (len(fouten), fouten[:10])
 
 
@@ -204,24 +193,11 @@ def test_streefsprong_alleen_door_combinatieregel():
     """De uitzondering is expliciet: elke streefsprong groter dan 1 komt uit de combinatieregel
     (G >= 3, vervangtijd >= 3, U >= 2 geeft streefniveau 4 op SOV-2, SOV-3 en SOV-7). De minimumeis springt niet."""
     sprongen = 0
-    for c in ROOSTER:
-        if c[5] or c[6]:
-            continue
-        u0 = uitkomst(c)
-        if u0["streefniveau"] is None:
-            continue
-        for naam in ("taak", "bereik", "tijd", "vervangtijd", "gegevens"):
-            w = c[NAMEN.index(naam)]
-            c1 = met(c, naam, w + 1) if w < 4 else None
-            if c1 is None or not geldig(c1):
-                continue
-            u1 = uitkomst(c1)
-            if u1["streefniveau"] is None:
-                continue
-            if abs(u1["streefniveau"] - u0["streefniveau"]) > 1:
-                sprongen += 1
-                assert u0["combinatieregel"] != u1["combinatieregel"] and u1["streefniveau"] == 4, (naam, c)
-                assert abs(u1["eisniveau"] - u0["eisniveau"]) <= 1, (naam, c)
+    for naam, c, u0, u1 in stappen_zonder_verhoging():
+        if abs(u1["streefniveau"] - u0["streefniveau"]) > 1:
+            sprongen += 1
+            assert u0["combinatieregel"] != u1["combinatieregel"] and u1["streefniveau"] == 4, (naam, c)
+            assert abs(u1["eisniveau"] - u0["eisniveau"]) <= 1, (naam, c)
     assert sprongen > 0   # de uitzondering bestaat echt; zie YAML open_keuze
 
 
@@ -292,7 +268,7 @@ def test_scope_geen_zonder_minimum_geeft_niets():
     assert uit["streefniveau"] is None and uit["eisniveau"] is None
     assert all(uit["per_doel"][d] is None and uit["vorm"][d] == "n.v.t." for d in DOELEN)
     with pytest.raises(ValueError):
-        voldoet({d: 3 for d in DOELEN}, uit)
+        voldoet(alle(3), uit)
     with pytest.raises(ValueError):
         sovereignty_score({}, uit)
 
@@ -322,27 +298,27 @@ def test_voldoet_digid_profiel():
     uit = bereken(4, 4, 4, 3, gegevens=2)
     assert uit["streefniveau"] == 4 and uit["eisniveau"] == 3
     assert uit["vorm"]["SOV-4"] == "eis op 3, gunning naar 4"
-    ok, tekort = voldoet({d: 3 for d in DOELEN}, uit, {d: "audit" for d in DOELEN})
+    ok, tekort = voldoet(alle(3), uit, AUDIT)
     assert ok and not tekort
-    ok, tekort = voldoet({d: 2 for d in DOELEN}, uit, {d: "audit" for d in DOELEN})
+    ok, tekort = voldoet(alle(2), uit, AUDIT)
     assert not ok and "SOV-2" in tekort
 
 
 def test_voldoet_zelfverklaring_faalt_vanaf_eis_twee():
     uit = bereken(3, 2, 2, 3, gegevens=2)   # eis 2 op SOV-2
     assert uit["eis"]["SOV-2"] == 2
-    ok, tekort = voldoet({d: 4 for d in DOELEN}, uit, {d: "zelfverklaring" for d in DOELEN})
+    ok, tekort = voldoet(alle(4), uit, alle("zelfverklaring"))
     assert not ok and tekort["SOV-2"] == (1, 2)
-    ok, _ = voldoet({d: 4 for d in DOELEN}, uit)           # zonder bewijs
+    ok, _ = voldoet(alle(4), uit)           # zonder bewijs
     assert not ok
-    ok, _ = voldoet({d: 2 for d in DOELEN}, uit, {d: "certificaat" for d in DOELEN})
+    ok, _ = voldoet(alle(2), uit, alle("certificaat"))
     assert ok
 
 
 def test_ondergrens_atlas_twee_met_bewijs():
     uit = bereken(1, 1, 1, 0, gegevens=1)
     assert uit["eisniveau"] == 2
-    ok, _ = voldoet({d: 2 for d in DOELEN}, uit, {d: "audit" for d in DOELEN})
+    ok, _ = voldoet(alle(2), uit, AUDIT)
     assert ok
 
 
@@ -352,11 +328,10 @@ def test_voldoet_tekort_per_doel_over_rooster():
         uit = uitkomst(c)
         if uit["eisniveau"] is None:
             continue
-        bewijs = {d: "audit" for d in DOELEN}
-        ok, _ = voldoet({d: 4 for d in DOELEN}, uit, bewijs)
+        ok, _ = voldoet(alle(4), uit, AUDIT)
         if not ok:
             fouten.append(("4 overal met bewijs moet voldoen", c))
-        ok0, tekort = voldoet({d: 0 for d in DOELEN}, uit, bewijs)
+        ok0, tekort = voldoet(alle(0), uit, AUDIT)
         if ok0 != (uit["eisniveau"] == 0):
             fouten.append(("0 overal", c))
     assert not fouten, fouten[:5]
@@ -364,26 +339,24 @@ def test_voldoet_tekort_per_doel_over_rooster():
 
 def test_sovereignty_score_bereik_en_stijgend():
     uit = bereken(3, 3, 3, 3, gegevens=2)
-    bewijs = {d: "audit" for d in DOELEN}
     vorige = -1
     for n in range(5):
-        s = sovereignty_score({d: n for d in DOELEN}, uit, bewijs)
+        s = sovereignty_score(alle(n), uit, AUDIT)
         assert 0 <= s <= 100 and s > vorige
         vorige = s
-    assert sovereignty_score({d: 0 for d in DOELEN}, uit, bewijs) == 0
-    assert sovereignty_score({d: 4 for d in DOELEN}, uit, bewijs) == 100
+    assert sovereignty_score(alle(0), uit, AUDIT) == 0
+    assert sovereignty_score(alle(4), uit, AUDIT) == 100
     # zonder bewijs telt niveau boven 1 als 1
-    assert sovereignty_score({d: 4 for d in DOELEN}, uit) == sovereignty_score({d: 1 for d in DOELEN}, uit)
+    assert sovereignty_score(alle(4), uit) == sovereignty_score(alle(1), uit)
     # per doel stijgend
-    basis = {d: 1 for d in DOELEN}
+    basis = alle(1)
     for d in DOELEN:
-        hoger = dict(basis, **{d: 3})
-        assert sovereignty_score(hoger, uit, bewijs) > sovereignty_score(basis, uit, bewijs)
+        assert sovereignty_score(dict(basis, **{d: 3}), uit, AUDIT) > sovereignty_score(basis, uit, AUDIT)
 
 
 def test_sovereignty_score_alleen_doelen_binnen_scope():
     uit = bereken(3, 3, 3, 3, scope="beheer")
-    assert sovereignty_score({d: 4 for d in DOELEN}, uit, {d: "audit" for d in DOELEN}) == 100
+    assert sovereignty_score(alle(4), uit, AUDIT) == 100
 
 
 def test_pakket_per_doel_maximum_en_advies():
@@ -412,7 +385,7 @@ def test_gevoeligheid():
     g = gevoeligheid(taak=3, bereik=2, tijd=2, vervangtijd=3, gegevens=2)
     assert g["eisniveau"] == bereken(3, 2, 2, 3, gegevens=2)["eisniveau"]
     for f, stappen in g["bepalende_scores"].items():
-        assert f in ("taak", "bereik", "tijd", "vervangtijd", "gegevens")
+        assert f in FACTOREN
         assert set(stappen) <= {"omlaag", "omhoog"}
     # een invoer waar niets verandert geeft geen advies
     g0 = gevoeligheid(taak=1, bereik=1, tijd=1, vervangtijd=1, gegevens=2, scope="geen", toegang_uitgesloten=True)
@@ -435,16 +408,12 @@ def test_uitvoer_bevat_verplichte_velden():
     {"taak": 1.5}, {"taak": None}, {"taak": True}, {"vervangtijd": None},
 ])
 def test_ongeldige_invoer(kwargs):
-    basis = dict(taak=1, bereik=1, tijd=1, vervangtijd=1)
-    basis.update(kwargs)
     with pytest.raises(ValueError):
-        bereken(**basis)
+        bereken(**dict(dict(taak=1, bereik=1, tijd=1, vervangtijd=1), **kwargs))
 
 
 def test_zeer_gevoelige_gegevens_alleen_geven_al_een_hoog_niveau():
     # Wens opdrachtgever 9 dec 19:30: ook zonder uitvalimpact en bij snelle vervangbaarheid.
-    import itertools
-    from bereken import bereken
     for taak, bereik, tijd, vervangtijd in itertools.product(range(4), range(5), range(5), range(5)):
         assert bereken(taak, bereik, tijd, vervangtijd, 3)["eisniveau"] >= 3
         assert bereken(taak, bereik, tijd, vervangtijd, 4)["eisniveau"] == 4
@@ -453,8 +422,6 @@ def test_zeer_gevoelige_gegevens_alleen_geven_al_een_hoog_niveau():
 
 
 def test_bondgenoot_verlaging():
-    import itertools, pytest
-    from bereken import bereken, DOELEN
     with pytest.raises(ValueError):
         bereken(3, 3, 3, 4, 2, bondgenoot=1)                      # zonder verdrag geen verlaging
     v = "Verdrag X, getekend 2027, geoefend 2027"
@@ -471,13 +438,11 @@ def test_bondgenoot_verlaging():
 
 
 def test_matrix_k_d_geeft_dezelfde_eis_als_de_formule():
-    import itertools
-    from bereken import bereken, matrix_klasse, MATRIX
     v = "Verdrag X"
     n = 0
     for t, b, ti, vt, g, sc, bg in itertools.product(range(5), range(5), range(5), range(5), range(5),
                                                     ("cloud", "beheer"), (0, 1)):
-        if t == 4 and (b < 3 or ti < 3):
+        if not geldig((t, b, ti)):
             continue
         uit = bereken(t, b, ti, vt, g, scope=sc, bondgenoot=bg, bondgenoot_verdrag=v if bg else "")
         m = matrix_klasse(uit)
