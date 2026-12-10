@@ -462,8 +462,8 @@ def maak_sjabloon_teksten_js(bronnen, pad):
     )
     js = (
         '(function (root) {\n  var CS = root.CS = root.CS || {};\n  // ' + bronnen['disclaimer']
-        + '\n  // Gegenereerd uit de eisenmatrix (bronnenoverzicht-aanbestedingscontracten.xlsx). Alleen data, geen logica.\n  CS.sjabloonTeksten = '
-        + json.dumps(obj, ensure_ascii=False, indent=2).replace('\n', '\n  ')
+        + '\n  // Gegenereerd door contracten/generator/maak.py uit contracten/regels/eisen.yaml en generator/bron/. Alleen data, niet met de hand wijzigen.\n  CS.sjabloonTeksten = '
+        + json.dumps(obj, ensure_ascii=False, separators=(',', ':'))
         + ';\n  if (typeof module !== "undefined" && module.exports) { module.exports = CS.sjabloonTeksten; }\n})(typeof window !== "undefined" ? window : globalThis);\n'
     )
     os.makedirs(os.path.dirname(pad), exist_ok=True)
@@ -478,8 +478,8 @@ def maak_tendersoorten_js(bronnen, pad):
              for t in bronnen['tendersoorten']]
     js = (
         '(function (root) {\n  var CS = root.CS = root.CS || {};\n  // ' + bronnen['disclaimer']
-        + '\n  // Gegenereerd uit generator/tenders.py. Alleen data, geen logica.\n  CS.tendersoorten = '
-        + json.dumps(items, ensure_ascii=False, indent=2).replace('\n', '\n  ')
+        + '\n  // Gegenereerd door contracten/generator/maak.py uit generator/bron/tendersoorten.yaml. Alleen data, niet met de hand wijzigen.\n  CS.tendersoorten = '
+        + json.dumps(items, ensure_ascii=False, separators=(',', ':'))
         + ';\n  if (typeof module !== "undefined" && module.exports) { module.exports = CS.tendersoorten; }\n})(typeof window !== "undefined" ? window : globalThis);\n'
     )
     os.makedirs(os.path.dirname(pad), exist_ok=True)
