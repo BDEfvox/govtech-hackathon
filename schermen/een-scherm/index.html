@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eisenset in één scherm</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="lettertype.css">
+<link rel="stylesheet" href="scherm.css">
+</head>
+<body>
+<a class="sla-over" href="#resultaat">Naar het resultaat</a>
+
+<div class="blad">
+  <aside id="keuzes" class="keuzes" aria-label="Uw keuzes"></aside>
+
+  <main id="resultaat" class="resultaat" tabindex="-1">
+    <header id="kop" class="kop"></header>
+    <div id="inhoud" class="inhoud"></div>
+  </main>
+</div>
+
+<div class="onderbalk">
+  <button id="open-keuzes" type="button" class="knop hoofd groot" aria-controls="keuzes" aria-expanded="false">Uw keuzes</button>
+</div>
+
+<!-- Zegt na elke wijziging in woorden wat er veranderde, ook als de rest achter de lade ligt. -->
+<p id="melder" class="alleen-lezer" role="status" aria-live="polite" aria-atomic="true"></p>
+
+<!-- Alleen bij afdrukken zichtbaar: het document van het dossier. -->
+<div id="afdruk" class="afdruk" aria-hidden="true"></div>
+
+<noscript><p>Dit scherm heeft JavaScript nodig.</p></noscript>
+<script src="../../kern/dist/kern.js"></script>
+<script src="scherm.js"></script>
+</body>
+</html>
