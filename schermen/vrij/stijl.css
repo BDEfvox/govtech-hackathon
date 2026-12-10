@@ -53,7 +53,7 @@ a { color: var(--accent); }
 
 /* ---------- kop en vel ---------- */
 .balk, .inleiding, .vel, .voet { max-width: 820px; margin-left: auto; margin-right: auto; }
-.balk { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px 0; font-size: 14px; color: var(--bij); }
+.balk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px 0; font-size: 14px; color: var(--bij); }
 .balk .merknaam { font-weight: 600; letter-spacing: .01em; }
 .inleiding { padding: 36px 24px 18px; }
 .inleiding h1 { font-size: 15px; font-weight: 600; color: var(--bij); }
@@ -238,6 +238,9 @@ mark { background: var(--let-zacht); color: var(--let); border-radius: 4px; padd
 @media (max-width: 640px) {
   body { font-size: 16.5px; }
   .balk { padding: 14px 16px 0; }
+  .balk .knop { min-height: 44px; padding: 4px 12px; font-size: 14px; }
+  .balk .knop.stil { padding: 4px 6px; }
+  .balk .knoppen { gap: 6px; }
   .inleiding { padding: 22px 16px 14px; }
   .vel { border-radius: 0; }
   .kop { grid-template-columns: 26px minmax(0, 1fr) 14px; column-gap: 10px; padding: 18px 16px; }
@@ -272,10 +275,32 @@ mark { background: var(--let-zacht); color: var(--let); border-radius: 4px; padd
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
+/* ---------- begrippen, bronnen en wat veranderde ---------- */
+.bronregel { display: block; font-size: 13px; color: var(--bij); overflow-wrap: anywhere; }
+.begrip .bronregel { margin-top: 2px; }
+details.begrip > summary { cursor: pointer; font-size: 14.5px; font-weight: 600; color: var(--accent); padding: 4px 0; }
+.sport .begrip, .sport .redenvraag { grid-column: 1 / -1; }
+.stappen { list-style: decimal; padding-left: 20px; font-size: 15px; }
+.stappen li + li { margin-top: 8px; }
+.eisbron[data-openbaar=nee] { color: var(--let); }
+.veranderd { font-size: 15px; font-weight: 600; }
+.voorbeeldmerk { font-size: 14px; font-weight: 600; color: var(--let); background: var(--let-zacht); border-radius: 10px; padding: 6px 12px; }
+#voorbeelden .knoppen .knop { text-align: left; border-radius: 14px; }
+
 /* ---------- afdrukken: alleen het contract ---------- */
+#afdruk { display: none; }
+@page { size: A4; margin: 18mm 16mm; }
 @media print {
+  :root { color-scheme: light; }
   body { background: #fff; }
-  body * { visibility: hidden; }
-  .papier, .papier * { visibility: visible; }
-  .papier { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; padding: 0; margin: 0; }
+  body > * { display: none !important; }
+  body > #afdruk { display: block !important; }
+  .papier { box-shadow: none; padding: 0; margin: 0; border-radius: 0; font-size: 11pt; }
+  .papier .stempel { top: 0; right: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .papier .tabelwikkel { overflow: visible; }
+  .papier table { min-width: 0; table-layout: auto; }
+  .papier th { white-space: normal; }
+  .papier td { overflow-wrap: break-word; }
+  .papier h4, .papier h5, .papier h6 { break-after: avoid; }
+  .papier tr { break-inside: avoid; }
 }

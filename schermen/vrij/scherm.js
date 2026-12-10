@@ -1,26 +1,26 @@
 // Zes zinnen: het scherm van de variant "vrij".
 // De pagina is één tekst van zes zinnen over het dossier. Elke zin is een knop die zijn eigen diepte opent.
 // Alles wat over niveau, eisen, Kantoor en contract op het scherm staat komt uit de kern (window.Kern):
-// het scherm rekent niet, telt niet en bedenkt geen redenen. "Wat als"-getallen (welk antwoord bepaalt het
-// niveau, wat het zonder zou zijn) vraagt het scherm aan Kern.bepaalNiveau met een andere invoer.
+// het scherm rekent niet, telt niet en bedenkt geen redenen. Begrippen komen uit Kern.naslag().begrippen,
+// wat veranderde uit Kern.verschil. Dossier en Kantoor staan in de gedeelde opslag (../gedeeld/opslag.js);
+// onder een eigen sleutel bewaart dit scherm alleen de ingevulde naam van de ambtenaar.
 (function () {
   'use strict';
-  var Kern = window.Kern;
-  if (!Kern) { document.getElementById('geen-kern').hidden = false; return; }
+  var Kern = window.Kern, Opslag = window.Opslag;
+  if (!Kern || !Opslag) { document.getElementById('geen-kern').hidden = false; return; }
 
   var naslag = Kern.naslag();
   var SLEUTEL = 'schermen-vrij-zes-zinnen';
   var ZINNEN = ['wat', 'gegevens', 'niveau', 'eisen', 'kantoor', 'contract'];
   // Woorden voor vaste codes van de kern (de kern geeft hier zelf geen gewone-taalnaam voor).
-  var BEPALEND = { K: 'de soort inkoop', D: 'de gegevens', beide: 'de soort inkoop en de gegevens samen', verzwaring: 'een verzwarende regel', 'wettelijk-minimum': 'een wettelijk minimum' };
-  var ZAAKSOORT = { 'eis-toevoegen': 'Eis toevoegen', 'eis-weghalen': 'Eis weghalen', 'eis-wijzigen': 'Eis wijzigen', 'niveau-verlagen': 'Niveau verlagen', rechtmatigheid: 'Eisen beoordelen' };
-  var STATUS = { geldt: 'geldt', 'wacht-op-kantoor': 'wacht op het Kantoor', goedgekeurd: 'goedgekeurd', afgewezen: 'afgewezen', ingetrokken: 'ingetrokken', aangepast: 'aangepast goedgekeurd', open: 'wacht op besluit' };
-  var VORMEN = [['docx', 'Word'], ['html', 'Webpagina'], ['markdown', 'Markdown'], ['csv', 'Tabel (CSV)']];
+  var ZAAKSOORT = { 'eis-toevoegen': 'Eis toevoegen', 'eis-weghalen': 'Eis weghalen', 'eis-wijzigen': 'Eis wijzigen', 'niveau-verlagen': 'Niveau verlagen', rechtmatigheid: 'Eisen beoordelen', 'ter-kennisname': 'Ter kennisname, eis weggehaald' };
+  var STATUS = { geldt: 'geldt', 'wacht-op-kantoor': 'wacht op het Kantoor', goedgekeurd: 'goedgekeurd', afgewezen: 'afgewezen', ingetrokken: 'ingetrokken', aangepast: 'aangepast goedgekeurd', open: 'wacht op besluit', vraag: 'wacht op uw antwoord' };
+  var VORMEN = [['html', 'Webpagina'], ['markdown', 'Markdown'], ['csv', 'Tabel (CSV)'], ['json', 'Gegevens (JSON)']];   // Word staat altijd bovenaan
 
-  var stand = { dossier: null, kantoor: null, naam: '', jurist: '' };
+  var stand = { dossier: null, naam: '' };
   var ui = { open: null, zoek: '', alles: false, actief: 0, herkend: null, vraagReden: null, fout: '', wis: false,
-    eisen: { tab: 'gelden', zoek: '', open: null, formulier: null }, niveauNaar: null, intrek: null, spel: false, papier: false, meerOpdracht: false,
-    focusNa: null, vorige: {}, vormen: null };
+    eisen: { tab: 'gelden', zoek: '', open: null, formulier: null }, niveauNaar: null, intrek: null, papier: false, meerOpdracht: false, voorbeelden: false,
+    open_: {}, focusNa: null, vorige: {}, vormen: null, verschil: '', kantoorGezien: '' };
   var doc = null;      // het document zonder delen: titel, stempel en de tellingen van de kern
   var koppen = {}, panelen = {}, rijen = {};
 
@@ -47,7 +47,7 @@
   function reeks(xs) { return xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' en ' + xs[xs.length - 1]; }
   function datum(iso) { try { return new Date(iso).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return iso; } }
   function nu() { return new Date().toISOString(); }
-  function door() { return { wie: stand.naam || 'Ambtenaar (naam niet opgegeven)', rol: 'ambtenaar', wanneer: nu() }; }
+  function door() { return { wie: stand.naam || 'Ambtenaar (naam niet ingevuld)', rol: 'ambtenaar', wanneer: nu() }; }
   function zeg(tekst) { var m = document.getElementById('meld'); m.textContent = ''; setTimeout(function () { m.textContent = tekst; }, 30); }
   // Tekst met open plekken: "[INVULLEN: …]" krijgt een markering, de tekst zelf blijft die van de kern.
   function metPlekken(tekst) {
@@ -57,55 +57,60 @@
     return uit;
   }
 
+  // Een term van de kern met uitleg en vindplaats. Zonder `dicht` staat hij er direct, anders achter "Wat betekent …?".
+  function begrip(id, dicht) {
+    var x = naslag.begrippen.filter(function (y) { return y.id === id; })[0];
+    var inhoud = [el('p', { class: 'uitleg' }, [dicht ? null : b(x.naam + '. '), x.uitleg]), el('p', { class: 'bronregel', tekst: 'Bron: ' + x.bron })];
+    if (!dicht) return el('div', { class: 'begrip', 'data-begrip': id }, inhoud);
+    return uitklap('begrip-' + id, 'Wat betekent ' + x.naam + '?', inhoud, 'begrip', { 'data-begrip': id });
+  }
+  // Een <details> die na opnieuw tekenen open blijft.
+  function uitklap(id, kop, kinderen, klasse, attrs) {
+    var d = el('details', Object.assign({ class: klasse || 'meer', id: id, open: !!ui.open_[id] }, attrs || {}), [el('summary', { tekst: kop })].concat(kinderen));
+    d.addEventListener('toggle', function () { ui.open_[id] = d.open; });
+    return d;
+  }
+
   // ------------------------------------------------------------------------------------------ stand
   function vast() { return stand.dossier.status === 'definitief'; }
-  function bewaar() {
-    try { localStorage.setItem(SLEUTEL, JSON.stringify({ dossier: Kern.bewaar(stand.dossier), kantoor: stand.kantoor, naam: stand.naam, jurist: stand.jurist })); } catch (e) { /* zonder opslag werkt de pagina ook */ }
+  function bewaarNaam() {
+    try { localStorage.setItem(SLEUTEL, JSON.stringify({ naam: stand.naam })); } catch (e) { /* zonder opslag werkt de pagina ook */ }
   }
-  function laad() {
-    try {
-      var o = JSON.parse(localStorage.getItem(SLEUTEL) || 'null');
-      if (!o) return false;
-      stand.dossier = Kern.laad(o.dossier); stand.kantoor = o.kantoor || null; stand.naam = o.naam || ''; stand.jurist = o.jurist || '';
-      return true;
-    } catch (e) { return false; }
+  function leesNaam() {
+    try { var o = JSON.parse(localStorage.getItem(SLEUTEL) || 'null'); stand.naam = o && typeof o.naam === 'string' ? o.naam : ''; } catch (e) { stand.naam = ''; }
   }
-  function nieuwDossier() { stand.dossier = Kern.beginDossier({}, door()); stand.kantoor = null; }
-  function zet(dossier) { stand.dossier = dossier; ui.fout = ''; bewaar(); }
-  function zegStand() {
-    var n = stand.dossier.niveau;
-    zeg('Niveau ' + n.geldend + (n.bepalend === 'onbekend' ? ', voorlopig' : '') + '. ' + doc.tellingen.gekozen + ' eisen.');
+  // Besluiten van het gedeelde Kantoor in het dossier. Geeft hetzelfde object terug als er niets nieuws is.
+  function metKantoor(d) { return d.status === 'definitief' ? d : Kern.verwerkBesluiten(d, Opslag.leesKantoor(), nu()); }
+  function nieuwDossier() { stand.dossier = metKantoor(Kern.beginDossier({}, door())); ui.verschil = ''; }
+  function zet(dossier) {
+    var voor = stand.dossier;
+    stand.dossier = metKantoor(dossier);
+    ui.verschil = Kern.verschil(voor, stand.dossier).zin;
+    ui.fout = '';
+    Opslag.schrijfDossier(stand.dossier);
+    bewaarNaam();
   }
+  function zegStand() { zeg('Niveau ' + stand.dossier.niveau.geldend + (stand.dossier.niveau.voorlopig ? ', voorlopig' : '') + '. ' + ui.verschil); }
   // Voert een actie op de kern uit; een weigering van de kern komt als melding in het open paneel.
   function probeer(actie) {
     try { actie(); return true; } catch (e) { ui.fout = e && e.message ? e.message : String(e); teken(); return false; }
   }
 
-  // ---------------------------------------------------------------------- vragen aan de kern: wat als
+  // ------------------------------------------------------------------------------------------ vragen aan het dossier
   function antw(id) { return stand.dossier.invoer.gegevens[id] || 'weet-ik-niet'; }
-  function soort() { var id = stand.dossier.invoer.tendersoort; return naslag.tendersoorten.filter(function (t) { return t.id === id; })[0] || null; }
+  function soortVan(id) { return naslag.tendersoorten.filter(function (t) { return t.id === id; })[0] || null; }
+  function soort() { return soortVan(stand.dossier.invoer.tendersoort); }
   function gegevensNu() { var g = {}; naslag.gegevenssoorten.forEach(function (s) { g[s.id] = antw(s.id); }); return g; }
-  function alleNee() { var g = {}; naslag.gegevenssoorten.forEach(function (s) { g[s.id] = 'nee'; }); return g; }
-  function alsof(gegevens) { return Kern.bepaalNiveau(Object.assign({}, stand.dossier.invoer, { gegevens: gegevens })).eis; }
-  function bandVan(id) { var g = alleNee(); g[id] = 'ja'; return alsof(g); }          // het niveau als alleen dit erin staat
-  function bodem() { return alsof(alleNee()); }                                      // het niveau zonder al deze gegevens
-  function zeker() { var g = gegevensNu(); Object.keys(g).forEach(function (k) { if (g[k] !== 'ja') g[k] = 'nee'; }); return alsof(g); }
-  // Welke antwoorden dragen het niveau, en wat zou het zonder zijn?
-  function bepalers() {
-    var n = stand.dossier.niveau;
-    if (n.eis <= bodem()) return null;
-    var wie = naslag.gegevenssoorten.filter(function (s) { return antw(s.id) !== 'nee' && bandVan(s.id) === n.eis; });
-    if (!wie.length) return null;
-    var g = gegevensNu(); wie.forEach(function (s) { g[s.id] = 'nee'; });
-    return { soorten: wie, zonder: alsof(g), onbekend: wie.some(function (s) { return antw(s.id) === 'weet-ik-niet'; }) };
-  }
   function eisVan(id) { return stand.dossier.eisen.filter(function (e) { return e.id === id; })[0] || null; }
   function actieveWijziging(test) { return stand.dossier.wijzigingen.filter(function (w) { return (w.status === 'geldt' || w.status === 'wacht-op-kantoor') && test(w); })[0] || null; }
-  function zakenVanDossier() { return stand.kantoor ? stand.kantoor.zaken.filter(function (z) { return z.herkomst.dossierId === stand.dossier.id; }) : []; }
-  function nogVersturen() {
-    return stand.dossier.eisen.some(function (e) { return e.status === 'gekozen' && e.rechtmatigheid.status === 'niet-beoordeeld'; }) ||
-      stand.dossier.wijzigingen.some(function (w) { return w.status === 'wacht-op-kantoor' && !w.zaakId; });
-  }
+  function zakenVanDossier() { return Opslag.leesKantoor().zaken.filter(function (z) { return z.herkomst.dossierId === stand.dossier.id; }); }
+  function gekozenMet(status) { return stand.dossier.eisen.some(function (e) { return e.status === 'gekozen' && e.rechtmatigheid.status === status; }); }
+  function wijzigingOnverstuurd() { return stand.dossier.wijzigingen.some(function (w) { return w.status === 'wacht-op-kantoor' && !w.zaakId; }); }
+  // Een eis die alleen voor deze tender is weggehaald, geldt meteen maar gaat nog ter kennisname mee.
+  function kennisgevingOnverstuurd() { return stand.dossier.wijzigingen.some(function (w) { return w.soort === 'weghalen' && w.status === 'geldt' && !w.zaakId; }); }
+  function nogVersturen() { return gekozenMet('niet-beoordeeld') || wijzigingOnverstuurd() || kennisgevingOnverstuurd(); }
+  function blokkerend(veld) { return stand.dossier.niveau.meldingen.filter(function (m) { return m.ernst === 'blokkeert' && (m.veld || '').indexOf(veld) === 0; }); }
+  function bepaaldDoor() { return stand.dossier.niveau.bepaaldDoor.filter(function (x, i, a) { return a.findIndex(function (y) { return y.veld === x.veld; }) === i; }); }
 
   // ------------------------------------------------------------------------------------------ de zes zinnen
   // Elke functie geeft: tekst (de zin), bij (regels eronder), merk (een woord als iets openstaat), klaar.
@@ -113,50 +118,48 @@
     wat: function () {
       var inv = stand.dossier.invoer, s = soort(), org = inv.organisatie.trim(), weetNiet = inv.tendersoort === 'weet-ik-niet';
       if (!s && !org && !weetNiet) return { tekst: ['Wat koopt u in, en voor welke organisatie?'], klaar: false };
-      return { tekst: [org || leeg('Uw organisatie'), ' koopt in: ', s ? b(klein(s.naam)) : leeg(weetNiet ? 'u weet nog niet wat' : 'wat?'), '.'],
+      var namen = s ? [s].concat((inv.extraTendersoorten || []).map(soortVan).filter(Boolean)).map(function (t) { return klein(t.kort); }) : [];
+      return { tekst: [org || leeg('Uw organisatie'), ' koopt in: ', s ? b(reeks(namen)) : leeg(weetNiet ? 'u weet nog niet wat' : 'wat?'), '.'],
         merk: !org ? 'organisatie ontbreekt' : !s && !weetNiet ? 'soort ontbreekt' : null, klaar: !!org && (!!s || weetNiet) };
     },
     gegevens: function () {
       var namen = function (a) { return naslag.gegevenssoorten.filter(function (s) { return antw(s.id) === a; }).map(function (s) { return klein(s.naam); }); };
-      var ja = namen('ja'), weet = namen('weet-ik-niet'), alle = naslag.gegevenssoorten.length;
-      if (weet.length === alle) return { tekst: ['Welke gegevens erin staan, is ', leeg('nog niet bekend'), '.'], klaar: false };
-      return { tekst: ja.length ? ['Daarin staan ', b(reeks(ja)), '.'] : weet.length ? ['Wat erin staat, is nog niet helemaal bekend.'] : ['Daarin staat ', b('geen van deze ' + alle + ' soorten gegevens'), '.'],
-        bij: weet.length && ui.open !== 'gegevens' ? [['Nog niet bekend: ' + reeks(weet) + '. Dat telt voorlopig alsof het erin staat.']] : [],
-        merk: weet.length ? 'nog ' + weet.length + ' open' : null, klaar: !weet.length };
+      var ja = namen('ja'), weet = namen('weet-ik-niet'), open = blokkerend('gegevens.').length > 0;
+      if (weet.length === naslag.gegevenssoorten.length) return { tekst: ['Welke gegevens erin staan, is ', leeg('nog niet bekend'), '.'], klaar: false };
+      return { tekst: ja.length ? ['Daarin staan ', b(reeks(ja)), '.'] : weet.length ? ['Wat erin staat, is nog niet helemaal bekend.'] : ['Daarin staat ', b('niets van wat wij vroegen'), '.'],
+        merk: open ? 'nog niet alles bekend' : null, klaar: !open };
     },
     niveau: function () {
       // Staat het niveau vast, dan staat de uitleg van de kern onder de zin. Is het nog voorlopig, dan staat daar alleen
-      // wat het hoog houdt; de volledige uitleg staat dan in het paneel (één klik diep).
-      var n = stand.dossier.niveau, voorlopig = n.bepalend === 'onbekend', bp = bepalers(), bij = voorlopig ? [] : [[n.uitleg.join(' ')]];
-      var meter = el('span', { class: 'schaaltje', 'aria-hidden': 'true' }, [2, 3, 4].map(function (niv) { return el('i', { 'data-vol': niv <= n.geldend ? (voorlopig && niv > zeker() ? 'voorlopig' : 'ja') : 'nee' }); }));
-      if (bp && bp.onbekend) bij.push(['Dit houdt het niveau hoog: ', b(reeks(bp.soorten.map(function (s) { return klein(s.naam); }))), '. Staat dat er niet in, dan wordt het niveau ' + bp.zonder + '.']);
-      else if (bp) bij.push(['Dit antwoord bepaalt het: ', b(reeks(bp.soorten.map(function (s) { return klein(s.naam); }))), '. Zonder zou het niveau ' + bp.zonder + ' zijn.']);
-      else if (BEPALEND[n.bepalend]) bij.push(['Bepaald door ' + BEPALEND[n.bepalend] + '.']);
-      if (n.geldend !== n.eis) bij.push(['U koos zelf niveau ' + n.geldend + '; de regels geven niveau ' + n.eis + '.']);
+      // wat nog niet bekend is; de volledige uitleg staat dan in het paneel (één klik diep).
+      var n = stand.dossier.niveau, bij = n.voorlopig ? [] : [[n.uitleg.join(' ')]];
+      var meter = el('span', { class: 'schaaltje', 'aria-hidden': 'true' }, [2, 3, 4].map(function (niv) { return el('i', { 'data-vol': niv <= n.geldend ? (n.voorlopig ? 'voorlopig' : 'ja') : 'nee' }); }));
+      var door_ = bepaaldDoor(), open = door_.filter(function (x) { return x.antwoord === 'weet-ik-niet'; });
+      var namen = function (a) { return b(a.map(function (x) { return klein(x.label); }).join(' · ')); };
+      if (n.voorlopig && open.length) bij.push(['Nog niet bekend, en bepalend: ', namen(open), '.']);
+      else if (door_.length) bij.push(['Bepaald door: ', namen(door_), '.']);
+      if (n.geldend !== n.eis) n.stappen.filter(function (s) { return s.stap === 'wijziging'; }).forEach(function (s) { bij.push([s.uitleg || s.reden]); });
       n.meldingen.filter(function (m) { return m.veld === 'niveau'; }).forEach(function (m) { bij.push([m.tekst]); });
-      return { tekst: [voorlopig ? 'Daarom geldt voorlopig het strengste: ' : 'Daarom vraagt u ', b('beschermingsniveau ' + n.geldend), el('span', { class: 'klein', tekst: ' (SEAL-' + n.geldend + ')' }), '.', meter],
-        bij: bij, merk: voorlopig ? 'voorlopig' : null, klaar: !voorlopig };
+      return { tekst: [n.voorlopig ? 'Daarom geldt voorlopig ' : 'Daarom vraagt u ', b('beschermingsniveau ' + n.geldend), el('span', { class: 'klein', tekst: ' (SEAL-' + n.geldend + ')' }), '.', meter],
+        bij: bij, merk: n.voorlopig ? 'voorlopig' : null, klaar: !n.voorlopig };
     },
-    eisen: function () {
-      var t = doc.tellingen;
-      return { tekst: ['Daar horen ', b(t.gekozen + ' eisen'), ' bij; ' + t.afgevallen + ' gelden niet.'],
-        bij: t.weggehaald || t.toegevoegd ? [['U haalde er ' + t.weggehaald + ' weg en voegde er ' + t.toegevoegd + ' toe.']] : [], klaar: true };
-    },
+    eisen: function () { return { tekst: [doc.tellingen.zin], klaar: true }; },
     kantoor: function () {
-      var t = doc.tellingen, d = stand.dossier, gekozen = d.eisen.filter(function (e) { return e.status === 'gekozen'; });
-      var wacht = d.wijzigingen.some(function (w) { return w.status === 'wacht-op-kantoor'; });
-      var ligt = gekozen.some(function (e) { return e.rechtmatigheid.status === 'bij-kantoor'; }) || d.wijzigingen.some(function (w) { return w.status === 'wacht-op-kantoor' && w.zaakId; });
-      var wat = t.nietRechtmatig ? b(t.nietRechtmatig + ' eisen') : b('uw wijziging');
-      if (!t.nietRechtmatig && !wacht) return { tekst: ['Het Kantoor, de centrale juristen, heeft ', b('alle eisen'), ' rechtmatig verklaard.'], klaar: true };
-      if (nogVersturen()) return { tekst: ['Het Kantoor, de centrale juristen, moet ', wat, ' nog beoordelen.'], merk: 'nog niet verstuurd', klaar: false };
-      if (ligt) return { tekst: [wat, t.nietRechtmatig ? ' liggen' : ' ligt', ' bij het Kantoor, de centrale juristen.'], merk: 'wacht op besluit', klaar: false };
-      return { tekst: ['Het Kantoor, de centrale juristen, heeft ', wat, ' afgewezen.'], merk: 'afgewezen', klaar: false };
+      var d = stand.dossier, voorbeeld = !!Opslag.leesKantoor().voorbeeld;
+      var onbeoordeeld = gekozenMet('niet-beoordeeld');
+      var ligt = gekozenMet('bij-kantoor'), wacht = d.wijzigingen.some(function (w) { return w.status === 'wacht-op-kantoor'; });
+      if ((d.kantoorvragen || []).length) return { tekst: ['Het Kantoor heeft u ', b('een vraag'), ' gesteld.'], merk: 'wacht op uw antwoord', klaar: false };
+      if (gekozenMet('afgewezen')) return { tekst: ['Het Kantoor heeft ', b('eisen afgewezen'), '.'], merk: 'afgewezen', klaar: false };
+      if (onbeoordeeld) return { tekst: ['Het Kantoor heeft deze eisen ', b('nog niet beoordeeld'), '.'], merk: 'nog niet verstuurd', klaar: false };
+      if (wijzigingOnverstuurd()) return { tekst: ['Uw wijziging moet ', b('nog naar het Kantoor'), '.'], merk: 'nog niet verstuurd', klaar: false };
+      if (ligt || wacht) return { tekst: [ligt ? 'Deze eisen liggen ' : 'Uw wijziging ligt ', b('bij het Kantoor'), '.'], merk: 'wacht op besluit', klaar: false };
+      return { tekst: [voorbeeld ? 'Het voorbeeld-Kantoor' : 'Het Kantoor', ' heeft ', b('alle eisen'), ' rechtmatig verklaard.'], merk: voorbeeld ? 'voorbeeld' : null, klaar: true };
     },
     contract: function () {
       var d = stand.dossier;
       if (vast()) return { tekst: ['Het contract is ', b(doc.stempel.toLowerCase()), '.'], klaar: true };
       if (d.poort.mag) return { tekst: ['Het contract is een ' + doc.stempel.toLowerCase() + ' en ', b('mag definitief'), '.'], klaar: false };
-      return { tekst: ['Het contract is een ', b(doc.stempel.toLowerCase()), ': het mag nog niet definitief.'], klaar: false };
+      return { tekst: ['Het contract is een ', b(doc.stempel.toLowerCase()), ': het mag nog niet definitief.'], merk: d.poort.aanZet === 'kantoor' ? 'Kantoor aan zet' : 'u bent aan zet', klaar: false };
     },
   };
 
@@ -194,17 +197,22 @@
     lijf.setAttribute('data-niveau', String(n.geldend)); lijf.setAttribute('data-voorlopig', n.bepalend === 'onbekend' ? 'ja' : 'nee');
     lijf.setAttribute('data-gekozen', String(doc.tellingen.gekozen)); lijf.setAttribute('data-afgevallen', String(doc.tellingen.afgevallen));
     lijf.setAttribute('data-mag', stand.dossier.poort.mag ? 'ja' : 'nee'); lijf.setAttribute('data-stempel', doc.stempel);
-    document.getElementById('voet').textContent = doc.voetnoot + ' Dit dossier staat alleen in uw browser.';
+    document.getElementById('voet').textContent = doc.voetnoot + (Opslag.werkt ? ' Dit dossier staat alleen in uw browser.' : ' Uw browser bewaart niets: uw werk blijft alleen in dit tabblad.');
+    ui.kantoorGezien = JSON.stringify(Opslag.leesKantoor());
     tekenBalk();
   }
   function tekenBalk() {
     var vak = document.getElementById('balkknoppen'); vak.textContent = '';
-    if (!ui.wis) vak.appendChild(knop('Nieuw dossier', 'stil', function () { ui.wis = true; tekenBalk(); document.getElementById('wis-ja').focus(); }, { id: 'nieuw' }));
-    else {
-      vak.appendChild(el('span', { tekst: 'Dit dossier wissen?' }));
-      vak.appendChild(knop('Ja, wis', 'stil', function () { ui.wis = false; nieuwDossier(); bewaar(); ui.open = 'wat'; ui.vorige = {}; ui.focusNa = '#zoek'; teken(); zeg('Nieuw dossier.'); }, { id: 'wis-ja' }));
+    if (ui.wis) {
+      vak.appendChild(el('span', { tekst: 'Nieuw beginnen? Dit dossier blijft bewaard.' }));
+      vak.appendChild(knop('Ja, begin', 'stil', function () { ui.wis = false; nieuwDossier(); Opslag.zetHuidig(null); ui.open = 'wat'; ui.vorige = {}; ui.open_ = {}; ui.papier = false; ui.focusNa = '#zoek'; teken(); zeg('Nieuw dossier.'); }, { id: 'wis-ja' }));
       vak.appendChild(knop('Nee', 'stil', function () { ui.wis = false; tekenBalk(); document.getElementById('nieuw').focus(); }));
+      return;
     }
+    // Bestand en papier staan altijd in beeld, niet in een zin.
+    vak.appendChild(knop('Download Word', '', function () { download('docx'); }, { id: 'word', 'data-vorm': 'docx' }));
+    vak.appendChild(knop('Afdrukken', '', function () { window.print(); }, { id: 'druk-af' }));
+    vak.appendChild(knop('Nieuw dossier', 'stil', function () { ui.wis = true; tekenBalk(); document.getElementById('wis-ja').focus(); }, { id: 'nieuw' }));
   }
   function tekenPaneel() {
     var actief = document.activeElement && document.activeElement.id;
@@ -272,9 +280,9 @@
     }
   }
   function redenVoorInvoer() {
-    var v = ui.vraagReden, n = stand.dossier.niveau;
-    var lager = Kern.bepaalNiveau(Object.assign({}, stand.dossier.invoer, v.deel, v.deel.gegevens ? { gegevens: Object.assign(gegevensNu(), v.deel.gegevens) } : {})).eis;
-    return redenFormulier({ id: 'reden-invoer', vraag: 'Het niveau daalt hierdoor van ' + n.eis + ' naar ' + lager + '. Waarom klopt dit antwoord?', knop: 'Leg vast',
+    var v = ui.vraagReden;
+    var proef = Kern.wijzigInvoer(stand.dossier, v.deel, door(), 'proefberekening, wordt niet bewaard');
+    return redenFormulier({ id: 'reden-invoer', vraag: Kern.verschil(stand.dossier, proef).zin + ' Waarom klopt dit antwoord?', knop: 'Leg vast',
       opKlaar: function (soortReden, reden) { zet(Kern.wijzigInvoer(stand.dossier, v.deel, door(), reden)); ui.vraagReden = null; if (v.na) v.na(); teken(); zegStand(); },
       opAnnuleer: function () { ui.vraagReden = null; teken(); } });
   }
@@ -294,7 +302,7 @@
   }
   function vulTreffers(veld, lijst) {
     var lijstje = treffers(), opties = lijstje.map(function (t) { return { id: t.id, naam: t.naam, groep: t.groep }; });
-    if (opties.length || ui.zoek.trim().length >= 2) opties.push({ id: 'weet-ik-niet', naam: 'Ik weet het niet', groep: 'wij rekenen dan met het strengste' });
+    if (opties.length || ui.zoek.trim().length >= 2) opties.push({ id: 'weet-ik-niet', naam: 'Ik weet het niet', groep: '' });
     ui.actief = Math.max(0, Math.min(ui.actief, opties.length - 1));
     lijst.textContent = '';
     var groep = null;
@@ -311,9 +319,10 @@
     var inv = stand.dossier.invoer, q = ui.zoek.trim(), t = naslag.tendersoorten.filter(function (x) { return x.id === id; })[0], oud = soort();
     var deel = { tendersoort: id };
     if (t && (!inv.naam || (oud && inv.naam === oud.naam))) deel.naam = t.naam;
+    if ((inv.extraTendersoorten || []).length) deel.extraTendersoorten = [];
     // Staat er in de getypte tekst meer dan de soort (bijvoorbeeld "met BSN"), dan bewaart het scherm de tekst als omschrijving en biedt de herkende gegevens aan.
     var v = q ? Kern.stelVoor(q) : null;
-    if (v && (Object.keys(v.gegevens).length || v.meldingen.length)) { deel.omschrijving = q; ui.herkend = Object.keys(v.gegevens).length ? v.gegevens : null; }
+    if (v && (Object.keys(v.antwoorden).length || v.meldingen.length)) { deel.omschrijving = q; ui.herkend = Object.keys(v.antwoorden).length ? v.antwoorden : null; }
     ui.zoek = ''; ui.alles = false; ui.actief = 0;
     wijzigInvoer(deel, 'wat', function () {
       if (!stand.dossier.invoer.organisatie.trim()) ui.focusNa = '#organisatie'; else naWat();
@@ -362,13 +371,10 @@
           else if (ev.key === 'Escape' && (ui.zoek || ui.alles)) { ev.preventDefault(); ui.zoek = ''; ui.alles = false; veld.value = ''; vulTreffers(veld, lijst); }
         } } });
     vulTreffers(veld, lijst);
-    var kin = el('div', { class: 'kin' }, [knop('Toon alle ' + naslag.tendersoorten.length + ' soorten', 'stil', function () { ui.alles = !ui.alles; ui.actief = 0; vulTreffers(veld, lijst); veld.focus(); }, { id: 'alle-soorten' })]);
-    if (leegDossier) {
-      kin.appendChild(el('span', { class: 'opschrift', tekst: 'of begin met een voorbeeld:' }));
-      naslag.voorbeelden.forEach(function (v) {
-        kin.appendChild(knop(v.titel, 'stil', function () { probeer(function () { zet(Kern.beginDossier(v.invoer, door())); stand.kantoor = null; bewaar(); sluit('wat'); teken(); zegStand(); }); }, { 'data-voorbeeld': v.id }));
-      });
-    }
+    var kin = el('div', { class: 'kin' }, [knop('Toon alle soorten', 'stil', function () { ui.alles = !ui.alles; ui.actief = 0; vulTreffers(veld, lijst); veld.focus(); }, { id: 'alle-soorten' })]);
+    var voorbeelden = leegDossier ? uitklap('voorbeelden', 'Of begin met een voorbeeld', [el('div', { class: 'knoppen' }, naslag.voorbeelden.map(function (v) {
+      return knop(v.titel, '', function () { probeer(function () { zet(Kern.beginDossier(v.invoer, door())); sluit('wat'); teken(); zegStand(); }); }, { 'data-voorbeeld': v.id });
+    }))]) : null;
     var org = el('input', { type: 'text', id: 'organisatie', autocomplete: 'organization', value: inv.organisatie, disabled: vast(), op: {
       change: function () { if (bewaarOrganisatie(org)) tekenKoppen(); },
       keydown: function (ev) { if (ev.key !== 'Enter') return; ev.preventDefault(); if (!bewaarOrganisatie(org)) return; if (soort() || stand.dossier.invoer.tendersoort === 'weet-ik-niet') naWat(); else ui.focusNa = '#zoek'; teken(); } } });
@@ -376,6 +382,7 @@
       s ? el('p', { class: 'gekozen' }, ['Gekozen: ', b(s.naam), '. Typ hieronder om iets anders te kiezen.']) : null,
       el('div', { class: 'bak' }, [el('div', { class: 'blok' }, [el('label', { class: 'veldnaam', for: 'zoek', tekst: 'Wat koopt u in?' }), veld, lijst]), kin]),
       ui.vraagReden && ui.vraagReden.bij === 'wat' ? redenVoorInvoer() : null,
+      voorbeelden,
     ].concat(stand.dossier.niveau.meldingen.filter(function (m) { return m.veld === 'omschrijving'; }).map(function (m) { return el('p', { class: 'uitleg', tekst: m.tekst }); })).concat([
       el('div', {}, [el('label', { class: 'veldnaam', for: 'organisatie', tekst: 'Voor welke organisatie?' }), org]),
       meerOverDeOpdracht(),
@@ -383,10 +390,10 @@
     ]);
   };
 
-  // Zin 2: de gegevens op een meetlat. Elke soort staat in de band die de kern voor haar geeft; het zwaarste telt.
+  // Zin 2: de gegevens op een meetlat, per gegevensklasse van de kern (D1 t/m D4); de zwaarste telt.
   PANEEL.gegevens = function () {
-    var n = stand.dossier.niveau, voorlopig = n.bepalend === 'onbekend', zekerTot = zeker(), banden = {};
-    naslag.gegevenssoorten.forEach(function (s) { var k = bandVan(s.id); (banden[k] = banden[k] || []).push(s); });
+    var n = stand.dossier.niveau, banden = {};
+    naslag.gegevenssoorten.forEach(function (s) { (banden[s.D] = banden[s.D] || []).push(s); });
     function sport(s) {
       var a = antw(s.id), naamId = 'g-' + s.id + '-naam';
       function keus(waarde, tekst) {
@@ -399,31 +406,35 @@
       return el('div', { class: 'sport', 'data-gegeven': s.id }, [
         el('div', { id: naamId }, [el('span', { class: 'naam', tekst: s.naam }), el('span', { class: 'vb', tekst: s.voorbeeld })]),
         el('div', { class: 'drie', role: 'radiogroup', 'aria-labelledby': naamId }, [keus('ja', 'Ja'), keus('nee', 'Nee'), keus('weet-ik-niet', 'Weet ik niet')]),
+        s.id === 'identificatienummer' ? begrip('bsn', true) : null,
         ui.vraagReden && ui.vraagReden.bij === 'g-' + s.id ? redenVoorInvoer() : null]);
     }
-    var lat = el('div', { class: 'meetlat' }, Object.keys(banden).map(Number).sort(function (x, y) { return y - x; }).map(function (niv) {
-      var hier = niv === n.eis;
-      return el('section', { class: 'band', 'data-niveau': String(niv), 'data-nat': niv <= n.eis ? (voorlopig && niv > zekerTot ? 'voorlopig' : 'ja') : 'nee', 'data-hier': hier ? 'ja' : 'nee' }, [
-        el('h3', {}, ['Geeft niveau ' + niv, hier ? el('span', { class: 'hier', tekst: voorlopig ? ' · voorlopig staat u hier' : ' · hier staat u' }) : null]),
-      ].concat(banden[niv].map(sport)));
+    var lat = el('div', { class: 'meetlat' }, Object.keys(banden).map(Number).sort(function (x, y) { return y - x; }).map(function (d) {
+      var hier = d === n.D;
+      return el('section', { class: 'band', 'data-d': String(d), 'data-nat': d > n.D ? 'nee' : n.voorlopig && hier ? 'voorlopig' : 'ja', 'data-hier': hier ? 'ja' : 'nee' }, [
+        el('h3', {}, ['D' + d + ' · ' + naslag.namen.d[d], hier ? el('span', { class: 'hier', tekst: n.voorlopig ? ' · voorlopig staat u hier' : ' · hier staat u' }) : null]),
+      ].concat(banden[d].map(sport)));
     }));
     var open = naslag.gegevenssoorten.filter(function (s) { return antw(s.id) === 'weet-ik-niet'; });
-    var herkend = ui.herkend ? Object.keys(ui.herkend).filter(function (id) { return antw(id) !== 'ja'; }) : [];
+    var herkend = ui.herkend ? Object.keys(ui.herkend).filter(function (id) { return antw(id) !== ui.herkend[id]; }) : [];
+    var voorstel = herkend.map(function (id) { return klein(naslag.gegevenssoorten.filter(function (s) { return s.id === id; })[0].naam) + (ui.herkend[id] === 'nee' ? ': nee' : ''); });
     return [
-      el('p', { class: 'uitleg', tekst: 'Staat dit erin? Het zwaarste antwoord bepaalt het niveau. Weet u het niet, laat het dan staan: wij rekenen voorlopig met het strengste.' }),
-      herkend.length ? el('div', { class: 'herkend' }, [el('span', {}, ['Herkend in uw omschrijving: ', b(reeks(herkend.map(function (id) { return klein(naslag.gegevenssoorten.filter(function (s) { return s.id === id; })[0].naam); }))), '.']),
-        knop('Neem over', '', function () { var deel = { gegevens: {} }; herkend.forEach(function (id) { deel.gegevens[id] = 'ja'; }); ui.herkend = null; wijzigInvoer(deel, 'gegevens'); }, { id: 'neem-over' })]) : null,
+      el('p', { class: 'uitleg', tekst: 'Staat dit erin?' }),
+      begrip('d'),
+      herkend.length ? el('div', { class: 'herkend' }, [el('span', {}, ['Herkend in uw omschrijving: ', b(reeks(voorstel)), '.']),
+        knop('Neem over', '', function () { var deel = { gegevens: {} }; herkend.forEach(function (id) { deel.gegevens[id] = ui.herkend[id]; }); ui.herkend = null; wijzigInvoer(deel, 'gegevens'); }, { id: 'neem-over' })]) : null,
       lat,
-      el('p', { class: 'bodem', tekst: 'Zonder deze gegevens: niveau ' + bodem() + '.' }),
+    ].concat(blokkerend('gegevens.').map(function (m) { return el('p', { class: 'uitleg', tekst: m.tekst }); })).concat([
+      ui.verschil ? el('p', { class: 'veranderd', id: 'veranderd', tekst: ui.verschil }) : null,
       el('div', { class: 'knoppen' }, [
         open.length && !vast() ? knop('De rest staat er niet in', 'hoofd', function () { var deel = { gegevens: {} }; open.forEach(function (s) { deel.gegevens[s.id] = 'nee'; }); wijzigInvoer(deel, 'gegevens', function () { sluit('gegevens'); }); }, { id: 'rest-niet' }) : null,
         knop('Klaar', open.length ? '' : 'hoofd', function () { sluit('gegevens'); teken(); }, { id: 'gegevens-klaar' })]),
-    ];
+    ]);
   };
 
-  // Zin 3: wat het niveau betekent, welk antwoord het draagt, hoe het is berekend, en een ander niveau vragen.
+  // Zin 3: waarom dit niveau, uit welke bron, wat SEAL is, en een ander niveau vragen.
   PANEEL.niveau = function () {
-    var d = stand.dossier, n = d.niveau, g = n.geldend, bp = bepalers();
+    var d = stand.dossier, n = d.niveau, g = n.geldend;
     var eigen = actieveWijziging(function (w) { return w.soort === 'niveau'; });
     var matrix = el('table', { class: 'matrix' }, [
       el('caption', { class: 'onzichtbaar', tekst: 'Het niveau per combinatie van K en D' }),
@@ -434,12 +445,18 @@
           return el('td', { 'data-hier': hier ? 'ja' : 'nee', 'aria-current': hier ? 'true' : null }, [String(c.eis) + (c.streef !== c.eis ? ' (streef ' + c.streef + ')' : ''), hier ? el('span', { class: 'onzichtbaar', tekst: ' uw dossier' }) : null]);
         })));
       }))]);
-    var stappen = el('table', {}, [el('thead', {}, [el('tr', {}, ['Stap', 'Uitkomst', 'Reden', 'Bron'].map(function (k) { return el('th', { scope: 'col', tekst: k }); }))]),
-      el('tbody', {}, n.stappen.map(function (s) { return el('tr', {}, [el('td', { tekst: s.stap }), el('td', { tekst: s.uitkomst }), el('td', { tekst: s.reden || '' }), el('td', { tekst: s.bron })]); }))]);
+    // Stappen met dezelfde zin staan één keer, met al hun vindplaatsen.
+    var stappen = [];
+    n.stappen.forEach(function (s) {
+      var zin = s.uitleg || s.reden, rij = stappen.filter(function (x) { return x.zin === zin; })[0];
+      if (!rij) stappen.push(rij = { zin: zin, bronnen: [] });
+      if (rij.bronnen.indexOf(s.bron) < 0) rij.bronnen.push(s.bron);
+    });
+    var cel = n.stappen.filter(function (s) { return s.stap === 'cel'; })[0] || n.stappen[n.stappen.length - 1];
+    var gegeven = bepaaldDoor().filter(function (x) { return x.veld.indexOf('gegevens.') === 0; })[0];
     var ander = el('details', { class: 'meer', id: 'ander-niveau', open: ui.niveauNaar != null || !!eigen }, [el('summary', { tekst: 'Een ander niveau vragen' }),
       eigen ? el('p', { class: 'uitleg' }, ['U vroeg niveau ' + eigen.naar + ' (' + STATUS[eigen.status] + '): ' + eigen.reden + ' ', vast() ? null : knop('Trek in', 'stil', function () { ui.intrek = eigen.id; ui.focusNa = '#intrek-reden'; teken(); })]) : null,
       eigen && ui.intrek === eigen.id ? intrekFormulier(eigen.id, 'Waarom trekt u dit in?') : null,
-      !eigen && !vast() ? el('p', { class: 'uitleg', tekst: 'Hoger geldt meteen. Lager geldt pas als het Kantoor akkoord is; tot dan gelden de eisen van het niveau volgens de regels.' }) : null,
       !eigen && !vast() ? el('div', { class: 'knoppen' }, [2, 3, 4].filter(function (x) { return x !== n.eis; }).map(function (x) { return knop('Vraag niveau ' + x, '', function () { ui.niveauNaar = x; ui.focusNa = '#reden-niveau-tender'; teken(); }, { 'aria-pressed': ui.niveauNaar === x ? 'true' : 'false' }); })) : null,
       ui.niveauNaar != null ? redenFormulier({ id: 'reden-niveau', vraag: 'Waarom niveau ' + ui.niveauNaar + ' in plaats van ' + n.eis + '?', knop: 'Vraag niveau ' + ui.niveauNaar, metSoort: true,
         opKlaar: function (rs, reden) { zet(Kern.pasWijzigingToe(d, { soort: 'niveau', naar: ui.niveauNaar, redenSoort: rs, reden: reden, door: door() })); ui.niveauNaar = null; ui.focusNa = '#kop-niveau'; teken(); zegStand(); },
@@ -447,14 +464,14 @@
     return [
       el('p', { class: 'uitleg', id: 'waarom', tekst: n.uitleg.join(' ') }),
       el('p', { class: 'uitleg' }, [b('Niveau ' + g + ' betekent: '), naslag.namen.niveau[g] || '']),
-      el('p', { class: 'uitleg', tekst: 'SEAL is de naam van deze schaal. Zij loopt van 2 tot en met 4: hoe hoger, hoe meer de dienst in Europese handen moet zijn.' }),
-      bp && !vast() ? el('div', { class: 'knoppen' }, [knop(bp.onbekend ? 'Beantwoord wat nog niet bekend is' : 'Wijzig de antwoorden over gegevens', '', function () { ui.open = 'gegevens'; ui.focusNa = '#g-' + bp.soorten[0].id + '-' + antw(bp.soorten[0].id); teken(); }, { id: 'naar-gegevens' })]) : null,
-      el('details', { class: 'meer', id: 'berekening' }, [el('summary', { tekst: 'Hoe is dit berekend?' }),
-        el('p', { class: 'uitleg' }, [b('K' + n.K), ' staat voor kritikaliteit: hoe lang uw organisatie zonder de dienst kan. Hier: ' + klein(naslag.namen.k[n.K] || '') + '.']),
-        el('p', { class: 'uitleg' }, [b('D' + n.D), ' staat voor de zwaarte van de gegevens. Hier: ' + klein(naslag.namen.d[n.D] || '') + '.']),
-        el('p', { class: 'uitleg', tekst: 'De tabel hieronder geeft voor elke combinatie het niveau; uw dossier is gemarkeerd.' }),
-        el('div', { class: 'tabelwikkel' }, [matrix]),
-        el('div', { class: 'tabelwikkel' }, [stappen])]),
+      begrip('seal'),
+      uitklap('berekening', 'Hoe is dit berekend, en uit welke bron?', [
+        el('ol', { class: 'stappen', id: 'stappen' }, stappen.map(function (s) { return el('li', {}, [s.zin, el('span', { class: 'bronregel', tekst: 'Bron: ' + s.bronnen.join('; ') })]); })),
+        begrip('k'), begrip('d'),
+        el('div', { class: 'tabelwikkel', tabindex: '0', role: 'group', 'aria-label': 'Tabel van K en D' }, [matrix])]),
+      el('p', { class: 'bronregel', id: 'niveau-bron', tekst: 'Bron van dit niveau: ' + cel.bron }),
+      n.streef > n.eis ? begrip('gunning', true) : null,
+      gegeven && !vast() ? el('div', { class: 'knoppen' }, [knop(n.voorlopig ? 'Beantwoord wat nog niet bekend is' : 'Wijzig de antwoorden over gegevens', '', function () { ui.open = 'gegevens'; ui.focusNa = '#g-' + gegeven.veld.slice(9) + '-' + antw(gegeven.veld.slice(9)); teken(); }, { id: 'naar-gegevens' })]) : null,
       ander,
     ];
   };
@@ -487,7 +504,7 @@
       var f = e.formulier && e.formulier.eisId === eis.id ? e.formulier : null;
       return el('div', { class: 'eisdetail' }, [
         el('dl', {}, [el('dt', { tekst: 'Waarom' }), el('dd', { tekst: eis.reden }),
-          el('dt', { tekst: 'Bron' }), el('dd', { tekst: eis.bron || 'Geen bron opgegeven.' }),
+          el('dt', { tekst: 'Bron' }), el('dd', { class: 'eisbron', 'data-openbaar': eis.bronOpenbaar === false ? 'nee' : 'ja', tekst: eis.bron || 'Niet opgegeven.' }),
           el('dt', { tekst: 'Kantoor' }), el('dd', { tekst: eis.rechtmatigheid.toelichting })]
           .concat(eis.wettelijk ? [el('dt', { tekst: 'Wet' }), el('dd', { tekst: 'Wettelijke minimumeis.' })] : [])
           .concat(wegW ? [el('dt', { tekst: 'Wijziging' }), el('dd', { tekst: 'U wilt deze eis weghalen (' + STATUS[wegW.status] + '): ' + wegW.reden })] : [])
@@ -500,7 +517,7 @@
             var nog = eisVan(eis.id).status === 'gekozen';
             e.formulier = null; if (!nog) e.open = null;
             ui.focusNa = nog ? '#eis-' + eis.id : '#eisen-zoek';
-            teken(); zeg(nog ? 'Vastgelegd. Deze eis blijft staan tot het Kantoor akkoord is.' : 'Eis weggehaald: ' + eis.titel + '. ' + doc.tellingen.gekozen + ' eisen gelden.');
+            teken(); zeg(nog ? 'Vastgelegd. Deze eis blijft staan tot het Kantoor akkoord is.' : 'Eis weggehaald: ' + eis.titel + '. ' + doc.tellingen.zin);
           }, opAnnuleer: function () { e.formulier = null; ui.focusNa = '#eis-' + eis.id; teken(); } }) : null,
         f && f.soort === 'intrekken' ? intrekFormulier(f.wijzigingId, 'Waarom trekt u dit in?', function () { ui.focusNa = '#eisen-zoek'; e.open = null; }) : null]);
     }
@@ -555,7 +572,7 @@
         var nieuw = stand.dossier.eisen[stand.dossier.eisen.length - 1];
         e.formulier = null; e.tab = 'gelden'; e.zoek = ''; e.open = stand.dossier.eisen.length > voor && nieuw ? nieuw.id : null;
         ui.focusNa = e.open ? '#eis-' + e.open : '#eisen-zoek';
-        teken(); zeg('Eis toegevoegd: ' + (nieuw ? nieuw.titel : '') + '. ' + doc.tellingen.gekozen + ' eisen gelden.');
+        teken(); zeg('Eis toegevoegd: ' + (nieuw ? nieuw.titel : '') + '. ' + doc.tellingen.zin);
       }, opAnnuleer: function () { e.formulier = null; ui.focusNa = '#eis-toevoegen'; teken(); } });
   }
   PANEEL.eisen = function () {
@@ -565,39 +582,66 @@
     vulEisenlijst(vak);
     return [
       el('div', { class: 'gereedschap' }, [
-        el('div', { class: 'schakel', role: 'group', 'aria-label': 'Welke eisen' }, [tab('gelden', 'Gelden (' + t.gekozen + ')'), tab('niet', 'Gelden niet (' + t.afgevallen + ')')]),
+        el('div', { class: 'schakel', role: 'group', 'aria-label': 'Welke eisen' }, [tab('gelden', 'Gelden'), tab('niet', 'Gelden niet')]),
         zoek,
         vast() ? null : knop('Eis toevoegen', '', function () { e.formulier = { soort: 'toevoegen' }; ui.focusNa = '#nieuw-titel'; tekenPaneel(); }, { id: 'eis-toevoegen' })]),
       e.formulier && e.formulier.soort === 'toevoegen' ? nieuweEisFormulier() : null,
-      el('p', { class: 'uitleg', tekst: e.tab === 'gelden' ? 'Tik een eis aan voor de tekst, de reden en de bron.' : 'Bij elke eis staat waarom hij voor deze inkoop niet geldt.' }),
+      el('p', { class: 'uitleg', id: 'telling', tekst: t.uitleg.join(' ') }),
+      el('p', { class: 'uitleg', tekst: 'Tik een eis aan voor de tekst, de reden en de bron.' }),
       vak,
     ];
   };
 
-  // Zin 5: wat naar het Kantoor gaat en wat de stand is. De wachtrij staat in deze browser; er is nog geen verbinding.
+  // Zin 5: de status van wat bij het Kantoor ligt. Beslissen doet het Kantoor in zijn werkbank.
   PANEEL.kantoor = function () {
-    var d = stand.dossier, zaken = zakenVanDossier();
-    var redenen = d.poort.redenen.filter(function (r) { return r.code === 'eis-niet-rechtmatig' || r.code === 'wacht-op-kantoor'; });
+    var d = stand.dossier, k = Opslag.leesKantoor(), zaken = zakenVanDossier(), leegKantoor = !k.zaken.length && !Object.keys(k.bibliotheek).length;
+    var redenen = d.poort.redenen.filter(function (r) { return r.code === 'eis-niet-rechtmatig' || r.code === 'wacht-op-kantoor' || r.code === 'vraag-van-kantoor'; });
     function zaakRij(z) {
-      var wat = z.soort === 'eis-toevoegen' && z.voorstel.eis ? '"' + z.voorstel.eis.titel + '"' : z.soort === 'eis-weghalen' && eisVan(z.voorstel.eisIds[0]) ? '"' + eisVan(z.voorstel.eisIds[0]).titel + '"' : z.soort === 'niveau-verlagen' ? 'van ' + z.voorstel.van + ' naar ' + z.voorstel.naar : '';
-      var s = z.status === 'besloten' && z.besluit ? z.besluit.uitkomst : 'open';
-      var rij = el('li', { class: 'zaak', 'data-zaak': z.id, 'data-status': s }, [
+      var titel = z.voorstel.eis ? z.voorstel.eis.titel : z.voorstel.eisIds.length === 1 && eisVan(z.voorstel.eisIds[0]) ? eisVan(z.voorstel.eisIds[0]).titel : '';
+      var wat = z.soort === 'niveau-verlagen' ? 'van ' + z.voorstel.van + ' naar ' + z.voorstel.naar : z.soort !== 'rechtmatigheid' && titel ? '"' + titel + '"' : '';
+      var vraagOpen = (z.vragen || []).some(function (v) { return !v.antwoord; });
+      var s = z.status === 'besloten' && z.besluit ? z.besluit.uitkomst : z.status === 'ingetrokken' ? 'ingetrokken' : vraagOpen ? 'vraag' : 'open';
+      return el('li', { class: 'zaak', 'data-zaak': z.id, 'data-status': s }, [
         el('div', { class: 'zaakkop' }, [el('span', {}, [b((ZAAKSOORT[z.soort] || z.soort) + (wat ? ': ' : '')), wat]), el('span', { class: 'status', 'data-s': s, tekst: STATUS[s] || s })]),
-        el('p', { tekst: z.voorstel.reden }),
+        z.voorstel.reden ? el('p', { tekst: z.voorstel.reden }) : null,
         z.besluit ? el('p', { tekst: 'Besluit van ' + z.besluit.door.wie + ' op ' + datum(z.besluit.door.wanneer) + ': ' + z.besluit.reden }) : null]);
-      if (ui.spel && z.status === 'open') rij.appendChild(besluitFormulier(z));
-      return rij;
     }
     return [
-      el('p', { class: 'uitleg', tekst: 'Het Kantoor beoordeelt of elke eis rechtmatig is en beslist of een wijziging voor iedereen gaat gelden. Pas daarna mag een contract definitief.' }),
-      redenen.length ? el('ul', { class: 'punten' }, redenen.map(function (r) { return el('li', { tekst: r.tekst }); })) : null,
+      k.voorbeeld ? el('p', { class: 'voorbeeldmerk', tekst: 'Voorbeeld-Kantoor: geen echt oordeel van een jurist.' }) : null,
+      redenen.length ? el('ul', { class: 'punten', id: 'kantoorredenen' }, redenen.map(function (r) { return el('li', { tekst: r.tekst }); })) : null,
+      (d.kantoorvragen || []).length && !vast() ? el('div', {}, d.kantoorvragen.map(antwoordFormulier)) : null,
       zaken.length ? el('ul', { id: 'zaken' }, zaken.map(zaakRij)) : null,
       nogVersturen() && !vast() ? (stand.naam ? el('div', { class: 'knoppen' }, [knop('Stuur naar het Kantoor', 'hoofd', stuur, { id: 'stuur' })]) : naamEnDan('stuur', 'Stuur naar het Kantoor', stuur)) : null,
-      el('div', { class: 'proef' }, [
-        el('p', { tekst: 'Proefopstelling: deze pagina heeft nog geen verbinding met het Kantoor. De wachtrij staat in uw browser; een jurist ziet haar nog niet.' }),
-        zaken.some(function (z) { return z.status === 'open'; }) ? el('div', { class: 'knoppen' }, [knop(ui.spel ? 'Stop met de rol van het Kantoor' : 'Speel zelf het Kantoor om het vervolg te zien', '', function () { ui.spel = !ui.spel; ui.focusNa = '#speel'; tekenPaneel(); }, { id: 'speel', 'aria-pressed': ui.spel ? 'true' : 'false' })]) : null]),
+      el('p', {}, [el('a', { href: '../werkbank/index.html', id: 'werkbank', tekst: 'Open de werkbank van het Kantoor' })]),
+      leegKantoor && !vast() ? el('div', { class: 'proef' }, [
+        el('p', { tekst: 'Demo: een als voorbeeld gemerkte jurist keurt de hele bibliotheek goed. Geen echt oordeel.' }),
+        el('div', { class: 'knoppen' }, [knop('Gebruik het voorbeeld-Kantoor', '', function () {
+          probeer(function () { Opslag.zetVoorbeeldKantoor(nu()); zet(stand.dossier); ui.focusNa = '#kop-kantoor'; teken(); zeg('Het voorbeeld-Kantoor is geladen. ' + ui.verschil); });
+        }, { id: 'voorbeeld-kantoor' })])]) : null,
+      begrip('kantoor'),
+      begrip('rechtmatig', true),
     ];
   };
+  // Het Kantoor stuurde een zaak terug met een vraag: hier beantwoorden.
+  function antwoordFormulier(v, i) {
+    var id = 'antwoord-' + i, fout = el('p', { class: 'fout', role: 'alert' });
+    var tekst = el('textarea', { id: id, rows: '2' }), naam = stand.naam ? null : el('input', { type: 'text', id: id + '-naam', autocomplete: 'name' });
+    return el('form', { class: 'redenvraag', novalidate: true, op: { submit: function (ev) {
+      ev.preventDefault();
+      if (naam && !naam.value.trim()) { fout.textContent = 'Vul uw naam in; die komt in het logboek.'; naam.focus(); return; }
+      var oudeNaam = stand.naam;
+      if (naam) stand.naam = naam.value.trim();
+      try {
+        var uit = Kern.stuurNaarKantoor(Opslag.leesKantoor(), { dossier: stand.dossier, door: door(), antwoorden: [{ zaakId: v.zaakId, antwoord: tekst.value }] });
+        Opslag.schrijfKantoor(uit.kantoor); zet(uit.dossier);
+        ui.focusNa = '#kop-kantoor'; teken(); zeg('Antwoord verstuurd.');
+      } catch (e) { stand.naam = oudeNaam; fout.textContent = e && e.message ? e.message : String(e); tekst.focus(); }
+    } } }, [
+      el('h4', { tekst: v.door.wie + ' vraagt: ' + v.vraag }),
+      el('div', {}, [el('label', { class: 'veldnaam', for: id, tekst: 'Uw antwoord' }), tekst]),
+      naam ? el('div', {}, [el('label', { class: 'veldnaam', for: id + '-naam', tekst: 'Uw naam' }), naam]) : null,
+      fout, el('div', { class: 'knoppen' }, [el('button', { type: 'submit', class: 'knop hoofd', id: id + '-klaar', tekst: 'Beantwoord' })])]);
+  }
   // Een knop die eerst om de naam vraagt (één keer), omdat de kern bij elke handeling wil weten wie haar doet.
   function naamEnDan(id, tekst, doe) {
     var naam = el('input', { type: 'text', id: id + '-naam', autocomplete: 'name' }), fout = el('p', { class: 'fout', role: 'alert' });
@@ -607,39 +651,14 @@
   }
   function stuur() {
     probeer(function () {
-      var uit = Kern.stuurNaarKantoor(stand.kantoor, { dossier: stand.dossier, door: door() });
-      stand.kantoor = uit.kantoor; zet(uit.dossier);
+      var uit = Kern.stuurNaarKantoor(Opslag.leesKantoor(), { dossier: stand.dossier, door: door() });
+      Opslag.schrijfKantoor(uit.kantoor); zet(uit.dossier);
       ui.focusNa = '#kop-kantoor'; teken(); zeg('Verstuurd naar het Kantoor.');
     });
   }
-  function besluitFormulier(z) {
-    var id = 'besluit-' + z.id, fout = el('p', { class: 'fout', role: 'alert' });
-    var reden = el('textarea', { id: id + '-reden', rows: '2' }), jurist = el('input', { type: 'text', id: id + '-jurist', value: stand.jurist });
-    var voorIedereen = z.soort === 'rechtmatigheid' || z.voorstel.redenSoort === 'fout-in-systeem';
-    function keus(naam, waarde, tekst, aan) { return el('label', {}, [el('input', { type: 'radio', name: id + '-' + naam, value: waarde, id: id + '-' + waarde, checked: aan }), el('span', { tekst: tekst })]); }
-    var form = el('form', { class: 'redenvraag', id: id, novalidate: true, op: { submit: function (ev) {
-      ev.preventDefault();
-      var uitkomst = form.querySelector('input[name="' + id + '-uitkomst"]:checked'), bereik = form.querySelector('input[name="' + id + '-bereik"]:checked');
-      if (!uitkomst) { fout.textContent = 'Kies goedkeuren of afwijzen.'; return; }
-      if (!jurist.value.trim()) { fout.textContent = 'Vul de naam van de jurist in.'; jurist.focus(); return; }
-      try {
-        stand.jurist = jurist.value.trim();
-        stand.kantoor = Kern.besluitKantoor(stand.kantoor, z.id, { uitkomst: uitkomst.value, reden: reden.value, door: { wie: stand.jurist, rol: 'kantoor', wanneer: nu() }, eis: null, bereik: bereik.value });
-        zet(Kern.verwerkBesluiten(stand.dossier, stand.kantoor, nu()));
-        ui.focusNa = '#kop-kantoor'; teken(); zeg('Besluit vastgelegd en verwerkt in het dossier.');
-      } catch (e) { fout.textContent = e && e.message ? e.message : String(e); reden.focus(); }
-    } } }, [
-      el('h4', { tekst: 'U beslist nu als jurist van het Kantoor' }),
-      el('div', { class: 'keuze', role: 'radiogroup', 'aria-label': 'Besluit' }, [keus('uitkomst', 'goedgekeurd', 'Goedkeuren'), keus('uitkomst', 'afgewezen', 'Afwijzen')]),
-      el('div', { class: 'keuze', role: 'radiogroup', 'aria-label': 'Voor wie geldt het besluit' }, [keus('bereik', 'alleen-deze-tender', 'Geldt alleen voor deze tender', !voorIedereen), keus('bereik', 'bibliotheek', 'Geldt voor iedereen (in de bibliotheek)', voorIedereen)]),
-      el('div', {}, [el('label', { class: 'veldnaam', for: id + '-reden', tekst: 'Motivering' }), reden]),
-      el('div', {}, [el('label', { class: 'veldnaam', for: id + '-jurist', tekst: 'Naam van de jurist' }), jurist]),
-      fout, el('div', { class: 'knoppen' }, [el('button', { type: 'submit', class: 'knop hoofd', id: id + '-klaar', tekst: 'Leg het besluit vast' })])]);
-    return form;
-  }
 
   // Zin 6: waarom het contract nog niet definitief mag, het contract zelf, de bestanden en definitief maken.
-  var NAAR_ZIN = { 'invoer-onvolledig': 'wat', 'weet-ik-niet': 'gegevens', 'eis-niet-rechtmatig': 'kantoor', 'wacht-op-kantoor': 'kantoor', 'open-plek': 'eisen', 'open-vraag': 'eisen' };
+  var NAAR_ZIN = { 'invoer-onvolledig': 'wat', 'weet-ik-niet': 'gegevens', 'eis-niet-rechtmatig': 'kantoor', 'wacht-op-kantoor': 'kantoor', 'open-plek': 'eisen', 'open-vraag': 'eisen', 'vraag-van-kantoor': 'kantoor' };
   function beschikbareVormen(document_) {
     if (!ui.vormen) ui.vormen = VORMEN.filter(function (v) { try { Kern.exporteer(document_, v[0]); return true; } catch (e) { return false; } });
     return ui.vormen;
@@ -664,12 +683,12 @@
         el('tbody', {}, bl.rijen.map(function (r) { return el('tr', {}, r.map(function (c) { return el('td', { tekst: c }); })); }))])]);
       var e = bl.eis;
       return el('div', { 'data-eis': e.id }, [
-        el('h6', {}, [e.nummer + ' ' + e.titel, e.markering ? el('span', { class: 'markering', tekst: e.markering }) : null]),
+        el('h6', {}, [(/^[A-Z]+$/.test(e.nummer) ? 'Bijlage ' + e.nummer + ': ' : e.nummer + ' ') + e.titel, e.markering ? el('span', { class: 'markering', tekst: e.markering }) : null]),
         el('ol', { class: 'leden' }, e.leden.map(function (lid) { return el('li', {}, metPlekken(lid)); })),
         e.voetnoten.length ? el('ul', { class: 'punten bron' }, e.voetnoten.map(function (v) { return el('li', { tekst: v }); })) : null,
-        el('p', { class: 'bron', tekst: 'Bron: ' + (e.bron || 'geen bron opgegeven') })]);
+        el('p', { class: 'bron', tekst: 'Bron: ' + (e.bron || 'niet opgegeven') })]);
     }
-    return el('article', { class: 'papier', id: 'papier', 'data-geen-leeswerk': true, 'aria-label': 'Het contractsjabloon' }, [
+    return el('article', { class: 'papier', 'data-geen-leeswerk': true, 'aria-label': 'Het contractsjabloon' }, [
       el('span', { class: 'stempel', 'data-s': d.status, tekst: d.stempel }),
       el('h3', { tekst: d.titel }),
       el('p', { class: 'kenmerk', tekst: 'Kenmerk ' + d.kenmerk + ' · ' + datum(d.datum) }),
@@ -684,16 +703,17 @@
     }
     var volledig = ui.papier ? Kern.maakDocument(d) : null;
     var vormen = beschikbareVormen(volledig || Kern.maakDocument(d));
+    var blad = volledig ? papier(volledig) : null;
+    if (blad) blad.id = 'papier';
     return [
       vast() ? el('p', { class: 'uitleg', tekst: 'Dit dossier is definitief en kan niet meer worden gewijzigd.' }) : null,
       tegen.length ? el('div', {}, [el('p', { class: 'veldnaam', tekst: 'Dit houdt definitief maken tegen' }), el('ul', { class: 'punten', id: 'tegen' }, tegen.map(reden))]) : null,
-      letop.length ? el('details', { class: 'meer', id: 'letop' }, [el('summary', { tekst: 'Let op, maar houdt niets tegen (' + letop.length + ')' }), el('ul', { class: 'punten' }, letop.map(reden))]) : null,
+      letop.length ? uitklap('letop', 'Let op, maar houdt niets tegen', [el('ul', { class: 'punten' }, letop.map(reden))]) : null,
+      begrip('definitief'),
       d.poort.mag && !vast() ? (stand.naam ? el('div', { class: 'knoppen' }, [knop('Maak definitief', 'hoofd', maakDefinitief, { id: 'definitief' })]) : naamEnDan('definitief', 'Maak definitief', maakDefinitief)) : null,
-      el('div', { class: 'knoppen' }, [
-        knop(ui.papier ? 'Verberg het contract' : 'Bekijk het contract', ui.papier || d.poort.mag ? '' : 'hoofd', function () { ui.papier = !ui.papier; ui.focusNa = '#bekijk'; tekenPaneel(); }, { id: 'bekijk', 'aria-expanded': ui.papier ? 'true' : 'false' }),
-        knop('Druk af', '', function () { if (!ui.papier) { ui.papier = true; tekenPaneel(); } window.print(); }, { id: 'druk-af' }),
-      ].concat(vormen.map(function (v) { return knop('Download als ' + v[1], 'stil', function () { download(v[0]); }, { 'data-vorm': v[0] }); }))),
-      volledig ? papier(volledig) : null,
+      el('div', { class: 'knoppen' }, [knop(ui.papier ? 'Verberg het contract' : 'Bekijk het contract', ui.papier || d.poort.mag ? '' : 'hoofd', function () { ui.papier = !ui.papier; ui.focusNa = '#bekijk'; tekenPaneel(); }, { id: 'bekijk', 'aria-expanded': ui.papier ? 'true' : 'false' })]),
+      uitklap('andere-vormen', 'Andere bestandsvormen', [el('div', { class: 'knoppen' }, vormen.map(function (v) { return knop('Download als ' + v[1], '', function () { download(v[0]); }, { 'data-vorm': v[0] }); }))]),
+      blad,
     ];
   };
   function maakDefinitief() {
@@ -701,13 +721,45 @@
   }
 
   // ------------------------------------------------------------------------------------------ begin
+  // Verder met het huidige dossier van de gedeelde opslag (ook als een ander scherm het begon).
+  function haalHuidig() {
+    var id = Opslag.huidig();
+    if (!id) return false;
+    try {
+      var opgeslagen = Opslag.leesDossier(id);
+      stand.dossier = metKantoor(opgeslagen);
+      if (stand.dossier !== opgeslagen) Opslag.schrijfDossier(stand.dossier);
+      return true;
+    } catch (e) { return false; }
+  }
+  // Opnieuw tekenen na een wijziging in een ander tabblad, zonder wat iemand aan het typen is te verliezen.
+  function hertekenMetInvoer() {
+    var vel = document.getElementById('vel');
+    var velden = Array.prototype.map.call(vel.querySelectorAll('form [id]'), function (v) { return [v.id, v.type === 'radio' ? v.checked : v.value]; });
+    teken();
+    velden.forEach(function (paar) { var v = document.getElementById(paar[0]); if (!v) return; if (v.type === 'radio') v.checked = paar[1]; else if (v.tagName !== 'BUTTON') v.value = paar[1]; });
+  }
   bouwVel();
-  var hadDossier = laad();
+  leesNaam();
+  var hadDossier = haalHuidig();
   if (!hadDossier) nieuwDossier();
   var uitAdres = (location.hash || '').slice(1);
   if (ZINNEN.indexOf(uitAdres) >= 0) ui.open = uitAdres;
   else if (!hadDossier) { ui.open = 'wat'; ui.focusNa = '#zoek'; }
   teken();
+  Opslag.bijWijziging(function () {
+    try {
+      var huidig = Opslag.huidig(), opgeslagen = Opslag.leesDossier(stand.dossier.id), basis = opgeslagen || stand.dossier;
+      var na = metKantoor(basis), anders = Kern.bewaar(na) !== Kern.bewaar(stand.dossier);
+      // Alleen schrijven als er echt iets bijkwam: anders houden twee tabbladen elkaar bezig.
+      if (opgeslagen && na !== basis) { Opslag.schrijfDossier(na); if (huidig && huidig !== na.id) Opslag.zetHuidig(huidig); }
+      if (anders) { ui.verschil = Kern.verschil(stand.dossier, na).zin; stand.dossier = na; }
+      if (anders || JSON.stringify(Opslag.leesKantoor()) !== ui.kantoorGezien) hertekenMetInvoer();
+    } catch (e) { ui.fout = e && e.message ? e.message : String(e); teken(); }
+  });
+  // Afdrukken (knop of toetsencombinatie): altijd het volledige document, ook als zin 6 dicht is.
+  window.addEventListener('beforeprint', function () { var vak = document.getElementById('afdruk'); vak.textContent = ''; vak.appendChild(papier(Kern.maakDocument(stand.dossier))); });
+  window.addEventListener('afterprint', function () { document.getElementById('afdruk').textContent = ''; });
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Escape' || ev.defaultPrevented || !ui.open) return;
     if (ev.target.closest && ev.target.closest('form')) return;      // een half ingevuld formulier sluit alleen met Annuleer

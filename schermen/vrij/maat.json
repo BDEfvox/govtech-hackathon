@@ -1,18 +1,18 @@
 {
-  "gemetenOp": "standaardtaak (zaaksysteem voor een gemeente), 1280×800, door doorloop.mjs",
+  "gemetenOp": "standaardtaak (zaaksysteem voor een gemeente) tot en met de download van Word, 1280×800, door doorloop.mjs",
   "schermen": 1,
-  "toestanden": 19,
+  "toestanden": 20,
   "totHetNiveau": {
     "klikken": 3,
     "toetsen": 24,
-    "woorden": 428
+    "woorden": 536
   },
   "woordenOpHetSchermBijHetNiveau": 162,
   "totHetContract": {
-    "klikken": 22,
+    "klikken": 26,
     "toetsen": 191,
-    "woorden": 2179,
-    "woordenZonderEisenlijsten": 832
+    "woorden": 2704,
+    "woordenZonderEisenlijsten": 1371
   },
-  "toelichting": "Klikken zijn echte muisklikken, toetsen echte toetsaanslagen (ook het typen van namen en redenen). Woorden: elke regel tekst die onderweg in beeld kwam, één keer geteld, zonder de tekst van het contract zelf; \"zonder eisenlijsten\" laat ook de titels, redenen en teksten van de 141 eisen weg. Toestanden: het aantal keren dat het beeld na een handeling is gelezen. De taak bevat een eis weghalen én een eis toevoegen, en twee bewuste pogingen zonder reden."
+  "toelichting": "Echte muisklikken en toetsaanslagen (ook het typen van namen en redenen). De taak bevat het bekijken van de bron van het niveau, een eis weghalen en een toevoegen, twee bewuste pogingen zonder reden, versturen naar het Kantoor en de download."
 }
