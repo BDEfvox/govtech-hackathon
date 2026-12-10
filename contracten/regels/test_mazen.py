@@ -23,10 +23,7 @@ ONTSNAPPING = [
     'naar beste kunnen', 'streeft', 'voor zover de wet', 'strikt verplicht', 'waar dat mogelijk', 'beste weten',
 ]
 SOEVEREIN = re.compile(r'locatie|jurisdictie|zeggenschap|verzoeken|buitenlandse|sleutel|dpf|sanctiebestendig')
-STELSEL = {
-    'antiomzeiling': 'antiomzeiling', 'kettingbeding': 'kettingbeding', 'sancties': 'sancties',
-    'meldplichten': 'meldplichten', 'bewijs': 'bewijs',
-}
+STELSEL = ('antiomzeiling', 'kettingbeding', 'sancties', 'meldplichten', 'bewijs')   # artikel-id's
 STERK = re.compile(r'bewijs|certificaat|verklaring|rapport|audit|logboek|attestatie|assurance|register|inzage')
 
 
@@ -52,13 +49,9 @@ def test_a_sleutels_uitsluitend():
         if 'uitsluitend' not in t.lower():
             treffers.append('%s: mist "uitsluitend"' % e['id'])
             continue
-        ok = any(
-            re.search(r'\b(geen|niet|zonder|buiten)\b', z, re.I)
-            and 'leverancier' in z.lower()
-            and 'groepsmaatschappij' in z.lower()
-            and 'onderaannemer' in z.lower()
-            for z in _zinnen(t)
-        )
+        ok = any(re.search(r'\b(geen|niet|zonder|buiten)\b', z, re.I)
+                 and all(w in z.lower() for w in ('leverancier', 'groepsmaatschappij', 'onderaannemer'))
+                 for z in _zinnen(t))
         if not ok:
             treffers.append('%s: mist uitsluiting van Leverancier, groepsmaatschappijen en onderaannemers in een zin' % e['id'])
     assert not treffers, '\n'.join(treffers)
@@ -110,10 +103,10 @@ def test_d_stelselartikelen_per_niveau():
     treffers = []
     niveaus = sorted({n for e in EISEN if SOEVEREIN.search(e['id']) for n in e['niveaus']})
     for n in niveaus:
-        for naam, i in STELSEL.items():
+        for naam in STELSEL:
             if naam == 'bewijs' and n == 1:
                 continue  # niveau 1: geen apart bewijsartikel; toets (e) eist op elk kern-artikel een bewijsmiddel
-            e = PER_ID.get(i)
+            e = PER_ID.get(naam)
             if not e or n not in e['niveaus']:
                 treffers.append('niveau %d: artikel %s ontbreekt of geldt niet' % (n, naam))
     assert not treffers, '\n'.join(treffers)
