@@ -55,7 +55,7 @@ ouder is dan de yaml (controle op hash). `EISEN_BRON=yaml` dwingt de yaml af. Be
   Teamwerk (redteam, eigen afleiding) en de SVB-conceptbibliotheek tellen niet als openbare herleiding.
 - Bronlinks (10 dec 2026, 05:30): alle 79 URL's met de hand in een browser geopend; titel en onderwerp vergeleken met het label. Alle 79 staan nu op `bevestigd` (de redteam-map staat in een privé-repo en is alleen voor het team zichtbaar; `eigen` heeft geen URL).
   Hersteld: 8 verkeerde wetsnummers (Paspoortwet, Waadi, Wgs, Wpbr, Wta, Wvo, Wet AVV, Verdrag van Wenen wezen naar andere regelingen), 1 label (Bdto heet officieel *Tijdelijk* besluit),
-  5 dode links (EU Cloud Sovereignty Framework, Rijksoverheid cloudbeleid, CROW UAV-GC, Latombe, GIBIT achter verificatie) en 6 te algemene links (TenderNed-, Rijksoverheid-, AP- en VNG-homepage vervangen door de echte publicatie).
+  5 dode links (EU Cloud Sovereignty Framework, Rijksoverheid cloudbeleid, CROW UAV-GC, Latombe, GIBIT achter verificatie) en 5 te algemene links (TenderNed-, twee Rijksoverheid-, AP- en VNG-pagina vervangen door de echte publicatie).
   Op artikelniveau zijn alleen Aanbestedingswet 1.10, 2.163f en 2.163g nagelezen: de aanvulling `overdracht` noemde 2.163g, maar vervanging van de opdrachtnemer staat in 2.163f (hersteld).
   De overige artikelverwijzingen (AVG, NIS2, Data Act, CRA, BW) zijn niet per artikel in de bron nagelezen. UAV-GC 2005 is geen overheidsregeling en staat niet in het wettenbestand; de link gaat naar UAV 2012.
 - Organisaties: Amsterdam-rood en de voorwaarden van Den Haag en het Rijk zijn bevestigd; andere kleuren, adressen en ICT-voorwaarden zijn aannames en staan zo gemarkeerd. Geen logo's of huisstijlbestanden.
