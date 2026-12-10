@@ -606,8 +606,8 @@ table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 
   body.print-rapport #print-vak{display:block!important}
   #print-vak .e-rapport{margin:0;padding:0;border:0;box-shadow:none;font-size:9.5pt;line-height:1.35}
   /* Uitdeelversie: geen toelichting per eis, eisen en afvallers in twee kolommen. Reden staat in Word en CSV. */
-  #print-vak .r-reden,#print-vak .r-meerbron,#print-vak .r-eistekst{display:none}
-  #print-vak .r-eisen,#print-vak .r-afvallers{columns:2;column-gap:18px}
+  #print-vak .r-afvallers .r-reden,#print-vak .r-meerbron{display:none}
+  #print-vak .r-afvallers{columns:2;column-gap:18px}
   #print-vak .r-eisen li,#print-vak .r-afvallers li{break-inside:avoid;margin-bottom:3px}
   #print-vak h2{font-size:13pt;margin:12px 0 4px}#print-vak h3{font-size:10.5pt;margin:8px 0 2px}
   #print-vak .r-bron a{color:inherit;text-decoration:none}
@@ -636,15 +636,34 @@ input, select, textarea, option, optgroup, .invoer, .keuze, .zoeklijst__opties {
   background-color: #fff; color: #1b1b1b; color-scheme: light;
 }
 input::placeholder, textarea::placeholder { color: #6b6b6b; }
+/* De eis zelf (contracttekst uit de database) onder de titel, daarna waarom. */
 .r-logo{height:40px;width:auto;margin-right:14px;vertical-align:middle}
 @media print{.r-logo{height:14mm}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* De eis zelf (contracttekst uit de database) onder de titel, daarna waarom. */
-.r-eistekst{margin:6px 0 4px;padding-left:12px;border-left:3px solid #ccc}
-.r-eistekst p{margin:4px 0}
-.r-eisen .r-reden{display:block;margin-top:2px}
-@media print{.r-eistekst{display:none}}
-.r-eisen .r-reden + br{display:none}
+/* Eisen als artikelen van een echte conceptovereenkomst; verantwoording in een grijs vak. */
+.r-artikelen{padding-left:0}
+.r-artikel{margin:14px 0 10px;break-inside:avoid-page}
+.r-artkop{margin:0 0 4px}
+.r-leden{border-collapse:collapse;width:100%;margin:2px 0 6px}
+.r-leden td{vertical-align:top;padding:2px 0;line-height:1.5}
+.r-leden td.r-lidnr{width:3.2em;white-space:nowrap;padding-right:8px}
+.r-verantw{background:#f3f3f3;border-left:3px solid #b4b4b4;padding:6px 10px;font-size:.85rem;color:#333;margin-top:4px}
+.r-verantw span{display:block}
+@media print{.r-artikel{break-inside:auto}.r-leden td{line-height:1.35}.r-verantw{font-size:8.5pt;padding:3px 8px}}
+/* Verplaatst gegeven: herkomst en reden zichtbaar in de rij. */
+.tabel tr.rij--verplaatst > th, .tabel tr.rij--verplaatst > td { background:#fff8e1; }
+.tekst--fout { color:#d52b1e; font-weight:bold; }
+.verplaats .knoppenrij { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+/* BIV-tabel: vaste kolommen, rustig uitgelijnd. */
+.biv-kop{font-size:1rem;margin:20px 0 6px}
+.tabel--biv{table-layout:fixed;width:100%}
+.tabel--biv th:first-child{width:34%}
+.tabel--biv tbody th{font-weight:normal;text-align:left;background:transparent}
+.tabel--biv td{vertical-align:middle}
+.biv-score{display:inline-block;min-width:1.6em;padding:0 .35em;border-radius:3px;background:#e6eef7;color:#154273;font-weight:bold;text-align:center}
+.biv-uitleg{color:#555;font-size:.875rem}
+.biv-leeg{color:#888;font-style:italic}
+.tabel--biv thead th,.tabel--biv tbody th,.tabel--biv td{padding:.5rem .75rem}
 
 </style>
 
@@ -5839,36 +5858,45 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       }).join('') + '</w:tbl>' + alinea('', []);
   }
 
+  function cm(v) { return Math.round(v * 567); }
   function documentXml(o, kleur) {
     var body = (o.blokken || []).map(function (b) {
       if (b.soort === 'tabel') return tabelXml(b.rijen || [], kleur, b.rand === false);
       if (b.soort === 'li') return alinea('Lijst', b.runs, { inspring: 567 });
-      if (b.soort === 'logo') return o.logo ? '<w:p><w:pPr><w:spacing w:before="' + (b.voor || 0) + '" w:after="240"/></w:pPr>' + tekening('rId20', o.logo, b.hoogte || 2.2, 2) + '</w:p>' : '';
+      if (b.soort === 'logo') return o.logo ? '<w:p><w:pPr><w:spacing w:before="' + (b.voor || 0) + '" w:after="240" w:line="240" w:lineRule="auto"/>' + (o.voorbladMidden ? '<w:jc w:val="center"/>' : '') + '</w:pPr>' + tekening('rId20', o.logo, b.hoogte || 2.2, 2) + '</w:p>' : '';
       if (b.soort === 'pagina') return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
-      if (b.soort === 'voorblad') return '<w:p><w:pPr><w:spacing w:before="' + (b.voor || 0) + '" w:after="120"/></w:pPr>' + (b.runs || []).map(function (r) { return runXml(r, '<w:color w:val="' + (r.kleur ? kleurHex(r.kleur) : kleur) + '"/><w:sz w:val="' + (r.sz || 22) + '"/><w:szCs w:val="' + (r.sz || 22) + '"/>'); }).join('') + '</w:p>';
+      if (b.soort === 'voorblad') return '<w:p><w:pPr><w:spacing w:before="' + (b.voor || 0) + '" w:after="120" w:line="240" w:lineRule="auto"/>' + (o.voorbladMidden ? '<w:jc w:val="center"/>' : '') + '</w:pPr>' + (b.runs || []).map(function (r) { return runXml(r, '<w:color w:val="' + (r.kleur ? kleurHex(r.kleur) : kleur) + '"/><w:sz w:val="' + (r.sz || 22) + '"/><w:szCs w:val="' + (r.sz || 22) + '"/>'); }).join('') + '</w:p>';
       var stijl = { h1: 'Kop1', h2: 'Kop2', h3: 'Kop3', klein: 'Klein' }[b.soort] || '';
       return alinea(stijl, b.runs);
     }).join('');
     var sect = '<w:sectPr><w:headerReference w:type="default" r:id="rId10"/><w:footerReference w:type="default" r:id="rId11"/>' +
-      '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1418" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>';
+      '<w:pgSz w:w="11906" w:h="16838"/>' + (o.zet ? '<w:pgMar w:top="' + cm(o.zet.marge.boven) + '" w:right="' + cm(o.zet.marge.rechts) + '" w:bottom="' + cm(o.zet.marge.onder) + '" w:left="' + cm(o.zet.marge.links) + '" w:header="567" w:footer="400" w:gutter="0"/>'
+      : '<w:pgMar w:top="1418" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/>') + '</w:sectPr>';
     return KOP + '<w:document ' + NS + NS_TEKENING + '><w:body>' + body + sect + '</w:body></w:document>';
   }
   function stijlenXml(kleur, o) {
     o = o || {}; var f = x(o.lettertype || 'Calibri'), fk = x(o.lettertypeKop || o.lettertype || 'Calibri'), rfk = '<w:rFonts w:ascii="' + fk + '" w:hAnsi="' + fk + '" w:cs="' + fk + '"/>', k2 = o.kleur2 ? kleurHex(o.kleur2) : kleur;
+    // Zetspiegel (o.zet) = gemeten in echte aanbestedingsstukken: tekstmaat, vaste regelafstand, witruimte na alinea, koppen zwart en vet.
+    var z = o.zet, sz = z ? Math.round(z.grootte * 2) : 22, na = z ? Math.round(z.na * 20) : 120, regel = z ? 'w:line="' + Math.round(z.regel * 20) + '" w:lineRule="exact"' : 'w:line="264" w:lineRule="auto"';
+    function kop(nr, std) {
+      if (!z) return std;
+      return rfk + '<w:b/><w:sz w:val="' + (sz + (3 - nr) * 2) + '"/><w:szCs w:val="' + (sz + (3 - nr) * 2) + '"/>';
+    }
+    function kopPpr(std) { return z ? '<w:keepNext/><w:spacing w:before="' + Math.max(na, Math.round(z.regel * 20)) + '" w:after="' + na + '" w:line="240" w:lineRule="auto"/>' : std; }
     function par(id, naam, rpr, ppr, basis, volgende) {
       return '<w:style w:type="paragraph" w:styleId="' + id + '"><w:name w:val="' + naam + '"/>' + (basis ? '<w:basedOn w:val="' + basis + '"/>' : '') +
         (volgende ? '<w:next w:val="' + volgende + '"/>' : '') + '<w:qFormat/>' + (ppr ? '<w:pPr>' + ppr + '</w:pPr>' : '') + (rpr ? '<w:rPr>' + rpr + '</w:rPr>' : '') + '</w:style>';
     }
-    return KOP + '<w:styles ' + NS + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + f + '" w:hAnsi="' + f + '" w:cs="' + f + '" w:eastAsia="' + f + '"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="nl-NL"/></w:rPr></w:rPrDefault>' +
-      '<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+    return KOP + '<w:styles ' + NS + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + f + '" w:hAnsi="' + f + '" w:cs="' + f + '" w:eastAsia="' + f + '"/><w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/><w:lang w:val="nl-NL"/></w:rPr></w:rPrDefault>' +
+      '<w:pPrDefault><w:pPr><w:spacing w:after="' + na + '" ' + regel + '/></w:pPr></w:pPrDefault></w:docDefaults>' +
       '<w:style w:type="paragraph" w:default="1" w:styleId="Standaard"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
-      par('Kop1', 'heading 1', rfk + '<w:b/><w:color w:val="' + kleur + '"/><w:sz w:val="40"/><w:szCs w:val="40"/>', '<w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="0"/>', 'Standaard', 'Standaard') +
-      par('Kop2', 'heading 2', rfk + '<w:b/><w:color w:val="' + k2 + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>', '<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="' + kleur + '"/></w:pBdr><w:spacing w:before="320" w:after="100"/><w:outlineLvl w:val="1"/>', 'Standaard', 'Standaard') +
-      par('Kop3', 'heading 3', rfk + '<w:b/><w:sz w:val="24"/><w:szCs w:val="24"/>', '<w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="2"/>', 'Standaard', 'Standaard') +
-      par('Lijst', 'List Paragraph', '', '<w:spacing w:after="60"/>', 'Standaard') +
+      par('Kop1', 'heading 1', kop(1, rfk + '<w:b/><w:color w:val="' + kleur + '"/><w:sz w:val="40"/><w:szCs w:val="40"/>'), kopPpr('<w:keepNext/><w:spacing w:before="240" w:after="120"/>') + '<w:outlineLvl w:val="0"/>', 'Standaard', 'Standaard') +
+      par('Kop2', 'heading 2', kop(2, rfk + '<w:b/><w:color w:val="' + k2 + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>'), kopPpr('<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="' + kleur + '"/></w:pBdr><w:spacing w:before="320" w:after="100"/>') + '<w:outlineLvl w:val="1"/>', 'Standaard', 'Standaard') +
+      par('Kop3', 'heading 3', kop(3, rfk + '<w:b/><w:sz w:val="24"/><w:szCs w:val="24"/>'), kopPpr('<w:keepNext/><w:spacing w:before="200" w:after="60"/>') + '<w:outlineLvl w:val="2"/>', 'Standaard', 'Standaard') +
+      par('Lijst', 'List Paragraph', '', z ? '' : '<w:spacing w:after="60"/>', 'Standaard') +
       par('Klein', 'Small', '<w:color w:val="555555"/><w:sz w:val="18"/><w:szCs w:val="18"/>', '', 'Standaard') +
-      par('Tabeltekst', 'Table Text', '<w:sz w:val="20"/><w:szCs w:val="20"/>', '<w:spacing w:after="40"/>', 'Standaard') +
-      par('Koptekst', 'header', '<w:sz w:val="20"/><w:szCs w:val="20"/>', '<w:tabs><w:tab w:val="right" w:pos="9638"/></w:tabs><w:spacing w:after="0"/>', 'Standaard') +
+      par('Tabeltekst', 'Table Text', z ? '' : '<w:sz w:val="20"/><w:szCs w:val="20"/>', z ? '<w:spacing w:after="0"/>' : '<w:spacing w:after="40"/>', 'Standaard') +
+      par('Koptekst', 'header', '<w:sz w:val="20"/><w:szCs w:val="20"/>', '<w:tabs><w:tab w:val="right" w:pos="' + (z ? Math.round((21 - z.marge.links - z.marge.rechts) * 567) : 9638) + '"/></w:tabs><w:spacing w:after="0" w:line="240" w:lineRule="auto"/>', 'Standaard') +
       '<w:style w:type="table" w:styleId="Tabelraster"><w:name w:val="Table Grid"/><w:tblPr><w:tblBorders>' +
       ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (z) { return '<w:' + z + ' w:val="single" w:sz="4" w:space="0" w:color="999999"/>'; }).join('') +
       '</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>';
@@ -5876,10 +5904,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   function koptekstXml(o, kleur) {
     var rechts = [o.status, o.demo ? 'Demo' : ''].filter(Boolean).join(' · ');
     return KOP + '<w:hdr ' + NS + NS_TEKENING + '><w:p><w:pPr><w:pStyle w:val="Koptekst"/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="' + kleur + '"/></w:pBdr></w:pPr>' +
-      // Logo van de verzender links in de kop van elke pagina (wens Octavian 10 dec: zelfde opmaak, logo laat zien wie verstuurt).
-      (o.logo ? tekening('rId1', o.logo, 1.1, 1) + '<w:r><w:t xml:space="preserve">   </w:t></w:r>' : '') +
       (o.logoVak ? runXml({ t: ' ' + o.logoVak + ' ' }, '<w:color w:val="888888"/><w:sz w:val="16"/><w:szCs w:val="16"/><w:bdr w:val="single" w:sz="4" w:space="0" w:color="AAAAAA"/>') + '<w:r><w:t xml:space="preserve">  </w:t></w:r>' : '') +
-      (o.logo && o.logo.naamInLogo ? '' : runXml({ t: o.kopLinks || o.organisatie || '', b: true }, '<w:color w:val="' + kleur + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>')) +
+      (runXml({ t: o.kopLinks || o.organisatie || '', b: true }, '<w:color w:val="' + kleur + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>')) +
       (rechts ? '<w:r><w:tab/></w:r>' + (/^concept$/i.test(o.status || '')
         // Groot CONCEPT bovenaan elke pagina (wens Octavian 10 dec).
         ? runXml({ t: 'CONCEPT', b: true }, '<w:color w:val="C00000"/><w:sz w:val="56"/><w:szCs w:val="56"/><w:spacing w:val="20"/>') + (o.demo ? runXml({ t: '  demo' }, '<w:color w:val="888888"/><w:sz w:val="16"/>') : '')
@@ -5919,7 +5945,6 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     ];
     if (o.logo) {
       bestanden.push({ naam: 'word/media/logo.png', bytes: pngBytes(o.logo.png) });
-      bestanden.push({ naam: 'word/_rels/header1.xml.rels', tekst: KOP + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + R + '/image" Target="media/logo.png"/></Relationships>' });
     }
     return zip(bestanden);
   }
@@ -6014,13 +6039,13 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         kopLinks: 'Gemeente Den Haag', kopRegel2: 'Overeenkomst ' + c.naam + ' · kenmerk ' + c.kenmerk,
         voetregels: ['Paraaf Opdrachtgever: ……………            Paraaf Leverancier: ……………', c.demoRegel],
         voor: [
-          { soort: 'voorblad', voor: 2400, runs: [{ t: 'Concept Overeenkomst', b: true, sz: 48, kleur: c.kleur }] },
-          { soort: 'voorblad', runs: [{ t: c.naam, b: true, sz: 36, kleur: '333333' }] },
-          { soort: 'voorblad', runs: [{ t: 'Looptijd: 4 jaar, met tweemaal een verlengoptie van 12 maanden', sz: 24, kleur: '333333' }] },
-          { soort: 'voorblad', voor: 600, runs: [{ t: 'Gemeente Den Haag', sz: 28, kleur: '333333' }] },
-          { soort: 'voorblad', runs: [{ t: '-', sz: 28, kleur: '333333' }] },
-          { soort: 'voorblad', runs: [{ t: '[in te vullen door Leverancier]', sz: 28, kleur: '333333' }] },
-          { soort: 'voorblad', voor: 600, runs: [{ t: 'Kenmerk ' + c.kenmerk + ' · ' + c.datum, sz: 20, kleur: '555555' }] },
+          { soort: 'voorblad', voor: 2400, runs: [{ t: 'Concept Overeenkomst', b: true, sz: 28, kleur: c.kleur }] },
+          { soort: 'voorblad', runs: [{ t: c.naam, b: true, sz: 28, kleur: '333333' }] },
+          { soort: 'voorblad', runs: [{ b: true, t: 'Looptijd: 4 jaar, met tweemaal een verlengoptie van 12 maanden', sz: 28, kleur: '333333' }] },
+          { soort: 'voorblad', voor: 600, runs: [{ b: true, t: 'Gemeente Den Haag', sz: 28, kleur: '333333' }] },
+          { soort: 'voorblad', runs: [{ b: true, t: '-', sz: 28, kleur: '333333' }] },
+          { soort: 'voorblad', runs: [{ b: true, t: '[in te vullen door Leverancier]', sz: 28, kleur: '333333' }] },
+          { soort: 'voorblad', voor: 600, runs: [{ t: 'Kenmerk ' + c.kenmerk + ' · ' + c.datum, sz: 18, kleur: '555555' }] },
           { soort: 'pagina' },
           kop('ONDERGETEKENDEN'),
           p('1. De gemeente Den Haag, zetelende te 2511 BT Den Haag aan het Spui 70, te dezen rechtsgeldig vertegenwoordigd door [naam en functie ondertekenaar], daartoe aangewezen door de burgemeester op grond van artikel 171 Gemeentewet en artikel 10:3 Algemene wet bestuursrecht, hierna te noemen: "Opdrachtgever";'),
@@ -6047,10 +6072,10 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         kopLinks: 'Gemeente Amsterdam', kopRegel2: 'Versie 1.0 · Datum ' + c.datum + ' · Raamcontract ' + c.naam,
         voetregels: ['Paraaf Gemeente: ……………            Paraaf Contractant: ……………', c.demoRegel],
         voor: [
-          { soort: 'voorblad', voor: 2400, runs: [{ t: 'Raamcontract', b: true, sz: 48, kleur: c.kleur }] },
-          { soort: 'voorblad', runs: [{ t: c.naam, b: true, sz: 36, kleur: '202020' }] },
-          { soort: 'voorblad', voor: 600, runs: [{ t: 'Gemeente Amsterdam · kenmerk ' + c.kenmerk, sz: 24, kleur: '202020' }] },
-          { soort: 'voorblad', runs: [{ t: 'Versie 1.0 · ' + c.datum, sz: 20, kleur: '555555' }] },
+          { soort: 'voorblad', voor: 2400, runs: [{ t: 'Raamcontract', b: true, sz: 42, kleur: c.kleur }] },
+          { soort: 'voorblad', runs: [{ t: c.naam, b: true, sz: 28, kleur: '202020' }] },
+          { soort: 'voorblad', voor: 600, runs: [{ t: 'Gemeente Amsterdam · kenmerk ' + c.kenmerk, sz: 21, kleur: '202020' }] },
+          { soort: 'voorblad', runs: [{ t: 'Versie 1.0 · ' + c.datum, sz: 18, kleur: '555555' }] },
           { soort: 'pagina' },
           kop('PARTIJEN'),
           p('1. Gemeente Amsterdam, in deze vertegenwoordigd door [naam en functie ondertekenaar] van de gemeente Amsterdam, gevestigd te 1011 PN Amsterdam aan de Amstel 1, hierna te noemen: de Gemeente,'),
@@ -6078,12 +6103,12 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         kopLinks: c.wie, kopRegel2: 'Kenmerk: ' + c.kenmerk,
         voetregels: ['Paraaf Opdrachtgever: ……………            Paraaf Opdrachtnemer: ……………', c.demoRegel],
         voor: [
-          { soort: 'voorblad', voor: 2000, runs: [{ t: 'Concept Dienstverleningsovereenkomst op basis van de ARVODI-2025', b: true, sz: 40, kleur: c.kleur }] },
-          { soort: 'voorblad', voor: 400, runs: [{ t: 'tussen', sz: 24, kleur: '333333' }] },
-          { soort: 'voorblad', runs: [{ t: min, sz: 28, kleur: '333333' }] },
-          { soort: 'voorblad', runs: [{ t: 'en', sz: 24, kleur: '333333' }] },
-          { soort: 'voorblad', runs: [{ t: '[Opdrachtnemer]', sz: 28, kleur: '333333' }] },
-          { soort: 'voorblad', voor: 400, runs: [{ t: 'inzake ' + c.naam + ' met kenmerk ' + c.kenmerk, sz: 24, kleur: '333333' }] },
+          { soort: 'voorblad', voor: 2000, runs: [{ t: 'Concept Dienstverleningsovereenkomst op basis van de ARVODI-2025', b: true, sz: 32, kleur: c.kleur }] },
+          { soort: 'voorblad', voor: 400, runs: [{ b: true, t: 'tussen', sz: 32, kleur: '333333' }] },
+          { soort: 'voorblad', runs: [{ b: true, t: min, sz: 32, kleur: '333333' }] },
+          { soort: 'voorblad', runs: [{ b: true, t: 'en', sz: 32, kleur: '333333' }] },
+          { soort: 'voorblad', runs: [{ b: true, t: '[Opdrachtnemer]', sz: 32, kleur: '333333' }] },
+          { soort: 'voorblad', voor: 400, runs: [{ b: true, t: 'inzake ' + c.naam + ' met kenmerk ' + c.kenmerk, sz: 32, kleur: '333333' }] },
           { soort: 'pagina' },
           p('Contractnummer: ' + c.kenmerk),
           p('NAW-gegevens Opdrachtnemer, IBAN, KvK-nummer: [in te vullen door Opdrachtnemer]'),
@@ -6188,9 +6213,12 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (groepVan(state) === 'ministerie' || /^(ministerie|rijk|bzk|bz|jenv|j&v|ocw|vws|ezk|ez|lnv|ienw|i&w|szw|fin|def|azu|az)\b/i.test(String(aankoop(state).organisatie || ''))) return 'Rijksoverheid';
     return '';
   }
+  // Zetspiegel van het contract (letter, regelafstand, witruimte, marges) zoals gemeten in echte aanbestedingsstukken op TenderNed;
+  // gelijk aan zetspiegel in database/huisstijlen.json (test). Rotterdam en Purmerend: aanname.
+  var ZET = {"Amsterdam": {"grootte": 10.5, "regel": 13.9, "na": 0, "titel": 21, "marge": {"boven": 5.6, "onder": 2.5, "links": 2.5, "rechts": 2.5}}, "Den Haag": {"grootte": 9, "regel": 11.8, "na": 11.8, "titel": 14, "marge": {"boven": 2.5, "onder": 2.0, "links": 2.5, "rechts": 2.4}}, "Purmerend": {"grootte": 10, "regel": 12.5, "na": 12.5, "titel": 14, "marge": {"boven": 2.5, "onder": 2.0, "links": 2.5, "rechts": 2.5}}, "Rijksoverheid": {"grootte": 9, "regel": 12.6, "na": 12.6, "titel": 16, "marge": {"boven": 4.7, "onder": 2.0, "links": 2.54, "rechts": 2.4}}, "Rotterdam": {"grootte": 10, "regel": 12.5, "na": 12.5, "titel": 14, "marge": {"boven": 2.5, "onder": 2.0, "links": 2.5, "rechts": 2.5}}};
   function huisstijl(state) {
     var sl = huisstijlSleutel(state), h = HUISSTIJL[sl] || {};
-    return { eigen: !!sl, naam: sl, logo: (sl && CS.logos && CS.logos[sl]) || null, kleur: h.kleur || '154273', kleur2: h.kleur2 || h.kleur || '154273', font: h.font || 'Calibri', fontKop: h.fontKop || h.font || 'Calibri', web: h.web || '', webKop: h.webKop || '',
+    return { eigen: !!sl, naam: sl, zet: ZET[sl] || null, logo: (sl && CS.logos && CS.logos[sl]) || null, kleur: h.kleur || '154273', kleur2: h.kleur2 || h.kleur || '154273', font: h.font || 'Calibri', fontKop: h.fontKop || h.font || 'Calibri', web: h.web || '', webKop: h.webKop || '',
       partij: (dbOrg(sl) || {}).partij || h.partij || '',
       sjabloon: dbOrg(sl) ? 'contracten/organisaties/' + dbOrg(sl).id + '-sjabloon-seal' : '',
       voorwaarden: (dbOrg(sl) && dbOrg(sl).voorwaarden ? 'ICT: ' + dbOrg(sl).voorwaarden.ict + '. Overig: ' + dbOrg(sl).voorwaarden.overig + '.' : '') || h.voorwaarden || (groepVan(state) === 'gemeente' ? '[CONTROLEREN: voorstel GIBIT 2025 en VNG Model Algemene Inkoopvoorwaarden 2024]' : '[CONTROLEREN: ARBIT-2022 of de eigen inkoopvoorwaarden]') };
@@ -6592,18 +6620,24 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         past.map(function (z) { return '<li>' + esc(z.naam) + '</li>'; }).join('') + '</ul>' +
         '<p class="r-klein">Dit gaat over soorten aanbieders, niet over een merk. Past geen enkele aanbieder alleen, dan mag een combinatie of consortium inschrijven.</p>';
     }
-    h += '<h2>3. De eisen (' + s.eisen.length + ')</h2>' + hoofdstukken(s.eisen).map(function (g) {
-      // Contractbijlagen heten al A t/m F; geen nummer ervoor (anders leest "4. Bijlage D" als bijlage 4).
-      var lt = g.naam === 'Bijlage' ? 'ul' : 'ol';
-      return '<h3>' + esc(g.naam === 'Bijlage' ? 'Bijlagen bij het contract' : g.naam) + '</h3><' + lt + ' class="r-eisen' + (lt === 'ul' ? ' r-bijlagen' : '') + '">' + g.eisen.map(function (e) {
-        return '<li><strong>' + esc(e.titel) + '</strong>' + (e.wettelijk ? ' <em>(wettelijk verplicht)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') +
-          (knoppen ? (e.extra ? terugKnop(e.id) : eisKnop(e, v.eis, 'er-r-' + e.id)) : '') +
-          // De eis zelf (de contracttekst uit de database, ingevuld waar dat kan), daarna waarom (wens Octavian 10 dec).
-          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('')
-            : (lijst(e.tekst).length ? '<div class="r-eistekst">' + lijst(e.tekst).map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('') + '</div>' : '') +
-              '<span class="r-klein r-reden">' + (lijst(e.tekst).length ? '<strong>Waarom:</strong> ' : '<br>') + esc(eersteZin(e.reden)) + '</span>') +
-          '<br><span class="r-klein r-bron">Bron: ' + bronHtml(e.id, e.bron) + '</span></li>';
-      }).join('') + '</' + lt + '>';
+    // Opbouw zoals een echte conceptovereenkomst op TenderNed (Den Haag e-depot 210162): doorlopend genummerde
+    // artikelen, leden 3.1, 3.2, volledige tekst. De verantwoording (waarom, bron) staat er in een echte tender niet;
+    // hier staat die per artikel in een apart grijs vak (wens Octavian 10 dec: het moet juist op een echte tender lijken).
+    var artNr = 0;
+    h += '<h2>3. De eisen (' + s.eisen.length + ')</h2><p class="r-klein">Zo staan de eisen in de conceptovereenkomst. Het grijze vak onder elk artikel is de verantwoording: die staat niet in de tender zelf.</p>' + hoofdstukken(s.eisen).map(function (g) {
+      var bijlage = g.naam === 'Bijlage';
+      return '<h3>' + esc(bijlage ? 'Bijlagen bij het contract' : g.naam) + '</h3><div class="r-eisen r-artikelen' + (bijlage ? ' r-bijlagen' : '') + '">' + g.eisen.map(function (e) {
+        var leden = lijst(e.tekst);
+        var nr = bijlage ? '' : String(++artNr);
+        var kop = bijlage ? esc(e.titel) : 'Artikel ' + nr + ': ' + esc(e.titel);
+        var tekst = (leden.length ? '<table class="r-leden">' + leden.map(function (p, i) {
+          return '<tr><td class="r-lidnr">' + (bijlage ? '' : (leden.length > 1 ? nr + '.' + (i + 1) : nr + '.1')) + '</td><td>' + esc(vulIn(p, state, v)) + '</td></tr>';
+        }).join('') + '</table>' : '');
+        return '<div class="r-artikel"><p class="r-artkop"><strong>' + kop + '</strong>' + (e.wettelijk ? ' <em>(wettelijk verplicht)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') + '</p>' +
+          (knoppen ? (e.extra ? terugKnop(e.id) : eisKnop(e, v.eis, 'er-r-' + e.id)) : '') + tekst +
+          (metTekst ? '' : '<div class="r-verantw"><span class="r-reden"><strong>Waarom:</strong> ' + esc(e.reden || '') + '</span>' +
+          '<span class="r-bron"><strong>Bron:</strong> ' + bronHtml(e.id, e.bron) + '</span></div>') + '</div>';
+      }).join('') + '</div>';
     }).join('') + (knoppen ? toevoegHtml() : '');
     if (s.afvallers.length) {
       var GROEP = { 'weggehaald': 'Weggehaald door de organisatie, met reden',  'geen-ict': 'Niet nodig omdat u geen ICT-dienst inkoopt', 'vervangen': 'Vervangen door een strengere variant van dezelfde eis', 'hoger-niveau': 'Pas nodig bij een hoger SEAL-niveau' }, per = {}, volg = [];
@@ -6667,15 +6701,15 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (om) {
       var slotregel = p('Beschermingsniveau: ' + (s.geenIct ? 'geen SEAL-niveau nodig.' : 'SEAL ' + s.niveau.eis + '.') + ' De onderbouwing en de volledige eisen staan hieronder; zij gaan voor als zij strenger zijn dan de algemene voorwaarden.', true);
       var bronregel = { soort: 'klein', runs: [{ t: 'Opmaak nagebouwd naar: ' + om.bron.label + ', ' + om.bron.url }] };
-      return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, kopLinks: om.kopLinks, kopRegel2: om.kopRegel2, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.fontKop,
+      return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, zet: hs.zet, voorbladMidden: hs.naam !== 'Amsterdam', kopLinks: om.kopLinks, kopRegel2: om.kopRegel2, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.font,
         voetregels: om.voetregels, status: 'Concept', demo: true,
         blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(om.voor, [slotregel, { soort: 'pagina' }], CS.docx.vanHtml(html(state, true)), om.na, [bronregel]) });
     }
     var na = [{ soort: 'h2', runs: [{ t: 'Ondertekening' }] }, p('Aldus overeengekomen en in tweevoud ondertekend,'),
       p((huisstijl(state).plaats || orgKort(state)) + ', ..................          ..................., ..................'), p('[naam en functie ondertekenaar]          [naam en functie Leverancier]')];
-    return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.fontKop,
+    return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, zet: hs.zet, voorbladMidden: hs.naam !== 'Amsterdam', kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.font,
       voetregels: ['Paraaf Opdrachtgever:            Paraaf Leverancier:', demoRegel(state)], status: 'Concept', demo: true,
-      blokken: voor.concat(CS.docx.vanHtml(html(state, true)), na) });
+      blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(voor, CS.docx.vanHtml(html(state, true)), na) });
   }
 
   function slug(state) { return String(aankoop(state).naam || 'tender').toLowerCase().replace(/^voorbeeld:\s*/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tender'; }
@@ -16625,6 +16659,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var type = (t.getAttribute('type') || '').toLowerCase();
     if (TEKSTTYPES.indexOf(type) < 0) return;
     if (t.getAttribute('role') === 'combobox' && t.getAttribute('aria-expanded') === 'true') return;
+    // Velden in een open paneel (verplaatsen, eisen aanpassen, ander niveau) gaan nooit naar de volgende stap.
+    if (t.closest && t.closest('.verplaats, .er-aanpas, .tn-keuze, [data-enter-blijf]')) { e.preventDefault(); return; }
     e.preventDefault();
     app.volgende();
   }
@@ -19262,7 +19298,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   }
 
   var openVerplaats = {};
-  var uitgangspuntenOpen = true;
+  var keuzeVerplaats = {};
+  var uitgangspuntenOpen = false;
 
   function zorgKrit(state) {
     state.aankoop = state.aankoop || {};
@@ -19273,43 +19310,54 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var k = e.kolom || {};
     var kid = k.id;
     var verpl = state.verplaatsingen && state.verplaatsingen[kid];
-    var open = !!verpl || !!openVerplaats[kid];
     var redenen = lijstVan(e.redenen);
-    var h = '<tr data-kolom="' + esc(kid) + '"><th scope="row" data-l="Gegeven">' + esc(k.naam) +
-      (verpl ? ' <span class="label label--neutraal">Verplaatst</span>' : '') + '</th>' +
+    // Verplaatst: laat zien waar het vandaan komt (het voorstel van de regels), waar het nu staat en de reden.
+    // De technische regelredenen staan dan alleen nog in de tooltip (wens Octavian 10 dec).
+    var nuId = verpl ? (niveauId(verpl.niveau) || verpl.niveau) : '';
+    var lager = !!verpl && rang(nuId) < rang(berekendNiveau);
+    var eigenReden = verpl ? String(verpl.reden || '').trim() : '';
+    var mistReden = lager && !eigenReden;
+    var open = !!openVerplaats[kid];
+    var vanNaar = verpl ? 'Verplaatst van ' + niveauInfo(berekendNiveau).label + ' (voorstel) naar ' + niveauInfo(nuId).label : '';
+    var redenCel = verpl
+      ? '<strong>' + esc(vanNaar) + '.</strong> ' +
+        (eigenReden ? 'Uw reden: ' + esc(eigenReden) : (lager ? '<span class="tekst--fout">Reden ontbreekt nog: een lager niveau vraagt een reden.</span>' : 'Geen reden opgegeven.'))
+      : (redenen.length ? esc(redenen.join(' ')) : 'Geen reden vastgelegd.');
+    var h = '<tr data-kolom="' + esc(kid) + '"' + (verpl ? ' class="rij--verplaatst"' : '') + '><th scope="row" data-l="Gegeven">' + esc(k.naam) +
+      (verpl ? ' <span class="label label--neutraal" title="' + esc(vanNaar) + '">Was ' + esc(niveauInfo(berekendNiveau).label) + '</span>' : '') + '</th>' +
       '<td data-l="Soort">' + esc(soortLabel(k.soort)) + '</td>' +
-      '<td data-l="Reden" class="tabel__reden" title="' + esc(redenen.join(' ')) + '"><span>' + (redenen.length ? esc(redenen.join(' ')) : 'Geen reden vastgelegd.') + '</span></td>' +
+      '<td data-l="Reden" class="tabel__reden" title="' + esc(redenen.join(' ')) + '"><span>' + redenCel + '</span></td>' +
       '<td class="tabel__actie"><button type="button" class="knop knop--secundair knop--klein" data-actie="verplaats" data-kolom="' + esc(kid) +
-      '" aria-expanded="' + open + '" aria-controls="verplaats-rij-' + esc(kid) + '">Verplaats<span class="verborgen"> ' + esc(k.naam) + '</span></button></td></tr>';
+      '" aria-expanded="' + open + '" aria-controls="verplaats-rij-' + esc(kid) + '">' + (verpl ? 'Wijzig' : 'Verplaats') + '<span class="verborgen"> ' + esc(k.naam) + '</span></button></td></tr>';
     if (open) {
       h += '<tr class="tabel__open" id="verplaats-rij-' + esc(kid) + '"><td colspan="4">' + verplaatsHtml(state, kid, berekendNiveau) + '</td></tr>';
     }
     return h;
   }
+  // Paneel "Verplaats": eerst kiezen en een reden typen, pas met de knop Verplaatsen verandert de indeling
+  // (wens Octavian 10 dec). Het redenveld begint leeg; een reden die het systeem zelf gaf staat niet in het veld.
   function verplaatsHtml(state, kid, berekend) {
     var verpl = (state && state.verplaatsingen && state.verplaatsingen[kid]) || null;
-    var gekozen = verpl && verpl.niveau ? verpl.niveau : (berekend || '');
-    var lager = !!verpl && rang(gekozen) < rang(berekend);
-    var h = '<div class="verplaats"><div class="veld"><label class="veld__label" for="verplaats-' + esc(kid) + '">Naar welk niveau wilt u dit gegeven verplaatsen?</label>' +
+    var huidig = verpl && verpl.niveau ? (niveauId(verpl.niveau) || verpl.niveau) : (berekend || '');
+    var gekozen = keuzeVerplaats[kid] || huidig;
+    var eigen = verpl && verpl.doorGebruiker ? String(verpl.reden || '') : '';
+    var h = '<div class="verplaats" data-kolom="' + esc(kid) + '"><div class="veld"><label class="veld__label" for="verplaats-' + esc(kid) + '">Naar welk niveau wilt u dit gegeven verplaatsen?</label>' +
       '<select class="keuze" id="verplaats-' + esc(kid) + '" data-kolom="' + esc(kid) + '" data-berekend="' + esc(berekend) + '">';
     var opties = ['seal4', 'seal3', 'seal2', 'seal1', 'seal0'];
     if (berekend === 'uitzoeken') { opties.push('uitzoeken'); }
     opties.forEach(function (n) {
       var inf = niveauInfo(n);
-      var tekst = inf.label + (inf.naam && n !== 'uitzoeken' ? ' - ' + inf.naam : '') + (n === berekend ? ' (voorstel)' : '');
+      var tekst = inf.label + (inf.naam && n !== 'uitzoeken' ? ' - ' + inf.naam : '') + (n === berekend ? ' (voorstel)' : '') + (verpl && n === huidig ? ' (nu)' : '');
       h += '<option value="' + n + '"' + (n === gekozen ? ' selected' : '') + '>' + esc(tekst) + '</option>';
     });
-    h += '</select></div>';
-    if (lager) {
-      h += '<div class="veld" id="veld-reden-' + esc(kid) + '"><label class="veld__label" for="reden-' + esc(kid) + '">Waarom mag dit lager?</label>' +
-        '<input class="invoer" type="text" id="reden-' + esc(kid) + '" data-reden="' + esc(kid) + '" value="' + esc(verpl.reden || '') + '"></div>';
-    } else if (verpl) {
-      h += '<div class="veld"><label class="veld__label" for="reden-' + esc(kid) + '">Reden (niet verplicht)</label>' +
-        '<input class="invoer" type="text" id="reden-' + esc(kid) + '" data-reden="' + esc(kid) + '" value="' + esc(verpl.reden || '') + '"></div>';
-    }
-    if (verpl) {
-      h += '<button type="button" class="knop knop--link knop--klein" data-actie="terug" data-kolom="' + esc(kid) + '">Terug naar voorstel</button>';
-    }
+    h += '</select></div>' +
+      '<div class="veld"><label class="veld__label" for="reden-' + esc(kid) + '">Waarom?</label>' +
+      '<p class="veld__hint">Verplicht als het niveau lager wordt dan het voorstel (' + esc(niveauInfo(berekend).label) + '). Druk op Enter of klik op Verplaatsen.</p>' +
+      '<p class="veld__fout" id="fout-verplaats-' + esc(kid) + '" hidden></p>' +
+      '<input class="invoer" type="text" id="reden-' + esc(kid) + '" data-reden="' + esc(kid) + '" value="' + esc(eigen) + '"></div>' +
+      '<div class="knoppenrij"><button type="button" class="knop knop--primair knop--klein" data-actie="verplaats-ok" data-kolom="' + esc(kid) + '">Verplaatsen</button>' +
+      (verpl ? '<button type="button" class="knop knop--link knop--klein" data-actie="terug" data-kolom="' + esc(kid) + '">Terug naar ' + esc(niveauInfo(berekend).label) + ' (voorstel)</button>' : '') +
+      '<button type="button" class="knop knop--link knop--klein" data-actie="verplaats" data-kolom="' + esc(kid) + '">Annuleren</button></div>';
     return h + '</div>';
   }
   function gegevensTabel(state, lijst, id) {
@@ -19390,7 +19438,6 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   function uitgangspuntenHtml(state) {
     var krit = (state.aankoop || {}).kritikaliteit;
     var h = '<details class="uitklap" id="uitgangspunten"' + (uitgangspuntenOpen ? ' open' : '') + '><summary>Uitgangspunten aanpassen</summary>';
-    h += '<p>' + esc('Het proces staat standaard op "Kern", omdat dit niet uit de gegevens is af te leiden. B, I en V volgen automatisch uit het soort gegevens. Het zijn voorbeeldwaarden die u hier kunt aanpassen.') + '</p>';
     h += '<fieldset class="keuzegroep" id="uitgangspunt-kritikaliteit"><legend class="keuzegroep__legenda">Hoe belangrijk is het proces?</legend>';
     lijstVan(regels().kritikaliteit).filter(function (k) { return k.id !== 'onbekend'; }).forEach(function (k) {
       h += '<label class="radio"><input type="radio" id="krit-' + esc(k.id) + '" name="uitgangspunt-kritikaliteit" value="' + esc(k.id) + '" data-krit="1"' +
@@ -19400,12 +19447,18 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     h += '</fieldset>';
     var soorten = usedSoorten(state).filter(function (x) { return x !== 'onbekend'; });
     if (soorten.length) {
-      h += '<div class="tabelwrap"><table class="tabel tabel--compact"><thead><tr><th scope="col">Soort gegevens</th><th scope="col">B</th><th scope="col">I</th><th scope="col">V</th></tr></thead><tbody>' +
+      // Nette BIV-tabel: volledige kolomnamen, gelijke breedtes, score met betekenis (wens Octavian 10 dec).
+      var schaal = {}; lijstVan(regels().bivSchaal).forEach(function (q) { schaal[q.score] = String(q.label || '').split('/').pop().trim(); });
+      var vlab = {}; lijstVan(regels().vNiveaus).forEach(function (q) { vlab[q.id] = q.label; });
+      function score(n) { return n == null || n === '' ? '<span class="biv-leeg">nog niet bepaald</span>' : '<span class="biv-score">' + esc(n) + '</span> <span class="biv-uitleg">' + esc(schaal[n] || '') + '</span>'; }
+      h += '<h3 class="biv-kop">Beschikbaarheid, integriteit en vertrouwelijkheid per soort gegevens</h3>' +
+        '<div class="tabelwrap"><table class="tabel tabel--compact tabel--biv"><thead><tr><th scope="col">Soort gegevens</th><th scope="col">Beschikbaarheid (B)</th><th scope="col">Integriteit (I)</th><th scope="col">Vertrouwelijkheid (V)</th></tr></thead><tbody>' +
         soorten.map(function (x) {
           var g = (state.groepen || {})[x] || {};
           var sd = lijstVan(regels().gegevenssoorten).filter(function (q) { return q.id === x; })[0];
-          return '<tr><td>' + esc(sd ? sd.label : x) + '</td><td>' + esc(g.b == null ? '' : g.b) + '</td><td>' + esc(g.i == null ? '' : g.i) + '</td><td>' + esc(g.v || '') + '</td></tr>';
-        }).join('') + '</tbody></table></div>';
+          return '<tr><th scope="row">' + esc(sd ? sd.label : x) + '</th><td>' + score(g.b) + '</td><td>' + score(g.i) + '</td><td>' + esc(vlab[g.v] || g.v || 'nog niet bepaald') + '</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+        '<p class="tn-klein">B en I lopen van 1 (laag) tot 5 (zeer hoog). Ze volgen automatisch uit de soort gegevens.</p>';
     }
     return h + '</details>';
   }
@@ -19515,26 +19568,51 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
           return;
         }
         if (!sel || !sel.matches || !sel.matches('select[data-kolom]')) { return; }
-        var kid = sel.getAttribute('data-kolom');
-        var berekend = sel.getAttribute('data-berekend');
+        // Alleen onthouden; verplaatsen gebeurt pas met de knop.
+        keuzeVerplaats[sel.getAttribute('data-kolom')] = sel.value;
+      });
+      // Opslaan van een verplaatsing: paneel dicht, terug naar de knop van dat gegeven. Ontbreekt een verplichte reden, dan blijft het open.
+      function slaVerplaatsingOp(kid) {
+        var doc = el.ownerDocument;
+        var sel = doc.getElementById('verplaats-' + kid), inp = doc.getElementById('reden-' + kid);
+        var berekend = sel ? sel.getAttribute('data-berekend') : '';
+        var nieuw = sel ? sel.value : '';
+        var reden = inp ? String(inp.value || '').trim() : '';
+        if (nieuw && rang(nieuw) < rang(berekend) && !reden) {
+          var f = doc.getElementById('fout-verplaats-' + kid);
+          if (f) { f.textContent = 'Vul in waarom dit lager mag dan ' + niveauInfo(berekend).label + '.'; f.hidden = false; }
+          if (inp) { inp.focus(); }
+          return;
+        }
+        // Ankerpunt: de rij onder (of boven) het gegeven blijft op dezelfde plek op het scherm staan.
+        var rij = doc.querySelector('tr[data-kolom="' + kid + '"]');
+        var buur = null;
+        for (var n = rij ? rij.nextElementSibling : null; n; n = n.nextElementSibling) { if (n.getAttribute('data-kolom')) { buur = n; break; } }
+        if (!buur) { for (var m = rij ? rij.previousElementSibling : null; m; m = m.previousElementSibling) { if (m.getAttribute('data-kolom')) { buur = m; break; } } }
+        var buurId = buur ? buur.getAttribute('data-kolom') : null;
+        var buurTop = buur ? buur.getBoundingClientRect().top : null;
         state.verplaatsingen = state.verplaatsingen || {};
-        if (sel.value === berekend) {
-          delete state.verplaatsingen[kid];
-        } else {
-          var oud = state.verplaatsingen[kid];
-          state.verplaatsingen[kid] = { niveau: sel.value, reden: oud && oud.reden ? oud.reden : '' };
-        }
+        if (nieuw === berekend) { delete state.verplaatsingen[kid]; }
+        else { state.verplaatsingen[kid] = { niveau: nieuw, reden: reden, doorGebruiker: true }; }
+        openVerplaats[kid] = false;
+        delete keuzeVerplaats[kid];
+        if (doc.activeElement && doc.activeElement.blur) { doc.activeElement.blur(); }
         gaVerder();
-      });
-      bind(el, 'indeling', 'input', function (ev) {
-        var inp = ev.target;
-        if (!inp || !inp.getAttribute || !inp.getAttribute('data-reden')) { return; }
-        var kid = inp.getAttribute('data-reden');
-        if (state.verplaatsingen && state.verplaatsingen[kid]) {
-          state.verplaatsingen[kid].reden = inp.value;
-          app.bewaar();
+        var win = doc.defaultView;
+        if (buurId != null && win) {
+          var nb = doc.querySelector('tr[data-kolom="' + buurId + '"]');
+          if (nb) { var d = nb.getBoundingClientRect().top - buurTop; if (Math.abs(d) > 1) { win.scrollTo(win.pageXOffset, win.pageYOffset + d); } }
         }
+      }
+      // Enter in het redenveld slaat op en gaat niet naar de volgende stap.
+      bind(el, 'indeling', 'keydown', function (ev) {
+        var t2 = ev.target;
+        if (ev.key !== 'Enter' || !t2 || !t2.getAttribute || !t2.getAttribute('data-reden')) { return; }
+        ev.preventDefault(); ev.stopPropagation();
+        slaVerplaatsingOp(t2.getAttribute('data-reden'));
       });
+      // Het redenveld wordt pas bewaard bij Verplaatsen.
+
       bind(el, 'indeling', 'click', function (ev) {
         var t = ev.target;
         var ga = dichtstbij(t, '[data-ga]', el);
@@ -19543,7 +19621,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         if (vp) {
           ev.preventDefault();
           var q = vp.getAttribute('data-kolom');
-          if (!(state.verplaatsingen && state.verplaatsingen[q])) { openVerplaats[q] = !openVerplaats[q]; }
+          openVerplaats[q] = !openVerplaats[q];
+          delete keuzeVerplaats[q];
           gaVerder();
           if (openVerplaats[q]) { var z = el.ownerDocument.getElementById('verplaats-' + q); if (z) { z.focus(); } }
           return;
@@ -19577,12 +19656,15 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
           gaVerder();
           return;
         }
+        var okk = dichtstbij(t, '[data-actie="verplaats-ok"]', el);
+        if (okk) { ev.preventDefault(); slaVerplaatsingOp(okk.getAttribute('data-kolom')); return; }
         var terug = dichtstbij(t, '[data-actie="terug"]', el);
         if (terug) {
           ev.preventDefault();
           var tk = terug.getAttribute('data-kolom');
           if (state.verplaatsingen) { delete state.verplaatsingen[tk]; }
           delete openVerplaats[tk];
+          delete keuzeVerplaats[tk];
           gaVerder();
         }
       });

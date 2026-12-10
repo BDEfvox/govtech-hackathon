@@ -60,7 +60,7 @@ is('BAG en GGD-HN: zelfde niveau, andere set', bag.niveau.eis === 2 && bag.eisen
 // Contracttekst: geen open invulvelden {{...}} en contractbijlagen zonder nummer ervoor (vraag Octavian: "waar komt bijlage 4 vandaan").
 var vol = CS.eisenRapport.html(st, true);
 is('contracttekst zonder {{...}}', vol.indexOf('{{') < 0 && vol.indexOf('SEAL-3 (Technological Sovereignty)') >= 0);
-is('contractbijlagen A-F niet genummerd', /<ul class="r-eisen r-bijlagen">/.test(vol) && !/<ol class="r-eisen"><li><strong>Bijlage A/.test(vol));
+is('contractbijlagen A-F niet genummerd', /class="r-eisen r-artikelen r-bijlagen"/.test(vol) && !/Artikel \d+: Bijlage A/.test(vol));
 
 // Contractopmaak naar echte conceptovereenkomsten (TenderNed): Den Haag, Amsterdam, Rijk.
 ['Den Haag', 'Amsterdam', 'Rijksoverheid'].forEach(function (n) {

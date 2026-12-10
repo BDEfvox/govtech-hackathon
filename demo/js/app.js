@@ -310,6 +310,8 @@
     var type = (t.getAttribute('type') || '').toLowerCase();
     if (TEKSTTYPES.indexOf(type) < 0) return;
     if (t.getAttribute('role') === 'combobox' && t.getAttribute('aria-expanded') === 'true') return;
+    // Velden in een open paneel (verplaatsen, eisen aanpassen, ander niveau) gaan nooit naar de volgende stap.
+    if (t.closest && t.closest('.verplaats, .er-aanpas, .tn-keuze, [data-enter-blijf]')) { e.preventDefault(); return; }
     e.preventDefault();
     app.volgende();
   }

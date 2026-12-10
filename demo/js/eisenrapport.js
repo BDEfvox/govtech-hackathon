@@ -470,18 +470,24 @@
         past.map(function (z) { return '<li>' + esc(z.naam) + '</li>'; }).join('') + '</ul>' +
         '<p class="r-klein">Dit gaat over soorten aanbieders, niet over een merk. Past geen enkele aanbieder alleen, dan mag een combinatie of consortium inschrijven.</p>';
     }
-    h += '<h2>3. De eisen (' + s.eisen.length + ')</h2>' + hoofdstukken(s.eisen).map(function (g) {
-      // Contractbijlagen heten al A t/m F; geen nummer ervoor (anders leest "4. Bijlage D" als bijlage 4).
-      var lt = g.naam === 'Bijlage' ? 'ul' : 'ol';
-      return '<h3>' + esc(g.naam === 'Bijlage' ? 'Bijlagen bij het contract' : g.naam) + '</h3><' + lt + ' class="r-eisen' + (lt === 'ul' ? ' r-bijlagen' : '') + '">' + g.eisen.map(function (e) {
-        return '<li><strong>' + esc(e.titel) + '</strong>' + (e.wettelijk ? ' <em>(wettelijk verplicht)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') +
-          (knoppen ? (e.extra ? terugKnop(e.id) : eisKnop(e, v.eis, 'er-r-' + e.id)) : '') +
-          // De eis zelf (de contracttekst uit de database, ingevuld waar dat kan), daarna waarom (wens Octavian 10 dec).
-          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('')
-            : (lijst(e.tekst).length ? '<div class="r-eistekst">' + lijst(e.tekst).map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('') + '</div>' : '') +
-              '<span class="r-klein r-reden">' + (lijst(e.tekst).length ? '<strong>Waarom:</strong> ' : '<br>') + esc(eersteZin(e.reden)) + '</span>') +
-          '<br><span class="r-klein r-bron">Bron: ' + bronHtml(e.id, e.bron) + '</span></li>';
-      }).join('') + '</' + lt + '>';
+    // Opbouw zoals een echte conceptovereenkomst op TenderNed (Den Haag e-depot 210162): doorlopend genummerde
+    // artikelen, leden 3.1, 3.2, volledige tekst. De verantwoording (waarom, bron) staat er in een echte tender niet;
+    // hier staat die per artikel in een apart grijs vak (wens Octavian 10 dec: het moet juist op een echte tender lijken).
+    var artNr = 0;
+    h += '<h2>3. De eisen (' + s.eisen.length + ')</h2><p class="r-klein">Zo staan de eisen in de conceptovereenkomst. Het grijze vak onder elk artikel is de verantwoording: die staat niet in de tender zelf.</p>' + hoofdstukken(s.eisen).map(function (g) {
+      var bijlage = g.naam === 'Bijlage';
+      return '<h3>' + esc(bijlage ? 'Bijlagen bij het contract' : g.naam) + '</h3><div class="r-eisen r-artikelen' + (bijlage ? ' r-bijlagen' : '') + '">' + g.eisen.map(function (e) {
+        var leden = lijst(e.tekst);
+        var nr = bijlage ? '' : String(++artNr);
+        var kop = bijlage ? esc(e.titel) : 'Artikel ' + nr + ': ' + esc(e.titel);
+        var tekst = (leden.length ? '<table class="r-leden">' + leden.map(function (p, i) {
+          return '<tr><td class="r-lidnr">' + (bijlage ? '' : (leden.length > 1 ? nr + '.' + (i + 1) : nr + '.1')) + '</td><td>' + esc(vulIn(p, state, v)) + '</td></tr>';
+        }).join('') + '</table>' : '');
+        return '<div class="r-artikel"><p class="r-artkop"><strong>' + kop + '</strong>' + (e.wettelijk ? ' <em>(wettelijk verplicht)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') + '</p>' +
+          (knoppen ? (e.extra ? terugKnop(e.id) : eisKnop(e, v.eis, 'er-r-' + e.id)) : '') + tekst +
+          (metTekst ? '' : '<div class="r-verantw"><span class="r-reden"><strong>Waarom:</strong> ' + esc(e.reden || '') + '</span>' +
+          '<span class="r-bron"><strong>Bron:</strong> ' + bronHtml(e.id, e.bron) + '</span></div>') + '</div>';
+      }).join('') + '</div>';
     }).join('') + (knoppen ? toevoegHtml() : '');
     if (s.afvallers.length) {
       var GROEP = { 'weggehaald': 'Weggehaald door de organisatie, met reden',  'geen-ict': 'Niet nodig omdat u geen ICT-dienst inkoopt', 'vervangen': 'Vervangen door een strengere variant van dezelfde eis', 'hoger-niveau': 'Pas nodig bij een hoger SEAL-niveau' }, per = {}, volg = [];
