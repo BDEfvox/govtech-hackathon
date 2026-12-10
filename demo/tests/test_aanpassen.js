@@ -38,7 +38,7 @@ is('rapport: Kantoor-voorstel bevat alleen systeemfout', (function () { var d = 
 is('rapport zonder knoppen bevat geen Weghalen-knop', h.indexOf('data-actie="er-weg"') < 0);
 is('weggehaald staat in de afvallerslijst', h.indexOf('Weggehaald door de organisatie') >= 0);
 var hk = ER.html(st, false, { knoppen: true });
-is('scherm: knop Weghalen per eis en Eis toevoegen', hk.indexOf('>Weghalen<') >= 0 && hk.indexOf('Eis toevoegen') >= 0);
+is('scherm: knop Wijzig per eis (met Eis weghalen) en Eis toevoegen', hk.indexOf('>Wijzig<') >= 0 && hk.indexOf('Eis weghalen') >= 0 && hk.indexOf('Eis toevoegen') >= 0);
 is('scherm: SEAL-regel kort bij de knop', hk.indexOf('wint van een functionele eis') >= 0);
 is('Word-html bevat geen knoppen', ER.html(st, true).indexOf('<button') < 0 && ER.html(st, true).indexOf('De leverancier levert elk kwartaal') >= 0);
 is('Word-bestand is een zip', (function () { var b = ER.docxBytes(st); return b && b[0] === 0x50 && b[1] === 0x4b; })());
@@ -50,5 +50,19 @@ delete st.eisAanpassingen;
 is('bewaard en teruggelezen (zelfde tender)', ER.aanpassingen(st).weg.length === 2 && ER.aanpassingen(st).toegevoegd.length === 1);
 is('terugzetten', ER.terugzetten(st, vrij.id) && ER.selectie(st).eisen.length === n0);
 is('andere tender krijgt geen aanpassingen', ER.aanpassingen(nieuw()).weg.length === 0);
+// Wijzigen en opnemen uit "Misschien relevant" (wens Octavian 10 dec).
+(function () {
+  var t = nieuw(), s1 = ER.selectie(t), e1 = s1.eisen[3];
+  is('wijzigen zonder reden mislukt', !ER.wijzigen(t, e1.id, 'Nieuwe tekst.', '', '', '').ok);
+  is('wijzigen met reden lukt', ER.wijzigen(t, e1.id, 'Lid een.\nLid twee.', 'tender', 'Bij deze tender korter.', 'Test').ok);
+  var e2 = ER.selectie(t).eisen.filter(function (x) { return x.id === e1.id; })[0];
+  is('gewijzigde tekst heeft 2 leden en staat als aangepast', e2 && e2.tekst.length === 2 && !!e2.aangepast);
+  var mr = ER.misschienRelevant(t, ER.selectie(t));
+  is('misschien relevant heeft kandidaten', mr.length > 0);
+  var n1 = ER.selectie(t).eisen.length;
+  is('opnemen lukt', ER.opnemen(t, mr[0].id).ok);
+  is('opgenomen eis staat in het contract', ER.selectie(t).eisen.length === n1 + 1);
+  is('terugzetten haalt opgenomen eis weg', ER.terugzetten(t, mr[0].id) && ER.selectie(t).eisen.length === n1);
+})();
 console.log(fout ? 'MISLUKT: ' + fout : 'Alles ok');
 process.exit(fout ? 1 : 0);

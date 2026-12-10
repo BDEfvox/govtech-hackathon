@@ -188,3 +188,11 @@ input::placeholder, textarea::placeholder { color: #6b6b6b; }
 .tabel--biv thead th,.tabel--biv tbody th,.tabel--biv td{padding:.5rem .75rem}
 /* Privacyzin bij het aanleveren: klein, past in de stroom van het formulier. */
 .privacy-noot{margin:12px 0 8px;padding:6px 10px;border-left:3px solid #154273;background:#f3f6fa;color:#1b1b1b;font-size:.9375rem}
+/* Knop Wijzig onderaan het artikel; grotere verplichte toelichting. */
+.er-artknoppen{margin:6px 0 2px;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.er-artknoppen details.er-aanpas{flex:1 1 100%}
+.er-aanpas__vak{margin-top:8px;padding:12px;border:1px solid #ccc;background:#fff}
+.er-aanpas__vak textarea.er-toelichting{min-height:9em;width:100%}
+.er-aanpas__vak textarea.er-wijzigtekst{width:100%;font-family:inherit}
+.er-aanpas__vak .er-knoppen{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.r-misschien li{margin-bottom:6px}
