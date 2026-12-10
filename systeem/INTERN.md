@@ -99,6 +99,9 @@ export function haalJson(tekst)                     // JSON robuust uit modeluit
 // src/wet.js              export function wetRegels(invoer) → WetRegel[];  export function controleer(suggestie, invoer) → controles[]
 // src/meetbaar-invoer.js  export function valideer(invoer) → { ok: true, invoer } | { ok: false, fouten: [...] }
 // src/opbouw.js           Prototype "bronnen eerst" (met `src/landingszones.js`, gespeeld via `ui/prototype/`)
+// src/tenderspecifiek.js  export async function maakTenderspecifiek(invoer, { corpus, bronnen, clausules, provider, nu }) → antwoord van
+//                        POST /api/tenderspecifiek (staatloos; CONTRACT.md, "Tenderspecifieke eisen"); valideerTenderspecifiek,
+//                        proef: scripts/tenderspecifiek-proef.mjs
 // src/api.js              export function maakApi(deps) → handel({ method, pad, query, body }) → { status, headers, body }
 // deps voor de API = { corpus, clausules, provider, opslag, nu, id }
 // opslag = { lees(id) → object|null, schrijf(object) }

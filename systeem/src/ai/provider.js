@@ -293,16 +293,20 @@ export function maakMockProvider(opties = {}) {
 
     async chat({ gebruiker }) {
       const taak = /^TAAK: (\w+)/m.exec(gebruiker)?.[1];
-      if (taak !== 'meetwaarde') throw new AiFout('mock', 'De mock-provider kent deze taak niet.');
-      const uit = mockMeetwaarde(gebruiker, leesPassages(gebruiker), opties.meetwaardeFouten ?? {});
+      if (taak !== 'meetwaarde' && taak !== 'tenderspecifiek') throw new AiFout('mock', 'De mock-provider kent deze taak niet.');
+      const uit = taak === 'tenderspecifiek'
+        ? mockTenderspecifiek(gebruiker, leesPassages(gebruiker))
+        : mockMeetwaarde(gebruiker, leesPassages(gebruiker), opties.meetwaardeFouten ?? {});
       return { tekst: JSON.stringify(uit), model: modelNaam, impact: null };
     },
 
     async beslis({ state, vragen }) {
       const s = typeof state === 'string' ? state : JSON.stringify(state);
-      const antwoorden = vragen.map((v) => {
+      const antwoorden = vragen.map((v, positie) => {
         const h = parseInt(korteHash(`${s}|${v.id}|${v.vraag}`), 16);
-        const p = Math.round((0.05 + 0.9 * ((h % 10007) / 10006)) * 1000) / 1000;
+        const p = state?.taak === 'tenderspecifiek'
+          ? mockTenderspecifiekKans(state, v.id, positie, h)
+          : Math.round((0.05 + 0.9 * ((h % 10007) / 10006)) * 1000) / 1000;
         return { id: v.id, type: 'noul', antwoord: p >= 0.5 ? 'ja' : 'nee', kans: p, ruw: { type: 'noul', noul: p } };
       });
       return { antwoorden, model: modelNaam, impact: null, ruw: { mock: true } };
@@ -359,4 +363,50 @@ function mockMeetwaarde(prompt, passages, fouten) {
     return { kandidaten: [verzonnen(treffers[2] ?? treffers[0]), ...treffers.slice(0, 2).map(echt).reverse()] };
   }
   return { kandidaten: treffers.slice(0, 3).map(echt).reverse() };
+}
+
+// Tenderspecifiek: per zin uit de context een eis met een echte zin uit een passage als citaat, plus één eis met een
+// verzonnen citaat (de afvaller), zodat de citaatcontrole zichtbaar is. Geen oordeel over de inhoud.
+function mockTenderspecifiek(prompt, passages) {
+  const context = /^### CONTEXT\n([\s\S]*?)\n### EINDE CONTEXT$/m.exec(prompt)?.[1] ?? '';
+  const max = Number(/^Schrijf hoogstens (\d+) eisen\./m.exec(prompt)?.[1] ?? 5);
+  const voorbeeld = /^### VOORBEELD (\S+) \|/m.exec(prompt)?.[1] ?? null;
+  const kort = (z, n) => (z.length <= n ? z : z.slice(0, n).replace(/\s+\S*$/, ''));
+  const behoeften = context.split(/(?<=[.!?;])\s+|\n+/).map((z) => z.trim()).filter((z) => z.length >= 25);
+  if (!behoeften.length && context.trim()) behoeften.push(context.trim());
+  const citaten = [];
+  for (const [passageId, tekst] of passages) {
+    const zin = zinnen(tekst).find((z) => !z.includes('…') && z.length >= 40);
+    if (zin) citaten.push({ passageId, citaat: kort(zin, 200) });
+  }
+  if (!behoeften.length || !citaten.length) return { eisen: [] };
+  const eis = (nr, aanleiding, bron) => ({
+    titel: `[mock] Eis ${nr} uit uw context`,
+    tekst: `[mock] De leverancier voldoet aantoonbaar aan deze behoefte: "${kort(aanleiding, 160)}"`,
+    meetwaarde: `[mock] 100% van de steekproef, binnen ${nr * 5} werkdagen`,
+    bewijs: '[mock] Testrapport van een steekproef, of gelijkwaardig',
+    moment: 'tijdens contract',
+    aanleidingCitaat: kort(aanleiding, 200),
+    sjabloonEisId: nr === 1 ? voorbeeld : null,
+    bronPassageId: bron.passageId,
+    bronCitaat: bron.citaat,
+    redenering: '[mock] Geen echte analyse: een zin uit de context naast een zin uit een passage.',
+  });
+  const aantal = Math.min(max, behoeften.length, 3);
+  const eisen = Array.from({ length: aantal }, (_, i) => eis(i + 1, behoeften[i], citaten[i % citaten.length]));
+  eisen.push({
+    ...eis(aantal + 1, behoeften[0], { passageId: citaten[0].passageId, citaat: 'Dit citaat is door de mock verzonnen en staat in geen enkele bron.' }),
+    titel: '[mock] Eis met een verzonnen citaat',
+  });
+  return { eisen };
+}
+
+// Vaste, herkenbare kansen: positieve vragen hoog, negatieve (maas, uitsluiting, nieuw) laag. De tweede eis krijgt een
+// maas. De vraag die bovenaan staat krijgt een klein duwtje, zodat er een spreiding is.
+function mockTenderspecifiekKans(state, id, positie, h) {
+  const negatief = ['maas', 'uitsluiting', 'nieuw'].includes(id);
+  let p = (negatief ? 0.1 : 0.75) + (h % 100) / 1000;
+  if (id === 'maas' && String(state.clausule?.titel).includes('Eis 2 ')) p = 0.68;
+  if (positie === 0) p += 0.04;
+  return Math.round(p * 1000) / 1000;
 }
