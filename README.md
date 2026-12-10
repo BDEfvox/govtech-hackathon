@@ -8,6 +8,8 @@ Een ambtenaar beschrijft wat die wil inkopen en kan in stap 1 vragen beantwoorde
 
 De AI-laag stelt tenderspecifieke eisen en op verzoek waarden voor open plekken voor, met letterlijke broncitaten. De ambtenaar beoordeelt de voorstellen. De jurist tekent de aangenomen eisen per eis af.
 
+De demo-site met backend staat live op <https://ons-systeem.goals-app.workers.dev> (zonder wachtwoord).
+
 De hele werkwijze in negen stappen staat in [docs/workflow/README.md](docs/workflow/README.md).
 
 ## Snel starten
@@ -16,17 +18,16 @@ Nodig: Node 20+ en Python 3.10+ met `pip install pyyaml python-docx openpyxl pyt
 
 ```
 # De actieve site: open in een browser (één bestand, geen server nodig)
-sites/demo/dist/index.html          # ACTIEF: de demo-site van de pitch, met rapport en Word in de huisstijl van de organisatie
+sites/demo/dist/index.html          # de demo-site van de pitch, met rapport en Word in de huisstijl van de organisatie
 
-
-# De backend met de eigen schermen (routekaart, proef, prototype)
-cd systeem && npm start            # http://127.0.0.1:8787, zie systeem/CONTRACT.md
+# De backend lokaal: de demo op /, testschermen (routekaart, gids) op /systeem/, API op /api/*
+(cd systeem && npm start)          # http://127.0.0.1:8787, zie systeem/CONTRACT.md
 
 # Alles opnieuw genereren uit de bronbestanden (eisen, sjablonen, sitegegevens, de demo-site in sites/demo/dist/)
 python3 bouw.py                    # --controleer faalt als een gegenereerd bestand in git niet bij is
 
 # Alle tests
-./toets.sh                         # alle tests
+./toets.sh                         # met --demo-doorklik ook de doorkliktest in Chrome
 ```
 
 Eén eisenset zonder interface:
@@ -41,10 +42,10 @@ python3 contracten/regels/exporteer.py --niveau 2 --tendersoort ict-saas --omvan
 
 | Map | Inhoud | Begin bij |
 |---|---|---|
-| `sites/` | Alle site-varianten bij elkaar, met per variant de status en waar hij van afstamt | `sites/README.md` |
+| `sites/` | Er is één site (`sites/demo/`); de oude varianten zijn verwijderd | `sites/README.md` |
 | `sites/demo/` | **Actief.** De demo-site van de pitch: zonder server, met rapport en Word in de huisstijl van de organisatie | `sites/demo/README.md` |
 | `kern/` | De domeinkern (zuivere JavaScript): rekent van invoer naar niveau, eisen, Kantoor (prototype van het concept) en contract, met één dossier per tender | `kern/ONTWERP.md` |
-| `systeem/` | De backend (Node en Cloudflare Worker, zonder afhankelijkheden): maakt eisen meetbaar met citaten uit bronnen, met controle door de ambtenaar | `systeem/CONTRACT.md` |
+| `systeem/` | De backend (Node en Cloudflare Worker, zonder afhankelijkheden): maakt eisen meetbaar en stelt tenderspecifieke eisen voor met citaten uit bronnen, met controle door de ambtenaar | `systeem/CONTRACT.md` |
 | `contracten/` | De eisenbibliotheek (`regels/eisen.yaml`, 147 eisen met bron), de selectieregels, de generator van de contractsjablonen en de uitgewerkte casussen | `contracten/README.md` |
 | `database/` | De eisendatabase (SQLite en CSV): de 147 eisen met bron, de tendersoorten, de opmaak per organisatie en recente tenders | `database/README.md` |
 | `gezamenlijk/` | Gezamenlijke inkoop voor meerdere organisaties tegelijk | `gezamenlijk/README.md` |
@@ -53,25 +54,36 @@ python3 contracten/regels/exporteer.py --niveau 2 --tendersoort ict-saas --omvan
 | `levensvatbaarheid/` | Beoordeelt of een open-sourceproject levensvatbaar genoeg is om op te bouwen | `levensvatbaarheid/README.md` |
 | `onderzoek/` | Onderzoeksgegevens: kaders, jurisprudentie, markt, ingedeelde tenders | `onderzoek/README.md` |
 | `redteam/` | Aanvallen op de formule, de eisen en de contractteksten, met de status per gat | `redteam/STATUS-mazen-contracten.md` |
-| `aanbestedingen/` | Openbare aanbestedingsstukken als voorbeeld | |
+| `aanbestedingen/` | Openbare aanbestedingsstukken als voorbeeld: HenT (gemeente Amsterdam) en ESB (gemeente Hilversum), elk met een eigen README | `aanbestedingen/aanbesteding-hent/README.md` |
 | `docs/` | De opdracht, de workflow, de toets aan de jurycriteria en achtergrondonderzoek | `docs/workflow/README.md` |
 | `pitch/` | Pitchtekst, deck en de inlevering | `pitch/PITCHTEKST.md` |
-| `tools/` | De nagespeelde gebruikerstest op de demo-site | |
+| `tools/` | De doorkliktest en de nagespeelde gebruikerstest van de demo-site | `tools/README.md` |
 
 Twee bestanden in de hoofdmap doen het werk voor de hele repository: `bouw.py` (genereren) en `toets.sh` (testen).
 
 ### Eén bron, de rest wordt gegenereerd
 
-Wijzig alleen de bronbestanden; `python3 bouw.py` maakt de rest.
+Wijzig alleen de bronbestanden; `python3 bouw.py` maakt de rest. De laatste rij heeft een eigen commando.
 
 | Bron (met de hand onderhouden) | Wordt gegenereerd |
 |---|---|
-| `contracten/regels/eisen.yaml`, `selectie.yaml`, `contracten/generator/bron/` | Contractsjablonen (Word, Excel), `contracten/generator/uit/sjabloon-teksten.js`, `tendersoorten.js`, `selectieregels.js`, `systeem/data/clausules.json` en `selectie-*.json` |
+| `contracten/regels/eisen.yaml`, `selectie.yaml`, `contracten/generator/bron/`, `database/organisaties.yaml` | Contractsjablonen (Word, Excel) in `contracten/sjablonen/` en `contracten/organisaties/`, `contracten/generator/uit/sjabloon-teksten.js` en `tendersoorten.js` |
+| `contracten/regels/eisen.yaml`, `selectie.yaml`, `systeem/casussen/` | `systeem/data/clausules.json` en `selectie-*.json` |
+| `contracten/regels/eisen.yaml`, `selectie.yaml`, `contracten/generator/bron/tendersoorten.yaml`, `seal-formule/`, `database/bronnen.yaml`, `database/organisaties.yaml` | `database/eisen.sqlite`, `database/csv/` en `sites/demo/js/eisendatabase.js` |
+| Eisen, selectie, matrix, casussen, `kern/*.js`, `kern/gegevens/*.yaml` | `kern/gegevens/bundel.js` en `kern/dist/kern.js` |
 | `seal-formule/matrix-k-d.yaml`, `kd-per-soort.yaml` | `sites/demo/js/matrix-regels.js` |
-| dezelfde bronnen, samen | `database/eisen.sqlite`, `database/csv/` en `sites/demo/js/eisendatabase.js`; de gegevensbundel van de kern (`kern/gegevens/bundel.js`, `kern/dist/kern.js`) |
-| `sites/demo/js/`, `sites/demo/index.html` | `sites/demo/dist/index.html` (`python3 sites/demo/bouw.py`) |
+| `contracten/generator/bron/tendersoorten.yaml` | `contracten/regels/invoer-per-tendersoort.yaml` |
+| `contracten/regels/invoer-per-tendersoort.yaml`, `eisen.yaml`, `selectie.yaml` | `sites/demo/js/tenderinvoer.js` en `selectieregels.js` |
+| `wetwacht/`, eisen, catalogus, `systeem/data/landingszones.json`, `levensvatbaarheid/regels.json` | In `sites/demo/js/`: `kantoor-status.js`, `wetwacht-voorstellen.js`, `eisen-status.js`, `catalogus-d.js`, `bijlagen-data.js` |
+| `onderzoek/tenders-ingedeeld.xlsx` | `sites/demo/js/vergelijkbare-tenders.js` |
+| `contracten/regels/eisen.yaml` | `wetwacht/koppeltabel.yaml` |
 | `contracten/regels/casussen.yaml` | `contracten/casussen/*.md` en `*.docx` |
+| `gezamenlijk/regels.yaml`, `gezamenlijk/voorbeelden/` | `gezamenlijk/uitvoer/*.md` |
+| `systeem/data/landingszones.json`, `systeem/src/landingszones.js` | `docs/landingszones.md` |
+| `sites/demo/js/`, `index.html`, stijlbestanden en lettertypen | `sites/demo/dist/index.html` |
 | `systeem/bronnen/` | `systeem/data/corpus.json` (`npm run bouw:bronnen` in `systeem/`) |
+
+`sites/demo/js/sjabloon-teksten.js` en `sites/demo/js/tendersoorten.js` worden nu niet opnieuw gegenereerd: de generator schrijft naar `contracten/generator/uit/`.
 
 ## Uitgewerkte casussen
 
