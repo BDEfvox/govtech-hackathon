@@ -114,7 +114,7 @@ Resultaat in één zin: een reeks Gaia-X-hackathons over compliance-validatie me
 - **Opzet:** elke cyclus stelt doelen; ongeveer drie maanden later presenteren teams hun resultaten; elk productteam investeert ongeveer 100 man-dagen (zoekfragment).
 - **Resultaat (alleen zoekfragment):** "The three challenge teams presented solutions that directly address key challenges of digital autonomy." Teamnamen, oplossingen en beoordelingscriteria niet gevonden.
 - **Status:** gedeeltelijk; uitsluitend uit zoekfragmenten; geen ophaalpoging van ZenDiS- of DINUM-pagina's is in deze sessie gelukt.
-- **Bronnen:** https://www.opendesk.eu/en/blog/strategic-partnerships-for-digital-autonomy (alleen zoekresultaat — dun); https://fosdem.org/2026/schedule/event/100-day-challenges_advancing_european_sovereign_it_together (alleen zoekresultaat — dun)
+- **Bronnen:** https://www.opendesk.eu/en/blog/strategic-partnerships-for-digital-autonomy (alleen zoekresultaat — dun); https://archive.fosdem.org/2026/schedule/event/BRMWMN-100-day-challenges_advancing_european_sovereign_it_together/ (alleen zoekresultaat — dun)
 
 ## 8. Referentie (geen evenement): European Commission Cloud Sovereignty Framework en SEAL-niveaus
 
@@ -177,7 +177,7 @@ Opgenomen omdat het het kader is dat in reikwijdte (a) wordt genoemd. Het is gee
 | https://cbss.org/?p=27917 | dun (alleen zoekresultaat, niet opgehaald) |
 | https://github.com/lterm/hackdays2025 | dun (alleen zoekresultaat, niet opgehaald) |
 | https://www.opendesk.eu/en/blog/strategic-partnerships-for-digital-autonomy | dun (alleen zoekresultaat, niet opgehaald) |
-| https://fosdem.org/2026/schedule/event/100-day-challenges_advancing_european_sovereign_it_together | dun (alleen zoekresultaat, niet opgehaald) |
+| https://archive.fosdem.org/2026/schedule/event/BRMWMN-100-day-challenges_advancing_european_sovereign_it_together/ | dun (alleen zoekresultaat, niet opgehaald) |
 | https://commission.europa.eu/news-and-media/news/commission-advances-cloud-sovereignty-through-strategic-procurement-2026-04-17_en | dun (alleen zoekresultaat, niet opgehaald) |
 | https://pages.nist.gov/OSCAL/about/blog | dun (alleen zoekresultaat, niet opgehaald) |
 | https://csrc.nist.gov/Projects/open-security-controls-assessment-language/oscal-escape-room | dun (alleen zoekresultaat, niet opgehaald) |
@@ -190,7 +190,7 @@ Opgenomen omdat het het kader is dat in reikwijdte (a) wordt genoemd. Het is gee
 | Alleen zoekresultaat: https://www.blackberry.com/en/secure-communications/insights/blog/sovereignty-effective-assurance-levels-explainer | dun (alleen zoekresultaat; secundaire bron, van een leverancier) |
 | Alleen zoekresultaat: https://www.opendesk.eu/en/blog/ckki-abschluss ; https://www.openproject.org/blog/hack-days-hackathon-2025/ | dun (alleen zoekresultaat) |
 | Alleen zoekresultaat: https://www.fokus.fraunhofer.de/ ; https://www.route-fifty.com/digital-government/2021/11/oscal-automates-fedramp-assessments/316485/ | dun (alleen zoekresultaat) |
-| Alleen zoekresultaat: https://techcommunity.microsoft.com/t5/azure/announcing-the-winner-of-the-microsoft-and-cci-innovation/m-p/4561704 | dun (duplicaat van opgehaalde post) |
+| Alleen zoekresultaat: https://techcommunity.microsoft.com/discussions/azure/announcing-the-winner-of-the-microsoft-and-cci-innovation-challenge-for-virginia/4561704 | dun (duplicaat van opgehaalde post) |
 | Alleen zoekresultaat: https://github.com/iamenibrahim/last-mile ; https://www.schleswig-holstein.de/DE/landesregierung/ministerien-behoerden/LLNL/hackathon/programm | dun / niet opgehaald |
 | Alleen zoekresultaat: https://github.com/richardlzluo/opensource-securitycon-2025-oscal-in-action | dun (alleen zoekresultaat) |
 | Alleen zoekresultaat: https://www.gsa.gov/about-gsa/newsroom/news-releases/gsa-celebrates-major-fedramp-milestones-08112025 | dun (alleen zoekresultaat; geen hackathon) |

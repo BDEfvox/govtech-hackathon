@@ -1,6 +1,6 @@
 # Koppeling site, database en Kantoor
 
-**Historisch.** Stand 10 december 2026. Het Kantoor blijft een concept. De [werkbank](../../sites/schermen/werkbank/) is een niet-actief prototype.
+> **Historisch.** Stand 10 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` en `sites/schermen/` zijn op 10 december 2026 verwijderd (zie [sites/README.md](../../sites/README.md)). Het Kantoor blijft een concept. De werkbank in `sites/schermen/werkbank/` (verwijderd) was een prototype.
 
 Stand: 10 december 2026. Dit was de werkbrief voor een koppeling tussen [de workflow](README.md), de site en het Kantoor.
 

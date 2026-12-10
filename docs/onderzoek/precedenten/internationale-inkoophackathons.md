@@ -177,7 +177,7 @@ Reikwijdte: hackathons en innovatie-uitdagingen over openbare aanbesteding, voor
 | knab | https://www.knab.gov.lv/en/article/hackathon-experts-offer-proposals-identify-or-mitigate-corruption-risks-public-procurements | ok | Sectie 2 |
 | ocp-taiwan | https://www.open-contracting.org/news/teams-from-india-and-taiwan-win-this-years-presidential-hackathon-with-projects-on-health-procurement-and-social-housing/ | ok | Sectie 3 (artikel zonder datum in opgehaalde tekst) |
 | eu-datathon-2022 | https://data.europa.eu/en/news-events/news/meet-winners-eu-datathon-2022 | ok | Sectie 5 |
-| gamma-eudatathon | https://gamma.op.europa.eu/web/eudatathon | fout | Sectie 5 (niet gebruikt; data.europa.eu-kopie gebruikt) |
+| gamma-eudatathon | `https://gamma.op.europa.eu/web/eudatathon` | fout | Sectie 5 (niet gebruikt; data.europa.eu-kopie gebruikt) |
 | oecd-opsi-prozorro | https://oecd-opsi.org/innovations/eprocurement-system-prozorro/ | ok | Secties 6, 13 |
 | oecd-ai-hankelooja | https://oecd.ai/en/dashboards/policy-initiatives/ai-assisted-tender-generator-solution-hankelooja | ok | Sectie 8 |
 | nortal | https://nortal.com/insights/when-ai-becomes-an-ally-cutting-bureaucracy-from-public-procurement | ok | Sectie 8 |
@@ -187,11 +187,11 @@ Reikwijdte: hackathons en innovatie-uitdagingen over openbare aanbesteding, voor
 | gsa-mcp | https://www.gsa.gov/artificial-intelligence/si-community-of-practice/events-and-training/mcp-server-and-ai-agent-government-hackathon (doorverwijzing naar /super-intelligence/...) | ok | Sectie 11 |
 | gsa-2026-url | https://www.gsa.gov/artificial-intelligence/ai-community-of-practice/events-and-training/2026-ai-hackathon (doorverwijzing naar de MCP-hackathonpagina) | ok | Sectie 11 (zelfde inhoud als gsa-mcp) |
 | build-hackathon | https://build.tech.gov.sg/hackathon | ok | Sectie 12 |
-| participant-guide | https://ia.numerique.gouv.fr/hackathon/ai-action-summit/participant-guide/ | dun | Sectie 13 (geen inhoud opgehaald) |
+| participant-guide | `https://ia.numerique.gouv.fr/hackathon/ai-action-summit/participant-guide/` | dun | Sectie 13 (geen inhoud opgehaald) |
 | open-contracting-tag | https://www.open-contracting.org/tag/hackathon/ | ok | Toont alleen berichten uit 2016–2019; geen evenement over AI in aanbesteding gevonden |
-| innovationchallenge | https://innovationchallenge.open-contracting.org | fout | Sectie 4 |
-| gsa-node-164817 | https://www.gsa.gov/node/164817 ("The challenge") | geblokkeerd (not_found; doorverwijzing naar een sandbox-testpagina) | Sectie 10 |
-| gsa-node-164815 | https://www.gsa.gov/node/164815 ("The judging") | geblokkeerd (not_found; doorverwijzing naar een sandbox-testpagina) | Sectie 10 — criteria uit zoekfragment overgenomen |
+| innovationchallenge | `https://innovationchallenge.open-contracting.org` | fout | Sectie 4 |
+| gsa-node-164817 | `https://www.gsa.gov/node/164817` ("The challenge") | geblokkeerd (not_found; doorverwijzing naar een sandbox-testpagina) | Sectie 10 |
+| gsa-node-164815 | `https://www.gsa.gov/node/164815` ("The judging") | geblokkeerd (not_found; doorverwijzing naar een sandbox-testpagina) | Sectie 10 — criteria uit zoekfragment overgenomen |
 | search-snippets | Alleen zoekresultaatfragmenten (niet opgehaald): publicspendforum.net 2017 OCI; build.tech.gov.sg/projects/2025/*; numerique.gouv.fr CP hackathon-pdf; lemondeinformatique.fr 2025-01-24; army.mil-artikel 286500; tech.gov.sg GovTech x OpenAI 2024; ungm.org- en developmentaid.org-aankondigingen; worldbank.org-evenementen 2026/10/19; ted.europa.eu-aankondigingen; interoperable-europe.ec.europa.eu lessons-learned (gelinkt, niet opgehaald) | dun | In de tekst gemarkeerd als "search-snippet" |
 
 Niet opgehaald (ter volledigheid): een LinkedIn-bericht over {build} 2026 (alleen zoekfragment; auteur hier niet genoemd); DLA- en Army-items (alleen fragment).

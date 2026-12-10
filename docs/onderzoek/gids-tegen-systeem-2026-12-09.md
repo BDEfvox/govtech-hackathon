@@ -1,5 +1,7 @@
 # Review: visuele gids tegenover Proeflab en systeemcode (9 dec 2026, avond)
 
+> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../../sites/README.md)).
+
 Gemaakt door een reviewer (alleen-lezen) op commit `75f4691` (= main). Regelnummers zonder pad verwijzen naar `docs/overview/index.html`.
 
 **Vooraf: er zijn twee systemen.**

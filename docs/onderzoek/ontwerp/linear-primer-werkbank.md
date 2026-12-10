@@ -1,5 +1,7 @@
 # Linear en GitHub Primer: een werkbank om voorstellen te beoordelen
 
+> **Historisch.** Stand 10 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../../../sites/README.md)).
+
 Gelezen en opgemeten op 10 december 2026. Vraag: hoe laat je een jurist (van de organisatie of van het centrale Kantoor)
 snel en zeker een wachtrij voorstellen beoordelen, met toetsenbord, duidelijke status en een spoor van wie wat besloot?
 

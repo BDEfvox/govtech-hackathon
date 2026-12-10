@@ -1,5 +1,7 @@
 # Document eerst: het contract is het scherm
 
+> **Historisch.** Stand 10 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../../../sites/README.md)).
+
 Ontwerponderzoek van 10 december 2026 naar Notion, Google Docs, Juro, Ironclad en PandaDoc.
 Vraag: hoe ziet het eruit als het contract zelf het scherm is, je per clausule ziet waarom die er staat, haar met een reden weghaalt of toevoegt, en een jurist in de kantlijn goedkeurt?
 

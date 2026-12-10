@@ -107,7 +107,7 @@ Bronnen: [zoekfragmenten alleen; niet geopend]
 | # | URL | Ophaalstatus |
 |---|---|---|
 | 1 | https://openstate.eu/wp-content/uploads/sites/14/2024/01/Verslag-Kick-Off-Event-App-Challenge-1.pdf | ok (5 pagina's, volledig gelezen) |
-| 2 | https://www.rijksoverheid.nl/onderwerpen/zakendoen-met-het-rijk/kick-off-open-inkoopdata-app-challenge | fout (TLS-handshake mislukt, twee pogingen); winnaarsverklaring alleen uit zoekfragment overgenomen |
+| 2 | `https://www.rijksoverheid.nl/onderwerpen/zakendoen-met-het-rijk/kick-off-open-inkoopdata-app-challenge` | fout (TLS-handshake mislukt, twee pogingen); winnaarsverklaring alleen uit zoekfragment overgenomen |
 | 3 | https://www.binnenlandsbestuur.nl/digitaal/centric/hackathon-common-ground-challenge-accepted | ok |
 | 4 | https://www.binnenlandsbestuur.nl/digitaal/hackaton-ai-community-levert-bouwstenen-op-voor-publieke-organisaties (doorverwijzing naar /digitaal/bestuurlijke-organisatie/veilige-ai-tools-haal-je-straks-uit-de-appstore-van-de) | ok |
 | 5 | https://www.binnenlandsbestuur.nl/digitaal/europai-helpt-overheden-aan-soevereine-ai-oplossingen | ok |

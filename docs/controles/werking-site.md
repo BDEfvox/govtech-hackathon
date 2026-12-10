@@ -1,6 +1,6 @@
 # Controle: doet de webinterface in `sites/wizard/` wat het idee vraagt, en werkt alles wat erop staat?
 
-**Historisch.** Stand `bfd68d4`. De wizard is niet meer actief. Zie [de actieve demo](../../sites/README.md) en het [overzicht van open punten](../open-punten.md).
+> **Historisch.** Stand 10 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../../sites/README.md)). Zie ook het [overzicht van open punten](../open-punten.md).
 
 Stand: `origin/main` = `bfd68d4` (Merge PR #47), gecontroleerd op 10 december 2026 in de nacht. Alleen gelezen en geklikt; niets gewijzigd, gecommit of gepusht. Na afloop: `git status` leeg, geen server of Chrome meer actief.
 

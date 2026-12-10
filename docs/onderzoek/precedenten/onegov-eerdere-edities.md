@@ -189,12 +189,12 @@ Status: ok = opgehaald en gelezen; dun = opgehaald, zeer weinig tekst; fout = op
 | S29 | https://www.eventbrite.nl/o/55265075363 (organisatorpagina GovTech NL) | Geen datum getoond | ok | Oprichters GovTech NL; één vermeld evenement (editie 3) |
 | — | https://www.thehaguetech.com/ | Geen datum getoond | ok | Achtergrond |
 | — | https://www.eventbrite.com/cc/onegov-ai-hackathon-series-4816008 | — | dun (0 tekens) | Niet gebruikt |
-| — | https://eu.junctionplatform.com/events/govtechnl-onegove-1 | — | fout | Niet gebruikt |
-| — | https://eu.junctionplatform.com/events/govtechnl-onegov-2 | — | op de achtergrond opgehaald; inhoud niet gebruikt (hackjunction.app dekt editie 2) | Niet gebruikt |
+| — | `https://eu.junctionplatform.com/events/govtechnl-onegove-1` | — | fout | Niet gebruikt |
+| — | `https://eu.junctionplatform.com/events/govtechnl-onegov-2` | — | op de achtergrond opgehaald; inhoud niet gebruikt (hackjunction.app dekt editie 2) | Niet gebruikt |
 | — | https://www.rijksinnovatiecommunity.nl/actueel/agenda/2026/02/05/onegov-ai-hackathon-series-editie-1 | — | fout | Niet gebruikt |
 | — | https://www.werkaanuitvoering.nl/actueel/agenda/2026/11/26/pre-hackathon-meetup-digicampus | — | fout | Niet gebruikt; het zoekfragment spreekt het tegen (zie punt 11) |
 | — | https://www.werkaanuitvoering.nl/actueel/agenda/2026/06/04/onegov-ai-hackathon---editie-2 | — | fout | Niet gebruikt |
-| — | https://allai.events/event/onegov-ai-hackathon-series | — | fout | Niet gebruikt |
+| — | `https://allai.events/event/onegov-ai-hackathon-series` | — | fout | Niet gebruikt |
 
 Dekkingslacunes: iBestuur, Binnenlands Bestuur, Computable, AG Connect en Emerce zijn niet afzonderlijk doorzocht op OneGov-berichtgeving; de GovTech-treffers daar waren niet gerelateerd. Een GitHub-zoekopdracht naar "onegov hackathon" vond geen repository die aan de reeks gekoppeld is (de OneGov Cloud-repository is een Zwitsers project en niet gerelateerd). LinkedIn is alleen via zoekfragmenten bereikt.
 
