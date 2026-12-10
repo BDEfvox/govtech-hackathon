@@ -1,6 +1,6 @@
 # Koppeling site → meetbaar maken (voor Octavian)
 
-**Historisch.** Stand 10 december 2026. Deze koppeling hoort bij de wizard. Alleen [de demo](../sites/README.md) is actief voor de pitch en inzending.
+> **Historisch.** Stand 10 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../sites/README.md)).
 
 Jouw selectie kiest de clausules, ons systeem maakt ze meetbaar. De volledige vormen staan in `CONTRACT.md`, "Meetbaar".
 De live API is op 9 dec getest. Zie [het API-contract](CONTRACT.md) voor de versie van de Worker. Lokaal proberen zonder
