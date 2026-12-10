@@ -7,7 +7,7 @@ Stand 10 december 2026, `b5789ef` op `main` `a02e740`. De oorspronkelijke contro
 - **Pitch en inzending.** De demo toont het zaaksysteem Den Haag met eis SEAL-3, streef SEAL-4 en 72 eisen. In de eerste selectie vallen 69 eisen af. Daarvan passen er 31 pas op een hoger niveau of zijn ze vervangen door een strengere variant. De overige 38 horen bij een andere soort inkoop. Zie [de jurytoets](JURYTOETS.md).
 - **Niveau.** De eigen matrix K × D versie 2 heeft vloer SEAL-2 en vervangt formule v3. De K/D-correcties voor de kern zitten nog niet in de tabellen van de demo en wizard. Zie §3.
 - **Het Kantoor.** De eigenaar besloot op 10 december dat het een concept blijft en niet wordt gebouwd. De demo toont het als [Voorstel voor het Kantoor](../sites/demo/js/eisenrapport.js). Het genoemde bestand met voorbeelddata, `sites/demo/js/kantoor-voorbeeld.js`, staat niet op deze stand. De [werkbank](../sites/schermen/werkbank/), `kern/kantoor.js`, `systeem/src/kantoor.js` en `sites/wizard/js/kantoor.js` zijn prototypes van het concept. Wetwacht start [bewust handmatig](../.github/workflows/wetwacht.yml).
-- **Live.** De Worker draait volgens de werkstand van 10 december nog code van 9 december (`632b87a`). Live gedrag is **niet nagegaan**.
+- **Live.** De Worker draait sinds 10 december rond 11:05 `main` op `543a5ae` (versie `03a47b2f`; alleen API en eigen schermen). Rooktest: `/api/status` geeft 141 clausules en GreenPT beschikbaar. Verder live gedrag is **niet nagegaan**.
 
 ## 2. Open en opgeloste punten bij de niet-actieve varianten
 
@@ -22,7 +22,7 @@ Stand 10 december 2026, `b5789ef` op `main` `a02e740`. De oorspronkelijke contro
 | De eenvoudige site heeft bij de gegevenssoorten een keuze voor levensgevaar. ‘Onbekend’ als gegevenssoort voor D4 ontbreekt. | `sites/wizard/js/eenvoudig.js` | **nog open**. Bij organisatievragen bestaat ‘Weet niet’ wel. Definitief is geblokkeerd bij onbekende antwoorden. **Opgelost (ca11519)** voor die vragen. |
 | Bron per eis en afvallers met reden ontbreken op de eenvoudige site. | `sites/wizard/js/eenvoudig.js` | **opgelost (71d458d)**. |
 | ‘Naar het Kantoor sturen’ downloadt een bestand. | `sites/wizard/js/eenvoudig.js:633` | **opgelost (a6bcff5)**: de knop heet nu ‘Aanvraag voor het Kantoor downloaden (concept)’. |
-| ‘Ons systeem’ kan terugvallen op de live API via `GEHOSTE_BASIS`. | `sites/wizard/js/ons-systeem.js:12` | **nog open**. Live Worker op `632b87a` volgens de werkstand. Live gedrag **niet nagegaan**. |
+| ‘Ons systeem’ kan terugvallen op de live API via `GEHOSTE_BASIS`. | `sites/wizard/js/ons-systeem.js:12` | **nog open**. De live Worker draait sinds 10 december `543a5ae`. Of de wizard er goed mee praat, is **niet nagegaan** (wizard niet actief). |
 | Mobiele matrixtabel op de eenvoudige site. | `sites/wizard/eenvoudig.css` | **niet nagegaan**. Zie [de oude schermcontrole](controles/werking-site.md). |
 | De ondergrens per doel is standaard 0. De meetbaar-API laat `uitsluitenBronnen` niet toe. | `systeem/src/meetbaar.js:141`, `systeem/src/meetbaar-invoer.js:145` | **nog open**. De ondergrens in het profiel per doel staat los van de vloer SEAL-2 van de matrix. |
 | Wetwacht wordt handmatig gestart. | `.github/workflows/wetwacht.yml:4` | Bewust besluit. De workflow heeft alleen `workflow_dispatch`. |
