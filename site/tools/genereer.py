@@ -238,91 +238,7 @@ def genereer_selectieregels():
     return f"{uit} ({len(data['eisen'])} eisen, {len(tekst.encode('utf-8'))} bytes)"
 
 
-# --- 3. sealformule-regels.js ---
-
-SEAL_SCHAAL = {
-    'bereik': [0, 1, 2, 3, 4],
-    'taak': [0, 1, 2, 3, 4],
-    'gegevens': [0, 1, 2, 3, 4],
-    'vervangtijd': [0, 1, 2, 3, 4],
-    'tijd': [4, 3, 2, 1, 0],  # keuzelijst loopt van snel naar langzaam; schaal andersom
-}
-# factoren met een vaste keuzelijst: (verwachte labels, waarden)
-SEAL_VAST = {
-    'scope': (['ja', 'nee'], [True, False]),
-    'ondergrens': (['ja', 'nee'], [3, 0]),
-    'wettelijk_minimum': (['nee', 'ja, met vindplaats'], [0, 1]),
-}
-SCOPE_SLEUTEL = ['host', 'toegang', 'licentie']
-
-
-def _seal_opties(factor, keuze, factoren):
-    delen = [x.strip() for x in keuze.split(' | ')]
-    if factor in SEAL_SCHAAL:
-        waarden = SEAL_SCHAAL[factor]
-        assert len(delen) == len(waarden), (factor, delen)
-        ankers = factoren[factor].get('ankers')
-        toelichting = [factoren[factor][w] for w in waarden]
-        voorbeeld = [ankers.get(w) if isinstance(ankers, dict) else None for w in waarden]
-    elif factor in SEAL_VAST:
-        labels, waarden = SEAL_VAST[factor]
-        assert delen == labels, delen
-        toelichting = ['', '']
-        if factor == 'ondergrens':
-            toelichting = [factoren[factor][w] for w in waarden]
-        elif factor == 'wettelijk_minimum':
-            toelichting = ['', factoren[factor]['uitleg']]
-        voorbeeld = [None, None]
-    else:
-        raise ValueError('Onbekende factor in invulhulp: ' + factor)
-    return [{'waarde': w, 'label': lab, 'toelichting': t, 'voorbeeld': v}
-            for w, lab, t, v in zip(waarden, delen, toelichting, voorbeeld)]
-
-
-def genereer_sealformule():
-    y = _lees_yaml('seal-formule', 'seal-formule.yaml')
-    vragen, sc = [], 0
-    for v in y['invulhulp']['vragen']:
-        fa = v['factor']
-        q = {'factor': fa, 'vraag': v['vraag'], 'keuzelijst': v['keuze'],
-             'opties': _seal_opties(fa, v['keuze'], y['factoren'])}
-        if fa == 'scope':
-            q['id'] = SCOPE_SLEUTEL[sc]
-            q['bron_vraag'] = y['scope_vragen'][SCOPE_SLEUTEL[sc]]
-            sc += 1
-        else:
-            q['id'] = fa
-        vragen.append(q)
-    assert sc == 3
-    k = y['kalibratie']
-    velden = ('taak', 'tijd', 'vervangtijd', 'gegevens', 'scope')
-    data = {
-        'versie': y['versie'],
-        'bron': y['bron'],
-        'vragen': vragen,
-        'toegang_uitgesloten': {
-            'vraag': y['factoren']['toegang_uitgesloten']['uitleg'],
-            'opties': [{'waarde': True, 'label': 'ja'}, {'waarde': False, 'label': 'nee'}],
-        },
-        'wettelijk_minimum': {'uitleg': y['factoren']['wettelijk_minimum']['uitleg']},
-        'scope_uitkomst': y['scope_vragen']['uitkomst'],
-        **{sleutel: y[sleutel] for sleutel in ('scope', 'toegang_regel', 'invulregel', 'parameters')},
-        **{sleutel: y['formule'][sleutel] for sleutel in ('gewichten_score', 'geldt_voor', 'motivering')},
-        'status': y['bron']['framework'],
-        'kalibratie': {
-            'per_tendersoort': {sid: {naam: w[i] for i, naam in enumerate(velden)}
-                                for sid, w in k['per_tendersoort'].items()},
-            **{sleutel: k[sleutel] for sleutel in
-               ('bereik_uit_soort_organisatie', 'ondergrens_per_tendersoort', 'taak4_minimum')},
-        },
-    }
-    tekst = _cs('// Gegenereerd door tools/maak_sealformule.py uit seal-formule/seal-formule.yaml. '
-                'Niet met de hand wijzigen.', 'sealformuleRegels', _json(data))
-    uit = _schrijf('sealformule-regels.js', tekst)
-    return f"{uit} ({len(vragen)} vragen, {len(tekst)} tekens)"
-
-
-# --- 4. matrix-regels.js ---
+# --- 3. matrix-regels.js ---
 
 def genereer_matrix():
     m = _lees_yaml('seal-formule', 'matrix-k-d.yaml')
@@ -337,7 +253,7 @@ def genereer_matrix():
     return f"{uit} ({len(s['soorten'])} soorten)"
 
 
-# --- 5. vergelijkbare-tenders.js ---
+# --- 4. vergelijkbare-tenders.js ---
 
 def genereer_vergelijkbare_tenders():
     import openpyxl
@@ -391,7 +307,7 @@ def genereer_vergelijkbare_tenders():
     return f'{uit} ({sum(len(v) for v in data.values())} tenders, {len(data)} soorten)'
 
 
-# --- 6. kantoor-status.js ---
+# --- 5. kantoor-status.js ---
 
 def genereer_kantoor_status():
     """Genereert site/js/kantoor-status.js uit wetwacht/data/ of anders wetwacht/demo/data/."""
@@ -403,7 +319,7 @@ def genereer_kantoor_status():
     return f'{uit.relative_to(REPO)} (uit {bron}; {melding})'
 
 
-# --- 7. bijlagen-data.js ---
+# --- 6. bijlagen-data.js ---
 
 def genereer_bijlagen():
     return _draai('node', str(HIER / 'maak_bijlagen.mjs'))
@@ -412,7 +328,6 @@ def genereer_bijlagen():
 STAPPEN = {
     'tenderinvoer': genereer_tenderinvoer,
     'selectieregels': genereer_selectieregels,
-    'sealformule': genereer_sealformule,
     'matrix': genereer_matrix,
     'vergelijkbare_tenders': genereer_vergelijkbare_tenders,
     'kantoor_status': genereer_kantoor_status,

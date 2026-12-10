@@ -86,7 +86,7 @@ test('tabel(): 4x4 met eis en streef; K4 geeft eis 3 en streef 4', function () {
 });
 
 test('niveau.js: voorstel uit de matrix, kies nooit onder seal2 of onder het voorstel, verlaag alleen met reden', function () {
-  H.laad(['organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'selectieregels', 'selectie', 'sealformule-regels', 'sealformule', 'niveau']);
+  H.laad(['organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'selectieregels', 'selectie', 'niveau']);
   var N = CS.niveau;
   var st = { aankoop: { tender: 'ict-burgerzaken', organisatieGroep: 'gemeente' }, kolommen: [], zelf: {} };
   var v = N.zorg(st);

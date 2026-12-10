@@ -17,7 +17,7 @@ Deterministische rekenregels om uit uitvalimpact, vervangtijd en gegevensgevoeli
   - `kalibratie.csv`, `kalibratie-samenvatting.md`, `lijst-functies-seal.md` (vastgelegde uitkomsten van eerdere kalibratieruns).
 - **Gegenereerde bestanden:**
   - `APPLICATIEFAMILIES.md` (uit `applicatiefamilies.yaml` en `matrix.py` via `maak_familietabel.py`).
-  - `site/js/sealformule-regels.js` en `site/js/matrix-regels.js` (via `python3 site/tools/genereer.py` of `python3 bouw.py`).
+  - `site/js/matrix-regels.js` (via `python3 site/tools/genereer.py` of `python3 bouw.py`).
 
 ## Commando's
 

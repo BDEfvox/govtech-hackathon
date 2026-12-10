@@ -1,5 +1,5 @@
 'use strict';
-// Samengevoegde wizardtests: gegevensroute, vijf stappen, niet-technische invoer, samengevoegde gegevensstap en lichte route.
+// Samengevoegde wizardtests: gegevensroute, vijf stappen, niet-technische invoer en de samengevoegde gegevensstap.
 var assert = require('assert');
 var path = require('path');
 var cp = require('child_process');
@@ -9,13 +9,6 @@ var H = require('./hulp');
 var CS = H.laad('wizard');
 var I = CS.indeling, N = CS.niveau, TI = CS.tenderinvoer;
 var test = H.test, scherm = H.scherm, casus = H.casus;
-var MATRIX = CS.matrix;
-
-function metTerugvalFormule(fn) {
-  CS.matrix = undefined;
-  try { return fn(); } finally { CS.matrix = MATRIX; }
-}
-
 /* ---- Gegevensroute: pariteit met selecteer.py en SVB-aantallen ---- */
 (function () {
   var REGELS = H.regelsMap();
@@ -59,7 +52,7 @@ function metTerugvalFormule(fn) {
   var CASUS = { 'bag': ['bag-purmerend', 66, 28], 'standaardsoftware': ['ggd-hn', 62, 28], 'hosting-amsterdam': ['amsterdam-hent', 73, 72] };
   Object.keys(CASUS).forEach(function (id) {
     var c = casus(id), p = py[CASUS[id][0]];
-    test(id + ': voorstel uit de formule, daarna ' + CASUS[id][1] + ' eisen gelijk aan selecteer.py', function () {
+    test(id + ': voorstel uit de matrix, daarna ' + CASUS[id][1] + ' eisen gelijk aan selecteer.py', function () {
       var state = begin(c), r = doorloop(c, state);
       assert.ok(/^seal[0-4]$/.test(r.voorstel), 'voorstel is één niveau: ' + r.voorstel);
       assert.ok(/Voorstel: SEAL-\d/.test(r.voorstelHtml));
@@ -109,143 +102,33 @@ function metTerugvalFormule(fn) {
     assert.strictEqual(s.zelf.voorstel, 'seal' + v.niveau);
   });
 
-  test('zonder kalibratie voor de tendersoort is het voorstel het hoogste niveau van de gegevens; zonder gegevens geen voorstel (terugval formule v3)', function () {
-    metTerugvalFormule(function () {
-      var s = begin(casus('hosting-amsterdam')); s.aankoop.tender = 'anders';
-      scherm('indeling').render(s);
-      assert.strictEqual(s.zelf.voorstel, I.samenvatting(s).hoogste);
-      var leeg = begin(casus('bag')); leeg.aankoop.tender = 'anders'; leeg.kolommen = [];
-      var h = scherm('indeling').render(leeg);
-      assert.strictEqual(leeg.zelf.voorstel, '');
-      assert.ok(/nog geen niveau voorstellen/.test(h));
-    });
+  test('zonder tendersoort en zonder gegevens is er geen voorstel', function () {
+    var leeg = begin(casus('bag')); leeg.aankoop.tender = ''; leeg.kolommen = [];
+    var h = scherm('indeling').render(leeg);
+    assert.strictEqual(N.voorstel(leeg).bron, 'geen');
+    assert.strictEqual(leeg.zelf.voorstel, '');
+    assert.ok(/nog geen niveau voorstellen/.test(h));
   });
 
-  test('"Ik weet het niveau al" blijft in de code; de lichte route staat uit tenzij CS.lichteRouteActief', function () {
-    var licht = H.maakState({ tender: 'fys-bouw', organisatie: 'Gemeente Test' });
-    assert.strictEqual(!!scherm('indeling').overslaan(licht), false, 'lichte route staat uit');
-    CS.lichteRouteActief = true; assert.strictEqual(scherm('indeling').overslaan(licht), true); CS.lichteRouteActief = false;
-    var zelf = H.maakState({ extra: { ingang: 'zelf', zelf: { niveau: 'profielB', scope: 'saas', omvang: 'klein' } } });
-    assert.strictEqual(scherm('indeling').overslaan(zelf), true);
-    assert.ok(/SEAL-3: \d+ eisen voor het hele systeem/.test(scherm('resultaat').render(zelf)));
+  test('geen scherm laat zich nog overslaan: er is één route, ook voor een oude toestand van "Ik weet het niveau al"', function () {
+    CS.schermen.forEach(function (x) { assert.strictEqual(typeof x.overslaan, 'undefined', x.id); });
+    var oud = H.maakState({ extra: { ingang: 'zelf', zelf: { niveau: 'profielB', scope: 'saas', omvang: 'klein', via: 'formule' } } });
+    CS.migreerState(oud);
+    assert.strictEqual(oud.ingang, 'gegevens');
+    assert.ok(/Voorstel: SEAL-\d|nog geen niveau voorstellen/.test(scherm('indeling').render(oud)), 'de stap Indeling toont het voorstel');
+    assert.ok(/SEAL-\d: \d+ eis(en)? voor het hele systeem/.test(scherm('resultaat').render(oud)), 'het resultaat is dat van de vijf stappen');
+    assert.ok(/Download alles in één document|resultaat-melding/.test(scherm('resultaat').render(oud)));
   });
 })();
 
-/* ---- Vijf stappen en kalibratie tegenover seal-formule/bereken.py ---- */
+/* ---- Vijf stappen ---- */
 (function () {
-  var FORMULE = path.join(H.SITE_DIR, '..', 'seal-formule');
-  if (!fs.existsSync(path.join(FORMULE, 'bereken.py'))) { console.log('seal-formule/bereken.py ontbreekt'); process.exit(1); }
-
-  var K = CS.sealformuleRegels.kalibratie;
-  var PY = [
-    'import sys, json, yaml',
-    'sys.path.insert(0, sys.argv[1])',
-    'from bereken import bereken',
-    'Y = yaml.safe_load(open(sys.argv[1] + "/seal-formule.yaml", encoding="utf-8"))["kalibratie"]',
-    'uit = []',
-    'for x in json.load(sys.stdin):',
-    '    taak, tijd, vt, geg, scope = Y["per_tendersoort"][x["tender"]]',
-    '    ex = Y["bereik_uit_soort_organisatie"]',
-    '    bereik = ex["exact"].get(x["soort"], ex["standaard"])',
-    '    og = 3 if x["tender"] in Y["ondergrens_per_tendersoort"] else 0',
-    '    if taak == 4: bereik, tijd = max(bereik, 3), max(tijd, 3)',
-    '    geg = max(geg, x["gegevens_min"]) if x["gegevens_min"] is not None else geg',
-    '    r = bereken(taak, bereik, tijd, vt, geg, og, 0, scope=scope)',
-    '    uit.append({"streef": r["streefniveau"], "eis": r["eisniveau"], "per_doel": r["per_doel"], "invoer": r["invoer"]})',
-    'print(json.dumps(uit))'
-  ].join('\n');
-  function python(rijen) {
-    return JSON.parse(cp.execFileSync('python3', ['-c', PY, FORMULE], { input: JSON.stringify(rijen), encoding: 'utf-8' }));
-  }
-
-  var ORG = { gemeente: 'Gemeente', ministerie: 'Rijk', provincie: 'Provincie', samenwerking: 'Gemeenschappelijke regeling / uitvoeringsorganisatie', '': '' };
   function stateVoor(tender, groep, kolommen) {
     return H.maakState({
       tender: tender, organisatie: 'Test', organisatieGroep: groep,
       kolommen: kolommen ? I.kolommenUitBestand({ bladen: [{ naam: 'Test', kolommen: kolommen }] }) : []
     });
   }
-  var SOORTEN = Object.keys(K.per_tendersoort);
-
-  test('de kalibratietabel in de site is die uit de yaml (' + SOORTEN.length + ' tendersoorten)', function () {
-    var y = JSON.parse(cp.execFileSync('python3', ['-c', 'import yaml,json,sys;print(json.dumps(yaml.safe_load(open(sys.argv[1]+"/seal-formule.yaml",encoding="utf-8"))["kalibratie"]))', FORMULE], { encoding: 'utf-8' }));
-    assert.strictEqual(SOORTEN.length, Object.keys(y.per_tendersoort).length);
-    SOORTEN.forEach(function (t) {
-      var w = y.per_tendersoort[t], k = K.per_tendersoort[t];
-      assert.deepStrictEqual([k.taak, k.tijd, k.vervangtijd, k.gegevens, k.scope], w, t);
-    });
-    assert.deepStrictEqual(K.bereik_uit_soort_organisatie, y.bereik_uit_soort_organisatie);
-    assert.deepStrictEqual(K.ondergrens_per_tendersoort, y.ondergrens_per_tendersoort);
-    Object.keys(ORG).forEach(function (g) { if (g) assert.strictEqual(N.soortOrganisatie(g), ORG[g]); });
-  });
-
-  test('terugval formule v3: voorstel = bereken.py met de kalibratie-invoer, voor alle tendersoorten van de tabel en vier soorten organisatie', function () {
-    metTerugvalFormule(function () {
-      var rijen = [], states = [];
-      SOORTEN.forEach(function (t) {
-        Object.keys(ORG).forEach(function (g) {
-          rijen.push({ tender: t, soort: ORG[g], gegevens_min: null });
-          states.push(stateVoor(t, g, null));
-        });
-      });
-      var py = python(rijen);
-      states.forEach(function (st, i) {
-        var v = N.voorstel(st), p = py[i], naam = rijen[i].tender + ' / ' + (rijen[i].soort || 'standaard');
-        assert.strictEqual(v.bron, 'formule', naam);
-        assert.strictEqual(v.niveau, p.streef, naam + ': streefniveau');
-        assert.strictEqual(v.uitkomst.eisniveau, p.eis, naam + ': eisniveau');
-        assert.deepStrictEqual(v.uitkomst.per_doel, p.per_doel, naam + ': per doel');
-        assert.deepStrictEqual(v.uitkomst.invoer.scope, p.invoer.scope);
-      });
-      assert.ok(SOORTEN.length >= 8 && rijen.length >= 8);
-    });
-  });
-
-  test('terugval formule v3: de aangeleverde gegevens verhogen de factor gegevens, ze verlagen nooit', function () {
-    metTerugvalFormule(function () {
-      var hoog = ['bsn', 'achternaam', 'geboortedatum', 'diagnose', 'medicatie', 'letselbeschrijving'];
-      var open = ['gebouwnaam', 'oppervlakte', 'bouwjaar'];
-      var proef = [['ict-web', 'gemeente'], ['ict-gis', 'gemeente'], ['ict-saas', 'gemeente'], ['ict-dms', 'provincie'], ['ict-bi', 'ministerie'], ['ict-datacenter', 'gemeente']];
-      var rijen = [], states = [], verwachtG = [];
-      proef.forEach(function (x) {
-        [hoog, open].forEach(function (kol) {
-          var st = stateVoor(x[0], x[1], kol), g = N.gegevensHoogste(st);
-          rijen.push({ tender: x[0], soort: ORG[x[1]], gegevens_min: g.klasse });
-          states.push(st); verwachtG.push(Math.max(K.per_tendersoort[x[0]].gegevens, g.klasse == null ? 0 : g.klasse));
-        });
-      });
-      var py = python(rijen), verhoogd = 0;
-      states.forEach(function (st, i) {
-        var v = N.voorstel(st);
-        assert.strictEqual(v.uitkomst.invoer.gegevens, verwachtG[i]);
-        assert.ok(v.uitkomst.invoer.gegevens >= K.per_tendersoort[rijen[i].tender].gegevens, 'nooit lager dan de tabel');
-        assert.strictEqual(v.niveau, py[i].streef);
-        if (v.uitkomst.invoer.gegevens > K.per_tendersoort[rijen[i].tender].gegevens) { verhoogd++; assert.ok(v.redenen.some(function (t) { return /verhogen de factor gegevens/.test(t); })); }
-      });
-      assert.ok(verhoogd >= 3, 'minstens drie voorbeelden waar de gegevens de factor verhogen: ' + verhoogd);
-    });
-  });
-
-  test('terugval formule v3: gegevens uit de indeling (met kruisbesmetting en combinaties) wegen mee in de factor gegevens', function () {
-    metTerugvalFormule(function () {
-      var a = stateVoor('ict-web', 'gemeente', ['postcode', 'huisnummer', 'achternaam', 'geboortedatum']);
-      var g = N.gegevensHoogste(a);
-      assert.ok(g.klasse >= 2, 'combinatie van gegevens: klasse ' + g.klasse);
-      assert.ok(N.voorstel(a).uitkomst.invoer.gegevens >= g.klasse);
-    });
-  });
-
-  test('terugval formule v3: een tendersoort zonder kalibratie geeft het hoogste niveau van de gegevens als voorstel; zonder alles geen voorstel', function () {
-    metTerugvalFormule(function () {
-      var st = stateVoor('soc-ggd', 'gemeente', ['dossiernummer', 'bsn', 'diagnose']);
-      var v = N.voorstel(st);
-      assert.strictEqual(v.bron, 'gegevens');
-      assert.strictEqual('seal' + v.niveau, I.samenvatting(st).hoogste);
-      var leeg = N.voorstel(stateVoor('anders', '', null));
-      assert.strictEqual(leeg.niveau, null);
-    });
-  });
-
   function stappen(state) {
     return CS.schermen.slice().sort(function (a, b) { return (a.volgorde || 0) - (b.volgorde || 0); }).filter(function (s) {
       return s.inVoortgang !== false && !(typeof s.overslaan === 'function' && s.overslaan(state) === true);
@@ -253,12 +136,12 @@ function metTerugvalFormule(fn) {
   }
   var VIJF = ['Uitbesteding', 'Gegevens', 'Controle', 'Indeling', 'Resultaat'];
 
-  test('precies vijf stappen met de namen en de volgorde van vroeger, ook voor een tendersoort met lichte route en na "Ik weet het niveau al"', function () {
+  test('precies vijf stappen met de namen en de volgorde van vroeger, ook voor een tendersoort met korte vragen en voor een oude toestand met ingang "zelf"', function () {
     assert.deepStrictEqual(stappen(CS.nieuweState()), VIJF);
     var licht = stateVoor('fys-bouw', 'gemeente', null);
     assert.deepStrictEqual(stappen(licht), VIJF);
     var zelf = CS.nieuweState(); zelf.ingang = 'zelf';
-    assert.deepStrictEqual(stappen(zelf).length, 2, 'de code voor de oude ingang blijft bestaan, maar wordt niet meer aangeboden');
+    assert.deepStrictEqual(stappen(zelf), VIJF);
   });
 
   test('niet meer te zien: de ingangen, scope en omvang, de vragenlijst van de formule', function () {
@@ -391,7 +274,7 @@ function metTerugvalFormule(fn) {
     var c = scherm('gegevens');
     assert.strictEqual(c.vanzelfOverslaan(s), true, 'niets onbekend: overslaan');
     assert.strictEqual(s.gegevensBevestigd, true);
-    assert.ok(!c.overslaan(s), 'geen echte overslag: de stappenbalk houdt vijf stappen');
+    assert.ok(!c.overslaan, 'geen echte overslag: de stappenbalk houdt vijf stappen');
     var alle = CS.schermen.filter(function (x) { return x.inVoortgang !== false; }).map(function (x) { return x.kort; });
     assert.deepStrictEqual(alle.filter(function (k) { return k !== 'Start'; }), ['Uitbesteding', 'Gegevens', 'Controle', 'Indeling', 'Resultaat']);
     s.kolommen[0].soort = 'onbekend';
@@ -522,7 +405,7 @@ function metTerugvalFormule(fn) {
   });
 })();
 
-/* ---- Lichte route (uitgeschakelde vlag CS.lichteRouteActief) ---- */
+/* ---- Tendersoorten met alleen korte vragen (CS.tenderinvoer.lichteRoute; de site biedt er geen aparte route meer voor) ---- */
 (function () {
   var yamlPad = path.join(H.SITE_DIR, '..', 'contracten', 'regels', 'invoer-per-tendersoort.yaml');
   var yamlTekst = fs.existsSync(yamlPad) ? fs.readFileSync(yamlPad, 'utf8') : null;
@@ -533,114 +416,56 @@ function metTerugvalFormule(fn) {
     });
     return uit;
   }
-  function stateVoor(tender, extra) {
-    return H.maakState({ tender: tender, organisatie: 'Gemeente Test', extra: extra });
-  }
-  function metLichteRoute(fn) {
-    CS.lichteRouteActief = true;
-    try { return fn(); } finally { CS.lichteRouteActief = false; }
-  }
 
   test('lichte tendersoorten zijn precies die uit de yaml', function () {
-    metLichteRoute(function () {
-      assert.ok(yamlTekst, 'yaml niet gevonden');
-      var verwacht = lichteUitYaml().sort();
-      assert.ok(verwacht.length >= 20);
-      assert.deepStrictEqual(TI.lichteTenders().slice().sort(), verwacht);
-      verwacht.forEach(function (id) { assert.strictEqual(TI.lichteRoute(id).licht, true, id); });
-    });
+    assert.ok(yamlTekst, 'yaml niet gevonden');
+    var verwacht = lichteUitYaml().sort();
+    assert.ok(verwacht.length >= 20);
+    assert.deepStrictEqual(TI.lichteTenders().slice().sort(), verwacht);
+    verwacht.forEach(function (id) { assert.strictEqual(TI.lichteRoute(id).licht, true, id); });
   });
 
   test('zware tendersoort en onbekende invoer geven geen lichte route', function () {
-    metLichteRoute(function () {
-      ['ict-saas', 'ict-maatwerk', '', undefined, 'bestaat-niet', '__proto__', 'constructor'].forEach(function (id) {
-        var r = TI.lichteRoute(id);
-        assert.strictEqual(r.licht, false, String(id)); assert.strictEqual(r.reden, '');
-      });
+    ['ict-saas', 'ict-maatwerk', '', undefined, 'bestaat-niet', '__proto__', 'constructor'].forEach(function (id) {
+      var r = TI.lichteRoute(id);
+      assert.strictEqual(r.licht, false, String(id)); assert.strictEqual(r.reden, '');
     });
   });
 
   test('de reden noemt de tendersoort en de yaml-grond (SEAL-0 of 1)', function () {
-    metLichteRoute(function () {
-      var r = TI.lichteRoute('fys-bouw');
-      var label = CS.tendersoorten.filter(function (t) { return t.id === 'fys-bouw'; })[0].label;
-      assert.ok(r.reden.indexOf(label) >= 0, r.reden);
-      assert.ok(/SEAL-0 of 1/.test(r.reden), r.reden);
-      assert.ok(/maximaal 5 vragen/.test(r.reden), r.reden);
-    });
+    var r = TI.lichteRoute('fys-bouw');
+    var label = CS.tendersoorten.filter(function (t) { return t.id === 'fys-bouw'; })[0].label;
+    assert.ok(r.reden.indexOf(label) >= 0, r.reden);
+    assert.ok(/SEAL-0 of 1/.test(r.reden), r.reden);
+    assert.ok(/maximaal 5 vragen/.test(r.reden), r.reden);
   });
 
   test('lichte route: hooguit 5 korte vragen, geen database, geen bestandsvraag', function () {
-    metLichteRoute(function () {
-      TI.lichteTenders().forEach(function (id) {
-        var v = TI.velden(id);
-        assert.ok(v.length >= 1 && v.length <= 5, id + ': ' + v.length);
-        v.forEach(function (x) { assert.ok(x.label && x.label.length > 0, id + ' ' + x.id); });
-      });
+    TI.lichteTenders().forEach(function (id) {
+      var v = TI.velden(id);
+      assert.ok(v.length >= 1 && v.length <= 5, id + ': ' + v.length);
+      v.forEach(function (x) { assert.ok(x.label && x.label.length > 0, id + ' ' + x.id); });
     });
   });
 
   test('uitkomst is deterministisch en onafhankelijk van een taalmodel', function () {
-    metLichteRoute(function () {
-      var calls = 0;
-      globalThis.claude = { use: async function () { calls++; throw new Error('mag niet'); } };
-      try {
-        var w = { omschrijving: 'Schoonmaak', persoonsgegevens: true };
-        var a = JSON.stringify(TI.naarKolommen('fac-schoonmaak', w));
-        var b = JSON.stringify(TI.naarKolommen('fac-schoonmaak', w));
-        assert.strictEqual(a, b); assert.strictEqual(calls, 0);
-        assert.strictEqual(TI.lichteRoute('fac-schoonmaak').reden, TI.lichteRoute('fac-schoonmaak').reden);
-      } finally { delete globalThis.claude; }
-    });
+    var calls = 0;
+    globalThis.claude = { use: async function () { calls++; throw new Error('mag niet'); } };
+    try {
+      var w = { omschrijving: 'Schoonmaak', persoonsgegevens: true };
+      var a = JSON.stringify(TI.naarKolommen('fac-schoonmaak', w));
+      var b = JSON.stringify(TI.naarKolommen('fac-schoonmaak', w));
+      assert.strictEqual(a, b); assert.strictEqual(calls, 0);
+      assert.strictEqual(TI.lichteRoute('fac-schoonmaak').reden, TI.lichteRoute('fac-schoonmaak').reden);
+    } finally { delete globalThis.claude; }
   });
 
   test('antwoorden geven kolommen: persoonsgegevens ja geeft persoonsgegevens, nee geeft openbaar', function () {
-    metLichteRoute(function () {
-      var ja = TI.naarKolommen('fac-catering', { omschrijving: 'Lunch', persoonsgegevens: true });
-      assert.ok(ja.some(function (k) { return k.soort === 'persoonsgegevens'; }));
-      var nee = TI.naarKolommen('fac-catering', { omschrijving: 'Lunch', persoonsgegevens: false });
-      assert.ok(nee.length > 0); nee.forEach(function (k) { assert.strictEqual(k.soort, 'openbaar'); });
-      assert.deepStrictEqual(TI.naarKolommen('fac-catering', {}), []);
-    });
-  });
-
-  test('lichte route slaat controle en indeling over, zwaar niet', function () {
-    metLichteRoute(function () {
-      var licht = stateVoor('fys-bouw'), zwaar = stateVoor('ict-saas');
-      assert.strictEqual(CS.lichteRoute(licht), true);
-      assert.strictEqual(CS.lichteRoute(zwaar), false);
-      ['gegevens', 'indeling'].forEach(function (id) {
-        assert.strictEqual(scherm(id).overslaan(licht), true, id);
-        assert.strictEqual(scherm(id).overslaan(zwaar), false, id);
-      });
-      assert.ok(!scherm('aanleveren').overslaan(licht), 'aanleveren blijft voor de korte vragen');
-      assert.strictEqual(scherm('aanleveren').overslaan(stateVoor('fys-bouw', { ingang: 'zelf' })), true);
-    });
-  });
-
-  test('aanleveren in lichte route toont de reden en alleen de vragen', function () {
-    metLichteRoute(function () {
-      var s = stateVoor('inh-advies');
-      var h = scherm('aanleveren').render(s);
-      assert.ok(h.indexOf('id="lichte-route"') >= 0);
-      assert.ok(h.indexOf(TI.lichteRoute('inh-advies').reden.slice(0, 30)) >= 0);
-      assert.ok(h.indexOf('invoer-formulier') >= 0);
-      assert.ok(h.indexOf('name="invoer-wijze"') < 0, 'geen keuze tussen aanlevermanieren');
-      var z = scherm('aanleveren').render(stateVoor('ict-saas'));
-      assert.ok(z.indexOf('id="lichte-route"') < 0);
-      assert.ok(z.indexOf('invoer-wijze-beschrijven') >= 0, 'zware route biedt de samengevoegde wijze: beschrijven, plakken of Word/PDF uploaden');
-    });
-  });
-
-  test('valideer: zonder antwoorden blokkeert, met antwoorden bevestigt de gegevens', function () {
-    metLichteRoute(function () {
-      var s = stateVoor('fys-bouw');
-      assert.ok(scherm('aanleveren').valideer(s).length > 0);
-      s.invoer.waarden = { omschrijving: 'Renovatie', persoonsgegevens: false };
-      s.kolommen = TI.naarKolommen('fys-bouw', s.invoer.waarden);
-      assert.deepStrictEqual(scherm('aanleveren').valideer(s), []);
-      assert.strictEqual(s.gegevensBevestigd, true);
-    });
+    var ja = TI.naarKolommen('fac-catering', { omschrijving: 'Lunch', persoonsgegevens: true });
+    assert.ok(ja.some(function (k) { return k.soort === 'persoonsgegevens'; }));
+    var nee = TI.naarKolommen('fac-catering', { omschrijving: 'Lunch', persoonsgegevens: false });
+    assert.ok(nee.length > 0); nee.forEach(function (k) { assert.strictEqual(k.soort, 'openbaar'); });
+    assert.deepStrictEqual(TI.naarKolommen('fac-catering', {}), []);
   });
 })();
 

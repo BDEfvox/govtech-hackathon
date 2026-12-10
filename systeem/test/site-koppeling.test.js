@@ -680,7 +680,8 @@ function gegevensRoute(casusId) {
   deepEqual(scherm('indeling').valideer(state), []);
   return state;
 }
-// Ingang "Ik weet het niveau of profiel al". De kolommen van het voorbeeld blijven in de state staan en tellen niet mee.
+// Toestand van de vroegere ingang "Ik weet het niveau of profiel al". De site biedt die ingang niet meer aan en het
+// resultaatscherm kent haar niet meer; ons-systeem.js leest state.ingang nog wel, en dat bewaken de tests hieronder.
 function zelfRoute(casusId) {
   const state = stateNaKlik(casusId);
   state.ingang = 'zelf';
@@ -689,7 +690,7 @@ function zelfRoute(casusId) {
 }
 const KEUZES = { leveringsmodel: 'saas', persoonsgegevens: 'ja', B3: '16-werkuren', B7: '8-tot-24-uur' };
 
-for (const [route, maak] of Object.entries({ gegevens: gegevensRoute, zelf: zelfRoute })) {
+for (const [route, maak] of Object.entries({ gegevens: gegevensRoute })) {
   for (const casusId of ['zaaksysteem', 'bag']) {
     const naam = `resultaatscherm, ${casusId}, route ${route}: één blok op de selectie van het scherm, tot en met de Metis-controle`;
     test(naam, () => inSite(async () => {
@@ -701,7 +702,6 @@ for (const [route, maak] of Object.entries({ gegevens: gegevensRoute, zelf: zelf
       matcht(html, /Maak de eisen meetbaar/, /Hoe lang kan informatie ontbreken/, /GovTechNL \/ Gemeente Amsterdam, CC BY 4\.0/);
       doesNotMatch(html, /data-os-keuze="(scope|omvang)"/, 'scope en omvang vraagt de site al');
       match(html, new RegExp(`SEAL-${r.niveau}: ${r.gekozen.length} eisen voor het hele systeem`));
-      if (route === 'zelf') deepEqual(datasoorten, []);
 
       const body = CS.onsSysteem.aanvraagVoor(state, r, datasoorten, KEUZES);
       deepEqual(body.gekozen, ids(r.gekozen));
@@ -784,21 +784,6 @@ test('meetbaar: de scope uit de korte vragen ("Wat koopt u in?") gaat mee, net a
   velden(body.casus.selectie.scope, { omvang: ['hosting'], schaal: { applicaties: 3 } });
   deepEqual(body.gekozen, ids(r.gekozen));
   valideerKopie(body);
-}));
-
-test('de lichte route heeft geen selectie voor het hele systeem en dus geen paneel', () => inSite(() => {
-  const state = stateNaKlik('zaaksysteem');
-  state.aankoop.tender = CS.tenderinvoer.lichteTenders()[0];
-  // De lichte route is in de site verborgen (CS.lichteRouteActief !== true) maar bestaat nog; zet haar hier tijdelijk
-  // aan, zodat de test de route bewaakt voor de dag dat ze weer aan gaat.
-  const vorigeActief = CS.lichteRouteActief;
-  CS.lichteRouteActief = true;
-  try {
-    equal(CS.lichteRoute(state), true);
-    ok(!scherm('resultaat').render(state).includes('id="os-sectie"'));
-  } finally {
-    if (vorigeActief === undefined) delete CS.lichteRouteActief; else CS.lichteRouteActief = vorigeActief;
-  }
 }));
 
 test('meetbaar: de toetsvragen in het paneel zijn die van ons systeem, met dezelfde antwoord-ids', () => {
