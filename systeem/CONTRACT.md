@@ -453,7 +453,7 @@ voor en na de plek), en kandidaten met nummer, waarde, citaat en brontitel. Nooi
 Een gecontroleerd citaat is voldoende; ook een kandidaat met `waardeInCitaat: false` kan een kans krijgen.
 
 De API houdt "zekerheid volgens regel" (bronsterkte) en "kans volgens Metis" (passen bij de open plek) apart.
-De demo toont bij open plekken geen Metis-percentages.
+De demo toont bij open plekken geen aparte kans per waarde; de uitleg bij een vlag (`vlaggen[].uitleg`) noemt de kans wel als getal.
 De kansen zijn niet gekalibreerd en bij meerdere kandidaten relatief ten opzichte van elkaar. Metis verandert geen
 waarde, kandidaatvolgorde, zekerheid of selectie. De kans is nooit een beslissing.
 

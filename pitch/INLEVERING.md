@@ -2,7 +2,7 @@
 
 Dit was de checklist voor de inlevering van 10 december 2026, 14:00. Statussen zijn na de inlevering bijgewerkt waar de repo dat aantoont. B4 en B5 zijn niet opnieuw beoordeeld.
 
-Stand 10 dec 2026, 10:00. Volgorde: eerst wat de inzending geldig maakt, dan wat hem sterker maakt.
+Opgesteld 10 dec 2026, 10:00. Volgorde: eerst wat de inzending geldig maakt, dan wat hem sterker maakt.
 
 ## A. Alleen Octavian (kan geen agent doen)
 

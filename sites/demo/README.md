@@ -55,7 +55,7 @@ motivering.
 
 Op het resultaatscherm staat het paneel “Open plekken invullen uit bronnen” (`js/open-plekken.js`). U start het zelf; het
 roept de live [backend](../../systeem/CONTRACT.md) aan en kost tokens. Het taalmodel stelt per grootheid een waarde voor met een
-letterlijk citaat, Metis controleert en vlagt twijfel (de site toont geen percentages), en u kiest Akkoord, Andere waarde of Afwijzen. Alleen een goedgekeurde waarde
+letterlijk citaat, Metis controleert en vlagt twijfel (geen aparte kans per waarde; de uitleg bij een vlag noemt de kans van Metis als getal, bijv. 'kans 0,21'), en u kiest Akkoord, Andere waarde of Afwijzen. Alleen een goedgekeurde waarde
 vervangt de standaardwaarde in de contracttekst (scherm, print en Word), met bronvermelding. Past een waarde niet bij de eenheid
 van een open plek, of is de artikeltekst aangepast, dan komt zij in de bijlage “Waarden uit bronnen”.
 

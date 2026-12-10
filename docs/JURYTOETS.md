@@ -42,7 +42,7 @@ Zodra de ambtenaar context geeft, zoekt code tegelijk met de vaste selectie naar
 
 Metis stelt per eis zes vragen. Past de eis bij de context? Steunt de bron de eis? Is de eis toetsbaar? Zit er een maas in? Sluit de eis partijen uit? Is de eis al gedekt? Metis stelt elke vraag in twee volgordes en neemt per vraag het gemiddelde. De laagste uitkomst is de kans van de eis. Onder 50% krijgt de eis een vlag. De demo toont de vlaggen, geen percentages. De ambtenaar kan elke eis aannemen, wijzigen of verwijderen. De jurist tekent elke tenderspecifieke eis af.
 
-Bij open plekken zoals `[INVULLEN: percentage]` kan de ambtenaar een waarde opvragen. De demo toont bij de voorgestelde waarde een broncitaat en eventuele vlaggen van Metis, geen percentage. De ambtenaar beslist.
+Bij open plekken zoals `[INVULLEN: percentage]` kan de ambtenaar een waarde opvragen. De demo toont bij de voorgestelde waarde een broncitaat en eventuele vlaggen van Metis, zonder aparte kans; de uitleg bij een vlag noemt de kans wel als getal. De ambtenaar beslist.
 
 Een live run voor tenderspecifieke eisen duurde ongeveer 9 seconden, met één aanroep van het taalmodel en tien aanroepen van Metis. Het gemeten energieverbruik was ongeveer 1 Wh. De opname in `sites/demo/js/tenderspecifiek-opnames.js` bevat deze aantallen aanroepen en energie voor één run; andere voorbeelden hadden minder Metis-aanroepen. De duur staat niet in de opname.
 

@@ -11,4 +11,4 @@ In deze map staan openbare aanbestedingsstukken van TenderNed, als voorbeeld. Ze
 
 - [docs/challenge-brief.md](../docs/challenge-brief.md) gebruikt Hilversum als voorbeeld.
 - [systeem/scripts/bouw-bronnen.mjs](../systeem/scripts/bouw-bronnen.mjs) leest de leidraad van Hilversum als bron (`hilversum-esb-leidraad`, zie [systeem/bronnen/bronnen.json](../systeem/bronnen/bronnen.json)).
-- De casussen [systeem/casussen/hilversum-esb.json](../systeem/casussen/hilversum-esb.json) en [systeem/casussen/amsterdam-hent.json](../systeem/casussen/amsterdam-hent.json) zijn uit deze aanbestedingen overgenomen.
+- De casussen [systeem/casussen/hilversum-esb.json](../systeem/casussen/hilversum-esb.json) en [systeem/casussen/amsterdam-hent.json](../systeem/casussen/amsterdam-hent.json) zijn op deze aanbestedingen gebaseerd; een deel van de waarden (bij HenT ook SEAL-3) koos het team zelf, zie het veld `toelichting`.

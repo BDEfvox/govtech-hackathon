@@ -1,6 +1,6 @@
 # Simulatie met 30 gebruikers
 
-> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn: dit verslag hoort bij een eerdere demoversie en noemt een testscript buiten de repo (zie [sites/README.md](../../README.md)).
+> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn: dit verslag hoort bij een eerdere demoversie en noemt een testscript buiten de repo; het huidige script is `tools/gebruikerstest/sim30.js` (zie [tools/README.md](../../../tools/README.md)).
 
 Script: `/tmp/e2e/sim30.js` (Playwright, Chrome, bestand `index.html`). Elk scenario start met een lege sessie. "Gehaald" betekent: resultaatscherm met een werkende downloadknop en het verwachte aantal kolommen. Console-fouten en waarschuwingen zijn in alle 30 scenario's voor en na 0.
 

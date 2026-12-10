@@ -2,7 +2,7 @@
 
 > **Historisch.** Stand 10 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../sites/README.md)).
 
-10 december 2026. Kopie van het gedeelde document; dat document is leidend.
+10 december 2026. Kopie van het gedeelde document; dat document is leidend. Na de inlevering zijn in deze kopie feitelijke fouten hersteld, dus ze kan op die punten afwijken.
 
 ## In één oogopslag
 

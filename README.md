@@ -54,7 +54,7 @@ python3 contracten/regels/exporteer.py --niveau 2 --tendersoort ict-saas --omvan
 | `levensvatbaarheid/` | Beoordeelt of een open-sourceproject levensvatbaar genoeg is om op te bouwen | `levensvatbaarheid/README.md` |
 | `onderzoek/` | Onderzoeksgegevens: kaders, jurisprudentie, markt, ingedeelde tenders | `onderzoek/README.md` |
 | `redteam/` | Aanvallen op de formule, de eisen en de contractteksten, met de status per gat | `redteam/STATUS-mazen-contracten.md` |
-| `aanbestedingen/` | Openbare aanbestedingsstukken als voorbeeld: HenT (gemeente Amsterdam) en ESB (gemeente Hilversum), elk met een eigen README | `aanbestedingen/aanbesteding-hent/README.md` |
+| `aanbestedingen/` | Openbare aanbestedingsstukken als voorbeeld: HenT (gemeente Amsterdam) en ESB (gemeente Hilversum), elk met een eigen README | `aanbestedingen/README.md` |
 | `docs/` | De opdracht, de workflow, de toets aan de jurycriteria en achtergrondonderzoek | `docs/workflow/README.md` |
 | `pitch/` | Pitchtekst, deck en de inlevering | `pitch/PITCHTEKST.md` |
 | `tools/` | De doorkliktest en de nagespeelde gebruikerstest van de demo-site | `tools/README.md` |
