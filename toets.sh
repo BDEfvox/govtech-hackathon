@@ -2,6 +2,7 @@
 # Draait alle tests van de repository en geeft per onderdeel één regel.
 #   ./toets.sh              alle tests (ongeveer een halve minuut)
 #   ./toets.sh --doorklik   daarna ook de doorkliktest van de site in headless Chrome (ongeveer tien seconden)
+#   ./toets.sh --demo-doorklik  daarna ook de doorkliktest van de demo-site (sites/demo/dist) in headless Chrome
 #   ./toets.sh --schermen   daarna ook de doorlopen van de nieuwe schermen in headless Chrome (ongeveer vier minuten)
 # Nodig: Node 20+, en Python 3.10+ met pytest, pyyaml, python-docx en openpyxl.
 # Een andere Python kiezen: PYTHON=/pad/naar/python ./toets.sh
@@ -34,6 +35,8 @@ stap "schermen" sh -c 'uit=$(node --test sites/schermen/gedeeld/opslag.test.mjs 
 for vlag in "$@"; do
   case "$vlag" in
     --doorklik) stap "doorklik" sh -c 'cd systeem && node scripts/doorklik-site.mjs | tail -3' ;;
+    # De demo-site: alle voorbeelden tot het resultaatscherm, desktop en mobiel, zonder live verkeer.
+    --demo-doorklik) stap "demo-doorklik" sh -c 'uit=$(node tools/doorklik-demo.mjs 2>&1); code=$?; if [ $code -eq 0 ]; then echo "$uit" | tail -1; else echo "$uit"; fi; exit $code' ;;
     # De doorlopen van de schermen in headless Chrome: de ingang, elk scherm, en de keten over de rollen heen.
     --schermen) for d in sites/schermen/doorloop.mjs sites/schermen/*/doorloop.mjs sites/schermen/doorloop-rollen.mjs; do
         stap "doorloop ${d#sites/schermen/}" sh -c 'uit=$(node "$0" 2>&1); code=$?; echo "$uit" | tail -1; exit $code' "$d"
