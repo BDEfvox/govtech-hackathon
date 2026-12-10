@@ -1,0 +1,20 @@
+# Voorbeeld, verzonnen scenario: drie gemeenten kopen samen een zaaksysteem als SaaS.
+# De gemeenten bestaan; hun classificatie en afwijking zijn een aanname van het team.
+titel: "Zaaksysteem voor Den Haag, Rijswijk en Leidschendam-Voorburg (voorbeeld)"
+familie: zaaksysteem
+penvoerder: Gemeente Den Haag
+scope:
+  omvang: [saas]
+  schaal: {applicaties: 1}
+  veldgroepen: [bsn, naam, adres, email]
+  voorwaarden: {}
+deelnemers:
+  - naam: Gemeente Den Haag
+    soort: gemeente
+  - naam: Gemeente Rijswijk
+    soort: gemeente
+    afwijkingen: {vervangtijd_band: 2}
+    reden: "Exit is in 2026 geoefend; vervangen kan binnen 3 maanden (aanname voor het voorbeeld)."
+    vastgesteld_door: "CISO gemeente Rijswijk (rol)"
+  - naam: Gemeente Leidschendam-Voorburg
+    soort: gemeente
