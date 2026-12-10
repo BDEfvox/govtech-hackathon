@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Tests voor de eisendatabase. Draai: python3 -m pytest database -q"""
+import importlib.util
 import json
 import os
 import sqlite3
@@ -52,7 +53,10 @@ def test_redteam_telt_niet_als_openbaar():
     c = con()
     assert c.execute("SELECT openbaar FROM bronnen WHERE id='redteam'").fetchone()[0] == 0
     # een eis met alleen redteam + svb zou openbare_bron = 0 krijgen; controleer dat de regel zo is gebouwd
-    import bouw
+    # op pad laden: er staan ook een bouw.py in de root en in site/, 'import bouw' pakt dan de verkeerde
+    spec = importlib.util.spec_from_file_location('database_bouw', os.path.join(HIER, 'bouw.py'))
+    bouw = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bouw)
     cat = yaml.safe_load(open(os.path.join(HIER, 'bronnen.yaml'), encoding='utf-8'))['bronnen']
     g = bouw.koppel_bronnen({'id': 'x', 'bron': 'redteam 9 dec 2026', 'svb': ['SVB-A-DS-01']}, cat, {})
     assert {b for b, _, _ in g} == {'redteam', 'svb-atlas'}
