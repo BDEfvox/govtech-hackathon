@@ -40,7 +40,7 @@
     var a = (state && state.aankoop) || {};
     if (!CS.matrix) return null;
     try {
-      return CS.matrix.voorstel({ tender: a.tender, datasoorten: soorten(state), organisatieGroep: a.organisatieGroep });
+      return CS.matrix.voorstel({ tender: a.tender, datasoorten: soorten(state), organisatieGroep: a.organisatieGroep, bScores: a.bScores || {}, stap0: a.kritikaliteitGekozen ? a.kritikaliteit : '' });
     } catch (e) { return null; }
   }
 

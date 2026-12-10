@@ -16,7 +16,7 @@ BRONNEN = M.laad_bronnen()
 def test_elke_eis_heeft_uniek_id_en_verplichte_velden():
     ids = [x['id'] for x in BRONNEN['alle']]
     assert len(ids) == len(set(ids))
-    assert len(BRONNEN['alle']) == 141
+    assert len(BRONNEN['alle']) == 147
     for x in BRONNEN['alle']:
         assert x['reden'] and x['bron'] and x['status'], x['id']
         assert x['tekst'], x['id']

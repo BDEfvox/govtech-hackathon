@@ -213,7 +213,7 @@ def test_elke_afvaller_heeft_reden_in_alle_combinaties():
 
 
 def test_casussen_draaien_en_kern_blijft():
-    for c, verwacht_gekozen in ((PUR, 66), (AMS, 73), (GGD, 62)):  # was 47, 51, 42 bij 119 eisen; nu 141 eisen
+    for c, verwacht_gekozen in ((PUR, 72), (AMS, 79), (GGD, 68)):  # was 66, 73, 62 bij 141 eisen; nu 147 (6 concept-eisen uit tenders)
         g, af = casus(c)
         assert len(g) == verwacht_gekozen, (c['titel'], len(g))
         assert len(g) + len(af) == len(EISEN)
@@ -290,7 +290,7 @@ def test_valideer_vangt_kapotte_kern():
 
 
 def test_elke_eis_heeft_vorm_verband_letop():
-    assert len(EISEN) == 141
+    assert len(EISEN) == 147
     for e in EISEN:
         assert e['vorm'] in ('contract', 'pve', 'gunning', 'geschiktheid'), e['id']
         assert len(e['verband']) > 20, e['id']

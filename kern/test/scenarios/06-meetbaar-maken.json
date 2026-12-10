@@ -315,13 +315,13 @@
      "meet": "opname.eisen.aantal",
      "isMeting": "eisen.aantal",
      "vindplaats": "docs/controles/werking-systeem.md:66-79",
-     "waarom": "Eén waarheid: de Proef hoort dezelfde 72 gekozen eisen te tonen als de selectie; de opname toont er 46."
+     "waarom": "Eén waarheid: de Proef hoort dezelfde 78 gekozen eisen te tonen als de selectie; de opname toont er 46."
     },
     {
      "meet": "opname.eisen.totaal",
-     "is": 141,
+     "is": 147,
      "vindplaats": "README.md:44; docs/controles/werking-systeem.md:66-79",
-     "waarom": "De bibliotheek heeft 141 eisen; de opname rekent met 119."
+     "waarom": "De bibliotheek heeft 147 eisen; de opname rekent met 119."
     }
    ],
    "geldtVoor": [

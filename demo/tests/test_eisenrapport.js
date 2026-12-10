@@ -7,8 +7,8 @@ function is(naam, ok) { if (ok) console.log('ok   ' + naam); else { fout++; cons
 var st = { aankoop: { tender: 'ict-zaak', organisatie: 'Den Haag', organisatieGroep: 'gemeente', naam: 'Nieuw zaaksysteem' }, groepen: { persoonsgegevens: {} }, kolommen: [{ naam: 'bsn' }] };
 var s = CS.eisenRapport.selectie(st);
 is('zaaksysteem Den Haag: SEAL 3', s.niveau.eis === 3);
-is('gerichte set: niet alle 141 eisen', s.eisen.length > 0 && s.eisen.length < 141);
-is('gekozen + afgevallen = 141', s.eisen.length + s.alleAfvallers.length === 141);
+is('gerichte set: niet alle 147 eisen', s.eisen.length > 0 && s.eisen.length < 147);
+is('gekozen + afgevallen = 147', s.eisen.length + s.alleAfvallers.length === 147);
 is('elke gekozen eis heeft een bron', s.eisen.every(function (e) { return String(e.bron).trim(); }));
 is('elke afgevallen eis heeft een reden', s.alleAfvallers.every(function (a) { return String(a.reden || '').trim(); }));
 var h = CS.eisenRapport.html(st, false);
@@ -32,7 +32,7 @@ var ss = CS.eisenRapport.selectie(schoon);
 is('schoonmaak: geen ICT-dienst', ss.geenIct === true);
 is('schoonmaak: geen CLOUD Act, sleutelbeheer of percelen', !ss.eisen.some(function (e) { return /buitenlandse-bevelen|versleuteling|percelen|ict-exit/.test(e.id); }));
 is('schoonmaak: wel AVG en algemene eisen', ss.eisen.some(function (e) { return e.id === 'verwerkersrelatie'; }) && ss.eisen.some(function (e) { return e.id === 'voorwerp'; }));
-is('schoonmaak: gekozen + afgevallen = 141', ss.eisen.length + ss.alleAfvallers.length === 141);
+is('schoonmaak: gekozen + afgevallen = 147', ss.eisen.length + ss.alleAfvallers.length === 147);
 is('schoonmaak: rapport zegt geen SEAL-niveau', CS.eisenRapport.html(schoon).indexOf('Geen SEAL-niveau nodig') >= 0);
 is('schoonmaak met BSN is wel ICT-relevant', !CS.eisenRapport.selectie({ aankoop: schoon.aankoop, groepen: { persoonsgegevens: {} }, kolommen: [{ naam: 'BSN' }] }).geenIct);
 is('bron zonder interne bestandsnamen', h.indexOf('redteam') < 0 && h.indexOf('.md') < 0);
@@ -43,7 +43,7 @@ is('"Den haag gemeente" krijgt huisstijl Den Haag', CS.eisenRapport.huisstijl({ 
 is('provincie krijgt voorvoegsel', CS.eisenRapport.opdrachtgever({ aankoop: { organisatie: 'Noord-Holland', organisatieGroep: 'provincie' } }) === 'Provincie Noord-Holland');
 // Eisendatabase (PR 51) als bron: zelfde eisen, K/D gelijk aan de matrix, openbare bron per eis.
 var dbIds = CS.eisendatabase.eisen.map(function (e) { return e.id; }).sort().join(',');
-is('eisendatabase heeft dezelfde 141 eisen als de selectieregels', dbIds === CS.selectieregels.eisen.map(function (e) { return e.id; }).sort().join(','));
+is('eisendatabase heeft dezelfde 147 eisen als de selectieregels', dbIds === CS.selectieregels.eisen.map(function (e) { return e.id; }).sort().join(','));
 is('K en SEAL per tendersoort in database = matrix', CS.eisendatabase.tendersoorten.every(function (t) { var v = CS.matrix.voorstel({ tender: t.id, datasoorten: [] }); return v.K === t.k && v.eis === t.seal_eis; }));
 is('elke gekozen eis heeft een openbare bron uit de database', s.eisen.every(function (e) { return CS.eisenRapport.bronnenVan(e.id, e.bron).some(function (b) { return !/eigen afleiding/.test(b.tekst); }); }));
 is('rapport linkt naar bronnen', /<a href="https:\/\/[^"]+"[^>]*>AVG/.test(h));
@@ -55,7 +55,7 @@ is('Den Haag: partijzin uit de database', /artikel 10:3 Algemene wet bestuursrec
 // Jury: twee voorbeelden op hetzelfde niveau met een andere set (BAG en GGD-HN, zoals contracten/casussen/ggd-hn.md).
 var ggd = CS.eisenRapport.selectie({ aankoop: { tender: 'ict-werkplek', scope: 'standaardsoftware', organisatie: 'GGD Hollands Noorden' }, groepen: { persoonsgegevens: {} }, kolommen: [] });
 var bag = CS.eisenRapport.selectie({ aankoop: { tender: 'ict-saas', organisatie: 'Purmerend', organisatieGroep: 'gemeente' }, groepen: { persoonsgegevens: {}, openbaar: {} }, kolommen: [] });
-is('GGD-HN standaardsoftware: SEAL 2 en 62 eisen (gelijk aan selecteer.py)', ggd.niveau.eis === 2 && ggd.eisen.length === 62);
+is('GGD-HN standaardsoftware: SEAL 2 en 68 eisen (gelijk aan selecteer.py)', ggd.niveau.eis === 2 && ggd.eisen.length === 68);
 is('BAG en GGD-HN: zelfde niveau, andere set', bag.niveau.eis === 2 && bag.eisen.map(function (e) { return e.id; }).join() !== ggd.eisen.map(function (e) { return e.id; }).join());
 // Contracttekst: geen open invulvelden {{...}} en contractbijlagen zonder nummer ervoor (vraag Octavian: "waar komt bijlage 4 vandaan").
 var vol = CS.eisenRapport.html(st, true);

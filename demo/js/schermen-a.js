@@ -202,7 +202,8 @@
 
   // Voorbeeldcasussen: vult de state en slaat de eerste schermen over.
   function casussenHtml() {
-    var l = Array.isArray(CS.casussen) ? CS.casussen : [];
+    // Alleen voorbeelden op een soort inkoop met veel TenderNed-data (veel-data.js); de andere blijven via #voorbeeld= bereikbaar.
+    var l = (Array.isArray(CS.casussen) ? CS.casussen : []).filter(function (c) { return !CS.veelData || CS.veelData.geldt(c.tender); });
     if (!l.length) return '';
     return '<section class="casussen" aria-labelledby="casussen-kop"><h2 class="tussenkop" id="casussen-kop">Probeer een voorbeeld</h2>' +
       '<p class="toelichting">Een voorbeeld vult alles in en brengt u direct bij de controle van de gegevens. De kolomnamen zijn een aanname.</p>' +
@@ -231,12 +232,22 @@
     state.gegevensBevestigd = false;
   }
 
+  // Voorbeelden openen al afgetekend door een fictieve demo-jurist (keuze Octavian 10 dec), zodat de downloads direct werken.
+  // Eigen invoer moet nog steeds per eis worden afgetekend. Aftekeningen zijn in te trekken; alles staat in het log.
+  function demoAftekenen(state) {
+    if (!CS.aftekenen || !CS.eisenRapport) return;
+    try {
+      CS.aftekenen.inloggen(state, 'Demo-jurist (fictief)', 'jurist inkoop, alleen voor de demo');
+      CS.aftekenen.aftekenenAlle(state, true);
+    } catch (e) { /* geen aftekening: dan per eis aftekenen zoals bij eigen invoer */ }
+  }
   // Vaste link voor de pitch: index.html#voorbeeld=zaaksysteem (of ministerie, forensisch, ...).
   CS.laadVoorbeeld = function (state, id) {
     var l = CS.casussen || [], c = null;
     for (var n = 0; n < l.length; n++) if (l[n].id === id) c = l[n];
     if (!c) return false;
     laadCasus(state, c); state.gegevensBevestigd = true;
+    demoAftekenen(state);
     return true;
   };
 
@@ -256,6 +267,7 @@
         // Eén klik: meteen het niveau, de eisen en het rapport. De stappen ervoor blijven aan te klikken.
         laadCasus(state, c);
         state.gegevensBevestigd = true;
+        demoAftekenen(state);
         bewaar(app);
         if (app && typeof app.gaNaar === 'function') app.gaNaar('resultaat');
       });
@@ -323,7 +335,24 @@
       '<div class="verborgen" id="aankoop-organisatie-status" aria-live="polite"></div>' +
       '</div></div>' +
 
-      tenderVeld(a) + richtlijnenVeld(a);
+      tenderVeld(a) + kritikaliteitVeld(a) + richtlijnenVeld(a);
+  }
+  // Kritikaliteit (besluit Octavian 10 dec): stap 0 van de classificatietoets en de vragen B3, B4 en B7, elk met vijf vaste antwoorden
+  // (seal-formule/matrix-k-d.yaml). De vaste K van de soort inkoop blijft de ondergrens; de antwoorden kunnen K alleen verhogen.
+  var K_STAP0 = [['kritiek', 'Kritiek', 'zonder deze dienst staat een vitale of wettelijke taak stil'], ['kern', 'Kern', 'de dienst hoort bij uw primaire proces'], ['ondersteunend', 'Ondersteunend', 'bedrijfsvoering, zoals facilitair of intranet']];
+  var K_VRAGEN = [['B3', 'Hoe lang kan uw dienstverlening aan inwoners of bedrijven zonder deze dienst?'], ['B4', 'Hoe lang kunt u zonder voordat u een wettelijke plicht of termijn niet haalt?'], ['B7', 'Hoe snel moet de dienst na een storing hersteld zijn?']];
+  var K_ANTW = [[5, 'Geen minuut, of hooguit 4 uur'], [4, 'Hooguit een dag'], [3, 'Hooguit een week'], [2, 'Een week tot een maand'], [1, 'Een maand of langer']];
+  function kritikaliteitVeld(a) {
+    var b = a.bScores || {};
+    return '<fieldset class="veld k-vragen"><legend class="veld__label">Hoe kritiek is deze dienst? <span class="veld__optioneel">(niet verplicht)</span></legend>' +
+      '<p class="veld__hint">Wij gaan uit van wat gebruikelijk is voor deze soort inkoop. Uw antwoorden kunnen het niveau alleen verhogen, nooit verlagen.</p>' +
+      '<div class="radiogroep">' + K_STAP0.map(function (o) {
+        return '<label class="radio"><input type="radio" name="aankoop-kritikaliteit" value="' + o[0] + '"' + (a.kritikaliteitGekozen && a.kritikaliteit === o[0] ? ' checked' : '') + '> <span><strong>' + o[1] + '</strong>: ' + o[2] + '</span></label>';
+      }).join('') + '</div>' +
+      K_VRAGEN.map(function (q) {
+        return '<div class="veld"><label class="veld__label" for="aankoop-' + q[0] + '">' + esc(q[1]) + '</label><select class="keuze" id="aankoop-' + q[0] + '" data-b="' + q[0] + '"><option value="">Weet ik niet (gebruikelijk voor deze soort)</option>' +
+          K_ANTW.map(function (o) { return '<option value="' + o[0] + '"' + (Number(b[q[0]]) === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></div>';
+      }).join('') + '</fieldset>';
   }
   // Optioneel vak voor context en richtlijnen (wens Octavian 10 dec). Gaat mee in de tender met motivering.
   function richtlijnenVeld(a) {
@@ -345,7 +374,9 @@
   }
   // Eigen soort organisatie eerst; soorten van andere overheden onderaan.
   function tenderOpties(a) {
-    var lijst = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
+    var lijst = Array.isArray(CS.tendersoortenKeuze) && CS.tendersoortenKeuze.length ? CS.tendersoortenKeuze : (Array.isArray(CS.tendersoorten) ? CS.tendersoorten : []);
+    // Een gekozen soort buiten de keuzelijst (bijv. uit een eerder bewaarde sessie) blijft zichtbaar.
+    if (a && a.tender && !lijst.some(function (t) { return t.id === a.tender; })) lijst = lijst.concat((CS.tendersoorten || []).filter(function (t) { return t.id === a.tender; }));
     var groepen = [], per = {};
     lijst.forEach(function (t) {
       var g = t.groep || '';
@@ -670,6 +701,12 @@
         sel.dispatchEvent(new Event('change', { bubbles: true }));
       });
       el.addEventListener('change', function (e) {
+        if (e.target && e.target.name === 'aankoop-kritikaliteit') { a.kritikaliteit = e.target.value; a.kritikaliteitGekozen = true; bewaar(app); return; }
+        if (e.target && e.target.getAttribute && e.target.getAttribute('data-b')) {
+          a.bScores = Object.assign({}, a.bScores || {}); var w = Number(e.target.value);
+          if (w) a.bScores[e.target.getAttribute('data-b')] = w; else delete a.bScores[e.target.getAttribute('data-b')];
+          bewaar(app); return;
+        }
         if (e.target && e.target.id === 'aankoop-context-bestand' && e.target.files && e.target.files[0] && CS.contextBestand) {
           var f = e.target.files[0], st = el.querySelector('#aankoop-context-status');
           if (st) st.textContent = 'Bezig met lezen van ' + f.name + '...';

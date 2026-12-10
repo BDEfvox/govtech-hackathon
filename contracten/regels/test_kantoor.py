@@ -35,14 +35,14 @@ def test_smart_verwijzing_naar_wetsartikel_is_norm():
 def test_goedkeuring_dekt_alle_eisen_en_alles_is_concept():
     eisen = yaml.safe_load(open(os.path.join(HIER, 'eisen.yaml'), encoding='utf-8'))['eisen']
     g = yaml.safe_load(open(os.path.join(HIER, 'goedkeuring.yaml'), encoding='utf-8'))
-    assert set(g['eisen']) == {e['id'] for e in eisen} and len(eisen) == 141
+    assert set(g['eisen']) == {e['id'] for e in eisen} and len(eisen) == 147
     assert all(x['status'] == 'concept' and x['goedkeurder'] is None for x in g['eisen'].values())
 
 
 def test_eisen_kantoor_begint_leeg_en_selecteer_geeft_zelfde_aantal():
     assert selecteer.laad_kantoor_eisen() == []
     eisen, _ = selecteer.laad()
-    assert len(eisen) == 141
+    assert len(eisen) == 147
 
 
 def test_selecteer_neemt_kantoor_eis_mee(tmp_path):
@@ -69,7 +69,7 @@ def test_eisenstatus_bouw_vorm_en_wetwacht():
     eisen = yaml.safe_load(open(os.path.join(HIER, 'eisen.yaml'), encoding='utf-8'))['eisen']
     g = yaml.safe_load(open(os.path.join(HIER, 'goedkeuring.yaml'), encoding='utf-8'))
     s = maak_eisenstatus.bouw(eisen, g, [], {'begrippen': ['VS-1']})
-    assert s['versie'] == 1 and s['demo'] is False and len(s['eisen']) == 141 and s['extra'] == []
+    assert s['versie'] == 1 and s['demo'] is False and len(s['eisen']) == 147 and s['extra'] == []
     e = s['eisen']['begrippen']
     assert set(e) == {'status', 'versie', 'goedkeurder', 'datum', 'geldig_vanaf', 'smart', 'wetwacht'} and e['wetwacht'] == ['VS-1']
     assert set(e['smart']) == {'norm', 'termijn', 'bewijs', 'open_plekken'}

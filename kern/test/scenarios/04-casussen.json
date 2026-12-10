@@ -5,7 +5,7 @@
  "scenarios": [
   {
    "id": "C01",
-   "naam": "BAG Purmerend op SEAL-2: 66 eisen gekozen, 75 afgevallen",
+   "naam": "BAG Purmerend op SEAL-2: 72 eisen gekozen, 75 afgevallen",
    "invoer": {
     "selectie": {
      "niveau": 2,
@@ -29,9 +29,9 @@
    "verwacht": [
     {
      "meet": "eisen.aantal",
-     "is": 66,
+     "is": 72,
      "vindplaats": "README.md:73; contracten/regels/casussen.yaml:2-14",
-     "waarom": "BAG Purmerend: 66 gekozen."
+     "waarom": "BAG Purmerend: 72 gekozen."
     },
     {
      "meet": "eisen.afgevallen",
@@ -43,7 +43,7 @@
   },
   {
    "id": "C02",
-   "naam": "Standaardsoftware GGD Hollands Noorden op SEAL-2: 62 gekozen, 79 afgevallen",
+   "naam": "Standaardsoftware GGD Hollands Noorden op SEAL-2: 68 gekozen, 79 afgevallen",
    "invoer": {
     "selectie": {
      "niveau": 2,
@@ -64,9 +64,9 @@
    "verwacht": [
     {
      "meet": "eisen.aantal",
-     "is": 62,
+     "is": 68,
      "vindplaats": "README.md:74; contracten/regels/casussen.yaml:28-41",
-     "waarom": "GGD Hollands Noorden: 62 gekozen."
+     "waarom": "GGD Hollands Noorden: 68 gekozen."
     },
     {
      "meet": "eisen.afgevallen",
@@ -78,7 +78,7 @@
   },
   {
    "id": "C03",
-   "naam": "Hosting en beheer van 126 applicaties (Amsterdam) op SEAL-3: 73 gekozen, 68 afgevallen",
+   "naam": "Hosting en beheer van 126 applicaties (Amsterdam) op SEAL-3: 79 gekozen, 68 afgevallen",
    "invoer": {
     "selectie": {
      "niveau": 3,
@@ -106,9 +106,9 @@
    "verwacht": [
     {
      "meet": "eisen.aantal",
-     "is": 73,
+     "is": 79,
      "vindplaats": "README.md:75; contracten/regels/casussen.yaml:15-27",
-     "waarom": "HenT Amsterdam: 73 gekozen."
+     "waarom": "HenT Amsterdam: 79 gekozen."
     },
     {
      "meet": "eisen.afgevallen",
@@ -120,7 +120,7 @@
   },
   {
    "id": "C04",
-   "naam": "Forensische geneeskunde GGD op SEAL-3: 79 gekozen, 62 afgevallen",
+   "naam": "Forensische geneeskunde GGD op SEAL-3: 85 gekozen, 62 afgevallen",
    "invoer": {
     "selectie": {
      "niveau": 3,
@@ -150,9 +150,9 @@
    "verwacht": [
     {
      "meet": "eisen.aantal",
-     "is": 79,
+     "is": 85,
      "vindplaats": "README.md:76; contracten/regels/casussen.yaml:42-55",
-     "waarom": "Forensische geneeskunde: 79 gekozen."
+     "waarom": "Forensische geneeskunde: 85 gekozen."
     },
     {
      "meet": "eisen.afgevallen",
@@ -164,7 +164,7 @@
   },
   {
    "id": "C05",
-   "naam": "De casus GGD Hollands Noorden komt van begin tot eind op niveau 2 met 62 eisen",
+   "naam": "De casus GGD Hollands Noorden komt van begin tot eind op niveau 2 met 68 eisen",
    "invoer": {
     "organisatie": "GGD Hollands Noorden",
     "organisatieGroep": "samenwerking",
@@ -195,16 +195,16 @@
     },
     {
      "meet": "eisen.aantal",
-     "is": 62,
+     "is": 68,
      "vindplaats": "README.md:74",
-     "waarom": "62 eisen gekozen."
+     "waarom": "68 eisen gekozen."
     }
    ],
    "bevinding": "docs/controles/matrix-gelijk-in-alle-systemen.md:17 (tegenspraak 2); docs/controles/matrix-gelijk-in-alle-systemen.md:114"
   },
   {
    "id": "C06",
-   "naam": "De casus HenT Amsterdam komt van begin tot eind op niveau 3 met 73 eisen",
+   "naam": "De casus HenT Amsterdam komt van begin tot eind op niveau 3 met 79 eisen",
    "invoer": {
     "organisatie": "Gemeente Amsterdam",
     "organisatieGroep": "gemeente",
@@ -242,16 +242,16 @@
     },
     {
      "meet": "eisen.aantal",
-     "is": 73,
+     "is": 79,
      "vindplaats": "README.md:75",
-     "waarom": "73 eisen gekozen."
+     "waarom": "79 eisen gekozen."
     }
    ],
    "bevinding": "docs/controles/matrix-gelijk-in-alle-systemen.md:114"
   },
   {
    "id": "C07",
-   "naam": "De casus forensische geneeskunde komt van begin tot eind op niveau 3 (streef 4) met 79 eisen",
+   "naam": "De casus forensische geneeskunde komt van begin tot eind op niveau 3 (streef 4) met 85 eisen",
    "invoer": {
     "organisatie": "GGD",
     "organisatieGroep": "samenwerking",
@@ -297,9 +297,9 @@
     },
     {
      "meet": "eisen.aantal",
-     "is": 79,
+     "is": 85,
      "vindplaats": "README.md:76; docs/controles/matrix-gelijk-in-alle-systemen.md:21",
-     "waarom": "79 eisen gekozen."
+     "waarom": "85 eisen gekozen."
     }
    ],
    "bevinding": "docs/controles/matrix-gelijk-in-alle-systemen.md:21 (tegenspraak 6)"

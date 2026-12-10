@@ -44,12 +44,12 @@ var test = H.test;
   }
   function ids(l) { return l.map(function (x) { return x.id; }); }
 
-  test('regels in js zijn dezelfde 141 eisen als in eisen.yaml', function () {
+  test('regels in js zijn dezelfde 147 eisen als in eisen.yaml', function () {
     assert.strictEqual(CS.selectieregels.eisen.length, py['aantal-eisen']);
-    assert.strictEqual(CS.selectieregels.eisen.length, 141);
+    assert.strictEqual(CS.selectieregels.eisen.length, 147);
   });
 
-  var VERWACHT = { 'bag': ['bag-purmerend', 2, 66], 'standaardsoftware': ['ggd-hn', 2, 62], 'hosting-amsterdam': ['amsterdam-hent', 3, 73] };
+  var VERWACHT = { 'bag': ['bag-purmerend', 2, 72], 'standaardsoftware': ['ggd-hn', 2, 68], 'hosting-amsterdam': ['amsterdam-hent', 3, 79] };
   Object.keys(VERWACHT).forEach(function (id) {
     var sleutel = VERWACHT[id][0];
     test(id + ': gelijk aan selecteer.py (SEAL-' + VERWACHT[id][1] + ', ' + VERWACHT[id][2] + ' eisen)', function () {
@@ -61,7 +61,7 @@ var test = H.test;
       assert.deepStrictEqual(r.gekozen.map(function (e) { return [e.id, e.kern, e.kern_reden, e.open_vraag, e.vorm, e.verband, e.letop, e.opmerking]; }), p.details);
       assert.deepStrictEqual(S.svbIds(r.gekozen), p.svb);
       r.afvallers.forEach(function (a) { assert.ok(a.reden && a.reden.length > 15, a.id + ' heeft reden'); });
-      assert.strictEqual(r.gekozen.length + r.afvallers.length, 141);
+      assert.strictEqual(r.gekozen.length + r.afvallers.length, 147);
     });
   });
 
@@ -108,7 +108,7 @@ var test = H.test;
     var app = s.applicaties, r = S.selecteer({ niveau: s.niveau, tender: s.tender, scope: s.scope, veldgroepen: s.veldgroepen, datasoorten: s.datasoorten, omvang: !app ? '' : (app >= 20 ? 'groot' : (app >= 2 ? 'middel' : 'klein')) });
     r.niveau = s.niveau; return r;
   }
-  var CASUSSEN = { bag: [casusSelectie('bag'), 66], ggd: [casusSelectie('standaardsoftware'), 62], ams: [casusSelectie('hosting-amsterdam'), 73] };
+  var CASUSSEN = { bag: [casusSelectie('bag'), 72], ggd: [casusSelectie('standaardsoftware'), 68], ams: [casusSelectie('hosting-amsterdam'), 79] };
   var r = CASUSSEN.bag[0];
 
   function parseCsv(t) {
@@ -165,7 +165,7 @@ var test = H.test;
     assert.ok(parseCsv(S.exportCsv(r)).every(function (x) { return x[0] !== 'ONDERBOUWING'; }));
   });
 
-  test('aantallen gekozen eisen 66/73/62 voor de drie casussen', function () {
+  test('aantallen gekozen eisen 72/79/68 voor de drie casussen', function () {
     Object.keys(CASUSSEN).forEach(function (k) {
       var rr = CASUSSEN[k][0];
       assert.strictEqual(rr.gekozen.length, CASUSSEN[k][1], k);

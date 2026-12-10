@@ -59,9 +59,9 @@ const BESCHIKBAAR = 'Leverancier garandeert een beschikbaarheid van ten minste [
 
 test('volledige mockrun op de zaaksysteem-casus', async () => {
   const m = await draai(casus(), maakMockProvider({ meetwaardeFouten: DEMO_FOUTEN }));
-  velden(m, { 'clausules.length': 72, 'telling.openPlekken': 87 });
+  velden(m, { 'clausules.length': 78, 'telling.openPlekken': 91 });
   velden(m, {
-    'telling.perSoort': { aanbestedingsfeit: 10, meetwaarde: 21, beleidskeuze: 12, profielkeuze: 2, inschrijver: 2, onbekend: 40 },
+    'telling.perSoort': { aanbestedingsfeit: 10, meetwaarde: 21, beleidskeuze: 12, profielkeuze: 2, inschrijver: 2, onbekend: 44 },
     'telling.grootheden': 14, 'voorstellen.length': 14, 'ai.aanroepen': 14, 'ai.model': 'mock',
   });
   // elke open plek heeft een status en wie hem invult
@@ -499,7 +499,7 @@ test('PvE-export naar CSV en Markdown', async () => {
   match(md.inhoud, /^# Programma van Eisen \(meetbaar\): Zaaksysteem als SaaS/);
   match(md.inhoud, /## Dekking van wettelijke plichten/);
   match(md.inhoud, /Europese drempel.*niet gedekt/);
-  equal(JSON.parse(meetbaarPve(m, 'json').inhoud).clausules.length, 72);
+  equal(JSON.parse(meetbaarPve(m, 'json').inhoud).clausules.length, 78);
   throws(() => meetbaarPve(m, 'doc'), /Onbekend formaat/);
 });
 

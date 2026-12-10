@@ -102,9 +102,9 @@ Nieuw gehaald (geen enkel oud systeem haalde ze): 33 scenario's (N09, N10, N11, 
 | R20 | WOZ en gemeentelijke belastingen: geldt de verzwaring voor basisregistraties? | besluit-eigenaar | besluit-eigenaar | – | wacht op besluit |
 | R21 | Integriteit 5 (fraude of verkeerde besluiten met grote gevolgen): verandert dat de eis? | besluit-eigenaar | besluit-eigenaar | – | wacht op besluit |
 | | **Eisen bij niveau en tendersoort, en het sjabloon** | | | | |
-| E01 | De bibliotheek telt 141 eisen: gekozen plus afgevallen is altijd 141 | geslaagd | geslaagd | – | geslaagd |
+| E01 | De bibliotheek telt 147 eisen: gekozen plus afgevallen is altijd 141 | geslaagd | geslaagd | – | geslaagd |
 | E02 | Elke gekozen eis heeft een bron en elke afgevallen eis een reden | geslaagd | **bestaat niet** | – | geslaagd |
-| E03 | Het voorbeeld zaaksysteem geeft op niveau 3 een set van 72 eisen | geslaagd | geslaagd | – | geslaagd |
+| E03 | Het voorbeeld zaaksysteem geeft op niveau 3 een set van 78 eisen | geslaagd | geslaagd | – | geslaagd |
 | E04 | Wettelijke minimumeisen vallen nooit af op scope | geslaagd | geslaagd | – | geslaagd |
 | E05 | Een richtlijn die tegen een SEAL-eis ingaat: de SEAL-eis wint en blijft staan | **bestaat niet** | geslaagd | – | geslaagd |
 | E06 | Het sjabloon bevat precies de eisen die het scherm toont (zaaksysteem) | **gefaald** | geslaagd | – | geslaagd |
@@ -169,7 +169,7 @@ Nieuw gehaald (geen enkel oud systeem haalde ze): 33 scenario's (N09, N10, N11, 
 | X03 | Alleen openbare gegevens bij een dienst die hooguit een dag kan uitvallen: het niveau volgt K | geslaagd | geslaagd | – | geslaagd |
 | X04 | Kleinste scope: standaardsoftware waar de leverancier aantoonbaar niet bij de gegevens kan | geslaagd | geslaagd | – | geslaagd |
 | X05 | Scope die alleen advies is: 64 eisen | geslaagd | geslaagd | – | geslaagd |
-| X06 | Grootste scope op het hoogste niveau: nog steeds 141 eisen in totaal, elk met bron of reden | geslaagd | geslaagd | – | geslaagd |
+| X06 | Grootste scope op het hoogste niveau: nog steeds 147 eisen in totaal, elk met bron of reden | geslaagd | geslaagd | – | geslaagd |
 | X07 | Een reden van alleen spaties telt niet als reden | geslaagd | geslaagd | – | geslaagd |
 | X08 | Eisen kiezen op niveau 1 kan niet meer | **gefaald** | **gefaald** | – | geslaagd |
 | | **Vaste K en D per tendersoort** | | | | |
@@ -273,9 +273,9 @@ Dekt: docs/workflow/README.md stap 5 en 6; README.md uitgangspunten; docs/contro
 
 | Nr | Scenario | Wizard | Eenvoudige site | Systeem |
 |---|---|---|---|---|
-| E01 | De bibliotheek telt 141 eisen: gekozen plus afgevallen is altijd 141 | geslaagd | geslaagd | – |
+| E01 | De bibliotheek telt 147 eisen: gekozen plus afgevallen is altijd 141 | geslaagd | geslaagd | – |
 | E02 | Elke gekozen eis heeft een bron en elke afgevallen eis een reden | geslaagd | **bestaat niet** | – |
-| E03 | Het voorbeeld zaaksysteem geeft op niveau 3 een set van 72 eisen | geslaagd | geslaagd | – |
+| E03 | Het voorbeeld zaaksysteem geeft op niveau 3 een set van 78 eisen | geslaagd | geslaagd | – |
 | E04 | Wettelijke minimumeisen vallen nooit af op scope | geslaagd | geslaagd | – |
 | E05 | Een richtlijn die tegen een SEAL-eis ingaat: de SEAL-eis wint en blijft staan | **bestaat niet** | geslaagd | – |
 | E06 | Het sjabloon bevat precies de eisen die het scherm toont (zaaksysteem) | **gefaald** | geslaagd | – |
@@ -379,7 +379,7 @@ Gefaald:
 - **S04, systeem.** Wat er gebeurde: meetbaar.onbekendeOpenPlekken: verwacht 0, kreeg 40. De documenten verwachten: De herschreven teksten hebben open plekken die de regeltabel niet kent; zo wordt maar de helft meetbaar. (docs/controles/werking-systeem.md:81-88).
 - **S05, systeem.** Wat er gebeurde: handeling.1.aanvaard: verwacht false, kreeg true. De documenten verwachten: Nooit onder de ondergrens: SEAL 0 en 1 vervallen. Nu is de ondergrens altijd 0. (docs/controles/werking-systeem.md:90-100; seal-formule/MATRIX-K-D.md:88).
 - **S06, systeem.** Wat er gebeurde: handeling.1.aanvaard: verwacht false, kreeg true. De documenten verwachten: Niets gebeurt op verantwoordelijkheid van de AI: een oordeel met de rol taalmodel (of zonder naam of rol) wordt geweigerd. Op de naam keuren is schijnzekerheid; wie iemand is, hoort bij de aanmelding. In het oude systeem kwam "goedgekeurd door ChatGPT (AI)" in het PvE. (docs/workflow/README.md:5; docs/controles/werking-systeem.md:171).
-- **S10, systeem.** Wat er gebeurde: opname.eisen.aantal: verwacht gelijk aan eisen.aantal (72), kreeg 46 | opname.eisen.totaal: verwacht 141, kreeg 119. De documenten verwachten: Eén waarheid: de Proef hoort dezelfde 72 gekozen eisen te tonen als de selectie; de opname toont er 46. (docs/controles/werking-systeem.md:66-79); De bibliotheek heeft 141 eisen; de opname rekent met 119. (README.md:44; docs/controles/werking-systeem.md:66-79).
+- **S10, systeem.** Wat er gebeurde: opname.eisen.aantal: verwacht gelijk aan eisen.aantal (72), kreeg 46 | opname.eisen.totaal: verwacht 141, kreeg 119. De documenten verwachten: Eén waarheid: de Proef hoort dezelfde 72 gekozen eisen te tonen als de selectie; de opname toont er 46. (docs/controles/werking-systeem.md:66-79); De bibliotheek heeft 147 eisen; de opname rekent met 119. (README.md:44; docs/controles/werking-systeem.md:66-79).
 
 ## Samenhang: elke ingang zegt hetzelfde
 
@@ -420,7 +420,7 @@ Dekt: opdracht: lege invoer, onbekende tendersoort (ook N11, N12 en E10), alle g
 | X03 | Alleen openbare gegevens bij een dienst die hooguit een dag kan uitvallen: het niveau volgt K | geslaagd | geslaagd | – |
 | X04 | Kleinste scope: standaardsoftware waar de leverancier aantoonbaar niet bij de gegevens kan | geslaagd | geslaagd | – |
 | X05 | Scope die alleen advies is: 64 eisen | geslaagd | geslaagd | – |
-| X06 | Grootste scope op het hoogste niveau: nog steeds 141 eisen in totaal, elk met bron of reden | geslaagd | geslaagd | – |
+| X06 | Grootste scope op het hoogste niveau: nog steeds 147 eisen in totaal, elk met bron of reden | geslaagd | geslaagd | – |
 | X07 | Een reden van alleen spaties telt niet als reden | geslaagd | geslaagd | – |
 | X08 | Eisen kiezen op niveau 1 kan niet meer | **gefaald** | **gefaald** | – |
 
