@@ -127,3 +127,13 @@ SEAL 2: 50 soorten, SEAL 3: 52, SEAL 4: 5. Aantal eisen: 53 tot 73. Zie K1.
 | 28 | Ja | 3 | 63 | 3 |
 | 29 | Ja | 3 | 60 | 2.9 |
 | 30 | Ja | 3 | 73 | 2.1 |
+
+## Ronde 3 (commit 3f12d7f, controle K4, K7, K9, K10)
+
+- **30 van 30 gehaald**, Word 30/30, 0 console-fouten, langste geschatte tijd 3,1 min.
+- K4 opgelost: "Papier" opent meteen de lijst met gegevenssoorten; de cateringinkoper (nr. 19) komt zonder foutmelding door.
+- K7 opgelost: de tenderlijst heeft groepen (ICT, Sociaal domein, ...); soorten voor andere overheden staan onderaan onder "Voor andere overheden".
+- K9 opgelost: bij Rotterdam + Security Operations Center staat "Meer" niet meer vanzelf open.
+- K10 opgelost: "Hoogheemraadschap van Rijnland" komt bovenaan en wordt goed gekozen (nr. 16).
+
+Alle knelpunten K1 t/m K10 zijn hiermee verwerkt (K8 niet apart nagelopen).
