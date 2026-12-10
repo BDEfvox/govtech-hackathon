@@ -413,7 +413,7 @@ test('metis-clausules: wat een andere Worker-instantie tijdens de Metis-stap bew
   equal(tussendoor, null, 'de andere instantie heeft tijdens de stap geschreven');
   equal(een.data.voorstellen.find((v) => v.id === vid).beoordeling.status, 'akkoord', 'het oordeel blijft staan');
   equal(een.data.profiel[doel].niveau, 4, 'de profielwijziging blijft staan');
-  // totaal = 72 clausules + 38 afvallers van de bibliotheek van 141 eisen (zelfde aanvraag als hierboven, 110); was 88 bij de oude bibliotheek
+  // totaal = 72 clausules + 38 afvallers van de bibliotheek van 141 eisen, zoals in de test hierboven (110)
   deepEqual(een.data.metisVoortgang, { gedaan: 40, totaal: 110, klaar: false });
   equal(een.data.clausules.filter((c) => c.signalen).length, 40, 'en de uitkomsten van Metis ook');
   equal(een.data.metisClausules.aanroepen, 40);
