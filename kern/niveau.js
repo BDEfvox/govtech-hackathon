@@ -55,6 +55,15 @@ function seal(matrix, K, D, soort) {
       stap('verzwaring', 'VERZWARING', 'eis ' + eis, v.waarom, BRON_MATRIX + ', verzwaring');
     }
   }
+  if (soort?.wettelijk_minimum) {
+    const minimum = soort.wettelijk_minimum;
+    if (!soort.wettelijk_bron) throw new KernFout('bundel-ongeldig', 'Een wettelijk minimum zonder vindplaats geldt niet: ' + soort.naam);
+    if (minimum > eis) {
+      eis = minimum;
+      streef = Math.max(streef, eis);
+      stap('wettelijk-minimum', 'WETTELIJK-MINIMUM', 'eis ' + eis, 'Wet of beleid schrijft minstens SEAL-' + minimum + ' voor.', soort.wettelijk_bron);
+    }
+  }
   const g = ZEER_GEVOELIG;
   if (D === g.D && K >= g.kVanaf && soort?.vervangtijd_band >= g.bandVanaf && streef < g.streef) {
     streef = g.streef;
@@ -64,7 +73,8 @@ function seal(matrix, K, D, soort) {
 }
 
 // Wat bepaalt de eis (los van onbekende antwoorden)? Eerst wat boven de cel uitkomt, anders de zwaarste as.
-function bepalendVan(matrix, K, D, eis) {
+function bepalendVan(matrix, K, D, { eis, stappen }) {
+  if (stappen.some((s) => s.stap === 'wettelijk-minimum')) return 'wettelijk-minimum';
   if (eis > celVan(matrix, K, D).eis) return 'verzwaring';
   const doorK = celVan(matrix, K, 1).cel === eis, doorD = celVan(matrix, 1, D).cel === eis;
   if (doorK && doorD && eis === matrix.vloer) return 'vloer';
@@ -137,7 +147,7 @@ export function bepaalNiveau(bundel, invoer) {
 
   const uitkomst = seal(matrix, K, D, soort), { eis, streef } = uitkomst;
   stappen.push(...uitkomst.stappen);
-  const waarom = bepalendVan(matrix, K, D, eis);
+  const waarom = bepalendVan(matrix, K, D, uitkomst);
   const rustOpOnbekend = !soort || seal(matrix, K, zonderOnbekend, soort).eis < eis;
 
   return {

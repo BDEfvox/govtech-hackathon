@@ -12,9 +12,11 @@ export function kVan(matrix, soort) {
     const r = kr.stap0.onbekend;
     return { K: pas(r.id, r.waarom, r.k), regels };
   }
-  const vanB = kr.b_naar_k[soort.b];
+  // Een ontbrekend B-antwoord telt als de hoogste waarde (MATRIX-K-D.md §1).
+  const b = soort.b ?? Math.max(...Object.keys(kr.b_naar_k).map(Number));
+  const vanB = kr.b_naar_k[b];
   let k = pas(kr.b_vragen.id, kr.b_vragen.waarom, vanB.k);
-  pas('K-B' + soort.b, vanB.waarom, k);
+  pas('K-B' + b, vanB.waarom, k);
   const vt = kr.vervangtijd[soort.vervangtijd_band];
   if (vt.plus !== undefined) k = pas(vt.id, vt.waarom, k < 4 ? Math.min(vt.max_na_plus, k + vt.plus) : k);
   const s0 = kr.stap0[soort.stap0 === 'kritiek' && soort.formeel ? 'kritiek_formeel' : soort.stap0];

@@ -78,6 +78,17 @@ test('verzwaring en ondergrens', () => {
   }
 });
 
+test('een ontbrekend B-antwoord telt als de hoogste', () => {
+  assert.equal(vraag(metSoort({ stap0: 'kern', b: null, vervangtijd_band: 3 }), {}).K, 3);
+});
+
+test('wettelijk minimum: alleen met vindplaats, en dan de ondergrens', () => {
+  const n = vraag(metSoort({ b: 1, d: 1, wettelijk_minimum: 3, wettelijk_bron: 'Proefwet art. 1' }), {});
+  assert.deepEqual([n.eis, n.streef, n.bepalend], [3, 3, 'wettelijk-minimum']);
+  assert.equal(n.stappen.find((s) => s.stap === 'wettelijk-minimum').bron, 'Proefwet art. 1');
+  assert.throws(() => vraag(metSoort({ wettelijk_minimum: 3 }), {}), (e) => e.code === 'bundel-ongeldig');
+});
+
 test('de omschrijving stuurt het niveau niet, maar meldt een botsende richtlijn', () => {
   const basis = { tendersoort: 'ict-zaak', gegevens: gegevens(), scope: SCOPE };
   const zonder = bepaalNiveau(BUNDEL, basis);
