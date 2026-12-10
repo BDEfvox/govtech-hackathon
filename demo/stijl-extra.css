@@ -186,3 +186,5 @@ input::placeholder, textarea::placeholder { color: #6b6b6b; }
 .biv-uitleg{color:#555;font-size:.875rem}
 .biv-leeg{color:#888;font-style:italic}
 .tabel--biv thead th,.tabel--biv tbody th,.tabel--biv td{padding:.5rem .75rem}
+/* Privacyzin bij het aanleveren: klein, past in de stroom van het formulier. */
+.privacy-noot{margin:12px 0 8px;padding:6px 10px;border-left:3px solid #154273;background:#f3f6fa;color:#1b1b1b;font-size:.9375rem}

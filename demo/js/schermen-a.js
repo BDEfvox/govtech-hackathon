@@ -242,7 +242,7 @@
     id: 'start', volgorde: 0, titel: 'Contractsjablonen die passen bij uw gegevens', kort: 'Start',
     volgendeTekst: 'Start', inVoortgang: false,
     render: function () {
-      return '<div class="melding melding--info"><p>Wij lezen alleen de kolomkoppen van uw bestand. De inhoud verlaat uw computer niet.</p></div>' + casussenHtml();
+      return casussenHtml();
     },
     koppel: function (el, state, app) {
       el.addEventListener('click', function (e) {
@@ -1009,6 +1009,8 @@
     });
     if ((bron.queries || []).length) h += '<p class="toelichting" id="bron-kopieer-status" role="status"></p>';
     h += programmaHtml(bron);
+    // Geruststelling op de plek waar het bestand of de kolomnamen worden aangeleverd (wens Octavian 10 dec).
+    h += '<p class="privacy-noot">Wij lezen alleen de kolomkoppen van uw bestand. De inhoud verlaat uw computer niet.</p>';
     if (modus === 'bestand') {
       h += '<input type="file" id="aanleveren-bestand" class="verborgen" accept=".xlsx,.csv" tabindex="-1">' +
         '<div id="aanleveren-bestandsstatus" aria-live="polite">' + bestandHtml(state) + '</div>';

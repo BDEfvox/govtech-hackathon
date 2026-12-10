@@ -664,6 +664,8 @@ input::placeholder, textarea::placeholder { color: #6b6b6b; }
 .biv-uitleg{color:#555;font-size:.875rem}
 .biv-leeg{color:#888;font-style:italic}
 .tabel--biv thead th,.tabel--biv tbody th,.tabel--biv td{padding:.5rem .75rem}
+/* Privacyzin bij het aanleveren: klein, past in de stroom van het formulier. */
+.privacy-noot{margin:12px 0 8px;padding:6px 10px;border-left:3px solid #154273;background:#f3f6fa;color:#1b1b1b;font-size:.9375rem}
 
 </style>
 
@@ -17071,7 +17073,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     id: 'start', volgorde: 0, titel: 'Contractsjablonen die passen bij uw gegevens', kort: 'Start',
     volgendeTekst: 'Start', inVoortgang: false,
     render: function () {
-      return '<div class="melding melding--info"><p>Wij lezen alleen de kolomkoppen van uw bestand. De inhoud verlaat uw computer niet.</p></div>' + casussenHtml();
+      return casussenHtml();
     },
     koppel: function (el, state, app) {
       el.addEventListener('click', function (e) {
@@ -17838,6 +17840,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     });
     if ((bron.queries || []).length) h += '<p class="toelichting" id="bron-kopieer-status" role="status"></p>';
     h += programmaHtml(bron);
+    // Geruststelling op de plek waar het bestand of de kolomnamen worden aangeleverd (wens Octavian 10 dec).
+    h += '<p class="privacy-noot">Wij lezen alleen de kolomkoppen van uw bestand. De inhoud verlaat uw computer niet.</p>';
     if (modus === 'bestand') {
       h += '<input type="file" id="aanleveren-bestand" class="verborgen" accept=".xlsx,.csv" tabindex="-1">' +
         '<div id="aanleveren-bestandsstatus" aria-live="polite">' + bestandHtml(state) + '</div>';
