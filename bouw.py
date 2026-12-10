@@ -84,6 +84,14 @@ AFHANKELIJKHEDEN = {
         'uitvoer': ['docs/landingszones.md'],
         'node': True,
     },
+    'kern': {
+        'na': ['eisen', 'sitebestanden'],
+        'invoer': ['kern/bouw_bundel.py', 'kern/bundel.mjs', 'kern/*.js', 'kern/gegevens/*.yaml', 'seal-formule/*.yaml',
+                   'seal-formule/matrix.py', 'contracten/regels/eisen.yaml', 'contracten/regels/selectie.yaml',
+                   'contracten/regels/casussen.yaml', 'contracten/generator/bron/tendersoorten.yaml', 'site/js/*.js'],
+        'uitvoer': ['kern/gegevens/bundel.js', 'kern/gegevens/bundel.json', 'kern/dist/kern.js'],
+        'node': True,
+    },
     'site': {
         'na': ['eisen', 'sitebestanden'],
         'invoer': ['site/bouw.py', 'site/*.html', 'site/**/*.css', 'site/js/**/*.js', 'site/lettertypen/**/*'],
@@ -298,6 +306,12 @@ def stap_site():
     return uit.splitlines()[-1] if uit else 'site/dist/ gebouwd'
 
 
+def stap_kern():
+    uit = _draai([sys.executable, str(ROOT / 'kern' / 'bouw_bundel.py')])
+    _draai(['node', str(ROOT / 'kern' / 'bundel.mjs')])
+    return uit.splitlines()[-1] + '; kern/dist/kern.js bijgewerkt'
+
+
 STAPPEN = [
     ('eisen', stap_eisen),
     ('invoer', stap_invoer),
@@ -307,6 +321,7 @@ STAPPEN = [
     ('selectie', stap_selectie),
     ('landingszones', stap_landingszones),
     ('site', stap_site),
+    ('kern', stap_kern),
 ]
 
 

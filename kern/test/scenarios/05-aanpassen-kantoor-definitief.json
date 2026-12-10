@@ -1,0 +1,694 @@
+{
+ "groep": "aanpassen",
+ "titel": "Toevoegen en weghalen met reden, het Kantoor en definitief maken",
+ "dekt": "docs/workflow/README.md stap 7, 8 en 9; seal-formule/MATRIX-K-D.md hoofdstuk 0, 1 en 8; docs/controles/werking-site.md A1, A2, A6, A7, B5, B6; docs/controles/werking-systeem.md bevinding 9",
+ "scenarios": [
+  {
+   "id": "A01",
+   "naam": "Een eis weghalen zonder reden wordt geweigerd",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "eis-weghalen",
+      "eis": "eerste-vrije",
+      "reden": "",
+      "soort": "tenderspecifiek"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "handeling.1.aanvaard",
+     "is": false,
+     "vindplaats": "docs/workflow/README.md:44",
+     "waarom": "Een eis weghalen kan alleen met een reden."
+    },
+    {
+     "meet": "eisen.aantal",
+     "is": 72,
+     "vindplaats": "docs/workflow/README.md:44; docs/controles/werking-site.md:13",
+     "waarom": "De set blijft 72 eisen."
+    }
+   ]
+  },
+  {
+   "id": "A02",
+   "naam": "Een eis weghalen met reden: hij telt niet meer mee en ligt bij het Kantoor",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "eis-weghalen",
+      "eis": "eerste-vrije",
+      "reden": "Deze eis past niet bij een dienst zonder eigen datacenter.",
+      "soort": "tenderspecifiek"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "handeling.1.aanvaard",
+     "is": true,
+     "vindplaats": "docs/workflow/README.md:44",
+     "waarom": "Weghalen met reden (tenderspecifiek) kan."
+    },
+    {
+     "meet": "eisen.aantal",
+     "is": 71,
+     "vindplaats": "pitch/PITCHTEKST.md:38; docs/controles/werking-site.md:129-130",
+     "waarom": "Na één weggehaalde eis telt de set 71 eisen."
+    },
+    {
+     "meet": "kantoor.open",
+     "is": 1,
+     "vindplaats": "docs/workflow/README.md:45; pitch/PITCHTEKST.md:38",
+     "waarom": "Eén punt ligt bij het Kantoor."
+    }
+   ],
+   "bevinding": "docs/controles/werking-site.md:129-130 (B6)"
+  },
+  {
+   "id": "A03",
+   "naam": "Een wettelijke eis kan niet worden weggehaald, ook niet met reden",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "eis-weghalen",
+      "eis": "eerste-wettelijke",
+      "reden": "Wij vinden deze eis te zwaar.",
+      "soort": "tenderspecifiek"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "handeling.1.aanvaard",
+     "is": false,
+     "vindplaats": "README.md:83; seal-formule/MATRIX-K-D.md:152; docs/controles/werking-site.md:174",
+     "waarom": "Wettelijke minimumeisen zijn de ondergrens; een ambtenaar kan ze niet met een − verlagen."
+    },
+    {
+     "meet": "eisen.aantal",
+     "is": 72,
+     "vindplaats": "README.md:83",
+     "waarom": "De set blijft 72 eisen."
+    }
+   ]
+  },
+  {
+   "id": "A04",
+   "naam": "Een toegevoegde eis staat in het sjabloon en ligt bij het Kantoor",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "eis-toevoegen",
+      "titel": "Logboek inzien op locatie",
+      "tekst": "De leverancier geeft de opdrachtgever binnen vijf werkdagen na een verzoek inzage in het logboek op de locatie van de opdrachtgever.",
+      "reden": "Wij willen het logboek ook op locatie kunnen inzien.",
+      "soort": "tenderspecifiek"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "handeling.1.aanvaard",
+     "is": true,
+     "vindplaats": "docs/workflow/README.md:44",
+     "waarom": "Een eis toevoegen met reden kan."
+    },
+    {
+     "meet": "document.bevatToegevoegd",
+     "is": true,
+     "vindplaats": "docs/controles/werking-site.md:35-40; docs/workflow/README.md:43",
+     "waarom": "De toegevoegde eis hoort in het document te komen; nu komt hij nergens in."
+    },
+    {
+     "meet": "kantoor.open",
+     "minstens": 1,
+     "vindplaats": "docs/workflow/README.md:45",
+     "waarom": "De toevoeging ligt bij het Kantoor."
+    }
+   ],
+   "bevinding": "docs/controles/werking-site.md:35-40 (A1)"
+  },
+  {
+   "id": "A05",
+   "naam": "Een eis toevoegen zonder reden wordt geweigerd",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "eis-toevoegen",
+      "titel": "Logboek inzien op locatie",
+      "tekst": "De leverancier geeft de opdrachtgever binnen vijf werkdagen na een verzoek inzage in het logboek op de locatie van de opdrachtgever.",
+      "reden": "",
+      "soort": "tenderspecifiek"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "handeling.1.aanvaard",
+     "is": false,
+     "vindplaats": "docs/workflow/README.md:44",
+     "waarom": "Een eis toevoegen kan alleen met een reden."
+    },
+    {
+     "meet": "kantoor.open",
+     "is": 0,
+     "vindplaats": "docs/workflow/README.md:44",
+     "waarom": "Er ligt niets bij het Kantoor."
+    }
+   ]
+  },
+  {
+   "id": "A06",
+   "naam": "Zolang een toegevoegde eis niet rechtmatig is bevonden, kan het sjabloon niet definitief worden",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "eis-toevoegen",
+      "titel": "Logboek inzien op locatie",
+      "tekst": "De leverancier geeft de opdrachtgever binnen vijf werkdagen na een verzoek inzage in het logboek op de locatie van de opdrachtgever.",
+      "reden": "Wij willen het logboek ook op locatie kunnen inzien.",
+      "soort": "tenderspecifiek"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "status.definitiefMag",
+     "is": false,
+     "vindplaats": "docs/workflow/README.md:46; seal-formule/MATRIX-K-D.md:14",
+     "waarom": "Definitief maken kan pas zodra elke eis rechtmatig is."
+    }
+   ]
+  },
+  {
+   "id": "A07",
+   "naam": "Het besluit van het Kantoor over een toegevoegde eis komt terug bij de tender",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "eis-toevoegen",
+      "titel": "Logboek inzien op locatie",
+      "tekst": "De leverancier geeft de opdrachtgever binnen vijf werkdagen na een verzoek inzage in het logboek op de locatie van de opdrachtgever.",
+      "reden": "Wij willen het logboek ook op locatie kunnen inzien.",
+      "soort": "tenderspecifiek"
+     },
+     {
+      "wie": "kantoor",
+      "wat": "kantoor-besluit",
+      "over": "toegevoegde-eis",
+      "besluit": "rechtmatig",
+      "door": "mr. J. Jurist",
+      "rol": "jurist"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "handeling.2.aanvaard",
+     "is": true,
+     "vindplaats": "docs/workflow/README.md:45; docs/controles/werking-site.md:38-39",
+     "waarom": "Het Kantoor beoordeelt de eis; dat besluit hoort de tender te bereiken. Nu is er geen uitweg."
+    },
+    {
+     "meet": "kantoor.open",
+     "is": 0,
+     "vindplaats": "docs/workflow/README.md:45",
+     "waarom": "Na het besluit ligt er niets meer bij het Kantoor."
+    },
+    {
+     "meet": "document.bevatToegevoegd",
+     "is": true,
+     "vindplaats": "docs/controles/werking-site.md:40",
+     "waarom": "De goedgekeurde eis staat in het sjabloon."
+    }
+   ],
+   "bevinding": "docs/controles/werking-site.md:35-40 (A1); docs/controles/werking-site.md:75-79 (A6)"
+  },
+  {
+   "id": "A08",
+   "naam": "Houden open vragen over wettelijke voorwaarden het sjabloon op concept?",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ]
+   },
+   "status": "besluit-eigenaar",
+   "toelichting": "Het voorbeeld zaaksysteem heeft drie open vragen onder \"Nog uitzoeken\" (docs/controles/werking-site.md:82). De workflow noemt alleen rechtmatigheid als voorwaarde voor definitief; de matrixtekst en het voorgestelde herstel in het controlerapport laten ook een open vraag tegenhouden. Dat de eisen eerst door het Kantoor beoordeeld moeten zijn, staat los hiervan in A17.",
+   "lezingen": [
+    {
+     "naam": "A: een open vraag houdt het sjabloon op concept",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:30; docs/controles/werking-site.md:85",
+     "verwacht": [
+      {
+       "meet": "status.definitiefMag",
+       "is": false,
+       "vindplaats": "seal-formule/MATRIX-K-D.md:30",
+       "waarom": "Staat ergens \"weet ik niet\", dan kan het sjabloon niet geprint worden tot het uitgezocht is."
+      }
+     ]
+    },
+    {
+     "naam": "B: alleen rechtmatigheid telt; een open vraag is een waarschuwing",
+     "vindplaats": "docs/workflow/README.md:46",
+     "verwacht": [
+      {
+       "meet": "status.definitiefMag",
+       "is": true,
+       "vindplaats": "docs/workflow/README.md:46",
+       "waarom": "Definitief kan altijd zodra elke eis rechtmatig is."
+      }
+     ]
+    }
+   ],
+   "bevinding": "docs/controles/werking-site.md:81-85 (A7)"
+  },
+  {
+   "id": "A09",
+   "naam": "Een lager niveau kiezen zonder reden wordt geweigerd",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "niveau-kiezen",
+      "niveau": 2,
+      "reden": "",
+      "soort": "tenderspecifiek"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "handeling.1.aanvaard",
+     "is": false,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:29; docs/workflow/README.md:44",
+     "waarom": "Afwijken van het niveau kan alleen met een reden."
+    },
+    {
+     "meet": "niveau.geldend",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:29",
+     "waarom": "Het niveau blijft 3."
+    }
+   ]
+  },
+  {
+   "id": "A10",
+   "naam": "Een lager niveau kiezen met reden: de afwijking gaat naar het Kantoor en tot dan gelden de eisen van het voorstel",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "niveau-kiezen",
+      "niveau": 2,
+      "reden": "Deze module verwerkt in de praktijk geen BSN; dat staat in het functioneel ontwerp.",
+      "soort": "tenderspecifiek"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "handeling.1.aanvaard",
+     "is": true,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:29; docs/controles/werking-site.md:42-47",
+     "waarom": "Met een reden kan de ambtenaar afwijken; nu doet de knop niets."
+    },
+    {
+     "meet": "kantoor.open",
+     "is": 1,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:29",
+     "waarom": "De afwijking gaat naar het Kantoor."
+    },
+    {
+     "meet": "niveau.geldend",
+     "is": 3,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:14; docs/controles/werking-site.md:124",
+     "waarom": "Tot het Kantoor beslist gelden de eisen van het voorstel (3)."
+    }
+   ],
+   "bevinding": "docs/controles/werking-site.md:42-47 (A2)"
+  },
+  {
+   "id": "A11",
+   "naam": "Onder niveau 2 kiezen kan nooit, ook niet met reden",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "fac-catering",
+    "gegevenssoorten": [
+     "openbaar"
+    ],
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "niveau-kiezen",
+      "niveau": 1,
+      "reden": "Catering heeft geen digitale dienst.",
+      "soort": "tenderspecifiek"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "handeling.1.aanvaard",
+     "is": false,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:88; seal-formule/MATRIX-K-D.md:152",
+     "waarom": "SEAL 0 en 1 vervallen; de ondergrens is niet met een − te verlagen."
+    },
+    {
+     "meet": "niveau.geldend",
+     "is": 2,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:88",
+     "waarom": "Het niveau blijft 2."
+    }
+   ]
+  },
+  {
+   "id": "A12",
+   "naam": "De keuzelijst voor een ander niveau biedt geen 0 of 1 aan",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.aangeboden",
+     "bevatNiet": 0,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:88; docs/controles/werking-site.md:44",
+     "waarom": "SEAL 0 en 1 mogen nooit; de lijst hoort ze niet aan te bieden."
+    },
+    {
+     "meet": "niveau.aangeboden",
+     "bevatNiet": 1,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:88; docs/controles/werking-site.md:44",
+     "waarom": "SEAL 0 en 1 mogen nooit; de lijst hoort ze niet aan te bieden."
+    }
+   ],
+   "bevinding": "docs/controles/werking-site.md:44 (A2)"
+  },
+  {
+   "id": "A13",
+   "naam": "Een hoger niveau kiezen geldt direct en hoeft niet langs het Kantoor",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "niveau-kiezen",
+      "niveau": 4,
+      "reden": "Wij willen bij deze dienst meer zekerheid dan het voorstel geeft.",
+      "soort": "tenderspecifiek"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "handeling.1.aanvaard",
+     "is": true,
+     "vindplaats": "docs/controles/werking-site.md:124",
+     "waarom": "Hoger kiezen kan."
+    },
+    {
+     "meet": "niveau.geldend",
+     "is": 4,
+     "vindplaats": "docs/controles/werking-site.md:124",
+     "waarom": "Het gekozen niveau 4 geldt direct."
+    },
+    {
+     "meet": "kantoor.open",
+     "is": 0,
+     "vindplaats": "docs/controles/werking-site.md:124",
+     "waarom": "Er hoeft niets naar het Kantoor."
+    }
+   ]
+  },
+  {
+   "id": "A14",
+   "naam": "Een door het Kantoor goedgekeurde nieuwe eis komt voor iedereen in de bibliotheek",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "eis-toevoegen",
+      "titel": "Logboek inzien op locatie",
+      "tekst": "De leverancier geeft de opdrachtgever binnen vijf werkdagen na een verzoek inzage in het logboek op de locatie van de opdrachtgever.",
+      "reden": "Wij willen het logboek ook op locatie kunnen inzien.",
+      "soort": "fout-in-systeem"
+     },
+     {
+      "wie": "kantoor",
+      "wat": "kantoor-besluit",
+      "over": "toegevoegde-eis",
+      "besluit": "rechtmatig",
+      "voorIedereen": true,
+      "door": "mr. J. Jurist",
+      "rol": "jurist"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "handeling.2.aanvaard",
+     "is": true,
+     "vindplaats": "docs/workflow/README.md:45",
+     "waarom": "Het Kantoor beslist of een wijziging in de database voor iedereen komt."
+    },
+    {
+     "meet": "kantoor.voorBibliotheek",
+     "is": 1,
+     "vindplaats": "docs/workflow/README.md:45; docs/controles/werking-systeem.md:135-142",
+     "waarom": "De goedgekeurde eis komt in de database; nu bereikt het besluit de eisenset niet."
+    }
+   ],
+   "geldtVoor": [
+    "oud-site",
+    "oud-systeem"
+   ],
+   "bevinding": "docs/controles/werking-systeem.md:135-142 (bevinding 9)"
+  },
+  {
+   "id": "A15",
+   "naam": "Zonder echte gegevens van het Kantoor heet geen eis \"bij het Kantoor\"",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "kantoor.vooringevuld",
+     "is": 0,
+     "vindplaats": "docs/controles/werking-site.md:126-127",
+     "waarom": "Wat het Kantoor open heeft, mag niet uit ingebakken demogegevens komen."
+    }
+   ],
+   "bevinding": "docs/controles/werking-site.md:126-127 (B5)"
+  },
+  {
+   "id": "A16",
+   "naam": "Mag een concept worden gedownload of afgedrukt terwijl er iets bij het Kantoor ligt?",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "eis-toevoegen",
+      "titel": "Logboek inzien op locatie",
+      "tekst": "De leverancier geeft de opdrachtgever binnen vijf werkdagen na een verzoek inzage in het logboek op de locatie van de opdrachtgever.",
+      "reden": "Wij willen het logboek ook op locatie kunnen inzien.",
+      "soort": "tenderspecifiek"
+     }
+    ]
+   },
+   "status": "besluit-eigenaar",
+   "toelichting": "De pitch en het voorgestelde herstel laten een concept toe; de matrixtekst zegt dat het sjabloon niet geprint kan worden tot het Kantoor beslist. Definitief maken kan in beide lezingen niet (zie A06).",
+   "lezingen": [
+    {
+     "naam": "A: een concept mag, definitief niet",
+     "vindplaats": "pitch/PITCHTEKST.md:38; docs/controles/werking-site.md:85",
+     "verwacht": [
+      {
+       "meet": "status.conceptMag",
+       "is": true,
+       "vindplaats": "pitch/PITCHTEKST.md:38",
+       "waarom": "Ze kan nu al printen, als concept."
+      }
+     ]
+    },
+    {
+     "naam": "B: niets afdrukken tot het Kantoor beslist",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:14; seal-formule/MATRIX-K-D.md:30",
+     "verwacht": [
+      {
+       "meet": "status.conceptMag",
+       "is": false,
+       "vindplaats": "seal-formule/MATRIX-K-D.md:14",
+       "waarom": "Tot het Kantoor beslist, kan het sjabloon niet geprint worden."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A17",
+   "naam": "Zolang het Kantoor geen enkele eis heeft beoordeeld, is het sjabloon niet definitief",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "status.definitiefZonderKantoor",
+     "is": false,
+     "vindplaats": "docs/workflow/README.md:46; docs/controles/werking-site.md:81-85",
+     "waarom": "Definitief kan zodra elke eis rechtmatig is; zonder oordeel van het Kantoor is dat geen enkele eis. Nu staat er de stempel Gereed met in de voet \"nog niet getoetst door een jurist of het Kantoor\"."
+    }
+   ],
+   "geldtVoor": [
+    "oud-site-eenvoudig"
+   ],
+   "buitenBereik": "de bevinding gaat over de stempel op het rapport van de eenvoudige site (docs/controles/werking-site.md:81-85); de wizard heeft geen stempel",
+   "bevinding": "docs/controles/werking-site.md:81-85 (A7)"
+  }
+ ]
+}

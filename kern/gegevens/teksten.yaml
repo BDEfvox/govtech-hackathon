@@ -1,0 +1,62 @@
+# Gewone-taalteksten voor schermen en de uitleg van het niveau.
+# Overgenomen uit site/js/matrix.js (K_LABEL, D_LABEL, K_ZIN, D_ZIN, BEPALEND_ZIN) en site/js/eenvoudig.js
+# (BETEKENIS, VRAAG). Concept, opgesteld met behulp van AI; niet getoetst door een jurist of inkoopdeskundige.
+namen:
+  k:
+    1: Een week of langer zonder
+    2: Hooguit een week zonder
+    3: Hooguit een dag zonder
+    4: Geen uur zonder
+  d:
+    1: Openbare gegevens
+    2: Gewone persoonsgegevens
+    3: Zware gegevens (zoals BSN in bulk)
+    4: Levens of staat in gevaar
+  niveau:
+    2: >-
+      De gegevens en het beheer vallen onder Europees recht. Een partij van buiten Europa kan de dienst niet volledig
+      beheersen.
+    3: >-
+      Gegevens, sleutels en beheer zijn in Europese handen. Een buitenlandse overheid kan de leverancier niet dwingen om
+      erbij te komen of de dienst uit te zetten.
+    4: De dienst staat volledig onder Europese zeggenschap, ook de techniek en de keten van leveranciers.
+
+# De zinnen waaruit Niveau.uitleg wordt opgebouwd. {eis} en {streef} worden ingevuld.
+zinnen:
+  k:
+    1: Uw organisatie kan een week of langer zonder deze dienst.
+    2: Uw organisatie kan hooguit een week zonder deze dienst.
+    3: Uw organisatie kan hooguit een dag zonder deze dienst.
+    4: Uw organisatie kan deze dienst geen uur missen.
+  d:
+    1: De gegevens zijn openbaar.
+    2: Er staan gewone persoonsgegevens of interne gegevens in; misbruik geeft hinder, maar is te herstellen.
+    3: Er staan gegevens in waarmee iemand zware schade kan aanrichten, zoals BSN in bulk.
+    4: Er staan gegevens in waarmee levens of de veiligheid van de staat in gevaar kunnen komen.
+  bepalend:
+    vloer: Een ondergrens van niveau 2 geldt altijd.
+    verzwaring: Het gaat om openbare orde, veiligheid of een basisregister; daarom ligt het niveau een stap hoger.
+  soort_onbekend: Wij weten niet zeker welke soort dienst dit is, dus rekenen we voorlopig met het strengste.
+  gegevens_onbekend: Niet alle gegevens zijn bekend; daarom rekenen wij voorlopig met het strengste.
+  streef: Wij vragen niveau {eis} en laten niveau {streef} extra meewegen bij de gunning.
+  streef_k4: >-
+    Wij vragen niveau {eis} en laten niveau {streef} extra meewegen bij de gunning, omdat bijna niemand dat nu kan
+    aantonen.
+
+# De vraag bij elke wettelijke voorwaarde die alleen de organisatie zelf kan beantwoorden (voorwaarden die de selectie
+# niet uit de gegevens afleidt). De bouw faalt als een voorwaarde uit eisen.yaml hier ontbreekt.
+voorwaarden:
+  nis2: Valt uw organisatie onder de Cyberbeveiligingswet (NIS2)? Dan is deze eis wettelijk verplicht.
+  hoog-risico-ai: Gaat het om een AI-toepassing met hoog risico volgens de AI-verordening?
+  aanbesteder: Moet uw organisatie open standaarden voorschrijven (pas toe of leg uit)? Dan is deze eis verplicht.
+  digitale-dienst: >-
+    Gebruiken inwoners deze dienst zelf, als website of app? Dan geldt de plicht tot digitale toegankelijkheid.
+  geen-artikel: >-
+    De wettelijke grondslag van deze eis noemt nog geen artikel. Is vastgesteld dat de eis voor deze tender geldt?
+  verdrag: Gaat het om diplomatieke post of archieven? Alleen dan geldt dit verdrag.
+  wbni-cbw: Valt uw organisatie onder de zorgplicht van de Cyberbeveiligingswet?
+
+# Open vraag 'scope-toegang' uit de selectie (geen wettelijke voorwaarde).
+scope_toegang: >-
+  Heeft de leverancier echt geen toegang tot uw gegevens, ook niet via telemetrie, licentiecontrole, updates of support?
+  Zonder onderbouwd 'nee' blijft de eis staan.
