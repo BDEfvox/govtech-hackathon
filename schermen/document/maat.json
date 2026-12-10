@@ -1,0 +1,23 @@
+{
+  "gemeten": "2026-12-10",
+  "kern": "2026-12-09.604233f3",
+  "taak": "zaaksysteem voor een gemeente, van leeg document tot Word-download",
+  "maten": [
+    {
+      "breedte": 1280,
+      "toestanden": 6,
+      "klikken": 18,
+      "toetsen": 181,
+      "woorden": 1566,
+      "woordenZonderEistekst": 1359
+    },
+    {
+      "breedte": 390,
+      "toestanden": 6,
+      "klikken": 18,
+      "toetsen": 181,
+      "woorden": 1181,
+      "woordenZonderEistekst": 1109
+    }
+  ]
+}

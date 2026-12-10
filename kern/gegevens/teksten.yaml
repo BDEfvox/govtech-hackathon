@@ -1,0 +1,230 @@
+# Gewone-taalteksten voor schermen en de uitleg van het niveau.
+# Overgenomen uit site/js/matrix.js (K_LABEL, D_LABEL, K_ZIN, D_ZIN, BEPALEND_ZIN) en site/js/eenvoudig.js
+# (BETEKENIS, VRAAG). Concept, opgesteld met behulp van AI; niet getoetst door een jurist of inkoopdeskundige.
+namen:
+  k:
+    1: Een week of langer zonder
+    2: Hooguit een week zonder
+    3: Hooguit een dag zonder
+    4: Geen uur zonder
+  d:
+    1: Openbare gegevens
+    2: Gewone persoonsgegevens
+    3: Zware gegevens (zoals BSN in bulk)
+    4: Levens of staat in gevaar
+  niveau:
+    2: >-
+      De gegevens en het beheer vallen onder Europees recht. Een partij van buiten Europa kan de dienst niet volledig
+      beheersen.
+    3: >-
+      Gegevens, sleutels en beheer zijn in Europese handen. Een buitenlandse overheid kan de leverancier niet dwingen om
+      erbij te komen of de dienst uit te zetten.
+    4: De dienst staat volledig onder Europese zeggenschap, ook de techniek en de keten van leveranciers.
+  # De namen van de niveaus in het EU Cloud Sovereignty Framework (contracten/generator/bron/sjabloon.yaml, `namen`);
+  # ingevuld op de plaats van {{niveaunaam}} in een eistekst.
+  seal:
+    2: Data Sovereignty
+    3: Technological Sovereignty
+    4: Full Digital Sovereignty
+
+# De zinnen waaruit Niveau.uitleg wordt opgebouwd (hooguit vier). {eis}, {streef}, {vragen} en {d} worden ingevuld.
+# Wat niet bekend is, wordt niet als feit gebracht: bij "weet ik niet" zegt de zin dat het niet bekend is.
+zinnen:
+  k:
+    1: Uw organisatie kan een week of langer zonder deze dienst.
+    2: Uw organisatie kan hooguit een week zonder deze dienst.
+    3: Uw organisatie kan hooguit een dag zonder deze dienst.
+    4: Uw organisatie kan deze dienst geen uur missen.
+  d:
+    1: De gegevens zijn openbaar.
+    2: Er staan gewone persoonsgegevens of interne gegevens in; misbruik geeft hinder, maar is te herstellen.
+    3: Er staan gegevens in waarmee iemand zware schade kan aanrichten, zoals BSN in bulk.
+    4: Er staan gegevens in waarmee levens of de veiligheid van de staat in gevaar kunnen komen.
+  bepalend:
+    vloer: Een ondergrens van niveau 2 geldt altijd.
+    verzwaring: Het gaat om openbare orde, veiligheid of een basisregister; daarom ligt het niveau een stap hoger.
+    wettelijk-minimum: Wet of beleid schrijft voor deze soort dienst een minimumniveau voor.
+  soort_onbekend: >-
+    Het is niet bekend welke soort dienst dit is. Zolang dat niet bekend is, rekenen wij alsof uw organisatie de dienst
+    geen uur kan missen.
+  gegevens_onbekend: >-
+    Niet bekend: {vragen}. Zolang dat niet bekend is, telt de zwaarste mogelijkheid: {d}.
+  streef: Wij vragen niveau {eis} en laten niveau {streef} extra meewegen bij de gunning.
+  streef_k4: >-
+    Wij vragen niveau {eis} en laten niveau {streef} extra meewegen bij de gunning, omdat bijna niemand dat nu kan
+    aantonen.
+
+# Per stap van de berekening één zin in gewone taal (Niveaustap.uitleg). {k} en {d} zijn de gewone naam met de code
+# erachter, bijvoorbeeld "hooguit een week zonder (K2)".
+stappen:
+  K: 'Hoe lang kan uw organisatie zonder "{soort}"? Na deze regel: {k}.'
+  K_onbekend: 'De soort inkoop is niet bekend. Daarom rekenen wij met het zwaarste: {k}.'
+  K_meerdere: 'De opdracht omvat meer soorten inkoop. De zwaarste telt: "{soort}", {k}.'
+  D_soort: 'Bij "{soort}" horen volgens de tabel deze gegevens: {d}.'
+  D_rest: 'De soort inkoop is niet bekend. Zonder verdere gegevens rekenen wij met: {d}.'
+  D_gegevens: 'U gaf op dat dit erin zit: {gegevens}. Daardoor wordt de gegevensklasse: {d}.'
+  D_onbekend_hoger: 'Niet bekend: {vragen}. Zolang dat niet bekend is, telt de zwaarste mogelijkheid: {d}.'
+  D_onbekend_gelijk: 'Niet bekend: {vragen}. Dat verandert de gegevensklasse niet; zij blijft: {d}.'
+  cel: 'De tabel geeft bij {k} en {d} niveau {eis}.'
+  vloer: 'Het niveau is nooit lager dan 2; na deze regel is het {eis}.'
+  streef: 'Wij vragen niveau {eis} niet als harde eis, maar laten niveau {streef} meewegen bij de gunning.'
+  streef_gevoelig: 'Zware gegevens in een dienst die moeilijk te vervangen is: niveau {streef} weegt mee bij de gunning.'
+  verzwaring: 'Openbare orde, veiligheid of een basisregister: het niveau gaat een stap omhoog, naar {eis}.'
+  wettelijk-minimum: 'Wet of beleid schrijft voor deze soort dienst minstens niveau {eis} voor.'
+  wijziging: 'Een mens koos een ander niveau dan de regels geven; zie de wijziging.'
+
+# Meldingen bij het niveau, in gewone taal. De technische velden (code, veld) staan er los naast.
+meldingen:
+  tendersoort_onbekend: >-
+    De soort inkoop is niet bekend. Zolang dat zo is, rekenen wij alsof uw organisatie de dienst geen uur kan missen;
+    dat is het zwaarste. Kies de soort inkoop om het niveau vast te stellen.
+  gegevens_onbekend_draagt: >-
+    Niet bekend: "{naam}". Zolang dit niet bekend is, telt de zwaarste mogelijkheid: {klasse}. Zoek het uit en antwoord
+    ja of nee.
+  gegevens_onbekend_draagt_niet: >-
+    Niet bekend: "{naam}". Het niveau verandert niet door dit antwoord. Zolang het niet bekend is, blijven wel alle eisen
+    staan die bij deze gegevens horen.
+  gegevens_onbekend_verandert_niets: >-
+    Niet bekend: "{naam}". Dit antwoord verandert het niveau en de eisen niet; u kunt de vraag laten staan.
+  gegevens_tegenstrijdig: U koos "alleen openbare gegevens" en ook andere gegevens. De zwaarste soort telt.
+  scope_onbekend: Het leveringsmodel is niet gekozen; er vallen geen eisen af op scope.
+  omvang_onbekend: Het aantal applicaties is niet opgegeven; er vallen geen eisen af op omvang.
+
+# Gewone namen van de invoervelden, voor "wat bepaalt het niveau" en voor meldingen.
+velden:
+  tendersoort: Soort inkoop
+  extraTendersoorten: Andere soorten inkoop in dezelfde opdracht
+  gegevens: Welke gegevens zitten erin
+  scope.leveringsmodel: Wat de leverancier levert
+  scope.applicaties: Aantal applicaties
+  scope.toegangLeverancier: Heeft de leverancier toegang tot uw gegevens
+  organisatie: Naam van uw organisatie
+  naam: Naam van de tender
+  omschrijving: Omschrijving
+
+# De vraag bij elke wettelijke voorwaarde die alleen de organisatie zelf kan beantwoorden (voorwaarden die de selectie
+# niet uit de gegevens afleidt). De bouw faalt als een voorwaarde uit eisen.yaml hier ontbreekt.
+voorwaarden:
+  nis2: Valt uw organisatie onder de Cyberbeveiligingswet (NIS2)? Dan is deze eis wettelijk verplicht.
+  hoog-risico-ai: Gaat het om een AI-toepassing met hoog risico volgens de AI-verordening?
+  aanbesteder: Moet uw organisatie open standaarden voorschrijven (pas toe of leg uit)? Dan is deze eis verplicht.
+  digitale-dienst: >-
+    Gebruiken inwoners deze dienst zelf, als website of app? Dan geldt de plicht tot digitale toegankelijkheid.
+  geen-artikel: >-
+    De wettelijke grondslag van deze eis noemt nog geen artikel. Is vastgesteld dat de eis voor deze tender geldt?
+  verdrag: Gaat het om diplomatieke post of archieven? Alleen dan geldt dit verdrag.
+  wbni-cbw: Valt uw organisatie onder de zorgplicht van de Cyberbeveiligingswet?
+
+# Open vraag 'scope-toegang' uit de selectie (geen wettelijke voorwaarde).
+scope_toegang: >-
+  Heeft de leverancier echt geen toegang tot uw gegevens, ook niet via telemetrie, licentiecontrole, updates of support?
+  Zonder onderbouwd 'nee' blijft de eis staan.
+
+# Het voorbeeld-Kantoor (kern/kantoor.js, voorbeeldKantoor): de beginstand van een demo. Geen echt besluit.
+voorbeeldkantoor:
+  jurist: "mr. V. Voorbeeld (voorbeeldjurist, geen echte persoon)"
+  functie: "jurist van het Kantoor, alleen voor de demonstratie"
+  indiener: "Voorbeeld"
+  voorstel: "Voorbeeld: de hele bibliotheek ligt ter beoordeling bij het Kantoor."
+  reden: "Voorbeeld voor de demonstratie: geen echt besluit. In werkelijkheid heeft nog geen jurist deze eisen getoetst."
+
+# De bron van een eis. Het bronveld in eisen.yaml noemt naast openbare bronnen ook werkdocumenten van het team; de
+# bouwstap splitst die (bron tegenover herkomst_intern). Heeft een eis alleen interne herkomst, dan toont de kern deze zin.
+bron:
+  eigen_afleiding: "Geen openbare bron: eigen afleiding van het projectteam (9 december 2026), nog niet getoetst aan wet of norm."
+
+# Vaste zinnen in het document (kern/document.js).
+document:
+  voorlopig: "Dit niveau is voorlopig: een antwoord dat de uitkomst bepaalt is nog 'weet ik niet'. Zodra u het antwoord weet, kan het niveau lager uitkomen."
+  concept_niet_tekenen: "Concept, nog niet te ondertekenen. Tekenen kan pas als het document definitief is."
+
+# naslag().begrippen: SEAL, K en D in twee zinnen, de andere vaktermen in één, elk met een vindplaats. De uitleg komt uit
+# openbare bronnen en uit de eigen documenten in deze repository. Niet door een jurist nagekeken.
+begrippen:
+  - id: seal
+    naam: SEAL
+    uitleg: >-
+      SEAL is de schaal van 0 tot en met 4 waarmee het EU Cloud Sovereignty Framework aangeeft hoe onafhankelijk een
+      clouddienst is van zeggenschap van buiten de Europese Unie. Hoe hoger het niveau, hoe meer van de gegevens, het
+      beheer en de techniek onder Europees recht en in Europese handen moet zijn; dit systeem vraagt nooit minder dan
+      niveau 2.
+    bron: Europese Commissie, Cloud Sovereignty Framework (SEAL-niveaus); de rekenregels van dit systeem (seal-formule/MATRIX-K-D.md)
+  - id: k
+    naam: K (kritikaliteit)
+    uitleg: >-
+      K zegt hoe lang uw organisatie zonder deze dienst kan: van K1 (een week of langer) tot K4 (geen uur). K staat
+      vast per soort inkoop, zodat dezelfde soort overal hetzelfde uitkomt.
+    bron: De rekenregels van dit systeem, geen wet (seal-formule/MATRIX-K-D.md, hoofdstuk 0 en 2)
+  - id: d
+    naam: D (gegevensklasse)
+    uitleg: >-
+      D zegt hoe erg het is als de gegevens op straat komen te liggen: van D1 (openbare gegevens) tot D4 (levens of de
+      staat in gevaar). Bevat een tender meer soorten gegevens, dan telt de zwaarste.
+    bron: De rekenregels van dit systeem, geen wet (seal-formule/MATRIX-K-D.md, hoofdstuk 0 en 3)
+  - id: streefniveau
+    naam: Streefniveau
+    uitleg: >-
+      Het streefniveau ligt hoger dan de harde eis: een aanbieder hoeft het niet te halen, maar wie het haalt krijgt
+      extra punten bij de gunning.
+    bron: De rekenregels van dit systeem, geen wet (seal-formule/MATRIX-K-D.md, hoofdstuk 4, besluit over K4)
+  - id: gunning
+    naam: Gunning
+    uitleg: Gunning is het kiezen van de winnende inschrijving; een gunningscriterium bepaalt waarvoor een inschrijver punten krijgt.
+    bron: Aanbestedingswet 2012 (gunningscriteria)
+  - id: tendersoort
+    naam: Soort inkoop (tendersoort)
+    uitleg: De soort inkoop is wat u uit de lijst kiest, bijvoorbeeld een zaaksysteem; zij bepaalt K en welke eisen bij de opdracht horen.
+    bron: De lijst met soorten inkoop van dit systeem (contracten/generator/bron/tendersoorten.yaml)
+  - id: eisenset
+    naam: Eisenset
+    uitleg: De eisenset is de lijst eisen die voor deze tender geldt, door vaste regels gekozen uit de bibliotheek, plus wat u zelf toevoegt.
+    bron: Het ontwerp van dit systeem (kern/ONTWERP.md, paragraaf 4)
+  - id: bibliotheek
+    naam: Bibliotheek
+    uitleg: De bibliotheek is de vaste verzameling eisen waaruit de regels kiezen; het Kantoor beheert haar.
+    bron: De eisenbibliotheek en de werkwijze van dit systeem (contracten/regels/eisen.yaml; docs/workflow/README.md)
+  - id: open-plek
+    naam: Open plek
+    uitleg: "Een open plek is een plaats in een eis waar u zelf nog iets moet invullen, bijvoorbeeld een termijn; in de tekst staat dan [INVULLEN: …]."
+    bron: Het ontwerp van dit systeem (kern/ONTWERP.md, paragraaf 4)
+  - id: bsn
+    naam: BSN
+    uitleg: Het BSN (burgerservicenummer) is het persoonsnummer waarmee de overheid iemand in haar administratie herkent.
+    bron: Wet algemene bepalingen burgerservicenummer
+  - id: brp
+    naam: BRP
+    uitleg: De BRP (Basisregistratie Personen) is de registratie waarin gemeenten de persoonsgegevens van inwoners bijhouden, zoals naam, adres en geboortedatum.
+    bron: Wet basisregistratie personen
+  - id: digid
+    naam: DigiD
+    uitleg: DigiD is het inlogmiddel waarmee burgers zich bij de overheid aanmelden.
+    bron: Wet digitale overheid
+  - id: nis2
+    naam: NIS2
+    uitleg: NIS2 is de Europese richtlijn die organisaties in belangrijke sectoren, waaronder de overheid, verplicht hun netwerken en informatiesystemen te beveiligen en ernstige incidenten te melden.
+    bron: Richtlijn (EU) 2022/2555
+  - id: saas
+    naam: SaaS
+    uitleg: SaaS (software as a service) is software die de leverancier op zijn eigen of gehuurde servers draait en die u via internet gebruikt, in plaats van op servers van uw organisatie.
+    bron: NIST Special Publication 800-145 (definitie van cloud computing)
+  - id: kantoor
+    naam: Het Kantoor
+    uitleg: Het Kantoor is de centrale groep juristen die elke eis beoordeelt en beslist of een wijziging voor iedereen gaat gelden.
+    bron: De werkwijze van dit systeem (docs/workflow/README.md)
+  - id: rechtmatig
+    naam: Rechtmatig
+    uitleg: Rechtmatig betekent hier dat een jurist van het Kantoor de eis heeft beoordeeld en vindt dat u haar mag stellen.
+    bron: De werkwijze van dit systeem (docs/workflow/README.md)
+  - id: definitief
+    naam: Concept en definitief
+    uitleg: Een concept kunt u bekijken en downloaden; definitief maken kan pas als het Kantoor elke eis heeft beoordeeld.
+    bron: De werkwijze van dit systeem (docs/workflow/README.md, stap 9)
+
+# Korte namen voor de leveringsmodellen (de volledige omschrijving staat in contracten/regels/selectie.yaml).
+kort:
+  scopes:
+    saas: Applicatie als dienst
+    hosting: Hosting en opslag
+    beheer: Technisch beheer
+    advies: Advies
+    standaardsoftware: Eigen software

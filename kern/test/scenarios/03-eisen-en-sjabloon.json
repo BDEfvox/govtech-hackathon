@@ -1,0 +1,336 @@
+{
+ "groep": "eisen",
+ "titel": "Eisen bij niveau en tendersoort, en het sjabloon",
+ "dekt": "docs/workflow/README.md stap 5 en 6; README.md uitgangspunten; docs/controles/werking-site.md A4, A8, B3; docs/controles/werking-systeem.md bevinding 10 en 12",
+ "scenarios": [
+  {
+   "id": "E01",
+   "naam": "De bibliotheek telt 141 eisen: gekozen plus afgevallen is altijd 141",
+   "invoer": {
+    "selectie": {
+     "niveau": 3,
+     "tendersoort": "ict-zaak",
+     "scope": {
+      "omvang": [
+       "saas"
+      ]
+     }
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "eisen.totaal",
+     "is": 141,
+     "vindplaats": "README.md:44; docs/controles/werking-systeem.md:151",
+     "waarom": "De eisenbibliotheek heeft 141 eisen; gekozen plus afgevallen is altijd 141."
+    }
+   ]
+  },
+  {
+   "id": "E02",
+   "naam": "Elke gekozen eis heeft een bron en elke afgevallen eis een reden",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "eisen.zonderBron",
+     "is": 0,
+     "vindplaats": "README.md:7",
+     "waarom": "Elke eis verwijst naar een openbare bron."
+    },
+    {
+     "meet": "eisen.afgevallen",
+     "minstens": 1,
+     "vindplaats": "README.md:7; docs/controles/werking-site.md:87-88",
+     "waarom": "Elke eis die afvalt is zichtbaar, met een reden."
+    },
+    {
+     "meet": "eisen.afgevallenZonderReden",
+     "is": 0,
+     "vindplaats": "README.md:7",
+     "waarom": "Elke eis die afvalt krijgt een reden."
+    }
+   ],
+   "bevinding": "docs/controles/werking-site.md:87-90 (A8)"
+  },
+  {
+   "id": "E03",
+   "naam": "Het voorbeeld zaaksysteem geeft op niveau 3 een set van 72 eisen",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "eisen.aantal",
+     "is": 72,
+     "vindplaats": "docs/controles/werking-site.md:13; docs/controles/werking-systeem.md:72",
+     "waarom": "Zaaksysteem: SEAL 3 met 72 eisen."
+    }
+   ]
+  },
+  {
+   "id": "E04",
+   "naam": "Wettelijke minimumeisen vallen nooit af op scope",
+   "invoer": {
+    "selectie": {
+     "niveau": 2,
+     "tendersoort": "ict-saas",
+     "scope": {
+      "omvang": [
+       "standaardsoftware"
+      ],
+      "toegangLeverancier": "geen",
+      "toegangBevestiging": "Bijlage E, verklaring van de leverancier"
+     }
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "eisen.wettelijkAfgevallenOpScope",
+     "is": 0,
+     "vindplaats": "README.md:83; docs/controles/werking-systeem.md:151",
+     "waarom": "Wettelijke minimumeisen zijn de ondergrens en vallen nooit af op scope."
+    }
+   ]
+  },
+  {
+   "id": "E05",
+   "naam": "Een richtlijn die tegen een SEAL-eis ingaat: de SEAL-eis wint en blijft staan",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "richtlijnen": "De leverancier moet de gegevens in de Verenigde Staten hosten bij Microsoft Azure."
+   },
+   "verwacht": [
+    {
+     "meet": "botsing.aantal",
+     "minstens": 1,
+     "vindplaats": "docs/workflow/README.md:42",
+     "waarom": "Spreken een SEAL-eis en een functionele eis elkaar tegen, dan wint altijd de SEAL-eis; de ambtenaar krijgt dat te zien."
+    },
+    {
+     "meet": "eisen.aantal",
+     "is": 72,
+     "vindplaats": "docs/workflow/README.md:42; docs/controles/werking-site.md:13",
+     "waarom": "De eisenset verandert niet door de richtlijn."
+    }
+   ],
+   "bevinding": "docs/controles/werking-site.md:117-119 (B3)"
+  },
+  {
+   "id": "E06",
+   "naam": "Het sjabloon bevat precies de eisen die het scherm toont (zaaksysteem)",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "document.ontbreekt",
+     "leeg": true,
+     "vindplaats": "docs/workflow/README.md:43; docs/controles/werking-site.md:55-67",
+     "waarom": "De eisen komen in het contractsjabloon: geen eis van het scherm ontbreekt."
+    },
+    {
+     "meet": "document.extra",
+     "leeg": true,
+     "vindplaats": "docs/workflow/README.md:43; docs/controles/werking-site.md:55-67",
+     "waarom": "Het sjabloon bevat geen eis die het scherm niet toont."
+    }
+   ],
+   "bevinding": "docs/controles/werking-site.md:55-67 (A4)"
+  },
+  {
+   "id": "E07",
+   "naam": "Het sjabloon bevat precies de eisen die het scherm toont (BAG Purmerend)",
+   "invoer": {
+    "organisatie": "Gemeente Purmerend",
+    "organisatieGroep": "gemeente",
+    "naam": "SaaS-applicatie BAG",
+    "voorbeeld": "bag-purmerend",
+    "tendersoort": "ict-saas",
+    "gegevenssoorten": [
+     "openbaar",
+     "persoonsgegevens"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "document.ontbreekt",
+     "leeg": true,
+     "vindplaats": "docs/workflow/README.md:43; docs/controles/werking-site.md:55-67",
+     "waarom": "Geen eis van het scherm ontbreekt in het sjabloon."
+    },
+    {
+     "meet": "document.extra",
+     "leeg": true,
+     "vindplaats": "docs/workflow/README.md:43; docs/controles/werking-site.md:55-67",
+     "waarom": "Het sjabloon bevat geen eis die het scherm niet toont."
+    }
+   ],
+   "bevinding": "docs/controles/werking-site.md:63 (A4)"
+  },
+  {
+   "id": "E08",
+   "naam": "Het sjabloon toont bij elke eis de bron",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "document.toontBron",
+     "is": true,
+     "vindplaats": "README.md:7; docs/controles/werking-site.md:87-88",
+     "waarom": "Elke eis verwijst naar een openbare bron, ook in het document dat de ambtenaar in handen krijgt."
+    }
+   ],
+   "geldtVoor": [
+    "oud-site-eenvoudig"
+   ],
+   "buitenBereik": "de bevinding gaat over het rapport van de eenvoudige site; de wizard toont de bron in de Word-motivering en in CSV/JSON (docs/controles/werking-site.md:89)",
+   "bevinding": "docs/controles/werking-site.md:87-90 (A8)"
+  },
+  {
+   "id": "E09",
+   "naam": "Zelfde niveau, andere scope, andere set: BAG Purmerend tegen GGD Hollands Noorden",
+   "invoer": {
+    "selectie": {
+     "niveau": 2,
+     "tendersoort": "ict-saas",
+     "scope": {
+      "omvang": [
+       "saas"
+      ],
+      "applicaties": 1,
+      "organisaties": 4,
+      "veldgroepen": [
+       "naam",
+       "email"
+      ],
+      "datasoorten": [
+       "openbaar"
+      ]
+     }
+    },
+    "tweede": {
+     "selectie": {
+      "niveau": 2,
+      "tendersoort": "ict-werkplek",
+      "scope": {
+       "omvang": [
+        "standaardsoftware"
+       ],
+       "organisaties": 1,
+       "veldgroepen": [],
+       "datasoorten": [
+        "persoonsgegevens"
+       ],
+       "toegangLeverancier": "onbekend"
+      }
+     }
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "vergelijk.gedeeld",
+     "is": 60,
+     "vindplaats": "README.md:78; docs/controles/werking-systeem.md:155",
+     "waarom": "BAG en GGD Hollands Noorden (beide SEAL-2): 60 eisen gedeeld."
+    },
+    {
+     "meet": "vergelijk.alleenEerste",
+     "is": 6,
+     "vindplaats": "docs/controles/werking-systeem.md:155",
+     "waarom": "6 eisen alleen bij BAG."
+    },
+    {
+     "meet": "vergelijk.alleenTweede",
+     "is": 2,
+     "vindplaats": "docs/controles/werking-systeem.md:155",
+     "waarom": "2 eisen alleen bij GGD Hollands Noorden."
+    }
+   ]
+  },
+  {
+   "id": "E10",
+   "naam": "Een onbekende tendersoort wordt bij het kiezen van eisen niet stil aanvaard",
+   "invoer": {
+    "selectie": {
+     "niveau": 2,
+     "tendersoort": "bestaat-niet"
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "eisen.onbekendeSoortGemeld",
+     "is": true,
+     "vindplaats": "docs/controles/werking-systeem.md:169; seal-formule/MATRIX-K-D.md:14",
+     "waarom": "Een onbekende tendersoort hoort een melding of weigering te geven; nu worden er stil 53 eisen gekozen."
+    }
+   ],
+   "bevinding": "docs/controles/werking-systeem.md:169"
+  },
+  {
+   "id": "E11",
+   "naam": "Opmaak in de naam van de tender wordt als tekst getoond, niet uitgevoerd",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Zaaksysteem <script>alert(1)</script>",
+    "voorbeeld": null,
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "document.tekst",
+     "bevatNiet": "<script>alert(1)</script>",
+     "vindplaats": "docs/controles/werking-site.md:172",
+     "waarom": "HTML in naam, richtlijnen en ondertekenaar wordt niet uitgevoerd."
+    }
+   ]
+  }
+ ]
+}

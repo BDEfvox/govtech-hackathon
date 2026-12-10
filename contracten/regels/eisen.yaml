@@ -7187,7 +7187,7 @@ eisen:
   - 'Beschikbaarheid: [INVULLEN: percentage per maand]. Meetmethode: [INVULLEN: methode die {{opdrachtgever}} kan
     controleren]. Uitsluitingen: alleen de hier genoemde: [INVULLEN: lijst of geen].'
   - 'Hersteltijd: [INVULLEN: uren]. Maximaal gegevensverlies: [INVULLEN: periode].'
-  - 'Helpdesk: [INVULLEN: dagen en tijden]. Storingsdienst: [INVULLEN].'
+  - 'Helpdesk: [INVULLEN: dagen en tijden]. Storingsdienst: [INVULLEN: bereikbaarheid].'
   - 'Rapportage: [INVULLEN: frequentie].'
   - 'Boete bij onderschrijding: [INVULLEN: percentage van de maandvergoeding]. Basismaatregelen voor niveau 0: [INVULLEN:
     versleuteld transport, toegangsbeheer, logging, patchbeheer].'
