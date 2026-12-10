@@ -5249,11 +5249,12 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   }
 
   // Na een andere soort tender: een verhoging die niet boven de K van de tabel uitkomt, vervalt.
+  // Ook bij inkoop zonder ICT-dienst: daar staat de vraag niet op het scherm.
   function zorgKVerhoging(state) {
     var a = state && state.aankoop;
     if (!a) return;
     var v = voorstel(state);
-    if (!v || !(a.kVerhoging > v.kTabel)) a.kVerhoging = null;
+    if (!v || geenIct(state) || !(a.kVerhoging > v.kTabel)) a.kVerhoging = null;
   }
 
   // Afwijken van het voorgestelde niveau voor deze casus: alleen met onderbouwing (min. 20 tekens) en naam.

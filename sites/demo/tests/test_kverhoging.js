@@ -33,6 +33,7 @@ is('rapport (Waarom dit niveau) noemt de reden', /Waarom dit niveau<\/h2><ul>.*?
 // Andere soort of voorbeeld: alleen een verhoging boven de nieuwe tabel-K blijft.
 var s = zaak(3); tn.zorgKVerhoging(s); is('verhoging boven de tabel blijft', s.aankoop.kVerhoging, 3);
 s = zaak(2); tn.zorgKVerhoging(s); is('verhoging gelijk aan de tabel vervalt', s.aankoop.kVerhoging, null);
+s = zaak(4); s.aankoop.tender = 'fac-catering'; tn.zorgKVerhoging(s); is('naar inkoop zonder ICT: keuze vervalt', s.aankoop.kVerhoging, null);
 var vb = {}; CS.laadVoorbeeld(vb, 'zaaksysteem');
 var k = tn.voorstel(vb).kTabel;
 vb.aankoop.kVerhoging = k; CS.laadVoorbeeld(vb, 'zaaksysteem');
