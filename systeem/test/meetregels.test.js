@@ -89,7 +89,7 @@ const VERWACHT = {
   'bijlage-c': [
     [0, 'percentage per maand', METEN, 'beschikbaarheid'], [0, 'methode die {{opdrachtgever}} kan controleren'],
     [0, 'lijst of geen'], [1, 'uren', METEN, 'hersteltijd'], [1, 'periode', METEN, 'herstelpunt'],
-    [2, 'dagen en tijden', METEN, 'helpdesktijden'], [2, '', METEN, 'storingsdienst'],
+    [2, 'dagen en tijden', METEN, 'helpdesktijden'], [2, 'bereikbaarheid', METEN, 'storingsdienst'],
     [3, 'frequentie', METEN, 'rapportagefrequentie'], [4, 'percentage van de maandvergoeding', BELEID, 'beleid-boetepercentage'],
     [4, 'versleuteld transport, toegangsbeheer, logging, patchbeheer'],
   ],
@@ -123,11 +123,13 @@ test('alle 87 open plekken krijgen de verwachte soort; wat geen meetregel heeft 
   });
 });
 
-test('een open plek zonder label (Storingsdienst: [INVULLEN]) wordt herkend aan de tekst ervoor', () => {
+test('een open plek met een algemeen label (Storingsdienst: [INVULLEN: bereikbaarheid]) wordt herkend aan de tekst ervoor', () => {
   const c = selectie.gekozen.find((x) => x.id === 'bijlage-c');
-  const p = c.clausule.openPlekken.find((x) => x.label === '');
-  equal(c.clausule.tekst[p.lid].slice(p.start, p.eind), '[INVULLEN]');
+  const p = c.clausule.openPlekken.find((x) => x.label === 'bereikbaarheid');
+  equal(c.clausule.tekst[p.lid].slice(p.start, p.eind), '[INVULLEN: bereikbaarheid]');
   equal(deelIn(plekContext(c.clausule, p)).grootheid, 'storingsdienst');
+  // Een plek zonder label blijft herkenbaar aan de tekst ervoor (zo stond zij tot 10 december 2026 in de bibliotheek).
+  equal(losseZin('Helpdesk: op werkdagen. Storingsdienst: [INVULLEN].').grootheid, 'storingsdienst');
 });
 
 test('een onbekend label wordt nooit stil ingedeeld: soort onbekend met uitleg', () => {
