@@ -3,17 +3,24 @@
 
   // Opmaak van het contract per organisatie, nagebouwd naar echte, openbare conceptovereenkomsten op TenderNed.
   // Alleen de vorm (voorblad, kop, aanhef, overwegingen, ondertekening, paraaf) komt uit die stukken; de eisen niet.
-  // Namen van echte ondertekenaars zijn bewust weggelaten. Geen logo's (hergebruik niet toegestaan).
+  // Namen van echte ondertekenaars zijn bewust weggelaten. Logo staat één keer groot op het voorblad (eisenrapport.js).
   var TN = 'https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/';
-  var BRON = {
-    'Den Haag': { label: 'Concept Overeenkomst e-depot, gemeente Den Haag (aanbesteding 210162) en Overeenkomst Nieuw Haags Bibliotheeksysteem (210078)', url: TN + '247525/documenten/7560759/content' },
-    'Amsterdam': { label: 'Model Raamcontract Recovery Audit, gemeente Amsterdam, versie 1.0 van 16 december 2021 (bijlage 1, TenderNed 258801)', url: TN + '258801/documenten/7403053/content' },
-    'Rijksoverheid': { label: 'Concept Dienstverleningsovereenkomst ARVODI-2025, ministerie van BZK, Re-design CSO (bijlage A, TenderNed 449423, november 2026)', url: TN + '449423/documenten/15274791/content' }
+  // Eén sjabloon voor iedereen (uniformiteit, wens Octavian 10 dec): de opbouw van de Concept Overeenkomst e-depot Den Haag
+  // (bijlage 4, aanbesteding 210162, TenderNed). Per organisatie verschillen alleen logo, kleur, letter, partij en plaats.
+  var EDEPOT = { label: 'Concept Overeenkomst e-depot, gemeente Den Haag (bijlage 4, aanbesteding 210162, TenderNed)', url: TN + '247525/documenten/7560759/content' };
+  var ORG = {
+    'Den Haag': { plaats: 'Den Haag', afdeling: '[directie]', partij: 'De gemeente Den Haag, zetelende te 2511 BT Den Haag aan het Spui 70, te dezen rechtsgeldig vertegenwoordigd door [functie, naam], daartoe aangewezen door de Burgemeester van Den Haag krachtens artikel 171 Gemeentewet en artikel 10:3, eerste lid Algemene Wet Bestuursrecht, hierna te noemen: Opdrachtgever,' },
+    'Amsterdam': { plaats: 'Amsterdam', afdeling: '[directie]', partij: 'De gemeente Amsterdam, zetelende te 1011 PN Amsterdam aan de Amstel 1, te dezen rechtsgeldig vertegenwoordigd door [functie, naam], daartoe gemachtigd door de Burgemeester van Amsterdam krachtens artikel 171 Gemeentewet en artikel 10:3, eerste lid Algemene Wet Bestuursrecht, hierna te noemen: Opdrachtgever,' },
+    'Rotterdam': { plaats: 'Rotterdam', afdeling: '[cluster]', partij: 'De gemeente Rotterdam, zetelende te 3011 AD Rotterdam aan de Coolsingel 40, te dezen rechtsgeldig vertegenwoordigd door [functie, naam], daartoe gemachtigd door de Burgemeester van Rotterdam krachtens artikel 171 Gemeentewet en artikel 10:3, eerste lid Algemene Wet Bestuursrecht, hierna te noemen: Opdrachtgever,' },
+    'Purmerend': { plaats: 'Purmerend', afdeling: '[afdeling]', partij: 'De gemeente Purmerend, zetelende te 1441 DM Purmerend aan de Purmersteenweg 42, te dezen rechtsgeldig vertegenwoordigd door [functie, naam], daartoe gemachtigd door de Burgemeester van Purmerend krachtens artikel 171 Gemeentewet en artikel 10:3, eerste lid Algemene Wet Bestuursrecht, hierna te noemen: Opdrachtgever,' },
+    'Rijksoverheid': { plaats: 'Den Haag', afdeling: '[directie]', rijk: true }
   };
+  var BRON = {}; Object.keys(ORG).forEach(function (k) { BRON[k] = EDEPOT; });
 
   function p(t, b) { return { soort: 'p', runs: [{ t: t, b: !!b }] }; }
-  function kop(t) { return { soort: 'h2', runs: [{ t: t }] }; }
-  function li(t) { return { soort: 'li', runs: [{ t: t }] }; }
+  function vet(t) { return { soort: 'p', runs: [{ t: t, b: true }] }; }
+  function lid(nr, t) { return { soort: 'lid', nr: nr, runs: [{ t: t }] }; }
+  function midden(t, b, sz, voor) { return { soort: 'voorblad', voor: voor || 0, runs: [{ t: t, b: !!b, sz: sz, kleur: '000000' }] }; }
   function cel(t, b) { return { runs: [{ t: String(t), b: !!b }] }; }
   function teken(links, rechts) {
     var n = Math.max(links.length, rechts.length), rijen = [];
@@ -21,110 +28,45 @@
     return { soort: 'tabel', rand: false, rijen: rijen };
   }
 
-  // ctx: { wie, kort, naam, datum, kenmerk, niveauZin, voorwaarden, kleur, demoRegel }
-  var OPMAAK = {
-    'Den Haag': function (c) {
-      return {
-        kopLinks: 'Gemeente Den Haag', kopRegel2: 'Overeenkomst ' + c.naam + ' · kenmerk ' + c.kenmerk,
-        voetregels: ['Paraaf Opdrachtgever: ……………            Paraaf Leverancier: ……………', c.demoRegel],
-        voor: [
-          { soort: 'voorblad', voor: 2400, runs: [{ t: 'Concept Overeenkomst', b: true, sz: 28, kleur: c.kleur }] },
-          { soort: 'voorblad', runs: [{ t: c.naam, b: true, sz: 28, kleur: '333333' }] },
-          { soort: 'voorblad', runs: [{ b: true, t: 'Looptijd: 4 jaar, met tweemaal een verlengoptie van 12 maanden', sz: 28, kleur: '333333' }] },
-          { soort: 'voorblad', voor: 600, runs: [{ b: true, t: 'Gemeente Den Haag', sz: 28, kleur: '333333' }] },
-          { soort: 'voorblad', runs: [{ b: true, t: '-', sz: 28, kleur: '333333' }] },
-          { soort: 'voorblad', runs: [{ b: true, t: '[in te vullen door Leverancier]', sz: 28, kleur: '333333' }] },
-          { soort: 'voorblad', voor: 600, runs: [{ t: 'Kenmerk ' + c.kenmerk + ' · ' + c.datum, sz: 18, kleur: '555555' }] },
-          { soort: 'pagina' },
-          kop('ONDERGETEKENDEN'),
-          p('1. De gemeente Den Haag, zetelende te 2511 BT Den Haag aan het Spui 70, te dezen rechtsgeldig vertegenwoordigd door [naam en functie ondertekenaar], daartoe aangewezen door de burgemeester op grond van artikel 171 Gemeentewet en artikel 10:3 Algemene wet bestuursrecht, hierna te noemen: "Opdrachtgever";'),
-          p('en'),
-          p('2. [in te vullen door Leverancier: volledige statutaire naam], statutair gevestigd te [plaats], ingeschreven bij de Kamer van Koophandel onder nummer [KvK-nummer], te dezen rechtsgeldig vertegenwoordigd door [naam en functie], hierna te noemen: "Leverancier";'),
-          p('hierna gezamenlijk te noemen: "Partijen",'),
-          kop('OVERWEGENDE DAT'),
-          li('Opdrachtgever een Europese aanbesteding heeft gehouden voor ' + c.naam + ' en de opdracht aan Leverancier heeft gegund;'),
-          li(c.niveauZin),
-          li('op deze overeenkomst van toepassing zijn: ' + c.voorwaarden + ';'),
-          li('Partijen in deze overeenkomst vastleggen onder welke voorwaarden Leverancier de dienst levert;'),
-          kop('KOMEN HET VOLGENDE OVEREEN')
-        ],
-        na: [
-          kop('ONDERTEKENING'),
-          p('Aldus op de laatste van de twee hierna genoemde data overeengekomen en in tweevoud ondertekend,'),
-          teken(['Gemeente Den Haag', 'Den Haag, ' + c.datum, '', '', '……………………………………', '[naam en functie ondertekenaar]'],
-                ['Leverancier', '[plaats], [datum]', '', '', '……………………………………', '[naam en functie ondertekenaar]'])
-        ]
-      };
-    },
-    'Amsterdam': function (c) {
-      return {
-        kopLinks: 'Gemeente Amsterdam', kopRegel2: 'Versie 1.0 · Datum ' + c.datum + ' · Raamcontract ' + c.naam,
-        voetregels: ['Paraaf Gemeente: ……………            Paraaf Contractant: ……………', c.demoRegel],
-        voor: [
-          { soort: 'voorblad', voor: 2400, runs: [{ t: 'Raamcontract', b: true, sz: 42, kleur: c.kleur }] },
-          { soort: 'voorblad', runs: [{ t: c.naam, b: true, sz: 28, kleur: '202020' }] },
-          { soort: 'voorblad', voor: 600, runs: [{ t: 'Gemeente Amsterdam · kenmerk ' + c.kenmerk, sz: 21, kleur: '202020' }] },
-          { soort: 'voorblad', runs: [{ t: 'Versie 1.0 · ' + c.datum, sz: 18, kleur: '555555' }] },
-          { soort: 'pagina' },
-          kop('PARTIJEN'),
-          p('1. Gemeente Amsterdam, in deze vertegenwoordigd door [naam en functie ondertekenaar] van de gemeente Amsterdam, gevestigd te 1011 PN Amsterdam aan de Amstel 1, hierna te noemen: de Gemeente,'),
-          p('en'),
-          p('2. [in te vullen door Contractant: volledige naam], statutair gevestigd te [adres], ingeschreven in de Kamer van Koophandel onder nummer [KvK-nummer], te dezen rechtsgeldig vertegenwoordigd door [naam en functie], hierna te noemen: de Contractant.'),
-          p('Bestaat de Contractant uit een combinatie van bedrijven, dan zijn alle tot deze combinatie behorende partijen hoofdelijk aansprakelijk voor alle uit dit Raamcontract voortvloeiende verplichtingen. Een nieuwe onderaannemer inschakelen kan alleen met schriftelijke toestemming van de Gemeente.'),
-          kop('NEMEN HET VOLGENDE IN AANMERKING'),
-          li('a. De doelstelling, context, voorschriften en eisen bij de uitvoering van de opdracht zijn vastgelegd in de aanbestedingsleidraad met kenmerk ' + c.kenmerk + ';'),
-          li('b. ' + c.niveauZin),
-          li('c. De Gemeente wenst naar aanleiding van de gunning dit Raamcontract met de Contractant te sluiten;'),
-          li('d. Dit Raamcontract legt de wederzijdse rechten en verplichtingen tussen partijen vast, zoals die bij de uitvoering van de opdracht gelden. Van toepassing zijn: ' + c.voorwaarden + '.'),
-          kop('EN KOMEN DAAROM OVEREEN')
-        ],
-        na: [
-          kop('ONDERTEKENING'),
-          p('Aldus in tweevoud opgemaakt en ondertekend te Amsterdam op ' + c.datum + '.'),
-          teken(['Namens de Gemeente', '', '', '_______________________', '[naam en functie ondertekenaar]'],
-                ['Namens Contractant', '', '', '_______________________', '[naam en functie ondertekenaar]'])
-        ]
-      };
-    },
-    'Rijksoverheid': function (c) {
-      var min = /^ministerie/i.test(c.wie) ? c.wie.replace(/^Ministerie/, 'het ministerie') : 'het ministerie';
-      return {
-        kopLinks: c.wie, kopRegel2: 'Kenmerk: ' + c.kenmerk,
-        voetregels: ['Paraaf Opdrachtgever: ……………            Paraaf Opdrachtnemer: ……………', c.demoRegel],
-        voor: [
-          { soort: 'voorblad', voor: 2000, runs: [{ t: 'Concept Dienstverleningsovereenkomst op basis van de ARVODI-2025', b: true, sz: 32, kleur: c.kleur }] },
-          { soort: 'voorblad', voor: 400, runs: [{ b: true, t: 'tussen', sz: 32, kleur: '333333' }] },
-          { soort: 'voorblad', runs: [{ b: true, t: min, sz: 32, kleur: '333333' }] },
-          { soort: 'voorblad', runs: [{ b: true, t: 'en', sz: 32, kleur: '333333' }] },
-          { soort: 'voorblad', runs: [{ b: true, t: '[Opdrachtnemer]', sz: 32, kleur: '333333' }] },
-          { soort: 'voorblad', voor: 400, runs: [{ b: true, t: 'inzake ' + c.naam + ' met kenmerk ' + c.kenmerk, sz: 32, kleur: '333333' }] },
-          { soort: 'pagina' },
-          p('Contractnummer: ' + c.kenmerk),
-          p('NAW-gegevens Opdrachtnemer, IBAN, KvK-nummer: [in te vullen door Opdrachtnemer]'),
-          kop('De ondergetekenden:'),
-          p('1. De Staat der Nederlanden, waarvan de zetel is gevestigd te Den Haag, hierbij vertegenwoordigd door de minister van ' + min.replace(/^het ministerie van\s*/i, '') + ', namens deze, [naam en functie ondertekenaar], hierna te noemen: Opdrachtgever,'),
-          p('en'),
-          p('2. [in te vullen door Opdrachtnemer: volledige naam en rechtsvorm], (statutair) gevestigd te [plaats], hierbij vertegenwoordigd door [naam en functie], hierna te noemen: Opdrachtnemer.'),
-          p('Hierna gezamenlijk te noemen: de Partijen.'),
-          kop('OVERWEGENDE DAT:'),
-          li('Opdrachtgever behoefte heeft aan ' + c.naam + ';'),
-          li(c.niveauZin),
-          li('Opdrachtnemer zich in voldoende mate op de hoogte heeft gesteld van wat Opdrachtgever met de opdracht wil bereiken;'),
-          li('Partijen de daaruit voortvloeiende rechtsverhouding schriftelijk wensen vast te leggen in een Overeenkomst;'),
-          kop('KOMEN OVEREEN:'),
-          p('In deze Overeenkomst wordt een aantal begrippen met een beginhoofdletter gebruikt. De betekenis daarvan staat in artikel 1 van de ARVODI-2025. Van toepassing zijn: ' + c.voorwaarden + '.')
-        ],
-        na: [
-          kop('Ondertekening'),
-          p('Aldus op de laatste van de twee hierna genoemde data overeengekomen en in tweevoud ondertekend,'),
-          teken(['Plaats: Den Haag', 'Datum: ' + c.datum, 'De minister van ' + min.replace(/^het ministerie van\s*/i, '') + ',', 'namens deze,', '', '……………………………………', '[naam en functie ondertekenaar]'],
-                ['Plaats: [plaats]', 'Datum: [datum]', '[naam Opdrachtnemer],', 'namens deze,', '', '……………………………………', '[naam en functie gevolmachtigde]'])
-        ]
-      };
-    }
-  };
+  // ctx: { wie, kort, naam, datum, kenmerk, niveauZin, voorwaarden, kleur, demoRegel, titelSz, tekstSz }
+  function eDepot(sleutel, c) {
+    var o = ORG[sleutel], wie = c.wie || sleutel, T = c.titelSz || 28, G = c.tekstSz || 18, jaar = new Date().getFullYear();
+    var partij = o.rijk
+      ? 'De Staat der Nederlanden, waarvan de zetel is gevestigd te Den Haag, te dezen vertegenwoordigd door de ' + String(wie).replace(/^(het\s+)?ministerie van/i, 'Minister van') + ', namens deze [functie, naam], krachtens het Mandaatbesluit van het ' + String(wie).replace(/^Ministerie/, 'ministerie') + ', hierna te noemen: Opdrachtgever,'
+      : o.partij;
+    return {
+      kopLinks: wie, kopRegel2: 'Overeenkomst ' + c.naam + ' · kenmerk ' + c.kenmerk,
+      voetregels: ['Overeenkomst ' + c.naam, 'Paraaf Opdrachtgever: ……………            Paraaf Leverancier: ……………', c.demoRegel],
+      voor: [
+        midden('Concept Overeenkomst ' + c.naam, true, T, 600),
+        midden(o.afdeling, true, T, 300), midden('[' + (jaar + 1) + '-' + (jaar + 5) + ']', true, T),
+        midden(wie, true, T, 300), midden('-', true, T, 120), midden('[Leverancier]', true, T, 120),
+        { soort: 'pagina' },
+        midden('OVEREENKOMST', true, G), midden(c.naam, true, G), midden('Kenmerk ' + c.kenmerk, false, G),
+        vet('ONDERGETEKENDEN,'),
+        lid('1.', partij),
+        lid('2.', '[volledige statutaire naam Leverancier], statutair gevestigd te [plaats] en kantoor houdende aan de [straat], [postcode] te [plaats], ingeschreven in het handelsregister onder nummer [KvK-nummer], te dezen rechtsgeldig vertegenwoordigd door [functie, naam], hierna te noemen: Leverancier,'),
+        p('Hierna gezamenlijk te noemen: Partijen en elk afzonderlijk: Partij,'),
+        vet('OVERWEGENDE DAT:'),
+        lid('1.', 'Opdrachtgever behoefte heeft aan ' + c.naam + ';'),
+        lid('2.', c.niveauZin),
+        lid('3.', 'Opdrachtgever, om te kunnen voorzien in voornoemde behoefte, een Europese openbare aanbestedingsprocedure ' + c.naam + ' met kenmerk ' + c.kenmerk + ' heeft gepubliceerd en partijen heeft uitgenodigd tot het doen van een inschrijving;'),
+        lid('4.', 'Leverancier op [datum] een Inschrijving heeft gedaan met kenmerk [kenmerk];'),
+        lid('5.', 'Leverancier middels het indienen van de Inschrijving kenbaar heeft gemaakt in staat en bereid te zijn de opdracht uit te voeren conform de door Opdrachtgever gestelde eisen en voorwaarden, zoals opgenomen in de Aanbestedingsdocumenten en onderhavige Overeenkomst;'),
+        lid('6.', 'Opdrachtgever uitgegaan is van het criterium van de beste prijs-kwaliteitverhouding;'),
+        lid('7.', 'op deze Overeenkomst van toepassing zijn: ' + c.voorwaarden + ';'),
+        lid('8.', 'Partijen thans een Overeenkomst wensen aan te gaan, waarin is vastgelegd het raamwerk voor de contractuele voorwaarden die van toepassing zijn op de door Leverancier gedurende de looptijd van de Overeenkomst te verrichten ICT Prestaties.'),
+        vet('VERKLAREN TE ZIJN OVEREENGEKOMEN ALS VOLGT:')
+      ],
+      na: [
+        p('Aldus op de laatste van de twee hierna genoemde data overeengekomen en in tweevoud ondertekend,'),
+        teken([wie, o.plaats + ', [datum]', '', '', '[functienaam ondertekenaar]', '[naam ondertekenaar]'],
+              ['Leverancier', '[Plaats], [datum]', '', '', '[naam Leverancier]', '[functie en naam ondertekenaar]'])
+      ]
+    };
+  }
 
-  function voor(sleutel, ctx) { var f = OPMAAK[sleutel]; if (!f) return null; var r = f(ctx); r.bron = BRON[sleutel]; return r; }
+  function voor(sleutel, ctx) { if (!ORG[sleutel]) return null; var r = eDepot(sleutel, ctx || {}); r.bron = BRON[sleutel]; return r; }
   // Kenmerk: vast per organisatie en tender, zodat Word en rapport hetzelfde tonen.
   function kenmerk(kort, naam, jaar) {
     var h = 0, s = String(kort) + '|' + String(naam);
@@ -132,5 +74,5 @@
     return 'DEMO-' + jaar + '-' + String(h % 100000).padStart(5, '0');
   }
 
-  CS.contractOpmaak = { voor: voor, kenmerk: kenmerk, BRON: BRON, organisaties: Object.keys(OPMAAK) };
+  CS.contractOpmaak = { voor: voor, kenmerk: kenmerk, BRON: BRON, organisaties: Object.keys(ORG) };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

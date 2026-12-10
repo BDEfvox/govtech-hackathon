@@ -149,15 +149,19 @@
       ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (z) { return '<w:' + z + ' w:val="single" w:sz="4" w:space="0" w:color="999999"/>'; }).join('') +
       '</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>';
   }
+  // Groot grijs CONCEPT schuin over elke pagina, zoals in de Haagse conceptovereenkomst (VML-watermerk in de kop).
+  var WATERMERK = '<w:r><w:pict><v:shapetype id="_x0000_t136" coordsize="21600,21600" o:spt="136" adj="10800" path="m@7,l@8,m@5,21600l@6,21600e"><v:path textpathok="t" o:connecttype="custom"/><v:textpath on="t" fitshape="t"/></v:shapetype>' +
+    '<v:shape id="ConceptWatermerk" o:spid="_x0000_s2049" type="#_x0000_t136" style="position:absolute;margin-left:0;margin-top:0;width:520pt;height:130pt;rotation:315;z-index:-251654144;mso-position-horizontal:center;mso-position-horizontal-relative:margin;mso-position-vertical:center;mso-position-vertical-relative:margin" fillcolor="#c8c8c8" stroked="f">' +
+    '<v:fill opacity=".5"/><v:textpath style="font-family:&quot;Arial&quot;;font-size:1pt" string="CONCEPT"/></v:shape></w:pict></w:r>';
   function koptekstXml(o, kleur) {
     var rechts = [o.status, o.demo ? 'Demo' : ''].filter(Boolean).join(' · ');
-    return KOP + '<w:hdr ' + NS + NS_TEKENING + '><w:p><w:pPr><w:pStyle w:val="Koptekst"/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="' + kleur + '"/></w:pBdr></w:pPr>' +
+    return KOP + '<w:hdr ' + NS + NS_TEKENING + ' xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office"><w:p><w:pPr><w:pStyle w:val="Koptekst"/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="' + kleur + '"/></w:pBdr></w:pPr>' +
       (o.logoVak ? runXml({ t: ' ' + o.logoVak + ' ' }, '<w:color w:val="888888"/><w:sz w:val="16"/><w:szCs w:val="16"/><w:bdr w:val="single" w:sz="4" w:space="0" w:color="AAAAAA"/>') + '<w:r><w:t xml:space="preserve">  </w:t></w:r>' : '') +
       (runXml({ t: o.kopLinks || o.organisatie || '', b: true }, '<w:color w:val="' + kleur + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>')) +
       (rechts ? '<w:r><w:tab/></w:r>' + (/^concept$/i.test(o.status || '')
         // Groot CONCEPT bovenaan elke pagina (wens Octavian 10 dec).
         ? runXml({ t: 'CONCEPT', b: true }, '<w:color w:val="C00000"/><w:sz w:val="56"/><w:szCs w:val="56"/><w:spacing w:val="20"/>') + (o.demo ? runXml({ t: '  demo' }, '<w:color w:val="888888"/><w:sz w:val="16"/>') : '')
-        : runXml({ t: rechts, b: true }, '<w:color w:val="' + kleur + '"/>')) : '') + '</w:p>' + (o.kopRegel2 ? '<w:p><w:pPr><w:pStyle w:val="Koptekst"/></w:pPr>' + runXml({ t: o.kopRegel2 }, '<w:color w:val="555555"/><w:sz w:val="16"/><w:szCs w:val="16"/>') + '</w:p>' : '') + '</w:hdr>';
+        : runXml({ t: rechts, b: true }, '<w:color w:val="' + kleur + '"/>')) : '') + (o.watermerk ? WATERMERK : '') + '</w:p>' + (o.kopRegel2 ? '<w:p><w:pPr><w:pStyle w:val="Koptekst"/></w:pPr>' + runXml({ t: o.kopRegel2 }, '<w:color w:val="555555"/><w:sz w:val="16"/><w:szCs w:val="16"/>') + '</w:p>' : '') + '</w:hdr>';
   }
   function voettekstXml(o) {
     var veld = function (code) { return '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ' + code + ' </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'; };
