@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 import copy, os, sys
-import pytest
+import pytest, yaml
 HIER = os.path.dirname(os.path.abspath(__file__))
 if HIER not in sys.path:
     sys.path.insert(0, HIER)
 import koppel as K
 
-BASIS = {'naam': 'p', 'volwassenheid': {'strategie': {'score': 5, 'maximum': 5}, 'technologie': {'score': 5, 'maximum': 5},
-                                        'leveranciers': {'score': 5, 'maximum': 5}},
+BASIS = {'naam': 'p',
+         'volwassenheid': {d: {'score': 5, 'maximum': 5} for d in ('strategie', 'technologie', 'leveranciers')},
          'systemen': [{'casus': 'bag-purmerend', 'rol': 'onmisbaar'}]}
 
 
@@ -64,6 +64,5 @@ def test_gat_geeft_herleidbare_punten_zonder_niveau_of_tenderafvallers():
 
 
 def test_voorbeelden_draaien():
-    import yaml, os
     for p in yaml.safe_load(open(os.path.join(K.HIER, 'voorbeeld-processen.yaml'), encoding='utf-8')).values():
         assert '# Proces en systemen' in K.markdown(K.koppel(p))
