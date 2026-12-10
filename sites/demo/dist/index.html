@@ -10665,7 +10665,6 @@ CS.tenderDocumenten = {
     'past-twijfel': 'Twijfel of de waarde past', 'alternatief-past-beter': 'Een alternatief past mogelijk beter', 'wisselvallig': 'Metis is wisselvallig',
     'niet-toetsbaar': 'Mogelijk niet toetsbaar', 'maas': 'Mogelijke maas', 'uitsluiting': 'Sluit mogelijk partijen uit', 'mogelijk-niet-relevant': 'Mogelijk niet relevant'
   };
-  var CLAUSULE_KANSEN = [['toetsbaar', 'toetsbaar'], ['maas', 'maas'], ['uitsluiting', 'sluit partijen uit'], ['relevant', 'relevant']];
   var STANDAARD_LABEL = 'standaardwaarde zonder bron';
   var PLEK = /\[(?:INVULLEN|CONTROLEREN)(?::\s*[^\]]*)?\]/g;
 
@@ -11023,7 +11022,6 @@ CS.tenderDocumenten = {
   }
 
   /* ---------------- het paneel ---------------- */
-  function pct(k) { return Math.round(Number(k) * 100) + '%'; }
   function knop(actie, tekst, soort, extra) {
     return '<button type="button" class="knop knop--' + (soort || 'secundair') + ' knop--klein" data-op="' + actie + '"' + (extra || '') + '>' + tekst + '</button>';
   }
@@ -11043,7 +11041,7 @@ CS.tenderDocumenten = {
   }
   function kandidaatHtml(k, geenMetis) {
     var h = '<p class="os-waarde op-waarde"><strong>' + (k.waarde != null ? esc(k.waarde) : 'Geen waarde gevonden: vul zelf in') + '</strong> ' +
-      '<span class="label label--neutraal">' + (k.kans != null ? 'Metis: ' + pct(k.kans) : 'geen Metis-kans' + (geenMetis ? ': ' + esc(geenMetis) : '')) + '</span></p>';
+      (k.kans == null && geenMetis ? '<span class="label label--neutraal">Niet gecontroleerd door Metis: ' + esc(geenMetis) + '</span>' : '') + '</p>';
     if (k.citaat) h += '<blockquote class="os-citaat op-citaat"><p>„' + esc(k.citaat) + '”</p><footer class="r-klein">' + bronLink(k.bron) + (k.label ? ' (' + esc(k.label) + ')' : '') + '</footer></blockquote>';
     if (k.citaat && !k.waardeInCitaat) h += '<p class="r-klein"><strong>Let op:</strong> de waarde staat niet letterlijk in het citaat.</p>';
     return h;
@@ -11095,7 +11093,7 @@ CS.tenderDocumenten = {
         return '<div class="os-alt op-alt">' + kandidaatHtml(a) + (opname || BEZIG.has(state) ? '' : '<p>' + knop('alternatief', 'Kies dit alternatief', 'secundair', ' data-op-alt="' + n + '"') + '</p>') + '</div>';
       }).join('') + '</div></details>';
     }
-    return '<details class="uitklap op-voorstel" data-op-id="' + esc(v.id) + '"><summary>' + esc(v.naam) + ' · ' + esc(stand) + (v.vlaggen.length && !oo ? ' · Metis vraagt aandacht' : '') + '</summary><div class="uitklap__inhoud">' + h + '</div></details>';
+    return '<details class="uitklap op-voorstel" data-op-id="' + esc(v.id) + '"><summary>' + esc(v.naam) + ' ' + esc(stand) + (v.vlaggen.length && !oo ? ' · Metis vraagt aandacht' : '') + '</summary><div class="uitklap__inhoud">' + h + '</div></details>';
   }
   function eisenHtml(run, sel) {
     var gekozen = {}; sel.eisen.forEach(function (e) { gekozen[e.id] = true; });
@@ -11104,9 +11102,7 @@ CS.tenderDocumenten = {
     if (!gecontroleerd.length) return '';
     return '<details class="uitklap"><summary>Metis over de eisen: ' + gevlagd.length + ' van ' + gecontroleerd.length + ' met een vlag</summary><div class="uitklap__inhoud">' +
       '<p class="r-klein">Metis signaleert alleen. Geen vlag is geen goedkeuring.</p>' + gecontroleerd.slice().sort(function (a, b) { return b.vlaggen.length - a.vlaggen.length; }).map(function (c) {
-        var kansen = c.kansen ? CLAUSULE_KANSEN.filter(function (k) { return typeof c.kansen[k[0]] === 'number'; }).map(function (k) { return k[1] + ' ' + pct(c.kansen[k[0]]); }).join(' · ') : '';
-        return '<p><strong>' + esc(c.titel) + '</strong> ' + c.vlaggen.map(function (f) { return '<span class="label label--uitzoeken" title="' + esc(f.uitleg) + '">' + esc(VLAGGEN[f.code] || f.code) + '</span>'; }).join(' ') +
-          '<br><span class="r-klein">Metis-kans: ' + esc(kansen || 'onbekend') + '</span></p>';
+        return '<p><strong>' + esc(c.titel) + '</strong> ' + c.vlaggen.map(function (f) { return '<span class="label label--uitzoeken" title="' + esc(f.uitleg) + '">' + esc(VLAGGEN[f.code] || f.code) + '</span>'; }).join(' ') + '</p>';
       }).join('') + '</div></details>';
   }
   function resultaatHtml(state, sel, opname) {
