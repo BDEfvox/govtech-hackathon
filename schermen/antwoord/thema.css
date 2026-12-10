@@ -112,7 +112,13 @@ section{margin-top:40px}
 /* start */
 .start{min-height:70vh;display:grid;align-content:center;gap:24px}
 .start h1{text-align:center;font-size:34px;line-height:42px;font-weight:var(--w5)}
-.bak{display:grid;min-width:0;padding:6px;border-radius:26px;background:var(--bak)}
+/* blok in een bak: de bak is alleen gevuld als er een kin onder het blok staat */
+.bak{display:grid;min-width:0;padding:6px;border-radius:26px}
+.bak:has(>.kin){border-radius:26px 26px var(--r-blok) var(--r-blok);background:var(--bak)}
+/* de kin plakt onder aan het venster zolang de kaart in beeld is, zodat de lopende uitkomst zichtbaar blijft */
+.bak:has(>.kin){display:block}
+.kin{position:sticky;bottom:0;display:flex;align-items:center;min-height:36px;margin:0 -6px -6px;padding:7px 18px;border-radius:0 0 var(--r-blok) var(--r-blok);background:linear-gradient(var(--bak),var(--bak)) var(--bg);color:var(--ink);font-size:13px;line-height:18px;font-weight:var(--w6)}
+html{scroll-padding-bottom:48px}
 .blok{min-width:0;border-radius:var(--r-blok);background:var(--blok);box-shadow:var(--schaduw-blok);padding:16px}
 .blok:focus-within{box-shadow:var(--schaduw-blok-focus)}
 .vraagveld{display:flex;gap:8px;align-items:center;padding:8px 8px 8px 16px}
@@ -123,14 +129,14 @@ section{margin-top:40px}
 .suggesties{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 
 /* knoppen */
-.btn,.sug{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:2px 14px;border:1px solid var(--line2);border-radius:var(--r-pil);background:transparent;color:var(--ink);font:inherit;font-size:15px;line-height:20px;font-weight:var(--w5);cursor:pointer;text-align:left;text-decoration:none;transition:background-color var(--t-kleur),box-shadow var(--t-kleur)}
+.btn,.sug{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--knop);padding:2px 12px;border:1px solid var(--line2);border-radius:var(--r-pil);background:transparent;color:var(--ink);font:inherit;font-size:14px;line-height:20px;font-weight:var(--w5);cursor:pointer;text-align:left;text-decoration:none;transition:background-color var(--t-kleur),box-shadow var(--t-kleur)}
 .btn:hover{background:var(--laag1)}
 .btn:active{background:var(--laag2)}
 .btn.prim{background:var(--prim);border-color:transparent;color:var(--primink)}
 .btn.prim:hover{background:color-mix(in srgb,var(--prim) 82%,var(--bg))}
 .btn.kaal{border-color:transparent;color:var(--muted);padding:2px 10px}
 .btn.kaal:hover{color:var(--ink);background:var(--laag2)}
-.sug{border-color:transparent;background:var(--card);box-shadow:var(--schaduw-sm);font-weight:var(--w4)}
+.sug{min-height:36px;padding:2px 14px;border-color:transparent;background:var(--card);box-shadow:var(--schaduw-sm);font-weight:var(--w4)}
 .sug:hover{box-shadow:var(--schaduw-sm-hover)}
 .sug[aria-expanded=true]{background:var(--laag2);box-shadow:none;font-weight:var(--w6)}
 
@@ -218,11 +224,14 @@ footer{margin-top:56px;color:var(--muted);font-size:13px}
   h1{font-size:24px;line-height:31px}
   .start h1{font-size:28px;line-height:36px}
   .niveau h2{font-size:34px;line-height:42px}
-  .btn,.sug,.seg button{min-height:40px}
   .groep-in{padding-left:8px}
   .rij-m{display:none}
   .gegeven .seg{width:100%}
   .gegeven .seg button{flex:1}
+}
+@media (pointer:coarse),(max-width:899px){
+  :root{--knop:40px}
+  .sug,.seg button,.weet .btn{min-height:40px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 @media (forced-colors:active){.blok,.bronkaart,.sug,.seg{border:1px solid CanvasText}.seg button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}}

@@ -154,7 +154,6 @@ async function standaardtaak(fotos, smal) {
   await klik('bk:D');
   await toestand('bron over de gegevens open');
   if (fotos) await foto('3-antwoord-met-bron');
-  if (smal) await foto('6-antwoord-telefoon');
 
   // (3) eisen met bron en reden, en wat afviel
   await klik('u:h:Gegevens');
@@ -163,11 +162,11 @@ async function standaardtaak(fotos, smal) {
       || d.eisen.filter(e => e.status === 'gekozen' && e.hoofdstuk === 'Gegevens' && !e.wettelijk).map(e => e.id)[0]; })()`);
   await klik('u:e:' + slachtoffer);
   await toestand('een eis open');
-  if (fotos) await foto('4-eis-met-reden-en-bron', '[data-groep="Gegevens"]');
   // (4) weghalen met een reden
   await klik('u:f:' + WEG + slachtoffer);
   await klik('rs:' + WEG + slachtoffer + ':fout-in-systeem');
   await vul('v:r:' + WEG + slachtoffer, REDEN);
+  if (fotos) await foto('4-eis-weghalen-met-reden', `[data-eisrij="${slachtoffer}"]`);
   await klik('ok:' + WEG + slachtoffer);
   await toestand('eis weggehaald');
   await klik('u:afgevallen');
@@ -188,6 +187,7 @@ async function standaardtaak(fotos, smal) {
   await toestand('wat gaat naar het Kantoor');
   await klik('verstuur');
   await toestand('verstuurd naar het Kantoor');
+  if (smal) await foto('6-kantoor-telefoon', '[data-draad="kantoor"]');
   // (6) contract
   await klik('q:contract');
   await toestand('contract');
@@ -232,6 +232,23 @@ async function controleer(weg) {
   const blok = k.d.poort.redenen.filter((r) => r.blokkeert).length;
   toets(scherm.blokkades === blok && !k.d.poort.mag && !scherm.definitiefknop, `nog niet definitief (${blok} redenen), geen knop "definitief"`);
   toets(scherm.lettertype, 'Source Sans 3 is geladen');
+}
+
+// Een vraag die de kern niet herkent: dan vraagt de pagina eerst de soort inkoop.
+async function onbekendeVraag(url) {
+  await open(url, [1280, 800]);
+  maat = nieuweMaat();
+  await typ('iets nieuws');
+  await toets_('Enter', 'Enter', 13, '\r');
+  toets(await js(`!!document.querySelector('[data-kaart="soort"]')`), 'onbekende vraag: de pagina vraagt de soort inkoop');
+  toets(await js(`!document.querySelector('.bepaalt')`), 'onbekende soort: geen bron wordt als bepalend aangewezen');
+  await js(`document.getElementById('soort').value = 'ict-zaak'`);
+  await klik('soort-ok');
+  const door = { wie: 'T', rol: 'ambtenaar', wanneer: '2026-12-10T10:00:00.000Z' };
+  const d = Kern.beginDossier({ tendersoort: 'ict-zaak' }, door);
+  toets(await js(`+document.querySelector('[data-dossier]').dataset.niveau`) === d.niveau.geldend && await js(`!!document.querySelector('[data-kaart="gegevens"]')`),
+    `na de soort: niveau ${d.niveau.geldend} zoals de kern, en de vraag over gegevens`);
+  toets(consolefouten.length === 0, 'geen consolefouten ' + consolefouten.join(' | '));
 }
 
 // Buiten de maat: toetsenbord, verlaging met reden, toevoegen, en definitief na een besluit van het Kantoor.
@@ -303,6 +320,7 @@ try {
     }
   }
   console.log('\nrandgevallen');
+  await onbekendeVraag(urls.bestand);
   await randgevallen(urls.server);
 } catch (e) {
   toets(false, e.stack || e.message);

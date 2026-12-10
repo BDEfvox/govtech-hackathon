@@ -206,7 +206,7 @@
   // ---- het antwoord met genummerde bronnen
   var BRONGROEPEN = [
     { id: 'K', naam: 'Hoe lang kunt u zonder? (K)', stappen: ['K'], bepaalt: ['K', 'beide'] },
-    { id: 'D', naam: 'Hoe gevoelig zijn de gegevens? (D)', stappen: ['D', 'onbekend'], bepaalt: ['D', 'beide', 'onbekend'] },
+    { id: 'D', naam: 'Hoe gevoelig zijn de gegevens? (D)', stappen: ['D', 'onbekend'], bepaalt: ['D', 'beide'] },
     { id: 'M', naam: 'De tabel K × D', stappen: ['cel', 'vloer', 'verzwaring', 'wettelijk-minimum', 'wijziging'], bepaalt: ['vloer', 'verzwaring', 'wettelijk-minimum'] },
     { id: 'S', naam: 'Streefniveau', stappen: ['streef'], bepaalt: [] },
   ];
@@ -265,8 +265,9 @@
     var open = KAARTEN.filter(function (k) { return !S.klaar[k] && k !== id; }).length;
     return h('section', { class: 'bak', 'data-kaart': id }, h('div', { class: 'blok stapel' },
       h('div', { class: 'kaartkop' }, h('h2', { id: 'kaartkop', tabindex: '-1' }, titel),
-        h('span', { class: 'stil klein' }, 'nu niveau ' + S.dossier.niveau.geldend + ', ' + tellingen(S.dossier).gekozen + ' eisen · ' + (open ? 'daarna nog ' + open : 'laatste vraag'))),
-      inhoud));
+        h('span', { class: 'stil klein' }, open ? 'daarna nog ' + open : 'laatste vraag')),
+      inhoud),
+      h('div', { class: 'kin' }, 'Nu niveau ' + S.dossier.niveau.geldend + ', ' + tellingen(S.dossier).gekozen + ' eisen'));
   }
   function seg(naam, huidig, kies, f) {
     return h('div', { class: 'seg', role: 'group', 'aria-label': naam }, JNW.map(function (o) {
