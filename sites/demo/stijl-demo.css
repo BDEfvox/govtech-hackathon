@@ -450,7 +450,7 @@ fieldset.veld > legend { padding: 0; }
 .e-rapport .ts-vak .melding { margin-bottom: var(--ruimte-l); }
 .e-rapport .ts-vak .melding p { margin: 0 0 var(--ruimte-xs); }
 .e-rapport .ts-vak .melding > :last-child, .e-rapport .ts-vak .kaart__inhoud > :last-child { margin-bottom: 0; }
-.e-rapport .ts-vak .r-klein, .op-paneel .r-klein { color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
+.e-rapport .ts-vak .r-klein, #ts-status .r-klein, .op-paneel .r-klein { color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
 .ts-vak .label, .op-paneel .label { white-space: normal; }
 .ts-kaart { border-left: 4px solid transparent; }
 .ts-kaart--aangenomen { border-left-color: var(--groen); background: var(--tint-bevestiging); }
