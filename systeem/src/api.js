@@ -11,6 +11,15 @@ export const VERSIE = '0.1.0';
 // Eén Metis-aanroep per clausule of afvaller; het gratis Workers-plan staat hoogstens 50 subrequests per verzoek toe.
 export const MAX_METIS_PER_VERZOEK = 40;
 
+export const MAX_BODY = 1_000_000;
+export const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': 'content-type',
+  'access-control-allow-methods': 'GET, POST, OPTIONS',
+};
+/** Tien willekeurige hex-tekens voor een nieuw resultaat-id. */
+export const nieuwId = () => [...crypto.getRandomValues(new Uint8Array(5))].map((x) => x.toString(16).padStart(2, '0')).join('');
+
 const MEETBAAR_FORMATEN = ['json', 'csv', 'md'];
 const isMeetbaarId = (id) => String(id).startsWith('mb_');
 // Gedeeld door alle handlers, ook die de Worker per verzoek maakt.
@@ -44,17 +53,14 @@ async function metMutatie(id, voerUit) {
   }
 }
 
-function json(status, body) {
-  return { status, headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify(body) };
-}
+const json = (status, body) =>
+  ({ status, headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify(body) });
 
-function bijlage(uit) {
-  return {
-    status: 200,
-    headers: { 'content-type': uit.mime, 'content-disposition': `attachment; filename="${uit.bestandsnaam}"` },
-    body: uit.inhoud,
-  };
-}
+const bijlage = (uit) => ({
+  status: 200,
+  headers: { 'content-type': uit.mime, 'content-disposition': `attachment; filename="${uit.bestandsnaam}"` },
+  body: uit.inhoud,
+});
 
 function vereist(waarde, veld) {
   if (typeof waarde !== 'string' || !waarde.trim()) throw new ApiFout(400, 'ontbrekend_veld', `Veld '${veld}' ontbreekt.`);

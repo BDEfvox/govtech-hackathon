@@ -2,32 +2,33 @@
 // Gebruik: node scripts/landingszones-overzicht.mjs [zone.json]
 //   zonder argument: overzicht van alle soorten landingszones;
 //   met argument: toets één eigen zone (JSON met dezelfde velden) en print de uitkomst.
-import { readFileSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { PROFIELEN, PIJLERS, SEAL_PER_PROFIEL, REGELS, toetsProfiel, hoogsteProfiel, controleerZone } from '../src/landingszones.js';
+import { REPO, leesJson } from './kern.mjs';
 
-const hier = (p) => fileURLToPath(new URL(p, import.meta.url));
-const data = JSON.parse(readFileSync(hier('../data/landingszones.json'), 'utf8'));
+const data = leesJson('data/landingszones.json');
 const teken = { ja: 'ja', uitzondering: 'uitz.', nee: 'nee' };
 
 if (process.argv[2]) {
-  const zone = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+  const zone = leesJson(path.resolve(process.argv[2]));
   const fouten = controleerZone(zone, data.eigenschappen);
   if (fouten.length) { console.error(fouten.join('\n')); process.exit(1); }
   console.log(JSON.stringify({ hoogsteProfiel: hoogsteProfiel(zone), toetsing: PROFIELEN.map((p) => toetsProfiel(zone, p)) }, null, 2));
   process.exit(0);
 }
 
-const r = [];
-r.push('# Landingszones per SVB-profiel (bonus C5)', '');
-r.push('Gegenereerd met `node systeem/scripts/landingszones-overzicht.mjs`; niet met de hand bewerken.', '');
-r.push(`${data.begrip}`, '');
-r.push('Per landingszone toetst het systeem drie pijlers, met regels die elk naar een criterium in de openbare SVB-checklists (concept v0.4) wijzen:', '');
-r.push('- **Toestaan**: mag de data daar staan (locatie, rechtsmacht, zeggenschap).');
-r.push('- **Landen**: kan de landing zone de workload technisch dragen (sleutels, control plane).');
-r.push('- **Leveren**: kan de leverancier het bewijs en de exit leveren (export, audit).', '');
-r.push('Deze indeling in drie pijlers is onze werkindeling en moet nog met de SVB worden afgestemd. Profielen stapelen: B bevat A, C bevat A en B. Indicatief geldt A ~ SEAL-2, B ~ SEAL-3, C ~ SEAL-4 (SVB). Geen LLM, geen weging: de uitkomst volgt uit de regels hieronder.', '');
-r.push('## Overzicht', '');
+const r = [
+  '# Landingszones per SVB-profiel (bonus C5)', '',
+  'Gegenereerd met `node systeem/scripts/landingszones-overzicht.mjs`; niet met de hand bewerken.', '',
+  data.begrip, '',
+  'Per landingszone toetst het systeem drie pijlers, met regels die elk naar een criterium in de openbare SVB-checklists (concept v0.4) wijzen:', '',
+  '- **Toestaan**: mag de data daar staan (locatie, rechtsmacht, zeggenschap).',
+  '- **Landen**: kan de landing zone de workload technisch dragen (sleutels, control plane).',
+  '- **Leveren**: kan de leverancier het bewijs en de exit leveren (export, audit).', '',
+  'Deze indeling in drie pijlers is onze werkindeling en moet nog met de SVB worden afgestemd. Profielen stapelen: B bevat A, C bevat A en B. Indicatief geldt A ~ SEAL-2, B ~ SEAL-3, C ~ SEAL-4 (SVB). Geen LLM, geen weging: de uitkomst volgt uit de regels hieronder.', '',
+  '## Overzicht', '',
+];
 r.push('| Zone | Soort | Hoogste profiel | ' + PROFIELEN.map((p) => `${p} (SEAL-${SEAL_PER_PROFIEL[p]}) T/L/L`).join(' | ') + ' |');
 r.push('|---|---|---|' + PROFIELEN.map(() => '---').join('|') + '|');
 for (const z of data.zones) {
@@ -47,9 +48,11 @@ for (const z of data.zones) {
 r.push('', '## Regels', '');
 r.push('| Profiel | Pijler | Criterium (SVB-checklist) | Eis |', '|---|---|---|---|');
 for (const x of REGELS) r.push(`| ${x.profiel} | ${x.pijler} | ${x.criterium} | ${x.eis} |`);
-r.push('', '## Let op', '');
-r.push('- De eigenschappen per soort zijn typische aannames, geen oordeel over een bepaald product. Voor een concreet aanbod vult de ambtenaar de eigenschappen in op basis van bewijs en toetst met `node systeem/scripts/landingszones-overzicht.mjs eigen-zone.json`.');
-r.push('- Het alternatieve landingspad (T4) en de exitstrategie (T1) hangen af van de opdracht, niet van de zone; die toetst de eisenset per opdracht.');
-r.push('- Bronnen: SVB-checklists profiel A/B/C en ATLAS v0.7 (begrippenlijst), openbaar in govtechnl/onegov3-inkooptafel, `resources/svb/`. Concept, geen vastgesteld beleid. Geen juridisch advies.');
-writeFileSync(hier('../../docs/landingszones.md'), r.join('\n') + '\n');
+r.push(
+  '', '## Let op', '',
+  '- De eigenschappen per soort zijn typische aannames, geen oordeel over een bepaald product. Voor een concreet aanbod vult de ambtenaar de eigenschappen in op basis van bewijs en toetst met `node systeem/scripts/landingszones-overzicht.mjs eigen-zone.json`.',
+  '- Het alternatieve landingspad (T4) en de exitstrategie (T1) hangen af van de opdracht, niet van de zone; die toetst de eisenset per opdracht.',
+  '- Bronnen: SVB-checklists profiel A/B/C en ATLAS v0.7 (begrippenlijst), openbaar in govtechnl/onegov3-inkooptafel, `resources/svb/`. Concept, geen vastgesteld beleid. Geen juridisch advies.',
+);
+writeFileSync(path.join(REPO, 'docs', 'landingszones.md'), r.join('\n') + '\n');
 console.log('docs/landingszones.md geschreven');

@@ -2,10 +2,8 @@
 // Gebruik: npm run ui   (of: node scripts/serveer-ui.mjs [--poort 8790])
 // Geen npm-pakketten. Serveert alleen ui/ en src/ (zonder node/ en worker/), nooit de rest van systeem/ (daar staat .env).
 import http from 'node:http';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { SRC, UI } from './kern.mjs';
+import { SRC, UI, isHoofd } from './kern.mjs';
 import { maakStatisch } from '../src/node/statisch.js';
 
 const statisch = maakStatisch([
@@ -13,7 +11,7 @@ const statisch = maakStatisch([
   { prefix: '/', map: UI },
 ]);
 
-/** Vertaal een URL-pad naar een bestand, of null. Exporteerbaar voor een test. */
+/** Vertaal een URL-pad naar een bestand, of null. */
 export const bestandVoor = statisch.bestandVoor;
 
 function start(poort) {
@@ -30,8 +28,7 @@ function start(poort) {
   return server;
 }
 
-const isHoofd = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isHoofd) {
+if (isHoofd(import.meta.url)) {
   const { values } = parseArgs({ options: { poort: { type: 'string', default: process.env.PORT ?? '8790' } } });
   start(Number(values.poort));
 }
