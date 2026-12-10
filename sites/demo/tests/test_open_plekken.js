@@ -103,6 +103,39 @@ function zonderDatum(h) { return h.replace(/\d{1,2} [a-z]+ 20\d\d/g, 'D'); }
     is(gevallen[i][0] + ': geen stille terugval, geen herhaling, wel de knop Toon opname', n === 1 && !st2.openPlekken.run && ph.indexOf('Toon opname') >= 0 && ph.indexOf('Opname van een eerdere') < 0);
     is(gevallen[i][0] + ': contracttekst blijft gelijk', zonderDatum(tekst(st2)) === zonderModule);
   }
+  // 429: eerlijke melding en toch de knop Toon opname.
+  var st429 = staat();
+  globalThis.fetch = function () { return antwoord(429, { code: 'te_veel_verzoeken', fout: 'Wacht een minuut.' }); };
+  await P.start(st429);
+  is('429: eerlijke melding en knop Toon opname', /te veel verzoeken/.test(P.html(st429)) && P.html(st429).indexOf('Wacht een minuut.') >= 0 && P.html(st429).indexOf('Toon opname') >= 0 && P.html(st429).indexOf('niet bereikbaar') < 0);
+
+  // Time-out: het verzoek wordt afgebroken.
+  var stTijd = staat();
+  globalThis.fetch = function (url, o) { return new Promise(function (ja, nee) { o.signal.addEventListener('abort', function () { nee(new Error('aborted')); }); }); };
+  P.timeoutMs = 20;
+  await P.start(stTijd);
+  delete P.timeoutMs;
+  is('time-out: afgebroken met melding en knop Toon opname', /Live AI niet bereikbaar: geen antwoord van .* binnen 1 seconden/.test(P.html(stTijd)) && P.html(stTijd).indexOf('Toon opname') >= 0);
+
+  // Tellers van de server komen nooit als HTML in het paneel, ook niet uit een eerder bewaarde run.
+  var stX = staat(), kwaad = JSON.parse(JSON.stringify(FX)), x = '<img src=x onerror=alert(1)>';
+  kwaad.metisVoortgang = { gedaan: x, totaal: x, klaar: false }; kwaad.ai = { fouten: x }; kwaad.metis = { fouten: x };
+  globalThis.fetch = function () { return antwoord(200, kwaad); };
+  await P.start(stX);
+  is('tellers van de server worden getallen', P.html(stX).indexOf(x) < 0 && stX.openPlekken.run.voortgang.totaal === 0 && stX.openPlekken.run.fouten.chat === 0);
+  stX.openPlekken.run.fouten = { chat: x, metis: 1 }; stX.openPlekken.run.voortgang = { gedaan: x, totaal: x };
+  is('ook een bewaarde run met tekst als teller is veilig', P.html(stX).indexOf(x) < 0);
+
+  // Een andere keuze of andere gegevens: de invulling hoort niet meer bij de aanvraag.
+  var stK = staat(); stubGoed(); await P.start(stK); await P.oordeel(stK, 'voorstel:beschikbaarheid', { oordeel: 'akkoord' });
+  stK.openPlekken.keuzes.leveringsmodel = 'on-premise';
+  is('ander leveringsmodel: waarde niet meer in de tekst', tekst(stK).indexOf('97,3%') < 0 && P.html(stK).indexOf('keuzes of gegevens zijn veranderd') >= 0);
+  stK.openPlekken.keuzes.leveringsmodel = 'saas';
+  is('terug naar de oude keuze: waarde weer in de tekst', tekst(stK).indexOf('97,3%') >= 0);
+  stK.groepen.bijzonder = {};
+  var andereSoorten = CS.tenderNiveau.soorten(stK).indexOf('bijzonder') >= 0;
+  is('andere gegevenssoorten: waarde niet meer in de tekst', andereSoorten && tekst(stK).indexOf('97,3%') < 0);
+
   globalThis.location = { search: '?api=http%3A%2F%2Flocalhost%3A8795%2F' };
   is('?api= overschrijft het adres', P.apiBasis() === 'http://localhost:8795');
   globalThis.location = { search: '?api=javascript:alert(1)' };
