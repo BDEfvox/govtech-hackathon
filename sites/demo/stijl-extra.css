@@ -245,3 +245,10 @@ input::placeholder, textarea::placeholder { color: #6b6b6b; }
 .r-reden-uitklap > summary .r-afv-titel { display: inline; }
 .r-reden-uitklap[open] > summary { margin-bottom: .25rem; }
 @media print { .r-reden-uitklap > summary { list-style: none; } .r-reden-uitklap > summary::-webkit-details-marker { display: none; } }
+
+/* Open plekken invullen uit bronnen (js/open-plekken.js) */
+.op-citaat{margin:.5rem 0;padding:.25rem 0 .25rem .75rem;border-left:3px solid #ccd}
+.op-citaat p{margin:0 0 .25rem;white-space:pre-line}
+.op-vlaggen{list-style:none;padding:0}
+.op-alt{border-top:1px solid #dde;padding-top:.5rem}
+.op-paneel progress{width:100%}

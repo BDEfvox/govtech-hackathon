@@ -24,7 +24,8 @@
       gegevensBevestigd: false,
       groepen: {},
       verplaatsingen: {},
-      aanpassingen: {}
+      aanpassingen: {},
+      openPlekken: {}
     };
   };
 
