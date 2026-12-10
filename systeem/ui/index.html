@@ -524,22 +524,24 @@ details.ag-sub>summary .rij-t{font-weight:var(--w4)}
  html.lade-open,html.lade-open body{overflow:hidden}
  html.lade-open .zij{visibility:visible;transform:none;transition:transform .2s ease,visibility 0s}
  html.lade-open .zij-achter{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:35}
- #zij-klap{display:none}
  .balk{position:sticky;top:0;z-index:20;min-height:56px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
  .balk .menu{display:inline-flex}
  .balk .merk{display:inline-flex;font-size:20px}
  .balk .status{display:none}
- .nv{min-height:44px}
+ .nv,.nv.klein{min-height:44px}
+ .groep>summary{min-height:36px}
  #v-start{padding-top:clamp(32px,9vh,96px)}
  .st-vraag{font-size:24px;line-height:1.35;margin:16px 0 28px}
 }
-@media (pointer:coarse){.nv{min-height:40px}}
-@media (max-width:479px){.st-onder .seg-c svg{display:none}.st-onder .seg-c button{padding:0 14px}}
+@media (pointer:coarse) and (min-width:900px){.nv,.nv.klein{min-height:40px}.groep>summary{min-height:36px}}
+@media (max-width:479px){.st-onder .seg-c svg{display:none}}
 @media (max-width:519px){
  .st-onder .seg-c{min-width:0}
  .st-onder .seg-c button{padding:0 11px}
  .st-keuzen a{padding:10px 10px}
 }
+/* heel smal (ook 1280 px op 400% zoom): de drie pillen en de hoofdknop blijven op één rij */
+@media (max-width:359px){.st-onder{gap:8px;padding-inline:0}.st-onder .seg-c button{padding:0 7px}}
 @media (prefers-reduced-motion:reduce){.zij,.groep>summary::after{transition:none}}
 </style>
 </head>
@@ -1888,13 +1890,13 @@ function viewStart(){
  const root=$('#v-start');
  root.innerHTML=`<svg class="st-merk" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="9" width="14" height="14" rx="3.5"/><path d="M13 4.5h6M13 27.5h6M4.5 13v6M27.5 13v6"/></svg>
 <h2 class="st-vraag" id="st-vraag">Welke aanbesteding wilt u meetbaar maken?</h2>
-<div class="bak st-bak" role="group" aria-labelledby="st-vraag">
-<div class="blok st-blok">
+<div class="bak st-bak">
+<div class="blok st-blok" role="group" aria-labelledby="st-vraag">
 <div class="st-keuzen" id="st-keuzen"></div>
 <div class="st-onder"><div class="seg-c" role="group" aria-label="Waar opent de casus?">${ST_TABS.map(([k,l,i])=>`<button type="button" data-tab="${k}" aria-pressed="${k===stTab}">${i}${l}</button>`).join('')}</div>
 <a class="btn prim rond" id="st-ga" href="#proef" aria-label="Open de hoofdcasus" title="Open de hoofdcasus">${IK_PIJL}</a></div>
 </div>
-<div class="kin"><a class="kp" id="st-vergelijk" href="#proef">${IK_VERGELIJK}Vergelijk</a><a class="kp" href="#prototype">${IK_KOLF}Prototype</a><a class="kp rechts" href="test/">${IK_API}API-test</a></div>
+<div class="kin"><a class="kp" id="st-vergelijk" href="#proef" hidden>${IK_VERGELIJK}Vergelijk</a><a class="kp" href="#prototype">${IK_KOLF}Prototype</a><a class="kp rechts" href="test/">${IK_API}API-test</a></div>
 </div>
 <nav class="st-gids" aria-label="Uitleg"><a class="sug" href="#system">${IK_SYSTEEM}Hoe werkt het?</a><a class="sug" href="#seal">${IK_SCHILD}Wat is SEAL?</a><a class="sug" href="#flow">${IK_ROUTE}Het proces</a><a class="sug" href="#reference">${IK_BOEK}Naslag</a></nav>`;
  root.addEventListener('click',e=>{const b=e.target.closest('.seg-c button');if(!b)return;stTab=b.dataset.tab;$$('.seg-c button',root).forEach(x=>x.setAttribute('aria-pressed',x===b));stLinks()});
@@ -1902,7 +1904,7 @@ function viewStart(){
 function stLinks(){
  $$('#st-keuzen a').forEach(a=>{a.href=`#proef/${a.dataset.casus}/${stTab}`});
  const ga=$('#st-ga');if(ga&&HOOFD)ga.href=`#proef/${HOOFD}/${stTab}`;
- const vg=$('#st-vergelijk');if(vg&&HOOFD)vg.href=`#proef/${HOOFD}/verschil`;
+ const vg=$('#st-vergelijk');if(vg&&HOOFD){vg.href=`#proef/${HOOFD}/verschil`;vg.hidden=false}
 }
 
 /* ---------- schil: zijbalk, lade, inklappen, thema ---------- */
@@ -1947,9 +1949,14 @@ function sluitLade(terug){
 /* rail (breed scherm): alleen iconen; de stand blijft bewaard */
 const KLAP=`inkooptafel-zijbalk`;
 function zetTitels(){const r=app.classList.contains('ingeklapt');$$('#zij .nv').forEach(a=>{if(r)a.title=a.textContent.trim();else a.removeAttribute('title')})}
+/* de knop in de kop van de zijbalk: op een breed scherm in- en uitklappen, in de lade "Menu sluiten" */
+function zetKlapNaam(){
+ const aan=app.classList.contains('ingeklapt'),t=smal.matches?`Menu sluiten`:aan?`Zijbalk uitklappen`:`Zijbalk inklappen`;
+ klapK.setAttribute('aria-label',t);klapK.title=t;klapK.setAttribute('aria-expanded',String(smal.matches||!aan));
+}
 function zetKlap(aan,bewaar){
  app.classList.toggle('ingeklapt',aan);
- const t=aan?`Zijbalk uitklappen`:`Zijbalk inklappen`;klapK.setAttribute('aria-label',t);klapK.title=t;klapK.setAttribute('aria-expanded',String(!aan));
+ zetKlapNaam();
  if(aan)$$('#zij .groep').forEach(g=>{g.open=true});
  zetTitels();
  if(bewaar)try{localStorage.setItem(KLAP,aan?`1`:`0`)}catch(e){/* zonder opslag geldt de stand tot de pagina sluit */}
@@ -1971,9 +1978,9 @@ function schil(){
  document.addEventListener('keydown',e=>{if(e.key===`Escape`&&html.classList.contains('lade-open')){e.preventDefault();sluitLade(true)}});
  zij.addEventListener('click',e=>{if(e.target.closest('a')&&smal.matches)sluitLade(true)});
  klapK.addEventListener('click',()=>{if(smal.matches)sluitLade(true);else zetKlap(!app.classList.contains('ingeklapt'),true)});
- smal.addEventListener('change',()=>{if(!smal.matches)sluitLade(false)});
+ smal.addEventListener('change',()=>{if(!smal.matches)sluitLade(false);zetKlapNaam()});
  let bewaard=null;try{bewaard=localStorage.getItem(KLAP)}catch(e){/* geen opslag */}
- if(bewaard===`1`)zetKlap(true,false);
+ if(bewaard===`1`)zetKlap(true,false);else zetKlapNaam();
  themaK.addEventListener('click',()=>{if(window.thema)window.thema.wissel()});
  html.addEventListener('themawissel',themaIcoon);
  themaIcoon();
