@@ -216,7 +216,7 @@
   function laadCasus(state, c) {
     state.aankoop = {
       naam: 'Voorbeeld: ' + c.titel, organisatie: c.organisatie || '', organisatieGroep: c.organisatieGroep || '',
-      bestuurslaag: c.bestuurslaag || '', kritikaliteit: c.kritikaliteit || 'kern', tender: c.tender || '', tenderAnders: '', kenmerken: []
+      bestuurslaag: c.bestuurslaag || '', kritikaliteit: c.kritikaliteit || 'kern', tender: c.tender || '', tenderAnders: '', kenmerken: [], scope: c.scope || ''
     };
     state.bron = c.bron || 'computer';
     state.aanlevering = 'bestand';
@@ -658,7 +658,7 @@
       });
       el.addEventListener('change', function (e) {
         if (e.target && e.target.id === 'aankoop-tender') {
-          a.tender = e.target.value;
+          a.tender = e.target.value; a.scope = '';
           var opt = e.target.options[e.target.selectedIndex];
           var av = el.querySelector('#aankoop-anders-veld');
           if (av) { av.hidden = a.tender !== 'anders'; av.style.display = a.tender === 'anders' ? '' : 'none'; }

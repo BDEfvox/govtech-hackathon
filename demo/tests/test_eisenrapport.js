@@ -46,4 +46,9 @@ is('Den Haag: partijzin uit de database', /artikel 10:3 Algemene wet bestuursrec
   var fs = require('fs'), pad = require('path').join(__dirname, '..', '..', 'site', 'js', 'eisendatabase.js');
   if (fs.existsSync(pad)) is('demo/js/eisendatabase.js gelijk aan site/js/eisendatabase.js', fs.readFileSync(pad, 'utf8') === fs.readFileSync(require('path').join(__dirname, '..', 'js', 'eisendatabase.js'), 'utf8'));
 })();
+// Jury: twee voorbeelden op hetzelfde niveau met een andere set (BAG en GGD-HN, zoals contracten/casussen/ggd-hn.md).
+var ggd = CS.eisenRapport.selectie({ aankoop: { tender: 'ict-werkplek', scope: 'standaardsoftware', organisatie: 'GGD Hollands Noorden' }, groepen: { persoonsgegevens: {} }, kolommen: [] });
+var bag = CS.eisenRapport.selectie({ aankoop: { tender: 'ict-saas', organisatie: 'Purmerend', organisatieGroep: 'gemeente' }, groepen: { persoonsgegevens: {}, openbaar: {} }, kolommen: [] });
+is('GGD-HN standaardsoftware: SEAL 2 en 62 eisen (gelijk aan selecteer.py)', ggd.niveau.eis === 2 && ggd.eisen.length === 62);
+is('BAG en GGD-HN: zelfde niveau, andere set', bag.niveau.eis === 2 && bag.eisen.map(function (e) { return e.id; }).join() !== ggd.eisen.map(function (e) { return e.id; }).join());
 if (fout) { console.log(fout + ' test(s) mislukt'); process.exit(1); } else console.log('alle tests geslaagd');

@@ -5943,7 +5943,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var ds = CS.tenderNiveau.soorten(state).filter(function (d) { return toegestaan.indexOf(d) >= 0; });
     var t = aankoop(state).tender;
     var r;
-    try { r = CS.selectie.selecteer({ niveau: v.eis, tender: t && t !== 'anders' ? [t] : [], datasoorten: ds }); } catch (e) { return null; }
+    try { r = CS.selectie.selecteer({ niveau: v.eis, tender: t && t !== 'anders' ? [t] : [], datasoorten: ds, scope: aankoop(state).scope ? [aankoop(state).scope] : [] }); } catch (e) { return null; }
     var eisen = lijst(r.gekozen).map(function (g) {
       var e = eisVan(g.id) || {};
       return { id: g.id, titel: g.titel, hoofdstuk: e.hoofdstuk || 'Overig', reden: g.reden || e.reden || '', bron: g.bron || e.bron || '',
@@ -15441,7 +15441,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       organisatie: 'GGD Hollands Noorden',
       organisatieGroep: '',
       bestuurslaag: 'gemeente',
-      tender: 'ict-m365',
+      tender: 'ict-werkplek',
+      scope: 'standaardsoftware',
       kritikaliteit: 'kern',
       bron: 'leverancier',
       kort: 'Een inkoop van licenties, niet van een dienst. Veel eisen voor SEAL-niveaus zijn dan niet van toepassing.',
@@ -16392,7 +16393,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   function laadCasus(state, c) {
     state.aankoop = {
       naam: 'Voorbeeld: ' + c.titel, organisatie: c.organisatie || '', organisatieGroep: c.organisatieGroep || '',
-      bestuurslaag: c.bestuurslaag || '', kritikaliteit: c.kritikaliteit || 'kern', tender: c.tender || '', tenderAnders: '', kenmerken: []
+      bestuurslaag: c.bestuurslaag || '', kritikaliteit: c.kritikaliteit || 'kern', tender: c.tender || '', tenderAnders: '', kenmerken: [], scope: c.scope || ''
     };
     state.bron = c.bron || 'computer';
     state.aanlevering = 'bestand';
@@ -16834,7 +16835,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       });
       el.addEventListener('change', function (e) {
         if (e.target && e.target.id === 'aankoop-tender') {
-          a.tender = e.target.value;
+          a.tender = e.target.value; a.scope = '';
           var opt = e.target.options[e.target.selectedIndex];
           var av = el.querySelector('#aankoop-anders-veld');
           if (av) { av.hidden = a.tender !== 'anders'; av.style.display = a.tender === 'anders' ? '' : 'none'; }

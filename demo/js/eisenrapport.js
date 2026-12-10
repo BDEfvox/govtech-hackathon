@@ -90,7 +90,7 @@
     var ds = CS.tenderNiveau.soorten(state).filter(function (d) { return toegestaan.indexOf(d) >= 0; });
     var t = aankoop(state).tender;
     var r;
-    try { r = CS.selectie.selecteer({ niveau: v.eis, tender: t && t !== 'anders' ? [t] : [], datasoorten: ds }); } catch (e) { return null; }
+    try { r = CS.selectie.selecteer({ niveau: v.eis, tender: t && t !== 'anders' ? [t] : [], datasoorten: ds, scope: aankoop(state).scope ? [aankoop(state).scope] : [] }); } catch (e) { return null; }
     var eisen = lijst(r.gekozen).map(function (g) {
       var e = eisVan(g.id) || {};
       return { id: g.id, titel: g.titel, hoofdstuk: e.hoofdstuk || 'Overig', reden: g.reden || e.reden || '', bron: g.bron || e.bron || '',
