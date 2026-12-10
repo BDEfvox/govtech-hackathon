@@ -1,9 +1,6 @@
 // De API voor meetbaar maken (CONTRACT.md, "Meetbaar"), met de mock-provider en opslag in het geheugen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import '../../site/js/selectieregels.js';
 import '../../site/js/selectie.js';
 import { maakApi, MAX_METIS_PER_VERZOEK } from '../src/api.js';
@@ -12,25 +9,13 @@ import { maakMockProvider, maakGreenPT, AiFout } from '../src/ai/provider.js';
 import { maakMeetbaar, maakSessieCorpus, selectieUitIds, MeetbaarFout, beoordeelVoorstel, wijzigProfiel } from '../src/meetbaar.js';
 import { LIMIETEN } from '../src/meetbaar-invoer.js';
 import { maakD1Opslag } from '../src/worker/opslag-d1.js';
+import { lees, laadTestCorpus, klok, geheugenOpslag } from './hulp.js';
 
-const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const lees = (rel) => JSON.parse(fs.readFileSync(path.join(SYSTEEM, rel), 'utf8'));
-const corpus = bronnen.laadCorpus(lees('data/corpus.json'));
+const corpus = laadTestCorpus();
 const clausules = lees('data/clausules.json');
 const selectie = lees('data/selectie-zaaksysteem-saas.json');
 const casusBestand = lees('casussen/zaaksysteem-saas.json');
 const IDS = selectie.gekozen.map((g) => g.id);
-const klok = () => new Date('2026-12-10T09:00:00.000Z');
-
-function geheugenOpslag() {
-  const rijen = new Map();
-  return {
-    rijen,
-    async lees(id) { return structuredClone(rijen.get(id) ?? null); },
-    async schrijf(o) { rijen.set(o.id, structuredClone(o)); },
-    async lijst() { return [...rijen.values()].map((o) => ({ id: o.id, status: o.status })); },
-  };
-}
 
 function maakTestApi(overrides = {}) {
   let n = 0;

@@ -6,38 +6,15 @@ import test from 'node:test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createRequire } from 'node:module';
-import { maakNodeDeps, REPO } from '../src/node/deps.js';
+import { maakNodeDeps } from '../src/node/deps.js';
 import { maakApi } from '../src/api.js';
 import { maakMockProvider } from '../src/ai/provider.js';
 import { valideer, valideerAanvraag } from '../src/meetbaar-invoer.js';
 import { leesToets } from '../src/toets-b.js';
-
-const SITE = path.join(REPO, 'site');
-
-// Een verse CS met alle scripts uit index.html, in volgorde (alleen de <script src>, niet het opstartscript).
-function laadVolledigeSite() {
-  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
-  const scripts = [...html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g)].map((m) => m[1]);
-  assert.ok(scripts.includes('js/ons-systeem.js'), 'index.html laadt js/ons-systeem.js niet');
-  assert.ok(scripts.indexOf('js/ons-systeem.js') < scripts.indexOf('js/app.js'), 'ons-systeem.js moet voor app.js staan');
-  const vereis = createRequire(path.join(SITE, 'js', 'x.js'));
-  const had = Object.prototype.hasOwnProperty.call(globalThis, 'CS');
-  const vorige = globalThis.CS;
-  globalThis.CS = {};
-  try {
-    for (const rel of scripts) {
-      const pad = path.join(SITE, rel);
-      delete vereis.cache[vereis.resolve(pad)];
-      vereis(pad);
-    }
-    return { CS: globalThis.CS, scripts };
-  } finally {
-    if (had) globalThis.CS = vorige; else delete globalThis.CS;
-  }
-}
+import { leesTekst, geheugenOpslag, laadVolledigeSite, metSite as metSiteOp } from './hulp.js';
 
 const { CS, scripts } = laadVolledigeSite();
+const metSite = (fn) => metSiteOp(CS, fn);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ons-site-koppeling-'));
 const deps = maakNodeDeps({ mock: true, opslagMap: tmp });
 
@@ -54,6 +31,8 @@ function stateVoor(c) {
 const KEUZE = { leveringsmodel: 'saas' };
 
 test('de site laadt ons-systeem.js voor app.js en alle scripts laden zonder DOM', () => {
+  assert.ok(scripts.includes('js/ons-systeem.js'), 'index.html laadt js/ons-systeem.js niet');
+  assert.ok(scripts.indexOf('js/ons-systeem.js') < scripts.indexOf('js/app.js'), 'ons-systeem.js moet voor app.js staan');
   assert.ok(scripts.length > 20);
   assert.equal(typeof CS.onsSysteem.invoerVoor, 'function');
   assert.equal(typeof CS.onsSysteem.sectie, 'function');
@@ -132,21 +111,12 @@ function resultaat(state) {
   }
 }
 
-// De site en haar modules rekenen op globalThis.CS.
-function metSite(fn) {
-  const vorige = globalThis.CS;
-  globalThis.CS = CS;
-  const klaar = () => { if (vorige === undefined) delete globalThis.CS; else globalThis.CS = vorige; };
-  return Promise.resolve().then(fn).finally(klaar);
-}
-
 function maakTestApi() {
-  const rijen = new Map();
   let n = 0;
   const handel = maakApi({
     ...deps,
     provider: maakMockProvider(),
-    opslag: { async lees(id) { return structuredClone(rijen.get(id) ?? null); }, async schrijf(o) { rijen.set(o.id, structuredClone(o)); } },
+    opslag: geheugenOpslag(),
     id: () => `an_site${++n}`,
     logFout(e) { assert.fail(e.stack ?? String(e)); },
   });
@@ -270,7 +240,7 @@ test('de lichte route heeft geen selectie voor het hele systeem en dus geen pane
 }));
 
 test('meetbaar: de toetsvragen in het paneel zijn die van ons systeem, met dezelfde antwoord-ids', () => {
-  const bron = fs.readFileSync(path.join(REPO, 'systeem', 'src', 'toets-b.js'), 'utf8');
+  const bron = leesTekst('src/toets-b.js');
   for (const v of CS.onsSysteem.toetsvragen) {
     assert.ok(bron.includes(v.tekst), `vraagtekst ${v.id} staat niet letterlijk in toets-b.js`);
     for (const antwoord of v.antwoorden) {

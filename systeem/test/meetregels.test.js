@@ -1,19 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import * as bronnen from '../src/bronnen.js';
 import {
   SOORTEN, MEETREGELS, SOORT_REGELS, BEWIJSREGELS, SOORTEN_REGEL, MOMENTEN, VAGE_TERMEN,
   plekContext, deelIn, plekEenheid, bewijsVoor, vindVageTermen, sovDoelen, aanbestedingGroep,
 } from '../src/meetregels.js';
 import { normaliseerWaarde, zelfdeWaarde, waardeInTekst, hoeveelheden, woordNaarGetal } from '../src/getallen.js';
+import { lees, laadTestCorpus } from './hulp.js';
 
-const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const lees = (rel) => JSON.parse(fs.readFileSync(path.join(SYSTEEM, rel), 'utf8'));
 const selectie = lees('data/selectie-zaaksysteem-saas.json');
-const corpus = bronnen.laadCorpus(lees('data/corpus.json'));
+const corpus = laadTestCorpus();
 
 const plekken = () => selectie.gekozen.flatMap((c) => (c.clausule.openPlekken ?? []).map((p) => ({ c, p })));
 

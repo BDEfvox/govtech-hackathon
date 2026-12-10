@@ -5,12 +5,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { maakApi } from '../src/api.js';
 import { maakNodeDeps } from '../src/node/deps.js';
+import { geheugenOpslag } from './hulp.js';
 
 const ID = 'mb_test';
 const PAD = `/api/meetbaar/${ID}`;
 
 function maakTestApi(overrides = {}) {
-  const sessies = new Map([[ID, {
+  const opslag = geheugenOpslag([[ID, {
     id: ID,
     soort: 'meetbaar',
     status: 'meetbaar',
@@ -19,10 +20,7 @@ function maakTestApi(overrides = {}) {
     clausules: [],
   }]]);
   const deps = {
-    opslag: {
-      async lees(id) { return structuredClone(sessies.get(id) ?? null); },
-      async schrijf(sessie) { sessies.set(sessie.id, structuredClone(sessie)); },
-    },
+    opslag,
     corpus: { bronnen: [], passages: [] },
     clausules: { aantal: 0, clausules: [] },
     provider: { naam: 'mock', beschikbaar: true, chatModel: 'mock', signaalModel: 'mock' },

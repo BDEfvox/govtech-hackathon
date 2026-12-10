@@ -2,18 +2,13 @@
 // contracten/casussen/bag-purmerend.md, en de voorbeeld-toetsantwoorden komen als kandidaat terug.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import * as bronnen from '../src/bronnen.js';
 import { maakMockProvider } from '../src/ai/provider.js';
 import { maakMeetbaar } from '../src/meetbaar.js';
 import { valideerAanvraag } from '../src/meetbaar-invoer.js';
 import { LABEL_TOETS_VOORBEELD } from '../src/toets-b.js';
+import { lees, leesTekst } from './hulp.js';
 
-const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const leesTekst = (rel) => fs.readFileSync(path.join(SYSTEEM, rel), 'utf8');
-const lees = (rel) => JSON.parse(leesTekst(rel));
 const casus = lees('casussen/bag-purmerend.json');
 const selectie = lees('data/selectie-bag-purmerend.json');
 

@@ -12,43 +12,14 @@
 // echte API (mockprovider, opslag in het geheugen).
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import fs from 'node:fs';
-import path from 'node:path';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import { maakApi } from '../src/api.js';
-import * as bronnen from '../src/bronnen.js';
 import { maakMockProvider } from '../src/ai/provider.js';
 import { valideerAanvraag, LIMIETEN, GEGEVENSSOORTEN } from '../src/meetbaar-invoer.js';
+import { lees, leesTekst, laadTestCorpus, klok, geheugenOpslag, laadVolledigeSite, metSite } from './hulp.js';
 
-const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const REPO = path.resolve(SYSTEEM, '..');
-const SITE = path.join(REPO, 'site');
-const lees = (rel) => JSON.parse(fs.readFileSync(path.join(SYSTEEM, rel), 'utf8'));
-
-// ---------------------------------------------------------------------------------------------
-// De site laden: alle <script src> uit index.html in volgorde, zonder DOM (zoals site-koppeling.test.js).
-function laadVolledigeSite() {
-  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
-  const scripts = [...html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g)].map((m) => m[1]);
-  const vereis = createRequire(path.join(SITE, 'js', 'x.js'));
-  const had = Object.prototype.hasOwnProperty.call(globalThis, 'CS');
-  const vorige = globalThis.CS;
-  globalThis.CS = {};
-  try {
-    for (const rel of scripts) {
-      const pad = path.join(SITE, rel);
-      delete vereis.cache[vereis.resolve(pad)];
-      vereis(pad);
-    }
-    return globalThis.CS;
-  } finally {
-    if (had) globalThis.CS = vorige; else delete globalThis.CS;
-  }
-}
-const CS = laadVolledigeSite();
+const { CS } = laadVolledigeSite();
 const clausules = lees('data/clausules.json');
-const corpus = bronnen.laadCorpus(lees('data/corpus.json'));
+const corpus = laadTestCorpus();
 const AANTAL = { aantalClausules: clausules.aantal };
 
 const scherm = (id) => CS.schermen.find((s) => s.id === id);
@@ -100,16 +71,8 @@ function selectieZoalsSite(state) {
   r.niveau = niveau;
   return { r, invoer };
 }
-/**
- * Het nieuwe resultaatscherm (kantoor.js) leest globalThis.CS bij het tekenen; laadVolledigeSite zet die na het laden terug.
- * Teken daarom met globalThis.CS = CS en herstel daarna (zoals metSite in site-koppeling.test.js).
- */
-function tekenResultaat(state) {
-  const had = Object.prototype.hasOwnProperty.call(globalThis, 'CS');
-  const vorige = globalThis.CS;
-  globalThis.CS = CS;
-  try { return scherm('resultaat').render(state); } finally { if (had) globalThis.CS = vorige; else delete globalThis.CS; }
-}
+/** Het nieuwe resultaatscherm (kantoor.js) leest globalThis.CS bij het tekenen. */
+const tekenResultaat = (state) => metSite(CS, () => scherm('resultaat').render(state));
 /** Wat het resultaatscherm echt toont: niveau, aantal en de titels van de eisen, in volgorde. */
 function resultaatVanSite(state) {
   const html = tekenResultaat(state);
@@ -321,18 +284,10 @@ function zonderTekst(body) {
 // ---------------------------------------------------------------------------------------------
 // De echte API met de mock (zoals api-meetbaar.test.js).
 
-function geheugenOpslag() {
-  const rijen = new Map();
-  return {
-    async lees(id) { return structuredClone(rijen.get(id) ?? null); },
-    async schrijf(o) { rijen.set(o.id, structuredClone(o)); },
-    async lijst() { return [...rijen.values()].map((o) => ({ id: o.id, status: o.status })); },
-  };
-}
 let teller = 0;
 const handel = maakApi({
   corpus, clausules, provider: maakMockProvider(), opslag: geheugenOpslag(),
-  nu: () => new Date('2026-12-10T09:00:00.000Z'), id: () => `an_site${++teller}`,
+  nu: klok, id: () => `an_site${++teller}`,
   logFout(e) { assert.fail(e.stack ?? String(e)); },
 });
 async function post(body) {
@@ -371,7 +326,7 @@ test('elke clausule van de site kent het systeem (anders 400 onbekende_clausule)
   const alleenSysteem = systeem.filter((i) => !site.includes(i));
   // Heeft de site even veel clausules als het systeem, dan moeten het dezelfde zijn (geen half bijgewerkte site).
   if (site.length === systeem.length) assert.deepEqual(alleenSysteem, [], 'clausules die het systeem kent maar de site niet');
-  const yaml = fs.readFileSync(path.join(REPO, 'contracten', 'regels', 'eisen.yaml'), 'utf8');
+  const yaml = leesTekst('../contracten/regels/eisen.yaml');
   const inYaml = (yaml.match(/^- id: /gm) || []).length;
   t.diagnostic(`site/js/selectieregels.js: ${site.length}; data/clausules.json: ${systeem.length} (${alleenSysteem.length} alleen in het systeem); contracten/regels/eisen.yaml: ${inYaml}`);
 });

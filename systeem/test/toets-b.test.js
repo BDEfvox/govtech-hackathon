@@ -1,21 +1,16 @@
 // Toetsvragen B3 en B7 als bron: de tabel, de validatie en de kandidaat in maakMeetbaar.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import * as bronnen from '../src/bronnen.js';
 import { maakMockProvider } from '../src/ai/provider.js';
 import { maakMeetbaar, voegMetisToe, beoordeelVoorstel, maakMeetbaarPve, ZEKERHEID, MeetbaarFout } from '../src/meetbaar.js';
 import { valideerAanvraag } from '../src/meetbaar-invoer.js';
 import { TOETS_VRAGEN, LABEL_TOETS, LABEL_TOETS_VOORBEELD, leesToets, toetsCitaat, controleerToets } from '../src/toets-b.js';
+import { lees, leesTekst, laadTestCorpus, klok } from './hulp.js';
 
-const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const lees = (rel) => JSON.parse(fs.readFileSync(path.join(SYSTEEM, rel), 'utf8'));
-const corpus = bronnen.laadCorpus(lees('data/corpus.json'));
+const corpus = laadTestCorpus();
 const selectie = lees('data/selectie-zaaksysteem-saas.json');
 const casus = (beschikbaarheid, herkomst = 'inkoper') => ({ ...lees('casussen/zaaksysteem-saas.json'), ...(beschikbaarheid ? { toets: { beschikbaarheid, herkomst } } : {}) });
-const klok = () => new Date('2026-12-10T09:00:00.000Z');
 const draai = (c, extra = {}) => maakMeetbaar(c, { selectie, corpus, bronnen, provider: maakMockProvider(), nu: klok, ...extra });
 const voorstel = (m, g) => m.voorstellen.find((v) => v.grootheid === g);
 const plekken = (m, g) => m.clausules.flatMap((c) => c.openPlekken.filter((p) => p.grootheid === g).map((p) => ({ id: c.id, ...p })));
@@ -68,7 +63,7 @@ test('toets: zonder casus.toets geen toetsantwoorden en geen toetskandidaat', as
 });
 
 test('toets: kandidaat uit de regel met 80%, voorgesteld, bovenaan; B7 gaat voor B3', async () => {
-  const biaTekst = fs.readFileSync(path.join(SYSTEEM, 'casussen', 'documenten/voorbeeldstad-bia-zaaksysteem.md'), 'utf8');
+  const biaTekst = leesTekst('casussen/documenten/voorbeeldstad-bia-zaaksysteem.md');
   const prompts = [];
   const mock = maakMockProvider();
   const provider = { ...mock, chat: (x) => { prompts.push(x.gebruiker); return mock.chat(x); } };

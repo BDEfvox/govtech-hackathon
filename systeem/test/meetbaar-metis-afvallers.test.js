@@ -1,23 +1,17 @@
 // De Metis-ronde per afgevallen clausule (src/meetbaar-metis.js), met een nepprovider en de mock: geen netwerk.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { maakApi, MAX_METIS_PER_VERZOEK } from '../src/api.js';
-import * as bronnen from '../src/bronnen.js';
 import { maakMockProvider } from '../src/ai/provider.js';
 import { meetbaarPve } from '../src/meetbaar.js';
 import {
   voegAfvallerMetisToe, voegClausuleMetisToe, voegMetisToe, bepaalAfvallerVlaggen,
   CLAUSULE_VRAGEN, DREMPEL_GEMIST, REGELS_MET_METIS, REDEN_NIVEAU,
 } from '../src/meetbaar-metis.js';
+import { lees, laadTestCorpus, klok, geheugenOpslag } from './hulp.js';
 
-const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const lees = (rel) => JSON.parse(fs.readFileSync(path.join(SYSTEEM, rel), 'utf8'));
 const opname = lees('ui/proef/meetbaar-zaaksysteem-saas.json');
 const bibliotheek = lees('data/clausules.json');
-const klok = () => new Date('2026-12-10T09:00:00.000Z');
 const isAfvallerStap = (s) => s.wie === 'metis' && s.actie === 'afvaller';
 
 /** Een Meetbaar zonder de velden en logstappen van de afvallerronde. */
@@ -325,13 +319,8 @@ test('API in stukken met de mock: eerst de rest van de clausules, dan de afvalle
   const mock = maakMockProvider();
   let aanroepen = 0;
   const provider = { ...mock, async beslis(v) { aanroepen++; return mock.beslis(v); } };
-  const rijen = new Map();
-  const opslag = {
-    async lees(id) { return structuredClone(rijen.get(id) ?? null); },
-    async schrijf(o) { rijen.set(o.id, structuredClone(o)); },
-    async lijst() { return []; },
-  };
-  const handel = maakApi({ corpus: bronnen.laadCorpus(lees('data/corpus.json')), clausules: bibliotheek, provider, opslag, nu: klok, id: () => 'an_x' });
+  const opslag = geheugenOpslag();
+  const handel = maakApi({ corpus: laadTestCorpus(), clausules: bibliotheek, provider, opslag, nu: klok, id: () => 'an_x' });
   const oud = (await voegClausuleMetisToe(basis(), { provider: mock, nu: klok })).meetbaar;
   await opslag.schrijf({ ...oud, id: 'mb_oud' });
   const post = async (body) => {

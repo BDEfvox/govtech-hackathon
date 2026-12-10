@@ -5,13 +5,9 @@
 // de herkenning zelf kijkt nooit naar het id.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { plekContext, deelIn, plekEenheid } from '../src/meetregels.js';
+import { lees } from './hulp.js';
 
-const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const lees = (rel) => JSON.parse(fs.readFileSync(path.join(SYSTEEM, rel), 'utf8'));
 const nieuw = lees('data/clausules.json');
 const oud = new Map();
 // De 119 ids van 9 dec: gekozen plus afvallers van een opname (dat is de hele bibliotheek van toen).
