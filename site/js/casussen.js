@@ -8,7 +8,7 @@
     {
       id: 'zaaksysteem',
       titel: 'Nieuw zaaksysteem',
-      organisatie: 'Amersfoort',
+      organisatie: 'Den Haag',
       organisatieGroep: 'gemeente',
       bestuurslaag: 'gemeente',
       tender: 'ict-zaak',
@@ -60,6 +60,20 @@
       herkomst: 'TenderNed TN-580905, GGD Hollands Noorden. Kolommen zijn een aanname.',
       kolommen: ['productnaam', 'licentienummer', 'geheime_sleutel', 'aantal_licenties', 'leveranciersnaam', 'contractwaarde', 'inschrijfprijs',
         'factuurnummer', 'bedrag', 'gebruiker_naam', 'e-mailadres', 'afdeling', 'looptijd']
+    },
+    {
+      id: 'hent',
+      titel: 'Hosting en applicatiebeheer',
+      organisatie: 'Amsterdam',
+      organisatieGroep: 'gemeente',
+      bestuurslaag: 'gemeente',
+      tender: 'ict-datacenter',
+      kritikaliteit: 'kern',
+      bron: 'leverancier',
+      kort: 'Hosting en technisch beheer van 126 applicaties van de gemeente. De leverancier bewaart en beheert productiegegevens.',
+      herkomst: 'TenderNed TN-534511, gemeente Amsterdam. Kolommen zijn een aanname.',
+      kolommen: ['applicatie', 'servernaam', 'omgeving', 'bsn', 'achternaam', 'adres', 'zorgindicatie', 'backup_locatie',
+        'beheerder', 'ip_adres', 'wachtwoordhash', 'logbestand', 'beschikbaarheid_sla']
     }
   ];
 })(typeof globalThis !== 'undefined' ? globalThis : this);

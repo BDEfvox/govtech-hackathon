@@ -101,3 +101,38 @@ table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 
 .tn-matrix th{background:#f3f3f3;font-weight:normal}
 .tn-matrix td.hier{background:#154273;color:#fff;font-weight:bold}
 @media (max-width:600px){.tn-blok{flex-direction:column;align-items:flex-start}.tn-matrix{font-size:.75rem}}
+
+/* Rapport (uit PR 40, eenvoudig.css) */
+.e-rapport{font-size:15px}
+.r-kop{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--accent,#154273);padding-bottom:10px}
+.r-org{font-weight:bold;color:var(--accent,#154273);font-size:18px}
+.r-stempel{border:2px solid #39870c;color:#39870c;padding:2px 12px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;transform:rotate(-3deg)}
+.r-stempel.concept{border-color:#e17000;color:#e17000}
+.e-rapport h1{color:var(--accent,#154273);font-size:26px;margin:18px 0 2px}.r-sub{color:#555;margin:0 0 18px}
+.e-rapport h2{color:var(--accent2,var(--accent,#154273));font-size:17px;border-bottom:1px solid #ddd;padding-bottom:3px}.e-rapport h3{font-size:15px;margin:14px 0 4px;color:#333}
+.r-uitkomst{display:flex;gap:22px;align-items:center;background:#eef3f8;padding:16px 20px;border-radius:6px}.r-uitkomst p{margin:0 0 6px}
+.r-getal{width:92px;height:92px;font-size:42px}
+.r-tabel{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}.r-tabel th,.r-tabel td{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}
+.r-tabel th{background:#f3f3f3;width:150px;font-weight:normal}.r-rijen th{width:auto;font-weight:bold}
+.r-eisen{padding-left:22px;margin:4px 0}.r-eisen li{margin:3px 0}
+.r-klein{font-size:12.5px;color:#555}
+.r-voet{margin-top:26px;border-top:1px solid #ccc;padding-top:10px;font-size:12.5px;color:#444}
+.r-logovak{display:inline-block;border:1px dashed #aaa;color:#888;font-size:11px;font-weight:normal;padding:6px 8px;margin-right:8px;vertical-align:middle}
+.r-demo{font-size:11px;color:#777;border-top:1px solid #ddd;margin-top:16px;padding-top:6px}
+.r-getal{flex:none;border-radius:50%;background:var(--accent,#154273);color:#fff;font-weight:bold;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.r-getal small{font-size:13px;letter-spacing:2px;margin-bottom:4px}
+.r-afvallers li{margin:3px 0}
+@media print{
+  body.print-rapport *{visibility:hidden}
+  body.print-rapport .e-rapport,body.print-rapport .e-rapport *{visibility:visible}
+  body.print-rapport .e-rapport{position:absolute;left:0;top:0;width:100%}
+  .r-uitkomst,.r-getal{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .e-rapport h2,.e-rapport h3{break-after:avoid}.r-eisen li{break-inside:avoid}
+}
+
+/* Tegels voor de soort organisatie (stap 1) */
+.org-tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0 12px}
+.org-tegel{min-height:48px;padding:10px 12px;font-size:.95rem!important;line-height:1.3;overflow-wrap:anywhere;hyphens:auto;border:2px solid #154273;background:#fff;color:#154273;font-family:inherit;font-weight:bold;text-align:left;cursor:pointer}
+.org-tegel:hover{background:#eef3f8}
+.org-tegel--aan,.org-tegel--aan:hover{background:#154273;color:#fff}
+.org-tegel:focus-visible{outline:3px solid #ffb612;outline-offset:2px}

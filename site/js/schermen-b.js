@@ -701,6 +701,7 @@
       var buiten = lijstVan(aanwezig && CS.sjabloon.buitenKolommen ? CS.sjabloon.buitenKolommen(state) : []);
       var h = '<div id="resultaat-melding" aria-live="polite"></div>';
       if (CS.tenderNiveau) { h += CS.tenderNiveau.html(state, { kort: true }); }
+      if (CS.eisenRapport) { h += CS.eisenRapport.blok(state); }
       if (n && aanwezig) {
         h += '<div class="melding melding--succes"><p>Wij hebben ' + n + ' ' +
           (n === 1 ? 'contractsjabloon' : 'contractsjablonen') + ' voor u gemaakt.</p></div>';
@@ -756,6 +757,7 @@
       return h;
     },
     koppel: function (el, state, app) {
+      if (CS.eisenRapport) { CS.eisenRapport.koppel(el, state); }
       function melding(soort, tekst) {
         var m = el.querySelector('#resultaat-melding');
         if (m) { m.innerHTML = '<div class="melding melding--' + soort + '"><p>' + esc(tekst) + '</p></div>'; }

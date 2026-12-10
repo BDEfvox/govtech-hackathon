@@ -260,8 +260,9 @@
     return '' +
       '<div class="veld">' +
       '<label class="veld__label" for="aankoop-organisatie">Voor welke organisatie werkt u?</label>' +
+      '<div class="org-tegels" role="group" aria-label="Soort organisatie">' + orgTegels() + '</div>' +
       '<label class="verborgen" for="aankoop-organisatie-soort">Soort organisatie</label>' +
-      '<select class="keuze" id="aankoop-organisatie-soort">' + soortOpties() + '</select>' +
+      '<select class="keuze verborgen" id="aankoop-organisatie-soort" tabindex="-1" aria-hidden="true">' + soortOpties() + '</select>' +
       '<div class="zoeklijst">' +
       '<div class="rij">' +
       '<input class="invoer zoeklijst__invoer" id="aankoop-organisatie" type="text" role="combobox" autocomplete="off" ' +
@@ -363,6 +364,14 @@
     return html;
   }
 
+  // Tegels: eerst de soort organisatie kiezen, daarna zoeken in de lijst (zoals PR 40).
+  function orgTegels() {
+    return orgGroepen().map(function (g) {
+      var aan = orgFilter === g.id;
+      return '<button type="button" class="org-tegel' + (aan ? ' org-tegel--aan' : '') + '" data-org-soort="' + esc(g.id) + '" aria-pressed="' + (aan ? 'true' : 'false') + '">' + esc(g.label) + '</button>';
+    }).join('');
+  }
+
   function koppelCombobox(el, state, app) {
     var inv = el.querySelector('#aankoop-organisatie');
     var lijst = el.querySelector('#aankoop-organisatie-lijst');
@@ -449,6 +458,18 @@
 
     function toon(term) { bouw(term); zetOpen(true); }
     if (soortKeuze) soortKeuze.addEventListener('change', function () { orgFilter = soortKeuze.value; toon(''); });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-org-soort]'), function (t) {
+      t.addEventListener('click', function () {
+        var id = t.getAttribute('data-org-soort');
+        orgFilter = orgFilter === id ? '' : id;
+        if (soortKeuze) soortKeuze.value = orgFilter;
+        Array.prototype.forEach.call(el.querySelectorAll('[data-org-soort]'), function (x) {
+          var aan = x.getAttribute('data-org-soort') === orgFilter;
+          x.classList.toggle('org-tegel--aan', aan); x.setAttribute('aria-pressed', aan ? 'true' : 'false');
+        });
+        inv.value = ''; toon(''); inv.focus();
+      });
+    });
 
     function zetActief(i) {
       var oud = lijst.querySelector('.zoeklijst__optie--actief');
