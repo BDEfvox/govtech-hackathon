@@ -1,5 +1,7 @@
 # Kritiek op de SEAL-formule (seal-formule.yaml + bereken.py), CISO/BCM-invalshoek
 
+> **Historisch.** Stand 9 december 2026. Paden en aantallen horen bij de toenmalige doorrekening van de eerste formule.
+
 Alles hieronder is met scripts in `/home/claude/work/kritiek/` (a1_enum.py, a2_varianten.py, a3_U.py, a4_voorstel.py, a5_v2.py, a6_manip.py, a7_v2.py, a9_v2b.py, c1..c5, tabel2.py) gerekend; de replica van bereken.py geeft op alle 5000 combinaties identieke uitkomsten (0 afwijkingen). De 10 voorbeelden in de YAML slagen allemaal. Beschrijvingen van tenders staan niet in de csv: waar een treffer alleen uit de beschrijving komt, kan ik de signaalwoord-treffer niet zelf verifiëren (aangegeven).
 
 Wat niet uit de bestanden te verifiëren is: de externe feiten (EC Cloud III-gunning, NDS-Gartner-rapport, NCTV-duurbanden, BIO/ISO 22301-klassen). Die staan in de YAML als "gevonden", ik heb ze hier niet kunnen toetsen; BIO/ISO-opmerkingen zijn uit algemene kennis.

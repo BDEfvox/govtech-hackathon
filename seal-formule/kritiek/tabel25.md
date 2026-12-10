@@ -1,3 +1,7 @@
+# Doorrekening van 25 voorbeeldsystemen
+
+> **Historisch.** Stand 9 december 2026. De tabel hoort bij de [toenmalige doorrekening](ciso-rekenwerk.md) van de eerste formule.
+
 | systeem | (t,b,ti,u,g,c,o) | verwacht | mediaan | max | min | gew.som | taak<=tijd | lex | v2 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | DigiD (Logius) | 4,4,4,0,3,0,0 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 |

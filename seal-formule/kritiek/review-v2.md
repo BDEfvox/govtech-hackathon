@@ -1,5 +1,7 @@
 # Review SEAL-formule v2 (seal-formule.yaml + bereken.py)
 
+> **Historisch.** Stand 9 december 2026. Paden en aantallen horen bij de toenmalige doorrekening van formule v2.
+
 Reviewer: inkoopadviseur ICT / CISO-invalshoek. Alles hieronder is met scripts in `/home/claude/work/kritiek2/` gerekend (s1_25.py, s2_enum.py, s3_analyse.py, s4_more.py, s5_voorstellen.py, s6_sanne.py, variant.py; keuzes25.md = vooraf vastgelegde invoer). Het domein is volledig doorgerekend: 200.000 invoercombinaties (5 x 5 x 5 x 2 x 5 x 2 x 2 x 2 x 5 x 4 scopes). Alle 14 voorbeelden in de YAML slagen met bereken.py. Wat ik niet kon toetsen: de externe feiten (EC Cloud III, NDS/Gartner, NCTV, juridische artikelen). Geen juridisch oordeel.
 
 ## 0. Kern in vijf regels
