@@ -311,9 +311,20 @@
     return lijst(CS.veldgroepen).filter((g) => lijst(g.trefwoorden).some((tw) => trefwoordInKop(delen, tw))).map((g) => g.id);
   }
 
+  // kolomGroepen met geheugen per kolomkop. Leeft maar één aanroep, dus gewijzigde kolommen of veldgroepen tellen direct.
+  function groepenOnthouder() {
+    const perNaam = new Map();
+    return (kolom) => {
+      const naam = String(kolom?.naam ?? '');
+      let g = perNaam.get(naam);
+      if (!g) perNaam.set(naam, g = kolomGroepen(kolom));
+      return g;
+    };
+  }
+
   // Per aanwezige combinatie: {regel, kolommen}. Aanwezig = alle groepen van de regel komen voor in de kolommen.
-  function combinaties(state) {
-    const gr = lijst(state?.kolommen).filter(Boolean).map((k) => ({ k, g: kolomGroepen(k) }));
+  function combinaties(state, groepenVan = groepenOnthouder()) {
+    const gr = lijst(state?.kolommen).filter(Boolean).map((k) => ({ k, g: groepenVan(k) }));
     return lijst(CS.combinatieregels).flatMap((rg) => {
       const groepen = lijst(rg.groepen);
       const treffers = groepen.map((id) => gr.filter((x) => x.g.includes(id)).map((x) => x.k));
@@ -333,10 +344,10 @@
   const verhoog = (p, nv) => { if (!p.niveau || rang(nv) > rang(p.niveau)) p.niveau = nv; };
 
   // Bepaalt per kolom het niveau na opschaling per combinatie en welke kolommen losgekoppeld lager blijven.
-  function combiPlan(state) {
+  function combiPlan(state, groepenVan = groepenOnthouder()) {
     const basis = {}, plan = {};
     lijst(state?.kolommen).forEach((k) => { basis[k.id] = basisNiveau(state, k); });
-    combinaties(state).forEach((c) => {
+    combinaties(state, groepenVan).forEach((c) => {
       const nv = c.regel.minNiveau, reden = combiReden(c.regel);
       const schaalOp = (k) => {
         const p = planVoor(plan, k.id);
@@ -345,7 +356,7 @@
       };
       // Handmatig lager geplaatste leden mogen lager blijven, maar nooit samen een volledige combinatie vormen.
       const laag = c.kolommen.filter((k) => basis[k.id].handmatig && rang(basis[k.id].niveau) < rang(nv));
-      const laagDekking = () => lijst(c.regel.groepen).filter((id) => laag.some((k) => kolomGroepen(k).includes(id))).length;
+      const laagDekking = () => lijst(c.regel.groepen).filter((id) => laag.some((k) => groepenVan(k).includes(id))).length;
       while (laag.length && laagDekking() >= c.min) schaalOp(laag.shift());
       c.kolommen.forEach((k) => { if (laag.includes(k)) planVoor(plan, k.id).losgekoppeld = true; else schaalOp(k); });
     });
@@ -353,8 +364,8 @@
   }
 
   // ---------- kruisbesmetting (CS.kruisbesmetting): koppelsleutels die bestanden van twee organisaties verbinden ----------
-  function sleutelIdsVoorKop(naam, aanwezig) {
-    const gr = kolomGroepen({ naam });
+  function sleutelIdsVoorKop(naam, aanwezig, groepenVan) {
+    const gr = groepenVan({ naam });
     const heeft = {
       bsn: gr.includes('bsn'),
       'naam+geboortedatum': (gr.includes('naam') || gr.includes('geboortedatum')) && aanwezig.has('naam') && aanwezig.has('geboortedatum'),
@@ -368,12 +379,12 @@
   }
 
   // Per kolom: hoogste vereiste uit de koppelsleutels, met een reden per sleutel. Alleen verhogen, nooit verlagen.
-  function kruisPlan(state) {
+  function kruisPlan(state, groepenVan = groepenOnthouder()) {
     const plan = {}, sleutels = lijst(CS.kruisbesmetting?.sleutels);
     if (!sleutels.length) return plan;
     const kols = lijst(state?.kolommen).filter(Boolean);
-    const aanwezig = new Set(kols.flatMap(kolomGroepen));
-    kols.forEach((k) => sleutelIdsVoorKop(k.naam, aanwezig).forEach((id) => {
+    const aanwezig = new Set(kols.flatMap((k) => groepenVan(k)));
+    kols.forEach((k) => sleutelIdsVoorKop(k.naam, aanwezig, groepenVan).forEach((id) => {
       const sl = sleutels.find((x) => x.id === id);
       if (!sl || !niveau(sl.minSeal)) return;
       const p = planVoor(plan, k.id);
@@ -384,7 +395,8 @@
     return plan;
   }
 
-  function niveauVoorKolom(state, kolom, plan) {
+  // plan en kruis: de al gebouwde plannen over alle kolommen. Wie veel kolommen afloopt, bouwt ze één keer en geeft ze mee.
+  function niveauVoorKolom(state, kolom, plan, kruisAlle) {
     const uit = basisNiveau(state, kolom);
     if (!kolom) return uit;
     const p = (plan || combiPlan(state || {}))[kolom.id];
@@ -393,7 +405,7 @@
       uit.redenen = p.redenen.concat(uit.redenen);
     }
     if (p?.losgekoppeld) uit.losgekoppeld = true;
-    const kruis = kruisPlan(state || {})[kolom.id];
+    const kruis = (kruisAlle || kruisPlan(state || {}))[kolom.id];
     if (kruis?.niveau && uit.niveau !== 'uitzoeken' && !uit.handmatig && rang(kruis.niveau) > rang(uit.niveau)) {
       uit.niveau = kruis.niveau;
       uit.redenen = kruis.redenen.concat(uit.redenen);
@@ -404,9 +416,10 @@
   function compartimenten(state) {
     if (!state) return [];
     zorgVoorGroepen(state);
-    const perNiveau = {}, los = new Set(), plan = combiPlan(state);
+    const perNiveau = {}, los = new Set(), groepenVan = groepenOnthouder();
+    const plan = combiPlan(state, groepenVan), kruis = kruisPlan(state, groepenVan);
     lijst(state.kolommen).forEach((kolom) => {
-      const u = niveauVoorKolom(state, kolom, plan);
+      const u = niveauVoorKolom(state, kolom, plan, kruis);
       const e = { kolom, berekend: u.berekend, handmatig: u.handmatig, redenen: u.redenen };
       if (u.losgekoppeld) { e.losgekoppeld = true; los.add(u.niveau); }
       (perNiveau[u.niveau] ||= []).push(e);
