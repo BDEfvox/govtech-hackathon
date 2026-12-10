@@ -1,118 +1,102 @@
+// Herkenning van open plekken (src/meetregels.js) en getalnormalisatie (src/getallen.js).
 import test from 'node:test';
-import { deepEqual, equal, ok, match, doesNotMatch, notEqual } from 'node:assert/strict';
+import { deepEqual, equal, ok, match, notEqual, doesNotMatch } from 'node:assert/strict';
 import {
   SOORTEN, MEETREGELS, SOORT_REGELS, BEWIJSREGELS, SOORTEN_REGEL, MOMENTEN, VAGE_TERMEN,
   plekContext, deelIn, plekEenheid, bewijsVoor, vindVageTermen, sovDoelen, aanbestedingGroep,
 } from '../src/meetregels.js';
 import { normaliseerWaarde, zelfdeWaarde, waardeInTekst, hoeveelheden, woordNaarGetal } from '../src/getallen.js';
-import { lees, laadTestCorpus } from './hulp.js';
+import { lees, laadTestCorpus, clausuleMet, velden } from './hulp.js';
 
 const selectie = lees('data/selectie-zaaksysteem-saas.json');
 const corpus = laadTestCorpus();
 
+/** De indeling van de open plek in een losse zin. */
+function losseZin(tekst) {
+  const c = clausuleMet(tekst);
+  return deelIn(plekContext(c, c.openPlekken[0]));
+}
+
 const plekken = () => selectie.gekozen.flatMap((c) => (c.clausule.openPlekken ?? []).map((p) => ({ c, p })));
 
-// Verwacht per open plek: [clausule, lid, label, soort, grootheid of feit of regel]. Alle 87 staan erin; de 40 met soort onbekend hebben (nog) geen meetregel.
-// Drie soorten afwijkingen van de tabel van PR 11 staan hieronder bij de regel met hun reden (verwerkersmodel, uiterste datum, boetepercentage).
-const VERWACHT = [
-  ['begrippen',9,'percentage, voorstel 10','onbekend', null],
-  ['begrippen',14,'aantal','onbekend', null],
-  ['voorwerp',2,'aantal','onbekend', null],
-  ['duur',0,'ingangsdatum','aanbestedingsfeit','ingangsdatum'],
-  ['duur',0,'aantal jaren','aanbestedingsfeit','looptijd'],
-  ['duur',1,'aantal','aanbestedingsfeit','verlengingen-aantal'],
-  ['duur',1,'aantal maanden','aanbestedingsfeit','verlengingsduur'],
-  ['voorwaarden',0,'GIBIT (gemeenten, versie noemen) of ARBIT-2022 (Rijk), met de versie','aanbestedingsfeit','algemene-voorwaarden'],
-  ['voorwaarden',2,'arrondissement','aanbestedingsfeit','arrondissement'],
-  // Afwijking van de tabel van PR 11 (10 dec): "volgens het model [VNG of rijksmodel]" vraagt welk model verwerkersovereenkomst
-  // geldt. Dat is hetzelfde aanbestedingsfeit als in bijlage B (uit de bestuurslaag), geen onbekende plek.
-  ['verwerkersrelatie',1,'VNG of rijksmodel','aanbestedingsfeit','verwerkersovereenkomst'],
-  ['geheimhouding',0,'aantal','meetwaarde','geheimhoudingsduur'],
-  ['geheimhouding',3,'bedrag','beleidskeuze','beleid-boetebedrag'],
-  ['locatie-2',3,'aantal','onbekend', null],
-  ['incidenten',1,'aantal','meetwaarde','meldtermijn-incident'],
-  ['backup',0,'aantal uur','meetwaarde','hersteltijd'],
-  ['backup',0,'periode','meetwaarde','herstelpunt'],
-  ['backup',2,'termijn','onbekend', null],
-  ['audit-2',1,'aantal','onbekend', null],
-  ['audit-2',1,'aantal','onbekend', null],
-  ['audit-2',4,'aantal','onbekend', null],
-  // Afwijking van de tabel van PR 11: een uiterste datum is geen ingangsdatum. Met "datum" als ingangsdatum kreeg deze plek
-  // de ingangsdatum van het contract ingevuld (vulFeit). Een kaal label "datum" is alleen de ingangsdatum na "gaat in op".
-  ['bewijs',3,'datum','onbekend', null],
-  ['beschikbaarheid',0,'percentage','meetwaarde','beschikbaarheid'],
-  // Afwijking van de tabel van PR 11: de hoogte van een boete als deel van de vergoeding is een beleidskeuze, net als een
-  // boetebedrag (regel beleid-boetepercentage). Ook dan stelt het systeem geen waarde voor; de inkoper vult in.
-  ['beschikbaarheid',1,'percentage','beleidskeuze','beleid-boetepercentage'],
-  ['beschikbaarheid',1,'tiende procent','beleidskeuze','beleid-boetepercentage'],
-  ['beschikbaarheid',1,'percentage','beleidskeuze','beleid-boetepercentage'],
-  ['helpdesk',0,'tijden','meetwaarde','helpdesktijden'],
-  ['logboek',2,'aantal','onbekend', null],
-  ['meldplichten',1,'aantal, voorstel 30','onbekend', null],
-  ['opschortingsmiddel',1,'aantal, voorstel 24','onbekend', null],
-  ['opschortingsmiddel',2,'aantal','onbekend', null],
-  ['zeggenschap',0,'aantal','meetwaarde','meldtermijn-zeggenschap'],
-  ['zeggenschap',3,'aantal, voorstel 6','onbekend', null],
-  ['zeggenschap',3,'aantal, voorstel 12','onbekend', null],
-  ['subverwerkers-2',1,'aantal','onbekend', null],
-  ['dataoverdracht',2,'termijn','meetwaarde','overdrachtstermijn'],
-  ['dataoverdracht',2,'aantal','onbekend', null],
-  ['exitplan-3',1,'termijn','onbekend', null],
-  ['exitplan-3',2,'aantal','onbekend', null],
-  ['exitplan-3',3,'termijn','onbekend', null],
-  ['exitplan-3',3,'termijn','onbekend', null],
-  ['vernietiging',0,'termijn','meetwaarde','vernietigingstermijn'],
-  ['prijs',2,'moment en wijze','aanbestedingsfeit','facturering'],
-  ['aansprakelijkheid',0,"afwijking of 'geen'",'aanbestedingsfeit','aansprakelijkheid'],
-  ['aansprakelijkheid',2,'aantal','onbekend', null],
-  ['aansprakelijkheid',2,'bedrag','onbekend', null],
-  ['aansprakelijkheid',3,'bedrag','onbekend', null],
-  ['sancties',0,'bedrag','beleidskeuze','beleid-boetebedrag'],
-  ['sancties',1,'bedrag','beleidskeuze','beleid-boetebedrag'],
-  // Boetepercentage: zie de toelichting bij beschikbaarheid.
-  ['sancties',1,'percentage','beleidskeuze','beleid-boetepercentage'],
-  ['sancties',4,'aantal, voorstel 24','onbekend', null],
-  ['ict-subverwerkers',2,'aantal','onbekend', null],
-  ['ict-beschikbaarheid',0,'percentage','meetwaarde','beschikbaarheid'],
-  ['ict-beschikbaarheid',1,'uren','meetwaarde','hersteltijd'],
-  ['ict-beschikbaarheid',1,'minuten','meetwaarde','herstelpunt'],
-  ['ict-toegankelijkheid',1,'aantal','meetwaarde','hersteltermijn-toegankelijkheid'],
-  ['arch-bewaren-vernietigen',3,'aantal','onbekend', null],
-  ['ict-toegangslogging',3,'aantal','onbekend', null],
-  ['ict-product-einde-ondersteuning',1,'aantal','onbekend', null],
-  ['ict-product-einde-ondersteuning',2,'aantal','onbekend', null],
-  ['ict-product-einde-ondersteuning',2,'percentage','onbekend', null],
-  ['sanctiebestendigheid',1,'aantal','meetwaarde','overgangsperiode-sanctie'],
-  ['percelen-datacompartiment',1,'aantal','onbekend', null],
-  ['marktconsultatie',1,'aantal','beleidskeuze','beleid-aantal-aanbieders'],
-  ['groeipad-seal',0,'startniveau','profielkeuze','profiel-niveau'],
-  // Uiterste datum voor het doelniveau, geen ingangsdatum: zie de toelichting bij bewijs.
-  ['groeipad-seal',0,'datum','onbekend', null],
-  ['groeipad-seal',0,'doelniveau','profielkeuze','profiel-niveau'],
-  ['groeipad-seal',2,'bedrag','beleidskeuze','beleid-boetebedrag'],
-  ['gunning-soevereiniteit',0,'percentage','beleidskeuze','beleid-gunningsgewicht'],
-  ['exit-portabiliteit',0,'termijn','meetwaarde','exporttermijn'],
-  ['exit-portabiliteit',3,'omvang','beleidskeuze','beleid-omvang-proefmigratie'],
-  ['ketenafhankelijkheid-laag',2,'aantal','onbekend', null],
-  // Uiterste datum voor voorwaardelijk bewijs, geen ingangsdatum: zie de toelichting bij bewijs.
-  ['bewijs-actueel',1,'datum','onbekend', null],
-  ['bijlage-b',0,'VNG Standaard Verwerkersovereenkomst Gemeenten of het rijksmodel','aanbestedingsfeit','verwerkersovereenkomst'],
-  ['bijlage-c',0,'percentage per maand','meetwaarde','beschikbaarheid'],
-  ['bijlage-c',0,'methode die {{opdrachtgever}} kan controleren','onbekend', null],
-  ['bijlage-c',0,'lijst of geen','onbekend', null],
-  ['bijlage-c',1,'uren','meetwaarde','hersteltijd'],
-  ['bijlage-c',1,'periode','meetwaarde','herstelpunt'],
-  ['bijlage-c',2,'dagen en tijden','meetwaarde','helpdesktijden'],
-  ['bijlage-c',2,'','meetwaarde','storingsdienst'],
-  ['bijlage-c',3,'frequentie','meetwaarde','rapportagefrequentie'],
-  // Boetepercentage: zie de toelichting bij beschikbaarheid.
-  ['bijlage-c',4,'percentage van de maandvergoeding','beleidskeuze','beleid-boetepercentage'],
-  ['bijlage-c',4,'versleuteld transport, toegangsbeheer, logging, patchbeheer','onbekend', null],
-  ['bijlage-d',2,'tabel door Leverancier','inschrijver','inschrijver-vult-in'],
-  ['bijlage-e',0,'peildatum','onbekend', null],
-  ['bijlage-e',0,'aantal, voorstel 12','onbekend', null],
-  ['bijlage-f',1,'exitplan van Leverancier','inschrijver','inschrijver-vult-in'],
-];
+// Verwacht per open plek, per clausule in de volgorde van de selectie: [lid, label, soort, grootheid, feit of regel].
+// Alle 87 staan erin; zonder soort betekent onbekend: er is (nog) geen meetregel.
+const [FEIT, METEN, BELEID] = ['aanbestedingsfeit', 'meetwaarde', 'beleidskeuze'];
+const [PROFIEL, INSCHRIJVER] = ['profielkeuze', 'inschrijver'];
+const VERWACHT = {
+  begrippen: [[9, 'percentage, voorstel 10'], [14, 'aantal']],
+  voorwerp: [[2, 'aantal']],
+  duur: [
+    [0, 'ingangsdatum', FEIT, 'ingangsdatum'], [0, 'aantal jaren', FEIT, 'looptijd'], [1, 'aantal', FEIT, 'verlengingen-aantal'],
+    [1, 'aantal maanden', FEIT, 'verlengingsduur'],
+  ],
+  voorwaarden: [
+    [0, 'GIBIT (gemeenten, versie noemen) of ARBIT-2022 (Rijk), met de versie', FEIT, 'algemene-voorwaarden'],
+    [2, 'arrondissement', FEIT, 'arrondissement'],
+  ],
+  // "volgens het model [VNG of rijksmodel]" vraagt welk model verwerkersovereenkomst geldt: hetzelfde feit als in bijlage B
+  // (uit de bestuurslaag), geen onbekende plek.
+  verwerkersrelatie: [[1, 'VNG of rijksmodel', FEIT, 'verwerkersovereenkomst']],
+  geheimhouding: [[0, 'aantal', METEN, 'geheimhoudingsduur'], [3, 'bedrag', BELEID, 'beleid-boetebedrag']],
+  'locatie-2': [[3, 'aantal']],
+  incidenten: [[1, 'aantal', METEN, 'meldtermijn-incident']],
+  backup: [[0, 'aantal uur', METEN, 'hersteltijd'], [0, 'periode', METEN, 'herstelpunt'], [2, 'termijn']],
+  'audit-2': [[1, 'aantal'], [1, 'aantal'], [4, 'aantal']],
+  // Een uiterste datum is geen ingangsdatum, anders vulde vulFeit hier de ingangsdatum van het contract in. Een kaal label
+  // "datum" is alleen de ingangsdatum na "gaat in op". Ook zo bij groeipad-seal en bewijs-actueel.
+  bewijs: [[3, 'datum']],
+  // De hoogte van een boete als deel van de vergoeding is een beleidskeuze, net als een boetebedrag: het systeem stelt
+  // dan geen waarde voor, de inkoper vult in. Ook zo bij sancties en bijlage-c.
+  beschikbaarheid: [
+    [0, 'percentage', METEN, 'beschikbaarheid'], [1, 'percentage', BELEID, 'beleid-boetepercentage'],
+    [1, 'tiende procent', BELEID, 'beleid-boetepercentage'], [1, 'percentage', BELEID, 'beleid-boetepercentage'],
+  ],
+  helpdesk: [[0, 'tijden', METEN, 'helpdesktijden']],
+  logboek: [[2, 'aantal']],
+  meldplichten: [[1, 'aantal, voorstel 30']],
+  opschortingsmiddel: [[1, 'aantal, voorstel 24'], [2, 'aantal']],
+  zeggenschap: [[0, 'aantal', METEN, 'meldtermijn-zeggenschap'], [3, 'aantal, voorstel 6'], [3, 'aantal, voorstel 12']],
+  'subverwerkers-2': [[1, 'aantal']],
+  dataoverdracht: [[2, 'termijn', METEN, 'overdrachtstermijn'], [2, 'aantal']],
+  'exitplan-3': [[1, 'termijn'], [2, 'aantal'], [3, 'termijn'], [3, 'termijn']],
+  vernietiging: [[0, 'termijn', METEN, 'vernietigingstermijn']],
+  prijs: [[2, 'moment en wijze', FEIT, 'facturering']],
+  aansprakelijkheid: [[0, "afwijking of 'geen'", FEIT, 'aansprakelijkheid'], [2, 'aantal'], [2, 'bedrag'], [3, 'bedrag']],
+  sancties: [
+    [0, 'bedrag', BELEID, 'beleid-boetebedrag'], [1, 'bedrag', BELEID, 'beleid-boetebedrag'],
+    [1, 'percentage', BELEID, 'beleid-boetepercentage'], [4, 'aantal, voorstel 24'],
+  ],
+  'ict-subverwerkers': [[2, 'aantal']],
+  'ict-beschikbaarheid': [
+    [0, 'percentage', METEN, 'beschikbaarheid'], [1, 'uren', METEN, 'hersteltijd'], [1, 'minuten', METEN, 'herstelpunt'],
+  ],
+  'ict-toegankelijkheid': [[1, 'aantal', METEN, 'hersteltermijn-toegankelijkheid']],
+  'arch-bewaren-vernietigen': [[3, 'aantal']],
+  'ict-toegangslogging': [[3, 'aantal']],
+  'ict-product-einde-ondersteuning': [[1, 'aantal'], [2, 'aantal'], [2, 'percentage']],
+  sanctiebestendigheid: [[1, 'aantal', METEN, 'overgangsperiode-sanctie']],
+  'percelen-datacompartiment': [[1, 'aantal']],
+  marktconsultatie: [[1, 'aantal', BELEID, 'beleid-aantal-aanbieders']],
+  'groeipad-seal': [
+    [0, 'startniveau', PROFIEL, 'profiel-niveau'], [0, 'datum'], [0, 'doelniveau', PROFIEL, 'profiel-niveau'],
+    [2, 'bedrag', BELEID, 'beleid-boetebedrag'],
+  ],
+  'gunning-soevereiniteit': [[0, 'percentage', BELEID, 'beleid-gunningsgewicht']],
+  'exit-portabiliteit': [[0, 'termijn', METEN, 'exporttermijn'], [3, 'omvang', BELEID, 'beleid-omvang-proefmigratie']],
+  'ketenafhankelijkheid-laag': [[2, 'aantal']],
+  'bewijs-actueel': [[1, 'datum']],
+  'bijlage-b': [[0, 'VNG Standaard Verwerkersovereenkomst Gemeenten of het rijksmodel', FEIT, 'verwerkersovereenkomst']],
+  'bijlage-c': [
+    [0, 'percentage per maand', METEN, 'beschikbaarheid'], [0, 'methode die {{opdrachtgever}} kan controleren'],
+    [0, 'lijst of geen'], [1, 'uren', METEN, 'hersteltijd'], [1, 'periode', METEN, 'herstelpunt'],
+    [2, 'dagen en tijden', METEN, 'helpdesktijden'], [2, '', METEN, 'storingsdienst'],
+    [3, 'frequentie', METEN, 'rapportagefrequentie'], [4, 'percentage van de maandvergoeding', BELEID, 'beleid-boetepercentage'],
+    [4, 'versleuteld transport, toegangsbeheer, logging, patchbeheer'],
+  ],
+  'bijlage-d': [[2, 'tabel door Leverancier', INSCHRIJVER, 'inschrijver-vult-in']],
+  'bijlage-e': [[0, 'peildatum'], [0, 'aantal, voorstel 12']],
+  'bijlage-f': [[1, 'exitplan van Leverancier', INSCHRIJVER, 'inschrijver-vult-in']],
+};
 
 test('de selectie heeft 87 open plekken en elke positie wijst naar een [INVULLEN…]', () => {
   const alle = plekken();
@@ -126,15 +110,16 @@ test('de selectie heeft 87 open plekken en elke positie wijst naar een [INVULLEN
 
 test('alle 87 open plekken krijgen de verwachte soort; wat geen meetregel heeft blijft onbekend (nooit stil ingedeeld)', () => {
   const alle = plekken();
-  equal(VERWACHT.length, alle.length);
+  const verwacht = Object.entries(VERWACHT).flatMap(([id, rijen]) => rijen.map((rij) => [id, ...rij]));
+  equal(verwacht.length, alle.length);
   alle.forEach(({ c, p }, i) => {
-    const [id, lid, label, soort, wat] = VERWACHT[i];
+    const [id, lid, label, soort = 'onbekend', wat] = verwacht[i];
     equal(c.id, id);
     equal(p.lid, lid);
     equal(p.label, label);
     const d = deelIn(plekContext(c.clausule, p));
     equal(d.soort, soort, `${id} "${label}"`);
-    equal(d.grootheid ?? d.feit ?? d.regel, wat, `${id} "${label}"`);
+    equal(d.grootheid ?? d.feit ?? d.regel, wat ?? null, `${id} "${label}"`);
   });
 });
 
@@ -146,10 +131,7 @@ test('een open plek zonder label (Storingsdienst: [INVULLEN]) wordt herkend aan 
 });
 
 test('een onbekend label wordt nooit stil ingedeeld: soort onbekend met uitleg', () => {
-  const tekst = 'De leverancier schildert het gebouw [INVULLEN: kleur].';
-  const start = tekst.indexOf('[');
-  const c = { tekst: [tekst] };
-  const d = deelIn(plekContext(c, { lid: 0, label: 'kleur', start, eind: tekst.indexOf(']') + 1 }));
+  const d = losseZin('De leverancier schildert het gebouw [INVULLEN: kleur].');
   equal(d.soort, 'onbekend');
   match(d.toelichting, /in te vullen door inkoper/);
   equal(deelIn(null).soort, 'onbekend');
@@ -268,4 +250,148 @@ test('waarde in tekst: getalgrenzen en tijden', () => {
   ok(waardeInTekst('maandelijks', 'een rapportage per maand'));
   ok(!waardeInTekst('maandelijks', 'een rapportage per jaar'));
   deepEqual(hoeveelheden('8.00 uur tot 17.00 uur'), [{ tijd: '08:00' }, { tijd: '17:00' }]);
+});
+
+// ---------------------------------------------------------------------------------------------
+// De bibliotheek van 141 (contracten/regels/eisen.yaml) naast die van 9 dec (119). De oude teksten staan in de opnames
+// (ui/proef/meetbaar-*.json), de nieuwe in data/clausules.json. Per aangepaste regel worden de oude en de nieuwe zin
+// allebei herkend. De ids zoeken alleen de testdata op; de herkenning zelf kijkt nooit naar het id.
+
+const nieuw = lees('data/clausules.json');
+const oud = new Map();
+// De 119 ids van 9 dec: gekozen plus afvallers van een opname (dat is de hele bibliotheek van toen).
+const oudeIds = new Set();
+for (const f of ['ui/proef/meetbaar-zaaksysteem-saas.json', 'ui/proef/meetbaar-bag-purmerend.json']) {
+  const m = lees(f).meetbaar;
+  equal(m.selectie.bibliotheek.aantal, 119, f);
+  for (const c of m.clausules) { oud.set(c.id, c); oudeIds.add(c.id); }
+  for (const a of m.selectie.afvallers) oudeIds.add(a.id);
+}
+const perIdNieuw = new Map(nieuw.clausules.map((c) => [c.id, c]));
+
+/** Indeling van open plek nr `i` van een clausule. */
+function deel(c, i) {
+  const ctx = plekContext(c, c.openPlekken[i]);
+  return { ctx, ...deelIn(ctx) };
+}
+const naam = (d) => d.grootheid ?? d.feit ?? d.regel ?? d.soort;
+
+test('de API kent 141 clausules; alle 119 ids van 9 dec bestaan nog', () => {
+  equal(nieuw.aantal, nieuw.clausules.length);
+  equal(nieuw.aantal, 141);
+  equal(oudeIds.size, 119);
+  for (const id of oudeIds) ok(perIdNieuw.has(id), id);
+});
+
+test('meldtermijn incident: "uur na ontdekking" (9 dec) en "meldt elk incident … binnen [] uur nadat" (141)', () => {
+  equal(naam(deel(oud.get('incidenten'), 0)), 'meldtermijn-incident');
+  const n = deel(perIdNieuw.get('incidenten'), 0);
+  equal(naam(n), 'meldtermijn-incident');
+  deepEqual(plekEenheid(n.ctx, n.grootheid), { vorm: 'getal', eenheden: ['uur'] });
+  // Niveau 0: "Leverancier meldt een incident binnen [] uur aan de contactpersoon" is dezelfde grootheid.
+  equal(naam(deel(perIdNieuw.get('beveiliging-0'), 0)), 'meldtermijn-incident');
+  // Het woord incident moet in dezelfde zin staan als "meldt … binnen".
+  const los = losseZin('Er was een incident. Leverancier meldt de wijziging binnen [INVULLEN: aantal] uur.');
+  equal(los.soort, 'onbekend');
+});
+
+test('meldtermijn zeggenschap: "maanden vooraf" (9 dec) en "maanden voor de wijziging" (141); de andere termijnen niet', () => {
+  equal(naam(deel(oud.get('zeggenschap'), 0)), 'meldtermijn-zeggenschap');
+  const z = perIdNieuw.get('zeggenschap');
+  equal(naam(deel(z, 0)), 'meldtermijn-zeggenschap');
+  // "binnen [] maanden na melding … ontbinden" en "ten hoogste [] maanden" (overstap) zijn andere grootheden: onbekend.
+  equal(deel(z, 1).soort, 'onbekend');
+  equal(deel(z, 2).soort, 'onbekend');
+});
+
+test('overgangsperiode bij sancties: "overgangsperiode van ten minste []" (9 dec) en "blijft de dienst … [] maanden werken" (141)', () => {
+  equal(naam(deel(oud.get('sanctiebestendigheid'), 0)), 'overgangsperiode-sanctie');
+  const n = deel(perIdNieuw.get('sanctiebestendigheid'), 0);
+  equal(naam(n), 'overgangsperiode-sanctie');
+  deepEqual(plekEenheid(n.ctx, n.grootheid), { vorm: 'getal', eenheden: ['maand'] });
+  // Zonder sanctie of blokkade in het lid is "blijft de dienst … maanden werken" geen overgangsperiode bij sancties.
+  const los = losseZin('Kan dat niet, dan blijft de dienst bovendien ten minste [INVULLEN: aantal] maanden werken.');
+  equal(los.soort, 'onbekend');
+});
+
+test('verwerkersovereenkomst: "volgens het model [INVULLEN: VNG of rijksmodel]" (141) is het aanbestedingsfeit', () => {
+  const d = deel(perIdNieuw.get('verwerkersrelatie'), 0);
+  velden(d, { soort: 'aanbestedingsfeit', feit: 'verwerkersovereenkomst' });
+  // Het oude label (bijlage B) blijft herkend.
+  equal(deel(oud.get('bijlage-b'), 0).feit, 'verwerkersovereenkomst');
+});
+
+test('ingangsdatum: een kaal label "datum" alleen bij "gaat in op"; een uiterste datum voor bewijs is geen ingangsdatum', () => {
+  equal(deel(oud.get('duur'), 0).feit, 'ingangsdatum');
+  equal(deel(perIdNieuw.get('duur'), 0).feit, 'ingangsdatum');
+  const gaatIn = losseZin('De overeenkomst gaat in op [INVULLEN: datum].');
+  equal(gaatIn.feit, 'ingangsdatum');
+  // 141: "Voorwaardelijk bewijs … geldt tot uiterlijk [INVULLEN: datum]" zou anders de ingangsdatum van het contract krijgen.
+  for (const id of ['bewijs', 'bewijs-actueel', 'groeipad-seal']) {
+    const c = perIdNieuw.get(id);
+    const i = c.openPlekken.findIndex((p) => p.label === 'datum');
+    const d = deel(c, i);
+    equal(d.soort, 'onbekend', id);
+    match(d.toelichting, /in te vullen door inkoper/, id);
+  }
+});
+
+test('boete als deel van de vergoeding (141) is een beleidskeuze; het boetebedrag blijft dat ook', () => {
+  const b = perIdNieuw.get('beschikbaarheid');
+  equal(naam(deel(b, 0)), 'beschikbaarheid');
+  for (const i of [1, 2, 3]) equal(deel(b, i).regel, 'beleid-boetepercentage', `beschikbaarheid#${i}`);
+  const s = perIdNieuw.get('sancties');
+  deepEqual([0, 1, 2].map((i) => deel(s, i).regel), ['beleid-boetebedrag', 'beleid-boetebedrag', 'beleid-boetepercentage']);
+  equal(deel(s, 3).soort, 'onbekend');
+  // Een percentage zonder boete in de zin blijft onbekend (prijsverhoging, stemrechten).
+  const prijs = losseZin('Een prijsverhoging boven [INVULLEN: percentage] per jaar is niet toegestaan.');
+  equal(prijs.soort, 'onbekend');
+  equal(deel(oud.get('geheimhouding'), 1).regel, 'beleid-boetebedrag');
+});
+
+test('Octavians standaardwaarde in het label (", voorstel 6") telt niet mee voor de herkenning', () => {
+  const z = perIdNieuw.get('zeggenschap');
+  const { ctx } = deel(z, 1);
+  velden(ctx, { labelVolledig: 'aantal, voorstel 6', label: 'aantal' });
+  const d = losseZin('Leverancier kan het contract [INVULLEN: aantal, voorstel 2] keer verlengen.');
+  equal(d.feit, 'verlengingen-aantal');
+});
+
+test('geen terugval: elke grootheid en elk feit van een clausule van 9 dec wordt in de tekst van 141 nog herkend', () => {
+  const herkend = (c) => new Set(c.openPlekken.map((p) => deelIn(plekContext(c, p))).filter((d) => d.soort !== 'onbekend').map(naam));
+  const weg = [];
+  let getoetst = 0;
+  for (const [id, c] of oud) {
+    const nu = herkend(perIdNieuw.get(id));
+    for (const g of herkend(c)) { getoetst++; if (!nu.has(g)) weg.push(`${id}: ${g}`); }
+  }
+  deepEqual(weg, []);
+  // De toets is niet leeg: de oude teksten uit de opnames geven echt herkende plekken (zaaksysteem en BAG samen).
+  ok(getoetst >= 30, `${getoetst} herkende (clausule, grootheid of feit)-paren`);
+});
+
+test('de 22 nieuwe clausules: herkend wat onder een bestaande regel valt, de rest onbekend met uitleg', () => {
+  const nieuweIds = nieuw.clausules.map((c) => c.id).filter((id) => !oudeIds.has(id));
+  equal(nieuweIds.length, 22);
+  const tabel = Object.fromEntries(nieuweIds.map((id) => {
+    const c = perIdNieuw.get(id);
+    return [id, c.openPlekken.map((p) => naam(deelIn(plekContext(c, p))))];
+  }));
+  deepEqual(Object.fromEntries(Object.entries(tabel).filter(([, v]) => v.length)), {
+    begrippen: ['onbekend', 'onbekend'],
+    bewijs: ['onbekend'],
+    logboek: ['onbekend'],
+    meldplichten: ['onbekend'],
+    opschortingsmiddel: ['onbekend', 'onbekend'],
+    sancties: ['beleid-boetebedrag', 'beleid-boetebedrag', 'beleid-boetepercentage', 'onbekend'],
+    'ict-toegangslogging': ['onbekend'],
+    'ict-product-einde-ondersteuning': ['onbekend', 'onbekend', 'onbekend'],
+  });
+  for (const id of nieuweIds) {
+    const c = perIdNieuw.get(id);
+    for (const p of c.openPlekken) {
+      const d = deelIn(plekContext(c, p));
+      if (d.soort === 'onbekend') match(d.toelichting, /in te vullen door inkoper/, id);
+    }
+  }
 });
