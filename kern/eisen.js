@@ -224,8 +224,15 @@ export function kiesEisen(bundel, invoer, niveau, bibliotheekstand) {
   Object.keys(stand).sort().forEach((id) => {
     const s = stand[id];
     if (!id.startsWith('kantoor-') || !s.eis || s.status !== 'rechtmatig') return;
-    uit.push(maak(id, null, s.eis, { status: 'gekozen', regel: 'R-KANTOOR', vorm: s.eis.vorm || 'contract', openVraag: null,
-      reden: 'Door het Kantoor toegevoegd aan de bibliotheek (zaak ' + s.zaakId + ').' }));
+    // De afbakening die het Kantoor meegaf: alleen voor deze tendersoorten of deze niveaus. Zonder afbakening geldt de eis overal.
+    const soorten = [inv.tendersoort, ...(inv.extraTendersoorten || [])].filter(Boolean);
+    const buitenSoort = s.eis.tendersoorten?.length && !soorten.some((x) => s.eis.tendersoorten.includes(x));
+    const buitenNiveau = s.eis.niveaus?.length && !s.eis.niveaus.includes(niveau);
+    const basis = { regel: 'R-KANTOOR', vorm: s.eis.vorm || 'contract', openVraag: null };
+    uit.push(maak(id, null, s.eis, buitenSoort || buitenNiveau
+      ? { ...basis, status: 'afgevallen', reden: 'Door het Kantoor toegevoegd (zaak ' + s.zaakId + '), maar alleen voor '
+        + (buitenSoort ? 'andere soorten inkoop' : 'niveau ' + s.eis.niveaus.join(' en ')) + '.' }
+      : { ...basis, status: 'gekozen', reden: 'Door het Kantoor toegevoegd aan de bibliotheek (zaak ' + s.zaakId + ').' }));
   });
   return uit;
 }

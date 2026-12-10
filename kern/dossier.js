@@ -101,6 +101,15 @@ export function controleerNieuweEis(e, code, melding) {
     || (e.vorm && !VORMEN.includes(e.vorm))) throw new KernFout(code, melding);
   const uit = { titel: e.titel.trim(), tekst: e.tekst.map((t) => t.trim()), hoofdstuk: tekstVan(e.hoofdstuk) || EIGEN_HOOFDSTUK, bron: tekstVan(e.bron) };
   if (e.vorm) uit.vorm = e.vorm;
+  // De afbakening (alleen het Kantoor gebruikt haar): voor welke tendersoorten en niveaus de eis geldt.
+  if (e.tendersoorten != null) {
+    if (!Array.isArray(e.tendersoorten) || !e.tendersoorten.every((x) => tekstVan(x))) throw new KernFout(code, 'De tendersoorten van een eis zijn een lijst met id\'s.');
+    if (e.tendersoorten.length) uit.tendersoorten = [...new Set(e.tendersoorten)];
+  }
+  if (e.niveaus != null) {
+    if (!Array.isArray(e.niveaus) || !e.niveaus.every((x) => [2, 3, 4].includes(x))) throw new KernFout(code, 'De niveaus van een eis zijn een lijst uit 2, 3 en 4.');
+    if (e.niveaus.length) uit.niveaus = [...new Set(e.niveaus)].sort();
+  }
   return uit;
 }
 
@@ -203,6 +212,29 @@ function neemMee(eisen, vorige) {
 }
 
 /** Rekent niveau, eisen en poort uit de invoer, de wijzigingen en de bibliotheekstand. Geeft een nieuw dossier. */
+// Kan een onbeantwoorde vraag over gegevens de eisenlijst nog veranderen? De kern rekent de lijst uit met 'ja' en
+// met 'nee' en vergelijkt. Verandert niveau noch lijst, dan zegt de melding dat de vraag kan blijven staan.
+function vulKanVeranderen(bundel, reken, dossier, niveau, eisen) {
+  const open = niveau.meldingen.filter((m) => m.code === 'gegevens-onbekend' && m.kanVeranderen);
+  if (!open.length) return;
+  const gekozen = (lijst) => lijst.filter((e) => e.status === 'gekozen').map((e) => e.id).join(' ');
+  const nu = gekozen(eisen);
+  const met = (id, antwoord) => {
+    const proef = { ...dossier, invoer: { ...dossier.invoer, gegevens: { ...dossier.invoer.gegevens, [id]: antwoord } } };
+    const n = kopie(reken.bepaalNiveau(proef.invoer));
+    pasNiveauToe(n, kopie(dossier.wijzigingen));
+    return gekozen(kiesMetToevoegingen(reken, proef, n.geldend));
+  };
+  open.forEach((m) => {
+    const id = m.veld.slice('gegevens.'.length);
+    m.kanVeranderen.eisen = met(id, 'ja') !== nu || met(id, 'nee') !== nu;
+    if (!m.kanVeranderen.niveau && !m.kanVeranderen.eisen) {
+      const naam = bundel.gegevenssoorten.find((g) => g.id === id)?.naam || id;
+      m.tekst = bundel.teksten.meldingen.gegevens_onbekend_verandert_niets.replace('{naam}', naam);
+    }
+  });
+}
+
 export function herbereken(bundel, reken, dossier) {
   const uit = kopie(dossier);
   const niveau = kopie(reken.bepaalNiveau(uit.invoer));
@@ -210,6 +242,7 @@ export function herbereken(bundel, reken, dossier) {
   niveau.streef = Math.max(niveau.streef, niveau.geldend);
 
   const eisen = kiesMetToevoegingen(reken, uit, niveau.geldend);
+  vulKanVeranderen(bundel, reken, uit, niveau, eisen);
   pasWeghalenToe(eisen, uit.wijzigingen);
   neemMee(eisen, uit.eisen);
   uit.niveau = niveau;
@@ -360,13 +393,13 @@ const OBJECT = (v, pad) => { if (!isObject(v)) throw onleesbaar(pad, 'een object
 const NIVEAU = keuze(2, 3, 4), KLASSE = keuze(1, 2, 3, 4), ERNST = keuze('info', 'let-op', 'blokkeert');
 const ANTWOORD = keuze(...ANTWOORDEN), TEKSTEN = lijst(T), TEKST_OF_NIETS = ofNull(T);
 const DOOR = vorm({ wie: T, rol: keuze('ambtenaar', 'jurist', 'kantoor'), wanneer: T }, { functie: T });
-const NIEUWE_EIS = vorm({ titel: T, tekst: TEKSTEN, hoofdstuk: T, bron: T }, { vorm: keuze(...VORMEN) });
+const NIEUWE_EIS = vorm({ titel: T, tekst: TEKSTEN, hoofdstuk: T, bron: T }, { vorm: keuze(...VORMEN), tendersoorten: TEKSTEN, niveaus: lijst(NIVEAU) });
 const BRONVERWIJZING = vorm({ id: T, titel: T, soort: T, plaats: T });
 const ZEKERHEID = vorm({ procent: G, regel: T, uitleg: T });
 const PLEK = vorm({ id: T, lid: G, label: T, grootheid: TEKST_OF_NIETS, status: keuze('open', 'voorgesteld', 'akkoord', 'eigen-waarde', 'afgewezen'),
   waarde: TEKST_OF_NIETS, citaat: TEKST_OF_NIETS, bron: ofNull(BRONVERWIJZING), zekerheid: ofNull(ZEKERHEID),
   alternatieven: lijst(vorm({ waarde: T, citaat: T, bron: BRONVERWIJZING, zekerheid: ZEKERHEID })),
-  oordeel: ofNull(vorm({ oordeel: keuze('akkoord', 'eigen-waarde', 'afgewezen'), reden: T, door: DOOR })) });
+  oordeel: ofNull(vorm({ oordeel: keuze('akkoord', 'eigen-waarde', 'afgewezen'), reden: T, door: DOOR })) }, { onvolledig: T });
 const EIS = vorm({ id: T, titel: T, tekst: TEKSTEN, hoofdstuk: T, soort: keuze('artikel', 'bijlage'), vorm: keuze(...VORMEN), bron: T, wettelijk: B,
   herkomst: keuze('bibliotheek', 'toegevoegd'), status: keuze('gekozen', 'afgevallen'), regel: T, reden: T, wijzigingId: TEKST_OF_NIETS,
   openVragen: TEKSTEN, plekken: lijst(PLEK),

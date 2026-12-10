@@ -20,6 +20,20 @@ function nieuweZaak(kantoor, soort, herkomst, voorstel) {
 }
 const voorstelVan = (delen) => ({ eisIds: [], eis: null, van: null, naar: null, ...delen });
 
+// Wat de jurist nodig heeft om de zaak te lezen zonder het dossier te openen: voor welke tender, op welk niveau,
+// en de tekst waar het over gaat zoals zij nu luidt, met de versie van de bibliotheek.
+function contextVan(bundel, dossier, eisIds, bibliotheek) {
+  const soort = dossier?.invoer.tendersoort ?? null;
+  const tekstVanEis = (id) => {
+    const inDossier = dossier?.eisen.find((e) => e.id === id), inBundel = bundel.eisen.find((e) => e.id === id), vastgesteld = bibliotheek?.[id]?.eis;
+    const e = inDossier || vastgesteld || inBundel;
+    return e ? { id, titel: e.titel, tekst: [...e.tekst] } : null;
+  };
+  return { tendersoort: soort, tendersoortNaam: soort ? bundel.soorten[soort]?.naam || '' : '', aankoop: dossier?.invoer.naam ?? '',
+    organisatie: dossier?.invoer.organisatie ?? '', niveau: dossier?.niveau.geldend ?? null, tekstversie: dossier?.bundel ?? bundel.versie,
+    eisen: eisIds.map(tekstVanEis).filter(Boolean) };
+}
+
 // ------------------------------------------------------------------------------------- insturen
 
 // Eén zaak per geraakte eis: een jurist stelt per eis een nieuwe tekst vast.
@@ -37,8 +51,10 @@ function stuurSignalen(bundel, kantoor, signalen, wanneer) {
     const perEis = s.eisIds.length ? [...new Set(s.eisIds)].map((id) => [id]) : [[]];
     perEis.forEach((eisIds) => {
       if (uit.zaken.some((z) => z.herkomst.signaalId === s.id && canoniek(z.voorstel.eisIds) === canoniek(eisIds))) return;
-      nieuweZaak(uit, 'eis-wijzigen', { van: 'wetwacht', dossierId: null, wijzigingId: null, signaalId: s.id, wie: 'Wetwacht', wanneer },
-        voorstelVan({ eisIds, redenSoort: 'nieuwe-wet', reden: s.titel + ' (' + s.vindplaats + ', ' + s.datum + '): ' + s.samenvatting }));
+      const zaak = nieuweZaak(uit, 'eis-wijzigen', { van: 'wetwacht', dossierId: null, wijzigingId: null, signaalId: s.id, wie: 'Wetwacht', wanneer,
+        signaal: { id: s.id, titel: s.titel, vindplaats: s.vindplaats, datum: s.datum, samenvatting: s.samenvatting } },
+      voorstelVan({ eisIds, redenSoort: 'nieuwe-wet', reden: s.titel + ' (' + s.vindplaats + ', ' + s.datum + '): ' + s.samenvatting }));
+      zaak.context = contextVan(bundel, null, eisIds, uit.bibliotheek);
       nieuw++;
     });
   });
@@ -97,7 +113,7 @@ export function stuurNaarKantoor(bundel, reken, kantoor, zending) {
     const zelfde = (v) => canoniek([v.eisIds, v.eis, v.naar, v.reden]);
     let zaak = k.zaken.find((x) => x.herkomst.dossierId === d.id && x.herkomst.wijzigingId === w.id && x.soort === nodig.soort && zelfde(x.voorstel) === zelfde(nodig.voorstel));
     if (zaak) gekoppeld++;
-    else { zaak = nieuweZaak(k, nodig.soort, herkomst(w.id), nodig.voorstel); nieuw++; }
+    else { zaak = nieuweZaak(k, nodig.soort, herkomst(w.id), nodig.voorstel); zaak.context = contextVan(bundel, d, nodig.voorstel.eisIds, k.bibliotheek); nieuw++; }
     w.zaakId = zaak.id;
   });
 
@@ -110,6 +126,7 @@ export function stuurNaarKantoor(bundel, reken, kantoor, zending) {
   if (zonderZaak.length) {
     const zaak = nieuweZaak(k, 'rechtmatigheid', herkomst(null), voorstelVan({ eisIds: zonderZaak, redenSoort: 'tenderspecifiek',
       reden: zonderZaak.length + ' eisen uit de bibliotheek zijn nog niet door het Kantoor beoordeeld.' }));
+    zaak.context = contextVan(bundel, d, [], k.bibliotheek);   // de teksten staan in de bibliotheek; hier alleen de tender
     zonderZaak.forEach((id) => inZaak.set(id, zaak.id));
     nieuw++;
   }

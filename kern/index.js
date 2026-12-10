@@ -1,5 +1,5 @@
 // Het publieke oppervlak van de kern: de enige functies die een scherm of de API aanroept.
-// Achttien functies en één hulpfunctie voor bronnen (`bronnenUitCorpus`). Alles is zuiver: dezelfde invoer geeft dezelfde uitvoer, een dossier wordt nooit
+// Twintig functies en één hulpfunctie voor bronnen (`bronnenUitCorpus`). Alles is zuiver: dezelfde invoer geeft dezelfde uitvoer, een dossier wordt nooit
 // ter plekke gewijzigd (dossier erin, nieuw dossier eruit) en de kern leest geen klok, schijf of netwerk.
 // Alleen `maakMeetbaar` is asynchroon, omdat de ingespoten signaalgever (het taalmodel) dat is.
 //
@@ -44,6 +44,7 @@ import * as Meetbaar from './meetbaar.js';
 import * as Document from './document.js';
 import * as Export from './export/index.js';
 import * as Bronnen from './bronnen.js';
+import * as Verschil from './verschil.js';
 
 export { KernFout } from './fout.js';
 
@@ -56,8 +57,10 @@ const REKEN = {
 // ------------------------------------------------------------------------------ 1. naslag en voorstel
 
 /**
- * Alles wat een scherm nodig heeft om keuzes te tonen: tendersoorten, gegevenssoorten, scopes,
- * open vragen, de matrix, gewone-taalnamen en voorbeeldcasussen. Komt uit de gegevensbundel.
+ * Alles wat een scherm nodig heeft om keuzes te tonen: tendersoorten en leveringsmodellen (met een korte
+ * naam), gegevenssoorten, de vragen over wettelijke voorwaarden (een echte vraag met de toelichting apart),
+ * de matrix, gewone-taalnamen, uitleg van de vaktermen (`begrippen`: SEAL, K en D in twee zinnen, de rest
+ * in één, elk met een vindplaats) en voorbeeldcasussen. Komt uit de gegevensbundel.
  * @returns {Naslag}
  */
 export function naslag() {
@@ -66,7 +69,9 @@ export function naslag() {
 
 /**
  * Leest uit een vrije omschrijving welke tendersoorten en gegevenssoorten passen, met vaste trefwoorden
- * (geen taalmodel). Geeft ook een melding als de tekst botst met een eis ("hosting buiten de EU").
+ * (geen taalmodel), en geeft bij elk voorstel de woorden waarop het is herkend. Sluit de tekst een
+ * gegevenssoort uit ("geen BSN", "zonder gezondheidsgegevens"), dan is het voorstel 'nee' (`uitgesloten`,
+ * `antwoorden`). Geeft ook een melding als de tekst botst met een eis ("hosting buiten de EU").
  * Een voorstel verandert niets: het scherm biedt het aan en de ambtenaar neemt het over via `wijzigInvoer`.
  * @param {string} omschrijving  Vrije tekst van de ambtenaar; mag leeg zijn.
  * @returns {Voorstel}
@@ -146,13 +151,15 @@ export function kiesEisen(invoer, niveau, bibliotheekstand) {
  * Faalt of ontbreekt hij, dan staat 'niet-gedraaid' met de reden in het logboek en verandert er verder niets.
  * @param {Dossier} dossier
  * @param {Object} middelen
- * @param {Bron[]} middelen.bronnen     De bronnen om in te zoeken; een lege lijst laat alle plekken 'open'.
+ * @param {Bron[]} [middelen.bronnen]   De bronnen om in te zoeken; een lege lijst laat alle plekken 'open'.
+ * @param {() => Promise<Bron[]|Object>} [middelen.haalBronnen]  Zonder `bronnen`: een functie die ze ophaalt (bestand of API-adres) en de
+ *   bronnen of het corpus teruggeeft. De kern leest zelf geen netwerk. Ontbreken beide, mislukt het ophalen of is de lijst leeg, dan 'geen-bronnen'.
  * @param {string} middelen.wanneer     ISO-tijdstip voor het logboek.
  * @param {(vraag: {eis: Eis, plekId: string, waarde: string|null, citaat: string|null}) => Promise<Signaal[]>} [middelen.signalen]
  *   Ingespoten signaalgever; de kern roept hem per gevulde plek aan.
  * @param {string[]} [middelen.eisIds]  Alleen deze eisen; standaard alle gekozen eisen.
  * @returns {Promise<Dossier>}
- * @throws {KernFout} 'dossier-definitief'.
+ * @throws {KernFout} 'dossier-definitief', 'geen-bronnen'.
  */
 export async function maakMeetbaar(dossier, middelen) {
   return Meetbaar.maakMeetbaar(BUNDEL, dossier, middelen);
@@ -200,6 +207,18 @@ export function bronnenUitCorpus(corpus) {
  */
 export function pasWijzigingToe(dossier, wijziging) {
   return Dossier.pasWijzigingToe(BUNDEL, REKEN, dossier, wijziging);
+}
+
+/**
+ * Het verschil tussen twee standen van een dossier, bijvoorbeeld voor en na een antwoord: het niveau van en
+ * naar, de eisen die erbij kwamen en eraf gingen (id en titel), de redenen van de poort die erbij kwamen en
+ * verdwenen, en één zin om te tonen ("12 eisen erbij."). Vergelijkt alleen; rekent niets opnieuw uit.
+ * @param {Dossier} voor
+ * @param {Dossier} na
+ * @returns {Verschil}
+ */
+export function verschil(voor, na) {
+  return Verschil.verschil(voor, na);
 }
 
 // ------------------------------------------------------------------------------ 6. het Kantoor

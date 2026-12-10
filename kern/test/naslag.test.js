@@ -42,6 +42,6 @@ test('stelVoor: beste eerst, hele woorden en *, niets bij lege of onbekende teks
   assert.deepEqual(v.tendersoorten.map((t) => t.id), ['ict-zaak']);
   assert.equal(v.meldingen[0].tekst, 'Uw omschrijving noemt "amerikaanse". De eisen gaan voor.');
   assert.deepEqual(stelVoor(bundel, 'de vsa').meldingen, []);
-  assert.deepEqual(stelVoor(BUNDEL, ''), { tendersoorten: [], gegevens: {}, meldingen: [] });
-  assert.deepEqual(stelVoor(BUNDEL, 'xyzzy'), { tendersoorten: [], gegevens: {}, meldingen: [] });
+  assert.deepEqual(stelVoor(BUNDEL, ''), { tendersoorten: [], gegevens: {}, uitgesloten: {}, antwoorden: {}, meldingen: [] });
+  assert.deepEqual(stelVoor(BUNDEL, 'xyzzy'), { tendersoorten: [], gegevens: {}, uitgesloten: {}, antwoorden: {}, meldingen: [] });
 });

@@ -24,7 +24,7 @@ const BRONNEN = [{ id: 'proefbron', titel: 'Proefbron voor de test', soort: 'nor
 // Wat niet in deze lijst staat, bestaat niet (ONTWERP §4, S-C). Een functie erbij of eraf is een bewuste wijziging.
 const OPPERVLAK = ['KernFout', 'beginDossier', 'beoordeelPlek', 'bepaalNiveau', 'besluitKantoor', 'bewaar', 'bronnenUitCorpus', 'exporteer',
   'kiesEisen', 'laad', 'maakDefinitief', 'maakDocument', 'maakMeetbaar', 'magDefinitief', 'naslag', 'pasWijzigingToe', 'stelVoor',
-  'stuurNaarKantoor', 'verwerkBesluiten', 'voorbeeldKantoor', 'wijzigInvoer'];
+  'stuurNaarKantoor', 'verschil', 'verwerkBesluiten', 'voorbeeldKantoor', 'wijzigInvoer'];
 
 test('het oppervlak is precies de afgesproken lijst en alles is gebouwd', () => {
   assert.deepEqual(Object.keys(Kern).sort(), OPPERVLAK);
