@@ -5,6 +5,7 @@
 import * as bronnen from './bronnen.js';
 import { maakMeetbaar, selectieUitIds, beoordeelVoorstel, wijzigProfiel, voegMetisToe, voegClausuleMetisToe, voegAfvallerMetisToe, voegMetisRondesSamen, kanBeslissen, redenGeenMetis, MeetbaarFout } from './meetbaar.js';
 import { meetbaarPve, MOCK_UITLEG } from './meetbaar-pve.js';
+import { sealEisenVoor } from './seal-meetbaar.js';
 import { valideerAanvraag, valideerOordeel, valideerProfiel, valideerMetisClausules } from './meetbaar-invoer.js';
 
 export const VERSIE = '0.1.0';
@@ -205,6 +206,12 @@ export function maakApi(deps) {
 
     ['POST', /^\/api\/meetbaar\/([^/]+)\/metis-clausules$/, ({ params: [id], body }) =>
       wijzigMeetbaar(id, (m) => metisClausules(m, body), voegMetisRondesSamen)],
+
+    ['GET', /^\/api\/meetbaar\/([^/]+)\/seal-eisen$/, async ({ params: [id] }) => {
+      const { uitkomst, reden } = sealEisenVoor(await laadMeetbaar(id));
+      if (!uitkomst) throw new ApiFout(409, 'geen_profiel', reden);
+      return json(200, uitkomst);
+    }],
 
     ['GET', /^\/api\/meetbaar\/([^/]+)\/pve$/, async ({ params: [id], query }) => {
       const formaat = query.get('formaat') || 'json';

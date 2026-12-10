@@ -3,6 +3,7 @@
 // Portable core: geen node:-imports.
 import { invulling } from './meetregels.js';
 import { MeetbaarFout, SEAL_NAMEN, LABEL_AANGEPAST, LABEL_GOEDGEKEURD, LABEL_ALTERNATIEF } from './meetbaar-hulp.js';
+import { sealEisenVoor, sealBronTitel } from './seal-meetbaar.js';
 
 export const DISCLAIMER = 'Concept. Niet juridisch getoetst.';
 
@@ -97,6 +98,14 @@ export function definitieveTekst(meetbaar, clausule) {
   return { leden, plekken: uitkomsten.map((x) => x.u) };
 }
 
+/** De SEAL-eisen per soevereiniteitsdoel, uit het profiel; zonder log. Zonder geldig profiel: null met de reden. */
+function sealDeel(meetbaar) {
+  const { uitkomst, reden } = sealEisenVoor(meetbaar);
+  if (!uitkomst) return { sealEisen: null, sealEisenReden: reden };
+  const { log, ...sealEisen } = uitkomst;
+  return { sealEisen: structuredClone(sealEisen) };
+}
+
 /** Het PvE-model: per clausule de definitieve tekst, soort regel, bewijs, moment, SOV-doel, vorm en bronnen. */
 export function maakMeetbaarPve(meetbaar) {
   const clausules = meetbaar.clausules.map((c, i) => {
@@ -122,7 +131,7 @@ export function maakMeetbaarPve(meetbaar) {
       ...(c.metis ? { metis: { ...c.metis }, metisVlaggen: (c.signalen?.vlaggen ?? []).map((x) => ({ ...x })) } : {}),
     };
   });
-  const alle = clausules.flatMap((c) => c.plekken);
+  const seal = sealDeel(meetbaar);
   const vs = meetbaar.voorstellen ?? [];
   const telB = (s) => vs.filter((v) => (v.beoordeling?.status ?? 'open') === s).length;
   return {
@@ -135,7 +144,7 @@ export function maakMeetbaarPve(meetbaar) {
       ...(meetbaar.mock === true ? { mock: true, mockUitleg: MOCK_UITLEG } : {}),
       gemaakt: meetbaar.log?.at(-1)?.tijd ?? null,
       aantalClausules: clausules.length,
-      openPlekken: { totaal: alle.length, ingevuld: alle.filter((p) => p.ingevuld).length, open: alle.filter((p) => !p.ingevuld).length },
+      openPlekken: telOpenPlekken(clausules, seal.sealEisen),
       voorstellen: { totaal: vs.length, open: telB('open'), akkoord: telB('akkoord'), andereWaarde: telB('andere-waarde'), afgewezen: telB('afgewezen') },
     },
     clausules,
@@ -148,6 +157,7 @@ export function maakMeetbaarPve(meetbaar) {
       reden: a.reden,
       ...(a.metis ? { metis: { ...a.metis }, vlaggen: (a.signalen?.vlaggen ?? []).map((x) => ({ ...x })) } : {}),
     })),
+    ...seal,
     dekking: (meetbaar.dekking ?? []).map((d) => structuredClone(d)),
     vaag: (meetbaar.vaag ?? []).map((v) => ({ ...v })),
     disclaimer: DISCLAIMER,
@@ -160,11 +170,130 @@ const sovTekst = (c) => (c.sov.length ? `${c.sov.join(', ')} (${c.vorm ?? 'vorm 
 const bronTekst = (b) => [b.titel ?? b.bronId, b.plaats].filter(Boolean).join(', ');
 const wieTekst = (p) => `${p.label || p.soort}: ${['ambtenaar', 'inschrijver'].includes(p.wie) ? p.wie : 'inkoper'}`;
 
+const eenRegel = (t) => String(t ?? '').replace(/\s+/g, ' ').trim();
+const openPlekTekst = (p) => (typeof p === 'string' ? p : p?.label ?? p?.tekst ?? JSON.stringify(p));
+
+const bewijsTekst = (b) => `${b.tekst} (sterkte ${b.sterkte} van 5: ${b.sterkteNaam})`;
+const tabelCel = (t) => eenRegel(t).replace(/\|/g, '\\|');
+const citaatRegel = (c) => `“${eenRegel(c)}”`;
+
+/** Zijn er niveaus die punten opleveren? Zonder `punten` zegt de status het ("telt in de gunning"). */
+export const heeftScorendeNiveaus = (e) => e.vorm === 'gunningscriterium' || e.schaal.some((s) => s.punten > 0 || /telt in de gunning/.test(s.status));
+
+/** De plek van het gekozen niveau kan al in de schaalrij staan. */
+function losseSealPlekken(e, schaal) {
+  const inRij = schaal.find((s) => s.niveau === e.niveau)?.openPlekken ?? [];
+  return (e.openPlekken ?? []).filter((p) => !inRij.some((q) =>
+    (p?.grootheid ?? null) === (q?.grootheid ?? null) && openPlekTekst(p) === openPlekTekst(q)));
+}
+
+function telOpenPlekken(clausules, seal) {
+  const clausuleplekken = clausules.flatMap((c) => c.plekken);
+  const ingevuld = clausuleplekken.filter((p) => p.ingevuld).length;
+  const sealPlekken = (seal?.eisen ?? []).reduce((aantal, e) => {
+    const schaal = heeftScorendeNiveaus(e) ? e.schaal : [];
+    const inSchaal = schaal.reduce((som, s) => som + (s.openPlekken?.length ?? 0), 0);
+    return aantal + losseSealPlekken(e, schaal).length + inSchaal;
+  }, 0);
+  const totaal = clausuleplekken.length + sealPlekken;
+  return { totaal, ingevuld, open: totaal - ingevuld };
+}
+
+/**
+ * Bij elke eis met scorende niveaus alle niveaus van de schaal: de inschrijver moet zien waarvoor hij punten krijgt en
+ * hoe hij dat bewijst. `punten`, `bewijs`, `citaten` en `openPlekken` per niveau zijn optioneel: zonder veld geen
+ * kolom of lijst.
+ */
+function sealSchaalMarkdown(e) {
+  if (!heeftScorendeNiveaus(e)) return [];
+  const metPunten = e.schaal.some((s) => s.punten !== undefined);
+  const metBewijs = e.schaal.some((s) => s.bewijs);
+  const metPlekken = e.schaal.some((s) => s.openPlekken?.length);
+  const rij = (cellen) => `| ${cellen.join(' | ')} |`;
+  const kop = ['Niveau', 'Omschrijving', ...(metPunten ? ['Punten'] : []), 'Status', ...(metBewijs ? ['Bewijs'] : []), ...(metPlekken ? ['Open plekken'] : [])];
+  const u = [e.vorm === 'gunningscriterium' ? '**Schaal en punten:**' : '**Schaal (boven het minimum telt in de gunning):**', '', rij(kop), rij(kop.map(() => '---'))];
+  for (const s of e.schaal) {
+    const plekken = s.openPlekken?.length
+      ? `**nog in te vullen vóór publicatie: ${tabelCel(s.openPlekken.map(openPlekTekst).join('; '))}**`
+      : '–';
+    u.push(rij([
+      s.niveau, tabelCel(s.naam), ...(metPunten ? [s.punten ?? '–'] : []), tabelCel(s.status),
+      ...(metBewijs ? [s.bewijs ? tabelCel(bewijsTekst(s.bewijs)) : '–'] : []), ...(metPlekken ? [plekken] : []),
+    ]));
+  }
+  u.push('');
+  const metCitaat = e.schaal.filter((s) => s.citaten?.length);
+  if (metCitaat.length) {
+    u.push(`Letterlijke tekst per niveau (${sealBronTitel(e.criterium.bronId)}):`, '', ...metCitaat.map((s) => `- niveau ${s.niveau}: ${s.citaten.map(citaatRegel).join(' … ')}`), '');
+  }
+  return u;
+}
+
+/** Eén SEAL-eis voor de inkoper. De koppeling (waarom en keuze) en Metis-signalen staan alleen in JSON en op de pagina. */
+function sealEisMarkdown(e) {
+  const kop = [e.criterium.nummer, e.criterium.titel].filter(Boolean).join(' ');
+  const u = [`##### ${kop} (${e.vorm})`, '', e.tekst, ''];
+  u.push(`- **Vorm:** ${e.vorm}`);
+  u.push(`- **Toets:** ${e.toets}`);
+  u.push(`- **Bewijs:** ${bewijsTekst(e.bewijs)}`);
+  u.push(`- **Moment van bewijs:** ${e.moment}`);
+  if (e.vervolg) u.push(`- **Daarna:** ${e.vervolg}`);
+  const plekken = losseSealPlekken(e, heeftScorendeNiveaus(e) ? e.schaal : []);
+  if (plekken.length) u.push(`- **Nog in te vullen door inkoper:** ${plekken.map(openPlekTekst).join('; ')}`);
+  u.push(`- **Zekerheid volgens regel:** ${e.zekerheid.waarde}%`);
+  if (e.waarschuwingen.length) u.push('- **Waarschuwingen voor de inkoper:**', ...e.waarschuwingen.map((w) => `  - ${eenRegel(w)}`));
+  u.push('', ...sealSchaalMarkdown(e));
+  u.push('Bronnen:', '');
+  const perCitaat = new Map();
+  for (const b of e.bronnen) {
+    const sleutel = `${b.bronId}|${b.citaat}`;
+    if (!perCitaat.has(sleutel)) perCitaat.set(sleutel, { ...b, rollen: [] });
+    perCitaat.get(sleutel).rollen.push(b.rol);
+  }
+  for (const b of perCitaat.values()) u.push(`- ${sealBronTitel(b.bronId)} (${b.rollen.join('; ')}): ${citaatRegel(b.citaat)}`);
+  u.push('');
+  return u;
+}
+
+/** Eén soevereiniteitsdoel: minimumeisen en gunningscriteria gescheiden, en wat niet gevraagd wordt met de reden. */
+function sealDoelMarkdown(d, eisen) {
+  const u = [`### ${d.sov} ${d.naam}: SEAL-${d.niveau}${d.streef > d.niveau ? ` (streef SEAL-${d.streef})` : ''}`, ''];
+  if (d.weging) u.push(`Weging in de score volgens het CSF: ${String(d.weging.waarde).replace('.', ',')}% (${sealBronTitel(d.weging.bronId)}: ${citaatRegel(d.weging.citaat)})`, '');
+  for (const c of d.csfCelOnvolledig ?? []) u.push(`CSF-tabel bij SEAL-${d.niveau}, ${c.label} (${sealBronTitel(c.bronId)}): ${citaatRegel(c.tekst)}`, '');
+  if (!eisen.length) u.push(`Geen eis. ${d.geenEisReden}`, '');
+  else {
+    for (const [titel, vorm] of [['Minimumeisen (knock-out)', 'minimumeis'], ['Gunningscriteria', 'gunningscriterium']]) {
+      const deel = eisen.filter((e) => e.vorm === vorm);
+      u.push(`#### ${titel}`, '');
+      if (!deel.length) u.push('Geen bij dit doel.', '');
+      for (const e of deel) u.push(...sealEisMarkdown(e));
+    }
+  }
+  if (d.nietGevraagd.length) u.push('#### Niet gevraagd', '', ...d.nietGevraagd.map((x) => `- ${x.titel}: ${x.reden}`), '');
+  return u;
+}
+
+/** Het hoofdstuk SEAL-eisen: eerst wat het is en de vaste regels, dan per doel de eisen. */
+function sealMarkdown(m) {
+  const u = ['## SEAL-eisen per soevereiniteitsdoel', ''];
+  const s = m.sealEisen;
+  if (!s) return [...u, m.sealEisenReden, ''];
+  u.push(`> **Concept, nog goed te keuren** (${s.label}): vaste regels koppelen het SEAL-niveau aan eisen uit openbare bronnen. Geen taalmodel beslist hierin. De koppeltabel is nog niet goedgekeurd en de ambtenaar heeft deze eisen nog niet beoordeeld.`, '>');
+  u.push('> Voor de inkoper: haal de vaste regels, de zekerheid en de waarschuwingen uit dit hoofdstuk voordat het PvE naar inschrijvers gaat.', '');
+  u.push(`${s.telling.eisen} eisen: ${s.telling.minimumeisen} minimumeisen en ${s.telling.gunningscriteria} gunningscriteria. Criteria niet gevraagd: ${s.telling.nietGevraagd}. Versie ${s.versie}, regeltabel ${s.regelsVersie}.`, '');
+  u.push('### Vaste regels', '', ...Object.values(s.regels).map((r) => `- ${r}`), '');
+  const zekerheden = new Map(s.eisen.map((e) => [e.zekerheid.regel, e.zekerheid.waarde]));
+  if (zekerheden.size) u.push('### Zekerheid volgens regel', '', ...[...zekerheden].map(([regel, waarde]) => `- ${waarde}%: ${regel}`), '');
+  for (const d of s.doelen) u.push(...sealDoelMarkdown(d, d.eisIds.map((id) => s.eisen.find((e) => e.id === id))));
+  return u;
+}
+
 function naarMarkdown(m) {
   const u = [];
-  const { naam: titel, organisatie, voorbeeld, niveau, niveauHerkomst, openPlekken: p, voorstellen: v } = m.meta;
+  const { naam: titel, organisatie, voorbeeld, niveau, niveauHerkomst, voorstellen: v } = m.meta;
   u.push(`# Programma van Eisen (meetbaar): ${titel ?? ''}`.trimEnd(), '');
   if (m.meta.mock) u.push(`> **${MOCK_UITLEG}**`, '');
+  const p = telOpenPlekken(m.clausules, m.sealEisen);
   u.push(
     `- **Organisatie:** ${organisatie ?? 'niet opgegeven'}${voorbeeld ? ' (voorbeeldcasus)' : ''}`,
     `- **Niveau:** ${niveau != null ? `SEAL-${niveau}` : 'onbekend'}${niveauHerkomst ? ` (herkomst: ${niveauHerkomst})` : ''}`,
@@ -187,6 +316,7 @@ function naarMarkdown(m) {
     if (c.bronClausule) u.push(`- **Bron van de clausule (Octavian):** ${c.bronClausule}`);
     u.push('');
   }
+  u.push(...sealMarkdown(m));
   u.push('## Dekking van wettelijke plichten', '');
   if (!m.dekking.length) u.push('Geen wettelijke plichten in deze casus.', '');
   for (const d of m.dekking) u.push(`- **${d.titel}** (${[d.bron.titel ?? d.bron.bronId, d.bron.plaats].filter(Boolean).join(', ')}): ${d.status}${d.gedektDoor.length ? ` door ${d.gedektDoor.map((x) => x.clausuleId).join(', ')}` : ''}${d.toelichting ? `. ${d.toelichting}` : ''}`);
@@ -223,7 +353,11 @@ const FORMATEN = {
 
 /** formaat: 'json' | 'md' | 'csv' → { inhoud, mime, bestandsnaam } */
 export function meetbaarPve(meetbaar, formaat) {
-  const m = maakMeetbaarPve(meetbaar);
+  return exporteerPve(maakMeetbaarPve(meetbaar), formaat);
+}
+
+/** Hetzelfde vanuit een al gemaakt PvE-model (uitvoer van maakMeetbaarPve). */
+export function exporteerPve(m, formaat) {
   if (!Object.hasOwn(FORMATEN, formaat)) {
     throw new MeetbaarFout('onbekend_formaat', `Onbekend formaat: ${String(formaat)}. Kies json, md of csv.`);
   }

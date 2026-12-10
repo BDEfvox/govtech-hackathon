@@ -6,12 +6,18 @@
 // "Meer") en daaronder per tabblad lijsten van uitklaprijen. Wat niet in het eerste beeld hoort, zit één klik diep.
 import * as kern from '../kern/meetbaar.js';
 import * as P from './proef-data.js';
+import { E, profielGeschiedenisHtml } from './proef-html.js';
+import { sealEisenVoor, sealBronTitel } from '../kern/seal-meetbaar.js';
+import { heeftScorendeNiveaus } from '../kern/meetbaar-pve.js';
+import * as SE from './seal-data.js';
+import { laadSealMetis, metisVoorEis } from './seal-metis.js';
 import { CASUSSEN, HOOFDCASUS, leesHash, maakHash, kiesCasus, laadOpnames } from './casussen.js';
 
-// Tabsleutels (ook in de hash) met hun korte label. De eerste drie staan altijd in beeld, in de volgorde waarin een
+// Tabsleutels (ook in de hash) met hun korte label. De eerste vier staan altijd in beeld, in de volgorde waarin een
 // ambtenaar werkt; de rest zit onder de pil "Meer".
 const TABS = [
   ['overzicht', 'Overzicht'],
+  ['seal', 'SEAL-eisen'],
   ['kaarten', 'Beoordelen'],
   ['pve', 'PvE'],
   ['plekken', 'Open plekken'],
@@ -21,7 +27,7 @@ const TABS = [
   ['trechter', 'Eisentrechter'],
   ['eerlijk', 'Eerlijkheid'],
 ];
-const HOOFDTABS = ['overzicht', 'kaarten', 'pve'];
+const HOOFDTABS = ['overzicht', 'seal', 'kaarten', 'pve'];
 const UITKOMST = {
   code: 'ingevuld door code',
   voorstel: 'voorstel',
@@ -42,10 +48,10 @@ const STATUS_KORT = {
 const KORT = { 'zaaksysteem-saas': 'Zaaksysteem', 'bag-purmerend': 'BAG Purmerend' };
 const STANDAARD_DOOR = 'ambtenaar (deze browser)';
 
-const E = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const chip = (t, c = '') => `<span class="chip nw${c ? ` ${c}` : ''}">${E(t)}</span>`;
 const wie = (w) => E(P.WIE[w] ?? w);
 const getal = (n, d = 0) => (n == null ? 'onbekend' : Number(n).toLocaleString('nl-NL', { maximumFractionDigits: d, minimumFractionDigits: d }));
+const getalKort = (n) => Number(n).toLocaleString('nl-NL', { maximumFractionDigits: 2 });
 const mark = (delen) => delen.map((d) => (d.m ? `<mark>${E(d.t)}</mark>` : E(d.t))).join('');
 const vlagChip = (t = 'Metis twijfelt') => chip(t, 'warn');
 const meervoud = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
@@ -57,6 +63,7 @@ const S = {
   geheugen: new Map(), // per casus wat bij wisselen bewaard blijft (ook zonder localStorage)
   opname: null,
   meetbaar: null,
+  sealMetis: new Map(), // per casus de Metis-opname (of waarom die er niet is); blijft staan bij wisselen
   acties: [],
   overgeslagen: [],
   door: STANDAARD_DOOR,
@@ -68,6 +75,7 @@ const S = {
   clausuleFilter: 'alle',
   afvFilter: 'alle',
   kaartVolgorde: 'regeltabel',
+  sealFilter: 'alle',
   wisBevestig: false,
   instellingen: false, // het paneel met naam, wissen en opslag is standaard dicht
   root: null,
@@ -125,8 +133,8 @@ function voerUit(actie, foutSleutel) {
 // ---------------------------------------------------------------------------------------------
 // Casuskeuze
 
-const PER_CASUS = ['acties', 'overgeslagen', 'open', 'fout', 'pveFilter', 'clausuleFilter', 'afvFilter', 'kaartVolgorde'];
-const verseStaat = () => ({ acties: [], overgeslagen: [], open: new Set(), fout: {}, pveFilter: 'alle', clausuleFilter: 'alle', afvFilter: 'alle', kaartVolgorde: 'regeltabel' });
+const PER_CASUS = ['acties', 'overgeslagen', 'open', 'fout', 'pveFilter', 'clausuleFilter', 'afvFilter', 'kaartVolgorde', 'sealFilter'];
+const verseStaat = () => ({ acties: [], overgeslagen: [], open: new Set(), fout: {}, pveFilter: 'alle', clausuleFilter: 'alle', afvFilter: 'alle', kaartVolgorde: 'regeltabel', sealFilter: 'alle' });
 const geladen = () => S.casussen.filter((c) => c.status === 'ok');
 const huidigeCasus = () => S.casussen.find((c) => c.id === S.casus);
 
@@ -258,7 +266,7 @@ function feitenHtml() {
 ${feiten([
     ['Casus', `${E(f.casus)}${f.organisatie ? ` · ${E(f.organisatie)}` : ''}${f.voorbeeld ? ` ${chip('voorbeeldcasus, zelfgekozen waarden', 'warn')}` : ''}`],
     ['Model (GreenPT)', `${E(f.model ?? 'onbekend')}<span class="pf-rk">stelt alleen voor; beslist niets</span>`],
-    ['Aanroepen', `${getal(f.aanroepen)}<span class="pf-rk">één per grootheid${f.fouten ? `, ${f.fouten} fout` : ', geen fouten'}</span>`],
+    ['Aanroepen', `${getal(f.aanroepen)}<span class="pf-rk">één per grootheid${f.fouten ? `, ${E(f.fouten)} fout` : ', geen fouten'}</span>`],
     ['Tokens in / uit', `${getal(f.invoerTokens)} / ${getal(f.uitvoerTokens)}<span class="pf-rk">zoals GreenPT ze meldt</span>`],
     ['Energie', `${getal(f.energieWh, 2)} Wh${f.co2Gram != null ? `<span class="pf-rk">${getal(f.co2Gram, 3)} g CO₂ (GreenPT)</span>` : ''}`],
     ['Duur', `${getal((f.duurMs ?? 0) / 1000, 1)} s<span class="pf-rk">hele run, met 4 aanroepen tegelijk</span>`],
@@ -269,7 +277,7 @@ ${feiten([
 function metisFeitenHtml(rondes) {
   if (!rondes.length) return '';
   const blok = (x) => `${sub(`Metis ${E(x.label)}`)}${feiten([
-    ['Aanroepen van Metis', `${getal(x.aanroepen)}<span class="pf-rk">${x.fouten ? `${x.fouten} fout` : 'geen fouten'}</span>`],
+    ['Aanroepen van Metis', `${getal(x.aanroepen)}<span class="pf-rk">${x.fouten ? `${E(x.fouten)} fout` : 'geen fouten'}</span>`],
     ['Invoertokens', `${getal(x.invoerTokens)}<span class="pf-rk">zoals GreenPT ze meldt</span>`],
     ['Energie', `${getal(x.energieWh, 2)} Wh${x.co2Gram != null ? `<span class="pf-rk">${getal(x.co2Gram, 3)} g CO₂ (GreenPT)</span>` : ''}`],
     [RONDE_UITKOMST[x.k], `${getal(x.gesignaleerd)}<span class="pf-rk">${getal(x.k === 'afvallers' ? P.afvallersMetis(S.opname).mogelijkGemist : x.gevlagd)} ${x.k === 'afvallers' ? 'mogelijk gemist' : 'gevlagd'}</span>`],
@@ -300,11 +308,62 @@ ${x.grootheden.length ? `<p class="stil">Gaat over: ${grootheden(x.grootheden)}<
   return rij('ov:toets', { t: 'Classificatietoets', m: meervoud(lijst.length, 'antwoord', 'antwoorden'), id: 'pf-toets' }, body);
 }
 
+/** De invoer van de matrix K×D in gewone woorden: stap 0, de toetsantwoorden en wat verder is aangevinkt. */
+function kdInvoerTekst(i = {}) {
+  const lijst = (o, kies) => Object.entries(o ?? {}).filter(([, x]) => kies(x)).map(([k]) => k).join(', ');
+  const ja = lijst(i.v, (x) => x === 'ja');
+  const weetNiet = lijst(i.v, (x) => x === 'weet-ik-niet');
+  const open = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `V${n}`).filter((n) => i.v?.[n] === undefined).join(', ');
+  return [
+    `stap 0 "${i.stap0}"${i.formeelKritiek ? ' (formeel aangewezen)' : ''}`,
+    Object.entries(i.b ?? {}).map(([k, x]) => `${k} = ${x}`).join(', '),
+    `vervangtijd band ${i.vervangtijd}`,
+    `V-vragen ja: ${ja || 'geen'}`,
+    weetNiet ? `weet ik niet: ${weetNiet}` : '',
+    open ? `niet beantwoord: ${open}` : '',
+    i.bijzonder ? 'bijzondere persoonsgegevens' : '',
+    i.bsnAantal ? `BSN van ${i.bsnAantal} personen` : '',
+    i.financieelOfInlog ? 'financiële of inloggegevens' : '',
+    i.staatsgeheim ? 'staatsgeheim' : '',
+    i.atlas ? `ATLAS-profiel ${i.atlas}` : '',
+    i.integriteit ? `integriteit ${i.integriteit}` : '',
+    i.wettelijkMinimum ? `wettelijk minimum ${i.wettelijkMinimum}` : '',
+    i.verzwaring ? 'verzwaring' : '',
+  ].filter(Boolean).join('; ');
+}
+
+/** De niveaus in het profiel van nu: "SEAL-3", of "SEAL-3 en SEAL-4" na een wijziging per doel. */
+const profielNiveaus = () => [...new Set(Object.values(S.meetbaar.profiel ?? {}).map((p) => p.niveau).filter((n) => n != null))].sort().map((n) => `SEAL-${n}`).join(' en ');
+
+/** Waar het niveau vandaan komt: de matrix K×D (met invoer, regels en meldingen) of de aanname van de casus. */
+function profielUitlegHtml() {
+  const m = S.meetbaar;
+  const b = m.profiel?.['SOV-1']?.bepaling;
+  const wijzig = 'Afwijken mag alleen met een reden en nooit onder de ondergrens; dat doet <code>wijzigProfiel</code> uit de kern.';
+  const selectie = `<p>Na een wijziging wordt Octavians selectie niet opnieuw gedraaid: de gekozen clausules blijven die van SEAL-${E(m.casus?.niveau)}. De kern legt dat vast in de log ("niet-gedraaid").</p>`;
+  if (!b) return uitleg('ov:profieluitleg', 'Hoe het profiel nu werkt', `<p>Deze casus heeft geen invoer voor de matrix K×D: elk doel krijgt het aangenomen casusniveau, met herkomst "aanname casus". ${wijzig}</p>${selectie}`);
+  const kd = huidigeCasus()?.kd;
+  const her = m.profielHerberekend;
+  const opname = her
+    ? `<p class="${her.gelijk ? 'stil' : 'pf-let'} pf-alinea">De opname is gemaakt vóór de matrix. De kern rekende het profiel opnieuw uit (<code>maakNiveauprofiel</code>, geen taalmodel). ${her.gelijk ? `De matrix komt uit op het niveau dat de opname aannam (SEAL-${E(her.aanname)}), dus selectie en voorstellen blijven geldig.` : `De opname nam SEAL-${E(her.aanname)} aan; selectie en voorstellen volgen nog dat niveau, alleen het profiel en de SEAL-eisen volgen de matrix.`}</p>`
+    : '';
+  return `<p class="pf-alinea">${wie('regel')}: matrix K×D (voorlopig) <span class="pf-ink">${E(b.K)} × ${E(b.D)}</span> ${b.invoer?.verzwaring ? 'met verzwaring ' : ''}geeft eis <span class="pf-acc">SEAL-${E(b.eis)}</span>, streefniveau SEAL-${E(b.streef)}.</p>
+${opname}
+${uitleg('ov:profieluitleg', 'Hoe het niveau bepaald is', `<p>Octavians matrix K×D (voorlopig) bepaalt het niveau. De matrix geeft alle acht doelen hetzelfde niveau; een verschil per doel (formule v3) staat nog niet op main. ${wijzig}</p>
+${feiten([
+    ['Invoer', `${E(kdInvoerTekst(b.invoer))}${kd?.herkomst ? `<span class="pf-rk">${E(kd.herkomst)}</span>` : ''}`],
+    ...(kd?.toelichting ? [['Toelichting', E(kd.toelichting)]] : []),
+    ...(b.regels?.length ? [['Toegepaste regels', b.regels.map((r) => `<span class="pf-rk"><b>${E(r.id)}</b> ${E(r.waarom)}</span>`).join('')]] : []),
+    ...(b.meldingen?.length ? [['Meldingen van de matrix', b.meldingen.map((x) => `<span class="pf-rk">${E(x)}</span>`).join('')]] : []),
+    ['Bron', E(b.bron)],
+  ])}${selectie}`)}`;
+}
+
 function profielHtml() {
   const prof = S.meetbaar.profiel ?? {};
   const items = Object.entries(prof).map(([doel, p]) => {
     const open = S.form?.doel === doel;
-    const gesch = (p.geschiedenis ?? []).map((g) => `<span class="pf-rk">SEAL-${g.van} → SEAL-${g.naar}: ${E(g.reden)} (${E(g.door)})</span>`).join('');
+    const gesch = profielGeschiedenisHtml(p);
     const formulier = open ? `<form class="pf-form" data-form="profiel" data-doel="${E(doel)}">
 <label>Nieuw niveau <select class="veld" name="niveau">${[0, 1, 2, 3, 4].map((n) => `<option value="${n}"${n === p.niveau ? ' selected' : ''}>SEAL-${n}</option>`).join('')}</select></label>
 <label class="pf-groei">Reden (verplicht) <input type="text" class="veld" name="reden" required maxlength="200" placeholder="bijvoorbeeld: BIA noemt dit een kernproces"></label>
@@ -312,9 +371,10 @@ function profielHtml() {
     return `<li><div class="pf-prof"><span class="pf-ink">${E(doel)}</span><span class="pf-acc">SEAL-${E(p.niveau)}</span>${open ? '' : `<button type="button" class="btn pf-36" data-act="profiel" data-doel="${E(doel)}">Aanpassen</button>`}</div>
 <span class="pf-rk">Vorm: ${E(p.vorm)} · herkomst: ${E(p.herkomst)} · ondergrens: ${E(p.ondergrens)}${p.ondergrensHerkomst ? ` (${E(p.ondergrensHerkomst)})` : ''}</span>${gesch}${formulier}</li>`;
   }).join('');
-  const body = `${uitleg('ov:profieluitleg', 'Hoe het profiel nu werkt', `<p>Op main vult nog geen formule het profiel: elk doel krijgt het aangenomen casusniveau, met herkomst "aanname casus". Octavians formule v3 per SOV-doel komt later (PR 16, nog niet op main). Afwijken mag alleen met een reden en nooit onder de ondergrens; dat doet <code>wijzigProfiel</code> uit de kern.</p><p>Na een wijziging wordt Octavians selectie niet opnieuw gedraaid: de gekozen clausules blijven die van SEAL-${E(S.meetbaar.casus?.niveau)}. De kern legt dat vast in de log ("niet-gedraaid").</p>`)}
+  const body = `${profielUitlegHtml()}
 <ul class="pf-lijnen">${items}</ul>`;
-  return rij('ov:profiel', { t: 'Niveauprofiel per SOV-doel', m: S.meetbaar.casus?.niveau != null ? `SEAL-${E(S.meetbaar.casus.niveau)}` : '', id: 'pf-profiel' }, body);
+  const bep = prof['SOV-1']?.bepaling;
+  return rij('ov:profiel', { t: 'Niveauprofiel per SOV-doel', m: E([bep ? `${bep.K} × ${bep.D}` : '', profielNiveaus()].filter(Boolean).join(' · ')), id: 'pf-profiel' }, body);
 }
 
 function documentHtml() {
@@ -338,10 +398,10 @@ function selectieHtml() {
   const afv = P.filterAfvallers(s.afvallers, filter).map((a) => uitleg(`afv:${a.regel}`, `${E(a.regel)}: ${a.aantal} ${filter === 'gemist' ? 'mogelijk gemist' : 'afgevallen'}`, a.redenen.map((r) => `<div class="pf-reden"><p>${E(r.reden)} <span class="stil">(${r.items.length})</span></p><ul class="pf-lijst">${r.items.map((x) => `<li>${E(x.titel)} <span class="stil">${E(x.id)}</span>${afvallerMetisHtml(x)}</li>`).join('')}</ul></div>`).join(''))).join('');
   const gek = s.gekozenPerHoofdstuk.map((h) => uitleg(`gek:${h.hoofdstuk}`, `${E(h.hoofdstuk)}: ${h.clausules.length}`, `<ul class="pf-lijst">${h.clausules.map((c) => `<li>${E(c.titel)} <span class="stil">${E(c.id)}</span>${c.openPlekken.length ? ` <span class="stil">· ${meervoud(c.openPlekken.length, 'open plek', 'open plekken')}</span>` : ''}</li>`).join('')}</ul>`)).join('');
   const afvKop = am.beschikbaar ? `<div class="pf-balk"><span class="seg-c" role="group" aria-label="Filter afvallers">${filterKnop('afvf', 'alle', 'Alle afvallers', filter)}${filterKnop('afvf', 'gemist', `Mogelijk gemist (${am.mogelijkGemist})`, filter)}</span><span class="stil">Signaal van Metis; de vaste selectie beslist.</span></div>` : '';
-  const body = `<p class="pf-alinea stil">${wie('regel')}: ${E(s.bron ?? 'selecteer.py')}. Uit ${s.bibliotheek} clausules: ${s.gekozen} gekozen en ${s.afgevallen} afgevallen, elk afgevallen artikel met regel en reden. Ons systeem leest dit alleen.</p>
+  const body = `<p class="pf-alinea stil">${wie('regel')}: ${E(s.bron ?? 'selecteer.py')}. Uit ${E(s.bibliotheek)} clausules: ${s.gekozen} gekozen en ${s.afgevallen} afgevallen, elk afgevallen artikel met regel en reden. Ons systeem leest dit alleen.</p>
 ${sub(`Afgevallen per regel (${s.afgevallen})`)}${afvKop}<div class="pf-groepen">${afv || '<p class="stil">Geen.</p>'}</div>
 ${sub(`Gekozen per hoofdstuk (${s.gekozen})`)}<div class="pf-groepen">${gek}</div>${s.redenGekozenInOpname ? '' : '<p class="stil">De opname bewaart per gekozen clausule geen reden; alleen de afvallers hebben er een.</p>'}`;
-  return rij('ov:selectie', { t: 'Selectie: Octavians vaste regels', m: `${s.gekozen} van ${s.bibliotheek} gekozen`, id: 'pf-selectie' }, body);
+  return rij('ov:selectie', { t: 'Selectie: Octavians vaste regels', m: `${s.gekozen} van ${E(s.bibliotheek)} gekozen`, id: 'pf-selectie' }, body);
 }
 
 function overzichtHtml() {
@@ -351,8 +411,176 @@ function overzichtHtml() {
   const metWaarde = vs.filter((v) => v.waarde).length;
   const g = (n, t) => `<div class="pf-getal"><b>${n}</b><span>${t}</span></div>`;
   return `${kop('Wat de run opleverde', `${E(P.feiten(S.opname).casus)}, afgespeeld uit de opname.`)}
-<div class="pf-getallen">${g(s.gekozen, `clausules gekozen, van ${s.bibliotheek}`)}${g(op.totaal, 'open plekken')}${g(`${metWaarde} van ${vs.length}`, 'grootheden met een waarde')}</div>
+<div class="pf-getallen">${g(s.gekozen, `clausules gekozen, van ${E(s.bibliotheek)}`)}${g(op.totaal, 'open plekken')}${g(`${metWaarde} van ${vs.length}`, 'grootheden met een waarde')}</div>
 <div class="rijen">${feitenHtml()}${invoerHtml()}${documentHtml()}${toetsHtml()}${profielHtml()}${selectieHtml()}</div>`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// SEAL-eisen: van het niveau per doel naar eisen. Alleen vaste regels (kern/seal-eisen.js), live uit het profiel.
+
+const eisenTekst = (n) => meervoud(n, 'eis', 'eisen');
+const vormTekst = (v) => SE.VORM_CHIP[v]?.[0] ?? v;
+const doelNiveauTekst = (d) => `SEAL-${d.niveau}${d.streef > d.niveau ? ` · streef SEAL-${d.streef}` : ''}`;
+const sealBewijs = (b) => `${E(b.tekst)}<span class="pf-rk">sterkte ${E(b.sterkte)} van 5: ${E(b.sterkteNaam)}</span>`;
+const sealCitaat = (tekst, bronId) => `<blockquote class="pf-citaat">${E(tekst)}<span class="pf-rk">${E(sealBronTitel(bronId))}</span></blockquote>`;
+const wegingHtml = (x) => (x.weging ? `<p class="pf-ink">Weging in de CSF: ${E(SE.procentTekst(x.weging.waarde))}%</p>${x.weging.citaat ? sealCitaat(x.weging.citaat, x.weging.bronId) : ''}` : '');
+const onvolledigHtml = (x) => x.onvolledig.map((c) => `<p class="stil pf-warn">${E(c.label)}</p>${sealCitaat(c.tekst, c.bronId)}`).join('');
+const nietGevraagdHtml = (key, d) => (d.nietGevraagd.length ? uitleg(key, `Niet gevraagd (${d.nietGevraagd.length})`, `<ul class="pf-lijst">${d.nietGevraagd.map((n) => `<li><span class="pf-ink">${E(n.titel)}</span><span class="pf-rk">${E(n.reden)}</span></li>`).join('')}</ul>`) : '');
+
+/** De schaal van een eis als lijst. `citaten(r)` bepaalt of de letterlijke tekst open staat of één klik diep. */
+function sealSchaalHtml(e, citaten) {
+  const s = SE.schaalWeergave(e.schaal);
+  const regel = (r, i) => `<li><p><span class="pf-ink">Niveau ${E(r.niveau)}</span> · ${E(r.naam)}${r.niveau === e.niveau ? ' <span class="pf-acc">· deze eis</span>' : ''}</p>
+<p class="stil">${E(r.status)}${s.metPunten ? ` · punten: ${r.punten === null ? '–' : E(getalKort(r.punten))}` : ''}</p>
+${s.metBewijs ? `<p>Bewijs: ${r.bewijs ? sealBewijs(r.bewijs) : '<span class="stil">geen</span>'}</p>` : ''}
+${(e.schaal[i].openPlekken ?? []).map((p) => `<span class="pf-rk">Nog in te vullen: ${E(SE.openPlekTekst(p))}</span>`).join('')}${citaten(r)}</li>`;
+  return `<ul class="pf-lijnen">${s.rijen.map(regel).join('')}</ul>`;
+}
+
+/** De kenmerken van een eis zoals ze zowel op het tabblad als in het PvE staan. */
+const eisFeiten = (e, zekerheid) => feiten([
+  ['Vorm', E(vormTekst(e.vorm))],
+  ['Toets', E(e.toets)],
+  ['Bewijs', sealBewijs(e.bewijs)],
+  ['Moment', E(e.moment)],
+  ...(e.vervolg ? [['Vervolg', E(e.vervolg)]] : []),
+  ...(e.openPlekken?.length ? [['Nog in te vullen', e.openPlekken.map((p) => `<span class="pf-rk">${E(SE.openPlekTekst(p))}</span>`).join('')]] : []),
+  ['Zekerheid volgens regel', zekerheid],
+]);
+
+function sealBronnenHtml(key, e, metId) {
+  const bronnen = SE.bronnenSamen(e.bronnen);
+  return uitleg(key, `Bronnen (${bronnen.length})`, `<ul class="pf-lijnen">${bronnen.map((b) => `<li><p><span class="pf-ink">${E(sealBronTitel(b.bronId))}</span> <span class="stil">${metId ? `${E(b.bronId)} · ` : ''}${E(b.rollen.join('; '))}</span></p><blockquote class="pf-citaat">${E(b.citaat)}</blockquote></li>`).join('')}</ul>`);
+}
+
+/** De niveaus uit de matrix K×D en het aantal eisen per doel. */
+function sealOverzichtHtml(uitkomst) {
+  const rijen = SE.sealRijen(S.meetbaar.profiel, uitkomst);
+  const metMatrix = rijen.some((r) => r.bepaling);
+  const bronnen = [...new Set(rijen.map((r) => r.bepaling?.bron).filter(Boolean))];
+  const nw = (t) => `<td class="pf-nw">${t}</td>`;
+  const tr = (r) => `<tr><th scope="row"><span class="pf-ink">${E(r.sov)}</span><span class="pf-rk">${E(r.nl)}</span></th>${nw(`SEAL-${E(r.niveau)}`)}${nw(`SEAL-${E(r.streef)}`)}<td>${E(r.herkomst ?? 'onbekend')}</td>${metMatrix ? `${nw(E(r.bepaling?.K ?? '–'))}${nw(E(r.bepaling?.D ?? '–'))}<td>${r.bepaling?.meldingen.length ? r.bepaling.meldingen.map((m) => `<span class="pf-rk">${E(m)}</span>`).join('') : '<span class="stil">geen</span>'}</td>` : ''}<td>${E(r.aantal)}</td></tr>`;
+  const body = `<div class="pf-tw" tabindex="0" role="region" aria-label="Niveau per doel"><table class="pf-tabel pf-breed"><thead><tr><th scope="col">SOV-doel</th><th scope="col">Niveau</th><th scope="col">Streefniveau</th><th scope="col">Herkomst</th>${metMatrix ? '<th scope="col">K</th><th scope="col">D</th><th scope="col">Meldingen van de matrix</th>' : ''}<th scope="col">Eisen</th></tr></thead><tbody>${rijen.map(tr).join('')}</tbody></table></div>
+${bronnen.map((b) => `<p class="stil pf-onder">Bron van K en D: ${E(b)}</p>`).join('')}`;
+  return rij('seal:niveaus', { t: 'Niveau per doel', m: E(SE.niveausTekst(uitkomst)), id: 'pf-sealniveaus' }, body);
+}
+
+/** De Metis-opname van één casus ophalen; één keer. Tekent alleen opnieuw als die casus nog op dit tabblad openstaat. */
+async function laadMetisVoor(c) {
+  if (S.sealMetis.has(c.id)) return;
+  const regelsVersie = sealEisenVoor(c.opname.meetbaar).uitkomst?.regelsVersie;
+  if (!regelsVersie) return;
+  S.sealMetis.set(c.id, { status: 'laden', reden: null, opname: null });
+  S.sealMetis.set(c.id, await laadSealMetis(c.id, (url) => fetch(url), { regelsVersie }));
+  if (S.casus === c.id && S.tab === 'seal') teken();
+}
+
+/** De Metis-uitslag per eis van de huidige casus. Per eis opnieuw gecontroleerd: een ander profiel maakt haar verouderd. */
+function metisPerEis(uitkomst) {
+  const lading = S.sealMetis.get(S.casus);
+  const perEis = new Map(uitkomst.eisen.map((e) => [e.id, lading?.status === 'ok' ? metisVoorEis(lading.opname, e.id, { regelsVersie: uitkomst.regelsVersie, eis: e }) : null]));
+  return { lading, perEis };
+}
+
+/** Alle niveaus van het criterium met hun kans; het door de regel gekozen niveau staat er in tekst bij. */
+function metisKoppelingHtml(k) {
+  const regel = (x) => `<li><p><span class="pf-ink">Niveau ${E(x.niveau)}</span> · ${E(x.naam)}${x.gekozen ? ' <span class="pf-acc">· gekozen door de regel</span>' : ''}</p><p>Kans <span class="pf-ink">${E(P.kansTekst(x.kans))}</span>${x.kansen.length > 1 ? ` <span class="stil">(twee volgordes: ${E(x.kansen.map(P.kansTekst).join(' en '))}; spreiding ${E(P.kansTekst(x.spreiding))})</span>` : ''}</p></li>`;
+  return `<p>Kans per niveau van het criterium dat dit het minimum is bij SEAL-${E(k.sealNiveau)}. Elk niveau is los beoordeeld; de kansen tellen niet op tot 1.</p><ul class="pf-lijnen">${k.kandidaten.map(regel).join('')}</ul>`;
+}
+
+/** Het blok "Metis-signaal" in een eis. De vlaggen zelf staan open in de eis, de kansen één klik diep. */
+function metisSignaalHtml(e, uitslag) {
+  if (!uitslag) return '';
+  const key = `sm:${e.id}`;
+  if (uitslag.status !== 'ok') return uitleg(key, `Metis-signaal: ${uitslag.status === 'verouderd' ? 'verouderd' : 'geen'}`, `<p>${E(uitslag.reden)}</p>`);
+  const m = SE.metisSamenvatting(uitslag.metis);
+  const stand = m.vlaggen.length ? meervoud(m.vlaggen.length, 'vlag', 'vlaggen') : m.kansen && m.koppeling ? 'geen vlag' : 'niet volledig beoordeeld';
+  const vlaggen = m.vlaggen.map((v) => `<p class="pf-let" role="note">Metis, ${E(v.label)}. ${E(v.uitleg)}</p>`).join('');
+  return `${vlaggen}${uitleg(key, `Metis-signaal: ${stand}`, `<p>${wie('metis')}: alleen een signaal.${uitslag.mock ? ` ${chip('mock-opname', 'warn')}` : ''}</p>
+${m.kansen ? `<dl class="pf-kansen">${m.kansen.map((k) => `<div${k.vlag ? ' class="vlag"' : ''}><dt>${E(k.label)}${k.vlag ? ' (vlag)' : ''}</dt><dd>${E(P.clausuleKansTekst(k.kans))}</dd></div>`).join('')}</dl>` : `<p>${E(m.kansenReden)}</p>`}
+${m.koppeling ? metisKoppelingHtml(m.koppeling) : `<p>${E(m.koppelingReden)}</p>`}`)}`;
+}
+
+function sealEisHtml(e, uitslag) {
+  const body = `<div class="pf-sb"><p>${E(e.tekst)}</p>
+${eisFeiten(e, `${wie('regel')}: ${E(e.zekerheid.waarde)}% ${zekBalk(e.zekerheid.waarde)}<span class="pf-rk">${E(e.zekerheid.regel)}</span>`)}
+${e.waarschuwingen.map((w) => `<p class="pf-let" role="note">${E(w)}</p>`).join('')}
+<div class="pf-meerinfo">${metisSignaalHtml(e, uitslag)}
+${uitleg(`ss:${e.id}`, 'Schaal', sealSchaalHtml(e, (r) => (r.citaten.length ? uitleg(`sec:${e.id}:${r.niveau}`, `Letterlijke tekst (${r.citaten.length})`, r.citaten.map((c) => `<blockquote class="pf-citaat">${E(c)}</blockquote>`).join('')) : '')))}
+${uitleg(`sk:${e.id}`, 'Waarom deze koppeling', `<p><span class="pf-ink">${E(e.koppeling.regel)}</span>: ${E(e.koppeling.waarom)}</p>${e.koppeling.keuze ? `<p><span class="pf-ink">Keuze bij dit niveau:</span> ${E(e.koppeling.keuze)}</p>` : ''}`)}
+${sealBronnenHtml(`seb:${e.id}`, e, true)}</div></div>`;
+  return rij(`seis:${e.id}`, {
+    t: E(SE.eisNaam(e)),
+    na: SE.heeftMetisVlag(uitslag) ? `<span class="pf-chips">${vlagChip('Metis-vlag')}</span>` : '',
+    m: E(e.vorm),
+    cls: 'pf-s',
+  }, body);
+}
+
+/** `d.eisen` is al gefilterd; `d.eisIds` zijn alle eisen van het doel. */
+function sealDoelHtml(d, perEis) {
+  const totaal = d.eisIds.length;
+  const metVlag = d.eisIds.filter((id) => SE.heeftMetisVlag(perEis.get(id))).length;
+  const x = SE.doelExtra(d);
+  const zonderSignaal = SE.metisTelling(d.eisIds.map((id) => perEis.get(id)));
+  const verborgen = zonderSignaal.verouderd + zonderSignaal.nietBeoordeeld;
+  const csf = `${d.csfCel.map((c) => sealCitaat(c.citaat, c.bronId)).join('')}${onvolledigHtml(x)}${x.zonderCsfTekst ? '<p>Voor dit doel en niveau hebben we geen aaneengesloten citaat uit de CSF-tabel.</p>' : ''}`;
+  const body = `<div class="pf-sb"><p class="stil">${E(d.naam)}</p>
+${wegingHtml(x)}
+${d.geenEisReden ? `<p class="pf-let">Geen eis. ${E(d.geenEisReden)}</p>` : ''}
+${d.eisen.length ? `<div class="rijen">${d.eisen.map((e) => sealEisHtml(e, perEis.get(e.id))).join('')}</div>` : ''}
+${totaal && !d.eisen.length ? `<p class="stil">Geen eis met een Metis-vlag bij dit doel${verborgen ? ` (${eisenTekst(verborgen)} zonder bruikbaar signaal)` : ''}. Kies "Alle eisen" om ze te zien.</p>` : ''}
+<div class="pf-meerinfo">${uitleg(`scsf:${d.sov}`, `Wat de CSF-tabel bij SEAL-${E(d.niveau)} noemt`, `<div class="pf-sb">${csf}</div>`)}
+${nietGevraagdHtml(`sng:${d.sov}`, d)}
+${d.verwanteClausules.length ? uitleg(`svc:${d.sov}`, `Verwante clausules (${d.verwanteClausules.length})`, `<p>Octavians gekozen clausules die ook ${E(d.sov)} noemen. Ze staan los van de SEAL-eisen hierboven.</p><ul class="pf-lijst">${d.verwanteClausules.map((c) => `<li>${E(c.titel)} <span class="stil">${E(c.id)}</span></li>`).join('')}</ul>`) : ''}</div></div>`;
+  return rij(`se:${d.sov}`, {
+    t: `${E(d.sov)} · ${E(d.nl)}`,
+    na: metVlag ? `<span class="pf-chips">${vlagChip(`${metVlag} met Metis-vlag`)}</span>` : '',
+    m: `${E(doelNiveauTekst(d))} · ${totaal ? eisenTekst(totaal) : 'geen eis'}`,
+    cls: 'pf-s',
+  }, body);
+}
+
+function sealHtml() {
+  const { uitkomst, reden } = sealEisenVoor(S.meetbaar);
+  if (!uitkomst) return `${kop('SEAL-eisen')}<p>${E(reden)}</p>`;
+  const t = uitkomst.telling;
+  const { lading, perEis } = metisPerEis(uitkomst);
+  const ok = lading?.status === 'ok';
+  const groepen = SE.filterMetVlag(SE.sealGroepen(uitkomst), perEis, ok ? S.sealFilter : 'alle'); // zonder signaal niets verbergen
+  const mt = SE.metisTelling([...perEis.values()]);
+  const g = (n, tekst) => `<div class="pf-getal"><b>${E(n)}</b><span>${E(tekst)}</span></div>`;
+  const rest = [mt.verouderd ? `${mt.verouderd} verouderd (draai Metis opnieuw)` : '', mt.nietBeoordeeld ? `${mt.nietBeoordeeld} niet beoordeeld` : ''].filter(Boolean).join(', ');
+  const opnieuw = lading?.status === 'verouderd' && !/Draai Metis opnieuw/.test(lading.reden) ? ' Draai Metis opnieuw.' : '';
+  const stand = !lading || lading.status === 'laden' ? '<p class="stil">De Metis-opname wordt geladen…</p>' : ok ? '' : `<p class="stil">Geen Metis-signaal: ${E(lading.reden)}${opnieuw}</p>`;
+  const filter = ok ? `<span class="seg-c" role="group" aria-label="Eisen tonen">${filterKnop('sealf', 'alle', `Alle eisen (${mt.eisen})`, S.sealFilter)}${filterKnop('sealf', 'vlag', `Alleen met vlag (${mt.metVlag})`, S.sealFilter)}</span>` : '<span></span>';
+  return `${kop('SEAL-eisen', 'Van het niveau per doel naar meetbare eisen, met vaste regels.')}
+<p class="pf-stilregel">Concept (${E(uitkomst.label)}): de koppeltabel moet nog goedgekeurd worden. Criteria niet gevraagd: ${E(t.nietGevraagd)}. Doelen zonder eis: ${E(t.doelenZonderEis.length)}${t.doelenZonderEis.length ? ` (${E(t.doelenZonderEis.join(', '))})` : ''}.</p>
+<div class="pf-getallen" id="pf-seal">${g(t.eisen, 'eisen')}${g(t.minimumeisen, 'minimumeisen (knock-out)')}${g(t.gunningscriteria, 'gunningscriteria')}${ok ? g(mt.beoordeeld ? mt.metVlag : '–', `met Metis-vlag, van ${mt.beoordeeld} beoordeelde eisen${rest ? `; ${rest}` : ''}`) : ''}</div>
+<p class="stil">${E(SE.SEAL_METIS_ZIN)}${ok && lading.opname?.mock ? ` ${chip('mock-opname', 'warn')} Geen echte Metis-kansen.` : ''}</p>
+${stand}
+${uitleg('seal:uitleg', 'Hoe dit werkt', `<p>Per soevereiniteitsdoel maken vaste regels uit het SEAL-niveau meetbare eisen, met de tekst uit openbare bronnen. Geen taalmodel beslist hier iets. Past u op het Overzicht een niveau aan, dan rekent dit tabblad opnieuw.</p>`)}
+<div class="rijen pf-ruimte">${sealOverzichtHtml(uitkomst)}${rij('seal:regels', { t: 'De vaste regels', m: `regeltabel ${E(uitkomst.regelsVersie)}` }, `<p class="stil pf-alinea">${E(uitkomst.label)}. Versie ${E(uitkomst.versie)}, regeltabel ${E(uitkomst.regelsVersie)}.</p><ul class="pf-lijst">${Object.values(uitkomst.regels).map((r) => `<li>${E(r)}</li>`).join('')}</ul>`)}</div>
+<p class="pf-sectie">Per soevereiniteitsdoel</p>
+<div class="pf-balk" id="pf-sealfilter">${filter}${allesKnop('se:', groepen.map((d) => `se:${d.sov}`))}</div>
+<div class="rijen">${groepen.map((d) => sealDoelHtml(d, perEis)).join('')}</div>`;
+}
+
+/** Het blok op "Wat verschilt": de SEAL-eisen van de twee opnames, zonder uw beoordelingen. */
+function sealVergelijkHtml(ca, cb) {
+  const [ra, rb] = [ca, cb].map((c) => sealEisenVoor(c.opname.meetbaar));
+  const titel = '<p class="pf-sectie" id="pf-vgl-seal">SEAL-eisen</p>';
+  if (!ra.uitkomst || !rb.uitkomst) return `${titel}<p>${E(ra.reden ?? rb.reden)}</p>`;
+  const v = SE.vergelijkSealEisen(ra.uitkomst, rb.uitkomst);
+  const kant = (c, e, waarom) => `<div>${sub(E(c.titel))}<p><span class="pf-ink">Niveau ${E(e.niveau)}</span>: ${E(e.niveauNaam)}</p><span class="pf-rk">${E(vormTekst(e.vorm))} · SEAL-${E(e.sealNiveau)}${e.streefNiveau != null ? ` · streefniveau van het criterium: ${E(e.streefNiveau)}` : ''}</span><span class="pf-rk">${E(waarom)}</span></div>`;
+  const anders = (x) => rij(`vsa:${x.a.id}`, { t: E(SE.eisNaam(x.a)), m: `${E(x.a.sov)} · anders: ${E(x.verschillen.join(', '))}`, cls: 'pf-s' }, `<div class="pf-twee">${kant(ca, x.a, x.redenen.a)}${kant(cb, x.b, x.redenen.b)}</div>`);
+  const alleen = (lijst, hier, daar, key) => `${sub(`Alleen in ${E(hier.titel)} (${lijst.length})`)}<div class="rijen">${lijst.map((x) => rij(`${key}:${x.eis.id}`, { t: E(SE.eisNaam(x.eis)), m: `${E(x.eis.sov)} · ${E(x.eis.vorm)}, niveau ${E(x.eis.niveau)}`, cls: 'pf-s' }, `<p>${E(daar.titel)}: ${E(x.reden)}</p>`)).join('') || lijn({ t: '<span class="stil">Geen.</span>' })}</div>`;
+  return `${titel}
+<p class="stil">${E(ca.titel)} (${E(SE.niveausTekst(ra.uitkomst))}) naast ${E(cb.titel)} (${E(SE.niveausTekst(rb.uitkomst))}), met vaste regels (${E(ra.uitkomst.label)}). ${v.anders.length} met een ander minimum of een andere vorm, ${v.gelijk.length} gelijk, ${v.alleenA.length} alleen in ${E(ca.titel)}, ${v.alleenB.length} alleen in ${E(cb.titel)}.</p>
+${v.anders.length ? `${sub(`Ander minimum of andere vorm (${v.anders.length})`)}<div class="rijen">${v.anders.map(anders).join('')}</div>` : ''}
+${alleen(v.alleenA, ca, cb, 'vsx')}${alleen(v.alleenB, cb, ca, 'vsy')}
+${v.gelijk.length ? uitleg('vs:gelijk', `Gelijk in beide (${v.gelijk.length})`, `<ul class="pf-lijst">${v.gelijk.map((x) => `<li>${E(SE.eisNaam(x.a))} (niveau ${E(x.a.niveau)}, ${E(x.a.vorm)})</li>`).join('')}</ul>`) : ''}
+<p class="stil pf-onder">Details: <a href="${maakHash(ca.id, 'seal')}">SEAL-eisen van ${E(ca.titel)}</a> · <a href="${maakHash(cb.id, 'seal')}">SEAL-eisen van ${E(cb.titel)}</a></p>`;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -454,7 +682,7 @@ function kaartHtml(g) {
     ...(g.waarde ? [[g.voorsteller === 'taalmodel' ? 'Toelichting van het model' : 'Toelichting', `${wie(g.voorsteller)}: ${E(g.toelichting ?? '')}`]] : []),
     ...bronFeiten,
     ['Controles door code', controleHtml(g.controles)],
-    ['Zekerheid volgens regel', `${E(g.zekerheid)}% volgens regel ${zekBalk(g.zekerheid)}<span class="pf-rk">${E(g.zekerheidRegel ?? '')}. Dit is geen gekalibreerde kans.</span>`],
+    ['Zekerheid volgens regel', `${E(g.zekerheid)}% volgens regel ${zekBalk(g.zekerheid)}<span class="pf-rk">${g.zekerheidRegel ? `${E(g.zekerheidRegel.replace(/\.\s*$/, ''))}. ` : ''}Dit is geen gekalibreerde kans.</span>`],
   ])}${metisBlok(g)}`);
   const clausules = uitleg(`kw:${g.id}`, `Komt in ${meervoud(g.plekken.length, 'clausule', 'clausules')}`, `<ul class="pf-lijst">${g.plekken.map((p) => `<li>${E(p.titel)} <span class="stil">${E(p.clausuleId)} #${E(p.plekNr)}</span>${p.status === 'eenheid-past-niet' ? ` ${chip('eenheid past niet: blijft open', 'warn')}<span class="pf-rk">${E(p.reden)}</span>` : ''}</li>`).join('')}</ul>`);
   const passages = uitleg(`pas:${g.id}`, `Passages die het model kreeg (${g.passages.length}, BM25)`, `<ul class="pf-lijst">${g.passages.map((p) => `<li>${E(P.bronNaam(p))} <span class="stil">${E(p.id)}</span>${p.id === g.bron?.passageId ? ' <span class="pf-acc">· geciteerd</span>' : ''}</li>`).join('')}</ul><p>Toegestane bronnen volgens ${wie('regel')} ${E(g.regel ?? '')} (regel van ons, geen bron): ${E(g.toegestaan.join(', '))}.</p>`);
@@ -555,6 +783,40 @@ ${am.beschikbaar ? `<p>Ook de afgevallen clausules: ${am.mogelijkGemist} mogelij
 // ---------------------------------------------------------------------------------------------
 // PvE
 
+/** Eén SEAL-eis in het PvE-voorbeeld: compacter dan op het tabblad SEAL-eisen (geen koppeling, geen Metis). */
+function pveSealEisHtml(e) {
+  const schaal = () => sealSchaalHtml(e, (r) => r.citaten.map((c) => `<blockquote class="pf-citaat">${E(c)}</blockquote>`).join(''));
+  const body = `<div class="pf-sb"><p>${E(e.tekst)}</p>
+${eisFeiten(e, `${E(e.zekerheid.waarde)}%`)}
+${e.waarschuwingen.map((w) => `<p class="pf-let" role="note">${E(w)}</p>`).join('')}
+${e.vorm === 'gunningscriterium' ? `${sub('Schaal en punten')}${schaal()}` : ''}
+<div class="pf-meerinfo">${e.vorm !== 'gunningscriterium' && heeftScorendeNiveaus(e) ? uitleg(`pses:${e.id}`, 'Schaal en punten boven het minimum', schaal()) : ''}
+${sealBronnenHtml(`pseb:${e.id}`, e, false)}</div></div>`;
+  return rij(`pseis:${e.id}`, { t: E(SE.eisNaam(e)), m: E(e.vorm), cls: 'pf-s' }, body);
+}
+
+function pveSealDoelHtml(d) {
+  const delen = P.pveSealDelen(d.eisen);
+  const x = SE.doelExtra(d);
+  const [min, gun] = delen.map((deel) => deel.eisen.length);
+  const body = `<div class="pf-sb">${wegingHtml(x)}${onvolledigHtml(x)}
+${d.geenEisReden ? `<p class="pf-let">Geen eis. ${E(d.geenEisReden)}</p>` : delen.map((deel) => `${sub(`${E(deel.titel)} (${deel.eisen.length})`)}${deel.eisen.length ? `<div class="rijen">${deel.eisen.map(pveSealEisHtml).join('')}</div>` : '<p class="stil">Geen bij dit doel.</p>'}`).join('')}
+${nietGevraagdHtml(`psng:${d.sov}`, d)}</div>`;
+  return rij(`pse:${d.sov}`, { t: `${E(d.sov)} · ${E(d.nl)}`, m: `${E(doelNiveauTekst(d))} · ${d.eisen.length ? `${min} minimum, ${gun} gunning` : 'geen eis'}`, cls: 'pf-s' }, body);
+}
+
+/** De SEAL-eisen zoals ze in het PvE-model staan (live uit het profiel). */
+function pveSealHtml(pve) {
+  const u = pve.sealEisen;
+  const titel = '<p class="pf-sectie" id="pf-pve-seal" tabindex="-1">SEAL-eisen in het PvE</p>';
+  if (!u) return `${titel}<p>${E(pve.sealEisenReden)}</p>`;
+  const t = u.telling;
+  const groepen = SE.sealGroepen(u);
+  return `${titel}
+<div class="pf-balk"><p class="stil">Concept, nog goed te keuren. ${wie('regel')}: ${E(t.eisen)} eisen uit het huidige profiel, ${E(t.minimumeisen)} minimumeisen en ${E(t.gunningscriteria)} gunningscriteria. Past u op het Overzicht een niveau aan, dan verandert dit mee. De Markdown-export bevat het volledige hoofdstuk met de vaste regels.</p>${allesKnop('pse:', groepen.map((d) => `pse:${d.sov}`))}</div>
+<div class="rijen">${groepen.map(pveSealDoelHtml).join('')}</div>`;
+}
+
 function pveHtml() {
   const pve = kern.maakMeetbaarPve(S.meetbaar);
   const w = P.pveWeergave(pve);
@@ -572,9 +834,9 @@ ${feiten([
     ...(open.length ? [['Nog in te vullen', open.map((p) => `${E(p.label || p.soort)}: ${E(p.wie)}`).join('; ')]] : []),
     ...(c.bronnen.length ? [['Bron van de waarde', c.bronnen.map((b) => `${E(P.bronNaam(b))}<span class="pf-rk">"${E(b.citaat)}"</span>`).join('')]] : []),
     ...(c.bronClausule ? [['Bron van de clausule', `${E(c.bronClausule)} <span class="stil">(Octavian; niet de bron van de waarde)</span>`]] : []),
-    ...(signalen.length ? [['Zekerheid en Metis (alleen voor de ambtenaar; niet in Markdown en CSV voor inschrijvers)', signalen.map((x) => `<span class="pf-rk">${E(x.naam)}: ${E(x.tekst)}</span>`).join('')]] : []),
+    ...(signalen.length ? [['Zekerheid en Metis (alleen voor de ambtenaar; niet in de Markdown- en CSV-export)', signalen.map((x) => `<span class="pf-rk">${E(x.naam)}: ${E(x.tekst)}</span>`).join('')]] : []),
   ])}
-${c.metisVlaggen?.length ? `${sub('Metis-vlaggen bij de clausule (alleen voor de ambtenaar; niet in Markdown en CSV voor inschrijvers)')}${vlagWaarschuwingen(c.metisVlaggen)}` : ''}`;
+${c.metisVlaggen?.length ? `${sub('Metis-vlaggen bij de clausule (alleen voor de ambtenaar; niet in de Markdown- en CSV-export)')}${vlagWaarschuwingen(c.metisVlaggen)}` : ''}`;
     return rij(`pve:${c.id}`, {
       t: E(c.titel),
       voor: `<span class="pf-nr">${E(c.nr)}</span>`,
@@ -587,8 +849,11 @@ ${c.metisVlaggen?.length ? `${sub('Metis-vlaggen bij de clausule (alleen voor de
 <p class="pf-stilregel">${E(pve.disclaimer)}</p>
 <div class="pf-balk"><span class="seg-c" role="group" aria-label="Filter"><button type="button" data-act="pvef" data-v="alle" aria-pressed="${S.pveFilter === 'alle'}">Alle clausules</button><button type="button" data-act="pvef" data-v="open" aria-pressed="${S.pveFilter === 'open'}">Met open plekken</button></span>${allesKnop('pve:', lijst.map((c) => `pve:${c.id}`))}</div>
 <p class="pf-legenda"><span><mark class="pf-m-in">waarde</mark> ingevuld</span><span><mark class="pf-m-aan">waarde</mark> aangepast door ambtenaar</span><span><mark class="pf-m-vs">[voorstel]</mark> nog te beoordelen</span><span><mark class="pf-m-open">[open]</mark> nog in te vullen</span></p>
-${uitleg('u:pve', 'Over dit PvE', `<p>${E(pve.disclaimer)}</p><p>Gemaakt in uw browser met <code>maakMeetbaarPve</code> uit de kern, op de opname plus uw beoordelingen. Open plekken: ${m.openPlekken.ingevuld} van ${m.openPlekken.totaal} ingevuld, ${m.openPlekken.open} nog open. Voorstellen: ${m.voorstellen.akkoord} akkoord, ${m.voorstellen.andereWaarde} aangepast, ${m.voorstellen.afgewezen} afgewezen, ${m.voorstellen.open} nog niet beoordeeld. De Markdown- en CSV-export zijn voor inschrijvers en bevatten geen Metis-signalen; de JSON is volledig en bevat ze wel.</p>`)}
-<div class="rijen pf-ruimte">${lijst.map(clausule).join('')}</div>`;
+${uitleg('u:pve', 'Over dit PvE', `<p>${E(pve.disclaimer)}</p><p>Gemaakt in uw browser met <code>maakMeetbaarPve</code> uit de kern, op de opname plus uw beoordelingen. Open plekken: ${m.openPlekken.ingevuld} van ${m.openPlekken.totaal} ingevuld, ${m.openPlekken.open} nog open. Voorstellen: ${m.voorstellen.akkoord} akkoord, ${m.voorstellen.andereWaarde} aangepast, ${m.voorstellen.afgewezen} afgewezen, ${m.voorstellen.open} nog niet beoordeeld. De Markdown- en CSV-export bevatten geen Metis-signalen; de JSON is volledig en bevat ze wel.</p>`)}
+<p class="stil">De CSV is voor inschrijvers. Haal uit de Markdown eerst de vaste regels, zekerheid en waarschuwingen van de SEAL-eisen; die zijn voor de inkoper.</p>
+${pve.sealEisen ? `<p><button type="button" class="btn pf-36" data-act="naarseal">Naar de SEAL-eisen (${E(pve.sealEisen.telling.eisen)}), onder de clausules</button></p>` : ''}
+<div class="rijen pf-ruimte">${lijst.map(clausule).join('')}</div>
+${pveSealHtml(pve)}`;
 }
 
 function download(fmt) {
@@ -626,7 +891,7 @@ function boomHtml() {
   const sleutels = ['b:afv', 'b:gek', ...s.afvallers.map((a) => `b:afv:${a.regel}`), ...b.clausules.map((c) => `b:c:${c.id}`)];
   return `${kop('Redeneerboom', 'Van bibliotheek tot oordeel, voor elke open plek.')}
 <div class="pf-balk">${uitleg('u:boom', 'Hoe u de boom leest', `<p>De keten per open plek: clausule → open plek → soort (regel) → grootheid (regel) → passages (BM25, met bron) → voorstel (GreenPT) → controles (code) → zekerheid (regel) → kans dat de waarde past (Metis, alleen een signaal) → oordeel (ambtenaar, live uit uw beoordelingen). Elke clausule en elke open plek staat erin, ook als hij open blijft.${S.meetbaar.metisClausules ? ' Per gekozen clausule staat er daarnaast een Metis-stap met vier kansen en de vlaggen.' : ''}</p><p>Bij elke stap staat wie hem deed: ${Object.keys(P.WIE).map(wie).join(', ')}.</p>`)}${allesKnop('b:', sleutels)}</div>
-<ul class="pf-boom pf-wortel"><li><div class="pf-bkop"><span class="pf-bt">Bibliotheek: ${s.bibliotheek} clausules</span><span class="stil">${wie('regel')} · selectie: ${E(s.bron ?? 'selecteer.py')}</span></div>
+<ul class="pf-boom pf-wortel"><li><div class="pf-bkop"><span class="pf-bt">Bibliotheek: ${E(s.bibliotheek)} clausules</span><span class="stil">${wie('regel')} · selectie: ${E(s.bron ?? 'selecteer.py')}</span></div>
 <ul class="pf-boom"><li>${afv}</li><li>${boomDet('b:gek', `<span class="pf-bt">${s.gekozen} gekozen</span><span class="stil">${b.aantalPlekken} open plekken</span>`, `<ul class="pf-boom">${b.clausules.map(clausule).join('')}</ul>`)}</li></ul></li></ul>`;
 }
 
@@ -670,7 +935,9 @@ ${sub(`Gevlagd in deze opname (${me.voorbeelden.length})`)}${lijst(me.voorbeelde
     rij('ee:wet', { t: 'Dekking van WET: alleen een vaste lijst', m: `${gedekt} van ${o.dekking.length} gedekt` }, `${lijst(o.dekking, (x) => `<li>${x.status === 'gedekt' ? E(x.status) : chip(x.status, 'bad')} · ${E(x.titel)} <span class="stil">(${E([x.bron?.titel ?? x.bron?.bronId, x.bron?.plaats].filter(Boolean).join(', '))})</span>${x.toelichting ? `<span class="pf-rk">${E(x.toelichting)}</span>` : ''}</li>`)}<p>Dekking van WET: alleen een vaste lijst uit wet.js. Alleen de wettelijke ondergrenzen die wet.js kent, worden gecontroleerd. Een plicht die daar niet in staat, ziet het systeem niet.</p>`),
     rij('ee:beleid', { t: 'Beleidskeuzes zonder voorbeeld', m: String(o.beleidskeuzes.length) }, lijst(o.beleidskeuzes, (x) => `<li>${E(x.titel)}: ${E(x.label)}<span class="pf-rk">${E(x.toelichting)} Het systeem zoekt (nog) geen voorbeeld met citaat.</span></li>`)),
     rij('ee:bewijs', { t: 'Bewijsregels zijn grof', m: meervoud(o.bewijsregels.length, 'regel', 'regels') }, `<p>Bewijs en bewijsmoment komen uit een kleine regeltabel per onderwerp, niet per clausule. Zo vaak komt elke regel voor in de ${S.meetbaar.clausules.length} clausules:</p>${lijst(o.bewijsregels, (x) => `<li>${E(x.regel)}: ${x.aantal}</li>`)}`),
-    rij('ee:niveau', { t: 'Niveau is een aanname', m: E(o.profielHerkomst.join(', ')) }, `<p>Het profiel is een aanname per casus (herkomst: ${E(o.profielHerkomst.join(', '))}). Octavians formule v3 per SOV-doel staat nog niet op main.</p>`),
+    rij('ee:niveau', { t: S.meetbaar.profiel?.['SOV-1']?.bepaling ? 'Niveau uit een voorlopige matrix' : 'Niveau is een aanname', m: E(o.profielHerkomst.join(', ')) }, S.meetbaar.profiel?.['SOV-1']?.bepaling
+      ? `<p>Het niveau komt uit de voorlopige matrix K×D (herkomst: ${E(o.profielHerkomst.join(', '))}); de invoer K en D is een aanname van het team. De matrix geeft alle acht doelen hetzelfde niveau: een verschil per doel (formule v3) staat nog niet op main.</p>`
+      : `<p>Het profiel is een aanname per casus (herkomst: ${E(o.profielHerkomst.join(', '))}). Deze casus heeft geen invoer voor de matrix K×D.</p>`),
   ];
   return `${kop('Eerlijkheid en wat ontbreekt', 'Wat de cijfers wel en niet zeggen.')}
 <div class="rijen">${rijen.join('')}</div>`;
@@ -687,7 +954,7 @@ const paar = () => geladen().slice(0, 2);
 
 function profielVergelijkHtml(v, ca, cb) {
   const rijen = [
-    ['Niveau (aanname of keuze per casus)', (p) => (p.niveau == null ? null : `SEAL-${p.niveau}`)],
+    ['Niveau van de selectie (aanname)', (p) => (p.niveau == null ? null : `SEAL-${p.niveau}`)],
     ['Tendersoort', (p) => p.tendersoort],
     ['Scope (korte omschrijving)', (p, c) => c.scope],
     ['Organisatie', (p) => p.organisatie],
@@ -731,7 +998,8 @@ function verschilHtml() {
   const grootheid = (g) => rij(`vg:${g.naam}`, { t: E(g.naam), ...rechts(g) }, `<div class="pf-twee"><div>${sub(E(ca.titel))}${kandidaatCel(g.a, ca)}</div><div>${sub(E(cb.titel))}${kandidaatCel(g.b, cb)}</div></div>${waarom(g)}`);
   const sleutels = v.grootheden.map((g) => `vg:${g.naam}`);
   return `${kop('Wat verschilt en waarom', `${E(ca.titel)} naast ${E(cb.titel)}, uit de twee opnames.`)}
-${v.a.bibliotheek === v.b.bibliotheek ? '' : `<p class="pf-let">Let op: de twee opnames gebruiken een verschillende bibliotheek (${v.a.bibliotheek} en ${v.b.bibliotheek} clausules).</p>`}
+${v.a.bibliotheek === v.b.bibliotheek ? '' : `<p class="pf-let">Let op: de twee opnames gebruiken een verschillende bibliotheek (${E(v.a.bibliotheek)} en ${E(v.b.bibliotheek)} clausules).</p>`}
+${sealVergelijkHtml(ca, cb)}
 <p class="pf-sectie">Meetwaarden</p>
 <div class="pf-balk"><p class="stil" title="${tel('zonder-waarde')} waar minstens één casus nog geen waarde heeft">${[[tel('anders'), 'andere waarde'], [tel('gelijk'), 'gelijk'], [tel('zonder-waarde'), 'waarde ontbreekt'], [tel('alleen-a'), `alleen ${E(ca.titel)}`], [tel('alleen-b'), `alleen ${E(cb.titel)}`]].filter(([n]) => n).map(([n, t]) => `${n} ${t}`).join(' · ')}</p>${allesKnop('vg:', sleutels)}</div>
 <div class="rijen">${v.grootheden.map(grootheid).join('')}</div>
@@ -745,7 +1013,7 @@ ${profielVergelijkHtml(v, ca, cb)}`;
 // ---------------------------------------------------------------------------------------------
 // Tekenen
 
-const PANEEL = { overzicht: overzichtHtml, verschil: verschilHtml, plekken: plekkenHtml, kaarten: kaartenHtml, clausules: clausulesHtml, pve: pveHtml, boom: boomHtml, trechter: trechterHtml, eerlijk: eerlijkHtml };
+const PANEEL = { overzicht: overzichtHtml, seal: sealHtml, verschil: verschilHtml, plekken: plekkenHtml, kaarten: kaartenHtml, clausules: clausulesHtml, pve: pveHtml, boom: boomHtml, trechter: trechterHtml, eerlijk: eerlijkHtml };
 
 /** Alleen de statusbalk opnieuw tekenen. De rest van de pagina blijft staan, dus een half ingevuld formulier ook.
  *  Staat de focus in de balk (het naamveld, een knop), dan blijft die daar, met de getypte tekst. */
@@ -1014,6 +1282,16 @@ function koppel() {
         S.afvFilter = t.dataset.v;
         teken('#pf-selectie');
         break;
+      case 'sealf':
+        S.sealFilter = t.dataset.v;
+        teken('#pf-sealfilter');
+        break;
+      case 'naarseal': {
+        const doel = root.querySelector('#pf-pve-seal');
+        doel?.scrollIntoView({ block: 'start' });
+        doel?.focus({ preventScroll: true });
+        break;
+      }
       case 'pvef':
         S.pveFilter = t.dataset.v;
         teken();
@@ -1054,7 +1332,9 @@ function koppel() {
 export async function start({ root, zetSwimlane } = {}) {
   S.root = root;
   P.controleerKern(kern);
-  S.casussen = await laadOpnames(CASUSSEN, (url) => fetch(url), P.controleerOpname);
+  const opnames = await laadOpnames(CASUSSEN, (url) => fetch(url), P.controleerOpname);
+  // Opnames van vóór de matrix: de kern rekent het profiel opnieuw uit het kd-blok van de casus (vaste regel).
+  S.casussen = opnames.map((c) => (c.status === 'ok' ? { ...c, opname: P.metMatrixProfiel(c.opname, c.kd, kern) } : c));
   const h = gevraagd();
   const { casus, tab } = kiesCasus(h);
   wisselCasus(casus);
@@ -1068,6 +1348,7 @@ export async function start({ root, zetSwimlane } = {}) {
   koppel();
   teken();
   if (h) schrijfHash();
+  geladen().forEach(laadMetisVoor); // niet wachten: de pagina staat er al
   const hoofd = S.casussen.find((c) => c.id === HOOFDCASUS);
   if (hoofd?.status !== 'ok') return null;
   const cijfers = P.swimlaneCijfers(hoofd.opname);

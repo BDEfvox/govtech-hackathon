@@ -28,7 +28,7 @@ elkaar aanroepen.
 | `data/selectie-<casus>.json` | `scripts/bouw_selectie.py` | Uitvoer van `selecteer.py` per casus met een blok `selectie` |
 
 Verandert `contracten/regels/eisen.yaml`, draai dan `python3 systeem/scripts/bouw_selectie.py` (Python 3 met pyyaml) en
-commit de uitvoer. `test/api-meetbaar.test.js` faalt als `clausules.json` en de bibliotheek van de site uit elkaar lopen.
+commit de uitvoer. `test/site-koppeling.test.js` faalt als `clausules.json` en de bibliotheek van de site uit elkaar lopen.
 
 ```js
 /** BronMeta */ { id, titel, uitgever, versie, datum, url, opgehaald, sha256, soort, taal, licentie, tekens }
@@ -97,7 +97,7 @@ export function haalJson(tekst)                     // JSON robuust uit modeluit
 // src/getallen.js         normaliseerWaarde / waardeInTekst / hoeveelheden (Nederlandse getallen en eenheden)
 // src/toets-b.js          Toetsvragen B3/B7 en vaste tabel antwoord → waarde
 // src/wet.js              export function wetRegels(invoer) → WetRegel[];  export function controleer(suggestie, invoer) → controles[]
-// src/invoer.js           export function valideer(invoer) → { ok: true, invoer } | { ok: false, fouten: [...] }
+// src/meetbaar-invoer.js  export function valideer(invoer) → { ok: true, invoer } | { ok: false, fouten: [...] }
 // src/opbouw.js           Prototype "bronnen eerst" (met `src/landingszones.js`, gespeeld via `ui/prototype/`)
 // src/api.js              export function maakApi(deps) → handel({ method, pad, query, body }) → { status, headers, body }
 // deps voor de API = { corpus, clausules, provider, opslag, nu, id }
