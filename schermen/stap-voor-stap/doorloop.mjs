@@ -188,7 +188,6 @@ async function ronde(chrome, { naam, url, breedte, hoogte, toetsenbord = false, 
   const breedFoto = breedte > 500;
   await t.ga(url);
   await t.op('start');
-  if (breedFoto) await t.foto('1-start');
   await t.verder('Beginnen');
 
   await t.op('vraag/wie');
@@ -214,7 +213,7 @@ async function ronde(chrome, { naam, url, breedte, hoogte, toetsenbord = false, 
   for (const [id, a] of Object.entries(TAAK.gegevens)) {
     await t.op('vraag/gegevens-' + id);
     await t.klik(`input[name=antwoord][value="${a}"]`);
-    if (id === 'bijzonder' && !breedFoto) await t.foto('6-vraag-smal', '.navbalk');
+    if (id === 'bijzonder' && !breedFoto) await t.foto('1-vraag-smal', '.navbalk');
     await t.verder('Verder');
   }
   await t.op('vraag/levering');
@@ -233,10 +232,10 @@ async function ronde(chrome, { naam, url, breedte, hoogte, toetsenbord = false, 
   if (breedFoto) await t.foto('2-niveau', '.navbalk');
   await t.verder('Bekijk de eisen');
   await t.op('eisen');
-  if (breedFoto) await t.foto('3-eisen', '.navbalk');
   await t.klik('summary', 'Dienstverlening');
   await t.klik(`a[href="#/eis/${TAAK.weg.id}"]`);
   await t.op('eis/' + TAAK.weg.id);
+  if (breedFoto) await t.foto('3-eis', '.navbalk');
   await t.klik('#scherm a.knop', 'Haal deze eis weg');
   await t.op('weghalen/' + TAAK.weg.id);
   if (extra) {
@@ -249,7 +248,7 @@ async function ronde(chrome, { naam, url, breedte, hoogte, toetsenbord = false, 
     await t.verder('Haal de eis weg');
     await t.tot("document.querySelector('.foutsamenvatting').innerText.includes('tien tekens')");
     controleer(true, 'te korte reden: de melding van de kern staat bij het veld');
-    await t.foto('4-fout', '.navbalk');
+    await t.foto('4-reden', '.navbalk');
     t.tellen = true;
   }
   await t.klik(`input[name=redenSoort][value=${TAAK.weg.redenSoort}]`);
@@ -269,10 +268,11 @@ async function ronde(chrome, { naam, url, breedte, hoogte, toetsenbord = false, 
   await t.verder('Zet in de wachtrij');
   await t.op('ingestuurd');
   const zakenOpScherm = await t.js("[...document.querySelectorAll('#zaken [data-zaak]')].map((e) => e.dataset.zaak + (e.innerText.includes('Wacht op een besluit') ? ' open' : ' ?'))");
+  if (breedFoto) await t.foto('5-kantoor', '.navbalk');
   await t.verder('Bekijk het contractsjabloon');
   await t.op('sjabloon');
   const klikkenTotSjabloon = t.klikken, toetsenTotSjabloon = t.toetsen, schermen = t.schermen.size, woorden = [...t.schermen.values()].reduce((a, b) => a + b, 0);
-  if (breedFoto) await t.foto('5-sjabloon', '.navbalk');
+  if (breedFoto) await t.foto('6-sjabloon', '.navbalk');
   t.tellen = false;
 
   // Het eindresultaat naast de kern.
@@ -349,8 +349,11 @@ async function randgevallen(t, url) {
   await wacht(150);
   await t.stuur('Page.reload');
   await t.tot("document.body && document.body.hasAttribute('data-scherm')");
+  await ga('eis/backup');
   await ga('start');
-  controleer(await t.js("document.getElementById('scherm').innerText.includes('Ga verder waar u was')"), 'na herladen: verder waar u was');
+  await t.klik('#scherm a.knop', 'Ga verder waar u was');
+  await t.op('eis/backup');
+  controleer(true, '"Ga verder waar u was" komt uit op het laatst bezochte scherm');
   await ga('wissen');
   await t.verder('Ja, wis alles');
   await t.op('start');

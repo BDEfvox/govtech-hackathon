@@ -190,10 +190,10 @@
   // ================================================================= start, controleren, wissen
   P.start = function () {
     var staat = S.staat(), bezig = !!(staat.dossier || staat.wie);
-    var vervolg = staat.dossier ? 'niveau' : 'controleer';
+    var vervolg = staat.laatste || (staat.dossier ? 'niveau' : 'controleer');
     return {
       titel: 'Eisen voor uw inkoop', stap: 0,
-      html: '<div class="compact"><p class="inleiding">U beantwoordt ' + VRAGEN.length + ' korte vragen. U krijgt een niveau, de eisen die erbij horen en een contractsjabloon.</p>' +
+      html: '<div class="compact"><p class="inleiding">U beantwoordt ' + VRAGEN.length + ' korte vragen. U krijgt een SEAL-niveau (hoeveel Europese zeggenschap u eist), de eisen die erbij horen en een contractsjabloon.</p>' +
         '<h2>Dit heeft u nodig</h2><ul><li>wat u koopt</li><li>welke gegevens erin komen</li><li>wat de leverancier gaat doen</li></ul>' +
         '<p>Weet u iets niet? Dan mag u dat antwoorden.</p>' +
         '<div class="melding melding--let-op"><h2>Lees dit voordat u begint</h2><p>U krijgt een <strong>concept</strong>. Definitief kan pas als het Kantoor (centrale juristen) elke eis rechtmatig vindt. In deze proefversie kan het Kantoor nog niet antwoorden.</p></div>' +
@@ -247,23 +247,25 @@
     var vast = { tendersoort: 'soort', omschrijving: 'inkoop', 'scope.applicaties': 'aantal', 'scope.leveringsmodel': 'levering' };
     return vast[veld] || (/^gegevens\./.test(veld) ? 'gegevens-' + veld.slice(9) : null);
   }
-  function wijzigLink(id, wat) { return '<a href="#/vraag/' + id + '?terug=niveau">Wijzig<span class="verborgen">: ' + esc(wat) + '</span></a>'; }
 
-  // Welke antwoorden dragen de uitkomst: de gegevens met dezelfde D als de uitkomst, of de soort inkoop.
+  // Wat de uitkomst draagt, zoals de kern het zegt. K komt uit de soort inkoop; bij D tonen we de laatste regel van de kern.
   function bepalend(d) {
-    var n = d.niveau, i = d.invoer, rijen = [];
-    var soort = '<div class="rij"><dt>Soort inkoop</dt><dd>' + esc(soortNaam(i.tendersoort)) + '</dd><dd>' + wijzigLink('soort', 'soort inkoop') + '</dd></div>';
-    var gegevens = N.gegevenssoorten.filter(function (g) { return g.D === n.D && i.gegevens[g.id] !== 'nee'; }).map(function (g) {
-      return '<div class="rij"><dt>' + esc(g.naam) + '</dt><dd>' + esc(ANTWOORD[i.gegevens[g.id] || 'weet-ik-niet']) + '</dd><dd>' + wijzigLink('gegevens-' + g.id, g.naam) + '</dd></div>';
-    });
+    var n = d.niveau;
     var zin = {
-      D: 'De gegevens bepalen dit niveau.', K: 'Hoe lang u zonder kunt, bepaalt dit niveau.', beide: 'De gegevens en de soort inkoop bepalen dit niveau samen.',
+      D: 'De gegevens bepalen dit niveau.', K: 'Hoe lang u zonder kunt, bepaalt dit niveau.', beide: 'De gegevens en hoe lang u zonder kunt, bepalen dit niveau samen.',
       vloer: 'Dit is de ondergrens: lager dan 2 kan niet.', verzwaring: 'Een verzwarende regel bepaalt dit niveau.',
       'wettelijk-minimum': 'Een wettelijk minimum bepaalt dit niveau.', onbekend: 'Een antwoord dat u nog niet weet, bepaalt dit niveau.'
     }[n.bepalend];
-    if (n.bepalend === 'D' || n.bepalend === 'beide') rijen = gegevens;
-    if (n.bepalend === 'K' || n.bepalend === 'beide' || (n.bepalend === 'D' && !gegevens.length)) rijen = rijen.concat([soort]);
-    return '<h2>Wat dit bepaalt</h2><p>' + esc(zin) + '</p>' + (rijen.length ? '<dl class="overzicht">' + rijen.join('') + '</dl>' : '');
+    var regels = [];
+    if (n.bepalend === 'D' || n.bepalend === 'beide') {
+      var stap = n.stappen.filter(function (s) { return s.stap === 'D'; }).pop();
+      if (stap) regels.push('<div class="rij rij--twee"><dt>Gegevens</dt><dd>' + esc(stap.reden) + '</dd></div>');
+    }
+    if (n.bepalend === 'K' || n.bepalend === 'beide') {
+      regels.push('<div class="rij rij--twee"><dt>Soort inkoop</dt><dd>' + esc(soortNaam(d.invoer.tendersoort)) + ': ' + esc(N.namen.k[n.K].toLowerCase()) + '</dd></div>');
+    }
+    return '<h2>Wat dit bepaalt</h2><p>' + esc(zin) + '</p>' + (regels.length ? '<dl class="overzicht">' + regels.join('') + '</dl>' : '') +
+      '<p><a class="linkactie" href="#/controleer">Wijzig uw antwoorden</a></p>';
   }
 
   function berekening(n) {
@@ -293,7 +295,7 @@
     return {
       titel: 'Uw niveau is SEAL-' + n.geldend, stap: 2, terug: 'controleer',
       html: '<div class="niveaukaart" data-niveau="' + n.geldend + '"><span class="niveaukaart__getal">SEAL-' + n.geldend + '</span><p>' + esc(N.namen.niveau[n.geldend]) + '</p></div>' +
-        '<p class="zacht">SEAL is de maat voor soevereiniteit: hoeveel Europese zeggenschap u eist.</p>' + bepalend(d) + meldingen +
+        '<p class="zacht">SEAL is de maat voor soevereiniteit: hoeveel Europese zeggenschap u eist. In de regels staat <strong>K</strong> voor hoe lang u zonder kunt en <strong>D</strong> voor hoe zwaar de gegevens wegen.</p>' + bepalend(d) + meldingen +
         '<h2>Waarom</h2><ul>' + n.uitleg.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>' +
         berekening(n) + S.knoppen('Bekijk de eisen'),
       verder: function () { S.ga('eisen'); }

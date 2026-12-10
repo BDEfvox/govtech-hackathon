@@ -19,7 +19,7 @@
   try {
     var oud = JSON.parse(window.localStorage.getItem(SLEUTEL) || 'null');
     if (oud) {
-      staat = { wie: oud.wie || '', antwoorden: oud.antwoorden || leeg().antwoorden, kantoor: oud.kantoor || null,
+      staat = { laatste: oud.laatste || '', wie: oud.wie || '', antwoorden: oud.antwoorden || leeg().antwoorden, kantoor: oud.kantoor || null,
         dossier: oud.dossier ? Kern.laad(oud.dossier) : null };
     }
   } catch (e) { staat = leeg(); }
@@ -27,7 +27,7 @@
   S.staat = function () { return staat; };
   S.bewaar = function () {
     try {
-      window.localStorage.setItem(SLEUTEL, JSON.stringify({ wie: staat.wie, antwoorden: staat.antwoorden, kantoor: staat.kantoor,
+      window.localStorage.setItem(SLEUTEL, JSON.stringify({ laatste: staat.laatste, wie: staat.wie, antwoorden: staat.antwoorden, kantoor: staat.kantoor,
         dossier: staat.dossier ? Kern.bewaar(staat.dossier) : null }));
     } catch (e) { $('opslag').textContent = 'Deze browser bewaart niets. Sluit u de pagina, dan bent u uw antwoorden kwijt.'; }
   };
@@ -82,7 +82,7 @@
     var p = maker(r);
     if (p.naar) { location.replace('#/' + p.naar); return; }
     pagina = p;
-    pagina.route = r;
+    if (r.naam !== 'start' && r.naam !== 'wissen' && (staat.wie || staat.dossier)) { staat.laatste = location.hash.replace(/^#\/?/, ''); S.bewaar(); }
     $('titel').textContent = p.titel;
     document.title = p.titel + ' – Eisen voor uw inkoop';
     kruimels(p.stap || 0);

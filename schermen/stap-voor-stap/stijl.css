@@ -1,7 +1,5 @@
 /* Vormgeving overgenomen uit site/stijl.css, stijl-formulier.css en stijl-inhoud.css (alleen wat dit scherm gebruikt).
    Opbouw van fouten, controleregels en vraagpagina's: docs/onderzoek/ontwerp/govuk-stap-voor-stap.md. Geen overgangen. */
-@font-face { font-family: "Source Sans 3"; font-weight: 200 900; font-display: swap; src: url("../../site/lettertypen/source-sans-3-latin-wght-normal.woff2") format("woff2"); }
-
 :root {
   --blauw: #154273; --knop: #01689b; --knop-hover: #15486a; --link: #01689b; --link-hover: #15486a;
   --tekst: #0f172a; --zacht: #475569; --lijn: #e2e8f0; --rand: #64748b; --vlak: #f1f5f9; --wit: #fff; --rood: #d52b1e; --geel: #ffb612;
