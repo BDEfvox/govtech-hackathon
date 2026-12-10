@@ -1,8 +1,8 @@
 # Sites: welke variant is wat
 
 **Actieve werkvariant: `sites/demo/`.** Hier wordt aan gewerkt, en de pitch en de inzending gebruiken deze variant.
-Open `sites/demo/dist/index.html` (één bestand, geen server nodig). De andere varianten zijn niet actief: ze blijven staan
-omdat er iets van afhangt, maar ze krijgen geen nieuwe functies. Besloten op 10 december 2026.
+Open `sites/demo/dist/index.html` (één bestand, geen server nodig). De andere varianten zijn niet actief; ze blijven staan
+omdat er iets van afhangt (zie onderaan). Besloten op 10 december 2026.
 
 ## De varianten
 
@@ -34,7 +34,7 @@ systeem/ui/                      eigen lijn: de schermen van de backend (9 dec)
 `sites/demo/js/` en `sites/wizard/js/` hebben 27 bestandsnamen gemeen; 22 daarvan verschillen inmiddels. Alleen
 `eisendatabase.js`, `bijlagen-data.js` en de drie `catalogus-*.js` zijn gelijk. Gevolgen:
 
-- Een verbetering in `sites/wizard/` komt niet vanzelf in `sites/demo/`, en andersom. Werk in de demo.
+- Een verbetering in `sites/wizard/` komt niet vanzelf in `sites/demo/`, en andersom. Wat voor de actieve site bedoeld is, hoort in `sites/demo/`.
 - `python3 bouw.py` schrijft de gegenereerde sitegegevens alleen in `sites/wizard/js/`. Na een wijziging in de eisen:
   kopieer `sites/wizard/js/eisendatabase.js` naar `sites/demo/js/` en draai `python3 sites/demo/bouw.py`. De demotest
   `test_eisenrapport.js` controleert dat beide gelijk zijn.
