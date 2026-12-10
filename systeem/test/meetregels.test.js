@@ -20,7 +20,7 @@ function losseZin(tekst) {
 const plekken = () => selectie.gekozen.flatMap((c) => (c.clausule.openPlekken ?? []).map((p) => ({ c, p })));
 
 // Verwacht per open plek, per clausule in de volgorde van de selectie: [lid, label, soort, grootheid, feit of regel].
-// Alle 87 staan erin; zonder soort betekent onbekend: er is (nog) geen meetregel.
+// Alle 91 staan erin; zonder soort betekent onbekend: er is (nog) geen meetregel.
 const [FEIT, METEN, BELEID] = ['aanbestedingsfeit', 'meetwaarde', 'beleidskeuze'];
 const [PROFIEL, INSCHRIJVER] = ['profielkeuze', 'inschrijver'];
 const VERWACHT = {
@@ -85,6 +85,9 @@ const VERWACHT = {
   'exit-portabiliteit': [[0, 'termijn', METEN, 'exporttermijn'], [3, 'omvang', BELEID, 'beleid-omvang-proefmigratie']],
   'ketenafhankelijkheid-laag': [[2, 'aantal']],
   'bewijs-actueel': [[1, 'datum']],
+  // De zes tender-eisen (concept): de vier open plekken hebben geen meetregel en blijven onbekend.
+  'tender-dpia': [[0, 'voorstel 10 werkdagen']],
+  'tender-verzekering': [[0, 'voorstel 2 jaar'], [0, 'bedrag'], [0, 'bedrag']],
   'bijlage-b': [[0, 'VNG Standaard Verwerkersovereenkomst Gemeenten of het rijksmodel', FEIT, 'verwerkersovereenkomst']],
   'bijlage-c': [
     [0, 'percentage per maand', METEN, 'beschikbaarheid'], [0, 'methode die {{opdrachtgever}} kan controleren'],
@@ -98,17 +101,17 @@ const VERWACHT = {
   'bijlage-f': [[1, 'exitplan van Leverancier', INSCHRIJVER, 'inschrijver-vult-in']],
 };
 
-test('de selectie heeft 87 open plekken en elke positie wijst naar een [INVULLEN…]', () => {
+test('de selectie heeft 91 open plekken en elke positie wijst naar een [INVULLEN…]', () => {
   const alle = plekken();
-  equal(alle.length, 87);
-  equal(selectie.telling.openPlekken, 87);
+  equal(alle.length, 91);
+  equal(selectie.telling.openPlekken, 91);
   for (const { c, p } of alle) {
     match(c.clausule.tekst[p.lid].slice(p.start, p.eind), /^\[INVULLEN/, `${c.id} lid ${p.lid}`);
     ok(plekContext(c.clausule, p), `${c.id} lid ${p.lid}`);
   }
 });
 
-test('alle 87 open plekken krijgen de verwachte soort; wat geen meetregel heeft blijft onbekend (nooit stil ingedeeld)', () => {
+test('alle 91 open plekken krijgen de verwachte soort; wat geen meetregel heeft blijft onbekend (nooit stil ingedeeld)', () => {
   const alle = plekken();
   const verwacht = Object.entries(VERWACHT).flatMap(([id, rijen]) => rijen.map((rij) => [id, ...rij]));
   equal(verwacht.length, alle.length);
@@ -275,9 +278,9 @@ function deel(c, i) {
 }
 const naam = (d) => d.grootheid ?? d.feit ?? d.regel ?? d.soort;
 
-test('de API kent 141 clausules; alle 119 ids van 9 dec bestaan nog', () => {
+test('de API kent 147 clausules; alle 119 ids van 9 dec bestaan nog', () => {
   equal(nieuw.aantal, nieuw.clausules.length);
-  equal(nieuw.aantal, 141);
+  equal(nieuw.aantal, 147);
   equal(oudeIds.size, 119);
   for (const id of oudeIds) ok(perIdNieuw.has(id), id);
 });
@@ -369,9 +372,9 @@ test('geen terugval: elke grootheid en elk feit van een clausule van 9 dec wordt
   ok(getoetst >= 30, `${getoetst} herkende (clausule, grootheid of feit)-paren`);
 });
 
-test('de 22 nieuwe clausules: herkend wat onder een bestaande regel valt, de rest onbekend met uitleg', () => {
+test('de 28 nieuwe clausules: herkend wat onder een bestaande regel valt, de rest onbekend met uitleg', () => {
   const nieuweIds = nieuw.clausules.map((c) => c.id).filter((id) => !oudeIds.has(id));
-  equal(nieuweIds.length, 22);
+  equal(nieuweIds.length, 28);
   const tabel = Object.fromEntries(nieuweIds.map((id) => {
     const c = perIdNieuw.get(id);
     return [id, c.openPlekken.map((p) => naam(deelIn(plekContext(c, p))))];
@@ -385,6 +388,8 @@ test('de 22 nieuwe clausules: herkend wat onder een bestaande regel valt, de res
     sancties: ['beleid-boetebedrag', 'beleid-boetebedrag', 'beleid-boetepercentage', 'onbekend'],
     'ict-toegangslogging': ['onbekend'],
     'ict-product-einde-ondersteuning': ['onbekend', 'onbekend', 'onbekend'],
+    'tender-dpia': ['onbekend'],
+    'tender-verzekering': ['onbekend', 'onbekend', 'onbekend'],
   });
   for (const id of nieuweIds) {
     const c = perIdNieuw.get(id);

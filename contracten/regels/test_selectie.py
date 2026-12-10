@@ -146,8 +146,7 @@ def test_bsn_is_identificatienummer_en_niet_bijzonder():
     assert REGELS['veldgroepen']['bsn'] == 'identificatienummer'
     assert datasoorten(veldgroepen=['bsn']) == {'identificatienummer', 'persoonsgegevens'}
     assert 'bijzonder' not in datasoorten(veldgroepen=['bsn'])
-    js = open(os.path.join(HIER, '..', '..', 'site', 'js', 'combinatieregels.js'), encoding='utf-8').read()
-    assert 'wettelijk identificatienummer (art. 46 UAVG)' in js
+    # (De oude site toonde dit in js/combinatieregels.js; die site is weg.)
 
 
 # ---- R-KERN en de overige selectiemazen -------------------------------------------------------------------------
@@ -213,7 +212,7 @@ def test_elke_afvaller_heeft_reden_in_alle_combinaties():
 
 
 def test_casussen_draaien_en_kern_blijft():
-    for c, verwacht_gekozen in ((PUR, 66), (AMS, 73), (GGD, 62)):  # was 47, 51, 42 bij 119 eisen; nu 141 eisen
+    for c, verwacht_gekozen in ((PUR, 72), (AMS, 79), (GGD, 68)):  # was 66, 73, 62 bij 141 eisen; nu 147 (6 concept-eisen uit tenders)
         g, af = casus(c)
         assert len(g) == verwacht_gekozen, (c['titel'], len(g))
         assert len(g) + len(af) == len(EISEN)
@@ -290,7 +289,7 @@ def test_valideer_vangt_kapotte_kern():
 
 
 def test_elke_eis_heeft_vorm_verband_letop():
-    assert len(EISEN) == 141
+    assert len(EISEN) == 147
     for e in EISEN:
         assert e['vorm'] in ('contract', 'pve', 'gunning', 'geschiktheid'), e['id']
         assert len(e['verband']) > 20, e['id']

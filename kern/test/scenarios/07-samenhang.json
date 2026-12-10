@@ -23,7 +23,7 @@
     "eisen.ids"
    ],
    "vindplaats": "docs/controles/werking-site.md:13; docs/controles/matrix-gelijk-in-alle-systemen.md:114",
-   "waarom": "Dezelfde tender geeft via elke ingang hetzelfde niveau en dezelfde eisen (SEAL 3, 72 eisen)."
+   "waarom": "Dezelfde tender geeft via elke ingang hetzelfde niveau en dezelfde eisen (SEAL 3, 78 eisen)."
   },
   {
    "id": "H02",
@@ -164,7 +164,7 @@
      "meet": "export.aantal",
      "isMeting": "eisen.aantal",
      "vindplaats": "docs/controles/werking-site.md:129-130",
-     "waarom": "Na weghalen telt het scherm nog 72 terwijl de eis vervallen is; scherm en export horen gelijk te zijn."
+     "waarom": "Na weghalen telt het scherm nog 78 terwijl de eis vervallen is; scherm en export horen gelijk te zijn."
     }
    ],
    "geldtVoor": [
@@ -258,7 +258,7 @@
     "eisen.ids"
    ],
    "vindplaats": "docs/controles/werking-systeem.md:72; docs/controles/werking-site.md:13",
-   "waarom": "Zaaksysteem: 72 gekozen eisen, in elk systeem dezelfde.",
+   "waarom": "Zaaksysteem: 78 gekozen eisen, in elk systeem dezelfde.",
    "geldtVoor": [
     "oud-site",
     "oud-systeem"

@@ -99,7 +99,12 @@ export function haalJson(tekst)                     // JSON robuust uit modeluit
 // src/wet.js              export function wetRegels(invoer) → WetRegel[];  export function controleer(suggestie, invoer) → controles[]
 // src/meetbaar-invoer.js  export function valideer(invoer) → { ok: true, invoer } | { ok: false, fouten: [...] }
 // src/opbouw.js           Prototype "bronnen eerst" (met `src/landingszones.js`, gespeeld via `ui/prototype/`)
+// src/tenderspecifiek.js  export async function maakTenderspecifiek(invoer, { corpus, bronnen, clausules, provider, nu }) → antwoord van
+//                        POST /api/tenderspecifiek (staatloos; CONTRACT.md, "Tenderspecifieke eisen"); valideerTenderspecifiek,
+//                        proef: scripts/tenderspecifiek-proef.mjs
 // src/api.js              export function maakApi(deps) → handel({ method, pad, query, body }) → { status, headers, body }
+// src/limiet.js           maakLimiet({ opslag, nu, regels, logFout }).controleer({ ip, pad, methode }); metLimiet(handel, limiet, ip)
+//                         om `handel` heen; opslag = { verhoog(sleutel, verlooptMs) }: geheugen, of src/worker/opslag-limiet-d1.js
 // deps voor de API = { corpus, clausules, provider, opslag, nu, id }
 // opslag = { lees(id) → object|null, schrijf(object) }
 ```
@@ -159,7 +164,7 @@ zelf niet kon draaien. `rapport.json` bevat per run ook de paneeltekst en de sta
 - `PANEEL`: kop, startknop (`data-os="start"` en "Maak de eisen meetbaar"), uitkomstteksten, voorstel (`data-os-vid`), MOCK, de
   klikken, de verwachte en verboden API-paden en hoe de startaanvraag te lezen is. Met `openIngeklapt` klapt het script een
   dichte `<details>` rond het paneel open (het paneel staat nu onder "Meer");
-- `CASUS_AANNAMES`: waarden die `site/js/casussen.js` niet geeft. Het niveau van het zaaksysteem voor "Ik weet het niveau al"
+- `CASUS_AANNAMES`: waarden die `sites/wizard/js/casussen.js` niet geeft. Het niveau van het zaaksysteem voor "Ik weet het niveau al"
   is een aanname van de test.
 
 Verandert een knoptekst of data-attribuut, pas dan alleen dat blok aan. Een nieuwe controle op het paneel komt in `testPaneel`.

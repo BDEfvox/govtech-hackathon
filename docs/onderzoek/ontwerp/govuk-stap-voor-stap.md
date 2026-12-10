@@ -113,7 +113,7 @@ Een patroon voor goedkeuren of afwijzen zat **niet** in de gelezen bronnen. Dit 
 
 ## Startpakket
 
-Lettertype: **Source Sans 3** (vrij, al in `site/lettertypen/`) in plaats van GDS Transport. De kleuren en maten zijn gemeten; `--tekst: 20px` is een **schatting**, omdat Source Sans 3 kleiner oogt dan het origineel. Het blok geldt alleen binnen `.stap-voor-stap`, voor een eigen scherm dat `systeem/ui/thema.css` niet laadt (dat gebruikt deels dezelfde namen en heeft een donkere modus).
+Lettertype: **Source Sans 3** (vrij, al in `sites/wizard/lettertypen/`) in plaats van GDS Transport. De kleuren en maten zijn gemeten; `--tekst: 20px` is een **schatting**, omdat Source Sans 3 kleiner oogt dan het origineel. Het blok geldt alleen binnen `.stap-voor-stap`, voor een eigen scherm dat `systeem/ui/thema.css` niet laadt (dat gebruikt deels dezelfde namen en heeft een donkere modus).
 
 ```css
 .stap-voor-stap{

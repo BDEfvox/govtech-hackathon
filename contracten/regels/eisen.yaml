@@ -2,7 +2,7 @@ peildatum: '2026-12-09'
 disclaimer: Concept, opgesteld met behulp van AI. Nog niet getoetst door een jurist. Geen juridisch advies.
 opmerking: Handmatig onderhouden bronbestand van de eisenbibliotheek. Uit dit bestand en de YAML-bestanden onder
   generator/bron/ genereert generator/maak.py de contractsjablonen (.docx), het bronnenoverzicht (.xlsx) en
-  site/js/sjabloon-teksten.js en site/js/tendersoorten.js.
+  contracten/generator/uit/sjabloon-teksten.js en contracten/generator/uit/tendersoorten.js.
 eisen:
 - id: begrippen
   soort: artikel
@@ -7111,6 +7111,169 @@ eisen:
   verband: Dekt het risico dat een niet-Europese aanbieder met een Europese tussenlaag toch onder vreemd recht blijft
     vallen.
   letop: kan-markt-beperken
+- id: tender-bio
+  soort: artikel
+  hoofdstuk: Beveiliging en continuiteit
+  titel: Informatiebeveiliging volgens de BIO
+  niveaus: [1, 2, 3, 4]
+  tendersoorten: null
+  datasoorten: null
+  wettelijk: {altijd: false, voorwaarde: null, voorwaardetekst: ''}
+  ondergrens: ''
+  svb: []
+  tekst:
+  - Leverancier richt de informatiebeveiliging van de dienst in volgens de Baseline Informatiebeveiliging Overheid (BIO2), op het basisbeveiligingsniveau dat {{opdrachtgever}} in bijlage A aangeeft. Een andere norm geldt alleen als Leverancier aantoont dat die minstens gelijkwaardig is en {{opdrachtgever}} dat schriftelijk aanvaardt.
+  - Leverancier legt bij de start en daarna jaarlijks een verklaring over waaruit blijkt welke BIO-maatregelen zijn ingericht en welke niet, met de reden en een plan om het tekort op te heffen.
+  - 'Bewijs: de verklaring uit lid 2, opgesteld of getoetst door een onafhankelijke auditor (bijvoorbeeld een assurance-rapport of TPM).'
+  reden: De BIO is de verplichte norm voor informatiebeveiliging bij gemeenten, provincies, waterschappen en het Rijk. In de gelezen tenders vragen verwerkersovereenkomsten de leverancier te werken volgens 'een algemeen erkende overheidsnorm zoals de BIO'; onze eisen noemden tot nu toe alleen ISO 27001.
+  bron: BIO2; TenderNed 409746 (Omgevingsdienst Flevoland en Gooi en Vechtstreek, verwerkersovereenkomst); TenderNed 374545 (Gemeente Ede, WOZ-applicatie, verwerkersovereenkomst); TenderNed 417534 (Gemeente Edam-Volendam, verwerkersovereenkomst)
+  status: concept uit tenderdocumenten 10 dec 2026; eigen woorden; jurist toetst
+  afvalreden_niveau: Onder niveau 1 gaat het om openbare gegevens; dan is een BIO-verklaring van de leverancier niet in verhouding.
+  afvalreden_tender: null
+  motivering:
+    grondslag: BIO2 is voor alle overheidslagen bestuurlijk vastgesteld. Tenders van gemeente Ede, Edam-Volendam en de Omgevingsdienst Flevoland en Gooi en Vechtstreek vragen dit al in de verwerkersovereenkomst.
+    feiten: De opdrachtgever moet zelf aan de BIO voldoen en kan dat alleen als de leverancier meedoet.
+    afweging: Een jaarlijkse verklaring met tekorten en plan is licht voor een leverancier die al ISO 27001 heeft; de BIO bouwt daarop voort.
+    conclusie: Proportioneel vanaf niveau 1.
+  vorm: pve
+  verband: Dekt het risico dat de leverancier niet aansluit op de verplichte beveiligingsnorm van de overheid.
+  letop: geen
+- id: tender-dpia
+  soort: artikel
+  hoofdstuk: Gegevens
+  titel: Medewerking aan een DPIA
+  niveaus: [1, 2, 3, 4]
+  tendersoorten: null
+  datasoorten: [persoonsgegevens, bijzonder]
+  wettelijk: {altijd: false, voorwaarde: verwerker, voorwaardetekst: Alleen als de leverancier persoonsgegevens verwerkt in opdracht (verwerker in de zin van AVG art. 28).}
+  ondergrens: AVG art. 28 lid 3 onder f
+  svb: []
+  tekst:
+  - 'Leverancier werkt op verzoek van {{opdrachtgever}} mee aan een gegevensbeschermingseffectbeoordeling (DPIA) en een eventuele voorafgaande raadpleging van de Autoriteit Persoonsgegevens. Hij levert binnen [INVULLEN: voorstel 10 werkdagen] de informatie die daarvoor nodig is, zoals de gegevensstromen, Locaties, Onderaannemers en beveiligingsmaatregelen.'
+  - Voert Leverancier een wijziging door die de uitkomst van de DPIA kan veranderen, dan meldt hij dat vooraf, zodat {{opdrachtgever}} de DPIA kan bijwerken voordat de wijziging ingaat.
+  - De kosten van deze medewerking zijn in de prijs inbegrepen.
+  reden: Bij elke verwerking met een hoog risico moet de organisatie een DPIA doen (AVG art. 35) en de verwerker moet daaraan meewerken (art. 28). Veel gelezen verwerkersovereenkomsten regelen dit uitdrukkelijk; bij ons stond het alleen bij AI en IoT.
+  bron: AVG art. 28 lid 3 onder f en art. 35; TenderNed 374545 (Gemeente Ede, verwerkersovereenkomst art. 4.7); TenderNed 409746 (Omgevingsdienst Flevoland en Gooi en Vechtstreek, verwerkersovereenkomst art. 4.7); TenderNed 337426 (Gemeenschappelijke Regeling Belastingsamenwerking, verwerkersovereenkomst)
+  status: concept uit tenderdocumenten 10 dec 2026; eigen woorden; jurist toetst
+  afvalreden_niveau: Onder niveau 1 worden geen persoonsgegevens verwerkt.
+  afvalreden_tender: null
+  motivering:
+    grondslag: AVG art. 35 (DPIA) en art. 28 lid 3 onder f (bijstand van de verwerker).
+    feiten: De opdrachtgever kan de DPIA niet maken zonder informatie van de leverancier.
+    afweging: De plicht volgt al uit de AVG; het artikel maakt termijn, wijzigingen en kosten concreet.
+    conclusie: Verplicht en daarmee proportioneel waar persoonsgegevens worden verwerkt.
+  vorm: contract
+  verband: Dekt het risico dat een DPIA niet kan worden gemaakt of verouderd raakt na een wijziging van de dienst.
+  letop: alleen-verwerker
+- id: tender-verzekering
+  soort: artikel
+  hoofdstuk: Financieel en juridisch
+  titel: Aansprakelijkheidsverzekering
+  niveaus: [0, 1, 2, 3, 4]
+  tendersoorten: null
+  datasoorten: null
+  wettelijk: {altijd: false, voorwaarde: null, voorwaardetekst: ''}
+  ondergrens: ''
+  svb: []
+  tekst:
+  - 'Leverancier heeft gedurende de looptijd en [INVULLEN: voorstel 2 jaar] daarna een beroeps- of bedrijfsaansprakelijkheidsverzekering met een dekking van ten minste [INVULLEN: bedrag] per gebeurtenis en [INVULLEN: bedrag] per jaar. De dekking omvat schade door datalekken en cyberincidenten.'
+  - Leverancier toont de polis of een verklaring van de verzekeraar aan bij de start en op verzoek. Hij meldt een opzegging of beperking van de dekking binnen 10 werkdagen.
+  reden: Bijna alle gelezen tenders vragen een verzekering met een minimumbedrag. Bij ons noemde het artikel Aansprakelijkheid de verzekering zonder bedrag, zodat een hoge aansprakelijkheid niet is gedekt.
+  bron: TenderNed 362386 (Provincie Utrecht, aanbestedingsleidraad, minimumeis beroeps- en bedrijfsaansprakelijkheidsverzekering); TenderNed 315420 (Belastingdienst, selectieleidraad, bedrijfsaansprakelijkheidsverzekering); TenderNed 337426 (Gemeenschappelijke Regeling Belastingsamenwerking, vrijwaring en verzekering)
+  status: concept uit tenderdocumenten 10 dec 2026; eigen woorden; jurist toetst
+  afvalreden_niveau: Valt niet af op niveau.
+  afvalreden_tender: null
+  motivering:
+    grondslag: Geen wettelijke eis; gebruikelijk in overheidsaanbestedingen (Provincie Utrecht, Belastingdienst). De Gids Proportionaliteit vraagt een bedrag dat past bij de opdracht.
+    feiten: Een aansprakelijkheid zonder verzekering is bij een kleine leverancier niet te verhalen.
+    afweging: De bedragen blijven open, zodat de opdrachtgever ze in verhouding tot de opdracht kiest.
+    conclusie: Proportioneel op elk niveau zolang het bedrag past bij de opdracht.
+  vorm: contract
+  verband: Dekt het risico dat schade door de leverancier niet te verhalen is.
+  letop: geen
+- id: tender-regie-maatwerk
+  soort: artikel
+  hoofdstuk: Soevereiniteit
+  titel: Regie over gegevens, inrichting en maatwerk
+  niveaus: [2, 3, 4]
+  tendersoorten: [ict-saas, ict-iaas, ict-m365, ict-zaak, ict-dms, ict-burgerzaken, ict-bi, ict-iam, ict-soc, ict-integratie, ict-ai, ict-werkplek, ict-contact, ict-web, ict-maatwerk, ict-beheer, ict-datacenter, ict-netwerk, ict-gis, ict-iot, ict-tenderplatform]
+  datasoorten: null
+  wettelijk: {altijd: false, voorwaarde: null, voorwaardetekst: ''}
+  ondergrens: ''
+  svb: []
+  tekst:
+  - '{{opdrachtgever}} houdt de regie over haar gegevens en over de inrichting van de dienst. Leverancier documenteert alle maatwerk, configuratie en koppelingen zo dat {{opdrachtgever}} of een andere leverancier het beheer en de doorontwikkeling zonder Leverancier kan overnemen.'
+  - Leverancier houdt de documentatie uit lid 1 bij bij elke wijziging en levert haar op verzoek en bij het einde van de overeenkomst kosteloos aan, in een open formaat.
+  - Leverancier beschrijft bij inschrijving welke onderdelen van de dienst afhankelijk zijn van zijn eigen of andermans gesloten techniek, en hoe {{opdrachtgever}} die afhankelijkheid kan beperken.
+  - 'Bewijs: de actuele documentatie uit lid 1 en de beschrijving uit lid 3.'
+  reden: Twee recente ICT-tenders vragen dit al uitdrukkelijk onder de noemer digitale soevereiniteit. De meeste tenders vragen het nog niet; met het oog op de toekomst hoort het in elk ICT-contract vanaf SEAL-2.
+  bron: TenderNed 439893 (Werkzaak Rivierenland, programma van eisen, eis over regie over data en het voorkomen van leveranciersafhankelijkheid); TenderNed 436081 (Gemeente Rucphen, aanbestedingsleidraad zaaksysteem, Common Ground, open standaarden en digitale soevereiniteit); TenderNed 441450 (Gemeente Heemstede, programma van eisen, paragraaf data-soevereiniteit)
+  status: concept uit tenderdocumenten 10 dec 2026; eigen woorden; jurist toetst
+  afvalreden_niveau: Onder niveau 2 is regie over maatwerk wenselijk maar niet in verhouding als harde eis.
+  afvalreden_tender: Alleen bij ICT-inkoop; bij andere inkoop is er geen inrichting of maatwerk.
+  motivering:
+    grondslag: Geen wettelijke eis. Komt voor in tenders van Werkzaak Rivierenland, Rucphen en Heemstede.
+    feiten: Zonder documentatie van maatwerk en inrichting is overstappen onmogelijk, ook als de gegevens wel terugkomen.
+    afweging: Documenteren is goed beheer en kost een goede leverancier weinig; het vergroot de keuzevrijheid van de organisatie.
+    conclusie: Proportioneel vanaf SEAL-2 bij ICT-inkoop.
+  vorm: contract
+  verband: Dekt het risico van lock-in via ongedocumenteerd maatwerk en gesloten inrichting.
+  letop: geen
+- id: tender-servicelevels
+  soort: artikel
+  hoofdstuk: Dienstverlening
+  titel: Reactie- en oplostijden per prioriteit
+  niveaus: [1, 2, 3, 4]
+  tendersoorten: null
+  datasoorten: null
+  wettelijk: {altijd: false, voorwaarde: null, voorwaardetekst: ''}
+  ondergrens: ''
+  svb: []
+  tekst:
+  - Leverancier deelt elke storing en elk incident in een van vier prioriteiten in, volgens de indeling in bijlage C. {{opdrachtgever}} kan de prioriteit verhogen.
+  - Leverancier reageert en lost op binnen de volgende tijden, tenzij bijlage C strenger is. Prioriteit 1 (dienst of essentiële functie valt uit, of ernstig beveiligingsincident) reactie binnen 15 minuten, oplossing binnen 4 uur, dag en nacht. Prioriteit 2 reactie binnen 1 uur, oplossing binnen 8 uur. Prioriteit 3 reactie binnen 4 werkuren, oplossing binnen 5 werkdagen. Prioriteit 4 reactie binnen 1 werkdag, oplossing binnen 20 werkdagen.
+  - Leverancier rapporteert elke maand per prioriteit hoeveel meldingen binnen de tijd zijn opgelost. Overschrijding van een oplostijd bij prioriteit 1 of 2 is een tekortkoming waarvoor het artikel Sancties geldt.
+  - 'Bewijs: de maandrapportage uit lid 3, met de onderliggende meldingen.'
+  reden: Bijna elke gelezen tender met een ICT-dienst legt reactie- en oplostijden per prioriteit vast. Ons artikel Ondersteuning noemde geen tijden, zodat beschikbaarheid niet afdwingbaar was.
+  bron: TenderNed 439893 (Werkzaak Rivierenland, programma van eisen, servicelevels per prioriteit); TenderNed 441747 (Hoogheemraadschap De Stichtse Rijnlanden, programma van eisen eis 11, oplostijd en time on site); TenderNed 441494 (mobiele telefonie, conceptovereenkomst art. 7, reactie- en hersteltijden)
+  status: concept uit tenderdocumenten 10 dec 2026; eigen woorden; tijden overgenomen uit TenderNed 439893; jurist toetst
+  afvalreden_niveau: Onder niveau 1 bepaalt de opdrachtgever zelf of servicelevels nodig zijn.
+  afvalreden_tender: null
+  motivering:
+    grondslag: Geen wettelijke eis. Gangbaar in ICT-tenders; tijden zoals Werkzaak Rivierenland (TenderNed 439893) ze vraagt.
+    feiten: Zonder vaste reactie- en oplostijden is uitval niet af te rekenen, ook als de beschikbaarheid in procenten is afgesproken.
+    afweging: Vier prioriteiten met vaste tijden is marktgebruik. De opdrachtgever kan de tijden in bijlage C strenger maken bij kritieke diensten (K3, K4).
+    conclusie: Proportioneel vanaf niveau 1.
+  vorm: contract
+  verband: Dekt het risico dat storingen te lang duren omdat er geen afdwingbare tijden zijn.
+  letop: geen
+- id: tender-kennisoverdracht
+  soort: artikel
+  hoofdstuk: Dienstverlening
+  titel: Opleiding en kennisoverdracht bij de start
+  niveaus: [1, 2, 3, 4]
+  tendersoorten: [ict-saas, ict-iaas, ict-m365, ict-zaak, ict-dms, ict-burgerzaken, ict-bi, ict-iam, ict-soc, ict-integratie, ict-ai, ict-werkplek, ict-contact, ict-web, ict-maatwerk, ict-beheer, ict-datacenter, ict-netwerk, ict-gis, ict-iot, ict-tenderplatform]
+  datasoorten: null
+  wettelijk: {altijd: false, voorwaarde: null, voorwaardetekst: ''}
+  ondergrens: ''
+  svb: []
+  tekst:
+  - Leverancier verzorgt vóór ingebruikname trainingen voor de beheerders en sleutelgebruikers van {{opdrachtgever}}, gericht op hun rol. Hij levert de handleidingen en het trainingsmateriaal in het Nederlands en mag ze door {{opdrachtgever}} laten hergebruiken.
+  - Leverancier draagt de kennis over die {{opdrachtgever}} nodig heeft om het functioneel beheer zelf te doen en om de dienst later aan een andere leverancier over te dragen. Hij stelt daarvoor voldoende tijd van zijn personeel beschikbaar.
+  - 'Bewijs: een trainingsplan bij de start en een verslag van de gegeven trainingen.'
+  reden: Gelezen ICT-tenders vragen trainingen en kennisoverdracht vóór ingebruikname en bij overdracht. Bij ons stond kennisoverdracht alleen bij de exit. Eigen kennis is ook een voorwaarde voor soevereiniteit, omdat de organisatie anders afhankelijk blijft van de leverancier.
+  bron: TenderNed 438451 (Hogeschool Van Hall Larenstein, aanbestedingsleidraad IAM-systeem, training en kennisoverdracht aan beheerders en key-users); TenderNed 439914 (narrowcasting, programma van eisen 5-01, trainingen vóór ingebruikname); TenderNed 441450 (Gemeente Heemstede, programma van eisen E150, kennisoverdracht bij retransitie)
+  status: concept uit tenderdocumenten 10 dec 2026; eigen woorden; jurist toetst
+  afvalreden_niveau: Onder niveau 1 is training wenselijk maar geen contracteis.
+  afvalreden_tender: Alleen bij ICT-inkoop.
+  motivering:
+    grondslag: Geen wettelijke eis. Komt voor in tenders van Van Hall Larenstein, Heemstede en een narrowcasting-tender.
+    feiten: Een organisatie die haar systeem niet zelf kan beheren, kan ook niet overstappen.
+    afweging: Training bij de start is marktgebruik en zit meestal al in de implementatieprijs.
+    conclusie: Proportioneel vanaf niveau 1 bij ICT-inkoop.
+  vorm: contract
+  verband: Dekt het risico dat de organisatie afhankelijk blijft van de kennis van de leverancier.
+  letop: geen
 - id: bijlage-a
   soort: bijlage
   hoofdstuk: Bijlage

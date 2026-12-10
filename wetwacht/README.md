@@ -15,7 +15,7 @@ Deterministische koppeling van nieuwe wetgeving (BWB, Staatsblad) en rechtspraak
 - **Gegenereerde bestanden:**
   - `koppeltabel.yaml`: gebouwd uit `contracten/regels/eisen.yaml` met `python3 -m wetwacht.koppeltabel` (of `python3 bouw.py --stap koppeltabel`).
   - `demo/`: voorbeelduitvoer op de fixtures met vaste klok (`2026-12-09T22:51:55Z`), gebouwd met `python3 -m wetwacht demo`.
-  - `site/js/kantoor-status.js`: statusoverzicht voor de site uit `data/` of (als die ontbreekt) `demo/data/`, gebouwd met `python3 -m wetwacht sitestatus --uit site/js/kantoor-status.js`.
+  - `sites/wizard/js/kantoor-status.js`: statusoverzicht voor de site uit `data/` of (als die ontbreekt) `demo/data/`, gebouwd met `python3 -m wetwacht sitestatus --uit sites/wizard/js/kantoor-status.js`.
   - `data/`: werkmap voor echte runs (niet in git op `main`; de workflow schrijft naar branch `wetwacht/dagelijks`).
 
 Openbare bronnen (BWB-id's gecontroleerd op 9 december 2026; de Cyberbeveiligingswet had toen nog geen BWB-id):
@@ -39,7 +39,7 @@ python3 -m wetwacht beoordeel --voorstel VS-... --besluit goedgekeurd --actie wi
 python3 -m wetwacht overneem --tender T1 --versie 2026-12-09.1 --naam "N. Ambtenaar" --organisatie "Gemeente X" --reden "..."
 python3 -m wetwacht controleer               # controleer hashketen van data/besluiten.jsonl
 python3 -m wetwacht terugkoppeling bestand.json
-python3 -m wetwacht sitestatus --uit site/js/kantoor-status.js
+python3 -m wetwacht sitestatus --uit sites/wizard/js/kantoor-status.js
 python3 -m pytest wetwacht -q -p no:cacheprovider
 ```
 

@@ -17,7 +17,7 @@ Deze map bevat de eisenbibliotheek van **141 contractbouwstenen** (135 artikelen
 
 | Commando | Bron | Uitvoer |
 |---|---|---|
-| `python3 contracten/generator/maak.py` | `regels/eisen.yaml`, `generator/bron/*.yaml` | `sjablonen/algemeen/sjabloon-seal{0..4}.docx` (5), `sjablonen/den-haag/*.docx` (5), `sjablonen/per-tendersoort/*.docx` (107), `sjablonen/bronnenoverzicht-aanbestedingscontracten.xlsx`, `site/js/sjabloon-teksten.js`, `site/js/tendersoorten.js` |
+| `python3 contracten/generator/maak.py` | `regels/eisen.yaml`, `generator/bron/*.yaml` | `sjablonen/algemeen/sjabloon-seal{0..4}.docx` (5), `sjablonen/den-haag/*.docx` (5), `sjablonen/per-tendersoort/*.docx` (107), `sjablonen/bronnenoverzicht-aanbestedingscontracten.xlsx`, `sites/wizard/js/sjabloon-teksten.js`, `sites/wizard/js/tendersoorten.js` |
 | `python3 contracten/generator/maak.py --uit <map>` | idem | Alle bovenstaande bestanden plus een genormaliseerde kopie van `regels/eisen.yaml` onder `<map>` (raakt niets in de repo) |
 | `python3 contracten/regels/maak_invoer.py` | `generator/bron/tendersoorten.yaml` | `regels/invoer-per-tendersoort.yaml` |
 | `python3 contracten/regels/maak_casussen.py` | `regels/eisen.yaml`, `regels/selectie.yaml`, `regels/casussen.yaml` | `casussen/*.md` en `casussen/*.docx` |

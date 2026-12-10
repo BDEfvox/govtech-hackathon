@@ -4,7 +4,7 @@ Onderzoeksgegevens en referentiebestanden waarop de classificatie, de SEAL-voors
 
 ## Bestanden (allemaal bron- en referentiedata)
 
-- `tenders-ingedeeld.xlsx`: overzicht van ingedeelde TenderNed-aankondigingen (bladen *Tenders*, *Tellingen*, *Buiten indeling*, *Niet ingedeeld*, *Leeswijzer*). Wordt gelezen om `site/js/vergelijkbare-tenders.js` te genereren.
+- `tenders-ingedeeld.xlsx`: overzicht van ingedeelde TenderNed-aankondigingen (bladen *Tenders*, *Tellingen*, *Buiten indeling*, *Niet ingedeeld*, *Leeswijzer*). Wordt gelezen om `sites/wizard/js/vergelijkbare-tenders.js` te genereren.
 - `beschermingsniveau-per-datasoort.xlsx`: overzicht van datasoorten, variabelen, normenkaders, SEAL/SOV-doelen, jurisprudentie, afhankelijkheid, markt en cloudbeleid.
 - JSON-bronnen bij het onderzoek:
   - `gemeenten.json` en `rijk.json`: datasoorten met voorbeeld-kolomkoppen, wettelijke grondslag, BIV-inschatting en SEAL-voorstel.
@@ -14,10 +14,10 @@ Onderzoeksgegevens en referentiebestanden waarop de classificatie, de SEAL-voors
 
 ## Gebruik in de bouwpijplijn
 
-In deze map worden geen bestanden gegenereerd. `site/js/vergelijkbare-tenders.js` wordt uit `tenders-ingedeeld.xlsx` opgebouwd met:
+In deze map worden geen bestanden gegenereerd. `sites/wizard/js/vergelijkbare-tenders.js` wordt uit `tenders-ingedeeld.xlsx` opgebouwd met:
 
 ```bash
-python3 site/tools/genereer.py --alleen vergelijkbare_tenders
+python3 sites/wizard/tools/genereer.py --alleen vergelijkbare_tenders
 # of als onderdeel van de volledige bouw:
 python3 bouw.py
 ```

@@ -1,0 +1,45 @@
+{
+  "versie": "tenderspecifiek-1",
+  "gemaakt": "2026-12-10T10:00:00.000Z",
+  "mock": true,
+  "model": { "chat": "testmodel (fixture)", "signaal": "testmetis (fixture)" },
+  "drempel": 0.5,
+  "invoer": { "tendersoort": "ict-zaak", "niveau": { "eis": 3, "streef": 4 }, "aantalGekozen": 72, "contextTekens": 480 },
+  "eisen": [
+    {
+      "id": "ts-1", "titel": "TESTDATA koppeling met de BRP", "tekst": "De leverancier koppelt het zaaksysteem met de BRP.",
+      "meetwaarde": "persoonsgegevens binnen 5 seconden opgehaald", "bewijs": "demonstratie in een testomgeving", "moment": "vóór de start van de dienst",
+      "stappen": [
+        { "id": "aanleiding", "label": "Aanleiding", "citaat": "koppelen met de BRP", "gecontroleerd": true },
+        { "id": "sjabloon", "label": "Vaste eis als voorbeeld", "eisId": null, "titel": null },
+        { "id": "bron", "label": "Bron", "bronId": "test", "titel": "Testbron", "plaats": "paragraaf 1", "url": "https://example.org/bron", "citaat": "testcitaat uit de bron", "gecontroleerd": true },
+        { "id": "redenering", "label": "Redenering", "tekst": "Testredenering." }
+      ],
+      "metis": { "kans": 0.91, "vlag": false, "vlaggen": [], "vragen": [ { "id": "aanleiding", "vraag": "Past dit bij de context?", "kans": 0.91, "goed": 0.91, "spreiding": 0.02, "vlag": false } ], "fout": null }
+    },
+    {
+      "id": "ts-2", "titel": "TESTDATA melden van storingen", "tekst": "De leverancier meldt een storing in de publieke dienstverlening binnen één uur.",
+      "meetwaarde": "100% van de storingen binnen 60 minuten gemeld", "bewijs": "maandrapportage", "moment": "tijdens de overeenkomst",
+      "stappen": [
+        { "id": "aanleiding", "label": "Aanleiding", "citaat": "binnen één uur", "gecontroleerd": true },
+        { "id": "bron", "label": "Bron", "bronId": "test", "titel": "Testbron", "plaats": "paragraaf 2", "url": "javascript:alert(1)", "citaat": "tweede testcitaat", "gecontroleerd": false }
+      ],
+      "metis": { "kans": 0.72, "vlag": true, "vlaggen": ["maas"], "vragen": [ { "id": "maas", "vraag": "Zit er een maas in?", "kans": 0.4, "goed": 0.6, "spreiding": 0.1, "vlag": true } ], "fout": null }
+    },
+    {
+      "id": "ts-3", "titel": "TESTDATA archivering <script>", "tekst": "De leverancier ondersteunt een selectielijst per zaaktype.",
+      "meetwaarde": null, "bewijs": "beschrijving van de werkwijze", "moment": "bij inschrijving",
+      "stappen": [ { "id": "aanleiding", "label": "Aanleiding", "citaat": "selectielijst per zaaktype", "gecontroleerd": true } ],
+      "metis": { "kans": null, "vlag": true, "vlaggen": ["metis-fout"], "vragen": [], "fout": "geen antwoord" }
+    },
+    {
+      "id": "ts-4", "titel": "TESTDATA begrijpelijke taal", "tekst": "Berichten aan inwoners zijn in begrijpelijke taal.",
+      "meetwaarde": "taalniveau B1", "bewijs": "steekproef", "moment": "jaarlijks",
+      "stappen": [ { "id": "aanleiding", "label": "Aanleiding", "citaat": "begrijpelijke taal", "gecontroleerd": true } ],
+      "metis": { "kans": 0.55, "vlag": false, "vlaggen": [], "vragen": [], "fout": null }
+    }
+  ],
+  "afgevallen": [ { "titel": "TESTDATA dubbel voorstel", "reden": "al gedekt door een vaste eis" } ],
+  "verbruik": { "chatAanroepen": 2, "metisAanroepen": 24, "energieWh": 1.4, "co2Gram": null },
+  "log": [ { "stap": "test", "wie": "fixture", "wat": "testdata" } ]
+}
