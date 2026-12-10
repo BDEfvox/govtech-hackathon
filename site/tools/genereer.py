@@ -325,6 +325,20 @@ def genereer_bijlagen():
     return _draai('node', str(HIER / 'maak_bijlagen.mjs'))
 
 
+# --- 7. catalogus-d.js, eisen-status.js en wetwacht-voorstellen.js (Kantoor-koppeling) ---
+
+def genereer_catalogus_d():
+    return _draai(sys.executable, str(HIER / 'maak_catalogus_d.py'))
+
+
+def genereer_eisenstatus():
+    return _draai(sys.executable, str(HIER / 'maak_eisenstatus.py'))
+
+
+def genereer_wetwacht_voorstellen():
+    return _draai(sys.executable, '-m', 'wetwacht', 'exporteer-site')
+
+
 STAPPEN = {
     'tenderinvoer': genereer_tenderinvoer,
     'selectieregels': genereer_selectieregels,
@@ -332,6 +346,9 @@ STAPPEN = {
     'vergelijkbare_tenders': genereer_vergelijkbare_tenders,
     'kantoor_status': genereer_kantoor_status,
     'bijlagen': genereer_bijlagen,
+    'catalogus_d': genereer_catalogus_d,
+    'eisenstatus': genereer_eisenstatus,
+    'wetwacht_voorstellen': genereer_wetwacht_voorstellen,
 }
 
 

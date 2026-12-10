@@ -40,7 +40,8 @@ PAKKETTEN = ('PyYAML', 'python-docx', 'openpyxl', 'lxml')
 AFHANKELIJKHEDEN = {
     'eisen': {
         'invoer': ['contracten/generator/maak.py', 'contracten/generator/bron/*.yaml', 'contracten/regels/eisen.yaml',
-                   'contracten/regels/selecteer.py', 'contracten/regels/selectie.yaml'],
+                   'contracten/regels/selecteer.py', 'contracten/regels/selectie.yaml',
+                   'contracten/regels/eisen-kantoor.yaml'],
         'uitvoer': ['contracten/sjablonen/**/*.docx', 'contracten/sjablonen/*.xlsx', 'site/js/sjabloon-teksten.js',
                     'site/js/tendersoorten.js'],
         'omgeving': ['SVB_YAML'],
@@ -52,7 +53,8 @@ AFHANKELIJKHEDEN = {
     'casussen': {
         'invoer': ['contracten/regels/maak_casussen.py', 'contracten/regels/selecteer.py',
                    'contracten/regels/exporteer.py', 'contracten/regels/casussen.yaml',
-                   'contracten/regels/eisen.yaml', 'contracten/regels/selectie.yaml'],
+                   'contracten/regels/eisen.yaml', 'contracten/regels/selectie.yaml',
+                   'contracten/regels/eisen-kantoor.yaml'],
         'uitvoer': ['contracten/casussen/*.md', 'contracten/casussen/*.docx'],
     },
     'koppeltabel': {
@@ -66,16 +68,21 @@ AFHANKELIJKHEDEN = {
                    'contracten/regels/selectie.yaml', 'seal-formule/*.yaml', 'onderzoek/tenders-ingedeeld.xlsx',
                    'wetwacht/*.py', 'wetwacht/*.yaml', 'wetwacht/data/**/*', 'wetwacht/demo/data/**/*',
                    'systeem/package.json', 'systeem/src/landingszones.js', 'systeem/data/landingszones.json',
-                   'levensvatbaarheid/regels.json'],
+                   'levensvatbaarheid/regels.json', 'site/tools/maak_catalogus_d.py', 'site/tools/maak_eisenstatus.py',
+                   'site/js/catalogus-algemeen.js', 'site/js/catalogus-gemeente.js', 'site/js/catalogus-rijk.js',
+                   'contracten/regels/goedkeuring.yaml', 'contracten/regels/eisen-kantoor.yaml',
+                   'contracten/regels/selecteer.py', 'contracten/regels/smart.py'],
         'uitvoer': ['site/js/tenderinvoer.js', 'site/js/selectieregels.js',
                     'site/js/matrix-regels.js', 'site/js/vergelijkbare-tenders.js', 'site/js/kantoor-status.js',
-                    'site/js/bijlagen-data.js'],
+                    'site/js/bijlagen-data.js', 'site/js/catalogus-d.js', 'site/js/eisen-status.js',
+                    'site/js/wetwacht-voorstellen.js'],
         'node': True,
         'omgeving': ['WETWACHT_DATA'],
     },
     'selectie': {
         'invoer': ['systeem/scripts/bouw_selectie.py', 'systeem/casussen/*.json', 'contracten/regels/selecteer.py',
-                   'contracten/regels/eisen.yaml', 'contracten/regels/selectie.yaml'],
+                   'contracten/regels/eisen.yaml', 'contracten/regels/selectie.yaml',
+                   'contracten/regels/eisen-kantoor.yaml'],
         'uitvoer': ['systeem/data/clausules.json', 'systeem/data/selectie-*.json'],
     },
     'landingszones': {

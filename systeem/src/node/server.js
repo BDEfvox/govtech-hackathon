@@ -1,12 +1,20 @@
 // Lokale server: bedient de site van het andere team (site/), de test-UI (/systeem/), de portable core
-// (/systeem/kern/) en de JSON-API (/api/*).
+// (/systeem/kern/), de JSON-API (/api/*) en de optionele Kantoor-koppeling (/kantoor/*, /register/*).
 // Gebruik: npm start -- [--mock] [--poort 8787] [--open]
 import http from 'node:http';
 import path from 'node:path';
 import { ApiFout, CORS, MAX_BODY, maakApi } from '../api.js';
 import { maakNodeDeps, SYSTEEM, REPO } from './deps.js';
 import { maakStatisch } from './statisch.js';
+import { maakKantoorApi } from '../kantoor.js';
 import { isHoofd } from '../../scripts/kern.mjs';
+
+// De Kantoor-routes vragen naast de gewone CORS-koppen een Bearer-token en PUT.
+const KANTOOR_CORS = {
+  ...CORS,
+  'access-control-allow-headers': 'content-type, authorization',
+  'access-control-allow-methods': 'GET, POST, PUT, OPTIONS',
+};
 
 const statisch = maakStatisch([
   { prefix: '/systeem/kern/', map: path.join(SYSTEEM, 'src'), kern: true },
@@ -71,19 +79,21 @@ function start() {
 
   const deps = maakNodeDeps({ mock });
   const handel = maakApi(deps);
+  const kantoorHandel = maakKantoorApi(deps);
 
   const server = http.createServer(async (req, res) => {
     try {
       const url = leesPad(() => new URL(req.url, `http://${req.headers.host || 'localhost'}`));
-      const apiPad = url.pathname.startsWith('/api/');
+      const kantoorPad = /^\/(kantoor|register)\//.test(url.pathname);
+      const apiPad = url.pathname.startsWith('/api/') || kantoorPad;
       if (apiPad) {
-        for (const [naam, waarde] of Object.entries(CORS)) res.setHeader(naam, waarde);
+        for (const [naam, waarde] of Object.entries(kantoorPad ? KANTOOR_CORS : CORS)) res.setHeader(naam, waarde);
       }
       if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
 
       if (apiPad) {
         let body = null;
-        if (req.method === 'POST') {
+        if (req.method === 'POST' || req.method === 'PUT') {
           const tekst = await leesBody(req);
           try {
             body = tekst ? JSON.parse(tekst) : {};
@@ -91,6 +101,10 @@ function start() {
             if (e instanceof SyntaxError) throw new ApiFout(400, 'ongeldige_json', 'Ongeldige JSON in het verzoek.');
             throw e;
           }
+        }
+        if (kantoorPad) {
+          const k = await kantoorHandel({ method: req.method, pad: url.pathname, headers: req.headers, body });
+          if (k) { res.writeHead(k.status, k.headers); res.end(k.body); return; }
         }
         const antwoord = await handel({ method: req.method, pad: url.pathname, query: url.searchParams, body });
         res.writeHead(antwoord.status, antwoord.headers);

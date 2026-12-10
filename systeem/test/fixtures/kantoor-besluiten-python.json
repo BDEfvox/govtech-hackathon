@@ -1,0 +1,42 @@
+{
+ "soort": "kantoor-besluiten",
+ "versie": 2,
+ "datum": "2026-12-10",
+ "demo": true,
+ "besluiten": [
+  {
+   "id": "b1",
+   "tijdstip": "2026-12-10T10:00:00Z",
+   "jurist": {
+    "naam": "Mr. Zoë Jürist",
+    "rol": "jurist"
+   },
+   "type": "eis-status",
+   "aanvraagId": "org|t",
+   "puntId": "p1",
+   "eisId": "begrippen",
+   "besluit": "goedgekeurd",
+   "reden": "Getoetst aan art. 28 AVG – \"goed\" één\ttab.",
+   "bereik": "iedereen",
+   "vorige_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+   "hash": "f2b6112ea83a0e3782b0fee1e8027d705961a995d9a722fbfa68758f80292f45"
+  },
+  {
+   "id": "b2",
+   "tijdstip": "2026-12-10T10:00:00Z",
+   "jurist": {
+    "naam": "Mr. Zoë Jürist",
+    "rol": "jurist"
+   },
+   "type": "eis-status",
+   "aanvraagId": "org|t",
+   "puntId": "p1",
+   "eisId": "voorwerp",
+   "besluit": "afgekeurd",
+   "reden": "Getoetst aan art. 28 AVG – \"goed\" één\ttab.",
+   "bereik": "tender",
+   "vorige_hash": "f2b6112ea83a0e3782b0fee1e8027d705961a995d9a722fbfa68758f80292f45",
+   "hash": "0ba6830c9407434d6e49f8aea08184abb729ef7c6eb4f636425a092b445caf76"
+  }
+ ]
+}
