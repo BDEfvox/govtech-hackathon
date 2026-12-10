@@ -1,4 +1,4 @@
-// Eisen uit bronnen: bronnen eerst. Prototype naast de bestaande pijplijn (analyse.js), niet erin.
+// Eisen uit bronnen: bronnen eerst. Prototype naast de meetbaar-stroom.
 //
 // Werkwijze: FUNC (wat de dienst moet doen) en het SEAL-niveau komen van de inkoper, WET (ondergrens en
 // grenzen) van het systeem. Een expliciete regeltabel (BRONREGELS: onze eigen regels, geen bron) bepaalt per
@@ -8,8 +8,36 @@
 // Portable core: geen node:-imports, geen fs, geen process.env. Alles wat nodig is wordt meegegeven.
 import { haalJson, kortAf } from './ai/json.js';
 import { SOORTEN, MOMENTEN, MAX_PASSAGE_TEKENS, invoerProfiel } from './ai/prompts.js';
-import { controleerCitaat, maakBron } from './ai/verificatie.js';
 import { wetRegels, controleer } from './wet.js';
+
+/** Zoekt het citaat binnen de aangeboden passages (eerst de door het model genoemde). */
+function controleerCitaat(citaat, passageIds, genoemd, { corpus, bronnen }) {
+  const volgorde = [...(genoemd && passageIds.includes(genoemd) ? [genoemd] : []), ...passageIds.filter((p) => p !== genoemd)];
+  let reden;
+  for (const passageId of volgorde) {
+    const r = bronnen.vindCitaat(corpus, citaat, { passageId });
+    if (r?.gevonden) return r;
+    reden ??= r?.reden;
+  }
+  return { gevonden: false, reden: reden ?? 'niet in de aangeboden passages' };
+}
+
+/** Bouwt een bronobject uit een geslaagde citaatcontrole. */
+function maakBron(vc, citaat, { corpus, bronnen }) {
+  const meta = bronnen.bron(corpus, vc.bronId) || {};
+  return {
+    bronId: vc.bronId,
+    titel: meta.titel ?? vc.bronId,
+    versie: meta.versie ?? null,
+    url: meta.url ?? null,
+    opgehaald: meta.opgehaald ?? null,
+    plaats: vc.plaats ?? null,
+    passageId: vc.passageId ?? null,
+    citaat,
+    verificatie: 'onderbouwd-met-citaat',
+    gevondenDoor: 'chat-llm',
+  };
+}
 
 export const versie = 'opbouw-2026-12-09.1';
 

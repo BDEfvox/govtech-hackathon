@@ -205,9 +205,6 @@ test('hele ronde: aanmaken, ophalen, oordeel, profiel en PvE in drie formaten', 
     assert.doesNotMatch(r.body, /svbMaatregelen|"svb/i);
   }
   assert.ok(![...deps.opslag.rijen.values()].some((o) => heeftSleutel(o, 'svb')));
-  // meetbaar-resultaten staan niet tussen de analyses en zijn niet als analyse op te vragen
-  assert.deepEqual((await vraag('GET', '/api/analyses')).data, []);
-  isFout(await vraag('GET', `/api/analyses/${m.id}`), 404, 'onbekende_analyse');
 });
 
 test('de uitvoer van CS.selectie van de site is direct bruikbaar als gekozen en afvallers', async () => {
@@ -526,7 +523,6 @@ test('D1-opslag bewaart een meetbaar-resultaat zonder undefined te binden', asyn
         bind(...a) { assert.ok(a.every((x) => x !== undefined), `undefined gebonden: ${sql}`); waarden = a; return this; },
         async first() { const r = rijen.get(waarden[0]); return r ? { data: r[4] } : null; },
         async run() { rijen.set(waarden[0], waarden); },
-        async all() { assert.match(sql, /status IS NOT 'meetbaar'/); return { results: [] }; },
       };
     },
   };
@@ -535,7 +531,6 @@ test('D1-opslag bewaart een meetbaar-resultaat zonder undefined te binden', asyn
   assert.equal(r.status, 201, r.body);
   assert.deepEqual(rijen.get(r.data.id).slice(1, 3), [casusBestand.naam, 'meetbaar']);
   assert.equal((await vraag('GET', `/api/meetbaar/${r.data.id}`)).data.id, r.data.id);
-  assert.equal((await vraag('GET', '/api/analyses')).status, 200);
 });
 
 test('casus.toets gaat via de API de kern in; een onbekend antwoord is een 400', async () => {

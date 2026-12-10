@@ -1,13 +1,13 @@
 // Acceptatietest voor de koppeling tussen de site en Ons systeem.
 // Laadt ALLE scripts van site/index.html in dezelfde volgorde als de browser, zonder DOM, en controleert
-// dat CS.onsSysteem.invoerVoor een invoer maakt waarmee het systeem dezelfde sjablooneisen kiest als de site zelf.
+// de vertaler en de meetbaar-koppeling tussen site/js/ons-systeem.js en /api/meetbaar.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { maakAnalyse } from '../src/analyse.js';
+import { valideer } from '../src/invoer.js';
 import { maakNodeDeps, REPO } from '../src/node/deps.js';
 import { maakApi } from '../src/api.js';
 import { maakMockProvider } from '../src/ai/provider.js';
@@ -52,80 +52,13 @@ function stateVoor(c) {
   return state;
 }
 
-const KEUZE = { leveringsmodel: 'saas' }; // staat niet in de site; de keuze verandert de sjabloonselectie niet
-
-// Wat de site toont versus wat het systeem voorstelt en weglaat, voor één kaart.
-function vergelijk(state, comp) {
-  const eisen = CS.sjabloon.eisen(state, comp);
-  const af = CS.sjabloon.afgevallen(state, comp);
-  const invoer = CS.onsSysteem.invoerVoor(state, comp, KEUZE);
-  const a = maakAnalyse(invoer, deps);
-  const voorgesteld = a.suggesties.filter((s) => s.catalogus === 'sjabloon');
-  const weggelaten = a.weggelaten.filter((w) => w.catalogus === 'sjabloon');
-  return { eisen, af, voorgesteld, weggelaten, invoer, a };
-}
-function controleer(label, state, comp) {
-  const r = vergelijk(state, comp);
-  assert.deepEqual(r.voorgesteld.map((s) => s.id), r.eisen.map((e) => `sjabloon:${e.id}`), `${label}: voorgestelde sjablooneisen wijken af van de eisen die de site toont`);
-  assert.deepEqual(r.weggelaten.map((w) => w.kandidaatId).sort(), r.af.map((e) => `sjabloon:${e.id}`).sort(), `${label}: weggelaten sjablooneisen wijken af van de weggevallen eisen van de site`);
-  // zelfde teksten en redenen, niet alleen dezelfde id's
-  r.eisen.forEach((e, i) => {
-    assert.equal(r.voorgesteld[i].titel, e.titel, `${label}: titel van ${e.id}`);
-    assert.equal(r.voorgesteld[i].tekst, e.tekst, `${label}: tekst van ${e.id}`);
-  });
-  const redenen = new Map(r.af.map((e) => [`sjabloon:${e.id}`, e.reden]));
-  r.weggelaten.forEach((w) => assert.equal(w.reden, redenen.get(w.kandidaatId), `${label}: reden van ${w.kandidaatId}`));
-  return r;
-}
+const KEUZE = { leveringsmodel: 'saas' };
 
 test('de site laadt ons-systeem.js voor app.js en alle scripts laden zonder DOM', () => {
   assert.ok(scripts.length > 20);
   assert.equal(typeof CS.onsSysteem.invoerVoor, 'function');
   assert.equal(typeof CS.onsSysteem.sectie, 'function');
   assert.equal(typeof CS.onsSysteem.koppel, 'function');
-});
-
-test('elke voorbeeldcasus en elke contractkaart: dezelfde sjablooneisen als op het resultaatscherm', () => {
-  let kaarten = 0;
-  for (const c of CS.casussen) {
-    const state = stateVoor(c);
-    const comps = CS.sjabloon.compartimenten(state).filter((x) => (x.niveau && x.niveau.niveau ? x.niveau.niveau : x.niveau) !== 'uitzoeken');
-    assert.ok(comps.length > 0, `${c.id}: geen contractkaarten`);
-    for (const comp of comps) {
-      kaarten++;
-      const r = controleer(`${c.id} / ${comp.niveau}`, state, comp);
-      assert.ok(r.eisen.length > 0, `${c.id} / ${comp.niveau}: de site toont geen eisen`);
-      // Zou de invoer door de validatie komen als de gebruiker het leveringsmodel kiest? (maakAnalyse gooit anders)
-      assert.equal(r.invoer.seal, comp.niveau);
-    }
-  }
-  assert.ok(kaarten >= CS.casussen.length, 'er zijn kaarten getest');
-  console.log(`  ${CS.casussen.length} casussen, ${kaarten} contractkaarten vergeleken`);
-});
-
-test('breed: alle niveaus x alle combinaties van soorten gegevens x tendersoorten, ook zonder tendersoort', () => {
-  const soorten = CS.regels.gegevenssoorten.map((g) => g.id);
-  const tenders = ['', 'ict-saas', 'ict-integratie', 'soc-ggd', 'fys-bouw', 'rijk-gerubriceerd'];
-  let n = 0;
-  for (const niveau of ['seal0', 'seal1', 'seal2', 'seal3', 'seal4']) {
-    for (let m = 0; m < 1 << soorten.length; m++) {
-      const gekozen = soorten.filter((_, i) => m & (1 << i));
-      for (const tender of tenders) {
-        const state = { aankoop: { naam: 'Proef', organisatie: 'Gemeente Test', bestuurslaag: 'gemeente', kritikaliteit: 'kern', tender }, aanpassingen: {}, kolommen: [] };
-        controleer(`${niveau} [${gekozen}] ${tender || '(geen tendersoort)'}`, state, { niveau, soorten: gekozen, kolommen: [] });
-        n++;
-      }
-    }
-  }
-  // en elke tendersoort van de site, met gewone persoonsgegevens
-  for (const t of CS.tendersoorten) {
-    for (const niveau of ['seal1', 'seal3']) {
-      const state = { aankoop: { naam: 'Proef', organisatie: '', bestuurslaag: 'rijk', kritikaliteit: 'kern', tender: t.id }, aanpassingen: {}, kolommen: [] };
-      controleer(`${niveau} ${t.id}`, state, { niveau, soorten: ['persoonsgegevens'], kolommen: [] });
-      n++;
-    }
-  }
-  console.log(`  ${n} extra combinaties vergeleken`);
 });
 
 test('de vertaler vult in wat de site weet en vraagt de rest', () => {
@@ -160,7 +93,7 @@ test('de lege naam van een aankoop geeft toch een geldige invoer', () => {
   const inv = CS.onsSysteem.invoerVoor(state, { niveau: 'seal2', soorten: [] }, KEUZE);
   assert.ok(inv.naam.length > 0);
   assert.equal(inv.func.kritikaliteit, undefined);
-  maakAnalyse(inv, deps);
+  assert.equal(valideer(inv).ok, true);
 });
 
 /* ---- het paneel op het resultaatscherm en de body voor POST /api/meetbaar (KOPPELING-SITE.md §1) ---- */

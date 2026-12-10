@@ -11,6 +11,7 @@ import {
   LABEL_ALTERNATIEF, VOLGORDE_REGEL,
 } from '../src/meetbaar.js';
 import { MEETREGELS, meetregel } from '../src/meetregels.js';
+import { csvCel } from '../src/meetbaar-pve.js';
 
 const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lees = (rel) => JSON.parse(fs.readFileSync(path.join(SYSTEEM, rel), 'utf8'));
@@ -672,5 +673,19 @@ test('mockrun: twee grootheden met kandidaten uit verschillende bronnen en één
   assert.equal(besch.status, 'voorgesteld');
   assert.ok(besch.alternatieven.length >= 1);
   assert.equal(besch.afgewezenKandidaten.length, 1);
+});
+
+test('csvCel neutraliseert formules, ook na witruimte of nieuwe regel', () => {
+  for (const trigger of ['=1+1', '+1', '-1', '@SOM(A1)', '\t=x', '\r=x', '\n=x', ' =x', '  \t+x']) {
+    const cel = csvCel(trigger);
+    const kaal = cel.startsWith('"') ? cel.slice(1, -1).replace(/""/g, '"') : cel;
+    assert.ok(kaal.startsWith("'"), `niet geneutraliseerd: ${JSON.stringify(trigger)} → ${JSON.stringify(cel)}`);
+    assert.equal(kaal, `'${trigger}`);
+  }
+  assert.equal(csvCel('=A;B"C'), '"\'=A;B""C"');
+  assert.equal(csvCel('gewoon'), 'gewoon');
+  assert.equal(csvCel('a=b'), 'a=b');
+  assert.equal(csvCel(null), '');
+  assert.equal(csvCel('x;y'), '"x;y"');
 });
 
