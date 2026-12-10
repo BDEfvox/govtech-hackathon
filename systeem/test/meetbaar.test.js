@@ -1,25 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import * as bronnen from '../src/bronnen.js';
 import { maakMockProvider, maakGreenPT } from '../src/ai/provider.js';
 import {
   maakMeetbaar, maakNiveauprofiel, pasProfielAan, wijzigProfiel, beoordeelVoorstel, maakMeetbaarPve, meetbaarPve,
-  zoekPassages, bepaalZekerheid, bouwIndex, vulFeit, normaliseerWaarde, MeetbaarFout, SOV_DOELEN, LABEL_AANGEPAST,
+  zoekPassages, bepaalZekerheid, bouwIndex, vulFeit, MeetbaarFout, SOV_DOELEN, LABEL_AANGEPAST,
   LABEL_ALTERNATIEF, VOLGORDE_REGEL,
 } from '../src/meetbaar.js';
+import { normaliseerWaarde } from '../src/getallen.js';
 import { MEETREGELS, meetregel } from '../src/meetregels.js';
 import { csvCel } from '../src/meetbaar-pve.js';
+import { lees, leesTekst, laadTestCorpus, klok } from './hulp.js';
 
-const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const lees = (rel) => JSON.parse(fs.readFileSync(path.join(SYSTEEM, rel), 'utf8'));
-const corpus = bronnen.laadCorpus(lees('data/corpus.json'));
+const corpus = laadTestCorpus();
 const selectie = lees('data/selectie-zaaksysteem-saas.json');
 const casus = () => structuredClone(lees('casussen/zaaksysteem-saas.json'));
-const leesBia = () => fs.readFileSync(path.join(SYSTEEM, 'casussen', casus().inkoperDocumenten[0].pad), 'utf8');
-const klok = () => new Date('2026-12-10T09:00:00.000Z');
+const leesBia = () => leesTekst(path.join('casussen', casus().inkoperDocumenten[0].pad));
 const DEMO_FOUTEN = { verzonnenCitaat: ['rapportagefrequentie'], waardeNietInCitaat: ['geheimhoudingsduur'], verzonnenKandidaat: ['beschikbaarheid'] };
 
 // Nepprovider die alle prompts bewaart; antwoorden per grootheid via `antwoord(id, passages)`, anders geenWaarde.
@@ -452,7 +449,7 @@ test('vage termen zijn alleen een melding', async () => {
   for (const v of m.vaag) assert.match(v.melding, /alleen een melding/);
 });
 
-test('normaliseerWaarde wordt ook vanuit meetbaar.js geëxporteerd', () => {
+test('normaliseerWaarde uit getallen.js', () => {
   assert.equal(normaliseerWaarde('vier uur'), '4 uur');
 });
 

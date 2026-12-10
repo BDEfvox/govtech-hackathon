@@ -1,14 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import * as bronnen from '../src/bronnen.js';
 import { BRONREGELS, NORM_BRONNEN, AANBESTEDING_BRONNEN, bouwUitBronnen, controleerRegeltabel } from '../src/opbouw.js';
+import { lees, laadTestCorpus } from './hulp.js';
 
-const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const lees = (rel) => JSON.parse(fs.readFileSync(path.join(SYSTEEM, rel), 'utf8'));
-const corpus = bronnen.laadCorpus(lees('data/corpus.json'));
+const corpus = laadTestCorpus();
 const casus = () => structuredClone(lees('casussen/hilversum-esb.json'));
 
 // Nepprovider: leest de passageblokken uit de prompt en citeert er letterlijk uit.

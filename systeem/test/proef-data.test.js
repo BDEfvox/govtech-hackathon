@@ -4,12 +4,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import * as P from '../ui/proef/proef-data.js';
 import * as kern from '../src/meetbaar.js';
+import { SYSTEEM, lees } from './hulp.js';
 
-const hier = path.dirname(fileURLToPath(import.meta.url));
-const OPNAME = JSON.parse(fs.readFileSync(path.join(hier, '../ui/proef/meetbaar-zaaksysteem-saas.json'), 'utf8'));
+const OPNAME = lees('ui/proef/meetbaar-zaaksysteem-saas.json');
 const M = OPNAME.meetbaar;
 const plekken = M.clausules.flatMap((c) => c.openPlekken);
 const OP = '2026-12-10T09:00:00.000Z';
@@ -531,7 +530,7 @@ test('alternatief kiezen telt als oordeel andere-waarde met reden "alternatief u
 // De pagina laadt de kern uit kern/: alles wat meetbaar.js nodig heeft, moet portable zijn.
 
 test('de importketen van meetbaar.js blijft buiten node/ en worker/ en zonder node:-imports', () => {
-  const src = path.join(hier, '../src');
+  const src = path.join(SYSTEEM, 'src');
   const gezien = new Set();
   const loop = (bestand) => {
     if (gezien.has(bestand)) return;
@@ -550,8 +549,8 @@ test('de importketen van meetbaar.js blijft buiten node/ en worker/ en zonder no
 
 test('lokale server (npm run ui): serveert ui/ en kern/, nooit node/, worker/ of iets buiten ui/ en src/', async () => {
   const { bestandVoor } = await import('../scripts/serveer-ui.mjs');
-  const src = path.join(hier, '../src');
-  const ui = path.join(hier, '../ui');
+  const src = path.join(SYSTEEM, 'src');
+  const ui = path.join(SYSTEEM, 'ui');
   assert.equal(bestandVoor('/kern/meetbaar.js'), path.join(src, 'meetbaar.js'));
   assert.equal(bestandVoor('/kern/ai/json.js'), path.join(src, 'ai', 'json.js'));
   assert.equal(bestandVoor('/'), path.join(ui, 'index.html'));
@@ -559,5 +558,18 @@ test('lokale server (npm run ui): serveert ui/ en kern/, nooit node/, worker/ of
   for (const slecht of ['/kern/node/server.js', '/kern/worker/index.js', '/kern/../.env', '/kern/%2e%2e/package.json', '/../.env', '/%2e%2e/.env', '/kern/meetbaar.json', '/kern/.verborgen.js']) {
     const b = bestandVoor(slecht);
     assert.ok(b === null || (b.startsWith(ui + path.sep) && !b.includes(`${path.sep}.env`)), `${slecht} → ${b}`);
+  }
+});
+
+test('hoofdserver (npm start): serveert /systeem/kern/ en blokkeert node/ en worker/', async () => {
+  const { bestandVoor } = await import('../src/node/server.js');
+  const src = path.join(SYSTEEM, 'src');
+  const ui = path.join(SYSTEEM, 'ui');
+  assert.equal(bestandVoor('/systeem/kern/meetbaar.js'), path.join(src, 'meetbaar.js'));
+  assert.equal(bestandVoor('/systeem/kern/ai/json.js'), path.join(src, 'ai', 'json.js'));
+  assert.equal(bestandVoor('/systeem/'), path.join(ui, 'index.html'));
+  assert.equal(bestandVoor('/systeem/proef/proef.js'), path.join(ui, 'proef', 'proef.js'));
+  for (const slecht of ['/systeem/kern/node/server.js', '/systeem/kern/worker/index.js', '/systeem/kern/../.env', '/systeem/../.env', '/%2e%2e/.env']) {
+    assert.equal(bestandVoor(slecht), null, slecht);
   }
 });

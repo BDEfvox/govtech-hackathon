@@ -1,19 +1,15 @@
 // De Metis-ronde per gekozen clausule (src/meetbaar-metis.js), met een nepprovider en de mock: geen netwerk.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { maakMockProvider } from '../src/ai/provider.js';
 import { meetbaarPve } from '../src/meetbaar.js';
 import {
   voegClausuleMetisToe, voegMetisToe, bepaalClausuleVlaggen, clausuleTekst, CLAUSULE_VRAGEN,
   DREMPEL_TOETSBAAR, DREMPEL_MAAS, DREMPEL_UITSLUITING, DREMPEL_RELEVANT,
 } from '../src/meetbaar-metis.js';
+import { lees, klok } from './hulp.js';
 
-const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const opname = JSON.parse(fs.readFileSync(path.join(SYSTEEM, 'ui/proef/meetbaar-zaaksysteem-saas.json'), 'utf8'));
-const klok = () => new Date('2026-12-10T09:00:00.000Z');
+const opname = lees('ui/proef/meetbaar-zaaksysteem-saas.json');
 const isClausuleStap = (s) => s.wie === 'metis' && s.actie === 'clausule';
 
 /** Een Meetbaar zonder de velden en logstappen van de clausuleronde. */

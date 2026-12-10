@@ -1,13 +1,10 @@
 // Test van de datalogica van het Proeflab (ui/prototype/lab-data.js) met de echte opname.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import * as L from '../ui/prototype/lab-data.js';
+import { lees } from './hulp.js';
 
-const hier = path.dirname(fileURLToPath(import.meta.url));
-const D = JSON.parse(fs.readFileSync(path.join(hier, '../ui/prototype/bronnen-eerst-hilversum-esb.json'), 'utf8'));
+const D = lees('ui/prototype/bronnen-eerst-hilversum-esb.json');
 const [R4, R2] = [D.runs.find((r) => r.echteSeal), D.runs.find((r) => !r.echteSeal)];
 
 test('opname heeft twee runs: echte SEAL-4 en testvariant SEAL-2', () => {

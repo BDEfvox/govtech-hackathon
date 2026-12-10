@@ -2,14 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { wetRegels, controleer, WET_CITATEN, drempelVoor } from '../src/wet.js';
-import { laadCorpus } from '../src/bronnen.js';
 import * as bronnen from '../src/bronnen.js';
+import { SYSTEEM, laadTestCorpus } from './hulp.js';
 
-const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const corpusPad = path.join(SYSTEEM, 'data', 'corpus.json');
-const corpus = fs.existsSync(corpusPad) ? laadCorpus(JSON.parse(fs.readFileSync(corpusPad, 'utf8'))) : null;
+const corpus = fs.existsSync(path.join(SYSTEEM, 'data', 'corpus.json')) ? laadTestCorpus() : null;
 
 const inv = (func = {}) => ({ naam: 'X', seal: 'seal3', func: { leveringsmodel: 'saas', persoonsgegevens: true, bestuurslaag: 'gemeente', onderdeel: 'kernsysteem', waarde: 790000, ...func } });
 const ids = (r) => r.map((w) => w.id);

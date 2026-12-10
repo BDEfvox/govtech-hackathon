@@ -2,14 +2,10 @@
 // Zet de cijfers vast die de pagina en de docs noemen, en controleert dat de opname bij de casus en de selectie past.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import * as P from '../ui/proef/proef-data.js';
 import { LABEL_TOETS_VOORBEELD } from '../src/toets-b.js';
+import { lees, leesTekst } from './hulp.js';
 
-const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const lees = (rel) => JSON.parse(fs.readFileSync(path.join(SYSTEEM, rel), 'utf8'));
 const OPNAME = lees('ui/proef/meetbaar-bag-purmerend.json');
 const M = OPNAME.meetbaar;
 const SELECTIE = lees('data/selectie-bag-purmerend.json');
@@ -30,7 +26,7 @@ test('BAG-opname: echte run op de casus bag-purmerend, geldig voor de pagina', (
 // (daar is een live taalmodel en Metis voor nodig). Daarom hoort ze bij de vastgezette casus van 119 eisen, niet bij
 // data/selectie-bag-purmerend.json (nu 141 eisen: 66 gekozen, 75 afgevallen).
 test('BAG-opname: de selectie is die van de vastgezette casus van 119 eisen (46 gekozen, 73 afgevallen)', () => {
-  const md = fs.readFileSync(path.join(SYSTEEM, 'casussen/bag-purmerend-119-eisen.md'), 'utf8');
+  const md = leesTekst('casussen/bag-purmerend-119-eisen.md');
   const tabel = md.split('## Gekozen eisen')[1].split('## Afvallers')[0];
   const ids = [...tabel.matchAll(/^\| ([a-z][a-z0-9-]*) \|/gm)].map((m) => m[1]);
   assert.deepEqual(M.clausules.map((c) => c.id), ids);
@@ -97,7 +93,7 @@ test('BAG-opname: Metis per clausule (46, 18 gevlagd) en per afvaller (30, 11 mo
 });
 
 test('BAG-opname: geen sleutel en geen SVB- of ATLAS-velden', () => {
-  const s = fs.readFileSync(path.join(SYSTEEM, 'ui/proef/meetbaar-bag-purmerend.json'), 'utf8');
+  const s = leesTekst('ui/proef/meetbaar-bag-purmerend.json');
   assert.doesNotMatch(s, /Bearer |GREENPT_API_KEY/);
   assert.doesNotMatch(s, /"svb|atlas/i);
 });

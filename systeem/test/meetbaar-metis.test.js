@@ -1,17 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { maakMockProvider } from '../src/ai/provider.js';
 import { beoordeelVoorstel, maakMeetbaarPve } from '../src/meetbaar.js';
 import {
   voegMetisToe, bepaalVlaggen, beoordelingsvolgorde, kandidatenVan, metisVerzoek, plekZinnen,
   METIS_DREMPEL, MARGE_ALTERNATIEF, DREMPEL_SPREIDING, METIS_CRITERIA,
 } from '../src/meetbaar-metis.js';
+import { lees, klok } from './hulp.js';
 
-const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const opname = JSON.parse(fs.readFileSync(path.join(SYSTEEM, 'ui/proef/meetbaar-zaaksysteem-saas.json'), 'utf8'));
+const opname = lees('ui/proef/meetbaar-zaaksysteem-saas.json');
 // de opname zonder eventuele Metis-velden: de invoer van voegMetisToe
 function zonderMetis(m) {
   const k = structuredClone(m);
@@ -26,7 +23,6 @@ function zonderMetis(m) {
   return k;
 }
 const basis = () => zonderMetis(opname.meetbaar);
-const klok = () => new Date('2026-12-10T09:00:00.000Z');
 
 /** Nepprovider: kans per waarde, plus `duw` voor de kandidaat op plaats 1 (om de volgorde-invloed na te bootsen). */
 function nep({ kansVan = () => 0.8, duw = 0, faalBij = null } = {}) {

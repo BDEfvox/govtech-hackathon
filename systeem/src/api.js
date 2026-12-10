@@ -3,7 +3,7 @@
 // Geen platform-API's hier: data, opslag, klok en id-maker komen binnen via `deps`.
 
 import * as bronnen from './bronnen.js';
-import { maakMeetbaar, selectieUitIds, beoordeelVoorstel, wijzigProfiel, voegMetisToe, voegClausuleMetisToe, voegAfvallerMetisToe, voegMetisRondesSamen, kanBeslissen, redenGeenMetis } from './meetbaar.js';
+import { maakMeetbaar, selectieUitIds, beoordeelVoorstel, wijzigProfiel, voegMetisToe, voegClausuleMetisToe, voegAfvallerMetisToe, voegMetisRondesSamen, kanBeslissen, redenGeenMetis, MeetbaarFout } from './meetbaar.js';
 import { meetbaarPve, MOCK_UITLEG } from './meetbaar-pve.js';
 import { valideerAanvraag, valideerOordeel, valideerProfiel, valideerMetisClausules } from './meetbaar-invoer.js';
 
@@ -12,7 +12,6 @@ export const VERSIE = '0.1.0';
 export const MAX_METIS_PER_VERZOEK = 40;
 
 const MEETBAAR_FORMATEN = ['json', 'csv', 'md'];
-const DOMEINFOUTEN = ['MeetbaarFout', 'MeetbaarPveFout'];
 const isMeetbaarId = (id) => String(id).startsWith('mb_');
 // Gedeeld door alle handlers, ook die de Worker per verzoek maakt.
 const mutaties = new Map();
@@ -154,9 +153,8 @@ export function maakApi(deps) {
       return await fn();
     } catch (e) {
       if (e instanceof ApiFout) throw e;
-      if (e?.name === 'AiFout') throw new ApiFout(502, 'ai_fout', e.message);
-      if (e?.domein === true || DOMEINFOUTEN.includes(e?.name)) {
-        throw new ApiFout(e.status || (e.code === 'onbekend_voorstel' ? 404 : 400), e.code || 'ongeldige_invoer', e.message);
+      if (e instanceof MeetbaarFout) {
+        throw new ApiFout(e.status || (e.code === 'onbekend_voorstel' ? 404 : 400), e.code, e.message);
       }
       throw e;
     }

@@ -1,16 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { normaliseer, laadCorpus, bron, passage, zoek, vindCitaat, context, tokeniseer } from '../src/bronnen.js';
+import { SYSTEEM as ROOT, REPO, lees as leesJson, leesTekst as lees, laadTestCorpus } from './hulp.js';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const lees = (p) => readFileSync(join(ROOT, p), 'utf8');
-const corpus = laadCorpus(JSON.parse(lees('data/corpus.json')));
-const metas = JSON.parse(lees('bronnen/bronnen.json'));
+const corpus = laadTestCorpus();
+const metas = leesJson('bronnen/bronnen.json');
 const VNG = 'vng-handreiking-cloud-2026';
-const vngPve = JSON.parse(readFileSync(join(ROOT, '..', 'docs', 'overview', 'data', 'vng-cloud-pve.json'), 'utf8'));
+const vngPve = JSON.parse(readFileSync(join(REPO, 'docs', 'overview', 'data', 'vng-cloud-pve.json'), 'utf8'));
 const vngTekst = () => normaliseer(corpus.passages.filter((p) => p.bronId === VNG).map((p) => p.tekst).join('\n\n'));
 
 test('VNG: alle 59 namen en alle 59 toelichtingen staan letterlijk in de bron', () => {

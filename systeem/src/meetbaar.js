@@ -16,7 +16,7 @@ import { haalJson, kortAf } from './ai/json.js';
 import { laadCorpus, tokeniseer } from './bronnen.js';
 import { MAX_PASSAGE_TEKENS } from './ai/prompts.js';
 import { wetRegels } from './wet.js';
-import { waardeInTekst, normaliseerWaarde } from './getallen.js';
+import { waardeInTekst } from './getallen.js';
 import {
   REGEL_LABEL, MEETREGELS, meetregel, plekContext, deelIn, plekEenheid, bewijsVoor, vindVageTermen, sovDoelen,
   aanbestedingGroep, invulling,
@@ -26,15 +26,18 @@ import {
   leesToets, toetsAntwoorden, toetsCitaat, controleerToets, isVoorbeeldAntwoord,
 } from './toets-b.js';
 
+import {
+  PARALLEL, MeetbaarFout, LABEL_AANGEPAST, LABEL_GOEDGEKEURD, LABEL_ALTERNATIEF,
+  getal, tijdstip, ms, pool, voegStappenToe,
+} from './meetbaar-hulp.js';
+
 export const versie = 'meetbaar-2026-12-09.2';
 export const MAX_PASSAGES = 8;
 export const MAX_INKOPER_PASSAGES = 3;
-export const PARALLEL = 4;
+export { PARALLEL, MeetbaarFout, LABEL_AANGEPAST, LABEL_ALTERNATIEF };
 export const SOV_DOELEN = ['SOV-1', 'SOV-2', 'SOV-3', 'SOV-4', 'SOV-5', 'SOV-6', 'SOV-7', 'SOV-8'];
-export const LABEL_AANGEPAST = 'aangepast door ambtenaar';
 export const LABEL_ALLEEN_PRECEDENT = 'alleen precedent';
 export const LABEL_INKOPER = 'document van de inkoper';
-export const LABEL_ALTERNATIEF = 'alternatief gekozen door ambtenaar';
 
 export const MAX_KANDIDATEN = 3;
 // Meer dan dit wordt niet eens gecontroleerd (rekentijd: elke precedentcontrole loopt het corpus door).
@@ -52,14 +55,6 @@ const bronRang = (soort) => {
  *  letterlijk in haar citaat staat nooit boven een volledig gecontroleerde waarde, ook niet als ze van de inkoper komt. */
 const volledig = (k) => (k.controles?.waardeInCitaat ? 0 : 1);
 const vergelijkKandidaten = (a, b) => volledig(a) - volledig(b) || bronRang(a.bron.soort) - bronRang(b.bron.soort) || b.zekerheid - a.zekerheid || a.nr - b.nr;
-
-export class MeetbaarFout extends Error {
-  constructor(code, bericht) {
-    super(bericht);
-    this.name = 'MeetbaarFout';
-    this.code = code;
-  }
-}
 
 // ---------------------------------------------------------------------------------------------
 // Zekerheid (vaste regel, ONTWERP-MEETBAAR.md §5). Geen gekalibreerde kans: "zekerheid volgens regel".
@@ -142,13 +137,6 @@ export function maakNiveauprofiel(casus, { ondergrens = {} } = {}) {
   return profiel;
 }
 
-function tijdstip(nu) {
-  const w = typeof nu === 'function' ? nu() : nu ?? new Date();
-  const d = w instanceof Date ? w : new Date(w);
-  if (Number.isNaN(d.getTime())) throw new MeetbaarFout('ongeldige_invoer', 'Ongeldige tijd van de klok.');
-  return d.toISOString();
-}
-
 function verplicht(waarde, naam) {
   if (typeof waarde !== 'string' || !waarde.trim()) throw new MeetbaarFout('ongeldige_invoer', `Het veld "${naam}" is verplicht.`);
   return waarde.trim();
@@ -181,12 +169,6 @@ function maakLog(nu) {
   const log = [];
   const stap = (s) => log.push({ nr: log.length + 1, tijd: tijdstip(nu), ...s });
   return { log, stap };
-}
-
-function voegStapToe(meetbaar, tijd, stap) {
-  meetbaar.log ??= [];
-  const nr = meetbaar.log.reduce((m, x) => Math.max(m, Number(x.nr) || 0), 0) + 1;
-  meetbaar.log.push({ nr, tijd, ...stap });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -304,10 +286,24 @@ export function selectieUitIds(bibliotheek, { niveau, tendersoort = null, scope 
 // ---------------------------------------------------------------------------------------------
 // Aanbestedingsfeiten: gewone code uit de casus. Ontbreekt het feit, dan blijft de plek open. Niets verzinnen.
 
+const FEIT_VELDEN = {
+  ingangsdatum: [(f) => f.ingangsdatum, 'ingangsdatum', 'De ingangsdatum ontbreekt in de invoer.'],
+  'verlengingen-aantal': [(f) => f.verlengingen?.aantal, 'verlengingen.aantal', 'Het aantal verlengingen ontbreekt in de invoer.', Number.isInteger],
+  verlengingsduur: [(f) => f.verlengingen?.maanden, 'verlengingen.maanden', 'De duur van een verlenging ontbreekt in de invoer.', Number.isInteger],
+  arrondissement: [(f) => f.arrondissement, 'arrondissement', 'Het arrondissement ontbreekt in de invoer.'],
+  facturering: [(f) => f.facturering, 'facturering', 'Moment en wijze van facturering ontbreken in de invoer.'],
+  aansprakelijkheid: [(f) => f.aansprakelijkheidAfwijking, 'aansprakelijkheidAfwijking', 'Een afwijking van de aansprakelijkheid is niet opgegeven; de inkoper beslist (ook "geen" is een keuze).'],
+};
+
 /** → { waarde, afleiding } of { waarde: null, reden } */
 export function vulFeit(feit, casus) {
   const f = casus?.func ?? {};
   const laag = f.bestuurslaag;
+  if (FEIT_VELDEN[feit]) {
+    const [haal, pad, reden, ok = Boolean] = FEIT_VELDEN[feit];
+    const w = haal(f);
+    return ok(w) ? { waarde: String(w), afleiding: `Uit de invoer (${pad}).` } : { waarde: null, reden };
+  }
   switch (feit) {
     case 'algemene-voorwaarden':
       if (['gemeente', 'provincie', 'waterschap'].includes(laag)) return { waarde: 'GIBIT 2025', afleiding: `Bestuurslaag ${laag}: GIBIT 2025 (zie WET, Algemene voorwaarden).` };
@@ -323,18 +319,6 @@ export function vulFeit(feit, casus) {
       const j = m / 12;
       return { waarde: `${j} jaar`, afleiding: `looptijdMaanden ${m} = ${j} jaar.` };
     }
-    case 'ingangsdatum':
-      return f.ingangsdatum ? { waarde: String(f.ingangsdatum), afleiding: 'Uit de invoer (ingangsdatum).' } : { waarde: null, reden: 'De ingangsdatum ontbreekt in de invoer.' };
-    case 'verlengingen-aantal':
-      return Number.isInteger(f.verlengingen?.aantal) ? { waarde: String(f.verlengingen.aantal), afleiding: 'Uit de invoer (verlengingen.aantal).' } : { waarde: null, reden: 'Het aantal verlengingen ontbreekt in de invoer.' };
-    case 'verlengingsduur':
-      return Number.isInteger(f.verlengingen?.maanden) ? { waarde: String(f.verlengingen.maanden), afleiding: 'Uit de invoer (verlengingen.maanden).' } : { waarde: null, reden: 'De duur van een verlenging ontbreekt in de invoer.' };
-    case 'arrondissement':
-      return f.arrondissement ? { waarde: String(f.arrondissement), afleiding: 'Uit de invoer (arrondissement).' } : { waarde: null, reden: 'Het arrondissement ontbreekt in de invoer.' };
-    case 'facturering':
-      return f.facturering ? { waarde: String(f.facturering), afleiding: 'Uit de invoer (facturering).' } : { waarde: null, reden: 'Moment en wijze van facturering ontbreken in de invoer.' };
-    case 'aansprakelijkheid':
-      return f.aansprakelijkheidAfwijking ? { waarde: String(f.aansprakelijkheidAfwijking), afleiding: 'Uit de invoer (aansprakelijkheidAfwijking).' } : { waarde: null, reden: 'Een afwijking van de aansprakelijkheid is niet opgegeven; de inkoper beslist (ook "geen" is een keuze).' };
     default:
       return { waarde: null, reden: `Geen code voor aanbestedingsfeit "${feit}".` };
   }
@@ -431,18 +415,6 @@ function opdrachtProfiel(casus) {
 // ---------------------------------------------------------------------------------------------
 // Uitvoeren
 
-async function pool(taken, max, f) {
-  let i = 0;
-  const lopers = Array.from({ length: Math.min(max, taken.length) }, async () => {
-    while (i < taken.length) {
-      const j = i++;
-      await f(taken[j], j);
-    }
-  });
-  await Promise.all(lopers);
-}
-
-const getal = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
 const isTekst = (x) => typeof x === 'string' && x.trim().length > 0;
 /** Eén kandidaat uit het antwoord van het model; `nr` is de plek in de lijst van het model. */
 function leesKandidaat(x, nr) {
@@ -500,7 +472,7 @@ function toetsKandidaat(g, antwoorden) {
  */
 export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider, nu = () => new Date(), inkoperDocumenten = [], profiel: gegevenProfiel = null, spoor = false }) {
   if (!selectie || !Array.isArray(selectie.gekozen)) throw new MeetbaarFout('geen_selectie', 'De selectie (uitvoer van Octavians selecteer.py) ontbreekt.');
-  const t0 = new Date(tijdstip(nu)).getTime();
+  const t0 = ms(nu);
   const { log, stap } = maakLog(nu);
   const uitsluiten = new Set(casus.uitsluitenBronnen ?? []);
   const voorbeeld = casus.voorbeeld === true;
@@ -706,13 +678,13 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
     if (spoor) for (const p of passages) spoorPassages[p.id] ??= { id: p.id, bronId: p.bronId, titel: bronTitel(p.bronId), plaats: p.plaats ?? null, tekst: kortAf(p.tekst, MAX_PASSAGE_TEKENS) };
 
     let antwoord;
-    const start = new Date(tijdstip(nu)).getTime();
+    const start = ms(nu);
     try {
       antwoord = await provider.chat({ systeem: MEETWAARDE_SYSTEEM, gebruiker, json: true, maxTokens: 4000, temperatuur: 0 });
     } catch (e) {
       ai.aanroepen++;
       ai.fouten++;
-      ai.perAanroep.push({ voorstelId: v.id, ms: new Date(tijdstip(nu)).getTime() - start, fout: e.message });
+      ai.perAanroep.push({ voorstelId: v.id, ms: ms(nu) - start, fout: e.message });
       if (spoor) sporen.push({ voorstelId: v.id, gebruiker, antwoord: null, fout: e.message });
       v.status = 'fout';
       v.toelichting = `Modelaanroep mislukt: ${e.message}`;
@@ -726,7 +698,7 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
     ai.energieWh += getal(imp?.energieWh);
     ai.co2Gram += getal(imp?.co2Gram);
     if (antwoord.model) ai.model = antwoord.model;
-    ai.perAanroep.push({ voorstelId: v.id, ms: new Date(tijdstip(nu)).getTime() - start, tokens: { invoer: imp?.invoerTokens ?? null, uitvoer: imp?.uitvoerTokens ?? null }, energieWh: imp?.energieWh ?? null, co2Gram: imp?.co2Gram ?? null });
+    ai.perAanroep.push({ voorstelId: v.id, ms: ms(nu) - start, tokens: { invoer: imp?.invoerTokens ?? null, uitvoer: imp?.uitvoerTokens ?? null }, energieWh: imp?.energieWh ?? null, co2Gram: imp?.co2Gram ?? null });
     if (spoor) sporen.push({ voorstelId: v.id, gebruiker, antwoord: typeof antwoord.tekst === 'string' ? antwoord.tekst : null, afgekapt: antwoord.afgekapt === true });
     const stapModel = { wie: 'taalmodel', actie: 'voorstel', onderwerp: v.id, model: antwoord.model ?? ai.model, impact: imp ? { energieWh: imp.energieWh ?? null, co2Gram: imp.co2Gram ?? null, invoerTokens: imp.invoerTokens ?? null, uitvoerTokens: imp.uitvoerTokens ?? null } : null };
 
@@ -912,7 +884,7 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
     },
     log,
     ai,
-    duurMs: new Date(tijdstip(nu)).getTime() - t0,
+    duurMs: ms(nu) - t0,
     ...(spoor ? { spoor: { systeem: MEETWAARDE_SYSTEEM, aanroepen: sporen, passages: spoorPassages } } : {}),
   };
 }
@@ -990,11 +962,13 @@ export function beoordeelVoorstel(meetbaar, voorstelId, { oordeel, waarde, alter
   if (!OORDELEN.includes(oordeel)) throw new MeetbaarFout('ongeldig_oordeel', `Oordeel moet ${OORDELEN.join(', ')} zijn, niet: ${String(oordeel)}`);
   const wie = verplicht(door, 'door');
   const tijd = tijdstip(nu);
+  const heeftWaarde = waarde !== undefined && waarde !== null && waarde !== '';
   const kiestAlternatief = alternatief !== undefined && alternatief !== null;
   if (kiestAlternatief && oordeel !== 'andere-waarde') throw new MeetbaarFout('ongeldige_invoer', '"alternatief" hoort alleen bij het oordeel "andere-waarde".');
+  if (heeftWaarde && oordeel !== 'andere-waarde') throw new MeetbaarFout('ongeldige_invoer', '"waarde" hoort alleen bij het oordeel "andere-waarde".');
   let nieuw;
   if (kiestAlternatief) {
-    if (waarde !== undefined && waarde !== null && waarde !== '') throw new MeetbaarFout('ongeldige_invoer', 'Geef "waarde" of "alternatief", niet allebei.');
+    if (heeftWaarde) throw new MeetbaarFout('ongeldige_invoer', 'Geef "waarde" of "alternatief", niet allebei.');
     const lijst = v.alternatieven ?? [];
     if (!Number.isInteger(alternatief) || alternatief < 0 || alternatief >= lijst.length) {
       throw new MeetbaarFout('ongeldig_alternatief', lijst.length ? `"alternatief" moet een geheel getal van 0 tot en met ${lijst.length - 1} zijn.` : 'Dit voorstel heeft geen alternatieven.');
@@ -1006,7 +980,7 @@ export function beoordeelVoorstel(meetbaar, voorstelId, { oordeel, waarde, alter
     };
   } else if (oordeel === 'akkoord') {
     if (!v.waarde || v.controles?.citaatInBron !== true) throw new MeetbaarFout('geen_waarde', 'Er is geen gecontroleerde waarde om mee akkoord te gaan; kies "andere-waarde" met een reden.');
-    nieuw = { status: 'akkoord', waarde: v.waarde, reden: typeof reden === 'string' && reden.trim() ? reden.trim() : null, label: v.zekerheid > 0 ? 'voorstel goedgekeurd' : null, metisKans: v.metis?.kans ?? null };
+    nieuw = { status: 'akkoord', waarde: v.waarde, reden: typeof reden === 'string' && reden.trim() ? reden.trim() : null, label: v.zekerheid > 0 ? LABEL_GOEDGEKEURD : null, metisKans: v.metis?.kans ?? null };
   } else if (oordeel === 'andere-waarde') {
     const w = verplicht(waarde, 'waarde');
     nieuw = { status: 'andere-waarde', waarde: w, reden: verplicht(reden, 'reden'), label: LABEL_AANGEPAST };
@@ -1020,13 +994,14 @@ export function beoordeelVoorstel(meetbaar, voorstelId, { oordeel, waarde, alter
     op: tijd,
     geschiedenis: [...(oud.geschiedenis ?? []), ...(oud.status && oud.status !== 'open' ? [{ status: oud.status, waarde: oud.waarde, reden: oud.reden, door: oud.door, op: oud.op, ...(oud.alternatief != null ? { alternatief: oud.alternatief } : {}) }] : [])],
   };
-  voegStapToe(kopie, tijd, {
+  voegStappenToe(kopie, [{
+    tijd,
     wie: 'ambtenaar',
     actie: 'beoordeling',
     onderwerp: voorstelId,
     door: wie,
     uitkomst: oordeel === 'akkoord' ? `Akkoord met "${v.waarde}".` : kiestAlternatief ? `Alternatief "${nieuw.waarde}" uit ${nieuw.bron.titel} (${LABEL_ALTERNATIEF}): ${nieuw.reden}` : oordeel === 'andere-waarde' ? `Andere waarde "${nieuw.waarde}" (${LABEL_AANGEPAST}): ${nieuw.reden}` : `Afgewezen: ${nieuw.reden}`,
-  });
+  }]);
   return kopie;
 }
 
@@ -1041,12 +1016,12 @@ export function wijzigProfiel(meetbaar, doel, niveau, reden, door, nu = () => ne
     const vormen = [...new Set(c.sov.map((d) => kopie.profiel[d]?.vorm).filter(Boolean))];
     c.vorm = vormen.join(' / ') || null;
   }
-  voegStapToe(kopie, tijd, { wie: 'ambtenaar', actie: 'profiel', onderwerp: doel, door: door.trim(), uitkomst: `${doel}: niveau ${oud.niveau} → ${niveau}. Reden: ${reden.trim()}` });
-  voegStapToe(kopie, tijd, { wie: 'regel', actie: 'selectie', onderwerp: doel, uitkomst: `niet-gedraaid: Octavians selectie is niet opnieuw gedraaid na deze profielwijziging; de gekozen clausules zijn nog die van niveau ${meetbaar.casus?.niveau ?? '?'}.` });
+  voegStappenToe(kopie, [
+    { tijd, wie: 'ambtenaar', actie: 'profiel', onderwerp: doel, door: door.trim(), uitkomst: `${doel}: niveau ${oud.niveau} → ${niveau}. Reden: ${reden.trim()}` },
+    { tijd, wie: 'regel', actie: 'selectie', onderwerp: doel, uitkomst: `niet-gedraaid: Octavians selectie is niet opnieuw gedraaid na deze profielwijziging; de gekozen clausules zijn nog die van niveau ${meetbaar.casus?.niveau ?? '?'}.` },
+  ]);
   return kopie;
 }
 
-export { normaliseerWaarde, waardeInTekst };
-export { invulling };
-export { maakMeetbaarPve, meetbaarPve, variabelen } from './meetbaar-pve.js';
+export { maakMeetbaarPve, meetbaarPve } from './meetbaar-pve.js';
 export { voegMetisToe, voegClausuleMetisToe, voegAfvallerMetisToe, voegMetisRondesSamen, kanBeslissen, redenGeenMetis } from './meetbaar-metis.js';

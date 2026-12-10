@@ -1,13 +1,12 @@
 // "Wat verschilt en waarom" en de antwoorden uit de classificatietoets (ui/proef/proef-data.js), op kleine fixtures.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import * as P from '../ui/proef/proef-data.js';
 import * as kern from '../src/meetbaar.js';
+import { lees } from './hulp.js';
 
-const lees = (pad) => JSON.parse(fs.readFileSync(new URL(pad, import.meta.url), 'utf8'));
-const A = P.controleerOpname(lees('./fixtures/vergelijk-a.json'));
-const B = P.controleerOpname(lees('./fixtures/vergelijk-b.json'));
+const A = P.controleerOpname(lees('test/fixtures/vergelijk-a.json'));
+const B = P.controleerOpname(lees('test/fixtures/vergelijk-b.json'));
 const ids = (kant) => kant.groepen.flatMap((g) => g.clausules.map((c) => c.id));
 
 test('vergelijk: niveau, tendersoort en opdracht per casus', () => {
@@ -89,7 +88,7 @@ test('toets: een kandidaat uit de classificatietoets heeft geen passage, plaats 
 });
 
 test('toets: een toetsantwoord als alternatief kiezen loopt door de kern tot in het PvE', () => {
-  const opname = lees('../ui/proef/meetbaar-zaaksysteem-saas.json');
+  const opname = lees('ui/proef/meetbaar-zaaksysteem-saas.json');
   const v = opname.meetbaar.voorstellen.find((x) => x.id === 'voorstel:hersteltijd');
   v.alternatieven = [{ waarde: '24 uur', citaat: 'Vraag? Antwoord: binnen 24 uur.', bron: { bronId: 'toets:B7', soort: 'inkoper' }, controles: { citaatInBron: true, waardeInCitaat: true }, zekerheid: 80, label: 'toetsantwoord van de inkoper' }];
   const actie = P.actieAlternatief(opname.meetbaar, v.id, 0, 'test', '2026-12-10T09:00:00.000Z');

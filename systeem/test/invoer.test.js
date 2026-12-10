@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { valideer } from '../src/invoer.js';
+import { valideer } from '../src/meetbaar-invoer.js';
 
 const basis = () => ({
   naam: 'Zaaksysteem',
@@ -95,14 +95,6 @@ test('ongeldige waarden worden per veld gemeld', () => {
   const r = valideer({ ...basis(), seal: 'seal9', func: { leveringsmodel: 'cloudje', persoonsgegevens: 'ja', bestuurslaag: 'land', bbn: 'BBN9', kritikaliteit: 'x', onderdeel: 'y', waarde: -5, looptijdMaanden: 1.5, gegevenssoorten: ['geheim'] } });
   assert.equal(r.ok, false);
   for (const v of ['seal', 'func.leveringsmodel', 'func.persoonsgegevens', 'func.bestuurslaag', 'func.bbn', 'func.kritikaliteit', 'func.onderdeel', 'func.waarde', 'func.looptijdMaanden', 'func.gegevenssoorten']) assert.ok(velden(r).includes(v), v);
-});
-
-test('tendersoort en gegevenssoort worden tegen de site-data gecontroleerd als die wordt meegegeven', () => {
-  const inv = { ...basis(), func: { ...basis().func, tendersoort: 'bestaat-niet' } };
-  assert.equal(valideer(inv).ok, true);
-  const r = valideer(inv, { tendersoorten: ['ict-zaak'] });
-  assert.equal(r.ok, false);
-  assert.deepEqual(velden(r), ['func.tendersoort']);
 });
 
 test('onbekende velden, ook svb-velden, worden niet doorgegeven', () => {
