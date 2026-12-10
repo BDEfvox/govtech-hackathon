@@ -16,7 +16,13 @@ var h = CS.eisenRapport.html(st, false);
   is('rapport bevat "' + t + '"', h.indexOf(t) >= 0);
 });
 is('Word-bestand is een zip', (function () { var b = CS.eisenRapport.docxBytes(st); return b && b[0] === 0x50 && b[1] === 0x4b; })());
-is('huisstijl Den Haag', CS.eisenRapport.huisstijl(st).kleur === '1160A0');
+is('huisstijl Den Haag', CS.eisenRapport.huisstijl(st).kleur === '238541' && CS.eisenRapport.huisstijl(st).font === 'Georgia' && CS.eisenRapport.huisstijl(st).fontKop === 'Arial');
+// Huisstijl in de demo = officiele waarden met bron in database/huisstijlen.json.
+var HSDB = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'database', 'huisstijlen.json'), 'utf8'));
+is('huisstijl gelijk aan database/huisstijlen.json (kleur, letter) met bron per waarde', Object.keys(HSDB).every(function (n) {
+  var org = n === 'Rijksoverheid' ? 'Ministerie van BZK' : n, h = CS.eisenRapport.huisstijl({ aankoop: { organisatie: org, organisatieGroep: n === 'Rijksoverheid' ? 'ministerie' : 'gemeente' } }), d = HSDB[n];
+  return h.naam === n && h.kleur === d.kleur && h.kleur2 === d.kleur2 && h.font === d.font && h.fontKop === d.font_kop && d.bron_per_waarde.kleur.bron && d.bron_per_waarde.font.bron && d.logo === 'geen';
+}));
 var a = CS.eisenRapport.selectie(st), b = CS.eisenRapport.selectie(st);
 is('deterministisch', JSON.stringify(a.ruw) === JSON.stringify(b.ruw));
 is('zes casussen, waaronder Den Haag, een ministerie en Amsterdam', CS.casussen.length === 6 && CS.casussen.some(function (c) { return c.organisatieGroep === 'ministerie'; }) && CS.casussen.some(function (c) { return c.organisatie === 'Amsterdam'; }) && CS.casussen[0].organisatie === 'Den Haag');

@@ -31,16 +31,17 @@
     if (voor && o.toLowerCase().indexOf(voor.toLowerCase()) !== 0) return voor + ' ' + o;
     return o;
   }
-  // Kleuren en letter: gemeten op de eigen website (PR 40, 10 dec 2026). Adres, partijzin en inkoopvoorwaarden:
-  // contracten/huisstijlen.json (Zakelijk, PR 51) met bronnen; "aanname" staat daar per veld.
+  // Kleuren en letter: officiele bronnen per waarde in database/huisstijlen.json (10 dec 2026): huisstijlhandboek of
+  // design tokens van de organisatie zelf, en de letter van eigen aanbestedingsstukken op TenderNed. Geen logo's: hergebruik niet toegestaan.
+  // Adres, partijzin en inkoopvoorwaarden: database/organisaties.yaml (PR 51).
   var HUISSTIJL = {
-    'Den Haag': { kleur: '1160A0', kleur2: '1C8641', font: 'TheSans', web: 'TheSans, Arial, sans-serif',
+    'Den Haag': { kleur: '238541', kleur2: '1260A1', font: 'Georgia', fontKop: 'Arial', web: 'Georgia, "Times New Roman", serif', webKop: 'Arial, sans-serif',
       partij: 'De gemeente Den Haag, zetelende te 2511 BT Den Haag aan het Spui 70, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe aangewezen door de burgemeester op grond van artikel 171 Gemeentewet en artikel 10:3 Algemene wet bestuursrecht, hierna te noemen: "Opdrachtgever";',
       voorwaarden: 'ICT: GIBIT 2023 (voor alle ICT-opdrachten, ongeacht het bedrag). Overig: VNG Model Algemene Inkoopvoorwaarden 2024; boven de drempel ARIV-2026 (leveringen) en ARVODI-2025 (diensten); UAV 2012 voor werken.' },
-    'Amsterdam': { kleur: '004699', kleur2: 'EC0000', font: 'Amsterdam Sans', web: '"Amsterdam Sans", Arial, sans-serif',
+    'Amsterdam': { kleur: 'EC0000', kleur2: '004699', font: 'Corbel', web: 'Corbel, Arial, sans-serif',
       partij: 'De gemeente Amsterdam, zetelende te 1011 PN Amsterdam aan de Amstel 1, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe gemachtigd door de burgemeester op grond van artikel 171 Gemeentewet, hierna te noemen: "Opdrachtgever";',
       voorwaarden: 'ICT: [CONTROLEREN: ICT-voorwaarden Amsterdam; voorstel GIBIT 2025]. Overig: Algemene Inkoopvoorwaarden Gemeente Amsterdam (leveringen en diensten).' },
-    'Purmerend': { kleur: '00365F', kleur2: '007C57', font: 'Cantarell', web: 'Cantarell, Arial, sans-serif',
+    'Purmerend': { kleur: '00365F', kleur2: '007C57', font: 'Corbel', web: 'Corbel, Arial, sans-serif',
       partij: 'De gemeente Purmerend, zetelende te 1441 DM Purmerend aan de Purmersteenweg 42, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe gemachtigd door de burgemeester op grond van artikel 171 Gemeentewet, hierna te noemen: "Opdrachtgever";',
       voorwaarden: 'ICT: [CONTROLEREN: voorstel GIBIT 2025]. Overig: [CONTROLEREN: voorstel VNG Model Algemene Inkoopvoorwaarden 2024].' },
     'Rotterdam': { kleur: '00811F', kleur2: '00811F', font: 'Arial', web: 'Arial, sans-serif',
@@ -64,7 +65,7 @@
   }
   function huisstijl(state) {
     var sl = huisstijlSleutel(state), h = HUISSTIJL[sl] || {};
-    return { eigen: !!sl, naam: sl, kleur: h.kleur || '154273', kleur2: h.kleur2 || h.kleur || '154273', font: h.font || 'Calibri', web: h.web || '',
+    return { eigen: !!sl, naam: sl, kleur: h.kleur || '154273', kleur2: h.kleur2 || h.kleur || '154273', font: h.font || 'Calibri', fontKop: h.fontKop || h.font || 'Calibri', web: h.web || '', webKop: h.webKop || '',
       partij: (dbOrg(sl) || {}).partij || h.partij || '',
       sjabloon: dbOrg(sl) ? 'contracten/organisaties/' + dbOrg(sl).id + '-sjabloon-seal' : '',
       voorwaarden: (dbOrg(sl) && dbOrg(sl).voorwaarden ? 'ICT: ' + dbOrg(sl).voorwaarden.ict + '. Overig: ' + dbOrg(sl).voorwaarden.overig + '.' : '') || h.voorwaarden || (groepVan(state) === 'gemeente' ? '[CONTROLEREN: voorstel GIBIT 2025 en VNG Model Algemene Inkoopvoorwaarden 2024]' : '[CONTROLEREN: ARBIT-2022 of de eigen inkoopvoorwaarden]') };
@@ -204,7 +205,7 @@
     if (!s) return '';
     var v = s.niveau, hs = huisstijl(state);
     var datum = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
-    var h = '<article class="e-rapport" style="--accent:#' + hs.kleur + ';--accent2:#' + hs.kleur2 + (hs.web ? ';font-family:' + esc(hs.web) : '') + '">' +
+    var h = '<article class="e-rapport" style="--accent:#' + hs.kleur + ';--accent2:#' + hs.kleur2 + (hs.web ? ';font-family:' + esc(hs.web) : '') + (hs.webKop ? ';--kopletter:' + esc(hs.webKop) : '') + '">' +
       '<header class="r-kop"><div class="r-org"><span class="r-logovak" aria-hidden="true"></span>' + esc(opdrachtgever(state)) + '</div><div class="r-stempel concept">Concept</div></header>' +
       '<h1>Beschermingsniveau en eisen</h1><p class="r-sub">' + esc(aankoop(state).naam || tenderLabel(state)) + ' &middot; ' + esc(datum) + '</p>' +
       (s.geenIct ? '<section class="r-uitkomst"><div class="r-getal"><small>SEAL</small>&ndash;</div><div><p><strong>Geen SEAL-niveau nodig: u koopt geen ICT-dienst in.</strong></p><p>De leverancier bewaart of beheert geen gegevens voor u. Alleen de algemene eisen en de eisen voor persoonsgegevens gelden.</p>' :
@@ -284,7 +285,7 @@
       p(s.geenIct ? 'Beschermingsniveau: geen SEAL-niveau nodig, want de opdracht omvat geen ICT-dienst. De onderbouwing en de eisen staan hieronder.' : 'Beschermingsniveau: SEAL ' + s.niveau.eis + '. De onderbouwing en de volledige eisen staan hieronder.', true), { soort: 'pagina' });
     var na = [{ soort: 'h2', runs: [{ t: 'Ondertekening' }] }, p('Aldus overeengekomen en in tweevoud ondertekend,'),
       p(orgKort(state) + ', [datum]          [Plaats], [datum]'), p('[functie en naam ondertekenaar]          [naam en functie Leverancier]')];
-    return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font,
+    return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.fontKop,
       logoVak: '[logo]', voetregels: ['Paraaf Opdrachtgever:            Paraaf Leverancier:', demoRegel(state)], status: 'Concept', demo: true,
       blokken: voor.concat(CS.docx.vanHtml(html(state, true)), na) });
   }
