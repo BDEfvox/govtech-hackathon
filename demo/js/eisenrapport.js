@@ -134,19 +134,33 @@
   // 2. bij 'vervangen' staat welk artikel de strengere variant is (zelfde id-stam, bijv. locatie-1 -> locatie-2);
   // 3. elke afvaller krijgt de bron van de eis, zodat de weglating herleidbaar is.
   function stam(id) { return String(id || '').replace(/-\d+$/, ''); }
+  function soortLabel(id) { var t = lijst(CS.tendersoorten).filter(function (x) { return x.id === id; })[0]; return t ? t.label : id; }
+  function soortenTekst(ids) {
+    var l = lijst(ids).map(soortLabel);
+    if (l.length <= 4) return l.length > 1 ? l.slice(0, -1).join(', ') + ' en ' + l[l.length - 1] : (l[0] || '');
+    return l.slice(0, 4).join(', ') + ' en ' + (l.length - 4) + ' andere soorten';
+  }
+  // Opvolger als de id-stam niet overeenkomt (geen persoonsgegevens -> verwerkersrelatie enzovoort).
+  var OPVOLGER = { 'geen-persoonsgegevens': ['verwerkersrelatie', 'doelbinding'] };
   function verrijkAfvaller(a, eisen, tender, niveau) {
     var e = eisVan(a.id) || {}, uit = Object.assign({}, a, { bron: a.bron || e.bron || '' });
-    if ((a.groep === 'vervangen' || a.groep === 'hoger-niveau') && lijst(e.tendersoorten).length && tender && tender !== 'anders' && lijst(e.tendersoorten).indexOf(tender) < 0) {
+    var ts = lijst(e.tendersoorten), anders = ts.length && tender && tender !== 'anders' && ts.indexOf(tender) < 0;
+    if (anders && (a.groep === 'vervangen' || a.groep === 'hoger-niveau' || a.groep === 'andere-tendersoort')) {
       uit.groep = 'andere-tendersoort';
-      uit.reden = e.afvalreden_tender || ('Alleen bij andere soorten inkoop (' + lijst(e.tendersoorten).slice(0, 3).join(', ') + ').');
+      var waarom = String(e.afvalreden_tender || '').trim();
+      uit.reden = 'U koopt in: ' + soortLabel(tender) + '. Deze eis staat in de database voor ' + soortenTekst(ts) + '. ' +
+        (waarom ? waarom + (/[.!?]$/.test(waarom) ? '' : '.') + ' ' : '') +
+        'Het systeem neemt hem daarom niet op. Past hij toch bij deze inkoop, dan kan de jurist hem toevoegen met een reden; die keuze komt in het wijzigingslog.';
       return uit;
     }
     if (a.groep === 'vervangen') {
-      var opvolger = eisen.filter(function (x) { return x.id !== a.id && stam(x.id) === stam(a.id); })[0];
+      var hi = Math.max.apply(null, lijst(e.niveaus).length ? e.niveaus : [0]);
+      var opvolgers = eisen.filter(function (x) { return x.id !== a.id && (stam(x.id) === stam(a.id) || lijst(OPVOLGER[a.id]).indexOf(x.id) >= 0); });
+      var opvolger = opvolgers[0];
       uit.vervangenDoor = opvolger ? opvolger.id : '';
       uit.reden = opvolger
-        ? 'Deze lichtere variant geldt tot en met SEAL-' + Math.max.apply(null, lijst(e.niveaus).length ? e.niveaus : [0]) + '. Op SEAL-' + niveau + ' staat de strengere variant in het contract: artikel "' + opvolger.titel + '". Twee varianten van dezelfde eis naast elkaar zouden elkaar tegenspreken.'
-        : 'Deze eis geldt tot en met SEAL-' + Math.max.apply(null, lijst(e.niveaus).length ? e.niveaus : [0]) + '. Op SEAL-' + niveau + ' regelen strengere artikelen in het contract hetzelfde onderwerp.';
+        ? 'Deze lichtere variant geldt tot en met SEAL-' + hi + '. Op SEAL-' + niveau + ' staat de strengere variant in het contract: ' + opvolgers.map(function (o) { return 'artikel "' + o.titel + '"'; }).join(' en ') + '. Twee varianten van dezelfde eis naast elkaar zouden elkaar tegenspreken.'
+        : 'Deze eis geldt tot en met SEAL-' + hi + '. Op SEAL-' + niveau + ' regelen strengere artikelen in het contract hetzelfde onderwerp' + (e.hoofdstuk ? ' (hoofdstuk ' + e.hoofdstuk + ')' : '') + '.';
     }
     return uit;
   }
@@ -370,19 +384,22 @@
       else if (r.bron === 'esb') c = 'Aanbesteding Hilversum, ' + c.replace(/^ESB\s*/, '');
       else if (/^art\./.test(c) && KORT[r.bron]) c = KORT[r.bron] + ' ' + c;
       if (gezien[c]) return; gezien[c] = true;
-      uit.push({ tekst: c, url: b.url && !/^https:\/\/(www\.)?(tenderned\.nl|github\.com\/govtechnl\/onegov3-inkooptafel)\/?$/.test(b.url) ? b.url : '' });
+      uit.push({ tekst: c, url: b.url && !/^https:\/\/(www\.)?(tenderned\.nl|github\.com\/govtechnl\/onegov3-inkooptafel)\/?$/.test(b.url) ? b.url : '', geraadpleegd: /^bevestigd/.test(String(b.url_status || '')) ? GERAADPLEEGD : '' });
     });
     // Wet- en regelgeving eerst, SVB-concept daarna: op papier staan alleen de eerste twee.
     uit = uit.filter(function (b) { return !/^SVB-/.test(b.tekst); }).concat(uit.filter(function (b) { return /^SVB-/.test(b.tekst); }));
     if (eigen) uit.push({ tekst: 'eigen afleiding projectteam, december 2026', url: '' });
     return uit;
   }
+  // Datum waarop de bronlinks met de hand in een browser zijn geopend en vergeleken (database/bronnen.yaml, url_status 'bevestigd').
+  var GERAADPLEEGD = '10 december 2026';
   function bronHtml(id, ruw) {
     // Op papier alleen de eerste twee bronnen; de rest staat op het scherm, in Word en in de export.
-    return bronnenVan(id, ruw).map(function (b, i) {
+    var bb = bronnenVan(id, ruw), datum = bb.some(function (b) { return b.geraadpleegd; }) ? ' <span class="r-geraadpleegd">(links geraadpleegd op ' + GERAADPLEEGD + ')</span>' : '';
+    return bb.map(function (b, i) {
       var t = b.url ? '<a href="' + esc(b.url) + '" target="_blank" rel="noopener">' + esc(b.tekst) + '</a>' : esc(b.tekst);
       return i < 2 ? (i ? '; ' : '') + t : '<span class="r-meerbron">; ' + t + '</span>';
-    }).join('');
+    }).join('') + datum;
   }
   // Bron in gewone taal: interne werkbestanden van het team worden "eigen afleiding projectteam".
   function bronTekst(b) {
