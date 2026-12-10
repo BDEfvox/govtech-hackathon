@@ -2,14 +2,16 @@
 
 Stand 9 december 2026, avond. Criteria uit `docs/judging-criteria.md` van de challenge-repository. Per criterium: waar het bewijs staat, en wat nog open is. Eerlijk: wat gemeten is staat als gemeten, wat een aanname is staat als aanname.
 
+De tabel bevat ook de op 10 december live geteste AI-laag. Zie de [workflow](workflow/README.md#stappen) voor de controles en de menselijke beoordeling.
+
 ## Must
 
 | # | Criterium | Bewijs | Stand |
 |---|---|---|---|
 | M1 | Werkende tool: eisenset uit SEAL-niveau en scope, op minstens twee casussen met andere scope | `contracten/regels/selecteer.py`; vier casussen in `contracten/casussen/`. BAG en GGD Hollands Noorden hebben allebei SEAL-2 en krijgen een andere set (66 tegen 62 eisen, andere ids); test `test_zelfde_seal_andere_scope_andere_eisenset`. Website: route "Ik weet het niveau al" geeft dezelfde aantallen. | Voldoet. Demo of opname nog maken. |
-| M2 | Elke gekozen eis herleidbaar naar een openbare bron | `eisen.yaml`: 141 van 141 eisen hebben een veld `bron`; de casusbestanden tonen per eis id, verband en reden. | Voldoet. Een deel van de bronnen verwijst naar eigen teamdocumenten (redteam) naast de wetstekst; die documenten staan in de repo. |
-| M3 | Reden bij elke eis die afvalt | Elke afvaller heeft regel en reden (test `test_elke_afvaller_heeft_reden_in_alle_combinaties`). Casusbestanden tonen ze per groep. Afvallers van een andere tendersoort staan samengevat, met reden per eis in `eisen.yaml`. | Voldoet. |
-| M4 | Selectieregels leesbaar zonder UI, geen beslissing in een prompt | `selectie.yaml` (R-NIVEAU, R-KERN, R-TENDER, R-SCOPE, R-OMVANG, R-DATASOORT, R-VOORWAARDE) en `selecteer.py`; test `test_zonder_taalmodel_deterministisch`. | Voldoet. |
+| M2 | Elke gekozen eis herleidbaar naar een openbare bron | `eisen.yaml`: 141 van 141 eisen hebben een veld `bron`; de casusbestanden tonen per eis id, verband en reden. Voor tenderspecifieke voorstellen zoekt code passages in 14 openbare normbronnen en controleert het citaat letterlijk. | Een deel van de bronnen bij de vaste eisen verwijst naar eigen teamdocumenten (redteam) naast de wetstekst; die documenten staan in de repo. De tenderspecifieke route is live getest. Zie ook de stand voor de jury hieronder. |
+| M3 | Reden bij elke eis die afvalt | Elke afvaller uit de vaste selectie heeft regel en reden (test `test_elke_afvaller_heeft_reden_in_alle_combinaties`). Casusbestanden tonen ze per groep. Afvallers van een andere tendersoort staan samengevat, met reden per eis in `eisen.yaml`. Bij een tenderspecifiek voorstel controleert code of de aanleiding en het broncitaat letterlijk kloppen. Bij uitval toont de demo de reden. | Voldoet. |
+| M4 | Selectieregels leesbaar zonder UI, geen beslissing in een prompt | `selectie.yaml` (R-NIVEAU, R-KERN, R-TENDER, R-SCOPE, R-OMVANG, R-DATASOORT, R-VOORWAARDE) en `selecteer.py`; test `test_zonder_taalmodel_deterministisch`. De AI-laag stelt eisen en invulwaarden voor. Metis geeft kansen en vlaggen. De ambtenaar beslist en de jurist tekent elke tenderspecifieke eis af. | Voldoet. |
 | M5 | Open source, openbare repo, gelinkt in Alkemio | `LICENSE` (MIT) voor code, `LICENSE-docs` (CC BY 4.0) voor regels en documentatie. | **Open:** de repository is nog privé en het werk staat op branches. Openbaar maken en mergen beslist het team. |
 
 ## Should
@@ -19,18 +21,30 @@ Stand 9 december 2026, avond. Criteria uit `docs/judging-criteria.md` van de cha
 | S1 | Werkt voor verschillende soorten inkoop | Alle vier aangeleverde casussen: SaaS-module, licenties via reseller, hosting van 126 applicaties, vervanging van één applicatie met bijzondere gegevens. | Voldoet. Niveau per casus is een aanname van het team. |
 | S2 | Bruikbaar voor niet-technische gebruikers, ongeveer vijf minuten | Website zonder server (`sites/wizard/dist/index.html`). | Niet gemeten met echte gebruikers. |
 | S3 | Dekking naast de DACC-bibliotheek | Niet zelf te toetsen: de DACC-bibliotheek is de controlelijst van de jury en is bewust niet gebruikt. | Jury toetst. |
-| S4 | Past bij GIBIT, VNG-cloudhandreiking, EU Cloud Sovereignty Framework; wettelijke ondergrens | SEAL-niveaus volgen het EU Cloud Sovereignty Framework; wettelijk-altijd-eisen vallen nooit af op scope (test `test_wettelijk_altijd_valt_nooit_af_op_scope_datasoort_of_voorwaarde`). | Inhoudelijk niet door een jurist getoetst. |
+| S4 | Past bij GIBIT, VNG-cloudhandreiking, EU Cloud Sovereignty Framework; wettelijke ondergrens | SEAL-niveaus volgen het EU Cloud Sovereignty Framework; wettelijk-altijd-eisen vallen nooit af op scope (test `test_wettelijk_altijd_valt_nooit_af_op_scope_datasoort_of_voorwaarde`). Metis beoordeelt onder meer de toetsbaarheid en bronsteun van elk tenderspecifiek voorstel. | De vaste database is concept en nog niet door een jurist getoetst. |
 | S5 | Bibliotheek en regels los van de interface onderhoudbaar | Regels in YAML; `maak_casussen.py` schrijft de casussen opnieuw; een wijziging in `selectie.yaml` of `eisen.yaml` verandert de uitkomst en de tests laten zien welke (bijv. `test_kern_patronen_vangen_nieuwe_eisen_automatisch`). | Voldoet. |
 
 ## Should not
 
 | # | Valkuil | Hoe vermeden |
 |---|---|---|
-| X1 | Taalmodel beslist | Selectie is deterministisch; een taalmodel mag alleen helpen zoeken. |
-| X2 | Leveranciers uitsluiten zonder proportionele onderbouwing | Test `test_markt_beperkende_geschiktheidseis_op_seal_3_4_nooit_knockout_zonder_motivering`. |
+| X1 | Taalmodel beslist | Vaste regels bepalen het voorgestelde SEAL-niveau, de classificatie en de vaste selectie. De ambtenaar kan een tenderspecifieke eis aannemen, wijzigen of verwijderen. De jurist tekent elke tenderspecifieke eis af. |
+| X2 | Leveranciers uitsluiten zonder proportionele onderbouwing | Test `test_markt_beperkende_geschiktheidseis_op_seal_3_4_nooit_knockout_zonder_motivering`. Metis vraagt per tenderspecifiek voorstel of het partijen uitsluit. De ambtenaar beoordeelt het voorstel. |
 | X3 | Alle eisen van een niveau tonen | Per casus valt 44 tot 56 procent van de bibliotheek af, met reden. |
 | X4 | Autonomy washing | Niveau per casus is gemotiveerd; BAG en GGD HN blijven op SEAL-2, niets op SEAL-4. |
-| X5 | Niet reproduceerbaar | `python3 contracten/regels/maak_casussen.py` geeft byte-gelijke Markdown én, sinds 10 december, byte-gelijke Word-bestanden (vaste datum in het archief; test `test_docx_export_byte_gelijk`). Tests in `contracten/regels/`. |
+| X5 | Niet reproduceerbaar | `python3 contracten/regels/maak_casussen.py` geeft byte-gelijke Markdown én, sinds 10 december, byte-gelijke Word-bestanden (vaste datum in het archief; test `test_docx_export_byte_gelijk`). Tests in `contracten/regels/`. In de demo zijn de letterlijke aanleiding en het broncitaat bij elk tenderspecifiek voorstel te zien. Zonder internet toont de demo een gelabelde opname van een eerdere live run. |
+
+## AI-laag in de demo, 10 december 2026
+
+De basis is een vaste database met SMART-eisen per SEAL-niveau en soort tender. De database is concept en wacht op toetsing door een jurist. Het Kantoor, de beoogde centrale juristeninstantie, is een concept en is nog niet gebouwd.
+
+Zodra de ambtenaar context geeft, zoekt code tegelijk met de vaste selectie naar passages in 14 openbare normbronnen. Deepseek stelt via GreenPT hoogstens vijf tenderspecifieke eisen voor. Code verifieert per eis de letterlijke aanleiding uit de context en het letterlijke broncitaat.
+
+Metis stelt per eis zes vragen. Past de eis bij de context? Steunt de bron de eis? Is de eis toetsbaar? Zit er een maas in? Sluit de eis partijen uit? Is de eis al gedekt? Metis stelt elke vraag in twee volgordes. De laagste kans bepaalt de kans van de eis. Onder 50% krijgt de eis een vlag. De ambtenaar kan elke eis aannemen, wijzigen of verwijderen. De jurist tekent elke tenderspecifieke eis af.
+
+Bij open plekken zoals `[INVULLEN: percentage]` kan de ambtenaar een waarde opvragen. De demo toont een broncitaat en een Metis-kans bij de voorgestelde waarde. De ambtenaar beslist.
+
+Een live run voor tenderspecifieke eisen duurde ongeveer 9 seconden, met één aanroep van het taalmodel en tien aanroepen van Metis. Het gemeten energieverbruik was ongeveer 1 Wh.
 
 ## Export
 
@@ -47,7 +61,7 @@ SEAL-3 (aanname: bijzondere persoonsgegevens, wettelijke taak). 79 eisen gekozen
 | C1 | Levensvatbaarheid open source | `levensvatbaarheid/beoordeel.py`, `regels.json` (vaste drempels), drie voorbeelden in `levensvatbaarheid/voorbeelden/`; ook als bijlage B in het printrapport. | Voldoet. Drempels zijn een aanname van het team. |
 | C2 | Koppeling Volwassenheidsmodel DACC | Samengevoegd via PR 27. | Voldoet als koppeling; niet door DACC getoetst. |
 | C3 | Meerdere organisaties tegelijk | Exit-eisen zijn kern-eisen (forensische casus, meerdere GGD'en); consensus bij classificeren (`sites/wizard/tests/test_consensus.js`). | Deels: geen aparte uitvoer voor gezamenlijke inkoop. |
-| C4 | Vertaling classificatietoets naar K1-K4 en D1-D4 | Eigen matrix en vaste K- en D-tabel per soort: `seal-formule/MATRIX-K-D.md`, `seal-formule/kd-per-soort.yaml`. Niets uit de niet-openbare DACC-matrix. | Voorstel; definities wachten op het team. |
+| C4 | Vertaling classificatietoets naar K1-K4 en D1-D4 | Eigen matrix en vaste K- en D-tabel per soort: `seal-formule/MATRIX-K-D.md`, `seal-formule/kd-per-soort.yaml`. Niets uit de niet-openbare DACC-matrix. De classificatie volgt uit vaste regels. | Voorstel; definities wachten op het team. |
 | C5 | Landingsplaatsen per SVB-profiel | `docs/landingszones.md` (PR 25). | Voldoet. |
 | C6 | Eén keer vastleggen, meerdere keren verantwoorden | `sites/wizard/js/register.js` (Cbw/NIS2, Wwke, AVG, bestuursrapportage), `sites/wizard/tests/test_register.js`; bijlage A in het printrapport. | Voldoet. |
 
