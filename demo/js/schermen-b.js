@@ -375,14 +375,15 @@
   }
 
   var indeling = {
-    id: 'indeling', volgorde: 5, titel: 'Zo delen wij uw gegevens in', kort: 'Indeling', inhoudBreed: true,
+    id: 'indeling', volgorde: 5, titel: 'Uw beschermingsniveau', kort: 'Niveau', inhoudBreed: true,
     render: function (state) {
       zorgKrit(state);
       try { CS.indeling.zorgVoorGroepen(state); } catch (e) { /* defensief */ }
       zorgSplits(state, false);
       var d = haalIndeling(state);
       var sm = d.sm || { totaal: kolommenVan(state).length, perNiveau: {}, hoogste: null, nietOpHoogste: 0, contracten: 0 };
-      var h = (CS.tenderNiveau ? CS.tenderNiveau.html(state) : '') + splitsHtml(state);
+      var h = (CS.tenderNiveau ? CS.tenderNiveau.html(state) : '');
+      var meer = splitsHtml(state);
       var buitenN = lijstVan(CS.sjabloon && CS.sjabloon.buitenKolommen ? CS.sjabloon.buitenKolommen(state) : []).length;
       if (buitenN) { h += '<p>' + esc(aantalTekst(buitenN, 'gegeven blijft', 'gegevens blijven') + ' buiten de uitbesteding. Uw organisatie bewaart ' + (buitenN === 1 ? 'dit' : 'deze') + ' zelf.') + '</p>'; }
       var uitg = uitgangspuntenHtml(state);
@@ -394,15 +395,16 @@
       var onduidelijk = d.comps.filter(function (c) { return (niveauId(c.niveau) || c.niveau) === 'uitzoeken'; });
       var duidelijk = d.comps.filter(function (c) { return (niveauId(c.niveau) || c.niveau) !== 'uitzoeken'; });
       if (onduidelijk.length) {
-        h += '<div class="kaartenrij kaartenrij--een">' + onduidelijk.map(function (c) { return compartimentHtml(state, c); }).join('') + '</div>';
+        h += '<h2 class="tussenkop">Nog niet duidelijk</h2><div class="kaartenrij kaartenrij--een">' + onduidelijk.map(function (c) { return compartimentHtml(state, c); }).join('') + '</div>';
       }
-      h += duidelijk.map(function (c) {
+      meer += duidelijk.map(function (c) {
         var id = niveauId(c.niveau) || c.niveau, n = lijstVan(c.kolommen).length;
         return '<details class="uitklap"><summary>' + esc(niveauInfo(id).label + ': ' + aantalTekst(n, 'gegeven', 'gegevens')) + '</summary>' +
           '<div class="kaartenrij kaartenrij--een">' + compartimentHtml(state, c) + '</div></details>';
       }).join('');
-      h += uitg;
-      h += '<details class="uitklap"><summary>Hoe komen wij aan deze indeling?</summary>' + matrixHtml() + '</details>';
+      meer += uitg;
+      // Alles wat niet nodig is voor het niveau staat ingeklapt: percelen, groepen en uitgangspunten.
+      h += '<details class="uitklap"><summary>Meer detail: uw gegevens per groep en percelen</summary><div class="uitklap__inhoud">' + meer + '</div></details>';
       return h;
     },
     koppel: function (el, state, app) {
@@ -686,7 +688,7 @@
   }
 
   var resultaat = {
-    id: 'resultaat', volgorde: 6, titel: 'Uw contractsjablonen', kort: 'Resultaat', geenVolgende: true, inhoudBreed: true,
+    id: 'resultaat', volgorde: 6, titel: 'Uw eisen en contract', kort: 'Resultaat', geenVolgende: true, inhoudBreed: true,
     render: function (state) {
       zorgKrit(state);
       try { CS.indeling.zorgVoorGroepen(state); } catch (e) { /* defensief */ }
@@ -702,6 +704,7 @@
       var h = '<div id="resultaat-melding" aria-live="polite"></div>';
       if (CS.tenderNiveau) { h += CS.tenderNiveau.html(state, { kort: true }); }
       if (CS.eisenRapport) { h += CS.eisenRapport.blok(state); }
+      var hMeer = h.length;
       if (n && aanwezig) {
         h += '<div class="melding melding--succes"><p>Wij hebben ' + n + ' ' +
           (n === 1 ? 'contractsjabloon' : 'contractsjablonen') + ' voor u gemaakt.</p></div>';
@@ -748,6 +751,8 @@
       }
       h += '<button type="button" class="knop knop--secundair" data-actie="print">Print dit overzicht</button>' +
         '<button type="button" class="knop knop--link" data-actie="opnieuw">Opnieuw beginnen</button></div>';
+      // Wat niet essentieel is (sjablonen per perceel, keuzes, extra downloads) staat ingeklapt onder het rapport.
+      if (CS.eisenRapport) { h = h.slice(0, hMeer) + '<details class="uitklap"><summary>Meer: contractsjablonen per perceel, uw keuzes en extra downloads</summary><div class="uitklap__inhoud">' + h.slice(hMeer) + '</div></details>'; }
       var disc = (CS.sjabloonTeksten && CS.sjabloonTeksten.disclaimer) || DISCLAIMER;
       h += '<div class="melding melding--waarschuwing"><p>' + esc(disc) + '</p></div>';
       var bronnen = lijstVan(regels().bronnen).concat(lijstVan(CS.sjabloonTeksten && CS.sjabloonTeksten.bronnen));

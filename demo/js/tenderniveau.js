@@ -67,7 +67,7 @@
       '<details class="uitklap tn-details"><summary>Hoe is dit berekend?</summary><div class="uitklap__inhoud">' +
       '<p>Twee vaste vragen bepalen het niveau: hoe lang kan uw organisatie zonder deze dienst (K), en wat kan iemand met de gegevens als ze op straat liggen (D). K staat vast per soort tender, D per soort gegevens. De hoogste telt; SEAL-2 is altijd de ondergrens.</p>' +
       matrixTabel(v) +
-      '<ul class="tn-klein">' + (v.redenen || []).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
+      '<ul class="tn-klein">' + (v.redenen || []).map(function (r) { return '<li>' + esc(String(r).replace(/^[A-Z][A-Za-z0-9-]*:\s*/, '')) + '</li>'; }).join('') + '</ul>' +
       '</div></details>';
   }
 
