@@ -63,9 +63,12 @@
     if (groepVan(state) === 'ministerie' || /^(ministerie|rijk|bzk|bz|jenv|j&v|ocw|vws|ezk|ez|lnv|ienw|i&w|szw|fin|def|azu|az)\b/i.test(String(aankoop(state).organisatie || ''))) return 'Rijksoverheid';
     return '';
   }
+  // Zetspiegel van het contract (letter, regelafstand, witruimte, marges) zoals gemeten in echte aanbestedingsstukken op TenderNed;
+  // gelijk aan zetspiegel in database/huisstijlen.json (test). Rotterdam en Purmerend: aanname.
+  var ZET = {"Amsterdam": {"grootte": 10.5, "regel": 13.9, "na": 0, "titel": 21, "marge": {"boven": 5.6, "onder": 2.5, "links": 2.5, "rechts": 2.5}}, "Den Haag": {"grootte": 9, "regel": 11.8, "na": 11.8, "titel": 14, "marge": {"boven": 2.5, "onder": 2.0, "links": 2.5, "rechts": 2.4}}, "Purmerend": {"grootte": 10, "regel": 12.5, "na": 12.5, "titel": 14, "marge": {"boven": 2.5, "onder": 2.0, "links": 2.5, "rechts": 2.5}}, "Rijksoverheid": {"grootte": 9, "regel": 12.6, "na": 12.6, "titel": 16, "marge": {"boven": 4.7, "onder": 2.0, "links": 2.54, "rechts": 2.4}}, "Rotterdam": {"grootte": 10, "regel": 12.5, "na": 12.5, "titel": 14, "marge": {"boven": 2.5, "onder": 2.0, "links": 2.5, "rechts": 2.5}}};
   function huisstijl(state) {
     var sl = huisstijlSleutel(state), h = HUISSTIJL[sl] || {};
-    return { eigen: !!sl, naam: sl, logo: (sl && CS.logos && CS.logos[sl]) || null, kleur: h.kleur || '154273', kleur2: h.kleur2 || h.kleur || '154273', font: h.font || 'Calibri', fontKop: h.fontKop || h.font || 'Calibri', web: h.web || '', webKop: h.webKop || '',
+    return { eigen: !!sl, naam: sl, zet: ZET[sl] || null, logo: (sl && CS.logos && CS.logos[sl]) || null, kleur: h.kleur || '154273', kleur2: h.kleur2 || h.kleur || '154273', font: h.font || 'Calibri', fontKop: h.fontKop || h.font || 'Calibri', web: h.web || '', webKop: h.webKop || '',
       partij: (dbOrg(sl) || {}).partij || h.partij || '',
       sjabloon: dbOrg(sl) ? 'contracten/organisaties/' + dbOrg(sl).id + '-sjabloon-seal' : '',
       voorwaarden: (dbOrg(sl) && dbOrg(sl).voorwaarden ? 'ICT: ' + dbOrg(sl).voorwaarden.ict + '. Overig: ' + dbOrg(sl).voorwaarden.overig + '.' : '') || h.voorwaarden || (groepVan(state) === 'gemeente' ? '[CONTROLEREN: voorstel GIBIT 2025 en VNG Model Algemene Inkoopvoorwaarden 2024]' : '[CONTROLEREN: ARBIT-2022 of de eigen inkoopvoorwaarden]') };
@@ -638,15 +641,15 @@
     if (om) {
       var slotregel = p('Beschermingsniveau: ' + (s.geenIct ? 'geen SEAL-niveau nodig.' : 'SEAL ' + s.niveau.eis + '.') + ' De onderbouwing en de volledige eisen staan hieronder; zij gaan voor als zij strenger zijn dan de algemene voorwaarden.', true);
       var bronregel = { soort: 'klein', runs: [{ t: 'Opmaak nagebouwd naar: ' + om.bron.label + ', ' + om.bron.url }] };
-      return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, kopLinks: om.kopLinks, kopRegel2: om.kopRegel2, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.fontKop,
+      return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, zet: hs.zet, voorbladMidden: hs.naam !== 'Amsterdam', kopLinks: om.kopLinks, kopRegel2: om.kopRegel2, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.font,
         voetregels: om.voetregels, status: 'Concept', demo: true,
         blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(om.voor, [slotregel, { soort: 'pagina' }], CS.docx.vanHtml(html(state, true)), om.na, [bronregel]) });
     }
     var na = [{ soort: 'h2', runs: [{ t: 'Ondertekening' }] }, p('Aldus overeengekomen en in tweevoud ondertekend,'),
       p((huisstijl(state).plaats || orgKort(state)) + ', ..................          ..................., ..................'), p('[naam en functie ondertekenaar]          [naam en functie Leverancier]')];
-    return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.fontKop,
+    return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, zet: hs.zet, voorbladMidden: hs.naam !== 'Amsterdam', kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.font,
       voetregels: ['Paraaf Opdrachtgever:            Paraaf Leverancier:', demoRegel(state)], status: 'Concept', demo: true,
-      blokken: voor.concat(CS.docx.vanHtml(html(state, true)), na) });
+      blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(voor, CS.docx.vanHtml(html(state, true)), na) });
   }
 
   function slug(state) { return String(aankoop(state).naam || 'tender').toLowerCase().replace(/^voorbeeld:\s*/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tender'; }

@@ -143,6 +143,7 @@ def voet(sectie, titel, font):
 
 def logovak(doc, o, hs, font, logo=None):
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_before = Pt(110)
+    p.paragraph_format.line_spacing = 1.0  # anders knipt de vaste regelafstand het logo af
     if logo and Path(logo).exists():
         p.add_run().add_picture(str(logo), height=Cm(2.6)); return
     # Logovak: naam van de organisatie in een kader, in de eigen huisstijlkleur. Geen beeldmerk (hergebruik niet zonder toestemming).
@@ -156,23 +157,25 @@ def logovak(doc, o, hs, font, logo=None):
 def maak(sleutel, uit, logo=None):
     o = ORG[sleutel]
     hs = json.loads((HIER.parent.parent / 'database' / 'huisstijlen.json').read_text(encoding='utf-8'))[o['huisstijl']]
-    font = hs['font']; G = 9
+    font = hs['font']; z = hs['zetspiegel']; G = z['grootte_pt']  # zetspiegel: gemeten in echte TenderNed-stukken (zie huisstijlen.json)
     if logo is None and str(hs.get('logo', '')).startswith('logos/'):
         logo = HIER.parent.parent / 'database' / hs['logo'].replace('.svg', '.png')
     doc = Document()
     st = doc.styles['Normal']; st.font.name = font; st.font.size = Pt(G); st.element.rPr.rFonts.set(qn('w:eastAsia'), font)
-    st.paragraph_format.space_after = Pt(6); st.paragraph_format.line_spacing = 1.1
+    st.paragraph_format.space_after = Pt(z['na_pt']); st.paragraph_format.line_spacing = Pt(z['regel_pt'])  # vaste regelafstand
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Cm(21), Cm(29.7)
-    sec.left_margin = sec.right_margin = Cm(2.5); sec.top_margin = Cm(2); sec.bottom_margin = Cm(2.2)
+    m = z['marge_cm']; sec.left_margin, sec.right_margin, sec.top_margin, sec.bottom_margin = Cm(m['links']), Cm(m['rechts']), Cm(m['boven']), Cm(m['onder'])
     titel = 'Overeenkomst E-depot ' + o['naam']
-    koplogo(sec, logo); watermerk(sec); voet(sec, titel, font)
+    watermerk(sec); voet(sec, titel, font)  # logo alleen groot op het voorblad, één keer
 
     # Voorblad
     logovak(doc, o, hs, font, logo)
-    for tekst, grootte, voor in (('Concept Overeenkomst e-depot ' + o['naam'], 14, 60), (o['afdeling'], 12, 40), ('[2022-2030]', 12, 0),
-                                  (o['voluit'], 12, 40), ('-', 12, 20), ('[Leverancier]', 12, 20)):
+    T = z['titel_pt']  # Den Haag: alle regels van het voorblad Georgia 14 pt vet (gemeten)
+    for tekst, grootte, voor in (('Concept Overeenkomst e-depot ' + o['naam'], T, 60), (o['afdeling'], T, 4), ('[2022-2030]', T, 4),
+                                  (o['voluit'], T, 4), ('-', T, 4), ('[Leverancier]', T, 4)):
         p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_before = Pt(voor)
+        p.paragraph_format.line_spacing = 1.0; p.paragraph_format.space_after = Pt(0)
         runs_met_rood(p, tekst, font, grootte, vet=True)
     doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 
