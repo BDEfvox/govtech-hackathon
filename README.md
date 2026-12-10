@@ -46,8 +46,8 @@ python3 contracten/regels/exporteer.py --niveau 2 --tendersoort ict-saas --omvan
 | `kern/` | Het nieuwe systeem: één domeinkern (zuivere JavaScript) die van invoer naar niveau, eisen, Kantoor en contract rekent, met één dossier per tender | `kern/ONTWERP.md` |
 | `schermen/` | Vijf schermen op de kern, per rol: gesprek, zes zinnen, document, stap voor stap, en de werkbank van het Kantoor | `schermen/README.md` |
 | `systeem/` | De backend (Node en Cloudflare Worker, zonder afhankelijkheden): maakt eisen meetbaar met citaten uit bronnen, met controle door de ambtenaar | `systeem/CONTRACT.md` |
-| `contracten/` | De eisenbibliotheek (`regels/eisen.yaml`, 141 eisen met bron), de selectieregels, de generator van de contractsjablonen en de uitgewerkte casussen | `contracten/README.md` |
-| `database/` | De eisendatabase (SQLite en CSV): de 141 eisen met bron, de tendersoorten, de opmaak per organisatie en recente tenders | `database/README.md` |
+| `contracten/` | De eisenbibliotheek (`regels/eisen.yaml`, 147 eisen met bron), de selectieregels, de generator van de contractsjablonen en de uitgewerkte casussen | `contracten/README.md` |
+| `database/` | De eisendatabase (SQLite en CSV): de 147 eisen met bron, de tendersoorten, de opmaak per organisatie en recente tenders | `database/README.md` |
 | `gezamenlijk/` | Gezamenlijke inkoop voor meerdere organisaties tegelijk | `gezamenlijk/README.md` |
 | `seal-formule/` | Van tender naar SEAL-niveau: de matrix kritikaliteit × gegevens, de formule, kalibratie en kritiek | `seal-formule/README.md` |
 | `wetwacht/` | Volgt nieuwe wetten en uitspraken en stelt voor welke eisen een jurist opnieuw moet bekijken | `wetwacht/README.md` |
@@ -80,10 +80,10 @@ De vier casussen uit de challenge, gegenereerd uit `contracten/regels/casussen.y
 
 | Casus | Niveau | Scope | Gekozen / afgevallen |
 |---|---|---|---|
-| [BAG Purmerend](contracten/casussen/bag-purmerend.md) | SEAL-2 | Eén SaaS-module, 4 gemeenten, vooral openbare gegevens | 66 / 75 |
-| [Standaardsoftware GGD Hollands Noorden](contracten/casussen/ggd-hn.md) | SEAL-2 | Licenties via reseller, software draait bij de GGD | 62 / 79 |
-| [Hosting en beheer 126 applicaties, Amsterdam](contracten/casussen/hent-amsterdam.md) | SEAL-3 | Hosting en technisch applicatiebeheer | 73 / 68 |
-| [Forensische geneeskunde, GGD](contracten/casussen/ggd-forensisch.md) | SEAL-3 | Vervanging één applicatie, bijzondere persoonsgegevens, meerdere GGD'en | 79 / 62 |
+| [BAG Purmerend](contracten/casussen/bag-purmerend.md) | SEAL-2 | Eén SaaS-module, 4 gemeenten, vooral openbare gegevens | 72 / 75 |
+| [Standaardsoftware GGD Hollands Noorden](contracten/casussen/ggd-hn.md) | SEAL-2 | Licenties via reseller, software draait bij de GGD | 68 / 79 |
+| [Hosting en beheer 126 applicaties, Amsterdam](contracten/casussen/hent-amsterdam.md) | SEAL-3 | Hosting en technisch applicatiebeheer | 79 / 68 |
+| [Forensische geneeskunde, GGD](contracten/casussen/ggd-forensisch.md) | SEAL-3 | Vervanging één applicatie, bijzondere persoonsgegevens, meerdere GGD'en | 85 / 62 |
 
 Zelfde niveau, andere scope, andere set: BAG en GGD Hollands Noorden (beide SEAL-2). Hoe de inzending zich verhoudt tot de jurycriteria: [docs/JURYTOETS.md](docs/JURYTOETS.md).
 

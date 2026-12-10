@@ -1,6 +1,6 @@
 # Eisendatabase
 
-Eén gestructureerde, doorzoekbare bron voor alle 141 eisen, hun openbare bronnen, de tendersoorten met vaste K en D,
+Eén gestructureerde, doorzoekbare bron voor alle 147 eisen, hun openbare bronnen, de tendersoorten met vaste K en D,
 de gegevenssoorten, de applicatiefamilies en de opmaak per organisatie. Deterministisch gebouwd, geen taalmodel.
 
 > Concept, opgesteld met behulp van AI. Nog niet getoetst door een jurist. Geen juridisch advies.
@@ -23,7 +23,7 @@ De database is daar een afgeleide van; met de hand wijzigen heeft geen zin.
 
 ## Tabellen
 
-`eisen` (141, met tekst, reden, bron, motivering, afvalredenen, `openbare_bron`, `bron_url`), `eis_niveau`, `eis_tendersoort`,
+`eisen` (147, met tekst, reden, bron, motivering, afvalredenen, `openbare_bron`, `bron_url`), `eis_niveau`, `eis_tendersoort`,
 `eis_datasoort`, `eis_svb`, `bronnen`, `eis_bron` (welke bron, welk citaat, waar de koppeling vandaan komt),
 `tendersoorten` (107, met K, D, SEAL-eis en streef uit `seal-formule/matrix.py`), `tendersoort_gegevens`, `gegevenssoorten` (D per soort),
 `applicatiefamilies`, `scopes`, `organisaties`, `selectieregels`, `meta`. Views: `eisen_per_niveau`, `eisen_zonder_openbare_bron`.

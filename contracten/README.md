@@ -2,11 +2,11 @@
 
 Concept, opgesteld met behulp van AI. Nog niet getoetst door een jurist. Geen juridisch advies.
 
-Deze map bevat de eisenbibliotheek van **141 contractbouwstenen** (135 artikelen en 6 bijlagen) voor overheidsinkopen op SEAL-niveau 0 t/m 4, de generator die daaruit sjablonen en browserdata maakt, de deterministische selectieregels en de uitgewerkte casussen. Samen dekken de 141 eisen de 113 concept-SVB-maatregelen (ATLAS v0.7), waarbij elke maatregel ofwel door een of meer eisen wordt gedekt ofwel een vastgelegde bestemming en reden heeft.
+Deze map bevat de eisenbibliotheek van **147 contractbouwstenen** (141 artikelen en 6 bijlagen) voor overheidsinkopen op SEAL-niveau 0 t/m 4, de generator die daaruit sjablonen en browserdata maakt, de deterministische selectieregels en de uitgewerkte casussen. Samen dekken de 141 eisen de 113 concept-SVB-maatregelen (ATLAS v0.7), waarbij elke maatregel ofwel door een of meer eisen wordt gedekt ofwel een vastgelegde bestemming en reden heeft.
 
 ## Enige bron van waarheid
 
-- `regels/eisen.yaml`: handmatig onderhouden bronbestand met alle 141 eisen (tekst, niveaus, tendersoorten, datasoorten, wettelijke ondergrens, SVB-koppeling, motivering, afvalredenen, `vorm`, `verband`, `letop`).
+- `regels/eisen.yaml`: handmatig onderhouden bronbestand met alle 147 eisen (tekst, niveaus, tendersoorten, datasoorten, wettelijke ondergrens, SVB-koppeling, motivering, afvalredenen, `vorm`, `verband`, `letop`).
 - `generator/bron/sjabloon.yaml`: SEAL-namen en duiding, standaard- en Den Haag-opmaak, geraadpleegde bronnen en opbouw van referentiecontracten.
 - `generator/bron/tendersoorten.yaml`: de 107 tendersoorten met groep, standaard-SEAL en typische datasoorten (extra artikelen worden afgeleid uit `regels/eisen.yaml`).
 - `generator/bron/svb-koppeling.yaml`: bestemming, scope en reden voor SVB-maatregelen zonder eigen contracteis.
@@ -48,7 +48,7 @@ Alle commando's werken vanaf elke werkmap.
 
 Een eis met `wettelijk.altijd = true` valt nooit af op scope, omvang, datasoort of voorwaarde. Een geschiktheidseis met `letop: kan-markt-beperken` wordt op SEAL-3/4 alleen als knock-out opgenomen als `motivering_knockout` is ingevuld; zonder die motivering wordt hij omgezet naar `pve`.
 
-## Cijfers uit de bibliotheek (141 eisen)
+## Cijfers uit de bibliotheek (stand 9 december, toen 141 eisen)
 
 - **Vorm (`vorm`):** 82 `contract`, 48 `pve`, 6 `geschiktheid`, 5 `gunning` (eigen afleiding; niet juridisch getoetst op art. 1.10 Aw 2012 of de Gids Proportionaliteit).
 - **Per SEAL-niveau (totaal / algemeen zonder tendersoort / `kan-markt-beperken` / `geschiktheid`):**
