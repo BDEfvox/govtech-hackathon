@@ -4,7 +4,8 @@
 //   1. gewone code controleert de invoer en zoekt per zin van de context (BM25) passages in de normbronnen;
 //   2. het chatmodel schrijft eisen uit die passages, met de gekozen vaste eisen als voorbeeld van vorm;
 //   3. gewone code controleert dat de aanleiding letterlijk in de context staat en het citaat letterlijk in de bron;
-//   4. Metis (beslismodel) geeft per overgebleven eis zes kansen, twee keer: in de gewone en de omgekeerde volgorde.
+//   4. gewone code weert dubbele eisen (zelfde aanleiding of grote woordoverlap);
+//   5. Metis (beslismodel) geeft per overgebleven eis zes kansen, twee keer: in de gewone en de omgekeerde volgorde.
 // Metis verandert geen tekst en geen selectie. Wat een controle niet haalt, staat met reden in `afgevallen`.
 // Naar de modellen gaan context, tendersoort, SEAL-niveau, de gekozen eisen en publieke bronpassages; de
 // organisatienaam niet.
@@ -24,6 +25,12 @@ export const MAX_PER_BRON = 3;
 export const MAX_SJABLONEN = 4;
 export const STANDAARD_MAX = 5;
 export const MIN_AANLEIDING_TEKENS = 15;
+/**
+ * Jaccard op de inhoudswoorden van titel + tekst vanaf waar twee eisen als dubbel gelden. Gemeten op opnames van live
+ * runs: verschillende eisen komen tot 0,26 (vaste formules als "Leverancier … testrapport waaruit blijkt"). Let op: ook
+ * dubbelingen in andere woorden scoren daar (het paar over de exitstrategie: 0,20); die vangt deze maat niet.
+ */
+export const DREMPEL_DUBBEL = 0.4;
 /** Hoogstens zoveel zinnen worden doorzocht (CPU per verzoek); wat daarboven valt staat in de log. */
 export const MAX_ZOEKZINNEN = 120;
 const HITS_PER_ZIN = 8;
@@ -269,6 +276,21 @@ function controleerEis(e, { contextNorm, aangeboden, perGekozen, norm, corpus, b
   };
 }
 
+/** De eerste eerdere eis die dezelfde behoefte regelt → { titel, waarom }, anders null. */
+function dubbelVan(x, eerdere, { bronnen }) {
+  const woorden = (e) => new Set(bronnen.tokeniseer(`${e.titel} ${e.tekst}`));
+  const aanleiding = bronnen.normaliseer(x.aanleidingCitaat);
+  const eigen = woorden(x);
+  for (const e of eerdere) {
+    if (bronnen.normaliseer(e.aanleidingCitaat) === aanleiding) return { titel: e.titel, waarom: 'zelfde aanleiding' };
+    const ander = woorden(e);
+    const gedeeld = [...eigen].filter((w) => ander.has(w)).length;
+    const overlap = gedeeld / (eigen.size + ander.size - gedeeld || 1);
+    if (overlap >= DREMPEL_DUBBEL) return { titel: e.titel, waarom: `woordoverlap ${fmt(overlap)}, drempel ${fmt(DREMPEL_DUBBEL)}` };
+  }
+  return null;
+}
+
 function stappenVan(x, { corpus, bronnen }) {
   const meta = bronnen.bron(corpus, x.vc.bronId) ?? {};
   return [
@@ -446,11 +468,19 @@ export async function maakTenderspecifiek(invoer, { corpus, bronnen, clausules, 
     const titel = schoon(e?.titel) || `Voorstel ${i + 1} (zonder titel)`;
     const r = controleerEis(e, { contextNorm, aangeboden, perGekozen, norm, corpus, bronnen });
     for (const m of r.meldingen) noteer('controle', 'regel', m);
-    if (r.reden) afgevallen.push({ titel, reden: r.reden });
-    else if (goed.length >= aanvraag.max) afgevallen.push({ titel, reden: `Boven het gevraagde maximum van ${aanvraag.max} eisen.` });
+    if (r.reden) {
+      afgevallen.push({ titel, reden: r.reden });
+      return;
+    }
+    // Vóór het maximum: een dubbele eis neemt geen plek in en kost geen Metis-aanroep.
+    const dubbel = dubbelVan(r.eis, goed, { bronnen });
+    if (dubbel) {
+      afgevallen.push({ titel, reden: `Lijkt sterk op '${dubbel.titel}'; één eis per behoefte.` });
+      noteer('controle', 'regel', `Dubbel: "${titel}" naast "${dubbel.titel}" (${dubbel.waarom}).`);
+    } else if (goed.length >= aanvraag.max) afgevallen.push({ titel, reden: `Boven het gevraagde maximum van ${aanvraag.max} eisen.` });
     else goed.push(r.eis);
   });
-  noteer('controle', 'regel', `Aanleiding letterlijk in de context en citaat letterlijk in een normbron: ${goed.length} eisen over, ${afgevallen.length} afgevallen.`);
+  noteer('controle', 'regel', `Aanleiding letterlijk in de context en citaat letterlijk in een normbron, daarna dubbele eisen en het maximum: ${goed.length} eisen over, ${afgevallen.length} afgevallen.`);
   for (const a of afgevallen) noteer('controle', 'regel', `Afgevallen: "${a.titel}". ${a.reden}`);
 
   // 6. Metis: per eis twee aanroepen (gewone en omgekeerde volgorde), hoogstens 4 tegelijk.

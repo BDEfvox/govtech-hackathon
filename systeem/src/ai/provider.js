@@ -381,8 +381,8 @@ function mockTenderspecifiek(prompt, passages) {
   }
   if (!behoeften.length || !citaten.length) return { eisen: [] };
   const eis = (nr, aanleiding, bron) => ({
-    titel: `[mock] Eis ${nr} uit uw context`,
-    tekst: `[mock] De leverancier voldoet aantoonbaar aan deze behoefte: "${kort(aanleiding, 160)}"`,
+    titel: `[mock] Eis ${nr} · ${kort(aanleiding, 60)}`,
+    tekst: `[mock] ${kort(aanleiding, 160)}`,
     meetwaarde: `[mock] 100% van de steekproef, binnen ${nr * 5} werkdagen`,
     bewijs: '[mock] Testrapport van een steekproef, of gelijkwaardig',
     moment: 'tijdens contract',

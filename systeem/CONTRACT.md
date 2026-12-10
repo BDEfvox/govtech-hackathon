@@ -672,6 +672,9 @@ Voorbeeld: `casussen/tenderspecifiek/zaaksysteem-saas.json`.
 ```
 
 - Alles wat een controle niet haalt (ook voorstellen boven `max`) staat in `afgevallen` met een reden.
+- Dubbele eisen: heeft een eis dezelfde aanleiding als een eerdere, of is de woordoverlap (Jaccard op de inhoudswoorden
+  van titel en tekst) 0,4 of hoger, dan valt de latere af, vóór Metis. Dubbelingen in heel andere woorden en met een
+  andere aanleiding vangt deze controle niet.
 - Metis-vragen, in deze volgorde: `aanleiding`, `bron`, `toetsbaar`, `maas`, `uitsluiting`, `nieuw`. `kans` is het
   gemiddelde van beide volgordes, `spreiding` het verschil. `goed` is `kans`, behalve bij de negatieve vragen `maas`,
   `uitsluiting` en `nieuw` ("ja" is daar slecht): dan `1 − kans`. `vraag.vlag`: `goed` < 0,5.

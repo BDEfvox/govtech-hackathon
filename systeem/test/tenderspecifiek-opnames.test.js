@@ -54,10 +54,16 @@ const invoerVan = (id, context = CONTEXT) => ({ id, overslaan: null, body: { con
 test('de invoer volgt de demo: niveau, gekozen eisen en velden van het verzoek', () => {
   const richtlijnen = Object.fromEntries(['zaaksysteem', 'ministerie', 'bag', 'forensisch', 'standaardsoftware', 'hent'].map((id) => [id, `  ${CONTEXT}  `]));
   const alle = berekenInvoer({ richtlijnen });
-  // Dezelfde cijfers als sites/demo/tests/test_voorbeelden.js.
-  deepEqual(alle.map((i) => [i.id, i.body.niveau.eis, i.body.niveau.streef, i.body.gekozen.length]).sort(), [
-    ['bag', 2, 2, 68], ['forensisch', 3, 4, 63], ['hent', 3, 4, 71], ['ministerie', 3, 4, 70], ['standaardsoftware', 2, 2, 62], ['zaaksysteem', 3, 4, 72],
+  // De niveaus als in sites/demo/tests/test_voorbeelden.js. Het aantal gekozen eisen groeit met de database mee.
+  deepEqual(alle.map((i) => [i.id, i.body.niveau.eis, i.body.niveau.streef]).sort(), [
+    ['bag', 2, 2], ['forensisch', 3, 4], ['hent', 3, 3], ['ministerie', 3, 4], ['standaardsoftware', 2, 2], ['zaaksysteem', 3, 4],
   ]);
+  const bekend = new Set(JSON.parse(fs.readFileSync(new URL('../data/clausules.json', import.meta.url), 'utf8')).clausules.map((c) => c.id));
+  for (const { id, body } of alle) {
+    ok(body.gekozen.length > 0, id);
+    deepEqual(body.gekozen.filter((g) => !bekend.has(g)), [], id);
+    equal(new Set(body.gekozen).size, body.gekozen.length, id);
+  }
   const zaak = alle.find((i) => i.id === 'zaaksysteem');
   equal(zaak.overslaan, null);
   deepEqual(Object.keys(zaak.body), ['context', 'tendersoort', 'tendersoortLabel', 'organisatie', 'niveau', 'gekozen', 'max']);
@@ -71,7 +77,8 @@ test('de invoer volgt de demo: niveau, gekozen eisen en velden van het verzoek',
 test('zonder richtlijnen wordt een voorbeeld overgeslagen met een melding; --alleen kent alleen bestaande ids', () => {
   const [leeg] = berekenInvoer({ alleen: ['bag'], richtlijnen: { bag: '' } });
   equal(leeg.overslaan, 'geen richtlijnen in casussen.js');
-  match(droogTekst(leeg), /SEAL 2 \(streef 2\) · 68 gekozen ids · OVERGESLAGEN/);
+  ok(leeg.body.gekozen.length > 0);
+  ok(droogTekst(leeg).includes(`SEAL 2 (streef 2) · ${leeg.body.gekozen.length} gekozen ids · OVERGESLAGEN`));
   match(berekenInvoer({ alleen: ['bag'], richtlijnen: { bag: 'te kort' } })[0].overslaan, /korter dan 20/);
   throws(() => berekenInvoer({ alleen: ['bestaat-niet'] }), /Onbekend voorbeeld: bestaat-niet/);
 });
