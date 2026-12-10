@@ -2,21 +2,89 @@
 # -*- coding: utf-8 -*-
 """Eén deterministisch bouwcommando voor de hele repository.
 
-    python3 bouw.py                 # draait alle stappen in afhankelijkheidsvolgorde
+    python3 bouw.py                 # draait in afhankelijkheidsvolgorde de stappen waarvan iets veranderd is
+    python3 bouw.py --alles         # draait alle stappen
     python3 bouw.py --controleer    # draait alle stappen en faalt bij wijzigingen in gevolgde bestanden
-    python3 bouw.py --stap <naam>   # draait één stap
+    python3 bouw.py --stap <naam>   # draait één stap (ook alleen bij wijzigingen; met --alles altijd)
+
+Een stap wordt overgeslagen als zijn invoer (zie AFHANKELIJKHEDEN) en dit script sinds de laatste geslaagde
+run niet veranderd zijn en zijn uitvoer er nog precies zo staat. De hashes staan in .bouwcache.json (niet in git).
 
 Werkt vanuit elke werkmap. Schrijft één regel per stap.
 """
 import argparse
+import hashlib
 import io
+import json
+import os
+import platform
 import subprocess
 import sys
 import zipfile
+from functools import lru_cache
+from importlib import metadata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 OFFICE_EXT = {'.docx', '.xlsx'}
+CACHE = ROOT / '.bouwcache.json'
+PAKKETTEN = ('PyYAML', 'python-docx', 'openpyxl', 'lxml')
+
+# Per stap: de invoer (alles wat de stap leest, inclusief de scripts zelf) en de uitvoer, als globpatronen vanaf de
+# reporoot. Leest een stap een nieuw bestand, zet het er dan hier bij; te veel invoer kost alleen een extra run, te
+# weinig geeft een verouderde uitvoer. 'node': de versie van Node telt mee. 'omgeving': variabelen die de invoer
+# verleggen; staat er een gezet, dan draait de stap altijd.
+AFHANKELIJKHEDEN = {
+    'eisen': {
+        'invoer': ['contracten/generator/maak.py', 'contracten/generator/bron/*.yaml', 'contracten/regels/eisen.yaml',
+                   'contracten/regels/selecteer.py', 'contracten/regels/selectie.yaml'],
+        'uitvoer': ['contracten/sjablonen/**/*.docx', 'contracten/sjablonen/*.xlsx', 'site/js/sjabloon-teksten.js',
+                    'site/js/tendersoorten.js'],
+        'omgeving': ['SVB_YAML'],
+    },
+    'invoer': {
+        'invoer': ['contracten/regels/maak_invoer.py', 'contracten/generator/bron/tendersoorten.yaml'],
+        'uitvoer': ['contracten/regels/invoer-per-tendersoort.yaml'],
+    },
+    'casussen': {
+        'invoer': ['contracten/regels/maak_casussen.py', 'contracten/regels/selecteer.py',
+                   'contracten/regels/exporteer.py', 'contracten/regels/casussen.yaml',
+                   'contracten/regels/eisen.yaml', 'contracten/regels/selectie.yaml'],
+        'uitvoer': ['contracten/casussen/*.md', 'contracten/casussen/*.docx'],
+    },
+    'koppeltabel': {
+        'invoer': ['wetwacht/__init__.py', 'wetwacht/koppeltabel.py', 'contracten/regels/eisen.yaml'],
+        'uitvoer': ['wetwacht/koppeltabel.yaml'],
+    },
+    'sitebestanden': {
+        'invoer': ['site/tools/genereer.py', 'site/tools/maak_bijlagen.mjs',
+                   'contracten/regels/invoer-per-tendersoort.yaml', 'contracten/regels/eisen.yaml',
+                   'contracten/regels/selectie.yaml', 'seal-formule/*.yaml', 'onderzoek/tenders-ingedeeld.xlsx',
+                   'wetwacht/*.py', 'wetwacht/*.yaml', 'wetwacht/data/**/*', 'wetwacht/demo/data/**/*',
+                   'systeem/package.json', 'systeem/src/landingszones.js', 'systeem/data/landingszones.json',
+                   'levensvatbaarheid/regels.json'],
+        'uitvoer': ['site/js/tenderinvoer.js', 'site/js/selectieregels.js', 'site/js/sealformule-regels.js',
+                    'site/js/matrix-regels.js', 'site/js/vergelijkbare-tenders.js', 'site/js/kantoor-status.js',
+                    'site/js/bijlagen-data.js'],
+        'node': True,
+        'omgeving': ['WETWACHT_DATA'],
+    },
+    'selectie': {
+        'invoer': ['systeem/scripts/bouw_selectie.py', 'systeem/casussen/*.json', 'contracten/regels/selecteer.py',
+                   'contracten/regels/eisen.yaml', 'contracten/regels/selectie.yaml'],
+        'uitvoer': ['systeem/data/clausules.json', 'systeem/data/selectie-*.json'],
+    },
+    'landingszones': {
+        'invoer': ['systeem/scripts/landingszones-overzicht.mjs', 'systeem/package.json',
+                   'systeem/src/landingszones.js', 'systeem/data/landingszones.json'],
+        'uitvoer': ['docs/landingszones.md'],
+        'node': True,
+    },
+    'site': {
+        'invoer': ['site/bouw.py', 'site/*.html', 'site/**/*.css', 'site/js/**/*.js', 'site/lettertypen/**/*'],
+        'uitvoer': ['site/dist/ambtenaar.html', 'site/dist/index.html'],
+    },
+}
 
 
 def _draai(cmd, cwd=ROOT):
@@ -66,18 +134,94 @@ def _herstel_ongewijzigde_office(vooraf):
     return hersteld
 
 
+# --- overslaan van ongewijzigde stappen ---
+
+def _hashes(patronen):
+    """{pad vanaf de reporoot: sha256 van de inhoud} voor alle bestanden die onder de patronen vallen."""
+    paden = set()
+    for patroon in patronen:
+        for p in ROOT.glob(patroon):
+            if p.is_file() and p.name != '.DS_Store' and '__pycache__' not in p.parts and 'node_modules' not in p.parts:
+                paden.add(p)
+    return {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paden)}
+
+
+@lru_cache(maxsize=None)
+def _node_versie():
+    return subprocess.run(['node', '--version'], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def _versie(pakket):
+    try:
+        return metadata.version(pakket)
+    except metadata.PackageNotFoundError:
+        return None
+
+
+def _vingerafdruk(naam):
+    """Eén hash over alles wat de uitkomst van een stap bepaalt: dit script, de versies en de invoerbestanden."""
+    spec = AFHANKELIJKHEDEN[naam]
+    alles = {
+        'bouw': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        'python': [sys.executable, platform.python_version()],
+        'pakketten': [_versie(p) for p in PAKKETTEN],
+        'node': _node_versie() if spec.get('node') else None,
+        'invoer': _hashes(spec['invoer']),
+    }
+    return hashlib.sha256(json.dumps(alles, sort_keys=True).encode('utf-8')).hexdigest()
+
+
+def _lees_cache():
+    try:
+        cache = json.loads(CACHE.read_text(encoding='utf-8'))
+        return cache if isinstance(cache, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _bewaar_cache(cache):
+    tijdelijk = CACHE.with_name(CACHE.name + '.tmp')
+    tijdelijk.write_text(json.dumps(cache, indent=1, sort_keys=True) + '\n', encoding='utf-8')
+    os.replace(tijdelijk, CACHE)
+
+
+def _is_actueel(vorige, vingerafdruk):
+    if not isinstance(vorige, dict) or vorige.get('invoer') != vingerafdruk or not vorige.get('uitvoer'):
+        return False
+    for pad, oude_hash in vorige['uitvoer'].items():
+        bestand = ROOT / pad
+        if not bestand.is_file() or hashlib.sha256(bestand.read_bytes()).hexdigest() != oude_hash:
+            return False
+    return True
+
+
+def draai_stap(naam, fn, cache, alles):
+    """Draai de stap, of sla hem over als er niets veranderd is. Geeft de regel voor op het scherm."""
+    spec = AFHANKELIJKHEDEN[naam]
+    verlegd = any(os.environ.get(v) for v in spec.get('omgeving', []))
+    vingerafdruk = _vingerafdruk(naam)  # vóór de run: wijzigt de invoer tijdens de run, dan draait de stap weer
+    vorige = cache.get(naam)
+    if not alles and not verlegd and _is_actueel(vorige, vingerafdruk):
+        return 'overgeslagen (ongewijzigd)'
+    if cache.pop(naam, None) is not None:
+        _bewaar_cache(cache)  # een mislukte of afgebroken run mag nooit als geslaagd blijven staan
+    melding = fn()
+    if not verlegd and all(_hashes([patroon]) for patroon in spec['uitvoer']):
+        cache[naam] = {'invoer': vingerafdruk, 'uitvoer': _hashes(spec['uitvoer'])}
+        _bewaar_cache(cache)
+    return melding
+
+
 # --- generator-aanroep (één gemarkeerde plek voor het CLI-contract van contracten/generator/maak.py) ---
 
 def _roep_contracten_generator_aan():
-    # Nieuw CLI-contract (zonder argumenten, schrijft alles naar de vaste plekken).
-    # Oude aanroep tot de generator-refactor geland is: cwd=ROOT/'contracten'/'generator', [sys.executable, 'maak.py', '..']
     return _draai([sys.executable, str(ROOT / 'contracten' / 'generator' / 'maak.py')], cwd=ROOT)
 
 
 # --- bouwstappen in afhankelijkheidsvolgorde ---
 
 def stap_eisen():
-    vooraf = _snapshot_office(ROOT / 'contracten')
+    vooraf = _snapshot_office(ROOT / 'contracten' / 'sjablonen')
     _roep_contracten_generator_aan()
     hersteld = _herstel_ongewijzigde_office(vooraf)
     return f'eisenbibliotheek en sjablonen bijgewerkt ({hersteld} ongewijzigde docx/xlsx hersteld)'
@@ -157,12 +301,14 @@ def main(argv=None):
     namen = [naam for naam, _ in STAPPEN]
     p = argparse.ArgumentParser(description='Bouw alle gegenereerde bestanden van de repository in volgorde.')
     p.add_argument('--stap', choices=namen, help='Draai alleen deze stap.')
-    p.add_argument('--controleer', action='store_true', help='Faal (exit 1) als gevolgde bestanden afwijken na het bouwen.')
+    p.add_argument('--alles', action='store_true', help='Draai ook de stappen waarvan niets veranderd is.')
+    p.add_argument('--controleer', action='store_true', help='Bouw alles en faal (exit 1) als gevolgde bestanden afwijken.')
     a = p.parse_args(argv)
 
     keuze = [(n, f) for n, f in STAPPEN if a.stap is None or n == a.stap]
+    cache = _lees_cache()
     for idx, (naam, fn) in enumerate(keuze, 1):
-        melding = fn()
+        melding = draai_stap(naam, fn, cache, a.alles or a.controleer)
         print(f'[{idx}/{len(keuze)}] {naam}: {melding}')
 
     if a.controleer:
