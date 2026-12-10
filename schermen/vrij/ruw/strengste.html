@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruw idee C: het strengste eerst</title>
+<link rel="stylesheet" href="gemeen.css">
+<style>
+  .uitkomst { background: #16181d; color: #fff; border-radius: 12px; padding: 20px 24px; margin-bottom: 28px; }
+  .uitkomst .groot { font-size: 34px; font-weight: 700; margin: 0 0 4px; }
+  .uitkomst .klein, .uitkomst summary { color: #d7d9df; }
+  h2 { font-size: 20px; margin: 0 0 4px; }
+  .aanname { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 12px 0; border-top: 1px solid #dcd9d0; }
+  .aanname p { margin: 0; flex: 1 1 280px; }
+  .aanname[data-a=nee] p { text-decoration: line-through; color: #5a5f6b; }
+  .aanname[data-a=ja] p { font-weight: 650; }
+  .keus { display: flex; gap: 6px; }
+  .keus .knop[aria-pressed=true] { background: #16181d; color: #fff; }
+</style>
+</head>
+<body>
+<main>
+<h1>Ruw idee C · het strengste eerst: het contract is er al; u streept weg wat niet klopt</h1>
+<div id="uit"></div>
+</main>
+<script src="../../../kern/dist/kern.js"></script>
+<script src="gemeen.js"></script>
+<script>
+(function () {
+  var R = window.Ruw, el = R.el, uit = document.getElementById('uit');
+  function teken() {
+    var d = R.dossier(), n = d.niveau, doc = R.Kern.maakDocument(d, { delen: ['samenvatting'] }), focus = document.activeElement && document.activeElement.id;
+    var voorlopig = n.bepalend === 'onbekend';
+    uit.textContent = '';
+    // De uitkomst staat er vanaf de eerste seconde: zonder antwoorden het strengste.
+    uit.appendChild(el('div', { class: 'uitkomst' }, [
+      el('p', { class: 'groot', tekst: 'Niveau ' + n.eis + ' · ' + doc.tellingen.gekozen + ' eisen · ' + doc.stempel.toLowerCase() }),
+      el('p', { class: 'klein', tekst: (voorlopig ? 'Voorlopig. ' : '') + n.uitleg.join(' ') }),
+      el('details', {}, [el('summary', { tekst: 'Toon de eisen' }), el('ul', {}, d.eisen.filter(function (e) { return e.status === 'gekozen'; }).map(function (e) { return el('li', { tekst: e.titel }); }))]),
+      el('details', {}, [el('summary', { tekst: 'Waarom nog niet definitief?' }), el('ul', {}, d.poort.redenen.filter(function (r) { return r.blokkeert; }).map(function (r) { return el('li', { tekst: r.tekst }); }))])]));
+    uit.appendChild(el('h2', { tekst: 'Wij gaan uit van het strengste. Zeg wat niet klopt.' }));
+    uit.appendChild(el('p', { class: 'klein', tekst: 'Wat u niet weet, laat u staan.' }));
+    // Aanname 1 en 2: wie koopt wat.
+    var org = el('input', { type: 'text', id: 'organisatie', 'aria-label': 'Naam van uw organisatie', placeholder: 'uw organisatie', value: R.stand.invoer.organisatie, opchange: function () { R.stand.invoer.organisatie = org.value; teken(); } });
+    uit.appendChild(el('div', { class: 'aanname' }, [el('p', {}, ['De koper is ', org, '.'])]));
+    uit.appendChild(el('div', { class: 'aanname', 'data-a': R.soortNaam() ? 'ja' : '' }, [el('p', {}, R.soortNaam() ? ['U koopt ' + R.soortNaam().toLowerCase() + '.'] : ['Wij weten niet wat u koopt; dat telt als iets wat u geen uur kunt missen. ', R.zoekSoort(teken)])]));
+    // Per gegevenssoort een aanname: "erin", tot de ambtenaar zegt dat het niet klopt.
+    R.naslag.gegevenssoorten.forEach(function (s) {
+      var a = R.antwoord(s.id);
+      function knop(waarde, tekst) { return el('button', { class: 'knop', type: 'button', 'data-gegeven': s.id, 'data-keus': waarde, 'aria-pressed': a === waarde ? 'true' : 'false', tekst: tekst, opclick: function () { R.stand.invoer.gegevens[s.id] = a === waarde ? 'weet-ik-niet' : waarde; teken(); } }); }
+      uit.appendChild(el('div', { class: 'aanname', 'data-a': a }, [el('p', {}, ['Er staan in: ' + s.naam.toLowerCase() + '. ', el('span', { class: 'klein', tekst: '(' + s.voorbeeld + ')' })]),
+        el('div', { class: 'keus', role: 'group', 'aria-label': s.naam }, [knop('ja', 'Klopt'), knop('nee', 'Klopt niet')])]));
+    });
+    document.body.setAttribute('data-niveau', n.eis); document.body.setAttribute('data-gekozen', doc.tellingen.gekozen); document.body.setAttribute('data-voorlopig', voorlopig ? 'ja' : 'nee');
+    if (focus && document.getElementById(focus)) document.getElementById(focus).focus();
+  }
+  teken();
+})();
+</script>
+</body>
+</html>
