@@ -17,7 +17,8 @@
     'eis-weghalen': { teken: '−', woord: 'Eis eraf' },
     'eis-wijzigen': { teken: '§', woord: 'Wet of uitspraak' },
     'niveau-verlagen': { teken: '↓', woord: 'Niveau lager' },
-    'rechtmatigheid': { teken: '✓', woord: 'Toets van eisen' }
+    'rechtmatigheid': { teken: '✓', woord: 'Toets van eisen' },
+    'ter-kennisname': { teken: 'i', woord: 'Ter kennisname' }
   };
   var UITKOMST = {
     goedgekeurd: { klasse: 'goed', teken: '✓', woord: 'Goedgekeurd', knop: 'Goedkeuren', leg: 'Leg goedkeuring vast' },
