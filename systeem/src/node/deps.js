@@ -6,6 +6,7 @@ import { laadCorpus } from '../bronnen.js';
 import { maakGreenPTUitEnv, maakMockProvider } from '../ai/provider.js';
 import { nieuwId } from '../api.js';
 import { maakBestandsOpslag } from './opslag-bestand.js';
+import { maakKantoorOpslag } from './opslag-kantoor.js';
 import { SYSTEEM, REPO } from '../../scripts/kern.mjs';
 
 export { SYSTEEM, REPO };
@@ -18,7 +19,7 @@ function leesJson(rel) {
   return JSON.parse(fs.readFileSync(p, 'utf8'));
 }
 
-/** @param {{ mock?: boolean, opslagMap?: string }} opties */
+/** @param {{ mock?: boolean, opslagMap?: string, kantoorMap?: string }} opties */
 export function maakNodeDeps(opties = {}) {
   laadEnv(SYSTEEM);
   return {
@@ -26,6 +27,8 @@ export function maakNodeDeps(opties = {}) {
     clausules: leesJson('data/clausules.json'),
     provider: opties.mock ? maakMockProvider({}) : maakGreenPTUitEnv(process.env),
     opslag: maakBestandsOpslag(opties.opslagMap || path.join(SYSTEEM, 'data', 'sessies')),
+    kantoorOpslag: maakKantoorOpslag(opties.kantoorMap || path.join(SYSTEEM, 'data', 'kantoor')),
+    kantoorToken: process.env.KANTOOR_TOKEN || '',
     nu: () => new Date(),
     id: nieuwId,
   };

@@ -1,6 +1,6 @@
 // Eenvoudige site: scherm, afdruk en Word tonen dezelfde eisen; niveau nooit onder 2; verlagen alleen met reden via het Kantoor.
 global.window = global;
-['organisaties', 'tendersoorten', 'herkenning', 'matrix-regels', 'matrix', 'selectieregels', 'selectie', 'register', 'bijlagen-data', 'eenvoudig']
+['organisaties', 'tendersoorten', 'herkenning', 'matrix-regels', 'matrix', 'selectieregels', 'selectie', 'register', 'bijlagen-data', 'smart', 'docx', 'eenvoudig']
   .forEach(function (f) { require('../js/' + f + '.js'); });
 var T = CS.eenvoudig._test, fout = 0, ok = 0;
 function is(w, tekst) { if (w) ok++; else { fout++; console.log('MISLUKT: ' + tekst); } }

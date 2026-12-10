@@ -117,3 +117,23 @@ details summary{cursor:pointer;color:#154273}
 .e-combo__lijst li.e-combo__meer{cursor:default;color:#696969;font-style:italic}
 .e-combo__lijst li.e-combo__meer:hover{background:#fff}
 select.e-veld{appearance:none;-webkit-appearance:none;padding-right:48px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23154273' stroke-width='2.5'/%3E%3C/svg%3E") no-repeat right 16px center;cursor:pointer}
+/* status per eis, vragen, besluiten van het Kantoor */
+.e-status{display:inline-block;border-radius:10px;padding:0 9px;font-size:12.5px;font-weight:normal;background:#f3f3f3;border:1px solid #bbb;color:#444;vertical-align:1px}
+.e-status--goedgekeurd{background:#e6f2dc;border-color:#39870c;color:#1f5a00}
+.e-status--afgekeurd{background:#fbe9e7;border-color:#d52b1e;color:#8f1a10}
+.e-status--in_herziening{background:#fff4e5;border-color:#e17000;color:#8a4400}
+.e-status--demo{background:#fff8e1;border-color:#ffb612;color:#6b4a00;font-weight:bold;text-transform:uppercase;letter-spacing:1px}
+.e-foutmelding{color:#b01c10;margin:4px 0 0;font-size:15px}
+.e-afgekeurd{color:#8f1a10!important}
+.e-vragen,.e-besluiten{background:#f7f7f7;border:1px solid #e1e1e1;border-radius:6px;padding:4px 18px 12px;margin:16px 0}
+.e-vraag{border:0;padding:0;margin:12px 0}.e-vraag legend{font-weight:bold;padding:0}.e-vraag p{margin:2px 0}
+.e-besluiten ul{list-style:none;padding:0;margin:0}.e-besluiten li{border-left:4px solid #bbb;padding:4px 10px;margin:8px 0}
+.e-besluiten li.ok{border-color:#39870c}.e-besluiten li.nee{border-color:#d52b1e}
+.e-weglaat h3,.r-weglaat h3{font-size:15px;margin:12px 0 2px}.e-weglaat ul{padding-left:20px;margin:4px 0}
+.e-statusregel{margin:-12px 0 16px}
+.r-concept{background:#fff4e5;border-left:5px solid #e17000;padding:8px 12px;margin:12px 0}
+.e-rapport{--accent:#154273}
+.r-kop{border-bottom-color:var(--accent)}.r-org,.e-rapport h1{color:var(--accent)}.e-rapport h2{color:var(--accent2,var(--accent))}
+.r-getal{background:var(--accent)}
+.r-weglaat summary{cursor:pointer}
+@media print{.e-rapport details>*{display:block}}

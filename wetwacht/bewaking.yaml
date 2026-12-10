@@ -14,7 +14,16 @@ rechtspraak:
   max: 30
 bekendmakingen:
   publicatienaam: Staatsblad
+# Europese bronnen (EUR-Lex via CELEX-nummer, Hof van Justitie via zaaknummer). Alleen configuratie: de
+# bewaking leest deze lijst; er is geen netwerk nodig om ze te laden of te testen.
+eur_lex:
+  - {celex: '32016R0679', naam: Algemene verordening gegevensbescherming, afkorting: AVG, kenmerk: 'Verordening (EU) 2016/679'}
+  - {celex: '32022L2555', naam: NIS2-richtlijn, afkorting: NIS2, kenmerk: 'Richtlijn (EU) 2022/2555'}
+  - {celex: '32023R2854', naam: Data Act, afkorting: Data Act, kenmerk: 'Verordening (EU) 2023/2854'}
+  - {celex: '32024R1689', naam: AI-verordening, afkorting: AI Act, kenmerk: 'Verordening (EU) 2024/1689'}
+hof_van_justitie:
+  bron: curia.europa.eu
+  onderwerpen: [gegevensbescherming, aanbesteding, mededinging]
+  afkorting: HvJ EU
 later:
-  - EUR-Lex (AVG, NIS2, Data Act, AI Act)
-  - HvJ EU
   - AP/EDPB-besluiten
