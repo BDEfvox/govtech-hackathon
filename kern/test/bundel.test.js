@@ -9,7 +9,8 @@ import { plekkenVan } from '../eisen.js';
 import { CS } from './oude-site.js';   // de rekenregels van de oude site, om naast te leggen
 
 const kopie = (x) => JSON.parse(JSON.stringify(x));
-const PLEKKEN_IN_DE_BIBLIOTHEEK = 115, PLEKKEN_ZONDER_MEETREGEL = 93;   // zie de test over open plekken
+// Stand 10 december 2026. 119 = 115 + 4 plekken uit de concept-eisen uit tenders (tender-dpia 1, tender-verzekering 3), zonder meetregel: 93 + 4 = 97.
+const PLEKKEN_IN_DE_BIBLIOTHEEK = 119, PLEKKEN_ZONDER_MEETREGEL = 97;   // zie de test over open plekken
 const SITE_GEGEVENS = ['openbaar', 'wettelijk', 'persoonsgegevens', 'identificatienummer', 'bijzonder', 'levensgevaar', 'staatsgeheim'];
 // Elke deelverzameling van de zeven gegevenssoorten die de site kent.
 const DEELSETS = Array.from({ length: 2 ** SITE_GEGEVENS.length }, (_, n) => SITE_GEGEVENS.filter((_, i) => n & (1 << i)));
@@ -43,7 +44,7 @@ test('bundel.js heeft precies de sleutels uit het ontwerp en staat op één rege
   assert.equal(fs.existsSync(new URL('../gegevens/bundel.json', import.meta.url)), false, 'niemand leest bundel.json; alleen bundel.js bestaat');
   assert.deepEqual(Object.keys(BUNDEL), ['versie', 'bronbestanden', 'matrix', 'soorten', 'gegevenssoorten', 'eisen', 'selectie', 'herkenning', 'voorbeelden', 'teksten', 'correcties']);
   assert.match(BUNDEL.versie, /^\d{4}-\d{2}-\d{2}\.[0-9a-f]{8}$/);
-  assert.equal(BUNDEL.eisen.length, 141);
+  assert.equal(BUNDEL.eisen.length, 147);
   assert.equal(Object.keys(BUNDEL.soorten).length, 107);
   for (const [id, s] of Object.entries(BUNDEL.soorten)) {
     // Een wettelijk minimum is er alleen als de tabel er een noemt, en dan altijd met zijn vindplaats.
