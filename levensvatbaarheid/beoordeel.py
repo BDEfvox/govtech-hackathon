@@ -28,85 +28,83 @@ def _maanden_terug(peil, datum):
     return (peil.year * 12 + peil.month) - (d.year * 12 + d.month)
 
 
+def _aandeel(deel, geheel, anders=None):
+    return round(deel / geheel, 3) if geheel else anders
+
+
 def metingen(snap, venster=12):
     """Rekent de ruwe meetwaarden uit; None betekent: niet te bepalen."""
     peil = date.fromisoformat(snap["peildatum"])
     bijdragers = snap.get("bijdragers", {})
-    recent = [c for c in snap.get("commits", []) if 0 <= _maanden_terug(peil, c["datum"]) < venster]
-    per_auteur = Counter(c["auteur"] for c in recent)
+    commits = snap.get("commits", [])
+    per_auteur = Counter(c["auteur"] for c in commits if 0 <= _maanden_terug(peil, c["datum"]) < venster)
     totaal = sum(per_auteur.values())
-    m = {"commits_venster": totaal}
 
-    m["LV-1"] = len(per_auteur)
-    m["LV-2"] = round(max(per_auteur.values()) / totaal, 3) if totaal else None
-
-    org_commits = Counter()
-    land_commits = Counter()
+    org_commits, land_commits = Counter(), Counter()
     for auteur, n in per_auteur.items():
         info = bijdragers.get(auteur, {})
         if info.get("organisatie"):
             org_commits[info["organisatie"].strip().lower()] += n
         if info.get("land"):
             land_commits[info["land"].upper()] += n
-    org_bekend = sum(org_commits.values())
-    land_bekend = sum(land_commits.values())
+    org_bekend, land_bekend = sum(org_commits.values()), sum(land_commits.values())
     # Minder dan de helft van het werk is toe te wijzen: dan geen uitspraak.
     org_genoeg = totaal and org_bekend / totaal >= 0.5
     land_genoeg = totaal and land_bekend / totaal >= 0.5
-    m["LV-3"] = len(org_commits) if org_genoeg else None
-    m["LV-4"] = round(max(org_commits.values()) / org_bekend, 3) if org_genoeg else None
-    eu = sum(n for l, n in land_commits.items() if l in EU_EER)
-    m["LV-5"] = round(eu / land_bekend, 3) if land_genoeg else None
-    m["dekking_organisatie"] = round(org_bekend / totaal, 3) if totaal else 0
-    m["dekking_land"] = round(land_bekend / totaal, 3) if totaal else 0
+    eu = sum(n for land, n in land_commits.items() if land in EU_EER)
 
-    maanden = Counter(_maanden_terug(peil, c["datum"]) for c in snap.get("commits", []))
-    m["LV-6"] = sum(1 for i in range(venster) if maanden.get(i))
+    maanden = Counter(_maanden_terug(peil, c["datum"]) for c in commits)
     laatste6 = sum(maanden.get(i, 0) for i in range(0, 6))
     vorige6 = sum(maanden.get(i, 0) for i in range(6, 12))
-    m["LV-7"] = round(laatste6 / vorige6, 3) if vorige6 else (None if not laatste6 else 1.0)
-
     rel = snap.get("laatste_release")
-    m["LV-8"] = _maanden_terug(peil, rel) if rel else None
-    lic = snap.get("licentie")
-    m["LV-9"] = None if not lic else lic
-    return m
+    return {
+        "commits_venster": totaal,
+        "LV-1": len(per_auteur),
+        "LV-2": _aandeel(max(per_auteur.values(), default=0), totaal),
+        "LV-3": len(org_commits) if org_genoeg else None,
+        "LV-4": _aandeel(max(org_commits.values()), org_bekend) if org_genoeg else None,
+        "LV-5": _aandeel(eu, land_bekend) if land_genoeg else None,
+        "dekking_organisatie": _aandeel(org_bekend, totaal, 0),
+        "dekking_land": _aandeel(land_bekend, totaal, 0),
+        "LV-6": sum(1 for i in range(venster) if maanden.get(i)),
+        "LV-7": _aandeel(laatste6, vorige6, 1.0 if laatste6 else None),
+        "LV-8": _maanden_terug(peil, rel) if rel else None,
+        "LV-9": snap.get("licentie") or None,
+    }
+
+
+def _status(regel, waarde, osi_licenties):
+    if waarde is None:
+        return "onbekend"
+    if regel["richting"] == "waar":
+        goed = waarde in osi_licenties
+    elif regel["richting"] == "min":
+        goed = waarde >= regel["drempel"]
+    else:
+        goed = waarde <= regel["drempel"]
+    return "voldoet" if goed else "voldoet niet"
 
 
 def beoordeel(snap, regels=None):
     regels = regels or laad_regels()
     m = metingen(snap, regels["venster_maanden"])
-    uitslag = []
-    for r in regels["regels"]:
-        waarde = m[r["id"]]
-        if r["richting"] == "waar":
-            status = "onbekend" if waarde is None else (
-                "voldoet" if waarde in regels["osi_licenties"] else "voldoet niet")
-        elif waarde is None:
-            status = "onbekend"
-        elif r["richting"] == "min":
-            status = "voldoet" if waarde >= r["drempel"] else "voldoet niet"
-        else:
-            status = "voldoet" if waarde <= r["drempel"] else "voldoet niet"
-        uitslag.append({"id": r["id"], "naam": r["naam"], "soort": r["soort"],
-                        "meting": r["meting"], "waarde": waarde, "drempel": r["drempel"],
-                        "status": status, "waarom": r["waarom"]})
+    uitslag = [{"id": r["id"], "naam": r["naam"], "soort": r["soort"], "meting": r["meting"], "waarde": m[r["id"]],
+                "drempel": r["drempel"], "status": _status(r, m[r["id"]], regels["osi_licenties"]),
+                "waarom": r["waarom"]} for r in regels["regels"]]
     hard_fout = [u["id"] for u in uitslag if u["soort"] == "hard" and u["status"] == "voldoet niet"]
     fout = [u["id"] for u in uitslag if u["status"] == "voldoet niet"]
     onbekend = [u["id"] for u in uitslag if u["status"] == "onbekend"]
     if hard_fout:
         oordeel, reden = "niet levensvatbaar", "Harde regel faalt: " + ", ".join(hard_fout) + "."
     elif fout or len(onbekend) >= 2:
-        delen = []
-        if fout:
-            delen.append("faalt: " + ", ".join(fout))
+        delen = ["faalt: " + ", ".join(fout)] if fout else []
         if len(onbekend) >= 2:
             delen.append("onbekend: " + ", ".join(onbekend))
         tekst = "; ".join(delen)
         oordeel, reden = "nader onderzoek", tekst[0].upper() + tekst[1:] + "."
     else:
-        oordeel, reden = "levensvatbaar", "Alle regels voldoen" + (
-            f" (onbekend: {onbekend[0]})." if onbekend else ".")
+        oordeel = "levensvatbaar"
+        reden = "Alle regels voldoen" + (f" (onbekend: {onbekend[0]})." if onbekend else ".")
     return {"project": snap["project"], "bron": snap.get("bron"), "peildatum": snap["peildatum"],
             "regelversie": regels["versie"], "oordeel": oordeel, "reden": reden,
             "dekking": {"organisatie": m["dekking_organisatie"], "land": m["dekking_land"],

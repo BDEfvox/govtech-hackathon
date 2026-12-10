@@ -1,8 +1,8 @@
 (function (root) {
-  var CS = root.CS = root.CS || {};
+  const CS = root.CS = root.CS || {};
   // VOORLOPIG. Concept, opgesteld met behulp van AI. De definitieve lijst volgt van het Zakelijk-team.
   // Alleen data. Een kenmerk is { id, label, eisen: [artikel-id, ...] (optioneel) }.
-  function k(id, label, eisen) { return { id: id, label: label, eisen: eisen || [] }; }
+  const k = (id, label, eisen = []) => ({ id, label, eisen });
 
   CS.verfijningen = {
     status: 'voorlopig',
@@ -235,22 +235,13 @@
     },
 
     // Kenmerken die bij deze keuze horen: eerst de tender, dan de groep, dan algemeen.
-    voor: function (tenderId) {
-      var t = (CS.tendersoorten || []).filter(function (x) { return x.id === tenderId; })[0];
-      var groep = t ? t.groep : '';
-      return {
-        tender: (this.perTender[tenderId] || []).slice(),
-        groep: (this.perGroep[groep] || []).slice(),
-        algemeen: this.algemeen.slice()
-      };
+    voor(tenderId) {
+      const groep = (CS.tendersoorten || []).find((t) => t.id === tenderId)?.groep;
+      return { tender: [...this.perTender[tenderId] || []], groep: [...this.perGroep[groep] || []], algemeen: [...this.algemeen] };
     },
-    zoek: function (id) {
-      var uit = null, self = this;
-      function scan(l) { l.forEach(function (x) { if (x.id === id) uit = x; }); }
-      scan(self.algemeen);
-      Object.keys(self.perGroep).forEach(function (g) { scan(self.perGroep[g]); });
-      Object.keys(self.perTender).forEach(function (g) { scan(self.perTender[g]); });
-      return uit;
+    zoek(id) {
+      const alle = [this.algemeen, ...Object.values(this.perGroep), ...Object.values(this.perTender)].flat();
+      return alle.find((kenmerk) => kenmerk.id === id) || null;
     }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

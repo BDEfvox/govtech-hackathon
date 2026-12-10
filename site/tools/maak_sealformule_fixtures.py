@@ -27,8 +27,14 @@ import bereken as B  # noqa: E402
 
 UIT = os.path.join(HIER, '..', 'tests', 'fixtures', 'sealformule.json')
 BRON = 'Wet X, artikel Y (fixture)'
-NAMEN = ['taak', 'bereik', 'tijd', 'vervangtijd', 'gegevens', 'ondergrens', 'wettelijk_minimum', 'wettelijk_bron', 'scope', 'toegang_uitgesloten']
-STANDAARD = {'gegevens': 0, 'ondergrens': 0, 'wettelijk_minimum': 0, 'wettelijk_bron': '', 'scope': 'cloud', 'toegang_uitgesloten': False}
+NAMEN = ['taak', 'bereik', 'tijd', 'vervangtijd', 'gegevens', 'ondergrens', 'wettelijk_minimum', 'wettelijk_bron',
+         'scope', 'toegang_uitgesloten']
+KORT = {'taak': 1, 'bereik': 1, 'tijd': 1, 'vervangtijd': 1}
+
+
+def lees(naam):
+    with open(os.path.join(FORMULE, naam), encoding='utf-8') as f:
+        return f.read()
 
 
 def rekenen(invoer, bron):
@@ -40,23 +46,32 @@ def rekenen(invoer, bron):
 
 def literal_aanroepen():
     """bereken(...) met alleen letterlijke argumenten in test_bereken.py."""
-    pad = os.path.join(FORMULE, 'test_bereken.py')
-    with open(pad, encoding='utf-8') as f:
-        boom = ast.parse(f.read())
-    pos = ['taak', 'bereik', 'tijd', 'vervangtijd', 'gegevens', 'ondergrens', 'wettelijk_minimum', 'wettelijk_bron', 'scope', 'toegang_uitgesloten']
     uit = []
-    for n in ast.walk(boom):
+    for n in ast.walk(ast.parse(lees('test_bereken.py'))):
         if isinstance(n, ast.Call) and getattr(n.func, 'id', None) == 'bereken':
             try:
-                inv = {pos[i]: ast.literal_eval(a) for i, a in enumerate(n.args)}
-                for k in n.keywords:
-                    inv[k.arg] = ast.literal_eval(k.value)
+                inv = {NAMEN[i]: ast.literal_eval(a) for i, a in enumerate(n.args)}
+                inv.update({k.arg: ast.literal_eval(k.value) for k in n.keywords})
             except (ValueError, TypeError, KeyError):
                 continue
-            if inv.get('wettelijk_minimum') and 'wettelijk_bron' not in inv:
-                pass            # bewust zonder bron: de test eist een ValueError
             uit.append(inv)
     return uit
+
+
+def ongeldige_invoer():
+    return [
+        {'taak': 5, 'bereik': 0, 'tijd': 0, 'vervangtijd': 0},
+        {'taak': -1, 'bereik': 0, 'tijd': 0, 'vervangtijd': 0},
+        {**KORT, 'ondergrens': 2},
+        {**KORT, 'scope': 'hybride'},
+        {'taak': 4, 'bereik': 2, 'tijd': 4, 'vervangtijd': 2},
+        {'taak': 4, 'bereik': 4, 'tijd': 1, 'vervangtijd': 2},
+        {**KORT, 'wettelijk_minimum': 2},
+        {**KORT, 'wettelijk_minimum': 2, 'wettelijk_bron': '   '},
+        {**KORT, 'gegevens': True},
+        {**KORT, 'gegevens': 'x'},
+        {**KORT, 'taak': None},
+    ]
 
 
 def main():
@@ -66,42 +81,25 @@ def main():
     scopes = list(B.SCOPE)
     kern = list(itertools.product(range(5), repeat=5))
     rnd.shuffle(kern)
-    for i, (t, b, ti, vt, g) in enumerate(kern[:420]):
+    for i, waarden in enumerate(kern[:420]):
         wm = rnd.choice((0, 0, 0, 1, 3, 4))
-        inv = {'taak': t, 'bereik': b, 'tijd': ti, 'vervangtijd': vt, 'gegevens': g,
+        inv = {**dict(zip(NAMEN, waarden)),
                'ondergrens': rnd.choice((0, 3)), 'wettelijk_minimum': wm, 'wettelijk_bron': BRON if wm else '',
                'scope': scopes[i % len(scopes)], 'toegang_uitgesloten': rnd.random() < 0.3}
         gevallen.append(rekenen(inv, 'rooster'))
     # elke waarde van elke kernfactor met elke scope, op een vaste basis
-    for sc, uitg in itertools.product(scopes, (False, True)):
-        for g in range(5):
-            gevallen.append(rekenen({'taak': 3, 'bereik': 3, 'tijd': 3, 'vervangtijd': 3, 'gegevens': g, 'scope': sc, 'toegang_uitgesloten': uitg}, 'scope'))
+    basis = {'taak': 3, 'bereik': 3, 'tijd': 3, 'vervangtijd': 3}
+    for sc, uitg, g in itertools.product(scopes, (False, True), range(5)):
+        gevallen.append(rekenen({**basis, 'gegevens': g, 'scope': sc, 'toegang_uitgesloten': uitg}, 'scope'))
     # (2) voorbeelden en ijkset uit de yaml
-    with open(os.path.join(FORMULE, 'seal-formule.yaml'), encoding='utf-8') as f:
-        y = yaml.safe_load(f)
+    y = yaml.safe_load(lees('seal-formule.yaml'))
     for bronnaam in ('voorbeelden', 'ijkset'):
-        for v in y[bronnaam]:
-            inv = {k: v[k] for k in NAMEN if k in v}
-            gevallen.append(rekenen(inv, bronnaam + ': ' + v['naam']))
-    # (3) aanroepen uit test_bereken.py
-    for inv in literal_aanroepen():
-        gevallen.append(rekenen(inv, 'test_bereken.py'))
-    # (4) ongeldige invoer
-    ongeldig = [
-        {'taak': 5, 'bereik': 0, 'tijd': 0, 'vervangtijd': 0}, {'taak': -1, 'bereik': 0, 'tijd': 0, 'vervangtijd': 0},
-        {'taak': 1, 'bereik': 1, 'tijd': 1, 'vervangtijd': 1, 'ondergrens': 2},
-        {'taak': 1, 'bereik': 1, 'tijd': 1, 'vervangtijd': 1, 'scope': 'hybride'},
-        {'taak': 4, 'bereik': 2, 'tijd': 4, 'vervangtijd': 2}, {'taak': 4, 'bereik': 4, 'tijd': 1, 'vervangtijd': 2},
-        {'taak': 1, 'bereik': 1, 'tijd': 1, 'vervangtijd': 1, 'wettelijk_minimum': 2},
-        {'taak': 1, 'bereik': 1, 'tijd': 1, 'vervangtijd': 1, 'wettelijk_minimum': 2, 'wettelijk_bron': '   '},
-        {'taak': 1, 'bereik': 1, 'tijd': 1, 'vervangtijd': 1, 'gegevens': True},
-        {'taak': 1, 'bereik': 1, 'tijd': 1, 'vervangtijd': 1, 'gegevens': 'x'},
-        {'taak': None, 'bereik': 1, 'tijd': 1, 'vervangtijd': 1},
-    ]
-    for inv in ongeldig:
-        gevallen.append(rekenen(inv, 'ongeldig'))
-    scope_van = [{'host': h, 'toegang': t, 'licentie': l, 'scope': B.scope_van(h, t, l)}
-                 for h, t, l in itertools.product((False, True), repeat=3)]
+        gevallen += [rekenen({k: v[k] for k in NAMEN if k in v}, bronnaam + ': ' + v['naam']) for v in y[bronnaam]]
+    # (3) aanroepen uit test_bereken.py, (4) ongeldige invoer
+    gevallen += [rekenen(inv, 'test_bereken.py') for inv in literal_aanroepen()]
+    gevallen += [rekenen(inv, 'ongeldig') for inv in ongeldige_invoer()]
+    scope_van = [{'host': h, 'toegang': t, 'licentie': lic, 'scope': B.scope_van(h, t, lic)}
+                 for h, t, lic in itertools.product((False, True), repeat=3)]
     data = {'versie': B.VERSIE, 'aantal': len(gevallen), 'scope_van': scope_van, 'gevallen': gevallen}
     with open(UIT, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, separators=(',', ':'))

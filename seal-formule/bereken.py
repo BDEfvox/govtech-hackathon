@@ -38,13 +38,9 @@ def scope_van(host, toegang, licentie):
     """Drie feitelijke vragen (ja/nee) bepalen de scope."""
     if host:
         return "cloud"
-    if toegang and licentie:
-        return "beheer+software"
     if toegang:
-        return "beheer"
-    if licentie:
-        return "software"
-    return "geen"
+        return "beheer+software" if licentie else "beheer"
+    return "software" if licentie else "geen"
 
 
 def bereken(taak, bereik, tijd, vervangtijd, gegevens=0, ondergrens=0, wettelijk_minimum=0,
@@ -107,51 +103,43 @@ def bereken(taak, bereik, tijd, vervangtijd, gegevens=0, ondergrens=0, wettelijk
         bewijsplicht.append(f"Vervangtijd {vervangtijd} verlaagt de uitvalimpact van {impact} naar {U}: "
                             "onderbouwen met een exitplan of migratieschatting.")
 
-    d, r = {}, {}
-    d["SOV-1"] = U
-    r["SOV-1"] = f"gelijk aan uitvalimpact U={U}"
-    d["SOV-2"] = max(U, G)
-    r["SOV-2"] = f"hoogste van uitvalimpact U={U} en gegevens G={G}"
-    d["SOV-3"] = max(G, U - 1)
-    r["SOV-3"] = f"hoogste van gegevens G={G} en U-1={U - 1}"
-    d["SOV-4"] = 4 if U == 4 else min(3, U + K)
-    r["SOV-4"] = "U is 4" if U == 4 else f"min(3, U+K) met U={U}, K={K} (K=1 als vervangen langer dan een jaar duurt)"
-    d["SOV-5"] = max(0, U - 1)
-    r["SOV-5"] = f"U-1 met U={U}; volledige EU-hardwareketen is onrealistisch"
-    d["SOV-6"] = 3 if U == 4 else min(3, max(0, U - 1) + K)
-    r["SOV-6"] = "U is 4, dus 3" if U == 4 else f"min(3, max(0, U-1)+K) met U={U}, K={K}"
-    d["SOV-7"] = max(U, G)
-    r["SOV-7"] = f"hoogste van uitvalimpact U={U} en gegevens G={G}"
-    d["SOV-8"] = 0
-    r["SOV-8"] = "duurzaamheid loopt niet via kritikaliteit; alleen gunning"
+    # Streefniveau en reden per doel: eerst de basisregel, daarna alleen nog verhogingen.
+    hoogste = (max(U, G), f"hoogste van uitvalimpact U={U} en gegevens G={G}")
+    regels = {
+        "SOV-1": (U, f"gelijk aan uitvalimpact U={U}"),
+        "SOV-2": hoogste,
+        "SOV-3": (max(G, U - 1), f"hoogste van gegevens G={G} en U-1={U - 1}"),
+        "SOV-4": (4, "U is 4") if U == 4 else
+                 (min(3, U + K), f"min(3, U+K) met U={U}, K={K} (K=1 als vervangen langer dan een jaar duurt)"),
+        "SOV-5": (max(0, U - 1), f"U-1 met U={U}; volledige EU-hardwareketen is onrealistisch"),
+        "SOV-6": (3, "U is 4, dus 3") if U == 4 else
+                 (min(3, max(0, U - 1) + K), f"min(3, max(0, U-1)+K) met U={U}, K={K}"),
+        "SOV-7": hoogste,
+        "SOV-8": (0, "duurzaamheid loopt niet via kritikaliteit; alleen gunning"),
+    }
+    d = {doel: n for doel, (n, _) in regels.items()}
+    r = {doel: reden for doel, (_, reden) in regels.items()}
+
+    def verhoog(doelen, niveau, reden):
+        for doel in doelen:
+            if d[doel] < niveau:
+                d[doel] = niveau
+                r[doel] += f"; {reden}"
 
     # Gevoelige gegevens vragen ook zeggenschap over het beheer: SOV-4 minstens G-1.
-    if G - 1 > d["SOV-4"]:
-        d["SOV-4"] = G - 1
-        r["SOV-4"] += f"; minstens G-1={G - 1} omdat wie beheert ook bij de gegevens kan"
+    verhoog(["SOV-4"], G - 1, f"minstens G-1={G - 1} omdat wie beheert ook bij de gegevens kan")
     # Combinatieregel: zeer gevoelige gegevens in een dienst die niet binnen drie maanden te vervangen is.
     combinatie = G >= 3 and vervangtijd >= 3 and U >= 2
     if combinatie:
-        for doel in ("SOV-2", "SOV-3", "SOV-7"):
-            if d[doel] < 4:
-                d[doel] = 4
-                r[doel] += "; streefniveau 4 door combinatie van zeer gevoelige gegevens en lange vervangtijd"
+        verhoog(("SOV-2", "SOV-3", "SOV-7"), 4,
+                "streefniveau 4 door combinatie van zeer gevoelige gegevens en lange vervangtijd")
     # Staatsgeheim: ook zeggenschap en beheer minstens 3.
     if G == 4:
-        for doel in ("SOV-1", "SOV-4"):
-            if d[doel] < 3:
-                d[doel] = 3
-                r[doel] += "; minstens 3 omdat het om staatsgeheim gaat"
-
+        verhoog(("SOV-1", "SOV-4"), 3, "minstens 3 omdat het om staatsgeheim gaat")
+    verhoog(("SOV-1",) + EIS_DOELEN, wettelijk_minimum,
+            f"verhoogd tot {wettelijk_minimum} door wettelijk minimum ({wettelijk_bron})")
     og = min(ondergrens, max(U, G) + 1)
-    for doel in ("SOV-1",) + EIS_DOELEN:
-        if d[doel] < wettelijk_minimum:
-            d[doel] = wettelijk_minimum
-            r[doel] += f"; verhoogd tot {wettelijk_minimum} door wettelijk minimum ({wettelijk_bron})"
-    for doel in EIS_DOELEN:
-        if d[doel] < og:
-            d[doel] = og
-            r[doel] += f"; verhoogd tot {og} door verzwaring (veiligheidsdomein of basisregistratie)"
+    verhoog(EIS_DOELEN, og, f"verhoogd tot {og} door verzwaring (veiligheidsdomein of basisregistratie)")
     if ondergrens:
         waarschuwingen.append("Verzwaring gekozen: voor brongegevens van een basisregistratie sluit het Rijksbrede "
                               "cloudbeleid publieke cloud uit. Een SEAL-niveau alleen is dan niet genoeg.")
@@ -165,12 +153,9 @@ def bereken(taak, bereik, tijd, vervangtijd, gegevens=0, ondergrens=0, wettelijk
             per_doel[doel], eis[doel], vorm[doel] = None, None, "n.v.t."
             r[doel] = f"valt buiten scope '{scope_eff}'"
             continue
-        n = d[doel]
-        per_doel[doel] = n
-        is_eis = (doel in EIS_DOELEN and n >= 1) or (doel == "SOV-1" and n >= 3)
-        if is_eis:
-            e = n if (n <= plafond or mag_vier) else plafond
-            eis[doel] = e
+        n = per_doel[doel] = d[doel]
+        if (doel in EIS_DOELEN and n >= 1) or (doel == "SOV-1" and n >= 3):
+            e = eis[doel] = n if (n <= plafond or mag_vier) else plafond
             vorm[doel] = "eis" if e == n else f"eis op {plafond}, gunning naar {n}"
             if e != n:
                 r[doel] += f"; minimumeis begrensd op {plafond} omdat geen aanbieder SEAL-4 aantoonbaar haalt"
@@ -198,26 +183,26 @@ def bereken(taak, bereik, tijd, vervangtijd, gegevens=0, ondergrens=0, wettelijk
     eisniveau = max(eis[doel] for doel in binnen)
     bepalend = []
     if streef > 0:
-        if U == streef:
-            bepalend.append("uitvalimpact")
-        if G == streef:
-            bepalend.append("gegevens")
-        if combinatie and streef == 4 and G < 4:
-            bepalend.append("zeer gevoelige gegevens met lange vervangtijd")
-        if wettelijk_minimum == streef:
-            bepalend.append("wettelijk minimum")
-        if og == streef and max(U, G) < streef:
-            bepalend.append("verzwaring (veiligheidsdomein of basisregistratie)")
-        if not bepalend:
-            bepalend.append("lange vervangtijd (afhankelijkheid van een leverancier)")
-    markt = ""
-    if streef == 4:
-        markt = ("Let op: bij de gunning van de Europese Commissie in 2026 haalde geen aanbieder SEAL-4; "
-                 "reken op een combinatie van partijen of eigen beheer.")
-    elif streef == 3:
-        markt = "SEAL-3 is bij de gunning van de Europese Commissie in 2026 door meerdere EU-aanbieders gehaald."
+        kandidaten = (
+            ("uitvalimpact", U == streef),
+            ("gegevens", G == streef),
+            ("zeer gevoelige gegevens met lange vervangtijd", combinatie and streef == 4 and G < 4),
+            ("wettelijk minimum", wettelijk_minimum == streef),
+            ("verzwaring (veiligheidsdomein of basisregistratie)", og == streef and max(U, G) < streef),
+        )
+        bepalend = ([naam for naam, geldt in kandidaten if geldt]
+                    or ["lange vervangtijd (afhankelijkheid van een leverancier)"])
+    markt = {4: "Let op: bij de gunning van de Europese Commissie in 2026 haalde geen aanbieder SEAL-4; "
+                "reken op een combinatie van partijen of eigen beheer.",
+             3: "SEAL-3 is bij de gunning van de Europese Commissie in 2026 door meerdere EU-aanbieders gehaald."}
     return dict(basis, streefniveau=streef, eisniveau=eisniveau, hoofdniveau=streef,
-                motivering_verplicht=eisniveau >= 3, bepalend=bepalend, marktwaarschuwing=markt, toelichting="")
+                motivering_verplicht=eisniveau >= 3, bepalend=bepalend, marktwaarschuwing=markt.get(streef, ""),
+                toelichting="")
+
+
+def _telt(niveau, doel, bewijs):
+    """Zonder bewijs uit BEWIJS_OK (zelfverklaring telt niet) telt een niveau hooguit als 1."""
+    return niveau if bewijs.get(doel) in BEWIJS_OK else min(niveau, 1)
 
 
 def voldoet(aangeboden, uitkomst, bewijs=None):
@@ -237,13 +222,10 @@ def voldoet(aangeboden, uitkomst, bewijs=None):
             raise ValueError(f"onbekend bewijs {b!r} voor {doel!r}")
     tekort = {}
     for doel, e in uitkomst["eis"].items():
-        if not e:
-            continue
-        geboden = aangeboden.get(doel, 0)
-        if e >= 2 and bewijs.get(doel) not in BEWIJS_OK:
-            geboden = min(geboden, 1)
-        if geboden < e:
-            tekort[doel] = (geboden, e)
+        if e:
+            geboden = _telt(aangeboden.get(doel, 0), doel, bewijs)
+            if geboden < e:
+                tekort[doel] = (geboden, e)
     return (not tekort), tekort
 
 
@@ -257,12 +239,7 @@ def sovereignty_score(aangeboden, uitkomst, bewijs=None):
     if not doelen:
         raise ValueError("Geen SEAL-profiel (scope geen): er valt niets te scoren.")
     totaal = sum(GEWICHT[d] for d in doelen)
-    punten = 0.0
-    for d in doelen:
-        n = aangeboden.get(d, 0)
-        if n >= 2 and bewijs.get(d) not in BEWIJS_OK:
-            n = 1
-        punten += GEWICHT[d] * min(n, 4) / 4
+    punten = sum(GEWICHT[d] * min(_telt(aangeboden.get(d, 0), d, bewijs), 4) / 4 for d in doelen)
     return round(100 * punten / totaal, 1)
 
 
@@ -272,8 +249,8 @@ def bereken_pakket(functies):
     met = [u for u in uit if u["eisniveau"] is not None]
     if not met:
         return {"per_functie": uit, "per_doel": None, "eis": None, "eisniveau": None, "streefniveau": None, "advies": ""}
-    per_doel = {d: max((u["per_doel"][d] for u in met if u["per_doel"][d] is not None), default=None) for d in DOELEN}
-    eis = {d: max((u["eis"][d] for u in met if u["eis"][d] is not None), default=None) for d in DOELEN}
+    per_doel, eis = ({d: max((u[veld][d] for u in met if u[veld][d] is not None), default=None) for d in DOELEN}
+                     for veld in ("per_doel", "eis"))
     niveaus = [u["eisniveau"] for u in met]
     advies = ""
     if max(niveaus) - min(niveaus) >= 2:

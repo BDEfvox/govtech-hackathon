@@ -23,30 +23,33 @@ SITE_JS = SITE / 'js'
 
 # --- gedeelde hulpfuncties ---
 
-def _lees_yaml(pad):
-    return yaml.safe_load(Path(pad).read_text(encoding='utf-8'))
+def _lees_yaml(*delen):
+    return yaml.safe_load(REPO.joinpath(*delen).read_text(encoding='utf-8'))
 
 
-def _schrijf_cs(doel, kop, eigenschap, data, *, sort_keys=False, ontsnap_sluit=False, eenregel=False):
-    payload = json.dumps(data, ensure_ascii=False, separators=(',', ':'), sort_keys=sort_keys)
-    if ontsnap_sluit:
-        payload = payload.replace('</', '<\\/')
+def _json(data, **opties):
+    return json.dumps(data, ensure_ascii=False, separators=(',', ':'), **opties)
+
+
+def _schrijf(naam, tekst):
+    """Schrijft site/js/<naam> en geeft het pad ten opzichte van de repo terug."""
+    uit = SITE_JS / naam
+    uit.write_text(tekst, encoding='utf-8')
+    return uit.relative_to(REPO)
+
+
+def _cs(kop, eigenschap, payload, eenregel=False):
+    """Eén databestand: CS.<eigenschap> = <payload>."""
     if eenregel:
-        tekst = (
-            f'{kop}\n'
-            f'(function (root) {{ var CS = root.CS = root.CS || {{}}; CS.{eigenschap} = {payload}; }})'
-            '(typeof globalThis !== "undefined" ? globalThis : this);\n'
-        )
-    else:
-        tekst = (
-            f'{kop}\n'
-            '(function (root) {\n'
-            '  var CS = root.CS = root.CS || {};\n'
-            f'  CS.{eigenschap} = {payload};\n'
-            "})(typeof globalThis !== 'undefined' ? globalThis : this);\n"
-        )
-    Path(doel).write_text(tekst, encoding='utf-8')
-    return tekst
+        return (f'{kop}\n(function (root) {{ var CS = root.CS = root.CS || {{}}; CS.{eigenschap} = {payload}; }})'
+                '(typeof globalThis !== "undefined" ? globalThis : this);\n')
+    return (f'{kop}\n(function (root) {{\n  var CS = root.CS = root.CS || {{}};\n  CS.{eigenschap} = {payload};\n'
+            "})(typeof globalThis !== 'undefined' ? globalThis : this);\n")
+
+
+def _draai(*opdracht):
+    res = subprocess.run(opdracht, cwd=str(REPO), check=True, capture_output=True, text=True)
+    return res.stdout.strip()
 
 
 # --- 1. tenderinvoer.js ---
@@ -137,21 +140,14 @@ TENDERINVOER_RUNTIME = r'''
 
 def _maak_invoerveld(v):
     veld = {'id': v['id'], 'label': v['vraag'], 'type': v['type'], 'voedt': v.get('voedt')}
-    for sleutel in ('waarde', 'opties', 'standaard', 'min', 'uitleg'):
-        if sleutel in v and v[sleutel] is not None:
-            veld[sleutel] = v[sleutel]
-    gegevens = []
-    voedt = v.get('voedt') or ''
-    if v['type'] == 'janee' and voedt == 'scope.veldgroepen':
-        gegevens.append({'veldgroep': v['waarde']})
-    elif v['type'] == 'janee' and voedt == 'scope.datasoorten':
-        gegevens.append({'soort': v['waarde']})
-    veld['gegevens'] = gegevens
+    veld.update({k: v[k] for k in ('waarde', 'opties', 'standaard', 'min', 'uitleg') if v.get(k) is not None})
+    soort = {'scope.veldgroepen': 'veldgroep', 'scope.datasoorten': 'soort'}.get(v.get('voedt') or '')
+    veld['gegevens'] = [{soort: v['waarde']}] if v['type'] == 'janee' and soort else []
     return veld
 
 
-def genereer_tenderinvoer(bron=None):
-    pad = Path(bron) if bron else REPO / 'contracten' / 'regels' / 'invoer-per-tendersoort.yaml'
+def genereer_tenderinvoer():
+    pad = REPO / 'contracten' / 'regels' / 'invoer-per-tendersoort.yaml'
     tekst = pad.read_text(encoding='utf-8')
     data = yaml.safe_load(tekst)
     m = re.search(r'^#\s*lichte_route:\s*true bij (.+?)\s*$', tekst, re.M)
@@ -168,72 +164,66 @@ def genereer_tenderinvoer(bron=None):
             pool.append(veld)
         return index[sleutel]
 
+    # Elke vraag staat één keer in de pool P; wat elke soort (of elke soort van een groep) deelt, staat één keer.
     soorten = data['tendersoorten']
-    per_tender, groep_van, licht = {}, {}, {}
+    per_tender, groepen, groep_van, licht = {}, {}, {}, {}
     for t in soorten:
         groep_van[t['id']] = t['groep']
+        groepen.setdefault(t['groep'], []).append(t['id'])
         per_tender[t['id']] = [zet(_maak_invoerveld(v)) for v in t['vragen']]
         if t.get('lichte_route') is True:
-            licht[t['id']] = {
-                'label': t['label'],
-                'reden': 'Lichte route: ' + t['label'] + ' valt onder ' + uitleg + '.',
-            }
+            reden = 'Lichte route: ' + t['label'] + ' valt onder ' + uitleg + '.'
+            licht[t['id']] = {'label': t['label'], 'reden': reden}
 
-    gemeen = set.intersection(*[set(v) for v in per_tender.values()])
-    algemeen = [i for i in next(iter(per_tender.values())) if i in gemeen]
-    for k in per_tender:
-        per_tender[k] = [i for i in per_tender[k] if i not in gemeen]
+    def haal_gedeelde_eruit(ids):
+        gedeeld = set.intersection(*[set(per_tender[i]) for i in ids])
+        in_volgorde = [i for i in per_tender[ids[0]] if i in gedeeld]
+        for tid in ids:
+            per_tender[tid] = [i for i in per_tender[tid] if i not in gedeeld]
+        return in_volgorde
 
-    per_groep, groepen = {}, {}
-    for tid, g in groep_van.items():
-        groepen.setdefault(g, []).append(tid)
-    for g, ids in groepen.items():
-        if len(ids) < 2:
-            per_groep[g] = []
-            continue
-        gem = set.intersection(*[set(per_tender[i]) for i in ids])
-        per_groep[g] = [i for i in per_tender[ids[0]] if i in gem]
-        for i in ids:
-            per_tender[i] = [x for x in per_tender[i] if x not in gem]
+    algemeen = haal_gedeelde_eruit(list(per_tender))
+    per_groep = {g: haal_gedeelde_eruit(ids) if len(ids) > 1 else [] for g, ids in groepen.items()}
     per_tender = {k: v for k, v in per_tender.items() if v}
-
-    def j(x):
-        return json.dumps(x, ensure_ascii=False, separators=(',', ':'))
 
     def lijst(ix):
         return '[' + ','.join('P[%d]' % i for i in ix) + ']'
 
+    def tabel(per):
+        return '{' + ','.join(_json(k) + ':' + lijst(ix) for k, ix in per.items()) + '}'
+
     regels = [
-        '// GEGENEREERD door tools/maak_tenderinvoer.py uit contracten/regels/invoer-per-tendersoort.yaml. Niet met de hand wijzigen.',
+        '// GEGENEREERD door tools/maak_tenderinvoer.py uit contracten/regels/invoer-per-tendersoort.yaml. '
+        'Niet met de hand wijzigen.',
         '(function (root) {',
         '  var CS = root.CS = root.CS || {};',
         '  // Concept, opgesteld met behulp van AI, nog niet getoetst door een inkoopdeskundige. Geen juridisch advies.',
-        '  // Het veld bepaalt niets over het niveau: het zegt alleen welke gegevens er zijn. De vaste regels beslissen daarna.',
-        '  // veld = { id, label, type: tekst|getal|keuze|janee, voedt, waarde?, opties?, standaard?, min?, uitleg?, gegevens: [{ veldgroep | soort }] }',
-        '  var P = ' + j(pool) + ';',
-        '  var ti = CS.tenderinvoer = { status: "voorlopig", bron: "invoer-per-tendersoort.yaml", versie: ' + j(data.get('versie')) + ' };',
+        '  // Het veld bepaalt niets over het niveau: het zegt alleen welke gegevens er zijn. '
+        'De vaste regels beslissen daarna.',
+        '  // veld = { id, label, type: tekst|getal|keuze|janee, voedt, waarde?, opties?, standaard?, min?, uitleg?, '
+        'gegevens: [{ veldgroep | soort }] }',
+        '  var P = ' + _json(pool) + ';',
+        '  var ti = CS.tenderinvoer = { status: "voorlopig", bron: "invoer-per-tendersoort.yaml", versie: '
+        + _json(data.get('versie')) + ' };',
         '  ti.algemeen = ' + lijst(algemeen) + ';',
-        '  ti.perGroep = {' + ','.join(j(g) + ':' + lijst(ix) for g, ix in per_groep.items()) + '};',
-        '  ti.perTender = {' + ','.join(j(k) + ':' + lijst(ix) for k, ix in per_tender.items()) + '};',
-        '  var GROEP = ' + j(groep_van) + ';',
-        '  var LICHT = ' + j(licht) + ';',
+        '  ti.perGroep = ' + tabel(per_groep) + ';',
+        '  ti.perTender = ' + tabel(per_tender) + ';',
+        '  var GROEP = ' + _json(groep_van) + ';',
+        '  var LICHT = ' + _json(licht) + ';',
         TENDERINVOER_RUNTIME,
         "})(typeof window !== 'undefined' ? window : globalThis);",
     ]
-    uit = SITE_JS / 'tenderinvoer.js'
-    uit.write_text('\n'.join(regels) + '\n', encoding='utf-8')
-    return f'{uit.relative_to(REPO)} ({len(soorten)} tendersoorten, {len(pool)} vragen)'
+    uit = _schrijf('tenderinvoer.js', '\n'.join(regels) + '\n')
+    return f'{uit} ({len(soorten)} tendersoorten, {len(pool)} vragen)'
 
 
 # --- 2. selectieregels.js ---
 
-def genereer_selectieregels(regels_map=None):
-    map_ = Path(regels_map) if regels_map else REPO / 'contracten' / 'regels'
-    eisen = _lees_yaml(map_ / 'eisen.yaml')
-    selectie = _lees_yaml(map_ / 'selectie.yaml')
+def genereer_selectieregels():
+    eisen = _lees_yaml('contracten', 'regels', 'eisen.yaml')
     data = {
         'eisen': eisen['eisen'],
-        'selectie': selectie,
+        'selectie': _lees_yaml('contracten', 'regels', 'selectie.yaml'),
         'bron': {
             'eisen': 'contracten/regels/eisen.yaml',
             'selectie': 'contracten/regels/selectie.yaml',
@@ -242,15 +232,10 @@ def genereer_selectieregels(regels_map=None):
             'lezer': 'PyYAML',
         },
     }
-    uit = SITE_JS / 'selectieregels.js'
-    tekst = _schrijf_cs(
-        uit,
-        '// Gegenereerd door tools/regels_naar_js.py uit eisen.yaml en selectie.yaml. Niet met de hand wijzigen.',
-        'selectieregels',
-        data,
-        ontsnap_sluit=True,
-    )
-    return f"{uit.relative_to(REPO)} ({len(data['eisen'])} eisen, {len(tekst.encode('utf-8'))} bytes)"
+    tekst = _cs('// Gegenereerd door tools/regels_naar_js.py uit eisen.yaml en selectie.yaml. Niet met de hand wijzigen.',
+                'selectieregels', _json(data).replace('</', '<\\/'))
+    uit = _schrijf('selectieregels.js', tekst)
+    return f"{uit} ({len(data['eisen'])} eisen, {len(tekst.encode('utf-8'))} bytes)"
 
 
 # --- 3. sealformule-regels.js ---
@@ -262,53 +247,45 @@ SEAL_SCHAAL = {
     'vervangtijd': [0, 1, 2, 3, 4],
     'tijd': [4, 3, 2, 1, 0],  # keuzelijst loopt van snel naar langzaam; schaal andersom
 }
+# factoren met een vaste keuzelijst: (verwachte labels, waarden)
+SEAL_VAST = {
+    'scope': (['ja', 'nee'], [True, False]),
+    'ondergrens': (['ja', 'nee'], [3, 0]),
+    'wettelijk_minimum': (['nee', 'ja, met vindplaats'], [0, 1]),
+}
 SCOPE_SLEUTEL = ['host', 'toegang', 'licentie']
 
 
-def _seal_opties(factor, keuze, y):
+def _seal_opties(factor, keuze, factoren):
     delen = [x.strip() for x in keuze.split(' | ')]
-    f = y['factoren']
     if factor in SEAL_SCHAAL:
         waarden = SEAL_SCHAAL[factor]
         assert len(delen) == len(waarden), (factor, delen)
-        ank = f[factor].get('ankers')
-        return [
-            {
-                'waarde': w,
-                'label': lab,
-                'toelichting': f[factor][w],
-                'voorbeeld': ank.get(w) if isinstance(ank, dict) else None,
-            }
-            for lab, w in zip(delen, waarden)
-        ]
-    if factor == 'scope':
-        assert delen == ['ja', 'nee'], delen
-        return [
-            {'waarde': True, 'label': 'ja', 'toelichting': '', 'voorbeeld': None},
-            {'waarde': False, 'label': 'nee', 'toelichting': '', 'voorbeeld': None},
-        ]
-    if factor == 'ondergrens':
-        assert delen == ['ja', 'nee'], delen
-        return [
-            {'waarde': 3, 'label': 'ja', 'toelichting': f['ondergrens'][3], 'voorbeeld': None},
-            {'waarde': 0, 'label': 'nee', 'toelichting': f['ondergrens'][0], 'voorbeeld': None},
-        ]
-    if factor == 'wettelijk_minimum':
-        assert delen == ['nee', 'ja, met vindplaats'], delen
-        return [
-            {'waarde': 0, 'label': 'nee', 'toelichting': '', 'voorbeeld': None},
-            {'waarde': 1, 'label': 'ja, met vindplaats', 'toelichting': f['wettelijk_minimum']['uitleg'], 'voorbeeld': None},
-        ]
-    raise ValueError('Onbekende factor in invulhulp: ' + factor)
+        ankers = factoren[factor].get('ankers')
+        toelichting = [factoren[factor][w] for w in waarden]
+        voorbeeld = [ankers.get(w) if isinstance(ankers, dict) else None for w in waarden]
+    elif factor in SEAL_VAST:
+        labels, waarden = SEAL_VAST[factor]
+        assert delen == labels, delen
+        toelichting = ['', '']
+        if factor == 'ondergrens':
+            toelichting = [factoren[factor][w] for w in waarden]
+        elif factor == 'wettelijk_minimum':
+            toelichting = ['', factoren[factor]['uitleg']]
+        voorbeeld = [None, None]
+    else:
+        raise ValueError('Onbekende factor in invulhulp: ' + factor)
+    return [{'waarde': w, 'label': lab, 'toelichting': t, 'voorbeeld': v}
+            for w, lab, t, v in zip(waarden, delen, toelichting, voorbeeld)]
 
 
-def genereer_sealformule(bron=None):
-    pad = Path(bron) if bron else REPO / 'seal-formule' / 'seal-formule.yaml'
-    y = _lees_yaml(pad)
+def genereer_sealformule():
+    y = _lees_yaml('seal-formule', 'seal-formule.yaml')
     vragen, sc = [], 0
     for v in y['invulhulp']['vragen']:
         fa = v['factor']
-        q = {'factor': fa, 'vraag': v['vraag'], 'keuzelijst': v['keuze'], 'opties': _seal_opties(fa, v['keuze'], y)}
+        q = {'factor': fa, 'vraag': v['vraag'], 'keuzelijst': v['keuze'],
+             'opties': _seal_opties(fa, v['keuze'], y['factoren'])}
         if fa == 'scope':
             q['id'] = SCOPE_SLEUTEL[sc]
             q['bron_vraag'] = y['scope_vragen'][SCOPE_SLEUTEL[sc]]
@@ -318,10 +295,7 @@ def genereer_sealformule(bron=None):
         vragen.append(q)
     assert sc == 3
     k = y['kalibratie']
-    per = {
-        sid: {'taak': w[0], 'tijd': w[1], 'vervangtijd': w[2], 'gegevens': w[3], 'scope': w[4]}
-        for sid, w in k['per_tendersoort'].items()
-    }
+    velden = ('taak', 'tijd', 'vervangtijd', 'gegevens', 'scope')
     data = {
         'versie': y['versie'],
         'bron': y['bron'],
@@ -332,67 +306,40 @@ def genereer_sealformule(bron=None):
         },
         'wettelijk_minimum': {'uitleg': y['factoren']['wettelijk_minimum']['uitleg']},
         'scope_uitkomst': y['scope_vragen']['uitkomst'],
-        'scope': y['scope'],
-        'toegang_regel': y['toegang_regel'],
-        'invulregel': y['invulregel'],
-        'parameters': y['parameters'],
-        'gewichten_score': y['formule']['gewichten_score'],
-        'geldt_voor': y['formule']['geldt_voor'],
-        'motivering': y['formule']['motivering'],
+        **{sleutel: y[sleutel] for sleutel in ('scope', 'toegang_regel', 'invulregel', 'parameters')},
+        **{sleutel: y['formule'][sleutel] for sleutel in ('gewichten_score', 'geldt_voor', 'motivering')},
         'status': y['bron']['framework'],
         'kalibratie': {
-            'per_tendersoort': per,
-            'bereik_uit_soort_organisatie': k['bereik_uit_soort_organisatie'],
-            'ondergrens_per_tendersoort': k['ondergrens_per_tendersoort'],
-            'taak4_minimum': k['taak4_minimum'],
+            'per_tendersoort': {sid: {naam: w[i] for i, naam in enumerate(velden)}
+                                for sid, w in k['per_tendersoort'].items()},
+            **{sleutel: k[sleutel] for sleutel in
+               ('bereik_uit_soort_organisatie', 'ondergrens_per_tendersoort', 'taak4_minimum')},
         },
     }
-    uit = SITE_JS / 'sealformule-regels.js'
-    tekst = _schrijf_cs(
-        uit,
-        '// Gegenereerd door tools/maak_sealformule.py uit seal-formule/seal-formule.yaml. Niet met de hand wijzigen.',
-        'sealformuleRegels',
-        data,
-    )
-    return f"{uit.relative_to(REPO)} ({len(data['vragen'])} vragen, {len(tekst)} tekens)"
+    tekst = _cs('// Gegenereerd door tools/maak_sealformule.py uit seal-formule/seal-formule.yaml. '
+                'Niet met de hand wijzigen.', 'sealformuleRegels', _json(data))
+    uit = _schrijf('sealformule-regels.js', tekst)
+    return f"{uit} ({len(vragen)} vragen, {len(tekst)} tekens)"
 
 
 # --- 4. matrix-regels.js ---
 
 def genereer_matrix():
-    m = _lees_yaml(REPO / 'seal-formule' / 'matrix-k-d.yaml')
-    s = _lees_yaml(REPO / 'seal-formule' / 'kd-per-soort.yaml')
-    data = {
-        'versie': m['versie'],
-        'licentie': m['licentie'],
-        'label': s['label'],
-        'vloer': m['vloer'],
-        'K_regels': m['K_regels'],
-        'D_regels': m['D_regels'],
-        'bsn_grens': m['bsn_grens'],
-        'matrix': m['matrix'],
-        'k4_streefniveau': m['k4_streefniveau'],
-        'atlas_vloer': m['atlas_vloer'],
-        'integriteit5_min': m['integriteit5_min'],
-        'verzwaring': m['verzwaring'],
-        'zeer_gevoelig': m['zeer_gevoelig'],
-        'd_per_gegevenssoort': s['d_per_gegevenssoort'],
-        'soorten': s['soorten'],
-    }
-    uit = SITE_JS / 'matrix-regels.js'
-    _schrijf_cs(
-        uit,
-        '// Gegenereerd door site/tools/maak_matrix.py uit seal-formule/matrix-k-d.yaml en kd-per-soort.yaml. Niet met de hand wijzigen.',
-        'matrixRegels',
-        data,
-        sort_keys=True,
-    )
-    return f"{uit.relative_to(REPO)} ({len(s['soorten'])} soorten)"
+    m = _lees_yaml('seal-formule', 'matrix-k-d.yaml')
+    s = _lees_yaml('seal-formule', 'kd-per-soort.yaml')
+    uit_matrix = ('versie', 'licentie', 'vloer', 'K_regels', 'D_regels', 'bsn_grens', 'matrix', 'k4_streefniveau',
+                  'atlas_vloer', 'integriteit5_min', 'verzwaring', 'zeer_gevoelig')
+    data = {sleutel: m[sleutel] for sleutel in uit_matrix}
+    data.update({sleutel: s[sleutel] for sleutel in ('label', 'd_per_gegevenssoort', 'soorten')})
+    kop = ('// Gegenereerd door site/tools/maak_matrix.py uit seal-formule/matrix-k-d.yaml en kd-per-soort.yaml. '
+           'Niet met de hand wijzigen.')
+    uit = _schrijf('matrix-regels.js', _cs(kop, 'matrixRegels', _json(data, sort_keys=True)))
+    return f"{uit} ({len(s['soorten'])} soorten)"
 
 
 # --- 5. vergelijkbare-tenders.js ---
 
-def genereer_vergelijkbare_tenders(max_per_soort=60):
+def genereer_vergelijkbare_tenders():
     import openpyxl
 
     bron = REPO / 'onderzoek' / 'tenders-ingedeeld.xlsx'
@@ -403,20 +350,15 @@ def genereer_vergelijkbare_tenders(max_per_soort=60):
     per = {}
     wb = openpyxl.load_workbook(bron, read_only=True)
     try:
-        ws = wb['Tenders']
-        for i, rij in enumerate(ws.iter_rows(values_only=True)):
+        for i, rij in enumerate(wb['Tenders'].iter_rows(values_only=True)):
             if i == 0:
                 continue
             org, _, titel, datum, _, cpvo, url, sid, _, _, zek, _, _ = rij[:13]
             if not sid or sid == 'buiten-indeling' or not titel or not url:
                 continue
             per.setdefault(sid, []).append((
-                rang.get(zek, 3),
-                str(datum or '')[:10],
-                str(titel).strip(),
-                str(org or '').strip(),
-                str(cpvo or '').strip(),
-                str(url).strip(),
+                rang.get(zek, 3), str(datum or '')[:10], str(titel).strip(),
+                str(org or '').strip(), str(cpvo or '').strip(), str(url).strip(),
             ))
     finally:
         wb.close()
@@ -424,31 +366,29 @@ def genereer_vergelijkbare_tenders(max_per_soort=60):
     orgs, cpvs = {}, {}
 
     def idx(tabel, waarde):
-        if waarde not in tabel:
-            tabel[waarde] = len(tabel)
-        return tabel[waarde]
+        return tabel.setdefault(waarde, len(tabel))
 
     data = {}
     for sid in sorted(per):
+        # zekerste eerst, dan nieuwste datum, dan titel en url
         rijen = sorted(per[sid], key=lambda t: (t[0], tuple(-ord(c) for c in t[1]), t[2], t[5]))
         uit_lijst, gezien = [], set()
         for _, d, titel, org, cpvo, url in rijen:
             if titel.lower() in gezien:
                 continue
             gezien.add(titel.lower())
-            u = url[len(pref):] if url.startswith(pref) else url
-            uit_lijst.append([titel[:110], idx(orgs, org), int(d[:4]) if d[:4].isdigit() else 0, idx(cpvs, cpvo), u])
-            if len(uit_lijst) >= max_per_soort:
+            jaar = int(d[:4]) if d[:4].isdigit() else 0
+            uit_lijst.append([titel[:110], idx(orgs, org), jaar, idx(cpvs, cpvo), url.removeprefix(pref)])
+            if len(uit_lijst) >= 60:     # hooguit zoveel voorbeelden per soort
                 break
         data[sid] = uit_lijst
 
-    uit = SITE_JS / 'vergelijkbare-tenders.js'
-    kop = (
-        '// GEGENEREERD door tools/maak_vergelijkbare_tenders.py uit onderzoek/tenders-ingedeeld.xlsx. Niet met de hand wijzigen.\n'
-        '// t[tendersoort] = [titel, organisatie-index, jaar, cpv-omschrijving-index, tenderned-id]'
-    )
-    _schrijf_cs(uit, kop, 'vergelijkbareTenders', {'o': list(orgs), 'c': list(cpvs), 'p': pref, 't': data}, eenregel=True)
-    return f'{uit.relative_to(REPO)} ({sum(len(v) for v in data.values())} tenders, {len(data)} soorten)'
+    kop = ('// GEGENEREERD door tools/maak_vergelijkbare_tenders.py uit onderzoek/tenders-ingedeeld.xlsx. '
+           'Niet met de hand wijzigen.\n'
+           '// t[tendersoort] = [titel, organisatie-index, jaar, cpv-omschrijving-index, tenderned-id]')
+    payload = _json({'o': list(orgs), 'c': list(cpvs), 'p': pref, 't': data})
+    uit = _schrijf('vergelijkbare-tenders.js', _cs(kop, 'vergelijkbareTenders', payload, eenregel=True))
+    return f'{uit} ({sum(len(v) for v in data.values())} tenders, {len(data)} soorten)'
 
 
 # --- 6. kantoor-status.js ---
@@ -456,32 +396,17 @@ def genereer_vergelijkbare_tenders(max_per_soort=60):
 def genereer_kantoor_status():
     """Genereert site/js/kantoor-status.js uit wetwacht/data/ of anders wetwacht/demo/data/."""
     uit = SITE_JS / 'kantoor-status.js'
-    data_bron = REPO / 'wetwacht' / 'data' / 'voorstellen.json'
-    demo_bron = REPO / 'wetwacht' / 'demo' / 'data' / 'voorstellen.json'
-    if not data_bron.exists() and not demo_bron.exists():
+    bron = next((b for b in ('wetwacht/data', 'wetwacht/demo/data') if (REPO / b / 'voorstellen.json').exists()), None)
+    if not bron:
         raise FileNotFoundError('Geen Wetwacht-voorstellen gevonden in wetwacht/data/ of wetwacht/demo/data/')
-    res = subprocess.run(
-        [sys.executable, '-m', 'wetwacht', 'sitestatus', '--uit', str(uit)],
-        cwd=str(REPO),
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    bron_label = 'wetwacht/data' if data_bron.exists() else 'wetwacht/demo/data'
-    return f'{uit.relative_to(REPO)} (uit {bron_label}; {res.stdout.strip()})'
+    melding = _draai(sys.executable, '-m', 'wetwacht', 'sitestatus', '--uit', str(uit))
+    return f'{uit.relative_to(REPO)} (uit {bron}; {melding})'
 
 
 # --- 7. bijlagen-data.js ---
 
 def genereer_bijlagen():
-    res = subprocess.run(
-        ['node', str(HIER / 'maak_bijlagen.mjs')],
-        cwd=str(REPO),
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    return res.stdout.strip()
+    return _draai('node', str(HIER / 'maak_bijlagen.mjs'))
 
 
 STAPPEN = {
@@ -496,23 +421,20 @@ STAPPEN = {
 
 
 def genereer_alles(alleen=None, stil=False):
-    namen = [alleen] if alleen else list(STAPPEN)
     regels = []
-    for naam in namen:
+    for naam in [alleen] if alleen else STAPPEN:
         if naam not in STAPPEN:
             raise ValueError(f'Onbekende site-generator: {naam}. Kies uit: {", ".join(STAPPEN)}')
-        melding = STAPPEN[naam]()
-        regels.append(melding)
+        regels.append(STAPPEN[naam]())
         if not stil:
-            print(f'  {naam}: {melding}')
+            print(f'  {naam}: {regels[-1]}')
     return regels
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description='Genereer afgeleide JS-databestanden voor site/js/.')
     p.add_argument('--alleen', choices=list(STAPPEN), help='Draai slechts één generator.')
-    a = p.parse_args(argv)
-    genereer_alles(alleen=a.alleen)
+    genereer_alles(alleen=p.parse_args(argv).alleen)
     return 0
 
 

@@ -22,27 +22,22 @@ from datetime import date, timedelta
 API = "https://api.github.com"
 MAX_PAGINAS = 10  # hooguit 1000 commits; genoeg voor een indicatie
 
-# Vaste tabel: woord in de locatie -> ISO-landcode. Uitbreiden = bewuste keuze.
-LANDEN = {
-    "netherlands": "NL", "nederland": "NL", "amsterdam": "NL", "rotterdam": "NL", "utrecht": "NL",
-    "the hague": "NL", "den haag": "NL", "eindhoven": "NL", "groningen": "NL", "delft": "NL",
-    "germany": "DE", "deutschland": "DE", "berlin": "DE", "munich": "DE", "münchen": "DE", "hamburg": "DE",
-    "france": "FR", "paris": "FR", "lyon": "FR", "belgium": "BE", "belgië": "BE", "brussels": "BE",
-    "brussel": "BE", "antwerp": "BE", "gent": "BE", "ghent": "BE", "luxembourg": "LU",
-    "austria": "AT", "vienna": "AT", "wien": "AT", "switzerland": "CH", "zurich": "CH", "zürich": "CH",
-    "spain": "ES", "madrid": "ES", "barcelona": "ES", "italy": "IT", "rome": "IT", "milan": "IT",
-    "portugal": "PT", "lisbon": "PT", "ireland": "IE", "dublin": "IE", "denmark": "DK",
-    "copenhagen": "DK", "sweden": "SE", "stockholm": "SE", "norway": "NO", "oslo": "NO",
-    "finland": "FI", "helsinki": "FI", "poland": "PL", "warsaw": "PL", "czech": "CZ", "prague": "CZ",
-    "estonia": "EE", "tallinn": "EE", "greece": "GR", "athens": "GR", "hungary": "HU", "budapest": "HU",
-    "romania": "RO", "bulgaria": "BG", "croatia": "HR", "slovenia": "SI", "slovakia": "SK",
-    "latvia": "LV", "lithuania": "LT", "iceland": "IS", "united kingdom": "GB", "london": "GB",
-    "uk": "GB", "england": "GB", "usa": "US", "united states": "US", "san francisco": "US",
-    "new york": "US", "seattle": "US", "california": "US", "canada": "CA", "toronto": "CA",
-    "china": "CN", "beijing": "CN", "shanghai": "CN", "india": "IN", "bangalore": "IN",
-    "bengaluru": "IN", "japan": "JP", "tokyo": "JP", "brazil": "BR", "australia": "AU",
-    "russia": "RU", "moscow": "RU", "ukraine": "UA", "kyiv": "UA", "israel": "IL",
+# Vaste tabel: ISO-landcode -> woorden in de locatie. Uitbreiden = bewuste keuze.
+PER_LAND = {
+    "NL": "netherlands, nederland, amsterdam, rotterdam, utrecht, the hague, den haag, eindhoven, groningen, delft",
+    "DE": "germany, deutschland, berlin, munich, münchen, hamburg",
+    "FR": "france, paris, lyon", "BE": "belgium, belgië, brussels, brussel, antwerp, gent, ghent", "LU": "luxembourg",
+    "AT": "austria, vienna, wien", "CH": "switzerland, zurich, zürich", "ES": "spain, madrid, barcelona",
+    "IT": "italy, rome, milan", "PT": "portugal, lisbon", "IE": "ireland, dublin", "DK": "denmark, copenhagen",
+    "SE": "sweden, stockholm", "NO": "norway, oslo", "FI": "finland, helsinki", "PL": "poland, warsaw",
+    "CZ": "czech, prague", "EE": "estonia, tallinn", "GR": "greece, athens", "HU": "hungary, budapest",
+    "RO": "romania", "BG": "bulgaria", "HR": "croatia", "SI": "slovenia", "SK": "slovakia", "LV": "latvia",
+    "LT": "lithuania", "IS": "iceland", "GB": "united kingdom, london, uk, england",
+    "US": "usa, united states, san francisco, new york, seattle, california", "CA": "canada, toronto",
+    "CN": "china, beijing, shanghai", "IN": "india, bangalore, bengaluru", "JP": "japan, tokyo", "BR": "brazil",
+    "AU": "australia", "RU": "russia, moscow", "UA": "ukraine, kyiv", "IL": "israel",
 }
+LANDEN = {woord: code for code, woorden in PER_LAND.items() for woord in woorden.split(", ")}
 
 
 def land_uit_locatie(locatie):
