@@ -121,10 +121,9 @@ function metTerugvalFormule(fn) {
     });
   });
 
-  test('"Ik weet het niveau al" blijft in de code; de lichte route staat uit tenzij CS.lichteRouteActief', function () {
+  test('"Ik weet het niveau al" blijft in de code; een tendersoort met korte vragen houdt de stap Indeling', function () {
     var licht = H.maakState({ tender: 'fys-bouw', organisatie: 'Gemeente Test' });
-    assert.strictEqual(!!scherm('indeling').overslaan(licht), false, 'lichte route staat uit');
-    CS.lichteRouteActief = true; assert.strictEqual(scherm('indeling').overslaan(licht), true); CS.lichteRouteActief = false;
+    assert.strictEqual(!!scherm('indeling').overslaan(licht), false, 'er is geen lichte route');
     var zelf = H.maakState({ extra: { ingang: 'zelf', zelf: { niveau: 'profielB', scope: 'saas', omvang: 'klein' } } });
     assert.strictEqual(scherm('indeling').overslaan(zelf), true);
     assert.ok(/SEAL-3: \d+ eisen voor het hele systeem/.test(scherm('resultaat').render(zelf)));
@@ -522,7 +521,7 @@ function metTerugvalFormule(fn) {
   });
 })();
 
-/* ---- Lichte route (uitgeschakelde vlag CS.lichteRouteActief) ---- */
+/* ---- Tendersoorten met alleen korte vragen (CS.tenderinvoer.lichteRoute; de site biedt er geen aparte route meer voor) ---- */
 (function () {
   var yamlPad = path.join(H.SITE_DIR, '..', 'contracten', 'regels', 'invoer-per-tendersoort.yaml');
   var yamlTekst = fs.existsSync(yamlPad) ? fs.readFileSync(yamlPad, 'utf8') : null;
@@ -533,114 +532,56 @@ function metTerugvalFormule(fn) {
     });
     return uit;
   }
-  function stateVoor(tender, extra) {
-    return H.maakState({ tender: tender, organisatie: 'Gemeente Test', extra: extra });
-  }
-  function metLichteRoute(fn) {
-    CS.lichteRouteActief = true;
-    try { return fn(); } finally { CS.lichteRouteActief = false; }
-  }
 
   test('lichte tendersoorten zijn precies die uit de yaml', function () {
-    metLichteRoute(function () {
-      assert.ok(yamlTekst, 'yaml niet gevonden');
-      var verwacht = lichteUitYaml().sort();
-      assert.ok(verwacht.length >= 20);
-      assert.deepStrictEqual(TI.lichteTenders().slice().sort(), verwacht);
-      verwacht.forEach(function (id) { assert.strictEqual(TI.lichteRoute(id).licht, true, id); });
-    });
+    assert.ok(yamlTekst, 'yaml niet gevonden');
+    var verwacht = lichteUitYaml().sort();
+    assert.ok(verwacht.length >= 20);
+    assert.deepStrictEqual(TI.lichteTenders().slice().sort(), verwacht);
+    verwacht.forEach(function (id) { assert.strictEqual(TI.lichteRoute(id).licht, true, id); });
   });
 
   test('zware tendersoort en onbekende invoer geven geen lichte route', function () {
-    metLichteRoute(function () {
-      ['ict-saas', 'ict-maatwerk', '', undefined, 'bestaat-niet', '__proto__', 'constructor'].forEach(function (id) {
-        var r = TI.lichteRoute(id);
-        assert.strictEqual(r.licht, false, String(id)); assert.strictEqual(r.reden, '');
-      });
+    ['ict-saas', 'ict-maatwerk', '', undefined, 'bestaat-niet', '__proto__', 'constructor'].forEach(function (id) {
+      var r = TI.lichteRoute(id);
+      assert.strictEqual(r.licht, false, String(id)); assert.strictEqual(r.reden, '');
     });
   });
 
   test('de reden noemt de tendersoort en de yaml-grond (SEAL-0 of 1)', function () {
-    metLichteRoute(function () {
-      var r = TI.lichteRoute('fys-bouw');
-      var label = CS.tendersoorten.filter(function (t) { return t.id === 'fys-bouw'; })[0].label;
-      assert.ok(r.reden.indexOf(label) >= 0, r.reden);
-      assert.ok(/SEAL-0 of 1/.test(r.reden), r.reden);
-      assert.ok(/maximaal 5 vragen/.test(r.reden), r.reden);
-    });
+    var r = TI.lichteRoute('fys-bouw');
+    var label = CS.tendersoorten.filter(function (t) { return t.id === 'fys-bouw'; })[0].label;
+    assert.ok(r.reden.indexOf(label) >= 0, r.reden);
+    assert.ok(/SEAL-0 of 1/.test(r.reden), r.reden);
+    assert.ok(/maximaal 5 vragen/.test(r.reden), r.reden);
   });
 
   test('lichte route: hooguit 5 korte vragen, geen database, geen bestandsvraag', function () {
-    metLichteRoute(function () {
-      TI.lichteTenders().forEach(function (id) {
-        var v = TI.velden(id);
-        assert.ok(v.length >= 1 && v.length <= 5, id + ': ' + v.length);
-        v.forEach(function (x) { assert.ok(x.label && x.label.length > 0, id + ' ' + x.id); });
-      });
+    TI.lichteTenders().forEach(function (id) {
+      var v = TI.velden(id);
+      assert.ok(v.length >= 1 && v.length <= 5, id + ': ' + v.length);
+      v.forEach(function (x) { assert.ok(x.label && x.label.length > 0, id + ' ' + x.id); });
     });
   });
 
   test('uitkomst is deterministisch en onafhankelijk van een taalmodel', function () {
-    metLichteRoute(function () {
-      var calls = 0;
-      globalThis.claude = { use: async function () { calls++; throw new Error('mag niet'); } };
-      try {
-        var w = { omschrijving: 'Schoonmaak', persoonsgegevens: true };
-        var a = JSON.stringify(TI.naarKolommen('fac-schoonmaak', w));
-        var b = JSON.stringify(TI.naarKolommen('fac-schoonmaak', w));
-        assert.strictEqual(a, b); assert.strictEqual(calls, 0);
-        assert.strictEqual(TI.lichteRoute('fac-schoonmaak').reden, TI.lichteRoute('fac-schoonmaak').reden);
-      } finally { delete globalThis.claude; }
-    });
+    var calls = 0;
+    globalThis.claude = { use: async function () { calls++; throw new Error('mag niet'); } };
+    try {
+      var w = { omschrijving: 'Schoonmaak', persoonsgegevens: true };
+      var a = JSON.stringify(TI.naarKolommen('fac-schoonmaak', w));
+      var b = JSON.stringify(TI.naarKolommen('fac-schoonmaak', w));
+      assert.strictEqual(a, b); assert.strictEqual(calls, 0);
+      assert.strictEqual(TI.lichteRoute('fac-schoonmaak').reden, TI.lichteRoute('fac-schoonmaak').reden);
+    } finally { delete globalThis.claude; }
   });
 
   test('antwoorden geven kolommen: persoonsgegevens ja geeft persoonsgegevens, nee geeft openbaar', function () {
-    metLichteRoute(function () {
-      var ja = TI.naarKolommen('fac-catering', { omschrijving: 'Lunch', persoonsgegevens: true });
-      assert.ok(ja.some(function (k) { return k.soort === 'persoonsgegevens'; }));
-      var nee = TI.naarKolommen('fac-catering', { omschrijving: 'Lunch', persoonsgegevens: false });
-      assert.ok(nee.length > 0); nee.forEach(function (k) { assert.strictEqual(k.soort, 'openbaar'); });
-      assert.deepStrictEqual(TI.naarKolommen('fac-catering', {}), []);
-    });
-  });
-
-  test('lichte route slaat controle en indeling over, zwaar niet', function () {
-    metLichteRoute(function () {
-      var licht = stateVoor('fys-bouw'), zwaar = stateVoor('ict-saas');
-      assert.strictEqual(CS.lichteRoute(licht), true);
-      assert.strictEqual(CS.lichteRoute(zwaar), false);
-      ['gegevens', 'indeling'].forEach(function (id) {
-        assert.strictEqual(scherm(id).overslaan(licht), true, id);
-        assert.strictEqual(scherm(id).overslaan(zwaar), false, id);
-      });
-      assert.ok(!scherm('aanleveren').overslaan(licht), 'aanleveren blijft voor de korte vragen');
-      assert.strictEqual(scherm('aanleveren').overslaan(stateVoor('fys-bouw', { ingang: 'zelf' })), true);
-    });
-  });
-
-  test('aanleveren in lichte route toont de reden en alleen de vragen', function () {
-    metLichteRoute(function () {
-      var s = stateVoor('inh-advies');
-      var h = scherm('aanleveren').render(s);
-      assert.ok(h.indexOf('id="lichte-route"') >= 0);
-      assert.ok(h.indexOf(TI.lichteRoute('inh-advies').reden.slice(0, 30)) >= 0);
-      assert.ok(h.indexOf('invoer-formulier') >= 0);
-      assert.ok(h.indexOf('name="invoer-wijze"') < 0, 'geen keuze tussen aanlevermanieren');
-      var z = scherm('aanleveren').render(stateVoor('ict-saas'));
-      assert.ok(z.indexOf('id="lichte-route"') < 0);
-      assert.ok(z.indexOf('invoer-wijze-beschrijven') >= 0, 'zware route biedt de samengevoegde wijze: beschrijven, plakken of Word/PDF uploaden');
-    });
-  });
-
-  test('valideer: zonder antwoorden blokkeert, met antwoorden bevestigt de gegevens', function () {
-    metLichteRoute(function () {
-      var s = stateVoor('fys-bouw');
-      assert.ok(scherm('aanleveren').valideer(s).length > 0);
-      s.invoer.waarden = { omschrijving: 'Renovatie', persoonsgegevens: false };
-      s.kolommen = TI.naarKolommen('fys-bouw', s.invoer.waarden);
-      assert.deepStrictEqual(scherm('aanleveren').valideer(s), []);
-      assert.strictEqual(s.gegevensBevestigd, true);
-    });
+    var ja = TI.naarKolommen('fac-catering', { omschrijving: 'Lunch', persoonsgegevens: true });
+    assert.ok(ja.some(function (k) { return k.soort === 'persoonsgegevens'; }));
+    var nee = TI.naarKolommen('fac-catering', { omschrijving: 'Lunch', persoonsgegevens: false });
+    assert.ok(nee.length > 0); nee.forEach(function (k) { assert.strictEqual(k.soort, 'openbaar'); });
+    assert.deepStrictEqual(TI.naarKolommen('fac-catering', {}), []);
   });
 })();
 

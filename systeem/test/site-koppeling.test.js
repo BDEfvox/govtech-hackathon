@@ -255,21 +255,6 @@ test('meetbaar: de scope uit de korte vragen ("Wat koopt u in?") gaat mee, net a
   valideerAanvraag(structuredClone(body), { aantalClausules: deps.clausules.aantal });
 }));
 
-test('de lichte route heeft geen selectie voor het hele systeem en dus geen paneel', () => metSite(() => {
-  const state = stateVoor(casusVan('zaaksysteem'));
-  state.aankoop.tender = CS.tenderinvoer.lichteTenders()[0];
-  // De lichte route is in de nieuwe site verborgen (CS.lichteRouteActief !== true) maar bestaat nog; zet haar hier
-  // tijdelijk aan, zodat de test de route bewaakt voor de dag dat ze weer aan gaat.
-  const vorigeActief = CS.lichteRouteActief;
-  CS.lichteRouteActief = true;
-  try {
-    assert.equal(CS.lichteRoute(state), true);
-    assert.ok(!scherm('resultaat').render(state).includes('id="os-sectie"'));
-  } finally {
-    if (vorigeActief === undefined) delete CS.lichteRouteActief; else CS.lichteRouteActief = vorigeActief;
-  }
-}));
-
 test('meetbaar: de toetsvragen in het paneel zijn die van ons systeem, met dezelfde antwoord-ids', () => {
   const bron = fs.readFileSync(path.join(REPO, 'systeem', 'src', 'toets-b.js'), 'utf8');
   for (const v of CS.onsSysteem.toetsvragen) {

@@ -164,16 +164,8 @@
     if (typeof i.bron !== 'string') i.bron = '';
     return i;
   }
-  // Lichte route volgens de yaml (CS.tenderinvoer.lichteRoute): alleen de korte vragen, zonder controle- en indelingsstap.
-  function lichteRouteVan(state) {
-    var ti = CS.tenderinvoer;
-    if (CS.lichteRouteActief !== true || !ti || typeof ti.lichteRoute !== 'function' || !state || state.ingang === 'zelf') return { licht: false, reden: '', label: '' };
-    return ti.lichteRoute((state.aankoop || {}).tender || '');
-  }
-  CS.lichteRoute = function (state) { return lichteRouteVan(state).licht === true; };
 
   function wijzeVan(state) {
-    if (lichteRouteVan(state).licht) return 'vragen';
     var w = invoerVan(state).wijze;
     if (w) return w;
     if (state.invoer.omgezet) return 'beschrijven';
@@ -1216,10 +1208,6 @@
 
   function aanleverenRender(state) {
     var w = wijzeVan(state);
-    var lr = lichteRouteVan(state);
-    if (lr.licht) {
-      return '<div class="melding melding--info" id="lichte-route"><p>' + esc(lr.reden) + '</p></div>' + invoerHtml(state, 'vragen');
-    }
     // Standaard: de soorten gegevens die bij de tender horen, met vinkjes. Al het andere staat in "Meer".
     var andere = !afgeleidActief(state), lijst = andere ? [] : afgeleideGegevens(state), uit = gegevensUitLijst(state);
     var h = lijst.length ? '<ul class="lijst lijst--vinkjes" id="gegevens-afgeleid">' + lijst.map(function (g) {
@@ -1565,15 +1553,10 @@
     render: aanleverenRender,
     koppel: aanleverenKoppel,
     valideer: function (state) {
-      if (afgeleidActief(state) && !lichteRouteVan(state).licht) bouwKolommen(state);   // de lijst volgt de actuele tender en richtlijnen
+      if (afgeleidActief(state)) bouwKolommen(state);   // de lijst volgt de actuele tender en richtlijnen
       if ((state.kolommen || []).length > 0) {
-        if (!lichteRouteVan(state).licht && !state.kolommen.some(function (k) { return k.soort === 'onbekend'; })) {
+        if (!state.kolommen.some(function (k) { return k.soort === 'onbekend'; })) {
           // Niets onbekends: de stap Controle valt weg.
-          state.gegevensBevestigd = true;
-          if (CS.geheugen) CS.geheugen.bewaar(state);
-        }
-        if (lichteRouteVan(state).licht) {
-          // Lichte route: de controle- en indelingsstap vervallen, de vaste regels rekenen direct met de antwoorden.
           state.gegevensBevestigd = true;
           if (CS.geheugen) CS.geheugen.bewaar(state);
         }

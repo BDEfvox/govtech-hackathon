@@ -379,7 +379,6 @@
   /* ================= SCHERM resultaat ================= */
   function aanleveringTekst(state) {
     var delen = [];
-    if (typeof CS.lichteRoute === 'function' && CS.lichteRoute(state)) return 'korte vragen (lichte route)';
     var b = state.bestand;
     if (b && b.bestandsnaam && b.soort !== 'handmatig') { delen.push(b.bestandsnaam); }
     if (lijstVan(state.gekozenItems).length || state.aanlevering === 'kiezen' || (b && b.soort === 'handmatig')) {
@@ -703,9 +702,9 @@
     l.forEach(function (c) { lijstVan(c.kolommen).forEach(function (e) { if (e && e.kolom) uit.push(e.kolom); }); });
     return uit;
   }
-  // Is dit de gegevensroute met selectie (niet de lichte route, niet "Ik weet het niveau al")?
+  // Is dit de gegevensroute met selectie (niet "Ik weet het niveau al")?
   function gegevensSelectie(state) {
-    return !!state && state.ingang !== 'zelf' && !(typeof CS.lichteRoute === 'function' && CS.lichteRoute(state)) && !!CS.selectie && !!CS.selectieregels;
+    return !!state && state.ingang !== 'zelf' && !!CS.selectie && !!CS.selectieregels;
   }
 
   // SVB-maatregelen van dit niveau (28, 72 of 113) met bestemming: opgenomen in de eisen, of niet opgenomen met reden.
@@ -1392,11 +1391,6 @@
   CS.schermen.forEach(function (s) {
     if (s.id === 'aanleveren' || s.id === 'gegevens' || s.id === 'indeling') {
       s.overslaan = function (state) { return !!state && state.ingang === 'zelf'; };
-    }
-    // Lichte route (yaml): controle en indeling vervallen; aanleveren blijft voor de korte vragen.
-    if (s.id === 'gegevens' || s.id === 'indeling') {
-      var eerder = s.overslaan;
-      s.overslaan = function (state) { return eerder(state) || (typeof CS.lichteRoute === 'function' && CS.lichteRoute(state)); };
     }
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
