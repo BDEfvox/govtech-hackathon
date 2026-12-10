@@ -55,6 +55,21 @@ en `mockUitleg`; het PvE zegt het in de tekst (`meta.mock`, een regel in Markdow
 Er is geen aanmelding: wie het `id` kent, kan het resultaat lezen en beoordelen. `door` is een opgegeven naam, geen
 geverifieerde identiteit.
 
+## Limiet
+
+De Worker staat open zonder aanmelding, dus de eindpunten die een betaald taalmodel aanroepen hebben een limiet
+(`src/limiet.js`): `POST /api/tenderspecifiek`, `POST /api/meetbaar` en `POST /api/meetbaar/:id/metis-clausules`.
+Oordelen, profielwijzigingen en alle andere paden tellen niet.
+
+- Per IP-adres hoogstens 20 verzoeken per 10 minuten, samen voor deze eindpunten.
+- Voor iedereen samen hoogstens 400 verzoeken per dag (UTC). Per IP geweigerde verzoeken tellen daar niet in mee.
+- Vaste vensters: rond een grens kunnen kort na elkaar tweemaal zoveel verzoeken doorgaan.
+
+Daarboven: HTTP 429 met `{ "fout": "… Probeer het over … opnieuw.", "code": "te_veel_verzoeken" }` en de header
+`Retry-After` (seconden). Kan de teller niet worden gelezen of geschreven, dan gaat het verzoek bewust door, met de
+header `X-Limiet: niet-gecontroleerd` en de fout in het log. In D1 staat een hash van het IP-adres (een pseudoniem).
+Lokaal telt de server in het geheugen; `--zonder-limiet` zet de limiet uit.
+
 ## Draaien
 
 - Lokaal: `cd systeem && npm start` → http://localhost:8787 levert `sites/wizard/` en `/api/*`. Met `-- --mock` zonder sleutel en netwerk.
