@@ -171,8 +171,10 @@ paar('--link', '#ffffff', 4.5);
 ['--knop', '--knop-hover', '--logoblauw'].forEach(function (achter) { paar('#ffffff', achter, 4.5); });
 paar('--rand-invoer', '#ffffff', 3);
 
-// 8 en 9. De losse versie.
-var dist = lees('dist/index.html');
+// 8 en 9. De losse versie. dist/ is bouwuitvoer en staat niet in git: deze controles draaien alleen
+// als de pagina gebouwd is (python3 site/bouw.py). De CI bouwt eerst en draait dan deze test.
+var dist = bestaat('dist/index.html') ? lees('dist/index.html') : null;
+if (dist === null) console.log('dist/index.html is niet gebouwd; de controles op de losse versie zijn overgeslagen.');
 if (dist !== null) {
   ['<link rel="stylesheet"', '<script src=', 'url("lettertypen/'].forEach(function (verboden) {
     var i = dist.indexOf(verboden);

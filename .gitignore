@@ -12,3 +12,6 @@ systeem/data/casussen.json
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Bouwuitvoer: maak opnieuw met python3 site/bouw.py
+site/dist/
