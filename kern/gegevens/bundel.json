@@ -1,5 +1,5 @@
 {
- "versie": "2026-12-09.04aea94b",
+ "versie": "2026-12-09.183a66d7",
  "bronbestanden": [
   {
    "pad": "contracten/generator/bron/tendersoorten.yaml",
@@ -23,7 +23,7 @@
   },
   {
    "pad": "kern/gegevens/gegevenssoorten.yaml",
-   "sha256": "2e261009fca57bde2628b61652fb5742bf9051aa49b293e23edf2fd6eec89cf4"
+   "sha256": "45b59f2a729f4f6407f615a3cf2c8f8d5444606b81c8175226825dab41042b5e"
   },
   {
    "pad": "kern/gegevens/herkenning.yaml",
@@ -1480,8 +1480,7 @@
    "trefwoorden": [
     "bedrijfsvertrouwelijk*",
     "bedrijfsgevoelig*",
-    "offertes",
-    "tarieven"
+    "concurrentiegevoelig*"
    ]
   },
   {
@@ -1548,10 +1547,11 @@
    "trefwoorden": [
     "inkomen",
     "inkomens",
+    "inkomensgegevens",
     "salaris*",
     "loonstrook",
     "loonstroken",
-    "vermogen",
+    "vermogenstoets",
     "bankrekening*",
     "iban",
     "rekeningnummer*"
@@ -1568,12 +1568,10 @@
    "trefwoorden": [
     "inloggegevens",
     "wachtwoord*",
-    "token",
-    "tokens",
     "api-sleutel",
     "api-sleutels",
-    "certificaat",
-    "certificaten"
+    "privesleutel*",
+    "versleutelingssleutel*"
    ]
   },
   {

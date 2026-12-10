@@ -1,7 +1,7 @@
 // GEGENEREERD door kern/bouw_bundel.py uit de bronbestanden in BUNDEL.bronbestanden. Niet met de hand wijzigen.
 // Concept, opgesteld met hulp van AI; geen juridisch advies.
 export const BUNDEL = {
- "versie": "2026-12-09.04aea94b",
+ "versie": "2026-12-09.183a66d7",
  "bronbestanden": [
   {
    "pad": "contracten/generator/bron/tendersoorten.yaml",
@@ -25,7 +25,7 @@ export const BUNDEL = {
   },
   {
    "pad": "kern/gegevens/gegevenssoorten.yaml",
-   "sha256": "2e261009fca57bde2628b61652fb5742bf9051aa49b293e23edf2fd6eec89cf4"
+   "sha256": "45b59f2a729f4f6407f615a3cf2c8f8d5444606b81c8175226825dab41042b5e"
   },
   {
    "pad": "kern/gegevens/herkenning.yaml",
@@ -1482,8 +1482,7 @@ export const BUNDEL = {
    "trefwoorden": [
     "bedrijfsvertrouwelijk*",
     "bedrijfsgevoelig*",
-    "offertes",
-    "tarieven"
+    "concurrentiegevoelig*"
    ]
   },
   {
@@ -1550,10 +1549,11 @@ export const BUNDEL = {
    "trefwoorden": [
     "inkomen",
     "inkomens",
+    "inkomensgegevens",
     "salaris*",
     "loonstrook",
     "loonstroken",
-    "vermogen",
+    "vermogenstoets",
     "bankrekening*",
     "iban",
     "rekeningnummer*"
@@ -1570,12 +1570,10 @@ export const BUNDEL = {
    "trefwoorden": [
     "inloggegevens",
     "wachtwoord*",
-    "token",
-    "tokens",
     "api-sleutel",
     "api-sleutels",
-    "certificaat",
-    "certificaten"
+    "privesleutel*",
+    "versleutelingssleutel*"
    ]
   },
   {

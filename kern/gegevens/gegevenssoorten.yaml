@@ -15,7 +15,7 @@ soorten:
     naam: Interne of vertrouwelijke bedrijfsinformatie
     voorbeeld: offertes en tarieven in een aanbesteding, interne stukken die bij wet of afspraak geheim blijven
     regels: [D-V6]
-    trefwoorden: [bedrijfsvertrouwelijk*, bedrijfsgevoelig*, offertes, tarieven]
+    trefwoorden: [bedrijfsvertrouwelijk*, bedrijfsgevoelig*, concurrentiegevoelig*]
   - id: persoonsgegevens
     naam: Gegevens over mensen
     voorbeeld: namen, adressen, e-mail, dossiers van inwoners of medewerkers
@@ -32,12 +32,12 @@ soorten:
     naam: Financiële gegevens van mensen
     voorbeeld: inkomen, salaris, schulden, bankrekeningnummers, vermogen
     regels: [D-FIN]
-    trefwoorden: [inkomen, inkomens, salaris*, loonstrook, loonstroken, vermogen, bankrekening*, iban, rekeningnummer*]
+    trefwoorden: [inkomen, inkomens, inkomensgegevens, salaris*, loonstrook, loonstroken, vermogenstoets, bankrekening*, iban, rekeningnummer*]
   - id: inloggegevens
     naam: Inloggegevens en sleutels
     voorbeeld: wachtwoorden, tokens, certificaten, versleutelingssleutels
     regels: [D-FIN]
-    trefwoorden: [inloggegevens, wachtwoord*, token, tokens, api-sleutel, api-sleutels, certificaat, certificaten]
+    trefwoorden: [inloggegevens, wachtwoord*, api-sleutel, api-sleutels, privesleutel*, versleutelingssleutel*]
   - id: bestuurlijk_geheim
     naam: Vertrouwelijke bestuurlijke informatie
     voorbeeld: geheime grondaankoop, stukken waarop de raad geheimhouding heeft gelegd
