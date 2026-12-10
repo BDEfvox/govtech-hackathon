@@ -16,8 +16,10 @@ import { stelVoor } from './naslag.js';
 /** @typedef {import('./typen.js').Niveau} Niveau */
 
 const ANTWOORDEN = ['ja', 'nee', 'weet-ik-niet'];
-const BRON_MATRIX = 'seal-formule/matrix-k-d.yaml';
-const BRON_SOORT = 'seal-formule/kd-per-soort.yaml';
+// De vindplaats van een rekenregel. Het is een regel van dit systeem en geen wet; de tekst zegt dat, zodat een scherm
+// dat "bron" toont niets anders suggereert.
+const BRON_MATRIX = 'rekenregels van dit systeem, seal-formule/matrix-k-d.yaml';
+const BRON_SOORT = 'rekenregels van dit systeem, seal-formule/kd-per-soort.yaml';
 // MATRIX-K-D.md §5, "zeer gevoelig en moeilijk vervangbaar". De voorwaarden staan niet in matrix-k-d.yaml
 // (daar alleen 'waarom'); zolang dat zo is staan ze hier op één plek, gelijk aan matrix.py.
 const ZEER_GEVOELIG = { D: 3, kVanaf: 2, bandVanaf: 3, streef: 4 };
@@ -135,7 +137,7 @@ export function bepaalNiveau(bundel, invoer) {
       uitleg: vul(kSoort ? t.stappen.K : t.stappen.K_onbekend, { soort: kSoort?.soort.naam, k: kNaam(naK) }), invoer: [kInvoer] });
   });
   if (perSoort.length > 1) {
-    stappen.push({ stap: 'K', regel: 'K-MEERDERE-SOORTEN', uitkomst: 'K' + K, bron: 'kern/ONTWERP.md §9 (besluit 10 december 2026); zoals contracten/regels/selecteer.py',
+    stappen.push({ stap: 'K', regel: 'K-MEERDERE-SOORTEN', uitkomst: 'K' + K, bron: 'ontwerp van dit systeem, kern/ONTWERP.md §9 (besluit 10 december 2026); zoals contracten/regels/selecteer.py',
       reden: 'De opdracht omvat meer soorten inkoop (' + perSoort.map((s) => s.soort.naam + ': K' + s.k.K).join('; ') + '). De hoogste telt.',
       uitleg: vul(t.stappen.K_meerdere, { soort: kSoort.soort.naam, k: kNaam(K) }), invoer: perSoort.map(soortInvoer) });
   }

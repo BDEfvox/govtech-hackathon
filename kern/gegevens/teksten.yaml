@@ -148,25 +148,25 @@ begrippen:
       clouddienst is van zeggenschap van buiten de Europese Unie. Hoe hoger het niveau, hoe meer van de gegevens, het
       beheer en de techniek onder Europees recht en in Europese handen moet zijn; dit systeem vraagt nooit minder dan
       niveau 2.
-    bron: Europese Commissie, Cloud Sovereignty Framework (SEAL-niveaus); seal-formule/MATRIX-K-D.md
+    bron: Europese Commissie, Cloud Sovereignty Framework (SEAL-niveaus); de rekenregels van dit systeem (seal-formule/MATRIX-K-D.md)
   - id: k
     naam: K (kritikaliteit)
     uitleg: >-
       K zegt hoe lang uw organisatie zonder deze dienst kan: van K1 (een week of langer) tot K4 (geen uur). K staat
       vast per soort inkoop, zodat dezelfde soort overal hetzelfde uitkomt.
-    bron: seal-formule/MATRIX-K-D.md, hoofdstuk 0 en 2
+    bron: De rekenregels van dit systeem, geen wet (seal-formule/MATRIX-K-D.md, hoofdstuk 0 en 2)
   - id: d
     naam: D (gegevensklasse)
     uitleg: >-
       D zegt hoe erg het is als de gegevens op straat komen te liggen: van D1 (openbare gegevens) tot D4 (levens of de
       staat in gevaar). Bevat een tender meer soorten gegevens, dan telt de zwaarste.
-    bron: seal-formule/MATRIX-K-D.md, hoofdstuk 0 en 3
+    bron: De rekenregels van dit systeem, geen wet (seal-formule/MATRIX-K-D.md, hoofdstuk 0 en 3)
   - id: streefniveau
     naam: Streefniveau
     uitleg: >-
       Het streefniveau ligt hoger dan de harde eis: een aanbieder hoeft het niet te halen, maar wie het haalt krijgt
       extra punten bij de gunning.
-    bron: seal-formule/MATRIX-K-D.md, hoofdstuk 4 (besluit over K4)
+    bron: De rekenregels van dit systeem, geen wet (seal-formule/MATRIX-K-D.md, hoofdstuk 4, besluit over K4)
   - id: gunning
     naam: Gunning
     uitleg: Gunning is het kiezen van de winnende inschrijving; een gunningscriterium bepaalt waarvoor een inschrijver punten krijgt.
@@ -174,19 +174,19 @@ begrippen:
   - id: tendersoort
     naam: Soort inkoop (tendersoort)
     uitleg: De soort inkoop is wat u uit de lijst kiest, bijvoorbeeld een zaaksysteem; zij bepaalt K en welke eisen bij de opdracht horen.
-    bron: contracten/generator/bron/tendersoorten.yaml
+    bron: De lijst met soorten inkoop van dit systeem (contracten/generator/bron/tendersoorten.yaml)
   - id: eisenset
     naam: Eisenset
     uitleg: De eisenset is de lijst eisen die voor deze tender geldt, door vaste regels gekozen uit de bibliotheek, plus wat u zelf toevoegt.
-    bron: kern/ONTWERP.md, paragraaf 4
+    bron: Het ontwerp van dit systeem (kern/ONTWERP.md, paragraaf 4)
   - id: bibliotheek
     naam: Bibliotheek
     uitleg: De bibliotheek is de vaste verzameling eisen waaruit de regels kiezen; het Kantoor beheert haar.
-    bron: contracten/regels/eisen.yaml; docs/workflow/README.md
+    bron: De eisenbibliotheek en de werkwijze van dit systeem (contracten/regels/eisen.yaml; docs/workflow/README.md)
   - id: open-plek
     naam: Open plek
     uitleg: "Een open plek is een plaats in een eis waar u zelf nog iets moet invullen, bijvoorbeeld een termijn; in de tekst staat dan [INVULLEN: …]."
-    bron: kern/ONTWERP.md, paragraaf 4
+    bron: Het ontwerp van dit systeem (kern/ONTWERP.md, paragraaf 4)
   - id: bsn
     naam: BSN
     uitleg: Het BSN (burgerservicenummer) is het persoonsnummer waarmee de overheid iemand in haar administratie herkent.
@@ -210,15 +210,15 @@ begrippen:
   - id: kantoor
     naam: Het Kantoor
     uitleg: Het Kantoor is de centrale groep juristen die elke eis beoordeelt en beslist of een wijziging voor iedereen gaat gelden.
-    bron: docs/workflow/README.md
+    bron: De werkwijze van dit systeem (docs/workflow/README.md)
   - id: rechtmatig
     naam: Rechtmatig
     uitleg: Rechtmatig betekent hier dat een jurist van het Kantoor de eis heeft beoordeeld en vindt dat u haar mag stellen.
-    bron: docs/workflow/README.md
+    bron: De werkwijze van dit systeem (docs/workflow/README.md)
   - id: definitief
     naam: Concept en definitief
     uitleg: Een concept kunt u bekijken en downloaden; definitief maken kan pas als het Kantoor elke eis heeft beoordeeld.
-    bron: docs/workflow/README.md, stap 9
+    bron: De werkwijze van dit systeem (docs/workflow/README.md, stap 9)
 
 # Korte namen voor de leveringsmodellen (de volledige omschrijving staat in contracten/regels/selectie.yaml).
 kort:
