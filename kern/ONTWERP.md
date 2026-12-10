@@ -24,7 +24,7 @@ Elke module heeft één verantwoordelijkheid en krijgt de gegevensbundel als eer
 | `document.js` | Van dossier naar `Document`, met de tellingen | `maakDocument` | |
 | `export/markdown.js`, `csv.js`, `html.js`, `docx.js` | Van `Document` naar een bestand | `exporteer` | |
 
-Buiten de kern (de schil): `bouw_bundel.py` (maakt de bundel), `bundel.mjs` (maakt `dist/kern.js`), de API in `systeem/`, de schermen in `schermen/`. De schil levert tijd (`Door.wanneer`), opslag en het taalmodel; de kern vraagt er nooit zelf om.
+Buiten de kern (de schil): `bouw_bundel.py` (maakt de bundel), `bundel.mjs` (maakt `dist/kern.js`), de API in `systeem/`, de schermen in `sites/schermen/`. De schil levert tijd (`Door.wanneer`), opslag en het taalmodel; de kern vraagt er nooit zelf om.
 
 **Kernregel: één functie rekent het dossier uit.** `herbereken(bundel, dossier)` in `dossier.js` is de enige plek waar niveau, eisen en poort worden gezet: `bepaalNiveau(invoer)` → wijzigingen van het niveau toepassen → `kiesEisen(invoer, geldend, bibliotheekstand)` → wijzigingen van eisen toepassen → oordelen over open plekken en "ligt bij het Kantoor" meenemen van de vorige stand → `magDefinitief`. Elke functie die iets verandert, eindigt daar. Daardoor kan een dossier niet half bijgewerkt zijn.
 
@@ -41,9 +41,9 @@ De bronbestanden blijven de YAML- en tekstbestanden die er zijn. `kern/bouw_bund
 | `gegevenssoorten` | `d_per_gegevenssoort` uit `kd-per-soort.yaml` + `kern/gegevens/gegevenssoorten.yaml` (nieuw: naam, voorbeeld, trefwoorden) | `[{id, naam, voorbeeld, d, trefwoorden}]`, oplopend in d |
 | `eisen` | `contracten/regels/eisen.yaml` | de YAML één op één (zelfde vorm als `CS.selectieregels.eisen`), **zonder `svb`** en zonder de velden die geen module leest (`motivering`, `verband`, `status`; scheelt 150 kB). De open plekken herkent de kern zelf (`eisen.js` met `meetregels.js`) |
 | `selectie` | `contracten/regels/selectie.yaml` | de YAML één op één (zelfde vorm als `CS.selectieregels.selectie`) |
-| `herkenning` | `kern/gegevens/herkenning.yaml` (nieuw, overgenomen uit `site/js/herkenning.js` en `eenvoudig.js`) | `{soorten: {id: [trefwoorden]}, botsingen: [{trefwoorden, tekst}]}` |
+| `herkenning` | `kern/gegevens/herkenning.yaml` (nieuw, overgenomen uit `sites/wizard/js/herkenning.js` en `eenvoudig.js`) | `{soorten: {id: [trefwoorden]}, botsingen: [{trefwoorden, tekst}]}` |
 | `voorbeelden` | `kern/gegevens/koppelingen.yaml` (`demo_voorbeelden`: `zaaksysteem`, `bag`) en `contracten/regels/casussen.yaml` (de vier casussen) | `[{id, titel, invoer: Invoer}]`; elk antwoord uitdrukkelijk 'ja' of 'nee'; een casus met twee tendersoorten krijgt `extraTendersoorten` |
-| `teksten` | `kern/gegevens/teksten.yaml` (nieuw, uit `site/js/matrix.js` en `eenvoudig.js`) | gewone-taalnamen van K, D en niveau; de vragen bij voorwaarden |
+| `teksten` | `kern/gegevens/teksten.yaml` (nieuw, uit `sites/wizard/js/matrix.js` en `eenvoudig.js`) | gewone-taalnamen van K, D en niveau; de vragen bij voorwaarden |
 | `correcties` | `kern/gegevens/correcties.yaml` (nieuw) | `[{pad, was, wordt, reden, bevinding}]`: zie hieronder |
 
 Wat er niet in gaat: SVB- en ATLAS-velden (`svb`, `svbMaatregelen`, `atlas`; `systeem/INTERN.md` regel 4), `applicatiefamilies.yaml` (alleen ter controle, zie §4), formule v3, het bronnencorpus (3 MB; wordt ingespoten, §3).
@@ -54,7 +54,7 @@ Wat er niet in gaat: SVB- en ATLAS-velden (`svb`, `svbMaatregelen`, `atlas`; `sy
 
 | Waar | Hoe de kern wordt geladen | Opslag | Taalmodel |
 |---|---|---|---|
-| Scherm in de browser, ook `file://` | `<script src="../../kern/dist/kern.js">` zet `globalThis.Kern` | het scherm: `localStorage.setItem(sleutel, Kern.bewaar(dossier))`, of een bestand downloaden | niet, of via de API |
+| Scherm in de browser, ook `file://` | `<script src="../../../kern/dist/kern.js">` (vanuit `sites/schermen/<scherm>/`) zet `globalThis.Kern` | het scherm: `localStorage.setItem(sleutel, Kern.bewaar(dossier))`, of een bestand downloaden | niet, of via de API |
 | Node (API, tests, scenario's) | `import * as Kern from '../kern/index.js'` | `systeem/src/node/opslag-bestand.js` bewaart de tekst van `bewaar` | de API bouwt `middelen.signalen` uit `systeem/src/ai/` |
 | Cloudflare Worker | dezelfde import; `wrangler` bundelt | `systeem/src/worker/opslag-d1.js` | idem |
 
@@ -123,13 +123,13 @@ Afkortingen: S = `werking-site.md`, Y = `werking-systeem.md`, M = `matrix-model.
 |---|---|
 | `contracten/regels/eisen.yaml`, `selectie.yaml`, `casussen.yaml` | blijven de bron; gaan één op één de bundel in |
 | `seal-formule/matrix-k-d.yaml`, `kd-per-soort.yaml` | blijven de bron; `applicatiefamilies.yaml` alleen ter controle |
-| `site/js/matrix.js`, `selectie.js` (gelijk aan `matrix.py`, `selecteer.py`) | de rekenregels worden overgenomen in `niveau.js` en `eisen.js`; de gewone-taalzinnen gaan naar `teksten.yaml` |
-| `site/js/herkenning.js`, trefwoorden uit `eenvoudig.js` | naar `herkenning.yaml` en `gegevenssoorten.yaml` |
+| `sites/wizard/js/matrix.js`, `selectie.js` (gelijk aan `matrix.py`, `selecteer.py`) | de rekenregels worden overgenomen in `niveau.js` en `eisen.js`; de gewone-taalzinnen gaan naar `teksten.yaml` |
+| `sites/wizard/js/herkenning.js`, trefwoorden uit `eenvoudig.js` | naar `herkenning.yaml` en `gegevenssoorten.yaml` |
 | `systeem/src/meetbaar.js`, `meetregels.js`, `bronnen.js`, `getallen.js` | de vaste regels (bronvolgorde, zekerheid, letterlijk citaat, meetregels) worden overgenomen in `meetbaar.js`; de aanroep van het taalmodel blijft in `systeem/` en wordt de signaalgever |
 | `systeem/bronnen/`, `systeem/data/corpus.json` | blijft het bronnencorpus; `bronnen.js` zet het om naar `Bron[]` |
 | `contracten/generator/` (Word) | de opmaak (stijlen, huisstijl) is het voorbeeld voor `export/docx.js`; de generator zelf blijft de sjablonen maken tot de export hem vervangt |
 | `wetwacht/` | blijft signalen maken; de uitvoer wordt als `Wetwachtsignaal[]` aan `stuurNaarKantoor` gegeven. De eigen besluitenketen van Wetwacht vervalt ten gunste van `Kantoor` |
-| `site/` (wizard, eenvoudige site) | blijft bestaan in de Rijksoverheid-vormgeving; nieuwe schermen in `schermen/` gebruiken alleen de kern |
+| `sites/wizard/` (wizard, eenvoudige site) | blijft bestaan in de Rijksoverheid-vormgeving; nieuwe schermen in `sites/schermen/` gebruiken alleen de kern |
 
 Vervalt in de kern: formule v3 (`sealformule`), de indeling per compartiment en kruisbesmetting, ATLAS- en SVB-velden, `CS.sjabloon.eisen` als tweede selectie, `kantoor-status.js` (ingebakken status), het niveauprofiel per doel uit `systeem/` (staat als open besluit in §4). `voorlopig.js`, `voorlopig-node.js` en `oude-scripts.js` zijn vervallen: `index.js` voert alles uit.
 
@@ -146,7 +146,7 @@ Vervalt in de kern: formule v3 (`sealformule`), de indeling per compartiment en 
 
 ## 8. Voor wie bouwt
 
-- Vormen wijzigen: eerst `typen.js`, dan de module en de test, en in dezelfde commit de schermen in `schermen/` die het veld gebruiken.
+- Vormen wijzigen: eerst `typen.js`, dan de module en de test, en in dezelfde commit de schermen in `sites/schermen/` die het veld gebruiken.
 - Fouten: gooi `KernFout(code, melding)`; de codes staan bij elke functie in `index.js`.
 - Geen `Date`, `Math.random`, `fetch`, `localStorage`, `process` of `node:` in de kern. Tests mogen `node:` gebruiken.
 - Een functie wijzigt haar argumenten nooit (de test vergelijkt het dossier van vóór de stap).
@@ -154,7 +154,7 @@ Vervalt in de kern: formule v3 (`sealformule`), de indeling per compartiment en 
 
 ## 9. Integratie: waar de kern anders rekent dan de voorlopige uitvoering
 
-Op 10 december 2026 is `index.js` op de modules gezet en is de voorlopige uitvoering (`voorlopig.js`, op de logica van `site/js`) verwijderd. De tests leggen de kern nog steeds naast het oude systeem: `test/niveau.test.js` en `test/naslag.test.js` tegen de matrix van de site, `test/eisen.test.js` tegen `contracten/regels/selecteer.py`, `test/bundel.test.js` tegen de regels van de site, en de scenario's in `test/scenarios/` tegen wizard, eenvoudige site en backend. Elk verschil met de voorlopige uitvoering staat hier, met waar het vandaan komt.
+Op 10 december 2026 is `index.js` op de modules gezet en is de voorlopige uitvoering (`voorlopig.js`, op de logica van `sites/wizard/js`) verwijderd. De tests leggen de kern nog steeds naast het oude systeem: `test/niveau.test.js` en `test/naslag.test.js` tegen de matrix van de site, `test/eisen.test.js` tegen `contracten/regels/selecteer.py`, `test/bundel.test.js` tegen de regels van de site, en de scenario's in `test/scenarios/` tegen wizard, eenvoudige site en backend. Elk verschil met de voorlopige uitvoering staat hier, met waar het vandaan komt.
 
 | Verschil | Waarom | Vindplaats |
 |---|---|---|

@@ -77,7 +77,7 @@ Gevolg: de bibliotheek heeft 147 eisen; de voorbeelden in de demo krijgen 1 tot 
 
 ## 6. Hoe dit de nieuwe tender voedt
 
-- `demo/js/tenderdocumenten.js` (CS.tenderDocumenten) geeft per tendersoort de echte tender en de onderwerpen die daarin staan, plus per onderwerp welke van onze eisen het dekken. De demo kan bij "Zo deden anderen het" tonen welke onderwerpen in de vergelijkbare tender stonden en of ons sjabloon die ook regelt.
+- `sites/demo/js/tenderdocumenten.js` (CS.tenderDocumenten) geeft per tendersoort de echte tender en de onderwerpen die daarin staan, plus per onderwerp welke van onze eisen het dekken. De demo kan bij "Zo deden anderen het" tonen welke onderwerpen in de vergelijkbare tender stonden en of ons sjabloon die ook regelt.
 - De concept-eisen uit hoofdstuk 4 zitten in de selectie; een jurist toetst ze (status in eisen.yaml).
 
 Status per onderwerp: dekking.csv. Per tender en onderwerp met fragment: tenderdocumenten.csv.

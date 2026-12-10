@@ -2,7 +2,7 @@ peildatum: '2026-12-09'
 disclaimer: Concept, opgesteld met behulp van AI. Nog niet getoetst door een jurist. Geen juridisch advies.
 opmerking: Handmatig onderhouden bronbestand van de eisenbibliotheek. Uit dit bestand en de YAML-bestanden onder
   generator/bron/ genereert generator/maak.py de contractsjablonen (.docx), het bronnenoverzicht (.xlsx) en
-  site/js/sjabloon-teksten.js en site/js/tendersoorten.js.
+  contracten/generator/uit/sjabloon-teksten.js en contracten/generator/uit/tendersoorten.js.
 eisen:
 - id: begrippen
   soort: artikel

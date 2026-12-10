@@ -283,7 +283,7 @@ def zonder_accenten(tekst):
 
 
 def stam(woord):
-    """Zelfde regel als site/js/herkenning.js."""
+    """Zelfde regel als de herkenning van de oude site (js/herkenning.js)."""
     if len(woord) > 6 and woord.endswith(('en', 'er')):
         return woord[:-2]
     if len(woord) > 5 and woord.endswith(('s', 'e')):

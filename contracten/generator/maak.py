@@ -576,8 +576,8 @@ def uitvoerpaden(basis):
         per_tendersoort=os.path.join(sjablonen, 'per-tendersoort'),
         organisaties=os.path.join(contracten, 'organisaties'),
         xlsx=os.path.join(sjablonen, 'bronnenoverzicht-aanbestedingscontracten.xlsx'),
-        sjabloon_teksten=os.path.join(basis, 'site', 'js', 'sjabloon-teksten.js'),
-        tendersoorten=os.path.join(basis, 'site', 'js', 'tendersoorten.js'),
+        sjabloon_teksten=os.path.join(basis, 'contracten', 'generator', 'uit', 'sjabloon-teksten.js'),
+        tendersoorten=os.path.join(basis, 'contracten', 'generator', 'uit', 'tendersoorten.js'),
         eisen_yaml=os.path.join(contracten, 'regels', 'eisen.yaml'),
     )
 

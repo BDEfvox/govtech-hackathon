@@ -23,7 +23,7 @@ Alleen Node, geen pakketten, geen netwerk, geen taalmodel. De draaier eindigt me
 | Bestand | Inhoud |
 |---|---|
 | `01-niveau.json` t/m `09-tabelwaarden.json` | de scenario's, één bestand per groep |
-| `koppelstukken/oud-site.mjs` | wizard en eenvoudige site, via de bestaande code in `site/js/` |
+| `koppelstukken/oud-site.mjs` | wizard en eenvoudige site, via de bestaande code in `sites/wizard/js/` |
 | `koppelstukken/oud-systeem.mjs` | de backend in `systeem/src/`, in het geheugen, met het nepmodel |
 | `koppelstukken/kern.mjs` | de nieuwe kern via `kern/index.js` |
 | `koppelstukken/gemeen.mjs` | gedeelde bouwstenen |

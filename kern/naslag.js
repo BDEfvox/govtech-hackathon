@@ -1,7 +1,7 @@
 // Keuzelijsten voor de schermen en voorstellen uit vrije tekst met vaste trefwoorden (geen taalmodel).
 // Alles komt uit de gegevensbundel. Trefwoorden staan in kleine letters zonder accenten. Bij gegevenssoorten en
 // botsingen telt het hele woord of de hele woordgroep; een * aan het eind betekent "en elk vervolg". Tendersoorten
-// worden herkend op woordstam, zoals site/js/herkenning.js.
+// worden herkend op woordstam, zoals de herkenning van de oude site (js/herkenning.js).
 // Concept, opgesteld met hulp van AI; geen juridisch advies.
 
 import { kVan, celVan } from './rekenregels.js';
@@ -78,7 +78,7 @@ function treffers(trefwoorden, tekst) {
   return { ja: [...ja], nee: [...nee] };
 }
 
-// De woordstam zoals kern/bouw_bundel.py en site/js/herkenning.js die bepalen.
+// De woordstam zoals kern/bouw_bundel.py en de herkenning van de oude site (js/herkenning.js) die bepalen.
 function stam(w) {
   if (w.length > 6 && /(en|er)$/.test(w)) return w.slice(0, -2);
   if (w.length > 5 && /(s|e)$/.test(w)) return w.slice(0, -1);

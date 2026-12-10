@@ -319,12 +319,13 @@ function naIntegratie(r, oud, cel) {
 function schrijfNulmeting() {
   const oud = systemen.filter((s) => OUD.includes(s.id));
   let commit = '';
-  try { commit = execFileSync('git', ['-C', REPO, 'log', '-1', '--format=%h %s', '--', 'site', 'systeem', 'contracten', 'seal-formule', 'wetwacht'], { encoding: 'utf8' }).trim(); } catch (e) { commit = 'onbekend'; }
+  try { commit = execFileSync('git', ['-C', REPO, 'log', '-1', '--format=%h %s', '--', 'sites/demo', 'systeem', 'contracten', 'seal-formule', 'wetwacht'], { encoding: 'utf8' }).trim(); } catch (e) { commit = 'onbekend'; }
   const cel = (u) => (!u ? '' : u.uitkomst === 'geslaagd' ? 'geslaagd' : u.uitkomst === 'gefaald' ? (u.bestaatNiet ? '**bestaat niet**' : '**gefaald**') : u.besluit ? 'besluit-eigenaar' : '–');
   const r = [];
   r.push('# Nulmeting: de scenario\'s tegen het oude systeem', '');
   r.push('Dit bestand is gemaakt door `node kern/test/draai-scenarios.mjs --nulmeting`; wijzig het niet met de hand.');
-  r.push(`Stand van de oude code: \`${commit}\`. Gedraaid zonder taalmodel en zonder netwerk.`, '');
+  const datum = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+  r.push(`Stand van de oude code: \`${commit}\`. Gedraaid op ${datum}, zonder taalmodel en zonder netwerk.`, '');
   r.push('## Uitkomst per systeem', '');
   for (const s of systemen) r.push(`- ${samenvatting(s)}`);
   r.push('', 'Een scenario telt voor een systeem alleen mee als het over dat systeem gaat. "Bestaat niet" betekent: het systeem heeft de functie niet; dat telt als gefaald. Scenario\'s met `besluit-eigenaar` tellen nergens mee.', '');
