@@ -24,9 +24,11 @@ cd ../systeem && npm run doorklik:site   # klikt de site door in Chrome headless
 De site volgt de vormgeving van rijksoverheid.nl: witte kop met het merk in het midden, een blauwe balk met kruimelpad en paginatitel, tekst in een kolom van 768 px en een blauwe voet. Kleuren, lettergroottes, regelhoogtes en witruimte zijn op 9 december 2026 gemeten op een nieuwsbericht van rijksoverheid.nl en staan als waarden bovenaan `stijl.css`.
 - `stijl.css`: ontwerpwaarden, basis en de paginaschil. `stijl-formulier.css`: knoppen en formulieren. `stijl-inhoud.css`: meldingen, tabellen, kaarten, eisen. `stijl-paneel.css`: het paneel Ons systeem, onboarding en archief. Gebruik in nieuwe regels alleen de waarden uit `stijl.css`.
 - Lettertype: Source Sans 3 (`lettertypen/`, SIL Open Font License, zie `lettertypen/OFL.txt`). Het lettertype RijksSans en het Rijkslogo zijn van de Rijksoverheid en staan niet in deze site. Source Sans 3 wijkt in breedte en letterhoogte 1 tot 3% af van RijksSans.
-- De gele regel bovenaan ("Geen officiële website van de overheid") blijft op elk scherm staan, juist omdat de pagina op een overheidssite lijkt.
+- De grijze regel bovenaan ("Geen officiële website van de overheid") blijft op elk scherm staan, juist omdat de pagina op een overheidssite lijkt.
 - De eenvoudige site (`ambtenaar.html`, `eenvoudig.css`) heeft nog haar eigen opmaak en gebruikt deze stylesheets niet.
 - Snel kijken: open `dist/index.html` in een browser (werkt zonder server en zonder internet).
+- Nieuwe schermen bouwen in dezelfde stijl: zie `VORMGEVING.md` (ontwerpwaarden, bouwstenen met voorbeeld-HTML, toegankelijkheid).
+- `node tests/test_vormgeving.js` bewaakt de vormgeving zonder browser: de schil, de ontwerpwaarden, het contrast van de kleuren en of `dist/index.html` bij is.
 
 | Was | Is nu |
 | --- | --- |

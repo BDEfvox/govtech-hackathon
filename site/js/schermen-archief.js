@@ -45,8 +45,9 @@
           '<button type="button" class="knop knop--link knop--klein" data-archief-kopie="' + esc(t.id) + '">Maak kopie</button> ' +
           '<button type="button" class="knop knop--link knop--klein" data-archief-verwijder="' + esc(t.id) + '">Verwijder</button>';
       }
-      return '<tr data-tender="' + esc(t.id) + '"><th scope="row">' + esc(t.titel) + '</th><td>' + esc(datumTekst(t.datum)) + '</td><td>' +
-        esc(t.aantal) + '</td><td>' + esc((t.niveaus || []).join(', ')) + '</td><td>' + knoppen + '</td></tr>';
+      // data-l: de kolomnaam, die op de telefoon voor de waarde staat (stijl-paneel.css, archief).
+      return '<tr data-tender="' + esc(t.id) + '"><th scope="row">' + esc(t.titel) + '</th><td data-l="Datum">' + esc(datumTekst(t.datum)) + '</td><td data-l="Gegevens">' +
+        esc(t.aantal) + '</td><td data-l="Niveaus">' + esc((t.niveaus || []).join(', ')) + '</td><td>' + knoppen + '</td></tr>';
     }).join('');
     return '<div class="tabelwrap"><table class="tabel tabel--compact"><thead><tr><th scope="col">Tender</th><th scope="col">Datum</th>' +
       '<th scope="col">Gegevens</th><th scope="col">Niveaus</th><th scope="col">Acties</th></tr></thead><tbody>' + rijen + '</tbody></table></div>';

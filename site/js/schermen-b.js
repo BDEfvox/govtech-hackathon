@@ -1002,7 +1002,7 @@
     if (CS.leren && typeof CS.leren.download === 'function') {
       losse += downloadRij('leren-export', '', 'Download geleerde aanpassingen', 'Uw eerdere wijzigingen op grond van de wet, om te delen.');
     }
-    losse += '<li><button type="button" class="knop knop--link knop--klein" data-export="csv"' + kUit() + '>Eisenset als CSV</button> <button type="button" class="knop knop--link knop--klein" data-export="json"' + kUit() + '>Eisenset als JSON</button>' + (CS.register ? ' <button type="button" class="knop knop--link knop--klein" data-export="register"' + kUit() + '>Verantwoordingsregister</button>' : '') + '</li>';
+    losse += '<li class="print-verberg"><button type="button" class="knop knop--link knop--klein" data-export="csv"' + kUit() + '>Eisenset als CSV</button> <button type="button" class="knop knop--link knop--klein" data-export="json"' + kUit() + '>Eisenset als JSON</button>' + (CS.register ? ' <button type="button" class="knop knop--link knop--klein" data-export="register"' + kUit() + '>Verantwoordingsregister</button>' : '') + '</li>';
     h += '<details class="uitklap print-verberg" data-sleutel="losse"><summary>Losse onderdelen</summary><ul class="downloads">' + losse + '</ul></details>';
     h += '<div class="knoppenrij print-verberg"><button type="button" class="knop knop--secundair" data-actie="print"' + kUit() + '>Print dit overzicht</button>' +
       '<button type="button" class="knop knop--link" data-actie="opnieuw">Opnieuw beginnen</button></div>';
@@ -1021,11 +1021,17 @@
     var regelVan = {};
     ((CS.selectieregels && CS.selectieregels.eisen) || []).forEach(function (x) { regelVan[x.id] = x; });
     var VORM = { contract: 'contract', pve: 'Programma van Eisen', geschiktheid: 'geschiktheid', gunning: 'gunning' };
+    // Leesbare tekst bij de let-op-codes (contracten/generator/vorm.py); voorwaarden uit generator/koppeling.py.
+    var LETOP = {
+      'alleen-verwerker': 'geldt alleen als de leverancier persoonsgegevens verwerkt in opdracht (verwerker, AVG art. 28)',
+      'alleen-nis2': 'geldt alleen als de organisatie onder NIS2 (in Nederland de Cyberbeveiligingswet) valt',
+      'kan-markt-beperken': 'kan het aantal inschrijvers beperken'
+    };
     var item = function (e) {
       var x = regelVan[e.id] || {}, lo = x.letop && x.letop !== 'geen' ? x.letop : '';
       return '<li><strong>' + esc(e.titel) + '</strong><br><span class="toelichting">' + esc(e.reden) + '</span>' +
         (x.vorm ? '<br><span class="toelichting">Vorm: ' + esc(VORM[x.vorm] || x.vorm) + '</span>' : '') +
-        (lo ? '<br><span class="toelichting">Let op: ' + esc(lo) + '</span>' : '') + '</li>';
+        (lo ? '<br><span class="toelichting">Let op: ' + esc(LETOP[lo] || lo) + '</span>' : '') + '</li>';
     };
     var scopeTekst = lijstOf(z.scopes).length ? z.scopes.map(function (k) { return (CS.selectie.scopes()[k] || {}).omschrijving || k; }).join(', ') : ((CS.selectie.scopes()[z.scope] || {}).omschrijving || z.scope);
     var sv = svbBestemming(r.niveau, r);

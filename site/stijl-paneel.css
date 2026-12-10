@@ -5,7 +5,7 @@
    Uitklappers volgen het accordeon van rijksoverheid.nl: blauwe lijn erboven, 8px linkerrand, pijl links. */
 
 /* ============ 1. Paneel als geheel ============ */
-.os { margin: var(--ruimte-xxl) 0 0; overflow-wrap: break-word; }
+.os { margin: var(--ruimte-xxl) 0 var(--ruimte-xl); overflow-wrap: break-word; }
 .os .label { white-space: normal; }                         /* "voorstel: …" kan lang zijn */
 .os .keuze { max-width: 100%; text-overflow: ellipsis; }
 
@@ -20,6 +20,8 @@
   color: var(--tekst); font-size: var(--fs-tekst); line-height: var(--lh-tekst);
 }
 .os-naamveld { max-width: 24rem; }
+/* Hulptekst direct onder een keuzelijst: niet tegen de keuzelijst aan. */
+.os .veld > select + .toelichting { margin: 8px 0 0; }
 
 /* Het blok met de uitkomst: grijs vlak zonder rand. Dubbele klasse wint van .kaart uit stijl-inhoud.css. */
 .kaart.os-kaart {
@@ -28,7 +30,8 @@
 }
 .os-kaart > .kaart__inhoud { padding: 0; margin: 0; background: transparent; border: 0; }
 .os-kaart__titel { margin: 0 0 var(--ruimte-m); }
-.os-kaart__titel .toelichting { margin: 0; font-weight: 400; }
+/* "voor het hele systeem" op een eigen regel, zodat de kop op de telefoon netjes afbreekt. */
+.os-kaart__titel .toelichting { display: block; margin: 4px 0 0; font-weight: 400; }
 .os-kop4 { margin: var(--ruimte-xl) 0 var(--ruimte-s); }
 .os-kop4:first-child { margin-top: 0; }
 .os-tellers, .os-tellers li { font-size: var(--fs-tekst); line-height: var(--lh-tekst); }
@@ -41,7 +44,7 @@
 /* ============ 2. Vragenblok ============ */
 .os-toets { min-width: 0; margin: 0 0 var(--ruimte-l); padding: 0; border: 0; }
 .os-toets > legend {
-  margin: 0 0 var(--ruimte-l); padding: 0; color: var(--tekst); font-weight: var(--gewicht-kop);
+  margin: 0 0 var(--ruimte-l); padding: 0; color: var(--koppen); font-weight: var(--gewicht-kop);
   font-size: var(--fs-subkop); line-height: var(--lh-subkop);
 }
 
@@ -78,15 +81,16 @@ details.os-eis.os-eis--afgewezen { border-left-color: var(--rood); }
 
 details.os-eis > summary {
   position: relative; display: block; list-style: none; cursor: pointer;
-  margin: 0; padding: 16px 16px 16px 44px;                 /* 12px vulling + 12px pijl + 20px tussenruimte */
+  margin: 0; padding: 16px 16px 16px 44px;                 /* 12px vulling + 16px pijl + 16px tussenruimte */
   color: var(--link-alt); font-size: var(--fs-tekst); line-height: var(--lh-label);
 }
 details.os-eis > summary::-webkit-details-marker { display: none; }
 details.os-eis > summary::marker { content: ""; }
+/* Pijl van 16px, verticaal midden van de eerste tekstregel (hoogte = regelhoogte, masker gecentreerd). */
 details.os-eis > summary::before {
-  content: ""; position: absolute; left: 12px; top: 16px; width: 12px; height: var(--lh-label);
+  content: ""; position: absolute; left: 12px; top: 16px; width: 16px; height: var(--lh-label);
   background: currentColor;
-  -webkit-mask: var(--icoon-pijl-omlaag) center / 12px no-repeat; mask: var(--icoon-pijl-omlaag) center / 12px no-repeat;
+  -webkit-mask: var(--icoon-pijl-omlaag) center / 16px no-repeat; mask: var(--icoon-pijl-omlaag) center / 16px no-repeat;
 }
 details.os-eis[open] > summary::before { transform: scaleY(-1); }
 details.os-eis > summary:hover { background: var(--grijs-100); color: var(--link-alt-hover); }
@@ -137,15 +141,31 @@ blockquote.os-citaat::before { content: none; }
 
 /* Formulier bij "Andere waarde" of "Afwijzen". */
 .os-form { margin-top: var(--ruimte-m); padding: var(--ruimte-l); background: var(--vlak); }
-.os-form textarea { display: block; width: 100%; max-width: 100%; }
+/* Lager dan de algemene 180px uit stijl-formulier.css: het formulier staat in een voorstel. */
+.os-form textarea { display: block; width: 100%; max-width: 100%; min-height: 7.5rem; }
 .os .os-knoppen { margin-top: 12px; padding-top: 0; border-top: 0; gap: 8px; }
-/* Het gekozen oordeel blijft zichtbaar als ingedrukte knop. */
+/* Het gekozen oordeel blijft zichtbaar als ingedrukte knop: licht vlak, donkerblauwe tekst en dubbele rand.
+   De tekstkleur moet hier staan, anders blijft de witte tekst van .knop[aria-pressed="true"] staan (1,2:1). */
 .os-eis .knop[aria-pressed="true"] {
-  background: var(--tint-info); box-shadow: inset 0 0 0 2px var(--knop); font-weight: var(--gewicht-kop);
+  background: var(--tint-info); color: var(--knop); border-color: var(--knop);
+  box-shadow: inset 0 0 0 2px var(--knop); font-weight: var(--gewicht-kop);
 }
+.os-eis .knop[aria-pressed="true"]:hover { background: var(--knop-hover); color: var(--knop-tekst); }
 
 /* ============ 6. Onboarding ============ */
-.onb-standaard { margin: 0 0 var(--ruimte-xl); padding-bottom: var(--ruimte-l); border-bottom: 1px solid var(--lijn); }
+/* Geen onderlijn: de eerste uitklapper heeft al een blauwe bovenlijn. */
+.onb-standaard { margin: 0 0 var(--ruimte-xl); padding-bottom: 0; border-bottom: 0; }
+.onb-standaard .veld__hint { margin: 8px 0 0; }            /* hint staat onder het veld */
+.onb-standaard #onb-datum { margin: 0; }
+/* Velden op één lijn, ook als een label over twee regels loopt: label, veld en hint op dezelfde rasterrijen.
+   Alleen waar subgrid werkt; anders blijft het gewone raster. Op de telefoon (één kolom) staan de velden onder elkaar,
+   elk over drie rijen; de rijafstand van de rij komt dan tussen de velden. */
+@supports (grid-template-rows: subgrid) {
+  .onb-standaard .onb-rij { grid-auto-rows: auto; }
+  .onb-standaard .onb-rij > .veld { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
+  .onb-standaard .onb-rij > .veld > .veld__label { align-self: end; }
+  .onb-standaard #onb-datum { display: flex; align-items: center; min-height: var(--invoer-hoogte); }
+}
 
 details.onb-deel {
   margin: 0; background: var(--wit);
@@ -162,9 +182,9 @@ details.onb-deel[open] { border-left-color: var(--link); }
 .onb-deel__kop::-webkit-details-marker { display: none; }
 .onb-deel__kop::marker { content: ""; }
 .onb-deel__kop::before {
-  content: ""; position: absolute; left: 12px; top: 16px; width: 12px; height: var(--lh-label);
+  content: ""; position: absolute; left: 12px; top: 16px; width: 16px; height: var(--lh-label);
   background: currentColor;
-  -webkit-mask: var(--icoon-pijl-omlaag) center / 12px no-repeat; mask: var(--icoon-pijl-omlaag) center / 12px no-repeat;
+  -webkit-mask: var(--icoon-pijl-omlaag) center / 16px no-repeat; mask: var(--icoon-pijl-omlaag) center / 16px no-repeat;
 }
 details.onb-deel[open] > .onb-deel__kop::before { transform: scaleY(-1); }
 .onb-deel__kop:hover { background: var(--grijs-100); color: var(--link-hover); }
@@ -173,9 +193,16 @@ details.onb-deel[open] > .onb-deel__kop::before { transform: scaleY(-1); }
 .onb-deel__inhoud { padding: 8px 16px 16px 44px; }
 .onb-deel__inhoud > :last-child { margin-bottom: 0; }
 
-.onb-rij { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: var(--ruimte-l); }
+.onb-rij {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  column-gap: var(--ruimte-l); row-gap: var(--ruimte-l); margin: 0 0 var(--ruimte-l);
+}
 .onb-rij--drie { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); }
 .onb-rij > * { min-width: 0; }
+/* De rij geeft de afstand, niet het veld: .veld heeft in stijl-formulier.css een grote ondermarge. */
+.onb-rij > .veld { margin-bottom: 0; }
+fieldset.onb-set > .onb-rij:last-child, .onb-standaard .onb-rij:last-child { margin-bottom: 0; }
+.onb-deel__inhoud .knoppenrij { margin-top: var(--ruimte-xl); }
 
 /* Set per soort gegevens: grijs vlak. De legenda zweeft, zodat ze binnen het vlak staat en niet op de bovenrand. */
 fieldset.onb-set { min-width: 0; margin: 0 0 var(--ruimte-l); padding: var(--ruimte-l); border: 0; background: var(--vlak); }
@@ -185,7 +212,7 @@ fieldset.onb-set > legend {
 }
 fieldset.onb-set > legend + * { clear: both; }
 
-table.tabel--onb th, table.tabel--onb td { min-width: 0; padding: 8px; overflow-wrap: break-word; word-break: normal; }
+table.tabel--onb th, table.tabel--onb td { padding: 8px; overflow-wrap: break-word; word-break: normal; }
 table.tabel--onb tbody th { min-width: 7rem; }
 
 /* Melding in het sjabloon zolang de organisatie geen onboarding heeft gedaan. */
@@ -195,13 +222,41 @@ table.tabel--onb tbody th { min-width: 7rem; }
 
 /* ============ 7. Archief ============ */
 #archief-organisatie, #archief-zoek { max-width: 32rem; }
-#archief-tabel td:last-child .knop { margin: 0 4px 4px 0; }
+/* Datum, aantal, niveaus en de knoppen breken niet af; alleen de naam van de tender mag over meer regels. */
+#archief-tabel td { white-space: nowrap; }
+/* Acties: "Open" als kleine omrande knop, de andere twee als link. Alle drie even hoog (44px), tekst in het midden,
+   dus op één lijn; 16px ertussen. Ook de vraag "Weet u het zeker?" staat op die lijn. */
+#archief-tabel td:last-child .knop, #archief-tabel td:last-child > span {
+  display: inline-flex; align-items: center; min-height: 44px; margin: 0 16px 0 0; vertical-align: middle;
+}
+#archief-tabel td:last-child > :last-child { margin-right: 0; }
+
+/* Smal scherm: elke rij stapelt (zoals .tabel--gegevens in stijl-inhoud.css). Naam vet, daarna de kolommen met hun naam,
+   dan de knoppen. Stapelpunt 50rem in plaats van 40rem: zonder afbreken zijn Datum, Gegevens, Niveaus en Acties samen
+   ongeveer 650px breed (plus de naam), dus tussen 40 en 50rem zou de kolom Acties weer rechts wegvallen. */
+@media (max-width: 50rem) {
+  #archief-tabel table.tabel, #archief-tabel table.tabel tbody, #archief-tabel table.tabel tr,
+  #archief-tabel table.tabel th, #archief-tabel table.tabel td { display: block; width: 100%; }
+  #archief-tabel table.tabel thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%);
+  }
+  #archief-tabel table.tabel tbody tr { padding: 8px 0; border-bottom: 2px solid var(--wit); }
+  #archief-tabel table.tabel tbody th, #archief-tabel table.tabel td { border: 0; padding: 2px 12px; white-space: normal; }
+  #archief-tabel table.tabel tbody th { font-weight: var(--gewicht-kop); }
+  #archief-tabel table.tabel td[data-l]::before { content: attr(data-l) ": "; font-weight: 600; color: var(--tekst-zacht); }
+  /* Knoppen naast elkaar, bij te weinig ruimte onder elkaar: 16px naast, 8px onder elkaar. */
+  #archief-tabel table.tabel td:last-child { padding: 4px 12px 0; }
+  #archief-tabel td:last-child .knop, #archief-tabel td:last-child > span { margin: 4px 16px 4px 0; }
+  #archief-tabel td:last-child > :last-child { margin-right: 0; }
+}
 
 /* ============ 8. Smal scherm ============ */
 @media (max-width: 767px) {
   details.os-eis, details.onb-deel { border-left-width: 6px; }
   .os-eis__inhoud { padding: 8px 12px 16px 12px; }
-  .onb-deel__inhoud { padding: 8px 12px 16px 12px; }
+  /* Geen kader in kader: rechts geen inspringing, het grijze vlak smaller gevuld. */
+  .onb-deel__inhoud { padding: 8px 0 16px 12px; }
+  fieldset.onb-set { padding: 16px 12px; }
 }
 
 /* ============ 9. Beweging, alleen als die mag ============ */
@@ -217,10 +272,23 @@ table.tabel--onb tbody th { min-width: 7rem; }
 }
 @keyframes os-bezig { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
-/* ============ 10. Afdrukken ============ */
+/* ============ 10. Hoog contrast ============ */
+@media (forced-colors: active) {
+  .os-eis .knop[aria-pressed="true"], .os-eis .knop[aria-pressed="true"]:hover {
+    forced-color-adjust: none; background: Highlight; color: HighlightText; box-shadow: none;
+  }
+  /* Het pijltje is een masker op de achtergrond; zonder dit verdwijnt het in hoog contrast. */
+  details.os-eis > summary::before, .onb-deel__kop::before { forced-color-adjust: none; background: LinkText; }
+}
+
+/* ============ 11. Afdrukken ============ */
+/* Het paneel "Ons systeem" heeft print-verberg, dus hier alleen de onboarding. */
 @media print {
-  details.os-eis:not([open]) > :not(summary), details.onb-deel:not([open]) > :not(summary) { display: block; }
-  details.os-eis > summary::before, .onb-deel__kop::before { display: none; }
-  details.os-eis > summary, .onb-deel__kop { padding-left: 12px; }
-  .os-eis__inhoud, .onb-deel__inhoud { padding-left: 12px; }
+  .onb-deel__kop::before { display: none; }
+  .onb-deel__kop { padding-left: 12px; }
+  .onb-deel__inhoud { padding-left: 12px; }
+}
+/* Dichte onderdelen toch afdrukken. Een eigen blok: een browser die ::details-content niet kent, gooit anders het hele blok weg. */
+@media print {
+  details.onb-deel:not([open])::details-content { content-visibility: visible; display: contents; }
 }
