@@ -49,7 +49,7 @@ var test = H.test, scherm = H.scherm, casus = H.casus;
     return { voorstel: voorstel, voorstelHtml: html, resultaat: scherm('resultaat').render(state) };
   }
 
-  var CASUS = { 'bag': ['bag-purmerend', 66, 28], 'standaardsoftware': ['ggd-hn', 62, 28], 'hosting-amsterdam': ['amsterdam-hent', 73, 72] };
+  var CASUS = { 'bag': ['bag-purmerend', 72, 28], 'standaardsoftware': ['ggd-hn', 68, 28], 'hosting-amsterdam': ['amsterdam-hent', 79, 72] };
   Object.keys(CASUS).forEach(function (id) {
     var c = casus(id), p = py[CASUS[id][0]];
     test(id + ': voorstel uit de matrix, daarna ' + CASUS[id][1] + ' eisen gelijk aan selecteer.py', function () {
@@ -182,7 +182,7 @@ var test = H.test, scherm = H.scherm, casus = H.casus;
     if (st.zelf.voorstel !== voorstel) assert.strictEqual(st.zelf.bevestigd, false, 'nieuw voorstel: bevestiging vervalt');
   });
 
-  var CASUS = { 'bag': 66, 'hosting-amsterdam': 73, 'standaardsoftware': 62 };
+  var CASUS = { 'bag': 72, 'hosting-amsterdam': 79, 'standaardsoftware': 68 };
   Object.keys(CASUS).forEach(function (id) {
     test(id + ': de flow geeft op het casusniveau SEAL-' + casus(id).selectie.niveau + ' precies ' + CASUS[id] + ' eisen, uit CS.selectie.selecteer', function () {
       var c = casus(id), st = CS.nieuweState();

@@ -10,7 +10,9 @@ var fout = 0;
 // Zonder draaiende app: die gooit anders antwoorden weg die niet bij haar eigen state horen.
 CS.app.state = null;
 function is(naam, ok) { if (ok) console.log('ok   ' + naam); else { fout++; console.log('MISLUKT  ' + naam); } }
-function voorbeeld(id) { var st = CS.nieuweState(); CS.laadVoorbeeld(st, id || 'zaaksysteem'); CS.indeling.zorgVoorGroepen(st); ER.apWis(st); return st; }
+function voorbeeld(id) { var st = CS.nieuweState(); CS.laadVoorbeeld(st, id || 'zaaksysteem'); CS.indeling.zorgVoorGroepen(st);
+  // Lege aanpassingen (apWis bestaat op main niet meer); daarna bewaren zodat oude localStorage niet terugkomt.
+  st.eisAanpassingen = { weg: [], toegevoegd: [], gewijzigd: [], opgenomen: [], afgetekend: {}, log: [] }; ER.apBewaar(st); return st; }
 var verzoeken = [];
 function stub(status, data) {
   global.fetch = function (url, o) {
@@ -83,8 +85,10 @@ function gedownload(st) {
   var d0 = gedownload(st);
   is('open voorstellen staan niet in rapport, Word, CSV of JSON', ER.html(st, false).indexOf('TESTDATA') < 0 && d0.word.indexOf('TESTDATA') < 0 && d0.schoon.indexOf('TESTDATA') < 0 &&
     d0.csv.indexOf('TESTDATA') < 0 && d0.json.indexOf('TESTDATA') < 0 && /voorstellen niet beoordeeld/.test(d0.word) && !/voorstellen niet beoordeeld/.test(d0.schoon));
+  // Basis zonder tenderspecifieke eisen: aantal vaste eisen van dit voorbeeld (hangt van de database af, niet hard vastzetten).
+  var nVast = ER.selectie(st, { zonderTs: true }).eisen.length;
   var n0 = AF.overzicht(st).totaal;
-  is('open voorstellen hoeven niet afgetekend', n0 === 72);
+  is('open voorstellen hoeven niet afgetekend', n0 === nVast);
 
   var docId = TS.voorstellen(st)[0].docId;
   is('aannemen', TS.aannemen(st, 'ts-1').ok && st.tenderspecifiek.besluiten['ts-1'].status === 'aangenomen' && /^ts-[0-9a-f]{6}-1$/.test(docId));
@@ -97,13 +101,15 @@ function gedownload(st) {
     h1.indexOf('testcitaat uit de bron') > 0 && h1.indexOf('Testbron, paragraaf 1') > 0 && /Metis-kans:<\/strong> 91%/.test(h1) && h1.indexOf('TESTDATA melden') < 0 && h1.indexOf('TESTDATA archivering') < 0);
   is('aangenomen eis in Word, CSV en JSON', ['word', 'schoon', 'csv', 'json'].every(function (x) { return d1[x].indexOf('TESTDATA koppeling') >= 0 && d1[x].indexOf('TESTDATA melden') < 0 && d1[x].indexOf('TESTDATA archivering') < 0; }));
   is('CSV en Word met motivering noemen bron, citaat en Metis-kans', /testcitaat uit de bron/.test(d1.csv) && /91%/.test(d1.csv) && /testcitaat uit de bron/.test(d1.word) && /91%/.test(d1.word));
-  is('aantallen: bibliotheek blijft 141, plus 1 tenderspecifiek', /bibliotheek van 141 vallen/.test(h1) && /1 tenderspecifiek/.test(h1) && /De database heeft 141 eisen/.test(h1));
+  var nDb = (CS.eisendatabase && CS.eisendatabase.eisen ? CS.eisendatabase.eisen.length : null);
+  var mB = /bibliotheek van (\d+) vallen/.exec(h1), mD = /De database heeft (\d+) eisen/.exec(h1);
+  is('aantallen: bibliotheek blijft gelijk aan de database, plus 1 tenderspecifiek', !!mB && !!mD && mB[1] === mD[1] && (nDb == null || Number(mB[1]) === nDb) && /1 tenderspecifiek/.test(h1));
   is('vaste invoer verandert niet door aannemen', !TS.verouderd(st) && TS.invoer(st).body.gekozen.every(function (id) { return !/^ts-/.test(id); }));
   is('aangenomen artikel heeft geen knoppen Wijzig of Verwijder van de vaste eisen', ER.html(st, false, { knoppen: true }).indexOf('id="er-r-' + docId) < 0);
 
   AF.inloggen(st, 'Mr. J. de Vries');
   var o1 = AF.overzicht(st);
-  is('aangenomen eis moet apart afgetekend worden', o1.totaal === 73 && o1.open.some(function (e) { return e.id === docId; }));
+  is('aangenomen eis moet apart afgetekend worden', o1.totaal === nVast + 1 && o1.open.some(function (e) { return e.id === docId; }));
   ER.selectie(st).eisen.forEach(function (e) { if (e.id !== docId) AF.aftekenen(st, e.id); });
   is('zonder die aftekening niet klaar voor download', !AF.klaar(st));
   is('met aftekening klaar', AF.aftekenen(st, docId).ok && AF.klaar(st));
@@ -117,7 +123,7 @@ function gedownload(st) {
   is('verouderd na andere invoer, met knop', TS.verouderd(st) && /Uw invoer is gewijzigd sinds deze eisen zijn opgesteld/.test(TS.vakHtml(st)) && /Opnieuw opstellen/.test(TS.vakHtml(st)));
   is('verouderde uitkomst start niet vanzelf opnieuw', TS.start(st) === null && verzoeken.length === 1);
   await TS.start(st, { opnieuw: true });
-  is('opnieuw opstellen vervangt uitkomst en besluiten', verzoeken.length === 2 && !TS.verouderd(st) && TS.openAantal(st) === 4 && AF.overzicht(st).totaal === 72);
+  is('opnieuw opstellen vervangt uitkomst en besluiten', verzoeken.length === 2 && !TS.verouderd(st) && TS.openAantal(st) === 4 && AF.overzicht(st).totaal === nVast);
 
   // Fouten en opname.
   TS._reset(); delete CS.tsOpnames.zaaksysteem;

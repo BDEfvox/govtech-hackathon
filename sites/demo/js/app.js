@@ -16,7 +16,7 @@
     return {
       stap: 'start',
       verst: 'start',
-      aankoop: { naam: '', organisatie: '', organisatieGroep: '', bestuurslaag: '', kritikaliteit: 'kern', tender: '', kenmerken: [], kVerhoging: null, scope: '', richtlijnen: '' },
+      aankoop: { naam: '', organisatie: '', organisatieGroep: '', bestuurslaag: '', kritikaliteit: 'kern', tender: '', kenmerken: [], scope: '', richtlijnen: '' },
       aanlevering: '',
       gekozenItems: [],
       bestand: null,
@@ -51,8 +51,7 @@
       var b = basis[k], r = ruw[k];
       if (k === 'aankoop') {
         if (r && typeof r === 'object') Object.keys(b).forEach(function (kk) {
-          if (kk === 'kVerhoging') { if ([1, 2, 3, 4].indexOf(r[kk]) >= 0) b[kk] = r[kk]; }
-          else if (typeof r[kk] === 'string') b[kk] = r[kk];
+          if (typeof r[kk] === 'string') b[kk] = r[kk];
           else if (kk === 'kenmerken' && Array.isArray(r[kk])) b[kk] = r[kk].filter(function (x) { return typeof x === 'string'; });
         });
       } else if (Array.isArray(b)) {
@@ -96,7 +95,8 @@
     renderMislukt: false,
 
     start: function () {
-      var opgeslagen = laadOpgeslagen();
+      // Zonder #stap= in de link (bijv. via de openbare demo) altijd op het startscherm beginnen; bij herladen midden in de stappen wel herstellen.
+      var opgeslagen = hashStap() ? laadOpgeslagen() : null;
       if (opgeslagen) app.state = opgeslagen;
       var lijst = schermen();
       var vIdx = Math.max(0, index(lijst, app.state.verst));
@@ -105,8 +105,7 @@
       var vb = /[#&]voorbeeld=([A-Za-z0-9_-]+)/.exec((root.location && root.location.hash) || '');
       if (vb && CS.laadVoorbeeld) {
         var st = CS.nieuweState();
-        // Een voorbeeldlink begint schoon: aanpassingen uit een eerdere oefenronde (localStorage) tellen niet mee.
-        if (CS.laadVoorbeeld(st, vb[1])) { if (CS.eisenRapport && CS.eisenRapport.apWis) CS.eisenRapport.apWis(st); app.state = st; bindVast(); toon('resultaat', { historie: 'vervang', focus: false }); app.bewaar(); return; }
+        if (CS.laadVoorbeeld(st, vb[1])) { app.state = st; bindVast(); toon('resultaat', { historie: 'vervang', focus: false }); app.bewaar(); return; }
       }
       if (gewenst && index(lijst, gewenst) >= 0 && index(lijst, gewenst) <= vIdx) id = gewenst;
       var f = el('regelstatus');

@@ -33,13 +33,13 @@ def test_export_actueel():
 def test_alle_eisen_en_identiek_aan_yaml():
     y = yaml_eisen()
     d = [json.loads(r[0]) for r in con().execute('SELECT json FROM eisen ORDER BY volgorde')]
-    assert len(d) == len(y) == 141
+    assert len(d) == len(y) == 147
     assert d == y
 
 
 def test_aantallen_per_niveau():
     rijen = dict(con().execute('SELECT * FROM eisen_per_niveau'))
-    assert rijen == {0: 37, 1: 73, 2: 95, 3: 110, 4: 107}
+    assert rijen == {0: 38, 1: 78, 2: 101, 3: 116, 4: 113}
 
 
 def test_elke_eis_heeft_openbare_bron_met_url():
@@ -112,5 +112,5 @@ def test_selecteer_leest_database_en_gelijk_aan_yaml():
 def test_site_export_leesbaar():
     js = open(os.path.join(REPO, 'sites/wizard/js/eisendatabase.js'), encoding='utf-8').read()
     data = json.loads(js.split('CS.eisendatabase = ', 1)[1].rsplit(';\n})', 1)[0])
-    assert len(data['eisen']) == 141 and all(e['bronnen'] for e in data['eisen'])
+    assert len(data['eisen']) == 147 and all(e['bronnen'] for e in data['eisen'])
     assert len(data['organisaties']) >= 4

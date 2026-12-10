@@ -3,7 +3,7 @@
 > **Actieve werkvariant.** Dit is de enige actieve site. De pitch en de inzending gebruiken deze variant.
 > Zie het [overzicht van de sitevarianten](../README.md).
 
-De demo is gemaakt voor “Van beleid naar inkooptafel”.
+# Contractsjablonen op maat
 
 ## Wat de demo doet
 
@@ -34,24 +34,22 @@ verantwoording; bron, citaat en Metis-kans staan in het rapport en in Word met m
   verschijnen alleen als de live aanroep mislukt, met de melding dat het een opname is.
 
 ## Openen
+Open `dist/index.html` in een browser (één bestand, werkt zonder internet), of `index.html` in deze map.
 
-Open [dist/index.html](dist/index.html) in een browser. Dit bestand werkt zonder server. Voeg `#voorbeeld=<id>` toe
-aan het adres om een voorbeeld te openen.
+## Uitgangspunten
+- Beslismodel met uitgeschreven regels (`js/regels.js`, `js/indeling.js`, `js/combinaties.js`). Geen taalmodel beslist over niveau, classificatie of selectie.
+- Van aangeleverde bestanden worden alleen de kolomkoppen gelezen, in de browser.
+- Elke eis heeft een bron en een motivering; elke weggevallen eis heeft een reden.
+- Eigen voorbeeldmatrix en voorbeelddrempels; geen materiaal dat alleen op Alkemio is gedeeld.
 
-| Id | Voorbeeld | SEAL | Eisen |
-|---|---|---|---:|
-| `zaaksysteem` | Zaaksysteem | 3, streef 4 | 72 |
-| `ministerie` | Inlogbeheer ministerie | 3, streef 4 | 70 |
-| `bag` | BAG Purmerend | 2 | 68 |
-| `forensisch` | Forensisch | 3, streef 4 | 63 |
-| `standaardsoftware` | Standaardsoftware GGD HN | 2 | 62 |
-| `hent` | HenT | 3, streef 4 | 71 |
+## Vormgeving
+Dezelfde vormgeving als de wizard op main (`sites/wizard/`, naar rijksoverheid.nl, lettertype Source Sans 3 in `lettertypen/`):
+`stijl.css`, `stijl-formulier.css`, `stijl-inhoud.css` en `stijl-paneel.css` zijn kopieën daarvan. Wat alleen de demo heeft
+(rapport, aftekenen, matrix, kruimelpad in de blauwe balk) staat in `stijl-demo.css`. Het rapport houdt de huisstijl van de organisatie.
 
 ## Bouwen en testen
-
-```sh
-python3 sites/demo/bouw.py
-cd sites/demo
+```
+python3 bouw.py                 # maakt dist/index.html
 for t in tests/test_*.js; do node $t || echo MISLUKT $t; done
 ```
 
@@ -60,6 +58,7 @@ for t in tests/test_*.js; do node $t || echo MISLUKT $t; done
 Concept. Vaste regels bepalen het voorgestelde niveau, de classificatie en de eisenselectie. Een taalmodel
 stelt alleen tenderspecifieke eisen en waarden voor open plekken voor. Een ambtenaar of jurist beslist.
 De juridische teksten zijn nog niet getoetst door een jurist.
+Geheugen, archief, leren en onboarding werken per browser (localStorage). De uitvoer is geen juridisch advies.
 
 ## Licentie
 Code: MIT (zie `LICENSE`). Regels, catalogus en teksten: CC BY 4.0.

@@ -35,9 +35,9 @@
     },
     {
      "meet": "eisen.aantal",
-     "is": 72,
+     "is": 78,
      "vindplaats": "docs/workflow/README.md:44; docs/controles/werking-site.md:13",
-     "waarom": "De set blijft 72 eisen."
+     "waarom": "De set blijft 78 eisen."
     }
    ]
   },
@@ -73,9 +73,9 @@
     },
     {
      "meet": "eisen.aantal",
-     "is": 71,
+     "is": 77,
      "vindplaats": "pitch/PITCHTEKST.md:38; docs/controles/werking-site.md:129-130",
-     "waarom": "Na één weggehaalde eis telt de set 71 eisen."
+     "waarom": "Na één weggehaalde eis telt de set 77 eisen."
     },
     {
      "meet": "kantoor.open",
@@ -118,9 +118,9 @@
     },
     {
      "meet": "eisen.aantal",
-     "is": 72,
+     "is": 78,
      "vindplaats": "README.md:83",
-     "waarom": "De set blijft 72 eisen."
+     "waarom": "De set blijft 78 eisen."
     }
    ]
   },

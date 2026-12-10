@@ -1,0 +1,103 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a}
+#c{position:relative;width:1800px;height:1500px;background:#fff}
+h1{position:absolute;left:60px;top:18px;margin:0;font-size:28px;color:#154273}
+.sub{position:absolute;left:60px;top:56px;font-size:14px;color:#555}
+.b,.r,.par{position:absolute;box-sizing:border-box}
+.b{border:2px solid #154273;border-radius:10px;background:#f2f6fb;padding:8px 12px;font-size:16px;display:flex;flex-direction:column;justify-content:center;text-align:center;line-height:1.3}
+.b small,.r small{font-size:13px;color:#333}
+.b code,.r code{font-family:Consolas,Menlo,monospace;font-size:12px;color:#154273;background:#e3ebf5;padding:0 3px;border-radius:3px}
+.par{border:2px dashed #7a9cc6;border-radius:14px;background:#fafcff}
+.hi{border-color:#d4600e;background:#fff4ea}
+.seal{background:#154273;color:#fff;font-size:20px}
+.seal small{color:#dce6f2!important}.seal code{background:#2b5a8f!important;color:#fff!important}
+.db{background:#eaf3ea;border-color:#2e7d32}
+.gate{border-color:#b3261e;background:#fdecea}
+.daily{border-style:dashed;border-color:#6a1b9a;background:#f6eefa}
+.kant{border-style:dashed;border-color:#6a1b9a;background:#f3e8f8}
+.cmp{border-style:dotted;border-color:#777;background:#f6f6f6}
+.o{color:#b3471b}
+.r{border:1.5px solid #bbb;border-radius:10px;padding:12px 16px;font-size:16px;line-height:1.4;background:#fff}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:8px;color:#fff;vertical-align:1px;letter-spacing:.3px}
+.b .tag{align-self:center;margin:2px 0}
+.ja{background:#2e7d32}.deels{background:#d4600e}.nee{background:#b3261e}.idee{background:#6a1b9a}
+.ht{width:100%;border-collapse:collapse;margin-top:8px}
+.ht td{font-size:13.5px;font-weight:400;text-align:left;vertical-align:top;padding:7px 6px;border:none;border-bottom:1px solid #e3e3e3;line-height:1.35}
+.ht td:first-child{width:150px;font-weight:700;color:#154273}
+.ht td:nth-child(2){width:62px}
+table.m{border-collapse:collapse;margin:8px 0 6px;width:100%;font-size:13px}
+table.m th,table.m td{border:1px solid #999;padding:5px;text-align:center} table.m th{background:#f0f0f0;font-weight:600}
+table.m td{font-size:16px;font-weight:700}
+svg{position:absolute;left:0;top:0}
+.ar{fill:none;stroke:#154273;stroke-width:2.2} .fb{fill:none;stroke:#6a1b9a;stroke-width:2;stroke-dasharray:7 5}
+.gr{fill:none;stroke:#777;stroke-width:2;stroke-dasharray:2 4}
+.lb{font-size:13px;fill:#6a1b9a;font-weight:600} .lg{font-size:13px;fill:#666;font-weight:600} .pl{font-size:13px;fill:#3d6ea8;font-weight:700;letter-spacing:.5px}
+.leg{position:absolute;left:60px;top:1440px;font-size:13px;color:#444;line-height:1.5}
+</style></head><body><div id="c"><h1>Workflow van de demo-site zoals die nu echt werkt</h1>
+<div class="sub">Stand 10 dec 2026, branch <code>claude/project-thread-njo9rl</code> (map <code>demo/</code>), nagelopen in de code en met het voorbeeld "Nieuw zaaksysteem". Bij elke stap: welk bestand en waar de gegevens vandaan komen.</div>
+
+<div class="b" style="left:60px;top:90px;width:270px;height:120px"><b>1</b> Ambtenaar opent de site<br><small><code>demo/dist/index.html</code>, één bestand, zonder server. Of een voorbeeld: <code>js/casussen.js</code> (6 casussen naar openbare OneGov-cases)</small></div>
+<div class="b" style="left:390px;top:90px;width:690px;height:120px"><b>2</b> Stap 1 "Uitbesteding": organisatie + soort tender<br><small>Organisatie: <code>js/organisaties.js</code> (CBS 2026, Register van Overheidsorganisaties).<br>Soort: 81 van de 107 tendersoorten, alleen ICT of gegevens: <code>js/tendersoorten.js</code> uit <code>contracten/generator/tenders.py</code>, eigen indeling van TenderNed 2016–2026 (<code>js/alleen-ict.js</code>)</small></div>
+
+<div class="par" style="left:40px;top:225px;width:1060px;height:245px"></div>
+<div class="b hi" style="left:60px;top:265px;width:320px;height:185px"><b>3a</b> Richtlijnen en kenmerken <span class="tag nee">sturen niets</span><small style="margin-top:4px">Vrije tekst of .docx (<code>js/contextbestand.js</code>) en vinkjes "Wat hoort erbij?" (<code>js/verfijningen.js</code>, voorlopig).<br><b class=o>Kiezen nu geen eisen. De tekst komt alleen in de "tender met motivering".</b></small></div>
+<div class="b" style="left:400px;top:265px;width:330px;height:185px;border-color:#2e7d32"><b>3b</b> Gegevens → D1–D4 <span class="tag ja">zoals gehoopt</span><small style="margin-top:4px">Stap 2–3: alleen kolomkoppen (<code>js/lezer.js</code>) → gegevenssoort via trefwoorden in <code>js/catalogus-*.js</code> (GEMMA, IV3, basisregistraties); ambtenaar controleert. D per soort: <code>seal-formule/kd-per-soort.yaml</code> (BSN = D3). Hoogste telt, samen met de vaste D van de tendersoort.</small></div>
+<div class="b hi" style="left:750px;top:265px;width:330px;height:185px"><b>3c</b> Kritikaliteit → K1–K4 <span class="tag deels">deels</span><small style="margin-top:4px">Vaste tabel per tendersoort: <code>seal-formule/kd-per-soort.yaml</code> (47 afgeleid uit eigen kalibratie, 60 met de hand). Eén teamscore telt als B3 = B4 = B7; daarna de regels van de toets (<code>matrix-k-d.yaml</code>: stap 0, vervangtijd).<br><b class=o>De ambtenaar beantwoordt geen toetsvraag.</b></small></div>
+
+<div class="b db" style="left:60px;top:510px;width:400px;height:175px"><b>Eisenbibliotheek: 141 eigen eisen</b><small style="margin-top:4px"><code>contracten/regels/eisen.yaml</code> + <code>selectie.yaml</code> → <code>js/selectieregels.js</code>. Bron-URL per eis: <code>database/</code> → <code>js/eisendatabase.js</code> (80 bronnen). Herkomst: SVB-maatregelen (89 eisen), AVG, EU Cloud Sovereignty Framework, GIBIT, NIS2, Data Act. 23 eisen citeren 2 oude tenders (Hilversum ESB, e-depot Den Haag). Tekst door het team, niet goedgekeurd door een jurist.</small></div>
+<div class="b hi" style="left:600px;top:510px;width:360px;height:84px"><b>4</b> Eigen matrix K × D<br><small><code>js/matrix.js</code> (= <code>seal-formule/matrix.py</code>) · hoogste telt · minimaal SEAL 2</small></div>
+<div class="b seal" style="left:610px;top:630px;width:340px;height:92px"><b>5</b> SEAL-eis 2–4 + streef<small>afwijken: onderbouwing ≥ 20 tekens + naam (<code>js/tenderniveau.js</code>)</small></div>
+
+<div class="b hi" style="left:230px;top:760px;width:560px;height:114px"><b>6</b> Eisen selecteren<small><code>js/selectie.js</code> (zelfde regels als <code>contracten/regels/selecteer.py</code>) op niveau, tendersoort en gegevenssoorten; elke afvaller heeft een reden. Zaaksysteem: 72 gekozen, 69 af.<br><b class=o>Een SEAL-eis kan niet weg als "alleen voor deze tender".</b></small></div>
+<div class="b cmp" style="left:830px;top:745px;width:320px;height:180px"><b>Vergelijking met 42 echte tenders</b><small style="margin-top:4px">74 documenten van TenderNed, één tender per soort (PR 66 en 75; <code>database/tenders/tenderdocumenten/</code> → <code>js/tenderdocumenten.js</code>, vaste zoekpatronen). In het rapport alleen: "N van 42 tenders regelen dit". <b>Voegt geen eisen toe.</b> Ook 4.099 recente tenders als voorbeeldlijst (<code>js/recente-tenders.js</code>), alleen ter info.</small></div>
+
+<div class="b" style="left:230px;top:900px;width:560px;height:100px"><b>7</b> Rapport + contract in huisstijl<small><code>js/eisenrapport.js</code>, <code>js/docx.js</code> · vorm naar openbare conceptovereenkomsten op TenderNed (<code>js/contractopmaak.js</code>) · kleur en logo: <code>database/huisstijlen.json</code>, <code>js/logos.js</code></small></div>
+<div class="b" style="left:230px;top:1030px;width:560px;height:96px"><div><b>8</b> Ambtenaar of jurist: eis + of −, met reden<br><small>soort: "alleen deze tender" of "fout in het systeem"; toelichting verplicht; alles in het wijzigingslog (<code>js/eisenrapport.js</code>)</small></div></div>
+<div class="b" style="left:230px;top:1165px;width:560px;height:80px"><b>9</b> Jurist tekent elke eis af<small><code>js/aftekenen.js</code> · demo: inloggen met alleen een naam</small></div>
+<div class="b gate" style="left:230px;top:1285px;width:560px;height:88px"><b>10</b> Downloaden<small>Word-tender (schoon en met motivering), CSV en JSON<br><b class=o>kan pas als elke eis is afgetekend</b></small></div>
+
+<div class="b daily" style="left:830px;top:945px;width:320px;height:72px">Wetwacht: elke ochtend wetten checken<br><small>idee; PR 14 zit niet in de site</small></div>
+<div class="b kant" style="left:830px;top:1040px;width:320px;height:110px"><b>Kantoor</b> <span class="tag idee">idee, niet gebouwd</span><small style="margin-top:4px">"Fout in het systeem" komt nu alleen als kopje "Voorstel voor het Kantoor" in het rapport. Er gaat niets heen.</small></div>
+
+<div class="r" style="left:1180px;top:90px;width:580px;height:625px"><b>Wat we hoopten en wat nu echt zo is</b><table class="ht">
+<tr><td>Eisen komen uit de oude tenders</td><td><span class="tag nee">nee</span></td><td>De 141 eisen zijn eigen teksten uit openbare bronnen (SVB, AVG, EU CSF, GIBIT, NIS2 …). Twee oude tenders (Hilversum ESB, e-depot Den Haag) zijn bron bij 23 eisen. De 42 gelezen tenders zijn <b>alleen vergelijking</b>. Hun gaten (oplostijden, verzekering, DPIA, BIO) staan niet in <code>eisen.yaml</code>: de jurist beslist.</td></tr>
+<tr><td>Eisen komen van het Kantoor</td><td><span class="tag nee">nee</span></td><td>Het Kantoor bestaat niet. De bibliotheek is een concept van het team; de demo zegt dat ook zelf boven de eisen.</td></tr>
+<tr><td>K komt uit het classificatiemodel</td><td><span class="tag deels">deels</span></td><td>De <b>regels</b> van de toets wel (B3/B4/B7, hoogste telt, stap 0, vervangtijd). De <b>antwoorden</b> niet: per tendersoort één score die het team schatte. Niemand vult de toets in.</td></tr>
+<tr><td>D komt uit de soort gegevens</td><td><span class="tag ja">ja</span></td><td>Uit de herkende kolomkoppen (BSN, gezondheid, …) en een vaste D per tendersoort; de hoogste telt. De tabel per gegevenssoort is een teamvoorstel.</td></tr>
+<tr><td>Richtlijnen sturen de eisen</td><td><span class="tag nee">nee</span></td><td>Vrije tekst en vinkjes komen in de motivering, maar kiezen geen eisen.</td></tr>
+<tr><td>Matrix K × D → SEAL</td><td><span class="tag ja">ja</span></td><td>Matrix v2 zoals op main; afwijken alleen met onderbouwing en naam.</td></tr>
+<tr><td>Jurist tekent elke eis af</td><td><span class="tag ja">ja</span></td><td>Downloaden is geblokkeerd tot alles is afgetekend. Inloggen is in de demo alleen een naam.</td></tr>
+</table></div>
+
+<div class="r" style="left:1180px;top:735px;width:580px;height:268px"><b>Matrix K × D → SEAL</b> <small>(v2; <code>seal-formule/matrix-k-d.yaml</code>)</small><table class="m"><tr><th></th><th>D1 openbaar</th><th>D2 persoons&shy;gegevens</th><th>D3 zeer gevoelig</th><th>D4 levens / staat</th></tr><tr><th>K1</th><td style="background:#fff6d6">2</td><td style="background:#fff6d6">2</td><td style="background:#ffe3c2">3</td><td style="background:#f8c9c4">4</td></tr><tr><th>K2</th><td style="background:#fff6d6">2</td><td style="background:#fff6d6">2</td><td style="background:#ffe3c2">3</td><td style="background:#f8c9c4">4</td></tr><tr><th>K3</th><td style="background:#ffe3c2">3</td><td style="background:#ffe3c2">3</td><td style="background:#ffe3c2">3</td><td style="background:#f8c9c4">4</td></tr><tr><th>K4</th><td style="background:#ffd6b0">3 → 4*</td><td style="background:#ffd6b0">3 → 4*</td><td style="background:#ffd6b0">3 → 4*</td><td style="background:#f8c9c4">4</td></tr></table><small>* eis 3, streef 4 (punten bij gunning). Ook streef 4 bij D3 met vervangtijd &gt; 3 maanden; één niveau hoger bij openbare orde of basisregister.</small></div>
+
+<div class="r" style="left:1180px;top:1023px;width:580px;height:205px"><b>Voorbeeld: Nieuw zaaksysteem, gemeente Den Haag</b><div style="font-size:14px;margin-top:6px;line-height:1.5">Tendersoort <i>ict-zaak</i>: teamscore B = 3, stap 0 "kern" → <b>K2</b>.<br>Kolomkop "bsn" herkend → identificatienummer → <b>D3</b>.<br>Cel K2 × D3 = SEAL 3; moeilijk vervangbaar → streef 4.<br>72 van 141 eisen in het contract, 69 af met reden; 33 van 46 onderwerpen uit de 42 tenders gedekt.<br><span style="color:#666">Nagelopen met Playwright op <code>demo/dist/index.html</code>.</span></div></div>
+
+<svg width="1800" height="1500"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#154273"/></marker>
+<marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#6a1b9a"/></marker>
+<marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#777"/></marker></defs>
+<text x="250" y="251" class="pl">PARALLEL: drie invoerstromen</text>
+<path d="M330,145 L388,145" class="ar" marker-end="url(#m)"/>
+<path d="M735,210 L735,218 L220,218 L220,263" class="ar" marker-end="url(#m)"/>
+<path d="M735,218 L565,218 L565,263" class="ar" marker-end="url(#m)"/>
+<path d="M735,218 L915,218 L915,263" class="ar" marker-end="url(#m)"/>
+<path d="M565,450 L565,485 L740,485 L740,508" class="ar" marker-end="url(#m)"/>
+<path d="M915,450 L915,485 L820,485 L820,508" class="ar" marker-end="url(#m)"/>
+<path d="M780,594 L780,628" class="ar" marker-end="url(#m)"/>
+<path d="M260,685 L260,730 L420,730 L420,758" class="ar" marker-end="url(#m)"/>
+<path d="M780,722 L780,742 L640,742 L640,758" class="ar" marker-end="url(#m)"/>
+<path d="M510,874 L510,898" class="ar" marker-end="url(#m)"/>
+<path d="M510,1000 L510,1028" class="ar" marker-end="url(#m)"/>
+<path d="M510,1126 L510,1163" class="ar" marker-end="url(#m)"/>
+<path d="M510,1245 L510,1283" class="ar" marker-end="url(#m)"/>
+<path d="M100,450 L100,490 L46,490 L46,946 L228,946" class="gr" marker-end="url(#m3)"/>
+<text x="54" y="890" class="lg" transform="rotate(-90 54 890)">alleen als tekst in de motivering</text>
+<path d="M830,885 L810,885 L810,950 L792,950" class="gr" marker-end="url(#m3)"/>
+<text x="796" y="890" class="lg" text-anchor="end"></text>
+<path d="M790,1095 L828,1095" class="fb" marker-end="url(#m2)"/>
+<path d="M990,1017 L990,1038" class="fb" marker-end="url(#m2)"/>
+<path d="M1100,1150 L1100,1405 L30,1405 L30,600 L58,600" class="fb" marker-end="url(#m2)"/>
+<text x="250" y="1398" class="lb">idee voor later: een goedgekeurde wijziging komt in de bibliotheek en geldt dan voor iedereen</text>
+</svg>
+<div class="leg">Legenda: <b style="color:#154273">—</b> zo loopt de site nu · <span style="color:#666">··· alleen tekst of vergelijking, kiest geen eisen</span> · <span style="color:#6a1b9a">- - idee, niet gebouwd</span> · <span style="color:#2e7d32">groen kader = werkt zoals gehoopt</span> · <span style="color:#d4600e">oranje = werkt anders dan gehoopt of voorrangsregel</span> · <span style="color:#b3261e">rood = poort</span>.<br>Alle eisen, tabellen en drempels zijn concept van het team, opgesteld met hulp van AI en niet getoetst door een jurist. Niets gebeurt op verantwoordelijkheid van de AI: de site rekent met vaste regels, een ambtenaar of jurist beslist.</div>
+</div></body></html>

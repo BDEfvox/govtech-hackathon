@@ -140,6 +140,12 @@ eisen:
   ketenafhankelijkheid-laag: {status: concept, versie: 1, goedkeurder: null, datum: null, geldig_vanaf: null, reden: null}
   bewijs-actueel: {status: concept, versie: 1, goedkeurder: null, datum: null, geldig_vanaf: null, reden: null}
   europese-jurisdictie-uitsluiting: {status: concept, versie: 1, goedkeurder: null, datum: null, geldig_vanaf: null, reden: null}
+  tender-bio: {status: concept, versie: 1, goedkeurder: null, datum: null, geldig_vanaf: null, reden: null}
+  tender-dpia: {status: concept, versie: 1, goedkeurder: null, datum: null, geldig_vanaf: null, reden: null}
+  tender-verzekering: {status: concept, versie: 1, goedkeurder: null, datum: null, geldig_vanaf: null, reden: null}
+  tender-regie-maatwerk: {status: concept, versie: 1, goedkeurder: null, datum: null, geldig_vanaf: null, reden: null}
+  tender-servicelevels: {status: concept, versie: 1, goedkeurder: null, datum: null, geldig_vanaf: null, reden: null}
+  tender-kennisoverdracht: {status: concept, versie: 1, goedkeurder: null, datum: null, geldig_vanaf: null, reden: null}
   bijlage-a: {status: concept, versie: 1, goedkeurder: null, datum: null, geldig_vanaf: null, reden: null}
   bijlage-b: {status: concept, versie: 1, goedkeurder: null, datum: null, geldig_vanaf: null, reden: null}
   bijlage-c: {status: concept, versie: 1, goedkeurder: null, datum: null, geldig_vanaf: null, reden: null}

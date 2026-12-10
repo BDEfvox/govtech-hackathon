@@ -2,17 +2,17 @@ thema,naam,tenders,aandeel,status,onze-eisen
 reactietijd_oplostijd,Reactie- en oplostijden,33,0.79,deels,helpdesk
 algemene_voorwaarden,Algemene (inkoop)voorwaarden (GIBIT/ARBIT/ARVODI),33,0.79,gedekt,voorwaarden
 geheimhouding,Geheimhouding,30,0.71,gedekt,begrippen geheimhouding personeel verzoeken meldplichten zeggenschap aansprakelijkheid sancties beeindiging-0 beeindiging-2 soc-beroepsgeheim ict-pentest-kader politiegegevens-verwerker rijk-wiv rijk-geheimhouding-belasting suwinet-toegang bijlage-b
-aansprakelijkheid,Aansprakelijkheid,29,0.69,gedekt,geheimhouding helpdesk conflict-van-recht subverwerkers-2 aansprakelijkheid beeindiging-2 bouw-ketenaansprakelijkheid
-verzekering,Verzekering,28,0.67,deels,aansprakelijkheid
+aansprakelijkheid,Aansprakelijkheid,29,0.69,gedekt,geheimhouding helpdesk conflict-van-recht subverwerkers-2 aansprakelijkheid beeindiging-2 bouw-ketenaansprakelijkheid tender-verzekering
+verzekering,Verzekering,28,0.67,deels,aansprakelijkheid tender-verzekering
 datalocatie_eu,Verwerking binnen EU/EER,27,0.64,gedekt,begrippen duur voorwaarden doelbinding locatie-1 locatie-4 versleuteling-2 versleuteling-3 personeel audit-4 helpdesk logboek verzoeken conflict-van-recht opschortingsmiddel jurisdictie-2 jurisdictie-3 zeggenschap keten-4 exitplan-3 aansprakelijkheid soc-continuiteit-zorg soc-bewaartermijn-dossier soc-beroepsgeheim soc-rechtmatigheid ict-exit-data-act ict-subverwerkers ict-ai-geen-training ict-escrow ict-pentest-kader ict-soc-meldplicht ict-leverancier-supply arch-bewaren-vernietigen woo-publicatie basisregistratie-bsn cam-gemeentewet politiegegevens-verwerker crisis-24-7 rijk-vir-bi rijk-wiv diplomatiek-onschendbaar rijk-exportcontrole rijk-geheimhouding-belasting suwinet-toegang parkeren-kenteken beveiliging-vog accountant-controle ws-ot-beveiliging ws-waterkering-gegevens ict-telemetrie-uitgaand ict-geen-uitschakeling ict-noodtoegang-support ict-toegangslogging ict-sleutels-hsm ict-modelhosting-eu ict-step-in ict-product-einde-ondersteuning ict-technische-zelfstandigheid ict-geen-achterdeur sanctiebestendigheid buitenlandse-bevelen dpf-onafhankelijk ketenafhankelijkheid-laag bijlage-e
 auditrecht,Recht op audit,26,0.62,gedekt,audit-1 audit-2 audit-4
-opleiding,Opleiding en kennisoverdracht,26,0.62,deels,exitplan-3
+opleiding,Opleiding en kennisoverdracht,26,0.62,deels,exitplan-3 tender-kennisoverdracht
 mvi_duurzaam,Duurzaam inkopen (MVI),24,0.57,gedekt,mvi-duurzaamheid
 verwerkersovereenkomst,Verwerkersovereenkomst,22,0.52,gedekt,rangorde geen-persoonsgegevens verwerkersrelatie subverwerkers-2 bijlage-b
 beschikbaarheid_sla,Beschikbaarheid en service levels,22,0.52,gedekt,beschikbaarheid ict-beschikbaarheid
 exit_overdracht,Exit en teruggave van gegevens,22,0.52,gedekt,begrippen voorwerp rangorde duur meldplichten zeggenschap dataoverdracht exitplan-1 exitplan-3 prijs sancties beeindiging-0 beeindiging-2 ict-exit-data-act ict-subverwerkers ict-step-in sanctiebestendigheid exit-portabiliteit bijlage-f
 iso27001,ISO 27001 / NEN 7510,21,0.5,gedekt,beveiliging-1 bewijs
-meldplicht_datalek,Melden van datalekken,21,0.5,gedekt,aansprakelijkheid ict-soc-meldplicht basisregistratie-bsn
+meldplicht_datalek,Melden van datalekken,21,0.5,gedekt,aansprakelijkheid ict-soc-meldplicht basisregistratie-bsn tender-verzekering
 vernietiging,Vernietigen van gegevens,21,0.5,gedekt,versleuteling-3 vernietiging beeindiging-2 soc-bewaartermijn-dossier ict-pentest-kader arch-bewaren-vernietigen cam-gemeentewet parkeren-kenteken bijlage-f
 licentie,Licenties,18,0.43,gedekt,begrippen rangorde voorwaarden telemetrie bewijs opschortingsmiddel jurisdictie-2 jurisdictie-3 keten-3 exitplan-3 sancties ict-exit-data-act ict-escrow ict-open-standaarden ict-telemetrie-uitgaand ict-geen-uitschakeling ict-product-einde-ondersteuning ict-technische-zelfstandigheid bijlage-d
 sancties_rusland,Sancties (o.a. Rusland),18,0.43,gedekt,sancties sanctiebestendigheid
@@ -22,9 +22,9 @@ boete,Boetes,16,0.38,gedekt,geen-persoonsgegevens geheimhouding beschikbaarheid 
 subverwerkers,Subverwerkers,15,0.36,gedekt,begrippen verwerkersrelatie subverwerkers-1 subverwerkers-2 ict-subverwerkers bijlage-b bijlage-d
 continuiteit_escrow,Continuïteit / escrow / faillissement,15,0.36,gedekt,ict-escrow ict-step-in
 pentest,Pentest en kwetsbaarheden,15,0.36,gedekt,ict-pentest-kader
-dpia,DPIA,15,0.36,deels,soc-geautomatiseerd-besluit ict-iot-wifi
+dpia,DPIA,15,0.36,deels,soc-geautomatiseerd-besluit ict-iot-wifi tender-dpia
 iso_overig,"Andere ISO-normen (9001, 14001, 27701, 22301)",14,0.33,gat,
-incidentmelding_termijn,Meldtermijn in uren,14,0.33,gedekt,incidenten versleuteling-3 toegang verzoeken meldplichten zeggenschap soc-vervoer-chauffeur ict-soc-meldplicht ict-leverancier-supply
+incidentmelding_termijn,Meldtermijn in uren,14,0.33,gedekt,incidenten versleuteling-3 toegang verzoeken meldplichten zeggenschap soc-vervoer-chauffeur ict-soc-meldplicht ict-leverancier-supply tender-servicelevels
 mfa_toegang,Toegangsbeheer en meerfactor,14,0.33,gedekt,toegang ict-toegangslogging
 patch_updates,Patches en updates,14,0.33,gedekt,ict-leverancier-supply ict-product-einde-ondersteuning bijlage-c
 social_return,Social return,14,0.33,gedekt,social-return

@@ -501,6 +501,26 @@ telemetrie,redteam,"formule-leverancier-loopholes D-10, B-4)",eisen.yaml
 telemetrie,redteam,"redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (eisen.md N-2",eisen.yaml
 telemetrie,svb-atlas,SVB-B-DS-01,eisen.yaml (svb)
 telemetrie,svb-atlas,SVB-C-DS-07,eisen.yaml (svb)
+tender-bio,bio2,BIO2,eisen.yaml
+tender-bio,tn-374545,"TenderNed 374545 (Gemeente Ede, WOZ-applicatie, verwerkersovereenkomst)",eisen.yaml
+tender-bio,tn-409746,"TenderNed 409746 (Omgevingsdienst Flevoland en Gooi en Vechtstreek, verwerkersovereenkomst)",eisen.yaml
+tender-bio,tn-417534,"TenderNed 417534 (Gemeente Edam-Volendam, verwerkersovereenkomst)",eisen.yaml
+tender-dpia,avg,AVG art. 28 lid 3 onder f en art. 35,eisen.yaml
+tender-dpia,tn-337426,"TenderNed 337426 (Gemeenschappelijke Regeling Belastingsamenwerking, verwerkersovereenkomst)",eisen.yaml
+tender-dpia,tn-374545,"TenderNed 374545 (Gemeente Ede, verwerkersovereenkomst art. 4.7)",eisen.yaml
+tender-dpia,tn-409746,"TenderNed 409746 (Omgevingsdienst Flevoland en Gooi en Vechtstreek, verwerkersovereenkomst art. 4.7)",eisen.yaml
+tender-kennisoverdracht,tn-438451,"TenderNed 438451 (Hogeschool Van Hall Larenstein, aanbestedingsleidraad IAM-systeem, training en kennisoverdracht aan beheerders en key-users)",eisen.yaml
+tender-kennisoverdracht,tn-439914,"TenderNed 439914 (narrowcasting, programma van eisen 5-01, trainingen vóór ingebruikname)",eisen.yaml
+tender-kennisoverdracht,tn-441450,"TenderNed 441450 (Gemeente Heemstede, programma van eisen E150, kennisoverdracht bij retransitie)",eisen.yaml
+tender-regie-maatwerk,tn-436081,"TenderNed 436081 (Gemeente Rucphen, aanbestedingsleidraad zaaksysteem, Common Ground, open standaarden en digitale soevereiniteit)",eisen.yaml
+tender-regie-maatwerk,tn-439893,"TenderNed 439893 (Werkzaak Rivierenland, programma van eisen, eis over regie over data en het voorkomen van leveranciersafhankelijkheid)",eisen.yaml
+tender-regie-maatwerk,tn-441450,"TenderNed 441450 (Gemeente Heemstede, programma van eisen, paragraaf data-soevereiniteit)",eisen.yaml
+tender-servicelevels,tn-439893,"TenderNed 439893 (Werkzaak Rivierenland, programma van eisen, servicelevels per prioriteit)",eisen.yaml
+tender-servicelevels,tn-441494,"TenderNed 441494 (mobiele telefonie, conceptovereenkomst art. 7, reactie- en hersteltijden)",eisen.yaml
+tender-servicelevels,tn-441747,"TenderNed 441747 (Hoogheemraadschap De Stichtse Rijnlanden, programma van eisen eis 11, oplostijd en time on site)",eisen.yaml
+tender-verzekering,tn-315420,"TenderNed 315420 (Belastingdienst, selectieleidraad, bedrijfsaansprakelijkheidsverzekering)",eisen.yaml
+tender-verzekering,tn-337426,"TenderNed 337426 (Gemeenschappelijke Regeling Belastingsamenwerking, vrijwaring en verzekering)",eisen.yaml
+tender-verzekering,tn-362386,"TenderNed 362386 (Provincie Utrecht, aanbestedingsleidraad, minimumeis beroeps- en bedrijfsaansprakelijkheidsverzekering)",eisen.yaml
 toegang,avg,art. 28 lid 3 onder b en art. 32 lid 4 (alleen geautoriseerde personen),database/bronnen.yaml (aanvulling)
 toegang,nis2,"art. 21 lid 2 onder i en j (toegangsbeheer, MFA)",database/bronnen.yaml (aanvulling)
 toegang,redteam,contracten-A M1 en M2),eisen.yaml

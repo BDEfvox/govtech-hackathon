@@ -36,6 +36,17 @@ flowchart TD
     J --> V[Printen / definitief:<br/>altijd zodra elke eis rechtmatig is]
 ```
 
+## Zo werkt de demo-site nu echt (stand 10 dec 2026)
+
+![Workflow van de demo-site zoals die nu echt werkt](workflow-site-nu.png)
+
+Nagelopen in de code van `demo/` op branch `claude/project-thread-njo9rl` (bron: `workflow-site-nu.html`). Bij elke stap staat welk bestand het doet en waar de gegevens vandaan komen. Kort:
+
+- **Eisen:** 141 eigen eisen in `contracten/regels/eisen.yaml` uit openbare bronnen (SVB-maatregelen, AVG, EU Cloud Sovereignty Framework, GIBIT, NIS2, Data Act). 23 eisen citeren twee oude tenders (Hilversum ESB, e-depot Den Haag). De 42 gelezen TenderNed-tenders (PR 66 en 75) zijn alleen vergelijking ("N van 42 regelen dit") en voegen geen eisen toe. Het Kantoor bestaat niet.
+- **K:** regels van de classificatietoets (B3/B4/B7, stap 0, vervangtijd), maar de score is een vaste teamschatting per tendersoort (`seal-formule/kd-per-soort.yaml`). De ambtenaar beantwoordt geen toetsvraag.
+- **D:** uit de soort gegevens, herkend in de kolomkoppen, plus een vaste D per tendersoort; de hoogste telt.
+- **Richtlijnen en kenmerken** komen in de motivering, maar kiezen nog geen eisen.
+
 ## Stappen
 
 1. **Productvraag.** Een ambtenaar wil iets inkopen en opent de site.
