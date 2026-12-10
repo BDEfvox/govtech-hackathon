@@ -1,0 +1,377 @@
+# Correcties op de bronbestanden (kern/ONTWERP.md paragraaf 2). De bronbestanden zelf blijven ongewijzigd:
+# bouw_bundel.py past deze regels toe en zet ze zichtbaar in BUNDEL.correcties.
+#   pad       soorten.<id>.<veld> (kd-per-soort.yaml) of matrix.<sleutel> (matrix-k-d.yaml en d_per_gegevenssoort)
+#   was       de waarde in de bron; null betekent: de sleutel bestaat nog niet. Klopt dit niet, dan faalt de bouw.
+#   wordt     de waarde in de bundel
+#   id, brontekst   (optioneel) voor een bewuste afwijking van de bron: een eigen nummer en de letterlijke tekst van de bron
+# Is een bron hersteld, haal de correctie dan weg.
+# Bewust niet opgenomen (besluit van de eigenaar of de rapporten spreken elkaar tegen):
+#   - verzwaring bij fys-woz (k-per-tendersoort.md FOUT 4 tegenover matrix-model.md bevinding 10, een open besluit)
+#   - b 2 -> 3 bij 13 soorten (matrix-model.md bevinding 7; k-per-tendersoort.md vindt K1 bij 12 ervan goed)
+#   - D4 voor burgerzaken en meldkamer (matrix-model.md bevinding 2)
+#   - K4 voor rijk-uitkeringen (k-per-tendersoort.md FOUT 3; hetzelfde rapport noemt K3 goed te verdedigen; scenario T15,
+#     een open besluit; eis en streefniveau zijn in beide gevallen 3 en 4)
+- pad: soorten.ict-m365.d
+  was: 2
+  wordt: 3
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.ict-m365.onderbouwing
+  was: 'Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen,
+    bevat gewone persoonsgegevens of interne gegevens.'
+  wordt: 'Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen,
+    bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.'
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.ict-zaak.d
+  was: 2
+  wordt: 3
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.ict-zaak.onderbouwing
+  was: 'Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen,
+    bevat gewone persoonsgegevens of interne gegevens.'
+  wordt: 'Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen,
+    bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.'
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.ict-burgerzaken.d
+  was: 2
+  wordt: 3
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.ict-burgerzaken.onderbouwing
+  was: 'Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen,
+    bevat gewone persoonsgegevens of interne gegevens en valt onder de ondergrens voor gevoelige systemen.'
+  wordt: 'Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen,
+    bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens en valt onder de ondergrens voor gevoelige
+    systemen.'
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.ict-iam.d
+  was: 2
+  wordt: 3
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.ict-iam.onderbouwing
+  was: 'Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen,
+    bevat gewone persoonsgegevens of interne gegevens.'
+  wordt: 'Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen,
+    bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.'
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.ict-integratie.d
+  was: 2
+  wordt: 3
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.ict-integratie.onderbouwing
+  was: 'Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen,
+    bevat gewone persoonsgegevens of interne gegevens.'
+  wordt: 'Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is in maximaal een jaar te vervangen,
+    bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.'
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.soc-leerlingenvervoer.d
+  was: 2
+  wordt: 3
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.soc-leerlingenvervoer.onderbouwing
+  was: Een week zonder is lastig maar op te vangen; een andere vervoerder is binnen weken te vinden; namen en adressen
+    van kinderen.
+  wordt: Een week zonder is lastig maar op te vangen; een andere vervoerder is binnen weken te vinden; namen en
+    adressen van kinderen met een beperking; dat zijn gezondheidsgegevens.
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.soc-wmo-vervoer.d
+  was: 2
+  wordt: 3
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.soc-wmo-vervoer.onderbouwing
+  was: Een week zonder is lastig maar op te vangen; een andere vervoerder is binnen weken te vinden; namen en adressen
+    van reizigers.
+  wordt: Een week zonder is lastig maar op te vangen; een andere vervoerder is binnen weken te vinden; namen en
+    adressen van reizigers met een Wmo-indicatie; dat zijn gezondheidsgegevens.
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.fys-woz.d
+  was: 2
+  wordt: 3
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.fys-woz.onderbouwing
+  was: Aanslagen kunnen een week wachten; vervangen in maanden; namen, adressen en waarden van woningen.
+  wordt: Aanslagen kunnen een week wachten; vervangen in maanden; BSN, bankrekening en aanslagen van alle eigenaren
+    en bewoners.
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.vei-crisis.d
+  was: 2
+  wordt: 3
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.rijk-statistiek.d
+  was: 2
+  wordt: 3
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.rijk-statistiek.onderbouwing
+  was: 'Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen,
+    bevat gewone persoonsgegevens of interne gegevens.'
+  wordt: 'Afgeleid uit de kalibratie: de dienst kan een week tot een maand zonder, is binnen 2 weken te vervangen,
+    bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.'
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.rijk-onderwijs.d
+  was: 2
+  wordt: 3
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.rijk-onderwijs.onderbouwing
+  was: 'Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen,
+    bevat gewone persoonsgegevens of interne gegevens.'
+  wordt: 'Afgeleid uit de kalibratie: de dienst kan hooguit een week zonder, is in maximaal een jaar te vervangen,
+    bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.'
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.ws-scada.d
+  was: 2
+  wordt: 3
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.ws-belasting.d
+  was: 2
+  wordt: 3
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.ws-belasting.onderbouwing
+  was: Aanslagen kunnen een week wachten; vervangen in maanden; namen, adressen en waarden van woningen.
+  wordt: Aanslagen kunnen een week wachten; vervangen in maanden; BSN, inkomen, schulden en aanslagen van alle huishoudens.
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-met-gevolg.patch
+    (met gevolg voor eis of streef)
+- pad: soorten.ict-soc.d
+  was: 2
+  wordt: 3
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.ict-soc.onderbouwing
+  was: 'Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is binnen 3 maanden te vervangen, bevat
+    gewone persoonsgegevens of interne gegevens.'
+  wordt: 'Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is binnen 3 maanden te vervangen, bevat
+    zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.'
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.fys-onderhoud-openbare-ruimte.d
+  was: 1
+  wordt: 2
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.fys-onderhoud-openbare-ruimte.onderbouwing
+  was: Onderhoud kan een tijd wachten; een andere partij is snel gevonden; vooral openbare gegevens.
+  wordt: Onderhoud kan een tijd wachten; een andere partij is snel gevonden; meldingen bevatten gegevens van de
+    melder.
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.fys-verlichting.d
+  was: 1
+  wordt: 2
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.fys-verlichting.onderbouwing
+  was: Defecte lampen mogen hooguit een week blijven staan; vervangen in maanden; vooral openbare gegevens.
+  wordt: Defecte lampen mogen hooguit een week blijven staan; vervangen in maanden; meldingen bevatten gegevens
+    van de melder.
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.fys-groen.d
+  was: 1
+  wordt: 2
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.fys-groen.onderbouwing
+  was: Groenonderhoud kan weken wachten; een andere hovenier is direct te vinden; openbare gegevens.
+  wordt: Groenonderhoud kan weken wachten; een andere hovenier is direct te vinden; meldingen bevatten gegevens
+    van de melder.
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.fac-schoonmaak.d
+  was: 1
+  wordt: 2
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.fac-schoonmaak.onderbouwing
+  was: Een week zonder schoonmaak is vervelend maar geen ramp; een andere schoonmaker is binnen dagen te vinden;
+    vrijwel geen gegevens.
+  wordt: Een week zonder schoonmaak is vervelend maar geen ramp; een andere schoonmaker is binnen dagen te vinden;
+    alleen namen en contractgegevens.
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.fac-catering.d
+  was: 1
+  wordt: 2
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.fac-catering.onderbouwing
+  was: Een bedrijfsrestaurant kan weken dicht; een andere cateraar is snel te vinden; vrijwel geen gegevens.
+  wordt: Een bedrijfsrestaurant kan weken dicht; een andere cateraar is snel te vinden; alleen namen en contractgegevens.
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.fac-inrichting.d
+  was: 1
+  wordt: 2
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.fac-inrichting.onderbouwing
+  was: Meubilair kan wachten; een andere leverancier is direct te vinden; geen gegevens.
+  wordt: Meubilair kan wachten; een andere leverancier is direct te vinden; alleen namen en contractgegevens.
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.inh-projectbureau.d
+  was: 1
+  wordt: 2
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.inh-projectbureau.onderbouwing
+  was: Projectmanagement kan wachten; een ander bureau is snel gevonden; vooral interne planning.
+  wordt: Projectmanagement kan wachten; een ander bureau is snel gevonden; interne planning en namen.
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.rijk-logius.d
+  was: 2
+  wordt: 3
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.rijk-logius.onderbouwing
+  was: 'Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is in maximaal een jaar te vervangen,
+    bevat gewone persoonsgegevens of interne gegevens.'
+  wordt: 'Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is in maximaal een jaar te vervangen,
+    bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.'
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.rijk-rws-ot.d
+  was: 2
+  wordt: 3
+  reden: De eigen D-regels geven een hogere D dan de tabel.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.rijk-rws-ot.onderbouwing
+  was: 'Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is pas na meer dan een jaar te vervangen,
+    bevat gewone persoonsgegevens of interne gegevens.'
+  wordt: 'Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is pas na meer dan een jaar te
+    vervangen, bevat gegevens waarmee iemand de dienst kan verstoren of onveilig kan maken.'
+  reden: De onderbouwing past bij de nieuwe D.
+  bevinding: docs/controles/d-per-gegevenssoort.md hoofdstuk 3 en 4; docs/controles/voorstel-d-fout-zonder-gevolg.patch
+    (zonder gevolg voor eis of streef)
+- pad: soorten.vei-crisis.stap0
+  was: kern
+  wordt: kritiek
+  reden: Meldkamer 112 is in het eigen anker K4 en staat op de NCTV-lijst.
+  bevinding: docs/controles/k-per-tendersoort.md, FOUT 1
+- pad: soorten.vei-crisis.formeel
+  was: false
+  wordt: true
+  reden: Meldkamer 112 is in het eigen anker K4 en staat op de NCTV-lijst.
+  bevinding: docs/controles/k-per-tendersoort.md, FOUT 1
+- pad: soorten.vei-crisis.onderbouwing
+  was: 'Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is in maximaal een jaar te vervangen,
+    bevat gewone persoonsgegevens of interne gegevens en valt onder de ondergrens voor gevoelige systemen.'
+  wordt: 'Meldkamer 112 en C2000 staan op de lijst vitale processen van de NCTV: geen uur zonder. Vervangen duurt
+    tot een jaar. Bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens; valt onder de verzwaring
+    voor openbare orde en veiligheid.'
+  reden: De onderbouwing past bij de nieuwe K en de nieuwe D.
+  bevinding: docs/controles/k-per-tendersoort.md, FOUT 1; docs/controles/d-per-gegevenssoort.md hoofdstuk 3
+- pad: soorten.ws-scada.stap0
+  was: kern
+  wordt: kritiek
+  reden: Zelfde vitale proces als rijk-rws-ot (K4).
+  bevinding: docs/controles/k-per-tendersoort.md, FOUT 2
+- pad: soorten.ws-scada.formeel
+  was: false
+  wordt: true
+  reden: Zelfde vitale proces als rijk-rws-ot (K4).
+  bevinding: docs/controles/k-per-tendersoort.md, FOUT 2
+- pad: soorten.ws-scada.onderbouwing
+  was: 'Afgeleid uit de kalibratie: de dienst kan hooguit een paar uur zonder, is pas na meer dan een jaar te vervangen,
+    bevat gewone persoonsgegevens of interne gegevens.'
+  wordt: 'Besturing van gemalen en keringen hoort bij het vitale proces keren en beheren waterkwantiteit (NCTV):
+    hooguit een paar uur zonder. Pas na meer dan een jaar te vervangen. Bevat gegevens waarmee iemand de dienst
+    kan verstoren of onveilig kan maken.'
+  reden: De onderbouwing past bij de nieuwe K en de nieuwe D.
+  bevinding: docs/controles/k-per-tendersoort.md, FOUT 2; docs/controles/d-per-gegevenssoort.md hoofdstuk 3
+- pad: matrix.d_per_gegevenssoort.financieel
+  was: null
+  wordt: 3
+  reden: Een eigen D-regel was zonder gegevenssoort niet te bereiken.
+  bevinding: docs/controles/d-per-gegevenssoort.md paragraaf 2.3; docs/controles/matrix-model.md 6l
+- pad: matrix.d_per_gegevenssoort.inloggegevens
+  was: null
+  wordt: 3
+  reden: Een eigen D-regel was zonder gegevenssoort niet te bereiken.
+  bevinding: docs/controles/d-per-gegevenssoort.md paragraaf 2.3; docs/controles/matrix-model.md 6l
+- pad: matrix.d_per_gegevenssoort.bestuurlijk_geheim
+  was: null
+  wordt: 3
+  reden: Een eigen D-regel was zonder gegevenssoort niet te bereiken.
+  bevinding: docs/controles/d-per-gegevenssoort.md paragraaf 2.3; docs/controles/matrix-model.md 6l
+- pad: matrix.d_per_gegevenssoort.beveiligingsinformatie
+  was: null
+  wordt: 3
+  reden: Een eigen D-regel was zonder gegevenssoort niet te bereiken.
+  bevinding: docs/controles/d-per-gegevenssoort.md paragraaf 2.3; docs/controles/matrix-model.md 6l
+- id: AFW-R11
+  pad: matrix.onbekend
+  was: null
+  wordt: per-vraag
+  brontekst: 'seal-formule/matrix-k-d.yaml regel 51, regel D-TWIJFEL: "Weet-ik-niet of antwoord ontbreekt: voorlopig
+    D4 en melding ''twijfel''; het uitzoeken is aan de proceseigenaar."'
+  reden: 'Bewust anders dan de bron (scenario R11). De kern rekent per vraag met de hoogste klasse die dat antwoord nog
+    kan geven: levensgevaar of staatsgeheim onbekend telt als D4, een onbekend antwoord op "openbaar" terwijl een andere
+    vraag al "ja" is verandert niets. Dat is nooit lager dan de echte waarde en zegt welke vraag de uitkomst draagt. Een
+    dossier waarin niets is beantwoord komt onder beide regels op D4. De andere keuze is ''altijd-hoogste'' (de letterlijke
+    brontekst). Open besluit voor de eigenaar.'
+  bevinding: kern/ONTWERP.md paragraaf 7; docs/controles/matrix-model.md bevinding 3; kern/test/scenarios/02-matrixregels.json
+    R11

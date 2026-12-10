@@ -1,5 +1,5 @@
 import test from 'node:test';
-import { deepEqual, equal, ok, match, doesNotMatch, throws } from 'node:assert/strict';
+import { deepEqual, equal, ok, match, doesNotMatch, notEqual, throws, rejects } from 'node:assert/strict';
 import path from 'node:path';
 import * as bronnen from '../src/bronnen.js';
 import { maakMockProvider, maakGreenPT } from '../src/ai/provider.js';
@@ -16,6 +16,8 @@ import { lees, leesTekst, laadTestCorpus, klok, velden, heeftSleutel, passagesUi
 const corpus = laadTestCorpus();
 const selectie = lees('data/selectie-zaaksysteem-saas.json');
 const casus = () => structuredClone(lees('casussen/zaaksysteem-saas.json'));
+// Het pad zonder matrix K×D: het niveau is dan de aanname van de casus.
+const casusZonderKd = () => { const { kd, ...rest } = casus(); return rest; };
 const leesBia = () => leesTekst(path.join('casussen', casus().inkoperDocumenten[0].pad));
 const DEMO_FOUTEN = { verzonnenCitaat: ['rapportagefrequentie'], waardeNietInCitaat: ['geheimhoudingsduur'], verzonnenKandidaat: ['beschikbaarheid'] };
 
@@ -302,18 +304,113 @@ test('een mislukte modelaanroep wordt gelogd en verder niets stil opgevuld', asy
 // Profiel
 
 test('niveauprofiel: alle acht doelen op het aangenomen niveau, herkomst "aanname casus"', () => {
-  const p = maakNiveauprofiel(casus());
+  const p = maakNiveauprofiel(casusZonderKd());
   deepEqual(Object.keys(p), SOV_DOELEN);
   for (const d of SOV_DOELEN) {
     equal(p[d].niveau, 3);
     equal(p[d].vorm, 'minimumeis');
     equal(p[d].herkomst, 'aanname casus');
     equal(p[d].ondergrens, 0);
+    equal(p[d].streef, 3);
+    ok(!('bepaling' in p[d]) && !('afwijkingAanname' in p[d]));
   }
 });
 
+const GEEN = Object.fromEntries(['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8'].map((x) => [x, 'nee']));
+const KD_BRON = 'seal-formule/matrix-k-d.yaml @ b097ad5 (versie 2, voorlopig, niet juridisch getoetst)';
+
+test('niveauprofiel met casus.kd: niveau en streef uit de matrix, met de bepaling erbij', () => {
+  const c = casus();
+  const { herkomst, toelichting, ...invoer } = c.kd;
+  const p = maakNiveauprofiel(c);
+  deepEqual(Object.keys(p), SOV_DOELEN);
+  for (const d of SOV_DOELEN) {
+    equal(p[d].niveau, 3);
+    equal(p[d].streef, 4);
+    equal(p[d].vorm, 'minimumeis');
+    equal(p[d].herkomst, 'matrix K×D (voorlopig)');
+    match(p[d].toelichting, /K3 × D3/);
+    match(p[d].toelichting, /aanname van het team/);
+    doesNotMatch(p[d].toelichting, /twijfel/);
+    match(p[d].toelichting, /formule v3 \(PR 16\)/);
+    const { regels, ...rest } = p[d].bepaling;
+    deepEqual(rest, { K: 'K3', D: 'D3', eis: 3, streef: 4, meldingen: [], invoer, bron: KD_BRON });
+    deepEqual(regels.map((r) => r.id), ['K-B', 'K-B4', 'K-S0-kern', 'K-V-3', 'D-BSN', 'S-CEL', 'S-ZEERGEVOELIG']);
+    ok(regels.every((r) => r.waarom.length > 5));
+    ok(!('afwijkingAanname' in p[d]), 'matrix en aanname zijn hier gelijk');
+  }
+  notEqual(p['SOV-1'].bepaling, p['SOV-2'].bepaling, 'elk doel een eigen kopie');
+});
+
+test('niveauprofiel: de BAG-casus komt uit de matrix op K2 × D2, door de verzwaring SEAL-3 (aangenomen was 2)', () => {
+  const p = maakNiveauprofiel(lees('casussen/bag-purmerend.json'))['SOV-1'];
+  deepEqual([p.bepaling.K, p.bepaling.D, p.niveau, p.streef], ['K2', 'D2', 3, 3]);
+  deepEqual(p.bepaling.meldingen, []);
+  equal(p.bepaling.regels.at(-1).id, 'S-VERZWARING');
+  deepEqual(p.afwijkingAanname, { aanname: 2, matrix: 3 });
+});
+
+test('niveauprofiel: K4 geeft eis 3 en streef 4; pasProfielAan behoudt streef en bepaling', () => {
+  const c = casus();
+  c.kd = { ...c.kd, stap0: 'kritiek', b: { B7: 5 }, v: { ...GEEN, V5: 'ja' }, bsnAantal: 0 };
+  const p = maakNiveauprofiel(c);
+  deepEqual([p['SOV-1'].bepaling.K, p['SOV-1'].niveau, p['SOV-1'].streef], ['K4', 3, 4]);
+  const q = pasProfielAan(p, 'SOV-1', 4, 'streefniveau als eis', 'Inkoper', klok);
+  equal(q['SOV-1'].niveau, 4);
+  equal(q['SOV-1'].streef, 4);
+  deepEqual(q['SOV-1'].bepaling, p['SOV-1'].bepaling);
+  equal(q['SOV-1'].geschiedenis[0].vorigeHerkomst, 'matrix K×D (voorlopig)');
+});
+
+test('niveauprofiel: wijkt de matrix af van de aanname, dan staat dat bij elk doel en in de log', async () => {
+  const c = casus();
+  c.kd = { ...c.kd, b: { B7: 3 }, v: { ...GEEN, V5: 'ja' }, bsnAantal: 0 };
+  const p = maakNiveauprofiel(c);
+  for (const d of SOV_DOELEN) {
+    equal(p[d].niveau, 2);
+    deepEqual(p[d].afwijkingAanname, { aanname: 3, matrix: 2 });
+  }
+  const m = await draai(c, maakTeller());
+  equal(m.casus.niveau, 3, 'de selectie volgt nog selectie.niveau');
+  const regel = m.log.find((s) => s.actie === 'profiel').uitkomst;
+  match(regel, /matrix K×D: K2 × D2/);
+  match(regel, /Toegepaste regels: K-B, K-B3, /);
+  match(regel, /wijkt af van het aangenomen casusniveau 3/);
+  doesNotMatch(regel, /aanname casus/);
+});
+
+test('niveauprofiel: onbekend rekent met de hoogste waarde en meldt twijfel, ook in de log', async () => {
+  const c = casus();
+  c.kd.stap0 = 'onbekend';
+  const p = maakNiveauprofiel(c)['SOV-1'];
+  deepEqual([p.bepaling.K, p.niveau, p.streef, p.bepaling.meldingen], ['K4', 3, 4, ['twijfel']]);
+  match(p.toelichting, /Melding 'twijfel'/);
+  const m = await draai(c, maakTeller());
+  match(m.log.find((s) => s.actie === 'profiel').uitkomst, /Melding 'twijfel'/);
+  // Een V-vraag zonder antwoord telt als weet-ik-niet: D4.
+  delete c.kd.v.V3;
+  const q = maakNiveauprofiel(c)['SOV-1'];
+  deepEqual([q.bepaling.D, q.niveau, q.bepaling.meldingen], ['D4', 4, ['twijfel', 'twijfel']]);
+});
+
+test('niveauprofiel: een ongeldig casus.kd is een fout, geen stil genegeerd blok', () => {
+  const c = casus();
+  c.kd.vervangtijd = 5;
+  throws(() => maakNiveauprofiel(c), (e) => e instanceof MeetbaarFout && e.code === 'ongeldige_invoer' && /casus\.kd\.vervangtijd/.test(e.message));
+});
+
+test('een ongeldig casus.kd is ook met een meegegeven profiel een fout; onbekend dan niet', async () => {
+  const extra = { profiel: maakNiveauprofiel(casusZonderKd()) };
+  const fout = casus();
+  fout.kd.vervangtijd = 5;
+  await rejects(draai(fout, maakTeller(), extra), (e) => e instanceof MeetbaarFout && e.code === 'ongeldige_invoer');
+  const onbekend = casus();
+  onbekend.kd.stap0 = 'onbekend';
+  equal((await draai(onbekend, maakTeller(), extra)).profiel['SOV-1'].herkomst, 'aanname casus');
+});
+
 test('pasProfielAan: alleen met reden, niet onder de ondergrens, gelogd', () => {
-  const p = maakNiveauprofiel(casus(), { ondergrens: { 'SOV-3': 2 } });
+  const p = maakNiveauprofiel(casusZonderKd(), { ondergrens: { 'SOV-3': 2 } });
   throws(() => pasProfielAan(p, 'SOV-3', 4, '', 'Inkoper'), MeetbaarFout);
   throws(() => pasProfielAan(p, 'SOV-3', 4, 'reden', ''), MeetbaarFout);
   throws(() => pasProfielAan(p, 'SOV-3', 1, 'lager risico', 'Inkoper'), /ondergrens/);
@@ -453,11 +550,15 @@ test('een waarde met extra woorden komt niet dubbel in de tekst ("99,5% per maan
 test('profielkeuze: huidig niveau uit het profiel, een doelniveau blijft open', async () => {
   const sel = kleineSelectie('g', 'Groeipad', 'Leverancier groeit van [INVULLEN: startniveau] naar [INVULLEN: doelniveau] binnen de looptijd.',
     { hoofdstuk: 'Soevereiniteit', bron: 'EU Cloud Sovereignty Framework, SOV-3' });
-  const m = await maakMeetbaar(casus(), { selectie: sel, corpus, bronnen, provider: maakTeller(), nu: klok });
+  const m = await maakMeetbaar(casusZonderKd(), { selectie: sel, corpus, bronnen, provider: maakTeller(), nu: klok });
   const [start, doel] = m.clausules[0].openPlekken;
   velden(start, { soort: 'profielkeuze', waarde: 'SEAL-3', herkomst: 'aanname casus' });
   velden(doel, { soort: 'profielkeuze', waarde: null, wie: 'inkoper' });
   equal(m.ai.aanroepen, 0);
+
+  const metKd = await maakMeetbaar(casus(), { selectie: sel, corpus, bronnen, provider: maakTeller(), nu: klok });
+  const [startKd] = metKd.clausules[0].openPlekken;
+  deepEqual([startKd.waarde, startKd.herkomst], ['SEAL-3', 'matrix K×D (voorlopig)']);
 });
 
 // ---------------------------------------------------------------------------------------------

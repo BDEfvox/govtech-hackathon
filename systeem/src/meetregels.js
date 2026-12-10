@@ -347,10 +347,10 @@ export const VAGE_TERMEN = [
 ];
 
 /** Vage termen in één tekst: [{ term, index }]. Heel woord of woordgroep, hoofdletterongevoelig. */
-export function vindVageTermen(tekst) {
+export function vindVageTermen(tekst, termen = VAGE_TERMEN) {
   const uit = [];
   const t = String(tekst ?? '');
-  for (const term of VAGE_TERMEN) {
+  for (const term of termen) {
     const re = new RegExp(`(?<![\\p{L}\\p{N}])${term.replace(/ /g, '\\s+')}(?![\\p{L}\\p{N}])`, 'giu');
     for (const m of t.matchAll(re)) uit.push({ term, index: m.index });
   }

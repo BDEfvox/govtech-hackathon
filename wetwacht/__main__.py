@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Wetwacht CLI: python3 -m wetwacht {dagelijks|demo|wachtrij|beoordeel|overneem|controleer|terugkoppeling|sitestatus}"""
+"""Wetwacht CLI: python3 -m wetwacht {dagelijks|demo|wachtrij|beoordeel|overneem|controleer|terugkoppeling|sitestatus|verwerk-besluiten|exporteer-site}"""
 import argparse
 import json
 import os
@@ -7,7 +7,7 @@ import shutil
 import sys
 from datetime import datetime, timedelta, timezone
 
-from . import besluiten, bronnen, koppel, koppeltabel, terugkoppeling
+from . import besluiten, bronnen, kantoor, koppel, koppeltabel, terugkoppeling
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 DATA = besluiten.DATA
@@ -261,6 +261,23 @@ def cmd_overneem(a):
     return 0
 
 
+def cmd_verwerk_besluiten(a):
+    try:
+        r = kantoor.verwerk_besluiten(a.bestand)
+    except kantoor.KantoorFout as e:
+        print('Geweigerd: %s' % e)
+        return 1
+    print('%d besluiten verwerkt, %d stonden er al. Database %s (eisenset versie %s). eisen-status.js opnieuw gebouwd.' % (
+        r['verwerkt'], r['overgeslagen'], 'gewijzigd' if r['database_gewijzigd'] else 'ongewijzigd', r['versie']))
+    return 0
+
+
+def cmd_exporteer_site(a):
+    doc = kantoor.exporteer_site(a.data, a.uit)
+    print('%d open voorstellen geexporteerd%s.' % (len(doc['voorstellen']), ' (demo)' if doc['demo'] else ''))
+    return 0
+
+
 def cmd_controleer(a):
     ok, melding = besluiten.controleer_keten()
     print(melding)
@@ -301,6 +318,13 @@ def main(argv=None):
     s.add_argument('--uit', required=True)
     s.add_argument('--data', help='map met voorstellen.json en besluiten.jsonl (standaard wetwacht/data, anders de demo)')
     s.set_defaults(f=cmd_sitestatus)
+    s = sub.add_parser('verwerk-besluiten', help='pas een besluitenbestand van het Kantoor toe op de database met eisen')
+    s.add_argument('bestand')
+    s.set_defaults(f=cmd_verwerk_besluiten)
+    s = sub.add_parser('exporteer-site', help='schrijf site/js/wetwacht-voorstellen.js voor het Kantoor-scherm')
+    s.add_argument('--uit', help='doelbestand (standaard site/js/wetwacht-voorstellen.js)')
+    s.add_argument('--data', help='map met voorstellen.json (standaard wetwacht/data, anders de demo)')
+    s.set_defaults(f=cmd_exporteer_site)
     a = p.parse_args(argv)
     return a.f(a)
 

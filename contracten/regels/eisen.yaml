@@ -873,6 +873,8 @@ eisen:
   - SVB-A-OS-02
   - SVB-A-OS-09
   - SVB-C-OS-06
+  - SVB-A-OS-04
+  - SVB-B-OS-16
   tekst:
   - Een incident is elke inbreuk of redelijk vermoeden van een inbreuk op de beveiliging, vertrouwelijkheid, integriteit
     of beschikbaarheid van Gegevens of Sleutels. Ook elke niet toegestane Toegang, door wie dan ook en dus ook door
@@ -1069,6 +1071,10 @@ eisen:
   svb:
   - SVB-A-TS-02
   - SVB-A-TS-08
+  - SVB-B-OS-21
+  - SVB-B-TS-11
+  - SVB-B-TS-12
+  - SVB-C-TS-12
   tekst:
   - 'Leverancier kan de dienst na een verstoring binnen [INVULLEN: aantal uur] hervatten, met een gegevensverlies
     van ten hoogste [INVULLEN: periode].'
@@ -1113,6 +1119,8 @@ eisen:
   svb:
   - SVB-B-OS-11
   - SVB-C-OS-08
+  - SVB-B-OS-03
+  - SVB-C-TS-11
   tekst:
   - Beheer, ondersteuning, escalatie, beveiligingstoezicht, ontwikkeling en elke andere werkzaamheid waarbij Toegang
     tot Gegevens, Sleutels, productiesystemen, logbestanden of broncode mogelijk is, gebeurt uitsluitend door personen
@@ -1211,6 +1219,7 @@ eisen:
   svb:
   - SVB-A-OS-01
   - SVB-B-OS-06
+  - SVB-B-OS-19
   tekst:
   - '{{opdrachtgever}}, een door haar aangewezen Onafhankelijke Auditor en elke toezichthouder die bevoegd is ten
     aanzien van {{opdrachtgever}} mogen de naleving van deze overeenkomst controleren, ook bij Groepsmaatschappijen
@@ -1264,6 +1273,7 @@ eisen:
   - SVB-A-OS-01
   - SVB-B-OS-06
   - SVB-C-OS-05
+  - SVB-B-OS-19
   tekst:
   - '{{opdrachtgever}}, een door haar aangewezen Onafhankelijke Auditor en elke toezichthouder die bevoegd is ten
     aanzien van {{opdrachtgever}} mogen de naleving van deze overeenkomst op elk moment controleren, ook zonder
@@ -1462,6 +1472,12 @@ eisen:
   svb:
   - SVB-C-OS-05
   - SVB-B-OS-07
+  - SVB-A-DS-02
+  - SVB-A-DS-06
+  - SVB-B-DS-03
+  - SVB-B-DS-05
+  - SVB-B-OS-03
+  - SVB-B-OS-04
   tekst:
   - Elke Toegang tot Gegevens, Sleutels of de beheerlaag door Personeel, systemen of processen van Leverancier,
     Groepsmaatschappijen en Onderaannemers wordt direct vastgelegd. Het logboek bevat wie, wat, wanneer, van waaruit,
@@ -1507,6 +1523,10 @@ eisen:
   svb:
   - SVB-C-DS-05
   - SVB-B-OS-07
+  - SVB-A-DS-06
+  - SVB-C-DS-02
+  - SVB-C-OS-02
+  - SVB-C-TS-11
   tekst:
   - Uitsluitend {{opdrachtgever}} heeft Toegang tot de Gegevens in leesbare vorm en tot de Sleutels, en geen andere
     partij. Leverancier, Groepsmaatschappijen, Onderaannemers en hun Personeel zijn daarvan uitgesloten, behalve
@@ -1887,6 +1907,7 @@ eisen:
   - SVB-C-OS-04
   - SVB-C-OS-07
   - SVB-B-TS-05
+  - SVB-C-OS-12
   tekst:
   - 'Leverancier meldt elke voorgenomen of feitelijke wijziging van Zeggenschap over Leverancier, een Groepsmaatschappij
     of een Onderaannemer, ook middellijk of in stappen. Hij meldt uiterlijk bij het sluiten van een daartoe strekkende
@@ -2038,6 +2059,7 @@ eisen:
   - SVB-B-OS-05
   - SVB-B-OS-09
   - SVB-C-DS-08
+  - SVB-B-OS-17
   tekst:
   - Leverancier schakelt uitsluitend de Onderaannemers in die in bijlage D staan, met naam, rechtsvorm, nummer in
     het handelsregister, vestigingsstaat, staat en natuurlijke personen van Zeggenschap, taak, Locatie van verwerking
@@ -6050,6 +6072,8 @@ eisen:
   - SVB-B-TS-10
   - SVB-C-OS-05
   - SVB-C-OS-08
+  - SVB-B-DS-05
+  - SVB-C-OS-02
   tekst:
   - In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke
     onderaannemer van een onderaannemer en het personeel van ieder van hen.
@@ -6122,6 +6146,8 @@ eisen:
   svb:
   - SVB-C-OS-05
   - SVB-C-DS-05
+  - SVB-A-DS-02
+  - SVB-B-OS-04
   tekst:
   - In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke
     onderaannemer van een onderaannemer en het personeel van ieder van hen.
@@ -6185,6 +6211,7 @@ eisen:
   - SVB-B-DS-02
   - SVB-B-DS-04
   - SVB-C-DS-03
+  - SVB-C-DS-02
   tekst:
   - In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke
     onderaannemer van een onderaannemer en het personeel van ieder van hen.
@@ -6311,6 +6338,9 @@ eisen:
   - SVB-C-TS-04
   - SVB-B-TS-06
   - SVB-C-OS-18
+  - SVB-B-OS-21
+  - SVB-B-TS-12
+  - SVB-C-TS-12
   tekst:
   - In dit artikel omvat Leverancier ook elke groepsmaatschappij, elke moedermaatschappij, elke onderaannemer, elke
     onderaannemer van een onderaannemer en het personeel van ieder van hen.
@@ -6789,6 +6819,7 @@ eisen:
   ondergrens: ''
   svb:
   - SVB-A-TS-05
+  - SVB-C-TS-06
   tekst:
   - 'De dienst voldoet bij de start aan SEAL-[INVULLEN: startniveau] en uiterlijk op [INVULLEN: datum] aan SEAL-[INVULLEN:
     doelniveau].'
@@ -6873,6 +6904,7 @@ eisen:
   ondergrens: ''
   svb:
   - SVB-B-TS-09
+  - SVB-C-TS-03
   tekst:
   - 'Leverancier levert alle gegevens, instellingen en koppelingen in een open, gedocumenteerd formaat dat ook zonder
     Leverancier bruikbaar is, uiterlijk [INVULLEN: termijn] na verzoek en kosteloos.'
@@ -7187,7 +7219,7 @@ eisen:
   - 'Beschikbaarheid: [INVULLEN: percentage per maand]. Meetmethode: [INVULLEN: methode die {{opdrachtgever}} kan
     controleren]. Uitsluitingen: alleen de hier genoemde: [INVULLEN: lijst of geen].'
   - 'Hersteltijd: [INVULLEN: uren]. Maximaal gegevensverlies: [INVULLEN: periode].'
-  - 'Helpdesk: [INVULLEN: dagen en tijden]. Storingsdienst: [INVULLEN].'
+  - 'Helpdesk: [INVULLEN: dagen en tijden]. Storingsdienst: [INVULLEN: bereikbaarheid].'
   - 'Rapportage: [INVULLEN: frequentie].'
   - 'Boete bij onderschrijding: [INVULLEN: percentage van de maandvergoeding]. Basismaatregelen voor niveau 0: [INVULLEN:
     versleuteld transport, toegangsbeheer, logging, patchbeheer].'

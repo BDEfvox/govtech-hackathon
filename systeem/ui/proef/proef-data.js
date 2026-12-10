@@ -271,8 +271,8 @@ export function casusVelden(opname) {
   const velden = [
     ['Naam', c.naam],
     ['Organisatie', c.organisatie],
-    ['Niveau (aanname)', Number.isInteger(c.niveau) ? `SEAL-${c.niveau}` : null],
-    ['Herkomst niveau', c.niveauHerkomst],
+    [m.profielHerberekend ? 'Niveau in de opname (aanname, vóór de matrix)' : 'Niveau (aanname)', Number.isInteger(c.niveau) ? `SEAL-${c.niveau}` : null],
+    ['Herkomst niveau', m.profielHerberekend && c.niveauHerkomst ? `${c.niveauHerkomst} (Tekst uit de opname van vóór de matrix. Het niveauprofiel komt nu uit de matrix K×D; zie "Niveauprofiel per SOV-doel".)` : c.niveauHerkomst],
     ['Tendersoort', c.tendersoort],
     ['Voorbeeldcasus', c.voorbeeld === true ? 'ja: zelfgekozen voorbeeldwaarden, geen echte aanbesteding' : 'nee'],
     ['Uitgesloten bronnen (leave-one-out)', (c.uitsluitenBronnen ?? []).length ? c.uitsluitenBronnen.join(', ') : c.voorbeeld === true ? 'geen (er is geen eigen aanbestedingsdocument)' : 'geen'],
@@ -504,6 +504,41 @@ export function staatSleutel(opname) {
   return `inkooptafel-proef:${opname.casusId}:${opname.gemaakt}`;
 }
 
+/**
+ * Met een kd-blok rekent de kern doelen die de casusaanname nog volgen opnieuw uit met maakNiveauprofiel.
+ * `profielOpname` bewaart het oorspronkelijke profiel. `profielHerberekend.doelen` noemt de herberekende doelen;
+ * `gelijk` geeft aan of ze allemaal op het aangenomen casusniveau uitkomen.
+ */
+export function metMatrixProfiel(opname, kd, kern) {
+  const m = opname?.meetbaar;
+  if (!kd || !m?.profiel || typeof kern?.maakNiveauprofiel !== 'function') return opname;
+  const aanname = m.casus?.niveau;
+  const aannames = Object.entries(m.profiel).filter(([, p]) => p?.herkomst === 'aanname casus' && p.geschiedenis?.length === 0);
+  if (!aannames.length) return opname;
+  let matrix;
+  try {
+    matrix = kern.maakNiveauprofiel({ selectie: { niveau: aanname, niveauHerkomst: m.casus?.niveauHerkomst ?? null }, kd });
+  } catch {
+    return opname;
+  }
+  const profiel = { ...m.profiel };
+  const doelen = [];
+  for (const [doel, { ondergrens, ondergrensHerkomst }] of aannames) {
+    if (!Object.hasOwn(matrix, doel)) continue;
+    profiel[doel] = {
+      ...matrix[doel],
+      ...(ondergrens > 0 ? { ondergrens, ondergrensHerkomst } : {}),
+    };
+    doelen.push(doel);
+  }
+  if (!doelen.length) return opname;
+  const gelijk = doelen.every((doel) => profiel[doel].niveau === aanname);
+  return {
+    ...opname,
+    meetbaar: { ...m, profiel, profielOpname: m.profiel, profielHerberekend: { aanname: aanname ?? null, gelijk, doelen } },
+  };
+}
+
 /** Speelt de acties af op de opname. Een actie die de kern weigert, wordt overgeslagen en gemeld. */
 export function pasActiesToe(opname, acties, kern) {
   controleerKern(kern);
@@ -728,6 +763,12 @@ export function pveWeergave(pve) {
     ...c,
     leden: c.tekst.map((lid, i) => pveDelen(lid, c.plekken.filter((p) => p.lid === i).sort((a, b) => a.nr - b.nr))),
   }));
+}
+
+/** De SEAL-eisen van één doel in de twee delen van het PvE; ook een leeg deel blijft staan. */
+export function pveSealDelen(eisen) {
+  return [['minimumeis', 'Minimumeisen (knock-out)'], ['gunningscriterium', 'Gunningscriteria']]
+    .map(([vorm, titel]) => ({ vorm, titel, eisen: eisen.filter((e) => e.vorm === vorm) }));
 }
 
 // ---------------------------------------------------------------------------------------------

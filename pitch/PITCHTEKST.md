@@ -1,17 +1,18 @@
 # Pitchtekst (3 minuten): workflow en site om en om
-Afwisselend een workflowstap (donkere dia) en het scherm op de site (lichte dia). Tijden zijn cumulatief. Schermen: `pitch/screens/` (voorbeeld Gemeente Den Haag, nieuw zaaksysteem).
 
-**Dia 1: Wat gebeurt er als je leverancier morgen stopt?**
+Afwisselend een workflowstap (donkere dia) en het scherm op de demo (lichte dia). Tijden zijn cumulatief. Schermen: `pitch/screens/`, gemaakt op de demo-site (branch `claude/project-thread-njo9rl`, commit 48d498a, voorbeeld Gemeente Den Haag, nieuw zaaksysteem: SEAL-3, 72 eisen, 69 vallen af met reden). Live tonen: `demo/dist/index.html#voorbeeld=zaaksysteem`.
+
+**Dia 1: **
 
 Goedemiddag. Dit is Sanne, inkoopadviseur ICT bij een gemeente. Ze moet een zaaksysteem aanbesteden en vraagt zich af: als deze leverancier morgen stopt, wat dan? En wat mag ik eisen? (0:00–0:15)
 
 **Dia 2: Vijf stappen van productvraag naar rapport**
 
-Vandaag krijgt Sanne geen antwoord: nul van 75.758 aanbestedingen noemt een SEAL-niveau. Wij maken er vijf stappen van, en die laten we nu om en om zien: eerst de stap, dan het scherm. (0:15–0:30)
+Vandaag krijgt Sanne geen antwoord: nul van 75.758 aanbestedingen noemt een SEAL-niveau. En in 41 recente tenders regelen er hooguit twee de CLOUD Act, lock-in of uitschakelen op afstand. Wij maken er vijf stappen van, en die laten we nu om en om zien: eerst de stap, dan het scherm. (0:15–0:35)
 
 **Dia 3: “Waarvoor is de tender?”**
 
-Sanne vult in voor wie ze werkt en plakt haar richtlijnen in gewone taal: een zaaksysteem met BSN, gekoppeld aan BRP en DigiD. De site haalt eruit wat ze inkoopt en welke gegevens erin staan. (0:30–0:45)
+Sanne klikt aan dat ze bij Den Haag werkt en kiest wat ze inkoopt: een zaaksysteem. Heeft ze een Excel met de kolommen, dan leest de site alleen de kolomkoppen; de inhoud verlaat haar computer niet. Geen bestand? Eén knop en ze is bij de eisen. (0:30–0:45)
 
 **Dia 4: Twee vragen bepalen het SEAL-niveau**
 
@@ -23,20 +24,20 @@ Sanne ziet één niveau: SEAL-3, met extra punten in de gunning voor wie 4 haalt
 
 **Dia 6: Alleen eisen die passen, elk met een bron**
 
-Dan de eisen. De database heeft 141 goedgekeurde SMART-eisen, elk met een openbare bron. De site kiest alleen wat past bij het niveau en de tender. Spreken een SEAL-eis en een functionele eis elkaar tegen, dan wint de SEAL-eis. Het wettelijk minimum is altijd de ondergrens. (1:20–1:40)
+Dan de eisen. De database heeft 141 SMART-eisen, elk met een openbare bron. Vaste regels kiezen alleen wat past bij het niveau en de tender: voor Sannes zaaksysteem 72, de andere 69 vallen af met een reden. Het wettelijk minimum is altijd de ondergrens. (1:20–1:40)
 
-**Dia 7: Eis erbij of eraf, altijd met reden**
+**Dia 7: Elke eis met zijn bron**
 
-Elke eis staat er in één zin, met waarom. Sanne haalt er één weg: de opdracht is te klein om te knippen. Dat kan, maar alleen met een reden, en die gaat naar het Kantoor. (1:40–1:55)
+Elke eis staat er in één zin, met waarom, en met de bron als link: de AVG, de Aanbestedingswet, GIBIT of het EU Cloud Sovereignty Framework. Geen eis zonder openbare grondslag. (1:40–1:55)
 
-**Dia 8: Een fout voor één, is een fout voor iedereen**
+**Dia 8: Niet alles hoog, wel alles verantwoord**
 
-Meldt Sanne een fout in het systeem, dan gaat die naar het Kantoor: een centrale juristeninstantie die de database voor iedereen aanpast. Elke ochtend komen nieuwe wetten en uitspraken binnen als voorstel; een jurist beslist. En omdat de Europese markt nog niet alles op SEAL-4 kan, zorgen we dat elke bondgenoot minstens één functie op 4 heeft. (1:55–2:20)
+Drie dingen maken dit anders dan een lijst per niveau. Eén: we zetten niet alles hoog. Op bijna achtduizend IT-tenders komt 78 procent op SEAL-2 en maar 1,1 procent op 4. Twee: zelfde niveau, andere set. Het zaaksysteem, inlogbeheer van een ministerie en forensische geneeskunde zijn alle drie SEAL-3, en krijgen 72, 70 en 63 eisen. Drie: de regels rekenen, een mens tekent. De volgende stap is een centraal Kantoor van juristen dat de eisen voor iedereen bijhoudt. (1:55–2:20)
 
-**Dia 9: Definitief zodra elke eis rechtmatig is**
+**Dia 9: Wat niet geldt, met de reden**
 
-Afronden: SEAL-3, 71 eisen, één punt ligt bij het Kantoor. Ze kan nu al printen, als concept. De site rekent alleen; Sanne tekent met naam en functie. (2:20–2:30)
+En wat valt af? 31 eisen gelden hier niet, elk met de reden: vervangen door een strengere variant, of pas nodig op een hoger niveau. Niet de hele lijst per niveau, maar wat bij deze inkoop past. (2:20–2:30)
 
 **Dia 10: Het rapport**
 
-En dit krijgt Sanne in handen: het niveau en waarom, de eisen met hun bron, en bij elke eis die afvalt de reden. Klaar voor het bestek, in vijf minuten. Alles is open source. Onze vraag aan DACC en VNG: toets dit met ons op drie echte aanbestedingen. Dank u wel. (2:30–2:55)
+En dit krijgt Sanne in handen: het niveau en waarom, elke eis met zijn bron, en bij de 31 eisen die voor deze tender niet gelden de reden waarom. Zes A4 in de huisstijl van haar eigen gemeente, plus het contract in Word. Dertig gesimuleerde gebruikers kwamen er allemaal doorheen, geschat binnen drie en een halve minuut. Alles is open source. Onze vraag aan DACC en VNG: toets dit met ons op drie echte aanbestedingen. Dank u wel. (2:30–2:55)

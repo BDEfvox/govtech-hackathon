@@ -154,6 +154,13 @@ test('vlaggen volgens vaste drempels: twijfel, alternatief past beter, wisselval
   deepEqual(codes(k('a', 0.7, [0.7 + DREMPEL_SPREIDING / 2, 0.7 - DREMPEL_SPREIDING / 2])), ['wisselvallig']);
 });
 
+test('Metis haalt de inclusieve marge van 0,25 en spreiding van 0,30 in duizendsten', () => {
+  const kandidaat = (kans, metis = {}) => ({ waarde: 'proefwaarde', metis: { kans, ...metis } });
+  const bovenste = kandidaat(0.10, { kansen: [0.7, 0.4], spreiding: 0.7 - 0.4 });
+  deepEqual(bepaalVlaggen([bovenste, kandidaat(0.35)]).map((v) => v.code), ['past-twijfel', 'alternatief-past-beter', 'wisselvallig']);
+  deepEqual(bepaalVlaggen([bovenste, kandidaat(0.349)]).map((v) => v.code), ['past-twijfel', 'wisselvallig']);
+});
+
 test('de Data Act-misser wordt gevlagd en komt bovenaan de volgorde van beoordelen', async () => {
   const kansVan = (waarde) => (waarde === 'zeven maanden' ? 0.34 : 0.9);
   const { meetbaar } = await waarden(basisWaarden(), { provider: nepWaarden({ kansVan }) });

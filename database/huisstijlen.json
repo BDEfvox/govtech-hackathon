@@ -1,0 +1,323 @@
+{
+  "Amsterdam": {
+    "adres": "1011 PN Amsterdam aan de Amstel 1",
+    "bron_per_waarde": {
+      "font": {
+        "bron": "Stijlweb Amsterdam, Typografie > MS Office: 'In Word, Outlook en PowerPoint wordt het lettertype Corbel gebruikt', broodtekst 10,5 pt. Amsterdam Sans alleen voor gemeente en leveranciers. Gemeten: Amsterdamse aanbestedingsstukken op TenderNed in Corbel (publicaties 258801, 294784)",
+        "status": "officieel",
+        "url": "https://www.amsterdam.nl/stijlweb/typografie",
+        "waarde": "Corbel"
+      },
+      "kleur": {
+        "bron": "Stijlweb Amsterdam, Kleuren: basiskleuren wit, rood (#ec0000, PMS 2035) en zwart (#202020)",
+        "status": "officieel",
+        "url": "https://www.amsterdam.nl/stijlweb/kleuren",
+        "waarde": "EC0000"
+      },
+      "kleur2": {
+        "bron": "Stijlweb Amsterdam, aanvullende kleur donkerblauw #004699 (PMS 286); ook --ams-color-interactive in @amsterdam/design-system-tokens",
+        "status": "officieel",
+        "url": "https://www.amsterdam.nl/stijlweb/kleuren",
+        "waarde": "004699"
+      },
+      "logo": {
+        "waarde": "logos/amsterdam.svg",
+        "status": "officieel",
+        "bron": "npm @amsterdam/design-system-assets 2.7.0, logo/amsterdam-logo.svg (zelfde als kop amsterdam.nl)",
+        "url": "https://www.npmjs.com/package/@amsterdam/design-system-assets",
+        "gebruik": "LICENSE.md van het pakket: eigendom van de gemeente Amsterdam, open licentie geldt niet. Hier alleen voor de demo.",
+        "opgehaald": "2026-12-10"
+      }
+    },
+    "bronnen": [
+      "https://www.npmjs.com/package/@amsterdam/design-system-tokens",
+      "https://assets.amsterdam.nl/publish/pages/1061165/algemene_inkoopvoorwaarden_gemeente_amsterdam.pdf",
+      "https://www.amsterdam.nl/stijlweb/kleuren",
+      "https://www.amsterdam.nl/stijlweb/typografie",
+      "https://www.amsterdam.nl/stijlweb?vkurl=huisstijl"
+    ],
+    "font": "Corbel",
+    "font_kop": "Corbel",
+    "gecontroleerd_op": "2026-12-10",
+    "kleur": "EC0000",
+    "kleur2": "004699",
+    "logo": "logos/amsterdam.svg",
+    "status": {
+      "font": "officieel",
+      "kleur": "officieel",
+      "voorwaarden": "overig bevestigd via zoekresultaat; ICT aanname",
+      "logo": "officieel"
+    },
+    "vertegenwoordiger": "De gemeente Amsterdam, zetelende te 1011 PN Amsterdam aan de Amstel 1, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe gemachtigd door de burgemeester op grond van artikel 171 Gemeentewet, hierna te noemen: \"Opdrachtgever\";",
+    "voorwaarden": "ICT: [CONTROLEREN: ICT-voorwaarden Amsterdam; voorstel GIBIT 2025]. Overig: Algemene Inkoopvoorwaarden Gemeente Amsterdam (leveringen en diensten).",
+    "web": "Corbel, Arial, sans-serif",
+    "zetspiegel": {
+      "grootte_pt": 10.5,
+      "regel_pt": 13.9,
+      "na_pt": 0,
+      "titel_pt": 21,
+      "marge_cm": {
+        "boven": 5.6,
+        "onder": 2.5,
+        "links": 2.5,
+        "rechts": 2.5
+      },
+      "status": "gemeten (links/rechts/onder aanname)",
+      "bron": "Gemeten in Model Overeenkomst Recovery Audit, gemeente Amsterdam (TenderNed 258801, document 7403053): Corbel 10,5 pt (Stijlweb: MS Office Corbel 10,5), basislijn elke 13,9 pt, geen witregel, tekst begint 170 pt van boven, titel 21 pt."
+    }
+  },
+  "Den Haag": {
+    "adres": "2511 BT Den Haag aan het Spui 70",
+    "bron_per_waarde": {
+      "font": {
+        "bron": "denhaag.nl/huisstijl: 'Voor het gebruik in MS Word, MS Powerpoint en online gebruikt de gemeente de lettertypes Arial en Georgia'. Gemeten in Haagse aanbestedingsstukken op TenderNed: Nota's van Inlichtingen 2022-2023 in Georgia met Arial (publicaties 288842, 291459, 305166)",
+        "status": "officieel",
+        "url": "https://www.denhaag.nl/nl/gemeentelijke-organisatie/de-huisstijl-van-den-haag/",
+        "waarde": "Georgia (tekst), Arial (koppen)"
+      },
+      "kleur": {
+        "bron": "npm @gemeente-denhaag/design-tokens-components 5.1.0 (EUPL-1.2, uitgegeven door gemeente Den Haag): --denhaag-color-green-3 = hsl(138 58% 33%); denhaag.nl: geel en groen zijn de basiskleuren van het logo",
+        "status": "officieel",
+        "url": "https://www.npmjs.com/package/@gemeente-denhaag/design-tokens-components",
+        "waarde": "238541"
+      },
+      "kleur2": {
+        "bron": "zelfde pakket: --denhaag-color-blue-3 = hsl(207 80% 35%)",
+        "status": "officieel",
+        "url": "https://www.npmjs.com/package/@gemeente-denhaag/design-tokens-components",
+        "waarde": "1260A1"
+      },
+      "logo": {
+        "waarde": "logos/den-haag.svg",
+        "status": "officieel",
+        "bron": "npm @gemeente-denhaag/header-logo 5.1.3 (HeaderLogo, het logo in de kop van denhaag.nl)",
+        "url": "https://www.npmjs.com/package/@gemeente-denhaag/header-logo",
+        "gebruik": "Logo alleen met toestemming van de gemeente (huisstijl@denhaag.nl). Hier alleen voor de demo.",
+        "opgehaald": "2026-12-10"
+      }
+    },
+    "bronnen": [
+      "https://www.denhaag.nl/inkoopvoorwaarden",
+      "https://www.denhaag.nl/nl/gemeentelijke-organisatie/de-huisstijl-van-den-haag/",
+      "https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/247525/documenten/7560759/content",
+      "https://www.npmjs.com/package/@gemeente-denhaag/design-tokens-components"
+    ],
+    "font": "Georgia",
+    "font_kop": "Arial",
+    "gecontroleerd_op": "2026-12-10",
+    "kleur": "238541",
+    "kleur2": "1260A1",
+    "logo": "logos/den-haag.svg",
+    "status": {
+      "font": "officieel",
+      "kleur": "officieel",
+      "voorwaarden": "bevestigd",
+      "logo": "officieel"
+    },
+    "vertegenwoordiger": "De gemeente Den Haag, zetelende te 2511 BT Den Haag aan het Spui 70, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe aangewezen door de burgemeester op grond van artikel 171 Gemeentewet en artikel 10:3 Algemene wet bestuursrecht, hierna te noemen: \"Opdrachtgever\";",
+    "voorwaarden": "ICT: GIBIT 2023 (voor alle ICT-opdrachten, ongeacht het bedrag). Overig: VNG Model Algemene Inkoopvoorwaarden 2024; boven de drempel ARIV-2026 (leveringen) en ARVODI-2025 (diensten); UAV 2012 voor werken.",
+    "web": "Georgia, \"Times New Roman\", serif",
+    "zetspiegel": {
+      "grootte_pt": 9,
+      "regel_pt": 11.8,
+      "na_pt": 11.8,
+      "titel_pt": 14,
+      "marge_cm": {
+        "boven": 2.5,
+        "onder": 2.0,
+        "links": 2.5,
+        "rechts": 2.4
+      },
+      "status": "gemeten",
+      "bron": "Gemeten in Concept Overeenkomst e-depot Den Haag (TenderNed 210162, 2022): Georgia 9 pt, basislijn elke 11,8 pt, witregel tussen alinea's, marges 71/68/71 pt."
+    }
+  },
+  "Purmerend": {
+    "adres": "1441 DM Purmerend aan de Purmersteenweg 42",
+    "bron_per_waarde": {
+      "font": {
+        "bron": "Gemeten in Purmerendse aanbestedingsstukken op TenderNed: concept-overeenkomst Accountantsdiensten (2023) en Inschrijfleidraad Toegangssysteem (2026) in Corbel. Website gebruikt Cantarell",
+        "status": "officieel",
+        "url": "https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/307766/documenten",
+        "waarde": "Corbel"
+      },
+      "kleur": {
+        "bron": "purmerend.nl (10 dec 2026): kleur van logo (SVG-vulling), koppen en links. Purmerend publiceert geen openbaar huisstijlhandboek (purmerend.nl/huisstijl geeft 404)",
+        "status": "gemeten",
+        "url": "https://purmerend.nl/",
+        "waarde": "00365F"
+      },
+      "kleur2": {
+        "bron": "purmerend.nl: achtergrond van de zoekknop",
+        "status": "gemeten",
+        "url": "https://purmerend.nl/",
+        "waarde": "007C57"
+      },
+      "logo": {
+        "waarde": "logos/purmerend.svg",
+        "status": "officieel",
+        "bron": "purmerend.nl, kop van de website",
+        "url": "https://purmerend.nl/profiles/custom/pursubsite/themes/custom/pursubsite_theme/images/logo.svg",
+        "gebruik": "Toestemming van de gemeente nodig. Hier alleen voor de demo.",
+        "opgehaald": "2026-12-10"
+      }
+    },
+    "bronnen": [
+      "https://purmerend.nl/ondernemen/zakendoen-met-de-gemeente",
+      "https://purmerend.nl/contact",
+      "https://purmerend.nl/",
+      "https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/307766/documenten"
+    ],
+    "font": "Corbel",
+    "font_kop": "Corbel",
+    "gecontroleerd_op": "2026-12-10",
+    "kleur": "00365F",
+    "kleur2": "007C57",
+    "logo": "logos/purmerend.svg",
+    "status": {
+      "font": "officieel",
+      "kleur": "gemeten",
+      "voorwaarden": "aanname",
+      "logo": "officieel"
+    },
+    "vertegenwoordiger": "De gemeente Purmerend, zetelende te 1441 DM Purmerend aan de Purmersteenweg 42, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe gemachtigd door de burgemeester op grond van artikel 171 Gemeentewet, hierna te noemen: \"Opdrachtgever\";",
+    "voorwaarden": "ICT: [CONTROLEREN: voorstel GIBIT 2025]. Overig: [CONTROLEREN: voorstel VNG Model Algemene Inkoopvoorwaarden 2024].",
+    "web": "Corbel, Arial, sans-serif",
+    "zetspiegel": {
+      "grootte_pt": 10,
+      "regel_pt": 12.5,
+      "na_pt": 12.5,
+      "titel_pt": 14,
+      "marge_cm": {
+        "boven": 2.5,
+        "onder": 2.0,
+        "links": 2.5,
+        "rechts": 2.5
+      },
+      "status": "aanname",
+      "bron": "Geen Purmerends contract gemeten: zelfde opbouw als Den Haag, Corbel 10 pt (aanname)."
+    }
+  },
+  "Rijksoverheid": {
+    "adres": "Den Haag",
+    "bron_per_waarde": {
+      "font": {
+        "bron": "Gemeten in rijksaanbestedingsstukken op TenderNed 2026: concept-overeenkomst en PvE BZK (publicatie 449423), beschrijvend document JenV (452296) in Verdana. RijksoverheidSans mag alleen binnen het Rijk",
+        "status": "officieel",
+        "url": "https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/449423/documenten",
+        "waarde": "Verdana"
+      },
+      "kleur": {
+        "bron": "npm @rijkshuisstijl-community/design-tokens 18.1.1: --rhc-color-light-lintblauw-500 = oklch(37.619% 0.09695 253.44) = #154273",
+        "status": "officieel",
+        "url": "https://www.npmjs.com/package/@rijkshuisstijl-community/design-tokens",
+        "waarde": "154273"
+      },
+      "logo": {
+        "waarde": "logos/rijksoverheid.svg",
+        "status": "officieel",
+        "bron": "rijksoverheid.nl, kop van de website (lint met beeldmerk)",
+        "url": "https://www.rijksoverheid.nl/themes/rijksoverheid/header-logo.svg",
+        "gebruik": "Beeldmerk Rijksoverheid: alleen voor het Rijk zelf. Hier alleen voor de demo.",
+        "opgehaald": "2026-12-10"
+      }
+    },
+    "bronnen": [
+      "https://www.rijksoverheid.nl/onderwerpen/zakendoen-met-het-rijk/voorwaarden-voor-rijksopdrachten",
+      "https://www.rijkshuisstijl.nl/",
+      "https://www.npmjs.com/package/@rijkshuisstijl-community/design-tokens",
+      "https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/449423/documenten",
+      "https://www.rijksoverheid.nl/themas/overheid-en-democratie/overheidscommunicatie/rijkshuisstijl-en-rijkswebsites"
+    ],
+    "font": "Verdana",
+    "font_kop": "Verdana",
+    "gecontroleerd_op": "2026-12-10",
+    "kleur": "154273",
+    "kleur2": "154273",
+    "logo": "logos/rijksoverheid.svg",
+    "status": {
+      "font": "officieel",
+      "kleur": "officieel",
+      "voorwaarden": "bevestigd",
+      "logo": "officieel"
+    },
+    "vertegenwoordiger": "De Staat der Nederlanden, waarvan de zetel is gevestigd te Den Haag, te dezen vertegenwoordigd door [INVULLEN: ministerie en functie, naam], krachtens het Mandaatbesluit van [INVULLEN: ministerie], hierna te noemen: \"Opdrachtgever\";",
+    "voorwaarden": "ICT: ARBIT-2022 (Algemene Rijksvoorwaarden bij IT-overeenkomsten). Overig: ARVODI-2025 (diensten), ARIV-2026 (leveringen), UAV 2012 (werken).",
+    "web": "Verdana, Arial, sans-serif",
+    "zetspiegel": {
+      "grootte_pt": 9,
+      "regel_pt": 12.6,
+      "na_pt": 12.6,
+      "titel_pt": 16,
+      "marge_cm": {
+        "boven": 4.7,
+        "onder": 2.0,
+        "links": 2.54,
+        "rechts": 2.4
+      },
+      "status": "gemeten",
+      "bron": "Gemeten in Bijlage A Concept Dienstverleningsovereenkomst ARVODI-2025, BZK (TenderNed 449423): Verdana 9 pt, basislijn elke 12,6 pt, witregel tussen alinea's, tekst begint 134 pt van boven (ruimte voor het lint)."
+    }
+  },
+  "Rotterdam": {
+    "adres": "3011 AD Rotterdam aan de Coolsingel 40",
+    "bron_per_waarde": {
+      "font": {
+        "bron": "RODS: --rods-typography-sans-serif-font-family = Bolder, ArialforRotterdam, Arial. Bolder is het eigen lettertype (onzestijl.rotterdam.nl, Lettertype); Arial is de terugval die op elke pc staat. Geen Rotterdamse stukken op TenderNed (Rotterdam publiceert via eigen platform)",
+        "status": "afgeleid",
+        "url": "https://onzestijl.rotterdam.nl/document/41",
+        "waarde": "Arial"
+      },
+      "kleur": {
+        "bron": "npm @gemeente-rotterdam/design-tokens 1.1.1 (Rotterdams design system RODS): --rods-color-green-tint-01 = #00811F = basiskleur groen. Kleurstalen (ASE) op onzestijl.rotterdam.nl niet uitgelezen",
+        "status": "officieel",
+        "url": "https://www.npmjs.com/package/@gemeente-rotterdam/design-tokens",
+        "waarde": "00811F"
+      },
+      "logo": {
+        "waarde": "logos/rotterdam.svg",
+        "status": "officieel",
+        "bron": "rotterdam.nl, kop van de website",
+        "url": "https://www.rotterdam.nl/images/logo-base.svg",
+        "gebruik": "Gebruik volgens Onze Stijl Rotterdam; toestemming nodig. Hier alleen voor de demo.",
+        "opgehaald": "2026-12-10"
+      }
+    },
+    "bronnen": [
+      "https://www.rotterdam.nl/inkoop-en-aanbesteding",
+      "https://github.com/nl-design-system/rotterdam",
+      "https://www.npmjs.com/package/@gemeente-rotterdam/design-tokens",
+      "https://onzestijl.rotterdam.nl/document/41",
+      "https://www.rotterdam.nl/huisstijl"
+    ],
+    "font": "Arial",
+    "font_kop": "Arial",
+    "gecontroleerd_op": "2026-12-10",
+    "kleur": "00811F",
+    "kleur2": "00811F",
+    "logo": "logos/rotterdam.svg",
+    "status": {
+      "font": "afgeleid",
+      "kleur": "officieel",
+      "voorwaarden": "DNR bevestigd; ICT aanname",
+      "logo": "officieel"
+    },
+    "vertegenwoordiger": "De gemeente Rotterdam, zetelende te 3011 AD Rotterdam aan de Coolsingel 40, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe gemachtigd door de burgemeester op grond van artikel 171 Gemeentewet, hierna te noemen: \"Opdrachtgever\";",
+    "voorwaarden": "ICT: [CONTROLEREN: voorstel GIBIT 2025]. Overig: Inkoop- en aanbestedingsbeleid Rotterdam; voor advies DNR 2011 met Addendum 2021.",
+    "web": "Arial, sans-serif",
+    "zetspiegel": {
+      "grootte_pt": 10,
+      "regel_pt": 12.5,
+      "na_pt": 12.5,
+      "titel_pt": 14,
+      "marge_cm": {
+        "boven": 2.5,
+        "onder": 2.0,
+        "links": 2.5,
+        "rechts": 2.5
+      },
+      "status": "aanname",
+      "bron": "Geen Rotterdams contract gemeten: zelfde opbouw als Den Haag, Arial 10 pt (aanname)."
+    }
+  }
+}

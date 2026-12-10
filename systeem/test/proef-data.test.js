@@ -544,6 +544,7 @@ test('lokale server (npm run ui): serveert ui/ en kern/, nooit node/, worker/ of
   const ui = path.join(SYSTEEM, 'ui');
   equal(bestandVoor('/kern/meetbaar.js'), path.join(src, 'meetbaar.js'));
   equal(bestandVoor('/kern/ai/json.js'), path.join(src, 'ai', 'json.js'));
+  for (const f of ['seal-eisen.js', 'seal-criteria.js', 'seal-meetbaar.js']) equal(bestandVoor(`/kern/${f}`), path.join(src, f));
   equal(bestandVoor('/'), path.join(ui, 'index.html'));
   equal(bestandVoor('/proef/proef.js?x=1'), path.join(ui, 'proef', 'proef.js'));
   for (const slecht of ['/kern/node/server.js', '/kern/worker/index.js', '/kern/../.env', '/kern/%2e%2e/package.json', '/../.env', '/%2e%2e/.env', '/kern/meetbaar.json', '/kern/.verborgen.js']) {
@@ -668,4 +669,9 @@ test('toetsantwoorden: één vorm, met nummer of tekst als vraag; leeg als het v
   deepEqual([b7.vraagId, b7.vraag, b7.antwoordId, b7.label, b7.waarde], ['B7', null, 'b', 'Binnen een werkdag', '24 uur']);
   deepEqual(b7.grootheden, [{ grootheid: 'hersteltijd', naam: 'Hersteltijd', voorstelId: 'voorstel:hersteltijd' }]);
   deepEqual([b3.vraagId, b3.vraag, b3.antwoordId, b3.waarde], ['B3', 'Is uitval maatschappelijk ontwrichtend?', 'nee', null]);
+});
+
+test('PvE: de SEAL-eisen van een doel in minimumeisen en gunningscriteria; een leeg deel blijft staan', () => {
+  const delen = P.pveSealDelen([{ id: 'a', vorm: 'gunningscriterium' }, { id: 'b', vorm: 'gunningscriterium' }]);
+  deepEqual(delen.map((d) => [d.titel, d.eisen.map((e) => e.id)]), [['Minimumeisen (knock-out)', []], ['Gunningscriteria', ['a', 'b']]]);
 });

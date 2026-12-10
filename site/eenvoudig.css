@@ -71,12 +71,12 @@ details summary{cursor:pointer;color:#154273}
 .e-samenvatting li{display:flex;justify-content:space-between;border-bottom:1px solid #e6e6e6;padding:12px 0;font-size:18px}
 /* rapport */
 .e-rapport{font-size:15px}
-.r-kop{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #154273;padding-bottom:10px}
-.r-org{font-weight:bold;color:#154273;font-size:18px}
+.r-kop{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--accent,#154273);padding-bottom:10px}
+.r-org{font-weight:bold;color:var(--accent,#154273);font-size:18px}
 .r-stempel{border:2px solid #39870c;color:#39870c;padding:2px 12px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;transform:rotate(-3deg)}
 .r-stempel.concept{border-color:#e17000;color:#e17000}
-.e-rapport h1{font-size:26px;margin:18px 0 2px}.r-sub{color:#555;margin:0 0 18px}
-.e-rapport h2{font-size:17px;border-bottom:1px solid #ddd;padding-bottom:3px}.e-rapport h3{font-size:15px;margin:14px 0 4px;color:#333}
+.e-rapport h1{color:var(--accent,#154273);font-size:26px;margin:18px 0 2px}.r-sub{color:#555;margin:0 0 18px}
+.e-rapport h2{color:var(--accent2,var(--accent,#154273));font-size:17px;border-bottom:1px solid #ddd;padding-bottom:3px}.e-rapport h3{font-size:15px;margin:14px 0 4px;color:#333}
 .r-uitkomst{display:flex;gap:22px;align-items:center;background:#eef3f8;padding:16px 20px;border-radius:6px}.r-uitkomst p{margin:0 0 6px}
 .r-getal{width:92px;height:92px;font-size:42px}
 .r-tabel{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}.r-tabel th,.r-tabel td{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}
@@ -94,3 +94,46 @@ details summary{cursor:pointer;color:#154273}
 }
 .e-eisen li.wacht strong{color:#e17000}
 .e-knoppen__rechts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+
+.r-logovak{display:inline-block;border:1px dashed #aaa;color:#888;font-size:11px;font-weight:normal;padding:6px 8px;margin-right:8px;vertical-align:middle}
+.r-demo{font-size:11px;color:#777;border-top:1px solid #ddd;margin-top:16px;padding-top:6px}
+
+/* Keuzelijsten in Rijksoverheid-stijl: veld zo breed als de kolom, eigen pijl verticaal gecentreerd */
+.e-tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:4px 0 18px}
+.e-orgsoort{border:0;padding:0;margin:0}
+.e-tegel{font:inherit;text-align:left;background:#fff;color:#154273;border:2px solid #b4b4b4;border-radius:4px;padding:12px 14px;cursor:pointer;min-height:48px}
+.e-tegel:hover{border-color:#154273}
+.e-tegel[aria-pressed="true"]{border-color:#154273;background:#e5f1f9;font-weight:bold;box-shadow:inset 4px 0 0 #154273}
+.e-tegel:focus-visible{outline:3px solid #ffb612;outline-offset:1px}
+.e-combo{position:relative;width:100%}
+.e-combo__veld{padding-right:48px}
+.e-combo__knop{position:absolute;top:2px;right:2px;bottom:2px;width:44px;border:0;border-left:1px solid #d0d0d0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.e-combo__knop::before{content:"";width:9px;height:9px;border-right:2.5px solid #154273;border-bottom:2.5px solid #154273;transform:translateY(-3px) rotate(45deg)}
+.e-combo__veld[aria-expanded="true"]~.e-combo__knop::before{transform:translateY(3px) rotate(-135deg)}
+.e-combo__lijst{position:absolute;left:0;right:0;top:100%;z-index:30;margin:0;padding:0;list-style:none;background:#fff;border:2px solid #154273;border-top:0;max-height:320px;overflow-y:auto;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+.e-combo__lijst li{padding:10px 14px;cursor:pointer;border-top:1px solid #eee}
+.e-combo__lijst li small{color:#696969;margin-left:6px}
+.e-combo__lijst li:hover,.e-combo__lijst li[aria-selected="true"]{background:#e5f1f9;color:#154273}
+.e-combo__lijst li.e-combo__meer{cursor:default;color:#696969;font-style:italic}
+.e-combo__lijst li.e-combo__meer:hover{background:#fff}
+select.e-veld{appearance:none;-webkit-appearance:none;padding-right:48px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23154273' stroke-width='2.5'/%3E%3C/svg%3E") no-repeat right 16px center;cursor:pointer}
+/* status per eis, vragen, besluiten van het Kantoor */
+.e-status{display:inline-block;border-radius:10px;padding:0 9px;font-size:12.5px;font-weight:normal;background:#f3f3f3;border:1px solid #bbb;color:#444;vertical-align:1px}
+.e-status--goedgekeurd{background:#e6f2dc;border-color:#39870c;color:#1f5a00}
+.e-status--afgekeurd{background:#fbe9e7;border-color:#d52b1e;color:#8f1a10}
+.e-status--in_herziening{background:#fff4e5;border-color:#e17000;color:#8a4400}
+.e-status--demo{background:#fff8e1;border-color:#ffb612;color:#6b4a00;font-weight:bold;text-transform:uppercase;letter-spacing:1px}
+.e-foutmelding{color:#b01c10;margin:4px 0 0;font-size:15px}
+.e-afgekeurd{color:#8f1a10!important}
+.e-vragen,.e-besluiten{background:#f7f7f7;border:1px solid #e1e1e1;border-radius:6px;padding:4px 18px 12px;margin:16px 0}
+.e-vraag{border:0;padding:0;margin:12px 0}.e-vraag legend{font-weight:bold;padding:0}.e-vraag p{margin:2px 0}
+.e-besluiten ul{list-style:none;padding:0;margin:0}.e-besluiten li{border-left:4px solid #bbb;padding:4px 10px;margin:8px 0}
+.e-besluiten li.ok{border-color:#39870c}.e-besluiten li.nee{border-color:#d52b1e}
+.e-weglaat h3,.r-weglaat h3{font-size:15px;margin:12px 0 2px}.e-weglaat ul{padding-left:20px;margin:4px 0}
+.e-statusregel{margin:-12px 0 16px}
+.r-concept{background:#fff4e5;border-left:5px solid #e17000;padding:8px 12px;margin:12px 0}
+.e-rapport{--accent:#154273}
+.r-kop{border-bottom-color:var(--accent)}.r-org,.e-rapport h1{color:var(--accent)}.e-rapport h2{color:var(--accent2,var(--accent))}
+.r-getal{background:var(--accent)}
+.r-weglaat summary{cursor:pointer}
+@media print{.e-rapport details>*{display:block}}

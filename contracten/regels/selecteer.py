@@ -14,13 +14,77 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 _cache = {}
 
 
-def laad():
+def kantoor_eis(e):
+    """Vul een eis uit eisen-kantoor.yaml aan tot dezelfde vorm als een eis uit eisen.yaml."""
+    tekst = e.get('tekst') or []
+    niveaus = e.get('niveaus') or [0, 1, 2, 3, 4]
+    tenders = e.get('tendersoorten') or None
+    standaard = {
+        'soort': 'artikel', 'hoofdstuk': 'Kantoor', 'datasoorten': None, 'ondergrens': '', 'svb': [],
+        'wettelijk': {'altijd': False, 'voorwaarde': None, 'voorwaardetekst': ''},
+        'reden': 'Door het Kantoor voor alle tenders toegevoegd.', 'bron': e.get('bron') or 'Besluit van het Kantoor',
+        'status': 'toegevoegd door het Kantoor',
+        'afvalreden_niveau': 'Valt af op dit niveau: deze door het Kantoor toegevoegde eis geldt niet op dit niveau.',
+        'afvalreden_tender': 'Geldt alleen voor bepaalde tendersoorten.' if tenders else None,
+        'motivering': {}, 'vorm': 'contract', 'verband': 'Toegevoegd door het Kantoor.', 'letop': 'geen',
+    }
+    uit = {**standaard, **e, 'tekst': [tekst] if isinstance(tekst, str) else list(tekst), 'niveaus': list(niveaus), 'tendersoorten': tenders}
+    uit['kantoor'] = True
+    return uit
+
+
+def laad_kantoor_eisen(pad=None):
+    pad = pad or os.path.join(HIER, 'eisen-kantoor.yaml')
+    if not os.path.exists(pad):
+        return []
+    with open(pad, encoding='utf-8') as f:
+        return [kantoor_eis(e) for e in (yaml.safe_load(f) or {}).get('eisen') or []]
+
+
+DB = os.path.join(HIER, '..', '..', 'database', 'eisen.sqlite')
+
+
+def _hash(pad):
+    import hashlib
+    with open(pad, 'rb') as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def laad_uit_database(pad=DB):
+    """Eisen en selectieregels uit de eisendatabase (database/eisen.sqlite). None als die ontbreekt of verouderd is."""
+    import json
+    import sqlite3
+    if not os.path.exists(pad):
+        return None
+    con = sqlite3.connect(pad)
+    try:
+        meta = dict(con.execute('SELECT sleutel, waarde FROM meta'))
+        if (meta.get('hash_eisen') != _hash(os.path.join(HIER, 'eisen.yaml'))
+                or meta.get('hash_selectie') != _hash(os.path.join(HIER, 'selectie.yaml'))):
+            return None  # database is ouder dan de yaml: draai python3 database/bouw.py
+        eisen = [json.loads(r[0]) for r in con.execute('SELECT json FROM eisen ORDER BY volgorde')]
+        regels = json.loads(con.execute('SELECT json FROM selectieregels').fetchone()[0])
+    finally:
+        con.close()
+    return eisen, regels
+
+
+def laad(bron=None):
+    """Eisen en regels. Standaard uit de eisendatabase; valt terug op eisen.yaml als de database ontbreekt of verouderd is.
+    bron='yaml' of omgevingsvariabele EISEN_BRON=yaml dwingt de yaml af."""
+    bron = bron or os.environ.get('EISEN_BRON', 'database')
     if not _cache:
-        with open(os.path.join(HIER, 'eisen.yaml'), encoding='utf-8') as f:
-            eisen = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))['eisen']
-        with open(os.path.join(HIER, 'selectie.yaml'), encoding='utf-8') as f:
-            regels = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
-        _cache['eisen'] = eisen
+        uit_db = laad_uit_database() if bron != 'yaml' else None
+        if uit_db:
+            eisen, regels = uit_db
+            _cache['bron'] = 'database'
+        else:
+            with open(os.path.join(HIER, 'eisen.yaml'), encoding='utf-8') as f:
+                eisen = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))['eisen']
+            with open(os.path.join(HIER, 'selectie.yaml'), encoding='utf-8') as f:
+                regels = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
+            _cache['bron'] = 'yaml'
+        _cache['eisen'] = eisen + laad_kantoor_eisen()   # eisen.yaml en de database blijven ongewijzigd
         _cache['regels'] = regels
     return _cache['eisen'], _cache['regels']
 

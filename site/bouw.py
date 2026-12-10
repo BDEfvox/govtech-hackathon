@@ -36,13 +36,22 @@ def _script(m):
     return '<script>\n' + pad.read_text(encoding='utf-8').replace('</script', '<\\/script') + '\n</script>'
 
 
+def _script_of_niets(m):
+    """Voor ambtenaar.html: een ontbrekend script (js/eisen-status.js voor het is gemaakt) wordt overgeslagen."""
+    if not (HIER / m.group(1)).exists():
+        print('overgeslagen (bestaat niet):', m.group(1))
+        return ''
+    return _script(m)
+
+
 def sluit_in(naam, uit_map=None):
     """Sluit alle stylesheets, scripts en lettertypen van één pagina in en schrijft naar uit_map."""
     doel_map = Path(uit_map) if uit_map else HIER / 'dist'
     doel_map.mkdir(parents=True, exist_ok=True)
     h = (HIER / naam).read_text(encoding='utf-8')
     h, aantal_css = re.subn(r'<link rel="stylesheet" href="([^":]+\.css)">', _stylesheet, h)
-    h, aantal_js = re.subn(r'<script src="(js/[^"]+)"></script>', _script, h)
+    script = _script_of_niets if naam == 'ambtenaar.html' else _script
+    h, aantal_js = re.subn(r'<script src="(js/[^"]+)"></script>', script, h)
     assert aantal_css >= 1 and aantal_js >= 1, 'geen stylesheets of scripts gevonden in ' + naam
     assert '<link rel="stylesheet"' not in h, 'er staat nog een losse stylesheet in de uitvoer van ' + naam
     assert 'url("lettertypen/' not in h, 'er staat nog een los lettertype in de uitvoer van ' + naam

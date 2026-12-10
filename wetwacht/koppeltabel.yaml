@@ -2,6 +2,14 @@
 versie: 1
 gegenereerd_uit: contracten/regels/eisen.yaml (bron + motivering.grondslag)
 wetten:
+  AI Act:
+    afkorting: AI Act
+    naam: AI-verordening (Verordening (EU) 2024/1689)
+    bwb: null
+    eisen:
+    - soc-geautomatiseerd-besluit
+    - ict-ai-toezicht
+    artikelen: {}
   AVG:
     afkorting: AVG
     naam: Algemene verordening gegevensbescherming
@@ -219,6 +227,16 @@ wetten:
     eisen:
     - crisis-24-7
     - ws-ot-beveiliging
+    artikelen: {}
+  Data Act:
+    afkorting: Data Act
+    naam: Data Act (Verordening (EU) 2023/2854)
+    bwb: null
+    eisen:
+    - dataoverdracht
+    - exitplan-1
+    - ict-exit-data-act
+    - exit-portabiliteit
     artikelen: {}
   NIS2:
     afkorting: NIS2
@@ -549,6 +567,10 @@ eisen:
     Cbw:
       artikelen: []
       fragment: Cyberbeveiligingswet (in werking 15 augustus 2026, vervangt de Wbni
+  dataoverdracht:
+    Data Act:
+      artikelen: []
+      fragment: Data Act hoofdstuk VI (alleen op naam gelezen).
   doelbinding:
     AVG:
       artikelen:
@@ -564,6 +586,14 @@ eisen:
       artikelen:
       - '1.10'
       fragment: Aanbestedingswet 2012 art. 1.10 (proportionaliteit)
+  exit-portabiliteit:
+    Data Act:
+      artikelen: []
+      fragment: Data Act hoofdstuk VI
+  exitplan-1:
+    Data Act:
+      artikelen: []
+      fragment: Data Act hoofdstuk VI (alleen op naam)
   geen-persoonsgegevens:
     AVG:
       artikelen:
@@ -574,6 +604,10 @@ eisen:
       artikelen:
       - '5'
       fragment: AVG art. 5 lid 1 onder b en 28 lid 3 onder a
+  ict-ai-toezicht:
+    AI Act:
+      artikelen: []
+      fragment: 2024/1689 (AI-verordening
   ict-beschikbaarheid:
     NIS2:
       artikelen: []
@@ -588,6 +622,10 @@ eisen:
       artikelen:
       - 6:248
       fragment: Burgerlijk Wetboek art. 6:248
+  ict-exit-data-act:
+    Data Act:
+      artikelen: []
+      fragment: Data Act, Verordening (EU
   ict-iot-wifi:
     AVG:
       artikelen:
@@ -783,6 +821,9 @@ eisen:
       - '22'
       - '35'
       fragment: AVG art. 22 en 35
+    AI Act:
+      artikelen: []
+      fragment: 2024/1689 (AI-verordening
   soc-istandaarden:
     Wmo:
       artikelen: []

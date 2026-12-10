@@ -1,0 +1,29 @@
+# Herkenning uit vrije tekst. Vaste regels, geen taalmodel; een voorstel is nooit een keuze.
+#
+# Tendersoorten: er is geen handgeschreven lijst. Net als site/js/herkenning.js leidt de bouw de woorden af uit de naam en
+# de datasoorten in contracten/generator/bron/tendersoorten.yaml (kleine letters zonder accenten, minstens vier tekens,
+# geen stopwoord, geen getal, ontdubbeld op woordstam). In de bundel: herkenning.soorten.<id> = alle woorden,
+# herkenning.naamwoorden.<id> = de woorden uit de naam (die tellen in de site drie keer zo zwaar).
+# `extra` voegt per tendersoort woorden toe.
+stopwoorden: >
+  voor met bij als dat dit deze die wij zijn wordt worden door ook naar niet aan uit over onder tot dan maar nog meer
+  alle andere kan moet moeten willen heeft hebben ons onze hun haar zich wat wie hoe waar wanneer omdat zodat tussen
+  binnen eventueel inclusief gemeente organisatie diensten dienst nieuwe nieuw gaan graag eisen eis richtlijnen tender
+extra: {}
+
+# Richtlijnen in de omschrijving die tegen een beschermingseis ingaan (site/js/eenvoudig.js BOTSING, de voorlopige kern
+# BOTSINGEN). Alleen een melding: de eis gaat altijd voor. De melding is: 'Uw omschrijving noemt "<gevonden woord>". <tekst>'
+# trefwoorden: zelfde schrijfwijze als in gegevenssoorten.yaml (* aan het eind = elk vervolg).
+botsingen:
+  - trefwoorden: [microsoft, azure, office 365, office365, m365, amazon, aws, google, oracle, salesforce]
+    tekst: >-
+      U mag geen merk voorschrijven. Een product van dit bedrijf mag alleen meedoen als het aan alle gekozen eisen voldoet.
+  - trefwoorden: [verenigde staten, amerika*, vs, buiten de eu, buiten de europese unie, buiten europa, wereldwijd*, china, chinees*]
+    tekst: >-
+      De eisen van het SEAL-niveau gaan voor: gegevens en beheer blijven onder Europese regels.
+  - trefwoorden: [laagste prijs, goedkoopste, zo goedkoop mogelijk]
+    tekst: >-
+      Prijs weegt mee, maar de beschermingseisen blijven gelden; een goedkopere aanbieder die ze niet haalt, valt af.
+  - trefwoorden: [geen exit, zonder exit*, geen overstap*, levenslang, onbeperkte looptijd]
+    tekst: >-
+      De exit-eisen gaan voor: u moet altijd kunnen overstappen.
