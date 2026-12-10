@@ -32,12 +32,12 @@ Elke eis staat er in één zin, met waarom, en met de bron als link: de AVG, de 
 
 **Dia 8: Niet alles hoog, wel alles verantwoord**
 
-Drie dingen maken dit anders dan een lijst per niveau. Eén: we zetten niet alles hoog. Op bijna achtduizend IT-tenders komt 78 procent op SEAL-2 en maar 1,1 procent op 4. Twee: zelfde niveau, andere set. Het zaaksysteem, inlogbeheer van een ministerie en forensische geneeskunde zijn alle drie SEAL-3, en krijgen 72, 70 en 63 eisen. Drie: de regels rekenen, een mens tekent. De volgende stap is een centraal Kantoor van juristen dat de eisen voor iedereen bijhoudt. (1:55–2:20)
+Drie dingen maken dit anders dan een lijst per niveau. Eén: we zetten niet alles hoog. Op bijna achtduizend IT-tenders vraagt onze matrix bij driekwart SEAL-2, en is SEAL-4 maar bij zes een harde eis. Twee: zelfde niveau, andere set. Het zaaksysteem, inlogbeheer van een ministerie en forensische geneeskunde zijn alle drie SEAL-3, en krijgen 72, 70 en 63 eisen. Drie: de regels rekenen, een mens tekent. De volgende stap is een centraal Kantoor van juristen dat de eisen voor iedereen bijhoudt. (1:55–2:20)
 
 **Dia 9: Wat niet geldt, met de reden**
 
-En wat valt af? 31 eisen gelden hier niet, elk met de reden: vervangen door een strengere variant, of pas nodig op een hoger niveau. Niet de hele lijst per niveau, maar wat bij deze inkoop past. (2:20–2:30)
+En wat valt af? 69 eisen gelden hier niet, elk met de reden: 31 zijn vervangen door een strengere variant of pas nodig op een hoger niveau, 38 horen bij een andere soort inkoop. Niet de hele lijst per niveau, maar wat bij deze inkoop past. (2:20–2:30)
 
 **Dia 10: Het rapport**
 
-En dit krijgt Sanne in handen: het niveau en waarom, elke eis met zijn bron, en bij de 31 eisen die voor deze tender niet gelden de reden waarom. Zes A4 in de huisstijl van haar eigen gemeente, plus het contract in Word. Dertig gesimuleerde gebruikers kwamen er allemaal doorheen, geschat binnen drie en een halve minuut. Alles is open source. Onze vraag aan DACC en VNG: toets dit met ons op drie echte aanbestedingen. Dank u wel. (2:30–2:55)
+En dit krijgt Sanne in handen: het niveau en waarom, elke eis met zijn bron, en bij elke eis die voor deze tender niet geldt de reden waarom. Zes A4 in de huisstijl van haar eigen gemeente, plus het contract in Word. Dertig gesimuleerde gebruikers kwamen er allemaal doorheen, geschat binnen drie en een halve minuut. Alles is open source. Onze vraag aan DACC en VNG: toets dit met ons op drie echte aanbestedingen. Dank u wel. (2:30–2:55)
