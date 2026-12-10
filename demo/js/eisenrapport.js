@@ -50,6 +50,11 @@
       partij: 'De Staat der Nederlanden, waarvan de zetel is gevestigd te Den Haag, te dezen vertegenwoordigd door [INVULLEN: ministerie en functie, naam], krachtens het Mandaatbesluit van [INVULLEN: ministerie], hierna te noemen: "Opdrachtgever";',
       voorwaarden: 'ICT: ARBIT-2022 (Algemene Rijksvoorwaarden bij IT-overeenkomsten). Overig: ARVODI-2025 (diensten), ARIV-2026 (leveringen), UAV 2012 (werken).' }
   };
+  // Partijzin en voorwaarden komen uit de eisendatabase (database/organisaties.yaml) als die geladen is; kleur en letter hierboven.
+  function dbOrg(sleutel) {
+    var o = lijst((db() || {}).organisaties).filter(function (x) { return String(x.naam).replace(/^Gemeente\s+/, '').replace(/\s*\(.*\)$/, '') === sleutel; })[0];
+    return o || null;
+  }
   function huisstijlSleutel(state) {
     var k = orgKort(state).toLowerCase().replace(/^'s-gravenhage$/, 'den haag');
     var hit = Object.keys(HUISSTIJL).filter(function (n) { return n.toLowerCase() === k; })[0];
@@ -60,8 +65,9 @@
   function huisstijl(state) {
     var sl = huisstijlSleutel(state), h = HUISSTIJL[sl] || {};
     return { eigen: !!sl, naam: sl, kleur: h.kleur || '154273', kleur2: h.kleur2 || h.kleur || '154273', font: h.font || 'Calibri', web: h.web || '',
-      partij: h.partij || '',
-      voorwaarden: h.voorwaarden || (groepVan(state) === 'gemeente' ? '[CONTROLEREN: voorstel GIBIT 2025 en VNG Model Algemene Inkoopvoorwaarden 2024]' : '[CONTROLEREN: ARBIT-2022 of de eigen inkoopvoorwaarden]') };
+      partij: (dbOrg(sl) || {}).partij || h.partij || '',
+      sjabloon: dbOrg(sl) ? 'contracten/organisaties/' + dbOrg(sl).id + '-sjabloon-seal' : '',
+      voorwaarden: (dbOrg(sl) && dbOrg(sl).voorwaarden ? 'ICT: ' + dbOrg(sl).voorwaarden.ict + '. Overig: ' + dbOrg(sl).voorwaarden.overig + '.' : '') || h.voorwaarden || (groepVan(state) === 'gemeente' ? '[CONTROLEREN: voorstel GIBIT 2025 en VNG Model Algemene Inkoopvoorwaarden 2024]' : '[CONTROLEREN: ARBIT-2022 of de eigen inkoopvoorwaarden]') };
   }
   function demoRegel(state) { return 'Demo: nagebouwd sjabloon van een hackathonteam, geen document van ' + opdrachtgever(state).replace(/^Gemeente/, 'de gemeente') + '.'; }
 
@@ -107,6 +113,34 @@
   }
   var GEEN_ICT_HOOFDSTUK = { 'Algemeen': 1, 'Financieel en juridisch': 1, 'Specifiek voor deze tendersoort': 1 };
   var GEEN_ICT_EIS = { verwerkersrelatie: 1, doelbinding: 1, geheimhouding: 1, 'beveiliging-1': 1, incidenten: 1, meldplichten: 1, vernietiging: 1, 'bijlage-b': 1 };
+  // Bronnen per eis uit de eisendatabase (database/, PR 51; js/eisendatabase.js is daar gegenereerd).
+  var DBE = null, DBB = null;
+  function db() { return CS.eisendatabase || null; }
+  function dbEis(id) {
+    if (!db()) return null;
+    if (!DBE) { DBE = {}; DBB = {}; lijst(db().eisen).forEach(function (e) { DBE[e.id] = e; }); lijst(db().bronnen).forEach(function (b) { DBB[b.id] = b; }); }
+    return DBE[id] || null;
+  }
+  // [{ tekst, url }] voor scherm, print en Word. Teamwerk wordt "eigen afleiding projectteam".
+  function bronnenVan(id, ruw) {
+    var e = dbEis(id);
+    if (!e) { var t = bronTekst(ruw); return t ? [{ tekst: t, url: '' }] : []; }
+    var uit = [], eigen = false, gezien = {};
+    lijst(e.bronnen).forEach(function (r) {
+      var b = DBB[r.bron] || {};
+      if (!b.openbaar) { eigen = true; return; }
+      var c = String(r.citaat || b.label || r.bron);
+      if (r.bron === 'svb-atlas') c = 'SVB-maatregelenbibliotheek (concept) ' + c;
+      else if (r.bron === 'esb') c = 'Aanbesteding Hilversum, ' + c.replace(/^ESB\s*/, '');
+      if (gezien[c]) return; gezien[c] = true;
+      uit.push({ tekst: c, url: b.url && !/^https:\/\/(www\.)?(tenderned\.nl|github\.com\/govtechnl\/onegov3-inkooptafel)\/?$/.test(b.url) ? b.url : '' });
+    });
+    if (eigen) uit.push({ tekst: 'eigen afleiding projectteam, december 2026', url: '' });
+    return uit;
+  }
+  function bronHtml(id, ruw) {
+    return bronnenVan(id, ruw).map(function (b) { return b.url ? '<a href="' + esc(b.url) + '" target="_blank" rel="noopener">' + esc(b.tekst) + '</a>' : esc(b.tekst); }).join('; ');
+  }
   // Bron in gewone taal: interne werkbestanden van het team worden "eigen afleiding projectteam".
   function bronTekst(b) {
     var eigen = false;
@@ -189,7 +223,7 @@
       return '<h3>' + esc(g.naam) + '</h3><ol class="r-eisen">' + g.eisen.map(function (e) {
         return '<li><strong>' + esc(e.titel) + '</strong>' + (e.wettelijk ? ' <em>(wettelijk verplicht)</em>' : '') +
           (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(String(p).replace(/\{\{\s*opdrachtgever\s*\}\}/g, opdrachtgever(state))) + '</p>'; }).join('') : '<br><span class="r-klein">' + esc(eersteZin(e.reden)) + '</span>') +
-          (e.bron ? '<br><span class="r-klein r-bron">Bron: ' + esc(bronTekst(e.bron)) + '</span>' : '') + '</li>';
+          '<br><span class="r-klein r-bron">Bron: ' + bronHtml(e.id, e.bron) + '</span></li>';
       }).join('') + '</ol>';
     }).join('');
     if (s.afvallers.length) {
@@ -226,7 +260,7 @@
     if (lv) h += '<h2>Bijlage D. Overweegt u open source?</h2><p class="r-klein">Toets dan of het project levensvatbaar is. Vaste drempels, aanname van het team:</p><ul class="r-klein">' +
       lijst(lv.regels).map(function (r) { return '<li><strong>' + esc(r.naam) + '.</strong> ' + esc(r.waarom) + '</li>'; }).join('') + '</ul>';
     h += '<footer class="r-voet"><p><strong>Verantwoordelijk:</strong> ______________________ (naam, functie). Handtekening: ______________________</p>' +
-      '<p>Dit rapport is gemaakt met vaste rekenregels. Geen taalmodel beslist over niveau of eisen; de regels staan leesbaar in contracten/regels/selectie.yaml en seal-formule/matrix-k-d.yaml. De eisen zijn een voorstel van het team en nog niet getoetst door een jurist. Geen juridisch advies.</p><p class="r-demo">' + esc(demoRegel(state)) + '</p></footer></article>';
+      '<p>Dit rapport is gemaakt met vaste rekenregels. Geen taalmodel beslist over niveau of eisen; de regels staan leesbaar in contracten/regels/selectie.yaml en seal-formule/matrix-k-d.yaml, de eisen met hun openbare bronnen in de eisendatabase (database/eisen.sqlite en database/csv).' + (hs.sjabloon && !s.geenIct ? ' Het basissjabloon in deze opmaak: ' + esc(hs.sjabloon) + v.eis + '.docx.' : '') + ' De eisen zijn een voorstel van het team en nog niet getoetst door een jurist. Geen juridisch advies.</p><p class="r-demo">' + esc(demoRegel(state)) + '</p></footer></article>';
     return h;
   }
 
@@ -326,6 +360,6 @@
     if (root.matchMedia) { try { root.matchMedia('print').addListener(function (m) { if (m.matches) voorPrint(); else naPrint(); }); } catch (x) { /* oud */ } }
   }
 
-  CS.eisenRapport = { bronTekst: bronTekst, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever };
+  CS.eisenRapport = { bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.eisenRapport;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

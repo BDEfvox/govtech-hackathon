@@ -1,6 +1,6 @@
 // Eisenset en rapport op de site van 9 december (js/eisenrapport.js): bron per eis, reden per afvaller, bijlagen, Word.
 global.CS = {};
-['tendersoorten', 'organisaties', 'casussen', 'matrix-regels', 'matrix', 'tenderniveau', 'selectieregels', 'selectie', 'register', 'bijlagen-data', 'docx', 'eisenrapport']
+['tendersoorten', 'organisaties', 'casussen', 'matrix-regels', 'matrix', 'tenderniveau', 'selectieregels', 'selectie', 'register', 'bijlagen-data', 'eisendatabase', 'docx', 'eisenrapport']
   .forEach(function (f) { require('../js/' + f + '.js'); });
 var fout = 0;
 function is(naam, ok) { if (ok) console.log('ok   ' + naam); else { fout++; console.log('MIS  ' + naam); } }
@@ -19,7 +19,7 @@ is('Word-bestand is een zip', (function () { var b = CS.eisenRapport.docxBytes(s
 is('huisstijl Den Haag', CS.eisenRapport.huisstijl(st).kleur === '1160A0');
 var a = CS.eisenRapport.selectie(st), b = CS.eisenRapport.selectie(st);
 is('deterministisch', JSON.stringify(a.ruw) === JSON.stringify(b.ruw));
-is('vijf casussen, waaronder Den Haag en Amsterdam', CS.casussen.length === 5 && CS.casussen.some(function (c) { return c.organisatie === 'Amsterdam'; }) && CS.casussen[0].organisatie === 'Den Haag');
+is('zes casussen, waaronder Den Haag, een ministerie en Amsterdam', CS.casussen.length === 6 && CS.casussen.some(function (c) { return c.organisatieGroep === 'ministerie'; }) && CS.casussen.some(function (c) { return c.organisatie === 'Amsterdam'; }) && CS.casussen[0].organisatie === 'Den Haag');
 // Knelpunten gebruikerstest 30 (K1, K2, K5) en huisstijlen van Zakelijk.
 var schoon = { aankoop: { tender: 'fac-schoonmaak', organisatie: 'Rotterdam', organisatieGroep: 'gemeente' }, groepen: { persoonsgegevens: {} }, kolommen: [{ naam: 'Naam' }] };
 var ss = CS.eisenRapport.selectie(schoon);
@@ -35,4 +35,15 @@ is('huisstijl Rotterdam', CS.eisenRapport.huisstijl(schoon).naam === 'Rotterdam'
 is('ministerie krijgt Rijksoverheid en ARBIT', (function () { var hs = CS.eisenRapport.huisstijl({ aankoop: { organisatie: 'Ministerie van Justitie en Veiligheid', organisatieGroep: 'ministerie' } }); return hs.naam === 'Rijksoverheid' && /ARBIT-2022/.test(hs.voorwaarden) && /Staat der Nederlanden/.test(hs.partij); })());
 is('"Den haag gemeente" krijgt huisstijl Den Haag', CS.eisenRapport.huisstijl({ aankoop: { organisatie: 'Den haag gemeente', organisatieGroep: 'gemeente' } }).naam === 'Den Haag');
 is('provincie krijgt voorvoegsel', CS.eisenRapport.opdrachtgever({ aankoop: { organisatie: 'Noord-Holland', organisatieGroep: 'provincie' } }) === 'Provincie Noord-Holland');
+// Eisendatabase (PR 51) als bron: zelfde eisen, K/D gelijk aan de matrix, openbare bron per eis.
+var dbIds = CS.eisendatabase.eisen.map(function (e) { return e.id; }).sort().join(',');
+is('eisendatabase heeft dezelfde 141 eisen als de selectieregels', dbIds === CS.selectieregels.eisen.map(function (e) { return e.id; }).sort().join(','));
+is('K en SEAL per tendersoort in database = matrix', CS.eisendatabase.tendersoorten.every(function (t) { var v = CS.matrix.voorstel({ tender: t.id, datasoorten: [] }); return v.K === t.k && v.eis === t.seal_eis; }));
+is('elke gekozen eis heeft een openbare bron uit de database', s.eisen.every(function (e) { return CS.eisenRapport.bronnenVan(e.id, e.bron).some(function (b) { return !/eigen afleiding/.test(b.tekst); }); }));
+is('rapport linkt naar bronnen', /<a href="https:\/\/[^"]+"[^>]*>AVG/.test(h));
+is('Den Haag: partijzin uit de database', /artikel 10:3 Algemene wet bestuursrecht/.test(CS.eisenRapport.huisstijl(st).partij));
+(function () {
+  var fs = require('fs'), pad = require('path').join(__dirname, '..', '..', 'site', 'js', 'eisendatabase.js');
+  if (fs.existsSync(pad)) is('demo/js/eisendatabase.js gelijk aan site/js/eisendatabase.js', fs.readFileSync(pad, 'utf8') === fs.readFileSync(require('path').join(__dirname, '..', 'js', 'eisendatabase.js'), 'utf8'));
+})();
 if (fout) { console.log(fout + ' test(s) mislukt'); process.exit(1); } else console.log('alle tests geslaagd');

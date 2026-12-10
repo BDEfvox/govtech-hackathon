@@ -20,6 +20,20 @@
         'adres', 'postcode', 'e-mailadres', 'telefoonnummer', 'iban', 'toelichting_aanvrager', 'bijlage', 'locatie', 'afdeling']
     },
     {
+      id: 'ministerie',
+      titel: 'Inlogbeheer voor een ministerie',
+      organisatie: 'Ministerie van Binnenlandse Zaken en Koninkrijksrelaties',
+      organisatieGroep: 'ministerie',
+      bestuurslaag: 'rijk',
+      tender: 'ict-iam',
+      kritikaliteit: 'kritiek',
+      bron: 'leverancier',
+      kort: 'Een ministerie besteedt identiteits- en toegangsbeheer uit. Zonder inlog ligt al het werk stil.',
+      herkomst: 'Eigen voorbeeld van het team; geen echte aanbesteding van het ministerie. Kolommen zijn een aanname.',
+      kolommen: ['medewerker_id', 'gebruikersnaam', 'achternaam', 'e-mailadres', 'functie', 'afdeling', 'rol', 'rechten',
+        'laatste_login', 'ip_adres', 'mfa_status', 'wachtwoordhash', 'telefoonnummer', 'logbestand']
+    },
+    {
       id: 'bag',
       titel: 'BAG-applicatie als dienst',
       organisatie: 'Purmerend',

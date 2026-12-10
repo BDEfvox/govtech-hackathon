@@ -99,6 +99,11 @@
       var vIdx = Math.max(0, index(lijst, app.state.verst));
       var gewenst = hashStap();
       var id = app.state.stap;
+      var vb = /[#&]voorbeeld=([A-Za-z0-9_-]+)/.exec((root.location && root.location.hash) || '');
+      if (vb && CS.laadVoorbeeld) {
+        var st = CS.nieuweState();
+        if (CS.laadVoorbeeld(st, vb[1])) { app.state = st; bindVast(); toon('resultaat', { historie: 'vervang', focus: false }); app.bewaar(); return; }
+      }
       if (gewenst && index(lijst, gewenst) >= 0 && index(lijst, gewenst) <= vIdx) id = gewenst;
       var f = el('regelstatus');
       if (f) f.textContent = '';

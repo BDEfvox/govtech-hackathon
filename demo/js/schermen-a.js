@@ -229,6 +229,15 @@
     state.gegevensBevestigd = false;
   }
 
+  // Vaste link voor de pitch: index.html#voorbeeld=zaaksysteem (of ministerie, forensisch, ...).
+  CS.laadVoorbeeld = function (state, id) {
+    var l = CS.casussen || [], c = null;
+    for (var n = 0; n < l.length; n++) if (l[n].id === id) c = l[n];
+    if (!c) return false;
+    laadCasus(state, c); state.gegevensBevestigd = true;
+    return true;
+  };
+
   CS.schermen.push({
     id: 'start', volgorde: 0, titel: 'Contractsjablonen die passen bij uw gegevens', kort: 'Start',
     volgendeTekst: 'Start', inVoortgang: false,
@@ -242,9 +251,11 @@
         var c = null, l = CS.casussen || [];
         for (var n = 0; n < l.length; n++) if (l[n].id === b.getAttribute('data-casus')) c = l[n];
         if (!c) return;
+        // Eén klik: meteen het niveau, de eisen en het rapport. De stappen ervoor blijven aan te klikken.
         laadCasus(state, c);
+        state.gegevensBevestigd = true;
         bewaar(app);
-        if (app && typeof app.gaNaar === 'function') app.gaNaar('gegevens');
+        if (app && typeof app.gaNaar === 'function') app.gaNaar('resultaat');
       });
     },
     valideer: function () { return []; }
