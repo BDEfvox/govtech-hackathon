@@ -9902,6 +9902,14 @@ CS.tenderDocumenten = {
     var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + maanden);
     return d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
   }
+  // Een kaal getal krijgt de eenheid uit de open plek ([INVULLEN: minuten] wordt "60 minuten"), tenzij die er al achter staat.
+  function metEenheid(waarde, label, na) {
+    var eenheid = String(label || '').trim();
+    if (!/^\d+([.,]\d+)?$/.test(String(waarde))) return waarde;
+    if (!/^(minuten|uren|uur|dagen|werkdagen|kalenderdagen|weken|maanden|jaar|jaren)$/i.test(eenheid)) return waarde;
+    if (/^\s*(minuten|minuut|uren|uur|dagen|dag|werkdagen|werkdag|kalenderdagen|weken|week|maanden|maand|jaar|jaren)\b/i.test(na)) return waarde;
+    return waarde + ' ' + eenheid;
+  }
   function vulStandaard(t, state, v) {
     var n = v ? v.eis : 2, streef = v ? v.streef : n, k = Math.max(2, Math.min(4, n || 2));
     var hs = huisstijl(state), rijk = groepVan(state) === 'ministerie' || hs.naam === 'Rijksoverheid';
@@ -9983,7 +9991,7 @@ CS.tenderDocumenten = {
         var r = REGELS[i];
         if (r[1] === null) continue;
         var w = r[0].exec(voor) || r[0].exec(label);
-        if (w) return (seal || '') + (typeof r[1] === 'function' ? r[1](w) : r[1]);
+        if (w) return (seal || '') + metEenheid(typeof r[1] === 'function' ? r[1](w) : r[1], label, heel.slice(pos + m.length));
       }
       return m;
     });
