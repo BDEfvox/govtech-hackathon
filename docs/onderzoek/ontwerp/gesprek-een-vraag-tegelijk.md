@@ -27,7 +27,7 @@ Rollen: **A** = ambtenaar die inkoopt, **J** = jurist van de organisatie, **K** 
 9. **Een voortgangsbalk is niet vanzelf nuttig**; test eerst zonder, en gebruik anders een eenvoudige teller. [GOV.UK](https://design-system.service.gov.uk/patterns/question-pages/)
    A: "Gegevens, 2 van 3" in plaats van een percentage dat bij vertakkingen verspringt.
 10. **Toets op toetsenbord en op duim.** Bij Typeform kiest een letter het antwoord en is Enter "bevestigen"; Tab is alleen verplaatsen. [Smashing Magazine](https://www.smashingmagazine.com/2014/09/sci-fi-frustrations-flash-and-forms-the-typeform-story/)
-    A: J/N/W bij ja, nee, weet ik niet. K: A = akkoord, A met Shift = niets (geen ongelukken), pijltjes door de wachtrij.
+    A: J/N/W bij ja, nee, weet ik niet. K: een letter kiest Akkoord of Afwijzen, pas Enter voert het uit; pijltjes door de wachtrij (onze invulling).
 11. **Rustig is de standaardtoon; geruststellen alleen als er iets op het spel staat** (geld, termijn, niet terug te draaien). [Intuit, toon](https://contentdesign.intuit.com/voice-tone/tone/)
     A: bij SEAL 3 of 4 en bij indienen zeg je wat het betekent en wat nu. Geen uitroeptekens. K: bij afkeuren feit, gevolg, volgende stap.
 12. **Benoem de moeilijkheid zonder voor te schrijven hoe iemand zich voelt.** [Intuit, stem](https://contentdesign.intuit.com/voice-tone/voice/)
@@ -54,7 +54,7 @@ Headless Chrome, 1280×900 en 390×844, berekende stijlen, 10 december 2026. **T
 | Vorige/volgende | twee knoppen van 32px rechtsonder | TF 1280 |
 | Overgang | 0,25s `cubic-bezier(.215,.61,.355,1)` | TF |
 | Venster | 1120×720, hoek 20px, schaduw `0 4px 16px rgb(76 85 91/.2)`, in 0,33s | TC |
-| Uitkomstkop | vlak `#f5f5f2`, label 24/28,8 500, bedrag groter eronder, op elk moment gecentreerd | TC |
+| Uitkomstkop | vlak `#f5f5f2`, label 24/28,8 500, bedrag groter eronder, gecentreerd | TC |
 | Blokkenlijst links | 4 stappen, 14/20, rijafstand 38px | TC |
 | Blokpil en teller | "General info" wit op `#1d1d1d` plus "1 of 3" 14px `#585857` (7,1:1) | TC |
 | Vraag / veld / rondje | 18/25,2 400; veld 38px; rondje 24px in rij van 40px; (?) naast elke vraag | TC |
