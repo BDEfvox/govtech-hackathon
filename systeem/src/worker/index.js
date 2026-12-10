@@ -1,4 +1,4 @@
-// Cloudflare Worker: bedient sites/wizard/ als statische bestanden en de JSON-API onder /api/*.
+// Cloudflare Worker: bedient de demo-site (sites/demo/dist/) als statische bestanden en de JSON-API onder /api/*.
 // Databestanden worden als JSON-modules geïmporteerd zodat ze eenmalig bij het opstarten worden geparsed,
 // niet bij elk verzoek (houdt het CPU-gebruik op het gratis plan laag).
 import corpusJson from '../../data/corpus.json';

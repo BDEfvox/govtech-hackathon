@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Bouwt de eisendatabase: database/eisen.sqlite, database/csv/*.csv en sites/wizard/js/eisendatabase.js.
+"""Bouwt de eisendatabase: database/eisen.sqlite, database/csv/*.csv en sites/demo/js/eisendatabase.js.
 
 Deterministisch, geen taalmodel, alleen standaardbibliotheek + PyYAML.
 Bronnen (enige waarheid, niet in de database met de hand wijzigen):
@@ -28,7 +28,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 DB = os.path.join(HIER, 'eisen.sqlite')
 CSV = os.path.join(HIER, 'csv')
-SITE_JS = os.path.join(REPO, 'sites', 'wizard', 'js', 'eisendatabase.js')
+SITE_JS = os.path.join(REPO, 'sites', 'demo', 'js', 'eisendatabase.js')
 
 sys.path.insert(0, os.path.join(REPO, 'seal-formule'))
 

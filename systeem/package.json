@@ -14,7 +14,6 @@
     "proef:bronnen": "node scripts/proef-bronnen-eerst.mjs",
     "proef:meetbaar": "node scripts/meetbaar-proef.mjs",
     "proef:seal-metis": "node scripts/seal-metis-proef.mjs",
-    "doorklik:site": "node scripts/doorklik-site.mjs",
     "bouw:bronnen": "node scripts/bouw-bronnen.mjs",
     "bouw:worker": "node scripts/bouw-worker.mjs",
     "deploy": "node scripts/bouw-worker.mjs --zonder-site && npx wrangler@4 deploy",
