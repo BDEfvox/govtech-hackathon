@@ -7,7 +7,7 @@ elkaar aanroepen.
 
 1. **Portable core.** Alles in `src/` behalve `src/node/` en `src/worker/` moet ongewijzigd draaien in Node 20+, een
    Cloudflare Worker en een browser: gewone ES-modules, **geen `node:`-imports, geen `fs`, geen `process.env`,
-   geen `eval`/`new Function`**. Data en afhankelijkheden komen binnen als argument (`deps`).
+   geen `eval`/`new Function`**. Data en afhankelijkheden komen binnen als argument (`deps`). Eén uitzondering: `src/kantoor.js` (de optionele Kantoor-koppeling) importeert `node:crypto` en wordt alleen door `src/node/server.js` geladen, niet door de Worker.
 2. **Nul npm-afhankelijkheden.** Gebruik alleen het platform (`fetch`, `crypto.subtle`, `TextEncoder`).
 3. **Lage CPU per verzoek.** Wat bij het bouwen kan worden berekend, berekent een script in `scripts/` en schrijft het
    naar `data/*.json`. Tijdens een verzoek: opzoeken, tekst vergelijken binnen één bron, kleine lussen.

@@ -1,6 +1,6 @@
 # Wat staat er in echte tenders? Aanbevelingen voor onze eisen
 
-Gelezen: 74 documenten (programma van eisen, leidraad, conceptovereenkomst, verwerkersovereenkomst) van 42 recente TenderNed-tenders, één per tendersoort uit de demo (42 soorten). Herkenning met vaste zoekpatronen (lees_documenten.py), geen taalmodel. Een treffer betekent dat het onderwerp in het document voorkomt, niet dat het een harde eis is. De documenten staan in documenten/ (zie de README daar); de tabellen tonen alleen fragmenten van max. 260 tekens, zonder e-mail/telefoon/postcode. Bron per tender in documenten.csv.
+Gelezen: 74 documenten (programma van eisen, leidraad, conceptovereenkomst, verwerkersovereenkomst) van 42 recente TenderNed-tenders, één per tendersoort, voor 42 van de 81 tendersoorten die de demo laat kiezen. Herkenning met vaste zoekpatronen (lees_documenten.py), geen taalmodel. Een treffer betekent dat het onderwerp in het document voorkomt, niet dat het een harde eis is. De documenten staan in documenten/ (zie de README daar); de gevonden fragmenten (max. 260 tekens, zonder e-mail/telefoon/postcode) staan in tenderdocumenten.csv, niet in de tabellen hieronder. Bron per tender in documenten.csv.
 
 ## 1. Wat bijna elke tender regelt (en wij ook)
 
@@ -24,6 +24,8 @@ Gelezen: 74 documenten (programma van eisen, leidraad, conceptovereenkomst, verw
 
 ## 2. Gaten: staat in veel tenders, bij ons niet of maar deels
 
+Stand vóór de zes concept-eisen van hoofdstuk 4: "niet" of "deels gedekt" beschrijft de bibliotheek zonder die eisen.
+
 | Onderwerp | Tenders | Aanbeveling |
 |---|---|---|
 | Reactie- en oplostijden | 33 van 42 | Deels gedekt (eis helpdesk noemt geen reactie- en oplostijden per prioriteit). Werk helpdesk uit met reactie- en oplostijden per prioriteit (staat in de meeste PvE's). |
@@ -35,7 +37,7 @@ Gelezen: 74 documenten (programma van eisen, leidraad, conceptovereenkomst, verw
 
 ## 3. Wat wij toevoegen dat tenders (nog) zelden regelen
 
-Onderwerpen die in minder dan een vijfde van de tenders staan, maar wel in onze eisen. Vooral soevereiniteit, lock-in, buitenlandse autoriteiten en uitschakeling op afstand (0 tot 2 van de gelezen tenders) zijn ons onderscheid.
+Onderwerpen die in minder dan een vijfde van de tenders staan, maar wel in onze eisen. Vooral soevereiniteit, lock-in, buitenlandse autoriteiten en uitschakeling op afstand (0 tot 3 van de gelezen tenders) zijn ons onderscheid.
 
 | Onderwerp | Tenders | Onze eisen |
 |---|---|---|
@@ -73,7 +75,7 @@ Gevolg: de bibliotheek heeft 147 eisen; de voorbeelden in de demo krijgen 1 tot 
 
 - **Wat de markt nu vraagt.** Slechts 3 van de 42 tenders noemen digitale soevereiniteit (Rucphen, Werkzaak Rivierenland, Heemstede), 2 noemen lock-in of ketenafhankelijkheid (Werkzaak Rivierenland, De Stichtse Rijnlanden) en geen enkele de CLOUD Act, buitenlandse bevelen of uitschakeling op afstand. Wel noemen 27 van de 42 de EU/EER (meestal: verwerking buiten de EER alleen onder voorwaarden): locatie is gemeengoed, zeggenschap nog niet.
 - **De trend.** De tenders die het wel noemen zijn van augustus en september 2026 en gaan over kernsystemen (zaaksysteem, website, VTH). Ze vragen regie over data, open standaarden en overdraagbaar maatwerk: de eerste stap. De volgende stap is zeggenschap: wie kan de dienst afsluiten of gegevens opvragen. Dat dekken onze eisen al (buitenlandse-bevelen, ict-geen-uitschakeling, sanctiebestendigheid, ketenafhankelijkheid-laag, gunning-soevereiniteit, groeipad-seal).
-- **Aanbeveling.** (1) Vraag regie over data en maatwerk standaard bij elke ICT-inkoop vanaf SEAL-2 (tender-regie-maatwerk). (2) Gebruik het streefniveau en gunning-soevereiniteit om de markt te belonen voor meer dan het minimum, nu vrijwel niemand erom vraagt. (3) Laat het groeipad (groeipad-seal) de brug zijn: start op het haalbare niveau, met een datum voor het doelniveau. (4) Herhaal deze lezing elk kwartaal met dezelfde zoekpatronen: stijgt het aandeel tenders met soevereiniteit, dan kan de vloer omhoog.
+- **Aanbeveling.** (1) Vraag regie over data en maatwerk standaard bij elke ICT-inkoop vanaf SEAL-2. De concept-eis tender-regie-maatwerk geldt nu voor 21 tendersoorten; uitbreiden naar alle ICT-inkoop is een besluit. (2) Gebruik het streefniveau en gunning-soevereiniteit om de markt te belonen voor meer dan het minimum, nu vrijwel niemand erom vraagt. (3) Laat het groeipad (groeipad-seal) de brug zijn: start op het haalbare niveau, met een datum voor het doelniveau. (4) Herhaal deze lezing elk kwartaal met dezelfde zoekpatronen: stijgt het aandeel tenders met soevereiniteit, dan kan de vloer omhoog.
 
 ## 6. Hoe dit de nieuwe tender voedt
 

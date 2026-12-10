@@ -1,6 +1,6 @@
 # Kalibratie SEAL-formule versie 3 op TenderNed
 
-> **Historisch.** Stand 9 december 2026. Formule v3 is vervangen door de [matrix K × D](MATRIX-K-D.md); de actuele verdeling staat in [verdeling-matrix.md](verdeling-matrix.md).
+> **Historisch.** Stand 9 december 2026. Formule v3 is vervangen door de [matrix K × D](MATRIX-K-D.md); de actuele verdeling staat in [verdeling-matrix.md](verdeling-matrix.md). De cijfers komen van een run om 18:12, vóór de ondergrens ATLAS/SVB (SEAL-2) in `bereken.py` (22:18); de huidige code geeft daardoor geen streefniveau 1 meer en reproduceert deze tabel niet. Een nieuwe run van `kalibreer.py` overschrijft dit bestand en `kalibratie.csv`.
 
 De verdeling volgt grotendeels uit onze eigen standaardwaarden per tendersoort en is dus geen bewijs dat de formule klopt; ze laat alleen zien dat hij niet alles hoog inschaalt.
 

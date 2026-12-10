@@ -113,16 +113,17 @@ def maak():
     eigen = [r for r in rijen if r['status'] == 'gedekt' and r['aandeel'] < 0.2]
     L = ['# Wat staat er in echte tenders? Aanbevelingen voor onze eisen', '',
          f'Gelezen: {sum(len(d["docs"]) for d in th.values())} documenten (programma van eisen, leidraad, conceptovereenkomst, '
-         f'verwerkersovereenkomst) van {n} recente TenderNed-tenders, één per tendersoort uit de demo ({len(per_soort)} soorten). '
+         f'verwerkersovereenkomst) van {n} recente TenderNed-tenders, één per tendersoort, voor {len(per_soort)} van de 81 tendersoorten die de demo laat kiezen. '
          'Herkenning met vaste zoekpatronen (lees_documenten.py), geen taalmodel. Een treffer betekent dat het onderwerp in het '
-         'document voorkomt, niet dat het een harde eis is. De documenten staan in documenten/ (zie de README daar); de tabellen '
-         'tonen alleen fragmenten van max. 260 tekens, zonder e-mail/telefoon/postcode. Bron per tender in documenten.csv.', '',
+         'document voorkomt, niet dat het een harde eis is. De documenten staan in documenten/ (zie de README daar); de gevonden '
+         'fragmenten (max. 260 tekens, zonder e-mail/telefoon/postcode) staan in tenderdocumenten.csv, niet in de tabellen hieronder. Bron per tender in documenten.csv.', '',
          '## 1. Wat bijna elke tender regelt (en wij ook)', '',
          '| Onderwerp | Tenders | Onze eisen |', '|---|---|---|']
     for r in rijen:
         if r['status'] == 'gedekt' and r['aandeel'] >= 0.4:
             L.append(f"| {r['naam']} | {r['tenders']} van {n} | {r['onze-eisen'][:80]} |")
     L += ['', '## 2. Gaten: staat in veel tenders, bij ons niet of maar deels', '',
+          'Stand vóór de zes concept-eisen van hoofdstuk 4: "niet" of "deels gedekt" beschrijft de bibliotheek zonder die eisen.', '',
           '| Onderwerp | Tenders | Aanbeveling |', '|---|---|---|']
     ADV = {
      'verzekering': 'Voeg toe aan eis aansprakelijkheid: verzekering met minimumbedrag per gebeurtenis (staat nu alleen als woord).',
@@ -140,7 +141,7 @@ def maak():
         pre = 'Deels gedekt (' + DEELS[r['thema']] + '). ' if r['status'] == 'deels' else 'Niet gedekt. '
         L.append(f"| {r['naam']} | {r['tenders']} van {n} | {pre}{ADV.get(r['thema'], 'Beoordelen door jurist.')} |")
     L += ['', '## 3. Wat wij toevoegen dat tenders (nog) zelden regelen', '',
-          'Onderwerpen die in minder dan een vijfde van de tenders staan, maar wel in onze eisen. Vooral soevereiniteit, lock-in, buitenlandse autoriteiten en uitschakeling op afstand (0 tot 2 van de gelezen tenders) zijn ons onderscheid.', '',
+          'Onderwerpen die in minder dan een vijfde van de tenders staan, maar wel in onze eisen. Vooral soevereiniteit, lock-in, buitenlandse autoriteiten en uitschakeling op afstand (0 tot 3 van de gelezen tenders) zijn ons onderscheid.', '',
           '| Onderwerp | Tenders | Onze eisen |', '|---|---|---|']
     for r in eigen:
         L.append(f"| {r['naam']} | {r['tenders']} van {n} | {r['onze-eisen'][:80]} |")
@@ -164,7 +165,7 @@ def maak():
           'Ze vragen regie over data, open standaarden en overdraagbaar maatwerk: de eerste stap. De volgende stap is zeggenschap: wie kan de dienst '
           'afsluiten of gegevens opvragen. Dat dekken onze eisen al (buitenlandse-bevelen, ict-geen-uitschakeling, sanctiebestendigheid, '
           'ketenafhankelijkheid-laag, gunning-soevereiniteit, groeipad-seal).',
-          '- **Aanbeveling.** (1) Vraag regie over data en maatwerk standaard bij elke ICT-inkoop vanaf SEAL-2 (tender-regie-maatwerk). '
+          '- **Aanbeveling.** (1) Vraag regie over data en maatwerk standaard bij elke ICT-inkoop vanaf SEAL-2. De concept-eis tender-regie-maatwerk geldt nu voor 21 tendersoorten; uitbreiden naar alle ICT-inkoop is een besluit. '
           '(2) Gebruik het streefniveau en gunning-soevereiniteit om de markt te belonen voor meer dan het minimum, nu vrijwel niemand erom vraagt. '
           '(3) Laat het groeipad (groeipad-seal) de brug zijn: start op het haalbare niveau, met een datum voor het doelniveau. '
           '(4) Herhaal deze lezing elk kwartaal met dezelfde zoekpatronen: stijgt het aandeel tenders met soevereiniteit, dan kan de vloer omhoog.', '',

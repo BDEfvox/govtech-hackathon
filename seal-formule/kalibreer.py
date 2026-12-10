@@ -3,7 +3,8 @@ Draaien met: python3 -I kalibreer.py  (uit de map van dit script of met pad).
 
 De ruwe invoer (onderzoek/tenders-indeler/raw.json: de beschrijvingen van de tenders) staat gecomprimeerd in
 database/tenders/tenderned-2016-2026/raw.json.gz; pak die daar uit om te kalibreren. Zonder dat bestand stopt het script met een melding; de vastgelegde uitkomst van de laatste run staat in
-kalibratie.csv en kalibratie-samenvatting.md."""
+kalibratie.csv en kalibratie-samenvatting.md (stand 9 dec 18:12, vóór de ondergrens SEAL-2 in bereken.py; de huidige code
+reproduceert die cijfers niet). Let op: een nieuwe run overschrijft beide bestanden."""
 import csv
 import json
 import os
@@ -114,7 +115,7 @@ ve1 = Counter(u["eis1"] for u in rest)
 sc = Counter(u["scope"] for u in uit)
 
 L = ["# Kalibratie SEAL-formule versie 3 op TenderNed", "",
-     "> **Historisch.** Stand 9 december 2026. Formule v3 is vervangen door de [matrix K × D](MATRIX-K-D.md); de actuele verdeling staat in [verdeling-matrix.md](verdeling-matrix.md).", "",
+     "> **Historisch.** Stand 9 december 2026. Formule v3 is vervangen door de [matrix K × D](MATRIX-K-D.md); de actuele verdeling staat in [verdeling-matrix.md](verdeling-matrix.md). De cijfers komen van een run om 18:12, vóór de ondergrens ATLAS/SVB (SEAL-2) in `bereken.py` (22:18); de huidige code geeft daardoor geen streefniveau 1 meer en reproduceert deze tabel niet. Een nieuwe run van `kalibreer.py` overschrijft dit bestand en `kalibratie.csv`.", "",
      "De verdeling volgt grotendeels uit onze eigen standaardwaarden per tendersoort en is dus geen bewijs dat de formule klopt; "
      "ze laat alleen zien dat hij niet alles hoog inschaalt.", "",
      "Concept, indicatief; regels uit seal-formule.yaml, vervangtijd per tendersoort uit de YAML tenzij anders vermeld. "
