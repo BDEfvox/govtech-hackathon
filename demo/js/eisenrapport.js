@@ -609,7 +609,7 @@
     var geregeld = rijen.filter(function (t) { return inContract(t).length && !STATUS[t.status]; }).length;
     var open = rijen.filter(function (t) { return STATUS[t.status] || !inContract(t).length; });
     return '<h2>Vergeleken met ' + (d.meta.tenders || d.tenders.length) + ' echte tenders</h2><p>We lazen ' + (d.meta.documenten || '') + ' documenten (programma van eisen, leidraad, conceptovereenkomst) van ' + (d.meta.tenders || d.tenders.length) +
-      ' recente tenders op TenderNed, één per soort inkoop. Per onderwerp staat hoeveel tenders het regelen en of dit contract het regelt. ' + geregeld + ' van de ' + rijen.length + ' onderwerpen staan in dit contract. Wat hier nog niet of deels staat, beoordeelt de jurist: het systeem voegt zelf geen eisen toe.' +
+      ' recente tenders op TenderNed, één per soort inkoop. Per onderwerp staat hoeveel tenders het regelen en of dit contract het regelt. ' + geregeld + ' van de ' + rijen.length + ' onderwerpen staan in dit contract. Wat hier nog niet of deels staat, beoordeelt de jurist. ' + (function () { var n = lijst((CS.selectieregels || {}).eisen).filter(function (e) { return /^tender-/.test(e.id); }).length; return n ? n + ' eisen komen uit deze gelezen tenders; een jurist toetst ze voordat ze definitief worden.' : ''; })() +
       (eigen ? ' Gelezen tender van dezelfde soort: ' + tenderLink(eigen) + '. Bij elk artikel hieronder staat in hoeveel tenders het onderwerp voorkomt.' : '') + '</p>' +
       '<ul class="r-tendervgl">' +
       rijen.map(function (t) {
