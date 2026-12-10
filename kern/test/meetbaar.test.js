@@ -3,9 +3,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as Kern from '../index.js';
-// Een tweede, onafhankelijke controle: de citaat- en waardecontrole van het oude systeem.
-import { laadCorpus, vindCitaat as oudCitaat } from '../../systeem/src/bronnen.js';
-import { waardeInTekst as oudeWaarde } from '../../systeem/src/getallen.js';
 import { bronnenUitCorpus, normaliseer, vindCitaat } from '../bronnen.js';
 import { MEETREGELS, grootheidVan, normaliseerWaarde, waardeInTekst } from '../meetregels.js';
 import { maakMeetbaar, beoordeelPlek } from '../meetbaar.js';
@@ -41,16 +38,8 @@ test('elk citaat staat letterlijk in zijn bron, met de waarde erin en de zekerhe
   }
 });
 
-test('de controles van het oude systeem keuren dezelfde citaten en waarden goed', async () => {
-  const oud = laadCorpus(RUW);
-  for (const casus of ['zaaksysteem', 'bag']) {
-    const d = await meet(dossierVan(casus));
-    for (const k of plekken(d).filter((p) => p.status === 'voorgesteld').flatMap((p) => [p, ...p.alternatieven])) {
-      assert.equal(oudCitaat(oud, k.citaat, { bronId: k.bron.id }).gevonden, true, `${k.bron.id}: ${k.citaat}`);
-      assert.ok(oudeWaarde(k.waarde, k.citaat), `${k.waarde} in ${k.citaat}`);
-    }
-    assert.doesNotMatch(JSON.stringify(d), /"(svb|atlas)/i);
-  }
+test('er komt geen veld van SVB of ATLAS in het dossier', async () => {
+  for (const casus of ['zaaksysteem', 'bag']) assert.doesNotMatch(JSON.stringify(await meet(dossierVan(casus))), /"(svb|atlas)/i);
 });
 
 test('dezelfde invoer geeft dezelfde uitvoer, het dossier erin blijft ongemoeid', async () => {

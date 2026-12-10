@@ -1,26 +1,18 @@
-// Bereidt de Worker-deploy voor: kopieert site/ naar dist-site/ (met de routekaart van ons systeem op /systeem/,
-// de API-testpagina op /systeem/test/ en het prototype op /systeem/prototype/).
-// Naast elke kopie van ui/ komt kern/: de portable core uit src/ (zonder node/ en worker/), zodat de Proef in de
-// browser dezelfde functies importeert als de tests (zie scripts/kern.mjs; lokaal: npm run ui).
+#!/usr/bin/env node
+// Zet de statische bestanden van de Worker klaar in dist-site/, met dezelfde paden als de lokale server: de schermen
+// (zonder tests, schermfoto's en documentatie), de kern en de lettertypen.
 import fs from 'node:fs';
 import path from 'node:path';
-import { SYSTEEM, REPO, UI, kopieerKern } from './kern.mjs';
+import { fileURLToPath } from 'node:url';
 
+const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const REPO = path.resolve(SYSTEEM, '..');
 const DOEL = path.join(SYSTEEM, 'dist-site');
+const NIET = /(\.md|\.mjs|\.test\.[a-z]+|maat\.json)$|^(schermfotos|niet-gekozen)$/;
 
-// --zonder-site: zet alleen de API en de test-UI klaar (op / en /systeem/), niet de site van het andere team.
-const zonderSite = process.argv.includes('--zonder-site');
 fs.rmSync(DOEL, { recursive: true, force: true });
-if (zonderSite) {
-  fs.cpSync(UI, DOEL, { recursive: true });
-  kopieerKern(DOEL);
-} else {
-  fs.cpSync(path.join(REPO, 'site'), DOEL, {
-    recursive: true,
-    filter: (bron) => !bron.includes(`${path.sep}tests`) && !bron.endsWith('.py'),
-  });
+for (const map of ['schermen', 'kern/dist', 'site/lettertypen']) {
+  fs.cpSync(path.join(REPO, map), path.join(DOEL, map), { recursive: true, filter: (bron) => !NIET.test(path.basename(bron)) });
 }
-fs.cpSync(UI, path.join(DOEL, 'systeem'), { recursive: true });
-kopieerKern(path.join(DOEL, 'systeem'));
-
-console.log(`dist-site klaar (${zonderSite ? 'alleen API + test-UI' : 'site + test-UI'}).`);
+fs.writeFileSync(path.join(DOEL, 'index.html'), '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=schermen/index.html">\n');
+console.log('dist-site/ klaar');

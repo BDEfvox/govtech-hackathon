@@ -60,8 +60,8 @@ een meegestuurde `wanneer` wordt genegeerd. Elke POST stuurt een JSON-object.
 | 409 | De stand laat het niet toe: `dossier-definitief`, `poort-dicht` (redenen in `details`), `al-besloten`, `geen-voorstel`, `dossier-onleesbaar`, `dossier-bestaat`, `al-aangevraagd`, `vraag-staat-open`, `geen-open-vraag` |
 | 500 | `interne-fout` |
 
-Ongeldige JSON (400) en een te groot verzoek (413) vangt de server af vóór de API; die houden de vorm uit `CONTRACT.md`
-(`{ "fout": "…", "code": "…" }`).
+Ongeldige JSON (400, `ongeldige-json`) en een te groot verzoek (413, `te-groot`) vangt de server af vóór de API, in dezelfde
+vorm als de fouten hierboven.
 
 ## Taalmodel
 
@@ -72,7 +72,7 @@ Met `--mock` begint elk signaal met "MOCK".
 
 ## Opslag
 
-Dezelfde opslag als de meetbaar-stroom (bestanden in `data/sessies/`, in de Worker de D1-tabel `analyses`). Een dossier is
+Bestanden in `data/sessies/`, in de Worker de D1-tabel `analyses`. Een dossier is
 één record `ds_<id>` met de tekst van `bewaar` (rond 270 kB); het Kantoor is één record `kantoor_stand`.
 
 ## Grenzen

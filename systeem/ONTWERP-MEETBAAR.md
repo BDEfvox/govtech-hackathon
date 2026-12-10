@@ -1,5 +1,7 @@
 # Ontwerp: van SEAL-richtlijn naar meetbare eisen per aanbesteding
 
+> **Historisch.** Beschrijft de oude meetbaar-stroom die op deze tak is verwijderd (zie `../ALLEEN-DE-KERN.md`). Blijft staan omdat de kern en haar scenario's ernaar verwijzen. De huidige API staat in `DOSSIER-API.md`.
+
 Stand: 9 dec 2026, avond. Vervangt de eerdere aanname dat de inkoper één SEAL-niveau invoert.
 
 **Spanning, eerlijk benoemd.** Octavians selectie kiest met vaste regels uit een vaste bibliotheek van clausules (9 dec: 119, sinds 10 dec: 141; zie §7a). Dat is catalogus-eerst: precies wat het team voor ons eigen deel had afgewezen. Wat wij bouwen, gaat bronnen-eerst *per waarde*: elke ingevulde waarde komt uit een letterlijk citaat. Een clausule kiezen is dus Octavians regel; wat erin staat, moet uit de bron komen.

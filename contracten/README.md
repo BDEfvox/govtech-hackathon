@@ -1,8 +1,8 @@
-# Contracten: eisenbibliotheek, generator, selectieregels en casussen
+# Contracten: eisenbibliotheek, selectieregels en casussen
 
 Concept, opgesteld met behulp van AI. Nog niet getoetst door een jurist. Geen juridisch advies.
 
-Deze map bevat de eisenbibliotheek van **141 contractbouwstenen** (135 artikelen en 6 bijlagen) voor overheidsinkopen op SEAL-niveau 0 t/m 4, de generator die daaruit sjablonen en browserdata maakt, de deterministische selectieregels en de uitgewerkte casussen. Samen dekken de 141 eisen de 113 concept-SVB-maatregelen (ATLAS v0.7), waarbij elke maatregel ofwel door een of meer eisen wordt gedekt ofwel een vastgelegde bestemming en reden heeft.
+Deze map bevat de eisenbibliotheek van **141 contractbouwstenen** (135 artikelen en 6 bijlagen) voor overheidsinkopen op SEAL-niveau 0 t/m 4, de deterministische selectieregels en de casussen. De kern (`kern/`) bouwt hieruit haar bundel en maakt zelf de documenten. Samen dekken de 141 eisen de 113 concept-SVB-maatregelen (ATLAS v0.7), waarbij elke maatregel ofwel door een of meer eisen wordt gedekt ofwel een vastgelegde bestemming en reden heeft.
 
 ## Enige bron van waarheid
 
@@ -13,25 +13,11 @@ Deze map bevat de eisenbibliotheek van **141 contractbouwstenen** (135 artikelen
 - `generator/bron/svb-maatregelen.yaml`: de 113 concept-maatregelen uit ATLAS v0.7 (zie `generator/bron/BRON.md`).
 - `regels/selectie.yaml` en `regels/casussen.yaml`: handmatig onderhouden selectieregels en voorbeeldcasussen.
 
-## Wat wordt waaruit gegenereerd
-
-| Commando | Bron | Uitvoer |
-|---|---|---|
-| `python3 contracten/generator/maak.py` | `regels/eisen.yaml`, `generator/bron/*.yaml` | `sjablonen/algemeen/sjabloon-seal{0..4}.docx` (5), `sjablonen/den-haag/*.docx` (5), `sjablonen/per-tendersoort/*.docx` (107), `sjablonen/bronnenoverzicht-aanbestedingscontracten.xlsx`, `site/js/sjabloon-teksten.js`, `site/js/tendersoorten.js` |
-| `python3 contracten/generator/maak.py --uit <map>` | idem | Alle bovenstaande bestanden plus een genormaliseerde kopie van `regels/eisen.yaml` onder `<map>` (raakt niets in de repo) |
-| `python3 contracten/regels/maak_invoer.py` | `generator/bron/tendersoorten.yaml` | `regels/invoer-per-tendersoort.yaml` |
-| `python3 contracten/regels/maak_casussen.py` | `regels/eisen.yaml`, `regels/selectie.yaml`, `regels/casussen.yaml` | `casussen/*.md` en `casussen/*.docx` |
-| `python3 contracten/volwassenheid/koppel.py` | `volwassenheid/domeinen.yaml`, `voorbeeld-processen.yaml`, `regels/*` | `volwassenheid/uitvoer/*.md` en `*.json` |
-
-Alle commando's werken vanaf elke werkmap.
-
 ## Indeling van de map
 
-- `generator/`: `maak.py`, `test_generator.py` en bronbestanden onder `generator/bron/`.
-- `regels/`: `eisen.yaml`, `selectie.yaml`, `casussen.yaml`, `invoer-per-tendersoort.yaml`, de referentie-implementatie `selecteer.py`, `exporteer.py`, `maak_casussen.py`, `maak_invoer.py` en de toetsen.
-- `sjablonen/`: gegenereerde Word-sjablonen (`algemeen/`, `den-haag/`, `per-tendersoort/`) en `bronnenoverzicht-aanbestedingscontracten.xlsx`.
-- `casussen/`: gegenereerde eisensets (.md en .docx) voor de vier voorbeeldcasussen.
-- `volwassenheid/`: koppeling met het DACC Volwassenheidsmodel (zonder het SEAL-niveau of de eisenselectie te wijzigen).
+- `generator/bron/`: de bronbestanden (de Python-generator zelf staat niet op deze tak).
+- `regels/`: `eisen.yaml`, `selectie.yaml`, `casussen.yaml`, de referentie-implementatie `selecteer.py` en de toetsen.
+- `volwassenheid/`: koppeling met het DACC Volwassenheidsmodel (zonder het SEAL-niveau of de eisenselectie te wijzigen); `python3 contracten/volwassenheid/koppel.py` schrijft `volwassenheid/uitvoer/`.
 
 ## Selectieregels in volgorde
 

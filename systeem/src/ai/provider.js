@@ -1,40 +1,13 @@
-// Providers voor de AI-laag: GreenPT (echt) en een deterministische mock (alleen voor tests en `--mock`).
+// Providers voor het signaal bij meetbaar maken: GreenPT (echt) en een deterministische mock (tests en `--mock`).
+// Alleen Metis: het model geeft een kans, het schrijft en beslist niets.
 //
-// GEBRUIKTE GREENPT-VORMEN (gelezen op 9 dec 2026; de docs zijn de bron, niet dit commentaar)
-//
-// 1. Chat — https://docs.greenpt.ai/chat-completion  (en https://docs.greenpt.ai/reasoning)
-//    POST {basis}/v1/chat/completions   Authorization: Bearer <sleutel>   Content-Type: application/json
-//    Body:  { model, messages:[{role:'system'|'user',content}], max_tokens, temperature,
-//             response_format:{type:'json_object'}, reasoning_effort:'none' }
-//      - response_format json_object | json_schema wordt in de reasoning-docs genoemd ("ask for it with
-//        response_format (json_object or json_schema)"). Wij sturen json_object én vragen JSON in de prompt.
-//      - reasoning_effort: 'none' | 'minimal' | 'low' | 'medium' | 'high' voor glm-5.3 / glm-5.3-flash;
-//        deepseek-v4.1-flash-1017 (standaard) nam 'none' aan in de live opnames van 9 dec.
-//        Andere modellen accepteren andere waarden (green-r weigert 'none'); zet `redenering: null` om te weglaten.
-//    Response: { id, object, created, model, choices:[{index, message:{role, content, reasoning_content?},
-//                finish_reason}], usage:{prompt_tokens, completion_tokens, total_tokens, ...},
-//                impact:{ inferenceTime:{total,unit:'ms'}, energy:{total,unit:'Wms'},
-//                         emissions:{total,unit:'ugCO2e'}, version } }
-//    Fouten: 401 'Unauthorized', 402 {"error":"No remaining credits (EUR)"}, 429 (RateLimit-*, Retry-After),
-//            503/504 met Retry-After (meestal 5 s) en {"error":"Service temporarily at capacity. Please retry."}.
-//    Limiet: 600 verzoeken per 5 minuten per account, gedeeld over alle endpoints.
-//
-// 2. Metis — https://docs.greenpt.ai/systemone
-//    POST {basis}/v1/systemone   (zelfde Bearer-sleutel)
+// GEBRUIKTE GREENPT-VORM — https://docs.greenpt.ai/systemone (gelezen op 9 dec 2026; de docs zijn de bron)
+//    POST {basis}/v1/systemone   Authorization: Bearer <sleutel>   Content-Type: application/json
 //    Body:  { model:'metis', state:<string|object>, questions:{ <id>: { type:'noul',
 //             instructions:<vraag>, criteria?: { true:'…', false:'…' } } } }
 //           — 1..32 vragen, `questions` is een OBJECT (geen array).
-//    Response: { model:'metis', answers:{ <id>: { type:'noul', noul:<kans op ja> } },
-//                usage:{input_tokens, output_tokens:0}, impact:{…zelfde vorm…} }
-//    Vragen in één verzoek worden gezamenlijk beslist ("one question can inform the answer to another").
-//
-// Eenheden van `impact`: energy.total in Wms (wattmilliseconde): Wh = Wms / 3.600.000 (docs-voorbeeld:
-// 16882 Wms = 0,0047 Wh, gelijk aan de 0,0047 Wh uit de lanceringsberichten). emissions.total in microgram CO2e.
-// De exacte veldnamen van `impact` staan in de docs; eenheden die we niet kennen laten we op null staan
-// (nooit raden) en de ruwe waarde blijft in `impact.raw`.
-
-import { korteHash } from './json.js';
-import { hoeveelheden, normaliseerWaarde, DUUR_EENHEDEN } from '../getallen.js';
+//    Response: { model:'metis', answers:{ <id>: { type:'noul', noul:<kans op ja> } }, … }
+//    Fouten: 401, 402 (tegoed op), 429 (Retry-After), 503/504 met Retry-After.
 
 export const STANDAARD_BASIS = 'https://api.greenpt.ai';
 
@@ -46,34 +19,6 @@ export class AiFout extends Error {
     this.code = code;
     if (extra.status !== undefined) this.status = extra.status;
   }
-}
-
-const ENERGIE_DEEL = { wms: 3.6e6, wh: 1, mwh: 1e3, kwh: 1e-3, ws: 3600, j: 3600 };
-const CO2_DEEL = { ugco2e: 1e6, 'µgco2e': 1e6, 'μgco2e': 1e6, mgco2e: 1e3, gco2e: 1, kgco2e: 1e-3 };
-const TIJD_DEEL = { ms: 1, s: 1e-3 };
-
-function schaal(meting, tabel) {
-  if (!meting || typeof meting.total !== 'number' || !Number.isFinite(meting.total)) return null;
-  const deler = tabel[String(meting.unit || '').toLowerCase().replace(/\s+/g, '')];
-  return deler === undefined ? null : meting.total / deler;
-}
-
-/** Normaliseert het `impact`-object van GreenPT naar { energieWh, co2Gram, inferentieMs, raw }. */
-export function normaliseerImpact(impact) {
-  if (!impact || typeof impact !== 'object') return null;
-  return {
-    energieWh: schaal(impact.energy, ENERGIE_DEEL),
-    co2Gram: schaal(impact.emissions, CO2_DEEL),
-    inferentieMs: schaal(impact.inferenceTime, TIJD_DEEL),
-    raw: impact,
-  };
-}
-
-/** Voegt de tokentelling van GreenPT (`usage`) toe aan de impact; zonder telling blijft de impact zoals hij was. */
-function metTokens(impact, invoer, uitvoer) {
-  const getal = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
-  if (getal(invoer) === null && getal(uitvoer) === null) return impact;
-  return { ...(impact || { energieWh: null, co2Gram: null, inferentieMs: null, raw: null }), invoerTokens: getal(invoer), uitvoerTokens: getal(uitvoer) };
 }
 
 const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -101,12 +46,9 @@ function statusBericht(status, serverTekst) {
 export function maakGreenPT({
   apiKey,
   basisUrl = STANDAARD_BASIS,
-  // Standaard het model van de live opnames (9 dec 2026); verwerkt reasoning_effort 'none' zonder fout.
-  chatModel = 'deepseek-v4.1-flash-1017',
   signaalModel = 'metis',
   fetch: fetchFn,
   timeoutMs = 60000,
-  redenering = 'none',
   slaap = wacht,
   retryWachtMs = 1000,
 } = {}) {
@@ -171,40 +113,7 @@ export function maakGreenPT({
     naam: 'greenpt',
     beschikbaar,
     ...(reden ? { reden } : {}),
-    chatModel,
     signaalModel,
-
-    async chat({ systeem, gebruiker, json = true, maxTokens = 4000, temperatuur = 0 }) {
-      const body = {
-        model: chatModel,
-        messages: [
-          ...(systeem ? [{ role: 'system', content: systeem }] : []),
-          { role: 'user', content: gebruiker },
-        ],
-        max_tokens: maxTokens,
-        temperature: temperatuur,
-      };
-      if (json) body.response_format = { type: 'json_object' };
-      if (redenering) body.reasoning_effort = redenering;
-      const r = await verzoek('/v1/chat/completions', body, 'chat');
-      const keuze = r?.choices?.[0];
-      const inhoud = keuze?.message?.content;
-      if (typeof inhoud !== 'string' || !inhoud.trim()) {
-        const afgekapt = keuze?.finish_reason === 'length';
-        throw new AiFout(
-          'leeg-antwoord',
-          afgekapt
-            ? 'GreenPT brak het antwoord af (max_tokens bereikt) zonder bruikbare tekst.'
-            : 'GreenPT gaf een leeg antwoord.'
-        );
-      }
-      return {
-        tekst: inhoud,
-        model: r.model || chatModel,
-        impact: metTokens(normaliseerImpact(r.impact), r.usage?.prompt_tokens, r.usage?.completion_tokens),
-        afgekapt: keuze.finish_reason === 'length',
-      };
-    },
 
     async beslis({ state, vragen }) {
       if (!Array.isArray(vragen) || vragen.length < 1 || vragen.length > 32) {
@@ -221,7 +130,7 @@ export function maakGreenPT({
         'Metis'
       );
       const antwoorden = vragen.map((v) => leesAntwoord(v, r?.answers?.[v.id]));
-      return { antwoorden, model: r.model || signaalModel, impact: metTokens(normaliseerImpact(r.impact), r.usage?.input_tokens, r.usage?.output_tokens), ruw: r };
+      return { antwoorden, model: r.model || signaalModel };
     },
   };
 }
@@ -230,7 +139,6 @@ export function maakGreenPT({
 export const maakGreenPTUitEnv = (env, extra = {}) => maakGreenPT({
   apiKey: env.GREENPT_API_KEY || '',
   basisUrl: env.GREENPT_BASE_URL || undefined,
-  chatModel: env.GREENPT_CHAT_MODEL || undefined,
   signaalModel: env.GREENPT_SIGNAAL_MODEL || undefined,
   ...extra,
 });
@@ -260,43 +168,27 @@ function leesAntwoord(v, a) {
 
 // ───────────────────────────── Mock ─────────────────────────────
 
-function zinnen(tekst) {
-  return tekst
-    .split(/(?<=[.!?;])\s+/)
-    .map((z) => z.trim())
-    .filter((z) => z.replace(/\s+/g, ' ').length >= 30);
+/** Korte deterministische hash (cyrb53, 10 hex-tekens). Geen cryptografie; alleen voor stabiele ids en de mock. */
+export function korteHash(tekst) {
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < tekst.length; i++) {
+    const c = tekst.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  const n = 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  return n.toString(16).padStart(14, '0').slice(-10);
 }
 
-function leesPassages(prompt) {
-  const map = new Map();
-  const re = /### PASSAGE (\S+) \|[^\n]*\n([\s\S]*?)\n### EINDE PASSAGE/g;
-  let m;
-  while ((m = re.exec(prompt))) map.set(m[1], m[2]);
-  return map;
-}
-
-/**
- * Deterministische, offline provider voor tests en de expliciete `--mock`-demovlag. Meldt model 'mock' en impact null.
- * Leest de gestructureerde blokken uit de prompt van meetbaar.js; er gebeurt geen echte analyse.
- * `meetwaardeFouten: { verzonnenCitaat: [grootheid-id], waardeNietInCitaat: [grootheid-id], verzonnenKandidaat:
- * [grootheid-id] }` laat de mock voor die grootheden bewust fouten maken, om de controles te laten zien: alleen een
- * kandidaat met een verzonnen citaat, alleen een kandidaat met een waarde buiten het citaat, of naast echte
- * kandidaten één met een verzonnen citaat.
- */
-export function maakMockProvider(opties = {}) {
-  const modelNaam = opties.model || 'mock';
+/** Deterministische, offline provider voor tests en de expliciete `--mock`-vlag. Er gebeurt geen echte analyse. */
+export function maakMockProvider() {
   return {
     naam: 'mock',
     beschikbaar: true,
-    chatModel: modelNaam,
-    signaalModel: modelNaam,
-
-    async chat({ gebruiker }) {
-      const taak = /^TAAK: (\w+)/m.exec(gebruiker)?.[1];
-      if (taak !== 'meetwaarde') throw new AiFout('mock', 'De mock-provider kent deze taak niet.');
-      const uit = mockMeetwaarde(gebruiker, leesPassages(gebruiker), opties.meetwaardeFouten ?? {});
-      return { tekst: JSON.stringify(uit), model: modelNaam, impact: null };
-    },
+    signaalModel: 'mock',
 
     async beslis({ state, vragen }) {
       const s = typeof state === 'string' ? state : JSON.stringify(state);
@@ -305,58 +197,7 @@ export function maakMockProvider(opties = {}) {
         const p = Math.round((0.05 + 0.9 * ((h % 10007) / 10006)) * 1000) / 1000;
         return { id: v.id, type: 'noul', antwoord: p >= 0.5 ? 'ja' : 'nee', kans: p, ruw: { type: 'noul', noul: p } };
       });
-      return { antwoorden, model: modelNaam, impact: null, ruw: { mock: true } };
+      return { antwoorden, model: 'mock' };
     },
   };
-}
-
-// Meetwaarde: per bron de eerste zin (in passagevolgorde) met een hoeveelheid in de gevraagde eenheid, hoogstens drie
-// bronnen. Geen oordeel over de inhoud; alleen getallen en eenheden. Voor eenheid 'tekst' geeft de mock geen waarde.
-// De kandidaten staan bewust in omgekeerde passagevolgorde, zodat de vaste volgorderegel iets te doen heeft.
-const MOCK_EENHEID_WOORD = { uur: ['uur', 'uur'], minuut: ['minuut', 'minuten'], werkdag: ['werkdag', 'werkdagen'], dag: ['dag', 'dagen'], week: ['week', 'weken'], maand: ['maand', 'maanden'], jaar: ['jaar', 'jaar'] };
-
-function mockWaardeUit(zin, eenheid) {
-  const toks = hoeveelheden(zin);
-  const nl = (n) => String(n).replace('.', ',');
-  const metWoord = (t) => `${nl(t.getal)} ${MOCK_EENHEID_WOORD[t.eenheid][t.getal === 1 ? 0 : 1]}`;
-  if (eenheid === '%') { const t = toks.find((x) => x.eenheid === '%'); return t ? `${nl(t.getal)}%` : null; }
-  if (eenheid === 'tijd') { const t = toks.filter((x) => x.tijd); return t.length >= 2 ? `${t[0].tijd}-${t[1].tijd}` : null; }
-  if (eenheid === 'frequentie') { const m = /per (dag|week|maand|kwartaal|jaar)/.exec(normaliseerWaarde(zin)); return m ? m[0] : null; }
-  if (eenheid === 'duur') { const t = toks.find((x) => DUUR_EENHEDEN.includes(x.eenheid)); return t ? metWoord(t) : null; }
-  if (MOCK_EENHEID_WOORD[eenheid]) { const t = toks.find((x) => x.eenheid === eenheid); return t ? metWoord(t) : null; }
-  return null;
-}
-
-function mockMeetwaarde(prompt, passages, fouten) {
-  const id = /^id: (\S+)/m.exec(prompt)?.[1] ?? 'onbekend';
-  const naam = /^naam: ([^\n]+)/m.exec(prompt)?.[1] ?? id;
-  const eenheid = /^eenheid: (\S+)/m.exec(prompt)?.[1] ?? 'tekst';
-  const perBron = new Map();
-  for (const [pid, tekst] of passages) {
-    const bron = pid.split('#')[0];
-    if (perBron.has(bron)) continue;
-    for (const zin of zinnen(tekst)) {
-      if (zin.includes('…')) continue;
-      const waarde = mockWaardeUit(zin, eenheid);
-      if (!waarde) continue;
-      perBron.set(bron, { waarde, passageId: pid, zin });
-      break;
-    }
-  }
-  const treffers = [...perBron.values()];
-  if (!treffers.length) return { geenWaarde: true, reden: `[mock] Geen zin met een hoeveelheid in de eenheid "${eenheid}" in de passages.` };
-
-  const echt = ({ waarde, passageId, zin }) => ({ waarde, passageId, citaat: zin, toelichting: `[mock] Eerste zin in deze bron met een hoeveelheid in de eenheid "${eenheid}".` });
-  const verzonnen = ({ waarde, passageId }) => ({ waarde, passageId, citaat: `Volgens deze bron bedraagt de ${naam.toLowerCase()} altijd ${waarde}.`, toelichting: '[mock] Bewust verzonnen citaat, om de citaatcontrole te laten zien.' });
-  const heeft = (soort) => (fouten[soort] ?? []).includes(id);
-  if (heeft('verzonnenCitaat')) return { kandidaten: [verzonnen(treffers[0])] };
-  if (heeft('waardeNietInCitaat')) {
-    const [{ waarde, passageId, zin }] = treffers;
-    const anders = waarde.replace(/\d+/, (n) => String(Number(n) + 1));
-    return { kandidaten: [{ waarde: anders, passageId, citaat: zin, toelichting: '[mock] Bewust een waarde die niet in het citaat staat, om de waardecontrole te laten zien.' }] };
-  }
-  if (heeft('verzonnenKandidaat')) {
-    return { kandidaten: [verzonnen(treffers[2] ?? treffers[0]), ...treffers.slice(0, 2).map(echt).reverse()] };
-  }
-  return { kandidaten: treffers.slice(0, 3).map(echt).reverse() };
 }

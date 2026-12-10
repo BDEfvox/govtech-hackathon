@@ -32,11 +32,10 @@ const afwijking = (e, v) => ({ tekst: e instanceof SysteemFout || e.systeemFout 
 const vanSysteem = (e) => e instanceof Ontbreekt || e instanceof SysteemFout;
 
 // ------------------------------------------------------------------ systemen
+// Op deze tak bestaan de oude systemen niet meer; alleen het koppelstuk van de kern is over.
 async function laadSystemen() {
-  const [site, sys, kern] = await Promise.all([
-    import('./scenarios/koppelstukken/oud-site.mjs'), import('./scenarios/koppelstukken/oud-systeem.mjs'), import('./scenarios/koppelstukken/kern.mjs'),
-  ]);
-  return [site.wizard, site.eenvoudig, sys.systeem, kern.kern];
+  const { kern } = await import('./scenarios/koppelstukken/kern.mjs');
+  return [kern];
 }
 const OUD = ['oud-site-wizard', 'oud-site-eenvoudig', 'oud-systeem'];
 function geldtVoor(scenario) {

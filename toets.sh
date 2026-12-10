@@ -1,9 +1,8 @@
 #!/bin/sh
 # Draait alle tests van de repository en geeft per onderdeel één regel.
 #   ./toets.sh              alle tests (ongeveer een halve minuut)
-#   ./toets.sh --doorklik   daarna ook de doorkliktest van de site in headless Chrome (ongeveer tien seconden)
-#   ./toets.sh --schermen   daarna ook de doorlopen van de nieuwe schermen in headless Chrome (ongeveer vier minuten)
-# Nodig: Node 20+, en Python 3.10+ met pytest, pyyaml, python-docx en openpyxl.
+#   ./toets.sh --schermen   daarna ook de doorlopen van de schermen in headless Chrome (ongeveer vier minuten)
+# Nodig: Node 20+, en Python 3.10+ met pytest, pyyaml en python-docx.
 # Een andere Python kiezen: PYTHON=/pad/naar/python ./toets.sh
 cd "$(dirname "$0")" || exit 2
 PY="${PYTHON:-python3}"
@@ -20,7 +19,6 @@ stap() {
 }
 
 stap "systeem" sh -c 'cd systeem && uit=$(node --test 2>&1) && { echo "$uit" | grep -E "^ℹ (tests|pass|fail)" | tr "\n" " "; echo; } || { echo "$uit" | grep -v "^✔"; exit 1; }'
-stap "site" node site/tests/alles.js
 stap "python" "$PY" -m pytest -q -p no:cacheprovider contracten seal-formule wetwacht levensvatbaarheid
 # De kern: de eigen tests (Node), de bouwstap van de gegevensbundel (Python) en of bundel en dist/kern.js bij zijn.
 stap "kern" sh -c 'uit=$(PYTHON="$0" node --test kern/test/ 2>&1) && { echo "$uit" | grep -E "^ℹ (tests|pass|fail)" | tr "\n" " "; echo; } || { echo "$uit" | grep -v "^✔"; exit 1; }' "$PY"
@@ -29,13 +27,8 @@ stap "kern-bundel" sh -c '"$0" -m pytest -q -p no:cacheprovider kern/test/test_b
 stap "scenario's" sh -c 'uit=$(node kern/test/draai-scenarios.mjs --systeem kern --eis kern 2>&1) && echo "$uit" | tail -1 || { echo "$uit" | grep -B1 -A2 "GEFAALD\|MEETLAT\|--eis"; exit 1; }'
 # De schermen: de gedeelde opslag waarmee een dossier van het ambtenaarscherm naar de werkbank van het Kantoor loopt.
 stap "schermen" sh -c 'uit=$(node --test schermen/gedeeld/opslag.test.mjs 2>&1) && { echo "$uit" | grep -E "^ℹ (tests|pass|fail)" | tr "\n" " "; echo; } || { echo "$uit" | grep -v "^✔"; exit 1; }'
-for vlag in "$@"; do
-  case "$vlag" in
-    --doorklik) stap "doorklik" sh -c 'cd systeem && node scripts/doorklik-site.mjs | tail -3' ;;
-    # De doorlopen van de schermen in headless Chrome: de ingang, elk scherm, en de keten over de rollen heen.
-    --schermen) for d in schermen/doorloop.mjs schermen/*/doorloop.mjs schermen/doorloop-rollen.mjs; do
-        stap "doorloop ${d#schermen/}" sh -c 'uit=$(node "$0" 2>&1); code=$?; echo "$uit" | tail -1; exit $code' "$d"
-      done ;;
-  esac
+# De doorlopen van de schermen in headless Chrome: de ingang, elk scherm, en de keten over de rollen heen.
+[ "$1" = "--schermen" ] && for d in schermen/doorloop.mjs schermen/*/doorloop.mjs schermen/doorloop-rollen.mjs; do
+  stap "doorloop ${d#schermen/}" sh -c 'uit=$(node "$0" 2>&1); code=$?; echo "$uit" | tail -1; exit $code' "$d"
 done
 exit $fout
