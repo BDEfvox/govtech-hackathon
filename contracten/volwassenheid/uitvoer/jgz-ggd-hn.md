@@ -18,12 +18,10 @@ Concept, opgesteld met behulp van AI. Niet getoetst door een jurist. Geen juridi
 
 ### Standaardprogrammatuur via reseller
 
-- SEAL-2 (Aanname: licenties voor kantoor- en beveiligingssoftware bij een GGD (gezondheidszorg). De software draait bij de GGD zelf; welke gegevens erin komen hangt van het product af. SEAL-2 is hier gekozen als gelijk niveau aan de BAG-casus, zodat alleen de scope verschilt. De DACC-matrix kan anders uitvallen.); onmisbaar; 21 eisen gekozen, 98 afgevallen.
+- SEAL-2 (Aanname: licenties voor kantoor- en beveiligingssoftware bij een GGD (gezondheidszorg). De software draait bij de GGD zelf; welke gegevens erin komen hangt van het product af. SEAL-2 is hier gekozen als gelijk niveau aan de BAG-casus, zodat alleen de scope verschilt. De DACC-matrix kan anders uitvallen.); onmisbaar; 62 eisen gekozen, 79 afgevallen.
 
 **Strategie en bedrijfsvoering is zwakker dan dit systeem vraagt.** Leg vóór gunning vast wie het exitplan bezit en oefent; plan de jaarlijkse herijking in de eigen jaarcyclus.
 
-- Zit in de eisenset, na gunning actief beheren: `bijlage-f` Bijlage F: Exitplan, `groeipad-seal` Groeipad naar een hoger SEAL-niveau binnen de looptijd
-- Viel af (R-SCOPE: Vervalt: de leverancier bewaart bij deze scope geen gegevens van de opdrachtgever (scope: standaardsoftware).). Overweeg toevoegen met onderbouwing: `exitplan-1` Exitplan
-- Viel af (R-SCOPE: Vervalt: de leverancier bewaart bij deze scope geen gegevens van de opdrachtgever (scope: standaardsoftware).). Overweeg toevoegen met onderbouwing: `backup` Back-up en herstel
+- Zit in de eisenset, na gunning actief beheren: `exitplan-1` Exitplan, `bijlage-f` Bijlage F: Exitplan, `backup` Back-up en herstel, `groeipad-seal` Groeipad naar een hoger SEAL-niveau binnen de looptijd
 - Viel af (R-SCOPE: Vervalt: er is bij deze scope geen doorlopende dienst met beschikbaarheidsverplichting (scope: standaardsoftware).). Overweeg toevoegen met onderbouwing: `beschikbaarheid` Beschikbaarheid
 

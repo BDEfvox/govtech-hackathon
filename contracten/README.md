@@ -1,30 +1,74 @@
-# Contracten: eisenbibliotheek, regels en casussen
+# Contracten: eisenbibliotheek, generator, selectieregels en casussen
 
 Concept, opgesteld met behulp van AI. Nog niet getoetst door een jurist. Geen juridisch advies.
 
-De 119 eisen (artikelen en bijlagen) in deze map zijn onze eigen contractbouwstenen en dekken samen de 113 maatregelen van de SVB (SEAL-4), waarbij elke maatregel een of meer eisen heeft of een reden waarom hij niet in het contract past (eis-op-maatregel staat in `generator/koppeling.py`, veld `svb`).
+Deze map bevat de eisenbibliotheek van **141 contractbouwstenen** (135 artikelen en 6 bijlagen) voor overheidsinkopen op SEAL-niveau 0 t/m 4, de generator die daaruit sjablonen en browserdata maakt, de deterministische selectieregels en de uitgewerkte casussen. Samen dekken de 141 eisen de 113 concept-SVB-maatregelen (ATLAS v0.7), waarbij elke maatregel ofwel door een of meer eisen wordt gedekt ofwel een vastgelegde bestemming en reden heeft.
 
-## Mappen
+## Enige bron van waarheid
 
-- `generator/`: Python die alle sjablonen, `sjabloon-teksten.js`, `tendersoorten.js` en `regels/eisen.yaml` genereert (`python3 maak.py ..`). Brondata staat in `data.py`, `tenders.py`, `koppeling.py` en `motiveringen_*.py`.
-- `regels/`: selectie van eisen per niveau, tendersoort en scope. `selectie.yaml` is handwerk, `eisen.yaml` is gegenereerd, `selecteer.py` past de regels toe zonder taalmodel, `test_selectie.py` toetst ze.
-- `casussen/`: per casus een gegenereerd overzicht van gekozen eisen en afvallers met reden (`python3 regels/maak_casussen.py`).
-- `den-haag/` en `per-tendersoort/`: sjablonen in Haagse opmaak en per tendersoort.
-- `front-end-concept/`: concept van de interface en het dataformaat.
+- `regels/eisen.yaml`: handmatig onderhouden bronbestand met alle 141 eisen (tekst, niveaus, tendersoorten, datasoorten, wettelijke ondergrens, SVB-koppeling, motivering, afvalredenen, `vorm`, `verband`, `letop`).
+- `generator/bron/sjabloon.yaml`: SEAL-namen en duiding, standaard- en Den Haag-opmaak, geraadpleegde bronnen en opbouw van referentiecontracten.
+- `generator/bron/tendersoorten.yaml`: de 107 tendersoorten met groep, standaard-SEAL en typische datasoorten (extra artikelen worden afgeleid uit `regels/eisen.yaml`).
+- `generator/bron/svb-koppeling.yaml`: bestemming, scope en reden voor SVB-maatregelen zonder eigen contracteis.
+- `generator/bron/svb-maatregelen.yaml`: de 113 concept-maatregelen uit ATLAS v0.7 (zie `generator/bron/BRON.md`).
+- `regels/selectie.yaml` en `regels/casussen.yaml`: handmatig onderhouden selectieregels en voorbeeldcasussen.
 
-## Regels in volgorde
+## Wat wordt waaruit gegenereerd
 
-R-NIVEAU, R-TENDER, R-SCOPE (wat wordt gekocht), R-OMVANG (aantal applicaties), R-DATASOORT, R-VOORWAARDE. Een eis met een echte wettelijke grondslag zonder voorwaarde valt nooit af op scope, omvang, datasoort of voorwaarde.
+| Commando | Bron | Uitvoer |
+|---|---|---|
+| `python3 contracten/generator/maak.py` | `regels/eisen.yaml`, `generator/bron/*.yaml` | `sjablonen/algemeen/sjabloon-seal{0..4}.docx` (5), `sjablonen/den-haag/*.docx` (5), `sjablonen/per-tendersoort/*.docx` (107), `sjablonen/bronnenoverzicht-aanbestedingscontracten.xlsx`, `site/js/sjabloon-teksten.js`, `site/js/tendersoorten.js` |
+| `python3 contracten/generator/maak.py --uit <map>` | idem | Alle bovenstaande bestanden plus een genormaliseerde kopie van `regels/eisen.yaml` onder `<map>` (raakt niets in de repo) |
+| `python3 contracten/regels/maak_invoer.py` | `generator/bron/tendersoorten.yaml` | `regels/invoer-per-tendersoort.yaml` |
+| `python3 contracten/regels/maak_casussen.py` | `regels/eisen.yaml`, `regels/selectie.yaml`, `regels/casussen.yaml` | `casussen/*.md` en `casussen/*.docx` |
+| `python3 contracten/volwassenheid/koppel.py` | `volwassenheid/domeinen.yaml`, `voorbeeld-processen.yaml`, `regels/*` | `volwassenheid/uitvoer/*.md` en `*.json` |
 
-## Vorm, verband en let-op per eis
+Alle commando's werken vanaf elke werkmap.
 
-Elke eis heeft drie vaste velden uit `generator/vorm.py` (in `regels/eisen.yaml` en `sjabloon-teksten.js`, zichtbaar in `casussen/`): `vorm` (contract, pve, gunning of geschiktheid), `verband` (één zin: welk risico de eis dekt) en `letop` (kan-markt-beperken, alleen-verwerker, alleen-nis2, geen). Regel in `selecteer.py`: een geschiktheidseis met letop kan-markt-beperken wordt op SEAL-3/4 niet als knock-out opgenomen zonder `motivering_knockout`; zonder die zin wordt hij een eis in het programma van eisen. Concept: de vormkeuze is een eigen afleiding en niet op art. 1.10 Aw 2012 of de Gids Proportionaliteit gecontroleerd.
+## Indeling van de map
 
-| Aanname | Gemeten (119 eisen) |
-|---|---|
-| Bijna alles is een contracteis | 71 contract, 37 pve, 6 geschiktheid, 5 gunning |
-| Hoog niveau betekent veel markt-beperkende eisen | kan-markt-beperken: 0 op SEAL-0, 1 op SEAL-1, 7 op SEAL-2, 13 op SEAL-3, 17 op SEAL-4 |
-| Geschiktheid (knock-out) neemt toe met het niveau | 0 / 3 / 4 / 4 / 3 eisen op SEAL-0 t/m 4; de 3 met letop kan-markt-beperken op SEAL-3 en de 3 op SEAL-4 hebben een motiveringszin |
-| Casus BAG Purmerend (SEAL-2) | 46 eisen: 27 contract, 16 pve, 2 gunning, 1 geschiktheid; 4 kan-markt-beperken |
-| Casus HENT Amsterdam (SEAL-3) | 50 eisen: 24 contract, 21 pve, 3 gunning, 2 geschiktheid; 12 kan-markt-beperken |
-| Casus GGD Hollands Noorden (SEAL-2) | 21 eisen: 14 contract, 3 pve, 3 gunning, 1 geschiktheid; 1 kan-markt-beperken |
+- `generator/`: `maak.py`, `test_generator.py` en bronbestanden onder `generator/bron/`.
+- `regels/`: `eisen.yaml`, `selectie.yaml`, `casussen.yaml`, `invoer-per-tendersoort.yaml`, de referentie-implementatie `selecteer.py`, `exporteer.py`, `maak_casussen.py`, `maak_invoer.py` en de toetsen.
+- `sjablonen/`: gegenereerde Word-sjablonen (`algemeen/`, `den-haag/`, `per-tendersoort/`) en `bronnenoverzicht-aanbestedingscontracten.xlsx`.
+- `casussen/`: gegenereerde eisensets (.md en .docx) voor de vier voorbeeldcasussen.
+- `volwassenheid/`: koppeling met het DACC Volwassenheidsmodel (zonder het SEAL-niveau of de eisenselectie te wijzigen).
+
+## Selectieregels in volgorde
+
+`regels/selecteer.py` past de regels deterministisch en zonder taalmodel toe in deze volgorde:
+
+1. **R-NIVEAU**: eisen buiten het gekozen SEAL-niveau vallen af.
+2. **R-KERN**: de 45 kern-eisen vallen op de niveaus waarvoor zij gelden nooit af op tendersoort, scope, omvang, datasoort of voorwaarde.
+3. **R-TENDER**: tendersoort-specifieke eisen voor een andere tendersoort vallen af.
+4. Voor eisen zonder onvoorwaardelijke wettelijke grondslag (`wettelijk.altijd = false`):
+   - **R-SCOPE** (met **R-SCOPE-FEITELIJK**): eisen buiten de gekozen omvang vallen af, behalve wanneer toegang van de leverancier niet aantoonbaar is uitgesloten (dan blijft de eis staan met een open vraag).
+   - **R-OMVANG** (met **R-OMVANG-GEVOELIG**): zware regie-/bewijseisen vallen af bij kleine inkopen, maar nooit bij bijzondere persoonsgegevens of identificatienummers.
+   - **R-DATASOORT** (met **R-DATASOORT-STANDAARD**): persoonsgegevenseisen vallen alleen af als de scope geen persoonsgegevens bevat (gebruik door personen of ontbrekende motivering impliceert persoonsgegevens).
+   - **R-VOORWAARDE**: wettelijke eisen met een voorwaarde vallen alleen af bij een gemotiveerd "nee" (of afgeleide datasoort); anders blijven ze staan met een open vraag.
+
+Een eis met `wettelijk.altijd = true` valt nooit af op scope, omvang, datasoort of voorwaarde. Een geschiktheidseis met `letop: kan-markt-beperken` wordt op SEAL-3/4 alleen als knock-out opgenomen als `motivering_knockout` is ingevuld; zonder die motivering wordt hij omgezet naar `pve`.
+
+## Cijfers uit de bibliotheek (141 eisen)
+
+- **Vorm (`vorm`):** 82 `contract`, 48 `pve`, 6 `geschiktheid`, 5 `gunning` (eigen afleiding; niet juridisch getoetst op art. 1.10 Aw 2012 of de Gids Proportionaliteit).
+- **Per SEAL-niveau (totaal / algemeen zonder tendersoort / `kan-markt-beperken` / `geschiktheid`):**
+  - SEAL-0: 37 totaal (20 algemeen), 0 `kan-markt-beperken`, 0 `geschiktheid`
+  - SEAL-1: 73 totaal (37 algemeen), 1 `kan-markt-beperken`, 3 `geschiktheid`
+  - SEAL-2: 95 totaal (51 algemeen), 8 `kan-markt-beperken`, 4 `geschiktheid`
+  - SEAL-3: 110 totaal (57 algemeen), 15 `kan-markt-beperken`, 4 `geschiktheid` (3 met `kan-markt-beperken`, alle 3 met `motivering_knockout`)
+  - SEAL-4: 107 totaal (57 algemeen), 19 `kan-markt-beperken`, 3 `geschiktheid` (3 met `kan-markt-beperken`, alle 3 met `motivering_knockout`)
+
+| Casus | Niveau | Gekozen (van 141) | Vorm (`contract` / `pve` / `geschiktheid` / `gunning`) | `kan-markt-beperken` |
+|---|---|---|---|---|
+| BAG Purmerend (`bag-purmerend`) | SEAL-2 | 66 | 38 / 24 / 2 / 2 | 6 |
+| Hosting en applicatiebeheer Amsterdam (`amsterdam-hent`) | SEAL-3 | 73 | 36 / 32 / 2 / 3 | 14 |
+| Standaardprogrammatuur GGD Hollands Noorden (`ggd-hn`) | SEAL-2 | 62 | 37 / 21 / 1 / 3 | 6 |
+| Forensische geneeskunde GGD (`ggd-forensisch`) | SEAL-3 | 79 | 40 / 34 / 2 / 3 | 13 |
+
+## Toetsen draaien
+
+```sh
+python3 -m pytest contracten -q
+```
+
+De toetsen zijn werkmap-onafhankelijk en schrijven niets in de repository.

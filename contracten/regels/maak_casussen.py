@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
 """Schrijft ../casussen/*.md uit casussen.yaml met selecteer(). Gebruik: python3 maak_casussen.py"""
-import os, yaml
+import os, sys, yaml
 from collections import Counter
-import selecteer as S
 
 HIER = os.path.dirname(os.path.abspath(__file__))
+if HIER not in sys.path:
+    sys.path.insert(0, HIER)
+import selecteer as S
+
 UIT = os.path.join(HIER, '..', 'casussen')
-os.makedirs(UIT, exist_ok=True)
 CASUS = yaml.safe_load(open(os.path.join(HIER, 'casussen.yaml'), encoding='utf-8'))
 
 
@@ -51,6 +53,7 @@ def markdown(c):
 
 def schrijf(naam, c):
     import exporteer
+    os.makedirs(UIT, exist_ok=True)
     md, g, a = markdown(c)
     open(os.path.join(UIT, naam + '.md'), 'w', encoding='utf-8').write(md)
     exporteer.md_naar_docx(md, os.path.join(UIT, naam + '.docx'))

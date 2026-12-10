@@ -1,0 +1,184 @@
+# Algemene sjabloon- en brongegevens voor contracten/generator/maak.py:
+# SEAL-namen en duiding, standaard- en Den Haag-opmaak, geraadpleegde bronnen en opbouw van referentiecontracten.
+namen:
+  0: No Sovereignty
+  1: Jurisdictional Sovereignty
+  2: Data Sovereignty
+  3: Technological Sovereignty
+  4: Full Digital Sovereignty
+duiding:
+  0: Alleen voor openbare gegevens. Geen persoonsgegevens.
+  1: Voor gegevens met lage impact, met versleuteling en een exitregeling.
+  2: 'Voor gewone persoonsgegevens en vertrouwelijke bedrijfsvoering: EU-recht en gegevens in de EER.'
+  3: 'Voor bijzondere of strafrechtelijke gegevens en kritieke processen: beheer en sleutels in EU-handen.'
+  4: 'Voor zeer kritieke gegevens: hele keten onder EU-zeggenschap. Duur en beperkt verkrijgbaar.'
+overeenkomst:
+  titel: Overeenkomst {{aankoop}}
+  aanhef:
+  - 'ONDERGETEKENDEN:'
+  - '1. {{opdrachtgever}}, gevestigd te [INVULLEN: adres], rechtsgeldig vertegenwoordigd door [INVULLEN: functie,
+    naam], hierna: Opdrachtgever;'
+  - '2. [INVULLEN: statutaire naam Leverancier], gevestigd te [INVULLEN: plaats], ingeschreven bij de Kamer van
+    Koophandel onder nummer [INVULLEN: KvK-nummer], rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam],
+    hierna: Leverancier;'
+  overwegingen:
+  - Opdrachtgever heeft een aanbesteding gehouden voor {{aankoop}} en de opdracht aan Leverancier gegund.
+  - De Gegevens (met de voorbeelden in bijlage A) zijn ingedeeld op niveau {{niveau}} ({{niveaunaam}}) van het EU
+    Cloud Sovereignty Framework.
+  - Partijen leggen in deze overeenkomst vast onder welke voorwaarden Leverancier de dienst levert.
+  slot:
+  - Aldus op de laatste van de twee hierna genoemde data overeengekomen en in tweevoud ondertekend,
+  - '[INVULLEN: plaats, datum]    [INVULLEN: plaats, datum]'
+  - 'Opdrachtgever: [INVULLEN: naam en functie]    Leverancier: [INVULLEN: naam en functie]'
+denhaag:
+  organisatie: Gemeente Den Haag
+  voorblad:
+  - Concept Overeenkomst {{aankoop}}
+  - '[INVULLEN: dienst, bijvoorbeeld DPZ]'
+  - '[INVULLEN: looptijd, bijvoorbeeld 2027-2031]'
+  - Gemeente Den Haag
+  - '-'
+  - '[Leverancier]'
+  kop:
+  - OVEREENKOMST
+  - '{{aankoop}}'
+  - 'Kenmerk [INVULLEN: aanbestedingsnummer]'
+  partij: 'De gemeente Den Haag, zetelende te 2511 BT Den Haag aan het Spui 70, te dezen rechtsgeldig vertegenwoordigd
+    door [INVULLEN: functie, naam], daartoe aangewezen door de burgemeester op grond van artikel 171 Gemeentewet
+    en artikel 10:3 Algemene wet bestuursrecht, hierna te noemen: "Opdrachtgever";'
+  leverancier: '[INVULLEN: volledige statutaire naam Leverancier], statutair gevestigd te [INVULLEN: plaats], ingeschreven
+    bij de Kamer van Koophandel onder nummer [INVULLEN: KvK-nummer], te dezen rechtsgeldig vertegenwoordigd door
+    [INVULLEN: functie, naam], hierna te noemen: "Leverancier";'
+  slot:
+  - Aldus op de laatste van de twee hierna genoemde data overeengekomen en in tweevoud ondertekend,
+  - "Den Haag, [datum]\t[Plaats], [datum]"
+  - "[functienaam ondertekenaar]\t[naam Leverancier]"
+  - "[naam ondertekenaar]\t[functie en naam ondertekenaar]"
+  voettekst: 'Paraaf Opdrachtgever:            Paraaf Leverancier:'
+  voorwaarden: GIBIT 2023 (volgens denhaag.nl de voorwaarden voor alle ICT-opdrachten; controleer of inmiddels GIBIT
+    2025 geldt)
+  bronnen:
+  - dh-edepot
+  - dh-bieb
+  - dh-leidraad
+  - dh-voorwaarden
+  let_op: Demo-opmaak, nagebouwd naar openbare Haagse aanbestedingsstukken op TenderNed. Geen officieel document
+    van de gemeente Den Haag en zonder huisstijl of logo.
+bronnen:
+- id: esb
+  label: Aanbestedingsleidraad ESB versie 1.3, gemeente Hilversum (integratieplatform, GIBIT 2025 van toepassing)
+  soort: Aanbestedingsstuk
+  url: ''
+  gelezen: gelezen (bestand van Octavian)
+  gebruikt: Opbouw leidraad; eisen 12, 13, 52 t/m 56, 66 t/m 69; par. 1.4, 2.7.7, 2.7.8, 3.6
+- id: dh-leidraad
+  label: Aanbestedingsleidraad E-Depot Den Haag, kenmerk 210162 (20 december 2021)
+  soort: Aanbestedingsstuk
+  url: https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/247525/documenten/7413962/content
+  gelezen: samenvatting gelezen
+  gebruikt: Voorblad, hoofdstukindeling en bijlagenlijst van een Haagse IT-aanbesteding
+- id: dh-edepot
+  label: Concept Overeenkomst e-depot Den Haag (aanbesteding 210162)
+  soort: Conceptovereenkomst
+  url: https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/247525/documenten/7560759/content
+  gelezen: samenvatting gelezen
+  gebruikt: Voorblad, partijomschrijving, artikelindeling (22 artikelen), rangorde, ondertekening
+- id: dh-bieb
+  label: Overeenkomst Nieuw Haags Bibliotheeksysteem, kenmerk 210078
+  soort: Conceptovereenkomst
+  url: https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/233644/documenten/6921901/content
+  gelezen: samenvatting gelezen
+  gebruikt: 'Tweede Haags voorbeeld: zelfde voorblad, aanhef en ondertekening'
+- id: dh-voorwaarden
+  label: Gemeente Den Haag, Algemene inkoopvoorwaarden (GIBIT 2023 voor alle ICT-opdrachten)
+  soort: Beleid
+  url: https://www.denhaag.nl/nl/ondernemen/zaken-doen-met-de-gemeente/algemene-inkoopvoorwaarden/
+  gelezen: samenvatting gelezen
+  gebruikt: Welke voorwaarden Den Haag nu hanteert
+- id: gibit
+  label: GIBIT 2025, Gemeentelijke Inkoopvoorwaarden bij IT (VNG)
+  soort: Algemene voorwaarden
+  url: https://vng.nl/projecten/gibit
+  gelezen: samenvatting gelezen via kopie gemeente Amersfoort (art. 1 t/m 28); art. 29 t/m 32 alleen titel
+  gebruikt: Art. 17, 18, 19, 22, 25, 27, 28, 29, 31, 32
+- id: arbit
+  label: ARBIT-2022, Algemene Rijksvoorwaarden bij IT-overeenkomsten
+  soort: Algemene voorwaarden
+  url: https://zoek.officielebekendmakingen.nl/stcrt-2022-22806-n1.pdf
+  gelezen: alleen op naam
+  gebruikt: Tegenhanger van GIBIT voor het Rijk; artikelnummers niet gecontroleerd
+- id: vng-vwo
+  label: VNG Standaard Verwerkersovereenkomst Gemeenten
+  soort: Modelovereenkomst
+  url: https://vng.nl
+  gelezen: alleen op naam (genoemd in ESB eis 52)
+  gebruikt: Basis voor bijlage B; tekst niet overgenomen
+- id: avg
+  label: Algemene verordening gegevensbescherming, Verordening (EU) 2016/679
+  soort: Wet
+  url: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+  gelezen: bekend; niet opnieuw geraadpleegd
+  gebruikt: Art. 28, 32, 33, 44 t/m 46, 48
+- id: ecsf
+  label: EU Cloud Sovereignty Framework (Europese Commissie), SEAL-niveaus 0 t/m 4 en doelen SOV-1 t/m SOV-8
+  soort: Kader
+  url: https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en
+  gelezen: gelezen via tabblad SEAL in beschermingsniveau-per-datasoort.xlsx
+  gebruikt: Definitie van elk niveau; SOV-doelen als reden per soevereiniteitseis
+- id: cloudbeleid
+  label: Rijksoverheid, Strengere regels voor het gebruik van clouddiensten (3 juli 2026)
+  soort: Beleid
+  url: https://www.rijksoverheid.nl/actueel/nieuws/2026/07/03/strengere-regels-voor-het-gebruik-van-clouddiensten-door-de-rijksoverheid
+  gelezen: samenvatting gelezen
+  gebruikt: Verplicht exitplan; afraden niet-EU-aanbieders voor kritieke organisaties
+- id: data-act
+  label: Data Act, Verordening (EU) 2023/2854, hoofdstuk VI (overstappen)
+  soort: Wet
+  url: https://eur-lex.europa.eu/eli/reg/2023/2854/oj
+  gelezen: alleen op naam
+  gebruikt: Medewerking bij overstap; artikelnummers niet gecontroleerd
+- id: bio
+  label: Baseline Informatiebeveiliging Overheid (BIO)
+  soort: Norm
+  url: https://www.bio-overheid.nl
+  gelezen: alleen op naam (genoemd in ESB eis 56)
+  gebruikt: Jaarlijkse toets
+- id: aw
+  label: Aanbestedingswet 2012, art. 1.10 (proportionaliteit), 2.86 en 2.87 (uitsluitingsgronden)
+  soort: Wet
+  url: https://wetten.overheid.nl/BWBR0032203
+  gelezen: bekend; niet opnieuw geraadpleegd (2.86/2.87 genoemd in ESB)
+  gebruikt: 'Waarom eisen per niveau verschillen: een eis moet in verhouding staan tot de opdracht'
+opbouw:
+- document: Aanbestedingsleidraad ESB (Hilversum)
+  bron_id: esb
+  indeling: 1 Inleiding en opdracht; 2 Procedure (o.a. 2.7.7 conceptovereenkomst en GIBIT, 2.7.8 verwerkersovereenkomst);
+    3 Uitsluitingsgronden en geschiktheidseisen; 4 Eisen (4.2.1 algemeen, 4.2.2 functioneel, 4.2.3 technisch, 4.2.4
+    standaarden, 4.2.5 privacy en informatiebeveiliging, 4.2.6 communicatie, 4.2.7 managementinformatie, 4.2.8 financieel,
+    4.2.9 servicemanagement) en 4.3 gunningscriteria; 5 Beoordeling; bijlagen
+- document: Aanbestedingsleidraad E-Depot (Den Haag)
+  bron_id: dh-leidraad
+  indeling: Voorblad (datum, auteur, titel, opdracht, kenmerk, looptijd, procedure); Begrippenlijst; 1 Inleiding;
+    2 Inhoud van de Opdracht; 3 Aanbestedingsprocedure; 4 Voorwaarden; 5 Beoordelingsproces; 6 Uitsluitingsgronden;
+    7 Minimum Geschiktheidseisen; 8 Minimum (gunnings)eisen; 9 Gunningscriteria; bijlagen 1 t/m 10 (UEA, referenties,
+    GIBIT, conceptovereenkomst, prijzenblad, checklist, volmacht, verwerkersovereenkomst, wachtkamerovereenkomst,
+    programma van eisen)
+- document: Concept Overeenkomst e-depot (Den Haag)
+  bron_id: dh-edepot
+  indeling: Voorblad; ONDERGETEKENDEN; 1 Begripsomschrijvingen; 2 Voorwerp; 3 Duur; 4 Tarieven; 5 Facturering; 6
+    Meerwerk; 7 Planning, vertraging en termijnen; 8 Optionele ICT Prestaties; 9 Privacy, geheimhouding en integriteit;
+    10 Algemene verplichtingen Leverancier; 11 Implementatie; 12 Acceptatie; 13 Gebruiksrechten en IE; 14 Personeel;
+    15 Aansprakelijkheid en verzekering; 16 Continuiteitsmaatregelen; 17 Retransitie; 18 Onderaanneming; 19 DAP;
+    20 Opzegging, ontbinding en beeindiging; 21 Toepasselijke voorwaarden; 22 Overige bepalingen; ondertekening
+    in tweevoud; paraaf per pagina
+- document: Overeenkomst Nieuw Haags Bibliotheeksysteem (Den Haag)
+  bron_id: dh-bieb
+  indeling: Voorblad; ONDERGETEKENDEN; 1 Begripsomschrijvingen; 2 Voorwerp; 3 Duur; 4 Geheimhouding en integriteit;
+    5 Garanties; 6 Prijzen en Tarieven; 7 Facturering; 8 Levering en Implementatie; 9 Acceptatie; 10 Vertegenwoordiging,
+    overleg en rapportages; 11 Overdracht; 12 Aansprakelijkheid; 13 Ontbinding en beeindiging; 14 Toepasselijke
+    voorwaarden; 15 Boetebepaling; 16 Overige bepalingen
+- document: Gemeenschappelijk patroon
+  bron_id: ''
+  indeling: 'Korte overeenkomst (10 tot 25 artikelen) die verwijst naar algemene voorwaarden (GIBIT of ARBIT) en
+    naar bijlagen: verwerkersovereenkomst, service levels, DAP, programma van eisen, inschrijving. Vaste rangorde
+    tussen die stukken. Beveiliging en privacy staan als eisen in de leidraad en komen via de rangorde in het contract.'

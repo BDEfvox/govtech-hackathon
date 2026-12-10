@@ -1,7 +1,8 @@
 peildatum: '2026-12-09'
 disclaimer: Concept, opgesteld met behulp van AI. Nog niet getoetst door een jurist. Geen juridisch advies.
-opmerking: Gegenereerd door generator/maak.py uit data.py, tenders.py, markt.py, koppeling.py en motiveringen_*.py.
-  Niet met de hand wijzigen.
+opmerking: Handmatig onderhouden bronbestand van de eisenbibliotheek. Uit dit bestand en de YAML-bestanden onder
+  generator/bron/ genereert generator/maak.py de contractsjablonen (.docx), het bronnenoverzicht (.xlsx) en
+  site/js/sjabloon-teksten.js en site/js/tendersoorten.js.
 eisen:
 - id: begrippen
   soort: artikel

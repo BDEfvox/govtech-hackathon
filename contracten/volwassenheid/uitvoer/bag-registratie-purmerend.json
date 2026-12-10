@@ -47,8 +47,8 @@
    "rol": "onmisbaar",
    "seal": 2,
    "niveau_herkomst": "Aanname: BAG-gegevens zijn grotendeels openbaar, maar het is een wettelijke basisregistratie met gebruikersaccounts (persoonsgegevens). SEAL-2 is ook het minimum dat de Europese Commissie zelf hanteert. De DACC-matrix kan anders uitvallen.",
-   "aantal_eisen": 46,
-   "aantal_afvallers": 73,
+   "aantal_eisen": 66,
+   "aantal_afvallers": 75,
    "aandachtspunten": []
   }
  ]
