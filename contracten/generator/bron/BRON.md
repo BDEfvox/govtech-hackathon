@@ -1,5 +1,5 @@
 # Bron van svb-maatregelen.yaml
 
-Bestand: svb-maatregelen.yaml, ongewijzigd gekopieerd uit de startrepo van GovTechNL (data/svb-maatregelen.yaml).
-Licentie en bronvermelding: zie LICENSE-DATA (CC BY 4.0, credit: GovTechNL and contributors, https://creativecommons.org/licenses/by/4.0/).
-Let op de kop van het yamlbestand: de SVB-maatregelen zijn CONCEPT (ATLAS v0.7, Handreiking Maatregelen- en bewijsvoering), gedeeld met toestemming van de SVB voor OneGov #3; LICENSE-DATA is daar niet automatisch op van toepassing.
+[svb-maatregelen.yaml](svb-maatregelen.yaml) is overgenomen uit de startrepo van GovTechNL. Het bevat 113 conceptmaatregelen uit ATLAS v0.7, de machineleesbare versie van de Handreiking Maatregelen- en bewijsvoering.
+
+De kop van het YAML-bestand vermeldt dat de SVB de maatregelen voor OneGov #3 heeft gedeeld. Een deel van de bronverwijzingen, waaronder de SEAL-koppelingen, is nog niet geverifieerd. De algemene datalicentie (CC BY 4.0, naamsvermelding GovTechNL and contributors) geldt hier niet automatisch. Zie [LICENSE-DATA](LICENSE-DATA).
