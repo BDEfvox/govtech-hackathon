@@ -18,7 +18,7 @@ De wizard volgt de vormgeving van rijksoverheid.nl. `stijl.css` heeft de ontwerp
 | Knop | `--knop`, `--knop-hover`, `--knop-tekst` |
 | Vlak, tabelkop, lijn, veldrand | `--vlak`, `--vlak-donker`, `--lijn`, `--rand-invoer` |
 | Tinten voor meldingen | `--tint-info`, `--tint-waarschuwing`, `--tint-bevestiging`, `--tint-fout` |
-| SEAL-niveaus | `--seal0` t/m `--seal4`, `--uitzoeken`, `--uitzoeken-accent`, `--uitzoeken-bg` |
+| SEAL-niveaus | `--seal1` t/m `--seal4`, `--uitzoeken-accent`, `--uitzoeken-bg` |
 | Witruimte, klein naar groot | `--ruimte-xs`, `--ruimte-s`, `--ruimte-m`, `--ruimte-l`, `--ruimte-xl`, `--ruimte-xxl`, `--rij-afstand` |
 | Kolombreedte | `--breedte-smal` (768px), `--breedte-breed` (1168px) |
 | Knophoogte | `--knop-groot` (56px), `--knop-middel` (48px), `--knop-klein` (40px) |
