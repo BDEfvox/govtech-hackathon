@@ -1,6 +1,6 @@
 # Inlevering Alkemio (deadline do 10 dec 2026, 14:00)
 
-Dit was de checklist voor de inlevering van 10 december 2026, 14:00. Afgevinkt is alleen wat in of vanaf de repo te controleren is.
+Dit was de checklist voor de inlevering van 10 december 2026, 14:00. Statussen zijn na de inlevering bijgewerkt waar de repo dat aantoont. B4 en B5 zijn niet opnieuw beoordeeld.
 
 Stand 10 dec 2026, 10:00. Volgorde: eerst wat de inzending geldig maakt, dan wat hem sterker maakt.
 
@@ -11,7 +11,7 @@ Stand 10 dec 2026, 10:00. Volgorde: eerst wat de inzending geldig maakt, dan wat
 | A1 | Open PR's die de inzending dragen mergen | **Gedaan op 10 dec, 08:47:** alle open PR's staan op `main` (in één keer, via PR 74). Was: GitHub → Pull requests, in deze volgorde: PR 51 (eisendatabase met openbare bron), PR 46 (demo-site in `sites/demo/`), PR 52 (gebruikerstest), PR 49 (jurytoets en differentiatie, bevat PR 43), PR 41 (deck). Alles staat als concept; eerst "Ready for review", dan "Merge". Draai daarna B1. | 11:00 |
 | A1b | Nieuwste demo naar `main` | **Gedaan:** de demo met 147 eisen, aftekenen door de jurist en vergelijking met 42 tenders (commit 4772a44) staat op `main`, in `sites/demo/`. | 11:00 |
 | A2 | Repo **openbaar** maken (Moet-criterium M5) | **Gedaan:** de repo is openbaar (gecontroleerd 10 dec, na de inlevering). Was: github.com/BDEfvox/govtech-hackathon → Settings → General → Danger Zone → Change visibility → Public. Pas ná de controle in B4. | 12:00 |
-| A3 | Teamnaam en naam teamgenoot invullen | In het deck (dia 1 en 10: `[Teamnaam]`, `[teamgenoot]`) en in het Alkemio-formulier. | 12:00 |
+| A3 | Teamnaam en naam teamgenoot invullen | In het deck (dia 1: `[Teamnaam]`, `[teamgenoot]`) en in het Alkemio-formulier. | 12:00 |
 | A4 | Demo-opname (optioneel, dia 5) | Schermopname van 60 seconden van de demo: organisatie kiezen → uitbesteding → SEAL-niveau → eisen → printrapport. | 12:30 |
 | A5 | Deck exporteren als PDF | Deck-artifact → Delen → PDF. Max 10 dia's. | 13:00 |
 | A6 | Inzending versturen | Alkemio → challenge 2 → formulier: tekst uit C, link naar repo, PDF van het deck. | 13:30 |
