@@ -231,12 +231,22 @@
     state.gegevensBevestigd = false;
   }
 
+  // Voorbeelden openen al afgetekend door een fictieve demo-jurist (keuze Octavian 10 dec), zodat de downloads direct werken.
+  // Eigen invoer moet nog steeds per eis worden afgetekend. Aftekeningen zijn in te trekken; alles staat in het log.
+  function demoAftekenen(state) {
+    if (!CS.aftekenen || !CS.eisenRapport) return;
+    try {
+      CS.aftekenen.inloggen(state, 'Demo-jurist (fictief)', 'jurist inkoop, alleen voor de demo');
+      CS.aftekenen.aftekenenAlle(state, true);
+    } catch (e) { /* geen aftekening: dan per eis aftekenen zoals bij eigen invoer */ }
+  }
   // Vaste link voor de pitch: index.html#voorbeeld=zaaksysteem (of ministerie, forensisch, ...).
   CS.laadVoorbeeld = function (state, id) {
     var l = CS.casussen || [], c = null;
     for (var n = 0; n < l.length; n++) if (l[n].id === id) c = l[n];
     if (!c) return false;
     laadCasus(state, c); state.gegevensBevestigd = true;
+    demoAftekenen(state);
     return true;
   };
 
@@ -256,6 +266,7 @@
         // Eén klik: meteen het niveau, de eisen en het rapport. De stappen ervoor blijven aan te klikken.
         laadCasus(state, c);
         state.gegevensBevestigd = true;
+        demoAftekenen(state);
         bewaar(app);
         if (app && typeof app.gaNaar === 'function') app.gaNaar('resultaat');
       });
