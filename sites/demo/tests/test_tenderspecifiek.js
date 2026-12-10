@@ -32,6 +32,10 @@ function gedownload(st) {
     var n = String(c.richtlijnen).split(/[.!?](\s|$)/).filter(function (z) { return z && z.trim(); }).length;
     return /^Voorbeeld: /.test(c.richtlijnen) && n >= 3 && n <= 6;
   }));
+  is('elk voorbeeld vindt in een schone sessie zijn opname, die niet verouderd is', CS.casussen.every(function (c) {
+    var x = voorbeeld(c.id);
+    return TS.toonOpname(x).ok && x.tenderspecifiek.uitkomst.eisen.length > 0 && !TS.verouderd(x) && TS.voorstellen(x).length === CS.tsOpnames[c.id].uitkomst.eisen.length;
+  }));
   var st = voorbeeld();
   is('voorbeeld laden vult de context en onthoudt de casus', st.aankoop.richtlijnen === CS.casussen[0].richtlijnen && st.casus === 'zaaksysteem');
   var body = TS.invoer(st).body, vast = ER.selectie(st);
@@ -47,6 +51,9 @@ function gedownload(st) {
     var s0 = ER.selectie(x), vrij = s0.eisen.filter(function (e) { return !ER.volgtUitSeal(e, s0.niveau.eis); })[0];
     ER.weghalen(x, vrij.id, 'tender', 'Past niet bij deze opdracht');
   }));
+  is('sleutel verandert bij andere organisatie', k !== anders(function (x) { x.aankoop.organisatie = voorbeeld('ministerie').aankoop.organisatie; }));
+  var eigen = function (tekst) { return anders(function (x) { x.aankoop.tender = 'anders'; x.aankoop.tenderAnders = tekst; }); };
+  is('sleutel verandert bij ander onderwerp', eigen('Drones') !== eigen('Catering'));
   is('zelf toegevoegde eisen (extra-N) gaan niet naar de API', k === anders(function (x) { ER.toevoegen(x, 'Extra eis', 'tender', 'reden'); }));
   is('sleutel negeert de volgorde van de ids', TS.sleutelVan(body) === TS.sleutelVan(Object.assign({}, body, { gekozen: body.gekozen.slice().reverse() })));
 
@@ -121,6 +128,10 @@ function gedownload(st) {
   is('zonder die aftekening niet klaar voor download', !AF.klaar(st));
   is('met aftekening klaar', AF.aftekenen(st, docId).ok && AF.klaar(st));
   is('na aftekening print het gewone rapport, met de eis', ER.printHtml(st) === '' && ER.html(st, false).indexOf('TESTDATA koppeling') > 0);
+  var e1 = TS.voorstellen(st)[0].e;
+  var origineel = [e1.tekst, e1.meetwaarde && 'Meetwaarde: ' + e1.meetwaarde, e1.bewijs && 'Bewijs: ' + String(e1.bewijs).replace(/[.\s]+$/, '') + '.' + (e1.moment ? ' Moment: ' + e1.moment + '.' : '')].filter(Boolean).join('\n');
+  var nLog = ER.aanpassingen(st).log.length;
+  is('opslaan zonder wijziging laat de aftekening staan', TS.wijzigen(st, 'ts-1', origineel).ok && AF.klaar(st) && ER.aanpassingen(st).log.length === nLog);
   is('wijzigen laat de aftekening vervallen', TS.wijzigen(st, 'ts-1', 'De leverancier koppelt met BRP en Suwinet.').ok && !AF.klaar(st));
   var vak2 = TS.vakHtml(st);
   is('label "gewijzigd door u" met uitleg over de Metis-kans', /gewijzigd door u/.test(vak2) && /de Metis-kans gold voor de oorspronkelijke tekst/.test(vak2));
@@ -130,7 +141,14 @@ function gedownload(st) {
   st.aankoop.richtlijnen += ' Ook koppelen met de WOZ.';
   is('verouderd na andere invoer, met knop', TS.verouderd(st) && /Uw invoer is gewijzigd sinds deze eisen zijn opgesteld/.test(TS.vakHtml(st)) && /Opnieuw opstellen/.test(TS.vakHtml(st)));
   is('verouderde uitkomst start niet vanzelf opnieuw', TS.start(st) === null && verzoeken.length === 1);
-  await TS.start(st, { opnieuw: true });
+  AF.aftekenen(st, docId);
+  var voor = ER.aanpassingen(st).log.length, herstart = TS.start(st, { opnieuw: true });
+  var knoppen = TS.vakHtml(st).match(/data-actie="ts-(aannemen|terug|wijzig|verwijder)"[^>]*>/g) || [];
+  is('tijdens opnieuw opstellen zijn de knoppen van de voorstellen uit', knoppen.length > 0 && knoppen.every(function (x) { return / disabled>$/.test(x); }));
+  await herstart;
+  var gelogd = ER.aanpassingen(st).log.slice(voor);
+  is('opnieuw opstellen logt wat vervalt', gelogd.some(function (x) { return x.actie === 'aftekening vervallen' && x.eisId === docId; }) && gelogd.some(function (x) { return x.actie === 'Besluit vervallen'; }));
+  is('na het antwoord zijn de knoppen weer aan', !/ disabled>/.test(TS.vakHtml(st)));
   is('opnieuw opstellen vervangt uitkomst en besluiten', verzoeken.length === 2 && !TS.verouderd(st) && TS.openAantal(st) === 4 && AF.overzicht(st).totaal === nVast);
 
   // Fouten en opname.
@@ -157,6 +175,21 @@ function gedownload(st) {
   is('opname tonen met duidelijke balk', TS.toonOpname(g2).ok && /Opname van een eerdere live run \(10 december 2026\) voor dit voorbeeld; geen live run\./.test(TS.vakHtml(g2)) && !TS.verouderd(g2) && g2.tenderspecifiek.bron === 'opname');
   TS.aannemen(g2, 'ts-1');
   is('document zegt dat de eis uit een opname komt', /uit een opname van een eerdere live run/.test(ER.html(g2, false)));
+  TS._reset(); stub(429, { fout: 'Te veel aanvragen. Probeer het over 5 minuten opnieuw.', code: 'te_veel_verzoeken' });
+  var l = voorbeeld(); await TS.start(l);
+  is('429: eerlijke melding, met de opname als terugval', /te veel verzoeken: Te veel aanvragen/.test(TS.vakHtml(l)) && /Toon opname van 10 december 2026/.test(TS.vakHtml(l)) && TS.toonOpname(l).ok);
+
+  TS._reset(); stub(200, { eisen: [null, 'x', { id: '__proto__', titel: 'Heel', tekst: 'Een eis.', stappen: [null], metis: { vragen: [null] } }, { id: '__proto__', titel: 'Tweede', tekst: 'Nog een.', metis: null }], afgevallen: [null] });
+  var kap = voorbeeld(); await TS.start(kap);
+  is('kapot antwoord: scherm en rapport vallen niet, eigen unieke ids', (function () {
+    try {
+      var ids = TS.voorstellen(kap).map(function (r) { return r.id; }).join();
+      TS.aannemen(kap, 'ts-1');
+      TS.vakHtml(kap); TS.statusHtml(kap); ER.html(kap, false, { knoppen: true }); ER.kortRapportHtml(kap); ER.printHtml(kap); gedownload(kap);
+      return ids === 'ts-1,ts-2' && TS.openAantal(kap) === 1;
+    } catch (x) { console.log(x); return false; }
+  })());
+
   delete CS.tsOpnames.ministerie;
   var m = voorbeeld('ministerie');
   is('geen opname voor een ander voorbeeld', TS.opnameVan(m) === null);
@@ -168,9 +201,18 @@ function gedownload(st) {
 
   global.location = { search: '?api=http%3A%2F%2F127.0.0.1%3A9999%2F' };
   is('?api= kiest een ander adres', TS.apiAdres() === 'http://127.0.0.1:9999');
-  global.location = { search: '?api=javascript:alert(1)' };
-  is('alleen http(s) als adres', TS.apiAdres() === 'https://ons-systeem.goals-app.workers.dev');
+  is('alleen https of de eigen machine als adres', ['javascript:alert(1)', 'http://evil.example', 'http://localhost.evil.example', 'http://localhost:1@evil.example'].every(function (a) {
+    global.location = { search: '?api=' + encodeURIComponent(a) };
+    return TS.apiAdres() === 'https://ons-systeem.goals-app.workers.dev';
+  }));
+  global.location = { search: '?api=https%3A%2F%2Fander.example' };
+  TS._reset(); stub(200, Object.assign({}, fixture, { mock: false }));
+  var ad = voorbeeld(); await TS.start(ad); TS.aannemen(ad, 'ts-1');
   delete global.location;
+  ad.stap = 'resultaat';
+  var balk = 'Antwoord van een ander adres: https://ander.example';
+  is('ander adres: balk op het scherm en in de herkomst', ad.tenderspecifiek.api === 'https://ander.example' && TS.statusHtml(ad).indexOf(balk) >= 0 && TS.vakHtml(ad).indexOf(balk) >= 0 &&
+    ER.html(ad, false).indexOf(balk) >= 0 && gedownload(ad).csv.indexOf(balk) >= 0);
 
   var r = voorbeeld(); r.stap = 'resultaat';
   var scherm = CS.schermen.filter(function (x) { return x.id === 'resultaat'; })[0].render(r);
