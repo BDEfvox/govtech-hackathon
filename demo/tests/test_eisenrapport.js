@@ -12,7 +12,7 @@ is('gekozen + afgevallen = 141', s.eisen.length + s.alleAfvallers.length === 141
 is('elke gekozen eis heeft een bron', s.eisen.every(function (e) { return String(e.bron).trim(); }));
 is('elke afgevallen eis heeft een reden', s.alleAfvallers.every(function (a) { return String(a.reden || '').trim(); }));
 var h = CS.eisenRapport.html(st, false);
-['Bron:', 'Eisen die voor deze tender niet gelden', 'Bijlage A', 'Bijlage B', 'Bijlage C', 'Bijlage D', 'Welke oplossingen passen', 'Gemeente Den Haag', 'Demo:'].forEach(function (t) {
+['Bron:', 'Eisen die voor deze tender niet gelden', 'Verantwoording I.', 'Verantwoording II.', 'Verantwoording III.', 'Verantwoording IV.', 'Welke oplossingen passen', 'Gemeente Den Haag', 'Demo:'].forEach(function (t) {
   is('rapport bevat "' + t + '"', h.indexOf(t) >= 0);
 });
 is('Word-bestand is een zip', (function () { var b = CS.eisenRapport.docxBytes(st); return b && b[0] === 0x50 && b[1] === 0x4b; })());
@@ -51,4 +51,8 @@ var ggd = CS.eisenRapport.selectie({ aankoop: { tender: 'ict-werkplek', scope: '
 var bag = CS.eisenRapport.selectie({ aankoop: { tender: 'ict-saas', organisatie: 'Purmerend', organisatieGroep: 'gemeente' }, groepen: { persoonsgegevens: {}, openbaar: {} }, kolommen: [] });
 is('GGD-HN standaardsoftware: SEAL 2 en 62 eisen (gelijk aan selecteer.py)', ggd.niveau.eis === 2 && ggd.eisen.length === 62);
 is('BAG en GGD-HN: zelfde niveau, andere set', bag.niveau.eis === 2 && bag.eisen.map(function (e) { return e.id; }).join() !== ggd.eisen.map(function (e) { return e.id; }).join());
+// Contracttekst: geen open invulvelden {{...}} en contractbijlagen zonder nummer ervoor (vraag Octavian: "waar komt bijlage 4 vandaan").
+var vol = CS.eisenRapport.html(st, true);
+is('contracttekst zonder {{...}}', vol.indexOf('{{') < 0 && vol.indexOf('SEAL-3 (Technological Sovereignty)') >= 0);
+is('contractbijlagen A-F niet genummerd', /<ul class="r-eisen r-bijlagen">/.test(vol) && !/<ol class="r-eisen"><li><strong>Bijlage A/.test(vol));
 if (fout) { console.log(fout + ' test(s) mislukt'); process.exit(1); } else console.log('alle tests geslaagd');
