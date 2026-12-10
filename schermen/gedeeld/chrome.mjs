@@ -13,21 +13,28 @@ import path from 'node:path';
 export const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
-/** Start Chrome headless. Geeft de DevTools-verbinding en een functie om alles op te ruimen. */
-export async function startChrome() {
-  if (!existsSync(CHROME)) throw new Error(`Chrome niet gevonden op ${CHROME}. Zet de omgevingsvariabele CHROME.`);
+/** Start Chrome headless. Geeft de DevTools-verbinding en een functie om alles op te ruimen.
+ *  `chrome` is een ander pad naar Chrome; `bestandstoegang: false` laat file://-pagina's even streng als in een gewone browser; `vlaggen` zijn extra opstartvlaggen. */
+export async function startChrome({ chrome = CHROME, bestandstoegang = true, vlaggen = [] } = {}) {
+  if (!existsSync(chrome)) throw new Error(`Chrome niet gevonden op ${chrome}. Zet de omgevingsvariabele CHROME.`);
   const profiel = await fs.mkdtemp(path.join(os.tmpdir(), 'doorloop-chrome-'));
-  const kind = spawn(CHROME, [
+  const kind = spawn(chrome, [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profiel}`, '--no-first-run', '--no-default-browser-check',
     '--disable-background-networking', '--disable-component-update', '--disable-sync', '--disable-extensions', '--mute-audio',
     '--hide-scrollbars', '--disable-features=Translate,MediaRouter,OptimizationHints', '--password-store=basic', '--use-mock-keychain',
-    '--allow-file-access-from-files', 'about:blank',
+    ...(bestandstoegang ? ['--allow-file-access-from-files'] : []), ...vlaggen, 'about:blank',
   ], { stdio: ['ignore', 'ignore', 'pipe'], detached: true });
   let fouttekst = '';
   kind.stderr.on('data', (d) => { fouttekst = (fouttekst + d).slice(-2000); });
+  let cdp;
   const stop = async () => {
+    cdp?.ws.close();
+    const weg = kind.exitCode != null ? null : new Promise((r) => kind.once('exit', r));
     try { process.kill(-kind.pid, 'SIGTERM'); } catch { /* al weg */ }
-    await slaap(300);
+    let klok;
+    await Promise.race([weg, new Promise((r) => { klok = setTimeout(r, 3000); })]);
+    clearTimeout(klok);
+    kind.stderr.destroy();   // een achtergebleven hulpproces van Chrome mag Node niet openhouden
     await fs.rm(profiel, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {});
   };
   const bestand = path.join(profiel, 'DevToolsActivePort');
@@ -36,7 +43,7 @@ export async function startChrome() {
     if (kind.exitCode != null) throw new Error(`Chrome stopte meteen (code ${kind.exitCode}):\n${fouttekst}`);
     if (existsSync(bestand)) {
       const [poort, wsPad] = readFileSync(bestand, 'utf8').split('\n');
-      if (poort && wsPad) { const cdp = new Cdp(`ws://127.0.0.1:${poort.trim()}${wsPad.trim()}`); await cdp.open(); return { cdp, stop }; }
+      if (poort && wsPad) { cdp = new Cdp(`ws://127.0.0.1:${poort.trim()}${wsPad.trim()}`); await cdp.open(); return { cdp, stop }; }
     }
     await slaap(100);
   }
@@ -63,7 +70,9 @@ class Cdp {
   stuur(method, params = {}, sessionId) {
     const id = ++this.id;
     return new Promise((resolve, reject) => {
-      this.wacht.set(id, { resolve, reject, method });
+      // Een commando zonder antwoord (bijvoorbeeld in een verborgen tabblad) wordt een fout in plaats van stil hangen.
+      const klok = setTimeout(() => { this.wacht.delete(id); reject(new Error(`Chrome antwoordde niet binnen 30 s op ${method} ${JSON.stringify(params).slice(0, 160)}`)); }, 30000);
+      this.wacht.set(id, { resolve: (r) => { clearTimeout(klok); resolve(r); }, reject: (e) => { clearTimeout(klok); reject(e); }, method });
       this.ws.send(JSON.stringify(sessionId ? { id, method, params, sessionId } : { id, method, params }));
     });
   }
@@ -80,26 +89,59 @@ const TOETSEN = {
   Space: { key: ' ', code: 'Space', windowsVirtualKeyCode: 32, text: ' ' },
 };
 
-/** Eén tabblad met tellers voor klikken, toetsaanslagen en leeswerk. */
+/** Een eigen browsercontext: een lege opslag, los van andere tabbladen. */
+export async function nieuweContext(cdp) { return (await cdp.stuur('Target.createBrowserContext', {})).browserContextId; }
+export async function sluitContext(cdp, browserContextId) { await cdp.stuur('Target.disposeBrowserContext', { browserContextId }); }
+
+/** Laat Chrome downloads in `map` zetten (voor de hele browser, of voor één context). */
+export async function zetDownloads(cdp, map, browserContextId) {
+  await cdp.stuur('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: map, eventsEnabled: true, ...(browserContextId ? { browserContextId } : {}) });
+}
+/** Voert `doe` uit en wacht op de download die daaruit volgt. Geeft naam en bytes (het bestand gaat weer weg),
+ *  of null als er binnen `ms` niets klaar is. */
+export async function volgendeDownload(cdp, map, doe, ms = 10000) {
+  let naam = '', klaar, klok;
+  const uit = new Promise((r) => { klaar = r; });
+  const luister = (m) => {
+    if (m.method === 'Browser.downloadWillBegin') naam = m.params.suggestedFilename;
+    if (m.method === 'Browser.downloadProgress' && m.params.state === 'completed') klaar(naam);
+  };
+  cdp.luisteraars.add(luister);
+  try {
+    await doe();
+    klok = setTimeout(() => klaar(null), ms);
+    if (!(await uit)) return null;
+    const bytes = await fs.readFile(path.join(map, naam));
+    await fs.rm(path.join(map, naam));
+    return { naam, bytes };
+  } finally { clearTimeout(klok); cdp.luisteraars.delete(luister); }
+}
+
+/** Eén tabblad met tellers voor klikken, toetsaanslagen en leeswerk. Een script met eigen handelingen erft hiervan. */
 export class Tab {
-  static async nieuw(cdp, breedte, hoogte) {
-    const { targetId } = await cdp.stuur('Target.createTarget', { url: 'about:blank' });
+  /** `context`: tabblad in die browsercontext. `consoleSoorten`: welke consolemeldingen als fout tellen.
+   *  `netwerk`: onthoud alle verzoeken in `verzoeken`. `url`: meteen daarheen (zonder te wachten). */
+  static async nieuw(cdp, breedte, hoogte, { context, url = 'about:blank', consoleSoorten = ['error'], netwerk = false, schaal = 1, mobiel = breedte < 600 } = {}) {
+    const { targetId } = await cdp.stuur('Target.createTarget', { url, ...(context ? { browserContextId: context } : {}) });
     const { sessionId } = await cdp.stuur('Target.attachToTarget', { targetId, flatten: true });
-    const t = new Tab(cdp, sessionId, targetId);
+    const t = new this(cdp, sessionId, targetId);
+    t.context = context; t.consoleSoorten = consoleSoorten;
     await t.stuur('Page.enable'); await t.stuur('Runtime.enable'); await t.stuur('Log.enable');
-    await t.stuur('Emulation.setDeviceMetricsOverride', { width: breedte, height: hoogte, deviceScaleFactor: 1, mobile: breedte < 600 });
+    if (netwerk) await t.stuur('Network.enable');
+    await t.stuur('Emulation.setDeviceMetricsOverride', { width: breedte, height: hoogte, deviceScaleFactor: schaal, mobile: mobiel });
     if (breedte < 600) await t.stuur('Emulation.setTouchEmulationEnabled', { enabled: false });
     t.breedte = breedte; t.hoogte = hoogte;
     return t;
   }
   constructor(cdp, sessionId, targetId) {
-    this.cdp = cdp; this.sessionId = sessionId; this.targetId = targetId;
-    this.klikken = 0; this.toetsen = 0; this.fouten = []; this.regels = new Set(); this.toestanden = 0;
+    this.cdp = cdp; this.sessionId = sessionId; this.targetId = targetId; this.consoleSoorten = ['error'];
+    this.klikken = 0; this.toetsen = 0; this.fouten = []; this.verzoeken = []; this.regels = new Set(); this.toestanden = 0;
     cdp.luisteraars.add((m) => {
       if (m.sessionId !== sessionId) return;
       if (m.method === 'Runtime.exceptionThrown') this.fouten.push('uitzondering: ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
-      if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') this.fouten.push('console.error: ' + m.params.args.map((a) => a.value ?? a.description).join(' '));
+      if (m.method === 'Runtime.consoleAPICalled' && this.consoleSoorten.includes(m.params.type)) this.fouten.push('console.' + m.params.type + ': ' + m.params.args.map((a) => a.value ?? a.description).join(' '));
       if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') this.fouten.push('log: ' + m.params.entry.text + ' ' + (m.params.entry.url || ''));
+      if (m.method === 'Network.requestWillBeSent') this.verzoeken.push(m.params.request.url);
     });
   }
   stuur(method, params) { return this.cdp.stuur(method, params, this.sessionId); }
@@ -114,12 +156,36 @@ export class Tab {
   async gaSchoon(url) { await this.ga(url); await this.evalueer(() => { try { localStorage.clear(); } catch (e) { /* geen opslag */ } }); await this.ga(url); }
   /** Zet "minder beweging" aan, zodat een schermfoto nooit midden in een overgang valt. */
   async minderBeweging(aan = true) { await this.stuur('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: aan ? 'reduce' : 'no-preference' }] }); }
-  /** Voert een functie uit in de pagina; argumenten gaan als JSON mee. */
+  /** Voert iets uit in de pagina: een expressie als tekst, of een functie (argumenten gaan als JSON mee). */
   async evalueer(fn, ...args) {
-    const expressie = `(${fn.toString()})(...${JSON.stringify(args)})`;
+    const expressie = typeof fn === 'string' ? fn : `(${fn.toString()})(...${JSON.stringify(args)})`;
     const r = await this.stuur('Runtime.evaluate', { expression: expressie, awaitPromise: true, returnByValue: true });
-    if (r.exceptionDetails) throw new Error('In de pagina: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
+    if (r.exceptionDetails) throw new Error('In de pagina: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text) + '\n  bij: ' + expressie.slice(0, 200));
     return r.result.value;
+  }
+  /** Vraagt steeds opnieuw tot de voorwaarde waar is. Geeft false als dat niet binnen `pogingen` keer lukt. */
+  async wachtTot(voorwaarde, { pogingen = 100, pauze = 50, slikFouten = false } = {}) {
+    for (let i = 0; i < pogingen; i++) {
+      const goed = this.evalueer(voorwaarde);
+      if (await (slikFouten ? goed.catch(() => false) : goed)) return true;
+      await slaap(pauze);
+    }
+    return false;
+  }
+  /** Echte muisklik op een punt; `beweeg` zet eerst de muis erheen. */
+  async muisklik({ x, y }, { beweeg = false } = {}) {
+    if (beweeg) await this.stuur('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+    for (const type of ['mousePressed', 'mouseReleased']) await this.stuur('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+  }
+  /** Alleen toetsenbord: drukt op Tab tot de voorwaarde waar is (`druk` is de eigen Tab-aanslag van het script).
+   *  Geeft false als het element zo niet te bereiken is. */
+  async tabTot(voorwaarde, druk, { max = 400, eerstDrukken = false } = {}) {
+    for (let i = 0; i < max; i++) {
+      if (eerstDrukken) await druk();
+      if (await this.evalueer(voorwaarde)) return true;
+      if (!eerstDrukken) await druk();
+    }
+    return false;
   }
   /** Wacht twee frames, zodat de pagina is bijgewerkt. */
   async rust() { await this.evalueer(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))); }
@@ -144,9 +210,7 @@ export class Tab {
       return { x, y };
     }, selector);
     if (p.fout) throw new Error(`Klik op ${selector}: ${p.fout}`);
-    await this.stuur('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x, y: p.y });
-    await this.stuur('Input.dispatchMouseEvent', { type: 'mousePressed', x: p.x, y: p.y, button: 'left', clickCount: 1 });
-    await this.stuur('Input.dispatchMouseEvent', { type: 'mouseReleased', x: p.x, y: p.y, button: 'left', clickCount: 1 });
+    await this.muisklik(p, { beweeg: true });
     this.klikken++;
     await this.rust();
   }
@@ -185,6 +249,7 @@ export class Tab {
   /** Het aantal woorden in de onthouden regels. */
   woorden(regels = this.regels) { let n = 0; for (const r of regels) n += r.split(' ').filter((w) => /[\p{L}\p{N}]/u.test(w)).length; return n; }
 
+  /** Maakt een schermfoto en geeft de grootte in bytes. Zonder `bestand` wordt er niets weggeschreven. */
   async foto(bestand, { volledig = false, maxHoogte = 2400 } = {}) {
     const params = { format: 'png' };
     if (volledig) {
@@ -193,9 +258,9 @@ export class Tab {
       params.captureBeyondViewport = true;
     }
     const { data } = await this.stuur('Page.captureScreenshot', params);
-    await fs.mkdir(path.dirname(bestand), { recursive: true });
-    await fs.writeFile(bestand, Buffer.from(data, 'base64'));
-    return statSync(bestand).size;
+    const bytes = Buffer.from(data, 'base64');
+    if (bestand) { await fs.mkdir(path.dirname(bestand), { recursive: true }); await fs.writeFile(bestand, bytes); }
+    return bytes.length;
   }
   /** Is de pagina breder dan het venster (horizontaal schuiven)? */
   async teBreed() { return this.evalueer(() => document.documentElement.scrollWidth > window.innerWidth + 1); }
@@ -210,5 +275,5 @@ export function startServer(wortel) {
     res.writeHead(200, { 'content-type': soorten[path.extname(pad)] || 'application/octet-stream', 'cache-control': 'no-store' });
     createReadStream(pad).pipe(res);
   });
-  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ basis: `http://127.0.0.1:${server.address().port}`, stop: () => new Promise((r) => server.close(r)) })));
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ basis: `http://127.0.0.1:${server.address().port}`, stop: () => new Promise((r) => { server.closeAllConnections(); server.close(r); }) })));
 }

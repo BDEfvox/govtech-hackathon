@@ -5,8 +5,8 @@ alle eisen op één pagina, het Kantoor en een contractsjabloon met Word-downloa
 de gedeelde opslag (`../gedeeld/opslag.js`); eigen toestand is alleen uw naam en welke vragen u beantwoordde.
 
 Openen: dubbelklik `index.html`, of start een server in de hoofdmap en ga naar `schermen/stap-voor-stap/`.
-Bewijs: `node schermen/stap-voor-stap/doorloop.mjs` (Chrome nodig) vergelijkt scherm en Word-bestand met de kern
-en maakt `schermfotos/`.
+Bewijs: `node schermen/stap-voor-stap/doorloop.mjs` (Chrome nodig) vergelijkt scherm en Word-bestand met de kern.
+Met `--fotos` schrijft hij ook `schermfotos/`; zonder die vlag niets in de repository.
 
 Bestanden: `app.js` (opslag, routes, fouten), `vragen.js` (start, vragen, niveau), `eisen.js` (overzicht,
 eis, wijzigen), `afronden.js` (Kantoor, sjabloon, document).

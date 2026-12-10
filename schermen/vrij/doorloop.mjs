@@ -1,25 +1,27 @@
 #!/usr/bin/env node
 // Doorloop van de variant "vrij" (zes zinnen) in headless Chrome, zonder afhankelijkheden.
 //
-//   node schermen/vrij/doorloop.mjs            alles: standaardtaak op 1280×800 en 390×844 (file:// en http), controles, schermfoto's, maat
+//   node schermen/vrij/doorloop.mjs            alles: standaardtaak op 1280×800 en 390×844 (file:// en http), controles, maat
+//   node schermen/vrij/doorloop.mjs --fotos    schrijft ook schermfotos/ en maat.json (zonder deze vlag niets in de repository)
 //   node schermen/vrij/doorloop.mjs --kort     alleen de standaardtaak op 1280×800 via file:// (snel, geen schermfoto's)
 //
 // De standaardtaak begint met een lege opslag en gaat van "wat koopt u in" tot de download van het Word-bestand;
 // elke klik is een echte muisklik, elke toets een echte toetsaanslag. Dezelfde handelingen draaien rechtstreeks
 // op kern/index.js, en wat het scherm toont (niveau, telling, poort) wordt daarmee vergeleken.
-// Eindigt met PASS/FAIL per controle, de maat (ook in maat.json) en exitcode 0 of 1.
+// Eindigt met PASS/FAIL per controle, de maat (met --fotos ook in maat.json) en exitcode 0 of 1.
 
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { startChrome, startServer, Tab, slaap } from './chrome.mjs';
+import { startChrome, startServer, Tab, slaap, zetDownloads, volgendeDownload } from '../gedeeld/chrome.mjs';
 import * as Kern from '../../kern/index.js';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
 const WORTEL = path.resolve(HIER, '..', '..');
 const FOTOS = path.join(HIER, 'schermfotos');
 const KORT = process.argv.includes('--kort');
+const SCHRIJF = process.argv.includes('--fotos') && !KORT;
 const BESTAND = pathToFileURL(path.join(HIER, 'index.html')).href;
 const WERKBANK = pathToFileURL(path.join(HIER, '..', 'werkbank', 'index.html')).href;
 
@@ -80,21 +82,10 @@ const lijf = (t) => t.evalueer(() => ({ ...document.body.dataset }));
 
 // ------------------------------------------------------------------ downloads
 let downloadMap;
-async function volgendeDownload(cdp, doe) {
-  const klaar = new Promise((resolve, reject) => {
-    let naam = '';
-    const wacht = setTimeout(() => reject(new Error('Geen download binnen 10 s.')), 10000);
-    const f = (m) => {
-      if (m.method === 'Browser.downloadWillBegin') naam = m.params.suggestedFilename;
-      if (m.method === 'Browser.downloadProgress' && m.params.state === 'completed') { clearTimeout(wacht); cdp.luisteraars.delete(f); resolve(naam); }
-    };
-    cdp.luisteraars.add(f);
-  });
-  await doe();
-  const naam = await klaar;
-  const bytes = await fs.readFile(path.join(downloadMap, naam));
-  await fs.rm(path.join(downloadMap, naam));
-  return { naam, bytes };
+async function download(cdp, doe) {
+  const d = await volgendeDownload(cdp, downloadMap, doe);
+  if (!d) throw new Error('Geen download binnen 10 s.');
+  return d;
 }
 
 // ------------------------------------------------------------------ de standaardtaak in de pagina
@@ -194,7 +185,7 @@ async function standaardtaak(cdp, t, foto) {
     bijlagen: Array.from(document.querySelectorAll('#papier h6')).filter((h) => /^Bijlage [A-Z]+: /.test(h.textContent)).length,
     ondertekening: (document.querySelector('#papier [data-deel=ondertekening]') || { textContent: '' }).textContent,
   }));
-  r.download = await volgendeDownload(cdp, () => t.klik('#word'));
+  r.download = await download(cdp, () => t.klik('#word'));
   maat.heleTaak = { klikken: t.klikken - 2, toetsen: t.toetsen, woorden: t.woorden(), woordenZonderEisenlijsten: t.woorden(zonderLijsten), toestanden: t.toestanden };
   r.eind = { stand: await lijf(t), ...(await opgeslagen(t)) };
   r.maat = maat;
@@ -221,14 +212,8 @@ function contrastInPagina() {
   }
   return { aantal, laagste: Number(laagste.toFixed(2)), slecht: Array.from(new Set(slecht)).slice(0, 8) };
 }
-// Drukt op Tab tot het element met de focus past; faalt als dat niet lukt (dan is het niet met het toetsenbord te bereiken).
-async function tabNaar(t, selector, max = 400) {
-  for (let i = 0; i < max; i++) {
-    if (await t.evalueer((s) => !!document.activeElement && document.activeElement.matches(s), selector)) return true;
-    await t.toets('Tab');
-  }
-  return false;
-}
+// Drukt op Tab tot het element met de focus past; false als dat niet lukt (dan is het niet met het toetsenbord te bereiken).
+const tabNaar = (t, selector) => t.tabTot(`!!document.activeElement && document.activeElement.matches(${JSON.stringify(selector)})`, () => t.toets('Tab'));
 async function focusZichtbaar(t) {
   return t.evalueer(() => { const e = document.activeElement, st = getComputedStyle(e); const zelf = st.outlineStyle !== 'none' && parseFloat(st.outlineWidth) >= 2;
     const buur = e.nextElementSibling ? getComputedStyle(e.nextElementSibling) : null;        // een keuzerondje toont de focus op zijn pil
@@ -240,7 +225,7 @@ async function focusZichtbaar(t) {
 const { cdp, stop } = await startChrome();
 const server = await startServer(WORTEL);
 downloadMap = await fs.mkdtemp(path.join(os.tmpdir(), 'doorloop-download-'));
-await cdp.stuur('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloadMap, eventsEnabled: true });
+await zetDownloads(cdp, downloadMap);
 const HTTP = server.basis + '/schermen/vrij/index.html';
 const maten = {};
 // Een tweede tabblad speelt de jurist: het besluit gaat via de kern in de gedeelde opslag, zoals de werkbank doet.
@@ -260,7 +245,7 @@ const wachtTot = async (t, fn, ms = 4000) => { const tot = Date.now() + ms; whil
 try {
   const kern = taakOpKern();
   const routes = KORT ? [[BESTAND, 'file', 1280, 800]] : [[BESTAND, 'file', 1280, 800], [BESTAND, 'file', 390, 844], [HTTP, 'http', 1280, 800], [HTTP, 'http', 390, 844]];
-  if (!KORT) await fs.rm(FOTOS, { recursive: true, force: true });
+  if (SCHRIJF) await fs.rm(FOTOS, { recursive: true, force: true });
   for (const [url, via, breedte, hoogte] of routes) {
     const t = await Tab.nieuw(cdp, breedte, hoogte);
     await t.minderBeweging();
@@ -272,7 +257,7 @@ try {
       if (breedte === 390 && naam !== '3-zes-zinnen') return;
       if (bij) { await t.evalueer((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), bij); await t.rust(); }
       const bestand = path.join(FOTOS, breedte === 1280 ? `${naam}-1280.png` : '6-zes-zinnen-390.png');
-      groottes.push([path.basename(bestand), await t.foto(bestand, { volledig: !bij, maxHoogte: breedte === 1280 ? 1500 : 2000 })]);
+      groottes.push([path.basename(bestand), await t.foto(SCHRIJF ? bestand : null, { volledig: !bij, maxHoogte: breedte === 1280 ? 1500 : 2000 })]);
     };
     const r = await standaardtaak(cdp, t, foto);
     maten[via + breedte] = r.maat;
@@ -379,7 +364,7 @@ try {
     const papier = await t.evalueer(() => !!document.getElementById('papier'));
     for (let i = 0; i < 400 && !(await t.evalueer(() => document.activeElement.id === 'word')); i++) await t.toets('Tab', { shift: true });
     zichtbaar = zichtbaar && await focusZichtbaar(t);
-    const bestand = await volgendeDownload(cdp, () => t.toets('Enter'));
+    const bestand = await download(cdp, () => t.toets('Enter'));
     controle('[toetsenbord] de hele route tot en met Word lukt zonder muis', bereikt && naMeetlat.focus === 'kop-gegevens' && eisOpen && papier && /\.docx$/.test(bestand.naam), `niveau ${naMeetlat.niveau}, focus na de meetlat op ${naMeetlat.focus}`);
     controle('[toetsenbord] de focus is steeds zichtbaar, geen consolefouten', zichtbaar && t.fouten.length === 0, t.fouten.slice(0, 3).join(' | '));
 
@@ -466,7 +451,7 @@ try {
     controle('[zijpaden] een afgevallen eis toch opnemen vult het formulier vooraf en voegt de eis toe', vooraf.titel.length > 0 && vooraf.tekst > 0 && Number(naOpnemen.gekozen) === Number(naTerug.gekozen) + 1);
     await z.klik('#kop-contract'); await z.klik('#andere-vormen summary');
     const namen = [];
-    for (const vorm of ['html', 'markdown', 'csv', 'json']) namen.push((await volgendeDownload(cdp, () => z.klik(`[data-vorm=${vorm}]`))).naam);
+    for (const vorm of ['html', 'markdown', 'csv', 'json']) namen.push((await download(cdp, () => z.klik(`[data-vorm=${vorm}]`))).naam);
     controle('[zijpaden] de andere bestandsvormen downloaden ook', namen.length === 4, namen.join(', '));
     await z.klik('#kop-kantoor'); await z.toets('Escape');
     const dicht = await z.evalueer(() => ({ open: document.querySelector('.kop[aria-expanded=true]') ? 'ja' : 'nee', focus: document.activeElement.id }));
@@ -498,7 +483,7 @@ const maat = {
   totHetContract: { klikken: m.heleTaak.klikken, toetsen: m.heleTaak.toetsen, woorden: m.heleTaak.woorden, woordenZonderEisenlijsten: m.heleTaak.woordenZonderEisenlijsten },
   toelichting: 'Echte muisklikken en toetsaanslagen (ook het typen van namen en redenen). De taak bevat het bekijken van de bron van het niveau, een eis weghalen en een toevoegen, twee bewuste pogingen zonder reden, versturen naar het Kantoor en de download.',
 };
-if (!KORT) await fs.writeFile(path.join(HIER, 'maat.json'), JSON.stringify(maat, null, 2) + '\n');
+if (SCHRIJF) await fs.writeFile(path.join(HIER, 'maat.json'), JSON.stringify(maat, null, 2) + '\n');
 console.log('\nMaat (1280×800):');
 console.log(`  tot het niveau met reden: ${m.totNiveau.klikken} klikken, ${m.totNiveau.toetsen} toetsaanslagen; het beeld telt dan ${m.eindbeeldNiveau} woorden`);
 console.log(`  tot het Word-sjabloon:    ${m.heleTaak.klikken} klikken, ${m.heleTaak.toetsen} toetsaanslagen, ${m.heleTaak.toestanden} toestanden`);
