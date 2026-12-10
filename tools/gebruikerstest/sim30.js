@@ -1,6 +1,6 @@
 const { chromium, devices } = require('playwright');
 const fs=require('fs');
-const URL='file://'+(process.env.SITE||'/home/claude/repo/demo/dist/index.html');
+const URL='file://'+(process.env.SITE||'/home/claude/repo/sites/demo/dist/index.html');
 // tijdschatting (aanname): 12 s lezen per scherm, 3 s per klik, 6 s per keuzelijst, 20 s zoeken in een lange lijst (>40 opties), 0,3 s per getypt teken, 15 s per foutmelding
 const P = require('./personas.js');
 const IRRELEVANT={gemeente:/^(rijk|prov|ws)-/,ministerie:/^(soc|prov|ws|fys-(afval|riolering|groen|parkeren|woz|verlichting))-?/,provincie:/^(rijk|ws|soc)-/,waterschap:/^(rijk|prov|soc)-/,uitvoering:/^(soc|prov|ws)-/,veiligheidsregio:/^(rijk|prov|ws|soc)-/};

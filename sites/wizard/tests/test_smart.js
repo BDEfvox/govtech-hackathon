@@ -4,7 +4,7 @@ var cp = require('child_process'), path = require('path');
 ['selectieregels', 'smart'].forEach(function (f) { require('../js/' + f + '.js'); });
 var fout = 0, ok = 0;
 function is(w, tekst) { if (w) ok++; else { fout++; console.log('MISLUKT: ' + tekst); } }
-var S = CS.smart, root = path.join(__dirname, '..', '..');
+var S = CS.smart, root = path.join(__dirname, '..', '..', '..');
 
 // Voorbeelden van de toets
 var t = S.toets('De leverancier meldt een incident binnen 24 uur en levert een auditrapport volgens ISO 27001.');

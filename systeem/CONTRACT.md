@@ -1,6 +1,6 @@
 # Ons systeem: API-contract (v0.1, 9 dec 2026)
 
-De backend van "Ons systeem". De front-end (`site/`) praat ermee via JSON. Veldnamen zijn Nederlands, net als in de rest
+De backend van "Ons systeem". De front-end (`sites/wizard/`) praat ermee via JSON. Veldnamen zijn Nederlands, net als in de rest
 van de site. Alles hier is stabiel, tenzij er *(kan veranderen)* bij staat.
 
 De site kiest de clausules met vaste regels; ons systeem maakt ze **meetbaar**, met een bron bij elke waarde (ontwerp:
@@ -54,11 +54,11 @@ geverifieerde identiteit.
 
 ## Draaien
 
-- Lokaal: `cd systeem && npm start` → http://localhost:8787 levert `site/` en `/api/*`. Met `-- --mock` zonder sleutel en netwerk.
+- Lokaal: `cd systeem && npm start` → http://localhost:8787 levert `sites/wizard/` en `/api/*`. Met `-- --mock` zonder sleutel en netwerk.
 - Proefrun zonder server: `npm run proef:meetbaar -- --casus zaaksysteem-saas --mock`.
 - GreenPT: zet `GREENPT_API_KEY` in `systeem/.env` (nooit committen). Zonder sleutel geeft `POST /api/meetbaar` 503.
   Het model komt uit `GREENPT_CHAT_MODEL`, anders `deepseek-v4.1-flash-1017` (het model van de live opnames).
-- Gehost *(kan veranderen)*: één Cloudflare Worker die `site/` en `/api/*` levert, beoordelingen in D1 (de tabel heet
+- Gehost *(kan veranderen)*: één Cloudflare Worker die `sites/wizard/` en `/api/*` levert, beoordelingen in D1 (de tabel heet
   `analyses` om historische redenen; resultaten krijgen het voorvoegsel `mb_`), de sleutel als Worker-geheim.
 
 ## Meetbaar (v1, 10 dec 2026): gekozen clausules meetbaar maken

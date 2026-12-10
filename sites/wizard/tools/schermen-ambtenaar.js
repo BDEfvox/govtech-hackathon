@@ -1,5 +1,5 @@
 // Doorklik van de eenvoudige site (dist/ambtenaar.html) met Playwright: maakt de vijf schermen voor de pitch en het rapport als PDF.
-// Gebruik: node site/tools/schermen-ambtenaar.js $(pwd)/site/dist/ambtenaar.html /map/voor/schermen 2
+// Gebruik: node sites/wizard/tools/schermen-ambtenaar.js $(pwd)/site/dist/ambtenaar.html /map/voor/schermen 2
 // Exitcode 1 bij een fout in de pagina.
 const { chromium } = require('playwright');
 (async () => {

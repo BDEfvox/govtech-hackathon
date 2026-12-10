@@ -5,7 +5,7 @@ en wat het niveau bepaalt ("Voorlopig" tot het dossier definitief is). Gevraagd 
 veranderen; de rest staat als "overgeslagen" in het overzicht. Daarna: eisen, Kantoor, contractsjabloon.
 
 **Openen.** Dubbelklik `index.html` (Chrome), of via een server vanuit de hoofdmap. J / N / W of cijfers, Enter = verder.
-**Bewijs.** `node schermen/gesprek/doorloop.mjs [--fotos]` (vergelijkt met `kern/index.js`, ook het Word-bestand).
+**Bewijs.** `node sites/schermen/gesprek/doorloop.mjs [--fotos]` (vergelijkt met `kern/index.js`, ook het Word-bestand).
 
 **Wat erin zit**
 - Dossier en Kantoor in `../gedeeld/opslag.js`; dossiers hervatten op het beginscherm.

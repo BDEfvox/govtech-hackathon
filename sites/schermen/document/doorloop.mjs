@@ -5,9 +5,9 @@
 // Maakt schermfoto's en telt de maat van deze variant: toestanden, klikken, toetsaanslagen en woorden in beeld.
 // Geen afhankelijkheden: Node 22 of nieuwer (globale WebSocket) en Google Chrome.
 //
-//   node schermen/document/doorloop.mjs                 alles, zonder iets in de repository te schrijven
-//   node schermen/document/doorloop.mjs --fotos         schrijft ook schermfotos/ en maat.json
-//   node schermen/document/doorloop.mjs --chrome <pad>  ander pad naar Chrome
+//   node sites/schermen/document/doorloop.mjs                 alles, zonder iets in de repository te schrijven
+//   node sites/schermen/document/doorloop.mjs --fotos         schrijft ook schermfotos/ en maat.json
+//   node sites/schermen/document/doorloop.mjs --chrome <pad>  ander pad naar Chrome
 //
 // Exitcode 0: alles klopt. 1: minstens één controle faalt. 2: de test zelf kon niet draaien.
 
@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { startChrome, startServer, Tab, slaap } from '../gedeeld/chrome.mjs';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
-const REPO = path.resolve(HIER, '..', '..');
+const REPO = path.resolve(HIER, '..', '..', '..');
 const FOTOS = path.join(HIER, 'schermfotos');
 const args = process.argv.slice(2);
 const CHROME = args.includes('--chrome') ? args[args.indexOf('--chrome') + 1] : undefined;
@@ -506,7 +506,7 @@ async function lossePunten(cdp, Kern, url, repo, foto) {
   const open = await tab.evalueer('!!document.querySelector("#eis-' + eis.id + ' #paneel")');
   await tab.toets('Escape', 'Escape', 27);
   controle('toetsenbord: Enter opent de kantlijn, Escape sluit haar en de focus keert terug', open && (await tab.evalueer('!document.querySelector("#paneel") && document.activeElement.getAttribute("data-f")')) === 'waarom-' + eis.id);
-  controle('de link naar de werkbank wijst naar een bestaande pagina', fs.existsSync(path.join(repo, 'schermen', 'werkbank', 'index.html')));
+  controle('de link naar de werkbank wijst naar een bestaande pagina', fs.existsSync(path.join(repo, 'sites', 'schermen', 'werkbank', 'index.html')));
   controle('geen consolefouten (losse punten)', tab.fouten.length === 0, tab.fouten.join(' | '));
   await tab.sluit();
 
@@ -525,7 +525,7 @@ async function main() {
   OPRUIMEN.push(stop);
   const server = await startServer(REPO);
   OPRUIMEN.push(server.stop);
-  const adres = { 'file://': pathToFileURL(path.join(HIER, 'index.html')).href, server: server.basis + '/schermen/document/index.html' };
+  const adres = { 'file://': pathToFileURL(path.join(HIER, 'index.html')).href, server: server.basis + '/sites/schermen/document/index.html' };
 
   if (MET_FOTOS) { fs.mkdirSync(FOTOS, { recursive: true }); fs.readdirSync(FOTOS).filter((n) => n.endsWith('.png')).forEach((n) => fs.rmSync(path.join(FOTOS, n))); }
   const FOTOLIJST = { 'file://1280': { 'eerste-seconde': '1', 'niveau-uitgelegd': '2', 'wacht-op-kantoor': '3', 'sjabloon-ondertekening': '5' }, 'file://390': { 'eerste-seconde': '4', 'wacht-op-kantoor': '6' } };

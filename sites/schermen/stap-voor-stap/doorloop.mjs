@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 // Doorloopt de standaardtaak (zaaksysteem voor een gemeente) in headless Chrome en vergelijkt de uitkomst met de kern.
-// Geen afhankelijkheden (Node 22+). Gebruik: node schermen/stap-voor-stap/doorloop.mjs [--fotos]
+// Geen afhankelijkheden (Node 22+). Gebruik: node sites/schermen/stap-voor-stap/doorloop.mjs [--fotos]
 // Met --fotos schrijft hij schermfotos/; zonder die vlag niets in de repository.
 // Rondes: server en los bestand (file://), 1280x800 en 390x844, plus alleen toetsenbord. Elke ronde begint met een lege opslag.
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { startChrome, startServer, Tab, slaap, nieuweContext } from '../gedeeld/chrome.mjs';
-import * as Kern from '../../kern/index.js';
+import * as Kern from '../../../kern/index.js';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
-const WORTEL = path.resolve(HIER, '..', '..');
+const WORTEL = path.resolve(HIER, '..', '..', '..');
 const FOTOS = path.join(HIER, 'schermfotos');
 const SCHRIJF = process.argv.includes('--fotos');
 
@@ -452,7 +452,7 @@ async function randgevallen(t) {
 
 const server = await startServer(WORTEL);
 const { cdp, stop } = await startChrome({ bestandstoegang: false, vlaggen: ['--disable-gpu'] });
-const URL_SERVER = server.basis + '/schermen/stap-voor-stap/index.html';
+const URL_SERVER = server.basis + '/sites/schermen/stap-voor-stap/index.html';
 try {
   const URL_BESTAND = pathToFileURL(path.join(HIER, 'index.html')).href;
   controleer(existsSync(path.join(HIER, '..', 'werkbank', 'index.html')), 'de werkbank waar het scherm naar verwijst bestaat');

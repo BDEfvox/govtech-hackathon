@@ -3,7 +3,7 @@
 Gelezen en opgemeten op 10 december 2026. Vraag: hoe laat je een jurist (van de organisatie of van het centrale Kantoor)
 snel en zeker een wachtrij voorstellen beoordelen, met toetsenbord, duidelijke status en een spoor van wie wat besloot?
 
-**Wat wij nu hebben.** De ambtenaar haalt een eis weg of voegt er een toe, met keuze en toelichting (`site/js/kantoor.js`,
+**Wat wij nu hebben.** De ambtenaar haalt een eis weg of voegt er een toe, met keuze en toelichting (`sites/wizard/js/kantoor.js`,
 status "bij het Kantoor"); een toegevoegde eis blokkeert downloaden tot zij is goedgekeurd. De jurist beslist in Wetwacht
 (`goedgekeurd` of `afgekeurd`, met actie, naam, rol en reden; logboek met hashketen), nu alleen via de opdrachtregel.
 Alles hieronder over een Kantoorscherm is dus een **voorstel**.
@@ -137,7 +137,7 @@ uitzondering ("toch downloaden") bieden we niet.
 ## Startpakket
 
 Licht en donker uit Primer (opgemeten), pil en gewichten uit Linear. Voorvoegsel `--wb-` zodat niets botst met `thema.css`.
-Lettertype: **Source Sans 3** (`site/lettertypen/`, vrij) in plaats van Mona Sans of Inter; omdat het kleiner oogt, is de
+Lettertype: **Source Sans 3** (`sites/wizard/lettertypen/`, vrij) in plaats van Mona Sans of Inter; omdat het kleiner oogt, is de
 basis 1px groter gezet dan gemeten (geschat). Geen logo's, iconen of merkletters overnemen.
 
 ```css

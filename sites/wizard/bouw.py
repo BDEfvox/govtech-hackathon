@@ -1,8 +1,8 @@
-"""Bouwt ambtenaar.html en index.html als losse bestanden in site/dist/ (of --uit).
+"""Bouwt ambtenaar.html en index.html als losse bestanden in sites/wizard/dist/ (of --uit).
 
-Roept eerst site/tools/genereer.py aan om alle afgeleide JS-databestanden bij te werken
+Roept eerst sites/wizard/tools/genereer.py aan om alle afgeleide JS-databestanden bij te werken
 en sluit daarna alle stylesheets, scripts en lettertypen in. Gebruik:
-    python3 site/bouw.py [--uit MAP] [--zonder-genereren]
+    python3 sites/wizard/bouw.py [--uit MAP] [--zonder-genereren]
 """
 import argparse
 import base64
@@ -76,8 +76,8 @@ def bouw_site(uit_map=None, met_genereren=True, stil=False):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description='Genereer databestanden en bouw de losse HTML-site.')
-    p.add_argument('--uit', default=str(HIER / 'dist'), help='Uitvoermap (standaard: site/dist)')
-    p.add_argument('--zonder-genereren', action='store_true', help='Sla site/tools/genereer.py over en sluit alleen in')
+    p.add_argument('--uit', default=str(HIER / 'dist'), help='Uitvoermap (standaard: sites/wizard/dist)')
+    p.add_argument('--zonder-genereren', action='store_true', help='Sla sites/wizard/tools/genereer.py over en sluit alleen in')
     a = p.parse_args(argv)
     bouw_site(uit_map=a.uit, met_genereren=not a.zonder_genereren)
     return 0

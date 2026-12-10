@@ -410,7 +410,7 @@ var test = H.test, scherm = H.scherm, casus = H.casus;
 
 /* ---- Tendersoorten met alleen korte vragen ---- */
 (function () {
-  var yamlPad = path.join(H.SITE_DIR, '..', 'contracten', 'regels', 'invoer-per-tendersoort.yaml');
+  var yamlPad = path.join(H.SITE_DIR, '..', '..', 'contracten', 'regels', 'invoer-per-tendersoort.yaml');
   var yamlTekst = fs.existsSync(yamlPad) ? fs.readFileSync(yamlPad, 'utf8') : null;
   function lichteUitYaml() {
     var uit = [];

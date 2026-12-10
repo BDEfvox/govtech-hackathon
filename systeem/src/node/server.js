@@ -1,4 +1,4 @@
-// Lokale server: bedient de site van het andere team (site/), de test-UI (/systeem/), de portable core
+// Lokale server: bedient de site van het andere team (sites/wizard/), de test-UI (/systeem/), de portable core
 // (/systeem/kern/), de JSON-API (/api/*) en de optionele Kantoor-koppeling (/kantoor/*, /register/*).
 // Gebruik: npm start -- [--mock] [--poort 8787] [--open]
 import http from 'node:http';
@@ -20,7 +20,7 @@ const KANTOOR_CORS = {
 const statisch = maakStatisch([
   { prefix: '/systeem/kern/', map: path.join(SYSTEEM, 'src'), kern: true },
   { prefix: '/systeem/', map: path.join(SYSTEEM, 'ui') },
-  { prefix: '/', map: path.join(REPO, 'site') },
+  { prefix: '/', map: path.join(REPO, 'sites', 'wizard') },
 ]);
 
 /** Vertaal een URL-pad naar een bestand op schijf, of null. */

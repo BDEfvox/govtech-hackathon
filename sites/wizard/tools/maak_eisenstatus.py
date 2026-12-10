@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Bouw site/js/eisen-status.js (CS.eisenStatus) uit goedkeuring.yaml en eisen-kantoor.yaml.
+"""Bouw sites/wizard/js/eisen-status.js (CS.eisenStatus) uit goedkeuring.yaml en eisen-kantoor.yaml.
 Deterministisch, geen taalmodel. Zie docs/workflow/kantoor-koppeling.md.
 
-    python3 site/tools/maak_eisenstatus.py [--uit pad] [--wetwacht-data map]
+    python3 sites/wizard/tools/maak_eisenstatus.py [--uit pad] [--wetwacht-data map]
 """
 import argparse
 import json
@@ -12,7 +12,7 @@ import sys
 import yaml
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.abspath(os.path.join(HIER, '..', '..'))
+REPO = os.path.abspath(os.path.join(HIER, '..', '..', '..'))
 REGELS = os.path.join(REPO, 'contracten', 'regels')
 UIT = os.path.join(HIER, '..', 'js', 'eisen-status.js')
 sys.path.insert(0, REGELS)
@@ -67,7 +67,7 @@ def bouw(eisen, goedkeuring, kantoor_eisen=(), wetwacht=None):
 
 
 def js(status):
-    return ('// Gegenereerd door site/tools/maak_eisenstatus.py uit goedkeuring.yaml en eisen-kantoor.yaml. Niet met de hand wijzigen.\n'
+    return ('// Gegenereerd door sites/wizard/tools/maak_eisenstatus.py uit goedkeuring.yaml en eisen-kantoor.yaml. Niet met de hand wijzigen.\n'
             '(function (root) {\n  var CS = root.CS = root.CS || {};\n  CS.eisenStatus = %s;\n'
             "})(typeof self !== 'undefined' ? self : this);\n" % json.dumps(status, ensure_ascii=False, separators=(',', ':')))
 

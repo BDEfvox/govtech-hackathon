@@ -7,7 +7,7 @@ De wizard volgt de vormgeving van rijksoverheid.nl. `stijl.css` heeft de ontwerp
 - Gebruik ontwerpwaarden (`var(--...)`). Voeg geen losse kleuren of maten toe.
 - Geef nieuwe onderdelen geen ronde hoeken en geen schaduwen. De bestaande uitzonderingen (zoals de hoek van de blauwe balk en keuzerondjes) blijven.
 - Zet nieuwe opmaak in het stylesheet waar het onderdeel thuishoort. `stijl-extra.css` bestaat niet meer.
-- Draai na een wijziging `python3 site/bouw.py`, zodat `dist/index.html` bij is.
+- Draai na een wijziging `python3 sites/wizard/bouw.py`, zodat `dist/index.html` bij is.
 
 ## Ontwerpwaarden (`:root` in `stijl.css`)
 | Waarvoor | Namen |
@@ -138,12 +138,12 @@ Tekst blijft in de smalle kolom. Wil een scherm brede onderdelen tonen, zet dan 
 ## Controleren
 Vanuit de hoofdmap van de repository:
 ```sh
-python3 site/bouw.py
+python3 sites/wizard/bouw.py
 (cd site && for t in tests/test_*.js; do node "$t" || echo "MISLUKT: $t"; done)
 (cd systeem && node scripts/doorklik-site.mjs --breedte 1280,390 --uit <map>)
 ```
-- `test_documentinvoer.js` heeft eerst testbestanden nodig: `python3 site/tests/documentinvoer/maak_fixtures.py`.
-- `test_sjabloon.js` schrijft in `site/tests/uitvoer/`. Kijk in `git status` of je die wijziging wilt houden.
+- `test_documentinvoer.js` heeft eerst testbestanden nodig: `python3 sites/wizard/tests/documentinvoer/maak_fixtures.py`.
+- `test_sjabloon.js` schrijft in `sites/wizard/tests/uitvoer/`. Kijk in `git status` of je die wijziging wilt houden.
 - De doorkliktest heeft Chrome nodig en start zelf een lokale server.
 
 ## Bewust niet overgenomen

@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Bouw site/js/catalogus-d.js (CS.catalogusD): de D-klasse (1 tot en met 4) per catalogus-item.
+"""Bouw sites/wizard/js/catalogus-d.js (CS.catalogusD): de D-klasse (1 tot en met 4) per catalogus-item.
 Vaste regel, geen taalmodel: de soort van het item (openbaar, wettelijk, persoonsgegevens, bijzonder, staatsgeheim)
 geeft de D uit `d_per_gegevenssoort` in seal-formule/kd-per-soort.yaml. Een BSN is een identificatienummer (D3).
 Heeft een item een andere soort dan in die tabel, dan stopt de tool: er wordt niets geraden.
 
-    python3 site/tools/maak_catalogus_d.py [--uit pad]
-Vereist node (leest de catalogusbestanden in site/js).
+    python3 sites/wizard/tools/maak_catalogus_d.py [--uit pad]
+Vereist node (leest de catalogusbestanden in sites/wizard/js).
 """
 import argparse
 import json
@@ -16,8 +16,8 @@ import subprocess
 import yaml
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.abspath(os.path.join(HIER, '..', '..'))
-JS = os.path.join(REPO, 'site', 'js')
+REPO = os.path.abspath(os.path.join(HIER, '..', '..', '..'))
+JS = os.path.join(REPO, 'sites', 'wizard', 'js')
 UIT = os.path.join(JS, 'catalogus-d.js')
 KD = os.path.join(REPO, 'seal-formule', 'kd-per-soort.yaml')
 CATALOGI = ('catalogus-algemeen.js', 'catalogus-gemeente.js', 'catalogus-rijk.js')
@@ -47,7 +47,7 @@ def bouw(items, d_per_soort):
 
 
 def js(doc):
-    return ('// Gegenereerd door site/tools/maak_catalogus_d.py. Niet met de hand wijzigen.\n'
+    return ('// Gegenereerd door sites/wizard/tools/maak_catalogus_d.py. Niet met de hand wijzigen.\n'
             '(function (root) {\n  var CS = root.CS = root.CS || {};\n  CS.catalogusD = %s;\n'
             "})(typeof self !== 'undefined' ? self : this);\n" % json.dumps(doc, ensure_ascii=False, separators=(',', ':')))
 

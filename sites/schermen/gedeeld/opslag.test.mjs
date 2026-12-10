@@ -4,7 +4,7 @@ import test from 'node:test';
 import { equal, deepEqual as strikt, ok } from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import * as Kern from '../../kern/index.js';
+import * as Kern from '../../../kern/index.js';
 
 // De opslag draait in een eigen omgeving (zoals in de browser een eigen venster); vergelijk daarom op inhoud.
 const deepEqual = (a, b) => strikt(JSON.parse(JSON.stringify(a)), b);

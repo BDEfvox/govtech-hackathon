@@ -1,4 +1,4 @@
-// Bereidt de Worker-deploy voor: kopieert site/ naar dist-site/ (met de routekaart van ons systeem op /systeem/,
+// Bereidt de Worker-deploy voor: kopieert sites/wizard/ naar dist-site/ (met de routekaart van ons systeem op /systeem/,
 // de API-testpagina op /systeem/test/ en het prototype op /systeem/prototype/).
 // Naast elke kopie van ui/ komt kern/: de portable core uit src/ (zonder node/ en worker/), zodat de Proef in de
 // browser dezelfde functies importeert als de tests (zie scripts/kern.mjs; lokaal: npm run ui).
@@ -15,7 +15,7 @@ if (zonderSite) {
   fs.cpSync(UI, DOEL, { recursive: true });
   kopieerKern(DOEL);
 } else {
-  fs.cpSync(path.join(REPO, 'site'), DOEL, {
+  fs.cpSync(path.join(REPO, 'sites', 'wizard'), DOEL, {
     recursive: true,
     filter: (bron) => !bron.includes(`${path.sep}tests`) && !bron.endsWith('.py'),
   });

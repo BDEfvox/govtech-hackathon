@@ -135,7 +135,7 @@ Headless Chrome, 1280 en 390px, berekende stijlen. "Afgelezen" = van een schermf
 
 ## Startpakket
 
-Namen sluiten aan op `systeem/ui/thema.css`. Lettertype: **Source Sans 3** (vrij, in `site/lettertypen/`) in plaats van Söhne en SF Pro, die we niet overnemen. Source Sans oogt kleiner, daarom 17px basis (onze keuze).
+Namen sluiten aan op `systeem/ui/thema.css`. Lettertype: **Source Sans 3** (vrij, in `sites/wizard/lettertypen/`) in plaats van Söhne en SF Pro, die we niet overnemen. Source Sans oogt kleiner, daarom 17px basis (onze keuze).
 
 ```css
 :root{

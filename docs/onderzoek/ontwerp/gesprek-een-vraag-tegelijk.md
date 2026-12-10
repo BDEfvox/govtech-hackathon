@@ -2,7 +2,7 @@
 
 Ontwerponderzoek van 10 december 2026 voor een alternatief scherm. De vraag: hoe maak je van een formele beslissing met gevolgen (welk SEAL-niveau, welke eisen) een gesprek van korte vragen in gewone taal, waarbij de gebruiker steeds ziet wat zijn antwoord met de uitkomst doet? Opgesteld met AI; niet getoetst bij gebruikers.
 
-**Kort antwoord.** Vraag één ding tegelijk, zet onder elke vraag waarom die telt, houd bovenaan de voorlopige uitkomst in beeld met het antwoord dat haar bepaalt, en eindig met een overzicht waarin elk antwoord te wijzigen is. De site stelt de ambtenaar nu geen vragen over het niveau (`site/js/niveau.js`): dit scherm is een alternatieve ingang naar dezelfde regels, geen nieuwe rekenregel.
+**Kort antwoord.** Vraag één ding tegelijk, zet onder elke vraag waarom die telt, houd bovenaan de voorlopige uitkomst in beeld met het antwoord dat haar bepaalt, en eindig met een overzicht waarin elk antwoord te wijzigen is. De site stelt de ambtenaar nu geen vragen over het niveau (`sites/wizard/js/niveau.js`): dit scherm is een alternatieve ingang naar dezelfde regels, geen nieuwe rekenregel.
 
 ## Principes
 
@@ -68,7 +68,7 @@ Headless Chrome, 1280×900 en 390×844, berekende stijlen, 10 december 2026. **T
 
 ### Vraag, toelichting, keuzes
 **Zij:** grote vraag, één zin eronder, keuzes als hele knoppen.
-**Bij ons:** voor A: eerst de soort, dan korte gegevensvragen die al in `site/js/tenderinvoer.js` staan ("Wordt het BSN verwerkt?"). Voor K: de B- en V-vragen waarmee het Kantoor een soort indeelt (`MATRIX-K-D.md`); die moeten nog in gewone taal. De opties met `toelichting` en `voorbeeld` in `sealformule-regels.js` horen bij de terugvalformule, maar tonen goed de vorm: keuze = knoptekst, voorbeeld = kleine regel eronder.
+**Bij ons:** voor A: eerst de soort, dan korte gegevensvragen die al in `sites/wizard/js/tenderinvoer.js` staan ("Wordt het BSN verwerkt?"). Voor K: de B- en V-vragen waarmee het Kantoor een soort indeelt (`MATRIX-K-D.md`); die moeten nog in gewone taal. De opties met `toelichting` en `voorbeeld` in `sealformule-regels.js` horen bij de terugvalformule, maar tonen goed de vorm: keuze = knoptekst, voorbeeld = kleine regel eronder.
 
 ### De uitkomst die meeloopt
 **Zij:** bedrag bovenaan, begint op $0 en verandert per antwoord (het veranderen zelf zagen we niet; bron: UXmatters en Appcues).
@@ -113,12 +113,12 @@ Geen van beide bronnen heeft een passend goedkeurpatroon; dit is **onze afleidin
 
 ## Startpakket
 
-Gemeten maten (afstanden en gewichten afgerond naar ons raster), onze kleuren via de variabelen van `systeem/ui/thema.css`, dus licht en donker volgen vanzelf; laad dat bestand eerst. Lettertype: **Source Sans 3** (`site/lettertypen/`) als vrije vervanger van `system-ui`/Tally VF. Voorvoegsel `--gesprek-` voorkomt botsingen.
+Gemeten maten (afstanden en gewichten afgerond naar ons raster), onze kleuren via de variabelen van `systeem/ui/thema.css`, dus licht en donker volgen vanzelf; laad dat bestand eerst. Lettertype: **Source Sans 3** (`sites/wizard/lettertypen/`) als vrije vervanger van `system-ui`/Tally VF. Voorvoegsel `--gesprek-` voorkomt botsingen.
 
 ```css
 /* pad gezien vanuit de hoofdmap; pas aan aan de plek van het stijlblad */
 @font-face{font-family:"Source Sans 3";font-weight:200 900;font-display:swap;
-  src:url("site/lettertypen/source-sans-3-latin-wght-normal.woff2") format("woff2")}
+  src:url("sites/wizard/lettertypen/source-sans-3-latin-wght-normal.woff2") format("woff2")}
 :root{
   --gesprek-font:"Source Sans 3",system-ui,sans-serif;
   --gesprek-vraag:400 26px/34px var(--gesprek-font);

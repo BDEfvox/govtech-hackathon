@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Genereert matrix-verwachtingen.json: de uitkomsten van seal-formule/matrix.py waar test_matrix.js mee vergelijkt.
 
-    python3 site/tests/maak_matrix_verwachtingen.py   (vanuit de repo-root)
+    python3 sites/wizard/tests/maak_matrix_verwachtingen.py   (vanuit de repo-root)
 """
 import itertools
 import json
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import yaml
 
-REPO = Path(__file__).resolve().parent.parent.parent
+REPO = Path(__file__).resolve().parent.parent.parent.parent
 sys.path.insert(0, str(REPO / "seal-formule"))
 import matrix  # noqa: E402
 

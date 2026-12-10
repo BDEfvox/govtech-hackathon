@@ -2,8 +2,8 @@
 // Doorloopt de standaardtaak van het Inkoopgesprek in Chrome headless (Chrome DevTools Protocol, geen
 // afhankelijkheden) en vergelijkt het eindresultaat met wat de kern in Node voor dezelfde invoer geeft.
 //
-//   node schermen/gesprek/doorloop.mjs                 test en meet, zonder iets in de repository te schrijven
-//   node schermen/gesprek/doorloop.mjs --fotos         schrijft ook schermfotos/
+//   node sites/schermen/gesprek/doorloop.mjs                 test en meet, zonder iets in de repository te schrijven
+//   node sites/schermen/gesprek/doorloop.mjs --fotos         schrijft ook schermfotos/
 //   CHROME=/pad/naar/chrome node …                     andere Chrome
 //
 // Vier rondes: 1280×800 en 390×844, elk via een lokale server en als los bestand (file://), steeds met een lege
@@ -14,11 +14,11 @@ import { statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import * as Kern from '../../kern/index.js';
+import * as Kern from '../../../kern/index.js';
 import { startChrome, startServer, Tab, slaap, nieuweContext, sluitContext, zetDownloads, volgendeDownload } from '../gedeeld/chrome.mjs';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HIER, '..', '..');
+const ROOT = path.resolve(HIER, '..', '..', '..');
 const FOTOS = path.join(HIER, 'schermfotos');
 const MET_FOTOS = process.argv.includes('--fotos');
 
@@ -544,7 +544,7 @@ async function main() {
   const server = await startServer(ROOT);
   const { cdp, stop } = await startChrome({ bestandstoegang: false });
   if (MET_FOTOS) { await fs.rm(FOTOS, { recursive: true, force: true }); await fs.mkdir(FOTOS, { recursive: true }); }
-  const viaServer = server.basis + '/schermen/gesprek/index.html';
+  const viaServer = server.basis + '/sites/schermen/gesprek/index.html';
   const alsBestand = pathToFileURL(path.join(HIER, 'index.html')).href;
   const rondes = [
     { naam: '1280×800, alleen toetsenbord, server', url: viaServer, breedte: 1280, hoogte: 800, tik: false, fotos: '1280' },

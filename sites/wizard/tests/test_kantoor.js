@@ -154,7 +154,7 @@ test('exportJson uit de site wordt door het Python-commando van Wetwacht aanvaar
   var f = path.join(dir, 'tk.json');
   fs.writeFileSync(f, K.exportJson(w, Object.assign({}, CTX, { richtlijnen: 'Test' })));
   var env = Object.assign({}, process.env, { WETWACHT_DATA: dir });
-  var uit = cp.spawnSync('python3', ['-m', 'wetwacht', 'terugkoppeling', f], { cwd: path.join(__dirname, '..', '..'), env: env, encoding: 'utf-8' });
+  var uit = cp.spawnSync('python3', ['-m', 'wetwacht', 'terugkoppeling', f], { cwd: path.join(__dirname, '..', '..', '..'), env: env, encoding: 'utf-8' });
   assert.strictEqual(uit.status, 0, uit.stdout + uit.stderr);
   var v = JSON.parse(fs.readFileSync(path.join(dir, 'voorstellen.json'), 'utf8'));
   var ids = Object.keys(v); assert.strictEqual(ids.length, 2);

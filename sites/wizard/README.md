@@ -6,21 +6,21 @@ De map bevat twee pagina's die alle scripts onder de globale namespace `CS` lade
 - `ambtenaar.html` — de eenvoudige vier-stappensite met eigen opmaak (`eenvoudig.css`, `js/eenvoudig.js`).
 
 ## Openen en bouwen
-Open `site/index.html` of `site/ambtenaar.html` rechtstreeks vanaf schijf in een browser (`file://`, werkt zonder server en zonder internet).
+Open `sites/wizard/index.html` of `sites/wizard/ambtenaar.html` rechtstreeks vanaf schijf in een browser (`file://`, werkt zonder server en zonder internet).
 
-Een losse één-bestandsversie van beide pagina's (stylesheets, scripts en lettertypen ingesloten) staat in `site/dist/` (in git, zodat iemand één bestand kan downloaden en openen). Bouw hem opnieuw na elke wijziging in `site/`; `bouw.py --controleer` en `test_vormgeving` falen als hij achterloopt:
+Een losse één-bestandsversie van beide pagina's (stylesheets, scripts en lettertypen ingesloten) staat in `sites/wizard/dist/` (in git, zodat iemand één bestand kan downloaden en openen). Bouw hem opnieuw na elke wijziging in `sites/wizard/`; `bouw.py --controleer` en `test_vormgeving` falen als hij achterloopt:
 ```
-python3 site/bouw.py
+python3 sites/wizard/bouw.py
 ```
 
 ## Testen
 Alle site-tests in één opdracht (draait elk `test_*.js`-bestand in een eigen Node-proces):
 ```
-node site/tests/alles.js
+node sites/wizard/tests/alles.js
 ```
 Aanvullende controles:
 ```
-node site/tests/test_vormgeving.js          # controleert schil, stijlen, contrast en (indien gebouwd) dist/index.html
+node sites/wizard/tests/test_vormgeving.js          # controleert schil, stijlen, contrast en (indien gebouwd) dist/index.html
 cd systeem && npm run doorklik:site         # klikt de site door in Chrome headless (390 en 1280 px)
 ```
 
@@ -43,7 +43,7 @@ cd systeem && npm run doorklik:site         # klikt de site door in Chrome headl
 - `casussen.js` — Voorbeeldcasussen (onder meer BAG, GGD, hosting en e-Depot).
 - `verfijningen.js` — Optionele kenmerken per tendersoort en groep (de vinkjes onder "Meer" in stap Uitbesteding). De keuze wordt bewaard; geen module leidt er nog eisen uit af.
 
-### Gegenereerd (`site/tools/` en `site/bouw.py`)
+### Gegenereerd (`sites/wizard/tools/` en `sites/wizard/bouw.py`)
 - `tendersoorten.js` — Lijst van tendersoorten en groepen.
 - `tenderinvoer.js` — Vragen per tendersoort (uit `invoer-per-tendersoort.yaml`).
 - `selectieregels.js` — Eisen en selectieregels voor `selectie.js` (uit `contracten/regels/`).

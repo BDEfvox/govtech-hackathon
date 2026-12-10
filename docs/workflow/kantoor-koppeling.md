@@ -13,7 +13,7 @@ Stand: 10 december 2026. Dit document legt de afspraken vast waarmee de open gat
 
 ## De database met eisen
 
-Bron: `contracten/regels/goedkeuring.yaml` (status per eis) en `contracten/regels/eisen-kantoor.yaml` (eisen die het Kantoor voor iedereen heeft toegevoegd; begint leeg). `site/tools/maak_eisenstatus.py` maakt daaruit `site/js/eisen-status.js`:
+Bron: `contracten/regels/goedkeuring.yaml` (status per eis) en `contracten/regels/eisen-kantoor.yaml` (eisen die het Kantoor voor iedereen heeft toegevoegd; begint leeg). `sites/wizard/tools/maak_eisenstatus.py` maakt daaruit `sites/wizard/js/eisen-status.js`:
 
 ```js
 CS.eisenStatus = {
@@ -35,7 +35,7 @@ CS.eisenStatus = {
 };
 ```
 
-De SMART-velden komen uit een vaste toets op de eistekst (`contracten/regels/smart.py`, met dezelfde regels in `site/js/smart.js`):
+De SMART-velden komen uit een vaste toets op de eistekst (`contracten/regels/smart.py`, met dezelfde regels in `sites/wizard/js/smart.js`):
 
 - `norm`: de tekst bevat een meetbare norm (getal met eenheid, percentage, termijn, of een verwijzing naar een norm zoals ISO, NEN, BIO of een wetsartikel);
 - `termijn`: de tekst noemt een termijn of moment;
@@ -92,7 +92,7 @@ De site van de ambtenaar leest hetzelfde bestand in ("Besluit van het Kantoor in
 
 ## Wetwacht in het Kantoor-scherm
 
-`python3 -m wetwacht exporteer-site` schrijft `site/js/wetwacht-voorstellen.js`:
+`python3 -m wetwacht exporteer-site` schrijft `sites/wizard/js/wetwacht-voorstellen.js`:
 
 ```js
 CS.wetwacht = { datum: '...', demo: true, voorstellen: [
@@ -112,6 +112,6 @@ CS.wetwacht = { datum: '...', demo: true, voorstellen: [
 
 **A. Database en Kantoor-backend.** `goedkeuring.yaml`, `eisen-kantoor.yaml`, `smart.py`, `maak_eisenstatus.py`, `wetwacht verwerk-besluiten` en `exporteer-site`, Europese bronnen in `wetwacht/bewaking.yaml` en `koppeltabel.yaml` (AVG, NIS2, Data Act, AI Act, Hof van Justitie), wettelijk minimum per tendersoort als veld met verplichte vindplaats (leeg waar geen wet een niveau voorschrijft), D-klasse per catalogus-item, serverroutes. `selecteer.py` neemt `eisen-kantoor.yaml` mee. Met tests.
 
-**B. Site van de ambtenaar.** `site/js/eenvoudig.js`, `eenvoudig.css`, `ambtenaar.html`, nieuw `site/js/smart.js`, `site/js/docx.js`. Status per eis op scherm en in rapport; besluitenbestand inlezen; versie van de eisenset; open vragen als ja/nee/weet niet op het eisenscherm; "niet in uw contract en waarom" (elke weglating met reden); eisen die uit een herkende richtlijn volgen; reden en nieuwe eis getoetst (reden minstens 20 tekens en 3 woorden; nieuwe eis SMART-toets, vergelijking met bestaande eisen, en geweigerd als hij tegen een beschermingseis ingaat); aanvraag volgens versie 2; echte `.docx` met kleur en naam van de organisatie; definitief maken volgens de regels hierboven. Met tests.
+**B. Site van de ambtenaar.** `sites/wizard/js/eenvoudig.js`, `eenvoudig.css`, `ambtenaar.html`, nieuw `sites/wizard/js/smart.js`, `sites/wizard/js/docx.js`. Status per eis op scherm en in rapport; besluitenbestand inlezen; versie van de eisenset; open vragen als ja/nee/weet niet op het eisenscherm; "niet in uw contract en waarom" (elke weglating met reden); eisen die uit een herkende richtlijn volgen; reden en nieuwe eis getoetst (reden minstens 20 tekens en 3 woorden; nieuwe eis SMART-toets, vergelijking met bestaande eisen, en geweigerd als hij tegen een beschermingseis ingaat); aanvraag volgens versie 2; echte `.docx` met kleur en naam van de organisatie; definitief maken volgens de regels hierboven. Met tests.
 
-**C. Kantoor-scherm.** `site/kantoor.html`, `site/js/kantoor-scherm.js`, `bouw.py`. Aanvragen inlezen, Wetwacht-voorstellen zien, per eis of punt goedkeuren of afkeuren met naam, rol en reden, bereik kiezen, besluitenbestand met hashketen downloaden. Met tests en een demo-besluitenbestand (`demo: true`).
+**C. Kantoor-scherm.** `sites/wizard/kantoor.html`, `sites/wizard/js/kantoor-scherm.js`, `bouw.py`. Aanvragen inlezen, Wetwacht-voorstellen zien, per eis of punt goedkeuren of afkeuren met naam, rol en reden, bereik kiezen, besluitenbestand met hashketen downloaden. Met tests en een demo-besluitenbestand (`demo: true`).

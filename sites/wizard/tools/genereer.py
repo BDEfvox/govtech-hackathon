@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Genereert alle afgeleide JavaScript-databestanden in site/js/ uit de bronbestanden in deze repo.
+"""Genereert alle afgeleide JavaScript-databestanden in sites/wizard/js/ uit de bronbestanden in deze repo.
 
-    python3 site/tools/genereer.py                     # alles
-    python3 site/tools/genereer.py --alleen <naam>     # één bestand
-    python3 site/tools/genereer.py --zonder <naam>     # alles behalve dit bestand
+    python3 sites/wizard/tools/genereer.py                     # alles
+    python3 sites/wizard/tools/genereer.py --alleen <naam>     # één bestand
+    python3 sites/wizard/tools/genereer.py --zonder <naam>     # alles behalve dit bestand
 
 Elke uitvoer is deterministisch en wordt pas geschreven als de bronbestanden aanwezig zijn.
 Vereist PyYAML, openpyxl en Node (voor bijlagen-data.js).
@@ -18,7 +18,7 @@ import yaml
 
 HIER = Path(__file__).resolve().parent
 SITE = HIER.parent
-REPO = SITE.parent
+REPO = SITE.parent.parent
 SITE_JS = SITE / 'js'
 
 # --- gedeelde hulpfuncties ---
@@ -32,7 +32,7 @@ def _json(data, **opties):
 
 
 def _schrijf(naam, tekst):
-    """Schrijft site/js/<naam> en geeft het pad ten opzichte van de repo terug."""
+    """Schrijft sites/wizard/js/<naam> en geeft het pad ten opzichte van de repo terug."""
     uit = SITE_JS / naam
     uit.write_text(tekst, encoding='utf-8')
     return uit.relative_to(REPO)
@@ -230,7 +230,7 @@ def genereer_matrix():
                   'atlas_vloer', 'integriteit5_min', 'verzwaring', 'zeer_gevoelig')
     data = {sleutel: m[sleutel] for sleutel in uit_matrix}
     data.update({sleutel: s[sleutel] for sleutel in ('label', 'd_per_gegevenssoort', 'soorten')})
-    kop = ('// Gegenereerd door site/tools/maak_matrix.py uit seal-formule/matrix-k-d.yaml en kd-per-soort.yaml. '
+    kop = ('// Gegenereerd door sites/wizard/tools/maak_matrix.py uit seal-formule/matrix-k-d.yaml en kd-per-soort.yaml. '
            'Niet met de hand wijzigen.')
     uit = _schrijf('matrix-regels.js', _cs(kop, 'matrixRegels', _json(data, sort_keys=True)))
     return f"{uit} ({len(s['soorten'])} soorten)"
@@ -293,7 +293,7 @@ def genereer_vergelijkbare_tenders():
 # --- 5. kantoor-status.js ---
 
 def genereer_kantoor_status():
-    """Genereert site/js/kantoor-status.js uit wetwacht/data/ of anders wetwacht/demo/data/."""
+    """Genereert sites/wizard/js/kantoor-status.js uit wetwacht/data/ of anders wetwacht/demo/data/."""
     uit = SITE_JS / 'kantoor-status.js'
     bron = next((b for b in ('wetwacht/data', 'wetwacht/demo/data') if (REPO / b / 'voorstellen.json').exists()), None)
     if not bron:
@@ -347,7 +347,7 @@ def genereer_alles(alleen=None, stil=False, zonder=None):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description='Genereer afgeleide JS-databestanden voor site/js/.')
+    p = argparse.ArgumentParser(description='Genereer afgeleide JS-databestanden voor sites/wizard/js/.')
     keuze = p.add_mutually_exclusive_group()
     keuze.add_argument('--alleen', choices=list(STAPPEN), help='Draai slechts één generator.')
     keuze.add_argument('--zonder', choices=list(STAPPEN), help='Draai alle generators behalve deze.')

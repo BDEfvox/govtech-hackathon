@@ -6,7 +6,7 @@ Stand 10 dec 2026, nacht. Volgorde: eerst wat de inzending geldig maakt, dan wat
 
 | # | Wat | Hoe | Uiterlijk |
 |---|---|---|---|
-| A1 | Open PR's die de inzending dragen mergen | **Gedaan op 10 dec, 08:47:** alle open PR's staan op `main` (in één keer, via PR 74). Was: GitHub → Pull requests, in deze volgorde: PR 51 (eisendatabase met openbare bron), PR 46 (demo-site in `demo/`), PR 52 (gebruikerstest), PR 49 (jurytoets en differentiatie, bevat PR 43), PR 41 (deck). Alles staat als concept; eerst "Ready for review", dan "Merge". Draai daarna B1. | 11:00 |
+| A1 | Open PR's die de inzending dragen mergen | **Gedaan op 10 dec, 08:47:** alle open PR's staan op `main` (in één keer, via PR 74). Was: GitHub → Pull requests, in deze volgorde: PR 51 (eisendatabase met openbare bron), PR 46 (demo-site in `sites/demo/`), PR 52 (gebruikerstest), PR 49 (jurytoets en differentiatie, bevat PR 43), PR 41 (deck). Alles staat als concept; eerst "Ready for review", dan "Merge". Draai daarna B1. | 11:00 |
 | A2 | Repo **openbaar** maken (Moet-criterium M5) | github.com/BDEfvox/govtech-hackathon → Settings → General → Danger Zone → Change visibility → Public. Pas ná de controle in B4. | 12:00 |
 | A3 | Teamnaam en naam teamgenoot invullen | In het deck (dia 1 en 10: `[Teamnaam]`, `[teamgenoot]`) en in het Alkemio-formulier. | 12:00 |
 | A4 | Demo-opname (optioneel, dia 5) | Schermopname van 60 seconden van de demo: organisatie kiezen → uitbesteding → SEAL-niveau → eisen → printrapport. | 12:30 |
@@ -17,7 +17,7 @@ Stand 10 dec 2026, nacht. Volgorde: eerst wat de inzending geldig maakt, dan wat
 ## B. Controle vóór openbaar maken (agent kan dit voorbereiden, Octavian beslist)
 
 - [x] B1 Tests groen op main: `./toets.sh --doorklik --schermen` (één commando voor alles; vraagt `pip install pyyaml python-docx openpyxl pytest`). Stand 10 dec 08:55 op `main` (`8dddd91`): groen, ook in de CI.
-- [x] B2 README noemt hoe je de demo opent (`demo/dist/index.html` en `site/dist/index.html`, geen server). Staat onder "Snel starten".
+- [x] B2 README noemt hoe je de demo opent (`sites/demo/dist/index.html` en `sites/wizard/dist/index.html`, geen server). Staat onder "Snel starten".
 - [ ] B3 LICENSE (MIT) en LICENSE-docs (CC BY 4.0) in de root. Staat er.
 - [ ] B4 Geen Alkemio-only inhoud: `grep -rli "kadernota\|eisenbibliotheek" .` mag alleen verwijzingen geven, geen inhoud. Stand 10 dec 08:55 op `main`: alleen verwijzingen en het eigen woord "eisenbibliotheek" voor `contracten/regels/eisen.yaml`.
 - [ ] B5 Geen persoonsgegevens of sleutels: `grep -rniE "api[_-]?key|secret|token=|@icloud|@gmail" .` Stand 10 dec 08:55 op `main`: geen sleutels, geen privé-mailadressen en geen `.env`-bestand in git; de treffers zijn woorden in code en documentatie.

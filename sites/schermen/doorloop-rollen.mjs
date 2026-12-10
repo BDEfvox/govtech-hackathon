@@ -3,9 +3,9 @@
 // Chrome headless, één browserprofiel, per rol een eigen tabblad. Elke handeling is een echte klik of toetsaanslag;
 // alleen het controleren gaat via Opslag.stand() en de kern. Elke keten begint met een lege opslag.
 //
-//   node schermen/doorloop-rollen.mjs            alle ketens
-//   node schermen/doorloop-rollen.mjs A B        alleen die ketens
-//   node schermen/doorloop-rollen.mjs --fotos    schrijft ook de schermfoto's (schermen/schermfotos/rollen-*.png)
+//   node sites/schermen/doorloop-rollen.mjs            alle ketens
+//   node sites/schermen/doorloop-rollen.mjs A B        alleen die ketens
+//   node sites/schermen/doorloop-rollen.mjs --fotos    schrijft ook de schermfoto's (sites/schermen/schermfotos/rollen-*.png)
 //
 // A: gesprek → werkbank → gesprek (server en file://, 1280×800 en 390×844)
 // B: vrij → werkbank (terug met vraag) → vrij → werkbank → document (jurist van de organisatie)
@@ -18,10 +18,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { startChrome, startServer, Tab, slaap } from './gedeeld/chrome.mjs';
-import * as Kern from '../kern/index.js';
+import * as Kern from '../../kern/index.js';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
-const WORTEL = path.resolve(HIER, '..');
+const WORTEL = path.resolve(HIER, '..', '..');
 const FOTOS = path.join(HIER, 'schermfotos');
 const MET_FOTOS = process.argv.includes('--fotos');
 const GEKOZEN = process.argv.slice(2).filter((a) => /^[ABC]$/.test(a));
@@ -41,7 +41,7 @@ function toets(goed, wat, detail) {
 
 // ------------------------------------------------------------------------------------------ tabbladen
 let cdp, basisHttp, downloadMap;
-const adres = (via, pad) => (via === 'server' ? `${basisHttp}/schermen/${pad}` : pathToFileURL(path.join(HIER, pad)).href);
+const adres = (via, pad) => (via === 'server' ? `${basisHttp}/sites/schermen/${pad}` : pathToFileURL(path.join(HIER, pad)).href);
 
 // Alleen het tabblad vooraan tekent frames; daarom komt elk tabblad eerst naar voren.
 const voor = (t) => t.stuur('Page.bringToFront');

@@ -6,7 +6,7 @@ Elke zin is een knop die zijn eigen diepte opent (antwoorden, uitleg van begripp
 **Rol.** De ambtenaar. Besluiten neemt het Kantoor in zijn werkbank; dit scherm toont de status, beantwoordt een vraag van het Kantoor en verwijst met een link.
 
 **Openen:** dubbelklik op `index.html` (Chrome), of start een server in de hoofdmap en open `/schermen/vrij/`.
-**Bewijs:** `node schermen/vrij/doorloop.mjs` (119 controles op 1280×800 en 390×844, via `file://` en via een server). Met `--fotos` schrijft hij ook `schermfotos/` en `maat.json`; zonder die vlag niets in de repository.
+**Bewijs:** `node sites/schermen/vrij/doorloop.mjs` (119 controles op 1280×800 en 390×844, via `file://` en via een server). Met `--fotos` schrijft hij ook `schermfotos/` en `maat.json`; zonder die vlag niets in de repository.
 
 ## De maat (door `doorloop.mjs` geteld, standaardtaak, 1280×800)
 - Eén pagina; 20 toestanden van een leeg dossier tot de download.
@@ -14,7 +14,7 @@ Elke zin is een knop die zijn eigen diepte opent (antwoorden, uitleg van begripp
 - Tot het Word-sjabloon: 26 klikken en 191 toetsaanslagen, met de bron van het niveau bekijken, een eis weghalen en een toevoegen (met reden en naam), twee bewuste pogingen zonder reden en versturen naar het Kantoor.
 
 ## Waar het scherm op rust
-Niveau, tellingen, poort, redenen, verschil, begrippen, document en bestanden komen uit `kern/`. Dossier en Kantoor staan in `schermen/gedeeld/opslag.js`; onder een eigen sleutel staat alleen de ingevulde naam van de ambtenaar.
+Niveau, tellingen, poort, redenen, verschil, begrippen, document en bestanden komen uit `kern/`. Dossier en Kantoor staan in `sites/schermen/gedeeld/opslag.js`; onder een eigen sleutel staat alleen de ingevulde naam van de ambtenaar.
 
 ## Wat nog niet af is
 - Open plekken vullen (`maakMeetbaar`, `beoordeelPlek`): geen bronnen in het scherm, dus plekken blijven "[INVULLEN: …]".

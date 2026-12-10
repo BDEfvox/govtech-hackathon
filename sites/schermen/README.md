@@ -1,9 +1,9 @@
 # Schermen
 
 Vijf schermen op één kern (`kern/`). Elk scherm toont wat de kern zegt en rekent of telt niet zelf.
-Begin bij `schermen/index.html`: daar kiest u een rol en ziet u de stand die de schermen delen.
+Begin bij `sites/schermen/index.html`: daar kiest u een rol en ziet u de stand die de schermen delen.
 
-**Openen.** Dubbelklik `schermen/index.html` (Chrome), of start een server in de hoofdmap
+**Openen.** Dubbelklik `sites/schermen/index.html` (Chrome), of start een server in de hoofdmap
 (`python3 -m http.server 8000`) en open `http://localhost:8000/schermen/`. Geen bouwstap, geen verzoeken naar buiten.
 
 ## De schermen per rol
@@ -21,7 +21,7 @@ en een `doorloop.mjs` die het scherm in headless Chrome van begin tot eind doorl
 Alle doorlopen in één keer: `./toets.sh --schermen` vanuit de hoofdmap (ongeveer vier minuten; met `--fotos` achter een
 los script ververst het zijn schermfoto's).
 
-**De keten over de rollen heen.** `node schermen/doorloop-rollen.mjs` doorloopt in één browser, per rol een eigen
+**De keten over de rollen heen.** `node sites/schermen/doorloop-rollen.mjs` doorloopt in één browser, per rol een eigen
 tabblad, drie ketens door de echte schermen (ambtenaar → Kantoor → definitief, ook met een vraag terug en een
 afwijzing) en vergelijkt het eindresultaat met de kern.
 

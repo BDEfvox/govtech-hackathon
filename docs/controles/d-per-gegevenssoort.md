@@ -27,7 +27,7 @@ Twee tabellen in dezelfde map spreken elkaar tegen: `applicatiefamilies.yaml` (d
 
 ## 1. Volledige tabel (107 tendersoorten)
 
-Kolommen. "Datasoorten": de datasoorten uit `contracten/generator/tenders.py` (gelijk aan `site/js/tendersoorten.js`), elk met de D die uit de eigen regels volgt op basis van de catalogus `onderzoek/beschermingsniveau-per-datasoort.xlsx` (type gegeven, kolomkoppen, rubricering). Twee getallen (D2/D3) betekent: hard D2, en D3 als een drempel of uitleg geldt (BSN van meer dan 1.000 personen, financieel of inlog, Dep.V). "(h)" achter de soort: met de hand ingevuld; zonder: mechanisch afgeleid uit formule v3. "SEAL nu": eis/streef uit `matrix.py` met de K van die soort.
+Kolommen. "Datasoorten": de datasoorten uit `contracten/generator/tenders.py` (gelijk aan `sites/wizard/js/tendersoorten.js`), elk met de D die uit de eigen regels volgt op basis van de catalogus `onderzoek/beschermingsniveau-per-datasoort.xlsx` (type gegeven, kolomkoppen, rubricering). Twee getallen (D2/D3) betekent: hard D2, en D3 als een drempel of uitleg geldt (BSN van meer dan 1.000 personen, financieel of inlog, Dep.V). "(h)" achter de soort: met de hand ingevuld; zonder: mechanisch afgeleid uit formule v3. "SEAL nu": eis/streef uit `matrix.py` met de K van die soort.
 "xlsx rij" in dit rapport is de regel in het werkblad "Catalogus datasoorten" (Nr + 1).
 De afleiding per datasoort is een hulpmiddel (script `tabel.py`); het oordeel is met de hand gegeven, per soort. Bij generieke soorten (SaaS, hosting, maatwerk, beheer) is de vaste `d` een ondergrens en mag hij lager zijn dan het zwaarste dat erin kan staan.
 
@@ -170,7 +170,7 @@ Wat de bronnen wel en niet zeggen. De AVG kent geen niveaus; art. 9 en 10 verbie
 - Voorstel als u niets bouwt: maak de tekst gelijk aan het gedrag. Exacte regel in `matrix-k-d.yaml`:
   `- {id: D-BSN,      d: 3, waarom: "BSN of ander nationaal persoonsnummer (AVG art. 87): D3. De site vraagt het aantal personen niet; per tendersoort geldt D3 als de soort BSN in bulk bevat."}`
 
-**wettelijk: 2.** De waarde volgt D-V6, maar de voorbeelden van deze soort in `site/js/regels.js:29` zijn "fiscale gegevens, offertes en tarieven in een aanbesteding, beveiligingsinformatie, wachtwoorden". Fiscale gegevens en wachtwoorden zijn volgens D-FIN D3; beveiligingsinformatie volgens D-V4 ook. Nagerekend: kolom "wachtwoord" (wettelijk) geeft D2. In de catalogus staan "Wachtwoord of wachtwoordhash", "Tokens en API-sleutels" en "Sleutels en certificaten (ICT)" onder `wettelijk`. Voorstel: zie 2.3.
+**wettelijk: 2.** De waarde volgt D-V6, maar de voorbeelden van deze soort in `sites/wizard/js/regels.js:29` zijn "fiscale gegevens, offertes en tarieven in een aanbesteding, beveiligingsinformatie, wachtwoorden". Fiscale gegevens en wachtwoorden zijn volgens D-FIN D3; beveiligingsinformatie volgens D-V4 ook. Nagerekend: kolom "wachtwoord" (wettelijk) geeft D2. In de catalogus staan "Wachtwoord of wachtwoordhash", "Tokens en API-sleutels" en "Sleutels en certificaten (ICT)" onder `wettelijk`. Voorstel: zie 2.3.
 
 ### 2.3 Ontbrekende soorten: zes D-regels zijn in de site niet te bereiken (FOUT)
 
@@ -217,14 +217,14 @@ Patch: `controle-d-waarden-bijlagen/voorstel-d-fout-met-gevolg.patch` (past op `
 | rijk-statistiek | K1 | 2 | 3 | 2/2 | 3/3 |
 | ws-scada | K3 | 2 | 3 | 3/3 | 3/4 |
 
-Na het toepassen: `python3 site/tools/maak_matrix.py`, `python3 site/tests/maak_matrix_verwachtingen.py` en `python3 site/bouw.py` draaien (`site/dist/*.html` bevat de tabel ingebakken; `bouw.py` roept `maak_matrix.py` niet aan). Op een kopie getest: daarna slagen 29 van de 30 sitetests en alle 165 tests van seal-formule. De ene die faalt is `site/tests/test_matrix.js:52-53`: die zet vast dat `ict-zaak` met persoonsgegevens `[K, D, eis] = [2, 2, 2]` geeft; dat wordt `[2, 3, 3]`.
+Na het toepassen: `python3 sites/wizard/tools/maak_matrix.py`, `python3 sites/wizard/tests/maak_matrix_verwachtingen.py` en `python3 sites/wizard/bouw.py` draaien (`sites/wizard/dist/*.html` bevat de tabel ingebakken; `bouw.py` roept `maak_matrix.py` niet aan). Op een kopie getest: daarna slagen 29 van de 30 sitetests en alle 165 tests van seal-formule. De ene die faalt is `sites/wizard/tests/test_matrix.js:52-53`: die zet vast dat `ict-zaak` met persoonsgegevens `[K, D, eis] = [2, 2, 2]` geeft; dat wordt `[2, 3, 3]`.
 
 #### ict-zaak
 
 Nu `d: 2`, voorstel `d: 3`. K2. SEAL eis/streef: nu 2/2, daarna 3/4.
 
 - Eigen tabel `seal-formule/applicatiefamilies.yaml:6-14`: familie `zaaksysteem` heeft `bsn_aantal: 100000` en "Bevat BSN in bulk." `matrix.familie('zaaksysteem')` geeft K2 D3, eis 3, streef 4 (ook in `APPLICATIEFAMILIES.md:7`). `kd-per-soort.yaml:19` geeft voor dezelfde soort `d: 2`. De site gebruikt alleen kd-per-soort.
-- Eigen regel D-BSN (`matrix-k-d.yaml:45`): "BSN van meer dan 1.000 personen: D3." De voorbeeldtekst van de eigen site zegt: "dossiers van inwoners met naam, adres en BSN, en koppelt met de BRP" (`site/js/eenvoudig.js`, VOORBEELD).
+- Eigen regel D-BSN (`matrix-k-d.yaml:45`): "BSN van meer dan 1.000 personen: D3." De voorbeeldtekst van de eigen site zegt: "dossiers van inwoners met naam, adres en BSN, en koppelt met de BRP" (`sites/wizard/js/eenvoudig.js`, VOORBEELD).
 - Nagerekend: tekst zonder het woord BSN geeft K2 D2, eis 2. Met het woord BSN: K2 D3, eis 3, streef 4 (uitvoer-narekenen2.txt, B2).
 - Andere kant: formule v3 koos bewust "BSN alleen is gegevens 2" (`seal-formule.yaml:210`) en de ijkset zet "Zaaksysteem gemeente" op gegevens 2 (`:258`). Matrix v2 is nieuwer en zegt D3. Wil de eigenaar het zaaksysteem op 2 houden, dan moeten D-BSN, `identificatienummer: 3` en de familie omlaag, niet deze regel.
 - De datasoortenlijst in `tenders.py:126` noemt voor het zaaksysteem geen datasoort met BSN (klachten, omgevingsvergunningen, Woo-dossiers). Daarom staat in de tabel van hoofdstuk 1 "D2" in de kolom "D uit regels". Het oordeel steunt op de familie-tabel, de regel D-BSN en de voorbeeldtekst; die lijst is zelf onvolledig.
@@ -238,7 +238,7 @@ ict-zaak: {stap0: kern, formeel: false, b: 3, vervangtijd_band: 3, d: 3, atlas: 
 
 Nu `d: 2`, voorstel `d: 3`. K3. SEAL eis/streef: nu 3/3, daarna 3/4.
 
-- `tenders.py:128`: de soort bevat BRP-persoonslijst, reisdocumenten (pasfoto), burgerlijke stand en "Verstrekkingsbeperking / geheim adres BRP". De eigen contractclausules voor deze soort heten `basisregistratie-bsn`, `brp-verstrekkingsbeperking` en `reisdocument-biometrie` (`site/js/tendersoorten.js`, ict-burgerzaken).
+- `tenders.py:128`: de soort bevat BRP-persoonslijst, reisdocumenten (pasfoto), burgerlijke stand en "Verstrekkingsbeperking / geheim adres BRP". De eigen contractclausules voor deze soort heten `basisregistratie-bsn`, `brp-verstrekkingsbeperking` en `reisdocument-biometrie` (`sites/wizard/js/tendersoorten.js`, ict-burgerzaken).
 - Eigen tabel `d_per_gegevenssoort`: `identificatienummer: 3`. Catalogus xlsx rij 44 en 47: type "Wettelijk identificatienummer (BSN, art. 46 UAVG)". Elke gemeente heeft meer dan 1.000 ingeschrevenen (D-BSN).
 - Eigen tabel `applicatiefamilies.yaml:15-25`: familie `burgerzaken-brp` heeft `v_ja: [V3, V4, V5]` en "Bevat afgeschermde adressen (D4)". `matrix.familie` geeft K3 D4, eis 4, en `test_matrix.py:264` zet dat vast: `familie("burgerzaken-brp")["D"] == 4`.
 - De onderbouwing in kd-per-soort ("bevat gewone persoonsgegevens of interne gegevens") is voor de BRP feitelijk onjuist.
@@ -674,11 +674,11 @@ De 60 soorten die met de hand zijn ingevuld hebben dit probleem minder: daar sta
 
 ## 7. De weg in de site
 
-Nagerekend door de modules in Node te laden zoals `site/tests/test_matrix.js` dat doet (scripts `narekenen.js` en `narekenen2.js`; volledige uitvoer in `uitvoer-narekenen.txt` en `uitvoer-narekenen2.txt`).
+Nagerekend door de modules in Node te laden zoals `sites/wizard/tests/test_matrix.js` dat doet (scripts `narekenen.js` en `narekenen2.js`; volledige uitvoer in `uitvoer-narekenen.txt` en `uitvoer-narekenen2.txt`).
 
 ### 7.1 Hoe D tot stand komt
 
-- `site/js/matrix.js:169`: D begint op de vaste `d` van de tendersoort. `:185`: is de hoogste D van de opgegeven gegevenssoorten hoger, dan wint die. D gaat nooit omlaag.
+- `sites/wizard/js/matrix.js:169`: D begint op de vaste `d` van de tendersoort. `:185`: is de hoogste D van de opgegeven gegevenssoorten hoger, dan wint die. D gaat nooit omlaag.
 - Eenvoudige site (`ambtenaar.html`, `eenvoudig.js:68-90`): zes vinkjes, vooraf gezet door trefwoorden in de tekst. Geen kolomkoppen.
 - Oude wizard (`index.html`, `niveau.js:89-97`): de soort van elke kolom, plus een koppelsleutel (BSN, naam + geboortedatum, adres, kenteken, IBAN) die als `identificatienummer` (D3) meetelt.
 
@@ -730,8 +730,8 @@ TWIJFEL: de wizard laat twee antwoorden zien. Nagerekend bij `ict-zaak`: kolomme
 ## 9. PR 39 (`origin/claude/project-thread-c4x8p2`) tegenover main
 
 - **`d` per tendersoort: identiek aan main, voor alle 107.** Het verschil in `kd-per-soort.yaml` is alleen het nieuwe veld `wettelijk_minimum: null` op elke regel. `d_per_gegevenssoort` is gelijk. Alle fouten uit hoofdstuk 3 en 4 staan dus ook in PR 39.
-- **Nieuw: `site/js/catalogus-d.js`** met een D per catalogus-item (2.370 items: 345 keer D1, 1.456 keer D2, 512 keer D3, 57 keer D4), gemaakt door `site/tools/maak_catalogus_d.py`, met een test die stopt bij een onbekende soort en nagaat of het bestand actueel is. Regel: de soort van het item, en een label met "BSN" wordt D3.
-- **Het bestand wordt nergens gebruikt.** Het staat niet in `ambtenaar.html` of `index.html`, niet in `site/dist`, en geen code leest `CS.catalogusD` (gezocht met `git grep` op de branch). `matrix.js`, `niveau.js`, `matrix.py` en `matrix-k-d.yaml` zijn ongewijzigd. De wijzigingen in `eenvoudig.js` gaan over het Kantoor, Word en vragen over de organisatie, niet over D. "Weet niet" bestaat daar alleen bij die vragen, niet bij gegevens.
+- **Nieuw: `sites/wizard/js/catalogus-d.js`** met een D per catalogus-item (2.370 items: 345 keer D1, 1.456 keer D2, 512 keer D3, 57 keer D4), gemaakt door `sites/wizard/tools/maak_catalogus_d.py`, met een test die stopt bij een onbekende soort en nagaat of het bestand actueel is. Regel: de soort van het item, en een label met "BSN" wordt D3.
+- **Het bestand wordt nergens gebruikt.** Het staat niet in `ambtenaar.html` of `index.html`, niet in `sites/wizard/dist`, en geen code leest `CS.catalogusD` (gezocht met `git grep` op de branch). `matrix.js`, `niveau.js`, `matrix.py` en `matrix-k-d.yaml` zijn ongewijzigd. De wijzigingen in `eenvoudig.js` gaan over het Kantoor, Word en vragen over de organisatie, niet over D. "Weet niet" bestaat daar alleen bij die vragen, niet bij gegevens.
 - **De tabel heeft dezelfde gaten.** Alleen 5 items worden D3 via het BSN-label. "Wachtwoord of wachtwoordhash" en "Tokens en API-sleutels": D2. "Bankrekeningnummer (IBAN)" en "Inkomen en vermogen": D2. "Verstrekkingsbeperking en geheimhouding persoonsgegevens" en "Getuigenverklaringen en bedreigde getuigen": D3, niet D4. "Departementaal Vertrouwelijk (Dep.V.) gerubriceerde stukken": D2.
 
 Oordeel: voor de D-waarden is PR 39 niet beter en niet slechter dan main; op de site verandert er niets aan D. De aanpak (D per catalogus-item uit een vaste tabel, met test) is wel de goede richting voor de wizard, omdat het BSN dan niet meer via de omweg van de kruisbesmetting D3 wordt. Hij is pas iets waard als `niveau.js` hem gebruikt en de gaten uit 2.3 dicht zijn. Let op bij samenvoegen: PR 39 wijzigt elke regel van `kd-per-soort.yaml`, dus de patches uit hoofdstuk 3 en 4 botsen ermee; pas de `d`-waarden toe op de stand die als laatste binnenkomt.

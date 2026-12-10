@@ -2,7 +2,7 @@
    kleuren in de lijn van systeem/ui/thema.css, hier vastgelegd zodat het scherm op zichzelf staat. */
 @font-face {
   font-family: "Source Sans 3"; font-weight: 200 900; font-display: swap;
-  src: url("../../site/lettertypen/source-sans-3-latin-wght-normal.woff2") format("woff2");
+  src: url("../../wizard/lettertypen/source-sans-3-latin-wght-normal.woff2") format("woff2");
 }
 :root {
   --font: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;

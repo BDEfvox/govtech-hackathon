@@ -1,5 +1,5 @@
 // Vormgeving van de wizard, zonder browser: schil, stylesheets, lettertype, contrast en de losse versie in dist/.
-// Draaien vanuit site/: node tests/test_vormgeving.js
+// Draaien vanuit sites/wizard/: node tests/test_vormgeving.js
 'use strict';
 var assert = require('assert');
 var fs = require('fs');
@@ -174,7 +174,7 @@ paar('--link', '#ffffff', 4.5);
 paar('--rand-invoer', '#ffffff', 3);
 
 // 8 en 9. De losse versie. dist/ is bouwuitvoer en staat niet in git: deze controles draaien alleen
-// als de pagina gebouwd is (python3 site/bouw.py). De CI bouwt eerst en draait dan deze test.
+// als de pagina gebouwd is (python3 sites/wizard/bouw.py). De CI bouwt eerst en draait dan deze test.
 var dist = bestaat('dist/index.html') ? lees('dist/index.html') : null;
 if (dist === null) console.log('dist/index.html is niet gebouwd; de controles op de losse versie zijn overgeslagen.');
 if (dist !== null) {
@@ -191,7 +191,7 @@ if (dist !== null) {
     // Zoals bouw.py: lettertype vervangen, </style onschadelijk maken en tussen <style> zetten.
     var bron = css[naam].replace(/url\("lettertypen\/[^"]+\.woff2"\)/g, MARKERING).split('</style').join('<\\/style');
     is(distGemerkt.indexOf('<style>\n' + bron + '\n</style>') >= 0,
-      'dist/index.html is verouderd: draai python3 site/bouw.py (' + naam + ' wijkt af)');
+      'dist/index.html is verouderd: draai python3 sites/wizard/bouw.py (' + naam + ' wijkt af)');
   });
 }
 

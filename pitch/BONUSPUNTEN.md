@@ -13,7 +13,7 @@ We hebben alle zes bonuspunten aangepakt: vier staan op main (C1, C2, C5, C6), C
 | C3 | Bruikbaar voor meerdere organisaties tegelijk | Gedeelde classificatie van 15 applicatiefamilies, percelen per niveau, eisen voor samen inkopen met wetsartikel | `gezamenlijk/` (concept-PR 56) | Gebouwd, 11 tests. Nog niet op main |
 | C4 | Vertaling classificatietoets naar K1-K4 en D1-D4 | Eigen K×D-matrix met vaste K per applicatiesoort en D per gegevenssoort | `seal-formule/MATRIX-K-D.md`, `kd-per-soort.yaml` (op main) | Voorstel; definities wachten op het team |
 | C5 | Landingsplaatsen per SVB-profiel | 7 soorten landingszones getoetst op Toestaan, Landen en Leveren met 11 regels uit de SVB-checklists | `docs/landingszones.md` (PR 25, op main) | Werkt. Drie-pijlerindeling is onze werkindeling |
-| C6 | Eén keer vastleggen, meerdere keren verantwoorden | Verantwoordingsregister per tender dat overzichten voedt voor Cbw/NIS2, Wwke, AVG, Rijkscloudbeleid en bestuur | `site/js/register.js` (PR 28, op main); bijlage A van het printrapport | Werkt, 9 tests slagen |
+| C6 | Eén keer vastleggen, meerdere keren verantwoorden | Verantwoordingsregister per tender dat overzichten voedt voor Cbw/NIS2, Wwke, AVG, Rijkscloudbeleid en bestuur | `sites/wizard/js/register.js` (PR 28, op main); bijlage A van het printrapport | Werkt, 9 tests slagen |
 
 Tests zijn op 10 december 2026 rond 05:45 opnieuw gedraaid op main (C3 op de branch van PR 56). Niets in dit document komt uit materiaal dat alleen op Alkemio is gedeeld; de niet-openbare DACC-matrix is nergens gebruikt.
 
@@ -167,7 +167,7 @@ Elke afwijzing noemt het criterium, bijvoorbeeld: standaard EU-regio haalt B nie
 
 Wat de ambtenaar één keer per tender vastlegt, voedt alle verantwoordingen die de organisatie moet afleggen. Niemand voert iets opnieuw in.
 
-**Wat we bouwden.** Een verantwoordingsregister (`site/js/register.js`) dat per tender vastlegt:
+**Wat we bouwden.** Een verantwoordingsregister (`sites/wizard/js/register.js`) dat per tender vastlegt:
 
 - het profielbesluit: SEAL-niveau, voorstel en onderbouwing;
 - de gekozen eisen als maatregelen, met bron;
@@ -180,7 +180,7 @@ Uit dat ene register volgen overzichten voor de bestuursrapportage, Cbw/NIS2, Ww
 
 **Bewijs.**
 
-- `site/js/register.js` en `site/tests/test_register.js` op main (PR 28); 9 tests slagen.
+- `sites/wizard/js/register.js` en `sites/wizard/tests/test_register.js` op main (PR 28); 9 tests slagen.
 - In de site: knop "Verantwoordingsregister" bij de downloads; het register telt tenders op in de browser.
 - In het printrapport: bijlage A "Verantwoording per wet".
 

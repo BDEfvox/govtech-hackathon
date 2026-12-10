@@ -1,4 +1,4 @@
-/* Vormgeving overgenomen uit site/stijl.css, stijl-formulier.css en stijl-inhoud.css (alleen wat dit scherm gebruikt).
+/* Vormgeving overgenomen uit sites/wizard/stijl.css, stijl-formulier.css en stijl-inhoud.css (alleen wat dit scherm gebruikt).
    Opbouw van fouten, controleregels en vraagpagina's: docs/onderzoek/ontwerp/govuk-stap-voor-stap.md. Geen overgangen. */
 :root {
   --blauw: #154273; --knop: #01689b; --knop-hover: #15486a; --link: #01689b; --link-hover: #15486a;

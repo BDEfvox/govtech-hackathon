@@ -56,7 +56,7 @@ Niet gemeten (geen zoekpatroon): percelen per datacompartiment en groeipad SEAL.
 
 ## 4. Hoe dit de nieuwe tender voedt
 
-- `demo/js/tenderdocumenten.js` (CS.tenderDocumenten) geeft per tendersoort de echte tender en de onderwerpen die daarin staan, plus per onderwerp welke van onze eisen het dekken. De demo kan bij "Zo deden anderen het" tonen welke onderwerpen in de vergelijkbare tender stonden en of ons sjabloon die ook regelt.
+- `sites/demo/js/tenderdocumenten.js` (CS.tenderDocumenten) geeft per tendersoort de echte tender en de onderwerpen die daarin staan, plus per onderwerp welke van onze eisen het dekken. De demo kan bij "Zo deden anderen het" tonen welke onderwerpen in de vergelijkbare tender stonden en of ons sjabloon die ook regelt.
 - Gaten (hoofdstuk 2) zijn voorstellen voor nieuwe eisen. Volgens de workflow beslist een jurist; ze staan dus niet automatisch in eisen.yaml.
 
 Status per onderwerp: dekking.csv. Per tender en onderwerp met fragment: tenderdocumenten.csv.

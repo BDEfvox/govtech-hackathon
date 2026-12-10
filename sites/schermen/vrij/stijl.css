@@ -2,7 +2,7 @@
    Vormtaal: rustige vlakken, diepte uit lagen (een blok in een bak), knoppen als pillen, één petrol accent.
    Kleuren zijn dekkend gekozen, zodat het contrast per paar vaststaat (tekst minstens 4,5:1, licht en donker). */
 
-@font-face { font-family: "Source Sans 3"; src: url("../../site/lettertypen/source-sans-3-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("../../wizard/lettertypen/source-sans-3-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-style: normal; font-display: swap; }
 
 :root {
   color-scheme: light dark;

@@ -1,5 +1,5 @@
 'use strict';
-// Gedeelde testhulp voor site/tests/: modules laden, testloper en veelgebruikte state-bouwers.
+// Gedeelde testhulp voor sites/wizard/tests/: modules laden, testloper en veelgebruikte state-bouwers.
 var fs = require('fs');
 var path = require('path');
 
@@ -134,7 +134,7 @@ function maakKolomState(namen, opties) {
 
 function regelsMap() {
   if (process.env.REGELS_MAP) return process.env.REGELS_MAP;
-  var lokaal = path.join(SITE_DIR, '..', 'contracten', 'regels');
+  var lokaal = path.join(SITE_DIR, '..', '..', 'contracten', 'regels');
   return fs.existsSync(path.join(lokaal, 'selecteer.py')) ? lokaal : '/mnt/project-files/contracten/regels';
 }
 

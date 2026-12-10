@@ -4,9 +4,9 @@ Stand: `origin/main` = `bfd68d4` (10 dec 2026, 01:19). PR 42: `origin/t3/seal-le
 
 ## Kort
 
-- **De rekenregels zijn overal gelijk.** `matrix.py`, `site/js/matrix.js` en `systeem/src/matrix-kd.js` (PR 42) geven op 1.640.655 gevallen exact dezelfde K, D, eis, streefniveau, meldingen en redenteksten.
+- **De rekenregels zijn overal gelijk.** `matrix.py`, `sites/wizard/js/matrix.js` en `systeem/src/matrix-kd.js` (PR 42) geven op 1.640.655 gevallen exact dezelfde K, D, eis, streefniveau, meldingen en redenteksten.
 - **De invoer is niet gelijk.** Elk systeem heeft een andere ingang, en de voorbeeldcasussen zijn per systeem anders ingevuld. Daardoor krijgt dezelfde tender op verschillende plekken een ander niveau.
-- **Drie casussen spreken de documenten tegen**: BAG (README 2, wizard 3), GGD Hollands Noorden (README 2, wizard 3) en HenT Amsterdam (README 3, casus van het systeem 2). De eerste twee zijn elk met één regel in `site/js/casussen.js` recht te zetten; ik heb dat in het geheugen nagerekend.
+- **Drie casussen spreken de documenten tegen**: BAG (README 2, wizard 3), GGD Hollands Noorden (README 2, wizard 3) en HenT Amsterdam (README 3, casus van het systeem 2). De eerste twee zijn elk met één regel in `sites/wizard/js/casussen.js` recht te zetten; ik heb dat in het geheugen nagerekend.
 - **Op main rekent het systeem geen niveau uit.** `matrix-kd.js` staat alleen in PR 42; `systeem/casussen/*.json` op main heeft geen `kd` en gebruikt het aangenomen veld `seal`.
 
 ## De ergste bevindingen
@@ -14,7 +14,7 @@ Stand: `origin/main` = `bfd68d4` (10 dec 2026, 01:19). PR 42: `origin/t3/seal-le
 | # | Klasse | Wat | Wie heeft er last van | Kleinste herstel |
 |---|---|---|---|---|
 | 1 | TEGENSPRAAK | BAG Purmerend: README, `casussen.yaml`, `bag-purmerend.md` en JURYTOETS zeggen SEAL-2 met 66 eisen. De wizard stelt bij "Probeer een voorbeeld" SEAL-3 voor (streef 4), 74 eisen. | Demo van de wizard; README-tabel; JURYTOETS X4 ("BAG en GGD HN blijven op SEAL-2") | Adreskolommen niet als koppelsleutel van klasse 3 tellen voor de matrix, of in README en JURYTOETS zeggen dat de matrix 3 voorstelt |
-| 2 | TEGENSPRAAK | GGD Hollands Noorden: README SEAL-2 met 62 eisen. De wizard stelt SEAL-3 voor, 69 eisen, omdat de casus `tender: 'ict-m365'` heeft (K3) terwijl `casussen.yaml` en het selectieblok `ict-werkplek` (K2) gebruiken. | Demo van de wizard; README; JURYTOETS M1 en X4 | `site/js/casussen.js:85`: `tender: 'ict-werkplek'`. Geeft K2 × D2, eis 2, 62 eisen |
+| 2 | TEGENSPRAAK | GGD Hollands Noorden: README SEAL-2 met 62 eisen. De wizard stelt SEAL-3 voor, 69 eisen, omdat de casus `tender: 'ict-m365'` heeft (K3) terwijl `casussen.yaml` en het selectieblok `ict-werkplek` (K2) gebruiken. | Demo van de wizard; README; JURYTOETS M1 en X4 | `sites/wizard/js/casussen.js:85`: `tender: 'ict-werkplek'`. Geeft K2 × D2, eis 2, 62 eisen |
 | 3 | TEGENSPRAAK | HenT Amsterdam: README en `casussen.yaml` SEAL-3 (73 eisen); `systeem/casussen/amsterdam-hent.json` zegt `seal2` (main en PR 42). | Wie de casus in beide systemen opent | In de json `seal3` zetten, of in `sealHerkomst` zeggen waarom het hier 2 is |
 | 4 | VERSCHIL | Zaaksysteem heeft vier invullingen: K2 × D2 (tabel per soort), K2 × D3 (wizard, eenvoudige site, familie), K3 × D3 (casus PR 42, B7 = 4). Eis is 2 of 3; K is 2 of 3. | Pitch ("hooguit een week" = K2), PR 42 (toont K3), WERKSTAND ("zaaksysteem gemeente: 2") | Eén K kiezen. Past bij de pitch: K2, dus in PR 42 `b: {B7: 3}` (eis blijft 3, streef 4) |
 | 5 | VERSCHIL | Drie ingangen: `matrix.py` kent geen tendersoorten; de site kent geen V-vragen, integriteit, wettelijk minimum of ATLAS-invoer; het systeem kent geen tendersoorten en geen tabel per gegevenssoort. | Iedereen die dezelfde tender in twee systemen wil narekenen | Na de deadline: één functie `voorstel(tendersoort, gegevenssoorten)` in `matrix.py`, de rest volgt die |
@@ -25,7 +25,7 @@ Stand: `origin/main` = `bfd68d4` (10 dec 2026, 01:19). PR 42: `origin/t3/seal-le
 | 10 | VEROUDERD | Terugval op formule v3 in `niveau.js`: bereikbaar alleen als `matrix.js` niet laadt. Geeft dan het streefniveau als niveau en kan onder 2 uitkomen. | Niemand zolang beide scripts laden (gecontroleerd, ook in `dist`) | Laten staan; kopcommentaar in `test_vijfstappen.js` bijwerken |
 | 11 | VEROUDERD | `bereken.py`: `MATRIX` is gelijk aan `matrix-k-d.yaml`, maar wordt alleen in `test_bereken.py` gebruikt. `matrix_klasse` leidt K anders af (uit de formule). | Niemand in productie | Regel commentaar: "alleen voor de test" |
 | 12 | VERSCHIL | PR 42: het niveauprofiel volgt de matrix, de selectie van eisen volgt nog `selectie.niveau` (BAG: profiel 3, eisen van 2). Bekend en getest in PR 42. | PR 42 na merge | Laten staan, wel noemen bij de merge |
-| 13 | OK | `matrix-regels.js` en `matrix-verwachtingen.json` zijn byte-gelijk aan een verse generatie; `site/dist` bevat de huidige scripts. | | |
+| 13 | OK | `matrix-regels.js` en `matrix-verwachtingen.json` zijn byte-gelijk aan een verse generatie; `sites/wizard/dist` bevat de huidige scripts. | | |
 | 14 | OK | DigiD (eis 3, streef 4) en hosting 126 applicaties (eis 3, streef 4) uit WERKSTAND kloppen met de matrix. | | |
 
 ## 1. Uitputtende vergelijking: OK
@@ -56,7 +56,7 @@ De 30 foutgevallen (geen van B3, B4, B7 ingevuld) weigeren alle drie.
 
 | Invoer | `matrix.py` | Site | Systeem (PR 42) |
 |---|---|---|---|
-| Tendersoort (107) uit `kd-per-soort.yaml` | nee. Alleen `site/tools/maak_matrix.py` en `site/tests/maak_matrix_verwachtingen.py` lezen dit bestand; de samenstelling staat in de testgenerator (regel 29-35), niet in de referentie | ja, `voorstel()` | nee |
+| Tendersoort (107) uit `kd-per-soort.yaml` | nee. Alleen `sites/wizard/tools/maak_matrix.py` en `sites/wizard/tests/maak_matrix_verwachtingen.py` lezen dit bestand; de samenstelling staat in de testgenerator (regel 29-35), niet in de referentie | ja, `voorstel()` | nee |
 | Gegevenssoort naar D (`d_per_gegevenssoort`) | nee | ja | nee; D alleen uit V1-V8 en kenmerken |
 | V-vragen, BSN-aantal, bijzonder, financieel | ja | functie bestaat, geen scherm roept haar aan | ja, via `casus.kd` |
 | Integriteit, wettelijk minimum | ja | functie bestaat, `voorstel()` geeft ze niet door | ja |
@@ -79,25 +79,25 @@ In de vergelijking van de tendersoorten heb ik het systeem daarom gevoed met de 
 - `seal-formule/bereken.py:306` `MATRIX`: alle 16 cellen gelijk aan `matrix-k-d.yaml`.
 - Gebruik: alleen `matrix_klasse` (`bereken.py:314`), en die wordt alleen aangeroepen in `seal-formule/test_bereken.py:475-492`. Geen scherm, geen script, geen site-bestand gebruikt haar.
 - `matrix_klasse` bepaalt K uit de uitvalimpact van formule v3, niet uit stap 0 en de B-vragen. Het is een tweede definitie van K, maar zonder gebruiker.
-- Er is een derde matrix: `seal-formule/seal-formule.yaml:399-407`. Cel K1 × D1 is daar 1, met "uitzondering: K1 x D1 is 0". De toelichting zegt dat `test_bereken.py` toetst dat cel en formule gelijk zijn; die test gebruikt `bereken.MATRIX`, niet deze cellen. Het blok komt niet in `site/js/sealformule-regels.js`.
+- Er is een derde matrix: `seal-formule/seal-formule.yaml:399-407`. Cel K1 × D1 is daar 1, met "uitzondering: K1 x D1 is 0". De toelichting zegt dat `test_bereken.py` toetst dat cel en formule gelijk zijn; die test gebruikt `bereken.MATRIX`, niet deze cellen. Het blok komt niet in `sites/wizard/js/sealformule-regels.js`.
 
-## 3. `site/js/matrix-regels.js` is bij
+## 3. `sites/wizard/js/matrix-regels.js` is bij
 
 ```
-$ (kopie) python site/tools/maak_matrix.py && cmp kopie/site/js/matrix-regels.js site/js/matrix-regels.js
+$ (kopie) python sites/wizard/tools/maak_matrix.py && cmp kopie/site/js/matrix-regels.js sites/wizard/js/matrix-regels.js
 matrix-regels.js IS BIJ (byte-gelijk)
-$ (kopie) python site/tests/maak_matrix_verwachtingen.py && cmp ...
+$ (kopie) python sites/wizard/tests/maak_matrix_verwachtingen.py && cmp ...
 {'seal': 768, 'k': 200, 'd': 51, 'voorstel': 642}
 matrix-verwachtingen.json IS BIJ
 ```
 
-`site/dist/index.html` en `site/dist/ambtenaar.html` bevatten de huidige `matrix-regels.js`, `matrix.js`, `niveau.js`, `eenvoudig.js`, `casussen.js` en `indeling.js` letterlijk.
+`sites/wizard/dist/index.html` en `sites/wizard/dist/ambtenaar.html` bevatten de huidige `matrix-regels.js`, `matrix.js`, `niveau.js`, `eenvoudig.js`, `casussen.js` en `indeling.js` letterlijk.
 
 Wel een gat: geen test bewaakt dit. Wie `kd-per-soort.yaml` of `matrix-k-d.yaml` wijzigt en de twee generatoren niet draait, houdt groene sitetests met verouderde regels. PR 42 doet dit beter (sha256 van de bronnen in de fixture).
 
 ## 4. Welke weg neemt de site echt
 
-**Wizard (`site/index.html`, `niveau.js:116-125`).**
+**Wizard (`sites/wizard/index.html`, `niveau.js:116-125`).**
 1. De gebruiker kiest de soort tender (`aankoop.tender`) en levert kolommen aan. De organisatiegroep gaat mee maar de matrix gebruikt haar niet.
 2. Elke kolom krijgt een soort uit de indeling (`openbaar`, `wettelijk`, `persoonsgegevens`, `bijzonder`, `staatsgeheim`).
 3. `matrixDatasoorten` (`niveau.js:104-112`) geeft die soorten door. Brengt een koppelsleutel (kruisbesmetting) een kolom op klasse 3 zonder dat een soort dat doet, dan telt dat als `identificatienummer` (D3).
@@ -105,7 +105,7 @@ Wel een gat: geen test bewaakt dit. Wie `kd-per-soort.yaml` of `matrix-k-d.yaml`
 5. D4 kan in de wizard alleen via de soort `staatsgeheim`. `levensgevaar` bestaat daar niet.
 6. Soort `anders` of leeg met kolommen: K4 met melding twijfel, eis 3, streef 4.
 
-**Eenvoudige site (`site/ambtenaar.html`, `eenvoudig.js:92-96`).**
+**Eenvoudige site (`sites/wizard/ambtenaar.html`, `eenvoudig.js:92-96`).**
 1. De gebruiker typt of plakt tekst. `CS.herkenning.tender` kiest de soort; trefwoorden kiezen de gegevenssoorten (zes, waaronder `identificatienummer` en `levensgevaar`; geen `wettelijk`). Beide zijn met de hand te verbeteren.
 2. Dezelfde `CS.matrix.voorstel`. Zonder soort is er geen voorstel.
 
@@ -177,7 +177,7 @@ bag zonder adreskolommen -> K2 D2 eis 2 streef 2 eisen 66
 
 ```
 seal-formule: pytest test_matrix.py test_bereken.py  -> 165 passed
-site/tests: test_matrix 11 ok | test_sealformule 1 ok | test_vijfstappen 13 ok | test_eenvoudig 16 geslaagd, 0 mislukt
+sites/wizard/tests: test_matrix 11 ok | test_sealformule 1 ok | test_vijfstappen 13 ok | test_eenvoudig 16 geslaagd, 0 mislukt
             (ook gedraaid) test_gegevensroute 13 | test_indeling 60 | test_selectie 8 | test_demo 2
 PR 42 (git archive naar een tijdelijke map): node --test test/matrix-kd.test.js -> 10 pass; ook met seal-formule van main eronder 10 pass
 ```
@@ -266,7 +266,7 @@ for s0, f, b, vt, verz, atlas, vi, integ in c_gevallen:
     s = matrix.seal(k, d, atlas, integ, None, verz, vt)
     regels_out.append(f"C K{k} D{d} {s['eis']} {s['streef']} {','.join(km + dm)} {h(kr + dr + s['redenen'])}")
 # ---- tendersoorten: 107 x alle 128 deelverzamelingen van de gegevenssoorten (matrix.py kent kd-per-soort.yaml zelf NIET:
-#      deze samenstelling is die van site/tests/maak_matrix_verwachtingen.py)
+#      deze samenstelling is die van sites/wizard/tests/maak_matrix_verwachtingen.py)
 ks = yaml.safe_load((REPO / "seal-formule" / "kd-per-soort.yaml").read_text(encoding="utf-8"))
 dgs = ks["d_per_gegevenssoort"]; namen = list(dgs)
 t_gevallen = []
@@ -293,7 +293,7 @@ print({"K": len(k_gevallen), "S": len(s_gevallen), "D": 4 ** 8 * len(KENM), "C":
 ### `reken.mjs`
 
 ```js
-// Rekent gevallen.json door met de site (site/js/matrix.js) en met het systeem (PR 42, matrix-kd.mjs).
+// Rekent gevallen.json door met de site (sites/wizard/js/matrix.js) en met het systeem (PR 42, matrix-kd.mjs).
 // Gebruik: node reken.mjs <repo> <werkmap>
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
@@ -301,7 +301,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 const [repo, werk] = process.argv.slice(2);
 const require = createRequire(import.meta.url);
-['tendersoorten', 'matrix-regels', 'matrix'].forEach((f) => require(path.join(repo, 'site/js', f + '.js')));
+['tendersoorten', 'matrix-regels', 'matrix'].forEach((f) => require(path.join(repo, 'sites/wizard/js', f + '.js')));
 const M = globalThis.CS.matrix;
 const P = await import(path.join(werk, 'pr42/src/matrix-kd.mjs'));
 const G = JSON.parse(fs.readFileSync(path.join(werk, 'gevallen.json'), 'utf8'));
@@ -388,7 +388,7 @@ const repo = process.argv[2];
 global.window = global;
 ['organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'tendersoorten', 'tenderinvoer', 'vertaler',
   'sjabloon-teksten', 'sjabloon', 'selectieregels', 'selectie', 'sealformule-regels', 'sealformule', 'herkenning', 'matrix-regels', 'matrix', 'niveau', 'ons-systeem', 'casussen', 'app', 'geheugen', 'schermen-a', 'schermen-b',
-  'register', 'bijlagen-data', 'eenvoudig'].forEach((f) => require(path.join(repo, 'site/js', f + '.js')));
+  'register', 'bijlagen-data', 'eenvoudig'].forEach((f) => require(path.join(repo, 'sites/wizard/js', f + '.js')));
 const CS = globalThis.CS, N = CS.niveau, T = CS.eenvoudig._test;
 function eenvoudig(x) {
   const s = { stap: 1, org: '', naam: '', richtlijnen: '', bestand: '', tender: '', tenderHand: false, gegevens: {}, gegevensHand: false, niveauOk: false, afwijking: null, weg: {}, toe: [], aftekenaar: 'A', functie: '' };
@@ -425,7 +425,7 @@ console.log(JSON.stringify(uit, null, 1));
 const path = require('path'); const repo = process.argv[2]; global.window = global;
 ['organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'tendersoorten', 'tenderinvoer', 'vertaler',
   'sjabloon-teksten', 'sjabloon', 'selectieregels', 'selectie', 'sealformule-regels', 'sealformule', 'herkenning', 'matrix-regels', 'matrix', 'niveau', 'ons-systeem', 'casussen', 'app', 'geheugen', 'schermen-a', 'schermen-b',
-  'register', 'bijlagen-data', 'eenvoudig'].forEach((f) => require(path.join(repo, 'site/js', f + '.js')));
+  'register', 'bijlagen-data', 'eenvoudig'].forEach((f) => require(path.join(repo, 'sites/wizard/js', f + '.js')));
 const CS = globalThis.CS, N = CS.niveau, T = CS.eenvoudig._test;
 for (const id of ['bag', 'zaaksysteem', 'standaardsoftware']) {
   const c = CS.casussen.find((x) => x.id === id), st = CS.nieuweState(); CS.laadCasus(st, c);
@@ -528,7 +528,7 @@ for (const f of fs.readdirSync(path.join(werk, 'pr42/casussen'))) {
 // Proef in het geheugen (wijzigt geen bestand): wat geeft de wizard als de casus anders is ingevuld? node proef-herstel.cjs <repo>
 const path = require('path'); const repo = process.argv[2]; global.window = global;
 ['organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'tendersoorten', 'tenderinvoer', 'vertaler',
-  'sjabloon-teksten', 'sjabloon', 'selectieregels', 'selectie', 'sealformule-regels', 'sealformule', 'herkenning', 'matrix-regels', 'matrix', 'niveau', 'ons-systeem', 'casussen', 'app', 'geheugen', 'schermen-a', 'schermen-b'].forEach((f) => require(path.join(repo, 'site/js', f + '.js')));
+  'sjabloon-teksten', 'sjabloon', 'selectieregels', 'selectie', 'sealformule-regels', 'sealformule', 'herkenning', 'matrix-regels', 'matrix', 'niveau', 'ons-systeem', 'casussen', 'app', 'geheugen', 'schermen-a', 'schermen-b'].forEach((f) => require(path.join(repo, 'sites/wizard/js', f + '.js')));
 const CS = globalThis.CS, N = CS.niveau;
 function draai(naam, c) { const st = CS.nieuweState(); CS.laadCasus(st, c); const v = N.zorg(st); N.bevestig(st); console.log(naam, '-> K' + v.K, 'D' + v.D, 'eis', v.niveau, 'streef', v.streef, 'eisen', N.selecteer(st).gekozen.length); }
 const kopie = (id) => JSON.parse(JSON.stringify(CS.casussen.find((x) => x.id === id)));
@@ -575,7 +575,7 @@ p("S vt=9", lambda: matrix.seal(2, 3, vervangtijd_band=9)["streef"])
 // Dezelfde randgevallen voor de site en PR 42. node rand.mjs <repo> <werkmap>
 import { createRequire } from 'node:module'; import path from 'node:path';
 const [repo, werk] = process.argv.slice(2); const require = createRequire(import.meta.url);
-['matrix-regels', 'matrix'].forEach((f) => require(path.join(repo, 'site/js', f + '.js')));
+['matrix-regels', 'matrix'].forEach((f) => require(path.join(repo, 'sites/wizard/js', f + '.js')));
 const M = globalThis.CS.matrix, P = await import(path.join(werk, 'pr42/src/matrix-kd.mjs'));
 const N = {}; for (let i = 1; i <= 8; i++) N['V' + i] = 'nee';
 const p = (naam, f, g) => { const r = (h) => { try { return String(h()); } catch (e) { return 'FOUT'; } }; console.log(naam, '-> site', r(f), '| pr42', r(g)); };

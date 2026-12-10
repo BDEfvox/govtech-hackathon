@@ -18,7 +18,7 @@ var h = CS.eisenRapport.html(st, false);
 is('Word-bestand is een zip', (function () { var b = CS.eisenRapport.docxBytes(st); return b && b[0] === 0x50 && b[1] === 0x4b; })());
 is('huisstijl Den Haag', CS.eisenRapport.huisstijl(st).kleur === '238541' && CS.eisenRapport.huisstijl(st).font === 'Georgia' && CS.eisenRapport.huisstijl(st).fontKop === 'Arial');
 // Huisstijl in de demo = officiele waarden met bron in database/huisstijlen.json.
-var HSDB = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'database', 'huisstijlen.json'), 'utf8'));
+var HSDB = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'database', 'huisstijlen.json'), 'utf8'));
 is('huisstijl gelijk aan database/huisstijlen.json (kleur, letter) met bron per waarde', Object.keys(HSDB).every(function (n) {
   var org = n === 'Rijksoverheid' ? 'Ministerie van BZK' : n, h = CS.eisenRapport.huisstijl({ aankoop: { organisatie: org, organisatieGroep: n === 'Rijksoverheid' ? 'ministerie' : 'gemeente' } }), d = HSDB[n];
   return h.naam === n && h.kleur === d.kleur && h.kleur2 === d.kleur2 && h.font === d.font && h.fontKop === d.font_kop && d.bron_per_waarde.kleur.bron && d.bron_per_waarde.font.bron && /^logos\/.+\.svg$/.test(d.logo) && d.bron_per_waarde.logo.url;
@@ -49,8 +49,8 @@ is('elke gekozen eis heeft een openbare bron uit de database', s.eisen.every(fun
 is('rapport linkt naar bronnen', /<a href="https:\/\/[^"]+"[^>]*>AVG/.test(h));
 is('Den Haag: partijzin uit de database', /artikel 10:3 Algemene wet bestuursrecht/.test(CS.eisenRapport.huisstijl(st).partij));
 (function () {
-  var fs = require('fs'), pad = require('path').join(__dirname, '..', '..', 'site', 'js', 'eisendatabase.js');
-  if (fs.existsSync(pad)) is('demo/js/eisendatabase.js gelijk aan site/js/eisendatabase.js', fs.readFileSync(pad, 'utf8') === fs.readFileSync(require('path').join(__dirname, '..', 'js', 'eisendatabase.js'), 'utf8'));
+  var fs = require('fs'), pad = require('path').join(__dirname, '..', '..', 'wizard', 'js', 'eisendatabase.js');
+  if (fs.existsSync(pad)) is('sites/demo/js/eisendatabase.js gelijk aan sites/wizard/js/eisendatabase.js', fs.readFileSync(pad, 'utf8') === fs.readFileSync(require('path').join(__dirname, '..', 'js', 'eisendatabase.js'), 'utf8'));
 })();
 // Jury: twee voorbeelden op hetzelfde niveau met een andere set (BAG en GGD-HN, zoals contracten/casussen/ggd-hn.md).
 var ggd = CS.eisenRapport.selectie({ aankoop: { tender: 'ict-werkplek', scope: 'standaardsoftware', organisatie: 'GGD Hollands Noorden' }, groepen: { persoonsgegevens: {} }, kolommen: [] });
@@ -73,7 +73,7 @@ if (fout) { console.log(fout + ' test(s) mislukt'); process.exit(1); } else cons
 
 // Zetspiegel van het Word-contract gelijk aan database/huisstijlen.json (gemeten in echte TenderNed-stukken).
 (function () {
-  var db = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'database', 'huisstijlen.json'), 'utf8'));
+  var db = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'database', 'huisstijlen.json'), 'utf8'));
   Object.keys(db).forEach(function (org) {
     var z = db[org].zetspiegel, src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'eisenrapport.js'), 'utf8');
     var m = JSON.parse(src.match(/var ZET = (\{.*\});/)[1])[org];

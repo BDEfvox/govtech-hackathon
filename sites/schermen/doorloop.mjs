@@ -1,13 +1,13 @@
-// Doorloop van de ingang (schermen/index.html) in headless Chrome, via file:// en via een server, op 1280 en 390 breed.
+// Doorloop van de ingang (sites/schermen/index.html) in headless Chrome, via file:// en via een server, op 1280 en 390 breed.
 // Controleert: geen consolefouten, niets te breed, elke link wijst naar een bestaand scherm, en de stand die de
 // pagina toont klopt met wat er in de gedeelde opslag staat (leeg, voorbeeld-Kantoor, een dossier, opnieuw beginnen).
-//   node schermen/doorloop.mjs [--fotos]
+//   node sites/schermen/doorloop.mjs [--fotos]
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { startChrome, startServer, Tab } from './gedeeld/chrome.mjs';
 
-const HIER = path.dirname(fileURLToPath(import.meta.url)), WORTEL = path.dirname(HIER);
+const HIER = path.dirname(fileURLToPath(import.meta.url)), WORTEL = path.resolve(HIER, '..', '..');
 const FOTOS = process.argv.includes('--fotos');
 let fouten = 0, controles = 0;
 function controleer(waar, wat) { controles++; if (!waar) { fouten++; console.log('  FOUT: ' + wat); } }
@@ -15,7 +15,7 @@ function controleer(waar, wat) { controles++; if (!waar) { fouten++; console.log
 const { cdp, stop } = await startChrome();
 const server = await startServer(WORTEL);
 try {
-  for (const [soort, adres] of [['bestand', pathToFileURL(path.join(HIER, 'index.html')).href], ['server', server.basis + '/schermen/index.html']]) {
+  for (const [soort, adres] of [['bestand', pathToFileURL(path.join(HIER, 'index.html')).href], ['server', server.basis + '/sites/schermen/index.html']]) {
     for (const [breedte, hoogte] of [[1280, 800], [390, 844]]) {
       const t = await Tab.nieuw(cdp, breedte, hoogte), waar = soort + ' ' + breedte + ': ';
       await t.gaSchoon(adres);

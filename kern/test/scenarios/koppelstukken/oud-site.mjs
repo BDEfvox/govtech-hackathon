@@ -1,6 +1,6 @@
-// Koppelstuk `oud-site`: roept de bestaande logica in site/js/ aan zoals site/tests/hulp.js dat doet.
-// Twee ingangen: de wizard (site/index.html) en de eenvoudige site (site/ambtenaar.html).
-// Niets in site/ wordt gewijzigd. De modules draaien zonder browser; schermen worden als tekst weergegeven
+// Koppelstuk `oud-site`: roept de bestaande logica in sites/wizard/js/ aan zoals sites/wizard/tests/hulp.js dat doet.
+// Twee ingangen: de wizard (sites/wizard/index.html) en de eenvoudige site (sites/wizard/ambtenaar.html).
+// Niets in sites/wizard/ wordt gewijzigd. De modules draaien zonder browser; schermen worden als tekst weergegeven
 // (scherm.render) en de knoppen van de eenvoudige site worden via een kleine nagebootste pagina aangeroepen,
 // zodat de echte controles van de site gelden en niet een kopie ervan in dit bestand.
 //
@@ -16,7 +16,7 @@ let CS = null, H = null;
 function laadSite() {
   if (CS) return CS;
   globalThis.window = globalThis;
-  H = vereis(path.join(REPO, 'site', 'tests', 'hulp.js'));
+  H = vereis(path.join(REPO, 'sites', 'wizard', 'tests', 'hulp.js'));
   CS = H.laad('wizard');
   H.laad(['kantoor', 'kantoor-status', 'register', 'bijlagen-data', 'leren', 'verfijningen', 'eenvoudig'], { optioneel: ['kantoor-status', 'leren'] });   // leren.js is op 10 december uit de site gehaald
   return CS;
@@ -105,7 +105,7 @@ function selectieSessie(invoer) {
 
 // ------------------------------------------------------------------ wizard
 // Een kolomkop per gegevenssoort, voor scenario's die alleen gegevenssoorten noemen. De wizard deelt de kolom zelf in;
-// 'identificatienummer' en 'levensgevaar' bestaan daar niet als soort (site/js/schermen-a.js:57-62), dus daar bepaalt
+// 'identificatienummer' en 'levensgevaar' bestaan daar niet als soort (sites/wizard/js/schermen-a.js:57-62), dus daar bepaalt
 // de eigen indeling van de wizard wat ermee gebeurt.
 const KOLOM_PER_GEGEVENSSOORT = {
   openbaar: 'publicatiedatum', wettelijk: 'inschrijfprijs', persoonsgegevens: 'achternaam', identificatienummer: 'bsn',
@@ -131,12 +131,12 @@ function wizardState(invoer) {
     tender, kolommen: namen });
   st.aankoop.naam = invoer.naam || '';
   st.aankoop.richtlijnen = invoer.richtlijnen || '';
-  // Een soort die de wizard kent, kiest de ambtenaar op het controlescherm (site/js/schermen-a.js:1863).
+  // Een soort die de wizard kent, kiest de ambtenaar op het controlescherm (sites/wizard/js/schermen-a.js:1863).
   if (!kolomInvoer) soorten.forEach((s, i) => { if (WIZARD_SOORTEN.includes(s) && st.kolommen[i]) st.kolommen[i].soort = s; });
   else kolomInvoer.forEach((k, i) => { if (k.soort && st.kolommen[i]) { st.kolommen[i].soort = k.soort; st.kolommen[i].handmatig = true; } });
   // De wizard vraagt de ambtenaar ook zelf naar de kritikaliteit (ondersteunend, kern, kritiek).
   if (invoer.kritikaliteitVolgensAmbtenaar) st.aankoop.kritikaliteit = invoer.kritikaliteitVolgensAmbtenaar;
-  // Scope en omvang: alleen wat de wizard buiten een voorbeeldcasus kan vastleggen (site/js/niveau.js:201-207).
+  // Scope en omvang: alleen wat de wizard buiten een voorbeeldcasus kan vastleggen (sites/wizard/js/niveau.js:201-207).
   const sc = invoer.scope || {};
   if (lijst(sc.omvang).length || sc.applicaties != null) {
     st.invoer.waarden = {};
@@ -163,7 +163,7 @@ function wizardSessie(invoer) {
   for (const h of lijst(invoer.handelingen)) {
     if (h.wat === 'niveau-bevestigen') { uitkomsten.push({ aanvaard: N.bevestig(st) }); continue; }
     if (h.wat === 'niveau-kiezen') {
-      // Het niveauscherm roept alleen bevestig en kies aan (site/js/schermen-b.js:957-960); er is geen veld voor een reden.
+      // Het niveauscherm roept alleen bevestig en kies aan (sites/wizard/js/schermen-b.js:957-960); er is geen veld voor een reden.
       uitkomsten.push({ aanvaard: N.kies(st, 'seal' + h.niveau) === true });
       continue;
     }
@@ -194,7 +194,7 @@ function wizardSessie(invoer) {
       continue;
     }
     if (h.wie === 'kantoor' || h.wat === 'kantoor-besluit') {
-      uitkomsten.push({ ontbreekt: 'de wizard kan geen besluit van het Kantoor ontvangen: de status komt bij het bouwen uit site/js/kantoor-status.js, in de browser kan niemand goedkeuren (docs/controles/werking-site.md:38)' });
+      uitkomsten.push({ ontbreekt: 'de wizard kan geen besluit van het Kantoor ontvangen: de status komt bij het bouwen uit sites/wizard/js/kantoor-status.js, in de browser kan niemand goedkeuren (docs/controles/werking-site.md:38)' });
       continue;
     }
     throw new KoppelstukFout(`onbekende handeling voor de wizard: ${h.wat}`);
@@ -257,7 +257,7 @@ function wizardSessie(invoer) {
     // De wizard kent geen oordeel van het Kantoor over de bibliotheek: downloaden kan zodra er een niveau is.
     'status.definitiefZonderKantoor': () => heeftNiveau() && K.magDownloaden(K.vanState(st)).mag,
     'kantoor.open': () => K.aantal(K.vanState(st)) + (z.afwijking ? 1 : 0),
-    // Eisen die al "bij het Kantoor" heten zonder dat deze ambtenaar iets deed (uit site/js/kantoor-status.js).
+    // Eisen die al "bij het Kantoor" heten zonder dat deze ambtenaar iets deed (uit sites/wizard/js/kantoor-status.js).
     'kantoor.vooringevuld': () => sel().gekozen.filter((g) => K.eisOpen(g.id)).length,
     'botsing.aantal': () => ontbreekt('de wizard doet niets met de richtlijnen: geen melding dat de SEAL-eis voorgaat (docs/controles/werking-site.md:117-119)'),
     'kantoor.besluitVerwerkt': () => { besluitNodig(); return true; },
@@ -278,7 +278,7 @@ function wizardSessie(invoer) {
 const EENVOUDIG_SOORTEN = ['openbaar', 'persoonsgegevens', 'identificatienummer', 'bijzonder', 'levensgevaar', 'staatsgeheim'];
 let pagina = null;   // nagebootste pagina voor de knoppen van de eenvoudige site
 
-// Bootst alleen na wat site/js/eenvoudig.js van de pagina vraagt: velden met een waarde, keuzerondjes en het hoofdvak.
+// Bootst alleen na wat sites/wizard/js/eenvoudig.js van de pagina vraagt: velden met een waarde, keuzerondjes en het hoofdvak.
 function maakPagina() {
   const luisteraars = {};
   const velden = {}, rondjes = {};
@@ -368,7 +368,7 @@ function eenvoudigSessie(invoer) {
       pagina.klik('weg-opslaan', { 'data-id': e.id }, { velden: { 'e-reden-e': h.reden || '' }, rondjes: { 'e-soort-e': soortRadio(h.soort) } });
       const na = T.eisenlijst();
       // Aanvaard als de site de afwijking echt verwerkt: de eis is weg, of (kern-eis) wacht op het Kantoor.
-      // Een wettelijke eis blijft staan, ook als de site de reden opslaat (site/js/eenvoudig.js:152).
+      // Een wettelijke eis blijft staan, ook als de site de reden opslaat (sites/wizard/js/eenvoudig.js:152).
       uitkomsten.push({ aanvaard: na.weg.length > voor.weg.length, eis: e.id });
       continue;
     }
@@ -407,7 +407,7 @@ function eenvoudigSessie(invoer) {
     'niveau.geldend': met(() => { besluitNodig(); vs(); return T.niveau().eis; }),
     'niveau.twijfel': met(() => !!vs().twijfel),
     'niveau.uitleg': met(() => lijst(vs().uitleg).join(' ')),
-    // Het afwijkformulier biedt 2, 3 en 4 aan; lager bestaat niet (site/js/eenvoudig.js, scherm 2).
+    // Het afwijkformulier biedt 2, 3 en 4 aan; lager bestaat niet (sites/wizard/js/eenvoudig.js, scherm 2).
     'niveau.aangeboden': met(() => { T.S.stap = 2; pagina.klik('afwijking-open'); return [...pagina.html().matchAll(/name="e-naar" value="(\d)"/g)].map((x) => Number(x[1])); }),
     'eisen.aantal': met(metScope(() => T.eisenlijst().eisen.length)),
     'eisen.ids': met(metScope(() => T.eisenlijst().eisen.map((e) => e.id))),
@@ -425,13 +425,13 @@ function eenvoudigSessie(invoer) {
     'document.tekst': met(() => rapport()),
     'export.aantal': () => ontbreekt('de eenvoudige site heeft geen gegevensexport van de eisenset (alleen rapport, Word en de aanvraag voor het Kantoor)'),
     'export.bevatToegevoegd': () => ontbreekt('de eenvoudige site heeft geen gegevensexport van de eisenset (alleen rapport, Word en de aanvraag voor het Kantoor)'),
-    // Definitief = de stempel "Gereed" op het rapport; "Concept" is niet definitief (site/js/eenvoudig.js:347-350).
+    // Definitief = de stempel "Gereed" op het rapport; "Concept" is niet definitief (sites/wizard/js/eenvoudig.js:347-350).
     'status.definitiefMag': met(() => { besluitNodig(); if (!T.voorstel()) return false; return /r-stempel">Gereed</.test(rapport()); }),
     'status.conceptMag': met(() => !!T.voorstel()),
     // De eenvoudige site kent geen oordeel van het Kantoor over de bibliotheek: de stempel hangt er niet van af.
     'status.definitiefZonderKantoor': met(() => !!T.voorstel() && /r-stempel">Gereed</.test(rapport())),
     'kantoor.open': met(() => T.bijKantoor().length),
-    'kantoor.vooringevuld': () => 0,   // de eenvoudige site laadt kantoor-status.js niet (site/ambtenaar.html)
+    'kantoor.vooringevuld': () => 0,   // de eenvoudige site laadt kantoor-status.js niet (sites/wizard/ambtenaar.html)
     'botsing.aantal': met(() => T.botsingen().length),
     'kantoor.besluitVerwerkt': () => { besluitNodig(); return true; },
     'kantoor.voorBibliotheek': () => { besluitNodig(); return 0; },

@@ -1,5 +1,5 @@
 'use strict';
-// Draait alle test_*.js bestanden in site/tests/ in een eigen proces en geeft een overzicht.
+// Draait alle test_*.js bestanden in sites/wizard/tests/ in een eigen proces en geeft een overzicht.
 var fs = require('fs');
 var path = require('path');
 var cp = require('child_process');

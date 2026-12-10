@@ -1,5 +1,5 @@
 // Eigen matrix K x D (zie seal-formule/MATRIX-K-D.md): kritikaliteit K1-K4 en gegevens D1-D4 geven het SEAL-niveau 2-4.
-// Overzetting van seal-formule/matrix.py; de regels staan in matrix-regels.js (gegenereerd door site/tools/maak_matrix.py).
+// Overzetting van seal-formule/matrix.py; de regels staan in matrix-regels.js (gegenereerd door sites/wizard/tools/maak_matrix.py).
 // K en D staan vast per soort applicatie (kd-per-soort.yaml); de ambtenaar kiest alleen de soort en de gegevens.
 // Vaste regels, geen taalmodel. Concept, opgesteld met behulp van AI; niet getoetst door een jurist of inkoopdeskundige.
 (function (root) {

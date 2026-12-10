@@ -12,4 +12,4 @@ Opgehaald 10 december 2026. Alleen voor de demo: gebruik van een logo vraagt alt
 
 De .png is uit de .svg gemaakt (Chromium, transparante achtergrond, bijgesneden). Rijksoverheid is alleen het lint; de naam van het ministerie staat ernaast in de kop.
 
-`python3 database/logos/maak_logos_js.py` zet de logo's in `demo/js/logos.js` (scherm, print en Word van de demo). `contracten/conceptovereenkomst/maak.py` gebruikt de .png op het voorblad en in de kop.
+`python3 database/logos/maak_logos_js.py` zet de logo's in `sites/demo/js/logos.js` (scherm, print en Word van de demo). `contracten/conceptovereenkomst/maak.py` gebruikt de .png op het voorblad en in de kop.

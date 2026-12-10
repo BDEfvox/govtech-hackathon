@@ -1,6 +1,6 @@
 # Herkenning uit vrije tekst. Vaste regels, geen taalmodel; een voorstel is nooit een keuze.
 #
-# Tendersoorten: er is geen handgeschreven lijst. Net als site/js/herkenning.js leidt de bouw de woorden af uit de naam en
+# Tendersoorten: er is geen handgeschreven lijst. Net als sites/wizard/js/herkenning.js leidt de bouw de woorden af uit de naam en
 # de datasoorten in contracten/generator/bron/tendersoorten.yaml (kleine letters zonder accenten, minstens vier tekens,
 # geen stopwoord, geen getal, ontdubbeld op woordstam). In de bundel: herkenning.soorten.<id> = alle woorden,
 # herkenning.naamwoorden.<id> = de woorden uit de naam (die tellen in de site drie keer zo zwaar).
@@ -11,7 +11,7 @@ stopwoorden: >
   binnen eventueel inclusief gemeente organisatie diensten dienst nieuwe nieuw gaan graag eisen eis richtlijnen tender
 extra: {}
 
-# Richtlijnen in de omschrijving die tegen een beschermingseis ingaan (site/js/eenvoudig.js BOTSING, de voorlopige kern
+# Richtlijnen in de omschrijving die tegen een beschermingseis ingaan (sites/wizard/js/eenvoudig.js BOTSING, de voorlopige kern
 # BOTSINGEN). Alleen een melding: de eis gaat altijd voor. De melding is: 'Uw omschrijving noemt "<gevonden woord>". <tekst>'
 # trefwoorden: zelfde schrijfwijze als in gegevenssoorten.yaml (* aan het eind = elk vervolg).
 botsingen:

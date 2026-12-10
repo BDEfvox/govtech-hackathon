@@ -13,7 +13,7 @@
   function zeg(tekst) { if (meld.textContent !== tekst) meld.textContent = tekst; }
   if (!Kern) { hoofd.textContent = 'De kern is niet geladen (kern/dist/kern.js ontbreekt).'; return; }
   var Opslag = window.Opslag;
-  if (!Opslag) { hoofd.textContent = 'De gedeelde opslag is niet geladen (schermen/gedeeld/opslag.js ontbreekt).'; return; }
+  if (!Opslag) { hoofd.textContent = 'De gedeelde opslag is niet geladen (sites/schermen/gedeeld/opslag.js ontbreekt).'; return; }
   var N = Kern.naslag();
   // Alleen schermtoestand: de naam van de gebruiker en per dossier welke vragen al zijn gesteld.
   // Dossier en Kantoor staan uitsluitend in de gedeelde opslag.

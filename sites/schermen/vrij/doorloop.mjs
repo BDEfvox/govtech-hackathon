@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Doorloop van de variant "vrij" (zes zinnen) in headless Chrome, zonder afhankelijkheden.
 //
-//   node schermen/vrij/doorloop.mjs            alles: standaardtaak op 1280×800 en 390×844 (file:// en http), controles, maat
-//   node schermen/vrij/doorloop.mjs --fotos    schrijft ook schermfotos/ en maat.json (zonder deze vlag niets in de repository)
-//   node schermen/vrij/doorloop.mjs --kort     alleen de standaardtaak op 1280×800 via file:// (snel, geen schermfoto's)
+//   node sites/schermen/vrij/doorloop.mjs            alles: standaardtaak op 1280×800 en 390×844 (file:// en http), controles, maat
+//   node sites/schermen/vrij/doorloop.mjs --fotos    schrijft ook schermfotos/ en maat.json (zonder deze vlag niets in de repository)
+//   node sites/schermen/vrij/doorloop.mjs --kort     alleen de standaardtaak op 1280×800 via file:// (snel, geen schermfoto's)
 //
 // De standaardtaak begint met een lege opslag en gaat van "wat koopt u in" tot de download van het Word-bestand;
 // elke klik is een echte muisklik, elke toets een echte toetsaanslag. Dezelfde handelingen draaien rechtstreeks
@@ -15,10 +15,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { startChrome, startServer, Tab, slaap, zetDownloads, volgendeDownload } from '../gedeeld/chrome.mjs';
-import * as Kern from '../../kern/index.js';
+import * as Kern from '../../../kern/index.js';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
-const WORTEL = path.resolve(HIER, '..', '..');
+const WORTEL = path.resolve(HIER, '..', '..', '..');
 const FOTOS = path.join(HIER, 'schermfotos');
 const KORT = process.argv.includes('--kort');
 const SCHRIJF = process.argv.includes('--fotos') && !KORT;
@@ -226,7 +226,7 @@ const { cdp, stop } = await startChrome();
 const server = await startServer(WORTEL);
 downloadMap = await fs.mkdtemp(path.join(os.tmpdir(), 'doorloop-download-'));
 await zetDownloads(cdp, downloadMap);
-const HTTP = server.basis + '/schermen/vrij/index.html';
+const HTTP = server.basis + '/sites/schermen/vrij/index.html';
 const maten = {};
 // Een tweede tabblad speelt de jurist: het besluit gaat via de kern in de gedeelde opslag, zoals de werkbank doet.
 const alsJurist = (t2, uitkomst) => t2.evalueer((uitkomst) => {
@@ -309,7 +309,7 @@ try {
     // Het Kantoor in een ander tabblad: een vraag, een antwoord, een besluit; dit tabblad volgt zonder herladen.
     if (breedte === 1280) {
       const t2 = await Tab.nieuw(cdp, 1280, 800);
-      await t2.ga(via === 'file' ? WERKBANK : server.basis + '/schermen/werkbank/index.html');
+      await t2.ga(via === 'file' ? WERKBANK : server.basis + '/sites/schermen/werkbank/index.html');
       // De werkbank wordt in een andere ronde op de gedeelde opslag gezet; tot dan laadt de proef de opslag zelf.
       const werkbankDeelt = await t2.evalueer(() => !!window.Opslag);
       if (!werkbankDeelt) {

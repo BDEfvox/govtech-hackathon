@@ -1,6 +1,6 @@
 'use strict';
-// CS.matrix (site/js/matrix.js) geeft dezelfde uitkomsten als seal-formule/matrix.py.
-// De verwachtingen komen uit matrix.py (python3 site/tests/maak_matrix_verwachtingen.py) en staan in matrix-verwachtingen.json.
+// CS.matrix (sites/wizard/js/matrix.js) geeft dezelfde uitkomsten als seal-formule/matrix.py.
+// De verwachtingen komen uit matrix.py (python3 sites/wizard/tests/maak_matrix_verwachtingen.py) en staan in matrix-verwachtingen.json.
 var assert = require('assert');
 var path = require('path');
 var fs = require('fs');

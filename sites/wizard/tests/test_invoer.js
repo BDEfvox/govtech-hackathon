@@ -38,7 +38,7 @@ Object.keys(TI.perTender).forEach(function (g) { alle = alle.concat(TI.perTender
   });
 
   await test('yaml is de enige bron: het aantal tendersoorten komt overeen', function () {
-    var yamlPad = path.join(__dirname, '..', '..', 'contracten', 'regels', 'invoer-per-tendersoort.yaml');
+    var yamlPad = path.join(__dirname, '..', '..', '..', 'contracten', 'regels', 'invoer-per-tendersoort.yaml');
     if (!fs.existsSync(yamlPad)) { console.log('INFO: yaml niet gevonden, vergelijking overgeslagen'); return; }
     var tekst = fs.readFileSync(yamlPad, 'utf8');
     var aantalSoorten = (tekst.match(/^- id: /mg) || []).length;

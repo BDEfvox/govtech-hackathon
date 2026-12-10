@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Doorloop van de werkbank in headless Chrome (Chrome DevTools Protocol, geen afhankelijkheden; Node 22 of nieuwer).
 //
-//   node schermen/werkbank/doorloop.mjs            alles, zonder iets in de repository te schrijven
-//   node schermen/werkbank/doorloop.mjs --fotos    schrijft ook schermfotos/
-//   node schermen/werkbank/doorloop.mjs --chrome <pad>
+//   node sites/schermen/werkbank/doorloop.mjs            alles, zonder iets in de repository te schrijven
+//   node sites/schermen/werkbank/doorloop.mjs --fotos    schrijft ook schermfotos/
+//   node sites/schermen/werkbank/doorloop.mjs --chrome <pad>
 //
 // Elke doorloop begint met een lege opslag (een eigen browsercontext).
 // 1. De standaardtaak op 1280×800 en 390×844, via een lokale server en via file://: de voorbeeldzaken laden, zes
@@ -18,11 +18,11 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import * as Kern from '../../kern/index.js';
+import * as Kern from '../../../kern/index.js';
 import { startChrome, startServer, Tab, slaap, nieuweContext, sluitContext, zetDownloads, volgendeDownload } from '../gedeeld/chrome.mjs';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
-const REPO = path.resolve(HIER, '..', '..');
+const REPO = path.resolve(HIER, '..', '..', '..');
 const FOTOS = path.join(HIER, 'schermfotos');
 const arg = (naam) => { const i = process.argv.indexOf(naam); return i > 0 ? process.argv[i + 1] : undefined; };
 const CHROME = arg('--chrome');
@@ -435,7 +435,7 @@ try {
   server = await startServer(REPO);
   chrome = await startChrome({ chrome: CHROME, bestandstoegang: false });
   const { cdp } = chrome;
-  const viaServer = server.basis + '/schermen/werkbank/index.html';
+  const viaServer = server.basis + '/sites/schermen/werkbank/index.html';
   const viaBestand = pathToFileURL(path.join(HIER, 'index.html')).href;
   const BREED = { breedte: 1280, hoogte: 800 }, SMAL = { breedte: 390, hoogte: 844 };
 

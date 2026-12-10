@@ -13,7 +13,7 @@ Voor een demo: *Laad zes voorbeeldzaken* of *Gebruik het voorbeeld-Kantoor* (all
 
 **Openen.** Dubbelklik `index.html` (Chrome), of open het via een lokale server vanuit de hoofdmap. Geen bouwstap.
 
-**Bewijs.** `node schermen/werkbank/doorloop.mjs` (met `--fotos` schrijft hij ook `schermfotos/`; zonder die vlag
+**Bewijs.** `node sites/schermen/werkbank/doorloop.mjs` (met `--fotos` schrijft hij ook `schermfotos/`; zonder die vlag
 niets in de repository): 1280 en 390 pixels, via server en `file://`, met een tweede tabblad
 als ambtenaar. Opslag, niveau, telling, poort en Word-bestand worden naast `kern/index.js` gelegd.
 

@@ -9,7 +9,7 @@ Bovenaan altijd: Download Word, Afdrukken (het document zonder bediening) en het
 Het Kantoor beslist op `../werkbank/`; besluiten en vragen komen vanzelf in beeld (gedeelde opslag). Zolang het Kantoor leeg is, kan voor een demo het voorbeeld-Kantoor.
 
 **Openen.** Dubbelklik `index.html` (Chrome), of start een server in de hoofdmap en open `/schermen/document/`.
-Bewijs: `node schermen/document/doorloop.mjs` (headless Chrome, 1280 en 390 breed, `file://` en server). Met `--fotos` schrijft hij ook `schermfotos/` en `maat.json`; zonder die vlag niets in de repository.
+Bewijs: `node sites/schermen/document/doorloop.mjs` (headless Chrome, 1280 en 390 breed, `file://` en server). Met `--fotos` schrijft hij ook `schermfotos/` en `maat.json`; zonder die vlag niets in de repository.
 
 Niveau, eisen, tellingen, redenen, begrippen, ondertekenblok en downloads komen uit `kern/`.
 Het scherm heeft alleen woorden bij vaste codes (status, soort zaak, vorm van een eis), bovenaan `document.js`.

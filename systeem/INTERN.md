@@ -159,7 +159,7 @@ zelf niet kon draaien. `rapport.json` bevat per run ook de paneeltekst en de sta
 - `PANEEL`: kop, startknop (`data-os="start"` en "Maak de eisen meetbaar"), uitkomstteksten, voorstel (`data-os-vid`), MOCK, de
   klikken, de verwachte en verboden API-paden en hoe de startaanvraag te lezen is. Met `openIngeklapt` klapt het script een
   dichte `<details>` rond het paneel open (het paneel staat nu onder "Meer");
-- `CASUS_AANNAMES`: waarden die `site/js/casussen.js` niet geeft. Het niveau van het zaaksysteem voor "Ik weet het niveau al"
+- `CASUS_AANNAMES`: waarden die `sites/wizard/js/casussen.js` niet geeft. Het niveau van het zaaksysteem voor "Ik weet het niveau al"
   is een aanname van de test.
 
 Verandert een knoptekst of data-attribuut, pas dan alleen dat blok aan. Een nieuwe controle op het paneel komt in `testPaneel`.

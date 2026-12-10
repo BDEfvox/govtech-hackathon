@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """SMART-toets op de tekst van een eis. Vaste regels (regex), geen taalmodel.
-Dezelfde regels staan in site/js/smart.js; wijzig ze op beide plekken tegelijk.
+Dezelfde regels staan in sites/wizard/js/smart.js; wijzig ze op beide plekken tegelijk.
 
     toets(tekst_of_lijst) -> {'norm': bool, 'termijn': bool, 'bewijs': bool, 'open_plekken': int}
     is_smart(uitslag)     -> norm en bewijs waar, en geen open plekken

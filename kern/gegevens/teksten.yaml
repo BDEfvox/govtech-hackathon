@@ -1,5 +1,5 @@
 # Gewone-taalteksten voor schermen en de uitleg van het niveau.
-# Overgenomen uit site/js/matrix.js (K_LABEL, D_LABEL, K_ZIN, D_ZIN, BEPALEND_ZIN) en site/js/eenvoudig.js
+# Overgenomen uit sites/wizard/js/matrix.js (K_LABEL, D_LABEL, K_ZIN, D_ZIN, BEPALEND_ZIN) en sites/wizard/js/eenvoudig.js
 # (BETEKENIS, VRAAG). Concept, opgesteld met behulp van AI; niet getoetst door een jurist of inkoopdeskundige.
 namen:
   k:
