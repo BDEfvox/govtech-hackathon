@@ -18,7 +18,7 @@ function laadSite() {
   globalThis.window = globalThis;
   H = vereis(path.join(REPO, 'site', 'tests', 'hulp.js'));
   CS = H.laad('wizard');
-  H.laad(['kantoor', 'kantoor-status', 'register', 'bijlagen-data', 'leren', 'verfijningen', 'eenvoudig'], { optioneel: ['kantoor-status'] });
+  H.laad(['kantoor', 'kantoor-status', 'register', 'bijlagen-data', 'leren', 'verfijningen', 'eenvoudig'], { optioneel: ['kantoor-status', 'leren'] });   // leren.js is op 10 december uit de site gehaald
   return CS;
 }
 

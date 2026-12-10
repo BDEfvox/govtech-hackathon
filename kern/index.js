@@ -206,13 +206,18 @@ export function pasWijzigingToe(dossier, wijziging) {
 
 /**
  * Zet zaken in de wachtrij van het Kantoor. Twee soorten zending:
- * - `{dossier, door}`: elke wijziging die nog geen zaak heeft wordt een zaak, plus één zaak 'rechtmatigheid'
- *   voor de gekozen eisen die het Kantoor nog niet beoordeelde. Het dossier krijgt de zaak-id's terug.
+ * - `{dossier, door, antwoorden?}`: elke wijziging die naar het Kantoor moet en nog geen zaak heeft wordt een
+ *   zaak, plus één zaak 'rechtmatigheid' voor de gekozen eisen die het Kantoor nog niet beoordeelde. Een eis
+ *   die alleen voor deze tender is weggehaald, gaat als zaak 'ter-kennisname' mee: die houdt de poort niet
+ *   dicht. Een zaak over een ingetrokken wijziging sluit (status 'ingetrokken'). `antwoorden`
+ *   (`[{zaakId, antwoord}]`) beantwoordt een vraag van het Kantoor. Het dossier krijgt de zaak-id's terug.
  * - `{signalen, wanneer}`: elk Wetwacht-signaal wordt een zaak 'eis-wijzigen' met herkomst 'wetwacht'.
  * Niets wordt dubbel ingestuurd: dezelfde wijziging of hetzelfde signaal geeft geen tweede zaak.
  * @param {Kantoor|null} kantoor  De stand tot nu toe; null is een leeg Kantoor.
- * @param {{dossier: Dossier, door: Door} | {signalen: Wetwachtsignaal[], wanneer: string}} zending
+ * @param {{dossier: Dossier, door: Door, antwoorden?: {zaakId: string, antwoord: string}[]} | {signalen: Wetwachtsignaal[], wanneer: string}} zending
  * @returns {{kantoor: Kantoor, dossier: Dossier|null}}  `dossier` is null bij een zending van signalen.
+ * @throws {KernFout} 'zending-ongeldig', 'door-ongeldig', 'dossier-definitief', 'eis-onbekend' (signaal),
+ *   'zaak-onbekend', 'geen-open-vraag', 'rol-ongeldig', 'reden-verplicht' (antwoord op een vraag).
  */
 export function stuurNaarKantoor(kantoor, zending) {
   return Kantoor.stuurNaarKantoor(BUNDEL, REKEN, kantoor, zending);
@@ -221,11 +226,17 @@ export function stuurNaarKantoor(kantoor, zending) {
 /**
  * Legt het besluit van een jurist over één zaak vast en werkt de bibliotheeklaag bij. Alleen een mens
  * met rol 'kantoor' kan besluiten. Het besluit bereikt een dossier pas via `verwerkBesluiten`.
+ * Met uitkomst 'terug-met-vraag' blijft de zaak open: de vraag (in `besluit.reden`) komt in `zaak.vragen`
+ * en via `verwerkBesluiten` in `dossier.kantoorvragen`; de indiener antwoordt met `stuurNaarKantoor`.
+ * Een zaak 'ter-kennisname' kent alleen 'goedgekeurd' (kennisgenomen; met bereik 'bibliotheek' vervalt de
+ * eis voor iedereen).
  * @param {Kantoor} kantoor
  * @param {string} zaakId
- * @param {Kantoorbesluit} besluit
+ * @param {Kantoorbesluit | {uitkomst: 'terug-met-vraag', reden: string, door: Door}} besluit
  * @returns {Kantoor}
- * @throws {KernFout} 'zaak-onbekend', 'al-besloten', 'rol-ongeldig', 'reden-verplicht', 'tekst-verplicht' (bij 'aangepast').
+ * @throws {KernFout} 'zaak-onbekend', 'al-besloten', 'zaak-ingetrokken', 'door-ongeldig', 'rol-ongeldig',
+ *   'besluit-ongeldig', 'vraag-staat-open', 'reden-verplicht', 'tekst-verplicht' (bij 'aangepast', en bij
+ *   goedkeuren van een Wetwacht-zaak zonder nieuwe tekst).
  */
 export function besluitKantoor(kantoor, zaakId, besluit) {
   return Kantoor.besluitKantoor(kantoor, zaakId, besluit);
@@ -243,6 +254,19 @@ export function besluitKantoor(kantoor, zaakId, besluit) {
  */
 export function verwerkBesluiten(dossier, kantoor, wanneer) {
   return Kantoor.verwerkBesluiten(BUNDEL, REKEN, dossier, kantoor, wanneer);
+}
+
+/**
+ * Een Kantoor om een demo of een proef mee te beginnen: één besloten zaak waarin een als voorbeeld
+ * gemerkte jurist de hele bibliotheek rechtmatig verklaart (`kantoor.voorbeeld === true`, de naam van
+ * de jurist en de reden zeggen dat het geen echt besluit is). Zonder dit voorbeeld is elke eis
+ * 'niet-beoordeeld' en wordt niets definitief. Gebruik: `verwerkBesluiten(dossier, voorbeeldKantoor(nu), nu)`,
+ * of geef `voorbeeldKantoor(nu).bibliotheek` mee als `opties.bibliotheekstand` aan `beginDossier`.
+ * @param {string} wanneer  ISO-tijdstip van het voorbeeldbesluit.
+ * @returns {Kantoor}
+ */
+export function voorbeeldKantoor(wanneer) {
+  return Kantoor.voorbeeldKantoor(BUNDEL, wanneer);
 }
 
 // ------------------------------------------------------------------------------ 7. de poort en het document

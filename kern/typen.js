@@ -268,29 +268,39 @@
  * @property {1} vorm                    Versie van deze JSON-vorm.
  * @property {Kantoorzaak[]} zaken       Alle zaken, open en besloten, in volgorde van binnenkomst.
  * @property {Object<string, Bibliotheekstand>} bibliotheek  Per eis-id wat het Kantoor besliste; ligt als laag over de bibliotheek uit de bundel.
+ * @property {boolean} [voorbeeld]       Waar bij het voorbeeld-Kantoor van `voorbeeldKantoor`: de eerste zaak is een voorbeeldbesluit, geen echt oordeel.
  */
 
 /**
  * Eén zaak bij het Kantoor.
  * @typedef {Object} Kantoorzaak
  * @property {string} id               Volgnummer ('z1', 'z2', …); de kern kent het toe.
- * @property {'eis-toevoegen'|'eis-weghalen'|'eis-wijzigen'|'niveau-verlagen'|'rechtmatigheid'} soort  Waar de zaak over gaat.
+ * @property {'eis-toevoegen'|'eis-weghalen'|'eis-wijzigen'|'niveau-verlagen'|'rechtmatigheid'|'ter-kennisname'} soort  Waar de zaak over gaat. 'ter-kennisname': een eis die alleen voor één tender is weggehaald; houdt de poort niet dicht.
  * @property {Zaakherkomst} herkomst   Waar de zaak vandaan komt.
  * @property {Zaakvoorstel} voorstel   Wat er wordt voorgesteld.
- * @property {'open'|'besloten'} status  Open zaken staan in de wachtrij.
- * @property {Kantoorbesluit|null} besluit  Het besluit van de jurist; null zolang de zaak open is.
+ * @property {'open'|'besloten'|'ingetrokken'} status  Open zaken staan in de wachtrij. 'ingetrokken': de indiener trok de wijziging in; er valt niets meer te besluiten.
+ * @property {Kantoorbesluit|null} besluit  Het besluit van de jurist; null zolang de zaak open is. 'terug-met-vraag' komt hier nooit in.
  * @property {Zaakgevolg|null} gevolg  Wat het besluit verandert; null zolang de zaak open is.
+ * @property {Zaakvraag[]} [vragen]    Vragen waarmee het Kantoor de zaak terugstuurde, met het antwoord van de indiener zodra dat er is.
  */
 
 /**
  * Herkomst van een zaak.
  * @typedef {Object} Zaakherkomst
- * @property {'dossier'|'wetwacht'} van  Een wijziging in een dossier, of een signaal van Wetwacht.
+ * @property {'dossier'|'wetwacht'|'voorbeeld'} van  Een wijziging in een dossier, een signaal van Wetwacht, of het voorbeeldbesluit van `voorbeeldKantoor`.
  * @property {string|null} dossierId     Het dossier, bij herkomst 'dossier'.
  * @property {string|null} wijzigingId   De wijziging in dat dossier.
  * @property {string|null} signaalId     Het Wetwacht-signaal, bij herkomst 'wetwacht'.
  * @property {string} wie                Wie instuurde (naam, of 'Wetwacht').
  * @property {string} wanneer            ISO-tijdstip van insturen.
+ */
+
+/**
+ * Een vraag waarmee het Kantoor een zaak terugstuurt naar de indiener.
+ * @typedef {Object} Zaakvraag
+ * @property {string} vraag     De vraag van de jurist.
+ * @property {Door} door        De jurist die haar stelde.
+ * @property {{tekst: string, door: Door}|null} antwoord  Het antwoord van de indiener; null zolang de vraag openstaat.
  */
 
 /**

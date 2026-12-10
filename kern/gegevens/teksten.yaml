@@ -117,3 +117,11 @@ voorwaarden:
 scope_toegang: >-
   Heeft de leverancier echt geen toegang tot uw gegevens, ook niet via telemetrie, licentiecontrole, updates of support?
   Zonder onderbouwd 'nee' blijft de eis staan.
+
+# Het voorbeeld-Kantoor (kern/kantoor.js, voorbeeldKantoor): de beginstand van een demo. Geen echt besluit.
+voorbeeldkantoor:
+  jurist: "mr. V. Voorbeeld (voorbeeldjurist, geen echte persoon)"
+  functie: "jurist van het Kantoor, alleen voor de demonstratie"
+  indiener: "Voorbeeld"
+  voorstel: "Voorbeeld: de hele bibliotheek ligt ter beoordeling bij het Kantoor."
+  reden: "Voorbeeld voor de demonstratie: geen echt besluit. In werkelijkheid heeft nog geen jurist deze eisen getoetst."

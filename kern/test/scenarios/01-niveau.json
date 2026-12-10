@@ -138,13 +138,13 @@
     {
      "meet": "niveau.eis",
      "is": 3,
-     "vindplaats": "seal-formule/MATRIX-K-D.md:84; WERKSTAND.md:20",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:84; seal-formule/rapport-v3.md:26",
      "waarom": "K4 geeft eis 3."
     },
     {
      "meet": "niveau.streef",
      "is": 4,
-     "vindplaats": "seal-formule/MATRIX-K-D.md:90; WERKSTAND.md:20",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:90; seal-formule/rapport-v3.md:26",
      "waarom": "Besluit K4: eis 3 met streefniveau 4 als gunningscriterium."
     }
    ]
@@ -534,12 +534,12 @@
    "lezingen": [
     {
      "naam": "A: D2, dus eis 2",
-     "vindplaats": "seal-formule/kd-per-soort.yaml:19; WERKSTAND.md:20",
+     "vindplaats": "seal-formule/kd-per-soort.yaml:19; seal-formule/rapport-v3.md:27",
      "verwacht": [
       {
        "meet": "niveau.eis",
        "is": 2,
-       "vindplaats": "WERKSTAND.md:20",
+       "vindplaats": "seal-formule/rapport-v3.md:27",
        "waarom": "Zaaksysteem gemeente: 2."
       }
      ]

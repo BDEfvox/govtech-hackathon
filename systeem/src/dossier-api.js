@@ -9,7 +9,7 @@ const KANTOOR = 'kantoor_stand';
 const sleutelVan = (id) => `ds_${id}`;
 // KernFouten die over de stand van dossier of Kantoor gaan (409); de rest gaat over het verzoek (400).
 const CONFLICTEN = new Set(['dossier-definitief', 'poort-dicht', 'al-besloten', 'geen-voorstel', 'dossier-onleesbaar',
-  'al-aangevraagd', 'vraag-staat-open', 'geen-open-vraag']);
+  'al-aangevraagd', 'vraag-staat-open', 'geen-open-vraag', 'zaak-ingetrokken']);
 const SIGNAALVELDEN = ['id', 'titel', 'vindplaats', 'datum', 'samenvatting'];
 
 class VerzoekFout extends Error {

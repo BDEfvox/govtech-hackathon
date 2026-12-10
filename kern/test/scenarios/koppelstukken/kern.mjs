@@ -1,9 +1,8 @@
-// Koppelstuk `kern`: roept de nieuwe domeinkern aan via het publieke oppervlak (kern/index.js, achttien functies)
-// met de vormen uit kern/typen.js. Geschreven tegen de stand van branch t3/kern-en-schermen op 10 december 2026.
+// Koppelstuk `kern`: roept de domeinkern aan via het publieke oppervlak (kern/index.js) met de vormen uit
+// kern/typen.js. Bijgewerkt bij de integratie van de kern (branch t3/integrate-domeinkern, 10 december 2026).
 //
 // Waar de kern staat: standaard <repo>/kern/index.js. Met `--kern <pad>` (of de omgevingsvariabele KERN_PAD) wijst de
-// draaier een ander bestand of een andere map aan, bijvoorbeeld kern/voorlopig-node.js zolang index.js nog
-// 'nog niet gebouwd' gooit.
+// draaier een ander bestand of een andere map aan.
 //
 // Drie uitkomsten die dit koppelstuk uit elkaar houdt:
 // - "bestaat niet": het bestand of de functie ontbreekt, of de functie gooit 'nog niet gebouwd';
@@ -65,8 +64,8 @@ async function moet(naam, ...args) {
  *   'weet-ik-niet'. Ontbreekt de lijst helemaal, dan is niets beantwoord.
  * - kolommen (de ingang van de wizard): een kolom met `soort` telt als die gegevenssoort; een kolom zonder soort
  *   gaat langs `stelVoor`; herkent die niets, dan is de kolom onbekend.
- * - tendersoort 'onbekend' wordt 'weet-ik-niet'. De kern kent één tendersoort per tender: een tweede soort uit
- *   een casus gaat niet mee.
+ * - tendersoort 'onbekend' wordt 'weet-ik-niet'. Een tweede soort uit een casus (een lijst in `tendersoort`, of
+ *   `tweedeTendersoort`) gaat mee als `extraTendersoorten`.
  * - voorbeeld: staat de casus in `naslag().voorbeelden`, dan rekent het scenario met de invoer van de kern zelf
  *   (zo toetst een casusscenario het voorbeeld dat een scherm aanbiedt); anders met de velden van het scenario.
  * - scope.omvang -> leveringsmodel; toegangLeverancier 'geen' -> 'nee', 'onbekend' -> 'weet-ik-niet', anders 'ja'.
@@ -114,6 +113,8 @@ async function naarInvoer(n, inv) {
   if (tekst) uit.omschrijving = tekst;
   if (!eigen) {
     if (inv.tendersoort !== undefined) uit.tendersoort = inv.tendersoort === 'onbekend' ? 'weet-ik-niet' : lijst(inv.tendersoort)[0] ?? null;
+    const extra = [...lijst(inv.tendersoort).slice(1), ...lijst(inv.tweedeTendersoort)];
+    if (extra.length) uit.extraTendersoorten = extra;
     const gegevens = await naarGegevens(n, lijst(inv.gegevenssoorten), lijst(inv.kolommen), inv.gegevenssoorten !== undefined);
     if (Object.keys(gegevens).length) uit.gegevens = gegevens;
     const scope = naarScope(inv.scope);
@@ -125,11 +126,13 @@ async function naarInvoer(n, inv) {
 /* ====================================================================================================
  * AANNAME 2: de beginstand van het Kantoor.
  * In de kern is elke eis 'niet-beoordeeld' tot het Kantoor besluit (ONTWERP.md §7), dus zonder Kantoor wordt
- * niets definitief. De scenario's gaan over wat er daarna gebeurt. Elk dossier begint daarom met een
- * bibliotheekstand waarin het Kantoor de hele bibliotheek rechtmatig heeft verklaard (`opties.bibliotheekstand`).
- * De meting `kantoor.vooringevuld` kijkt juist naar een dossier zonder die stand.
+ * niets definitief. De scenario's gaan over wat er daarna gebeurt. Elk dossier begint daarom met het
+ * voorbeeld-Kantoor van de kern zelf (`voorbeeldKantoor`): één zichtbare zaak waarin een als voorbeeld gemerkte
+ * jurist de hele bibliotheek rechtmatig verklaart. Dat is hetzelfde gegeven dat de schermen en de demo gebruiken,
+ * geen status die het koppelstuk zelf bedenkt. De meting `kantoor.vooringevuld` kijkt juist naar een dossier
+ * zonder die stand.
  * ================================================================================================== */
-const rechtmatigeStand = (n) => Object.fromEntries(lijst(n.eisen).map((e) => [e.id, { status: 'rechtmatig', zaakId: 'z-scenario-beginstand', sinds: WANNEER, eis: null }]));
+const voorbeeldKantoor = () => moet('voorbeeldKantoor', WANNEER);
 
 /* ====================================================================================================
  * AANNAME 3: onder het oppervlak, alleen voor de regelscenario's over K en over verhogingen na de cel.
@@ -264,8 +267,9 @@ async function selectieSessie(invoer) {
   const kies = async (sel) => {
     const sc = sel.scope || {};
     const gegevens = await naarGegevens(n, lijst(sc.datasoorten).filter((d) => n.gegevenssoorten.some((g) => g.id === d)), [], true);
-    const inv = { naam: 'scenario', organisatie: '', organisatieSoort: 'onbekend', tendersoort: lijst(sel.tendersoort)[0] ?? null, omschrijving: '', gegevens, scope: naarScope(sc) || LEGE_SCOPE, voorwaarden: {} };
-    return probeer('kiesEisen', inv, sel.niveau, rechtmatigeStand(n));
+    const inv = { naam: 'scenario', organisatie: '', organisatieSoort: 'onbekend', tendersoort: lijst(sel.tendersoort)[0] ?? null, extraTendersoorten: lijst(sel.tendersoort).slice(1),
+      omschrijving: '', gegevens, scope: naarScope(sc) || LEGE_SCOPE, voorwaarden: {} };
+    return probeer('kiesEisen', inv, sel.niveau, (await voorbeeldKantoor()).bibliotheek);
   };
   const r = await kies(invoer.selectie);
   const eisen = async () => { if (!r.ok) throw new SysteemFout(`kiesEisen weigerde (${r.code}): ${r.melding}`); return r.waarde; };
@@ -298,6 +302,8 @@ function corpusBronnen() {
   return (bronnenCache = [...perBron.values()]);
 }
 const plat = (t) => String(t || '').replace(/\s+/g, ' ').trim().toLowerCase();
+/** JSON met de sleutels op alfabet, om twee waarden op inhoud te vergelijken. */
+const opInhoud = (x) => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((s) => [s, v[s]])) : v));
 const plekken = (dossier) => gekozen(dossier.eisen).flatMap((e) => lijst(e.plekken));
 const voorgesteld = (dossier) => plekken(dossier).filter((p) => p.status === 'voorgesteld');
 const waarden = (dossier) => JSON.stringify(plekken(dossier).map((p) => [p.id, p.status, p.waarde, p.zekerheid ? p.zekerheid.procent : null]));
@@ -318,9 +324,10 @@ async function dossierSessie(invoer, { viaOpslag = false } = {}) {
   if (invoer.selectie) return selectieSessie(invoer);
   const n = await roep('naslag');
   const kernInvoer = await naarInvoer(n, invoer);
-  const stand = rechtmatigeStand(n);
+  let kantoor = await voorbeeldKantoor();
+  const stand = kantoor.bibliotheek;
   let dossier = await moet('beginDossier', kernInvoer, AMBTENAAR, { id: 'scenario-dossier', bibliotheekstand: stand });
-  let kantoor = null, zonderSignaal = null, metSignaal = null, toegevoegdeTitel = null;
+  let zonderSignaal = null, metSignaal = null, toegevoegdeTitel = null;
   if (invoer.meetbaar) {
     dossier = await moet('maakMeetbaar', dossier, { bronnen: corpusBronnen(), wanneer: WANNEER });
     zonderSignaal = dossier;
@@ -374,7 +381,9 @@ async function dossierSessie(invoer, { viaOpslag = false } = {}) {
         if (!plek) throw new SysteemFout('maakMeetbaar gaf met het openbare corpus geen enkel voorstel om te beoordelen');
         const oordeel = { akkoord: 'akkoord', 'andere-waarde': 'eigen-waarde', afwijzen: 'afgewezen' }[h.oordeel];
         if (!oordeel) throw new KoppelstukFout(`onbekend oordeel '${h.oordeel}'`);
-        // Een oordeel op naam van een taalmodel: het scenario zegt dat met wie = 'taalmodel'; de kern kent die rol niet.
+        // Een oordeel van een taalmodel: het scenario zegt dat met wie = 'taalmodel'. De kern keurt niet op naam
+        // (dat is schijnzekerheid) maar op rol: 'taalmodel' is geen rol die kan oordelen. Wie iemand is, hoort bij
+        // de aanmelding in de API (ONTWERP.md, grens van de kern).
         const door = { wie: h.door || 'A. Ambtenaar', rol: h.wie === 'taalmodel' ? 'taalmodel' : 'ambtenaar', wanneer: WANNEER };
         const r = await probeer('beoordeelPlek', dossier, plek.id, { oordeel, reden: h.reden || '', door, ...(h.waarde !== undefined ? { waarde: h.waarde } : {}) });
         if (r.ok) dossier = r.waarde;
@@ -459,10 +468,12 @@ async function dossierSessie(invoer, { viaOpslag = false } = {}) {
       return inNiveau || lijst((await moet('stelVoor', String(kernInvoer.omschrijving || ''))).meldingen).length;
     },
     // Opslaan en weer inlezen: het dossier is daarna gelijk, en nog eens bewaren geeft dezelfde tekst.
+    // Gelijk is gelijk van inhoud: `laad` geeft de sleutels in vaste (alfabetische) volgorde terug.
     'rondreis.gelijk': async () => {
       const tekst = await moet('bewaar', dossier), terug = await moet('laad', tekst);
-      return (await moet('bewaar', terug)) === tekst && JSON.stringify(terug.niveau) === JSON.stringify(dossier.niveau)
-        && JSON.stringify(terug.eisen.map((e) => [e.id, e.status])) === JSON.stringify(dossier.eisen.map((e) => [e.id, e.status]));
+      return (await moet('bewaar', terug)) === tekst && opInhoud(terug.niveau) === opInhoud(dossier.niveau)
+        && JSON.stringify(terug.eisen.map((e) => [e.id, e.status])) === JSON.stringify(dossier.eisen.map((e) => [e.id, e.status]))
+        && opInhoud(terug.wijzigingen) === opInhoud(dossier.wijzigingen);
     },
     // De kern kent geen los casusbestand en geen opname: het dossier is de enige waarheid.
     'casus.niveau': () => dossier.niveau.eis,
@@ -507,7 +518,7 @@ async function losSessie(invoer) {
   // De losse functies vragen een volledige Invoer; een dossier vult ontbrekende velden aan. Neem die aangevulde invoer.
   const volledig = (await moet('beginDossier', kernInvoer, AMBTENAAR, { id: 'scenario-los' })).invoer;
   const nv = await moet('bepaalNiveau', volledig);
-  const eisen = () => moet('kiesEisen', volledig, nv.geldend, rechtmatigeStand(n));
+  const eisen = async () => moet('kiesEisen', volledig, nv.geldend, (await voorbeeldKantoor()).bibliotheek);
   return maakSessie({
     'niveau.geen': () => !nv, 'niveau.K': () => nv.K, 'niveau.D': () => nv.D, 'niveau.eis': () => nv.eis, 'niveau.streef': () => nv.streef,
     'niveau.geldend': () => nv.geldend, 'niveau.twijfel': () => twijfel(nv), 'niveau.uitleg': () => lijst(nv.uitleg).join(' '),

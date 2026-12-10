@@ -46,10 +46,16 @@ function stuurSignalen(bundel, kantoor, signalen, wanneer) {
 }
 
 // Welke zaak hoort bij een wijziging? null als zij niet naar het Kantoor hoeft.
+// Een eis die alleen voor deze tender is weggehaald, valt direct af en gaat ter kennisname naar het
+// Kantoor (docs/workflow/README.md stap 7 en 8): het Kantoor ziet het patroon en kan de eis voor
+// iedereen laten vervallen. Zo'n zaak houdt de poort niet dicht.
 function zaakVoor(dossier, w) {
+  const basis = { redenSoort: w.redenSoort, reden: w.reden };
+  if (w.soort === 'weghalen' && w.status === 'geldt' && w.redenSoort === 'tenderspecifiek') {
+    return { soort: 'ter-kennisname', voorstel: voorstelVan({ ...basis, eisIds: [w.eisId] }) };
+  }
   const moet = w.status === 'wacht-op-kantoor' || (w.soort === 'weghalen' && w.status === 'geldt' && w.redenSoort === 'fout-in-systeem');
   if (!moet) return null;
-  const basis = { redenSoort: w.redenSoort, reden: w.reden };
   if (w.soort === 'toevoegen') return { soort: 'eis-toevoegen', voorstel: voorstelVan({ ...basis, eis: kopie(w.eis) }) };
   if (w.soort === 'weghalen') return { soort: 'eis-weghalen', voorstel: voorstelVan({ ...basis, eisIds: [w.eisId] }) };
   return { soort: 'niveau-verlagen', voorstel: voorstelVan({ ...basis, van: dossier.niveau.eis, naar: w.naar }) };
@@ -62,7 +68,15 @@ export function stuurNaarKantoor(bundel, reken, kantoor, zending) {
   nietDefinitief(z.dossier);
   const wie = controleerDoor(z.door), k = kantoor ? kopie(kantoor) : leegKantoor(), d = kopie(z.dossier);
   const antwoorden = z.antwoorden || [];
-  let nieuw = 0, gekoppeld = 0;
+  let nieuw = 0, gekoppeld = 0, ingetrokken = 0;
+
+  // Een zaak over een wijziging die de indiener heeft ingetrokken, sluit: het Kantoor hoeft er niet meer naar te kijken.
+  k.zaken.filter((x) => x.status === 'open' && x.herkomst.dossierId === d.id && x.herkomst.wijzigingId).forEach((x) => {
+    const w = d.wijzigingen.find((y) => y.id === x.herkomst.wijzigingId);
+    if (!w || w.status !== 'ingetrokken') return;
+    x.status = 'ingetrokken';
+    ingetrokken++;
+  });
 
   antwoorden.forEach((a) => {
     const zaak = k.zaken.find((x) => x.id === a.zaakId && x.herkomst.dossierId === d.id);
@@ -103,10 +117,11 @@ export function stuurNaarKantoor(bundel, reken, kantoor, zending) {
     e.rechtmatigheid = { status: 'bij-kantoor', zaakId: inZaak.get(e.id), sinds: null, toelichting: 'Deze eis ligt ter beoordeling bij het Kantoor.' };
   });
 
-  if (!nieuw && !gekoppeld && !teBeoordelen.length && !antwoorden.length) return { kantoor: kantoor || k, dossier: z.dossier };
+  if (!nieuw && !gekoppeld && !teBeoordelen.length && !antwoorden.length && !ingetrokken) return { kantoor: kantoor || k, dossier: z.dossier };
   if (nieuw || gekoppeld || teBeoordelen.length) {
     log(d, wie.rol, wie.wie, wie.wanneer, 'naar-kantoor', nieuw + ' nieuwe zaak of zaken naar het Kantoor gestuurd; ' + teBeoordelen.length + ' eisen liggen ter beoordeling.');
   }
+  if (ingetrokken) log(d, wie.rol, wie.wie, wie.wanneer, 'naar-kantoor', ingetrokken + ' zaak of zaken bij het Kantoor gesloten: de wijziging is ingetrokken.');
   return { kantoor: k, dossier: herbereken(bundel, reken, d) };
 }
 
@@ -117,6 +132,9 @@ const UITKOMSTEN = ['goedgekeurd', 'afgewezen', 'aangepast', 'terug-met-vraag'];
 // Een uitkomst die niets zou doen, wordt geweigerd in plaats van stil aangenomen.
 function controleerUitkomst(zaak, uitkomst) {
   if (!UITKOMSTEN.includes(uitkomst)) throw new KernFout('besluit-ongeldig', 'Het besluit moet een van deze zijn: ' + UITKOMSTEN.join(', ') + '.');
+  if (zaak.soort === 'ter-kennisname' && uitkomst !== 'goedgekeurd') {
+    throw new KernFout('besluit-ongeldig', 'Deze eis is alleen voor één tender weggehaald en ligt hier ter kennisname. Neem er kennis van (goedgekeurd); met bereik "bibliotheek" vervalt de eis voor iedereen.');
+  }
   if (uitkomst === 'terug-met-vraag') {
     if (zaak.herkomst.van !== 'dossier') throw new KernFout('besluit-ongeldig', 'Een signaal van Wetwacht heeft geen indiener die een vraag kan beantwoorden.');
     // Bij een rechtmatigheidszaak sluiten ook andere dossiers aan; één indiener kan niet voor allen antwoorden.
@@ -146,7 +164,7 @@ function werkBibliotheekBij(k, zaak) {
     return acties;
   } else if (zaak.soort === 'eis-toevoegen') {
     zet('kantoor-' + zaak.id, 'rechtmatig', eis || zaak.voorstel.eis, 'toevoegen');
-  } else if (zaak.soort === 'eis-weghalen') {
+  } else if (zaak.soort === 'eis-weghalen' || zaak.soort === 'ter-kennisname') {
     ids.forEach((id) => zet(id, 'vervallen', null, 'vervallen'));
   } else if (zaak.soort === 'eis-wijzigen') {
     if (ids.length) zet(ids[0], 'rechtmatig', eis, 'tekst-wijzigen');
@@ -160,6 +178,7 @@ export function besluitKantoor(kantoor, zaakId, besluit) {
   const k = kopie(kantoor), zaak = k.zaken.find((x) => x.id === zaakId), b = besluit || {};
   if (!zaak) throw new KernFout('zaak-onbekend', 'Deze zaak bestaat niet: ' + zaakId);
   if (zaak.status === 'besloten') throw new KernFout('al-besloten', 'Over deze zaak is al besloten.');
+  if (zaak.status === 'ingetrokken') throw new KernFout('zaak-ingetrokken', 'De indiener heeft deze wijziging ingetrokken; er valt niets meer te besluiten.');
   const wie = controleerDoor(b.door);
   if (wie.rol !== 'kantoor') throw new KernFout('rol-ongeldig', 'Alleen een jurist van het Kantoor kan besluiten.');
   controleerUitkomst(zaak, b.uitkomst);
@@ -177,6 +196,25 @@ export function besluitKantoor(kantoor, zaakId, besluit) {
   zaak.status = 'besloten';
   zaak.besluit = { uitkomst: b.uitkomst, reden, door: wie, eis, bereik };
   zaak.gevolg = { dossierId: zaak.herkomst.dossierId, bibliotheek: werkBibliotheekBij(k, zaak) };
+  return k;
+}
+
+// ------------------------------------------------------------------------------------- voorbeeld-Kantoor
+
+/**
+ * Een Kantoor voor een demo of een proef: één zaak waarin een als voorbeeld gemerkte jurist de hele
+ * bibliotheek rechtmatig verklaart. Geen echt besluit; de naam van de jurist en de reden zeggen dat, en
+ * het Kantoor draagt `voorbeeld: true`. Zo is de beginstand een zichtbaar gegeven en geen ingebakken status.
+ */
+export function voorbeeldKantoor(bundel, wanneer) {
+  if (!tekstVan(wanneer)) throw new KernFout('door-ongeldig', 'Geef het tijdstip mee.');
+  const t = bundel.teksten.voorbeeldkantoor, k = { ...leegKantoor(), voorbeeld: true };
+  const door = { wie: t.jurist, rol: 'kantoor', wanneer, functie: t.functie };
+  const zaak = nieuweZaak(k, 'rechtmatigheid', { van: 'voorbeeld', dossierId: null, wijzigingId: null, signaalId: null, wie: t.indiener, wanneer },
+    voorstelVan({ eisIds: bundel.eisen.map((e) => e.id), redenSoort: 'tenderspecifiek', reden: t.voorstel }));
+  zaak.status = 'besloten';
+  zaak.besluit = { uitkomst: 'goedgekeurd', reden: t.reden, door, eis: null, bereik: 'bibliotheek' };
+  zaak.gevolg = { dossierId: null, bibliotheek: werkBibliotheekBij(k, zaak) };
   return k;
 }
 
@@ -203,7 +241,9 @@ export function verwerkBesluiten(bundel, reken, dossier, kantoor, wanneer) {
       andereTekst.add('eigen-' + w.id.slice(1));
     }
     besluiten++;
-    log(uit, 'kantoor', b.door.wie, wanneer, 'besluit-verwerkt', 'Het Kantoor heeft wijziging ' + w.id + ' ' + b.uitkomst + ' (zaak ' + zaak.id + ').', b.reden);
+    log(uit, 'kantoor', b.door.wie, wanneer, 'besluit-verwerkt', zaak.soort === 'ter-kennisname'
+      ? 'Het Kantoor heeft kennisgenomen van wijziging ' + w.id + ' (zaak ' + zaak.id + ').'
+      : 'Het Kantoor heeft wijziging ' + w.id + ' ' + b.uitkomst + ' (zaak ' + zaak.id + ').', b.reden);
   });
 
   const vragen = kantoor.zaken

@@ -65,8 +65,8 @@ def pas_correcties_toe(doelen, correcties):
     """Past elke correctie toe op doelen = {'soorten': …, 'matrix': …}. `was: null` = de sleutel bestaat nog niet."""
     fouten = []
     for c in correcties:
-        if set(c) != {'pad', 'was', 'wordt', 'reden', 'bevinding'} or not c['reden'] or not c['bevinding']:
-            fouten.append(f'correctie {c.get("pad")}: geef pad, was, wordt, reden en bevinding')
+        if set(c) - {'id', 'brontekst'} != {'pad', 'was', 'wordt', 'reden', 'bevinding'} or not c['reden'] or not c['bevinding']:
+            fouten.append(f'correctie {c.get("pad")}: geef pad, was, wordt, reden en bevinding (en naar keuze id en brontekst)')
             continue
         delen = c['pad'].split('.')
         object_ = doelen

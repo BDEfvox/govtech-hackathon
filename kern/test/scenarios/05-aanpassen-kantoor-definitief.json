@@ -43,7 +43,7 @@
   },
   {
    "id": "A02",
-   "naam": "Een eis weghalen met reden: hij telt niet meer mee en ligt bij het Kantoor",
+   "naam": "Een eis weghalen met reden: hij telt niet meer mee en ligt ter kennisname bij het Kantoor",
    "invoer": {
     "organisatie": "Gemeente Den Haag",
     "organisatieGroep": "gemeente",
@@ -81,7 +81,7 @@
      "meet": "kantoor.open",
      "is": 1,
      "vindplaats": "docs/workflow/README.md:45; pitch/PITCHTEKST.md:38",
-     "waarom": "Eén punt ligt bij het Kantoor."
+     "waarom": "Eén punt ligt bij het Kantoor: ter kennisname, zodat het Kantoor het patroon ziet. De poort blijft open (definitief maken hoeft niet elke keer langs het Kantoor)."
     }
    ],
    "bevinding": "docs/controles/werking-site.md:129-130 (B6)"

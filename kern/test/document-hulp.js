@@ -25,9 +25,9 @@ async function zaaksysteem() {
   let kantoor;
   ({ kantoor, dossier: d } = Kern.stuurNaarKantoor(null, { dossier: d, door: ambtenaar(10) }));
   const bijKantoor = d;
-  kantoor = Kern.besluitKantoor(kantoor, 'z1', goedgekeurd('Rechtmatig en nuttig voor elk zaaksysteem.', 12, { bereik: 'bibliotheek' }));
-  kantoor = Kern.besluitKantoor(kantoor, 'z2', { uitkomst: 'afgewezen', reden: 'Een proefomgeving bevat dezelfde gegevens.', door: jurist(13) });
-  kantoor = Kern.besluitKantoor(kantoor, 'z3', goedgekeurd('De eisen zijn getoetst en rechtmatig.', 15));
+  kantoor = Kern.besluitKantoor(kantoor, 'z2', goedgekeurd('Rechtmatig en nuttig voor elk zaaksysteem.', 12, { bereik: 'bibliotheek' }));
+  kantoor = Kern.besluitKantoor(kantoor, 'z3', { uitkomst: 'afgewezen', reden: 'Een proefomgeving bevat dezelfde gegevens.', door: jurist(13) });
+  kantoor = Kern.besluitKantoor(kantoor, 'z4', goedgekeurd('De eisen zijn getoetst en rechtmatig.', 15));
   d = Kern.maakDefinitief(Kern.verwerkBesluiten(d, kantoor, T(16)), ambtenaar(19));
   return { 'zaak, voorstel': voorgesteld, 'zaak, concept': concept, 'zaak, bij het Kantoor': bijKantoor, 'zaak, definitief': d };
 }

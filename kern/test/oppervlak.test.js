@@ -24,7 +24,7 @@ const BRONNEN = [{ id: 'proefbron', titel: 'Proefbron voor de test', soort: 'nor
 // Wat niet in deze lijst staat, bestaat niet (ONTWERP §4, S-C). Een functie erbij of eraf is een bewuste wijziging.
 const OPPERVLAK = ['KernFout', 'beginDossier', 'beoordeelPlek', 'bepaalNiveau', 'besluitKantoor', 'bewaar', 'bronnenUitCorpus', 'exporteer',
   'kiesEisen', 'laad', 'maakDefinitief', 'maakDocument', 'maakMeetbaar', 'magDefinitief', 'naslag', 'pasWijzigingToe', 'stelVoor',
-  'stuurNaarKantoor', 'verwerkBesluiten', 'wijzigInvoer'];
+  'stuurNaarKantoor', 'verwerkBesluiten', 'voorbeeldKantoor', 'wijzigInvoer'];
 
 test('het oppervlak is precies de afgesproken lijst en alles is gebouwd', () => {
   assert.deepEqual(Object.keys(Kern).sort(), OPPERVLAK);
@@ -145,28 +145,30 @@ test('casus zaaksysteem: het hele pad van invoer tot definitief', async () => {
   // Naar het Kantoor: een echte wachtrij; het besluit komt terug in de eisenset.
   let kantoor = null;
   ({ kantoor, dossier: d } = Kern.stuurNaarKantoor(kantoor, { dossier: d, door: ambtenaar(10) }));
-  assert.deepEqual(kantoor.zaken.map((z) => z.soort), ['eis-toevoegen', 'niveau-verlagen', 'rechtmatigheid']);
+  // De eis die alleen voor deze tender is weggehaald, gaat ter kennisname mee en houdt de poort niet dicht.
+  assert.deepEqual(kantoor.zaken.map((z) => z.soort), ['ter-kennisname', 'eis-toevoegen', 'niveau-verlagen', 'rechtmatigheid']);
   assert.ok(kantoor.zaken.every((z) => z.status === 'open'));
-  assert.equal(Kern.stuurNaarKantoor(kantoor, { dossier: d, door: ambtenaar(11) }).kantoor.zaken.length, 3, 'niets wordt dubbel ingestuurd');
-  assert.throws(() => Kern.besluitKantoor(kantoor, 'z1', { uitkomst: 'goedgekeurd', reden: 'Akkoord met deze toevoeging.', door: ambtenaar(12), bereik: 'bibliotheek' }), (e) => e.code === 'rol-ongeldig');
-  kantoor = Kern.besluitKantoor(kantoor, 'z1', { uitkomst: 'goedgekeurd', reden: 'Rechtmatig en nuttig voor elk zaaksysteem.', door: jurist(12), bereik: 'bibliotheek' });
-  kantoor = Kern.besluitKantoor(kantoor, 'z2', { uitkomst: 'afgewezen', reden: 'Een proefomgeving bevat dezelfde gegevens.', door: jurist(13) });
+  assert.equal(Kern.stuurNaarKantoor(kantoor, { dossier: d, door: ambtenaar(11) }).kantoor.zaken.length, 4, 'niets wordt dubbel ingestuurd');
+  assert.throws(() => Kern.besluitKantoor(kantoor, 'z2', { uitkomst: 'goedgekeurd', reden: 'Akkoord met deze toevoeging.', door: ambtenaar(12), bereik: 'bibliotheek' }), (e) => e.code === 'rol-ongeldig');
+  kantoor = Kern.besluitKantoor(kantoor, 'z2', { uitkomst: 'goedgekeurd', reden: 'Rechtmatig en nuttig voor elk zaaksysteem.', door: jurist(12), bereik: 'bibliotheek' });
+  kantoor = Kern.besluitKantoor(kantoor, 'z3', { uitkomst: 'afgewezen', reden: 'Een proefomgeving bevat dezelfde gegevens.', door: jurist(13) });
   const halverwege = Kern.verwerkBesluiten(d, kantoor, T(14));
   assert.equal(halverwege.poort.mag, false, 'de eisen uit de bibliotheek zijn nog niet beoordeeld');
-  assert.ok(gekozen(halverwege).some((e) => e.id === 'kantoor-z1'), 'de goedgekeurde eis komt terug uit de bibliotheek');
+  assert.ok(gekozen(halverwege).some((e) => e.id === 'kantoor-z2'), 'de goedgekeurde eis komt terug uit de bibliotheek');
   assert.ok(!halverwege.eisen.some((e) => e.id === 'eigen-2'));
-  assert.equal(halverwege.eisen.find((e) => e.id === 'kantoor-z1').plekken[0].status, 'open', 'een nieuwe tekst uit de bibliotheek begint met een open plek');
+  assert.equal(halverwege.eisen.find((e) => e.id === 'kantoor-z2').plekken[0].status, 'open', 'een nieuwe tekst uit de bibliotheek begint met een open plek');
   assert.equal(halverwege.wijzigingen.find((w) => w.soort === 'niveau').status, 'afgewezen');
   assert.equal(halverwege.niveau.geldend, 3);
-  kantoor = Kern.besluitKantoor(kantoor, 'z3', { uitkomst: 'goedgekeurd', reden: 'De eisen zijn getoetst en rechtmatig.', door: jurist(15) });
+  kantoor = Kern.besluitKantoor(kantoor, 'z4', { uitkomst: 'goedgekeurd', reden: 'De eisen zijn getoetst en rechtmatig.', door: jurist(15) });
   d = Kern.verwerkBesluiten(d, kantoor, T(16));
   assert.equal(Kern.verwerkBesluiten(d, kantoor, T(17)), d, 'zonder nieuwe besluiten verandert er niets');
   assert.deepEqual(d.poort.redenen.filter((r) => r.blokkeert), []);
   assert.equal(d.poort.mag, true);
+  assert.equal(kantoor.zaken[0].status, 'open', 'de zaak ter kennisname is nog niet gezien en houdt definitief niet tegen');
 
   // Een tweede dossier begint met de stand van het Kantoor: de nieuwe eis en de oordelen gelden voor iedereen.
   const tweede = Kern.beginDossier(voorbeeld.invoer, ambtenaar(18), { id: 'zaak-2', bibliotheekstand: kantoor.bibliotheek });
-  assert.ok(gekozen(tweede).some((e) => e.id === 'kantoor-z1'));
+  assert.ok(gekozen(tweede).some((e) => e.id === 'kantoor-z2'));
   assert.deepEqual(gekozen(tweede).filter((e) => e.rechtmatigheid.status !== 'rechtmatig').map((e) => e.id), [gewoon.id],
     'alleen de eis die in het eerste dossier was weggehaald, is nog niet beoordeeld');
 

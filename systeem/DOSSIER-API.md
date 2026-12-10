@@ -44,6 +44,10 @@ een meegestuurde `wanneer` wordt genegeerd. Elke POST stuurt een JSON-object.
 - `vorm=docx` geeft een Word-bestand (bytes); de andere vormen zijn tekst.
 - `naar-kantoor` neemt naast `door` ook `antwoorden` aan (`[{ zaakId, antwoord }]`): het antwoord van de indiener op een
   vraag die het Kantoor terugstuurde (`uitkomst: "terug-met-vraag"` bij een besluit).
+- Een eis die alleen voor deze tender is weggehaald, gaat bij `naar-kantoor` mee als zaak `ter-kennisname`. Die zaak houdt
+  `definitief` niet tegen; het Kantoor kan er alleen kennis van nemen (`goedgekeurd`, met `bereik: "bibliotheek"` vervalt
+  de eis voor iedereen). Een zaak over een ingetrokken wijziging krijgt bij de volgende `naar-kantoor` de status
+  `ingetrokken`; een besluit daarover geeft 409 `zaak-ingetrokken`.
 
 ## Fouten
 

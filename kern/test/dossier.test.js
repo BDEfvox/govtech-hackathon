@@ -19,13 +19,14 @@ test('§5 eis toevoegen: staat er meteen, niet rechtmatig, wacht op het Kantoor'
   assert.throws(() => wijzig(d, 'weghalen', { eisId: 'eigen-1' }), code('eis-onbekend'));
 });
 
-test('§5 gewone eis weghalen: geldt meteen; alleen bij fout-in-systeem naar het Kantoor', () => {
+test('§5 gewone eis weghalen: geldt meteen; tenderspecifiek ter kennisname, fout-in-systeem als verzoek naar het Kantoor', () => {
   const voor = begin(), e = gewoneEis(voor);
   const d = wijzig(voor, 'weghalen', { eisId: e.id });
   assert.equal(eisVan(d, e.id).status, 'afgevallen');
   assert.equal(eisVan(d, e.id).regel, 'wijziging');
   assert.equal(d.wijzigingen[0].status, 'geldt');
-  assert.deepEqual(zaken(d), []);
+  assert.deepEqual(zaken(d), ['ter-kennisname']);
+  assert.ok(!d.poort.redenen.some((r) => r.code === 'wacht-op-kantoor'), 'ter kennisname houdt de poort niet dicht');
   assert.deepEqual(zaken(wijzig(voor, 'weghalen', { eisId: e.id, redenSoort: 'fout-in-systeem' })), ['eis-weghalen']);
   assert.throws(() => wijzig(d, 'weghalen', { eisId: e.id }), code('eis-onbekend'));
 });

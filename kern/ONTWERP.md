@@ -102,14 +102,19 @@ Afkortingen: S = `werking-site.md`, Y = `werking-systeem.md`, M = `matrix-model.
 | Wijziging | Status na `pasWijzigingToe` | Gevolg voor de eisen | Naar het Kantoor |
 |---|---|---|---|
 | Eis toevoegen | `wacht-op-kantoor` | staat erbij, gemarkeerd, niet rechtmatig | altijd |
-| Gewone eis weghalen | `geldt` | valt af (regel `wijziging`) | alleen bij "fout in het systeem" (voor de bibliotheek) |
+| Gewone eis weghalen, alleen deze tender | `geldt` | valt af (regel `wijziging`) | ter kennisname (zaak `ter-kennisname`); de poort blijft open |
+| Gewone eis weghalen, fout in het systeem | `geldt` | valt af (regel `wijziging`) | als verzoek voor de bibliotheek (zaak `eis-weghalen`) |
 | Kern-eis weghalen (regel `R-KERN`) | `wacht-op-kantoor` | blijft staan tot akkoord | altijd |
 | Wettelijke eis weghalen | geweigerd (`eis-wettelijk`) | | |
 | Niveau hoger | `geldt` | eisen van het hogere niveau | nee |
 | Niveau lager | `wacht-op-kantoor` | eisen van het niveau volgens de regels, tot akkoord | altijd |
-| Intrekken | `geldt`; de andere wordt `ingetrokken` | alsof de wijziging er niet was | nee |
+| Intrekken | `geldt`; de andere wordt `ingetrokken` | alsof de wijziging er niet was | de zaak van de ingetrokken wijziging sluit bij de volgende zending (status `ingetrokken`) |
 
-`stuurNaarKantoor` maakt daarnaast één zaak `rechtmatigheid` voor gekozen eisen die het Kantoor nog nooit beoordeelde. Dat is de eerlijke stand: geen eis is nu door een jurist getoetst. Een demo gebruikt een `Kantoor`-bestand waarin een (als voorbeeld gemerkte) jurist die zaak heeft goedgekeurd, niet een ingebakken status.
+**Ter kennisname (besluit 10 december 2026, scenario A02).** Het werkschema (`docs/workflow/README.md` stap 7 tot en met 9) stuurt elke + en − naar het Kantoor en zegt ook dat definitief maken niet elke keer langs het Kantoor hoeft. Een eis die alleen voor deze tender is weggehaald, valt daarom direct af en gaat als zaak `ter-kennisname` mee met `stuurNaarKantoor`. Die zaak houdt de poort niet dicht. Het Kantoor kan er alleen kennis van nemen (`goedgekeurd`); met bereik `bibliotheek` laat het de eis voor iedereen vervallen. Afwijzen, aanpassen of een vraag stellen kan bij zo'n zaak niet.
+
+`stuurNaarKantoor` maakt daarnaast één zaak `rechtmatigheid` voor gekozen eisen die het Kantoor nog nooit beoordeelde. Dat is de eerlijke stand: geen eis is nu door een jurist getoetst. Een demo gebruikt het voorbeeld-Kantoor van de kern (`voorbeeldKantoor(wanneer)`): één zichtbare, besloten zaak waarin een als voorbeeld gemerkte jurist ("mr. V. Voorbeeld (voorbeeldjurist, geen echte persoon)") de hele bibliotheek rechtmatig verklaart, met `kantoor.voorbeeld === true`. Schermen, scenario's en de demo gebruiken dat ene gegeven; nergens staat een ingebakken status.
+
+**Wie mag oordelen (scenario S06).** De kern keurt niet op naam: een naam als "ChatGPT (AI)" weigeren is schijnzekerheid, want een andere naam komt er dan wel door. De kern keurt op rol: alleen `ambtenaar`, `jurist` en `kantoor` kunnen handelen, en een oordeel of besluit met rol `taalmodel`, of zonder naam of rol, wordt geweigerd (`door-ongeldig`). Wie iemand werkelijk is, hoort bij de aanmelding in de API; dat is de grens van de kern.
 
 ## 6. Hergebruik en wat vervalt
 
@@ -158,6 +163,9 @@ Op 10 december 2026 is `index.js` op de modules gezet en is de voorlopige uitvoe
 | Meer tendersoorten per casus (`extraTendersoorten`): hoogste K en D, vereniging van de eisen | besluit 10 december 2026; zoals `contracten/regels/selecteer.py` | `niveau.js`, `eisen.js`; scenario's C03 t/m C07 |
 | Voorbeelden: `zaaksysteem` en `bag` (demo) plus de vier casussen; de voorlopige had `zaaksysteem`, `bag`, `forensisch` | G1 t/m G3: één bestand met casussen | `gegevens/koppelingen.yaml`, `contracten/regels/casussen.yaml` |
 | Een 'weet ik niet' houdt definitief alleen tegen als het antwoord het niveau nog kan veranderen | de regel "geen weet-ik-niet die de uitkomst draagt" (S-A7), letterlijk genomen | `niveau.js` (meldingen, `kanVeranderen`), `test/poort.test.js` |
+| 'Weet ik niet' rekent per vraag, niet altijd met D4 (afwijking `AFW-R11`) | nooit lager dan de echte waarde, en het zegt welke vraag de uitkomst draagt; een leeg dossier komt onder beide regels op hetzelfde uit. Open besluit voor de eigenaar | `gegevens/correcties.yaml` (met de tekst van de bron), `test/niveau.test.js`, scenario R11 |
+| Een eis die alleen voor deze tender is weggehaald, gaat ter kennisname naar het Kantoor | besluit 10 december 2026 (A02); zie paragraaf 5 | `kantoor.js`, `test/kantoor.test.js` |
+| `rijk-uitkeringen` blijft K3 zoals de brontabel; de correctie naar K4 is teruggenomen | scenario T15 is een open besluit van de eigenaar; eis en streefniveau zijn in beide gevallen 3 en 4 | `gegevens/correcties.yaml` (lijst "bewust niet opgenomen") |
 | Bij 'weet ik niet' zegt de uitleg dat het niet bekend is, in plaats van te doen alsof de gegevens erin zitten | gebruikerstoets: eerlijke tekst | `gegevens/teksten.yaml` |
 | `stelVoor` geeft meer tendersoorten, beste eerst, met de gevonden woorden | ontwerp (pakket 2) | `naslag.js` |
 | Open plekken worden gevuld met de meetregels uit `systeem/` (bronvolgorde, zekerheid, letterlijk citaat); een plek zonder meetregel blijft open | Y4, Y6 | `meetbaar.js`, `meetregels.js` |

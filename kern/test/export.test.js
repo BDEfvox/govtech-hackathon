@@ -145,7 +145,7 @@ test('scenario E11: opmaak in de naam van de tender wordt tekst, geen code', () 
 });
 
 test('scenario A04, A07: een toegevoegde eis staat in het sjabloon, ook na het besluit van het Kantoor', () => {
-  for (const [naam, id] of [['zaak, concept', 'eigen-2'], ['zaak, definitief', 'kantoor-z1']]) {
+  for (const [naam, id] of [['zaak, concept', 'eigen-2'], ['zaak, definitief', 'kantoor-z2']]) {
     const doc = maakDocument(null, DOSSIERS[naam]);
     assert.ok(eisenVan(doc).some((e) => e.id === id && e.titel === 'Hersteltijd van de koppeling met het archief'), naam);
     for (const tekst of Object.values(alleVormen(doc))) assert.ok(tekst.includes('Hersteltijd van de koppeling met het archief'), naam);

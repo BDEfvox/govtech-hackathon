@@ -1,7 +1,7 @@
 // kantoor.js: insturen, besluiten, de bibliotheeklaag, terug in het dossier, en 'terug met een vraag'.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Kern, T, ambtenaar, jurist, gekozen, eisVan, code, begin, gewoneEis, wijzig, stuur, besluit, zaak, keurEisenGoed, NIEUWE_EIS } from './hulp-dossier.js';
+import { Kern, BUNDEL, T, ambtenaar, jurist, gekozen, eisVan, code, begin, gewoneEis, wijzig, stuur, besluit, zaak, keurEisenGoed, NIEUWE_EIS } from './hulp-dossier.js';
 
 const signaal = (eisIds, id = 'ww-1') => ({ id, titel: 'Wijziging van een wet', vindplaats: 'Stb. 2026, 999', datum: '2026-12-09', eisIds, samenvatting: 'De termijn is gewijzigd.' });
 const TEKST = { titel: 'Nieuwe titel', tekst: ['Nieuwe tekst met [INVULLEN: aantal] dagen.'], bron: 'Stb. 2026, 999' };
@@ -142,4 +142,58 @@ test('terug met een vraag: intrekken of toch besluiten maakt de vraag overbodig'
   const toch = Kern.verwerkBesluiten(d, besluit(k, 'z1', 'goedgekeurd', {}, 31), T(32));
   assert.equal(toch.kantoorvragen, undefined);
   assert.ok(!toch.poort.redenen.some((r) => r.code === 'vraag-van-kantoor'));
+});
+
+test('A02: een eis die alleen voor deze tender is weggehaald, gaat ter kennisname naar het Kantoor en houdt de poort niet dicht', () => {
+  const voor = begin(), e = gewoneEis(voor);
+  const klaar = keurEisenGoed(null, wijzig(voor, 'weghalen', { eisId: e.id }));
+  const tk = zaak(klaar.kantoor, 'ter-kennisname');
+  assert.deepEqual([tk.status, tk.voorstel.eisIds, tk.voorstel.redenSoort], ['open', [e.id], 'tenderspecifiek']);
+  assert.equal(eisVan(klaar.dossier, e.id).status, 'afgevallen');
+  assert.equal(klaar.dossier.poort.mag, true, 'de zaak ter kennisname is nog open, definitief kan toch');
+  // Het Kantoor kan er alleen kennis van nemen; afwijzen, aanpassen of een vraag stellen kan niet.
+  for (const uitkomst of ['afgewezen', 'aangepast', 'terug-met-vraag']) assert.throws(() => besluit(klaar.kantoor, tk.id, uitkomst, { eis: TEKST }), code('besluit-ongeldig'), uitkomst);
+  const gezien = besluit(klaar.kantoor, tk.id, 'goedgekeurd');
+  assert.equal(gezien.bibliotheek[e.id], undefined, 'kennisnemen verandert de bibliotheek niet');
+  const d = Kern.verwerkBesluiten(klaar.dossier, gezien, T(31));
+  assert.equal(eisVan(d, e.id).status, 'afgevallen');
+  assert.ok(d.logboek.at(-1).tekst.includes('kennisgenomen'));
+  assert.equal(Kern.verwerkBesluiten(d, gezien, T(32)), d, 'geen tweede logregel bij dezelfde stand');
+  // Met bereik 'bibliotheek' maakt het Kantoor er zelf een wijziging voor iedereen van.
+  const voorIedereen = besluit(klaar.kantoor, tk.id, 'goedgekeurd', { bereik: 'bibliotheek' });
+  assert.equal(voorIedereen.bibliotheek[e.id].status, 'vervallen');
+  assert.ok(!gekozen(begin('zaaksysteem', { id: 'ander', bibliotheekstand: voorIedereen.bibliotheek })).some((x) => x.id === e.id));
+});
+
+test('intrekken sluit de zaak bij het Kantoor bij de volgende zending', () => {
+  const v = stuur(null, wijzig(begin(), 'toevoegen', { eis: NIEUWE_EIS }));
+  const z = zaak(v.kantoor, 'eis-toevoegen');
+  const ingetrokken = wijzig(v.dossier, 'intrekken', { wijzigingId: 'w1' }, 11);
+  const na = stuur(v.kantoor, ingetrokken, 12);
+  assert.equal(na.kantoor.zaken.find((x) => x.id === z.id).status, 'ingetrokken');
+  assert.ok(na.dossier.logboek.at(-1).tekst.includes('ingetrokken'));
+  assert.throws(() => besluit(na.kantoor, z.id, 'goedgekeurd'), code('zaak-ingetrokken'));
+  const weer = stuur(na.kantoor, na.dossier, 13);
+  assert.equal(weer.kantoor, na.kantoor, 'een tweede zending verandert niets meer');
+  assert.equal(weer.dossier, na.dossier);
+});
+
+test('het voorbeeld-Kantoor: een zichtbaar voorbeeldbesluit, geen ingebakken status', () => {
+  const k = Kern.voorbeeldKantoor(T(0));
+  assert.equal(k.voorbeeld, true);
+  assert.deepEqual([k.zaken.length, k.zaken[0].soort, k.zaken[0].status, k.zaken[0].herkomst.van], [1, 'rechtmatigheid', 'besloten', 'voorbeeld']);
+  assert.match(k.zaken[0].besluit.door.wie, /voorbeeld/i);
+  assert.match(k.zaken[0].besluit.reden, /geen echt besluit/);
+  assert.equal(Object.keys(k.bibliotheek).length, BUNDEL.eisen.length);
+  // Zonder het voorbeeld is niets beoordeeld; met het voorbeeld is de poort open, via beide wegen.
+  assert.equal(begin().poort.mag, false);
+  const viaStand = begin('zaaksysteem', { bibliotheekstand: k.bibliotheek });
+  const viaBesluiten = Kern.verwerkBesluiten(begin(), k, T(1));
+  assert.equal(viaStand.poort.mag, true);
+  assert.equal(viaBesluiten.poort.mag, true);
+  assert.deepEqual(viaBesluiten.eisen, viaStand.eisen);
+  // Een echte zaak van een dossier komt er gewoon bij.
+  const v = stuur(k, wijzig(viaStand, 'toevoegen', { eis: NIEUWE_EIS }));
+  assert.deepEqual(v.kantoor.zaken.map((x) => [x.id, x.soort]), [['z1', 'rechtmatigheid'], ['z2', 'eis-toevoegen']]);
+  assert.throws(() => Kern.voorbeeldKantoor(''), code('door-ongeldig'));
 });

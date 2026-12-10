@@ -141,10 +141,11 @@ test('zaaksysteem: het hele pad via de API is byte-gelijk aan het pad op de kern
     d = kern.verwerkBesluiten(d, kantoor, T(min));
     await gelijk(kern.bewaar(d), min, 'POST', `${pad}/verwerk-besluiten`, {});
   };
-  await besluit(12, 'z1', { uitkomst: 'goedgekeurd', reden: 'Rechtmatig en nuttig voor elk zaaksysteem.', bereik: 'bibliotheek' });
-  await besluit(13, 'z2', { uitkomst: 'afgewezen', reden: 'Een proefomgeving bevat dezelfde gegevens.' });
+  // z1 is de zaak ter kennisname over de eis die alleen voor deze tender is weggehaald; zij houdt de poort niet dicht.
+  await besluit(12, 'z2', { uitkomst: 'goedgekeurd', reden: 'Rechtmatig en nuttig voor elk zaaksysteem.', bereik: 'bibliotheek' });
+  await besluit(13, 'z3', { uitkomst: 'afgewezen', reden: 'Een proefomgeving bevat dezelfde gegevens.' });
   await verwerk(14);
-  await besluit(15, 'z3', { uitkomst: 'goedgekeurd', reden: 'De eisen zijn getoetst en rechtmatig.' });
+  await besluit(15, 'z4', { uitkomst: 'goedgekeurd', reden: 'De eisen zijn getoetst en rechtmatig.' });
   await verwerk(16);
   await verwerk(17);
   equal(d.poort.mag, true);

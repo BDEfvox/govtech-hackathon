@@ -74,6 +74,30 @@ test("matrix.onbekend 'altijd-hoogste' rekent bij elk onbekend antwoord met D-TW
   assert.throws(() => vraag({ ...bundel, matrix: { ...bundel.matrix, onbekend: 'soms' } }, {}), (e) => e.code === 'bundel-ongeldig');
 });
 
+test('afwijking AFW-R11: een leeg dossier komt onder beide regels voor "weet ik niet" op dezelfde uitkomst', () => {
+  const afwijking = BUNDEL.correcties.find((c) => c.id === 'AFW-R11');
+  assert.ok(afwijking && afwijking.pad === 'matrix.onbekend' && afwijking.brontekst.includes('voorlopig') && afwijking.reden.includes('Bewust anders'));
+  const streng = { ...BUNDEL, matrix: { ...BUNDEL.matrix, onbekend: 'altijd-hoogste' } };
+  const kern = (n) => [n.K, n.D, n.eis, n.streef, n.geldend, n.voorlopig];
+  // Niets beantwoord: geen soort inkoop, geen enkele gegevenssoort.
+  const leeg = { tendersoort: null, gegevens: {}, scope: { leveringsmodel: [], applicaties: null, toegangLeverancier: 'ja', toegangOnderbouwing: '' } };
+  assert.deepEqual(kern(bepaalNiveau(BUNDEL, leeg)), kern(bepaalNiveau(streng, leeg)));
+  assert.equal(bepaalNiveau(BUNDEL, leeg).D, 4);
+  // Wel een soort, geen gegevens beantwoord: ook dan gelijk, voor elke tendersoort.
+  for (const id of Object.keys(BUNDEL.soorten)) {
+    const inv = { ...leeg, tendersoort: id };
+    assert.deepEqual(kern(bepaalNiveau(BUNDEL, inv)), kern(bepaalNiveau(streng, inv)), id);
+  }
+  // De kernregel is nooit lager dan de uitkomst met de echte antwoorden, welke dat ook zijn.
+  const soorten = BUNDEL.gegevenssoorten.map((g) => g.id);
+  for (const onbekend of soorten) for (const echt of ['ja', 'nee']) {
+    const basis = Object.fromEntries(soorten.map((g) => [g, 'nee']));
+    const metTwijfel = vraag(BUNDEL, { ...basis, [onbekend]: 'weet-ik-niet' }, 'ict-saas');
+    const metAntwoord = vraag(BUNDEL, { ...basis, [onbekend]: echt }, 'ict-saas');
+    assert.ok(metTwijfel.eis >= metAntwoord.eis && metTwijfel.streef >= metAntwoord.streef, onbekend + ' ' + echt);
+  }
+});
+
 test('verzwaring en ondergrens', () => {
   const zwaar = vraag(metSoort({ verzwaring: true }), {});
   assert.deepEqual([zwaar.eis, zwaar.bepalend], [3, 'verzwaring']);
