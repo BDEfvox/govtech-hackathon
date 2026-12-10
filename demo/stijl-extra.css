@@ -224,3 +224,7 @@ input::placeholder, textarea::placeholder { color: #6b6b6b; }
 .aft-slot { background: #fdecea; border-left: 4px solid #d52b1e; padding: .5rem .75rem; }
 .er-downloads .knop[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 .veld__optioneel { font-weight: normal; color: #555; }
+.recent__themas { list-style: none; padding-left: 0; columns: 2 18rem; }
+.recent__thema--gedekt span[aria-hidden] { color: #39870c; font-weight: 700; }
+.recent__thema--deels span[aria-hidden] { color: #e0a800; font-weight: 700; }
+.recent__thema--gat span[aria-hidden] { color: #d52b1e; font-weight: 700; }
