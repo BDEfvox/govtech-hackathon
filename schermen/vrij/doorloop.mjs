@@ -314,25 +314,30 @@ try {
         console.log('LET OP  de werkbank in deze checkout laadt ../gedeeld/opslag.js niet: zij ziet wat dit scherm instuurt nog niet.');
         await t2.evalueer(() => new Promise((klaar, mis) => { const s = document.createElement('script'); s.src = '../gedeeld/opslag.js'; s.onload = () => klaar(true); s.onerror = () => mis(new Error('opslag.js niet geladen')); document.head.appendChild(s); }));
       } else controle(b + 'de werkbank ziet wat dit scherm instuurde', await t2.evalueer((titel) => document.body.innerText.includes(titel), TAAK.erbij.titel));
+      await t2.sluit();
+      // De jurist zit in een tweede tabblad van dit scherm: dat luistert zelf ook mee, zodat heen-en-weer schrijven zou opvallen.
+      const t3 = await Tab.nieuw(cdp, 1280, 800);
+      await t3.ga(url);
       await t.stuur('Page.bringToFront');
-      await alsJurist(t2, 'terug-met-vraag');
+      await alsJurist(t3, 'terug-met-vraag');
       const gevraagd = await wachtTot(t, () => /een vraag/.test(document.getElementById('kop-kantoor').innerText));
       await t.klik('#kop-kantoor');
       const vraag = await tekst(t, '#diep-kantoor');
       await t.klik('#antwoord-0'); await t.typ('Het zaakarchief van de gemeente zelf.'); await t.klik('#antwoord-0-klaar');
       const beantwoord = await t.evalueer(() => !document.getElementById('antwoord-0') && Opslag.leesKantoor().zaken.some((z) => (z.vragen || []).some((v) => v.antwoord)));
       controle(b + 'een vraag van het Kantoor komt vanzelf in beeld en is hier te beantwoorden', gevraagd && vraag.includes('Met welk archief precies?') && beantwoord);
-      await alsJurist(t2, 'goedgekeurd');
+      await alsJurist(t3, 'goedgekeurd');
       const mag = await wachtTot(t, () => document.body.dataset.mag === 'ja');
       const na = await opgeslagen(t);
       const zin5 = await tekst(t, '#kop-kantoor');
       controle(b + 'het besluit uit het andere tabblad staat er zonder herladen; mag definitief volgens de kern', mag && Kern.magDefinitief(na.dossier).mag && /alle eisen/.test(zin5), zin5);
-      const rustig = await t.evalueer(() => Opslag.dossiers()[0].bijgewerkt); await slaap(600);
+      const rustig = await t.evalueer(() => Opslag.dossiers()[0].bijgewerkt); await slaap(1500);
       controle(b + 'twee tabbladen houden elkaar niet bezig met schrijven', rustig === await t.evalueer(() => Opslag.dossiers()[0].bijgewerkt));
       await t.klik('#kop-contract'); await t.klik('#definitief'); await t.klik('#bekijk').catch(() => {});
       const def = await lijf(t);
       controle(b + 'definitief maken geeft het stempel DEFINITIEF', def.stempel === 'DEFINITIEF' && (await opgeslagen(t)).dossier.status === 'definitief' && t.fouten.length === 0, t.fouten.slice(0, 2).join(' | '));
-      await t2.sluit();
+      controle(b + 'het tweede tabblad volgt ook, zonder consolefouten', await wachtTot(t3, () => document.body.dataset.stempel === 'DEFINITIEF' || document.body.dataset.mag === 'ja') && t3.fouten.length === 0, t3.fouten.slice(0, 2).join(' | '));
+      await t3.sluit();
     }
     await t.sluit();
   }
@@ -379,12 +384,10 @@ try {
     const weetNiet = { zin: await tekst(v, '#kop-wat'), ...(await lijf(v)) };
     controle('[vervolg] "weet ik niet" kan; het niveau is dan voorlopig', /u weet nog niet wat/.test(weetNiet.zin) && weetNiet.voorlopig === 'ja', `niveau ${weetNiet.niveau}`);
     const nieuw = async (id) => { await v.klik('#nieuw'); await v.klik('#wis-ja'); await v.klik('#voorbeelden summary'); await v.klik(`[data-voorbeeld="${id}"]`); };
-    await slaap(1100);                                                          // een dossierkenmerk is per seconde uniek
     await nieuw('amsterdam-hent');
     const hent = NASLAG.voorbeelden.find((x) => x.id === 'amsterdam-hent').invoer;
     const zin1 = (await tekst(v, '#kop-wat')).toLowerCase();
     controle('[vervolg] meer soorten in één tender staan alle in zin 1', [hent.tendersoort, ...hent.extraTendersoorten].every((id) => zin1.includes(NASLAG.tendersoorten.find((t) => t.id === id).kort.slice(1).toLowerCase())), zin1);
-    await slaap(1100);
     await nieuw('zaaksysteem');
     const vb = Kern.beginDossier(NASLAG.voorbeelden.find((x) => x.id === 'zaaksysteem').invoer, AMBTENAAR);
     controle('[vervolg] een voorbeeld geeft het niveau en de telling van de kern', (await lijf(v)).niveau === String(vb.niveau.geldend) && (await tekst(v, '#kop-eisen .tekst')) === Kern.maakDocument(vb).tellingen.zin);
@@ -395,7 +398,6 @@ try {
     await v.klik('#kop-kantoor'); await v.klik('#stuur');
     controle('[vervolg] een weggehaalde eis gaat ter kennisname mee en houdt niets tegen', /Ter kennisname/.test(await tekst(v, '#zaken')) && (await lijf(v)).mag === 'ja');
     // Verlagen: eerst BSN erbij op de BAG-module, dan weer weg.
-    await slaap(1100);
     await nieuw('bag');
     await v.klik('#kop-gegevens'); await v.klik('#g-identificatienummer-ja');
     const hoog = (await opgeslagen(v)).dossier;
@@ -404,8 +406,13 @@ try {
     const lager = Kern.wijzigInvoer(hoog, { gegevens: { identificatienummer: 'nee' } }, AMBTENAAR, 'proefberekening');
     controle('[vervolg] een verlaging vraagt eerst een reden, met het verschil van de kern', gevraagd.vraag.startsWith(Kern.verschil(hoog, lager).zin) && gevraagd.niveau === String(hoog.niveau.geldend), gevraagd.vraag);
     await v.klik('#reden-invoer-reden'); await v.typ('Het BSN blijft in de koppeling, niet in dit systeem.');
+    const naamWeer = await v.evalueer(() => (document.getElementById('reden-invoer-naam') || {}).value);
+    controle('[vervolg] na "Nieuw dossier" is de naam weer leeg', naamWeer === '');
+    await v.klik('#reden-invoer-naam'); await v.typ(TAAK.naam);
     await v.klik('#reden-invoer-klaar');
     controle('[vervolg] met de reden daalt het niveau', (await lijf(v)).niveau === String(lager.niveau.geldend), `${hoog.niveau.geldend} → ${lager.niveau.geldend}`);
+    const kenmerken = await v.evalueer(() => Opslag.dossiers().map((d) => d.id));
+    controle('[vervolg] snel na elkaar begonnen dossiers overschrijven elkaar niet', kenmerken.length === 4 && new Set(kenmerken).size === 4, kenmerken.join(', '));
     // Een dossier dat een ander scherm begon, gaat hier verder.
     await v.evalueer((invoer, door) => Opslag.schrijfDossier(Kern.beginDossier(invoer, door, { id: 'van-elders' })), NASLAG.voorbeelden.find((x) => x.id === 'ggd-hn').invoer, AMBTENAAR);
     await v.ga(BESTAND);

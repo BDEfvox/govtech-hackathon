@@ -81,7 +81,14 @@
   }
   // Besluiten van het gedeelde Kantoor in het dossier. Geeft hetzelfde object terug als er niets nieuws is.
   function metKantoor(d) { return d.status === 'definitief' ? d : Kern.verwerkBesluiten(d, Opslag.leesKantoor(), nu()); }
-  function nieuwDossier() { stand.dossier = metKantoor(Kern.beginDossier({}, door())); ui.verschil = ''; }
+  // De kern leidt het kenmerk af van de seconde; in de gedeelde opslag mag een nieuw dossier nooit een ouder overschrijven.
+  function nieuwId() {
+    var basis = 'dossier-' + nu().replace(/\D/g, '').slice(0, 14), bestaand = Opslag.dossiers().map(function (d) { return d.id; }), id = basis, n = 2;
+    while (bestaand.indexOf(id) >= 0) id = basis + '-' + n++;
+    return id;
+  }
+  function begin(invoer) { return Kern.beginDossier(invoer, door(), { id: nieuwId() }); }
+  function nieuwDossier() { stand.dossier = metKantoor(begin({})); ui.verschil = ''; }
   function zet(dossier) {
     var voor = stand.dossier;
     stand.dossier = metKantoor(dossier);
@@ -205,7 +212,7 @@
     var vak = document.getElementById('balkknoppen'); vak.textContent = '';
     if (ui.wis) {
       vak.appendChild(el('span', { tekst: 'Nieuw beginnen? Dit dossier blijft bewaard.' }));
-      vak.appendChild(knop('Ja, begin', 'stil', function () { ui.wis = false; nieuwDossier(); Opslag.zetHuidig(null); ui.open = 'wat'; ui.vorige = {}; ui.open_ = {}; ui.papier = false; ui.focusNa = '#zoek'; teken(); zeg('Nieuw dossier.'); }, { id: 'wis-ja' }));
+      vak.appendChild(knop('Ja, begin', 'stil', function () { ui.wis = false; stand.naam = ''; bewaarNaam(); nieuwDossier(); Opslag.zetHuidig(null); ui.open = 'wat'; ui.vorige = {}; ui.open_ = {}; ui.papier = false; ui.focusNa = '#zoek'; teken(); zeg('Nieuw dossier.'); }, { id: 'wis-ja' }));
       vak.appendChild(knop('Nee', 'stil', function () { ui.wis = false; tekenBalk(); document.getElementById('nieuw').focus(); }));
       return;
     }
@@ -373,7 +380,7 @@
     vulTreffers(veld, lijst);
     var kin = el('div', { class: 'kin' }, [knop('Toon alle soorten', 'stil', function () { ui.alles = !ui.alles; ui.actief = 0; vulTreffers(veld, lijst); veld.focus(); }, { id: 'alle-soorten' })]);
     var voorbeelden = leegDossier ? uitklap('voorbeelden', 'Of begin met een voorbeeld', [el('div', { class: 'knoppen' }, naslag.voorbeelden.map(function (v) {
-      return knop(v.titel, '', function () { probeer(function () { zet(Kern.beginDossier(v.invoer, door())); sluit('wat'); teken(); zegStand(); }); }, { 'data-voorbeeld': v.id });
+      return knop(v.titel, '', function () { probeer(function () { zet(begin(v.invoer)); sluit('wat'); teken(); zegStand(); }); }, { 'data-voorbeeld': v.id });
     }))]) : null;
     var org = el('input', { type: 'text', id: 'organisatie', autocomplete: 'organization', value: inv.organisatie, disabled: vast(), op: {
       change: function () { if (bewaarOrganisatie(org)) tekenKoppen(); },

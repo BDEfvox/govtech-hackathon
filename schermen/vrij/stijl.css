@@ -226,7 +226,6 @@ mark { background: var(--let-zacht); color: var(--let); border-radius: 4px; padd
 .papier p + p, .papier ul + p, .papier p + ul { margin-top: 8px; }
 .papier .punten { font-size: 15px; }
 .papier .melding { border-left: 4px solid #c98a14; background: #fbf0d9; color: #4d3100; padding: 6px 12px; border-radius: 0 6px 6px 0; }
-.papier .melding[data-ernst=blokkeert] { border-left-color: #a1273a; background: #fbe9ec; color: #6b1524; }
 .papier .bron { font-size: 13px; color: #44595f; margin-top: 4px; }
 .papier .markering { font-size: 12.5px; font-weight: 600; color: #7a4d00; background: #fbf0d9; border-radius: 999px; padding: 1px 9px; margin-left: 8px; white-space: nowrap; }
 .papier mark { background: #fbf0d9; color: #7a4d00; }
