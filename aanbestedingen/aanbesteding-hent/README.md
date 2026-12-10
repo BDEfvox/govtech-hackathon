@@ -34,4 +34,4 @@ Volledige aanbestedingsstukken (selectie-/gunningsleidraad, PvE) staan in Mercel
 
 ## Verwant: Dienstverlening Public Cloud
 - Gegund aan **Solvinity B.V.** op 4 aug 2025 (3 inschrijvingen) – https://www.tenderned.nl/aankondigingen/overzicht/388925 → `04-gunning-PublicCloud-Solvinity-TN388925.pdf`
-- Pers: overname van Solvinity door het Amerikaanse Kyndryl dreigt, wat de autonomie-doelstelling ondermijnt (Binnenlands Bestuur).
+- Pers: overname van Solvinity door het Amerikaanse Kyndryl dreigt, wat de autonomie-doelstelling ondermijnt (Binnenlands Bestuur; stand 9 dec 2026, dit artikel staat niet in deze map).
