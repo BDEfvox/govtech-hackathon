@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
-"""Maakt invoer-per-tendersoort.yaml uit contracten/tendersoorten.js. Deterministisch, geen taalmodel.
+"""Maakt invoer-per-tendersoort.yaml uit contracten/generator/bron/tendersoorten.yaml. Deterministisch, geen taalmodel.
 Concept, opgesteld met behulp van AI. Niet getoetst door een inkoopdeskundige. Geen juridisch advies.
 Gebruik: python3 maak_invoer.py   (herschrijft invoer-per-tendersoort.yaml)"""
-import os, re, yaml
+import os, yaml
 HIER = os.path.dirname(os.path.abspath(__file__))
 
 def lees_soorten():
-    s = open(os.path.join(HIER, '..', 'tendersoorten.js'), encoding='utf-8').read()
-    pat = r'"id": "([^"]+)",\s+"label": "([^"]+)",\s+"groep": "([^"]+)",\s+"seal": "seal(\d)"'
-    return [dict(id=a, label=b, groep=c, seal=int(d)) for a, b, c, d in re.findall(pat, s)]
+    pad = os.path.join(HIER, '..', 'generator', 'bron', 'tendersoorten.yaml')
+    with open(pad, encoding='utf-8') as f:
+        soorten = yaml.safe_load(f)['tendersoorten']
+    return [dict(id=s['id'], label=s['label'], groep=s['groep'], seal=int(s['seal'])) for s in soorten]
 
 OMVANG = ['saas', 'hosting', 'beheer', 'advies', 'standaardsoftware']
 def v(id, vraag, type, voedt, **kw):

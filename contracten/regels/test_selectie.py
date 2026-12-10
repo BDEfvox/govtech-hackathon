@@ -141,7 +141,7 @@ def test_bsn_is_identificatienummer_en_niet_bijzonder():
     assert REGELS['veldgroepen']['bsn'] == 'identificatienummer'
     assert S._datasoorten({'veldgroepen': ['bsn']}, REGELS) == {'identificatienummer', 'persoonsgegevens'}
     assert 'bijzonder' not in S._datasoorten({'veldgroepen': ['bsn']}, REGELS)
-    js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'combinatieregels.js'), encoding='utf-8').read()
+    js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'site', 'js', 'combinatieregels.js'), encoding='utf-8').read()
     assert 'wettelijk identificatienummer (art. 46 UAVG)' in js
 
 

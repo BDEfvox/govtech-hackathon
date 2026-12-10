@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
-import copy
+import copy, os, sys
 import pytest
+HIER = os.path.dirname(os.path.abspath(__file__))
+if HIER not in sys.path:
+    sys.path.insert(0, HIER)
 import koppel as K
 
 BASIS = {'naam': 'p', 'volwassenheid': {'strategie': {'score': 5, 'maximum': 5}, 'technologie': {'score': 5, 'maximum': 5},

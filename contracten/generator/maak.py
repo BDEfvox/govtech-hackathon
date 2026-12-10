@@ -490,13 +490,14 @@ def maak_tendersoorten_js(bronnen, pad):
 
 def uitvoerpaden(basis):
     contracten = os.path.join(basis, 'contracten')
+    sjablonen = os.path.join(contracten, 'sjablonen')
     return dict(
-        algemeen=contracten,
-        den_haag=os.path.join(contracten, 'den-haag'),
-        per_tendersoort=os.path.join(contracten, 'per-tendersoort'),
-        xlsx=os.path.join(contracten, 'bronnenoverzicht-aanbestedingscontracten.xlsx'),
-        sjabloon_teksten=os.path.join(contracten, 'sjabloon-teksten.js'),
-        tendersoorten=os.path.join(contracten, 'tendersoorten.js'),
+        algemeen=os.path.join(sjablonen, 'algemeen'),
+        den_haag=os.path.join(sjablonen, 'den-haag'),
+        per_tendersoort=os.path.join(sjablonen, 'per-tendersoort'),
+        xlsx=os.path.join(sjablonen, 'bronnenoverzicht-aanbestedingscontracten.xlsx'),
+        sjabloon_teksten=os.path.join(basis, 'site', 'js', 'sjabloon-teksten.js'),
+        tendersoorten=os.path.join(basis, 'site', 'js', 'tendersoorten.js'),
         eisen_yaml=os.path.join(contracten, 'regels', 'eisen.yaml'),
     )
 
