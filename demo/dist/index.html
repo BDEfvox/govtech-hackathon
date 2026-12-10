@@ -6294,6 +6294,14 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   // Zetspiegel van het contract (letter, regelafstand, witruimte, marges) zoals gemeten in echte aanbestedingsstukken op TenderNed;
   // gelijk aan zetspiegel in database/huisstijlen.json (test). Rotterdam en Purmerend: aanname.
   var ZET = {"Amsterdam": {"grootte": 10.5, "regel": 13.9, "na": 0, "titel": 21, "marge": {"boven": 5.6, "onder": 2.5, "links": 2.5, "rechts": 2.5}}, "Den Haag": {"grootte": 9, "regel": 11.8, "na": 11.8, "titel": 14, "marge": {"boven": 2.5, "onder": 2.0, "links": 2.5, "rechts": 2.4}}, "Purmerend": {"grootte": 10, "regel": 12.5, "na": 12.5, "titel": 14, "marge": {"boven": 2.5, "onder": 2.0, "links": 2.5, "rechts": 2.5}}, "Rijksoverheid": {"grootte": 9, "regel": 12.6, "na": 12.6, "titel": 16, "marge": {"boven": 4.7, "onder": 2.0, "links": 2.54, "rechts": 2.4}}, "Rotterdam": {"grootte": 10, "regel": 12.5, "na": 12.5, "titel": 14, "marge": {"boven": 2.5, "onder": 2.0, "links": 2.5, "rechts": 2.5}}};
+  // CPV-code op het voorblad van het Word-contract, zoals in elke echte tender (voorstel uit vergelijkbare TenderNed-tenders).
+  function metCpv(blokken, state, zet) {
+    var cpv = aankoop(state).cpv;
+    if (!cpv) return blokken;
+    var i = blokken.findIndex(function (b) { return b.soort === 'pagina'; });
+    var regel = { soort: 'voorblad', voor: 240, runs: [{ t: 'CPV-code: ' + cpv, sz: zet ? Math.round(zet.grootte * 2) : 20, kleur: '333333' }] };
+    return i < 0 ? blokken.concat([regel]) : blokken.slice(0, i).concat([regel], blokken.slice(i));
+  }
   function huisstijl(state) {
     var sl = huisstijlSleutel(state), h = HUISSTIJL[sl] || {};
     return { eigen: !!sl, naam: sl, zet: ZET[sl] || null, logo: (sl && CS.logos && CS.logos[sl]) || null, kleur: h.kleur || '154273', kleur2: h.kleur2 || h.kleur || '154273', font: h.font || 'Calibri', fontKop: h.fontKop || h.font || 'Calibri', web: h.web || '', webKop: h.webKop || '',
@@ -6758,7 +6766,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var datum = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
     var h = '<article class="e-rapport" style="--accent:#' + hs.kleur + ';--accent2:#' + hs.kleur2 + (hs.web ? ';font-family:' + esc(hs.web) : '') + (hs.webKop ? ';--kopletter:' + esc(hs.webKop) : '') + '">' +
       '<header class="r-kop"><div class="r-org">' + (hs.logo ? '<img class="r-logo" src="' + hs.logo.svg + '" alt="Logo ' + esc(hs.naam) + '">' : '<span class="r-logovak" aria-hidden="true"></span>') + (hs.logo && hs.logo.naamInLogo ? '<span class="sr-only">' + esc(opdrachtgever(state)) + '</span>' : esc(opdrachtgever(state))) + '</div><div class="r-stempel concept">Concept</div></header>' +
-      '<h1>Beschermingsniveau en eisen</h1><p class="r-sub">' + esc(aankoop(state).naam || tenderLabel(state)) + ' &middot; ' + esc(datum) + '</p>' +
+      '<h1>Beschermingsniveau en eisen</h1><p class="r-sub">' + esc(aankoop(state).naam || tenderLabel(state)) + ' &middot; ' + esc(datum) + (aankoop(state).cpv ? ' &middot; CPV ' + esc(aankoop(state).cpv) : '') + '</p>' +
       (s.geenIct ? '<section class="r-uitkomst"><div class="r-getal"><small>SEAL</small>&ndash;</div><div><p><strong>Geen SEAL-niveau nodig: u koopt geen ICT-dienst in.</strong></p><p>De leverancier bewaart of beheert geen gegevens voor u. Alleen de algemene eisen en de eisen voor persoonsgegevens gelden.</p>' :
       '<section class="r-uitkomst"><div class="r-getal"><small>SEAL</small>' + v.eis + '</div><div><p><strong>Uw contract vraagt SEAL-niveau ' + v.eis + '.</strong>' +
       (v.streef > v.eis ? ' Een aanbieder die SEAL-' + v.streef + ' haalt, krijgt extra punten bij de gunning.' : '') + '</p><p>' + esc(BETEKENIS[v.eis] || '') + '</p>' + (v.afwijkt ? '<p><strong>Voorgesteld niveau: SEAL-' + v.voorgesteld + '. Gekozen niveau: SEAL-' + v.eis + '.</strong></p><p>Onderbouwing: ' + esc(v.reden) + ' Gekozen door: ' + esc(v.wie) + '.</p>' : '')) +
@@ -6871,13 +6879,13 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       var bronregel = { soort: 'klein', runs: [{ t: 'Opmaak nagebouwd naar: ' + om.bron.label + ', ' + om.bron.url }] };
       return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, zet: hs.zet, voorbladMidden: hs.naam !== 'Amsterdam', kopLinks: om.kopLinks, kopRegel2: om.kopRegel2, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.font,
         voetregels: om.voetregels, status: 'Concept', demo: true,
-        blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(om.voor, [slotregel, { soort: 'pagina' }], CS.docx.vanHtml(html(state, true)), om.na, [bronregel]) });
+        blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(metCpv(om.voor, state, hs.zet), [slotregel, { soort: 'pagina' }], CS.docx.vanHtml(html(state, true)), om.na, [bronregel]) });
     }
     var na = [{ soort: 'h2', runs: [{ t: 'Ondertekening' }] }, p('Aldus overeengekomen en in tweevoud ondertekend,'),
       p((huisstijl(state).plaats || orgKort(state)) + ', ..................          ..................., ..................'), p('[naam en functie ondertekenaar]          [naam en functie Leverancier]')];
     return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, zet: hs.zet, voorbladMidden: hs.naam !== 'Amsterdam', kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.font,
       voetregels: ['Paraaf Opdrachtgever:            Paraaf Leverancier:', demoRegel(state)], status: 'Concept', demo: true,
-      blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(voor, CS.docx.vanHtml(html(state, true)), na) });
+      blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(metCpv(voor, state, hs.zet), CS.docx.vanHtml(html(state, true)), na) });
   }
 
   function slug(state) { return String(aankoop(state).naam || 'tender').toLowerCase().replace(/^voorbeeld:\s*/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tender'; }
