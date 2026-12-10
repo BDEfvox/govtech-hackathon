@@ -451,7 +451,7 @@ async function randgevallen(t) {
 }
 
 const server = await startServer(WORTEL);
-const { cdp, stop } = await startChrome({ bestandstoegang: false });
+const { cdp, stop } = await startChrome({ bestandstoegang: false, vlaggen: ['--disable-gpu'] });
 const URL_SERVER = server.basis + '/schermen/stap-voor-stap/index.html';
 try {
   const URL_BESTAND = pathToFileURL(path.join(HIER, 'index.html')).href;

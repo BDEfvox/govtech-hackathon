@@ -14,15 +14,15 @@ export const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 /** Start Chrome headless. Geeft de DevTools-verbinding en een functie om alles op te ruimen.
- *  `chrome` is een ander pad naar Chrome; `bestandstoegang: false` laat file://-pagina's even streng als in een gewone browser. */
-export async function startChrome({ chrome = CHROME, bestandstoegang = true } = {}) {
+ *  `chrome` is een ander pad naar Chrome; `bestandstoegang: false` laat file://-pagina's even streng als in een gewone browser; `vlaggen` zijn extra opstartvlaggen. */
+export async function startChrome({ chrome = CHROME, bestandstoegang = true, vlaggen = [] } = {}) {
   if (!existsSync(chrome)) throw new Error(`Chrome niet gevonden op ${chrome}. Zet de omgevingsvariabele CHROME.`);
   const profiel = await fs.mkdtemp(path.join(os.tmpdir(), 'doorloop-chrome-'));
   const kind = spawn(chrome, [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profiel}`, '--no-first-run', '--no-default-browser-check',
     '--disable-background-networking', '--disable-component-update', '--disable-sync', '--disable-extensions', '--mute-audio',
     '--hide-scrollbars', '--disable-features=Translate,MediaRouter,OptimizationHints', '--password-store=basic', '--use-mock-keychain',
-    ...(bestandstoegang ? ['--allow-file-access-from-files'] : []), 'about:blank',
+    ...(bestandstoegang ? ['--allow-file-access-from-files'] : []), ...vlaggen, 'about:blank',
   ], { stdio: ['ignore', 'ignore', 'pipe'], detached: true });
   let fouttekst = '';
   kind.stderr.on('data', (d) => { fouttekst = (fouttekst + d).slice(-2000); });
