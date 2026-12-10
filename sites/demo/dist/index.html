@@ -10623,8 +10623,9 @@ CS.tenderDocumenten = {
   }
   // Waarbij een run hoort. Verandert dit, dan gaan de waarden niet meer in de tekst.
   function afdruk(state, niveau) {
-    var a = aankoop(state);
-    return [a.organisatie || '', a.naam || '', a.tender || '', 'SEAL-' + niveau].join('|');
+    var a = aankoop(state), k = keuzesUit(state, (state.openPlekken && state.openPlekken.keuzes) || {});
+    return [a.organisatie || '', a.naam || '', a.tender || '', 'SEAL-' + niveau,
+      k.bestuurslaag, k.leveringsmodel, k.persoonsgegevens, soorten(state).slice().sort().join(',')].join('|');
   }
   function huidigNiveau(state) {
     var e = CS.tenderNiveau && CS.tenderNiveau.effectief(state);
@@ -10642,8 +10643,8 @@ CS.tenderDocumenten = {
     var a = aankoop(state), b = a.bestuurslaag || { ministerie: 'rijk', gemeente: 'gemeente', provincie: 'provincie', waterschap: 'waterschap' }[a.organisatieGroep];
     return LAGEN[b] ? b : '';
   }
-  function keuzesVan(state) {
-    var k = opslag(state).keuzes;
+  function keuzesVan(state) { return keuzesUit(state, opslag(state).keuzes); }
+  function keuzesUit(state, k) {
     return {
       bestuurslaag: k.bestuurslaag || bestuurslaag(state),
       leveringsmodel: k.leveringsmodel || LEVERING_UIT_TENDER[aankoop(state).tender] || '',
@@ -10685,6 +10686,7 @@ CS.tenderDocumenten = {
       citaatInBron: !!(k.controles && k.controles.citaatInBron), waardeInCitaat: !(k.controles && k.controles.waardeInCitaat === false),
       kans: k.metis && typeof k.metis.kans === 'number' ? k.metis.kans : null };
   }
+  function getal(x) { return Number(x) || 0; }
   function slank(uit) {
     return {
       id: uit.id, mock: !!uit.mock,
@@ -10702,8 +10704,8 @@ CS.tenderDocumenten = {
           openPlekken: lijst(c.openPlekken).map(function (p) { return { nr: p.nr, lid: p.lid, start: p.start, label: p.label, status: p.status, waarde: p.waarde, eenheid: p.eenheid || null, voorstelId: p.voorstelId || null }; }),
           gecontroleerd: s.bron === 'metis', vlaggen: lijst(s.vlaggen).map(function (f) { return { code: f.code, kans: f.kans, uitleg: f.uitleg || '' }; }), kansen: c.metis || null };
       }),
-      voortgang: uit.metisVoortgang || null,
-      fouten: { chat: (uit.ai && uit.ai.fouten) || 0, metis: ((uit.metis && uit.metis.fouten) || 0) + ((uit.metisClausules && uit.metisClausules.fouten) || 0) }
+      voortgang: uit.metisVoortgang ? { gedaan: getal(uit.metisVoortgang.gedaan), totaal: getal(uit.metisVoortgang.totaal), klaar: !!uit.metisVoortgang.klaar } : null,
+      fouten: { chat: getal(uit.ai && uit.ai.fouten), metis: getal(uit.metis && uit.metis.fouten) + getal(uit.metisClausules && uit.metisClausules.fouten) }
     };
   }
 
@@ -10819,10 +10821,14 @@ CS.tenderDocumenten = {
     return (/^https?:\/\//i.test(u) ? u : API_STANDAARD).replace(/\/+$/, '');
   }
   function fout(tekst, onbereikbaar) { var e = new Error(tekst); e.onbereikbaar = !!onbereikbaar; return e; }
+  var TIMEOUT_MS = 180000; // een live run mag lang duren; CS.openPlekken.timeoutMs gaat voor (tests)
   function vraag(basis, pad, body) {
     if (typeof root.fetch !== 'function') return Promise.reject(fout('deze browser kan geen verbinding maken', true));
     var opties = { method: 'POST', headers: {} };
     if (body !== undefined) { opties.headers['content-type'] = 'application/json'; opties.body = JSON.stringify(body); }
+    var stop = typeof AbortController === 'function' ? new AbortController() : null, grens = (CS.openPlekken && CS.openPlekken.timeoutMs) || TIMEOUT_MS;
+    var klok = stop ? setTimeout(function () { stop.abort(); }, grens) : null;
+    if (stop) opties.signal = stop.signal;
     return Promise.resolve().then(function () { return root.fetch(basis + pad, opties); }).then(function (r) {
       return r.text().then(function (t) {
         var d = null;
@@ -10830,12 +10836,20 @@ CS.tenderDocumenten = {
         if (r.ok && d) return d;
         var reden = (d && d.fout) || 'de server gaf status ' + r.status;
         var f = fout(reden + (d && d.fout ? ' (status ' + r.status + ')' : ''), r.ok || r.status >= 500);
-        f.code = d && d.code;
+        f.code = r.status === 429 ? 'te_veel_verzoeken' : d && d.code;
         throw f;
       });
-    }, function (e) { throw fout('geen verbinding met ' + basis + (e && e.message ? ' (' + e.message + ')' : ''), true); });
+    }, function (e) { throw fout('geen verbinding met ' + basis + (e && e.message ? ' (' + e.message + ')' : ''), true); })
+      .then(function (d) { clearTimeout(klok); return d; }, function (e) {
+        clearTimeout(klok);
+        if (stop && stop.signal.aborted) throw fout('geen antwoord van ' + basis + ' binnen ' + Math.ceil(grens / 1000) + ' seconden', true);
+        throw e;
+      });
   }
-  function foutTekst(e) { return (e && e.onbereikbaar ? 'Live AI niet bereikbaar: ' : 'Niet gelukt: ') + ((e && e.message) || 'onbekende fout'); }
+  function foutTekst(e) {
+    if (e && e.code === 'te_veel_verzoeken') return 'Niet gelukt: te veel verzoeken, de server neemt nu geen nieuwe aan. Probeer het later opnieuw: ' + e.message;
+    return (e && e.onbereikbaar ? 'Live AI niet bereikbaar: ' : 'Niet gelukt: ') + ((e && e.message) || 'onbekende fout');
+  }
 
   /* ---------------- verzoeken ---------------- */
   // De live server kan een oudere eisenbibliotheek hebben. Hij weigert dan vóór elke AI-aanroep (400 onbekende_clausule):
@@ -10861,7 +10875,7 @@ CS.tenderDocumenten = {
     var m = melding(state), o = opslag(state), basis = apiBasis(), niveau = huidigNiveau(state), body;
     try { body = aanvraag(state); } catch (e) { m.run = foutTekst(e); ververs(state); return Promise.resolve(); }
     var merk = afdruk(state, niveau);
-    m.run = ''; m.metis = ''; m.item = {}; OPNAME = false; FORM = null;
+    m.run = ''; m.runCode = ''; m.metis = ''; m.item = {}; OPNAME = false; FORM = null;
     BEZIG.set(state, { fase: 'run', start: Date.now() });
     ververs(state);
     var onbekend = [];
@@ -10876,6 +10890,7 @@ CS.tenderDocumenten = {
     }).catch(function (e) {
       BEZIG.delete(state);
       m.run = foutTekst(e);
+      m.runCode = (e && e.code) || '';
       ververs(state);
     });
   }
@@ -10923,8 +10938,7 @@ CS.tenderDocumenten = {
       };
       delete m.item[voorstelId];
       if (FORM && FORM.id === voorstelId) FORM = null;
-      vervalAftekeningen(state, v);
-      ververs(state);
+      ververs(state, vervalAftekeningen(state, v));
     }, function (e) {
       m.item[voorstelId] = foutTekst(e) + '. Uw oordeel is niet opgeslagen en de tekst is niet veranderd.';
       ververs(state);
@@ -10942,6 +10956,7 @@ CS.tenderDocumenten = {
       gewijzigd = true;
     });
     if (gewijzigd) er().apBewaar(state);
+    return gewijzigd;
   }
 
   /* ---------------- het paneel ---------------- */
@@ -11034,7 +11049,8 @@ CS.tenderDocumenten = {
   function resultaatHtml(state, sel, opname) {
     var run = opname ? opname.run : opslag(state).run, h = '';
     if (run.mock) h += meld('waarschuwing', '<strong>MOCK:</strong> er draait geen echt model. De waarden en kansen zijn verzonnen.');
-    if (run.fouten.chat || run.fouten.metis) h += meld('waarschuwing', 'Een deel van de AI-aanroepen is mislukt (' + run.fouten.chat + ' taalmodel, ' + run.fouten.metis + ' Metis). Het resultaat is niet volledig.');
+    var chat = getal(run.fouten.chat), metis = getal(run.fouten.metis); // ook hier: een eerder bewaarde run ging niet door getal()
+    if (chat || metis) h += meld('waarschuwing', 'Een deel van de AI-aanroepen is mislukt (' + chat + ' taalmodel, ' + metis + ' Metis). Het resultaat is niet volledig.');
     if (lijst(run.onbekend).length) {
       var namen = {}; sel.eisen.forEach(function (e) { namen[e.id] = e.titel; });
       h += meld('info', 'De live server kent ' + run.onbekend.length + ' eisen nog niet. Hun open plekken zijn niet doorzocht: ' + esc(run.onbekend.map(function (id) { return namen[id] || id; }).join(', ')) + '.');
@@ -11058,16 +11074,16 @@ CS.tenderDocumenten = {
     if (m.run) {
       h += meld('fout', esc(m.run));
       var opn = opnameVoor(state);
-      if (opn && m.run.indexOf('Live AI niet bereikbaar') === 0 && !OPNAME) h += '<p>' + knop('opname', 'Toon opname') + '</p>';
+      if (opn && (m.run.indexOf('Live AI niet bereikbaar') === 0 || m.runCode === 'te_veel_verzoeken') && !OPNAME) h += '<p>' + knop('opname', 'Toon opname') + '</p>';
       if (opn && OPNAME) {
         h += '<div class="melding melding--waarschuwing op-opname"><p><strong>Opname van een eerdere live run (' + esc(opn.datum) + ', oudere eisenbibliotheek); geen live run.</strong> ' +
           'Casus: ' + esc(opn.casus) + '. Alleen om te bekijken: niets hieruit komt in uw contract.</p></div>' + resultaatHtml(state, { eisen: opn.run.clausules }, opn);
       }
     }
     if (!o.run) return h + startHtml(state);
-    if (!runGeldig(state)) return h + meld('waarschuwing', 'Uw tender of SEAL-niveau is veranderd sinds de vorige zoekactie. Die waarden staan niet meer in de tekst.') + startHtml(state);
+    if (!runGeldig(state)) return h + meld('waarschuwing', 'Uw tender, SEAL-niveau, keuzes of gegevens zijn veranderd sinds de vorige zoekactie. Die waarden staan niet meer in de tekst.') + startHtml(state);
     var v = o.run.voortgang;
-    if (bezig) h += '<div role="status"><p><strong>Stap 2 van 2:</strong> Metis controleert de eisen' + (v ? ': ' + v.gedaan + ' van ' + v.totaal : '') + '.</p><p><progress aria-label="Voortgang van Metis"' + (v ? ' max="' + Number(v.totaal) + '" value="' + Number(v.gedaan) + '"' : '') + '></progress></p></div>';
+    if (bezig) h += '<div role="status"><p><strong>Stap 2 van 2:</strong> Metis controleert de eisen' + (v ? ': ' + getal(v.gedaan) + ' van ' + getal(v.totaal) : '') + '.</p><p><progress aria-label="Voortgang van Metis"' + (v ? ' max="' + getal(v.totaal) + '" value="' + getal(v.gedaan) + '"' : '') + '></progress></p></div>';
     else if (m.metis || !(v && v.klaar)) h += (m.metis ? meld('fout', esc(m.metis)) : '') + '<p>' + knop('metis', 'Ga verder met de Metis-controle van de eisen') + '</p>';
     h += '<div data-enter-blijf><label class="veld__label" for="op-naam">Uw naam (niet verplicht, anders ambtenaar)</label><input type="text" class="invoer" id="op-naam" maxlength="100" data-op-naam value="' + esc(o.naam || '') + '"></div>';
     h += resultaatHtml(state, sel);
@@ -11082,26 +11098,30 @@ CS.tenderDocumenten = {
       '<div class="uitklap__inhoud" id="op-in">' + inhoud(state) + '</div></details>';
   }
 
-  // Paneel en rapport opnieuw tekenen en de state bewaren.
-  function ververs(state) {
+  // Paneel en rapport opnieuw tekenen en de state bewaren. Verandert de tekst of vervalt een aftekening, dan ook
+  // het aftekenpaneel en de downloads.
+  function ververs(state, aftekeningVervallen) {
     var app = HAAK.app, el = HAAK.el;
     if (app && app.state !== state) return;
     if (app && typeof app.bewaar === 'function') app.bewaar();
     if (!el || !el.querySelector) return;
     var y = root.pageYOffset || 0;
     var vak = el.querySelector('.op-vak');
-    if (vak) {
-      var terug = onthoud(vak);
-      vak.innerHTML = html(state);
-      terug(vak);
-    }
+    var terug = vak ? onthoud(vak) : null; // vóór het hertekenen onthouden wat open stond
     var rapport = el.querySelector('.er-rapportvak');
     var merk = rapport ? JSON.stringify(waarden(state)) : '';
-    if (rapport && merk !== HAAK.merk) { // alleen als de tekst verandert, zodat een open bewerkveld blijft staan
+    // alleen als de tekst verandert, zodat een open bewerkveld blijft staan
+    if (aftekeningVervallen || (rapport && merk !== HAAK.merk)) {
       HAAK.merk = merk;
-      var zet = CS.onthoudOpen ? CS.onthoudOpen(rapport) : function () {};
-      rapport.innerHTML = er().html(state, false, { knoppen: true });
-      zet(rapport);
+      if (!(CS.aftekenen && CS.aftekenen.herteken(state)) && rapport) {
+        var zet = CS.onthoudOpen ? CS.onthoudOpen(rapport) : function () {};
+        rapport.innerHTML = er().html(state, false, { knoppen: true });
+        zet(rapport);
+      }
+    }
+    if (vak) {
+      vak.innerHTML = html(state);
+      terug(vak);
     }
     try { root.scrollTo(root.pageXOffset || 0, y); } catch (e) { /* geen venster */ }
   }
@@ -11174,7 +11194,18 @@ CS.tenderDocumenten = {
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function er() { return CS.eisenRapport; }
   function ap(state) { return er().aanpassingen(state); }
-  function sleutel(e) { return JSON.stringify(lijst(e && e.tekst)); }
+  function niveauVan(state) { var s = er().selectie(state); return s ? s.niveau : null; }
+  // Waar de jurist voor tekent: de tekst zoals die in het contract komt, dus met de ingevulde waarden (zelfde weg als
+  // lidTekst in eisenrapport.js), plus de goedgekeurde waarden die in de bijlage belanden. Een tenderspecifieke eis staat
+  // letterlijk in het contract (en selectie() roept status() zelf aan, dus daar niet opnieuw selecteren).
+  function sleutel(e, state, v) {
+    var leden = lijst(e && e.tekst);
+    if (!e || e.ts || !(v = v || niveauVan(state))) return JSON.stringify(leden);
+    var op = CS.openPlekken, vulIn = er().vulIn;
+    var tekst = leden.map(function (p, i) { return op ? op.vul(e, i, p, state, v, vulIn) : vulIn(p, state, v); });
+    var los = op ? op.waarden(state, [e]).filter(function (w) { return w.positie < 0; }).map(function (w) { return w.naam + ': ' + w.waarde; }) : [];
+    return JSON.stringify(tekst.concat(los));
+  }
   function tijdNl(iso) {
     try { return new Date(iso).toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
     catch (x) { return String(iso || '').replace('T', ' ').slice(0, 16); }
@@ -11194,15 +11225,15 @@ CS.tenderDocumenten = {
     delete state.jurist;
   }
   // Geldig afgetekend: er is een aftekening en de tekst is sindsdien niet veranderd.
-  function status(state, e) {
+  function status(state, e, v) {
     var a = ap(state).afgetekend[e.id];
     if (!a) return { ok: false };
-    if (a.tekst !== sleutel(e)) return { ok: false, vervallen: a };
+    if (a.tekst !== sleutel(e, state, v)) return { ok: false, vervallen: a };
     return { ok: true, af: a };
   }
-  function teken(state, e) {
+  function teken(state, e, v) {
     var j = state.jurist;
-    ap(state).afgetekend[e.id] = { door: j.naam, functie: j.functie, rol: 'jurist', methode: j.methode, tijd: new Date().toISOString(), tekst: sleutel(e) };
+    ap(state).afgetekend[e.id] = { door: j.naam, functie: j.functie, rol: 'jurist', methode: j.methode, tijd: new Date().toISOString(), tekst: sleutel(e, state, v) };
     er().apLog(state, 'afgetekend', e.id, e.titel, 'Eis volledig gelezen en goedgekeurd');
   }
   function aftekenen(state, id) {
@@ -11226,12 +11257,13 @@ CS.tenderDocumenten = {
     if (!state.jurist) return { ok: false, fout: 'Log eerst in als jurist.' };
     if (!gelezen) return { ok: false, fout: 'Bevestig eerst dat u alle open eisen volledig hebt gelezen.' };
     var n = 0;
-    eisen(state).forEach(function (e) { if (!status(state, e).ok) { teken(state, e); n++; } });
+    var v = niveauVan(state);
+    eisen(state).forEach(function (e) { if (!status(state, e, v).ok) { teken(state, e, v); n++; } });
     er().apBewaar(state);
     return { ok: true, aantal: n };
   }
   function overzicht(state) {
-    var al = eisen(state), open = al.filter(function (e) { return !status(state, e).ok; });
+    var s = er().selectie(state), al = s ? s.eisen : [], open = al.filter(function (e) { return !status(state, e, s.niveau).ok; });
     return { totaal: al.length, klaar: al.length - open.length, open: open, compleet: al.length > 0 && open.length === 0 };
   }
   function klaar(state) { return overzicht(state).compleet; }
@@ -11275,15 +11307,25 @@ CS.tenderDocumenten = {
     }
     return h + '</section>';
   }
-  function csvVeld(v) { v = String(v == null ? '' : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  // Een cel die met = + - @ tab of CR begint leest een rekenblad als formule: met een apostrof ervoor blijft het tekst.
+  function csvVeld(v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[";\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function logCsv(state) {
     var rijen = [['tijd', 'wie', 'rol', 'actie', 'eis-id', 'eis', 'reden']].concat(ap(state).log.map(function (x) { return [x.tijd, x.wie, x.rol, x.actie, x.eisId, x.titel, x.reden]; }));
-    var per = eisen(state).map(function (e) { var st = status(state, e); return [e.id, e.titel, st.ok ? 'afgetekend' : (st.vervallen ? 'vervallen' : 'open'), st.ok ? st.af.door : '', st.ok ? st.af.tijd : '']; });
+    var s = er().selectie(state);
+    var per = (s ? s.eisen : []).map(function (e) { var st = status(state, e, s.niveau); return [e.id, e.titel, st.ok ? 'afgetekend' : (st.vervallen ? 'vervallen' : 'open'), st.ok ? st.af.door : '', st.ok ? st.af.tijd : '']; });
     return rijen.map(function (r) { return r.map(csvVeld).join(';'); }).join('\r\n') + '\r\n\r\n' +
       [['eis-id', 'eis', 'status', 'afgetekend door', 'tijd']].concat(per).map(function (r) { return r.map(csvVeld).join(';'); }).join('\r\n') + '\r\n';
   }
 
+  // Het scherm van eisenrapport.js opnieuw tekenen (aftekenpaneel, downloads, rapport) vanuit een andere module.
+  var HERTEKEN = null;
+  function herteken(state) {
+    if (!HERTEKEN || HERTEKEN.state !== state) return false;
+    HERTEKEN.ververs();
+    return true;
+  }
   function koppel(el, state, ververs) {
+    HERTEKEN = { state: state, ververs: ververs };
     el.addEventListener('click', function (ev) {
       var k = ev.target && ev.target.closest ? ev.target.closest('[data-actie^="af-"]') : null;
       if (!k) return;
@@ -11310,7 +11352,7 @@ CS.tenderDocumenten = {
   }
 
   CS.aftekenen = { intrekken: intrekken, inloggen: inloggen, uitloggen: uitloggen, aftekenen: aftekenen, aftekenenAlle: aftekenenAlle, status: status, overzicht: overzicht, klaar: klaar,
-    eisHtml: eisHtml, paneelHtml: paneelHtml, logCsv: logCsv, koppel: koppel, tijdNl: tijdNl };
+    eisHtml: eisHtml, paneelHtml: paneelHtml, logCsv: logCsv, koppel: koppel, herteken: herteken, tijdNl: tijdNl };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.aftekenen;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
