@@ -75,3 +75,55 @@ Scripts: `tools/gebruikerstest/` (Playwright, Chromium). `node sim30.js` draait 
 ## Snelle route voor alle 107 soorten (organisatie Utrecht)
 
 SEAL 2: 50 soorten, SEAL 3: 52, SEAL 4: 5. Aantal eisen: 53 tot 73. Zie K1.
+
+## Ronde 2 (commit cc1325c, zelfde 30 taken)
+
+- **30 van 30 gehaald.** Word 30/30, printen 30/30, 0 console-fouten. Geschatte tijd: mediaan 2,9 min, langste 3,1 min.
+- Snelle route voor alle 107 soorten: SEAL 4: 5, SEAL 3: 58, SEAL 2: 24, geen SEAL nodig: 20. Aantal eisen: 19 tot 73.
+
+| # | Stand na ronde 2 | Hoe gecontroleerd |
+|---|---|---|
+| K1 | Opgelost. Schoonmaak, catering, drukwerk, afval e.d.: "Geen SEAL-niveau nodig", 20 of 21 eisen. CLOUD Act en sleuteleisen staan alleen nog in de lijst met afgevallen eisen. Parkeren, WOZ, bewaking en salaris houden SEAL 3 (zij verwerken kentekens, WOZ-gegevens, camerabeelden of BSN). | nr. 18, 19, 24 + alle.js |
+| K2 | Opgelost. 0 keer "redteam" op scherm (30 runs); Word van Sanne: 0 keer "redteam", ".md" of "contracten-A". | sim30.js + Word-bestand |
+| K3 | Opgelost. Den Haag zaaksysteem via snelle route = SEAL 3, gelijk aan de gegevensroute en het voorbeeld. | Word + PDF van Sanne |
+| K4 | Deels. "Papier" geeft nog steeds eerst een foutmelding na Volgende, maar die wijst nu naar "Kies zelf uit een lijst". Gebruiker komt er zo wel doorheen. | nr. 19 |
+| K5 | Opgelost. "BZK" en "Den haag gemeente" worden herkend (rapport in huisstijl Den Haag). Nieuw, laag: bij "Hoogheemraadschap van Rijnland" staat "De Stichtse Rijnlanden" bovenaan; wie de eerste kiest, kiest fout. Voorstel: exacte treffer bovenaan (K10). | nr. 8, 16, 25 |
+| K6 | Opgelost. Afdruk van Sanne: 12 A4, begint met de rapportkop, geen websitekop en geen "[logo]". | PDF van Sanne |
+| K7 | Open (niet gedaan). | |
+| K8 | Opgelost volgens de demo-thread; niet apart nagelopen. | |
+| K9 | Wel te reproduceren: Rotterdam + "Security Operations Center" zet "Meer" open (details open=true). Een klik op "Meer" klapt de lijst dan dicht. | los script |
+
+### Ronde 2 per gebruiker
+
+| Nr | Gehaald | SEAL | Eisen | Min (schatting) |
+|---|---|---|---|---|
+| 1 | Ja | 3 | 72 | 3 |
+| 2 | Ja | 3 | 69 | 3.1 |
+| 3 | Ja | 2 | 68 | 2.2 |
+| 4 | Ja | 3 | 65 | 3 |
+| 5 | Ja | 3 | 66 | 3 |
+| 6 | Ja | 3 | 69 | 3.1 |
+| 7 | Ja | 3 | 72 | 3.1 |
+| 8 | Ja | 3 | 60 | 2.7 |
+| 9 | Ja | 4 | 63 | 2.9 |
+| 10 | Ja | 3 | 63 | 2.8 |
+| 11 | Ja | 3 | 63 | 3 |
+| 12 | Ja | 3 | 62 | 2.7 |
+| 13 | Ja | 2 | 53 | 2.9 |
+| 14 | Ja | 2 | 54 | 3 |
+| 15 | Ja | 3 | 63 | 2.8 |
+| 16 | Ja | 2 | 56 | 2.9 |
+| 17 | Ja | 3 | 62 | 3.1 |
+| 18 | Ja | geen | 21 | 2.2 |
+| 19 | Ja | geen | 20 | 3.1 |
+| 20 | Ja | 3 | 63 | 1.4 |
+| 21 | Ja | 3 | 72 | 1.4 |
+| 22 | Ja | 2 | 63 | 2.8 |
+| 23 | Ja | 2 | 56 | 2.8 |
+| 24 | Ja | geen | 20 | 3 |
+| 25 | Ja | 2 | 63 | 2.8 |
+| 26 | Ja | 2 | 61 | 3.1 |
+| 27 | Ja | 3 | 69 | 2.8 |
+| 28 | Ja | 3 | 63 | 3 |
+| 29 | Ja | 3 | 60 | 2.9 |
+| 30 | Ja | 3 | 73 | 2.1 |

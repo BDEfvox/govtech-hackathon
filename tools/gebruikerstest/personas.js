@@ -19,7 +19,7 @@ module.exports=[
 {nr:16,naam:'Hoogheemraadschap, belastingen',orgSoort:'waterschap',org:'Hoogheemraadschap van Rijnland',zoekKies:'Rijnland',tenderZoek:'Waterschapsbelasting',data:{soort:'plak',kolommen:['Naam','Adres','WOZ-waarde','IBAN','Aanslagbedrag']}},
 {nr:17,naam:'Veiligheidsregio, meldkamer',orgSoort:'veiligheidsregio',org:'Veiligheidsregio Haaglanden',zoekKies:'Haaglanden',tenderZoek:'Crisisbeheersing',data:C('Locatie','Telefoonnummer')},
 {nr:18,naam:'Facilitair inkoper, schoonmaak (geen gegevens)',orgSoort:'gemeente',org:'Groningen',tenderZoek:'Schoonmaak',data:{soort:'snel'}},
-{nr:19,naam:'Inkoper catering, kiest "Papier"',orgSoort:'gemeente',org:'Zwolle',tenderZoek:'Catering',data:{soort:'bron',bron:'papier'}},
+{nr:19,naam:'Inkoper catering, kiest "Papier"',orgSoort:'gemeente',org:'Zwolle',tenderZoek:'Catering',data:{soort:'bron',bron:'papier',redding:'Naam'}},
 {nr:20,naam:'GGD-inkoper, forensische geneeskunde (voorbeeld)',casus:'Forensische geneeskunde bij een GGD'},
 {nr:21,naam:'Jurist die eerst het voorbeeld bekijkt',casus:'Nieuw zaaksysteem'},
 {nr:22,naam:'Inkoper op telefoon in de trein',mobiel:true,orgSoort:'gemeente',org:'Eindhoven',tenderZoek:'Werkplekken',data:C('Naam')},

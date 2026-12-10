@@ -63,7 +63,7 @@ const IRRELEVANT={gemeente:/^(rijk|prov|ws)-/,ministerie:/^(soc|prov|ws|fys-(afv
    const h=await p.$eval('main h1',x=>x.innerText).catch(()=>'');
    r.resultaat=!!(await p.$('[data-actie="er-word"]')); r.eindkop=h;
    if(r.resultaat){
-     const m=await p.evaluate(()=>{const t=document.querySelector('main').innerText;return {seal:(t.match(/SEAL-niveau voor deze tender: (\d)/)||[])[1],eisen:(t.match(/(\d+) eisen passen/)||[])[1],woorden:t.split(/\s+/).length,knoppen:[...document.querySelectorAll('main button')].filter(b=>b.offsetParent).length,leeg:[...document.querySelectorAll('main button')].filter(b=>b.offsetParent&&!b.innerText.trim()&&!b.getAttribute('aria-label')).length,redteam:/redteam/i.test(t),logo:(document.querySelector('.er-rapport, .rapport')||document.body).innerText.slice(0,0)}});
+     const m=await p.evaluate(()=>{const t=document.querySelector('main').innerText;return {seal:(t.match(/SEAL-niveau voor deze tender: (\d)/)||[])[1]||(/Geen SEAL-niveau nodig/.test(t)?'geen':undefined),eisen:(t.match(/(\d+) eisen passen/)||[])[1],woorden:t.split(/\s+/).length,knoppen:[...document.querySelectorAll('main button')].filter(b=>b.offsetParent).length,leeg:[...document.querySelectorAll('main button')].filter(b=>b.offsetParent&&!b.innerText.trim()&&!b.getAttribute('aria-label')).length,redteam:/redteam/i.test(t),logo:(document.querySelector('.er-rapport, .rapport')||document.body).innerText.slice(0,0)}});
      Object.assign(r,m);
      r.rapportKop=await p.evaluate(()=>{const t=document.querySelector('main').innerText;const i=t.indexOf('Rapport: niveau');return t.slice(i,i+120).replace(/\s+/g,' ')});
      sec(30);
