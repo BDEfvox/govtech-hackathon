@@ -8,15 +8,15 @@ Goedemiddag. Dit is Sanne, inkoopadviseur ICT bij een gemeente. Ze moet een zaak
 
 **Dia 2: Vijf stappen van productvraag naar rapport**
 
-Vandaag krijgt Sanne geen antwoord: nul van 75.758 aanbestedingen noemt een SEAL-niveau. We lazen 42 recente tenders: maar drie regelen digitale soevereiniteit, twee lock-in. Wij maken er vijf stappen van, en die laten we nu om en om zien: eerst de stap, dan het scherm. (0:15–0:35)
+Vandaag krijgt Sanne geen antwoord: nul van 75.758 aanbestedingen noemt een SEAL-niveau. We lazen 42 recente tenders: maar drie regelen digitale soevereiniteit, twee lock-in. Wij maken er vijf stappen van: steeds eerst de stap, dan het scherm. (0:15–0:35)
 
 **Dia 3: “Waarvoor is de tender?”**
 
 Sanne klikt aan dat ze bij Den Haag werkt en kiest wat ze inkoopt: een zaaksysteem. Drie korte vragen over hoe kritiek de dienst is; een antwoord kan het niveau alleen verhogen, nooit verlagen. (0:35–0:45)
 
-**Dia 4: Twee vragen bepalen het SEAL-niveau**
+**Dia 4: Drie angsten, drie vragen, één niveau**
 
-Achter de schermen zijn het twee vragen. Hoe lang kunnen we zonder deze dienst? En wat kan iemand ermee als de gegevens op straat liggen? Onze eigen matrix maakt daar een SEAL-niveau van; de hoogste van de twee bepaalt. Vaste regels, geen taalmodel. (0:45–1:05) Eerlijk: K4 is eis 3 met streefniveau 4; die keuze ligt nog open.
+Waarom bestaat SEAL? Uit drie angsten bij afhankelijkheid van een niet-Europese aanbieder. Uitschakelen: de aanklager van het Strafhof verloor zijn mailbox door sancties. Meekijken: de CLOUD Act geldt ook in een Europees datacenter. En vastzitten. Wij maken daar drie vragen van. Hoe lang kunt u zonder: uitschakeling. Hoe gevoelig zijn de gegevens: inzage. Hoe snel kunt u overstappen: vastzitten. Het hoogste telt, met vaste regels; de eisen borgen exit en open standaarden. (0:45–1:05)
 
 **Dia 5: Het niveau, met de reden erbij**
 
@@ -24,7 +24,7 @@ Sanne ziet één niveau: SEAL-3, met extra punten in de gunning voor wie 4 haalt
 
 **Dia 6: Alleen eisen die passen, elk met een bron**
 
-Dan de eisen. De database heeft 147 SMART-eisen, elk met een openbare bron; zes komen uit tenders die we zelf lazen. Vaste regels kiezen alleen wat past bij het niveau en de tender: voor Sannes zaaksysteem 78, de andere 69 vallen af met een reden. Het wettelijk minimum is altijd de ondergrens. (1:20–1:40)
+Dan de eisen. De database heeft 147 SMART-eisen, elk met een openbare bron; Vaste regels kiezen alleen wat past bij het niveau en de tender: voor Sannes zaaksysteem 78, de andere 69 vallen af met een reden. Het wettelijk minimum is altijd de ondergrens. (1:20–1:40)
 
 **Dia 7: Elke eis: waarom, bewijs en bron**
 
