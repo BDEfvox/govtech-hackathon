@@ -174,3 +174,13 @@ test('na een nieuwe bundel: een weggehaalde eis die kern-eis of wettelijk werd, 
   assert.equal(eisVan(wet, e.id).status, 'gekozen');
   assert.match(eisVan(wet, e.id).reden, /wettelijke minimumeis/);
 });
+
+test('strenger kiezen mag zonder reden; alles wat het geldende niveau niet verhoogt vraagt er een', () => {
+  const d = wijzig(begin('bag'), 'niveau', { naar: 4, reden: '' });
+  assert.equal(d.niveau.geldend, 4);
+  assert.equal(d.wijzigingen[0].reden, '');
+  assert.ok(d.niveau.stappen.at(-1).reden);
+  assert.deepEqual(Kern.laad(Kern.bewaar(d)), d);
+  assert.throws(() => wijzig(d, 'niveau', { naar: 3, reden: '' }), code('reden-verplicht'), 'van 4 naar 3 is lager, ook al is het boven de regels');
+  assert.throws(() => wijzig(d, 'intrekken', { wijzigingId: 'w1', reden: '' }), code('reden-verplicht'));
+});
