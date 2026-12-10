@@ -12,6 +12,11 @@ Open `dist/index.html` in een browser (één bestand, werkt zonder internet), of
 - Elke eis heeft een bron en een motivering; elke weggevallen eis heeft een reden.
 - Eigen voorbeeldmatrix en voorbeelddrempels; geen materiaal dat alleen op Alkemio is gedeeld.
 
+## Vormgeving
+Dezelfde vormgeving als de wizard op main (`sites/wizard/`, naar rijksoverheid.nl, lettertype Source Sans 3 in `lettertypen/`):
+`stijl.css`, `stijl-formulier.css`, `stijl-inhoud.css` en `stijl-paneel.css` zijn kopieën daarvan. Wat alleen de demo heeft
+(rapport, aftekenen, matrix, kruimelpad in de blauwe balk) staat in `stijl-demo.css`. Het rapport houdt de huisstijl van de organisatie.
+
 ## Bouwen en testen
 ```
 python3 bouw.py                 # maakt dist/index.html
