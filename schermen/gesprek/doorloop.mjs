@@ -97,7 +97,7 @@ function verbind(url) {
 const SPECIAAL = { Enter: { code: 'Enter', vk: 13, text: '\r' }, Tab: { code: 'Tab', vk: 9 } };
 
 class Blad {
-  constructor(cdp) { this.cdp = cdp; this.meldingen = []; this.extern = []; this.klikken = 0; this.toetsen = 0; this.woorden = new Map(); this.smal = []; this.contrast = new Set(); this.toestanden = new Set(); }
+  constructor(cdp) { this.cdp = cdp; this.meldingen = []; this.extern = []; this.klikken = 0; this.getypt = 0; this.antwoordtoetsen = 0; this.tabs = 0; this.woorden = new Map(); this.smal = []; this.contrast = new Set(); this.toestanden = new Set(); }
   async open({ url, breedte, hoogte, donker, downloads }) {
     const { browserContextId } = await this.cdp.stuur('Target.createBrowserContext', {});
     const { targetId } = await this.cdp.stuur('Target.createTarget', { url: 'about:blank', browserContextId });
@@ -137,14 +137,14 @@ class Blad {
     const s = SPECIAAL[key] || { code: '', vk: key.toUpperCase().charCodeAt(0), text: key };
     await this.stuur('Input.dispatchKeyEvent', { type: s.text ? 'keyDown' : 'rawKeyDown', key, code: s.code, windowsVirtualKeyCode: s.vk, text: s.text, unmodifiedText: s.text });
     await this.stuur('Input.dispatchKeyEvent', { type: 'keyUp', key, code: s.code, windowsVirtualKeyCode: s.vk });
-    this.toetsen++;
+    if (key === 'Tab') this.tabs++; else this.antwoordtoetsen++;
     await this.rust();
   }
   async typ(tekst) {
     for (const teken of tekst) {
       await this.stuur('Input.dispatchKeyEvent', { type: 'keyDown', key: teken, text: teken, unmodifiedText: teken });
       await this.stuur('Input.dispatchKeyEvent', { type: 'keyUp', key: teken });
-      this.toetsen++;
+      this.getypt++;
     }
     await this.rust();
   }
@@ -153,7 +153,7 @@ class Blad {
     for (let i = 0; i < 400; i++) {
       await this.stuur('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
       await this.stuur('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
-      this.toetsen++;
+      this.tabs++;
       if (await this.js(`!!document.activeElement && document.activeElement.matches(${JSON.stringify(selector)})`)) {
         const ring = await this.js('getComputedStyle(document.activeElement).outlineStyle');
         if (ring === 'none') this.meldingen.push('Geen zichtbare focus op ' + selector);
@@ -209,7 +209,9 @@ class Blad {
   maat() {
     let woorden = 0, lijst = 0;
     for (const w of this.woorden.values()) { woorden += w.woorden; lijst = Math.max(lijst, w.lijst); }
-    return { toestanden: this.toestanden.size, klikken: this.klikken, toetsen: this.toetsen, woorden, eisentitels: lijst };
+    const vragen = [...this.woorden].filter(([k]) => k.startsWith('vraag=')).map(([, w]) => w.woorden).sort((a, b) => a - b);
+    return { toestanden: this.toestanden.size, klikken: this.klikken, getypt: this.getypt, antwoordtoetsen: this.antwoordtoetsen, tabs: this.tabs,
+      woorden, eisentitels: lijst, perVraag: vragen[Math.floor(vragen.length / 2)] };
   }
 }
 
@@ -242,6 +244,7 @@ async function standaardtaak(blad, tik, fotos) {
     toets(await blad.scherm() === scherm, `  ${id}: kiezen schuift niet vanzelf door en toont het gevolg`);
     if (fotos && id === 'g-bijzonder') await blad.foto(fotos + '-weet-ik-niet');
     if (fotos && id === 'g-identificatienummer') await blad.foto(fotos + '-vraag');
+    if (id === 'g-levensgevaar') toets(await blad.js('!!document.querySelector("[data-aankondiging]")') || await blad.js('!document.querySelector(".teller").innerText.includes("1 van")'), '  het blok wordt aangekondigd bij de eerste vraag');
     await verder();
   }
   await tot('overzicht');
@@ -290,6 +293,7 @@ async function standaardtaak(blad, tik, fotos) {
   await blad.wacht('/ligt bij het Kantoor/i.test(document.querySelector("#inhoud h1").innerText)', 'verstuurd');
   const na = await blad.js('Array.from(document.querySelectorAll("[data-zaak] .status")).map(e => e.innerText)');
   toets(na.length === 2 && na.every((x) => /wacht op een besluit/.test(x)), 'na versturen staat de status erbij', na);
+  if (fotos) await blad.foto(fotos + '-kantoor');
   await verder(); await tot('contract');
   if (fotos) await blad.foto(fotos + '-contract');
 }
@@ -303,7 +307,7 @@ function inKern() {
   gegevens.bijzonder = 'nee';
   let d = Kern.beginDossier({ organisatie: CASUS.organisatie }, door, { id: 'doorloop' });
   d = Kern.wijzigInvoer(d, { tendersoort: CASUS.soort, naam: CASUS.wat, omschrijving: CASUS.wat, gegevens,
-    scope: { leveringsmodel: [Kern.naslag().scopes[0].id], toegangLeverancier: 'ja' } }, door);
+    scope: { leveringsmodel: [Kern.naslag().scopes[0].id] } }, door);
   const gekozen = (x) => x.eisen.filter((e) => e.status === 'gekozen');
   d = Kern.pasWijzigingToe(d, { soort: 'toevoegen', redenSoort: 'tenderspecifiek', reden: CASUS.redenToevoegen, door, eis: { titel: CASUS.eis.titel, tekst: [CASUS.eis.tekst], hoofdstuk: '', bron: '' } });
   // De eerste weg te halen eis in de volgorde van het scherm (per hoofdstuk, gewijzigde eerst).
@@ -314,20 +318,30 @@ function inKern() {
   d = Kern.pasWijzigingToe(d, { soort: 'weghalen', redenSoort: 'tenderspecifiek', reden: CASUS.redenWeghalen, door, eisId: CASUS.weg });
   d = Kern.stuurNaarKantoor(null, { dossier: d, door }).dossier;
   const doc = Kern.maakDocument(d);
-  return { niveau: d.niveau.geldend, tellingen: doc.tellingen, stempel: doc.stempel, mag: d.poort.mag,
+  return { invoer: d.invoer, niveau: d.niveau.geldend, tellingen: doc.tellingen, stempel: doc.stempel, mag: d.poort.mag,
     ids: doc.delen.find((x) => x.soort === 'eisen').blokken.filter((b) => b.soort === 'eis').map((b) => b.eis.id) };
 }
 
 async function vergelijk(blad, verwacht, downloads, tik) {
   const s = await blad.js(`(() => { const e = document.querySelector('#inhoud [data-stempel]'); return { stempel: e.dataset.stempel, niveau: +e.dataset.niveau, eisen: +e.dataset.eisen,
-    ids: Array.from(document.querySelectorAll('#drukwerk [data-eis]')).map(x => x.dataset.eis),
+    ids: Array.from(document.querySelectorAll('#drukwerk [data-eis]')).map(x => x.dataset.eis), tellingen: JSON.parse(e.dataset.tellingen),
+    invoer: JSON.parse(JSON.parse(localStorage.getItem('inkoopgesprek-v1')).dossier).invoer,
     redenen: Array.from(document.querySelectorAll('#inhoud ul.redenen li')).length, tekst: document.getElementById('inhoud').innerText }; })()`);
   toets(s.niveau === verwacht.niveau, `niveau op het contract is ${verwacht.niveau}, zoals de kern zegt`, s.niveau);
-  toets(s.eisen === verwacht.tellingen.gekozen, `${verwacht.tellingen.gekozen} eisen, zoals de kern zegt`, s.eisen);
+  const gelijk = (a, b) => JSON.stringify(a, Object.keys(a).sort()) === JSON.stringify(b, Object.keys(b).sort());
+  for (const veld of ['organisatie', 'naam', 'omschrijving', 'tendersoort']) toets(s.invoer[veld] === verwacht.invoer[veld], `invoer ${veld} is gelijk aan die in Node`, s.invoer[veld]);
+  toets(gelijk(s.invoer.gegevens, verwacht.invoer.gegevens), 'invoer gegevens is gelijk aan die in Node', s.invoer.gegevens);
+  toets(gelijk(s.invoer.scope, verwacht.invoer.scope), 'invoer scope (alle vier de velden) is gelijk aan die in Node', s.invoer.scope);
+  toets(s.eisen === verwacht.tellingen.gekozen && gelijk(s.tellingen, verwacht.tellingen), `alle tellingen zoals de kern zegt (${verwacht.tellingen.gekozen} eisen)`, s.tellingen);
   toets(JSON.stringify(s.ids) === JSON.stringify(verwacht.ids), 'het contract bevat precies de eisen van de kern, in dezelfde volgorde', { scherm: s.ids.length, kern: verwacht.ids.length });
   toets(s.stempel === verwacht.stempel && !verwacht.mag && /Waarom nog niet definitief/.test(s.tekst) && s.redenen > 0, 'concept, met de redenen waarom het niet definitief mag', s);
   if (tik) await blad.klik('[data-actie="lees"]'); else { await blad.tabNaar('[data-actie="lees"]'); await blad.toets('Enter'); }
   toets(await blad.js('document.getElementById("drukwerk").checkVisibility()'), 'het contract is op het scherm te lezen');
+  await blad.stuur('Emulation.setEmulatedMedia', { media: 'print' });
+  const papier = await blad.js(`({ druk: document.getElementById('drukwerk').checkVisibility(), rest: ['inhoud', 'voet', 'uitkomst'].some(id => document.getElementById(id).checkVisibility()),
+    aantal: Array.from(document.querySelectorAll('#drukwerk [data-eis]')).filter(x => x.checkVisibility()).length })`);
+  toets(papier.druk && !papier.rest && papier.aantal === verwacht.ids.length, 'op papier staat alleen het contract, met alle eisen', papier);
+  await blad.stuur('Emulation.setEmulatedMedia', { media: '' });
   if (tik) await blad.klik('[data-actie="download-html"]'); else { await blad.tabNaar('[data-actie="download-html"]'); await blad.toets('Enter'); }
   let bestand = null;
   for (let i = 0; i < 100 && !bestand; i++) { bestand = (await fs.readdir(downloads)).find((n) => n.endsWith('.html')); if (!bestand) await slaap(50); }
@@ -432,7 +446,7 @@ async function main() {
         await standaardtaak(blad, r.tik, r.fotos);
         const maat = blad.maat();
         await vergelijk(blad, verwacht, downloads, r.tik);
-        console.log(`MAAT tot het contract: ${maat.toestanden} toestanden, ${maat.klikken} klikken, ${maat.toetsen} toetsaanslagen, ${maat.woorden} woorden op het scherm (waarvan ${maat.eisentitels} in de eisenlijst).`);
+        console.log(`MAAT tot het contract: ${maat.toestanden} toestanden, ${maat.klikken} klikken, ${maat.getypt} getypte tekens, ${maat.antwoordtoetsen} antwoordtoetsen en Enter, ${maat.tabs} keer Tab; ${maat.woorden} woorden (waarvan ${maat.eisentitels} in de eisenlijst), mediaan ${maat.perVraag} per vraagscherm.`);
       } catch (e) {
         toets(false, 'de doorloop kwam tot het eind', e.message);
       }
@@ -457,7 +471,7 @@ async function main() {
     if (MET_FOTOS) {
       console.log('\n== schermfoto\'s');
       // Alleen deze zes bewaren: de opdracht vraagt er vier tot zes.
-      const houden = ['1280-vraag.png', '1280-weet-ik-niet.png', '1280-overzicht.png', '1280-eisen.png', '1280-contract.png', '390-vraag.png'];
+      const houden = ['1280-kantoor.png', '1280-weet-ik-niet.png', '1280-overzicht.png', '1280-eisen.png', '1280-contract.png', '390-vraag.png'];
       for (const n of await fs.readdir(FOTOS)) {
         if (!houden.includes(n)) { await fs.rm(path.join(FOTOS, n)); continue; }
         const kb = Math.round(statSync(path.join(FOTOS, n)).size / 1024);

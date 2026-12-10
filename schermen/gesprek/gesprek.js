@@ -9,6 +9,8 @@
   var kop = document.getElementById('uitkomst');
   var balk = document.getElementById('voortgang');
   var druk = document.getElementById('drukwerk');
+  var meld = document.getElementById('meld');
+  function zeg(tekst) { if (meld.textContent !== tekst) meld.textContent = tekst; }
   if (!Kern) { hoofd.textContent = 'De kern is niet geladen (kern/dist/kern.js ontbreekt).'; return; }
   var N = Kern.naslag();
   var SLEUTEL = 'inkoopgesprek-v1';
@@ -179,6 +181,7 @@
     var r = route() || 'start', delen = r.split('='), naam = delen[0], arg = delen.slice(1).join('=');
     var nieuw = r !== vorigeRoute;
     vorigeRoute = r;
+    if (nieuw) zeg('');
     hoofd.className = nieuw ? '' : 'stil';
     druk.className = 'drukwerk';
     zet(druk);
@@ -240,6 +243,9 @@
     tekenUitkomst(true);
     var teller = h('p', { class: 'teller' }, BLOKKEN[blok] + ', ' + (inBlok.indexOf(id) + 1) + ' van ' + inBlok.length
       + (terugNaarOverzicht && !S.gedaan[id] ? ' · deze vraag komt erbij door uw nieuwe antwoord' : ''));
+    if (inBlok[0] === id && blok > 0 && !terugNaarOverzicht) {
+      teller.appendChild(h('span', { 'data-aankondiging': true }, ' · ' + (inBlok.length === 1 ? 'nog één vraag over ' : inBlok.length + ' korte vragen over ') + (blok === 1 ? 'gegevens' : 'de opdracht')));
+    }
     if (id === 'wie') vraagWie(teller);
     else if (id === 'wat') vraagWat(teller);
     else if (id.indexOf('g-') === 0) vraagGegevens(teller, id.slice(2));
@@ -309,11 +315,12 @@
   // Wat deed het antwoord? Vergelijkt het dossier van voor de vraag met het dossier nu.
   function gevolg(veld0, alsNee) {
     var fout = V.fout ? h('p', { class: 'fout', role: 'alert' }, V.fout) : null;
-    if (V.keuze == null) return h('div', { 'aria-live': 'polite' }, fout);
+    if (V.keuze == null) return h('div', {}, fout);
     if (V.nodig) {
       var p = proef(V.basis, V.deel);
       var veld = h('textarea', { id: 'reden', rows: '2', oninput: function () { V.reden = this.value; }, onchange: function () { pasToe(); bewaar(); tekenUitkomst(true); } }, V.reden);
-      return h('div', { class: 'gevolg twijfel', 'aria-live': 'polite' },
+      zeg('Dit verlaagt de uitkomst. Geef een reden.');
+      return h('div', { class: 'gevolg twijfel' },
         h('p', { class: 'kop' }, p ? 'Dit verlaagt de uitkomst naar niveau ' + p.niveau.geldend + (p.niveau.streef !== V.basis.niveau.streef && p.niveau.geldend === V.basis.niveau.geldend ? ' (streefniveau ' + p.niveau.streef + ')' : '') + '.' : 'Dit verlaagt de uitkomst.'),
         h('label', { class: 'veld', for: 'reden' }, 'Waarom is het eerdere antwoord niet juist?', veld), fout);
     }
@@ -339,7 +346,8 @@
       var q = proef(na, alsNee);
       if (q) nee = 'Blijkt het "nee", dan: niveau ' + q.niveau.geldend + ' en ' + tellingen(q).gekozen + ' eisen.';
     }
-    return h('div', { class: 'gevolg' + (twijfel ? ' twijfel' : ''), 'aria-live': 'polite' },
+    zeg(regel + (aantal ? ' ' + aantal : ''));
+    return h('div', { class: 'gevolg' + (twijfel ? ' twijfel' : '') },
       h('p', { class: 'kop' }, regel), aantal ? h('p', {}, aantal) : null,
       V.id === 'wat' && na.niveau.bepalend === 'onbekend' && !twijfel ? h('p', { class: 'kost' }, 'Nog het strengste: we weten nog niets over de gegevens. Die vragen komen nu.') : null,
       meldingen.map(function (m) { return h('p', { class: 'kost' }, m.tekst); }),
@@ -602,7 +610,7 @@
     if (W.klaar) {
       var k = W.klaar;
       zet(hoofd, h('p', { class: 'teller' }, 'Eisen'), titel(k.kop),
-        h('div', { class: 'gevolg' + (k.wacht ? ' twijfel' : ''), 'aria-live': 'polite' },
+        h('div', { class: 'gevolg' + (k.wacht ? ' twijfel' : '') },
           h('p', { class: 'kop' }, k.voor === k.na ? 'Nog steeds ' + k.na + ' eisen.' : k.voor + ' → ' + k.na + ' eisen.'),
           h('p', {}, k.uitleg)));
       tekenVoet(null, verderKnop('Terug naar de eisen', function () { W = null; ga('eisen'); }), 'Enter');
@@ -648,6 +656,7 @@
     try { na = Kern.pasWijzigingToe(d, w); } catch (e) { W.fout = e.message; teken(); document.getElementById('wreden').focus(); return; }
     var laatste = na.wijzigingen[na.wijzigingen.length - 1], wacht = laatste.status === 'wacht-op-kantoor';
     S.dossier = na; bewaar();
+    zeg('');
     W.klaar = {
       voor: tellingen(d).gekozen, na: tellingen(na).gekozen, wacht: wacht,
       kop: W.soort === 'toevoegen' ? 'De eis staat erbij' : W.soort === 'intrekken' ? 'Ingetrokken' : wacht ? 'Gevraagd, nog niet weg' : 'De eis is eruit',
@@ -678,7 +687,8 @@
     var zending = Kern.stuurNaarKantoor(S.kantoor, { dossier: d, door: door() });
     var bestaand = (S.kantoor ? S.kantoor.zaken : []).filter(function (z) { return z.herkomst.dossierId === d.id; });
     var nieuw = zending.kantoor.zaken.slice(S.kantoor ? S.kantoor.zaken.length : 0);
-    var lokaal = d.wijzigingen.filter(function (w) { return w.soort !== 'intrekken' && w.status === 'geldt' && !w.zaakId && !(w.soort === 'weghalen' && w.redenSoort === 'fout-in-systeem') && !(w.soort === 'toevoegen'); });
+    // Wat na versturen nog geen zaak heeft, blijft bij de ambtenaar: dat zegt de kern, niet het scherm.
+    var lokaal = zending.dossier.wijzigingen.filter(function (w) { return w.soort !== 'intrekken' && w.status === 'geldt' && !w.zaakId; });
     function ingetrokken(z) { var w = z.herkomst.wijzigingId && wijzigingVan(z.herkomst.wijzigingId); return w && w.status === 'ingetrokken'; }
     zet(hoofd,
       h('p', { class: 'teller' }, 'Contract, 1 van 2'),
@@ -686,11 +696,11 @@
       uitklap('waarom', 'Wat is het Kantoor?', h('p', {}, 'Een centrale groep juristen. Zij zeggen of een eis rechtmatig is, en of uw wijziging voor iedereen moet gelden. Zonder hun akkoord blijft het contract een concept.')),
       nieuw.map(function (z) { return zaakKaart(z, 'Nog niet verstuurd'); }),
       bestaand.map(function (z) {
-        return zaakKaart(z, ingetrokken(z) ? 'Door u ingetrokken' : z.status === 'open' ? 'Verstuurd op ' + new Date(z.herkomst.wanneer).toLocaleDateString('nl-NL') + ', wacht op een besluit' : 'Besloten: ' + z.besluit.uitkomst, ingetrokken(z));
+        return zaakKaart(z, ingetrokken(z) && z.status === 'open' ? 'U trok dit in; bij het Kantoor staat de zaak nog open' : z.status === 'open' ? 'Verstuurd op ' + new Date(z.herkomst.wanneer).toLocaleDateString('nl-NL') + ', wacht op een besluit' : 'Besloten: ' + z.besluit.uitkomst, ingetrokken(z));
       }),
       lokaal.length ? [h('h2', {}, 'Blijft bij u'), lokaal.map(function (w) {
         var e = d.eisen.filter(function (x) { return x.id === w.eisId; })[0];
-        return h('div', { class: 'zaak' }, h('p', { class: 'status neutraal' }, 'Gaat niet naar het Kantoor'), h('p', {}, h('b', {}, 'Weggehaald'), e ? ': ' + e.titel : ''), h('p', { class: 'toelichting', style: 'margin:0;font-size:15px' }, w.reden));
+        return h('div', { class: 'zaak' }, h('p', { class: 'status neutraal' }, 'Gaat niet naar het Kantoor'), h('p', {}, h('b', {}, w.soort === 'weghalen' ? 'Weggehaald' : w.soort), e ? ': ' + e.titel : ''), h('p', { class: 'toelichting', style: 'margin:0;font-size:15px' }, w.reden));
       })] : null,
       h('p', { class: 'noot' }, 'Proefversie: versturen bewaart de zaak alleen in deze browser. Er leest nog geen jurist mee.'),
       nieuw.length && bestaand.length === 0 ? h('div', { class: 'rij-knoppen' }, knop('Eerst alleen het contract bekijken', function () { ga('contract'); }, 'klein')) : null);
@@ -751,7 +761,7 @@
     zet(hoofd,
       h('p', { class: 'teller' }, 'Contract, 2 van 2'),
       titel(d.poort.mag ? 'Uw contract kan definitief' : 'Uw contract is klaar als concept'),
-      h('div', { class: 'slot', 'data-stempel': doc.stempel, 'data-niveau': d.niveau.geldend, 'data-eisen': t.gekozen },
+      h('div', { class: 'slot', 'data-stempel': doc.stempel, 'data-tellingen': JSON.stringify(t), 'data-niveau': d.niveau.geldend, 'data-eisen': t.gekozen },
         h('p', { class: 'groot' }, doc.stempel),
         h('p', {}, 'Niveau ' + d.niveau.geldend + ' · ' + t.gekozen + ' eisen · ' + t.openPlekken + ' plekken nog in te vullen')),
       aanZet ? h('p', { 'data-aan-zet': true }, h('b', {}, aanZet)) : null,
