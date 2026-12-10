@@ -83,6 +83,13 @@
   }
 
   function runXml(r, extra) {
+    // Nog in te vullen plekken [ ... ] in rood, zoals in de Haagse conceptovereenkomst.
+    if (r.t && /\[[^\]]+\]/.test(r.t) && !r.rood) {
+      return String(r.t).split(/(\[[^\]]*\])/).filter(Boolean).map(function (d) {
+        var rood = /^\[/.test(d);
+        return runXml({ t: d, b: r.b, i: r.i, rood: true }, rood ? String(extra || '').replace(/<w:color [^>]*\/>/g, '') + '<w:color w:val="FF0000"/>' : extra);
+      }).join('');
+    }
     var pr = (r.b ? '<w:b/>' : '') + (r.i ? '<w:i/>' : '') + (extra || '');
     return '<w:r>' + (pr ? '<w:rPr>' + pr + '</w:rPr>' : '') + '<w:t xml:space="preserve">' + x(r.t) + '</w:t></w:r>';
   }
@@ -136,7 +143,7 @@
         (volgende ? '<w:next w:val="' + volgende + '"/>' : '') + '<w:qFormat/>' + (ppr ? '<w:pPr>' + ppr + '</w:pPr>' : '') + (rpr ? '<w:rPr>' + rpr + '</w:rPr>' : '') + '</w:style>';
     }
     return KOP + '<w:styles ' + NS + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + f + '" w:hAnsi="' + f + '" w:cs="' + f + '" w:eastAsia="' + f + '"/><w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/><w:lang w:val="nl-NL"/></w:rPr></w:rPrDefault>' +
-      '<w:pPrDefault><w:pPr><w:spacing w:after="' + na + '" ' + regel + '/></w:pPr></w:pPrDefault></w:docDefaults>' +
+      '<w:pPrDefault><w:pPr><w:spacing w:after="' + na + '" ' + regel + '/>' + (o.watermerk ? '<w:jc w:val="both"/>' : '') + '</w:pPr></w:pPrDefault></w:docDefaults>' +
       '<w:style w:type="paragraph" w:default="1" w:styleId="Standaard"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
       par('Kop1', 'heading 1', kop(1, rfk + '<w:b/><w:color w:val="' + kleur + '"/><w:sz w:val="40"/><w:szCs w:val="40"/>'), kopPpr('<w:keepNext/><w:spacing w:before="240" w:after="120"/>') + '<w:outlineLvl w:val="0"/>', 'Standaard', 'Standaard') +
       par('Kop2', 'heading 2', kop(2, rfk + '<w:b/><w:color w:val="' + k2 + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>'), kopPpr('<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="' + kleur + '"/></w:pBdr><w:spacing w:before="320" w:after="100"/>') + '<w:outlineLvl w:val="1"/>', 'Standaard', 'Standaard') +
@@ -157,17 +164,17 @@
     var rechts = [o.status, o.demo ? 'Demo' : ''].filter(Boolean).join(' · ');
     return KOP + '<w:hdr ' + NS + NS_TEKENING + ' xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office"><w:p><w:pPr><w:pStyle w:val="Koptekst"/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="' + kleur + '"/></w:pBdr></w:pPr>' +
       (o.logoVak ? runXml({ t: ' ' + o.logoVak + ' ' }, '<w:color w:val="888888"/><w:sz w:val="16"/><w:szCs w:val="16"/><w:bdr w:val="single" w:sz="4" w:space="0" w:color="AAAAAA"/>') + '<w:r><w:t xml:space="preserve">  </w:t></w:r>' : '') +
-      (runXml({ t: o.kopLinks || o.organisatie || '', b: true }, '<w:color w:val="' + kleur + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>')) +
+      (o.watermerk ? '' : runXml({ t: o.kopLinks || o.organisatie || '', b: true }, '<w:color w:val="' + kleur + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>')) +
       (rechts ? '<w:r><w:tab/></w:r>' + (/^concept$/i.test(o.status || '')
         // Groot CONCEPT bovenaan elke pagina (wens Octavian 10 dec).
         ? runXml({ t: 'CONCEPT', b: true }, '<w:color w:val="C00000"/><w:sz w:val="56"/><w:szCs w:val="56"/><w:spacing w:val="20"/>') + (o.demo ? runXml({ t: '  demo' }, '<w:color w:val="888888"/><w:sz w:val="16"/>') : '')
-        : runXml({ t: rechts, b: true }, '<w:color w:val="' + kleur + '"/>')) : '') + (o.watermerk ? WATERMERK : '') + '</w:p>' + (o.kopRegel2 ? '<w:p><w:pPr><w:pStyle w:val="Koptekst"/></w:pPr>' + runXml({ t: o.kopRegel2 }, '<w:color w:val="555555"/><w:sz w:val="16"/><w:szCs w:val="16"/>') + '</w:p>' : '') + '</w:hdr>';
+        : runXml({ t: rechts, b: true }, '<w:color w:val="' + kleur + '"/>')) : '') + (o.watermerk ? WATERMERK : '') + '</w:p>' + (o.kopRegel2 && !o.watermerk ? '<w:p><w:pPr><w:pStyle w:val="Koptekst"/></w:pPr>' + runXml({ t: o.kopRegel2 }, '<w:color w:val="555555"/><w:sz w:val="16"/><w:szCs w:val="16"/>') + '</w:p>' : '') + '</w:hdr>';
   }
   function voettekstXml(o) {
     var veld = function (code) { return '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ' + code + ' </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'; };
-    return KOP + '<w:ftr ' + NS + '><w:p><w:pPr><w:pStyle w:val="Koptekst"/></w:pPr>' + runXml({ t: o.titel || '' }, '<w:color w:val="555555"/><w:sz w:val="18"/>') +
-      '<w:r><w:tab/></w:r>' + runXml({ t: 'Pagina ' }, '<w:sz w:val="18"/>') + veld('PAGE') + '</w:p>' +
-      (o.voetregels || []).map(function (t) { return '<w:p><w:pPr><w:pStyle w:val="Koptekst"/></w:pPr>' + runXml({ t: t }, '<w:color w:val="555555"/><w:sz w:val="16"/><w:szCs w:val="16"/>') + '</w:p>'; }).join('') + '</w:ftr>';
+    return KOP + '<w:ftr ' + NS + '><w:p><w:pPr><w:pStyle w:val="Koptekst"/>' + (o.watermerk ? '<w:pBdr><w:top w:val="single" w:sz="4" w:space="1" w:color="000000"/></w:pBdr>' : '') + '</w:pPr>' + runXml({ t: o.titel || '' }, '<w:color w:val="555555"/><w:sz w:val="18"/>') +
+      '<w:r><w:tab/></w:r>' + runXml({ t: 'Pagina ' }, '<w:sz w:val="18"/>') + veld('PAGE') + (o.watermerk ? runXml({ t: ' van ' }, '<w:sz w:val="18"/>') + veld('NUMPAGES') : '') + '</w:p>' +
+      (o.voetregels || []).map(function (t) { return '<w:p><w:pPr><w:pStyle w:val="Koptekst"/></w:pPr>' + String(t).split('\t').map(function (d) { return runXml({ t: d }, '<w:color w:val="555555"/><w:sz w:val="16"/><w:szCs w:val="16"/>'); }).join('<w:r><w:tab/></w:r>') + '</w:p>'; }).join('') + '</w:ftr>';
   }
 
   function maak(o) {
