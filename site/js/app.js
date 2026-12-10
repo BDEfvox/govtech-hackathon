@@ -298,15 +298,27 @@
   }
 
   // ---------- voortgang en knoppen ----------
+  // De voortgang staat als kruimelpad in de blauwe balk: Start, daarna alle stappen. Afgeronde en al bereikte stappen
+  // zijn links, de huidige stap is vet, latere stappen zijn lichter. Onder de balk staat de regel "Stap 2 van 5 | Gegevens".
   function voortgang(lijst, huidig) {
     var c = el('voortgang');
+    var info = el('stapinfo');
+    if (info) info.innerHTML = '';
     if (!c) return '';
     var vs = lijst.filter(inVoortgang);
-    if (!huidig || !inVoortgang(huidig) || !vs.length) { c.innerHTML = ''; return ''; }
+    var begin = lijst.length ? lijst[0] : null;
+    var thuis = (huidig && begin && huidig !== begin)
+      ? '<li class="kruimels__thuis"><a href="#stap=' + esc(begin.id) + '" data-stap="' + esc(begin.id) + '">' + esc(begin.kort || begin.titel || 'Start') + '</a></li>'
+      : '';
+    if (!huidig || !inVoortgang(huidig) || !vs.length) {
+      c.innerHTML = thuis ? '<ol class="kruimels__lijst">' + thuis + '</ol>' : '';
+      c.hidden = !thuis;
+      return '';
+    }
     var nu = vs.indexOf(huidig);
     var vIdxAlles = index(lijst, app.state.verst);
     var pos = 'Stap ' + (nu + 1) + ' van ' + vs.length;
-    var h = '<p class="stapteller">' + esc(pos) + '</p><ol class="voortgang" aria-label="Voortgang">';
+    var h = '<ol class="kruimels__lijst voortgang">' + thuis;
     vs.forEach(function (s, j) {
       var naam = esc(s.kort || s.titel || s.id);
       var bereikt = index(lijst, s.id) <= vIdxAlles;
@@ -317,10 +329,12 @@
       } else if (bereikt) {
         h += '<li class="voortgang__stap"><a href="#stap=' + esc(s.id) + '" data-stap="' + esc(s.id) + '">' + naam + '</a></li>';
       } else {
-        h += '<li class="voortgang__stap">' + naam + '</li>';
+        h += '<li class="voortgang__stap voortgang__stap--later">' + naam + '</li>';
       }
     });
     c.innerHTML = h + '</ol>';
+    c.hidden = false;
+    if (info) info.innerHTML = '<p class="stapteller"><span>' + esc(pos) + '</span><span>' + esc(huidig.kort || huidig.titel || huidig.id) + '</span></p>';
     return pos;
   }
 
@@ -449,7 +463,39 @@
         return;
       }
       if ((a = t.closest('#fouten a[data-veld]'))) { e.preventDefault(); focusVeld(a.getAttribute('data-veld')); return; }
+      if ((a = t.closest('#merk-link'))) {
+        e.preventDefault();
+        var eerste = schermen()[0];
+        if (eerste) toon(eerste.id, { historie: 'duw', focus: true });
+        return;
+      }
+      if ((a = t.closest('#naar-boven'))) {
+        e.preventDefault();
+        root.scrollTo(0, 0);
+        var kop = el('titel');
+        if (kop) { try { kop.focus({ preventScroll: true }); } catch (err) { kop.focus(); } }
+        return;
+      }
     });
+    // Een foutmelding die de app zelf bij een veld zette, verdwijnt zodra de gebruiker dat veld aanpast.
+    function wisVeldFout(e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var doos = t.closest('[data-app-fout].veld--fout');
+      if (!doos) return;
+      doos.classList.remove('veld--fout');
+      doos.removeAttribute('data-app-fout');
+      Array.prototype.forEach.call(doos.querySelectorAll('.veld__fout[data-app-fout]'), function (n) {
+        Array.prototype.forEach.call(doos.querySelectorAll('[aria-describedby]'), function (v) {
+          var rest = (v.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (x) { return x && x !== n.id; });
+          if (rest.length) v.setAttribute('aria-describedby', rest.join(' ')); else v.removeAttribute('aria-describedby');
+        });
+        n.parentNode.removeChild(n);
+      });
+      Array.prototype.forEach.call(doos.querySelectorAll('[aria-invalid="true"]'), function (v) { v.removeAttribute('aria-invalid'); });
+    }
+    document.addEventListener('input', wisVeldFout);
+    document.addEventListener('change', wisVeldFout);
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && el('opnieuw-melding') && (el('bevestiging') || {}).contains(document.activeElement)) {
         wisBevestiging();
