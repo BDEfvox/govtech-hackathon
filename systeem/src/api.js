@@ -11,6 +11,15 @@ export const VERSIE = '0.1.0';
 // Eén Metis-aanroep per clausule of afvaller; het gratis Workers-plan staat hoogstens 50 subrequests per verzoek toe.
 export const MAX_METIS_PER_VERZOEK = 40;
 
+export const MAX_BODY = 1_000_000;
+export const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': 'content-type',
+  'access-control-allow-methods': 'GET, POST, OPTIONS',
+};
+/** Tien willekeurige hex-tekens voor een nieuw resultaat-id. */
+export const nieuwId = () => [...crypto.getRandomValues(new Uint8Array(5))].map((x) => x.toString(16).padStart(2, '0')).join('');
+
 const MEETBAAR_FORMATEN = ['json', 'csv', 'md'];
 const isMeetbaarId = (id) => String(id).startsWith('mb_');
 // Gedeeld door alle handlers, ook die de Worker per verzoek maakt.

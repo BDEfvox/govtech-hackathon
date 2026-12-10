@@ -3,12 +3,10 @@
 // Gebruik: npm start -- [--mock] [--poort 8787] [--open]
 import http from 'node:http';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { ApiFout, maakApi } from '../api.js';
+import { ApiFout, CORS, MAX_BODY, maakApi } from '../api.js';
 import { maakNodeDeps, SYSTEEM, REPO } from './deps.js';
 import { maakStatisch } from './statisch.js';
-
-const MAX_BODY = 1_000_000;
+import { isHoofd } from '../../scripts/kern.mjs';
 
 const statisch = maakStatisch([
   { prefix: '/systeem/kern/', map: path.join(SYSTEEM, 'src'), kern: true },
@@ -79,9 +77,7 @@ function start() {
       const url = leesPad(() => new URL(req.url, `http://${req.headers.host || 'localhost'}`));
       const apiPad = url.pathname.startsWith('/api/');
       if (apiPad) {
-        res.setHeader('access-control-allow-origin', '*');
-        res.setHeader('access-control-allow-headers', 'content-type');
-        res.setHeader('access-control-allow-methods', 'GET, POST, OPTIONS');
+        for (const [naam, waarde] of Object.entries(CORS)) res.setHeader(naam, waarde);
       }
       if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
 
@@ -116,5 +112,4 @@ function start() {
   });
 }
 
-const isHoofd = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isHoofd) start();
+if (isHoofd(import.meta.url)) start();

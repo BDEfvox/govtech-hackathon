@@ -4,18 +4,15 @@
 // browser dezelfde functies importeert als de tests (zie scripts/kern.mjs; lokaal: npm run ui).
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { kopieerKern } from './kern.mjs';
+import { SYSTEEM, REPO, UI, kopieerKern } from './kern.mjs';
 
-const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const REPO = path.resolve(SYSTEEM, '..');
 const DOEL = path.join(SYSTEEM, 'dist-site');
 
 // --zonder-site: zet alleen de API en de test-UI klaar (op / en /systeem/), niet de site van het andere team.
 const zonderSite = process.argv.includes('--zonder-site');
 fs.rmSync(DOEL, { recursive: true, force: true });
 if (zonderSite) {
-  fs.cpSync(path.join(SYSTEEM, 'ui'), DOEL, { recursive: true });
+  fs.cpSync(UI, DOEL, { recursive: true });
   kopieerKern(DOEL);
 } else {
   fs.cpSync(path.join(REPO, 'site'), DOEL, {
@@ -23,7 +20,7 @@ if (zonderSite) {
     filter: (bron) => !bron.includes(`${path.sep}tests`) && !bron.endsWith('.py'),
   });
 }
-fs.cpSync(path.join(SYSTEEM, 'ui'), path.join(DOEL, 'systeem'), { recursive: true });
+fs.cpSync(UI, path.join(DOEL, 'systeem'), { recursive: true });
 kopieerKern(path.join(DOEL, 'systeem'));
 
 console.log(`dist-site klaar (${zonderSite ? 'alleen API + test-UI' : 'site + test-UI'}).`);
