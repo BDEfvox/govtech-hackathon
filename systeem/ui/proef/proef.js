@@ -13,13 +13,13 @@ import * as SE from './seal-data.js';
 import { laadSealMetis, metisVoorEis } from './seal-metis.js';
 import { CASUSSEN, HOOFDCASUS, leesHash, maakHash, kiesCasus, laadOpnames } from './casussen.js';
 
-// Tabsleutels (ook in de hash) met hun korte label. De eerste drie staan altijd in beeld, in de volgorde waarin een
+// Tabsleutels (ook in de hash) met hun korte label. De eerste vier staan altijd in beeld, in de volgorde waarin een
 // ambtenaar werkt; de rest zit onder de pil "Meer".
 const TABS = [
   ['overzicht', 'Overzicht'],
+  ['seal', 'SEAL-eisen'],
   ['kaarten', 'Beoordelen'],
   ['pve', 'PvE'],
-  ['seal', 'SEAL-eisen'],
   ['plekken', 'Open plekken'],
   ['clausules', 'Clausules volgens Metis'],
   ['verschil', 'Wat verschilt'],
@@ -27,7 +27,7 @@ const TABS = [
   ['trechter', 'Eisentrechter'],
   ['eerlijk', 'Eerlijkheid'],
 ];
-const HOOFDTABS = ['overzicht', 'kaarten', 'pve'];
+const HOOFDTABS = ['overzicht', 'seal', 'kaarten', 'pve'];
 const UITKOMST = {
   code: 'ingevuld door code',
   voorstel: 'voorstel',

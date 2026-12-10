@@ -601,12 +601,12 @@ const ST=[
 {n:`Behoefte & classificatie`,z:0,
  what:[`Behoefte bepaald; proces en gegevens geclassificeerd (BIV); soevereiniteitsniveau gekozen; budget (raming) vastgesteld.`],
  who:[`Budgethouder / proceseigenaar: is eigenaar van de behoefte en het geld. De proceseigenaar kiest het beveiligingsniveau (BIO) en controleert of de leverancier voldoet (BIO2 5.22.01).`,`CISO, privacy officer / FG, architect, jurist: classificatie (BIV), DPIA, beveiligings- en privacy-eisen, juridische toets.`,`Inkoopadviseur / inkoper: voert de procedure uit, schrijft of stelt de stukken samen.`],
- docs:[`De uitkomst van stap 01 en 02 van de challenge: een profiel en een SEAL-niveau. Ons systeem legt vast waar het niveau vandaan komt: nu "aanname casus", later Octavians formule v3 per SOV-doel.`],
+ docs:[`De uitkomst van stap 01 en 02 van de challenge: een profiel en een SEAL-niveau. Ons systeem legt vast waar het niveau vandaan komt: nu Octavians matrix K×D (voorlopig), later formule v3 per SOV-doel.`],
  rule:[`BIO2 5.12.01 (classificeren met een expliciete risicoafweging); 5.19.01 (beveiligingseisen in aanbestedingen op basis van die risicoafweging).`],
  fx:[`Niets.`],
  ch:[`Alles. Hoe: marktconsultatie. Risico: laag.`],
- hil:[`Hilversum stelde één SEAL-niveau vast voor de hele oplossing (Eis 3, zonder methode of bewijs). Het eerdere teambesluit om dat over te nemen is achterhaald (9 dec avond): het niveau komt nu per SOV-doel uit vaste regels.`],
- x:[[`Waar onze tool instapt`,[`Hier, vóór publicatie van het PvE. Stap 01 ligt buiten ons systeem, stap 02 doen vaste regels (formule v3, later op main; nu een aanname per casus), en stap 03, meetbare eisen, is ons systeem.`]]]},
+ hil:[`Hilversum stelde één SEAL-niveau vast voor de hele oplossing (Eis 3, zonder methode of bewijs). Het eerdere teambesluit om dat over te nemen is achterhaald (9 dec avond): het niveau komt nu per SOV-doel uit vaste regels. Stand 10 dec: het komt uit de matrix K×D (voorlopig) en is voor alle acht doelen hetzelfde. Een verschil per doel (formule v3) staat nog niet op main.`],
+ x:[[`Waar onze tool instapt`,[`Hier, vóór publicatie van het PvE. Stap 01 ligt buiten ons systeem, stap 02 doen vaste regels (Octavians matrix K×D, voorlopig), en stap 03, meetbare eisen, is ons systeem.`]]]},
 {n:`Marktconsultatie`,sub:`optioneel`,opt:1,z:0,
  what:[`De markt vragen wat er bestaat. Voor SEAL toetst dit of een eis echte concurrentie overlaat.`],
  who:[`De aanbestedende dienst vraagt; ondernemers aan de marktkant antwoorden.`],
@@ -721,7 +721,7 @@ const TL=[
 {n:`02 SEAL-niveau`,sub:`vaste regels, geen LLM`,kind:`input`,
  rows:[[`Wat er gebeurt`,[`Een indicatief niveau komt uit de DACC-matrix: kritikaliteit K1–K4 × dataclassificatie D1–D4. ATLAS koppelt de profielen A/B/C indicatief aan SEAL-2/3/4. Wettelijke minimums blijven de ondergrens; afwijken mag met een reden.`]],
  [`Bestaande tools`,[`DACC-inkoopeisentool (matrixdeel).`]],
- [`Onze taak`,[`Vaste regels: Octavians formule v3 geeft een niveau per SOV-doel (PR 16, later op main). Op main is het niveau een aanname per casus, met herkomst. Een LLM bepaalt het niet.`]],
+ [`Onze taak`,[`Vaste regels: Octavians matrix K×D (versie 2, voorlopig, niet juridisch getoetst) geeft het niveau, voor alle acht SOV-doelen hetzelfde. K en D zijn in onze casussen aannames van het team. Een verschil per doel (formule v3, PR 16) staat nog niet op main. Een LLM bepaalt het niet.`]],
  [`Route`,[`Komt bij Behoefte & classificatie op de hoofdlijn, vóór publicatie van het PvE.`]]]},
 {n:`03 Meetbare eisenset`,sub:`ons systeem: de challenge`,kind:`ours`,
  rows:[[`Wat er gebeurt`,[`Octavians selectie kiest de clausules die bij niveau, tendersoort en scope passen, met een reden voor elke afvaller (demo: 119 → 46). Ons systeem maakt elke gekozen clausule meetbaar: elke open plek krijgt een waarde uit een openbare bron, met citaat, controle door code, bewijs en moment, en de ambtenaar beslist.`]],
@@ -732,7 +732,7 @@ const TL=[
 ];
 const CH_STEPS=[
  [`01 Classificeren`,`Hoe kritiek is het proces of de dienst? Hoe gevoelig zijn de gegevens? Uitkomst: een profiel.`,`Amsterdamse/DACC-classificatietoets (bèta), de twee assen van de DACC-matrix, of ATLAS van de SVB.`,`Buiten ons systeem.`],
- [`02 SEAL-niveau`,`Een indicatief niveau komt uit de DACC-matrix: kritikaliteit K1–K4 × dataclassificatie D1–D4. ATLAS koppelt de profielen A/B/C indicatief aan SEAL-2/3/4. Wettelijke minimums blijven de ondergrens; afwijken mag met een reden.`,`DACC-inkoopeisentool (matrixdeel).`,`Vaste regels van teamgenoot Octavian: formule v3, een niveau per SOV-doel (PR 16, later op main). Op main een aanname per casus, met herkomst. Geen LLM.`],
+ [`02 SEAL-niveau`,`Een indicatief niveau komt uit de DACC-matrix: kritikaliteit K1–K4 × dataclassificatie D1–D4. ATLAS koppelt de profielen A/B/C indicatief aan SEAL-2/3/4. Wettelijke minimums blijven de ondergrens; afwijken mag met een reden.`,`DACC-inkoopeisentool (matrixdeel).`,`Vaste regels van teamgenoot Octavian: zijn eigen matrix K×D (voorlopig), één niveau voor alle doelen, met aannames van het team als invoer. Per doel (formule v3) nog niet op main. Geen LLM.`],
  [`03 Meetbare eisenset`,`Clausules die passen bij het niveau en de scope van de inkoop, met een reden voor elke afvaller, en elke open plek meetbaar gemaakt met een waarde uit een openbare bron, citaat, bewijs en moment.`,`Nu toont de DACC-tool alle eisen voor een niveau en streept de inkoper met de hand door wat niet past. ATLAS (113 maatregelen per profiel) selecteert ook alleen op profiel.`,`Selectie: Octavian. Meetbaar maken: ons systeem.`]
 ];
 const NUMS=[
@@ -925,7 +925,7 @@ const FID=[
 ];
 const FLOW=[
  [`Invoer`,`Tendersoort en scope (Octavians velden), een FUNC-omschrijving en eventueel eigen documenten van de inkoper.`],
- [`Niveau`,`Een profiel per SOV-doel uit vaste regels: Octavians formule v3 (later op main). Nu een aanname per casus, met herkomst. Geen model.`],
+ [`Niveau`,`Een profiel per SOV-doel uit vaste regels: Octavians matrix K×D (voorlopig), nu voor alle doelen hetzelfde niveau. Geen model.`],
  [`Selectie (Octavian)`,`selecteer.py kiest clausules uit de bibliotheek van 119, met regel en reden per afvaller. Catalogus-eerst: wat er niet in staat, kan niet gekozen worden.`],
  [`Meetbaar maken (ons systeem)`,`Elke open plek krijgt een soort; elke meetwaarde een waarde uit toegestane bronnen (MEETREGELS + BM25), voorgesteld door het GreenPT-chatmodel met citaat, gecontroleerd door code, met zekerheid, bewijs en moment volgens vaste regels.`],
  [`Beoordeling en uitvoer`,`De ambtenaar beoordeelt elke waarde. Uitvoer: per clausule de tekst met ingevulde waarden, meetmethode, bewijs, moment, SOV-doel en bronnen; export als JSON, CSV en Markdown.`]
@@ -1071,7 +1071,7 @@ const PH=[
 ];
 const NODEX=[
  {badge:`Buiten ons systeem`,line:`Hoe kritiek is het proces of de dienst? Hoe gevoelig zijn de gegevens? Uitkomst: een profiel.`},
- {badge:`Vaste regels, geen LLM`,line:`Een niveau per SOV-doel uit vaste regels (formule v3, later op main); nu een aanname per casus, met herkomst.`},
+ {badge:`Vaste regels, geen LLM`,line:`Het niveau komt uit vaste regels (matrix K×D, voorlopig); nu voor alle SOV-doelen hetzelfde.`},
  {badge:`Ons systeem`,line:`Clausules uit Octavians selectie, met een reden per afvaller, elk meetbaar gemaakt met bron, bewijs en moment.`,ours:1}
 ];
 /* geen fase gekozen bij het openen: de toelichting verschijnt pas na een klik */
@@ -1267,10 +1267,10 @@ const SOVN=[`SOV-1 Strategic`,`SOV-2 Legal & Jurisdictional`,`SOV-3 Data & AI`,`
 const ZEK=[[`Wettekst noemt de waarde`,`95%`],[`Norm of handreiking noemt de waarde`,`85%`],[`Document van de inkoper noemt de waarde`,`80%`],[`Precedent in ≥ 2 andere aanbestedingen`,`70%`],[`Precedent in 1 andere aanbesteding`,`55%`],[`Citaat klopt, maar de waarde staat er niet letterlijk in`,`hoogstens 30%, gemarkeerd`],[`Geen bron`,`0%: de ambtenaar vult in`]];
 /* de inhoud van de uitklaprijen; elke functie geeft de html van één rij */
 function sealStap1(){
- const rows=SOVN.map(n=>[n,`SEAL-3`,`volgt uit formule v3 (later)`,`aanname casus`]);
- return agP(`Het EU-raamwerk vraagt een minimum per soevereiniteitsdoel, niet één label. Octavians formule v3 (PR 16, nog niet op main) berekent per doel een streefniveau, een minimumeis en de vorm (minimumeis of gunningscriterium), gekalibreerd op 7.815 TenderNed-aanbestedingen. Op main is het niveau een aanname per casus; in de casus zaaksysteem staat dus voor elk doel hetzelfde niveau, met die herkomst erbij.`)
-  +agTab([`SOV-doel`,`Niveau (casus zaaksysteem)`,`Vorm`,`Herkomst`],rows,{min:600})
-  +agNoot(`Bron: systeem/data/selectie-zaaksysteem-saas.json ("Aanname van het team (voorbeeldcasus)"). Afwijken per doel kan bij een casus (zijbalk, Casussen), alleen met een reden en nooit onder de wettelijke ondergrens.`);
+ const rows=SOVN.map(n=>[n,`SEAL-3`,`SEAL-4`,`matrix K×D (voorlopig)`]);
+ return agP(`Het EU-raamwerk vraagt een minimum per soevereiniteitsdoel, niet één label. Octavians formule v3 (PR 16, nog niet op main) berekent per doel een streefniveau, een minimumeis en de vorm (minimumeis of gunningscriterium), gekalibreerd op 7.815 TenderNed-aanbestedingen. Nu komt het niveau uit Octavians matrix K×D (versie 2, voorlopig, niet juridisch getoetst). In de casus zaaksysteem geeft K3 × D3 voor elk doel hetzelfde niveau: SEAL-3, streef SEAL-4 (zeer gevoelig en moeilijk vervangbaar). K en D zijn aannames van het team.`)
+  +agTab([`SOV-doel`,`Niveau (casus zaaksysteem)`,`Streefniveau`,`Herkomst`],rows,{min:600})
+  +agNoot(`Bron: seal-formule/matrix-k-d.yaml, in ons systeem src/matrix-kd.js; de invoer staat in systeem/casussen/zaaksysteem-saas.json (kd). Afwijken per doel kan bij een casus (zijbalk, Casussen), alleen met een reden en nooit onder de wettelijke ondergrens.`);
 }
 function sealStap2(){
  const velden=[`Soort open plek: aanbestedingsfeit, profielkeuze, inschrijver, beleidskeuze of meetwaarde (vaste regel).`,`Meetwaarde: alleen uit passages van toegestane bronnen, met letterlijk citaat en vindplaats (voorstel door het GreenPT-chatmodel).`,`Controles door code: het citaat staat letterlijk in de bron, en de waarde staat in het citaat.`,`Zekerheid volgens regel (tabel hieronder), geen gekalibreerde kans.`,`Bewijsmiddel: conformiteitsverklaring, certificaat "of gelijkwaardig", auditrapport, exittest of bijlage (BEWIJSREGELS).`,`Bewijsmoment: inschrijving, verificatie vóór definitieve gunning, jaarlijks tijdens de uitvoering, of exit.`,`Soort regel in het bestek (contractbepaling, knock-out-eis, gunningscriterium, uitvoeringsvoorwaarde, voorbereiding), en het SOV-doel met zijn vorm.`,`Beoordeling door de ambtenaar: akkoord, andere waarde met reden, of afwijzen.`];
@@ -1288,7 +1288,7 @@ function viewSeal(){
  /* de kern: drie stappen, elk met één korte regel; de volledige tekst staat in de uitleg eronder */
  const ST3=[
   [`Label`,`"SEAL-3" in de aanbesteding, achteraf beoordeeld.`,`nu`,`"SEAL-3" in de aanbesteding, achteraf beoordeeld.`],
-  [`Per doel`,`Een minimum voor elk van SOV-1…8.`,`vaste regels`,`Een minimumniveau voor elk van SOV-1…8, zoals het raamwerk bedoelt: Octavians formule v3 (later op main). Nu een aanname per casus.`],
+  [`Per doel`,`Een minimum voor elk van SOV-1…8.`,`vaste regels`,`Een minimumniveau voor elk van SOV-1…8, zoals het raamwerk bedoelt: nu geeft de matrix K×D (voorlopig) elk doel hetzelfde niveau; een verschil per doel komt met formule v3 (nog niet op main).`],
   [`Meetbaar per clausule`,`Meetwaarde, bewijs en moment, vóór publicatie.`,`ons systeem`,`Elke open plek in een gekozen clausule krijgt een meetwaarde met citaat, een bewijsmiddel en een bewijsmoment. Vastgelegd vóór publicatie.`,1]
  ];
  const stappen=`<ol class="ag-stappen kolom" aria-label="De kern in drie stappen">${ST3.map((s,i)=>`<li${s[4]?' class="ours"':''}><span class="ag-nr" aria-hidden="true">${i+1}</span><div><b>${E(s[0])}</b><span class="ag-r">${E(s[1]).replace(`SOV-1…8`,`<span class="ag-nw">SOV-1…8</span>`)}</span><span class="ag-w">${E(s[2])}</span></div></li>`).join('')}</ol>`;
@@ -1311,7 +1311,7 @@ function viewSeal(){
   +`<ul class="ag-lijst">${USE.map((u,i)=>`<li>${i<4?`<p class="ag-cit">${E(u)}</p>`:E(u)}</li>`).join('')}</ul>`;
  const biv=agNoot(`Geen vastgesteld Nederlands beleid koppelt BIV aan een SEAL-niveau. Wat er wel is:`)
   +`<ul class="ag-lijst">${FROM.map(f=>`<li><span class="ag-k">${E(f[0])}</span> ${chip(f[1],fromChip(f[1]))}<span class="ag-m">${E(f[2])}</span></li>`).join('')}</ul>`
-  +agP(`Daarom bepalen bij ons vaste regels het niveau, met herkomst: Octavians formule v3 per SOV-doel (PR 16, later op main). Tot die op main staat, is het niveau in de demo een aanname per casus, en dat staat er ook bij.`);
+  +agP(`Daarom bepalen bij ons vaste regels het niveau, met herkomst: Octavians matrix K×D (voorlopig, niet juridisch getoetst). Die geeft alle acht SOV-doelen hetzelfde niveau; formule v3 per doel (PR 16) staat nog niet op main. K en D zijn in de demo aannames van het team, en dat staat er ook bij.`);
  const tools=agNoot(`Vier tools die de challenge noemt. Ons systeem gebruikt ze niet rechtstreeks; ze laten zien waar een niveau nu vandaan kan komen.`)
   +`<ul class="ag-lijst">${TOOLS.map(t=>{const pub=/^Ja/.test(t[3]);return `<li><span class="ag-k">${E(t[0])}</span> ${chip(`Openbaar: ${pub?'ja':'nee'}`,pub?'ok':'bad')}<span class="ag-m">${E(t[1])}</span><span class="ag-m"><span class="ag-k" style="color:var(--ink)">Schalen:</span> ${E(t[2])}</span><span class="ag-m"><span class="ag-k" style="color:var(--ink)">Openbaar?</span> ${E(t[3])}</span></li>`}).join('')}</ul>`;
  const citaat=`<blockquote class="ag-cit">"Het SEAL-niveau volgt niet automatisch uit de BIV-score; de toets gaat over de concrete dienst die wordt ingekocht."<cite>Classificatietoets, p. 8. Met andere woorden: de eigen inhoudelijk deskundige van de challenge owners zegt dat SEAL afhangt van wat er wordt ingekocht, niet alleen van de gegevens. Daarom kijkt de selectie naar tendersoort en scope, niet alleen naar de gegevens.</cite></blockquote>`;
@@ -1391,7 +1391,7 @@ function viewRef(){
   +agSub(`De twee kernproblemen die we aanpakken`,`2`,agOl([`Selectie. Kies uit alles wat gevraagd zou kunnen worden de eisen die passen bij dit SEAL-niveau en deze inkoop, en leg elke weggelaten eis uit. Dat doen Octavians vaste regels op zijn bibliotheek van 119 clausules (demo: 46 gekozen, 73 afvallers met reden).`,`Verifieerbaarheid (inzicht van het team, 9 dec, bevestigd door de opdrachtgever). De SEAL-niveaus zijn algemene, generieke omschrijvingen. Nu kan een inkoper hooguit achteraf globaal controleren of een aanbod bij een niveau past. Om in een aanbesteding te werken, moet elke eis vooraf meetbaar zijn, met een vast bewijs, vóór publicatie in de stukken opgenomen. Dit is wat ons systeem doet; zie SEAL.`],1))
   +agSub(`De persona op de challengepagina`,``,agP(`Een ICT-inkoopadviseur bij een middelgrote gemeente die een nieuw zaaksysteem aanbesteedt. De raad wil dat digitale autonomie meetelt, maar het beleid geeft haar geen eisen die ze in het bestek kan zetten, dus kopieert ze delen van eerdere aanbestedingen en hoopt ze dat het klopt. Haar collega beheert 200+ applicaties en heeft geen gedeelde methode om te bepalen welke echt kritiek zijn.`,1)
    +`<blockquote class="ag-cit it">"Ik wil niet weten wat autonomie is. Ik wil weten wat ik mag eisen."</blockquote>`)
-  +agSub(`Wat het team tot nu toe heeft besloten`,`vragenronde 9 dec`,agNoot(`Uit onze vragenronde, 9 dec.`)+agUl([`Achterhaald (9 dec avond): "één SEAL-niveau per hele oplossing". Nu bepalen vaste regels een niveau per soevereiniteitsdoel, zoals het EU-raamwerk bedoelt: Octavians formule v3 (PR 16, later op main). Op main is het niveau een aanname per casus, met herkomst.`,`De uitvoer moet een volledig Programma van Eisen plus bewijs zijn: elke eis met hoe hij wordt geverifieerd (conformiteitsverklaring, certificaat, document, audit, en wanneer).`,`Betrouwbaarheid komt eerst. De inkoper moet erop kunnen vertrouwen dat elke eis juist, onderbouwd met een bron en juridisch solide is.`],1))
+  +agSub(`Wat het team tot nu toe heeft besloten`,`vragenronde 9 dec`,agNoot(`Uit onze vragenronde, 9 dec.`)+agUl([`Achterhaald (9 dec avond): "één SEAL-niveau per hele oplossing". Nu bepalen vaste regels een niveau per soevereiniteitsdoel, zoals het EU-raamwerk bedoelt: Octavians formule v3 (PR 16, later op main). Stand 10 dec: formule v3 staat nog niet op main. Het niveau komt nu uit de matrix K×D (voorlopig), voor alle doelen hetzelfde.`,`De uitvoer moet een volledig Programma van Eisen plus bewijs zijn: elke eis met hoe hij wordt geverifieerd (conformiteitsverklaring, certificaat, document, audit, en wanneer).`,`Betrouwbaarheid komt eerst. De inkoper moet erop kunnen vertrouwen dat elke eis juist, onderbouwd met een bron en juridisch solide is.`],1))
   +agSub(`Repo-regel van de challenge owners`,``,agP(`Materiaal dat alleen via Alkemio wordt gedeeld, gaat niet in deze repository, niet in prompts en niet in de pitchdeck. Dat geldt voor de DACC-eisenbibliotheek (de checklist van de jury), de conceptdocumenten van SVB ATLAS, de demotool en eventuele casussen die daar worden uitgedeeld. Deze brief gebruikt alleen openbare bronnen en de openbaar leesbare challengepagina.`,1))
   +agSub(`Getallen in de brief`,`${NUMS.length}`,`<ul class="ag-nums">${NUMS.map(n=>`<li class="it"><b>${E(n[0])}</b><span>${E(n[1])}</span></li>`).join('')}</ul>`);
  const timeline=vlak(`Tijdlijn`,`<ul class="ag-lijst ag-tl">${TLN.map(t=>`<li class="it${t[3]?' nu':''}"><span class="ag-dt">${E(t[0])}</span><div>${E(t[1])}<span class="ag-m"><span class="ag-k">Waarom het voor ons ertoe doet:</span> ${E(t[2])}</span></div></li>`).join('')}</ul>`);
@@ -1416,7 +1416,7 @@ function viewRef(){
  const fid=`<blockquote class="ag-cit it">Een inkoper weet wat er wordt ingekocht (scope); vaste regels bepalen hoe soeverein het moet zijn (SEAL-niveau per doel). Die inkoper heeft een volledige, proportionele, juridisch solide en verifieerbare set eisen nodig om in de aanbesteding te plakken, en moet elke opname en elke uitsluiting kunnen uitleggen. "Verifieerbaar" betekent dat elke eis vóór publicatie meetbaar is, met een vast bewijs en moment.</blockquote>`
   +`<div>${agSub(`Wat "betrouwbaarheid" hier betekent`,`${FID.length}`,`<ol class="ag-lijst ag-ol">${FID.map(f=>`<li class="it"><span class="ag-k">${E(f[0])}</span> ${E(f[1])}</li>`).join('')}</ol>`)
   +agSub(`Het ontwerp`,`stand 9 dec avond`,agNoot(`Stand 9 dec avond, systeem/ONTWERP-MEETBAAR.md.`)+`<ol class="ag-lijst ag-ol">${FLOW.map(f=>`<li class="it"><span class="ag-k">${E(f[0])}</span><span class="ag-m">${E(f[1])}</span></li>`).join('')}</ol>`)
-  +agSub(`Democasussen`,`3`,agNoot(`De challenge vraagt er meerdere.`)+agUl([`Hoofdcasus: een zaaksysteem als SaaS voor één gemeente (de casus van de persona), aanname SEAL-3, tendersoort ict-zaak: 46 gekozen clausules, 36 open plekken. De waarden zijn zelf gekozen en zo gelabeld.`,`Contrast: BAG Purmerend, selectie op SEAL-2 (de matrix K×D geeft SEAL-3), SaaS voor vier gemeenten, vooral openbare registergegevens (Octavians casus, een echte TenderNed-aanbesteding). De verschillen staan onder Vergelijk in de zijbalk.`,`Prototype bronnen-eerst: Hilversum ESB, twee opgenomen runs (SEAL-4 uit de aanbesteding en een SEAL-2-testvariant).`],1))
+  +agSub(`Democasussen`,`3`,agNoot(`De challenge vraagt er meerdere.`)+agUl([`Hoofdcasus: een zaaksysteem als SaaS voor één gemeente (de casus van de persona), SEAL-3 uit de matrix (K3×D3, streef 4), tendersoort ict-zaak: 46 gekozen clausules, 36 open plekken. De waarden zijn zelf gekozen en zo gelabeld.`,`Contrast: BAG Purmerend, selectie op SEAL-2 (de matrix K×D geeft SEAL-3: K2×D2 met verzwaring voor brongegevens van een basisregistratie), SaaS voor vier gemeenten, vooral openbare registergegevens (Octavians casus, een echte TenderNed-aanbesteding). De verschillen staan onder Vergelijk in de zijbalk.`,`Prototype bronnen-eerst: Hilversum ESB, twee opgenomen runs (SEAL-4 uit de aanbesteding en een SEAL-2-testvariant).`],1))
   +agSub(`Kwaliteitscontrole`,``,agP(`Leg onze uitvoer naast de eisen in de voorbeeldaanbestedingen en de openbare VNG-catalogus. De jury vergelijkt met de DACC-bibliotheek, dus meet de dekking.`,1))}</div>`;
  const gl=vlak(`Woordenlijst`,`<ul class="ag-lijst ag-gl">${GL.map(g=>`<li class="it"><span class="ag-k">${E(g[0])}</span><span class="ag-noot">${E(g[1])}</span></li>`).join('')}</ul>`);
  const src=`<div>${SRC.map(g=>agSub(g[0],`${g[1].length}`,`<ul class="ag-lijst">${g[1].map(l=>`<li class="it"><a href="${E(l[1])}">${E(l[0])}</a></li>`).join('')}</ul>`)).join('')}</div>`;
@@ -1498,7 +1498,7 @@ const VAK={
  b_formule:{t:[`Formule v3`],w:[`gekalibreerd op 7.815 tenders`],g:`l`,st:`l`,who:`o`,hk:OCT,k:[],
   what:`Octavians formule bepaalt per SOV-doel een streefniveau, een minimumeis en de vorm (minimumeis of gunningscriterium), gekalibreerd op 7.815 TenderNed-aanbestedingen.`,
   io:`Classificatie en context van de inkoop → profiel per SOV-doel.`,
-  now:`Later: staat in PR 16, niet op main. Op main is het niveau een aanname per casus, met herkomst.`,
+  now:`Later: staat in PR 16, niet op main. Nu komt het niveau uit de matrix K×D (voorlopig), voor alle doelen hetzelfde.`,
   lim:[`Het ontwerpplafond voor een minimumeis is 3, met uitzonderingen voor staatsgeheim of een wettelijk minimum van 4.`]},
  b_wetwacht:{t:[`Wetwacht`],w:[`wet en rechtspraak volgen`],g:`l`,st:`l`,who:`oh`,hk:OCT,k:[],
   what:`Koppelt nieuwe wetgeving en rechtspraak aan clausule-id's. Een jurist beslist; alles staat in een hashketen.`,
@@ -1517,14 +1517,14 @@ const VAK={
   what:`Wat de inkoper aanlevert. Het SEAL-niveau hoort daar niet bij: dat bepalen vaste regels (volgende vak).`,
   io:`Invoer van de inkoper → de casus waarop alle volgende stappen draaien.`,
   now:`Gebouwd voor vaste casussen (systeem/casussen/), elk afgespeeld uit een eigen opname; de keuze staat in de zijbalk onder Casussen. De casus zaaksysteem heeft een voorbeelddocument van de inkoper (een door het team opgestelde BIA). Een invoerscherm voor eigen casussen komt later.`,lim:[]},
- s1:{t:[`Niveau`],w:[`aanname met herkomst`],st:`p`,pl:`overzicht`,who:`r`,ons:1,
-  get k(){return [[[`Aanname casus:`,`SEAL-${n('niveau')}`],`d`,`Demo: SEAL-${n('niveau')} voor alle acht SOV-doelen, met als herkomst "aanname casus" ("aanname van het team (voorbeeldcasus)"). Op main bepaalt nog geen formule het niveau.`,`r`],
+ s1:{t:[`Niveau`],w:[`matrix K×D, voorlopig`],st:`p`,pl:`overzicht`,who:`r`,ons:1,
+  get k(){return [[[`Matrix K×D:`,`SEAL-${n('niveau')}`],`d`,`Demo: K3 × D3 geeft SEAL-${n('niveau')} voor alle acht SOV-doelen, streef SEAL-4. K uit de toetsvragen B3, B4 en B7, begrensd door stap 0 en vervangtijd. D uit de V-vragen en gegevenssoorten. Vloer SEAL-2, plus verhogingen. Voorlopig, niet juridisch getoetst; K en D zijn aannames van het team.`,`r`],
      [[`Afwijken met`,`reden`],`d`,`Afwijken mag per SOV-doel, alleen met een reden en nooit onder de ondergrens (wijzigProfiel); elke afwijking wordt gelogd. Bij een casus doet de ambtenaar dit in de browser. Octavians selectie wordt daarna niet opnieuw gedraaid, en dat staat erbij.`,`ia`],
      [[`Formule v3:`,`profiel per SOV-doel`],`l`,`Zodra PR 16 op main staat, vult Octavians formule v3 het profiel: per SOV-doel een niveau en een vorm (minimumeis of gunningscriterium).`,`o`]]},
   what:`Legt het SEAL-niveau vast, met waar het vandaan komt. Geen model en geen keuze van de inkoper.`,
   io:`Casus → profiel { SOV-1 … SOV-8: niveau, vorm, herkomst }.`,
-  get now(){return `Gebouwd: de meetbaar-stroom vult het profiel per SOV-doel met de aanname SEAL-${n('niveau')} (herkomst "aanname casus"). Afwijken met reden kan in de Proef.`},
-  lim:[`Een aanname is geen bepaling. Tot formule v3 op main staat, is elk niveau in de demo een aanname.`]},
+  get now(){return `Gebouwd: de meetbaar-stroom vult het profiel per SOV-doel met SEAL-${n('niveau')} uit de matrix K×D (voorlopig). Daarna maken vaste regels er meetbare SEAL-eisen van; Metis geeft alleen een signaal. Afwijken met reden kan in de Proef.`},
+  lim:[`De matrix is voorlopig en niet juridisch getoetst; K en D zijn aannames van het team. Alle doelen krijgen hetzelfde niveau tot formule v3 op main staat.`]},
  s2:{t:[`Selectie`],get w(){return [`${n('bibliotheek')} → ${n('gekozen')} gekozen`]},st:`p`,pl:`overzicht`,who:`o`,hk:OCT,
   get k(){return [[[`${n('gekozen')} gekozen`],`d`,`${n('gekozen')} clausules gelden voor de casus zaaksysteem. De opname bewaart per gekozen clausule het hoofdstuk, geen aparte reden.`,`o`],
      [[`${n('afgevallen')} afvallers`,`met reden`],`d`,`${afvTekst()} Elke afvaller houdt zijn regel en reden.`,`o`],
@@ -1792,7 +1792,7 @@ function syRender(anchor){
 }
 const SYROLES=[
  [`Scripts en vaste regels (onze code)`,`Corpus bouwen, open plekken indelen, bronnen kiezen per grootheid (MEETREGELS), citaat- en waardecontrole, zekerheid, bewijs en moment, dekkingscheck`,`Zelf een waarde bedenken`],
- [`Teamgenoot Octavian (vaste regels)`,`Clausulebibliotheek (119) en selectie; later formule v3 en Wetwacht. Wij lezen zijn bestanden alleen`,`–`],
+ [`Teamgenoot Octavian (vaste regels)`,`Clausulebibliotheek (119) en selectie; matrix K×D (niveau); later formule v3 en Wetwacht. Wij lezen zijn bestanden alleen`,`–`],
  [`GreenPT-chatmodel`,`Een waarde voorstellen uit de opgehaalde passages, met letterlijk citaat`,`Bronnen kiezen, de soort of de zekerheid bepalen, iets goedkeuren`],
  [`Inkoper`,`Tendersoort, scope, FUNC en eventueel eigen documenten`,`Het SEAL-niveau kiezen: dat doen vaste regels`],
  [`Ambtenaar`,`Beoordeelt elke waarde: akkoord, andere waarde met reden, of afwijzen`,`De beoordeling overslaan`]

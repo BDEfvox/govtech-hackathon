@@ -48,7 +48,7 @@
 .pf-knoppen{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 
 /* ---------- tabbladen: hooguit drie pillen plus "Meer" ---------- */
-.pf-tabbalk{display:flex;align-items:center;gap:6px;margin:0 0 40px;min-width:0}
+.pf-tabbalk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 40px;min-width:0}
 .pf-tabbalk .ctabs{margin:0;min-width:0;flex:0 1 auto}
 .pf-tel{color:var(--muted);font-weight:400;margin-left:2px;font-variant-numeric:tabular-nums}
 .pf-meer{position:relative;flex:none}
@@ -57,7 +57,7 @@
 .pf-meerknop[aria-expanded=true] svg{transform:rotate(180deg)}
 .pf-meerknop:hover,.pf-meerknop[aria-expanded=true]{background:var(--raise);color:var(--ink)}
 .pf-meerknop[aria-current=true]{background:var(--raise);border-color:var(--line2);color:var(--ink)}
-.pf-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:240px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-veld);box-shadow:0 16px 40px rgb(0 0 0 / .18)}
+.pf-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:30;min-width:240px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-veld);box-shadow:0 16px 40px rgb(0 0 0 / .18)}
 .pf-menu button{display:flex;align-items:center;width:100%;min-height:40px;padding:0 12px;border:0;border-radius:var(--r-klein);background:none;color:var(--ink);font:inherit;text-align:left;white-space:nowrap;cursor:pointer}
 .pf-menu button:hover,.pf-menu button:focus-visible{background:var(--raise)}
 .pf-menu button:focus-visible{outline-offset:-2px}
@@ -228,8 +228,8 @@ details.pf-bd[open]>summary::before{transform:rotate(45deg)}
  .pf-kop-r{align-items:flex-start}
  .pf-kop-r h2{flex-basis:100%}
  .pf-tabbalk{margin-bottom:32px;gap:2px}
- .pf-tabs{gap:2px}
- .pf-tabs button,.pf-meerknop{padding:0 10px}
+ .pf-tabbalk .pf-tabs{gap:2px;flex-wrap:wrap}
+ .pf-tabs button,.pf-meerknop{padding:0 8px;font-size:14px}
  .pf-kb{padding-left:0}
  .pf-g>summary{flex-wrap:wrap;row-gap:2px}
  .pf-g>summary .rij-t{flex:1 1 calc(100% - 64px)}
@@ -243,9 +243,10 @@ details.pf-bd[open]>summary::before{transform:rotate(45deg)}
  .pf-kansen{grid-template-columns:repeat(2,minmax(0,1fr))}
  .pf-keten li{grid-template-columns:minmax(0,1fr)}
  .pf-getallen{gap:20px 32px}
- .pf-menu{left:auto;right:0}
- /* een lange naam in de pil "Meer" past niet naast de drie tabbladen: de pil gaat dan naar een tweede regel */
- .pf-tabbalk{flex-wrap:wrap;row-gap:6px}
+ /* de pil "Meer" past niet naast de vier tabbladen: ze staat op een eigen regel, het menu opent daar links */
+ .pf-tabbalk{row-gap:6px}
+ .pf-meer{flex-basis:100%}
+ .pf-menu{left:0;right:auto}
  /* een rij met vlaggen of een lange waarde: de titel houdt minstens 45% van de breedte, de rest loopt rechts om */
  .pf details.rij:not(.pf-g)>summary .rij-t{flex:1 0 45%}
  .pf details.rij:not(.pf-g)>summary .rij-m{flex:0 1 auto;min-width:0;text-align:right;overflow-wrap:anywhere}
