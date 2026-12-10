@@ -23,6 +23,9 @@ const FUNC_BASIS = ['omschrijving', 'tendersoort', 'leveringsmodel', 'onderdeel'
 const FUNC_FEITEN = ['ingangsdatum', 'verlengingen', 'arrondissement', 'facturering', 'aansprakelijkheidAfwijking'];
 const ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
 
+const isObject = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+const ontbreekt = (x) => x === undefined || x === null;
+
 function fout(code, bericht, status) {
   const e = new MeetbaarFout(code, bericht);
   if (status) e.status = status;
@@ -33,7 +36,7 @@ const teGroot = (bericht) => fout('te_groot', bericht, 413);
 const leeg = (x) => x === undefined || x === null || x === '';
 
 function object(x, naam, velden) {
-  if (x === null || typeof x !== 'object' || Array.isArray(x)) throw ongeldig(`"${naam}" moet een object zijn.`);
+  if (!isObject(x)) throw ongeldig(`"${naam}" moet een object zijn.`);
   const onbekend = Object.keys(x).filter((k) => !velden.includes(k));
   if (onbekend.length) throw fout('onbekend_veld', `Onbekend veld in "${naam}": ${onbekend.slice(0, 5).join(', ').slice(0, 200)}. Toegestaan: ${velden.join(', ')}.`);
   return x;
@@ -48,7 +51,7 @@ function tekst(x, naam, max, { verplicht = false } = {}) {
 }
 
 function lijst(x, naam, max) {
-  if (x === undefined || x === null) return [];
+  if (ontbreekt(x)) return [];
   if (!Array.isArray(x)) throw ongeldig(`"${naam}" moet een lijst zijn.`);
   if (x.length > max) throw teGroot(`"${naam}" heeft ${x.length} onderdelen, hoogstens ${max}.`);
   return x;
@@ -66,7 +69,7 @@ function id(x, naam) {
 
 /** scope in de vorm van selecteer.py: { omvang, schaal: { applicaties }, veldgroepen, datasoorten, voorwaarden } */
 function leesScope(x) {
-  if (x === undefined || x === null) return {};
+  if (ontbreekt(x)) return {};
   const s = object(x, 'casus.selectie.scope', ['omvang', 'schaal', 'veldgroepen', 'datasoorten', 'voorwaarden']);
   const uit = {};
   for (const k of ['omvang', 'veldgroepen', 'datasoorten']) {
@@ -79,7 +82,7 @@ function leesScope(x) {
     for (const [k, w] of Object.entries(schaal)) if (w !== null) uit.schaal[k] = geheel(w, `scope.schaal.${k}`, 1, 100_000);
   }
   if (s.voorwaarden !== undefined) {
-    if (s.voorwaarden === null || typeof s.voorwaarden !== 'object' || Array.isArray(s.voorwaarden)) throw ongeldig('"scope.voorwaarden" moet een object zijn.');
+    if (!isObject(s.voorwaarden)) throw ongeldig('"scope.voorwaarden" moet een object zijn.');
     const paren = Object.entries(s.voorwaarden);
     if (paren.length > 30) throw teGroot('"scope.voorwaarden" heeft te veel onderdelen.');
     for (const [k, w] of paren) {
@@ -95,7 +98,7 @@ function leesFeiten(f) {
   const uit = {};
   const ingang = tekst(f.ingangsdatum, 'func.ingangsdatum', 60);
   if (ingang) uit.ingangsdatum = ingang;
-  if (f.verlengingen !== undefined && f.verlengingen !== null) {
+  if (!ontbreekt(f.verlengingen)) {
     const v = object(f.verlengingen, 'func.verlengingen', ['aantal', 'maanden']);
     uit.verlengingen = {};
     if (v.aantal !== undefined) uit.verlengingen.aantal = geheel(v.aantal, 'func.verlengingen.aantal', 0, 50);
@@ -124,7 +127,7 @@ function leesCasus(x) {
 
   const basis = Object.fromEntries(FUNC_BASIS.filter((k) => f[k] !== undefined).map((k) => [k, f[k]]));
   basis.bestuurslaag = leeg(c.bestuurslaag) ? f.bestuurslaag : c.bestuurslaag;
-  // Dezelfde controle als voor de analyse: leveringsmodel, persoonsgegevens en bestuurslaag zijn verplicht, omdat de
+  // De witte lijst hieronder (valideer): leveringsmodel, persoonsgegevens en bestuurslaag zijn verplicht, omdat de
   // wettelijke plichten (dekking) ervan afhangen.
   const v = valideer({
     naam: tekst(c.naam, 'casus.naam', LIMIETEN.naam, { verplicht: true }),
@@ -246,10 +249,10 @@ export function valideer(invoer) {
   const trim = (v) => (typeof v === 'string' ? v.trim() : '');
   const opsom = (a) => a.join(', ');
 
-  if (!invoer || typeof invoer !== 'object' || Array.isArray(invoer)) {
+  if (!isObject(invoer)) {
     return { ok: false, fouten: [{ veld: '', bericht: 'De invoer moet een object zijn.' }] };
   }
-  const f = invoer.func && typeof invoer.func === 'object' && !Array.isArray(invoer.func) ? invoer.func : null;
+  const f = isObject(invoer.func) ? invoer.func : null;
   if (!f) meld('func', 'Het veld "func" ontbreekt of is geen object.');
   const func = f ?? {};
 

@@ -2,7 +2,7 @@
 // met wie ze moet invullen. Export als JSON, CSV en Markdown. Pure functies.
 // Portable core: geen node:-imports.
 import { invulling } from './meetregels.js';
-import { MeetbaarFout, LABEL_AANGEPAST, LABEL_GOEDGEKEURD, LABEL_ALTERNATIEF } from './meetbaar-hulp.js';
+import { MeetbaarFout, SEAL_NAMEN, LABEL_AANGEPAST, LABEL_GOEDGEKEURD, LABEL_ALTERNATIEF } from './meetbaar-hulp.js';
 
 export const DISCLAIMER = 'Concept. Niet juridisch getoetst.';
 
@@ -13,8 +13,6 @@ export function csvCel(w) {
   return /[;"\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
 }
 
-// Namen zoals in het CSF zelf (eu-csf-2025, p. 3); dezelfde lijst als in opbouw.js.
-const SEAL_NAMEN = ['No Sovereignty', 'Jurisdictional Sovereignty', 'Data Sovereignty', 'Digital Resilience', 'Full Digital Sovereignty'];
 export const MOCK_UITLEG = 'MOCK: een nepmodel zonder netwerk heeft de voorstellen gemaakt. Alleen om het systeem te testen; gebruik geen enkele waarde in een echte aanbesteding.';
 
 /** De variabelen in de lidteksten ({{opdrachtgever}}, …) die de casus invult. Onbekende blijven zichtbaar. */
@@ -37,8 +35,10 @@ const metisVanAlternatief = (v, b) => (typeof b.metisKans === 'number' ? b.metis
 /** Wat er op de plaats van één open plek komt te staan, en wie hem nog moet invullen. */
 export function plekUitkomst(meetbaar, plek) {
   const basis = { nr: plek.nr, lid: plek.lid, label: plek.label, soort: plek.soort, voorstelId: plek.voorstelId ?? null };
-  const open = (tekst, wie, extra = {}) => ({ ...basis, tekst, ingevuld: false, wie, label: null, herkomst: null, bron: null, zekerheid: null, ...extra });
-  const ingevuld = (tekst, extra = {}) => ({ ...basis, tekst, ingevuld: true, wie: null, label: null, herkomst: null, bron: null, zekerheid: null, ...extra });
+  const uitkomst = (tekst, wie, extra = {}) =>
+    ({ ...basis, tekst, ingevuld: wie === null, wie, label: null, herkomst: null, bron: null, zekerheid: null, ...extra });
+  const open = uitkomst;
+  const ingevuld = (tekst, extra) => uitkomst(tekst, null, extra);
 
   if (plek.soort === 'meetwaarde') {
     const v = (meetbaar.voorstellen ?? []).find((x) => x.id === plek.voorstelId);
@@ -158,27 +158,28 @@ export function maakMeetbaarPve(meetbaar) {
 
 const sovTekst = (c) => (c.sov.length ? `${c.sov.join(', ')} (${c.vorm ?? 'vorm onbekend'})` : 'geen SOV-doel');
 const bronTekst = (b) => [b.titel ?? b.bronId, b.plaats].filter(Boolean).join(', ');
-const wieTekst = (p) => `${p.label || p.soort}: ${p.wie === 'ambtenaar' ? 'ambtenaar' : p.wie === 'inschrijver' ? 'inschrijver' : 'inkoper'}`;
+const wieTekst = (p) => `${p.label || p.soort}: ${['ambtenaar', 'inschrijver'].includes(p.wie) ? p.wie : 'inkoper'}`;
 
 function naarMarkdown(m) {
   const u = [];
-  u.push(`# Programma van Eisen (meetbaar): ${m.meta.naam ?? ''}`.trimEnd(), '');
+  const { naam: titel, organisatie, voorbeeld, niveau, niveauHerkomst, openPlekken: p, voorstellen: v } = m.meta;
+  u.push(`# Programma van Eisen (meetbaar): ${titel ?? ''}`.trimEnd(), '');
   if (m.meta.mock) u.push(`> **${MOCK_UITLEG}**`, '');
-  u.push(`- **Organisatie:** ${m.meta.organisatie ?? 'niet opgegeven'}${m.meta.voorbeeld ? ' (voorbeeldcasus)' : ''}`);
-  u.push(`- **Niveau:** ${m.meta.niveau != null ? `SEAL-${m.meta.niveau}` : 'onbekend'}${m.meta.niveauHerkomst ? ` (herkomst: ${m.meta.niveauHerkomst})` : ''}`);
-  u.push(`- **Clausules:** ${m.meta.aantalClausules}`);
-  u.push(`- **Open plekken:** ${m.meta.openPlekken.ingevuld} van ${m.meta.openPlekken.totaal} ingevuld, ${m.meta.openPlekken.open} nog open`);
-  u.push(`- **Voorstellen:** ${m.meta.voorstellen.akkoord} akkoord, ${m.meta.voorstellen.andereWaarde} aangepast, ${m.meta.voorstellen.afgewezen} afgewezen, ${m.meta.voorstellen.open} nog niet beoordeeld`);
-  u.push('', `> ${DISCLAIMER}`, '', '## Clausules', '');
+  u.push(
+    `- **Organisatie:** ${organisatie ?? 'niet opgegeven'}${voorbeeld ? ' (voorbeeldcasus)' : ''}`,
+    `- **Niveau:** ${niveau != null ? `SEAL-${niveau}` : 'onbekend'}${niveauHerkomst ? ` (herkomst: ${niveauHerkomst})` : ''}`,
+    `- **Clausules:** ${m.meta.aantalClausules}`,
+    `- **Open plekken:** ${p.ingevuld} van ${p.totaal} ingevuld, ${p.open} nog open`,
+    `- **Voorstellen:** ${v.akkoord} akkoord, ${v.andereWaarde} aangepast, ${v.afgewezen} afgewezen, ${v.open} nog niet beoordeeld`,
+    '', `> ${DISCLAIMER}`, '', '## Clausules', '',
+  );
   for (const c of m.clausules) {
     u.push(`### ${c.nr} ${c.titel}`, '');
     c.tekst.forEach((t, i) => u.push(`${i + 1}. ${t}`));
-    u.push('');
-    u.push(`- **Hoofdstuk:** ${c.hoofdstuk ?? 'onbekend'}`);
-    u.push(`- **Soort regel:** ${c.soortRegel}`);
-    u.push(`- **SOV-doel en vorm:** ${sovTekst(c)}`);
-    u.push(`- **Bewijs:** ${c.bewijs}`);
-    u.push(`- **Moment van bewijs:** ${c.moment}`);
+    u.push(
+      '', `- **Hoofdstuk:** ${c.hoofdstuk ?? 'onbekend'}`, `- **Soort regel:** ${c.soortRegel}`,
+      `- **SOV-doel en vorm:** ${sovTekst(c)}`, `- **Bewijs:** ${c.bewijs}`, `- **Moment van bewijs:** ${c.moment}`,
+    );
     const open = c.plekken.filter((p) => !p.ingevuld);
     if (open.length) u.push(`- **Nog in te vullen:** ${open.map(wieTekst).join('; ')}`);
     for (const p of c.plekken.filter((x) => x.ingevuld)) u.push(`- **Ingevuld:** ${p.label || p.soort} = ${p.tekst} (${p.label === LABEL_AANGEPAST || p.label === LABEL_ALTERNATIEF ? p.label : p.herkomst ?? 'onbekende herkomst'})`);
@@ -214,14 +215,19 @@ function slug(n) {
   return s || 'pve';
 }
 
+const FORMATEN = {
+  json: [(m) => JSON.stringify(m, null, 2), 'application/json'],
+  md: [naarMarkdown, 'text/markdown'],
+  csv: [naarCsv, 'text/csv'],
+};
+
 /** formaat: 'json' | 'md' | 'csv' → { inhoud, mime, bestandsnaam } */
 export function meetbaarPve(meetbaar, formaat) {
   const m = maakMeetbaarPve(meetbaar);
-  const basis = `pve-meetbaar-${slug(m.meta.naam)}${m.meta.mock ? '-mock' : ''}`;
-  switch (formaat) {
-    case 'json': return { inhoud: JSON.stringify(m, null, 2), mime: 'application/json; charset=utf-8', bestandsnaam: `${basis}.json` };
-    case 'md': return { inhoud: naarMarkdown(m), mime: 'text/markdown; charset=utf-8', bestandsnaam: `${basis}.md` };
-    case 'csv': return { inhoud: naarCsv(m), mime: 'text/csv; charset=utf-8', bestandsnaam: `${basis}.csv` };
-    default: throw new MeetbaarFout('onbekend_formaat', `Onbekend formaat: ${String(formaat)}. Kies json, md of csv.`);
+  if (!Object.hasOwn(FORMATEN, formaat)) {
+    throw new MeetbaarFout('onbekend_formaat', `Onbekend formaat: ${String(formaat)}. Kies json, md of csv.`);
   }
+  const [maak, mime] = FORMATEN[formaat];
+  const bestandsnaam = `pve-meetbaar-${slug(m.meta.naam)}${m.meta.mock ? '-mock' : ''}.${formaat}`;
+  return { inhoud: maak(m), mime: `${mime}; charset=utf-8`, bestandsnaam };
 }

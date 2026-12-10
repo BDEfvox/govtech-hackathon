@@ -237,9 +237,6 @@ export function beoordelingsvolgorde(voorstellen) {
  * Toegevoegd: `metis` op elke gecontroleerde kandidaat (het voorstel zelf en zijn alternatieven), `signalen` op elk
  * voorstel, en op het Meetbaar `metis` (verbruik en regels) en `beoordelingsvolgorde`. Verder verandert er niets
  * behalve de log (stappen van Metis erbij).
- * @param {object} meetbaar
- * @param {{ provider: object, nu?: () => Date, spoor?: boolean }} deps
- * @returns {Promise<{ meetbaar: object, spoor: object[]|null }>}
  */
 export async function voegMetisToe(meetbaar, deps) {
   return draaiRonde(meetbaar, deps, {
@@ -313,7 +310,7 @@ export async function voegMetisToe(meetbaar, deps) {
         actie: 'kans',
         onderwerp: v.id,
         model,
-        uitkomst: `Kans dat de waarde past: ${kandidaten.map((k) => `"${k.waarde}" ${fmt(k.metis.kans)}`).join('; ')}${uitkomsten.length > 1 ? ' (gemiddelde van twee volgordes)' : ''}.${vlaggen.length ? ` Vlag: ${vlaggen.map((x) => x.code).join(', ')}.` : ''} Waarde, volgorde en zekerheid blijven gelijk.`,
+        uitkomst: `Kans dat de waarde past: ${kandidaten.map((k) => `"${k.waarde}" ${fmt(k.metis.kans)}`).join('; ')}${uitkomsten.length > 1 ? ' (gemiddelde van twee volgordes)' : ''}.${vlagZin(vlaggen)} Waarde, volgorde en zekerheid blijven gelijk.`,
       });
     },
     extraSorteer: (a) => (a.volgorde === 'regelvolgorde' ? -1 : 1),
@@ -396,75 +393,83 @@ export function clausuleTekst(meetbaar, c) {
   });
 }
 
+const opdrachtVan = ({ casus = {} }) => ({
+  naam: casus?.naam ?? null, tendersoort: casus?.tendersoort ?? null, sealNiveau: casus?.niveau ?? null,
+});
+const noul = (q) => ({ id: q.id, type: 'noul', vraag: q.vraag, criteria: { ...q.criteria } });
+
 /** De state en vragen voor de Metis-aanroep over één clausule. Alleen deze velden gaan naar Metis. */
 export function clausuleVerzoek(meetbaar, c) {
-  const casus = meetbaar.casus ?? {};
   const state = {
-    opdracht: { naam: casus.naam ?? null, tendersoort: casus.tendersoort ?? null, sealNiveau: casus.niveau ?? null },
+    opdracht: opdrachtVan(meetbaar),
     clausule: { titel: c.titel ?? c.id, soortRegel: c.soortRegel ?? null, bewijs: c.bewijs ?? null, moment: c.moment ?? null, tekst: clausuleTekst(meetbaar, c) },
   };
-  const vragen = CLAUSULE_VRAGEN.map((q) => ({ id: q.id, type: 'noul', vraag: q.vraag, criteria: { ...q.criteria } }));
-  return { state, vragen };
+  return { state, vragen: CLAUSULE_VRAGEN.map(noul) };
 }
+
+// per vlag: code, vraag, of de kans te laag (of juist te hoog) is, en de uitleg
+const CLAUSULE_VLAGGEN = [
+  ['niet-toetsbaar', 'toetsbaar', (k) => k < DREMPEL_TOETSBAAR, (k) =>
+    `Metis twijfelt of een beoordelaar met het genoemde bewijs kan vaststellen of de leverancier voldoet (kans op toetsbaar ${k}). Controleer de norm en het bewijs.`],
+  ['maas', 'maas', (k) => k >= DREMPEL_MAAS, (k) =>
+    `Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans ${k}). Controleer uitzonderingen, open termen, termijnen en gevolgen.`],
+  ['uitsluiting', 'uitsluiting', (k) => k >= DREMPEL_UITSLUITING, (k) =>
+    `Metis: deze clausule kan leveranciers uitsluiten op herkomst. Controleer of de eis gekoppeld is aan een benoemd risico en proportioneel is. (Kans ${k}.)`],
+  ['mogelijk-niet-relevant', 'relevant', (k) => k < DREMPEL_RELEVANT, (k) =>
+    `Octavians vaste selectie koos deze clausule; Metis twijfelt of ze bij deze opdracht hoort. De regel beslist; bespreek het. (Kans dat ze erbij hoort: ${k}.)`],
+];
 
 /** Vlaggen volgens de vaste drempels, uit de (afgeronde) kansen van één clausule. */
-export function bepaalClausuleVlaggen(k) {
-  const vlaggen = [];
-  if (k.toetsbaar < DREMPEL_TOETSBAAR) {
-    vlaggen.push({ code: 'niet-toetsbaar', kans: k.toetsbaar, uitleg: `Metis twijfelt of een beoordelaar met het genoemde bewijs kan vaststellen of de leverancier voldoet (kans op toetsbaar ${toon(k.toetsbaar)}). Controleer de norm en het bewijs.` });
-  }
-  if (k.maas >= DREMPEL_MAAS) {
-    vlaggen.push({ code: 'maas', kans: k.maas, uitleg: `Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans ${toon(k.maas)}). Controleer uitzonderingen, open termen, termijnen en gevolgen.` });
-  }
-  if (k.uitsluiting >= DREMPEL_UITSLUITING) {
-    vlaggen.push({ code: 'uitsluiting', kans: k.uitsluiting, uitleg: `Metis: deze clausule kan leveranciers uitsluiten op herkomst. Controleer of de eis gekoppeld is aan een benoemd risico en proportioneel is. (Kans ${toon(k.uitsluiting)}.)` });
-  }
-  if (k.relevant < DREMPEL_RELEVANT) {
-    vlaggen.push({ code: 'mogelijk-niet-relevant', kans: k.relevant, uitleg: `Octavians vaste selectie koos deze clausule; Metis twijfelt of ze bij deze opdracht hoort. De regel beslist; bespreek het. (Kans dat ze erbij hoort: ${toon(k.relevant)}.)` });
-  }
-  return vlaggen;
+export const bepaalClausuleVlaggen = (kansen) => CLAUSULE_VLAGGEN
+  .filter(([, vraag, vlagt]) => vlagt(kansen[vraag]))
+  .map(([code, vraag, , uitleg]) => ({ code, kans: kansen[vraag], uitleg: uitleg(toon(kansen[vraag])) }));
+
+/** Wat de ronden per clausule en per afvaller delen. `teVragen` is wat in die ronde aan de beurt komt. */
+function losseRonde(actie, teVragen) {
+  return {
+    werkModelBij: true,
+    wis: (_, lijst) => {
+      for (const x of lijst) {
+        delete x.metis;
+        delete x.signalen;
+      }
+    },
+    isEigenStap: (s) => s.wie === 'metis' && s.actie === actie,
+    voortgang: (lijst) => {
+      const alle = teVragen(lijst);
+      const gedaan = alle.filter((x) => x.signalen).length;
+      return { gedaan, totaal: alle.length, klaar: gedaan === alle.length };
+    },
+    // zonder Metis blijft alles onverwerkt, zodat een latere ronde met provider het alsnog doet
+    kiesTaken: ({ lijst, kan, max }) => (kan ? teVragen(lijst).filter((x) => !x.signalen).slice(0, Math.max(0, max)) : []),
+  };
 }
 
-const wisMetisVelden = (_, lijst) => {
-  for (const x of lijst) {
-    delete x.metis;
-    delete x.signalen;
-  }
-};
+const mislukt = (model, fout) => ({ bron: 'niet-gedraaid', model, vlaggen: [], reden: `Metis-aanroep mislukt: ${fout}` });
+const vlagZin = (vlaggen) => (vlaggen.length ? ` Vlag: ${vlaggen.map((x) => x.code).join(', ')}.` : '');
 
 /**
  * Voegt per gekozen clausule Metis-kansen en vlaggen toe. Puur: geeft een kopie terug.
  * Toegevoegd: `metis` en `signalen` op elke verwerkte clausule, `metisClausules` op het Meetbaar en per clausule een
  * logstap. Verder verandert er niets. Een clausule met een uitkomst (ook een mislukte) wordt niet opnieuw gevraagd,
  * behalve met `opnieuw`; zo kan de aanroeper in stukken van `max` werken. De tellers tellen over de stukken op.
- * @param {object} meetbaar
- * @param {{ provider: object, nu?: () => Date, max?: number, spoor?: boolean, opnieuw?: boolean }} deps
- * @returns {Promise<{ meetbaar: object, spoor: object[]|null, voortgang: { gedaan: number, totaal: number, klaar: boolean } }>}
  */
 export async function voegClausuleMetisToe(meetbaar, deps) {
   return draaiRonde(meetbaar, deps, {
     versie: CLAUSULE_METIS_VERSIE,
     veld: 'metisClausules',
     idVeld: 'clausuleId',
-    werkModelBij: true,
     lijst: (m) => m.clausules ?? [],
-    wis: wisMetisVelden,
-    isEigenStap: (s) => s.wie === 'metis' && s.actie === 'clausule',
-    voortgang: (lijst) => {
-      const gedaan = lijst.filter((c) => c.signalen).length;
-      return { gedaan, totaal: lijst.length, klaar: gedaan === lijst.length };
-    },
+    ...losseRonde('clausule', (lijst) => lijst),
     kopVelden: () => ({
       vragen: structuredClone(CLAUSULE_VRAGEN),
       drempels: { toetsbaar: DREMPEL_TOETSBAAR, maas: DREMPEL_MAAS, uitsluiting: DREMPEL_UITSLUITING, relevant: DREMPEL_RELEVANT },
       vlagRegels: { ...CLAUSULE_VLAG_REGELS },
     }),
     extraTellers: () => ({ perVlag: {}, voortgang: null }),
-    // zonder Metis blijft elke clausule onverwerkt, zodat een latere ronde met provider haar alsnog doet
-    kiesTaken: ({ lijst, kan, max }) => (kan ? lijst.filter((c) => !c.signalen).slice(0, Math.max(0, max)) : []),
     maakVerzoeken: (kopie, c) => [{ sleutel: { clausuleId: c.id }, ...clausuleVerzoek(kopie, c) }],
     bijFout: ({ taak: c, fout, model, stap }) => {
-      c.signalen = { bron: 'niet-gedraaid', model, vlaggen: [], reden: `Metis-aanroep mislukt: ${fout}` };
+      c.signalen = mislukt(model, fout);
       stap({ wie: 'metis', actie: 'clausule', onderwerp: c.id, uitkomst: `niet-gedraaid: Metis-aanroep mislukt: ${fout}`, model });
     },
     verwerk: ({ taak: c, uitkomsten: [{ per }], model, bron, stap }) => {
@@ -475,7 +480,7 @@ export async function voegClausuleMetisToe(meetbaar, deps) {
         wie: 'metis',
         actie: 'clausule',
         onderwerp: c.id,
-        uitkomst: `${CLAUSULE_VRAGEN.map((q) => `${q.id} ${toon(c.metis[q.id])}`).join('; ')}.${vlaggen.length ? ` Vlag: ${vlaggen.map((x) => x.code).join(', ')}.` : ''} De selectie en de tekst blijven gelijk.`,
+        uitkomst: `${CLAUSULE_VRAGEN.map((q) => `${q.id} ${toon(c.metis[q.id])}`).join('; ')}.${vlagZin(vlaggen)} De selectie en de tekst blijven gelijk.`,
         model,
       });
     },
@@ -511,13 +516,8 @@ function redenOverslaan(a, perId) {
 
 /** De state en vraag voor de Metis-aanroep over één afgevallen clausule (`c` komt uit de bibliotheek). */
 export function afvallerVerzoek(meetbaar, c) {
-  const casus = meetbaar.casus ?? {};
-  const state = {
-    opdracht: { naam: casus.naam ?? null, tendersoort: casus.tendersoort ?? null, sealNiveau: casus.niveau ?? null },
-    clausule: { titel: c.titel ?? c.id, tekst: clausuleTekst(meetbaar, c) },
-  };
-  const vragen = [{ id: AFVALLER_VRAAG.id, type: 'noul', vraag: AFVALLER_VRAAG.vraag, criteria: { ...AFVALLER_VRAAG.criteria } }];
-  return { state, vragen };
+  const state = { opdracht: opdrachtVan(meetbaar), clausule: { titel: c.titel ?? c.id, tekst: clausuleTekst(meetbaar, c) } };
+  return { state, vragen: [noul(AFVALLER_VRAAG)] };
 }
 
 /** De vlag volgens de vaste drempel, uit de (afgeronde) kans van één afvaller. */
@@ -533,9 +533,6 @@ export function bepaalAfvallerVlaggen(a, relevant) {
  * een kans een logstap. Verder verandert er niets: de selectie blijft gelijk. Een afvaller met een uitkomst (ook een
  * mislukte) wordt niet opnieuw gevraagd, behalve met `opnieuw`; zo kan de aanroeper in stukken van `max` werken.
  * Overgeslagen afvallers kosten geen aanroep en tellen niet in `max` of `voortgang`.
- * @param {object} meetbaar
- * @param {{ provider: object, bibliotheek: { clausules: object[] }, nu?: () => Date, max?: number, spoor?: boolean, opnieuw?: boolean }} deps
- * @returns {Promise<{ meetbaar: object, spoor: object[]|null, voortgang: { gedaan: number, totaal: number, klaar: boolean } }>}
  */
 export async function voegAfvallerMetisToe(meetbaar, deps) {
   if (!Array.isArray(deps.bibliotheek?.clausules)) throw new Error('De clausulebibliotheek (data/clausules.json) ontbreekt.');
@@ -546,15 +543,8 @@ export async function voegAfvallerMetisToe(meetbaar, deps) {
     versie: AFVALLER_METIS_VERSIE,
     veld: 'metisAfvallers',
     idVeld: 'afvallerId',
-    werkModelBij: true,
     lijst: (m) => m.selectie?.afvallers ?? [],
-    wis: wisMetisVelden,
-    isEigenStap: (s) => s.wie === 'metis' && s.actie === 'afvaller',
-    voortgang: (lijst) => {
-      const teVragen = teVragenVan(lijst);
-      const gedaan = teVragen.filter((a) => a.signalen).length;
-      return { gedaan, totaal: teVragen.length, klaar: gedaan === teVragen.length };
-    },
+    ...losseRonde('afvaller', teVragenVan),
     kopVelden: () => ({
       vraag: AFVALLER_VRAAG.vraag,
       criteria: { ...AFVALLER_VRAAG.criteria },
@@ -562,8 +552,6 @@ export async function voegAfvallerMetisToe(meetbaar, deps) {
       regelsMetMetis: [...REGELS_MET_METIS],
     }),
     extraTellers: (lijst) => ({ overgeslagen: lijst.length - teVragenVan(lijst).length, voortgang: null }),
-    // zonder Metis blijft elke afvaller onverwerkt, zodat een latere ronde met provider haar alsnog doet
-    kiesTaken: ({ lijst, kan, max }) => (kan ? teVragenVan(lijst).filter((a) => !a.signalen).slice(0, Math.max(0, max)) : []),
     voorStart: ({ lijst, kan }) => {
       if (!kan) return;
       for (const a of lijst) {
@@ -573,7 +561,7 @@ export async function voegAfvallerMetisToe(meetbaar, deps) {
     },
     maakVerzoeken: (kopie, a) => [{ sleutel: { afvallerId: a.id }, ...afvallerVerzoek(kopie, perId.get(a.id)) }],
     bijFout: ({ taak: a, fout, model }) => {
-      a.signalen = { bron: 'niet-gedraaid', model, vlaggen: [], reden: `Metis-aanroep mislukt: ${fout}` };
+      a.signalen = mislukt(model, fout);
     },
     verwerk: ({ taak: a, uitkomsten: [{ per }], model, bron, stap }) => {
       a.metis = { relevant: rond(per.get('relevant')) };
@@ -583,7 +571,7 @@ export async function voegAfvallerMetisToe(meetbaar, deps) {
         wie: 'metis',
         actie: 'afvaller',
         onderwerp: a.id,
-        uitkomst: `relevant ${toon(a.metis.relevant, DREMPEL_GEMIST)}.${vlaggen.length ? ` Vlag: ${vlaggen.map((x) => x.code).join(', ')}.` : ''} De selectie blijft gelijk.`,
+        uitkomst: `relevant ${toon(a.metis.relevant, DREMPEL_GEMIST)}.${vlagZin(vlaggen)} De selectie blijft gelijk.`,
         model,
       });
     },

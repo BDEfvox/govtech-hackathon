@@ -6,21 +6,13 @@
 // UITSLUITEND uit die passages, en controleert gewone code elk citaat letterlijk. Niets komt uit een catalogus.
 //
 // Portable core: geen node:-imports, geen fs, geen process.env. Alles wat nodig is wordt meegegeven.
-import { haalJson, kortAf } from './ai/json.js';
-import { SOORTEN, MOMENTEN, MAX_PASSAGE_TEKENS, invoerProfiel } from './ai/prompts.js';
+import { SOORTEN, MOMENTEN, invoerProfiel } from './ai/prompts.js';
 import { wetRegels, controleer } from './wet.js';
-
-/** Zoekt het citaat binnen de aangeboden passages (eerst de door het model genoemde). */
-function controleerCitaat(citaat, passageIds, genoemd, { corpus, bronnen }) {
-  const volgorde = [...(genoemd && passageIds.includes(genoemd) ? [genoemd] : []), ...passageIds.filter((p) => p !== genoemd)];
-  let reden;
-  for (const passageId of volgorde) {
-    const r = bronnen.vindCitaat(corpus, citaat, { passageId });
-    if (r?.gevonden) return r;
-    reden ??= r?.reden;
-  }
-  return { gevonden: false, reden: reden ?? 'niet in de aangeboden passages' };
-}
+import { REGEL_LABEL } from './meetregels.js';
+import {
+  PARALLEL, SEAL_NAMEN, sealUitTekst, isTekst, pool, maakPassageLijst, zoekCitaat, passageBlok, bewaarPassages, vraagChat,
+  leesObject,
+} from './meetbaar-hulp.js';
 
 /** Bouwt een bronobject uit een geslaagde citaatcontrole. */
 function maakBron(vc, citaat, { corpus, bronnen }) {
@@ -42,9 +34,8 @@ function maakBron(vc, citaat, { corpus, bronnen }) {
 export const versie = 'opbouw-2026-12-09.1';
 
 export const MAX_PASSAGES_PER_REGEL = 8;
-export const PARALLEL = 4;
 export const MAX_EISEN_PER_REGEL = 4;
-export const REGEL_LABEL = 'regel van ons, geen bron';
+export { PARALLEL, REGEL_LABEL };
 
 /** De vier documenten met soort 'aanbesteding' zijn eerdere aanbestedingen, geen norm.
  *  Ze zijn uitgesloten van zoeken én van de citaatcontrole. Een test houdt deze lijst gelijk aan het corpus. */
@@ -60,17 +51,10 @@ export function normBronnenVan(corpus) {
 }
 
 const CSF = ['eu-csf-2025', 'eu-csf-guidance'];
-// Namen zoals in het CSF zelf (eu-csf-2025, p. 3). De implementatiegids noemt SEAL-3 "Technological Sovereignty".
-const SEAL_NAMEN = ['No Sovereignty', 'Jurisdictional Sovereignty', 'Data Sovereignty', 'Digital Resilience', 'Full Digital Sovereignty'];
 const CLOUD = ['saas', 'paas', 'iaas', 'hosting'];
 
 /** Het SEAL-niveau (0–4) uit invoer.seal ("seal4", "SEAL-3"), of null als het ontbreekt of onleesbaar is. */
-export function sealNiveau(invoer) {
-  const m = /^\s*seal\s*[-_ ]?\s*(\d)\s*$/i.exec(String(invoer?.seal ?? ''));
-  if (!m) return null;
-  const n = Number(m[1]);
-  return n >= 0 && n <= 4 ? n : null;
-}
+export const sealNiveau = (invoer) => sealUitTekst(invoer?.seal);
 
 const func = (invoer) => invoer?.func || {};
 const isCloud = (invoer) => CLOUD.includes(func(invoer).leveringsmodel);
@@ -182,12 +166,8 @@ export const BRONREGELS = [
   },
 ];
 
-export function zoekvraagVan(regel, invoer) {
-  return typeof regel.zoekvraag === 'function' ? regel.zoekvraag(invoer) : regel.zoekvraag;
-}
-export function bronIdsVan(regel, invoer) {
-  return regel.bronIdsVoor ? regel.bronIdsVoor(invoer) : regel.bronIds;
-}
+export const zoekvraagVan = (regel, invoer) => (typeof regel.zoekvraag === 'function' ? regel.zoekvraag(invoer) : regel.zoekvraag);
+export const bronIdsVan = (regel, invoer) => (regel.bronIdsVoor ? regel.bronIdsVoor(invoer) : regel.bronIds);
 
 /** Gooit als een regel naar een bron verwijst die niet in het corpus staat. */
 export function controleerRegeltabel(corpus, regels = BRONREGELS) {
@@ -206,16 +186,8 @@ export function controleerRegeltabel(corpus, regels = BRONREGELS) {
 export function zoekPassages(regel, invoer, { corpus, bronnen }) {
   const norm = new Set(normBronnenVan(corpus));
   const toegestaan = bronIdsVan(regel, invoer).filter((b) => norm.has(b));
-  const uit = [];
-  const gezien = new Set();
-  const voeg = (hits) => {
-    for (const h of hits) {
-      if (uit.length >= MAX_PASSAGES_PER_REGEL) return;
-      if (gezien.has(h.passageId) || !norm.has(h.bronId)) continue;
-      gezien.add(h.passageId);
-      uit.push(h.passageId);
-    }
-  };
+  const lijst = maakPassageLijst((b) => norm.has(b));
+  const voeg = (hits) => lijst.voeg(hits, MAX_PASSAGES_PER_REGEL);
   if (regel.aanleiding === 'SEAL') {
     const csf = toegestaan.filter((b) => CSF.includes(b));
     voeg(bronnen.zoek(corpus, `${regel.sov} ${regel.sovNaam} Sovereignty Objective contributing factors`, { k: 3, bronIds: csf }));
@@ -225,7 +197,7 @@ export function zoekPassages(regel, invoer, { corpus, bronnen }) {
   const vraag = `${zoekvraagVan(regel, invoer)} ${func(invoer).omschrijving ?? ''}`.trim();
   for (const b of toegestaan) if (!CSF.includes(b)) voeg(bronnen.zoek(corpus, vraag, { k: 1, bronIds: [b] }));
   voeg(bronnen.zoek(corpus, vraag, { k: MAX_PASSAGES_PER_REGEL, bronIds: toegestaan }));
-  return uit;
+  return lijst.ids();
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -277,10 +249,6 @@ export function maakProfiel(invoer) {
   return p;
 }
 
-function passageBlok(p, bronTitel) {
-  return `### PASSAGE ${p.id} | ${bronTitel || p.bronId} | ${p.plaats || ''}\n${kortAf(p.tekst, MAX_PASSAGE_TEKENS)}\n### EINDE PASSAGE`;
-}
-
 export function opbouwGebruiker({ regel, invoer, profiel, passages, bronTitel, beperkingen }) {
   const niveau = sealNiveau(invoer);
   const sealBlok = regel.aanleiding === 'SEAL'
@@ -307,22 +275,6 @@ Geef alleen het JSON-object.`;
 
 // ---------------------------------------------------------------------------------------------
 // Uitvoeren
-
-async function pool(taken, max, f) {
-  const uit = new Array(taken.length);
-  let i = 0;
-  const lopers = Array.from({ length: Math.min(max, taken.length) }, async () => {
-    while (i < taken.length) {
-      const j = i++;
-      uit[j] = await f(taken[j], j);
-    }
-  });
-  await Promise.all(lopers);
-  return uit;
-}
-
-const getal = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
-const isTekst = (x) => typeof x === 'string' && x.trim().length > 0;
 
 /**
  * @param {object} invoer casus-invoer ({naam, seal, func:{…}})
@@ -377,39 +329,21 @@ export async function bouwUitBronnen(invoer, { corpus, bronnen, provider, nu = (
     }
     const passages = passageIds.map((id) => bronnen.passage(corpus, id));
     const gebruiker = opbouwGebruiker({ regel: r, invoer, profiel, passages, bronTitel, beperkingen });
-    if (spoor) {
-      for (const p of passages) {
-        spoorPassages[p.id] ??= { id: p.id, bronId: p.bronId, titel: bronTitel(p.bronId), plaats: p.plaats ?? null, tekst: kortAf(p.tekst, MAX_PASSAGE_TEKENS) };
-      }
-    }
-    const start = nu().getTime();
-    let antwoord;
-    try {
-      antwoord = await provider.chat({ systeem: OPBOUW_SYSTEEM, gebruiker, json: true, maxTokens: 5000, temperatuur: 0 });
-    } catch (e) {
-      aanroepen.push({ regelId: r.id, ms: nu().getTime() - start, tokens: null, fout: e.message });
-      if (spoor) sporen.push({ regelId: r.id, gebruiker, antwoord: null, fout: e.message });
-      impact.aanroepen++;
+    if (spoor) bewaarPassages(spoorPassages, passages, bronTitel);
+    const { antwoord, fout } = await vraagChat({
+      provider, nu, sleutel: { regelId: r.id }, systeem: OPBOUW_SYSTEEM, gebruiker, maxTokens: 5000,
+      telling: impact, perAanroep: aanroepen, sporen, bijFout: { tokens: null },
+    });
+    if (!antwoord) {
       rij.status = 'fout';
-      rij.fout = `Modelaanroep mislukt: ${e.message}`;
+      rij.fout = `Modelaanroep mislukt: ${fout}`;
       return;
     }
-    const ms = nu().getTime() - start;
-    const imp = antwoord.impact || null;
-    aanroepen.push({ regelId: r.id, ms, tokens: { invoer: imp?.invoerTokens ?? null, uitvoer: imp?.uitvoerTokens ?? null }, energieWh: imp?.energieWh ?? null, co2Gram: imp?.co2Gram ?? null });
-    if (spoor) sporen.push({ regelId: r.id, gebruiker, antwoord: typeof antwoord.tekst === 'string' ? antwoord.tekst : null, afgekapt: antwoord.afgekapt === true });
-    impact.aanroepen++;
-    impact.invoerTokens += getal(imp?.invoerTokens);
-    impact.uitvoerTokens += getal(imp?.uitvoerTokens);
-    impact.energieWh += getal(imp?.energieWh);
-    impact.co2Gram += getal(imp?.co2Gram);
     if (antwoord.model) model = antwoord.model;
 
     let j;
     try {
-      if (antwoord.afgekapt === true) throw new Error('het antwoord is afgebroken (max_tokens bereikt)');
-      j = haalJson(antwoord.tekst);
-      if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('het antwoord is geen JSON-object');
+      j = leesObject(antwoord);
       const lijst = j.eisen;
       if (lijst != null && !Array.isArray(lijst)) throw new Error('"eisen" is geen lijst');
       if (!(lijst?.length) && !isTekst(j.geenEis?.reden)) throw new Error('het antwoord bevat geen eisen en geen "geenEis" met reden');
@@ -431,11 +365,12 @@ export async function bouwUitBronnen(invoer, { corpus, bronnen, provider, nu = (
 
       const goed = [];
       const fout = [];
+      const inPassage = (citaat) => (passageId) => bronnen.vindCitaat(corpus, citaat, { passageId });
       for (const c of e.citaten) {
         if (!c || !isTekst(c.citaat)) { fout.push('leeg citaat'); continue; }
-        const vc = controleerCitaat(c.citaat, passageIds, c.passageId, { corpus, bronnen });
-        if (vc.gevonden && norm.has(vc.bronId)) goed.push({ vc, citaat: c.citaat.trim() });
-        else fout.push(vc.gevonden ? `bron ${vc.bronId} is geen normbron` : vc.reden || 'niet gevonden');
+        const { vc, reden } = zoekCitaat(passageIds, c.passageId, inPassage(c.citaat));
+        if (vc && norm.has(vc.bronId)) goed.push({ vc, citaat: c.citaat.trim() });
+        else fout.push(vc ? `bron ${vc.bronId} is geen normbron` : (reden ?? 'niet in de aangeboden passages') || 'niet gevonden');
       }
       if (!goed.length) return afwijs(`Geen enkel citaat letterlijk gevonden in de aangeboden passages (${[...new Set(fout)].join('; ')}).`);
 

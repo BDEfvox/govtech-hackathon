@@ -100,6 +100,29 @@ export function tokeniseer(tekst) {
   return uit;
 }
 
+/** Termfrequenties voor de BM25-index: { termen: Map term → [i, n, …], dl: tokens per passage, totaal, N }.
+ *  Passages waarvoor `telt` onwaar is, doen niet mee (dl 0). */
+export function telTermen(passages, telt = () => true) {
+  const termen = new Map();
+  const dl = new Array(passages.length).fill(0);
+  let totaal = 0;
+  let N = 0;
+  passages.forEach((p, i) => {
+    if (!telt(p)) return;
+    const tf = new Map();
+    const tokens = tokeniseer(p.tekst);
+    for (const t of tokens) tf.set(t, (tf.get(t) ?? 0) + 1);
+    dl[i] = tokens.length;
+    totaal += tokens.length;
+    N++;
+    for (const [t, n] of tf) {
+      if (!termen.has(t)) termen.set(t, []);
+      termen.get(t).push(i, n);
+    }
+  });
+  return { termen, dl, totaal, N };
+}
+
 // ---------------------------------------------------------------------------------------------
 // Corpus
 
@@ -235,70 +258,43 @@ export function vindCitaat(corpus, citaat, { bronId, passageId } = {}) {
 
 // Werkt de gevonden positie om naar de originele brontekst met omringende tekst.
 function maakContext(corpus, r, q, tekens) {
-  const bronId = corpus.passages[r.passageIdx].bronId;
-  let n = r.n;
-  let eersteIdx;
-  let eindIdx;
-  let lokaalStart;
-  let lokaalEind;
+  const n = normBron(corpus, corpus.passages[r.passageIdx].bronId);
+  const tekstVan = (j) => corpus.passages[n.idx[j]].tekst.normalize('NFKC');
+  // a en b: eerste en laatste passage van het citaat (index in n.idx); van en tot: positie daarbinnen, genormaliseerd
+  let a;
+  let b;
+  let van = r.pos;
+  let tot = r.pos + q.length;
   if (r.binnenPassage) {
-    eersteIdx = r.passageIdx;
-    eindIdx = r.passageIdx;
-    lokaalStart = r.pos;
-    lokaalEind = r.pos + q.length;
+    a = n.idx.indexOf(r.passageIdx);
+    b = a;
   } else {
-    if (!n) n = normBron(corpus, bronId);
-    const a = passageBijPositie(n, r.pos);
-    const b = passageBijPositie(n, r.pos + q.length - 1);
-    eersteIdx = n.idx[a];
-    eindIdx = n.idx[b];
-    lokaalStart = r.pos - n.start[a];
-    lokaalEind = r.pos + q.length - n.start[b];
+    a = passageBijPositie(n, r.pos);
+    b = passageBijPositie(n, tot - 1);
+    van -= n.start[a];
+    tot -= n.start[b];
   }
-  const eerste = corpus.passages[eersteIdx];
+  const eerste = corpus.passages[n.idx[a]];
   const kernA = normaliseerKern(eerste.tekst, true);
-  const origStart = kernA.kaart[lokaalStart];
-  let origEindTekst;
-  let origEind;
-  if (eindIdx === eersteIdx) {
-    origEindTekst = kernA.nfkc;
-    origEind = kernA.kaart[Math.min(lokaalEind, kernA.kaart.length) - 1] + 1;
-  } else {
-    const kernB = normaliseerKern(corpus.passages[eindIdx].tekst, true);
-    origEindTekst = kernB.nfkc;
-    origEind = kernB.kaart[Math.min(lokaalEind, kernB.kaart.length) - 1] + 1;
-  }
-  const opschonen = (s) => s.replace(/­/g, '').replace(/(\p{L})-[ \t\r]*\n\s*(?=\p{Ll})/gu, '$1').replace(/\s+/g, ' ');
+  const kernB = a === b ? kernA : normaliseerKern(corpus.passages[n.idx[b]].tekst, true);
+  const origStart = kernA.kaart[van];
+  const origEind = kernB.kaart[Math.min(tot, kernB.kaart.length) - 1] + 1;
+  const opschonen = (s) => s.replace(/\u00AD/g, '').replace(/(\p{L})-[ \t\r]*\n\s*(?=\p{Ll})/gu, '$1').replace(/\s+/g, ' ');
   // citaat zoals de bron het geeft (over passages heen aaneengesloten)
-  let kern;
-  if (eindIdx === eersteIdx) kern = kernA.nfkc.slice(origStart, origEind);
-  else {
-    const stukken = [kernA.nfkc.slice(origStart)];
-    const idxLijst = r.n ? r.n.idx : normBron(corpus, bronId).idx;
-    const p0 = idxLijst.indexOf(eersteIdx);
-    const p1 = idxLijst.indexOf(eindIdx);
-    for (let j = p0 + 1; j < p1; j++) stukken.push(corpus.passages[idxLijst[j]].tekst.normalize('NFKC'));
-    stukken.push(origEindTekst.slice(0, origEind));
-    kern = stukken.join('\n');
+  let kern = kernA.nfkc.slice(origStart, a === b ? origEind : undefined);
+  if (a !== b) {
+    for (let j = a + 1; j < b; j++) kern += `\n${tekstVan(j)}`;
+    kern += `\n${kernB.nfkc.slice(0, origEind)}`;
   }
   // voor- en natekst, ook uit buurpassages als de passage zelf te kort is
-  const idxLijst = r.n ? r.n.idx : normBron(corpus, bronId).idx;
   let voor = kernA.nfkc.slice(0, origStart);
-  for (let j = idxLijst.indexOf(eersteIdx) - 1; j >= 0 && opschonen(voor).length < tekens; j--) {
-    voor = corpus.passages[idxLijst[j]].tekst.normalize('NFKC') + '\n' + voor;
-  }
-  let na = origEindTekst.slice(origEind);
-  for (let j = idxLijst.indexOf(eindIdx) + 1; j < idxLijst.length && opschonen(na).length < tekens; j++) {
-    na = na + '\n' + corpus.passages[idxLijst[j]].tekst.normalize('NFKC');
-  }
+  for (let j = a - 1; j >= 0 && opschonen(voor).length < tekens; j--) voor = `${tekstVan(j)}\n${voor}`;
+  let na = kernB.nfkc.slice(origEind);
+  for (let j = b + 1; j < n.idx.length && opschonen(na).length < tekens; j++) na = `${na}\n${tekstVan(j)}`;
   voor = opschonen(voor).trimStart();
   na = opschonen(na).trimEnd();
-  const knip = (s, van) => {
-    if (s.length <= tekens) return s;
-    return van === 'links' ? '…' + s.slice(s.length - tekens).replace(/^\S*\s/, '') : s.slice(0, tekens).replace(/\s\S*$/, '') + '…';
-  };
-  const v = knip(voor, 'links');
-  const nn = knip(na, 'rechts');
+  const v = voor.length <= tekens ? voor : `…${voor.slice(voor.length - tekens).replace(/^\S*\s/, '')}`;
+  const nn = na.length <= tekens ? na : `${na.slice(0, tekens).replace(/\s\S*$/, '')}…`;
   const k = opschonen(kern).trim();
   return { voor: v, citaat: k, na: nn, tekst: `${v} ${k} ${nn}`.replace(/\s+/g, ' ').trim(), passage: eerste };
 }
@@ -311,14 +307,6 @@ export function context(corpus, bronId, citaat, tekens = 400) {
   if (q.length < MIN_CITAAT_TEKENS) return null;
   const r = zoekPositie(corpus, q, { bronId });
   if (r.reden) return null;
-  const c = maakContext(corpus, r, q, tekens);
-  return {
-    bronId: c.passage.bronId,
-    passageId: c.passage.id,
-    plaats: c.passage.plaats,
-    voor: c.voor,
-    citaat: c.citaat,
-    na: c.na,
-    tekst: c.tekst,
-  };
+  const { passage: p, voor, citaat: letterlijk, na, tekst } = maakContext(corpus, r, q, tekens);
+  return { bronId: p.bronId, passageId: p.id, plaats: p.plaats, voor, citaat: letterlijk, na, tekst };
 }

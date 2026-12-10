@@ -226,6 +226,15 @@ export function maakGreenPT({
   };
 }
 
+/** GreenPT met de instellingen uit de omgeving (process.env of de env van de Worker). `extra` gaat voor. */
+export const maakGreenPTUitEnv = (env, extra = {}) => maakGreenPT({
+  apiKey: env.GREENPT_API_KEY || '',
+  basisUrl: env.GREENPT_BASE_URL || undefined,
+  chatModel: env.GREENPT_CHAT_MODEL || undefined,
+  signaalModel: env.GREENPT_SIGNAAL_MODEL || undefined,
+  ...extra,
+});
+
 function metisVraag(v) {
   if (v.type !== 'noul') throw new AiFout('ongeldig', `Onbekend vraagtype voor Metis: ${v.type}`);
   const q = { type: 'noul', instructions: v.vraag };
