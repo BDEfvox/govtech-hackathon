@@ -330,6 +330,8 @@ async function hoofd() {
       }
       for (const t of run.consolefouten) run.fouten.push(`consolefout: ${t}`);
       for (const t of run.uitzonderingen) run.fouten.push(`uitzondering: ${t}`);
+      // Een geblokkeerd verzoek betekent dat de pagina langs de stub naar buiten wilde.
+      for (const t of run.mislukt) if (t.startsWith('geblokkeerd:')) run.fouten.push(t);
       if (run.knoppen && run.knoppen.length !== Object.keys(verwacht).length) {
         run.fouten.push(`${run.knoppen.length} voorbeeldknoppen, ${Object.keys(verwacht).length} verwacht`);
       }
@@ -340,7 +342,7 @@ async function hoofd() {
         `paginabreedte ${run.scrollbreedte} px`);
       console.log(`      tenderspecifiek: ${run.ts || '-'} | open plekken: ${run.plekken || '-'} | api (gestubd): ${run.api.map((a) => `${a.methode} ${a.pad} → ${a.status}`).join(', ') || 'geen'}`);
       console.log(`      foto: ${run.foto || '-'}`);
-      for (const f of [...run.fouten, ...run.mislukt]) console.log(`      - ${f}`);
+      for (const f of new Set([...run.fouten, ...run.mislukt])) console.log(`      - ${f}`);
     }
   }
   for (const f of algemeen) console.log(`FOUT  ${f}`);
