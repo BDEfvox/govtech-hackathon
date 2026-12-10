@@ -8,7 +8,7 @@ Uitleg van de workflow zoals Octavian die op 9 december 2026 schetste. Dit docum
 
 ![Workflow-schema](workflow-schema.png)
 
-Volledig schema met matrix, voorrang en parallelle stappen: `workflow-schema.png` (bron: `workflow-schema.html`).
+Volledig schema met matrix, voorrang en parallelle stappen: [workflow-schema.png](workflow-schema.png) (bron: [workflow-schema.html](workflow-schema.html)). Het schema noemt nog een Metis-kans bij de ambtenaar en printen "zodra elke eis rechtmatig is". Waar schema en tekst verschillen, geldt de tekst.
 
 ```mermaid
 flowchart TD
@@ -32,10 +32,10 @@ flowchart TD
     Z --> AI["deepseek (voorstel)"]
     AI --> CC["Citaatcontrole (regel)"]
     CC -->|aanleiding of citaat klopt niet| R[Zichtbaar afgevallen met reden]
-    CC --> MT["Metis (kans, vlag)"]
+    CC --> MT["Metis (vlag)"]
     MT --> AB[Ambtenaar beslist]
     AB -->|aangenomen| J
-    J --> V[Printen / definitief:<br/>altijd zodra elke eis rechtmatig is]
+    J --> V[Printen en downloaden:<br/>zodra elke eis is afgetekend]
 ```
 
 ## Zo werkt de demo-site nu echt (stand 10 dec 2026)
@@ -46,7 +46,7 @@ flowchart TD
 - **V (vervangbaarheid):** de ondergrens volgt uit de vervangtijd van de tendersoort; het antwoord in stap 1 kan alleen verhogen.
 - **Context en richtlijnen** komen in de motivering. Ze veranderen de vaste selectie niet; vanaf 20 tekens gebruikt de AI-tak ze voor tenderspecifieke voorstellen.
 
-Het [schema van de demo-site](workflow-site-nu.png) (bron: `workflow-site-nu.html`) is een momentopname van 10 dec 11:20 (commit 108e9ce): met de toetsvragen en laag V, maar nog zonder de AI-tak. De tekst hierboven is nieuwer; waar schema en tekst verschillen (zoals de herkomst en aantallen van de eisen en de rol van context en richtlijnen), geldt de tekst.
+Het [schema van de demo-site](workflow-site-nu.png) (bron: [workflow-site-nu.html](workflow-site-nu.html)) is een momentopname van 10 dec 11:20 (commit 108e9ce): met de toetsvragen en laag V, maar nog zonder de AI-tak. De tekst hierboven is nieuwer; waar schema en tekst verschillen (zoals de herkomst en aantallen van de eisen en de rol van context en richtlijnen), geldt de tekst.
 
 ## Stappen
 
@@ -56,10 +56,10 @@ Het [schema van de demo-site](workflow-site-nu.png) (bron: `workflow-site-nu.htm
 4. **Matrix → SEAL.** De matrix combineert K en D tot een SEAL-eis en een streefniveau; laag V kan die verhogen (zie *Matrix* hieronder). De vloer is SEAL-2. De site stelt het niveau voor. Een lager SEAL-niveau vraagt om onderbouwing. Die komt in het rapport.
 5. **SMART-eisen.** Octavians vaste database met SMART-eisen per SEAL-niveau en tendersoort vormt de basis. Vaste regels selecteren uit deze conceptdatabase. **Spreken een SEAL-eis en een functionele eis elkaar tegen (lijnrecht tegenover elkaar), dan wint altijd de SEAL-eis.**
    - **Tenderspecifieke eisen.** Code zoekt passages in 14 openbare normbronnen. Eerdere aanbestedingen zijn nooit een bron. Deepseek stelt via GreenPT hoogstens vijf eisen voor. Per eis staan de aanleiding (een letterlijke zin uit de context), een vaste eis als voorbeeld van vorm, een letterlijk citaat uit een normbron, een meetbare waarde, het bewijs en het moment van controle. Code controleert aanleiding en citaat letterlijk. Klopt een van beide niet, dan valt de eis zichtbaar af, met een reden.
-   - **Beoordeling door Metis.** Het beslismodel stelt zes vragen per eis. Volgt de eis uit de context? Ondersteunt de bron hem? Is hij toetsbaar? Zit er een maas in? Sluit hij partijen uit? Is hij al gedekt door de vaste eisen? Metis stelt elke vraag in twee volgordes en middelt de kansen per vraag. De laagste gemiddelde kans is de kans van de eis. Onder 50% krijgt de eis een vlag. Metis bepaalt alleen de beoordelingsvolgorde en verandert de eis niet.
-   - **Open plekken uit bronnen.** In 68 vaste eisen staan samen 119 open plekken, zoals `[INVULLEN: percentage]`. De demo vult ze met standaardwaarden per niveau, zonder bron. Op verzoek stelt het taalmodel via `/api/meetbaar` per open plek een waarde met een letterlijk citaat voor. Metis geeft per waarde een kans. De ambtenaar kiest akkoord, een andere waarde of afwijzen.
+   - **Beoordeling door Metis.** Het beslismodel stelt zes vragen per eis. Volgt de eis uit de context? Ondersteunt de bron hem? Is hij toetsbaar? Zit er een maas in? Sluit hij partijen uit? Is hij al gedekt door de vaste eisen? Metis stelt elke vraag in twee volgordes en middelt de kansen per vraag. De laagste gemiddelde kans is de kans van de eis. Onder 50% krijgt de eis een vlag. De demo toont alleen de vlaggen, geen percentages. Metis bepaalt alleen de beoordelingsvolgorde en verandert de eis niet.
+   - **Open plekken uit bronnen.** In 68 vaste eisen staan samen 119 open plekken, zoals `[INVULLEN: percentage]`. De demo vult ze met standaardwaarden per niveau, zonder bron. Op verzoek stelt het taalmodel via `/api/meetbaar` per open plek een waarde met een letterlijk citaat voor. Metis controleert elke waarde; de demo toont vlaggen, geen percentage. De ambtenaar kiest akkoord, een andere waarde of afwijzen.
 6. **Sjabloon.** De eisen komen in een contractsjabloon.
-7. **Aanpassen en beoordelen.** Ambtenaren en juristen kunnen bij de vaste selectie eisen toevoegen of weghalen met als reden **tenderspecifiek** of **fout in het systeem**. Het resultaatscherm toont onder ‘Tenderspecifieke eisen’ de kans, vlaggen en ‘Hoe opgesteld’. De ambtenaar kan elke voorgestelde eis aannemen, wijzigen of verwijderen.
+7. **Aanpassen en beoordelen.** Ambtenaren en juristen kunnen bij de vaste selectie eisen toevoegen of weghalen met als reden **tenderspecifiek** of **fout in het systeem**. Het resultaatscherm toont onder ‘Tenderspecifieke eisen’ de vlaggen en ‘Hoe opgesteld’. De ambtenaar kan elke voorgestelde eis aannemen, wijzigen of verwijderen.
 8. **Het Kantoor (concept, niet gebouwd).** In het concept stelt een centrale juristeninstantie de database vast en beoordeelt ze welke wijzigingen voor iedereen gelden.
 9. **Aftekenen en exporteren.** Alleen aangenomen tenderspecifieke eisen komen in het rapport en Word. De jurist tekent elke eis af voordat downloaden kan.
 
@@ -89,31 +89,31 @@ De tabel beschrijft de demo voor de inzending, inclusief de uitbreidingen van 10
 
 | Stap | Waar | Motivering die de gebruiker ziet |
 |---|---|---|
-| 1–2 Tender beschrijven (stap 1) | `sites/demo/` (site zonder server), keuzelijst met 81 tendersoorten met gegevens of ICT (`sites/demo/js/alleen-ict.js`) | Voorbeelden met herkomst (TenderNed-nummer) |
+| 1–2 Tender beschrijven (stap 1) | `sites/demo/` (site zonder server), keuzelijst met 81 tendersoorten met gegevens of ICT (`sites/demo/js/alleen-ict.js`); de 23 met veel TenderNed-data staan bovenaan (`sites/demo/js/veel-data.js`) | Voorbeelden met herkomst (TenderNed-nummer) |
 | 3 Gegevens D1–D4 | `sites/demo/js/indeling.js` (alleen kolomkoppen), `seal-formule/kd-per-soort.yaml` | Herkende gegevens in rapport |
 | 3 Kritikaliteit K1–K4 | Toetsvragen in stap 1 (`sites/demo/js/schermen-a.js`), regels in `sites/demo/js/matrix.js` | Of de antwoorden K verhogen of dat de vaste waarde blijft |
 | 3 Vervangbaarheid V1–V4 | Vraag in stap 1 (`schermen-a.js`), regel in `matrix.js` | Welke V geldt en welk niveau die vraagt |
 | 4 Matrix → SEAL | `sites/demo/js/matrix.js`, `sites/demo/js/tenderniveau.js`, `seal-formule/MATRIX-K-D.md` (zonder laag V) | "Waarom dit niveau" in rapport; afwijken kan met verplichte onderbouwing (brief: afwijken mag met onderbouwing) |
 | 5 SMART-eisen uit database | `database/eisen.sqlite` + `database/csv/` (147 concepteisen), regels `contracten/regels/selectie.yaml` | Bronverwijzing per eis en reden per afvaller |
-| 5 Tenderspecifieke eisen | De demo gebruikt `POST /api/tenderspecifiek` op `https://ons-systeem.goals-app.workers.dev`. De backend heeft een limiet tegen misbruik. | Kans, vlaggen, ‘Hoe opgesteld’ en uitvalredenen. Zonder internet toont de demo een duidelijk gelabelde opname van een eerdere live run. |
-| 5 Open plekken uit bronnen | Op verzoek via de bestaande route `/api/meetbaar` | Voorgestelde waarde, letterlijk broncitaat en Metis-kans. De ambtenaar kiest akkoord, een andere waarde of afwijzen. |
+| 5 Tenderspecifieke eisen | De demo gebruikt `POST /api/tenderspecifiek` op `https://ons-systeem.goals-app.workers.dev`. De backend heeft een limiet tegen misbruik. | Vlaggen, ‘Hoe opgesteld’ en uitvalredenen. Zonder internet toont de demo een duidelijk gelabelde opname van een eerdere live run. |
+| 5 Open plekken uit bronnen | Op verzoek via de bestaande route `/api/meetbaar` | Voorgestelde waarde, letterlijk broncitaat en vlaggen van Metis. De ambtenaar kiest akkoord, een andere waarde of afwijzen. |
 | 5 SEAL-eis wint | `sites/demo/js/eisenrapport.js`: een SEAL-eis kan niet weg met "alleen voor deze tender" | Tekst bij de knop |
 | 6 Sjabloon | Word in huisstijl per organisatie (`sites/demo/js/docx.js`, `database/huisstijlen.json`) | Rapport + bijlagen |
 | 7 Aanpassen en beoordelen | Vaste eisen aanpassen via `sites/demo/js/eisenrapport.js`. Tenderspecifieke eisen aannemen, wijzigen of verwijderen op het resultaatscherm. | ‘Aanpassingen met reden’ in rapport, Word en CSV. Alleen aangenomen tenderspecifieke eisen komen in rapport en Word. |
 | 8 Kantoor | Concept, niet gebouwd | "Voorstel voor het Kantoor" in het rapport |
-| 9 Printen | Print, Word, CSV, JSON in de demo | Volledig rapport met bronnen |
+| 9 Aftekenen en exporteren | `sites/demo/js/aftekenen.js`; Word, print, CSV en JSON | Tender, print, CSV en JSON pas na aftekenen van elke eis; het log en de invulpunten eerder |
 
 De database is een concept. Van de 147 eisen komen er 18 uit een openbare bron. Het team leidde er 123 af; 6 zijn conceptteksten in eigen woorden uit tenderdocumenten. Geen van de 147 eisen is door een jurist getoetst.
 
 ## Het Kantoor (concept)
 
-- In de demo staat bij een aanpassing met reden "fout in het systeem" het label *Voorstel voor het Kantoor*. De demo toont daarbij een status en drie eerdere besluiten als voorbeelddata (`sites/demo/js/kantoor-voorbeeld.js`), gelabeld als voorbeeld; het is geen echte beoordeling.
-- De [werkbank](../../sites/schermen/werkbank/) is een niet-actief prototype.
+- In de demo krijgt een aanpassing met reden "fout in het systeem" het label *Voorstel voor het Kantoor*. Het rapport zet die aanpassingen onder "Voorstel voor het Kantoor (volgende stap, nog niet gebouwd)". Er is geen status en geen beoordeling.
+- `kern/kantoor.js` en `systeem/src/kantoor.js` zijn niet-actieve prototypes van het concept.
 - In het concept beoordeelt een jurist de eisen en beslist over voorstellen van Wetwacht. Het Kantoor kijkt elke ochtend naar nieuwe wetten, AMvB's, wetswijzigingen en jurisprudentie; *Wetwacht* stelt alleen voor, een jurist beslist.
 
 ## Printen / definitief maken
 
-- Kan altijd zodra elke eis rechtmatig is; hoeft niet elke keer langs het Kantoor.
+- In de demo kan dit zodra een jurist elke eis heeft afgetekend. Het hoeft niet langs het Kantoor.
 
 ## Doel in een crisis: bondgenoten
 
