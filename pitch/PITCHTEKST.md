@@ -1,6 +1,6 @@
 # Pitchtekst (3 minuten): workflow en site om en om
 
-Afwisselend een workflowstap (donkere dia) en het scherm op de demo (lichte dia). Tijden zijn cumulatief. Schermen: `pitch/screens/`, gemaakt op de gepubliceerde demo (branch `claude/project-thread-njo9rl`, commit 4772a44, voorbeeld Gemeente Den Haag, nieuw zaaksysteem: SEAL-3, 78 eisen, 69 vallen af met reden). Live tonen: `demo/dist/index.html#voorbeeld=zaaksysteem`.
+Afwisselend een workflowstap (donkere dia) en het scherm op de demo (lichte dia). Tijden zijn cumulatief. Schermen: `pitch/screens/`, gemaakt op de gepubliceerde demo (branch `claude/project-thread-njo9rl`, commit 108e9ce, voorbeeld Gemeente Den Haag, nieuw zaaksysteem: SEAL-3, 78 eisen, 69 vallen af met reden). Live tonen: `demo/dist/index.html#voorbeeld=zaaksysteem`.
 
 **Dia 1: **
 
@@ -12,7 +12,7 @@ Vandaag krijgt Sanne geen antwoord: nul van 75.758 aanbestedingen noemt een SEAL
 
 **Dia 3: “Waarvoor is de tender?”**
 
-Sanne klikt aan dat ze bij Den Haag werkt en kiest wat ze inkoopt: een zaaksysteem. Drie korte vragen over hoe kritiek de dienst is; een antwoord kan het niveau alleen verhogen, nooit verlagen. (0:35–0:45)
+Sanne klikt aan dat ze bij Den Haag werkt en kiest wat ze inkoopt: een zaaksysteem. Een paar korte vragen: hoe kritiek is de dienst, en hoe snel kan ze overstappen? Een antwoord kan het niveau alleen verhogen, nooit verlagen. (0:35–0:45)
 
 **Dia 4: Drie angsten, drie vragen, één niveau**
 
