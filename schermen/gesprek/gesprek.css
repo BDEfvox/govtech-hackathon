@@ -48,7 +48,7 @@ a { color: var(--accent); }
 .uitkomst summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: baseline; border-radius: var(--hoek-toets); }
 .uitkomst summary::-webkit-details-marker { display: none; }
 .uitkomst .stand { font: 600 22px/29px var(--font); }
-.uitkomst .stand small { font: var(--klein); color: var(--bij); }
+.dossierstatus { font: var(--klein); color: var(--bij); margin-inline-start: 4px; white-space: nowrap; }
 .uitkomst .vlag { color: var(--twijfel); font-weight: 700; }
 .uitkomst .meer { font: var(--klein); color: var(--accent); text-decoration: underline; }
 .uitkomst .door { grid-column: 1 / -1; font: var(--klein); color: var(--bij); }
@@ -157,6 +157,7 @@ textarea { resize: vertical; min-height: 96px; font: var(--uitleg); }
 .wacht-op { border-left: 4px solid var(--lijn); padding: 2px 0 2px 16px; }
 .vraagblok { border-top: 1px solid var(--lijn-zacht); margin-top: 10px; padding-top: 10px; }
 .demo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border: 1px dashed var(--lijn); border-radius: var(--hoek); padding: 10px 14px; margin: 16px 0; }
+.demo p { flex-basis: 100%; margin: 0; font: var(--klein); color: var(--bij); }
 .bevestig { background: var(--vlak); border-radius: var(--hoek); padding: 12px 16px; }
 .begrip { margin-bottom: 8px; }
 .waarom + .waarom { margin-top: -16px; }

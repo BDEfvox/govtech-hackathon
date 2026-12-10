@@ -1,7 +1,7 @@
 #!/bin/sh
 # Draait alle tests van de repository en geeft per onderdeel één regel.
 #   ./toets.sh              alle tests (ongeveer een halve minuut)
-# De doorlopen van de schermen in headless Chrome staan er los van: node schermen/<naam>/doorloop.mjs
+#   ./toets.sh --schermen   daarna ook de doorlopen van de schermen in headless Chrome (ongeveer vier minuten)
 # Nodig: Node 20+, en Python 3.10+ met pytest, pyyaml en python-docx.
 # Een andere Python kiezen: PYTHON=/pad/naar/python ./toets.sh
 cd "$(dirname "$0")" || exit 2
@@ -27,4 +27,8 @@ stap "kern-bundel" sh -c '"$0" -m pytest -q -p no:cacheprovider kern/test/test_b
 stap "scenario's" sh -c 'uit=$(node kern/test/draai-scenarios.mjs --systeem kern --eis kern 2>&1) && echo "$uit" | tail -1 || { echo "$uit" | grep -B1 -A2 "GEFAALD\|MEETLAT\|--eis"; exit 1; }'
 # De schermen: de gedeelde opslag waarmee een dossier van het ambtenaarscherm naar de werkbank van het Kantoor loopt.
 stap "schermen" sh -c 'uit=$(node --test schermen/gedeeld/opslag.test.mjs 2>&1) && { echo "$uit" | grep -E "^ℹ (tests|pass|fail)" | tr "\n" " "; echo; } || { echo "$uit" | grep -v "^✔"; exit 1; }'
+# De doorlopen van de schermen in headless Chrome: de ingang, elk scherm, en de keten over de rollen heen.
+[ "$1" = "--schermen" ] && for d in schermen/doorloop.mjs schermen/*/doorloop.mjs schermen/doorloop-rollen.mjs; do
+  stap "doorloop ${d#schermen/}" sh -c 'uit=$(node "$0" 2>&1); code=$?; echo "$uit" | tail -1; exit $code' "$d"
+done
 exit $fout

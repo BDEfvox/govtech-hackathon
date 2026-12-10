@@ -147,7 +147,9 @@
       else if (door_.length) bij.push(['Bepaald door: ', namen(door_), '.']);
       if (n.geldend !== n.eis) n.stappen.filter(function (s) { return s.stap === 'wijziging'; }).forEach(function (s) { bij.push([s.uitleg || s.reden]); });
       n.meldingen.filter(function (m) { return m.veld === 'niveau'; }).forEach(function (m) { bij.push([m.tekst]); });
-      return { tekst: [n.voorlopig ? 'Daarom geldt voorlopig ' : 'Daarom vraagt u ', b('beschermingsniveau ' + n.geldend), el('span', { class: 'klein', tekst: ' (SEAL-' + n.geldend + ')' }), '.', meter],
+      var niveau = el('span', { class: 'niveau-met-schaal' }, [
+        b('beschermingsniveau ' + n.geldend), el('span', { class: 'klein', tekst: ' (SEAL-' + n.geldend + ')' }), '.', meter]);
+      return { tekst: [n.voorlopig ? 'Daarom geldt voorlopig ' : 'Daarom vraagt u ', niveau],
         bij: bij, merk: n.voorlopig ? 'voorlopig' : null, klaar: !n.voorlopig };
     },
     eisen: function () { return { tekst: [doc.tellingen.zin], klaar: true }; },
@@ -608,8 +610,10 @@
       var wat = z.soort === 'niveau-verlagen' ? 'van ' + z.voorstel.van + ' naar ' + z.voorstel.naar : z.soort !== 'rechtmatigheid' && titel ? '"' + titel + '"' : '';
       var vraagOpen = (z.vragen || []).some(function (v) { return !v.antwoord; });
       var s = z.status === 'besloten' && z.besluit ? z.besluit.uitkomst : z.status === 'ingetrokken' ? 'ingetrokken' : vraagOpen ? 'vraag' : 'open';
+      var kennisname = s === 'open' && z.soort === 'ter-kennisname';
+      var status = kennisname ? 'Ter kennisname gestuurd; de eis is al weg.' : STATUS[s] || s;
       return el('li', { class: 'zaak', 'data-zaak': z.id, 'data-status': s }, [
-        el('div', { class: 'zaakkop' }, [el('span', {}, [b((ZAAKSOORT[z.soort] || z.soort) + (wat ? ': ' : '')), wat]), el('span', { class: 'status', 'data-s': s, tekst: STATUS[s] || s })]),
+        el('div', { class: 'zaakkop' }, [el('span', {}, [b((ZAAKSOORT[z.soort] || z.soort) + (wat ? ': ' : '')), wat]), el('span', { class: 'status', 'data-s': kennisname ? 'kennisname' : s, tekst: status })]),
         z.voorstel.reden ? el('p', { tekst: z.voorstel.reden }) : null,
         z.besluit ? el('p', { tekst: 'Besluit van ' + z.besluit.door.wie + ' op ' + datum(z.besluit.door.wanneer) + ': ' + z.besluit.reden }) : null]);
     }
@@ -621,10 +625,10 @@
       nogVersturen() && !vast() ? (stand.naam ? el('div', { class: 'knoppen' }, [knop('Stuur naar het Kantoor', 'hoofd', stuur, { id: 'stuur' })]) : naamEnDan('stuur', 'Stuur naar het Kantoor', stuur)) : null,
       el('p', {}, [el('a', { href: '../werkbank/index.html', id: 'werkbank', tekst: 'Open de werkbank van het Kantoor' })]),
       leegKantoor && !vast() ? el('div', { class: 'proef' }, [
-        el('p', { tekst: 'Demo: een als voorbeeld gemerkte jurist keurt de hele bibliotheek goed. Geen echt oordeel.' }),
-        el('div', { class: 'knoppen' }, [knop('Gebruik het voorbeeld-Kantoor', '', function () {
+        el('div', { class: 'knoppen' }, [el('span', { class: 'status', tekst: 'demo' }), knop('Gebruik het voorbeeld-Kantoor', 'stil', function () {
           probeer(function () { Opslag.zetVoorbeeldKantoor(nu()); zet(stand.dossier); ui.focusNa = '#kop-kantoor'; teken(); zeg('Het voorbeeld-Kantoor is geladen. ' + ui.verschil); });
-        }, { id: 'voorbeeld-kantoor' })])]) : null,
+        }, { id: 'voorbeeld-kantoor' })]),
+        el('p', { tekst: 'Een voorbeeldjurist keurt dan de bibliotheek goed. Geen echt besluit.' })]) : null,
       begrip('kantoor'),
       begrip('rechtmatig', true),
     ];

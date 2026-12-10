@@ -207,8 +207,9 @@ Eén regel per punt. Niets hiervan houdt de demo tegen.
 - 22 van de 141 eisen hebben geen openbare bron, alleen eigen afleiding; de kern zegt dat bij de eis, het Kantoor moet ze nog toetsen.
 - `stelVoor` herkent een uitsluiting alleen na "geen" en "zonder", hooguit twee woorden ervoor; "worden niet verwerkt" herkent het niet.
 - `naslag().begrippen` is niet door een jurist nagelezen; de vindplaatsen noemen de wet, geen artikel.
-- De schermen `een-scherm`, `antwoord` en `gesprek` leiden "wat veranderde er" nog zelf af; `verschil(voor, na)` kan dat vervangen.
-- `maakMeetbaar` wordt door geen van de vijf schermen aangeroepen; alleen de API en de tests gebruiken het.
+- `maakMeetbaar` wordt door geen van de vijf schermen aangeroepen; alleen de API en de tests gebruiken het. Een open plek beoordelen (`beoordeelPlek`) kan alleen in het scherm `document`.
+- De schermen hebben elk eigen woorden voor de soort en de status van een zaak; de kern geeft daar geen namen voor.
+- De gedeelde opslag van de schermen staat in de browser: geen aanmelding, en twee tabbladen die tegelijk hetzelfde dossier of allebei het Kantoor schrijven, overschrijven elkaar.
 - `kanVeranderen.eisen` is alleen gevuld voor vragen over gegevens, niet voor vragen over wettelijke voorwaarden.
 - De signaalgever (het taalmodel) is niet tegen een echt model getest: er is geen sleutel in deze omgeving.
 

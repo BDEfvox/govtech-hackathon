@@ -317,6 +317,7 @@ details.afleiding>summary{cursor:pointer;font-weight:600;border-radius:var(--r-k
   .sjabloon{background:#fff}
   .balk-in{gap:6px 10px}
   .stand{flex-basis:100%}
+  .stand-zin{-webkit-line-clamp:3;line-clamp:3}
   .balk-uit{flex:1 1 100%;flex-wrap:nowrap}
   .balk-uit .knop{flex:1 1 auto;min-height:30px;padding:0 6px;font-size:14px}
   .balk-knoppen{flex:1 1 100%;flex-wrap:nowrap;min-width:0}

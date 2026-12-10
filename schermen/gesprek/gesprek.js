@@ -176,11 +176,13 @@
     if (!n.bepaaldDoor.length) return n.uitleg[n.uitleg.length - 1] || '';
     return n.bepaaldDoor.map(function (x) { return x.veld === 'tendersoort' ? x.label : x.label + ': ' + antwoordTekst(x.antwoord); }).join('; ');
   }
-  // "Voorlopig" blijft staan zolang het dossier niet definitief is.
-  function standTekst(d) { return (d.status === 'definitief' ? 'Definitief SEAL-niveau ' : 'Voorlopig SEAL-niveau ') + d.niveau.geldend; }
+  function standKop(d) {
+    var tekst = (d.niveau.voorlopig ? 'Voorlopig SEAL-niveau ' : 'SEAL-niveau ') + d.niveau.geldend;
+    return [tekst, d.niveau.voorlopig ? null : [' ', h('small', { class: 'dossierstatus' }, d.status)]];
+  }
   function standUitleg(d) {
-    if (d.status === 'definitief') return 'Dit dossier is definitief.';
-    return d.niveau.voorlopig ? 'Voorlopig: het niveau rust nog op een "weet ik niet".' : 'Voorlopig: het dossier is nog niet definitief.';
+    if (d.niveau.voorlopig) return 'Voorlopig: het niveau rust nog op een "weet ik niet".';
+    return d.status === 'definitief' ? 'Dit dossier is definitief.' : 'Dit dossier is nog een concept.';
   }
 
   function tekenUitkomst(zichtbaar) {
@@ -196,7 +198,7 @@
     var n = d.niveau, t = tellingen(d);
     var details = h('details', { open: open || false },
       h('summary', {},
-        h('span', { class: 'stand' }, standTekst(d)),
+        h('span', { class: 'stand' }, standKop(d)),
         h('span', { class: 'meer' }, 'waarom?'),
         h('span', { class: 'door telling' }, t.zin),
         h('span', { class: 'door' }, 'Bepaald door: ', h('b', {}, bepaaldDoor(d)))),
@@ -639,7 +641,7 @@
       h('p', { class: 'teller' }, 'Controleren'),
       titel(vast() ? 'Dit is vastgelegd' : 'Klopt dit?'),
       h('div', { class: 'slot uitkomst-vlak' + (n.voorlopig ? ' voorlopig' : ''), 'data-niveau': n.geldend, 'data-eisen': t.gekozen, 'data-status': d.status, style: 'max-width:none' },
-        h('p', { class: 'groot' }, standTekst(d)),
+        h('p', { class: 'groot' }, standKop(d)),
         h('p', { 'data-telling': true }, t.zin),
         h('p', { class: 'toelichting', style: 'margin:0' }, 'Bepaald door: ', h('b', { 'data-bepaald': true }, bepaaldDoor(d))),
         uitklap('stil-detail', 'Waarom dit niveau?', niveauUitleg(d)),
@@ -901,7 +903,8 @@
           var vers = Opslag.leesKantoor();
           if (!vers.zaken.length && !Object.keys(vers.bibliotheek).length) Opslag.zetVoorbeeldKantoor(nu());
           verwerk(); teken(); hoofd.querySelector('h1').focus();
-        }, 'klein', { 'data-actie': 'voorbeeldkantoor' })) : null);
+        }, 'klein', { 'data-actie': 'voorbeeldkantoor' }),
+        h('p', {}, 'Een voorbeeldjurist keurt dan de bibliotheek goed. Geen echt besluit.')) : null);
     var terug = knop('Eisen', function () { ga('eisen'); });
     if (teSturen) {
       tekenVoet(terug, verderKnop('Verstuur naar het Kantoor', function () {
@@ -945,6 +948,7 @@
     terugNaarOverzicht = true;
     verwerk();
     var d = S.dossier, doc = Kern.maakDocument(d), t = doc.tellingen, klaar = vast();
+    var afgetekend = klaar && d.logboek.find(function (r) { return r.actie === 'definitief'; });
     var redenen = klaar ? [] : d.poort.redenen.filter(function (r) { return r.blokkeert; });
     var letop = klaar ? [] : d.poort.redenen.filter(function (r) { return !r.blokkeert; });
     var zending = proefZending(Opslag.leesKantoor());
@@ -975,10 +979,12 @@
       }, 'hoofd', { 'data-actie': 'bevestig' }));
     zet(hoofd,
       h('p', { class: 'teller' }, 'Contract'),
-      titel(klaar ? 'Uw contract is definitief' : d.poort.mag ? 'Uw contract kan definitief' : 'Uw contract is klaar als concept'),
+      titel(klaar ? 'Uw contract is definitief' : d.poort.mag ? 'Uw contract kan definitief' : 'Uw contract is nog een concept'),
       h('div', { class: 'slot', 'data-stempel': doc.stempel, 'data-tellingen': JSON.stringify(t), 'data-niveau': d.niveau.geldend, 'data-eisen': t.gekozen, 'data-mag': String(d.poort.mag), 'data-aanzet': d.poort.aanZet },
         h('p', { class: 'groot' }, doc.stempel),
-        h('p', {}, standTekst(d) + '. ' + t.zin),
+        h('p', { class: 'contractniveau' }, standKop(d)),
+        afgetekend ? h('p', { class: 'toelichting', 'data-afgetekend': true }, 'Definitief gemaakt door ' + afgetekend.naam + ' op ' + datum(afgetekend.wanneer) + '.') : null,
+        h('p', { 'data-telling': true }, t.zin),
         uitklap('stil-detail', 'Wat telt er mee?', t.uitleg.map(function (z) { return h('p', {}, z); }))),
       Opslag.leesKantoor().voorbeeld ? h('p', { class: 'noot' }, 'Beoordeeld door het voorbeeld-Kantoor: geen echt oordeel van een jurist.') : null,
       !klaar && t.nogNietBeoordeeld === t.gekozen ? h('p', { class: 'wacht-op', 'data-wachtstand': true }, 'Het Kantoor heeft deze eisen nog niet beoordeeld.') : null,

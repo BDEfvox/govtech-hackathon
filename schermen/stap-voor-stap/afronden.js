@@ -52,8 +52,8 @@
       return '<div class="voorbeeld" id="isvoorbeeld"><p><span class="label">voorbeeld</span> Dit is een voorbeeld-Kantoor.</p><details class="begrip" id="voorbeelduitleg"><summary>Wie besloot er?</summary><p>' + esc(z.besluit.door.wie) + ': ' + esc(z.besluit.reden) + '</p></details></div>';
     }
     if (kantoor.zaken.length || Object.keys(kantoor.bibliotheek).length) return '';
-    return '<div class="voorbeeld"><p><span class="label">voorbeeld</span> Geen jurist bij de hand? Voor een demo kan een voorbeeld-Kantoor de eisen beoordelen. Dat is geen echt oordeel.</p>' +
-      '<p><button type="button" class="knop knop--klein" id="voorbeeldkantoor">Gebruik het voorbeeld-Kantoor</button></p></div>';
+    return '<div class="voorbeeld"><p><span class="label">demo</span><button type="button" class="linkknop" id="voorbeeldkantoor">Gebruik het voorbeeld-Kantoor</button></p>' +
+      '<p>Een voorbeeldjurist keurt dan de bibliotheek goed. Geen echt besluit.</p></div>';
   }
 
   P.kantoor = function () {

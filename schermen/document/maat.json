@@ -1,6 +1,6 @@
 {
   "gemeten": "2026-12-10",
-  "kern": "2026-12-09.d4338550",
+  "kern": "2026-12-09.604233f3",
   "taak": "zaaksysteem voor een gemeente, van leeg document tot Word-download",
   "maten": [
     {
@@ -8,16 +8,16 @@
       "toestanden": 6,
       "klikken": 18,
       "toetsen": 181,
-      "woorden": 1505,
-      "woordenZonderEistekst": 1298
+      "woorden": 1560,
+      "woordenZonderEistekst": 1353
     },
     {
       "breedte": 390,
       "toestanden": 6,
       "klikken": 18,
       "toetsen": 181,
-      "woorden": 1071,
-      "woordenZonderEistekst": 999
+      "woorden": 1178,
+      "woordenZonderEistekst": 1106
     }
   ]
 }

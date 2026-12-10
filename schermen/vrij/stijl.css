@@ -157,6 +157,10 @@ input::placeholder, textarea::placeholder { color: var(--bij); opacity: 1; }
 .keuze .veldnaam { margin-bottom: 0; }
 
 /* ---------- zin 3: niveau ---------- */
+@media (min-width: 641px) {
+  #kop-niveau .tekst { text-wrap: wrap; }
+  .niveau-met-schaal { white-space: nowrap; }
+}
 .schaaltje { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 10px; }
 .schaaltje i { width: 14px; height: 8px; border-radius: 2px; background: var(--lijn); display: block; }
 .schaaltje i[data-vol=ja] { background: var(--accent); }
@@ -206,6 +210,8 @@ mark { background: var(--let-zacht); color: var(--let); border-radius: 4px; padd
 .zaak { border-top: 1px solid var(--lijn); padding: 12px 0; font-size: 15.5px; }
 .zaak .zaakkop { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: space-between; align-items: baseline; }
 .zaak .status { font-size: 13px; font-weight: 600; border-radius: 999px; padding: 1px 10px; background: var(--let-zacht); color: var(--let); white-space: nowrap; }
+.zaak .status[data-s=kennisname], .proef .status { background: var(--zacht); color: var(--bij); white-space: normal; }
+.proef .status { border-radius: 999px; padding: 1px 10px; }
 .zaak .status[data-s=goedgekeurd], .zaak .status[data-s=aangepast] { background: var(--accent-zacht); color: var(--accent); }
 .zaak .status[data-s=afgewezen] { background: var(--zacht); color: var(--fout); }
 .zaak p { color: var(--bij); font-size: 14.5px; margin-top: 2px; }

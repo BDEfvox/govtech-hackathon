@@ -71,7 +71,7 @@
       <ul>
         <li><a href="gesprek/index.html"><strong>Gesprek</strong><em class="merk">aanbevolen</em><span class="uit">Eén vraag tegelijk. De uitkomst loopt bovenaan mee.</span></a></li>
         <li><a href="vrij/index.html"><strong>Zes zinnen</strong><span class="uit">Uw inkoop als korte tekst. Elke zin is een keuze.</span></a></li>
-        <li><a href="document/index.html"><strong>Document</strong><span class="uit">Het contractsjabloon staat er meteen. U past het aan.</span></a></li>
+        <li><a href="document/index.html"><strong>Document</strong><span class="uit">Het contract staat er meteen, met het strengste niveau. Uw antwoorden passen het aan.</span></a></li>
         <li><a href="stap-voor-stap/index.html"><strong>Stap voor stap</strong><span class="uit">De vertrouwde vormgeving van de Rijksoverheid.</span></a></li>
       </ul>
     </section>
@@ -142,7 +142,7 @@
     var leegKantoor = kantoor.zaken.length === 0;
 
     var zin = dossiers.length ? meervoud(dossiers.length, 'dossier', 'dossiers') + '. ' : 'Nog geen dossier. ';
-    if (leegKantoor) zin += 'Het Kantoor heeft nog niets beoordeeld; zonder oordeel van het Kantoor kan geen dossier definitief worden.';
+    if (leegKantoor) zin += 'Het Kantoor heeft nog niets beoordeeld; zonder oordeel van het Kantoor kan geen dossier definitief worden. Voor een demo is er een voorbeeld-Kantoor: een voorbeeldjurist keurt dan de bibliotheek goed, zichtbaar als voorbeeld en geen echt besluit.';
     else zin += 'Bij het Kantoor: ' + meervoud(open, 'zaak wacht', 'zaken wachten') + ', ' + meervoud(besloten, 'besluit', 'besluiten') + '.' +
       (kantoor.voorbeeld ? ' Dit is het voorbeeld-Kantoor: een als voorbeeld gemerkte jurist keurde de bibliotheek goed.' : '');
     stand.textContent = zin;
@@ -163,7 +163,7 @@
     });
 
     knoppen.textContent = '';
-    if (leegKantoor) knoppen.appendChild(knop('knop-voorbeeld', 'Gebruik het voorbeeld-Kantoor', function () { Opslag.zetVoorbeeldKantoor(); teken(); }));
+    if (leegKantoor) knoppen.appendChild(knop('knop-voorbeeld', 'Demo: gebruik het voorbeeld-Kantoor', function () { Opslag.zetVoorbeeldKantoor(); teken(); }));
     if (dossiers.length || !leegKantoor) {
       knoppen.appendChild(knop('knop-opnieuw', wisZeker ? 'Zeker weten? Alles in deze browser gaat weg' : 'Begin opnieuw', function () {
         if (!wisZeker) { wisZeker = true; teken(); return; }
