@@ -1,17 +1,12 @@
 // Draai met: node tests/test_documentinvoer.js   (fixtures: python3 tests/documentinvoer/maak_fixtures.py)
 'use strict';
 var assert = require('assert'), fs = require('fs'), path = require('path');
-['hulp', 'organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'tendersoorten', 'tenderinvoer', 'vertaler', 'documentinvoer'].forEach(function (f) {
-  require(path.join(__dirname, '..', 'js', f + '.js'));
-});
-var CS = globalThis.CS, DI = CS.documentinvoer, V = CS.vertaler;
+var H = require('./hulp');
+var CS = H.laad(H.SETS.indeling.concat(['tendersoorten', 'tenderinvoer', 'vertaler', 'documentinvoer']));
+var DI = CS.documentinvoer, V = CS.vertaler, test = H.test;
 var DIR = path.join(__dirname, 'documentinvoer', 'fixtures');
 function bestand(n, als) { return new File([fs.readFileSync(path.join(DIR, n))], als || n); }
 var TENDER = 'soc-wmo';
-var aantal = 0;
-async function test(naam, fn) {
-  try { await fn(); aantal++; } catch (e) { console.error('MISLUKT: ' + naam + '\n  ' + (e && e.stack || e)); process.exitCode = 1; }
-}
 async function fout(n, deel, als) {
   try { await DI.leesDocument(bestand(n, als)); } catch (e) { assert(e.documentFout, n + ': ' + e.message); assert(e.message.indexOf(deel) >= 0, n + ': ' + e.message); return; }
   assert.fail(n + ' had een fout moeten geven');
@@ -105,5 +100,5 @@ function heeftZinnen(t) {
     var src = fs.readFileSync(path.join(__dirname, '..', 'js', 'documentinvoer.js'), 'utf8');
     assert(!/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|console\./.test(src));
   });
-  console.log(aantal + ' tests geslaagd');
+  await H.klaar('test_documentinvoer');
 })();

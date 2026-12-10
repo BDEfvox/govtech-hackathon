@@ -1,11 +1,8 @@
 'use strict';
 var assert = require('assert');
-var path = require('path');
-var root = path.join(__dirname, '..');
-['hulp', 'regels', 'indeling', 'app', 'geheugen'].forEach(function (f) { require(path.join(root, 'js', f + '.js')); });
-var CS = globalThis.CS, G = CS.geheugen;
-var tests = [];
-function test(naam, fn) { tests.push([naam, fn]); }
+var H = require('./hulp');
+var CS = H.laad(['hulp', 'regels', 'indeling', 'app', 'geheugen']), G = CS.geheugen;
+var test = H.test;
 
 function maak(org, naam, kols) {
   var s = CS.nieuweState();
@@ -117,7 +114,4 @@ test('kopie met nieuwe titel gebruikt de eigen naam, niet de hele titel', functi
   });
 });
 
-var fout = 0;
-tests.forEach(function (t) { try { t[1](); console.log('ok   ' + t[0]); } catch (e) { fout++; console.log('FOUT ' + t[0] + ': ' + e.message); } });
-console.log(fout ? fout + ' fouten' : 'geen fouten');
-process.exit(fout ? 1 : 0);
+H.klaar('test_archief');
