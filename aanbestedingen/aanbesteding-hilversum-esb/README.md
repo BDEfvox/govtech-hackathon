@@ -1,6 +1,6 @@
 # Gemeente Hilversum – Enterprise Service Bus applicatie (2026)
 
-Bron: TenderNed (opgehaald 9 dec 2026). Alle 21 aanbestedingsdocumenten staan in `documenten/`.
+Bron: TenderNed (opgehaald 9 dec 2026). Alle 21 aanbestedingsdocumenten staan in `documenten/`. De onderhandse gunning aan Enable U staat los in `2025-onderhandse-gunning-EnableU-TN367875.pdf`.
 
 ## Kern
 | | |
@@ -22,7 +22,7 @@ Bron: TenderNed (opgehaald 9 dec 2026). Alle 21 aanbestedingsdocumenten staan in
 - **Eis 1, open source:** de hele Oplossing moet onder een OSI-erkende licentie vallen.
   - NvI: "integrale open-source Oplossing", ook voor generieke platformcomponenten, niet alleen voor de maatwerkkoppelingen.
   - Een closed component met escrow is ook niet genoeg: "voor een kerncomponent in ons applicatielandschap is dat onvoldoende".
-  - Een Haven+-compliant, cloud-agnostische oplossing met closed delen "voldoet niet".
+  - Op de vraag naar een Haven(+)-compliant, cloud-agnostische oplossing met closed delen: "Dan voldoet de oplossing niet."
   - Motivatie: Common Ground-principes, vrij zijn van licentiekosten, vrije keuze van toekomstige onderhoudspartij, ontwikkeling delen met andere overheden.
   - "Een closed source standaardoplossing is per definitie niet leveranciersonafhankelijk."
 - **Eis 3, autonoom:** leverancier en Oplossing voldoen aan **SEAL-4** volgens het (EU) **Cloud Sovereignty Framework**, en blijven dat de hele looptijd doen.
@@ -32,7 +32,7 @@ Bron: TenderNed (opgehaald 9 dec 2026). Alle 21 aanbestedingsdocumenten staan in
 - **Eis 12:** data kosteloos terug bij einde contract (GIBIT 2025 art. 22.2).
 - **Eis 13:** expliciet exitplan bij faillissement of overname van de leverancier of een ketenpartner.
 - **Standaarden (Eis 30–51):** o.a. Forum Standaardisatie, GEMMA, REST/SOAP/MQ, SSO (SAML/OAuth) via MS Entra ID óf **GovConext**, Haal Centraal, Logboek Dataverwerkingen, **FSC (Federated Service Connectivity)**, NL GOV API-profiel.
-- Klacht van een (potentiële) inschrijver, waarschijnlijk over de open-source-eis/proportionaliteit (af te leiden uit NvI 2, vragen 31–38 en 49–54): **ongegrond** verklaard door het Klachtenmeldpunt (22 jun 2026).
+- Klacht van een (potentiële) inschrijver, waarschijnlijk over de open-source-eis/proportionaliteit (af te leiden uit de vragen 31–38 en 49–54 in de nota's van inlichtingen): **ongegrond** verklaard door het Klachtenmeldpunt (22 jun 2026).
 
 ## Koppelingen in scope (Bijlage I): 25 integraties, ~1,42 mln berichten/jaar
 BAG digilevering (Logius) · DSO/STAM & SWF (PowerBrowser) · ZaakDMS naar xxllnc Zaken (ZSNL) vanuit PowerBrowser, iBabs, Suite4SD, S4SR, Stratech · eFacturen via Peppol (KEY2FIN) · Centric KEY2BEL/KEY2WOZ (WOZ ebMS, Digimelding, WOZ-lv) · CORV (Justid) · GGK (CIZ) · WLZ-signalen · BRK via Haal Centraal · Xential via NFS.
