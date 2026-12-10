@@ -212,10 +212,10 @@ Onzekere V-antwoorden geven D4. Elke verhoging door twijfel levert een melding i
 Het antwoord is een `Meetbaar` (hieronder) met erbij: `id` (`mb_…`), `soort: "meetbaar"`, `status: "meetbaar"`,
 `aangemaakt`, `bijgewerkt`, `invoer` (de gecontroleerde `casus`) en bij de mock `mock: true` met `mockUitleg`.
 Mislukte of onbruikbare chataanroepen tellen mee in `ai.fouten`. Het voorstel krijgt `status: "fout"` als er
-geen kandidaat uit een toetsantwoord overblijft. Ook `ai.perAanroep` vermeldt mislukte aanroepen. Daarna draait de API `voegMetisToe` en bewaart ook bij
+geen kandidaat uit een toetsantwoord overblijft. In `ai.perAanroep` krijgt alleen een mislukte aanroep een `fout`; een onbruikbaar antwoord telt wel in `ai.fouten`, maar staat daar zonder `fout`. Daarna draait de API `voegMetisToe` en bewaart ook bij
 Metis-fouten het resultaat. Die fouten staan in `metis.fouten` en per voorstel in `signalen.reden`. Ze veranderen de
 bestaande `status` van het voorstel niet. Bij `POST /api/meetbaar` volgt 502 als er minstens één chataanroep was en alle aanroepen als mislukt in
-`ai.perAanroep` staan. Het resultaat wordt dan niet bewaard.
+`ai.perAanroep` staan. Het resultaat wordt dan niet bewaard. Zijn alle antwoorden alleen onbruikbaar, dan volgt gewoon 201 met voorstellen met `status: "fout"`.
 
 ### Invoer van de kern (`maakMeetbaar`)
 
@@ -686,7 +686,7 @@ Die inhoudelijke instructies worden niet door vaste regels afgedwongen.
   "tendersoortLabel": "Zaaksysteem",          // optioneel, ≤ 200
   "organisatie": "Gemeente Voorbeeldstad",          // optioneel, ≤ 200
   "niveau": { "eis": 3, "streef": 4 },        // gehele getallen 0–4, streef ≥ eis
-  "gekozen": ["begrippen", "…"],              // verplicht, 0–300 ids uit data/clausules.json (dubbele tellen één keer)
+  "gekozen": ["begrippen", "…"],              // verplicht, 0–300 ids uit data/clausules.json (grens geldt vóór het ontdubbelen; dubbele worden daarna weggehaald)
   "max": 5 }                                  // optioneel 1–8, standaard 5
 ```
 

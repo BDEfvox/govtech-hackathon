@@ -47,7 +47,7 @@ Gebruik haar alleen voor demonstraties, zonder echte persoons- of bedrijfsgegeve
   weg bij zo’n verhoging of bij `intrekken`.
 - `meetbaar` zoekt in het bronnencorpus uit [data/corpus.json](data/corpus.json). Met `bronnen` komen er documenten van de inkoper
   bij: `[{ id, titel, soort: "inkoper", passages: [{ plaats?, tekst }] }]`. Een andere soort wordt geweigerd, omdat de soort
-  de zekerheid bepaalt. `plaats` is optioneel. Een gevonden citaat wordt in het dossier bewaard.
+  de zekerheid bepaalt. `plaats` is optioneel. De API bewaart de meegestuurde documenten en passages niet; alleen het dossier dat eruit volgt (`kern.bewaar`), met een gevonden citaat erin.
   Met `eisIds` beperkt de aanroeper de stap tot gekozen eisen met die id’s.
 - `plekken/:plekId` accepteert `akkoord`, `eigen-waarde` of `afgewezen`. Voor een eigen waarde
   zijn `waarde` en `reden` vereist. Bij afwijzing is `reden` vereist. Akkoord kan alleen bij een voorstel met citaat.
