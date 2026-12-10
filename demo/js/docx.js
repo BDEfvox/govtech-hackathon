@@ -77,11 +77,11 @@
     var ppr = (stijl ? '<w:pStyle w:val="' + stijl + '"/>' : '') + ((opt && opt.inspring) ? '<w:ind w:left="' + opt.inspring + '" w:hanging="283"/>' : '');
     return '<w:p>' + (ppr ? '<w:pPr>' + ppr + '</w:pPr>' : '') + (runs || []).map(function (r) { return runXml(r); }).join('') + '</w:p>';
   }
-  function tabelXml(rijen, kleur) {
+  function tabelXml(rijen, kleur, zonderRand) {
     var kolommen = 0; rijen.forEach(function (r) { kolommen = Math.max(kolommen, r.length); });
     kolommen = kolommen || 1;
     var breed = Math.floor(9000 / kolommen);
-    return '<w:tbl><w:tblPr><w:tblStyle w:val="Tabelraster"/><w:tblW w:w="5000" w:type="pct"/></w:tblPr><w:tblGrid>' +
+    return '<w:tbl><w:tblPr>' + (zonderRand ? '<w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders>' : '<w:tblStyle w:val="Tabelraster"/>') + '<w:tblW w:w="5000" w:type="pct"/></w:tblPr><w:tblGrid>' +
       new Array(kolommen + 1).join('<w:gridCol w:w="' + breed + '"/>') + '</w:tblGrid>' +
       rijen.map(function (r) {
         return '<w:tr>' + r.map(function (c) {
@@ -94,7 +94,7 @@
 
   function documentXml(o, kleur) {
     var body = (o.blokken || []).map(function (b) {
-      if (b.soort === 'tabel') return tabelXml(b.rijen || [], kleur);
+      if (b.soort === 'tabel') return tabelXml(b.rijen || [], kleur, b.rand === false);
       if (b.soort === 'li') return alinea('Lijst', b.runs, { inspring: 567 });
       if (b.soort === 'pagina') return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
       if (b.soort === 'voorblad') return '<w:p><w:pPr><w:spacing w:before="' + (b.voor || 0) + '" w:after="120"/></w:pPr>' + (b.runs || []).map(function (r) { return runXml(r, '<w:color w:val="' + (r.kleur ? kleurHex(r.kleur) : kleur) + '"/><w:sz w:val="' + (r.sz || 22) + '"/><w:szCs w:val="' + (r.sz || 22) + '"/>'); }).join('') + '</w:p>';
@@ -129,11 +129,11 @@
     var rechts = [o.status, o.demo ? 'Demo' : ''].filter(Boolean).join(' · ');
     return KOP + '<w:hdr ' + NS + '><w:p><w:pPr><w:pStyle w:val="Koptekst"/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="' + kleur + '"/></w:pBdr></w:pPr>' +
       (o.logoVak ? runXml({ t: ' ' + o.logoVak + ' ' }, '<w:color w:val="888888"/><w:sz w:val="16"/><w:szCs w:val="16"/><w:bdr w:val="single" w:sz="4" w:space="0" w:color="AAAAAA"/>') + '<w:r><w:t xml:space="preserve">  </w:t></w:r>' : '') +
-      runXml({ t: o.organisatie || '', b: true }, '<w:color w:val="' + kleur + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>') +
+      runXml({ t: o.kopLinks || o.organisatie || '', b: true }, '<w:color w:val="' + kleur + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>') +
       (rechts ? '<w:r><w:tab/></w:r>' + (/^concept$/i.test(o.status || '')
         // Groot CONCEPT bovenaan elke pagina (wens Octavian 10 dec).
         ? runXml({ t: 'CONCEPT', b: true }, '<w:color w:val="C00000"/><w:sz w:val="56"/><w:szCs w:val="56"/><w:spacing w:val="20"/>') + (o.demo ? runXml({ t: '  demo' }, '<w:color w:val="888888"/><w:sz w:val="16"/>') : '')
-        : runXml({ t: rechts, b: true }, '<w:color w:val="' + kleur + '"/>')) : '') + '</w:p></w:hdr>';
+        : runXml({ t: rechts, b: true }, '<w:color w:val="' + kleur + '"/>')) : '') + '</w:p>' + (o.kopRegel2 ? '<w:p><w:pPr><w:pStyle w:val="Koptekst"/></w:pPr>' + runXml({ t: o.kopRegel2 }, '<w:color w:val="555555"/><w:sz w:val="16"/><w:szCs w:val="16"/>') + '</w:p>' : '') + '</w:hdr>';
   }
   function voettekstXml(o) {
     var veld = function (code) { return '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ' + code + ' </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'; };
