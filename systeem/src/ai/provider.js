@@ -21,15 +21,11 @@
 //
 // 2. Metis — https://docs.greenpt.ai/systemone
 //    POST {basis}/v1/systemone   (zelfde Bearer-sleutel)
-//    Body:  { model:'metis', state:<string|object>, questions:{ <id>: { type:'noul'|'choice'|'score',
-//             instructions:<vraag>, criteria? } } }          — 1..32 vragen, `questions` is een OBJECT (geen array).
-//      noul:   criteria optioneel { true:'…', false:'…' }
-//      choice: criteria verplicht { optieSleutel: beschrijving, … } (2..255)
-//      score:  criteria verplicht [ beschrijving laagste, …, hoogste ] (2..10)
-//    Response: { model:'metis', answers:{ <id>: …}, usage:{input_tokens, output_tokens:0}, impact:{…zelfde vorm…} }
-//      noul:   { type:'noul', noul:<kans op ja>}                        — GEEN confidence-veld
-//      choice: { type:'choice', choice, probabilities:{optie:p}, confidence }
-//      score:  { type:'score', score, legend, probabilities:{'0':p,…}, confidence }
+//    Body:  { model:'metis', state:<string|object>, questions:{ <id>: { type:'noul',
+//             instructions:<vraag>, criteria?: { true:'…', false:'…' } } } }
+//           — 1..32 vragen, `questions` is een OBJECT (geen array).
+//    Response: { model:'metis', answers:{ <id>: { type:'noul', noul:<kans op ja> } },
+//                usage:{input_tokens, output_tokens:0}, impact:{…zelfde vorm…} }
 //    Vragen in één verzoek worden gezamenlijk beslist ("one question can inform the answer to another").
 //
 // Eenheden van `impact`: energy.total in Wms (wattmilliseconde): Wh = Wms / 3.600.000 (docs-voorbeeld:
@@ -52,38 +48,25 @@ export class AiFout extends Error {
   }
 }
 
+const ENERGIE_DEEL = { wms: 3.6e6, wh: 1, mwh: 1e3, kwh: 1e-3, ws: 3600, j: 3600 };
+const CO2_DEEL = { ugco2e: 1e6, 'µgco2e': 1e6, 'μgco2e': 1e6, mgco2e: 1e3, gco2e: 1, kgco2e: 1e-3 };
+const TIJD_DEEL = { ms: 1, s: 1e-3 };
+
+function schaal(meting, tabel) {
+  if (!meting || typeof meting.total !== 'number' || !Number.isFinite(meting.total)) return null;
+  const deler = tabel[String(meting.unit || '').toLowerCase().replace(/\s+/g, '')];
+  return deler === undefined ? null : meting.total / deler;
+}
+
 /** Normaliseert het `impact`-object van GreenPT naar { energieWh, co2Gram, inferentieMs, raw }. */
 export function normaliseerImpact(impact) {
   if (!impact || typeof impact !== 'object') return null;
-  const getal = (x) => (x && typeof x.total === 'number' && Number.isFinite(x.total) ? x : null);
-  const e = getal(impact.energy);
-  const c = getal(impact.emissions);
-  const t = getal(impact.inferenceTime);
-  const eenheid = (x) => String(x.unit || '').toLowerCase().replace(/\s+/g, '');
-  let energieWh = null;
-  if (e) {
-    const u = eenheid(e);
-    if (u === 'wms') energieWh = e.total / 3.6e6;
-    else if (u === 'wh') energieWh = e.total;
-    else if (u === 'mwh') energieWh = e.total / 1000;
-    else if (u === 'kwh') energieWh = e.total * 1000;
-    else if (u === 'ws' || u === 'j') energieWh = e.total / 3600;
-  }
-  let co2Gram = null;
-  if (c) {
-    const u = eenheid(c);
-    if (u === 'ugco2e' || u === 'µgco2e' || u === 'μgco2e') co2Gram = c.total / 1e6;
-    else if (u === 'mgco2e') co2Gram = c.total / 1e3;
-    else if (u === 'gco2e') co2Gram = c.total;
-    else if (u === 'kgco2e') co2Gram = c.total * 1e3;
-  }
-  let inferentieMs = null;
-  if (t) {
-    const u = eenheid(t);
-    if (u === 'ms') inferentieMs = t.total;
-    else if (u === 's') inferentieMs = t.total * 1000;
-  }
-  return { energieWh, co2Gram, inferentieMs, raw: impact };
+  return {
+    energieWh: schaal(impact.energy, ENERGIE_DEEL),
+    co2Gram: schaal(impact.emissions, CO2_DEEL),
+    inferentieMs: schaal(impact.inferenceTime, TIJD_DEEL),
+    raw: impact,
+  };
 }
 
 /** Voegt de tokentelling van GreenPT (`usage`) toe aan de impact; zonder telling blijft de impact zoals hij was. */
@@ -243,67 +226,39 @@ export function maakGreenPT({
   };
 }
 
+/** GreenPT met de instellingen uit de omgeving (process.env of de env van de Worker). `extra` gaat voor. */
+export const maakGreenPTUitEnv = (env, extra = {}) => maakGreenPT({
+  apiKey: env.GREENPT_API_KEY || '',
+  basisUrl: env.GREENPT_BASE_URL || undefined,
+  chatModel: env.GREENPT_CHAT_MODEL || undefined,
+  signaalModel: env.GREENPT_SIGNAAL_MODEL || undefined,
+  ...extra,
+});
+
 function metisVraag(v) {
-  const q = { type: v.type, instructions: v.vraag };
-  if (v.type === 'noul') {
-    if (v.criteria) q.criteria = v.criteria;
-  } else if (v.type === 'choice') {
-    const o = v.opties;
-    if (Array.isArray(o)) q.criteria = Object.fromEntries(o.map((x) => [x, x]));
-    else if (o && typeof o === 'object') q.criteria = o;
-    else throw new AiFout('ongeldig', `Keuzevraag ${v.id} heeft opties nodig.`);
-  } else if (v.type === 'score') {
-    if (!Array.isArray(v.opties) || v.opties.length < 2) throw new AiFout('ongeldig', `Scorevraag ${v.id} heeft 2 tot 10 niveaus nodig.`);
-    q.criteria = v.opties;
-  } else {
-    throw new AiFout('ongeldig', `Onbekend vraagtype voor Metis: ${v.type}`);
-  }
+  if (v.type !== 'noul') throw new AiFout('ongeldig', `Onbekend vraagtype voor Metis: ${v.type}`);
+  const q = { type: 'noul', instructions: v.vraag };
+  if (v.criteria) q.criteria = v.criteria;
   return q;
 }
 
-/** Leest één Metis-antwoord en vereist geldige kansen voor noul, de gemaakte keuze of alle scoreniveaus. */
+/** Leest één Metis-antwoord (`noul`) en vereist een geldige kans. */
 function leesAntwoord(v, a) {
   if (!a || typeof a !== 'object') throw new AiFout('antwoord-ongeldig', `Metis gaf geen antwoord op vraag "${v.id}".`);
-  const geefOp = () => new AiFout('antwoord-ongeldig', `Metis-antwoord op "${v.id}" is niet te lezen: ${JSON.stringify(a).slice(0, 200)}`);
   const kans = (x) => (typeof x === 'number' && x >= 0 && x <= 1 ? x : null);
-  if (v.type === 'noul') {
-    const p =
-      kans(a.noul) ??
-      kans(a.probabilities?.true) ??
-      kans(a.probabilities?.yes) ??
-      kans(a.probabilities?.ja) ??
-      kans(a.probability);
-    if (p === null) throw geefOp();
-    return { id: v.id, type: 'noul', antwoord: p >= 0.5 ? 'ja' : 'nee', kans: p, ruw: a };
+  const p =
+    kans(a.noul) ??
+    kans(a.probabilities?.true) ??
+    kans(a.probabilities?.yes) ??
+    kans(a.probabilities?.ja) ??
+    kans(a.probability);
+  if (p === null) {
+    throw new AiFout('antwoord-ongeldig', `Metis-antwoord op "${v.id}" is niet te lezen: ${JSON.stringify(a).slice(0, 200)}`);
   }
-  if (v.type === 'choice') {
-    if (typeof a.choice !== 'string') throw geefOp();
-    const p = kans(a.probabilities?.[a.choice]);
-    if (p === null) throw geefOp();
-    return { id: v.id, type: 'choice', antwoord: a.choice, kans: p, zekerheid: kans(a.confidence), ruw: a };
-  }
-  const probs = a.probabilities && typeof a.probabilities === 'object' ? Object.entries(a.probabilities) : [];
-  if (!probs.length || probs.some(([, p]) => kans(p) === null)) throw geefOp();
-  const [niveau, p] = probs.reduce((m, x) => (x[1] > m[1] ? x : m));
-  return { id: v.id, type: 'score', antwoord: niveau, kans: p, score: a.score ?? null, zekerheid: kans(a.confidence), ruw: a };
+  return { id: v.id, type: 'noul', antwoord: p >= 0.5 ? 'ja' : 'nee', kans: p, ruw: a };
 }
 
 // ───────────────────────────── Mock ─────────────────────────────
-
-const woorden = (t) =>
-  new Set(
-    String(t)
-      .toLowerCase()
-      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-      .split(/\s+/)
-      .filter((w) => w.length >= 4)
-  );
-
-function overlap(a, b) {
-  let n = 0;
-  for (const w of a) if (b.has(w)) n++;
-  return n;
-}
 
 function zinnen(tekst) {
   return tekst
@@ -322,7 +277,7 @@ function leesPassages(prompt) {
 
 /**
  * Deterministische, offline provider voor tests en de expliciete `--mock`-demovlag. Meldt model 'mock' en impact null.
- * Leest de gestructureerde blokken uit de prompts van prompts.js en meetbaar.js; er gebeurt geen echte analyse.
+ * Leest de gestructureerde blokken uit de prompt van meetbaar.js; er gebeurt geen echte analyse.
  * `meetwaardeFouten: { verzonnenCitaat: [grootheid-id], waardeNietInCitaat: [grootheid-id], verzonnenKandidaat:
  * [grootheid-id] }` laat de mock voor die grootheden bewust fouten maken, om de controles te laten zien: alleen een
  * kandidaat met een verzonnen citaat, alleen een kandidaat met een waarde buiten het citaat, of naast echte
@@ -338,12 +293,8 @@ export function maakMockProvider(opties = {}) {
 
     async chat({ gebruiker }) {
       const taak = /^TAAK: (\w+)/m.exec(gebruiker)?.[1];
-      const passages = leesPassages(gebruiker);
-      let uit;
-      if (taak === 'verificatie') uit = mockVerificatie(gebruiker, passages);
-      else if (taak === 'extra') uit = mockExtra(passages);
-      else if (taak === 'meetwaarde') uit = mockMeetwaarde(gebruiker, passages, opties.meetwaardeFouten ?? {});
-      else throw new AiFout('mock', 'De mock-provider kent deze taak niet.');
+      if (taak !== 'meetwaarde') throw new AiFout('mock', 'De mock-provider kent deze taak niet.');
+      const uit = mockMeetwaarde(gebruiker, leesPassages(gebruiker), opties.meetwaardeFouten ?? {});
       return { tekst: JSON.stringify(uit), model: modelNaam, impact: null };
     },
 
@@ -352,78 +303,11 @@ export function maakMockProvider(opties = {}) {
       const antwoorden = vragen.map((v) => {
         const h = parseInt(korteHash(`${s}|${v.id}|${v.vraag}`), 16);
         const p = Math.round((0.05 + 0.9 * ((h % 10007) / 10006)) * 1000) / 1000;
-        if (v.type === 'noul') return { id: v.id, type: 'noul', antwoord: p >= 0.5 ? 'ja' : 'nee', kans: p, ruw: { type: 'noul', noul: p } };
-        const o = Array.isArray(v.opties) ? v.opties : Object.keys(v.opties || {});
-        const gekozen = o[h % Math.max(o.length, 1)];
-        return { id: v.id, type: v.type, antwoord: String(gekozen), kans: p, ruw: { mock: true } };
+        return { id: v.id, type: 'noul', antwoord: p >= 0.5 ? 'ja' : 'nee', kans: p, ruw: { type: 'noul', noul: p } };
       });
       return { antwoorden, model: modelNaam, impact: null, ruw: { mock: true } };
     },
   };
-}
-
-function mockVerificatie(prompt, passages) {
-  const resultaten = [];
-  const re = /### EIS (\S+)\nTitel: ([^\n]*)\nTekst: ([\s\S]*?)\n(?:Bronaanwijzing[^\n]*\n)?Passages: ([^\n]*)\n### EINDE EIS/g;
-  let m;
-  while ((m = re.exec(prompt))) {
-    const [, eisId, titel, tekst, lijst] = m;
-    const eisW = woorden(`${titel} ${tekst}`);
-    let beste = null;
-    for (const pid of lijst.split(' | ').map((x) => x.trim())) {
-      const ptekst = passages.get(pid);
-      if (!ptekst) continue;
-      for (const zin of zinnen(ptekst)) {
-        const o = overlap(eisW, woorden(zin));
-        if (!beste || o > beste.o) beste = { o, pid, zin };
-      }
-    }
-    if (!beste || beste.o < 2) {
-      resultaten.push({ eisId, steunt: 'geen', passageId: null, citaat: null, uitleg: null });
-    } else {
-      resultaten.push({
-        eisId,
-        steunt: beste.o >= 3 ? 'ja' : 'deels',
-        passageId: beste.pid,
-        citaat: beste.zin,
-        uitleg: `De bronpassage noemt dezelfde onderwerpen als deze eis (${beste.o} gemeenschappelijke begrippen); de eis vertaalt dit naar een toetsbare vraag aan de leverancier. (Mock-uitleg.)`,
-      });
-    }
-  }
-  return { resultaten };
-}
-
-function mockExtra(passages) {
-  const kand = [];
-  for (const [pid, tekst] of passages) for (const zin of zinnen(tekst)) kand.push({ pid, zin });
-  const voorstellen = [];
-  if (kand[0]) {
-    voorstellen.push({
-      titel: `Mock-voorstel A: ${kand[0].zin.split(/\s+/).slice(0, 5).join(' ')}`,
-      tekst: kand[0].zin,
-      soort: 'contractbepaling',
-      bewijs: { wat: 'Contract', sterkte: 2, moment: 'tijdens contract' },
-      passageId: kand[0].pid,
-      citaat: kand[0].zin,
-      reden: 'Mock: letterlijk overgenomen zin uit de eerste passage.',
-    });
-  }
-  const tweede = kand.find((k, i) => i > 0 && k.zin !== kand[0].zin) || kand[0];
-  if (tweede) {
-    const w = tweede.zin.split(' ');
-    w.splice(Math.max(1, Math.floor(w.length / 2)), 0, 'uitdrukkelijk');
-    const aangepast = w.join(' ');
-    voorstellen.push({
-      titel: `Mock-voorstel B: ${tweede.zin.split(/\s+/).slice(0, 5).join(' ')}`,
-      tekst: aangepast,
-      soort: 'wens',
-      bewijs: { wat: 'Document', sterkte: 3, moment: 'bij inschrijving' },
-      passageId: tweede.pid,
-      citaat: aangepast,
-      reden: 'Mock: bewust aangepast citaat, bedoeld om de afwijzing te oefenen.',
-    });
-  }
-  return { voorstellen };
 }
 
 // Meetwaarde: per bron de eerste zin (in passagevolgorde) met een hoeveelheid in de gevraagde eenheid, hoogstens drie

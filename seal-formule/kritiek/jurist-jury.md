@@ -1,6 +1,6 @@
 # Kritiek op de SEAL-formule (jurist + jury), 9 dec 2026
 
-Gelezen: seal-formule.yaml (heel), fw.txt (framework v1.2.1, heel), Onderbouwing SEAL formule.md (r. 1-120). Webbronnen: 11 acties (zie "Bronnen"). Geen jurist-oordeel; ik ben een taalmodel. Juridische punten zijn aandachtspunten, geen advies. Wat uit eigen geheugen komt (artikelnummers, IPI) is gemarkeerd "controleren".
+Gelezen: seal-formule.yaml (heel), fw.txt (framework v1.2.1, heel), onderbouwing.md (r. 1-120). Webbronnen: 11 acties (zie "Bronnen"). Geen jurist-oordeel; ik ben een taalmodel. Juridische punten zijn aandachtspunten, geen advies. Wat uit eigen geheugen komt (artikelnummers, IPI) is gemarkeerd "controleren".
 
 Samenvatting: de formule is zwak waar hij het meest beweert. (a) Het getal dat de inkoper krijgt is een scalar, maar het framework en de formule zelf rekenen per doel; de scalar vernietigt het onderscheid. (b) Die scalar is rekenkundig max(U, G, ondergrens, min(3,U+C)); de acht doelen zijn decoratie. (c) SEAL-3 en SEAL-4 zijn in de praktijk "alleen EU-aanbieders": dat is de juridische kern en de formule behandelt het niet. (d) De uitkomst op TenderNed wordt bepaald door eigen standaardwaarden, niet door feiten.
 

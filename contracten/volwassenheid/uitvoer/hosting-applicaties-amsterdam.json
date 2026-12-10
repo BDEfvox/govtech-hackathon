@@ -47,8 +47,8 @@
    "rol": "onmisbaar",
    "seal": 3,
    "niveau_herkomst": "Aanname: 126 applicaties, waaronder bijzondere persoonsgegevens en processen van de IBD-lijst. Per applicatie kan het profiel afwijken; voor de hostinglaag geldt het hoogste. De DACC-matrix kan anders uitvallen.",
-   "aantal_eisen": 50,
-   "aantal_afvallers": 69,
+   "aantal_eisen": 73,
+   "aantal_afvallers": 68,
    "aandachtspunten": [
     {
      "domein": "technologie",
@@ -86,6 +86,10 @@
       {
        "id": "subverwerkers-2",
        "titel": "Subverwerkers en onderaannemers"
+      },
+      {
+       "id": "ict-subverwerkers",
+       "titel": "Subverwerkers en wijzigingen"
       },
       {
        "id": "bijlage-d",
@@ -137,8 +141,8 @@
    "rol": "ondersteunend",
    "seal": 2,
    "niveau_herkomst": "Aanname: BAG-gegevens zijn grotendeels openbaar, maar het is een wettelijke basisregistratie met gebruikersaccounts (persoonsgegevens). SEAL-2 is ook het minimum dat de Europese Commissie zelf hanteert. De DACC-matrix kan anders uitvallen.",
-   "aantal_eisen": 46,
-   "aantal_afvallers": 73,
+   "aantal_eisen": 66,
+   "aantal_afvallers": 75,
    "aandachtspunten": [
     {
      "domein": "technologie",
@@ -206,18 +210,15 @@
        "titel": "Controle en audits"
       },
       {
+       "id": "bewijs-actueel",
+       "titel": "Actueel bewijs en jaarlijkse herijking"
+      },
+      {
        "id": "combinatievorming",
        "titel": "Combinaties en onderaanneming toestaan"
       }
      ],
-     "overweeg_met_onderbouwing": [
-      {
-       "id": "bewijs-actueel",
-       "titel": "Actueel bewijs en jaarlijkse herijking",
-       "regel": "R-OMVANG",
-       "reden": "Vervalt: deze eis legt een zwaar beheer-, test- of bewijstraject op dat pas in verhouding staat bij een inkoop van 20 of meer applicaties; hier 1 applicatie(s), omvangklasse klein."
-      }
-     ]
+     "overweeg_met_onderbouwing": []
     }
    ]
   }

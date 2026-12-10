@@ -119,10 +119,10 @@ def bron_tekst(eis):
 def bouw(eisen=None):
     if eisen is None:
         with open(EISEN, encoding='utf-8') as f:
-            eisen = yaml.safe_load(f)['eisen']
+            eisen = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))['eisen']
     per_eis, per_wet = {}, {}
     for e in eisen:
-        wetten, art = {}, {}
+        wetten = {}
         for afk, nr, frag in vind_verwijzingen(bron_tekst(e)):
             w = wetten.setdefault(afk, {'artikelen': [], 'fragment': frag})
             if nr and nr not in w['artikelen']:
@@ -147,7 +147,7 @@ def schrijf(pad=TABEL):
 
 def laad(pad=TABEL):
     with open(pad, encoding='utf-8') as f:
-        return yaml.safe_load(f)
+        return yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
 
 
 if __name__ == '__main__':

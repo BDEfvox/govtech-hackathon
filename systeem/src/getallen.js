@@ -24,7 +24,6 @@ const EENHEID_VORMEN = [
   [/^(jaar|jaren)$/, 'jaar'],
   [/^(keer|maal)$/, 'keer'],
 ];
-export const EENHEDEN = ['uur', 'minuut', 'werkdag', 'dag', 'week', 'maand', 'jaar', 'keer', '%'];
 /** Eenheden van een tijdsduur (voor open plekken als "termijn" of "periode"). */
 export const DUUR_EENHEDEN = ['uur', 'minuut', 'werkdag', 'dag', 'week', 'maand', 'jaar'];
 

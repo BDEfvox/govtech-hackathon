@@ -1,20 +1,13 @@
 'use strict';
 var assert = require('assert');
-var path = require('path');
-require(path.join(__dirname, '..', 'js', 'regels.js'));
-require(path.join(__dirname, '..', 'js', 'indeling.js'));
-var CS = globalThis.CS, R = CS.regels, I = CS.indeling;
-
-var aantal = 0;
-function test(naam, fn) {
-  try { fn(); aantal++; }
-  catch (e) { console.error('MISLUKT: ' + naam + '\n  ' + (e && e.message)); process.exitCode = 1; }
-}
+var H = require('./hulp');
+var CS = H.laad(['hulp', 'regels', 'indeling']), R = CS.regels, I = CS.indeling;
+var test = H.test;
 
 var SOORTEN = ['openbaar', 'wettelijk', 'persoonsgegevens', 'bijzonder', 'staatsgeheim'];
 var KRIT = ['ondersteunend', 'kern', 'kritiek'];
-var NIV = ['seal0', 'seal1', 'seal2', 'seal3', 'seal4'];
-function rang(n) { return n === 'uitzoeken' ? -1 : NIV.indexOf(n); }
+var NIV = H.NIV;
+function rang(n) { return n === 'uitzoeken' ? -1 : H.rang(n); }
 function bivVan(s) { var b = I.soort(s).biv; return { b: b.b, i: b.i, v: b.v }; }
 
 // ---------- regeldata ----------
@@ -556,10 +549,12 @@ test('herkenning B2: afkortingen en kolomnamen in het Engels', function () {
   assert.strictEqual(I.herkenKolom('med_hist').soort, 'bijzonder');
   ['dob', 'fname', 'lname', 'cust_id', 'ip_addr'].forEach(function (n) { assert.strictEqual(I.herkenKolom(n).soort, 'persoonsgegevens', n); });
 });
+var echteCatalogus = null;
 test('herkenning B2: met de volledige catalogus', function () {
   var oud = CS.catalogus;
   CS.catalogus = undefined;
-  ['catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk'].forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
+  H.laad(['catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk']);
+  echteCatalogus = CS.catalogus;
   try {
     I.herbouwIndex();
     ['bedrijfsnaam', 'leveranciersnaam', 'crediteur', 'factuurnummer', 'bedrag'].forEach(function (n) {
@@ -579,4 +574,203 @@ test('herkenning B2: met de volledige catalogus', function () {
   } finally { CS.catalogus = oud; I.herbouwIndex(); }
 });
 
-console.log(aantal + ' tests geslaagd' + (process.exitCode ? ', met fouten' : ''));
+/* ---- Combinatieregels ---- */
+CS.catalogus = echteCatalogus;
+I.herbouwIndex();
+H.laad(['organisaties', 'combinatieregels', 'consensus', 'tendersoorten', 'sjabloon-teksten', 'sjabloon', 'casussen'], { optioneel: ['consensus'] });
+
+(function () {
+  function maakKolState(namen, extra) { return H.maakKolomState(namen, { soort: 'onbekend', extra: extra }); }
+  function niveauVan(state, naam) {
+    var k = state.kolommen.filter(function (x) { return x.naam === naam; })[0];
+    return I.niveauVoorKolom(state, k);
+  }
+  function groepenVan(naam) { return I.kolomGroepen({ naam: naam }); }
+
+  test('regels: groepen van elke regel bestaan', function () {
+    var ids = {};
+    CS.veldgroepen.forEach(function (g) { ids[g.id] = 1; });
+    assert.strictEqual(CS.veldgroepen.length, 21);
+    assert.strictEqual(CS.combinatieregels.length, 15);
+    CS.combinatieregels.forEach(function (rg) {
+      assert.ok(rg.status);
+      rg.groepen.forEach(function (x) { assert.ok(ids[x], rg.id + ': ' + x); });
+    });
+  });
+
+  test('woorddeel: geen losse substring, camelCase en scheidingstekens tellen', function () {
+    assert.deepStrictEqual(groepenVan('BSN_nummer'), ['bsn']);
+    assert.ok(groepenVan('geboorteDatum').indexOf('geboortedatum') >= 0);
+    assert.ok(groepenVan('Achternaam').indexOf('naam') >= 0);
+    assert.ok(groepenVan('e-mailadres').indexOf('email') >= 0);
+    assert.ok(groepenVan('mailadres').indexOf('email') >= 0);
+    assert.ok(groepenVan('telefoonnummer').indexOf('telefoon') < 0, 'substring telt niet');
+    assert.ok(groepenVan('telefoon_privé').indexOf('telefoon') >= 0);
+    assert.ok(groepenVan('naamgeving').indexOf('naam') < 0, 'naamgeving: naam is geen heel woorddeel');
+    assert.ok(groepenVan('productNaam').indexOf('naam') >= 0, 'camelCase wordt gesplitst');
+  });
+
+  test('naam_product: telt als naam? (zie melding)', function () {
+    // Een woorddeel-regel kan naam_product niet uitsluiten: "naam" is hier een heel woorddeel.
+    var telt = groepenVan('naam_product').indexOf('naam') >= 0;
+    assert.strictEqual(typeof telt, 'boolean');
+  });
+
+  test('1. losse telefoon_privé-kolom: geen opschaling', function () {
+    var s = maakKolState(['telefoon_privé']);
+    assert.strictEqual(I.combinaties(s).length, 0);
+    var u = niveauVan(s, 'telefoon_privé');
+    assert.ok(!u.redenen.some(function (r) { return /^combinatie:/.test(r); }));
+    assert.ok(!u.losgekoppeld);
+  });
+
+  test('2. volledige combinatie: alle leden >= minSeal', function () {
+    var namen = ['bsn', 'geboortedatum', 'achternaam', 'telefoon'];
+    var s = maakKolState(namen);
+    var c = I.combinaties(s).filter(function (x) { return x.regel.id === 'bsn-geboorte-naam'; });
+    assert.strictEqual(c.length, 1);
+    ['bsn', 'geboortedatum', 'achternaam'].forEach(function (n) {
+      assert.ok(rang(niveauVan(s, n).niveau) >= rang('seal4'), n);
+    });
+  });
+
+  test('3. onvolledige combinatie: geen opschaling', function () {
+    var s = maakKolState(['bsn', 'geboortedatum']);
+    assert.strictEqual(I.combinaties(s).filter(function (c) { return c.regel.id === 'bsn-geboorte-naam'; }).length, 0);
+    var basis = maakKolState(['geboortedatum']);
+    assert.strictEqual(niveauVan(s, 'geboortedatum').niveau, niveauVan(basis, 'geboortedatum').niveau);
+  });
+
+  test('4. na splitsing bevat geen lager compartiment een volledige combinatie', function () {
+    var namen = ['bsn', 'geboortedatum', 'achternaam'];
+    var s = maakKolState(namen);
+    s.kolommen.forEach(function (k) { s.verplaatsingen[k.id] = { niveau: 'seal1', reden: 'test' }; });
+    var comps = I.compartimenten(s);
+    var rg = CS.combinatieregels.filter(function (r) { return r.id === 'bsn-geboorte-naam'; })[0];
+    comps.forEach(function (c) {
+      if (rang(c.niveau) >= rang(rg.minSeal)) return;
+      var inh = {};
+      c.kolommen.forEach(function (e) { I.kolomGroepen(e.kolom).forEach(function (g) { inh[g] = 1; }); });
+      assert.ok(!rg.groepen.every(function (g) { return inh[g]; }), 'volledige combinatie in ' + c.niveau);
+    });
+    var s2 = maakKolState(namen);
+    s2.kolommen.forEach(function (k) { if (k.naam !== 'bsn') s2.verplaatsingen[k.id] = { niveau: 'seal1', reden: 'test' }; });
+    var c2 = I.compartimenten(s2);
+    var laag = c2.filter(function (c) { return c.niveau === 'seal1'; })[0];
+    assert.ok(laag && laag.losgekoppeld);
+    assert.ok(laag.kolommen.every(function (e) { return e.losgekoppeld === true; }));
+    assert.ok(rang(niveauVan(s2, 'bsn').niveau) >= rang('seal3'));
+  });
+
+  test('5. reden, motivering, ontwerpregel en status aanwezig', function () {
+    var s = maakKolState(['bsn', 'geboortedatum', 'achternaam']);
+    var u = niveauVan(s, 'achternaam');
+    var r = u.redenen.filter(function (x) { return /^combinatie: /.test(x); })[0];
+    assert.ok(r, 'reden met combinatie');
+    CS.combinatieregels.forEach(function (rg) {
+      ['grondslag', 'feiten', 'afweging', 'conclusie'].forEach(function (v) { assert.ok(rg.motivering[v], rg.id + ' ' + v); });
+      assert.ok(rg.ontwerpregel && rg.bronnen);
+    });
+    var rg = CS.combinatieregels.filter(function (x) { return x.id === 'bsn-geboorte-naam'; })[0];
+    assert.ok(r.indexOf(rg.motivering.afweging) > 0);
+    assert.ok(r.indexOf(rg.ontwerpregel) > 0);
+    assert.ok(r.indexOf('status: ' + rg.status) > 0);
+  });
+})();
+
+/* ---- Kruisbesmetting ---- */
+(function () {
+  function maakOpenbaar(namen, extra) {
+    return H.maakKolomState(namen, {
+      soort: 'openbaar',
+      groepen: { openbaar: { b: 1, i: 1, v: 'openbaar', aangepast: true } },
+      extra: extra
+    });
+  }
+  function uitkomst(state, naam) {
+    var k = state.kolommen.filter(function (x) { return x.naam === naam; })[0];
+    return { met: I.niveauVoorKolom(state, k), basis: I.niveauVoorGroep('kern', { b: 3, i: 3, v: 'vertrouwelijk' }, 'persoonsgegevens') };
+  }
+  function heeftKruisReden(u) { return u.redenen.some(function (r) { return r.indexOf('kruisbesmetting') === 0; }); }
+
+  test('bron bevat 7 koppelsleutels', function () {
+    assert.strictEqual(CS.kruisbesmetting.sleutels.length, 7);
+  });
+  test('bsn wordt minstens SEAL-4 met reden', function () {
+    var s = maakOpenbaar(['BSN']);
+    var u = uitkomst(s, 'BSN').met;
+    assert.ok(rang(u.niveau) >= 4, u.niveau);
+    assert.ok(heeftKruisReden(u));
+  });
+  test('kenteken wordt minstens SEAL-3 met reden', function () {
+    var s = maakOpenbaar(['Kenteken']);
+    var u = uitkomst(s, 'Kenteken').met;
+    assert.ok(rang(u.niveau) >= 3, u.niveau);
+    assert.ok(heeftKruisReden(u));
+  });
+  test('e-mail wordt minstens SEAL-2', function () {
+    var u = uitkomst(maakOpenbaar(['E-mail']), 'E-mail').met;
+    assert.ok(rang(u.niveau) >= 2, u.niveau);
+    assert.ok(heeftKruisReden(u));
+  });
+  test('naam alleen is geen koppelsleutel, naam met geboortedatum wel', function () {
+    var alleen = uitkomst(maakOpenbaar(['Achternaam']), 'Achternaam').met;
+    assert.ok(!heeftKruisReden(alleen));
+    var s = maakOpenbaar(['Achternaam', 'Geboortedatum']);
+    assert.ok(heeftKruisReden(uitkomst(s, 'Achternaam').met));
+    assert.ok(rang(uitkomst(s, 'Geboortedatum').met.niveau) >= 3);
+  });
+  test('kolom zonder koppelsleutel krijgt geen kruisbesmetting-reden', function () {
+    var u = uitkomst(maakOpenbaar(['Omschrijving']), 'Omschrijving').met;
+    assert.ok(!heeftKruisReden(u));
+  });
+  test('niveau gaat nooit omlaag en handmatige keuze blijft staan', function () {
+    var s = maakOpenbaar(['IBAN']);
+    s.verplaatsingen = { k1: { niveau: 'seal1', reden: 'test' } };
+    var u = uitkomst(s, 'IBAN').met;
+    assert.strictEqual(u.niveau, 'seal1');
+    assert.ok(!heeftKruisReden(u));
+    var s2 = maakOpenbaar(['IBAN']);
+    assert.ok(rang(uitkomst(s2, 'IBAN').met.niveau) >= 3);
+  });
+  test('zonder CS.kruisbesmetting verandert er niets', function () {
+    var bewaard = CS.kruisbesmetting;
+    CS.kruisbesmetting = undefined;
+    var u = uitkomst(maakOpenbaar(['BSN']), 'BSN').met;
+    CS.kruisbesmetting = bewaard;
+    assert.ok(!heeftKruisReden(u));
+  });
+  test('redenen bevatten de woorden voorbeeldmatrix en kernproces niet', function () {
+    var s = maakOpenbaar(['BSN', 'Kenteken', 'Omschrijving']);
+    s.kolommen.forEach(function (k) {
+      var t = I.niveauVoorKolom(s, k).redenen.join(' ').toLowerCase();
+      assert.ok(t.indexOf('voorbeeldmatrix') < 0 && t.indexOf('kernproces') < 0, t);
+    });
+  });
+})();
+
+/* ---- Demo-casussen (e-Depot openbaar tegenover burgerdossiers) ---- */
+(function () {
+  var S = CS.sjabloon;
+  function model(id) {
+    var c = H.casus(id);
+    assert.ok(c, id + ' bestaat');
+    var kolommen = I.kolommenUitBestand({ bladen: [{ naam: 'Casus', kolommen: c.kolommen }] });
+    var state = {
+      aankoop: { naam: c.titel, organisatie: c.organisatie, organisatieGroep: c.organisatieGroep, bestuurslaag: c.bestuurslaag, kritikaliteit: c.kritikaliteit, tender: c.tender, kenmerken: [] },
+      kolommen: kolommen, verplaatsingen: {}, aanpassingen: {}
+    };
+    var sm = I.samenvatting(state), n = 0;
+    S.compartimenten(state).forEach(function (comp) { n += S.eisen(state, comp).length; });
+    return { sm: sm, eisen: n, hoogste: sm.hoogste };
+  }
+
+  test('demo: burgerdossiers geven een hoger niveau en meer eisen dan openbaar', function () {
+    var a = model('denhaag-edepot-openbaar'), b = model('denhaag-edepot-burgerdossiers');
+    assert.ok(NIV.indexOf(b.hoogste) > NIV.indexOf(a.hoogste), 'casus 2 heeft hoger hoogste niveau');
+    assert.ok(b.eisen > a.eisen, 'casus 2 heeft meer eisen');
+  });
+})();
+
+H.klaar('test_indeling');
+

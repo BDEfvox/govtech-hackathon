@@ -1,14 +1,18 @@
 # -*- coding: utf-8 -*-
 import itertools, os, sys, yaml
 import pytest
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HIER)
 import selecteer as S
 
 EISEN, REGELS = S.laad()
-CASUS = yaml.safe_load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'casussen.yaml'), encoding='utf-8'))
+CASUS = yaml.safe_load(open(os.path.join(HIER, 'casussen.yaml'), encoding='utf-8'))
 PUR, AMS, GGD = CASUS['bag-purmerend'], CASUS['amsterdam-hent'], CASUS['ggd-hn']
 TENDERS = sorted({t for e in EISEN for t in (e['tendersoorten'] or [])})
 SCOPES = [{'omvang': [s]} for s in REGELS['scopes']] + [{'omvang': ['hosting', 'beheer'], 'datasoorten': ['bijzonder']}]
+PER_ID = {e['id']: e for e in EISEN}
+ALTIJD = {e['id'] for e in EISEN if e['wettelijk']['altijd']}
+REGEL_IDS = {r['id'] for r in REGELS['regels']}
 
 
 GEEN_TOEGANG = {'toegang_leverancier': 'geen', 'toegang_bevestiging': 'Opdrachtgever bevestigt in bijlage E: geen toegang, ook niet via telemetrie of updates.'}
@@ -19,12 +23,15 @@ SCHAAL = [{}, {'schaal': {'applicaties': 1}}, {'schaal': {'applicaties': 5}}, {'
 
 
 def ids(lijst): return {x['id'] for x in lijst}
+def op_regel(afvallers, regel): return [a for a in afvallers if a['regel'] == regel]
+def casus(c, niveau=None): return S.selecteer(niveau or c['niveau'], c['tendersoort'], c['scope'])
+def datasoorten(**scope): return S._datasoorten(scope, REGELS)
 
 
 @pytest.mark.parametrize('niveau', [2, 3])
 def test_zelfde_seal_andere_scope_andere_eisenset(niveau):
-    a, _ = S.selecteer(niveau, PUR['tendersoort'], PUR['scope'])
-    b, _ = S.selecteer(niveau, AMS['tendersoort'], AMS['scope'])
+    a, _ = casus(PUR, niveau)
+    b, _ = casus(AMS, niveau)
     assert ids(a) != ids(b)
     assert ids(a) - ids(b) and ids(b) - ids(a)
 
@@ -34,7 +41,7 @@ def test_zelfde_seal_en_tendersoort_maar_scope_verschilt():
     saas, _ = S.selecteer(2, 'ict-saas', {'omvang': ['saas']})
     advies, af = S.selecteer(2, 'ict-saas', dict(GEEN_TOEGANG, omvang=['advies']))
     assert ids(saas) > ids(advies)
-    assert any(a['regel'] == 'R-SCOPE' for a in af)
+    assert op_regel(af, 'R-SCOPE')
 
 
 def test_gekozen_en_afvallers_zijn_partitie():
@@ -49,16 +56,15 @@ def test_elke_afvaller_heeft_reden_en_regel():
         _, af = S.selecteer(niv, t, sc)
         for a in af:
             assert a['reden'] and len(a['reden']) > 15, (niv, t, a['id'])
-            assert a['regel'] in {r['id'] for r in REGELS['regels']}
+            assert a['regel'] in REGEL_IDS
 
 
 def test_wettelijk_altijd_valt_nooit_af_op_scope_datasoort_of_voorwaarde():
-    altijd = {e['id'] for e in EISEN if e['wettelijk']['altijd']}
-    assert altijd
+    assert ALTIJD
     for niv, t, sc in itertools.product(range(5), TENDERS + [None], SCOPES):
         _, af = S.selecteer(niv, t, dict(sc, voorwaarden={c: False for c in ('nis2', 'verwerker', 'persoonsgegevens', 'hoog-risico-ai')}))
         for a in af:
-            if a['id'] in altijd:
+            if a['id'] in ALTIJD:
                 assert a['regel'] in ('R-NIVEAU', 'R-TENDER'), (niv, t, sc, a)
 
 
@@ -69,14 +75,16 @@ def test_wettelijk_altijd_blijft_staan_bij_scope_advies():
 
 
 def test_voorwaarde_nee_laat_eis_vervallen_open_blijft_staan():
-    g, _ = S.selecteer(3, 'ict-saas', {'omvang': ['saas'], 'datasoorten': ['bijzonder']})
-    open_ = {x['id'] for x in g if x['open_vraag']}
-    assert 'ict-beschikbaarheid' in open_
+    scope = {'omvang': ['saas'], 'datasoorten': ['bijzonder']}
+    g, _ = S.selecteer(3, 'ict-saas', scope)
+    assert 'ict-beschikbaarheid' in {x['id'] for x in g if x['open_vraag']}
     # R-VOORWAARDE: "nee" telt alleen met motivering (nieuw); zonder motivering blijft de eis staan met open vraag
-    g2, a2 = S.selecteer(3, 'ict-saas', {'omvang': ['saas'], 'datasoorten': ['bijzonder'], 'voorwaarden': {'nis2': False}})
-    assert not any(a['regel'] == 'R-VOORWAARDE' for a in a2)
-    g3, a3 = S.selecteer(3, 'ict-saas', {'omvang': ['saas'], 'datasoorten': ['bijzonder'], 'voorwaarden': {'nis2': False}, 'voorwaarden_motivering': {'nis2': 'Aanbesteder valt niet onder NIS2 (dossier 12)'}})
-    assert any(a['regel'] == 'R-VOORWAARDE' for a in a3)
+    nee = dict(scope, voorwaarden={'nis2': False})
+    g2, a2 = S.selecteer(3, 'ict-saas', nee)
+    assert not op_regel(a2, 'R-VOORWAARDE')
+    reden = {'nis2': 'Aanbesteder valt niet onder NIS2 (dossier 12)'}
+    g3, a3 = S.selecteer(3, 'ict-saas', dict(nee, voorwaarden_motivering=reden))
+    assert op_regel(a3, 'R-VOORWAARDE')
 
 
 def test_selectie_valideert_tegen_eisen():
@@ -89,34 +97,31 @@ def test_zonder_taalmodel_deterministisch():
 
 def test_ggd_hn_zelfde_niveau_als_bag_met_afvallers_door_scope():
     assert GGD['niveau'] == PUR['niveau']
-    _, af = S.selecteer(GGD['niveau'], GGD['tendersoort'], GGD['scope'])
-    assert sum(1 for a in af if a['regel'] == 'R-SCOPE') > 0
-    g, _ = S.selecteer(GGD['niveau'], GGD['tendersoort'], GGD['scope'])
-    b, _ = S.selecteer(PUR['niveau'], PUR['tendersoort'], PUR['scope'])
+    g, af = casus(GGD)
+    assert op_regel(af, 'R-SCOPE')
+    b, _ = casus(PUR)
     assert ids(g) != ids(b)
 
 
 def test_omvang_bag_krijgt_minder_eisen_dan_hosting_126_applicaties():
-    bag = dict(PUR['scope'])
     hosting = dict(AMS['scope'], omvang=PUR['scope']['omvang'])   # zelfde omvang-as, alleen schaal verschilt
-    g1, a1 = S.selecteer(3, 'ict-saas', dict(bag))
+    g1, a1 = S.selecteer(3, 'ict-saas', dict(PUR['scope']))
     g2, a2 = S.selecteer(3, 'ict-saas', hosting)
     assert len(g1) < len(g2)
-    verschil = [a for a in a1 if a['regel'] == 'R-OMVANG']
+    verschil = op_regel(a1, 'R-OMVANG')
     assert verschil and all('1 applicatie' in a['reden'] and 'klein' in a['reden'] for a in verschil)
-    assert not [a for a in a2 if a['regel'] == 'R-OMVANG']
+    assert not op_regel(a2, 'R-OMVANG')
 
 
 def test_omvang_onbekend_laat_eisen_staan():
     g, a = S.selecteer(3, 'ict-saas', {'omvang': ['saas'], 'datasoorten': ['persoonsgegevens']})
-    assert not [x for x in a if x['regel'] == 'R-OMVANG']
+    assert not op_regel(a, 'R-OMVANG')
     assert 'percelen-datacompartiment' in ids(g)
 
 
 def test_omvang_raakt_wettelijk_altijd_niet():
-    altijd = {e['id'] for e in EISEN if e['wettelijk']['altijd']}
     for g in REGELS['omvang_groepen']:
-        assert not (set(g['eisen']) & altijd), g['id']
+        assert not (set(g['eisen']) & ALTIJD), g['id']
 
 
 def test_wettelijk_altijd_alleen_met_wettelijke_grondslag():
@@ -126,9 +131,9 @@ def test_wettelijk_altijd_alleen_met_wettelijke_grondslag():
         if e['wettelijk']['altijd']:
             assert e['ondergrens'] and any(w in e['ondergrens'] for w in wet), e['id']
     for i in ('versleuteling-2', 'beveiliging-0', 'beveiliging-1'):
-        assert not {e['id']: e for e in EISEN}[i]['wettelijk']['altijd'], i
-    d = {e['id']: e for e in EISEN}
-    assert d['backup']['wettelijk']['voorwaarde'] == 'persoonsgegevens' and not d['backup']['wettelijk']['altijd']
+        assert not PER_ID[i]['wettelijk']['altijd'], i
+    backup = PER_ID['backup']['wettelijk']
+    assert backup['voorwaarde'] == 'persoonsgegevens' and not backup['altijd']
 
 
 def test_backup_en_versleuteling_blijven_bij_scope_advies():
@@ -139,9 +144,9 @@ def test_backup_en_versleuteling_blijven_bij_scope_advies():
 
 def test_bsn_is_identificatienummer_en_niet_bijzonder():
     assert REGELS['veldgroepen']['bsn'] == 'identificatienummer'
-    assert S._datasoorten({'veldgroepen': ['bsn']}, REGELS) == {'identificatienummer', 'persoonsgegevens'}
-    assert 'bijzonder' not in S._datasoorten({'veldgroepen': ['bsn']}, REGELS)
-    js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'combinatieregels.js'), encoding='utf-8').read()
+    assert datasoorten(veldgroepen=['bsn']) == {'identificatienummer', 'persoonsgegevens'}
+    assert 'bijzonder' not in datasoorten(veldgroepen=['bsn'])
+    js = open(os.path.join(HIER, '..', '..', 'site', 'js', 'combinatieregels.js'), encoding='utf-8').read()
     assert 'wettelijk identificatienummer (art. 46 UAVG)' in js
 
 
@@ -197,75 +202,81 @@ def test_kern_uitzondering_heeft_reden_en_alleen_dataketen_eisen_zijn_kern():
 
 
 def test_kern_regel_staat_in_regels():
-    assert 'R-KERN' in {r['id'] for r in REGELS['regels']}
+    assert 'R-KERN' in REGEL_IDS
 
 
 def test_elke_afvaller_heeft_reden_in_alle_combinaties():
     for niv, t, sc in itertools.product(range(5), [None, 'ict-saas'], _alle_scopes()):
         _, af = S.selecteer(niv, t, sc)
         for a in af:
-            assert a['reden'] and len(a['reden']) > 15 and a['regel'] in {r['id'] for r in REGELS['regels']}, (niv, sc, a)
+            assert a['reden'] and len(a['reden']) > 15 and a['regel'] in REGEL_IDS, (niv, sc, a)
 
 
 def test_casussen_draaien_en_kern_blijft():
     for c, verwacht_gekozen in ((PUR, 66), (AMS, 73), (GGD, 62)):  # was 47, 51, 42 bij 119 eisen; nu 141 eisen
-        g, af = S.selecteer(c['niveau'], c['tendersoort'], c['scope'])
+        g, af = casus(c)
         assert len(g) == verwacht_gekozen, (c['titel'], len(g))
         assert len(g) + len(af) == len(EISEN)
-        kern_op_niveau = {i for i in KERN if c['niveau'] in {e['id']: e for e in EISEN}[i]['niveaus']}
-        assert kern_op_niveau <= ids(g)
+        assert {i for i in KERN if c['niveau'] in PER_ID[i]['niveaus']} <= ids(g)
 
 
 def test_scope_zonder_bevestigde_toegang_laat_niet_kern_eisen_staan():
     # OUD: scope advies/standaardsoftware liet de groepen vervallen op de naam alleen. NIEUW (R-SCOPE-FEITELIJK): open vraag.
-    g, a = S.selecteer(2, None, {'omvang': ['standaardsoftware'], 'datasoorten': ['persoonsgegevens']})
-    assert 'incidenten' in ids(g) and not [x for x in a if x['regel'] == 'R-SCOPE' and x['id'] == 'incidenten']
+    def kies(**extra):
+        return S.selecteer(2, None, dict(extra, omvang=['standaardsoftware'], datasoorten=['persoonsgegevens']))
+
+    g, a = kies()
+    assert 'incidenten' in ids(g) and 'incidenten' not in ids(op_regel(a, 'R-SCOPE'))
     assert {x['id']: x for x in g}['incidenten']['open_vraag'] == 'scope-toegang'
     # bevestiging zonder tekst of met toegang 'ja'/'beperkt' telt niet
     for s in ({'toegang_leverancier': 'geen'}, {'toegang_leverancier': 'geen', 'toegang_bevestiging': '  '},
               {'toegang_leverancier': 'beperkt', 'toegang_bevestiging': 'telemetrie aan'}):
-        g, _ = S.selecteer(2, None, dict(s, omvang=['standaardsoftware'], datasoorten=['persoonsgegevens']))
+        g, _ = kies(**s)
         assert 'incidenten' in ids(g)
-    g, a = S.selecteer(2, None, dict(GEEN_TOEGANG, omvang=['standaardsoftware'], datasoorten=['persoonsgegevens']))
-    assert 'incidenten' not in ids(g) and any(x['regel'] == 'R-SCOPE' for x in a)
+    g, a = kies(**GEEN_TOEGANG)
+    assert 'incidenten' not in ids(g) and op_regel(a, 'R-SCOPE')
 
 
 def test_lege_scope_laat_niets_afvallen_op_scope():
     _, a = S.selecteer(3, 'ict-saas', {})
-    assert not [x for x in a if x['regel'] == 'R-SCOPE']
+    assert not op_regel(a, 'R-SCOPE')
 
 
 def test_openbaar_met_gebruikers_is_toch_persoonsgegevens():
     # OUD: 'openbaar' gaf datasoort {openbaar} en liet verwerkersrelatie/bijlage-b vervallen. NIEUW: R-DATASOORT-STANDAARD.
-    assert 'persoonsgegevens' in S._datasoorten({'datasoorten': ['openbaar']}, REGELS)
-    assert 'persoonsgegevens' in S._datasoorten({}, REGELS)
-    assert 'persoonsgegevens' in S._datasoorten({'gebruikers_natuurlijke_personen': False}, REGELS)   # zonder motivering geldt het toch
-    assert S._datasoorten({'datasoorten': ['openbaar'], 'gebruikers_natuurlijke_personen': False, 'geen_persoonsgegevens_motivering': 'machine-data'}, REGELS) == {'openbaar'}
+    geen = {'gebruikers_natuurlijke_personen': False, 'geen_persoonsgegevens_motivering': 'x'}
+    assert 'persoonsgegevens' in datasoorten(datasoorten=['openbaar'])
+    assert 'persoonsgegevens' in datasoorten()
+    assert 'persoonsgegevens' in datasoorten(gebruikers_natuurlijke_personen=False)   # zonder motivering geldt het toch
+    assert datasoorten(datasoorten=['openbaar'], **geen) == {'openbaar'}
     assert REGELS['veldgroepen']['technisch'] == 'persoonsgegevens'
-    assert 'persoonsgegevens' in S._datasoorten({'veldgroepen': ['technisch'], 'gebruikers_natuurlijke_personen': False, 'geen_persoonsgegevens_motivering': 'x'}, REGELS)
+    assert 'persoonsgegevens' in datasoorten(veldgroepen=['technisch'], **geen)
+
+
+def op_klein(**extra):
+    """Afvallers van een SaaS-inkoop op niveau 3 met de gegeven schaal en gegevens."""
+    return S.selecteer(3, 'ict-saas', dict(extra, omvang=['saas']))[1]
 
 
 def test_omvang_klein_laat_niets_vervallen_bij_gevoelige_gegevens():
     for ds in (['bijzonder'], ['identificatienummer']):
-        _, a = S.selecteer(3, 'ict-saas', {'omvang': ['saas'], 'schaal': {'applicaties': 1}, 'datasoorten': ds})
-        assert not [x for x in a if x['regel'] == 'R-OMVANG'], ds
-    _, a = S.selecteer(3, 'ict-saas', {'omvang': ['saas'], 'schaal': {'applicaties': 1}, 'datasoorten': ['persoonsgegevens']})
-    assert [x for x in a if x['regel'] == 'R-OMVANG']   # niet-kern omvangeisen blijven wel mogelijk
+        assert not op_regel(op_klein(schaal={'applicaties': 1}, datasoorten=ds), 'R-OMVANG'), ds
+    a = op_klein(schaal={'applicaties': 1}, datasoorten=['persoonsgegevens'])
+    assert op_regel(a, 'R-OMVANG')   # niet-kern omvangeisen blijven wel mogelijk
 
 
 def test_splitsing_telt_als_een_inkoop():
-    k, n = S.omvangklasse({'schaal': {'applicaties': 1, 'applicaties_totaal_inkoop': 126}}, REGELS)
+    schaal = {'applicaties': 1, 'applicaties_totaal_inkoop': 126}
+    k, n = S.omvangklasse({'schaal': schaal}, REGELS)
     assert (k, n) == ('groot', 126)
-    _, a = S.selecteer(3, 'ict-saas', {'omvang': ['saas'], 'schaal': {'applicaties': 1, 'applicaties_totaal_inkoop': 126}, 'datasoorten': ['persoonsgegevens']})
-    assert not [x for x in a if x['regel'] == 'R-OMVANG']
+    assert not op_regel(op_klein(schaal=schaal, datasoorten=['persoonsgegevens']), 'R-OMVANG')
 
 
 def test_voorwaarde_nee_zonder_motivering_telt_niet():
     sc = {'omvang': ['saas'], 'datasoorten': ['bijzonder'], 'voorwaarden': {'nis2': False}}
-    _, a = S.selecteer(3, 'ict-saas', sc)
-    assert not [x for x in a if x['regel'] == 'R-VOORWAARDE' and 'nis2' in x['reden']]
-    _, a = S.selecteer(3, 'ict-saas', dict(sc, voorwaarden_motivering={'nis2': '  '}))
-    assert not [x for x in a if x['regel'] == 'R-VOORWAARDE' and 'nis2' in x['reden']]
+    for scope in (sc, dict(sc, voorwaarden_motivering={'nis2': '  '})):
+        _, a = S.selecteer(3, 'ict-saas', scope)
+        assert not [x for x in op_regel(a, 'R-VOORWAARDE') if 'nis2' in x['reden']]
 
 
 def test_valideer_vangt_kapotte_kern():

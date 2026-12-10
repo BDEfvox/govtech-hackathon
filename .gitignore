@@ -12,3 +12,7 @@ systeem/data/casussen.json
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Hashes waarmee bouw.py ongewijzigde stappen overslaat
+.bouwcache.json
+.bouwcache.json.tmp

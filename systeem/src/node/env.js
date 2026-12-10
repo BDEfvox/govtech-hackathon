@@ -1,4 +1,4 @@
-// Minimal .env loader (no dependency). Reads systeem/.env if present; real environment variables win.
+// Minimale .env-lader (zonder afhankelijkheden). Leest systeem/.env indien aanwezig; echte omgevingsvariabelen winnen.
 import fs from 'node:fs';
 import path from 'node:path';
 

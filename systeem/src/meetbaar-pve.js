@@ -1,23 +1,19 @@
 // PvE uit een Meetbaar: per clausule de definitieve tekst met de ingevulde waarden. Open plekken blijven zichtbaar,
-// met wie ze moet invullen. Export als JSON, CSV en Markdown. Pure functies; hergebruikt csvCel en DISCLAIMER van pve.js.
+// met wie ze moet invullen. Export als JSON, CSV en Markdown. Pure functies.
 // Portable core: geen node:-imports.
-import { csvCel, DISCLAIMER } from './pve.js';
 import { invulling } from './meetregels.js';
+import { MeetbaarFout, SEAL_NAMEN, LABEL_AANGEPAST, LABEL_GOEDGEKEURD, LABEL_ALTERNATIEF } from './meetbaar-hulp.js';
 
-// Namen zoals in het CSF zelf (eu-csf-2025, p. 3); dezelfde lijst als in opbouw.js.
-const SEAL_NAMEN = ['No Sovereignty', 'Jurisdictional Sovereignty', 'Data Sovereignty', 'Digital Resilience', 'Full Digital Sovereignty'];
-const LABEL_AANGEPAST = 'aangepast door ambtenaar';
-const LABEL_GOEDGEKEURD = 'voorstel goedgekeurd';
-const LABEL_ALTERNATIEF = 'alternatief gekozen door ambtenaar';
-export const MOCK_UITLEG = 'MOCK: een nepmodel zonder netwerk heeft de voorstellen gemaakt. Alleen om het systeem te testen; gebruik geen enkele waarde in een echte aanbesteding.';
+export const DISCLAIMER = 'Concept. Niet juridisch getoetst.';
 
-export class MeetbaarPveFout extends Error {
-  constructor(code, bericht) {
-    super(bericht);
-    this.name = 'MeetbaarPveFout';
-    this.code = code;
-  }
+export function csvCel(w) {
+  let t = String(w ?? '');
+  // Voorkomt formule-uitvoering in Excel, ook na voorafgaande witruimte of een nieuwe regel.
+  if (/^\s*[=+\-@]/.test(t) || /^[\t\r\n]/.test(t)) t = `'${t}`;
+  return /[;"\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
 }
+
+export const MOCK_UITLEG = 'MOCK: een nepmodel zonder netwerk heeft de voorstellen gemaakt. Alleen om het systeem te testen; gebruik geen enkele waarde in een echte aanbesteding.';
 
 /** De variabelen in de lidteksten ({{opdrachtgever}}, …) die de casus invult. Onbekende blijven zichtbaar. */
 export function variabelen(meetbaar) {
@@ -39,6 +35,11 @@ const metisVanAlternatief = (v, b) => (typeof b.metisKans === 'number' ? b.metis
 /** Wat er op de plaats van één open plek komt te staan, en wie hem nog moet invullen. */
 export function plekUitkomst(meetbaar, plek) {
   const basis = { nr: plek.nr, lid: plek.lid, label: plek.label, soort: plek.soort, voorstelId: plek.voorstelId ?? null };
+  const uitkomst = (tekst, wie, extra = {}) =>
+    ({ ...basis, tekst, ingevuld: wie === null, wie, label: null, herkomst: null, bron: null, zekerheid: null, ...extra });
+  const open = uitkomst;
+  const ingevuld = (tekst, extra) => uitkomst(tekst, null, extra);
+
   if (plek.soort === 'meetwaarde') {
     const v = (meetbaar.voorstellen ?? []).find((x) => x.id === plek.voorstelId);
     const b = v?.beoordeling ?? { status: 'open' };
@@ -47,29 +48,37 @@ export function plekUitkomst(meetbaar, plek) {
       const inv = invulling(b.waarde, plek.eenheid);
       // een gekozen alternatief brengt zijn eigen bron en citaat mee; een zelf ingevulde waarde heeft geen bron
       if (inv.past && Number.isInteger(b.alternatief)) {
-        return { ...basis, tekst: inv.tekst, ingevuld: true, wie: null, label: LABEL_ALTERNATIEF, herkomst: `alternatief met citaat, gekozen door ${b.door}`, bron: { bronId: b.bron.bronId, titel: b.bron.titel, plaats: b.bron.plaats, citaat: b.citaat }, zekerheid: b.zekerheid, metisKans: metisVanAlternatief(v, b) };
+        return ingevuld(inv.tekst, {
+          label: LABEL_ALTERNATIEF,
+          herkomst: `alternatief met citaat, gekozen door ${b.door}`,
+          bron: { bronId: b.bron.bronId, titel: b.bron.titel, plaats: b.bron.plaats, citaat: b.citaat },
+          zekerheid: b.zekerheid,
+          metisKans: metisVanAlternatief(v, b),
+        });
       }
-      if (inv.past) return { ...basis, tekst: inv.tekst, ingevuld: true, wie: null, label: LABEL_AANGEPAST, herkomst: `ambtenaar (${b.door})`, bron: null, zekerheid: null };
-      return { ...basis, tekst: `[in te vullen door ambtenaar: ${inv.reden}]`, ingevuld: false, wie: 'ambtenaar', label: null, herkomst: null, bron: null, zekerheid: null };
+      if (inv.past) return ingevuld(inv.tekst, { label: LABEL_AANGEPAST, herkomst: `ambtenaar (${b.door})` });
+      return open(`[in te vullen door ambtenaar: ${inv.reden}]`, 'ambtenaar');
     }
     if (b.status === 'akkoord') {
-      if (plek.status === 'voorgesteld') return { ...basis, tekst: plek.waarde, ingevuld: true, wie: null, label: LABEL_GOEDGEKEURD, herkomst: `voorstel met citaat, goedgekeurd door ${b.door}`, bron, zekerheid: v.zekerheid, metisKans: v.metis?.kans ?? null };
-      return { ...basis, tekst: `[in te vullen door ambtenaar: ${plek.reden ?? naam(plek, v)}]`, ingevuld: false, wie: 'ambtenaar', label: null, herkomst: null, bron: null, zekerheid: null };
+      if (plek.status === 'voorgesteld') {
+        return ingevuld(plek.waarde, { label: LABEL_GOEDGEKEURD, herkomst: `voorstel met citaat, goedgekeurd door ${b.door}`, bron, zekerheid: v.zekerheid, metisKans: v.metis?.kans ?? null });
+      }
+      return open(`[in te vullen door ambtenaar: ${plek.reden ?? naam(plek, v)}]`, 'ambtenaar');
     }
     if (b.status === 'afgewezen') {
-      return { ...basis, tekst: `[in te vullen door inkoper: ${naam(plek, v)} (voorstel afgewezen)]`, ingevuld: false, wie: 'inkoper', label: null, herkomst: null, bron: null, zekerheid: null };
+      return open(`[in te vullen door inkoper: ${naam(plek, v)} (voorstel afgewezen)]`, 'inkoper');
     }
     if (plek.status === 'voorgesteld') {
-      return { ...basis, tekst: `[voorstel: ${plek.waarde}, nog niet beoordeeld]`, ingevuld: false, wie: 'ambtenaar', label: null, herkomst: 'voorstel met citaat', bron, zekerheid: v?.zekerheid ?? null, metisKans: v?.metis?.kans ?? null };
+      return open(`[voorstel: ${plek.waarde}, nog niet beoordeeld]`, 'ambtenaar', { herkomst: 'voorstel met citaat', bron, zekerheid: v?.zekerheid ?? null, metisKans: v?.metis?.kans ?? null });
     }
-    return { ...basis, tekst: `[in te vullen door ambtenaar: ${naam(plek, v)}]`, ingevuld: false, wie: 'ambtenaar', label: null, herkomst: null, bron: null, zekerheid: v?.zekerheid ?? 0 };
+    return open(`[in te vullen door ambtenaar: ${naam(plek, v)}]`, 'ambtenaar', { zekerheid: v?.zekerheid ?? 0 });
   }
   if ((plek.soort === 'aanbestedingsfeit' || plek.soort === 'profielkeuze') && plek.waarde) {
-    return { ...basis, tekst: plek.waarde, ingevuld: true, wie: null, label: null, herkomst: plek.herkomst, bron: null, zekerheid: null };
+    return ingevuld(plek.waarde, { herkomst: plek.herkomst });
   }
   const wie = plek.soort === 'inschrijver' ? 'inschrijver' : 'inkoper';
   const voorvoegsel = plek.soort === 'beleidskeuze' ? 'beleidskeuze, in te vullen door inkoper' : plek.soort === 'onbekend' ? 'onbekende open plek, in te vullen door inkoper' : `in te vullen door ${wie}`;
-  return { ...basis, tekst: `[${voorvoegsel}: ${plek.label || 'waarde'}]`, ingevuld: false, wie, label: null, herkomst: null, bron: null, zekerheid: null };
+  return open(`[${voorvoegsel}: ${plek.label || 'waarde'}]`, wie);
 }
 
 /** De definitieve lidteksten van één clausule. Eerst de open plekken (van achter naar voor, want start/eind
@@ -80,7 +89,7 @@ export function definitieveTekst(meetbaar, clausule) {
   const leden = clausule.tekst.map((lid, i) => {
     let t = lid;
     for (const { p, u } of uitkomsten.filter((x) => x.p.lid === i).sort((a, b) => b.p.start - a.p.start)) {
-      if (!/^\[INVULLEN/.test(t.slice(p.start, p.eind))) throw new MeetbaarPveFout('positie', `Open plek ${clausule.id}#${p.nr} wijst niet naar [INVULLEN…].`);
+      if (!/^\[INVULLEN/.test(t.slice(p.start, p.eind))) throw new MeetbaarFout('positie', `Open plek ${clausule.id}#${p.nr} wijst niet naar [INVULLEN…].`);
       t = t.slice(0, p.start) + u.tekst + t.slice(p.eind);
     }
     return t.replace(/\{\{(\w+)\}\}/g, (heel, n) => vars[n] ?? `[${n}: in te vullen door inkoper]`);
@@ -149,27 +158,28 @@ export function maakMeetbaarPve(meetbaar) {
 
 const sovTekst = (c) => (c.sov.length ? `${c.sov.join(', ')} (${c.vorm ?? 'vorm onbekend'})` : 'geen SOV-doel');
 const bronTekst = (b) => [b.titel ?? b.bronId, b.plaats].filter(Boolean).join(', ');
-const wieTekst = (p) => `${p.label || p.soort}: ${p.wie === 'ambtenaar' ? 'ambtenaar' : p.wie === 'inschrijver' ? 'inschrijver' : 'inkoper'}`;
+const wieTekst = (p) => `${p.label || p.soort}: ${['ambtenaar', 'inschrijver'].includes(p.wie) ? p.wie : 'inkoper'}`;
 
 function naarMarkdown(m) {
   const u = [];
-  u.push(`# Programma van Eisen (meetbaar): ${m.meta.naam ?? ''}`.trimEnd(), '');
+  const { naam: titel, organisatie, voorbeeld, niveau, niveauHerkomst, openPlekken: p, voorstellen: v } = m.meta;
+  u.push(`# Programma van Eisen (meetbaar): ${titel ?? ''}`.trimEnd(), '');
   if (m.meta.mock) u.push(`> **${MOCK_UITLEG}**`, '');
-  u.push(`- **Organisatie:** ${m.meta.organisatie ?? 'niet opgegeven'}${m.meta.voorbeeld ? ' (voorbeeldcasus)' : ''}`);
-  u.push(`- **Niveau:** ${m.meta.niveau != null ? `SEAL-${m.meta.niveau}` : 'onbekend'}${m.meta.niveauHerkomst ? ` (herkomst: ${m.meta.niveauHerkomst})` : ''}`);
-  u.push(`- **Clausules:** ${m.meta.aantalClausules}`);
-  u.push(`- **Open plekken:** ${m.meta.openPlekken.ingevuld} van ${m.meta.openPlekken.totaal} ingevuld, ${m.meta.openPlekken.open} nog open`);
-  u.push(`- **Voorstellen:** ${m.meta.voorstellen.akkoord} akkoord, ${m.meta.voorstellen.andereWaarde} aangepast, ${m.meta.voorstellen.afgewezen} afgewezen, ${m.meta.voorstellen.open} nog niet beoordeeld`);
-  u.push('', `> ${DISCLAIMER}`, '', '## Clausules', '');
+  u.push(
+    `- **Organisatie:** ${organisatie ?? 'niet opgegeven'}${voorbeeld ? ' (voorbeeldcasus)' : ''}`,
+    `- **Niveau:** ${niveau != null ? `SEAL-${niveau}` : 'onbekend'}${niveauHerkomst ? ` (herkomst: ${niveauHerkomst})` : ''}`,
+    `- **Clausules:** ${m.meta.aantalClausules}`,
+    `- **Open plekken:** ${p.ingevuld} van ${p.totaal} ingevuld, ${p.open} nog open`,
+    `- **Voorstellen:** ${v.akkoord} akkoord, ${v.andereWaarde} aangepast, ${v.afgewezen} afgewezen, ${v.open} nog niet beoordeeld`,
+    '', `> ${DISCLAIMER}`, '', '## Clausules', '',
+  );
   for (const c of m.clausules) {
     u.push(`### ${c.nr} ${c.titel}`, '');
     c.tekst.forEach((t, i) => u.push(`${i + 1}. ${t}`));
-    u.push('');
-    u.push(`- **Hoofdstuk:** ${c.hoofdstuk ?? 'onbekend'}`);
-    u.push(`- **Soort regel:** ${c.soortRegel}`);
-    u.push(`- **SOV-doel en vorm:** ${sovTekst(c)}`);
-    u.push(`- **Bewijs:** ${c.bewijs}`);
-    u.push(`- **Moment van bewijs:** ${c.moment}`);
+    u.push(
+      '', `- **Hoofdstuk:** ${c.hoofdstuk ?? 'onbekend'}`, `- **Soort regel:** ${c.soortRegel}`,
+      `- **SOV-doel en vorm:** ${sovTekst(c)}`, `- **Bewijs:** ${c.bewijs}`, `- **Moment van bewijs:** ${c.moment}`,
+    );
     const open = c.plekken.filter((p) => !p.ingevuld);
     if (open.length) u.push(`- **Nog in te vullen:** ${open.map(wieTekst).join('; ')}`);
     for (const p of c.plekken.filter((x) => x.ingevuld)) u.push(`- **Ingevuld:** ${p.label || p.soort} = ${p.tekst} (${p.label === LABEL_AANGEPAST || p.label === LABEL_ALTERNATIEF ? p.label : p.herkomst ?? 'onbekende herkomst'})`);
@@ -205,14 +215,19 @@ function slug(n) {
   return s || 'pve';
 }
 
+const FORMATEN = {
+  json: [(m) => JSON.stringify(m, null, 2), 'application/json'],
+  md: [naarMarkdown, 'text/markdown'],
+  csv: [naarCsv, 'text/csv'],
+};
+
 /** formaat: 'json' | 'md' | 'csv' → { inhoud, mime, bestandsnaam } */
 export function meetbaarPve(meetbaar, formaat) {
   const m = maakMeetbaarPve(meetbaar);
-  const basis = `pve-meetbaar-${slug(m.meta.naam)}${m.meta.mock ? '-mock' : ''}`;
-  switch (formaat) {
-    case 'json': return { inhoud: JSON.stringify(m, null, 2), mime: 'application/json; charset=utf-8', bestandsnaam: `${basis}.json` };
-    case 'md': return { inhoud: naarMarkdown(m), mime: 'text/markdown; charset=utf-8', bestandsnaam: `${basis}.md` };
-    case 'csv': return { inhoud: naarCsv(m), mime: 'text/csv; charset=utf-8', bestandsnaam: `${basis}.csv` };
-    default: throw new MeetbaarPveFout('onbekend_formaat', `Onbekend formaat: ${String(formaat)}. Kies json, md of csv.`);
+  if (!Object.hasOwn(FORMATEN, formaat)) {
+    throw new MeetbaarFout('onbekend_formaat', `Onbekend formaat: ${String(formaat)}. Kies json, md of csv.`);
   }
+  const [maak, mime] = FORMATEN[formaat];
+  const bestandsnaam = `pve-meetbaar-${slug(m.meta.naam)}${m.meta.mock ? '-mock' : ''}.${formaat}`;
+  return { inhoud: maak(m), mime: `${mime}; charset=utf-8`, bestandsnaam };
 }

@@ -212,9 +212,7 @@ export function plekEenheid(ctx, grootheid) {
   for (const [re, e] of EENHEID_IN_LABEL) if (re.test(ctx.label)) return { vorm: 'volledig', eenheden: [e] };
   const g = meetregel(grootheid);
   if (!g) return { vorm: 'volledig', eenheden: null };
-  if (g.eenheid === 'duur') return { vorm: 'volledig', eenheden: DUUR_EENHEDEN };
-  if (['tekst', 'tijd', 'frequentie'].includes(g.eenheid)) return { vorm: 'volledig', eenheden: [g.eenheid] };
-  return { vorm: 'volledig', eenheden: [g.eenheid] };
+  return { vorm: 'volledig', eenheden: g.eenheid === 'duur' ? DUUR_EENHEDEN : [g.eenheid] };
 }
 
 const isTekst = (x) => typeof x === 'string' && x.trim().length > 0;

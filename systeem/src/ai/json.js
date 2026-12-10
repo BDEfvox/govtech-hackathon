@@ -86,23 +86,3 @@ export function kortAf(tekst, max) {
   const spatie = stuk.lastIndexOf(' ');
   return (spatie > max * 0.6 ? stuk.slice(0, spatie) : stuk) + ' …';
 }
-
-/** impact zoals in het logboek: energie, CO2, tokens (zoals GreenPT ze meldt) en het aandeel in één echte aanroep. */
-export function impactKort(impact) {
-  if (!impact) return null;
-  const uit = { energieWh: impact.energieWh ?? null, co2Gram: impact.co2Gram ?? null };
-  if (impact.invoerTokens != null) uit.invoerTokens = impact.invoerTokens;
-  if (impact.uitvoerTokens != null) uit.uitvoerTokens = impact.uitvoerTokens;
-  if (impact.aandeel != null) uit.aandeel = impact.aandeel;
-  return uit;
-}
-
-/** Deelt een batch-impact gelijk over n stappen, zodat de som in het logboek klopt (ook het aantal aanroepen). */
-export function deelImpact(impact, n) {
-  if (!impact || !n) return null;
-  const d = (x) => (typeof x === 'number' ? x / n : null);
-  const uit = { energieWh: d(impact.energieWh), co2Gram: d(impact.co2Gram), aandeel: 1 / n };
-  if (impact.invoerTokens != null) uit.invoerTokens = d(impact.invoerTokens);
-  if (impact.uitvoerTokens != null) uit.uitvoerTokens = d(impact.uitvoerTokens);
-  return uit;
-}

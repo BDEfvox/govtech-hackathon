@@ -1,4 +1,4 @@
-// File storage for analyses: one JSON file per analyse in systeem/data/sessies/ (gitignored).
+// Bestandsopslag voor meetbaar-resultaten: één JSON-bestand per sessie in systeem/data/sessies/ (gitignored).
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -21,33 +21,13 @@ export function maakBestandsOpslag(map) {
         throw e;
       }
     },
-    async schrijf(analyse) {
-      const p = pad(analyse.id);
-      if (!p) throw new Error(`Ongeldig analyse-id '${analyse.id}'.`);
+    async schrijf(sessie) {
+      const p = pad(sessie.id);
+      if (!p) throw new Error(`Ongeldig sessie-id '${sessie.id}'.`);
       await fs.mkdir(map, { recursive: true });
       const tmp = `${p}.${crypto.randomUUID()}.tmp`;
-      await fs.writeFile(tmp, JSON.stringify(analyse));
+      await fs.writeFile(tmp, JSON.stringify(sessie));
       await fs.rename(tmp, p);
-    },
-    async lijst() {
-      let namen;
-      try {
-        namen = await fs.readdir(map);
-      } catch (e) {
-        if (e.code === 'ENOENT') return [];
-        throw e;
-      }
-      const uit = [];
-      for (const n of namen.filter((x) => x.endsWith('.json'))) {
-        try {
-          const a = JSON.parse(await fs.readFile(path.join(map, n), 'utf8'));
-          if (typeof a?.id !== 'string' || !GELDIG_ID.test(a.id)) throw new Error('Ongeldig analyse-id.');
-          uit.push({ id: a.id, naam: a.invoer && a.invoer.naam, status: a.status, bijgewerkt: a.bijgewerkt });
-        } catch (e) {
-          console.warn(`Analysebestand '${n}' overgeslagen.`, e);
-        }
-      }
-      return uit.sort((x, y) => String(y.bijgewerkt).localeCompare(String(x.bijgewerkt)));
     },
   };
 }

@@ -1,43 +1,16 @@
 // Het SEAL-niveau volgt automatisch uit de tender: de tendersoort geeft K (hoe lang zonder) en D (gegevens) via de matrix
-// K x D v2 (CS.matrix, matrix-regels.js). Formule v3 (CS.sealformule) is alleen nog terugval als CS.matrix ontbreekt.
-// De aangeleverde gegevens (hoogste klasse uit de indeling, inclusief kruisbesmetting) mogen de factor gegevens alleen verhogen.
+// K x D v2 (CS.matrix, matrix-regels.js). De aangeleverde gegevens (soorten van de kolommen en koppelsleutels uit de
+// kruisbesmetting) kunnen D alleen verhogen.
 // Geen taalmodel, geen vragen aan de ambtenaar. Het resultaat is een voorstel; de ambtenaar bevestigt het of kiest zelf een niveau.
 // Concept, indicatief; niet getoetst door inkoopdeskundige of jurist; geen juridisch advies.
 (function (root) {
   var CS = root.CS = root.CS || {};
 
-  function lijst(x) { return Array.isArray(x) ? x : []; }
-  function eigen(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
-
-  // Groep uit de organisatielijst van de site naar de exacte waarde van de kolom 'soort organisatie' in de yaml.
-  // Uitvoeringsorganisaties en agentschappen horen bij het Rijk (bestuurslaag rijk in de organisatielijst).
-  var SOORT_ORGANISATIE = {
-    ministerie: 'Rijk', uitvoering: 'Rijk', hogecolleges: 'Rijk',
-    gemeente: 'Gemeente', openbaarlichaam: 'Gemeente', provincie: 'Provincie', waterschap: 'Waterschap',
-    samenwerking: 'Gemeenschappelijke regeling / uitvoeringsorganisatie'
-  };
-
-  function kalibratie() { return (CS.sealformuleRegels || {}).kalibratie || null; }
-  function soortOrganisatie(groep) { return eigen(SOORT_ORGANISATIE, groep) ? SOORT_ORGANISATIE[groep] : ''; }
-
-  // Invoer voor bereken() uit de kalibratietabel, zoals seal-formule/kalibreer.py die samenstelt (zonder signaalwoorden).
-  // gegevensMin: de hoogste gegevensklasse uit de aangeleverde gegevens (verhoogt alleen). null als de tendersoort niet in de tabel staat.
-  function kalibratieInvoer(tender, groep, gegevensMin) {
-    var k = kalibratie();
-    if (!k || !tender || !eigen(k.per_tendersoort, tender)) return null;
-    var w = k.per_tendersoort[tender];
-    var uit = k.bereik_uit_soort_organisatie, soort = soortOrganisatie(groep);
-    var bereik = eigen(uit.exact, soort) ? uit.exact[soort] : uit.standaard;
-    var taak = w.taak, tijd = w.tijd;
-    if (taak === 4) { bereik = Math.max(bereik, k.taak4_minimum.bereik); tijd = Math.max(tijd, k.taak4_minimum.tijd); }
-    var gegevens = typeof gegevensMin === 'number' ? Math.max(w.gegevens, gegevensMin) : w.gegevens;
-    return { taak: taak, bereik: bereik, tijd: tijd, vervangtijd: w.vervangtijd, gegevens: gegevens,
-      ondergrens: lijst(k.ondergrens_per_tendersoort).indexOf(tender) >= 0 ? 3 : 0, wettelijk_minimum: 0, scope: w.scope };
-  }
+  var lijst = CS.hulp.lijst, eigen = CS.hulp.eigen;
 
   function nr(id) { var m = /^seal([0-4])$/.exec(String(id || '')); return m ? Number(m[1]) : null; }
 
-  // Gegevensklasse (0 t/m 4 uit seal-formule.yaml, factoren.gegevens) per soort gegevens van de indeling.
+  // Gegevensklasse (0 t/m 4) per soort gegevens van de indeling.
   var KLASSE_PER_SOORT = { openbaar: 0, wettelijk: 1, persoonsgegevens: 2, bijzonder: 3, staatsgeheim: 4 };
 
   // Hoogste gegevensklasse van de aangeleverde gegevens, met de namen en redenen van de kolommen die dat bepalen.
@@ -63,27 +36,6 @@
     return uit;
   }
 
-  // Zonder kalibratie voor de tendersoort: het hoogste niveau dat de indeling aan de gegevens geeft, met de kolommen en redenen daarvan.
-  function indelingHoogste(state) {
-    var uit = { klasse: null, namen: [], redenen: [] }, comps = [];
-    try { comps = lijst(CS.indeling.compartimenten(state)); } catch (e) { comps = []; }
-    comps.forEach(function (c) {
-      var n = nr(c.niveau);
-      if (n == null) return;
-      if (uit.klasse == null || n > uit.klasse) { uit.klasse = n; uit.namen = []; uit.redenen = []; }
-      if (n !== uit.klasse) return;
-      lijst(c.kolommen).forEach(function (e) {
-        if (e.kolom && e.kolom.naam) uit.namen.push(e.kolom.naam);
-        lijst(e.redenen).forEach(function (t) { if (t && uit.redenen.indexOf(t) < 0) uit.redenen.push(t); });
-      });
-    });
-    return uit;
-  }
-
-  function opsomming(namen) {
-    return namen.slice(0, 6).join(', ') + (namen.length > 6 ? ' en ' + (namen.length - 6) + ' andere' : '');
-  }
-
   // Soorten gegevens van de kolommen voor de matrix. Koppelsleutels (kruisbesmetting) die de kolom op klasse 3 brengen
   // zonder dat een soort dat al doet, tellen als identificatienummer (D3).
   function matrixDatasoorten(state, g) {
@@ -96,45 +48,17 @@
     return uit;
   }
 
-  // { niveau: 0..4 of null, bron: 'matrix' | 'formule' | 'gegevens' | 'geen', redenen: [..], uitkomst, invoer, gegevens }
+  // { niveau: 0..4 of null, bron: 'matrix' | 'geen', redenen: [..], gegevens }
   // Bij bron 'matrix': niveau is de eis; verder streef, uitleg (gewone taal), twijfel, K, D, bepalend en matrix (het volledige resultaat).
+  // Zonder tendersoort en zonder gegevens is er geen voorstel (bron 'geen').
   function voorstel(state) {
     var a = (state && state.aankoop) || {};
     var g = gegevensHoogste(state || {});
     var heeftGegevens = lijst(state && state.kolommen).filter(Boolean).length > 0;
-    if (CS.matrix && CS.matrixRegels && (a.tender || heeftGegevens)) {
-      var m = CS.matrix.voorstel({ tender: a.tender, datasoorten: matrixDatasoorten(state, g), organisatieGroep: a.organisatieGroep });
-      return { niveau: m.eis, streef: m.streef, uitleg: m.uitleg, twijfel: m.twijfel, K: m.K, D: m.D, bepalend: m.bepalend, bron: 'matrix',
-        redenen: m.redenen, matrix: m, uitkomst: null, invoer: null, gegevens: g };
-    }
-    var inv = kalibratieInvoer(a.tender, a.organisatieGroep, g.klasse);
-    if (inv && CS.sealformule) {
-      var u = null;
-      try { u = CS.sealformule.bereken(inv); } catch (e) { u = null; }
-      if (u && u.streefniveau != null) {
-        var tabel = kalibratieInvoer(a.tender, a.organisatieGroep, null);
-        var redenen = [];
-        if (u.bepalend.length) redenen.push('Bepaald door: ' + u.bepalend.join(', ') + '.');
-        var gezien = {};
-        CS.sealformule.DOELEN.forEach(function (d) {
-          var n = u.per_doel[d];
-          if (n === u.streefniveau && u.redenen[d] && !gezien[u.redenen[d]]) { gezien[u.redenen[d]] = true; redenen.push(d + ': ' + u.redenen[d] + '.'); }
-        });
-        if (g.klasse != null && g.klasse > tabel.gegevens) {
-          redenen.push('Uw gegevens verhogen de factor gegevens van ' + tabel.gegevens + ' naar ' + g.klasse + (g.namen.length ? ', bepaald door ' + opsomming(g.namen) : '') + '.');
-          g.redenen.slice(0, 4).forEach(function (t) { redenen.push(t); });
-        }
-        u.waarschuwingen.forEach(function (t) { redenen.push(t); });
-        return { niveau: u.streefniveau, bron: 'formule', redenen: redenen, uitkomst: u, invoer: inv, gegevens: g };
-      }
-    }
-    // Geen kalibratie voor deze tendersoort: het hoogste niveau van de gegevens, zoals de indeling dat bepaalt.
-    var h = indelingHoogste(state || {});
-    if (h.klasse != null) {
-      return { niveau: h.klasse, bron: 'gegevens', uitkomst: null, invoer: null, gegevens: h,
-        redenen: h.redenen.slice(0, 8) };
-    }
-    return { niveau: null, bron: 'geen', redenen: [], uitkomst: null, invoer: null, gegevens: g };
+    if (!a.tender && !heeftGegevens) return { niveau: null, bron: 'geen', redenen: [], gegevens: g };
+    var m = CS.matrix.voorstel({ tender: a.tender, datasoorten: matrixDatasoorten(state, g), organisatieGroep: a.organisatieGroep });
+    return { niveau: m.eis, streef: m.streef, uitleg: m.uitleg, twijfel: m.twijfel, K: m.K, D: m.D, bepalend: m.bepalend, bron: 'matrix',
+      redenen: m.redenen, matrix: m, gegevens: g };
   }
 
   function zelfVan(state) {
@@ -214,7 +138,6 @@
     return r;
   }
 
-  CS.niveau = { SOORT_ORGANISATIE: SOORT_ORGANISATIE, soortOrganisatie: soortOrganisatie, kalibratieInvoer: kalibratieInvoer, gegevensHoogste: gegevensHoogste,
-    voorstel: voorstel, zorg: zorg, bevestig: bevestig, kies: kies, verlaag: verlaag, selectieInvoer: selectieInvoer, selecteer: selecteer, kolommen: kolommen, zelfVan: zelfVan };
+  CS.niveau = { gegevensHoogste: gegevensHoogste, voorstel: voorstel, zorg: zorg, bevestig: bevestig, kies: kies, verlaag: verlaag, selectieInvoer: selectieInvoer, selecteer: selecteer, kolommen: kolommen, zelfVan: zelfVan };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.niveau;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

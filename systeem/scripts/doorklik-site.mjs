@@ -4,7 +4,7 @@
 //
 // Gebruik (vanuit systeem/):
 //   npm run doorklik:site
-//   npm run doorklik:site -- --casus bag --route zelf --breedte 390 --uit /tmp/fotos
+//   npm run doorklik:site -- --casus bag --route gegevens --breedte 390 --uit /tmp/fotos
 //   npm run doorklik:site -- --root /pad/naar/andere/checkout     (test de site van een andere checkout)
 //   npm run doorklik:site -- --hulp
 //
@@ -37,18 +37,18 @@ import { fileURLToPath } from 'node:url';
 // Standaardselectie als je niets meegeeft.
 const STANDAARD = {
   casussen: ['bag', 'zaaksysteem'],
-  routes: ['gegevens', 'zelf'],
+  routes: ['gegevens'],
   breedtes: [390, 1280],
 };
 
 // Casuswaarden die site/js/casussen.js niet geeft (daar staat `selectie` alleen bij sommige casussen).
-// Dit zijn AANNAMES VAN DE TEST, alleen om door de route "Ik weet het niveau al" te komen.
+// Dit zijn AANNAMES VAN DE TEST, alleen om zelf een niveau te kunnen kiezen als de site geen voorstel doet.
 const CASUS_AANNAMES = {
   zaaksysteem: { niveau: 3, scope: 'saas', omvang: 'klein' }, // zelfde als het voorbeeld in systeem/KOPPELING-SITE.md
   standaard: { niveau: 2, scope: 'saas', omvang: 'klein' },
 };
 
-// De twee hoofdroutes van de site. Beide eindigen op het resultaatscherm (stap "resultaat", zelfResultaat in schermen-b.js).
+// De route van de site. Ze eindigt op het resultaatscherm (stap "resultaat", zelfResultaat in schermen-b.js).
 const ROUTES = {
   gegevens: {
     naam: 'Probeer een voorbeeld',
@@ -66,24 +66,6 @@ const ROUTES = {
             { doe: 'klik', selector: '[data-niveau-actie="kies"]', tekst: /Kies dit niveau/i, gaatVerder: true },
           ],
         },
-      ],
-    },
-  },
-  zelf: {
-    naam: 'Ik weet het niveau al',
-    // Sinds 92abeee toont de site deze ingang alleen als CS.toonIngangen waar is, en dat staat nergens aan.
-    // De test zet de vlag in de pagina aan om de route en het paneel bij deze ingang te blijven testen; zolang de site
-    // het zelf niet doet, meldt het rapport dat als INFO.
-    vlag: 'toonIngangen',
-    begin: [{ doe: 'klik', selector: '#knop-volgende', tekst: /^Start$/i }],
-    perScherm: {
-      aankoop: [
-        { doe: 'typ', label: /Voor welke organisatie werkt u/i, tekst: '{organisatie}' },
-        { doe: 'kies', label: /Waarvoor is de tender/i, waarde: '{tender}' },
-        { doe: 'vink', label: /Ik weet het niveau of profiel al/i, aan: true },
-        { doe: 'kies', label: /^SEAL-niveau of profiel$/i, waarde: 'seal{niveau}' },
-        { doe: 'kies', label: /^Scope$/i, waarde: '{scope}' },
-        { doe: 'kies', label: /^Omvang$/i, waarde: '{omvang}', optioneel: true },
       ],
     },
   },
@@ -212,7 +194,7 @@ const HULPTEKST = `Doorkliktest van de site in Chrome headless (zonder npm-afhan
   npm run doorklik:site -- [opties]
 
   --casus a,b        casussen op id of deel van de titel (standaard: ${STANDAARD.casussen.join(',')})
-  --route a,b        ${Object.entries(ROUTES).map(([k, r]) => `${k} (${r.naam})`).join(', ')} (standaard: beide)
+  --route a,b        ${Object.entries(ROUTES).map(([k, r]) => `${k} (${r.naam})`).join(', ')} (standaard: ${STANDAARD.routes.join(',')})
   --breedte a,b      breedtes in px (standaard: ${STANDAARD.breedtes.join(',')})
   --uit <map>        map voor screenshots en rapport.json (standaard: een nieuwe tijdelijke map buiten de repo)
   --root <pad>       start de server van een andere checkout (standaard: deze repo)
@@ -325,6 +307,8 @@ async function startChrome(pad, zichtbaar) {
     '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-component-update',
     '--disable-sync', '--disable-extensions', '--disable-default-apps', '--mute-audio', '--hide-scrollbars',
     '--disable-features=Translate,MediaRouter,OptimizationHints', '--password-store=basic', '--use-mock-keychain',
+    // De runs draaien tegelijk: een pagina op de achtergrond moet gewoon blijven tekenen.
+    '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
   ];
   if (!zichtbaar) args.unshift('--headless=new');
   args.push('about:blank');
@@ -514,9 +498,9 @@ class Tabblad {
       const v = this.verzoeken.get(p.requestId);
       if (v && v.status >= 400 && !ALGEMEEN.negeerVerzoeken.some((r) => r.test(v.pad))) run.netwerk.push({ ...v, fout: `HTTP ${v.status}` });
       // Onthoud welke ids deze test aanmaakte, om hun sessiebestanden na afloop te wissen.
-      const id = v && v.pad.match(/^\/api\/(?:meetbaar|analyses)\/([^/]+)/);
+      const id = v && v.pad.match(/^\/api\/meetbaar\/([^/]+)/);
       if (id) AANGEMAAKT.add(decodeURIComponent(id[1]));
-      if (v && v.methode === 'POST' && /^\/api\/(meetbaar|analyses)$/.test(v.pad) && v.status < 300) {
+      if (v && v.methode === 'POST' && v.pad === '/api/meetbaar' && v.status < 300) {
         this.stuur('Network.getResponseBody', { requestId: p.requestId })
           .then((b) => { const d = JSON.parse(b.base64Encoded ? Buffer.from(b.body, 'base64').toString('utf8') : b.body); if (d && d.id) AANGEMAAKT.add(String(d.id)); })
           .catch(() => {})
@@ -577,6 +561,21 @@ class Tabblad {
       await slaap(50);
     }
     return false;
+  }
+
+  // Wacht op het zichtbare resultaat: geen verzoek meer open en het beeld (scrollstand, hoogte, tekst, focus) staat stil.
+  async wachtOpBeeld(max = 20000) {
+    const beeld = () => this.evalueer(async () => {
+      await tweeFrames();
+      return [window.scrollY, document.body.scrollHeight, norm(document.body.innerText), beschrijf(document.activeElement)].join('|');
+    });
+    let vorig = await beeld();
+    await this.wachtTot(async () => {
+      const nu = await beeld();
+      const stil = !this.open.size && nu === vorig;
+      vorig = nu;
+      return stil;
+    }, { ms: max, elke: 30 });
   }
 
   async ga(url) {
@@ -849,7 +848,7 @@ async function loopRoute(tab, run, basis, casus) {
   run.pass(`route begint (${route.naam})`, `naar scherm ${eerste.stap}`);
   info = eerste;
   for (let n = 0; n < SITE.maxSchermen; n++) {
-    await tab.wachtNetwerkStil(300, 5000);
+    await tab.wachtOpBeeld(5000);
     run.schermen.push(info);
     tab.stap = `scherm ${info.stap}`;
     if (info.stap === SITE.resultaatStap) break;
@@ -1057,9 +1056,7 @@ async function klikEnMeet(tab, run, spec, ctx, anker, naam, optioneel = false) {
     run.fail(label, `klik op ${voor.beschrijving} kwam aan op ${k.op}${voor.raak ? '' : ` (bovenop het klikpunt lag ${voor.boven})`}`);
     return false;
   }
-  await slaap(250);
-  await tab.wachtNetwerkStil(400, 20000);
-  await slaap(200);
+  await tab.wachtOpBeeld();
   const na = await tab.meetNa(ctx, anker);
   const dy = na.scrollY - voor.scrollY;
   // Toetsenbord en schermlezer: na een klik in het paneel moet de focus in het paneel blijven, niet terugvallen op <body>.
@@ -1092,20 +1089,13 @@ async function draaiRun(cdp, basis, casus, route, breedte, uitMap, opties) {
   await fs.mkdir(run.map, { recursive: true });
   // Elke run een eigen, lege browsercontext: geen localStorage of sessionStorage van een vorige run.
   const { browserContextId } = await cdp.stuur('Target.createBrowserContext', { disposeOnDetach: true });
-  const { targetId } = await cdp.stuur('Target.createTarget', { url: 'about:blank', browserContextId });
+  // newWindow: de runs draaien tegelijk, en een tabblad op de achtergrond tekent geen frames.
+  const { targetId } = await cdp.stuur('Target.createTarget', { url: 'about:blank', browserContextId, newWindow: true });
   const { sessionId } = await cdp.stuur('Target.attachToTarget', { targetId, flatten: true });
   const tab = new Tabblad(cdp, sessionId, run, [new URL(basis).host]);
   const t0 = Date.now();
   try {
     await tab.begin(breedte);
-    const vlag = ROUTES[route].vlag;
-    if (vlag) {
-      // Zet een verborgen ingang aan vóór de scripts van de site laden (alle bestanden doen `root.CS = root.CS || {}`).
-      await tab.stuur('Page.addScriptToEvaluateOnNewDocument', { source: `window.CS = window.CS || {}; window.CS[${JSON.stringify(vlag)}] = true;` });
-      if (!opties.siteVlaggen[vlag]) {
-        run.info(`ingang "${ROUTES[route].naam}" is in de site verborgen`, `CS.${vlag} staat nergens aan, dus gebruikers zien deze ingang niet; de test zette hem aan`);
-      }
-    }
     const ok = await loopRoute(tab, run, basis, casus);
     if (ok && opties.paneel) {
       await testPaneel(tab, run);
@@ -1147,10 +1137,8 @@ async function haalCasussen(cdp, basis) {
   try {
     await Promise.all([tab.stuur('Page.enable'), tab.stuur('Runtime.enable')]);
     await tab.ga(`${basis}/`);
-    // De casussen en de vlaggen die de site zelf zet (zonder hulp van de test).
-    const vlaggen = [...new Set(Object.values(ROUTES).map((r) => r.vlag).filter(Boolean))];
-    return await tab.wachtTot(() => tab.evalueer((vlaggen) => (window.CS && Array.isArray(CS.casussen)
-      ? { casussen: JSON.parse(JSON.stringify(CS.casussen)), vlaggen: Object.fromEntries(vlaggen.map((v) => [v, CS[v] === true])) } : null), vlaggen), { ms: 10000 });
+    return await tab.wachtTot(() => tab.evalueer(() => (window.CS && Array.isArray(CS.casussen)
+      ? { casussen: JSON.parse(JSON.stringify(CS.casussen)) } : null)), { ms: 10000 });
   } finally {
     tab.sluit();
     await cdp.stuur('Target.closeTarget', { targetId }).catch(() => {});
@@ -1250,21 +1238,16 @@ async function hoofd() {
 
   const site = await haalCasussen(cdp, basis);
   if (!site) throw new Error('CS.casussen niet gevonden in de site.');
-  opties.siteVlaggen = site.vlaggen;
   const gekozen = kies(site.casussen, opties.casussen).map(casusWaarden);
-  const runs = [];
-  for (const c of gekozen) {
-    for (const route of opties.routes) {
-      for (const b of opties.breedtes) {
-        process.stdout.write(`… ${c.id} · ${ROUTES[route].naam} · ${b} px`);
-        const run = await draaiRun(cdp, basis, c, route, b, uit, opties);
-        run.casusWaarden = c;
-        const nFail = run.controles.filter((x) => x.status === 'FAIL').length;
-        process.stdout.write(`  ${nFail ? `${nFail} FAIL` : 'ok'} (${run.duur} s)\n`);
-        runs.push(run);
-      }
-    }
-  }
+  // Alle runs tegelijk (elk in een eigen browsercontext); het rapport houdt de volgorde casus, route, breedte.
+  const combinaties = gekozen.flatMap((c) => opties.routes.flatMap((route) => opties.breedtes.map((b) => ({ c, route, b }))));
+  const runs = await Promise.all(combinaties.map(async ({ c, route, b }) => {
+    const run = await draaiRun(cdp, basis, c, route, b, uit, opties);
+    run.casusWaarden = c;
+    const nFail = run.controles.filter((x) => x.status === 'FAIL').length;
+    console.log(`… ${c.id} · ${ROUTES[route].naam} · ${b} px  ${nFail ? `${nFail} FAIL` : 'ok'} (${run.duur} s)`);
+    return run;
+  }));
   const info = { basis, root: opties.url ? opties.url : opties.root, uit };
   console.log(rapport(runs, info));
   const json = runs.map(({ pass, fail, skip, oordeel, ...rest }) => rest);

@@ -66,10 +66,6 @@ def url_rechtspraak(rechtsgebied, sinds, maximum=30):
     return RECHTSPRAAK + '/zoeken?' + q
 
 
-def url_rechtspraak_meta(ecli):
-    return RECHTSPRAAK + '/content?id=%s&return=META' % ecli
-
-
 # ---- parsers ----
 def parse_bwb(xml_tekst, sinds='0000-00-00'):
     """BWB-SRU: één signaal per toestand die ingaat op of na `sinds`."""

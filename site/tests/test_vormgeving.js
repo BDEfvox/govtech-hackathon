@@ -1,10 +1,12 @@
 // Vormgeving van de wizard, zonder browser: schil, stylesheets, lettertype, contrast en de losse versie in dist/.
 // Draaien vanuit site/: node tests/test_vormgeving.js
 'use strict';
+var assert = require('assert');
 var fs = require('fs');
 var path = require('path');
+var H = require('./hulp');
 
-var root = path.join(__dirname, '..');
+var root = H.SITE_DIR;
 var STIJLEN = ['stijl.css', 'stijl-formulier.css', 'stijl-inhoud.css', 'stijl-paneel.css'];
 var ID_LIJST = ['titel', 'voortgang', 'stapinfo', 'bevestiging', 'fouten', 'scherm', 'knoppen', 'regelstatus',
   'opnieuw-link', 'archief-link', 'merk-link', 'naar-boven', 'inhoud'];
@@ -171,8 +173,10 @@ paar('--link', '#ffffff', 4.5);
 ['--knop', '--knop-hover', '--logoblauw'].forEach(function (achter) { paar('#ffffff', achter, 4.5); });
 paar('--rand-invoer', '#ffffff', 3);
 
-// 8 en 9. De losse versie.
-var dist = lees('dist/index.html');
+// 8 en 9. De losse versie. dist/ is bouwuitvoer en staat niet in git: deze controles draaien alleen
+// als de pagina gebouwd is (python3 site/bouw.py). De CI bouwt eerst en draait dan deze test.
+var dist = bestaat('dist/index.html') ? lees('dist/index.html') : null;
+if (dist === null) console.log('dist/index.html is niet gebouwd; de controles op de losse versie zijn overgeslagen.');
 if (dist !== null) {
   ['<link rel="stylesheet"', '<script src=', 'url("lettertypen/'].forEach(function (verboden) {
     var i = dist.indexOf(verboden);
@@ -191,6 +195,7 @@ if (dist !== null) {
   });
 }
 
-fouten.forEach(function (f) { console.log('MISLUKT: ' + f); });
-console.log(ok + ' geslaagd, ' + fouten.length + ' mislukt');
-process.exit(fouten.length ? 1 : 0);
+H.test('vormgeving: alle ' + ok + ' controles geslaagd', function () {
+  assert.strictEqual(fouten.length, 0, fouten.join('\n  '));
+});
+H.klaar('test_vormgeving');

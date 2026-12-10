@@ -2,10 +2,9 @@
 // Terugkoppeling naar het Kantoor: pure functies in js/kantoor.js.
 var assert = require('assert');
 var path = require('path');
-require(path.join(__dirname, '..', 'js', 'kantoor.js'));
-var K = globalThis.CS.kantoor;
-var n = 0;
-function test(naam, f) { f(); n++; console.log('ok: ' + naam); }
+var H = require('./hulp');
+var K = H.laad(['hulp', 'kantoor']).kantoor;
+var test = H.test;
 var CTX = { tendersoort: 'ict-saas', organisatie: 'Gemeente Test', sealNiveau: 3 };
 function weg(w, extra) { return K.weghalen(w, Object.assign({ eisId: 'e1', titel: 'Eis een', keuze: 'tender', toelichting: 'Past niet bij deze tender.', context: CTX }, extra || {}), { nu: '2026-01-01T10:00:00Z' }); }
 
@@ -162,4 +161,4 @@ test('exportJson uit de site wordt door het Python-commando van Wetwacht aanvaar
   ids.forEach(function (i) { assert.strictEqual(v[i].status, 'open'); assert.strictEqual(v[i].herkomst, 'ambtenaar'); assert.strictEqual(v[i].richtlijnen, 'Test'); });
   fs.rmSync(dir, { recursive: true, force: true });
 });
-console.log(n + ' tests geslaagd');
+H.klaar('test_kantoor');

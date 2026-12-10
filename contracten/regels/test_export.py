@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
 """Export en de vierde casus: elke casus levert een set, de export bevat elke gekozen eis en elke afvaller-reden."""
-import os, yaml
+import os, sys, yaml
+HIER = os.path.dirname(os.path.abspath(__file__))
+if HIER not in sys.path:
+    sys.path.insert(0, HIER)
 import selecteer as S
 import maak_casussen as M
 import exporteer as E
 
-HIER = os.path.dirname(os.path.abspath(__file__))
 CASUS = yaml.safe_load(open(os.path.join(HIER, 'casussen.yaml'), encoding='utf-8'))
 
 

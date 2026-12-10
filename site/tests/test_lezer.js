@@ -1,9 +1,11 @@
 // Draai met: node tests/test_lezer.js   (maak eerst fixtures: python3 tests/maak_fixtures.py)
+'use strict';
 var assert = require('assert');
 var fs = require('fs');
 var path = require('path');
-require('../js/lezer.js');
-var L = globalThis.CS.lezer;
+var H = require('./hulp');
+var L = H.laad(['lezer']).lezer;
+var test = H.test;
 var DIR = path.join(__dirname, 'fixtures');
 
 function bestand(naam, nieuweNaam) {
@@ -17,9 +19,6 @@ async function fout(naam, deel, nieuweNaam) {
 }
 function geenGeheim(res) { assert(!/GEHEIM/.test(JSON.stringify(res)), 'gegevens lekken naar resultaat'); }
 function heeft(res, deel) { return res.waarschuwingen.some(function (w) { return w.indexOf(deel) >= 0; }); }
-
-var tests = [];
-function test(naam, f) { tests.push([naam, f]); }
 
 test('xlsx: bladen, lege rijen/kolommen, rich text, entiteiten, privacy', async function () {
   var r = await lees('meerdere.xlsx');
@@ -113,12 +112,4 @@ test('API-vorm', function () {
   assert.strictEqual(typeof L.leesKoppen, 'function');
 });
 
-(async function () {
-  var mislukt = 0;
-  for (var i = 0; i < tests.length; i++) {
-    try { await tests[i][1](); console.log('ok   ' + tests[i][0]); }
-    catch (e) { mislukt++; console.log('FOUT ' + tests[i][0] + '\n     ' + (e && e.stack || e)); }
-  }
-  console.log(mislukt ? mislukt + ' test(s) mislukt' : 'Alle ' + tests.length + ' tests geslaagd');
-  process.exit(mislukt ? 1 : 0);
-})();
+H.klaar('test_lezer');

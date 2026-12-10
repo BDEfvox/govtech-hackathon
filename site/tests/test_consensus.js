@@ -1,11 +1,8 @@
 'use strict';
 var assert = require('assert');
-var path = require('path');
-var root = path.join(__dirname, '..');
-['regels', 'tendersoorten', 'indeling', 'consensus'].forEach(function (f) { require(path.join(root, 'js', f + '.js')); });
-var CS = globalThis.CS, C = CS.consensus;
-var n = 0;
-function test(naam, fn) { try { fn(); n++; } catch (e) { console.error('MISLUKT: ' + naam + '\n  ' + (e && e.stack)); process.exitCode = 1; } }
+var H = require('./hulp');
+var CS = H.laad(['hulp', 'regels', 'tendersoorten', 'indeling', 'consensus']), C = CS.consensus;
+var test = H.test;
 var ITEMS = C.items();
 function alles(b, i, v, k) {
   var a = {};
@@ -130,4 +127,4 @@ test('vastgesteld bevat datum, namen en team; standaardwaarden en afwijking', fu
   var imp = C.exporteer(o);
   assert.strictEqual(JSON.parse(imp).vastgesteld.team, 'Team Informatiebeveiliging');
 });
-console.log(n + ' tests geslaagd');
+H.klaar('test_consensus');
