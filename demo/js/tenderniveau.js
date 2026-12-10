@@ -113,9 +113,10 @@
   function matrixTabel(v) {
     var t = CS.matrix.tabel();
     return '<table class="tn-matrix"><caption>Rij: hoe lang kan uw organisatie zonder deze dienst. Kolom: wat kan iemand met de gegevens.</caption>' +
-      '<tr><th></th>' + t.kolommen.map(function (k) { return '<th scope="col">' + esc(k.label) + '</th>'; }).join('') + '</tr>' +
-      t.rijen.slice().reverse().map(function (r) {
-        return '<tr><th scope="row">' + esc(r.label) + '</th>' + r.cellen.map(function (c) {
+      '<tr><th></th>' + t.kolommen.map(function (k) { return '<th scope="col"><strong>D' + k.d + '</strong><br>' + esc(k.label) + '</th>'; }).join('') + '</tr>' +
+      // K1 bovenaan, K4 onderaan; D1 links, D4 rechts (wens Octavian 10 dec).
+      t.rijen.slice().sort(function (a, b) { return a.k - b.k; }).map(function (r) {
+        return '<tr><th scope="row"><strong>K' + r.k + '</strong><br>' + esc(r.label) + '</th>' + r.cellen.map(function (c) {
           var hier = v && r.k === v.K && c.d === v.D;
           return '<td' + (hier ? ' class="hier" aria-label="Uw tender"' : '') + '>SEAL ' + c.eis + (c.streef > c.eis ? ' (' + c.streef + ')' : '') + '</td>';
         }).join('') + '</tr>';
