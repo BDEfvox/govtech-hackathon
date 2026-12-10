@@ -1,6 +1,6 @@
 # Controle: backend, uitlegpagina en zijsystemen tegen het idee
 
-**Historisch.** Stand `bfd68d4`. De lokale server levert inmiddels de Proef-modules. Zie het [overzicht van open punten](../open-punten.md).
+> **Historisch.** Stand 10 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../../sites/README.md)). De lokale server levert inmiddels de Proef-modules. Zie het [overzicht van open punten](../open-punten.md).
 
 Stand: `origin/main` op `bfd68d4` (Merge PR #47), gecontroleerd op 10 dec 2026 tussen 01:35 en 02:20.
 Alleen gelezen en gedraaid; niets in git gewijzigd. Generatoren en demo's draaiden in een kopie buiten de repo.

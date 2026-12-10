@@ -1,5 +1,7 @@
 # Open punten voor demo en inlevering
 
+> **Historisch.** Stand 10 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../sites/README.md)). De statussen in dit overzicht geven de stand van 9 en 10 december 2026 weer.
+
 > **Let op:** dit overzicht is opgesteld op 10 dec om 02:25, vóór de refactor (PR #50), het samenvoegen van alle PR's (PR #74) en de verhuizing naar `sites/` (PR #83). Een deel van de punten is inmiddels opgelost. Controleer een punt in de code voordat je erop bouwt.
 
 ## 0. Bekende beperking in de actieve demo (10 dec, besloten: niet aanpassen vóór de inlevering)
@@ -132,11 +134,11 @@ Bij vrije tekst kan de eenvoudige site een andere soort of D kiezen. In de herha
 
 | PR | Raakt | Stand |
 |---|---|---|
-| [PR 39](https://github.com/BDEfvox/govtech-hackathon/pull/39) | Kantoor-backend, besluiten teruglezen op eenvoudige site, definitief pas na rechtmatigheid, echte docx, tabel met wettelijk minimum. | Open als concept. Het rapport zag een conflict in `sites/wizard/bouw.py` op de toenmalige main. D per catalogus-item wordt nergens gebruikt, K en D per tendersoort zijn gelijk. D-patches raken dezelfde regels. [Site §D](controles/werking-site.md#d-de-niet-gemergde-branches-van-de-teamgenoot), [Systeem §C](controles/werking-systeem.md#c-de-twee-open-branches), [D §9](controles/d-per-gegevenssoort.md#9-pr-39-originclaudeproject-thread-c4x8p2-tegenover-main) |
-| [PR 42](https://github.com/BDEfvox/govtech-hackathon/pull/42) | K×D in het systeem, eis/streef en SEAL-eisen per doel. | Open. Het rapport zag een conflict in Proef-CSS. Profiel volgt de matrix, selectie nog het bestaande niveau (BAG 3 tegenover 2). Of dit een wettelijke ondergrens vult is **niet nagegaan** door de rapporten. [Systeem §C](controles/werking-systeem.md#c-de-twee-open-branches), [Casussen §5–6](controles/matrix-gelijk-in-alle-systemen.md#5-casussen-tegen-de-documenten) |
-| [PR 40](https://github.com/BDEfvox/govtech-hackathon/pull/40) | Bron per eis, afvallers met reden, echte docx op eenvoudige site. | Open als concept. De sitecontrole noemt de branch en zag toen geen conflict met main. Wel overlap met PR 39 in eenvoudige site, CSS, docx en gebouwde HTML. Actuele samenvoegbaarheid **niet nagegaan**. [Site §A8, D](controles/werking-site.md#d-de-niet-gemergde-branches-van-de-teamgenoot) |
+| [PR 39](https://github.com/BDEfvox/govtech-hackathon/pull/39) | Kantoor-backend, besluiten teruglezen op eenvoudige site, definitief pas na rechtmatigheid, echte docx, tabel met wettelijk minimum. | Open als concept. Het rapport zag een conflict in `sites/wizard/bouw.py` op de toenmalige main. D per catalogus-item wordt nergens gebruikt, K en D per tendersoort zijn gelijk. D-patches raken dezelfde regels. [Site §D](controles/werking-site.md#d-de-twee-branches-vóór-de-samenvoeging), [Systeem §C](controles/werking-systeem.md#c-de-twee-branches-vóór-de-samenvoeging), [D §9](controles/d-per-gegevenssoort.md#9-pr-39-originclaudeproject-thread-c4x8p2-tegenover-main) |
+| [PR 42](https://github.com/BDEfvox/govtech-hackathon/pull/42) | K×D in het systeem, eis/streef en SEAL-eisen per doel. | Open. Het rapport zag een conflict in Proef-CSS. Profiel volgt de matrix, selectie nog het bestaande niveau (BAG 3 tegenover 2). Of dit een wettelijke ondergrens vult is **niet nagegaan** door de rapporten. [Systeem §C](controles/werking-systeem.md#c-de-twee-branches-vóór-de-samenvoeging), [Casussen §5–6](controles/matrix-gelijk-in-alle-systemen.md#5-casussen-tegen-de-documenten) |
+| [PR 40](https://github.com/BDEfvox/govtech-hackathon/pull/40) | Bron per eis, afvallers met reden, echte docx op eenvoudige site. | Open als concept. De sitecontrole noemt de branch en zag toen geen conflict met main. Wel overlap met PR 39 in eenvoudige site, CSS, docx en gebouwde HTML. Actuele samenvoegbaarheid **niet nagegaan**. [Site §A8, D](controles/werking-site.md#d-de-twee-branches-vóór-de-samenvoeging) |
 
-De workflow verwijst ook naar PR 14 voor Wetwacht. Die is samengevoegd. De planning staat nog op handmatig. [Workflow §Het Kantoor](workflow/README.md#het-kantoor), [PR 14](https://github.com/BDEfvox/govtech-hackathon/pull/14)
+De workflow verwijst ook naar PR 14 voor Wetwacht. Die is samengevoegd. De planning staat nog op handmatig. [Workflow §Het Kantoor](workflow/README.md#het-kantoor-concept), [PR 14](https://github.com/BDEfvox/govtech-hackathon/pull/14)
 
 ## 8. Niet gecontroleerd
 

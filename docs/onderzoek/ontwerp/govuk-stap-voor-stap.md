@@ -1,5 +1,7 @@
 # Stap voor stap door een lange aanvraag: GOV.UK en NL Design System
 
+> **Historisch.** Stand 10 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../../../sites/README.md)).
+
 Gelezen en opgemeten op 10 december 2026. Vraag: hoe leid je iemand zonder vakkennis zonder fouten door een lange taak, en wat is daarover gemeten?
 Rollen: **A** = ambtenaar die inkoopt, **J** = jurist van de organisatie, **K** = jurist van het Kantoor met een wachtrij.
 

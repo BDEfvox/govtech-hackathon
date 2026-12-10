@@ -1,5 +1,7 @@
 # Controle D-waarden: per gegevenssoort, per tendersoort en de weg in de site
 
+> **Historisch.** Stand 10 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../../sites/README.md)).
+
 **Stand 10 december 2026.** De kern verhoogt D voor onder meer `ict-zaak`, `ict-m365`, `ict-burgerzaken`, `ict-iam`, `vei-crisis` en `ws-scada`. Zie [de correcties in de kern](../../kern/gegevens/correcties.yaml). De brontabellen en de matrixregels van de demo en wizard bevatten deze correcties nog niet.
 
 Stand: `origin/main` op commit `bfd68d4` (opgehaald 10 dec 2026, 01:30). Alleen gelezen: niets in de repo gewijzigd, niets gecommit. Opgesteld met hulp van AI; geen juridisch advies.

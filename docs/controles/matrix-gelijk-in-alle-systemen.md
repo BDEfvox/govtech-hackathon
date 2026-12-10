@@ -1,6 +1,6 @@
 # Controle: rekent elk systeem hetzelfde SEAL-niveau uit, en kloppen de casussen met de documenten?
 
-**Historisch.** Stand `bfd68d4`. De demo is nu de enige [actieve site](../../sites/README.md) en de [verdeling per tender](../../seal-formule/verdeling-matrix.md) is berekend.
+> **Historisch.** Stand 10 december 2026. Paden en aantallen kunnen verouderd zijn: `sites/wizard/` is op 10 december 2026 verwijderd (zie [sites/README.md](../../sites/README.md)). De [verdeling per tender](../../seal-formule/verdeling-matrix.md) is berekend.
 
 Stand: `origin/main` = `bfd68d4` (10 dec 2026, 01:19). PR 42: `origin/t3/seal-level-requirements` = `2e5fea0` (6 commits achter main, 59 voor). Alleen gelezen; `git status` is na afloop leeg. Scripts staan in de bijlage.
 
