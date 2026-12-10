@@ -147,7 +147,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .btn.rond.sm{width:var(--knop-klein)}
 .btn[disabled],.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed}
 .btn[disabled]:hover,.btn[aria-disabled=true]:hover{background:transparent}
-.btn.prim[disabled]:hover,.btn.pf-prim[disabled]:hover{background:var(--prim)}
+.btn.prim[disabled]:hover,.btn.pf-prim[disabled]:hover,.btn.prim[aria-disabled=true]:hover,.btn.pf-prim[aria-disabled=true]:hover{background:var(--prim)}
+.btn.zacht[disabled]:hover,.btn.zacht[aria-disabled=true]:hover{background:var(--laag2)}
 .btn svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .btn.sm svg{width:14px;height:14px}
 
@@ -265,6 +266,10 @@ details.uitleg>summary:hover{background:var(--laag2);color:var(--ink)}
 @media (forced-colors:active){
   .card,.keuze,.blok,.sug,.seg-c{border:1px solid CanvasText}
   .seg-c button[aria-pressed=true],.seg-c button[aria-selected=true],.ctabs button[aria-selected=true]{outline:2px solid Highlight;outline-offset:-2px}
+  .seg-c button[aria-pressed=true]:focus-visible,.seg-c button[aria-selected=true]:focus-visible,.ctabs button[aria-selected=true]:focus-visible{outline:2px dashed CanvasText;outline-offset:-4px}
+  .btn[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}
+  .voortgang{border:1px solid CanvasText}
+  .voortgang i{forced-color-adjust:none;background:Highlight}
 }
 
 /* ---------- hulpjes ---------- */
