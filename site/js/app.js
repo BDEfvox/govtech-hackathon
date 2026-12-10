@@ -171,9 +171,7 @@
     opnieuw(bevestigd) {
       if (bevestigd === true) doeOpnieuw();
       else vraagOpnieuw();
-    },
-
-    esc
+    }
   };
 
   // ---------- schermwissel ----------
