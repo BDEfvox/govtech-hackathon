@@ -269,7 +269,7 @@ const eisenTekst = (d) => aantalGekozen(d) + ' eisen gekozen, ' + (d.eisen.lengt
 
 export function beginDossier(bundel, reken, invoer, door, opties = {}) {
   const wie = controleerDoor(door);
-  const leeg = { vorm: 1, id: tekstVan(opties.id) || 'dossier-' + wie.wanneer.replace(/\D/g, '').slice(0, 14), bundel: bundel.versie, status: 'concept',
+  const leeg = { vorm: 1, id: tekstVan(opties.id) || 'dossier-' + wie.wanneer.replace(/\D/g, '').slice(0, 17), bundel: bundel.versie, status: 'concept',
     invoer: voegInvoerSamen(bundel, legeInvoer(), invoer), niveau: null, eisen: [], wijzigingen: [],
     bibliotheekstand: kopie(opties.bibliotheekstand || {}), logboek: [], poort: { mag: false, redenen: [] } };
   log(leeg, wie.rol, wie.wie, wie.wanneer, 'begonnen', 'Dossier begonnen.');

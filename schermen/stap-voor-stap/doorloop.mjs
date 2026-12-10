@@ -408,9 +408,9 @@ async function kantoorRonde(chrome, t, url) {
   await besluit(toevoeging, 'goedgekeurd', 'Redelijke eis voor deze tender.');
   await t.tot("document.getElementById('zaken').textContent.includes('Besloten: goedgekeurd')");
   controleer((await dossierUit(t)).wijzigingen.some((w) => w.soort === 'toevoegen' && w.status === 'goedgekeurd'), 'besluit uit het andere tabblad komt vanzelf in dossier en scherm');
-  const eerste = await t.js("localStorage.getItem('inkooptafel-v1')");
+  const eerste = await t.js("JSON.stringify(Opslag.stand())");
   await wacht(300);
-  controleer(eerste === await t.js("localStorage.getItem('inkooptafel-v1')"), 'twee tabbladen blijven niet naar elkaar schrijven');
+  controleer(eerste === await t.js("JSON.stringify(Opslag.stand())"), 'twee tabbladen blijven niet naar elkaar schrijven');
   t.consolefouten.push(...jurist.consolefouten);
   await chrome.stuur('Target.closeTarget', { targetId: jurist.targetId });
 }

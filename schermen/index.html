@@ -146,6 +146,7 @@
     else zin += 'Bij het Kantoor: ' + meervoud(open, 'zaak wacht', 'zaken wachten') + ', ' + meervoud(besloten, 'besluit', 'besluiten') + '.' +
       (kantoor.voorbeeld ? ' Dit is het voorbeeld-Kantoor: een als voorbeeld gemerkte jurist keurde de bibliotheek goed.' : '');
     stand.textContent = zin;
+    if (Opslag.opgeruimd.length) stand.appendChild(maak('span', ' De opslag van de browser was vol; verwijderd: ' + Opslag.opgeruimd.join(', ') + '.', 'let-op'));
     if (!Opslag.werkt) stand.appendChild(maak('span', ' Deze browser staat geen opslag toe: uw werk blijft alleen in dit tabblad.', 'let-op'));
 
     lijst.textContent = '';

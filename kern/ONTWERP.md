@@ -207,7 +207,6 @@ Eén regel per punt. Niets hiervan houdt de demo tegen.
 - 22 van de 141 eisen hebben geen openbare bron, alleen eigen afleiding; de kern zegt dat bij de eis, het Kantoor moet ze nog toetsen.
 - `stelVoor` herkent een uitsluiting alleen na "geen" en "zonder", hooguit twee woorden ervoor; "worden niet verwerkt" herkent het niet.
 - `naslag().begrippen` is niet door een jurist nagelezen; de vindplaatsen noemen de wet, geen artikel.
-- De werkbank biedt bij een zaak ter kennisname alle knoppen aan; de kern weigert alles behalve kennisnemen, met een melding.
 - De schermen `een-scherm`, `antwoord` en `gesprek` leiden "wat veranderde er" nog zelf af; `verschil(voor, na)` kan dat vervangen.
 - `maakMeetbaar` wordt door geen van de vijf schermen aangeroepen; alleen de API en de tests gebruiken het.
 - `kanVeranderen.eisen` is alleen gevuld voor vragen over gegevens, niet voor vragen over wettelijke voorwaarden.

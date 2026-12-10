@@ -222,7 +222,7 @@ class Blad {
 }
 
 // ------------------------------------------------------------------------------------- hulp bij een tabblad
-const opslag = (blad) => blad.js("JSON.parse(localStorage.getItem('inkooptafel-v1') || 'null')");
+const opslag = (blad) => blad.js("Opslag.stand()");
 async function dossierUitOpslag(blad) { const s = await opslag(blad); return Kern.laad(s.dossiers[s.huidig].tekst); }
 const tekstVan = (blad, sel = '#inhoud') => blad.js(`(document.querySelector(${JSON.stringify(sel)}) || {}).innerText || ''`);
 const bestaat = (blad, sel) => blad.js(`!!document.querySelector(${JSON.stringify(sel)})`);
@@ -379,7 +379,7 @@ async function standaardtaak(cdp, blad, r, downloads, jurist) {
   await kies('1'); await blad.typ(CASUS.redenToevoegen); await verder();
   await titelIs(blad, '/De eis staat erbij/');
   await verder(); await tot(blad, 'eisen');
-  const weg = await blad.js(`(() => { const d = Kern.laad(Opslag && JSON.parse(localStorage.getItem('inkooptafel-v1')).dossiers[Opslag.huidig()].tekst);
+  const weg = await blad.js(`(() => { const d = Kern.laad(Opslag && Opslag.stand().dossiers[Opslag.huidig()].tekst);
     return Array.from(document.querySelectorAll('#inhoud [data-eisrij]')).map((x) => d.eisen.find((e) => e.id === x.dataset.eisrij)).find((e) => !e.wettelijk && e.regel !== 'R-KERN' && e.herkomst === 'bibliotheek').id; })()`);
   await druk(`[data-eisrij="${weg}"] > summary`);
   await druk(`[data-eisrij="${weg}"] .eis-in .knop`); await tot(blad, 'weghalen=' + weg);

@@ -13,19 +13,26 @@ const code = fs.readFileSync(new URL('./opslag.js', import.meta.url), 'utf8');
 const ambtenaar = { wie: 'A. Voorbeeld', rol: 'ambtenaar', wanneer: '2026-12-10T09:00:00Z' };
 const jurist = { wie: 'J. Voorbeeld', rol: 'kantoor', wanneer: '2026-12-10T10:00:00Z' };
 
-function maakOpslag(bak) {
+// Een nagemaakte localStorage op een gewoon object; `ruimte` is het aantal tekens dat erin past (zoals het quotum van de browser).
+function maakOpslag(bak, ruimte = Infinity) {
   const luisteraars = [];
+  const vol = () => Object.entries(bak).reduce((n, [k, v]) => n + k.length + v.length, 0);
   const venster = {
     Kern,
     localStorage: bak && {
+      get length() { return Object.keys(bak).length; },
+      key: (i) => Object.keys(bak)[i] ?? null,
       getItem: (k) => (k in bak ? bak[k] : null),
-      setItem: (k, v) => { bak[k] = String(v); },
+      setItem: (k, v) => {
+        const oud = bak[k]; bak[k] = String(v);
+        if (vol() > ruimte) { if (oud === undefined) delete bak[k]; else bak[k] = oud; throw Object.assign(new Error('vol'), { name: 'QuotaExceededError' }); }
+      },
       removeItem: (k) => { delete bak[k]; }
     },
     addEventListener: (soort, f) => luisteraars.push(f)
   };
   vm.runInNewContext(code, { window: venster });
-  return { Opslag: venster.Opslag, meld: () => luisteraars.forEach((f) => f({ key: 'inkooptafel-v1' })) };
+  return { Opslag: venster.Opslag, meld: (key = 'inkooptafel-v1:kantoor') => luisteraars.forEach((f) => f({ key })) };
 }
 
 test('een dossier komt ongewijzigd terug, ook in een ander scherm', () => {
@@ -78,6 +85,37 @@ test('het voorbeeld-Kantoor is als voorbeeld gemerkt; wissen maakt alles leeg', 
   Opslag.wis();
   deepEqual(Opslag.leesKantoor().zaken, []);
   deepEqual(Opslag.dossiers(), []);
+});
+
+test('elk dossier en het Kantoor hebben een eigen sleutel: een tabblad met een oude stand overschrijft het werk van een ander niet', () => {
+  const bak = {};
+  const ambtenaarscherm = maakOpslag(bak).Opslag, werkbank = maakOpslag(bak).Opslag;
+  const dossier = Kern.beginDossier({ naam: 'Zaaksysteem', tendersoort: Kern.naslag().tendersoorten[0].id }, ambtenaar, { id: 'd1' });
+  ambtenaarscherm.schrijfDossier(dossier);
+  const kantoorVoor = JSON.stringify(werkbank.leesKantoor());
+  werkbank.zetVoorbeeldKantoor('2026-12-10T08:00:00Z');
+  ambtenaarscherm.schrijfDossier(dossier);                    // de ambtenaar bewaart opnieuw: het Kantoor blijft staan
+  equal(werkbank.leesKantoor().voorbeeld, true);
+  ok(JSON.stringify(werkbank.leesKantoor()) !== kantoorVoor);
+  deepEqual(Object.keys(bak).sort(), ['inkooptafel-v1:d:d1', 'inkooptafel-v1:huidig', 'inkooptafel-v1:kantoor', 'inkooptafel-v1:m:d1']);
+  deepEqual(Object.keys(ambtenaarscherm.stand().dossiers), ['d1']);
+  equal(ambtenaarscherm.stand().huidig, 'd1');
+});
+
+test('is de opslag vol, dan gaat het oudste dossier weg dat niet het huidige is, en dat staat erbij', async () => {
+  const bak = {};
+  const eerste = Kern.beginDossier({ naam: 'Eerste', tendersoort: Kern.naslag().tendersoorten[0].id }, ambtenaar, { id: 'd1' });
+  const grootte = Kern.bewaar(eerste).length;
+  const { Opslag } = maakOpslag(bak, grootte * 2.5);           // er passen twee dossiers in, geen drie
+  Opslag.schrijfDossier(eerste);
+  await new Promise((r) => setTimeout(r, 5));
+  Opslag.schrijfDossier({ ...eerste, id: 'd2', invoer: { ...eerste.invoer, naam: 'Tweede' } });
+  await new Promise((r) => setTimeout(r, 5));
+  Opslag.schrijfDossier({ ...eerste, id: 'd3', invoer: { ...eerste.invoer, naam: 'Derde' } });
+  deepEqual(Opslag.dossiers().map((d) => d.naam), ['Derde', 'Tweede']);
+  deepEqual(Opslag.opgeruimd, ['Eerste']);
+  equal(Opslag.huidig(), 'd3');
+  equal(Opslag.werkt, true);
 });
 
 test('zonder localStorage werkt de opslag door in het geheugen van het tabblad', () => {

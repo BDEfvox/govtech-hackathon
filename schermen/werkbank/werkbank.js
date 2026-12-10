@@ -64,12 +64,8 @@
   try { S.toetsenUit = window.localStorage.getItem('werkbank-toetsen-uit') === 'ja'; } catch (e) { /* geen opslag: de keuze geldt tot herladen */ }
 
   // ------------------------------------------------------------------------------------------- de gedeelde opslag
-  // Opslag.schrijfDossier maakt een dossier ook het "huidige"; dat is van de ambtenaar, dus zetten we het terug.
-  function bewaarDossier(d) {
-    var huidig = Opslag.huidig();
-    Opslag.schrijfDossier(d);
-    Opslag.zetHuidig(huidig);
-  }
+  // De werkbank werkt dossiers van anderen bij; welk dossier "het huidige" is, blijft de keuze van de ambtenaar.
+  function bewaarDossier(d) { Opslag.schrijfDossier(d, { huidig: false }); }
   function ingehaald(d, kantoor, wanneer) {
     if (d.status === 'definitief') return d;           // een definitief dossier verandert niet meer
     try { return Kern.verwerkBesluiten(d, kantoor, wanneer); } catch (e) { return d; }
