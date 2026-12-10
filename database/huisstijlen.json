@@ -50,7 +50,21 @@
     },
     "vertegenwoordiger": "De gemeente Amsterdam, zetelende te 1011 PN Amsterdam aan de Amstel 1, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe gemachtigd door de burgemeester op grond van artikel 171 Gemeentewet, hierna te noemen: \"Opdrachtgever\";",
     "voorwaarden": "ICT: [CONTROLEREN: ICT-voorwaarden Amsterdam; voorstel GIBIT 2025]. Overig: Algemene Inkoopvoorwaarden Gemeente Amsterdam (leveringen en diensten).",
-    "web": "Corbel, Arial, sans-serif"
+    "web": "Corbel, Arial, sans-serif",
+    "zetspiegel": {
+      "grootte_pt": 10.5,
+      "regel_pt": 13.9,
+      "na_pt": 0,
+      "titel_pt": 21,
+      "marge_cm": {
+        "boven": 5.6,
+        "onder": 2.5,
+        "links": 2.5,
+        "rechts": 2.5
+      },
+      "status": "gemeten (links/rechts/onder aanname)",
+      "bron": "Gemeten in Model Overeenkomst Recovery Audit, gemeente Amsterdam (TenderNed 258801, document 7403053): Corbel 10,5 pt (Stijlweb: MS Office Corbel 10,5), basislijn elke 13,9 pt, geen witregel, tekst begint 170 pt van boven, titel 21 pt."
+    }
   },
   "Den Haag": {
     "adres": "2511 BT Den Haag aan het Spui 70",
@@ -102,7 +116,21 @@
     },
     "vertegenwoordiger": "De gemeente Den Haag, zetelende te 2511 BT Den Haag aan het Spui 70, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe aangewezen door de burgemeester op grond van artikel 171 Gemeentewet en artikel 10:3 Algemene wet bestuursrecht, hierna te noemen: \"Opdrachtgever\";",
     "voorwaarden": "ICT: GIBIT 2023 (voor alle ICT-opdrachten, ongeacht het bedrag). Overig: VNG Model Algemene Inkoopvoorwaarden 2024; boven de drempel ARIV-2026 (leveringen) en ARVODI-2025 (diensten); UAV 2012 voor werken.",
-    "web": "Georgia, \"Times New Roman\", serif"
+    "web": "Georgia, \"Times New Roman\", serif",
+    "zetspiegel": {
+      "grootte_pt": 9,
+      "regel_pt": 11.8,
+      "na_pt": 11.8,
+      "titel_pt": 14,
+      "marge_cm": {
+        "boven": 2.5,
+        "onder": 2.0,
+        "links": 2.5,
+        "rechts": 2.4
+      },
+      "status": "gemeten",
+      "bron": "Gemeten in Concept Overeenkomst e-depot Den Haag (TenderNed 210162, 2022): Georgia 9 pt, basislijn elke 11,8 pt, witregel tussen alinea's, marges 71/68/71 pt."
+    }
   },
   "Purmerend": {
     "adres": "1441 DM Purmerend aan de Purmersteenweg 42",
@@ -154,7 +182,21 @@
     },
     "vertegenwoordiger": "De gemeente Purmerend, zetelende te 1441 DM Purmerend aan de Purmersteenweg 42, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe gemachtigd door de burgemeester op grond van artikel 171 Gemeentewet, hierna te noemen: \"Opdrachtgever\";",
     "voorwaarden": "ICT: [CONTROLEREN: voorstel GIBIT 2025]. Overig: [CONTROLEREN: voorstel VNG Model Algemene Inkoopvoorwaarden 2024].",
-    "web": "Corbel, Arial, sans-serif"
+    "web": "Corbel, Arial, sans-serif",
+    "zetspiegel": {
+      "grootte_pt": 10,
+      "regel_pt": 12.5,
+      "na_pt": 12.5,
+      "titel_pt": 14,
+      "marge_cm": {
+        "boven": 2.5,
+        "onder": 2.0,
+        "links": 2.5,
+        "rechts": 2.5
+      },
+      "status": "aanname",
+      "bron": "Geen Purmerends contract gemeten: zelfde opbouw als Den Haag, Corbel 10 pt (aanname)."
+    }
   },
   "Rijksoverheid": {
     "adres": "Den Haag",
@@ -201,7 +243,21 @@
     },
     "vertegenwoordiger": "De Staat der Nederlanden, waarvan de zetel is gevestigd te Den Haag, te dezen vertegenwoordigd door [INVULLEN: ministerie en functie, naam], krachtens het Mandaatbesluit van [INVULLEN: ministerie], hierna te noemen: \"Opdrachtgever\";",
     "voorwaarden": "ICT: ARBIT-2022 (Algemene Rijksvoorwaarden bij IT-overeenkomsten). Overig: ARVODI-2025 (diensten), ARIV-2026 (leveringen), UAV 2012 (werken).",
-    "web": "Verdana, Arial, sans-serif"
+    "web": "Verdana, Arial, sans-serif",
+    "zetspiegel": {
+      "grootte_pt": 9,
+      "regel_pt": 12.6,
+      "na_pt": 12.6,
+      "titel_pt": 16,
+      "marge_cm": {
+        "boven": 4.7,
+        "onder": 2.0,
+        "links": 2.54,
+        "rechts": 2.4
+      },
+      "status": "gemeten",
+      "bron": "Gemeten in Bijlage A Concept Dienstverleningsovereenkomst ARVODI-2025, BZK (TenderNed 449423): Verdana 9 pt, basislijn elke 12,6 pt, witregel tussen alinea's, tekst begint 134 pt van boven (ruimte voor het lint)."
+    }
   },
   "Rotterdam": {
     "adres": "3011 AD Rotterdam aan de Coolsingel 40",
@@ -248,6 +304,20 @@
     },
     "vertegenwoordiger": "De gemeente Rotterdam, zetelende te 3011 AD Rotterdam aan de Coolsingel 40, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe gemachtigd door de burgemeester op grond van artikel 171 Gemeentewet, hierna te noemen: \"Opdrachtgever\";",
     "voorwaarden": "ICT: [CONTROLEREN: voorstel GIBIT 2025]. Overig: Inkoop- en aanbestedingsbeleid Rotterdam; voor advies DNR 2011 met Addendum 2021.",
-    "web": "Arial, sans-serif"
+    "web": "Arial, sans-serif",
+    "zetspiegel": {
+      "grootte_pt": 10,
+      "regel_pt": 12.5,
+      "na_pt": 12.5,
+      "titel_pt": 14,
+      "marge_cm": {
+        "boven": 2.5,
+        "onder": 2.0,
+        "links": 2.5,
+        "rechts": 2.5
+      },
+      "status": "aanname",
+      "bron": "Geen Rotterdams contract gemeten: zelfde opbouw als Den Haag, Arial 10 pt (aanname)."
+    }
   }
 }

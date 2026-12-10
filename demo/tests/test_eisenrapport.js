@@ -70,3 +70,14 @@ is('contractbijlagen A-F niet genummerd', /class="r-eisen r-artikelen r-bijlagen
 is('geen opmaak voor organisatie zonder voorbeeldstuk', CS.contractOpmaak.voor('Rotterdam', {}) === null);
 is('kenmerk vast per tender', CS.contractOpmaak.kenmerk('Den Haag', 'X', 2026) === CS.contractOpmaak.kenmerk('Den Haag', 'X', 2026));
 if (fout) { console.log(fout + ' test(s) mislukt'); process.exit(1); } else console.log('alle tests geslaagd');
+
+// Zetspiegel van het Word-contract gelijk aan database/huisstijlen.json (gemeten in echte TenderNed-stukken).
+(function () {
+  var db = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'database', 'huisstijlen.json'), 'utf8'));
+  Object.keys(db).forEach(function (org) {
+    var z = db[org].zetspiegel, src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'eisenrapport.js'), 'utf8');
+    var m = JSON.parse(src.match(/var ZET = (\{.*\});/)[1])[org];
+    if (!z || !m || m.grootte !== z.grootte_pt || m.regel !== z.regel_pt || m.na !== z.na_pt || m.marge.boven !== z.marge_cm.boven) { console.log('MISLUKT zetspiegel ' + org); process.exitCode = 1; }
+  });
+  console.log('zetspiegel gelijk aan database');
+})();
