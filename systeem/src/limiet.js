@@ -9,7 +9,7 @@ const DAG = 24 * 60 * 60 * 1000;
 
 // Alleen POST-verzoeken die een model kunnen aanroepen. Oordelen en profielwijzigingen zijn gewone code en tellen niet.
 export const STANDAARD_REGELS = {
-  paden: [/^\/api\/tenderspecifiek(\/|$)/, /^\/api\/meetbaar$/, /^\/api\/meetbaar\/[^/]+\/metis-clausules$/],
+  paden: [/^\/api\/tenderspecifiek(\/|$)/, /^\/api\/meetbaar$/, /^\/api\/meetbaar\/[^/]+\/metis-clausules$/, /^\/api\/dossiers\/[^/]+\/meetbaar$/],
   perIp: { max: 20, vensterMs: TIEN_MINUTEN },
   perDag: { max: 400, vensterMs: DAG },   // globaal; een venster van een dag begint om 00:00 UTC
 };
@@ -27,6 +27,16 @@ export function maakGeheugenLimietOpslag({ nu = () => new Date() } = {}) {
       return n;
     },
   };
+}
+
+// IPv6 telt per /64 (de eerste vier groepen): binnen zo'n blok kan iemand vrij van adres wisselen.
+export function netVan(ip) {
+  if (!ip.includes(':')) return ip;
+  const [voor, na = ''] = ip.split('::');
+  const a = voor ? voor.split(':') : [];
+  const b = na ? na.split(':') : [];
+  const vol = ip.includes('::') ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b] : a;
+  return vol.slice(0, 4).map((g) => g.toLowerCase().replace(/^0+(?=.)/, '')).join(':');
 }
 
 // Het IP-adres komt niet leesbaar in de opslag. Dit is een pseudoniem, geen anonimisering.
@@ -60,7 +70,7 @@ export function maakLimiet({ opslag, nu = () => new Date(), regels = STANDAARD_R
       try {
         const t = nu().getTime();
         // Eerst per IP: een geweigerd verzoek mag niet van de dagruimte van iedereen afgaan.
-        const eigen = await tel(`ip:${await hashIp(ip || 'onbekend')}`, regels.perIp, t);
+        const eigen = await tel(`ip:${await hashIp(netVan(ip || 'onbekend'))}`, regels.perIp, t);
         if (eigen.n > regels.perIp.max) return weiger('Te veel verzoeken vanaf dit adres.', eigen.wacht);
         const allen = await tel('dag', regels.perDag, t);
         if (allen.n > regels.perDag.max) return weiger('De daglimiet van deze demo is bereikt.', allen.wacht);
@@ -74,9 +84,13 @@ export function maakLimiet({ opslag, nu = () => new Date(), regels = STANDAARD_R
   };
 }
 
-/** Zet de limiet vóór `handel`. Geeft een functie met dezelfde vorm als `handel`. */
-export function metLimiet(handel, limiet, ip) {
+/**
+ * Zet de limiet vóór `handel`. Geeft een functie met dezelfde vorm als `handel`.
+ * `kostNiets(verzoek)` → true voor een verzoek dat toch geweigerd wordt zonder model (ongeldige invoer): telt niet mee.
+ */
+export function metLimiet(handel, limiet, ip, kostNiets = () => false) {
   return async (verzoek) => {
+    if (kostNiets(verzoek)) return handel(verzoek);
     const uitkomst = await limiet.controleer({ ip, pad: verzoek.pad, methode: verzoek.method });
     if (!uitkomst.toegestaan) {
       return {

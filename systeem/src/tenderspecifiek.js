@@ -32,9 +32,21 @@ export const MIN_AANLEIDING_TEKENS = 15;
  */
 export const DREMPEL_DUBBEL = 0.4;
 /** Hoogstens zoveel zinnen worden doorzocht (CPU per verzoek); wat daarboven valt staat in de log. */
-export const MAX_ZOEKZINNEN = 120;
+export const MAX_ZOEKZINNEN = 30;   // CPU: het zoeken per zin is het duurste stuk gewone code (gratis plan)
 const HITS_PER_ZIN = 8;
 const METIS_CONTEXT_TEKENS = 4000;
+
+// Kopregels uit de context (### …) worden gewone regels, zodat tekst van een derde geen eigen blok in de prompt opent.
+const alsGegevens = (t) => String(t).replace(/^[ \t]*#{2,}/gm, '-');
+
+/** Bij een lange context: het stuk rond de aanleiding, zodat Metis de aanleiding wel ziet. */
+function metisContext(context, aanleiding) {
+  if (context.length <= METIS_CONTEXT_TEKENS) return context;
+  const woorden = String(aanleiding || '').split(/\s+/).filter(Boolean).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const plek = woorden.length ? context.search(new RegExp(woorden.join('\\s+'), 'i')) : -1;
+  const van = Math.max(0, plek - METIS_CONTEXT_TEKENS / 2);
+  return (van ? '… ' : '') + kortAf(context.slice(van), METIS_CONTEXT_TEKENS);
+}
 const METIS_VERWANT = 3;
 const METIS_VERWANT_TEKENS = 700;
 
@@ -213,7 +225,7 @@ SEAL-niveau van de ambtenaar: eis ${invoer.niveau.eis}, streef ${invoer.niveau.s
 Schrijf hoogstens ${invoer.max} eisen.
 
 ### CONTEXT
-${invoer.context}
+${alsGegevens(invoer.context)}
 ### EINDE CONTEXT
 
 ### GEKOZEN EISEN (al gedekt; niet herhalen)
@@ -240,6 +252,9 @@ function controleerEis(e, { contextNorm, aangeboden, perGekozen, norm, corpus, b
   if (!isObject(e)) return { reden: 'Geen geldig eis-object.', meldingen };
   const ontbreekt = ['titel', 'tekst', 'bewijs', 'moment', 'aanleidingCitaat', 'bronPassageId', 'bronCitaat'].filter((k) => !isTekst(e[k]));
   if (ontbreekt.length) return { reden: `Verplichte velden ontbreken: ${ontbreekt.join(', ')}.`, meldingen };
+  if (/https?:\/\/|www\.|\S+@\S+\.\w+/i.test(`${e.titel} ${e.tekst} ${e.meetwaarde ?? ''} ${e.bewijs}`)) {
+    return { reden: 'De eis bevat een webadres of e-mailadres.', meldingen };
+  }
 
   const aanleiding = bronnen.normaliseer(e.aanleidingCitaat);
   if (aanleiding.length < MIN_AANLEIDING_TEKENS) return { reden: `Het citaat van de aanleiding is te kort (minstens ${MIN_AANLEIDING_TEKENS} tekens).`, meldingen };
@@ -360,7 +375,7 @@ function metisState({ invoer, x, gekozen, bronTitel, bronnen }) {
   return {
     taak: 'tenderspecifiek',
     opdracht: { tendersoort: invoer.tendersoortLabel || invoer.tendersoort, sealEis: invoer.niveau.eis, sealStreef: invoer.niveau.streef },
-    context: kortAf(invoer.context, METIS_CONTEXT_TEKENS),
+    context: alsGegevens(metisContext(invoer.context, x.aanleidingCitaat)),
     aanleiding: x.aanleidingCitaat,
     clausule: { titel: x.titel, tekst: x.tekst, meetwaarde: x.meetwaarde, bewijs: x.bewijs, moment: x.moment },
     bron: { titel: bronTitel(x.vc.bronId), plaats: x.vc.plaats ?? null, citaat: x.bronCitaat },

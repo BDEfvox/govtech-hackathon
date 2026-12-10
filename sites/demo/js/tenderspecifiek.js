@@ -49,7 +49,7 @@
     if (!s) return { waarom: 'gegevens' };
     var soort = lijst(CS.tendersoorten).filter(function (x) { return x.id === a.tender; })[0];
     return { body: {
-      context: contextVan(state), tendersoort: a.tender, tendersoortLabel: soort && a.tender !== 'anders' ? soort.label : (a.tenderAnders || a.naam || ''),
+      context: contextVan(state), tendersoort: a.tender, tendersoortLabel: soort && a.tender !== 'anders' ? soort.label : String(a.tenderAnders || '').slice(0, 200),
       organisatie: a.organisatie ? er().opdrachtgever(state) : '', niveau: { eis: s.niveau.eis, streef: s.niveau.streef },
       // Zelf toegevoegde eisen (extra-N) staan niet in de bibliotheek van de backend; die zou ze weigeren.
       gekozen: s.eisen.map(function (e) { return e.id; }).filter(function (id) { return !/^extra-/.test(String(id)); }), max: MAX_EISEN
