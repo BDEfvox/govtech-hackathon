@@ -1,0 +1,11 @@
+{
+  "name": "kern",
+  "private": true,
+  "type": "module",
+  "description": "De domeinkern van Van beleid naar inkooptafel. Nul afhankelijkheden.",
+  "scripts": {
+    "test": "node --test test/",
+    "bundel": "node bundel.mjs",
+    "controleer": "node bundel.mjs --controleer"
+  }
+}
