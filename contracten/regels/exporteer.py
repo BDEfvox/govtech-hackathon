@@ -43,9 +43,10 @@ def md_naar_docx(md, pad):
                 i += 1
             t = d.add_table(rows=len(blok), cols=len(blok[0]))
             t.style = 'Table Grid'
+            cellen = t._cells  # één keer: t.cell() bouwt deze lijst bij elke aanroep opnieuw op
             for ri, rij in enumerate(blok):
                 for ci, cel in enumerate(rij[:len(blok[0])]):
-                    p = t.cell(ri, ci).paragraphs[0]
+                    p = cellen[ri * len(blok[0]) + ci].paragraphs[0]
                     inline(p, cel)
                     if ri == 0:
                         for run in p.runs:

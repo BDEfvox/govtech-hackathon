@@ -1,5 +1,5 @@
 // De koppeling tussen de site en Ons systeem (site/js/ons-systeem.js ↔ POST /api/meetbaar, KOPPELING-SITE.md §1).
-// Laadt alle scripts van site/index.html in de volgorde van de browser, zonder DOM. Beide routes van de site eindigen in
+// Laadt alle scripts van site/index.html in de volgorde van de browser, zonder DOM. De route van de site eindigt in
 // zelfResultaat(state) (site/js/schermen-b.js): het scherm toont de eisen van zelfSelectie(state) en geeft die met de
 // datasoorten aan het paneel (CS.onsSysteem.sectie), dat de body maakt met CS.onsSysteem.aanvraagVoor.
 // zelfSelectie is privé: deze test bouwt hem na, vergelijkt met het scherm en met een eigen referentie voor de body,
@@ -45,25 +45,17 @@ function selectieZoalsSite(state) {
   const z = state.zelf || {}, a = state.aankoop || {};
   const niveau = CS.selectie.niveauVan(z.niveau);
   const aankoopTender = a.tender && a.tender !== 'anders' ? [a.tender] : [];
-  let invoer;
-  if (state.ingang !== 'zelf') {
-    // Gegevensroute (niveau.js, selectieInvoer): de tenders komen uit z.tenders (de voorbeeldcasus; z.tender2 telt hier
-    // niet), en zonder gekozen scope of omvang volgen die uit state.invoer.waarden, anders wordt niets weggestreept.
-    const w = state.invoer?.waarden || {};
-    const tenders = lijstOf(z.tenders).length ? z.tenders.slice() : aankoopTender;
-    let scope = lijstOf(z.scopes).slice();
-    if (!scope.length && typeof w.omvang === 'string' && w.omvang && Object.hasOwn(CS.selectie.scopes(), w.omvang)) scope = [w.omvang];
-    const omvang = z.omvang || (typeof w.applicaties === 'number' && w.applicaties > 0 ? w.applicaties : undefined);
-    invoer = {
-      niveau, tender: tenders.length ? tenders : null, scope: scope.length ? scope : undefined, omvang,
-      datasoorten: datasoortenUitGegevens(state),
-    };
-  } else {
-    const tender = [...aankoopTender];
-    if (z.tender2 && !tender.includes(z.tender2)) tender.push(z.tender2);
-    const scope = lijstOf(z.scopes).length ? z.scopes : z.scope;
-    invoer = { niveau, tender: tender.length ? tender : null, scope, omvang: z.omvang };
-  }
+  // Gegevensroute (niveau.js, selectieInvoer): de tenders komen uit z.tenders (de voorbeeldcasus; z.tender2 telt hier
+  // niet), en zonder gekozen scope of omvang volgen die uit state.invoer.waarden, anders wordt niets weggestreept.
+  const w = state.invoer?.waarden || {};
+  const tenders = lijstOf(z.tenders).length ? z.tenders.slice() : aankoopTender;
+  let scope = lijstOf(z.scopes).slice();
+  if (!scope.length && typeof w.omvang === 'string' && w.omvang && Object.hasOwn(CS.selectie.scopes(), w.omvang)) scope = [w.omvang];
+  const omvang = z.omvang || (typeof w.applicaties === 'number' && w.applicaties > 0 ? w.applicaties : undefined);
+  const invoer = {
+    niveau, tender: tenders.length ? tenders : null, scope: scope.length ? scope : undefined, omvang,
+    datasoorten: datasoortenUitGegevens(state),
+  };
   const r = CS.selectie.selecteer(invoer);
   r.niveau = niveau;
   return { r, invoer };
@@ -104,29 +96,24 @@ function paneelVanSite(state) {
 /** Kolomsoorten in de woordenlijst van func.gegevenssoorten (zonder 'onbekend': dat geeft 400). */
 const soortenUitGegevens = (state) => [...new Set(kolommenVan(state).map((k) => k.soort))].filter((s) => GEGEVENSSOORTEN.includes(s));
 
-/** Waar het niveau vandaan komt, per route. Hoogstens LIMIETEN.niveauHerkomst tekens (anders 413). */
+/** Waar het niveau vandaan komt. Hoogstens LIMIETEN.niveauHerkomst tekens (anders 413). */
 function niveauHerkomst(state, r) {
   const z = state.zelf || {};
   const n = `SEAL-${r.niveau}`;
   let t;
-  if (state.ingang === 'zelf') {
-    const profiel = /^profiel/i.test(z.niveau || '') ? `profiel ${String(z.niveau).slice(-1).toUpperCase()} (${n})` : n;
-    t = `Gekozen door de inkoper: ${profiel}, ingang "Ik weet het niveau al".`;
-  } else {
-    const v = CS.selectie.niveauVan(z.voorstel);
-    const bron = '(hoogste niveau van de aangeleverde gegevens)';
-    if (v == null) t = `Gekozen door de inkoper: ${n}. De site kon uit de gegevens geen niveau voorstellen.`;
-    else if (v === r.niveau) t = `Voorstel van de site ${bron}, bevestigd door de inkoper: ${n}.`;
-    else t = `Gekozen door de inkoper: ${n}, ${r.niveau < v ? 'lager' : 'hoger'} dan het voorstel SEAL-${v} ${bron}.`;
-    const ond = String(z.onderbouwing || '').trim();
-    if (ond && v != null && v !== r.niveau) t += ` Onderbouwing: ${ond}`;
-  }
+  const v = CS.selectie.niveauVan(z.voorstel);
+  const bron = '(hoogste niveau van de aangeleverde gegevens)';
+  if (v == null) t = `Gekozen door de inkoper: ${n}. De site kon uit de gegevens geen niveau voorstellen.`;
+  else if (v === r.niveau) t = `Voorstel van de site ${bron}, bevestigd door de inkoper: ${n}.`;
+  else t = `Gekozen door de inkoper: ${n}, ${r.niveau < v ? 'lager' : 'hoger'} dan het voorstel SEAL-${v} ${bron}.`;
+  const ond = String(z.onderbouwing || '').trim();
+  if (ond && v != null && v !== r.niveau) t += ` Onderbouwing: ${ond}`;
   return t.length > LIMIETEN.niveauHerkomst ? `${t.slice(0, LIMIETEN.niveauHerkomst - 1)}…` : t;
 }
 
 /**
  * De body van POST /api/meetbaar uit de state van de site, zoals zelfResultaat die toont. `keuzes` is wat de gebruiker
- * kiest (leveringsmodel, bestuurslaag); `opties.soorten` alleen bij "Ik weet het niveau al"; `opties.toets` voor B3/B7.
+ * kiest (leveringsmodel, bestuurslaag); `opties.toets` voor B3/B7.
  * Gooit een Error met wat de site eerst moet vragen.
  */
 function bouwAanvraag(state, keuzes = {}, opties = {}) {
@@ -134,10 +121,7 @@ function bouwAanvraag(state, keuzes = {}, opties = {}) {
   const { r, invoer } = selectieZoalsSite(state);
   // niveauVan('') geeft null en selecteer valt dan stil terug op SEAL-0: nooit zo versturen.
   if (r.niveau == null) throw new Error('Kies eerst een SEAL-niveau of profiel.');
-  if (state.ingang === 'zelf' && !Array.isArray(opties.soorten)) {
-    throw new Error('Vraag welke gegevens de leverancier verwerkt: de ingang "Ik weet het niveau al" kent ze niet.');
-  }
-  const soorten = state.ingang === 'zelf' ? opties.soorten : soortenUitGegevens(state);
+  const soorten = soortenUitGegevens(state);
   const mist = ['leveringsmodel', 'bestuurslaag'].filter((k) => !(keuzes[k] || CS.onsSysteem[`${k}Voor`](state).waarde));
   if (mist.length) throw new Error(`Vraag eerst: ${mist.join(', ')}.`);
   const inv = CS.onsSysteem.invoerVoor(state, { niveau: `seal${r.niveau}`, soorten }, keuzes);
@@ -204,16 +188,15 @@ function keuzeVoor(c) {
 }
 const kolommenVoor = (c) => CS.indeling.kolommenUitBestand({ bladen: [{ naam: 'Casus', kolommen: c.kolommen }] });
 
-function nieuweState(c, ingang) {
+function nieuweState(c) {
   const s = CS.nieuweState();
-  s.ingang = ingang;
   s.aankoop = aankoopVoor(c);
   return s;
 }
 /** Gegevensroute: indeling rendert het voorstel, de gebruiker bevestigt (of kiest een ander niveau), scope en omvang. */
 function stateGegevens(c, { niveau = null, onderbouwing = '' } = {}) {
   const k = keuzeVoor(c);
-  const s = nieuweState(c, 'gegevens');
+  const s = nieuweState(c);
   s.kolommen = kolommenVoor(c);
   const ind = scherm('indeling');
   ind.render(s); // zet z.voorstel = z.niveau = hoogste niveau van de kolommen
@@ -223,14 +206,6 @@ function stateGegevens(c, { niveau = null, onderbouwing = '' } = {}) {
     bevestigd: true, scopes: k.scopes.slice(), scope: k.scopes[0], omvang: k.omvang, tender2: k.tender2, tenders: k.tenders, onderbouwing,
   });
   deepEqual(ind.valideer(s), [], `${c.id}: het voorstelscherm laat de gebruiker door`);
-  return s;
-}
-/** "Ik weet het niveau al": niveau of profiel, één scope, een omvangklasse (zelfVan bewaart strings, omvang standaard 'klein'). */
-function stateZelf(c, { niveau } = {}) {
-  const k = keuzeVoor(c);
-  const s = nieuweState(c, 'zelf');
-  const voorstel = CS.indeling.samenvatting({ ...s, kolommen: kolommenVoor(c) }).hoogste;
-  s.zelf = { niveau: niveau ?? (k.niveau != null ? `seal${k.niveau}` : voorstel), scope: k.scopes[0], omvang: k.omvang || 'klein' };
   return s;
 }
 /** Verwerkt de leverancier in deze casus persoonsgegevens? Het eerlijke antwoord op de vraag van het paneel. */
@@ -245,9 +220,8 @@ function keuzesPaneel(c, state) {
   return k;
 }
 /** Dezelfde keuzes voor de referentie. */
-function optiesReferentie(state, kp) {
+function optiesReferentie(kp) {
   const o = {};
-  if (state.ingang === 'zelf') o.soorten = kp.persoonsgegevens === 'ja' ? ['persoonsgegevens'] : [];
   const antwoorden = Object.fromEntries(['B3', 'B7'].filter((v) => kp[v]).map((v) => [v, kp[v]]));
   if (Object.keys(antwoorden).length) o.toets = { beschikbaarheid: antwoorden, herkomst: 'inkoper' };
   return o;
@@ -314,7 +288,7 @@ test('compatibiliteit: 119 ids van 9 dec → 201; met de nieuwe ids begrippen en
   doesNotMatch(fout.data.fout, /begrippen|ict-step-in/);
 });
 
-// Alle varianten: elke casus, beide routes; bij een casusniveau ook de gegevensroute op dat niveau, plus één profiel.
+// Alle varianten: elke casus met het voorstel, en met het casusniveau als dat is opgegeven.
 function varianten() {
   const uit = [];
   for (const c of CS.casussen) {
@@ -328,10 +302,7 @@ function varianten() {
         state: () => stateGegevens(c, { niveau: k.niveau, onderbouwing }),
       });
     }
-    uit.push({ c, naam: `${c.id} / Ik weet het niveau al (${aanname})`, state: () => stateZelf(c) });
   }
-  const z = casus('zaaksysteem');
-  uit.push({ c: z, naam: 'zaaksysteem / Ik weet het niveau al, profiel B', state: () => stateZelf(z, { niveau: 'profielB' }) });
   return uit;
 }
 const GESLAAGD = [];
@@ -339,7 +310,6 @@ const GESLAAGD = [];
 for (const v of varianten()) {
   test(`aanvraag: ${v.naam}`, async () => {
     const state = v.state();
-    const zelf = state.ingang === 'zelf';
 
     // 1. De nabouw is wat de site toont en aan het paneel geeft.
     const { r, invoer } = selectieZoalsSite(state);
@@ -350,7 +320,7 @@ for (const v of varianten()) {
     equal(paneel.r.niveau, r.niveau);
     deepEqual(ids(paneel.r.gekozen), ids(r.gekozen), 'het paneel krijgt de eisen van het scherm');
     deepEqual(paneel.r.afvallers, r.afvallers, 'het paneel krijgt de afvallers van het scherm');
-    deepEqual(paneel.datasoorten, zelf ? [] : invoer.datasoorten, 'het paneel krijgt de datasoorten waarmee de site selecteerde');
+    deepEqual(paneel.datasoorten, invoer.datasoorten, 'het paneel krijgt de datasoorten waarmee de site selecteerde');
 
     // 2. Het paneel vraagt wat de site niet weet; daarna is de body gelijk aan de referentie.
     const kp = keuzesPaneel(v.c, state);
@@ -359,25 +329,22 @@ for (const v of varianten()) {
     equal(gevraagd.includes('persoonsgegevens'), !CS.onsSysteem.persoonsgegevensBekend(state));
     deepEqual(CS.onsSysteem.nogTeKiezen(state, kp), [], 'na de keuzes valt er niets meer te kiezen');
     const body = CS.onsSysteem.aanvraagVoor(state, paneel.r, paneel.datasoorten, kp);
-    const referentie = bouwAanvraag(state, { leveringsmodel: kp.leveringsmodel }, optiesReferentie(state, kp)).body;
+    const referentie = bouwAanvraag(state, { leveringsmodel: kp.leveringsmodel }, optiesReferentie(kp)).body;
     deepEqual(zonderTekst(body), zonderTekst(referentie), 'body van het paneel = referentie (buiten niveauHerkomst)');
     for (const b of [body, referentie]) {
       const h = b.casus.selectie.niveauHerkomst;
       ok(h.length > 0 && h.length <= LIMIETEN.niveauHerkomst, 'niveauHerkomst ingevuld en niet te lang');
       doesNotMatch(h, /Contractsjablonen op maat/, 'niet de herkomst van de oude indeling per kaart');
     }
-    if (zelf) match(body.casus.selectie.niveauHerkomst, /zelf gekozen/);
 
     // 3. Geldig volgens het contract.
     valideerKopie(referentie);
     const gecontroleerd = valideerKopie(body);
     equal(gecontroleerd.casus.selectie.niveau, r.niveau);
-    equal(gecontroleerd.casus.func.persoonsgegevens, zelf ? kp.persoonsgegevens === 'ja' : heeftPersoonsgegevens(v.c));
+    equal(gecontroleerd.casus.func.persoonsgegevens, heeftPersoonsgegevens(v.c));
     // Gegevensroute: wat func zegt over persoonsgegevens = wat selecteer aannam.
-    if (!zelf) {
-      equal(gecontroleerd.casus.func.persoonsgegevens, invoer.datasoorten.some((d) => PERSOONLIJK.includes(d)),
-        'func.persoonsgegevens volgt de datasoorten van de selectie');
-    }
+    equal(gecontroleerd.casus.func.persoonsgegevens, invoer.datasoorten.some((d) => PERSOONLIJK.includes(d)),
+      'func.persoonsgegevens volgt de datasoorten van de selectie');
 
     // 4. Door de echte API (mock): 201, geen fouten, voorstellen.
     const { status, data } = await post(body);
@@ -472,14 +439,14 @@ test('niveauHerkomst: een lange onderbouwing wordt afgekapt; ongekapt geeft 413'
 
 test('zonder niveau: selecteer kiest stil SEAL-0, maar het paneel verschijnt niet en de API weigert', () => {
   const c = casus('bag');
-  const s = stateZelf(c);
+  const s = stateGegevens(c);
   s.zelf.niveau = '';
-  const { r } = selectieZoalsSite(s);
+  const { r, invoer } = selectieZoalsSite(s);
   equal(r.niveau, null);
-  const opNul = CS.selectie.selecteer({ niveau: 0, tender: ['ict-saas'], scope: 'saas', omvang: 'klein' });
+  const opNul = CS.selectie.selecteer({ ...invoer, niveau: 0 });
   deepEqual(ids(r.gekozen), ids(opNul.gekozen));
   equal(CS.onsSysteem.sectie(s, r, []), '', 'geen paneel zonder niveau');
-  throws(() => bouwAanvraag(s, {}, { soorten: [] }), /Kies eerst een SEAL-niveau/);
+  throws(() => bouwAanvraag(s), /Kies eerst een SEAL-niveau/);
   const body = CS.onsSysteem.aanvraagVoor(s, r, [], keuzesPaneel(c, s));
   throws(() => valideerAanvraag(body, AANTAL), /casus\.selectie\.niveau/);
 });
@@ -511,55 +478,22 @@ test('soorten en datasoorten zijn twee woordenlijsten', () => {
 });
 
 // ---------------------------------------------------------------------------------------------
-// Het AVG-gat: bij "Ik weet het niveau al" krijgt selecteer geen datasoorten. Sinds R-DATASOORT-STANDAARD (selectie.js)
-// neemt het dan toch persoonsgegevens aan; deze tests bewaken dat het gat dicht blijft.
-
 const avg28 = (d) => d.dekking.find((x) => x.bron.bronId === 'avg' && /28/.test(x.bron.plaats ?? ''));
 
-test('AVG-gat: "Ik weet het niveau al" met persoonsgegevens: AVG-eisen ontbreken en AVG art. 28 is niet gedekt', async () => {
+test('AVG: de gegevensroute dekt artikel 28 en een antwoord in het paneel laat de selectie staan', async () => {
   const c = casus('bag');
-  const zelf = stateZelf(c); // SEAL-2, saas, klein
-  const geg = stateGegevens(c, { niveau: 2 }); // zelfde niveau, scope en omvang via de gegevensroute
-  const z = selectieZoalsSite(zelf), g = selectieZoalsSite(geg);
-  equal(z.invoer.datasoorten, undefined, 'de ingang zelf geeft selecteer geen datasoorten');
-  deepEqual(g.invoer.datasoorten.slice().sort(), ['openbaar', 'persoonsgegevens']);
-  deepEqual(buiten(ids(g.r.gekozen), ids(z.r.gekozen)), [], 'de gegevensroute kiest niets dat de ingang zelf mist');
-  ok(ids(z.r.gekozen).includes('verwerkersrelatie'), 'de verwerkersovereenkomst blijft ook zonder datasoorten staan');
-  deepEqual(buiten(ids(z.r.gekozen), ids(g.r.gekozen)), [], 'de ingang zelf kiest niets extra');
-
-  const metJa = paneelBody(zelf, c, { persoonsgegevens: 'ja' }).body;
-  equal(metJa.casus.func.persoonsgegevens, true, 'het antwoord staat in func');
-  ok(metJa.gekozen.includes('verwerkersrelatie'), 'en de verwerkersovereenkomst staat al in gekozen (R-DATASOORT-STANDAARD)');
-  const uitZelf = await post(metJa), uitGeg = await post(paneelBody(geg, c).body);
-  equal(uitZelf.status, 201);
+  const geg = stateGegevens(c, { niveau: 2 });
+  const { invoer } = selectieZoalsSite(geg);
+  deepEqual(invoer.datasoorten.slice().sort(), ['openbaar', 'persoonsgegevens']);
+  const uitGeg = await post(paneelBody(geg, c).body);
   equal(avg28(uitGeg.data)?.status, 'gedekt', 'gegevensroute: AVG art. 28 gedekt');
-  equal(avg28(uitZelf.data)?.status, 'gedekt', 'ingang zelf met persoonsgegevens: AVG art. 28 ook gedekt (R-DATASOORT-STANDAARD)');
 
-  // Hetzelfde in de gegevensroute als de kolommen geen persoonsgegevens tonen en de gebruiker toch 'ja' zegt.
   const open = casus('denhaag-edepot-openbaar');
   const sOpen = stateGegevens(open);
   ok(CS.onsSysteem.nogTeKiezen(sOpen, { leveringsmodel: 'saas' }).includes('persoonsgegevens'));
   const openJa = paneelBody(sOpen, open, { persoonsgegevens: 'ja' });
   equal(openJa.body.casus.func.persoonsgegevens, true);
   deepEqual(openJa.datasoorten, ['openbaar'], 'de selectie bleef op openbaar');
-
-  // Voorgestelde reparatie in de site: het antwoord ook als datasoorten aan selecteer geven.
-  const gerepareerd = CS.selectie.selecteer({ ...z.invoer, datasoorten: ['persoonsgegevens'] });
-  deepEqual(ids(gerepareerd.gekozen), ids(g.r.gekozen), 'met datasoorten = de gegevensroute');
-});
-
-test('AVG-gat per casus: wat de ingang zelf mist, en hoeveel daarvan door de ontbrekende datasoorten', () => {
-  for (const c of CS.casussen) {
-    const { r, invoer } = selectieZoalsSite(stateZelf(c));
-    const ds = datasoortenUitGegevens(stateGegevens(c));
-    const mist = buiten(ids(CS.selectie.selecteer({ ...invoer, datasoorten: ds }).gekozen), ids(r.gekozen));
-    // Wat de ingang zelf nog mist zijn eisen die alleen bij bijzondere persoonsgegevens blijven staan
-    // (omvang_nooit_bij_datasoorten zet R-OMVANG dan buiten werking), en dat weet de ingang zelf niet.
-    for (const id of mist) {
-      ok(['R-DATASOORT', 'R-VOORWAARDE', 'R-OMVANG'].includes(r.afvallers.find((a) => a.id === id)?.regel), `${c.id}: ${id}`);
-    }
-    if (mist.length) ok(ds.includes('bijzonder'), `${c.id}: een gat alleen bij bijzondere persoonsgegevens`);
-  }
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -582,7 +516,7 @@ for (const [naam, bestand, casusId, niveau] of [
     deepEqual(r.gekozen.map((e) => e.open_vraag), d.gekozen.map((e) => e.open_vraag), 'open vragen');
   });
 
-  test(`pariteit ${naam}: de gegevensroute op SEAL-${niveau} = ${bestand}; de ingang zelf niet`, () => {
+  test(`pariteit ${naam}: de gegevensroute op SEAL-${niveau} = ${bestand}`, () => {
     const d = lees(bestand);
     const g = selectieZoalsSite(stateGegevens(casus(casusId), { niveau }));
     // Het bestand van selecteer.py kent veldgroep "bsn", en die telt als datasoort identificatienummer; de kolom bsn telt
@@ -602,10 +536,6 @@ for (const [naam, bestand, casusId, niveau] of [
     deepEqual(overig.map(kort), d.afvallers.map(kort), 'afvallers met regel en groep');
     const andereReden = overig.filter((a, i) => a.reden !== d.afvallers[i].reden);
     ok(andereReden.every((a) => a.regel === 'R-DATASOORT'), 'alleen de reden van R-DATASOORT mag anders zijn');
-    const z = selectieZoalsSite(stateZelf(casus(casusId)));
-    equal(z.r.niveau, niveau);
-    deepEqual(buiten(ids(d.gekozen), ids(z.r.gekozen)), alleenBestand, 'de ingang zelf mist niets van selecteer.py, op de bsn-eisen na');
-    deepEqual(ids(z.r.gekozen), gids, 'ingang zelf = gegevensroute');
   });
 }
 
@@ -680,14 +610,6 @@ function gegevensRoute(casusId) {
   deepEqual(scherm('indeling').valideer(state), []);
   return state;
 }
-// Toestand van de vroegere ingang "Ik weet het niveau of profiel al". De site biedt die ingang niet meer aan en het
-// resultaatscherm kent haar niet meer; ons-systeem.js leest state.ingang nog wel, en dat bewaken de tests hieronder.
-function zelfRoute(casusId) {
-  const state = stateNaKlik(casusId);
-  state.ingang = 'zelf';
-  state.zelf = { niveau: 'seal2', scope: 'saas', omvang: 'klein' };
-  return state;
-}
 const KEUZES = { leveringsmodel: 'saas', persoonsgegevens: 'ja', B3: '16-werkuren', B7: '8-tot-24-uur' };
 
 for (const [route, maak] of Object.entries({ gegevens: gegevensRoute })) {
@@ -739,19 +661,18 @@ test('meetbaar: alleen wat de site niet weet wordt gevraagd, en niets wordt inge
   const tegen = CS.onsSysteem.aanvraagVoor(gegevens, g.r, g.datasoorten, { ...KEUZES, persoonsgegevens: 'nee' });
   equal(tegen.casus.func.persoonsgegevens, true);
 
-  const zelf = zelfRoute('zaaksysteem');
-  equal(CS.onsSysteem.persoonsgegevensBekend(zelf), false, 'oude kolommen tellen niet bij "zelf"');
-  deepEqual(CS.onsSysteem.nogTeKiezen(zelf, {}), ['leveringsmodel', 'persoonsgegevens']);
-  const z = paneelVanSite(zelf);
+  const openbaar = gegevensRoute('denhaag-edepot-openbaar');
+  equal(CS.onsSysteem.persoonsgegevensBekend(openbaar), false);
+  deepEqual(CS.onsSysteem.nogTeKiezen(openbaar, {}), ['leveringsmodel', 'persoonsgegevens']);
+  const z = paneelVanSite(openbaar);
   match(z.html, /data-os-keuze="persoonsgegevens"/);
-  const maakBody = (keuzes) => CS.onsSysteem.aanvraagVoor(zelf, z.r, z.datasoorten, { ...KEUZES, ...keuzes });
+  const maakBody = (keuzes) => CS.onsSysteem.aanvraagVoor(openbaar, z.r, z.datasoorten, { ...KEUZES, ...keuzes });
   const nee = maakBody({ persoonsgegevens: 'nee', B3: '', B7: '' });
   equal(nee.casus.func.persoonsgegevens, false);
-  deepEqual(nee.casus.func.gegevenssoorten, []);
+  deepEqual(nee.casus.func.gegevenssoorten, ['openbaar']);
   equal('toets' in nee.casus, false, 'bij "weet ik niet" gaat er geen toets mee');
   const een = maakBody({ B3: '' });
   deepEqual(een.casus.toets, { beschikbaarheid: { B7: '8-tot-24-uur' }, herkomst: 'inkoper' });
-  match(een.casus.selectie.niveauHerkomst, /Ik weet het niveau/);
   // "ja" verandert de selectie van het scherm niet
   deepEqual(een.gekozen, nee.gekozen);
   for (const b of [nee, een]) valideerKopie(b);

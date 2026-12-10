@@ -255,11 +255,6 @@
       svbProfiel: { seal2: 'A', seal3: 'B', seal4: 'C' }
     },
 
-    // Voorbeeldwaarden voor de voorgestelde extra eisen.
-    voorstellen: { status: 'voorbeeld', kenmerk: 3, perKeerTender: 2, perKeerGroep: 1, drempel: 0, maximum: 8 },
-
-    splitsing: { status: 'voorbeeld', kleinAantal: 5, kleinAandeel: 0.02, grootAandeel: 0.5 },
-
     // Vaste tabel: wet -> officiele tekst. De wet wordt herkend aan het begin van de ondergrens.
     wetLinks: { 'AVG': 'https://eur-lex.europa.eu/eli/reg/2016/679/oj', 'UAVG': 'https://wetten.overheid.nl/BWBR0040940',
       'Aanbestedingswet 2012': 'https://wetten.overheid.nl/BWBR0032203', 'Archiefwet': 'https://wetten.overheid.nl/BWBR0007376',
