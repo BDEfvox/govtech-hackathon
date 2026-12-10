@@ -11,7 +11,7 @@ import {
 import { normaliseerWaarde } from '../src/getallen.js';
 import { MEETREGELS, meetregel } from '../src/meetregels.js';
 import { csvCel } from '../src/meetbaar-pve.js';
-import { lees, leesTekst, laadTestCorpus, klok, velden } from './hulp.js';
+import { lees, leesTekst, laadTestCorpus, klok, velden, heeftSleutel, passagesUit, clausuleMet } from './hulp.js';
 
 const corpus = laadTestCorpus();
 const selectie = lees('data/selectie-zaaksysteem-saas.json');
@@ -30,8 +30,7 @@ function maakTeller(antwoord = () => null) {
     async chat({ gebruiker }) {
       prompts.push(gebruiker);
       const id = /^id: (\S+)/m.exec(gebruiker)[1];
-      const passages = [...gebruiker.matchAll(/### PASSAGE (\S+) \| [^\n]*\n([\s\S]*?)\n### EINDE PASSAGE/g)].map((m) => ({ id: m[1], tekst: m[2] }));
-      const a = antwoord(id, passages) ?? { geenWaarde: true, reden: 'test' };
+      const a = antwoord(id, passagesUit(gebruiker)) ?? { geenWaarde: true, reden: 'test' };
       return { tekst: JSON.stringify(a), model: 'teller', impact: { invoerTokens: 100, uitvoerTokens: 10, energieWh: 0.01, co2Gram: 0.001 } };
     },
   };
@@ -40,11 +39,18 @@ const draai = (c, provider, extra = {}) => maakMeetbaar(c, { selectie, corpus, b
 
 const HELPDESK_CITAAT = 'De helpdesk is telefonisch bereikbaar op werkdagen tussen 08:00 en 17:00';
 
-function heeftSleutel(x, naam) {
-  if (Array.isArray(x)) return x.some((y) => heeftSleutel(y, naam));
-  if (x && typeof x === 'object') return Object.entries(x).some(([k, v]) => k.toLowerCase() === naam || heeftSleutel(v, naam));
-  return false;
-}
+/** Nepprovider die alleen op deze grootheid antwoordt. */
+const alleenVoor = (grootheid, antwoord) => maakTeller((id) => (id === grootheid ? antwoord : null));
+const helpdesk = (waarde) => alleenVoor('helpdesktijden', { waarde, passageId: 'hilversum-esb-leidraad#152', citaat: HELPDESK_CITAAT });
+const voorstel = (m, grootheid) => m.voorstellen.find((v) => v.grootheid === grootheid);
+const clausule = (m, id) => m.clausules.find((c) => c.id === id);
+const allePlekken = (m) => m.clausules.flatMap((c) => c.openPlekken);
+const plekkenVan = (m, v) => allePlekken(m).filter((x) => x.voorstelId === v.id);
+/** Een selectie met één verzonnen clausule rond deze tekst. */
+const kleineSelectie = (id, titel, tekst, { hoofdstuk = 'Dienstverlening', bron = 'test' } = {}) =>
+  ({ bron: 'test', gekozen: [{ id, titel, bron, clausule: { hoofdstuk, titel, ...clausuleMet(tekst) } }], afvallers: [] });
+
+const BESCHIKBAAR = 'Leverancier garandeert een beschikbaarheid van ten minste [INVULLEN: percentage] per maand.';
 
 // ---------------------------------------------------------------------------------------------
 // Volledige mockrun
@@ -52,10 +58,6 @@ function heeftSleutel(x, naam) {
 test('volledige mockrun op de zaaksysteem-casus', async () => {
   const m = await draai(casus(), maakMockProvider({ meetwaardeFouten: DEMO_FOUTEN }));
   velden(m, { 'clausules.length': 72, 'telling.openPlekken': 87 });
-  // PR 11 verwachtte aanbestedingsfeit 12, beleidskeuze 7, onbekend 43. Verschil (zie test/meetregels.test.js):
-  // - drie uiterste datums (bewijs, bewijs-actueel, groeipad-seal) zijn geen ingangsdatum meer: feit → onbekend (−3);
-  // - "volgens het model [VNG of rijksmodel]" is het feit verwerkersovereenkomst: onbekend → feit (+1);
-  // - vijf boetepercentages zijn een beleidskeuze: onbekend → beleidskeuze (+5).
   velden(m, {
     'telling.perSoort': { aanbestedingsfeit: 10, meetwaarde: 21, beleidskeuze: 12, profielkeuze: 2, inschrijver: 2, onbekend: 40 },
     'telling.grootheden': 14, 'voorstellen.length': 14, 'ai.aanroepen': 14, 'ai.model': 'mock',
@@ -66,12 +68,12 @@ test('volledige mockrun op de zaaksysteem-casus', async () => {
     if (p.status !== 'ingevuld') ok(['inkoper', 'inschrijver', 'ambtenaar'].includes(p.wie), `${c.id}#${p.nr}`);
   }
   // één voorstel per grootheid, met alle plekken waar het gebruikt wordt
-  const besch = m.voorstellen.find((v) => v.grootheid === 'beschikbaarheid');
+  const besch = voorstel(m, 'beschikbaarheid');
   deepEqual(besch.gebruiktIn.map((x) => x.clausuleId), ['beschikbaarheid', 'ict-beschikbaarheid', 'bijlage-c']);
   // de bewust ingebouwde fouten van de mock worden door de controles gevangen
-  const verz = m.voorstellen.find((v) => v.grootheid === 'rapportagefrequentie');
+  const verz = voorstel(m, 'rapportagefrequentie');
   velden(verz, { status: 'afgewezen', 'controles.citaatInBron': false, zekerheid: 0 });
-  const buiten = m.voorstellen.find((v) => v.grootheid === 'geheimhoudingsduur');
+  const buiten = voorstel(m, 'geheimhoudingsduur');
   equal(buiten.controles.waardeInCitaat, false);
   ok(buiten.zekerheid <= 30);
   // SOV-doelen, vorm, bewijs
@@ -88,10 +90,10 @@ test('volledige mockrun op de zaaksysteem-casus', async () => {
 });
 
 test('nergens het veld svb (Meetbaar en PvE)', async () => {
-  ok(!heeftSleutel(selectie, 'svb'));
+  ok(!heeftSleutel(selectie, /^svb$/i));
   const m = await draai(casus(), maakMockProvider());
-  ok(!heeftSleutel(m, 'svb'));
-  ok(!heeftSleutel(maakMeetbaarPve(m), 'svb'));
+  ok(!heeftSleutel(m, /^svb$/i));
+  ok(!heeftSleutel(maakMeetbaarPve(m), /^svb$/i));
   ok(!/"svb/i.test(JSON.stringify(m)));
 });
 
@@ -110,7 +112,6 @@ test('aanbestedingsfeiten gaan nooit naar het taalmodel', async () => {
     doesNotMatch(waar, /ingangsdatum|gaat in op|rechtbank|arrondissement|factureert|Op deze overeenkomst zijn van toepassing|verwerkersovereenkomst|aansprakelijkheid|verlengen/i);
   }
   const feiten = m.clausules.flatMap((c) => c.openPlekken.filter((x) => x.soort === 'aanbestedingsfeit').map((x) => ({ c: c.id, ...x })));
-  // PR 11 verwachtte 12: drie uiterste datums telden toen als ingangsdatum (−3), het verwerkersmodel nog niet (+1).
   equal(feiten.length, 10);
   deepEqual(feiten.filter((x) => x.feit === 'ingangsdatum').map((x) => x.c), ['duur']);
   deepEqual(feiten.filter((x) => x.feit === 'verwerkersovereenkomst').map((x) => x.c), ['verwerkersrelatie', 'bijlage-b']);
@@ -152,7 +153,7 @@ test('een echte (niet-voorbeeld) casus geeft herkomst "invoer inkoper"', async (
   const c = casus();
   delete c.voorbeeld;
   const m = await draai(c, maakTeller());
-  const p = m.clausules.find((x) => x.id === 'duur').openPlekken.find((x) => x.feit === 'looptijd');
+  const p = clausule(m, 'duur').openPlekken.find((x) => x.feit === 'looptijd');
   equal(p.herkomst, 'invoer inkoper');
 });
 
@@ -162,28 +163,26 @@ test('een echte (niet-voorbeeld) casus geeft herkomst "invoer inkoper"', async (
 test('een verzonnen citaat wordt afgewezen', async () => {
   const p = maakTeller((id, ps) => (id === 'beschikbaarheid' ? { waarde: '99,9%', passageId: ps[0].id, citaat: 'De leverancier garandeert altijd een beschikbaarheid van 99,9% per maand.' } : null));
   const m = await draai(casus(), p);
-  const v = m.voorstellen.find((x) => x.grootheid === 'beschikbaarheid');
+  const v = voorstel(m, 'beschikbaarheid');
   velden(v, { status: 'afgewezen', waarde: null, zekerheid: 0 });
   match(v.afgewezen.reden, /niet letterlijk/);
-  for (const c of m.clausules) for (const x of c.openPlekken) if (x.voorstelId === v.id) equal(x.status, 'geen-voorstel');
+  for (const x of plekkenVan(m, v)) equal(x.status, 'geen-voorstel');
   ok(m.log.some((s) => s.wie === 'code' && s.actie === 'citaatcontrole' && s.onderwerp === v.id && /Afgewezen/.test(s.uitkomst)));
 });
 
 test('een waarde die niet in het citaat staat geeft zekerheid ≤ 30', async () => {
-  const p = maakTeller((id) => (id === 'helpdesktijden' ? { waarde: '07:00-19:00', passageId: 'hilversum-esb-leidraad#152', citaat: HELPDESK_CITAAT } : null));
-  const m = await draai(casus(), p);
-  const v = m.voorstellen.find((x) => x.grootheid === 'helpdesktijden');
+  const m = await draai(casus(), helpdesk('07:00-19:00'));
+  const v = voorstel(m, 'helpdesktijden');
   velden(v, { 'controles.citaatInBron': true, 'controles.waardeInCitaat': false, status: 'waarde-niet-in-citaat' });
   ok(v.zekerheid <= 30);
   match(v.zekerheidRegel, /niet letterlijk in het citaat/);
-  const plekken = m.clausules.flatMap((c) => c.openPlekken.filter((x) => x.voorstelId === v.id));
+  const plekken = plekkenVan(m, v);
   ok(plekken.length && plekken.every((x) => x.gemarkeerd === true));
 });
 
 test('een geldig precedent geeft 55% met het label "alleen precedent"', async () => {
-  const p = maakTeller((id) => (id === 'helpdesktijden' ? { waarde: '08:00-17:00', passageId: 'hilversum-esb-leidraad#152', citaat: HELPDESK_CITAAT } : null));
-  const m = await draai(casus(), p);
-  const v = m.voorstellen.find((x) => x.grootheid === 'helpdesktijden');
+  const m = await draai(casus(), helpdesk('08:00-17:00'));
+  const v = voorstel(m, 'helpdesktijden');
   velden(v, {
     status: 'voorgesteld', zekerheid: 55, label: 'alleen precedent', 'bron.soort': 'aanbesteding',
     'bron.passageId': 'hilversum-esb-leidraad#152',
@@ -202,10 +201,10 @@ test('leave-one-out: een uitgesloten bron komt niet in de zoekresultaten en telt
 
   const c = casus();
   c.uitsluitenBronnen = ['hilversum-esb-leidraad'];
-  const p = maakTeller((id) => (id === 'helpdesktijden' ? { waarde: '08:00-17:00', passageId: 'hilversum-esb-leidraad#152', citaat: HELPDESK_CITAAT } : null));
+  const p = helpdesk('08:00-17:00');
   const m = await draai(c, p);
   for (const g of p.prompts) doesNotMatch(g, /### PASSAGE hilversum-esb-leidraad#/);
-  const v = m.voorstellen.find((x) => x.grootheid === 'helpdesktijden');
+  const v = voorstel(m, 'helpdesktijden');
   velden(v, { status: 'afgewezen', zekerheid: 0 });
   deepEqual(m.casus.uitsluitenBronnen, ['hilversum-esb-leidraad']);
 });
@@ -240,11 +239,7 @@ test('precedent in een andere aanbesteding: 70%, per aanbesteding geteld, alleen
     passages,
     index: bouwIndex(passages),
   });
-  const sel = { bron: 'test', gekozen: [{ id: 'x', titel: 'Een andere naam', bron: 'test', clausule: {
-    hoofdstuk: 'Dienstverlening', titel: 'Een andere naam',
-    tekst: ['Leverancier garandeert een beschikbaarheid van ten minste [INVULLEN: percentage] per maand.'],
-    openPlekken: [{ lid: 0, label: 'percentage', start: 58, eind: 80 }],
-  } }], afvallers: [] };
+  const sel = kleineSelectie('x', 'Een andere naam', BESCHIKBAAR);
   const p = maakTeller((id) => (id === 'beschikbaarheid' ? { waarde: '99,5%', passageId: 'a#1', citaat: 'De beschikbaarheid van de dienst bedraagt minimaal 99,5% per maand' } : null));
   const c = { naam: 'test', selectie: { niveau: 2 }, func: {} };
   const m = await maakMeetbaar(c, { selectie: sel, corpus: mini, bronnen, provider: p, nu: klok });
@@ -267,11 +262,11 @@ test('documenten van de inkoper worden een sessiebron met zekerheid 80', async (
     return { waarde: '4 uur', passageId: eigen.id, citaat: 'Na een verstoring moet de dienst binnen vier uur weer beschikbaar zijn' };
   });
   const m = await draai(casus(), p, { inkoperDocumenten: [doc] });
-  const v = m.voorstellen.find((x) => x.grootheid === 'hersteltijd');
+  const v = voorstel(m, 'hersteltijd');
   velden(v, { 'bron.bronId': 'inkoper:1', 'bron.soort': 'inkoper', zekerheid: 80, label: 'document van de inkoper' });
   deepEqual(m.casus.inkoperDocumenten, [{ bronId: 'inkoper:1', titel: 'BIA zaaksysteem' }]);
   // de eenheid past bij "[INVULLEN: aantal uur]" en "[INVULLEN: uren]"
-  const plekken = m.clausules.flatMap((c) => c.openPlekken.filter((x) => x.voorstelId === v.id));
+  const plekken = plekkenVan(m, v);
   ok(plekken.length >= 3);
   for (const x of plekken) equal(x.waarde, '4 uur');
 });
@@ -280,7 +275,7 @@ test('een eenheid die niet past, wordt niet omgerekend (werkdag in een plek voor
   const citaat = 'uur kan worden gecontinueerd en waarbij het verlies van gegevens maximaal 1 werkdag kan bedragen';
   const p = maakTeller((id) => (id === 'herstelpunt' ? { waarde: '1 werkdag', passageId: 'hilversum-esb-leidraad#153', citaat } : null));
   const m = await draai(casus(), p);
-  const plek = (cid) => m.clausules.find((c) => c.id === cid).openPlekken.find((x) => x.grootheid === 'herstelpunt');
+  const plek = (cid) => clausule(m, cid).openPlekken.find((x) => x.grootheid === 'herstelpunt');
   equal(plek('ict-beschikbaarheid').status, 'eenheid-past-niet');
   equal(plek('ict-beschikbaarheid').waarde, null);
   velden(plek('backup'), { status: 'voorgesteld', waarde: '1 werkdag' });
@@ -368,8 +363,8 @@ test('beoordelen: akkoord, andere waarde (met reden) en afwijzen (met reden)', a
 
 test('PvE: ingevulde waarden in de tekst, open plekken zichtbaar met wie ze invult, geen ruwe markers', async () => {
   let m = await draai(casus(), maakMockProvider({ meetwaardeFouten: DEMO_FOUTEN }));
-  const besch = m.voorstellen.find((v) => v.grootheid === 'beschikbaarheid');
-  const zegg = m.voorstellen.find((v) => v.grootheid === 'storingsdienst');
+  const besch = voorstel(m, 'beschikbaarheid');
+  const zegg = voorstel(m, 'storingsdienst');
   equal(zegg.waarde, null, 'de mock geeft geen tekstwaarde');
   m = beoordeelVoorstel(m, besch.id, { oordeel: 'andere-waarde', waarde: '99,8%', reden: 'Kernsysteem: hogere norm', door: 'Ambtenaar' }, klok);
   m = beoordeelVoorstel(m, zegg.id, { oordeel: 'andere-waarde', waarde: '24 uur per dag, 7 dagen per week', reden: 'Eigen keuze', door: 'Ambtenaar' }, klok);
@@ -444,7 +439,7 @@ test('een waarde met extra woorden komt niet dubbel in de tekst ("99,5% per maan
     return null;
   });
   let m = await draai(casus(), p);
-  const v = m.voorstellen.find((x) => x.grootheid === 'beschikbaarheid');
+  const v = voorstel(m, 'beschikbaarheid');
   equal(v.status, 'voorgesteld');
   m = beoordeelVoorstel(m, v.id, { oordeel: 'akkoord', door: 'Ambtenaar' }, klok);
   const pve = maakMeetbaarPve(m);
@@ -452,19 +447,12 @@ test('een waarde met extra woorden komt niet dubbel in de tekst ("99,5% per maan
   match(tekst, /ten minste 99,5% per maand\./);
   equal(tekst.match(/per maand/g).length, 1);
   // een getal als waarde (geen tekst) is geen fout in het antwoord; het citaat wordt gewoon gecontroleerd
-  equal(m.voorstellen.find((x) => x.grootheid === 'geheimhoudingsduur').status, 'afgewezen');
+  equal(voorstel(m, 'geheimhoudingsduur').status, 'afgewezen');
 });
 
 test('profielkeuze: huidig niveau uit het profiel, een doelniveau blijft open', async () => {
-  const tekst = 'Leverancier groeit van [INVULLEN: startniveau] naar [INVULLEN: doelniveau] binnen de looptijd.';
-  const plek = (label) => {
-    const m = `[INVULLEN: ${label}]`;
-    const start = tekst.indexOf(m);
-    return { lid: 0, label, start, eind: start + m.length };
-  };
-  const sel = { bron: 'test', gekozen: [{ id: 'g', titel: 'Groeipad', bron: 'EU Cloud Sovereignty Framework, SOV-3', clausule: {
-    hoofdstuk: 'Soevereiniteit', titel: 'Groeipad', tekst: [tekst], openPlekken: [plek('startniveau'), plek('doelniveau')],
-  } }], afvallers: [] };
+  const sel = kleineSelectie('g', 'Groeipad', 'Leverancier groeit van [INVULLEN: startniveau] naar [INVULLEN: doelniveau] binnen de looptijd.',
+    { hoofdstuk: 'Soevereiniteit', bron: 'EU Cloud Sovereignty Framework, SOV-3' });
   const m = await maakMeetbaar(casus(), { selectie: sel, corpus, bronnen, provider: maakTeller(), nu: klok });
   const [start, doel] = m.clausules[0].openPlekken;
   velden(start, { soort: 'profielkeuze', waarde: 'SEAL-3', herkomst: 'aanname casus' });
@@ -492,12 +480,7 @@ const VERZONNEN = 'De leverancier garandeert altijd een beschikbaarheid van 100%
 async function kleineRun(antwoord) {
   const passages = KLEIN.map((b) => ({ id: `${b.id}#1`, bronId: b.id, plaats: 'p. 1', tekst: zin(b.waarde) }));
   const klein = bronnen.laadCorpus({ bronnen: KLEIN.map(({ waarde, ...b }) => b), passages, index: bouwIndex(passages) });
-  const tekst = 'Leverancier garandeert een beschikbaarheid van ten minste [INVULLEN: percentage] per maand.';
-  const start = tekst.indexOf('[INVULLEN');
-  const sel = { bron: 'test', gekozen: [{ id: 'x', titel: 'Beschikbaarheid', bron: 'test', clausule: {
-    hoofdstuk: 'Dienstverlening', titel: 'Beschikbaarheid', tekst: [tekst],
-    openPlekken: [{ lid: 0, label: 'percentage', start, eind: start + '[INVULLEN: percentage]'.length }],
-  } }], afvallers: [] };
+  const sel = kleineSelectie('x', 'Beschikbaarheid', BESCHIKBAAR);
   const m = await maakMeetbaar({ naam: 'test', selectie: { niveau: 2 }, func: {} }, { selectie: sel, corpus: klein, bronnen, provider: maakTeller(() => antwoord), nu: klok, inkoperDocumenten: [BIA] });
   return { m, v: m.voorstellen[0], plek: m.clausules[0].openPlekken[0] };
 }
@@ -624,7 +607,7 @@ test('mockrun: twee grootheden met kandidaten uit verschillende bronnen en één
     equal(new Set(ids).size, ids.length, v.id);
     ok(ids.length <= 3, v.id);
   }
-  const besch = m.voorstellen.find((v) => v.grootheid === 'beschikbaarheid');
+  const besch = voorstel(m, 'beschikbaarheid');
   equal(besch.status, 'voorgesteld');
   ok(besch.alternatieven.length >= 1);
   equal(besch.afgewezenKandidaten.length, 1);

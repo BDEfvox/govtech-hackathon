@@ -2,7 +2,7 @@ import test from 'node:test';
 import { deepEqual, equal, ok, match, throws, doesNotThrow } from 'node:assert/strict';
 import * as bronnen from '../src/bronnen.js';
 import { BRONREGELS, NORM_BRONNEN, AANBESTEDING_BRONNEN, bouwUitBronnen, controleerRegeltabel } from '../src/opbouw.js';
-import { lees, laadTestCorpus, velden } from './hulp.js';
+import { lees, laadTestCorpus, velden, passagesUit } from './hulp.js';
 
 const corpus = laadTestCorpus();
 const casus = () => structuredClone(lees('casussen/hilversum-esb.json'));
@@ -17,7 +17,7 @@ function maakFake({ falen = [], citaat } = {}) {
       prompts.push(gebruiker);
       const regelId = /^id: (\S+)/m.exec(gebruiker)[1];
       if (falen.includes(regelId)) throw new Error('netwerk weg');
-      const blokken = [...gebruiker.matchAll(/### PASSAGE (\S+) \| [^\n]*\n([\s\S]*?)\n### EINDE PASSAGE/g)].map((m) => ({ id: m[1], tekst: m[2] }));
+      const blokken = passagesUit(gebruiker);
       const p = blokken.find((b) => b.tekst.replace(/\s+/g, ' ').length > 100) ?? blokken[0];
       const echt = p.tekst.replace(/\s+/g, ' ').trim().slice(0, 90).replace(/\s+\S*$/, '');
       const c = citaat ? citaat(regelId, blokken) : { passageId: p.id, citaat: echt };

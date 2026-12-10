@@ -216,38 +216,35 @@ test('aanbestedingen met hetzelfde kenmerk zijn één aanbesteding', () => {
 // Getalnormalisatie
 
 test('getalnormalisatie: de voorbeelden uit het ontwerp', () => {
-  ok(zelfdeWaarde('vier uur', '4 uur'));
-  ok(zelfdeWaarde('99,5 procent', '99,5%'));
-  ok(zelfdeWaarde('99,5%', '99.5%'));
-  ok(zelfdeWaarde('99,5 procent', '99.5%'));
-  ok(zelfdeWaarde('dertig dagen', '30 dagen'));
-  ok(zelfdeWaarde('één werkdag', '1 werkdag'));
+  for (const [a, b] of [
+    ['vier uur', '4 uur'], ['99,5 procent', '99,5%'], ['99,5%', '99.5%'], ['99,5 procent', '99.5%'], ['dertig dagen', '30 dagen'],
+    ['één werkdag', '1 werkdag'],
+  ]) ok(zelfdeWaarde(a, b), `${a} = ${b}`);
   equal(normaliseerWaarde('72 uur'), '72 uur');
   ok(zelfdeWaarde('twee jaar', '2 jaar'));
 });
 
 test('getalnormalisatie: juridische schrijfwijze, samenstellingen, procentteken met spatie', () => {
-  ok(zelfdeWaarde('vier (4) jaar', '4 jaar'));
-  ok(zelfdeWaarde('één (1) maand', '1 maand'));
-  ok(zelfdeWaarde('vierentwintig (24) maanden', '24 maanden'));
-  ok(zelfdeWaarde('tweeënzeventig uur', '72 uur'));
-  ok(zelfdeWaarde('99,5 %', '99,5%'));
-  ok(zelfdeWaarde('binnen een werkdag', 'binnen 1 werkdag'));
-  ok(zelfdeWaarde('30 kalenderdagen', '30 dagen'));
+  for (const [a, b] of [
+    ['vier (4) jaar', '4 jaar'], ['één (1) maand', '1 maand'], ['vierentwintig (24) maanden', '24 maanden'],
+    ['tweeënzeventig uur', '72 uur'], ['99,5 %', '99,5%'], ['binnen een werkdag', 'binnen 1 werkdag'],
+    ['30 kalenderdagen', '30 dagen'],
+  ]) ok(zelfdeWaarde(a, b), `${a} = ${b}`);
   equal(woordNaarGetal('achtenveertig'), 48);
   equal(woordNaarGetal('een'), null);
 });
 
 test('waarde in tekst: getalgrenzen en tijden', () => {
-  ok(waardeInTekst('4 uur', 'binnen 4\nuur kan worden gecontinueerd'));
-  ok(waardeInTekst('vier uur', 'binnen 4 uur'));
-  ok(!waardeInTekst('4 uur', 'binnen 24 uur'));
-  ok(!waardeInTekst('4 uur', 'vóór 12:00 uur'));
-  ok(!waardeInTekst('4 uur', 'binnen 4 dagen'));
-  ok(waardeInTekst('99,5%', 'voor minimaal 99,5% per\nmaand gegarandeerd'));
-  ok(waardeInTekst('1 werkdag', 'maximaal 1 werkdag kan bedragen'));
-  ok(waardeInTekst('08:00-17:00', 'op werkdagen tussen 08:00 en 17:00\nuur (CET)'));
-  ok(waardeInTekst('maandelijks', 'een rapportage per maand'));
+  for (const [w, t] of [
+    ['4 uur', 'binnen 4\nuur kan worden gecontinueerd'], ['vier uur', 'binnen 4 uur'],
+  ]) ok(waardeInTekst(w, t), `${w} in ${t}`);
+  for (const [w, t] of [
+    ['4 uur', 'binnen 24 uur'], ['4 uur', 'vóór 12:00 uur'], ['4 uur', 'binnen 4 dagen'],
+  ]) ok(!waardeInTekst(w, t), `${w} niet in ${t}`);
+  for (const [w, t] of [
+    ['99,5%', 'voor minimaal 99,5% per\nmaand gegarandeerd'], ['1 werkdag', 'maximaal 1 werkdag kan bedragen'],
+    ['08:00-17:00', 'op werkdagen tussen 08:00 en 17:00\nuur (CET)'], ['maandelijks', 'een rapportage per maand'],
+  ]) ok(waardeInTekst(w, t), `${w} in ${t}`);
   ok(!waardeInTekst('maandelijks', 'een rapportage per jaar'));
   deepEqual(hoeveelheden('8.00 uur tot 17.00 uur'), [{ tijd: '08:00' }, { tijd: '17:00' }]);
 });

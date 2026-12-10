@@ -13,6 +13,9 @@ const M = OPNAME.meetbaar;
 const plekken = M.clausules.flatMap((c) => c.openPlekken);
 const OP = '2026-12-10T09:00:00.000Z';
 const DOOR = 'ambtenaar (test)';
+const oordeel = (voorstelId, uitspraak, extra) => ({ type: 'oordeel', voorstelId, oordeel: uitspraak, door: DOOR, op: OP, ...extra });
+const profiel = (reden) => ({ type: 'profiel', doel: 'SOV-3', niveau: 4, reden, door: DOOR, op: OP });
+const trechterStap = (k, opname = OPNAME, m = opname.meetbaar) => P.trechter(opname, m).find((s) => s.k === k);
 
 test('opname en kern worden gecontroleerd', () => {
   equal(P.controleerOpname(OPNAME), OPNAME);
@@ -87,14 +90,14 @@ test('trechter: elk aantal berekend uit de opname', () => {
 test('trechter telt goedkeuringen live uit de browserstaat', () => {
   const ids = M.voorstellen.filter((v) => v.waarde && v.controles.citaatInBron).map((v) => v.id);
   const acties = [
-    { type: 'oordeel', voorstelId: ids[0], oordeel: 'akkoord', door: DOOR, op: OP },
-    { type: 'oordeel', voorstelId: ids[1], oordeel: 'akkoord', door: DOOR, op: OP },
-    { type: 'oordeel', voorstelId: ids[2], oordeel: 'afgewezen', reden: 'past niet', door: DOOR, op: OP },
+    oordeel(ids[0], 'akkoord'),
+    oordeel(ids[1], 'akkoord'),
+    oordeel(ids[2], 'afgewezen', { reden: 'past niet' }),
   ];
   const { meetbaar, toegepast, overgeslagen } = P.pasActiesToe(OPNAME, acties, kern);
   equal(toegepast.length, 3);
   equal(overgeslagen.length, 0);
-  const g = P.trechter(OPNAME, meetbaar).find((s) => s.k === 'goedgekeurd');
+  const g = trechterStap('goedgekeurd', OPNAME, meetbaar);
   equal(g.n, 2);
   match(g.detail, /1 afgewezen/);
   equal(OPNAME.meetbaar.voorstellen.every((v) => v.beoordeling.status === 'open'), true, 'de opname zelf blijft ongewijzigd');
@@ -103,10 +106,10 @@ test('trechter telt goedkeuringen live uit de browserstaat', () => {
 test('acties die de kern weigert, worden overgeslagen en gemeld', () => {
   const geen = M.voorstellen.find((v) => !v.waarde).id;
   const acties = [
-    { type: 'oordeel', voorstelId: geen, oordeel: 'akkoord', door: DOOR, op: OP },
-    { type: 'oordeel', voorstelId: geen, oordeel: 'andere-waarde', waarde: '24 uur', door: DOOR, op: OP },
-    { type: 'oordeel', voorstelId: 'voorstel:bestaat-niet', oordeel: 'akkoord', door: DOOR, op: OP },
-    { type: 'profiel', doel: 'SOV-3', niveau: 4, reden: '', door: DOOR, op: OP },
+    oordeel(geen, 'akkoord'),
+    oordeel(geen, 'andere-waarde', { waarde: '24 uur' }),
+    oordeel('voorstel:bestaat-niet', 'akkoord'),
+    profiel(''),
     { type: 'iets' },
   ];
   const r = P.pasActiesToe(OPNAME, acties, kern);
@@ -116,14 +119,14 @@ test('acties die de kern weigert, worden overgeslagen en gemeld', () => {
 
 test('andere waarde met reden geeft het label "aangepast door ambtenaar" in het PvE', () => {
   const v = M.voorstellen.find((x) => x.id === 'voorstel:meldtermijn-incident');
-  const { meetbaar } = P.pasActiesToe(OPNAME, [{ type: 'oordeel', voorstelId: v.id, oordeel: 'andere-waarde', waarde: '12 uur', reden: 'eigen beleid', door: DOOR, op: OP }], kern);
+  const { meetbaar } = P.pasActiesToe(OPNAME, [oordeel(v.id, 'andere-waarde', { waarde: '12 uur', reden: 'eigen beleid' })], kern);
   const pve = kern.maakMeetbaarPve(meetbaar);
   const p = pve.clausules.flatMap((c) => c.plekken).find((x) => x.voorstelId === v.id);
   velden(p, { label: 'aangepast door ambtenaar', ingevuld: true });
 });
 
 test('niveau aanpassen met wijzigProfiel: alleen met reden, zichtbaar in het profiel', () => {
-  const { meetbaar, overgeslagen } = P.pasActiesToe(OPNAME, [{ type: 'profiel', doel: 'SOV-3', niveau: 4, reden: 'BIA: kernproces', door: DOOR, op: OP }], kern);
+  const { meetbaar, overgeslagen } = P.pasActiesToe(OPNAME, [profiel('BIA: kernproces')], kern);
   equal(overgeslagen.length, 0);
   equal(meetbaar.profiel['SOV-3'].niveau, 4);
   equal(meetbaar.profiel['SOV-3'].herkomst, 'aangepast door ambtenaar');
@@ -170,14 +173,14 @@ test('redeneerboom: elke clausule en elke open plek staat erin, met een keten to
 });
 
 test('redeneerboom toont het oordeel live uit de browserstaat', () => {
-  const { meetbaar } = P.pasActiesToe(OPNAME, [{ type: 'oordeel', voorstelId: 'voorstel:beschikbaarheid', oordeel: 'akkoord', door: DOOR, op: OP }], kern);
+  const { meetbaar } = P.pasActiesToe(OPNAME, [oordeel('voorstel:beschikbaarheid', 'akkoord')], kern);
   const b = P.boomModel(OPNAME, meetbaar);
   const p = b.clausules.find((c) => c.id === 'beschikbaarheid').plekken[0];
   match(p.keten.at(-1).tekst, /^akkoord/);
 });
 
 test('PvE: elke plektekst wordt teruggevonden in de definitieve tekst (markering)', () => {
-  for (const acties of [[], [{ type: 'oordeel', voorstelId: 'voorstel:hersteltijd', oordeel: 'akkoord', door: DOOR, op: OP }]]) {
+  for (const acties of [[], [oordeel('voorstel:hersteltijd', 'akkoord')]]) {
     const { meetbaar } = P.pasActiesToe(OPNAME, acties, kern);
     const w = P.pveWeergave(kern.maakMeetbaarPve(meetbaar));
     equal(w.length, M.clausules.length);
@@ -245,7 +248,7 @@ test('Metis: de vlaggen van de drie gevlagde voorstellen', () => {
   equal(o.metis.voorbeelden.length, 3);
   equal(o.metis.voorbeelden.find((x) => x.id === da.id).eneKandidaat, true);
   ok(o.metis.punten.some((x) => /niet gekalibreerd/.test(x)));
-  const t = P.trechter(OPNAME, M).find((s) => s.k === 'gecontroleerd');
+  const t = trechterStap('gecontroleerd');
   equal(t.n, 12);
   match(t.detail, /3 gevlagd door Metis \(signaal, beslist niets\)/);
 });
@@ -278,7 +281,7 @@ test('Metis: een gekozen alternatief laat zijn kans zien in de keten en in het P
   equal(regel.naam, 'Bereikbaarheid storingsdienst');
   match(regel.tekst, /kans volgens Metis 0,87/);
 
-  const eigen = P.pasActiesToe(OPNAME, [{ type: 'oordeel', voorstelId: id, oordeel: 'andere-waarde', waarde: '24/7', reden: 'eigen norm', door: DOOR, op: OP }], kern).meetbaar;
+  const eigen = P.pasActiesToe(OPNAME, [oordeel(id, 'andere-waarde', { waarde: '24/7', reden: 'eigen norm' })], kern).meetbaar;
   doesNotMatch(keten(eigen).at(-1).detail, /Metis/);
   deepEqual(P.pveSignalen([pvePlek(eigen)]), []);
 });
@@ -334,13 +337,13 @@ test('Metis per clausule: stap in de boom, detail in de trechter, aantallen onge
   equal(c.metisStap.wie, 'metis');
   match(c.metisStap.tekst, /^toetsbaar 0,38 · maas 0,74 · .*: vlag niet toetsbaar, mogelijke maas$/);
   ok(b.clausules.every((x) => x.metisStap));
-  const t = P.trechter(OPNAME, M).find((s) => s.k === 'gekozen');
+  const t = trechterStap('gekozen');
   equal(t.n, 46);
   match(t.detail, /18 van de 46 gekozen clausules gevlagd door Metis \(signaal\)/);
   match(t.detail, /; 6 afgevallen clausules mogelijk gemist volgens Metis \(signaal\)$/);
   equal(P.ontbreekt(OPNAME, M).metisClausules.length, 5);
   const z = zonderAfvallers();
-  doesNotMatch(P.trechter(z, z.meetbaar).find((s) => s.k === 'gekozen').detail, /mogelijk gemist/);
+  doesNotMatch(trechterStap('gekozen', z).detail, /mogelijk gemist/);
   equal(P.ontbreekt(z, z.meetbaar).metisClausules.length, 4);
 });
 
@@ -414,7 +417,7 @@ test('afvallers met Metis (synthetisch): kans, vlag mogelijk-gemist, filter, boo
   match(P.afvallerStap(niveau).detail, /R-NIVEAU/);
   ok(P.afvallerSpoor(o, gemist.id));
   equal(P.afvallerSpoor(o, niet.id), null);
-  const t = P.trechter(o, o.meetbaar).find((x) => x.k === 'gekozen');
+  const t = trechterStap('gekozen', o);
   equal(t.n, 46);
   match(t.detail, /1 afgevallen clausules mogelijk gemist volgens Metis/);
   equal(P.ontbreekt(o, o.meetbaar).metisClausules.length, 5);

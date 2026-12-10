@@ -11,6 +11,7 @@ const corpus = fs.existsSync(path.join(SYSTEEM, 'data', 'corpus.json')) ? laadTe
 const inv = (func = {}) => ({ naam: 'X', seal: 'seal3', func: { leveringsmodel: 'saas', persoonsgegevens: true, bestuurslaag: 'gemeente', onderdeel: 'kernsysteem', waarde: 790000, ...func } });
 const ids = (r) => r.map((w) => w.id);
 const codes = (c) => c.map((x) => x.code);
+const codesVan = (tekst, func) => codes(controleer(sug({ tekst }), inv(func)));
 const sug = (o) => ({ titel: 'T', tekst: '', soort: 'knock-out eis', bewijs: null, ...o });
 
 test('WET: drie groepen, elke regel met bron, citaat en uitkomst', () => {
@@ -75,16 +76,17 @@ test('controle merk: noemt Microsoft of GovConext', () => {
   deepEqual(codes(c), ['merk']);
   match(c[0].tekst, /Entra, GovConext/);
   match(c[0].wet, /2\.76/);
-  deepEqual(codes(controleer(sug({ tekst: 'Single sign-on via SAML of OAuth.' }), inv())), []);
-  deepEqual(codes(controleer(sug({ tekst: 'Een passagier of SAPpige tekst.' }), inv())), [], 'alleen hele woorden');
+  deepEqual(codesVan('Single sign-on via SAML of OAuth.'), []);
+  deepEqual(codesVan('Een passagier of SAPpige tekst.'), [], 'alleen hele woorden');
 });
 
 test('controle of-gelijkwaardig: norm of certificaat zonder "of gelijkwaardig"', () => {
-  deepEqual(codes(controleer(sug({ tekst: 'Leverancier heeft een ISO 27001-certificaat.' }), inv())), ['of-gelijkwaardig']);
-  deepEqual(codes(controleer(sug({ tekst: 'Voldoet aan NEN 7510 en EN 301 549.' }), inv())), ['of-gelijkwaardig']);
-  deepEqual(codes(controleer(sug({ tekst: 'Leverancier heeft een ISO 27001-certificaat of gelijkwaardig.' }), inv())), []);
-  deepEqual(codes(controleer(sug({ tekst: 'Een ISO 27001-certificaat of vergelijkbaar bewijs.' }), inv())), []);
-  deepEqual(codes(controleer(sug({ tekst: 'Leverancier meldt incidenten binnen 24 uur.' }), inv())), []);
+  for (const [tekst, verwacht] of [
+    ['Leverancier heeft een ISO 27001-certificaat.', ['of-gelijkwaardig']],
+    ['Voldoet aan NEN 7510 en EN 301 549.', ['of-gelijkwaardig']],
+    ['Leverancier heeft een ISO 27001-certificaat of gelijkwaardig.', []],
+    ['Een ISO 27001-certificaat of vergelijkbaar bewijs.', []], ['Leverancier meldt incidenten binnen 24 uur.', []],
+  ]) deepEqual(codesVan(tekst), verwacht, tekst);
   match(controleer(sug({ tekst: 'Een gecertificeerde dienst.' }), inv())[0].wet, /2\.78a/);
 });
 
@@ -122,7 +124,7 @@ test('controle kennis-ipv-prestatie', () => {
   const c = controleer(sug({ tekst: 'Medewerkers hebben kennis van GEMMA en zijn bekend met Common Ground.' }), inv());
   ok(codes(c).includes('kennis-ipv-prestatie'));
   equal(c.find((x) => x.code === 'kennis-ipv-prestatie').ernst, 'let-op');
-  deepEqual(codes(controleer(sug({ tekst: 'Leverancier levert binnen 5 werkdagen.' }), inv())), []);
+  deepEqual(codesVan('Leverancier levert binnen 5 werkdagen.'), []);
 });
 
 test('controles zijn deterministisch en geven elk een wettelijke grondslag', () => {

@@ -42,6 +42,9 @@ function aanvraag(wijzig = () => {}) {
   return b;
 }
 
+const maak = async (vraag) => (await vraag('POST', '/api/meetbaar', aanvraag())).data;
+const oordeelPad = (m, v) => `/api/meetbaar/${m.id}/voorstellen/${encodeURIComponent(v.id)}/oordeel`;
+
 // ---------------------------------------------------------------------------------------------
 // selectieUitIds en data/clausules.json
 
@@ -122,11 +125,10 @@ test('hele ronde: aanmaken, ophalen, oordeel, profiel en PvE in drie formaten', 
 
   const twee = m.voorstellen.find((v) => v.grootheid === 'beschikbaarheid');
   const een = m.voorstellen.find((v) => v.status === 'voorgesteld' && v.id !== twee.id);
-  const vpad = (v) => `/api/meetbaar/${m.id}/voorstellen/${encodeURIComponent(v.id)}/oordeel`;
-  const akkoord = await doe('POST', vpad(een), { oordeel: 'akkoord', door: 'S. de Vries' });
+  const akkoord = await doe('POST', oordeelPad(m, een), { oordeel: 'akkoord', door: 'S. de Vries' });
   equal(akkoord.status, 200, akkoord.body);
   equal(akkoord.data.voorstellen.find((v) => v.id === een.id).beoordeling.status, 'akkoord');
-  const anders = await doe('POST', vpad(twee), { oordeel: 'andere-waarde', waarde: '99,95%', reden: 'Eigen beleid', door: 'S. de Vries' });
+  const anders = await doe('POST', oordeelPad(m, twee), { oordeel: 'andere-waarde', waarde: '99,95%', reden: 'Eigen beleid', door: 'S. de Vries' });
   equal(anders.data.voorstellen.find((v) => v.id === twee.id).beoordeling.label, 'aangepast door ambtenaar');
   // het eerste oordeel is bewaard gebleven
   equal(anders.data.voorstellen.find((v) => v.id === een.id).beoordeling.status, 'akkoord');
@@ -197,7 +199,7 @@ test('onbekende ids: meetbaar-resultaat, voorstel en clausule', async () => {
   ]) isFout(await vraag(method, pad, body), 404, 'onbekend_meetbaar');
   isFout(await vraag('POST', '/api/meetbaar', aanvraag((b) => b.gekozen.push('verzonnen-clausule'))), 400, 'onbekende_clausule', /verzonnen-clausule/);
   equal(deps.opslag.rijen.size, 0);
-  const { data: m } = await vraag('POST', '/api/meetbaar', aanvraag());
+  const m = await maak(vraag);
   isFout(await vraag('POST', `/api/meetbaar/${m.id}/voorstellen/voorstel%3Anietbestaand/oordeel`, oordeel), 404, 'onbekend_voorstel');
   isFout(await vraag('GET', `/api/meetbaar/${m.id}/pve?formaat=doc`), 400, 'onbekend_formaat');
   isFout(await vraag('DELETE', `/api/meetbaar/${m.id}`), 405, 'methode_niet_toegestaan');
@@ -205,9 +207,9 @@ test('onbekende ids: meetbaar-resultaat, voorstel en clausule', async () => {
 
 test('oordeel en profiel: reden, naam en doel zijn verplicht en worden gecontroleerd', async () => {
   const { vraag } = maakTestApi();
-  const { data: m } = await vraag('POST', '/api/meetbaar', aanvraag());
+  const m = await maak(vraag);
   const v = m.voorstellen.find((x) => x.status === 'voorgesteld');
-  const pad = `/api/meetbaar/${m.id}/voorstellen/${encodeURIComponent(v.id)}/oordeel`;
+  const pad = oordeelPad(m, v);
   for (const [body, status, code, patroon] of [
     [{ oordeel: 'andere-waarde', waarde: '9 dagen', door: 'x' }, 400, 'ongeldige_invoer', /reden/],
     [{ oordeel: 'andere-waarde', reden: 'r', door: 'x' }, 400, 'ongeldige_invoer', /waarde/],
@@ -227,10 +229,10 @@ test('oordeel en profiel: reden, naam en doel zijn verplicht en worden gecontrol
 
 test('oordeel met alternatief: waarde en bron van het alternatief, ook in het PvE', async () => {
   const { vraag } = maakTestApi();
-  const { data: m } = await vraag('POST', '/api/meetbaar', aanvraag());
+  const m = await maak(vraag);
   const v = m.voorstellen.find((x) => x.alternatieven.length);
   ok(v, 'de mock geeft minstens één voorstel met een alternatief');
-  const pad = `/api/meetbaar/${m.id}/voorstellen/${encodeURIComponent(v.id)}/oordeel`;
+  const pad = oordeelPad(m, v);
   const basis = { oordeel: 'andere-waarde', door: 'S. de Vries' };
   // buiten bereik, geen geheel getal, of in strijd met de rest van de body: niets verandert
   isFout(await vraag('POST', pad, { ...basis, alternatief: v.alternatieven.length }), 400, 'ongeldig_alternatief', /alternatief/);
@@ -329,7 +331,7 @@ test('metis-clausules: drie aanroepen voor 72 clausules en 38 afvallers, daarna 
   equal(MAX_METIS_PER_VERZOEK, 40);
   const { provider, telling } = telMock();
   const { vraag, deps } = maakTestApi({ provider, nu: tikkendeKlok() });
-  const { data: m } = await vraag('POST', '/api/meetbaar', aanvraag());
+  const m = await maak(vraag);
   equal(m.metisClausules, undefined, 'het aanmaken doet de clausuleronde niet');
   equal(m.metisAfvallers, undefined, 'en de afvallerronde ook niet');
   const pad = `/api/meetbaar/${m.id}/metis-clausules`;
@@ -396,7 +398,7 @@ test('metis-clausules: wat een andere Worker-instantie tijdens de Metis-stap bew
   } };
   const opslag = geheugenOpslag();
   const { vraag } = maakTestApi({ provider, opslag, nu });
-  const { data: m } = await vraag('POST', '/api/meetbaar', aanvraag());
+  const m = await maak(vraag);
   const pad = `/api/meetbaar/${m.id}/metis-clausules`;
   const vid = m.voorstellen.find((v) => v.waarde && v.controles?.citaatInBron === true).id;
   const doel = Object.keys(m.profiel)[0];
@@ -449,7 +451,7 @@ test('metis-clausules: wat een andere Worker-instantie tijdens de Metis-stap bew
 test('metis-clausules: onbekend id, ongeldige body en zonder provider', async () => {
   const opslag = geheugenOpslag();
   const { vraag } = maakTestApi({ opslag });
-  const { data: m } = await vraag('POST', '/api/meetbaar', aanvraag());
+  const m = await maak(vraag);
   const pad = `/api/meetbaar/${m.id}/metis-clausules`;
   isFout(await vraag('POST', '/api/meetbaar/mb_nietbestaand/metis-clausules'), 404, 'onbekend_meetbaar');
   isFout(await vraag('POST', pad, { opnieuw: 'ja' }), 400, 'ongeldige_invoer', /opnieuw/);
