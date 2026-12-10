@@ -111,6 +111,13 @@ def veld(p, code, font, grootte):
         elif tekst: e = OxmlElement('w:instrText'); e.set(qn('xml:space'), 'preserve'); e.text = ' %s ' % tekst; r._element.append(e)
         else: r.text = '1'
 
+def koplogo(sectie, logo):
+    """Klein logo van de verzender links in de kop van elke pagina; verder is de opmaak voor iedereen gelijk."""
+    if not (logo and Path(logo).exists()): return
+    kop = sectie.header
+    p = kop.paragraphs[0] if kop.paragraphs else kop.add_paragraph()
+    p.add_run().add_picture(str(logo), height=Cm(1.0))
+
 def watermerk(sectie):
     """Groot grijs CONCEPT schuin over elke pagina, zoals in het Haagse stuk."""
     kop = sectie.header
@@ -137,7 +144,7 @@ def voet(sectie, titel, font):
 def logovak(doc, o, hs, font, logo=None):
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_before = Pt(110)
     if logo and Path(logo).exists():
-        p.add_run().add_picture(str(logo), width=Cm(5)); return
+        p.add_run().add_picture(str(logo), height=Cm(2.6)); return
     # Logovak: naam van de organisatie in een kader, in de eigen huisstijlkleur. Geen beeldmerk (hergebruik niet zonder toestemming).
     r = p.add_run('  ' + o['voluit'] + '  '); r.font.name = font; r.font.size = Pt(16); r.bold = True
     r.font.color.rgb = RGBColor.from_string(hs['kleur'])
@@ -150,6 +157,8 @@ def maak(sleutel, uit, logo=None):
     o = ORG[sleutel]
     hs = json.loads((HIER.parent.parent / 'database' / 'huisstijlen.json').read_text(encoding='utf-8'))[o['huisstijl']]
     font = hs['font']; G = 9
+    if logo is None and str(hs.get('logo', '')).startswith('logos/'):
+        logo = HIER.parent.parent / 'database' / hs['logo'].replace('.svg', '.png')
     doc = Document()
     st = doc.styles['Normal']; st.font.name = font; st.font.size = Pt(G); st.element.rPr.rFonts.set(qn('w:eastAsia'), font)
     st.paragraph_format.space_after = Pt(6); st.paragraph_format.line_spacing = 1.1
@@ -157,7 +166,7 @@ def maak(sleutel, uit, logo=None):
     sec.page_width, sec.page_height = Cm(21), Cm(29.7)
     sec.left_margin = sec.right_margin = Cm(2.5); sec.top_margin = Cm(2); sec.bottom_margin = Cm(2.2)
     titel = 'Overeenkomst E-depot ' + o['naam']
-    watermerk(sec); voet(sec, titel, font)
+    koplogo(sec, logo); watermerk(sec); voet(sec, titel, font)
 
     # Voorblad
     logovak(doc, o, hs, font, logo)
@@ -213,7 +222,7 @@ def maak(sleutel, uit, logo=None):
                 runs_met_rood(q, regel, font, G)
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(30)
     bron = ('Demo: nagebouwd door een hackathonteam naar de openbare Conceptovereenkomst e-depot Den Haag (bijlage 4, aanbesteding 210162, TenderNed). '
-            'Alleen partij, adres, vertegenwoordiging, kenmerk, lettertype en logovak zijn aangepast. Geen document van ' + o['voluit'] + '.')
+            'Alleen partij, adres, vertegenwoordiging, kenmerk, lettertype en logo zijn aangepast. Geen document van ' + o['voluit'] + '.')
     if o['rijk']:
         bron += ' Voor het Rijk is GIBIT-2020 vervangen door ARBIT-2022; de artikelverwijzingen tussen [ ] moet een jurist nalopen.'
     r = runs_met_rood(p, '' , font, 7)
@@ -225,6 +234,6 @@ def maak(sleutel, uit, logo=None):
 
 if __name__ == '__main__':
     uit = Path(sys.argv[1] if len(sys.argv) > 1 else '.'); uit.mkdir(parents=True, exist_ok=True)
-    logos = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+    logos = Path(sys.argv[2]) if len(sys.argv) > 2 else None  # anders: logo uit database/huisstijlen.json
     for k in ORG:
         print(maak(k, uit, (logos / (k + '.png')) if logos else None))
