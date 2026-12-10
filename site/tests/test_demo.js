@@ -1,7 +1,7 @@
 'use strict';
 var assert = require('assert');
 var path = require('path');
-['organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'tendersoorten', 'sjabloon-teksten', 'sjabloon', 'casussen'].forEach(function (f) {
+['hulp', 'organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'tendersoorten', 'sjabloon-teksten', 'sjabloon', 'casussen'].forEach(function (f) {
   require(path.join(__dirname, '..', 'js', f + '.js'));
 });
 var CS = globalThis.CS, I = CS.indeling, S = CS.sjabloon;

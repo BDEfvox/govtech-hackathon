@@ -1,7 +1,7 @@
 'use strict';
 var assert = require('assert');
 var path = require('path');
-['vergelijkbare-tenders', 'aanbevelingen'].forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
+['hulp', 'vergelijkbare-tenders', 'aanbevelingen'].forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
 var CS = globalThis.CS, A = CS.aanbevelingen, D = CS.vergelijkbareTenders;
 var n = 0;
 function test(naam, fn) { try { fn(); n++; } catch (e) { console.error('MISLUKT: ' + naam + '\n  ' + e.message); process.exitCode = 1; } }

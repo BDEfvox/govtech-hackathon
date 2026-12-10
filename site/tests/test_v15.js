@@ -2,7 +2,7 @@
 var assert = require('assert');
 var path = require('path');
 var root = path.join(__dirname, '..');
-['regels', 'indeling', 'sjabloon-teksten', 'sjabloon', 'tendersoorten', 'verfijningen', 'leren'].forEach(function (f) { require(path.join(root, 'js', f + '.js')); });
+['hulp', 'regels', 'indeling', 'sjabloon-teksten', 'sjabloon', 'tendersoorten', 'verfijningen', 'leren'].forEach(function (f) { require(path.join(root, 'js', f + '.js')); });
 var CS = globalThis.CS, S = CS.sjabloon;
 var gedaan = 0, tests = [];
 function test(naam, fn) { tests.push([naam, fn]); }

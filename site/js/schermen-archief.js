@@ -1,9 +1,7 @@
 (function (root) {
   var CS = root.CS = root.CS || {};
   CS.schermen = CS.schermen || [];
-  var esc = CS.esc || function (s) {
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  };
+  var H = CS.hulp, esc = H.esc, datumTekst = H.datumTekst;
   var ui = { org: null, bevestig: '', zoek: '', bericht: '' };
 
   // tenderId moet een sessie-herstel overleven.
@@ -22,10 +20,6 @@
       (g.namen || []).forEach(function (n) { uit.push(n); });
     });
     return uit;
-  }
-  function datumTekst(d) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
-    return m ? m[3] + '-' + m[2] + '-' + m[1] : (d || '');
   }
 
   function tabelHtml(org) {
@@ -53,16 +47,8 @@
       '<th scope="col">Gegevens</th><th scope="col">Niveaus</th><th scope="col">Acties</th></tr></thead><tbody>' + rijen + '</tbody></table></div>';
   }
 
-  function download(naam, tekst) {
-    try {
-      var blob = new Blob([tekst], { type: 'application/json' });
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = naam;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-    } catch (e) { /* geen download mogelijk */ }
-  }
-  function bestandsnaam(s) { return String(s || 'organisatie').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'organisatie'; }
+  function download(naam, tekst) { H.download(naam, tekst, 'application/json', { stil: true }); }
+  function bestandsnaam(s) { return H.slug(s, 'organisatie'); }
 
   var archief = {
     id: 'archief', volgorde: 0.5, titel: 'Archief', kort: 'Archief', inVoortgang: false, geenVolgende: true, inhoudBreed: true,

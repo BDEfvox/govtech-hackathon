@@ -1,7 +1,7 @@
 // Draai met: node tests/test_documentinvoer.js   (fixtures: python3 tests/documentinvoer/maak_fixtures.py)
 'use strict';
 var assert = require('assert'), fs = require('fs'), path = require('path');
-['organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'tendersoorten', 'tenderinvoer', 'vertaler', 'documentinvoer'].forEach(function (f) {
+['hulp', 'organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'tendersoorten', 'tenderinvoer', 'vertaler', 'documentinvoer'].forEach(function (f) {
   require(path.join(__dirname, '..', 'js', f + '.js'));
 });
 var CS = globalThis.CS, DI = CS.documentinvoer, V = CS.vertaler;

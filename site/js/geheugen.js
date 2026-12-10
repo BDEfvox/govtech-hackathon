@@ -4,16 +4,12 @@
   var MAX_UITBESTEDINGEN = 20;
   var reserve = {};
 
-  function norm(s) {
-    var t = String(s == null ? '' : s).toLowerCase();
-    try { t = t.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) { /* oud */ }
-    return t.replace(/[^a-z0-9]+/g, ' ').trim();
-  }
+  var H = CS.hulp;
+  var norm = H.norm;
   function sleutel(org) { return VOORVOEGSEL + norm(org); }
 
   function lees(org) {
-    var k = sleutel(org), ruw = null;
-    try { ruw = root.localStorage.getItem(k); } catch (e) { ruw = reserve[k] || null; }
+    var k = sleutel(org), ruw = H.opslagLees(k);
     if (ruw == null && reserve[k]) ruw = reserve[k];
     var d = null;
     try { d = ruw ? JSON.parse(ruw) : null; } catch (e2) { d = null; }
@@ -26,7 +22,7 @@
   function schrijf(org, d) {
     var k = sleutel(org), t = JSON.stringify(d);
     reserve[k] = t;
-    try { root.localStorage.setItem(k, t); } catch (e) { /* geblokkeerd: alleen in dit tabblad */ }
+    H.opslagSchrijf(k, t);
   }
 
   function bewaar(state) {
@@ -43,7 +39,7 @@
       });
       var naam = ((state.aankoop && state.aankoop.naam) || '').trim() || 'Zonder naam';
       d.uitbestedingen = d.uitbestedingen.filter(function (u) { return norm(u.naam) !== norm(naam); });
-      d.uitbestedingen.unshift({ naam: naam, datum: new Date().toISOString().slice(0, 10), kolommen: lijst });
+      d.uitbestedingen.unshift({ naam: naam, datum: H.vandaag(), kolommen: lijst });
       d.uitbestedingen = d.uitbestedingen.slice(0, MAX_UITBESTEDINGEN);
       schrijf(org, d);
     } catch (e) { /* geheugen is een extra, nooit blokkeren */ }
@@ -57,11 +53,10 @@
   function archiefTitel(state, datum) {
     var a = (state && state.aankoop) || {};
     var naam = ((a.naam || '') + '').trim();
-    var label = '';
-    ((CS.tendersoorten) || []).forEach(function (t) { if (t && t.id === a.tender) label = t.label || ''; });
+    var t = H.zoekOpId(CS.tendersoorten, a.tender);
+    var label = (t && t.label) || '';
     if (!label) return naam || 'Zonder naam';
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datum || '');
-    var tekst = label + ' ' + (m ? m[3] + '-' + m[2] + '-' + m[1] : (datum || ''));
+    var tekst = label + ' ' + H.datumTekst(datum);
     return naam && naam !== label ? tekst + ' - ' + naam : tekst;
   }
   function bewaarTender(state) {
@@ -79,7 +74,7 @@
           nv.forEach(function (n) { if (sm.perNiveau && sm.perNiveau[n.id] && n.id !== 'uitzoeken') niveaus.push(n.label || n.id); });
         }
       } catch (e1) { /* niveaus zijn een extra */ }
-      var datum = new Date().toISOString().slice(0, 10);
+      var datum = H.vandaag();
       var item = {
         id: state.tenderId,
         titel: archiefTitel(state, datum),
@@ -131,7 +126,7 @@
       var nieuw = kloon(bron);
       nieuw.id = nieuwId();
       nieuw.titel = 'Kopie van ' + bron.titel;
-      nieuw.datum = new Date().toISOString().slice(0, 10);
+      nieuw.datum = H.vandaag();
       nieuw.state.tenderId = nieuw.id;
       if (nieuw.state.aankoop) { var nm = ((nieuw.state.aankoop.naam || '') + '').trim(); nieuw.state.aankoop.naam = nm ? 'Kopie van ' + nm : 'Kopie'; }
       d.tenders.unshift(nieuw);
@@ -204,7 +199,7 @@
   function bewaarKantoor(wachtrij) {
     var t = JSON.stringify(Array.isArray(wachtrij) ? wachtrij : []);
     reserve[KANTOOR_SLEUTEL] = t;
-    try { root.localStorage.setItem(KANTOOR_SLEUTEL, t); } catch (e) { /* geblokkeerd: alleen in dit tabblad */ }
+    H.opslagSchrijf(KANTOOR_SLEUTEL, t);
   }
 
   CS.geheugen = { bewaarKantoor: bewaarKantoor, bewaar: bewaar, voorstel: voorstel, bewaarTender: bewaarTender, tenders: tenders, laadTender: laadTender, verwijderTender: verwijderTender, kopieerTender: kopieerTender, exporteerTenders: exporteerTenders, importeerTenders: importeerTenders, lijst: lijst, exporteer: exporteer, importeer: importeer, norm: norm };

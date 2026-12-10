@@ -2,7 +2,7 @@
 // js/sealformule-regels.js (gegenereerd uit seal-formule.yaml); de berekening is js/sealformule.js (bereken.py).
 (function (root) {
   var CS = root.CS = root.CS || {};
-  function esc(s) { return CS.esc ? CS.esc(s) : String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var esc = CS.hulp.esc;
   function regels() { return CS.sealformuleRegels; }
   function beschikbaar() { return !!(CS.sealformule && CS.sealformuleRegels); }
 

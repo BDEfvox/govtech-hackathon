@@ -2,7 +2,7 @@
 var assert = require('assert');
 var path = require('path');
 var root = path.join(__dirname, '..');
-['regels', 'indeling', 'app', 'geheugen'].forEach(function (f) { require(path.join(root, 'js', f + '.js')); });
+['hulp', 'regels', 'indeling', 'app', 'geheugen'].forEach(function (f) { require(path.join(root, 'js', f + '.js')); });
 var CS = globalThis.CS, G = CS.geheugen;
 var tests = [];
 function test(naam, fn) { tests.push([naam, fn]); }

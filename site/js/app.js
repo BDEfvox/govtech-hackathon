@@ -5,12 +5,7 @@
   var VERSIE = 2;
   var TITEL = 'Contractsjablonen op maat';
 
-  function esc(s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-  CS.esc = esc;
+  var esc = CS.hulp.esc;
 
   CS.nieuweState = function () {
     return {

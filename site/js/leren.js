@@ -1,22 +1,20 @@
 (function (root) {
   var CS = root.CS = root.CS || {};
+  var H = CS.hulp;
   var SLEUTEL = 'cs-leren-v1';
   var geheugen = null; // terugval als localStorage ontbreekt
 
-  function lees() {
-    try {
-      var ls = root.localStorage;
-      if (ls) {
-        var r = ls.getItem(SLEUTEL);
-        var x = r ? JSON.parse(r) : [];
-        return Array.isArray(x) ? x : [];
-      }
-    } catch (e) { /* terugval */ }
-    return geheugen ? geheugen.slice() : [];
+  function leesUit(sleutel, reserve) {
+    var r = H.opslagLees(sleutel);
+    if (r !== undefined) {
+      try { var x = r ? JSON.parse(r) : []; return Array.isArray(x) ? x : []; } catch (e) { /* terugval */ }
+    }
+    return reserve ? reserve.slice() : [];
   }
+  function lees() { return leesUit(SLEUTEL, geheugen); }
   function schrijf(lijst) {
     geheugen = lijst.slice();
-    try { if (root.localStorage) { root.localStorage.setItem(SLEUTEL, JSON.stringify(lijst)); } } catch (e) { /* terugval */ }
+    H.opslagSchrijfJson(SLEUTEL, lijst);
   }
 
   function bewaar(a) {
@@ -24,7 +22,7 @@
     var item = {
       eisId: String(a.eisId), niveau: String(a.niveau || ''), tekst: String(a.tekst || ''),
       motivering: String(a.motivering || ''), vervallen: !!a.vervallen,
-      datum: a.datum || new Date().toISOString().slice(0, 10), organisatie: String(a.organisatie || '')
+      datum: a.datum || H.vandaag(), organisatie: String(a.organisatie || '')
     };
     var l = lees();
     l.push(item);
@@ -53,27 +51,17 @@
   // ---------- toevoegingen van extra eisen (V9) ----------
   var SLEUTEL_T = 'cs-leren-toevoegingen-v1';
   var geheugenT = null;
-  function leesT() {
-    try {
-      var ls = root.localStorage;
-      if (ls) {
-        var r = ls.getItem(SLEUTEL_T);
-        var x = r ? JSON.parse(r) : [];
-        return Array.isArray(x) ? x : [];
-      }
-    } catch (e) { /* terugval */ }
-    return geheugenT ? geheugenT.slice() : [];
-  }
+  function leesT() { return leesUit(SLEUTEL_T, geheugenT); }
   function schrijfT(lijst) {
     geheugenT = lijst.slice();
-    try { if (root.localStorage) { root.localStorage.setItem(SLEUTEL_T, JSON.stringify(lijst)); } } catch (e) { /* terugval */ }
+    H.opslagSchrijfJson(SLEUTEL_T, lijst);
   }
   function registreerToevoeging(a) {
     if (!a || !a.eisId) { return false; }
     var l = leesT();
     l.push({
       organisatie: String(a.organisatie || ''), tender: String(a.tender || ''), groep: String(a.groep || ''),
-      eisId: String(a.eisId), datum: a.datum || new Date().toISOString().slice(0, 10)
+      eisId: String(a.eisId), datum: a.datum || H.vandaag()
     });
     schrijfT(l);
     return true;
@@ -104,14 +92,7 @@
     return true;
   }
 
-  function download() {
-    var blob = new Blob([exporteer()], { type: 'application/json' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = 'geleerde-aanpassingen.json'; a.style.display = 'none';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 100);
-  }
+  function download() { H.download('geleerde-aanpassingen.json', exporteer(), 'application/json'); }
 
   CS.leren = { bewaar: bewaar, registreer: registreer, voorstel: voorstel, alle: alle, wis: wis, exporteer: exporteer, download: download,
     registreerToevoeging: registreerToevoeging, tellingen: tellingen, wisToevoegingen: wisToevoegingen, importeer: importeer };

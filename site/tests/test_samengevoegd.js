@@ -3,7 +3,7 @@
 // oude bewaarde state met wijze 'woorden' of 'document' opent in de samengevoegde wijze met behoud van de tekst.
 var assert = require('assert');
 var path = require('path');
-['organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'tendersoorten', 'tenderinvoer', 'vertaler', 'app', 'geheugen', 'schermen-a', 'schermen-b'].forEach(function (f) {
+['hulp', 'organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'tendersoorten', 'tenderinvoer', 'vertaler', 'app', 'geheugen', 'schermen-a', 'schermen-b'].forEach(function (f) {
   require(path.join(__dirname, '..', 'js', f + '.js'));
 });
 var CS = globalThis.CS;

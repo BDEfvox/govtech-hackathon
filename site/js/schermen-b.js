@@ -3,24 +3,16 @@
   CS.schermen = CS.schermen || [];
 
   /* ---------- hulpfuncties ---------- */
-  var esc = function (s) {
-    if (CS.esc) { return CS.esc(s); }
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  };
+  var H = CS.hulp;
+  var esc = H.esc, lijstVan = H.lijst, aantalTekst = H.meervoud;
   var RANG = { seal4: 4, seal3: 3, seal2: 2, seal1: 1, seal0: 0, uitzoeken: -1 };
   var FALLBACK_LABEL = { seal4: 'SEAL-4', seal3: 'SEAL-3', seal2: 'SEAL-2', seal1: 'SEAL-1', seal0: 'SEAL-0', uitzoeken: 'Eerst uitzoeken' };
   var DISCLAIMER = 'Concept, opgesteld met behulp van AI. Nog niet getoetst door een jurist. Geen juridisch advies.';
 
   function regels() { return CS.regels || {}; }
-  function lijstVan(x) { return Array.isArray(x) ? x : []; }
 
   function niveauInfo(id) {
-    var lijst = lijstVan(regels().niveaus);
-    for (var i = 0; i < lijst.length; i++) {
-      if (lijst[i].id === id) { return lijst[i]; }
-    }
-    return { id: id, label: FALLBACK_LABEL[id] || String(id), naam: '', uitleg: '', maatregelen: null, rang: RANG[id] };
+    return H.zoekOpId(regels().niveaus, id) || { id: id, label: FALLBACK_LABEL[id] || String(id), naam: '', uitleg: '', maatregelen: null, rang: RANG[id] };
   }
   function rang(id) {
     var r = RANG[id];
@@ -33,12 +25,9 @@
     return '<span class="label label--' + esc(id) + '">' + esc(n.label) + '</span>';
   }
   function soortInfo(id) {
-    var l = lijstVan(regels().gegevenssoorten);
-    for (var i = 0; i < l.length; i++) { if (l[i].id === id) { return l[i]; } }
-    return { id: id, label: String(id || 'Onbekend'), uitleg: '' };
+    return H.zoekOpId(regels().gegevenssoorten, id) || { id: id, label: String(id || 'Onbekend'), uitleg: '' };
   }
   function soortLabel(id) { return soortInfo(id).label; }
-  function aantalTekst(n, een, meer) { return n + ' ' + (n === 1 ? een : meer); }
   function maatregelenTekst(n) {
     return typeof n === 'number' ? aantalTekst(n, 'maatregel', 'maatregelen') : 'nog niet te bepalen';
   }
@@ -414,9 +403,7 @@
   var CONTRACT_LABEL = { hoogste: 'Eén contract op het hoogste niveau dat nodig is', perceel: 'Eén contract met meerdere niveaus' };
   function tijdTekst(d) { return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   function tenderLabelVan(id) {
-    if (id === 'anders') { return 'Anders'; }
-    var l = (Array.isArray(CS.tendersoorten) ? CS.tendersoorten : []).filter(function (x) { return x.id === id; })[0];
-    return l ? (l.label || l.naam || l.id) : '';
+    return id === 'anders' ? 'Anders' : H.tenderLabel(id, '');
   }
   function kenmerkLabels(a) {
     var ids = Array.isArray(a.kenmerken) ? a.kenmerken : [];
@@ -816,19 +803,14 @@
       var ctx = kantoorContext(state);
       var nieuw = CS.register.maak({ context: { organisatie: ctx.organisatie, tendersoort: ctx.tendersoort, naam: (state.aankoop || {}).naam || '', sealNiveau: r.niveau, richtlijnen: ctx.richtlijnen },
         profiel: { niveau: r.niveau, voorstel: z.voorstel == null ? null : CS.selectie.niveauVan(z.voorstel), onderbouwing: z.onderbouwing, formule: o.formule }, eisen: CS.selectie.exportRijen(r, o), kantoor: o.kantoor });
-      var oud = null;
-      try { oud = JSON.parse(root.localStorage.getItem('cs-verantwoordingsregister') || 'null'); } catch (e1) { oud = null; }
+      var oud = H.opslagLeesJson('cs-verantwoordingsregister', null);
       var reg = CS.register.samenvoegen(oud, nieuw);
-      try { root.localStorage.setItem('cs-verantwoordingsregister', JSON.stringify(reg)); } catch (e2) { /* opslag vol of uit: alleen downloaden */ }
+      H.opslagSchrijfJson('cs-verantwoordingsregister', reg);
       tekst = CS.register.exportJson(reg); soort = 'json'; naam = 'verantwoordingsregister.json';
     } else {
       tekst = soort === 'json' ? CS.selectie.exportJson(r, o) : CS.selectie.exportCsv(r, o);
     }
-    var blob = new Blob(['\ufeff' + tekst], { type: soort === 'json' ? 'application/json' : 'text/csv' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = naam;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    H.download(naam, '\ufeff' + tekst, soort === 'json' ? 'application/json' : 'text/csv');
   }
 
   // Resultaat van de vijf stappen: Word-downloads en Ons systeem zoals voorheen, de eisen uit CS.selectie.selecteer.
@@ -1248,11 +1230,7 @@
         var K = CS.kantoor, soort = kk.getAttribute('data-kantoor');
         var w = K.vanState(state);
         if (soort === 'export') {
-          var blob = new Blob([K.exportJson(w, kantoorContext(state))], { type: 'application/json' });
-          var an = document.createElement('a');
-          an.href = URL.createObjectURL(blob); an.download = 'terugkoppeling-voor-het-kantoor.json';
-          document.body.appendChild(an); an.click(); document.body.removeChild(an);
-          setTimeout(function () { URL.revokeObjectURL(an.href); }, 1000);
+          H.download('terugkoppeling-voor-het-kantoor.json', K.exportJson(w, kantoorContext(state)), 'application/json');
           return;
         }
         if (soort === 'weghalen') { kantoorForm = { soort: 'weghalen', eisId: kk.getAttribute('data-eis-id'), titel: kk.getAttribute('data-titel') }; verversStand(function () {}); return; }

@@ -2,7 +2,7 @@
 var assert = require('assert');
 var path = require('path');
 var root = path.join(__dirname, '..');
-['regels', 'indeling', 'sjabloon-teksten', 'sjabloon', 'leren'].forEach(function (f) { require(path.join(root, 'js', f + '.js')); });
+['hulp', 'regels', 'indeling', 'sjabloon-teksten', 'sjabloon', 'leren'].forEach(function (f) { require(path.join(root, 'js', f + '.js')); });
 var CS = globalThis.CS, S = CS.sjabloon;
 var n = 0;
 function test(naam, fn) { try { fn(); n++; } catch (e) { console.error('MISLUKT: ' + naam + '\n  ' + (e && e.stack)); process.exitCode = 1; } }

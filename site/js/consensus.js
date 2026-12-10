@@ -8,15 +8,11 @@
   var V_LABEL = { openbaar: 'Openbaar', vertrouwelijk: 'Vertrouwelijk', geheim: 'Geheim' };
   var K_LABEL = { ondersteunend: 'Ondersteunend', kern: 'Kern', kritiek: 'Kritiek' };
 
-  function norm(s) {
-    var t = String(s == null ? '' : s).toLowerCase();
-    try { t = t.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) { /* oud */ }
-    return t.replace(/[^a-z0-9]+/g, ' ').trim();
-  }
+  var H = CS.hulp;
+  var norm = H.norm, vandaag = H.vandaag, datumTekst = H.datumTekst, datumLang = H.datumLang;
   function sleutel(org) { return VOORVOEGSEL + norm(org); }
   function lees(org) {
-    var k = sleutel(org), ruw = null, d = null;
-    try { ruw = root.localStorage.getItem(k); } catch (e) { ruw = null; }
+    var k = sleutel(org), ruw = H.opslagLees(k), d = null;
     if (ruw == null && reserve[k]) ruw = reserve[k];
     try { d = ruw ? JSON.parse(ruw) : null; } catch (e2) { d = null; }
     if (!d || typeof d !== 'object') d = {};
@@ -28,18 +24,7 @@
   function schrijf(org, d) {
     var k = sleutel(org), t = JSON.stringify(d);
     reserve[k] = t;
-    try { root.localStorage.setItem(k, t); } catch (e) { /* alleen in dit tabblad */ }
-  }
-  function vandaag() { return new Date().toISOString().slice(0, 10); }
-  function datumTekst(d) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
-    return m ? m[3] + '-' + m[2] + '-' + m[1] : (d || '');
-  }
-
-  var MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
-  function datumLang(d) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || '');
-    return m ? parseInt(m[3], 10) + ' ' + MAANDEN[parseInt(m[2], 10) - 1] + ' ' + m[1] : String(d || '');
+    H.opslagSchrijf(k, t);
   }
 
   // ---------- items ----------

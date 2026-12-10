@@ -12,12 +12,8 @@
   var GEHOSTE_BASIS = 'https://ons-systeem.goals-app.workers.dev';
   var OPSLAGSLEUTEL = 'cs-ons-systeem';
 
-  var esc = function (s) {
-    if (CS.esc) { return CS.esc(s); }
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  };
-  function lijstVan(x) { return Array.isArray(x) ? x : []; }
+  var H = CS.hulp;
+  var esc = H.esc, lijstVan = H.lijst;
   function niveauVan(c) { return c && typeof c.niveau === 'object' && c.niveau ? c.niveau.niveau : (c && c.niveau); }
 
   /* ======================= Deel 1: de vertaler (zuiver) ======================= */
@@ -40,25 +36,10 @@
   var KRITIKALITEIT = ['kritiek', 'kern', 'ondersteunend'];
 
   function aankoopVan(state) { return (state && state.aankoop) || {}; }
-  function tenderLabel(id) {
-    var l = lijstVan(CS.tendersoorten);
-    for (var i = 0; i < l.length; i++) { if (l[i].id === id) { return l[i].label || l[i].naam || id; } }
-    return id || '';
-  }
-  function kentTender(id) {
-    var l = lijstVan(CS.tendersoorten);
-    for (var i = 0; i < l.length; i++) { if (l[i].id === id) { return true; } }
-    return false;
-  }
-  function labelVan(lijst, id) {
-    for (var i = 0; i < lijst.length; i++) { if (lijst[i].id === id) { return lijst[i].label; } }
-    return id;
-  }
-  function soortLabel(id) {
-    var l = lijstVan(CS.regels && CS.regels.gegevenssoorten);
-    for (var i = 0; i < l.length; i++) { if (l[i].id === id) { return l[i].label || id; } }
-    return id;
-  }
+  var tenderLabel = H.tenderLabel;
+  function kentTender(id) { return !!H.zoekOpId(CS.tendersoorten, id); }
+  function labelVan(lijst, id) { var x = H.zoekOpId(lijst, id); return x ? x.label : id; }
+  function soortLabel(id) { return H.soortLabel(id, id); }
 
   // Wat de tendersoort over het leveringsmodel zegt: { waarde, afgeleid }. Leeg als het niet duidelijk is.
   function leveringsmodelVoor(state) {
@@ -202,12 +183,8 @@
   var API = { fase: 'onbekend', basis: '', status: null }; // fase: onbekend | zoeken | ok | geen
   var NAAM = '';
 
-  function opslag() {
-    try { return JSON.parse(root.localStorage.getItem(OPSLAGSLEUTEL)) || {}; } catch (e) { return {}; }
-  }
-  function schrijfOpslag(o) {
-    try { root.localStorage.setItem(OPSLAGSLEUTEL, JSON.stringify(o)); } catch (e) { /* localStorage kan geblokkeerd zijn */ }
-  }
+  function opslag() { return H.opslagLeesJson(OPSLAGSLEUTEL, {}); }
+  function schrijfOpslag(o) { H.opslagSchrijfJson(OPSLAGSLEUTEL, o); }
   function sleutelVan(state, niveau) {
     var a = aankoopVan(state);
     return [a.naam || '', a.organisatie || '', a.tender || '', state.ingang === 'zelf' ? 'zelf' : 'gegevens', SEAL[niveau]].join('|');
@@ -293,7 +270,7 @@
     try { return Number(n).toLocaleString('nl-NL', { maximumFractionDigits: d == null ? 0 : d }); } catch (e) { return String(Math.round(Number(n) * 100) / 100); }
   }
   function procent(kans) { return getal(Number(kans) * 100) + '%'; }
-  function meervoud(n, een, meer) { return n + ' ' + (n === 1 ? een : meer); }
+  var meervoud = H.meervoud;
   function enc(x) { return encodeURIComponent(x); }
   // Uniek per kaart: dezelfde voorstellen kunnen in meer onderdelen op één scherm staan.
   function domId(nr, x) { return 'os-d-' + nr + '-' + String(x).replace(/[^A-Za-z0-9_-]/g, '_'); }

@@ -4,7 +4,7 @@
 var assert = require('assert');
 var path = require('path');
 var fs = require('fs');
-['tendersoorten', 'matrix-regels', 'matrix'].forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
+['hulp', 'tendersoorten', 'matrix-regels', 'matrix'].forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
 var CS = globalThis.CS, M = CS.matrix;
 var V = JSON.parse(fs.readFileSync(path.join(__dirname, 'matrix-verwachtingen.json'), 'utf-8'));
 var n = 0;

@@ -2,7 +2,7 @@
 // Verantwoordingsregister (bonus C6): js/register.js.
 var assert = require('assert');
 var path = require('path');
-['selectieregels', 'selectie', 'kantoor', 'register'].forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
+['hulp', 'selectieregels', 'selectie', 'kantoor', 'register'].forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
 var CS = globalThis.CS, R = CS.register, K = CS.kantoor, S = CS.selectie;
 var n = 0;
 function test(naam, f) { f(); n++; console.log('ok: ' + naam); }

@@ -4,24 +4,13 @@
   // Pure functies. Geen DOM. Alle beslissingen komen uit CS.regels (data) en CS.catalogus (data).
 
   function regels() { return CS.regels || {}; }
-  function lijst(x) { return Array.isArray(x) ? x : []; }
+  var H = CS.hulp;
+  var lijst = H.lijst;
 
   // ---------- opzoeken ----------
-  function soort(id) {
-    var l = lijst(regels().gegevenssoorten);
-    for (var n = 0; n < l.length; n++) if (l[n].id === id) return l[n];
-    return null;
-  }
-  function niveau(id) {
-    var l = lijst(regels().niveaus);
-    for (var n = 0; n < l.length; n++) if (l[n].id === id) return l[n];
-    return null;
-  }
-  function kritInfo(id) {
-    var l = lijst(regels().kritikaliteit);
-    for (var n = 0; n < l.length; n++) if (l[n].id === id) return l[n];
-    return null;
-  }
+  function soort(id) { return H.zoekOpId(regels().gegevenssoorten, id); }
+  function niveau(id) { return H.zoekOpId(regels().niveaus, id); }
+  function kritInfo(id) { return H.zoekOpId(regels().kritikaliteit, id); }
   function niveauLabel(id) { var x = niveau(id); return x ? x.label : String(id); }
   function rang(id) { var x = niveau(id); return x ? x.rang : -1; }
   function soortId(kolom) {

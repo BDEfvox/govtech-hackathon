@@ -2,6 +2,7 @@
 // Terugkoppeling naar het Kantoor: pure functies in js/kantoor.js.
 var assert = require('assert');
 var path = require('path');
+require(path.join(__dirname, '..', 'js', 'hulp.js'));
 require(path.join(__dirname, '..', 'js', 'kantoor.js'));
 var K = globalThis.CS.kantoor;
 var n = 0;

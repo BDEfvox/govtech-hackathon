@@ -1,6 +1,7 @@
 'use strict';
 var assert = require('assert');
 var path = require('path');
+require(path.join(__dirname, '..', 'js', 'hulp.js'));
 require(path.join(__dirname, '..', 'js', 'regels.js'));
 require(path.join(__dirname, '..', 'js', 'indeling.js'));
 var CS = globalThis.CS, R = CS.regels, I = CS.indeling;

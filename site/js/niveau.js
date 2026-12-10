@@ -6,8 +6,7 @@
 (function (root) {
   var CS = root.CS = root.CS || {};
 
-  function lijst(x) { return Array.isArray(x) ? x : []; }
-  function eigen(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
+  var lijst = CS.hulp.lijst, eigen = CS.hulp.eigen;
 
   // Groep uit de organisatielijst van de site naar de exacte waarde van de kolom 'soort organisatie' in de yaml.
   // Uitvoeringsorganisaties en agentschappen horen bij het Rijk (bestuurslaag rijk in de organisatielijst).

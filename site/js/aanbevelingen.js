@@ -12,7 +12,7 @@
   }
   function stammen(t) {
     var uit = [], gezien = {};
-    String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).forEach(function (w) {
+    CS.hulp.zonderDiakrieten(t).split(/[^a-z0-9]+/).forEach(function (w) {
       if (w.length < 4 || STOP[w] || /^\d+$/.test(w)) return;
       var s = stam(w);
       if (!gezien[s]) { gezien[s] = 1; uit.push(s); }

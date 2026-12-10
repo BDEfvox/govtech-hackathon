@@ -6,7 +6,7 @@ var root = path.join(__dirname, '..');
 var CS = globalThis.CS = globalThis.CS || {};
 
 function laad(f) { var p = path.join(root, 'js', f); if (fs.existsSync(p)) { require(p); return true; } return false; }
-laad('regels.js'); laad('indeling.js');
+laad('hulp.js'); laad('regels.js'); laad('indeling.js');
 var echteTeksten = !!process.env.ECHTE_TEKSTEN || process.argv.indexOf('--echt') > -1;
 
 // stubs als regels/indeling ontbreken
