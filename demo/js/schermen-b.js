@@ -408,6 +408,7 @@
       return h;
     },
     koppel: function (el, state, app) {
+      if (CS.tenderNiveau && CS.tenderNiveau.koppel) { CS.tenderNiveau.koppel(el, state, app); }
       function gaVerder() { app.bewaar(); app.herteken(); }
       var uitg = el.querySelector('#uitgangspunten');
       if (uitg) { bind(uitg, 'indeling', 'toggle', function () { uitgangspuntenOpen = uitg.open; }); }

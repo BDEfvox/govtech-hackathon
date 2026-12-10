@@ -89,8 +89,9 @@
     var toegestaan = lijst(((CS.selectieregels || {}).selectie || {}).datasoorten);
     var ds = CS.tenderNiveau.soorten(state).filter(function (d) { return toegestaan.indexOf(d) >= 0; });
     var t = aankoop(state).tender;
+    var ef = CS.tenderNiveau.effectief(state) || { niveau: v.eis, voorgesteld: v.eis, afwijkt: false };
     var r;
-    try { r = CS.selectie.selecteer({ niveau: v.eis, tender: t && t !== 'anders' ? [t] : [], datasoorten: ds, scope: aankoop(state).scope ? [aankoop(state).scope] : [] }); } catch (e) { return null; }
+    try { r = CS.selectie.selecteer({ niveau: ef.niveau, tender: t && t !== 'anders' ? [t] : [], datasoorten: ds, scope: aankoop(state).scope ? [aankoop(state).scope] : [] }); } catch (e) { return null; }
     var eisen = lijst(r.gekozen).map(function (g) {
       var e = eisVan(g.id) || {};
       return { id: g.id, titel: g.titel, hoofdstuk: e.hoofdstuk || 'Overig', reden: g.reden || e.reden || '', bron: g.bron || e.bron || '',
@@ -109,8 +110,9 @@
       var ids = {}; eisen.forEach(function (e) { ids[e.id] = true; });
       r = { gekozen: lijst(r.gekozen).filter(function (g) { return ids[g.id]; }), afvallers: weg.concat(lijst(r.afvallers)), klasse: r.klasse, applicaties: r.applicaties };
     }
-    var ap = pasToe(state, eisen, r, v.eis);
+    var ap = pasToe(state, eisen, r, ef.niveau);
     eisen = ap.eisen; r = ap.ruw;
+    v = Object.assign({}, v, { eis: ef.niveau, voorgesteld: ef.voorgesteld, afwijkt: ef.afwijkt, reden: ef.reden, wie: ef.wie, uitleg: v.uitleg });
     return { niveau: v, ruw: r, eisen: eisen, geenIct: geen, afvallers: lijst(r.afvallers).filter(function (a) { return a.zichtbaar; }), alleAfvallers: lijst(r.afvallers) };
   }
 
@@ -314,7 +316,7 @@
     try {
       return CS.register.rapportages(CS.register.maak({
         context: { organisatie: opdrachtgever(state), tendersoort: aankoop(state).tender, naam: aankoop(state).naam || tenderLabel(state) },
-        profiel: { niveau: s.niveau.eis, voorstel: s.niveau.eis, onderbouwing: '' },
+        profiel: { niveau: s.niveau.eis, voorstel: s.niveau.voorgesteld, onderbouwing: s.niveau.afwijkt ? s.niveau.reden + ' (' + s.niveau.wie + ')' : '' },
         eisen: s.eisen.map(function (e) { return { id: e.id, regel: 'gekozen', eis: e.titel, bron: e.bron, reden: e.reden }; }),
         kantoor: [], nu: '2026-12-10T00:00:00Z'
       }));
@@ -341,11 +343,12 @@
       '<h1>Beschermingsniveau en eisen</h1><p class="r-sub">' + esc(aankoop(state).naam || tenderLabel(state)) + ' &middot; ' + esc(datum) + '</p>' +
       (s.geenIct ? '<section class="r-uitkomst"><div class="r-getal"><small>SEAL</small>&ndash;</div><div><p><strong>Geen SEAL-niveau nodig: u koopt geen ICT-dienst in.</strong></p><p>De leverancier bewaart of beheert geen gegevens voor u. Alleen de algemene eisen en de eisen voor persoonsgegevens gelden.</p>' :
       '<section class="r-uitkomst"><div class="r-getal"><small>SEAL</small>' + v.eis + '</div><div><p><strong>Uw contract vraagt SEAL-niveau ' + v.eis + '.</strong>' +
-      (v.streef > v.eis ? ' Een aanbieder die SEAL-' + v.streef + ' haalt, krijgt extra punten bij de gunning.' : '') + '</p><p>' + esc(BETEKENIS[v.eis] || '') + '</p>') +
+      (v.streef > v.eis ? ' Een aanbieder die SEAL-' + v.streef + ' haalt, krijgt extra punten bij de gunning.' : '') + '</p><p>' + esc(BETEKENIS[v.eis] || '') + '</p>' + (v.afwijkt ? '<p><strong>Voorgesteld niveau: SEAL-' + v.voorgesteld + '. Gekozen niveau: SEAL-' + v.eis + '.</strong></p><p>Onderbouwing: ' + esc(v.reden) + ' Gekozen door: ' + esc(v.wie) + '.</p>' : '')) +
       '<p><strong>' + s.eisen.length + ' eisen</strong> in het contract, ' + s.alleAfvallers.length + ' eisen uit de bibliotheek van ' + (s.eisen.length + s.alleAfvallers.length) + ' vallen af met een reden.</p></div></section>' +
       '<h2>1. Waarom dit niveau</h2><ul>' + (s.geenIct ? ['De soort inkoop (' + tenderLabel(state) + ') is geen ICT-dienst. Krijgt de leverancier toch toegang tot uw systemen of gegevens, kies dan een soort ICT-inkoop.'] : lijst(v.uitleg)).map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>' +
       '<table class="r-tabel"><tr><th>Soort inkoop</th><td>' + esc(tenderLabel(state)) + '</td></tr><tr><th>Gegevens</th><td>' +
       esc(CS.tenderNiveau.soorten(state).map(function (d) { return SOORTLABEL[d] || d; }).join(', ') || 'geen gegevens opgegeven') + '</td></tr>' +
+      (v.afwijkt && !s.geenIct ? '<tr><th>Voorgesteld niveau</th><td>SEAL-' + v.voorgesteld + '</td></tr><tr><th>Gekozen niveau</th><td>SEAL-' + v.eis + '</td></tr><tr><th>Onderbouwing</th><td>' + esc(v.reden) + ' (' + esc(v.wie) + ')</td></tr>' : '') +
       (s.geenIct ? '' : '<tr><th>Matrix</th><td>Kritikaliteit K' + v.K + ', gegevens D' + v.D + '. De hoogste telt; SEAL-2 is de ondergrens.</td></tr>') + '</table>' +
       '<p class="r-klein">Niet hoger dan nodig: een hoger niveau kost geld en sluit aanbieders uit. Daarom kiezen wij het niveau dat bij deze inkoop past, niet standaard het hoogste.</p>';
     var zones = ((CS.bijlagen || {}).landingszones || {}).perNiveau || {};
@@ -415,7 +418,7 @@
       p('1. ' + (hs.partij || (wie + ', gevestigd te [INVULLEN: adres], te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe bevoegd, hierna te noemen: "Opdrachtgever";'))),
       p('2. [INVULLEN: volledige statutaire naam Leverancier], statutair gevestigd te [INVULLEN: plaats], ingeschreven bij de Kamer van Koophandel onder nummer [INVULLEN], hierna te noemen: Leverancier;'),
       p('Op deze overeenkomst zijn van toepassing: ' + hs.voorwaarden + '. De eisen hieronder gaan voor als zij strenger zijn.'),
-      p(s.geenIct ? 'Beschermingsniveau: geen SEAL-niveau nodig, want de opdracht omvat geen ICT-dienst. De onderbouwing en de eisen staan hieronder.' : 'Beschermingsniveau: SEAL ' + s.niveau.eis + '. De onderbouwing en de volledige eisen staan hieronder.', true), { soort: 'pagina' });
+      p(s.geenIct ? 'Beschermingsniveau: geen SEAL-niveau nodig, want de opdracht omvat geen ICT-dienst. De onderbouwing en de eisen staan hieronder.' : 'Beschermingsniveau: SEAL ' + s.niveau.eis + (s.niveau.afwijkt ? ' (voorgesteld: SEAL ' + s.niveau.voorgesteld + '; gekozen door ' + s.niveau.wie + ': ' + s.niveau.reden + ')' : '') + '. De onderbouwing en de volledige eisen staan hieronder.', true), { soort: 'pagina' });
     var na = [{ soort: 'h2', runs: [{ t: 'Ondertekening' }] }, p('Aldus overeengekomen en in tweevoud ondertekend,'),
       p(orgKort(state) + ', [datum]          [Plaats], [datum]'), p('[functie en naam ondertekenaar]          [naam en functie Leverancier]')];
     return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font,
@@ -445,8 +448,8 @@
     return naam;
   }
   function downloadWord(state) { var b = docxBytes(state); return b ? download(b, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'contract-' + slug(state) + '.docx') : null; }
-  function downloadCsv(state) { var s = selectie(state); return s ? download('﻿' + CS.selectie.exportCsv(s.ruw), 'text/csv', 'eisenset-' + slug(state) + '.csv') : null; }
-  function downloadJson(state) { var s = selectie(state); return s ? download(CS.selectie.exportJson(s.ruw), 'application/json', 'eisenset-' + slug(state) + '.json') : null; }
+  function downloadCsv(state) { var s = selectie(state); return s ? download('﻿' + CS.selectie.exportCsv(s.ruw, { onderbouwing: CS.tenderNiveau.keuzeTekst(state) }), 'text/csv', 'eisenset-' + slug(state) + '.csv') : null; }
+  function downloadJson(state) { var s = selectie(state); return s ? download(CS.selectie.exportJson(s.ruw, { voorstel: s.niveau.voorgesteld, onderbouwing: CS.tenderNiveau.keuzeTekst(state) }), 'application/json', 'eisenset-' + slug(state) + '.json') : null; }
 
   // Blok op het scherm Resultaat.
   function blok(state) {
@@ -465,6 +468,7 @@
 
   // Knoppen; app.js geeft geen eigen afhandeling voor deze acties.
   function koppel(el, state, app) {
+    if (CS.tenderNiveau && CS.tenderNiveau.koppel) CS.tenderNiveau.koppel(el, state, app);
     // Enter in een tekstveld van dit blok mag het formulier niet naar de volgende stap sturen.
     el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('.er-aanpas')) e.stopPropagation(); }, true);
     function ververs() {

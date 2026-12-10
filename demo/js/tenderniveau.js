@@ -44,6 +44,72 @@
     } catch (e) { return null; }
   }
 
+  // Afwijken van het voorgestelde niveau voor deze casus: alleen met onderbouwing (min. 20 tekens) en naam.
+  // Wettelijk-altijd-eisen blijven op elk niveau; dat regelt de eisenselectie.
+  var MIN_ONDERBOUWING = 20;
+  function keuze(state) {
+    var k = state && state.niveauKeuze;
+    return k && typeof k.niveau === 'number' ? k : null;
+  }
+  // Voorgesteld niveau, gekozen niveau en wat de selectie gebruikt.
+  function effectief(state) {
+    var v = voorstel(state);
+    if (!v) return null;
+    var k = keuze(state);
+    if (k && k.niveau !== v.eis && !geenIct(state)) {
+      return { voorgesteld: v.eis, gekozen: k.niveau, niveau: k.niveau, afwijkt: true, reden: k.reden, wie: k.wie };
+    }
+    return { voorgesteld: v.eis, gekozen: v.eis, niveau: v.eis, afwijkt: false, reden: '', wie: '' };
+  }
+  function kies(state, niveau, reden, wie) {
+    var v = voorstel(state), n = Number(niveau);
+    reden = String(reden == null ? '' : reden).trim(); wie = String(wie == null ? '' : wie).trim();
+    if (!v || !(n >= 0 && n <= 4) || n !== Math.floor(n)) return { ok: false, fout: 'Kies een niveau van 0 tot en met 4.' };
+    if (n === v.eis) return { ok: false, fout: 'Dit is al het voorgestelde niveau.' };
+    if (reden.length < MIN_ONDERBOUWING) return { ok: false, fout: 'Geef een onderbouwing van minstens ' + MIN_ONDERBOUWING + ' tekens.' };
+    if (!wie) return { ok: false, fout: 'Vul in wie dit niveau kiest.' };
+    state.niveauKeuze = { niveau: n, reden: reden, wie: wie, datum: new Date().toISOString().slice(0, 10) };
+    return { ok: true };
+  }
+  function wisKeuze(state) { if (state) delete state.niveauKeuze; }
+  // Tekst voor CSV en JSON.
+  function keuzeTekst(state) {
+    var e = effectief(state);
+    if (!e || !e.afwijkt) return '';
+    return 'Voorgesteld niveau: SEAL-' + e.voorgesteld + '. Gekozen niveau: SEAL-' + e.gekozen + '. Onderbouwing: ' + e.reden + ' Gekozen door: ' + e.wie + '.';
+  }
+  function keuzeHtml(state, v) {
+    var e = effectief(state);
+    var vorm = '<details class="uitklap tn-details print-verberg tn-keuze"' + '' + '><summary>Ander niveau kiezen</summary><div class="uitklap__inhoud">' +
+      '<p class="tn-klein tn-fout" role="alert" hidden></p>' +
+      '<p><label for="tn-niveau">Niveau</label> <select id="tn-niveau">' + [0, 1, 2, 3, 4].map(function (n) {
+        return '<option value="' + n + '"' + (n === (e.afwijkt ? e.gekozen : v.eis) ? ' selected' : '') + '>SEAL-' + n + '</option>';
+      }).join('') + '</select></p>' +
+      '<p><label for="tn-reden">Onderbouwing</label><br><textarea id="tn-reden" rows="3" cols="60">' + esc(e.afwijkt ? e.reden : '') + '</textarea></p>' +
+      '<p><label for="tn-wie">Wie</label> <input id="tn-wie" type="text" value="' + esc(e.afwijkt ? e.wie : '') + '"></p>' +
+      '<p><button type="button" class="knop knop--secundair" data-actie="tn-kies">Opslaan</button>' +
+      (e.afwijkt ? ' <button type="button" class="knop knop--secundair" data-actie="tn-terug">Terug naar het voorgestelde niveau</button>' : '') + '</p></div></details>';
+    return vorm;
+  }
+  // Knoppen van het blok; app.herteken tekent het scherm opnieuw.
+  function koppel(el, state, app) {
+    if (!el || !el.addEventListener || el.__tnGekoppeld) return;
+    el.__tnGekoppeld = true;
+    el.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-actie="tn-kies"],[data-actie="tn-terug"]') : null;
+      if (!b) return;
+      ev.preventDefault();
+      var blok = b.closest('.tn-keuze');
+      if (b.getAttribute('data-actie') === 'tn-terug') { wisKeuze(state); }
+      else {
+        var r = kies(state, (blok.querySelector('#tn-niveau') || {}).value, (blok.querySelector('#tn-reden') || {}).value, (blok.querySelector('#tn-wie') || {}).value);
+        if (!r.ok) { var m = blok.querySelector('.tn-fout'); if (m) { m.textContent = r.fout; m.hidden = false; } return; }
+      }
+      if (app && app.bewaar) app.bewaar();
+      if (app && app.herteken) app.herteken();
+    });
+  }
+
   function matrixTabel(v) {
     var t = CS.matrix.tabel();
     return '<table class="tn-matrix"><caption>Rij: hoe lang kan uw organisatie zonder deze dienst. Kolom: wat kan iemand met de gegevens.</caption>' +
@@ -70,13 +136,15 @@
         '<p>U koopt geen ICT-dienst in. De leverancier bewaart of beheert geen gegevens voor u. Daarom gelden alleen de algemene eisen en de eisen voor persoonsgegevens.</p>' +
         '<p class="tn-klein">Krijgt de leverancier toch toegang tot uw systemen of bewaart hij gegevens voor u? Kies dan bij stap 1 een soort ICT-inkoop.</p></div></section>';
     }
+    var ef = effectief(state), nu = ef.niveau;
     return '<section class="tn-blok" aria-labelledby="tn-kop">' +
-      '<div class="tn-getal" aria-hidden="true"><small>SEAL</small>' + v.eis + '</div>' +
-      '<div class="tn-tekst"><h2 id="tn-kop" class="tn-kop">SEAL-niveau voor deze tender: ' + v.eis + '</h2>' +
-      (v.streef > v.eis ? '<p><strong>Wie SEAL-' + v.streef + ' haalt, krijgt extra punten bij de gunning.</strong></p>' : '') +
-      '<p>' + esc(BETEKENIS[v.eis] || '') + '</p>' +
+      '<div class="tn-getal" aria-hidden="true"><small>SEAL</small>' + nu + '</div>' +
+      '<div class="tn-tekst"><h2 id="tn-kop" class="tn-kop">SEAL-niveau voor deze tender: ' + nu + '</h2>' +
+      (ef.afwijkt ? '<p><strong>Voorgesteld niveau: SEAL-' + ef.voorgesteld + '. Gekozen niveau: SEAL-' + ef.gekozen + '.</strong></p><p>Onderbouwing: ' + esc(ef.reden) + ' Gekozen door: ' + esc(ef.wie) + '.</p>' : '') +
+      (v.streef > nu ? '<p><strong>Wie SEAL-' + v.streef + ' haalt, krijgt extra punten bij de gunning.</strong></p>' : '') +
+      '<p>' + esc(BETEKENIS[nu] || '') + '</p>' +
       '</div>' +
-      '</section>' +
+      '</section>' + keuzeHtml(state, v) +
       (v.twijfel ? '<div class="melding melding--waarschuwing"><p>De soort tender is niet bekend. Wij rekenen voorlopig met het strengste niveau.</p></div>' : '') +
       (onbekend ? '<p class="tn-klein">Gegevens die nog onbekend zijn, tellen nog niet mee. Het niveau kan omhoog als ze bekend zijn.</p>' : '') +
       (o.kort ? '' : '<h3 class="tn-sub">Waarom dit niveau</h3><ul class="lijst">' + uitleg.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>') +
@@ -88,6 +156,6 @@
       '</div></details>';
   }
 
-  CS.tenderNiveau = { voorstel: voorstel, html: html, soorten: soorten, geenIct: geenIct };
+  CS.tenderNiveau = { voorstel: voorstel, html: html, soorten: soorten, geenIct: geenIct, effectief: effectief, kies: kies, wisKeuze: wisKeuze, keuzeTekst: keuzeTekst, koppel: koppel, MIN_ONDERBOUWING: MIN_ONDERBOUWING };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.tenderNiveau;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
