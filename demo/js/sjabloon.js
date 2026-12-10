@@ -1082,6 +1082,17 @@
   // ---------- download (raakt document pas bij aanroep) ----------
 
   function bewaar(doc) {
+    var root = typeof globalThis !== 'undefined' ? globalThis : this;
+    if (root.claude && typeof root.claude.use === 'function' && typeof document !== 'undefined') {
+      root.claude.use('downloads').then(function (d) {
+        if (d) return d.save({ filename: doc.bestandsnaam, data: '\ufeff' + doc.html }).catch(function () { /* geweigerd */ });
+        linkBewaar(doc);
+      }, function () { linkBewaar(doc); });
+      return doc.bestandsnaam;
+    }
+    return linkBewaar(doc);
+  }
+  function linkBewaar(doc) {
     var blob = new Blob(['﻿' + doc.html], { type: 'application/msword' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');

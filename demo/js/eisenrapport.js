@@ -199,12 +199,24 @@
   }
 
   function slug(state) { return String(aankoop(state).naam || 'tender').toLowerCase().replace(/^voorbeeld:\s*/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tender'; }
-  function download(inhoud, type, naam) {
+  // In de artifact-viewer gaat een download via claude.use('downloads'); daarbuiten via een gewone link.
+  function linkDownload(inhoud, type, naam) {
     var blob = new Blob([inhoud], { type: type });
     var url = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = url; a.download = naam; a.style.display = 'none';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 100);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+  }
+  function download(inhoud, type, naam) {
+    if (root.claude && typeof root.claude.use === 'function') {
+      root.claude.use('downloads').then(function (d) {
+        if (!d) { linkDownload(inhoud, type, naam); return; }
+        var data = typeof inhoud === 'string' ? inhoud : new Blob([inhoud], { type: type });
+        return d.save({ filename: naam, data: data }).catch(function () { /* geweigerd door de gebruiker */ });
+      }, function () { linkDownload(inhoud, type, naam); });
+      return naam;
+    }
+    linkDownload(inhoud, type, naam);
     return naam;
   }
   function downloadWord(state) { var b = docxBytes(state); return b ? download(b, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'contract-' + slug(state) + '.docx') : null; }
