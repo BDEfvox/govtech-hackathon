@@ -77,7 +77,7 @@ Stand: `origin/main` = `bfd68d4` (Merge PR #47), gecontroleerd op 10 december 20
 ### A6. WIJKT AF — Het Kantoor is op beide pagina's alleen een bestand dat je downloadt
 - **Gezien:** `ambtenaar.html`: knop "Naar het Kantoor sturen" downloadt `kantoor-aanvraag-<naam>.json` met niveauverzoek, + en −, reden, soort en aanvrager (`B/uit/ambtenaar-1280/downloads/`). Wizard: "Download terugkoppeling voor het Kantoor" downloadt `terugkoppeling-voor-het-kantoor.json`. Tijdens al het klikken ging er geen enkel verzoek naar een API, behalve `GET /api/status` van het paneel.
 - **Waar het belandt:** `ambtenaar.html`: `localStorage` sleutel `cs-ambtenaar-1` en het bestand. Wizard: `sessionStorage` `cs-wizard`, `localStorage` `cs-kantoor-v1`, en het bestand. Niets komt terug: een besluit van het Kantoor bereikt de pagina niet.
-- **Tekst op de knop klopt niet:** "Naar het Kantoor sturen" stuurt niets.
+- **Tekst op de knop klopt niet:** "Naar het Kantoor sturen" stuurt niets. *Later opgelost (a6bcff5): de knop heet nu "Aanvraag voor het Kantoor downloaden (concept)".*
 - **Kleinste herstel:** knoptekst "Download aanvraag voor het Kantoor" (5 minuten). De branch `c4x8p2` voegt het inlezen van een besluitenbestand toe (zie D).
 
 ### A7. WIJKT AF — `ambtenaar.html`: stempel "Gereed" terwijl geen eis is goedgekeurd; printen kan altijd

@@ -17,16 +17,17 @@ Stand 10 december 2026, `b5789ef` op `main` `a02e740`. De oorspronkelijke contro
 | API-test onder `npm run ui` kan geen status laden. | `systeem/scripts/serveer-ui.mjs`, `systeem/ui/test/index.html` | **nog open**. De losse UI-server biedt geen `/api/status`. De API zit in `npm start`. |
 | Proef-opnames gebruikten 119 eisen. De huidige bibliotheek telt 141. De oude controle vond ook waarden die niet bij de clausule pasten. | `systeem/ui/proef/` | Huidige opnames en waarden **niet nagegaan**. Zie [de oorspronkelijke controle](controles/werking-systeem.md#a-raakt-de-demo-van-1100-of-de-inlevering-van-1400). |
 | Een toegevoegde eis blokkeert downloads zolang die niet is goedgekeurd. | `sites/wizard/js/kantoor.js:84` | **nog open**. Wizard niet actief, Kantoor is een concept. Geen werk gepland. |
-| Het voorstel toont `v.redenen`. Een lager niveau kiezen via `kies()` wordt geweigerd. | `sites/wizard/js/schermen-b.js:352`, `sites/wizard/js/niveau.js` | **nog open**. Wizard niet actief, Kantoor is een concept. Geen werk gepland. |
+| Het voorstel toont `v.redenen`. Een lager niveau kiezen via `kies()` wordt geweigerd. | `sites/wizard/js/schermen-b.js:352`, `sites/wizard/js/niveau.js` | **deels opgelost (e70da05)**: de keuzelijst biedt alleen nog SEAL-2, 3 en 4. `v.redenen` staat nog open. Wizard niet actief; geen werk gepland. |
 | Wizard selecteert apart voor scherm en Word. | `sites/wizard/js/niveau.js`, `sites/wizard/js/sjabloon.js` | **nog open**. Aantallen uit [de oude schermcontrole](controles/werking-site.md) zijn **niet nagegaan**. |
 | De eenvoudige site heeft bij de gegevenssoorten een keuze voor levensgevaar. ‘Onbekend’ als gegevenssoort voor D4 ontbreekt. | `sites/wizard/js/eenvoudig.js` | **nog open**. Bij organisatievragen bestaat ‘Weet niet’ wel. Definitief is geblokkeerd bij onbekende antwoorden. **Opgelost (ca11519)** voor die vragen. |
 | Bron per eis en afvallers met reden ontbreken op de eenvoudige site. | `sites/wizard/js/eenvoudig.js` | **opgelost (71d458d)**. |
-| ‘Naar het Kantoor sturen’ downloadt een bestand. | `sites/wizard/js/eenvoudig.js:633` | **nog open**. Wordt aangepakt in tak `t3/verouderde-documenten-en-matrix`. |
+| ‘Naar het Kantoor sturen’ downloadt een bestand. | `sites/wizard/js/eenvoudig.js:633` | **opgelost (a6bcff5)**: de knop heet nu ‘Aanvraag voor het Kantoor downloaden (concept)’. |
 | ‘Ons systeem’ kan terugvallen op de live API via `GEHOSTE_BASIS`. | `sites/wizard/js/ons-systeem.js:12` | **nog open**. Live Worker op `632b87a` volgens de werkstand. Live gedrag **niet nagegaan**. |
 | Mobiele matrixtabel op de eenvoudige site. | `sites/wizard/eenvoudig.css` | **niet nagegaan**. Zie [de oude schermcontrole](controles/werking-site.md). |
 | De ondergrens per doel is standaard 0. De meetbaar-API laat `uitsluitenBronnen` niet toe. | `systeem/src/meetbaar.js:141`, `systeem/src/meetbaar-invoer.js:145` | **nog open**. De ondergrens in het profiel per doel staat los van de vloer SEAL-2 van de matrix. |
 | Wetwacht wordt handmatig gestart. | `.github/workflows/wetwacht.yml:4` | Bewust besluit. De workflow heeft alleen `workflow_dispatch`. |
-| De scenariomeetlat voor de eenvoudige site loopt vast op `root.addEventListener`. | `kern/test/scenarios/koppelstukken/oud-site.mjs`, `toets.sh` | **nog open**. Met `--systeem oud-site-eenvoudig` meldt de meetlat 74 keer ‘FOUT IN DE MEETLAT’. `toets.sh` draait de scenario’s alleen met `--systeem kern`. Wordt aangepakt in tak `t3/verouderde-documenten-en-matrix`. |
+| De scenariomeetlat voor de eenvoudige site loopt vast op `root.addEventListener`. | `kern/test/scenarios/koppelstukken/oud-site.mjs`, `toets.sh` | **opgelost (c9612c1)**: geen meetlatfouten meer; `--systeem oud-site-eenvoudig` geeft 62 van 94 geslaagd (zie `kern/test/scenarios/NULMETING.md`). A04 faalt nu: de site weigert de toegevoegde eis uit het scenario als niet meetbaar. `toets.sh` draait de scenario’s nog alleen met `--systeem kern`. |
+| De wizard toont nog niveaus onder de vloer: de contractbijlage ‘Verantwoording van de indeling’ noemt per gegeven SEAL-0 of SEAL-1; een vervallen eis kan ‘geldt t/m SEAL-1’ tonen; `selectie.js` en `systeem/src/meetbaar-invoer.js:232` aanvaarden niveau 0 en 1 als invoer. | `sites/wizard/js/sjabloon.js:302`, `regels.js:85`, `combinatieregels.js`, `selectie.js:5,87,160`, `schermen-a.js:1534-1551` | **nog open**. Wizard niet actief. In de actieve demo zegt de reden nu ‘hoort bij SEAL-0, onder de ondergrens’ (7f878e3). 29 tendersoorten in `tendersoorten.js` hebben nog `seal0`/`seal1`, maar geen code leest dat veld. |
 
 ## 3. K en D: waarden die fout zijn
 
@@ -85,8 +86,8 @@ De demotest controleert het niveau en aantal gekozen eisen. De Python-generator 
 | Casus | Actieve demo | Gegenereerde Python-casus | Open punt |
 |---|---|---|---|
 | BAG Purmerend | SEAL-2, 68 eisen (`ict-saas`) | SEAL-2, 66 eisen | De oude controle zag dat de wizard openbare adressen als koppelsleutel telt. De actuele wizarduitkomst is **niet nagegaan**. |
-| GGD Hollands Noorden | SEAL-2, 62 eisen (`ict-werkplek`) | SEAL-2, 62 eisen | De wizard gebruikt nog `ict-m365` in `sites/wizard/js/casussen.js:85`. Wordt aangepakt in tak `t3/verouderde-documenten-en-matrix`. |
-| HenT Amsterdam | SEAL-3, 71 eisen (`ict-datacenter`) | SEAL-3, 73 eisen | In `systeem/casussen/amsterdam-hent.json` staat nog `seal2`. Wordt aangepakt in tak `t3/verouderde-documenten-en-matrix`. |
+| GGD Hollands Noorden | SEAL-2, 62 eisen (`ict-werkplek`) | SEAL-2, 62 eisen | **Opgelost (e32b8b8)**: ook de wizard gebruikt nu `ict-werkplek` en stelt SEAL-2 voor. |
+| HenT Amsterdam | SEAL-3, 71 eisen (`ict-datacenter`) | SEAL-3, 73 eisen | **Opgelost (ad1fa30)**: `systeem/casussen/amsterdam-hent.json` staat nu op `seal3`. |
 | GGD forensische geneeskunde | SEAL-3, 63 eisen (`soc-ggd`) | SEAL-3, 79 eisen | De aantallen horen bij twee verschillende systemen. |
 | Zaaksysteem Den Haag | K2 × D3, eis SEAL-3, streef SEAL-4, 72 eisen (`ict-zaak`) | | D2 in de soortentabel blijft open. Zie §3. |
 | Kaartviewer open data | Ondergrens SEAL-2 | | **opgelost (b5789ef, d2dd4be)**. De matrix geeft de ondergrens. In tak `t3/verouderde-documenten-en-matrix` noemt de [juryvraag](../pitch/VRAGEN-JURY.md) nu SEAL-2. |
