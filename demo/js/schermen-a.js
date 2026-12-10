@@ -1448,10 +1448,9 @@
     var p;
     try { p = ind.profiel(state); } catch (e) { return ''; }
     var voorbeeld = /^Voorbeeld:/.test((state.aankoop || {}).naam || '');
-    return '<div class="profiel" id="gegevens-profiel">' +
-      (voorbeeld ? '<p class="profiel__voorbeeld"><span class="casussen__label">Voorbeeld</span> ' + esc(String(state.aankoop.naam).replace(/^Voorbeeld: /, '')) + '</p>' : '') +
-      // Het niveau komt uit de matrix op stap 4; het oude B/I/V-profiel tonen we hier niet meer (minder codes).
-      '</div>';
+    // Het oude B/I/V-profiel tonen we niet meer; zonder voorbeeld blijft er niets over, dus ook geen leeg vak.
+    if (!voorbeeld) return '';
+    return '<p class="profiel__voorbeeld"><span class="casussen__label">Voorbeeld</span> ' + esc(String(state.aankoop.naam).replace(/^Voorbeeld: /, '')) + '</p>';
   }
 
   function soortenHulpHtml() {
