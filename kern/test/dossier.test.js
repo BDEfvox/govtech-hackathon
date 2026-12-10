@@ -181,6 +181,7 @@ test('strenger kiezen mag zonder reden; alles wat het geldende niveau niet verho
   assert.equal(d.wijzigingen[0].reden, '');
   assert.ok(d.niveau.stappen.at(-1).reden);
   assert.deepEqual(Kern.laad(Kern.bewaar(d)), d);
+  assert.equal(wijzig(begin('bag'), 'niveau', { naar: 3, reden: '', redenSoort: undefined }).niveau.geldend, 3);
   assert.throws(() => wijzig(d, 'niveau', { naar: 3, reden: '' }), code('reden-verplicht'), 'van 4 naar 3 is lager, ook al is het boven de regels');
   assert.throws(() => wijzig(d, 'intrekken', { wijzigingId: 'w1', reden: '' }), code('reden-verplicht'));
 });

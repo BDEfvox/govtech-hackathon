@@ -269,7 +269,7 @@ export function pasWijzigingToe(bundel, reken, dossier, wijziging) {
   // Alleen wie strenger kiest dan wat nu geldt, hoeft niets uit te leggen (docs/controles/werking-site.md, B4).
   const strenger = w.soort === 'niveau' && w.naar > dossier.niveau.geldend;
   const reden = strenger ? tekstVan(w.reden) : controleerReden(w.reden);
-  if (w.soort !== 'intrekken' && !REDENSOORTEN.includes(w.redenSoort)) throw new KernFout('reden-verplicht', 'Kies de soort reden: tenderspecifiek of fout-in-systeem.');
+  if (w.soort !== 'intrekken' && !strenger && !REDENSOORTEN.includes(w.redenSoort)) throw new KernFout('reden-verplicht', 'Kies de soort reden: tenderspecifiek of fout-in-systeem.');
   const uit = kopie(dossier);
   const nieuw = { id: 'w' + (uit.wijzigingen.length + 1), soort: w.soort, redenSoort: REDENSOORTEN.includes(w.redenSoort) ? w.redenSoort : 'tenderspecifiek',
     reden, door: wie, status: 'geldt', zaakId: null };
