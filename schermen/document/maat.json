@@ -1,0 +1,23 @@
+{
+  "gemeten": "2026-12-10",
+  "kern": "voorlopig-2026-12-10",
+  "taak": "zaaksysteem voor een gemeente, van leeg document tot contractsjabloon",
+  "maten": [
+    {
+      "breedte": 1280,
+      "toestanden": 11,
+      "klikken": 21,
+      "toetsen": 181,
+      "woorden": 1757,
+      "woordenZonderEistekst": 1203
+    },
+    {
+      "breedte": 390,
+      "toestanden": 11,
+      "klikken": 21,
+      "toetsen": 181,
+      "woorden": 1267,
+      "woordenZonderEistekst": 962
+    }
+  ]
+}
