@@ -13,11 +13,13 @@ De hele werkwijze in negen stappen staat in [docs/workflow/README.md](docs/workf
 Nodig: Node 20+ en Python 3.10+ met `pip install pyyaml python-docx openpyxl pytest`.
 
 ```
-# Open een van deze bestanden in een browser (geen server nodig)
-sites/demo/dist/index.html    # de demo-site van de pitch: rapport en Word in de huisstijl van de organisatie
-sites/wizard/index.html         # de volledige wizard (als één los bestand: sites/wizard/dist/index.html)
-sites/wizard/ambtenaar.html     # de eenvoudige site in vier stappen
-sites/schermen/index.html     # het nieuwe systeem: kies een rol (ambtenaar, jurist, Kantoor)
+# De actieve site: open in een browser (één bestand, geen server nodig)
+sites/demo/dist/index.html          # ACTIEF: de demo-site van de pitch, met rapport en Word in de huisstijl van de organisatie
+
+# Niet-actieve varianten (wat ze zijn en waarom ze blijven: sites/README.md)
+sites/wizard/dist/index.html        # de oorspronkelijke wizard in vijf stappen
+sites/wizard/dist/ambtenaar.html    # de eenvoudige site in vier stappen
+sites/schermen/index.html           # het nieuwe systeem op kern/: kies een rol (ambtenaar, jurist, Kantoor)
 
 # De backend met de eigen schermen (routekaart, proef, prototype)
 cd systeem && npm start            # http://127.0.0.1:8787, zie systeem/CONTRACT.md
@@ -41,10 +43,11 @@ python3 contracten/regels/exporteer.py --niveau 2 --tendersoort ict-saas --omvan
 
 | Map | Inhoud | Begin bij |
 |---|---|---|
-| `sites/wizard/` | De website: draait volledig in de browser, zonder server en zonder bouwstap | `sites/wizard/README.md` |
-| `sites/demo/` | De demo-site van de pitch: zonder server, met rapport en Word in de huisstijl van de organisatie | `sites/demo/README.md` |
-| `kern/` | Het nieuwe systeem: één domeinkern (zuivere JavaScript) die van invoer naar niveau, eisen, Kantoor en contract rekent, met één dossier per tender | `kern/ONTWERP.md` |
-| `sites/schermen/` | Vijf schermen op de kern, per rol: gesprek, zes zinnen, document, stap voor stap, en de werkbank van het Kantoor | `sites/schermen/README.md` |
+| `sites/` | Alle site-varianten bij elkaar, met per variant de status en waar hij van afstamt | `sites/README.md` |
+| `sites/demo/` | **Actief.** De demo-site van de pitch: zonder server, met rapport en Word in de huisstijl van de organisatie | `sites/demo/README.md` |
+| `sites/wizard/` | Niet actief. De oorspronkelijke site (wizard en eenvoudige site); `bouw.py` schrijft hier nog de gegenereerde sitegegevens | `sites/wizard/README.md` |
+| `sites/schermen/` | Niet actief. Vijf schermen op de kern, per rol: gesprek, zes zinnen, document, stap voor stap, en de werkbank van het Kantoor | `sites/schermen/README.md` |
+| `kern/` | De domeinkern (zuivere JavaScript) onder `sites/schermen/`: rekent van invoer naar niveau, eisen, Kantoor en contract, met één dossier per tender | `kern/ONTWERP.md` |
 | `systeem/` | De backend (Node en Cloudflare Worker, zonder afhankelijkheden): maakt eisen meetbaar met citaten uit bronnen, met controle door de ambtenaar | `systeem/CONTRACT.md` |
 | `contracten/` | De eisenbibliotheek (`regels/eisen.yaml`, 141 eisen met bron), de selectieregels, de generator van de contractsjablonen en de uitgewerkte casussen | `contracten/README.md` |
 | `database/` | De eisendatabase (SQLite en CSV): de 141 eisen met bron, de tendersoorten, de opmaak per organisatie en recente tenders | `database/README.md` |

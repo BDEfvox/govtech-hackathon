@@ -1,10 +1,13 @@
-# Schermen
+# Schermen (niet actief)
+
+> **Niet actief.** Het nieuwe systeem op `kern/`, naast de actieve variant `sites/demo/`.
+> Overzicht van alle varianten: [`sites/README.md`](../README.md).
 
 Vijf schermen op één kern (`kern/`). Elk scherm toont wat de kern zegt en rekent of telt niet zelf.
 Begin bij `sites/schermen/index.html`: daar kiest u een rol en ziet u de stand die de schermen delen.
 
 **Openen.** Dubbelklik `sites/schermen/index.html` (Chrome), of start een server in de hoofdmap
-(`python3 -m http.server 8000`) en open `http://localhost:8000/schermen/`. Geen bouwstap, geen verzoeken naar buiten.
+(`python3 -m http.server 8000`) en open `http://localhost:8000/sites/schermen/`. Geen bouwstap, geen verzoeken naar buiten.
 
 ## De schermen per rol
 
@@ -72,7 +75,7 @@ Elk doorloopscript telt zijn eigen standaardtaak tot en met de download van het 
 
 ### Niet gekozen
 
-Beide staan nog volledig in de geschiedenis: `git show b2c21d1:schermen/antwoord/index.html`, of
+Beide staan nog volledig in de geschiedenis (toen nog in `schermen/`, nu `sites/schermen/`): `git show b2c21d1:schermen/antwoord/index.html`, of
 `git checkout b2c21d1 -- schermen/antwoord schermen/een-scherm` om ze terug te zetten.
 
 **antwoord.** Eén veld "Wat wil je inkopen?" en daarna één pagina die antwoordt zoals een zoekmachine met bronnen.

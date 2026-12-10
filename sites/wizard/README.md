@@ -1,4 +1,8 @@
-# Contractsjablonen op maat
+# Wizard en eenvoudige site (niet actief)
+
+> **Niet actief.** De oorspronkelijke site; de actieve variant is `sites/demo/`, die hiervan is afgesplitst. Deze map blijft
+> omdat `bouw.py` hier de gegenereerde sitegegevens schrijft en de tests van `kern/` deze rekenregels gebruiken.
+> Overzicht van alle varianten: [`sites/README.md`](../README.md).
 
 Statische website zonder server of bundler voor OneGov AI Hackathon #3, challenge 2 "Van beleid naar inkooptafel".
 De map bevat twee pagina's die alle scripts onder de globale namespace `CS` laden:

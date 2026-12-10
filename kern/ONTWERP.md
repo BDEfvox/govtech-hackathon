@@ -54,7 +54,7 @@ Wat er niet in gaat: SVB- en ATLAS-velden (`svb`, `svbMaatregelen`, `atlas`; `sy
 
 | Waar | Hoe de kern wordt geladen | Opslag | Taalmodel |
 |---|---|---|---|
-| Scherm in de browser, ook `file://` | `<script src="../../kern/dist/kern.js">` zet `globalThis.Kern` | het scherm: `localStorage.setItem(sleutel, Kern.bewaar(dossier))`, of een bestand downloaden | niet, of via de API |
+| Scherm in de browser, ook `file://` | `<script src="../../../kern/dist/kern.js">` (vanuit `sites/schermen/<scherm>/`) zet `globalThis.Kern` | het scherm: `localStorage.setItem(sleutel, Kern.bewaar(dossier))`, of een bestand downloaden | niet, of via de API |
 | Node (API, tests, scenario's) | `import * as Kern from '../kern/index.js'` | `systeem/src/node/opslag-bestand.js` bewaart de tekst van `bewaar` | de API bouwt `middelen.signalen` uit `systeem/src/ai/` |
 | Cloudflare Worker | dezelfde import; `wrangler` bundelt | `systeem/src/worker/opslag-d1.js` | idem |
 
