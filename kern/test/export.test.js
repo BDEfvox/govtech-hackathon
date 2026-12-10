@@ -112,3 +112,42 @@ test('export: bestandsnaam, MIME-type, vaste bytes en onbekende vorm', () => {
   assert.deepEqual(exporteer(doc, 'docx').inhoud, exporteer(doc, 'docx').inhoud);
   for (const vorm of ['pdf', 'toString']) assert.throws(() => exporteer(doc, vorm), (e) => e.code === 'vorm-onbekend');
 });
+
+// De scenario's over document en export (kern/test/scenarios van de testbouwer), hier nagebootst op
+// de eigen dossiers: zijn koppelstuk kent het oppervlak van de kern nog niet.
+const alleVormen = (doc) => ({
+  markdown: exporteer(doc, 'markdown').inhoud,
+  html: uit(exporteer(doc, 'html').inhoud),
+  word: uit(uitpakken(exporteer(doc, 'docx').inhoud)['word/document.xml']),
+});
+const eisenVan = (doc) => doc.delen.find((d) => d.soort === 'eisen').blokken.filter((b) => b.soort === 'eis').map((b) => b.eis);
+
+test('scenario E06, E07, H05, H06: het document bevat precies de gekozen eisen, ook na weghalen', () => {
+  for (const naam of ['zaak, concept', 'bag, concept', 'bag, definitief']) {
+    const gekozen = DOSSIERS[naam].eisen.filter((e) => e.status === 'gekozen').map((e) => e.id);
+    assert.deepEqual(eisenVan(maakDocument(null, DOSSIERS[naam])).map((e) => e.id).sort(), gekozen.sort(), naam);
+  }
+});
+
+test('scenario E08: bij elke eis staat de bron in het sjabloon', () => {
+  const doc = maakDocument(null, DOSSIERS['zaak, concept']);
+  for (const [vorm, tekst] of Object.entries(alleVormen(doc))) {
+    for (const e of eisenVan(doc)) assert.ok(tekst.includes(e.bron.slice(0, 40)), vorm + ' mist de bron van ' + e.id);
+  }
+});
+
+test('scenario E11: opmaak in de naam van de tender wordt tekst, geen code', () => {
+  const d = structuredClone(DOSSIERS['zaak, concept']);
+  d.invoer.naam = d.invoer.organisatie = '<script>alert(1)</script>';
+  const doc = maakDocument(null, d);
+  for (const vorm of ['markdown', 'html']) assert.ok(!exporteer(doc, vorm).inhoud.includes('<script>'), vorm);
+  assert.ok(!uitpakken(exporteer(doc, 'docx').inhoud)['word/document.xml'].includes('<script>'));
+});
+
+test('scenario A04, A07: een toegevoegde eis staat in het sjabloon, ook na het besluit van het Kantoor', () => {
+  for (const [naam, id] of [['zaak, concept', 'eigen-2'], ['zaak, definitief', 'kantoor-z1']]) {
+    const doc = maakDocument(null, DOSSIERS[naam]);
+    assert.ok(eisenVan(doc).some((e) => e.id === id && e.titel === 'Koppeling met het archief'), naam);
+    for (const tekst of Object.values(alleVormen(doc))) assert.ok(tekst.includes('Koppeling met het archief'), naam);
+  }
+});
