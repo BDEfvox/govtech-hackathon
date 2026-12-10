@@ -15,6 +15,23 @@ import yaml
 import koppeling as K
 import vorm as V
 K.KOPPELING.update(MK.KOPPELING)
+# Besluit Octavian 9 dec 22:31: SVB-maatregelen van het ATLAS-profiel staan altijd in de eisen.
+# Maatregelen die een bestaande eis inhoudelijk al regelt, koppelen we aan die eis (SVB wordt bron van de eis).
+# De rest (vooral wat de organisatie zelf doet of wat bij selectie hoort) blijft "niet gekozen" met reden.
+SVB_NAAR_EIS = {
+ 'SVB-A-DS-02': ['logboek', 'ict-toegangslogging'], 'SVB-A-DS-06': ['toegang', 'logboek'],
+ 'SVB-A-OS-04': ['incidenten'], 'SVB-B-DS-03': ['logboek'], 'SVB-B-DS-05': ['ict-noodtoegang-support', 'logboek'],
+ 'SVB-B-OS-03': ['personeel', 'logboek'], 'SVB-B-OS-04': ['logboek', 'ict-toegangslogging'],
+ 'SVB-B-OS-16': ['incidenten'], 'SVB-B-OS-17': ['subverwerkers-2'], 'SVB-B-OS-19': ['audit-2', 'audit-4'],
+ 'SVB-B-OS-21': ['backup', 'ict-step-in'], 'SVB-B-TS-11': ['backup'], 'SVB-B-TS-12': ['backup', 'ict-step-in'],
+ 'SVB-C-DS-02': ['ict-sleutels-hsm', 'toegang'], 'SVB-C-OS-02': ['ict-noodtoegang-support', 'toegang'],
+ 'SVB-C-OS-12': ['zeggenschap'], 'SVB-C-TS-03': ['exit-portabiliteit'], 'SVB-C-TS-06': ['groeipad-seal'],
+ 'SVB-C-TS-11': ['personeel', 'toegang'], 'SVB-C-TS-12': ['ict-step-in', 'backup'],
+}
+for _m, _eisen in SVB_NAAR_EIS.items():
+    for _e in _eisen:
+        if _m not in K.KOPPELING[_e]['svb']: K.KOPPELING[_e]['svb'].append(_m)
+    K.SVB_REDEN.pop(_m); K.SVB_BESTEMMING.pop(_m); K.SVB_ZONDER_EIS.remove(_m)
 K.splits_wettelijk(K.KOPPELING)
 import motiveringen_basis as MB
 import motiveringen_tender as MT

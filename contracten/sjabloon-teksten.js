@@ -828,7 +828,9 @@
         "svb": [
           "SVB-A-OS-02",
           "SVB-A-OS-09",
-          "SVB-C-OS-06"
+          "SVB-C-OS-06",
+          "SVB-A-OS-04",
+          "SVB-B-OS-16"
         ],
         "wettelijk": {
           "altijd": false,
@@ -994,7 +996,11 @@
         "letop": "geen",
         "svb": [
           "SVB-A-TS-02",
-          "SVB-A-TS-08"
+          "SVB-A-TS-08",
+          "SVB-B-OS-21",
+          "SVB-B-TS-11",
+          "SVB-B-TS-12",
+          "SVB-C-TS-12"
         ],
         "wettelijk": {
           "altijd": false,
@@ -1037,7 +1043,9 @@
         "motivering_knockout": "Toegang tot gegevens op dit niveau zonder screening van personeel laat een kwaadwillende medewerker ongezien bij gevoelige gegevens; de eis geldt alleen voor wie werkelijk toegang heeft.",
         "svb": [
           "SVB-B-OS-11",
-          "SVB-C-OS-08"
+          "SVB-C-OS-08",
+          "SVB-B-OS-03",
+          "SVB-C-TS-11"
         ],
         "wettelijk": {
           "altijd": false,
@@ -1117,7 +1125,8 @@
         "letop": "alleen-verwerker",
         "svb": [
           "SVB-A-OS-01",
-          "SVB-B-OS-06"
+          "SVB-B-OS-06",
+          "SVB-B-OS-19"
         ],
         "wettelijk": {
           "altijd": false,
@@ -1159,7 +1168,8 @@
         "svb": [
           "SVB-A-OS-01",
           "SVB-B-OS-06",
-          "SVB-C-OS-05"
+          "SVB-C-OS-05",
+          "SVB-B-OS-19"
         ],
         "wettelijk": {
           "altijd": false,
@@ -1323,7 +1333,13 @@
         "letop": "geen",
         "svb": [
           "SVB-C-OS-05",
-          "SVB-B-OS-07"
+          "SVB-B-OS-07",
+          "SVB-A-DS-02",
+          "SVB-A-DS-06",
+          "SVB-B-DS-03",
+          "SVB-B-DS-05",
+          "SVB-B-OS-03",
+          "SVB-B-OS-04"
         ],
         "wettelijk": {
           "altijd": false,
@@ -1365,7 +1381,11 @@
         "letop": "geen",
         "svb": [
           "SVB-C-DS-05",
-          "SVB-B-OS-07"
+          "SVB-B-OS-07",
+          "SVB-A-DS-06",
+          "SVB-C-DS-02",
+          "SVB-C-OS-02",
+          "SVB-C-TS-11"
         ],
         "wettelijk": {
           "altijd": false,
@@ -1671,7 +1691,8 @@
           "SVB-B-OS-10",
           "SVB-C-OS-04",
           "SVB-C-OS-07",
-          "SVB-B-TS-05"
+          "SVB-B-TS-05",
+          "SVB-C-OS-12"
         ],
         "wettelijk": {
           "altijd": false,
@@ -1797,7 +1818,8 @@
           "SVB-A-DS-03",
           "SVB-B-OS-05",
           "SVB-B-OS-09",
-          "SVB-C-DS-08"
+          "SVB-C-DS-08",
+          "SVB-B-OS-17"
         ],
         "wettelijk": {
           "altijd": false,
@@ -5269,7 +5291,9 @@
         "svb": [
           "SVB-B-TS-10",
           "SVB-C-OS-05",
-          "SVB-C-OS-08"
+          "SVB-C-OS-08",
+          "SVB-B-DS-05",
+          "SVB-C-OS-02"
         ],
         "wettelijk": {
           "altijd": false,
@@ -5331,7 +5355,9 @@
         "letop": "geen",
         "svb": [
           "SVB-C-OS-05",
-          "SVB-C-DS-05"
+          "SVB-C-DS-05",
+          "SVB-A-DS-02",
+          "SVB-B-OS-04"
         ],
         "wettelijk": {
           "altijd": false,
@@ -5385,7 +5411,8 @@
         "svb": [
           "SVB-B-DS-02",
           "SVB-B-DS-04",
-          "SVB-C-DS-03"
+          "SVB-C-DS-03",
+          "SVB-C-DS-02"
         ],
         "wettelijk": {
           "altijd": false,
@@ -5493,7 +5520,10 @@
         "svb": [
           "SVB-C-TS-04",
           "SVB-B-TS-06",
-          "SVB-C-OS-18"
+          "SVB-C-OS-18",
+          "SVB-B-OS-21",
+          "SVB-B-TS-12",
+          "SVB-C-TS-12"
         ],
         "wettelijk": {
           "altijd": false,
@@ -5886,7 +5916,8 @@
         "verband": "Dekt het risico dat een hoog niveau nu niet haalbaar is, door een groeipad naar een hoger niveau mogelijk te maken.",
         "letop": "geen",
         "svb": [
-          "SVB-A-TS-05"
+          "SVB-A-TS-05",
+          "SVB-C-TS-06"
         ],
         "wettelijk": {
           "altijd": false,
@@ -5964,7 +5995,8 @@
         "verband": "Dekt het risico dat gegevens bij de uitstap niet in een bruikbaar formaat worden overgedragen.",
         "letop": "geen",
         "svb": [
-          "SVB-B-TS-09"
+          "SVB-B-TS-09",
+          "SVB-C-TS-03"
         ],
         "wettelijk": {
           "altijd": false,
@@ -6404,12 +6436,15 @@
           "seal4"
         ],
         "bron": "BIO2 | 8.15.01 t/m 8.15.04 | basis",
-        "bestemming": "pve",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Logging richt zich op de eigen inrichting van de organisatie; het contract regelt alleen de logging van de leverancier via de beveiligingsbijlage."
+        "eisen": [
+          "logboek",
+          "ict-toegangslogging"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-A-DS-03",
@@ -6487,12 +6522,15 @@
           "seal4"
         ],
         "bron": "EU | SOV-3 / SOV-4 | SEAL-2 basis",
-        "bestemming": "pve",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Beperking van beheerrechten op data is een technische maatregel bij de leverancier die we toetsen via het beveiligingscertificaat, niet als aparte eis."
+        "eisen": [
+          "logboek",
+          "toegang"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-A-DS-07",
@@ -6613,12 +6651,14 @@
           "seal4"
         ],
         "bron": "EU | SOV-4 / SOV-7 | SEAL-2 basis",
-        "bestemming": "pve",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Incidentafhandeling en monitoring op basisniveau zijn al gedekt door de meldplicht bij incidenten."
+        "eisen": [
+          "incidenten"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-A-OS-05",
@@ -6953,12 +6993,14 @@
           "seal4"
         ],
         "bron": "BIO2 | 8.15.05 / 8.15.06 | versterkt",
-        "bestemming": "pve",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Logintegriteit is een technisch detail dat onder het beveiligingscertificaat valt."
+        "eisen": [
+          "logboek"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-B-DS-04",
@@ -6986,12 +7028,15 @@
           "seal4"
         ],
         "bron": "DigiD/change-of-control | aanvullend",
-        "bestemming": "pve",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Transparantie bij supporttoegang is in het contract gedekt door de regels voor beheer op afstand en toegang van derden."
+        "eisen": [
+          "logboek",
+          "ict-noodtoegang-support"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-B-DS-06",
@@ -7133,12 +7178,15 @@
           "seal4"
         ],
         "bron": "ABRO | 4.3.9 / 4.3.16 / 4.3.18 / 4.3.20",
-        "bestemming": "pve",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Beheer via PAM is een technische uitwerking die we via het certificaat en de toegangsregels toetsen, niet als eigen eis."
+        "eisen": [
+          "personeel",
+          "logboek"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-B-OS-04",
@@ -7148,12 +7196,15 @@
           "seal4"
         ],
         "bron": "ABRO | 5.3.3 + H4 logging-eisen",
-        "bestemming": "pve",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Verzwaarde monitoring is een inrichtingskeuze bij de leverancier en niet als meetbare contracteis te formuleren."
+        "eisen": [
+          "logboek",
+          "ict-toegangslogging"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-B-OS-05",
@@ -7357,12 +7408,14 @@
           "seal4"
         ],
         "bron": "Organisatie-specifieke aanscherping",
-        "bestemming": "pve",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Forensische ondersteuning is gedekt door de medewerkingsplicht bij incidenten."
+        "eisen": [
+          "incidenten"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-B-OS-17",
@@ -7372,12 +7425,14 @@
           "seal4"
         ],
         "bron": "Cbw/Cbb | beveiliging van de toeleveringsketen (Cbw art. 21 lid 3d; Cbb art. 10) | wettelijke ondergrens/versterkt",
-        "bestemming": "geschiktheid",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Beoordeling van toeleveranciers valt onder de eisen aan onderaanneming en het certificaat."
+        "eisen": [
+          "subverwerkers-2"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-B-OS-18",
@@ -7402,12 +7457,15 @@
           "seal4"
         ],
         "bron": "Cbw | evaluatie van effectiviteit (Cbb art. 19) | wettelijke ondergrens/versterkt",
-        "bestemming": "pve",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Evaluatie van maatregelen valt onder de periodieke toets en het certificaat."
+        "eisen": [
+          "audit-2",
+          "audit-4"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-B-OS-20",
@@ -7432,12 +7490,15 @@
           "seal4"
         ],
         "bron": "Wwke/CER | crisisbestendigheid",
-        "bestemming": "pve",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Herstelprocedures voor verstoringen zijn intern en gedekt door de continuiteits- en exiteisen."
+        "eisen": [
+          "backup",
+          "ict-step-in"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-B-OS-22",
@@ -7673,12 +7734,14 @@
           "seal4"
         ],
         "bron": "Cbw/Cbb | continuïteit en herstel voor kritieke diensten (Cbw art. 21 lid 3c; Cbb art. 9) | wettelijke ondergrens/versterkt",
-        "bestemming": "pve",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Verbetering van herstelmaatregelen is gedekt door de continuiteitseisen en periodieke rapportage."
+        "eisen": [
+          "backup"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-B-TS-12",
@@ -7688,12 +7751,15 @@
           "seal4"
         ],
         "bron": "Wwke/CER | herstel/uitwijk/doorstart",
-        "bestemming": "pve",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Herstelcomponenten benoemen is een interne taak, gedekt door de exitregeling."
+        "eisen": [
+          "backup",
+          "ict-step-in"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-C-DS-01",
@@ -7718,12 +7784,15 @@
           "seal4"
         ],
         "bron": "ABRO | 5.4.1 | referentiepunt / Profiel C",
-        "bestemming": "gunning",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Sleutelbeheer in eigen beheer is een gunningskeuze (BYOK/HYOK) en geen vaste minimumeis."
+        "eisen": [
+          "toegang",
+          "ict-sleutels-hsm"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-C-DS-03",
@@ -7875,12 +7944,15 @@
           "seal4"
         ],
         "bron": "ABRO | samenstel van eisen",
-        "bestemming": "pve",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Beperking van beheer op afstand is al gedekt door de eisen aan locatie en toegang."
+        "eisen": [
+          "toegang",
+          "ict-noodtoegang-support"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-C-OS-03",
@@ -8050,12 +8122,14 @@
           "seal4"
         ],
         "bron": "Rijksbrede Handreiking IT-sourcing | 6.1 / 6.2 | maximaal",
-        "bestemming": "geschiktheid",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Toetsing bij overname van de leverancier is gedekt door de eis om een wijziging van zeggenschap te melden."
+        "eisen": [
+          "zeggenschap"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-C-OS-13",
@@ -8214,12 +8288,14 @@
           "seal4"
         ],
         "bron": "EU | SOV-6 | SEAL-4 maximaal",
-        "bestemming": "pve",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Portabiliteit is al gedekt door de exit- en dataportabiliteitseisen; het expliciete besluit is intern."
+        "eisen": [
+          "exit-portabiliteit"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-C-TS-04",
@@ -8260,12 +8336,14 @@
           "seal4"
         ],
         "bron": "EuroStack | Buy European Framework §5 step 2 | maximaal",
-        "bestemming": "pve",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Minimumniveaus als technische specificatie horen in het programma van eisen; dit sjabloon levert die niveaus zelf."
+        "eisen": [
+          "groeipad-seal"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-C-TS-07",
@@ -8332,12 +8410,15 @@
           "seal4"
         ],
         "bron": "Cbw/Cbb | scheiding van kritieke rollen en toegangen (Cbw art. 21 lid 3i en j; Cbb art. 6, 14 en 15) | wettelijke ondergrens/maximaal",
-        "bestemming": "pve",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Scheiding van beheerrollen is een technische inrichting die onder het certificaat valt."
+        "eisen": [
+          "personeel",
+          "toegang"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-C-TS-12",
@@ -8346,12 +8427,15 @@
           "seal4"
         ],
         "bron": "Wwke/CER | herstel/uitwijk/doorstart",
-        "bestemming": "pve",
+        "bestemming": "contract",
         "geldtVoor": [
           "alle"
         ],
-        "eisen": [],
-        "redenNietOpgenomen": "Het uitwijkpad is gedekt door de exitregeling en wordt intern uitgewerkt."
+        "eisen": [
+          "backup",
+          "ict-step-in"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-C-TS-13",

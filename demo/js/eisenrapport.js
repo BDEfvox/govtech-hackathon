@@ -664,6 +664,7 @@
               if (g === 'hoger-niveau' || g === 'vervangen') return '<li><details class="r-reden-uitklap"' + (knoppen ? '' : ' open') + '><summary><strong class="r-afv-titel">' + esc(a.titel) + '</strong></summary>' + inhoud + '</details></li>';
               return '<li><strong class="r-afv-titel">' + esc(a.titel) + '</strong>' + inhoud + (knoppen && g === 'weggehaald' ? terugKnop(a.id) : '') + '</li>'; }).join('') + '</ul>';
         }).join('');
+      h += svbNietGekozenHtml(s);
       h += '</div></details>';
     }
     h += aanpasHtml(state);
@@ -730,6 +731,24 @@
 
   // ---- Downloads voor de ambtenaar en de jurist (wens Octavian 10 dec) ----
   // soort: 'schoon' = alleen de artikelen (de tender zoals die de markt op gaat); 'motivering' = alles, met per eis waarom, bron,
+  // SVB-maatregelen van het ATLAS-profiel die geen contracteis zijn, met reden (besluit Octavian 9 dec 22:31: SVB altijd in de eisen,
+  // of zichtbaar waarom niet). Bron: CS.sjabloonTeksten.svbMaatregelen (generator/maak.py, koppeling.py).
+  function svbNietGekozenHtml(s) {
+    var st = root.CS && root.CS.sjabloonTeksten; if (!st || !st.svbMaatregelen || s.geenIct) return '';
+    var n = 'seal' + s.niveau.eis, alle = st.svbMaatregelen.filter(function (m) { return m.niveaus.indexOf(n) >= 0; });
+    var niet = alle.filter(function (m) { return m.redenNietOpgenomen; });
+    if (!alle.length) return '';
+    var NAAM = { 'eigen-organisatie': 'Regelt uw organisatie zelf (geen contractbepaling)', 'geschiktheid': 'Hoort bij de selectie van leveranciers (geschiktheid)',
+      'gunning': 'Hoort bij de gunning', 'pve': 'Hoort in het programma van eisen', 'nvt-scope': 'Niet van toepassing' }, per = {}, volg = [];
+    niet.forEach(function (m) { if (!per[m.bestemming]) { per[m.bestemming] = []; volg.push(m.bestemming); } per[m.bestemming].push(m); });
+    var h = '<h3>SVB-maatregelen van SEAL-' + s.niveau.eis + ' die geen contracteis zijn (' + niet.length + ' van ' + alle.length + ')</h3><p class="r-klein">De andere ' + (alle.length - niet.length) +
+      ' maatregelen uit de SVB-maatregelenbibliotheek (concept) zijn de bron van een eis in de database; of die eis in dit contract staat, ziet u bij hoofdstuk 3 en hierboven.</p>';
+    return h + volg.map(function (b) {
+      return '<h4>' + esc(NAAM[b] || b) + ' (' + per[b].length + ')</h4><ul class="r-afvallers">' + per[b].map(function (m) {
+        return '<li><strong class="r-afv-titel">' + esc(m.id + ' ' + m.titel) + '</strong><span class="r-afv-reden"><strong>Reden:</strong> ' + esc(m.redenNietOpgenomen) + '</span></li>'; }).join('') + '</ul>';
+    }).join('');
+  }
+
   // bewijs en proportionaliteit en de eisen die niet gekozen zijn met reden; leeg = zoals voorheen.
   function inhoudVoor(state, soort) {
     if (soort === 'motivering') {
