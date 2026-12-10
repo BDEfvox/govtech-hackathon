@@ -117,10 +117,12 @@
     var body = (o.blokken || []).map(function (b) {
       if (b.soort === 'tabel') return tabelXml(b.rijen || [], kleur, b.rand === false);
       if (b.soort === 'li') return alinea('Lijst', b.runs, { inspring: 567 });
-      if (b.soort === 'lid') return '<w:p><w:pPr><w:tabs><w:tab w:val="left" w:pos="709"/></w:tabs><w:ind w:left="709" w:hanging="709"/></w:pPr>' + runXml({ t: b.nr }) + '<w:r><w:tab/></w:r>' + (b.runs || []).map(function (r) { return runXml(r); }).join('') + '</w:p>';
+      if (b.soort === 'lid') return '<w:p><w:pPr><w:keepLines/><w:tabs><w:tab w:val="left" w:pos="709"/></w:tabs><w:ind w:left="709" w:hanging="709"/></w:pPr>' + runXml({ t: b.nr }) + '<w:r><w:tab/></w:r>' + (b.runs || []).map(function (r) { return runXml(r); }).join('') + '</w:p>';
       if (b.soort === 'logo') return o.logo ? '<w:p><w:pPr><w:spacing w:before="' + (b.voor || 0) + '" w:after="240" w:line="240" w:lineRule="auto"/>' + (o.voorbladMidden ? '<w:jc w:val="center"/>' : '') + '</w:pPr>' + tekening('rId20', o.logo, b.hoogte || 2.2, 2) + '</w:p>' : '';
       if (b.soort === 'pagina') return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
       if (b.soort === 'voorblad') return '<w:p><w:pPr><w:spacing w:before="' + (b.voor || 0) + '" w:after="120" w:line="240" w:lineRule="auto"/>' + (o.voorbladMidden ? '<w:jc w:val="center"/>' : '') + '</w:pPr>' + (b.runs || []).map(function (r) { return runXml(r, '<w:color w:val="' + (r.kleur ? kleurHex(r.kleur) : kleur) + '"/><w:sz w:val="' + (r.sz || 22) + '"/><w:szCs w:val="' + (r.sz || 22) + '"/>'); }).join('') + '</w:p>';
+      // Artikelkop blijft bij zijn eerste lid (geen losse kop onderaan een pagina).
+      if (b.houd) return '<w:p><w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="240"/></w:pPr>' + (b.runs || []).map(function (r) { return runXml(r); }).join('') + '</w:p>';
       var stijl = { h1: 'Kop1', h2: 'Kop2', h3: 'Kop3', klein: 'Klein' }[b.soort] || '';
       return alinea(stijl, b.runs);
     }).join('');
@@ -264,7 +266,7 @@
         continue;
       }
       if (/^(p|div|section|header|footer|article|caption|details|dt|dd)$/.test(tag)) {
-        if (dicht) { if (!cel) sluit(); } else if (!cel) { var kl = /class="[^"]*(r-klein|e-zacht)/.test(m[3]) ? 'klein' : 'p'; open(kl); }
+        if (dicht) { if (!cel) sluit(); } else if (!cel) { var kl = /class="[^"]*(r-klein|e-zacht)/.test(m[3]) ? 'klein' : 'p'; open(kl); if (/class="[^"]*r-artkop/.test(m[3])) huidig.houd = true; }
         continue;
       }
     }
