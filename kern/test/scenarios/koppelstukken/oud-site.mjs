@@ -381,7 +381,7 @@ function eenvoudigSessie(invoer) {
       continue;
     }
     if (h.wie === 'kantoor' || h.wat === 'kantoor-besluit') {
-      uitkomsten.push({ ontbreekt: 'de eenvoudige site kan geen besluit van het Kantoor ontvangen: "Naar het Kantoor sturen" downloadt alleen een bestand en er komt niets terug (docs/controles/werking-site.md:75-78)' });
+      uitkomsten.push({ ontbreekt: 'de eenvoudige site kan geen besluit van het Kantoor ontvangen: de knop "Aanvraag voor het Kantoor downloaden (concept)" downloadt alleen een bestand en er komt niets terug (docs/controles/werking-site.md:75-78)' });
       continue;
     }
     throw new KoppelstukFout(`onbekende handeling voor de eenvoudige site: ${h.wat}`);
