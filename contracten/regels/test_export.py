@@ -46,3 +46,13 @@ def test_export_vanaf_opdrachtregel_zonder_casus(tmp_path):
     pad = str(tmp_path / 'set.md')
     E.main(['--niveau', '2', '--tendersoort', 'ict-saas', '--omvang', 'saas', '--veldgroepen', 'naam,email', '--uit', pad])
     assert 'SEAL-2' in open(pad, encoding='utf-8').read()
+
+
+def test_docx_export_byte_gelijk(tmp_path):
+    """Reproduceerbaar: twee keer dezelfde export geeft byte-gelijke .docx (geen tijdstempels)."""
+    import time
+    a, b = str(tmp_path / 'a.docx'), str(tmp_path / 'b.docx')
+    E.main(['--casus', 'bag-purmerend', '--uit', a])
+    time.sleep(2.1)
+    E.main(['--casus', 'bag-purmerend', '--uit', b])
+    assert open(a, 'rb').read() == open(b, 'rb').read()
