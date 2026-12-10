@@ -83,7 +83,6 @@ for t in tests/test_*.js; do node $t || echo MISLUKT $t; done
 ## Status
 Concept. De juridische teksten, de indeling van gegevenssoorten, de combinatieregels en de drempelwaarden zijn afgeleid en niet door een jurist getoetst. Geheugen, archief, leren en onboarding werken per browser (localStorage).
 De uitvoer is geen juridisch advies.
-Geheugen, archief, leren en onboarding werken per browser (localStorage).
 
 ## Licentie
 Code: MIT (zie `LICENSE`). Regels, catalogus en teksten: CC BY 4.0.
