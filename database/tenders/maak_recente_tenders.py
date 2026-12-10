@@ -8,15 +8,15 @@ veranderen: vanaf n komen er steeds minstens 5 van de 6 overeen met die van alle
 
 Bron: onderzoek/tenders-ingedeeld.xlsx (TenderNed 2016-2026, ingedeeld op de 107 tendersoorten door
 onderzoek/tenders-indeler; geen taalmodel). We nemen alleen tenders van de 81 soorten met gegevens of ICT
-(demo/js/alleen-ict.js), sorteren per soort op publicatiedatum (nieuwste eerst) en houden de eerste n.
+(sites/demo/js/alleen-ict.js), sorteren per soort op publicatiedatum (nieuwste eerst) en houden de eerste n.
 Geen contactpersonen: de bron bevat alleen organisatie, titel, datum, CPV en de TenderNed-link.
 
 Uitvoer:
   database/tenders/recente-tenders.csv   de dataset (UTF-8, puntkomma niet nodig: komma met quotes)
-  demo/js/recente-tenders.js             CS.recenteTenders voor de demo-site
+  sites/demo/js/recente-tenders.js             CS.recenteTenders voor de demo-site
 
 Draaien:  python3 database/tenders/maak_recente_tenders.py demo-soorten.json
-          (demo-soorten.json = de 81 id's uit demo/js/alleen-ict.js; staat hiernaast)
+          (demo-soorten.json = de 81 id's uit sites/demo/js/alleen-ict.js; staat hiernaast)
 """
 import csv
 import json
@@ -95,7 +95,7 @@ def main(soorten_pad):
              '  CS.recenteTendersPerSoort = function (id) {\n'
              '    return CS.recenteTenders.filter(function (t) { return t.tendersoort === id; });\n  };\n'
              '})(typeof globalThis !== \'undefined\' ? globalThis : this);\n')
-    with open(os.path.join(REPO, 'demo', 'js', 'recente-tenders.js'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(REPO, 'sites', 'demo', 'js', 'recente-tenders.js'), 'w', encoding='utf-8') as f:
         f.write(tekst)
     print(json.dumps({k: v for k, v in meta.items() if k != 'perSoort'}, ensure_ascii=False))
 

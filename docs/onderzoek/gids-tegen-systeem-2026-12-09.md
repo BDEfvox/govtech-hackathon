@@ -3,7 +3,7 @@
 Gemaakt door een reviewer (alleen-lezen) op commit `75f4691` (= main). Regelnummers zonder pad verwijzen naar `docs/overview/index.html`.
 
 **Vooraf: er zijn twee systemen.**
-- **A, de live pijplijn:** `systeem/src/api.js:140` → `analyse.js:168` → `vngStroom` (de 59 VNG-eisen) + `sjabloonStroom` (de site-sjablonen), dan AI-verificatie, AI-extra, Metis, beoordeling, boom en PvE. De testpagina, `site/js/ons-systeem.js` en de worker gebruiken deze route. A werkt **catalogus-eerst**.
+- **A, de live pijplijn:** `systeem/src/api.js:140` → `analyse.js:168` → `vngStroom` (de 59 VNG-eisen) + `sjabloonStroom` (de site-sjablonen), dan AI-verificatie, AI-extra, Metis, beoordeling, boom en PvE. De testpagina, `sites/wizard/js/ons-systeem.js` en de worker gebruiken deze route. A werkt **catalogus-eerst**.
 - **B, de bronnen-eerst-bouwer:** `systeem/src/opbouw.js:303` `bouwUitBronnen` (14 `BRONREGELS`, BM25, chatmodel, citaatcontrole). Alleen scripts en tests roepen hem aan; **geen API-route**. Het Proeflab toont B.
 
 Sinds 9 dec avond komt er een derde stroom bij: **meetbaar maken** (`systeem/ONTWERP-MEETBAAR.md`), bovenop Octavians selectie.
@@ -33,7 +33,7 @@ Afkortingen: KD = klopt deels, KN = klopt niet, NG = niet gebouwd maar niet als 
 
 | vak/label | regel | bewering | wat de code doet | Proeflab | oordeel |
 |---|---|---|---|---|---|
-| `SEAL` | 1237–1239 | De inkoper levert het SEAL-niveau, één voor de hele oplossing; een LLM mag het niet bepalen | A en B nemen één niveau als invoer (`invoer.js:49`, `analyse.js:207`). B past het als minimum toe op alle 8 SOV's (`opbouw.js:80-84`). `site/js/regels.js:157-200` bepaalt één niveau met een matrix van voorbeeldwaarden. Geen LLM | `#invoer` (Hilversum Eis 3); `lab.js:339` | Klopt met de code, maar **SEAL-1, achterhaald** |
+| `SEAL` | 1237–1239 | De inkoper levert het SEAL-niveau, één voor de hele oplossing; een LLM mag het niet bepalen | A en B nemen één niveau als invoer (`invoer.js:49`, `analyse.js:207`). B past het als minimum toe op alle 8 SOV's (`opbouw.js:80-84`). `sites/wizard/js/regels.js:157-200` bepaalt één niveau met een matrix van voorbeeldwaarden. Geen LLM | `#invoer` (Hilversum Eis 3); `lab.js:339` | Klopt met de code, maar **SEAL-1, achterhaald** |
 | `FUNC` | 1240–1242 | Vaste velden plus publieksgericht, Cbw-scope en functioneel domein | `invoer.js` heeft geen veld voor publiek, Cbw of domein | `#invoer`: 14 velden | KD; die drie velden zijn NG (ook c1 1371, demolijst 1441) |
 | `WET` | 1243–1246 | Gebouwd door de WET-pijplijn; een mens keurt elke regelkaart goed | `wet.js:79`: 13 handgeschreven regels. Geen kaarten, geen goedkeuring | `#invoer` | KD |
 | `Wettelijke ondergrenzen` | 1259 | Worden toegevoegd zodra hun voorwaarde is vervuld | Alleen drempel, GIBIT en AVG 28, als informatie; worden geen eis. Toegankelijkheid ontbreekt | `#ontbreekt`: AVG 28 en 33 niet geciteerd | **KN** |
@@ -114,7 +114,7 @@ Afkortingen: KD = klopt deels, KN = klopt niet, NG = niet gebouwd maar niet als 
 - **Echte redeneerboom** (`boom.js`).
 - **Metis-signalen en AI-extra.**
 - **WET-woordlijsten.**
-- **SEAL-indeling met regels op de site** (`site/js/regels.js`, `indeling.js`).
+- **SEAL-indeling met regels op de site** (`sites/wizard/js/regels.js`, `indeling.js`).
 - **De gehoste worker.**
 
 ## 4. Gids en Proeflab spreken elkaar tegen

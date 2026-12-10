@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""D-klasse per catalogus-item (site/tools/maak_catalogus_d.py): vaste regel uit kd-per-soort.yaml."""
+"""D-klasse per catalogus-item (sites/demo/tools/maak_catalogus_d.py): vaste regel uit kd-per-soort.yaml."""
 import json
 import os
 import sys
@@ -8,7 +8,7 @@ import pytest
 import yaml
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HIER, '..', 'site', 'tools'))
+sys.path.insert(0, os.path.join(HIER, '..', 'sites', 'demo', 'tools'))
 import maak_catalogus_d as m  # noqa: E402
 
 D = yaml.safe_load(open(os.path.join(HIER, 'kd-per-soort.yaml'), encoding='utf-8'))['d_per_gegevenssoort']
@@ -33,4 +33,4 @@ def test_ingebakken_bestand_is_actueel_en_dekt_alle_items(tmp_path):
     items = m.laad_items()
     assert len(doc['items']) == len(items) > 2000 and set(doc['items'].values()) <= {1, 2, 3, 4}
     assert doc['items']['a-identiteit-bsn'] == 3
-    assert uit.read_text(encoding='utf-8') == open(os.path.join(HIER, '..', 'site', 'js', 'catalogus-d.js'), encoding='utf-8').read()
+    assert uit.read_text(encoding='utf-8') == open(os.path.join(HIER, '..', 'sites', 'demo', 'js', 'catalogus-d.js'), encoding='utf-8').read()

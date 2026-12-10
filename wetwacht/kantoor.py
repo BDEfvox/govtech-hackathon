@@ -18,8 +18,8 @@ from . import besluiten
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HIER, '..'))
 REGELS = os.path.join(REPO, 'contracten', 'regels')
-SITE_JS = os.path.join(REPO, 'site', 'js')
-sys.path.insert(0, os.path.join(REPO, 'site', 'tools'))
+SITE_JS = os.path.join(REPO, 'sites', 'demo', 'js')
+sys.path.insert(0, os.path.join(REPO, 'sites', 'demo', 'tools'))
 
 BEREIK = ('tender', 'iedereen')
 TYPEN = ('eis-status', 'weghalen', 'toevoegen', 'niveau', 'wetwacht')

@@ -1,6 +1,8 @@
 # Controle: de K-waarde van de 107 tendersoorten
 
-Gecontroleerd op `origin/main` (bfd68d4, 10 dec 2026 01:19) en vergeleken met PR 39 (`origin/claude/project-thread-c4x8p2`, c65e981). Alleen gelezen; niets in de repo gewijzigd. Rekenwerk met `seal-formule/matrix.py`; de site (`site/js/matrix.js` met `matrix-regels.js`) geeft voor alle 107 soorten dezelfde K en hetzelfde SEAL-niveau als de Python-versie (0 afwijkingen). `seal-formule/test_matrix.py`: 71 geslaagd.
+**Stand 10 december 2026.** De kern zet `vei-crisis` en `ws-scada` op K4. Verzwaring voor `fys-woz` en K4 voor `rijk-uitkeringen` blijven open. Zie [de correcties in de kern](../../kern/gegevens/correcties.yaml). De brontabellen en de matrixregels van de demo en wizard bevatten deze correcties nog niet.
+
+Gecontroleerd op `origin/main` (bfd68d4, 10 dec 2026 01:19) en vergeleken met PR 39 (`origin/claude/project-thread-c4x8p2`, c65e981). Alleen gelezen; niets in de repo gewijzigd. Rekenwerk met `seal-formule/matrix.py`; de site (`sites/wizard/js/matrix.js` met `matrix-regels.js`) geeft voor alle 107 soorten dezelfde K en hetzelfde SEAL-niveau als de Python-versie (0 afwijkingen). `seal-formule/test_matrix.py`: 71 geslaagd.
 
 ## Uitkomst
 
@@ -343,13 +345,13 @@ Vergelijking met de eigen familietabel (`applicatiefamilies.yaml`), waar de twee
 
 ## Als u iets wijzigt
 
-`kd-per-soort.yaml` is de bron. Na een wijziging: `python3 site/tools/maak_matrix.py` (maakt `site/js/matrix-regels.js`), `python3 site/tests/maak_matrix_verwachtingen.py` (maakt `site/tests/matrix-verwachtingen.json`), daarna de site opnieuw bouwen (`site/bouw.py`, schrijft `site/dist/`) en de tests draaien. De waarden staan ook in de gebouwde `site/dist/ambtenaar.html`; zonder opnieuw bouwen rekent de ingeleverde site met de oude tabel. PR 39 raakt dezelfde 107 regels (het veld `wettelijk_minimum`), dus een wijziging op main geeft daar een samenvoegconflict per gewijzigde regel.
+`kd-per-soort.yaml` is de bron. Na een wijziging: `python3 sites/wizard/tools/maak_matrix.py` (maakt `sites/wizard/js/matrix-regels.js`), `python3 sites/wizard/tests/maak_matrix_verwachtingen.py` (maakt `sites/wizard/tests/matrix-verwachtingen.json`), daarna de site opnieuw bouwen (`sites/wizard/bouw.py`, schrijft `sites/wizard/dist/`) en de tests draaien. De waarden staan ook in de gebouwde `sites/wizard/dist/ambtenaar.html`; zonder opnieuw bouwen rekent de ingeleverde site met de oude tabel. PR 39 raakt dezelfde 107 regels (het veld `wettelijk_minimum`), dus een wijziging op main geeft daar een samenvoegconflict per gewijzigde regel.
 
 Mijn volgorde bij weinig tijd: (1) `vei-crisis` en `ws-scada`, omdat de jury het anker "meldkamer 112 = K4" kan narekenen; (2) het anker of de regel van `rijk-uitkeringen` gelijk trekken; (3) `fys-woz`, de enige fout die een eis verandert. De TWIJFEL-gevallen kunnen als open punten voor het Kantoor in de documentatie.
 
 ## Bronnen en wat ik niet kon nagaan
 
-- Repo: `seal-formule/kd-per-soort.yaml`, `matrix-k-d.yaml`, `matrix.py`, `MATRIX-K-D.md`, `applicatiefamilies.yaml`, `seal-formule.yaml`, `contracten/generator/tenders.py`, `site/js/matrix.js`, `site/js/matrix-regels.js`.
+- Repo: `seal-formule/kd-per-soort.yaml`, `matrix-k-d.yaml`, `matrix.py`, `MATRIX-K-D.md`, `applicatiefamilies.yaml`, `seal-formule.yaml`, `contracten/generator/tenders.py`, `sites/wizard/js/matrix.js`, `sites/wizard/js/matrix-regels.js`.
 - Starter-repo: `data/toets.yaml` (definities kritiek, kern, ondersteunend; schaal van de B-vragen), opgehaald van github.com/govtechnl/onegov3-inkooptafel.
 - NCTV, lijst vitale processen: https://english.nctv.nl/topics/c/critical-infrastructure-protection (gelezen 10 dec 2026). De Nederlandse pagina (nctv.nl, "Overzicht vitale processen") laadt alleen met JavaScript en kon ik niet uitlezen; ik heb de Engelse lijst gebruikt. Die noemt onder "Government" drie processen (basisregistraties personen en organisaties, interconnectiviteit, elektronisch berichtenverkeer en informatieverschaffing). "Identificatie en authenticatie" (DigiD) stond in de oudere lijst en staat niet als aparte regel op de pagina die ik las; `rijk-logius` blijft formeel kritiek via de andere digitale overheidsprocessen.
 - Cyberbeveiligingswet: in werking sinds 15 augustus 2026 (bericht rijksoverheid.nl van die datum; Stb. 2026, 187 en 189 volgens njb.nl); gemeenten, provincies, waterschappen en gemeenschappelijke regelingen zijn essentiële entiteit (vng.nl, artikel over Cbw en Wwke). Dit komt uit zoekresultaten; de wettekst zelf heb ik niet gelezen.

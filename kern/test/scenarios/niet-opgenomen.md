@@ -32,8 +32,8 @@ Elk gefaald scenario van het oude systeem is met de hand nagekeken. Op deze punt
 
 | Scenario | Wat het rapport zegt | Wat de meting ziet |
 |---|---|---|
-| H06 | S-B6: na weghalen telt de JSON-export nog 72 gekozen eisen | de export telt nu 71 (hij trekt de weggehaalde eis af, `site/js/selectie.js:233-246`); de kop van het scherm zegt nog 72. Het scenario faalt dus nog, om het verschil tussen kop en export |
-| A15 | S-B5: negen eisen heten "onderhevig aan wijziging door het Kantoor" | `site/js/kantoor-status.js` markeert er negen; zeven daarvan zitten in de selectie van het voorbeeld zaaksysteem |
+| H06 | S-B6: na weghalen telt de JSON-export nog 72 gekozen eisen | de export telt nu 71 (hij trekt de weggehaalde eis af, `sites/wizard/js/selectie.js:233-246`); de kop van het scherm zegt nog 72. Het scenario faalt dus nog, om het verschil tussen kop en export |
+| A15 | S-B5: negen eisen heten "onderhevig aan wijziging door het Kantoor" | `sites/wizard/js/kantoor-status.js` markeert er negen; zeven daarvan zitten in de selectie van het voorbeeld zaaksysteem |
 | N11 | S-A5: bij "Anders" toont het scherm de twijfel niet | de regeltekst op het niveauscherm van de wizard noemt de melding 'twijfel' wel letterlijk; de meting rekent dat goed. Het scenario faalt op het andere punt: downloaden blijft mogelijk |
 | N14 | D 7.2 punt 5: uitvinken van BSN verlaagt het niveau zonder reden (eenvoudige site) | de wizard slaagt hier alleen doordat een BSN-kolom als koppelsleutel altijd meetelt, ook als de ambtenaar haar "openbaar" noemt (D 7.2 punt 7). N18 doet hetzelfde met gezondheidsgegevens; daar faalt de wizard |
 | T01, T05, T08, T10 | D hoofdstuk 3: de vaste D van deze soorten is 2, hoort 3 | de wizard komt bij deze vier soorten toch op D3, via de kolommen uit zijn eigen catalogus; de eenvoudige site geeft de tabelwaarde 2 |
