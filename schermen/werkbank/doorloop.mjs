@@ -311,8 +311,9 @@ async function standaard(cdp, { naam, url, breedte, hoogte, toetsenbord, fotos }
     } else await p.js(`document.getElementById('vak-reden').focus()`);
     await p.typ(stap.reden);
     toets(naam + ': zaak ' + (i + 1) + ' neemt de reden letterlijk over', await p.js(`document.getElementById('vak-reden').value`) === stap.reden);
+    toets(naam + ': zaak ' + (i + 1) + ' toont geen oude foutmelding meer', (await tekst(p, '#fout-reden')) === '');
     await p.lees('#vak');
-    if (i === 0 && fotos.vak) await p.foto(fotos.vak);
+    if (i === 1 && fotos.vak) await p.foto(fotos.vak);
     if (toetsenbord) await p.toets('Enter', { ctrl: true }); else await p.klik('#vak-leg');
     await p.wachtOp(`Opslag.leesKantoor().zaken.find((z) => z.id === '${id}').status === 'besloten'`, 'zaak ' + id + ' is besloten');
     const stand = await opslag(p), wanneer = stand.kantoor.zaken.find((z) => z.id === id).besluit.door.wanneer;
@@ -412,6 +413,7 @@ async function samenspel(cdp, { naam, url, breedte, hoogte, fotos }) {
     await w.js(`!!document.getElementById('knop-zaak') && document.getElementById('fout-definitief').textContent === '' && !document.querySelector('.status.af, .fout')`));
   // De voorbeeldzaken komen naast de echte zaak; er wordt niets over die zaak besloten.
   await w.klik('.tab[data-weergave="wachtrij"]');
+  toets(naam + ': het scherm zegt vooraf dat er zonder beoordeelde bibliotheek ook een toets van eisen bij komt', (await tekst(w, '.lijst-actie .toelichting')).includes('toets van eisen'));
   await w.klik('.lijst-actie [data-actie="voorbeeldzaken"]');
   await w.wachtOp(`Opslag.leesKantoor().zaken.length > 1`, 'de voorbeeldzaken staan naast de echte');
   const naast = await opslag(w);
@@ -484,7 +486,7 @@ try {
   const BREED = { breedte: 1280, hoogte: 800 }, SMAL = { breedte: 390, hoogte: 844 };
 
   const maatBreed = await standaard(cdp, { ...BREED, naam: '1280 server', url: viaServer, toetsenbord: true,
-    fotos: { start: '1-lege-wachtrij-1280.png', zaak: '2-zaak-1280.png', dossier: '4-dossier-definitief-1280.png' } });
+    fotos: { start: '1-lege-wachtrij-1280.png', zaak: '2-zaak-1280.png', dicht: '6-dossier-nog-niet-1280.png', dossier: '4-dossier-definitief-1280.png' } });
   const maatSmal = await standaard(cdp, { ...SMAL, naam: '390 file://', url: viaBestand, toetsenbord: false, fotos: { vak: '5-besluitvak-390.png' } });
   await standaard(cdp, { ...BREED, naam: '1280 file://', url: viaBestand, toetsenbord: true, fotos: {} });
   await standaard(cdp, { ...SMAL, naam: '390 server', url: viaServer, toetsenbord: false, fotos: {} });

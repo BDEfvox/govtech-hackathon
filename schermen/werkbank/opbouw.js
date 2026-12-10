@@ -13,10 +13,10 @@
   // In wetwacht/demo koppelt het signaal over de Aanbestedingswet negen eisen; hier staat er één, zodat het
   // voorbeeld bij zes zaken blijft. Het signaal over de Archiefwet is een voorbeeld in dezelfde vorm.
   var SIGNALEN = [
-    { id: SIGNAALKOP + 'archiefwet', titel: 'Archiefwet 1995 (voorbeeldsignaal)', vindplaats: 'wetten.overheid.nl, BWBR0007376', datum: '2026-12-01',
+    { id: SIGNAALKOP + 'archiefwet', titel: 'Archiefwet 1995', vindplaats: 'wetten.overheid.nl, BWBR0007376', datum: '2026-12-01',
       eisIds: ['arch-bewaren-vernietigen'],
       samenvatting: 'Voorbeeld in de vorm van Wetwacht, niet uit de Wetwacht-demo: nieuwe toestand van de Archiefwet 1995 (BWBR0007376).' },
-    { id: SIGNAALKOP + 'aanbestedingswet', titel: 'Aanbestedingswet 2012 (voorbeeldsignaal)', vindplaats: 'wetten.overheid.nl, BWBR0032203', datum: '2026-11-06',
+    { id: SIGNAALKOP + 'aanbestedingswet', titel: 'Aanbestedingswet 2012', vindplaats: 'wetten.overheid.nl, BWBR0032203', datum: '2026-11-06',
       eisIds: ['combinatievorming'],
       samenvatting: 'Voorbeeld naar de Wetwacht-demo: nieuwe toestand van Aanbestedingswet 2012 (BWBR0032203) met geldigheid vanaf 2026-11-06.' },
   ];

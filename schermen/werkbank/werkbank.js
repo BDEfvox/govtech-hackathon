@@ -336,6 +336,11 @@
   function voorbeeldKnop(klasse) {
     return h('button', { type: 'button', class: 'knop' + (klasse ? ' ' + klasse : ''), 'data-actie': 'voorbeeldzaken', onclick: laadVoorbeelden }, 'Laad zes voorbeeldzaken');
   }
+  // Zolang de bibliotheek niet beoordeeld is, brengt de kern bij de voorbeelddossiers ook een toets van eisen in.
+  function voorbeeldToelichting() {
+    return 'De voorbeeldzaken komen naast de zaken die er al zijn en zijn als voorbeeld gemerkt.'
+      + (Object.keys(S.kantoor.bibliotheek).length ? '' : ' Omdat de bibliotheek nog niet is beoordeeld, komt er ook een toets van eisen bij.');
+  }
   function groepkop(naam, aantal) { return h('p', { class: 'groepkop' }, h('span', { text: naam }), h('span', { text: String(aantal) })); }
   function tekenLijst() {
     leeg(elLijst);
@@ -360,7 +365,7 @@
     open.forEach(function (z) { elLijst.appendChild(zaakRij(z)); });
     if (besloten.length) elLijst.appendChild(groepkop('Afgehandeld', besloten.length));
     besloten.forEach(function (z) { elLijst.appendChild(zaakRij(z)); });
-    if (open.length && !voorbeeldGeladen()) elLijst.appendChild(h('p', { class: 'lijst-actie' }, voorbeeldKnop()));
+    if (open.length && !voorbeeldGeladen()) elLijst.appendChild(h('div', { class: 'lijst-actie' }, voorbeeldKnop(), h('p', { class: 'bij toelichting', text: voorbeeldToelichting() })));
   }
   function zaakRij(z) {
     var st = statusVan(z), besloten = z.status === 'besloten';
@@ -730,7 +735,7 @@
         h('input', { type: 'text', id: 'vak-bron', 'aria-label': 'Bron van de eis', value: c.bron, oninput: function (ev) { c.bron = ev.target.value; } })));
     }
     form.appendChild(h('div', { class: 'veld' }, h('label', { for: 'vak-reden', text: c.uitkomst === 'terug-met-vraag' ? 'Uw vraag aan de indiener (verplicht)' : 'Reden (verplicht, komt in het spoor)' }),
-      h('textarea', { id: 'vak-reden', rows: '2', spellcheck: 'true', 'aria-describedby': 'fout-reden', placeholder: woorden(z, c.uitkomst).voorbeeld, oninput: function (ev) { c.reden = ev.target.value; } }),
+      h('textarea', { id: 'vak-reden', rows: '2', spellcheck: 'true', 'aria-describedby': 'fout-reden', placeholder: woorden(z, c.uitkomst).voorbeeld, oninput: function (ev) { c.reden = ev.target.value; if (c.fout) { c.fout = null; toonFout(); } } }),
       h('p', { class: 'veldfout', id: 'fout-reden', role: 'alert' })));
     form.appendChild(h('div', { class: 'gevolg', id: 'gevolg', 'aria-live': 'polite' }));
     form.appendChild(h('div', { class: 'vak-knoppen' },
@@ -763,9 +768,9 @@
     var raak = p.dossiers.filter(function (paar) { return geraakt(paar, p.gevolg); });
     if (!raak.length) ul.appendChild(h('li', { text: 'In geen dossier verandert iets.' }));
     raak.forEach(function (paar) {
-      var blok = paar.na.poort.redenen.filter(function (r) { return r.blokkeert; })[0];
-      ul.appendChild(h('li', { text: dossierNaam(paar.na) + ', ' + organisatie(paar.na) + ': ' + Kern.verschil(paar.voor, paar.na).zin + ' ' +
-        (paar.na.poort.mag ? 'Kan daarna definitief worden.' : 'Kan daarna nog niet definitief worden. ' + (blok ? blok.tekst : '')) }));
+      var blok = blokkades(paar.na)[0];
+      ul.appendChild(h('li', { text: dossierNaam(paar.na) + ', ' + organisatie(paar.na) + ': ' + Kern.verschil(paar.voor, paar.na).zin +
+        (blok ? ' Nog niet definitief: ' + blok.tekst : '') }));
     });
     el.appendChild(ul);
   }
@@ -830,7 +835,7 @@
     if (!acties.firstChild) return null;
     return h('div', { class: 'blok' }, acties, h('p', { class: 'bij toelichting', text: leegKantoor
       ? 'Allebei voorbeelden, geen echte oordelen: een voorbeeldjurist keurde dan de bibliotheek goed.'
-      : 'De voorbeeldzaken komen naast de zaken die er al zijn en zijn als voorbeeld gemerkt.' }));
+      : voorbeeldToelichting() }));
   }
   function tekenKlaar() {
     var rol = h('div', { class: 'rol', id: 'rol' }), leegKantoor = !S.kantoor.zaken.length;

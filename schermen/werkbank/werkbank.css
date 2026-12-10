@@ -123,7 +123,7 @@ kbd {
   font: var(--wb-w-kop) 16px/24px var(--wb-font); border: 1px solid var(--wb-lijn); background: var(--wb-bg); color: var(--wb-bij);
 }
 .rij-soort { font-size: var(--wb-tekst-klein); color: var(--wb-bij); display: flex; justify-content: space-between; gap: 8px; }
-.rij-titel { font-weight: var(--wb-w-nadruk); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rij-titel { font-weight: var(--wb-w-nadruk); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .rij-bij { font-size: var(--wb-tekst-klein); color: var(--wb-bij); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rij.klaar .rij-titel { font-weight: var(--wb-w); }
 
