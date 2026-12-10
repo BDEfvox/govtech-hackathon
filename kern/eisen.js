@@ -195,12 +195,15 @@ export function kiesEisen(bundel, invoer, niveau, bibliotheekstand) {
   // Een eis zoals hij in het dossier staat. `nieuw` is de tekst die het Kantoor vaststelde, `uitBundel` de bibliotheekeis.
   const maak = (id, uitBundel, nieuw, keuze) => {
     const leden = (nieuw || uitBundel).tekst.map(invullen);
+    // De openbare bron. Heeft een bibliotheekeis er geen (alleen interne herkomst), dan zegt de kern dat eerlijk.
+    const bron = nieuw?.bron || uitBundel?.bron || '';
     return {
       id, titel: (nieuw || uitBundel).titel, tekst: leden,
       hoofdstuk: uitBundel ? uitBundel.hoofdstuk : nieuw.hoofdstuk,
       soort: uitBundel ? uitBundel.soort : 'artikel',
       vorm: keuze.vorm,
-      bron: nieuw?.bron || uitBundel?.bron || '',
+      bron: bron || (uitBundel ? bundel.teksten.bron.eigen_afleiding : ''),
+      bronOpenbaar: !!bron,
       wettelijk: !!uitBundel?.wettelijk.altijd,
       herkomst: 'bibliotheek',
       status: keuze.status, regel: keuze.regel, reden: keuze.reden, wijzigingId: null,

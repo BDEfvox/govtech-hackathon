@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { maakDocument } from '../document.js';
+import { BUNDEL } from '../gegevens/bundel.js';
 import { exporteer } from '../export/index.js';
 import { crc32 } from '../export/zip.js';
 import { dossiers } from './document-hulp.js';
@@ -39,7 +40,7 @@ test('crc32 volgens de vaste proefwaarde', () => {
 
 for (const [naam, dossier] of Object.entries(DOSSIERS)) {
   test('export: ' + naam + ' heeft in elke vorm dezelfde eisen in dezelfde volgorde', () => {
-    const doc = bevries(maakDocument(null, dossier));
+    const doc = bevries(maakDocument(BUNDEL, dossier));
     const eisen = doc.delen.find((d) => d.soort === 'eisen').blokken.filter((b) => b.soort === 'eis').map((b) => b.eis);
     const koppen = eisen.map((e) => e.nummer + ' ' + e.titel);
     const afgevallen = dossier.eisen.filter((e) => e.status === 'afgevallen');
@@ -105,7 +106,7 @@ test('export: tekst uit het dossier verandert de opbouw niet en wordt geen code'
 });
 
 test('export: bestandsnaam, MIME-type, vaste bytes en onbekende vorm', () => {
-  const doc = maakDocument(null, DOSSIERS['bag, definitief']);
+  const doc = maakDocument(BUNDEL, DOSSIERS['bag, definitief']);
   assert.match(exporteer(doc, 'docx').naam, /^eisenset-[a-z0-9-]+\.docx$/);
   assert.doesNotMatch(exporteer(doc, 'docx').naam, /concept/);
   assert.match(exporteer(PROEF, 'csv').naam, /-concept\.csv$/);
@@ -125,12 +126,12 @@ const eisenVan = (doc) => doc.delen.find((d) => d.soort === 'eisen').blokken.fil
 test('scenario E06, E07, H05, H06: het document bevat precies de gekozen eisen, ook na weghalen', () => {
   for (const naam of ['zaak, concept', 'bag, concept', 'bag, definitief']) {
     const gekozen = DOSSIERS[naam].eisen.filter((e) => e.status === 'gekozen').map((e) => e.id);
-    assert.deepEqual(eisenVan(maakDocument(null, DOSSIERS[naam])).map((e) => e.id).sort(), gekozen.sort(), naam);
+    assert.deepEqual(eisenVan(maakDocument(BUNDEL, DOSSIERS[naam])).map((e) => e.id).sort(), gekozen.sort(), naam);
   }
 });
 
 test('scenario E08: bij elke eis staat de bron in het sjabloon', () => {
-  const doc = maakDocument(null, DOSSIERS['zaak, concept']);
+  const doc = maakDocument(BUNDEL, DOSSIERS['zaak, concept']);
   for (const [vorm, tekst] of Object.entries(alleVormen(doc))) {
     for (const e of eisenVan(doc)) assert.ok(tekst.includes(e.bron.slice(0, 40)), vorm + ' mist de bron van ' + e.id);
   }
@@ -139,14 +140,14 @@ test('scenario E08: bij elke eis staat de bron in het sjabloon', () => {
 test('scenario E11: opmaak in de naam van de tender wordt tekst, geen code', () => {
   const d = structuredClone(DOSSIERS['zaak, concept']);
   d.invoer.naam = d.invoer.organisatie = '<script>alert(1)</script>';
-  const doc = maakDocument(null, d);
+  const doc = maakDocument(BUNDEL, d);
   for (const vorm of ['markdown', 'html']) assert.ok(!exporteer(doc, vorm).inhoud.includes('<script>'), vorm);
   assert.ok(!uitpakken(exporteer(doc, 'docx').inhoud)['word/document.xml'].includes('<script>'));
 });
 
 test('scenario A04, A07: een toegevoegde eis staat in het sjabloon, ook na het besluit van het Kantoor', () => {
   for (const [naam, id] of [['zaak, concept', 'eigen-2'], ['zaak, definitief', 'kantoor-z2']]) {
-    const doc = maakDocument(null, DOSSIERS[naam]);
+    const doc = maakDocument(BUNDEL, DOSSIERS[naam]);
     assert.ok(eisenVan(doc).some((e) => e.id === id && e.titel === 'Hersteltijd van de koppeling met het archief'), naam);
     for (const tekst of Object.values(alleVormen(doc))) assert.ok(tekst.includes('Hersteltijd van de koppeling met het archief'), naam);
   }

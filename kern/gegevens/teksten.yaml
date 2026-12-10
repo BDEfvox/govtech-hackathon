@@ -125,3 +125,13 @@ voorbeeldkantoor:
   indiener: "Voorbeeld"
   voorstel: "Voorbeeld: de hele bibliotheek ligt ter beoordeling bij het Kantoor."
   reden: "Voorbeeld voor de demonstratie: geen echt besluit. In werkelijkheid heeft nog geen jurist deze eisen getoetst."
+
+# De bron van een eis. Het bronveld in eisen.yaml noemt naast openbare bronnen ook werkdocumenten van het team; de
+# bouwstap splitst die (bron tegenover herkomst_intern). Heeft een eis alleen interne herkomst, dan toont de kern deze zin.
+bron:
+  eigen_afleiding: "Geen openbare bron: eigen afleiding van het projectteam (9 december 2026), nog niet getoetst aan wet of norm."
+
+# Vaste zinnen in het document (kern/document.js).
+document:
+  voorlopig: "Dit niveau is voorlopig: een antwoord dat de uitkomst bepaalt is nog 'weet ik niet'. Zodra u het antwoord weet, kan het niveau lager uitkomen."
+  concept_niet_tekenen: "Concept, nog niet te ondertekenen. Tekenen kan pas als het document definitief is."

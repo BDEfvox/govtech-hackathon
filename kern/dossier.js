@@ -356,6 +356,7 @@ const vorm = (verplicht, mag = {}) => (v, pad) => {
   Object.entries(mag).filter(([k]) => eigen(v, k)).forEach(([k, c]) => c(v[k], op(k)));
 };
 
+const OBJECT = (v, pad) => { if (!isObject(v)) throw onleesbaar(pad, 'een object'); };
 const NIVEAU = keuze(2, 3, 4), KLASSE = keuze(1, 2, 3, 4), ERNST = keuze('info', 'let-op', 'blokkeert');
 const ANTWOORD = keuze(...ANTWOORDEN), TEKSTEN = lijst(T), TEKST_OF_NIETS = ofNull(T);
 const DOOR = vorm({ wie: T, rol: keuze('ambtenaar', 'jurist', 'kantoor'), wanneer: T }, { functie: T });
@@ -370,7 +371,8 @@ const EIS = vorm({ id: T, titel: T, tekst: TEKSTEN, hoofdstuk: T, soort: keuze('
   herkomst: keuze('bibliotheek', 'toegevoegd'), status: keuze('gekozen', 'afgevallen'), regel: T, reden: T, wijzigingId: TEKST_OF_NIETS,
   openVragen: TEKSTEN, plekken: lijst(PLEK),
   signalen: lijst(vorm({ van: keuze('taalmodel', 'wetwacht', 'regel'), soort: T, tekst: T }, { sterkte: G, plekId: T })),
-  rechtmatigheid: vorm({ status: keuze('rechtmatig', 'niet-beoordeeld', 'bij-kantoor', 'afgewezen'), zaakId: TEKST_OF_NIETS, sinds: TEKST_OF_NIETS, toelichting: T }) });
+  rechtmatigheid: vorm({ status: keuze('rechtmatig', 'niet-beoordeeld', 'bij-kantoor', 'afgewezen'), zaakId: TEKST_OF_NIETS, sinds: TEKST_OF_NIETS, toelichting: T }) },
+  { bronOpenbaar: B });
 const INVOERVELD = vorm({ veld: T, antwoord: T, label: T }, { as: T });
 const DOSSIER = vorm({
   vorm: keuze(1), id: T, bundel: T, status: keuze('concept', 'definitief'),
@@ -389,7 +391,7 @@ const DOSSIER = vorm({
   { eisId: T, eis: NIEUWE_EIS, naar: NIVEAU, van: NIVEAU, wijzigingId: T })),
   bibliotheekstand: kaart(vorm({ status: keuze('rechtmatig', 'afgewezen', 'vervallen'), zaakId: T, sinds: T, eis: ofNull(NIEUWE_EIS) })),
   logboek: lijst(vorm({ wanneer: T, wie: keuze('regel', 'ambtenaar', 'jurist', 'kantoor', 'taalmodel'), naam: T, actie: T, tekst: T }, { reden: T })),
-  poort: vorm({ mag: B, redenen: lijst(vorm({ code: T, blokkeert: B, tekst: T, eisIds: TEKSTEN })) }),
+  poort: vorm({ mag: B, redenen: lijst(vorm({ code: T, blokkeert: B, tekst: T, eisIds: TEKSTEN }, { wie: keuze('ambtenaar', 'kantoor'), details: OBJECT })) }, { aanZet: keuze('ambtenaar', 'kantoor', 'niemand') }),
 }, {
   kantoorvragen: lijst(vorm({ zaakId: T, wijzigingId: TEKST_OF_NIETS, vraag: T, door: DOOR })),
 });

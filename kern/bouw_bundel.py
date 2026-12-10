@@ -34,6 +34,7 @@ BRONNEN = {
     'teksten': 'kern/gegevens/teksten.yaml',
     'correcties': 'kern/gegevens/correcties.yaml',
     'koppelingen': 'kern/gegevens/koppelingen.yaml',
+    'sjabloon': 'contracten/generator/bron/sjabloon.yaml',
 }
 # Velden die de kern niet in gaan (systeem/INTERN.md regel 4: niets van SVB of ATLAS).
 VERBODEN_VELDEN = ('svb', 'svbMaatregelen', 'atlas', 'atlas_vloer', 'atlas_profiel')
@@ -165,7 +166,47 @@ def maak_eisen(eisen, selectie, teksten):
         fouten += [f'groep {groep["id"]} noemt een onbekende eis: {i}' for i in groep['eisen'] if i not in gezien]
     if fouten:
         raise BouwFout(fouten)
-    return [{k: v for k, v in zonder_verboden_velden(e).items() if k not in EISVELDEN_BUITEN_DE_BUNDEL} for e in eisen]
+    uit = []
+    for e in eisen:
+        eis = {k: v for k, v in zonder_verboden_velden(e).items() if k not in EISVELDEN_BUITEN_DE_BUNDEL}
+        eis['bron'], eis['herkomst_intern'] = splits_bron(str(e['bron']))
+        uit.append(eis)
+    return uit
+
+
+# Werknamen van het team in het bronveld van eisen.yaml. Een deel dat zo begint is interne herkomst: het zegt uit welk
+# werkdocument de eis komt, niet op welke openbare bron zij steunt. Een ambtenaar krijgt alleen de openbare bron te zien.
+INTERNE_BRON = ('redteam', 'eigen afleiding', 'eigen opzet', 'contracten-a', 'contracten-b', 'eisen.md',
+                'formule-leverancier-loopholes', 'geen wetsartikel gecontroleerd')
+AFKORTINGEN_IN_BRON = (('ESB ', 'Aanbestedingsleidraad ESB (Hilversum), '),)   # contracten/generator/bron/sjabloon.yaml
+
+
+def splits_bron(tekst):
+    """Splitst het bronveld in (openbare bron, interne herkomst). Delen staan gescheiden door '; ' buiten haakjes."""
+    delen, diepte, deel = [], 0, ''
+    for teken in ' '.join(tekst.split()):
+        diepte += (teken == '(') - (teken == ')')
+        if teken == ';' and diepte == 0:
+            delen.append(deel.strip())
+            deel = ''
+        else:
+            deel += teken
+    delen.append(deel.strip())
+    openbaar, intern = [], []
+    for d in filter(None, delen):
+        (intern if d.lower().startswith(INTERNE_BRON) else openbaar).append(d)
+    # Een openbaar deel met een werknaam tussen haakjes erachter ("... (contracten-A M5)"): de haakjes zijn interne herkomst.
+    schoon = []
+    for d in openbaar:
+        m = re.search(r'\s*\((?:contracten-[AB]|eisen\.md|formule-leverancier-loopholes)[^()]*\)\s*$', d)
+        if m:
+            intern.append(d[m.start():].strip().strip('()'))
+            d = d[:m.start()].strip()
+        for kort, lang in AFKORTINGEN_IN_BRON:
+            if d.startswith(kort):
+                d = lang + d[len(kort):]
+        schoon.append(d)
+    return '; '.join(schoon), '; '.join(intern)
 
 
 def matrix_module(matrix):
@@ -348,7 +389,8 @@ def stel_samen(bron, bronbestanden):
         'herkenning': maak_herkenning(bron['herkenning'], tendersoorten),
         'voorbeelden': maak_demo_voorbeelden(koppelingen.get('demo_voorbeelden') or [], soorten, gegevenssoorten, selectie)
         + maak_voorbeelden(bron['casussen'], koppelingen['voorbeelden'], soorten, gegevenssoorten, selectie, matrix),
-        'teksten': teksten,
+        # Aanhef, overwegingen en slot van de overeenkomst komen uit het bestaande Word-sjabloon.
+        'teksten': {**teksten, 'overeenkomst': bron['sjabloon']['overeenkomst']},
         'correcties': correcties,
     }
     afdruk = json.dumps(bundel, ensure_ascii=False, separators=(',', ':'))

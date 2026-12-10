@@ -34,6 +34,7 @@
  * @property {string} organisatie       Naam van de aanbestedende organisatie, vrije tekst.
  * @property {'gemeente'|'provincie'|'waterschap'|'rijk'|'samenwerking'|'onbekend'} organisatieSoort  Bestuurslaag; stuurt alleen teksten (GIBIT of ARBIT), niet het niveau.
  * @property {string|null} tendersoort  Id uit `Naslag.tendersoorten`; 'weet-ik-niet' als de ambtenaar het niet weet; null zolang niets is gekozen (telt als 'weet-ik-niet').
+ * @property {string[]} [extraTendersoorten]  Meer soorten in dezelfde tender (een casus met hosting én beheer). K en D zijn het hoogste over alle soorten, de eisen de vereniging.
  * @property {string} omschrijving      Vrije omschrijving en richtlijnen van de tender. Stuurt niets zelf; `stelVoor` leest hieruit voorstellen.
  * @property {Object<string, Antwoord>} gegevens  Per gegevenssoort (id uit `Naslag.gegevenssoorten`) of die een rol speelt. Een ontbrekende soort telt als 'weet-ik-niet'.
  * @property {Scope} scope              Wat de leverancier doet en hoe groot de opdracht is.
@@ -70,6 +71,8 @@
  * @property {Melding[]} meldingen   Wat de ambtenaar moet weten of nog moet doen (onbekende antwoorden, tegenspraak, richtlijn botst met een eis).
  * @property {string[]} uitleg      Hooguit vier zinnen in gewone taal voor het scherm; zelfde inhoud als `stappen`, zonder regel-id's.
  * @property {'K'|'D'|'beide'|'vloer'|'verzwaring'|'wettelijk-minimum'|'onbekend'} bepalend  Wat de eis bepaalt; 'onbekend' als een 'weet-ik-niet' de uitkomst draagt.
+ * @property {Invoerveld[]} bepaaldDoor  De antwoorden die de uitkomst dragen, met hun label; bij 'weet-ik-niet' de onbeantwoorde vraag. Een scherm hoeft de kern niet met proefinvoer te bevragen.
+ * @property {boolean} voorlopig   Waar zolang een antwoord dat de uitkomst draagt 'weet-ik-niet' is: met het antwoord kan het niveau lager uitkomen.
  */
 
 /**
@@ -80,6 +83,17 @@
  * @property {string} uitkomst Wat de regel oplevert, kort ('K2', 'D3', 'eis 3').
  * @property {string} reden    Waarom de regel van toepassing is, in gewone taal.
  * @property {string} bron     Vindplaats van de regel (document en plaats); nooit leeg.
+ * @property {string} [uitleg]   De regel in één zin gewone taal, met de eigen uitkomst van deze stap.
+ * @property {Invoerveld[]} [invoer]  De antwoorden die deze stap bepalen.
+ */
+
+/**
+ * Eén antwoord uit de invoer, met het label dat een scherm kan tonen.
+ * @typedef {Object} Invoerveld
+ * @property {string} veld      Het invoerveld ('tendersoort', 'gegevens.identificatienummer').
+ * @property {string} antwoord  Het gegeven antwoord (een id, 'ja', 'nee' of 'weet-ik-niet').
+ * @property {string} label     De naam in gewone taal ('Zaaksysteem en workflow', 'BSN of een ander persoonsnummer').
+ * @property {'K'|'D'|'verzwaring'|'wettelijk-minimum'} [as]  Bij `Niveau.bepaaldDoor`: welke as het antwoord draagt.
  */
 
 /**
@@ -89,6 +103,7 @@
  * @property {'info'|'let-op'|'blokkeert'} ernst  'blokkeert' houdt de poort "mag definitief" dicht.
  * @property {string} tekst     De melding in gewone taal.
  * @property {string} [veld]    Het invoerveld waar de melding bij hoort ('tendersoort', 'gegevens.bijzonder', 'scope.applicaties').
+ * @property {{niveau: boolean, eisen: boolean|null}} [kanVeranderen]  Bij een onbeantwoorde vraag: kan het antwoord het niveau of de eisen nog veranderen? `eisen` is null in een los `Niveau` (dat kent de eisen niet); in een dossier is het ingevuld.
  */
 
 // ---------------------------------------------------------------------------------------- eisen
@@ -103,7 +118,8 @@
  * @property {string} hoofdstuk   Hoofdstuk in het contract ('Algemeen', 'Gegevens', …); bepaalt de plaats in het document.
  * @property {'artikel'|'bijlage'} soort  Een artikel in het contract of een bijlage erbij.
  * @property {'contract'|'pve'|'geschiktheid'|'gunning'} vorm  Waar de eis in de aanbesteding terechtkomt: contractbepaling, programma van eisen, geschiktheidseis of gunningscriterium.
- * @property {string} bron        Openbare vindplaats waar de eis op steunt; nooit leeg bij een eis uit de bibliotheek.
+ * @property {string} bron        Openbare vindplaats waar de eis op steunt. Heeft een eis uit de bibliotheek geen openbare bron (alleen werk van het projectteam), dan staat hier een vaste zin die dat zegt; interne werknamen staan er nooit.
+ * @property {boolean} [bronOpenbaar]  Onwaar als `bron` geen openbare vindplaats is maar de vaste zin "geen openbare bron".
  * @property {boolean} wettelijk  Wettelijke minimumeis: valt nooit af op scope en kan niet worden weggehaald.
  * @property {'bibliotheek'|'toegevoegd'} herkomst  Uit de bibliotheek, of door ambtenaar of jurist toegevoegd.
  * @property {'gekozen'|'afgevallen'} status  Geldt de eis voor deze tender?
@@ -193,11 +209,12 @@
  * @property {string} id            Volgnummer binnen het dossier ('w1', 'w2', …); de kern kent het toe.
  * @property {'toevoegen'|'weghalen'|'niveau'|'intrekken'} soort  Eis erbij, eis eraf, ander niveau dan het voorstel, of een eerdere wijziging intrekken.
  * @property {'tenderspecifiek'|'fout-in-systeem'} redenSoort  Geldt het alleen voor deze tender, of moet het overal anders?
- * @property {string} reden         De reden in eigen woorden; minstens tien tekens.
+ * @property {string} reden         De reden in eigen woorden; minstens tien tekens. Mag leeg zijn bij een strenger niveau.
  * @property {Door} door            Wie en wanneer.
  * @property {string} [eisId]       Bij 'weghalen': de eis die weg moet.
  * @property {NieuweEis} [eis]      Bij 'toevoegen': de nieuwe eis.
  * @property {2|3|4} [naar]         Bij 'niveau': het gewenste niveau.
+ * @property {2|3|4} [van]          Bij 'niveau', na akkoord van het Kantoor: het niveau volgens de regels waarvoor het akkoord gold.
  * @property {string} [wijzigingId] Bij 'intrekken': de wijziging die vervalt.
  * @property {'geldt'|'wacht-op-kantoor'|'goedgekeurd'|'afgewezen'|'ingetrokken'} status  De kern zet dit; zie ONTWERP.md voor welke wijziging direct geldt.
  * @property {string|null} zaakId   De Kantoorzaak van deze wijziging, zodra ze is verstuurd.
@@ -230,6 +247,7 @@
  * @property {Object<string, Bibliotheekstand>} bibliotheekstand  De laag van het Kantoor over de bibliotheek zoals dit dossier die het laatst zag (via `verwerkBesluiten`); leeg bij het begin.
  * @property {Logregel[]} logboek  Alles wat er gebeurde, in volgorde; wordt alleen aangevuld.
  * @property {Poort} poort        De uitkomst van "mag definitief", bijgewerkt bij elke stap.
+ * @property {{zaakId: string, wijzigingId: string, vraag: string, door: Door}[]} [kantoorvragen]  Vragen waarmee het Kantoor een zaak terugstuurde en die nog niet zijn beantwoord; houden de poort dicht.
  */
 
 /**
@@ -247,15 +265,18 @@
  * De poort "mag definitief".
  * @typedef {Object} Poort
  * @property {boolean} mag            Waar als geen reden blokkeert.
+ * @property {'ambtenaar'|'kantoor'|'niemand'} aanZet  Wie nu iets moet doen: de ambtenaar, het Kantoor, of niemand (klaar voor definitief, of al definitief).
  * @property {Poortreden[]} redenen   Waarom niet, of wat nog aandacht vraagt.
  */
 
 /**
  * Eén reden bij de poort.
  * @typedef {Object} Poortreden
- * @property {'eis-niet-rechtmatig'|'wacht-op-kantoor'|'weet-ik-niet'|'invoer-onvolledig'|'open-plek'|'open-vraag'} code  Soort reden.
+ * @property {'eis-niet-rechtmatig'|'wacht-op-kantoor'|'vraag-van-kantoor'|'weet-ik-niet'|'invoer-onvolledig'|'open-plek'|'open-vraag'} code  Soort reden.
  * @property {boolean} blokkeert  Waar: definitief kan niet. Onwaar: alleen een waarschuwing.
- * @property {string} tekst       De reden in gewone taal.
+ * @property {'ambtenaar'|'kantoor'} wie  Wie er iets aan moet doen.
+ * @property {string} tekst       De reden als zin in gewone taal, zonder nummers van wijzigingen of zaken.
+ * @property {Object} [details]   De technische velden bij de reden (wijzigingId, zaakId, soort, veld, aantallen), voor wie ze nodig heeft.
  * @property {string[]} eisIds    De eisen waar het om gaat; leeg als de reden niet over eisen gaat.
  */
 
@@ -368,6 +389,8 @@
  * @property {string} kenmerk       Het id van het dossier.
  * @property {'concept'|'definitief'} status  Gelijk aan `Dossier.status`.
  * @property {string} stempel       Wat groot op het document staat ('CONCEPT' of 'DEFINITIEF').
+ * @property {boolean} voorlopig    Gelijk aan `Dossier.niveau.voorlopig`: het niveau rust nog op een 'weet-ik-niet'.
+ * @property {'ambtenaar'|'kantoor'|'niemand'} aanZet  Gelijk aan `Dossier.poort.aanZet`.
  * @property {string} datum         ISO-tijdstip van de laatste regel in het logboek.
  * @property {Tellingen} tellingen  De aantallen; elke weergave toont deze getallen en telt niet zelf.
  * @property {Deel[]} delen         De hoofdstukken in volgorde.
@@ -377,18 +400,25 @@
 /**
  * De aantallen van een document.
  * @typedef {Object} Tellingen
- * @property {number} gekozen       Eisen met status 'gekozen', toegevoegde meegeteld.
- * @property {number} afgevallen    Eisen met status 'afgevallen', weggehaalde meegeteld.
- * @property {number} toegevoegd    Gekozen eisen met herkomst 'toegevoegd'.
- * @property {number} weggehaald    Eisen die door een wijziging zijn afgevallen.
- * @property {number} openPlekken   Open plekken in gekozen eisen zonder geldende waarde.
- * @property {number} nietRechtmatig  Gekozen eisen waarvan de rechtmatigheid niet 'rechtmatig' is.
+ * @property {number} gekozen            Eisen die gelden, toegevoegde meegeteld.
+ * @property {number} uitBibliotheek     Daarvan uit de bibliotheek.
+ * @property {number} toegevoegd         Daarvan zelf toegevoegd.
+ * @property {number} afgevallen         Eisen die niet gelden: weggehaald plus niet van toepassing.
+ * @property {number} weggehaald         Eisen die door een wijziging zijn afgevallen.
+ * @property {number} nietVanToepassing  Eisen uit de bibliotheek die de regels voor deze tender laten afvallen.
+ * @property {number} openPlekken        Open plekken in geldende eisen zonder geldende waarde.
+ * @property {number} nogNietBeoordeeld  Geldende eisen die het Kantoor nog niet beoordeelde (niet ingestuurd of bij het Kantoor).
+ * @property {number} afgewezenDoorKantoor  Geldende eisen die het Kantoor afwees.
+ * @property {number} nietRechtmatig     `nogNietBeoordeeld` plus `afgewezenDoorKantoor`.
+ * @property {number} zonderOpenbareBron Geldende eisen uit de bibliotheek zonder openbare bron.
+ * @property {string} zin                De telling in één zin om letterlijk te tonen ("72 eisen gelden: 71 uit de bibliotheek en 1 die u toevoegde.").
+ * @property {string[]} uitleg           De rest van de telling in zinnen (weggehaald, niet van toepassing, beoordeling, open plekken, bron).
  */
 
 /**
  * Een hoofdstuk van het document.
  * @typedef {Object} Deel
- * @property {'samenvatting'|'niveau'|'eisen'|'afgevallen'|'wijzigingen'|'open-punten'|'verantwoording'|'logboek'} soort  Vaste soort; een weergave mag delen weglaten maar niet zelf samenstellen.
+ * @property {'samenvatting'|'niveau'|'aanhef'|'eisen'|'ondertekening'|'afgevallen'|'wijzigingen'|'open-punten'|'verantwoording'|'logboek'} soort  Vaste soort; een weergave mag delen weglaten maar niet zelf samenstellen. 'aanhef' (partijen en overwegingen) en 'ondertekening' maken er een volledig contract van, zoals het Word-sjabloon in `contracten/generator/bron/sjabloon.yaml`.
  * @property {string} titel     Kop van het deel.
  * @property {Blok[]} blokken   De inhoud in volgorde.
  */
@@ -412,10 +442,12 @@
  * @property {string} nummer        Artikelnummer in dit document ('3.2').
  * @property {string} titel         Titel.
  * @property {string[]} leden       De leden met ingevulde waarden; een plek zonder waarde blijft '[INVULLEN: …]'.
- * @property {string} bron          Vindplaats van de eis.
+ * @property {string} bron          De openbare bron van de eis (zie `Eis.bron`).
+ * @property {boolean} bronOpenbaar Onwaar als de eis alleen interne herkomst heeft.
+ * @property {'contract'|'pve'|'geschiktheid'|'gunning'} vorm  Waar de eis thuishoort in de aanbesteding.
  * @property {string} reden         Waarom de eis geldt.
  * @property {string[]} voetnoten   Per ingevulde waarde: citaat, bron en zekerheid.
- * @property {string} markering     Leeg, of 'toegevoegd, wacht op het Kantoor', 'nog niet beoordeeld door het Kantoor', …
+ * @property {string} markering     Leeg, of 'toegevoegd', 'nog niet door het Kantoor beoordeeld', 'ligt bij het Kantoor', 'afgewezen door het Kantoor'.
  */
 
 // ---------------------------------------------------------------------------------------- naslag

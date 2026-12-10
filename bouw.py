@@ -88,7 +88,7 @@ AFHANKELIJKHEDEN = {
         'invoer': ['kern/bouw_bundel.py', 'kern/bundel.mjs', 'kern/*.js', 'kern/export/*.js', 'kern/gegevens/*.yaml',
                    'seal-formule/*.yaml', 'seal-formule/matrix.py', 'contracten/regels/eisen.yaml',
                    'contracten/regels/selectie.yaml', 'contracten/regels/casussen.yaml',
-                   'contracten/generator/bron/tendersoorten.yaml'],
+                   'contracten/generator/bron/tendersoorten.yaml', 'contracten/generator/bron/sjabloon.yaml'],
         'uitvoer': ['kern/gegevens/bundel.js', 'kern/dist/kern.js'],
         'node': True,
     },

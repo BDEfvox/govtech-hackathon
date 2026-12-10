@@ -273,8 +273,10 @@ export function voorbeeldKantoor(wanneer) {
 
 /**
  * De poort "mag definitief". Definitief kan alleen als elke gekozen eis rechtmatig is, geen wijziging
- * op het Kantoor wacht en geen 'weet-ik-niet' de uitkomst draagt. Open plekken en open vragen
- * blokkeren niet (het is een sjabloon) maar staan er als waarschuwing bij. Gelijk aan `dossier.poort`.
+ * op het Kantoor wacht, geen vraag van het Kantoor openstaat en geen 'weet-ik-niet' de uitkomst draagt.
+ * Open plekken en open vragen blokkeren niet (het is een sjabloon) maar staan er als waarschuwing bij.
+ * Elke reden is een zin in gewone taal, met wie er iets aan moet doen en de technische velden apart;
+ * `aanZet` zegt wie nu aan de beurt is (ambtenaar, kantoor of niemand). Gelijk aan `dossier.poort`.
  * @param {Dossier} dossier
  * @returns {Poort}
  */
@@ -295,10 +297,14 @@ export function maakDefinitief(dossier, door) {
 
 /**
  * Maakt het document van een dossier: de ene structuur waaruit scherm, Word, Markdown en CSV komen.
- * De aantallen staan in `tellingen`; geen weergave telt zelf. Een concept draagt de stempel 'CONCEPT'.
+ * De aantallen staan in `tellingen`, met één zin (`tellingen.zin`) en uitleg in zinnen die een scherm
+ * letterlijk toont; geen weergave telt zelf. Het document is een volledig contract: aanhef en overwegingen,
+ * de eisen (met de openbare bron en ingevulde waarden) en een ondertekenblok, ook in een concept. Een
+ * concept draagt de stempel 'CONCEPT'; `voorlopig` en `aanZet` nemen het niveau en de poort over.
  * @param {Dossier} dossier
  * @param {{delen?: string[]}} [opties]  `delen`: welke soorten delen erin komen (standaard alle); weglaten verandert de tellingen niet.
  * @returns {Document}
+ * @throws {KernFout} 'deel-onbekend'.
  */
 export function maakDocument(dossier, opties) {
   return Document.maakDocument(BUNDEL, dossier, opties);

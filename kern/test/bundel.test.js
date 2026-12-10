@@ -69,7 +69,9 @@ test('de bundel heeft de tabel, de eisen en de selectieregels van de site, zonde
   const cs = CS;
   assert.deepEqual(Object.keys(BUNDEL.soorten), cs.tendersoorten.map((t) => t.id));
   // Zonder svb (regel 4 in systeem/INTERN.md) en zonder de velden die geen module leest (bouw_bundel.py).
-  assert.deepEqual(BUNDEL.eisen, cs.selectieregels.eisen.map(({ svb, motivering, verband, status, ...e }) => e));
+  // Het bronveld van de site is in de bundel gesplitst in een openbare bron en de interne herkomst (werkdocumenten).
+  const zonderBron = ({ bron, herkomst_intern, ...e }) => e;
+  assert.deepEqual(BUNDEL.eisen.map(zonderBron), cs.selectieregels.eisen.map(({ svb, motivering, verband, status, ...e }) => zonderBron(e)));
   assert.deepEqual(BUNDEL.selectie, cs.selectieregels.selectie);
   const { soorten, atlas_vloer: weg, ...siteMatrix } = cs.matrixRegels;
   assert.deepEqual(zonderCorrecties().matrix, siteMatrix);
@@ -132,4 +134,27 @@ test('de bundel past in dist/kern.js: bundel.js is een gewone module voor de bun
   const require = createRequire(import.meta.url);
   const vm = require('node:vm');
   assert.equal(vm.runInNewContext(code.replace('export const BUNDEL', 'const BUNDEL') + ';BUNDEL.versie'), BUNDEL.versie);
+});
+
+test('bron: openbare bron en interne herkomst zijn gesplitst; niets is weggevallen en niets is verzonnen', () => {
+  const INTERN = /redteam|contracten-[AB]|eisen\.md|formule-leverancier-loopholes|eigen afleiding|eigen opzet/i;
+  const woorden = (t) => new Set(String(t).toLowerCase().split(/[^a-z0-9à-ÿ]+/).filter(Boolean));
+  const site = new Map(CS.selectieregels.eisen.map((e) => [e.id, e.bron]));
+  for (const e of BUNDEL.eisen) {
+    assert.ok(!INTERN.test(e.bron), e.id + ': een werknaam van het team staat in de openbare bron: ' + e.bron);
+    // Elk woord uit het bronveld staat in een van beide delen, en omgekeerd (op de uitgeschreven afkorting ESB na).
+    const oud = woorden(site.get(e.id)), nu = woorden(e.bron + ' ' + e.herkomst_intern);
+    assert.deepEqual([...oud].filter((w) => !nu.has(w)), [], e.id);
+    assert.deepEqual([...nu].filter((w) => !oud.has(w) && !['aanbestedingsleidraad', 'hilversum'].includes(w)), [], e.id);
+  }
+  // De bevinding: zoveel eisen steunen alleen op werk van het team. Het getal mag dalen, niet stil stijgen.
+  const zonder = BUNDEL.eisen.filter((e) => !e.bron).map((e) => e.id);
+  assert.equal(zonder.length, 22, zonder.join(', '));
+  assert.ok(BUNDEL.teksten.bron.eigen_afleiding.startsWith('Geen openbare bron'));
+});
+
+test('de aanhef en het slot van de overeenkomst komen uit het bestaande Word-sjabloon', () => {
+  const ov = BUNDEL.teksten.overeenkomst;
+  assert.ok(ov.titel.includes('{{aankoop}}') && ov.aanhef[0].startsWith('ONDERGETEKENDEN') && ov.overwegingen.length === 3 && ov.slot.length === 3);
+  assert.ok(BUNDEL.bronbestanden.some((b) => b.pad === 'contracten/generator/bron/sjabloon.yaml'));
 });
