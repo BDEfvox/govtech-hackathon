@@ -10,7 +10,7 @@
 Een stap wordt overgeslagen als zijn invoer (zie AFHANKELIJKHEDEN) en dit script sinds de laatste geslaagde
 run niet veranderd zijn en zijn uitvoer er nog precies zo staat. De hashes staan in .bouwcache.json (niet in git).
 
-Werkt vanuit elke werkmap. Schrijft één regel per stap.
+Stappen die niet van elkaar afhangen draaien tegelijk. Werkt vanuit elke werkmap. Schrijft één regel per stap.
 """
 import argparse
 import hashlib
@@ -20,7 +20,9 @@ import os
 import platform
 import subprocess
 import sys
+import threading
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from importlib import metadata
 from pathlib import Path
@@ -33,7 +35,8 @@ PAKKETTEN = ('PyYAML', 'python-docx', 'openpyxl', 'lxml')
 # Per stap: de invoer (alles wat de stap leest, inclusief de scripts zelf) en de uitvoer, als globpatronen vanaf de
 # reporoot. Leest een stap een nieuw bestand, zet het er dan hier bij; te veel invoer kost alleen een extra run, te
 # weinig geeft een verouderde uitvoer. 'node': de versie van Node telt mee. 'omgeving': variabelen die de invoer
-# verleggen; staat er een gezet, dan draait de stap altijd.
+# verleggen; staat er een gezet, dan draait de stap altijd. 'na': stappen die eerst klaar moeten zijn, omdat deze stap
+# hun uitvoer leest; de andere stappen draaien tegelijk.
 AFHANKELIJKHEDEN = {
     'eisen': {
         'invoer': ['contracten/generator/maak.py', 'contracten/generator/bron/*.yaml', 'contracten/regels/eisen.yaml',
@@ -57,6 +60,7 @@ AFHANKELIJKHEDEN = {
         'uitvoer': ['wetwacht/koppeltabel.yaml'],
     },
     'sitebestanden': {
+        'na': ['invoer', 'koppeltabel'],
         'invoer': ['site/tools/genereer.py', 'site/tools/maak_bijlagen.mjs',
                    'contracten/regels/invoer-per-tendersoort.yaml', 'contracten/regels/eisen.yaml',
                    'contracten/regels/selectie.yaml', 'seal-formule/*.yaml', 'onderzoek/tenders-ingedeeld.xlsx',
@@ -81,6 +85,7 @@ AFHANKELIJKHEDEN = {
         'node': True,
     },
     'site': {
+        'na': ['eisen', 'sitebestanden'],
         'invoer': ['site/bouw.py', 'site/*.html', 'site/**/*.css', 'site/js/**/*.js', 'site/lettertypen/**/*'],
         'uitvoer': ['site/dist/ambtenaar.html', 'site/dist/index.html'],
     },
@@ -195,6 +200,9 @@ def _is_actueel(vorige, vingerafdruk):
     return True
 
 
+_CACHE_SLOT = threading.Lock()
+
+
 def draai_stap(naam, fn, cache, alles):
     """Draai de stap, of sla hem over als er niets veranderd is. Geeft de regel voor op het scherm."""
     spec = AFHANKELIJKHEDEN[naam]
@@ -203,13 +211,36 @@ def draai_stap(naam, fn, cache, alles):
     vorige = cache.get(naam)
     if not alles and not verlegd and _is_actueel(vorige, vingerafdruk):
         return 'overgeslagen (ongewijzigd)'
-    if cache.pop(naam, None) is not None:
-        _bewaar_cache(cache)  # een mislukte of afgebroken run mag nooit als geslaagd blijven staan
+    with _CACHE_SLOT:
+        if cache.pop(naam, None) is not None:
+            _bewaar_cache(cache)  # een mislukte of afgebroken run mag nooit als geslaagd blijven staan
     melding = fn()
     if not verlegd and all(_hashes([patroon]) for patroon in spec['uitvoer']):
-        cache[naam] = {'invoer': vingerafdruk, 'uitvoer': _hashes(spec['uitvoer'])}
-        _bewaar_cache(cache)
+        uitvoer = _hashes(spec['uitvoer'])
+        with _CACHE_SLOT:
+            cache[naam] = {'invoer': vingerafdruk, 'uitvoer': uitvoer}
+            _bewaar_cache(cache)
     return melding
+
+
+def draai_stappen(keuze, cache, alles):
+    """Draai de gekozen stappen, tegelijk waar dat kan, en schrijf de regels in de vaste volgorde.
+
+    Een stap wacht op de stappen onder 'na'; mislukt een daarvan, dan draait hij niet.
+    """
+    taken = {}
+
+    def taak(naam, fn):
+        for voorganger in AFHANKELIJKHEDEN[naam].get('na', []):
+            if voorganger in taken:
+                taken[voorganger].result()
+        return draai_stap(naam, fn, cache, alles)
+
+    with ThreadPoolExecutor(max_workers=len(keuze)) as pool:
+        for naam, fn in keuze:  # STAPPEN staat in afhankelijkheidsvolgorde: voorgangers zijn al ingediend
+            taken[naam] = pool.submit(taak, naam, fn)
+        for idx, (naam, _) in enumerate(keuze, 1):
+            print(f'[{idx}/{len(keuze)}] {naam}: {taken[naam].result()}', flush=True)
 
 
 # --- generator-aanroep (één gemarkeerde plek voor het CLI-contract van contracten/generator/maak.py) ---
@@ -306,10 +337,7 @@ def main(argv=None):
     a = p.parse_args(argv)
 
     keuze = [(n, f) for n, f in STAPPEN if a.stap is None or n == a.stap]
-    cache = _lees_cache()
-    for idx, (naam, fn) in enumerate(keuze, 1):
-        melding = draai_stap(naam, fn, cache, a.alles or a.controleer)
-        print(f'[{idx}/{len(keuze)}] {naam}: {melding}')
+    draai_stappen(keuze, _lees_cache(), a.alles or a.controleer)
 
     if a.controleer:
         return controleer_git()
