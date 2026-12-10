@@ -104,6 +104,16 @@
   // Een ander tabblad (bijvoorbeeld de werkbank) bewaarde iets. Alleen schrijven als er echt iets verandert,
   // anders blijven twee tabbladen elkaar wakker maken.
   function bijgewerktElders() {
+    // Een leeg document dat nog nergens is bewaard, neemt het dossier over dat in een ander tabblad is begonnen.
+    if (!S.opgeslagen) {
+      var elders = Opslag.huidig() ? Opslag.leesDossier(Opslag.huidig()) : null;
+      if (elders) {
+        leegScherm(); S.dossier = elders; S.opgeslagen = true;
+        var bij = verwerk(elders);
+        if (Kern.bewaar(bij) !== Kern.bewaar(elders)) zet(bij);
+        teken(); return;
+      }
+    }
     var bewaard = S.opgeslagen ? Opslag.leesDossier(S.dossier.id) : null;
     if (S.opgeslagen && !bewaard) { leegScherm(); S.dossier = nieuwDossier({}); S.opgeslagen = false; teken(); return; }
     var voor = S.dossier, basis = bewaard || S.dossier, na = verwerk(basis);

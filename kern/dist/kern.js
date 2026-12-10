@@ -1708,7 +1708,7 @@ function stuurNaarKantoor(bundel, reken, kantoor, zending) {
   const zonderZaak = teBeoordelen.filter((e) => !inZaak.has(e.id)).map((e) => e.id);
   if (zonderZaak.length) {
     const zaak = nieuweZaak(k, 'rechtmatigheid', herkomst(null), voorstelVan({ eisIds: zonderZaak, redenSoort: 'tenderspecifiek',
-      reden: zonderZaak.length + ' eisen uit de bibliotheek zijn nog niet door het Kantoor beoordeeld.' }));
+      reden: 'Verzoek om ' + (zonderZaak.length === 1 ? '1 eis' : zonderZaak.length + ' eisen') + ' uit de bibliotheek te toetsen; het Kantoor beoordeelde ' + (zonderZaak.length === 1 ? 'haar' : 'ze') + ' niet eerder.' }));
     zaak.context = contextVan(bundel, d, [], k.bibliotheek);   // de teksten staan in de bibliotheek; hier alleen de tender
     zonderZaak.forEach((id) => inZaak.set(id, zaak.id));
     nieuw++;
