@@ -3,6 +3,11 @@
 > **Actieve werkvariant.** Dit is de enige actieve site. De pitch en de inzending gebruiken deze variant.
 > Zie het [overzicht van de sitevarianten](../README.md).
 
+# Contractsjablonen op maat
+
+Klikbare website (zonder server) voor OneGov AI Hackathon #3, challenge 2 "Van beleid naar inkooptafel".
+Een ambtenaar kiest wat de organisatie inkoopt en geeft alleen kolomkoppen van de gegevens. De site bepaalt het SEAL-niveau (matrix K x D, met laag V) en stelt de eisenset samen in de huisstijl van de organisatie, met een reden bij elke eis en bij elke eis die afvalt. Afwijken van het niveau of een eis weghalen kan alleen met onderbouwing.
+
 ## Wat de demo doet
 
 - Kies in stap 1 een organisatie en wat zij uitbesteedt. Niet verplicht: de toetsvragen B3, B4 en B7, de keuze kritiek, kern of ondersteunend, de overstaptijd naar een andere aanbieder, en context en richtlijnen.
@@ -21,7 +26,7 @@
 De regels staan in `js/matrix.js`. Zie ook de [matrix K × D](../../seal-formule/matrix-k-d.yaml) en de [verdeling over 7.815 tenders](../../seal-formule/verdeling-matrix.md); die twee bevatten laag V niet.
 
 Het Kantoor is een concept. Markeert u een aanpassing als “fout in het systeem”, dan toont het rapport een “Voorstel voor het Kantoor”
-met een status en drie eerdere besluiten als gelabelde voorbeelddata (`js/kantoor-voorbeeld.js`). Dat zijn geen echte beoordelingen. De [werkbank](../schermen/werkbank/) is een inactief prototype.
+met een status en drie eerdere besluiten als gelabelde voorbeelddata (`js/kantoor-voorbeeld.js`). Dat zijn geen echte beoordelingen.
 
 ## Tenderspecifieke eisen
 
@@ -76,8 +81,8 @@ for t in tests/test_*.js; do node $t || echo MISLUKT $t; done
 ```
 
 ## Status
-
-Concept. De juridische teksten zijn niet door een jurist getoetst. De uitvoer is geen juridisch advies.
+Concept. De juridische teksten, de indeling van gegevenssoorten, de combinatieregels en de drempelwaarden zijn afgeleid en niet door een jurist getoetst. Geheugen, archief, leren en onboarding werken per browser (localStorage).
+De uitvoer is geen juridisch advies.
 Geheugen, archief, leren en onboarding werken per browser (localStorage).
 
 ## Licentie
