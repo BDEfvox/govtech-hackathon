@@ -21,7 +21,7 @@ Rollen: **A** = ambtenaar die inkoopt, **J** = jurist van de organisatie, **K** 
 6. **Laat de uitkomst meelopen.** TurboTax toont op elk scherm de lopende teruggave, zodat je ziet wat een keuze doet. [UXmatters](https://www.uxmatters.com/mt/archives/2014/05/designing-solutions-for-unpleasant-tasks.php) (analyse van buitenaf)
    A: vaste kop met voorlopig niveau en aantal eisen. J en K: dezelfde kop bij een wijziging: "van 52 naar 53 eisen".
 7. **Sla over wat niet geldt en vul in wat je al weet.** TurboTax haalt vragen weg die niet bij de situatie horen. [VP Design Intuit](https://www.uxmatters.com/mt/archives/2017/11/interview-with-kurt-walecki-vp-of-design-at-intuit.php)
-   A: de soort inkoop vult K en D al voor (`kd-per-soort.yaml`); de ambtenaar bevestigt of verbetert.
+   A: K en D staan vast per soort (`MATRIX-K-D.md`). De ambtenaar kiest alleen de soort inkoop en de soorten gegevens; klopt de uitkomst niet, dan zet hij + of − met reden, en dat gaat naar het Kantoor.
 8. **Kondig aan wat komt, per blok.** [UXmatters](https://www.uxmatters.com/mt/archives/2014/05/designing-solutions-for-unpleasant-tasks.php)
    A: "Drie vragen over gegevens, ongeveer een minuut." K: "4 voorstellen in de wachtrij".
 9. **Een voortgangsbalk is niet vanzelf nuttig**; test eerst zonder, en gebruik anders een eenvoudige teller. [GOV.UK](https://design-system.service.gov.uk/patterns/question-pages/)
@@ -47,7 +47,7 @@ Headless Chrome, 1280×900 en 390×844, berekende stijlen, 10 december 2026. **T
 | Zijmarge telefoon | 32px | TF 390 |
 | Afstand vraag → toelichting → keuzes | ongeveer 11px en 34px; keuzes onderling 8px | TF 1280 |
 | Keuzeknop | 44px hoog (68px bij twee regels), hoek 8px, ring 1px; gekozen: ring 2px | TF |
-| Toets-letter in de keuze | 24×24px, hoek 4px, 12px vet; gekozen: omgekeerd gevuld | TF |
+| Toets-letter in de keuze | 24×24px, hoek 4px, 12px halfvet (600); gekozen: omgekeerd gevuld | TF |
 | Hoofdknop | 40px hoog, hoek 8px, 18px 600; telefoon: volle breedte onderaan, 42px | TF |
 | Invoerveld | 50px, tekst 26px, alleen onderlijn (1px, bij focus 2px) | TF 1280 |
 | Voortgang | dunne balk helemaal boven (ongeveer 3px, van schermfoto), in delen per blok; vult in 0,4s | TF |
@@ -64,11 +64,11 @@ Headless Chrome, 1280×900 en 390×844, berekende stijlen, 10 december 2026. **T
 
 ### De lange taak opdelen
 **Zij:** TurboTax werkt met benoemde blokken ("General info → Initial estimate → Additional details → Final results") en een teller binnen het blok; tussen blokken staat een scherm "dit komt eraan" ([Appcues](https://www.appcues.com/blog/how-turbotax-makes-a-dreadful-user-experience-a-delightful-one)). Typeform is niet streng: op het tweede scherm stonden voor- en achternaam samen.
-**Bij ons:** `Wat koopt u` → `Welke gegevens` → `Eisen` → `Controleren`. Vragen die samen één beslissing zijn (host, toegang, licentie) mogen op één scherm.
+**Bij ons:** `Wat koopt u` → `Welke gegevens` → `Eisen` → `Controleren`. Vragen die samen één beslissing zijn (welke persoonsgegevens: BSN, gezondheid, kinderen) mogen op één scherm.
 
 ### Vraag, toelichting, keuzes
 **Zij:** grote vraag, één zin eronder, keuzes als hele knoppen.
-**Bij ons:** `sealformule-regels.js` heeft al per vraag opties met `toelichting` en `voorbeeld`. Vraag = kop, keuze = knoptekst, voorbeeld = kleine regel in de knop.
+**Bij ons:** voor A: eerst de soort, dan korte gegevensvragen die al in `site/js/tenderinvoer.js` staan ("Wordt het BSN verwerkt?"). Voor K: de B- en V-vragen waarmee het Kantoor een soort indeelt (`MATRIX-K-D.md`); die moeten nog in gewone taal. De opties met `toelichting` en `voorbeeld` in `sealformule-regels.js` horen bij de terugvalformule, maar tonen goed de vorm: keuze = knoptekst, voorbeeld = kleine regel eronder.
 
 ### De uitkomst die meeloopt
 **Zij:** bedrag bovenaan, begint op $0 en verandert per antwoord (het veranderen zelf zagen we niet; bron: UXmatters en Appcues).
@@ -86,7 +86,7 @@ Headless Chrome, 1280×900 en 390×844, berekende stijlen, 10 december 2026. **T
 
 ### Onzekerheid en fouten
 **Zij:** Typeform controleert bij Enter en vraagt om herstel (artikel 2014; bij onze ene proef met Enter zonder antwoord zagen we geen melding). Intuit: zeg wat er is en wat nu, zonder paniek.
-**Bij ons:** "weet ik niet" rekent nu al voorzichtig: regel `D-TWIJFEL` geeft voorlopig D4 met melding "twijfel". Dat kan het niveau flink verhogen, dus toon het direct: "Voorlopig SEAL 4, omdat dit nog niet bekend is. De proceseigenaar zoekt het uit." De kop krijgt dan een gestreepte rand en het woord *voorlopig*, niet alleen een kleur. Een invulfout staat bij het veld en noemt de oplossing.
+**Bij ons:** "weet ik niet" rekent nu al voorzichtig: regel `D-TWIJFEL` geeft voorlopig D4 met melding "twijfel". Dat kan het niveau flink verhogen, dus toon het direct: "Voorlopig SEAL 4, omdat dit nog niet bekend is. De proceseigenaar zoekt het uit; tot dan kunt u niet printen." De kop krijgt dan een gestreepte rand en het woord *voorlopig*, niet alleen een kleur. Een invulfout staat bij het veld en noemt de oplossing.
 
 ### Controleren vóór indienen
 **Zij:** een overzicht "Check your answers" met per rij een link "Change" ([GOV.UK](https://design-system.service.gov.uk/patterns/check-answers/)); TurboTax laat ook vooruit en terug springen.
@@ -113,9 +113,12 @@ Geen van beide bronnen heeft een passend goedkeurpatroon; dit is **onze afleidin
 
 ## Startpakket
 
-Gemeten maten, onze kleuren (uit `systeem/ui/thema.css`, geen merkkleuren). Lettertype: **Source Sans 3** (`site/lettertypen/`) als vrije vervanger van `system-ui`/Tally VF. Voorvoegsel `--gesprek-` voorkomt botsingen.
+Gemeten maten (afstanden en gewichten afgerond naar ons raster), onze kleuren via de variabelen van `systeem/ui/thema.css`, dus licht en donker volgen vanzelf; laad dat bestand eerst. Lettertype: **Source Sans 3** (`site/lettertypen/`) als vrije vervanger van `system-ui`/Tally VF. Voorvoegsel `--gesprek-` voorkomt botsingen.
 
 ```css
+/* pad gezien vanuit de hoofdmap; pas aan aan de plek van het stijlblad */
+@font-face{font-family:"Source Sans 3";font-weight:200 900;font-display:swap;
+  src:url("site/lettertypen/source-sans-3-latin-wght-normal.woff2") format("woff2")}
 :root{
   --gesprek-font:"Source Sans 3",system-ui,sans-serif;
   --gesprek-vraag:400 26px/34px var(--gesprek-font);
@@ -126,11 +129,11 @@ Gemeten maten, onze kleuren (uit `systeem/ui/thema.css`, geen merkkleuren). Lett
   --gesprek-ruimte-kop:12px; --gesprek-ruimte-keuzes:32px; --gesprek-tussen:8px;
   --gesprek-keuze:44px; --gesprek-toets:24px; --gesprek-knop:40px;
   --gesprek-hoek:8px; --gesprek-hoek-toets:4px; --gesprek-hoek-venster:20px;
-  --gesprek-ring:0 0 0 1px rgb(11 40 51/.2);
-  --gesprek-ring-gekozen:0 0 0 2px #016a71;
+  --gesprek-ring:0 0 0 1px var(--line2);
+  --gesprek-ring-gekozen:0 0 0 2px var(--accent);
   --gesprek-voortgang:3px;
-  --gesprek-inkt:#0b2833; --gesprek-bijzaak:#475d65; --gesprek-vlak:#ffffff;
-  --gesprek-uitkomstvlak:#f5f5f2; --gesprek-accent:#016a71; --gesprek-twijfel:#825503;
+  --gesprek-inkt:var(--ink); --gesprek-bijzaak:var(--muted); --gesprek-vlak:var(--card);
+  --gesprek-uitkomstvlak:var(--raise); --gesprek-accent:var(--accent); --gesprek-twijfel:var(--warnt);
   --gesprek-overgang:.25s cubic-bezier(.215,.61,.355,1);
   --gesprek-balk:.4s ease;
 }
@@ -141,7 +144,7 @@ Gemeten maten, onze kleuren (uit `systeem/ui/thema.css`, geen merkkleuren). Lett
 @media (prefers-reduced-motion:reduce){:root{--gesprek-overgang:0s;--gesprek-balk:0s}}
 ```
 
-Het startpakket is licht; de donkere waarden staan in `thema.css`. Op de telefoon staat "Verder" over de volle breedte onderaan en blijft de uitkomstkop vast bovenaan (één regel: niveau en aantal).
+Op de telefoon staat "Verder" over de volle breedte onderaan en blijft de uitkomstkop vast bovenaan (één regel: niveau en aantal).
 
 ## Bronnen (gelezen en opgemeten op 10 december 2026)
 
