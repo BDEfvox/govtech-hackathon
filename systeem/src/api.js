@@ -53,17 +53,14 @@ async function metMutatie(id, voerUit) {
   }
 }
 
-function json(status, body) {
-  return { status, headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify(body) };
-}
+const json = (status, body) =>
+  ({ status, headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify(body) });
 
-function bijlage(uit) {
-  return {
-    status: 200,
-    headers: { 'content-type': uit.mime, 'content-disposition': `attachment; filename="${uit.bestandsnaam}"` },
-    body: uit.inhoud,
-  };
-}
+const bijlage = (uit) => ({
+  status: 200,
+  headers: { 'content-type': uit.mime, 'content-disposition': `attachment; filename="${uit.bestandsnaam}"` },
+  body: uit.inhoud,
+});
 
 function vereist(waarde, veld) {
   if (typeof waarde !== 'string' || !waarde.trim()) throw new ApiFout(400, 'ontbrekend_veld', `Veld '${veld}' ontbreekt.`);
