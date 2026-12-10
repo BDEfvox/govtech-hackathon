@@ -6339,6 +6339,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   var GEEN_ICT_EIS = { verwerkersrelatie: 1, doelbinding: 1, geheimhouding: 1, 'beveiliging-1': 1, incidenten: 1, meldplichten: 1, vernietiging: 1, 'bijlage-b': 1 };
   // Bronnen per eis uit de eisendatabase (database/, PR 51; js/eisendatabase.js is daar gegenereerd).
   var DBE = null, DBB = null;
+  // Korte wetnaam voor citaten die alleen een artikel noemen ("art. 28 lid 3").
+  var KORT = { avg: 'AVG', aw2012: 'Aanbestedingswet 2012', bw6: 'BW', cra: 'Cyberweerbaarheidsverordening', dataact: 'Data Act', nis2: 'NIS2-richtlijn' };
   function db() { return CS.eisendatabase || null; }
   function dbEis(id) {
     if (!db()) return null;
@@ -6356,9 +6358,12 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       var c = String(r.citaat || b.label || r.bron);
       if (r.bron === 'svb-atlas') c = 'SVB-maatregelenbibliotheek (concept) ' + c;
       else if (r.bron === 'esb') c = 'Aanbesteding Hilversum, ' + c.replace(/^ESB\s*/, '');
+      else if (/^art\./.test(c) && KORT[r.bron]) c = KORT[r.bron] + ' ' + c;
       if (gezien[c]) return; gezien[c] = true;
       uit.push({ tekst: c, url: b.url && !/^https:\/\/(www\.)?(tenderned\.nl|github\.com\/govtechnl\/onegov3-inkooptafel)\/?$/.test(b.url) ? b.url : '' });
     });
+    // Wet- en regelgeving eerst, SVB-concept daarna: op papier staan alleen de eerste twee.
+    uit = uit.filter(function (b) { return !/^SVB-/.test(b.tekst); }).concat(uit.filter(function (b) { return /^SVB-/.test(b.tekst); }));
     if (eigen) uit.push({ tekst: 'eigen afleiding projectteam, december 2026', url: '' });
     return uit;
   }
