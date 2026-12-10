@@ -8,7 +8,7 @@ Uitleg van de workflow zoals Octavian die op 9 december 2026 schetste. Dit docum
 
 ![Workflow-schema](workflow-schema.png)
 
-Volledig schema met matrix, voorrang en parallelle stappen: [workflow-schema.png](workflow-schema.png) (bron: [workflow-schema.html](workflow-schema.html)).
+Volledig schema met matrix, voorrang en parallelle stappen: [workflow-schema.png](workflow-schema.png) (bron: [workflow-schema.html](workflow-schema.html)). Het schema noemt nog een Metis-kans bij de ambtenaar en printen "zodra elke eis rechtmatig is". Waar schema en tekst verschillen, geldt de tekst.
 
 ```mermaid
 flowchart TD

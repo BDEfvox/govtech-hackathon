@@ -9,7 +9,7 @@ De tabel bevat ook de op 10 december live geteste AI-laag. Zie de [workflow](wor
 | # | Criterium | Bewijs | Stand |
 |---|---|---|---|
 | M1 | Werkende tool: eisenset uit SEAL-niveau en scope, op minstens twee casussen met andere scope | `contracten/regels/selecteer.py`; vier casussen in `contracten/casussen/`. BAG en GGD Hollands Noorden hebben allebei SEAL-2 en krijgen een andere set (72 tegen 68 eisen, andere ids); test `test_zelfde_seal_andere_scope_andere_eisenset`. De demo gebruikt eigen invoer per voorbeeld: BAG 74, GGD Hollands Noorden 68. | Voldoet. |
-| M2 | Elke gekozen eis herleidbaar naar een openbare bron | `contracten/regels/eisen.yaml`: 147 van 147 eisen hebben een veld `bron`. De links staan in `database/bronnen.yaml`. In `database/eisen.sqlite` heeft elke eis minstens één openbare bron met link (view `eisen_zonder_openbare_bron` is leeg, ook zonder de SVB-conceptbibliotheek mee te tellen). De demo toont de bron per eis. Voor tenderspecifieke voorstellen zoekt code passages in 14 openbare normbronnen en controleert het citaat letterlijk. | Voor 24 eisen koos het team de openbare grondslag zelf (`aanvulling` in `database/bronnen.yaml`). Geen jurist heeft getoetst of de bronnen de eisen dragen. 18 eisen zijn in een bron gevonden, 123 afgeleid en 6 zijn concept uit tenderdocumenten. |
+| M2 | Elke gekozen eis herleidbaar naar een openbare bron | `contracten/regels/eisen.yaml`: 147 van 147 eisen hebben een veld `bron`. De links staan in `database/bronnen.yaml`. In `database/eisen.sqlite` heeft elke eis minstens één openbare bron met link (view `eisen_zonder_openbare_bron` is leeg, ook zonder de SVB-conceptbibliotheek mee te tellen). De demo toont de bron per eis. Voor tenderspecifieke voorstellen zoekt code passages in 14 openbare normbronnen en controleert het citaat letterlijk. | Voor 24 eisen koos het team de openbare grondslag zelf (`aanvulling` in `database/bronnen.yaml`). Geen jurist heeft getoetst of de bronnen de eisen dragen. 18 eisen zijn in een bron gevonden, 123 afgeleid en 6 zijn concept uit tenderdocumenten. Bij 4 van die 6 is de enige openbare bron met link (buiten de SVB-conceptbibliotheek) een eerdere aanbesteding op TenderNed, geen norm. |
 | M3 | Reden bij elke eis die afvalt | Elke afvaller uit de vaste selectie heeft regel en reden (test `test_elke_afvaller_heeft_reden_in_alle_combinaties`). Casusbestanden tonen ze per groep. Afvallers van een andere tendersoort staan daar samengevat, met reden per eis in `eisen.yaml`. De demo toont "Eisen uit de database die niet zijn gekozen" met reden. Bij een tenderspecifiek voorstel controleert code of de aanleiding en het broncitaat letterlijk kloppen. Bij uitval toont de demo de reden. | Voldoet. |
 | M4 | Selectieregels leesbaar zonder UI, geen beslissing in een prompt | `selectie.yaml` (R-NIVEAU, R-KERN, R-TENDER, R-SCOPE, R-OMVANG, R-DATASOORT, R-VOORWAARDE) en `selecteer.py`; test `test_zonder_taalmodel_deterministisch`. De AI-laag stelt eisen en invulwaarden voor. Metis geeft kansen en vlaggen. De ambtenaar beslist en de jurist tekent elke tenderspecifieke eis af. | Voldoet. |
 | M5 | Open source, openbare repo, gelinkt in Alkemio | `LICENSE` (MIT) voor code, `LICENSE-docs` (CC BY 4.0) voor regels en documentatie. De repository is openbaar en het werk staat op `main`. | De link in Alkemio is niet vanuit de repo te controleren. |
@@ -44,7 +44,7 @@ Metis stelt per eis zes vragen. Past de eis bij de context? Steunt de bron de ei
 
 Bij open plekken zoals `[INVULLEN: percentage]` kan de ambtenaar een waarde opvragen. De demo toont bij de voorgestelde waarde een broncitaat en eventuele vlaggen van Metis, geen percentage. De ambtenaar beslist.
 
-Een live run voor tenderspecifieke eisen duurde ongeveer 9 seconden, met één aanroep van het taalmodel en tien aanroepen van Metis. Het gemeten energieverbruik was ongeveer 1 Wh.
+Een live run voor tenderspecifieke eisen duurde ongeveer 9 seconden, met één aanroep van het taalmodel en tien aanroepen van Metis. Het gemeten energieverbruik was ongeveer 1 Wh. De opname in `sites/demo/js/tenderspecifiek-opnames.js` bevat deze aantallen aanroepen en energie voor één run; andere voorbeelden hadden minder Metis-aanroepen. De duur staat niet in de opname.
 
 ## Export
 
@@ -59,11 +59,11 @@ SEAL-3 (aanname: bijzondere persoonsgegevens, wettelijke taak). 85 eisen gekozen
 | # | Bonus | Bewijs | Stand |
 |---|---|---|---|
 | C1 | Levensvatbaarheid open source | `levensvatbaarheid/beoordeel.py`, `levensvatbaarheid/regels.json` (vaste drempels), drie voorbeelden in `levensvatbaarheid/voorbeelden/`; in het rapport van de demo als "Verantwoording IV". | Voldoet. Drempels zijn een aanname van het team. |
-| C2 | Koppeling Volwassenheidsmodel DACC | Samengevoegd via PR 27. | Voldoet als koppeling; niet door DACC getoetst. |
+| C2 | Koppeling Volwassenheidsmodel DACC | `contracten/volwassenheid/` (`koppel.py`, voorbeelden in `uitvoer/`); "Verantwoording II" in het rapport van de demo. | Voldoet als koppeling; niet door DACC getoetst. |
 | C3 | Meerdere organisaties tegelijk | [gezamenlijk/](../gezamenlijk/README.md): `bundel.py`, vijftien applicatiefamilies, percelen per niveau, drie voorbeelden in `gezamenlijk/uitvoer/`. In de demo: consensus bij classificeren (`sites/demo/tests/test_consensus.js`) en "Verantwoording III" in het rapport. | Voldoet als teamvoorstel. Niet getoetst door een jurist of inkoopdeskundige. De voorbeelden zijn verzonnen scenario's. |
 | C4 | Vertaling classificatietoets naar K1-K4 en D1-D4 | Eigen matrix en vaste K- en D-tabel per soort: `seal-formule/MATRIX-K-D.md`, `seal-formule/kd-per-soort.yaml`. Niets uit de niet-openbare DACC-matrix. De classificatie volgt uit vaste regels. | Voorstel; definities wachten op het team. |
 | C5 | Landingsplaatsen per SVB-profiel | `docs/landingszones.md` (PR 25). | Voldoet. |
-| C6 | Eén keer vastleggen, meerdere keren verantwoorden | `sites/demo/js/register.js` (Cbw/NIS2, Wwke, AVG, bestuursrapportage); "Verantwoording I" in het rapport van de demo. | Voldoet. |
+| C6 | Eén keer vastleggen, meerdere keren verantwoorden | `sites/demo/js/register.js` (Cbw/NIS2, Wwke, Rijkscloudbeleid, AVG, bestuursrapportage); "Verantwoording I" in het rapport van de demo. | Voldoet. |
 
 ## Eerdere metingen (momentopnamen)
 
