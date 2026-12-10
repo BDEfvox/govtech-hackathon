@@ -1,43 +1,43 @@
-# Pitchtekst (3 minuten): workflow en site om en om
+# Pitchtekst (3 minuten)
 
-Afwisselend een workflowstap (donkere dia) en het scherm op de demo (lichte dia). Tijden zijn cumulatief. Schermen: `pitch/screens/`, gemaakt op de demo-site (`sites/demo/`, toen commit 48d498a; voorbeeld Gemeente Den Haag, nieuw zaaksysteem: SEAL-3, 72 eisen, 69 vallen af met reden). Live tonen: `sites/demo/dist/index.html#voorbeeld=zaaksysteem`.
+Tijden zijn cumulatief. De schermvoorbeelden in `pitch/screens/` tonen het zaaksysteem van Den Haag. Zet de live demo klaar via `https://ons-systeem.goals-app.workers.dev`. Gebruik zonder internet de opname van 60 seconden met het zichtbare label **Opname · geen live verbinding**. Start de demo of opname bij dia 6 om 1:20 en spreek door tijdens het tonen. Toon dia 7 naast de demo of opname. Wijs bij dia 8 de voorstellen en de open plek aan.
 
-**Dia 1: **
+**Dia 1 · Wat gebeurt er als je leverancier morgen stopt?**
 
-Goedemiddag. Dit is Sanne, inkoopadviseur ICT bij een gemeente. Ze moet een zaaksysteem aanbesteden en vraagt zich af: als deze leverancier morgen stopt, wat dan? En wat mag ik eisen? (0:00–0:15)
+Goedemiddag. Dit is Sanne, inkoopadviseur ICT bij een gemeente. Ze moet een zaaksysteem aanbesteden. Als de leverancier morgen stopt, wat mag ze dan vooraf eisen? Ze wil kunnen uitleggen waarom die eisen bij haar aanbesteding horen. (0:00–0:14)
 
-**Dia 2: Vijf stappen van productvraag naar rapport**
+**Dia 2 · Van vaste basis naar rapport**
 
-Vandaag krijgt Sanne geen antwoord: nul van 75.758 aanbestedingen noemt een SEAL-niveau. En in 41 recente tenders regelen er hooguit twee de CLOUD Act, lock-in of uitschakelen op afstand. Wij maken er vijf stappen van, en die laten we nu om en om zien: eerst de stap, dan het scherm. (0:15–0:35)
+We beginnen met een vaste database met SMART-eisen per SEAL-niveau en per soort tender. Voor een zaaksysteem kunnen dus andere eisen passen dan voor een andere inkoop op hetzelfde niveau. Vaste regels maken die selectie. De database is concept en nog niet getoetst door een jurist. (0:14–0:34)
 
-**Dia 3: “Waarvoor is de tender?”**
+**Dia 3 · Waarvoor is de tender?**
 
-Sanne klikt aan dat ze bij Den Haag werkt en kiest wat ze inkoopt: een zaaksysteem. Heeft ze een Excel met de kolommen, dan leest de site alleen de kolomkoppen; de inhoud verlaat haar computer niet. Geen bestand? Eén knop en ze is bij de eisen. (0:30–0:45)
+Sanne kiest Den Haag en vult in dat ze een zaaksysteem inkoopt. Ze geeft ook context over deze specifieke aanbesteding, bijvoorbeeld wat ze bij een overstap naar een andere leverancier nodig heeft. Denk aan de gegevens die bij zo’n overstap mee moeten. Die context gebruiken we straks voor aanvullende voorstellen. (0:34–0:48)
 
-**Dia 4: Twee vragen bepalen het SEAL-niveau**
+**Dia 4 · Zo volgt het SEAL-niveau**
 
-Achter de schermen zijn het twee vragen. Hoe lang kunnen we zonder deze dienst? En wat kan iemand ermee als de gegevens op straat liggen? Onze eigen matrix maakt daar een SEAL-niveau van; de hoogste van de twee bepaalt. Vaste regels, geen taalmodel. (0:45–1:05) Eerlijk: K4 is eis 3 met streefniveau 4; die keuze ligt nog open.
+De soort tender levert de kritikaliteit K op, de gegevens leveren D. De K maal D-matrix combineert die twee. Ook als beide laag zijn, blijft SEAL-2 de ondergrens. Sanne mag K verhogen. Wil ze K verlagen, dan moet ze dat onderbouwen. (0:48–1:05)
 
-**Dia 5: Het niveau, met de reden erbij**
+**Dia 5 · Het niveau, met de reden erbij**
 
-Sanne ziet één niveau: SEAL-3, met extra punten in de gunning voor wie 4 haalt. En waarom, in twee zinnen: de gemeente kan hooguit een week zonder, en er staan gegevens in waarmee iemand zware schade kan doen. (1:05–1:20)
+In dit schermvoorbeeld ziet Sanne SEAL-3 en hoe de soort tender en de gegevens tot dat niveau leiden. Het resultaat laat ook zien welke vaste eisen passen en waarom andere afvallen. Niveau, classificatie en selectie volgen uit vaste regels. Geen taalmodel beslist daarover. (1:05–1:20)
 
-**Dia 6: Alleen eisen die passen, elk met een bron**
+**Dia 6 · Vaste selectie en voorstellen tegelijk**
 
-Dan de eisen. De database heeft 141 SMART-eisen, elk met een openbare bron. Vaste regels kiezen alleen wat past bij het niveau en de tender: voor Sannes zaaksysteem 72, de andere 69 vallen af met een reden. Het wettelijk minimum is altijd de ondergrens. (1:20–1:40)
+Terwijl de regels de vaste eisen selecteren, zoekt gewone code met Sannes context naar passages in veertien openbare normbronnen. Met die passages, de context en de vaste eisen als voorbeelden stelt deepseek via GreenPT hoogstens vijf tenderspecifieke eisen voor. (1:20–1:36)
 
-**Dia 7: Elke eis met zijn bron**
+**Dia 7 · Hoe de AI voorstelt en Metis controleert**
 
-Elke eis staat er in één zin, met waarom, en met de bron als link: de AVG, de Aanbestedingswet, GIBIT of het EU Cloud Sovereignty Framework. Geen eis zonder openbare grondslag. (1:40–1:55)
+Elk voorstel bevat een letterlijke aanleiding uit Sannes context, een vaste eis als voorbeeld en een letterlijk broncitaat. Code controleert of de citaten letterlijk terug te vinden zijn. Metis vraagt per eis of die bij de context past, steun vindt in de bron, toetsbaar is, een maas bevat, partijen uitsluit of al gedekt is. Elke vraag komt in twee volgordes. Kijk naar de fictieve eis over het herstellen van een export. Ook al is die goed toetsbaar, de bronsteun scoort 46 procent. Die zwakste schakel bepaalt de kans. Onder de 50 procent krijgt een eis een vlag. (1:36–2:12)
 
-**Dia 8: Niet alles hoog, wel alles verantwoord**
+**Dia 8 · Tenderspecifieke eisen**
 
-Drie dingen maken dit anders dan een lijst per niveau. Eén: we zetten niet alles hoog. Op bijna achtduizend IT-tenders vraagt onze matrix bij driekwart SEAL-2, en is SEAL-4 maar bij zes een harde eis. Twee: zelfde niveau, andere set. Het zaaksysteem, inlogbeheer van een ministerie en forensische geneeskunde zijn alle drie SEAL-3, en krijgen 72, 70 en 63 eisen. Drie: de regels rekenen, een mens tekent. De volgende stap is een centraal Kantoor van juristen dat de eisen voor iedereen bijhoudt. (1:55–2:20)
+Onder ‘Tenderspecifieke eisen’ ziet Sanne de voorstellen. Bij elke keuze ziet ze een percentage dat ze kan controleren. Ze kan ook een waarde opvragen voor een open plek, bijvoorbeeld een beschikbaarheidspercentage. Bij de voorgestelde waarde krijgt ze een letterlijk broncitaat en een kans van Metis. (2:12–2:26)
 
-**Dia 9: Wat niet geldt, met de reden**
+**Dia 9 · De ambtenaar beslist, de jurist tekent af**
 
-En wat valt af? 69 eisen gelden hier niet, elk met de reden: 31 zijn vervangen door een strengere variant of pas nodig op een hoger niveau, 38 horen bij een andere soort inkoop. Niet de hele lijst per niveau, maar wat bij deze inkoop past. (2:20–2:30)
+Sanne beslist welke waarde ze invult en kan elke tenderspecifieke eis aannemen, wijzigen of verwijderen. Zo houdt Sanne controle over de inhoud van haar tender. De jurist tekent elke tenderspecifieke eis af. De volgende stap is het Kantoor, een centrale juristeninstantie die de vaste database straks vaststelt. Het Kantoor is nog niet gebouwd. (2:26–2:43)
 
-**Dia 10: Het rapport**
+**Dia 10 · Het rapport**
 
-En dit krijgt Sanne in handen: het niveau en waarom, elke eis met zijn bron, en bij elke eis die voor deze tender niet geldt de reden waarom. Zes A4 in de huisstijl van haar eigen gemeente, plus het contract in Word. Dertig gesimuleerde gebruikers kwamen er allemaal doorheen, geschat binnen drie en een halve minuut. Alles is open source. Onze vraag aan DACC en VNG: toets dit met ons op drie echte aanbestedingen. Dank u wel. (2:30–2:55)
+Sanne krijgt een rapport met het niveau, de bronnen bij de eisen en de redenen waarom eisen afvallen. Ze kan dat printen in de huisstijl van haar gemeente en krijgt het contract in Word. DACC en VNG, toets dit met ons op drie echte aanbestedingen. Dank u wel. (2:43–3:00)
