@@ -7,9 +7,10 @@ import * as bronnen from '../src/bronnen.js';
 import { maakMockProvider, maakGreenPT } from '../src/ai/provider.js';
 import {
   maakMeetbaar, maakNiveauprofiel, pasProfielAan, wijzigProfiel, beoordeelVoorstel, maakMeetbaarPve, meetbaarPve,
-  zoekPassages, bepaalZekerheid, bouwIndex, vulFeit, normaliseerWaarde, MeetbaarFout, SOV_DOELEN, LABEL_AANGEPAST,
+  zoekPassages, bepaalZekerheid, bouwIndex, vulFeit, MeetbaarFout, SOV_DOELEN, LABEL_AANGEPAST,
   LABEL_ALTERNATIEF, VOLGORDE_REGEL,
 } from '../src/meetbaar.js';
+import { normaliseerWaarde } from '../src/getallen.js';
 import { MEETREGELS, meetregel } from '../src/meetregels.js';
 import { csvCel } from '../src/meetbaar-pve.js';
 
@@ -452,7 +453,7 @@ test('vage termen zijn alleen een melding', async () => {
   for (const v of m.vaag) assert.match(v.melding, /alleen een melding/);
 });
 
-test('normaliseerWaarde wordt ook vanuit meetbaar.js geëxporteerd', () => {
+test('normaliseerWaarde uit getallen.js', () => {
   assert.equal(normaliseerWaarde('vier uur'), '4 uur');
 });
 

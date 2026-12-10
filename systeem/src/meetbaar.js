@@ -16,7 +16,7 @@ import { haalJson, kortAf } from './ai/json.js';
 import { laadCorpus, tokeniseer } from './bronnen.js';
 import { MAX_PASSAGE_TEKENS } from './ai/prompts.js';
 import { wetRegels } from './wet.js';
-import { waardeInTekst, normaliseerWaarde } from './getallen.js';
+import { waardeInTekst } from './getallen.js';
 import {
   REGEL_LABEL, MEETREGELS, meetregel, plekContext, deelIn, plekEenheid, bewijsVoor, vindVageTermen, sovDoelen,
   aanbestedingGroep, invulling,
@@ -26,17 +26,18 @@ import {
   leesToets, toetsAntwoorden, toetsCitaat, controleerToets, isVoorbeeldAntwoord,
 } from './toets-b.js';
 
-import { PARALLEL, MeetbaarFout, getal, tijdstip, ms, pool, voegStappenToe } from './meetbaar-hulp.js';
+import {
+  PARALLEL, MeetbaarFout, LABEL_AANGEPAST, LABEL_GOEDGEKEURD, LABEL_ALTERNATIEF,
+  getal, tijdstip, ms, pool, voegStappenToe,
+} from './meetbaar-hulp.js';
 
 export const versie = 'meetbaar-2026-12-09.2';
 export const MAX_PASSAGES = 8;
 export const MAX_INKOPER_PASSAGES = 3;
-export { PARALLEL, MeetbaarFout };
+export { PARALLEL, MeetbaarFout, LABEL_AANGEPAST, LABEL_ALTERNATIEF };
 export const SOV_DOELEN = ['SOV-1', 'SOV-2', 'SOV-3', 'SOV-4', 'SOV-5', 'SOV-6', 'SOV-7', 'SOV-8'];
-export const LABEL_AANGEPAST = 'aangepast door ambtenaar';
 export const LABEL_ALLEEN_PRECEDENT = 'alleen precedent';
 export const LABEL_INKOPER = 'document van de inkoper';
-export const LABEL_ALTERNATIEF = 'alternatief gekozen door ambtenaar';
 
 export const MAX_KANDIDATEN = 3;
 // Meer dan dit wordt niet eens gecontroleerd (rekentijd: elke precedentcontrole loopt het corpus door).
@@ -285,10 +286,24 @@ export function selectieUitIds(bibliotheek, { niveau, tendersoort = null, scope 
 // ---------------------------------------------------------------------------------------------
 // Aanbestedingsfeiten: gewone code uit de casus. Ontbreekt het feit, dan blijft de plek open. Niets verzinnen.
 
+const FEIT_VELDEN = {
+  ingangsdatum: [(f) => f.ingangsdatum, 'ingangsdatum', 'De ingangsdatum ontbreekt in de invoer.'],
+  'verlengingen-aantal': [(f) => f.verlengingen?.aantal, 'verlengingen.aantal', 'Het aantal verlengingen ontbreekt in de invoer.', Number.isInteger],
+  verlengingsduur: [(f) => f.verlengingen?.maanden, 'verlengingen.maanden', 'De duur van een verlenging ontbreekt in de invoer.', Number.isInteger],
+  arrondissement: [(f) => f.arrondissement, 'arrondissement', 'Het arrondissement ontbreekt in de invoer.'],
+  facturering: [(f) => f.facturering, 'facturering', 'Moment en wijze van facturering ontbreken in de invoer.'],
+  aansprakelijkheid: [(f) => f.aansprakelijkheidAfwijking, 'aansprakelijkheidAfwijking', 'Een afwijking van de aansprakelijkheid is niet opgegeven; de inkoper beslist (ook "geen" is een keuze).'],
+};
+
 /** → { waarde, afleiding } of { waarde: null, reden } */
 export function vulFeit(feit, casus) {
   const f = casus?.func ?? {};
   const laag = f.bestuurslaag;
+  if (FEIT_VELDEN[feit]) {
+    const [haal, pad, reden, ok = Boolean] = FEIT_VELDEN[feit];
+    const w = haal(f);
+    return ok(w) ? { waarde: String(w), afleiding: `Uit de invoer (${pad}).` } : { waarde: null, reden };
+  }
   switch (feit) {
     case 'algemene-voorwaarden':
       if (['gemeente', 'provincie', 'waterschap'].includes(laag)) return { waarde: 'GIBIT 2025', afleiding: `Bestuurslaag ${laag}: GIBIT 2025 (zie WET, Algemene voorwaarden).` };
@@ -304,18 +319,6 @@ export function vulFeit(feit, casus) {
       const j = m / 12;
       return { waarde: `${j} jaar`, afleiding: `looptijdMaanden ${m} = ${j} jaar.` };
     }
-    case 'ingangsdatum':
-      return f.ingangsdatum ? { waarde: String(f.ingangsdatum), afleiding: 'Uit de invoer (ingangsdatum).' } : { waarde: null, reden: 'De ingangsdatum ontbreekt in de invoer.' };
-    case 'verlengingen-aantal':
-      return Number.isInteger(f.verlengingen?.aantal) ? { waarde: String(f.verlengingen.aantal), afleiding: 'Uit de invoer (verlengingen.aantal).' } : { waarde: null, reden: 'Het aantal verlengingen ontbreekt in de invoer.' };
-    case 'verlengingsduur':
-      return Number.isInteger(f.verlengingen?.maanden) ? { waarde: String(f.verlengingen.maanden), afleiding: 'Uit de invoer (verlengingen.maanden).' } : { waarde: null, reden: 'De duur van een verlenging ontbreekt in de invoer.' };
-    case 'arrondissement':
-      return f.arrondissement ? { waarde: String(f.arrondissement), afleiding: 'Uit de invoer (arrondissement).' } : { waarde: null, reden: 'Het arrondissement ontbreekt in de invoer.' };
-    case 'facturering':
-      return f.facturering ? { waarde: String(f.facturering), afleiding: 'Uit de invoer (facturering).' } : { waarde: null, reden: 'Moment en wijze van facturering ontbreken in de invoer.' };
-    case 'aansprakelijkheid':
-      return f.aansprakelijkheidAfwijking ? { waarde: String(f.aansprakelijkheidAfwijking), afleiding: 'Uit de invoer (aansprakelijkheidAfwijking).' } : { waarde: null, reden: 'Een afwijking van de aansprakelijkheid is niet opgegeven; de inkoper beslist (ook "geen" is een keuze).' };
     default:
       return { waarde: null, reden: `Geen code voor aanbestedingsfeit "${feit}".` };
   }
@@ -975,7 +978,7 @@ export function beoordeelVoorstel(meetbaar, voorstelId, { oordeel, waarde, alter
     };
   } else if (oordeel === 'akkoord') {
     if (!v.waarde || v.controles?.citaatInBron !== true) throw new MeetbaarFout('geen_waarde', 'Er is geen gecontroleerde waarde om mee akkoord te gaan; kies "andere-waarde" met een reden.');
-    nieuw = { status: 'akkoord', waarde: v.waarde, reden: typeof reden === 'string' && reden.trim() ? reden.trim() : null, label: v.zekerheid > 0 ? 'voorstel goedgekeurd' : null, metisKans: v.metis?.kans ?? null };
+    nieuw = { status: 'akkoord', waarde: v.waarde, reden: typeof reden === 'string' && reden.trim() ? reden.trim() : null, label: v.zekerheid > 0 ? LABEL_GOEDGEKEURD : null, metisKans: v.metis?.kans ?? null };
   } else if (oordeel === 'andere-waarde') {
     const w = verplicht(waarde, 'waarde');
     nieuw = { status: 'andere-waarde', waarde: w, reden: verplicht(reden, 'reden'), label: LABEL_AANGEPAST };
@@ -1018,7 +1021,5 @@ export function wijzigProfiel(meetbaar, doel, niveau, reden, door, nu = () => ne
   return kopie;
 }
 
-export { normaliseerWaarde, waardeInTekst };
-export { invulling };
-export { maakMeetbaarPve, meetbaarPve, variabelen } from './meetbaar-pve.js';
+export { maakMeetbaarPve, meetbaarPve } from './meetbaar-pve.js';
 export { voegMetisToe, voegClausuleMetisToe, voegAfvallerMetisToe, voegMetisRondesSamen, kanBeslissen, redenGeenMetis } from './meetbaar-metis.js';

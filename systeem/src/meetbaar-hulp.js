@@ -2,6 +2,9 @@
 // Portable core: geen node:-imports.
 
 export const PARALLEL = 4;
+export const LABEL_AANGEPAST = 'aangepast door ambtenaar';
+export const LABEL_GOEDGEKEURD = 'voorstel goedgekeurd';
+export const LABEL_ALTERNATIEF = 'alternatief gekozen door ambtenaar';
 
 export class MeetbaarFout extends Error {
   constructor(code, bericht) {
