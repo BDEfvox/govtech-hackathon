@@ -218,6 +218,10 @@ async function draai(cdp, o, fixture, id, maat) {
     });
     if (!knoppen) throw new Error('Geen voorbeeldknoppen op het startscherm.');
     run.knoppen = knoppen;
+    // Het startscherm toont alleen voorbeelden op een soort inkoop met veel TenderNed-data (CS.veelData, keuze op main);
+    // de andere zijn via #voorbeeld= bereikbaar. Verwacht dus hetzelfde filter.
+    run.knoppenVerwacht = await evalueer(() => (Array.isArray(CS.casussen) ? CS.casussen : [])
+      .filter((c) => !CS.veelData || CS.veelData.geldt(c.tender)).length);
 
     // Echte muisklik op de knop van dit voorbeeld.
     const punt = await evalueer(async (id) => {
@@ -230,10 +234,17 @@ async function draai(cdp, o, fixture, id, maat) {
       const vv = window.visualViewport;
       return { x: (x - vv.offsetLeft) * vv.scale, y: (y - vv.offsetTop) * vv.scale, raak: el.contains(document.elementFromPoint(x, y)) };
     }, id);
-    if (!punt) throw new Error(`Geen knop voor voorbeeld '${id}'.`);
-    if (!punt.raak) run.fouten.push('de voorbeeldknop is bedekt door een ander element');
-    for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
-      await stuur('Input.dispatchMouseEvent', { type, x: punt.x, y: punt.y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 });
+    if (!punt) {
+      // Niet op het startscherm (filter CS.veelData): open het voorbeeld via #voorbeeld=, zoals de README beschrijft.
+      run.via = 'adres';
+      // De app leest #voorbeeld= alleen bij het laden (js/app.js): adres zetten en opnieuw laden.
+      await stuur('Page.navigate', { url: pathToFileURL(o.pagina).href + '#voorbeeld=' + encodeURIComponent(id) });
+      await stuur('Page.reload', {});
+    } else {
+      if (!punt.raak) run.fouten.push('de voorbeeldknop is bedekt door een ander element');
+      for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
+        await stuur('Input.dispatchMouseEvent', { type, x: punt.x, y: punt.y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 });
+      }
     }
 
     const opResultaat = await wachtTot(() => location.hash.includes('stap=resultaat') && !!document.querySelector('#scherm .e-rapport'));
@@ -332,8 +343,8 @@ async function hoofd() {
       for (const t of run.uitzonderingen) run.fouten.push(`uitzondering: ${t}`);
       // Een geblokkeerd verzoek betekent dat de pagina langs de stub naar buiten wilde.
       for (const t of run.mislukt) if (t.startsWith('geblokkeerd:')) run.fouten.push(t);
-      if (run.knoppen && run.knoppen.length !== Object.keys(verwacht).length) {
-        run.fouten.push(`${run.knoppen.length} voorbeeldknoppen, ${Object.keys(verwacht).length} verwacht`);
+      if (run.knoppen && typeof run.knoppenVerwacht === 'number' && run.knoppen.length !== run.knoppenVerwacht) {
+        run.fouten.push(`${run.knoppen.length} voorbeeldknoppen, ${run.knoppenVerwacht} verwacht`);
       }
       runs.push(run);
 

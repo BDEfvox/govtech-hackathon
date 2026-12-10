@@ -464,3 +464,7 @@ blockquote.op-citaat p { margin: 0 0 .25rem; }
 .op-vlaggen { list-style: none; padding: 0; }
 .op-alt { border-top: 1px solid #dde; padding-top: .5rem; }
 .op-paneel progress { width: 100%; }
+
+/* De matrixtabel K x D mag op een smal scherm de pagina niet breder maken: zelf scrollen. */
+.tn-matrix-vak { max-width: 100%; overflow-x: auto; }
+.tn-details, .tn-details .uitklap__inhoud { min-width: 0; max-width: 100%; }
