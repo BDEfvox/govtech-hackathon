@@ -7,9 +7,11 @@ De site kiest de clausules met vaste regels; ons systeem maakt ze **meetbaar**, 
 `ONTWERP-MEETBAAR.md`, eindpunten `/api/meetbaar…`, sectie "Meetbaar"). Hoe de site dit aanroept, staat in
 `KOPPELING-SITE.md`.
 
-De live Worker op https://ons-systeem.goals-app.workers.dev draait commit `632b87a` van 9 december 2026. De API is
-die dag getest met de casus BAG Purmerend (zie "Eindpunt voor de Metis-controle"). Op 10 december telt main
-(`a02e740`) sindsdien 74 commits die `systeem/src/` wijzigen. Dit contract beschrijft de code in de repository.
+De live Worker op https://ons-systeem.goals-app.workers.dev draait sinds 10 december 2026, rond 11:05, `main` op
+`543a5ae` (versie `03a47b2f`, uitgerold met `npm run deploy`: alleen API en eigen schermen, niet de site). Daarvoor
+draaide versie `8eacba66` (10 december, 01:19). Rooktest na de uitrol: `/api/status` geeft GreenPT beschikbaar,
+18 bronnen, 2.907 passages en 141 clausules. De `/kantoor/*`-routes zitten niet in de Worker (het Kantoor is een
+concept). Dit contract beschrijft de code in de repository.
 
 ## Eindpunten
 
@@ -467,7 +469,7 @@ Gelijktijdige wijzigingen: binnen één proces lopen wijzigingen op hetzelfde id
 profielwijziging tijdens een Metis-stap wacht dan tot die stap klaar is (live gemeten: 1,9 s). In de Worker kan een
 verzoek ook in een andere instantie draaien. Daarom leest de Metis-stap het resultaat vlak voor het bewaren opnieuw.
 Is het intussen gewijzigd, dan zet zij alleen haar eigen velden op die nieuwe versie (`voegMetisRondesSamen` in
-`src/meetbaar-metis.js`) en blijft het oordeel staan. Deze wijziging staat alleen in de code van na `632b87a`.
+`src/meetbaar-metis.js`) en blijft het oordeel staan. Deze wijziging staat in de code van na `632b87a` en draait live sinds 10 december.
 
 Live gemeten op 9 dec (casus BAG Purmerend, 46 gekozen clausules en 73 afvallers, met toetsantwoorden):
 
