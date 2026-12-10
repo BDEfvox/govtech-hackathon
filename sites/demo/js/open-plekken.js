@@ -238,13 +238,28 @@
         try { d = t ? JSON.parse(t) : null; } catch (e) { /* geen JSON */ }
         if (r.ok && d) return d;
         var reden = (d && d.fout) || 'de server gaf status ' + r.status;
-        throw fout(reden + (d && d.fout ? ' (status ' + r.status + ')' : ''), r.ok || r.status >= 500);
+        var f = fout(reden + (d && d.fout ? ' (status ' + r.status + ')' : ''), r.ok || r.status >= 500);
+        f.code = d && d.code;
+        throw f;
       });
     }, function (e) { throw fout('geen verbinding met ' + basis + (e && e.message ? ' (' + e.message + ')' : ''), true); });
   }
   function foutTekst(e) { return (e && e.onbereikbaar ? 'Live AI niet bereikbaar: ' : 'Niet gelukt: ') + ((e && e.message) || 'onbekende fout'); }
 
   /* ---------------- verzoeken ---------------- */
+  // De live server kan een oudere eisenbibliotheek hebben. Hij weigert dan vóór elke AI-aanroep (400 onbekende_clausule):
+  // die eisen weglaten, opnieuw vragen en ze in het paneel noemen. Andere fouten worden nooit herhaald.
+  function stuur(basis, body, weg) {
+    return vraag(basis, '/api/meetbaar', body).catch(function (e) {
+      var m = e && e.code === 'onbekende_clausule' && /^Onbekende clausule: (.+?)(?: \(en nog \d+\))?\. /.exec(e.message);
+      var ids = m ? m[1].split(', ') : [];
+      var over = body.gekozen.filter(function (id) { return ids.indexOf(id) < 0; });
+      if (!over.length || over.length === body.gekozen.length) throw e;
+      ids.forEach(function (id) { weg.push(id); });
+      body.gekozen = over;
+      return stuur(basis, body, weg);
+    });
+  }
   var BEZIG = new Map(); // state → { fase: 'run' | 'metis', start }
   var MELDING = new Map(); // state → { run, metis, item: { voorstelId: tekst } }
   var FORM = null, OPNAME = false, HAAK = {}; // HAAK = { el, app }
@@ -258,8 +273,10 @@
     m.run = ''; m.metis = ''; m.item = {}; OPNAME = false; FORM = null;
     BEZIG.set(state, { fase: 'run', start: Date.now() });
     ververs(state);
-    return vraag(basis, '/api/meetbaar', body).then(function (uit) {
+    var onbekend = [];
+    return stuur(basis, body, onbekend).then(function (uit) {
       o.run = slank(uit);
+      o.run.onbekend = onbekend;
       o.run.api = basis; o.run.afdruk = merk; o.run.niveau = niveau; o.run.gemaakt = new Date().toISOString();
       o.oordelen = {};
       BEZIG.delete(state);
@@ -427,6 +444,10 @@
     var run = opname ? opname.run : opslag(state).run, h = '';
     if (run.mock) h += meld('waarschuwing', '<strong>MOCK:</strong> er draait geen echt model. De waarden en kansen zijn verzonnen.');
     if (run.fouten.chat || run.fouten.metis) h += meld('waarschuwing', 'Een deel van de AI-aanroepen is mislukt (' + run.fouten.chat + ' taalmodel, ' + run.fouten.metis + ' Metis). Het resultaat is niet volledig.');
+    if (lijst(run.onbekend).length) {
+      var namen = {}; sel.eisen.forEach(function (e) { namen[e.id] = e.titel; });
+      h += meld('info', 'De live server kent ' + run.onbekend.length + ' eisen nog niet. Hun open plekken zijn niet doorzocht: ' + esc(run.onbekend.map(function (id) { return namen[id] || id; }).join(', ')) + '.');
+    }
     var open = 0;
     run.clausules.forEach(function (c) { c.openPlekken.forEach(function (p) { if (!p.voorstelId) open++; }); });
     var klaar = opname ? 0 : Object.keys(opslag(state).oordelen).length;

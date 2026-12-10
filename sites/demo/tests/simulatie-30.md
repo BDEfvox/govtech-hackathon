@@ -1,7 +1,5 @@
 # Simulatie met 30 gebruikers
 
-**Historisch.** Stand `35d061f`. Dit verslag hoort bij een eerdere demoversie en noemt een tijdelijk testscript buiten de repo. Zie [de actieve site](../../README.md).
-
 Script: `/tmp/e2e/sim30.js` (Playwright, Chrome, bestand `index.html`). Elk scenario start met een lege sessie. "Gehaald" betekent: resultaatscherm met een werkende downloadknop en het verwachte aantal kolommen. Console-fouten en waarschuwingen zijn in alle 30 scenario's voor en na 0.
 
 Resultaat voor de fixes: 28 van 30 gehaald (2 niet, 3 met gebrek). Na de fixes: 30 van 30, zonder gebreken.

@@ -271,7 +271,7 @@
 
   if (typeof document !== 'undefined') {
     document.addEventListener('click', function (e) {
-      var a = e.target && e.target.closest ? e.target.closest('#onboarding-link') : null;
+      var a = e.target && e.target.closest ? e.target.closest('#onboarding-link, .onboarding-link') : null;
       if (!a) return;
       e.preventDefault();
       ui.org = null; ui.ingeleverd = false; ui.beheer = false; ui.fouten = []; ui.bericht = ''; ui.antw = {};

@@ -16,7 +16,7 @@ Gelezen: 74 documenten (programma van eisen, leidraad, conceptovereenkomst, verw
 | Beschikbaarheid en service levels | 22 van 42 | beschikbaarheid ict-beschikbaarheid |
 | Exit en teruggave van gegevens | 22 van 42 | begrippen voorwerp rangorde duur meldplichten zeggenschap dataoverdracht exitpla |
 | ISO 27001 / NEN 7510 | 21 van 42 | beveiliging-1 bewijs |
-| Melden van datalekken | 21 van 42 | aansprakelijkheid ict-soc-meldplicht basisregistratie-bsn |
+| Melden van datalekken | 21 van 42 | aansprakelijkheid ict-soc-meldplicht basisregistratie-bsn tender-verzekering |
 | Vernietigen van gegevens | 21 van 42 | versleuteling-3 vernietiging beeindiging-2 soc-bewaartermijn-dossier ict-pentest |
 | Licenties | 18 van 42 | begrippen rangorde voorwaarden telemetrie bewijs opschortingsmiddel jurisdictie- |
 | Sancties (o.a. Rusland) | 18 van 42 | sancties sanctiebestendigheid |
@@ -54,9 +54,30 @@ Onderwerpen die in minder dan een vijfde van de tenders staan, maar wel in onze 
 
 Niet gemeten (geen zoekpatroon): percelen per datacompartiment en groeipad SEAL.
 
-## 4. Hoe dit de nieuwe tender voedt
+## 4. Opgenomen als concept-eis (10 dec 2026, jurist toetst)
+
+Op verzoek van Octavian staan de gaten nu als concept-eis in `contracten/regels/eisen.yaml`, in eigen woorden, met per eis de tender(s) als bron (TenderNed-nummer, document in `documenten/`) en status "jurist toetst":
+
+| Eis | Gat | Bron (TenderNed) |
+|---|---|---|
+| tender-servicelevels | Reactie- en oplostijden per prioriteit | 439893, 441747, 441494 |
+| tender-verzekering | Verzekering met minimumbedrag | 362386, 315420, 337426 |
+| tender-kennisoverdracht | Opleiding en kennisoverdracht bij de start (ICT) | 438451, 439914, 441450 |
+| tender-dpia | Medewerking aan een DPIA | 374545, 409746, 337426 + AVG art. 35 |
+| tender-bio | Informatiebeveiliging volgens de BIO | 409746, 374545, 417534 + BIO2 |
+| tender-regie-maatwerk | Regie over gegevens, inrichting en maatwerk (soevereiniteit) | 439893, 436081, 441450 |
+
+Gevolg: de bibliotheek heeft 147 eisen; de voorbeelden in de demo krijgen 1 tot 6 eisen meer.
+
+## 5. Blik op de toekomst: soevereiniteit
+
+- **Wat de markt nu vraagt.** Slechts 3 van de 42 tenders noemen digitale soevereiniteit (Rucphen, Werkzaak Rivierenland, Heemstede), 2 noemen lock-in of ketenafhankelijkheid (Werkzaak Rivierenland, De Stichtse Rijnlanden) en geen enkele de CLOUD Act, buitenlandse bevelen of uitschakeling op afstand. Wel noemen 27 van de 42 de EU/EER (meestal: verwerking buiten de EER alleen onder voorwaarden): locatie is gemeengoed, zeggenschap nog niet.
+- **De trend.** De tenders die het wel noemen zijn van augustus en september 2026 en gaan over kernsystemen (zaaksysteem, website, VTH). Ze vragen regie over data, open standaarden en overdraagbaar maatwerk: de eerste stap. De volgende stap is zeggenschap: wie kan de dienst afsluiten of gegevens opvragen. Dat dekken onze eisen al (buitenlandse-bevelen, ict-geen-uitschakeling, sanctiebestendigheid, ketenafhankelijkheid-laag, gunning-soevereiniteit, groeipad-seal).
+- **Aanbeveling.** (1) Vraag regie over data en maatwerk standaard bij elke ICT-inkoop vanaf SEAL-2 (tender-regie-maatwerk). (2) Gebruik het streefniveau en gunning-soevereiniteit om de markt te belonen voor meer dan het minimum, nu vrijwel niemand erom vraagt. (3) Laat het groeipad (groeipad-seal) de brug zijn: start op het haalbare niveau, met een datum voor het doelniveau. (4) Herhaal deze lezing elk kwartaal met dezelfde zoekpatronen: stijgt het aandeel tenders met soevereiniteit, dan kan de vloer omhoog.
+
+## 6. Hoe dit de nieuwe tender voedt
 
 - `sites/demo/js/tenderdocumenten.js` (CS.tenderDocumenten) geeft per tendersoort de echte tender en de onderwerpen die daarin staan, plus per onderwerp welke van onze eisen het dekken. De demo kan bij "Zo deden anderen het" tonen welke onderwerpen in de vergelijkbare tender stonden en of ons sjabloon die ook regelt.
-- Gaten (hoofdstuk 2) zijn voorstellen voor nieuwe eisen. Volgens de workflow beslist een jurist; ze staan dus niet automatisch in eisen.yaml.
+- De concept-eisen uit hoofdstuk 4 zitten in de selectie; een jurist toetst ze (status in eisen.yaml).
 
 Status per onderwerp: dekking.csv. Per tender en onderwerp met fragment: tenderdocumenten.csv.

@@ -76,6 +76,18 @@ function zonderDatum(h) { return h.replace(/\d{1,2} [a-z]+ 20\d\d/g, 'D'); }
   await P.oordeel(st, 'voorstel:storingsdienst', { oordeel: 'afgewezen', reden: 'x' });
   is('mislukt oordeel verandert de tekst niet en wordt gemeld', tekst(st) === voor && P.html(st).indexOf('Uw oordeel is niet opgeslagen') >= 0);
 
+  // Oudere bibliotheek op de server: onbekende eisen weglaten en noemen.
+  var st3 = staat(), bodies = [], eerste = R.selectie(st3).eisen[0], tweede = R.selectie(st3).eisen[1];
+  globalThis.fetch = function (url, o) {
+    if (/metis-clausules$/.test(url)) return antwoord(200, FX);
+    var b = JSON.parse(o.body); bodies.push(b);
+    var weg = [eerste.id, tweede.id].filter(function (id) { return b.gekozen.indexOf(id) >= 0; });
+    return weg.length ? antwoord(400, { code: 'onbekende_clausule', fout: 'Onbekende clausule: ' + weg[0] + (weg.length > 1 ? ' (en nog 1)' : '') + '. De bibliotheek van dit systeem is van peildatum 2026-12-09.' }) : antwoord(200, FX);
+  };
+  await P.start(st3);
+  is('onbekende eisen: opnieuw zonder die eisen', bodies.length === 3 && bodies[2].gekozen.length === bodies[0].gekozen.length - 2 && st3.openPlekken.run.onbekend.length === 2);
+  is('onbekende eisen: het paneel noemt ze', P.html(st3).indexOf('kent 2 eisen nog niet') >= 0 && P.html(st3).indexOf(eerste.titel) >= 0);
+
   var gevallen = [
     ['netwerkfout', function () { return Promise.reject(new TypeError('Failed to fetch')); }, 'Failed to fetch'],
     ['503', function () { return antwoord(503, { code: 'geen_provider', fout: 'Geen sleutel ingesteld.' }); }, 'Geen sleutel ingesteld.'],

@@ -18,16 +18,16 @@ test('BAG-opname: echte run op de casus bag-purmerend, geldig voor de pagina', (
   velden(M, { 'casus.niveau': 2, 'ai.model': 'deepseek-v4.1-flash-1017', 'ai.aanroepen': 13, 'ai.fouten': 0 });
 });
 
-// De opname is een echte live-run op de bibliotheek van 119 eisen en is niet opnieuw opgenomen na de overstap naar 141
+// De opname is een echte live-run op de bibliotheek van 119 eisen en is niet opnieuw opgenomen na de overstap naar 147
 // (daar is een live taalmodel en Metis voor nodig). Daarom hoort ze bij de vastgezette casus van 119 eisen, niet bij
-// data/selectie-bag-purmerend.json (nu 141 eisen: 66 gekozen, 75 afgevallen).
+// data/selectie-bag-purmerend.json (nu 147 eisen: 72 gekozen, 75 afgevallen).
 test('BAG-opname: de selectie is die van de vastgezette casus van 119 eisen (46 gekozen, 73 afgevallen)', () => {
   const md = leesTekst('casussen/bag-purmerend-119-eisen.md');
   const tabel = md.split('## Gekozen eisen')[1].split('## Afvallers')[0];
   const ids = [...tabel.matchAll(/^\| ([a-z][a-z0-9-]*) \|/gm)].map((m) => m[1]);
   deepEqual(M.clausules.map((c) => c.id), ids);
   velden(M, { 'clausules.length': 46, 'selectie.afvallers.length': 73 });
-  equal(SELECTIE.bibliotheek.aantal, 141, 'data/ is al op 141 eisen; de opname nog niet');
+  equal(SELECTIE.bibliotheek.aantal, 147, 'data/ is al op 147 eisen; de opname nog niet');
 });
 
 test('BAG-opname: de eisenset verschilt van het zaaksysteem waar de scope verschilt', () => {
