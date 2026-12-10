@@ -111,5 +111,5 @@
     }, function () { return terug(); });
   }
 
-  CS.vertaler = { vertaal: vertaal, valideer: valideer, trefwoorden: trefwoorden, maakPrompt: maakPrompt, tijdslimiet: TIJDSLIMIET };
+  CS.vertaler = { vertaal: vertaal, valideer: valideer, trefwoorden: trefwoorden };
 })(typeof window !== 'undefined' ? window : globalThis);

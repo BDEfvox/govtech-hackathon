@@ -57,7 +57,7 @@
     if (!beste || beste.som < 5 || beste.som - tweede < 1) return null;
     return beste.t;
   }
-  CS.herkenning = { tender: tenderVoorstel, stammen: tsStammen };
+  CS.herkenning = { tender: tenderVoorstel };
   CS.tenderVoorstel = tenderVoorstel;
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.herkenning;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

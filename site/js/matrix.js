@@ -230,7 +230,7 @@
     return { vloer: R().vloer, kolommen: [1, 2, 3, 4].map(function (d) { return { d: d, label: D_LABEL[d] }; }), rijen: rijen };
   }
 
-  CS.matrix = { kUitToetsUitleg: kUitToetsUitleg, kUitToets: kUitToets, dUitToetsUitleg: dUitToetsUitleg, dUitToets: dUitToets, seal: seal,
+  CS.matrix = { kUitToets: kUitToets, dUitToets: dUitToets, seal: seal,
     voorstel: voorstel, tabel: tabel, dVan: dVan };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.matrix;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

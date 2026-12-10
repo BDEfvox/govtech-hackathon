@@ -286,22 +286,6 @@
   /* ================================================================== */
   /* Scherm 0: start                                                     */
   /* ================================================================== */
-  function sealNiveaus() {
-    var n = regels().niveaus;
-    var uit = [];
-    if (n && n.length) {
-      n.forEach(function (x) { if (/^seal[0-4]$/.test(x.id)) uit.push(x); });
-      uit.sort(function (a, b) { return (a.rang || 0) - (b.rang || 0); });
-    }
-    if (uit.length) return uit;
-    return [
-      { label: 'SEAL-0', naam: 'Geen soevereiniteit', uitleg: '' },
-      { label: 'SEAL-1', naam: 'Juridische soevereiniteit', uitleg: 'EU-recht geldt formeel.' },
-      { label: 'SEAL-2', naam: 'Datasoevereiniteit', uitleg: '' },
-      { label: 'SEAL-3', naam: 'Digitale weerbaarheid', uitleg: '' },
-      { label: 'SEAL-4', naam: 'Volledige digitale soevereiniteit', uitleg: '' }
-    ];
-  }
 
   // Voorbeeldcasussen: vult de state en slaat de eerste schermen over.
   function casussenHtml() {
@@ -1788,13 +1772,6 @@
     return '<div class="tabelwrap"><table class="tabel tabel--compact tabel--rustig"><thead><tr>' +
       '<th scope="col">Kolomnaam</th><th scope="col">Soort gegevens</th><th scope="col">Waarom</th></tr></thead><tbody>' +
       kols.map(function (k) { return rijHtml(k, toonBlad); }).join('') + '</tbody></table></div>';
-  }
-
-  function onbekendEerst(kols) {
-    return kols.map(function (k, i) { return { k: k, i: i }; }).sort(function (a, b) {
-      var x = a.k.soort === 'onbekend' ? 0 : 1, y = b.k.soort === 'onbekend' ? 0 : 1;
-      return x - y || a.i - b.i;
-    }).map(function (o) { return o.k; });
   }
 
   function telGegevens(state) {

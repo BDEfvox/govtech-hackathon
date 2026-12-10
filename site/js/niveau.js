@@ -214,7 +214,7 @@
     return r;
   }
 
-  CS.niveau = { SOORT_ORGANISATIE: SOORT_ORGANISATIE, soortOrganisatie: soortOrganisatie, kalibratieInvoer: kalibratieInvoer, gegevensHoogste: gegevensHoogste,
+  CS.niveau = { soortOrganisatie: soortOrganisatie, kalibratieInvoer: kalibratieInvoer, gegevensHoogste: gegevensHoogste,
     voorstel: voorstel, zorg: zorg, bevestig: bevestig, kies: kies, verlaag: verlaag, selectieInvoer: selectieInvoer, selecteer: selecteer, kolommen: kolommen, zelfVan: zelfVan };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.niveau;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

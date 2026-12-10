@@ -80,6 +80,6 @@
     return { tenders: tenders, onderwerpen: onderwerpen };
   }
 
-  CS.aanbevelingen = { geef: geef, stammen: stammen };
+  CS.aanbevelingen = { geef: geef };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.aanbevelingen;
 })(typeof window !== 'undefined' ? window : globalThis);
