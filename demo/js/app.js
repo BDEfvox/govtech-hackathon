@@ -93,7 +93,8 @@
     renderMislukt: false,
 
     start: function () {
-      var opgeslagen = laadOpgeslagen();
+      // Zonder #stap= in de link (bijv. via de openbare demo) altijd op het startscherm beginnen; bij herladen midden in de stappen wel herstellen.
+      var opgeslagen = hashStap() ? laadOpgeslagen() : null;
       if (opgeslagen) app.state = opgeslagen;
       var lijst = schermen();
       var vIdx = Math.max(0, index(lijst, app.state.verst));
