@@ -1,6 +1,6 @@
 // Eisenset en rapport op de site van 9 december (js/eisenrapport.js): bron per eis, reden per afvaller, bijlagen, Word.
 global.CS = {};
-['tendersoorten', 'organisaties', 'casussen', 'matrix-regels', 'matrix', 'tenderniveau', 'selectieregels', 'selectie', 'register', 'bijlagen-data', 'eisendatabase', 'docx', 'eisenrapport']
+['tendersoorten', 'organisaties', 'casussen', 'matrix-regels', 'matrix', 'tenderniveau', 'selectieregels', 'selectie', 'register', 'bijlagen-data', 'eisendatabase', 'docx', 'contractopmaak', 'eisenrapport']
   .forEach(function (f) { require('../js/' + f + '.js'); });
 var fout = 0;
 function is(naam, ok) { if (ok) console.log('ok   ' + naam); else { fout++; console.log('MIS  ' + naam); } }
@@ -61,4 +61,12 @@ is('BAG en GGD-HN: zelfde niveau, andere set', bag.niveau.eis === 2 && bag.eisen
 var vol = CS.eisenRapport.html(st, true);
 is('contracttekst zonder {{...}}', vol.indexOf('{{') < 0 && vol.indexOf('SEAL-3 (Technological Sovereignty)') >= 0);
 is('contractbijlagen A-F niet genummerd', /<ul class="r-eisen r-bijlagen">/.test(vol) && !/<ol class="r-eisen"><li><strong>Bijlage A/.test(vol));
+
+// Contractopmaak naar echte conceptovereenkomsten (TenderNed): Den Haag, Amsterdam, Rijk.
+['Den Haag', 'Amsterdam', 'Rijksoverheid'].forEach(function (n) {
+  var o = CS.contractOpmaak.voor(n, { wie: 'Ministerie van BZK', kort: n, naam: 'X', datum: '1 januari 2027', kleur: '000000', kenmerk: 'K', niveauZin: 'z;', voorwaarden: 'v', demoRegel: 'd' });
+  is('contractopmaak ' + n + ': voorblad, aanhef, ondertekening en TenderNed-bron', o && o.voor.length > 5 && o.na.length >= 3 && /tenderned\.nl/.test(o.bron.url) && o.voetregels.some(function (v) { return /Paraaf/.test(v); }));
+});
+is('geen opmaak voor organisatie zonder voorbeeldstuk', CS.contractOpmaak.voor('Rotterdam', {}) === null);
+is('kenmerk vast per tender', CS.contractOpmaak.kenmerk('Den Haag', 'X', 2026) === CS.contractOpmaak.kenmerk('Den Haag', 'X', 2026));
 if (fout) { console.log(fout + ' test(s) mislukt'); process.exit(1); } else console.log('alle tests geslaagd');

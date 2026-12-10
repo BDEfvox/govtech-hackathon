@@ -526,6 +526,18 @@
       p('2. [naam Leverancier], statutair gevestigd te [plaats], ingeschreven bij de Kamer van Koophandel onder nummer [KvK-nummer], hierna te noemen: Leverancier (in te vullen door Leverancier bij inschrijving);'),
       p('Op deze overeenkomst zijn van toepassing: ' + hs.voorwaarden + '. De eisen hieronder gaan voor als zij strenger zijn.'),
       p(s.geenIct ? 'Beschermingsniveau: geen SEAL-niveau nodig, want de opdracht omvat geen ICT-dienst. De onderbouwing en de eisen staan hieronder.' : 'Beschermingsniveau: SEAL ' + s.niveau.eis + (s.niveau.afwijkt ? ' (voorgesteld: SEAL ' + s.niveau.voorgesteld + '; gekozen door ' + s.niveau.wie + ': ' + s.niveau.reden + ')' : '') + '. De onderbouwing en de volledige eisen staan hieronder.', true), { soort: 'pagina' });
+    // Opmaak naar een echte conceptovereenkomst van de organisatie (js/contractopmaak.js), als die er is.
+    var niveauZin = s.geenIct ? 'de opdracht geen ICT-dienst omvat, zodat geen SEAL-niveau nodig is;' : 'de gegevens en de dienst zijn ingedeeld op SEAL-niveau ' + s.niveau.eis + ' van het EU Cloud Sovereignty Framework' + (s.niveau.streef > s.niveau.eis ? ', met extra punten bij de gunning voor SEAL-' + s.niveau.streef : '') + ';';
+    var datumNu = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+    var om = CS.contractOpmaak && CS.contractOpmaak.voor(hs.naam, { wie: wie, kort: orgKort(state), naam: naam, datum: datumNu, kleur: hs.kleur,
+      kenmerk: CS.contractOpmaak.kenmerk(orgKort(state), naam, new Date().getFullYear()), niveauZin: niveauZin, voorwaarden: String(hs.voorwaarden || '').replace(/\.$/, ''), demoRegel: demoRegel(state) });
+    if (om) {
+      var slotregel = p('Beschermingsniveau: ' + (s.geenIct ? 'geen SEAL-niveau nodig.' : 'SEAL ' + s.niveau.eis + '.') + ' De onderbouwing en de volledige eisen staan hieronder; zij gaan voor als zij strenger zijn dan de algemene voorwaarden.', true);
+      var bronregel = { soort: 'klein', runs: [{ t: 'Opmaak nagebouwd naar: ' + om.bron.label + ', ' + om.bron.url }] };
+      return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, kopLinks: om.kopLinks, kopRegel2: om.kopRegel2, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.fontKop,
+        voetregels: om.voetregels, status: 'Concept', demo: true,
+        blokken: om.voor.concat([slotregel, { soort: 'pagina' }], CS.docx.vanHtml(html(state, true)), om.na, [bronregel]) });
+    }
     var na = [{ soort: 'h2', runs: [{ t: 'Ondertekening' }] }, p('Aldus overeengekomen en in tweevoud ondertekend,'),
       p((huisstijl(state).plaats || orgKort(state)) + ', ..................          ..................., ..................'), p('[naam en functie ondertekenaar]          [naam en functie Leverancier]')];
     return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.fontKop,
