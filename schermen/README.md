@@ -18,6 +18,8 @@ Begin bij `schermen/index.html`: daar kiest u een rol en ziet u de stand die de 
 
 Elke map heeft een eigen `README.md` (het idee, de toegepaste ontwerpprincipes uit `docs/onderzoek/ontwerp/`, de maat)
 en een `doorloop.mjs` die het scherm in headless Chrome van begin tot eind doorloopt en met de kern vergelijkt.
+Alle doorlopen in één keer: `./toets.sh --schermen` vanuit de hoofdmap (ongeveer vier minuten; met `--fotos` achter een
+los script ververst het zijn schermfoto's).
 
 **De keten over de rollen heen.** `node schermen/doorloop-rollen.mjs` doorloopt in één browser, per rol een eigen
 tabblad, drie ketens door de echte schermen (ambtenaar → Kantoor → definitief, ook met een vraag terug en een

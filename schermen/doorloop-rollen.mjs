@@ -3,9 +3,9 @@
 // Chrome headless, één browserprofiel, per rol een eigen tabblad. Elke handeling is een echte klik of toetsaanslag;
 // alleen het controleren gaat via Opslag.stand() en de kern. Elke keten begint met een lege opslag.
 //
-//   node schermen/doorloop-rollen.mjs            alle ketens, met schermfoto's (schermen/schermfotos/rollen-*.png)
+//   node schermen/doorloop-rollen.mjs            alle ketens
 //   node schermen/doorloop-rollen.mjs A B        alleen die ketens
-//   node schermen/doorloop-rollen.mjs --zonder-fotos
+//   node schermen/doorloop-rollen.mjs --fotos    schrijft ook de schermfoto's (schermen/schermfotos/rollen-*.png)
 //
 // A: gesprek → werkbank → gesprek (server en file://, 1280×800 en 390×844)
 // B: vrij → werkbank (terug met vraag) → vrij → werkbank → document (jurist van de organisatie)
@@ -23,7 +23,7 @@ import * as Kern from '../kern/index.js';
 const HIER = path.dirname(fileURLToPath(import.meta.url));
 const WORTEL = path.resolve(HIER, '..');
 const FOTOS = path.join(HIER, 'schermfotos');
-const MET_FOTOS = !process.argv.includes('--zonder-fotos');
+const MET_FOTOS = process.argv.includes('--fotos');
 const GEKOZEN = process.argv.slice(2).filter((a) => /^[ABC]$/.test(a));
 const N = Kern.naslag();
 
