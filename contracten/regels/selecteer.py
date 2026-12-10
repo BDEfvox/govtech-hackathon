@@ -53,9 +53,9 @@ def laad(bron=None):
             _cache['bron'] = 'database'
         else:
             with open(os.path.join(HIER, 'eisen.yaml'), encoding='utf-8') as f:
-                eisen = yaml.safe_load(f)['eisen']
+                eisen = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))['eisen']
             with open(os.path.join(HIER, 'selectie.yaml'), encoding='utf-8') as f:
-                regels = yaml.safe_load(f)
+                regels = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
             _cache['bron'] = 'yaml'
         _cache['eisen'] = eisen
         _cache['regels'] = regels
