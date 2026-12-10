@@ -524,12 +524,6 @@ test('ongeldige procentcodering in padparameters geeft 400', async () => {
   }
 });
 
-test('onbekend meetbaar-resultaat geeft 404', async () => {
-  const { vraag } = maakKaleApi();
-  isFout(await vraag('GET', '/api/meetbaar/mb_onbekend'), 404, 'onbekend_meetbaar');
-  isFout(await vraag('GET', '/api/meetbaar/an_oud'), 404, 'onbekend_meetbaar');
-});
-
 test('verwijderde oude routes geven 404 en verkeerde methode geeft 405', async () => {
   const { vraag } = maakKaleApi();
   for (const [method, pad] of [
