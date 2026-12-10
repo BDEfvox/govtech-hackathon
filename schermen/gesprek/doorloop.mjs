@@ -29,6 +29,8 @@ const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
 const CASUS = {
   wie: 'S. de Vries', organisatie: 'Gemeente Voorbeeld', wat: 'zaaksysteem', soort: 'ict-zaak',
   antwoorden: { 'g-staatsgeheim': 'N', 'g-levensgevaar': 'N', 'g-bijzonder': 'W', 'g-identificatienummer': 'J', 'g-persoonsgegevens': 'J', 'g-openbaar': 'N',
+    // De echte kern kent elf soorten gegevens; deze vijf zitten niet in een zaaksysteem voor vergunningen.
+    'g-financieel': 'N', 'g-inloggegevens': 'N', 'g-bestuurlijk_geheim': 'N', 'g-beveiligingsinformatie': 'N', 'g-wettelijk': 'N',
     model: '1', omvang: '1', toegang: 'J' },
   eis: { titel: 'Koppeling met het zaakarchief', tekst: 'De leverancier levert een koppeling met het bestaande zaakarchief.' },
   redenToevoegen: 'Het archief is verplicht voor onze zaken.',
@@ -233,7 +235,7 @@ async function standaardtaak(blad, tik, fotos) {
   await blad.wacht('!!document.querySelector("#inhoud .gevolg")', 'gevolg na de soort');
   await verder();
 
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 20; i++) {
     const scherm = await blad.scherm();
     if (!scherm.startsWith('vraag=')) break;
     const id = scherm.slice(6);
@@ -288,11 +290,11 @@ async function standaardtaak(blad, tik, fotos) {
   // Naar het Kantoor.
   await verder(); await tot('kantoor');
   const voor = await blad.js('Array.from(document.querySelectorAll("[data-zaak]")).map(e => e.dataset.zaak + ":" + e.querySelector(".status").innerText)');
-  toets(voor.length === 2 && voor.every((x) => /Nog niet verstuurd/.test(x)), 'Kantoor toont twee zaken die nog niet zijn verstuurd', voor);
+  toets(voor.length === 3 && voor.every((x) => /Nog niet verstuurd/.test(x)) && voor.some((x) => x.startsWith('ter-kennisname:')), 'Kantoor toont drie zaken die nog niet zijn verstuurd: de nieuwe eis, de weggehaalde eis ter kennisname en de beoordeling', voor);
   await verder();
   await blad.wacht('/ligt bij het Kantoor/i.test(document.querySelector("#inhoud h1").innerText)', 'verstuurd');
   const na = await blad.js('Array.from(document.querySelectorAll("[data-zaak] .status")).map(e => e.innerText)');
-  toets(na.length === 2 && na.every((x) => /wacht op een besluit/.test(x)), 'na versturen staat de status erbij', na);
+  toets(na.length === 3 && na.filter((x) => /wacht op een besluit/.test(x)).length === 2 && na.filter((x) => /ter kennisname; de eis is al weg/.test(x)).length === 1, 'na versturen staat de status erbij; de weggehaalde eis ligt er ter kennisname', na);
   if (fotos) await blad.foto(fotos + '-kantoor');
   await verder(); await tot('contract');
   if (fotos) await blad.foto(fotos + '-contract');
@@ -370,14 +372,19 @@ async function randgevallen(blad) {
     await tot('overzicht');
   };
   await blad.klik('#inhoud .rij-knoppen .knop'); await tot('overzicht');
+  // Een zaaksysteem is in de kern zelf al klasse D3: het BSN weghalen verlaagt niets. Eerst omhoog met
+  // gegevens waardoor iemand in gevaar kan komen, daarna weer omlaag: dat vraagt een reden.
+  await blad.klik('[data-wijzig="g-levensgevaar"]'); await tot('vraag=g-levensgevaar');
+  await blad.toets('J'); await afronden('vraag=g-levensgevaar');
   const voor = await niveau();
+  toets(voor === 4, 'met gegevens die iemand in gevaar brengen geldt niveau 4', voor);
 
-  await blad.klik('[data-wijzig="g-identificatienummer"]'); await tot('vraag=g-identificatienummer');
+  await blad.klik('[data-wijzig="g-levensgevaar"]'); await tot('vraag=g-levensgevaar');
   await blad.toets('N');
   toets(/verlaagt/.test(await tekst()) && await niveau() === voor, 'een verlaging vraagt een reden en geldt nog niet', await tekst());
   await blad.toets('Enter');
-  toets(await blad.scherm() === 'vraag=g-identificatienummer', 'zonder reden kunt u niet verder');
-  await blad.klik('#reden'); await blad.typ('Het BSN komt toch niet in dit systeem.'); await afronden('vraag=g-identificatienummer');
+  toets(await blad.scherm() === 'vraag=g-levensgevaar', 'zonder reden kunt u niet verder');
+  await blad.klik('#reden'); await blad.typ('Afgeschermde adressen komen niet in dit systeem.'); await afronden('vraag=g-levensgevaar');
   toets(await niveau() < voor, 'met reden daalt het niveau', { voor, na: await niveau() });
 
   await blad.klik('[data-wijzig="wat"]'); await tot('vraag=wat');
