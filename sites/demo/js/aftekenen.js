@@ -81,7 +81,7 @@
     return h + '</p>';
   }
 
-  var ACTIE = { afgetekend: 'Afgetekend', 'aftekening vervallen': 'Aftekening vervallen', weggehaald: 'Weggehaald', toegevoegd: 'Toegevoegd', gewijzigd: 'Tekst gewijzigd', opgenomen: 'Opgenomen', teruggezet: 'Teruggezet', ingelogd: 'Ingelogd', 'aftekening ingetrokken': 'Aftekening ingetrokken', uitgelogd: 'Uitgelogd' };
+  var ACTIE = { afgetekend: 'Afgetekend', 'aftekening vervallen': 'Aftekening vervallen', weggehaald: 'Weggehaald', toegevoegd: 'Toegevoegd', gewijzigd: 'Tekst gewijzigd', opgenomen: 'Opgenomen', teruggezet: 'Teruggezet', aangenomen: 'Voorstel aangenomen', 'voorstel verwijderd': 'Voorstel verwijderd', ingelogd: 'Ingelogd', 'aftekening ingetrokken': 'Aftekening ingetrokken', uitgelogd: 'Uitgelogd' };
   function paneelHtml(state) {
     var o = overzicht(state), j = state.jurist, log = ap(state).log;
     var pct = o.totaal ? Math.round(100 * o.klaar / o.totaal) : 0;

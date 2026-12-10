@@ -245,3 +245,21 @@ input::placeholder, textarea::placeholder { color: #6b6b6b; }
 .r-reden-uitklap > summary .r-afv-titel { display: inline; }
 .r-reden-uitklap[open] > summary { margin-bottom: .25rem; }
 @media print { .r-reden-uitklap > summary { list-style: none; } .r-reden-uitklap > summary::-webkit-details-marker { display: none; } }
+
+/* Tenderspecifieke eisen (js/tenderspecifiek.js) */
+.ts-vak { margin: 1.5rem 0; }
+.ts-kaart { margin: 0 0 1rem; }
+.ts-kaart--aangenomen { border-top-color: #39870c; }
+.ts-kaart--verwijderd { opacity: .75; }
+.ts-titel .label { vertical-align: middle; }
+.ts-vlag { white-space: normal; }
+.ts-ok { color: #2b6a0a; white-space: nowrap; }
+.ts-knoppen { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-start; margin: .5rem 0; }
+.ts-actie[open] { flex-basis: 100%; }
+.ts-actie > summary { cursor: pointer; list-style: none; }
+.ts-actie label { display: block; margin: .5rem 0; }
+.ts-hoe > summary, .ts-afgevallen > summary { cursor: pointer; }
+.ts-balk, .ts-fout, .ts-verouderd { border-left: 4px solid #e0a800; background: #fff4cc; padding: .5rem .75rem; margin: 0 0 .75rem; }
+.ts-fout { border-left-color: #d52b1e; background: #fdecea; }
+.ts-balk p, .ts-fout p, .ts-verouderd p { margin: .25rem 0; }
+

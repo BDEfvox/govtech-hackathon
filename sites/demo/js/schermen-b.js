@@ -421,7 +421,7 @@
       zorgSplits(state, false);
       var d = haalIndeling(state);
       var sm = d.sm || { totaal: kolommenVan(state).length, perNiveau: {}, hoogste: null, nietOpHoogste: 0, contracten: 0 };
-      var h = (CS.tenderNiveau ? CS.tenderNiveau.html(state) : '');
+      var h = (CS.tenderNiveau ? CS.tenderNiveau.html(state) : '') + (CS.tenderspecifiek ? CS.tenderspecifiek.statusBlok(state) : '');
       var meer = splitsHtml(state);
       var buitenN = lijstVan(CS.sjabloon && CS.sjabloon.buitenKolommen ? CS.sjabloon.buitenKolommen(state) : []).length;
       if (buitenN) { h += '<p>' + esc(aantalTekst(buitenN, 'gegeven blijft', 'gegevens blijven') + ' buiten de uitbesteding. Uw organisatie bewaart ' + (buitenN === 1 ? 'dit' : 'deze') + ' zelf.') + '</p>'; }
@@ -448,6 +448,7 @@
     },
     koppel: function (el, state, app) {
       if (CS.tenderNiveau && CS.tenderNiveau.koppel) { CS.tenderNiveau.koppel(el, state, app); }
+      if (CS.tenderspecifiek) { CS.tenderspecifiek.koppel(el, state, app); }
       function gaVerder() { app.bewaar(); app.herteken(); }
       var uitg = el.querySelector('#uitgangspunten');
       if (uitg) { bind(uitg, 'indeling', 'toggle', function () { uitgangspuntenOpen = uitg.open; }); }
