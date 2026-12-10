@@ -1,3 +1,5 @@
+**Stand 10 december 2026.** De kern verhoogt D voor onder meer `ict-zaak`, `ict-m365`, `ict-burgerzaken`, `ict-iam`, `vei-crisis` en `ws-scada`. Zie [de correcties in de kern](../../kern/gegevens/correcties.yaml). De brontabellen en de matrixregels van de demo en wizard bevatten deze correcties nog niet.
+
 | Tendersoort | Datasoorten (tenders.py; D volgens eigen regels, hard/zacht) | D uit regels | d main | d PR 39 | K | SEAL nu (eis/streef) | Oordeel | Voorstel d | SEAL bij voorstel |
 |---|---|---|---|---|---|---|---|---|---|
 | ict-saas | E-mail en documentbeheer D2; Klantcontact/KCC D2; Financiele administratie D2/D3 | D2 tot D3 | 2 | 2 | K2 | 2/2 | OK: generieke soort; D stijgt via de gegevens | - | - |

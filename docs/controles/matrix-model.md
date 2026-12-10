@@ -1,5 +1,7 @@
 # Controle van het matrixmodel: definities, vertaalregels en de 16 cellen
 
+**Stand 10 december 2026.** De kern voegt vier gegevenssoorten met D3 toe (bevinding 6l) en rekent bij twijfel per vraag (bevinding 3). D4 voor burgerzaken en meldkamer blijft open. Zie [de correcties in de kern](../../kern/gegevens/correcties.yaml). De brontabellen en de matrixregels van de demo en wizard bevatten deze correcties nog niet.
+
 Stand: `origin/main` op `bfd68d4` (10 dec 2026). Alleen gelezen; `git status` is leeg gebleven.
 Gebruikt: de modelbestanden in `seal-formule/`, `WORKFLOW.md`, `docs/classificatietoets-en-onze-opdracht.md`, `sites/wizard/js/matrix.js`, de bronteksten in `systeem/bronnen/teksten/`, en de openbare starter-repo `govtechnl/onegov3-inkooptafel` (`data/toets.yaml`, `tooling/inkooptafel/toets.py`, `docs/`, `cases/`, `resources/svb/README.md` en de Handreiking Soevereiniteitsprofielen). Niets uit Alkemio.
 Rekenwerk: scripts in `(tijdelijke werkmap, niet in de repository)/werk/` (`k_raster.py`, `d_raster.py`, `seal_raster.py`, `soorten2.py`, `mutaties.py`). `test_matrix.py`: 71 groen.
