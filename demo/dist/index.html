@@ -678,6 +678,12 @@ input::placeholder, textarea::placeholder { color: #6b6b6b; }
 .recent{margin-top:12px}
 .recent__lijst{margin:4px 0 8px;padding-left:20px}
 .recent__lijst li{margin:3px 0}
+/* BIV-tabel: koppen mogen afbreken, niets wordt afgeknipt (Octavian 10 dec). */
+.tabel--biv{table-layout:auto}
+.tabel--biv thead th{white-space:normal;overflow-wrap:anywhere;vertical-align:bottom;line-height:1.25}
+.tabel--biv th:first-child{width:auto}
+.tabel--biv td{white-space:nowrap}
+.tabel--biv .biv-afk{display:block;font-weight:normal;font-size:.8125rem}
 
 </style>
 
@@ -16722,7 +16728,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   // zodat een klik op een keuzelijst of knop niets dichtklapt (wens Octavian 10 dec).
   function sleutelDetails(d, tel) {
     var s = d.querySelector('summary');
-    var k = (d.id || '') + '|' + (s ? s.textContent.replace(/\d+/g, '#').replace(/\s+/g, ' ').trim() : '');
+    var k = (d.id || '') + '|' + (s ? s.textContent.replace(/(^|[^\w-])\d+/g, '$1#').replace(/\s+/g, ' ').trim() : '');
     tel[k] = (tel[k] || 0) + 1;
     return k + '#' + tel[k];
   }
@@ -19501,7 +19507,12 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var redenen = lijstVan(e.redenen);
     // Verplaatst: laat zien waar het vandaan komt (het voorstel van de regels), waar het nu staat en de reden.
     // De technische regelredenen staan dan alleen nog in de tooltip (wens Octavian 10 dec).
+    // Alleen een verplaatsing door de gebruiker telt als "verplaatst". Een gegeven dat door de keuze
+    // "één contract" op het hoogste niveau valt, krijgt alleen een korte uitleg (Octavian 10 dec).
+    var doorSplits = verpl && !verpl.doorGebruiker;
+    if (doorSplits) { verpl = null; }
     var nuId = verpl ? (niveauId(verpl.niveau) || verpl.niveau) : '';
+    if (verpl && nuId === berekendNiveau) { verpl = null; nuId = ''; }
     var lager = !!verpl && rang(nuId) < rang(berekendNiveau);
     var eigenReden = verpl ? String(verpl.reden || '').trim() : '';
     var mistReden = lager && !eigenReden;
@@ -19510,7 +19521,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     var redenCel = verpl
       ? '<strong>' + esc(vanNaar) + '.</strong> ' +
         (eigenReden ? 'Uw reden: ' + esc(eigenReden) : (lager ? '<span class="tekst--fout">Reden ontbreekt nog: een lager niveau vraagt een reden.</span>' : 'Geen reden opgegeven.'))
-      : (redenen.length ? esc(redenen.join(' ')) : 'Geen reden vastgelegd.');
+      : (doorSplits ? '<span class="tn-klein">Valt onder dit contract door uw keuze voor de verdeling over contracten.</span> ' : '') +
+        (redenen.length ? esc(redenen.filter(function (r) { return !/^U verplaatste dit gegeven|^Volgens de regels was dit/.test(r); }).join(' ')) : 'Geen reden vastgelegd.');
     var h = '<tr data-kolom="' + esc(kid) + '"' + (verpl ? ' class="rij--verplaatst"' : '') + '><th scope="row" data-l="Gegeven">' + esc(k.naam) +
       (verpl ? ' <span class="label label--neutraal" title="' + esc(vanNaar) + '">Was ' + esc(niveauInfo(berekendNiveau).label) + '</span>' : '') + '</th>' +
       '<td data-l="Soort">' + esc(soortLabel(k.soort)) + '</td>' +
@@ -19640,7 +19652,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       var vlab = {}; lijstVan(regels().vNiveaus).forEach(function (q) { vlab[q.id] = q.label; });
       function score(n) { return n == null || n === '' ? '<span class="biv-leeg">nog niet bepaald</span>' : '<span class="biv-score">' + esc(n) + '</span> <span class="biv-uitleg">' + esc(schaal[n] || '') + '</span>'; }
       h += '<h3 class="biv-kop">Beschikbaarheid, integriteit en vertrouwelijkheid per soort gegevens</h3>' +
-        '<div class="tabelwrap"><table class="tabel tabel--compact tabel--biv"><thead><tr><th scope="col">Soort gegevens</th><th scope="col">Beschikbaarheid (B)</th><th scope="col">Integriteit (I)</th><th scope="col">Vertrouwelijkheid (V)</th></tr></thead><tbody>' +
+        '<div class="tabelwrap"><table class="tabel tabel--compact tabel--biv"><thead><tr><th scope="col">Soort gegevens</th><th scope="col">Beschikbaarheid<span class="biv-afk">B</span></th><th scope="col">Integriteit<span class="biv-afk">I</span></th><th scope="col">Vertrouwelijkheid<span class="biv-afk">V</span></th></tr></thead><tbody>' +
         soorten.map(function (x) {
           var g = (state.groepen || {})[x] || {};
           var sd = lijstVan(regels().gegevenssoorten).filter(function (q) { return q.id === x; })[0];
@@ -19786,6 +19798,9 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         delete keuzeVerplaats[kid];
         if (doc.activeElement && doc.activeElement.blur) { doc.activeElement.blur(); }
         gaVerder();
+        // De kaart waar het gegeven nu staat gaat open; wat open was blijft open (app.herteken).
+        var nieuweRij = doc.querySelector('tr[data-kolom="' + kid + '"]');
+        for (var dd = nieuweRij ? nieuweRij.parentNode : null; dd && dd !== doc; dd = dd.parentNode) { if (dd.tagName === 'DETAILS') { dd.open = true; } }
         var win = doc.defaultView;
         if (buurId != null && win) {
           var nb = doc.querySelector('tr[data-kolom="' + buurId + '"]');
