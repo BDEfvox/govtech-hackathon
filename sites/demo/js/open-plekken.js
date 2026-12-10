@@ -243,8 +243,10 @@
         var d = null;
         try { d = t ? JSON.parse(t) : null; } catch (e) { /* geen JSON */ }
         if (r.ok && d) return d;
-        var reden = (d && d.fout) || 'de server gaf status ' + r.status;
-        var f = fout(reden + (d && d.fout ? ' (status ' + r.status + ')' : ''), r.ok || r.status >= 500);
+        // 401/403/404: de dienst draait zonder dit onderdeel (bv. net een andere versie); dan wel de opname aanbieden.
+        var zonderOnderdeel = r.status === 401 || r.status === 403 || r.status === 404;
+        var reden = r.status === 404 ? 'de online dienst kent dit onderdeel nu niet' : r.status === 401 || r.status === 403 ? 'de online dienst vraagt nu om aanmelding' : (d && d.fout) || 'de server gaf status ' + r.status;
+        var f = fout(reden + (d && d.fout || zonderOnderdeel ? ' (status ' + r.status + ')' : ''), r.ok || r.status >= 500 || zonderOnderdeel);
         f.code = r.status === 429 ? 'te_veel_verzoeken' : d && d.code;
         throw f;
       });
@@ -538,7 +540,10 @@
   function onthoud(vak) {
     var open = [];
     Array.prototype.forEach.call(vak.querySelectorAll('details[open][data-op-id]'), function (d) { open.push(d.getAttribute('data-op-id')); });
+    var paneelOpen = typeof vak.querySelector === 'function' && !!vak.querySelector('#op-paneel[open]'); // een keuze maken mag het paneel niet dichtklappen
     return function (nieuw) {
+      var p = paneelOpen && typeof nieuw.querySelector === 'function' && nieuw.querySelector('#op-paneel');
+      if (p) p.open = true;
       Array.prototype.forEach.call(nieuw.querySelectorAll('details[data-op-id]'), function (d) { if (open.indexOf(d.getAttribute('data-op-id')) >= 0) d.open = true; });
     };
   }
