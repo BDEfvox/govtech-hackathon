@@ -7,11 +7,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { valideer } from '../src/invoer.js';
 import { maakNodeDeps, REPO } from '../src/node/deps.js';
 import { maakApi } from '../src/api.js';
 import { maakMockProvider } from '../src/ai/provider.js';
-import { valideerAanvraag } from '../src/meetbaar-invoer.js';
+import { valideer, valideerAanvraag } from '../src/meetbaar-invoer.js';
 import { leesToets } from '../src/toets-b.js';
 
 const SITE = path.join(REPO, 'site');

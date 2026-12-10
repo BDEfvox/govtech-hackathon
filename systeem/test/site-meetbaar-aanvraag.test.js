@@ -19,8 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { maakApi } from '../src/api.js';
 import * as bronnen from '../src/bronnen.js';
 import { maakMockProvider } from '../src/ai/provider.js';
-import { valideerAanvraag, LIMIETEN } from '../src/meetbaar-invoer.js';
-import { GEGEVENSSOORTEN } from '../src/invoer.js';
+import { valideerAanvraag, LIMIETEN, GEGEVENSSOORTEN } from '../src/meetbaar-invoer.js';
 
 const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(SYSTEEM, '..');

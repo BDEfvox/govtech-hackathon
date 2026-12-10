@@ -962,11 +962,13 @@ export function beoordeelVoorstel(meetbaar, voorstelId, { oordeel, waarde, alter
   if (!OORDELEN.includes(oordeel)) throw new MeetbaarFout('ongeldig_oordeel', `Oordeel moet ${OORDELEN.join(', ')} zijn, niet: ${String(oordeel)}`);
   const wie = verplicht(door, 'door');
   const tijd = tijdstip(nu);
+  const heeftWaarde = waarde !== undefined && waarde !== null && waarde !== '';
   const kiestAlternatief = alternatief !== undefined && alternatief !== null;
   if (kiestAlternatief && oordeel !== 'andere-waarde') throw new MeetbaarFout('ongeldige_invoer', '"alternatief" hoort alleen bij het oordeel "andere-waarde".');
+  if (heeftWaarde && oordeel !== 'andere-waarde') throw new MeetbaarFout('ongeldige_invoer', '"waarde" hoort alleen bij het oordeel "andere-waarde".');
   let nieuw;
   if (kiestAlternatief) {
-    if (waarde !== undefined && waarde !== null && waarde !== '') throw new MeetbaarFout('ongeldige_invoer', 'Geef "waarde" of "alternatief", niet allebei.');
+    if (heeftWaarde) throw new MeetbaarFout('ongeldige_invoer', 'Geef "waarde" of "alternatief", niet allebei.');
     const lijst = v.alternatieven ?? [];
     if (!Number.isInteger(alternatief) || alternatief < 0 || alternatief >= lijst.length) {
       throw new MeetbaarFout('ongeldig_alternatief', lijst.length ? `"alternatief" moet een geheel getal van 0 tot en met ${lijst.length - 1} zijn.` : 'Dit voorstel heeft geen alternatieven.');
