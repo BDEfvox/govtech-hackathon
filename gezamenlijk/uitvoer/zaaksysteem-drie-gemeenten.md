@@ -1,0 +1,125 @@
+# Gezamenlijke inkoop: Zaaksysteem voor Den Haag, Rijswijk en Leidschendam-Voorburg (voorbeeld)
+
+**Status: teamvoorstel, Kantoor stelt vast.** Gemaakt door `gezamenlijk/bundel.py`; deterministisch, geen taalmodel. Niet getoetst door een jurist of inkoopdeskundige.
+
+- Applicatiefamilie: `zaaksysteem` (gedeelde classificatie, `seal-formule/applicatiefamilies.yaml`)
+- Tendersoort: `ict-zaak`
+- Penvoerder: Gemeente Den Haag
+
+## 1. Niveau per deelnemer
+
+| Deelnemer | K | D | SEAL-eis | Streef | Afwijking van de gedeelde classificatie |
+|---|---|---|---|---|---|
+| Gemeente Den Haag | K2 | D3 | 3 | 4 | geen |
+| Gemeente Rijswijk | K2 | D3 | 3 | 3 | vervangtijd_band: Exit is in 2026 geoefend; vervangen kan binnen 3 maanden (aanname voor het voorbeeld). (vastgesteld door CISO gemeente Rijswijk (rol)) Zelfde SEAL-eis als de gedeelde classificatie. |
+| Gemeente Leidschendam-Voorburg | K2 | D3 | 3 | 4 | geen |
+
+Regels: G-GEDEELD. Elke deelnemer begint bij dezelfde gedeelde classificatie van de applicatiefamilie. Zo hoeft niet elke organisatie het wiel opnieuw uit te vinden (VNG-positionpaper oktober 2025: gezamenlijke criteria). G-AFWIJKING. Een deelnemer mag afwijken van de gedeelde classificatie, maar alleen met een reden en een naam of rol die het vaststelt. Een afwijking naar beneden wordt apart gemeld, zodat het Kantoor kan nagaan of de gedeelde classificatie klopt.
+
+## 2. Percelen
+
+Alle deelnemers komen op SEAL 3: één perceel, geen splitsing nodig.
+
+G-ZWAKSTE-SCHAKEL. Een gedeelde omgeving (zelfde tenant, zelfde beheer, zelfde leverancier) is zo sterk als de zwakste schakel. Daarom geldt per perceel het hoogste SEAL-niveau van de deelnemers in dat perceel. Niemand gaat omlaag.
+
+G-PERCELEN. Aanbestedingswet 2012 art. 1.5 lid 3: een opdracht wordt in percelen verdeeld, tenzij de aanbestedende dienst dat niet passend acht en dat motiveert. Hebben deelnemers verschillende niveaus, dan stelt de tool een perceel per niveau voor, zodat niemand betaalt voor een niveau dat hij niet nodig heeft. Kiest de penvoerder toch één perceel, dan is een motivering verplicht.
+
+- **Perceel 1**, SEAL 3: Gemeente Den Haag, Gemeente Rijswijk, Gemeente Leidschendam-Voorburg (72 eisen uit de bibliotheek, plus 5 voor gezamenlijke inkoop)
+
+## 3. Eisen voor de aanbesteding als geheel
+
+| Eis | Vorm | Tekst | Bron |
+|---|---|---|---|
+| `g-samenwerkingsovereenkomst` Overeenkomst tussen de deelnemers | intern | De deelnemers leggen vóór publicatie vast wie de procedure beheert (penvoerder), hoe de verantwoordelijkheid is verdeeld en wie welke overeenkomst sluit. | [Aanbestedingswet 2012 art. 2.11a](https://wetten.overheid.nl/jci1.3:c:BWBR0032203&artikel=2.11a) |
+| `g-deelnemers-in-aankondiging` Alle deelnemers en mogelijke toetreders in de aankondiging | aankondiging | De aankondiging noemt uitdrukkelijk alle deelnemers en de organisaties die later mogen aansluiten. Wie er niet in staat, kan niet afnemen. | [Aanbestedingswet 2012 art. 2.140 lid 1](https://wetten.overheid.nl/jci1.3:c:BWBR0032203&artikel=2.140) |
+
+Niet van toepassing:
+
+- `g-percelen-motivering` Motivering van de perceelindeling: Alle deelnemers hebben hetzelfde niveau; er is niets te motiveren over percelen.
+
+## 4. Perceel 1 (SEAL 3): eisen voor gezamenlijke inkoop
+
+| Eis | Vorm | Tekst | Bron |
+|---|---|---|---|
+| `g-gegevens-gescheiden` Gegevens per deelnemer gescheiden | pve | Leverancier houdt de gegevens van elke deelnemer logisch gescheiden, toont dat aan bij oplevering en jaarlijks, en geeft een deelnemer nooit toegang tot gegevens van een andere deelnemer zonder schriftelijke opdracht van die andere deelnemer. | [AVG art. 32 lid 1 (passende technische maatregelen) en art. 28 lid 3 sub c](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679) |
+| `g-verwerker-per-deelnemer` Verwerkersafspraken per deelnemer | contract | Leverancier sluit met elke deelnemer een eigen verwerkersovereenkomst, of met de gemeenschappelijke regeling als die verwerkingsverantwoordelijke is. Bij gezamenlijke verantwoordelijkheid leggen de deelnemers hun rollen vast. | [AVG art. 28 lid 3 en art. 26](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679) |
+| `g-melding-per-deelnemer` Incidenten aan elke getroffen deelnemer melden | contract | Leverancier meldt een inbreuk of incident zonder onredelijke vertraging aan elke deelnemer van wie gegevens of diensten zijn getroffen, niet alleen aan de penvoerder. | [AVG art. 33 lid 2](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679) |
+| `g-exit-per-deelnemer` Elke deelnemer kan los uittreden | contract | Elke deelnemer kan los overstappen en krijgt dan zijn eigen gegevens in een open, gangbaar formaat terug, zonder dat de andere deelnemers mee moeten en zonder overstapkosten buiten wat de Data Act toestaat. | [Data Act (Verordening (EU) 2023/2854) hoofdstuk VI, art. 23, 25 en 29](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32023R2854) |
+| `g-sleutels-per-deelnemer` Eigen sleutels per deelnemer | pve | Elke deelnemer beheert zijn eigen versleutelingssleutels. Intrekken van de sleutels door één deelnemer maakt alleen diens gegevens onleesbaar. | [EU Cloud Sovereignty Framework, SEAL-3 (zie eis versleuteling-3 in contracten/regels/eisen.yaml); AVG art. 32 lid 1 sub a](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679) |
+
+Eisen uit de bibliotheek: 72 gekozen (waarvan 35 kern-eisen), 69 afgevallen met reden. Volledige lijst: `contracten/regels/selecteer.py` met niveau 3, tendersoort `ict-zaak` en 3 organisaties.
+
+| Eis | Titel | Bron |
+|---|---|---|
+| `begrippen` | Begrippen | redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md); contracten-A M1; contracten-B D0; eisen.md N-3 en definitieblok; formule-leverancier-loopholes A.1; AVG art. 48 (Buitenlands Bevel) |
+| `antiomzeiling` | Geen omzeiling | redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md); formule-leverancier-loopholes AB-1; contracten-A M10 (bewijslast); eisen.md N-15 |
+| `voorwerp` | Voorwerp van de overeenkomst | Den Haag conceptovereenkomst e-depot art. 2; Aanbestedingswet 2012 art. 1.10; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M19 en M36, contracten-B 1) |
+| `rangorde` | Rangorde van documenten | Den Haag conceptovereenkomst e-depot art. 2.5; ESB eis 52; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M9, contracten-B 12) |
+| `duur` | Duur | ESB par. 1.4; Den Haag conceptovereenkomst e-depot art. 3; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M31) |
+| `voorwaarden` | Toepasselijke voorwaarden | ESB par. 2.7.7; Den Haag conceptovereenkomst e-depot art. 21; ARBIT-2022 (alleen op naam); redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M22, contracten-B 11, eisen.md N-6 en N-11) |
+| `verwerkersrelatie` | Verwerkersrelatie | AVG art. 28 lid 3; ESB eis 52 en par. 2.7.8; GIBIT 2025 art. 31; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M28, contracten-B 15) |
+| `doelbinding` | Gebruik van gegevens | AVG art. 28 lid 3 onder a; ESB eis 53; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M18, contracten-B 19, eisen.md N-10 en N-13) |
+| `telemetrie` | Telemetrie en servicegegevens | redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (eisen.md N-2; contracten-A M18; formule-leverancier-loopholes D-10, B-4) |
+| `geheimhouding` | Geheimhouding | GIBIT 2025 art. 19; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M26) |
+| `locatie-2` | Plaats van verwerking | EU Cloud Sovereignty Framework, SEAL-2 en SOV-3; AVG art. 44 t/m 46; GIBIT 2025 kent geen artikel over de locatie van data (art. 25 betreft de Software Bill of Materials); redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M6, contracten-B 16) |
+| `beveiliging-1` | Informatiebeveiliging | ESB document 15 (ISO 27001), eis 54 en eis 56; AVG art. 32; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M29) |
+| `incidenten` | Beveiligingsincidenten | ESB eis 55; AVG art. 33 lid 2; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M17) |
+| `versleuteling-3` | Versleuteling en sleutelbeheer | EU Cloud Sovereignty Framework, SEAL-3 en SOV-3, SOV-4; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M2, contracten-B 2 en 4) |
+| `backup` | Back-up en herstel | AVG art. 32 lid 1 onder c (herstelvermogen, wettelijk); de concrete waarden (4 uur, 1 werkdag, jaarlijkse test) komen uit ESB eis 67 en zijn geen wet; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M30) |
+| `personeel` | Personeel en beheer | EU Cloud Sovereignty Framework, SEAL-3 en SOV-4; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M13, contracten-B 18, eisen.md N-17) |
+| `audit-2` | Controle en audits | GIBIT 2025 art. 28; AVG art. 28 lid 3 onder h; EU Cloud Sovereignty Framework, SOV-7; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M11, contracten-B 27) |
+| `bewijs` | Bewijs en toetsing | redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (formule-leverancier-loopholes AB-4 en B-1 t/m B-6; eisen.md N-16; contracten-B 26) |
+| `beschikbaarheid` | Beschikbaarheid | ESB eis 69; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M30) |
+| `helpdesk` | Ondersteuning en afspraken | ESB eis 66 en 68; Den Haag conceptovereenkomst e-depot art. 19; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M35, contracten-B 20, eisen.md N-4) |
+| `logboek` | Logboek van toegang | redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (eisen.md N-1; contracten-A M2 lid 5) |
+| `toegang` | Toegang tot de gegevens | redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (formule-leverancier-loopholes D-8, D-25; contracten-A M1 en M2) |
+| `verzoeken` | Verzoeken van buitenlandse autoriteiten | AVG art. 48; EU Cloud Sovereignty Framework, SOV-2; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M4, contracten-B 3 en 5) |
+| `conflict-van-recht` | Buitenlands recht en overmacht | redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (eisen.md N-6 en N-11; formule-leverancier-loopholes AB-6; contracten-A M22 lid 4; contracten-B 6) |
+| `meldplichten` | Meldplichten | redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (formule-leverancier-loopholes AB-3; eisen.md N-7; contracten-A M4; contracten-B 3) |
+| `opschortingsmiddel` | Geen uitschakeling op afstand | redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (eisen.md N-5; contracten-B 11 en 17; formule-leverancier-loopholes D-14, D-15) |
+| `jurisdictie-3` | Zeggenschap en rechtsmacht | EU Cloud Sovereignty Framework, SEAL-3, SOV-1 en SOV-2; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M3, contracten-B 13, eisen.md N-15) |
+| `zeggenschap` | Wijziging van zeggenschap | EU Cloud Sovereignty Framework, SOV-1; ESB eis 13 (overname); redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M5, contracten-B 14, eisen.md N-12) |
+| `kettingbeding` | Doorleggen aan onderaannemers | redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (formule-leverancier-loopholes AB-2; contracten-A M7; contracten-B 15) |
+| `subverwerkers-2` | Subverwerkers en onderaannemers | AVG art. 28 lid 2 en 4; EU Cloud Sovereignty Framework, SOV-5; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M7, contracten-B 15) |
+| `keten-3` | Inzicht in de keten | GIBIT 2025 art. 25; EU Cloud Sovereignty Framework, SOV-5; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M21) |
+| `dataoverdracht` | Overdracht van gegevens | ESB eis 12; GIBIT 2025 art. 22; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M15, contracten-B 29) |
+| `exitplan-3` | Exitplan | ESB eis 13; GIBIT 2025 art. 29; Rijksoverheid cloudbeleid 3 juli 2026; EU Cloud Sovereignty Framework, SOV-4; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M16, contracten-B 7 en 22) |
+| `vernietiging` | Vernietiging van gegevens | AVG art. 28 lid 3 onder g; GIBIT 2025 art. 22; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M15) |
+| `prijs` | Prijs en facturering | Den Haag conceptovereenkomst e-depot art. 4 en 5; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M32) |
+| `aansprakelijkheid` | Aansprakelijkheid en verzekering | GIBIT 2025 art. 17 en 18; ESB par. 3.6.1; redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M10, contracten-B 21, eisen.md N-9) |
+| `sancties` | Sancties | redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M10; eisen.md N-8; formule-leverancier-loopholes AB-5 S-1 t/m S-6) |
+| `overdracht` | Overdracht van de overeenkomst | redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (eisen.md N-12; contracten-B 14; formule-leverancier-loopholes AB-3 lid 3) |
+| `beeindiging-2` | Opzegging en ontbinding | GIBIT 2025 art. 27; EU Cloud Sovereignty Framework (niveau als kern van de opdracht); redteam 9 dec 2026 (contracten-A, contracten-B, eisen.md, formule-leverancier-loopholes.md) (contracten-A M8, contracten-B 6) |
+| `ict-exit-data-act` | Overstappen naar een andere aanbieder | Data Act, Verordening (EU) 2023/2854 art. 23 t/m 25 en 29 |
+| `ict-subverwerkers` | Subverwerkers en wijzigingen | AVG art. 28 lid 2 en 4 |
+| `ict-beschikbaarheid` | Beschikbaarheid, herstel en servicecredits | GIBIT 2025 (service levels); NIS2-richtlijn (EU) 2022/2555 art. 21 lid 2 onder c (bedrijfscontinuïteit) |
+| `ict-escrow` | Broncode-escrow en continuïteit | Den Haag conceptovereenkomst e-depot art. 16 (continuïteitsmaatregelen); Burgerlijk Wetboek art. 6:248 |
+| `ict-open-standaarden` | Open standaarden | Forum Standaardisatie, pas-toe-of-leg-uit-lijst; Aanbestedingswet 2012 art. 2.76 (technische specificaties) |
+| `ict-toegankelijkheid` | Digitale toegankelijkheid | Besluit digitale toegankelijkheid overheid art. 2; Richtlijn (EU) 2016/2102 |
+| `arch-bewaren-vernietigen` | Bewaren, vernietigen en overbrengen van archiefbescheiden | Archiefwet 1995 art. 3 en 12 |
+| `woo-publicatie` | Ondersteuning van actieve en passieve openbaarmaking | Wet open overheid art. 2.1, 3.1 en 5.1 |
+| `ict-telemetrie-uitgaand` | Telemetrie, diagnostiek en servicegegevens | Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd |
+| `ict-geen-uitschakeling` | Geen uitschakeling op afstand en een licentie die niet kan vervallen | Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd |
+| `ict-noodtoegang-support` | Ondersteuning en noodtoegang | Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd |
+| `ict-toegangslogging` | Vastlegging van alle toegang door Leverancier | Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd |
+| `ict-sleutels-hsm` | Sleutels, HSM en sleutelketen | Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd |
+| `ict-step-in` | Overname van de dienst, het beheer en de sleutels | Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd |
+| `ict-product-einde-ondersteuning` | Einde van een product en einde van ondersteuning | Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd |
+| `sanctiebestendigheid` | Bestendigheid tegen sancties en blokkades | Executive Order 14203 (Federal Register, 90 FR 9369, 12 februari 2025); VNG position paper digitale autonomie (oktober 2025); Rijksoverheid, Visie Digitale autonomie (12 december 2025) |
+| `buitenlandse-bevelen` | Buitenlandse bevelen en de CLOUD Act | AVG art. 48; Amerikaanse CLOUD Act (2018); FISA Section 702; EU Cloud Sovereignty Framework, SOV-2 |
+| `combinatievorming` | Combinaties en onderaanneming toestaan | Gids Proportionaliteit (2016), combinatievorming en percelen; Aanbestedingswet 2012 (onderaanneming, niet op artikel gecontroleerd); EU Cloud Sovereignty Framework, SOV-5 |
+| `percelen-datacompartiment` | Percelen per datacompartiment | Gids Proportionaliteit (2016), percelen; Aanbestedingswet 2012 art. 1.10 en 1.10a (niet op artikel gecontroleerd voor 1.10a) |
+| `marktconsultatie` | Marktconsultatie bij zware eisen | Gids Proportionaliteit (2016), marktconsultatie; Commissie, Commission advances cloud sovereignty through strategic procurement (17 april 2026); Aanbestedingswet 2012 |
+| `groeipad-seal` | Groeipad naar een hoger SEAL-niveau binnen de looptijd | Toezichthouders ACM, AFM, AP, DNB en RDI, De route naar digitale autonomie (10 juli 2026); EU Cloud Sovereignty Framework |
+| `gunning-soevereiniteit` | Gunningscriterium soevereiniteit boven het minimum | Toezichthouders, De route naar digitale autonomie (10 juli 2026); HSF Kramer over de conceptverordening Europese aanbestedingen (september 2026); VNG position paper (oktober 2025); EU Cloud Sovereignty Framework |
+| `exit-portabiliteit` | Exit en portabiliteit met open standaarden | VNG position paper (oktober 2025); toezichthouders, De route naar digitale autonomie (10 juli 2026); Data Act hoofdstuk VI; GIBIT 2025 art. 22; EU Cloud Sovereignty Framework, SOV-4 |
+| `dpf-onafhankelijk` | Geen afhankelijkheid van het Data Privacy Framework | Europees Gerecht, Latombe tegen Commissie (uitspraak 2025); AVG art. 44 tot 46; EU Cloud Sovereignty Framework, SOV-3 |
+| `ketenafhankelijkheid-laag` | Afhankelijkheden per laag en niet-EU-aandeel | Commissiekader Sovereign Cloud (SEAL), de acht doelstellingen; Commission advances cloud sovereignty through strategic procurement (17 april 2026); SAP News over Bleu (maart 2026) |
+| `bewijs-actueel` | Actueel bewijs en jaarlijkse herijking | ANSSI, lijst gekwalificeerde SecNumCloud-diensten; Commissiekader Sovereign Cloud (SEAL); Brookings over FISA 702 |
+| `europese-jurisdictie-uitsluiting` | Europese jurisdictie als toelatingseis bij vitale diensten | Toezichthouders, De route naar digitale autonomie (10 juli 2026); Aanbestedingswet 2012 art. 1.10 (proportionaliteit); Rijksoverheid cloudbeleid (3 juli 2026) |
+| `bijlage-a` | Bijlage A: Gegevens in dit contract | Eigen opzet; redteam 9 dec 2026 (contracten-A M19, contracten-B 1) |
+| `bijlage-b` | Bijlage B: Verwerkersovereenkomst (kern) | AVG art. 28 lid 3; ESB eis 52; redteam 9 dec 2026 (contracten-A M28, contracten-B 12 en 15) |
+| `bijlage-c` | Bijlage C: Service levels | ESB eis 66 t/m 69; redteam 9 dec 2026 (contracten-A M29 en M30) |
+| `bijlage-d` | Bijlage D: Subverwerkers en locaties | AVG art. 28 lid 2; GIBIT 2025 art. 25; redteam 9 dec 2026 (contracten-A M33) |
+| `bijlage-e` | Bijlage E: Soevereiniteitsverklaring | EU Cloud Sovereignty Framework, SOV-1 t/m SOV-5; redteam 9 dec 2026 (contracten-A M12, eisen.md N-7) |
+| `bijlage-f` | Bijlage F: Exitplan | ESB eis 13; GIBIT 2025 art. 29; redteam 9 dec 2026 (contracten-A M16 en M34, contracten-B 22) |

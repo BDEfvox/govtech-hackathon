@@ -1311,10 +1311,8 @@
     } catch (e) { /* geen niveau tonen */ }
     return '';
   }
-  function soortOptieTekst(s) {
-    var n = niveauLabelVoorSoort(s.id, ctx.state);
-    return s.label + (n ? ' - ' + n : '');
-  }
+  // Alleen de naam van de soort; het SEAL-niveau geldt voor de hele tender en staat op stap 4 (wens Octavian 10 dec).
+  function soortOptieTekst(s) { return s.label; }
 
   function afstand(a, b, max) {
     if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -1450,10 +1448,9 @@
     var p;
     try { p = ind.profiel(state); } catch (e) { return ''; }
     var voorbeeld = /^Voorbeeld:/.test((state.aankoop || {}).naam || '');
-    return '<div class="profiel" id="gegevens-profiel">' +
-      (voorbeeld ? '<p class="profiel__voorbeeld"><span class="casussen__label">Voorbeeld</span> ' + esc(String(state.aankoop.naam).replace(/^Voorbeeld: /, '')) + '</p>' : '') +
-      // Het niveau komt uit de matrix op stap 4; het oude B/I/V-profiel tonen we hier niet meer (minder codes).
-      '</div>';
+    // Het oude B/I/V-profiel tonen we niet meer; zonder voorbeeld blijft er niets over, dus ook geen leeg vak.
+    if (!voorbeeld) return '';
+    return '<p class="profiel__voorbeeld"><span class="casussen__label">Voorbeeld</span> ' + esc(String(state.aankoop.naam).replace(/^Voorbeeld: /, '')) + '</p>';
   }
 
   function soortenHulpHtml() {

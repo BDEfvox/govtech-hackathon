@@ -1,6 +1,6 @@
 // Eisenset en rapport op de site van 9 december (js/eisenrapport.js): bron per eis, reden per afvaller, bijlagen, Word.
 global.CS = {};
-['tendersoorten', 'organisaties', 'casussen', 'matrix-regels', 'matrix', 'tenderniveau', 'selectieregels', 'selectie', 'register', 'bijlagen-data', 'eisendatabase', 'docx', 'eisenrapport']
+['tendersoorten', 'organisaties', 'casussen', 'matrix-regels', 'matrix', 'tenderniveau', 'selectieregels', 'selectie', 'register', 'bijlagen-data', 'eisendatabase', 'docx', 'contractopmaak', 'eisenrapport']
   .forEach(function (f) { require('../js/' + f + '.js'); });
 var fout = 0;
 function is(naam, ok) { if (ok) console.log('ok   ' + naam); else { fout++; console.log('MIS  ' + naam); } }
@@ -12,11 +12,17 @@ is('gekozen + afgevallen = 141', s.eisen.length + s.alleAfvallers.length === 141
 is('elke gekozen eis heeft een bron', s.eisen.every(function (e) { return String(e.bron).trim(); }));
 is('elke afgevallen eis heeft een reden', s.alleAfvallers.every(function (a) { return String(a.reden || '').trim(); }));
 var h = CS.eisenRapport.html(st, false);
-['Bron:', 'Eisen die voor deze tender niet gelden', 'Bijlage A', 'Bijlage B', 'Bijlage C', 'Bijlage D', 'Welke oplossingen passen', 'Gemeente Den Haag', 'Demo:'].forEach(function (t) {
+['Bron:', 'Eisen die voor deze tender niet gelden', 'Verantwoording I.', 'Verantwoording II.', 'Verantwoording III.', 'Verantwoording IV.', 'Welke oplossingen passen', 'Gemeente Den Haag', 'Demo:'].forEach(function (t) {
   is('rapport bevat "' + t + '"', h.indexOf(t) >= 0);
 });
 is('Word-bestand is een zip', (function () { var b = CS.eisenRapport.docxBytes(st); return b && b[0] === 0x50 && b[1] === 0x4b; })());
-is('huisstijl Den Haag', CS.eisenRapport.huisstijl(st).kleur === '1160A0');
+is('huisstijl Den Haag', CS.eisenRapport.huisstijl(st).kleur === '238541' && CS.eisenRapport.huisstijl(st).font === 'Georgia' && CS.eisenRapport.huisstijl(st).fontKop === 'Arial');
+// Huisstijl in de demo = officiele waarden met bron in database/huisstijlen.json.
+var HSDB = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'database', 'huisstijlen.json'), 'utf8'));
+is('huisstijl gelijk aan database/huisstijlen.json (kleur, letter) met bron per waarde', Object.keys(HSDB).every(function (n) {
+  var org = n === 'Rijksoverheid' ? 'Ministerie van BZK' : n, h = CS.eisenRapport.huisstijl({ aankoop: { organisatie: org, organisatieGroep: n === 'Rijksoverheid' ? 'ministerie' : 'gemeente' } }), d = HSDB[n];
+  return h.naam === n && h.kleur === d.kleur && h.kleur2 === d.kleur2 && h.font === d.font && h.fontKop === d.font_kop && d.bron_per_waarde.kleur.bron && d.bron_per_waarde.font.bron && d.logo === 'geen';
+}));
 var a = CS.eisenRapport.selectie(st), b = CS.eisenRapport.selectie(st);
 is('deterministisch', JSON.stringify(a.ruw) === JSON.stringify(b.ruw));
 is('zes casussen, waaronder Den Haag, een ministerie en Amsterdam', CS.casussen.length === 6 && CS.casussen.some(function (c) { return c.organisatieGroep === 'ministerie'; }) && CS.casussen.some(function (c) { return c.organisatie === 'Amsterdam'; }) && CS.casussen[0].organisatie === 'Den Haag');
@@ -51,4 +57,16 @@ var ggd = CS.eisenRapport.selectie({ aankoop: { tender: 'ict-werkplek', scope: '
 var bag = CS.eisenRapport.selectie({ aankoop: { tender: 'ict-saas', organisatie: 'Purmerend', organisatieGroep: 'gemeente' }, groepen: { persoonsgegevens: {}, openbaar: {} }, kolommen: [] });
 is('GGD-HN standaardsoftware: SEAL 2 en 62 eisen (gelijk aan selecteer.py)', ggd.niveau.eis === 2 && ggd.eisen.length === 62);
 is('BAG en GGD-HN: zelfde niveau, andere set', bag.niveau.eis === 2 && bag.eisen.map(function (e) { return e.id; }).join() !== ggd.eisen.map(function (e) { return e.id; }).join());
+// Contracttekst: geen open invulvelden {{...}} en contractbijlagen zonder nummer ervoor (vraag Octavian: "waar komt bijlage 4 vandaan").
+var vol = CS.eisenRapport.html(st, true);
+is('contracttekst zonder {{...}}', vol.indexOf('{{') < 0 && vol.indexOf('SEAL-3 (Technological Sovereignty)') >= 0);
+is('contractbijlagen A-F niet genummerd', /<ul class="r-eisen r-bijlagen">/.test(vol) && !/<ol class="r-eisen"><li><strong>Bijlage A/.test(vol));
+
+// Contractopmaak naar echte conceptovereenkomsten (TenderNed): Den Haag, Amsterdam, Rijk.
+['Den Haag', 'Amsterdam', 'Rijksoverheid'].forEach(function (n) {
+  var o = CS.contractOpmaak.voor(n, { wie: 'Ministerie van BZK', kort: n, naam: 'X', datum: '1 januari 2027', kleur: '000000', kenmerk: 'K', niveauZin: 'z;', voorwaarden: 'v', demoRegel: 'd' });
+  is('contractopmaak ' + n + ': voorblad, aanhef, ondertekening en TenderNed-bron', o && o.voor.length > 5 && o.na.length >= 3 && /tenderned\.nl/.test(o.bron.url) && o.voetregels.some(function (v) { return /Paraaf/.test(v); }));
+});
+is('geen opmaak voor organisatie zonder voorbeeldstuk', CS.contractOpmaak.voor('Rotterdam', {}) === null);
+is('kenmerk vast per tender', CS.contractOpmaak.kenmerk('Den Haag', 'X', 2026) === CS.contractOpmaak.kenmerk('Den Haag', 'X', 2026));
 if (fout) { console.log(fout + ' test(s) mislukt'); process.exit(1); } else console.log('alle tests geslaagd');

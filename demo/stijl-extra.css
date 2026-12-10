@@ -128,7 +128,7 @@ table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 
   body.print-rapport #print-vak{display:block!important}
   #print-vak .e-rapport{margin:0;padding:0;border:0;box-shadow:none;font-size:9.5pt;line-height:1.35}
   /* Uitdeelversie: geen toelichting per eis, eisen en afvallers in twee kolommen. Reden staat in Word en CSV. */
-  #print-vak .r-reden,#print-vak .r-meerbron{display:none}
+  #print-vak .r-reden,#print-vak .r-meerbron,#print-vak .r-eistekst{display:none}
   #print-vak .r-eisen,#print-vak .r-afvallers{columns:2;column-gap:18px}
   #print-vak .r-eisen li,#print-vak .r-afvallers li{break-inside:avoid;margin-bottom:3px}
   #print-vak h2{font-size:13pt;margin:12px 0 4px}#print-vak h3{font-size:10.5pt;margin:8px 0 2px}
@@ -148,3 +148,19 @@ table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 
 .snelroute .tussenkop{margin-top:0}
 
 .casussen__label{white-space:nowrap}
+/* Huisstijl per organisatie: koppen in de koptekstletter (Den Haag: Arial, broodtekst Georgia); kleuren ook op papier. */
+.e-rapport h1,.e-rapport h2,.e-rapport h3,.r-org{font-family:var(--kopletter,inherit)}
+.e-rapport{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+/* Altijd licht: invoervelden, keuzelijsten en tekstvakken volgen de achtergrond van de site, niet de donkere modus van het systeem (wens Octavian 10 dec). */
+:root { color-scheme: light only; }
+input, select, textarea, option, optgroup, .invoer, .keuze, .zoeklijst__opties {
+  background-color: #fff; color: #1b1b1b; color-scheme: light;
+}
+input::placeholder, textarea::placeholder { color: #6b6b6b; }
+/* De eis zelf (contracttekst uit de database) onder de titel, daarna waarom. */
+.r-eistekst{margin:6px 0 4px;padding-left:12px;border-left:3px solid #ccc}
+.r-eistekst p{margin:4px 0}
+.r-eisen .r-reden{display:block;margin-top:2px}
+@media print{.r-eistekst{display:none}}
+.r-eisen .r-reden + br{display:none}

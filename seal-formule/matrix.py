@@ -164,6 +164,11 @@ def familie(naam):
     f = FAMILIES["families"].get(naam)
     if f is None:
         raise KeyError(f"onbekende applicatiefamilie {naam!r}; kies uit {sorted(FAMILIES['families'])}")
+    return uitkomst_velden(naam, f)
+
+
+def uitkomst_velden(naam, f):
+    """Zelfde berekening als familie(), voor een familie met eigen afwijkingen (gezamenlijk/bundel.py)."""
     v = {f"V{i}": "nee" for i in range(1, 9)}
     v.update({x: "ja" for x in f.get("v_ja", [])})
     v.update({x: "weet-ik-niet" for x in f.get("v_weet_niet", [])})

@@ -42,10 +42,28 @@ flowchart TD
 5. **SMART-eisen.** De site haalt uit de database de goedgekeurde SMART-eisen die bij de richtlijnen en het SEAL-niveau horen. Brede richtlijnen worden zo concrete, toetsbare eisen. **Spreken een SEAL-eis en een functionele eis elkaar tegen (lijnrecht tegenover elkaar), dan wint altijd de SEAL-eis.**
 6. **Sjabloon.** De eisen komen in een contractsjabloon.
 7. **Aanpassen met reden.** Ambtenaren en juristen kunnen een eis toevoegen (+) of weghalen (−), altijd met een reden: **tenderspecifiek** of **fout in het systeem** (dan moet het overal anders).
-8. **Naar het Kantoor.** Het Kantoor beoordeelt eisen op rechtmatigheid en beslist of een wijziging in de database voor iedereen komt.
+8. **Naar het Kantoor (volgende stap, niet gebouwd).** Het Kantoor beoordeelt eisen op rechtmatigheid en beslist of een wijziging in de database voor iedereen komt.
 9. **Printen / definitief maken.** Kan altijd zodra elke eis rechtmatig is. Dit hoeft niet elke keer langs het Kantoor.
 
-## Het Kantoor
+## Wat is echt gebouwd (stand 10 dec 2026)
+
+| Stap | Waar | Motivering die de gebruiker ziet |
+|---|---|---|
+| 1–2 Tender beschrijven | `demo/` (site zonder server), keuzelijst met 81 tendersoorten met gegevens of ICT (`demo/js/alleen-ict.js`) | Voorbeelden met herkomst (TenderNed-nummer) |
+| 3 Gegevens D1–D4 en kritikaliteit K1–K4 | `demo/js/indeling.js` (alleen kolomkoppen), `seal-formule/kd-per-soort.yaml` | Per gegevenssoort en per K-vraag de reden |
+| 4 Matrix → SEAL | `demo/js/tenderniveau.js`, `seal-formule/MATRIX-K-D.md` | "Waarom dit niveau" in rapport; afwijken kan met verplichte onderbouwing (brief: afwijken mag met onderbouwing) |
+| 5 SMART-eisen uit database | `database/eisen.sqlite` + `database/csv/` (141 eisen, elk met bron-URL en reden; PR 51), regels `contracten/regels/selectie.yaml` | Bron per eis; elke eis die afvalt heeft een reden |
+| 5 SEAL-eis wint | `demo/js/eisenrapport.js`: een SEAL-eis kan niet weg met "alleen voor deze tender" | Tekst bij de knop |
+| 6 Sjabloon | Word in huisstijl per organisatie (`demo/js/docx.js`, `database/huisstijlen.json`) | Rapport + bijlagen |
+| 7 Aanpassen met reden | `demo/js/eisenrapport.js` (weghalen/toevoegen, reden verplicht) | Hoofdstuk "Aanpassingen met reden" in rapport, Word en CSV |
+| 8 Kantoor | Niet gebouwd (idee) | "Voorstel voor het Kantoor" in het rapport |
+| 9 Printen | Print, Word, CSV, JSON in de demo | Volledig rapport met bronnen |
+
+Status van de eisen: 18 gevonden in een openbare bron, 123 afgeleid door het projectteam en nog niet getoetst door een jurist. Een mens (ambtenaar of jurist) blijft verantwoordelijk; geen taalmodel beslist.
+
+## Het Kantoor (volgende stap, niet gebouwd)
+
+- Dit is een idee voor na de hackathon. In de demo staat een aanpassing met reden "fout in het systeem" in het rapport als *voorstel voor het Kantoor*; er is geen Kantoor-functie gebouwd.
 
 - Kantoor: centrale juristeninstantie, beoordeelt eisen op rechtmatigheid.
 - Kijkt elke ochtend naar nieuwe wetten, AMvB's, wetswijzigingen en jurisprudentie. Technische basis: *Wetwacht* (draft PR 14); Wetwacht stelt alleen voor, een jurist beslist.

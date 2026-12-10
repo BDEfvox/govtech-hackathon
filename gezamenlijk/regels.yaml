@@ -1,0 +1,115 @@
+# Bonus C3: gezamenlijke inkoop door meerdere organisaties. Leesbare regels, geen taalmodel.
+# bundel.py past ze toe; test_gezamenlijk.py zet ze vast. Licentie: CC BY 4.0.
+# Status: teamvoorstel. Niet getoetst door een jurist of inkoopdeskundige.
+versie: 1
+licentie: CC BY 4.0
+label: "teamvoorstel, Kantoor stelt vast"
+
+# Welke tendersoort hoort bij een applicatiefamilie (seal-formule/applicatiefamilies.yaml).
+# Een deelnemer kan de familie niet wijzigen; de tendersoort kan in de invoer worden overschreven.
+familie_tendersoort:
+  zaaksysteem: ict-zaak
+  burgerzaken-brp: ict-burgerzaken
+  digid-koppeling: ict-iam
+  m365-kantoor: ict-m365
+  website: ict-web
+  intranet: ict-web
+  gis: ict-gis
+  belastingen-woz: fys-woz
+  sociaal-domein: soc-wmo
+  uitkeringen: soc-reintegratie
+  iam: ict-iam
+  soc-logging: ict-soc
+  back-up-herstel: ict-datacenter
+  meldkamer: vei-crisis
+  facilitair: null   # geen ICT-tendersoort: in de invoer opgeven
+
+# Velden van een familie die een deelnemer mag afwijken, altijd met reden en wie het vaststelde.
+afwijkbare_velden: [stap0, formeel_kritiek, b_scores, vervangtijd_band, atlas_profiel, v_ja, v_weet_niet,
+                    bijzonder, bsn_aantal, financieel_of_inlog, staatsgeheim, integriteit_max,
+                    wettelijk_minimum, verzwaring]
+
+regels:
+  - id: G-GEDEELD
+    waarom: "Elke deelnemer begint bij dezelfde gedeelde classificatie van de applicatiefamilie. Zo hoeft niet elke organisatie het wiel opnieuw uit te vinden (VNG-positionpaper oktober 2025: gezamenlijke criteria)."
+  - id: G-AFWIJKING
+    waarom: "Een deelnemer mag afwijken van de gedeelde classificatie, maar alleen met een reden en een naam of rol die het vaststelt. Een afwijking naar beneden wordt apart gemeld, zodat het Kantoor kan nagaan of de gedeelde classificatie klopt."
+  - id: G-ZWAKSTE-SCHAKEL
+    waarom: "Een gedeelde omgeving (zelfde tenant, zelfde beheer, zelfde leverancier) is zo sterk als de zwakste schakel. Daarom geldt per perceel het hoogste SEAL-niveau van de deelnemers in dat perceel. Niemand gaat omlaag."
+  - id: G-PERCELEN
+    waarom: "Aanbestedingswet 2012 art. 1.5 lid 3: een opdracht wordt in percelen verdeeld, tenzij de aanbestedende dienst dat niet passend acht en dat motiveert. Hebben deelnemers verschillende niveaus, dan stelt de tool een perceel per niveau voor, zodat niemand betaalt voor een niveau dat hij niet nodig heeft. Kiest de penvoerder toch één perceel, dan is een motivering verplicht."
+  - id: G-AANSLUITEN
+    waarom: "Aanbestedingswet 2012 art. 2.140 lid 1: alleen aanbestedende diensten die uitdrukkelijk in de aankondiging staan, kunnen later afnemen. Een perceel met maar één deelnemer is daarom een kans: andere organisaties met dezelfde classificatie kunnen in de aankondiging worden opgenomen."
+
+# Eisen die alleen bij gezamenlijke inkoop gelden. Elke eis heeft een openbare bron.
+# geldt_voor: aanbesteding (één keer, telt alle deelnemers) of perceel (standaard, telt de deelnemers in het perceel).
+# vanaf_niveau: geldt vanaf dit SEAL-niveau (bij 'aanbesteding': het hoogste perceel); min_deelnemers: zie geldt_voor.
+eisen:
+  - id: g-samenwerkingsovereenkomst
+    geldt_voor: aanbesteding
+    titel: "Overeenkomst tussen de deelnemers"
+    vorm: intern
+    vanaf_niveau: 0
+    min_deelnemers: 2
+    tekst: "De deelnemers leggen vóór publicatie vast wie de procedure beheert (penvoerder), hoe de verantwoordelijkheid is verdeeld en wie welke overeenkomst sluit."
+    bron: "Aanbestedingswet 2012 art. 2.11a"
+    url: "https://wetten.overheid.nl/jci1.3:c:BWBR0032203&artikel=2.11a"
+  - id: g-deelnemers-in-aankondiging
+    geldt_voor: aanbesteding
+    titel: "Alle deelnemers en mogelijke toetreders in de aankondiging"
+    vorm: aankondiging
+    vanaf_niveau: 0
+    min_deelnemers: 1
+    tekst: "De aankondiging noemt uitdrukkelijk alle deelnemers en de organisaties die later mogen aansluiten. Wie er niet in staat, kan niet afnemen."
+    bron: "Aanbestedingswet 2012 art. 2.140 lid 1"
+    url: "https://wetten.overheid.nl/jci1.3:c:BWBR0032203&artikel=2.140"
+  - id: g-percelen-motivering
+    geldt_voor: aanbesteding
+    titel: "Motivering van de perceelindeling"
+    vorm: aanbestedingsstukken
+    vanaf_niveau: 0
+    min_deelnemers: 2
+    alleen_als: verschillende_niveaus
+    tekst: "De aanbestedingsstukken motiveren waarom de opdracht wel of niet in percelen per beveiligingsniveau is verdeeld."
+    bron: "Aanbestedingswet 2012 art. 1.5 lid 3"
+    url: "https://wetten.overheid.nl/jci1.3:c:BWBR0032203&artikel=1.5"
+  - id: g-gegevens-gescheiden
+    titel: "Gegevens per deelnemer gescheiden"
+    vorm: pve
+    vanaf_niveau: 2
+    min_deelnemers: 2
+    tekst: "Leverancier houdt de gegevens van elke deelnemer logisch gescheiden, toont dat aan bij oplevering en jaarlijks, en geeft een deelnemer nooit toegang tot gegevens van een andere deelnemer zonder schriftelijke opdracht van die andere deelnemer."
+    bron: "AVG art. 32 lid 1 (passende technische maatregelen) en art. 28 lid 3 sub c"
+    url: "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679"
+  - id: g-verwerker-per-deelnemer
+    titel: "Verwerkersafspraken per deelnemer"
+    vorm: contract
+    vanaf_niveau: 0
+    min_deelnemers: 2
+    tekst: "Leverancier sluit met elke deelnemer een eigen verwerkersovereenkomst, of met de gemeenschappelijke regeling als die verwerkingsverantwoordelijke is. Bij gezamenlijke verantwoordelijkheid leggen de deelnemers hun rollen vast."
+    bron: "AVG art. 28 lid 3 en art. 26"
+    url: "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679"
+  - id: g-melding-per-deelnemer
+    titel: "Incidenten aan elke getroffen deelnemer melden"
+    vorm: contract
+    vanaf_niveau: 0
+    min_deelnemers: 2
+    tekst: "Leverancier meldt een inbreuk of incident zonder onredelijke vertraging aan elke deelnemer van wie gegevens of diensten zijn getroffen, niet alleen aan de penvoerder."
+    bron: "AVG art. 33 lid 2"
+    url: "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679"
+  - id: g-exit-per-deelnemer
+    titel: "Elke deelnemer kan los uittreden"
+    vorm: contract
+    vanaf_niveau: 2
+    min_deelnemers: 2
+    tekst: "Elke deelnemer kan los overstappen en krijgt dan zijn eigen gegevens in een open, gangbaar formaat terug, zonder dat de andere deelnemers mee moeten en zonder overstapkosten buiten wat de Data Act toestaat."
+    bron: "Data Act (Verordening (EU) 2023/2854) hoofdstuk VI, art. 23, 25 en 29"
+    url: "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32023R2854"
+  - id: g-sleutels-per-deelnemer
+    titel: "Eigen sleutels per deelnemer"
+    vorm: pve
+    vanaf_niveau: 3
+    min_deelnemers: 2
+    tekst: "Elke deelnemer beheert zijn eigen versleutelingssleutels. Intrekken van de sleutels door één deelnemer maakt alleen diens gegevens onleesbaar."
+    bron: "EU Cloud Sovereignty Framework, SEAL-3 (zie eis versleuteling-3 in contracten/regels/eisen.yaml); AVG art. 32 lid 1 sub a"
+    url: "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679"
