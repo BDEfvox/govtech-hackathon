@@ -225,7 +225,8 @@ async function standaard(cdp, { naam, url, breedte, hoogte, toetsenbord, fotos }
   await p.wachtOp(`Opslag.leesKantoor().zaken.length > 0`, 'de voorbeeldzaken staan in de opslag');
   const begin = await opslag(p);
   // Dezelfde opbouw door de kern in Node, met het tijdstip dat het scherm gebruikte.
-  const kern = Opbouw.bouw(Kern, { vorm: 1, zaken: [], bibliotheek: {} }, begin.kantoor.zaken[0].besluit.door.wanneer);
+  const nu = new Date(Date.parse(begin.kantoor.zaken[0].besluit.door.wanneer) + Opbouw.voorsprong * 60000).toISOString();
+  const kern = Opbouw.bouw(Kern, { vorm: 1, zaken: [], bibliotheek: {} }, nu);
   let kantoor = kern.kantoor;
   const dossiers = Object.fromEntries(kern.dossiers.map((d) => [d.id, d]));
   const open0 = begin.kantoor.zaken.filter((z) => z.status === 'open');
@@ -287,6 +288,9 @@ async function standaard(cdp, { naam, url, breedte, hoogte, toetsenbord, fotos }
       await p.js(`(() => { const v = document.getElementById('vak-reden'); v.value = ''; v.dispatchEvent(new Event('input')); document.getElementById(${JSON.stringify(stap.bewerk ? 'vak-tekst' : 'vak-reden')}).focus(); })()`);
       p.telt = true;
     }
+    const bereikKeuze = await p.js(`!!document.querySelector('input[name="bereik"]')`);
+    const verwacht = stap.soort === 'eis-toevoegen' || stap.soort === 'ter-kennisname';
+    toets(naam + ': zaak ' + (i + 1) + ' (' + stap.uitkomst + ') ' + (verwacht ? 'laat het bereik kiezen' : 'biedt geen bereikkeuze die niets doet'), bereikKeuze === verwacht);
     let eis = null;
     if (stap.bewerk) {
       const basis = zaak.voorstel.eis || Kern.kiesEisen({}, 2, kantoor.bibliotheek).find((e) => e.id === zaak.voorstel.eisIds[0]);
@@ -324,6 +328,7 @@ async function standaard(cdp, { naam, url, breedte, hoogte, toetsenbord, fotos }
       JSON.stringify(stand.kantoor) === JSON.stringify(kantoor) && Object.entries(dossiers).every(([k, d]) => stand.dossiers[k] === Kern.bewaar(d)) && stand.huidig === null);
   }
 
+  toets(naam + ': geen besluit is eerder gedateerd dan zijn zaak', kantoor.zaken.every((z) => !z.besluit || z.besluit.door.wanneer >= z.herkomst.wanneer));
   await p.wachtOp(`!!document.querySelector('[data-dossier]')`, 'het overzicht van de dossiers');
   toets(naam + ': de wachtrij is leeg en de teller staat op nul', (await tekst(p, '#teller-open')) === '0');
   await p.lees('#rol'); p.toestand();
@@ -371,8 +376,8 @@ async function standaard(cdp, { naam, url, breedte, hoogte, toetsenbord, fotos }
 }
 
 // ------------------------------------------------------------------------------------------ het samenspel met de ambtenaar
-const INSTUREN = (id, org, wanneer, metEis) => `(() => {
-  const door = { wie: 'A. Ambtenaar (proef)', rol: 'ambtenaar', wanneer: '${wanneer}' };
+const INSTUREN = (id, org, metEis) => `(() => {
+  const door = { wie: 'A. Ambtenaar (proef)', rol: 'ambtenaar', wanneer: new Date().toISOString() };
   const invoer = JSON.parse(JSON.stringify(Kern.naslag().voorbeelden.find((v) => v.id === 'bag').invoer));
   invoer.organisatie = '${org}';
   let d = Kern.beginDossier(invoer, door, { id: '${id}', bibliotheekstand: Opslag.leesKantoor().bibliotheek });
@@ -402,7 +407,7 @@ async function samenspel(cdp, { naam, url, breedte, hoogte, fotos }) {
   const nietHerladen = () => w.js(`window.nietHerladen === true`);
 
   // Zonder Kantoor: de ambtenaar stuurt in, de zaak verschijnt vanzelf, niets is stilzwijgend rechtmatig.
-  await a.js(INSTUREN('proef-een', 'Gemeente Proef', '2026-12-10T09:00:00.000Z', false));
+  await a.js(INSTUREN('proef-een', 'Gemeente Proef', false));
   await w.wachtOp(`document.getElementById('teller-open').textContent === '1'`, 'de zaak uit het andere tabblad');
   toets(naam + ': een zaak uit een ander tabblad verschijnt zonder herladen', await nietHerladen() && (await w.js(`document.querySelectorAll('.rij[data-rij="z1"]').length`)) === 1);
   await w.klik('.tab[data-weergave="dossiers"]');
@@ -429,7 +434,7 @@ async function samenspel(cdp, { naam, url, breedte, hoogte, fotos }) {
 
   // Terug met een vraag, en het antwoord van de indiener.
   await w.klik('.tab[data-weergave="wachtrij"]');
-  await a.js(INSTUREN('proef-twee', 'Provincie Proef', '2026-12-10T09:10:00.000Z', true));
+  await a.js(INSTUREN('proef-twee', 'Provincie Proef', true));
   await w.wachtOp(`Opslag.leesKantoor().zaken.some((z) => z.herkomst.dossierId === 'proef-twee')`, 'de tweede zaak');
   const id = await w.js(`Opslag.leesKantoor().zaken.find((z) => z.herkomst.dossierId === 'proef-twee' && z.soort === 'eis-toevoegen').id`);
   await w.wachtOp(`!!document.querySelector('.rij[data-rij="${id}"]')`, 'de zaak staat in de lijst');
@@ -439,7 +444,7 @@ async function samenspel(cdp, { naam, url, breedte, hoogte, fotos }) {
   await w.js(`document.getElementById('vak-reden').focus()`);
   await w.typ('Met welke landelijke voorziening precies?');
   // Verandert er intussen iets in een ander tabblad, dan blijft wat u typte staan.
-  await a.js(INSTUREN('proef-drie', 'Waterschap Proef', '2026-12-10T09:20:00.000Z', true));
+  await a.js(INSTUREN('proef-drie', 'Waterschap Proef', true));
   await w.wachtOp(`document.getElementById('teller-dossiers').textContent === '6'`, 'het derde dossier');
   toets(naam + ': een wijziging elders wist de getypte vraag niet en laat de focus staan',
     await w.js(`document.getElementById('vak-reden').value === 'Met welke landelijke voorziening precies?' && document.activeElement.id === 'vak-reden'`) && await nietHerladen());
@@ -452,7 +457,7 @@ async function samenspel(cdp, { naam, url, breedte, hoogte, fotos }) {
   await w.klik(`.rij[data-rij="${id}"]`);
   toets(naam + ': bij een open vraag staat "Wacht op antwoord" en kan er geen tweede vraag bij',
     (await tekst(w, '#blok-vragen')).includes('Wacht op antwoord') && (await knoppen(w)).join() === 'Goedkeuren,Afwijzen,Andere tekst', (await knoppen(w)).join(', '));
-  await a.js(`(() => { const door = { wie: 'A. Ambtenaar (proef)', rol: 'ambtenaar', wanneer: '2026-12-10T09:30:00.000Z' };
+  await a.js(`(() => { const door = { wie: 'A. Ambtenaar (proef)', rol: 'ambtenaar', wanneer: new Date().toISOString() };
     const r = Kern.stuurNaarKantoor(Opslag.leesKantoor(), { dossier: Opslag.leesDossier('proef-twee'), door, antwoorden: [{ zaakId: '${id}', antwoord: 'Met de landelijke voorziening voor adressen en gebouwen.' }] });
     Opslag.schrijfKantoor(r.kantoor); Opslag.schrijfDossier(r.dossier); })()`);
   await w.wachtOp(`(document.getElementById('blok-vragen') || { textContent: '' }).textContent.includes('Met de landelijke voorziening voor adressen en gebouwen.')`, 'het antwoord in beeld');
@@ -461,6 +466,19 @@ async function samenspel(cdp, { naam, url, breedte, hoogte, fotos }) {
   await besluit(w, 'g', 'Proef: met dit antwoord is de eis duidelijk.');
   await w.wachtOp(`Opslag.leesKantoor().zaken.find((z) => z.id === '${id}').status === 'besloten'`, 'de zaak is besloten');
   toets(naam + ': het besluit komt terug in het dossier van de ambtenaar', await a.js(`Opslag.leesDossier('proef-twee').wijzigingen[0].status === 'goedgekeurd' && !(Opslag.leesDossier('proef-twee').kantoorvragen || []).length`));
+  // Schrijft een ander tabblad alleen het Kantoor, dan volgt het Word-bestand wat op het scherm staat.
+  const z2 = await a.js(`(() => { const k = Opslag.leesKantoor(), z = k.zaken.find((x) => x.herkomst.dossierId === 'proef-drie' && x.soort === 'eis-toevoegen');
+    Opslag.schrijfKantoor(Kern.besluitKantoor(k, z.id, { uitkomst: 'goedgekeurd', reden: 'Proef: akkoord vanuit een ander tabblad.', door: { wie: 'B. Jurist (proef)', rol: 'kantoor', wanneer: new Date().toISOString() } }));
+    return z.id; })()`);
+  await voor(w);
+  await w.klik('.tab[data-weergave="dossiers"]');
+  if (smal && await w.js(`document.getElementById('werk').getAttribute('data-toon') === 'detail'`)) await w.klik('.terug');
+  await w.klik('.rij[data-rij="proef-drie"]');
+  await w.wachtOp(`JSON.parse(Werkbank.getoond('proef-drie')).wijzigingen[0].status === 'goedgekeurd'`, 'het besluit ' + z2 + ' in beeld');
+  const getoond = await w.js(`Werkbank.getoond('proef-drie')`);
+  await controleerDossier(w, naam + ' (besluit elders)', getoond);
+  await downloadWord(cdp, w, naam + ' (besluit elders)', getoond);
+
   toets(naam + ': geen fouten in de console en geen verzoeken naar buiten', w.fouten.concat(a.fouten, w.buiten, a.buiten).length === 0, w.fouten.concat(a.fouten).join(' | ').slice(0, 300));
   await cdp.stuur('Target.disposeBrowserContext', { browserContextId: context.browserContextId });
 

@@ -21,8 +21,8 @@ Standaardtaak: voorbeelden laden, 6 besluiten met reden, dossier definitief, Wor
 
 | Breedte | Toestanden | Klikken | Toetsaanslagen | Woorden te lezen |
 |---|---|---|---|---|
-| 1280, toetsenbord | 17 | 7 | 541, waarvan 393 voor de redenen | 2573 |
-| 390, klikken | 17 | 21 | 522, waarvan 393 voor de redenen | 2564 |
+| 1280, toetsenbord | 17 | 7 | 541, waarvan 393 voor de redenen | 2564 |
+| 390, klikken | 17 | 21 | 522, waarvan 393 voor de redenen | 2555 |
 
 Het contractsjabloon op het scherm bekijken is één klik extra (*Bekijk het sjabloon*).
 

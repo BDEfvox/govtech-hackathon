@@ -715,16 +715,17 @@
     if (c.uitkomst !== 'terug-met-vraag') {
       var eis = c.uitkomst === 'aangepast' ? PROEFEIS : null;
       var een = proef(z, c.uitkomst, 'alleen-deze-tender', eis), twee_ = proef(z, c.uitkomst, 'bibliotheek', eis);
-      if (!een.fout && !twee_.fout && een.besluit.bereik !== twee_.besluit.bereik) {
+      // Kiezen kan alleen als het bereik iets verandert; bij een afwijzing is het gevolg in beide gevallen hetzelfde.
+      if (!een.fout && !twee_.fout && JSON.stringify(een.gevolg) !== JSON.stringify(twee_.gevolg)) {
         var bereik = h('fieldset', { class: 'keuze' }, h('legend', { text: 'Geldt voor' }));
         ['alleen-deze-tender', 'bibliotheek'].forEach(function (b) {
           bereik.appendChild(h('label', null, h('input', { type: 'radio', name: 'bereik', value: b, checked: c.bereik === b, onchange: function () { c.bereik = b; tekenGevolg(); } }), BEREIK[b]));
         });
         keuzes.appendChild(bereik);
-      } else if (!een.fout) {
-        c.bereik = een.besluit.bereik;
+      } else if (!een.fout && !twee_.fout && een.besluit.bereik === twee_.besluit.bereik) {
+        c.bereik = een.besluit.bereik;                   // de kern legt het bereik zelf vast
         keuzes.appendChild(h('p', { class: 'keuze-vast' }, h('span', { text: 'Geldt voor' }), BEREIK[c.bereik]));
-      }
+      } else c.bereik = 'alleen-deze-tender';
     }
 
     if (c.uitkomst === 'aangepast') {
@@ -852,7 +853,7 @@
 
   // ------------------------------------------------------------------------------------------- dossiers (organisatie)
   function download(id) {
-    var d = Opslag.leesDossier(id) || S.dossiers[id];
+    var d = S.dossiers[id];                            // hetzelfde dossier als op het scherm en in het sjabloon
     var bestand = Kern.exporteer(Kern.maakDocument(d), 'docx');
     var url = URL.createObjectURL(new Blob([bestand.inhoud], { type: bestand.mime }));
     var a = h('a', { href: url, download: bestand.naam });
@@ -1017,4 +1018,6 @@
   if (S.zaakId === null) elWerk.setAttribute('data-toon', 'detail');   // smal: de lege toestand met haar acties meteen in beeld
   teken();
   document.body.setAttribute('data-klaar', 'ja');
+  // Alleen lezen, voor doorloop.mjs: het dossier zoals het nu op het scherm staat.
+  window.Werkbank = { getoond: function (id) { return Kern.bewaar(S.dossiers[id]); } };
 })();
