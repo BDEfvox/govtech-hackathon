@@ -17851,10 +17851,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     } catch (e) { /* geen niveau tonen */ }
     return '';
   }
-  function soortOptieTekst(s) {
-    var n = niveauLabelVoorSoort(s.id, ctx.state);
-    return s.label + (n ? ' - ' + n : '');
-  }
+  // Alleen de naam van de soort; het SEAL-niveau geldt voor de hele tender en staat op stap 4 (wens Octavian 10 dec).
+  function soortOptieTekst(s) { return s.label; }
 
   function afstand(a, b, max) {
     if (Math.abs(a.length - b.length) > max) return max + 1;
