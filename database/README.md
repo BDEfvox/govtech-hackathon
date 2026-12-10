@@ -53,7 +53,11 @@ ouder is dan de yaml (controle op hash). `EISEN_BRON=yaml` dwingt de yaml af. Be
 
 - Elke eis heeft minstens één openbare bron met link. Voor 24 eisen is die grondslag in `bronnen.yaml` (aanvulling) door het team gekozen; een jurist moet die toetsen.
   Teamwerk (redteam, eigen afleiding) en de SVB-conceptbibliotheek tellen niet als openbare herleiding.
-- Van de 80 bron-URL's zijn er 12 bevestigd (wetten.overheid.nl via zoekresultaat); de rest staat op `niet gecontroleerd`. De container kon wetten.overheid.nl en eur-lex niet bereiken.
+- Bronlinks (10 dec 2026, 05:30): alle 79 URL's met de hand in een browser geopend; titel en onderwerp vergeleken met het label. Alle 79 staan nu op `bevestigd` (de redteam-map staat in een privé-repo en is alleen voor het team zichtbaar; `eigen` heeft geen URL).
+  Hersteld: 8 verkeerde wetsnummers (Paspoortwet, Waadi, Wgs, Wpbr, Wta, Wvo, Wet AVV, Verdrag van Wenen wezen naar andere regelingen), 1 label (Bdto heet officieel *Tijdelijk* besluit),
+  5 dode links (EU Cloud Sovereignty Framework, Rijksoverheid cloudbeleid, CROW UAV-GC, Latombe, GIBIT achter verificatie) en 5 te algemene links (TenderNed-, twee Rijksoverheid-, AP- en VNG-pagina vervangen door de echte publicatie).
+  Op artikelniveau zijn alleen Aanbestedingswet 1.10, 2.163f en 2.163g nagelezen: de aanvulling `overdracht` noemde 2.163g, maar vervanging van de opdrachtnemer staat in 2.163f (hersteld).
+  De overige artikelverwijzingen (AVG, NIS2, Data Act, CRA, BW) zijn niet per artikel in de bron nagelezen. UAV-GC 2005 is geen overheidsregeling en staat niet in het wettenbestand; de link gaat naar UAV 2012.
 - Organisaties: Amsterdam-rood en de voorwaarden van Den Haag en het Rijk zijn bevestigd; andere kleuren, adressen en ICT-voorwaarden zijn aannames en staan zo gemarkeerd. Geen logo's of huisstijlbestanden.
 - Bij 42 van de 107 tendersoorten wijkt het SEAL-niveau uit de matrix (vloer SEAL-2) af van het standaardniveau in `contracten/generator/bron/tendersoorten.yaml`, waarop de sjablonen per tendersoort zijn gemaakt. Dat moet nog gelijkgetrokken worden.
 
