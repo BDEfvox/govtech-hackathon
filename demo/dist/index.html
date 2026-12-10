@@ -6861,7 +6861,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   }
 
   // ---------------------------------------------------------------- Word-contract in huisstijl (CS.docx uit PR 40)
-  function docxBytes(state) {
+  function docxBytes(state, soort) {
     var s = selectie(state); if (!s || !CS.docx) return null;
     var hs = huisstijl(state), wie = opdrachtgever(state), naam = aankoop(state).naam || tenderLabel(state);
     var p = function (t, b) { return { soort: 'p', runs: [{ t: t, b: !!b }] }; };
@@ -6885,15 +6885,103 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       var bronregel = { soort: 'klein', runs: [{ t: 'Opmaak nagebouwd naar: ' + om.bron.label + ', ' + om.bron.url }] };
       return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, zet: hs.zet, voorbladMidden: hs.naam !== 'Amsterdam', kopLinks: om.kopLinks, kopRegel2: om.kopRegel2, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.font,
         voetregels: om.voetregels, status: 'Concept', demo: true,
-        blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(metCpv(om.voor, state, hs.zet), [slotregel, { soort: 'pagina' }], CS.docx.vanHtml(html(state, true)), om.na, [bronregel]) });
+        blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(metCpv(om.voor, state, hs.zet), [slotregel, { soort: 'pagina' }], CS.docx.vanHtml(inhoudVoor(state, soort)), om.na, [bronregel]) });
     }
     var na = [{ soort: 'h2', runs: [{ t: 'Ondertekening' }] }, p('Aldus overeengekomen en in tweevoud ondertekend,'),
       p((huisstijl(state).plaats || orgKort(state)) + ', ..................          ..................., ..................'), p('[naam en functie ondertekenaar]          [naam en functie Leverancier]')];
     return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, logo: hs.logo, zet: hs.zet, voorbladMidden: hs.naam !== 'Amsterdam', kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.font,
       voetregels: ['Paraaf Opdrachtgever:            Paraaf Leverancier:', demoRegel(state)], status: 'Concept', demo: true,
-      blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(metCpv(voor, state, hs.zet), CS.docx.vanHtml(html(state, true)), na) });
+      blokken: [{ soort: 'logo', hoogte: 2.4 }].concat(metCpv(voor, state, hs.zet), CS.docx.vanHtml(inhoudVoor(state, soort)), na) });
   }
 
+
+  // ---- Downloads voor de ambtenaar en de jurist (wens Octavian 10 dec) ----
+  // soort: 'schoon' = alleen de artikelen (de tender zoals die de markt op gaat); 'motivering' = alles, met per eis waarom, bron,
+  // bewijs en proportionaliteit en de eisen die niet gekozen zijn met reden; leeg = zoals voorheen.
+  function inhoudVoor(state, soort) {
+    if (soort === 'motivering') {
+      var rl = String(aankoop(state).richtlijnen || '').trim();
+      return (rl ? '<h2>Richtlijnen van de opdrachtgever</h2><p>' + esc(rl) + '</p>' : '') + html(state, false);
+    }
+    var h = html(state, true);
+    if (soort !== 'schoon') return h;
+    var a = h.indexOf('<h2>3. De eisen'); if (a < 0) return h;
+    var b = h.indexOf('<h2>4. ', a);
+    return h.slice(a, b < 0 ? undefined : b).replace(/^<h2>[^<]*<\/h2>(\s*<p class="r-klein">[\s\S]*?<\/p>)?/, '<h2>Bepalingen</h2>');
+  }
+  function tekstUitDocx(bytes) {
+    // Onze docx is een zip zonder compressie: document.xml staat leesbaar in de bytes.
+    var t = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8').decode(bytes) : Buffer.from(bytes).toString('utf8');
+    var a = t.indexOf('<w:body>'), b = t.indexOf('</w:body>');
+    return t.slice(a, b).split('</w:p>').map(function (p) {
+      return p.replace(/<w:tab\/>/g, ' ').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
+    }).filter(Boolean);
+  }
+  // Alle plekken die nog ingevuld of gecontroleerd moeten worden, met het artikel waar ze staan.
+  function invulpunten(state) {
+    var bytes = docxBytes(state, 'schoon'); if (!bytes) return [];
+    var plek = 'Voorblad en partijen', uit = [];
+    tekstUitDocx(bytes).forEach(function (r) {
+      var m = r.match(/^(Artikel\s+\d+[^\[]{0,80}|Ondertekening|ONDERTEKENING|Partijen|PARTIJEN|De ondergetekenden|ONDERGETEKENDEN)/);
+      if (m && r.length < 120) plek = m[1].trim();
+      (r.match(/\[[^\]\[]{2,160}\]/g) || []).forEach(function (x) {
+        if (/^\[\d+\]$/.test(x)) return;
+        uit.push({ plek: plek, wat: x.replace(/^\[|\]$/g, ''), wie: /leverancier|kvk|opdrachtnemer|inschrijver/i.test(x + r) && !/opdrachtgever/i.test(x) ? 'Leverancier' : 'Opdrachtgever', zin: r.length > 220 ? r.slice(0, 217) + '...' : r });
+      });
+    });
+    return uit;
+  }
+  // Wijzigingslog: wie veranderde wat, wanneer en waarom (voor de jurist). Ook aftekeningen als de site die bijhoudt.
+  function wijzigingslog(state) {
+    var a = ap(state), rijen = [];
+    var titel = function (id) { return ((eisVan(id) || {}).titel) || id; };
+    var ACTIE = { weg: 'Eis weggehaald', toegevoegd: 'Eis toegevoegd', gewijzigd: 'Tekst aangepast', opgenomen: 'Opgenomen uit aanbevelingen', teruggezet: 'Teruggezet', afgetekend: 'Afgetekend door jurist', 'aftekening vervallen': 'Aftekening vervallen' };
+    // Het log van de site (ap(state).log) is de bron als het er is: elke actie met tijd, naam en rol.
+    if (Array.isArray(a.log) && a.log.length) {
+      return a.log.map(function (x) { return { datum: String(x.tijd || '').replace('T', ' ').slice(0, 16), door: wieTekst(x.wie) + (x.rol ? ' (' + x.rol + ')' : ''), wat: ACTIE[x.actie] || x.actie || '', eis: x.titel || titel(x.eisId), reden: x.reden || '' }; });
+    }
+    a.weg.forEach(function (x) { rijen.push({ datum: x.datum || '', door: wieTekst(x.door || x.wie), wat: 'Eis weggehaald', eis: titel(x.id), reden: (x.soort ? x.soort + ': ' : '') + (x.reden || x.toelichting || '') }); });
+    a.toegevoegd.forEach(function (x) { rijen.push({ datum: x.datum || '', door: wieTekst(x.door || x.wie), wat: 'Eis toegevoegd', eis: x.titel || x.id, reden: (x.soort ? x.soort + ': ' : '') + (x.reden || x.toelichting || '') }); });
+    a.gewijzigd.forEach(function (x) { rijen.push({ datum: x.datum || '', door: wieTekst(x.door || x.wie), wat: 'Tekst aangepast', eis: titel(x.id), reden: (x.soort ? x.soort + ': ' : '') + (x.reden || x.toelichting || '') }); });
+    a.opgenomen.forEach(function (x) { rijen.push({ datum: x.datum || '', door: wieTekst(x.door || x.wie), wat: 'Opgenomen uit aanbevelingen', eis: titel(x.id), reden: x.reden || '' }); });
+    var af = a.afgetekend || (state && state.aftekening) || [];
+    (Array.isArray(af) ? af : Object.keys(af).map(function (k) { var v = af[k] || {}; v.id = v.id || k; return v; })).forEach(function (x) {
+      rijen.push({ datum: x.datum || x.tijd || '', door: wieTekst(x.door || x.jurist) + (x.rol ? ' (' + x.rol + ')' : ''), wat: 'Afgetekend door jurist' + (x.methode ? ' via ' + x.methode : ''), eis: titel(x.id), reden: x.opmerking || x.reden || '' });
+    });
+    rijen.sort(function (p, q) { return String(p.datum).localeCompare(String(q.datum)); });
+    return rijen;
+  }
+  function csvVan(koppen, rijen) {
+    var c = function (v) { v = String(v == null ? '' : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    return '﻿' + [koppen.map(function (k) { return c(k[1]); }).join(';')].concat(rijen.map(function (r) { return koppen.map(function (k) { return c(r[k[0]]); }).join(';'); })).join('\r\n');
+  }
+  function lijstDocx(state, titel, uitleg, koppen, rijen, leeg) {
+    var hs = huisstijl(state), wie = opdrachtgever(state);
+    var t = function (v, kop) { return { runs: [{ t: String(v == null ? '' : v), b: !!kop }], kop: !!kop }; };
+    var blokken = [{ soort: 'logo', hoogte: 1.6 }, { soort: 'h1', runs: [{ t: titel }] }, { soort: 'p', runs: [{ t: (aankoop(state).naam || tenderLabel(state)).replace(/^Voorbeeld:\s*/, '') + ' · ' + wie + ' · ' + new Date().toLocaleDateString('nl-NL') }] },
+      { soort: 'klein', runs: [{ t: uitleg }] }];
+    if (rijen.length) blokken.push({ soort: 'tabel', rijen: [koppen.map(function (k) { return t(k[1], true); })].concat(rijen.map(function (r) { return koppen.map(function (k) { return t(r[k[0]]); }); })) });
+    else blokken.push({ soort: 'p', runs: [{ t: leeg }] });
+    return CS.docx.maak({ titel: titel, organisatie: wie, logo: hs.logo, zet: hs.zet, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.font,
+      voetregels: [demoRegel(state)], status: 'Concept', demo: true, blokken: blokken });
+  }
+  var KOP_INVUL = [['plek', 'Waar'], ['wat', 'Wat invullen of controleren'], ['wie', 'Wie'], ['zin', 'Zin in het contract']];
+  var KOP_LOG = [['datum', 'Datum'], ['door', 'Door'], ['wat', 'Wat'], ['eis', 'Eis'], ['reden', 'Reden']];
+  // Alle downloads in één lijst: { naam, mime, bytes|tekst }. Het scherm (Front-end) maakt de knoppen.
+  function downloads(state) {
+    var DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', CSV = 'text/csv;charset=utf-8', sl = slug(state);
+    var inv = invulpunten(state), log = wijzigingslog(state);
+    return [
+      { id: 'schoon', label: 'Tender (schoon)', naam: 'tender-' + sl + '.docx', mime: DOCX, bytes: docxBytes(state, 'schoon') },
+      { id: 'motivering', label: 'Tender met motivering', naam: 'tender-' + sl + '-met-motivering.docx', mime: DOCX, bytes: docxBytes(state, 'motivering') },
+      { id: 'invullen', label: 'Nog in te vullen (' + inv.length + ')', naam: 'in-te-vullen-' + sl + '.docx', mime: DOCX,
+        bytes: lijstDocx(state, 'Nog in te vullen of te controleren', 'Alle plekken in de tender met [ ]. Opdrachtgever vult vóór publicatie in; Leverancier vult in bij inschrijving.', KOP_INVUL, inv, 'Er staat niets meer open.') },
+      { id: 'invullen-csv', label: 'Nog in te vullen (CSV)', naam: 'in-te-vullen-' + sl + '.csv', mime: CSV, tekst: csvVan(KOP_INVUL, inv) },
+      { id: 'wijzigingslog', label: 'Wijzigingslog voor de jurist (' + log.length + ')', naam: 'wijzigingslog-' + sl + '.docx', mime: DOCX,
+        bytes: lijstDocx(state, 'Wijzigingslog', 'Elke wijziging ten opzichte van de goedgekeurde eisen, met naam, datum en reden. Voor de jurist die de tender aftekent.', KOP_LOG, log, 'Geen wijzigingen: alle eisen komen ongewijzigd uit de goedgekeurde database.') },
+      { id: 'wijzigingslog-csv', label: 'Wijzigingslog (CSV)', naam: 'wijzigingslog-' + sl + '.csv', mime: CSV, tekst: csvVan(KOP_LOG, log) }
+    ];
+  }
   function slug(state) { return String(aankoop(state).naam || 'tender').toLowerCase().replace(/^voorbeeld:\s*/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tender'; }
   // In de artifact-viewer gaat een download via claude.use('downloads'); daarbuiten via een gewone link.
   function linkDownload(inhoud, type, naam) {
@@ -7001,7 +7089,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (root.matchMedia) { try { root.matchMedia('print').addListener(function (m) { if (m.matches) voorPrint(); else naPrint(); }); } catch (x) { /* oud */ } }
   }
 
-  CS.eisenRapport = { bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
+  CS.eisenRapport = { downloads: downloads, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
     weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.eisenRapport;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
