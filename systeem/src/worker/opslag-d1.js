@@ -1,4 +1,4 @@
-// D1-opslag voor dossiers en de stand van het Kantoor (Cloudflare Worker). De bestaande tabel heet 'analyses'.
+// D1-opslag voor dossiers en de stand van het Kantoor (Cloudflare Worker). De bestaande tabel heet 'analyses' (zie schema.sql).
 export function maakD1Opslag(db) {
   return {
     async lees(id) {

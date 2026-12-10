@@ -1,5 +1,7 @@
 # Ons systeem: API-contract (v0.1, 9 dec 2026)
 
+> **Historisch.** Beschrijft de oude API die op deze tak is verwijderd (zie `../ALLEEN-DE-KERN.md`). Blijft staan omdat de kern en haar scenario's ernaar verwijzen. De huidige API staat in `DOSSIER-API.md`.
+
 De backend van "Ons systeem". De front-end (`site/`) praat ermee via JSON. Veldnamen zijn Nederlands, net als in de rest
 van de site. Alles hier is stabiel, tenzij er *(kan veranderen)* bij staat.
 

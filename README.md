@@ -10,72 +10,43 @@ De hele werkwijze in negen stappen staat in [docs/workflow/README.md](docs/workf
 
 ## Snel starten
 
-Nodig: Node 20+ en Python 3.10+ met `pip install pyyaml python-docx openpyxl pytest`.
+**Deze tak is een meting en wordt niet gemerged:** alleen het nieuwe systeem, zonder de oude site en de oude stromen. Wat er verdween en het aantal regels staan in [ALLEEN-DE-KERN.md](ALLEEN-DE-KERN.md).
+
+Nodig: Node 20+ en Python 3.10+ met `pip install pyyaml python-docx pytest`.
 
 ```
-# De site: open een van deze bestanden in een browser (geen server nodig)
-site/index.html         # de volledige wizard
-site/ambtenaar.html     # de eenvoudige site in vier stappen
+# De schermen: open schermen/index.html in Chrome (geen server nodig), of start de server met de dossier-API
+cd systeem && npm start            # http://127.0.0.1:8787, zie systeem/DOSSIER-API.md
 
-# De backend met de eigen schermen (routekaart, proef, prototype)
-cd systeem && npm start            # http://127.0.0.1:8787, zie systeem/CONTRACT.md
-
-# Alles opnieuw genereren uit de bronbestanden (eisen, sjablonen, sitegegevens, losse site in site/dist/)
+# De gegenereerde bestanden opnieuw maken uit de bronbestanden
 python3 bouw.py                    # --controleer faalt als een gegenereerd bestand in git niet bij is
 
 # Alle tests
-./toets.sh                         # --doorklik klikt daarna de site door in headless Chrome
-```
-
-Eén eisenset zonder interface:
-
-```
-python3 contracten/regels/exporteer.py --casus ggd-forensisch --uit set.docx
-python3 contracten/regels/exporteer.py --niveau 2 --tendersoort ict-saas --omvang saas \
-    --veldgroepen naam,email --organisaties 4 --uit set.md
+./toets.sh
 ```
 
 ## Waar staat wat
 
 | Map | Inhoud | Begin bij |
 |---|---|---|
-| `site/` | De website: draait volledig in de browser, zonder server en zonder bouwstap | `site/README.md` |
-| `systeem/` | De backend (Node en Cloudflare Worker, zonder afhankelijkheden): maakt eisen meetbaar met citaten uit bronnen, met controle door de ambtenaar | `systeem/CONTRACT.md` |
-| `contracten/` | De eisenbibliotheek (`regels/eisen.yaml`, 141 eisen met bron), de selectieregels, de generator van de contractsjablonen en de uitgewerkte casussen | `contracten/README.md` |
+| `kern/` | De domeinkern in zuivere JavaScript: niveau, eisen, dossier, Kantoor, meetbaar maken, documenten | `kern/ONTWERP.md` |
+| `schermen/` | Vijf schermen op de kern, per rol | `schermen/README.md` |
+| `systeem/` | Kleine server en Cloudflare Worker met de dossier-API, en het corpus met openbare bronnen | `systeem/DOSSIER-API.md` |
+| `contracten/` | De eisenbibliotheek (`regels/eisen.yaml`, 141 eisen met bron), de selectieregels en de casussen | `contracten/README.md` |
 | `seal-formule/` | Van tender naar SEAL-niveau: de matrix kritikaliteit × gegevens, de formule, kalibratie en kritiek | `seal-formule/README.md` |
 | `wetwacht/` | Volgt nieuwe wetten en uitspraken en stelt voor welke eisen een jurist opnieuw moet bekijken | `wetwacht/README.md` |
 | `levensvatbaarheid/` | Beoordeelt of een open-sourceproject levensvatbaar genoeg is om op te bouwen | `levensvatbaarheid/README.md` |
-| `onderzoek/` | Onderzoeksgegevens: kaders, jurisprudentie, markt, ingedeelde tenders | `onderzoek/README.md` |
-| `redteam/` | Aanvallen op de formule, de eisen en de contractteksten, met de status per gat | `redteam/STATUS-mazen-contracten.md` |
-| `aanbestedingen/` | Openbare aanbestedingsstukken die als voorbeeld en bron dienen | |
-| `docs/` | De opdracht, de workflow, de toets aan de jurycriteria en achtergrondonderzoek | `docs/workflow/README.md` |
-| `pitch/` | Pitchtekst, deck en de inlevering | `pitch/PITCHTEKST.md` |
-
-Twee bestanden in de hoofdmap doen het werk voor de hele repository: `bouw.py` (genereren) en `toets.sh` (testen).
+| `onderzoek/`, `redteam/`, `aanbestedingen/` | Onderzoeksgegevens, aanvallen op formule en teksten, openbare aanbestedingsstukken | `onderzoek/README.md` |
+| `docs/`, `pitch/` | Opdracht, workflow, achtergrond en pitch (beschrijven ook het oude systeem) | `docs/workflow/README.md` |
+| `site/` | Alleen de lettertypen en bevroren scripts voor vergelijkingstests | `site/README.md` |
 
 ### Eén bron, de rest wordt gegenereerd
 
-Wijzig alleen de bronbestanden; `python3 bouw.py` maakt de rest.
-
 | Bron (met de hand onderhouden) | Wordt gegenereerd |
 |---|---|
-| `contracten/regels/eisen.yaml`, `selectie.yaml`, `contracten/generator/bron/` | Contractsjablonen (Word, Excel), `site/js/sjabloon-teksten.js`, `tendersoorten.js`, `selectieregels.js`, `systeem/data/clausules.json` en `selectie-*.json` |
-| `seal-formule/matrix-k-d.yaml`, `kd-per-soort.yaml` | `site/js/matrix-regels.js` |
-| `contracten/regels/casussen.yaml` | `contracten/casussen/*.md` en `*.docx` |
+| `contracten/regels/*.yaml`, `contracten/generator/bron/`, `seal-formule/*.yaml`, `kern/gegevens/*.yaml` | `kern/gegevens/bundel.js`, `kern/dist/kern.js` |
+| `contracten/regels/eisen.yaml` | `wetwacht/koppeltabel.yaml` |
 | `systeem/bronnen/` | `systeem/data/corpus.json` (`npm run bouw:bronnen` in `systeem/`) |
-
-## Uitgewerkte casussen
-
-De vier casussen uit de challenge, gegenereerd uit `contracten/regels/casussen.yaml`. Het niveau per casus is een aanname van het team en staat erbij.
-
-| Casus | Niveau | Scope | Gekozen / afgevallen |
-|---|---|---|---|
-| [BAG Purmerend](contracten/casussen/bag-purmerend.md) | SEAL-2 | Eén SaaS-module, 4 gemeenten, vooral openbare gegevens | 66 / 75 |
-| [Standaardsoftware GGD Hollands Noorden](contracten/casussen/ggd-hn.md) | SEAL-2 | Licenties via reseller, software draait bij de GGD | 62 / 79 |
-| [Hosting en beheer 126 applicaties, Amsterdam](contracten/casussen/hent-amsterdam.md) | SEAL-3 | Hosting en technisch applicatiebeheer | 73 / 68 |
-| [Forensische geneeskunde, GGD](contracten/casussen/ggd-forensisch.md) | SEAL-3 | Vervanging één applicatie, bijzondere persoonsgegevens, meerdere GGD'en | 79 / 62 |
-
-Zelfde niveau, andere scope, andere set: BAG en GGD Hollands Noorden (beide SEAL-2). Hoe de inzending zich verhoudt tot de jurycriteria: [docs/JURYTOETS.md](docs/JURYTOETS.md).
 
 ## Uitgangspunten
 
