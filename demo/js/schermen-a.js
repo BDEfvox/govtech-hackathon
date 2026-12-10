@@ -202,7 +202,8 @@
 
   // Voorbeeldcasussen: vult de state en slaat de eerste schermen over.
   function casussenHtml() {
-    var l = Array.isArray(CS.casussen) ? CS.casussen : [];
+    // Alleen voorbeelden op een soort inkoop met veel TenderNed-data (veel-data.js); de andere blijven via #voorbeeld= bereikbaar.
+    var l = (Array.isArray(CS.casussen) ? CS.casussen : []).filter(function (c) { return !CS.veelData || CS.veelData.geldt(c.tender); });
     if (!l.length) return '';
     return '<section class="casussen" aria-labelledby="casussen-kop"><h2 class="tussenkop" id="casussen-kop">Probeer een voorbeeld</h2>' +
       '<p class="toelichting">Een voorbeeld vult alles in en brengt u direct bij de controle van de gegevens. De kolomnamen zijn een aanname.</p>' +
@@ -373,7 +374,9 @@
   }
   // Eigen soort organisatie eerst; soorten van andere overheden onderaan.
   function tenderOpties(a) {
-    var lijst = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
+    var lijst = Array.isArray(CS.tendersoortenKeuze) && CS.tendersoortenKeuze.length ? CS.tendersoortenKeuze : (Array.isArray(CS.tendersoorten) ? CS.tendersoorten : []);
+    // Een gekozen soort buiten de keuzelijst (bijv. uit een eerder bewaarde sessie) blijft zichtbaar.
+    if (a && a.tender && !lijst.some(function (t) { return t.id === a.tender; })) lijst = lijst.concat((CS.tendersoorten || []).filter(function (t) { return t.id === a.tender; }));
     var groepen = [], per = {};
     lijst.forEach(function (t) {
       var g = t.groep || '';

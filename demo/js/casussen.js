@@ -21,17 +21,17 @@
     },
     {
       id: 'ministerie',
-      titel: 'Inlogbeheer voor een ministerie',
+      titel: 'Kantoorautomatisering voor een ministerie',
       organisatie: 'Ministerie van Binnenlandse Zaken en Koninkrijksrelaties',
       organisatieGroep: 'ministerie',
       bestuurslaag: 'rijk',
-      tender: 'ict-iam',
-      kritikaliteit: 'kritiek',
+      tender: 'ict-m365',
+      kritikaliteit: 'kern',
       bron: 'leverancier',
-      kort: 'Een ministerie besteedt identiteits- en toegangsbeheer uit. Zonder inlog ligt al het werk stil.',
-      herkomst: 'Eigen voorbeeld van het team; geen echte aanbesteding van het ministerie. Kolommen zijn een aanname.',
-      kolommen: ['medewerker_id', 'gebruikersnaam', 'achternaam', 'e-mailadres', 'functie', 'afdeling', 'rol', 'rechten',
-        'laatste_login', 'ip_adres', 'mfa_status', 'wachtwoordhash', 'telefoonnummer', 'logbestand']
+      kort: 'Een ministerie koopt mail, documenten en samenwerken in de cloud in (Microsoft 365 of gelijkwaardig). Zonder mail en documenten ligt het werk stil.',
+      herkomst: 'Eigen voorbeeld van het team; geen echte aanbesteding van het ministerie. Gekozen omdat er veel vergelijkbare tenders op TenderNed staan. Kolommen zijn een aanname.',
+      kolommen: ['medewerker_id', 'gebruikersnaam', 'achternaam', 'e-mailadres', 'functie', 'afdeling', 'mailbox', 'documentnaam',
+        'vertrouwelijkheid', 'gedeeld_met', 'laatste_login', 'ip_adres', 'telefoonnummer', 'logbestand']
     },
     {
       id: 'bag',
@@ -82,7 +82,7 @@
       organisatie: 'Amsterdam',
       organisatieGroep: 'gemeente',
       bestuurslaag: 'gemeente',
-      tender: 'ict-datacenter',
+      tender: 'ict-beheer',
       kritikaliteit: 'kern',
       bron: 'leverancier',
       kort: 'Hosting en technisch beheer van 126 applicaties van de gemeente. De leverancier bewaart en beheert productiegegevens.',

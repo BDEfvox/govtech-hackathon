@@ -7995,7 +7995,7 @@ CS.tenderDocumenten = {
   // 2. bij 'vervangen' staat welk artikel de strengere variant is (zelfde id-stam, bijv. locatie-1 -> locatie-2);
   // 3. elke afvaller krijgt de bron van de eis, zodat de weglating herleidbaar is.
   function stam(id) { return String(id || '').replace(/-\d+$/, ''); }
-  function soortLabel(id) { var t = lijst(CS.tendersoorten).filter(function (x) { return x.id === id; })[0]; return t ? t.label : id; }
+  function soortLabel(id) { var t = lijst(CS.tendersoortenAlle || CS.tendersoorten).filter(function (x) { return x.id === id; })[0]; return t ? t.label : id; }
   function soortenTekst(ids) {
     var l = lijst(ids).map(soortLabel);
     if (l.length <= 4) return l.length > 1 ? l.slice(0, -1).join(', ') + ' en ' + l[l.length - 1] : (l[0] || '');
@@ -8740,6 +8740,7 @@ CS.tenderDocumenten = {
     return [
       { id: 'schoon', label: 'Tender (schoon)', naam: 'tender-' + sl + '.docx', mime: DOCX, bytes: docxBytes(state, 'schoon') },
       { id: 'motivering', label: 'Tender met motivering', naam: 'tender-' + sl + '-met-motivering.docx', mime: DOCX, bytes: docxBytes(state, 'motivering') },
+      { id: 'rapport', label: 'Rapport (om te printen of als PDF)', naam: 'rapport-' + sl + '.html', mime: 'text/html;charset=utf-8', tekst: rapportHtml(state) },
       { id: 'invullen', label: 'Nog in te vullen (' + inv.length + ')', naam: 'in-te-vullen-' + sl + '.docx', mime: DOCX,
         bytes: lijstDocx(state, 'Nog in te vullen of te controleren', 'Alle plekken in de tender met [ ]. Opdrachtgever vult vóór publicatie in; Leverancier vult in bij inschrijving.', KOP_INVUL, inv, 'Er staat niets meer open.') },
       { id: 'invullen-csv', label: 'Nog in te vullen (CSV)', naam: 'in-te-vullen-' + sl + '.csv', mime: CSV, tekst: csvVan(KOP_INVUL, inv) },
@@ -8747,6 +8748,16 @@ CS.tenderDocumenten = {
         bytes: lijstDocx(state, 'Wijzigingslog', 'Elke wijziging ten opzichte van de goedgekeurde eisen, met naam, datum en reden. Voor de jurist die de tender aftekent.', KOP_LOG, log, 'Geen wijzigingen: alle eisen komen ongewijzigd uit de goedgekeurde database.') },
       { id: 'wijzigingslog-csv', label: 'Wijzigingslog (CSV)', naam: 'wijzigingslog-' + sl + '.csv', mime: CSV, tekst: csvVan(KOP_LOG, log) }
     ];
+  }
+  // Het rapport zoals op het scherm, als los HTML-bestand met de opmaak van de site. Openen en Ctrl+P geeft een PDF (wens Octavian 10 dec).
+  function rapportHtml(state) {
+    var css = '';
+    try { css = Array.prototype.map.call(root.document.querySelectorAll('style'), function (x) { return x.textContent; }).join('\n'); } catch (e) { css = ''; }
+    var rl = String(aankoop(state).richtlijnen || '').trim();
+    return '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Rapport ' + esc(aankoop(state).naam || tenderLabel(state)) + '</title><style>' + css +
+      '\nbody{max-width:960px;margin:2rem auto;padding:0 1rem}.print-verberg{display:none!important}</style></head><body>' +
+      (rl ? '<h2>Context en richtlijnen van de opdrachtgever</h2><p>' + esc(rl) + '</p>' : '') + html(state, false).replace(/<details class="r-sectie"/g, '<details class="r-sectie" open').replace(/<details class="r-reden-uitklap"/g, '<details class="r-reden-uitklap" open') +
+      '</body></html>';
   }
   function slug(state) { return String(aankoop(state).naam || 'tender').toLowerCase().replace(/^voorbeeld:\s*/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tender'; }
   // In de artifact-viewer gaat een download via claude.use('downloads'); daarbuiten via een gewone link.
@@ -8789,6 +8800,7 @@ CS.tenderDocumenten = {
   var DL_DOEL = {
     schoon: 'Om te publiceren: het contract in de huisstijl van uw organisatie, zonder verantwoording.',
     motivering: 'Voor het dossier: elke eis met waarom en bron, uw context en richtlijnen, en de eisen die niet zijn gekozen met hun reden.',
+    rapport: 'Het rapport zoals hierboven: open het bestand en kies Printen of Opslaan als PDF.',
     invullen: 'Alle plekken die u of de jurist nog moet invullen, per artikel.',
     'invullen-csv': 'Dezelfde invulpunten als tabel.',
     wijzigingslog: 'Voor de jurist: wie wat heeft aangepast of afgetekend, wanneer en waarom.',
@@ -18583,6 +18595,21 @@ CS.tenderDocumenten = {
 
 </script>
 <script>
+// Besluit Octavian 10 dec 2026 (10:33): de demo toont alleen soorten inkoop "waarvan we weten dat ze goed zijn omdat er veel
+// data is vanuit TenderNed". Drempel (eigen keuze, gemeten): minstens 100 tenders van deze soort op TenderNed (2016-2026,
+// CS.recenteTendersMeta.perSoort[..].beschikbaar) én een gelezen tender met documenten (CS.tenderDocumenten.perSoort).
+// Alleen de keuzelijst wordt kleiner; alle soorten en hun data blijven bestaan (CS.tendersoorten, CS.tendersoortenAlle).
+(function (root) {
+  var CS = root.CS = root.CS || {};
+  var DREMPEL = 100;
+  var meta = (CS.recenteTendersMeta || {}).perSoort || {}, docs = (CS.tenderDocumenten || {}).perSoort || {};
+  function veelData(id) { return ((meta[id] || {}).beschikbaar || 0) >= DREMPEL && !!docs[id]; }
+  CS.veelData = { drempel: DREMPEL, geldt: veelData };
+  CS.tendersoortenKeuze = (Array.isArray(CS.tendersoorten) ? CS.tendersoorten : []).filter(function (t) { return veelData(t.id); });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
 (function (root) {
   var CS = root.CS = root.CS || {};
   var VOORVOEGSEL = 'cs-geheugen-v1:';
@@ -18880,17 +18907,17 @@ CS.tenderDocumenten = {
     },
     {
       id: 'ministerie',
-      titel: 'Inlogbeheer voor een ministerie',
+      titel: 'Kantoorautomatisering voor een ministerie',
       organisatie: 'Ministerie van Binnenlandse Zaken en Koninkrijksrelaties',
       organisatieGroep: 'ministerie',
       bestuurslaag: 'rijk',
-      tender: 'ict-iam',
-      kritikaliteit: 'kritiek',
+      tender: 'ict-m365',
+      kritikaliteit: 'kern',
       bron: 'leverancier',
-      kort: 'Een ministerie besteedt identiteits- en toegangsbeheer uit. Zonder inlog ligt al het werk stil.',
-      herkomst: 'Eigen voorbeeld van het team; geen echte aanbesteding van het ministerie. Kolommen zijn een aanname.',
-      kolommen: ['medewerker_id', 'gebruikersnaam', 'achternaam', 'e-mailadres', 'functie', 'afdeling', 'rol', 'rechten',
-        'laatste_login', 'ip_adres', 'mfa_status', 'wachtwoordhash', 'telefoonnummer', 'logbestand']
+      kort: 'Een ministerie koopt mail, documenten en samenwerken in de cloud in (Microsoft 365 of gelijkwaardig). Zonder mail en documenten ligt het werk stil.',
+      herkomst: 'Eigen voorbeeld van het team; geen echte aanbesteding van het ministerie. Gekozen omdat er veel vergelijkbare tenders op TenderNed staan. Kolommen zijn een aanname.',
+      kolommen: ['medewerker_id', 'gebruikersnaam', 'achternaam', 'e-mailadres', 'functie', 'afdeling', 'mailbox', 'documentnaam',
+        'vertrouwelijkheid', 'gedeeld_met', 'laatste_login', 'ip_adres', 'telefoonnummer', 'logbestand']
     },
     {
       id: 'bag',
@@ -18941,7 +18968,7 @@ CS.tenderDocumenten = {
       organisatie: 'Amsterdam',
       organisatieGroep: 'gemeente',
       bestuurslaag: 'gemeente',
-      tender: 'ict-datacenter',
+      tender: 'ict-beheer',
       kritikaliteit: 'kern',
       bron: 'leverancier',
       kort: 'Hosting en technisch beheer van 126 applicaties van de gemeente. De leverancier bewaart en beheert productiegegevens.',
@@ -19906,7 +19933,8 @@ CS.tenderDocumenten = {
 
   // Voorbeeldcasussen: vult de state en slaat de eerste schermen over.
   function casussenHtml() {
-    var l = Array.isArray(CS.casussen) ? CS.casussen : [];
+    // Alleen voorbeelden op een soort inkoop met veel TenderNed-data (veel-data.js); de andere blijven via #voorbeeld= bereikbaar.
+    var l = (Array.isArray(CS.casussen) ? CS.casussen : []).filter(function (c) { return !CS.veelData || CS.veelData.geldt(c.tender); });
     if (!l.length) return '';
     return '<section class="casussen" aria-labelledby="casussen-kop"><h2 class="tussenkop" id="casussen-kop">Probeer een voorbeeld</h2>' +
       '<p class="toelichting">Een voorbeeld vult alles in en brengt u direct bij de controle van de gegevens. De kolomnamen zijn een aanname.</p>' +
@@ -20077,7 +20105,9 @@ CS.tenderDocumenten = {
   }
   // Eigen soort organisatie eerst; soorten van andere overheden onderaan.
   function tenderOpties(a) {
-    var lijst = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
+    var lijst = Array.isArray(CS.tendersoortenKeuze) && CS.tendersoortenKeuze.length ? CS.tendersoortenKeuze : (Array.isArray(CS.tendersoorten) ? CS.tendersoorten : []);
+    // Een gekozen soort buiten de keuzelijst (bijv. uit een eerder bewaarde sessie) blijft zichtbaar.
+    if (a && a.tender && !lijst.some(function (t) { return t.id === a.tender; })) lijst = lijst.concat((CS.tendersoorten || []).filter(function (t) { return t.id === a.tender; }));
     var groepen = [], per = {};
     lijst.forEach(function (t) {
       var g = t.groep || '';

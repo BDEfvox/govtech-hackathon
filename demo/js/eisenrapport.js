@@ -134,7 +134,7 @@
   // 2. bij 'vervangen' staat welk artikel de strengere variant is (zelfde id-stam, bijv. locatie-1 -> locatie-2);
   // 3. elke afvaller krijgt de bron van de eis, zodat de weglating herleidbaar is.
   function stam(id) { return String(id || '').replace(/-\d+$/, ''); }
-  function soortLabel(id) { var t = lijst(CS.tendersoorten).filter(function (x) { return x.id === id; })[0]; return t ? t.label : id; }
+  function soortLabel(id) { var t = lijst(CS.tendersoortenAlle || CS.tendersoorten).filter(function (x) { return x.id === id; })[0]; return t ? t.label : id; }
   function soortenTekst(ids) {
     var l = lijst(ids).map(soortLabel);
     if (l.length <= 4) return l.length > 1 ? l.slice(0, -1).join(', ') + ' en ' + l[l.length - 1] : (l[0] || '');
@@ -879,6 +879,7 @@
     return [
       { id: 'schoon', label: 'Tender (schoon)', naam: 'tender-' + sl + '.docx', mime: DOCX, bytes: docxBytes(state, 'schoon') },
       { id: 'motivering', label: 'Tender met motivering', naam: 'tender-' + sl + '-met-motivering.docx', mime: DOCX, bytes: docxBytes(state, 'motivering') },
+      { id: 'rapport', label: 'Rapport (om te printen of als PDF)', naam: 'rapport-' + sl + '.html', mime: 'text/html;charset=utf-8', tekst: rapportHtml(state) },
       { id: 'invullen', label: 'Nog in te vullen (' + inv.length + ')', naam: 'in-te-vullen-' + sl + '.docx', mime: DOCX,
         bytes: lijstDocx(state, 'Nog in te vullen of te controleren', 'Alle plekken in de tender met [ ]. Opdrachtgever vult vóór publicatie in; Leverancier vult in bij inschrijving.', KOP_INVUL, inv, 'Er staat niets meer open.') },
       { id: 'invullen-csv', label: 'Nog in te vullen (CSV)', naam: 'in-te-vullen-' + sl + '.csv', mime: CSV, tekst: csvVan(KOP_INVUL, inv) },
@@ -886,6 +887,16 @@
         bytes: lijstDocx(state, 'Wijzigingslog', 'Elke wijziging ten opzichte van de goedgekeurde eisen, met naam, datum en reden. Voor de jurist die de tender aftekent.', KOP_LOG, log, 'Geen wijzigingen: alle eisen komen ongewijzigd uit de goedgekeurde database.') },
       { id: 'wijzigingslog-csv', label: 'Wijzigingslog (CSV)', naam: 'wijzigingslog-' + sl + '.csv', mime: CSV, tekst: csvVan(KOP_LOG, log) }
     ];
+  }
+  // Het rapport zoals op het scherm, als los HTML-bestand met de opmaak van de site. Openen en Ctrl+P geeft een PDF (wens Octavian 10 dec).
+  function rapportHtml(state) {
+    var css = '';
+    try { css = Array.prototype.map.call(root.document.querySelectorAll('style'), function (x) { return x.textContent; }).join('\n'); } catch (e) { css = ''; }
+    var rl = String(aankoop(state).richtlijnen || '').trim();
+    return '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Rapport ' + esc(aankoop(state).naam || tenderLabel(state)) + '</title><style>' + css +
+      '\nbody{max-width:960px;margin:2rem auto;padding:0 1rem}.print-verberg{display:none!important}</style></head><body>' +
+      (rl ? '<h2>Context en richtlijnen van de opdrachtgever</h2><p>' + esc(rl) + '</p>' : '') + html(state, false).replace(/<details class="r-sectie"/g, '<details class="r-sectie" open').replace(/<details class="r-reden-uitklap"/g, '<details class="r-reden-uitklap" open') +
+      '</body></html>';
   }
   function slug(state) { return String(aankoop(state).naam || 'tender').toLowerCase().replace(/^voorbeeld:\s*/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tender'; }
   // In de artifact-viewer gaat een download via claude.use('downloads'); daarbuiten via een gewone link.
@@ -928,6 +939,7 @@
   var DL_DOEL = {
     schoon: 'Om te publiceren: het contract in de huisstijl van uw organisatie, zonder verantwoording.',
     motivering: 'Voor het dossier: elke eis met waarom en bron, uw context en richtlijnen, en de eisen die niet zijn gekozen met hun reden.',
+    rapport: 'Het rapport zoals hierboven: open het bestand en kies Printen of Opslaan als PDF.',
     invullen: 'Alle plekken die u of de jurist nog moet invullen, per artikel.',
     'invullen-csv': 'Dezelfde invulpunten als tabel.',
     wijzigingslog: 'Voor de jurist: wie wat heeft aangepast of afgetekend, wanneer en waarom.',
