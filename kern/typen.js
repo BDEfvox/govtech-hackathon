@@ -225,6 +225,7 @@
  * @property {Niveau} niveau      De uitkomst van de matrix.
  * @property {Eis[]} eisen        Alle eisen van de bibliotheek plus toegevoegde eisen, elk gekozen of afgevallen.
  * @property {Wijziging[]} wijzigingen  Alle wijzigingen in volgorde, ook ingetrokken en afgewezen.
+ * @property {Object<string, Bibliotheekstand>} bibliotheekstand  De laag van het Kantoor over de bibliotheek zoals dit dossier die het laatst zag (via `verwerkBesluiten`); leeg bij het begin.
  * @property {Logregel[]} logboek  Alles wat er gebeurde, in volgorde; wordt alleen aangevuld.
  * @property {Poort} poort        De uitkomst van "mag definitief", bijgewerkt bij elke stap.
  */
