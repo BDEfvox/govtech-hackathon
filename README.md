@@ -48,6 +48,35 @@ python3 bouw.py                    # --controleer faalt als een gegenereerd best
 | `contracten/regels/eisen.yaml` | `wetwacht/koppeltabel.yaml` |
 | `systeem/bronnen/` | `systeem/data/corpus.json` (`npm run bouw:bronnen` in `systeem/`) |
 
+## Wat deze tak niet kan
+
+Vergeleken met de oude site en de oude stromen ontbreekt onder meer:
+
+- een Word-, PDF- of Excel-bestand inlezen;
+- uit bronnen nieuwe eisen opstellen: de kern kiest uit de bibliotheek;
+- vragen die per soort inkoop verschillen;
+- vergelijkbare eerdere aanbestedingen tonen;
+- gegevens indelen met combinatieregels;
+- overzichten over meer dossiers heen;
+- landingszones toetsen;
+- blanco contractsjablonen per soort inkoop.
+
+De volledige tabel staat in [ALLEEN-DE-KERN.md](ALLEEN-DE-KERN.md).
+
+
+## Uitgewerkte casussen
+
+De vier casussen uit de challenge, uit `contracten/regels/casussen.yaml`. Het niveau per casus is een aanname van het team en staat erbij.
+
+| Casus | Niveau | Scope | Gekozen / afgevallen |
+|---|---|---|---|
+| BAG Purmerend | SEAL-2 | Eén SaaS-module, 4 gemeenten, vooral openbare gegevens | 66 / 75 |
+| Standaardsoftware GGD Hollands Noorden | SEAL-2 | Licenties via reseller, software draait bij de GGD | 62 / 79 |
+| Hosting en beheer 126 applicaties, Amsterdam | SEAL-3 | Hosting en technisch applicatiebeheer | 73 / 68 |
+| Forensische geneeskunde, GGD | SEAL-3 | Vervanging één applicatie, bijzondere persoonsgegevens, meerdere GGD'en | 79 / 62 |
+
+Zelfde niveau, andere scope, andere set: BAG en GGD Hollands Noorden (beide SEAL-2). Hoe de inzending zich verhoudt tot de jurycriteria: [docs/JURYTOETS.md](docs/JURYTOETS.md).
+
 ## Uitgangspunten
 
 - Regels staan in leesbare configuratie; een wijziging daarin verandert de uitkomst en de tests laten zien wat.
