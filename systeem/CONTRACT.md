@@ -1,14 +1,15 @@
 # Ons systeem: API-contract (v0.1, 9 dec 2026)
 
-De backend van "Ons systeem". De front-end (`sites/wizard/`) praat ermee via JSON. Veldnamen zijn Nederlands, net als in de rest
-van de site. Alles hier is stabiel, tenzij er *(kan veranderen)* bij staat.
+De backend van "Ons systeem". De wizard (`sites/wizard/`) praat ermee via JSON. De wizard is een [niet-actieve sitevariant](../sites/README.md).
+Veldnamen zijn Nederlands. Alles hier is stabiel, tenzij er *(kan veranderen)* bij staat.
 
 De site kiest de clausules met vaste regels; ons systeem maakt ze **meetbaar**, met een bron bij elke waarde (ontwerp:
 `ONTWERP-MEETBAAR.md`, eindpunten `/api/meetbaar…`, sectie "Meetbaar"). Hoe de site dit aanroept, staat in
 `KOPPELING-SITE.md`.
 
-Live demo (API en testpagina): https://ons-systeem.goals-app.workers.dev. De eindpunten voor meetbaar maken draaien
-daar (op 9 dec getest met de casus BAG Purmerend, zie "Eindpunt voor de Metis-controle").
+De live Worker op https://ons-systeem.goals-app.workers.dev draait commit `632b87a` van 9 december 2026. De API is
+die dag getest met de casus BAG Purmerend (zie "Eindpunt voor de Metis-controle"). Op 10 december telt main
+(`a02e740`) sindsdien 74 commits die `systeem/src/` wijzigen. Dit contract beschrijft de code in de repository.
 
 ## Eindpunten
 
@@ -466,8 +467,7 @@ Gelijktijdige wijzigingen: binnen één proces lopen wijzigingen op hetzelfde id
 profielwijziging tijdens een Metis-stap wacht dan tot die stap klaar is (live gemeten: 1,9 s). In de Worker kan een
 verzoek ook in een andere instantie draaien. Daarom leest de Metis-stap het resultaat vlak voor het bewaren opnieuw.
 Is het intussen gewijzigd, dan zet zij alleen haar eigen velden op die nieuwe versie (`voegMetisRondesSamen` in
-`src/meetbaar-metis.js`) en blijft het oordeel staan. *(Staat in de code sinds 9 dec, na main 632b87a; live na de
-volgende deploy.)*
+`src/meetbaar-metis.js`) en blijft het oordeel staan. Deze wijziging staat alleen in de code van na `632b87a`.
 
 Live gemeten op 9 dec (casus BAG Purmerend, 46 gekozen clausules en 73 afvallers, met toetsantwoorden):
 

@@ -1,29 +1,46 @@
 # Demo-site (actief)
 
-> **Actieve werkvariant.** Kopie van de site van 9 december (`sites/wizard/`), daarna los doorontwikkeld voor de pitch.
-> Werk hier, niet in `sites/wizard/`. Overzicht van alle varianten: [`sites/README.md`](../README.md).
+> **Actieve werkvariant.** Dit is de enige actieve site. De pitch en de inzending gebruiken deze variant.
+> Zie het [overzicht van de sitevarianten](../README.md).
 
-Klikbare website (zonder server) voor OneGov AI Hackathon #3, challenge 2 "Van beleid naar inkooptafel".
-Een ambtenaar kiest wat de organisatie inkoopt en geeft alleen kolomkoppen van de gegevens. De site bepaalt het SEAL-niveau (matrix K x D) en stelt de eisenset samen in de huisstijl van de organisatie, met een reden bij elke eis en bij elke eis die afvalt. Afwijken van het niveau of een eis weghalen kan alleen met onderbouwing.
+De demo is gemaakt voor “Van beleid naar inkooptafel”.
+
+## Wat de demo doet
+
+- Kies een organisatie en geef aan wat zij uitbesteedt. Bij een gegevensbestand leest de browser alleen de kolomkoppen.
+- Bekijk het voorgestelde SEAL-niveau en de reden. Matrix K × D v2 heeft SEAL-2 als vloer. Een afwijkend niveau vraagt een onderbouwing en een naam. Zie de [matrix](../../seal-formule/matrix-k-d.yaml) en de [verdeling over 7.815 tenders](../../seal-formule/verdeling-matrix.md).
+- Bekijk de eisen met bron en de afvallers met reden. Pas eisen aan met een reden en laat de jurist ze aftekenen.
+- Print het rapport met motivering of download het contract als Word-bestand in de huisstijl van de organisatie.
+
+Het Kantoor is een concept. Voor de pitch is “Voorstel voor het Kantoor” voorzien met gelabelde voorbeelddata
+in `js/kantoor-voorbeeld.js`. Die data stellen geen echte beoordeling voor. De [werkbank](../schermen/werkbank/) is een inactief prototype.
 
 ## Openen
-Open `dist/index.html` in een browser (één bestand, werkt zonder internet), of `index.html` in deze map.
 
-## Uitgangspunten
-- Beslismodel met uitgeschreven regels (`js/regels.js`, `js/indeling.js`, `js/combinaties.js`). Geen taalmodel beslist over niveau, classificatie of selectie.
-- Van aangeleverde bestanden worden alleen de kolomkoppen gelezen, in de browser.
-- Elke eis heeft een bron en een motivering; elke weggevallen eis heeft een reden.
-- Eigen voorbeeldmatrix en voorbeelddrempels; geen materiaal dat alleen op Alkemio is gedeeld.
+Open [dist/index.html](dist/index.html) in een browser. Dit bestand werkt zonder server. Voeg `#voorbeeld=<id>` toe
+aan het adres om een voorbeeld te openen.
+
+| Id | Voorbeeld | SEAL | Eisen |
+|---|---|---|---:|
+| `zaaksysteem` | Zaaksysteem | 3, streef 4 | 72 |
+| `ministerie` | Inlogbeheer ministerie | 3 | 70 |
+| `bag` | BAG Purmerend | 2 | 68 |
+| `forensisch` | Forensisch | 3 | 63 |
+| `standaardsoftware` | Standaardsoftware GGD HN | 2 | 62 |
+| `hent` | HenT | 3 | 71 |
 
 ## Bouwen en testen
-```
-python3 bouw.py                 # maakt dist/index.html
+
+```sh
+python3 sites/demo/bouw.py
+cd sites/demo
 for t in tests/test_*.js; do node $t || echo MISLUKT $t; done
 ```
 
 ## Status
-Concept. De juridische teksten, de indeling van gegevenssoorten, de combinatieregels en de drempelwaarden zijn afgeleid en niet door een jurist getoetst. Geheugen, archief, leren en onboarding werken per browser (localStorage).
-De uitvoer is geen juridisch advies.
+
+Concept. Vaste regels bepalen het voorgestelde niveau en de eisenselectie. De juridische teksten zijn nog niet
+getoetst door een jurist.
 
 ## Licentie
 Code: MIT (zie `LICENSE`). Regels, catalogus en teksten: CC BY 4.0.

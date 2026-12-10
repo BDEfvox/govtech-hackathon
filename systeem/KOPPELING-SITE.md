@@ -1,12 +1,14 @@
 # Koppeling site → meetbaar maken (voor Octavian)
 
+**Historisch.** Stand 10 december 2026. Deze koppeling hoort bij de wizard. Alleen [de demo](../sites/README.md) is actief voor de pitch en inzending.
+
 Jouw selectie kiest de clausules, ons systeem maakt ze meetbaar. De volledige vormen staan in `CONTRACT.md`, "Meetbaar".
-De eindpunten draaien live op https://ons-systeem.goals-app.workers.dev (op 9 dec getest). Lokaal proberen zonder
+De live API is op 9 dec getest. Zie [het API-contract](CONTRACT.md) voor de versie van de Worker. Lokaal proberen zonder
 sleutel: `cd systeem && npm start -- --mock` (alles heet dan zichtbaar MOCK en de waarden zijn onzin).
 
 ## 1. Aanroepen na je selectie
 
-De site doet dit nu in `sites/wizard/js/ons-systeem.js` (`CS.onsSysteem.aanvraagVoor`, getest in `test/site-koppeling.test.js`).
+De wizard doet dit in `sites/wizard/js/ons-systeem.js` (`CS.onsSysteem.aanvraagVoor`, getest in `test/site-koppeling.test.js`).
 Het paneel staat op het resultaatscherm van de gegevensroute en van "Ik weet het niveau al" en neemt de selectie van dat
 scherm ongewijzigd over; de lichte route heeft geen selectie en geen paneel. Het paneel vraagt alleen wat de site niet
 weet. Let op: bij "Ik weet het niveau al" selecteert de site zonder gegevenssoorten, dus zonder clausules zoals de
@@ -38,8 +40,9 @@ fetch(basis + '/api/meetbaar', { method: 'POST', headers: { 'content-type': 'app
 | `scope.datasoorten` | precies wat `selecteer` kreeg; `[]` bij de ingang zelf (dan nam `selecteer` `openbaar` aan) |
 | `gekozen`, `afvallers` | ongewijzigd uit `r`: `{ id, titel, regel, groep, reden, zichtbaar }` |
 
-Voorbeeld van wat er verstuurd wordt (`gekozen` en `afvallers` ingekort; bij het zaaksysteem op SEAL-3 zijn het er 46 en
-73, gelijk aan `selecteer.py`):
+Voorbeeld van het verzoek (`gekozen` en `afvallers` ingekort). De [opname van het zaaksysteem](ui/proef/meetbaar-zaaksysteem-saas.json)
+had 46 gekozen clausules en 73 afvallers uit de bibliotheek van 119. In de actieve demo krijgt het zaaksysteem op SEAL-3
+72 eisen uit de bibliotheek van 141, zoals de [voorbeeldtest](../sites/demo/tests/test_voorbeelden.js) controleert.
 
 ```json
 {
@@ -60,7 +63,7 @@ Voorbeeld van wat er verstuurd wordt (`gekozen` en `afvallers` ingekort; bij het
 }
 ```
 
-`test/site-meetbaar-aanvraag.test.js` controleert dit voor elke casus en beide routes: de selectie is die van het scherm,
+`test/site-koppeling.test.js` controleert dit voor elke casus en beide routes: de selectie is die van het scherm,
 de body is gelijk aan een onafhankelijke referentie (`bouwAanvraag`), en de API geeft 201.
 
 Let op:
@@ -78,8 +81,8 @@ Let op:
   art. 28 als "niet gedekt". Hetzelfde gebeurt in de gegevensroute als de kolommen geen persoonsgegevens tonen en de
   gebruiker toch "ja" zegt. **Te repareren in de site:** geef het antwoord ook als `datasoorten` aan `selecteer` (in
   `zelfSelectie`); dan is de selectie gelijk aan die van de gegevensroute en van `selecteer.py`.
-- De API kent sinds 10 dec alle 141 clausules uit `contracten/regels/eisen.yaml` (`data/clausules.json`). Alle 119 ids
-  van 9 dec bestaan nog. De site mag dus 119 of 141 ids sturen; beide geven 201 (`test/site-meetbaar-aanvraag.test.js`).
+- De API in de repository kent alle 141 clausules uit `contracten/regels/eisen.yaml` (`data/clausules.json`). Alle 119 ids
+  van 9 dec bestaan nog. `test/site-koppeling.test.js` controleert dat een verzoek met de oude ids ook met nieuwe ids 201 geeft.
   - Met een site van 119 toont het resultaatscherm de oude teksten, terwijl de API de teksten van 141 meetbaar maakt.
     De 22 nieuwe clausules zijn dan niet gekozen en ook geen afvaller.
   - De opnames (zaaksysteem en BAG Purmerend) zijn gemaakt met de bibliotheek van 9 dec (119) en blijven zo.
@@ -194,7 +197,8 @@ async function controleerClausules(id, toon) {
 }
 ```
 
-- Eerst komen de gekozen clausules, daarna de afvallers, hoogstens 40 per keer. In de demo (46 en 42) zijn dat drie
+- Eerst komen de gekozen clausules, daarna de afvallers, hoogstens 40 per keer. Bij de opname van het zaaksysteem
+  (46 gekozen en 42 te toetsen afvallers) zijn dat drie
   aanroepen. Is alles klaar, dan doet nog een aanroep niets. Wacht niet alleen op `metisClausules.voortgang.klaar`: dan
   mis je de afvallers.
 - Opnieuw draaien: body `{ "opnieuw": true }`, **alleen in de eerste aanroep**; herhaal daarna zonder body.
