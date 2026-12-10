@@ -73,7 +73,7 @@ Gemeten op `main` (6b27e4c) plus deze toets (PR 43). Demo-site: concept-PR 46 (s
 
 ## Meting 10 december 2026, 01:45
 
-Demo: `demo/` op branch `claude/project-thread-njo9rl` (commit 9fbfa21, PR 46). Zes voorbeelden met één klik (`index.html#voorbeeld=...`).
+Demo: `demo/` op `main` (PR 46). Zes voorbeelden met één klik (`index.html#voorbeeld=...`).
 
 | Voorbeeld | Niveau | Eisen gekozen / afgevallen |
 |---|---|---|
