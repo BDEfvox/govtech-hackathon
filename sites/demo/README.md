@@ -39,8 +39,9 @@ for t in tests/test_*.js; do node $t || echo MISLUKT $t; done
 
 ## Status
 
-Concept. Vaste regels bepalen het voorgestelde niveau en de eisenselectie. De juridische teksten zijn nog niet
-getoetst door een jurist.
+Concept. Vaste regels bepalen het voorgestelde niveau, de classificatie en de eisenselectie. Een taalmodel
+stelt alleen tenderspecifieke eisen en waarden voor open plekken voor. Een ambtenaar of jurist beslist.
+De juridische teksten zijn nog niet getoetst door een jurist.
 
 ## Licentie
 Code: MIT (zie `LICENSE`). Regels, catalogus en teksten: CC BY 4.0.

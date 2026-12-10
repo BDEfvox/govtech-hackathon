@@ -2,6 +2,10 @@
 
 Stand 10 december 2026, `b5789ef` op `main` `a02e740`. De oorspronkelijke controles waren op `bfd68d4`. Sinds PR 83 gebruiken de pitch en inzending alleen [de actieve demo](../sites/README.md). De wizard, de eenvoudige site en de schermen op de kern zijn niet actief.
 
+Op 10 december is de AI-stap teruggebracht in de demo. Die omvat tenderspecifieke eisen, waarden voor open plekken uit bronnen en beoordeling door Metis.
+
+De AI-stap ontbrak eerder doordat de demo op 10 december om 00:08 UTC is gekopieerd van een oudere site zonder het paneel `ons-systeem.js` (commit `7cf157d`).
+
 ## 1. In het kort
 
 - **Pitch en inzending.** De demo toont het zaaksysteem Den Haag met eis SEAL-3, streef SEAL-4 en 72 eisen. In de eerste selectie vallen 69 eisen af. Daarvan passen er 31 pas op een hoger niveau of zijn ze vervangen door een strengere variant. De overige 38 horen bij een andere soort inkoop. Zie [de jurytoets](JURYTOETS.md).
