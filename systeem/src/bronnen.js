@@ -100,6 +100,29 @@ export function tokeniseer(tekst) {
   return uit;
 }
 
+/** Termfrequenties voor de BM25-index: { termen: Map term → [i, n, …], dl: tokens per passage, totaal, N }.
+ *  Passages waarvoor `telt` onwaar is, doen niet mee (dl 0). */
+export function telTermen(passages, telt = () => true) {
+  const termen = new Map();
+  const dl = new Array(passages.length).fill(0);
+  let totaal = 0;
+  let N = 0;
+  passages.forEach((p, i) => {
+    if (!telt(p)) return;
+    const tf = new Map();
+    const tokens = tokeniseer(p.tekst);
+    for (const t of tokens) tf.set(t, (tf.get(t) ?? 0) + 1);
+    dl[i] = tokens.length;
+    totaal += tokens.length;
+    N++;
+    for (const [t, n] of tf) {
+      if (!termen.has(t)) termen.set(t, []);
+      termen.get(t).push(i, n);
+    }
+  });
+  return { termen, dl, totaal, N };
+}
+
 // ---------------------------------------------------------------------------------------------
 // Corpus
 

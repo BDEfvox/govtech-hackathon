@@ -2,7 +2,7 @@
 // met wie ze moet invullen. Export als JSON, CSV en Markdown. Pure functies.
 // Portable core: geen node:-imports.
 import { invulling } from './meetregels.js';
-import { MeetbaarFout, LABEL_AANGEPAST, LABEL_GOEDGEKEURD, LABEL_ALTERNATIEF } from './meetbaar-hulp.js';
+import { MeetbaarFout, SEAL_NAMEN, LABEL_AANGEPAST, LABEL_GOEDGEKEURD, LABEL_ALTERNATIEF } from './meetbaar-hulp.js';
 
 export const DISCLAIMER = 'Concept. Niet juridisch getoetst.';
 
@@ -13,8 +13,6 @@ export function csvCel(w) {
   return /[;"\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
 }
 
-// Namen zoals in het CSF zelf (eu-csf-2025, p. 3); dezelfde lijst als in opbouw.js.
-const SEAL_NAMEN = ['No Sovereignty', 'Jurisdictional Sovereignty', 'Data Sovereignty', 'Digital Resilience', 'Full Digital Sovereignty'];
 export const MOCK_UITLEG = 'MOCK: een nepmodel zonder netwerk heeft de voorstellen gemaakt. Alleen om het systeem te testen; gebruik geen enkele waarde in een echte aanbesteding.';
 
 /** De variabelen in de lidteksten ({{opdrachtgever}}, …) die de casus invult. Onbekende blijven zichtbaar. */

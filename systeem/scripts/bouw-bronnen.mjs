@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { tokeniseer } from '../src/bronnen.js';
+import { telTermen } from '../src/bronnen.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = resolve(ROOT, '..');
@@ -425,26 +425,10 @@ function pakPassages(bronId, blokken) {
 // BM25-index
 
 function bouwIndex(passages, geenIndex) {
-  const termen = new Map();
-  const dl = new Array(passages.length).fill(0);
-  let totaal = 0;
-  let geteld = 0;
-  passages.forEach((p, i) => {
-    if (geenIndex.has(p.bronId)) return;
-    const tf = new Map();
-    const tokens = tokeniseer(p.tekst);
-    for (const t of tokens) tf.set(t, (tf.get(t) ?? 0) + 1);
-    dl[i] = tokens.length;
-    totaal += tokens.length;
-    geteld++;
-    for (const [t, n] of tf) {
-      if (!termen.has(t)) termen.set(t, []);
-      termen.get(t).push(i, n);
-    }
-  });
+  const { termen, dl, totaal, N } = telTermen(passages, (p) => !geenIndex.has(p.bronId));
   const obj = {};
   for (const t of [...termen.keys()].sort()) obj[t] = termen.get(t);
-  return { N: geteld, avgdl: Math.round((totaal / Math.max(1, geteld)) * 1000) / 1000, k1: 1.2, b: 0.75, dl, termen: obj };
+  return { N, avgdl: Math.round((totaal / Math.max(1, N)) * 1000) / 1000, k1: 1.2, b: 0.75, dl, termen: obj };
 }
 
 // ---------------------------------------------------------------------------------------------
