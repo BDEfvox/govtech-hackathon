@@ -1,223 +1,223 @@
-# International hackathons and innovation challenges on public procurement (2020–2026)
+# Internationale hackathons en innovatie-uitdagingen over openbare aanbesteding (2020–2026)
 
-Research note, compiled 9 December 2026. Reports what the sources say, with the URL of each source. Search-snippet-only items are marked as such. No interpretation is included.
+Onderzoeksnotitie, samengesteld op 9 december 2026. Beschrijft wat de bronnen zeggen, met de URL van elke bron. Items die alleen uit een zoekresultaatfragment komen, zijn als zodanig gemarkeerd. Er is geen interpretatie opgenomen.
 
-Scope: hackathons and innovation challenges about public procurement, especially drafting tender documents, requirements or specifications (including with AI).
+Reikwijdte: hackathons en innovatie-uitdagingen over openbare aanbesteding, vooral het opstellen van aanbestedingsdocumenten, eisen of specificaties (ook met AI).
 
 ---
 
 ## 1. AI/GovTech Hackathon Ukraine–Estonia (2026)
 
-- **Organisers:** Civitta and Estonian Centre for International Development (ESTDEV). Funded by the EU (NextGenerationEU) and the Estonian Ministry of Justice and Digital Affairs. Supported by the Ministry of Digital Transformation of Ukraine and the Global Government Technology Centre Kyiv. [civitta]
-- **Country / place:** Ukraine and Estonia; concluded in Kyiv. [civitta]
-- **Date:** Three-day event, concluded 18 June 2026. Article dated 24 June 2026. [civitta]
-- **Theme:** AI for the public sector. Five challenge cases were defined by public institutions, one of which was "tools to improve the quality of procurement documentation". [civitta]
-- **Challenge owner / problem statement:** Challenge set by public-sector representatives from both countries. The procurement challenge is named as a challenge "from Prozorro" (per the winners' description). A fuller problem statement was not found in the source. [civitta]
-- **Process:** 86 participants formed 17 mixed teams at a matchmaking session. Mentors included representatives of the Ministry of Digital Transformation of Ukraine and the Estonian Information System Authority (RIA). Final pitch: teams "presented working prototypes". [civitta]
-- **Jury:** Named as Lauri Luht (Government CIO of Estonia), Roman Kyslyi (Chief AI Officer, Ministry of Digital Transformation of Ukraine), Arturas Matšenas (ESTDEV), Nataliia Nestor (National Information Systems State Enterprise), Paavo Kuiv (CERT-EE), Oleksandr Vinnytskyi (Deputy CEO for IT, Prozorro), Tymur Akhmedov (Coordination Center for Family Upbringing and Child Care), Iurii Volodymyr Blavt (Civitta). Jury criteria: **not published** in the source. [civitta]
-- **Winners (procurement challenge):**
-  - **1st place, €7,500: Strimco team**, Prozorro challenge. Solution: "AI-based tools designed to improve the quality of public procurement documentation". Per source, it "automatically analyzes procurement documentation and identifies potential errors, ambiguous requirements, or risky provisions even before the procurement procedure begins." Technology: **not stated**. How requirements are generated or checked: described only as analysis of existing documentation for errors, ambiguity and risky provisions. [civitta]
-- **Other winners (not procurement):** 2nd place Red Swat (AI detection of vulnerabilities in government software, €7,500). Special Jury Award: ADM (Estonia) and Trimbita (Ukraine), child-rights monitoring. [civitta]
-- **Follow-up (as reported):** Teams to continue engaging with partners; "selected solutions may proceed to further testing and potential integration into public services in both countries." ADM and Trimbita were asked to jointly develop a unified tool. [civitta]
+- **Organisatoren:** Civitta en Estonian Centre for International Development (ESTDEV). Gefinancierd door de EU (NextGenerationEU) en het Estse ministerie van Justitie en Digitale Zaken. Ondersteund door het ministerie van Digitale Transformatie van Oekraïne en het Global Government Technology Centre Kyiv. [civitta]
+- **Land / plaats:** Oekraïne en Estland; afgesloten in Kyiv. [civitta]
+- **Datum:** driedaags evenement, afgesloten op 18 juni 2026. Artikel gedateerd 24 juni 2026. [civitta]
+- **Thema:** AI voor de publieke sector. Vijf challengecases werden gedefinieerd door overheidsinstanties, waarvan één "tools to improve the quality of procurement documentation" [civitta]
+- **Eigenaar van de challenge / probleemstelling:** challenge opgesteld door vertegenwoordigers van de publieke sector uit beide landen. De aanbestedingschallenge wordt genoemd als een challenge "from Prozorro" (volgens de beschrijving van de winnaars). Een uitgebreidere probleemstelling is in de bron niet gevonden. [civitta]
+- **Proces:** 86 deelnemers vormden 17 gemengde teams tijdens een matchmakingsessie. Mentoren omvatten vertegenwoordigers van het ministerie van Digitale Transformatie van Oekraïne en de Estonian Information System Authority (RIA). Eindpitch: teams "presented working prototypes". [civitta]
+- **Jury:** genoemd worden Lauri Luht (Government CIO van Estland), Roman Kyslyi (Chief AI Officer, ministerie van Digitale Transformatie van Oekraïne), Arturas Matšenas (ESTDEV), Nataliia Nestor (National Information Systems State Enterprise), Paavo Kuiv (CERT-EE), Oleksandr Vinnytskyi (Deputy CEO for IT, Prozorro), Tymur Akhmedov (Coordination Center for Family Upbringing and Child Care), Iurii Volodymyr Blavt (Civitta). Beoordelingscriteria: **niet gepubliceerd** in de bron. [civitta]
+- **Winnaars (aanbestedingschallenge):**
+  - **1e plaats, €7.500: Strimco-team**, Prozorro-challenge. Oplossing: "AI-based tools designed to improve the quality of public procurement documentation". Volgens de bron "automatically analyzes procurement documentation and identifies potential errors, ambiguous requirements, or risky provisions even before the procurement procedure begins." Technologie: **niet vermeld**. Hoe eisen worden gegenereerd of gecontroleerd: alleen beschreven als analyse van bestaande documentatie op fouten, dubbelzinnigheid en risicovolle bepalingen. [civitta]
+- **Andere winnaars (geen aanbesteding):** 2e plaats Red Swat (AI-detectie van kwetsbaarheden in overheidssoftware, €7.500). Speciale juryprijs: ADM (Estland) en Trimbita (Oekraïne), monitoring van kinderrechten. [civitta]
+- **Vervolg (zoals gemeld):** teams blijven samenwerken met partners; "selected solutions may proceed to further testing and potential integration into public services in both countries." ADM en Trimbita is gevraagd samen één gezamenlijke tool te ontwikkelen. [civitta]
 
 ---
 
-## 2. KNAB hackathon on AI and corruption risks in public procurement (Latvia, February 2025)
+## 2. KNAB-hackathon over AI en corruptierisico's bij openbare aanbestedingen (Letland, februari 2025)
 
-- **Organiser:** Corruption Prevention and Combating Bureau (KNAB), Latvia. Funded by the Bilateral Cooperation Fund of the EEA Financial Mechanism 2014–2021 ("International Police Cooperation and Combating Crime" programme). [knab]
-- **Country / place:** Sigulda, Latvia. [knab]
-- **Date:** 6–7 February 2025 (article published 12 February 2025). [knab]
-- **Theme:** Use of AI systems to identify or mitigate corruption risks in public procurements. [knab]
-- **Participants:** Experts from Latvia, Norway and Iceland (procurement, AI, IT, data analytics). Five expert groups. [knab]
-- **Output:** "Five proposals on how artificial intelligence can help identify or mitigate corruption risks in public procurements." Proposals were aimed at law enforcement and procurement monitoring authorities. [knab]
-- **Winners / selected solutions:** **Not found.** The source does not name winning teams or the individual solutions. [knab]
-- **Jury criteria:** Not published. [knab]
-- **Follow-up (as reported):** "KNAB will evaluate the prototypes developed during the hackathon, as well as their feasibility and use in the field of public procurements." [knab]
-
----
-
-## 3. Presidential Hackathon, Taiwan (Open Contracting Partnership + Taiwanese government), 2020 edition
-
-- **Organisers:** Open Contracting Partnership (OCP) and the Taiwanese government. The article links the event as "taiwan-presidential-hackathon-2020". [ocp-taiwan]
-- **Country:** Taiwan (international track). [ocp-taiwan]
-- **Date:** Article undated in the fetched text; winners announced "this year's" hackathon. Seven-week development and training phase. Event link slug indicates 2020. [ocp-taiwan]
-- **Theme:** Use of open procurement data to address social and development issues (health access, social housing). The article says the hackathon "promotes open source, open data, and open government best practices". The article does not describe AI use. [ocp-taiwan]
-- **Winners:**
-  - **CivicDataLab (India), "Fiscal Force" team:** "fiscal data explorer" connecting budget and procurement data on health and sanitation infrastructure, initially for Himachal Pradesh; an index of six indicators on health procurement. [ocp-taiwan]
-  - **Learning Man (Taiwan):** platform for social housing procurement data. Pipeline collects procurement data, converts it to Open Contracting Data Standard and OC4IDS, and maps social housing projects. [ocp-taiwan]
-  - Each team received **$5,000**. [ocp-taiwan]
-- **Other finalists (named by source):** teams from Central America, Colombia, Malaysia, Nicaragua and Ukraine. [ocp-taiwan]
-- **Jury:** "international jury" (no criteria published in fetched text). Pitches were virtual. [ocp-taiwan]
-- **Follow-up:** Not reported in fetched text.
+- **Organisator:** Corruption Prevention and Combating Bureau (KNAB), Letland. Gefinancierd door het Bilateral Cooperation Fund van het EEA Financial Mechanism 2014–2021 (programma "International Police Cooperation and Combating Crime"). [knab]
+- **Land / plaats:** Sigulda, Letland. [knab]
+- **Datum:** 6–7 februari 2025 (artikel gepubliceerd op 12 februari 2025). [knab]
+- **Thema:** gebruik van AI-systemen om corruptierisico's bij openbare aanbestedingen te identificeren of te beperken. [knab]
+- **Deelnemers:** experts uit Letland, Noorwegen en IJsland (aanbesteding, AI, ICT, data-analyse). Vijf expertgroepen. [knab]
+- **Output:** "Five proposals on how artificial intelligence can help identify or mitigate corruption risks in public procurements." De voorstellen waren gericht op rechtshandhavings- en toezichthouders op aanbestedingen. [knab]
+- **Winnaars / gekozen oplossingen:** **niet gevonden.** De bron noemt geen winnende teams of de afzonderlijke oplossingen. [knab]
+- **Beoordelingscriteria:** niet gepubliceerd. [knab]
+- **Vervolg (zoals gemeld):** "KNAB will evaluate the prototypes developed during the hackathon, as well as their feasibility and use in the field of public procurements." [knab]
 
 ---
 
-## 4. Open Contracting Innovation Challenge (OCP + Open Data Institute), 2017 — search snippet only
+## 3. Presidential Hackathon, Taiwan (Open Contracting Partnership + Taiwanese overheid), editie 2020
 
-- **Organisers:** OCP and the Open Data Institute (ODI). Not fetched. [search-snippet: publicspendforum, theodi]
-- **Date:** 2017 (blog dated 28 June 2017 in search result). [search-snippet: publicspendforum]
-- **Scale (as reported in snippet):** 88 teams from 40 countries; aim was "to recognise ground-breaking data-driven ideas for improving public procurement". [search-snippet: publicspendforum]
-- **Winners, challenges, jury:** **Not found** (source not fetched).
-- An OCP page on the innovation challenge (innovationchallenge.open-contracting.org) returned an error on fetch. [innovationchallenge: error]
-
----
-
-## 5. EU Datathon 2022 (Publications Office of the EU)
-
-- **Organiser:** Publications Office of the European Union (EU open-data competition, organised annually "in support of the European Strategy for Data"). [eu-datathon-2022]
-- **Country / place:** Finals in Brussels, 20 October 2022, streamed online. [eu-datathon-2022]
-- **Date:** Finals 20 October 2022; announcement 21 October 2022. [eu-datathon-2022]
-- **Theme:** Four categories, including **challenge 2: "Transparency in public procurement"** and **challenge 3: "EU public procurement opportunities for young people"**. Source states 156 entries from 38 countries; 12 finalists. [eu-datathon-2022]
-- **Challenge owner / problem statement:** Not stated in the fetched page beyond the category titles.
-- **Winners (procurement challenges):**
-  - Challenge 2, **1st:** Free Software Foundation Europe e.V. (Germany): "Visualise the links between businesses, the public sector and individuals involved in the EU public procurement". [eu-datathon-2022]
-  - Challenge 2, **2nd:** The AI-Team (Germany): "Trace the amounts and values of awarded contracts all the way to the company owners". [eu-datathon-2022]
-  - Challenge 2, **3rd:** EMMA (France): "A prevention and early detection tool against fraud". [eu-datathon-2022]
-  - Challenge 3, **1st:** Hermix (Belgium, Romania): "A tool for strategic marketing analysis of the business-to-government (B2G) market". [eu-datathon-2022]
-  - Challenge 3, **2nd:** YouthPOP (Greece). **3rd:** HasPopEU (Romania). [eu-datathon-2022]
-- **Technology / AI use:** Not stated in the fetched page.
-- **Jury:** "jury of 14 open data experts"; criteria not published in fetched text. [eu-datathon-2022]
-- **Earlier edition (search snippet only):** 2017 inaugural EU Datathon winner C4P.io, app giving insight into EU procurement contracts using TED and Financial Transparency System data. [search-snippet: data.europa.eu / op.europa.eu 2017]
-- **EU Public Procurement Data Space (PPDS) hackathon:** **Not found.** Search returned no PPDS-run datathon.
-- **Note:** The 2022 page cites the EU Datathon organisers as the Publications Office; the primary page on op.europa.eu (gamma.op.europa.eu/web/eudatathon) returned an error on fetch.
+- **Organisatoren:** Open Contracting Partnership (OCP) en de Taiwanese overheid. Het artikel linkt het evenement als "taiwan-presidential-hackathon-2020". [ocp-taiwan]
+- **Land:** Taiwan (internationaal spoor). [ocp-taiwan]
+- **Datum:** artikel zonder datum in de opgehaalde tekst; winnaars aangekondigd voor "this year's" hackathon. Ontwikkel- en trainingsfase van zeven weken. De slug van de evenementlink wijst op 2020. [ocp-taiwan]
+- **Thema:** gebruik van open aanbestedingsdata om sociale en ontwikkelingsvraagstukken aan te pakken (toegang tot gezondheidszorg, sociale huur). Het artikel zegt dat de hackathon "promotes open source, open data, and open government best practices". Het artikel beschrijft geen AI-gebruik. [ocp-taiwan]
+- **Winnaars:**
+  - **CivicDataLab (India), team "Fiscal Force":** "fiscal data explorer" die begroting- en aanbestedingsdata over gezondheids- en sanitaire infrastructuur koppelt, aanvankelijk voor Himachal Pradesh; een index van zes indicatoren op gezondheidsaanbestedingen. [ocp-taiwan]
+  - **Learning Man (Taiwan):** platform voor aanbestedingsdata over sociale huur. De pijplijn verzamelt aanbestedingsdata, zet die om naar Open Contracting Data Standard en OC4IDS, en brengt sociale-huurprojecten in kaart. [ocp-taiwan]
+  - Elk team ontving **$5.000**. [ocp-taiwan]
+- **Overige finalisten (genoemd door de bron):** teams uit Centraal-Amerika, Colombia, Maleisië, Nicaragua en Oekraïne. [ocp-taiwan]
+- **Jury:** "international jury" (geen criteria gepubliceerd in de opgehaalde tekst). Pitches waren virtueel. [ocp-taiwan]
+- **Vervolg:** in de opgehaalde tekst niet gemeld.
 
 ---
 
-## 6. ProZorro data science hackathon (Ukraine, February 2018)
+## 4. Open Contracting Innovation Challenge (OCP + Open Data Institute), 2017 — alleen zoekfragment
 
-- **Organiser:** ProZorro (Ukraine's e-procurement system). Source is the OECD OPSI innovation page for ProZorro. [oecd-opsi-prozorro]
-- **Country / date:** Ukraine; February 2018. [oecd-opsi-prozorro]
-- **Theme / challenge:** "first Data Science Hackathon in Ukraine based on government data. With a help of artificial intelligence participants were working on development of a model that would predict the number of bidders." [oecd-opsi-prozorro]
-- **Winners / solutions:** Not stated in the fetched page.
-- **Jury criteria:** Not stated.
-- **Follow-up:** Not stated in the fetched page.
-
----
-
-## 8. Hankelooja — AI-assisted tender generator (Estonia, 2025 start): not described as a hackathon output
-
-- **Developer:** Estonian Ministry of Justice and Digital Affairs. Nortal case study describes it as "a proof-of-concept solution for the Ministry of Justice and Digital Affairs in Estonia". [nortal] [oecd-ai-hankelooja]
-- **Status:** OECD.AI lists it as "Proposed or under development", start year 2025; page added 29 Oct 2026, updated 17 Nov 2026. [oecd-ai-hankelooja]
-- **Problem statement (per OECD):** "Procurement preparation is time-consuming and involves multiple officials, making it repetitive, fragmented and prone to inconsistent results." [oecd-ai-hankelooja]
-- **What it does:** "AI-assisted tool trained on publicly available procurement data that generates structured draft documents based on a short description of the purchase." Generates "technical descriptions and evaluation criteria" from "past tenders and user input" (OECD). Nortal: "generate elements like supplier requirements or technical descriptions of the procurement object" based on past procurements. [oecd-ai-hankelooja] [nortal]
-- **Technology / data:** Trained on public procurement data (Public Procurement Register); runs "inside the ministry's secure network"; "no external servers were used" (Nortal). [nortal]
-- **Results (as reported by developer/OECD, not independently verified):** "For small-scale procurements, document drafting time was reduced by up to 70%". Nortal: "work that previously took days into minutes". [oecd-ai-hankelooja] [nortal]
-- **Challenges (as reported by OECD):** "ensuring trust, safety and legal compliance"; adoption positioned as "decision support rather than automation". [oecd-ai-hankelooja]
-- **Hackathon link:** **None stated** in the fetched sources.
-- **Scope:** Initially small procurements (legal cap €10,000 goods/services; €30,000 construction) (Nortal). Possible widening to higher-value procurements (Nortal).
+- **Organisatoren:** OCP en het Open Data Institute (ODI). Niet opgehaald. [search-snippet: publicspendforum, theodi]
+- **Datum:** 2017 (blog gedateerd 28 juni 2017 in het zoekresultaat). [search-snippet: publicspendforum]
+- **Omvang (zoals gemeld in het fragment):** 88 teams uit 40 landen; het doel was "to recognise ground-breaking data-driven ideas for improving public procurement". [search-snippet: publicspendforum]
+- **Winnaars, challenges, jury:** **niet gevonden** (bron niet opgehaald).
+- Een OCP-pagina over de innovatie-uitdaging (innovationchallenge.open-contracting.org) gaf een fout bij het ophalen. [innovationchallenge: error]
 
 ---
 
-## 9. GovTech4All — AI tool for drafting tender documents (Iceland FMA participation, 2026)
+## 5. EU Datathon 2022 (Publicatiebureau van de EU)
 
-- **Source:** Icelandic Financial Management Authority (FMA) news, 25 June 2026. [island-fma]
+- **Organisator:** Publicatiebureau van de Europese Unie (jaarlijkse EU-open-datawedstrijd, georganiseerd "in support of the European Strategy for Data"). [eu-datathon-2022]
+- **Land / plaats:** finales in Brussel, 20 oktober 2022, online gestreamd. [eu-datathon-2022]
+- **Datum:** finales 20 oktober 2022; aankondiging 21 oktober 2022. [eu-datathon-2022]
+- **Thema:** vier categorieën, waaronder **challenge 2: "Transparency in public procurement"** en **challenge 3: "EU public procurement opportunities for young people"**. De bron vermeldt 156 inzendingen uit 38 landen; 12 finalisten. [eu-datathon-2022]
+- **Eigenaar van de challenge / probleemstelling:** niet vermeld op de opgehaalde pagina, anders dan de titels van de categorieën.
+- **Winnaars (aanbestedingschallenges):**
+  - Challenge 2, **1e:** Free Software Foundation Europe e.V. (Duitsland): "Visualise the links between businesses, the public sector and individuals involved in the EU public procurement". [eu-datathon-2022]
+  - Challenge 2, **2e:** The AI-Team (Duitsland): "Trace the amounts and values of awarded contracts all the way to the company owners". [eu-datathon-2022]
+  - Challenge 2, **3e:** EMMA (Frankrijk): "A prevention and early detection tool against fraud". [eu-datathon-2022]
+  - Challenge 3, **1e:** Hermix (België, Roemenië): "A tool for strategic marketing analysis of the business-to-government (B2G) market". [eu-datathon-2022]
+  - Challenge 3, **2e:** YouthPOP (Griekenland). **3e:** HasPopEU (Roemenië). [eu-datathon-2022]
+- **Technologie / AI-gebruik:** niet vermeld op de opgehaalde pagina.
+- **Jury:** "jury of 14 open data experts"; criteria niet gepubliceerd in de opgehaalde tekst. [eu-datathon-2022]
+- **Eerdere editie (alleen zoekfragment):** de eerste EU Datathon in 2017 werd gewonnen door C4P.io, een app die inzicht geeft in EU-aanbestedingscontracten met TED- en Financial Transparency System-data. [search-snippet: data.europa.eu / op.europa.eu 2017]
+- **EU Public Procurement Data Space (PPDS)-hackathon:** **niet gevonden.** De zoekopdracht leverde geen door PPDS georganiseerde datathon op.
+- **Opmerking:** de pagina uit 2022 noemt het Publicatiebureau als organisator van de EU Datathon; de primaire pagina op op.europa.eu (gamma.op.europa.eu/web/eudatathon) gaf een fout bij het ophalen.
+
+---
+
+## 6. ProZorro data science hackathon (Oekraïne, februari 2018)
+
+- **Organisator:** ProZorro (het Oekraïense e-aanbestedingssysteem). De bron is de OECD OPSI-innovatiepagina voor ProZorro. [oecd-opsi-prozorro]
+- **Land / datum:** Oekraïne; februari 2018. [oecd-opsi-prozorro]
+- **Thema / challenge:** "first Data Science Hackathon in Ukraine based on government data. With a help of artificial intelligence participants were working on development of a model that would predict the number of bidders." [oecd-opsi-prozorro]
+- **Winnaars / oplossingen:** niet vermeld op de opgehaalde pagina.
+- **Beoordelingscriteria:** niet vermeld.
+- **Vervolg:** niet vermeld op de opgehaalde pagina.
+
+---
+
+## 8. Hankelooja — AI-ondersteunde aanbestedingsgenerator (Estland, start 2025): niet beschreven als hackathonresultaat
+
+- **Ontwikkelaar:** Estse ministerie van Justitie en Digitale Zaken. Een case study van Nortal beschrijft het als "a proof-of-concept solution for the Ministry of Justice and Digital Affairs in Estonia". [nortal] [oecd-ai-hankelooja]
+- **Status:** OECD.AI vermeldt het als "Proposed or under development", startjaar 2025; pagina toegevoegd op 29 oktober 2026, bijgewerkt op 17 november 2026. [oecd-ai-hankelooja]
+- **Probleemstelling (volgens OECD):** "Procurement preparation is time-consuming and involves multiple officials, making it repetitive, fragmented and prone to inconsistent results." [oecd-ai-hankelooja]
+- **Wat het doet:** "AI-assisted tool trained on publicly available procurement data that generates structured draft documents based on a short description of the purchase." Genereert "technical descriptions and evaluation criteria" uit "past tenders and user input" (OECD). Nortal: "generate elements like supplier requirements or technical descriptions of the procurement object" op basis van eerdere aanbestedingen. [oecd-ai-hankelooja] [nortal]
+- **Technologie / data:** getraind op openbare aanbestedingsdata (Public Procurement Register); draait "inside the ministry's secure network"; "no external servers were used" (Nortal). [nortal]
+- **Resultaten (zoals gemeld door ontwikkelaar/OECD, niet onafhankelijk geverifieerd):** "For small-scale procurements, document drafting time was reduced by up to 70%". Nortal: "work that previously took days into minutes". [oecd-ai-hankelooja] [nortal]
+- **Uitdagingen (zoals gemeld door OECD):** "ensuring trust, safety and legal compliance"; adoptie gepositioneerd als "decision support rather than automation". [oecd-ai-hankelooja]
+- **Verband met een hackathon:** **geen vermeld** in de opgehaalde bronnen.
+- **Reikwijdte:** aanvankelijk kleine aanbestedingen (wettelijke grens €10.000 voor goederen/diensten; €30.000 voor bouw) (Nortal). Mogelijke uitbreiding naar aanbestedingen met een hogere waarde (Nortal).
+
+---
+
+## 9. GovTech4All — AI-tool voor het opstellen van aanbestedingsdocumenten (deelname IJslandse FMA, 2026)
+
+- **Bron:** nieuws van de IJslandse Financial Management Authority (FMA), 25 juni 2026. [island-fma]
 - **Project:** "GovTech4All project, where an AI solution for drafting tender documents is being developed in collaboration with international partners." [island-fma]
-- **Stated lesson:** "AI is highly effective as a support tool for specialists, but does not replace them. The focus is therefore on collaboration between procurement and domain experts, with AI supporting the workflow and drawing on previous data." [island-fma]
-- **Links to hackathon:** **Not stated.** Further details at interoperable-europe.ec.europa.eu "lessons-learned" (linked; not fetched).
-- **Link to Hankelooja:** **Not confirmed** by the source (page does not name the tool).
+- **Geformuleerde les:** "AI is highly effective as a support tool for specialists, but does not replace them. The focus is therefore on collaboration between procurement and domain experts, with AI supporting the workflow and drawing on previous data." [island-fma]
+- **Verband met hackathon:** **niet vermeld.** Verdere details op interoperable-europe.ec.europa.eu "lessons-learned" (gelinkt; niet opgehaald).
+- **Verband met Hankelooja:** **niet bevestigd** door de bron (de pagina noemt de tool niet).
 
 ---
 
-## 10. Federal AI Hackathon (US GSA), 31 July 2024 — not procurement
+## 10. Federal AI Hackathon (US GSA), 31 juli 2024 — geen aanbesteding
 
-- **Organiser:** GSA and co-sponsors. Hosted at three locations (Washington, Atlanta, New York City). [gsa-blog-2024]
-- **Theme:** "using AI to make government websites and digital services more efficient, user-friendly and responsive to users' needs." Five federal websites. [gsa-blog-2024]
-- **Procurement content:** None stated in the source.
-- **Winners:** 1st, NSF Awards Search (AI-powered search engine and interface). 2nd/People's Choice, USDA content hub (AI assistant). 3rd, Census Bureau data platform (AI chat interface). $10,000 total prize pool across four teams. [gsa-blog-2024]
-- **Judging criteria (search snippet from gsa.gov judging page, not fetched):** Innovation ("How novel and creative is the solution?"), Functionality ("Does the solution work seamlessly with AI tools?"), Usability ("Is the website user-friendly for both humans and AI?"). [search-snippet: gsa.gov/node/164815]
-- **Follow-up:** Not stated.
+- **Organisator:** GSA en medesponsors. Gehouden op drie locaties (Washington, Atlanta, New York City). [gsa-blog-2024]
+- **Thema:** "using AI to make government websites and digital services more efficient, user-friendly and responsive to users' needs." Vijf federale websites. [gsa-blog-2024]
+- **Aanbestedingsinhoud:** niet vermeld in de bron.
+- **Winnaars:** 1e, NSF Awards Search (AI-aangedreven zoekmachine en interface). 2e/People's Choice, USDA content hub (AI-assistent). 3e, Census Bureau data platform (AI-chatinterface). Totale prijzenpot van $10.000 over vier teams. [gsa-blog-2024]
+- **Beoordelingscriteria (zoekfragment van de beoordelingspagina op gsa.gov, niet opgehaald):** Innovatie ("How novel and creative is the solution?"), Functionaliteit ("Does the solution work seamlessly with AI tools?"), Bruikbaarheid ("Is the website user-friendly for both humans and AI?"). [search-snippet: gsa.gov/node/164815]
+- **Vervolg:** niet vermeld.
 
 ---
 
-## 11. Model Context Protocol Server and AI Agent Government Hackathon (US GSA SI Community of Practice), 2026 — not procurement
+## 11. Model Context Protocol Server and AI Agent Government Hackathon (US GSA SI Community of Practice), 2026 — geen aanbesteding
 
-- **Organiser:** GSA SI Community of Practice; industry partners Databricks, OpenAI, IBM (Hosted by GSA). [gsa-mcp]
-- **Timing:** September–November 2026 (virtual). Registration closed. Closing ceremony listed for 16 December 2026. Submissions due 23 November 2026. [gsa-mcp]
-- **Theme:** Build MCP servers for "open data assets and service delivery use cases" (Dataset Access, Service "Read" Integration, Service "Write" Integration). [gsa-mcp]
-- **Procurement content:** None stated in the source.
-- **Judging criteria:** Technical Quality (readability, performance/reliability, MCP design principles); Innovation; Mission alignment; Presentation. Judges "to be announced". [gsa-mcp]
-- **Prizes:** No cross-agency monetary prizes ("due to federal legal requirements"); recognition at awards ceremony. [gsa-mcp]
+- **Organisator:** GSA SI Community of Practice; industriepartners Databricks, OpenAI, IBM (gehost door GSA). [gsa-mcp]
+- **Timing:** september–november 2026 (virtueel). Inschrijving gesloten. Slotceremonie vermeld voor 16 december 2026. Inzendingen uiterlijk 23 november 2026. [gsa-mcp]
+- **Thema:** MCP-servers bouwen voor "open data assets and service delivery use cases" (Dataset Access, Service "Read" Integration, Service "Write" Integration). [gsa-mcp]
+- **Aanbestedingsinhoud:** niet vermeld in de bron.
+- **Beoordelingscriteria:** Technische kwaliteit (leesbaarheid, prestaties/betrouwbaarheid, MCP-ontwerpprincipes); Innovatie; Aansluiting op de missie; Presentatie. Juryleden "to be announced". [gsa-mcp]
+- **Prijzen:** geen geldprijzen over de agentschappen heen ("due to federal legal requirements"); erkenning tijdens de prijsuitreiking. [gsa-mcp]
 
 ---
 
 ## 12. {build} Hackathon (GovTech Singapore), 2026
 
-- **Organiser:** GovTech Singapore (GDP, GTO, SCG; senior leadership, CIO Office). [build-hackathon]
-- **Country:** Singapore.
-- **Dates:** Apr–May 2026 (sprint six weeks). Finale Day May 2026. [build-hackathon]
-- **Format:** Staff submit "problem statements"; cross-functional teams form; six-week sprint; finale presentation to senior leadership and judges; top teams enter "Digital Incubator Programme". [build-hackathon]
-- **Judging criteria (published):** Problem-Solution Fit; Business Owner Buy-in; Prototype Quality. [build-hackathon]
-- **Procurement-related projects (search snippet only, source pages not fetched):** SupplierSense (WOG supplier feedback dashboard with AI for tender evaluation committees); AuditMate (AI analysis of procurement documents); EvalAI (evaluation of multiple proposals); Procurement Buddy (drafting contract variations). Listed on build.tech.gov.sg/projects/2025/... [search-snippet: build.tech.gov.sg]
-- **{build} 2026 winners:** A LinkedIn post (search snippet only, not fetched) reports a team including procurement and legal colleagues built an AI prototype over six weeks using Figma Make and vibe coding, one of 12 Judges' Choice winners. Tool described as supporting human reviewers. Not verified.
-- **Procurement-specific tender (GeBIZ):** not applicable; vendor bids handled on GeBIZ (per GovTech collaboration page, search snippet).
+- **Organisator:** GovTech Singapore (GDP, GTO, SCG; senior leadership, CIO Office). [build-hackathon]
+- **Land:** Singapore.
+- **Data:** april–mei 2026 (sprint van zes weken). Finale in mei 2026. [build-hackathon]
+- **Opzet:** medewerkers dienen "problem statements" in; multidisciplinaire teams vormen zich; zesweekse sprint; finalepresentatie aan senior leadership en juryleden; de beste teams gaan door naar het "Digital Incubator Programme". [build-hackathon]
+- **Beoordelingscriteria (gepubliceerd):** Probleem-oplossingsmatch; draagvlak bij de business owner; kwaliteit van het prototype. [build-hackathon]
+- **Aanbestedingsgerelateerde projecten (alleen zoekfragment, bronpagina's niet opgehaald):** SupplierSense (WOG-dashboard met leveranciersfeedback en AI voor beoordelingscommissies van aanbestedingen); AuditMate (AI-analyse van aanbestedingsdocumenten); EvalAI (beoordeling van meerdere offertes); Procurement Buddy (opstellen van contractwijzigingen). Vermeld op build.tech.gov.sg/projects/2025/... [search-snippet: build.tech.gov.sg]
+- **Winnaars van {build} 2026:** een LinkedIn-bericht (alleen zoekfragment, niet opgehaald) meldt dat een team met collega's van inkoop en juridische zaken in zes weken een AI-prototype bouwde met Figma Make en vibe coding, een van 12 Judges' Choice-winnaars. De tool zou menselijke beoordelaars ondersteunen. Niet geverifieerd.
+- **Aanbesteding via GeBIZ (specifiek):** niet van toepassing; leveranciersoffertes lopen via GeBIZ (volgens de GovTech-samenwerkingspagina, zoekfragment).
 
 ---
 
-## 13. Other items found (not hackathons or not procurement-challenges)
+## 13. Overige gevonden items (geen hackathons, of geen aanbestedingsuitdagingen)
 
-- **Ukraine (Prozorro / Dozorro):** Dozorro is Transparency International Ukraine's monitoring project. Prozorro's ML-based risk indicators flag high-risk tenders (OECD OPSI / OECD report, via OCP article). No hackathon for DoZorro found. [oecd-opsi-prozorro] [ocp-ai-2026]
-- **Open Contracting Partnership, "AI in public procurement: between experimentation and impact" (9 July 2026):** Reports AI use in drafting tender documents and RFPs: Tempe and Murray City (US) using language models to draft RFPs; Tempe pilot of KaizenIQ Solicitation Builder (scope descriptions, evaluation criteria, qualification questions); AI "can help draft documents, generate requests for proposals (RFPs), and review contracts." Brazil CGU "Alice" analyses federal procurement notices daily. Not hackathon outputs. [ocp-ai-2026]
-- **Estonia (Jüri chatbot):** NLP chatbot for routine procurement inquiries, resolves 83% of routine queries (OCP article, citing a research source). [ocp-ai-2026]
-- **Finland (Hansel):** Hankintavälkky generative AI assistant (Hilma portal); 2023 pilots to analyse tender documents (OCP article, citing Deloitte). [ocp-ai-2026]
-- **France — GenAI Hackathon for Public Good (DINUM / Etalab / ALLiaNCE), 5–6 February 2025, Paris, ahead of the AI Action Summit (search snippet only):** Participants used Albert, DINUM's sovereign generative AI tool. No procurement theme identified in the snippets. [search-snippet: numerique.gouv.fr / lemondeinformatique] [participant-guide: thin]
-- **Singapore GovTech x OpenAI Hackathon 2024 (search snippet):** one-day developer event; not a procurement exercise. [search-snippet: tech.gov.sg]
-- **Army Contracting Command AI Innovation Challenge FY2025 (search snippet):** internal challenge (not hackathon); one tool builds Performance Requirements Summary documents from a performance work statement using CamoGPT. [search-snippet: army.mil]
-- **Defense Logistics Agency hackathon (search snippet):** vendors demonstrated AI and ML capabilities; three winners; no specification-generation focus stated. [search-snippet]
-- **World Bank "Small AI for Development" hackathon, 3–4 October 2026 (search snippet, Hack-Nation):** procurement theme not stated; applications closed. [search-snippet: worldbank.org]
-- **UNDP Viet Nam innovation challenge (climate resilience and digital transformation), award 13 January 2026; UNCDF two-cycle innovation hackathon programme RFP (deadline 31 July 2026); UNDP India innovation challenge RFP (2025):** these are procurement notices for hackathon-running services, not procurement-themed challenges. [search-snippet: ungm.org / developmentaid.org]
-- **Latvia / EEA and others:** see section 2.
+- **Oekraïne (Prozorro / Dozorro):** Dozorro is het monitoringproject van Transparency International Oekraïne. De op ML gebaseerde risico-indicatoren van Prozorro markeren risicovolle aanbestedingen (OECD OPSI / OECD-rapport, via OCP-artikel). Geen hackathon voor DoZorro gevonden. [oecd-opsi-prozorro] [ocp-ai-2026]
+- **Open Contracting Partnership, "AI in public procurement: between experimentation and impact" (9 juli 2026):** meldt AI-gebruik bij het opstellen van aanbestedingsdocumenten en RFP's: Tempe en Murray City (VS) gebruiken taalmodellen om RFP's op te stellen; Tempe-pilot van KaizenIQ Solicitation Builder (scopebeschrijvingen, beoordelingscriteria, kwalificatievragen); AI "can help draft documents, generate requests for proposals (RFPs), and review contracts." Het Braziliaanse CGU "Alice" analyseert dagelijks federale aanbestedingsaankondigingen. Geen hackathonresultaten. [ocp-ai-2026]
+- **Estland (Jüri-chatbot):** NLP-chatbot voor routinematige aanbestedingsvragen, lost 83% van de routinevragen op (OCP-artikel, dat een onderzoeksbron citeert). [ocp-ai-2026]
+- **Finland (Hansel):** Hankintavälkky generatieve AI-assistent (Hilma-portaal); pilots in 2023 om aanbestedingsdocumenten te analyseren (OCP-artikel, dat Deloitte citeert). [ocp-ai-2026]
+- **Frankrijk — GenAI Hackathon for Public Good (DINUM / Etalab / ALLiaNCE), 5–6 februari 2025, Parijs, voorafgaand aan de AI Action Summit (alleen zoekfragment):** deelnemers gebruikten Albert, het soevereine generatieve AI-hulpmiddel van DINUM. Geen aanbestedingsthema in de fragmenten gevonden. [search-snippet: numerique.gouv.fr / lemondeinformatique] [participant-guide: thin]
+- **Singapore GovTech x OpenAI Hackathon 2024 (zoekfragment):** eendaags developerevenement; geen aanbestedingsoefening. [search-snippet: tech.gov.sg]
+- **Army Contracting Command AI Innovation Challenge FY2025 (zoekfragment):** interne uitdaging (geen hackathon); één tool stelt Performance Requirements Summary-documenten op uit een performance work statement met CamoGPT. [search-snippet: army.mil]
+- **Defense Logistics Agency-hackathon (zoekfragment):** leveranciers toonden AI- en ML-mogelijkheden; drie winnaars; geen specificatiegeneratie als doel vermeld. [search-snippet]
+- **World Bank "Small AI for Development"-hackathon, 3–4 oktober 2026 (zoekfragment, Hack-Nation):** aanbestedingsthema niet vermeld; inschrijving gesloten. [search-snippet: worldbank.org]
+- **UNDP Viet Nam innovatie-uitdaging (klimaatbestendigheid en digitale transformatie), toekenning 13 januari 2026; UNCDF-RFP voor een tweecyclus innovatiehackathon-programma (deadline 31 juli 2026); UNDP India-innovatie-uitdaging RFP (2025):** dit zijn aanbestedingsaankondigingen voor diensten om hackathons uit te voeren, geen aanbestedingsthematische uitdagingen. [search-snippet: ungm.org / developmentaid.org]
+- **Letland / EER en andere:** zie sectie 2.
 
 ---
 
-## Sources
+## Bronnen
 
-| # | URL | Fetch status | Notes |
+| # | URL | Ophaalstatus | Opmerkingen |
 |---|---|---|---|
-| civitta | https://civitta.com/news-insights/ukraine-and-estonia-are-building-ai-solutions-for-the-government-of-the-future-winners-of-the-ai-govtech-hackathon-announced/ | ok | Section 1 |
-| knab | https://www.knab.gov.lv/en/article/hackathon-experts-offer-proposals-identify-or-mitigate-corruption-risks-public-procurements | ok | Section 2 |
-| ocp-taiwan | https://www.open-contracting.org/news/teams-from-india-and-taiwan-win-this-years-presidential-hackathon-with-projects-on-health-procurement-and-social-housing/ | ok | Section 3 (article undated in fetched text) |
-| eu-datathon-2022 | https://data.europa.eu/en/news-events/news/meet-winners-eu-datathon-2022 | ok | Section 5 |
-| gamma-eudatathon | https://gamma.op.europa.eu/web/eudatathon | error | Section 5 (not used; data.europa.eu copy used) |
-| oecd-opsi-prozorro | https://oecd-opsi.org/innovations/eprocurement-system-prozorro/ | ok | Sections 6, 13 |
-| oecd-ai-hankelooja | https://oecd.ai/en/dashboards/policy-initiatives/ai-assisted-tender-generator-solution-hankelooja | ok | Section 8 |
-| nortal | https://nortal.com/insights/when-ai-becomes-an-ally-cutting-bureaucracy-from-public-procurement | ok | Section 8 |
-| ocp-ai-2026 | https://www.open-contracting.org/2026/07/09/ai-in-public-procurement-between-experimentation-and-impact/ | ok | Section 13 |
-| island-fma | https://island.is/en/news/the-financial-management-authority-participates-in-a-european-ai-development-project | ok | Section 9 (short article) |
-| gsa-blog-2024 | https://www.gsa.gov/blog/2024/08/01/gsa-aithemed-hackathon-reimagines-user-experience-for-federal-websites | ok | Section 10 |
-| gsa-mcp | https://www.gsa.gov/artificial-intelligence/si-community-of-practice/events-and-training/mcp-server-and-ai-agent-government-hackathon (redirects to /super-intelligence/...) | ok | Section 11 |
-| gsa-2026-url | https://www.gsa.gov/artificial-intelligence/ai-community-of-practice/events-and-training/2026-ai-hackathon (redirects to the MCP hackathon page) | ok | Section 11 (same content as gsa-mcp) |
-| build-hackathon | https://build.tech.gov.sg/hackathon | ok | Section 12 |
-| participant-guide | https://ia.numerique.gouv.fr/hackathon/ai-action-summit/participant-guide/ | thin | Section 13 (no content extracted) |
-| open-contracting-tag | https://www.open-contracting.org/tag/hackathon/ | ok | Lists 2016–2019 posts only; no procurement-AI event found |
-| innovationchallenge | https://innovationchallenge.open-contracting.org | error | Section 4 |
-| gsa-node-164817 | https://www.gsa.gov/node/164817 ("The challenge") | blocked (not_found; redirects to a sandbox test page) | Section 10 |
-| gsa-node-164815 | https://www.gsa.gov/node/164815 ("The judging") | blocked (not_found; redirects to a sandbox test page) | Section 10 — criteria taken from search snippet |
-| search-snippets | Search-result snippets only (not fetched): publicspendforum.net 2017 OCI; build.tech.gov.sg/projects/2025/*; numerique.gouv.fr CP hackathon PDF; lemondeinformatique.fr 2025-01-24; army.mil article 286500; tech.gov.sg GovTech x OpenAI 2024; ungm.org and developmentaid.org notices; worldbank.org events 2026/10/19; ted.europa.eu notices; interoperable-europe.ec.europa.eu lessons-learned (linked, not fetched) | thin | Marked "search-snippet" in text |
+| civitta | https://civitta.com/news-insights/ukraine-and-estonia-are-building-ai-solutions-for-the-government-of-the-future-winners-of-the-ai-govtech-hackathon-announced/ | ok | Sectie 1 |
+| knab | https://www.knab.gov.lv/en/article/hackathon-experts-offer-proposals-identify-or-mitigate-corruption-risks-public-procurements | ok | Sectie 2 |
+| ocp-taiwan | https://www.open-contracting.org/news/teams-from-india-and-taiwan-win-this-years-presidential-hackathon-with-projects-on-health-procurement-and-social-housing/ | ok | Sectie 3 (artikel zonder datum in opgehaalde tekst) |
+| eu-datathon-2022 | https://data.europa.eu/en/news-events/news/meet-winners-eu-datathon-2022 | ok | Sectie 5 |
+| gamma-eudatathon | https://gamma.op.europa.eu/web/eudatathon | fout | Sectie 5 (niet gebruikt; data.europa.eu-kopie gebruikt) |
+| oecd-opsi-prozorro | https://oecd-opsi.org/innovations/eprocurement-system-prozorro/ | ok | Secties 6, 13 |
+| oecd-ai-hankelooja | https://oecd.ai/en/dashboards/policy-initiatives/ai-assisted-tender-generator-solution-hankelooja | ok | Sectie 8 |
+| nortal | https://nortal.com/insights/when-ai-becomes-an-ally-cutting-bureaucracy-from-public-procurement | ok | Sectie 8 |
+| ocp-ai-2026 | https://www.open-contracting.org/2026/07/09/ai-in-public-procurement-between-experimentation-and-impact/ | ok | Sectie 13 |
+| island-fma | https://island.is/en/news/the-financial-management-authority-participates-in-a-european-ai-development-project | ok | Sectie 9 (kort artikel) |
+| gsa-blog-2024 | https://www.gsa.gov/blog/2024/08/01/gsa-aithemed-hackathon-reimagines-user-experience-for-federal-websites | ok | Sectie 10 |
+| gsa-mcp | https://www.gsa.gov/artificial-intelligence/si-community-of-practice/events-and-training/mcp-server-and-ai-agent-government-hackathon (doorverwijzing naar /super-intelligence/...) | ok | Sectie 11 |
+| gsa-2026-url | https://www.gsa.gov/artificial-intelligence/ai-community-of-practice/events-and-training/2026-ai-hackathon (doorverwijzing naar de MCP-hackathonpagina) | ok | Sectie 11 (zelfde inhoud als gsa-mcp) |
+| build-hackathon | https://build.tech.gov.sg/hackathon | ok | Sectie 12 |
+| participant-guide | https://ia.numerique.gouv.fr/hackathon/ai-action-summit/participant-guide/ | dun | Sectie 13 (geen inhoud opgehaald) |
+| open-contracting-tag | https://www.open-contracting.org/tag/hackathon/ | ok | Toont alleen berichten uit 2016–2019; geen evenement over AI in aanbesteding gevonden |
+| innovationchallenge | https://innovationchallenge.open-contracting.org | fout | Sectie 4 |
+| gsa-node-164817 | https://www.gsa.gov/node/164817 ("The challenge") | geblokkeerd (not_found; doorverwijzing naar een sandbox-testpagina) | Sectie 10 |
+| gsa-node-164815 | https://www.gsa.gov/node/164815 ("The judging") | geblokkeerd (not_found; doorverwijzing naar een sandbox-testpagina) | Sectie 10 — criteria uit zoekfragment overgenomen |
+| search-snippets | Alleen zoekresultaatfragmenten (niet opgehaald): publicspendforum.net 2017 OCI; build.tech.gov.sg/projects/2025/*; numerique.gouv.fr CP hackathon-pdf; lemondeinformatique.fr 2025-01-24; army.mil-artikel 286500; tech.gov.sg GovTech x OpenAI 2024; ungm.org- en developmentaid.org-aankondigingen; worldbank.org-evenementen 2026/10/19; ted.europa.eu-aankondigingen; interoperable-europe.ec.europa.eu lessons-learned (gelinkt, niet opgehaald) | dun | In de tekst gemarkeerd als "search-snippet" |
 
-Not fetched (for completeness): a LinkedIn post about {build} 2026 (search snippet only; author not named here); DLA and Army items (snippet only).
+Niet opgehaald (ter volledigheid): een LinkedIn-bericht over {build} 2026 (alleen zoekfragment; auteur hier niet genoemd); DLA- en Army-items (alleen fragment).
 
 ---
 
-## Not found / open
+## Niet gevonden / open
 
-- **DG GROW / DG DIGIT procurement challenges:** not found.
-- **EU Public Procurement Data Space (PPDS) hackathon or datathon:** not found.
-- **Open Contracting Innovation Challenge 2017 (ODI/OCP):** winners, challenges and jury not found (source not fetched; OCP's own challenge page errored).
-- **OCP AI-procurement challenge or hackathon (2020–2026):** not found. The OCP tag page lists only 2016–2019 posts.
-- **DoZorro hackathon or procurement challenge:** not found (only ProZorro 2018 data science hackathon found).
-- **UK Crown Commercial Service, GovTech Catalyst, Cabinet Office procurement hackathons:** not found. Related UK items found were guidance only (Guidelines for AI procurement, June 2020; PPN 02/24 and PPN 017 on transparency of AI use in procurement). Not hackathons.
-- **US GSA / 18F / Challenge.gov acquisition or "statement of work" AI challenges:** not found. GSA challenge pages (node/164817, node/164815) returned not_found on fetch.
-- **Tech4Germany, DigitalService, German "Vergabe" hackathons:** not found. German TED/evergabe notices for AI software frameworks were found but are not hackathons.
-- **France (DINUM / Etalab / achats publics) procurement-specific hackathon:** not found. The February 2025 GenAI for Public Good hackathon is a general AI event; no procurement theme found in sources.
-- **Nordic countries (other than Latvia's KNAB event, which includes Norway and Iceland experts):** not found.
-- **Estonia — Hankelooja hackathon origin:** no hackathon link stated in sources.
-- **Finland — tender-drafting hackathon:** not found. Hansel AI initiatives found (see section 13), no hackathon.
-- **World Bank / UNDP procurement innovation challenges (AI tender writing):** not found. Only hackathon-services procurement notices and a 2026 World Bank AI hackathon with no stated procurement theme.
-- **Winners, solutions and jury criteria of the KNAB Latvia hackathon (2025):** not stated in source.
-- **Jury criteria for Ukraine–Estonia AI/GovTech Hackathon (2026), EU Datathon 2022, Taiwan Presidential Hackathon:** not published in fetched sources.
-- **Technology used by Strimco (Ukraine–Estonia) and the EU Datathon 2022 procurement winners:** not stated.
-- **Follow-up of Taiwan Presidential Hackathon winners (CivicDataLab, Learning Man) and EU Datathon 2022 winners:** not reported in fetched sources.
-- **Follow-up of ProZorro 2018 data science hackathon:** not stated.
-- **Iceland FMA / GovTech4All AI drafting tool:** outputs, team and whether it originated in a hackathon: not stated. Linked interoperable-europe "lessons-learned" page not fetched.
-- **Hankelooja: link to GovTech4All (Iceland FMA) page:** not confirmed by sources.
-- **Date of the Taiwan Presidential Hackathon winners article:** not shown in fetched text; 2020 inferred from linked event slug.
+- **DG GROW / DG DIGIT-aanbestedingsuitdagingen:** niet gevonden.
+- **EU Public Procurement Data Space (PPDS)-hackathon of datathon:** niet gevonden.
+- **Open Contracting Innovation Challenge 2017 (ODI/OCP):** winnaars, challenges en jury niet gevonden (bron niet opgehaald; de challengepagina van OCP gaf een fout).
+- **OCP AI-aanbestedingschallenge of hackathon (2020–2026):** niet gevonden. De OCP-tagpagina toont alleen berichten uit 2016–2019.
+- **DoZorro-hackathon of aanbestedingsuitdaging:** niet gevonden (alleen de ProZorro-datasciencehackathon uit 2018).
+- **UK Crown Commercial Service, GovTech Catalyst, Cabinet Office-aanbestedingshackathons:** niet gevonden. Gerelateerde UK-items die wel zijn gevonden, betreffen alleen richtlijnen (Guidelines for AI procurement, juni 2020; PPN 02/24 en PPN 017 over transparantie van AI-gebruik bij aanbestedingen). Geen hackathons.
+- **US GSA / 18F / Challenge.gov-uitdagingen over aanschaf of "statement of work" met AI:** niet gevonden. De GSA-challengepagina's (node/164817, node/164815) gaven not_found bij het ophalen.
+- **Tech4Germany, DigitalService, Duitse "Vergabe"-hackathons:** niet gevonden. Duitse TED/evergabe-aankondigingen voor AI-softwareframeworks zijn gevonden, maar dat zijn geen hackathons.
+- **Frankrijk (DINUM / Etalab / achats publics) aanbestedingsspecifieke hackathon:** niet gevonden. De GenAI for Public Good-hackathon van februari 2025 is een algemeen AI-evenement; geen aanbestedingsthema gevonden in de bronnen.
+- **Noordse landen (naast het KNAB-evenement in Letland, dat experts uit Noorwegen en IJsland betrekt):** niet gevonden.
+- **Estland — herkomst van de Hankelooja-hackathon:** in de bronnen wordt geen hackathon-link vermeld.
+- **Finland — hackathon over het opstellen van aanbestedingen:** niet gevonden. Hansel AI-initiatieven zijn gevonden (zie sectie 13), maar geen hackathon.
+- **Wereldbank / UNDP-aanbestedingsinnovatie-uitdagingen (AI-aanbestedingsdocumenten schrijven):** niet gevonden. Alleen aanbestedingsaankondigingen voor hackathondiensten en een AI-hackathon van de Wereldbank in 2026 zonder vermeld aanbestedingsthema.
+- **Winnaars, oplossingen en beoordelingscriteria van de KNAB-hackathon in Letland (2025):** niet vermeld in de bron.
+- **Beoordelingscriteria voor de Ukraine–Estonia AI/GovTech Hackathon (2026), EU Datathon 2022 en Taiwan Presidential Hackathon:** niet gepubliceerd in de opgehaalde bronnen.
+- **Technologie die door Strimco (Ukraine–Estonia) en de aanbestedingswinnaars van de EU Datathon 2022 is gebruikt:** niet vermeld.
+- **Vervolg voor de winnaars van de Taiwan Presidential Hackathon (CivicDataLab, Learning Man) en de EU Datathon 2022:** niet gemeld in de opgehaalde bronnen.
+- **Vervolg van de ProZorro-datasciencehackathon uit 2018:** niet vermeld.
+- **IJslandse FMA / GovTech4All AI-tool voor aanbestedingsdocumenten:** resultaten, team en of het uit een hackathon is voortgekomen: niet vermeld. De gelinkte interoperable-europe-pagina "lessons-learned" is niet opgehaald.
+- **Hankelooja: verband met de pagina van GovTech4All (IJslandse FMA):** niet bevestigd door de bronnen.
+- **Datum van het artikel over de winnaars van de Taiwan Presidential Hackathon:** niet vermeld in de opgehaalde tekst; 2020 is afgeleid uit de slug van de evenementlink.
