@@ -13,12 +13,13 @@ Elke module heeft één verantwoordelijkheid en krijgt de gegevensbundel als eer
 | `index.js` | Het oppervlak. Bindt de bundel aan de modules. Bevat geen regels. | alles (doorgeefluik) | alle modules |
 | `fout.js` | `KernFout` met vaste `code` | | |
 | `gegevens/bundel.js` | Gegenereerd: `export const BUNDEL` | | |
-| `naslag.js` | Keuzelijsten voor schermen; voorstellen uit vrije tekst met trefwoorden | `naslag`, `stelVoor` | |
+| `naslag.js` | Keuzelijsten voor schermen, uitleg van vaktermen, de ruwe bibliotheek; voorstellen uit vrije tekst met trefwoorden | `naslag`, `stelVoor` | |
+| `verschil.js` | Het verschil tussen twee standen van een dossier (vergelijkt alleen, rekent niets uit) | `verschil` | |
 | `niveau.js` | Matrix K × D: K, D, eis, streef, stappen, meldingen | `bepaalNiveau` | `naslag.js` (alleen `stelVoor`, voor de melding "richtlijn botst") |
 | `eisen.js` | Selectieregels: elke eis gekozen of afgevallen, met regel en reden; open plekken herkennen | `kiesEisen` | |
 | `dossier.js` | Het dossier in zichzelf kloppend houden: invoer, wijzigingen, herberekenen, logboek, opslaan en laden | `beginDossier`, `wijzigInvoer`, `pasWijzigingToe`, `bewaar`, `laad` | `niveau.js`, `eisen.js`, `poort.js` |
 | `poort.js` | De poort "mag definitief" | `magDefinitief`, `maakDefinitief` | |
-| `kantoor.js` | De wachtrij, het besluit, de laag over de bibliotheek, besluiten terug in het dossier | `stuurNaarKantoor`, `besluitKantoor`, `verwerkBesluiten` | `dossier.js` (`herbereken`) |
+| `kantoor.js` | De wachtrij, het besluit, de laag over de bibliotheek, besluiten terug in het dossier | `stuurNaarKantoor`, `besluitKantoor`, `verwerkBesluiten`, `voorbeeldKantoor` | `dossier.js` (`herbereken`) |
 | `meetbaar.js`, `meetregels.js`, `bronnen.js` | Open plekken vullen uit bronnen: zoeken, letterlijk citaat controleren, zekerheid per soort bron | `maakMeetbaar`, `beoordeelPlek` | `poort.js` |
 | `document.js` | Van dossier naar `Document`, met de tellingen | `maakDocument` | |
 | `export/markdown.js`, `csv.js`, `html.js`, `docx.js` | Van `Document` naar een bestand | `exporteer` | |
@@ -172,3 +173,58 @@ Op 10 december 2026 is `index.js` op de modules gezet en is de voorlopige uitvoe
 | Word-export bestaat (`exporteer(document, 'docx')`) | pakket 5 | `export/docx.js` |
 | Het Kantoor kan een zaak terugsturen met een vraag | pakket 3 | `kantoor.js` |
 | De versie van de bundel is `JJJJ-MM-DD.<hash>` in plaats van `voorlopig-…` | Y3 | `bouw_bundel.py` |
+
+## 10. Wat bij de integratie in de kern is gekomen
+
+Elk scherm miste dezelfde dingen en loste ze zelf op. Die staan nu in de kern; de tests staan in `test/integratie.test.js` en `test/tweede-ronde.test.js`.
+
+| Wat een scherm vraagt | Waar het staat |
+|---|---|
+| Eén telling, als zin en met uitleg | `maakDocument().tellingen` (`zin`, `uitleg`) |
+| Wie is aan zet, en waarom mag het nog niet definitief | `Poort.aanZet`, `Poortreden.wie`, teksten zonder w- en z-nummers |
+| De openbare bron van een eis; eerlijk als die er niet is | `Eis.bron`, `Eis.bronOpenbaar` (22 van de 141 eisen hebben alleen interne herkomst) |
+| Welke invoer het niveau bepaalt | `Niveau.bepaaldDoor` |
+| Kan deze vraag nog iets veranderen | `Melding.kanVeranderen` (`niveau`, `eisen`) |
+| Wat veranderde er door mijn antwoord | `verschil(voor, na)` |
+| Uitleg van SEAL, K, D en de vaktermen, met vindplaats | `naslag().begrippen` |
+| Korte namen; een vraag met de toelichting apart | `naslag().tendersoorten[].kort`, `scopes[].kort`, `voorwaarden[]` |
+| Een voorstel met de woorden waarop het steunt, ook 'nee' | `stelVoor()` (`gegevens`, `uitgesloten`, `antwoorden`) |
+| Het contract zelf: aanhef, overwegingen, ondertekenblok, bijlagen met hun letter | `maakDocument()` delen `aanhef` en `ondertekening`; bijlagen als A, B, C |
+| Een Kantoor om mee te beginnen, zonder echte jurist | `voorbeeldKantoor(wanneer)`, zichtbaar gemerkt als voorbeeld |
+| Wat de jurist nodig heeft om een zaak te lezen | `Kantoorzaak.context`, `Zaakherkomst.signaal` |
+| Een eis van het Kantoor die maar voor een deel geldt | `NieuweEis.tendersoorten`, `NieuweEis.niveaus` |
+| Zonder bronnen geen stil leeg resultaat | `maakMeetbaar` gooit 'geen-bronnen'; `haalBronnen` haalt ze op |
+| Een voorstel dat maar half is | `OpenPlek.onvolledig` |
+
+## 11. Open punten
+
+Eén regel per punt. Niets hiervan houdt de demo tegen.
+
+- De bijlagen staan in het document vóór het ondertekenblok (zij horen bij het deel `eisen`); het Word-sjabloon van `contracten/generator` zet ze erna.
+- Een signaal van Wetwacht dat veel eisen raakt, geeft evenveel zaken; een besluit over alle eisen tegelijk bestaat niet.
+- De API sluit de zaak van een ingetrokken wijziging pas bij de volgende `naar-kantoor`, niet meteen bij het intrekken.
+- Voor 66 van de 87 open plekken van het zaaksysteem is er geen meetregel (scenario S04); die plekken blijven `[INVULLEN: …]`.
+- 22 van de 141 eisen hebben geen openbare bron, alleen eigen afleiding; de kern zegt dat bij de eis, het Kantoor moet ze nog toetsen.
+- `stelVoor` herkent een uitsluiting alleen na "geen" en "zonder", hooguit twee woorden ervoor; "worden niet verwerkt" herkent het niet.
+- `naslag().begrippen` is niet door een jurist nagelezen; de vindplaatsen noemen de wet, geen artikel.
+- De werkbank biedt bij een zaak ter kennisname alle knoppen aan; de kern weigert alles behalve kennisnemen, met een melding.
+- De schermen `een-scherm`, `antwoord` en `gesprek` leiden "wat veranderde er" nog zelf af; `verschil(voor, na)` kan dat vervangen.
+- `maakMeetbaar` wordt door geen van de vijf schermen aangeroepen; alleen de API en de tests gebruiken het.
+- `kanVeranderen.eisen` is alleen gevuld voor vragen over gegevens, niet voor vragen over wettelijke voorwaarden.
+- De signaalgever (het taalmodel) is niet tegen een echt model getest: er is geen sleutel in deze omgeving.
+
+## 12. Open besluiten voor de eigenaar
+
+Niets hiervan is toegepast. In de scenario's staan zij als "wacht op besluit" (`test/scenarios/NULMETING.md`).
+
+- AFW-R11: rekent 'weet ik niet' per vraag (zoals de kern nu doet) of altijd met de hoogste klasse D4?
+- R14 (met R12 en R13): telt de grens van 1.000 personen met een BSN ook op het scherm?
+- R20 en C09: geldt de verzwaring voor basisregistraties ook voor WOZ, en is BAG Purmerend niveau 2 of 3?
+- D4 voor burgerzaken en meldkamer: moeten die soorten zelf klasse D4 krijgen?
+- N12: welk niveau rekent het systeem voor bij een onbekende soort inkoop?
+- N16: gegevens waardoor iemand in gevaar kan komen: harde eis 4, of eis 3 met streefniveau 4?
+- N17 en H10: een zaaksysteem zonder opgegeven gegevens: D2 of D3, en K2 of K3?
+- R21: verandert integriteit 5 de eis?
+- T15: uitkeringen (`rijk-uitkeringen`) K3 of K4? De kern volgt de tabel (K3).
+- A08: houden open vragen over wettelijke voorwaarden het sjabloon op concept?
+- A16: mag een concept worden gedownload terwijl er iets bij het Kantoor ligt? De kern laat het toe, met stempel CONCEPT.

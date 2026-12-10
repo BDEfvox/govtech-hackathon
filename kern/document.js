@@ -104,18 +104,25 @@ function markeringVan(eis) {
   return delen.join(', ');
 }
 
-// De eisen per hoofdstuk, in de volgorde van het dossier; bijlagen komen na alle artikelen.
+// De eisen per hoofdstuk, in de volgorde van het dossier; bijlagen komen na alle artikelen. Een bijlage houdt
+// haar eigen letter (zoals in het Word-sjabloon en in de verwijzingen "bijlage C"): kop "Bijlagen", nummer 'A',
+// leden A.1, A.2. De letter komt uit de titel, zodat zij gelijk blijft als een andere bijlage afvalt.
 function eisBlokken(gekozen) {
   const opVolgorde = [...gekozen.filter((e) => e.soort !== 'bijlage'), ...gekozen.filter((e) => e.soort === 'bijlage')];
   const hoofdstukken = [...new Set(opVolgorde.map((e) => e.hoofdstuk))];
-  return hoofdstukken.flatMap((h, hi) => [
-    { soort: 'kop', tekst: (hi + 1) + '. ' + h.replace('continuiteit', 'continuïteit') },
-    ...opVolgorde.filter((e) => e.hoofdstuk === h).map((e, ei) => ({
-      soort: 'eis',
-      eis: { id: e.id, nummer: (hi + 1) + '.' + (ei + 1), titel: e.titel, bron: e.bron, bronOpenbaar: e.bronOpenbaar !== false, vorm: e.vorm,
-        reden: e.reden, markering: markeringVan(e), ...ledenMetWaarden(e) },
-    })),
-  ]);
+  return hoofdstukken.flatMap((h, hi) => {
+    const eisen = opVolgorde.filter((e) => e.hoofdstuk === h);
+    const letters = eisen.map((e) => (e.soort === 'bijlage' ? /^Bijlage ([A-Z]+):\s*(.+)$/.exec(e.titel) : null));
+    const bijlagen = eisen.length > 0 && letters.every(Boolean);
+    return [
+      { soort: 'kop', tekst: bijlagen ? 'Bijlagen' : (hi + 1) + '. ' + h.replace('continuiteit', 'continuïteit') },
+      ...eisen.map((e, ei) => ({
+        soort: 'eis',
+        eis: { id: e.id, nummer: bijlagen ? letters[ei][1] : (hi + 1) + '.' + (ei + 1), titel: bijlagen ? letters[ei][2] : e.titel, bron: e.bron,
+          bronOpenbaar: e.bronOpenbaar !== false, vorm: e.vorm, reden: e.reden, markering: markeringVan(e), ...ledenMetWaarden(e) },
+      })),
+    ];
+  });
 }
 
 function watVan(w) {

@@ -1,7 +1,7 @@
 # Nulmeting: de scenario's tegen het oude systeem
 
 Dit bestand is gemaakt door `node kern/test/draai-scenarios.mjs --nulmeting`; wijzig het niet met de hand.
-Stand van de oude code: `25bf990 Kern: index.js op de modules, voorlopige uitvoering verwijderd`. Gedraaid zonder taalmodel en zonder netwerk.
+Stand van de oude code: `9e95dfa Kern: scenario's oud tegen kern, voorbeeld-Kantoor, ter kennisname, afwijking R11`. Gedraaid zonder taalmodel en zonder netwerk.
 
 ## Uitkomst per systeem
 

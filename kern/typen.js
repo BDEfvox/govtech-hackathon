@@ -456,8 +456,8 @@
  * Een eis zoals hij in het document staat: de tekst met de geldende waarden ingevuld.
  * @typedef {Object} DocumentEis
  * @property {string} id            Id van de eis.
- * @property {string} nummer        Artikelnummer in dit document ('3.2').
- * @property {string} titel         Titel.
+ * @property {string} nummer        Artikelnummer in dit document ('3.2'); bij een bijlage haar letter ('A').
+ * @property {string} titel         Titel; bij een bijlage zonder 'Bijlage A: ' ervoor (de letter staat in `nummer`).
  * @property {string[]} leden       De leden met ingevulde waarden; een plek zonder waarde blijft '[INVULLEN: …]'.
  * @property {string} bron          De openbare bron van de eis (zie `Eis.bron`).
  * @property {boolean} bronOpenbaar Onwaar als de eis alleen interne herkomst heeft.

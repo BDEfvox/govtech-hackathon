@@ -142,3 +142,13 @@ test('het Kantoor bakent een nieuwe eis af op tendersoort en niveau', () => {
   assert.equal(status({ ...d.invoer, tendersoort: 'ict-saas' }, 3), 'afgevallen');
   assert.throws(() => besluit(Kern.stuurNaarKantoor(null, { signalen: [signaal([])], wanneer: T(1) }).kantoor, 'z1', 'aangepast', { eis: { ...eis, niveaus: [7] } }), (e) => e instanceof Kern.KernFout);
 });
+
+test('bijlagen houden in het document hun eigen letter, na alle artikelen', () => {
+  const blokken = Kern.maakDocument(begin()).delen.find((x) => x.soort === 'eisen').blokken;
+  const kop = blokken.findIndex((b) => b.soort === 'kop' && b.tekst === 'Bijlagen');
+  assert.ok(kop > 0, 'de kop heet Bijlagen, zonder hoofdstuknummer');
+  const bijlagen = blokken.slice(kop + 1);
+  assert.ok(bijlagen.length > 0 && bijlagen.every((b) => b.soort === 'eis' && /^[A-Z]$/.test(b.eis.nummer) && !/^Bijlage/.test(b.eis.titel)));
+  assert.equal(bijlagen[0].eis.nummer + ' ' + bijlagen[0].eis.titel, 'A Gegevens in dit contract');
+  assert.ok(blokken.slice(0, kop).filter((b) => b.soort === 'eis').every((b) => /^\d+\.\d+$/.test(b.eis.nummer)));
+});

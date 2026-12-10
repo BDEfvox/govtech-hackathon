@@ -23,11 +23,12 @@
   .klein { color: #555; font-size: .85rem; }
   .fout { color: #a00; font-weight: 600; }
   details { margin: .25rem 0; } summary { cursor: pointer; }
+  button { font: inherit; padding: .4rem .8rem; margin: 0 .5rem .5rem 0; cursor: pointer; }
 </style>
 </head>
 <body>
 <h1>Kern: kleinste voorbeeld</h1>
-<p class="klein">Deze pagina laadt <code>dist/kern.js</code> en toont voor één casus het niveau, de eisen en het document. Niets wordt verstuurd of opgeslagen.</p>
+<p class="klein">Deze pagina laadt <code>dist/kern.js</code> en toont voor één casus het niveau, de eisen en het document, met een knop om het als Word-bestand te downloaden. Niets wordt verstuurd of opgeslagen.</p>
 <div id="uit"><p class="fout">De kern is niet geladen. Draai <code>node kern/bundel.mjs</code> en open de pagina opnieuw.</p></div>
 
 <script src="dist/kern.js"></script>
@@ -69,8 +70,25 @@
     uit.appendChild(el('h2', 'Casus: ' + casus.titel));
     var kop = el('p', 'K' + n.K + ' × D' + n.D + ' geeft SEAL-' + n.eis + ', streefniveau ' + n.streef + '.');
     kop.id = 'niveau'; uit.appendChild(kop);
-    var aantal = el('p', doc.tellingen.gekozen + ' eisen gekozen, ' + doc.tellingen.afgevallen + ' afgevallen. Mag definitief: ' + (dossier.poort.mag ? 'ja' : 'nee') + '.');
+    // De telling komt als zin uit de kern; het scherm telt niet zelf.
+    var aantal = el('p', doc.tellingen.zin + ' Mag definitief: ' + (dossier.poort.mag ? 'ja' : 'nee') + '.');
     aantal.id = 'aantal'; uit.appendChild(aantal);
+
+    // Downloaden: exporteer geeft naam, mime en inhoud (bij Word bytes). Het hele document, met elke vorm dezelfde eisen.
+    function download(vorm) {
+      var bestand = Kern.exporteer(Kern.maakDocument(dossier), vorm);
+      var a = el('a'); a.href = URL.createObjectURL(new Blob([bestand.inhoud], { type: bestand.mime })); a.download = bestand.naam;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      document.body.setAttribute('data-download', bestand.naam);
+    }
+    var knoppen = el('p'); knoppen.id = 'downloads';
+    [['docx', 'Download als Word'], ['html', 'Download als webpagina'], ['markdown', 'Download als tekst']].forEach(function (k) {
+      var b = el('button', k[1]); b.type = 'button'; b.setAttribute('data-vorm', k[0]); b.onclick = function () { download(k[0]); }; knoppen.appendChild(b);
+    });
+    uit.appendChild(knoppen);
+    var word = Kern.exporteer(Kern.maakDocument(dossier), 'docx').inhoud;
+    document.body.setAttribute('data-docx', word.length + ' bytes, begint met ' + String.fromCharCode(word[0], word[1]));
     uit.appendChild(el('h2', doc.titel + ' · ' + doc.stempel));
     doc.delen.forEach(function (deel) {
       var s = el('section'); s.setAttribute('data-deel', deel.soort);
