@@ -24,6 +24,9 @@ is('wijziging door ingelogde jurist staat op naam', log.filter(function (x) { re
 is('opnieuw aftekenen maakt klaar', AF.aftekenen(st, e2.id).ok && AF.klaar(st));
 var csv = AF.logCsv(st);
 is('log-CSV heeft kop en status per eis', /^tijd;wie;rol;actie/.test(csv) && /afgetekend door/.test(csv));
+ER.apLog(st, 'gewijzigd', '=cmd', '+1', '@SUM(A1)'); ER.apLog(st, 'gewijzigd', '-2', '\tx', '\rx');
+var csv2 = AF.logCsv(st);
+is('log-CSV: geen cel die als formule start', [";'=cmd;", ";'+1;", ";'@SUM(A1)", ";'-2;", ";'\tx;", ';"\'\rx"'].every(function (c) { return csv2.indexOf(c) >= 0; }));
 var b = ER.blok(st);
 is('blok toont kloof nu/straks', /Nu en straks/.test(b) && /loopholes/.test(b));
 is('blok toont paneel en downloads', /Aftekenen door de jurist/.test(b) && /id="er-downloads"/.test(b));

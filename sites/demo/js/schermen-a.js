@@ -227,6 +227,11 @@
     state.gekozenItems = [];
     state.plakTekst = (c.kolommen || []).join('\n');
     state.groepen = {}; state.verplaatsingen = {}; state.aanpassingen = {};
+    state.aankoop.richtlijnen = c.richtlijnen || ''; state.casus = c.id; state.tenderspecifiek = null;
+    // Een voorbeeld begint schoon: geen open-plek-keuzes en geen aanpassingen of aftekeningen van een eerdere oefenronde.
+    state.openPlekken = {};
+    state.eisAanpassingen = { weg: [], toegevoegd: [], gewijzigd: [], opgenomen: [], afgetekend: {}, log: [] };
+    if (CS.eisenRapport && CS.eisenRapport.apBewaar) CS.eisenRapport.apBewaar(state);
     ui.modus = 'plak'; ui.zoek = '';
     bouwKolommen(state);
     state.gegevensBevestigd = false;
@@ -363,10 +368,11 @@
   function richtlijnenVeld(a) {
     return '<div class="veld"><label class="veld__label" for="aankoop-richtlijnen">Context en richtlijnen voor deze tender <span class="veld__optioneel">(niet verplicht)</span></label>' +
       '<p class="veld__hint">Wat wilt u precies, wat is er bij deze tender bijzonder, welke afspraken of beleid gelden? Dit komt in de tender met motivering, zodat de jurist en latere collega\'s het terug kunnen lezen.</p>' +
+      '<p class="veld__hint"><strong>Let op:</strong> vult u minstens 20 tekens in, dan gaat deze tekst (met de soort tender en de naam van uw organisatie) naar onze online dienst en een taalmodel (GreenPT), dat er tenderspecifieke eisen uit voorstelt. Zet er geen persoonsgegevens of geheimen in.</p>' +
       '<textarea class="invoer" id="aankoop-richtlijnen" rows="5">' + esc(a.richtlijnen || '') + '</textarea>' +
       '<div class="context-bestand"><label class="knop knop--secundair knop--klein" for="aankoop-context-bestand">Word-document toevoegen</label>' +
       '<input type="file" id="aankoop-context-bestand" class="verborgen" accept=".docx,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">' +
-      ' <span class="veld__hint" id="aankoop-context-status" aria-live="polite">' + (a.contextBestanden && a.contextBestanden.length ? 'Toegevoegd: ' + esc(a.contextBestanden.join(', ')) + '.' : 'Bijvoorbeeld een nota, beleidsstuk of notitie (.docx of .txt). De tekst komt in het vak hierboven; het bestand verlaat uw computer niet.') + '</span></div></div>';
+      ' <span class="veld__hint" id="aankoop-context-status" aria-live="polite">' + (a.contextBestanden && a.contextBestanden.length ? 'Toegevoegd: ' + esc(a.contextBestanden.join(', ')) + '.' : 'Bijvoorbeeld een nota, beleidsstuk of notitie (.docx of .txt). De tekst komt in het vak hierboven en gaat, zoals die tekst, mee naar onze online dienst en het taalmodel. Controleer hem op persoonsgegevens en geheimen.') + '</span></div></div>';
   }
 
   // Keuze "Waarvoor is de tender?": alleen zichtbaar als CS.tendersoorten is geladen.

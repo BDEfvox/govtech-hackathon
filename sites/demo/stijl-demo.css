@@ -269,7 +269,7 @@ label.keuzetegel span + span { font-weight: normal; font-size: var(--fs-klein); 
 .tn-matrix th,.tn-matrix td{border:1px solid #ccc;padding:6px 8px;text-align:center}
 .tn-matrix th{background:#f3f3f3;font-weight:normal}
 .tn-matrix td.hier{background:#154273;color:#fff;font-weight:bold}
-@media (max-width:600px){.tn-blok{flex-direction:column;align-items:flex-start}.tn-matrix{font-size:var(--fs-bijschrift);line-height: var(--lh-bijschrift)}}
+@media (max-width:600px){.tn-blok{flex-direction:column;align-items:flex-start}.tn-matrix{font-size:var(--fs-bijschrift);line-height: var(--lh-bijschrift);table-layout:fixed}.tn-matrix th,.tn-matrix td{padding:4px 2px;overflow-wrap:anywhere;hyphens:auto}}
 
 /* Rapport (uit PR 40, eenvoudig.css) */
 .e-rapport{font-size:15px}
@@ -438,3 +438,51 @@ fieldset.veld > legend { padding: 0; }
 .e-rapport ul, .e-rapport ol { margin: 0 0 1rem; padding-left: 40px; }
 .e-rapport li { margin: 0; }
 .e-rapport table { margin: 0 0 1rem; }
+
+
+/* Tenderspecifieke eisen (js/tenderspecifiek.js). Het vak staat in het rapport, maar is alleen voor het scherm:
+   het volgt de vormgeving van de site (kaart, label, melding, uitklapper) en niet de huisstijl van de organisatie. */
+.e-rapport .ts-vak { margin: var(--ruimte-xl) 0; font-family: var(--lettertype); font-size: var(--fs-tekst); line-height: var(--lh-tekst); color: var(--tekst); }
+.e-rapport .ts-vak :is(h2, h3) { font-family: var(--lettertype); color: var(--koppen); font-weight: var(--gewicht-kop); border: 0; padding: 0; overflow-wrap: break-word; }
+.e-rapport .ts-vak h2 { margin: 0 0 var(--ruimte-xs); font-size: var(--fs-subkop); line-height: var(--lh-subkop); }
+.e-rapport .ts-vak .ts-titel { margin: var(--ruimte-s) 0 var(--ruimte-xs); font-size: var(--fs-meldingkop); line-height: var(--lh-meldingkop); }
+.e-rapport .ts-vak p { margin: 0 0 var(--ruimte-s); }
+.e-rapport .ts-vak .melding { margin-bottom: var(--ruimte-l); }
+.e-rapport .ts-vak .melding p { margin: 0 0 var(--ruimte-xs); }
+.e-rapport .ts-vak .melding > :last-child, .e-rapport .ts-vak .kaart__inhoud > :last-child { margin-bottom: 0; }
+.e-rapport .ts-vak .r-klein, #ts-status .r-klein, .op-paneel .r-klein { color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
+.ts-vak .label, .op-paneel .label { white-space: normal; }
+.ts-kaart { border-left: 4px solid transparent; }
+.ts-kaart--aangenomen { border-left-color: var(--groen); background: var(--tint-bevestiging); }
+.ts-kaart--verwijderd .ts-titel { text-decoration: line-through; }
+.ts-titel .label { text-decoration: none; display: inline-block; vertical-align: middle; }
+.e-rapport .ts-vak .ts-metis { font-weight: var(--gewicht-vet); }
+.ts-ok { color: var(--seal1); white-space: nowrap; font-weight: var(--gewicht-kop); }
+.ts-knoppen { display: flex; flex-wrap: wrap; gap: var(--ruimte-xs); align-items: flex-start; margin: var(--ruimte-s) 0 0; }
+.ts-actie[open] { flex-basis: 100%; }
+.ts-actie > summary { list-style: none; }
+.ts-actie > summary::-webkit-details-marker { display: none; }
+.ts-actie label { display: block; margin: var(--ruimte-s) 0; }
+.ts-actie :is(textarea, input) { display: block; width: 100%; max-width: 100%; }
+.e-rapport .ts-vak details.uitklap > :is(ol, ul) { margin-top: var(--ruimte-xs); padding-left: 0; font-size: var(--fs-klein); line-height: var(--lh-klein); overflow-wrap: anywhere; }
+.e-rapport .ts-vak details.uitklap li { margin-bottom: var(--ruimte-xs); }
+
+/* Open plekken invullen uit bronnen (js/open-plekken.js): citaat, waarde, vlaggen en alternatieven komen van .os-* */
+.op-paneel { overflow-wrap: break-word; }
+.op-paneel .os-waarde .label { margin-left: var(--ruimte-xs); background: var(--grijs-200); font-weight: var(--gewicht-vet); vertical-align: .15em; }
+.op-paneel .os-vlaggen .r-klein { display: block; }
+.op-paneel :is(select, input, textarea) { max-width: 100%; }
+.op-paneel select + p { margin-top: var(--ruimte-m); }
+.op-paneel progress { width: 100%; }
+
+/* De matrixtabel K x D mag op een smal scherm de pagina niet breder maken: zelf scrollen. */
+.tn-matrix-vak { max-width: 100%; overflow-x: auto; }
+.tn-details, .tn-details .uitklap__inhoud { min-width: 0; max-width: 100%; }
+@media (max-width: 767px) {
+  /* Op een telefoon: geneste uitklappers springen niet steeds verder in. */
+  .op-paneel details.uitklap > details.uitklap { margin-left: 0; margin-right: 0; }
+  .e-rapport .ts-vak .kaart__inhoud { padding-inline: var(--ruimte-s); }
+  .e-rapport .ts-vak details.uitklap > :is(ol, ul) { margin-left: 28px; }
+}
+/* Telefoon: rapporttabellen breken woorden af, zodat de pagina niet opzij schuift (alleen scherm). */
+@media screen and (max-width: 600px) { .e-rapport .r-tabel :is(th, td) { padding: 4px; overflow-wrap: anywhere; hyphens: auto; } }

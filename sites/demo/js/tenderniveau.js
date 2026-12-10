@@ -166,7 +166,7 @@
       '<details class="uitklap tn-details"><summary>Hoe is dit berekend?</summary><div class="uitklap__inhoud">' +
       '<p>Twee vaste vragen bepalen het niveau: hoe lang kan uw organisatie zonder deze dienst (K), en wat kan iemand met de gegevens als ze op straat liggen (D). K staat vast per soort tender, D per soort gegevens. De hoogste telt; SEAL-2 is altijd de ondergrens.</p>' +
       '<p class="tn-assen">Uw tender: kritikaliteit K' + v.K + ', gegevens D' + v.D + (v.V ? ' en vervangbaarheid V' + v.V : '') + '.</p>' +
-      matrixTabel(v) +
+      '<div class="tn-matrix-vak">' + matrixTabel(v) + '</div>' +
       '<ul class="tn-klein">' + gewoneRedenen(v).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
       '</div></details>';
   }

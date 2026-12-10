@@ -1,6 +1,7 @@
 #!/bin/sh
 # Draait alle tests van de repository en geeft per onderdeel één regel.
 #   ./toets.sh              alle tests (ongeveer een halve minuut)
+#   ./toets.sh --demo-doorklik  daarna ook de doorkliktest van de demo-site (sites/demo/dist) in headless Chrome
 # Nodig: Node 20+, en Python 3.10+ met pytest, pyyaml, python-docx en openpyxl.
 # Een andere Python kiezen: PYTHON=/pad/naar/python ./toets.sh
 cd "$(dirname "$0")" || exit 2
@@ -26,4 +27,10 @@ stap "kern" sh -c 'uit=$(PYTHON="$0" node --test kern/test/ 2>&1) && { echo "$ui
 stap "kern-bundel" sh -c '"$0" -m pytest -q -p no:cacheprovider kern/test/test_bundel.py kern/test/test_export.py && "$0" kern/bouw_bundel.py --controleer && node kern/bundel.mjs --controleer' "$PY"
 # De scenario's (kern/test/scenarios): de kern moet elk meegeteld scenario halen, of er staat bij waarom niet.
 stap "scenario's" sh -c 'uit=$(node kern/test/draai-scenarios.mjs --systeem kern --eis kern 2>&1) && echo "$uit" | tail -1 || { echo "$uit" | grep -B1 -A2 "GEFAALD\|MEETLAT\|--eis"; exit 1; }'
+for vlag in "$@"; do
+  case "$vlag" in
+    # De demo-site: alle voorbeelden tot het resultaatscherm, desktop en mobiel, zonder live verkeer.
+    --demo-doorklik) stap "demo-doorklik" sh -c 'uit=$(node tools/doorklik-demo.mjs 2>&1); code=$?; if [ $code -eq 0 ]; then echo "$uit" | tail -1; else echo "$uit"; fi; exit $code' ;;
+  esac
+done
 exit $fout

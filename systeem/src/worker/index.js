@@ -9,7 +9,11 @@ import { maakGreenPTUitEnv } from '../ai/provider.js';
 import { CORS, MAX_BODY, maakApi, nieuwId } from '../api.js';
 import { metDossierApi } from '../dossier-api.js';
 import { maakD1Opslag } from './opslag-d1.js';
+import { maakLimiet, metLimiet } from '../limiet.js';
+import { maakD1LimietOpslag } from './opslag-limiet-d1.js';
 import { poort } from './poort.js';
+import { valideerTenderspecifiek } from '../tenderspecifiek.js';
+import { MeetbaarFout } from '../meetbaar-hulp.js';
 
 const corpus = bronnen.laadCorpus(corpusJson);
 
@@ -45,7 +49,13 @@ export default {
     const deps = {
       corpus, clausules, provider: maakGreenPTUitEnv(env), opslag: maakD1Opslag(env.DB), nu: () => new Date(), id: nieuwId,
     };
-    const handel = metDossierApi(maakApi(deps), deps);
+    const limiet = maakLimiet({ opslag: maakD1LimietOpslag(env.DB) });
+    // Een ongeldig tenderspecifiek-verzoek roept geen model aan en telt dus niet mee voor de limiet.
+    const kostNiets = (v) => {
+      if (v.pad !== '/api/tenderspecifiek' || v.method !== 'POST') return false;
+      try { valideerTenderspecifiek(v.body, clausules); return false; } catch (e) { if (e instanceof MeetbaarFout) return true; throw e; }
+    };
+    const handel = metLimiet(metDossierApi(maakApi(deps), deps), limiet, request.headers.get('CF-Connecting-IP'), kostNiets);
     const antwoord = await handel({ method: request.method, pad: url.pathname, query: url.searchParams, body });
     return new Response(antwoord.body, { status: antwoord.status, headers: { ...antwoord.headers, ...CORS } });
   },
