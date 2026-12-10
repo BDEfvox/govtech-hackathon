@@ -6,13 +6,13 @@ Stand: 9 dec 2026, avond. Vervangt de eerdere aanname dat de inkoper één SEAL-
 
 ## 1. De echte challenge
 
-Uit het gesprek met de opdrachtgever (9 dec, 18:24; zie `WERKSTAND.md` op de branch van PR 16):
+Uit het gesprek met de opdrachtgever (9 dec, 18:24, vastgelegd in de historische werkstand bij PR 16):
 1. **Per aanbesteding het SEAL-niveau bepalen.** SEAL bestaat nu alleen als brede richtlijn (EU Cloud Sovereignty Framework, DICTU-toetsingsinstrument). Of een oplossing eraan voldoet, kan nu pas achteraf worden gecontroleerd.
 2. **De eisen per niveau zonder mazen en meetbaar maken** (ongeveer SMART). Zo staat soevereiniteit vóór publicatie toetsbaar in het bestek.
 
 ## 2. Taakverdeling met Octavian (afgeleid uit zijn documentatie)
 
-Bronnen: `WERKSTAND.md` en `seal-formule/` (PR 16), `pitch/PITCHTEKST.md` (PR 15), `contracten/README.md`, `contracten/regels/`.
+Bronnen: de historische werkstand bij PR 16 (commit `28a8112`), `seal-formule/` (PR 16), `pitch/PITCHTEKST.md` (PR 15), `contracten/README.md`, `contracten/regels/`. Zie het [overzicht van open punten](../docs/open-punten.md#9-overgenomen-uit-de-oude-werkstand) voor de opvolging.
 
 | Onderdeel | Wie | Waar | Stand op main |
 |---|---|---|---|
