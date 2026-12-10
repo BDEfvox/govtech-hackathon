@@ -67,6 +67,14 @@ AFHANKELIJKHEDEN = {
                    'contracten/regels/eisen-kantoor.yaml'],
         'uitvoer': ['contracten/casussen/*.md', 'contracten/casussen/*.docx'],
     },
+    'gezamenlijk': {
+        'na': ['database'],
+        'invoer': ['gezamenlijk/bundel.py', 'gezamenlijk/regels.yaml', 'gezamenlijk/voorbeelden/*.yaml',
+                   'seal-formule/*.py', 'seal-formule/*.yaml', 'database/eisen.sqlite', 'contracten/regels/selecteer.py',
+                   'contracten/regels/eisen.yaml', 'contracten/regels/selectie.yaml',
+                   'contracten/regels/eisen-kantoor.yaml'],
+        'uitvoer': ['gezamenlijk/uitvoer/*.md'],
+    },
     'koppeltabel': {
         'invoer': ['wetwacht/__init__.py', 'wetwacht/koppeltabel.py', 'contracten/regels/eisen.yaml'],
         'uitvoer': ['wetwacht/koppeltabel.yaml'],
@@ -312,6 +320,12 @@ def stap_casussen():
     return f'{aantal} casussen bijgewerkt ({hersteld} ongewijzigde docx hersteld)'
 
 
+def stap_gezamenlijk():
+    uit = _draai([sys.executable, str(ROOT / 'gezamenlijk' / 'bundel.py')])
+    aantal = len(uit.splitlines()) if uit else 0
+    return f'{aantal} voorbeelden bijgewerkt in gezamenlijk/uitvoer/'
+
+
 def stap_koppeltabel():
     uit = _draai([sys.executable, '-m', 'wetwacht.koppeltabel'])
     return uit.splitlines()[-1] if uit else 'wetwacht/koppeltabel.yaml bijgewerkt'
@@ -350,6 +364,7 @@ STAPPEN = [
     ('eisen', stap_eisen),
     ('invoer', stap_invoer),
     ('casussen', stap_casussen),
+    ('gezamenlijk', stap_gezamenlijk),
     ('koppeltabel', stap_koppeltabel),
     ('vergelijkbare_tenders', stap_vergelijkbare_tenders),
     ('sitebestanden', stap_sitebestanden),
