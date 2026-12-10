@@ -1,250 +1,208 @@
 (function (root) {
-  var CS = root.CS = root.CS || {};
+  const CS = root.CS = root.CS || {};
 
   // Privacy: dit bestand leest ALLEEN kolomkoppen (de eerste niet-lege rij per blad).
   // Gegevensrijen worden nooit bewaard, gelogd of teruggegeven. Geen netwerk, geen bibliotheken.
 
-  var MAX_KOLOMMEN = 500;
-  var CSV_BYTES = 65536;
-  var MAX_UITGEPAKT = 64 * 1024 * 1024;   // veiligheidsgrens per onderdeel (zipbom)
-  var MAX_BESTAND = 2 * 1024 * 1024 * 1024;
-  var MAX_KLEIN_ONDERDEEL = 8 * 1024 * 1024;
+  const MAX_KOLOMMEN = 500;
+  const CSV_BYTES = 65536;
+  const MAX_UITGEPAKT = 64 * 1024 * 1024;   // veiligheidsgrens per onderdeel (zipbom)
+  const MAX_BESTAND = 2 * 1024 * 1024 * 1024;
+  const MAX_KLEIN_ONDERDEEL = 8 * 1024 * 1024;
+  const INVOER_STUK = 16384;
 
-  var stat = { gelezenBytes: 0, uitgepaktBytes: 0 };
+  const stat = { gelezenBytes: 0, uitgepaktBytes: 0 };
 
-  function fout(tekst) {
-    var e = new Error(tekst);
-    e.lezerFout = true;
-    return e;
-  }
+  const fout = (tekst) => Object.assign(new Error(tekst), { lezerFout: true });
 
-  var MELDING_XLS = 'Dit is een oud Excel-bestand (.xls). Sla het bestand op als .xlsx of .csv en probeer het opnieuw.';
-  var MELDING_WACHTWOORD = 'Dit bestand is met een wachtwoord beveiligd of versleuteld. Sla het zonder wachtwoord op als .xlsx of .csv en probeer het opnieuw.';
-  var MELDING_KAPOT = 'Dit is geen geldig bestand, of het is beschadigd. Open het in Excel en sla het opnieuw op als .xlsx of .csv.';
-  var MELDING_GROOT = 'Dit bestand is te groot of heeft een formaat (ZIP64) dat niet wordt ondersteund. Sla het op als .csv, of maak het bestand kleiner.';
+  const MELDING_XLS = 'Dit is een oud Excel-bestand (.xls). Sla het bestand op als .xlsx of .csv en probeer het opnieuw.';
+  const MELDING_WACHTWOORD = 'Dit bestand is met een wachtwoord beveiligd of versleuteld. ' +
+    'Sla het zonder wachtwoord op als .xlsx of .csv en probeer het opnieuw.';
+  const MELDING_KAPOT = 'Dit is geen geldig bestand, of het is beschadigd. Open het in Excel en sla het opnieuw op als .xlsx of .csv.';
+  const MELDING_GROOT = 'Dit bestand is te groot of heeft een formaat (ZIP64) dat niet wordt ondersteund. ' +
+    'Sla het op als .csv, of maak het bestand kleiner.';
 
   // ---------- gedeelde hulpfuncties ----------
 
+  const ENTITEITEN = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+
+  // Eerst de XML-entiteiten, daarna de OOXML-escape voor tekens (bv. _x000D_).
   function decodeerEntiteiten(s) {
-    if (s.indexOf('&') === -1 && s.indexOf('_x') === -1) return s;
-    s = s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g, function (m, e) {
-      switch (e) {
-        case 'amp': return '&';
-        case 'lt': return '<';
-        case 'gt': return '>';
-        case 'quot': return '"';
-        case 'apos': return "'";
-      }
-      var n = e.charAt(1) === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+    return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g, (m, e) => {
+      if (ENTITEITEN[e]) return ENTITEITEN[e];
+      const n = e[1] === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
       try { return String.fromCodePoint(n); } catch (x) { return ''; }
-    });
-    // OOXML-escape voor tekens, bv. _x000D_
-    return s.replace(/_x([0-9a-fA-F]{4})_/g, function (m, h) { return String.fromCharCode(parseInt(h, 16)); });
+    }).replace(/_x([0-9a-fA-F]{4})_/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
   }
 
   function kolomIndex(ref) {
-    var m = /^([A-Za-z]+)/.exec(ref || '');
-    if (!m) return -1;
-    var letters = m[1].toUpperCase(), n = 0;
-    for (var i = 0; i < letters.length; i++) n = n * 26 + (letters.charCodeAt(i) - 64);
-    return n - 1;
+    const m = /^[A-Za-z]+/.exec(ref);
+    return m ? [...m[0].toUpperCase()].reduce((n, letter) => n * 26 + letter.charCodeAt(0) - 64, 0) - 1 : -1;
   }
 
-  function lijktOpGetal(s) {
-    return /^[-+]?[\d\s.,]+(e[-+]?\d+)?%?$/i.test(s) && /\d/.test(s);
-  }
+  const lijktOpGetal = (s) => /^[-+]?[\d\s.,]+(e[-+]?\d+)?%?$/i.test(s) && /\d/.test(s);
+  const begintMet = (bytes, ...kenmerk) => kenmerk.every((b, i) => bytes[i] === b);
+  const isOle = (bytes) => begintMet(bytes, 0xD0, 0xCF, 0x11, 0xE0);   // oud .xls of versleuteld
 
   // Maakt van ruwe koppen (array met mogelijk gaten) een nette lijst en voegt waarschuwingen toe.
   function rondKoppenAf(bladnaam, ruw, waarschuwingen, extraKolommenBuiten) {
-    var koppen = [];
-    for (var i = 0; i < ruw.length; i++) koppen.push(String(ruw[i] === undefined ? '' : ruw[i]).trim());
-    var afgekapt = !!extraKolommenBuiten;
-    if (koppen.length > MAX_KOLOMMEN) { koppen = koppen.slice(0, MAX_KOLOMMEN); afgekapt = true; }
+    let koppen = Array.from(ruw, (k) => String(k ?? '').trim());
+    const afgekapt = extraKolommenBuiten || koppen.length > MAX_KOLOMMEN;
+    koppen = koppen.slice(0, MAX_KOLOMMEN);
     while (koppen.length && koppen[koppen.length - 1] === '') koppen.pop();
-    var vul = koppen.filter(function (k) { return k !== ''; });
-    var b = '"' + bladnaam + '"';
+    const gevuld = koppen.filter(Boolean);
+    const blad = `"${bladnaam}"`;
     if (afgekapt) {
-      waarschuwingen.push('Blad ' + b + ' heeft meer dan ' + MAX_KOLOMMEN + ' kolommen. Wij gebruiken alleen de eerste ' + MAX_KOLOMMEN + '.');
+      waarschuwingen.push(`Blad ${blad} heeft meer dan ${MAX_KOLOMMEN} kolommen. Wij gebruiken alleen de eerste ${MAX_KOLOMMEN}.`);
     }
-    if (!vul.length) {
-      waarschuwingen.push('Blad ' + b + ' is leeg. Er is geen rij met kolomkoppen gevonden.');
+    if (!gevuld.length) {
+      waarschuwingen.push(`Blad ${blad} is leeg. Er is geen rij met kolomkoppen gevonden.`);
       return [];
     }
-    var gezien = {}, dubbel = [];
-    vul.forEach(function (k) {
-      var sl = k.toLowerCase();
-      if (gezien[sl] === 1) dubbel.push(k);
-      gezien[sl] = (gezien[sl] || 0) + 1;
+    const gezien = {};
+    const dubbel = gevuld.filter((k) => {
+      const sleutel = k.toLowerCase(), eerder = gezien[sleutel];
+      gezien[sleutel] = (eerder || 0) + 1;
+      return eerder === 1;
     });
     if (dubbel.length) {
-      waarschuwingen.push('Blad ' + b + ' heeft kolomnamen die vaker voorkomen: ' + dubbel.join(', ') + '. Controleer of dit klopt.');
+      waarschuwingen.push(`Blad ${blad} heeft kolomnamen die vaker voorkomen: ${dubbel.join(', ')}. Controleer of dit klopt.`);
     }
-    if (vul.every(lijktOpGetal)) {
-      waarschuwingen.push('De eerste rij van blad ' + b + ' bestaat alleen uit getallen. Dit lijkt geen rij met kolomkoppen. Controleer of de kolomnamen in de eerste rij staan.');
+    if (gevuld.every(lijktOpGetal)) {
+      waarschuwingen.push(`De eerste rij van blad ${blad} bestaat alleen uit getallen. Dit lijkt geen rij met kolomkoppen. ` +
+        'Controleer of de kolomnamen in de eerste rij staan.');
     }
     return koppen;
   }
 
-  function bestandsnaamZonderExtensie(naam) {
-    var i = naam.lastIndexOf('.');
-    return i > 0 ? naam.slice(0, i) : naam;
-  }
-
   // ---------- CSV ----------
 
-  var SCHEIDERS = [';', ',', '\t', '|'];
+  const SCHEIDERS = [';', ',', '\t', '|'];
 
+  // Leest een record vanaf pos. Geeft { velden, volgende, openQuote }.
   function leesRecord(t, pos, scheid) {
-    // Leest een record vanaf pos. Geeft { velden, volgende, openQuote }.
-    var velden = [], veld = '', inQ = false, i = pos, n = t.length, begin = true, hadQuote = false;
-    for (; i < n; i++) {
-      var c = t.charAt(i);
+    const velden = [];
+    let veld = '', inQ = false, begin = true;
+    for (let i = pos; i < t.length; i++) {
+      const c = t[i];
       if (inQ) {
-        if (c === '"') {
-          if (t.charAt(i + 1) === '"') { veld += '"'; i++; } else { inQ = false; }
-        } else { veld += c; }
+        if (c !== '"') veld += c;
+        else if (t[i + 1] === '"') { veld += '"'; i++; } else inQ = false;
       } else if (c === '"' && begin) {
-        inQ = true; begin = false; hadQuote = true;
+        inQ = true; begin = false;
       } else if (c === scheid) {
-        velden.push(veld); veld = ''; begin = true; hadQuote = false;
+        velden.push(veld); veld = ''; begin = true;
       } else if (c === '\n' || c === '\r') {
-        if (c === '\r' && t.charAt(i + 1) === '\n') i++;
+        if (c === '\r' && t[i + 1] === '\n') i++;
         velden.push(veld);
-        return { velden: velden, volgende: i + 1, openQuote: false };
+        return { velden, volgende: i + 1, openQuote: false };
       } else {
         veld += c; begin = false;
       }
     }
     velden.push(veld);
-    return { velden: velden, volgende: n, openQuote: inQ };
+    return { velden, volgende: t.length, openQuote: inQ };
   }
 
-  function telScheiders(t, pos) {
-    // telt scheidingstekens buiten aanhalingstekens in het eerste record
-    var tel = {}, inQ = false;
-    SCHEIDERS.forEach(function (s) { tel[s] = 0; });
-    for (var i = pos; i < t.length; i++) {
-      var c = t.charAt(i);
-      if (c === '"') { if (inQ && t.charAt(i + 1) === '"') i++; else inQ = !inQ; }
+  // Het teken dat in het eerste record het vaakst buiten aanhalingstekens staat.
+  function kiesScheider(t, pos) {
+    const tel = Object.fromEntries(SCHEIDERS.map((s) => [s, 0]));
+    let inQ = false;
+    for (let i = pos; i < t.length; i++) {
+      const c = t[i];
+      if (c === '"') { if (inQ && t[i + 1] === '"') i++; else inQ = !inQ; }
       else if (!inQ && (c === '\n' || c === '\r')) break;
       else if (!inQ && tel[c] !== undefined) tel[c]++;
     }
-    return tel;
+    const max = Math.max(...Object.values(tel));
+    return max ? SCHEIDERS.find((s) => tel[s] === max) : ',';
   }
 
+  const BOMS = [['utf-8', 0xEF, 0xBB, 0xBF], ['utf-16le', 0xFF, 0xFE], ['utf-16be', 0xFE, 0xFF]];
+
   function decodeerCsv(bytes, bestandIsGroter) {
-    var b = bytes;
-    if (b.length >= 3 && b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF) {
-      return new TextDecoder('utf-8').decode(b.subarray(3), { stream: bestandIsGroter });
-    }
-    if (b.length >= 2 && b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder('utf-16le').decode(b.subarray(2), { stream: bestandIsGroter });
-    if (b.length >= 2 && b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder('utf-16be').decode(b.subarray(2), { stream: bestandIsGroter });
+    const bom = BOMS.find(([, ...kenmerk]) => begintMet(bytes, ...kenmerk));
+    if (bom) return new TextDecoder(bom[0]).decode(bytes.subarray(bom.length - 1), { stream: bestandIsGroter });
     try {
       // stream:true zodat een afgesneden teken aan het eind van het stuk geen fout geeft
-      return new TextDecoder('utf-8', { fatal: true }).decode(b, { stream: true });
+      return new TextDecoder('utf-8', { fatal: true }).decode(bytes, { stream: true });
     } catch (e) {
-      try { return new TextDecoder('windows-1252').decode(b); }
-      catch (e2) { return new TextDecoder('iso-8859-1').decode(b); }
+      try { return new TextDecoder('windows-1252').decode(bytes); }
+      catch (e2) { return new TextDecoder('iso-8859-1').decode(bytes); }
     }
   }
 
   async function leesCsv(file, naam) {
-    var buf = await file.slice(0, CSV_BYTES).arrayBuffer();
-    stat.gelezenBytes += buf.byteLength;
-    var bytes = new Uint8Array(buf);
-    if (bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4B && bytes[2] === 0x03 && bytes[3] === 0x04) {
+    const bytes = await leesBytes(file, 0, CSV_BYTES);
+    if (begintMet(bytes, 0x50, 0x4B, 0x03, 0x04)) {
       throw fout('Dit bestand heeft de extensie .csv, maar het is een Excel-bestand. Hernoem het naar .xlsx of sla het op als .csv.');
     }
-    if (bytes.length >= 4 && bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0) {
-      throw fout(MELDING_XLS);
-    }
-    for (var z = 0; z < Math.min(bytes.length, 4096); z++) {
-      if (bytes[z] === 0 && !(bytes[0] === 0xFF || bytes[0] === 0xFE)) throw fout(MELDING_KAPOT);
-    }
-    var tekst = decodeerCsv(bytes, file.size > CSV_BYTES);
-    var pos = 0, scheid = null, waarschuwingen = [];
+    if (isOle(bytes)) throw fout(MELDING_XLS);
+    if (bytes[0] !== 0xFF && bytes[0] !== 0xFE && bytes.subarray(0, 4096).includes(0)) throw fout(MELDING_KAPOT);
+    const tekst = decodeerCsv(bytes, file.size > CSV_BYTES);
 
-    // lege regels aan het begin overslaan
-    while (pos < tekst.length && /[\r\n]/.test(tekst.charAt(pos))) pos++;
-    // Excel-regel "sep=;"
-    var sep = /^sep=(.)\r?\n/i.exec(tekst.slice(pos, pos + 12));
-    if (sep) { scheid = sep[1]; pos += sep[0].length; }
-    if (scheid === null) {
-      var tel = telScheiders(tekst, pos), beste = ',', max = 0;
-      SCHEIDERS.forEach(function (s) { if (tel[s] > max) { max = tel[s]; beste = s; } });
-      scheid = beste;
-    }
-    var koppen = null, afgesneden = false;
+    // lege regels aan het begin overslaan, daarna eventueel de Excel-regel "sep=;"
+    let pos = 0;
+    while (pos < tekst.length && /[\r\n]/.test(tekst[pos])) pos++;
+    const sep = /^sep=(.)\r?\n/i.exec(tekst.slice(pos, pos + 12));
+    if (sep) pos += sep[0].length;
+    const scheid = sep ? sep[1] : kiesScheider(tekst, pos);
+
+    let koppen = [], afgesneden = false;
     while (pos < tekst.length) {
-      var rec = leesRecord(tekst, pos, scheid);
+      const rec = leesRecord(tekst, pos, scheid);
       pos = rec.volgende;
-      var leeg = rec.velden.every(function (v) { return v.trim() === ''; });
-      if (!leeg) {
-        koppen = rec.velden;
-        afgesneden = rec.openQuote || (file.size > CSV_BYTES && pos >= tekst.length);
-        break;
-      }
+      if (rec.velden.every((v) => v.trim() === '')) continue;
+      koppen = rec.velden;
+      afgesneden = rec.openQuote || (file.size > CSV_BYTES && pos >= tekst.length);
+      break;
     }
-    if (afgesneden) {
-      waarschuwingen.push('De eerste rij is erg lang of niet goed afgesloten. Controleer de kolomnamen.');
-    }
-    var lijst = rondKoppenAf(naam, koppen || [], waarschuwingen);
-    return {
-      bestandsnaam: file.name,
-      soort: 'csv',
-      bladen: [{ naam: naam, kolommen: lijst }],
-      waarschuwingen: waarschuwingen
-    };
+    const waarschuwingen = afgesneden ? ['De eerste rij is erg lang of niet goed afgesloten. Controleer de kolomnamen.'] : [];
+    const kolommen = rondKoppenAf(naam, koppen, waarschuwingen);
+    return { bestandsnaam: file.name, soort: 'csv', bladen: [{ naam, kolommen }], waarschuwingen };
   }
 
   // ---------- ZIP ----------
 
-  function dv(u8) { return new DataView(u8.buffer, u8.byteOffset, u8.byteLength); }
+  const dv = (u8) => new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
 
   async function leesBytes(blob, van, tot) {
-    var buf = await blob.slice(van, tot).arrayBuffer();
+    const buf = await blob.slice(van, tot).arrayBuffer();
     stat.gelezenBytes += buf.byteLength;
     return new Uint8Array(buf);
   }
 
   async function leesCentraleMap(blob) {
-    var grootte = blob.size;
+    const grootte = blob.size;
     if (grootte < 22) throw fout(MELDING_KAPOT);
-    var staartLen = Math.min(grootte, 22 + 65535);
-    var staart = await leesBytes(blob, grootte - staartLen, grootte);
-    var d = dv(staart), p = -1;
-    for (var i = staart.length - 22; i >= 0; i--) {
-      if (d.getUint32(i, true) === 0x06054b50) { p = i; break; }
-    }
+    const staart = await leesBytes(blob, grootte - Math.min(grootte, 22 + 65535), grootte);
+    const d = dv(staart);
+    let p = staart.length - 22;
+    while (p >= 0 && d.getUint32(p, true) !== 0x06054b50) p--;
     if (p < 0) throw fout(MELDING_KAPOT);
-    var aantal = d.getUint16(p + 10, true);
-    var cdGrootte = d.getUint32(p + 12, true);
-    var cdOffset = d.getUint32(p + 16, true);
+    const aantal = d.getUint16(p + 10, true), cdGrootte = d.getUint32(p + 12, true), cdOffset = d.getUint32(p + 16, true);
     if (aantal === 0xFFFF || cdGrootte === 0xFFFFFFFF || cdOffset === 0xFFFFFFFF) throw fout(MELDING_GROOT);
     if (cdOffset + cdGrootte > grootte || cdGrootte > 16 * 1024 * 1024) throw fout(MELDING_KAPOT);
-    var cd = await leesBytes(blob, cdOffset, cdOffset + cdGrootte);
-    var c = dv(cd), o = 0, items = {}, dec = new TextDecoder('utf-8');
-    for (var n = 0; n < aantal; n++) {
+    const cd = await leesBytes(blob, cdOffset, cdOffset + cdGrootte);
+    const c = dv(cd), items = {}, dec = new TextDecoder('utf-8');
+    for (let n = 0, o = 0; n < aantal; n++) {
       if (o + 46 > cd.length || c.getUint32(o, true) !== 0x02014b50) throw fout(MELDING_KAPOT);
-      var vlag = c.getUint16(o + 8, true);
-      var methode = c.getUint16(o + 10, true);
-      var gcomp = c.getUint32(o + 20, true);
-      var gonc = c.getUint32(o + 24, true);
-      var nl = c.getUint16(o + 28, true), el = c.getUint16(o + 30, true), cl = c.getUint16(o + 32, true);
-      var lokaal = c.getUint32(o + 42, true);
-      var naam = dec.decode(cd.subarray(o + 46, o + 46 + nl));
-      if (gcomp === 0xFFFFFFFF || gonc === 0xFFFFFFFF || lokaal === 0xFFFFFFFF) throw fout(MELDING_GROOT);
-      items[naam.replace(/^\/+/, '')] = { naam: naam, methode: methode, gcomp: gcomp, gonc: gonc, lokaal: lokaal, versleuteld: (vlag & 1) === 1 };
-      o += 46 + nl + el + cl;
+      const [vlag, methode] = [8, 10].map((x) => c.getUint16(o + x, true));
+      const [gcomp, gonc, lokaal] = [20, 24, 42].map((x) => c.getUint32(o + x, true));
+      const [naamLengte, extra, commentaar] = [28, 30, 32].map((x) => c.getUint16(o + x, true));
+      const naam = dec.decode(cd.subarray(o + 46, o + 46 + naamLengte));
+      if ([gcomp, gonc, lokaal].includes(0xFFFFFFFF)) throw fout(MELDING_GROOT);
+      items[naam.replace(/^\/+/, '')] = { methode, gcomp, gonc, lokaal, versleuteld: (vlag & 1) === 1 };
+      o += 46 + naamLengte + extra + commentaar;
     }
     return items;
   }
 
   async function dataBereik(blob, e) {
-    var kop = await leesBytes(blob, e.lokaal, e.lokaal + 30);
-    var d = dv(kop);
+    const kop = await leesBytes(blob, e.lokaal, e.lokaal + 30);
+    const d = dv(kop);
     if (kop.length < 30 || d.getUint32(0, true) !== 0x04034b50) throw fout(MELDING_KAPOT);
-    var start = e.lokaal + 30 + d.getUint16(26, true) + d.getUint16(28, true);
+    const start = e.lokaal + 30 + d.getUint16(26, true) + d.getUint16(28, true);
     if (start + e.gcomp > blob.size) throw fout(MELDING_KAPOT);
     return [start, start + e.gcomp];
   }
@@ -253,67 +211,58 @@
   // We voeren de gecomprimeerde bytes zelf in kleine stukken aan en alleen als de lezer erom vraagt:
   // zo wordt van een groot blad alleen het begin gelezen en uitgepakt (ook in browsers/Node
   // die anders eerst het hele onderdeel zouden inlezen).
-  var INVOER_STUK = 16384;
-
   async function onderdeelStroom(blob, e) {
     if (e.versleuteld) throw fout(MELDING_WACHTWOORD);
     if (e.methode !== 0 && e.methode !== 8) throw fout(MELDING_KAPOT);
-    var b = await dataBereik(blob, e);
-    var pos = b[0], eind = b[1];
+    let [pos, eind] = await dataBereik(blob, e);
+    const volgendStuk = () => {
+      const van = pos;
+      pos = Math.min(pos + INVOER_STUK, eind);
+      return leesBytes(blob, van, pos);
+    };
     if (e.methode === 0) {
       return {
-        read: async function () {
-          if (pos >= eind) return { done: true };
-          var tot = Math.min(pos + INVOER_STUK, eind);
-          var u8 = await leesBytes(blob, pos, tot);
-          pos = tot;
-          return { done: false, value: u8 };
-        },
-        cancel: async function () { pos = eind; }
+        read: async () => (pos >= eind ? { done: true } : { done: false, value: await volgendStuk() }),
+        cancel: async () => { pos = eind; }
       };
     }
-    var ds = new DecompressionStream('deflate-raw');
-    var w = ds.writable.getWriter(), r = ds.readable.getReader();
-    var leesP = null, schrijfP = null, gesloten = false, klaar = false;
-    function voerStuk() {
-      var van = pos, tot = Math.min(pos + INVOER_STUK, eind);
-      pos = tot;
-      return leesBytes(blob, van, tot).then(function (u8) { return w.write(u8); }).then(function () { schrijfP = null; });
-    }
+    const ds = new DecompressionStream('deflate-raw');
+    const w = ds.writable.getWriter(), r = ds.readable.getReader();
+    let leesP = null, schrijfP = null, gesloten = false, klaar = false;
     return {
-      read: async function () {
+      async read() {
         if (klaar) return { done: true };
-        if (!leesP) leesP = r.read();
+        leesP = leesP || r.read();
         for (;;) {
-          var wachten = [leesP.then(function (x) { return { lees: x }; })];
-          if (schrijfP) wachten.push(schrijfP.then(function () { return {}; }));
-          else if (pos < eind) { schrijfP = voerStuk(); wachten.push(schrijfP.then(function () { return {}; })); }
-          else if (!gesloten) { gesloten = true; w.close().catch(function () {}); }
-          var uit = await Promise.race(wachten);
-          if (uit.lees) {
+          if (!schrijfP && pos < eind) schrijfP = volgendStuk().then((u8) => w.write(u8)).then(() => { schrijfP = null; });
+          else if (!schrijfP && !gesloten) { gesloten = true; w.close().catch(() => {}); }
+          const wachten = [leesP.then((gelezen) => ({ gelezen }))];
+          if (schrijfP) wachten.push(schrijfP.then(() => ({})));
+          const { gelezen } = await Promise.race(wachten);
+          if (gelezen) {
             leesP = null;
-            if (uit.lees.done) klaar = true;
-            return uit.lees;
+            klaar = gelezen.done;
+            return gelezen;
           }
         }
       },
-      cancel: async function () {
+      async cancel() {
         klaar = true;
         try { await r.cancel(); } catch (x) { /* al klaar */ }
         try { await w.abort(); } catch (x) { /* al klaar */ }
-        if (schrijfP) schrijfP.catch(function () {});
+        schrijfP?.catch(() => {});
       }
     };
   }
 
   // Leest een onderdeel streamend als tekst. verwerk(stuk, einde) geeft true terug als we kunnen stoppen.
   async function leesTekstStroom(blob, e, verwerk) {
-    var stroom = await onderdeelStroom(blob, e);
-    var dec = new TextDecoder('utf-8');
-    var totaal = 0;
+    const stroom = await onderdeelStroom(blob, e);
+    const dec = new TextDecoder('utf-8');
+    let totaal = 0;
     try {
       for (;;) {
-        var r = await stroom.read();
+        const r = await stroom.read();
         if (r.done) { verwerk(dec.decode(), true); return; }
         totaal += r.value.length;
         stat.uitgepaktBytes += r.value.length;
@@ -327,109 +276,98 @@
 
   async function leesKleinOnderdeel(blob, e) {
     if (e.gonc > MAX_KLEIN_ONDERDEEL) throw fout(MELDING_GROOT);
-    var tekst = '';
-    await leesTekstStroom(blob, e, function (s) { tekst += s; return false; });
+    let tekst = '';
+    await leesTekstStroom(blob, e, (s) => { tekst += s; });
     return tekst;
   }
 
   // ---------- XLSX ----------
 
   function tekstUitSi(xml) {
-    xml = xml.replace(/<rPh[\s\S]*?<\/rPh>/g, '').replace(/<phoneticPr[^>]*\/>/g, '');
-    var uit = '', re = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g, m;
-    while ((m = re.exec(xml))) uit += decodeerEntiteiten(m[1]);
-    return uit;
+    const schoon = xml.replace(/<rPh[\s\S]*?<\/rPh>/g, '').replace(/<phoneticPr[^>]*\/>/g, '');
+    return Array.from(schoon.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g), (m) => decodeerEntiteiten(m[1])).join('');
   }
 
   function attr(tag, naam) {
-    var re = new RegExp('(?:^|[\\s:])' + naam + '="([^"]*)"');
-    var m = re.exec(tag);
+    const m = new RegExp(`(?:^|[\\s:])${naam}="([^"]*)"`).exec(tag);
     return m ? decodeerEntiteiten(m[1]) : null;
   }
 
   function leesCellen(rijXml) {
-    var cellen = [], re = /<c(\s[^>]*?)?(?:\/>|>([\s\S]*?)<\/c>)/g, m, volgende = 0;
-    while ((m = re.exec(rijXml))) {
-      var a = m[1] || '', inhoud = m[2] || '';
-      var ref = attr(a, 'r');
-      var kol = ref ? kolomIndex(ref) : volgende;
+    let volgende = 0;
+    return Array.from(rijXml.matchAll(/<c(\s[^>]*?)?(?:\/>|>([\s\S]*?)<\/c>)/g), ([, a = '', inhoud = '']) => {
+      const ref = attr(a, 'r');
+      let kol = ref ? kolomIndex(ref) : volgende;
       if (kol < 0) kol = volgende;
       volgende = kol + 1;
-      var t = attr(a, 't') || 'n';
-      var vm = /<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/.exec(inhoud);
-      var cel = { kol: kol, type: t, tekst: '', idx: -1 };
+      const t = attr(a, 't') || 'n';
+      const v = /<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/.exec(inhoud)?.[1];
+      const cel = { kol, tekst: '', idx: -1 };   // idx: plaats in de gedeelde teksten
       if (t === 'inlineStr') {
-        var im = /<is(?:\s[^>]*)?>([\s\S]*?)<\/is>/.exec(inhoud);
-        cel.tekst = im ? tekstUitSi(im[1]) : '';
-      } else if (vm) {
-        var v = vm[1];
-        if (t === 's') { cel.idx = parseInt(v, 10); if (isNaN(cel.idx)) cel.idx = -1; }
+        const is = /<is(?:\s[^>]*)?>([\s\S]*?)<\/is>/.exec(inhoud);
+        cel.tekst = is ? tekstUitSi(is[1]) : '';
+      } else if (v !== undefined) {
+        if (t === 's') cel.idx = Number.isNaN(parseInt(v, 10)) ? -1 : parseInt(v, 10);
         else if (t === 'b') cel.tekst = v.trim() === '1' ? 'WAAR' : 'ONWAAR';
         else cel.tekst = decodeerEntiteiten(v);
       }
-      cellen.push(cel);
-    }
-    return cellen;
+      return cel;
+    });
   }
-
-  function celIsLeeg(c) { return c.idx < 0 && c.tekst.trim() === ''; }
 
   // Leest streamend tot de eerste niet-lege rij compleet is. Geeft de cellen van die rij (of []).
   async function leesEersteRij(blob, e) {
-    var buf = '', gevonden = null;
-    await leesTekstStroom(blob, e, function (stuk, einde) {
+    let buf = '', gevonden = [];
+    await leesTekstStroom(blob, e, (stuk) => {
       buf += stuk;
       for (;;) {
-        var s = /<row[\s>\/]/.exec(buf);
+        const s = /<row[\s>\/]/.exec(buf);
         if (!s) {
           // houd alleen een staart over voor het geval '<row' over de stukgrens valt
-          if (buf.length > 8) buf = buf.slice(buf.length - 8);
+          buf = buf.slice(-8);
           return false;
         }
-        var gt = buf.indexOf('>', s.index);
-        if (gt < 0) { buf = buf.slice(s.index); return false; }
-        if (buf.charAt(gt - 1) === '/') { buf = buf.slice(gt + 1); continue; }     // <row .../> is leeg
-        var eind = buf.indexOf('</row>', gt);
+        const gt = buf.indexOf('>', s.index);
+        if (gt >= 0 && buf[gt - 1] === '/') { buf = buf.slice(gt + 1); continue; }     // <row .../> is leeg
+        const eind = gt < 0 ? -1 : buf.indexOf('</row>', gt);
         if (eind < 0) { buf = buf.slice(s.index); return false; }
-        var cellen = leesCellen(buf.slice(gt + 1, eind)).filter(function (c) { return !celIsLeeg(c); });
+        const cellen = leesCellen(buf.slice(gt + 1, eind)).filter((c) => c.idx >= 0 || c.tekst.trim() !== '');
         buf = buf.slice(eind + 6);
         if (cellen.length) { gevonden = cellen; return true; }
       }
     });
-    return gevonden || [];
+    return gevonden;
   }
 
   async function leesGedeeldeTekst(blob, e, nodig) {
-    var lijst = Object.keys(nodig).map(Number), uit = {};
-    if (!lijst.length) return uit;
-    var hoogste = Math.max.apply(null, lijst), index = 0, buf = '';
-    await leesTekstStroom(blob, e, function (stuk) {
+    const hoogste = Math.max(...nodig), uit = {};
+    let nummer = 0, buf = '';
+    await leesTekstStroom(blob, e, (stuk) => {
       buf += stuk;
       for (;;) {
-        var s = /<si(?:\s[^>]*)?(\/?)>/.exec(buf);
-        if (!s) { if (buf.length > 8) buf = buf.slice(buf.length - 8); return false; }
-        var tekst;
+        const s = /<si(?:\s[^>]*)?(\/?)>/.exec(buf);
+        if (!s) { buf = buf.slice(-8); return false; }
+        const begin = s.index + s[0].length;
+        let tekst = '';
         if (s[1] === '/') {
-          tekst = '';
-          buf = buf.slice(s.index + s[0].length);
+          buf = buf.slice(begin);
         } else {
-          var eind = buf.indexOf('</si>', s.index + s[0].length);
+          const eind = buf.indexOf('</si>', begin);
           if (eind < 0) { buf = buf.slice(s.index); return false; }
-          tekst = nodig[index] ? tekstUitSi(buf.slice(s.index + s[0].length, eind)) : '';
+          if (nodig.has(nummer)) tekst = tekstUitSi(buf.slice(begin, eind));
           buf = buf.slice(eind + 5);
         }
-        if (nodig[index]) uit[index] = tekst;
-        index++;
-        if (index > hoogste) return true;
+        if (nodig.has(nummer)) uit[nummer] = tekst;
+        if (++nummer > hoogste) return true;
       }
     });
     return uit;
   }
 
   function pad(basis, doel) {
-    if (doel.charAt(0) === '/') return doel.replace(/^\/+/, '');
-    var delen = (basis + doel).split('/'), uit = [];
-    delen.forEach(function (d) {
+    if (doel.startsWith('/')) return doel.replace(/^\/+/, '');
+    const uit = [];
+    (basis + doel).split('/').forEach((d) => {
       if (d === '..') uit.pop(); else if (d !== '.' && d !== '') uit.push(d);
     });
     return uit.join('/');
@@ -437,90 +375,84 @@
 
   async function leesXlsx(file) {
     if (typeof DecompressionStream === 'undefined') {
-      throw fout('Deze browser kan Excel-bestanden niet lezen. Gebruik een recente versie van Chrome, Edge, Firefox of Safari, of lever een .csv-bestand aan.');
+      throw fout('Deze browser kan Excel-bestanden niet lezen. Gebruik een recente versie van Chrome, Edge, Firefox of Safari, ' +
+        'of lever een .csv-bestand aan.');
     }
-    var items = await leesCentraleMap(file);
-    var wbItem = items['xl/workbook.xml'];
+    const items = await leesCentraleMap(file);
+    const wbItem = items['xl/workbook.xml'];
     if (!wbItem) throw fout('Dit lijkt geen Excel-werkmap (.xlsx). Open het bestand in Excel en sla het opnieuw op als .xlsx.');
-    var wb = await leesKleinOnderdeel(file, wbItem);
-    var relsItem = items['xl/_rels/workbook.xml.rels'];
-    var rels = {};
+    const wb = await leesKleinOnderdeel(file, wbItem);
+    const relsItem = items['xl/_rels/workbook.xml.rels'];
+    const rels = {};
     if (relsItem) {
-      var relXml = await leesKleinOnderdeel(file, relsItem), rm, rre = /<Relationship\b([^>]*?)\/?>/g;
-      while ((rm = rre.exec(relXml))) {
-        var rid = attr(rm[1], 'Id'), doel = attr(rm[1], 'Target'), type = attr(rm[1], 'Type') || '';
-        if (rid && doel) rels[rid] = { doel: doel, type: type };
+      for (const [, a] of (await leesKleinOnderdeel(file, relsItem)).matchAll(/<Relationship\b([^>]*?)\/?>/g)) {
+        const rid = attr(a, 'Id'), doel = attr(a, 'Target');
+        if (rid && doel) rels[rid] = { doel, type: attr(a, 'Type') || '' };
       }
     }
-    var bladen = [], sm, sre = /<sheet\b([^>]*?)\/?>/g, nr = 0;
-    while ((sm = sre.exec(wb))) {
+    const bladen = [];
+    let nr = 0;
+    for (const [, a] of wb.matchAll(/<sheet\b([^>]*?)\/?>/g)) {
       nr++;
-      var naam = attr(sm[1], 'name') || ('Blad' + nr);
-      var staat = attr(sm[1], 'state') || 'visible';
-      var rId = attr(sm[1], 'id');       // r:id (voorvoegsel kan anders heten)
-      var rel = rId ? rels[rId] : null;
-      var bestand = rel ? pad('xl/', rel.doel) : 'xl/worksheets/sheet' + nr + '.xml';
-      if (rel && !/\/worksheet$/.test(rel.type) && rel.type) continue;   // grafiekbladen e.d. hebben geen koppen
-      bladen.push({ naam: naam, verborgen: staat !== 'visible', bestand: bestand });
+      const rId = attr(a, 'id');       // r:id (voorvoegsel kan anders heten)
+      const rel = rId ? rels[rId] : null;
+      if (rel?.type && !/\/worksheet$/.test(rel.type)) continue;   // grafiekbladen e.d. hebben geen koppen
+      bladen.push({
+        naam: attr(a, 'name') || `Blad${nr}`,
+        verborgen: (attr(a, 'state') || 'visible') !== 'visible',
+        bestand: rel ? pad('xl/', rel.doel) : `xl/worksheets/sheet${nr}.xml`
+      });
     }
     if (!bladen.length) throw fout('Dit Excel-bestand bevat geen werkbladen.');
 
-    var waarschuwingen = [];
-    var nodig = {};
-    for (var i = 0; i < bladen.length; i++) {
-      var it = items[bladen[i].bestand];
-      if (!it) throw fout(MELDING_KAPOT);
-      bladen[i].cellen = await leesEersteRij(file, it);
-      bladen[i].cellen.forEach(function (c) { if (c.idx >= 0 && c.kol < MAX_KOLOMMEN) nodig[c.idx] = true; });
+    const nodig = new Set();
+    for (const blad of bladen) {
+      if (!items[blad.bestand]) throw fout(MELDING_KAPOT);
+      blad.cellen = await leesEersteRij(file, items[blad.bestand]);
+      blad.cellen.forEach((c) => { if (c.idx >= 0 && c.kol < MAX_KOLOMMEN) nodig.add(c.idx); });
     }
-    var gedeeld = {};
-    if (Object.keys(nodig).length) {
-      var ssItem = items['xl/sharedStrings.xml'];
-      if (ssItem) gedeeld = await leesGedeeldeTekst(file, ssItem, nodig);
-    }
-    var uit = bladen.map(function (b) {
-      var ruw = [], buiten = false;
-      b.cellen.forEach(function (c) {
-        if (c.kol >= MAX_KOLOMMEN) { buiten = true; return; }
-        var t = c.idx >= 0 ? (gedeeld[c.idx] || '') : c.tekst;
-        ruw[c.kol] = t;
+    const ssItem = items['xl/sharedStrings.xml'];
+    const gedeeld = nodig.size && ssItem ? await leesGedeeldeTekst(file, ssItem, nodig) : {};
+
+    const waarschuwingen = [];
+    const uit = bladen.map(({ naam, verborgen, cellen }) => {
+      const ruw = [];
+      let buiten = false;
+      cellen.forEach((c) => {
+        if (c.kol >= MAX_KOLOMMEN) buiten = true;
+        else ruw[c.kol] = c.idx >= 0 ? (gedeeld[c.idx] || '') : c.tekst;
       });
-      if (b.verborgen) waarschuwingen.push('Blad "' + b.naam + '" is verborgen in Excel. Wij hebben het wel gelezen. Controleer of u dit blad wilt gebruiken.');
-      return { naam: b.naam, kolommen: rondKoppenAf(b.naam, ruw, waarschuwingen, buiten) };
+      if (verborgen) {
+        waarschuwingen.push(`Blad "${naam}" is verborgen in Excel. Wij hebben het wel gelezen. Controleer of u dit blad wilt gebruiken.`);
+      }
+      return { naam, kolommen: rondKoppenAf(naam, ruw, waarschuwingen, buiten) };
     });
-    return { bestandsnaam: file.name, soort: 'xlsx', bladen: uit, waarschuwingen: waarschuwingen };
+    return { bestandsnaam: file.name, soort: 'xlsx', bladen: uit, waarschuwingen };
   }
 
   // ---------- publieke functie ----------
 
   async function leesKoppen(file) {
-    stat.gelezenBytes = 0; stat.uitgepaktBytes = 0;
-    if (!file || typeof file.slice !== 'function' || typeof file.name !== 'string' || !file.name) {
-      throw fout(MELDING_KAPOT);
-    }
-    var naam = file.name, lc = naam.toLowerCase();
-    var ext = lc.lastIndexOf('.') >= 0 ? lc.slice(lc.lastIndexOf('.')) : '';
+    stat.gelezenBytes = 0;
+    stat.uitgepaktBytes = 0;
+    if (!file || typeof file.slice !== 'function' || typeof file.name !== 'string' || !file.name) throw fout(MELDING_KAPOT);
+    const { name: naam } = file, punt = naam.lastIndexOf('.');
+    const ext = punt >= 0 ? naam.slice(punt).toLowerCase() : '';
     if (ext === '.xls') throw fout(MELDING_XLS);
-    if (ext !== '.xlsx' && ext !== '.csv') {
-      throw fout('Dit bestandstype wordt niet ondersteund. Lever een .xlsx- of .csv-bestand aan.');
-    }
+    if (ext !== '.xlsx' && ext !== '.csv') throw fout('Dit bestandstype wordt niet ondersteund. Lever een .xlsx- of .csv-bestand aan.');
     if (file.size === 0) throw fout('Dit bestand is leeg.');
     if (file.size > MAX_BESTAND) throw fout(MELDING_GROOT);
     try {
-      if (ext === '.csv') return await leesCsv(file, bestandsnaamZonderExtensie(naam));
-      var kop = await leesBytes(file, 0, 8);
-      if (kop[0] === 0xD0 && kop[1] === 0xCF && kop[2] === 0x11 && kop[3] === 0xE0) throw fout(MELDING_WACHTWOORD);
-      if (!(kop[0] === 0x50 && kop[1] === 0x4B)) throw fout(MELDING_KAPOT);
+      if (ext === '.csv') return await leesCsv(file, punt > 0 ? naam.slice(0, punt) : naam);
+      const kop = await leesBytes(file, 0, 8);
+      if (isOle(kop)) throw fout(MELDING_WACHTWOORD);
+      if (!begintMet(kop, 0x50, 0x4B)) throw fout(MELDING_KAPOT);
       return await leesXlsx(file);
     } catch (e) {
-      if (e && e.lezerFout) throw e;
+      if (e?.lezerFout) throw e;
       throw fout(MELDING_KAPOT);
     }
   }
 
-  CS.lezer = {
-    ondersteund: ['.xlsx', '.csv'],
-    leesKoppen: leesKoppen,
-    _statistiek: stat
-  };
+  CS.lezer = { ondersteund: ['.xlsx', '.csv'], leesKoppen, _statistiek: stat };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
