@@ -26,10 +26,12 @@ import {
   leesToets, toetsAntwoorden, toetsCitaat, controleerToets, isVoorbeeldAntwoord,
 } from './toets-b.js';
 
+import { PARALLEL, MeetbaarFout, getal, tijdstip, ms, pool, voegStappenToe } from './meetbaar-hulp.js';
+
 export const versie = 'meetbaar-2026-12-09.2';
 export const MAX_PASSAGES = 8;
 export const MAX_INKOPER_PASSAGES = 3;
-export const PARALLEL = 4;
+export { PARALLEL, MeetbaarFout };
 export const SOV_DOELEN = ['SOV-1', 'SOV-2', 'SOV-3', 'SOV-4', 'SOV-5', 'SOV-6', 'SOV-7', 'SOV-8'];
 export const LABEL_AANGEPAST = 'aangepast door ambtenaar';
 export const LABEL_ALLEEN_PRECEDENT = 'alleen precedent';
@@ -52,14 +54,6 @@ const bronRang = (soort) => {
  *  letterlijk in haar citaat staat nooit boven een volledig gecontroleerde waarde, ook niet als ze van de inkoper komt. */
 const volledig = (k) => (k.controles?.waardeInCitaat ? 0 : 1);
 const vergelijkKandidaten = (a, b) => volledig(a) - volledig(b) || bronRang(a.bron.soort) - bronRang(b.bron.soort) || b.zekerheid - a.zekerheid || a.nr - b.nr;
-
-export class MeetbaarFout extends Error {
-  constructor(code, bericht) {
-    super(bericht);
-    this.name = 'MeetbaarFout';
-    this.code = code;
-  }
-}
 
 // ---------------------------------------------------------------------------------------------
 // Zekerheid (vaste regel, ONTWERP-MEETBAAR.md §5). Geen gekalibreerde kans: "zekerheid volgens regel".
@@ -142,13 +136,6 @@ export function maakNiveauprofiel(casus, { ondergrens = {} } = {}) {
   return profiel;
 }
 
-function tijdstip(nu) {
-  const w = typeof nu === 'function' ? nu() : nu ?? new Date();
-  const d = w instanceof Date ? w : new Date(w);
-  if (Number.isNaN(d.getTime())) throw new MeetbaarFout('ongeldige_invoer', 'Ongeldige tijd van de klok.');
-  return d.toISOString();
-}
-
 function verplicht(waarde, naam) {
   if (typeof waarde !== 'string' || !waarde.trim()) throw new MeetbaarFout('ongeldige_invoer', `Het veld "${naam}" is verplicht.`);
   return waarde.trim();
@@ -181,12 +168,6 @@ function maakLog(nu) {
   const log = [];
   const stap = (s) => log.push({ nr: log.length + 1, tijd: tijdstip(nu), ...s });
   return { log, stap };
-}
-
-function voegStapToe(meetbaar, tijd, stap) {
-  meetbaar.log ??= [];
-  const nr = meetbaar.log.reduce((m, x) => Math.max(m, Number(x.nr) || 0), 0) + 1;
-  meetbaar.log.push({ nr, tijd, ...stap });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -431,18 +412,6 @@ function opdrachtProfiel(casus) {
 // ---------------------------------------------------------------------------------------------
 // Uitvoeren
 
-async function pool(taken, max, f) {
-  let i = 0;
-  const lopers = Array.from({ length: Math.min(max, taken.length) }, async () => {
-    while (i < taken.length) {
-      const j = i++;
-      await f(taken[j], j);
-    }
-  });
-  await Promise.all(lopers);
-}
-
-const getal = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
 const isTekst = (x) => typeof x === 'string' && x.trim().length > 0;
 /** Eén kandidaat uit het antwoord van het model; `nr` is de plek in de lijst van het model. */
 function leesKandidaat(x, nr) {
@@ -500,7 +469,7 @@ function toetsKandidaat(g, antwoorden) {
  */
 export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider, nu = () => new Date(), inkoperDocumenten = [], profiel: gegevenProfiel = null, spoor = false }) {
   if (!selectie || !Array.isArray(selectie.gekozen)) throw new MeetbaarFout('geen_selectie', 'De selectie (uitvoer van Octavians selecteer.py) ontbreekt.');
-  const t0 = new Date(tijdstip(nu)).getTime();
+  const t0 = ms(nu);
   const { log, stap } = maakLog(nu);
   const uitsluiten = new Set(casus.uitsluitenBronnen ?? []);
   const voorbeeld = casus.voorbeeld === true;
@@ -706,13 +675,13 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
     if (spoor) for (const p of passages) spoorPassages[p.id] ??= { id: p.id, bronId: p.bronId, titel: bronTitel(p.bronId), plaats: p.plaats ?? null, tekst: kortAf(p.tekst, MAX_PASSAGE_TEKENS) };
 
     let antwoord;
-    const start = new Date(tijdstip(nu)).getTime();
+    const start = ms(nu);
     try {
       antwoord = await provider.chat({ systeem: MEETWAARDE_SYSTEEM, gebruiker, json: true, maxTokens: 4000, temperatuur: 0 });
     } catch (e) {
       ai.aanroepen++;
       ai.fouten++;
-      ai.perAanroep.push({ voorstelId: v.id, ms: new Date(tijdstip(nu)).getTime() - start, fout: e.message });
+      ai.perAanroep.push({ voorstelId: v.id, ms: ms(nu) - start, fout: e.message });
       if (spoor) sporen.push({ voorstelId: v.id, gebruiker, antwoord: null, fout: e.message });
       v.status = 'fout';
       v.toelichting = `Modelaanroep mislukt: ${e.message}`;
@@ -726,7 +695,7 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
     ai.energieWh += getal(imp?.energieWh);
     ai.co2Gram += getal(imp?.co2Gram);
     if (antwoord.model) ai.model = antwoord.model;
-    ai.perAanroep.push({ voorstelId: v.id, ms: new Date(tijdstip(nu)).getTime() - start, tokens: { invoer: imp?.invoerTokens ?? null, uitvoer: imp?.uitvoerTokens ?? null }, energieWh: imp?.energieWh ?? null, co2Gram: imp?.co2Gram ?? null });
+    ai.perAanroep.push({ voorstelId: v.id, ms: ms(nu) - start, tokens: { invoer: imp?.invoerTokens ?? null, uitvoer: imp?.uitvoerTokens ?? null }, energieWh: imp?.energieWh ?? null, co2Gram: imp?.co2Gram ?? null });
     if (spoor) sporen.push({ voorstelId: v.id, gebruiker, antwoord: typeof antwoord.tekst === 'string' ? antwoord.tekst : null, afgekapt: antwoord.afgekapt === true });
     const stapModel = { wie: 'taalmodel', actie: 'voorstel', onderwerp: v.id, model: antwoord.model ?? ai.model, impact: imp ? { energieWh: imp.energieWh ?? null, co2Gram: imp.co2Gram ?? null, invoerTokens: imp.invoerTokens ?? null, uitvoerTokens: imp.uitvoerTokens ?? null } : null };
 
@@ -912,7 +881,7 @@ export async function maakMeetbaar(casus, { selectie, corpus, bronnen, provider,
     },
     log,
     ai,
-    duurMs: new Date(tijdstip(nu)).getTime() - t0,
+    duurMs: ms(nu) - t0,
     ...(spoor ? { spoor: { systeem: MEETWAARDE_SYSTEEM, aanroepen: sporen, passages: spoorPassages } } : {}),
   };
 }
@@ -1020,13 +989,14 @@ export function beoordeelVoorstel(meetbaar, voorstelId, { oordeel, waarde, alter
     op: tijd,
     geschiedenis: [...(oud.geschiedenis ?? []), ...(oud.status && oud.status !== 'open' ? [{ status: oud.status, waarde: oud.waarde, reden: oud.reden, door: oud.door, op: oud.op, ...(oud.alternatief != null ? { alternatief: oud.alternatief } : {}) }] : [])],
   };
-  voegStapToe(kopie, tijd, {
+  voegStappenToe(kopie, [{
+    tijd,
     wie: 'ambtenaar',
     actie: 'beoordeling',
     onderwerp: voorstelId,
     door: wie,
     uitkomst: oordeel === 'akkoord' ? `Akkoord met "${v.waarde}".` : kiestAlternatief ? `Alternatief "${nieuw.waarde}" uit ${nieuw.bron.titel} (${LABEL_ALTERNATIEF}): ${nieuw.reden}` : oordeel === 'andere-waarde' ? `Andere waarde "${nieuw.waarde}" (${LABEL_AANGEPAST}): ${nieuw.reden}` : `Afgewezen: ${nieuw.reden}`,
-  });
+  }]);
   return kopie;
 }
 
@@ -1041,8 +1011,10 @@ export function wijzigProfiel(meetbaar, doel, niveau, reden, door, nu = () => ne
     const vormen = [...new Set(c.sov.map((d) => kopie.profiel[d]?.vorm).filter(Boolean))];
     c.vorm = vormen.join(' / ') || null;
   }
-  voegStapToe(kopie, tijd, { wie: 'ambtenaar', actie: 'profiel', onderwerp: doel, door: door.trim(), uitkomst: `${doel}: niveau ${oud.niveau} → ${niveau}. Reden: ${reden.trim()}` });
-  voegStapToe(kopie, tijd, { wie: 'regel', actie: 'selectie', onderwerp: doel, uitkomst: `niet-gedraaid: Octavians selectie is niet opnieuw gedraaid na deze profielwijziging; de gekozen clausules zijn nog die van niveau ${meetbaar.casus?.niveau ?? '?'}.` });
+  voegStappenToe(kopie, [
+    { tijd, wie: 'ambtenaar', actie: 'profiel', onderwerp: doel, door: door.trim(), uitkomst: `${doel}: niveau ${oud.niveau} → ${niveau}. Reden: ${reden.trim()}` },
+    { tijd, wie: 'regel', actie: 'selectie', onderwerp: doel, uitkomst: `niet-gedraaid: Octavians selectie is niet opnieuw gedraaid na deze profielwijziging; de gekozen clausules zijn nog die van niveau ${meetbaar.casus?.niveau ?? '?'}.` },
+  ]);
   return kopie;
 }
 
