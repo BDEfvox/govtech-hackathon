@@ -319,20 +319,20 @@ function metData(regels, teksten, fn) {
     });
   });
 
-  test('aanpassing en vervallen', function () {
+  test('een via het Kantoor weggehaalde eis vervalt; de nummering sluit aan', function () {
     metEisen(function () {
-      var st = state({ seal3: { a1: { tekst: 'Nieuwe tekst', motivering: 'Eigen motivering' }, a2: { vervallen: true } } });
+      var st = state({ kantoor: [{ soort: 'weghalen', eisId: 'a2' }] });
       var l = S.eisen(st, comp3);
-      assert(l[0].aangepast && l[0].tekst === 'Nieuwe tekst' && l[0].motiveringVrij === 'Eigen motivering');
+      assert(l[0].aangepast === false && l[0].nr === 'E-01');
       assert(l[1].vervallen && l[1].aangepast && l[1].nr === '');
       assert.strictEqual(l[2].nr, 'E-02');
       assert(S.eisen(st, comp2)[0].aangepast === false);
       var pve = S.pve(st, comp3).html;
-      assert(pve.indexOf('Nieuwe tekst') > -1 && pve.indexOf('Alleen SEAL-3') < 0 && pve.indexOf('E-02') > -1);
+      assert(pve.indexOf('Alleen SEAL-3') < 0 && pve.indexOf('E-02') > -1);
       var mot = S.motivering(st, comp3).html;
-      assert(mot.indexOf('Alleen SEAL-3') > -1 && mot.indexOf('Vervallen') > -1 && mot.indexOf('Eigen motivering') > -1);
+      assert(mot.indexOf('Alleen SEAL-3') > -1 && mot.indexOf('Vervallen') > -1);
       assert(mot.indexOf('Aangepast door de jurist: ja') > -1 && mot.indexOf('Gemaakt op') > -1);
-      assert(S.maak(st, comp3).html.indexOf('Nieuwe tekst') > -1 && S.maak(st, comp3).html.indexOf('Alleen SEAL-3') < 0);
+      assert(S.maak(st, comp3).html.indexOf('Alleen SEAL-3') < 0);
       assert(/^programma-van-eisen-seal3-zaak\.doc$/.test(S.pve(st, comp3).bestandsnaam));
       assert(/^motivering-seal3-zaak\.doc$/.test(S.motivering(st, comp3).bestandsnaam));
     });
@@ -358,7 +358,7 @@ function metData(regels, teksten, fn) {
   });
 })();
 
-/* ---- Splitsadvies, tenderdocument, leren, afgevallen eisen, SVB-overzicht en wettelijke ondergrens ---- */
+/* ---- Tenderdocument, afgevallen eisen, SVB-overzicht en wettelijke ondergrens ---- */
 (function () {
   function maak(aantalHoog, aantalLaag) {
     var kol = [], i;
@@ -366,94 +366,16 @@ function metData(regels, teksten, fn) {
     for (i = 0; i < aantalLaag; i++) kol.push({ id: 'l' + i, naam: 'Info' + i, soort: 'openbaar' });
     return { aankoop: { naam: 'Zaak', organisatie: 'Gemeente X', kritikaliteit: 'kern', tender: 'anders', tenderAnders: 'Test' }, kolommen: kol, verplaatsingen: {} };
   }
-  function niveaus(st) { return S.compartimenten(st).map(function (c) { return c.niveau + ':' + c.kolommen.length; }); }
 
-  test('adviesregel', function () {
-    assert.strictEqual(S.adviesVoor(1, 501), 'buiten');
-    assert.strictEqual(S.adviesVoor(10, 20), 'perceel');
-    assert.strictEqual(S.adviesVoor(6, 1000), 'perceel');
-    var st = maak(1, 500);
-    var adv = S.splitsAdvies(st);
-    assert.strictEqual(adv.totaal, 501); assert.strictEqual(adv.advies, 'buiten');
-    assert.strictEqual(S.splitsAdvies(maak(10, 10)).advies, 'hoogste');
-    assert.strictEqual(S.splitsAdvies(maak(8, 12)).advies, 'perceel');
-    assert.strictEqual(S.splitsAdvies(maak(0, 5)), null);
-  });
-
-  test('optie a, b, c en wisselen', function () {
-    var st = maak(2, 20), basis = niveaus(st);
-    assert.ok(basis.length >= 2);
-    S.kiesSplits(st, 'buiten');
-    assert.strictEqual(Object.keys(st.buiten).length, 2);
-    assert.strictEqual(S.compartimenten(st).length, basis.length - 1);
-    assert.strictEqual(S.buitenKolommen(st).length, 2);
-    S.kiesSplits(st, 'hoogste');
-    assert.strictEqual(Object.keys(st.buiten).length, 0);
-    var cs = S.compartimenten(st);
-    assert.strictEqual(cs.length, 1);
-    assert.strictEqual(cs[0].kolommen.length, 22);
-    Object.keys(st.verplaatsingen).forEach(function (k) { assert.strictEqual(st.verplaatsingen[k].reden, 'Eén contract op het hoogste niveau.'); });
-    assert.strictEqual(S.splitsAdvies(st).hoogste, cs[0].niveau);
-    S.kiesSplits(st, 'perceel');
-    assert.deepStrictEqual(st.verplaatsingen, {});
-    assert.deepStrictEqual(niveaus(st), basis);
-  });
-
-  test('tender bevat elk perceel en niet uitbesteed', function () {
+  test('tender bevat elk perceel en de splitskeuze', function () {
     var st = maak(10, 10);
     var d = S.tender(st);
     assert.ok(/^tender-.*\.doc$/.test(d.bestandsnaam));
     S.compartimenten(st).forEach(function (c) { assert.ok(d.html.indexOf(CS.regels.niveaus.filter(function (x) { return x.id === c.niveau; })[0].label) > -1); });
     assert.strictEqual((d.html.match(/Perceel \d+:/g) || []).length >= 4, true);
-    var st2 = maak(2, 20); S.kiesSplits(st2, 'buiten');
-    var d2 = S.tender(st2);
-    assert.ok(d2.html.indexOf('Niet uitbesteed') > -1 && d2.html.indexOf('Diagnose0') > -1);
-  });
-
-  test('leren: rechtmatigheid komt terug, tender-specifiek niet', function () {
-    CS.leren.wis();
-    var st = maak(0, 5);
-    var c = S.compartimenten(st)[0];
-    var e0 = S.eisen(st, c)[0];
-    assert.ok(e0 && !e0.geleerd);
-    assert.strictEqual(CS.leren.registreer('tender', { eisId: e0.id, niveau: c.niveau, tekst: 'Alleen hier' }), false);
-    assert.strictEqual(S.eisen(maak(0, 5), c)[0].geleerd, undefined);
-    assert.strictEqual(CS.leren.registreer('rechtmatigheid', { eisId: e0.id, niveau: c.niveau, tekst: 'Nieuwe wettelijke tekst', datum: '2026-12-01' }), true);
-    var nieuw = maak(0, 5);
-    var e1 = S.eisen(nieuw, c)[0];
-    assert.strictEqual(e1.geleerd, true);
-    assert.strictEqual(e1.tekst, 'Nieuwe wettelijke tekst');
-    assert.ok(e1.motivering.feiten.indexOf('Eerder aangepast om rechtmatigheid op 2026-12-01.') > -1);
-    nieuw.aanpassingen = {}; nieuw.aanpassingen[c.niveau] = {}; nieuw.aanpassingen[c.niveau][e0.id] = { tekst: 'Eigen' };
-    var e2 = S.eisen(nieuw, c)[0];
-    assert.strictEqual(e2.tekst, 'Eigen'); assert.ok(!e2.geleerd);
-    assert.ok(JSON.parse(CS.leren.exporteer()).aanpassingen.length === 1);
-    CS.leren.wis();
-  });
-
-  function maak500() {
-    var kol = [], verpl = {}, i, niv = [['seal4', 4], ['seal3', 3], ['seal2', 200], ['seal1', 293]];
-    niv.forEach(function (x) { for (i = 0; i < x[1]; i++) { var id = x[0] + '-' + i; kol.push({ id: id, naam: id, soort: 'openbaar' }); verpl[id] = { niveau: x[0], reden: 'Test.' }; } });
-    return { aankoop: { naam: 'Groot', organisatie: 'Gemeente X', kritikaliteit: 'ondersteunend', tender: 'anders', tenderAnders: 'Test' }, kolommen: kol, verplaatsingen: verpl };
-  }
-
-  test('500 gegevens: gevoelige buiten, rest in percelen', function () {
-    var st = maak500();
-    var per = {}; S.compartimenten(st).forEach(function (c) { per[c.niveau] = (per[c.niveau] || 0) + c.kolommen.length; });
-    var adv = S.splitsAdvies(st);
-    assert.strictEqual(adv.totaal, 500);
-    assert.strictEqual(adv.advies, 'buiten');
-    assert.strictEqual(adv.n, adv.buitenNiveaus.reduce(function (m, k) { return m + (per[k] || 0); }, 0));
-    assert.strictEqual(adv.n, 7, JSON.stringify(per));
-    assert.deepStrictEqual(adv.buitenNiveaus.slice().sort(), ['seal3', 'seal4']);
-    ['buiten', 'perceel', 'hoogste', 'meerdere'].forEach(function (k) { assert.ok(adv.opties[k].contracten >= 1); });
-    assert.strictEqual(adv.opties.meerdere.leveranciers, adv.opties.perceel.contracten);
-    S.kiesSplits(st, 'buiten');
-    assert.strictEqual(S.buitenKolommen(st).length, adv.n);
-    assert.deepStrictEqual(niveaus(st), ['seal2:200', 'seal1:293']);
-    S.kiesSplits(st, 'meerdere');
-    assert.strictEqual(S.buitenKolommen(st).length, 0);
-    assert.ok(/eigen leverancier/.test(S.splitsTekst(st)));
+    assert.ok(d.html.indexOf('Eén leverancier. Elk niveau is een eigen perceel met een eigen eisenpakket.') > -1, 'meerdere niveaus');
+    assert.ok(d.html.indexOf('Alle gegevens zijn onderdeel van de uitbesteding.') > -1);
+    assert.ok(S.tender(maak(0, 5)).html.indexOf('Alle gegevens zitten op één niveau. Er is één contract.') > -1, 'één niveau');
   });
 
   test('afgevallen: elke weggevallen eis heeft een reden en alles is verantwoord', function () {
@@ -488,84 +410,21 @@ function metData(regels, teksten, fn) {
     var wet = S.eisen(st, c).filter(function (e) { return e.wettelijk; });
     assert.ok(wet.length > 0);
     assert.ok(S.eisen(st, c).slice(0, wet.length).every(function (e) { return e.wettelijk; }), 'wettelijke eisen eerst');
-    st.aanpassingen = {}; st.aanpassingen[c.niveau] = {};
-    st.aanpassingen[c.niveau][wet[0].id] = { vervallen: true };
+    st.aanpassingen = { kantoor: [{ soort: 'weghalen', eisId: wet[0].id }] };
     var na = S.eisen(st, c).filter(function (e) { return e.id === wet[0].id; })[0];
     assert.ok(!na.vervallen && na.nr);
     var gewoon = S.eisen(maak(5, 0), c).filter(function (e) { return !e.wettelijk; })[0];
-    st.aanpassingen[c.niveau][gewoon.id] = { vervallen: true, onderbouwing: 'Reden X' };
+    st.aanpassingen.kantoor.push({ soort: 'weghalen', eisId: gewoon.id });
     var g = S.eisen(st, c).filter(function (e) { return e.id === gewoon.id; })[0];
-    assert.ok(g.vervallen && g.onderbouwing === 'Reden X');
+    assert.ok(g.vervallen && !g.nr);
     var md = S.motivering(st, c).html;
-    assert.ok(md.indexOf('Wettelijke ondergrens') > -1 && md.indexOf('Reden X') > -1);
+    assert.ok(md.indexOf('Wettelijke ondergrens') > -1 && md.indexOf('Vervallen ' + g.titel) > -1);
     assert.ok(S.pve(st, c).html.indexOf('Wettelijke ondergrens') > -1);
   });
 })();
 
-/* ---- Verfijningen, voorstellen en toegevoegde eisen ---- */
+/* ---- Verfijningen ---- */
 (function () {
-  function maak(kenmerken, toegevoegd) {
-    return {
-      aankoop: { naam: 'Zaak', organisatie: 'Gemeente X', kritikaliteit: 'kern', tender: 'ict-saas', kenmerken: kenmerken || [] },
-      kolommen: [{ id: 'l0', naam: 'Info', soort: 'openbaar' }], verplaatsingen: {},
-      aanpassingen: toegevoegd ? { toegevoegd: toegevoegd } : {}
-    };
-  }
-  var EIS = 'ict-escrow';
-  function ids(st) { return S.voorstellen(st).map(function (v) { return v.id; }); }
-  function eisIds(st) { return S.compartimenten(st).reduce(function (a, c) { return a.concat(S.eisen(st, c).map(function (e) { return e.id; })); }, []); }
-
-  test('zonder kenmerk of leren: geen voorstel voor de eis', function () {
-    CS.leren.wisToevoegingen();
-    assert.ok(ids(maak()).indexOf(EIS) < 0);
-  });
-
-  test('kenmerk geeft kandidaat met score 3', function () {
-    CS.leren.wisToevoegingen();
-    var v = S.voorstellen(maak(['ict-g-broncode'])).filter(function (x) { return x.id === EIS; })[0];
-    assert.ok(v); assert.strictEqual(v.score, 3); assert.ok(/Kenmerk/.test(v.reden));
-  });
-
-  test('twee eerdere toevoegingen komen bovenaan, score 0 niet getoond', function () {
-    CS.leren.wisToevoegingen();
-    CS.leren.registreerToevoeging({ organisatie: 'Gemeente X', tender: 'ict-saas', groep: 'ICT', eisId: 'ict-iot-wifi' });
-    CS.leren.registreerToevoeging({ organisatie: 'Gemeente X', tender: 'ict-saas', groep: 'ICT', eisId: 'ict-iot-wifi' });
-    CS.leren.registreerToevoeging({ organisatie: 'Andere', tender: 'ict-saas', groep: 'ICT', eisId: 'woo-publicatie' });
-    var l = S.voorstellen(maak(['ict-g-broncode']));
-    assert.strictEqual(l[0].id, 'ict-iot-wifi'); assert.strictEqual(l[0].score, 4);
-    assert.ok(/2 keer/.test(l[0].reden));
-    assert.strictEqual(l[1].id, EIS);
-    l.forEach(function (v) { assert.ok(v.score > 0); });
-    assert.ok(l.length <= 8);
-    assert.deepStrictEqual(CS.leren.tellingen('Gemeente X', 'ict-saas', 'ICT')['ict-iot-wifi'], { tender: 2, groep: 0 });
-    assert.ok(JSON.parse(CS.leren.exporteer()).toevoegingen.length === 3);
-    CS.leren.wisToevoegingen();
-  });
-
-  test('toegevoegde eis staat in eisen, pve en motivering', function () {
-    CS.leren.wisToevoegingen();
-    var st = maak(['ict-g-broncode']);
-    assert.ok(eisIds(st).indexOf(EIS) < 0);
-    st = maak(['ict-g-broncode'], [EIS]);
-    assert.ok(eisIds(st).indexOf(EIS) >= 0);
-    var c = S.compartimenten(st)[0];
-    var titel = CS.sjabloonTeksten.artikelen.filter(function (a) { return a.id === EIS; })[0].titel;
-    assert.ok(S.pve(st, c).voorbeeldHtml.indexOf(titel) >= 0);
-    var m = S.motivering(st, c).voorbeeldHtml;
-    assert.ok(m.indexOf(titel) >= 0); assert.ok(/Kenmerk/.test(m));
-    assert.ok(S.maak(st, c).voorbeeldHtml.indexOf(titel) >= 0);
-    assert.ok(S.afgevallen(st, c).every(function (x) { return x.id !== EIS; }));
-  });
-
-  test('wettelijke ondergrens ongewijzigd', function () {
-    var a = maak(), b = maak(['ict-g-broncode'], [EIS]);
-    function wet(st) { var c = S.compartimenten(st)[0]; return S.eisen(st, c).filter(function (e) { return e.wettelijk; }).map(function (e) { return e.id + e.ondergrens; }); }
-    assert.deepStrictEqual(wet(b), wet(a));
-    assert.strictEqual(S.compartimenten(a)[0].niveau, S.compartimenten(b)[0].niveau);
-    var basis = eisIds(a);
-    basis.forEach(function (id) { assert.ok(eisIds(b).indexOf(id) >= 0); });
-  });
-
   test('alle kenmerk-eisen verwijzen naar bestaande artikel-id\'s', function () {
     var ok = {};
     CS.sjabloonTeksten.artikelen.forEach(function (a) { ok[a.id] = 1; });
@@ -585,13 +444,12 @@ function metData(regels, teksten, fn) {
   });
 })();
 
-/* ---- Wet-links, toch opnemen, aftekenen per eis en bronnenlijst ---- */
+/* ---- Wet-links ---- */
 (function () {
   function maak() {
     return {
       aankoop: { naam: 'Zaak', organisatie: 'Gemeente X', kritikaliteit: 'kern', tender: 'ict-saas', kenmerken: [] },
-      kolommen: [{ id: 'l0', naam: 'Info', soort: 'persoonsgegevens' }], verplaatsingen: {}, aanpassingen: {},
-      aftekenaar: { naam: 'A. Jansen', functie: 'Jurist' }, aftekeningen: {}
+      kolommen: [{ id: 'l0', naam: 'Info', soort: 'persoonsgegevens' }], verplaatsingen: {}, aanpassingen: {}
     };
   }
   function comp(st) { return S.compartimenten(st).filter(function (c) { return c.niveau !== 'uitzoeken'; })[0]; }
@@ -614,131 +472,24 @@ function metData(regels, teksten, fn) {
     assert.strictEqual(meer.length, 2); assert.strictEqual(meer[0].url, '');
     assert.strictEqual(S.wettelijkRegel({ wettelijk: true, ondergrens: 'AVG art. 32' }), 'Wettelijk: AVG art. 32. Bron: AVG');
   });
-
-  test('toch opnemen komt in eisen, pve en motivering; weghalen kan', function () {
-    var st = maak(), c = comp(st);
-    var uit = S.afgevallen(st, c).filter(function (x) { return !/ontbreekt/.test(x.reden); });
-    assert.ok(uit.length > 0);
-    var id = uit[0].id;
-    assert.ok(S.eisen(st, c).every(function (e) { return e.id !== id; }));
-    S.opnemen(st, c, id, 'Omdat het hier nodig is.');
-    var e = S.eisen(st, c).filter(function (x) { return x.id === id; })[0];
-    assert.ok(e && e.opgenomen && e.nr, 'eis staat in de lijst');
-    assert.ok(S.afgevallen(st, c).every(function (x) { return x.id !== id; }));
-    assert.ok(S.pve(st, c).html.indexOf(e.titel) > -1);
-    var mot = S.motivering(st, c).html;
-    assert.ok(mot.indexOf(e.titel) > -1 && mot.indexOf('Omdat het hier nodig is') > -1);
-    assert.ok(S.maak(st, c).html.length > 0);
-    S.weghalen(st, c, id);
-    assert.ok(S.eisen(st, c).every(function (x) { return x.id !== id; }));
-    assert.ok(S.afgevallen(st, c).some(function (x) { return x.id === id; }));
-  });
-
-  test('aftekenen maakt kenmerk van 16 hex-tekens', function () {
-    var st = maak(), c = comp(st), nu = new Date('2026-12-09T10:00:00.000Z');
-    var e0 = S.eisen(st, c).filter(function (e) { return !e.vervallen; })[0];
-    return S.aftekenen(st, c, [e0.id], nu).then(function (n) {
-      assert.strictEqual(n, 1);
-      var e = S.eisen(st, c).filter(function (x) { return x.id === e0.id; })[0];
-      assert.ok(e.afgetekend && /^[0-9a-f]{16}$/.test(e.afgetekend.kenmerk));
-      assert.strictEqual(e.afgetekend.naam, 'A. Jansen'); assert.strictEqual(e.afgetekend.functie, 'Jurist');
-      assert.strictEqual(e.afgetekend.tijdstip, '2026-12-09T10:00:00.000Z');
-      return S.kenmerkVan([e.id, e.tekst, 'A. Jansen', e.afgetekend.tijdstip].join('|')).then(function (k) { assert.strictEqual(k, e.afgetekend.kenmerk); });
-    });
-  });
-
-  test('kenmerk vervalt bij wijziging van de eistekst', function () {
-    var st = maak(), c = comp(st);
-    var e0 = S.eisen(st, c).filter(function (e) { return !e.vervallen && !e.wettelijk; })[0];
-    return S.aftekenen(st, c, [e0.id]).then(function () {
-      assert.ok(S.eisen(st, c).filter(function (x) { return x.id === e0.id; })[0].afgetekend);
-      st.aanpassingen[c.niveau] = {}; st.aanpassingen[c.niveau][e0.id] = { tekst: 'Een andere tekst.', onderbouwing: 'x' };
-      var na = S.eisen(st, c).filter(function (x) { return x.id === e0.id; })[0];
-      assert.strictEqual(na.tekst, 'Een andere tekst.');
-      assert.ok(!na.afgetekend, 'aftekening vervallen');
-      assert.ok(S.pve(st, c).html.indexOf('Afgetekend door') < 0);
-    });
-  });
-
-  test('alles aftekenen: pve en motivering tonen aftekening en ondertekeningsblok', function () {
-    var st = maak(), c = comp(st);
-    return S.aftekenen(st, c, null).then(function (n) {
-      assert.ok(n > 0);
-      assert.ok(S.eisen(st, c).filter(function (e) { return !e.vervallen; }).every(function (e) { return e.afgetekend; }));
-      return Promise.all([S.documentKenmerk(st, c, 'pve'), S.documentKenmerk(st, c, 'motivering')]);
-    }).then(function (k) {
-      assert.ok(/^[0-9a-f]{16}$/.test(k[0]) && /^[0-9a-f]{16}$/.test(k[1]) && k[0] !== k[1]);
-      var p = S.pve(st, c).html, m = S.motivering(st, c).html;
-      [p, m].forEach(function (h, i) {
-        assert.ok(h.indexOf('Afgetekend door A. Jansen, Jurist, ') > -1 && h.indexOf('kenmerk ') > -1);
-        assert.ok(h.indexOf('Ondertekening') > -1 && h.indexOf('Naam: A. Jansen') > -1 && h.indexOf('Functie: Jurist') > -1 && h.indexOf('Datum: ') > -1);
-        assert.ok(h.indexOf('Kenmerk: ' + k[i]) > -1);
-      });
-    });
-  });
-
-  test('bronnenlijst bevat alleen gebruikte bronnen', function () {
-    var st = maak(), c = comp(st);
-    var l = S.bronnen(st, [c]);
-    assert.ok(l.length > 0);
-    l.forEach(function (b, i) { assert.strictEqual(b.nr, i + 1); assert.ok(b.label); });
-    var urls = l.map(function (b) { return b.url; }).filter(Boolean);
-    assert.strictEqual(new Set(urls).size, urls.length, 'geen dubbele bronnen');
-    var gebruikt = S.eisen(st, c).filter(function (e) { return !e.vervallen; });
-    var tekst = gebruikt.map(function (e) { return e.bron + ' ' + e.ondergrens; }).join(' ');
-    assert.ok(/AVG/.test(tekst));
-    assert.ok(l.some(function (b) { return /^https:\/\/eur-lex\.europa\.eu\/eli\/reg\/2016\/679/.test(b.url); }));
-    assert.strictEqual(S.bronnen(st, []).length, 0);
-    assert.ok(!l.some(function (b) { return b.id === 'bio' || b.id === 'arbit'; }) || /BIO|ARBIT/.test(tekst));
-    assert.ok(l.every(function (b) { return !b.url || /^https?:\/\//.test(b.url); }));
-  });
 })();
 
-/* ---- Contractopties, gecombineerd document, aftekenaar en documentkenmerk ---- */
+/* ---- Gecombineerd document ---- */
 (function () {
   function maak() {
     var kol = [];
     ['bijzonder', 'bijzonder', 'persoonsgegevens', 'persoonsgegevens', 'persoonsgegevens', 'openbaar', 'openbaar', 'openbaar'].forEach(function (s, i) { kol.push({ id: 'k' + i, naam: 'Veld ' + i, soort: s }); });
     var st = {
       aankoop: { naam: 'Zaak', organisatie: 'Gemeente X', kritikaliteit: 'kern', tender: 'ict-saas', kenmerken: [] },
-      kolommen: kol, verplaatsingen: {}, aanpassingen: {}, aftekeningen: {}, aftekenaar: { naam: 'A. Jansen', functie: 'Jurist' }
+      kolommen: kol, verplaatsingen: {}, aanpassingen: {}
     };
     CS.indeling.zorgVoorGroepen(st);
     return st;
   }
   function percelen(st) { return S.compartimenten(st).filter(function (c) { return c.niveau !== 'uitzoeken'; }); }
 
-  test('twee contractopties geven de verwachte compartimenten', function () {
-    var st = maak();
-    var adv = S.splitsAdvies(st);
-    assert.ok(adv, 'er zijn meerdere niveaus');
-    assert.ok(['hoogste', 'perceel'].indexOf(S.contractAdvies(st)) >= 0);
-    S.kiesContract(st, 'perceel');
-    var meer = percelen(st);
-    assert.ok(meer.length >= 2, 'meerdere niveaus: meerdere compartimenten');
-    assert.strictEqual(st.splitsKeuze, 'perceel');
-    S.kiesContract(st, 'hoogste');
-    var een = percelen(st);
-    assert.strictEqual(een.length, 1, 'hoogste niveau: één compartiment');
-    assert.strictEqual(een[0].niveau, adv.hoogste);
-    assert.strictEqual(een[0].kolommen.length, st.kolommen.length);
-    S.kiesContract(st, 'perceel');
-    assert.strictEqual(percelen(st).length, meer.length, 'terugwisselen herstelt de indeling');
-  });
-
-  test('zuinigste keuze volgt regels.splitsing', function () {
-    var st = maak();
-    var oud = CS.regels.splitsing.grootAandeel;
-    CS.regels.splitsing.grootAandeel = 0.01;
-    assert.strictEqual(S.contractAdvies(st), 'hoogste');
-    CS.regels.splitsing.grootAandeel = 2;
-    assert.strictEqual(S.contractAdvies(st), 'perceel');
-    CS.regels.splitsing.grootAandeel = oud;
-  });
-
   test('gecombineerd document bevat de drie delen', function () {
     var st = maak();
-    S.kiesContract(st, 'perceel');
     var d = S.alles(st);
     assert.ok(/^alles-/.test(d.bestandsnaam));
     assert.ok(/Inhoudsopgave/.test(d.html));
@@ -749,53 +500,6 @@ function metData(regels, teksten, fn) {
     assert.strictEqual((d.html.match(/id="pve-seal/g) || []).length, n);
     assert.strictEqual((d.html.match(/id="contract-seal/g) || []).length, n);
     assert.ok(d.html.indexOf('Programma van Eisen') < d.html.indexOf('Motivering per eis'));
-  });
-
-  test('functie Anders bewaart vrije tekst', function () {
-    var st = maak();
-    assert.strictEqual(S.functies.length, 9);
-    assert.ok(S.functies.indexOf('Privacy officer / FG') >= 0);
-    S.zetAftekenaar(st, ' Eva ', 'anders', ' Datakwartiermaker ');
-    assert.strictEqual(st.aftekenaar.keuze, 'anders');
-    assert.strictEqual(st.aftekenaar.anders, 'Datakwartiermaker');
-    assert.strictEqual(st.aftekenaar.functie, 'Datakwartiermaker');
-    assert.strictEqual(st.aftekenaar.naam, 'Eva');
-    S.zetAftekenaar(st, 'Eva', 'CISO', 'rest');
-    assert.strictEqual(st.aftekenaar.functie, 'CISO');
-    assert.strictEqual(st.aftekenaar.anders, '');
-  });
-
-  test('documentkenmerk verandert bij gewijzigde eis', async function () {
-    var st = maak();
-    S.kiesContract(st, 'perceel');
-    var c = percelen(st)[0];
-    var k1 = await S.documentKenmerkAlles(st);
-    assert.ok(/^[0-9a-f]{16}$/.test(k1));
-    assert.strictEqual(await S.documentKenmerkAlles(st), k1, 'stabiel zolang niets verandert');
-    var e = S.eisen(st, c).filter(function (x) { return !x.wettelijk; })[0];
-    st.aanpassingen[c.niveau] = {}; st.aanpassingen[c.niveau][e.id] = { tekst: 'Een andere tekst.', onderbouwing: 'Reden.' };
-    var k2 = await S.documentKenmerkAlles(st);
-    assert.notStrictEqual(k2, k1);
-    var a = await S.documentAftekenen(st, new Date('2026-12-09T10:00:00Z'));
-    assert.ok(/^[0-9a-f]{16}$/.test(a.kenmerk));
-    assert.strictEqual(st.documentAftekening.naam, 'A. Jansen');
-    assert.ok(S.alles(st).html.indexOf(a.kenmerk) >= 0, 'kenmerk staat in het document');
-    var vervalt = S.eisen(st, c).filter(function (x) { return !x.wettelijk; })[1];
-    st.aanpassingen[c.niveau][vervalt.id] = { vervallen: true, onderbouwing: 'Reden.' };
-    var n = await S.aftekenen(st, c, [vervalt.id]);
-    assert.strictEqual(n, 1);
-  });
-
-  test('weggevallen eis heeft beide redenregels', function () {
-    var st = maak();
-    S.kiesContract(st, 'perceel');
-    var c = percelen(st)[0];
-    var uit = S.afgevallen(st, c);
-    assert.ok(uit.length > 0);
-    uit.forEach(function (x) {
-      assert.ok(x.reden && x.reden.length > 3, 'reden: ' + x.id);
-      assert.ok(x.toch && x.toch.length > 3, 'toch-tekst: ' + x.id);
-    });
   });
 })();
 

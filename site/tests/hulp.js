@@ -9,12 +9,12 @@ var NIV = ['seal0', 'seal1', 'seal2', 'seal3', 'seal4'];
 
 var SETS = {
   indeling: ['hulp', 'organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling'],
-  sjabloon: ['hulp', 'regels', 'indeling', 'sjabloon-teksten', 'sjabloon', 'tendersoorten', 'verfijningen', 'leren'],
+  sjabloon: ['hulp', 'regels', 'indeling', 'sjabloon-teksten', 'sjabloon', 'tendersoorten', 'verfijningen'],
   wizard: [
     'hulp', 'organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk',
     'regels', 'combinatieregels', 'indeling', 'tendersoorten', 'tenderinvoer', 'vertaler',
     'aanbevelingen', 'vergelijkbare-tenders', 'sjabloon-teksten', 'sjabloon',
-    'selectieregels', 'selectie', 'sealformule-regels', 'sealformule', 'herkenning',
+    'selectieregels', 'selectie', 'herkenning',
     'matrix-regels', 'matrix', 'niveau', 'ons-systeem', 'casussen', 'app', 'geheugen',
     'schermen-a', 'schermen-b'
   ]
