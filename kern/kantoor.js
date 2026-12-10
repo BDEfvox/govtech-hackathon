@@ -155,7 +155,7 @@ function werkBibliotheekBij(k, zaak) {
   return acties;
 }
 
-export function besluitKantoor(bundel, reken, kantoor, zaakId, besluit) {
+export function besluitKantoor(kantoor, zaakId, besluit) {
   if (!kantoor) throw new KernFout('zaak-onbekend', 'Er is geen Kantoor met zaken.');
   const k = kopie(kantoor), zaak = k.zaken.find((x) => x.id === zaakId), b = besluit || {};
   if (!zaak) throw new KernFout('zaak-onbekend', 'Deze zaak bestaat niet: ' + zaakId);

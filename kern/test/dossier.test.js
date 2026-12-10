@@ -97,11 +97,13 @@ test('een eerder gekozen hoger niveau doet niets als de regels nog hoger worden,
 });
 
 test('wijzigInvoer: een verlaging vraagt een reden; weet-ik-niet beantwoorden niet', () => {
-  const d = begin();
-  assert.throws(() => Kern.wijzigInvoer(d, { gegevens: { identificatienummer: 'nee' } }, ambtenaar(1)), code('reden-verplicht'));
-  assert.throws(() => Kern.wijzigInvoer(d, { tendersoort: 'ict-saas', gegevens: { identificatienummer: 'nee' } }, ambtenaar(1), 'kort'), code('reden-verplicht'));
-  const met = Kern.wijzigInvoer(d, { gegevens: { identificatienummer: 'nee' } }, ambtenaar(1), 'Het BSN wordt hier niet opgeslagen.');
-  assert.ok(met.logboek.some((r) => r.actie === 'invoer-gewijzigd' && r.reden === 'Het BSN wordt hier niet opgeslagen.'));
+  // Een zaaksysteem is in de tabel zelf al D3: pas een antwoord dat het niveau echt draagt, vraagt een reden.
+  const d = Kern.wijzigInvoer(begin(), { gegevens: { levensgevaar: 'ja' } }, ambtenaar(1));
+  assert.equal(Kern.wijzigInvoer(d, { gegevens: { identificatienummer: 'nee' } }, ambtenaar(1)).niveau.eis, 4, 'geen daling: geen reden nodig');
+  assert.throws(() => Kern.wijzigInvoer(d, { gegevens: { levensgevaar: 'nee' } }, ambtenaar(1)), code('reden-verplicht'));
+  assert.throws(() => Kern.wijzigInvoer(d, { tendersoort: 'ict-saas', gegevens: { levensgevaar: 'nee' } }, ambtenaar(1), 'kort'), code('reden-verplicht'));
+  const met = Kern.wijzigInvoer(d, { gegevens: { levensgevaar: 'nee' } }, ambtenaar(1), 'Afgeschermde adressen staan hier niet in.');
+  assert.ok(met.logboek.some((r) => r.actie === 'invoer-gewijzigd' && r.reden === 'Afgeschermde adressen staan hier niet in.'));
   const onbekend = Kern.beginDossier({ gegevens: { levensgevaar: 'weet-ik-niet' } }, ambtenaar(1));
   Kern.wijzigInvoer(onbekend, { tendersoort: 'ict-zaak', gegevens: { levensgevaar: 'nee' } }, ambtenaar(2));
 });

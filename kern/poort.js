@@ -2,8 +2,7 @@
 // reden, al definitief) met de logregel die daarbij hoort. Die staan hier omdat dit de onderste module
 // van het pakket is: poort.js importeert niets van dossier.js, zodat er geen kring ontstaat.
 //
-// Elke functie van het pakket krijgt (bundel, reken, …), ook als zij die niet gebruikt, zodat index.js
-// ze allemaal op dezelfde manier bindt.
+// De poort leest alleen het dossier: geen bundel en geen rekenfuncties.
 // Concept, opgesteld met hulp van AI; geen juridisch advies.
 
 import { KernFout } from './fout.js';
@@ -39,7 +38,7 @@ export function log(dossier, wie, naam, wanneer, actie, tekst, reden) {
   dossier.logboek.push(regel);
 }
 
-export function magDefinitief(bundel, reken, dossier) {
+export function magDefinitief(dossier) {
   const redenen = [];
   const reden = (code, blokkeert, tekst, eisIds) => redenen.push({ code, blokkeert, tekst, eisIds });
   const gekozen = dossier.eisen.filter((e) => e.status === 'gekozen');
@@ -73,9 +72,9 @@ export function magDefinitief(bundel, reken, dossier) {
   return { mag: !redenen.some((r) => r.blokkeert), redenen };
 }
 
-export function maakDefinitief(bundel, reken, dossier, door) {
+export function maakDefinitief(dossier, door) {
   nietDefinitief(dossier);
-  const wie = controleerDoor(door), poort = magDefinitief(bundel, reken, dossier);
+  const wie = controleerDoor(door), poort = magDefinitief(dossier);
   if (!poort.mag) throw new KernFout('poort-dicht', 'Dit dossier kan nog niet definitief worden.', poort.redenen.filter((r) => r.blokkeert));
   const uit = kopie(dossier);
   uit.status = 'definitief';

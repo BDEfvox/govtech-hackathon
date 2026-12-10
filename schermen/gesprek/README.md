@@ -6,7 +6,7 @@ wat het antwoord deed; pas Enter of "Verder" gaat door. "Weet ik niet" is een ge
 Daarna: overzicht met "Wijzig" per antwoord, de eisen, het Kantoor en het contract, in dezelfde rustige stijl.
 
 **Openen.** Dubbelklik `index.html`, of via een server vanuit de hoofdmap. Toetsen: J / N / W of cijfers, Enter = verder.
-**Bewijs.** `node schermen/gesprek/doorloop.mjs [--fotos]` (Chrome; vergelijkt met `kern/voorlopig-node.js`).
+**Bewijs.** `node schermen/gesprek/doorloop.mjs [--fotos]` (Chrome; vergelijkt met `kern/index.js`).
 
 **Toegepast uit `docs/onderzoek/ontwerp/gesprek-een-vraag-tegelijk.md`**
 - 1, 2: één vraag per scherm met eigen adres (`#vraag=…`); elk antwoord meteen bewaard.

@@ -4,6 +4,7 @@
 // Concept, opgesteld met hulp van AI; geen juridisch advies.
 
 import { KernFout } from './fout.js';
+import { grootheidVan } from './meetregels.js';
 
 /** @typedef {import('./typen.js').Invoer} Invoer */
 /** @typedef {import('./typen.js').Eis} Eis */
@@ -120,18 +121,17 @@ export function selecteer(bundel, vraag) {
 // ------------------------------------------------------------------------------------- de eis in een dossier
 
 /**
- * De open plekken in de leden van een eis.
+ * De open plekken in de leden van een eis, genummerd in tekstvolgorde. `grootheid` is de meetregel die de
+ * plek kent (meetregels.js), of null: dan blijft de plek eerlijk open.
  * @param {string} eisId
  * @param {string[]} leden
- * @param {{lid: number, label: string, grootheid: string|null}[]} [bekend]  De plekken uit de bundel, voor `grootheid`.
  */
-export function plekkenVan(eisId, leden, bekend) {
+export function plekkenVan(eisId, leden) {
   const uit = [];
   leden.forEach((tekst, lid) => {
     for (const m of String(tekst).matchAll(PLEK)) {
-      const label = m[1].trim(), vooraf = bekend?.[uit.length];
-      uit.push({ id: eisId + '#' + (uit.length + 1), lid, label,
-        grootheid: vooraf && vooraf.lid === lid && vooraf.label === label ? vooraf.grootheid : null,
+      const id = eisId + '#' + (uit.length + 1), label = m[1].trim();
+      uit.push({ id, lid, label, grootheid: grootheidVan({ tekst: leden }, { id, lid, label }),
         status: 'open', waarde: null, citaat: null, bron: null, zekerheid: null, alternatieven: [], oordeel: null });
     }
   });
@@ -144,7 +144,7 @@ function invuller(bundel, invoer, niveau) {
   const w = {
     opdrachtgever: String(invoer.organisatie ?? '').trim() || 'Opdrachtgever',
     aankoop: String(invoer.naam ?? '').trim() || 'de opdracht',
-    niveau: 'SEAL-' + niveau, niveaunaam: 'SEAL-' + niveau,
+    niveau: 'SEAL-' + niveau, niveaunaam: bundel.teksten.namen.seal[niveau],
     gegevens: gegevens.join(', ') || 'de gegevens van de opdrachtgever',
   };
   return (tekst) => String(tekst).replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k) => (Object.hasOwn(w, k) ? w[k] : m));
@@ -159,14 +159,17 @@ function rechtmatigheidVan(stand) {
 // Leest de scope en de voorwaarden uit de invoer tot een vraag voor `selecteer`.
 function vraagVan(bundel, invoer, niveau) {
   const scope = invoer.scope || {}, antwoorden = invoer.gegevens || {};
-  const soort = invoer.tendersoort ?? null;
-  if (soort !== null && soort !== 'weet-ik-niet' && !Object.hasOwn(bundel.soorten, soort)) throw new KernFout('invoer-ongeldig', 'Onbekende tendersoort: ' + soort);
+  const soort = invoer.tendersoort ?? null, extra = invoer.extraTendersoorten || [];
+  [soort, ...extra].forEach((id) => {
+    if (id !== null && id !== 'weet-ik-niet' && !Object.hasOwn(bundel.soorten, id)) throw new KernFout('invoer-ongeldig', 'Onbekende tendersoort: ' + id);
+  });
   Object.entries(invoer.voorwaarden || {}).forEach(([id, v]) => {
     if (!ANTWOORDEN.includes(v?.antwoord)) throw new KernFout('invoer-ongeldig', 'Het antwoord bij voorwaarde ' + id + ' moet ja, nee of weet-ik-niet zijn.');
   });
   return {
     niveau,
-    tendersoorten: soort !== null && soort !== 'weet-ik-niet' ? [soort] : [],
+    // Meer soorten inkoop in één opdracht: de eisen van elke soort gelden (de vereniging, zoals selecteer.py).
+    tendersoorten: soort !== null && soort !== 'weet-ik-niet' ? [...new Set([soort, ...extra])] : [],
     scopes: scope.leveringsmodel || [],
     applicaties: scope.applicaties ?? null,
     // Alles wat niet met 'nee' is beantwoord telt mee: 'weet-ik-niet' laat nooit een eis afvallen.
@@ -202,7 +205,7 @@ export function kiesEisen(bundel, invoer, niveau, bibliotheekstand) {
       herkomst: 'bibliotheek',
       status: keuze.status, regel: keuze.regel, reden: keuze.reden, wijzigingId: null,
       openVragen: keuze.openVraag ? [keuze.openVraag] : [],
-      plekken: plekkenVan(id, leden, nieuw ? undefined : uitBundel.plekken),
+      plekken: plekkenVan(id, leden),
       signalen: [],
       rechtmatigheid: rechtmatigheidVan(stand[id]),
     };

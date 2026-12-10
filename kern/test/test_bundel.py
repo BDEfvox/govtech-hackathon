@@ -56,8 +56,9 @@ def test_proefinvoer_bouwt_zonder_svb_en_atlas():
     b = bb.stel_samen(proef(), [])
     assert b['versie'].startswith('2026-01-02.')
     assert 'svb' not in b['eisen'][0] and 'atlas' not in b['soorten']['proef'] and 'atlas_vloer' not in b['matrix']
-    assert b['eisen'][0]['plekken'] == [{'lid': 0, 'label': 'aantal', 'grootheid': None}]
+    assert 'plekken' not in b['eisen'][0]   # de kern herkent de open plekken zelf (eisen.js, meetregels.js)
     invoer = b['voorbeelden'][0]['invoer']
+    assert invoer['extraTendersoorten'] == []
     assert invoer['gegevens']['identificatienummer'] == invoer['gegevens']['persoonsgegevens'] == 'ja'
     assert invoer['gegevens']['bijzonder'] == 'nee'
     assert invoer['scope'] == {'leveringsmodel': ['saas'], 'applicaties': None, 'toegangLeverancier': 'weet-ik-niet',

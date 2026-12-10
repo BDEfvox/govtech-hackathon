@@ -139,7 +139,7 @@ export async function maakMeetbaar(bundel, dossier, middelen) {
       }
     }
   }
-  uit.poort = magDefinitief(bundel, null, uit);
+  uit.poort = magDefinitief(uit);
   return uit;
 }
 
@@ -167,6 +167,6 @@ export function beoordeelPlek(bundel, dossier, plekId, oordeel) {
   plek.oordeel = { oordeel: o.oordeel, reden, door: wie };
   log(uit, wie.rol, wie.wie, wie.wanneer, 'plek-beoordeeld',
     `Open plek ${plekId}: ${o.oordeel}${o.oordeel === 'afgewezen' ? '' : ` (${plek.waarde})`}.`, reden);
-  uit.poort = magDefinitief(bundel, null, uit);
+  uit.poort = magDefinitief(uit);
   return uit;
 }

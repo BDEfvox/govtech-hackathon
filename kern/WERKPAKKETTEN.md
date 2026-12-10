@@ -1,5 +1,7 @@
 # Werkpakketten voor de kern
 
+> Stand 10 december 2026: de zes pakketten zijn gebouwd en geïntegreerd (zie `ONTWERP.md` §9). `voorlopig.js` en `test/voorlopig.test.js`, waar dit bestand naar verwijst, zijn daarbij verwijderd; de oppervlak-test heet nu `test/oppervlak.test.js`. Dit bestand blijft staan als verslag van de verdeling.
+
 Zes pakketten die tegelijk gebouwd kunnen worden. Elk pakket heeft eigen bestanden; geen bestand hoort bij twee pakketten. Lees eerst `typen.js`, `index.js` en `ONTWERP.md`.
 
 ## Voor elk pakket

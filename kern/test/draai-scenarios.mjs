@@ -8,8 +8,7 @@
 //   node kern/test/draai-scenarios.mjs --groep niveau   alleen deze groep;  --scenario N01  alleen dit scenario
 //   node kern/test/draai-scenarios.mjs --nulmeting      schrijft kern/test/scenarios/NULMETING.md opnieuw
 //   node kern/test/draai-scenarios.mjs --json           de uitkomsten als JSON op stdout
-//   node kern/test/draai-scenarios.mjs --kern <pad>     de kern staat ergens anders (bestand of map), bijvoorbeeld
-//                                                       kern/voorlopig-node.js zolang index.js nog niet alles uitvoert
+//   node kern/test/draai-scenarios.mjs --kern <pad>     de kern staat ergens anders (bestand of map)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

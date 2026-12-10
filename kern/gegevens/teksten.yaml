@@ -20,8 +20,15 @@ namen:
       Gegevens, sleutels en beheer zijn in Europese handen. Een buitenlandse overheid kan de leverancier niet dwingen om
       erbij te komen of de dienst uit te zetten.
     4: De dienst staat volledig onder Europese zeggenschap, ook de techniek en de keten van leveranciers.
+  # De namen van de niveaus in het EU Cloud Sovereignty Framework (contracten/generator/bron/sjabloon.yaml, `namen`);
+  # ingevuld op de plaats van {{niveaunaam}} in een eistekst.
+  seal:
+    2: Data Sovereignty
+    3: Technological Sovereignty
+    4: Full Digital Sovereignty
 
-# De zinnen waaruit Niveau.uitleg wordt opgebouwd. {eis} en {streef} worden ingevuld.
+# De zinnen waaruit Niveau.uitleg wordt opgebouwd (hooguit vier). {eis}, {streef}, {vragen} en {d} worden ingevuld.
+# Wat niet bekend is, wordt niet als feit gebracht: bij "weet ik niet" zegt de zin dat het niet bekend is.
 zinnen:
   k:
     1: Uw organisatie kan een week of langer zonder deze dienst.
@@ -36,12 +43,62 @@ zinnen:
   bepalend:
     vloer: Een ondergrens van niveau 2 geldt altijd.
     verzwaring: Het gaat om openbare orde, veiligheid of een basisregister; daarom ligt het niveau een stap hoger.
-  soort_onbekend: Wij weten niet zeker welke soort dienst dit is, dus rekenen we voorlopig met het strengste.
-  gegevens_onbekend: Niet alle gegevens zijn bekend; daarom rekenen wij voorlopig met het strengste.
+    wettelijk-minimum: Wet of beleid schrijft voor deze soort dienst een minimumniveau voor.
+  soort_onbekend: >-
+    Het is niet bekend welke soort dienst dit is. Zolang dat niet bekend is, rekenen wij alsof uw organisatie de dienst
+    geen uur kan missen.
+  gegevens_onbekend: >-
+    Niet bekend: {vragen}. Zolang dat niet bekend is, telt de zwaarste mogelijkheid: {d}.
   streef: Wij vragen niveau {eis} en laten niveau {streef} extra meewegen bij de gunning.
   streef_k4: >-
     Wij vragen niveau {eis} en laten niveau {streef} extra meewegen bij de gunning, omdat bijna niemand dat nu kan
     aantonen.
+
+# Per stap van de berekening één zin in gewone taal (Niveaustap.uitleg). {k} en {d} zijn de gewone naam met de code
+# erachter, bijvoorbeeld "hooguit een week zonder (K2)".
+stappen:
+  K: 'Hoe lang kan uw organisatie zonder "{soort}"? Na deze regel: {k}.'
+  K_onbekend: 'De soort inkoop is niet bekend. Daarom rekenen wij met het zwaarste: {k}.'
+  K_meerdere: 'De opdracht omvat meer soorten inkoop. De zwaarste telt: "{soort}", {k}.'
+  D_soort: 'Bij "{soort}" horen volgens de tabel deze gegevens: {d}.'
+  D_rest: 'De soort inkoop is niet bekend. Zonder verdere gegevens rekenen wij met: {d}.'
+  D_gegevens: 'U gaf op dat dit erin zit: {gegevens}. Daardoor wordt de gegevensklasse: {d}.'
+  D_onbekend_hoger: 'Niet bekend: {vragen}. Zolang dat niet bekend is, telt de zwaarste mogelijkheid: {d}.'
+  D_onbekend_gelijk: 'Niet bekend: {vragen}. Dat verandert de gegevensklasse niet; zij blijft: {d}.'
+  cel: 'De tabel geeft bij {k} en {d} niveau {eis}.'
+  vloer: 'Het niveau is nooit lager dan 2; na deze regel is het {eis}.'
+  streef: 'Wij vragen niveau {eis} niet als harde eis, maar laten niveau {streef} meewegen bij de gunning.'
+  streef_gevoelig: 'Zware gegevens in een dienst die moeilijk te vervangen is: niveau {streef} weegt mee bij de gunning.'
+  verzwaring: 'Openbare orde, veiligheid of een basisregister: het niveau gaat een stap omhoog, naar {eis}.'
+  wettelijk-minimum: 'Wet of beleid schrijft voor deze soort dienst minstens niveau {eis} voor.'
+  wijziging: 'Een mens koos een ander niveau dan de regels geven; zie de wijziging.'
+
+# Meldingen bij het niveau, in gewone taal. De technische velden (code, veld) staan er los naast.
+meldingen:
+  tendersoort_onbekend: >-
+    De soort inkoop is niet bekend. Zolang dat zo is, rekenen wij alsof uw organisatie de dienst geen uur kan missen;
+    dat is het zwaarste. Kies de soort inkoop om het niveau vast te stellen.
+  gegevens_onbekend_draagt: >-
+    Niet bekend: "{naam}". Zolang dit niet bekend is, telt de zwaarste mogelijkheid: {klasse}. Zoek het uit en antwoord
+    ja of nee.
+  gegevens_onbekend_draagt_niet: >-
+    Niet bekend: "{naam}". Het niveau verandert niet door dit antwoord. Zolang het niet bekend is, blijven wel alle eisen
+    staan die bij deze gegevens horen.
+  gegevens_tegenstrijdig: U koos "alleen openbare gegevens" en ook andere gegevens. De zwaarste soort telt.
+  scope_onbekend: Het leveringsmodel is niet gekozen; er vallen geen eisen af op scope.
+  omvang_onbekend: Het aantal applicaties is niet opgegeven; er vallen geen eisen af op omvang.
+
+# Gewone namen van de invoervelden, voor "wat bepaalt het niveau" en voor meldingen.
+velden:
+  tendersoort: Soort inkoop
+  extraTendersoorten: Andere soorten inkoop in dezelfde opdracht
+  gegevens: Welke gegevens zitten erin
+  scope.leveringsmodel: Wat de leverancier levert
+  scope.applicaties: Aantal applicaties
+  scope.toegangLeverancier: Heeft de leverancier toegang tot uw gegevens
+  organisatie: Naam van uw organisatie
+  naam: Naam van de tender
+  omschrijving: Omschrijving
 
 # De vraag bij elke wettelijke voorwaarde die alleen de organisatie zelf kan beantwoorden (voorwaarden die de selectie
 # niet uit de gegevens afleidt). De bouw faalt als een voorwaarde uit eisen.yaml hier ontbreekt.

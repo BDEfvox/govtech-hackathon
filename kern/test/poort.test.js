@@ -17,7 +17,14 @@ test('weet-ik-niet en een lege organisatie houden de poort dicht', () => {
   const d = keurEisenGoed(null, begin()).dossier;
   assert.equal(d.poort.mag, true);
   assert.deepEqual(blokkades(Kern.wijzigInvoer(d, { organisatie: '' }, ambtenaar(40))), ['invoer-onvolledig']);
-  assert.ok(blokkades(Kern.wijzigInvoer(d, { gegevens: { openbaar: 'weet-ik-niet' } }, ambtenaar(40))).includes('weet-ik-niet'));
+  // Alleen een 'weet ik niet' die de uitkomst draagt, houdt definitief tegen (ONTWERP §4, S-A7).
+  const openbaar = Kern.wijzigInvoer(d, { gegevens: { openbaar: 'weet-ik-niet' } }, ambtenaar(40));
+  assert.deepEqual(blokkades(openbaar), [], 'of er ook openbare gegevens in zitten, verandert niets aan het niveau');
+  assert.ok(openbaar.niveau.meldingen.some((m) => m.code === 'gegevens-onbekend' && m.ernst === 'let-op' && m.kanVeranderen.niveau === false));
+  assert.equal(openbaar.niveau.voorlopig, false);
+  const gevaar = Kern.wijzigInvoer(d, { gegevens: { levensgevaar: 'weet-ik-niet' } }, ambtenaar(40));
+  assert.ok(blokkades(gevaar).includes('weet-ik-niet'));
+  assert.equal(gevaar.niveau.voorlopig, true);
 });
 
 test('definitief: alleen met een open poort, daarna bevroren', () => {

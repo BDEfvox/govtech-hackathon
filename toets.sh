@@ -1,6 +1,6 @@
 #!/bin/sh
 # Draait alle tests van de repository en geeft per onderdeel één regel.
-#   ./toets.sh              alle tests (ongeveer een halve minuut)
+#   ./toets.sh              alle tests (ongeveer een minuut)
 #   ./toets.sh --doorklik   daarna ook de doorkliktest van de site in headless Chrome (ongeveer een minuut)
 # Nodig: Node 20+, en Python 3.10+ met pytest, pyyaml, python-docx en openpyxl.
 # Een andere Python kiezen: PYTHON=/pad/naar/python ./toets.sh
@@ -21,5 +21,8 @@ stap() {
 stap "systeem" sh -c 'cd systeem && uit=$(node --test 2>&1) && { echo "$uit" | grep -E "^ℹ (tests|pass|fail)" | tr "\n" " "; echo; } || { echo "$uit" | grep -v "^✔"; exit 1; }'
 stap "site" node site/tests/alles.js
 stap "python" "$PY" -m pytest -q -p no:cacheprovider contracten seal-formule wetwacht levensvatbaarheid
+# De kern: de eigen tests (Node), de bouwstap van de gegevensbundel (Python) en of bundel en dist/kern.js bij zijn.
+stap "kern" sh -c 'uit=$(PYTHON="$0" node --test kern/test/ 2>&1) && { echo "$uit" | grep -E "^ℹ (tests|pass|fail)" | tr "\n" " "; echo; } || { echo "$uit" | grep -v "^✔"; exit 1; }' "$PY"
+stap "kern-bundel" sh -c '"$0" -m pytest -q -p no:cacheprovider kern/test/test_bundel.py kern/test/test_export.py && "$0" kern/bouw_bundel.py --controleer && node kern/bundel.mjs --controleer' "$PY"
 [ "$1" = "--doorklik" ] && stap "doorklik" sh -c 'cd systeem && node scripts/doorklik-site.mjs | tail -3'
 exit $fout

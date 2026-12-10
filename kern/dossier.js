@@ -17,7 +17,7 @@ const EIGEN_HOOFDSTUK = 'Specifiek voor deze tendersoort';
 // ------------------------------------------------------------------------------------- invoer
 
 function legeInvoer() {
-  return { naam: '', organisatie: '', organisatieSoort: 'onbekend', tendersoort: null, omschrijving: '', gegevens: {},
+  return { naam: '', organisatie: '', organisatieSoort: 'onbekend', tendersoort: null, extraTendersoorten: [], omschrijving: '', gegevens: {},
     scope: { leveringsmodel: [], applicaties: null, toegangLeverancier: 'weet-ik-niet', toegangOnderbouwing: '' }, voorwaarden: {} };
 }
 
@@ -34,6 +34,7 @@ function bekendeVelden(deel, model, waar) {
 // `gegevens`, `scope` en `voorwaarden` worden per sleutel samengevoegd.
 function voegInvoerSamen(bundel, basis, invoer) {
   const uit = kopie(basis), deel = invoer || {};
+  uit.extraTendersoorten ??= [];   // dossiers van vóór 10 december 2026 hebben het veld nog niet
   bekendeVelden(deel, uit, 'de invoer');
   ['naam', 'organisatie', 'omschrijving'].filter((k) => eigen(deel, k)).forEach((k) => {
     moet(typeof deel[k] === 'string', 'Het veld ' + k + ' moet tekst zijn.');
@@ -48,6 +49,13 @@ function voegInvoerSamen(bundel, basis, invoer) {
     moet(t === null || t === 'weet-ik-niet' || eigen(bundel.soorten, t), 'Onbekende tendersoort: ' + t);
     uit.tendersoort = t;
   }
+  if (eigen(deel, 'extraTendersoorten')) {
+    const extra = deel.extraTendersoorten;
+    moet(Array.isArray(extra) && extra.every((t) => eigen(bundel.soorten, t)), 'extraTendersoorten moet een lijst bekende tendersoorten zijn.');
+    uit.extraTendersoorten = [...new Set(extra)];
+  }
+  // De hoofdsoort staat niet ook bij de extra soorten.
+  uit.extraTendersoorten = uit.extraTendersoorten.filter((t) => t !== uit.tendersoort);
   if (eigen(deel, 'gegevens')) {
     moet(isObject(deel.gegevens), 'gegevens moet een object zijn.');
     Object.entries(deel.gegevens).forEach(([id, a]) => {
@@ -105,7 +113,7 @@ const teltMee = (w) => ['geldt', 'goedgekeurd', 'wacht-op-kantoor'].includes(w.s
 function pasNiveauToe(niveau, wijzigingen) {
   const w = wijzigingen.findLast((x) => x.soort === 'niveau' && teltMee(x));
   if (!w) return;
-  const van = w.van ?? niveau.eis;   // dossiers uit de voorlopige kern hebben het veld nog niet
+  const van = w.van ?? niveau.eis;   // oudere dossiers hebben het veld nog niet
   const lager = w.naar < van;
   const melding = (code, tekst) => niveau.meldingen.push({ code, ernst: 'let-op', veld: 'niveau', tekst });
   const pasToe = (reden) => {
@@ -216,7 +224,7 @@ export function herbereken(bundel, reken, dossier) {
     log(uit, 'regel', '', uit.logboek.at(-1).wanneer, 'eisen-gekozen', 'Opnieuw uitgerekend met gegevensbundel ' + bundel.versie + ' (was ' + uit.bundel + ').');
     uit.bundel = bundel.versie;
   }
-  uit.poort = magDefinitief(bundel, reken, uit);
+  uit.poort = magDefinitief(uit);
   return uit;
 }
 
@@ -244,7 +252,8 @@ export function wijzigInvoer(bundel, reken, dossier, deel, door, reden) {
   // Een verlaging vraagt een reden: 'ja' valt weg of een bekende tendersoort wordt vervangen, en de regels
   // geven daardoor minder. Vergeleken wordt de matrix zelf, zonder wijzigingen van het niveau.
   const jaValtWeg = bundel.gegevenssoorten.some((g) => oud.gegevens[g.id] === 'ja' && nieuw.gegevens[g.id] !== 'ja');
-  const soortVervangen = eigen(bundel.soorten, oud.tendersoort) && nieuw.tendersoort !== oud.tendersoort;
+  const soortVervangen = (eigen(bundel.soorten, oud.tendersoort) && nieuw.tendersoort !== oud.tendersoort)
+    || (oud.extraTendersoorten || []).some((t) => !nieuw.extraTendersoorten.includes(t));
   const voor = reken.bepaalNiveau(oud), na = reken.bepaalNiveau(nieuw);
   const daalt = na.eis < voor.eis || na.streef < voor.streef;
   const opgegeven = (jaValtWeg || soortVervangen) && daalt ? controleerReden(reden) : tekstVan(reden);
@@ -318,7 +327,7 @@ export function canoniek(x) {
   return JSON.stringify(x, (k, v) => (isObject(v) ? Object.fromEntries(Object.keys(v).sort().map((s) => [s, v[s]])) : v));
 }
 
-export function bewaar(bundel, reken, dossier) {
+export function bewaar(dossier) {
   return canoniek(dossier);
 }
 
@@ -362,16 +371,18 @@ const EIS = vorm({ id: T, titel: T, tekst: TEKSTEN, hoofdstuk: T, soort: keuze('
   openVragen: TEKSTEN, plekken: lijst(PLEK),
   signalen: lijst(vorm({ van: keuze('taalmodel', 'wetwacht', 'regel'), soort: T, tekst: T }, { sterkte: G, plekId: T })),
   rechtmatigheid: vorm({ status: keuze('rechtmatig', 'niet-beoordeeld', 'bij-kantoor', 'afgewezen'), zaakId: TEKST_OF_NIETS, sinds: TEKST_OF_NIETS, toelichting: T }) });
+const INVOERVELD = vorm({ veld: T, antwoord: T, label: T }, { as: T });
 const DOSSIER = vorm({
   vorm: keuze(1), id: T, bundel: T, status: keuze('concept', 'definitief'),
   invoer: vorm({ naam: T, organisatie: T, organisatieSoort: keuze(...ORGANISATIES), tendersoort: TEKST_OF_NIETS, omschrijving: T,
     gegevens: kaart(ANTWOORD),
     scope: vorm({ leveringsmodel: TEKSTEN, applicaties: ofNull(G), toegangLeverancier: ANTWOORD, toegangOnderbouwing: T }),
-    voorwaarden: kaart(vorm({ antwoord: ANTWOORD, onderbouwing: T })) }),
+    voorwaarden: kaart(vorm({ antwoord: ANTWOORD, onderbouwing: T })) }, { extraTendersoorten: TEKSTEN }),
   niveau: vorm({ K: KLASSE, D: KLASSE, eis: NIVEAU, streef: NIVEAU, geldend: NIVEAU,
-    stappen: lijst(vorm({ stap: T, regel: T, uitkomst: T, reden: T, bron: T })),
-    meldingen: lijst(vorm({ code: T, ernst: ERNST, tekst: T }, { veld: T })),
-    uitleg: TEKSTEN, bepalend: keuze('K', 'D', 'beide', 'vloer', 'verzwaring', 'wettelijk-minimum', 'onbekend') }),
+    stappen: lijst(vorm({ stap: T, regel: T, uitkomst: T, reden: T, bron: T }, { uitleg: T, invoer: lijst(INVOERVELD) })),
+    meldingen: lijst(vorm({ code: T, ernst: ERNST, tekst: T }, { veld: T, kanVeranderen: vorm({ niveau: B, eisen: ofNull(B) }) })),
+    uitleg: TEKSTEN, bepalend: keuze('K', 'D', 'beide', 'vloer', 'verzwaring', 'wettelijk-minimum', 'onbekend') },
+  { bepaaldDoor: lijst(INVOERVELD), voorlopig: B }),
   eisen: lijst(EIS),
   wijzigingen: lijst(vorm({ id: T, soort: keuze('toevoegen', 'weghalen', 'niveau', 'intrekken'), redenSoort: keuze(...REDENSOORTEN), reden: T, door: DOOR,
     status: keuze('geldt', 'wacht-op-kantoor', 'goedgekeurd', 'afgewezen', 'ingetrokken'), zaakId: TEKST_OF_NIETS },
@@ -383,7 +394,7 @@ const DOSSIER = vorm({
   kantoorvragen: lijst(vorm({ zaakId: T, wijzigingId: TEKST_OF_NIETS, vraag: T, door: DOOR })),
 });
 
-export function laad(bundel, reken, tekst) {
+export function laad(tekst) {
   let d;
   try { d = JSON.parse(tekst); } catch (e) { throw new KernFout('dossier-onleesbaar', 'Dit is geen leesbaar dossier (geen geldige JSON).'); }
   if (isObject(d) && d.vorm !== 1) throw new KernFout('vorm-onbekend', 'Dit dossier heeft een onbekende vorm: ' + d.vorm);

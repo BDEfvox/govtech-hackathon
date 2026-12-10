@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Maakt de gegevensbundel van de kern uit de bronbestanden (kern/ONTWERP.md paragraaf 2).
 
-    python3 kern/bouw_bundel.py                # schrijft kern/gegevens/bundel.js en bundel.json
-    python3 kern/bouw_bundel.py --controleer   # faalt als die twee niet bij zijn
+    python3 kern/bouw_bundel.py                # schrijft kern/gegevens/bundel.js
+    python3 kern/bouw_bundel.py --controleer   # faalt als dat bestand niet bij is
 
 Volgorde: lezen, correcties toepassen, controleren, samenstellen, schrijven. Zelfde invoer, byte-gelijke uitvoer.
 """
@@ -37,8 +37,10 @@ BRONNEN = {
 }
 # Velden die de kern niet in gaan (systeem/INTERN.md regel 4: niets van SVB of ATLAS).
 VERBODEN_VELDEN = ('svb', 'svbMaatregelen', 'atlas', 'atlas_vloer', 'atlas_profiel')
+# Velden van een eis die geen module van de kern leest (interne werkstatus en de uitgeschreven motivering). Ze blijven
+# in contracten/regels/eisen.yaml staan; de bundel wordt er 150 kB kleiner van.
+EISVELDEN_BUITEN_DE_BUNDEL = ('motivering', 'verband', 'status')
 SOORTVELDEN = ('stap0', 'formeel', 'b', 'vervangtijd_band', 'verzwaring', 'd', 'onderbouwing')
-PLEK = re.compile(r'\[INVULLEN:\s*([^\]]*)\]')
 
 
 class BouwFout(Exception):
@@ -141,11 +143,6 @@ def maak_gegevenssoorten(bron, matrix, selectie):
     return sorted(uit, key=lambda g: g['d'])
 
 
-def plekken_van(leden):
-    return [{'lid': i, 'label': m.group(1).strip(), 'grootheid': None}
-            for i, lid in enumerate(leden) for m in PLEK.finditer(lid)]
-
-
 def maak_eisen(eisen, selectie, teksten):
     fouten, gezien = [], set()
     for e in eisen:
@@ -168,7 +165,7 @@ def maak_eisen(eisen, selectie, teksten):
         fouten += [f'groep {groep["id"]} noemt een onbekende eis: {i}' for i in groep['eisen'] if i not in gezien]
     if fouten:
         raise BouwFout(fouten)
-    return [{**zonder_verboden_velden(e), 'plekken': plekken_van(e['tekst'])} for e in eisen]
+    return [{k: v for k, v in zonder_verboden_velden(e).items() if k not in EISVELDEN_BUITEN_DE_BUNDEL} for e in eisen]
 
 
 def matrix_module(matrix):
@@ -256,7 +253,8 @@ def maak_herkenning(bron, tendersoorten):
 
 
 def zwaarste_soort(ids, soorten, matrix):
-    """Een casus met meer tendersoorten: Invoer kent er een, dus die met de hoogste eis, streef, K en D (gelijk: de eerste)."""
+    """Een casus met meer tendersoorten: `tendersoort` is die met de hoogste eis, streef, K en D (gelijk: de eerste);
+    de andere gaan mee als `extraTendersoorten`."""
     m = matrix_module(matrix)
 
     def gewicht(i):
@@ -266,6 +264,28 @@ def zwaarste_soort(ids, soorten, matrix):
         return n['eis'], n['streef'], k, s['d']
 
     return max(ids, key=gewicht)
+
+
+def maak_demo_voorbeelden(demo, soorten, gegevenssoorten, selectie):
+    """De demo-voorbeelden uit koppelingen.yaml als Invoer, met een uitdrukkelijk antwoord op elke gegevenssoort."""
+    fouten, uit, ids = [], [], {g['id'] for g in gegevenssoorten}
+    for v in demo:
+        onbekend = [g for g in v['ja'] if g not in ids] + [m for m in v['leveringsmodel'] if m not in selectie['scopes']]
+        if v['tendersoort'] not in soorten or onbekend:
+            fouten.append(f'demo-voorbeeld {v["id"]}: onbekende tendersoort, gegevenssoort of leveringsmodel {onbekend}')
+            continue
+        uit.append({'id': v['id'], 'titel': v['titel'], 'invoer': {
+            'naam': v['naam'], 'organisatie': v['organisatie'], 'organisatieSoort': v['organisatieSoort'],
+            'tendersoort': v['tendersoort'], 'extraTendersoorten': [],
+            'omschrijving': v['omschrijving'],
+            'gegevens': {g['id']: 'ja' if g['id'] in v['ja'] else 'nee' for g in gegevenssoorten},
+            'scope': {'leveringsmodel': list(v['leveringsmodel']), 'applicaties': v['applicaties'],
+                      'toegangLeverancier': 'ja', 'toegangOnderbouwing': ''},
+            'voorwaarden': {},
+        }})
+    if fouten:
+        raise BouwFout(fouten)
+    return uit
 
 
 def maak_voorbeelden(casussen, aanvulling, soorten, gegevenssoorten, selectie, matrix):
@@ -282,9 +302,10 @@ def maak_voorbeelden(casussen, aanvulling, soorten, gegevenssoorten, selectie, m
             ja |= set(selectie['datasoorten_impliceert'].get(d, []))
         toegang = scope.get('toegang_leverancier')
         motivering = scope.get('voorwaarden_motivering') or {}
+        zwaarste = zwaarste_soort(tender, soorten, matrix)
         uit.append({'id': i, 'titel': c['titel'], 'invoer': {
             'naam': extra['naam'], 'organisatie': extra['organisatie'], 'organisatieSoort': extra['organisatieSoort'],
-            'tendersoort': zwaarste_soort(tender, soorten, matrix),
+            'tendersoort': zwaarste, 'extraTendersoorten': [t for t in tender if t != zwaarste],
             'omschrijving': c['scope_uitleg'],
             'gegevens': {g['id']: 'ja' if g['id'] in ja else 'nee' for g in gegevenssoorten},
             'scope': {'leveringsmodel': list(scope.get('omvang') or []),
@@ -325,7 +346,8 @@ def stel_samen(bron, bronbestanden):
         'eisen': eisen,
         'selectie': selectie,
         'herkenning': maak_herkenning(bron['herkenning'], tendersoorten),
-        'voorbeelden': maak_voorbeelden(bron['casussen'], koppelingen['voorbeelden'], soorten, gegevenssoorten, selectie, matrix),
+        'voorbeelden': maak_demo_voorbeelden(koppelingen.get('demo_voorbeelden') or [], soorten, gegevenssoorten, selectie)
+        + maak_voorbeelden(bron['casussen'], koppelingen['voorbeelden'], soorten, gegevenssoorten, selectie, matrix),
         'teksten': teksten,
         'correcties': correcties,
     }
@@ -335,11 +357,12 @@ def stel_samen(bron, bronbestanden):
 
 
 def als_bestanden(bundel):
-    tekst = json.dumps(bundel, ensure_ascii=False, indent=1)
+    """Eén bestand, de bundel op één regel: niemand leest hem met het oog, en zo blijft dist/kern.js klein."""
+    tekst = json.dumps(bundel, ensure_ascii=False, separators=(',', ':'))
     kop = ('// GEGENEREERD door kern/bouw_bundel.py uit de bronbestanden in BUNDEL.bronbestanden. '
            'Niet met de hand wijzigen.\n'
            '// Concept, opgesteld met hulp van AI; geen juridisch advies.\n')
-    return {'bundel.js': f'{kop}export const BUNDEL = {tekst};\n', 'bundel.json': tekst + '\n'}
+    return {'bundel.js': f'{kop}export const BUNDEL = {tekst};\n'}
 
 
 def main(argv=None):

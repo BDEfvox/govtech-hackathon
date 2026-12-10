@@ -2,7 +2,7 @@
 
 Eén domeinkern voor alle schermen en de API. Pure JavaScript (ES-modules), nul afhankelijkheden, geen `node:`-imports, geen klok, schijf of netwerk. Eén dossier (één JSON-vorm) draagt een tender van de eerste vraag tot het printbare contract. Concept, opgesteld met hulp van AI; geen juridisch advies.
 
-Lees in deze volgorde: `typen.js` (de vormen), `index.js` (de achttien functies), dit bestand (de regels), `WERKPAKKETTEN.md` (wie wat bouwt). `voorlopig.js` voert hetzelfde oppervlak vandaag al uit en is het uitvoerbare voorbeeld van elke regel hieronder; `test/voorlopig.test.js` loopt het hele pad door.
+Lees in deze volgorde: `typen.js` (de vormen), `index.js` (het oppervlak), dit bestand (de regels). `test/oppervlak.test.js` loopt het hele pad door. `WERKPAKKETTEN.md` beschrijft hoe de kern in zes pakketten is gebouwd; de integratie is op 10 december 2026 gedaan (§9).
 
 ## 1. Opbouw
 
@@ -29,7 +29,7 @@ Buiten de kern (de schil): `bouw_bundel.py` (maakt de bundel), `bundel.mjs` (maa
 
 ## 2. De gegevensbundel
 
-De bronbestanden blijven de YAML- en tekstbestanden die er zijn. `kern/bouw_bundel.py` (aangeroepen door `bouw.py` in de hoofdmap) leest ze en schrijft `kern/gegevens/bundel.js` (`export const BUNDEL = {…}`) en `kern/gegevens/bundel.json` (dezelfde inhoud, voor Python en de scenario's). Beide worden gecommit; `bouw.py --controleer` faalt als ze niet bij zijn.
+De bronbestanden blijven de YAML- en tekstbestanden die er zijn. `kern/bouw_bundel.py` (aangeroepen door `bouw.py` in de hoofdmap) leest ze en schrijft `kern/gegevens/bundel.js` (`export const BUNDEL = {…}`, de bundel op één regel). Het bestand wordt gecommit; `bouw.py --controleer` faalt als het niet bij is. Er is geen `bundel.json` meer: niemand las het.
 
 | Sleutel in `BUNDEL` | Bron | Vorm |
 |---|---|---|
@@ -38,18 +38,16 @@ De bronbestanden blijven de YAML- en tekstbestanden die er zijn. `kern/bouw_bund
 | `matrix` | `seal-formule/matrix-k-d.yaml` | de YAML één op één (cellen, vloer, K-regels, D-regels, streefregels); zelfde vorm als `CS.matrixRegels` nu, zonder `soorten` en zonder `atlas_vloer` |
 | `soorten` | `seal-formule/kd-per-soort.yaml` + naam en groep uit `contracten/generator/bron/` | per id: `{naam, groep, stap0, formeel, b, vervangtijd_band, verzwaring, d, onderbouwing}`. **De enige tabel voor K en D.** |
 | `gegevenssoorten` | `d_per_gegevenssoort` uit `kd-per-soort.yaml` + `kern/gegevens/gegevenssoorten.yaml` (nieuw: naam, voorbeeld, trefwoorden) | `[{id, naam, voorbeeld, d, trefwoorden}]`, oplopend in d |
-| `eisen` | `contracten/regels/eisen.yaml` | de YAML één op één (zelfde vorm als `CS.selectieregels.eisen`), **zonder `svb`** |
+| `eisen` | `contracten/regels/eisen.yaml` | de YAML één op één (zelfde vorm als `CS.selectieregels.eisen`), **zonder `svb`** en zonder de velden die geen module leest (`motivering`, `verband`, `status`; scheelt 150 kB). De open plekken herkent de kern zelf (`eisen.js` met `meetregels.js`) |
 | `selectie` | `contracten/regels/selectie.yaml` | de YAML één op één (zelfde vorm als `CS.selectieregels.selectie`) |
 | `herkenning` | `kern/gegevens/herkenning.yaml` (nieuw, overgenomen uit `site/js/herkenning.js` en `eenvoudig.js`) | `{soorten: {id: [trefwoorden]}, botsingen: [{trefwoorden, tekst}]}` |
-| `voorbeelden` | `contracten/regels/casussen.yaml` | `[{id, titel, invoer: Invoer}]` |
+| `voorbeelden` | `kern/gegevens/koppelingen.yaml` (`demo_voorbeelden`: `zaaksysteem`, `bag`) en `contracten/regels/casussen.yaml` (de vier casussen) | `[{id, titel, invoer: Invoer}]`; elk antwoord uitdrukkelijk 'ja' of 'nee'; een casus met twee tendersoorten krijgt `extraTendersoorten` |
 | `teksten` | `kern/gegevens/teksten.yaml` (nieuw, uit `site/js/matrix.js` en `eenvoudig.js`) | gewone-taalnamen van K, D en niveau; de vragen bij voorwaarden |
 | `correcties` | `kern/gegevens/correcties.yaml` (nieuw) | `[{pad, was, wordt, reden, bevinding}]`: zie hieronder |
 
 Wat er niet in gaat: SVB- en ATLAS-velden (`svb`, `svbMaatregelen`, `atlas`; `systeem/INTERN.md` regel 4), `applicatiefamilies.yaml` (alleen ter controle, zie §4), formule v3, het bronnencorpus (3 MB; wordt ingespoten, §3).
 
 **Correcties.** De controlerapporten noemen waarden in de YAML die fout zijn (bijvoorbeeld `ict-zaak` D2 waar de eigen regel D3 zegt). Bouwers mogen de YAML niet wijzigen. Daarom past `bouw_bundel.py` de regels uit `correcties.yaml` toe en zet ze zichtbaar in de bundel. Elke correctie noemt de bevinding. Past `was` niet meer op de bron, dan faalt de bouw (de bron is intussen hersteld: haal de correctie weg). Begin met de twee patches in `docs/controles/voorstel-d-fout-*.patch`.
-
-Omdat `matrix`, `eisen` en `selectie` de vorm van vandaag houden, kan een bouwer die op de bundel wacht tot die tijd `globalThis.CS.matrixRegels` en `CS.selectieregels` gebruiken (geladen door `voorlopig-node.js`).
 
 ## 3. Draaien in browser, Node en Worker
 
@@ -60,7 +58,7 @@ Omdat `matrix`, `eisen` en `selectie` de vorm van vandaag houden, kan een bouwer
 | Cloudflare Worker | dezelfde import; `wrangler` bundelt | `systeem/src/worker/opslag-d1.js` | idem |
 
 - **`dist/kern.js`** is één gewoon script (geen module), gemaakt door `node kern/bundel.mjs` en gecommit. De bundelaar is 100 regels zonder afhankelijkheden en begrijpt alleen wat in de kop van `bundel.mjs` staat (benoemde imports en exports, geen `export default`, geen kringen). Houd je daaraan in elke module.
-- **Vandaag** is de ingang van de bundel `voorlopig.js` (met zeven scripts uit `site/js` ervoor). Zodra de echte kern klaar is wordt de ingang `index.js`. Het pad, de naam `Kern` en het oppervlak blijven gelijk: schermen wijzigen niets.
+- De ingang van de bundel is `index.js`; `dist/kern.js` is ongeveer 510 kB (de gegevensbundel is daarvan 365 kB).
 - **Opslag** zit niet in de kern. `bewaar` geeft tekst, `laad` leest tekst en rekent niets opnieuw uit. De stand van het Kantoor is een tweede JSON-object (`Kantoor`) dat de schil op dezelfde manier bewaart (`JSON.stringify`).
 - **Het taalmodel** komt alleen binnen als de functie `middelen.signalen` van `maakMeetbaar`. Wat het teruggeeft wordt opgeschoond tot `Signaal` en belandt in `Eis.signalen`; geen ander veld kan erdoor veranderen. Ontbreekt of faalt het, dan staat `niet-gedraaid` met de reden in het logboek. Er is geen sleutel en er komt er geen: de kern en alle tests werken zonder.
 - **Tijd**: de aanroeper geeft `wanneer` mee. Daardoor geven scenario's elke keer exact dezelfde uitvoer.
@@ -95,7 +93,7 @@ Afkortingen: S = `werking-site.md`, Y = `werking-systeem.md`, M = `matrix-model.
 | Y6: 95% zekerheid bij een waarde die inhoudelijk niet past (72 uur uit AVG 33) | Zekerheid zegt alleen iets over de soort bron (`Zekerheid.regel`). Een waarde geldt pas na `beoordeelPlek`. Meetregels kunnen een bron uitsluiten voor een grootheid ("termijn van de verantwoordelijke, niet van de leverancier"). | Een voorgestelde waarde staat niet in de leden van het document tot er een oordeel is. |
 | Y12: "goedgekeurd door ChatGPT (AI)" kan als naam | `Door.rol` is `ambtenaar`, `jurist` of `kantoor`; `besluitKantoor` eist `kantoor`. Het taalmodel kan alleen `Signaal` en logregels `niet-gedraaid` opleveren. | `besluitKantoor` met een andere rol gooit `rol-ongeldig`. |
 | Y1, Y2: geen lokaal commando waarmee alles werkt | Eén script `dist/kern.js` dat overal laadt; schermen hebben geen server nodig. | `voorbeeld.html` in headless Chrome via `file://` en via een server. |
-| S-C: functies zonder knop, knoppen zonder functie | Het oppervlak is de lijst van wat kan. Wat niet in `index.js` staat, bestaat niet. | Oppervlak-test: `voorlopig.js` en `index.js` exporteren dezelfde namen. |
+| S-C: functies zonder knop, knoppen zonder functie | Het oppervlak is de lijst van wat kan. Wat niet in `index.js` staat, bestaat niet. | Oppervlak-test: `index.js` exporteert precies de afgesproken namen. |
 
 **Niet door het ontwerp opgelost, wel instelbaar gemaakt** (besluit van de eigenaar): D4 als harde eis 4 (M2), de vloer van 2 voor diensten zonder digitale component (M9), de verzwaring voor basisregistraties (M10), "financiële of inloggegevens" als D3 (M11), een minimum per soevereiniteitsdoel (M15; de kern geeft één niveau). Elk is één waarde of regel in `matrix-k-d.yaml` of `correcties.yaml`; de scenario's laten zien wat een andere keuze verandert.
 
@@ -127,7 +125,7 @@ Afkortingen: S = `werking-site.md`, Y = `werking-systeem.md`, M = `matrix-model.
 | `wetwacht/` | blijft signalen maken; de uitvoer wordt als `Wetwachtsignaal[]` aan `stuurNaarKantoor` gegeven. De eigen besluitenketen van Wetwacht vervalt ten gunste van `Kantoor` |
 | `site/` (wizard, eenvoudige site) | blijft bestaan in de Rijksoverheid-vormgeving; nieuwe schermen in `schermen/` gebruiken alleen de kern |
 
-Vervalt in de kern: formule v3 (`sealformule`), de indeling per compartiment en kruisbesmetting, ATLAS- en SVB-velden, `CS.sjabloon.eisen` als tweede selectie, `kantoor-status.js` (ingebakken status), het niveauprofiel per doel uit `systeem/` (staat als open besluit in §4). `voorlopig.js`, `voorlopig-node.js` en `oude-scripts.js` vervallen zodra `index.js` alles uitvoert.
+Vervalt in de kern: formule v3 (`sealformule`), de indeling per compartiment en kruisbesmetting, ATLAS- en SVB-velden, `CS.sjabloon.eisen` als tweede selectie, `kantoor-status.js` (ingebakken status), het niveauprofiel per doel uit `systeem/` (staat als open besluit in §4). `voorlopig.js`, `voorlopig-node.js` en `oude-scripts.js` zijn vervallen: `index.js` voert alles uit.
 
 ## 7. Waar ik twijfelde
 
@@ -142,8 +140,27 @@ Vervalt in de kern: formule v3 (`sealformule`), de indeling per compartiment en 
 
 ## 8. Voor wie bouwt
 
-- Vormen wijzigen: eerst `typen.js`, dan `voorlopig.js` en de test, in één commit. Schermen bouwen op deze vormen.
+- Vormen wijzigen: eerst `typen.js`, dan de module en de test, en in dezelfde commit de schermen in `schermen/` die het veld gebruiken.
 - Fouten: gooi `KernFout(code, melding)`; de codes staan bij elke functie in `index.js`.
 - Geen `Date`, `Math.random`, `fetch`, `localStorage`, `process` of `node:` in de kern. Tests mogen `node:` gebruiken.
 - Een functie wijzigt haar argumenten nooit (de test vergelijkt het dossier van vóór de stap).
 - `node --test kern/test/` moet groen zijn; `test/index.js` laadt elk bestand `*.test.js` in die map. `node kern/bundel.mjs --controleer` hoort bij de test.
+
+## 9. Integratie: waar de kern anders rekent dan de voorlopige uitvoering
+
+Op 10 december 2026 is `index.js` op de modules gezet en is de voorlopige uitvoering (`voorlopig.js`, op de logica van `site/js`) verwijderd. De tests leggen de kern nog steeds naast het oude systeem: `test/niveau.test.js` en `test/naslag.test.js` tegen de matrix van de site, `test/eisen.test.js` tegen `contracten/regels/selecteer.py`, `test/bundel.test.js` tegen de regels van de site, en de scenario's in `test/scenarios/` tegen wizard, eenvoudige site en backend. Elk verschil met de voorlopige uitvoering staat hier, met waar het vandaan komt.
+
+| Verschil | Waarom | Vindplaats |
+|---|---|---|
+| K of D van 24 tendersoorten (bijvoorbeeld `ict-zaak` D3 in plaats van D2) | de controlerapporten; elke waarde staat zichtbaar in de bundel | `gegevens/correcties.yaml`, `BUNDEL.correcties` |
+| Elf gegevenssoorten in plaats van zes | elke D-regel moet bereikbaar zijn (D2.3) | `gegevens/gegevenssoorten.yaml` |
+| Een verlaging van BSN vraagt bij een zaaksysteem geen reden meer | de tabel geeft die soort zelf al D3; er daalt niets | gevolg van de correctie hierboven |
+| Meer tendersoorten per casus (`extraTendersoorten`): hoogste K en D, vereniging van de eisen | besluit 10 december 2026; zoals `contracten/regels/selecteer.py` | `niveau.js`, `eisen.js`; scenario's C03 t/m C07 |
+| Voorbeelden: `zaaksysteem` en `bag` (demo) plus de vier casussen; de voorlopige had `zaaksysteem`, `bag`, `forensisch` | G1 t/m G3: één bestand met casussen | `gegevens/koppelingen.yaml`, `contracten/regels/casussen.yaml` |
+| Een 'weet ik niet' houdt definitief alleen tegen als het antwoord het niveau nog kan veranderen | de regel "geen weet-ik-niet die de uitkomst draagt" (S-A7), letterlijk genomen | `niveau.js` (meldingen, `kanVeranderen`), `test/poort.test.js` |
+| Bij 'weet ik niet' zegt de uitleg dat het niet bekend is, in plaats van te doen alsof de gegevens erin zitten | gebruikerstoets: eerlijke tekst | `gegevens/teksten.yaml` |
+| `stelVoor` geeft meer tendersoorten, beste eerst, met de gevonden woorden | ontwerp (pakket 2) | `naslag.js` |
+| Open plekken worden gevuld met de meetregels uit `systeem/` (bronvolgorde, zekerheid, letterlijk citaat); een plek zonder meetregel blijft open | Y4, Y6 | `meetbaar.js`, `meetregels.js` |
+| Word-export bestaat (`exporteer(document, 'docx')`) | pakket 5 | `export/docx.js` |
+| Het Kantoor kan een zaak terugsturen met een vraag | pakket 3 | `kantoor.js` |
+| De versie van de bundel is `JJJJ-MM-DD.<hash>` in plaats van `voorlopig-…` | Y3 | `bouw_bundel.py` |

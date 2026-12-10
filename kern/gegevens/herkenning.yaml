@@ -11,7 +11,7 @@ stopwoorden: >
   binnen eventueel inclusief gemeente organisatie diensten dienst nieuwe nieuw gaan graag eisen eis richtlijnen tender
 extra: {}
 
-# Richtlijnen in de omschrijving die tegen een beschermingseis ingaan (site/js/eenvoudig.js BOTSING, kern/voorlopig.js
+# Richtlijnen in de omschrijving die tegen een beschermingseis ingaan (site/js/eenvoudig.js BOTSING, de voorlopige kern
 # BOTSINGEN). Alleen een melding: de eis gaat altijd voor. De melding is: 'Uw omschrijving noemt "<gevonden woord>". <tekst>'
 # trefwoorden: zelfde schrijfwijze als in gegevenssoorten.yaml (* aan het eind = elk vervolg).
 botsingen:

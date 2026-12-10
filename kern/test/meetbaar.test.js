@@ -1,9 +1,8 @@
 // Meetbaar maken (pakket 4): bronnen, meetregels, maakMeetbaar en beoordeelPlek.
-// Het dossier komt uit de voorlopige kern tot pakket 2 er is; de poort is die van pakket 3.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import * as Voorlopig from '../voorlopig-node.js';
+import * as Kern from '../index.js';
 // Een tweede, onafhankelijke controle: de citaat- en waardecontrole van het oude systeem.
 import { laadCorpus, vindCitaat as oudCitaat } from '../../systeem/src/bronnen.js';
 import { waardeInTekst as oudeWaarde } from '../../systeem/src/getallen.js';
@@ -16,7 +15,7 @@ const T = '2026-12-10T10:00:00.000Z';
 const ambtenaar = { wie: 'A. Ambtenaar', rol: 'ambtenaar', wanneer: T };
 const RUW = JSON.parse(fs.readFileSync(new URL('../../systeem/data/corpus.json', import.meta.url), 'utf8'));
 const CORPUS = bronnenUitCorpus(RUW);
-const dossierVan = (id) => Voorlopig.beginDossier(Voorlopig.naslag().voorbeelden.find((v) => v.id === id).invoer, ambtenaar);
+const dossierVan = (id) => Kern.beginDossier(Kern.naslag().voorbeelden.find((v) => v.id === id).invoer, ambtenaar);
 const meet = (dossier, middelen) => maakMeetbaar({}, dossier, { wanneer: T, bronnen: CORPUS, ...middelen });
 const oordeel = (dossier, plekId, o) => beoordeelPlek({}, dossier, plekId, { door: ambtenaar, ...o });
 const plekken = (d) => d.eisen.filter((e) => e.status === 'gekozen').flatMap((e) => e.plekken);
@@ -172,8 +171,8 @@ test('beoordeelPlek: pas na een oordeel geldt een waarde, en een volgende run la
 test('de gevulde en beoordeelde dossiers gaan onveranderd door bewaar en laad', async () => {
   const gevuld = await meet(dossierVan('zaaksysteem'), { signalen: async () => [{ soort: 'past-niet-bij-eis', tekst: 'Twijfel.', sterkte: 0.5 }] });
   for (const d of [gevuld, oordeel(gevuld, 'beschikbaarheid#1', { oordeel: 'akkoord', reden: '' })]) {
-    const tekst = bewaar({}, null, d);
-    assert.equal(bewaar({}, null, laad({}, null, tekst)), tekst);
+    const tekst = bewaar(d);
+    assert.equal(bewaar(laad(tekst)), tekst);
   }
 });
 

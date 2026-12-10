@@ -5,9 +5,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { BUNDEL } from '../gegevens/bundel.js';
-import '../voorlopig-node.js';   // zet globalThis.CS met de scripts uit site/js
+import { plekkenVan } from '../eisen.js';
+import { CS } from './oude-site.js';   // de rekenregels van de oude site, om naast te leggen
 
 const kopie = (x) => JSON.parse(JSON.stringify(x));
+const PLEKKEN_IN_DE_BIBLIOTHEEK = 115, PLEKKEN_ZONDER_MEETREGEL = 93;   // zie de test over open plekken
 const SITE_GEGEVENS = ['openbaar', 'wettelijk', 'persoonsgegevens', 'identificatienummer', 'bijzonder', 'levensgevaar', 'staatsgeheim'];
 // Elke deelverzameling van de zeven gegevenssoorten die de site kent.
 const DEELSETS = Array.from({ length: 2 ** SITE_GEGEVENS.length }, (_, n) => SITE_GEGEVENS.filter((_, i) => n & (1 << i)));
@@ -28,16 +30,17 @@ function zonderCorrecties() {
 }
 // Alle uitkomsten van CS.matrix.voorstel per tendersoort, met de regels uit `regels` (null: die van de site).
 function uitkomsten(regels) {
-  const cs = globalThis.CS, eigen = cs.matrixRegels;
+  const cs = CS, eigen = cs.matrixRegels;
   if (regels) cs.matrixRegels = regels;
   try {
     return Object.fromEntries(Object.keys(BUNDEL.soorten).map((tender) => [tender, JSON.stringify(DEELSETS.map((datasoorten) => cs.matrix.voorstel({ tender, datasoorten })))]));
   } finally { cs.matrixRegels = eigen; }
 }
 
-test('bundel.js en bundel.json hebben dezelfde inhoud en precies de sleutels uit het ontwerp', () => {
-  const json = JSON.parse(fs.readFileSync(new URL('../gegevens/bundel.json', import.meta.url), 'utf8'));
-  assert.deepEqual(json, BUNDEL);
+test('bundel.js heeft precies de sleutels uit het ontwerp en staat op één regel', () => {
+  const code = fs.readFileSync(new URL('../gegevens/bundel.js', import.meta.url), 'utf8');
+  assert.equal(code.trimEnd().split('\n').length, 3, 'twee regels commentaar en de bundel op één regel');
+  assert.equal(fs.existsSync(new URL('../gegevens/bundel.json', import.meta.url)), false, 'niemand leest bundel.json; alleen bundel.js bestaat');
   assert.deepEqual(Object.keys(BUNDEL), ['versie', 'bronbestanden', 'matrix', 'soorten', 'gegevenssoorten', 'eisen', 'selectie', 'herkenning', 'voorbeelden', 'teksten', 'correcties']);
   assert.match(BUNDEL.versie, /^\d{4}-\d{2}-\d{2}\.[0-9a-f]{8}$/);
   assert.equal(BUNDEL.eisen.length, 141);
@@ -63,9 +66,10 @@ test('zonder correcties rekent de bundel precies als de site; met correcties wij
 });
 
 test('de bundel heeft de tabel, de eisen en de selectieregels van de site, zonder svb', () => {
-  const cs = globalThis.CS;
+  const cs = CS;
   assert.deepEqual(Object.keys(BUNDEL.soorten), cs.tendersoorten.map((t) => t.id));
-  assert.deepEqual(BUNDEL.eisen.map(({ plekken, ...e }) => e), cs.selectieregels.eisen.map(({ svb, ...e }) => e));
+  // Zonder svb (regel 4 in systeem/INTERN.md) en zonder de velden die geen module leest (bouw_bundel.py).
+  assert.deepEqual(BUNDEL.eisen, cs.selectieregels.eisen.map(({ svb, motivering, verband, status, ...e }) => e));
   assert.deepEqual(BUNDEL.selectie, cs.selectieregels.selectie);
   const { soorten, atlas_vloer: weg, ...siteMatrix } = cs.matrixRegels;
   assert.deepEqual(zonderCorrecties().matrix, siteMatrix);
@@ -84,16 +88,14 @@ test('gegevenssoorten: oplopend in D, D uit de tabel en elke D-regel die iets ka
   assert.deepEqual(alle.filter((w) => !/^[a-z0-9]([a-z0-9 -]*[a-z0-9])?\*?$/.test(w)), [], 'kleine letters zonder accenten, hooguit een * aan het eind');
 });
 
-test('open plekken per eis zijn vooraf uitgerekend; het aantal zonder meetregel stijgt niet', () => {
-  const plekken = [];
-  for (const e of BUNDEL.eisen) {
-    const verwacht = [];
-    e.tekst.forEach((lid, i) => { for (const m of lid.matchAll(/\[INVULLEN:\s*([^\]]*)\]/g)) verwacht.push({ lid: i, label: m[1].trim() }); });
-    assert.deepEqual(e.plekken.map(({ grootheid, ...p }) => p), verwacht, e.id);
-    plekken.push(...e.plekken);
-  }
-  // Verlaag dit getal zodra bouw_bundel.py de grootheid uit de meetregels kan zetten (bevinding Y4).
-  assert.ok(plekken.filter((p) => p.grootheid === null).length <= 114, String(plekken.length));
+test('open plekken: elke plek heeft een meetregel of blijft eerlijk open; het aantal zonder meetregel stijgt niet (Y4)', () => {
+  const plekken = BUNDEL.eisen.flatMap((e) => plekkenVan(e.id, e.tekst));
+  const zonder = plekken.filter((p) => p.grootheid === null).length;
+  // Stand 10 december 2026. Voeg alleen een meetregel toe met een bron; verlaag dan dit getal.
+  assert.equal(plekken.length, PLEKKEN_IN_DE_BIBLIOTHEEK);
+  assert.ok(zonder <= PLEKKEN_ZONDER_MEETREGEL, zonder + ' van de ' + plekken.length + ' plekken hebben geen meetregel');
+  // Geen '[INVULLEN]' zonder dubbele punt: zo'n plek is onzichtbaar voor de kern.
+  assert.deepEqual(BUNDEL.eisen.filter((e) => e.tekst.some((lid) => /\[INVULLEN\]/.test(lid))).map((e) => e.id), []);
 });
 
 test('herkenning kent elke tendersoort; elke wettelijke vraag heeft een tekst', () => {
@@ -110,11 +112,14 @@ test('herkenning kent elke tendersoort; elke wettelijke vraag heeft een tekst', 
   }
 });
 
-test('voorbeelden: de vier casussen als volledige invoer die de kern aanneemt', () => {
-  assert.deepEqual(BUNDEL.voorbeelden.map((v) => v.id), ['bag-purmerend', 'amsterdam-hent', 'ggd-hn', 'ggd-forensisch']);
+test('voorbeelden: twee demo-voorbeelden en de vier casussen als volledige invoer die de kern aanneemt', () => {
+  assert.deepEqual(BUNDEL.voorbeelden.map((v) => v.id), ['zaaksysteem', 'bag', 'bag-purmerend', 'amsterdam-hent', 'ggd-hn', 'ggd-forensisch']);
+  assert.deepEqual(BUNDEL.voorbeelden.filter((v) => v.invoer.extraTendersoorten.length).map((v) => [v.id, v.invoer.tendersoort, v.invoer.extraTendersoorten]),
+    [['amsterdam-hent', 'ict-datacenter', ['ict-beheer']], ['ggd-forensisch', 'soc-ggd', ['ict-saas']]]);
   for (const { id, invoer } of BUNDEL.voorbeelden) {
-    assert.deepEqual(Object.keys(invoer), ['naam', 'organisatie', 'organisatieSoort', 'tendersoort', 'omschrijving', 'gegevens', 'scope', 'voorwaarden'], id);
+    assert.deepEqual(Object.keys(invoer), ['naam', 'organisatie', 'organisatieSoort', 'tendersoort', 'extraTendersoorten', 'omschrijving', 'gegevens', 'scope', 'voorwaarden'], id);
     assert.ok(BUNDEL.soorten[invoer.tendersoort], id);
+    assert.ok(invoer.extraTendersoorten.every((t) => BUNDEL.soorten[t] && t !== invoer.tendersoort), id);
     assert.deepEqual(Object.keys(invoer.gegevens), BUNDEL.gegevenssoorten.map((g) => g.id), id);
     assert.ok(Object.values(invoer.gegevens).every((a) => a === 'ja' || a === 'nee'), id);
     assert.ok(invoer.scope.leveringsmodel.every((s) => s in BUNDEL.selectie.scopes), id);
