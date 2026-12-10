@@ -57,9 +57,9 @@ def k_uit_toets_uitleg(stap0, b_scores, vervangtijd_band, formeel_kritiek=False)
     return k, regels, []
 
 
-def k_uit_toets(*args, **kwargs):
+def k_uit_toets(stap0, b_scores, vervangtijd_band, formeel_kritiek=False):
     """K (1-4) uit de toets."""
-    return k_uit_toets_uitleg(*args, **kwargs)[0]
+    return k_uit_toets_uitleg(stap0, b_scores, vervangtijd_band, formeel_kritiek)[0]
 
 
 # ---------------------------------------------------------------- D
@@ -101,9 +101,9 @@ def d_uit_toets_uitleg(v_antwoorden, bijzonder=False, bsn_aantal=0, financieel_o
     return d, regels, meldingen
 
 
-def d_uit_toets(*args, **kwargs):
+def d_uit_toets(v_antwoorden, bijzonder=False, bsn_aantal=0, financieel_of_inlog=False, staatsgeheim=False):
     """D (1-4) uit de toets."""
-    return d_uit_toets_uitleg(*args, **kwargs)[0]
+    return d_uit_toets_uitleg(v_antwoorden, bijzonder, bsn_aantal, financieel_of_inlog, staatsgeheim)[0]
 
 
 # ---------------------------------------------------------------- SEAL
