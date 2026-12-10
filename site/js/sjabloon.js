@@ -547,13 +547,7 @@
   }
 
   // ---------- voorgestelde extra eisen (V9) ----------
-  function aantalKeer(n) { return n === 1 ? '1 keer' : n + ' keer'; }
-  function groepVan(tenderId) {
-    var l = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
-    for (var n = 0; n < l.length; n++) if (l[n].id === tenderId) return l[n].groep || '';
-    return '';
-  }
-  function scoreVoor(state, art, tel) {
+  function scoreVoor(state, art) {
     var w = (regels().voorstellen) || {};
     var a = (state && state.aankoop) || {};
     var kens = Array.isArray(a.kenmerken) ? a.kenmerken : [];
@@ -566,14 +560,7 @@
       punten += w.kenmerk != null ? w.kenmerk : 3;
       redenen.push('Kenmerk: ' + gekoppeld.map(function (kid) { return CS.verfijningen.zoek(kid).label; }).join(', '));
     }
-    var t = tel && tel[art.id];
-    if (t && t.tender) { punten += t.tender * (w.perKeerTender != null ? w.perKeerTender : 2); redenen.push('Eerder ' + aantalKeer(t.tender) + ' toegevoegd bij deze tendersoort'); }
-    if (t && t.groep) { punten += t.groep * (w.perKeerGroep != null ? w.perKeerGroep : 1); redenen.push('Eerder ' + aantalKeer(t.groep) + ' toegevoegd bij deze groep'); }
     return { score: punten, reden: redenen.join('; ') };
-  }
-  function tellingenVoor(state) {
-    var a = (state && state.aankoop) || {};
-    return (CS.leren && typeof CS.leren.tellingen === 'function') ? CS.leren.tellingen(a.organisatie || '', a.tender || '', groepVan(a.tender)) : {};
   }
   // Artikelen die in geen enkel compartiment zitten, zonder de toegevoegde eisen.
   function basisIds(state, comps) {
@@ -594,12 +581,11 @@
     var w = (regels().voorstellen) || {};
     var drempel = w.drempel != null ? w.drempel : 0, max = w.maximum != null ? w.maximum : 8;
     var inBasis = basisIds(state, comps);
-    var tel = tellingenVoor(state);
     var toegevoegd = (state && state.aanpassingen && Array.isArray(state.aanpassingen.toegevoegd)) ? state.aanpassingen.toegevoegd : [];
     var uit = [], vast = [];
     (Array.isArray(teksten().artikelen) ? teksten().artikelen : []).forEach(function (x, i) {
       if (!x || inBasis[x.id]) return;
-      var sc = scoreVoor(state, x, tel);
+      var sc = scoreVoor(state, x);
       var isToe = toegevoegd.indexOf(x.id) >= 0;
       var rij = { id: x.id, titel: x.titel || x.id, score: sc.score, reden: sc.reden || (isToe ? 'Door u toegevoegd.' : ''), toegevoegd: isToe, volgorde: i };
       if (isToe) vast.push(rij);
@@ -612,7 +598,7 @@
   function voorstelReden(state, id) {
     var art = (Array.isArray(teksten().artikelen) ? teksten().artikelen : []).filter(function (x) { return x && x.id === id; })[0];
     if (!art) return '';
-    return scoreVoor(state, art, tellingenVoor(state)).reden || 'Door de gebruiker toegevoegd';
+    return scoreVoor(state, art).reden || 'Door de gebruiker toegevoegd';
   }
 
   // ---------- wettelijke bronnen ----------
@@ -818,15 +804,6 @@
           eis.toegevoegd = true;
           var rd = voorstelReden(state, id);
           eis.motivering.feiten = [eis.motivering.feiten, 'Deze eis is op verzoek toegevoegd. Reden: ' + rd.replace(/\.$/, '') + '.'].filter(Boolean).join(' ');
-        }
-        var gl = (!aa && !(state && state.zonderLeren) && CS.leren && typeof CS.leren.voorstel === 'function') ? CS.leren.voorstel(id, compartiment.niveau) : null;
-        if (gl) {
-          var zin = 'Eerder aangepast om rechtmatigheid op ' + (gl.datum || '') + '.';
-          eis.geleerd = true;
-          eis.motivering.feiten = [eis.motivering.feiten, zin].filter(Boolean).join(' ');
-          if (gl.tekst && gl.tekst.trim()) eis.tekst = gl.tekst;
-          if (gl.motivering && gl.motivering.trim()) eis.motiveringVrij = gl.motivering + '\n' + zin;
-          if (gl.vervallen && !eis.wettelijk) eis.vervallen = true;
         }
         if (aa) {
           if (typeof aa.tekst === 'string' && aa.tekst.trim()) { eis.tekst = aa.tekst; eis.aangepast = true; }

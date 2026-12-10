@@ -114,20 +114,6 @@
   function tenderLabelVan(id) {
     return id === 'anders' ? 'Anders' : H.tenderLabel(id, '');
   }
-  // Leren: bij het downloaden van het sjabloon, één keer per eis, tendersoort en organisatie.
-  var geregistreerd = {};
-  function registreerToevoegingen(state) {
-    var a = (state && state.aankoop) || {};
-    var l = state && state.aanpassingen && state.aanpassingen.toegevoegd;
-    if (!Array.isArray(l) || !CS.leren || typeof CS.leren.registreerToevoeging !== 'function') { return; }
-    var tt = (Array.isArray(CS.tendersoorten) ? CS.tendersoorten : []).filter(function (x) { return x.id === a.tender; })[0];
-    l.forEach(function (eid) {
-      var sleutel = [a.organisatie || '', a.tender || '', eid].join('|');
-      if (geregistreerd[sleutel]) { return; }
-      geregistreerd[sleutel] = true;
-      CS.leren.registreerToevoeging({ organisatie: a.organisatie || '', tender: a.tender || '', groep: (tt && tt.groep) || '', eisId: eid });
-    });
-  }
   // Kantoor: zolang er wijzigingen bij het Kantoor liggen, zijn afdrukken en downloaden van het sjabloon uitgeschakeld.
   var kantoorBlok = false;
   function kUit() { return kantoorBlok ? ' disabled aria-disabled="true"' : ''; }
@@ -286,9 +272,6 @@
       if (typeof CS.sjabloon.downloadVerantwoording === 'function') {
         losse += downloadRij('verantwoording', '', 'Download verantwoording', 'Hoe wij uw gegevens hebben ingedeeld, per gegeven.');
       }
-    }
-    if (CS.leren && typeof CS.leren.download === 'function') {
-      losse += downloadRij('leren-export', '', 'Download geleerde aanpassingen', 'Uw eerdere wijzigingen op grond van de wet, om te delen.');
     }
     losse += '<li class="print-verberg"><button type="button" class="knop knop--link knop--klein" data-export="csv"' + kUit() + '>Eisenset als CSV</button> <button type="button" class="knop knop--link knop--klein" data-export="json"' + kUit() + '>Eisenset als JSON</button>' + (CS.register ? ' <button type="button" class="knop knop--link knop--klein" data-export="register"' + kUit() + '>Verantwoordingsregister</button>' : '') + '</li>';
     h += '<details class="uitklap print-verberg" data-sleutel="losse"><summary>Losse onderdelen</summary><ul class="downloads">' + losse + '</ul></details>';
@@ -479,9 +462,8 @@
         try {
           if (actie === 'print') { root.print(); }
           else if (actie === 'opnieuw') { kantoorForm = null; app.opnieuw(); }
-          else if (actie === 'alles') { CS.sjabloon.downloadAlles(state).then(function () { registreerToevoegingen(state); }).catch(function (e6) { melding('fout', 'Dit is niet gelukt. Probeer het opnieuw. ' + (e6 && e6.message ? e6.message : '')); }); }
-          else if (actie === 'tender') { CS.sjabloon.downloadTender(state); registreerToevoegingen(state); }
-          else if (actie === 'leren-export') { CS.leren.download(); }
+          else if (actie === 'alles') { CS.sjabloon.downloadAlles(state).catch(function (e6) { melding('fout', 'Dit is niet gelukt. Probeer het opnieuw. ' + (e6 && e6.message ? e6.message : '')); }); }
+          else if (actie === 'tender') { CS.sjabloon.downloadTender(state); }
           else if (actie === 'verantwoording') { CS.sjabloon.downloadVerantwoording(state); }
           else if (actie === 'pve' || actie === 'motivering') {
             var cc = vindComp(niveau);
@@ -489,7 +471,7 @@
           }
           else if (actie === 'download') {
             var c = vindComp(niveau);
-            if (c) { CS.sjabloon.download(state, c); registreerToevoegingen(state); }
+            if (c) { CS.sjabloon.download(state, c); }
           }
         } catch (err) {
           melding('fout', 'Dit is niet gelukt. Probeer het opnieuw. ' + (err && err.message ? err.message : ''));

@@ -358,7 +358,7 @@ function metData(regels, teksten, fn) {
   });
 })();
 
-/* ---- Splitsadvies, tenderdocument, leren, afgevallen eisen, SVB-overzicht en wettelijke ondergrens ---- */
+/* ---- Splitsadvies, tenderdocument, afgevallen eisen, SVB-overzicht en wettelijke ondergrens ---- */
 (function () {
   function maak(aantalHoog, aantalLaag) {
     var kol = [], i;
@@ -408,27 +408,6 @@ function metData(regels, teksten, fn) {
     var st2 = maak(2, 20); S.kiesSplits(st2, 'buiten');
     var d2 = S.tender(st2);
     assert.ok(d2.html.indexOf('Niet uitbesteed') > -1 && d2.html.indexOf('Diagnose0') > -1);
-  });
-
-  test('leren: rechtmatigheid komt terug, tender-specifiek niet', function () {
-    CS.leren.wis();
-    var st = maak(0, 5);
-    var c = S.compartimenten(st)[0];
-    var e0 = S.eisen(st, c)[0];
-    assert.ok(e0 && !e0.geleerd);
-    assert.strictEqual(CS.leren.registreer('tender', { eisId: e0.id, niveau: c.niveau, tekst: 'Alleen hier' }), false);
-    assert.strictEqual(S.eisen(maak(0, 5), c)[0].geleerd, undefined);
-    assert.strictEqual(CS.leren.registreer('rechtmatigheid', { eisId: e0.id, niveau: c.niveau, tekst: 'Nieuwe wettelijke tekst', datum: '2026-12-01' }), true);
-    var nieuw = maak(0, 5);
-    var e1 = S.eisen(nieuw, c)[0];
-    assert.strictEqual(e1.geleerd, true);
-    assert.strictEqual(e1.tekst, 'Nieuwe wettelijke tekst');
-    assert.ok(e1.motivering.feiten.indexOf('Eerder aangepast om rechtmatigheid op 2026-12-01.') > -1);
-    nieuw.aanpassingen = {}; nieuw.aanpassingen[c.niveau] = {}; nieuw.aanpassingen[c.niveau][e0.id] = { tekst: 'Eigen' };
-    var e2 = S.eisen(nieuw, c)[0];
-    assert.strictEqual(e2.tekst, 'Eigen'); assert.ok(!e2.geleerd);
-    assert.ok(JSON.parse(CS.leren.exporteer()).aanpassingen.length === 1);
-    CS.leren.wis();
   });
 
   function maak500() {
@@ -515,35 +494,16 @@ function metData(regels, teksten, fn) {
   function ids(st) { return S.voorstellen(st).map(function (v) { return v.id; }); }
   function eisIds(st) { return S.compartimenten(st).reduce(function (a, c) { return a.concat(S.eisen(st, c).map(function (e) { return e.id; })); }, []); }
 
-  test('zonder kenmerk of leren: geen voorstel voor de eis', function () {
-    CS.leren.wisToevoegingen();
+  test('zonder kenmerk: geen voorstel voor de eis', function () {
     assert.ok(ids(maak()).indexOf(EIS) < 0);
   });
 
   test('kenmerk geeft kandidaat met score 3', function () {
-    CS.leren.wisToevoegingen();
     var v = S.voorstellen(maak(['ict-g-broncode'])).filter(function (x) { return x.id === EIS; })[0];
     assert.ok(v); assert.strictEqual(v.score, 3); assert.ok(/Kenmerk/.test(v.reden));
   });
 
-  test('twee eerdere toevoegingen komen bovenaan, score 0 niet getoond', function () {
-    CS.leren.wisToevoegingen();
-    CS.leren.registreerToevoeging({ organisatie: 'Gemeente X', tender: 'ict-saas', groep: 'ICT', eisId: 'ict-iot-wifi' });
-    CS.leren.registreerToevoeging({ organisatie: 'Gemeente X', tender: 'ict-saas', groep: 'ICT', eisId: 'ict-iot-wifi' });
-    CS.leren.registreerToevoeging({ organisatie: 'Andere', tender: 'ict-saas', groep: 'ICT', eisId: 'woo-publicatie' });
-    var l = S.voorstellen(maak(['ict-g-broncode']));
-    assert.strictEqual(l[0].id, 'ict-iot-wifi'); assert.strictEqual(l[0].score, 4);
-    assert.ok(/2 keer/.test(l[0].reden));
-    assert.strictEqual(l[1].id, EIS);
-    l.forEach(function (v) { assert.ok(v.score > 0); });
-    assert.ok(l.length <= 8);
-    assert.deepStrictEqual(CS.leren.tellingen('Gemeente X', 'ict-saas', 'ICT')['ict-iot-wifi'], { tender: 2, groep: 0 });
-    assert.ok(JSON.parse(CS.leren.exporteer()).toevoegingen.length === 3);
-    CS.leren.wisToevoegingen();
-  });
-
   test('toegevoegde eis staat in eisen, pve en motivering', function () {
-    CS.leren.wisToevoegingen();
     var st = maak(['ict-g-broncode']);
     assert.ok(eisIds(st).indexOf(EIS) < 0);
     st = maak(['ict-g-broncode'], [EIS]);
