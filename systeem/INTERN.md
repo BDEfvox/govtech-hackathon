@@ -1,7 +1,7 @@
 # Interne module-interfaces (voor de mensen en agents die aan `systeem/` bouwen)
 
-Lees eerst `CONTRACT.md`: daar staan de JSON-vormen (`Meetbaar`, en voor de oude stroom `Invoer`, `Analyse`,
-`Suggestie`, `Bron`, `Knoop`, `Stap`). Dit bestand legt vast hoe de modules in `systeem/src/` elkaar aanroepen.
+Lees eerst `CONTRACT.md`: daar staat de JSON-vorm (`Meetbaar`). Dit bestand legt vast hoe de modules in `systeem/src/`
+elkaar aanroepen.
 
 ## Harde regels
 
@@ -26,8 +26,6 @@ Lees eerst `CONTRACT.md`: daar staan de JSON-vormen (`Meetbaar`, en voor de oude
 | `data/corpus.json` | `scripts/bouw-bronnen.mjs` | `{ versie, gebouwd, bronnen: BronMeta[], passages: Passage[], index: Bm25Index }` |
 | `data/clausules.json` | `scripts/bouw_selectie.py` | `{ bron, peildatum, disclaimer, aantal, voorwaardenAfgeleid, clausules: [clausule uit eisen.yaml zonder svb, met openPlekken] }` |
 | `data/selectie-<casus>.json` | `scripts/bouw_selectie.py` | Uitvoer van `selecteer.py` per casus met een blok `selectie` |
-| `data/catalogus-vng.json` | `scripts/bouw-catalogus.mjs` | De 59 eisen van de VNG met toepassingsgebied, BBN-tabel en verificatieresultaat (oude stroom) |
-| `data/kandidaat-passages.json` | `scripts/bouw-catalogus.mjs` | `{ "<kandidaatId>": ["<passageId>", …top 5] }`, vooraf berekende BM25-treffers per cataloguskandidaat (oude stroom) |
 
 Verandert `contracten/regels/eisen.yaml`, draai dan `python3 systeem/scripts/bouw_selectie.py` (Python 3 met pyyaml) en
 commit de uitvoer. `test/api-meetbaar.test.js` faalt als `clausules.json` en de bibliotheek van de site uit elkaar lopen.
@@ -69,26 +67,12 @@ export function maakMockProvider(opties)           // deterministisch, offline; 
 //        → { antwoorden: [{ id, antwoord, kans }], model, impact } }
 // impact: { energieWh, co2Gram } | null  (uit het object `impact` in het antwoord van GreenPT, als het er is)
 
-// src/ai/verificatie.js
-export async function verifieer(kandidaten, { provider, corpus, bronnen, log, feedback })
-// kandidaten: [{ id, titel, tekst, bronHint, passageIds }]   (bronHint = de bron in vrije tekst uit de catalogus)
-// → [{ kandidaatId, bron: Bron | null, uitleg, steunt: 'ja'|'deels'|'nee', verworpen?: reden }]
-// Eén chataanroep dekt een batch (hoogstens 8 kandidaten). Elk teruggegeven citaat gaat door bronnen.vindCitaat;
-// een citaat dat niet gevonden wordt, geeft bron = null en verworpen = 'citaat niet letterlijk gevonden'.
-
-// src/ai/extra.js
-export async function zoekExtra(invoer, bestaand, { provider, corpus, bronnen, log, max = 8 })
-// → { voorstellen: Suggestie[] (stroom 'ai', alleen citaten die de controle haalden), verworpen: [{ titel, citaat, reden }] }
-
-// src/ai/signalen.js
-export async function signaleer(suggesties, invoer, { provider, log })
-// → Map<suggestieId, Signalen>. Eén Metis-aanroep per suggestie (≤ 32 vragen per aanroep). Schrapt nooit iets.
-
 // src/ai/json.js
 export function haalJson(tekst)                     // JSON robuust uit modeluitvoer halen; gooit een duidelijke fout
-```
 
-`log` is `(stap) => void`, waarbij `stap` een `Stap` is zonder `nr`/`tijd` (die zet de aanroeper erbij).
+// src/ai/prompts.js
+// Gedeelde constanten en `invoerProfiel` voor het prototype `src/opbouw.js`
+```
 
 ## Kern van `src/`: meetbaar maken
 
@@ -111,9 +95,13 @@ export function haalJson(tekst)                     // JSON robuust uit modeluit
 // src/meetbaar-pve.js     maakMeetbaarPve(meetbaar); meetbaarPve(meetbaar, 'json'|'md'|'csv')
 // src/meetregels.js       SOORT_REGELS, MEETREGELS, BEWIJSREGELS, VAGE_TERMEN (regels van ons, alleen data + kleine hulp)
 // src/getallen.js         normaliseerWaarde / waardeInTekst / hoeveelheden (Nederlandse getallen en eenheden)
+// src/toets-b.js          Toetsvragen B3/B7 en vaste tabel antwoord → waarde
+// src/wet.js              export function wetRegels(invoer) → WetRegel[];  export function controleer(suggestie, invoer) → controles[]
+// src/invoer.js           export function valideer(invoer) → { ok: true, invoer } | { ok: false, fouten: [...] }
+// src/opbouw.js           Prototype "bronnen eerst" (met `src/landingszones.js`, gespeeld via `ui/prototype/`)
 // src/api.js              export function maakApi(deps) → handel({ method, pad, query, body }) → { status, headers, body }
-// deps voor de API = { corpus, clausules, provider, opslag, nu, id, … plus die van de oude stroom }
-// opslag = { lees(id) → object|null, schrijf(object), lijst() → [{ id, naam, status, bijgewerkt }] }
+// deps voor de API = { corpus, clausules, provider, opslag, nu, id }
+// opslag = { lees(id) → object|null, schrijf(object) }
 ```
 
 ## Scripts voor meetbaar maken
@@ -176,28 +164,10 @@ zelf niet kon draaien. `rapport.json` bevat per run ook de paneeltekst en de sta
 
 Verandert een knoptekst of data-attribuut, pas dan alleen dat blok aan. Een nieuwe controle op het paneel komt in `testPaneel`.
 
-## Kern van `src/`: oude stroom (wordt uitgefaseerd; de site roept die nu nog aan)
+## Adapters (`src/node/` en `src/worker/`)
 
-```js
-// src/invoer.js     export function valideer(invoer) → { ok: true, invoer } | { ok: false, fouten: [...] }
-// src/sitedata.js   export function laadSiteData(CS)  // CS = het globale object van de site na het laden van haar scripts;
-//                   // geeft { sjabloon: CS.sjabloon, artikelen (zonder svb), tendersoorten, regels }
-// src/regels-sjabloon.js  export function sjabloonStroom(invoer, site) → { kandidaten, weggelaten }
-//                   // roept CS.sjabloon.eisen / afgevallen van de site zelf aan; bouwt de selectie NIET na
-// src/regels-vng.js export function vngStroom(invoer, catalogusVng) → { kandidaten, weggelaten }
-// src/wet.js        export function wetRegels(invoer) → WetRegel[];  export function controleer(suggestie, invoer) → controles[]
-//                   // wetRegels dient ook de dekking bij meetbaar maken
-// src/boom.js       export function bouwBoom(analyse) → Knoop
-// src/beoordeling.js  beoordeel / pasAan / markeerOpnieuw (puur: analyse erin, nieuwe analyse eruit)
-// src/pve.js        export function individueleEisen(analyse); export function pve(analyse, formaat)
-// src/analyse.js    export function maakAnalyse(invoer, deps) → Analyse (status 'regels-klaar')
-//                   export async function voerAiStapUit(analyse, deps, { alles = false }) → Analyse
-//                   export async function heranalyseer(analyse, suggestieId, toelichting, deps) → Analyse
-// deps = { site, catalogusVng, corpus, kandidaatPassages, provider, nu: () => Date, id: () => string }
-```
-
-`src/node/` (Node-server, CLI, opslag in bestanden) en `src/worker/` (Cloudflare Worker, opslag in D1) zijn dunne
-adapters die data laden, `deps` bouwen en de kern aanroepen.
+`src/node/` (Node-server, opslag in bestanden) en `src/worker/` (Cloudflare Worker, opslag in D1) zijn dunne adapters die
+data laden, `deps` bouwen en de kern aanroepen.
 
 ## De pagina (`ui/`) en de kern in de browser
 

@@ -1,39 +1,41 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { maakApi } from '../src/api.js';
+import { maakNodeDeps } from '../src/node/deps.js';
 
-const ID = 'an_test';
-const SID = 'vng:G11';
-const PAD = `/api/analyses/${ID}`;
-const SUGGESTIE_PAD = `${PAD}/suggesties/${encodeURIComponent(SID)}`;
+const ID = 'mb_test';
+const PAD = `/api/meetbaar/${ID}`;
 
 function maakTestApi(overrides = {}) {
-  const analyses = new Map([[ID, {
+  const sessies = new Map([[ID, {
     id: ID,
-    status: 'regels-klaar',
-    invoer: { naam: 'Testanalyse' },
-    voortgang: { stap: 'extra', gedaan: 0, totaal: 1 },
-    ai: {},
-    suggesties: [{ id: SID, titel: 'Testvereiste', tekst: 'Een testvereiste.' }],
-    weggelaten: [],
-    log: [],
+    soort: 'meetbaar',
+    status: 'meetbaar',
+    invoer: { naam: 'Testsessie' },
+    voorstellen: [],
+    clausules: [],
   }]]);
   const deps = {
     opslag: {
-      async lees(id) { return structuredClone(analyses.get(id) ?? null); },
-      async schrijf(analyse) { analyses.set(analyse.id, structuredClone(analyse)); },
+      async lees(id) { return structuredClone(sessies.get(id) ?? null); },
+      async schrijf(sessie) { sessies.set(sessie.id, structuredClone(sessie)); },
     },
-    corpus: { bronnen: [] },
+    corpus: { bronnen: [], passages: [] },
+    clausules: { aantal: 0, clausules: [] },
+    provider: { naam: 'mock', beschikbaar: true, chatModel: 'mock', signaalModel: 'mock' },
     nu: () => new Date('2026-12-09T12:00:00Z'),
-    aiAllesToegestaan: false,
+    id: () => 'test1',
     logFout(e) { assert.fail(e.stack ?? String(e)); },
     ...overrides,
   };
   return { handel: maakApi(deps), deps };
 }
 
-function verzoek(handel, method, pad, body) {
-  return handel({ method, pad, query: new URLSearchParams(), body });
+function verzoek(handel, method, pad, body, query = '') {
+  return handel({ method, pad, query: new URLSearchParams(query), body });
 }
 
 function controleerFout(antwoord, status, code) {
@@ -48,25 +50,31 @@ function controleerFout(antwoord, status, code) {
 test('ongeldige procentcodering in padparameters geeft 400', async () => {
   const { handel } = maakTestApi();
   for (const [method, pad] of [
-    ['GET', '/api/analyses/%ZZ'],
+    ['GET', '/api/meetbaar/%ZZ'],
     ['GET', '/api/bronnen/%FF/context'],
-    ['POST', `${PAD}/suggesties/%/beoordeling`],
+    ['POST', `${PAD}/voorstellen/%/oordeel`],
   ]) {
     controleerFout(await verzoek(handel, method, pad), 400, 'ongeldig_pad');
   }
 });
 
-test('onbekende analyse geeft 404', async () => {
+test('onbekend meetbaar-resultaat geeft 404', async () => {
   const { handel } = maakTestApi();
-  controleerFout(await verzoek(handel, 'GET', '/api/analyses/an_onbekend'), 404, 'onbekende_analyse');
+  controleerFout(await verzoek(handel, 'GET', '/api/meetbaar/mb_onbekend'), 404, 'onbekend_meetbaar');
+  controleerFout(await verzoek(handel, 'GET', '/api/meetbaar/an_oud'), 404, 'onbekend_meetbaar');
 });
 
-test('onbekende suggestie geeft 404', async () => {
+test('verwijderde oude routes geven 404 en verkeerde methode geeft 405', async () => {
   const { handel } = maakTestApi();
-  const antwoord = await verzoek(handel, 'POST', `${PAD}/suggesties/onbekend/beoordeling`, {
-    oordeel: 'correct', door: 'Tester',
-  });
-  controleerFout(antwoord, 404, 'onbekende_suggestie');
+  for (const [method, pad] of [
+    ['GET', '/api/analyses'],
+    ['POST', '/api/analyses'],
+    ['GET', '/api/opties'],
+    ['GET', '/api/casussen'],
+  ]) {
+    controleerFout(await verzoek(handel, method, pad), 404, 'onbekend_pad');
+  }
+  controleerFout(await verzoek(handel, 'POST', '/api/status'), 405, 'methode_niet_toegestaan');
 });
 
 test('opslagfout EACCES geeft een generieke 500 en wordt gelogd', async () => {
@@ -82,57 +90,35 @@ test('opslagfout EACCES geeft een generieke 500 en wordt gelogd', async () => {
   assert.deepEqual(fouten, [fout]);
 });
 
-test('AiFout geeft 502 en het verzoek om heranalyse blijft bewaard', async () => {
-  const fout = Object.assign(new Error('AI-provider onbereikbaar.'), { name: 'AiFout' });
-  const { handel, deps } = maakTestApi({ provider: { get beschikbaar() { throw fout; } } });
-  const antwoord = await verzoek(handel, 'POST', `${SUGGESTIE_PAD}/opnieuw`, {
-    toelichting: 'Bron opnieuw controleren.', door: 'Tester',
-  });
-  assert.equal(controleerFout(antwoord, 502, 'ai_fout').fout, fout.message);
-  const bewaard = await deps.opslag.lees(ID);
-  assert.equal(bewaard.log.at(-1).actie, 'opnieuw');
-  assert.equal(bewaard.suggesties[0].beoordeling.opnieuwGevraagd.toelichting, 'Bron opnieuw controleren.');
-});
+test('status en bronnen met echte data bevatten geen catalogi of ATLAS-verwijzingen', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ons-systeem-api-'));
+  try {
+    const deps = maakNodeDeps({ mock: true, opslagMap: tmp });
+    const handel = maakApi({ ...deps, logFout: (e) => assert.fail(e.stack ?? String(e)) });
 
-test('beoordeling tijdens een AI-stap leest de opgeslagen AI-wijziging', async () => {
-  let meldStart;
-  const gestart = new Promise((resolve) => { meldStart = resolve; });
-  let hervatAi;
-  const doorgaan = new Promise((resolve) => { hervatAi = resolve; });
-  const { handel, deps } = maakTestApi({
-    provider: { beschikbaar: true },
-    ai: {
-      async zoekExtra() {
-        meldStart();
-        await doorgaan;
-        return { voorstellen: [], verworpen: [] };
-      },
-    },
-  });
-  const ai = verzoek(handel, 'POST', `${PAD}/ai`);
-  await Promise.race([gestart, ai.then(() => assert.fail('De AI-stap is niet gestart.'))]);
-  const beoordeling = verzoek(maakApi(deps), 'POST', `${SUGGESTIE_PAD}/beoordeling`, {
-    oordeel: 'correct', door: 'Tester',
-  });
-  hervatAi();
-  const [aiAntwoord, beoordelingAntwoord] = await Promise.all([ai, beoordeling]);
-  assert.equal(aiAntwoord.status, 200);
-  assert.equal(beoordelingAntwoord.status, 200);
-  assert.equal(JSON.parse(beoordelingAntwoord.body).voortgang.stap, 'signalen');
-  const bewaard = await deps.opslag.lees(ID);
-  assert.equal(bewaard.voortgang.stap, 'signalen');
-  assert.equal(bewaard.suggesties[0].beoordeling.status, 'correct');
-});
+    const st = await verzoek(handel, 'GET', '/api/status');
+    assert.equal(st.status, 200);
+    const status = JSON.parse(st.body);
+    assert.equal(status.ai.provider, 'mock');
+    assert.equal(status.ai.beschikbaar, true);
+    assert.ok(status.bronnen >= 15);
+    assert.ok(status.passages > 0);
+    assert.ok(status.clausules > 0);
+    assert.equal('catalogi' in status, false);
 
-test('alles wordt geweigerd wanneer aiAllesToegestaan false is', async () => {
-  const { handel } = maakTestApi();
-  const antwoord = await verzoek(handel, 'POST', `${PAD}/ai`, { alles: true });
-  controleerFout(antwoord, 400, 'alles_niet_toegestaan');
-});
+    const br = await verzoek(handel, 'GET', '/api/bronnen');
+    assert.equal(br.status, 200);
+    const lijst = JSON.parse(br.body);
+    assert.equal(lijst.length, status.bronnen);
+    assert.ok(!/atlas|SVB-[A-C]-/i.test(br.body));
 
-test('opnieuw zonder AI geeft 503 ai_niet_beschikbaar, geen 500', async () => {
-  const { AiNietBeschikbaar } = await import('../src/analyse.js');
-  const fout = new AiNietBeschikbaar('Geen GREENPT_API_KEY ingesteld.');
-  assert.equal(fout.domein, true);
-  assert.equal(fout.status, 503);
+    const p = deps.corpus.passages.find((x) => x.tekst.length >= 60);
+    const citaat = p.tekst.slice(0, 60).trim();
+    const ctx = await verzoek(handel, 'GET', `/api/bronnen/${p.bronId}/context`, null, { citaat });
+    assert.equal(ctx.status, 200);
+    controleerFout(await verzoek(handel, 'GET', '/api/bronnen/onbekend/context', null, { citaat }), 404, 'onbekende_bron');
+    controleerFout(await verzoek(handel, 'GET', `/api/bronnen/${p.bronId}/context`, null, { citaat: 'dit citaat bestaat nergens in de bron' }), 404, 'citaat_niet_gevonden');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });

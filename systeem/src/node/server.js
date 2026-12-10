@@ -1,5 +1,5 @@
-// Local server: serves the teammate's site (site/), the minimal test UI (/systeem/) and the JSON API (/api/*).
-// Usage: npm start -- [--mock] [--poort 8787] [--open]
+// Lokale server: bedient de site van het andere team (site/), de test-UI (/systeem/) en de JSON-API (/api/*).
+// Gebruik: npm start -- [--mock] [--poort 8787] [--open]
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';

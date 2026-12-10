@@ -3,29 +3,24 @@
 De backend van "Ons systeem". De front-end (`site/`) praat ermee via JSON. Veldnamen zijn Nederlands, net als in de rest
 van de site. Alles hier is stabiel, tenzij er *(kan veranderen)* bij staat.
 
-Er zijn nu twee stromen:
+De site kiest de clausules met vaste regels; ons systeem maakt ze **meetbaar**, met een bron bij elke waarde (ontwerp:
+`ONTWERP-MEETBAAR.md`, eindpunten `/api/meetbaar…`, sectie "Meetbaar"). Hoe de site dit aanroept, staat in
+`KOPPELING-SITE.md`.
 
-1. **Meetbaar maken** (de nieuwe kern, zie `ONTWERP-MEETBAAR.md`): de site kiest de clausules met vaste regels, ons
-   systeem maakt ze meetbaar, met een bron bij elke waarde. Eindpunten `/api/meetbaar…`, sectie "Meetbaar". Hoe de site
-   dit aanroept, staat in `KOPPELING-SITE.md`.
-2. **De oude catalogus-eerst-stroom** (`/api/analyse…`, `analyse.js`, VNG-59 + sjablonen): **wordt uitgefaseerd: de site
-   roept die nu nog aan.** Sectie "Oude stroom".
-
-Live demo (API en testpagina): https://ons-systeem.goals-app.workers.dev. Ook de eindpunten voor meetbaar maken draaien
-daar (main 632b87a; op 9 dec getest met de casus BAG Purmerend, zie "Eindpunt voor de Metis-controle"). Een echt
-(ingekort) antwoord van de oude stroom voor de casus Hilversum staat in `voorbeelden/hilversum-analyse.json`.
+Live demo (API en testpagina): https://ons-systeem.goals-app.workers.dev. De eindpunten voor meetbaar maken draaien
+daar (op 9 dec getest met de casus BAG Purmerend, zie "Eindpunt voor de Metis-controle").
 
 ## Eindpunten
 
 Fouten: HTTP 4xx/5xx met `{ "fout": "bericht in het Nederlands", "code": "machine_code" }`.
-Id's in paden zijn URL-gecodeerd (id's van suggesties en voorstellen bevatten `:`).
+Id's in paden zijn URL-gecodeerd (id's van voorstellen bevatten `:`).
 Een verzoek is hoogstens 1.000.000 bytes (413 `te_groot`).
 
 ### Algemeen
 
 | Methode | Pad | Wat het doet |
 |---|---|---|
-| GET | `/api/status` | Versie, of GreenPT is ingesteld, modellen, aantallen bronnen en catalogusonderdelen |
+| GET | `/api/status` | Versie, of GreenPT is ingesteld, modellen, aantallen bronnen en clausules |
 | GET | `/api/bronnen` | Metadata van het bronnencorpus (geen volledige tekst) |
 | GET | `/api/bronnen/:bronId/context?citaat=…` | Het citaat met de tekst eromheen uit de opgeslagen bron, om naast elkaar te controleren |
 
@@ -50,264 +45,20 @@ Een verzoek is hoogstens 1.000.000 bytes (413 `te_groot`).
 | 502 `ai_fout` | Alle modelaanroepen zijn mislukt; er is niets bewaard |
 | 503 `geen_provider` | Geen `GREENPT_API_KEY`: er is niets gedraaid en niets bewaard. Er is **geen** stille terugval op de mock |
 
-De mock-provider draait alleen waar de bestaande API die ook toestaat (lokale server met `--mock`, en tests), nooit in de
-Worker. Een mockresultaat draagt `mock: true` en `mockUitleg`; het PvE zegt het in de tekst (`meta.mock`, een regel in
-Markdown en CSV) en in de bestandsnaam (`…-mock`).
+De mock-provider draait alleen lokaal met `--mock` en in tests, nooit in de Worker. Een mockresultaat draagt `mock: true`
+en `mockUitleg`; het PvE zegt het in de tekst (`meta.mock`, een regel in Markdown en CSV) en in de bestandsnaam (`…-mock`).
 
 Er is geen aanmelding: wie het `id` kent, kan het resultaat lezen en beoordelen. `door` is een opgegeven naam, geen
 geverifieerde identiteit.
 
-### Oude stroom (wordt uitgefaseerd: de site roept die nu nog aan)
-
-Dit is de eerdere opzet: AI-analyse en controle door bronnen te zoeken → voorgestelde eisen met bron → redeneerboom →
-de ambtenaar keurt goed of af → aanpassen of opnieuw → individuele eisen → PvE. Kern: `src/analyse.js` met
-`regels-vng.js` (VNG-59) en `regels-sjabloon.js` (de sjablonen van de site).
-
-| Methode | Pad | Wat het doet |
-|---|---|---|
-| GET | `/api/opties` | Keuzelijsten voor het invoerformulier (SEAL-niveaus, leveringsmodellen, tendersoorten, gegevenssoorten, …) |
-| GET | `/api/casussen` | Kant-en-klare demo-invoer (Hilversum ESB, Amsterdam HenT, zaaksysteem SaaS, kleine module) |
-| GET | `/api/analyses` | De bewaarde analyses (id, naam, status, bijgewerkt) |
-| POST | `/api/analyses` | Body: `Invoer`. Draait de regelstromen en WET direct. Geeft `Analyse` met `status: "regels-klaar"` |
-| POST | `/api/analyses/:id/ai` | Draait het **volgende stuk** AI-werk en geeft de bijgewerkte `Analyse`. Herhaald aanroepen tot `status` `"klaar"` of `"klaar-zonder-ai"` is. Optionele body `{ "alles": true }` draait alles in één aanroep (alleen de lokale server) |
-| GET | `/api/analyses/:id` | De huidige `Analyse` |
-| POST | `/api/analyses/:id/suggesties/:sid/beoordeling` | Body `{ "oordeel": "correct" \| "incorrect", "door": "naam", "toelichting"?: "…" }` |
-| POST | `/api/analyses/:id/suggesties/:sid/aanpassing` | Body `{ "tekst": "…", "door": "naam", "toelichting"?: "…" }`. Bewaart de aanpassing, draait de controle op bronsteun opnieuw en zet de eis bij Individuele eisen |
-| POST | `/api/analyses/:id/suggesties/:sid/opnieuw` | Body `{ "toelichting": "waarom het fout was", "door": "naam" }`. Analyseert **alleen deze suggestie** opnieuw, met de reden van de ambtenaar als terugkoppeling. Andere oordelen blijven staan |
-| GET | `/api/analyses/:id/eisen` | Individuele eisen: elke suggestie met oordeel `correct` of `aangepast`, genummerd E-01… |
-| GET | `/api/analyses/:id/pve?formaat=json\|md\|csv\|doc` | PvE-export. `csv` = conformiteitenlijst per eis; `doc` = HTML die Word kan openen |
-
-## Principes van de oude stroom
-
-- **De selectie gaat met vaste regels.** Welke catalogus-eisen gelden, bepalen de regels van de site (`CS.sjabloon`, op
-  SEAL-niveau, tendersoort en gegevenssoorten) en de gepubliceerde niveautabel van de VNG. Geen taalmodel kiest of
-  schrapt iets.
-- **Elke suggestie draagt haar bron.** Een citaat telt alleen als bron als de exacte tekst (na normalisatie van witruimte,
-  koppeltekens en aanhalingstekens) in het opgeslagen brondocument staat. AI-kandidaten waarvan het citaat niet gevonden
-  wordt, bereiken de ambtenaar niet; ze staan in de boom als "verworpen".
-- **Metis is alleen een signaal.** Zijn kansen bepalen de volgorde van beoordelen en zetten vlaggen. Ze keuren nooit iets
-  goed, schrappen niets en wijzigen niets.
-- **Elke stap wordt vastgelegd** met wie besliste: `Regel`, `Chat-LLM`, `Metis`, `Ambtenaar`, `Inkoper`. De redeneerboom
-  wordt uit die vastlegging gebouwd, niet uit het verhaal van het model zelf.
-
-## Types van de oude stroom
-
-### Invoer (wat de inkoper aanlevert: SEAL + FUNC)
-
-```json
-{
-  "naam": "Enterprise Service Bus",
-  "organisatie": "Gemeente Hilversum",
-  "seal": "seal4",
-  "sealHerkomst": "Eigen risicoafweging (Eis 3 in de leidraad)",
-  "func": {
-    "omschrijving": "Gehost integratieplatform dat koppelingen routeert, transformeert en logt; leverancier bouwt en beheert de koppelingen.",
-    "tendersoort": "ict-integratie",
-    "leveringsmodel": "saas",
-    "onderdeel": "kernsysteem",
-    "persoonsgegevens": true,
-    "gegevenssoorten": ["persoonsgegevens", "wettelijk"],
-    "koppelingen": 25,
-    "waarde": 790000,
-    "looptijdMaanden": 41,
-    "bestuurslaag": "gemeente",
-    "kritikaliteit": "kern",
-    "bbn": "BBN2"
-  }
-}
-```
-
-| Veld | Waarden | Verplicht |
-|---|---|---|
-| `seal` | `seal0` … `seal4` | ja. Het systeem bepaalt dit nooit |
-| `sealHerkomst` | vrije tekst: DACC-matrix, ATLAS-profiel, eigen risicoafweging, … | nee, maar wel zichtbaar in de boom |
-| `func.omschrijving` | tekst die de aankoop beschrijft | nee |
-| `func.tendersoort` | een `id` uit `CS.tendersoorten` (`/api/opties`) | nee |
-| `func.leveringsmodel` | `saas`, `paas`, `iaas`, `on-premise`, `hosting`, `maatwerk` | ja |
-| `func.onderdeel` | `kernsysteem`, `module` | nee (standaard `kernsysteem`) |
-| `func.persoonsgegevens` | waar of onwaar | ja |
-| `func.gegevenssoorten` | id's uit `CS.regels.gegevenssoorten`: `openbaar`, `wettelijk`, `persoonsgegevens`, `bijzonder`, `staatsgeheim`. De twee soorten persoonsgegevens vragen `func.persoonsgegevens: true` | nee |
-| `func.waarde` | euro excl. btw, over de hele looptijd. Een JSON-getal of een tekst zoals `790000`, `790000,50` of `790.000,50` | nee (nodig voor de waarschuwingen over proportionaliteit) |
-| `func.bestuurslaag` | `gemeente`, `provincie`, `waterschap`, `rijk` | ja (GIBIT of ARBIT/ARVODI, cloudbeleid van het Rijk) |
-| `func.kritikaliteit` | `kritiek`, `kern`, `ondersteunend` | nee |
-| `func.bbn` | `BBN1`, `BBN2`, `BBN3` (beveiligingsniveau uit de BIV-classificatie) | nee. Zonder dit merkt de VNG-stroom haar onderdelen als "BBN onbekend: ambtenaar beslist" |
-
-### Analyse
-
-```json
-{
-  "id": "an_7f3c9a",
-  "aangemaakt": "2026-12-09T16:02:11.000Z",
-  "bijgewerkt": "2026-12-09T16:03:40.000Z",
-  "invoer": { "…": "Invoer zoals verstuurd" },
-  "status": "regels-klaar | ai-bezig | klaar | klaar-zonder-ai",
-  "voortgang": { "stap": "verificatie | extra | signalen | klaar", "gedaan": 12, "totaal": 40 },
-  "ai": {
-    "beschikbaar": false,
-    "reden": "Geen GREENPT_API_KEY ingesteld; AI-stappen niet gedraaid.",
-    "chatModel": "glm-5.3",
-    "signaalModel": "metis",
-    "impact": { "energieWh": 0.0, "co2Gram": 0.0, "aanroepen": 0, "invoerTokens": 0, "uitvoerTokens": 0 },
-    "fouten": { "verificatie": 0, "extra": 0, "signalen": 0 }
-  },
-  "wet": [ "WetRegel" ],
-  "suggesties": [ "Suggestie" ],
-  "weggelaten": [ "Weggelaten" ],
-  "boom": "Knoop",
-  "log": [ "Stap" ],
-  "samenvatting": {
-    "kandidaten": 194, "voorgesteld": 107, "weggelaten": 87,
-    "letterlijkInBron": 40, "onderbouwdMetCitaat": 15, "geenBron": 9,
-    "aiVoorstellen": 3, "aiVerworpen": 1,
-    "open": 107, "correct": 0, "incorrect": 0, "aangepast": 0
-  }
-}
-```
-
-`ai.impact` telt op wat GreenPT per aanroep meldt: energie (Wh), CO₂ (gram) en tokens (`invoerTokens`/`uitvoerTokens`, afwezig tot de eerste live aanroep en in mock-modus). `aanroepen` is het aantal echte modelaanroepen; één verificatie-aanroep dekt tot 8 suggesties, dus elk van haar logstappen draagt `impact.aandeel` (1/n) van die aanroep. Een volledige run voor Hilversum is ongeveer 100 aanroepen, 150k invoertokens, 12k uitvoertokens en 13,5 Wh.
-
-`ai.fouten` loopt op per `/ai`-stuk. `verificatie` telt batches met minstens één mislukt of ontbrekend resultaat, `extra` is 1 als de stap met extra voorstellen mislukte, en `signalen` telt suggesties waarvan de signaalcontrole mislukte of niets teruggaf. Oudere analyses kunnen deze tellers missen. De UI moet waarschuwen als een teller boven 0 staat, ook bij status `klaar`.
-
-### Suggestie
-
-Dit is de oude analysestroom. Haar `signalen` met `relevantie` en `bronSteunt` hebben een andere vorm dan de
-Metis-kansen bij een Meetbaar. Gebruik deze vormen niet door elkaar.
-
-```json
-{
-  "id": "vng:G11",
-  "stroom": "regel",
-  "catalogus": "vng-cloud",
-  "titel": "EU/EER-jurisdictie of gelijkwaardig beschermingsniveau",
-  "tekst": "Data en dienstverlening vallen onder Europese wetgeving of gelijkwaardige bescherming.",
-  "soort": "wens",
-  "bewijs": { "wat": "Contract", "sterkte": 2, "moment": "bij inschrijving" },
-  "aanleiding": ["FUNC"],
-  "reden": "Gewenst bij BBN2 (VNG §4.3) en geldt voor SaaS (toepassingsgebied Algemeen).",
-  "bron": {
-    "bronId": "vng-handreiking-cloud-2026",
-    "titel": "VNG Handreiking Eisen aan gemeentelijke Cloudvoorzieningen",
-    "versie": "juli 2026 (concept na marktconsultatie)",
-    "url": "https://vng.nl/sites/default/files/2026-07/handreiking-cloud-voor-gemeenten.pdf",
-    "opgehaald": "2026-12-09",
-    "plaats": "Bijlage PvE, G11",
-    "citaat": "Data en dienstverlening vallen onder Europese wetgeving of gelijkwaardige bescherming.",
-    "verificatie": "letterlijk-in-bron",
-    "gevondenDoor": "catalogus"
-  },
-  "uitleg": null,
-  "signalen": {
-    "bron": "niet-gedraaid",
-    "relevantie": null,
-    "bronSteunt": null,
-    "vlaggen": []
-  },
-  "controles": [
-    { "code": "of-gelijkwaardig", "ernst": "waarschuwing", "tekst": "Verwijst naar een norm zonder 'of gelijkwaardig'.", "wet": "Aw 2012 art. 2.76 lid 2–4" }
-  ],
-  "beoordeling": { "status": "open", "door": null, "op": null, "toelichting": null, "geschiedenis": [] },
-  "volgorde": 7
-}
-```
-
-| Veld | Waarden |
-|---|---|
-| `id` | Blijft gelijk bij opnieuw draaien: `vng:<ID>`, `sjabloon:<artikel-id>`, `ai:<hash van het citaat>` |
-| `stroom` | `regel` (catalogus en regels) of `ai` (extra kandidaat van het chatmodel; label die als "AI-voorstel") |
-| `catalogus` | `vng-cloud`, `sjabloon` (de eigen contractteksten van de site), `ai` |
-| `soort` | `knock-out eis`, `wens`, `geschiktheidseis`, `uitvoeringsvoorwaarde`, `contractbepaling` |
-| `bewijs.sterkte` | 1 zelfverklaring · 2 contractuele toezegging · 3 document · 4 test/demonstratie · 5 onafhankelijke audit/certificaat |
-| `bewijs.moment` | `bij inschrijving`, `na voorlopige gunning`, `tijdens contract` |
-| `aanleiding` | welke invoer haar opriep: `SEAL`, `FUNC`, `WET` |
-| `bron.verificatie` | `letterlijk-in-bron` (de eistekst zelf staat in de bron; bij een sjabloonartikel moet elk lid kloppen en komt het getoonde citaat uit het eerste lid) · `onderbouwd-met-citaat` (er is een letterlijke ondersteunende passage gevonden; de eistekst is daarvan afgeleid) · `geen-bron-gevonden` · `niet-gecontroleerd` (de controle loopt nog of is mislukt; een mislukking draagt `bron.reden`) |
-| `bron.gevondenDoor` | `catalogus`, `regel` (zoeken op exacte tekst met vaste regels), `chat-llm` |
-| `signalen.bron` | `metis`, `mock` (alleen de offline demomodus) of `niet-gedraaid` (met `reden`); `signalen.model` noemt het model dat antwoordde |
-| `signalen.relevantie`, `signalen.bronSteunt` | kans 0–1 van Metis, of `null` |
-| `signalen.vlaggen[]` | `{ "code": "merk" \| "niet-toetsbaar" \| "kennis-ipv-prestatie" \| "nationaliteit", "vraag": "…", "kans": 0.83 }` |
-| `controles[]` | Vaste WET-controles: `merk`, `of-gelijkwaardig`, `nationaliteit`, `proportionaliteit`, `kennis-ipv-prestatie`. `ernst`: `waarschuwing`, of `let-op` (een sjabloonclausule die een audit, certificaat of soevereiniteit noemt bij een kleine waarde of een module: het systeem leest alleen de clausuletekst) |
-| `beoordeling.status` | `open`, `correct`, `incorrect`, `aangepast`, `opnieuw-geanalyseerd` (terug bij de ambtenaar na opnieuw draaien) |
-| `volgorde` | Volgorde van beoordelen. Met signalen van Metis of de mock eerst de gevlagde en onzekerste, anders de volgorde van de catalogus |
-
-Mislukt de verificatie tijdens `/opnieuw`, dan blijft de status `incorrect`, zodat de UI een nieuwe poging kan aanbieden. De afgewezen bron en uitleg worden bij de huidige suggestie gewist. De nieuwe regel in `beoordeling.geschiedenis` houdt de oude bron en uitleg vast en noteert `heranalyseFout: { reden, afgewezenPassageId }` (`afgewezenPassageId` mag null zijn). Slaagt de verificatie en mislukt de signaalcontrole, dan blijft de nieuwe bron staan en is `signalen` `niet-gedraaid`, met reden.
-
-### Weggelaten (altijd met reden)
-
-```json
-{ "kandidaatId": "sjabloon:soc-continuiteit-zorg", "titel": "Continuïteit van zorg", "catalogus": "sjabloon",
-  "reden": "Deze eis geldt niet bij deze tendersoort.", "wie": "Regel" }
-```
-
-### WetRegel (WET, aangeleverd door het systeem)
-
-```json
-{ "id": "aw-1.10", "groep": "proportionaliteit | specificaties | ondergrens",
-  "titel": "Proportionaliteit", "regel": "Eisen staan in redelijke verhouding tot het voorwerp van de opdracht.",
-  "bron": { "bronId": "aanbestedingswet-2012", "plaats": "art. 1.10 lid 1", "citaat": "…", "url": "…", "gecontroleerdOp": "2026-12-09" },
-  "uitkomst": "Opdrachtwaarde € 790.000 ligt boven de Europese drempel voor decentrale overheden (€ 216.000)." }
-```
-
-### Knoop (redeneerboom)
-
-```json
-{ "id": "k1", "label": "Aanvraag: Enterprise Service Bus, SEAL-4", "soort": "aanvraag", "wie": "Inkoper",
-  "status": null, "detail": "…", "ref": null, "kinderen": [ "Knoop" ] }
-```
-
-`soort`: `aanvraag`, `bronnen`, `bron`, `kandidaten`, `kandidaat`, `stap`, `uitkomst`, `groep`.
-`wie`: `Regel`, `Chat-LLM`, `Metis`, `Ambtenaar`, `Inkoper`, of `null` bij groepsknopen.
-`ref`: een suggestie-id, zodat de UI van de boom naar de suggestie kan springen.
-Het eerste niveau noemt altijd **elke** cataloguskandidaat (voorgesteld en weggelaten), zodat niets ongezien verdwijnt.
-
-`label` "geen geverifieerde bron" = goedgekeurd door de ambtenaar terwijl het systeem geen geverifieerd citaat vond.
-Suggesties kunnen ook `eisLabel` en `eisNotitie` dragen (gezet door een aanpassing) en `bronHint` (de bron in vrije tekst uit de catalogus).
-
-### Stap (regel in het log)
-
-```json
-{ "nr": 17, "tijd": "2026-12-09T16:02:12.004Z", "wie": "Chat-LLM", "actie": "verificatie",
-  "kandidaatId": "sjabloon:exit-plan", "uitkomst": "Citaat gevonden in GIBIT 2025 art. 29.1",
-  "model": "glm-5.3", "impact": { "energieWh": 0.22, "co2Gram": 0.017, "invoerTokens": 1260, "uitvoerTokens": 227, "aandeel": 0.125 } }
-```
-
-| `actie` | Wat het vastlegt |
-|---|---|
-| `invoer` | Keuzes voor SEAL en FUNC van de inkoper |
-| `selectie` | Waarom een cataloguskandidaat is voorgesteld of weggelaten |
-| `wet` | De toegepaste wettelijke regels |
-| `controle` | Vaste controles die een waarschuwing of aandachtspunt gaven |
-| `bronnencontrole` | De letterlijke broncontrole als het corpus niet beschikbaar is |
-| `passages-zoeken` | Het ophalen van bronpassages voor AI-werk |
-| `verificatie` | De AI-verificatie en haar uitkomst |
-| `citaatcontrole` | Een controle op exacte tekst van een voorgesteld citaat |
-| `extra-voorstellen` | De uitkomst van het zoeken naar extra AI-voorstellen |
-| `extra-verworpen` | Een extra voorstel waarvan het citaat niet gevonden is. Draagt `titel` en `citaat` |
-| `extra` | Een overgeslagen extra fase of een mislukking zonder logregel `extra-voorstellen` |
-| `signalen` | De signaalcontrole van Metis of de mock en haar uitkomst |
-| `beoordeling` | Het oordeel van de ambtenaar |
-| `aanpassing` | De aanpassing van een suggestie door de ambtenaar |
-| `opnieuw` | Het verzoek van de ambtenaar om één suggestie opnieuw te analyseren |
-
-Een stap die niet kon draaien, heeft een `uitkomst` die begint met "niet gedraaid" of "niet-gedraaid", plus de reden.
-
-### Individuele eis (`/eisen`)
-
-```json
-{ "nr": "E-01", "suggestieId": "vng:G11", "titel": "…", "tekst": "…", "soort": "knock-out eis",
-  "bewijs": { "wat": "Contract", "sterkte": 2, "moment": "bij inschrijving" },
-  "bron": { "…": "zoals in Suggestie" },
-  "label": "bron geverifieerd | aangepast door ambtenaar | eigen tekst, geen bron | geen geverifieerde bron",
-  "goedgekeurdDoor": "naam", "goedgekeurdOp": "2026-12-09T16:10:00.000Z" }
-```
-
 ## Draaien
 
 - Lokaal: `cd systeem && npm start` → http://localhost:8787 levert `site/` en `/api/*`. Met `-- --mock` zonder sleutel en netwerk.
-- Proefrun zonder server: oude stroom `npm run proef -- casussen/hilversum-esb.json`; meetbaar `npm run proef:meetbaar -- --casus zaaksysteem-saas --mock`.
-- GreenPT: zet `GREENPT_API_KEY` in `systeem/.env` (nooit committen). Zonder sleutel werkt de oude stroom wel voor regels,
-  controles op exacte citaten, WET, boom, beoordeling en export (AI-stappen heten dan "niet gedraaid"); `POST /api/meetbaar`
-  geeft 503. Het model komt uit `GREENPT_CHAT_MODEL`, anders `deepseek-v4.1-flash-1017` (het model van de live opnames); voor beide stromen hetzelfde.
-- Gehost *(kan veranderen)*: één Cloudflare Worker die `site/` en `/api/*` levert, beoordelingen in D1 (analyses en
-  meetbaar-resultaten in dezelfde tabel, uit elkaar gehouden door het voorvoegsel `mb_`), de sleutel als Worker-geheim.
+- Proefrun zonder server: `npm run proef:meetbaar -- --casus zaaksysteem-saas --mock`.
+- GreenPT: zet `GREENPT_API_KEY` in `systeem/.env` (nooit committen). Zonder sleutel geeft `POST /api/meetbaar` 503.
+  Het model komt uit `GREENPT_CHAT_MODEL`, anders `deepseek-v4.1-flash-1017` (het model van de live opnames).
+- Gehost *(kan veranderen)*: één Cloudflare Worker die `site/` en `/api/*` levert, beoordelingen in D1 (de tabel heet
+  `analyses` om historische redenen; resultaten krijgen het voorvoegsel `mb_`), de sleutel als Worker-geheim.
 
 ## Meetbaar (v1, 10 dec 2026): gekozen clausules meetbaar maken
 
@@ -352,7 +103,7 @@ Bij `--alleen-metis` komt ook `metisToegevoegd` (tijdstip) op de opname, bij `--
 | `casus.naam` | hoogstens 200 tekens | ja |
 | `casus.organisatie` | hoogstens 200 tekens | nee |
 | `casus.bestuurslaag` | `gemeente`, `provincie`, `waterschap`, `rijk`. Mag ook in `func.bestuurslaag`; staan ze er allebei, dan moeten ze gelijk zijn | ja |
-| `casus.func` | de velden van "Invoer" (oude stroom, `func.…`), `omschrijving` hoogstens 4000 tekens. `leveringsmodel` en `persoonsgegevens` zijn verplicht, omdat de wettelijke plichten ervan afhangen | ja |
+| `casus.func` | `leveringsmodel` (`saas`, `paas`, `iaas`, `on-premise`, `hosting`, `maatwerk`, verplicht) en `persoonsgegevens` (boolean, verplicht) voor de wettelijke plichten; optioneel `omschrijving` (hoogstens 4000 tekens), `tendersoort`, `onderdeel` (`kernsysteem`, `module`), `gegevenssoorten` (`openbaar`, `wettelijk`, `persoonsgegevens`, `bijzonder`, `staatsgeheim`), `koppelingen`, `waarde` (euro excl. btw), `looptijdMaanden`, `bestuurslaag`, `kritikaliteit` (`kritiek`, `kern`, `ondersteunend`), `bbn` (`BBN1`, `BBN2`, `BBN3`) | ja |
 | `casus.func` (feiten) | `ingangsdatum`, `verlengingen: { aantal, maanden }`, `arrondissement`, `facturering`, `aansprakelijkheidAfwijking`: komen in de open plekken van de aanbestedingsfeiten | nee |
 | `casus.selectie.niveau` | geheel getal 0–4 | ja |
 | `casus.selectie.niveauHerkomst` | waar het niveau vandaan komt, hoogstens 1000 tekens | ja |
@@ -569,7 +320,6 @@ Aanbestedingen worden per aanbesteding geteld, niet per document: documenten met
 
 ### Metis-kansen en signalen bij een Meetbaar
 
-Dit is een andere vorm dan `Suggestie.signalen` in de oude stroom. Hier geen `relevantie` of `bronSteunt`.
 Metis (GreenPT `/v1/systemone`) beoordeelt per grootheid alle gecontroleerde kandidaten samen. De vraag per kandidaat
 is `Past kandidaat n ("waarde") bij de open plek?`, met criteria `true` (zelfde onderwerp, waarde daarvoor bedoeld)
 en `false` (ander onderwerp, andere partij of ander doel, of waarde niet daarvoor bedoeld).

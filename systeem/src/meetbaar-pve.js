@@ -1,8 +1,16 @@
 // PvE uit een Meetbaar: per clausule de definitieve tekst met de ingevulde waarden. Open plekken blijven zichtbaar,
-// met wie ze moet invullen. Export als JSON, CSV en Markdown. Pure functies; hergebruikt csvCel en DISCLAIMER van pve.js.
+// met wie ze moet invullen. Export als JSON, CSV en Markdown. Pure functies.
 // Portable core: geen node:-imports.
-import { csvCel, DISCLAIMER } from './pve.js';
 import { invulling } from './meetregels.js';
+
+export const DISCLAIMER = 'Concept. Niet juridisch getoetst.';
+
+export function csvCel(w) {
+  let t = String(w ?? '');
+  // Voorkomt formule-uitvoering in Excel, ook na voorafgaande witruimte of een nieuwe regel.
+  if (/^\s*[=+\-@]/.test(t) || /^[\t\r\n]/.test(t)) t = `'${t}`;
+  return /[;"\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+}
 
 // Namen zoals in het CSF zelf (eu-csf-2025, p. 3); dezelfde lijst als in opbouw.js.
 const SEAL_NAMEN = ['No Sovereignty', 'Jurisdictional Sovereignty', 'Data Sovereignty', 'Digital Resilience', 'Full Digital Sovereignty'];

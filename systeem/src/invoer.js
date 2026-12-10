@@ -1,4 +1,4 @@
-// Validatie van de invoer van de inkoper (SEAL + FUNC), zie CONTRACT.md, tabel "Invoer".
+// Validatie van de casusinvoer van de inkoper (SEAL + FUNC), zie CONTRACT.md.
 // Geeft alleen de bekende velden terug (witte lijst): onbekende of ongewenste velden worden niet doorgegeven.
 
 export const SEAL_NIVEAUS = ['seal0', 'seal1', 'seal2', 'seal3', 'seal4'];
@@ -91,7 +91,7 @@ export function valideer(invoer, bekend = {}) {
   if (f.tendersoort != null && f.tendersoort !== '') {
     if (typeof f.tendersoort !== 'string') fout('func.tendersoort', 'De tendersoort moet een id uit de lijst met tendersoorten zijn.');
     else if (bekend.tendersoorten && !bekend.tendersoorten.includes(f.tendersoort)) {
-      fout('func.tendersoort', `Onbekende tendersoort "${f.tendersoort}". Gebruik een id uit /api/opties.`);
+      fout('func.tendersoort', `Onbekende tendersoort "${f.tendersoort}".`);
     }
   }
 
