@@ -12,7 +12,7 @@ is('gekozen + afgevallen = 141', s.eisen.length + s.alleAfvallers.length === 141
 is('elke gekozen eis heeft een bron', s.eisen.every(function (e) { return String(e.bron).trim(); }));
 is('elke afgevallen eis heeft een reden', s.alleAfvallers.every(function (a) { return String(a.reden || '').trim(); }));
 var h = CS.eisenRapport.html(st, false);
-['Bron:', 'Eisen die voor deze tender niet gelden', 'Verantwoording I.', 'Verantwoording II.', 'Verantwoording III.', 'Verantwoording IV.', 'Welke oplossingen passen', 'Gemeente Den Haag', 'Demo:'].forEach(function (t) {
+['Bron:', 'Eisen uit de database die niet zijn gekozen', 'Verantwoording I.', 'Verantwoording II.', 'Verantwoording III.', 'Verantwoording IV.', 'Welke oplossingen passen', 'Gemeente Den Haag', 'Demo:'].forEach(function (t) {
   is('rapport bevat "' + t + '"', h.indexOf(t) >= 0);
 });
 is('Word-bestand is een zip', (function () { var b = CS.eisenRapport.docxBytes(st); return b && b[0] === 0x50 && b[1] === 0x4b; })());
@@ -21,7 +21,7 @@ is('huisstijl Den Haag', CS.eisenRapport.huisstijl(st).kleur === '238541' && CS.
 var HSDB = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'database', 'huisstijlen.json'), 'utf8'));
 is('huisstijl gelijk aan database/huisstijlen.json (kleur, letter) met bron per waarde', Object.keys(HSDB).every(function (n) {
   var org = n === 'Rijksoverheid' ? 'Ministerie van BZK' : n, h = CS.eisenRapport.huisstijl({ aankoop: { organisatie: org, organisatieGroep: n === 'Rijksoverheid' ? 'ministerie' : 'gemeente' } }), d = HSDB[n];
-  return h.naam === n && h.kleur === d.kleur && h.kleur2 === d.kleur2 && h.font === d.font && h.fontKop === d.font_kop && d.bron_per_waarde.kleur.bron && d.bron_per_waarde.font.bron && d.logo === 'geen';
+  return h.naam === n && h.kleur === d.kleur && h.kleur2 === d.kleur2 && h.font === d.font && h.fontKop === d.font_kop && d.bron_per_waarde.kleur.bron && d.bron_per_waarde.font.bron && /^logos\/.+\.svg$/.test(d.logo) && d.bron_per_waarde.logo.url;
 }));
 var a = CS.eisenRapport.selectie(st), b = CS.eisenRapport.selectie(st);
 is('deterministisch', JSON.stringify(a.ruw) === JSON.stringify(b.ruw));
@@ -60,7 +60,7 @@ is('BAG en GGD-HN: zelfde niveau, andere set', bag.niveau.eis === 2 && bag.eisen
 // Contracttekst: geen open invulvelden {{...}} en contractbijlagen zonder nummer ervoor (vraag Octavian: "waar komt bijlage 4 vandaan").
 var vol = CS.eisenRapport.html(st, true);
 is('contracttekst zonder {{...}}', vol.indexOf('{{') < 0 && vol.indexOf('SEAL-3 (Technological Sovereignty)') >= 0);
-is('contractbijlagen A-F niet genummerd', /<ul class="r-eisen r-bijlagen">/.test(vol) && !/<ol class="r-eisen"><li><strong>Bijlage A/.test(vol));
+is('contractbijlagen A-F niet genummerd', /class="r-eisen r-artikelen r-bijlagen"/.test(vol) && !/Artikel \d+: Bijlage A/.test(vol));
 
 // Contractopmaak naar echte conceptovereenkomsten (TenderNed): Den Haag, Amsterdam, Rijk.
 ['Den Haag', 'Amsterdam', 'Rijksoverheid'].forEach(function (n) {
@@ -70,3 +70,14 @@ is('contractbijlagen A-F niet genummerd', /<ul class="r-eisen r-bijlagen">/.test
 is('geen opmaak voor organisatie zonder voorbeeldstuk', CS.contractOpmaak.voor('Rotterdam', {}) === null);
 is('kenmerk vast per tender', CS.contractOpmaak.kenmerk('Den Haag', 'X', 2026) === CS.contractOpmaak.kenmerk('Den Haag', 'X', 2026));
 if (fout) { console.log(fout + ' test(s) mislukt'); process.exit(1); } else console.log('alle tests geslaagd');
+
+// Zetspiegel van het Word-contract gelijk aan database/huisstijlen.json (gemeten in echte TenderNed-stukken).
+(function () {
+  var db = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'database', 'huisstijlen.json'), 'utf8'));
+  Object.keys(db).forEach(function (org) {
+    var z = db[org].zetspiegel, src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'eisenrapport.js'), 'utf8');
+    var m = JSON.parse(src.match(/var ZET = (\{.*\});/)[1])[org];
+    if (!z || !m || m.grootte !== z.grootte_pt || m.regel !== z.regel_pt || m.na !== z.na_pt || m.marge.boven !== z.marge_cm.boven) { console.log('MISLUKT zetspiegel ' + org); process.exitCode = 1; }
+  });
+  console.log('zetspiegel gelijk aan database');
+})();
