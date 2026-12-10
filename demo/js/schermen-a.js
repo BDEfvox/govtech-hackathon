@@ -320,6 +320,7 @@
     return '' +
       '<div class="veld">' +
       '<label class="veld__label" for="aankoop-organisatie">Voor welke organisatie werkt u?</label>' +
+      '<p class="veld__hint">In deze demo hebben het Ministerie van Binnenlandse Zaken en Koninkrijksrelaties, de gemeente Amsterdam en de gemeente Den Haag een goed sjabloon. We raden aan een van deze te kiezen.</p>' +
       '<div class="org-tegels" role="group" aria-label="Soort organisatie">' + orgTegels() + '</div>' +
       '<label class="verborgen" for="aankoop-organisatie-soort">Soort organisatie</label>' +
       '<select class="keuze verborgen" id="aankoop-organisatie-soort" tabindex="-1" aria-hidden="true">' + soortOpties() + '</select>' +
@@ -352,7 +353,11 @@
       K_VRAGEN.map(function (q) {
         return '<div class="veld"><label class="veld__label" for="aankoop-' + q[0] + '">' + esc(q[1]) + '</label><select class="keuze" id="aankoop-' + q[0] + '" data-b="' + q[0] + '"><option value="">Weet ik niet (gebruikelijk voor deze soort)</option>' +
           K_ANTW.map(function (o) { return '<option value="' + o[0] + '"' + (Number(b[q[0]]) === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></div>';
-      }).join('') + '</fieldset>';
+      }).join('') +
+      // Derde laag V: vervangbaarheid (Octavian 10 dec 11:08). Alleen verhogen; leeg = gebruikelijk voor deze soort.
+      '<div class="veld"><label class="veld__label" for="aankoop-V">Hoe lang duurt het om over te stappen naar een andere aanbieder?</label><select class="keuze" id="aankoop-V"><option value="">Weet ik niet (gebruikelijk voor deze soort)</option>' +
+      [1, 2, 3, 4].map(function (n) { var l = (CS.matrix && CS.matrix.vLabel) || {}; return '<option value="' + n + '"' + (Number(a.vAntwoord) === n ? ' selected' : '') + '>' + esc(l[n] || String(n)) + '</option>'; }).join('') + '</select></div>' +
+      '</fieldset>';
   }
   // Optioneel vak voor context en richtlijnen (wens Octavian 10 dec). Gaat mee in de tender met motivering.
   function richtlijnenVeld(a) {
@@ -369,17 +374,23 @@
     var lijst = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
     if (!lijst.length) return '';
     var html = tenderOpties(a);
-    return '<div class="veld"><label class="veld__label" for="aankoop-tender">Waarvoor is de tender?</label>' +
+    var goed = (CS.tendersoortenKeuze || []).map(function (t) { return t.label || t.naam || t.id; });
+    var uitleg = goed.length ? '<div class="veld__hint" id="aankoop-tender-uitleg">Voor deze demo zijn alleen genoeg tenders verzameld voor ' + goed.length +
+      ' van de ' + lijst.length + ' soorten inkoop. Die staan bovenaan de lijst, onder \u2018Genoeg tenders verzameld voor deze demo\u2019. ' +
+      '<details class="veld__meer"><summary>Welke soorten?</summary>' + esc(goed.join(', ')) + '.</details></div>' : '';
+    return '<div class="veld"><label class="veld__label" for="aankoop-tender">Waarvoor is de tender?</label>' + uitleg +
       '<select class="keuze" id="aankoop-tender">' + html + '</select></div>' + tenderVeldRest(a);
   }
   // Eigen soort organisatie eerst; soorten van andere overheden onderaan.
   function tenderOpties(a) {
-    var lijst = Array.isArray(CS.tendersoortenKeuze) && CS.tendersoortenKeuze.length ? CS.tendersoortenKeuze : (Array.isArray(CS.tendersoorten) ? CS.tendersoorten : []);
-    // Een gekozen soort buiten de keuzelijst (bijv. uit een eerder bewaarde sessie) blijft zichtbaar.
-    if (a && a.tender && !lijst.some(function (t) { return t.id === a.tender; })) lijst = lijst.concat((CS.tendersoorten || []).filter(function (t) { return t.id === a.tender; }));
+    // Octavian 10 dec 10:58: alle soorten blijven kiesbaar; de soorten met genoeg verzamelde tenders (veel-data.js) staan bovenaan.
+    var lijst = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
+    var goed = CS.veelData ? CS.veelData.geldt : function () { return false; };
+    var GOED = 'Genoeg tenders verzameld voor deze demo';
     var groepen = [], per = {};
+    if (lijst.some(function (t) { return goed(t.id); })) { per[GOED] = []; groepen.push(GOED); }
     lijst.forEach(function (t) {
-      var g = t.groep || '';
+      var g = goed(t.id) ? GOED : (t.groep || '');
       if (!per[g]) { per[g] = []; groepen.push(g); }
       per[g].push(t);
     });
@@ -387,7 +398,8 @@
     var eigen = /ministerie|rijk|zbo|agentschap|uitvoering/.test(og) ? 'Rijk-specifiek' : /provincie|waterschap/.test(og) ? 'Provincie en waterschap' : '';
     var ander = ['Rijk-specifiek', 'Provincie en waterschap'].filter(function (g) { return g !== eigen; });
     if (og) {
-      groepen = (eigen ? [eigen] : []).concat(groepen.filter(function (g) { return g !== eigen && ander.indexOf(g) < 0; }), groepen.filter(function (g) { return ander.indexOf(g) >= 0; }));
+      var rest = groepen.filter(function (g) { return g !== GOED; });
+      groepen = (per[GOED] ? [GOED] : []).concat(eigen && per[eigen] ? [eigen] : [], rest.filter(function (g) { return g !== eigen && ander.indexOf(g) < 0; }), rest.filter(function (g) { return ander.indexOf(g) >= 0; }));
     }
     var html = '<option value="">Kies</option><option value="anders"' + (a.tender === 'anders' ? ' selected' : '') + '>Anders</option>';
     groepen.forEach(function (g) {
@@ -702,6 +714,7 @@
       });
       el.addEventListener('change', function (e) {
         if (e.target && e.target.name === 'aankoop-kritikaliteit') { a.kritikaliteit = e.target.value; a.kritikaliteitGekozen = true; bewaar(app); return; }
+        if (e.target && e.target.id === 'aankoop-V') { a.vAntwoord = Number(e.target.value) || 0; bewaar(app); return; }
         if (e.target && e.target.getAttribute && e.target.getAttribute('data-b')) {
           a.bScores = Object.assign({}, a.bScores || {}); var w = Number(e.target.value);
           if (w) a.bScores[e.target.getAttribute('data-b')] = w; else delete a.bScores[e.target.getAttribute('data-b')];

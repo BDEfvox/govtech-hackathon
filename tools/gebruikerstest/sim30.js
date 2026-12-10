@@ -1,6 +1,7 @@
 const { chromium, devices } = require('playwright');
 const fs=require('fs');
-const URL='file://'+(process.env.SITE||'/home/claude/repo/demo/dist/index.html');
+const URL='file://'+(process.env.SITE||require('path').resolve(__dirname,'../../demo/dist/index.html'));
+// 10 dec: aangepast aan de demo na PR 87 (downloads via er-dl, eerst per eis aftekenen door een jurist).
 // tijdschatting (aanname): 12 s lezen per scherm, 3 s per klik, 6 s per keuzelijst, 20 s zoeken in een lange lijst (>40 opties), 0,3 s per getypt teken, 15 s per foutmelding
 const P = require('./personas.js');
 const IRRELEVANT={gemeente:/^(rijk|prov|ws)-/,ministerie:/^(soc|prov|ws|fys-(afval|riolering|groen|parkeren|woz|verlichting))-?/,provincie:/^(rijk|ws|soc)-/,waterschap:/^(rijk|prov|soc)-/,uitvoering:/^(soc|prov|ws)-/,veiligheidsregio:/^(rijk|prov|ws|soc)-/};
@@ -46,7 +47,7 @@ const IRRELEVANT={gemeente:/^(rijk|prov|ws)-/,ministerie:/^(soc|prov|ws|fys-(afv
     // stap 2 gegevens
     if(per.eerstFout){ await klik('#knop-volgende'); await fout(); }
     const d=per.data;
-    if(d.soort==='snel'){ for(let i=0;i<4;i++){ const h=await p.$eval('main h1',x=>x.innerText).catch(()=>''); r.koppen=(r.koppen||[]).concat(h); if(/contractsjablonen|eisen|rapport/i.test(h)&&await p.$('[data-actie="er-word"]')) break; await klik('#knop-volgende'); await fout(); await scherm(); } }
+    if(d.soort==='snel'){ for(let i=0;i<4;i++){ const h=await p.$eval('main h1',x=>x.innerText).catch(()=>''); r.koppen=(r.koppen||[]).concat(h); if(/contractsjablonen|eisen|rapport/i.test(h)&&await p.$('[data-actie="er-dl"]')) break; await klik('#knop-volgende'); await fout(); await scherm(); } }
     else {
     if(d.soort==='plak'){ await p.selectOption('#aanleveren-bron-keuze','computer'); sec(6); await klik('text=Liever plakken?'); await p.fill('#aanleveren-plak',d.kolommen.join('\n')); sec(5); }
     else if(d.soort==='upload'){ await p.selectOption('#aanleveren-bron-keuze','computer'); sec(6); await p.setInputFiles('#aanleveren-bestand','/home/claude/sim/zaken.xlsx'); sec(10); await p.waitForTimeout(600); }
@@ -57,18 +58,19 @@ const IRRELEVANT={gemeente:/^(rijk|prov|ws)-/,ministerie:/^(soc|prov|ws|fys-(afv
     }
     await scherm();
     // stap 3 controle, stap 4 indeling
-    for(let i=0;i<3;i++){ const h=await p.$eval('main h1',x=>x.innerText).catch(()=>''); if(await p.$('[data-actie="er-word"]')) break; if(per.terug&&i===1){await klik('#knop-vorige');await scherm();await klik('#knop-volgende')} await klik('#knop-volgende'); await fout(); await scherm(); }
+    for(let i=0;i<3;i++){ const h=await p.$eval('main h1',x=>x.innerText).catch(()=>''); if(await p.$('[data-actie="er-dl"]')) break; if(per.terug&&i===1){await klik('#knop-vorige');await scherm();await klik('#knop-volgende')} await klik('#knop-volgende'); await fout(); await scherm(); }
    }
-   if(per.casus){ for(let i=0;i<4;i++){ const h=await p.$eval('main h1',x=>x.innerText).catch(()=>''); if(await p.$('[data-actie="er-word"]')) break; await klik('#knop-volgende'); await scherm(); } }
+   if(per.casus){ for(let i=0;i<4;i++){ const h=await p.$eval('main h1',x=>x.innerText).catch(()=>''); if(await p.$('[data-actie="er-dl"]')) break; await klik('#knop-volgende'); await scherm(); } }
    const h=await p.$eval('main h1',x=>x.innerText).catch(()=>'');
-   r.resultaat=!!(await p.$('[data-actie="er-word"]')); r.eindkop=h;
+   r.resultaat=!!(await p.$('[data-actie="er-dl"]')); r.eindkop=h;
    if(r.resultaat){
      const m=await p.evaluate(()=>{const t=document.querySelector('main').innerText;return {seal:(t.match(/SEAL-niveau voor deze tender: (\d)/)||[])[1]||(/Geen SEAL-niveau nodig/.test(t)?'geen':undefined),eisen:(t.match(/(\d+) eisen passen/)||[])[1],woorden:t.split(/\s+/).length,knoppen:[...document.querySelectorAll('main button')].filter(b=>b.offsetParent).length,leeg:[...document.querySelectorAll('main button')].filter(b=>b.offsetParent&&!b.innerText.trim()&&!b.getAttribute('aria-label')).length,redteam:/redteam/i.test(t),logo:(document.querySelector('.er-rapport, .rapport')||document.body).innerText.slice(0,0)}});
      Object.assign(r,m);
      r.rapportKop=await p.evaluate(()=>{const t=document.querySelector('main').innerText;const i=t.indexOf('Rapport: niveau');return t.slice(i,i+120).replace(/\s+/g,' ')});
      sec(30);
-     try{ const [dl]=await Promise.all([p.waitForEvent('download',{timeout:8000}),p.click('[data-actie="er-word"]')]); r.word=(await dl.suggestedFilename()); const pth=await dl.path(); r.wordKB=Math.round(fs.statSync(pth).size/1024); sec(5);}catch(e){r.word='MISLUKT '+e.message.split('\n')[0]}
-     await p.click('[data-actie="er-print"]'); await p.waitForTimeout(200); r.print=await p.evaluate(()=>window.__print); sec(3);
+     if(await p.$('#aft-naam')){ await p.fill('#aft-naam','Jurist '+per.naam); await klik('[data-actie="af-login"]'); } { let n=0; for(;;){ const k=await p.$('[data-actie="af-teken"]'); if(!k) break; await k.click(); n++; } r.afgetekend=n; sec(n*20); } /* jurist tekent elke eis apart af (ca. 20 s per eis, aanname) */
+     try{ const [dl]=await Promise.all([p.waitForEvent('download',{timeout:8000}),p.click('[data-actie="er-dl"] >> nth=0')]); r.word=(await dl.suggestedFilename()); const pth=await dl.path(); r.wordKB=Math.round(fs.statSync(pth).size/1024); sec(5);}catch(e){r.word='MISLUKT '+e.message.split('\n')[0]}
+     try{ const [dr]=await Promise.all([p.waitForEvent('download',{timeout:8000}),p.click('[data-actie="er-dl"]:has-text("Rapport")')]); r.print=1; r.rapport=dr.suggestedFilename(); sec(5);}catch(e){r.print=0; r.obs.push('rapport-download mislukt')} /* printen gaat nu via de download Rapport */
      if(per.nr===1) await p.screenshot({path:'res1.png',fullPage:false});
    }
   }catch(e){ r.obs.push('afgebroken: '+e.message.split('\n')[0]); }

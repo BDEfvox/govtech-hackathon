@@ -17,7 +17,7 @@ Stand 9 december 2026, avond. Criteria uit `docs/judging-criteria.md` van de cha
 | # | Criterium | Bewijs | Stand |
 |---|---|---|---|
 | S1 | Werkt voor verschillende soorten inkoop | Alle vier aangeleverde casussen: SaaS-module, licenties via reseller, hosting van 126 applicaties, vervanging van één applicatie met bijzondere gegevens. | Voldoet. Niveau per casus is een aanname van het team. |
-| S2 | Bruikbaar voor niet-technische gebruikers, ongeveer vijf minuten | Website zonder server (`site/dist/index.html`). | Niet gemeten met echte gebruikers. |
+| S2 | Bruikbaar voor niet-technische gebruikers, ongeveer vijf minuten | Website zonder server (`sites/wizard/dist/index.html`). | Niet gemeten met echte gebruikers. |
 | S3 | Dekking naast de DACC-bibliotheek | Niet zelf te toetsen: de DACC-bibliotheek is de controlelijst van de jury en is bewust niet gebruikt. | Jury toetst. |
 | S4 | Past bij GIBIT, VNG-cloudhandreiking, EU Cloud Sovereignty Framework; wettelijke ondergrens | SEAL-niveaus volgen het EU Cloud Sovereignty Framework; wettelijk-altijd-eisen vallen nooit af op scope (test `test_wettelijk_altijd_valt_nooit_af_op_scope_datasoort_of_voorwaarde`). | Inhoudelijk niet door een jurist getoetst. |
 | S5 | Bibliotheek en regels los van de interface onderhoudbaar | Regels in YAML; `maak_casussen.py` schrijft de casussen opnieuw; een wijziging in `selectie.yaml` of `eisen.yaml` verandert de uitkomst en de tests laten zien welke (bijv. `test_kern_patronen_vangen_nieuwe_eisen_automatisch`). | Voldoet. |
@@ -46,18 +46,18 @@ SEAL-3 (aanname: bijzondere persoonsgegevens, wettelijke taak). 79 eisen gekozen
 |---|---|---|---|
 | C1 | Levensvatbaarheid open source | `levensvatbaarheid/beoordeel.py`, `regels.json` (vaste drempels), drie voorbeelden in `levensvatbaarheid/voorbeelden/`; ook als bijlage B in het printrapport. | Voldoet. Drempels zijn een aanname van het team. |
 | C2 | Koppeling Volwassenheidsmodel DACC | Samengevoegd via PR 27. | Voldoet als koppeling; niet door DACC getoetst. |
-| C3 | Meerdere organisaties tegelijk | Exit-eisen zijn kern-eisen (forensische casus, meerdere GGD'en); consensus bij classificeren (`site/tests/test_consensus.js`). | Deels: geen aparte uitvoer voor gezamenlijke inkoop. |
+| C3 | Meerdere organisaties tegelijk | Exit-eisen zijn kern-eisen (forensische casus, meerdere GGD'en); consensus bij classificeren (`sites/wizard/tests/test_consensus.js`). | Deels: geen aparte uitvoer voor gezamenlijke inkoop. |
 | C4 | Vertaling classificatietoets naar K1-K4 en D1-D4 | Eigen matrix en vaste K- en D-tabel per soort: `seal-formule/MATRIX-K-D.md`, `seal-formule/kd-per-soort.yaml`. Niets uit de niet-openbare DACC-matrix. | Voorstel; definities wachten op het team. |
 | C5 | Landingsplaatsen per SVB-profiel | `docs/landingszones.md` (PR 25). | Voldoet. |
-| C6 | Eén keer vastleggen, meerdere keren verantwoorden | `site/js/register.js` (Cbw/NIS2, Wwke, AVG, bestuursrapportage), `site/tests/test_register.js`; bijlage A in het printrapport. | Voldoet. |
+| C6 | Eén keer vastleggen, meerdere keren verantwoorden | `sites/wizard/js/register.js` (Cbw/NIS2, Wwke, AVG, bestuursrapportage), `sites/wizard/tests/test_register.js`; bijlage A in het printrapport. | Voldoet. |
 
 ## Meting 10 december 2026, 00:45
 
 Gemeten op `main` (90c8300) plus concept-PR 40 (site en rapporten) en PR 41 (deck).
 
-- 45 van 45 Python-tests in `contracten/regels/` slagen; alle `site/tests/test_*.js` slagen.
+- 45 van 45 Python-tests in `contracten/regels/` slagen; alle `sites/wizard/tests/test_*.js` slagen.
 - Deck en pitchtekst (PR 41): alleen verwijzingen naar de DACC-matrix ("niet gebruikt"), geen inhoud.
-- **Gat in de demo (PR 40):** het printrapport van de ambtenaarsite toont geen bron per eis en geen afgevallen eisen met reden, terwijl `CS.selectie.selecteer` beide levert (`site/js/eenvoudig.js`, functies `eisenlijst` en het rapport, hoofdstuk 4). M2 en M3 zijn in de repo voldaan (casussen, `eisen.yaml`), maar niet in wat de jury bij de demo ziet. Doorgegeven aan de Front-end-thread; alleen uitvoer, geen nieuwe invoer. **Gedicht 10 december, 01:10** in de demo-site (PR 46, commit 779855b): bron per eis en een hoofdstuk "Eisen die niet gelden" met reden, op het scherm, in het printrapport en in Word. Let op: in de demo komt GGD HN met de K×D-matrix op SEAL-3 uit; het M1-bewijs (twee casussen met SEAL-2, andere eisenset) geldt voor `selecteer.py` en de casusbestanden.
+- **Gat in de demo (PR 40):** het printrapport van de ambtenaarsite toont geen bron per eis en geen afgevallen eisen met reden, terwijl `CS.selectie.selecteer` beide levert (`sites/wizard/js/eenvoudig.js`, functies `eisenlijst` en het rapport, hoofdstuk 4). M2 en M3 zijn in de repo voldaan (casussen, `eisen.yaml`), maar niet in wat de jury bij de demo ziet. Doorgegeven aan de Front-end-thread; alleen uitvoer, geen nieuwe invoer. **Gedicht 10 december, 01:10** in de demo-site (PR 46, commit 779855b): bron per eis en een hoofdstuk "Eisen die niet gelden" met reden, op het scherm, in het printrapport en in Word. Let op: in de demo komt GGD HN met de K×D-matrix op SEAL-3 uit; het M1-bewijs (twee casussen met SEAL-2, andere eisenset) geldt voor `selecteer.py` en de casusbestanden.
 - **Open, alleen het team:** de repository is privé. Openbaar maken en PR 40 en 41 mergen kan alleen Octavian.
 
 ## Meting 10 december 2026, 01:15
@@ -73,7 +73,7 @@ Gemeten op `main` (6b27e4c) plus deze toets (PR 43). Demo-site: concept-PR 46 (s
 
 ## Meting 10 december 2026, 01:45
 
-Demo: `demo/` op `main` (PR 46). Zes voorbeelden met één klik (`index.html#voorbeeld=...`).
+Demo: `sites/demo/` op `main` (PR 46). Zes voorbeelden met één klik (`index.html#voorbeeld=...`).
 
 | Voorbeeld | Niveau | Eisen gekozen / afgevallen |
 |---|---|---|
@@ -90,3 +90,23 @@ Demo: `demo/` op `main` (PR 46). Zes voorbeelden met één klik (`index.html#voo
 - **S2:** 30 gesimuleerde gebruikers (PR 52): ronde 1 29 van 30, geschatte tijd mediaan 2,9 min, langste 3,2 min; volgens de site-thread na herstel 30 van 30. Schatting met vaste aannames, geen meting met mensen.
 - **M1, ook op SEAL-2:** BAG 68 en GGD Hollands Noorden 62 eisen, gelijk aan `selecteer.py`; een site-test bewaakt dat (9fbfa21).
 - Printrapport: 6 A4 (was 14).
+
+## Stand voor de jury, 10 december 2026, 10:00
+
+Demo: gepubliceerd artifact, bron op branch `claude/project-thread-njo9rl` (4772a44, na PR 80, 82 en 85). Nog niet op `main`.
+
+| Voorbeeld (startscherm) | Niveau | Eisen gekozen / niet gekozen |
+|---|---|---|
+| Nieuw zaaksysteem (Den Haag) | SEAL-3 | 78 / 69 |
+| Kantoorautomatisering voor een ministerie | SEAL-3 | 78 / 69 |
+| Hosting en applicatiebeheer (126 applicaties) | SEAL-3 | 75 / 72 |
+| Standaardsoftware via een reseller (GGD HN) | SEAL-2 | 68 / 79 |
+
+Via de link `#voorbeeld=`: BAG 74 / 73 (SEAL-2), forensische geneeskunde 68 / 79 (SEAL-3). Totaal 147 eisen, waarvan 6 concept-eisen uit gelezen tenders.
+
+- **M1:** zaaksysteem en kantoorautomatisering hebben hetzelfde niveau en aantal, maar andere artikelen (bijvoorbeeld escrow en open standaarden tegenover melden van datalekken) **[gemeten]**. Op SEAL-2: BAG 74 tegen GGD HN 68.
+- **M2:** elk artikel toont waarom, bewijs, proportionaliteit, in hoeveel van 42 gelezen tenders het staat, en de bron als link.
+- **M3:** "Eisen uit de database die niet zijn gekozen (69)", elk met reden.
+- **X1:** een jurist tekent elke eis af voordat de tender te downloaden is; wijzigingen en aftekeningen in een log.
+- **S2, open:** de gebruikerstest met 30 personen (PR 52) is gedaan op een eerdere versie. Opnieuw gedraaid op 4772a44: het script loopt vast op gewijzigde knoppen, en bij Rijk-organisaties staat een JavaScript-fout in de console. Doorgegeven aan de site-thread; het deck noemt de test niet meer.
+- **Open:** het printrapport is 73 A4.
