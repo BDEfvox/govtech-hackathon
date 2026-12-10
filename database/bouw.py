@@ -228,24 +228,8 @@ def site_js(con):
             + json.dumps(data, ensure_ascii=False, sort_keys=True) + ';\n})(typeof globalThis !== \'undefined\' ? globalThis : this);\n')
 
 
-def huisstijlen_json(con):
-    """Huisstijlen in de vorm van HUISSTIJL in demo/js/eisenrapport.js (sleutel = naam zonder 'Gemeente')."""
-    uit = {}
-    for (js,) in con.execute('SELECT json FROM organisaties ORDER BY id'):
-        o = json.loads(js)
-        sleutel = o['naam'].replace('Gemeente ', '').replace(' (ministerie)', '')
-        m = re.search(r'zetelende te (.+?), te dezen', o['partij']) or re.search(r'gevestigd te (.+?), te dezen', o['partij'])
-        uit[sleutel] = {'kleur': o['kleur']['hex'], 'kleur2': o['kleur'].get('hex2', o['kleur']['hex']), 'font': o['lettertype']['word'],
-                        'web': ', '.join(dict.fromkeys([o['lettertype']['word'], 'Arial', 'sans-serif'])), 'adres': m.group(1) if m else o['plaats'],
-                        'vertegenwoordiger': o['partij'], 'voorwaarden': 'ICT: %s. Overig: %s.' % (o['voorwaarden']['ict'], o['voorwaarden']['overig']),
-                        'status': {'kleur': o['kleur']['status'], 'voorwaarden': o['voorwaarden']['status']},
-                        'bronnen': [b['url'] for b in o['bronnen']]}
-    return json.dumps(uit, ensure_ascii=False, indent=2, sort_keys=True) + '\n'
-
-
 def uitvoer(con):
     res = {os.path.join(CSV, k): v for k, v in csv_teksten(con).items()}
-    res[os.path.join(HIER, 'huisstijlen.json')] = huisstijlen_json(con)
     res[SITE_JS] = site_js(con)
     return res
 

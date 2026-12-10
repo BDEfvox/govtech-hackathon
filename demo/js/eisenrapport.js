@@ -31,16 +31,17 @@
     if (voor && o.toLowerCase().indexOf(voor.toLowerCase()) !== 0) return voor + ' ' + o;
     return o;
   }
-  // Kleuren en letter: gemeten op de eigen website (PR 40, 10 dec 2026). Adres, partijzin en inkoopvoorwaarden:
-  // contracten/huisstijlen.json (Zakelijk, PR 51) met bronnen; "aanname" staat daar per veld.
+  // Kleuren en letter: officiele bronnen per waarde in database/huisstijlen.json (10 dec 2026): huisstijlhandboek of
+  // design tokens van de organisatie zelf, en de letter van eigen aanbestedingsstukken op TenderNed. Geen logo's: hergebruik niet toegestaan.
+  // Adres, partijzin en inkoopvoorwaarden: database/organisaties.yaml (PR 51).
   var HUISSTIJL = {
-    'Den Haag': { kleur: '1160A0', kleur2: '1C8641', font: 'TheSans', web: 'TheSans, Arial, sans-serif',
+    'Den Haag': { kleur: '238541', kleur2: '1260A1', font: 'Georgia', fontKop: 'Arial', web: 'Georgia, "Times New Roman", serif', webKop: 'Arial, sans-serif',
       partij: 'De gemeente Den Haag, zetelende te 2511 BT Den Haag aan het Spui 70, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe aangewezen door de burgemeester op grond van artikel 171 Gemeentewet en artikel 10:3 Algemene wet bestuursrecht, hierna te noemen: "Opdrachtgever";',
       voorwaarden: 'ICT: GIBIT 2023 (voor alle ICT-opdrachten, ongeacht het bedrag). Overig: VNG Model Algemene Inkoopvoorwaarden 2024; boven de drempel ARIV-2026 (leveringen) en ARVODI-2025 (diensten); UAV 2012 voor werken.' },
-    'Amsterdam': { kleur: '004699', kleur2: 'EC0000', font: 'Amsterdam Sans', web: '"Amsterdam Sans", Arial, sans-serif',
+    'Amsterdam': { kleur: 'EC0000', kleur2: '004699', font: 'Corbel', web: 'Corbel, Arial, sans-serif',
       partij: 'De gemeente Amsterdam, zetelende te 1011 PN Amsterdam aan de Amstel 1, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe gemachtigd door de burgemeester op grond van artikel 171 Gemeentewet, hierna te noemen: "Opdrachtgever";',
       voorwaarden: 'ICT: [CONTROLEREN: ICT-voorwaarden Amsterdam; voorstel GIBIT 2025]. Overig: Algemene Inkoopvoorwaarden Gemeente Amsterdam (leveringen en diensten).' },
-    'Purmerend': { kleur: '00365F', kleur2: '007C57', font: 'Cantarell', web: 'Cantarell, Arial, sans-serif',
+    'Purmerend': { kleur: '00365F', kleur2: '007C57', font: 'Corbel', web: 'Corbel, Arial, sans-serif',
       partij: 'De gemeente Purmerend, zetelende te 1441 DM Purmerend aan de Purmersteenweg 42, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe gemachtigd door de burgemeester op grond van artikel 171 Gemeentewet, hierna te noemen: "Opdrachtgever";',
       voorwaarden: 'ICT: [CONTROLEREN: voorstel GIBIT 2025]. Overig: [CONTROLEREN: voorstel VNG Model Algemene Inkoopvoorwaarden 2024].' },
     'Rotterdam': { kleur: '00811F', kleur2: '00811F', font: 'Arial', web: 'Arial, sans-serif',
@@ -64,7 +65,7 @@
   }
   function huisstijl(state) {
     var sl = huisstijlSleutel(state), h = HUISSTIJL[sl] || {};
-    return { eigen: !!sl, naam: sl, kleur: h.kleur || '154273', kleur2: h.kleur2 || h.kleur || '154273', font: h.font || 'Calibri', web: h.web || '',
+    return { eigen: !!sl, naam: sl, kleur: h.kleur || '154273', kleur2: h.kleur2 || h.kleur || '154273', font: h.font || 'Calibri', fontKop: h.fontKop || h.font || 'Calibri', web: h.web || '', webKop: h.webKop || '',
       partij: (dbOrg(sl) || {}).partij || h.partij || '',
       sjabloon: dbOrg(sl) ? 'contracten/organisaties/' + dbOrg(sl).id + '-sjabloon-seal' : '',
       voorwaarden: (dbOrg(sl) && dbOrg(sl).voorwaarden ? 'ICT: ' + dbOrg(sl).voorwaarden.ict + '. Overig: ' + dbOrg(sl).voorwaarden.overig + '.' : '') || h.voorwaarden || (groepVan(state) === 'gemeente' ? '[CONTROLEREN: voorstel GIBIT 2025 en VNG Model Algemene Inkoopvoorwaarden 2024]' : '[CONTROLEREN: ARBIT-2022 of de eigen inkoopvoorwaarden]') };
@@ -89,12 +90,13 @@
     var toegestaan = lijst(((CS.selectieregels || {}).selectie || {}).datasoorten);
     var ds = CS.tenderNiveau.soorten(state).filter(function (d) { return toegestaan.indexOf(d) >= 0; });
     var t = aankoop(state).tender;
+    var ef = CS.tenderNiveau.effectief(state) || { niveau: v.eis, voorgesteld: v.eis, afwijkt: false };
     var r;
-    try { r = CS.selectie.selecteer({ niveau: v.eis, tender: t && t !== 'anders' ? [t] : [], datasoorten: ds, scope: aankoop(state).scope ? [aankoop(state).scope] : [] }); } catch (e) { return null; }
+    try { r = CS.selectie.selecteer({ niveau: ef.niveau, tender: t && t !== 'anders' ? [t] : [], datasoorten: ds, scope: aankoop(state).scope ? [aankoop(state).scope] : [] }); } catch (e) { return null; }
     var eisen = lijst(r.gekozen).map(function (g) {
       var e = eisVan(g.id) || {};
       return { id: g.id, titel: g.titel, hoofdstuk: e.hoofdstuk || 'Overig', reden: g.reden || e.reden || '', bron: g.bron || e.bron || '',
-        wettelijk: !!g.wettelijk_altijd, kern: !!g.kern, tekst: lijst(e.tekst) };
+        wettelijk: !!g.wettelijk_altijd, kern: !!g.kern, tekst: lijst(e.tekst), niveaus: lijst(e.niveaus) };
     });
     var geen = !!(CS.tenderNiveau.geenIct && CS.tenderNiveau.geenIct(state));
     if (geen) {
@@ -109,12 +111,146 @@
       var ids = {}; eisen.forEach(function (e) { ids[e.id] = true; });
       r = { gekozen: lijst(r.gekozen).filter(function (g) { return ids[g.id]; }), afvallers: weg.concat(lijst(r.afvallers)), klasse: r.klasse, applicaties: r.applicaties };
     }
+    var ap = pasToe(state, eisen, r, ef.niveau);
+    eisen = ap.eisen; r = ap.ruw;
+    v = Object.assign({}, v, { eis: ef.niveau, voorgesteld: ef.voorgesteld, afwijkt: ef.afwijkt, reden: ef.reden, wie: ef.wie, uitleg: v.uitleg });
     return { niveau: v, ruw: r, eisen: eisen, geenIct: geen, afvallers: lijst(r.afvallers).filter(function (a) { return a.zichtbaar; }), alleAfvallers: lijst(r.afvallers) };
   }
+
+  // ---------------------------------------------------------------- aanpassen met reden (workflowstap 7)
+  // Een eis weghalen of toevoegen kan alleen met een soort en een toelichting. Soort 'tender': geldt alleen voor deze tender.
+  // Soort 'systeem': fout in het systeem; dat gaat later als voorstel naar het Kantoor (nog niet gebouwd).
+  // Stap 5: een eis die uit het SEAL-niveau volgt wint van een functionele eis, dus niet weg met reden 'tender'.
+  var SOORTEN = { tender: 'Alleen voor deze tender', systeem: 'Fout in het systeem (moet overal anders)' };
+  var AP_VOORVOEGSEL = 'cs-aanpassen-v1:';
+  var apReserve = {};
+  function apNorm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function apSleutel(state) { return AP_VOORVOEGSEL + apNorm(aankoop(state).organisatie) + '|' + apNorm(aankoop(state).tender) + '|' + apNorm(aankoop(state).naam); }
+  function apLeeg() { return { weg: [], toegevoegd: [] }; }
+  function apSchoon(d) {
+    var u = apLeeg();
+    if (d && typeof d === 'object') { u.weg = lijst(d.weg).filter(function (x) { return x && x.id; }); u.toegevoegd = lijst(d.toegevoegd).filter(function (x) { return x && x.id && x.tekst; }); }
+    return u;
+  }
+  function ap(state) {
+    if (!state) return apLeeg();
+    if (!state.eisAanpassingen) {
+      var ruw = null, k = apSleutel(state);
+      try { ruw = root.localStorage.getItem(k); } catch (e) { ruw = apReserve[k] || null; }
+      if (ruw == null) ruw = apReserve[k] || null;
+      var d = null; try { d = ruw ? JSON.parse(ruw) : null; } catch (e2) { d = null; }
+      state.eisAanpassingen = apSchoon(d);
+    }
+    return state.eisAanpassingen;
+  }
+  function apBewaar(state) {
+    var k = apSleutel(state), t = JSON.stringify(ap(state));
+    apReserve[k] = t;
+    try { root.localStorage.setItem(k, t); } catch (e) { /* geblokkeerd: alleen in dit tabblad */ }
+  }
+  // Volgt de eis uit het SEAL-niveau? Dan wint hij van een functionele eis (stap 5).
+  function volgtUitSeal(e, niveau) {
+    if (!e) return false;
+    return niveau >= 2 && (!!e.kern || !!e.wettelijk || lijst(e.niveaus).length < 5);
+  }
+  function wieTekst(w) { w = String(w == null ? '' : w).trim(); return w || 'ambtenaar'; }
+  function controleReden(soort, toelichting) {
+    if (!SOORTEN[soort]) return 'Kies eerst waarom u deze eis aanpast.';
+    if (!String(toelichting == null ? '' : toelichting).trim()) return 'Vul een toelichting in. Zonder toelichting mag een eis niet worden aangepast.';
+    return '';
+  }
+  function weghalen(state, id, soort, toelichting, wie) {
+    var f = controleReden(soort, toelichting);
+    if (f) return { ok: false, fout: f };
+    var s = selectie(state), e = s && s.eisen.filter(function (x) { return x.id === id; })[0];
+    if (!e) return { ok: false, fout: 'Deze eis staat niet in de lijst.' };
+    if (soort === 'tender' && volgtUitSeal(e, s.niveau.eis)) return { ok: false, fout: 'Deze eis volgt uit SEAL-' + s.niveau.eis + ' en wint van een functionele eis. Weghalen kan alleen als fout in het systeem.' };
+    var a = ap(state);
+    if (a.weg.filter(function (x) { return x.id === id; })[0]) return { ok: false, fout: 'Deze eis is al weggehaald.' };
+    a.weg.push({ id: id, titel: e.titel, soort: soort, reden: String(toelichting).trim(), door: wieTekst(wie), datum: new Date().toISOString().slice(0, 10) });
+    apBewaar(state);
+    return { ok: true };
+  }
+  function toevoegen(state, tekst, soort, toelichting, wie) {
+    tekst = String(tekst == null ? '' : tekst).trim();
+    if (!tekst) return { ok: false, fout: 'Schrijf eerst de eis die u wilt toevoegen.' };
+    var f = controleReden(soort, toelichting);
+    if (f) return { ok: false, fout: f };
+    var a = ap(state), n = 1;
+    a.toegevoegd.forEach(function (x) { var m = /^extra-(\d+)$/.exec(x.id); if (m) n = Math.max(n, Number(m[1]) + 1); });
+    a.toegevoegd.push({ id: 'extra-' + n, tekst: tekst, soort: soort, reden: String(toelichting).trim(), door: wieTekst(wie), datum: new Date().toISOString().slice(0, 10) });
+    apBewaar(state);
+    return { ok: true };
+  }
+  function terugzetten(state, id) {
+    var a = ap(state), n = a.weg.length + a.toegevoegd.length;
+    a.weg = a.weg.filter(function (x) { return x.id !== id; });
+    a.toegevoegd = a.toegevoegd.filter(function (x) { return x.id !== id; });
+    apBewaar(state);
+    return a.weg.length + a.toegevoegd.length < n;
+  }
+  function pasToe(state, eisen, r, niveau) {
+    var a = ap(state);
+    if (!a.weg.length && !a.toegevoegd.length) return { eisen: eisen, ruw: r };
+    var weg = {}; a.weg.forEach(function (x) { weg[x.id] = x; });
+    var afv = lijst(r.afvallers).slice(), gek = [];
+    var rest = eisen.filter(function (e) {
+      var x = weg[e.id];
+      if (!x) return true;
+      afv.push({ id: e.id, titel: e.titel, regel: 'weggehaald', groep: 'weggehaald', zichtbaar: true, kern: !!e.kern,
+        reden: SOORTEN[x.soort] + ': ' + x.reden + ' (' + wieTekst(x.door) + ', ' + (x.datum || '') + ')' + (x.soort === 'systeem' ? ' [Voorstel voor het Kantoor]' : '') });
+      return false;
+    });
+    var gid = {}; rest.forEach(function (e) { gid[e.id] = true; });
+    gek = lijst(r.gekozen).filter(function (g) { return gid[g.id]; });
+    a.toegevoegd.forEach(function (x) {
+      var titel = x.tekst.length > 90 ? x.tekst.slice(0, 87) + '...' : x.tekst;
+      rest.push({ id: x.id, titel: titel, hoofdstuk: 'Toegevoegd door de organisatie', reden: SOORTEN[x.soort] + ': ' + x.reden, bron: 'Toegevoegd door ' + wieTekst(x.door) + ' op ' + (x.datum || ''),
+        wettelijk: false, kern: false, tekst: [x.tekst], niveaus: [], extra: true });
+      gek.push({ id: x.id, titel: titel, reden: SOORTEN[x.soort] + ': ' + x.reden, bron: 'Toegevoegd door ' + wieTekst(x.door), kern: false, opmerking: 'Toegevoegd door de organisatie' + (x.soort === 'systeem' ? ' [Voorstel voor het Kantoor]' : '') });
+    });
+    return { eisen: rest, ruw: { gekozen: gek, afvallers: afv, klasse: r.klasse, applicaties: r.applicaties } };
+  }
+  function aanpasHtml(state) {
+    var a = ap(state), h = '';
+    if (!a.weg.length && !a.toegevoegd.length) return '';
+    function rij(x, wat, tekst) {
+      return '<li><strong>' + wat + ':</strong> ' + esc(tekst) + '<br><span class="r-klein">' + esc(SOORTEN[x.soort]) + '. Reden: ' + esc(x.reden) + ' Door: ' + esc(wieTekst(x.door)) + (x.datum ? ', ' + esc(x.datum) : '') + '.</span></li>';
+    }
+    h += '<h2>5. Aanpassingen met reden (' + (a.weg.length + a.toegevoegd.length) + ')</h2><p class="r-klein">Elke aanpassing heeft een reden en een naam. Zonder naam staat er ambtenaar.</p><ul class="r-afvallers">' +
+      a.weg.map(function (x) { return rij(x, 'Weggehaald', x.titel); }).join('') + a.toegevoegd.map(function (x) { return rij(x, 'Toegevoegd', x.tekst); }).join('') + '</ul>';
+    var sys = a.weg.filter(function (x) { return x.soort === 'systeem'; }).map(function (x) { return rij(x, 'Weghalen', x.titel); })
+      .concat(a.toegevoegd.filter(function (x) { return x.soort === 'systeem'; }).map(function (x) { return rij(x, 'Toevoegen', x.tekst); }));
+    if (sys.length) h += '<h3>Voorstel voor het Kantoor (volgende stap, nog niet gebouwd)</h3><p class="r-klein">Deze aanpassingen zijn een fout in het systeem en moeten overal anders. Het Kantoor beoordeelt ze straks. Nu gelden ze alleen in dit rapport.</p><ul class="r-afvallers">' + sys.join('') + '</ul>';
+    return h;
+  }
+  // Knoppen op het scherm (niet in print en Word).
+  function eisKnop(e, niveau, uid) {
+    var zwaar = volgtUitSeal(e, niveau);
+    return '<details class="er-aanpas print-verberg"><summary class="knop knop--link knop--klein">Weghalen</summary><div class="er-aanpas__vak" data-id="' + esc(e.id) + '">' +
+      (zwaar ? '<p class="r-klein"><strong>Deze eis volgt uit SEAL-' + niveau + ' en wint van een functionele eis.</strong> Weghalen kan alleen als fout in het systeem.</p>' : '') +
+      redenVelden(uid, zwaar) +
+      '<button type="button" class="knop knop--secundair knop--klein" data-actie="er-weg">Eis weghalen</button><p class="r-klein er-fout" role="alert" hidden></p></div></details>';
+  }
+  function redenVelden(uid, alleenSysteem) {
+    return '<fieldset class="er-reden"><legend class="r-klein">Waarom?</legend>' +
+      '<label class="radio"><input type="radio" name="' + uid + '" value="tender"' + (alleenSysteem ? ' disabled' : '') + '> ' + esc(SOORTEN.tender) + '</label> ' +
+      '<label class="radio"><input type="radio" name="' + uid + '" value="systeem"> ' + esc(SOORTEN.systeem) + '</label></fieldset>' +
+      '<label class="r-klein">Toelichting (verplicht)<br><textarea class="er-toelichting" rows="2"></textarea></label><br>' +
+      '<label class="r-klein">Wie past dit aan? (niet verplicht, anders ambtenaar)<br><input type="text" class="er-wie"></label><br>';
+  }
+  function toevoegHtml() {
+    return '<details class="er-aanpas print-verberg"><summary class="knop knop--secundair knop--klein">Eis toevoegen</summary><div class="er-aanpas__vak" data-nieuw="1">' +
+      '<label class="r-klein">De eis (vrije tekst)<br><textarea class="er-tekst" rows="3"></textarea></label><br>' + redenVelden('er-nieuw', false) +
+      '<button type="button" class="knop knop--secundair knop--klein" data-actie="er-toevoeg">Eis toevoegen</button><p class="r-klein er-fout" role="alert" hidden></p></div></details>';
+  }
+  function terugKnop(id) { return ' <button type="button" class="knop knop--link knop--klein print-verberg" data-actie="er-terug" data-id="' + esc(id) + '">Terugzetten</button>'; }
   var GEEN_ICT_HOOFDSTUK = { 'Algemeen': 1, 'Financieel en juridisch': 1, 'Specifiek voor deze tendersoort': 1 };
   var GEEN_ICT_EIS = { verwerkersrelatie: 1, doelbinding: 1, geheimhouding: 1, 'beveiliging-1': 1, incidenten: 1, meldplichten: 1, vernietiging: 1, 'bijlage-b': 1 };
   // Bronnen per eis uit de eisendatabase (database/, PR 51; js/eisendatabase.js is daar gegenereerd).
   var DBE = null, DBB = null;
+  // Korte wetnaam voor citaten die alleen een artikel noemen ("art. 28 lid 3").
+  var KORT = { avg: 'AVG', aw2012: 'Aanbestedingswet 2012', bw6: 'BW', cra: 'Cyberweerbaarheidsverordening', dataact: 'Data Act', nis2: 'NIS2-richtlijn' };
   function db() { return CS.eisendatabase || null; }
   function dbEis(id) {
     if (!db()) return null;
@@ -132,9 +268,12 @@
       var c = String(r.citaat || b.label || r.bron);
       if (r.bron === 'svb-atlas') c = 'SVB-maatregelenbibliotheek (concept) ' + c;
       else if (r.bron === 'esb') c = 'Aanbesteding Hilversum, ' + c.replace(/^ESB\s*/, '');
+      else if (/^art\./.test(c) && KORT[r.bron]) c = KORT[r.bron] + ' ' + c;
       if (gezien[c]) return; gezien[c] = true;
       uit.push({ tekst: c, url: b.url && !/^https:\/\/(www\.)?(tenderned\.nl|github\.com\/govtechnl\/onegov3-inkooptafel)\/?$/.test(b.url) ? b.url : '' });
     });
+    // Wet- en regelgeving eerst, SVB-concept daarna: op papier staan alleen de eerste twee.
+    uit = uit.filter(function (b) { return !/^SVB-/.test(b.tekst); }).concat(uit.filter(function (b) { return /^SVB-/.test(b.tekst); }));
     if (eigen) uit.push({ tekst: 'eigen afleiding projectteam, december 2026', url: '' });
     return uit;
   }
@@ -155,6 +294,109 @@
     if (eigen) delen.push('eigen afleiding projectteam, december 2026');
     var t = delen.join('; ');
     return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+  }
+  // Invulvelden in de eisteksten, zoals contracten/generator/maak.py ze vult.
+  var NIVEAUNAAM = { 0: 'No Sovereignty', 1: 'Jurisdictional Sovereignty', 2: 'Data Sovereignty', 3: 'Technological Sovereignty', 4: 'Full Digital Sovereignty' };
+  function vulIn(t, state, v) {
+    var kol = lijst(state && state.kolommen).map(function (k) { return k && k.naam; }).filter(Boolean);
+    return vulStandaard(String(t).replace(/\{\{\s*opdrachtgever\s*\}\}/g, opdrachtgever(state))
+      .replace(/\{\{\s*aankoop\s*\}\}/g, String(aankoop(state).naam || tenderLabel(state)).replace(/^Voorbeeld:\s*/, ''))
+      .replace(/\{\{\s*niveau\s*\}\}/g, 'SEAL-' + v.eis).replace(/\{\{\s*niveaunaam\s*\}\}/g, NIVEAUNAAM[v.eis] || '')
+      .replace(/\{\{\s*gegevens\s*\}\}/g, kol.length ? kol.join(', ') : '[INVULLEN: namen van de gegevens of kolommen]')
+      .replace(/\{\{\s*\w+\s*\}\}/g, '[INVULLEN]'), state, v);
+  }
+  // Invulvelden zoveel mogelijk vooraf invullen (wens Octavian 10 dec): standaardvoorstellen per SEAL-niveau,
+  // gebaseerd op GIBIT/ARBIT-gebruik en de Hilversumse leidraad (herstel 4 uur, 1 werkdag). Alles blijft CONCEPT;
+  // alleen wat alleen de leverancier of de ondertekenaar weet, blijft open.
+  function datumOver(maanden) {
+    var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + maanden);
+    return d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function vulStandaard(t, state, v) {
+    var n = v ? v.eis : 2, streef = v ? v.streef : n, k = Math.max(2, Math.min(4, n || 2));
+    var hs = huisstijl(state), rijk = groepVan(state) === 'ministerie' || hs.naam === 'Rijksoverheid';
+    var P = function (o) { return o[k]; };
+    var REGELS = [
+      [/voorstel (\d+)/, function (m) { return m[1]; }],
+      [/statutaire naam|statutair gevestigd te $|Kamer van Koophandel onder nummer $|tabel door Leverancier|exitplan van Leverancier/, '[in te vullen door Leverancier]'],
+      [/vertegenwoordigd door $/, '[naam en functie ondertekenaar]'],
+      [/looptijd/, '4 jaar, met verlengopties'],
+      [/niet binnen $/, P({ 2: '72', 3: '24', 4: '8' })],
+      [/voldoet binnen $/, '6'],
+      [/gaat in op $/, 'de dag na ondertekening'],
+      [/duurt $/, '4 jaar'],
+      [/overeenkomst $/, '2'],
+      [/verlengen met $/, '12'],
+      [/van toepassing: $/, hs.voorwaarden.replace(/\.$/, '')],
+      [/rechtbank $/, rijk ? 'Den Haag' : 'van het arrondissement waarin Opdrachtgever is gevestigd'],
+      [/het model $|organisatie: $/, rijk ? 'Model verwerkersovereenkomst Rijksoverheid' : 'VNG Standaard Verwerkersovereenkomst Gemeenten'],
+      [/geheim tot $/, P({ 2: '2', 3: '5', 4: '10' })],
+      [/boete van $/, null],
+      [/aan te vragen ten minste $|voor de wijziging|ten minste $(?=)/, null],
+      [/onverwijld, en uiterlijk binnen $/, P({ 2: '24', 3: '12', 4: '4' })],
+      [/dienst na een verstoring binnen $|hersteltijd van $|Hersteltijd: $/, P({ 2: '8 uur', 3: '4 uur', 4: '2 uur' })],
+      [/gegevensverlies van ten hoogste $|gegevensverlies: $/, P({ 2: '4 uur', 3: '1 uur', 4: '15 minuten' })],
+      [/herstelpunt van $/, P({ 2: '240', 3: '60', 4: '15' })],
+      [/Controle vindt plaats $/, P({ 2: '1', 3: '1', 4: '2' })],
+      [/per jaar, na $/, '10'],
+      [/herstelt bevindingen binnen $/, '20'],
+      [/geldt tot uiterlijk $/, datumOver(12)],
+      [/beschikbaarheid van ten minste $|Beschikbaarheid: $/, P({ 2: '99,5%', 3: '99,8%', 4: '99,9%' })],
+      [/verbeurt hij een boete van $/, '5%'],
+      [/Boete bij onderschrijding: $/, '5% van de maandvergoeding'],
+      [/maandvergoeding per $/, '0,1 procentpunt'],
+      [/tot een maximum van $/, '50%'],
+      [/werkdagen van $/, '8.00 tot 18.00 uur'],
+      [/bewaartermijn is $|bewaart de logs ten minste $/, '2'],
+      [/worden pas na $/, '7'],
+      [/beslist binnen $/, '4'],
+      [/kosteloos over|Gegevens binnen $/, '30 dagen'],
+      [/gedurende $/, '12'],
+      [/dienst binnen $/, '6 maanden'],
+      [/Unie binnen $|gebreken binnen $|nadat .{0,40}$|binnen $/, '30 dagen'],
+      [/factureert $/, 'per kwartaal achteraf, elektronisch (e-factuur)'],
+      [/is bepaald: $/, 'geen'],
+      [/maximum van $/, '3'],
+      [/ondergrens van $/, P({ 2: '€ 1.000.000', 3: '€ 2.500.000', 4: '€ 5.000.000' })],
+      [/cyberrisico's voor ten minste $|cyberrisico&#39;s voor ten minste $/, P({ 2: '€ 2.500.000', 3: '€ 5.000.000', 4: '€ 10.000.000' })],
+      [/per overtreding|boete van $|boete opleggen van $/, '€ 25.000'],
+      [/per gebeurtenis, of $|of $/, '10%'],
+      [/meldt dit ten minste $/, '30'],
+      [/ten minste $/, '12'],
+      [/prijsverhoging boven $/, '3%'],
+      [/inschrijver mag op $/, '2'],
+      [/of ten minste $/, '3'],
+      [/SEAL-$/, null],
+      [/gewicht van $/, '20%'],
+      [/uiterlijk $/, '10 werkdagen'],
+      [/proefmigratie van $/, 'een representatieve set van ten minste 10% van de Gegevens'],
+      [/Meetmethode: $/, 'externe monitoring die Opdrachtgever zelf kan inzien'],
+      [/genoemde: $/, 'geen'],
+      [/Helpdesk: $/, 'werkdagen 8.00 tot 18.00 uur'],
+      [/Storingsdienst: $/, '24 uur per dag, 7 dagen per week'],
+      [/Rapportage: $/, 'maandelijks'],
+      [/niveau 0: $/, 'versleuteld transport, toegangsbeheer, logging, patchbeheer'],
+      [/elk jaar op $/, '1 januari'],
+      [/afgelopen $/, '12']
+    ];
+    return String(t).replace(/(SEAL-)?\[(?:INVULLEN|CONTROLEREN)(?::\s*([^\]]*))?\]/g, function (m, seal, label, pos, heel) {
+      label = label || '';
+      var voor = heel.slice(Math.max(0, pos - 120), pos) + (seal || '');
+      if (seal) {
+        if (/startniveau/.test(label)) return 'SEAL-' + n;
+        if (/doelniveau/.test(label)) return 'SEAL-' + Math.min(4, Math.max(streef || n, n + 1));
+      }
+      if (/datum/.test(label) && /uiterlijk op $/.test(voor)) return (seal || '') + datumOver(24);
+      if (/^CONTROLEREN/.test(m.replace(/^SEAL-/, '').slice(1))) return m;
+      var mv = /voorstel (\d+)/.exec(label); if (mv) return (seal || '') + mv[1];
+      for (var i = 0; i < REGELS.length; i++) {
+        var r = REGELS[i];
+        if (r[1] === null) continue;
+        var w = r[0].exec(voor) || r[0].exec(label);
+        if (w) return (seal || '') + (typeof r[1] === 'function' ? r[1](w) : r[1]);
+      }
+      return m;
+    });
   }
   function hoofdstukken(eisen) {
     var volg = [], per = {};
@@ -183,7 +425,7 @@
     try {
       return CS.register.rapportages(CS.register.maak({
         context: { organisatie: opdrachtgever(state), tendersoort: aankoop(state).tender, naam: aankoop(state).naam || tenderLabel(state) },
-        profiel: { niveau: s.niveau.eis, voorstel: s.niveau.eis, onderbouwing: '' },
+        profiel: { niveau: s.niveau.eis, voorstel: s.niveau.voorgesteld, onderbouwing: s.niveau.afwijkt ? s.niveau.reden + ' (' + s.niveau.wie + ')' : '' },
         eisen: s.eisen.map(function (e) { return { id: e.id, regel: 'gekozen', eis: e.titel, bron: e.bron, reden: e.reden }; }),
         kantoor: [], nu: '2026-12-10T00:00:00Z'
       }));
@@ -199,21 +441,23 @@
     identificatienummer: 'BSN of ander identificatienummer', bijzonder: 'Bijzondere persoonsgegevens', staatsgeheim: 'Staatsgeheimen' };
 
   // ---------------------------------------------------------------- rapport (scherm, print en Word)
-  function html(state, metTekst) {
+  function html(state, metTekst, opties) {
+    var knoppen = !!(opties && opties.knoppen) && !metTekst;
     var s = selectie(state);
     if (!s) return '';
     var v = s.niveau, hs = huisstijl(state);
     var datum = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
-    var h = '<article class="e-rapport" style="--accent:#' + hs.kleur + ';--accent2:#' + hs.kleur2 + (hs.web ? ';font-family:' + esc(hs.web) : '') + '">' +
+    var h = '<article class="e-rapport" style="--accent:#' + hs.kleur + ';--accent2:#' + hs.kleur2 + (hs.web ? ';font-family:' + esc(hs.web) : '') + (hs.webKop ? ';--kopletter:' + esc(hs.webKop) : '') + '">' +
       '<header class="r-kop"><div class="r-org"><span class="r-logovak" aria-hidden="true"></span>' + esc(opdrachtgever(state)) + '</div><div class="r-stempel concept">Concept</div></header>' +
       '<h1>Beschermingsniveau en eisen</h1><p class="r-sub">' + esc(aankoop(state).naam || tenderLabel(state)) + ' &middot; ' + esc(datum) + '</p>' +
       (s.geenIct ? '<section class="r-uitkomst"><div class="r-getal"><small>SEAL</small>&ndash;</div><div><p><strong>Geen SEAL-niveau nodig: u koopt geen ICT-dienst in.</strong></p><p>De leverancier bewaart of beheert geen gegevens voor u. Alleen de algemene eisen en de eisen voor persoonsgegevens gelden.</p>' :
       '<section class="r-uitkomst"><div class="r-getal"><small>SEAL</small>' + v.eis + '</div><div><p><strong>Uw contract vraagt SEAL-niveau ' + v.eis + '.</strong>' +
-      (v.streef > v.eis ? ' Een aanbieder die SEAL-' + v.streef + ' haalt, krijgt extra punten bij de gunning.' : '') + '</p><p>' + esc(BETEKENIS[v.eis] || '') + '</p>') +
+      (v.streef > v.eis ? ' Een aanbieder die SEAL-' + v.streef + ' haalt, krijgt extra punten bij de gunning.' : '') + '</p><p>' + esc(BETEKENIS[v.eis] || '') + '</p>' + (v.afwijkt ? '<p><strong>Voorgesteld niveau: SEAL-' + v.voorgesteld + '. Gekozen niveau: SEAL-' + v.eis + '.</strong></p><p>Onderbouwing: ' + esc(v.reden) + ' Gekozen door: ' + esc(v.wie) + '.</p>' : '')) +
       '<p><strong>' + s.eisen.length + ' eisen</strong> in het contract, ' + s.alleAfvallers.length + ' eisen uit de bibliotheek van ' + (s.eisen.length + s.alleAfvallers.length) + ' vallen af met een reden.</p></div></section>' +
       '<h2>1. Waarom dit niveau</h2><ul>' + (s.geenIct ? ['De soort inkoop (' + tenderLabel(state) + ') is geen ICT-dienst. Krijgt de leverancier toch toegang tot uw systemen of gegevens, kies dan een soort ICT-inkoop.'] : lijst(v.uitleg)).map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>' +
       '<table class="r-tabel"><tr><th>Soort inkoop</th><td>' + esc(tenderLabel(state)) + '</td></tr><tr><th>Gegevens</th><td>' +
       esc(CS.tenderNiveau.soorten(state).map(function (d) { return SOORTLABEL[d] || d; }).join(', ') || 'geen gegevens opgegeven') + '</td></tr>' +
+      (v.afwijkt && !s.geenIct ? '<tr><th>Voorgesteld niveau</th><td>SEAL-' + v.voorgesteld + '</td></tr><tr><th>Gekozen niveau</th><td>SEAL-' + v.eis + '</td></tr><tr><th>Onderbouwing</th><td>' + esc(v.reden) + ' (' + esc(v.wie) + ')</td></tr>' : '') +
       (s.geenIct ? '' : '<tr><th>Matrix</th><td>Kritikaliteit K' + v.K + ', gegevens D' + v.D + '. De hoogste telt; SEAL-2 is de ondergrens.</td></tr>') + '</table>' +
       '<p class="r-klein">Niet hoger dan nodig: een hoger niveau kost geld en sluit aanbieders uit. Daarom kiezen wij het niveau dat bij deze inkoop past, niet standaard het hoogste.</p>';
     var zones = ((CS.bijlagen || {}).landingszones || {}).perNiveau || {};
@@ -224,14 +468,20 @@
         '<p class="r-klein">Dit gaat over soorten aanbieders, niet over een merk. Past geen enkele aanbieder alleen, dan mag een combinatie of consortium inschrijven.</p>';
     }
     h += '<h2>3. De eisen (' + s.eisen.length + ')</h2>' + hoofdstukken(s.eisen).map(function (g) {
-      return '<h3>' + esc(g.naam) + '</h3><ol class="r-eisen">' + g.eisen.map(function (e) {
-        return '<li><strong>' + esc(e.titel) + '</strong>' + (e.wettelijk ? ' <em>(wettelijk verplicht)</em>' : '') +
-          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(String(p).replace(/\{\{\s*opdrachtgever\s*\}\}/g, opdrachtgever(state))) + '</p>'; }).join('') : '<span class="r-klein r-reden"><br>' + esc(eersteZin(e.reden)) + '</span>') +
+      // Contractbijlagen heten al A t/m F; geen nummer ervoor (anders leest "4. Bijlage D" als bijlage 4).
+      var lt = g.naam === 'Bijlage' ? 'ul' : 'ol';
+      return '<h3>' + esc(g.naam === 'Bijlage' ? 'Bijlagen bij het contract' : g.naam) + '</h3><' + lt + ' class="r-eisen' + (lt === 'ul' ? ' r-bijlagen' : '') + '">' + g.eisen.map(function (e) {
+        return '<li><strong>' + esc(e.titel) + '</strong>' + (e.wettelijk ? ' <em>(wettelijk verplicht)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') +
+          (knoppen ? (e.extra ? terugKnop(e.id) : eisKnop(e, v.eis, 'er-r-' + e.id)) : '') +
+          // De eis zelf (de contracttekst uit de database, ingevuld waar dat kan), daarna waarom (wens Octavian 10 dec).
+          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('')
+            : (lijst(e.tekst).length ? '<div class="r-eistekst">' + lijst(e.tekst).map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('') + '</div>' : '') +
+              '<span class="r-klein r-reden">' + (lijst(e.tekst).length ? '<strong>Waarom:</strong> ' : '<br>') + esc(eersteZin(e.reden)) + '</span>') +
           '<br><span class="r-klein r-bron">Bron: ' + bronHtml(e.id, e.bron) + '</span></li>';
-      }).join('') + '</ol>';
-    }).join('');
+      }).join('') + '</' + lt + '>';
+    }).join('') + (knoppen ? toevoegHtml() : '');
     if (s.afvallers.length) {
-      var GROEP = { 'geen-ict': 'Niet nodig omdat u geen ICT-dienst inkoopt', 'vervangen': 'Vervangen door een strengere variant van dezelfde eis', 'hoger-niveau': 'Pas nodig bij een hoger SEAL-niveau' }, per = {}, volg = [];
+      var GROEP = { 'weggehaald': 'Weggehaald door de organisatie, met reden',  'geen-ict': 'Niet nodig omdat u geen ICT-dienst inkoopt', 'vervangen': 'Vervangen door een strengere variant van dezelfde eis', 'hoger-niveau': 'Pas nodig bij een hoger SEAL-niveau' }, per = {}, volg = [];
       s.afvallers.forEach(function (a) { var g = a.groep || 'overig'; if (!per[g]) { per[g] = []; volg.push(g); } per[g].push(a); });
       h += '<h2>4. Eisen die voor deze tender niet gelden (' + s.afvallers.length + ')</h2><p class="r-klein">Elke weglating heeft een reden. Eisen die alleen bij een andere soort inkoop horen (' +
         (s.alleAfvallers.length - s.afvallers.length) + ') staan in de export, met reden.</p>' +
@@ -239,29 +489,30 @@
           if (g === 'geen-ict') return '<h3>' + esc(GROEP[g]) + ' (' + per[g].length + ')</h3><p class="r-klein">De leverancier bewaart en beheert geen gegevens voor u. Daarom vervallen: ' +
             esc(per[g].map(function (a) { return a.titel; }).join(', ')) + '.</p>';
           return '<h3>' + esc(GROEP[g] || (g.charAt(0).toUpperCase() + g.slice(1).replace(/-/g, ' '))) + '</h3><ul class="r-afvallers">' +
-            per[g].map(function (a) { return '<li><strong>' + esc(a.titel) + '.</strong> <span class="r-klein">' + esc(a.reden || '') + '</span></li>'; }).join('') + '</ul>';
+            per[g].map(function (a) { return '<li><strong>' + esc(a.titel) + '.</strong> <span class="r-klein">' + esc(a.reden || '') + '</span>' + (knoppen && g === 'weggehaald' ? terugKnop(a.id) : '') + '</li>'; }).join('') + '</ul>';
         }).join('');
     }
+    h += aanpasHtml(state);
     var reg = register(state, s);
     if (reg && CS.register.KADERS) {
-      h += '<h2>Bijlage A. Eén keer vastleggen, per wet verantwoorden</h2><p class="r-klein">Dezelfde vastlegging dient voor elke verantwoording. Of een wet voor uw organisatie geldt, beoordeelt de jurist.</p><table class="r-tabel r-rijen"><tr><th>Kader</th><th>Eisen</th><th>Geldt</th></tr>' +
+      h += '<h2>Verantwoording I. Eén keer vastleggen, per wet verantwoorden</h2><p class="r-klein">Dezelfde vastlegging dient voor elke verantwoording. Of een wet voor uw organisatie geldt, beoordeelt de jurist.</p><table class="r-tabel r-rijen"><tr><th>Kader</th><th>Eisen</th><th>Geldt</th></tr>' +
         CS.register.KADERS.map(function (kd) {
           var a = (reg[kd.id] || {}).aantallen || {};
           return '<tr><td>' + esc(kd.titel) + '</td><td>' + (a.maatregel || 0) + '</td><td>' + esc(kd.geldt) + '</td></tr>';
         }).join('') + '</table>';
     }
     var gekozen = {}; s.eisen.forEach(function (e) { gekozen[e.id] = true; });
-    if (!s.geenIct) h += '<h2>Bijlage B. Koppeling met het Volwassenheidsmodel Digitale Autonomie</h2><p class="r-klein">Het model van het DACC kijkt naar het proces; deze eisen gaan over het systeem. Een proces dat op SEAL-' + v.eis +
+    if (!s.geenIct) h += '<h2>Verantwoording II. Koppeling met het Volwassenheidsmodel Digitale Autonomie</h2><p class="r-klein">Het model van het DACC kijkt naar het proces; deze eisen gaan over het systeem. Een proces dat op SEAL-' + v.eis +
       ' leunt, heeft per domein minstens volwassenheid "' + (VOLWASSEN.verwacht[v.eis] || 'midden') + '" nodig (aanname van het team).</p><table class="r-tabel r-rijen"><tr><th>Domein</th><th>Eisen in dit contract</th><th>Advies voor de organisatie</th></tr>' +
       VOLWASSEN.domeinen.map(function (d) {
         var n = d.eisen.filter(function (id) { return gekozen[id]; }).length;
         return '<tr><td>' + esc(d.naam) + '</td><td>' + n + '</td><td>' + esc(d.advies) + '</td></tr>';
       }).join('') + '</table>';
     var samen = s.eisen.filter(function (e) { return SAMEN.test(e.id); });
-    h += '<h2>Bijlage C. Samen inkopen met andere organisaties</h2><p class="r-klein">Kopen meerdere organisaties samen in, stel dan het niveau één keer vast met de onboarding (meerdere beoordelaars, overeenstemming, één indeling). Het hoogste niveau van de deelnemers telt. Deze eisen regelen dat elke deelnemer zelf kan uitstappen en de keten kan zien:</p><ul class="r-klein">' +
+    h += '<h2>Verantwoording III. Samen inkopen met andere organisaties</h2><p class="r-klein">Kopen meerdere organisaties samen in, stel dan het niveau één keer vast met de onboarding (meerdere beoordelaars, overeenstemming, één indeling). Het hoogste niveau van de deelnemers telt. Deze eisen regelen dat elke deelnemer zelf kan uitstappen en de keten kan zien:</p><ul class="r-klein">' +
       samen.map(function (e) { return '<li>' + esc(e.titel) + '</li>'; }).join('') + '</ul>';
     var lv = (CS.bijlagen || {}).levensvatbaarheid;
-    if (lv) h += '<h2>Bijlage D. Overweegt u open source?</h2><p class="r-klein">Toets dan of het project levensvatbaar is. Vaste drempels, aanname van het team:</p><ul class="r-klein">' +
+    if (lv) h += '<h2>Verantwoording IV. Overweegt u open source?</h2><p class="r-klein">Toets dan of het project levensvatbaar is. Vaste drempels, aanname van het team:</p><ul class="r-klein">' +
       lijst(lv.regels).map(function (r) { return '<li><strong>' + esc(r.naam) + '.</strong> ' + esc(r.waarom) + '</li>'; }).join('') + '</ul>';
     h += '<footer class="r-voet"><p><strong>Verantwoordelijk:</strong> ______________________ (naam, functie). Handtekening: ______________________</p>' +
       '<p>Dit rapport is gemaakt met vaste rekenregels. Geen taalmodel beslist over niveau of eisen; de regels staan leesbaar in contracten/regels/selectie.yaml en seal-formule/matrix-k-d.yaml, de eisen met hun openbare bronnen in de eisendatabase (database/eisen.sqlite en database/csv).' + (hs.sjabloon && !s.geenIct ? ' Het basissjabloon in deze opmaak: ' + esc(hs.sjabloon) + v.eis + '.docx.' : '') + ' De eisen zijn een voorstel van het team en nog niet getoetst door een jurist. Geen juridisch advies.</p><p class="r-demo">' + esc(demoRegel(state)) + '</p></footer></article>';
@@ -273,19 +524,32 @@
     var s = selectie(state); if (!s || !CS.docx) return null;
     var hs = huisstijl(state), wie = opdrachtgever(state), naam = aankoop(state).naam || tenderLabel(state);
     var p = function (t, b) { return { soort: 'p', runs: [{ t: t, b: !!b }] }; };
-    var voor = ['Concept Overeenkomst ' + naam, '[INVULLEN: looptijd]', wie, '-', '[Leverancier]'].map(function (r, i) {
+    naam = String(naam).replace(/^Voorbeeld:\s*/, '');
+    var voor = ['Concept Overeenkomst ' + naam, 'Looptijd: 4 jaar, met verlengopties', wie, '-', '[in te vullen door Leverancier]'].map(function (r, i) {
       return { soort: 'voorblad', voor: i === 0 ? 2400 : 0, runs: [{ t: r, b: i === 0, sz: i === 0 ? 48 : 28, kleur: i === 0 ? hs.kleur : '333333' }] };
     });
     voor.push({ soort: 'voorblad', voor: 2400, runs: [{ t: demoRegel(state), sz: 18, kleur: '888888' }] }, { soort: 'pagina' },
       { soort: 'h2', runs: [{ t: 'Partijen' }] },
-      p('1. ' + (hs.partij || (wie + ', gevestigd te [INVULLEN: adres], te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe bevoegd, hierna te noemen: "Opdrachtgever";'))),
-      p('2. [INVULLEN: volledige statutaire naam Leverancier], statutair gevestigd te [INVULLEN: plaats], ingeschreven bij de Kamer van Koophandel onder nummer [INVULLEN], hierna te noemen: Leverancier;'),
+      p('1. ' + vulStandaard(hs.partij || (wie + ', gevestigd te [INVULLEN: adres], te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe bevoegd, hierna te noemen: "Opdrachtgever";'), state, s.niveau)),
+      p('2. [naam Leverancier], statutair gevestigd te [plaats], ingeschreven bij de Kamer van Koophandel onder nummer [KvK-nummer], hierna te noemen: Leverancier (in te vullen door Leverancier bij inschrijving);'),
       p('Op deze overeenkomst zijn van toepassing: ' + hs.voorwaarden + '. De eisen hieronder gaan voor als zij strenger zijn.'),
-      p(s.geenIct ? 'Beschermingsniveau: geen SEAL-niveau nodig, want de opdracht omvat geen ICT-dienst. De onderbouwing en de eisen staan hieronder.' : 'Beschermingsniveau: SEAL ' + s.niveau.eis + '. De onderbouwing en de volledige eisen staan hieronder.', true), { soort: 'pagina' });
+      p(s.geenIct ? 'Beschermingsniveau: geen SEAL-niveau nodig, want de opdracht omvat geen ICT-dienst. De onderbouwing en de eisen staan hieronder.' : 'Beschermingsniveau: SEAL ' + s.niveau.eis + (s.niveau.afwijkt ? ' (voorgesteld: SEAL ' + s.niveau.voorgesteld + '; gekozen door ' + s.niveau.wie + ': ' + s.niveau.reden + ')' : '') + '. De onderbouwing en de volledige eisen staan hieronder.', true), { soort: 'pagina' });
+    // Opmaak naar een echte conceptovereenkomst van de organisatie (js/contractopmaak.js), als die er is.
+    var niveauZin = s.geenIct ? 'de opdracht geen ICT-dienst omvat, zodat geen SEAL-niveau nodig is;' : 'de gegevens en de dienst zijn ingedeeld op SEAL-niveau ' + s.niveau.eis + ' van het EU Cloud Sovereignty Framework' + (s.niveau.streef > s.niveau.eis ? ', met extra punten bij de gunning voor SEAL-' + s.niveau.streef : '') + ';';
+    var datumNu = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+    var om = CS.contractOpmaak && CS.contractOpmaak.voor(hs.naam, { wie: wie, kort: orgKort(state), naam: naam, datum: datumNu, kleur: hs.kleur,
+      kenmerk: CS.contractOpmaak.kenmerk(orgKort(state), naam, new Date().getFullYear()), niveauZin: niveauZin, voorwaarden: String(hs.voorwaarden || '').replace(/\.$/, ''), demoRegel: demoRegel(state) });
+    if (om) {
+      var slotregel = p('Beschermingsniveau: ' + (s.geenIct ? 'geen SEAL-niveau nodig.' : 'SEAL ' + s.niveau.eis + '.') + ' De onderbouwing en de volledige eisen staan hieronder; zij gaan voor als zij strenger zijn dan de algemene voorwaarden.', true);
+      var bronregel = { soort: 'klein', runs: [{ t: 'Opmaak nagebouwd naar: ' + om.bron.label + ', ' + om.bron.url }] };
+      return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, kopLinks: om.kopLinks, kopRegel2: om.kopRegel2, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.fontKop,
+        voetregels: om.voetregels, status: 'Concept', demo: true,
+        blokken: om.voor.concat([slotregel, { soort: 'pagina' }], CS.docx.vanHtml(html(state, true)), om.na, [bronregel]) });
+    }
     var na = [{ soort: 'h2', runs: [{ t: 'Ondertekening' }] }, p('Aldus overeengekomen en in tweevoud ondertekend,'),
-      p(orgKort(state) + ', [datum]          [Plaats], [datum]'), p('[functie en naam ondertekenaar]          [naam en functie Leverancier]')];
-    return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font,
-      logoVak: '[logo]', voetregels: ['Paraaf Opdrachtgever:            Paraaf Leverancier:', demoRegel(state)], status: 'Concept', demo: true,
+      p((huisstijl(state).plaats || orgKort(state)) + ', ..................          ..................., ..................'), p('[naam en functie ondertekenaar]          [naam en functie Leverancier]')];
+    return CS.docx.maak({ titel: 'Overeenkomst ' + naam, organisatie: wie, kleur: hs.kleur, kleur2: hs.kleur2, lettertype: hs.font, lettertypeKop: hs.fontKop,
+      voetregels: ['Paraaf Opdrachtgever:            Paraaf Leverancier:', demoRegel(state)], status: 'Concept', demo: true,
       blokken: voor.concat(CS.docx.vanHtml(html(state, true)), na) });
   }
 
@@ -311,8 +575,8 @@
     return naam;
   }
   function downloadWord(state) { var b = docxBytes(state); return b ? download(b, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'contract-' + slug(state) + '.docx') : null; }
-  function downloadCsv(state) { var s = selectie(state); return s ? download('﻿' + CS.selectie.exportCsv(s.ruw), 'text/csv', 'eisenset-' + slug(state) + '.csv') : null; }
-  function downloadJson(state) { var s = selectie(state); return s ? download(CS.selectie.exportJson(s.ruw), 'application/json', 'eisenset-' + slug(state) + '.json') : null; }
+  function downloadCsv(state) { var s = selectie(state); return s ? download('﻿' + CS.selectie.exportCsv(s.ruw, { onderbouwing: CS.tenderNiveau.keuzeTekst(state) }), 'text/csv', 'eisenset-' + slug(state) + '.csv') : null; }
+  function downloadJson(state) { var s = selectie(state); return s ? download(CS.selectie.exportJson(s.ruw, { voorstel: s.niveau.voorgesteld, onderbouwing: CS.tenderNiveau.keuzeTekst(state) }), 'application/json', 'eisenset-' + slug(state) + '.json') : null; }
 
   // Blok op het scherm Resultaat.
   function blok(state) {
@@ -326,12 +590,42 @@
       '<button type="button" class="knop knop--secundair" data-actie="er-print">Print het rapport</button>' +
       '<button type="button" class="knop knop--secundair" data-actie="er-csv">Eisenset als CSV</button>' +
       '<button type="button" class="knop knop--secundair" data-actie="er-json">Eisenset als JSON</button></div>' +
-      '<details class="uitklap er-uitklap" open><summary>Rapport: niveau, eisen, bronnen en verantwoording</summary><div class="uitklap__inhoud">' + html(state, false) + '</div></details>';
+      '<details class="uitklap er-uitklap" open><summary>Rapport: niveau, eisen, bronnen en verantwoording</summary><div class="uitklap__inhoud er-rapportvak">' + html(state, false, { knoppen: true }) + '</div></details>';
   }
 
   // Knoppen; app.js geeft geen eigen afhandeling voor deze acties.
-  function koppel(el, state) {
+  function koppel(el, state, app) {
+    if (CS.tenderNiveau && CS.tenderNiveau.koppel) CS.tenderNiveau.koppel(el, state, app);
+    // Enter in een tekstveld van dit blok mag het formulier niet naar de volgende stap sturen.
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('.er-aanpas')) e.stopPropagation(); }, true);
+    function ververs() {
+      var vak = el.querySelector('.er-rapportvak');
+      var y = root.pageYOffset || 0;
+      var zetTerug = CS.onthoudOpen ? CS.onthoudOpen(vak) : function () {};
+      if (vak) vak.innerHTML = html(state, false, { knoppen: true });
+      zetTerug(vak);
+      try { root.scrollTo(root.pageXOffset || 0, y); } catch (x) {}
+      if (app && typeof app.bewaar === 'function') app.bewaar();
+    }
+    function velden(v) {
+      var r = v.querySelector('input[type=radio]:checked');
+      return { soort: r ? r.value : '', tekst: (v.querySelector('.er-toelichting') || {}).value, wie: (v.querySelector('.er-wie') || {}).value };
+    }
+    function toon(v, f) { var m = v.querySelector('.er-fout'); if (m) { m.textContent = f; m.hidden = false; } }
     el.addEventListener('click', function (e) {
+      var ak = e.target && e.target.closest ? e.target.closest('[data-actie="er-weg"],[data-actie="er-toevoeg"],[data-actie="er-terug"]') : null;
+      if (ak) {
+        e.preventDefault();
+        var act = ak.getAttribute('data-actie'), vak2 = ak.closest('.er-aanpas__vak'), res;
+        if (act === 'er-terug') res = { ok: terugzetten(state, ak.getAttribute('data-id')) };
+        else {
+          var f = velden(vak2);
+          res = act === 'er-weg' ? weghalen(state, vak2.getAttribute('data-id'), f.soort, f.tekst, f.wie)
+            : toevoegen(state, (vak2.querySelector('.er-tekst') || {}).value, f.soort, f.tekst, f.wie);
+        }
+        if (res.ok) ververs(); else if (vak2) toon(vak2, res.fout || '');
+        return;
+      }
       var k = e.target && e.target.closest ? e.target.closest('[data-actie^="er-"]') : null;
       if (!k) return;
       var a = k.getAttribute('data-actie');
@@ -364,6 +658,7 @@
     if (root.matchMedia) { try { root.matchMedia('print').addListener(function (m) { if (m.matches) voorPrint(); else naPrint(); }); } catch (x) { /* oud */ } }
   }
 
-  CS.eisenRapport = { bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever };
+  CS.eisenRapport = { bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
+    weghalen: weghalen, toevoegen: toevoegen, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.eisenRapport;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

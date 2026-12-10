@@ -146,20 +146,34 @@
       var s = app.huidig;
       if (!s) return;
       var actief = document.activeElement;
-      var id = actief && actief.id ? actief.id : null;
+      // Het element waarop geklikt werd houdt na opnieuw tekenen dezelfde plek op het scherm.
+      var zoek = null;
+      if (actief && actief !== document.body && actief.closest && actief.closest('#scherm')) {
+        if (actief.id) zoek = '#' + cssEsc(actief.id);
+        else if (actief.name) zoek = actief.tagName.toLowerCase() + '[name="' + cssEsc(actief.name) + '"]' + (actief.type === 'radio' || actief.type === 'checkbox' ? '[value="' + cssEsc(actief.value) + '"]' : '');
+        else if (actief.getAttribute('data-actie')) zoek = '[data-actie="' + cssEsc(actief.getAttribute('data-actie')) + '"]' + (actief.getAttribute('data-kolom') ? '[data-kolom="' + cssEsc(actief.getAttribute('data-kolom')) + '"]' : '');
+      }
+      var topVoor = zoek && actief.getBoundingClientRect ? actief.getBoundingClientRect().top : null;
       var selStart = null, selEind = null;
       try { if (actief && actief.selectionStart != null) { selStart = actief.selectionStart; selEind = actief.selectionEnd; } } catch (e) {}
       var x = root.pageXOffset || 0, y = root.pageYOffset || 0;
+      var zetTerug = onthoudOpen(el('scherm'));
       wisFouten();
       vulScherm(s);
-      if (id) {
-        var nieuw = document.getElementById(id);
-        if (nieuw && nieuw.focus) {
-          try { nieuw.focus({ preventScroll: true }); } catch (e) { nieuw.focus(); }
-          try { if (selStart != null && nieuw.setSelectionRange) nieuw.setSelectionRange(selStart, selEind); } catch (e) {}
+      zetTerug(el('scherm'));
+      root.scrollTo(x, y);
+      var nieuw = null;
+      try { nieuw = zoek ? el('scherm').querySelector(zoek) : null; } catch (e) { nieuw = null; }
+      if (nieuw && nieuw.focus) {
+        // Ligt het element in een dichte uitklapper, klap die open.
+        for (var d = nieuw.parentNode; d && d !== document; d = d.parentNode) { if (d.tagName === 'DETAILS') d.open = true; }
+        try { nieuw.focus({ preventScroll: true }); } catch (e) { nieuw.focus(); }
+        try { if (selStart != null && nieuw.setSelectionRange) nieuw.setSelectionRange(selStart, selEind); } catch (e) {}
+        if (topVoor != null && nieuw.getBoundingClientRect) {
+          var verschil = nieuw.getBoundingClientRect().top - topVoor;
+          if (Math.abs(verschil) > 1) root.scrollTo(x, (root.pageYOffset || 0) + verschil);
         }
       }
-      root.scrollTo(x, y);
     },
 
     bewaar: function () {
@@ -175,6 +189,32 @@
 
     esc: esc
   };
+
+
+  // Open uitklappers (<details>) onthouden en na opnieuw tekenen terugzetten,
+  // zodat een klik op een keuzelijst of knop niets dichtklapt (wens Octavian 10 dec).
+  function sleutelDetails(d, tel) {
+    var s = d.querySelector('summary');
+    var k = (d.id || '') + '|' + (s ? s.textContent.replace(/\d+/g, '#').replace(/\s+/g, ' ').trim() : '');
+    tel[k] = (tel[k] || 0) + 1;
+    return k + '#' + tel[k];
+  }
+  function onthoudOpen(bak) {
+    var st = {}, tel = {};
+    if (!bak || !bak.querySelectorAll) return function () {};
+    Array.prototype.forEach.call(bak.querySelectorAll('details'), function (d) { st[sleutelDetails(d, tel)] = d.open; });
+    return function (nieuweBak) {
+      var tel2 = {};
+      var b = nieuweBak || bak;
+      if (!b || !b.querySelectorAll) return;
+      Array.prototype.forEach.call(b.querySelectorAll('details'), function (d) {
+        var k = sleutelDetails(d, tel2);
+        if (Object.prototype.hasOwnProperty.call(st, k)) d.open = st[k];
+      });
+    };
+  }
+  CS.onthoudOpen = onthoudOpen;
+  function cssEsc(t) { return String(t).replace(/["\\]/g, '\\$&'); }
 
   // ---------- schermwissel ----------
   function toon(id, o) {

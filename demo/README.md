@@ -1,7 +1,7 @@
 # Contractsjablonen op maat
 
 Klikbare website (zonder server) voor OneGov AI Hackathon #3, challenge 2 "Van beleid naar inkooptafel".
-Een ambtenaar kiest de tender, levert alleen kolomkoppen aan en krijgt per SEAL-niveau een eisenset met motivering.
+Een ambtenaar kiest wat de organisatie inkoopt en geeft alleen kolomkoppen van de gegevens. De site bepaalt het SEAL-niveau (matrix K x D) en stelt de eisenset samen in de huisstijl van de organisatie, met een reden bij elke eis en bij elke eis die afvalt. Afwijken van het niveau of een eis weghalen kan alleen met onderbouwing.
 
 ## Openen
 Open `dist/index.html` in een browser (één bestand, werkt zonder internet), of `index.html` in deze map.
@@ -15,9 +15,8 @@ Open `dist/index.html` in een browser (één bestand, werkt zonder internet), of
 ## Bouwen en testen
 ```
 python3 bouw.py                 # maakt dist/index.html
-for t in indeling lezer eisen v5 consensus combinaties v9; do node tests/test_$t.js; done
+for t in tests/test_*.js; do node $t || echo MISLUKT $t; done
 ```
-Bekend: `tests/test_sjabloon.js` heeft één falende test (bijlagen).
 
 ## Status
 Concept. De juridische teksten, de indeling van gegevenssoorten, de combinatieregels en de drempelwaarden zijn afgeleid en niet door een jurist getoetst. Geheugen, archief, leren en onboarding werken per browser (localStorage).

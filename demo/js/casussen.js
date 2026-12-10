@@ -74,7 +74,7 @@
       kort: 'Een inkoop van licenties, niet van een dienst. Veel eisen voor SEAL-niveaus zijn dan niet van toepassing.',
       herkomst: 'TenderNed TN-580905, GGD Hollands Noorden. Kolommen zijn een aanname.',
       kolommen: ['productnaam', 'licentienummer', 'geheime_sleutel', 'aantal_licenties', 'leveranciersnaam', 'contractwaarde', 'inschrijfprijs',
-        'factuurnummer', 'bedrag', 'gebruiker_naam', 'e-mailadres', 'afdeling', 'looptijd']
+        'factuurnummer', 'bedrag', 'gebruiker_naam', 'e-mailadres', 'looptijd']
     },
     {
       id: 'hent',

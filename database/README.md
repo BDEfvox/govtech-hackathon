@@ -13,7 +13,7 @@ de gegevenssoorten, de applicatiefamilies en de opmaak per organisatie. Determin
 | `csv/*.csv` | Dezelfde tabellen als CSV, leesbaar op GitHub en in Excel. |
 | `bronnen.yaml` | Handwerk: catalogus van 80 bronnen met URL en patronen, plus de openbare grondslag voor 24 eisen die alleen teamwerk als bron hadden. |
 | `organisaties.yaml` | Handwerk: kleur, lettertype, partijomschrijving en voorwaardenkader per organisatie, met bron en status (bevestigd/aanname). |
-| `huisstijlen.json` | Export van `organisaties.yaml` in de vorm die de demo-site gebruikt. |
+| `huisstijlen.json` | Handwerk: officiële huisstijlwaarden per organisatie met bron per waarde, voor de demo-site. `bouw.py` maakt dit bestand niet; kleur en lettertype wijken nog af van `organisaties.yaml`. |
 | `../site/js/eisendatabase.js` | Export voor de site (`CS.eisendatabase`). |
 | `../contracten/organisaties/*.docx` | 25 contractsjablonen: 5 organisaties x SEAL 0-4, zelfde inhoud, eigen opmaak, met demo-markering. |
 | `bouw.py`, `test_database.py` | Bouwscript en tests. |

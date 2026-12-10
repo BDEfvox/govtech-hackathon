@@ -43,7 +43,7 @@ AFHANKELIJKHEDEN = {
         'invoer': ['database/bouw.py', 'database/bronnen.yaml', 'database/organisaties.yaml',
                    'contracten/regels/eisen.yaml', 'contracten/regels/selectie.yaml',
                    'contracten/generator/bron/tendersoorten.yaml', 'seal-formule/*.py', 'seal-formule/*.yaml'],
-        'uitvoer': ['database/eisen.sqlite', 'database/csv/*.csv', 'database/huisstijlen.json', 'site/js/eisendatabase.js'],
+        'uitvoer': ['database/eisen.sqlite', 'database/csv/*.csv', 'site/js/eisendatabase.js'],
     },
     # eisen, casussen en selectie lezen via selecteer.py uit de database en wachten dus tot die af is
     'eisen': {
