@@ -16,7 +16,7 @@
     return {
       stap: 'start',
       verst: 'start',
-      aankoop: { naam: '', organisatie: '', organisatieGroep: '', bestuurslaag: '', kritikaliteit: 'kern', tender: '', kenmerken: [] },
+      aankoop: { naam: '', organisatie: '', organisatieGroep: '', bestuurslaag: '', kritikaliteit: 'kern', tender: '', kenmerken: [], kVerhoging: null },
       aanlevering: '',
       gekozenItems: [],
       bestand: null,
@@ -49,7 +49,8 @@
       var b = basis[k], r = ruw[k];
       if (k === 'aankoop') {
         if (r && typeof r === 'object') Object.keys(b).forEach(function (kk) {
-          if (typeof r[kk] === 'string') b[kk] = r[kk];
+          if (kk === 'kVerhoging') { if ([1, 2, 3, 4].indexOf(r[kk]) >= 0) b[kk] = r[kk]; }
+          else if (typeof r[kk] === 'string') b[kk] = r[kk];
           else if (kk === 'kenmerken' && Array.isArray(r[kk])) b[kk] = r[kk].filter(function (x) { return typeof x === 'string'; });
         });
       } else if (Array.isArray(b)) {

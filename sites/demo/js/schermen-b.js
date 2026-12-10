@@ -329,9 +329,25 @@
     return { comps: comps, sm: sm };
   }
 
+  // De ambtenaar kan K alleen verhogen; lager kan via afwijken van het niveau.
+  function kVerhogingHtml(state) {
+    var tn = CS.tenderNiveau, v = tn && tn.voorstel(state);
+    if (!v || tn.geenIct(state)) { return ''; }
+    var kort = CS.matrix.tabel().rijen.filter(function (r) { return r.k === v.kTabel; })[0];
+    var gekozen = v.kVerhoogd ? v.K : null;
+    function optie(k, label) {
+      return '<label class="radio"><input type="radio" id="kmin-' + (k || 'soort') + '" name="uitgangspunt-kmin" value="' + (k || '') + '" data-kmin="1"' +
+        (gekozen === k ? ' checked' : '') + (k && k <= v.kTabel ? ' disabled' : '') + '><span class="radio__tekst"><span>' + esc(label) + '</span></span></label>';
+    }
+    return '<fieldset class="keuzegroep" id="uitgangspunt-k"><legend class="keuzegroep__legenda">Hoe lang kan uw organisatie zonder deze dienst?</legend>' +
+      optie(null, 'Zoals de soort tender (K' + v.kTabel + ': ' + kort.label.toLowerCase() + ')') +
+      [1, 2, 3, 4].map(function (k) { return optie(k, CS.matrix.K_KEUZE[k] + ' (K' + k + ')'); }).join('') +
+      '<p class="tn-klein">Lager kan alleen via afwijken van het niveau, met onderbouwing.</p></fieldset>';
+  }
   function uitgangspuntenHtml(state) {
     var krit = (state.aankoop || {}).kritikaliteit;
     var h = '<details class="uitklap" id="uitgangspunten"' + (uitgangspuntenOpen ? ' open' : '') + '><summary>Uitgangspunten aanpassen</summary>';
+    h += kVerhogingHtml(state);
     h += '<fieldset class="keuzegroep" id="uitgangspunt-kritikaliteit"><legend class="keuzegroep__legenda">Hoe belangrijk is het proces?</legend>';
     lijstVan(regels().kritikaliteit).filter(function (k) { return k.id !== 'onbekend'; }).forEach(function (k) {
       h += '<label class="radio"><input type="radio" id="krit-' + esc(k.id) + '" name="uitgangspunt-kritikaliteit" value="' + esc(k.id) + '" data-krit="1"' +
@@ -439,6 +455,12 @@
         var sel = ev.target;
         if (sel && sel.getAttribute && sel.getAttribute('data-splits')) {
           try { CS.sjabloon.kiesSplits(state, sel.value); } catch (e) { /* defensief */ }
+          gaVerder();
+          return;
+        }
+        if (sel && sel.getAttribute && sel.getAttribute('data-kmin')) {
+          state.aankoop.kVerhoging = sel.value ? parseInt(sel.value, 10) : null;
+          uitgangspuntenOpen = true;
           gaVerder();
           return;
         }

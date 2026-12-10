@@ -214,10 +214,12 @@
   }
 
   function laadCasus(state, c) {
+    var kVerhoging = (state.aankoop || {}).kVerhoging || null;
     state.aankoop = {
       naam: 'Voorbeeld: ' + c.titel, organisatie: c.organisatie || '', organisatieGroep: c.organisatieGroep || '',
-      bestuurslaag: c.bestuurslaag || '', kritikaliteit: c.kritikaliteit || 'kern', tender: c.tender || '', tenderAnders: '', kenmerken: [], scope: c.scope || ''
+      bestuurslaag: c.bestuurslaag || '', kritikaliteit: c.kritikaliteit || 'kern', tender: c.tender || '', tenderAnders: '', kenmerken: [], scope: c.scope || '', kVerhoging: kVerhoging
     };
+    if (CS.tenderNiveau) CS.tenderNiveau.zorgKVerhoging(state);
     var cv = CS.recent && c.tender ? CS.recent.voorstelCpv(c.tender) : null;
     state.aankoop.cpv = cv ? cv.cpv + ' ' + cv.omschrijving : '';
     state.bron = c.bron || 'computer';
@@ -686,6 +688,7 @@
         }
         if (e.target && e.target.id === 'aankoop-tender') {
           a.tender = e.target.value; a.scope = '';
+          if (CS.tenderNiveau) CS.tenderNiveau.zorgKVerhoging(state);
           var opt = e.target.options[e.target.selectedIndex];
           var av = el.querySelector('#aankoop-anders-veld');
           if (av) { av.hidden = a.tender !== 'anders'; av.style.display = a.tender === 'anders' ? '' : 'none'; }
