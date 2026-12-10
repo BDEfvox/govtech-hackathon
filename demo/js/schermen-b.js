@@ -249,7 +249,7 @@
     var h = '<div class="kaart kaart--' + esc(id) + '" id="comp-' + esc(id) + '">' +
       '<div class="kaart__kop"><h3 class="kaart__titel">' + niveauLabelHtml(id) + ' ' + esc(info.naam || '') + '</h3>' +
       '<span>' + esc(aantalTekst(lijst.length, 'gegeven', 'gegevens')) + '</span></div><div class="kaart__inhoud">';
-    if (info.uitleg) { h += '<p class="kaart__uitleg"><strong>Wat dit voor uw contract betekent:</strong> ' + esc(info.uitleg) + '</p>'; }
+    if (info.uitleg) { h += '<p class="kaart__uitleg">' + esc(info.uitleg) + '</p>'; }
     if (id === 'uitzoeken') {
       h += '<div class="melding melding--waarschuwing">' + ontbreektHtml(state) + '</div>' +
         '<div class="knoppenrij print-verberg"><button type="button" class="knop knop--secundair knop--klein" data-actie="voorlopig">Zet voorlopig op het hoogste niveau</button></div>';
@@ -584,7 +584,7 @@
     var maatr = typeof info.maatregelen === 'number' ? info.maatregelen : niveauInfo(id).maatregelen;
     var h = '<div class="kaart kaart--' + esc(id) + '"><div class="kaart__kop"><h3 class="kaart__titel">' + niveauLabelHtml(id) + ' ' + esc(info.naam || '') + '</h3></div>' +
       '<div class="kaart__inhoud">' +
-      (info.uitleg ? '<p class="kaart__uitleg"><strong>Wat dit voor uw contract betekent:</strong> ' + esc(info.uitleg) + '</p>' : '') +
+      (info.uitleg ? '<p class="kaart__uitleg">' + esc(info.uitleg) + '</p>' : '') +
       '<ul class="lijst"><li>' + esc(aantalTekst(n, 'gegeven', 'gegevens')) + '</li>' +
       '<li>' + esc(maatregelenRegel(maatr)) + '</li></ul>';
     var lijstE = (CS.sjabloon && typeof CS.sjabloon.eisen === 'function') ? CS.sjabloon.eisen(state, c) : [];
