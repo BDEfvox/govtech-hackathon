@@ -457,3 +457,10 @@ fieldset.veld > legend { padding: 0; }
 .ts-fout { border-left-color: #d52b1e; background: #fdecea; }
 .ts-balk p, .ts-fout p, .ts-verouderd p { margin: .25rem 0; }
 
+/* Open plekken invullen uit bronnen (js/open-plekken.js) */
+blockquote.op-citaat { margin: .5rem 0; padding: .5rem .75rem; border-left: 3px solid #ccd; }
+blockquote.op-citaat::before { content: none; }
+blockquote.op-citaat p { margin: 0 0 .25rem; }
+.op-vlaggen { list-style: none; padding: 0; }
+.op-alt { border-top: 1px solid #dde; padding-top: .5rem; }
+.op-paneel progress { width: 100%; }

@@ -26,7 +26,8 @@
       verplaatsingen: {},
       aanpassingen: {},
       casus: '',
-      tenderspecifiek: null
+      tenderspecifiek: null,
+      openPlekken: {}
     };
   };
 

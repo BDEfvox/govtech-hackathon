@@ -1815,6 +1815,13 @@ fieldset.veld > legend { padding: 0; }
 .ts-fout { border-left-color: #d52b1e; background: #fdecea; }
 .ts-balk p, .ts-fout p, .ts-verouderd p { margin: .25rem 0; }
 
+/* Open plekken invullen uit bronnen (js/open-plekken.js) */
+blockquote.op-citaat { margin: .5rem 0; padding: .5rem .75rem; border-left: 3px solid #ccd; }
+blockquote.op-citaat::before { content: none; }
+blockquote.op-citaat p { margin: 0 0 .25rem; }
+.op-vlaggen { list-style: none; padding: 0; }
+.op-alt { border-top: 1px solid #dde; padding-top: .5rem; }
+.op-paneel progress { width: 100%; }
 
 </style>
 </head>
@@ -9769,7 +9776,7 @@ CS.tenderDocumenten = {
   // Knop Wijzig onderaan elk artikel (wens Octavian 10 dec): tekst aanpassen of de eis weghalen, altijd met reden.
   function eisKnop(e, niveau, uid, state, v) {
     var zwaar = volgtUitSeal(e, niveau);
-    var huidig = lijst(e.tekst).map(function (p) { return state ? vulIn(p, state, v) : p; }).join('\n');
+    var huidig = lijst(e.tekst).map(function (p, i) { return state ? lidTekst(e, i, p, state, v) : p; }).join('\n');
     return '<details class="er-aanpas er-wijzig print-verberg"><summary class="knop knop--secundair knop--klein">Wijzig</summary><div class="er-aanpas__vak" data-id="' + esc(e.id) + '">' +
       '<label class="veld__label" for="' + uid + '-tekst">Tekst van dit artikel (elk lid op een eigen regel)</label>' +
       '<textarea class="invoer er-wijzigtekst" id="' + uid + '-tekst" rows="' + Math.min(14, Math.max(5, lijst(e.tekst).length * 3)) + '">' + esc(huidig) + '</textarea>' +
@@ -9780,6 +9787,8 @@ CS.tenderDocumenten = {
       redenVelden(uid + '-v', false) +
       '<div class="er-knoppen"><button type="button" class="knop knop--primair knop--klein" data-actie="er-weg">Eis verwijderen</button></div><p class="r-klein er-fout" role="alert" hidden></p></div></details>';
   }
+  // Haak voor js/open-plekken.js: een goedgekeurde waarde uit bronnen vervangt de standaardwaarde.
+  function lidTekst(e, i, p, state, v) { return CS.openPlekken ? CS.openPlekken.vul(e, i, p, state, v, vulIn) : vulIn(p, state, v); }
   function redenVelden(uid, alleenSysteem) {
     return '<fieldset class="er-reden"><legend class="r-klein">Waarom?</legend>' +
       '<label class="radio"><input type="radio" name="' + uid + '" value="tender"' + (alleenSysteem ? ' disabled' : '') + '> ' + esc(SOORTEN.tender) + '</label> ' +
@@ -9933,7 +9942,7 @@ CS.tenderDocumenten = {
     ];
     return String(t).replace(/(SEAL-)?\[(?:INVULLEN|CONTROLEREN)(?::\s*([^\]]*))?\]/g, function (m, seal, label, pos, heel) {
       label = label || '';
-      var voor = heel.slice(Math.max(0, pos - 120), pos) + (seal || '');
+      var voor = heel.slice(Math.max(0, pos - 120), pos).replace(/\u0001\d+\u0001|\u0002/g, '') + (seal || '');
       if (seal) {
         if (/startniveau/.test(label)) return 'SEAL-' + n;
         if (/doelniveau/.test(label)) return 'SEAL-' + Math.min(4, Math.max(streef || n, n + 1));
@@ -10113,8 +10122,8 @@ CS.tenderDocumenten = {
         var nr = bijlage ? '' : String(++artNr); if (nr) nrVan[e.id] = nr;
         var kop = bijlage ? esc(e.titel) : 'Artikel ' + nr + ': ' + esc(e.titel);
         var tekst = (leden.length ? '<table class="r-leden">' + leden.map(function (p, i) {
-          return '<tr><td class="r-lidnr">' + (bijlage ? '' : (leden.length > 1 ? nr + '.' + (i + 1) : nr + '.1')) + '</td><td>' + esc(e.ts ? p : vulIn(p, state, v)) + '</td></tr>';
-        }).join('') + '</table>' : '');
+          return '<tr><td class="r-lidnr">' + (bijlage ? '' : (leden.length > 1 ? nr + '.' + (i + 1) : nr + '.1')) + '</td><td>' + esc(e.ts ? p : lidTekst(e, i, p, state, v)) + '</td></tr>';
+        }).join('') + '</table>' : '') + (CS.openPlekken && !e.ts ? CS.openPlekken.bronHtml(state, e) : '');
         return '<div class="r-artikel" id="r-art-' + esc(e.id) + '"><p class="r-artkop"><strong>' + kop + '</strong>' + (e.wettelijk ? ' <em>(wettelijk verplicht)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') + (e.aangepast ? ' <em>(tekst aangepast)</em>' : '') + (e.opgenomen ? ' <em>(opgenomen uit de aanbevelingen)</em>' : '') + '</p>' + tekst +
           (metTekst ? '' : e.ts ? CS.tenderspecifiek.verantwHtml(state, e) : '<div class="r-verantw"><span class="r-reden"><strong>Waarom:</strong> ' + esc(e.reden || '') + '</span>' + eisFeiten(e) +
           (e.aangepast ? '<span><strong>Aangepast:</strong> ' + esc(SOORTEN[e.aangepast.soort] || '') + '. ' + esc(e.aangepast.reden) + ' (' + esc(wieTekst(e.aangepast.door)) + ', ' + esc(e.aangepast.datum || '') + ')</span>' : '') +
@@ -10122,7 +10131,7 @@ CS.tenderDocumenten = {
           '<span class="r-bron"><strong>Bron:</strong> ' + bronHtml(e.id, e.bron) + '</span></div>') +
           (knoppen && CS.aftekenen ? CS.aftekenen.eisHtml(state, e) : '') + (knoppen && !e.ts ? '<div class="er-artknoppen print-verberg">' + (e.extra || e.opgenomen ? terugKnop(e.id) : eisKnop(e, v.eis, 'er-r-' + e.id, state, v) + (e.aangepast ? terugKnop(e.id) : '')) + '</div>' : '') + '</div>';
       }).join('') + '</div>';
-    }).join('') + (knoppen ? toevoegHtml() : '');
+    }).join('') + (CS.openPlekken ? CS.openPlekken.bijlageHtml(state, s.eisen.filter(function (x) { return !x.ts; })) : '') + (knoppen ? toevoegHtml() : '');
     if (CS.tenderspecifiek && !metTekst) h += CS.tenderspecifiek.openRegel(state) + (knoppen ? CS.tenderspecifiek.vakHtml(state) : '');
     // 4. Alle eisen uit de database die niet zijn gekozen, met reden, plus een lijst "Misschien relevant" waaruit de ambtenaar zelf kiest.
     var nietGekozen = s.alleAfvallers;
@@ -10349,6 +10358,7 @@ CS.tenderDocumenten = {
             return '<li>' + (bij ? '' : 'Artikel ' + (++nr) + ': ') + esc(e.titel) + (e.wettelijk ? ' <em>(wettelijk)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') + (e.aangepast ? ' <em>(aangepast)</em>' : '') + '</li>';
           }).join('') + '</ul>';
         }).join('');
+      if (CS.openPlekken) lijstHtml += CS.openPlekken.bijlageHtml(state, s.eisen);
       var weg = s.alleAfvallers.length ? '<p class="r-klein">' + s.alleAfvallers.length + ' eisen uit de database vallen af, elk met een reden en bron. Die staan in het volledige rapport.</p>' : '';
       var rest = h.slice(b < 0 ? h.length : b);
       rest = rest.replace(/<details class="r-sectie" id="r-niet-gekozen">[\s\S]*?<\/div><\/details>/, '');
@@ -10441,6 +10451,7 @@ CS.tenderDocumenten = {
       (CS.tenderspecifiek ? CS.tenderspecifiek.statusBlok(state) : '') +
       '<div class="er-aftekenvak">' + (CS.aftekenen ? CS.aftekenen.paneelHtml(state) : '') + '</div>' +
       '<div class="er-downloadvak">' + downloadsHtml(state) + '</div>' +
+      '<div class="op-vak">' + (CS.openPlekken ? CS.openPlekken.html(state) : '') + '</div>' +
       '<details class="uitklap er-uitklap" open><summary>Rapport: niveau, eisen, bronnen en verantwoording</summary><div class="uitklap__inhoud er-rapportvak">' + html(state, false, { knoppen: true }) + '</div></details>';
   }
 
@@ -10449,6 +10460,7 @@ CS.tenderDocumenten = {
     if (CS.tenderNiveau && CS.tenderNiveau.koppel) CS.tenderNiveau.koppel(el, state, app);
     if (CS.aftekenen) CS.aftekenen.koppel(el, state, function () { ververs(); });
     if (CS.tenderspecifiek) CS.tenderspecifiek.koppel(el, state, app, function () { ververs(); });
+    if (CS.openPlekken) CS.openPlekken.koppel(el, state, app);
     // Enter in een tekstveld van dit blok mag het formulier niet naar de volgende stap sturen.
     el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('.er-aanpas')) e.stopPropagation(); }, true);
     function ververs() {
@@ -10460,6 +10472,8 @@ CS.tenderDocumenten = {
       var av = el.querySelector('.er-aftekenvak'), dv = el.querySelector('.er-downloadvak');
       if (av && CS.aftekenen) { var zt2 = CS.onthoudOpen ? CS.onthoudOpen(av) : function () {}; av.innerHTML = CS.aftekenen.paneelHtml(state); zt2(av); }
       if (dv) dv.innerHTML = downloadsHtml(state);
+      var ov = el.querySelector('.op-vak');
+      if (ov && CS.openPlekken) ov.innerHTML = CS.openPlekken.html(state);
       try { root.scrollTo(root.pageXOffset || 0, y); } catch (x) {}
       if (app && typeof app.bewaar === 'function') app.bewaar();
     }
@@ -10526,9 +10540,590 @@ CS.tenderDocumenten = {
     if (root.matchMedia) { try { root.matchMedia('print').addListener(function (m) { if (m.matches) voorPrint(); else naPrint(); }); } catch (x) { /* oud */ } }
   }
 
-  CS.eisenRapport = { downloads: downloads, rapportHtml: rapportHtml, kortRapportHtml: kortRapportHtml, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
+  CS.eisenRapport = { vulIn: vulIn, downloads: downloads, rapportHtml: rapportHtml, kortRapportHtml: kortRapportHtml, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
     apBewaar: apBewaar, apLog: apLog, weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.eisenRapport;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+// GEGENEREERD door sites/demo/maak_opname.js uit systeem/ui/proef/. Opnames van eerdere live runs: alleen om te bekijken.
+(function (root) { (root.CS = root.CS || {}).openPlekkenOpname = {"zaaksysteem":{"datum":"9 december 2026","casus":"Zaaksysteem als SaaS (SEAL-3, verzonnen voorbeeld)","run":{"mock":false,"fouten":{"chat":0,"metis":0},"voorstellen":[{"waarde":"99,5 procent","citaat":"Het zaaksysteem moet op werkdagen tussen 08.00 en 18.00 uur een beschikbaarheid hebben van ten minste 99,5 procent per maand.","toelichting":"","label":"document van de inkoper","bron":{"titel":"Business impact analyse zaaksysteem, Gemeente Voorbeeldstad (voorbeelddocument, door het team opgesteld)","plaats":"deel 1","url":""},"citaatInBron":true,"waardeInCitaat":true,"kans":0.903,"id":"voorstel:beschikbaarheid","naam":"Beschikbaarheid per maand","geenMetis":"","vlaggen":[],"alternatieven":[{"waarde":"98%","citaat":"geldt een Service Level\nvan 98% Beschikbaarheid per maand op werkdagen tussen 09.00-17.00 uur.","toelichting":"","label":"","bron":{"titel":"GIBIT 2025: Gemeentelijke inkoopvoorwaarden bij IT-overeenkomsten (artikelen)","plaats":"art. 37","url":"https://vng.nl/sites/default/files/2026-03/gibit-2025-artikelen.pdf"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.569},{"waarde":"99,5%","citaat":"De beschikbaarheid van de Oplossing wordt voor minimaal 99,5% per\nmaand gegarandeerd.","toelichting":"","label":"alleen precedent","bron":{"titel":"Aanbestedingsleidraad Enterprise Service Bus (Gemeente Hilversum)","plaats":"p. 60","url":""},"citaatInBron":true,"waardeInCitaat":true,"kans":0.962}],"gebruiktIn":[{"clausuleId":"beschikbaarheid","plekNr":1},{"clausuleId":"ict-beschikbaarheid","plekNr":1},{"clausuleId":"bijlage-c","plekNr":1}]},{"waarde":"8 uur","citaat":"Na een verstoring moet het zaaksysteem binnen 8 uur weer beschikbaar zijn.","toelichting":"","label":"document van de inkoper","bron":{"titel":"Business impact analyse zaaksysteem, Gemeente Voorbeeldstad (voorbeelddocument, door het team opgesteld)","plaats":"deel 1","url":""},"citaatInBron":true,"waardeInCitaat":true,"kans":0.889,"id":"voorstel:hersteltijd","naam":"Hersteltijd na een verstoring","geenMetis":"","vlaggen":[],"alternatieven":[{"waarde":"16 werkuren","citaat":"Tenzij anders overeengekomen bedraagt het maximale dataverlies (RPO) 28\nuur en de maximale hersteltijd (RTO) 16 werkuren in 85 procent van de gevallen.","toelichting":"","label":"","bron":{"titel":"GIBIT 2025: Gemeentelijke inkoopvoorwaarden bij IT-overeenkomsten (artikelen)","plaats":"art. 32.4–32.7","url":"https://vng.nl/sites/default/files/2026-03/gibit-2025-artikelen.pdf"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.763}],"gebruiktIn":[{"clausuleId":"backup","plekNr":1},{"clausuleId":"ict-beschikbaarheid","plekNr":2},{"clausuleId":"bijlage-c","plekNr":2}]},{"waarde":"4 uur","citaat":"Het maximale verlies van gegevens na een verstoring is 4 uur.","toelichting":"","label":"document van de inkoper","bron":{"titel":"Business impact analyse zaaksysteem, Gemeente Voorbeeldstad (voorbeelddocument, door het team opgesteld)","plaats":"deel 1","url":""},"citaatInBron":true,"waardeInCitaat":true,"kans":0.925,"id":"voorstel:herstelpunt","naam":"Herstelpunt: maximaal gegevensverlies","geenMetis":"","vlaggen":[],"alternatieven":[{"waarde":"1 werkdag","citaat":"maximaal 1 werkdag kan bedragen. Dit dient jaarlijks getest te worden en","toelichting":"","label":"alleen precedent","bron":{"titel":"Aanbestedingsleidraad Enterprise Service Bus (Gemeente Hilversum)","plaats":"p. 60","url":""},"citaatInBron":true,"waardeInCitaat":true,"kans":0.334}],"gebruiktIn":[{"clausuleId":"backup","plekNr":2},{"clausuleId":"ict-beschikbaarheid","plekNr":3},{"clausuleId":"bijlage-c","plekNr":3}]},{"waarde":"24 uur","citaat":"De leverancier meldt een beveiligingsincident uiterlijk binnen 24 uur na ontdekking aan het informatiebeveiligingsteam van de gemeente.","toelichting":"","label":"document van de inkoper","bron":{"titel":"Business impact analyse zaaksysteem, Gemeente Voorbeeldstad (voorbeelddocument, door het team opgesteld)","plaats":"deel 1","url":""},"citaatInBron":true,"waardeInCitaat":true,"kans":0.89,"id":"voorstel:meldtermijn-incident","naam":"Meldtermijn beveiligingsincident","geenMetis":"","vlaggen":[],"alternatieven":[{"waarde":"72 uur","citaat":"meldt de verwerkingsverantwoordelijke deze zonder onredelijke vertraging en, indien mogelijk, uiterlijk 72 uur nadat hij er kennis van heeft genomen","toelichting":"","label":"","bron":{"titel":"Algemene verordening gegevensbescherming (AVG), Verordening (EU) 2016/679","plaats":"art. 33","url":"https://eur-lex.europa.eu/legal-content/NL/TXT/HTML/?uri=CELEX:32016R0679"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.378}],"gebruiktIn":[{"clausuleId":"incidenten","plekNr":1}]},{"waarde":"09.00-17.00 uur","citaat":"10.6 In het kader van Onderhoud is ter zake deskundig Personeel van Leverancier in ieder geval\nbereikbaar op werkdagen tussen 09.00-17.00 uur.","toelichting":"","label":"","bron":{"titel":"GIBIT 2025: Gemeentelijke inkoopvoorwaarden bij IT-overeenkomsten (artikelen)","plaats":"art. 10.5–10.8","url":"https://vng.nl/sites/default/files/2026-03/gibit-2025-artikelen.pdf"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.83,"id":"voorstel:helpdesktijden","naam":"Bereikbaarheid helpdesk","geenMetis":"","vlaggen":[],"alternatieven":[{"waarde":"08:00 en 17:00 uur","citaat":"De helpdesk is telefonisch bereikbaar op werkdagen tussen 08:00 en 17:00\nuur (CET).","toelichting":"","label":"alleen precedent","bron":{"titel":"Aanbestedingsleidraad Enterprise Service Bus (Gemeente Hilversum)","plaats":"p. 60","url":""},"citaatInBron":true,"waardeInCitaat":true,"kans":0.94}],"gebruiktIn":[{"clausuleId":"helpdesk","plekNr":1},{"clausuleId":"bijlage-c","plekNr":4}]},{"waarde":"werkdagen tussen 09.00-17.00 uur","citaat":"10.6 In het kader van Onderhoud is ter zake deskundig Personeel van Leverancier in ieder geval\nbereikbaar op werkdagen tussen 09.00-17.00 uur.","toelichting":"","label":"","bron":{"titel":"GIBIT 2025: Gemeentelijke inkoopvoorwaarden bij IT-overeenkomsten (artikelen)","plaats":"art. 10.5–10.8","url":"https://vng.nl/sites/default/files/2026-03/gibit-2025-artikelen.pdf"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.206,"id":"voorstel:storingsdienst","naam":"Bereikbaarheid storingsdienst","geenMetis":"","vlaggen":[{"code":"past-twijfel","kans":0.206,"uitleg":"Metis acht het onwaarschijnlijk dat \"werkdagen tussen 09.00-17.00 uur\" bij deze open plek past (kans 0,21)."},{"code":"alternatief-past-beter","kans":0.87,"uitleg":"Metis acht alternatief \"buiten de openingstijden van de helpdesk\" uit Aanbestedingsleidraad Enterprise Service Bus (Gemeente Hilversum) beter passend (0,87 tegen 0,21)."}],"alternatieven":[{"waarde":"buiten de openingstijden van de helpdesk","citaat":"Voor incidenten buiten de\nopeningstijden van de helpdesk is er een storingsdienst/ noodnummer\nbeschikbaar.","toelichting":"","label":"alleen precedent","bron":{"titel":"Aanbestedingsleidraad Enterprise Service Bus (Gemeente Hilversum)","plaats":"p. 60","url":""},"citaatInBron":true,"waardeInCitaat":true,"kans":0.87}],"gebruiktIn":[{"clausuleId":"bijlage-c","plekNr":5}]},{"waarde":"één (1) keer per jaar","citaat":"Leverancier zal periodiek, maar in ieder geval één (1) keer per jaar, aan Opdrachtgever een\nrapport toesturen over de mate waarin de overeengekomen Service Levels zijn nagekomen","toelichting":"","label":"","bron":{"titel":"GIBIT 2025: Gemeentelijke inkoopvoorwaarden bij IT-overeenkomsten (artikelen)","plaats":"art. 10.13","url":"https://vng.nl/sites/default/files/2026-03/gibit-2025-artikelen.pdf"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.896,"id":"voorstel:rapportagefrequentie","naam":"Frequentie van de servicerapportage","geenMetis":"","vlaggen":[],"alternatieven":[],"gebruiktIn":[{"clausuleId":"bijlage-c","plekNr":6}]},{"waarde":"2 jaar","citaat":"De in het vorige lid bedoelde verplichting duurt voort tot twee (2) jaar na afloop van de\nOvereenkomst.","toelichting":"","label":"","bron":{"titel":"GIBIT 2025: Gemeentelijke inkoopvoorwaarden bij IT-overeenkomsten (artikelen)","plaats":"art. 19","url":"https://vng.nl/sites/default/files/2026-03/gibit-2025-artikelen.pdf"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.856,"id":"voorstel:geheimhoudingsduur","naam":"Duur van de geheimhouding na het einde","geenMetis":"","vlaggen":[],"alternatieven":[],"gebruiktIn":[{"clausuleId":"geheimhouding","plekNr":1}]},{"waarde":null,"citaat":"","toelichting":"","label":"","bron":null,"citaatInBron":false,"waardeInCitaat":true,"kans":null,"id":"voorstel:meldtermijn-zeggenschap","naam":"Meldtermijn wijziging van zeggenschap","geenMetis":"","vlaggen":[],"alternatieven":[],"gebruiktIn":[{"clausuleId":"zeggenschap","plekNr":1}]},{"waarde":"30 dagen","citaat":"Bij het einde van de overeenkomst krijgt de gemeente alle zaakdossiers binnen 30 dagen terug in een open, gedocumenteerd formaat.","toelichting":"","label":"document van de inkoper","bron":{"titel":"Business impact analyse zaaksysteem, Gemeente Voorbeeldstad (voorbeelddocument, door het team opgesteld)","plaats":"deel 2","url":""},"citaatInBron":true,"waardeInCitaat":true,"kans":0.777,"id":"voorstel:overdrachtstermijn","naam":"Termijn voor overdracht van gegevens na het einde","geenMetis":"","vlaggen":[],"alternatieven":[],"gebruiktIn":[{"clausuleId":"dataoverdracht","plekNr":1}]},{"waarde":"60 dagen","citaat":"Daarna vernietigt de leverancier alle gegevens, ook in back-ups, binnen 60 dagen en bevestigt dit schriftelijk.","toelichting":"","label":"document van de inkoper","bron":{"titel":"Business impact analyse zaaksysteem, Gemeente Voorbeeldstad (voorbeelddocument, door het team opgesteld)","plaats":"deel 2","url":""},"citaatInBron":true,"waardeInCitaat":true,"kans":0.902,"id":"voorstel:vernietigingstermijn","naam":"Termijn voor vernietiging van gegevens","geenMetis":"","vlaggen":[],"alternatieven":[],"gebruiktIn":[{"clausuleId":"vernietiging","plekNr":1}]},{"waarde":"30 dagen","citaat":"Bij het einde van de overeenkomst krijgt de gemeente alle zaakdossiers binnen 30 dagen terug in een open, gedocumenteerd formaat.","toelichting":"","label":"document van de inkoper","bron":{"titel":"Business impact analyse zaaksysteem, Gemeente Voorbeeldstad (voorbeelddocument, door het team opgesteld)","plaats":"deel 2","url":""},"citaatInBron":true,"waardeInCitaat":true,"kans":0.407,"id":"voorstel:exporttermijn","naam":"Termijn voor levering van gegevens op verzoek","geenMetis":"","vlaggen":[{"code":"past-twijfel","kans":0.407,"uitleg":"Metis acht het onwaarschijnlijk dat \"30 dagen\" bij deze open plek past (kans 0,41)."},{"code":"wisselvallig","uitleg":"Metis gaf de bovenste waarde in de twee volgordes sterk verschillende kansen (0,68 en 0,14)."}],"alternatieven":[{"waarde":"30 dagen","citaat":"onverwijld en in geen geval na de verplichte overgangsperiode van maximaal 30 dagen","toelichting":"","label":"","bron":{"titel":"Dataverordening, Verordening (EU) 2023/2854","plaats":"art. 25 lid 2","url":"https://eur-lex.europa.eu/legal-content/NL/TXT/HTML/?uri=CELEX:32023R2854"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.313}],"gebruiktIn":[{"clausuleId":"exit-portabiliteit","plekNr":1}]},{"waarde":null,"citaat":"","toelichting":"","label":"","bron":null,"citaatInBron":false,"waardeInCitaat":true,"kans":null,"id":"voorstel:hersteltermijn-toegankelijkheid","naam":"Hersteltermijn toegankelijkheidsgebreken","geenMetis":"","vlaggen":[],"alternatieven":[],"gebruiktIn":[{"clausuleId":"ict-toegankelijkheid","plekNr":1}]},{"waarde":"zeven maanden","citaat":"vermeldt hij een alternatieve overgangsperiode, die niet langer mag zijn dan zeven maanden","toelichting":"","label":"","bron":{"titel":"Dataverordening, Verordening (EU) 2023/2854","plaats":"art. 25 lid 4–5","url":"https://eur-lex.europa.eu/legal-content/NL/TXT/HTML/?uri=CELEX:32023R2854"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.341,"id":"voorstel:overgangsperiode-sanctie","naam":"Overgangsperiode bij sancties of blokkades","geenMetis":"","vlaggen":[{"code":"past-twijfel","kans":0.341,"uitleg":"Metis acht het onwaarschijnlijk dat \"zeven maanden\" bij deze open plek past (kans 0,34)."}],"alternatieven":[],"gebruiktIn":[{"clausuleId":"sanctiebestendigheid","plekNr":1}]}],"clausules":[{"id":"voorwerp","titel":"Voorwerp van de overeenkomst","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.638,"maas":0.366,"uitsluiting":0.015,"relevant":0.935}},{"id":"rangorde","titel":"Rangorde van documenten","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"niet-toetsbaar","kans":0.421,"uitleg":"Metis twijfelt of een beoordelaar met het genoemde bewijs kan vaststellen of de leverancier voldoet (kans op toetsbaar 0,42). Controleer de norm en het bewijs."}],"kansen":{"toetsbaar":0.421,"maas":0.162,"uitsluiting":0.031,"relevant":0.513}},{"id":"duur","titel":"Duur","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null},{"nr":2,"voorstelId":null},{"nr":3,"voorstelId":null},{"nr":4,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.582,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,58). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.77,"maas":0.582,"uitsluiting":0.024,"relevant":0.663}},{"id":"voorwaarden","titel":"Toepasselijke voorwaarden","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null},{"nr":2,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[{"code":"niet-toetsbaar","kans":0.484,"uitleg":"Metis twijfelt of een beoordelaar met het genoemde bewijs kan vaststellen of de leverancier voldoet (kans op toetsbaar 0,48). Controleer de norm en het bewijs."}],"kansen":{"toetsbaar":0.484,"maas":0.463,"uitsluiting":0.153,"relevant":0.583}},{"id":"verwerkersrelatie","titel":"Verwerkersrelatie","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.926,"maas":0.113,"uitsluiting":0.046,"relevant":0.747}},{"id":"doelbinding","titel":"Gebruik van gegevens","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.818,"maas":0.413,"uitsluiting":0.027,"relevant":0.67}},{"id":"geheimhouding","titel":"Geheimhouding","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:geheimhoudingsduur"},{"nr":2,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.825,"maas":0.296,"uitsluiting":0.02,"relevant":0.762}},{"id":"locatie-2","titel":"Plaats van verwerking","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.835,"maas":0.281,"uitsluiting":0.198,"relevant":0.809}},{"id":"beveiliging-1","titel":"Informatiebeveiliging","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.945,"maas":0.364,"uitsluiting":0.036,"relevant":0.742}},{"id":"incidenten","titel":"Beveiligingsincidenten","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:meldtermijn-incident"}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.927,"maas":0.157,"uitsluiting":0.023,"relevant":0.513}},{"id":"versleuteling-3","titel":"Versleuteling en sleutelbeheer","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.766,"maas":0.299,"uitsluiting":0.339,"relevant":0.689}},{"id":"backup","titel":"Back-up en herstel","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:hersteltijd"},{"nr":2,"voorstelId":"voorstel:herstelpunt"}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.938,"maas":0.168,"uitsluiting":0.025,"relevant":0.535}},{"id":"personeel","titel":"Personeel en beheer","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"uitsluiting","kans":0.691,"uitleg":"Metis: deze clausule kan leveranciers uitsluiten op herkomst. Controleer of de eis gekoppeld is aan een benoemd risico en proportioneel is. (Kans 0,69.)"}],"kansen":{"toetsbaar":0.693,"maas":0.36,"uitsluiting":0.691,"relevant":0.732}},{"id":"audit-2","titel":"Controle en audits","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.837,"maas":0.294,"uitsluiting":0.032,"relevant":0.635}},{"id":"beschikbaarheid","titel":"Beschikbaarheid","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:beschikbaarheid"}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.944,"maas":0.259,"uitsluiting":0.03,"relevant":0.764}},{"id":"helpdesk","titel":"Ondersteuning en afspraken","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:helpdesktijden"}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.819,"maas":0.326,"uitsluiting":0.137,"relevant":0.577}},{"id":"verzoeken","titel":"Verzoeken van buitenlandse autoriteiten","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.625,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,63). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.522,"maas":0.625,"uitsluiting":0.184,"relevant":0.569}},{"id":"jurisdictie-3","titel":"Zeggenschap en rechtsmacht","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"uitsluiting","kans":0.877,"uitleg":"Metis: deze clausule kan leveranciers uitsluiten op herkomst. Controleer of de eis gekoppeld is aan een benoemd risico en proportioneel is. (Kans 0,88.)"}],"kansen":{"toetsbaar":0.864,"maas":0.244,"uitsluiting":0.877,"relevant":0.716}},{"id":"zeggenschap","titel":"Wijziging van zeggenschap","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:meldtermijn-zeggenschap"}],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.634,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,63). Controleer uitzonderingen, open termen, termijnen en gevolgen."},{"code":"uitsluiting","kans":0.6,"uitleg":"Metis: deze clausule kan leveranciers uitsluiten op herkomst. Controleer of de eis gekoppeld is aan een benoemd risico en proportioneel is. (Kans 0,60.)"}],"kansen":{"toetsbaar":0.908,"maas":0.634,"uitsluiting":0.6,"relevant":0.566}},{"id":"subverwerkers-2","titel":"Subverwerkers en onderaannemers","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.798,"maas":0.179,"uitsluiting":0.041,"relevant":0.706}},{"id":"dataoverdracht","titel":"Overdracht van gegevens","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:overdrachtstermijn"}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.88,"maas":0.19,"uitsluiting":0.024,"relevant":0.787}},{"id":"vernietiging","titel":"Vernietiging van gegevens","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:vernietigingstermijn"}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.912,"maas":0.134,"uitsluiting":0.025,"relevant":0.816}},{"id":"prijs","titel":"Prijs en facturering","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.836,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,84). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.619,"maas":0.836,"uitsluiting":0.018,"relevant":0.61}},{"id":"aansprakelijkheid","titel":"Aansprakelijkheid en verzekering","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[{"code":"niet-toetsbaar","kans":0.375,"uitleg":"Metis twijfelt of een beoordelaar met het genoemde bewijs kan vaststellen of de leverancier voldoet (kans op toetsbaar 0,38). Controleer de norm en het bewijs."},{"code":"maas","kans":0.737,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,74). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.375,"maas":0.737,"uitsluiting":0.027,"relevant":0.707}},{"id":"beeindiging-2","titel":"Opzegging en ontbinding","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.847,"maas":0.315,"uitsluiting":0.125,"relevant":0.556}},{"id":"ict-exit-data-act","titel":"Overstappen naar een andere aanbieder","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.864,"maas":0.323,"uitsluiting":0.022,"relevant":0.593}},{"id":"ict-beschikbaarheid","titel":"Beschikbaarheid, herstel en servicecredits","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:beschikbaarheid"},{"nr":2,"voorstelId":"voorstel:hersteltijd"},{"nr":3,"voorstelId":"voorstel:herstelpunt"}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.959,"maas":0.328,"uitsluiting":0.019,"relevant":0.745}},{"id":"ict-escrow","titel":"Broncode-escrow en continuïteit","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.875,"maas":0.161,"uitsluiting":0.028,"relevant":0.556}},{"id":"ict-open-standaarden","titel":"Open standaarden","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.568,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,57). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.617,"maas":0.568,"uitsluiting":0.022,"relevant":0.632}},{"id":"ict-toegankelijkheid","titel":"Digitale toegankelijkheid","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:hersteltermijn-toegankelijkheid"}],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.614,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,61). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.959,"maas":0.614,"uitsluiting":0.019,"relevant":0.569}},{"id":"arch-bewaren-vernietigen","titel":"Bewaren, vernietigen en overbrengen van archiefbescheiden","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"mogelijk-niet-relevant","kans":0.341,"uitleg":"Octavians vaste selectie koos deze clausule; Metis twijfelt of ze bij deze opdracht hoort. De regel beslist; bespreek het. (Kans dat ze erbij hoort: 0,34.)"}],"kansen":{"toetsbaar":0.518,"maas":0.401,"uitsluiting":0.058,"relevant":0.341}},{"id":"woo-publicatie","titel":"Ondersteuning van actieve en passieve openbaarmaking","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.5,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,50). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.524,"maas":0.5,"uitsluiting":0.026,"relevant":0.524}},{"id":"sanctiebestendigheid","titel":"Bestendigheid tegen sancties en blokkades","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:overgangsperiode-sanctie"}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.829,"maas":0.423,"uitsluiting":0.061,"relevant":0.64}},{"id":"buitenlandse-bevelen","titel":"Buitenlandse bevelen en de CLOUD Act","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.514,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,51). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.726,"maas":0.514,"uitsluiting":0.08,"relevant":0.72}},{"id":"combinatievorming","titel":"Combinaties en onderaanneming toestaan","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.852,"maas":0.104,"uitsluiting":0.036,"relevant":0.672}},{"id":"marktconsultatie","titel":"Marktconsultatie bij zware eisen","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.896,"maas":0.297,"uitsluiting":0.018,"relevant":0.666}},{"id":"gunning-soevereiniteit","titel":"Gunningscriterium soevereiniteit boven het minimum","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[{"code":"mogelijk-niet-relevant","kans":0.275,"uitleg":"Octavians vaste selectie koos deze clausule; Metis twijfelt of ze bij deze opdracht hoort. De regel beslist; bespreek het. (Kans dat ze erbij hoort: 0,28.)"}],"kansen":{"toetsbaar":0.8,"maas":0.417,"uitsluiting":0.051,"relevant":0.275}},{"id":"exit-portabiliteit","titel":"Exit en portabiliteit met open standaarden","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:exporttermijn"},{"nr":2,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.825,"maas":0.363,"uitsluiting":0.047,"relevant":0.705}},{"id":"dpf-onafhankelijk","titel":"Geen afhankelijkheid van het Data Privacy Framework","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.783,"maas":0.218,"uitsluiting":0.121,"relevant":0.621}},{"id":"europese-jurisdictie-uitsluiting","titel":"Europese jurisdictie als toelatingseis bij vitale diensten","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"uitsluiting","kans":0.764,"uitleg":"Metis: deze clausule kan leveranciers uitsluiten op herkomst. Controleer of de eis gekoppeld is aan een benoemd risico en proportioneel is. (Kans 0,76.)"},{"code":"mogelijk-niet-relevant","kans":0.391,"uitleg":"Octavians vaste selectie koos deze clausule; Metis twijfelt of ze bij deze opdracht hoort. De regel beslist; bespreek het. (Kans dat ze erbij hoort: 0,39.)"}],"kansen":{"toetsbaar":0.83,"maas":0.172,"uitsluiting":0.764,"relevant":0.391}},{"id":"bijlage-a","titel":"Bijlage A: Gegevens in dit contract","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"niet-toetsbaar","kans":0.405,"uitleg":"Metis twijfelt of een beoordelaar met het genoemde bewijs kan vaststellen of de leverancier voldoet (kans op toetsbaar 0,41). Controleer de norm en het bewijs."},{"code":"maas","kans":0.614,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,61). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.405,"maas":0.614,"uitsluiting":0.034,"relevant":0.544}},{"id":"bijlage-b","titel":"Bijlage B: Verwerkersovereenkomst (kern)","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.89,"maas":0.225,"uitsluiting":0.055,"relevant":0.648}},{"id":"bijlage-c","titel":"Bijlage C: Service levels","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:beschikbaarheid"},{"nr":2,"voorstelId":"voorstel:hersteltijd"},{"nr":3,"voorstelId":"voorstel:herstelpunt"},{"nr":4,"voorstelId":"voorstel:helpdesktijden"},{"nr":5,"voorstelId":"voorstel:storingsdienst"},{"nr":6,"voorstelId":"voorstel:rapportagefrequentie"}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.95,"maas":0.223,"uitsluiting":0.019,"relevant":0.67}},{"id":"bijlage-d","titel":"Bijlage D: Subverwerkers en locaties","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.85,"maas":0.357,"uitsluiting":0.096,"relevant":0.64}},{"id":"bijlage-e","titel":"Bijlage E: Soevereiniteitsverklaring","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"uitsluiting","kans":0.564,"uitleg":"Metis: deze clausule kan leveranciers uitsluiten op herkomst. Controleer of de eis gekoppeld is aan een benoemd risico en proportioneel is. (Kans 0,56.)"}],"kansen":{"toetsbaar":0.774,"maas":0.151,"uitsluiting":0.564,"relevant":0.681}},{"id":"bijlage-f","titel":"Bijlage F: Exitplan","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.769,"maas":0.399,"uitsluiting":0.017,"relevant":0.784}}]}},"bag":{"datum":"9 december 2026","casus":"SaaS-applicatie BAG (SEAL-2)","run":{"mock":false,"fouten":{"chat":0,"metis":0},"voorstellen":[{"waarde":"98%","citaat":"geldt een Service Level\nvan 98% Beschikbaarheid per maand op werkdagen tussen 09.00-17.00 uur.","toelichting":"","label":"","bron":{"titel":"GIBIT 2025: Gemeentelijke inkoopvoorwaarden bij IT-overeenkomsten (artikelen)","plaats":"art. 37","url":"https://vng.nl/sites/default/files/2026-03/gibit-2025-artikelen.pdf"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.822,"id":"voorstel:beschikbaarheid","naam":"Beschikbaarheid per maand","geenMetis":"","vlaggen":[],"alternatieven":[{"waarde":"99,5%","citaat":"De beschikbaarheid van de Oplossing wordt voor minimaal 99,5% per\nmaand gegarandeerd.","toelichting":"","label":"alleen precedent","bron":{"titel":"Aanbestedingsleidraad Enterprise Service Bus (Gemeente Hilversum)","plaats":"p. 60","url":""},"citaatInBron":true,"waardeInCitaat":true,"kans":0.944}],"gebruiktIn":[{"clausuleId":"beschikbaarheid","plekNr":1},{"clausuleId":"ict-beschikbaarheid","plekNr":1},{"clausuleId":"bijlage-c","plekNr":1}]},{"waarde":"24 uur","citaat":"Hoeveel tijd mag herstel kosten voordat dienstverlening hapert of herstelkosten hoog worden? Hoeveel dataverlies is aanvaardbaar?\nAntwoord: 8-tot-24-uur","toelichting":"","label":"voorbeeld-toetsantwoord, niet van de inkoper","bron":{"titel":"Classificatietoets, vraag B7 (voorbeeldantwoord van het team, niet van de gemeente Purmerend)","plaats":"vraag B7, Herstel / dataverlies (RTO/RPO)","url":"https://github.com/govtechnl/onegov3-inkooptafel/blob/main/data/toets.yaml"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.632,"id":"voorstel:hersteltijd","naam":"Hersteltijd na een verstoring","geenMetis":"","vlaggen":[],"alternatieven":[{"waarde":"16 werkuren","citaat":"Tenzij anders overeengekomen bedraagt het maximale dataverlies (RPO) 28\nuur en de maximale hersteltijd (RTO) 16 werkuren in 85 procent van de gevallen.","toelichting":"","label":"","bron":{"titel":"GIBIT 2025: Gemeentelijke inkoopvoorwaarden bij IT-overeenkomsten (artikelen)","plaats":"art. 32.4–32.7","url":"https://vng.nl/sites/default/files/2026-03/gibit-2025-artikelen.pdf"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.872}],"gebruiktIn":[{"clausuleId":"backup","plekNr":1},{"clausuleId":"ict-beschikbaarheid","plekNr":2},{"clausuleId":"bijlage-c","plekNr":2}]},{"waarde":"24 uur","citaat":"Hoeveel tijd mag herstel kosten voordat dienstverlening hapert of herstelkosten hoog worden? Hoeveel dataverlies is aanvaardbaar?\nAntwoord: 8-tot-24-uur","toelichting":"","label":"voorbeeld-toetsantwoord, niet van de inkoper","bron":{"titel":"Classificatietoets, vraag B7 (voorbeeldantwoord van het team, niet van de gemeente Purmerend)","plaats":"vraag B7, Herstel / dataverlies (RTO/RPO)","url":"https://github.com/govtechnl/onegov3-inkooptafel/blob/main/data/toets.yaml"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.65,"id":"voorstel:herstelpunt","naam":"Herstelpunt: maximaal gegevensverlies","geenMetis":"","vlaggen":[],"alternatieven":[{"waarde":"1 werkdag","citaat":"uur kan worden gecontinueerd en waarbij het verlies van gegevens\nmaximaal 1 werkdag kan bedragen. Dit dient jaarlijks getest te worden en\nhiervan ontvangt de Opdrachtgever een rapportage.","toelichting":"","label":"alleen precedent","bron":{"titel":"Aanbestedingsleidraad Enterprise Service Bus (Gemeente Hilversum)","plaats":"p. 60","url":""},"citaatInBron":true,"waardeInCitaat":true,"kans":0.769}],"gebruiktIn":[{"clausuleId":"backup","plekNr":2},{"clausuleId":"ict-beschikbaarheid","plekNr":3},{"clausuleId":"bijlage-c","plekNr":3}]},{"waarde":"72 uur","citaat":"meldt de verwerkingsverantwoordelijke deze zonder onredelijke vertraging en, indien mogelijk, uiterlijk 72 uur nadat hij er kennis van heeft genomen","toelichting":"","label":"","bron":{"titel":"Algemene verordening gegevensbescherming (AVG), Verordening (EU) 2016/679","plaats":"art. 33","url":"https://eur-lex.europa.eu/legal-content/NL/TXT/HTML/?uri=CELEX:32016R0679"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.775,"id":"voorstel:meldtermijn-incident","naam":"Meldtermijn beveiligingsincident","geenMetis":"","vlaggen":[],"alternatieven":[],"gebruiktIn":[{"clausuleId":"incidenten","plekNr":1}]},{"waarde":"09.00-17.00 uur","citaat":"bereikbaar op werkdagen tussen 09.00-17.00 uur","toelichting":"","label":"","bron":{"titel":"GIBIT 2025: Gemeentelijke inkoopvoorwaarden bij IT-overeenkomsten (artikelen)","plaats":"art. 10.5–10.8","url":"https://vng.nl/sites/default/files/2026-03/gibit-2025-artikelen.pdf"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.912,"id":"voorstel:helpdesktijden","naam":"Bereikbaarheid helpdesk","geenMetis":"","vlaggen":[],"alternatieven":[{"waarde":"08:00 en 17:00 uur","citaat":"De helpdesk is telefonisch bereikbaar op werkdagen tussen 08:00 en 17:00","toelichting":"","label":"alleen precedent","bron":{"titel":"Aanbestedingsleidraad Enterprise Service Bus (Gemeente Hilversum)","plaats":"p. 60","url":""},"citaatInBron":true,"waardeInCitaat":true,"kans":0.936}],"gebruiktIn":[{"clausuleId":"helpdesk","plekNr":1},{"clausuleId":"bijlage-c","plekNr":4}]},{"waarde":"werkdagen tussen 09.00-17.00 uur","citaat":"In het kader van Onderhoud is ter zake deskundig Personeel van Leverancier in ieder geval\nbereikbaar op werkdagen tussen 09.00-17.00 uur.","toelichting":"","label":"","bron":{"titel":"GIBIT 2025: Gemeentelijke inkoopvoorwaarden bij IT-overeenkomsten (artikelen)","plaats":"art. 10.5–10.8","url":"https://vng.nl/sites/default/files/2026-03/gibit-2025-artikelen.pdf"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.49,"id":"voorstel:storingsdienst","naam":"Bereikbaarheid storingsdienst","geenMetis":"","vlaggen":[{"code":"past-twijfel","kans":0.49,"uitleg":"Metis acht het onwaarschijnlijk dat \"werkdagen tussen 09.00-17.00 uur\" bij deze open plek past (kans 0,49)."}],"alternatieven":[{"waarde":"werkdagen tussen 08:00 en 17:00 uur (CET)","citaat":"De helpdesk is telefonisch bereikbaar op werkdagen tussen 08:00 en 17:00\nuur (CET).","toelichting":"","label":"alleen precedent","bron":{"titel":"Aanbestedingsleidraad Enterprise Service Bus (Gemeente Hilversum)","plaats":"p. 60","url":""},"citaatInBron":true,"waardeInCitaat":true,"kans":0.272}],"gebruiktIn":[{"clausuleId":"bijlage-c","plekNr":5}]},{"waarde":"één (1) keer per jaar","citaat":"Leverancier zal periodiek, maar in ieder geval één (1) keer per jaar, aan Opdrachtgever een\nrapport toesturen over de mate waarin de overeengekomen Service Levels zijn nagekomen","toelichting":"","label":"","bron":{"titel":"GIBIT 2025: Gemeentelijke inkoopvoorwaarden bij IT-overeenkomsten (artikelen)","plaats":"art. 10.13","url":"https://vng.nl/sites/default/files/2026-03/gibit-2025-artikelen.pdf"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.896,"id":"voorstel:rapportagefrequentie","naam":"Frequentie van de servicerapportage","geenMetis":"","vlaggen":[],"alternatieven":[],"gebruiktIn":[{"clausuleId":"bijlage-c","plekNr":6}]},{"waarde":"2 jaar","citaat":"De in het vorige lid bedoelde verplichting duurt voort tot twee (2) jaar na afloop van de\nOvereenkomst.","toelichting":"","label":"","bron":{"titel":"GIBIT 2025: Gemeentelijke inkoopvoorwaarden bij IT-overeenkomsten (artikelen)","plaats":"art. 19","url":"https://vng.nl/sites/default/files/2026-03/gibit-2025-artikelen.pdf"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.856,"id":"voorstel:geheimhoudingsduur","naam":"Duur van de geheimhouding na het einde","geenMetis":"","vlaggen":[],"alternatieven":[],"gebruiktIn":[{"clausuleId":"geheimhouding","plekNr":1}]},{"waarde":null,"citaat":"","toelichting":"","label":"","bron":null,"citaatInBron":false,"waardeInCitaat":true,"kans":null,"id":"voorstel:overdrachtstermijn","naam":"Termijn voor overdracht van gegevens na het einde","geenMetis":"","vlaggen":[],"alternatieven":[],"gebruiktIn":[{"clausuleId":"dataoverdracht","plekNr":1}]},{"waarde":null,"citaat":"","toelichting":"","label":"","bron":null,"citaatInBron":false,"waardeInCitaat":true,"kans":null,"id":"voorstel:vernietigingstermijn","naam":"Termijn voor vernietiging van gegevens","geenMetis":"","vlaggen":[],"alternatieven":[],"gebruiktIn":[{"clausuleId":"vernietiging","plekNr":1}]},{"waarde":"30 dagen","citaat":"onverwijld en in geen geval na de verplichte overgangsperiode van maximaal 30 dagen","toelichting":"","label":"","bron":{"titel":"Dataverordening, Verordening (EU) 2023/2854","plaats":"art. 25 lid 2","url":"https://eur-lex.europa.eu/legal-content/NL/TXT/HTML/?uri=CELEX:32023R2854"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.689,"id":"voorstel:exporttermijn","naam":"Termijn voor levering van gegevens op verzoek","geenMetis":"","vlaggen":[],"alternatieven":[],"gebruiktIn":[{"clausuleId":"exit-portabiliteit","plekNr":1}]},{"waarde":null,"citaat":"","toelichting":"","label":"","bron":null,"citaatInBron":false,"waardeInCitaat":true,"kans":null,"id":"voorstel:hersteltermijn-toegankelijkheid","naam":"Hersteltermijn toegankelijkheidsgebreken","geenMetis":"","vlaggen":[],"alternatieven":[],"gebruiktIn":[{"clausuleId":"ict-toegankelijkheid","plekNr":1}]},{"waarde":"zeven maanden","citaat":"vermeldt hij een alternatieve overgangsperiode, die niet langer mag zijn dan zeven maanden","toelichting":"","label":"","bron":{"titel":"Dataverordening, Verordening (EU) 2023/2854","plaats":"art. 25 lid 4–5","url":"https://eur-lex.europa.eu/legal-content/NL/TXT/HTML/?uri=CELEX:32023R2854"},"citaatInBron":true,"waardeInCitaat":true,"kans":0.341,"id":"voorstel:overgangsperiode-sanctie","naam":"Overgangsperiode bij sancties of blokkades","geenMetis":"","vlaggen":[{"code":"past-twijfel","kans":0.341,"uitleg":"Metis acht het onwaarschijnlijk dat \"zeven maanden\" bij deze open plek past (kans 0,34)."}],"alternatieven":[],"gebruiktIn":[{"clausuleId":"sanctiebestendigheid","plekNr":1}]}],"clausules":[{"id":"voorwerp","titel":"Voorwerp van de overeenkomst","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.683,"maas":0.32,"uitsluiting":0.019,"relevant":0.937}},{"id":"rangorde","titel":"Rangorde van documenten","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"niet-toetsbaar","kans":0.397,"uitleg":"Metis twijfelt of een beoordelaar met het genoemde bewijs kan vaststellen of de leverancier voldoet (kans op toetsbaar 0,40). Controleer de norm en het bewijs."}],"kansen":{"toetsbaar":0.397,"maas":0.121,"uitsluiting":0.029,"relevant":0.558}},{"id":"duur","titel":"Duur","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null},{"nr":2,"voorstelId":null},{"nr":3,"voorstelId":null},{"nr":4,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.816,"maas":0.45,"uitsluiting":0.025,"relevant":0.726}},{"id":"voorwaarden","titel":"Toepasselijke voorwaarden","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null},{"nr":2,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[{"code":"niet-toetsbaar","kans":0.438,"uitleg":"Metis twijfelt of een beoordelaar met het genoemde bewijs kan vaststellen of de leverancier voldoet (kans op toetsbaar 0,44). Controleer de norm en het bewijs."}],"kansen":{"toetsbaar":0.438,"maas":0.462,"uitsluiting":0.118,"relevant":0.582}},{"id":"verwerkersrelatie","titel":"Verwerkersrelatie","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.926,"maas":0.116,"uitsluiting":0.042,"relevant":0.763}},{"id":"doelbinding","titel":"Gebruik van gegevens","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.827,"maas":0.389,"uitsluiting":0.029,"relevant":0.734}},{"id":"geheimhouding","titel":"Geheimhouding","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:geheimhoudingsduur"},{"nr":2,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.812,"maas":0.312,"uitsluiting":0.029,"relevant":0.811}},{"id":"locatie-2","titel":"Plaats van verwerking","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.825,"maas":0.253,"uitsluiting":0.193,"relevant":0.845}},{"id":"beveiliging-1","titel":"Informatiebeveiliging","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.945,"maas":0.328,"uitsluiting":0.036,"relevant":0.818}},{"id":"incidenten","titel":"Beveiligingsincidenten","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:meldtermijn-incident"}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.929,"maas":0.123,"uitsluiting":0.031,"relevant":0.742}},{"id":"versleuteling-2","titel":"Versleuteling en sleutelbeheer","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.56,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,56). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.726,"maas":0.56,"uitsluiting":0.281,"relevant":0.81}},{"id":"backup","titel":"Back-up en herstel","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:hersteltijd"},{"nr":2,"voorstelId":"voorstel:herstelpunt"}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.927,"maas":0.204,"uitsluiting":0.027,"relevant":0.658}},{"id":"audit-2","titel":"Controle en audits","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.832,"maas":0.282,"uitsluiting":0.027,"relevant":0.731}},{"id":"beschikbaarheid","titel":"Beschikbaarheid","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:beschikbaarheid"}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.94,"maas":0.265,"uitsluiting":0.032,"relevant":0.809}},{"id":"helpdesk","titel":"Ondersteuning en afspraken","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:helpdesktijden"}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.821,"maas":0.307,"uitsluiting":0.13,"relevant":0.767}},{"id":"verzoeken","titel":"Verzoeken van buitenlandse autoriteiten","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.569,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,57). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.614,"maas":0.569,"uitsluiting":0.182,"relevant":0.624}},{"id":"jurisdictie-2","titel":"Blootstelling aan niet-EU-recht","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.843,"maas":0.26,"uitsluiting":0.203,"relevant":0.601}},{"id":"subverwerkers-2","titel":"Subverwerkers en onderaannemers","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.793,"maas":0.155,"uitsluiting":0.042,"relevant":0.798}},{"id":"dataoverdracht","titel":"Overdracht van gegevens","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:overdrachtstermijn"}],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.57,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,57). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.804,"maas":0.57,"uitsluiting":0.025,"relevant":0.827}},{"id":"exitplan-1","titel":"Exitplan","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.807,"maas":0.438,"uitsluiting":0.025,"relevant":0.749}},{"id":"vernietiging","titel":"Vernietiging van gegevens","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:vernietigingstermijn"}],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.595,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,59). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.858,"maas":0.595,"uitsluiting":0.026,"relevant":0.821}},{"id":"prijs","titel":"Prijs en facturering","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.831,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,83). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.619,"maas":0.831,"uitsluiting":0.015,"relevant":0.807}},{"id":"aansprakelijkheid","titel":"Aansprakelijkheid en verzekering","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[{"code":"niet-toetsbaar","kans":0.366,"uitleg":"Metis twijfelt of een beoordelaar met het genoemde bewijs kan vaststellen of de leverancier voldoet (kans op toetsbaar 0,37). Controleer de norm en het bewijs."},{"code":"maas","kans":0.715,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,71). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.366,"maas":0.715,"uitsluiting":0.03,"relevant":0.76}},{"id":"beeindiging-2","titel":"Opzegging en ontbinding","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.844,"maas":0.264,"uitsluiting":0.088,"relevant":0.649}},{"id":"ict-exit-data-act","titel":"Overstappen naar een andere aanbieder","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.86,"maas":0.31,"uitsluiting":0.024,"relevant":0.734}},{"id":"ict-subverwerkers","titel":"Subverwerkers en wijzigingen","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.58,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,58). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.85,"maas":0.58,"uitsluiting":0.033,"relevant":0.725}},{"id":"ict-beschikbaarheid","titel":"Beschikbaarheid, herstel en servicecredits","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:beschikbaarheid"},{"nr":2,"voorstelId":"voorstel:hersteltijd"},{"nr":3,"voorstelId":"voorstel:herstelpunt"}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.942,"maas":0.354,"uitsluiting":0.023,"relevant":0.793}},{"id":"ict-ai-geen-training","titel":"Geen gebruik van onze gegevens om modellen te trainen","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.693,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,69). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.667,"maas":0.693,"uitsluiting":0.025,"relevant":0.687}},{"id":"ict-open-standaarden","titel":"Open standaarden","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.518,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,52). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.664,"maas":0.518,"uitsluiting":0.019,"relevant":0.769}},{"id":"ict-toegankelijkheid","titel":"Digitale toegankelijkheid","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:hersteltermijn-toegankelijkheid"}],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.582,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,58). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.957,"maas":0.582,"uitsluiting":0.018,"relevant":0.763}},{"id":"ict-soc-meldplicht","titel":"Melden van incidenten en datalekken","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.933,"maas":0.127,"uitsluiting":0.028,"relevant":0.734}},{"id":"ict-leverancier-supply","titel":"Productzekerheid en kwetsbaarhedenbeheer","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.65,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,65). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.904,"maas":0.65,"uitsluiting":0.027,"relevant":0.777}},{"id":"arch-bewaren-vernietigen","titel":"Bewaren, vernietigen en overbrengen van archiefbescheiden","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"mogelijk-niet-relevant","kans":0.39,"uitleg":"Octavians vaste selectie koos deze clausule; Metis twijfelt of ze bij deze opdracht hoort. De regel beslist; bespreek het. (Kans dat ze erbij hoort: 0,39.)"}],"kansen":{"toetsbaar":0.517,"maas":0.354,"uitsluiting":0.071,"relevant":0.39}},{"id":"accountant-controle","titel":"Medewerking aan accountantscontrole","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.662,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,66). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.571,"maas":0.662,"uitsluiting":0.09,"relevant":0.626}},{"id":"sanctiebestendigheid","titel":"Bestendigheid tegen sancties en blokkades","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:overgangsperiode-sanctie"}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.822,"maas":0.375,"uitsluiting":0.059,"relevant":0.674}},{"id":"buitenlandse-bevelen","titel":"Buitenlandse bevelen en de CLOUD Act","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"maas","kans":0.552,"uitleg":"Metis ziet een mogelijke maas waarmee een leverancier de eis kan ontwijken (kans 0,55). Controleer uitzonderingen, open termen, termijnen en gevolgen."}],"kansen":{"toetsbaar":0.538,"maas":0.552,"uitsluiting":0.105,"relevant":0.654}},{"id":"combinatievorming","titel":"Combinaties en onderaanneming toestaan","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.866,"maas":0.082,"uitsluiting":0.044,"relevant":0.636}},{"id":"gunning-soevereiniteit","titel":"Gunningscriterium soevereiniteit boven het minimum","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[{"code":"mogelijk-niet-relevant","kans":0.274,"uitleg":"Octavians vaste selectie koos deze clausule; Metis twijfelt of ze bij deze opdracht hoort. De regel beslist; bespreek het. (Kans dat ze erbij hoort: 0,27.)"}],"kansen":{"toetsbaar":0.775,"maas":0.385,"uitsluiting":0.05,"relevant":0.274}},{"id":"exit-portabiliteit","titel":"Exit en portabiliteit met open standaarden","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:exporttermijn"},{"nr":2,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.8,"maas":0.399,"uitsluiting":0.042,"relevant":0.801}},{"id":"dpf-onafhankelijk","titel":"Geen afhankelijkheid van het Data Privacy Framework","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.779,"maas":0.216,"uitsluiting":0.114,"relevant":0.717}},{"id":"bijlage-a","titel":"Bijlage A: Gegevens in dit contract","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.59,"maas":0.38,"uitsluiting":0.056,"relevant":0.695}},{"id":"bijlage-b","titel":"Bijlage B: Verwerkersovereenkomst (kern)","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.887,"maas":0.214,"uitsluiting":0.044,"relevant":0.756}},{"id":"bijlage-c","titel":"Bijlage C: Service levels","tekst":[],"openPlekken":[{"nr":1,"voorstelId":"voorstel:beschikbaarheid"},{"nr":2,"voorstelId":"voorstel:hersteltijd"},{"nr":3,"voorstelId":"voorstel:herstelpunt"},{"nr":4,"voorstelId":"voorstel:helpdesktijden"},{"nr":5,"voorstelId":"voorstel:storingsdienst"},{"nr":6,"voorstelId":"voorstel:rapportagefrequentie"}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.934,"maas":0.258,"uitsluiting":0.022,"relevant":0.689}},{"id":"bijlage-d","titel":"Bijlage D: Subverwerkers en locaties","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.865,"maas":0.328,"uitsluiting":0.094,"relevant":0.707}},{"id":"bijlage-e","titel":"Bijlage E: Soevereiniteitsverklaring","tekst":[],"openPlekken":[],"gecontroleerd":true,"vlaggen":[{"code":"uitsluiting","kans":0.604,"uitleg":"Metis: deze clausule kan leveranciers uitsluiten op herkomst. Controleer of de eis gekoppeld is aan een benoemd risico en proportioneel is. (Kans 0,60.)"}],"kansen":{"toetsbaar":0.776,"maas":0.15,"uitsluiting":0.604,"relevant":0.708}},{"id":"bijlage-f","titel":"Bijlage F: Exitplan","tekst":[],"openPlekken":[{"nr":1,"voorstelId":null}],"gecontroleerd":true,"vlaggen":[],"kansen":{"toetsbaar":0.767,"maas":0.393,"uitsluiting":0.017,"relevant":0.824}}]}}};
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+// Open plekken invullen uit bronnen: paneel op het resultaatscherm, gekoppeld aan Ons systeem (systeem/CONTRACT.md, "Meetbaar").
+// Het taalmodel stelt per open plek een waarde voor met een letterlijk citaat; Metis geeft een kans en vlaggen.
+// De ambtenaar beslist. Alleen een goedgekeurde waarde vervangt de standaardwaarde in de contracttekst.
+// Geen sleutel in de browser: die staat alleen op de server. Geport uit sites/wizard/js/ons-systeem.js.
+(function (root) {
+  var CS = root.CS = root.CS || {};
+  var API_STANDAARD = 'https://ons-systeem.goals-app.workers.dev';
+  var LEVERING = { saas: 'Software als dienst (SaaS)', paas: 'Platform als dienst (PaaS)', iaas: 'Infrastructuur als dienst (IaaS)',
+    hosting: 'Hosting van eigen software', 'on-premise': 'Op eigen servers (on-premise)', maatwerk: 'Maatwerk' };
+  var LEVERING_UIT_TENDER = { 'ict-saas': 'saas', 'ict-maatwerk': 'maatwerk', 'ict-datacenter': 'hosting' };
+  var LAGEN = { gemeente: 'Gemeente', provincie: 'Provincie', waterschap: 'Waterschap', rijk: 'Rijk' };
+  var VLAGGEN = {
+    'past-twijfel': 'Twijfel of de waarde past', 'alternatief-past-beter': 'Een alternatief past mogelijk beter', 'wisselvallig': 'Metis is wisselvallig',
+    'niet-toetsbaar': 'Mogelijk niet toetsbaar', 'maas': 'Mogelijke maas', 'uitsluiting': 'Sluit mogelijk partijen uit', 'mogelijk-niet-relevant': 'Mogelijk niet relevant'
+  };
+  var CLAUSULE_KANSEN = [['toetsbaar', 'toetsbaar'], ['maas', 'maas'], ['uitsluiting', 'sluit partijen uit'], ['relevant', 'relevant']];
+  var STANDAARD_LABEL = 'standaardwaarde zonder bron';
+  var PLEK = /\[(?:INVULLEN|CONTROLEREN)(?::\s*[^\]]*)?\]/g;
+
+  function lijst(x) { return Array.isArray(x) ? x : []; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+  function er() { return CS.eisenRapport; }
+  function aankoop(state) { return (state && state.aankoop) || {}; }
+  function opslag(state) {
+    var o = state.openPlekken;
+    if (!o || typeof o !== 'object') o = state.openPlekken = {};
+    if (!o.oordelen) o.oordelen = {};
+    if (!o.keuzes) o.keuzes = {};
+    return o;
+  }
+  // Waarbij een run hoort. Verandert dit, dan gaan de waarden niet meer in de tekst.
+  function afdruk(state, niveau) {
+    var a = aankoop(state);
+    return [a.organisatie || '', a.naam || '', a.tender || '', 'SEAL-' + niveau].join('|');
+  }
+  function huidigNiveau(state) {
+    var e = CS.tenderNiveau && CS.tenderNiveau.effectief(state);
+    return e ? e.niveau : null;
+  }
+  function runGeldig(state) {
+    var o = state && state.openPlekken;
+    return !!(o && o.run && o.run.afdruk === afdruk(state, huidigNiveau(state)));
+  }
+
+  /* ---------------- de aanvraag voor POST /api/meetbaar ---------------- */
+  function soorten(state) { return CS.tenderNiveau ? lijst(CS.tenderNiveau.soorten(state)) : []; }
+  function persoonsgegevensUitData(state) { return soorten(state).some(function (s) { return s === 'persoonsgegevens' || s === 'bijzonder'; }); }
+  function bestuurslaag(state) {
+    var a = aankoop(state), b = a.bestuurslaag || { ministerie: 'rijk', gemeente: 'gemeente', provincie: 'provincie', waterschap: 'waterschap' }[a.organisatieGroep];
+    return LAGEN[b] ? b : '';
+  }
+  function keuzesVan(state) {
+    var k = opslag(state).keuzes;
+    return {
+      bestuurslaag: k.bestuurslaag || bestuurslaag(state),
+      leveringsmodel: k.leveringsmodel || LEVERING_UIT_TENDER[aankoop(state).tender] || '',
+      persoonsgegevens: persoonsgegevensUitData(state) ? 'ja' : (k.persoonsgegevens || '')
+    };
+  }
+  function ontbreekt(state) {
+    var k = keuzesVan(state), namen = { bestuurslaag: 'de bestuurslaag', leveringsmodel: 'het leveringsmodel', persoonsgegevens: 'of er persoonsgegevens zijn' };
+    return Object.keys(namen).filter(function (n) { return !k[n]; }).map(function (n) { return namen[n]; });
+  }
+  function aanvraag(state) {
+    var s = er().selectie(state), a = aankoop(state), k = keuzesVan(state);
+    var bekend = {}; lijst((CS.selectieregels || {}).eisen).forEach(function (e) { bekend[e.id] = true; });
+    var gekozen = s.eisen.map(function (e) { return e.id; }).filter(function (id) { return bekend[id]; }); // eigen eisen kent de server niet
+    var datasoorten = soorten(state).filter(function (d) { return ['openbaar', 'wettelijk', 'persoonsgegevens', 'bijzonder', 'staatsgeheim'].indexOf(d) >= 0; });
+    if (k.persoonsgegevens === 'ja' && !persoonsgegevensUitData(state)) datasoorten.push('persoonsgegevens');
+    var tender = a.tender && a.tender !== 'anders' ? a.tender : '';
+    var naam = String(a.naam || tender || 'Uitbesteding').replace(/^Voorbeeld:\s*/, '').slice(0, 200);
+    var func = { leveringsmodel: k.leveringsmodel, persoonsgegevens: k.persoonsgegevens === 'ja', gegevenssoorten: datasoorten };
+    if (tender) func.tendersoort = tender;
+    if (['kritiek', 'kern', 'ondersteunend'].indexOf(a.kritikaliteit) >= 0) func.kritikaliteit = a.kritikaliteit;
+    var herkomst = s.niveau.afwijkt ? 'Door de ambtenaar gekozen (' + s.niveau.wie + '), voorstel was SEAL-' + s.niveau.voorgesteld + '. ' + s.niveau.reden
+      : 'Voorstel uit de vaste regels van de demo (matrix K×D versie 2).';
+    return {
+      casus: {
+        naam: naam, organisatie: String(a.organisatie || '').slice(0, 200), bestuurslaag: k.bestuurslaag, func: func,
+        selectie: { niveau: s.niveau.eis, niveauHerkomst: herkomst.slice(0, 1000), tendersoort: tender || null,
+          scope: { omvang: a.scope ? [a.scope] : [], schaal: {}, veldgroepen: [], datasoorten: datasoorten, voorwaarden: {} } }
+      },
+      gekozen: gekozen
+    };
+  }
+
+  // Alleen bewaren wat het paneel en de tekst nodig hebben (de state gaat in de opslag van de browser).
+  function kandidaat(k) {
+    var b = k.bron || null;
+    return { waarde: k.waarde, citaat: k.citaat || '', toelichting: k.toelichting || '', label: k.label || '',
+      bron: b ? { titel: b.titel || b.bronId, plaats: b.plaats || '', url: b.url || '' } : null,
+      citaatInBron: !!(k.controles && k.controles.citaatInBron), waardeInCitaat: !(k.controles && k.controles.waardeInCitaat === false),
+      kans: k.metis && typeof k.metis.kans === 'number' ? k.metis.kans : null };
+  }
+  function slank(uit) {
+    return {
+      id: uit.id, mock: !!uit.mock,
+      voorstellen: lijst(uit.voorstellen).map(function (v) {
+        var s = v.signalen || {}, x = kandidaat(v);
+        x.id = v.id; x.naam = v.naam; x.status = v.status; x.geenMetis = s.bron === 'niet-gedraaid' ? (s.reden || 'geen reden opgegeven') : '';
+        x.vlaggen = lijst(s.vlaggen).map(function (f) { return { code: f.code, uitleg: f.uitleg || '' }; });
+        x.alternatieven = lijst(v.alternatieven).map(kandidaat);
+        x.gebruiktIn = lijst(v.gebruiktIn).map(function (g) { return { clausuleId: g.clausuleId, plekNr: g.plekNr }; });
+        return x;
+      }),
+      clausules: lijst(uit.clausules).map(function (c) {
+        var s = c.signalen || {};
+        return { id: c.id, titel: c.titel, tekst: lijst(c.openPlekken).length ? c.tekst : [],
+          openPlekken: lijst(c.openPlekken).map(function (p) { return { nr: p.nr, lid: p.lid, start: p.start, label: p.label, status: p.status, waarde: p.waarde, eenheid: p.eenheid || null, voorstelId: p.voorstelId || null }; }),
+          gecontroleerd: s.bron === 'metis', vlaggen: lijst(s.vlaggen).map(function (f) { return { code: f.code, kans: f.kans, uitleg: f.uitleg || '' }; }), kansen: c.metis || null };
+      }),
+      voortgang: uit.metisVoortgang || null,
+      fouten: { chat: (uit.ai && uit.ai.fouten) || 0, metis: ((uit.metis && uit.metis.fouten) || 0) + ((uit.metisClausules && uit.metisClausules.fouten) || 0) }
+    };
+  }
+
+  /* ---------------- van oordeel naar tekst ---------------- */
+  var EENHEID = { '%': '%', procent: '%', uur: 'uur', uren: 'uur', minuut: 'minuut', minuten: 'minuut', werkdag: 'werkdag', werkdagen: 'werkdag', dag: 'dag', dagen: 'dag', week: 'week', weken: 'week', maand: 'maand', maanden: 'maand', jaar: 'jaar', keer: 'keer' };
+  var MEERVOUD = { uur: 'uur', minuut: 'minuten', werkdag: 'werkdagen', dag: 'dagen', week: 'weken', maand: 'maanden', jaar: 'jaar', keer: 'keer' };
+  // Een zelf gekozen waarde in de vorm van de open plek; null als de eenheid niet past (zoals invulling() in systeem/src/meetregels.js).
+  function invullen(waarde, eenheid) {
+    var w = String(waarde == null ? '' : waarde).trim();
+    if (!w) return null;
+    var toe = eenheid && eenheid.eenheden;
+    var m = /^(\d+(?:[.,]\d+)?)\s*(%|[a-z]+)?$/i.exec(w), e = m && m[2] ? EENHEID[m[2].toLowerCase()] : '';
+    if (eenheid && eenheid.vorm === 'getal') return m && (!m[2] || (toe && toe.indexOf(e) >= 0)) ? m[1] : null;
+    if (!m || !toe) return w;
+    if (m[2]) return !e || toe.indexOf(e) >= 0 || !toe.some(function (t) { return MEERVOUD[t] || t === '%'; }) ? w : null;
+    if (toe.length !== 1) return w;
+    return toe[0] === '%' ? m[1] + '%' : MEERVOUD[toe[0]] ? m[1] + ' ' + MEERVOUD[toe[0]] : w;
+  }
+  function tekstVoorPlek(oordeel, plek) {
+    if (oordeel.status === 'akkoord') return plek.status === 'voorgesteld' && plek.waarde ? String(plek.waarde) : null;
+    if (oordeel.status === 'andere-waarde') return invullen(oordeel.waarde, plek.eenheid);
+    return null;
+  }
+  // Bij welke plaats in de demotekst hoort deze open plek? -1 als dat niet zeker is.
+  function plaatsIn(demoLid, clausule, plek) {
+    var server = lijst(clausule.tekst)[plek.lid];
+    var norm = function (t) { return String(t).replace(PLEK, '[§]'); };
+    if (typeof demoLid !== 'string' || typeof server !== 'string' || norm(demoLid) !== norm(server)) return -1;
+    var nr = (server.slice(0, plek.start).match(PLEK) || []).length, re = new RegExp(PLEK.source, 'g'), m, i = 0;
+    while ((m = re.exec(demoLid))) { if (i++ === nr) return m.index; }
+    return -1;
+  }
+  // Alle goedgekeurde waarden per open plek van de gekozen eisen: { eisId, lid, positie, waarde, oordeel, ... }.
+  function waarden(state, eisen) {
+    if (!runGeldig(state)) return [];
+    var o = state.openPlekken, run = o.run, perId = {};
+    eisen = eisen || (er().selectie(state) || {}).eisen;
+    lijst(eisen).forEach(function (e) { perId[e.id] = e; });
+    var voorstel = {}; run.voorstellen.forEach(function (v) { voorstel[v.id] = v; });
+    var uit = [];
+    run.clausules.forEach(function (c) {
+      var e = perId[c.id];
+      if (!e) return;
+      c.openPlekken.forEach(function (p) {
+        var oo = p.voorstelId && o.oordelen[p.voorstelId];
+        if (!oo || oo.status === 'afgewezen') return;
+        var tekst = tekstVoorPlek(oo, p);
+        var positie = tekst == null ? -1 : plaatsIn(lijst(e.tekst)[p.lid], c, p);
+        var v = voorstel[p.voorstelId] || {};
+        uit.push({ eisId: c.id, titel: e.titel || c.titel, lid: p.lid, positie: positie, waarde: tekst == null ? oo.waarde : tekst, naam: v.naam || p.label,
+          bron: oo.bron || null, door: oo.door, reden: oo.reden || '', status: oo.status,
+          waarom: tekst == null ? 'de eenheid past niet bij deze open plek' : positie < 0 ? 'de tekst van het artikel is anders dan op de server' : '' });
+      });
+    });
+    return uit;
+  }
+  // Zet markeringen om de gekozen plekken, laat de demo gewoon invullen en haal de uitkomst er weer uit.
+  function gemarkeerd(ruw, posities, state, v, vulIn) {
+    var t = String(ruw), re = new RegExp(PLEK.source, 'y');
+    posities.map(function (p, n) { return { p: p, n: n }; }).sort(function (a, b) { return b.p - a.p; }).forEach(function (x) {
+      re.lastIndex = x.p;
+      var m = re.exec(t);
+      if (!m) return;
+      var start = t.slice(0, x.p).slice(-5) === 'SEAL-' ? x.p - 5 : x.p, eind = x.p + m[0].length;
+      t = t.slice(0, start) + '\u0001' + x.n + '\u0001' + t.slice(start, eind) + '\u0002' + t.slice(eind);
+    });
+    return vulIn(t, state, v);
+  }
+  var MERK = /\u0001(\d+)\u0001([\s\S]*?)\u0002/g;
+  // Haak in de tekstvervanging van eisenrapport.js: één lid van een eis.
+  function vul(e, lid, ruw, state, v, vulIn) {
+    var hier = runGeldig(state) ? waarden(state, [e]).filter(function (w) { return w.lid === lid && w.positie >= 0; }) : [];
+    if (!hier.length) return vulIn(ruw, state, v);
+    return gemarkeerd(ruw, hier.map(function (w) { return w.positie; }), state, v, vulIn).replace(MERK, function (m, n, standaard) {
+      var w = String(hier[Number(n)].waarde);
+      if (standaard.indexOf('SEAL-') !== 0) return w;
+      return w.indexOf('SEAL-') === 0 ? w : 'SEAL-' + w;
+    });
+  }
+
+  function bronLink(b) {
+    if (!b) return '';
+    var t = esc(b.titel) + (b.plaats ? ', ' + esc(b.plaats) : '');
+    return /^https?:\/\//i.test(b.url || '') ? '<a href="' + esc(b.url) + '" target="_blank" rel="noopener">' + t + '</a>' : t;
+  }
+  function herkomstHtml(w) {
+    if (w.bron) return 'bron: ' + bronLink(w.bron) + '; ' + (w.status === 'akkoord' ? 'goedgekeurd' : 'alternatief gekozen') + ' door ' + esc(w.door);
+    return 'eigen waarde van ' + esc(w.door) + ', zonder bron' + (w.reden ? ' (reden: ' + esc(w.reden) + ')' : '');
+  }
+  // Korte bronvermelding onder een artikel (scherm, print en Word).
+  function bronHtml(state, e) {
+    var hier = waarden(state, [e]).filter(function (w) { return w.positie >= 0; });
+    if (!hier.length) return '';
+    var gezien = {}, regels = hier.map(function (w) { return '„' + esc(w.waarde) + '” (' + herkomstHtml(w) + ')'; })
+      .filter(function (r) { if (gezien[r]) return false; gezien[r] = true; return true; });
+    return '<p class="r-klein op-bron">Waarde uit bronnen: ' + regels.join('; ') + '. Andere vooraf ingevulde waarden in dit artikel zijn een ' + STANDAARD_LABEL + '.</p>';
+  }
+  // Bijlage voor goedgekeurde waarden die niet betrouwbaar in de tekst te zetten zijn.
+  function bijlageHtml(state, eisen) {
+    var los = waarden(state, eisen).filter(function (w) { return w.positie < 0; });
+    if (!los.length) return '';
+    return '<h3>Bijlage: waarden uit bronnen</h3><p class="r-klein">Goedgekeurd, maar niet automatisch in de artikeltekst gezet. Neem ze zelf over.</p>' +
+      '<table class="r-tabel r-rijen"><tr><th>Artikel</th><th>Open plek</th><th>Waarde</th><th>Herkomst</th></tr>' +
+      los.map(function (w) {
+        return '<tr><td>' + esc(w.titel) + '</td><td>' + esc(w.naam) + '</td><td>' + esc(w.waarde) + '</td><td>' + herkomstHtml(w) + ' (' + esc(w.waarom) + ')</td></tr>';
+      }).join('') + '</table>';
+  }
+
+  /* ---------------- verbinding ---------------- */
+  function apiBasis() {
+    var m = /[?&]api=([^&#]+)/.exec((root.location && root.location.search) || ''), u = '';
+    try { u = m ? decodeURIComponent(m[1]) : ''; } catch (e) { u = ''; }
+    return (/^https?:\/\//i.test(u) ? u : API_STANDAARD).replace(/\/+$/, '');
+  }
+  function fout(tekst, onbereikbaar) { var e = new Error(tekst); e.onbereikbaar = !!onbereikbaar; return e; }
+  function vraag(basis, pad, body) {
+    if (typeof root.fetch !== 'function') return Promise.reject(fout('deze browser kan geen verbinding maken', true));
+    var opties = { method: 'POST', headers: {} };
+    if (body !== undefined) { opties.headers['content-type'] = 'application/json'; opties.body = JSON.stringify(body); }
+    return Promise.resolve().then(function () { return root.fetch(basis + pad, opties); }).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null;
+        try { d = t ? JSON.parse(t) : null; } catch (e) { /* geen JSON */ }
+        if (r.ok && d) return d;
+        var reden = (d && d.fout) || 'de server gaf status ' + r.status;
+        var f = fout(reden + (d && d.fout ? ' (status ' + r.status + ')' : ''), r.ok || r.status >= 500);
+        f.code = d && d.code;
+        throw f;
+      });
+    }, function (e) { throw fout('geen verbinding met ' + basis + (e && e.message ? ' (' + e.message + ')' : ''), true); });
+  }
+  function foutTekst(e) { return (e && e.onbereikbaar ? 'Live AI niet bereikbaar: ' : 'Niet gelukt: ') + ((e && e.message) || 'onbekende fout'); }
+
+  /* ---------------- verzoeken ---------------- */
+  // De live server kan een oudere eisenbibliotheek hebben. Hij weigert dan vóór elke AI-aanroep (400 onbekende_clausule):
+  // die eisen weglaten, opnieuw vragen en ze in het paneel noemen. Andere fouten worden nooit herhaald.
+  function stuur(basis, body, weg) {
+    return vraag(basis, '/api/meetbaar', body).catch(function (e) {
+      var m = e && e.code === 'onbekende_clausule' && /^Onbekende clausule: (.+?)(?: \(en nog \d+\))?\. /.exec(e.message);
+      var ids = m ? m[1].split(', ') : [];
+      var over = body.gekozen.filter(function (id) { return ids.indexOf(id) < 0; });
+      if (!over.length || over.length === body.gekozen.length) throw e;
+      ids.forEach(function (id) { weg.push(id); });
+      body.gekozen = over;
+      return stuur(basis, body, weg);
+    });
+  }
+  var BEZIG = new Map(); // state → { fase: 'run' | 'metis', start }
+  var MELDING = new Map(); // state → { run, metis, item: { voorstelId: tekst } }
+  var FORM = null, OPNAME = false, HAAK = {}; // HAAK = { el, app }
+  function melding(state) { if (!MELDING.has(state)) MELDING.set(state, { run: '', metis: '', item: {} }); return MELDING.get(state); }
+
+  function start(state) {
+    if (BEZIG.has(state) || ontbreekt(state).length) return Promise.resolve();
+    var m = melding(state), o = opslag(state), basis = apiBasis(), niveau = huidigNiveau(state), body;
+    try { body = aanvraag(state); } catch (e) { m.run = foutTekst(e); ververs(state); return Promise.resolve(); }
+    var merk = afdruk(state, niveau);
+    m.run = ''; m.metis = ''; m.item = {}; OPNAME = false; FORM = null;
+    BEZIG.set(state, { fase: 'run', start: Date.now() });
+    ververs(state);
+    var onbekend = [];
+    return stuur(basis, body, onbekend).then(function (uit) {
+      o.run = slank(uit);
+      o.run.onbekend = onbekend;
+      o.run.api = basis; o.run.afdruk = merk; o.run.niveau = niveau; o.run.gemaakt = new Date().toISOString();
+      o.oordelen = {};
+      BEZIG.delete(state);
+      ververs(state);
+      return metisRonde(state);
+    }).catch(function (e) {
+      BEZIG.delete(state);
+      m.run = foutTekst(e);
+      ververs(state);
+    });
+  }
+  // POST …/metis-clausules herhalen tot klaar (KOPPELING-SITE.md §2). Stopt als er geen voortgang meer is.
+  function metisRonde(state) {
+    var o = opslag(state), run = o.run, m = melding(state);
+    if (!run || BEZIG.has(state)) return Promise.resolve();
+    var id = run.id, gedaan = -1;
+    m.metis = '';
+    BEZIG.set(state, { fase: 'metis', start: Date.now() });
+    ververs(state);
+    function stap() {
+      return vraag(run.api, '/api/meetbaar/' + encodeURIComponent(id) + '/metis-clausules').then(function (uit) {
+        if (!o.run || o.run.id !== id) return;
+        var nieuw = slank(uit);
+        ['voorstellen', 'clausules', 'voortgang', 'fouten'].forEach(function (k) { o.run[k] = nieuw[k]; });
+        var v = nieuw.voortgang || {};
+        if (v.klaar || !(v.gedaan > gedaan)) return;
+        gedaan = v.gedaan;
+        ververs(state);
+        return stap();
+      });
+    }
+    return stap().catch(function (e) { m.metis = foutTekst(e); }).then(function () { BEZIG.delete(state); ververs(state); });
+  }
+  // Het oordeel van de ambtenaar: eerst naar de server, pas daarna in de tekst.
+  function oordeel(state, voorstelId, keuze) {
+    var o = opslag(state), run = o.run, m = melding(state);
+    if (!run) return Promise.resolve();
+    var v = run.voorstellen.filter(function (x) { return x.id === voorstelId; })[0];
+    if (!v) return Promise.resolve();
+    var door = String(o.naam || '').trim() || 'ambtenaar';
+    var body = { oordeel: keuze.oordeel, door: door };
+    if (keuze.alternatief != null) body.alternatief = keuze.alternatief;
+    if (keuze.waarde != null) body.waarde = keuze.waarde;
+    if (keuze.reden) body.reden = keuze.reden;
+    m.item[voorstelId] = 'bezig';
+    ververs(state);
+    return vraag(run.api, '/api/meetbaar/' + encodeURIComponent(run.id) + '/voorstellen/' + encodeURIComponent(voorstelId) + '/oordeel', body).then(function () {
+      var alt = keuze.alternatief != null ? v.alternatieven[keuze.alternatief] : null;
+      var met = keuze.oordeel === 'akkoord' ? v : alt;
+      o.oordelen[voorstelId] = {
+        status: keuze.oordeel, waarde: keuze.oordeel === 'afgewezen' ? null : met ? met.waarde : keuze.waarde,
+        bron: met ? met.bron : null, door: door, reden: keuze.reden || '', op: new Date().toISOString()
+      };
+      delete m.item[voorstelId];
+      if (FORM && FORM.id === voorstelId) FORM = null;
+      vervalAftekeningen(state, v);
+      ververs(state);
+    }, function (e) {
+      m.item[voorstelId] = foutTekst(e) + '. Uw oordeel is niet opgeslagen en de tekst is niet veranderd.';
+      ververs(state);
+    });
+  }
+  // Een andere waarde in de tekst: een aftekening van de jurist op dat artikel vervalt.
+  function vervalAftekeningen(state, v) {
+    if (!er() || !er().aanpassingen) return;
+    var a = er().aanpassingen(state), gewijzigd = false;
+    v.gebruiktIn.forEach(function (g) {
+      if (!a.afgetekend[g.clausuleId]) return;
+      delete a.afgetekend[g.clausuleId];
+      var c = state.openPlekken.run.clausules.filter(function (x) { return x.id === g.clausuleId; })[0];
+      er().apLog(state, 'aftekening vervallen', g.clausuleId, c ? c.titel : g.clausuleId, 'Waarde van een open plek gewijzigd: ' + v.naam);
+      gewijzigd = true;
+    });
+    if (gewijzigd) er().apBewaar(state);
+  }
+
+  /* ---------------- het paneel ---------------- */
+  function pct(k) { return Math.round(Number(k) * 100) + '%'; }
+  function knop(actie, tekst, soort, extra) {
+    return '<button type="button" class="knop knop--' + (soort || 'secundair') + ' knop--klein" data-op="' + actie + '"' + (extra || '') + '>' + tekst + '</button>';
+  }
+  function meld(soort, html) { return '<div class="melding melding--' + soort + '"' + (soort === 'fout' ? ' role="alert"' : '') + '><p>' + html + '</p></div>'; }
+  function veld(naam, label, opties, waarde) {
+    return '<label class="veld__label" for="op-' + naam + '">' + label + '</label><select class="keuze" id="op-' + naam + '" data-op-keuze="' + naam + '"><option value="">Kies</option>' +
+      Object.keys(opties).map(function (k) { return '<option value="' + k + '"' + (k === waarde ? ' selected' : '') + '>' + esc(opties[k]) + '</option>'; }).join('') + '</select>';
+  }
+  function startHtml(state, opnieuw) {
+    var k = keuzesVan(state), mist = ontbreekt(state), h = '';
+    if (!bestuurslaag(state)) h += veld('bestuurslaag', 'Bestuurslaag', LAGEN, k.bestuurslaag);
+    h += veld('leveringsmodel', 'Leveringsmodel' + (LEVERING_UIT_TENDER[aankoop(state).tender] && !opslag(state).keuzes.leveringsmodel ? ' (aanname uit uw soort inkoop)' : ''), LEVERING, k.leveringsmodel);
+    if (!persoonsgegevensUitData(state)) h += veld('persoonsgegevens', 'Verwerkt de leverancier persoonsgegevens?', { ja: 'Ja', nee: 'Nee' }, k.persoonsgegevens);
+    h += '<p>' + knop('start', opnieuw ? 'Opnieuw zoeken (uw oordelen vervallen)' : 'Zoek waarden in de bronnen', opnieuw ? 'secundair' : 'primair', mist.length ? ' disabled' : '') + '</p>';
+    if (mist.length) h += '<p class="r-klein">Kies eerst ' + esc(mist.join(', ')) + '.</p>';
+    return h + '<p class="r-klein">Dit start live AI en kost tokens. Het kan een minuut of langer duren. De server: ' + esc(apiBasis().replace(/^https?:\/\//, '')) + '.</p>';
+  }
+  function kandidaatHtml(k, geenMetis) {
+    var h = '<p class="op-waarde"><strong>' + (k.waarde != null ? esc(k.waarde) : 'Geen waarde gevonden: vul zelf in') + '</strong> ' +
+      '<span class="label label--neutraal">' + (k.kans != null ? 'Metis: ' + pct(k.kans) : 'geen Metis-kans' + (geenMetis ? ': ' + esc(geenMetis) : '')) + '</span></p>';
+    if (k.citaat) h += '<blockquote class="op-citaat"><p>„' + esc(k.citaat) + '”</p><footer class="r-klein">' + bronLink(k.bron) + (k.label ? ' (' + esc(k.label) + ')' : '') + '</footer></blockquote>';
+    if (k.citaat && !k.waardeInCitaat) h += '<p class="r-klein"><strong>Let op:</strong> de waarde staat niet letterlijk in het citaat.</p>';
+    return h;
+  }
+  // Wat er nu in de tekst staat op de plekken van dit voorstel (de standaardwaarde van de demo).
+  function standaarden(state, v, run, sel) {
+    var perId = {}; sel.eisen.forEach(function (e) { perId[e.id] = e; });
+    var uit = [], vulIn = er().vulIn;
+    v.gebruiktIn.forEach(function (g) {
+      var e = perId[g.clausuleId], c = run.clausules.filter(function (x) { return x.id === g.clausuleId; })[0];
+      var p = c && c.openPlekken.filter(function (x) { return x.nr === g.plekNr; })[0];
+      if (!e || !p || !vulIn) return;
+      var pos = plaatsIn(lijst(e.tekst)[p.lid], c, p);
+      if (pos < 0) return;
+      gemarkeerd(e.tekst[p.lid], [pos], state, sel.niveau, vulIn).replace(MERK, function (m, n, s) { if (uit.indexOf(s) < 0) uit.push(s); return m; });
+    });
+    return uit;
+  }
+  function voorstelHtml(state, v, sel, opname) {
+    var o = opslag(state), run = opname ? opname.run : o.run, oo = !opname && o.oordelen[v.id], bericht = !opname && melding(state).item[v.id];
+    var titels = {}; run.clausules.forEach(function (c) { titels[c.id] = c.titel; });
+    var waar = v.gebruiktIn.map(function (g) { return titels[g.clausuleId] || g.clausuleId; }).filter(function (t, i, a) { return a.indexOf(t) === i; });
+    var stand = oo ? (oo.status === 'afgewezen' ? 'afgewezen' : (oo.status === 'akkoord' ? 'akkoord: ' : 'andere waarde: ') + oo.waarde) : v.waarde != null ? 'voorstel: ' + v.waarde : 'geen waarde';
+    var h = kandidaatHtml(v, v.geenMetis);
+    if (v.vlaggen.length) h += '<ul class="op-vlaggen">' + v.vlaggen.map(function (f) { return '<li><span class="label label--uitzoeken">' + esc(VLAGGEN[f.code] || f.code) + '</span> <span class="r-klein">' + esc(f.uitleg) + '</span></li>'; }).join('') + '</ul>';
+    if (v.toelichting) h += '<p class="r-klein">' + esc(v.toelichting) + '</p>';
+    h += '<p class="r-klein">Hoort bij: ' + esc(waar.join(', ') || 'geen artikel') + '.</p>';
+    if (!opname) {
+      var std = standaarden(state, v, run, sel);
+      if (std.length) h += '<p class="r-klein">' + (oo && oo.status !== 'afgewezen' ? 'Standaardwaarde van de demo: ' : 'In de tekst staat nu: ') + '<strong>' + esc(std.join(' / ')) + '</strong> (' + STANDAARD_LABEL + ').</p>';
+      var los = waarden(state, sel.eisen).filter(function (w) { return w.positie < 0 && oo && w.naam === v.naam; });
+      if (los.length) h += meld('waarschuwing', 'Niet overal in de tekst gezet (' + esc(los[0].waarom) + '); zie de bijlage "Waarden uit bronnen" in het rapport.');
+      if (BEZIG.has(state)) h += '<p class="r-klein">Beoordelen kan zodra Metis klaar is.</p>';
+      else if (bericht === 'bezig') h += '<p role="status">Oordeel opslaan…</p>';
+      else {
+        if (bericht) h += meld('fout', esc(bericht));
+        if (FORM && FORM.id === v.id) {
+          h += '<div data-enter-blijf>' + (FORM.soort === 'andere-waarde' ? '<label class="veld__label" for="op-waarde">Uw waarde</label><input type="text" class="invoer" id="op-waarde" maxlength="200" data-op-form="waarde" value="' + esc(FORM.waarde || '') + '">' : '') +
+            '<label class="veld__label" for="op-reden">' + (FORM.soort === 'andere-waarde' ? 'Waarom deze waarde?' : 'Waarom wijst u dit af?') + '</label><textarea class="invoer" id="op-reden" rows="2" maxlength="2000" data-op-form="reden">' + esc(FORM.reden || '') + '</textarea>' +
+            (FORM.fout ? meld('fout', esc(FORM.fout)) : '') + '<p>' + knop('opslaan', 'Opslaan', 'primair') + ' ' + knop('annuleer', 'Annuleren') + '</p></div>';
+        } else {
+          h += '<p>' + knop('akkoord', 'Akkoord', oo && oo.status === 'akkoord' ? 'primair' : 'secundair', v.waarde != null && v.citaatInBron ? '' : ' disabled') + ' ' +
+            knop('andere-waarde', 'Andere waarde') + ' ' + knop('afwijzen', 'Afwijzen') + '</p>';
+        }
+      }
+    }
+    if (v.alternatieven.length) {
+      h += '<details class="uitklap"><summary>Alternatieven (' + v.alternatieven.length + ')</summary><div class="uitklap__inhoud">' + v.alternatieven.map(function (a, n) {
+        return '<div class="op-alt">' + kandidaatHtml(a) + (opname || BEZIG.has(state) ? '' : '<p>' + knop('alternatief', 'Kies dit alternatief', 'secundair', ' data-op-alt="' + n + '"') + '</p>') + '</div>';
+      }).join('') + '</div></details>';
+    }
+    return '<details class="uitklap op-voorstel" data-op-id="' + esc(v.id) + '"><summary>' + esc(v.naam) + ' · ' + esc(stand) + (v.vlaggen.length && !oo ? ' · Metis vraagt aandacht' : '') + '</summary><div class="uitklap__inhoud">' + h + '</div></details>';
+  }
+  function eisenHtml(run, sel) {
+    var gekozen = {}; sel.eisen.forEach(function (e) { gekozen[e.id] = true; });
+    var gecontroleerd = run.clausules.filter(function (c) { return c.gecontroleerd && (!sel || gekozen[c.id]); });
+    var gevlagd = gecontroleerd.filter(function (c) { return c.vlaggen.length; });
+    if (!gecontroleerd.length) return '';
+    return '<details class="uitklap"><summary>Metis over de eisen: ' + gevlagd.length + ' van ' + gecontroleerd.length + ' met een vlag</summary><div class="uitklap__inhoud">' +
+      '<p class="r-klein">Metis signaleert alleen. Geen vlag is geen goedkeuring.</p>' + gecontroleerd.slice().sort(function (a, b) { return b.vlaggen.length - a.vlaggen.length; }).map(function (c) {
+        var kansen = c.kansen ? CLAUSULE_KANSEN.filter(function (k) { return typeof c.kansen[k[0]] === 'number'; }).map(function (k) { return k[1] + ' ' + pct(c.kansen[k[0]]); }).join(' · ') : '';
+        return '<p><strong>' + esc(c.titel) + '</strong> ' + c.vlaggen.map(function (f) { return '<span class="label label--uitzoeken" title="' + esc(f.uitleg) + '">' + esc(VLAGGEN[f.code] || f.code) + '</span>'; }).join(' ') +
+          '<br><span class="r-klein">Metis-kans: ' + esc(kansen || 'onbekend') + '</span></p>';
+      }).join('') + '</div></details>';
+  }
+  function resultaatHtml(state, sel, opname) {
+    var run = opname ? opname.run : opslag(state).run, h = '';
+    if (run.mock) h += meld('waarschuwing', '<strong>MOCK:</strong> er draait geen echt model. De waarden en kansen zijn verzonnen.');
+    if (run.fouten.chat || run.fouten.metis) h += meld('waarschuwing', 'Een deel van de AI-aanroepen is mislukt (' + run.fouten.chat + ' taalmodel, ' + run.fouten.metis + ' Metis). Het resultaat is niet volledig.');
+    if (lijst(run.onbekend).length) {
+      var namen = {}; sel.eisen.forEach(function (e) { namen[e.id] = e.titel; });
+      h += meld('info', 'De live server kent ' + run.onbekend.length + ' eisen nog niet. Hun open plekken zijn niet doorzocht: ' + esc(run.onbekend.map(function (id) { return namen[id] || id; }).join(', ')) + '.');
+    }
+    var open = 0;
+    run.clausules.forEach(function (c) { c.openPlekken.forEach(function (p) { if (!p.voorstelId) open++; }); });
+    var klaar = opname ? 0 : Object.keys(opslag(state).oordelen).length;
+    h += '<p><strong>' + run.voorstellen.length + ' voorstellen</strong>' + (opname ? '' : ', ' + klaar + ' beoordeeld') + '. ' + open + ' open plekken zonder voorstel houden de ' + STANDAARD_LABEL + ' of blijven open. AI stelt voor, u beslist.</p>';
+    return h + run.voorstellen.map(function (v) { return voorstelHtml(state, v, sel, opname); }).join('') + eisenHtml(run, sel);
+  }
+  function opnameVoor(state) {
+    var o = CS.openPlekkenOpname;
+    if (!o) return null;
+    return aankoop(state).tender === 'ict-saas' && o.bag ? o.bag : o.zaaksysteem || null;
+  }
+  function inhoud(state) {
+    var sel = er().selectie(state), o = opslag(state), m = melding(state), bezig = BEZIG.get(state), h = '';
+    if (bezig && bezig.fase === 'run') {
+      return '<div role="status"><p><strong>Stap 1 van 2:</strong> het taalmodel zoekt waarden met een citaat, Metis schat de kans. <span id="op-tijd"></span></p><p><progress aria-label="Bezig"></progress></p></div>';
+    }
+    if (m.run) {
+      h += meld('fout', esc(m.run));
+      var opn = opnameVoor(state);
+      if (opn && m.run.indexOf('Live AI niet bereikbaar') === 0 && !OPNAME) h += '<p>' + knop('opname', 'Toon opname') + '</p>';
+      if (opn && OPNAME) {
+        h += '<div class="melding melding--waarschuwing op-opname"><p><strong>Opname van een eerdere live run (' + esc(opn.datum) + ', oudere eisenbibliotheek); geen live run.</strong> ' +
+          'Casus: ' + esc(opn.casus) + '. Alleen om te bekijken: niets hieruit komt in uw contract.</p></div>' + resultaatHtml(state, { eisen: opn.run.clausules }, opn);
+      }
+    }
+    if (!o.run) return h + startHtml(state);
+    if (!runGeldig(state)) return h + meld('waarschuwing', 'Uw tender of SEAL-niveau is veranderd sinds de vorige zoekactie. Die waarden staan niet meer in de tekst.') + startHtml(state);
+    var v = o.run.voortgang;
+    if (bezig) h += '<div role="status"><p><strong>Stap 2 van 2:</strong> Metis controleert de eisen' + (v ? ': ' + v.gedaan + ' van ' + v.totaal : '') + '.</p><p><progress aria-label="Voortgang van Metis"' + (v ? ' max="' + Number(v.totaal) + '" value="' + Number(v.gedaan) + '"' : '') + '></progress></p></div>';
+    else if (m.metis || !(v && v.klaar)) h += (m.metis ? meld('fout', esc(m.metis)) : '') + '<p>' + knop('metis', 'Ga verder met de Metis-controle van de eisen') + '</p>';
+    h += '<div data-enter-blijf><label class="veld__label" for="op-naam">Uw naam (niet verplicht, anders ambtenaar)</label><input type="text" class="invoer" id="op-naam" maxlength="100" data-op-naam value="' + esc(o.naam || '') + '"></div>';
+    h += resultaatHtml(state, sel);
+    return h + (bezig ? '' : '<details class="uitklap"><summary>Opnieuw zoeken</summary><div class="uitklap__inhoud">' + startHtml(state, true) + '</div></details>');
+  }
+  function html(state) {
+    var sel = er() && er().selectie(state);
+    if (!sel) return '';
+    var aantal = waarden(state, sel.eisen).length;
+    var open = BEZIG.has(state) || melding(state).run || (state.openPlekken && state.openPlekken.run);
+    return '<details class="uitklap op-paneel print-verberg" id="op-paneel"' + (open ? ' open' : '') + '><summary>Open plekken invullen uit bronnen' + (aantal ? ' (' + aantal + ' ingevuld)' : '') + '</summary>' +
+      '<div class="uitklap__inhoud" id="op-in">' + inhoud(state) + '</div></details>';
+  }
+
+  // Paneel en rapport opnieuw tekenen en de state bewaren.
+  function ververs(state) {
+    var app = HAAK.app, el = HAAK.el;
+    if (app && app.state !== state) return;
+    if (app && typeof app.bewaar === 'function') app.bewaar();
+    if (!el || !el.querySelector) return;
+    var y = root.pageYOffset || 0;
+    var vak = el.querySelector('.op-vak');
+    if (vak) {
+      var terug = onthoud(vak);
+      vak.innerHTML = html(state);
+      terug(vak);
+    }
+    var rapport = el.querySelector('.er-rapportvak');
+    var merk = rapport ? JSON.stringify(waarden(state)) : '';
+    if (rapport && merk !== HAAK.merk) { // alleen als de tekst verandert, zodat een open bewerkveld blijft staan
+      HAAK.merk = merk;
+      var zet = CS.onthoudOpen ? CS.onthoudOpen(rapport) : function () {};
+      rapport.innerHTML = er().html(state, false, { knoppen: true });
+      zet(rapport);
+    }
+    try { root.scrollTo(root.pageXOffset || 0, y); } catch (e) { /* geen venster */ }
+  }
+  // Welke voorstellen stonden open?
+  function onthoud(vak) {
+    var open = [];
+    Array.prototype.forEach.call(vak.querySelectorAll('details[open][data-op-id]'), function (d) { open.push(d.getAttribute('data-op-id')); });
+    return function (nieuw) {
+      Array.prototype.forEach.call(nieuw.querySelectorAll('details[data-op-id]'), function (d) { if (open.indexOf(d.getAttribute('data-op-id')) >= 0) d.open = true; });
+    };
+  }
+
+  function koppel(el, state, app) {
+    HAAK = { el: el, app: app, merk: er() && er().selectie(state) ? JSON.stringify(waarden(state)) : '[]' };
+    if (!el || !el.addEventListener) return;
+    el.addEventListener('click', function (e) {
+      var k = e.target && e.target.closest ? e.target.closest('[data-op]') : null;
+      if (!k) return;
+      e.preventDefault();
+      if (k.disabled) return;
+      var actie = k.getAttribute('data-op'), kaart = k.closest('[data-op-id]'), id = kaart ? kaart.getAttribute('data-op-id') : '';
+      if (actie === 'start') start(state);
+      else if (actie === 'metis') metisRonde(state);
+      else if (actie === 'opname') { OPNAME = true; ververs(state); }
+      else if (actie === 'akkoord') oordeel(state, id, { oordeel: 'akkoord' });
+      else if (actie === 'alternatief') oordeel(state, id, { oordeel: 'andere-waarde', alternatief: Number(k.getAttribute('data-op-alt')) });
+      else if (actie === 'andere-waarde' || actie === 'afwijzen') { FORM = { id: id, soort: actie === 'afwijzen' ? 'afgewezen' : actie }; ververs(state); }
+      else if (actie === 'annuleer') { FORM = null; ververs(state); }
+      else if (actie === 'opslaan' && FORM) {
+        var waarde = String(FORM.waarde || '').trim(), reden = String(FORM.reden || '').trim();
+        FORM.fout = FORM.soort === 'andere-waarde' && !waarde ? 'Vul uw waarde in.' : !reden ? 'Schrijf kort op waarom.' : '';
+        if (FORM.fout) { ververs(state); return; }
+        oordeel(state, id, FORM.soort === 'andere-waarde' ? { oordeel: FORM.soort, waarde: waarde, reden: reden } : { oordeel: FORM.soort, reden: reden });
+      }
+    });
+    el.addEventListener('input', function (e) {
+      var t = e.target;
+      if (!t || !t.getAttribute) return;
+      if (t.getAttribute('data-op-naam') != null) { opslag(state).naam = t.value; if (app && app.bewaar) app.bewaar(); }
+      var f = t.getAttribute('data-op-form');
+      if (f && FORM) FORM[f] = t.value;
+    });
+    el.addEventListener('change', function (e) {
+      var n = e.target && e.target.getAttribute ? e.target.getAttribute('data-op-keuze') : null;
+      if (n) { opslag(state).keuzes[n] = e.target.value; ververs(state); }
+    });
+    if (root.setInterval && root.document) {
+      var tik = root.setInterval(function () {
+        if (el.isConnected === false) { root.clearInterval(tik); return; }
+        var b = BEZIG.get(state), s = el.querySelector('#op-tijd');
+        if (b && s) s.textContent = Math.round((Date.now() - b.start) / 1000) + ' seconden bezig.';
+      }, 1000);
+    }
+  }
+
+  CS.openPlekken = { html: html, koppel: koppel, ververs: ververs, vul: vul, bronHtml: bronHtml, bijlageHtml: bijlageHtml, waarden: waarden,
+    aanvraag: aanvraag, start: start, metisRonde: metisRonde, oordeel: oordeel, invullen: invullen, apiBasis: apiBasis, VLAGGEN: VLAGGEN };
+  if (typeof module !== 'undefined' && module.exports) module.exports = CS.openPlekken;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
@@ -20879,7 +21474,8 @@ CS.tenderDocumenten = {
       verplaatsingen: {},
       aanpassingen: {},
       casus: '',
-      tenderspecifiek: null
+      tenderspecifiek: null,
+      openPlekken: {}
     };
   };
 
