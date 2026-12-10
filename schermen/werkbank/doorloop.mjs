@@ -29,34 +29,35 @@ const EXTRA = arg('--extra', '');           // map voor extra schermfoto's om na
 const MAX_FOTO = 400 * 1024;
 
 // Wat de jurist doet, per zaak in de volgorde van de wachtrij. Redenen en teksten zijn voorbeelden.
-// PLAN is de standaardtaak (hiermee wordt de maat geteld). PLAN_B loopt de andere uitkomsten door: een eis voor
-// iedereen in de bibliotheek, een kern-eis die mag vervallen, en een nieuwe tekst bij een signaal dat negen eisen raakt.
-const PLAN = [
-  { soort: 'eis-toevoegen', toets: 't', knop: 'Andere tekst', uitkomst: 'aangepast',
-    reden: 'Voorbeeld: akkoord voor deze tender; een proefoverdracht maakt de eis toetsbaar.',
+// De kern maakt van een Wetwacht-signaal één zaak per geraakte eis; het plan volgt daarom de wachtrij zoals de
+// kern haar geeft (maakPlan, verderop). STAPPEN is de standaardtaak (hiermee wordt de maat geteld). STAPPEN_B loopt de
+// andere uitkomsten door: een eis voor iedereen in de bibliotheek, een kern-eis die mag vervallen, en een nieuwe
+// tekst bij één eis van een signaal dat negen eisen raakt.
+const AFWIJZEN = { toets: 'a', knop: 'Afwijzen', uitkomst: 'afgewezen' }, GOEDKEUREN = { toets: 'g', knop: 'Goedkeuren', uitkomst: 'goedgekeurd' }, TEKST = { toets: 't', knop: 'Andere tekst', uitkomst: 'aangepast' };
+const STAPPEN = {
+  toevoegen: { ...TEKST, reden: 'Voorbeeld: akkoord voor deze tender; een proefoverdracht maakt de eis toetsbaar.',
     bewerk: { achteraan: ' Leverancier toont de werking aan met een proefoverdracht.' } },
-  { soort: 'eis-weghalen', toets: 'a', knop: 'Afwijzen', uitkomst: 'afgewezen',
-    reden: 'Voorbeeld: dit is een kern-eis; zonder actueel bewijs is het niveau niet te controleren.' },
-  { soort: 'eis-wijzigen', toets: 'a', knop: 'Afwijzen', uitkomst: 'afgewezen',
-    reden: 'Voorbeeld: gelezen; geen van de negen eisen hoeft te veranderen.' },
-  { soort: 'eis-wijzigen', toets: 'g', knop: 'Goedkeuren', uitkomst: 'goedgekeurd',
-    reden: 'Voorbeeld: uitspraak gelezen; de eisen blijven ongewijzigd.' },
-  { soort: 'eis-wijzigen', toets: 't', knop: 'Andere tekst', uitkomst: 'aangepast',
-    reden: 'Voorbeeld: overbrengen moet ook na afloop zonder kosten kunnen.',
-    bewerk: { zoek: 'De kosten zijn voor Leverancier.', door: 'De kosten zijn voor Leverancier, ook na het einde van de overeenkomst.' } },
-  { soort: 'eis-weghalen', toets: 'g', knop: 'Goedkeuren', uitkomst: 'goedgekeurd',
-    reden: 'Voorbeeld: bij één applicatie past de eis niet; voor andere tenders blijft zij gelden.' },
-];
-
-const PLAN_B = [
-  { soort: 'eis-toevoegen', toets: 'g', knop: 'Goedkeuren', uitkomst: 'goedgekeurd', bereik: 'bibliotheek', reden: 'Voorbeeld: deze eis is voor elke tender bruikbaar.' },
-  { soort: 'eis-weghalen', toets: 'g', knop: 'Goedkeuren', uitkomst: 'goedgekeurd', reden: 'Voorbeeld: voor deze kleine opdracht mag de eis vervallen.' },
-  { soort: 'eis-wijzigen', toets: 't', knop: 'Andere tekst', uitkomst: 'aangepast', reden: 'Voorbeeld: de bijlage noemt nu ook de wet.',
-    bewerk: { achteraan: ' De indeling volgt de Aanbestedingswet 2012.' } },
-  { soort: 'eis-wijzigen', toets: 'a', knop: 'Afwijzen', uitkomst: 'afgewezen', reden: 'Voorbeeld: de uitspraak raakt deze eisen niet.' },
-  { soort: 'eis-wijzigen', toets: 'a', knop: 'Afwijzen', uitkomst: 'afgewezen', reden: 'Voorbeeld: dit signaal heeft geen gevolg.' },
-  { soort: 'eis-weghalen', toets: 'g', knop: 'Goedkeuren', uitkomst: 'goedgekeurd', bereik: 'bibliotheek', reden: 'Voorbeeld: de eis vervalt voor iedereen.' },
-];
+  weghalen: [{ ...AFWIJZEN, reden: 'Voorbeeld: dit is een kern-eis; zonder actueel bewijs is het niveau niet te controleren.' },
+    { ...GOEDKEUREN, reden: 'Voorbeeld: bij één applicatie past de eis niet; voor andere tenders blijft zij gelden.' }],
+  signaal: {
+    'VS-af7b5831bd06': () => ({ ...AFWIJZEN, reden: 'Voorbeeld: gelezen; deze eis hoeft niet te veranderen.' }),
+    'VS-5f825af8af0d': () => ({ ...AFWIJZEN, reden: 'Voorbeeld: uitspraak gelezen; de eis blijft ongewijzigd.' }),
+    'VS-voorbeeld-archiefwet': () => ({ ...TEKST, foto: 'wet', reden: 'Voorbeeld: overbrengen moet ook na afloop zonder kosten kunnen.',
+      bewerk: { zoek: 'De kosten zijn voor Leverancier.', door: 'De kosten zijn voor Leverancier, ook na het einde van de overeenkomst.' } }),
+  },
+};
+const STAPPEN_B = {
+  toevoegen: { ...GOEDKEUREN, bereik: 'bibliotheek', reden: 'Voorbeeld: deze eis is voor elke tender bruikbaar.' },
+  weghalen: [{ ...GOEDKEUREN, reden: 'Voorbeeld: voor deze kleine opdracht mag de eis vervallen.' },
+    { ...GOEDKEUREN, bereik: 'bibliotheek', reden: 'Voorbeeld: de eis vervalt voor iedereen.' }],
+  signaal: {
+    'VS-af7b5831bd06': (eisId) => (eisId === 'bijlage-a'
+      ? { ...TEKST, reden: 'Voorbeeld: de bijlage noemt nu ook de wet.', bewerk: { achteraan: ' De indeling volgt de Aanbestedingswet 2012.' } }
+      : { ...AFWIJZEN, reden: 'Voorbeeld: de wetswijziging raakt deze eis niet.' }),
+    'VS-5f825af8af0d': () => ({ ...AFWIJZEN, reden: 'Voorbeeld: de uitspraak raakt deze eis niet.' }),
+    'VS-voorbeeld-archiefwet': () => ({ ...AFWIJZEN, reden: 'Voorbeeld: dit signaal heeft geen gevolg.' }),
+  },
+};
 
 const uitslag = [];
 function toets(naam, goed, detail) { uitslag.push({ naam, goed: !!goed, detail: detail || '' }); console.log((goed ? 'PASS  ' : 'FAIL  ') + naam + (detail ? '  (' + detail + ')' : '')); }
@@ -178,8 +179,8 @@ async function doorloop(p, { url, naam, toetsenbord, fotos, plan }) {
   await p.wachtOp(`document.body.getAttribute('data-klaar') === 'ja' && document.fonts.status === 'loaded'`, 'de pagina is klaar');
   const gekozen = () => p.js(`(document.querySelector('.rij[aria-current="true"]') || {getAttribute(){return null}}).getAttribute('data-rij')`);
   const open0 = await p.js(`Werkbank.stand().kantoor.zaken.filter((z) => z.status === 'open').map((z) => z.id + ':' + z.soort)`);
-  toets(naam + ': de wachtrij begint met zes open zaken (drie van ambtenaren, drie van Wetwacht)', open0.length === 6 && open0.map((x) => x.split(':')[1]).join() === PLAN.map((s) => s.soort).join(), open0.join(' '));
-  toets(naam + ': de teller in de kop toont wat de kern geeft', await p.js(`document.getElementById('teller-open').textContent`) === '6');
+  toets(naam + ': de wachtrij begint met ' + PLAN.length + ' open zaken (drie van ambtenaren, de rest van Wetwacht: één per geraakte eis)', open0.length === PLAN.length && open0.join() === PLAN.map((s) => s.zaakId + ':' + s.soort).join(), open0.join(' '));
+  toets(naam + ': de teller in de kop toont wat de kern geeft', await p.js(`document.getElementById('teller-open').textContent`) === String(PLAN.length));
   toets(naam + ': niets steekt uit bij ' + (toetsenbord ? '1280' : '390') + ' pixels', await p.js(`document.documentElement.scrollWidth <= window.innerWidth`));
   await p.lees('#lijst'); p.toestand();                                   // toestand 1: de wachtrij
   if (EXTRA) {
@@ -196,7 +197,7 @@ async function doorloop(p, { url, naam, toetsenbord, fotos, plan }) {
   if (toetsenbord) { await p.toets('g'); await p.toets('Enter', { ctrl: true }); }
   else { await p.klik('.rij', ''); await p.klik('.vak-dicht .knop', 'Goedkeuren'); await p.klik('#vak-leg'); }
   toets(naam + ': vastleggen zonder reden wordt door de kern geweigerd, met melding bij het veld',
-    (await p.js(`document.getElementById('fout-reden').textContent`)).includes('reden') && (await p.js(`Werkbank.stand().kantoor.zaken.filter((z) => z.status === 'open').length`)) === 6
+    (await p.js(`document.getElementById('fout-reden').textContent`)).includes('reden') && (await p.js(`Werkbank.stand().kantoor.zaken.filter((z) => z.status === 'open').length`)) === PLAN.length
     && await p.js(`document.activeElement.id === 'vak-reden' && document.activeElement.getAttribute('aria-invalid') === 'true'`));
   await p.toets('Escape');
   if (toetsenbord) {
@@ -235,7 +236,7 @@ async function doorloop(p, { url, naam, toetsenbord, fotos, plan }) {
       toets(naam + ': zaak ' + zaakId + ' toont het verschil per zin met woorden naast de kleur',
         await p.js(`Array.from(document.querySelectorAll('#blok-verschil .zin.nieuw .zin-woord')).some((e) => e.textContent === 'nieuw')`));
       if (i === 0 && fotos.tekst) await p.foto(fotos.tekst);
-      if (i === 4 && fotos.wet) await p.foto(fotos.wet);
+      if (stap.foto === 'wet' && fotos.wet) await p.foto(fotos.wet);
       if (toetsenbord) { await p.toets('Tab'); await p.toets('Tab'); } else await p.klik('#vak-reden');
     }
     toets(naam + ': zaak ' + zaakId + ' zet de cursor in het veld "Reden"', await p.js(`document.activeElement.id === 'vak-reden' && document.activeElement.value === ''`));
@@ -283,6 +284,16 @@ async function doorloop(p, { url, naam, toetsenbord, fotos, plan }) {
 vm.runInThisContext(fs.readFileSync(path.join(REPO, 'kern', 'dist', 'kern.js'), 'utf8'), { filename: 'kern/dist/kern.js' });
 vm.runInThisContext(fs.readFileSync(path.join(HIER, 'opbouw.js'), 'utf8'), { filename: 'opbouw.js' });
 const Kern = globalThis.Kern, Opbouw = globalThis.WerkbankOpbouw;
+
+/** Het plan bij de wachtrij van de kern: per open zaak, in volgorde, de stap die bij haar soort of signaal hoort. */
+function maakPlan(stappen) {
+  let weghalen = 0;
+  return Opbouw.bouw(Kern).kantoor.zaken.filter((z) => z.status === 'open').map((z) => {
+    const stap = z.soort === 'eis-toevoegen' ? stappen.toevoegen : z.soort === 'eis-weghalen' ? stappen.weghalen[weghalen++] : stappen.signaal[z.herkomst.signaalId](z.voorstel.eisIds[0]);
+    return { ...stap, soort: z.soort, zaakId: z.id };
+  });
+}
+const PLAN = maakPlan(STAPPEN), PLAN_B = maakPlan(STAPPEN_B);
 
 function kernVoorDezelfdeInvoer(PLAN, tijden, tijdDefinitief) {
   let { kantoor, dossiers } = Opbouw.bouw(Kern);
@@ -345,8 +356,8 @@ try {
   vergelijk('andere uitkomsten', await doorloop(anders, { url: viaServer, naam: 'andere uitkomsten', toetsenbord: true, plan: PLAN_B, fotos: {} }), PLAN_B);
 
   const m = uitBreed.maat, ms = uitSmal.maat;
-  console.log('\nDe maat van de variant (standaardtaak: zes besluiten, dossier definitief, sjabloon open)');
-  console.log('  1280, toetsenbord: ' + m.toestanden + ' toestanden, ' + m.klikken + ' klikken, ' + m.toetsen + ' toetsaanslagen (waarvan ' + PLAN.reduce((t, s) => t + [...s.reden].length, 0) + ' voor de zes redenen), ' + m.woorden + ' woorden te lezen');
+  console.log('\nDe maat van de variant (standaardtaak: ' + PLAN.length + ' besluiten, dossier definitief, sjabloon open)');
+  console.log('  1280, toetsenbord: ' + m.toestanden + ' toestanden, ' + m.klikken + ' klikken, ' + m.toetsen + ' toetsaanslagen (waarvan ' + PLAN.reduce((t, s) => t + [...s.reden].length, 0) + ' voor de redenen), ' + m.woorden + ' woorden te lezen');
   console.log('  390, klikken:      ' + ms.toestanden + ' toestanden, ' + ms.klikken + ' klikken, ' + ms.toetsen + ' toetsaanslagen, ' + ms.woorden + ' woorden te lezen');
   console.log('  eindstand: ' + kern.dossiers.map((d) => d.invoer.naam + ' ' + (d.status === 'definitief' ? 'definitief' : d.poort.mag ? 'kan definitief worden' : 'kan nog niet definitief worden')).join('; '));
 } catch (fout) {
