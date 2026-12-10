@@ -218,6 +218,8 @@
       naam: 'Voorbeeld: ' + c.titel, organisatie: c.organisatie || '', organisatieGroep: c.organisatieGroep || '',
       bestuurslaag: c.bestuurslaag || '', kritikaliteit: c.kritikaliteit || 'kern', tender: c.tender || '', tenderAnders: '', kenmerken: [], scope: c.scope || ''
     };
+    var cv = CS.recent && c.tender ? CS.recent.voorstelCpv(c.tender) : null;
+    state.aankoop.cpv = cv ? cv.cpv + ' ' + cv.omschrijving : '';
     state.bron = c.bron || 'computer';
     state.aanlevering = 'bestand';
     state.bestand = null;
@@ -242,7 +244,7 @@
     id: 'start', volgorde: 0, titel: 'Contractsjablonen die passen bij uw gegevens', kort: 'Start',
     volgendeTekst: 'Start', inVoortgang: false,
     render: function () {
-      return '<div class="melding melding--info"><p>Wij lezen alleen de kolomkoppen van uw bestand. De inhoud verlaat uw computer niet.</p></div>' + casussenHtml();
+      return casussenHtml();
     },
     koppel: function (el, state, app) {
       el.addEventListener('click', function (e) {
@@ -363,6 +365,7 @@
   }
   function tenderVeldRest(a) {
     return '<div id="aankoop-kenmerken">' + kenmerkenHtml(a) + '</div>' +
+      '<div id="aankoop-recent">' + (CS.recent ? CS.recent.html(a) : '') + '</div>' +
       '<div class="veld" id="aankoop-anders-veld"' + (a.tender === 'anders' ? '' : ' hidden style="display:none"') + '>' +
       '<label class="veld__label" for="aankoop-anders">Wat is het onderwerp?</label>' +
       '<input class="invoer" type="text" id="aankoop-anders" autocomplete="off" value="' + esc(a.tenderAnders || '') + '">' +
@@ -667,6 +670,11 @@
           a.kenmerken = [];
           var kv = el.querySelector('#aankoop-kenmerken');
           if (kv) kv.innerHTML = kenmerkenHtml(a);
+          // CPV-voorstel uit recente TenderNed-tenders van dezelfde soort (PR 63).
+          var cv = CS.recent ? CS.recent.voorstelCpv(a.tender) : null;
+          a.cpv = cv ? cv.cpv + ' ' + cv.omschrijving : '';
+          var rv = el.querySelector('#aankoop-recent');
+          if (rv) rv.innerHTML = CS.recent ? CS.recent.html(a) : '';
           bewaar(app);
         }
         if (e.target && e.target.getAttribute && e.target.getAttribute('data-kenmerk')) {
@@ -1009,6 +1017,8 @@
     });
     if ((bron.queries || []).length) h += '<p class="toelichting" id="bron-kopieer-status" role="status"></p>';
     h += programmaHtml(bron);
+    // Geruststelling op de plek waar het bestand of de kolomnamen worden aangeleverd (wens Octavian 10 dec).
+    h += '<p class="privacy-noot">Wij lezen alleen de kolomkoppen van uw bestand. De inhoud verlaat uw computer niet.</p>';
     if (modus === 'bestand') {
       h += '<input type="file" id="aanleveren-bestand" class="verborgen" accept=".xlsx,.csv" tabindex="-1">' +
         '<div id="aanleveren-bestandsstatus" aria-live="polite">' + bestandHtml(state) + '</div>';

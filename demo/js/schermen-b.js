@@ -186,7 +186,8 @@
   }
 
   var openVerplaats = {};
-  var uitgangspuntenOpen = true;
+  var keuzeVerplaats = {};
+  var uitgangspuntenOpen = false;
 
   function zorgKrit(state) {
     state.aankoop = state.aankoop || {};
@@ -197,43 +198,54 @@
     var k = e.kolom || {};
     var kid = k.id;
     var verpl = state.verplaatsingen && state.verplaatsingen[kid];
-    var open = !!verpl || !!openVerplaats[kid];
     var redenen = lijstVan(e.redenen);
-    var h = '<tr data-kolom="' + esc(kid) + '"><th scope="row" data-l="Gegeven">' + esc(k.naam) +
-      (verpl ? ' <span class="label label--neutraal">Verplaatst</span>' : '') + '</th>' +
+    // Verplaatst: laat zien waar het vandaan komt (het voorstel van de regels), waar het nu staat en de reden.
+    // De technische regelredenen staan dan alleen nog in de tooltip (wens Octavian 10 dec).
+    var nuId = verpl ? (niveauId(verpl.niveau) || verpl.niveau) : '';
+    var lager = !!verpl && rang(nuId) < rang(berekendNiveau);
+    var eigenReden = verpl ? String(verpl.reden || '').trim() : '';
+    var mistReden = lager && !eigenReden;
+    var open = !!openVerplaats[kid];
+    var vanNaar = verpl ? 'Verplaatst van ' + niveauInfo(berekendNiveau).label + ' (voorstel) naar ' + niveauInfo(nuId).label : '';
+    var redenCel = verpl
+      ? '<strong>' + esc(vanNaar) + '.</strong> ' +
+        (eigenReden ? 'Uw reden: ' + esc(eigenReden) : (lager ? '<span class="tekst--fout">Reden ontbreekt nog: een lager niveau vraagt een reden.</span>' : 'Geen reden opgegeven.'))
+      : (redenen.length ? esc(redenen.join(' ')) : 'Geen reden vastgelegd.');
+    var h = '<tr data-kolom="' + esc(kid) + '"' + (verpl ? ' class="rij--verplaatst"' : '') + '><th scope="row" data-l="Gegeven">' + esc(k.naam) +
+      (verpl ? ' <span class="label label--neutraal" title="' + esc(vanNaar) + '">Was ' + esc(niveauInfo(berekendNiveau).label) + '</span>' : '') + '</th>' +
       '<td data-l="Soort">' + esc(soortLabel(k.soort)) + '</td>' +
-      '<td data-l="Reden" class="tabel__reden" title="' + esc(redenen.join(' ')) + '"><span>' + (redenen.length ? esc(redenen.join(' ')) : 'Geen reden vastgelegd.') + '</span></td>' +
+      '<td data-l="Reden" class="tabel__reden" title="' + esc(redenen.join(' ')) + '"><span>' + redenCel + '</span></td>' +
       '<td class="tabel__actie"><button type="button" class="knop knop--secundair knop--klein" data-actie="verplaats" data-kolom="' + esc(kid) +
-      '" aria-expanded="' + open + '" aria-controls="verplaats-rij-' + esc(kid) + '">Verplaats<span class="verborgen"> ' + esc(k.naam) + '</span></button></td></tr>';
+      '" aria-expanded="' + open + '" aria-controls="verplaats-rij-' + esc(kid) + '">' + (verpl ? 'Wijzig' : 'Verplaats') + '<span class="verborgen"> ' + esc(k.naam) + '</span></button></td></tr>';
     if (open) {
       h += '<tr class="tabel__open" id="verplaats-rij-' + esc(kid) + '"><td colspan="4">' + verplaatsHtml(state, kid, berekendNiveau) + '</td></tr>';
     }
     return h;
   }
+  // Paneel "Verplaats": eerst kiezen en een reden typen, pas met de knop Verplaatsen verandert de indeling
+  // (wens Octavian 10 dec). Het redenveld begint leeg; een reden die het systeem zelf gaf staat niet in het veld.
   function verplaatsHtml(state, kid, berekend) {
     var verpl = (state && state.verplaatsingen && state.verplaatsingen[kid]) || null;
-    var gekozen = verpl && verpl.niveau ? verpl.niveau : (berekend || '');
-    var lager = !!verpl && rang(gekozen) < rang(berekend);
-    var h = '<div class="verplaats"><div class="veld"><label class="veld__label" for="verplaats-' + esc(kid) + '">Naar welk niveau wilt u dit gegeven verplaatsen?</label>' +
+    var huidig = verpl && verpl.niveau ? (niveauId(verpl.niveau) || verpl.niveau) : (berekend || '');
+    var gekozen = keuzeVerplaats[kid] || huidig;
+    var eigen = verpl && verpl.doorGebruiker ? String(verpl.reden || '') : '';
+    var h = '<div class="verplaats" data-kolom="' + esc(kid) + '"><div class="veld"><label class="veld__label" for="verplaats-' + esc(kid) + '">Naar welk niveau wilt u dit gegeven verplaatsen?</label>' +
       '<select class="keuze" id="verplaats-' + esc(kid) + '" data-kolom="' + esc(kid) + '" data-berekend="' + esc(berekend) + '">';
     var opties = ['seal4', 'seal3', 'seal2', 'seal1', 'seal0'];
     if (berekend === 'uitzoeken') { opties.push('uitzoeken'); }
     opties.forEach(function (n) {
       var inf = niveauInfo(n);
-      var tekst = inf.label + (inf.naam && n !== 'uitzoeken' ? ' - ' + inf.naam : '') + (n === berekend ? ' (voorstel)' : '');
+      var tekst = inf.label + (inf.naam && n !== 'uitzoeken' ? ' - ' + inf.naam : '') + (n === berekend ? ' (voorstel)' : '') + (verpl && n === huidig ? ' (nu)' : '');
       h += '<option value="' + n + '"' + (n === gekozen ? ' selected' : '') + '>' + esc(tekst) + '</option>';
     });
-    h += '</select></div>';
-    if (lager) {
-      h += '<div class="veld" id="veld-reden-' + esc(kid) + '"><label class="veld__label" for="reden-' + esc(kid) + '">Waarom mag dit lager?</label>' +
-        '<input class="invoer" type="text" id="reden-' + esc(kid) + '" data-reden="' + esc(kid) + '" value="' + esc(verpl.reden || '') + '"></div>';
-    } else if (verpl) {
-      h += '<div class="veld"><label class="veld__label" for="reden-' + esc(kid) + '">Reden (niet verplicht)</label>' +
-        '<input class="invoer" type="text" id="reden-' + esc(kid) + '" data-reden="' + esc(kid) + '" value="' + esc(verpl.reden || '') + '"></div>';
-    }
-    if (verpl) {
-      h += '<button type="button" class="knop knop--link knop--klein" data-actie="terug" data-kolom="' + esc(kid) + '">Terug naar voorstel</button>';
-    }
+    h += '</select></div>' +
+      '<div class="veld"><label class="veld__label" for="reden-' + esc(kid) + '">Waarom?</label>' +
+      '<p class="veld__hint">Verplicht als het niveau lager wordt dan het voorstel (' + esc(niveauInfo(berekend).label) + '). Druk op Enter of klik op Verplaatsen.</p>' +
+      '<p class="veld__fout" id="fout-verplaats-' + esc(kid) + '" hidden></p>' +
+      '<input class="invoer" type="text" id="reden-' + esc(kid) + '" data-reden="' + esc(kid) + '" value="' + esc(eigen) + '"></div>' +
+      '<div class="knoppenrij"><button type="button" class="knop knop--primair knop--klein" data-actie="verplaats-ok" data-kolom="' + esc(kid) + '">Verplaatsen</button>' +
+      (verpl ? '<button type="button" class="knop knop--link knop--klein" data-actie="terug" data-kolom="' + esc(kid) + '">Terug naar ' + esc(niveauInfo(berekend).label) + ' (voorstel)</button>' : '') +
+      '<button type="button" class="knop knop--link knop--klein" data-actie="verplaats" data-kolom="' + esc(kid) + '">Annuleren</button></div>';
     return h + '</div>';
   }
   function gegevensTabel(state, lijst, id) {
@@ -314,7 +326,6 @@
   function uitgangspuntenHtml(state) {
     var krit = (state.aankoop || {}).kritikaliteit;
     var h = '<details class="uitklap" id="uitgangspunten"' + (uitgangspuntenOpen ? ' open' : '') + '><summary>Uitgangspunten aanpassen</summary>';
-    h += '<p>' + esc('Het proces staat standaard op "Kern", omdat dit niet uit de gegevens is af te leiden. B, I en V volgen automatisch uit het soort gegevens. Het zijn voorbeeldwaarden die u hier kunt aanpassen.') + '</p>';
     h += '<fieldset class="keuzegroep" id="uitgangspunt-kritikaliteit"><legend class="keuzegroep__legenda">Hoe belangrijk is het proces?</legend>';
     lijstVan(regels().kritikaliteit).filter(function (k) { return k.id !== 'onbekend'; }).forEach(function (k) {
       h += '<label class="radio"><input type="radio" id="krit-' + esc(k.id) + '" name="uitgangspunt-kritikaliteit" value="' + esc(k.id) + '" data-krit="1"' +
@@ -324,12 +335,18 @@
     h += '</fieldset>';
     var soorten = usedSoorten(state).filter(function (x) { return x !== 'onbekend'; });
     if (soorten.length) {
-      h += '<div class="tabelwrap"><table class="tabel tabel--compact"><thead><tr><th scope="col">Soort gegevens</th><th scope="col">B</th><th scope="col">I</th><th scope="col">V</th></tr></thead><tbody>' +
+      // Nette BIV-tabel: volledige kolomnamen, gelijke breedtes, score met betekenis (wens Octavian 10 dec).
+      var schaal = {}; lijstVan(regels().bivSchaal).forEach(function (q) { schaal[q.score] = String(q.label || '').split('/').pop().trim(); });
+      var vlab = {}; lijstVan(regels().vNiveaus).forEach(function (q) { vlab[q.id] = q.label; });
+      function score(n) { return n == null || n === '' ? '<span class="biv-leeg">nog niet bepaald</span>' : '<span class="biv-score">' + esc(n) + '</span> <span class="biv-uitleg">' + esc(schaal[n] || '') + '</span>'; }
+      h += '<h3 class="biv-kop">Beschikbaarheid, integriteit en vertrouwelijkheid per soort gegevens</h3>' +
+        '<div class="tabelwrap"><table class="tabel tabel--compact tabel--biv"><thead><tr><th scope="col">Soort gegevens</th><th scope="col">Beschikbaarheid (B)</th><th scope="col">Integriteit (I)</th><th scope="col">Vertrouwelijkheid (V)</th></tr></thead><tbody>' +
         soorten.map(function (x) {
           var g = (state.groepen || {})[x] || {};
           var sd = lijstVan(regels().gegevenssoorten).filter(function (q) { return q.id === x; })[0];
-          return '<tr><td>' + esc(sd ? sd.label : x) + '</td><td>' + esc(g.b == null ? '' : g.b) + '</td><td>' + esc(g.i == null ? '' : g.i) + '</td><td>' + esc(g.v || '') + '</td></tr>';
-        }).join('') + '</tbody></table></div>';
+          return '<tr><th scope="row">' + esc(sd ? sd.label : x) + '</th><td>' + score(g.b) + '</td><td>' + score(g.i) + '</td><td>' + esc(vlab[g.v] || g.v || 'nog niet bepaald') + '</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+        '<p class="tn-klein">B en I lopen van 1 (laag) tot 5 (zeer hoog). Ze volgen automatisch uit de soort gegevens.</p>';
     }
     return h + '</details>';
   }
@@ -439,26 +456,51 @@
           return;
         }
         if (!sel || !sel.matches || !sel.matches('select[data-kolom]')) { return; }
-        var kid = sel.getAttribute('data-kolom');
-        var berekend = sel.getAttribute('data-berekend');
+        // Alleen onthouden; verplaatsen gebeurt pas met de knop.
+        keuzeVerplaats[sel.getAttribute('data-kolom')] = sel.value;
+      });
+      // Opslaan van een verplaatsing: paneel dicht, terug naar de knop van dat gegeven. Ontbreekt een verplichte reden, dan blijft het open.
+      function slaVerplaatsingOp(kid) {
+        var doc = el.ownerDocument;
+        var sel = doc.getElementById('verplaats-' + kid), inp = doc.getElementById('reden-' + kid);
+        var berekend = sel ? sel.getAttribute('data-berekend') : '';
+        var nieuw = sel ? sel.value : '';
+        var reden = inp ? String(inp.value || '').trim() : '';
+        if (nieuw && rang(nieuw) < rang(berekend) && !reden) {
+          var f = doc.getElementById('fout-verplaats-' + kid);
+          if (f) { f.textContent = 'Vul in waarom dit lager mag dan ' + niveauInfo(berekend).label + '.'; f.hidden = false; }
+          if (inp) { inp.focus(); }
+          return;
+        }
+        // Ankerpunt: de rij onder (of boven) het gegeven blijft op dezelfde plek op het scherm staan.
+        var rij = doc.querySelector('tr[data-kolom="' + kid + '"]');
+        var buur = null;
+        for (var n = rij ? rij.nextElementSibling : null; n; n = n.nextElementSibling) { if (n.getAttribute('data-kolom')) { buur = n; break; } }
+        if (!buur) { for (var m = rij ? rij.previousElementSibling : null; m; m = m.previousElementSibling) { if (m.getAttribute('data-kolom')) { buur = m; break; } } }
+        var buurId = buur ? buur.getAttribute('data-kolom') : null;
+        var buurTop = buur ? buur.getBoundingClientRect().top : null;
         state.verplaatsingen = state.verplaatsingen || {};
-        if (sel.value === berekend) {
-          delete state.verplaatsingen[kid];
-        } else {
-          var oud = state.verplaatsingen[kid];
-          state.verplaatsingen[kid] = { niveau: sel.value, reden: oud && oud.reden ? oud.reden : '' };
-        }
+        if (nieuw === berekend) { delete state.verplaatsingen[kid]; }
+        else { state.verplaatsingen[kid] = { niveau: nieuw, reden: reden, doorGebruiker: true }; }
+        openVerplaats[kid] = false;
+        delete keuzeVerplaats[kid];
+        if (doc.activeElement && doc.activeElement.blur) { doc.activeElement.blur(); }
         gaVerder();
-      });
-      bind(el, 'indeling', 'input', function (ev) {
-        var inp = ev.target;
-        if (!inp || !inp.getAttribute || !inp.getAttribute('data-reden')) { return; }
-        var kid = inp.getAttribute('data-reden');
-        if (state.verplaatsingen && state.verplaatsingen[kid]) {
-          state.verplaatsingen[kid].reden = inp.value;
-          app.bewaar();
+        var win = doc.defaultView;
+        if (buurId != null && win) {
+          var nb = doc.querySelector('tr[data-kolom="' + buurId + '"]');
+          if (nb) { var d = nb.getBoundingClientRect().top - buurTop; if (Math.abs(d) > 1) { win.scrollTo(win.pageXOffset, win.pageYOffset + d); } }
         }
+      }
+      // Enter in het redenveld slaat op en gaat niet naar de volgende stap.
+      bind(el, 'indeling', 'keydown', function (ev) {
+        var t2 = ev.target;
+        if (ev.key !== 'Enter' || !t2 || !t2.getAttribute || !t2.getAttribute('data-reden')) { return; }
+        ev.preventDefault(); ev.stopPropagation();
+        slaVerplaatsingOp(t2.getAttribute('data-reden'));
       });
+      // Het redenveld wordt pas bewaard bij Verplaatsen.
+
       bind(el, 'indeling', 'click', function (ev) {
         var t = ev.target;
         var ga = dichtstbij(t, '[data-ga]', el);
@@ -467,7 +509,8 @@
         if (vp) {
           ev.preventDefault();
           var q = vp.getAttribute('data-kolom');
-          if (!(state.verplaatsingen && state.verplaatsingen[q])) { openVerplaats[q] = !openVerplaats[q]; }
+          openVerplaats[q] = !openVerplaats[q];
+          delete keuzeVerplaats[q];
           gaVerder();
           if (openVerplaats[q]) { var z = el.ownerDocument.getElementById('verplaats-' + q); if (z) { z.focus(); } }
           return;
@@ -501,12 +544,15 @@
           gaVerder();
           return;
         }
+        var okk = dichtstbij(t, '[data-actie="verplaats-ok"]', el);
+        if (okk) { ev.preventDefault(); slaVerplaatsingOp(okk.getAttribute('data-kolom')); return; }
         var terug = dichtstbij(t, '[data-actie="terug"]', el);
         if (terug) {
           ev.preventDefault();
           var tk = terug.getAttribute('data-kolom');
           if (state.verplaatsingen) { delete state.verplaatsingen[tk]; }
           delete openVerplaats[tk];
+          delete keuzeVerplaats[tk];
           gaVerder();
         }
       });

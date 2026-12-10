@@ -68,6 +68,19 @@
   }
   var NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
   var KOP = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  var NS_TEKENING = ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+  // Logo als afbeelding in de tekst (inline). hoogteCm bepaalt de grootte; breedte volgt de verhouding.
+  function tekening(rid, logo, hoogteCm, id) {
+    var cy = Math.round(hoogteCm * 360000), cx = Math.round(cy * logo.b / logo.h);
+    return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="' + id + '" name="Logo ' + id + '"/>' +
+      '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="' + id + '" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr>' +
+      '<pic:blipFill><a:blip r:embed="' + rid + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
+  }
+  function pngBytes(png) {
+    if (typeof png !== 'string') return png;
+    var bin = typeof atob === 'function' ? atob(png) : Buffer.from(png, 'base64').toString('binary');
+    var u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u;
+  }
 
   function runXml(r, extra) {
     var pr = (r.b ? '<w:b/>' : '') + (r.i ? '<w:i/>' : '') + (extra || '');
@@ -92,44 +105,55 @@
       }).join('') + '</w:tbl>' + alinea('', []);
   }
 
+  function cm(v) { return Math.round(v * 567); }
   function documentXml(o, kleur) {
     var body = (o.blokken || []).map(function (b) {
       if (b.soort === 'tabel') return tabelXml(b.rijen || [], kleur, b.rand === false);
       if (b.soort === 'li') return alinea('Lijst', b.runs, { inspring: 567 });
+      if (b.soort === 'lid') return '<w:p><w:pPr><w:tabs><w:tab w:val="left" w:pos="709"/></w:tabs><w:ind w:left="709" w:hanging="709"/></w:pPr>' + runXml({ t: b.nr }) + '<w:r><w:tab/></w:r>' + (b.runs || []).map(function (r) { return runXml(r); }).join('') + '</w:p>';
+      if (b.soort === 'logo') return o.logo ? '<w:p><w:pPr><w:spacing w:before="' + (b.voor || 0) + '" w:after="240" w:line="240" w:lineRule="auto"/>' + (o.voorbladMidden ? '<w:jc w:val="center"/>' : '') + '</w:pPr>' + tekening('rId20', o.logo, b.hoogte || 2.2, 2) + '</w:p>' : '';
       if (b.soort === 'pagina') return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
-      if (b.soort === 'voorblad') return '<w:p><w:pPr><w:spacing w:before="' + (b.voor || 0) + '" w:after="120"/></w:pPr>' + (b.runs || []).map(function (r) { return runXml(r, '<w:color w:val="' + (r.kleur ? kleurHex(r.kleur) : kleur) + '"/><w:sz w:val="' + (r.sz || 22) + '"/><w:szCs w:val="' + (r.sz || 22) + '"/>'); }).join('') + '</w:p>';
+      if (b.soort === 'voorblad') return '<w:p><w:pPr><w:spacing w:before="' + (b.voor || 0) + '" w:after="120" w:line="240" w:lineRule="auto"/>' + (o.voorbladMidden ? '<w:jc w:val="center"/>' : '') + '</w:pPr>' + (b.runs || []).map(function (r) { return runXml(r, '<w:color w:val="' + (r.kleur ? kleurHex(r.kleur) : kleur) + '"/><w:sz w:val="' + (r.sz || 22) + '"/><w:szCs w:val="' + (r.sz || 22) + '"/>'); }).join('') + '</w:p>';
       var stijl = { h1: 'Kop1', h2: 'Kop2', h3: 'Kop3', klein: 'Klein' }[b.soort] || '';
       return alinea(stijl, b.runs);
     }).join('');
     var sect = '<w:sectPr><w:headerReference w:type="default" r:id="rId10"/><w:footerReference w:type="default" r:id="rId11"/>' +
-      '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1418" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>';
-    return KOP + '<w:document ' + NS + '><w:body>' + body + sect + '</w:body></w:document>';
+      '<w:pgSz w:w="11906" w:h="16838"/>' + (o.zet ? '<w:pgMar w:top="' + cm(o.zet.marge.boven) + '" w:right="' + cm(o.zet.marge.rechts) + '" w:bottom="' + cm(o.zet.marge.onder) + '" w:left="' + cm(o.zet.marge.links) + '" w:header="567" w:footer="400" w:gutter="0"/>'
+      : '<w:pgMar w:top="1418" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/>') + '</w:sectPr>';
+    return KOP + '<w:document ' + NS + NS_TEKENING + '><w:body>' + body + sect + '</w:body></w:document>';
   }
   function stijlenXml(kleur, o) {
     o = o || {}; var f = x(o.lettertype || 'Calibri'), fk = x(o.lettertypeKop || o.lettertype || 'Calibri'), rfk = '<w:rFonts w:ascii="' + fk + '" w:hAnsi="' + fk + '" w:cs="' + fk + '"/>', k2 = o.kleur2 ? kleurHex(o.kleur2) : kleur;
+    // Zetspiegel (o.zet) = gemeten in echte aanbestedingsstukken: tekstmaat, vaste regelafstand, witruimte na alinea, koppen zwart en vet.
+    var z = o.zet, sz = z ? Math.round(z.grootte * 2) : 22, na = z ? Math.round(z.na * 20) : 120, regel = z ? 'w:line="' + Math.round(z.regel * 20) + '" w:lineRule="exact"' : 'w:line="264" w:lineRule="auto"';
+    function kop(nr, std) {
+      if (!z) return std;
+      return rfk + '<w:b/><w:sz w:val="' + (sz + (3 - nr) * 2) + '"/><w:szCs w:val="' + (sz + (3 - nr) * 2) + '"/>';
+    }
+    function kopPpr(std) { return z ? '<w:keepNext/><w:spacing w:before="' + Math.max(na, Math.round(z.regel * 20)) + '" w:after="' + na + '" w:line="240" w:lineRule="auto"/>' : std; }
     function par(id, naam, rpr, ppr, basis, volgende) {
       return '<w:style w:type="paragraph" w:styleId="' + id + '"><w:name w:val="' + naam + '"/>' + (basis ? '<w:basedOn w:val="' + basis + '"/>' : '') +
         (volgende ? '<w:next w:val="' + volgende + '"/>' : '') + '<w:qFormat/>' + (ppr ? '<w:pPr>' + ppr + '</w:pPr>' : '') + (rpr ? '<w:rPr>' + rpr + '</w:rPr>' : '') + '</w:style>';
     }
-    return KOP + '<w:styles ' + NS + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + f + '" w:hAnsi="' + f + '" w:cs="' + f + '" w:eastAsia="' + f + '"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="nl-NL"/></w:rPr></w:rPrDefault>' +
-      '<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+    return KOP + '<w:styles ' + NS + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + f + '" w:hAnsi="' + f + '" w:cs="' + f + '" w:eastAsia="' + f + '"/><w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/><w:lang w:val="nl-NL"/></w:rPr></w:rPrDefault>' +
+      '<w:pPrDefault><w:pPr><w:spacing w:after="' + na + '" ' + regel + '/></w:pPr></w:pPrDefault></w:docDefaults>' +
       '<w:style w:type="paragraph" w:default="1" w:styleId="Standaard"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
-      par('Kop1', 'heading 1', rfk + '<w:b/><w:color w:val="' + kleur + '"/><w:sz w:val="40"/><w:szCs w:val="40"/>', '<w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="0"/>', 'Standaard', 'Standaard') +
-      par('Kop2', 'heading 2', rfk + '<w:b/><w:color w:val="' + k2 + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>', '<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="' + kleur + '"/></w:pBdr><w:spacing w:before="320" w:after="100"/><w:outlineLvl w:val="1"/>', 'Standaard', 'Standaard') +
-      par('Kop3', 'heading 3', rfk + '<w:b/><w:sz w:val="24"/><w:szCs w:val="24"/>', '<w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="2"/>', 'Standaard', 'Standaard') +
-      par('Lijst', 'List Paragraph', '', '<w:spacing w:after="60"/>', 'Standaard') +
+      par('Kop1', 'heading 1', kop(1, rfk + '<w:b/><w:color w:val="' + kleur + '"/><w:sz w:val="40"/><w:szCs w:val="40"/>'), kopPpr('<w:keepNext/><w:spacing w:before="240" w:after="120"/>') + '<w:outlineLvl w:val="0"/>', 'Standaard', 'Standaard') +
+      par('Kop2', 'heading 2', kop(2, rfk + '<w:b/><w:color w:val="' + k2 + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>'), kopPpr('<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="' + kleur + '"/></w:pBdr><w:spacing w:before="320" w:after="100"/>') + '<w:outlineLvl w:val="1"/>', 'Standaard', 'Standaard') +
+      par('Kop3', 'heading 3', kop(3, rfk + '<w:b/><w:sz w:val="24"/><w:szCs w:val="24"/>'), kopPpr('<w:keepNext/><w:spacing w:before="200" w:after="60"/>') + '<w:outlineLvl w:val="2"/>', 'Standaard', 'Standaard') +
+      par('Lijst', 'List Paragraph', '', z ? '' : '<w:spacing w:after="60"/>', 'Standaard') +
       par('Klein', 'Small', '<w:color w:val="555555"/><w:sz w:val="18"/><w:szCs w:val="18"/>', '', 'Standaard') +
-      par('Tabeltekst', 'Table Text', '<w:sz w:val="20"/><w:szCs w:val="20"/>', '<w:spacing w:after="40"/>', 'Standaard') +
-      par('Koptekst', 'header', '<w:sz w:val="20"/><w:szCs w:val="20"/>', '<w:tabs><w:tab w:val="right" w:pos="9638"/></w:tabs><w:spacing w:after="0"/>', 'Standaard') +
+      par('Tabeltekst', 'Table Text', z ? '' : '<w:sz w:val="20"/><w:szCs w:val="20"/>', z ? '<w:spacing w:after="0"/>' : '<w:spacing w:after="40"/>', 'Standaard') +
+      par('Koptekst', 'header', '<w:sz w:val="20"/><w:szCs w:val="20"/>', '<w:tabs><w:tab w:val="right" w:pos="' + (z ? Math.round((21 - z.marge.links - z.marge.rechts) * 567) : 9638) + '"/></w:tabs><w:spacing w:after="0" w:line="240" w:lineRule="auto"/>', 'Standaard') +
       '<w:style w:type="table" w:styleId="Tabelraster"><w:name w:val="Table Grid"/><w:tblPr><w:tblBorders>' +
       ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (z) { return '<w:' + z + ' w:val="single" w:sz="4" w:space="0" w:color="999999"/>'; }).join('') +
       '</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>';
   }
   function koptekstXml(o, kleur) {
     var rechts = [o.status, o.demo ? 'Demo' : ''].filter(Boolean).join(' · ');
-    return KOP + '<w:hdr ' + NS + '><w:p><w:pPr><w:pStyle w:val="Koptekst"/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="' + kleur + '"/></w:pBdr></w:pPr>' +
+    return KOP + '<w:hdr ' + NS + NS_TEKENING + '><w:p><w:pPr><w:pStyle w:val="Koptekst"/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="' + kleur + '"/></w:pBdr></w:pPr>' +
       (o.logoVak ? runXml({ t: ' ' + o.logoVak + ' ' }, '<w:color w:val="888888"/><w:sz w:val="16"/><w:szCs w:val="16"/><w:bdr w:val="single" w:sz="4" w:space="0" w:color="AAAAAA"/>') + '<w:r><w:t xml:space="preserve">  </w:t></w:r>' : '') +
-      runXml({ t: o.kopLinks || o.organisatie || '', b: true }, '<w:color w:val="' + kleur + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>') +
+      (runXml({ t: o.kopLinks || o.organisatie || '', b: true }, '<w:color w:val="' + kleur + '"/><w:sz w:val="28"/><w:szCs w:val="28"/>')) +
       (rechts ? '<w:r><w:tab/></w:r>' + (/^concept$/i.test(o.status || '')
         // Groot CONCEPT bovenaan elke pagina (wens Octavian 10 dec).
         ? runXml({ t: 'CONCEPT', b: true }, '<w:color w:val="C00000"/><w:sz w:val="56"/><w:szCs w:val="56"/><w:spacing w:val="20"/>') + (o.demo ? runXml({ t: '  demo' }, '<w:color w:val="888888"/><w:sz w:val="16"/>') : '')
@@ -156,7 +180,8 @@
       { naam: '_rels/.rels', tekst: KOP + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + R + '/officeDocument" Target="word/document.xml"/>' +
         '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="' + R + '/extended-properties" Target="docProps/app.xml"/></Relationships>' },
       { naam: 'word/_rels/document.xml.rels', tekst: KOP + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + R + '/styles" Target="styles.xml"/>' +
-        '<Relationship Id="rId10" Type="' + R + '/header" Target="header1.xml"/><Relationship Id="rId11" Type="' + R + '/footer" Target="footer1.xml"/></Relationships>' },
+        '<Relationship Id="rId10" Type="' + R + '/header" Target="header1.xml"/><Relationship Id="rId11" Type="' + R + '/footer" Target="footer1.xml"/>' +
+        (o.logo ? '<Relationship Id="rId20" Type="' + R + '/image" Target="media/logo.png"/>' : '') + '</Relationships>' },
       { naam: 'word/document.xml', tekst: documentXml(o, kleur) },
       { naam: 'word/styles.xml', tekst: stijlenXml(kleur, o) },
       { naam: 'word/header1.xml', tekst: koptekstXml(o, kleur) },
@@ -166,6 +191,9 @@
         '<dcterms:created xsi:type="dcterms:W3CDTF">' + nu + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + nu + '</dcterms:modified></cp:coreProperties>' },
       { naam: 'docProps/app.xml', tekst: KOP + '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Contracteisen voor uw tender</Application></Properties>' }
     ];
+    if (o.logo) {
+      bestanden.push({ naam: 'word/media/logo.png', bytes: pngBytes(o.logo.png) });
+    }
     return zip(bestanden);
   }
 
@@ -208,7 +236,16 @@
         var l = lijsten[lijsten.length - 1] || { o: false, n: 0 }; l.n++;
         open('li'); huidig.runs.push({ t: l.o ? l.n + '. ' : '• ', b: false, i: false }); continue;
       }
-      if (tag === 'table') { if (dicht) { sluit(); if (tabel) blokken.push({ soort: 'tabel', rijen: tabel }); tabel = null; } else { sluit(); tabel = []; } continue; }
+      if (tag === 'table') {
+        if (dicht) {
+          sluit();
+          // Leden van een artikel (table.r-leden) worden genummerde alinea's met hangende inspringing, zoals in een echte overeenkomst; geen raster.
+          if (tabel && tabel.leden) tabel.forEach(function (r) { var nr = r[0] ? r[0].runs.map(function (x) { return x.t; }).join('').trim() : ''; blokken.push({ soort: 'lid', nr: nr, runs: r[1] ? r[1].runs : [] }); });
+          else if (tabel) blokken.push({ soort: 'tabel', rijen: tabel });
+          tabel = null;
+        } else { sluit(); tabel = []; tabel.leden = /class="[^"]*r-leden/.test(m[3]); }
+        continue;
+      }
       if (tag === 'tr') { if (dicht) { if (rij && tabel) tabel.push(rij); rij = null; } else rij = []; continue; }
       if (tag === 'td' || tag === 'th') {
         if (dicht) { if (cel && rij) { rij.push({ runs: cel.runs, kop: cel.kop }); } cel = null; }
