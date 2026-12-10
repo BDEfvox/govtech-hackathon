@@ -112,7 +112,10 @@ var test = H.test, scherm = H.scherm, casus = H.casus;
 
   test('geen scherm laat zich nog overslaan: er is één route, ook voor een oude toestand van "Ik weet het niveau al"', function () {
     CS.schermen.forEach(function (x) { assert.strictEqual(typeof x.overslaan, 'undefined', x.id); });
-    var oud = H.maakState({ extra: { ingang: 'zelf', zelf: { niveau: 'profielB', scope: 'saas', omvang: 'klein', via: 'formule' } } });
+    var oud = H.maakState({ extra: {
+      ingang: 'zelf', zelf: { niveau: 'profielB', scope: 'saas', omvang: 'klein', via: 'formule' },
+      aftekenaar: { naam: 'Testnaam', functie: 'Inkoper' }, aftekeningen: {}
+    } });
     CS.migreerState(oud);
     assert.strictEqual(oud.ingang, 'gegevens');
     assert.ok(/Voorstel: SEAL-\d|nog geen niveau voorstellen/.test(scherm('indeling').render(oud)), 'de stap Indeling toont het voorstel');
