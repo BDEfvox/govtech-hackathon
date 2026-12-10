@@ -1,18 +1,6 @@
 # Bestemming en reden voor SVB-maatregelen (uit svb-maatregelen.yaml) die niet door een contracteis in regels/eisen.yaml worden gedekt.
 # Maatregelen die wel door een eis worden gedekt krijgen automatisch bestemming 'contract' uit het veld svb in regels/eisen.yaml.
 zonder_eis:
-  SVB-A-DS-02:
-    bestemming: pve
-    geldt_voor:
-    - alle
-    reden: Logging richt zich op de eigen inrichting van de organisatie; het contract regelt alleen de logging van
-      de leverancier via de beveiligingsbijlage.
-  SVB-A-DS-06:
-    bestemming: pve
-    geldt_voor:
-    - alle
-    reden: Beperking van beheerrechten op data is een technische maatregel bij de leverancier die we toetsen via
-      het beveiligingscertificaat, niet als aparte eis.
   SVB-A-DS-07:
     bestemming: eigen-organisatie
     geldt_voor:
@@ -28,11 +16,6 @@ zonder_eis:
     geldt_voor:
     - alle
     reden: Rollen en escalatiepaden regelt de eigen organisatie; in het contract staat alleen het contactpunt.
-  SVB-A-OS-04:
-    bestemming: pve
-    geldt_voor:
-    - alle
-    reden: Incidentafhandeling en monitoring op basisniveau zijn al gedekt door de meldplicht bij incidenten.
   SVB-A-OS-07:
     bestemming: eigen-organisatie
     geldt_voor:
@@ -58,17 +41,6 @@ zonder_eis:
     geldt_voor:
     - alle
     reden: Toegangsbeleid en assetbeheer zijn maatregelen voor de eigen organisatie, geen leverancierseis.
-  SVB-B-DS-03:
-    bestemming: pve
-    geldt_voor:
-    - alle
-    reden: Logintegriteit is een technisch detail dat onder het beveiligingscertificaat valt.
-  SVB-B-DS-05:
-    bestemming: pve
-    geldt_voor:
-    - alle
-    reden: Transparantie bij supporttoegang is in het contract gedekt door de regels voor beheer op afstand en toegang
-      van derden.
   SVB-B-DS-09:
     bestemming: nvt-scope
     geldt_voor:
@@ -79,18 +51,6 @@ zonder_eis:
     geldt_voor:
     - alle
     reden: Risicoanalyse met statelijke dreigingen voert de opdrachtgever zelf uit.
-  SVB-B-OS-03:
-    bestemming: pve
-    geldt_voor:
-    - alle
-    reden: Beheer via PAM is een technische uitwerking die we via het certificaat en de toegangsregels toetsen,
-      niet als eigen eis.
-  SVB-B-OS-04:
-    bestemming: pve
-    geldt_voor:
-    - alle
-    reden: Verzwaarde monitoring is een inrichtingskeuze bij de leverancier en niet als meetbare contracteis te
-      formuleren.
   SVB-B-OS-08:
     bestemming: eigen-organisatie
     geldt_voor:
@@ -106,36 +66,16 @@ zonder_eis:
     geldt_voor:
     - alle
     reden: Dreigingsanalyse met statelijke actoren is een intern proces van de opdrachtgever.
-  SVB-B-OS-16:
-    bestemming: pve
-    geldt_voor:
-    - alle
-    reden: Forensische ondersteuning is gedekt door de medewerkingsplicht bij incidenten.
-  SVB-B-OS-17:
-    bestemming: geschiktheid
-    geldt_voor:
-    - alle
-    reden: Beoordeling van toeleveranciers valt onder de eisen aan onderaanneming en het certificaat.
   SVB-B-OS-18:
     bestemming: eigen-organisatie
     geldt_voor:
     - alle
     reden: Beveiligingseisen bij verwerving zijn een intern inkoopproces van de opdrachtgever.
-  SVB-B-OS-19:
-    bestemming: pve
-    geldt_voor:
-    - alle
-    reden: Evaluatie van maatregelen valt onder de periodieke toets en het certificaat.
   SVB-B-OS-20:
     bestemming: eigen-organisatie
     geldt_voor:
     - alle
     reden: Ernstige verstoringen vaststellen doet de opdrachtgever zelf in zijn continuiteitsplan.
-  SVB-B-OS-21:
-    bestemming: pve
-    geldt_voor:
-    - alle
-    reden: Herstelprocedures voor verstoringen zijn intern en gedekt door de continuiteits- en exiteisen.
   SVB-B-TS-01:
     bestemming: eigen-organisatie
     geldt_voor:
@@ -151,21 +91,6 @@ zonder_eis:
     geldt_voor:
     - alle
     reden: Modulaire sourcing is een inkoopstrategie van de opdrachtgever en past niet in een enkel contract.
-  SVB-B-TS-11:
-    bestemming: pve
-    geldt_voor:
-    - alle
-    reden: Verbetering van herstelmaatregelen is gedekt door de continuiteitseisen en periodieke rapportage.
-  SVB-B-TS-12:
-    bestemming: pve
-    geldt_voor:
-    - alle
-    reden: Herstelcomponenten benoemen is een interne taak, gedekt door de exitregeling.
-  SVB-C-DS-02:
-    bestemming: gunning
-    geldt_voor:
-    - alle
-    reden: Sleutelbeheer in eigen beheer is een gunningskeuze (BYOK/HYOK) en geen vaste minimumeis.
   SVB-C-DS-09:
     bestemming: pve
     geldt_voor:
@@ -176,21 +101,11 @@ zonder_eis:
     geldt_voor:
     - alle
     reden: Plaatsing in public cloud is een architectuurbesluit van de opdrachtgever, geen contracteis.
-  SVB-C-OS-02:
-    bestemming: pve
-    geldt_voor:
-    - alle
-    reden: Beperking van beheer op afstand is al gedekt door de eisen aan locatie en toegang.
   SVB-C-OS-09:
     bestemming: eigen-organisatie
     geldt_voor:
     - alle
     reden: Inrichting van security operations is een interne keuze van de opdrachtgever.
-  SVB-C-OS-12:
-    bestemming: geschiktheid
-    geldt_voor:
-    - alle
-    reden: Toetsing bij overname van de leverancier is gedekt door de eis om een wijziging van zeggenschap te melden.
   SVB-C-OS-13:
     bestemming: eigen-organisatie
     geldt_voor:
@@ -216,22 +131,11 @@ zonder_eis:
     geldt_voor:
     - alle
     reden: Rapportage over crisisbestendigheid is een intern verslag van de opdrachtgever.
-  SVB-C-TS-03:
-    bestemming: pve
-    geldt_voor:
-    - alle
-    reden: Portabiliteit is al gedekt door de exit- en dataportabiliteitseisen; het expliciete besluit is intern.
   SVB-C-TS-05:
     bestemming: geschiktheid
     geldt_voor:
     - alle
     reden: Dit is een toetsingscriterium voor de opdrachtgever bij de selectie en past niet als contractartikel.
-  SVB-C-TS-06:
-    bestemming: pve
-    geldt_voor:
-    - alle
-    reden: Minimumniveaus als technische specificatie horen in het programma van eisen; dit sjabloon levert die
-      niveaus zelf.
   SVB-C-TS-08:
     bestemming: eigen-organisatie
     geldt_voor:
@@ -247,16 +151,6 @@ zonder_eis:
     geldt_voor:
     - alle
     reden: Noodvoorzieningen voor trust anchors zijn voorzieningen van de opdrachtgever zelf.
-  SVB-C-TS-11:
-    bestemming: pve
-    geldt_voor:
-    - alle
-    reden: Scheiding van beheerrollen is een technische inrichting die onder het certificaat valt.
-  SVB-C-TS-12:
-    bestemming: pve
-    geldt_voor:
-    - alle
-    reden: Het uitwijkpad is gedekt door de exitregeling en wordt intern uitgewerkt.
   SVB-C-TS-13:
     bestemming: eigen-organisatie
     geldt_voor:
