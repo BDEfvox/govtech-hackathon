@@ -4,7 +4,7 @@
 //
 // Gebruik (vanuit systeem/):
 //   npm run doorklik:site
-//   npm run doorklik:site -- --casus bag --route zelf --breedte 390 --uit /tmp/fotos
+//   npm run doorklik:site -- --casus bag --route gegevens --breedte 390 --uit /tmp/fotos
 //   npm run doorklik:site -- --root /pad/naar/andere/checkout     (test de site van een andere checkout)
 //   npm run doorklik:site -- --hulp
 //
@@ -37,18 +37,18 @@ import { fileURLToPath } from 'node:url';
 // Standaardselectie als je niets meegeeft.
 const STANDAARD = {
   casussen: ['bag', 'zaaksysteem'],
-  routes: ['gegevens', 'zelf'],
+  routes: ['gegevens'],
   breedtes: [390, 1280],
 };
 
 // Casuswaarden die site/js/casussen.js niet geeft (daar staat `selectie` alleen bij sommige casussen).
-// Dit zijn AANNAMES VAN DE TEST, alleen om door de route "Ik weet het niveau al" te komen.
+// Dit zijn AANNAMES VAN DE TEST, alleen om zelf een niveau te kunnen kiezen als de site geen voorstel doet.
 const CASUS_AANNAMES = {
   zaaksysteem: { niveau: 3, scope: 'saas', omvang: 'klein' }, // zelfde als het voorbeeld in systeem/KOPPELING-SITE.md
   standaard: { niveau: 2, scope: 'saas', omvang: 'klein' },
 };
 
-// De twee hoofdroutes van de site. Beide eindigen op het resultaatscherm (stap "resultaat", zelfResultaat in schermen-b.js).
+// De route van de site. Ze eindigt op het resultaatscherm (stap "resultaat", zelfResultaat in schermen-b.js).
 const ROUTES = {
   gegevens: {
     naam: 'Probeer een voorbeeld',
@@ -66,24 +66,6 @@ const ROUTES = {
             { doe: 'klik', selector: '[data-niveau-actie="kies"]', tekst: /Kies dit niveau/i, gaatVerder: true },
           ],
         },
-      ],
-    },
-  },
-  zelf: {
-    naam: 'Ik weet het niveau al',
-    // Sinds 92abeee toont de site deze ingang alleen als CS.toonIngangen waar is, en dat staat nergens aan.
-    // De test zet de vlag in de pagina aan om de route en het paneel bij deze ingang te blijven testen; zolang de site
-    // het zelf niet doet, meldt het rapport dat als INFO.
-    vlag: 'toonIngangen',
-    begin: [{ doe: 'klik', selector: '#knop-volgende', tekst: /^Start$/i }],
-    perScherm: {
-      aankoop: [
-        { doe: 'typ', label: /Voor welke organisatie werkt u/i, tekst: '{organisatie}' },
-        { doe: 'kies', label: /Waarvoor is de tender/i, waarde: '{tender}' },
-        { doe: 'vink', label: /Ik weet het niveau of profiel al/i, aan: true },
-        { doe: 'kies', label: /^SEAL-niveau of profiel$/i, waarde: 'seal{niveau}' },
-        { doe: 'kies', label: /^Scope$/i, waarde: '{scope}' },
-        { doe: 'kies', label: /^Omvang$/i, waarde: '{omvang}', optioneel: true },
       ],
     },
   },
@@ -212,7 +194,7 @@ const HULPTEKST = `Doorkliktest van de site in Chrome headless (zonder npm-afhan
   npm run doorklik:site -- [opties]
 
   --casus a,b        casussen op id of deel van de titel (standaard: ${STANDAARD.casussen.join(',')})
-  --route a,b        ${Object.entries(ROUTES).map(([k, r]) => `${k} (${r.naam})`).join(', ')} (standaard: beide)
+  --route a,b        ${Object.entries(ROUTES).map(([k, r]) => `${k} (${r.naam})`).join(', ')} (standaard: ${STANDAARD.routes.join(',')})
   --breedte a,b      breedtes in px (standaard: ${STANDAARD.breedtes.join(',')})
   --uit <map>        map voor screenshots en rapport.json (standaard: een nieuwe tijdelijke map buiten de repo)
   --root <pad>       start de server van een andere checkout (standaard: deze repo)
@@ -1098,14 +1080,6 @@ async function draaiRun(cdp, basis, casus, route, breedte, uitMap, opties) {
   const t0 = Date.now();
   try {
     await tab.begin(breedte);
-    const vlag = ROUTES[route].vlag;
-    if (vlag) {
-      // Zet een verborgen ingang aan vóór de scripts van de site laden (alle bestanden doen `root.CS = root.CS || {}`).
-      await tab.stuur('Page.addScriptToEvaluateOnNewDocument', { source: `window.CS = window.CS || {}; window.CS[${JSON.stringify(vlag)}] = true;` });
-      if (!opties.siteVlaggen[vlag]) {
-        run.info(`ingang "${ROUTES[route].naam}" is in de site verborgen`, `CS.${vlag} staat nergens aan, dus gebruikers zien deze ingang niet; de test zette hem aan`);
-      }
-    }
     const ok = await loopRoute(tab, run, basis, casus);
     if (ok && opties.paneel) {
       await testPaneel(tab, run);
@@ -1147,10 +1121,8 @@ async function haalCasussen(cdp, basis) {
   try {
     await Promise.all([tab.stuur('Page.enable'), tab.stuur('Runtime.enable')]);
     await tab.ga(`${basis}/`);
-    // De casussen en de vlaggen die de site zelf zet (zonder hulp van de test).
-    const vlaggen = [...new Set(Object.values(ROUTES).map((r) => r.vlag).filter(Boolean))];
-    return await tab.wachtTot(() => tab.evalueer((vlaggen) => (window.CS && Array.isArray(CS.casussen)
-      ? { casussen: JSON.parse(JSON.stringify(CS.casussen)), vlaggen: Object.fromEntries(vlaggen.map((v) => [v, CS[v] === true])) } : null), vlaggen), { ms: 10000 });
+    return await tab.wachtTot(() => tab.evalueer(() => (window.CS && Array.isArray(CS.casussen)
+      ? { casussen: JSON.parse(JSON.stringify(CS.casussen)) } : null)), { ms: 10000 });
   } finally {
     tab.sluit();
     await cdp.stuur('Target.closeTarget', { targetId }).catch(() => {});
@@ -1250,7 +1222,6 @@ async function hoofd() {
 
   const site = await haalCasussen(cdp, basis);
   if (!site) throw new Error('CS.casussen niet gevonden in de site.');
-  opties.siteVlaggen = site.vlaggen;
   const gekozen = kies(site.casussen, opties.casussen).map(casusWaarden);
   const runs = [];
   for (const c of gekozen) {

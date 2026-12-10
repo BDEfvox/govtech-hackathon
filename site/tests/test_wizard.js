@@ -121,12 +121,14 @@ function metTerugvalFormule(fn) {
     });
   });
 
-  test('"Ik weet het niveau al" blijft in de code; een tendersoort met korte vragen houdt de stap Indeling', function () {
-    var licht = H.maakState({ tender: 'fys-bouw', organisatie: 'Gemeente Test' });
-    assert.strictEqual(!!scherm('indeling').overslaan(licht), false, 'er is geen lichte route');
-    var zelf = H.maakState({ extra: { ingang: 'zelf', zelf: { niveau: 'profielB', scope: 'saas', omvang: 'klein' } } });
-    assert.strictEqual(scherm('indeling').overslaan(zelf), true);
-    assert.ok(/SEAL-3: \d+ eisen voor het hele systeem/.test(scherm('resultaat').render(zelf)));
+  test('geen scherm laat zich nog overslaan: er is één route, ook voor een oude toestand van "Ik weet het niveau al"', function () {
+    CS.schermen.forEach(function (x) { assert.strictEqual(typeof x.overslaan, 'undefined', x.id); });
+    var oud = H.maakState({ extra: { ingang: 'zelf', zelf: { niveau: 'profielB', scope: 'saas', omvang: 'klein', via: 'formule' } } });
+    CS.migreerState(oud);
+    assert.strictEqual(oud.ingang, 'gegevens');
+    assert.ok(/Voorstel: SEAL-\d|nog geen niveau voorstellen/.test(scherm('indeling').render(oud)), 'de stap Indeling toont het voorstel');
+    assert.ok(/SEAL-\d: \d+ eis(en)? voor het hele systeem/.test(scherm('resultaat').render(oud)), 'het resultaat is dat van de vijf stappen');
+    assert.ok(/Download alles in één document|resultaat-melding/.test(scherm('resultaat').render(oud)));
   });
 })();
 
@@ -252,12 +254,12 @@ function metTerugvalFormule(fn) {
   }
   var VIJF = ['Uitbesteding', 'Gegevens', 'Controle', 'Indeling', 'Resultaat'];
 
-  test('precies vijf stappen met de namen en de volgorde van vroeger, ook voor een tendersoort met lichte route en na "Ik weet het niveau al"', function () {
+  test('precies vijf stappen met de namen en de volgorde van vroeger, ook voor een tendersoort met korte vragen en voor een oude toestand met ingang "zelf"', function () {
     assert.deepStrictEqual(stappen(CS.nieuweState()), VIJF);
     var licht = stateVoor('fys-bouw', 'gemeente', null);
     assert.deepStrictEqual(stappen(licht), VIJF);
     var zelf = CS.nieuweState(); zelf.ingang = 'zelf';
-    assert.deepStrictEqual(stappen(zelf).length, 2, 'de code voor de oude ingang blijft bestaan, maar wordt niet meer aangeboden');
+    assert.deepStrictEqual(stappen(zelf), VIJF);
   });
 
   test('niet meer te zien: de ingangen, scope en omvang, de vragenlijst van de formule', function () {
@@ -390,7 +392,7 @@ function metTerugvalFormule(fn) {
     var c = scherm('gegevens');
     assert.strictEqual(c.vanzelfOverslaan(s), true, 'niets onbekend: overslaan');
     assert.strictEqual(s.gegevensBevestigd, true);
-    assert.ok(!c.overslaan(s), 'geen echte overslag: de stappenbalk houdt vijf stappen');
+    assert.ok(!c.overslaan, 'geen echte overslag: de stappenbalk houdt vijf stappen');
     var alle = CS.schermen.filter(function (x) { return x.inVoortgang !== false; }).map(function (x) { return x.kort; });
     assert.deepStrictEqual(alle.filter(function (k) { return k !== 'Start'; }), ['Uitbesteding', 'Gegevens', 'Controle', 'Indeling', 'Resultaat']);
     s.kolommen[0].soort = 'onbekend';

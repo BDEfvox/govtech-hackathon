@@ -110,14 +110,15 @@ function gegevensRoute(casusId) {
   assert.deepEqual(scherm('indeling').valideer(state), []);
   return state;
 }
-// Ingang "Ik weet het niveau of profiel al". De kolommen van het voorbeeld blijven in de state staan en tellen niet mee.
+// Toestand van de vroegere ingang "Ik weet het niveau of profiel al". De site biedt die ingang niet meer aan en het
+// resultaatscherm kent haar niet meer; ons-systeem.js leest state.ingang nog wel, en dat bewaken de tests hieronder.
 function zelfRoute(casusId, niveau = 'seal2') {
   const state = stateVoor(casusVan(casusId));
   state.ingang = 'zelf';
   state.zelf = { niveau, scope: 'saas', omvang: 'klein' };
   return state;
 }
-const ROUTES = { gegevens: gegevensRoute, zelf: zelfRoute };
+const ROUTES = { gegevens: gegevensRoute };
 
 // Teken het resultaatscherm en vang op wat het aan het paneel geeft: de selectie van zelfSelectie en de datasoorten.
 function resultaat(state) {
@@ -170,7 +171,6 @@ for (const [route, maak] of Object.entries(ROUTES)) {
       assert.match(html, /GovTechNL \/ Gemeente Amsterdam, CC BY 4\.0/);
       assert.doesNotMatch(html, /data-os-keuze="(scope|omvang)"/, 'scope en omvang vraagt de site al');
       assert.match(html, new RegExp(`SEAL-${r.niveau}: ${r.gekozen.length} eisen voor het hele systeem`));
-      if (route === 'zelf') assert.deepEqual(datasoorten, []);
 
       const body = CS.onsSysteem.aanvraagVoor(state, r, datasoorten, KEUZES);
       assert.deepEqual(body.gekozen, r.gekozen.map((e) => e.id));
