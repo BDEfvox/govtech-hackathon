@@ -15,7 +15,7 @@ Minimumeisen alleen op een paar doelen en hooguit niveau 3; hoger alleen bij sta
 **5. "Beslist de AI?"**
 Vaste regels bepalen niveau, classificatie en selectie. Deepseek stelt eisen voor en Metis geeft kansen. De ambtenaar kan een voorstel aannemen, wijzigen of verwijderen en beslist over open plekken. De jurist tekent elke tenderspecifieke eis af.
 
-**6. "Waarom krijgen BAG en GGD Hollands Noorden andere eisen bij hetzelfde niveau?"** (demo: 74 en 68 van de 147 eisen; gegenereerde casussen in de README: 66 en 62)
+**6. "Waarom krijgen BAG en GGD Hollands Noorden andere eisen bij hetzelfde niveau?"** (demo: 74 en 68 van de 147 eisen; gegenereerde casussen in de README: 72 en 68)
 Andere scope: de BAG wordt gehost door de leverancier, de GGD-software draait bij de GGD zelf. Kern-eisen vallen alleen af op niveau (regel R-KERN). Elke afvaller heeft een reden in de export.
 
 **7. "Hoe zit het met dekking ten opzichte van de DACC-bibliotheek?"**
@@ -28,7 +28,7 @@ In het ontwerp voor het Kantoor beoordeelt een jurist voorgestelde wijzigingen v
 De demo werkt live. Zonder internet toont hij een gelabelde opname van een eerdere live run. De vaste database is concept. Voor echte aanbestedingen vragen we eerst om toetsing.
 
 **10. "Wat gebeurt er na de hackathon?"**
-Alles staat open source (code MIT/EUPL, teksten CC BY 4.0). We willen met DACC en VNG drie lopende aanbestedingen naast de matrix leggen.
+Alles staat open source (code MIT, teksten CC BY 4.0). We willen met DACC en VNG drie lopende aanbestedingen naast de matrix leggen.
 
 **11. "Bestaat het Kantoor al?"**
 Het Kantoor is de volgende stap en is nog niet gebouwd.

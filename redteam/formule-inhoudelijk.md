@@ -1,5 +1,7 @@
 # Red team SEAL-formule v2.1: inhoudelijke gaten (nieuw ten opzichte van kritiek/)
 
+> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn: SEAL-formule v2.1 is vervangen door [matrix K × D](../seal-formule/MATRIX-K-D.md); de map `onderzoek/seal-formule/` is nu `seal-formule/`.
+
 Basis: /mnt/project-files/onderzoek/seal-formule/ (seal-formule.yaml, "rapport-v2.md", lijst-functies-seal.md, motivering-per-categorie.md, bereken.py). Niets gewijzigd. Alle getallen hieronder zijn opnieuw gerekend met `bereken.py` (44 tests slagen; ik doorliep 150.000 invoercombinaties over scope cloud, beheer en software). Punten die al in kritiek/ staan (integriteit ontbreekt, uitwijk als vinkje, `vereist_seal` = hoofdniveau, dep.V op 3, kalibratie als opzoektabel, hyperscaler-jurist op SOV-1 als ondernemerseis) herhaal ik niet, behalve waar ik er iets nieuws aan toevoeg.
 
 Kernoordeel: de formule berekent een getal. De opdracht vraagt om een niveau dat zich vertaalt naar eisen die niet te omzeilen zijn. Die vertaling ontbreekt, en waar ze impliciet bestaat (welk doel eis is) laat ze precies de omzeilroutes open.

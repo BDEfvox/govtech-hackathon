@@ -1,5 +1,7 @@
 # Deel B: rode-teamanalyse eisensets (kwaadwillende inschrijver)
 
+> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn: de invoerbestanden onder `/mnt/project-files/` staan niet in de repo; de eisenbibliotheek is sindsdien gewijzigd (nu 147 eisen).
+
 Doel: hoe houdt een inschrijver met de gekozen eisen toch buiten-EU-controle (sleutel, bevelen, toegang, support, subverwerkers, sanctie, lock-in)? Bron: invoerbestanden in /mnt/project-files/redteam/invoer/ en grep in eisen.yaml (hoofdstukindeling, tekst afgevallen eisen). Geen enkel bestand in de repo is gewijzigd.
 
 Terugkerende structuurgaten (gelden voor alle drie de casus, daarom hier vooraf):

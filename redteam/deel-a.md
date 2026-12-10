@@ -1,5 +1,7 @@
 # Red team deel A: buiten-EU-controle ondanks gekozen eisenset
 
+> **Historisch.** Stand 9 december 2026. Paden en aantallen kunnen verouderd zijn: de eisenbibliotheek is sindsdien gewijzigd (nu 147 eisen).
+
 Rol: kwaadwillende inschrijver. Bronnen: invoer bag-purmerend, hent-amsterdam, ggd-hn; bibliotheek eisen.yaml (alleen locatie-4 en keten-4 ingezien). Niets gewijzigd in de repo.
 Ernst: hoog = buitenlandse controle blijft intact en contractueel verdedigbaar; midden = bewijs of sanctie ontbreekt, of omweg nodig; laag = hinder.
 
