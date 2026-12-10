@@ -1,10 +1,10 @@
 # Alleen de kern: een meting
 
-**Deze tak is een meting en wordt niet gemerged.** Hij laat zien hoeveel code er overblijft als het nieuwe systeem (`kern/`, `schermen/`, de dossier-API) het oude vervangt. Hij begint bij `t3/kern-en-schermen` (commit `dcc78a7`); in `kern/` en `schermen/` is geen regel veranderd.
+**Deze tak is een meting en wordt niet gemerged.** Hij laat zien hoeveel code er overblijft als het nieuwe systeem (`kern/`, `schermen/`, de dossier-API) het oude vervangt. Hij volgt `t3/kern-en-schermen` (commit `e142d51`, de eindstand van de schermen). In `kern/` en `schermen/` is de code gelijk; alleen drie testbestanden van de kern zijn aangepast (zie "Alleen voor vergelijking" hieronder).
 
 ## Het antwoord
 
-**26.740 regels code, 23,8% van `main` (112.213).** De grens van een kwart is 28.053; er is 1.313 regels ruimte. Aan de schermen wordt nog gewerkt: komt daar meer dan dat bij, dan is de grens niet meer gehaald.
+**28.001 regels code, 24,95% van `main` (112.213).** De grens van een kwart is 28.053; de tak zit er 52 regels onder. Dat is net gehaald, niet ruim.
 
 **Het regelaantal is gehaald, "dezelfde of betere functionaliteit" niet.** Een flink deel van wat de oude systemen konden, kan het nieuwe niet (tabel onderaan).
 
@@ -14,15 +14,15 @@ Met `tel-soorten.sh` (regels in `.js .mjs .py .css .html .sql .toml .yml .sh`; M
 
 | Soort | `main` | deze tak | verschil |
 |---|---:|---:|---:|
-| handgeschreven | 33.717 | 15.509 | −18.208 |
-| tests | 15.188 | 8.128 | −7.060 |
-| gegenereerd | 10.364 | 3.103 | −7.261 |
+| handgeschreven | 33.717 | 16.979 | −16.738 |
+| tests | 15.188 | 7.920 | −7.268 |
+| gegenereerd | 10.364 | 3.102 | −7.262 |
 | kopie | 12.442 | 0 | −12.442 |
 | data in code | 8.776 | 0 | −8.776 |
 | bouwuitvoer | 31.726 | 0 | −31.726 |
-| **totaal** | **112.213** | **26.740** | **−85.473** |
+| **totaal** | **112.213** | **28.001** | **−84.212** |
 
-Regels zeggen niet alles: `schermen/document/bronnen.js` (2,2 MB), `kern/gegevens/bundel.js` (0,4 MB) en het ingesloten lettertype in `lettertype.css` staan elk op drie regels.
+Regels zeggen niet alles: `kern/gegevens/bundel.js` (0,4 MB) en het ingesloten lettertype in `lettertype.css` staan elk op een paar regels.
 
 ### Opruimen of vervangen?
 
@@ -30,29 +30,38 @@ Regels zeggen niet alles: `schermen/document/bronnen.js` (2,2 MB), `kern/gegeven
 |---|---:|---:|
 | `main` | 112.213 | |
 | opgeruimd (`t3/codebase-refactor-organization`) | 59.610 | −52.603 (opruimen) |
-| oud en nieuw naast elkaar (`t3/kern-en-schermen`, `dcc78a7`) | 80.449 | +20.839 (nieuw erbij) |
-| deze tak | 26.740 | −53.709 (oud eruit) |
+| oud en nieuw naast elkaar (`t3/kern-en-schermen`, `e142d51`) | 81.740 | +22.130 (nieuw erbij) |
+| deze tak | 28.001 | −53.739 (oud eruit) |
 
-Van de 85.473 regels verschil komt **52.603 (62%) door opruimen** en **32.870 (38%) door vervangen** (oud eruit min nieuw erbij). Zonder vervangen blijft het op 53% van `main`. Ook het opruimen is niet allemaal gratis: bouwuitvoer, kopieën en data in code zijn samen 52.944 regels van `main`.
+Van de 84.212 regels verschil komt **52.603 (62%) door opruimen** en **31.609 (38%) door vervangen** (oud eruit min nieuw erbij). Zonder vervangen blijft het op 53% van `main`. Ook het opruimen is niet allemaal gratis: bouwuitvoer, kopieën en data in code zijn samen 52.944 regels van `main`.
 
-### Waaruit de 26.740 regels bestaan
+### Waaruit de 28.001 regels bestaan
 
 | Onderdeel | Regels |
 |---|---:|
-| schermen: code | 5.967 |
-| kern: code | 4.151 |
+| schermen: code (de ingang en vijf schermen) | 6.980 |
+| kern: code | 4.153 |
 | losse hulpmiddelen en regels (Python, met tests) | 3.925 |
-| kern: tests en scenario-meetlat | 3.149 |
-| kern: gebouwde bundel | 3.083 |
-| schermen: doorlopen en test | 2.541 |
-| alleen voor vergelijking met het oude systeem | 1.788 |
+| schermen: doorlopen in Chrome en test | 3.523 |
+| kern: tests en scenario-meetlat | 3.138 |
+| kern: gebouwde bundel | 3.085 |
+| alleen voor vergelijking met het oude systeem | 1.057 |
 | server, Worker en dossier-API | 751 |
 | server en API: tests | 532 |
 | bouwer van het corpus | 518 |
 | docs en pitch (html, css) | 187 |
-| hoofdmap en CI | 148 |
+| hoofdmap en CI | 152 |
 
-De 1.788 regels "voor vergelijking" zijn oude code die blijft omdat tests in `kern/` haar laden, en daar mocht niets veranderen: zeven scripts in `site/js/`, `systeem/src/bronnen.js` en `getallen.js`, en de koppelstukken voor de oude systemen. Haalt de eigenaar van `kern/` die vergelijkingen weg, dan kunnen ze grotendeels mee (`bronnen.js` dient ook de bouwer van het corpus).
+### Alleen voor vergelijking
+
+De 1.057 regels "voor vergelijking" zijn oude code die blijft omdat tests in `kern/` haar laden: zeven scripts in `site/js/` (de rekenregels van de oude site, via `kern/test/oude-site.js`) en `systeem/src/bronnen.js` (dat ook de bouwer van het corpus dient). Zonder die regels staat de tak op 26.944 (24,0%).
+
+Twee dingen zijn op deze tak wel weggehaald, omdat het oude systeem hier niet meer bestaat:
+
+- De koppelstukken `oud-site.mjs` en `oud-systeem.mjs` van de scenario-meetlat. `kern/test/draai-scenarios.mjs` laadt alleen nog de kern.
+- `systeem/src/getallen.js` en de test die de citaat- en waardecontrole van het oude systeem naast die van de kern legde. Die vergelijking slaagde op commit `d97b695`; de eigen controles van de kern staan nog in `kern/test/meetbaar.test.js`. Zonder deze stap stond de tak op 28.139 (25,1%), 86 regels boven de grens.
+
+De uitkomsten van het oude systeem op de scenario's staan in de PR van `t3/kern-en-schermen`: wizard 57 van 95, eenvoudige site 62 van 94, backend 7 van 14, tegen 104 van 108 voor de kern.
 
 ## Wat is verdwenen
 
@@ -92,10 +101,9 @@ De 1.788 regels "voor vergelijking" zijn oude code die blijft omdat tests in `ke
 
 ## Wat niet meer werkt of nog wijst naar iets dat weg is
 
-- `node kern/test/draai-scenarios.mjs` zonder `--systeem kern` faalt: de oude systemen bestaan niet meer. `toets.sh` draait alleen de kern.
 - `python3 -m wetwacht sitestatus` schrijft standaard `site/js/kantoor-status.js`, dat niemand meer leest.
 - `seal-formule/kalibreer.py` leest `contracten/sjablonen/` (het script stopte al eerder, omdat de ruwe invoer niet in de repository staat).
-- `kern/ONTWERP.md`, `kern/WERKPAKKETTEN.md` en `schermen/README.md` noemen verwijderde paden; die mappen zijn niet aangeraakt.
+- `kern/ONTWERP.md`, `kern/WERKPAKKETTEN.md` en `schermen/README.md` noemen verwijderde paden; die teksten zijn niet aangepast.
 - `systeem/CONTRACT.md` en `ONTWERP-MEETBAAR.md` blijven als historisch document, omdat de kern ernaar verwijst.
 - De Worker-ingang is alleen in Node nagespeeld, niet met `wrangler` gebouwd of uitgerold. **Niet uitrollen**: dit zou de live `ons-systeem` vervangen.
 
