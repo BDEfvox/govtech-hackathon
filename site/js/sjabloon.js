@@ -766,19 +766,12 @@
     return h.join('\n');
   }
 
-  function comps(state) { return compartimenten(state); }
+  // ---------- compartimenten en één document per tender ----------
 
-  // ---------- splitsadvies en één sjabloon per tender (V5) ----------
-
-  function kopie(x) { return JSON.parse(JSON.stringify(x || {})); }
-  function buitenKolommen(state) {
-    var b = (state && state.buiten) || {};
-    return ((state && state.kolommen) || []).filter(function (k) { return k && b[k.id]; });
-  }
   // Heeft de ambtenaar een niveau voor het hele systeem bevestigd (stap Indeling), dan is er één compartiment op dat niveau.
   function opBevestigdNiveau(state, comps) {
     var z = state && state.zelf;
-    if (!z || z.bevestigd !== true || state.ingang === 'zelf' || !/^seal[0-4]$/.test(z.niveau || '')) return comps;
+    if (!z || z.bevestigd !== true || !/^seal[0-4]$/.test(z.niveau || '')) return comps;
     var alle = comps.filter(function (c) { return c.niveau !== 'uitzoeken'; });
     if (!alle.length && !comps.length) return comps;
     var info = null;
@@ -793,12 +786,11 @@
   function ruweComps(state) {
     try { return opBevestigdNiveau(state, (CS.indeling && CS.indeling.compartimenten(state)) || []); } catch (e) { return []; }
   }
-  // Compartimenten zonder de gegevens die buiten de uitbesteding blijven.
+  // De compartimenten van de state; een compartiment zonder gegevens valt weg.
   function compartimenten(state) {
-    var b = (state && state.buiten) || {};
     var uit = [];
     ruweComps(state).forEach(function (c) {
-      var kol = (c.kolommen || []).filter(function (e) { return !(e.kolom && b[e.kolom.id]); });
+      var kol = (c.kolommen || []).slice();
       if (!kol.length) return;
       var o = {};
       Object.keys(c).forEach(function (k) { o[k] = c[k]; });
@@ -808,119 +800,14 @@
     return uit;
   }
 
-  function terugdraaien(state) {
-    var log = state.splitsLog;
-    if (!log) return;
-    Object.keys(log.verpl || {}).forEach(function (kid) {
-      if (log.verpl[kid] == null) { if (state.verplaatsingen) delete state.verplaatsingen[kid]; }
-      else { state.verplaatsingen = state.verplaatsingen || {}; state.verplaatsingen[kid] = log.verpl[kid]; }
-    });
-    (log.buiten || []).forEach(function (kid) { if (state.buiten) delete state.buiten[kid]; });
-    delete state.splitsLog;
-  }
-  // Comps zoals ze zijn zonder de gevolgen van een eerdere splitskeuze.
-  function basisComps(state) {
-    var k = { aankoop: state.aankoop, kolommen: state.kolommen, groepen: state.groepen,
-      verplaatsingen: kopie(state.verplaatsingen), buiten: kopie(state.buiten), splitsLog: state.splitsLog ? kopie(state.splitsLog) : null };
-    if (!k.splitsLog) delete k.splitsLog;
-    terugdraaien(k);
-    return ruweComps(k);
-  }
-
-  var SPLITS_STANDAARD = { kleinAantal: 5, kleinAandeel: 0.02, grootAandeel: 0.5 };
-  function splitsRegels() {
-    var sp = regels().splitsing || {};
-    return { kleinAantal: sp.kleinAantal != null ? sp.kleinAantal : SPLITS_STANDAARD.kleinAantal,
-      kleinAandeel: sp.kleinAandeel != null ? sp.kleinAandeel : SPLITS_STANDAARD.kleinAandeel,
-      grootAandeel: sp.grootAandeel != null ? sp.grootAandeel : SPLITS_STANDAARD.grootAandeel };
-  }
-  // Optie 1 geldt voor een klein aantal gegevens dat een heel contract op SEAL-3 of SEAL-4 zou vragen.
-  function adviesVoor(n, totaal) {
-    var sp = splitsRegels();
-    return (n <= sp.kleinAantal && totaal > 0 && n / totaal <= sp.kleinAandeel) ? 'buiten' : 'perceel';
-  }
-
-  // Zuinigste opzet. Geeft null als er maar één niveau is. Keuzes: buiten, perceel, hoogste, meerdere.
-  function splitsAdvies(state) {
-    var cs = basisComps(state).filter(function (c) { return c.niveau !== 'uitzoeken'; });
-    if (cs.length < 2) return null;
-    var sp = splitsRegels();
-    var H = cs[0], totaal = cs.reduce(function (n, c) { return n + c.kolommen.length; }, 0);
-    var klein = cs.filter(function (c) { return niveauRang(c.niveau) >= 3 && adviesVoor(c.kolommen.length, totaal) === 'buiten'; });
-    var buitenCs = klein.length ? klein : [H];
-    var n = buitenCs.reduce(function (m, c) { return m + c.kolommen.length; }, 0);
-    var som = function (l) { return l.reduce(function (m, c) { return m + (maatregelenAantal(c) || 0); }, 0); };
-    var gegevens = function (l) { return l.map(function (c) { return { niveau: c.niveau, aantal: c.kolommen.length }; }); };
-    var rest = cs.filter(function (c) { return buitenCs.indexOf(c) < 0; });
-    var advies, zin;
-    if (klein.length) {
-      advies = 'buiten';
-      zin = 'Slechts ' + n + ' van de ' + totaal + ' gegevens vraagt ' + klein.map(function (c) { return niveauLabel(c.niveau); }).join(' of ') +
-        '. Een heel contract op dat niveau staat daar niet in verhouding toe. De rest krijgt een perceel per niveau.';
-    } else if (H.kolommen.length / totaal >= sp.grootAandeel) {
-      advies = 'hoogste';
-      zin = 'Minstens de helft van de gegevens zit op ' + niveauLabel(H.niveau) + '. Dan is één contract op dat niveau het zuinigst.';
-    } else {
-      advies = 'perceel';
-      zin = 'De gegevens verdelen zich over meerdere niveaus. Eén leverancier met een eigen pakket per niveau houdt de eisen passend.';
-    }
-    return {
-      advies: advies, hoogste: H.niveau, n: n, totaal: totaal, zin: zin,
-      buitenNiveaus: buitenCs.map(function (c) { return c.niveau; }),
-      opties: {
-        buiten: { contracten: rest.length, leveranciers: 1, maatregelen: som(rest), gegevens: gegevens(rest) },
-        perceel: { contracten: cs.length, leveranciers: 1, maatregelen: som(cs), gegevens: gegevens(cs) },
-        hoogste: { contracten: 1, leveranciers: 1, maatregelen: maatregelenAantal(H) || 0, gegevens: [{ niveau: H.niveau, aantal: totaal }] },
-        meerdere: { contracten: cs.length, leveranciers: cs.length, maatregelen: som(cs), gegevens: gegevens(cs) }
-      }
-    };
-  }
-
-  // De twee contractopties van het scherm Indeling: 'hoogste' (één contract op het hoogste niveau)
-  // of 'perceel' (één contract met meerdere niveaus). Vooraf gekozen: de zuinigste volgens regels.splitsing.
-  function contractAdvies(state) {
-    var adv = splitsAdvies(state);
-    return adv && adv.advies === 'hoogste' ? 'hoogste' : 'perceel';
-  }
-  function kiesContract(state, keuze) { return kiesSplits(state, keuze === 'hoogste' ? 'hoogste' : 'perceel'); }
-
-  // keuze: 'buiten' | 'perceel' | 'hoogste' | 'meerdere'. Wisselen draait de vorige keuze eerst terug.
-  function kiesSplits(state, keuze) {
-    var adv = splitsAdvies(state);
-    terugdraaien(state);
-    state.splitsKeuze = keuze;
-    if (!adv || keuze === 'perceel' || keuze === 'meerdere') return state;
-    var cs = basisComps(state);
-    var log = { verpl: {}, buiten: [] };
-    state.verplaatsingen = state.verplaatsingen || {};
-    state.buiten = state.buiten || {};
-    cs.forEach(function (c) {
-      if (c.niveau === 'uitzoeken') return;
-      c.kolommen.forEach(function (e) {
-        var kid = e.kolom && e.kolom.id;
-        if (kid == null) return;
-        if (keuze === 'buiten' && adv.buitenNiveaus.indexOf(c.niveau) >= 0) {
-          log.buiten.push(kid); state.buiten[kid] = true;
-        } else if (keuze === 'hoogste' && c.niveau !== adv.hoogste) {
-          log.verpl[kid] = state.verplaatsingen[kid] ? state.verplaatsingen[kid] : null;
-          state.verplaatsingen[kid] = { niveau: adv.hoogste, reden: 'Eén contract op het hoogste niveau.' };
-        }
-      });
-    });
-    state.splitsLog = log;
-    return state;
-  }
-
+  // De zin onder 'Splitskeuze' in het tenderdocument. Geteld worden de niveaus die de indeling aan de gegevens zelf geeft,
+  // dus zonder het niveau dat in de stap Indeling voor het hele systeem is bevestigd.
   function splitsTekst(state) {
-    var k = state && state.splitsKeuze;
-    var adv = null;
-    try { adv = splitsAdvies(state); } catch (e) { adv = null; }
-    if (!adv) return 'Alle gegevens zitten op één niveau. Er is één contract.';
-    var H = niveauLabel(adv.hoogste);
-    var lab = adv.buitenNiveaus.map(niveauLabel).join(' en ');
-    if (k === 'buiten') return 'De ' + adv.n + ' gegevens op ' + lab + ' blijven buiten de uitbesteding of worden gepseudonimiseerd. De organisatie bewaart ze zelf. De rest is één uitbesteding met een perceel per niveau.';
-    if (k === 'hoogste') return 'Alle gegevens staan op ' + H + ' in één contract.';
-    if (k === 'meerdere') return 'Elk niveau is een eigen contract met een eigen leverancier. Elk extra contract kost aanbestedings- en beheerwerk.';
+    var cs = [];
+    try {
+      cs = CS.indeling.compartimenten({ aankoop: state.aankoop, kolommen: state.kolommen, groepen: state.groepen, verplaatsingen: state.verplaatsingen }) || [];
+    } catch (e) { cs = []; }
+    if (cs.filter(function (c) { return c.niveau !== 'uitzoeken'; }).length < 2) return 'Alle gegevens zitten op één niveau. Er is één contract.';
     return 'Eén leverancier. Elk niveau is een eigen perceel met een eigen eisenpakket.';
   }
 
@@ -928,7 +815,6 @@
     var r = regels();
     var a = (state && state.aankoop) || {};
     var h = [stempel(ctx), '<h1>' + t('Contractstukken voor de tender: {{aankoop}}', ctx) + '</h1>', onboardingAlinea(state, ctx)];
-    var buiten = buitenKolommen(state);
     var kolTotaal = cs.reduce(function (n, c) { return n + (c.kolommen || []).length; }, 0);
     h.push('<h2>Kenmerken</h2>');
     h.push(tabel(['Kenmerk', 'Waarde'], [
@@ -982,11 +868,7 @@
       });
     });
     h.push('<h2>Niet uitbesteed</h2>');
-    if (!buiten.length) h.push(p('Alle gegevens zijn onderdeel van de uitbesteding.', ctx));
-    else {
-      h.push(p('De organisatie bewaart deze gegevens zelf. Ze vallen niet onder de contracten hierboven.', ctx));
-      h.push('<ul>' + buiten.map(function (k) { return '<li>' + esc(k.naam) + ' (' + esc(soortLabel(k.soort)) + ')</li>'; }).join('\n') + '</ul>');
-    }
+    h.push(p('Alle gegevens zijn onderdeel van de uitbesteding.', ctx));
     h.push('<h2>Nog uit te zoeken</h2>');
     var open = [];
     if (!a.kritikaliteit || a.kritikaliteit === 'onbekend') open.push('De kritikaliteit van het proces is nog niet vastgesteld.');
@@ -1063,7 +945,7 @@
   }
 
   function verantwoording(state) {
-    var c = comps(state);
+    var c = compartimenten(state);
     var ctxW = { word: true, vars: basisVars(state, null) };
     var ctxV = { word: false, vars: ctxW.vars };
     var titel = vul('Verantwoording van de indeling: {{aankoop}}', ctxW);
@@ -1100,8 +982,7 @@
   CS.sjabloon = {
     maak: maak, download: download, verantwoording: verantwoording, downloadVerantwoording: downloadVerantwoording,
     eisen: eisen, pve: pve, motivering: motivering, downloadPve: downloadPve, downloadMotivering: downloadMotivering,
-    afgevallen: afgevallen, svbOverzicht: svbOverzicht, tender: tender, downloadTender: downloadTender, compartimenten: compartimenten, buitenKolommen: buitenKolommen,
-    splitsAdvies: splitsAdvies, contractAdvies: contractAdvies, kiesContract: kiesContract, adviesVoor: adviesVoor, kiesSplits: kiesSplits, splitsTekst: splitsTekst,
+    afgevallen: afgevallen, svbOverzicht: svbOverzicht, tender: tender, downloadTender: downloadTender, compartimenten: compartimenten,
     wetVan: wetVan, wetBronnen: wetBronnen, wettelijkRegel: wettelijkRegel,
     alles: alles, downloadAlles: downloadAlles,
     slug: slug, datumNl: datumNl

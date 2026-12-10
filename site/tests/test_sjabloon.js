@@ -358,7 +358,7 @@ function metData(regels, teksten, fn) {
   });
 })();
 
-/* ---- Splitsadvies, tenderdocument, afgevallen eisen, SVB-overzicht en wettelijke ondergrens ---- */
+/* ---- Tenderdocument, afgevallen eisen, SVB-overzicht en wettelijke ondergrens ---- */
 (function () {
   function maak(aantalHoog, aantalLaag) {
     var kol = [], i;
@@ -366,73 +366,16 @@ function metData(regels, teksten, fn) {
     for (i = 0; i < aantalLaag; i++) kol.push({ id: 'l' + i, naam: 'Info' + i, soort: 'openbaar' });
     return { aankoop: { naam: 'Zaak', organisatie: 'Gemeente X', kritikaliteit: 'kern', tender: 'anders', tenderAnders: 'Test' }, kolommen: kol, verplaatsingen: {} };
   }
-  function niveaus(st) { return S.compartimenten(st).map(function (c) { return c.niveau + ':' + c.kolommen.length; }); }
 
-  test('adviesregel', function () {
-    assert.strictEqual(S.adviesVoor(1, 501), 'buiten');
-    assert.strictEqual(S.adviesVoor(10, 20), 'perceel');
-    assert.strictEqual(S.adviesVoor(6, 1000), 'perceel');
-    var st = maak(1, 500);
-    var adv = S.splitsAdvies(st);
-    assert.strictEqual(adv.totaal, 501); assert.strictEqual(adv.advies, 'buiten');
-    assert.strictEqual(S.splitsAdvies(maak(10, 10)).advies, 'hoogste');
-    assert.strictEqual(S.splitsAdvies(maak(8, 12)).advies, 'perceel');
-    assert.strictEqual(S.splitsAdvies(maak(0, 5)), null);
-  });
-
-  test('optie a, b, c en wisselen', function () {
-    var st = maak(2, 20), basis = niveaus(st);
-    assert.ok(basis.length >= 2);
-    S.kiesSplits(st, 'buiten');
-    assert.strictEqual(Object.keys(st.buiten).length, 2);
-    assert.strictEqual(S.compartimenten(st).length, basis.length - 1);
-    assert.strictEqual(S.buitenKolommen(st).length, 2);
-    S.kiesSplits(st, 'hoogste');
-    assert.strictEqual(Object.keys(st.buiten).length, 0);
-    var cs = S.compartimenten(st);
-    assert.strictEqual(cs.length, 1);
-    assert.strictEqual(cs[0].kolommen.length, 22);
-    Object.keys(st.verplaatsingen).forEach(function (k) { assert.strictEqual(st.verplaatsingen[k].reden, 'Eén contract op het hoogste niveau.'); });
-    assert.strictEqual(S.splitsAdvies(st).hoogste, cs[0].niveau);
-    S.kiesSplits(st, 'perceel');
-    assert.deepStrictEqual(st.verplaatsingen, {});
-    assert.deepStrictEqual(niveaus(st), basis);
-  });
-
-  test('tender bevat elk perceel en niet uitbesteed', function () {
+  test('tender bevat elk perceel en de splitskeuze', function () {
     var st = maak(10, 10);
     var d = S.tender(st);
     assert.ok(/^tender-.*\.doc$/.test(d.bestandsnaam));
     S.compartimenten(st).forEach(function (c) { assert.ok(d.html.indexOf(CS.regels.niveaus.filter(function (x) { return x.id === c.niveau; })[0].label) > -1); });
     assert.strictEqual((d.html.match(/Perceel \d+:/g) || []).length >= 4, true);
-    var st2 = maak(2, 20); S.kiesSplits(st2, 'buiten');
-    var d2 = S.tender(st2);
-    assert.ok(d2.html.indexOf('Niet uitbesteed') > -1 && d2.html.indexOf('Diagnose0') > -1);
-  });
-
-  function maak500() {
-    var kol = [], verpl = {}, i, niv = [['seal4', 4], ['seal3', 3], ['seal2', 200], ['seal1', 293]];
-    niv.forEach(function (x) { for (i = 0; i < x[1]; i++) { var id = x[0] + '-' + i; kol.push({ id: id, naam: id, soort: 'openbaar' }); verpl[id] = { niveau: x[0], reden: 'Test.' }; } });
-    return { aankoop: { naam: 'Groot', organisatie: 'Gemeente X', kritikaliteit: 'ondersteunend', tender: 'anders', tenderAnders: 'Test' }, kolommen: kol, verplaatsingen: verpl };
-  }
-
-  test('500 gegevens: gevoelige buiten, rest in percelen', function () {
-    var st = maak500();
-    var per = {}; S.compartimenten(st).forEach(function (c) { per[c.niveau] = (per[c.niveau] || 0) + c.kolommen.length; });
-    var adv = S.splitsAdvies(st);
-    assert.strictEqual(adv.totaal, 500);
-    assert.strictEqual(adv.advies, 'buiten');
-    assert.strictEqual(adv.n, adv.buitenNiveaus.reduce(function (m, k) { return m + (per[k] || 0); }, 0));
-    assert.strictEqual(adv.n, 7, JSON.stringify(per));
-    assert.deepStrictEqual(adv.buitenNiveaus.slice().sort(), ['seal3', 'seal4']);
-    ['buiten', 'perceel', 'hoogste', 'meerdere'].forEach(function (k) { assert.ok(adv.opties[k].contracten >= 1); });
-    assert.strictEqual(adv.opties.meerdere.leveranciers, adv.opties.perceel.contracten);
-    S.kiesSplits(st, 'buiten');
-    assert.strictEqual(S.buitenKolommen(st).length, adv.n);
-    assert.deepStrictEqual(niveaus(st), ['seal2:200', 'seal1:293']);
-    S.kiesSplits(st, 'meerdere');
-    assert.strictEqual(S.buitenKolommen(st).length, 0);
-    assert.ok(/eigen leverancier/.test(S.splitsTekst(st)));
+    assert.ok(d.html.indexOf('Eén leverancier. Elk niveau is een eigen perceel met een eigen eisenpakket.') > -1, 'meerdere niveaus');
+    assert.ok(d.html.indexOf('Alle gegevens zijn onderdeel van de uitbesteding.') > -1);
+    assert.ok(S.tender(maak(0, 5)).html.indexOf('Alle gegevens zitten op één niveau. Er is één contract.') > -1, 'één niveau');
   });
 
   test('afgevallen: elke weggevallen eis heeft een reden en alles is verantwoord', function () {
@@ -531,7 +474,7 @@ function metData(regels, teksten, fn) {
   });
 })();
 
-/* ---- Contractopties en gecombineerd document ---- */
+/* ---- Gecombineerd document ---- */
 (function () {
   function maak() {
     var kol = [];
@@ -545,37 +488,8 @@ function metData(regels, teksten, fn) {
   }
   function percelen(st) { return S.compartimenten(st).filter(function (c) { return c.niveau !== 'uitzoeken'; }); }
 
-  test('twee contractopties geven de verwachte compartimenten', function () {
-    var st = maak();
-    var adv = S.splitsAdvies(st);
-    assert.ok(adv, 'er zijn meerdere niveaus');
-    assert.ok(['hoogste', 'perceel'].indexOf(S.contractAdvies(st)) >= 0);
-    S.kiesContract(st, 'perceel');
-    var meer = percelen(st);
-    assert.ok(meer.length >= 2, 'meerdere niveaus: meerdere compartimenten');
-    assert.strictEqual(st.splitsKeuze, 'perceel');
-    S.kiesContract(st, 'hoogste');
-    var een = percelen(st);
-    assert.strictEqual(een.length, 1, 'hoogste niveau: één compartiment');
-    assert.strictEqual(een[0].niveau, adv.hoogste);
-    assert.strictEqual(een[0].kolommen.length, st.kolommen.length);
-    S.kiesContract(st, 'perceel');
-    assert.strictEqual(percelen(st).length, meer.length, 'terugwisselen herstelt de indeling');
-  });
-
-  test('zuinigste keuze volgt regels.splitsing', function () {
-    var st = maak();
-    var oud = CS.regels.splitsing.grootAandeel;
-    CS.regels.splitsing.grootAandeel = 0.01;
-    assert.strictEqual(S.contractAdvies(st), 'hoogste');
-    CS.regels.splitsing.grootAandeel = 2;
-    assert.strictEqual(S.contractAdvies(st), 'perceel');
-    CS.regels.splitsing.grootAandeel = oud;
-  });
-
   test('gecombineerd document bevat de drie delen', function () {
     var st = maak();
-    S.kiesContract(st, 'perceel');
     var d = S.alles(st);
     assert.ok(/^alles-/.test(d.bestandsnaam));
     assert.ok(/Inhoudsopgave/.test(d.html));
