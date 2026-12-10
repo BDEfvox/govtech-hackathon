@@ -82,11 +82,12 @@
     var e = effectief(state);
     var vorm = '<details class="uitklap tn-details print-verberg tn-keuze"' + '' + '><summary>Ander niveau kiezen</summary><div class="uitklap__inhoud">' +
       '<p class="tn-klein tn-fout" role="alert" hidden></p>' +
-      '<p><label for="tn-niveau">Niveau</label> <select id="tn-niveau">' + [0, 1, 2, 3, 4].map(function (n) {
+      // Zelfde velden als de rest van de site (.veld, .keuze, .invoer).
+      '<div class="veld"><label class="veld__label" for="tn-niveau">Niveau</label><select class="keuze invoer--kort" id="tn-niveau">' + [0, 1, 2, 3, 4].map(function (n) {
         return '<option value="' + n + '"' + (n === (e.afwijkt ? e.gekozen : v.eis) ? ' selected' : '') + '>SEAL-' + n + '</option>';
-      }).join('') + '</select></p>' +
-      '<p><label for="tn-reden">Onderbouwing</label><br><textarea id="tn-reden" rows="3" cols="60">' + esc(e.afwijkt ? e.reden : '') + '</textarea></p>' +
-      '<p><label for="tn-wie">Wie</label> <input id="tn-wie" type="text" value="' + esc(e.afwijkt ? e.wie : '') + '"></p>' +
+      }).join('') + '</select></div>' +
+      '<div class="veld"><label class="veld__label" for="tn-reden">Onderbouwing</label><textarea class="invoer" id="tn-reden" rows="3">' + esc(e.afwijkt ? e.reden : '') + '</textarea></div>' +
+      '<div class="veld"><label class="veld__label" for="tn-wie">Wie kiest dit niveau? (naam en functie)</label><input class="invoer" id="tn-wie" type="text" value="' + esc(e.afwijkt ? e.wie : '') + '"></div>' +
       '<p><button type="button" class="knop knop--secundair" data-actie="tn-kies">Opslaan</button>' +
       (e.afwijkt ? ' <button type="button" class="knop knop--secundair" data-actie="tn-terug">Terug naar het voorgestelde niveau</button>' : '') + '</p></div></details>';
     return vorm;
@@ -112,15 +113,16 @@
 
   function matrixTabel(v) {
     var t = CS.matrix.tabel();
-    return '<table class="tn-matrix"><caption>Rij: hoe lang kan uw organisatie zonder deze dienst. Kolom: wat kan iemand met de gegevens.</caption>' +
-      '<tr><th></th>' + t.kolommen.map(function (k) { return '<th scope="col"><strong>D' + k.d + '</strong><br>' + esc(k.label) + '</th>'; }).join('') + '</tr>' +
+    // Zelfde tabelstijl als de rest van de site (.tabel in .tabelwrap).
+    return '<div class="tabelwrap"><table class="tabel tn-matrix"><caption>Rij: hoe lang kan uw organisatie zonder deze dienst. Kolom: wat kan iemand met de gegevens.</caption>' +
+      '<thead><tr><th scope="col"></th>' + t.kolommen.map(function (k) { return '<th scope="col">D' + k.d + '<br><span class="tn-kopuitleg">' + esc(k.label) + '</span></th>'; }).join('') + '</tr></thead><tbody>' +
       // K1 bovenaan, K4 onderaan; D1 links, D4 rechts (wens Octavian 10 dec).
       t.rijen.slice().sort(function (a, b) { return a.k - b.k; }).map(function (r) {
-        return '<tr><th scope="row"><strong>K' + r.k + '</strong><br>' + esc(r.label) + '</th>' + r.cellen.map(function (c) {
+        return '<tr><th scope="row">K' + r.k + '<br><span class="tn-kopuitleg">' + esc(r.label) + '</span></th>' + r.cellen.map(function (c) {
           var hier = v && r.k === v.K && c.d === v.D;
           return '<td' + (hier ? ' class="hier" aria-label="Uw tender"' : '') + '>SEAL ' + c.eis + (c.streef > c.eis ? ' (' + c.streef + ')' : '') + '</td>';
         }).join('') + '</tr>';
-      }).join('') + '</table>' +
+      }).join('') + '</tbody></table></div>' +
       '<p class="tn-klein">Tussen haakjes: het niveau dat extra meeweegt bij de gunning.</p>';
   }
 
