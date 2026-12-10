@@ -1,5 +1,4 @@
 # Alles in één scherm (voor de ambtenaar)
-
 Links een vaste kolom met de keuzes, rechts het eindproduct: niveau, eisenset, contract.
 Geen stappen en geen knop "Volgende": elke keuze rekent meteen door via de kern.
 Boven het resultaat staat in woorden wat er veranderde ("3 eisen erbij, 3 eraf"), ook voor schermlezers.
