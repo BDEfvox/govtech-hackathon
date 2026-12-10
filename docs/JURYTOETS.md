@@ -59,3 +59,14 @@ Gemeten op `main` (90c8300) plus concept-PR 40 (site en rapporten) en PR 41 (dec
 - Deck en pitchtekst (PR 41): alleen verwijzingen naar de DACC-matrix ("niet gebruikt"), geen inhoud.
 - **Gat in de demo (PR 40):** het printrapport van de ambtenaarsite toont geen bron per eis en geen afgevallen eisen met reden, terwijl `CS.selectie.selecteer` beide levert (`site/js/eenvoudig.js`, functies `eisenlijst` en het rapport, hoofdstuk 4). M2 en M3 zijn in de repo voldaan (casussen, `eisen.yaml`), maar niet in wat de jury bij de demo ziet. Doorgegeven aan de Front-end-thread; alleen uitvoer, geen nieuwe invoer.
 - **Open, alleen het team:** de repository is privé. Openbaar maken en PR 40 en 41 mergen kan alleen Octavian.
+
+## Meting 10 december 2026, 01:15
+
+Gemeten op `main` (6b27e4c) plus deze toets (PR 43). Demo-site: concept-PR 46 (synthese van de site na de gebruikerstest, met matrix K x D).
+
+- 139 van 139 Python-tests in `contracten/regels/` en `seal-formule/test_bereken.py` slagen.
+- **M2, risico:** 14 van 141 eisen in `eisen.yaml` hebben alleen eigen teamdocumenten (redteam) als bron (onder meer `antiomzeiling`, `telemetrie`, `toegang`, `sancties`, `overdracht`). Geen enkele bron heeft een link. Doorgegeven aan Zakelijk: openbare bron en link per eis toevoegen.
+- **Demo:** M2 en M3 moeten ook zichtbaar zijn in scherm en printrapport van de demo; doorgegeven aan de site-thread met acht punten.
+- **S2:** dertig gesimuleerde gebruikers lopen de demo door (aparte thread); uitkomst volgt.
+- Waarin we verschillen van de bestaande hulpmiddelen en van andere teams: [DIFFERENTIATIE.md](DIFFERENTIATIE.md).
+- **Alleen het team:** repository openbaar maken, PR's mergen, link en teamnaam in Alkemio.
