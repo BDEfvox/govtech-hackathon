@@ -6,7 +6,7 @@ Elke zin is een knop die zijn eigen diepte opent (antwoorden, uitleg van begripp
 **Rol.** De ambtenaar. Besluiten neemt het Kantoor in zijn werkbank; dit scherm toont de status, beantwoordt een vraag van het Kantoor en verwijst met een link.
 
 **Openen:** dubbelklik op `index.html` (Chrome), of start een server in de hoofdmap en open `/schermen/vrij/`.
-**Bewijs:** `node schermen/vrij/doorloop.mjs` (111 controles op 1280×800 en 390×844, via `file://` en via een server; maakt `schermfotos/` en `maat.json`).
+**Bewijs:** `node schermen/vrij/doorloop.mjs` (119 controles op 1280×800 en 390×844, via `file://` en via een server). Met `--fotos` schrijft hij ook `schermfotos/` en `maat.json`; zonder die vlag niets in de repository.
 
 ## De maat (door `doorloop.mjs` geteld, standaardtaak, 1280×800)
 - Eén pagina; 20 toestanden van een leeg dossier tot de download.
