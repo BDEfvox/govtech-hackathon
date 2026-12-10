@@ -249,6 +249,8 @@
   var GEEN_ICT_EIS = { verwerkersrelatie: 1, doelbinding: 1, geheimhouding: 1, 'beveiliging-1': 1, incidenten: 1, meldplichten: 1, vernietiging: 1, 'bijlage-b': 1 };
   // Bronnen per eis uit de eisendatabase (database/, PR 51; js/eisendatabase.js is daar gegenereerd).
   var DBE = null, DBB = null;
+  // Korte wetnaam voor citaten die alleen een artikel noemen ("art. 28 lid 3").
+  var KORT = { avg: 'AVG', aw2012: 'Aanbestedingswet 2012', bw6: 'BW', cra: 'Cyberweerbaarheidsverordening', dataact: 'Data Act', nis2: 'NIS2-richtlijn' };
   function db() { return CS.eisendatabase || null; }
   function dbEis(id) {
     if (!db()) return null;
@@ -266,9 +268,12 @@
       var c = String(r.citaat || b.label || r.bron);
       if (r.bron === 'svb-atlas') c = 'SVB-maatregelenbibliotheek (concept) ' + c;
       else if (r.bron === 'esb') c = 'Aanbesteding Hilversum, ' + c.replace(/^ESB\s*/, '');
+      else if (/^art\./.test(c) && KORT[r.bron]) c = KORT[r.bron] + ' ' + c;
       if (gezien[c]) return; gezien[c] = true;
       uit.push({ tekst: c, url: b.url && !/^https:\/\/(www\.)?(tenderned\.nl|github\.com\/govtechnl\/onegov3-inkooptafel)\/?$/.test(b.url) ? b.url : '' });
     });
+    // Wet- en regelgeving eerst, SVB-concept daarna: op papier staan alleen de eerste twee.
+    uit = uit.filter(function (b) { return !/^SVB-/.test(b.tekst); }).concat(uit.filter(function (b) { return /^SVB-/.test(b.tekst); }));
     if (eigen) uit.push({ tekst: 'eigen afleiding projectteam, december 2026', url: '' });
     return uit;
   }
@@ -468,7 +473,10 @@
       return '<h3>' + esc(g.naam === 'Bijlage' ? 'Bijlagen bij het contract' : g.naam) + '</h3><' + lt + ' class="r-eisen' + (lt === 'ul' ? ' r-bijlagen' : '') + '">' + g.eisen.map(function (e) {
         return '<li><strong>' + esc(e.titel) + '</strong>' + (e.wettelijk ? ' <em>(wettelijk verplicht)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') +
           (knoppen ? (e.extra ? terugKnop(e.id) : eisKnop(e, v.eis, 'er-r-' + e.id)) : '') +
-          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('') : '<span class="r-klein r-reden"><br>' + esc(eersteZin(e.reden)) + '</span>') +
+          // De eis zelf (de contracttekst uit de database, ingevuld waar dat kan), daarna waarom (wens Octavian 10 dec).
+          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('')
+            : (lijst(e.tekst).length ? '<div class="r-eistekst">' + lijst(e.tekst).map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('') + '</div>' : '') +
+              '<span class="r-klein r-reden">' + (lijst(e.tekst).length ? '<strong>Waarom:</strong> ' : '<br>') + esc(eersteZin(e.reden)) + '</span>') +
           '<br><span class="r-klein r-bron">Bron: ' + bronHtml(e.id, e.bron) + '</span></li>';
       }).join('') + '</' + lt + '>';
     }).join('') + (knoppen ? toevoegHtml() : '');
@@ -592,7 +600,11 @@
     el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('.er-aanpas')) e.stopPropagation(); }, true);
     function ververs() {
       var vak = el.querySelector('.er-rapportvak');
+      var y = root.pageYOffset || 0;
+      var zetTerug = CS.onthoudOpen ? CS.onthoudOpen(vak) : function () {};
       if (vak) vak.innerHTML = html(state, false, { knoppen: true });
+      zetTerug(vak);
+      try { root.scrollTo(root.pageXOffset || 0, y); } catch (x) {}
       if (app && typeof app.bewaar === 'function') app.bewaar();
     }
     function velden(v) {

@@ -573,10 +573,10 @@ table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 
 .tn-sub{margin:16px 0 4px;font-size:1.1rem}
 .tn-klein{color:#555;font-size:.875rem}
 .tn-details{margin:8px 0 24px}
-.tn-matrix{width:100%;border-collapse:collapse}
-.tn-matrix td{white-space:nowrap}
-.tn-matrix .tn-kopuitleg{font-weight:normal;font-size:.8125rem}
-.tn-matrix tbody th{background:var(--grijs-1)}
+.tn-matrix{border-collapse:collapse;margin:12px 0;font-size:.875rem;width:100%}
+.tn-matrix caption{text-align:left;color:#555;margin-bottom:6px}
+.tn-matrix th,.tn-matrix td{border:1px solid #ccc;padding:6px 8px;text-align:center}
+.tn-matrix th{background:#f3f3f3;font-weight:normal}
 .tn-matrix td.hier{background:#154273;color:#fff;font-weight:bold}
 @media (max-width:600px){.tn-blok{flex-direction:column;align-items:flex-start}.tn-matrix{font-size:.75rem}}
 
@@ -606,7 +606,7 @@ table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 
   body.print-rapport #print-vak{display:block!important}
   #print-vak .e-rapport{margin:0;padding:0;border:0;box-shadow:none;font-size:9.5pt;line-height:1.35}
   /* Uitdeelversie: geen toelichting per eis, eisen en afvallers in twee kolommen. Reden staat in Word en CSV. */
-  #print-vak .r-reden,#print-vak .r-meerbron{display:none}
+  #print-vak .r-reden,#print-vak .r-meerbron,#print-vak .r-eistekst{display:none}
   #print-vak .r-eisen,#print-vak .r-afvallers{columns:2;column-gap:18px}
   #print-vak .r-eisen li,#print-vak .r-afvallers li{break-inside:avoid;margin-bottom:3px}
   #print-vak h2{font-size:13pt;margin:12px 0 4px}#print-vak h3{font-size:10.5pt;margin:8px 0 2px}
@@ -639,6 +639,12 @@ input::placeholder, textarea::placeholder { color: #6b6b6b; }
 .r-logo{height:40px;width:auto;margin-right:14px;vertical-align:middle}
 @media print{.r-logo{height:14mm}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* De eis zelf (contracttekst uit de database) onder de titel, daarna waarom. */
+.r-eistekst{margin:6px 0 4px;padding-left:12px;border-left:3px solid #ccc}
+.r-eistekst p{margin:4px 0}
+.r-eisen .r-reden{display:block;margin-top:2px}
+@media print{.r-eistekst{display:none}}
+.r-eisen .r-reden + br{display:none}
 
 </style>
 
@@ -5224,16 +5230,15 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
 
   function matrixTabel(v) {
     var t = CS.matrix.tabel();
-    // Zelfde tabelstijl als de rest van de site (.tabel in .tabelwrap).
-    return '<div class="tabelwrap"><table class="tabel tn-matrix"><caption>Rij: hoe lang kan uw organisatie zonder deze dienst. Kolom: wat kan iemand met de gegevens.</caption>' +
-      '<thead><tr><th scope="col"></th>' + t.kolommen.map(function (k) { return '<th scope="col">D' + k.d + '<br><span class="tn-kopuitleg">' + esc(k.label) + '</span></th>'; }).join('') + '</tr></thead><tbody>' +
+    return '<table class="tn-matrix"><caption>Rij: hoe lang kan uw organisatie zonder deze dienst. Kolom: wat kan iemand met de gegevens.</caption>' +
+      '<tr><th></th>' + t.kolommen.map(function (k) { return '<th scope="col"><strong>D' + k.d + '</strong><br>' + esc(k.label) + '</th>'; }).join('') + '</tr>' +
       // K1 bovenaan, K4 onderaan; D1 links, D4 rechts (wens Octavian 10 dec).
       t.rijen.slice().sort(function (a, b) { return a.k - b.k; }).map(function (r) {
-        return '<tr><th scope="row">K' + r.k + '<br><span class="tn-kopuitleg">' + esc(r.label) + '</span></th>' + r.cellen.map(function (c) {
+        return '<tr><th scope="row"><strong>K' + r.k + '</strong><br>' + esc(r.label) + '</th>' + r.cellen.map(function (c) {
           var hier = v && r.k === v.K && c.d === v.D;
           return '<td' + (hier ? ' class="hier" aria-label="Uw tender"' : '') + '>SEAL ' + c.eis + (c.streef > c.eis ? ' (' + c.streef + ')' : '') + '</td>';
         }).join('') + '</tr>';
-      }).join('') + '</tbody></table></div>' +
+      }).join('') + '</table>' +
       '<p class="tn-klein">Tussen haakjes: het niveau dat extra meeweegt bij de gunning.</p>';
   }
 
@@ -6369,6 +6374,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   var GEEN_ICT_EIS = { verwerkersrelatie: 1, doelbinding: 1, geheimhouding: 1, 'beveiliging-1': 1, incidenten: 1, meldplichten: 1, vernietiging: 1, 'bijlage-b': 1 };
   // Bronnen per eis uit de eisendatabase (database/, PR 51; js/eisendatabase.js is daar gegenereerd).
   var DBE = null, DBB = null;
+  // Korte wetnaam voor citaten die alleen een artikel noemen ("art. 28 lid 3").
+  var KORT = { avg: 'AVG', aw2012: 'Aanbestedingswet 2012', bw6: 'BW', cra: 'Cyberweerbaarheidsverordening', dataact: 'Data Act', nis2: 'NIS2-richtlijn' };
   function db() { return CS.eisendatabase || null; }
   function dbEis(id) {
     if (!db()) return null;
@@ -6386,9 +6393,12 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       var c = String(r.citaat || b.label || r.bron);
       if (r.bron === 'svb-atlas') c = 'SVB-maatregelenbibliotheek (concept) ' + c;
       else if (r.bron === 'esb') c = 'Aanbesteding Hilversum, ' + c.replace(/^ESB\s*/, '');
+      else if (/^art\./.test(c) && KORT[r.bron]) c = KORT[r.bron] + ' ' + c;
       if (gezien[c]) return; gezien[c] = true;
       uit.push({ tekst: c, url: b.url && !/^https:\/\/(www\.)?(tenderned\.nl|github\.com\/govtechnl\/onegov3-inkooptafel)\/?$/.test(b.url) ? b.url : '' });
     });
+    // Wet- en regelgeving eerst, SVB-concept daarna: op papier staan alleen de eerste twee.
+    uit = uit.filter(function (b) { return !/^SVB-/.test(b.tekst); }).concat(uit.filter(function (b) { return /^SVB-/.test(b.tekst); }));
     if (eigen) uit.push({ tekst: 'eigen afleiding projectteam, december 2026', url: '' });
     return uit;
   }
@@ -6588,7 +6598,10 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       return '<h3>' + esc(g.naam === 'Bijlage' ? 'Bijlagen bij het contract' : g.naam) + '</h3><' + lt + ' class="r-eisen' + (lt === 'ul' ? ' r-bijlagen' : '') + '">' + g.eisen.map(function (e) {
         return '<li><strong>' + esc(e.titel) + '</strong>' + (e.wettelijk ? ' <em>(wettelijk verplicht)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') +
           (knoppen ? (e.extra ? terugKnop(e.id) : eisKnop(e, v.eis, 'er-r-' + e.id)) : '') +
-          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('') : '<span class="r-klein r-reden"><br>' + esc(eersteZin(e.reden)) + '</span>') +
+          // De eis zelf (de contracttekst uit de database, ingevuld waar dat kan), daarna waarom (wens Octavian 10 dec).
+          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('')
+            : (lijst(e.tekst).length ? '<div class="r-eistekst">' + lijst(e.tekst).map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('') + '</div>' : '') +
+              '<span class="r-klein r-reden">' + (lijst(e.tekst).length ? '<strong>Waarom:</strong> ' : '<br>') + esc(eersteZin(e.reden)) + '</span>') +
           '<br><span class="r-klein r-bron">Bron: ' + bronHtml(e.id, e.bron) + '</span></li>';
       }).join('') + '</' + lt + '>';
     }).join('') + (knoppen ? toevoegHtml() : '');
@@ -6712,7 +6725,11 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('.er-aanpas')) e.stopPropagation(); }, true);
     function ververs() {
       var vak = el.querySelector('.er-rapportvak');
+      var y = root.pageYOffset || 0;
+      var zetTerug = CS.onthoudOpen ? CS.onthoudOpen(vak) : function () {};
       if (vak) vak.innerHTML = html(state, false, { knoppen: true });
+      zetTerug(vak);
+      try { root.scrollTo(root.pageXOffset || 0, y); } catch (x) {}
       if (app && typeof app.bewaar === 'function') app.bewaar();
     }
     function velden(v) {
@@ -16444,20 +16461,34 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       var s = app.huidig;
       if (!s) return;
       var actief = document.activeElement;
-      var id = actief && actief.id ? actief.id : null;
+      // Het element waarop geklikt werd houdt na opnieuw tekenen dezelfde plek op het scherm.
+      var zoek = null;
+      if (actief && actief !== document.body && actief.closest && actief.closest('#scherm')) {
+        if (actief.id) zoek = '#' + cssEsc(actief.id);
+        else if (actief.name) zoek = actief.tagName.toLowerCase() + '[name="' + cssEsc(actief.name) + '"]' + (actief.type === 'radio' || actief.type === 'checkbox' ? '[value="' + cssEsc(actief.value) + '"]' : '');
+        else if (actief.getAttribute('data-actie')) zoek = '[data-actie="' + cssEsc(actief.getAttribute('data-actie')) + '"]' + (actief.getAttribute('data-kolom') ? '[data-kolom="' + cssEsc(actief.getAttribute('data-kolom')) + '"]' : '');
+      }
+      var topVoor = zoek && actief.getBoundingClientRect ? actief.getBoundingClientRect().top : null;
       var selStart = null, selEind = null;
       try { if (actief && actief.selectionStart != null) { selStart = actief.selectionStart; selEind = actief.selectionEnd; } } catch (e) {}
       var x = root.pageXOffset || 0, y = root.pageYOffset || 0;
+      var zetTerug = onthoudOpen(el('scherm'));
       wisFouten();
       vulScherm(s);
-      if (id) {
-        var nieuw = document.getElementById(id);
-        if (nieuw && nieuw.focus) {
-          try { nieuw.focus({ preventScroll: true }); } catch (e) { nieuw.focus(); }
-          try { if (selStart != null && nieuw.setSelectionRange) nieuw.setSelectionRange(selStart, selEind); } catch (e) {}
+      zetTerug(el('scherm'));
+      root.scrollTo(x, y);
+      var nieuw = null;
+      try { nieuw = zoek ? el('scherm').querySelector(zoek) : null; } catch (e) { nieuw = null; }
+      if (nieuw && nieuw.focus) {
+        // Ligt het element in een dichte uitklapper, klap die open.
+        for (var d = nieuw.parentNode; d && d !== document; d = d.parentNode) { if (d.tagName === 'DETAILS') d.open = true; }
+        try { nieuw.focus({ preventScroll: true }); } catch (e) { nieuw.focus(); }
+        try { if (selStart != null && nieuw.setSelectionRange) nieuw.setSelectionRange(selStart, selEind); } catch (e) {}
+        if (topVoor != null && nieuw.getBoundingClientRect) {
+          var verschil = nieuw.getBoundingClientRect().top - topVoor;
+          if (Math.abs(verschil) > 1) root.scrollTo(x, (root.pageYOffset || 0) + verschil);
         }
       }
-      root.scrollTo(x, y);
     },
 
     bewaar: function () {
@@ -16473,6 +16504,32 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
 
     esc: esc
   };
+
+
+  // Open uitklappers (<details>) onthouden en na opnieuw tekenen terugzetten,
+  // zodat een klik op een keuzelijst of knop niets dichtklapt (wens Octavian 10 dec).
+  function sleutelDetails(d, tel) {
+    var s = d.querySelector('summary');
+    var k = (d.id || '') + '|' + (s ? s.textContent.replace(/\d+/g, '#').replace(/\s+/g, ' ').trim() : '');
+    tel[k] = (tel[k] || 0) + 1;
+    return k + '#' + tel[k];
+  }
+  function onthoudOpen(bak) {
+    var st = {}, tel = {};
+    if (!bak || !bak.querySelectorAll) return function () {};
+    Array.prototype.forEach.call(bak.querySelectorAll('details'), function (d) { st[sleutelDetails(d, tel)] = d.open; });
+    return function (nieuweBak) {
+      var tel2 = {};
+      var b = nieuweBak || bak;
+      if (!b || !b.querySelectorAll) return;
+      Array.prototype.forEach.call(b.querySelectorAll('details'), function (d) {
+        var k = sleutelDetails(d, tel2);
+        if (Object.prototype.hasOwnProperty.call(st, k)) d.open = st[k];
+      });
+    };
+  }
+  CS.onthoudOpen = onthoudOpen;
+  function cssEsc(t) { return String(t).replace(/["\\]/g, '\\$&'); }
 
   // ---------- schermwissel ----------
   function toon(id, o) {
