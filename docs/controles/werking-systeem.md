@@ -52,7 +52,7 @@ De eerdere audit klopt. In de gedeployde versie en onder `npm run ui` werkt het 
 - Oorzaak: `systeem/ui/proef/proef.js:7` importeert `../kern/meetbaar.js`. `systeem/src/node/server.js:27-30` serveert alleen `/systeem/` uit `ui/` en `/` uit `sites/wizard/`; de map `kern/` bestaat niet op schijf.
 - Gedeployd: `scripts/bouw-worker.mjs` kopieert `src/` naar `dist-site/systeem/kern/` (lokaal gebouwd en nagekeken, 22 bestanden). Live geeft `HEAD /systeem/kern/meetbaar.js` 200 `text/javascript`.
 - De foutmelding op het scherm wijst de verkeerde kant op ("open de pagina via een webserver, niet als bestand").
-- `systeem/CONTRACT.md:304` noemt `npm start` als de lokale manier.
+- `systeem/CONTRACT.md:345` noemt `npm start` als de lokale manier.
 - Betekenis: wie de demo lokaal volgens het contract start, staat met een lege Proef. De overige weergaven werken onder `npm start` wel.
 - Kleinste herstel: demo op de live-URL of met `npm run ui` (0 minuten). Echt herstel: in `server.js` een derde regel voor `/systeem/kern/` naar `src/`, met het filter `isKernBestand` uit `scripts/kern.mjs`, plus een test (15 tot 20 minuten).
 
@@ -184,7 +184,7 @@ Wat opvalt:
 | `contracten/volwassenheid/uitvoer/*` | zes bestanden wijzigen; er staat nog "50 eisen gekozen, 69 afgevallen" | `python3 koppel.py` (2 minuten) |
 | `contracten/README.md` | "119 eisen" en casusaantallen 46, 50, 21 | 10 minuten |
 | `wetwacht/README.md:18` | zin breekt af op "Alleen de "; verwijst naar `data/` die niet bestaat | 5 minuten |
-| `pitch/AANBEVELINGEN.md:29` | "levensvatbaarheid: niet gebouwd", terwijl de map bestaat | 2 minuten |
+| `pitch/AANBEVELINGEN.md:31` | "levensvatbaarheid: niet gebouwd", terwijl de map bestaat | 2 minuten |
 | zes `.pyc`-bestanden | staan in git op `origin/main`; de opruimcommits `7dd221f` en `da29ecd` staan alleen op lokale branches | die branch mergen (5 minuten) |
 
 Wel bij: `contracten/regels/eisen.yaml`, `sjabloon-teksten.js`, `tendersoorten.js`, alle 120 Word- en Excelbestanden (op inhoud vergeleken), `contracten/casussen/*.md`, `systeem/data/selectie-*.json`, `clausules.json` en de voorbeelden van levensvatbaarheid.
