@@ -28,7 +28,7 @@ Gemeten op branch `claude/project-thread-j83cot` (commit na 4df76d4), in de nieu
 
 ## Waartegen is gemeten
 
-Het rapport voegt drie onderzoeksnotities samen. Alle drie zijn code-audits van dezelfde stand van de site: de branch van PR 11, commit `c7c1805`. De workflow is gelezen uit `WORKFLOW.md` (commit `c59647a`) en `docs/workflow/workflow-schema.html`. Paden hieronder zijn relatief aan de hoofdmap van de repository, bijvoorbeeld `site/js/niveau.js:41`.
+Het rapport voegt drie onderzoeksnotities samen. Alle drie zijn code-audits van dezelfde stand van de site: de branch van PR 11, commit `c7c1805`. De workflow is gelezen uit `docs/workflow/README.md` (commit `c59647a`) en `docs/workflow/workflow-schema.html`. Paden hieronder zijn relatief aan de hoofdmap van de repository, bijvoorbeeld `site/js/niveau.js:41`.
 
 **Gemeten** betekent: zelf gezien in de broncode, in een Node-script, of in de gebouwde pagina `site/dist/index.html` in een headless browser. **Aangenomen** betekent: afgeleid, niet nagespeeld. De Word-inhoud is gemeten via de functie die de downloadknop gebruikt, niet door het bestand in Word te openen.
 
@@ -39,11 +39,11 @@ De vier soorten gat zijn:
 - (c) staat in de code maar is niet bereikbaar of zichtbaar;
 - (d) bestaat maar wijkt af van de workflow of spreekt haar tegen.
 
-Over de nummering, eenmalig: het schema telt tien stappen, `WORKFLOW.md` telt er negen. Het schema splitst "matrix" (4) en "SEAL-niveau" (5). Daardoor heet dezelfde stap in het schema 6 (SMART-eisen), 7 (sjabloon), 8 (aanpassen), 9 (Kantoor) en 10 (printen), en in `WORKFLOW.md` 5, 6, 7, 8 en 9. Dit rapport volgt het schema.
+Over de nummering, eenmalig: het schema telt tien stappen, `docs/workflow/README.md` telt er negen. Het schema splitst "matrix" (4) en "SEAL-niveau" (5). Daardoor heet dezelfde stap in het schema 6 (SMART-eisen), 7 (sjabloon), 8 (aanpassen), 9 (Kantoor) en 10 (printen), en in `docs/workflow/README.md` 5, 6, 7, 8 en 9. Dit rapport volgt het schema.
 
 ## De bronnen spreken elkaar zelf tegen
 
-Dit is geen gat in de site, maar het bepaalt wel of iets een gat is. Er zijn drie bronnen: het schema met de code van PR 20 (`seal-formule/matrix-k-d.yaml`), de tekst van `WORKFLOW.md`, en het matrixdocument versie 2 van 9 december 22:40. Die versie 2 is een voorstel dat nog op een besluit wacht en nog niet in de repository staat.
+Dit is geen gat in de site, maar het bepaalt wel of iets een gat is. Er zijn drie bronnen: het schema met de code van PR 20 (`seal-formule/matrix-k-d.yaml`), de tekst van `docs/workflow/README.md`, en het matrixdocument versie 2 van 9 december 22:40. Die versie 2 is een voorstel dat nog op een besluit wacht en nog niet in de repository staat.
 
 | Punt | Schema en PR 20 | Matrixdocument versie 2 | Gevolg voor de lijst |
 |---|---|---|---|
@@ -53,9 +53,9 @@ Dit is geen gat in de site, maar het bepaalt wel of iets een gat is. Er zijn dri
 | Wie bepaalt K en D | de ambtenaar beantwoordt drie vragen tegelijk | de ambtenaar scoort niet zelf; vaste tabellen per tendersoort en datasoort, vastgesteld door het Kantoor | Bepaalt of gat 9 en 10 "vraag ontbreekt" of "tabel ontbreekt" heten |
 | Onbekend | geen niveau, eerst uitzoeken | voorlopig rekenen met de hoogste waarde en niet printbaar; een tabel in hetzelfde document zegt weer "geen niveau" | Gat 16: de site doet geen van beide |
 | K4 | keuze nog open: eis 3 met streef 4, of harde eis 4 | besloten: eis 3, streef 4 | Gat 21 |
-| Bondgenoten in K | `WORKFLOW.md` stap 3: telt mee in de kritikaliteit | geparkeerd, telt niet mee, "beleid, geen rekenregel" | Gat 15 en 65 vragen eerst een besluit |
+| Bondgenoten in K | `docs/workflow/README.md` stap 3: telt mee in de kritikaliteit | geparkeerd, telt niet mee, "beleid, geen rekenregel" | Gat 15 en 65 vragen eerst een besluit |
 
-Daar komt bij dat `WORKFLOW.md` zelf zegt dat de definities van K, D en de matrix "nog open" zijn. De opdracht voor dit rapport noemt de schemavariant. Daarom is tegen het schema gemeten, en staat erbij waar versie 2 tot een ander oordeel leidt.
+Daar komt bij dat `docs/workflow/README.md` zelf zegt dat de definities van K, D en de matrix "nog open" zijn. De opdracht voor dit rapport noemt de schemavariant. Daarom is tegen het schema gemeten, en staat erbij waar versie 2 tot een ander oordeel leidt.
 
 Eén ding valt op. De site lijkt qua opzet meer op versie 2 (de ambtenaar scoort niet zelf, er is een tabel per tendersoort) dan op het schema (drie vragen). Maar de tabel in de site is die van formule v3 en geen K-tabel, en hij dekt 47 van de 107 tendersoorten.
 
@@ -114,7 +114,7 @@ Een gevolg: simpel hernoemen (klasse 0 en 1 naar D1, 2 naar D2, enzovoort) geeft
 
 **14. De tabel dekt 47 van de 107 tendersoorten.** Voor de andere 60 (onder meer heel Sociaal domein, Fysiek en Facilitair) valt de site stil terug op de oude matrix, en zonder gegevens op "geen voorstel". De tabel is bovendien niet door het Kantoor vastgesteld en bevat formulefactoren, geen K-klassen. Bewijs: `site/js/sealformule-regels.js` (kalibratie); `site/js/niveau.js:67-84`, `:113-118`. Soort: (b). Gemeten (geteld in Node).
 
-**15. Bondgenoten en verdragen tellen niet mee in K.** `WORKFLOW.md` stap 3 zegt dat ze meetellen. In de site is er geen vraag, geen veld en geen rekenregel. De enige treffers zijn een datasoort in de catalogus en contractteksten. Bewijs: grep op "bondgeno" en "verdrag"; `site/js/catalogus-rijk.js:273`. Soort: (a). Gemeten. Let op: het matrixdocument versie 2 parkeert dit juist.
+**15. Bondgenoten en verdragen tellen niet mee in K.** `docs/workflow/README.md` stap 3 zegt dat ze meetellen. In de site is er geen vraag, geen veld en geen rekenregel. De enige treffers zijn een datasoort in de catalogus en contractteksten. Bewijs: grep op "bondgeno" en "verdrag"; `site/js/catalogus-rijk.js:273`. Soort: (a). Gemeten. Let op: het matrixdocument versie 2 parkeert dit juist.
 
 **16. "Onbekend" leidt gewoon tot een niveau.** Het schema zegt: geen niveau, eerst uitzoeken. De oude regels van de site doen dat netjes. De actieve route niet: kolommen met soort "onbekend" worden overgeslagen, en een lege kritikaliteit wordt stil "kern". Gemeten: een casus met "Onbekend 3" op het Controle-scherm krijgt daarna "Voorstel: SEAL-2". Onbekende kolommen verlagen zo in de praktijk het voorstel. Dat is het omgekeerde van "reken met de hoogste waarde". Niets wordt als niet printbaar gemarkeerd. Bewijs: `site/js/niveau.js:55`; `site/js/schermen-b.js:191-199`, `:1060`. Soort: (d) voor gegevens, (a) voor kritikaliteit. Gemeten in Node en browser.
 
@@ -202,7 +202,7 @@ Het toevoegen en weghalen zelf bestaat en werkt, met verplichte keuze en toelich
 
 **44. Geen rollen, geen accounts, geen naam bij een wijziging.** Het schema zegt "ambtenaar + jurist eigen organisatie". De site kent geen inlog. De opgeslagen wijziging heeft geen naam, functie of rol. De organisatie is een vrij invulveld. Er is geen stap waarin een jurist van de eigen organisatie meeleest. Bewijs: `site/js/kantoor.js:28-37`; `site/js/schermen-b.js:882-887`; `systeem/src/worker/index.js:55-57`. Soort: (a). Gemeten. Dit raakt het grondprincipe: wie een eis weghaalde, is niet vast te stellen.
 
-**45. Een eis die bij het Kantoor ligt, kan niet bewerkt worden.** Bij een toegevoegde eis is er één knop: "Weer weghalen". De workflow vraagt alleen erbij en eraf, dus tegen `WORKFLOW.md` is dit geen gat. Het is wel een gat tegen de wens "bij het Kantoor mag bewerkt maar niet geprint worden", die in de opdracht staat en niet letterlijk in de workflow. Bewijs: `site/js/schermen-b.js:934-937`. Soort: (a) tegen de wens. Gemeten.
+**45. Een eis die bij het Kantoor ligt, kan niet bewerkt worden.** Bij een toegevoegde eis is er één knop: "Weer weghalen". De workflow vraagt alleen erbij en eraf, dus tegen `docs/workflow/README.md` is dit geen gat. Het is wel een gat tegen de wens "bij het Kantoor mag bewerkt maar niet geprint worden", die in de opdracht staat en niet letterlijk in de workflow. Bewijs: `site/js/schermen-b.js:934-937`. Soort: (a) tegen de wens. Gemeten.
 
 **46. Er zit een tweede, oude aanpasroute in de code met andere redenen.** Die route kent "Rechtmatigheid" en "Alleen voor deze tender of organisatie", laat eistekst bewerken, en schrijft naar "geleerde aanpassingen" in de browser in plaats van naar het Kantoor. Een geleerde tekst wordt bij een volgende tender automatisch toegepast. Dat is een tweede terugkoppellus buiten het Kantoor om. De route is in de gebouwde site niet bereikbaar. De knop "Download geleerde aanpassingen" staat wel op het scherm. Bewijs: `site/js/schermen-b.js:726-740`, `:1196-1228`; `site/js/leren.js:35-39`; `site/js/sjabloon.js:821-829`. Soort: (d) en (c). Gemeten in code; of importeren van geleerde aanpassingen bereikbaar is, is niet gemeten.
 
@@ -254,7 +254,7 @@ Bewijs: `site/js/kantoor.js:78-88`; `site/js/schermen-b.js:709-714`, `:888-891`.
 
 ### Buiten de tien stappen
 
-**65. Van het crisisdoel met bondgenoten bestaat niets.** `WORKFLOW.md` vraagt dat elke bondgenoot minstens één functie op SEAL 4 heeft, en dat daarmee geprioriteerd kan worden welke diensten en tenders eerst omhoog moeten. De site heeft geen register van bondgenoten, geen overzicht van functies per niveau, geen prioriteitenlijst en geen veld bij een tender. Het archief toont per tender wel de niveaus, maar alleen binnen één browser en zonder telling of sortering. Bewijs: grep op "bondgeno" en "verdrag" in site, backend, Wetwacht en regels; `site/js/geheugen.js:67-108`. Soort: (a). Gemeten. Twee kanttekeningen. De workflow definieert zelf niet wat een bondgenoot of een functie is. En de formule begrenst de minimumeis op 3 "omdat geen aanbieder SEAL-4 aantoonbaar haalt", wat wegstuurt van het doel.
+**65. Van het crisisdoel met bondgenoten bestaat niets.** `docs/workflow/README.md` vraagt dat elke bondgenoot minstens één functie op SEAL 4 heeft, en dat daarmee geprioriteerd kan worden welke diensten en tenders eerst omhoog moeten. De site heeft geen register van bondgenoten, geen overzicht van functies per niveau, geen prioriteitenlijst en geen veld bij een tender. Het archief toont per tender wel de niveaus, maar alleen binnen één browser en zonder telling of sortering. Bewijs: grep op "bondgeno" en "verdrag" in site, backend, Wetwacht en regels; `site/js/geheugen.js:67-108`. Soort: (a). Gemeten. Twee kanttekeningen. De workflow definieert zelf niet wat een bondgenoot of een functie is. En de formule begrenst de minimumeis op 3 "omdat geen aanbieder SEAL-4 aantoonbaar haalt", wat wegstuurt van het doel.
 
 **66. Er is geen gedeeld register per organisatie.** Alles staat in de opslag van één browser, met handmatig exporteren en importeren van een JSON-bestand. De organisatienaam is de sleutel, zonder toegangscontrole. Twee collega's die tegelijk werken, hebben twee waarheden. Bewijs: `site/js/geheugen.js:12-30`, `:142-160`. Soort: (b). Gemeten.
 

@@ -212,5 +212,5 @@ In de briefing en de audit stond dat het ATLAS-materiaal van de SVB alleen via A
   - `docs/judging-criteria.md`
   - `resources/svb/README.md`
   - `LICENSE-DATA` (CC BY 4.0)
-- Octavian, PR 16 (`claude/project-thread-a6s3xh`): `seal-formule/seal-formule.yaml` en `SEAL-formule rapport v3.md`.
+- Octavian, PR 16 (`claude/project-thread-a6s3xh`): `seal-formule/seal-formule.yaml` en `rapport-v3.md`.
 - Ons systeem: `systeem/ONTWERP-MEETBAAR.md` en `systeem/src/meetbaar-metis.js`.

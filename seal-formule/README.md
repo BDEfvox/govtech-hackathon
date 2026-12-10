@@ -4,9 +4,9 @@ Deterministische rekenregels om uit uitvalimpact, vervangtijd en gegevensgevoeli
 
 ## Huidige documenten
 
-- [`SEAL-formule rapport v3.md`](SEAL-formule%20rapport%20v3.md): actuele beschrijving van SEAL-formule versie 3.0.
+- [`rapport-v3.md`](rapport-v3.md): actuele beschrijving van SEAL-formule versie 3.0.
 - [`MATRIX-K-D.md`](MATRIX-K-D.md): actuele beschrijving van de eigen matrix K1–K4 × D1–D4 (versie 2).
-- `SEAL-formule rapport v2.md`, `Onderbouwing SEAL formule.md` en `motivering-per-categorie.md` beschrijven eerdere versies en achtergronden; `kritiek/` en `onderzoeksnotities/` bevatten beoordelingen en notities.
+- `rapport-v2.md`, `onderbouwing.md` en `motivering-per-categorie.md` beschrijven eerdere versies en achtergronden; `kritiek/` en `onderzoeksnotities/` bevatten beoordelingen en notities.
 
 ## Bron en gegenereerd
 

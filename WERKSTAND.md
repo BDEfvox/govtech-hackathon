@@ -8,7 +8,7 @@ Na het gesprek met de opdrachtgever (9 dec 18:24) is de kern: **het SEAL-niveau 
 ## Wat staat waar
 | Onderdeel | Map | Stand |
 |---|---|---|
-| SEAL-formule versie 3 (regels, code, tests, kalibratie, rapport) | `seal-formule/` | Klaar, 94 tests groen. Eigen matrix K1-K4 x D1-D4 in `MATRIX-K-D.md` (definities voorlopig). Nieuw: bondgenoot-verlaging (een niveau lager bij getekend en geoefend verdrag, alleen voor uitval). Begin bij `SEAL-formule rapport v3.md`. Eerdere versies in `v1` en `v2`. |
+| SEAL-formule versie 3 (regels, code, tests, kalibratie, rapport) | `seal-formule/` | Klaar, 94 tests groen. Eigen matrix K1-K4 x D1-D4 in `MATRIX-K-D.md` (definities voorlopig). Nieuw: bondgenoot-verlaging (een niveau lager bij getekend en geoefend verdrag, alleen voor uitval). Begin bij `rapport-v3.md`. Eerdere versies in `v1` en `v2`. |
 | Aanvallen op formule, eisen, contractteksten en casussen | `redteam/` | Ruim 400 gaten en mazen. Status per gat: `STATUS-gaten-formule.md` en `STATUS-mazen-contracten.md`. |
 | Contractteksten zonder mazen | `contracten/generator/` (bron) en `contracten/regels/eisen.yaml` (uitvoer) | 141 eisen (was 119). Opnieuw gegenereerd, ook de sjablonen. `redteam/controle_mazen.py` toetst automatisch en is groen. |
 | Selectie van eisen | `contracten/regels/` | Regel R-KERN: een kern-eis valt alleen af op niveau. 32 tests groen. |
