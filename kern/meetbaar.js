@@ -6,7 +6,7 @@
 
 import { KernFout } from './fout.js';
 import { magDefinitief, controleerDoor, controleerReden, nietDefinitief, tekstVan, log } from './poort.js';
-import { vindCitaat, zinnen } from './bronnen.js';
+import { vindCitaat, zinnen, bronnenUitCorpus } from './bronnen.js';
 import { MEETREGELS, grootheidVan, plekVorm, waardenIn, waardeInTekst } from './meetregels.js';
 
 /** @typedef {import('./typen.js').Dossier} Dossier */
@@ -78,8 +78,23 @@ function signaalVan(s, plekId) {
  */
 export async function maakMeetbaar(bundel, dossier, middelen) {
   nietDefinitief(dossier);
-  const { bronnen = [], wanneer, signalen, eisIds } = middelen ?? {};
+  const { wanneer, signalen, eisIds, haalBronnen } = middelen ?? {};
   if (!tekstVan(wanneer)) throw new KernFout('door-ongeldig', 'Geef het tijdstip mee (middelen.wanneer).');
+  // Zonder bronnen valt er niets voor te stellen. Dat zegt de kern, in plaats van stil alle plekken open te laten.
+  // Een lege lijst die de aanroeper zelf meegeeft blijft mogen: dan is "er zijn geen bronnen" zijn eigen keuze.
+  let bronnen = middelen?.bronnen;
+  if (!Array.isArray(bronnen)) {
+    if (typeof haalBronnen !== 'function') {
+      throw new KernFout('geen-bronnen', 'Geen bronnen beschikbaar. Geef bronnen mee (middelen.bronnen) of een functie die ze ophaalt (middelen.haalBronnen).');
+    }
+    try {
+      const opgehaald = await haalBronnen();
+      bronnen = Array.isArray(opgehaald) ? opgehaald : bronnenUitCorpus(opgehaald);
+    } catch (e) {
+      throw new KernFout('geen-bronnen', 'Geen bronnen beschikbaar: ophalen is mislukt (' + String(e?.message || e) + ').');
+    }
+    if (!bronnen.length) throw new KernFout('geen-bronnen', 'Geen bronnen beschikbaar: de opgehaalde lijst is leeg.');
+  }
   const uit = structuredClone(dossier);
 
   const knip = new Map();
@@ -111,6 +126,9 @@ export async function maakMeetbaar(bundel, dossier, middelen) {
       Object.assign(plek, eerste
         ? { status: 'voorgesteld', ...eerste, alternatieven }
         : { status: 'open', waarde: null, citaat: null, bron: null, zekerheid: null, alternatieven });
+      // Vraagt de plek dagen en tijden en geeft de meetregel alleen tijden, dan is het voorstel maar half.
+      if (eerste && /\bdagen en tijden\b/.test(plek.label)) plek.onvolledig = 'Het voorstel noemt alleen de tijden. Vul zelf de dagen aan (eigen waarde).';
+      else delete plek.onvolledig;
       // Een signaal over een vorig voorstel zegt niets over het nieuwe.
       if (plek.citaat !== vorige) eis.signalen = eis.signalen.filter((s) => !(s.van === 'taalmodel' && s.plekId === plek.id));
       if (eerste) gevuld.push({ eis, plek });
@@ -139,7 +157,7 @@ export async function maakMeetbaar(bundel, dossier, middelen) {
       }
     }
   }
-  uit.poort = magDefinitief(bundel, null, uit);
+  uit.poort = magDefinitief(uit);
   return uit;
 }
 
@@ -167,6 +185,6 @@ export function beoordeelPlek(bundel, dossier, plekId, oordeel) {
   plek.oordeel = { oordeel: o.oordeel, reden, door: wie };
   log(uit, wie.rol, wie.wie, wie.wanneer, 'plek-beoordeeld',
     `Open plek ${plekId}: ${o.oordeel}${o.oordeel === 'afgewezen' ? '' : ` (${plek.waarde})`}.`, reden);
-  uit.poort = magDefinitief(bundel, null, uit);
+  uit.poort = magDefinitief(uit);
   return uit;
 }

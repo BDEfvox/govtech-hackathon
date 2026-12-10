@@ -10,7 +10,7 @@ Is de wachtrij leeg, dan staat er per dossier of het definitief kan worden, of w
 Kantoor besloot, maakt het dossier definitief en opent het sjabloon. Niet voor de ambtenaar.
 
 **Openen.** Dubbelklik `index.html`, of open het via een lokale server vanuit de hoofdmap. Geen bouwstap.
-**Bewijs.** `node schermen/werkbank/doorloop.mjs`: 105 controles, 1280 via server met toetsen en 390 via `file://` met klikken; de eindstand is teken voor teken gelijk aan de kern in Node, ook bij een tweede doorloop met andere uitkomsten.
+**Bewijs.** `node schermen/werkbank/doorloop.mjs`: 249 controles, 1280 via server met toetsen en 390 via `file://` met klikken; de eindstand is teken voor teken gelijk aan de kern in Node, ook bij een tweede doorloop met andere uitkomsten.
 
 ## Principes uit `docs/onderzoek/ontwerp/linear-primer-werkbank.md` en waar ze zitten
 - **1, vaste uitkomsten:** lijst links (320 px) met *Open* en *Afgehandeld*; goedkeuren, afwijzen, andere tekst.
@@ -26,14 +26,16 @@ Kantoor besloot, maakt het dossier definitief en opent het sjabloon. Niet voor d
 - **Maten:** tekst 15 px, leestekst 16 px, leeskolom 670 px, radius 6 px, knop 32 px, label 20 px, status en stip 32 px, kleuren uit het startpakket. Afwijking: groen en geel zijn donkerder, voor contrast van minstens 4,5:1.
 - **Niet overgenomen:** bulk goedkeuren, cijfertoetsen, donker als standaard (donker volgt wel het systeem).
 
-## De maat (door het script geteld, standaardtaak: zes besluiten, dossier definitief, sjabloon open)
+## De maat (door het script geteld, standaardtaak: 22 besluiten, dossier definitief, sjabloon open)
+Sinds de integratie maakt de kern van een Wetwacht-signaal één zaak per geraakte eis. De voorbeeldwachtrij heeft daardoor 22 open zaken (drie van ambtenaren, negentien van Wetwacht) in plaats van zes; de maat is navenant groter.
 | Breedte | Toestanden | Klikken | Toetsaanslagen | Woorden te lezen |
 |---|---|---|---|---|
-| 1280, toetsenbord | 17 | 3 | 592, waarvan 440 voor de zes redenen | 2079 |
-| 390, klikken | 17 | 20 | 569 | 2069 |
+| 1280, toetsenbord | 49 | 3 | 1507, waarvan 1307 voor de redenen | 4900 |
+| 390, klikken | 49 | 52 | 1436 | 4858 |
 
 ## Wat nog niet af is
-- "Terug met een vraag", uitstellen en een besluit herzien: de kern kent ze niet, dus het scherm biedt ze niet aan.
+- "Terug met een vraag" kent de kern nu wel (`besluitKantoor` met uitkomst `terug-met-vraag`); het scherm biedt het nog niet aan. Uitstellen en een besluit herzien kent de kern niet.
+- Een signaal dat negen eisen raakt, geeft negen zaken met hetzelfde signaal. In één keer afwijzen voor alle eisen van een signaal kan niet.
 - De stand wordt niet bewaard (herladen begint opnieuw) en het scherm bezorgt elk besluit zelf meteen bij de dossiers.
 - Twee signalen komen uit `wetwacht/demo`; het derde is een voorbeeld in dezelfde vorm. Namen en redenen zijn verzonnen.
 - Eisteksten zonder tender toont de kern ingevuld ("Opdrachtgever", niveau 2); een signaal dat meer eisen raakt, kan één eis een nieuwe tekst geven.

@@ -3,7 +3,7 @@
 De kern (`kern/`) over HTTP. De API voegt geen regels toe en telt niets: een dossier, document of export uit de API is
 byte-gelijk aan wat een scherm met `Kern` in de browser uitrekent bij dezelfde invoer, bronnen en `wanneer`.
 Vormen: `kern/typen.js`. Functies en foutcodes: `kern/index.js`. Code: `src/dossier-api.js`; de kern komt alleen binnen
-via `src/kern-ingang.js` (nu de voorlopige kern). Deze API staat los van `/api/meetbaar` uit `CONTRACT.md`.
+via `src/kern-ingang.js` (`kern/index.js`). Deze API staat los van `/api/meetbaar` uit `CONTRACT.md`.
 Concept, opgesteld met hulp van AI; geen juridisch advies.
 
 **Er is geen aanmelding.** Naam en rol komen uit het verzoek en worden niet gecontroleerd: iedereen die de API kan
@@ -41,7 +41,13 @@ een meegestuurde `wanneer` wordt genegeerd. Elke POST stuurt een JSON-object.
 - `meetbaar` zoekt in het bronnencorpus van `systeem/data/corpus.json`. Met `bronnen` komen er documenten van de inkoper
   bij: `[{ id, titel, soort: "inkoper", passages: [{ plaats, tekst }] }]`. Een andere soort wordt geweigerd, omdat de soort
   de zekerheid bepaalt. De documenten zelf worden niet bewaard; een gevonden citaat staat wel in het dossier.
-- `docx` weigert de voorlopige kern nog (`vorm-niet-beschikbaar`).
+- `vorm=docx` geeft een Word-bestand (bytes); de andere vormen zijn tekst.
+- `naar-kantoor` neemt naast `door` ook `antwoorden` aan (`[{ zaakId, antwoord }]`): het antwoord van de indiener op een
+  vraag die het Kantoor terugstuurde (`uitkomst: "terug-met-vraag"` bij een besluit).
+- Een eis die alleen voor deze tender is weggehaald, gaat bij `naar-kantoor` mee als zaak `ter-kennisname`. Die zaak houdt
+  `definitief` niet tegen; het Kantoor kan er alleen kennis van nemen (`goedgekeurd`, met `bereik: "bibliotheek"` vervalt
+  de eis voor iedereen). Een zaak over een ingetrokken wijziging krijgt bij de volgende `naar-kantoor` de status
+  `ingetrokken`; een besluit daarover geeft 409 `zaak-ingetrokken`.
 
 ## Fouten
 
@@ -51,7 +57,7 @@ een meegestuurde `wanneer` wordt genegeerd. Elke POST stuurt een JSON-object.
 |---|---|
 | 400 | Het verzoek klopt niet: elke `KernFout` die niet hieronder staat, plus `verzoek-ongeldig`, `id-ongeldig`, `bronnen-ongeldig`, `signalen-ongeldig`, `ongeldig-pad` |
 | 404 | `onbekend-pad`, `dossier-onbekend` |
-| 409 | De stand laat het niet toe: `dossier-definitief`, `poort-dicht` (redenen in `details`), `al-besloten`, `geen-voorstel`, `dossier-onleesbaar`, `dossier-bestaat` |
+| 409 | De stand laat het niet toe: `dossier-definitief`, `poort-dicht` (redenen in `details`), `al-besloten`, `geen-voorstel`, `dossier-onleesbaar`, `dossier-bestaat`, `al-aangevraagd`, `vraag-staat-open`, `geen-open-vraag` |
 | 500 | `interne-fout` |
 
 Ongeldige JSON (400) en een te groot verzoek (413) vangt de server af vóór de API; die houden de vorm uit `CONTRACT.md`
@@ -80,5 +86,5 @@ Dezelfde opslag als de meetbaar-stroom (bestanden in `data/sessies/`, in de Work
   maar die grens geldt daar niet.
 - Het gratis Workers-plan staat 50 externe aanroepen per verzoek toe. Zijn er meer gevulde plekken, dan mislukken de
   signalen daarna en staat dat in het logboek; vraag ze dan per groep met `eisIds`.
-- **Niet publiceren zolang `src/kern-ingang.js` op de voorlopige kern staat.** Die laadt de gegevensbestanden uit
-  `site/js`, met daarin SVB- en ATLAS-velden (`INTERN.md` regel 4). Ze komen niet in de antwoorden, wel in de Worker.
+- De kern laadt alleen haar eigen gegevensbundel (`kern/gegevens/bundel.js`), zonder SVB- en ATLAS-velden (`INTERN.md`
+  regel 4); een test in `kern/test/` bewaakt dat.

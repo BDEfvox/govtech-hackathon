@@ -39,6 +39,7 @@ def proef():
         'correcties': [c for c in copy.deepcopy(ECHT['correcties']) if c['pad'].startswith('matrix.')],
         'koppelingen': {'families': {'fam': ['proef']}, 'bekende_verschillen': [],
                         'voorbeelden': {'c1': {'naam': 'n', 'organisatie': 'o', 'organisatieSoort': 'gemeente'}}},
+        'sjabloon': {'overeenkomst': copy.deepcopy(ECHT['sjabloon']['overeenkomst'])},
     }
 
 
@@ -56,8 +57,9 @@ def test_proefinvoer_bouwt_zonder_svb_en_atlas():
     b = bb.stel_samen(proef(), [])
     assert b['versie'].startswith('2026-01-02.')
     assert 'svb' not in b['eisen'][0] and 'atlas' not in b['soorten']['proef'] and 'atlas_vloer' not in b['matrix']
-    assert b['eisen'][0]['plekken'] == [{'lid': 0, 'label': 'aantal', 'grootheid': None}]
+    assert 'plekken' not in b['eisen'][0]   # de kern herkent de open plekken zelf (eisen.js, meetregels.js)
     invoer = b['voorbeelden'][0]['invoer']
+    assert invoer['extraTendersoorten'] == []
     assert invoer['gegevens']['identificatienummer'] == invoer['gegevens']['persoonsgegevens'] == 'ja'
     assert invoer['gegevens']['bijzonder'] == 'nee'
     assert invoer['scope'] == {'leveringsmodel': ['saas'], 'applicaties': None, 'toegangLeverancier': 'weet-ik-niet',
@@ -153,3 +155,14 @@ def test_gegevenssoort_met_een_andere_d_dan_haar_regel():
 def test_de_gecommitte_bundel_is_bij():
     for naam, tekst in bb.als_bestanden(bb.stel_samen(ECHT, BESTANDEN)).items():
         assert (bb.UIT / naam).read_text(encoding='utf-8') == tekst, naam
+
+
+def test_bron_wordt_gesplitst_in_openbaar_en_intern():
+    splits = bb.splits_bron
+    assert splits('AVG art. 28 lid 3; ESB eis 52; redteam 9 dec 2026 (contracten-A, contracten-B) (contracten-A M28)') == (
+        'AVG art. 28 lid 3; Aanbestedingsleidraad ESB (Hilversum), eis 52', 'redteam 9 dec 2026 (contracten-A, contracten-B) (contracten-A M28)')
+    assert splits('Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd') == (
+        '', 'Eigen afleiding uit het redteam-onderzoek van 9 december 2026; geen wetsartikel gecontroleerd')
+    assert splits('redteam 9 dec 2026 (a, b); contracten-A M1; eisen.md N-3; AVG art. 48 (Buitenlands Bevel)') == (
+        'AVG art. 48 (Buitenlands Bevel)', 'redteam 9 dec 2026 (a, b); contracten-A M1; eisen.md N-3')
+    assert splits('Wet open overheid art. 2.1, 3.1 en 5.1') == ('Wet open overheid art. 2.1, 3.1 en 5.1', '')

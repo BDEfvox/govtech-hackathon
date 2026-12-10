@@ -21,5 +21,10 @@ stap() {
 stap "systeem" sh -c 'cd systeem && uit=$(node --test 2>&1) && { echo "$uit" | grep -E "^ℹ (tests|pass|fail)" | tr "\n" " "; echo; } || { echo "$uit" | grep -v "^✔"; exit 1; }'
 stap "site" node site/tests/alles.js
 stap "python" "$PY" -m pytest -q -p no:cacheprovider contracten seal-formule wetwacht levensvatbaarheid
+# De kern: de eigen tests (Node), de bouwstap van de gegevensbundel (Python) en of bundel en dist/kern.js bij zijn.
+stap "kern" sh -c 'uit=$(PYTHON="$0" node --test kern/test/ 2>&1) && { echo "$uit" | grep -E "^ℹ (tests|pass|fail)" | tr "\n" " "; echo; } || { echo "$uit" | grep -v "^✔"; exit 1; }' "$PY"
+stap "kern-bundel" sh -c '"$0" -m pytest -q -p no:cacheprovider kern/test/test_bundel.py kern/test/test_export.py && "$0" kern/bouw_bundel.py --controleer && node kern/bundel.mjs --controleer' "$PY"
+# De scenario's (kern/test/scenarios): de kern moet elk meegeteld scenario halen, of er staat bij waarom niet.
+stap "scenario's" sh -c 'uit=$(node kern/test/draai-scenarios.mjs --systeem kern --eis kern 2>&1) && echo "$uit" | tail -1 || { echo "$uit" | grep -B1 -A2 "GEFAALD\|MEETLAT\|--eis"; exit 1; }'
 [ "$1" = "--doorklik" ] && stap "doorklik" sh -c 'cd systeem && node scripts/doorklik-site.mjs | tail -3'
 exit $fout

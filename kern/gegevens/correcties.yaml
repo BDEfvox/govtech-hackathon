@@ -3,11 +3,14 @@
 #   pad       soorten.<id>.<veld> (kd-per-soort.yaml) of matrix.<sleutel> (matrix-k-d.yaml en d_per_gegevenssoort)
 #   was       de waarde in de bron; null betekent: de sleutel bestaat nog niet. Klopt dit niet, dan faalt de bouw.
 #   wordt     de waarde in de bundel
+#   id, brontekst   (optioneel) voor een bewuste afwijking van de bron: een eigen nummer en de letterlijke tekst van de bron
 # Is een bron hersteld, haal de correctie dan weg.
 # Bewust niet opgenomen (besluit van de eigenaar of de rapporten spreken elkaar tegen):
 #   - verzwaring bij fys-woz (k-per-tendersoort.md FOUT 4 tegenover matrix-model.md bevinding 10, een open besluit)
 #   - b 2 -> 3 bij 13 soorten (matrix-model.md bevinding 7; k-per-tendersoort.md vindt K1 bij 12 ervan goed)
 #   - D4 voor burgerzaken en meldkamer (matrix-model.md bevinding 2)
+#   - K4 voor rijk-uitkeringen (k-per-tendersoort.md FOUT 3; hetzelfde rapport noemt K3 goed te verdedigen; scenario T15,
+#     een open besluit; eis en streefniveau zijn in beide gevallen 3 en 4)
 - pad: soorten.ict-m365.d
   was: 2
   wordt: 3
@@ -339,24 +342,6 @@
     kan verstoren of onveilig kan maken.'
   reden: De onderbouwing past bij de nieuwe K en de nieuwe D.
   bevinding: docs/controles/k-per-tendersoort.md, FOUT 2; docs/controles/d-per-gegevenssoort.md hoofdstuk 3
-- pad: soorten.rijk-uitkeringen.stap0
-  was: kern
-  wordt: kritiek
-  reden: Het eigen anker noemt betalingen van uitkeringen K4; de familie uitkeringen ook.
-  bevinding: docs/controles/k-per-tendersoort.md, FOUT 3
-- pad: soorten.rijk-uitkeringen.b
-  was: 4
-  wordt: 5
-  reden: Het eigen anker noemt betalingen van uitkeringen K4; de familie uitkeringen ook.
-  bevinding: docs/controles/k-per-tendersoort.md, FOUT 3
-- pad: soorten.rijk-uitkeringen.onderbouwing
-  was: 'Afgeleid uit de kalibratie: de dienst kan hooguit een dag zonder, is pas na meer dan een jaar te vervangen,
-    bevat zware gegevens zoals BSN in bulk of bijzondere persoonsgegevens.'
-  wordt: 'Betalingen van levensonderhoud (anker K4): op een betaaldag kan de dienst geen uur uitvallen en er is
-    geen betrouwbare noodoplossing. Niet formeel aangewezen als vitaal. Pas na meer dan een jaar te vervangen. BSN
-    in bulk en financiele gegevens.'
-  reden: De onderbouwing past bij de nieuwe K.
-  bevinding: docs/controles/k-per-tendersoort.md, FOUT 3
 - pad: matrix.d_per_gegevenssoort.financieel
   was: null
   wordt: 3
@@ -377,9 +362,16 @@
   wordt: 3
   reden: Een eigen D-regel was zonder gegevenssoort niet te bereiken.
   bevinding: docs/controles/d-per-gegevenssoort.md paragraaf 2.3; docs/controles/matrix-model.md 6l
-- pad: matrix.onbekend
+- id: AFW-R11
+  pad: matrix.onbekend
   was: null
   wordt: per-vraag
-  reden: '''weet ik niet'' rekent met de hoogste waarde die dat antwoord kan opleveren; de andere keuze is ''altijd-hoogste''.
-    Vraagt een ja van de eigenaar.'
-  bevinding: kern/ONTWERP.md paragraaf 7; docs/controles/matrix-model.md bevinding 3
+  brontekst: 'seal-formule/matrix-k-d.yaml regel 51, regel D-TWIJFEL: "Weet-ik-niet of antwoord ontbreekt: voorlopig
+    D4 en melding ''twijfel''; het uitzoeken is aan de proceseigenaar."'
+  reden: 'Bewust anders dan de bron (scenario R11). De kern rekent per vraag met de hoogste klasse die dat antwoord nog
+    kan geven: levensgevaar of staatsgeheim onbekend telt als D4, een onbekend antwoord op "openbaar" terwijl een andere
+    vraag al "ja" is verandert niets. Dat is nooit lager dan de echte waarde en zegt welke vraag de uitkomst draagt. Een
+    dossier waarin niets is beantwoord komt onder beide regels op D4. De andere keuze is ''altijd-hoogste'' (de letterlijke
+    brontekst). Open besluit voor de eigenaar.'
+  bevinding: kern/ONTWERP.md paragraaf 7; docs/controles/matrix-model.md bevinding 3; kern/test/scenarios/02-matrixregels.json
+    R11

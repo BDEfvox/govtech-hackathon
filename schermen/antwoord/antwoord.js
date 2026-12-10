@@ -571,8 +571,8 @@
       foutblok('kantoor'),
       verstuurd.length ? [h('h3', {}, 'Bij het Kantoor'), h('ul', {}, verstuurd.map(function (z) {
         return h('li', { 'data-zaak': z.id, 'data-zaakstatus': z.status }, h('strong', {}, leesbaar(z.soort)), ' · zaak ' + z.id + ' · ',
-          h('span', { class: z.status === 'open' ? 'chip warn' : 'chip' }, z.status === 'open' ? 'wacht op besluit' : z.besluit.uitkomst),
-          h('div', { class: 'stil klein' }, z.status === 'open' ? z.voorstel.reden : z.besluit.reden));
+          h('span', { class: z.status === 'open' && z.soort !== 'ter-kennisname' ? 'chip warn' : 'chip' }, z.status === 'ingetrokken' ? 'ingetrokken' : z.status !== 'open' ? z.besluit.uitkomst : z.soort === 'ter-kennisname' ? 'geldt al' : 'wacht op besluit'),
+          h('div', { class: 'stil klein' }, z.besluit ? z.besluit.reden : z.voorstel.reden));
       }))] : null,
       !nieuw.length && !verstuurd.length ? h('p', {}, 'Er is niets om te versturen.') : null);
   }

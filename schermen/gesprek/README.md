@@ -6,7 +6,7 @@ wat het antwoord deed; pas Enter of "Verder" gaat door. "Weet ik niet" is een ge
 Daarna: overzicht met "Wijzig" per antwoord, de eisen, het Kantoor en het contract, in dezelfde rustige stijl.
 
 **Openen.** Dubbelklik `index.html`, of via een server vanuit de hoofdmap. Toetsen: J / N / W of cijfers, Enter = verder.
-**Bewijs.** `node schermen/gesprek/doorloop.mjs [--fotos]` (Chrome; vergelijkt met `kern/voorlopig-node.js`).
+**Bewijs.** `node schermen/gesprek/doorloop.mjs [--fotos]` (Chrome; vergelijkt met `kern/index.js`).
 
 **Toegepast uit `docs/onderzoek/ontwerp/gesprek-een-vraag-tegelijk.md`**
 - 1, 2: één vraag per scherm met eigen adres (`#vraag=…`); elk antwoord meteen bewaard.
@@ -19,10 +19,10 @@ Daarna: overzicht met "Wijzig" per antwoord, de eisen, het Kantoor en het contra
   op de telefoon heeft de uitkomstkop 12px marge (32px liet te weinig breedte over voor één regel).
 
 **Maat tot het contract** (standaardtaak, inclusief één antwoord wijzigen, afgevallen eisen bekijken, een eis toevoegen en weghalen)
-- 21 toestanden. Toetsenbord (1280): 209 getypte tekens, 39 antwoordtoetsen en Enter, 105 keer Tab, 0 klikken.
-- Telefoon (390): 40 tikken en 209 getypte tekens.
-- Woorden: 2194, waarvan 317 eisentitels (per toestand het meeste dat in kop, vraag en onderbalk zichtbaar was, opgeteld).
-  Mediaan per vraagscherm: 68.
+- 26 toestanden (de kern vraagt elf soorten gegevens). Toetsenbord (1280): 209 getypte tekens, 49 antwoordtoetsen en Enter, 105 keer Tab, 0 klikken.
+- Telefoon (390): 50 tikken en 209 getypte tekens.
+- Woorden: 2424, waarvan 317 eisentitels (per toestand het meeste dat in kop, vraag en onderbalk zichtbaar was, opgeteld).
+  Mediaan per vraagscherm: 57.
 
 **Nog niet af**
 - Open plekken zijn hier niet in te vullen (ze blijven `[INVULLEN]`): `maakMeetbaar`/`beoordeelPlek` niet gebruikt.

@@ -5,10 +5,7 @@
 //
 //   node kern/bundel.mjs                 schrijft kern/dist/kern.js
 //   node kern/bundel.mjs --controleer    faalt (exitcode 1) als kern/dist/kern.js niet bij is
-//   node kern/bundel.mjs --ingang index.js   bundelt de echte kern in plaats van de voorlopige
-//
-// De ingang is nu voorlopig.js (met de scripts uit site/js ervoor). Zodra de echte kern klaar is,
-// wordt de standaard-ingang index.js; schermen merken daar niets van.
+//   node kern/bundel.mjs --ingang x.js   bundelt een andere ingang dan index.js (voor een proef)
 //
 // Wat de bundelaar begrijpt (en wat modules in kern/ dus mogen gebruiken):
 //   import { a, b as c } from './x.js';     import * as X from './x.js';
@@ -20,13 +17,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OUDE_SCRIPTS } from './oude-scripts.js';
 
 const KERN = path.dirname(fileURLToPath(import.meta.url));
 const UIT = path.join(KERN, 'dist', 'kern.js');
 const args = process.argv.slice(2);
-const ingangNaam = args.includes('--ingang') ? args[args.indexOf('--ingang') + 1] : 'voorlopig.js';
-const metOudeScripts = ingangNaam === 'voorlopig.js';
+const ingangNaam = args.includes('--ingang') ? args[args.indexOf('--ingang') + 1] : 'index.js';
 
 const modules = new Map();   // sleutel (pad binnen kern/) -> omgezette broncode
 const bezig = new Set();
@@ -79,10 +74,6 @@ const delen = [
   '// GEGENEREERD door kern/bundel.mjs uit kern/' + ingangNaam + '. Niet met de hand wijzigen: draai `node kern/bundel.mjs`.',
   '// Zet globalThis.Kern: het publieke oppervlak van de kern (zie kern/index.js).',
 ];
-if (metOudeScripts) {
-  delen.push('// Voorlopige kern: hieronder staan eerst de scripts uit site/js waar zij op rust (ze zetten globalThis.CS).');
-  OUDE_SCRIPTS.forEach((n) => { delen.push('/* ---- site/js/' + n + '.js ---- */', fs.readFileSync(path.join(KERN, '..', 'site', 'js', n + '.js'), 'utf8').trimEnd()); });
-}
 delen.push('(function () {', '"use strict";', 'var __m = {};');
 for (const [naam, code] of modules) delen.push('/* ---- kern/' + naam + ' ---- */', code);
 delen.push('globalThis.Kern = __m[' + JSON.stringify(ingang) + '];', '})();', '');

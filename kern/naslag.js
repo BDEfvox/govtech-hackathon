@@ -16,12 +16,22 @@ const ASSEN = [1, 2, 3, 4];
 // De open vragen bij wettelijke voorwaarden: de voorwaarden die de selectie niet zelf uit de gegevens afleidt.
 function voorwaarden(bundel) {
   const afgeleid = bundel.selectie.voorwaarden_afgeleid, vragen = new Map();
-  bundel.eisen.forEach(({ wettelijk }) => {
+  bundel.eisen.forEach(({ id: eisId, wettelijk }) => {
     const id = wettelijk.voorwaarde;
-    if (id && !(id in afgeleid) && !vragen.has(id)) vragen.set(id, bundel.teksten.voorwaarden[id] || wettelijk.voorwaardetekst);
+    if (!id || id in afgeleid) return;
+    if (!vragen.has(id)) vragen.set(id, { tekst: bundel.teksten.voorwaarden[id] || wettelijk.voorwaardetekst, eisen: [] });
+    vragen.get(id).eisen.push(eisId);
   });
-  return [...vragen].map(([id, vraag]) => ({ id, vraag }));
+  // De tekst is een vraag (ja, nee of weet ik niet) met de toelichting apart: de zin met het vraagteken is de vraag.
+  return [...vragen].map(([id, { tekst, eisen }]) => {
+    const zinnen = String(tekst).match(/[^.?!]+[.?!]+(\s|$)/g)?.map((z) => z.trim()) || [String(tekst)];
+    const vraag = zinnen.find((z) => z.endsWith('?')) || zinnen[0];
+    return { id, vraag, toelichting: zinnen.filter((z) => z !== vraag).join(' '), eisen };
+  });
 }
+
+// De korte naam van een tendersoort: de naam zonder de toelichting tussen haakjes aan het eind.
+const kort = (naam) => naam.replace(/\s*\([^()]*\)\s*$/, '');
 
 /**
  * @param {Object} bundel
@@ -31,30 +41,41 @@ export function naslag(bundel) {
   const { matrix, teksten: { namen } } = bundel;
   return {
     bundel: bundel.versie,
-    tendersoorten: Object.entries(bundel.soorten).map(([id, s]) => ({ id, naam: s.naam, groep: s.groep, K: kVan(matrix, s).K, D: s.d })),
+    tendersoorten: Object.entries(bundel.soorten).map(([id, s]) => ({ id, naam: s.naam, kort: kort(s.naam), groep: s.groep, K: kVan(matrix, s).K, D: s.d })),
     gegevenssoorten: bundel.gegevenssoorten.map((g) => ({ id: g.id, naam: g.naam, voorbeeld: g.voorbeeld, D: g.d })),
-    scopes: Object.entries(bundel.selectie.scopes).map(([id, s]) => ({ id, naam: s.omschrijving })),
+    scopes: Object.entries(bundel.selectie.scopes).map(([id, s]) => ({ id, naam: s.omschrijving, kort: bundel.teksten.kort.scopes[id] || s.omschrijving })),
     voorwaarden: voorwaarden(bundel),
     matrix: ASSEN.map((k) => ({
       k, naam: namen.k[k],
       cellen: ASSEN.map((d) => { const { eis, streef } = celVan(matrix, k, d); return { d, eis, streef }; }),
     })),
-    namen: { k: { ...namen.k }, d: { ...namen.d }, niveau: { ...namen.niveau } },
-    eisen: bundel.eisen.map(({ id, titel, hoofdstuk }) => ({ id, titel, hoofdstuk })),
+    namen: { k: { ...namen.k }, d: { ...namen.d }, niveau: { ...namen.niveau }, seal: { ...namen.seal } },
+    begrippen: bundel.teksten.begrippen.map((b) => ({ ...b })),
+    // De bibliotheek zoals zij is: de ruwe tekst ({{…}} en [INVULLEN: …] nog niet ingevuld) en waar de eis voor geldt.
+    eisen: bundel.eisen.map((e) => ({ id: e.id, titel: e.titel, hoofdstuk: e.hoofdstuk, tekst: [...e.tekst], niveaus: [...e.niveaus],
+      tendersoorten: e.tendersoorten ? [...e.tendersoorten] : null, vorm: e.vorm, bron: e.bron || bundel.teksten.bron.eigen_afleiding, bronOpenbaar: !!e.bron })),
     voorbeelden: JSON.parse(JSON.stringify(bundel.voorbeelden)),
   };
 }
 
 const plat = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-// De woorden in de (platte) tekst die op een van de trefwoorden passen, elk één keer.
+// Staat vlak voor het woord een ontkenning ("geen BSN", "zonder bijzondere persoonsgegevens")? Dan sluit de tekst het uit.
+// Alleen 'geen' en 'zonder': 'niet' staat te vaak in een zin die juist insluit ("niet alleen BSN maar ook …").
+const ONTKENNING = /\b(geen|zonder)(\s+[a-z0-9-]+){0,2}\s+$/;
+
+// De woorden in de (platte) tekst die op een van de trefwoorden passen, elk één keer. `ja`: genoemd; `nee`:
+// genoemd met een ontkenning ervoor (de ontkenning staat erbij).
 function treffers(trefwoorden, tekst) {
-  const uit = new Set();
+  const ja = new Set(), nee = new Set();
   trefwoorden.forEach((t) => {
     const patroon = t.replace(/\*$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (t.endsWith('*') ? '\\w*' : '');
-    for (const m of tekst.matchAll(new RegExp('\\b' + patroon + '\\b', 'g'))) uit.add(m[0]);
+    for (const m of tekst.matchAll(new RegExp('\\b' + patroon + '\\b', 'g'))) {
+      const ervoor = ONTKENNING.exec(tekst.slice(Math.max(0, m.index - 40), m.index));
+      if (ervoor) nee.add((ervoor[0] + m[0]).replace(/\s+/g, ' ').trim()); else ja.add(m[0]);
+    }
   });
-  return [...uit];
+  return { ja: [...ja], nee: [...nee] };
 }
 
 // De woordstam zoals kern/bouw_bundel.py en site/js/herkenning.js die bepalen.
@@ -94,15 +115,17 @@ function tendersoorten(bundel, tekst) {
  * @returns {Voorstel}
  */
 export function stelVoor(bundel, omschrijving) {
-  const tekst = plat(omschrijving), uit = { tendersoorten: [], gegevens: {}, meldingen: [] };
+  const tekst = plat(omschrijving), uit = { tendersoorten: [], gegevens: {}, uitgesloten: {}, antwoorden: {}, meldingen: [] };
   if (!tekst.trim()) return uit;
   uit.tendersoorten = tendersoorten(bundel, tekst);
   bundel.gegevenssoorten.forEach((g) => {
-    const woorden = treffers(g.trefwoorden, tekst);
-    if (woorden.length) uit.gegevens[g.id] = woorden;
+    const { ja, nee } = treffers(g.trefwoorden, tekst);
+    // Genoemd is een voorstel 'ja'. Alleen als de tekst de soort uitsluitend met een ontkenning noemt, is het voorstel 'nee'.
+    if (ja.length) { uit.gegevens[g.id] = ja; uit.antwoorden[g.id] = 'ja'; }
+    else if (nee.length) { uit.uitgesloten[g.id] = nee; uit.antwoorden[g.id] = 'nee'; }
   });
   bundel.herkenning.botsingen.forEach((b) => {
-    const woorden = treffers(b.trefwoorden, tekst);
+    const woorden = treffers(b.trefwoorden, tekst).ja;
     if (!woorden.length) return;
     uit.meldingen.push({ code: 'richtlijn-botst', ernst: 'let-op', veld: 'omschrijving',
       tekst: 'Uw omschrijving noemt "' + woorden.join('", "') + '". ' + b.tekst });

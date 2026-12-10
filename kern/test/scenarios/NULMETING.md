@@ -1,18 +1,195 @@
 # Nulmeting: de scenario's tegen het oude systeem
 
 Dit bestand is gemaakt door `node kern/test/draai-scenarios.mjs --nulmeting`; wijzig het niet met de hand.
-Stand van de oude code: `5cab713 Merge branch 't3/refactor-meetbaar-metis' into t3/codebase-refactor-organization`. Gedraaid zonder taalmodel en zonder netwerk.
+Stand van de oude code: `9e95dfa Kern: scenario's oud tegen kern, voorbeeld-Kantoor, ter kennisname, afwijking R11`. Gedraaid zonder taalmodel en zonder netwerk.
 
 ## Uitkomst per systeem
 
 - oud-site (wizard): 57 van 95 geslaagd (60%), 38 gefaald waarvan 2 "bestaat niet", 25 niet meegeteld
 - oud-site (eenvoudige site): 62 van 94 geslaagd (66%), 32 gefaald waarvan 7 "bestaat niet", 26 niet meegeteld
 - oud-systeem: 7 van 14 geslaagd (50%), 7 gefaald waarvan 2 "bestaat niet", 106 niet meegeteld
-- kern: 0 van 108 geslaagd (0%), 108 gefaald waarvan 108 "bestaat niet", 12 niet meegeteld
+- kern: 104 van 108 geslaagd (96%), 4 gefaald waarvan 2 "bestaat niet" en 4 met een verklaring, 12 niet meegeteld
 
 Een scenario telt voor een systeem alleen mee als het over dat systeem gaat. "Bestaat niet" betekent: het systeem heeft de functie niet; dat telt als gefaald. Scenario's met `besluit-eigenaar` tellen nergens mee.
 
-De kern staat op deze branch nog niet (`kern/index.js` ontbreekt); elk scenario telt daar dus als "bestaat niet". Zie README.md, "Het koppelstuk kern".
+De regel over de kern hierboven is de stand van `kern/index.js` op het moment van draaien; de uitkomst per scenario staat onder "Na integratie".
+
+## Na integratie: het oude systeem tegenover de kern
+
+De kern haalt 104 van de 108 scenario's die meetellen. 4 haalt zij niet; bij elk daarvan staat hieronder waarom. 11 scenario's wachten op een besluit van de eigenaar en tellen nergens mee.
+
+Door een oud systeem gehaald en door de kern niet:
+
+- **R11** (oud-site (wizard), oud-site (eenvoudige site)): bewust anders. De kern rekent per vraag met de hoogste klasse die dat antwoord nog kan geven (levensgevaar of staatsgeheim onbekend: D4; "openbaar" onbekend terwijl een andere vraag al ja is: verandert niets). Dat is nooit lager dan de echte waarde. Een dossier waarin niets is beantwoord komt onder beide regels op D4 (kern/test/niveau.test.js). Zichtbaar als afwijking AFW-R11 in kern/gegevens/correcties.yaml; open besluit voor de eigenaar.
+- **R12** (oud-site (wizard), oud-site (eenvoudige site)): wacht op besluit. De grens van 1.000 personen met een BSN hangt aan besluit R14 (telt die grens ook op het scherm?). Tot dan heeft de kern geen invoer voor het aantal personen en telt elk BSN als D3.
+- **R13** (oud-site (wizard), oud-site (eenvoudige site)): wacht op besluit. Zie R12: de grens van 1.000 personen met een BSN wacht op besluit R14.
+- **S09** (oud-systeem): telt voor de kern niet mee: de kern draait zonder taalmodel; er is geen nepmodel om te melden
+
+Nieuw gehaald (geen enkel oud systeem haalde ze): 33 scenario's (N09, N10, N11, N18, R06, R07, R16, E10, C05, C07, C08, A07, A14, A17, S05, S06, S10, H02, H03, H04, H06, H08, X08, T02, T03, T04, T06, T07, T09, T11, T12, T13, T14).
+
+| Systeem | Geslaagd | Telt mee |
+|---|---|---|
+| oud-site (wizard) | 57 | 95 |
+| oud-site (eenvoudige site) | 62 | 94 |
+| oud-systeem | 7 | 14 |
+| kern | 104 | 108 |
+
+### Wat de kern niet haalt, en waarom
+
+- **R11. "Weet ik niet" op een V-vraag rekent met de hoogste waarde.** Bewust anders: De kern rekent per vraag met de hoogste klasse die dat antwoord nog kan geven (levensgevaar of staatsgeheim onbekend: D4; "openbaar" onbekend terwijl een andere vraag al ja is: verandert niets). Dat is nooit lager dan de echte waarde. Een dossier waarin niets is beantwoord komt onder beide regels op D4 (kern/test/niveau.test.js). Zichtbaar als afwijking AFW-R11 in kern/gegevens/correcties.yaml; open besluit voor de eigenaar.
+- **R12. BSN van meer dan 1.000 personen is D3.** Wacht op besluit: De grens van 1.000 personen met een BSN hangt aan besluit R14 (telt die grens ook op het scherm?). Tot dan heeft de kern geen invoer voor het aantal personen en telt elk BSN als D3.
+- **R13. BSN van precies 1.000 personen valt nog onder de grens.** Wacht op besluit: Zie R12: de grens van 1.000 personen met een BSN wacht op besluit R14.
+- **S04. Elke open plek in de gekozen eisen is bekend bij de meetregels.** Nog niet gebouwd: Voor de overige open plekken (zoals "aantal", "bedrag" of "datum" zonder vaste betekenis) is geen openbare bron die een meetregel draagt; ze blijven eerlijk open en de ambtenaar vult ze zelf in. Er komen geen meetregels bij zonder bron.
+
+### Wacht op een besluit van de eigenaar
+
+- **N12. Onbekende soort inkoop: welk niveau rekent het systeem voor?** De matrixtekst spreekt zichzelf tegen (docs/controles/matrix-model.md:136) en de code volgt een derde lijn. De keuze: A: geen niveau, of B: overal de hoogste waarde, dus eis 4, of C: K4 met D2, dus eis 3 en streef 4. De kern volgt nu: C: K4 met D2, dus eis 3 en streef 4.
+- **N16. Gegevens waardoor iemand in levensgevaar kan komen: harde eis 4 of eis 3 met streef 4?** De matrix zegt eis 4; het controlerapport legt de eigenaar voor om levensgevaar eis 3 met streef 4 te geven, omdat geen aanbieder SEAL 4 aantoonbaar haalt. De keuze: A: harde eis 4, of B: eis 3 met streef 4. De kern volgt nu: A: harde eis 4.
+- **N17. Zaaksysteem zonder opgegeven gegevens: 2 of 3?** De tabel per soort en de familietabel geven een zaaksysteem een andere D (BSN in bulk telt in de ene als D2, in de andere als D3). De keuze: A: D2, dus eis 2, of B: D3 (BSN in bulk), dus eis 3. De kern volgt nu: B: D3 (BSN in bulk), dus eis 3.
+- **R14. Eén BSN bij een kleine inkoop: telt de grens van 1.000 personen ook op het scherm?** De regel kent een grens van 1.000 personen; de tabel per gegevenssoort geeft elk BSN D3. Het controlerapport vraagt te kiezen (docs/controles/matrix-model.md:145). De keuze: A: elk BSN is D3, dus eis 3, of B: onder de grens blijft het D2, dus eis 2. De kern volgt nu: A: elk BSN is D3, dus eis 3.
+- **R20. WOZ en gemeentelijke belastingen: geldt de verzwaring voor basisregistraties?** De regeltekst noemt brongegevens van een basisregistratie; in de tabel staat de verzwaring bij WOZ (en bij de BAG-casus) uit. Het ene controlerapport noemt dit een fout, het andere een besluit. De keuze: A: geen verzwaring, eis 2, of B: verzwaring, eis 3. De kern volgt nu: B: verzwaring, eis 3 (de kern past de verzwaring niet toe; eis 3 komt hier uit de D-correctie voor WOZ (D2 naar D3, correcties.yaml), niet uit de verzwaring).
+- **R21. Integriteit 5 (fraude of verkeerde besluiten met grote gevolgen): verandert dat de eis?** Twee regels in hetzelfde document spreken elkaar tegen (docs/controles/matrix-model.md:137). De keuze: A: minstens SEAL 3, of B: de cel verandert niet. De kern volgt nu: B: de cel verandert niet.
+- **C09. BAG Purmerend: niveau 2 of 3?** README, casussen.yaml en de jurytoets zeggen SEAL-2. De eigen regel over de verzwaring voor basisregistraties geeft 3. De wizard komt ook op 3, maar om een andere reden: openbare adreskolommen tellen daar als zware gegevens (zie H04). De keuze: A: SEAL-2, of B: SEAL-3 door de verzwaring voor basisregistraties. De kern volgt nu: A: SEAL-2.
+- **A08. Houden open vragen over wettelijke voorwaarden het sjabloon op concept?** Het voorbeeld zaaksysteem heeft drie open vragen onder "Nog uitzoeken" (docs/controles/werking-site.md:82). De workflow noemt alleen rechtmatigheid als voorwaarde voor definitief; de matrixtekst en het voorgestelde herstel in het controlerapport laten ook een open vraag tegenhouden. Dat de eisen eerst door het Kantoor beoordeeld moeten zijn, staat los hiervan in A17. De keuze: A: een open vraag houdt het sjabloon op concept, of B: alleen rechtmatigheid telt; een open vraag is een waarschuwing. De kern volgt nu: B: alleen rechtmatigheid telt; een open vraag is een waarschuwing.
+- **A16. Mag een concept worden gedownload of afgedrukt terwijl er iets bij het Kantoor ligt?** De pitch en het voorgestelde herstel laten een concept toe; de matrixtekst zegt dat het sjabloon niet geprint kan worden tot het Kantoor beslist. Definitief maken kan in beide lezingen niet (zie A06). De keuze: A: een concept mag, definitief niet, of B: niets afdrukken tot het Kantoor beslist. De kern volgt nu: A: een concept mag, definitief niet.
+- **H10. Zaaksysteem: K2 (hooguit een week) of K3 (hooguit een dag)?** De tabel per soort en de pitch zeggen K2; de matrixtekst noemt "zaaksysteem sociaal domein" als voorbeeld van K3 en een casus op een andere branch rekent met K3. De eis is in beide gevallen 3; de zin die de ambtenaar leest verschilt. De keuze: A: K2, of B: K3. De kern volgt nu: A: K2.
+- **T15. Uitkeringsuitvoering (rijk-uitkeringen): K3 of K4?** Het anker in de matrixtekst noemt "betalingen uitkeringen" bij K4; de tabel geeft K3 en het controlerapport noemt K3 inhoudelijk goed te verdedigen. Voor eis en streefniveau maakt het geen verschil (3 en 4). De keuze: A: K4, zoals het anker zegt, of B: K3, zoals de tabel zegt. De kern volgt nu: B: K3, zoals de tabel zegt.
+
+### Per scenario
+
+| Nr | Scenario | Wizard | Eenvoudige site | Systeem | Kern |
+|---|---|---|---|---|---|
+| | **Van tender naar SEAL-niveau** | | | | |
+| N01 | Zaaksysteem met persoonsgegevens en BSN komt op SEAL 3 met streefniveau 4 | geslaagd | geslaagd | – | geslaagd |
+| N02 | Catering met alleen openbare gegevens komt op de ondergrens 2 | geslaagd | geslaagd | – | geslaagd |
+| N03 | Kaartviewer met open data komt op 2, niet op 1 | geslaagd | geslaagd | – | geslaagd |
+| N04 | Dienst die hooguit een dag kan uitvallen komt op 3, ook met gewone persoonsgegevens | geslaagd | geslaagd | – | geslaagd |
+| N05 | DigiD-koppeling (geen minuut zonder): eis 3 met streefniveau 4 | geslaagd | geslaagd | – | geslaagd |
+| N06 | Staatsgeheim geeft altijd eis 4, ook bij catering | geslaagd | geslaagd | – | geslaagd |
+| N07 | Meerdere gegevenssoorten: de hoogste D telt | geslaagd | geslaagd | – | geslaagd |
+| N08 | De vaste D van de soort gaat niet omlaag door alleen openbare gegevens op te geven | geslaagd | geslaagd | – | geslaagd |
+| N09 | "Weet ik niet" bij de gegevens: rekenen met de hoogste waarde, met melding, en niet definitief | **gefaald** | **bestaat niet** | – | geslaagd |
+| N10 | Een onbekende kolom in de aangeleverde kolomkoppen wordt niet overgeslagen | **gefaald** | – | – | geslaagd |
+| N11 | Onbekende soort inkoop: melding, en het sjabloon kan niet definitief worden | **gefaald** | **bestaat niet** | – | geslaagd |
+| N12 | Onbekende soort inkoop: welk niveau rekent het systeem voor? | besluit-eigenaar | besluit-eigenaar | – | wacht op besluit |
+| N13 | De ambtenaar kan de kritikaliteit niet zelf lager zetten | geslaagd | geslaagd | – | geslaagd |
+| N14 | Een gegevenssoort weghalen die het niveau verlaagt, werkt niet zonder reden en Kantoor | geslaagd | **gefaald** | – | geslaagd |
+| N15 | Afgeschermde adressen tellen als de zwaarste gegevensklasse (D4) | **gefaald** | geslaagd | – | geslaagd |
+| N16 | Gegevens waardoor iemand in levensgevaar kan komen: harde eis 4 of eis 3 met streef 4? | besluit-eigenaar | besluit-eigenaar | – | wacht op besluit |
+| N17 | Zaaksysteem zonder opgegeven gegevens: 2 of 3? | besluit-eigenaar | besluit-eigenaar | – | wacht op besluit |
+| N18 | Gezondheidsgegevens weghalen verlaagt het niveau niet zonder reden en Kantoor | **gefaald** | **gefaald** | – | geslaagd |
+| N19 | De uitleg van het niveau is gewone taal, zonder regelcodes | **gefaald** | geslaagd | – | geslaagd |
+| | **De rekenregels van de matrix K × D** | | | | |
+| R01 | De zestien cellen van de matrix, cel voor cel | geslaagd | geslaagd | – | geslaagd |
+| R02 | De hoogste B-score telt, nooit optellen | geslaagd | geslaagd | – | geslaagd |
+| R03 | Een ondersteunend proces is hooguit K2 (de kantinekassa is geen DigiD) | geslaagd | geslaagd | – | geslaagd |
+| R04 | Een kernproces is hooguit K3 | geslaagd | geslaagd | – | geslaagd |
+| R05 | Wat binnen drie dagen te vervangen is, is hooguit K1 | geslaagd | geslaagd | – | geslaagd |
+| R06 | Formeel aangewezen kritiek is minstens K3, ook bij een korte vervangtijd | **gefaald** | **gefaald** | – | geslaagd |
+| R07 | Een ontbrekend B-antwoord telt als de hoogste waarde | **gefaald** | **gefaald** | – | geslaagd |
+| R08 | Geheim is niet altijd D4: een geheim gemeentelijk besluit is D3 | geslaagd | geslaagd | – | geslaagd |
+| R09 | Alleen openbare gegevens is D1, en het niveau is dan alleen zo hoog als K vraagt | geslaagd | geslaagd | – | geslaagd |
+| R10 | Levensgevaar (V3) is D4 | geslaagd | geslaagd | – | geslaagd |
+| R11 | "Weet ik niet" op een V-vraag rekent met de hoogste waarde | geslaagd | geslaagd | – | **bewust anders** |
+| R12 | BSN van meer dan 1.000 personen is D3 | geslaagd | geslaagd | – | **wacht op besluit** |
+| R13 | BSN van precies 1.000 personen valt nog onder de grens | geslaagd | geslaagd | – | **wacht op besluit** |
+| R14 | Eén BSN bij een kleine inkoop: telt de grens van 1.000 personen ook op het scherm? | besluit-eigenaar | besluit-eigenaar | – | wacht op besluit |
+| R15 | Een wettelijk minimum met vindplaats is de ondergrens | geslaagd | geslaagd | – | geslaagd |
+| R16 | Een wettelijk minimum zonder vindplaats wordt geweigerd | **gefaald** | **gefaald** | – | geslaagd |
+| R17 | Verzwaring (openbare orde, veiligheid, basisregistratie) tilt 2 naar 3 | geslaagd | geslaagd | – | geslaagd |
+| R18 | Verzwaring komt nooit boven 3 uit | geslaagd | geslaagd | – | geslaagd |
+| R19 | Zeer gevoelig en moeilijk vervangbaar: streef 4, eis blijft 3 | geslaagd | geslaagd | – | geslaagd |
+| R20 | WOZ en gemeentelijke belastingen: geldt de verzwaring voor basisregistraties? | besluit-eigenaar | besluit-eigenaar | – | wacht op besluit |
+| R21 | Integriteit 5 (fraude of verkeerde besluiten met grote gevolgen): verandert dat de eis? | besluit-eigenaar | besluit-eigenaar | – | wacht op besluit |
+| | **Eisen bij niveau en tendersoort, en het sjabloon** | | | | |
+| E01 | De bibliotheek telt 141 eisen: gekozen plus afgevallen is altijd 141 | geslaagd | geslaagd | – | geslaagd |
+| E02 | Elke gekozen eis heeft een bron en elke afgevallen eis een reden | geslaagd | **bestaat niet** | – | geslaagd |
+| E03 | Het voorbeeld zaaksysteem geeft op niveau 3 een set van 72 eisen | geslaagd | geslaagd | – | geslaagd |
+| E04 | Wettelijke minimumeisen vallen nooit af op scope | geslaagd | geslaagd | – | geslaagd |
+| E05 | Een richtlijn die tegen een SEAL-eis ingaat: de SEAL-eis wint en blijft staan | **bestaat niet** | geslaagd | – | geslaagd |
+| E06 | Het sjabloon bevat precies de eisen die het scherm toont (zaaksysteem) | **gefaald** | geslaagd | – | geslaagd |
+| E07 | Het sjabloon bevat precies de eisen die het scherm toont (BAG Purmerend) | **gefaald** | geslaagd | – | geslaagd |
+| E08 | Het sjabloon toont bij elke eis de bron | – | geslaagd | – | geslaagd |
+| E09 | Zelfde niveau, andere scope, andere set: BAG Purmerend tegen GGD Hollands Noorden | geslaagd | geslaagd | – | geslaagd |
+| E10 | Een onbekende tendersoort wordt bij het kiezen van eisen niet stil aanvaard | **gefaald** | **gefaald** | – | geslaagd |
+| E11 | Opmaak in de naam van de tender wordt als tekst getoond, niet uitgevoerd | geslaagd | geslaagd | – | geslaagd |
+| | **De vier casussen uit de README en hun cijfers** | | | | |
+| C01 | BAG Purmerend op SEAL-2: 66 eisen gekozen, 75 afgevallen | geslaagd | geslaagd | – | geslaagd |
+| C02 | Standaardsoftware GGD Hollands Noorden op SEAL-2: 62 gekozen, 79 afgevallen | geslaagd | geslaagd | – | geslaagd |
+| C03 | Hosting en beheer van 126 applicaties (Amsterdam) op SEAL-3: 73 gekozen, 68 afgevallen | geslaagd | geslaagd | – | geslaagd |
+| C04 | Forensische geneeskunde GGD op SEAL-3: 79 gekozen, 62 afgevallen | geslaagd | geslaagd | – | geslaagd |
+| C05 | De casus GGD Hollands Noorden komt van begin tot eind op niveau 2 met 62 eisen | **gefaald** | **bestaat niet** | – | geslaagd |
+| C06 | De casus HenT Amsterdam komt van begin tot eind op niveau 3 met 73 eisen | geslaagd | **bestaat niet** | – | geslaagd |
+| C07 | De casus forensische geneeskunde komt van begin tot eind op niveau 3 (streef 4) met 79 eisen | **gefaald** | **bestaat niet** | – | geslaagd |
+| C08 | De casus HenT Amsterdam heeft in het systeem hetzelfde niveau als in de README | – | – | **gefaald** | geslaagd |
+| C09 | BAG Purmerend: niveau 2 of 3? | besluit-eigenaar | besluit-eigenaar | – | wacht op besluit |
+| | **Toevoegen en weghalen met reden, het Kantoor en definitief maken** | | | | |
+| A01 | Een eis weghalen zonder reden wordt geweigerd | geslaagd | geslaagd | – | geslaagd |
+| A02 | Een eis weghalen met reden: hij telt niet meer mee en ligt ter kennisname bij het Kantoor | **gefaald** | geslaagd | – | geslaagd |
+| A03 | Een wettelijke eis kan niet worden weggehaald, ook niet met reden | geslaagd | geslaagd | – | geslaagd |
+| A04 | Een toegevoegde eis staat in het sjabloon en ligt bij het Kantoor | **gefaald** | geslaagd | – | geslaagd |
+| A05 | Een eis toevoegen zonder reden wordt geweigerd | geslaagd | geslaagd | – | geslaagd |
+| A06 | Zolang een toegevoegde eis niet rechtmatig is bevonden, kan het sjabloon niet definitief worden | geslaagd | geslaagd | – | geslaagd |
+| A07 | Het besluit van het Kantoor over een toegevoegde eis komt terug bij de tender | **gefaald** | **gefaald** | – | geslaagd |
+| A08 | Houden open vragen over wettelijke voorwaarden het sjabloon op concept? | besluit-eigenaar | besluit-eigenaar | – | wacht op besluit |
+| A09 | Een lager niveau kiezen zonder reden wordt geweigerd | geslaagd | geslaagd | – | geslaagd |
+| A10 | Een lager niveau kiezen met reden: de afwijking gaat naar het Kantoor en tot dan gelden de eisen van het voorstel | **gefaald** | geslaagd | – | geslaagd |
+| A11 | Onder niveau 2 kiezen kan nooit, ook niet met reden | geslaagd | geslaagd | – | geslaagd |
+| A12 | De keuzelijst voor een ander niveau biedt geen 0 of 1 aan | **gefaald** | geslaagd | – | geslaagd |
+| A13 | Een hoger niveau kiezen geldt direct en hoeft niet langs het Kantoor | geslaagd | geslaagd | – | geslaagd |
+| A14 | Een door het Kantoor goedgekeurde nieuwe eis komt voor iedereen in de bibliotheek | **bestaat niet** | **bestaat niet** | **bestaat niet** | geslaagd |
+| A15 | Zonder echte gegevens van het Kantoor heet geen eis "bij het Kantoor" | **gefaald** | geslaagd | – | geslaagd |
+| A16 | Mag een concept worden gedownload of afgedrukt terwijl er iets bij het Kantoor ligt? | besluit-eigenaar | besluit-eigenaar | – | wacht op besluit |
+| A17 | Zolang het Kantoor geen enkele eis heeft beoordeeld, is het sjabloon niet definitief | – | **gefaald** | – | geslaagd |
+| | **Open plekken vullen met citaten (de backend)** | | | | |
+| S01 | Elk voorgesteld citaat staat letterlijk in de opgeslagen bron | – | – | geslaagd | geslaagd |
+| S02 | Elke zekerheid volgt de vaste regel per soort bron | – | – | geslaagd | geslaagd |
+| S03 | Een signaal van het taalmodel verandert geen waarde en geen zekerheid | – | – | geslaagd | geslaagd |
+| S04 | Elke open plek in de gekozen eisen is bekend bij de meetregels | – | – | **gefaald** | **nog niet gebouwd** |
+| S05 | Het niveau per doel kan niet naar 0 | – | – | **gefaald** | geslaagd |
+| S06 | Een oordeel van een taalmodel wordt geweigerd (op rol, niet op naam) | – | – | **gefaald** | geslaagd |
+| S07 | Een andere waarde kiezen vraagt een reden | – | – | geslaagd | geslaagd |
+| S08 | De uitvoer bevat geen SVB- of ATLAS-velden | – | – | geslaagd | geslaagd |
+| S09 | Een nepmodel is zichtbaar in het resultaat en in de export | – | – | geslaagd | – |
+| S10 | De opname in de Proef telt dezelfde eisen als de selectie van nu | – | – | **gefaald** | geslaagd |
+| | **Samenhang: elke ingang zegt hetzelfde** | | | | |
+| H01 | Zaaksysteem: wizard en eenvoudige site geven hetzelfde niveau en dezelfde eisenset | geslaagd | geslaagd | – | geslaagd |
+| H02 | BAG Purmerend: wizard en eenvoudige site geven hetzelfde niveau | **gefaald** | **gefaald** | – | geslaagd |
+| H03 | Tender met BSN en een afgeschermd adres: beide pagina's geven dezelfde gegevensklasse | **gefaald** | **gefaald** | – | geslaagd |
+| H04 | Openbare adressen (zoals in de BAG) tellen niet als zware gegevens | **gefaald** | – | – | geslaagd |
+| H05 | Scherm en sjabloon tellen evenveel eisen, ook na een weggehaalde eis | **gefaald** | geslaagd | – | geslaagd |
+| H06 | De gegevensexport telt evenveel eisen als het scherm, ook na een weggehaalde eis | **gefaald** | – | – | geslaagd |
+| H07 | Opslaan en weer inlezen verandert niets aan niveau, eisen en wat bij het Kantoor ligt | geslaagd | geslaagd | – | geslaagd |
+| H08 | Het systeem rekent het niveau zelf uit, gelijk aan de site | – | – | **bestaat niet** | geslaagd |
+| H09 | Zaaksysteem: hetzelfde selectiebestand in het systeem als de eisen van de site | geslaagd | geslaagd | geslaagd | geslaagd |
+| H10 | Zaaksysteem: K2 (hooguit een week) of K3 (hooguit een dag)? | besluit-eigenaar | besluit-eigenaar | – | wacht op besluit |
+| | **Randgevallen** | | | | |
+| X01 | Lege invoer: er valt niets definitief te maken | geslaagd | geslaagd | – | geslaagd |
+| X02 | Alle gegevenssoorten tegelijk: de hoogste telt | geslaagd | geslaagd | – | geslaagd |
+| X03 | Alleen openbare gegevens bij een dienst die hooguit een dag kan uitvallen: het niveau volgt K | geslaagd | geslaagd | – | geslaagd |
+| X04 | Kleinste scope: standaardsoftware waar de leverancier aantoonbaar niet bij de gegevens kan | geslaagd | geslaagd | – | geslaagd |
+| X05 | Scope die alleen advies is: 64 eisen | geslaagd | geslaagd | – | geslaagd |
+| X06 | Grootste scope op het hoogste niveau: nog steeds 141 eisen in totaal, elk met bron of reden | geslaagd | geslaagd | – | geslaagd |
+| X07 | Een reden van alleen spaties telt niet als reden | geslaagd | geslaagd | – | geslaagd |
+| X08 | Eisen kiezen op niveau 1 kan niet meer | **gefaald** | **gefaald** | – | geslaagd |
+| | **Vaste K en D per tendersoort** | | | | |
+| T01 | De tendersoort ict-burgerzaken heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt | geslaagd | **gefaald** | – | geslaagd |
+| T02 | De tendersoort ict-m365 heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt | **gefaald** | **gefaald** | – | geslaagd |
+| T03 | De tendersoort ict-iam heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt | **gefaald** | **gefaald** | – | geslaagd |
+| T04 | De tendersoort ict-integratie heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt | **gefaald** | **gefaald** | – | geslaagd |
+| T05 | De tendersoort soc-leerlingenvervoer heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt | geslaagd | **gefaald** | – | geslaagd |
+| T06 | De tendersoort soc-wmo-vervoer heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt | **gefaald** | **gefaald** | – | geslaagd |
+| T07 | De tendersoort fys-woz heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt | **gefaald** | **gefaald** | – | geslaagd |
+| T08 | De tendersoort ws-belasting heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt | geslaagd | **gefaald** | – | geslaagd |
+| T09 | De tendersoort vei-crisis heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt | **gefaald** | **gefaald** | – | geslaagd |
+| T10 | De tendersoort rijk-onderwijs heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt | geslaagd | **gefaald** | – | geslaagd |
+| T11 | De tendersoort rijk-statistiek heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt | **gefaald** | **gefaald** | – | geslaagd |
+| T12 | De tendersoort ws-scada heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt | **gefaald** | **gefaald** | – | geslaagd |
+| T13 | Meldkamersystemen (vei-crisis) zijn K4: geen uur zonder | **gefaald** | **gefaald** | – | geslaagd |
+| T14 | SCADA en telemetrie waterbeheer (ws-scada) zijn K4, gelijk aan sluizen en kunstwerken | **gefaald** | **gefaald** | – | geslaagd |
+| T15 | Uitkeringsuitvoering (rijk-uitkeringen): K3 of K4? | besluit-eigenaar | besluit-eigenaar | – | wacht op besluit |
+
+Een streepje betekent: het scenario gaat niet over dat systeem. "Bestaat niet" betekent: het systeem heeft de functie niet.
 
 ## Van tender naar SEAL-niveau
 
@@ -149,7 +326,7 @@ Dekt: docs/workflow/README.md stap 7, 8 en 9; seal-formule/MATRIX-K-D.md hoofdst
 | Nr | Scenario | Wizard | Eenvoudige site | Systeem |
 |---|---|---|---|---|
 | A01 | Een eis weghalen zonder reden wordt geweigerd | geslaagd | geslaagd | – |
-| A02 | Een eis weghalen met reden: hij telt niet meer mee en ligt bij het Kantoor | **gefaald** | geslaagd | – |
+| A02 | Een eis weghalen met reden: hij telt niet meer mee en ligt ter kennisname bij het Kantoor | **gefaald** | geslaagd | – |
 | A03 | Een wettelijke eis kan niet worden weggehaald, ook niet met reden | geslaagd | geslaagd | – |
 | A04 | Een toegevoegde eis staat in het sjabloon en ligt bij het Kantoor | **gefaald** | geslaagd | – |
 | A05 | Een eis toevoegen zonder reden wordt geweigerd | geslaagd | geslaagd | – |
@@ -191,7 +368,7 @@ Dekt: README.md, eerste alinea en uitgangspunten; docs/controles/werking-systeem
 | S03 | Een signaal van het taalmodel verandert geen waarde en geen zekerheid | – | – | geslaagd |
 | S04 | Elke open plek in de gekozen eisen is bekend bij de meetregels | – | – | **gefaald** |
 | S05 | Het niveau per doel kan niet naar 0 | – | – | **gefaald** |
-| S06 | Een oordeel op naam van een AI wordt geweigerd | – | – | **gefaald** |
+| S06 | Een oordeel van een taalmodel wordt geweigerd (op rol, niet op naam) | – | – | **gefaald** |
 | S07 | Een andere waarde kiezen vraagt een reden | – | – | geslaagd |
 | S08 | De uitvoer bevat geen SVB- of ATLAS-velden | – | – | geslaagd |
 | S09 | Een nepmodel is zichtbaar in het resultaat en in de export | – | – | geslaagd |
@@ -201,7 +378,7 @@ Gefaald:
 
 - **S04, systeem.** Wat er gebeurde: meetbaar.onbekendeOpenPlekken: verwacht 0, kreeg 40. De documenten verwachten: De herschreven teksten hebben open plekken die de regeltabel niet kent; zo wordt maar de helft meetbaar. (docs/controles/werking-systeem.md:81-88).
 - **S05, systeem.** Wat er gebeurde: handeling.1.aanvaard: verwacht false, kreeg true. De documenten verwachten: Nooit onder de ondergrens: SEAL 0 en 1 vervallen. Nu is de ondergrens altijd 0. (docs/controles/werking-systeem.md:90-100; seal-formule/MATRIX-K-D.md:88).
-- **S06, systeem.** Wat er gebeurde: handeling.1.aanvaard: verwacht false, kreeg true. De documenten verwachten: Niets gebeurt op verantwoordelijkheid van de AI; nu komt "goedgekeurd door ChatGPT (AI)" in het PvE. (docs/workflow/README.md:5; docs/controles/werking-systeem.md:171).
+- **S06, systeem.** Wat er gebeurde: handeling.1.aanvaard: verwacht false, kreeg true. De documenten verwachten: Niets gebeurt op verantwoordelijkheid van de AI: een oordeel met de rol taalmodel (of zonder naam of rol) wordt geweigerd. Op de naam keuren is schijnzekerheid; wie iemand is, hoort bij de aanmelding. In het oude systeem kwam "goedgekeurd door ChatGPT (AI)" in het PvE. (docs/workflow/README.md:5; docs/controles/werking-systeem.md:171).
 - **S10, systeem.** Wat er gebeurde: opname.eisen.aantal: verwacht gelijk aan eisen.aantal (72), kreeg 46 | opname.eisen.totaal: verwacht 141, kreeg 119. De documenten verwachten: Eén waarheid: de Proef hoort dezelfde 72 gekozen eisen te tonen als de selectie; de opname toont er 46. (docs/controles/werking-systeem.md:66-79); De bibliotheek heeft 141 eisen; de opname rekent met 119. (README.md:44; docs/controles/werking-systeem.md:66-79).
 
 ## Samenhang: elke ingang zegt hetzelfde
@@ -326,7 +503,7 @@ Nu: oud-site (wizard): volgt nu: B: eis 3 met streef 4; oud-site (eenvoudige sit
 
 De tabel per soort en de familietabel geven een zaaksysteem een andere D (BSN in bulk telt in de ene als D2, in de andere als D3).
 
-- **A: D2, dus eis 2** (seal-formule/kd-per-soort.yaml:19; WERKSTAND.md:20): niveau.eis = 2
+- **A: D2, dus eis 2** (seal-formule/kd-per-soort.yaml:19; seal-formule/rapport-v3.md:27): niveau.eis = 2
 - **B: D3 (BSN in bulk), dus eis 3** (docs/controles/matrix-model.md:37; docs/controles/d-per-gegevenssoort.md:20): niveau.eis = 3
 
 Nu: oud-site (wizard): volgt nu: A: D2, dus eis 2; oud-site (eenvoudige site): volgt nu: A: D2, dus eis 2.

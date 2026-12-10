@@ -292,6 +292,8 @@
   function volgende() {
     if (V.nodig && (V.reden.trim().length < 10)) { V.fout = 'Dit verlaagt het niveau. Schrijf eerst in een zin waarom.'; herteken(); var r = document.getElementById('reden'); if (r) r.focus(); return; }
     if (V.keuze == null) { V.fout = 'Kies eerst een antwoord. "Weet ik niet" mag ook.'; herteken(); return; }
+    // De reden is getypt maar het veld is nog niet verlaten: neem haar nu mee, anders gaat de verlaging niet in.
+    if (V.nodig) { V.fout = ''; pasToe(); bewaar(); tekenUitkomst(true); if (V.fout) { herteken(); return; } }
     var id = V.id, lijst = vragenlijst(), i = lijst.indexOf(id);
     V = null;
     if (terugNaarOverzicht) {
@@ -318,7 +320,7 @@
     if (V.keuze == null) return h('div', {}, fout);
     if (V.nodig) {
       var p = proef(V.basis, V.deel);
-      var veld = h('textarea', { id: 'reden', rows: '2', oninput: function () { V.reden = this.value; }, onchange: function () { pasToe(); bewaar(); tekenUitkomst(true); } }, V.reden);
+      var veld = h('textarea', { id: 'reden', rows: '2', oninput: function () { V.reden = this.value; }, onchange: function () { if (!V) return; pasToe(); bewaar(); tekenUitkomst(true); } }, V.reden);
       zeg('Dit verlaagt de uitkomst. Geef een reden.');
       return h('div', { class: 'gevolg twijfel' },
         h('p', { class: 'kop' }, p ? 'Dit verlaagt de uitkomst naar niveau ' + p.niveau.geldend + (p.niveau.streef !== V.basis.niveau.streef && p.niveau.geldend === V.basis.niveau.geldend ? ' (streefniveau ' + p.niveau.streef + ')' : '') + '.' : 'Dit verlaagt de uitkomst.'),
@@ -670,7 +672,7 @@
   }
 
   // ---------------------------------------------------------------------------------------- Kantoor
-  var ZAAKNAAM = { 'eis-toevoegen': 'Nieuwe eis beoordelen', 'eis-weghalen': 'Eis weghalen', 'eis-wijzigen': 'Eis wijzigen', 'niveau-verlagen': 'Lager niveau', rechtmatigheid: 'Mogen deze eisen zo?' };
+  var ZAAKNAAM = { 'eis-toevoegen': 'Nieuwe eis beoordelen', 'eis-weghalen': 'Eis weghalen', 'eis-wijzigen': 'Eis wijzigen', 'niveau-verlagen': 'Lager niveau', rechtmatigheid: 'Mogen deze eisen zo?', 'ter-kennisname': 'Ter kennisname: eis weggehaald' };
   function zaakKaart(z, status, neutraal) {
     var titels = z.voorstel.eis ? [z.voorstel.eis.titel] : z.voorstel.eisIds.map(function (id) { var e = S.dossier.eisen.filter(function (x) { return x.id === id; })[0]; return e ? e.titel : id; });
     return h('div', { class: 'zaak', 'data-zaak': z.soort },
@@ -696,7 +698,11 @@
       uitklap('waarom', 'Wat is het Kantoor?', h('p', {}, 'Een centrale groep juristen. Zij zeggen of een eis rechtmatig is, en of uw wijziging voor iedereen moet gelden. Zonder hun akkoord blijft het contract een concept.')),
       nieuw.map(function (z) { return zaakKaart(z, 'Nog niet verstuurd'); }),
       bestaand.map(function (z) {
-        return zaakKaart(z, ingetrokken(z) && z.status === 'open' ? 'U trok dit in; bij het Kantoor staat de zaak nog open' : z.status === 'open' ? 'Verstuurd op ' + new Date(z.herkomst.wanneer).toLocaleDateString('nl-NL') + ', wacht op een besluit' : 'Besloten: ' + z.besluit.uitkomst, ingetrokken(z));
+        var verstuurd = 'Verstuurd op ' + new Date(z.herkomst.wanneer).toLocaleDateString('nl-NL');
+        return zaakKaart(z, z.status === 'ingetrokken' ? 'Ingetrokken; het Kantoor hoeft er niet meer naar te kijken'
+          : ingetrokken(z) && z.status === 'open' ? 'U trok dit in; bij het Kantoor staat de zaak nog open'
+          : z.status !== 'open' ? 'Besloten: ' + z.besluit.uitkomst
+          : z.soort === 'ter-kennisname' ? verstuurd + ', ter kennisname; de eis is al weg' : verstuurd + ', wacht op een besluit', ingetrokken(z) || z.status === 'ingetrokken' || z.soort === 'ter-kennisname');
       }),
       lokaal.length ? [h('h2', {}, 'Blijft bij u'), lokaal.map(function (w) {
         var e = d.eisen.filter(function (x) { return x.id === w.eisId; })[0];

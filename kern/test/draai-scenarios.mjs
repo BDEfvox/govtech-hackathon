@@ -3,13 +3,13 @@
 // Nul afhankelijkheden (alleen Node). Uitleg van de indeling: kern/test/scenarios/README.md.
 //
 //   node kern/test/draai-scenarios.mjs                  alle systemen, tabel per systeem, eindigt met exit 0
-//   node kern/test/draai-scenarios.mjs --eis kern       faalt (exit 1) als de kern niet elk meegeteld scenario haalt
+//   node kern/test/draai-scenarios.mjs --eis kern       faalt (exit 1) als de kern een meegeteld scenario niet haalt zonder
+//                                                       verklaring (`kernAfwijking`), of er een haalt dat als afwijking staat
 //   node kern/test/draai-scenarios.mjs --systeem kern   alleen dit systeem (oud-site-wizard, oud-site-eenvoudig, oud-systeem, kern)
 //   node kern/test/draai-scenarios.mjs --groep niveau   alleen deze groep;  --scenario N01  alleen dit scenario
 //   node kern/test/draai-scenarios.mjs --nulmeting      schrijft kern/test/scenarios/NULMETING.md opnieuw
 //   node kern/test/draai-scenarios.mjs --json           de uitkomsten als JSON op stdout
-//   node kern/test/draai-scenarios.mjs --kern <pad>     de kern staat ergens anders (bestand of map), bijvoorbeeld
-//                                                       kern/voorlopig-node.js zolang index.js nog niet alles uitvoert
+//   node kern/test/draai-scenarios.mjs --kern <pad>     de kern staat ergens anders (bestand of map)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -71,11 +71,14 @@ function laadGroepen() {
       if ((s.samenhang || []).length && !s.vindplaats) fouten.push(`${waar}: samenhang vraagt een vindplaats op het scenario`);
       if (s.vindplaats) for (const f of controleerVindplaats(s.vindplaats)) fouten.push(`${waar}: ${f}`);
       for (const g2 of s.geldtVoor || []) if (!['oud-site', ...OUD].includes(g2)) fouten.push(`${waar}: onbekend systeem in geldtVoor: ${g2}`);
+      if (s.kernAfwijking && (!AFWIJKING[s.kernAfwijking.soort] || !String(s.kernAfwijking.reden || '').trim())) fouten.push(`${waar}: kernAfwijking vraagt een soort (${Object.keys(AFWIJKING).join(', ')}) en een reden`);
     }
     return g;
   });
   return { groepen, fouten };
 }
+/** Waarom de kern een scenario niet haalt: een keuze met verwijzing, een open besluit, of nog niet gebouwd. */
+const AFWIJKING = { 'bewust-anders': 'bewust anders', 'wacht-op-besluit': 'wacht op besluit', 'nog-niet-gebouwd': 'nog niet gebouwd' };
 const regelsVan = {};
 /** Een vindplaats is "pad:regel" of "pad:van-tot", meerdere gescheiden door "; ". Het bestand moet bestaan en zo lang zijn. */
 function controleerVindplaats(tekst) {
@@ -154,8 +157,9 @@ async function beoordeel(scenario, systeem, systemen) {
       if (o.ontbreekt) mis.push(afwijking(o.fout, scenario.verwacht[0]));
       else mis.push(...await toets(o.sessie, scenario.verwacht));
     }
-    if (!mis.length) return { uitkomst: 'geslaagd', reden: '' };
-    return { uitkomst: 'gefaald', bestaatNiet: mis.every((m) => m.bestaatNiet), reden: mis.map((m) => m.tekst).join(' | '), afwijkingen: mis };
+    const verklaring = isKern && scenario.kernAfwijking ? { verklaring: scenario.kernAfwijking } : {};
+    if (!mis.length) return { uitkomst: 'geslaagd', reden: '', ...verklaring };
+    return { uitkomst: 'gefaald', bestaatNiet: mis.every((m) => m.bestaatNiet), reden: mis.map((m) => m.tekst).join(' | '), afwijkingen: mis, ...verklaring };
   } catch (e) {
     if (e instanceof KoppelstukFout) return { uitkomst: 'meetlatfout', reden: e.message };
     return { uitkomst: 'meetlatfout', reden: `onverwachte fout in het koppelstuk: ${e && e.stack ? e.stack.split('\n').slice(0, 3).join(' / ') : e}` };
@@ -217,10 +221,10 @@ for (const g of groepen) {
 }
 
 function tel(id) {
-  const t = { geslaagd: 0, gefaald: 0, bestaatNiet: 0, nietMeegeteld: 0, besluit: 0, meetlatfout: 0 };
+  const t = { geslaagd: 0, gefaald: 0, bestaatNiet: 0, verklaard: 0, nietMeegeteld: 0, besluit: 0, meetlatfout: 0 };
   for (const u of Object.values(uitkomsten[id])) {
     if (u.uitkomst === 'geslaagd') t.geslaagd++;
-    else if (u.uitkomst === 'gefaald') { t.gefaald++; if (u.bestaatNiet) t.bestaatNiet++; } else if (u.uitkomst === 'meetlatfout') t.meetlatfout++;
+    else if (u.uitkomst === 'gefaald') { t.gefaald++; if (u.bestaatNiet) t.bestaatNiet++; if (u.verklaring) t.verklaard++; } else if (u.uitkomst === 'meetlatfout') t.meetlatfout++;
     else { t.nietMeegeteld++; if (u.besluit) t.besluit++; }
   }
   t.meegeteld = t.geslaagd + t.gefaald;
@@ -229,7 +233,7 @@ function tel(id) {
 function samenvatting(s) {
   const t = tel(s.id);
   const pct = t.meegeteld ? Math.round((100 * t.geslaagd) / t.meegeteld) : 0;
-  return `${s.label}: ${t.geslaagd} van ${t.meegeteld} geslaagd (${pct}%), ${t.gefaald} gefaald waarvan ${t.bestaatNiet} "bestaat niet", ${t.nietMeegeteld} niet meegeteld` +
+  return `${s.label}: ${t.geslaagd} van ${t.meegeteld} geslaagd (${pct}%), ${t.gefaald} gefaald waarvan ${t.bestaatNiet} "bestaat niet"${s.id === 'kern' ? ` en ${t.verklaard} met een verklaring` : ''}, ${t.nietMeegeteld} niet meegeteld` +
     (t.meetlatfout ? `, ${t.meetlatfout} FOUT IN DE MEETLAT` : '');
 }
 const TEKEN = { geslaagd: 'geslaagd', gefaald: 'GEFAALD', 'niet-meegeteld': 'niet meegeteld', meetlatfout: 'MEETLATFOUT' };
@@ -245,7 +249,8 @@ if (ALS_JSON) {
       console.log(`\n  ${g.titel}`);
       for (const sc of rijen) {
         const u = uitkomsten[s.id][sc.id];
-        console.log(`  ${sc.id.padEnd(4)} ${TEKEN[u.uitkomst].padEnd(15)} ${sc.naam}${u.reden ? `\n       ${u.uitkomst === 'gefaald' ? 'reden: ' : ''}${u.reden}` : ''}`);
+        console.log(`  ${sc.id.padEnd(4)} ${TEKEN[u.uitkomst].padEnd(15)} ${sc.naam}${u.reden ? `\n       ${u.uitkomst === 'gefaald' ? 'reden: ' : ''}${u.reden}` : ''}`
+          + (u.verklaring ? `\n       ${AFWIJKING[u.verklaring.soort]}: ${u.verklaring.reden}` : ''));
       }
     }
   }
@@ -260,12 +265,57 @@ if (meetlatfouten) { console.error(`\n${meetlatfouten} scenario('s) liepen vast 
 if (EIS) {
   const s = actief.find((x) => x.id === EIS);
   if (!s) { console.error(`--eis ${EIS}: dit systeem is niet gedraaid.`); process.exit(2); }
-  const t = tel(s.id);
-  if (t.gefaald) { console.error(`\n--eis ${EIS}: ${t.gefaald} scenario('s) gefaald.`); process.exit(1); }
+  // Een scenario dat de kern niet haalt, moet een verklaring hebben; een verklaring bij een scenario dat slaagt, is verouderd.
+  const u = Object.entries(uitkomsten[s.id]);
+  const onverklaard = u.filter(([, x]) => x.uitkomst === 'gefaald' && !x.verklaring).map(([id]) => id);
+  const verouderd = u.filter(([, x]) => x.uitkomst === 'geslaagd' && x.verklaring).map(([id]) => id);
+  if (onverklaard.length) console.error(`\n--eis ${EIS}: gefaald zonder verklaring: ${onverklaard.join(', ')}.`);
+  if (verouderd.length) console.error(`\n--eis ${EIS}: slaagt nu, haal 'kernAfwijking' weg bij: ${verouderd.join(', ')}.`);
+  if (onverklaard.length || verouderd.length) process.exit(1);
 }
 process.exit(0);
 
 // ------------------------------------------------------------------ nulmeting als document
+/** Het hoofdstuk "Na integratie": per scenario het oude systeem tegenover de kern, en bij elk niet gehaald scenario waarom. */
+function naIntegratie(r, oud, cel) {
+  const K = uitkomsten.kern, alle = groepen.flatMap((g) => g.scenarios);
+  const tk = tel('kern');
+  const kernCel = (u) => (u.uitkomst === 'geslaagd' ? 'geslaagd' : u.uitkomst === 'gefaald' ? `**${u.verklaring ? AFWIJKING[u.verklaring.soort] : 'gefaald'}**` : u.besluit ? 'wacht op besluit' : '–');
+  const eenZin = (tekst) => String(tekst || '').replace(/\s+/g, ' ').trim();
+  r.push('## Na integratie: het oude systeem tegenover de kern', '');
+  r.push(`De kern haalt ${tk.geslaagd} van de ${tk.meegeteld} scenario's die meetellen. ${tk.gefaald} haalt zij niet${tk.gefaald === tk.verklaard ? '; bij elk daarvan staat hieronder waarom' : `, waarvan ${tk.gefaald - tk.verklaard} zonder verklaring`}. ${tk.besluit} scenario's wachten op een besluit van de eigenaar en tellen nergens mee.`, '');
+  const terug = alle.filter((sc) => oud.some((s) => (uitkomsten[s.id][sc.id] || {}).uitkomst === 'geslaagd') && K[sc.id].uitkomst !== 'geslaagd');
+  if (!terug.length) r.push('Elk scenario dat een oud systeem haalde, haalt de kern ook.', '');
+  else {
+    r.push('Door een oud systeem gehaald en door de kern niet:', '');
+    for (const sc of terug) r.push(`- **${sc.id}** (${oud.filter((s) => (uitkomsten[s.id][sc.id] || {}).uitkomst === 'geslaagd').map((s) => s.label).join(', ')}): ${K[sc.id].verklaring ? `${AFWIJKING[K[sc.id].verklaring.soort]}. ${eenZin(K[sc.id].verklaring.reden)}` : K[sc.id].uitkomst === 'niet-meegeteld' ? `telt voor de kern niet mee: ${eenZin(K[sc.id].reden)}` : `gefaald: ${eenZin(K[sc.id].reden)}`}`);
+    r.push('');
+  }
+  const gehaald = (id) => Object.values(uitkomsten[id]).filter((u) => u.uitkomst === 'geslaagd').length;
+  const nieuw = alle.filter((sc) => K[sc.id].uitkomst === 'geslaagd' && !oud.some((s) => (uitkomsten[s.id][sc.id] || {}).uitkomst === 'geslaagd'));
+  r.push(`Nieuw gehaald (geen enkel oud systeem haalde ze): ${nieuw.length} scenario's${nieuw.length ? ` (${nieuw.map((sc) => sc.id).join(', ')})` : ''}.`, '');
+  r.push('| Systeem | Geslaagd | Telt mee |', '|---|---|---|');
+  for (const s of systemen) r.push(`| ${s.label} | ${gehaald(s.id)} | ${tel(s.id).meegeteld} |`);
+  r.push('');
+
+  r.push('### Wat de kern niet haalt, en waarom', '');
+  for (const sc of alle.filter((x) => K[x.id].uitkomst === 'gefaald')) {
+    const u = K[sc.id];
+    r.push(`- **${sc.id}. ${sc.naam}.** ${u.verklaring ? `${AFWIJKING[u.verklaring.soort][0].toUpperCase()}${AFWIJKING[u.verklaring.soort].slice(1)}: ${eenZin(u.verklaring.reden)}` : `Gefaald zonder verklaring: ${eenZin(u.reden)}`}`);
+  }
+  r.push('', '### Wacht op een besluit van de eigenaar', '');
+  for (const sc of alle.filter((x) => K[x.id].besluit)) {
+    r.push(`- **${sc.id}. ${sc.naam}** ${eenZin(sc.toelichting)} De keuze: ${sc.lezingen.map((l) => l.naam).join(', of ')}. De kern ${eenZin(K[sc.id].reden.replace('besluit-eigenaar; ', ''))}${sc.kernLezing ? ` (${eenZin(sc.kernLezing)})` : ''}.`);
+  }
+  r.push('', '### Per scenario', '');
+  r.push('| Nr | Scenario | Wizard | Eenvoudige site | Systeem | Kern |', '|---|---|---|---|---|---|');
+  for (const g of groepen) {
+    r.push(`| | **${g.titel}** | | | | |`);
+    for (const sc of g.scenarios) r.push(`| ${sc.id} | ${sc.naam} | ${oud.map((s) => cel(uitkomsten[s.id][sc.id])).join(' | ')} | ${kernCel(K[sc.id])} |`);
+  }
+  r.push('', 'Een streepje betekent: het scenario gaat niet over dat systeem. "Bestaat niet" betekent: het systeem heeft de functie niet.', '');
+}
+
 function schrijfNulmeting() {
   const oud = systemen.filter((s) => OUD.includes(s.id));
   let commit = '';
@@ -278,10 +328,8 @@ function schrijfNulmeting() {
   r.push('## Uitkomst per systeem', '');
   for (const s of systemen) r.push(`- ${samenvatting(s)}`);
   r.push('', 'Een scenario telt voor een systeem alleen mee als het over dat systeem gaat. "Bestaat niet" betekent: het systeem heeft de functie niet; dat telt als gefaald. Scenario\'s met `besluit-eigenaar` tellen nergens mee.', '');
-  const tk = tel('kern');
-  r.push(tk.bestaatNiet === tk.meegeteld
-    ? 'De kern staat op deze branch nog niet (`kern/index.js` ontbreekt); elk scenario telt daar dus als "bestaat niet". Zie README.md, "Het koppelstuk kern".'
-    : 'De regel over de kern hierboven is de stand van `kern/index.js` op het moment van draaien.', '');
+  r.push('De regel over de kern hierboven is de stand van `kern/index.js` op het moment van draaien; de uitkomst per scenario staat onder "Na integratie".', '');
+  naIntegratie(r, oud, cel);
   for (const g of groepen) {
     r.push(`## ${g.titel}`, '', g.dekt ? `Dekt: ${g.dekt}` : '', '');
     r.push('| Nr | Scenario | Wizard | Eenvoudige site | Systeem |', '|---|---|---|---|---|');

@@ -158,7 +158,9 @@ export const MEETREGELS = [
     vereist: /leverancier|service level/ },
   { id: 'geheimhoudingsduur', naam: 'Duur van de geheimhouding na het einde', eenheid: 'jaar',
     herken: (p) => /^\s*jaar na (het )?einde/.test(p.direktNa) && /geheim/.test(p.voor),
-    bronIds: ['gibit-2025', 'arvodi-2025', VNG], kernwoorden: /geheim/g },
+    bronIds: ['gibit-2025', 'arvodi-2025', VNG], kernwoorden: /geheim/g,
+    // "blijft ook na twee jaar gelden" zegt juist dat de plicht dan niet eindigt: geen duur.
+    niet: /\book na\b/ },
   { id: 'meldtermijn-zeggenschap', naam: 'Meldtermijn wijziging van zeggenschap', eenheid: 'maand',
     herken: (p) => /^\s*maanden (?:vooraf|voor de wijziging)/.test(p.direktNa) && /zeggenschap/.test(p.voor),
     bronIds: [VNG, 'gibit-2025', 'rijk-cloudbeleid-2026'], kernwoorden: /zeggenschap|overname/g },

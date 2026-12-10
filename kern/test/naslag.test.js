@@ -1,20 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { naslag, stelVoor } from '../naslag.js';
-import { BUNDEL, Voorlopig, gecorrigeerd } from './niveau-hulp.js';
+import { BUNDEL, CS, gecorrigeerd } from './niveau-hulp.js';
 
-test('naslag: dezelfde keuzelijsten als de voorlopige kern', () => {
-  const nieuw = naslag(BUNDEL), oud = Voorlopig.naslag();
+test('naslag: dezelfde keuzelijsten als de oude site', () => {
+  const nieuw = naslag(BUNDEL);
   assert.equal(nieuw.bundel, BUNDEL.versie);
   assert.equal(nieuw.tendersoorten.length, 107);
-  assert.deepEqual(nieuw.matrix.map((r) => r.cellen), oud.matrix.map((r) => r.cellen));
-  assert.deepEqual(nieuw.scopes, oud.scopes);
-  assert.deepEqual(nieuw.voorwaarden.map((v) => v.id), oud.voorwaarden.map((v) => v.id));
-  assert.ok(nieuw.voorwaarden.every((v) => v.vraag));
-  assert.deepEqual(nieuw.eisen, oud.eisen);
+  assert.deepEqual(nieuw.matrix.map((r) => r.cellen), CS.matrix.tabel().rijen.map((r) => r.cellen));
+  assert.deepEqual(nieuw.scopes.map((s) => [s.id, s.naam]), Object.entries(CS.selectie.scopes()).map(([id, s]) => [id, s.omschrijving]));
+  assert.ok(nieuw.voorwaarden.length > 0 && nieuw.voorwaarden.every((v) => v.vraag));
+  assert.deepEqual(nieuw.eisen.map((e) => [e.id, e.titel, e.hoofdstuk]), CS.selectieregels.eisen.map((e) => [e.id, e.titel, e.hoofdstuk]));
   assert.ok(nieuw.gegevenssoorten.every((g, i, a) => g.naam && g.voorbeeld && (!i || g.D >= a[i - 1].D)));
-  const zelfde = (lijst) => lijst.filter((t) => !gecorrigeerd(t.id));
-  assert.deepEqual(zelfde(nieuw.tendersoorten), zelfde(oud.tendersoorten));
+  // K en D per tendersoort: gelijk aan de site, behalve waar correcties.yaml een soort wijzigt.
+  const oud = CS.tendersoorten.map((t) => { const m = CS.matrix.voorstel({ tender: t.id, datasoorten: [] }); return [t.id, t.label, t.groep, m.K, m.D]; });
+  const zelfde = (lijst) => lijst.filter(([id]) => !gecorrigeerd(id));
+  assert.deepEqual(zelfde(nieuw.tendersoorten.map((t) => [t.id, t.naam, t.groep, t.K, t.D])), zelfde(oud));
 });
 
 test('naslag geeft kopieën: een scherm kan de bundel niet wijzigen', () => {
@@ -41,6 +42,6 @@ test('stelVoor: beste eerst, hele woorden en *, niets bij lege of onbekende teks
   assert.deepEqual(v.tendersoorten.map((t) => t.id), ['ict-zaak']);
   assert.equal(v.meldingen[0].tekst, 'Uw omschrijving noemt "amerikaanse". De eisen gaan voor.');
   assert.deepEqual(stelVoor(bundel, 'de vsa').meldingen, []);
-  assert.deepEqual(stelVoor(BUNDEL, ''), { tendersoorten: [], gegevens: {}, meldingen: [] });
-  assert.deepEqual(stelVoor(BUNDEL, 'xyzzy'), { tendersoorten: [], gegevens: {}, meldingen: [] });
+  assert.deepEqual(stelVoor(BUNDEL, ''), { tendersoorten: [], gegevens: {}, uitgesloten: {}, antwoorden: {}, meldingen: [] });
+  assert.deepEqual(stelVoor(BUNDEL, 'xyzzy'), { tendersoorten: [], gegevens: {}, uitgesloten: {}, antwoorden: {}, meldingen: [] });
 });

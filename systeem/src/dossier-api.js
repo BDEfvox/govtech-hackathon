@@ -8,7 +8,8 @@ const ID = /^[a-z0-9_-]{4,61}$/;
 const KANTOOR = 'kantoor_stand';
 const sleutelVan = (id) => `ds_${id}`;
 // KernFouten die over de stand van dossier of Kantoor gaan (409); de rest gaat over het verzoek (400).
-const CONFLICTEN = new Set(['dossier-definitief', 'poort-dicht', 'al-besloten', 'geen-voorstel', 'dossier-onleesbaar']);
+const CONFLICTEN = new Set(['dossier-definitief', 'poort-dicht', 'al-besloten', 'geen-voorstel', 'dossier-onleesbaar',
+  'al-aangevraagd', 'vraag-staat-open', 'geen-open-vraag', 'zaak-ingetrokken']);
 const SIGNAALVELDEN = ['id', 'titel', 'vindplaats', 'datum', 'samenvatting'];
 
 class VerzoekFout extends Error {
@@ -89,7 +90,10 @@ const ROUTES = [
 
   // Eerst het Kantoor bewaren: mislukt daarna het dossier, dan staat een zaak dubbel in plaats van nergens.
   ['POST', /^\/api\/dossiers\/([^/]+)\/naar-kantoor$/, (v, id) => opSlot(sleutelVan(id), () => opSlot(KANTOOR, async () => {
-    const uit = v.kern.stuurNaarKantoor(await v.leesKantoor(), { dossier: await v.leesDossier(id), door: v.door(v.body.door) });
+    // `antwoorden`: de indiener beantwoordt een vraag die het Kantoor terugstuurde ([{ zaakId, antwoord }]).
+    const zending = { dossier: await v.leesDossier(id), door: v.door(v.body.door) };
+    if (v.body.antwoorden !== undefined) zending.antwoorden = v.body.antwoorden;
+    const uit = v.kern.stuurNaarKantoor(await v.leesKantoor(), zending);
     await v.bewaarKantoor(uit.kantoor);
     await v.bewaarDossier(uit.dossier);
     return json(200, uit);
@@ -215,20 +219,13 @@ export function maakSignalen(provider) {
   };
 }
 
-/** Het bronnencorpus van systeem/ als `Bron[]`. Tot de kern dit zelf doet (kern/bronnen.js, werkpakket 4). */
-export function bronnenUitCorpus(corpus) {
-  const per = new Map(corpus.bronnen.map((b) => [b.id, { id: b.id, titel: b.titel, soort: b.soort, passages: [] }]));
-  for (const p of corpus.passages) per.get(p.bronId)?.passages.push({ plaats: p.plaats, tekst: p.tekst });
-  return [...per.values()];
-}
-
 const isDossierPad = (pad) => /^\/api\/(naslag|voorstel|dossiers|kantoor)(\/|$)/.test(pad);
 
 /** Zet de dossier-API naast de bestaande API: haar paden gaan naar `behandel`, al het andere naar `handel`. */
 export function metDossierApi(handel, { opslag, nu, provider, corpus, logFout }) {
   const deps = {
     kern: standaardKern, opslag, nu, logFout, signalen: maakSignalen(provider),
-    get bronnen() { return bronnenUitCorpus(corpus); },   // alleen opbouwen als een verzoek erom vraagt
+    get bronnen() { return standaardKern.bronnenUitCorpus(corpus); },   // alleen opbouwen als een verzoek erom vraagt
   };
   return (verzoek) => (isDossierPad(verzoek.pad) ? behandel(verzoek, deps) : handel(verzoek));
 }

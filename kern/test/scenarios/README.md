@@ -8,7 +8,7 @@ Concept, opgesteld met hulp van AI. Geen juridisch advies.
 
 ```
 node kern/test/draai-scenarios.mjs                 alle systemen, tabel per systeem, eindigt altijd met 0
-node kern/test/draai-scenarios.mjs --eis kern      eindigt met 1 zolang de kern niet elk meegeteld scenario haalt
+node kern/test/draai-scenarios.mjs --eis kern      eindigt met 1 als de kern een scenario niet haalt zonder verklaring (kernAfwijking)
 node kern/test/draai-scenarios.mjs --systeem kern  één systeem: oud-site-wizard, oud-site-eenvoudig, oud-systeem, kern
 node kern/test/draai-scenarios.mjs --groep niveau  één groep;  --scenario N01  één scenario
 node kern/test/draai-scenarios.mjs --kern <pad>    de kern staat ergens anders (bestand of map)
@@ -27,7 +27,7 @@ Alleen Node, geen pakketten, geen netwerk, geen taalmodel. De draaier eindigt me
 | `koppelstukken/oud-systeem.mjs` | de backend in `systeem/src/`, in het geheugen, met het nepmodel |
 | `koppelstukken/kern.mjs` | de nieuwe kern via `kern/index.js` |
 | `koppelstukken/gemeen.mjs` | gedeelde bouwstenen |
-| `NULMETING.md` | de uitkomst tegen het oude systeem (gegenereerd) |
+| `NULMETING.md` | de uitkomst tegen het oude systeem en, onder "Na integratie", oud tegen de kern per scenario (gegenereerd) |
 | `niet-opgenomen.md` | bevindingen zonder scenario, met de reden, en waar de meting afwijkt van een rapport |
 
 ## Uitkomsten
@@ -44,7 +44,7 @@ Alleen Node, geen pakketten, geen netwerk, geen taalmodel. De draaier eindigt me
 ```json
 {
   "id": "A02",
-  "naam": "Een eis weghalen met reden: hij telt niet meer mee en ligt bij het Kantoor",
+  "naam": "Een eis weghalen met reden: hij telt niet meer mee en ligt ter kennisname bij het Kantoor",
   "invoer": {
     "organisatie": "Gemeente Den Haag", "organisatieGroep": "gemeente",
     "tendersoort": "ict-zaak", "gegevenssoorten": ["persoonsgegevens", "identificatienummer"],
@@ -58,6 +58,7 @@ Alleen Node, geen pakketten, geen netwerk, geen taalmodel. De draaier eindigt me
 ```
 
 - `geldtVoor`: voor welke oude systemen het scenario telt. Standaard `["oud-site"]` (wizard en eenvoudige site). Voor de kern telt elk scenario, behalve met `nietVoorKern` (met de reden als tekst).
+- `kernAfwijking: { soort, reden }`: waarom de kern dit scenario niet haalt (zie "Een scenario dat de kern niet haalt").
 - `status: "besluit-eigenaar"`: de documenten zeggen het niet of spreken elkaar tegen. Het scenario heeft dan `lezingen` (minstens twee, elk met eigen verwachtingen en vindplaats) en telt nergens mee. De draaier meldt welke lezing een systeem nu volgt.
 - `samenhang: ["niveau.eis", …]` met een `vindplaats` op het scenario: dezelfde tender via elke ingang geeft dezelfde meting. Oud: de pagina's uit `geldtVoor`. Kern: dossier, dossier na bewaren en laden, en de losse functies.
 - Geen verwachting zonder vindplaats. De draaier controleert dat het bestand bestaat en lang genoeg is.
@@ -124,39 +125,28 @@ Vergelijkingen: `is`, `minstens`, `hoogstens`, `bevat`, `bevatNiet`, `leeg`, `is
 
 ## Het koppelstuk kern
 
-`koppelstukken/kern.mjs` is geschreven tegen het publieke oppervlak van `kern/index.js` (achttien functies) en de vormen in `kern/typen.js`, zoals die op 10 december 2026 op branch `t3/kern-en-schermen` staan. Op de branch van deze map bestaat `kern/index.js` nog niet; dan telt elk scenario als "bestaat niet". Een functie die 'nog niet gebouwd' gooit telt ook zo. Een `KernFout` bij een handeling is "niet aanvaard"; elke andere fout uit de kern telt als gefaald.
+`koppelstukken/kern.mjs` roept de kern aan via het publieke oppervlak van `kern/index.js` met de vormen uit `kern/typen.js`. Een `KernFout` bij een handeling is "niet aanvaard"; elke andere fout uit de kern telt als gefaald. De uitkomst per scenario, oud tegen kern, staat in `NULMETING.md` onder "Na integratie".
 
-Het koppelstuk neemt vier dingen aan. Ze staan als blok `AANNAME 1` t/m `4` bovenin het bestand en zijn daar in een paar minuten aan te passen.
+Het koppelstuk neemt vier dingen aan. Ze staan als blok `AANNAME 1` t/m `4` bovenin het bestand.
 
-1. **Van scenario naar `Invoer`.** Genoemde gegevenssoorten zijn 'ja', de rest 'nee'; `onbekend` of een kolom die niet te plaatsen is maakt de rest 'weet-ik-niet'. Een tweede tendersoort uit een casus gaat niet mee, want `Invoer` kent er één. Staat een casus in `naslag().voorbeelden`, dan rekent het scenario met die invoer van de kern zelf.
-2. **De beginstand van het Kantoor.** Elk dossier begint met een bibliotheekstand waarin het Kantoor de hele bibliotheek rechtmatig heeft verklaard. Zonder die stand wordt in de kern niets definitief, en de scenario's gaan over wat daarna gebeurt. `status.definitiefZonderKantoor` en `kantoor.vooringevuld` meten juist zonder die stand.
+1. **Van scenario naar `Invoer`.** Genoemde gegevenssoorten zijn 'ja', de rest 'nee'; `onbekend` of een kolom die niet te plaatsen is maakt de rest 'weet-ik-niet'. Een tweede tendersoort uit een casus (een lijst in `tendersoort`, of `tweedeTendersoort`) gaat mee als `extraTendersoorten`. Staat een casus in `naslag().voorbeelden`, dan rekent het scenario met die invoer van de kern zelf.
+2. **De beginstand van het Kantoor.** Elk dossier begint met het voorbeeld-Kantoor van de kern (`voorbeeldKantoor`): één zichtbare zaak waarin een als voorbeeld gemerkte jurist de hele bibliotheek rechtmatig verklaart. Zonder die stand wordt in de kern niets definitief, en de scenario's gaan over wat daarna gebeurt. `status.definitiefZonderKantoor` en `kantoor.vooringevuld` meten juist zonder die stand.
 3. **Onder het oppervlak, alleen voor de regelscenario's over K en over verhogingen na de cel** (R02 t/m R07, R15 t/m R19, R21). Het oppervlak rekent met tendersoorten uit de bundel; een losse toets past daar niet in. Het koppelstuk roept daarom `kern/niveau.js` (`bepaalNiveau(bundel, invoer)`) aan met een kopie van `BUNDEL` uit `kern/gegevens/bundel.js` waar één proefsoort in staat, zoals de tests van de kern zelf doen. Voor een wettelijk minimum en integriteit krijgt de proefsoort de velden `wettelijk_minimum`, `wettelijk_bron` en `integriteit_max`.
-4. **De V-vragen als gegevenssoorten.** V1, V2, V7 → `bestuurlijk_geheim`, V3 → `levensgevaar`, V4 → `beveiligingsinformatie`, V5 → `persoonsgegevens`, V6 → `wettelijk`, V8 → `openbaar`. Het aantal BSN's (grens 1.000) kent de kern niet; R12 en R13 zijn daar "bestaat niet".
+4. **De V-vragen als gegevenssoorten.** V1, V2, V7 → `bestuurlijk_geheim`, V3 → `levensgevaar`, V4 → `beveiligingsinformatie`, V5 → `persoonsgegevens`, V6 → `wettelijk`, V8 → `openbaar`. Het aantal BSN's (grens 1.000) kent de kern niet; R12 en R13 wachten op besluit R14.
 
-Verder: "wat bij het Kantoor ligt" is het aantal open zaken over een wijziging nadat het dossier is ingestuurd (`stuurNaarKantoor`); het aantal eisen "op het scherm" is `maakDocument(dossier).tellingen.gekozen`; de bronnen voor `maakMeetbaar` komen uit `systeem/data/corpus.json`.
+Verder: "wat bij het Kantoor ligt" is het aantal open zaken over een wijziging van dit dossier nadat het is ingestuurd (`stuurNaarKantoor`), ook een zaak ter kennisname; het aantal eisen "op het scherm" is `maakDocument(dossier).tellingen.gekozen`; de bronnen voor `maakMeetbaar` komen uit `systeem/data/corpus.json`; "opslaan en inlezen geeft hetzelfde" vergelijkt op inhoud (`laad` geeft de sleutels in vaste volgorde terug).
 
-### Proef op 10 december 2026
+### Een scenario dat de kern niet haalt
 
-Zolang `index.js` niets uitvoert, is het koppelstuk beproefd tegen de voorlopige uitvoering:
+Haalt de kern een meegeteld scenario niet, dan staat in het scenario een veld `kernAfwijking` met een `soort` en een `reden` in één of twee zinnen:
 
-```
-node kern/test/draai-scenarios.mjs --systeem kern --kern <werkmap van t3/kern-en-schermen>/kern/voorlopig-node.js
-```
+| `soort` | Betekenis |
+|---|---|
+| `bewust-anders` | de kern rekent met opzet anders dan het document; de reden verwijst naar waar dat zichtbaar is |
+| `wacht-op-besluit` | de eigenaar moet eerst kiezen |
+| `nog-niet-gebouwd` | het ontwerp belooft het, maar het is er nog niet |
 
-Uitkomst: 72 van 108 geslaagd, 36 gefaald waarvan 15 "bestaat niet" (vooral `kern/niveau.js` en `gegevens/bundel.js`, die daar nog niet staan). Met `niveau.js` van branch `t3/niveau-en-eisen` en de bundel van `t3/gegevensbundel-bouwstap` ernaast: 80 van 108. Wat dan nog faalt, in het kort:
-
-| Scenario's | Wat de kern doet | Wat de documenten zeggen |
-|---|---|---|
-| T01 t/m T14 | de tabel per soort zonder de correcties uit de controlerapporten | D3 of K4 voor deze soorten |
-| C03, C04, C06, C07 | 71 en 63 eisen met één tendersoort | 73 en 79 (de casus heeft een tweede soort) |
-| A02 | een weggehaalde gewone eis gaat alleen bij "fout in het systeem" naar het Kantoor | elke + of − gaat naar het Kantoor |
-| R11 | 'weet-ik-niet' rekent met de hoogste waarde van dát antwoord (D2) | onbekend is voorlopig D4 |
-| R07 | een tabelregel zonder b loopt vast | een ontbrekend antwoord telt als de hoogste waarde |
-| R15, R16 | geen wettelijk minimum per soort | minimum geldt, en zonder vindplaats wordt het geweigerd |
-| R12, R13 | geen invoer voor het aantal BSN's | grens van 1.000 personen |
-| S04 | 42 open plekken zonder meetregel | elke open plek is bekend |
-
-Dit zijn uitkomsten van de voorlopige kern, bedoeld om het koppelstuk te beproeven. De echte meting van de kern is `--eis kern` zodra `kern/index.js` op deze branch staat.
+`node kern/test/draai-scenarios.mjs --eis kern` (ook in `toets.sh`) faalt als de kern een scenario niet haalt zonder zo'n verklaring, en ook als een scenario met een verklaring nu wel slaagt: dan is de verklaring verouderd. Bij een scenario met `besluit-eigenaar` kan `kernLezing` in één zin zeggen waarom de kern een lezing volgt, als dat uit de uitkomst alleen niet blijkt.
 
 ## Een scenario toevoegen
 

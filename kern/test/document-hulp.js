@@ -1,6 +1,6 @@
-// De dossiers uit de twee paden van voorlopig.test.js, op een paar momenten, als invoer voor de
+// De dossiers uit de twee paden van oppervlak.test.js, op een paar momenten, als invoer voor de
 // tests van document en export. Ook gebruikt door test_export.py.
-import * as Kern from '../voorlopig-node.js';
+import * as Kern from '../index.js';
 
 const T = (min) => '2026-12-10T09:' + String(min).padStart(2, '0') + ':00.000Z';
 const ambtenaar = (min) => ({ wie: 'A. Ambtenaar', rol: 'ambtenaar', wanneer: T(min), functie: 'inkoopadviseur' });
@@ -14,10 +14,10 @@ async function zaaksysteem() {
   const gewoon = gekozen(d).find((e) => !e.wettelijk && e.regel !== 'R-KERN');
   d = Kern.pasWijzigingToe(d, { soort: 'weghalen', eisId: gewoon.id, redenSoort: 'tenderspecifiek', reden: 'Deze dienst wordt in onze opdracht niet afgenomen.', door: ambtenaar(4) });
   d = Kern.pasWijzigingToe(d, { soort: 'toevoegen', redenSoort: 'fout-in-systeem', reden: 'Deze eis ontbreekt voor elk zaaksysteem.', door: ambtenaar(5),
-    eis: { titel: 'Koppeling met het archief', tekst: ['Leverancier levert binnen [INVULLEN: aantal] maanden een koppeling met het e-depot.'], hoofdstuk: 'Dienstverlening', bron: '' } });
+    eis: { titel: 'Hersteltijd van de koppeling met het archief', tekst: ['Na een verstoring van de koppeling met het e-depot geldt een hersteltijd van [INVULLEN: aantal uren].'], hoofdstuk: 'Dienstverlening', bron: '' } });
   d = Kern.pasWijzigingToe(d, { soort: 'niveau', naar: 2, redenSoort: 'tenderspecifiek', reden: 'De applicatie bevat alleen een proefomgeving.', door: ambtenaar(6) });
-  const bronnen = [{ id: 'gibit', titel: 'GIBIT 2023', soort: 'voorwaarden', passages: [
-    { plaats: 'art. 9.1', tekst: 'Algemene bepaling. De koppeling met het archief wordt door leverancier binnen 6 maanden na gunning opgeleverd; zie ook de bijlage.' }] }];
+  const bronnen = [{ id: 'gibit-2025', titel: 'GIBIT 2025 (proeftekst voor de test)', soort: 'voorwaarden', passages: [
+    { plaats: 'art. 9.1', tekst: 'Algemene bepaling over de dienst. De hersteltijd na een verstoring bedraagt ten hoogste 8 uur, gerekend vanaf de melding.' }] }];
   d = await Kern.maakMeetbaar(d, { bronnen, wanneer: T(7), signalen: async () => [{ van: 'taalmodel', soort: 'past-niet-bij-eis', tekst: 'De termijn gaat over oplevering.', sterkte: 0.4 }] });
   const voorgesteld = d;
   d = Kern.beoordeelPlek(d, 'eigen-2#1', { oordeel: 'akkoord', reden: '', door: ambtenaar(8) });
@@ -25,9 +25,9 @@ async function zaaksysteem() {
   let kantoor;
   ({ kantoor, dossier: d } = Kern.stuurNaarKantoor(null, { dossier: d, door: ambtenaar(10) }));
   const bijKantoor = d;
-  kantoor = Kern.besluitKantoor(kantoor, 'z1', goedgekeurd('Rechtmatig en nuttig voor elk zaaksysteem.', 12, { bereik: 'bibliotheek' }));
-  kantoor = Kern.besluitKantoor(kantoor, 'z2', { uitkomst: 'afgewezen', reden: 'Een proefomgeving bevat dezelfde gegevens.', door: jurist(13) });
-  kantoor = Kern.besluitKantoor(kantoor, 'z3', goedgekeurd('De eisen zijn getoetst en rechtmatig.', 15));
+  kantoor = Kern.besluitKantoor(kantoor, 'z2', goedgekeurd('Rechtmatig en nuttig voor elk zaaksysteem.', 12, { bereik: 'bibliotheek' }));
+  kantoor = Kern.besluitKantoor(kantoor, 'z3', { uitkomst: 'afgewezen', reden: 'Een proefomgeving bevat dezelfde gegevens.', door: jurist(13) });
+  kantoor = Kern.besluitKantoor(kantoor, 'z4', goedgekeurd('De eisen zijn getoetst en rechtmatig.', 15));
   d = Kern.maakDefinitief(Kern.verwerkBesluiten(d, kantoor, T(16)), ambtenaar(19));
   return { 'zaak, voorstel': voorgesteld, 'zaak, concept': concept, 'zaak, bij het Kantoor': bijKantoor, 'zaak, definitief': d };
 }

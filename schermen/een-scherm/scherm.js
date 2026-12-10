@@ -17,7 +17,7 @@
   // Alleen woorden voor de codes van de kern; de uitkomsten zelf komen uit de kern.
   var ANTWOORDEN = [['ja', 'Ja'], ['nee', 'Nee'], ['weet-ik-niet', 'Weet niet']];
   var REDENSOORTEN = [['tenderspecifiek', 'Alleen voor deze aankoop'], ['fout-in-systeem', 'Het systeem zit fout: dit moet overal anders']];
-  var ZAAKSOORT = { 'eis-toevoegen': 'Eis toevoegen', 'eis-weghalen': 'Eis weghalen', 'eis-wijzigen': 'Eis wijzigen', 'niveau-verlagen': 'Niveau verlagen', 'rechtmatigheid': 'Eisen beoordelen' };
+  var ZAAKSOORT = { 'eis-toevoegen': 'Eis toevoegen', 'eis-weghalen': 'Eis weghalen', 'eis-wijzigen': 'Eis wijzigen', 'niveau-verlagen': 'Niveau verlagen', 'rechtmatigheid': 'Eisen beoordelen', 'ter-kennisname': 'Ter kennisname, eis weggehaald' };
   var STATUS = { 'geldt': 'geldt', 'wacht-op-kantoor': 'wacht op het Kantoor', 'goedgekeurd': 'goedgekeurd', 'afgewezen': 'afgewezen', 'ingetrokken': 'ingetrokken' };
   var WIJZIGSOORT = { 'toevoegen': 'Toegevoegd', 'weghalen': 'Weggehaald', 'niveau': 'Ander niveau', 'intrekken': 'Ingetrokken' };
 
@@ -218,20 +218,13 @@
     }));
   }
 
-  // Welke keuze bepaalt het niveau? De kern zegt alleen K, D, beide, vloer, … (`bepalend`). Bij D zoekt het
-  // scherm de keuze op door de kern te vragen welke D zij geeft zonder gegevens en met alleen die ene.
-  // Noodoplossing: de kern zou de bepalende invoer zelf moeten noemen.
+  // Welke keuze bepaalt het niveau? De kern noemt de bepalende invoer zelf (`niveau.bepaaldDoor`).
   function bepalendeKeuzes() {
-    var n = staat.dossier.niveau, inv = staat.dossier.invoer;
-    var uit = { gegevens: {}, soort: n.bepalend === 'K' || n.bepalend === 'beide' };
-    if (n.bepalend !== 'D' && n.bepalend !== 'beide') return uit;
-    function dMet(alleen) {
-      var g = {};
-      NASLAG.gegevenssoorten.forEach(function (s) { g[s.id] = s.id === alleen ? 'ja' : 'nee'; });
-      return Kern.bepaalNiveau(Object.assign({}, inv, { gegevens: g })).D;
-    }
-    if (dMet(null) === n.D) uit.soort = true;
-    else NASLAG.gegevenssoorten.forEach(function (s) { if (inv.gegevens[s.id] === 'ja' && dMet(s.id) === n.D) uit.gegevens[s.id] = true; });
+    var uit = { gegevens: {}, soort: false };
+    (staat.dossier.niveau.bepaaldDoor || []).forEach(function (b) {
+      if (b.veld.indexOf('gegevens.') === 0) { if (b.antwoord === 'ja') uit.gegevens[b.veld.slice(9)] = true; }
+      else if (b.veld === 'tendersoort' || b.veld === 'extraTendersoorten') uit.soort = true;
+    });
     return uit;
   }
 
@@ -683,7 +676,7 @@
         formulierVersturen()));
     }
     voegToe(inhoud, el('section', { class: 'blok', id: 'verstuurd' }, el('h2', { text: 'Bij het Kantoor' }),
-      zaken.length ? zaken.map(function (z) { return zaakkaart(z, z.status === 'open' ? 'wacht op een besluit' : 'besloten: ' + z.besluit.uitkomst); })
+      zaken.length ? zaken.map(function (z) { return zaakkaart(z, z.status === 'ingetrokken' ? 'ingetrokken' : z.status !== 'open' ? 'besloten: ' + z.besluit.uitkomst : z.soort === 'ter-kennisname' ? 'ter kennisname, geldt al' : 'wacht op een besluit'); })
         : el('p', { class: 'leeg', text: 'Nog niets verstuurd.' }),
       zaken.length ? el('p', { class: 'klein', style: 'margin-top:8px', text: 'Deze proefversie heeft geen verbinding met een Kantoor: de zaken blijven in deze browser staan.' }) : null));
     if (wijzigingen.length) {

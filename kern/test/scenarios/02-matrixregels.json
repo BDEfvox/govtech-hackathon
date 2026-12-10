@@ -318,7 +318,11 @@
      "vindplaats": "seal-formule/MATRIX-K-D.md:30; seal-formule/matrix-k-d.yaml:51",
      "waarom": "Weet-ik-niet: voorlopig D4."
     }
-   ]
+   ],
+   "kernAfwijking": {
+    "soort": "bewust-anders",
+    "reden": "De kern rekent per vraag met de hoogste klasse die dat antwoord nog kan geven (levensgevaar of staatsgeheim onbekend: D4; \"openbaar\" onbekend terwijl een andere vraag al ja is: verandert niets). Dat is nooit lager dan de echte waarde. Een dossier waarin niets is beantwoord komt onder beide regels op D4 (kern/test/niveau.test.js). Zichtbaar als afwijking AFW-R11 in kern/gegevens/correcties.yaml; open besluit voor de eigenaar."
+   }
   },
   {
    "id": "R12",
@@ -345,7 +349,11 @@
      "vindplaats": "seal-formule/MATRIX-K-D.md:119; seal-formule/matrix-k-d.yaml:45",
      "waarom": "BSN van meer dan 1.000 personen: D3."
     }
-   ]
+   ],
+   "kernAfwijking": {
+    "soort": "wacht-op-besluit",
+    "reden": "De grens van 1.000 personen met een BSN hangt aan besluit R14 (telt die grens ook op het scherm?). Tot dan heeft de kern geen invoer voor het aantal personen en telt elk BSN als D3."
+   }
   },
   {
    "id": "R13",
@@ -372,7 +380,11 @@
      "vindplaats": "seal-formule/MATRIX-K-D.md:119; seal-formule/matrix-k-d.yaml:52",
      "waarom": "De grens is meer dan 1.000; 1.000 zelf blijft D2."
     }
-   ]
+   ],
+   "kernAfwijking": {
+    "soort": "wacht-op-besluit",
+    "reden": "Zie R12: de grens van 1.000 personen met een BSN wacht op besluit R14."
+   }
   },
   {
    "id": "R14",
@@ -556,7 +568,8 @@
       }
      ]
     }
-   ]
+   ],
+   "kernLezing": "de kern past de verzwaring niet toe; eis 3 komt hier uit de D-correctie voor WOZ (D2 naar D3, correcties.yaml), niet uit de verzwaring"
   },
   {
    "id": "R21",

@@ -1,22 +1,14 @@
-// Hulp voor de tests van dossier, Kantoor en poort (geen testbestand): bindt de modules aan een
-// proefbundel uit site/js en rekent met bepaalNiveau en kiesEisen uit de voorlopige kern. De rest van
-// het oppervlak (meetbaar, document) komt uit de voorlopige kern. Na de integratie: gewoon index.js.
-import * as Voorlopig from '../voorlopig-node.js';
-import * as dossier from '../dossier.js';
-import * as kantoor from '../kantoor.js';
-import * as poort from '../poort.js';
+// Hulp voor de tests van dossier, Kantoor en poort (geen testbestand): het oppervlak van index.js, waarbij
+// elk argument eerst tot op de bodem wordt bevroren. Een functie die haar invoer wijzigt, gooit dan een TypeError.
+import * as Oppervlak from '../index.js';
+import { BUNDEL } from '../gegevens/bundel.js';
+import { bepaalNiveau } from '../niveau.js';
+import { kiesEisen } from '../eisen.js';
 
-export const BUNDEL = {
-  versie: Voorlopig.naslag().bundel,
-  soorten: globalThis.CS.matrixRegels.soorten,
-  gegevenssoorten: Voorlopig.naslag().gegevenssoorten,
-  selectie: globalThis.CS.selectieregels.selectie,
-  eisen: globalThis.CS.selectieregels.eisen,
-};
-export const REKEN = { bepaalNiveau: Voorlopig.bepaalNiveau, kiesEisen: Voorlopig.kiesEisen };
+export { BUNDEL };
+export const REKEN = { bepaalNiveau: (i) => bepaalNiveau(BUNDEL, i), kiesEisen: (i, n, s) => kiesEisen(BUNDEL, i, n, s) };
 
 const NAMEN = ['beginDossier', 'wijzigInvoer', 'pasWijzigingToe', 'bewaar', 'laad', 'stuurNaarKantoor', 'besluitKantoor', 'verwerkBesluiten', 'magDefinitief', 'maakDefinitief'];
-const bron = { ...dossier, ...kantoor, ...poort };
 
 // Bevriest een argument tot op de bodem: een functie die haar invoer wijzigt, gooit dan een TypeError.
 export function bevries(x) {
@@ -28,8 +20,8 @@ export function bevries(x) {
 }
 
 export const Kern = {
-  ...Voorlopig,
-  ...Object.fromEntries(NAMEN.map((n) => [n, (...a) => bron[n](BUNDEL, REKEN, ...a.map((x) => bevries(x)))])),
+  ...Oppervlak,
+  ...Object.fromEntries(NAMEN.map((n) => [n, (...a) => Oppervlak[n](...a.map((x) => bevries(x)))])),
 };
 
 export const T = (min) => '2026-12-10T09:' + String(min).padStart(2, '0') + ':00.000Z';
@@ -38,7 +30,7 @@ export const jurist = (min) => ({ wie: 'J. Jurist', rol: 'kantoor', wanneer: T(m
 export const gekozen = (d) => d.eisen.filter((e) => e.status === 'gekozen');
 export const eisVan = (d, id) => d.eisen.find((e) => e.id === id);
 export const code = (c) => (e) => e.code === c;
-export const voorbeeld = (id) => Voorlopig.naslag().voorbeelden.find((v) => v.id === id);
+export const voorbeeld = (id) => Oppervlak.naslag().voorbeelden.find((v) => v.id === id);
 export const begin = (id = 'zaaksysteem', opties) => Kern.beginDossier(voorbeeld(id).invoer, ambtenaar(0), { id: 'dossier-' + id, ...opties });
 export const gewoneEis = (d) => gekozen(d).find((e) => !e.wettelijk && e.regel !== 'R-KERN' && e.herkomst === 'bibliotheek');
 export const kernEis = (d) => gekozen(d).find((e) => !e.wettelijk && e.regel === 'R-KERN');

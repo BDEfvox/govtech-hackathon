@@ -1,12 +1,13 @@
 // Het publieke oppervlak van de kern: de enige functies die een scherm of de API aanroept.
-// Achttien functies. Alles is zuiver: dezelfde invoer geeft dezelfde uitvoer, een dossier wordt nooit
+// Twintig functies en één hulpfunctie voor bronnen (`bronnenUitCorpus`). Alles is zuiver: dezelfde invoer geeft dezelfde uitvoer, een dossier wordt nooit
 // ter plekke gewijzigd (dossier erin, nieuw dossier eruit) en de kern leest geen klok, schijf of netwerk.
 // Alleen `maakMeetbaar` is asynchroon, omdat de ingespoten signaalgever (het taalmodel) dat is.
 //
 // Laden:
 //   Node, Worker, tests:   import * as Kern from '<pad>/kern/index.js'
 //   Scherm (ook file://):  <script src="<pad>/kern/dist/kern.js"></script>  → globalThis.Kern
-// Zolang een functie hier 'nog niet gebouwd' gooit, bestaat dezelfde functie werkend in voorlopig.js.
+// Dit bestand bevat geen regels: elk lichaam roept de module aan met de standaardbundel (`BUNDEL`) en,
+// waar de module opnieuw moet rekenen, met `REKEN` (de twee rekenfuncties, al aan de bundel gebonden).
 //
 // Fouten: elke geweigerde aanroep gooit een KernFout met een vaste `code` en een Nederlandse melding.
 // De vormen staan in typen.js; de ontwerpregels in ONTWERP.md.
@@ -32,28 +33,51 @@
 /** @typedef {import('./typen.js').Bron} Bron */
 /** @typedef {import('./typen.js').Bestand} Bestand */
 
+import { BUNDEL } from './gegevens/bundel.js';
+import * as Naslag from './naslag.js';
+import * as Niveau from './niveau.js';
+import * as Eisen from './eisen.js';
+import * as Dossier from './dossier.js';
+import * as Poort from './poort.js';
+import * as Kantoor from './kantoor.js';
+import * as Meetbaar from './meetbaar.js';
+import * as Document from './document.js';
+import * as Export from './export/index.js';
+import * as Bronnen from './bronnen.js';
+import * as Verschil from './verschil.js';
+
 export { KernFout } from './fout.js';
+
+// De twee rekenstappen waar het dossier op rust, aan de standaardbundel gebonden.
+const REKEN = {
+  bepaalNiveau: (invoer) => Niveau.bepaalNiveau(BUNDEL, invoer),
+  kiesEisen: (invoer, niveau, bibliotheekstand) => Eisen.kiesEisen(BUNDEL, invoer, niveau, bibliotheekstand),
+};
 
 // ------------------------------------------------------------------------------ 1. naslag en voorstel
 
 /**
- * Alles wat een scherm nodig heeft om keuzes te tonen: tendersoorten, gegevenssoorten, scopes,
- * open vragen, de matrix, gewone-taalnamen en voorbeeldcasussen. Komt uit de gegevensbundel.
+ * Alles wat een scherm nodig heeft om keuzes te tonen: tendersoorten en leveringsmodellen (met een korte
+ * naam), gegevenssoorten, de vragen over wettelijke voorwaarden (een echte vraag met de toelichting apart),
+ * de matrix, gewone-taalnamen, uitleg van de vaktermen (`begrippen`: SEAL, K en D in twee zinnen, de rest
+ * in één, elk met een vindplaats) en voorbeeldcasussen. Komt uit de gegevensbundel.
  * @returns {Naslag}
  */
 export function naslag() {
-  throw new Error('nog niet gebouwd: naslag');
+  return Naslag.naslag(BUNDEL);
 }
 
 /**
  * Leest uit een vrije omschrijving welke tendersoorten en gegevenssoorten passen, met vaste trefwoorden
- * (geen taalmodel). Geeft ook een melding als de tekst botst met een eis ("hosting buiten de EU").
+ * (geen taalmodel), en geeft bij elk voorstel de woorden waarop het is herkend. Sluit de tekst een
+ * gegevenssoort uit ("geen BSN", "zonder gezondheidsgegevens"), dan is het voorstel 'nee' (`uitgesloten`,
+ * `antwoorden`). Geeft ook een melding als de tekst botst met een eis ("hosting buiten de EU").
  * Een voorstel verandert niets: het scherm biedt het aan en de ambtenaar neemt het over via `wijzigInvoer`.
  * @param {string} omschrijving  Vrije tekst van de ambtenaar; mag leeg zijn.
  * @returns {Voorstel}
  */
 export function stelVoor(omschrijving) {
-  throw new Error('nog niet gebouwd: stelVoor');
+  return Naslag.stelVoor(BUNDEL, omschrijving);
 }
 
 // ------------------------------------------------------------------------------ 2. dossier en invoer
@@ -69,7 +93,7 @@ export function stelVoor(omschrijving) {
  * @throws {KernFout} 'invoer-ongeldig' bij een onbekende tendersoort, gegevenssoort of scope; 'door-ongeldig'.
  */
 export function beginDossier(invoer, door, opties) {
-  throw new Error('nog niet gebouwd: beginDossier');
+  return Dossier.beginDossier(BUNDEL, REKEN, invoer, door, opties);
 }
 
 /**
@@ -86,7 +110,7 @@ export function beginDossier(invoer, door, opties) {
  * @throws {KernFout} 'reden-verplicht', 'invoer-ongeldig', 'dossier-definitief'.
  */
 export function wijzigInvoer(dossier, deel, door, reden) {
-  throw new Error('nog niet gebouwd: wijzigInvoer');
+  return Dossier.wijzigInvoer(BUNDEL, REKEN, dossier, deel, door, reden);
 }
 
 // ------------------------------------------------------------------------------ 3. niveau en eisen
@@ -100,7 +124,7 @@ export function wijzigInvoer(dossier, deel, door, reden) {
  * @returns {Niveau}
  */
 export function bepaalNiveau(invoer) {
-  throw new Error('nog niet gebouwd: bepaalNiveau');
+  return Niveau.bepaalNiveau(BUNDEL, invoer);
 }
 
 /**
@@ -113,7 +137,7 @@ export function bepaalNiveau(invoer) {
  * @returns {Eis[]}  In de volgorde van de bibliotheek.
  */
 export function kiesEisen(invoer, niveau, bibliotheekstand) {
-  throw new Error('nog niet gebouwd: kiesEisen');
+  return Eisen.kiesEisen(BUNDEL, invoer, niveau, bibliotheekstand);
 }
 
 // ------------------------------------------------------------------------------ 4. meetbaar maken
@@ -127,16 +151,18 @@ export function kiesEisen(invoer, niveau, bibliotheekstand) {
  * Faalt of ontbreekt hij, dan staat 'niet-gedraaid' met de reden in het logboek en verandert er verder niets.
  * @param {Dossier} dossier
  * @param {Object} middelen
- * @param {Bron[]} middelen.bronnen     De bronnen om in te zoeken; een lege lijst laat alle plekken 'open'.
+ * @param {Bron[]} [middelen.bronnen]   De bronnen om in te zoeken; een lege lijst laat alle plekken 'open'.
+ * @param {() => Promise<Bron[]|Object>} [middelen.haalBronnen]  Zonder `bronnen`: een functie die ze ophaalt (bestand of API-adres) en de
+ *   bronnen of het corpus teruggeeft. De kern leest zelf geen netwerk. Ontbreken beide, mislukt het ophalen of is de lijst leeg, dan 'geen-bronnen'.
  * @param {string} middelen.wanneer     ISO-tijdstip voor het logboek.
  * @param {(vraag: {eis: Eis, plekId: string, waarde: string|null, citaat: string|null}) => Promise<Signaal[]>} [middelen.signalen]
  *   Ingespoten signaalgever; de kern roept hem per gevulde plek aan.
  * @param {string[]} [middelen.eisIds]  Alleen deze eisen; standaard alle gekozen eisen.
  * @returns {Promise<Dossier>}
- * @throws {KernFout} 'dossier-definitief'.
+ * @throws {KernFout} 'dossier-definitief', 'geen-bronnen'.
  */
 export async function maakMeetbaar(dossier, middelen) {
-  throw new Error('nog niet gebouwd: maakMeetbaar');
+  return Meetbaar.maakMeetbaar(BUNDEL, dossier, middelen);
 }
 
 /**
@@ -149,7 +175,17 @@ export async function maakMeetbaar(dossier, middelen) {
  * @throws {KernFout} 'plek-onbekend', 'reden-verplicht', 'waarde-verplicht', 'geen-voorstel' (akkoord zonder voorstel), 'dossier-definitief'.
  */
 export function beoordeelPlek(dossier, plekId, oordeel) {
-  throw new Error('nog niet gebouwd: beoordeelPlek');
+  return Meetbaar.beoordeelPlek(BUNDEL, dossier, plekId, oordeel);
+}
+
+/**
+ * Zet het opgeslagen bronnencorpus (de vorm van `systeem/data/corpus.json`) om naar de bronnen voor
+ * `maakMeetbaar`. De aanroeper haalt het corpus zelf op (bestand, API); de kern leest geen schijf of netwerk.
+ * @param {{bronnen: {id: string, titel: string, soort: string}[], passages: {bronId: string, plaats: string, tekst: string}[]}} corpus
+ * @returns {Bron[]}
+ */
+export function bronnenUitCorpus(corpus) {
+  return Bronnen.bronnenUitCorpus(corpus);
 }
 
 // ------------------------------------------------------------------------------ 5. wijzigen met reden
@@ -170,36 +206,59 @@ export function beoordeelPlek(dossier, plekId, oordeel) {
  *   'wijziging-onbekend', 'al-besloten', 'dossier-definitief'.
  */
 export function pasWijzigingToe(dossier, wijziging) {
-  throw new Error('nog niet gebouwd: pasWijzigingToe');
+  return Dossier.pasWijzigingToe(BUNDEL, REKEN, dossier, wijziging);
+}
+
+/**
+ * Het verschil tussen twee standen van een dossier, bijvoorbeeld voor en na een antwoord: het niveau van en
+ * naar, de eisen die erbij kwamen en eraf gingen (id en titel), de redenen van de poort die erbij kwamen en
+ * verdwenen, en één zin om te tonen ("12 eisen erbij."). Vergelijkt alleen; rekent niets opnieuw uit.
+ * @param {Dossier} voor
+ * @param {Dossier} na
+ * @returns {Verschil}
+ */
+export function verschil(voor, na) {
+  return Verschil.verschil(voor, na);
 }
 
 // ------------------------------------------------------------------------------ 6. het Kantoor
 
 /**
  * Zet zaken in de wachtrij van het Kantoor. Twee soorten zending:
- * - `{dossier, door}`: elke wijziging die nog geen zaak heeft wordt een zaak, plus één zaak 'rechtmatigheid'
- *   voor de gekozen eisen die het Kantoor nog niet beoordeelde. Het dossier krijgt de zaak-id's terug.
+ * - `{dossier, door, antwoorden?}`: elke wijziging die naar het Kantoor moet en nog geen zaak heeft wordt een
+ *   zaak, plus één zaak 'rechtmatigheid' voor de gekozen eisen die het Kantoor nog niet beoordeelde. Een eis
+ *   die alleen voor deze tender is weggehaald, gaat als zaak 'ter-kennisname' mee: die houdt de poort niet
+ *   dicht. Een zaak over een ingetrokken wijziging sluit (status 'ingetrokken'). `antwoorden`
+ *   (`[{zaakId, antwoord}]`) beantwoordt een vraag van het Kantoor. Het dossier krijgt de zaak-id's terug.
  * - `{signalen, wanneer}`: elk Wetwacht-signaal wordt een zaak 'eis-wijzigen' met herkomst 'wetwacht'.
  * Niets wordt dubbel ingestuurd: dezelfde wijziging of hetzelfde signaal geeft geen tweede zaak.
  * @param {Kantoor|null} kantoor  De stand tot nu toe; null is een leeg Kantoor.
- * @param {{dossier: Dossier, door: Door} | {signalen: Wetwachtsignaal[], wanneer: string}} zending
+ * @param {{dossier: Dossier, door: Door, antwoorden?: {zaakId: string, antwoord: string}[]} | {signalen: Wetwachtsignaal[], wanneer: string}} zending
  * @returns {{kantoor: Kantoor, dossier: Dossier|null}}  `dossier` is null bij een zending van signalen.
+ * @throws {KernFout} 'zending-ongeldig', 'door-ongeldig', 'dossier-definitief', 'eis-onbekend' (signaal),
+ *   'zaak-onbekend', 'geen-open-vraag', 'rol-ongeldig', 'reden-verplicht' (antwoord op een vraag).
  */
 export function stuurNaarKantoor(kantoor, zending) {
-  throw new Error('nog niet gebouwd: stuurNaarKantoor');
+  return Kantoor.stuurNaarKantoor(BUNDEL, REKEN, kantoor, zending);
 }
 
 /**
  * Legt het besluit van een jurist over één zaak vast en werkt de bibliotheeklaag bij. Alleen een mens
  * met rol 'kantoor' kan besluiten. Het besluit bereikt een dossier pas via `verwerkBesluiten`.
+ * Met uitkomst 'terug-met-vraag' blijft de zaak open: de vraag (in `besluit.reden`) komt in `zaak.vragen`
+ * en via `verwerkBesluiten` in `dossier.kantoorvragen`; de indiener antwoordt met `stuurNaarKantoor`.
+ * Een zaak 'ter-kennisname' kent alleen 'goedgekeurd' (kennisgenomen; met bereik 'bibliotheek' vervalt de
+ * eis voor iedereen).
  * @param {Kantoor} kantoor
  * @param {string} zaakId
- * @param {Kantoorbesluit} besluit
+ * @param {Kantoorbesluit | {uitkomst: 'terug-met-vraag', reden: string, door: Door}} besluit
  * @returns {Kantoor}
- * @throws {KernFout} 'zaak-onbekend', 'al-besloten', 'rol-ongeldig', 'reden-verplicht', 'tekst-verplicht' (bij 'aangepast').
+ * @throws {KernFout} 'zaak-onbekend', 'al-besloten', 'zaak-ingetrokken', 'door-ongeldig', 'rol-ongeldig',
+ *   'besluit-ongeldig', 'vraag-staat-open', 'reden-verplicht', 'tekst-verplicht' (bij 'aangepast', en bij
+ *   goedkeuren van een Wetwacht-zaak zonder nieuwe tekst).
  */
 export function besluitKantoor(kantoor, zaakId, besluit) {
-  throw new Error('nog niet gebouwd: besluitKantoor');
+  return Kantoor.besluitKantoor(kantoor, zaakId, besluit);
 }
 
 /**
@@ -213,20 +272,35 @@ export function besluitKantoor(kantoor, zaakId, besluit) {
  * @returns {Dossier}
  */
 export function verwerkBesluiten(dossier, kantoor, wanneer) {
-  throw new Error('nog niet gebouwd: verwerkBesluiten');
+  return Kantoor.verwerkBesluiten(BUNDEL, REKEN, dossier, kantoor, wanneer);
+}
+
+/**
+ * Een Kantoor om een demo of een proef mee te beginnen: één besloten zaak waarin een als voorbeeld
+ * gemerkte jurist de hele bibliotheek rechtmatig verklaart (`kantoor.voorbeeld === true`, de naam van
+ * de jurist en de reden zeggen dat het geen echt besluit is). Zonder dit voorbeeld is elke eis
+ * 'niet-beoordeeld' en wordt niets definitief. Gebruik: `verwerkBesluiten(dossier, voorbeeldKantoor(nu), nu)`,
+ * of geef `voorbeeldKantoor(nu).bibliotheek` mee als `opties.bibliotheekstand` aan `beginDossier`.
+ * @param {string} wanneer  ISO-tijdstip van het voorbeeldbesluit.
+ * @returns {Kantoor}
+ */
+export function voorbeeldKantoor(wanneer) {
+  return Kantoor.voorbeeldKantoor(BUNDEL, wanneer);
 }
 
 // ------------------------------------------------------------------------------ 7. de poort en het document
 
 /**
  * De poort "mag definitief". Definitief kan alleen als elke gekozen eis rechtmatig is, geen wijziging
- * op het Kantoor wacht en geen 'weet-ik-niet' de uitkomst draagt. Open plekken en open vragen
- * blokkeren niet (het is een sjabloon) maar staan er als waarschuwing bij. Gelijk aan `dossier.poort`.
+ * op het Kantoor wacht, geen vraag van het Kantoor openstaat en geen 'weet-ik-niet' de uitkomst draagt.
+ * Open plekken en open vragen blokkeren niet (het is een sjabloon) maar staan er als waarschuwing bij.
+ * Elke reden is een zin in gewone taal, met wie er iets aan moet doen en de technische velden apart;
+ * `aanZet` zegt wie nu aan de beurt is (ambtenaar, kantoor of niemand). Gelijk aan `dossier.poort`.
  * @param {Dossier} dossier
  * @returns {Poort}
  */
 export function magDefinitief(dossier) {
-  throw new Error('nog niet gebouwd: magDefinitief');
+  return Poort.magDefinitief(dossier);
 }
 
 /**
@@ -237,18 +311,22 @@ export function magDefinitief(dossier) {
  * @throws {KernFout} 'poort-dicht' (met de redenen in `fout.details`), 'dossier-definitief'.
  */
 export function maakDefinitief(dossier, door) {
-  throw new Error('nog niet gebouwd: maakDefinitief');
+  return Poort.maakDefinitief(dossier, door);
 }
 
 /**
  * Maakt het document van een dossier: de ene structuur waaruit scherm, Word, Markdown en CSV komen.
- * De aantallen staan in `tellingen`; geen weergave telt zelf. Een concept draagt de stempel 'CONCEPT'.
+ * De aantallen staan in `tellingen`, met één zin (`tellingen.zin`) en uitleg in zinnen die een scherm
+ * letterlijk toont; geen weergave telt zelf. Het document is een volledig contract: aanhef en overwegingen,
+ * de eisen (met de openbare bron en ingevulde waarden) en een ondertekenblok, ook in een concept. Een
+ * concept draagt de stempel 'CONCEPT'; `voorlopig` en `aanZet` nemen het niveau en de poort over.
  * @param {Dossier} dossier
  * @param {{delen?: string[]}} [opties]  `delen`: welke soorten delen erin komen (standaard alle); weglaten verandert de tellingen niet.
  * @returns {Document}
+ * @throws {KernFout} 'deel-onbekend'.
  */
 export function maakDocument(dossier, opties) {
-  throw new Error('nog niet gebouwd: maakDocument');
+  return Document.maakDocument(BUNDEL, dossier, opties);
 }
 
 /**
@@ -259,7 +337,7 @@ export function maakDocument(dossier, opties) {
  * @throws {KernFout} 'vorm-onbekend'.
  */
 export function exporteer(document, vorm) {
-  throw new Error('nog niet gebouwd: exporteer');
+  return Export.exporteer(document, vorm);
 }
 
 // ------------------------------------------------------------------------------ 8. opslaan en laden
@@ -271,7 +349,7 @@ export function exporteer(document, vorm) {
  * @returns {string}
  */
 export function bewaar(dossier) {
-  throw new Error('nog niet gebouwd: bewaar');
+  return Dossier.bewaar(dossier);
 }
 
 /**
@@ -282,5 +360,5 @@ export function bewaar(dossier) {
  * @throws {KernFout} 'dossier-onleesbaar', 'vorm-onbekend'.
  */
 export function laad(tekst) {
-  throw new Error('nog niet gebouwd: laad');
+  return Dossier.laad(tekst);
 }

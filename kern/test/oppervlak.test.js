@@ -1,15 +1,49 @@
-// De paden uit voorlopig.test.js (letterlijk overgenomen), nu tegen dossier.js, kantoor.js en poort.js.
-// Meetbaar en document komen nog uit de voorlopige kern (zie hulp-dossier.js).
+// Het oppervlak van de kern (index.js): de lijst functies, en voor twee casussen het hele pad van lege invoer
+// tot definitief document.
+// Draaien: node --test kern/test/
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Kern, T, ambtenaar, jurist, gekozen } from './hulp-dossier.js';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as Kern from '../index.js';
 
-const NEE = { openbaar: 'nee', persoonsgegevens: 'nee', identificatienummer: 'nee', bijzonder: 'nee', levensgevaar: 'nee', staatsgeheim: 'nee' };
+const HIER = path.dirname(fileURLToPath(import.meta.url));
+const T = (min) => '2026-12-10T09:' + String(min).padStart(2, '0') + ':00.000Z';
+const ambtenaar = (min) => ({ wie: 'A. Ambtenaar', rol: 'ambtenaar', wanneer: T(min), functie: 'inkoopadviseur' });
+const jurist = (min) => ({ wie: 'J. Jurist', rol: 'kantoor', wanneer: T(min) });
+const gekozen = (d) => d.eisen.filter((e) => e.status === 'gekozen');
+const NEE = Object.fromEntries(Kern.naslag().gegevenssoorten.map((g) => [g.id, 'nee']));
 
 // Een kleine bron met één zin die bij een open plek past; het citaat moet letterlijk terugkomen.
 const BRONNEN = [{ id: 'proefbron', titel: 'Proefbron voor de test', soort: 'norm', passages: [
   { plaats: 'par. 1', tekst: 'Dit is een inleiding zonder getallen die nergens bij hoort en alleen de passage vult.' },
 ] }];
+
+// Wat niet in deze lijst staat, bestaat niet (ONTWERP §4, S-C). Een functie erbij of eraf is een bewuste wijziging.
+const OPPERVLAK = ['KernFout', 'beginDossier', 'beoordeelPlek', 'bepaalNiveau', 'besluitKantoor', 'bewaar', 'bronnenUitCorpus', 'exporteer',
+  'kiesEisen', 'laad', 'maakDefinitief', 'maakDocument', 'maakMeetbaar', 'magDefinitief', 'naslag', 'pasWijzigingToe', 'stelVoor',
+  'stuurNaarKantoor', 'verschil', 'verwerkBesluiten', 'voorbeeldKantoor', 'wijzigInvoer'];
+
+test('het oppervlak is precies de afgesproken lijst en alles is gebouwd', () => {
+  assert.deepEqual(Object.keys(Kern).sort(), OPPERVLAK);
+  assert.equal(Kern.naslag().tendersoorten.length, 107);
+});
+
+test('de kern leest geen klok, schijf, netwerk of node:-module (ONTWERP §8)', () => {
+  const map = path.join(HIER, '..');
+  const bestanden = [...fs.readdirSync(map), ...fs.readdirSync(path.join(map, 'export')).map((n) => 'export/' + n)]
+    .filter((n) => n.endsWith('.js') && n !== 'typen.js');
+  for (const naam of bestanden) {
+    const code = fs.readFileSync(path.join(map, naam), 'utf8').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.doesNotMatch(code, /\bnew Date\b|\bDate\.now\b|Math\.random|\bfetch\(|localStorage|\bprocess\.|from 'node:|require\(/, naam);
+  }
+});
+
+test('de bundel voor de browser is bij', () => {
+  execFileSync(process.execPath, [path.join(HIER, '..', 'bundel.mjs'), '--controleer']);
+});
 
 test('lege invoer: weet-ik-niet rekent met de hoogste waarde, geeft meldingen en houdt de poort dicht', () => {
   const d = Kern.beginDossier({}, ambtenaar(0));
@@ -18,7 +52,7 @@ test('lege invoer: weet-ik-niet rekent met de hoogste waarde, geeft meldingen en
   assert.equal(d.niveau.eis, 4);
   assert.equal(d.niveau.bepalend, 'onbekend');
   assert.ok(d.niveau.meldingen.some((m) => m.code === 'tendersoort-onbekend' && m.ernst === 'blokkeert'));
-  assert.equal(d.niveau.meldingen.filter((m) => m.code === 'gegevens-onbekend').length, 6);
+  assert.equal(d.niveau.meldingen.filter((m) => m.code === 'gegevens-onbekend').length, Kern.naslag().gegevenssoorten.length);
   assert.equal(d.poort.mag, false);
   assert.ok(d.poort.redenen.some((r) => r.code === 'weet-ik-niet' && r.blokkeert));
 });
@@ -45,11 +79,14 @@ test('casus zaaksysteem: het hele pad van invoer tot definitief', async () => {
   assert.equal(Kern.kiesEisen(d.invoer, 3).filter((e) => e.status === 'gekozen').length, gekozen(d).length);
   const aantal = gekozen(d).length;
 
-  // Een verlaging vraagt een reden.
-  assert.throws(() => Kern.wijzigInvoer(d, { gegevens: { identificatienummer: 'nee' } }, ambtenaar(3)), (e) => e.code === 'reden-verplicht');
-  const lager = Kern.wijzigInvoer(d, { gegevens: { identificatienummer: 'nee' } }, ambtenaar(3), 'Het BSN wordt niet in deze applicatie opgeslagen.');
-  assert.equal(lager.niveau.eis, 2);
-  assert.equal(lager.logboek.at(-3).reden, 'Het BSN wordt niet in deze applicatie opgeslagen.');
+  // Een verlaging vraagt een reden. (BSN op 'nee' zetten verlaagt hier niets: een zaaksysteem is in de tabel zelf al D3.)
+  assert.equal(Kern.wijzigInvoer(d, { gegevens: { identificatienummer: 'nee' } }, ambtenaar(3)).niveau.eis, 3);
+  const zwaarder = Kern.wijzigInvoer(d, { gegevens: { levensgevaar: 'ja' } }, ambtenaar(3));
+  assert.equal(zwaarder.niveau.eis, 4);
+  assert.throws(() => Kern.wijzigInvoer(zwaarder, { gegevens: { levensgevaar: 'nee' } }, ambtenaar(3)), (e) => e.code === 'reden-verplicht');
+  const lager = Kern.wijzigInvoer(zwaarder, { gegevens: { levensgevaar: 'nee' } }, ambtenaar(3), 'Afgeschermde adressen staan niet in deze applicatie.');
+  assert.equal(lager.niveau.eis, 3);
+  assert.ok(lager.logboek.some((r) => r.actie === 'invoer-gewijzigd' && r.reden === 'Afgeschermde adressen staan niet in deze applicatie.'));
 
   // Wijzigingen met reden: een eis erbij, een eis eraf, een lager niveau.
   assert.throws(() => Kern.pasWijzigingToe(d, { soort: 'weghalen', eisId: gekozen(d)[0].id, redenSoort: 'tenderspecifiek', reden: 'kort', door: ambtenaar(4) }), (e) => e.code === 'reden-verplicht');
@@ -60,7 +97,7 @@ test('casus zaaksysteem: het hele pad van invoer tot definitief', async () => {
   assert.equal(gekozen(d).length, aantal - 1);
   assert.equal(d.eisen.find((e) => e.id === gewoon.id).regel, 'wijziging');
   d = Kern.pasWijzigingToe(d, { soort: 'toevoegen', redenSoort: 'fout-in-systeem', reden: 'Deze eis ontbreekt voor elk zaaksysteem.', door: ambtenaar(5),
-    eis: { titel: 'Koppeling met het archief', tekst: ['Leverancier levert binnen [INVULLEN: aantal] maanden een koppeling met het e-depot.'], hoofdstuk: 'Dienstverlening', bron: '' } });
+    eis: { titel: 'Hersteltijd van de koppeling met het archief', tekst: ['Na een verstoring van de koppeling met het e-depot geldt een hersteltijd van [INVULLEN: aantal uren].'], hoofdstuk: 'Dienstverlening', bron: '' } });
   assert.equal(gekozen(d).length, aantal);
   assert.ok(gekozen(d).some((e) => e.id === 'eigen-2' && e.herkomst === 'toegevoegd'));
   d = Kern.pasWijzigingToe(d, { soort: 'niveau', naar: 2, redenSoort: 'tenderspecifiek', reden: 'De applicatie bevat alleen een proefomgeving.', door: ambtenaar(6) });
@@ -68,14 +105,16 @@ test('casus zaaksysteem: het hele pad van invoer tot definitief', async () => {
   assert.equal(d.wijzigingen.at(-1).status, 'wacht-op-kantoor');
 
   // Open plekken vullen uit bronnen; de signaalgever beslist niets.
-  const bronnen = [{ id: 'gibit', titel: 'GIBIT 2023', soort: 'voorwaarden', passages: [
-    { plaats: 'art. 9.1', tekst: 'Algemene bepaling. De koppeling met het archief wordt door leverancier binnen 6 maanden na gunning opgeleverd; zie ook de bijlage.' }] }];
+  // Een bron-id en een zin die de meetregel 'hersteltijd' kent (meetregels.js); het citaat is de hele zin.
+  const bronnen = [{ id: 'gibit-2025', titel: 'GIBIT 2025 (proeftekst voor de test)', soort: 'voorwaarden', passages: [
+    { plaats: 'art. 9.1', tekst: 'Algemene bepaling over de dienst. De hersteltijd na een verstoring bedraagt ten hoogste 8 uur, gerekend vanaf de melding.' }] }];
   const voor = Kern.bewaar(d);
   d = await Kern.maakMeetbaar(d, { bronnen, wanneer: T(7), signalen: async () => [{ van: 'taalmodel', soort: 'past-niet-bij-eis', tekst: 'De termijn gaat over oplevering, niet over onderhoud.', sterkte: 0.4 }] });
   assert.equal(voor, Kern.bewaar(Kern.laad(voor)), 'het dossier van vóór de stap is niet gewijzigd');
   const plek = d.eisen.find((e) => e.id === 'eigen-2').plekken[0];
   assert.equal(plek.status, 'voorgesteld');
-  assert.equal(plek.waarde, '6 maanden');
+  assert.equal(plek.grootheid, 'hersteltijd');
+  assert.equal(plek.waarde, '8 uur');
   assert.ok(bronnen[0].passages[0].tekst.includes(plek.citaat), 'het citaat staat letterlijk in de bron');
   assert.equal(plek.zekerheid.procent, 85);
   assert.equal(d.eisen.find((e) => e.id === 'eigen-2').signalen.length, 1);
@@ -89,13 +128,15 @@ test('casus zaaksysteem: het hele pad van invoer tot definitief', async () => {
   assert.equal(doc.tellingen.gekozen + doc.tellingen.afgevallen, d.eisen.length);
   const eisBlokken = doc.delen.find((x) => x.soort === 'eisen').blokken.filter((b) => b.soort === 'eis');
   assert.equal(eisBlokken.length, doc.tellingen.gekozen);
-  assert.ok(eisBlokken.find((b) => b.eis.id === 'eigen-2').eis.leden[0].includes('binnen 6 maanden'));
+  assert.ok(eisBlokken.find((b) => b.eis.id === 'eigen-2').eis.leden[0].includes('hersteltijd van 8 uur'));
   const csv = Kern.exporteer(doc, 'csv').inhoud.trim().split('\r\n');
   assert.equal(csv.filter((r) => /,gekozen,/.test(r)).length, doc.tellingen.gekozen);
   assert.equal(csv.length - 1, d.eisen.length);
   assert.equal((Kern.exporteer(doc, 'markdown').inhoud.match(/^#### /gm) || []).length, doc.tellingen.gekozen);
   assert.equal((Kern.exporteer(doc, 'html').inhoud.match(/<article data-eis=/g) || []).length, doc.tellingen.gekozen);
-  assert.throws(() => Kern.exporteer(doc, 'docx'), (e) => e.code === 'vorm-niet-beschikbaar');
+  const word = Kern.exporteer(doc, 'docx');
+  assert.ok(word.inhoud instanceof Uint8Array && word.inhoud[0] === 0x50 && word.inhoud[1] === 0x4b, 'Word is een zip-bestand');
+  assert.throws(() => Kern.exporteer(doc, 'pdf'), (e) => e.code === 'vorm-onbekend');
 
   // Definitief kan niet zolang niet elke eis rechtmatig is.
   assert.equal(d.poort.mag, false);
@@ -104,28 +145,30 @@ test('casus zaaksysteem: het hele pad van invoer tot definitief', async () => {
   // Naar het Kantoor: een echte wachtrij; het besluit komt terug in de eisenset.
   let kantoor = null;
   ({ kantoor, dossier: d } = Kern.stuurNaarKantoor(kantoor, { dossier: d, door: ambtenaar(10) }));
-  assert.deepEqual(kantoor.zaken.map((z) => z.soort), ['eis-toevoegen', 'niveau-verlagen', 'rechtmatigheid']);
+  // De eis die alleen voor deze tender is weggehaald, gaat ter kennisname mee en houdt de poort niet dicht.
+  assert.deepEqual(kantoor.zaken.map((z) => z.soort), ['ter-kennisname', 'eis-toevoegen', 'niveau-verlagen', 'rechtmatigheid']);
   assert.ok(kantoor.zaken.every((z) => z.status === 'open'));
-  assert.equal(Kern.stuurNaarKantoor(kantoor, { dossier: d, door: ambtenaar(11) }).kantoor.zaken.length, 3, 'niets wordt dubbel ingestuurd');
-  assert.throws(() => Kern.besluitKantoor(kantoor, 'z1', { uitkomst: 'goedgekeurd', reden: 'Akkoord met deze toevoeging.', door: ambtenaar(12), bereik: 'bibliotheek' }), (e) => e.code === 'rol-ongeldig');
-  kantoor = Kern.besluitKantoor(kantoor, 'z1', { uitkomst: 'goedgekeurd', reden: 'Rechtmatig en nuttig voor elk zaaksysteem.', door: jurist(12), bereik: 'bibliotheek' });
-  kantoor = Kern.besluitKantoor(kantoor, 'z2', { uitkomst: 'afgewezen', reden: 'Een proefomgeving bevat dezelfde gegevens.', door: jurist(13) });
+  assert.equal(Kern.stuurNaarKantoor(kantoor, { dossier: d, door: ambtenaar(11) }).kantoor.zaken.length, 4, 'niets wordt dubbel ingestuurd');
+  assert.throws(() => Kern.besluitKantoor(kantoor, 'z2', { uitkomst: 'goedgekeurd', reden: 'Akkoord met deze toevoeging.', door: ambtenaar(12), bereik: 'bibliotheek' }), (e) => e.code === 'rol-ongeldig');
+  kantoor = Kern.besluitKantoor(kantoor, 'z2', { uitkomst: 'goedgekeurd', reden: 'Rechtmatig en nuttig voor elk zaaksysteem.', door: jurist(12), bereik: 'bibliotheek' });
+  kantoor = Kern.besluitKantoor(kantoor, 'z3', { uitkomst: 'afgewezen', reden: 'Een proefomgeving bevat dezelfde gegevens.', door: jurist(13) });
   const halverwege = Kern.verwerkBesluiten(d, kantoor, T(14));
   assert.equal(halverwege.poort.mag, false, 'de eisen uit de bibliotheek zijn nog niet beoordeeld');
-  assert.ok(gekozen(halverwege).some((e) => e.id === 'kantoor-z1'), 'de goedgekeurde eis komt terug uit de bibliotheek');
+  assert.ok(gekozen(halverwege).some((e) => e.id === 'kantoor-z2'), 'de goedgekeurde eis komt terug uit de bibliotheek');
   assert.ok(!halverwege.eisen.some((e) => e.id === 'eigen-2'));
-  assert.equal(halverwege.eisen.find((e) => e.id === 'kantoor-z1').plekken[0].status, 'open', 'een nieuwe tekst uit de bibliotheek begint met een open plek');
+  assert.equal(halverwege.eisen.find((e) => e.id === 'kantoor-z2').plekken[0].status, 'open', 'een nieuwe tekst uit de bibliotheek begint met een open plek');
   assert.equal(halverwege.wijzigingen.find((w) => w.soort === 'niveau').status, 'afgewezen');
   assert.equal(halverwege.niveau.geldend, 3);
-  kantoor = Kern.besluitKantoor(kantoor, 'z3', { uitkomst: 'goedgekeurd', reden: 'De eisen zijn getoetst en rechtmatig.', door: jurist(15) });
+  kantoor = Kern.besluitKantoor(kantoor, 'z4', { uitkomst: 'goedgekeurd', reden: 'De eisen zijn getoetst en rechtmatig.', door: jurist(15) });
   d = Kern.verwerkBesluiten(d, kantoor, T(16));
   assert.equal(Kern.verwerkBesluiten(d, kantoor, T(17)), d, 'zonder nieuwe besluiten verandert er niets');
   assert.deepEqual(d.poort.redenen.filter((r) => r.blokkeert), []);
   assert.equal(d.poort.mag, true);
+  assert.equal(kantoor.zaken[0].status, 'open', 'de zaak ter kennisname is nog niet gezien en houdt definitief niet tegen');
 
   // Een tweede dossier begint met de stand van het Kantoor: de nieuwe eis en de oordelen gelden voor iedereen.
   const tweede = Kern.beginDossier(voorbeeld.invoer, ambtenaar(18), { id: 'zaak-2', bibliotheekstand: kantoor.bibliotheek });
-  assert.ok(gekozen(tweede).some((e) => e.id === 'kantoor-z1'));
+  assert.ok(gekozen(tweede).some((e) => e.id === 'kantoor-z2'));
   assert.deepEqual(gekozen(tweede).filter((e) => e.rechtmatigheid.status !== 'rechtmatig').map((e) => e.id), [gewoon.id],
     'alleen de eis die in het eerste dossier was weggehaald, is nog niet beoordeeld');
 

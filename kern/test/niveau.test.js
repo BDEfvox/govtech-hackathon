@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bepaalNiveau } from '../niveau.js';
-import { BUNDEL, Voorlopig, gegevens, gecorrigeerd } from './niveau-hulp.js';
+import { BUNDEL, CS, gegevens, gecorrigeerd } from './niveau-hulp.js';
 
 const SCOPE = { leveringsmodel: ['saas'], applicaties: 1, toegangLeverancier: 'ja', toegangOnderbouwing: '' };
 const kopie = (x) => JSON.parse(JSON.stringify(x));
@@ -37,7 +37,13 @@ test('formeel kritiek blijft minstens K3, ook bij een korte vervangtijd (M4)', (
 test('lege invoer: hoogste waarden, blokkerende meldingen, niets stil lager', () => {
   const n = bepaalNiveau(BUNDEL, {});
   assert.deepEqual([n.K, n.D, n.eis, n.geldend, n.bepalend], [4, 4, 4, 4, 'onbekend']);
-  assert.equal(n.meldingen.filter((m) => m.code === 'gegevens-onbekend' && m.ernst === 'blokkeert').length, BUNDEL.gegevenssoorten.length);
+  // Elke onbeantwoorde vraag geeft een melding; alleen wie het niveau nog kan veranderen houdt definitief tegen
+  // (bij een onbekende soort is dat hier alleen levensgevaar en staatsgeheim: K4 met D1 tot D3 is al niveau 3).
+  const onbekend = n.meldingen.filter((m) => m.code === 'gegevens-onbekend');
+  assert.equal(onbekend.length, BUNDEL.gegevenssoorten.length);
+  assert.deepEqual(onbekend.filter((m) => m.ernst === 'blokkeert').map((m) => m.veld), ['gegevens.levensgevaar', 'gegevens.staatsgeheim']);
+  assert.ok(onbekend.every((m) => m.kanVeranderen.niveau === (m.ernst === 'blokkeert')));
+  assert.equal(n.voorlopig, true);
   assert.ok(n.meldingen.some((m) => m.code === 'tendersoort-onbekend' && m.ernst === 'blokkeert'));
 });
 
@@ -51,7 +57,11 @@ test('één antwoord onbekend: de eis stijgt; beantwoorden haalt de blokkade weg
   const twijfel = vraag(bundel, { identificatienummer: 'weet-ik-niet' });
   assert.deepEqual([twijfel.D, twijfel.eis, twijfel.bepalend], [3, 3, 'onbekend']);
   assert.deepEqual(twijfel.meldingen.map((m) => [m.code, m.ernst, m.veld]), [['gegevens-onbekend', 'blokkeert', 'gegevens.identificatienummer']]);
-  assert.ok(twijfel.uitleg.includes(BUNDEL.teksten.zinnen.gegevens_onbekend));
+  assert.equal(twijfel.voorlopig, true);
+  assert.deepEqual(twijfel.bepaaldDoor, [{ veld: 'gegevens.identificatienummer', antwoord: 'weet-ik-niet', label: 'BSN of een ander persoonsnummer', as: 'D' }]);
+  // Eerlijke tekst: niet doen alsof de gegevens erin zitten, maar zeggen dat het niet bekend is en daarom zwaar telt.
+  assert.ok(twijfel.uitleg.some((z) => z.startsWith('Niet bekend: "BSN of een ander persoonsnummer"')));
+  assert.ok(!twijfel.uitleg.includes(BUNDEL.teksten.zinnen.d[3]));
   const beantwoord = vraag(bundel, {});
   assert.deepEqual([beantwoord.eis, beantwoord.meldingen.length], [2, 0]);
 });
@@ -62,6 +72,30 @@ test("matrix.onbekend 'altijd-hoogste' rekent bij elk onbekend antwoord met D-TW
   const streng = { ...bundel, matrix: { ...bundel.matrix, onbekend: 'altijd-hoogste' } };
   assert.equal(vraag(streng, { openbaar: 'weet-ik-niet' }).D, 4);
   assert.throws(() => vraag({ ...bundel, matrix: { ...bundel.matrix, onbekend: 'soms' } }, {}), (e) => e.code === 'bundel-ongeldig');
+});
+
+test('afwijking AFW-R11: een leeg dossier komt onder beide regels voor "weet ik niet" op dezelfde uitkomst', () => {
+  const afwijking = BUNDEL.correcties.find((c) => c.id === 'AFW-R11');
+  assert.ok(afwijking && afwijking.pad === 'matrix.onbekend' && afwijking.brontekst.includes('voorlopig') && afwijking.reden.includes('Bewust anders'));
+  const streng = { ...BUNDEL, matrix: { ...BUNDEL.matrix, onbekend: 'altijd-hoogste' } };
+  const kern = (n) => [n.K, n.D, n.eis, n.streef, n.geldend, n.voorlopig];
+  // Niets beantwoord: geen soort inkoop, geen enkele gegevenssoort.
+  const leeg = { tendersoort: null, gegevens: {}, scope: { leveringsmodel: [], applicaties: null, toegangLeverancier: 'ja', toegangOnderbouwing: '' } };
+  assert.deepEqual(kern(bepaalNiveau(BUNDEL, leeg)), kern(bepaalNiveau(streng, leeg)));
+  assert.equal(bepaalNiveau(BUNDEL, leeg).D, 4);
+  // Wel een soort, geen gegevens beantwoord: ook dan gelijk, voor elke tendersoort.
+  for (const id of Object.keys(BUNDEL.soorten)) {
+    const inv = { ...leeg, tendersoort: id };
+    assert.deepEqual(kern(bepaalNiveau(BUNDEL, inv)), kern(bepaalNiveau(streng, inv)), id);
+  }
+  // De kernregel is nooit lager dan de uitkomst met de echte antwoorden, welke dat ook zijn.
+  const soorten = BUNDEL.gegevenssoorten.map((g) => g.id);
+  for (const onbekend of soorten) for (const echt of ['ja', 'nee']) {
+    const basis = Object.fromEntries(soorten.map((g) => [g, 'nee']));
+    const metTwijfel = vraag(BUNDEL, { ...basis, [onbekend]: 'weet-ik-niet' }, 'ict-saas');
+    const metAntwoord = vraag(BUNDEL, { ...basis, [onbekend]: echt }, 'ict-saas');
+    assert.ok(metTwijfel.eis >= metAntwoord.eis && metTwijfel.streef >= metAntwoord.streef, onbekend + ' ' + echt);
+  }
 });
 
 test('verzwaring en ondergrens', () => {
@@ -103,16 +137,17 @@ test('onbekende waarden worden geweigerd', () => {
   }
 });
 
-test('gelijk aan de voorlopige kern: alle tendersoorten × 64 combinaties van de zes gegevenssoorten', () => {
-  const ZES = Voorlopig.naslag().gegevenssoorten.map((g) => g.id);
+test('gelijk aan de matrix van de oude site: alle tendersoorten × 64 combinaties van de zes gegevenssoorten van toen', () => {
+  const ZES = ['openbaar', 'persoonsgegevens', 'identificatienummer', 'bijzonder', 'levensgevaar', 'staatsgeheim'];
   const verschillen = new Set();
-  const soorten = Voorlopig.naslag().tendersoorten.map((t) => t.id);
+  const soorten = CS.tendersoorten.map((t) => t.id);
   assert.equal(soorten.length, 107);
   for (const tendersoort of soorten) {
     for (let bits = 0; bits < 64; bits++) {
-      const zes = Object.fromEntries(ZES.map((id, i) => [id, bits & (1 << i) ? 'ja' : 'nee']));
-      const oud = Voorlopig.bepaalNiveau({ tendersoort, gegevens: zes, scope: SCOPE });
-      const nieuw = bepaalNiveau(BUNDEL, { tendersoort, gegevens: gegevens(zes), scope: SCOPE });
+      const ja = ZES.filter((id, i) => bits & (1 << i));
+      const m = CS.matrix.voorstel({ tender: tendersoort, datasoorten: ja });
+      const oud = { ...m, bepalend: m.bepalend === 'atlas' ? 'verzwaring' : m.bepalend };
+      const nieuw = bepaalNiveau(BUNDEL, { tendersoort, gegevens: gegevens(Object.fromEntries(ja.map((id) => [id, 'ja']))), scope: SCOPE });
       const kort = (n) => [n.K, n.D, n.eis, n.streef, n.bepalend].join(' ');
       if (kort(oud) !== kort(nieuw)) verschillen.add(tendersoort);
     }

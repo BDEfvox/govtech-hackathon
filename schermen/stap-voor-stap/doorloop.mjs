@@ -9,7 +9,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import * as Kern from '../../kern/voorlopig-node.js';
+import * as Kern from '../../kern/index.js';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
 const WORTEL = path.resolve(HIER, '..', '..');
@@ -21,7 +21,9 @@ const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
 const TAAK = {
   wie: 'Sam de Vries', organisatie: 'Gemeente Voorbeeld', naam: 'Zaaksysteem',
   omschrijving: 'Een zaaksysteem als dienst, met dossiers van inwoners en BSN.', soort: 'ict-zaak',
-  gegevens: { openbaar: 'nee', persoonsgegevens: 'ja', identificatienummer: 'ja', bijzonder: 'weet-ik-niet', levensgevaar: 'nee', staatsgeheim: 'nee' },
+  // De elf soorten gegevens van de kern, in de volgorde waarin het scherm ze vraagt.
+  gegevens: { openbaar: 'nee', wettelijk: 'nee', persoonsgegevens: 'ja', identificatienummer: 'ja', financieel: 'nee', inloggegevens: 'nee', bestuurlijk_geheim: 'nee',
+    beveiligingsinformatie: 'nee', bijzonder: 'weet-ik-niet', levensgevaar: 'nee', staatsgeheim: 'nee' },
   weg: { id: 'helpdesk', redenSoort: 'tenderspecifiek', reden: 'De gemeente heeft een eigen servicedesk.' },
   nieuw: { titel: 'Handleiding in het Nederlands', tekst: 'Leverancier levert een handleiding in het Nederlands.', bron: '', redenSoort: 'tenderspecifiek', reden: 'Medewerkers werken in het Nederlands.' },
 };
@@ -267,7 +269,7 @@ async function ronde(chrome, { naam, url, breedte, hoogte, toetsenbord = false, 
   await t.op('kantoor');
   await t.verder('Zet in de wachtrij');
   await t.op('ingestuurd');
-  const zakenOpScherm = await t.js("[...document.querySelectorAll('#zaken [data-zaak]')].map((e) => e.dataset.zaak + (e.innerText.includes('Wacht op een besluit') ? ' open' : ' ?'))");
+  const zakenOpScherm = await t.js("[...document.querySelectorAll('#zaken [data-zaak]')].map((e) => e.dataset.zaak + (/Wacht op een besluit|Ter kennisname; de eis is al weg/.test(e.innerText) ? ' open' : ' ?'))");
   if (breedFoto) await t.foto('5-kantoor', '.navbalk');
   await t.verder('Bekijk het contractsjabloon');
   await t.op('sjabloon');
@@ -329,15 +331,22 @@ async function randgevallen(t, url) {
   await t.verder('Verder');
   await t.op('controleer');
   controleer(true, '"Wijzig" komt terug op de controlepagina');
-  await ga('vraag/gegevens-identificatienummer?terug=niveau');
+  // Een zaaksysteem is in de kern zelf al klasse D3: het BSN weghalen verlaagt niets. Eerst omhoog met
+  // gegevens waardoor iemand in gevaar kan komen, daarna weer omlaag: dat vraagt een reden.
+  await ga('vraag/gegevens-levensgevaar?terug=niveau');
+  await t.klik('input[name=antwoord][value=ja]');
+  await t.verder('Verder');
+  await t.op('niveau');
+  controleer(await t.js("document.querySelector('[data-niveau]').dataset.niveau === '4'"), 'met gegevens die iemand in gevaar brengen geldt niveau 4');
+  await ga('vraag/gegevens-levensgevaar?terug=niveau');
   await t.klik('input[name=antwoord][value=nee]');
   await t.verder('Verder');
   await t.tot("document.getElementById('reden') && document.querySelector('.foutsamenvatting')");
   controleer(true, 'niveau omlaag: het scherm vraagt de reden die de kern eist');
-  await t.typ('#reden', 'Het systeem krijgt toch geen BSN.');
+  await t.typ('#reden', 'Afgeschermde adressen komen niet in dit systeem.');
   await t.verder('Verder');
   await t.op('niveau');
-  controleer(await t.js("document.querySelector('[data-niveau]').dataset.niveau === '2'"), 'na de reden daalt het niveau naar 2');
+  controleer(await t.js("document.querySelector('[data-niveau]').dataset.niveau === '3'"), 'na de reden daalt het niveau naar 3');
   await ga('eis/verwerkersrelatie');
   const wettelijk = await t.js("(() => { const d = Kern.laad(JSON.parse(localStorage.getItem('stap-voor-stap')).dossier); return d.eisen.filter((e) => e.wettelijk && e.status === 'gekozen').map((e) => e.id); })()");
   await ga('eis/' + wettelijk[0]);

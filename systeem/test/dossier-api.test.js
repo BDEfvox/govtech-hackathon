@@ -1,9 +1,9 @@
-// De dossier-API (src/dossier-api.js): de twee paden uit kern/test/voorlopig.test.js via `behandel`, stap voor stap
+// De dossier-API (src/dossier-api.js): de twee paden uit kern/test/oppervlak.test.js via `behandel`, stap voor stap
 // vergeleken met dezelfde aanroep rechtstreeks op de kern, en de fouten, grenzen en aansluiting.
 import test from 'node:test';
 import { deepEqual, equal, fail, match, ok } from 'node:assert/strict';
 import * as kern from '../src/kern-ingang.js';
-import { behandel, bronnenUitCorpus, maakSignalen, metDossierApi } from '../src/dossier-api.js';
+import { behandel, maakSignalen, metDossierApi } from '../src/dossier-api.js';
 import { maakMockProvider } from '../src/ai/provider.js';
 import { geheugenOpslag, laadTestCorpus } from './hulp.js';
 
@@ -12,7 +12,8 @@ const AMBTENAAR = { wie: 'A. Ambtenaar', rol: 'ambtenaar', functie: 'inkoopadvis
 const JURIST = { wie: 'J. Jurist', rol: 'kantoor' };
 const door = (persoon, min) => ({ ...persoon, wanneer: T(min) });
 const gekozen = (d) => d.eisen.filter((e) => e.status === 'gekozen');
-const NEE = { openbaar: 'nee', persoonsgegevens: 'nee', identificatienummer: 'nee', bijzonder: 'nee', levensgevaar: 'nee', staatsgeheim: 'nee' };
+const NEE = Object.fromEntries(kern.naslag().gegevenssoorten.map((g) => [g.id, 'nee']));
+const HERSTELTIJD = { titel: 'Hersteltijd van de koppeling met het archief', tekst: ['Na een verstoring van de koppeling met het e-depot geldt een hersteltijd van [INVULLEN: aantal uren].'], hoofdstuk: 'Dienstverlening', bron: '' };
 
 /** Een server met opslag in het geheugen en een klok die per verzoek wordt gezet. */
 function maakServer(anders = {}) {
@@ -31,7 +32,10 @@ function maakServer(anders = {}) {
   async function gelijk(verwacht, min, method, pad, body, status = 200) {
     const r = await vraag(min, method, pad, body);
     equal(r.status, status, `${method} ${pad}: ${r.body}`);
-    equal(r.body, typeof verwacht === 'string' ? verwacht : JSON.stringify(verwacht), `${method} ${pad}`);
+    // Een dossier (tekst van `bewaar`) is byte-gelijk; een ander antwoord is gelijk van inhoud: de API leest het
+    // dossier terug in de vaste sleutelvolgorde van `bewaar`, de kern bouwt het op in de volgorde van de code.
+    if (typeof verwacht === 'string') equal(r.body, verwacht, `${method} ${pad}`);
+    else deepEqual(JSON.parse(r.body), JSON.parse(JSON.stringify(verwacht)), `${method} ${pad}`);
     return r;
   }
   async function weigert(status, code, min, method, pad, body) {
@@ -44,8 +48,9 @@ function maakServer(anders = {}) {
 }
 
 test('zaaksysteem: het hele pad via de API is byte-gelijk aan het pad op de kern', async () => {
-  const bronnen = [{ id: 'gibit', titel: 'GIBIT 2023', soort: 'voorwaarden', passages: [
-    { plaats: 'art. 9.1', tekst: 'Algemene bepaling. De koppeling met het archief wordt door leverancier binnen 6 maanden na gunning opgeleverd; zie ook de bijlage.' }] }];
+  // Een bron-id en een zin die de meetregel 'hersteltijd' van de kern kent.
+  const bronnen = [{ id: 'gibit-2025', titel: 'GIBIT 2025 (proeftekst voor de test)', soort: 'voorwaarden', passages: [
+    { plaats: 'art. 9.1', tekst: 'Algemene bepaling over de dienst. De hersteltijd na een verstoring bedraagt ten hoogste 8 uur, gerekend vanaf de melding.' }] }];
   const signalen = async () => [{ van: 'taalmodel', soort: 'past-niet-bij-eis', tekst: 'De termijn gaat over oplevering.', sterkte: 0.4 }];
   const { gelijk, weigert, vraag } = maakServer({ bronnen, signalen });
   const pad = '/api/dossiers/zaak-1';
@@ -63,7 +68,16 @@ test('zaaksysteem: het hele pad via de API is byte-gelijk aan het pad op de kern
   await gelijk(kern.bewaar(d), 2, 'POST', `${pad}/invoer`, { deel: invoer, door: AMBTENAAR });
   equal(d.niveau.eis, 3);
 
-  await weigert(400, 'reden-verplicht', 3, 'POST', `${pad}/invoer`, { deel: { gegevens: { identificatienummer: 'nee' } }, door: AMBTENAAR });
+  // Een verlaging vraagt een reden (een zaaksysteem is in de tabel al D3; pas levensgevaar tilt het niveau op).
+  const gevaar = (antwoord) => ({ gegevens: { levensgevaar: antwoord } });
+  d = kern.wijzigInvoer(d, gevaar('ja'), door(AMBTENAAR, 3));
+  await gelijk(kern.bewaar(d), 3, 'POST', `${pad}/invoer`, { deel: gevaar('ja'), door: AMBTENAAR });
+  equal(d.niveau.eis, 4);
+  await weigert(400, 'reden-verplicht', 3, 'POST', `${pad}/invoer`, { deel: gevaar('nee'), door: AMBTENAAR });
+  const waarom = 'Afgeschermde adressen staan niet in deze applicatie.';
+  d = kern.wijzigInvoer(d, gevaar('nee'), door(AMBTENAAR, 3), waarom);
+  await gelijk(kern.bewaar(d), 3, 'POST', `${pad}/invoer`, { deel: gevaar('nee'), door: AMBTENAAR, reden: waarom });
+  equal(d.niveau.eis, 3);
 
   const wettelijk = gekozen(d).find((e) => e.wettelijk);
   const gewoon = gekozen(d).find((e) => !e.wettelijk && e.regel !== 'R-KERN');
@@ -74,7 +88,7 @@ test('zaaksysteem: het hele pad via de API is byte-gelijk aan het pad op de kern
   const wijzigingen = [
     { soort: 'weghalen', eisId: gewoon.id, redenSoort, reden: 'Deze dienst wordt in onze opdracht niet afgenomen.' },
     { soort: 'toevoegen', redenSoort: 'fout-in-systeem', reden: 'Deze eis ontbreekt voor elk zaaksysteem.',
-      eis: { titel: 'Koppeling met het archief', tekst: ['Leverancier levert binnen [INVULLEN: aantal] maanden een koppeling met het e-depot.'], hoofdstuk: 'Dienstverlening', bron: '' } },
+      eis: HERSTELTIJD },
     { soort: 'niveau', naar: 2, redenSoort, reden: 'De applicatie bevat alleen een proefomgeving.' },
   ];
   for (const [i, w] of wijzigingen.entries()) {
@@ -85,7 +99,7 @@ test('zaaksysteem: het hele pad via de API is byte-gelijk aan het pad op de kern
   d = await kern.maakMeetbaar(d, { bronnen, wanneer: T(7), signalen });
   await gelijk(kern.bewaar(d), 7, 'POST', `${pad}/meetbaar`, {});
   const plek = d.eisen.find((e) => e.id === 'eigen-2').plekken[0];
-  equal(plek.waarde, '6 maanden');
+  equal(plek.waarde, '8 uur');
 
   const plekPad = `${pad}/plekken/${encodeURIComponent(plek.id)}`;
   await weigert(400, 'reden-verplicht', 8, 'POST', plekPad, { oordeel: 'eigen-waarde', waarde: '3 maanden', reden: '', door: AMBTENAAR });
@@ -102,7 +116,10 @@ test('zaaksysteem: het hele pad via de API is byte-gelijk aan het pad op de kern
     equal(r.headers['content-disposition'], `attachment; filename="${bestand.naam}"`);
   }
   await gelijk(kern.maakDocument(d, { delen: ['eisen', 'niveau'] }), 8, 'GET', `${pad}/document?delen=eisen,niveau`);
-  await weigert(400, 'vorm-niet-beschikbaar', 8, 'GET', `${pad}/document?vorm=docx`);
+  const word = await vraag(8, 'GET', `${pad}/document?vorm=docx`);
+  equal(word.status, 200);
+  equal(word.headers['content-type'], 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  deepEqual(word.body, kern.exporteer(document, 'docx').inhoud, 'Word: dezelfde bytes als de kern');
 
   const poort = await weigert(409, 'poort-dicht', 9, 'POST', `${pad}/definitief`, { door: AMBTENAAR });
   ok(poort.details.length > 0, 'de redenen van de poort komen mee');
@@ -124,10 +141,11 @@ test('zaaksysteem: het hele pad via de API is byte-gelijk aan het pad op de kern
     d = kern.verwerkBesluiten(d, kantoor, T(min));
     await gelijk(kern.bewaar(d), min, 'POST', `${pad}/verwerk-besluiten`, {});
   };
-  await besluit(12, 'z1', { uitkomst: 'goedgekeurd', reden: 'Rechtmatig en nuttig voor elk zaaksysteem.', bereik: 'bibliotheek' });
-  await besluit(13, 'z2', { uitkomst: 'afgewezen', reden: 'Een proefomgeving bevat dezelfde gegevens.' });
+  // z1 is de zaak ter kennisname over de eis die alleen voor deze tender is weggehaald; zij houdt de poort niet dicht.
+  await besluit(12, 'z2', { uitkomst: 'goedgekeurd', reden: 'Rechtmatig en nuttig voor elk zaaksysteem.', bereik: 'bibliotheek' });
+  await besluit(13, 'z3', { uitkomst: 'afgewezen', reden: 'Een proefomgeving bevat dezelfde gegevens.' });
   await verwerk(14);
-  await besluit(15, 'z3', { uitkomst: 'goedgekeurd', reden: 'De eisen zijn getoetst en rechtmatig.' });
+  await besluit(15, 'z4', { uitkomst: 'goedgekeurd', reden: 'De eisen zijn getoetst en rechtmatig.' });
   await verwerk(16);
   await verwerk(17);
   equal(d.poort.mag, true);
@@ -227,9 +245,15 @@ test('elke KernFout wordt 400 of 409 met dezelfde code', async () => {
   await weigert(400, 'waarde-verplicht', 2, 'POST', plek, { oordeel: 'eigen-waarde', reden, door: AMBTENAAR });
   await weigert(400, 'vorm-onbekend', 2, 'GET', `${pad}/document?vorm=pdf`);
 
+  // De toegevoegde eis wordt zaak z1: daar hoort bij 'aangepast' een tekst.
+  await vraag(3, 'POST', `${pad}/wijzigingen`, { ...basis, soort: 'toevoegen', eis: HERSTELTIJD });
   await vraag(3, 'POST', `${pad}/naar-kantoor`, { door: AMBTENAAR });
   await weigert(400, 'besluit-ongeldig', 3, 'POST', '/api/kantoor/zaken/z1/besluit', { uitkomst: 'wellicht', reden, door: JURIST });
   await weigert(400, 'tekst-verplicht', 3, 'POST', '/api/kantoor/zaken/z1/besluit', { uitkomst: 'aangepast', reden, door: JURIST });
+  // Fouten over de stand van het dossier of het Kantoor zijn een 409.
+  await weigert(409, 'geen-open-vraag', 3, 'POST', `${pad}/naar-kantoor`, { door: AMBTENAAR, antwoorden: [{ zaakId: 'z1', antwoord: 'Een antwoord dat lang genoeg is.' }] });
+  equal((await vraag(4, 'POST', '/api/kantoor/zaken/z1/besluit', { uitkomst: 'terug-met-vraag', reden: 'Voor welke koppelingen geldt dit?', door: JURIST })).status, 200);
+  await weigert(409, 'vraag-staat-open', 4, 'POST', '/api/kantoor/zaken/z1/besluit', { uitkomst: 'terug-met-vraag', reden: 'Nog een vraag erbij, mag dat?', door: JURIST });
 });
 
 test('grenzen van de API: onbekende paden, id, bronnen, signalen, tijd en rol', async () => {
@@ -273,12 +297,12 @@ test('een document van de inkoper telt mee in meetbaar', async () => {
   const { vraag } = maakServer();
   await vraag(0, 'POST', '/api/dossiers', { id: 'eigen-bron', invoer: { tendersoort: 'ict-zaak' }, door: AMBTENAAR });
   await vraag(1, 'POST', '/api/dossiers/eigen-bron/wijzigingen', { soort: 'toevoegen', redenSoort: 'tenderspecifiek', reden: 'Nodig voor het archief.', door: AMBTENAAR,
-    eis: { titel: 'Koppeling met het archief', tekst: ['Leverancier levert binnen [INVULLEN: aantal] maanden een koppeling met het archief.'] } });
+    eis: HERSTELTIJD });
   const bronnen = [{ id: 'inkoper:1', titel: 'Programma van eisen', soort: 'inkoper', passages: [
-    { plaats: 'p. 2', tekst: 'De leverancier levert de koppeling met het archief binnen 4 maanden op.' }] }];
+    { plaats: 'p. 2', tekst: 'Voor de koppeling met het archief geldt na een verstoring een hersteltijd van ten hoogste 4 uur.' }] }];
   const r = await vraag(2, 'POST', '/api/dossiers/eigen-bron/meetbaar', { bronnen, eisIds: ['eigen-1'] });
   const plek = r.data.eisen.find((e) => e.id === 'eigen-1').plekken[0];
-  deepEqual([plek.waarde, plek.bron.soort, plek.zekerheid.procent], ['4 maanden', 'inkoper', 80]);
+  deepEqual([plek.waarde, plek.bron.soort, plek.zekerheid.procent], ['4 uur', 'inkoper', 80]);
 });
 
 test('gelijktijdige wijzigingen op één dossier komen allemaal aan', async () => {
@@ -320,10 +344,12 @@ test('aansluiting: dossierpaden gaan naar de kern, de rest naar de bestaande API
   // Met het echte corpus van de server en de mockprovider.
   await vraag('POST', '/api/dossiers', { id: 'corpus', invoer: kern.naslag().voorbeelden[0].invoer, door: AMBTENAAR });
   const d = JSON.parse((await vraag('POST', '/api/dossiers/corpus/meetbaar', {})).body);
-  const bronnen = bronnenUitCorpus(laadTestCorpus());
+  const bronnen = kern.bronnenUitCorpus(laadTestCorpus());
   equal(bronnen.reduce((n, b) => n + b.passages.length, 0), laadTestCorpus().passages.length, 'geen passage raakt kwijt');
   const gevuld = d.eisen.flatMap((e) => e.plekken).filter((p) => p.status === 'voorgesteld');
   ok(gevuld.length > 0);
-  for (const p of gevuld) ok(bronnen.find((b) => b.id === p.bron.id).passages.some((q) => q.tekst.includes(p.citaat)), p.id);
+  // Het citaat is een zin uit de bron, leesbaar gemaakt (witruimte en afbreking aan het regeleinde); verder letterlijk.
+  const plat = (s) => s.replace(/\u00ad/g, '').replace(/(\p{L})[-\u2010][ \t\r]*\n\s*(?=\p{Ll})/gu, '$1').replace(/\s+/g, ' ');
+  for (const p of gevuld) ok(bronnen.find((b) => b.id === p.bron.id).passages.some((q) => plat(q.tekst).includes(p.citaat)), p.id);
   ok(d.eisen.some((e) => e.signalen.some((s) => s.tekst.startsWith('MOCK'))));
 });

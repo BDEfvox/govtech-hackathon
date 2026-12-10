@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { kiesEisen, selecteer, plekkenVan } from '../eisen.js';
 import { bepaalNiveau } from '../niveau.js';
-import { BUNDEL, Voorlopig, gegevens } from './niveau-hulp.js';
+import { BUNDEL, gegevens } from './niveau-hulp.js';
 
 const SCOPE = { leveringsmodel: ['saas'], applicaties: 1, toegangLeverancier: 'ja', toegangOnderbouwing: '' };
 const INVOER = { tendersoort: 'ict-zaak', organisatie: 'Gemeente Voorbeeld', gegevens: gegevens({ persoonsgegevens: 'ja' }), scope: SCOPE };
@@ -98,12 +98,13 @@ test('weet-ik-niet over gegevens of voorwaarde laat geen eis afvallen', () => {
   assert.deepEqual(nee.filter((id) => !twijfel.has(id)), []);
 });
 
-test('open plekken: herkend met lid en label, grootheid uit de bundel', () => {
+test('open plekken: herkend met lid en label, grootheid uit de meetregels', () => {
   const eis = kiesEisen(BUNDEL, INVOER, 4).find((e) => e.plekken.length > 0);
   assert.equal(eis.plekken[0].id, eis.id + '#1');
   assert.equal(eis.plekken[0].status, 'open');
   assert.ok(eis.tekst[eis.plekken[0].lid].includes('[INVULLEN:'));
-  assert.deepEqual(plekkenVan('x', ['[INVULLEN: aantal] dagen'], [{ lid: 0, label: 'aantal', grootheid: 'termijn' }]).map((p) => p.grootheid), ['termijn']);
+  assert.deepEqual(plekkenVan('x', ['Beschikbaarheid: [INVULLEN: percentage] per maand.', 'Binnen [INVULLEN: aantal] dagen.']).map((p) => [p.id, p.lid, p.grootheid]),
+    [['x#1', 0, 'beschikbaarheid'], ['x#2', 1, null]]);
 });
 
 test('de laag van het Kantoor: rechtmatigheid, vervallen, nieuwe tekst en toegevoegde eis', () => {
@@ -127,19 +128,4 @@ test('ongeldige vraag wordt geweigerd', () => {
   assert.throws(() => kiesEisen(BUNDEL, INVOER, 1), (e) => e.code === 'niveau-ongeldig');
   assert.throws(() => kiesEisen(BUNDEL, { ...INVOER, scope: { leveringsmodel: ['onzin'] } }, 2), (e) => e.code === 'invoer-ongeldig');
   assert.throws(() => kiesEisen(BUNDEL, { ...INVOER, tendersoort: 'onzin' }, 2), (e) => e.code === 'invoer-ongeldig');
-});
-
-test('gelijk aan de voorlopige kern: alle tendersoorten × 64 combinaties van de zes gegevenssoorten', () => {
-  const ZES = Voorlopig.naslag().gegevenssoorten.map((g) => g.id);
-  const kern = (eisen) => JSON.stringify(eisen.map((e) => [e.id, e.status, e.regel, e.openVragen, e.tekst, e.plekken.length, e.bron, e.wettelijk]));
-  const afwijkend = new Set();
-  for (const { id: tendersoort } of Voorlopig.naslag().tendersoorten) {
-    for (let bits = 0; bits < 64; bits++) {
-      const zes = Object.fromEntries(ZES.map((id, i) => [id, bits & (1 << i) ? 'ja' : 'nee']));
-      const invoer = { ...INVOER, tendersoort, gegevens: gegevens(zes) };
-      const niveau = bepaalNiveau(BUNDEL, invoer).eis;
-      if (kern(kiesEisen(BUNDEL, invoer, niveau)) !== kern(Voorlopig.kiesEisen({ ...invoer, gegevens: zes }, niveau))) afwijkend.add(tendersoort);
-    }
-  }
-  assert.deepEqual([...afwijkend], []);
 });

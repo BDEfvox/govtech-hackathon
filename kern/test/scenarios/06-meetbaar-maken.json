@@ -127,7 +127,11 @@
    "geldtVoor": [
     "oud-systeem"
    ],
-   "bevinding": "docs/controles/werking-systeem.md:81-88 (bevinding 4)"
+   "bevinding": "docs/controles/werking-systeem.md:81-88 (bevinding 4)",
+   "kernAfwijking": {
+    "soort": "nog-niet-gebouwd",
+    "reden": "Voor de overige open plekken (zoals \"aantal\", \"bedrag\" of \"datum\" zonder vaste betekenis) is geen openbare bron die een meetregel draagt; ze blijven eerlijk open en de ambtenaar vult ze zelf in. Er komen geen meetregels bij zonder bron."
+   }
   },
   {
    "id": "S05",
@@ -167,7 +171,7 @@
   },
   {
    "id": "S06",
-   "naam": "Een oordeel op naam van een AI wordt geweigerd",
+   "naam": "Een oordeel van een taalmodel wordt geweigerd (op rol, niet op naam)",
    "invoer": {
     "organisatie": "Gemeente Voorbeeld",
     "organisatieGroep": "gemeente",
@@ -192,7 +196,7 @@
      "meet": "handeling.1.aanvaard",
      "is": false,
      "vindplaats": "docs/workflow/README.md:5; docs/controles/werking-systeem.md:171",
-     "waarom": "Niets gebeurt op verantwoordelijkheid van de AI; nu komt \"goedgekeurd door ChatGPT (AI)\" in het PvE."
+     "waarom": "Niets gebeurt op verantwoordelijkheid van de AI: een oordeel met de rol taalmodel (of zonder naam of rol) wordt geweigerd. Op de naam keuren is schijnzekerheid; wie iemand is, hoort bij de aanmelding. In het oude systeem kwam \"goedgekeurd door ChatGPT (AI)\" in het PvE."
     }
    ],
    "geldtVoor": [

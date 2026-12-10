@@ -484,7 +484,7 @@
   };
 
   // ================================================================= het Kantoor
-  var ZAAK = { 'eis-toevoegen': 'Nieuwe eis beoordelen', 'eis-weghalen': 'Eis weghalen', 'eis-wijzigen': 'Eis wijzigen', 'niveau-verlagen': 'Lager niveau', rechtmatigheid: 'Zijn de eisen rechtmatig?' };
+  var ZAAK = { 'eis-toevoegen': 'Nieuwe eis beoordelen', 'eis-weghalen': 'Eis weghalen', 'eis-wijzigen': 'Eis wijzigen', 'niveau-verlagen': 'Lager niveau', rechtmatigheid: 'Zijn de eisen rechtmatig?', 'ter-kennisname': 'Ter kennisname: eis weggehaald' };
   var PROEF = '<p class="zacht">Proefversie: de zaken staan alleen in deze browser. Er wordt niets echt verzonden.</p>';
 
   function zaakOver(d, z) {
@@ -495,7 +495,8 @@
     var over = zaakOver(d, z), inhoud = Array.isArray(over)
       ? (over.length > 3 ? '<details><summary>Welke eisen?</summary><ul>' + over.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>' : '<p>' + esc(over.join(', ')) + '</p>')
       : '<p>' + esc(over) + '</p>';
-    var status = z.status === 'open' ? 'Wacht op een besluit' : 'Besloten: ' + z.besluit.uitkomst + '. ' + z.besluit.reden;
+    var status = z.status === 'ingetrokken' ? 'Ingetrokken' : z.status !== 'open' ? 'Besloten: ' + z.besluit.uitkomst + '. ' + z.besluit.reden
+      : z.soort === 'ter-kennisname' ? 'Ter kennisname; de eis is al weg' : 'Wacht op een besluit';
     return '<li data-zaak="' + esc(z.soort) + '"><h3>' + esc(ZAAK[z.soort] || z.soort) + (metStatus ? '<span class="label">' + esc(status) + '</span>' : '') + '</h3>' + (z.soort === 'rechtmatigheid' ? '<p>' + esc(z.voorstel.reden) + '</p>' + inhoud : inhoud + '<p class="zacht">Reden: ' + esc(z.voorstel.reden) + '</p>') + '</li>';
   }
 

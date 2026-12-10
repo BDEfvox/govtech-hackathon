@@ -37,6 +37,31 @@ bekende_verschillen:
       De familie telt levensgevaar (D4, harde eis 4); de tabel houdt D3. Open besluit: docs/controles/matrix-model.md
       bevinding 2.
 
+# Twee demo-voorbeelden naast de vier casussen (besluit 10 december 2026). De invoer is een aanname van het team, geen
+# uitkomst van een echte aanbesteding. `ja` noemt de gegevenssoorten die erin zitten; alle andere krijgen in de bundel
+# uitdrukkelijk 'nee' (geen enkel antwoord blijft open).
+demo_voorbeelden:
+  - id: zaaksysteem
+    titel: Zaaksysteem voor een gemeente (SaaS)
+    naam: Zaaksysteem
+    organisatie: Gemeente Voorbeeld
+    organisatieSoort: gemeente
+    tendersoort: ict-zaak
+    omschrijving: Een zaaksysteem als dienst voor alle afdelingen, met dossiers van inwoners en BSN.
+    ja: [persoonsgegevens, identificatienummer]
+    leveringsmodel: [saas]
+    applicaties: 1
+  - id: bag
+    titel: BAG-module voor vier gemeenten (SaaS, vooral openbare gegevens)
+    naam: BAG-applicatie
+    organisatie: Gemeente Purmerend
+    organisatieSoort: gemeente
+    tendersoort: ict-saas
+    omschrijving: Een module voor de basisregistratie adressen en gebouwen, voor vier gemeenten samen.
+    ja: [openbaar, persoonsgegevens]
+    leveringsmodel: [saas]
+    applicaties: 1
+
 # Wat contracten/regels/casussen.yaml niet als eigen veld heeft; de namen staan daar in de titel.
 voorbeelden:
   bag-purmerend: {naam: BAG-applicatie, organisatie: Gemeente Purmerend, organisatieSoort: gemeente}

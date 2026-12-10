@@ -17,7 +17,7 @@ const EIGEN_HOOFDSTUK = 'Specifiek voor deze tendersoort';
 // ------------------------------------------------------------------------------------- invoer
 
 function legeInvoer() {
-  return { naam: '', organisatie: '', organisatieSoort: 'onbekend', tendersoort: null, omschrijving: '', gegevens: {},
+  return { naam: '', organisatie: '', organisatieSoort: 'onbekend', tendersoort: null, extraTendersoorten: [], omschrijving: '', gegevens: {},
     scope: { leveringsmodel: [], applicaties: null, toegangLeverancier: 'weet-ik-niet', toegangOnderbouwing: '' }, voorwaarden: {} };
 }
 
@@ -34,6 +34,7 @@ function bekendeVelden(deel, model, waar) {
 // `gegevens`, `scope` en `voorwaarden` worden per sleutel samengevoegd.
 function voegInvoerSamen(bundel, basis, invoer) {
   const uit = kopie(basis), deel = invoer || {};
+  uit.extraTendersoorten ??= [];   // dossiers van vóór 10 december 2026 hebben het veld nog niet
   bekendeVelden(deel, uit, 'de invoer');
   ['naam', 'organisatie', 'omschrijving'].filter((k) => eigen(deel, k)).forEach((k) => {
     moet(typeof deel[k] === 'string', 'Het veld ' + k + ' moet tekst zijn.');
@@ -48,6 +49,13 @@ function voegInvoerSamen(bundel, basis, invoer) {
     moet(t === null || t === 'weet-ik-niet' || eigen(bundel.soorten, t), 'Onbekende tendersoort: ' + t);
     uit.tendersoort = t;
   }
+  if (eigen(deel, 'extraTendersoorten')) {
+    const extra = deel.extraTendersoorten;
+    moet(Array.isArray(extra) && extra.every((t) => eigen(bundel.soorten, t)), 'extraTendersoorten moet een lijst bekende tendersoorten zijn.');
+    uit.extraTendersoorten = [...new Set(extra)];
+  }
+  // De hoofdsoort staat niet ook bij de extra soorten.
+  uit.extraTendersoorten = uit.extraTendersoorten.filter((t) => t !== uit.tendersoort);
   if (eigen(deel, 'gegevens')) {
     moet(isObject(deel.gegevens), 'gegevens moet een object zijn.');
     Object.entries(deel.gegevens).forEach(([id, a]) => {
@@ -93,6 +101,15 @@ export function controleerNieuweEis(e, code, melding) {
     || (e.vorm && !VORMEN.includes(e.vorm))) throw new KernFout(code, melding);
   const uit = { titel: e.titel.trim(), tekst: e.tekst.map((t) => t.trim()), hoofdstuk: tekstVan(e.hoofdstuk) || EIGEN_HOOFDSTUK, bron: tekstVan(e.bron) };
   if (e.vorm) uit.vorm = e.vorm;
+  // De afbakening (alleen het Kantoor gebruikt haar): voor welke tendersoorten en niveaus de eis geldt.
+  if (e.tendersoorten != null) {
+    if (!Array.isArray(e.tendersoorten) || !e.tendersoorten.every((x) => tekstVan(x))) throw new KernFout(code, 'De tendersoorten van een eis zijn een lijst met id\'s.');
+    if (e.tendersoorten.length) uit.tendersoorten = [...new Set(e.tendersoorten)];
+  }
+  if (e.niveaus != null) {
+    if (!Array.isArray(e.niveaus) || !e.niveaus.every((x) => [2, 3, 4].includes(x))) throw new KernFout(code, 'De niveaus van een eis zijn een lijst uit 2, 3 en 4.');
+    if (e.niveaus.length) uit.niveaus = [...new Set(e.niveaus)].sort();
+  }
   return uit;
 }
 
@@ -105,7 +122,7 @@ const teltMee = (w) => ['geldt', 'goedgekeurd', 'wacht-op-kantoor'].includes(w.s
 function pasNiveauToe(niveau, wijzigingen) {
   const w = wijzigingen.findLast((x) => x.soort === 'niveau' && teltMee(x));
   if (!w) return;
-  const van = w.van ?? niveau.eis;   // dossiers uit de voorlopige kern hebben het veld nog niet
+  const van = w.van ?? niveau.eis;   // oudere dossiers hebben het veld nog niet
   const lager = w.naar < van;
   const melding = (code, tekst) => niveau.meldingen.push({ code, ernst: 'let-op', veld: 'niveau', tekst });
   const pasToe = (reden) => {
@@ -195,6 +212,29 @@ function neemMee(eisen, vorige) {
 }
 
 /** Rekent niveau, eisen en poort uit de invoer, de wijzigingen en de bibliotheekstand. Geeft een nieuw dossier. */
+// Kan een onbeantwoorde vraag over gegevens de eisenlijst nog veranderen? De kern rekent de lijst uit met 'ja' en
+// met 'nee' en vergelijkt. Verandert niveau noch lijst, dan zegt de melding dat de vraag kan blijven staan.
+function vulKanVeranderen(bundel, reken, dossier, niveau, eisen) {
+  const open = niveau.meldingen.filter((m) => m.code === 'gegevens-onbekend' && m.kanVeranderen);
+  if (!open.length) return;
+  const gekozen = (lijst) => lijst.filter((e) => e.status === 'gekozen').map((e) => e.id).join(' ');
+  const nu = gekozen(eisen);
+  const met = (id, antwoord) => {
+    const proef = { ...dossier, invoer: { ...dossier.invoer, gegevens: { ...dossier.invoer.gegevens, [id]: antwoord } } };
+    const n = kopie(reken.bepaalNiveau(proef.invoer));
+    pasNiveauToe(n, kopie(dossier.wijzigingen));
+    return gekozen(kiesMetToevoegingen(reken, proef, n.geldend));
+  };
+  open.forEach((m) => {
+    const id = m.veld.slice('gegevens.'.length);
+    m.kanVeranderen.eisen = met(id, 'ja') !== nu || met(id, 'nee') !== nu;
+    if (!m.kanVeranderen.niveau && !m.kanVeranderen.eisen) {
+      const naam = bundel.gegevenssoorten.find((g) => g.id === id)?.naam || id;
+      m.tekst = bundel.teksten.meldingen.gegevens_onbekend_verandert_niets.replace('{naam}', naam);
+    }
+  });
+}
+
 export function herbereken(bundel, reken, dossier) {
   const uit = kopie(dossier);
   const niveau = kopie(reken.bepaalNiveau(uit.invoer));
@@ -202,6 +242,7 @@ export function herbereken(bundel, reken, dossier) {
   niveau.streef = Math.max(niveau.streef, niveau.geldend);
 
   const eisen = kiesMetToevoegingen(reken, uit, niveau.geldend);
+  vulKanVeranderen(bundel, reken, uit, niveau, eisen);
   pasWeghalenToe(eisen, uit.wijzigingen);
   neemMee(eisen, uit.eisen);
   uit.niveau = niveau;
@@ -216,7 +257,7 @@ export function herbereken(bundel, reken, dossier) {
     log(uit, 'regel', '', uit.logboek.at(-1).wanneer, 'eisen-gekozen', 'Opnieuw uitgerekend met gegevensbundel ' + bundel.versie + ' (was ' + uit.bundel + ').');
     uit.bundel = bundel.versie;
   }
-  uit.poort = magDefinitief(bundel, reken, uit);
+  uit.poort = magDefinitief(uit);
   return uit;
 }
 
@@ -244,7 +285,8 @@ export function wijzigInvoer(bundel, reken, dossier, deel, door, reden) {
   // Een verlaging vraagt een reden: 'ja' valt weg of een bekende tendersoort wordt vervangen, en de regels
   // geven daardoor minder. Vergeleken wordt de matrix zelf, zonder wijzigingen van het niveau.
   const jaValtWeg = bundel.gegevenssoorten.some((g) => oud.gegevens[g.id] === 'ja' && nieuw.gegevens[g.id] !== 'ja');
-  const soortVervangen = eigen(bundel.soorten, oud.tendersoort) && nieuw.tendersoort !== oud.tendersoort;
+  const soortVervangen = (eigen(bundel.soorten, oud.tendersoort) && nieuw.tendersoort !== oud.tendersoort)
+    || (oud.extraTendersoorten || []).some((t) => !nieuw.extraTendersoorten.includes(t));
   const voor = reken.bepaalNiveau(oud), na = reken.bepaalNiveau(nieuw);
   const daalt = na.eis < voor.eis || na.streef < voor.streef;
   const opgegeven = (jaValtWeg || soortVervangen) && daalt ? controleerReden(reden) : tekstVan(reden);
@@ -318,7 +360,7 @@ export function canoniek(x) {
   return JSON.stringify(x, (k, v) => (isObject(v) ? Object.fromEntries(Object.keys(v).sort().map((s) => [s, v[s]])) : v));
 }
 
-export function bewaar(bundel, reken, dossier) {
+export function bewaar(dossier) {
   return canoniek(dossier);
 }
 
@@ -347,43 +389,47 @@ const vorm = (verplicht, mag = {}) => (v, pad) => {
   Object.entries(mag).filter(([k]) => eigen(v, k)).forEach(([k, c]) => c(v[k], op(k)));
 };
 
+const OBJECT = (v, pad) => { if (!isObject(v)) throw onleesbaar(pad, 'een object'); };
 const NIVEAU = keuze(2, 3, 4), KLASSE = keuze(1, 2, 3, 4), ERNST = keuze('info', 'let-op', 'blokkeert');
 const ANTWOORD = keuze(...ANTWOORDEN), TEKSTEN = lijst(T), TEKST_OF_NIETS = ofNull(T);
 const DOOR = vorm({ wie: T, rol: keuze('ambtenaar', 'jurist', 'kantoor'), wanneer: T }, { functie: T });
-const NIEUWE_EIS = vorm({ titel: T, tekst: TEKSTEN, hoofdstuk: T, bron: T }, { vorm: keuze(...VORMEN) });
+const NIEUWE_EIS = vorm({ titel: T, tekst: TEKSTEN, hoofdstuk: T, bron: T }, { vorm: keuze(...VORMEN), tendersoorten: TEKSTEN, niveaus: lijst(NIVEAU) });
 const BRONVERWIJZING = vorm({ id: T, titel: T, soort: T, plaats: T });
 const ZEKERHEID = vorm({ procent: G, regel: T, uitleg: T });
 const PLEK = vorm({ id: T, lid: G, label: T, grootheid: TEKST_OF_NIETS, status: keuze('open', 'voorgesteld', 'akkoord', 'eigen-waarde', 'afgewezen'),
   waarde: TEKST_OF_NIETS, citaat: TEKST_OF_NIETS, bron: ofNull(BRONVERWIJZING), zekerheid: ofNull(ZEKERHEID),
   alternatieven: lijst(vorm({ waarde: T, citaat: T, bron: BRONVERWIJZING, zekerheid: ZEKERHEID })),
-  oordeel: ofNull(vorm({ oordeel: keuze('akkoord', 'eigen-waarde', 'afgewezen'), reden: T, door: DOOR })) });
+  oordeel: ofNull(vorm({ oordeel: keuze('akkoord', 'eigen-waarde', 'afgewezen'), reden: T, door: DOOR })) }, { onvolledig: T });
 const EIS = vorm({ id: T, titel: T, tekst: TEKSTEN, hoofdstuk: T, soort: keuze('artikel', 'bijlage'), vorm: keuze(...VORMEN), bron: T, wettelijk: B,
   herkomst: keuze('bibliotheek', 'toegevoegd'), status: keuze('gekozen', 'afgevallen'), regel: T, reden: T, wijzigingId: TEKST_OF_NIETS,
   openVragen: TEKSTEN, plekken: lijst(PLEK),
   signalen: lijst(vorm({ van: keuze('taalmodel', 'wetwacht', 'regel'), soort: T, tekst: T }, { sterkte: G, plekId: T })),
-  rechtmatigheid: vorm({ status: keuze('rechtmatig', 'niet-beoordeeld', 'bij-kantoor', 'afgewezen'), zaakId: TEKST_OF_NIETS, sinds: TEKST_OF_NIETS, toelichting: T }) });
+  rechtmatigheid: vorm({ status: keuze('rechtmatig', 'niet-beoordeeld', 'bij-kantoor', 'afgewezen'), zaakId: TEKST_OF_NIETS, sinds: TEKST_OF_NIETS, toelichting: T }) },
+  { bronOpenbaar: B });
+const INVOERVELD = vorm({ veld: T, antwoord: T, label: T }, { as: T });
 const DOSSIER = vorm({
   vorm: keuze(1), id: T, bundel: T, status: keuze('concept', 'definitief'),
   invoer: vorm({ naam: T, organisatie: T, organisatieSoort: keuze(...ORGANISATIES), tendersoort: TEKST_OF_NIETS, omschrijving: T,
     gegevens: kaart(ANTWOORD),
     scope: vorm({ leveringsmodel: TEKSTEN, applicaties: ofNull(G), toegangLeverancier: ANTWOORD, toegangOnderbouwing: T }),
-    voorwaarden: kaart(vorm({ antwoord: ANTWOORD, onderbouwing: T })) }),
+    voorwaarden: kaart(vorm({ antwoord: ANTWOORD, onderbouwing: T })) }, { extraTendersoorten: TEKSTEN }),
   niveau: vorm({ K: KLASSE, D: KLASSE, eis: NIVEAU, streef: NIVEAU, geldend: NIVEAU,
-    stappen: lijst(vorm({ stap: T, regel: T, uitkomst: T, reden: T, bron: T })),
-    meldingen: lijst(vorm({ code: T, ernst: ERNST, tekst: T }, { veld: T })),
-    uitleg: TEKSTEN, bepalend: keuze('K', 'D', 'beide', 'vloer', 'verzwaring', 'wettelijk-minimum', 'onbekend') }),
+    stappen: lijst(vorm({ stap: T, regel: T, uitkomst: T, reden: T, bron: T }, { uitleg: T, invoer: lijst(INVOERVELD) })),
+    meldingen: lijst(vorm({ code: T, ernst: ERNST, tekst: T }, { veld: T, kanVeranderen: vorm({ niveau: B, eisen: ofNull(B) }) })),
+    uitleg: TEKSTEN, bepalend: keuze('K', 'D', 'beide', 'vloer', 'verzwaring', 'wettelijk-minimum', 'onbekend') },
+  { bepaaldDoor: lijst(INVOERVELD), voorlopig: B }),
   eisen: lijst(EIS),
   wijzigingen: lijst(vorm({ id: T, soort: keuze('toevoegen', 'weghalen', 'niveau', 'intrekken'), redenSoort: keuze(...REDENSOORTEN), reden: T, door: DOOR,
     status: keuze('geldt', 'wacht-op-kantoor', 'goedgekeurd', 'afgewezen', 'ingetrokken'), zaakId: TEKST_OF_NIETS },
   { eisId: T, eis: NIEUWE_EIS, naar: NIVEAU, van: NIVEAU, wijzigingId: T })),
   bibliotheekstand: kaart(vorm({ status: keuze('rechtmatig', 'afgewezen', 'vervallen'), zaakId: T, sinds: T, eis: ofNull(NIEUWE_EIS) })),
   logboek: lijst(vorm({ wanneer: T, wie: keuze('regel', 'ambtenaar', 'jurist', 'kantoor', 'taalmodel'), naam: T, actie: T, tekst: T }, { reden: T })),
-  poort: vorm({ mag: B, redenen: lijst(vorm({ code: T, blokkeert: B, tekst: T, eisIds: TEKSTEN })) }),
+  poort: vorm({ mag: B, redenen: lijst(vorm({ code: T, blokkeert: B, tekst: T, eisIds: TEKSTEN }, { wie: keuze('ambtenaar', 'kantoor'), details: OBJECT })) }, { aanZet: keuze('ambtenaar', 'kantoor', 'niemand') }),
 }, {
   kantoorvragen: lijst(vorm({ zaakId: T, wijzigingId: TEKST_OF_NIETS, vraag: T, door: DOOR })),
 });
 
-export function laad(bundel, reken, tekst) {
+export function laad(tekst) {
   let d;
   try { d = JSON.parse(tekst); } catch (e) { throw new KernFout('dossier-onleesbaar', 'Dit is geen leesbaar dossier (geen geldige JSON).'); }
   if (isObject(d) && d.vorm !== 1) throw new KernFout('vorm-onbekend', 'Dit dossier heeft een onbekende vorm: ' + d.vorm);

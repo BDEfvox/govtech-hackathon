@@ -36,7 +36,7 @@
     var voorbeelden = {};
     Kern.naslag().voorbeelden.forEach(function (v) { voorbeelden[v.id] = kopie(v.invoer); });
     // In het derde dossier weet de ambtenaar één antwoord niet: dat houdt de poort dicht, ook na het besluit.
-    voorbeelden.forensisch.gegevens.levensgevaar = 'weet-ik-niet';
+    voorbeelden['ggd-forensisch'].gegevens.levensgevaar = 'weet-ik-niet';
 
     var smit = 'L. Smit (voorbeeld)', bakker = 'R. Bakker (voorbeeld)', visser = 'N. Visser (voorbeeld)';
     var kantoor = null, r;
@@ -46,7 +46,7 @@
     r = Kern.stuurNaarKantoor(kantoor, { dossier: d1, door: door(smit, 'ambtenaar', '2026-12-08T08:35:00.000Z') }); kantoor = r.kantoor; d1 = r.dossier;
     var d2 = Kern.beginDossier(voorbeelden.bag, door(bakker, 'ambtenaar', '2026-12-08T09:10:00.000Z'), { id: 'bag-purmerend' });
     r = Kern.stuurNaarKantoor(kantoor, { dossier: d2, door: door(bakker, 'ambtenaar', '2026-12-08T09:15:00.000Z') }); kantoor = r.kantoor; d2 = r.dossier;
-    var d3 = Kern.beginDossier(voorbeelden.forensisch, door(visser, 'ambtenaar', '2026-12-08T10:00:00.000Z'), { id: 'forensisch-ggd' });
+    var d3 = Kern.beginDossier(voorbeelden['ggd-forensisch'], door(visser, 'ambtenaar', '2026-12-08T10:00:00.000Z'), { id: 'forensisch-ggd' });
     r = Kern.stuurNaarKantoor(kantoor, { dossier: d3, door: door(visser, 'ambtenaar', '2026-12-08T10:05:00.000Z') }); kantoor = r.kantoor; d3 = r.dossier;
 
     // Het Kantoor verklaarde de eisen uit de bibliotheek eerder rechtmatig; die zaken staan onder "Afgehandeld".

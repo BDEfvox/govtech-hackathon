@@ -9,9 +9,10 @@ KERN = pathlib.Path(__file__).resolve().parents[1]
 MAAK = """
 import fs from 'node:fs';
 import { maakDocument } from './document.js';
+import { BUNDEL } from './gegevens/bundel.js';
 import { exporteer } from './export/index.js';
 import { dossiers } from './test/document-hulp.js';
-const doc = maakDocument(null, (await dossiers())['zaak, concept']);
+const doc = maakDocument(BUNDEL, (await dossiers())['zaak, concept']);
 fs.writeFileSync(process.argv[1], exporteer(doc, 'docx').inhoud);
 console.log(doc.tellingen.gekozen);
 """

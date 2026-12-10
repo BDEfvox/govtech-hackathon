@@ -26,8 +26,8 @@ Kleuren, maten en schil komen bewust uit `site/` (768 px, blauwe balk); uit het 
 
 ## Maat van de standaardtaak (geteld door `doorloop.mjs`)
 Zaaksysteem, met één eis weg en één erbij, tot het contractsjabloon:
-**22 schermen, 44 klikken, 262 toetsaanslagen, ongeveer 1100 woorden in beeld.**
-Alleen met het toetsenbord: 413 toetsaanslagen, 0 klikken. Woorden: titel en inhoud per scherm bij het eerste bezoek, zonder kop, voet en wat dicht staat.
+**27 schermen, 54 klikken, 262 toetsaanslagen, ongeveer 1370 woorden in beeld** (de kern vraagt elf soorten gegevens, elk op een eigen scherm).
+Alleen met het toetsenbord: 443 toetsaanslagen, 0 klikken. Woorden: titel en inhoud per scherm bij het eerste bezoek, zonder kop, voet en wat dicht staat.
 
 ## Niet af
 - Definitief maken kan niet: het scherm heeft geen Kantoor dat antwoordt, dus er is ook geen knop voor.
