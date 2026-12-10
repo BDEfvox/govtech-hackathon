@@ -9,14 +9,14 @@ de gegevenssoorten, de applicatiefamilies en de opmaak per organisatie. Determin
 
 | Bestand | Inhoud |
 |---|---|
-| `eisen.sqlite` | De database (SQLite). Openen met elke SQLite-viewer of `python3 -c "import sqlite3"`. |
-| `csv/*.csv` | Dezelfde tabellen als CSV, leesbaar op GitHub en in Excel. |
-| `bronnen.yaml` | Handwerk: catalogus van 80 bronnen met URL en patronen, plus de openbare grondslag voor 24 eisen die alleen teamwerk als bron hadden. |
+| `eisen.sqlite` | De database (SQLite). Open in een SQLite-viewer of met `sqlite3 -readonly database/eisen.sqlite` vanuit de hoofdmap. |
+| `csv/*.csv` | Export van 13 tabellen voor GitHub en Excel. `meta`, `selectieregels` en de kolommen `json` staan alleen in SQLite. |
+| `bronnen.yaml` | Handwerk. Catalogus van 93 bronnen, waarvan 92 met een URL. Bevat zoekpatronen en de openbare grondslag die het team voor 24 eisen koos. |
 | `organisaties.yaml` | Handwerk: kleur, lettertype, partijomschrijving en voorwaardenkader per organisatie, met bron en status (bevestigd/aanname). |
-| `huisstijlen.json` | Handwerk: officiële huisstijlwaarden per organisatie met bron per waarde, voor de demo-site. `bouw.py` maakt dit bestand niet; kleur en lettertype wijken nog af van `organisaties.yaml`. |
+| `huisstijlen.json` | Handmatig onderhouden referentie voor huisstijl, met bronnen en aannames per organisatie. De conceptovereenkomstgenerator leest dit bestand. |
 | `logos/` | Logo's voor de demo in SVG en PNG. Herkomst en gebruik staan in [logos/BRONNEN.md](logos/BRONNEN.md). |
-| `../sites/wizard/js/eisendatabase.js` | Export voor de site (`CS.eisendatabase`). |
-| `../contracten/organisaties/*.docx` | 25 contractsjablonen: 5 organisaties x SEAL 0-4, zelfde inhoud, eigen opmaak, met demo-markering. |
+| [sites/demo/js/eisendatabase.js](../sites/demo/js/eisendatabase.js) | Export van metadata voor de demo (`CS.eisendatabase`). |
+| `../contracten/organisaties/*.docx` | 25 contractsjablonen voor 5 organisaties op SEAL 0–4, met eigen opmaak en voorwaardenkader en een demo-markering. |
 | `bouw.py`, `test_database.py` | Bouwscript en tests. |
 
 De bron van de eisen is [contracten/regels/eisen.yaml](../contracten/regels/eisen.yaml). Het team onderhoudt die bron
@@ -24,43 +24,43 @@ met de hand. `database/bouw.py` maakt daaruit de database en de exports. Zie het
 
 ## Tabellen
 
-`eisen` (147, met tekst, reden, bron, motivering, afvalredenen, `openbare_bron`, `bron_url`), `eis_niveau`, `eis_tendersoort`,
-`eis_datasoort`, `eis_svb`, `bronnen`, `eis_bron` (welke bron, welk citaat, waar de koppeling vandaan komt),
-`tendersoorten` (107, met K, D, SEAL-eis en streef uit `seal-formule/matrix.py`), `tendersoort_gegevens`, `gegevenssoorten` (D per soort),
-`applicatiefamilies`, `scopes`, `organisaties`, `selectieregels`, `meta`. Views: `eisen_per_niveau`, `eisen_zonder_openbare_bron`.
+`eisen` (147, met tekst, reden, bron, status, motiveringsvelden, afvalredenen, `openbare_bron` en `bron_url`), `eis_niveau`, `eis_tendersoort`,
+`eis_datasoort`, `eis_svb`, `bronnen`, `eis_bron` (`eis_id`, `bron_id`, `citaat` en `herkomst`),
+`tendersoorten` (107, met `seal_standaard` uit de sjabloonbron en `k`, `d`, `seal_eis` en `seal_streef` uit de matrixberekening), `tendersoort_gegevens`, `gegevenssoorten` (`d` en `selectie_datasoort` per soort),
+`applicatiefamilies`, `scopes`, `organisaties`, `selectieregels` en `meta`. De views heten `eisen_per_niveau` en `eisen_zonder_openbare_bron`.
 
-Voorbeeld:
+Deze query toont de openbare bronvermeldingen voor SEAL-3.
 
 ```sql
 SELECT e.id, e.titel, b.label, b.url, eb.citaat
 FROM eisen e JOIN eis_niveau n ON n.eis_id = e.id
 JOIN eis_bron eb ON eb.eis_id = e.id JOIN bronnen b ON b.id = eb.bron_id
-WHERE n.niveau = 3 AND b.openbaar = 1;
+WHERE n.niveau = 3 AND b.openbaar = 1 AND b.url <> '';
 ```
 
 ## Bouwen en testen
 
-```
+Draai vanuit de hoofdmap.
+
+```sh
 python3 bouw.py                     # bouwt alles, ook de database en contracten/organisaties/*.docx
-python3 database/bouw.py            # alleen de database: na elke wijziging in eisen.yaml, selectie.yaml, kd-per-soort.yaml of de yaml hier
-python3 database/bouw.py --check    # faalt als de export verouderd is
-python3 -m pytest database -q       # 11 tests
+python3 database/bouw.py            # schrijft de SQLite-database en de CSV- en JavaScript-export
+python3 database/bouw.py --check    # vergelijkt de CSV- en JavaScript-export met een tijdelijke database
+python3 -m pytest database -q
 ```
 
-`contracten/regels/selecteer.py` leest standaard uit deze database en valt terug op de yaml als de database ontbreekt of
-ouder is dan de yaml (controle op hash). `EISEN_BRON=yaml` dwingt de yaml af. Beide geven dezelfde selectie (getest).
+`contracten/regels/selecteer.py` leest standaard uit deze database. Het script gebruikt de YAML-bronnen als de database ontbreekt of als de hash van `eisen.yaml` of `selectie.yaml` afwijkt. Met `EISEN_BRON=yaml` kiest het direct de YAML-bronnen. Beide geven dezelfde selectie (getest).
 
 ## Eerlijk over de inhoud
 
 - Elke eis heeft minstens één openbare bron met link. Voor 24 eisen is die grondslag in `bronnen.yaml` (aanvulling) door het team gekozen; een jurist moet die toetsen.
   Teamwerk (redteam, eigen afleiding) en de SVB-conceptbibliotheek tellen niet als openbare herleiding.
-- Bronlinks (10 dec 2026, 05:30): alle 79 URL's met de hand in een browser geopend; titel en onderwerp vergeleken met het label. Alle 79 staan nu op `bevestigd` (de redteam-map staat in een privé-repo en is alleen voor het team zichtbaar; `eigen` heeft geen URL).
+- Bronlinks. Bij de controle van 10 december 2026 om 05:30 zijn 79 URL's in een browser geopend en zijn titel en onderwerp vergeleken met het label. In de huidige catalogus staan 78 URL's op `bevestigd`, één op `bevestigd (privé-repo)` en 13 op `gedownload via TenderNed-API 10 dec 2026`. De bron `eigen` heeft geen URL.
   Hersteld: 8 verkeerde wetsnummers (Paspoortwet, Waadi, Wgs, Wpbr, Wta, Wvo, Wet AVV, Verdrag van Wenen wezen naar andere regelingen), 1 label (Bdto heet officieel *Tijdelijk* besluit),
   5 dode links (EU Cloud Sovereignty Framework, Rijksoverheid cloudbeleid, CROW UAV-GC, Latombe, GIBIT achter verificatie) en 5 te algemene links (TenderNed-, twee Rijksoverheid-, AP- en VNG-pagina vervangen door de echte publicatie).
   Op artikelniveau zijn alleen Aanbestedingswet 1.10, 2.163f en 2.163g nagelezen: de aanvulling `overdracht` noemde 2.163g, maar vervanging van de opdrachtnemer staat in 2.163f (hersteld).
   De overige artikelverwijzingen (AVG, NIS2, Data Act, CRA, BW) zijn niet per artikel in de bron nagelezen. UAV-GC 2005 is geen overheidsregeling en staat niet in het wettenbestand; de link gaat naar UAV 2012.
-- `organisaties.yaml` geeft per waarde aan of die bevestigd of aangenomen is. De actieve demo gebruikt de huisstijlwaarden
-  uit `huisstijlen.json` en de logo's uit `logos/`.
+- `organisaties.yaml` legt vast welke waarden bevestigd of aangenomen zijn. De demo legt de huisstijlwaarden uit `huisstijlen.json` vast in [eisenrapport.js](../sites/demo/js/eisenrapport.js) en laadt de logo's via `logos.js`.
 - Bij 42 van de 107 tendersoorten wijkt het SEAL-niveau uit de matrix (vloer SEAL-2) af van het standaardniveau in `contracten/generator/bron/tendersoorten.yaml`, waarop de sjablonen per tendersoort zijn gemaakt. Dat moet nog gelijkgetrokken worden.
 
 Data: CC BY 4.0. Code: zie LICENSE in de repo.
