@@ -168,7 +168,7 @@ function gedownload(st) {
   TS._reset(); stub(0); var g = voorbeeld(); await TS.start(g);
   is('netwerkfout', /Live AI niet bereikbaar: geen verbinding/.test(TS.vakHtml(g)));
   TS._reset(); stub(502, null); var g2 = voorbeeld(); await TS.start(g2);
-  is('502 zonder bericht', /Live AI niet bereikbaar: de dienst geeft fout 502/.test(TS.vakHtml(g2)));
+  is('502 zonder bericht', /Live AI niet bereikbaar: de online dienst of het taalmodel gaf een fout \(502\)/.test(TS.vakHtml(g2)));
 
   CS.tsOpnames.zaaksysteem = { opgenomen: '2026-12-10T09:00:00Z', invoer: TS.invoer(voorbeeld()).body, uitkomst: Object.assign({}, fixture, { mock: false }) };
   is('opnameknop bij een voorbeeld met opname', /Toon opname van 10 december 2026/.test(TS.vakHtml(g2)));

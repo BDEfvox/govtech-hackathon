@@ -185,6 +185,10 @@
   }
   function foutTekst(status, data) {
     var melding = data && data.fout ? String(data.fout) : 'de dienst geeft fout ' + status;
+    // 401 en 404: de dienst draait wel, maar zonder dit onderdeel (bijvoorbeeld een oudere versie). Zeg dat in gewone taal.
+    if (status === 401 || status === 403) return 'Live AI niet bereikbaar: de online dienst vraagt nu om aanmelding (fout ' + status + ').';
+    if (status === 404) return 'Live AI niet bereikbaar: de online dienst kent dit onderdeel nu niet (fout 404). Misschien draait er net een andere versie.';
+    if (status >= 500 && !(data && data.fout)) return 'Live AI niet bereikbaar: de online dienst of het taalmodel gaf een fout (' + status + ').';
     if (status === 429) return 'Live AI nu niet beschikbaar, te veel verzoeken: ' + (data && data.fout ? melding : 'probeer het over enkele minuten opnieuw');
     return status === 400 ? 'Het verzoek is geweigerd: ' + melding : 'Live AI niet bereikbaar: ' + melding;
   }
@@ -275,7 +279,7 @@
       if (t.bron === 'opname') h += '<div class="melding melding--waarschuwing ts-balk"><p>Opname van een eerdere live run (' + esc(datumNl(t.opgenomen)) + ') voor dit voorbeeld; geen live run.</p></div>';
       if (t.uitkomst.mock) h += '<div class="melding melding--waarschuwing ts-balk"><p>Testdata (mock): geen echte uitvoer van een taalmodel.</p></div>';
     }
-    if (k && bezig[k]) h += '<p class="ts-bezig">Tenderspecifieke eisen worden opgesteld&hellip; <span class="r-klein">dit duurt meestal 30 tot 90 seconden; u kunt gewoon verder.</span>' + eigenApi + '</p>';
+    if (k && bezig[k]) h += '<p class="ts-bezig">Tenderspecifieke eisen worden opgesteld&hellip; <span class="r-klein">dit duurt meestal 10 tot 30 seconden; u kunt gewoon verder.</span>' + eigenApi + '</p>';
     else if (k && fouten[k] && kort) h += '<p class="ts-foutkort">Tenderspecifieke eisen: ophalen mislukt. ' + knop('ts-naar', 'Bekijk de melding', '', 'link') + '</p>';
     else if (k && fouten[k]) {
       var o = opnameVan(state);
