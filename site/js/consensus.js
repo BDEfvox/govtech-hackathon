@@ -1,263 +1,200 @@
+// Pure logica en opslag voor onafhankelijke beoordelaars. Geen taalmodel: vaste regels, zie CS.consensus.regels.
 (function (root) {
-  var CS = root.CS = root.CS || {};
-  // Pure logica en opslag voor onafhankelijke beoordelaars. Geen taalmodel: vaste regels, zie CS.consensus.regels.
-  var VOORVOEGSEL = 'cs-consensus-v1:';
-  var reserve = {};
-  var V_VOLGORDE = ['openbaar', 'vertrouwelijk', 'geheim'];
-  var K_VOLGORDE = ['ondersteunend', 'kern', 'kritiek'];
-  var V_LABEL = { openbaar: 'Openbaar', vertrouwelijk: 'Vertrouwelijk', geheim: 'Geheim' };
-  var K_LABEL = { ondersteunend: 'Ondersteunend', kern: 'Kern', kritiek: 'Kritiek' };
+  const CS = root.CS = root.CS || {};
+  const VOORVOEGSEL = 'cs-consensus-v1:';
+  const V_VOLGORDE = ['openbaar', 'vertrouwelijk', 'geheim'];
+  const K_VOLGORDE = ['ondersteunend', 'kern', 'kritiek'];
+  const V_LABEL = { openbaar: 'Openbaar', vertrouwelijk: 'Vertrouwelijk', geheim: 'Geheim' };
+  const K_LABEL = { ondersteunend: 'Ondersteunend', kern: 'Kern', kritiek: 'Kritiek' };
+  const regels = { status: 'voorbeeld', minBeoordelaars: 3, maxSpreiding: 1 };
 
-  var H = CS.hulp;
-  var norm = H.norm, vandaag = H.vandaag, datumTekst = H.datumTekst, datumLang = H.datumLang;
-  function sleutel(org) { return VOORVOEGSEL + norm(org); }
+  const H = CS.hulp;
+  const { norm, vandaag, datumTekst, datumLang } = H;
+  const opslag = H.opslagMetReserve();
+  const sleutel = (org) => VOORVOEGSEL + norm(org);
+  const schrijf = (org, d) => opslag.schrijf(sleutel(org), d);
+  const rondeVan = (x) => (x === 2 ? 2 : 1);
+
   function lees(org) {
-    var k = sleutel(org), ruw = H.opslagLees(k), d = null;
-    if (ruw == null && reserve[k]) ruw = reserve[k];
-    try { d = ruw ? JSON.parse(ruw) : null; } catch (e2) { d = null; }
-    if (!d || typeof d !== 'object') d = {};
+    const d = opslag.lees(sleutel(org));
     if (!Array.isArray(d.beoordelingen)) d.beoordelingen = [];
-    d.ronde = d.ronde === 2 ? 2 : 1;
+    d.ronde = rondeVan(d.ronde);
     if (!d.vastgesteld || typeof d.vastgesteld !== 'object') d.vastgesteld = null;
     return d;
   }
-  function schrijf(org, d) {
-    var k = sleutel(org), t = JSON.stringify(d);
-    reserve[k] = t;
-    H.opslagSchrijf(k, t);
-  }
+  const zelfde = (b, naam, ronde) => norm(b.naam) === norm(naam) && b.ronde === ronde;
 
   // ---------- items ----------
-  function soorten() {
-    var l = (CS.regels && CS.regels.gegevenssoorten) || [];
-    return l.filter(function (s) { return s.id !== 'onbekend'; });
-  }
-  function groepen() {
-    var uit = [];
-    (Array.isArray(CS.tendersoorten) ? CS.tendersoorten : []).forEach(function (t) {
-      if (t.groep && uit.indexOf(t.groep) < 0) uit.push(t.groep);
-    });
-    return uit;
-  }
   // Elk item: { id, type: 'B'|'I'|'V'|'K', ref, label }
   function items() {
-    var uit = [];
-    soorten().forEach(function (s) {
-      ['B', 'I', 'V'].forEach(function (t) {
-        uit.push({ id: t + ':' + s.id, type: t, ref: s.id, label: (s.kort || s.label) + ': ' + t });
-      });
+    const uit = [];
+    (CS.regels?.gegevenssoorten || []).filter((s) => s.id !== 'onbekend').forEach((s) => {
+      ['B', 'I', 'V'].forEach((t) => uit.push({ id: `${t}:${s.id}`, type: t, ref: s.id, label: `${s.kort || s.label}: ${t}` }));
     });
-    groepen().forEach(function (g) { uit.push({ id: 'K:' + g, type: 'K', ref: g, label: g + ': kritikaliteit' }); });
+    const groepen = new Set(H.lijst(CS.tendersoorten).map((t) => t.groep).filter(Boolean));
+    groepen.forEach((g) => uit.push({ id: 'K:' + g, type: 'K', ref: g, label: g + ': kritikaliteit' }));
     return uit;
   }
 
   // ---------- regels ----------
-  function sorteerGetal(a, b) { return a - b; }
-  function mediaanOmhoog(w) {
-    var s = w.slice().sort(sorteerGetal), n = s.length;
-    if (n % 2) return s[(n - 1) / 2];
-    return Math.ceil((s[n / 2 - 1] + s[n / 2]) / 2);
+  const isScore = (item) => item.type === 'B' || item.type === 'I';
+  const volgordeVan = (item) => (item.type === 'V' ? V_VOLGORDE : K_VOLGORDE);
+  const strengste = (item, waarden) => (isScore(item)
+    ? Math.max(...waarden)
+    : volgordeVan(item)[Math.max(...waarden.map((w) => volgordeVan(item).indexOf(w)))]);
+
+  function mediaanOmhoog(waarden) {
+    const s = [...waarden].sort((a, b) => a - b), n = s.length;
+    return n % 2 ? s[(n - 1) / 2] : Math.ceil((s[n / 2 - 1] + s[n / 2]) / 2);
   }
-  function strengste(w, volgorde) {
-    var hoogste = -1;
-    w.forEach(function (x) { var p = volgorde.indexOf(x); if (p > hoogste) hoogste = p; });
-    return hoogste < 0 ? null : volgorde[hoogste];
-  }
-  function verdeling(waarden) {
-    var v = {};
-    waarden.forEach(function (w) { v[w] = (v[w] || 0) + 1; });
-    return v;
-  }
+
   function beslis(item, waarden, tweedeRonde) {
-    var r = regels, n = waarden.length;
-    var uit = { id: item.id, type: item.type, ref: item.ref, label: item.label, waarden: waarden.slice(), n: n, verdeling: verdeling(waarden) };
-    if (n < r.minBeoordelaars) {
-      uit.status = 'te-weinig'; uit.uitkomst = null;
-      uit.reden = 'Er zijn ' + n + ' van minstens ' + r.minBeoordelaars + ' beoordelingen.';
-      return uit;
-    }
-    if (item.type === 'B' || item.type === 'I') {
-      var min = Math.min.apply(null, waarden), max = Math.max.apply(null, waarden);
-      if (max - min <= r.maxSpreiding) {
-        uit.status = 'eens'; uit.uitkomst = mediaanOmhoog(waarden);
-        uit.reden = 'Het verschil is ' + (max - min) + ' of minder. De mediaan geldt.';
-      } else {
-        uit.status = 'bespreken'; uit.uitkomst = max;
-        uit.reden = 'Het verschil is ' + (max - min) + '. Voorlopig geldt de hoogste score.';
-      }
+    const n = waarden.length;
+    const verdeling = {};
+    waarden.forEach((w) => { verdeling[w] = (verdeling[w] || 0) + 1; });
+    const uit = { id: item.id, type: item.type, ref: item.ref, label: item.label, waarden: [...waarden], n, verdeling };
+    const zet = (status, uitkomst, reden) => Object.assign(uit, { status, uitkomst, reden });
+
+    if (n < regels.minBeoordelaars) return zet('te-weinig', null, `Er zijn ${n} van minstens ${regels.minBeoordelaars} beoordelingen.`);
+    if (isScore(item)) {
+      const verschil = Math.max(...waarden) - Math.min(...waarden);
+      if (verschil <= regels.maxSpreiding) zet('eens', mediaanOmhoog(waarden), `Het verschil is ${verschil} of minder. De mediaan geldt.`);
+      else zet('bespreken', Math.max(...waarden), `Het verschil is ${verschil}. Voorlopig geldt de hoogste score.`);
     } else {
-      var volgorde = item.type === 'V' ? V_VOLGORDE : K_VOLGORDE;
-      var meest = null, aantal = 0;
-      Object.keys(uit.verdeling).forEach(function (k) { if (uit.verdeling[k] > aantal) { aantal = uit.verdeling[k]; meest = k; } });
-      if (aantal * 2 > n) {
-        uit.status = 'eens'; uit.uitkomst = meest;
-        uit.reden = 'Meer dan de helft koos dezelfde waarde.';
-      } else {
-        uit.status = 'bespreken'; uit.uitkomst = strengste(waarden, volgorde);
-        uit.reden = 'Niemand heeft een meerderheid. Voorlopig geldt de strengste waarde.';
-      }
+      const meerderheid = Object.keys(verdeling).find((k) => verdeling[k] * 2 > n);
+      if (meerderheid !== undefined) zet('eens', meerderheid, 'Meer dan de helft koos dezelfde waarde.');
+      else zet('bespreken', strengste(item, waarden), 'Niemand heeft een meerderheid. Voorlopig geldt de strengste waarde.');
     }
     if (uit.status === 'bespreken' && tweedeRonde) {
       uit.eindregel = true;
       uit.reden = 'Geen overeenstemming na twee rondes. De strengste waarde geldt.';
-      uit.uitkomst = item.type === 'B' || item.type === 'I' ? Math.max.apply(null, waarden) : strengste(waarden, item.type === 'V' ? V_VOLGORDE : K_VOLGORDE);
+      uit.uitkomst = strengste(item, waarden);
     }
     return uit;
   }
 
   function geldig(item, w) {
-    if (item.type === 'B' || item.type === 'I') return typeof w === 'number' && w >= 1 && w <= 5 && Math.floor(w) === w;
-    if (item.type === 'V') return V_VOLGORDE.indexOf(w) >= 0;
-    return K_VOLGORDE.indexOf(w) >= 0;
+    if (isScore(item)) return Number.isInteger(w) && w >= 1 && w <= 5;
+    return volgordeVan(item).includes(w);
   }
-  function waardenVoor(d, item, ronde) {
-    var uit = [];
-    d.beoordelingen.forEach(function (b) {
-      if (b.ronde !== ronde) return;
-      var w = b.antwoorden ? b.antwoorden[item.id] : undefined;
-      if (geldig(item, w)) uit.push(w);
-    });
-    return uit;
-  }
-  function aantalBeoordelaars(d, ronde) {
-    var namen = {};
-    d.beoordelingen.forEach(function (b) { if (b.ronde === ronde) namen[norm(b.naam)] = true; });
-    return Object.keys(namen).length;
-  }
+  const waardenVoor = (d, item, ronde) => d.beoordelingen
+    .filter((b) => b.ronde === ronde)
+    .map((b) => b.antwoorden?.[item.id])
+    .filter((w) => geldig(item, w));
+  const aantalBeoordelaars = (d, ronde) => new Set(d.beoordelingen.filter((b) => b.ronde === ronde).map((b) => norm(b.naam))).size;
 
-  var regels = { status: 'voorbeeld', minBeoordelaars: 3, maxSpreiding: 1 };
+  const ongeldigBestand = () => ({ ok: false, fout: 'Dit bestand is geen geldige beoordeling.' });
 
-  var consensus = {
-    regels: regels,
-    items: items,
+  const consensus = {
+    regels,
+    items,
     schalen: { V: V_VOLGORDE, K: K_VOLGORDE, vLabel: V_LABEL, kLabel: K_LABEL },
-    datumTekst: datumTekst,
+    datumTekst,
+    datumLang,
 
-    start: function (org) {
-      var d = lees(org); schrijf(org, d); return d.ronde;
+    start(org) {
+      const d = lees(org);
+      schrijf(org, d);
+      return d.ronde;
     },
-    ronde: function (org) { return lees(org).ronde; },
+    ronde: (org) => lees(org).ronde,
 
-    leverIn: function (org, b) {
-      var d = lees(org);
-      var naam = String((b && b.naam) || '').trim();
+    leverIn(org, b) {
+      const d = lees(org);
+      const naam = String(b?.naam || '').trim();
       if (!naam) return false;
-      var ronde = (b.ronde === 2 ? 2 : 1);
-      var nieuw = { naam: naam, rol: String(b.rol || ''), ronde: ronde, antwoorden: b.antwoorden || {}, datum: vandaag() };
-      d.beoordelingen = d.beoordelingen.filter(function (x) { return !(norm(x.naam) === norm(naam) && x.ronde === ronde); });
-      d.beoordelingen.push(nieuw);
+      const ronde = rondeVan(b.ronde);
+      d.beoordelingen = d.beoordelingen.filter((x) => !zelfde(x, naam, ronde));
+      d.beoordelingen.push({ naam, rol: String(b.rol || ''), ronde, antwoorden: b.antwoorden || {}, datum: vandaag() });
       schrijf(org, d);
       return true;
     },
-    beoordelingen: function (org, ronde) {
-      return lees(org).beoordelingen.filter(function (b) { return ronde == null || b.ronde === ronde; });
-    },
+    beoordelingen: (org, ronde) => lees(org).beoordelingen.filter((b) => ronde == null || b.ronde === ronde),
 
-    exporteer: function (org, opties) {
-      var d = lees(org), naam = opties && opties.naam ? norm(opties.naam) : null, ronde = opties && opties.ronde;
-      var l = d.beoordelingen.filter(function (b) { return (!naam || norm(b.naam) === naam) && (!ronde || b.ronde === ronde); });
-      return JSON.stringify({ soort: 'cs-beoordelingen', versie: 1, organisatie: org, ronde: d.ronde, vastgesteld: d.vastgesteld, beoordelingen: l }, null, 2);
+    exporteer(org, opties) {
+      const d = lees(org), naam = opties?.naam ? norm(opties.naam) : null, ronde = opties?.ronde;
+      const beoordelingen = d.beoordelingen.filter((b) => (!naam || norm(b.naam) === naam) && (!ronde || b.ronde === ronde));
+      const uit = { soort: 'cs-beoordelingen', versie: 1, organisatie: org, ronde: d.ronde, vastgesteld: d.vastgesteld, beoordelingen };
+      return JSON.stringify(uit, null, 2);
     },
-    importeer: function (tekst) {
-      var p;
-      try { p = JSON.parse(tekst); } catch (e) { return { ok: false, fout: 'Dit bestand is geen geldige beoordeling.' }; }
-      if (!p || p.soort !== 'cs-beoordelingen' || !p.organisatie || !Array.isArray(p.beoordelingen)) return { ok: false, fout: 'Dit bestand is geen geldige beoordeling.' };
-      var d = lees(p.organisatie), nieuw = 0;
-      p.beoordelingen.forEach(function (b) {
-        if (!b || !String(b.naam || '').trim() || !b.antwoorden || typeof b.antwoorden !== 'object') return;
-        var ronde = b.ronde === 2 ? 2 : 1, naam = String(b.naam).trim();
-        var bestaat = d.beoordelingen.some(function (x) { return norm(x.naam) === norm(naam) && x.ronde === ronde; });
-        if (bestaat) return;
-        d.beoordelingen.push({ naam: naam, rol: String(b.rol || ''), ronde: ronde, antwoorden: b.antwoorden, datum: b.datum || '' });
-        nieuw++;
+    importeer(tekst) {
+      let p;
+      try { p = JSON.parse(tekst); } catch (e) { return ongeldigBestand(); }
+      if (!p || p.soort !== 'cs-beoordelingen' || !p.organisatie || !Array.isArray(p.beoordelingen)) return ongeldigBestand();
+      const d = lees(p.organisatie);
+      let toegevoegd = 0;
+      p.beoordelingen.forEach((b) => {
+        const naam = String(b?.naam || '').trim();
+        if (!naam || !b.antwoorden || typeof b.antwoorden !== 'object') return;
+        const ronde = rondeVan(b.ronde);
+        if (d.beoordelingen.some((x) => zelfde(x, naam, ronde))) return;
+        d.beoordelingen.push({ naam, rol: String(b.rol || ''), ronde, antwoorden: b.antwoorden, datum: b.datum || '' });
+        toegevoegd++;
       });
-      if (p.ronde === 2 && d.ronde < 2) d.ronde = 2;
-      if (!d.vastgesteld && p.vastgesteld && typeof p.vastgesteld === 'object' && p.vastgesteld.soorten) d.vastgesteld = p.vastgesteld;
+      if (p.ronde === 2) d.ronde = 2;
+      if (!d.vastgesteld && p.vastgesteld?.soorten && typeof p.vastgesteld === 'object') d.vastgesteld = p.vastgesteld;
       schrijf(p.organisatie, d);
-      return { ok: true, organisatie: p.organisatie, toegevoegd: nieuw };
+      return { ok: true, organisatie: p.organisatie, toegevoegd };
     },
 
-    stand: function (org) {
-      var d = lees(org), lijst = items(), uit = [];
-      var n1 = aantalBeoordelaars(d, 1), n2 = aantalBeoordelaars(d, 2);
-      lijst.forEach(function (item) {
-        var s1 = beslis(item, waardenVoor(d, item, 1), false);
-        if (d.ronde === 2 && s1.status === 'bespreken') {
-          var w2 = waardenVoor(d, item, 2);
-          var s2 = beslis(item, w2, true);
-          s2.ronde1 = s1;
-          s2.inRonde2 = true;
-          uit.push(s2);
-        } else {
-          s1.inRonde2 = false;
-          uit.push(s1);
-        }
+    stand(org) {
+      const d = lees(org);
+      const uit = items().map((item) => {
+        const s1 = beslis(item, waardenVoor(d, item, 1), false);
+        if (d.ronde !== 2 || s1.status !== 'bespreken') return Object.assign(s1, { inRonde2: false });
+        return Object.assign(beslis(item, waardenVoor(d, item, 2), true), { ronde1: s1, inRonde2: true });
       });
-      var eens = uit.filter(function (x) { return x.status === 'eens'; }).length;
+      const n1 = aantalBeoordelaars(d, 1), n2 = aantalBeoordelaars(d, 2);
+      const aantal = (test) => uit.filter(test).length;
       return {
         organisatie: org, ronde: d.ronde, n: d.ronde === 2 ? Math.max(n1, n2) : n1, nRonde1: n1, nRonde2: n2, items: uit,
-        overeenstemming: uit.length ? eens / uit.length : 0,
-        teBespreken: uit.filter(function (x) { return x.status === 'bespreken' && !x.eindregel; }).length,
-        teWeinig: uit.filter(function (x) { return x.status === 'te-weinig'; }).length
+        overeenstemming: uit.length ? aantal((x) => x.status === 'eens') / uit.length : 0,
+        teBespreken: aantal((x) => x.status === 'bespreken' && !x.eindregel),
+        teWeinig: aantal((x) => x.status === 'te-weinig')
       };
     },
-    // Items die in ronde 2 opnieuw worden ingevuld, met de anonieme verdeling uit ronde 1.
-    volgendeRonde: function (org) {
-      var d = lees(org);
+    volgendeRonde(org) {
+      const d = lees(org);
       if (d.ronde === 2) return d.ronde;
-      var s = consensus.stand(org);
-      if (!s.items.some(function (x) { return x.status === 'bespreken'; })) return 1;
-      d.ronde = 2; schrijf(org, d);
+      if (!consensus.stand(org).items.some((x) => x.status === 'bespreken')) return 1;
+      d.ronde = 2;
+      schrijf(org, d);
       return 2;
     },
-    itemsRonde2: function (org) {
-      var s = consensus.stand(org);
-      return s.items.filter(function (x) { return x.inRonde2; });
-    },
+    // Items die in ronde 2 opnieuw worden ingevuld, met de anonieme verdeling uit ronde 1.
+    itemsRonde2: (org) => consensus.stand(org).items.filter((x) => x.inRonde2),
 
-    stelVast: function (org, door, team) {
-      var d = lees(org), s = consensus.stand(org);
+    stelVast(org, door, team) {
+      const d = lees(org), s = consensus.stand(org);
       if (s.teWeinig || !s.items.length) return null;
-      var soortenUit = {}, krit = {}, redenen = {};
-      s.items.forEach(function (x) {
-        if (x.type === 'K') { krit[x.ref] = x.uitkomst; }
-        else {
-          soortenUit[x.ref] = soortenUit[x.ref] || {};
-          soortenUit[x.ref][x.type.toLowerCase()] = x.uitkomst;
-        }
+      const soorten = {}, kritikaliteit = {}, redenen = {};
+      s.items.forEach((x) => {
+        if (x.type === 'K') kritikaliteit[x.ref] = x.uitkomst;
+        else (soorten[x.ref] = soorten[x.ref] || {})[x.type.toLowerCase()] = x.uitkomst;
         if (x.eindregel) redenen[x.id] = x.reden;
       });
-      var namen = [], gezien = {};
-      d.beoordelingen.forEach(function (b) {
-        var nm = String(b.naam || '').trim();
-        if (nm && !gezien[norm(nm)]) { gezien[norm(nm)] = true; namen.push(nm); }
+      const namen = new Map();   // per genormaliseerde naam de eerst ingeleverde schrijfwijze
+      d.beoordelingen.forEach((b) => {
+        const naam = String(b.naam || '').trim();
+        if (naam && !namen.has(norm(naam))) namen.set(norm(naam), naam);
       });
       d.vastgesteld = {
-        organisatie: org, datum: vandaag(), door: String(door || '').trim(), namen: namen, team: String(team || '').trim(), aantal: s.n, overeenstemming: s.overeenstemming,
-        soorten: soortenUit, kritikaliteit: krit, redenen: redenen
+        organisatie: org, datum: vandaag(), door: String(door || '').trim(), namen: [...namen.values()], team: String(team || '').trim(),
+        aantal: s.n, overeenstemming: s.overeenstemming, soorten, kritikaliteit, redenen
       };
       schrijf(org, d);
       return d.vastgesteld;
     },
-    vastgesteld: function (org) {
-      if (!String(org || '').trim()) return null;
-      return lees(org).vastgesteld;
-    },
-    datumLang: datumLang,
+    vastgesteld: (org) => (String(org || '').trim() ? lees(org).vastgesteld : null),
     // Wie heeft vastgesteld: de teamnaam, anders de namen van de beoordelaars gescheiden door komma's.
-    vastgesteldDoor: function (v) {
+    vastgesteldDoor(v) {
       if (!v) return '';
       if (v.team) return v.team;
-      return (Array.isArray(v.namen) && v.namen.length ? v.namen : (v.door ? [v.door] : [])).join(', ');
+      return (Array.isArray(v.namen) && v.namen.length ? v.namen : v.door ? [v.door] : []).join(', ');
     },
-    exporteerVastgesteld: function (org) {
-      var v = consensus.vastgesteld(org);
-      return JSON.stringify({ soort: 'cs-vastgestelde-indeling', versie: 1, indeling: v, regels: regels }, null, 2);
-    },
-    motivering: function (v) {
-      return 'Vastgesteld door ' + v.aantal + ' beoordelaars van ' + v.organisatie + ' op ' + datumTekst(v.datum) + '.';
-    }
+    exporteerVastgesteld: (org) =>
+      JSON.stringify({ soort: 'cs-vastgestelde-indeling', versie: 1, indeling: consensus.vastgesteld(org), regels }, null, 2),
+    motivering: (v) => `Vastgesteld door ${v.aantal} beoordelaars van ${v.organisatie} op ${datumTekst(v.datum)}.`
   };
   CS.consensus = consensus;
-  if (typeof module !== 'undefined' && module.exports) module.exports = consensus;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

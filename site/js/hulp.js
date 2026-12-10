@@ -101,4 +101,24 @@
     opslagLeesJson: opslagLeesJson, opslagSchrijfJson: opslagSchrijfJson,
     zoekOpId: zoekOpId, soortLabel: soortLabel, tenderLabel: tenderLabel
   };
+
+  // localStorage met een kopie in het geheugen, voor als de browser de opslag blokkeert (geheugen.js, consensus.js).
+  CS.hulp.opslagMetReserve = function () {
+    const reserve = {};
+    return {
+      // Geeft altijd een object; {} als er niets bruikbaars staat.
+      lees(sleutel) {
+        const ruw = opslagLees(sleutel) ?? reserve[sleutel];
+        try {
+          const d = ruw ? JSON.parse(ruw) : null;
+          return d && typeof d === 'object' ? d : {};
+        } catch (e) { return {}; }
+      },
+      schrijf(sleutel, waarde) {
+        const tekst = JSON.stringify(waarde);
+        reserve[sleutel] = tekst;
+        opslagSchrijf(sleutel, tekst);
+      }
+    };
+  };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
