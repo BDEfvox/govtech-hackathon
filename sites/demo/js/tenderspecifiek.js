@@ -35,7 +35,9 @@
     var a = '';
     try { var m = /[?&]api=([^&#]*)/.exec((root.location && root.location.search) || ''); if (m) a = decodeURIComponent(m[1]); } catch (e) { a = ''; }
     if (!a) { try { a = (root.localStorage && root.localStorage.getItem('cs-ts-api')) || ''; } catch (e2) { a = ''; } }
-    return (webUrl(a) || STANDAARD_API).replace(/\/+$/, '');
+    // Alleen https, of http op de eigen machine; niets met gebruikersnaam@ (dat kan naar een andere host wijzen).
+    if (!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)([:\/]|$))/i.test(a) || /^[a-z]+:\/\/[^\/?#]*@/i.test(a)) a = '';
+    return (a || STANDAARD_API).replace(/\/+$/, '');
   }
   function contextVan(state) { return String(aankoop(state).richtlijnen || '').trim().slice(0, MAX_CONTEXT); }
   // De body van het verzoek, of { waarom } als er nog niets gevraagd kan worden.
@@ -61,19 +63,19 @@
     return fnv(0x811c9dc5) + fnv(0x050c5d1f);
   }
   function sleutelVan(b) {
-    return hash(JSON.stringify([String(b.context || '').trim(), b.tendersoort, b.niveau && b.niveau.eis, b.niveau && b.niveau.streef, lijst(b.gekozen).slice().sort()]));
+    return hash(JSON.stringify([String(b.context || '').trim(), b.tendersoort, b.tendersoortLabel || '', b.organisatie || '', b.niveau && b.niveau.eis, b.niveau && b.niveau.streef, lijst(b.gekozen).slice().sort()]));
   }
   function sleutel(state) { var i = invoer(state); return i.body ? sleutelVan(i.body) : ''; }
 
   // ---------------------------------------------------------------- uitkomst en besluiten
   function ts(state) { var t = state && state.tenderspecifiek; return t && t.uitkomst && Array.isArray(t.uitkomst.eisen) ? t : null; }
   function kort(t) { return String(t.sleutel || '').slice(0, 6); }
-  // Elk voorstel met zijn vaste id uit het antwoord (voor de besluiten) en het unieke id in de documenten (voor het aftekenen).
+  // Elk voorstel met een eigen volgnummer (voor de besluiten; het id van de dienst kan dubbel of __proto__ zijn) en het unieke id in de documenten (voor het aftekenen).
   function voorstellen(state) {
     var t = ts(state);
     if (!t) return [];
     return t.uitkomst.eisen.map(function (e, i) {
-      var id = String(e.id || 'ts-' + (i + 1));
+      var id = 'ts-' + (i + 1);
       return { e: e, id: id, docId: 'ts-' + kort(t) + '-' + (i + 1), besluit: (t.besluiten || {})[id] || { status: 'open' } };
     });
   }
@@ -92,9 +94,11 @@
   }
   function stap(e, id) { return lijst(e.stappen).filter(function (s) { return s && s.id === id; })[0] || null; }
   function bronRegel(e) { var b = stap(e, 'bron'); return b ? [b.titel, b.plaats].filter(Boolean).join(', ') : ''; }
+  function anderAdres(t) { return t.api && t.api !== STANDAARD_API ? 'Antwoord van een ander adres: ' + t.api : ''; }
   function herkomst(t) {
-    if (t.uitkomst.mock) return 'testdata (mock), geen echte uitvoer van een taalmodel';
-    return t.bron === 'opname' ? 'uit een opname van een eerdere live run (' + datumNl(t.opgenomen) + ')' : '';
+    var soort = t.uitkomst.mock ? 'testdata (mock), geen echte uitvoer van een taalmodel'
+      : t.bron === 'opname' ? 'uit een opname van een eerdere live run (' + datumNl(t.opgenomen) + ')' : '';
+    return [soort, anderAdres(t)].filter(Boolean).join('; ');
   }
 
   // De aangenomen eisen in de vorm van js/eisenrapport.js. Roept zelf nooit selectie() aan.
@@ -145,7 +149,10 @@
     var r = zoek(state, id);
     if (!r) return { ok: false, fout: 'Dit voorstel bestaat niet meer.' };
     var origineel = leden({ e: r.e, besluit: {} }).join('\n');
-    return besluit(state, id, { tekst: tekst === origineel ? '' : tekst }, 'gewijzigd', 'Tekst van een tenderspecifieke eis aangepast');
+    var nieuw = tekst === origineel ? '' : tekst;
+    // Opslaan zonder wijziging laat de aftekening staan.
+    if (nieuw === (r.besluit.tekst || '')) return { ok: true };
+    return besluit(state, id, { tekst: nieuw }, 'gewijzigd', 'Tekst van een tenderspecifieke eis aangepast');
   }
   function verwijderen(state, id, reden) {
     reden = String(reden == null ? '' : reden).trim();
@@ -159,10 +166,17 @@
     if (CS.app && CS.app.state && CS.app.state !== doel.state) return false;
     return doel.state.aankoop === doel.aankoop;
   }
+  // Loopt er een verzoek waarvan het antwoord deze voorstellen gaat vervangen?
+  function loopt(state) { return !!bezig[laatste] && bezig[laatste].doel.state === state; }
   function neemOp(state, uit) {
     var hadAangenomen = aangenomen(state).length > 0;
     if (er()) {
-      var af = er().aanpassingen(state).afgetekend;
+      var af = er().aanpassingen(state).afgetekend, waarom = uit.bron === 'opname' ? 'De tenderspecifieke eisen zijn vervangen door een opname.' : 'De tenderspecifieke eisen zijn opnieuw opgesteld.';
+      // Eerst vastleggen wat vervalt, daarna pas vervangen.
+      voorstellen(state).forEach(function (r) {
+        if (af[r.docId]) er().apLog(state, 'aftekening vervallen', r.docId, r.e.titel, waarom);
+        else if (r.besluit.status !== 'open' || r.besluit.tekst) er().apLog(state, 'Besluit vervallen', r.docId, r.e.titel, waarom);
+      });
       Object.keys(af).forEach(function (k) { if (/^ts-/.test(k)) delete af[k]; });
       er().apBewaar(state);
     }
@@ -171,20 +185,32 @@
   }
   function foutTekst(status, data) {
     var melding = data && data.fout ? String(data.fout) : 'de dienst geeft fout ' + status;
+    if (status === 429) return 'Live AI nu niet beschikbaar, te veel verzoeken: ' + (data && data.fout ? melding : 'probeer het over enkele minuten opnieuw');
     return status === 400 ? 'Het verzoek is geweigerd: ' + melding : 'Live AI niet bereikbaar: ' + melding;
   }
-  function vraag(body) {
+  function isObject(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+  // Een kapot antwoord mag het scherm en de documenten niet laten vallen: alles wat geen object is gaat eruit (in een kopie).
+  function schoon(u) {
+    return Object.assign({}, u, {
+      eisen: lijst(u.eisen).filter(isObject).map(function (e) {
+        var m = isObject(e.metis) ? e.metis : {};
+        return Object.assign({}, e, { stappen: lijst(e.stappen).filter(isObject), metis: Object.assign({}, m, { vragen: lijst(m.vragen).filter(isObject) }) });
+      }),
+      afgevallen: lijst(u.afgevallen).filter(isObject)
+    });
+  }
+  function vraag(body, api) {
     var stop = typeof AbortController === 'function' ? new AbortController() : null;
     var klok = stop ? setTimeout(function () { stop.abort(); }, TIMEOUT_MS) : null;
     var klaar = function () { if (klok) clearTimeout(klok); };
     return new Promise(function (ja) {
       if (typeof root.fetch !== 'function') throw new Error('deze browser kan geen verzoek doen');
-      ja(root.fetch(apiAdres() + '/api/tenderspecifiek', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: stop ? stop.signal : undefined }));
+      ja(root.fetch(api + '/api/tenderspecifiek', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: stop ? stop.signal : undefined }));
     }).then(function (res) {
       return res.json().catch(function () { return null; }).then(function (data) {
         if (!res.ok) return { fout: foutTekst(res.status, data) };
         if (!data || !Array.isArray(data.eisen)) return { fout: 'Live AI niet bereikbaar: onverwacht antwoord van de dienst' };
-        return { uitkomst: data };
+        return { uitkomst: schoon(data) };
       });
     }).catch(function (x) {
       var reden = x && x.name === 'AbortError' ? 'geen antwoord binnen ' + (TIMEOUT_MS / 1000) + ' seconden' : 'geen verbinding met de dienst' + (x && x.message ? ' (' + x.message + ')' : '');
@@ -201,14 +227,14 @@
     if (!o.opnieuw && (ts(state) || fouten[k])) return null;
     delete fouten[k];
     laatste = k;
-    var taak = bezig[k] = { doel: { state: state, aankoop: state.aankoop } };
-    taak.belofte = vraag(i.body).then(function (r) {
+    var taak = bezig[k] = { doel: { state: state, aankoop: state.aankoop } }, api = apiAdres();
+    taak.belofte = vraag(i.body, api).then(function (r) {
       delete bezig[k];
       var doel = taak.doel;
       if (r.fout) fouten[k] = r.fout;
       var hadAangenomen = false;
       if (r.uitkomst && laatste === k && actueelDoel(doel)) {
-        hadAangenomen = neemOp(doel.state, { sleutel: k, bron: 'live', uitkomst: r.uitkomst, besluiten: {} });
+        hadAangenomen = neemOp(doel.state, { sleutel: k, bron: 'live', api: api, uitkomst: r.uitkomst, besluiten: {} });
         if (CS.app && CS.app.bewaar) CS.app.bewaar();
       }
       if (actueelDoel(doel)) werkBij(doel.state, hadAangenomen);
@@ -228,7 +254,7 @@
     var o = opnameVan(state);
     if (!o) return { ok: false, fout: 'Er is geen opname voor dit voorbeeld.' };
     var k = o.invoer && o.invoer.context && Array.isArray(o.invoer.gekozen) ? sleutelVan(o.invoer) : sleutel(state);
-    neemOp(state, { sleutel: k, bron: 'opname', opgenomen: o.opgenomen, uitkomst: o.uitkomst, besluiten: {} });
+    neemOp(state, { sleutel: k, bron: 'opname', opgenomen: o.opgenomen, uitkomst: schoon(o.uitkomst), besluiten: {} });
     return { ok: true };
   }
   function naScherm(vorige, id, state) {
@@ -236,8 +262,8 @@
   }
 
   // ---------------------------------------------------------------- weergave
-  function knop(actie, tekst, id, soort) {
-    return '<button type="button" class="knop knop--' + (soort || 'secundair') + ' knop--klein" data-actie="' + actie + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + '>' + esc(tekst) + '</button>';
+  function knop(actie, tekst, id, soort, uit) {
+    return '<button type="button" class="knop knop--' + (soort || 'secundair') + ' knop--klein" data-actie="' + actie + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + (uit ? ' disabled' : '') + '>' + esc(tekst) + '</button>';
   }
   // Wat er nu speelt: bezig, fout, verouderd, opname, testdata. Op Niveau en op het resultaatscherm.
   // kort: op het resultaatscherm bovenaan. De foutmelding zelf staat daar alleen bij het kopje; bovenaan één regel met een link.
@@ -245,6 +271,7 @@
     var i = invoer(state), t = ts(state), k = i.body ? sleutelVan(i.body) : '', h = '';
     var eigenApi = apiAdres() !== STANDAARD_API ? ' <span class="r-klein">(via ' + esc(apiAdres()) + ')</span>' : '';
     if (t) {
+      if (anderAdres(t)) h += '<div class="melding melding--waarschuwing ts-balk"><p>' + esc(anderAdres(t)) + '</p></div>';
       if (t.bron === 'opname') h += '<div class="melding melding--waarschuwing ts-balk"><p>Opname van een eerdere live run (' + esc(datumNl(t.opgenomen)) + ') voor dit voorbeeld; geen live run.</p></div>';
       if (t.uitkomst.mock) h += '<div class="melding melding--waarschuwing ts-balk"><p>Testdata (mock): geen echte uitvoer van een taalmodel.</p></div>';
     }
@@ -297,14 +324,14 @@
     }).join('') + '</ul>';
     return h + '</details>';
   }
-  function kaart(r) {
+  function kaart(r, uit) {
     var e = r.e, b = r.besluit, id = r.id, tekst = leden(r);
     var h = '<div class="kaart ts-kaart ts-kaart--' + esc(b.status) + '" data-ts="' + esc(id) + '"><div class="kaart__inhoud"><h3 class="ts-titel">' + esc(e.titel) +
       (b.status === 'aangenomen' ? ' <span class="label label--neutraal">Aangenomen</span>' : '') +
       (b.status === 'verwijderd' ? ' <span class="label label--neutraal">Verwijderd</span>' : '') +
       (b.tekst ? ' <span class="label label--neutraal">gewijzigd door u</span>' : '') + '</h3>';
     if (b.status === 'verwijderd') {
-      return h + (b.reden ? '<p class="r-klein">Reden: ' + esc(b.reden) + '</p>' : '') + '<p>' + knop('ts-terug', 'Terugdraaien', id) + '</p></div></div>';
+      return h + (b.reden ? '<p class="r-klein">Reden: ' + esc(b.reden) + '</p>' : '') + '<p>' + knop('ts-terug', 'Terugdraaien', id, '', uit) + '</p></div></div>';
     }
     h += b.tekst ? tekst.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') : '<p>' + esc(e.tekst) + '</p>';
     h += metisRegel(e.metis || {}, !!b.tekst);
@@ -312,10 +339,10 @@
       '<strong>Bewijs:</strong> ' + esc(e.bewijs || 'niet opgegeven') + '<br><strong>Moment:</strong> ' + esc(e.moment || 'niet opgegeven') + '</p>';
     h += hoeHtml(e) + '<div class="ts-knoppen">';
     h += b.status === 'aangenomen'
-      ? knop('ts-terug', 'Terugdraaien', id) + knop('ts-artikel', 'Naar het artikel (aftekenen)', r.docId, 'link')
-      : knop('ts-aannemen', 'Aannemen', id, 'primair');
-    h += '<details class="ts-actie"><summary class="knop knop--secundair knop--klein">Wijzigen</summary><label class="veld__label">Tekst van de eis (elk lid op een eigen regel)<textarea class="invoer ts-tekst" rows="' + Math.max(4, tekst.length * 2) + '">' + esc(tekst.join('\n')) + '</textarea></label>' + knop('ts-wijzig', 'Wijziging opslaan', id) + '</details>';
-    h += '<details class="ts-actie"><summary class="knop knop--secundair knop--klein">Verwijderen</summary><label class="veld__label">Reden (niet verplicht)<input type="text" class="invoer ts-reden"></label>' + knop('ts-verwijder', 'Voorstel verwijderen', id) + '</details>';
+      ? knop('ts-terug', 'Terugdraaien', id, '', uit) + knop('ts-artikel', 'Naar het artikel (aftekenen)', r.docId, 'link')
+      : knop('ts-aannemen', 'Aannemen', id, 'primair', uit);
+    h += '<details class="ts-actie"><summary class="knop knop--secundair knop--klein">Wijzigen</summary><label class="veld__label">Tekst van de eis (elk lid op een eigen regel)<textarea class="invoer ts-tekst" rows="' + Math.max(4, tekst.length * 2) + '">' + esc(tekst.join('\n')) + '</textarea></label>' + knop('ts-wijzig', 'Wijziging opslaan', id, '', uit) + '</details>';
+    h += '<details class="ts-actie"><summary class="knop knop--secundair knop--klein">Verwijderen</summary><label class="veld__label">Reden (niet verplicht)<input type="text" class="invoer ts-reden"></label>' + knop('ts-verwijder', 'Voorstel verwijderen', id, '', uit) + '</details>';
     return h + '</div><p class="veld__fout ts-kaartfout" role="alert" hidden></p></div></div>';
   }
   function voetHtml(u) {
@@ -330,7 +357,8 @@
   function vakInhoud(state) {
     var h = '<h2>' + HOOFDSTUK + '</h2><p class="r-klein">' + INTRO + '</p>' + meldingen(state), t = ts(state);
     if (t) {
-      h += volgorde(voorstellen(state)).map(kaart).join('');
+      var uit = loopt(state);
+      h += volgorde(voorstellen(state)).map(function (r) { return kaart(r, uit); }).join('');
       if (!t.uitkomst.eisen.length) h += '<p>Er is geen voorstel overgebleven.</p>';
       return h + voetHtml(t.uitkomst);
     }
@@ -392,6 +420,8 @@
       if (actie === 'ts-naar') return toonElement(document.getElementById('ts-vak'));
       if (actie === 'ts-artikel') return toonElement(document.getElementById('r-art-' + id));
       if (actie === 'ts-opnieuw') return void start(state, { opnieuw: true });
+      // Zolang er een verzoek loopt, vervallen keuzes straks toch: niets aannemen of wijzigen.
+      if (loopt(state)) return;
       if (actie === 'ts-opname') res = toonOpname(state);
       else if (actie === 'ts-aannemen') res = aannemen(state, id);
       else if (actie === 'ts-wijzig') res = wijzigen(state, id, (vak.querySelector('.ts-tekst') || {}).value);
