@@ -1,23 +1,19 @@
 # Ons systeem: API-contract (v0.1, 9 dec 2026)
 
-De backend van "Ons systeem". De wizard (`sites/wizard/`) praat ermee via JSON. De wizard is een [niet-actieve sitevariant](../sites/README.md).
-Veldnamen zijn Nederlands. Alles hier is stabiel, tenzij er *(kan veranderen)* bij staat.
-
-De site kiest de clausules met vaste regels; ons systeem maakt ze **meetbaar**, met een bron bij elke waarde (ontwerp:
-`ONTWERP-MEETBAAR.md`, eindpunten `/api/meetbaar…`, sectie "Meetbaar"). Hoe de site dit aanroept, staat in
-`KOPPELING-SITE.md`.
-
-De live Worker op https://ons-systeem.goals-app.workers.dev draait sinds 10 december 2026, rond 11:05, `main` op
-`543a5ae` (versie `03a47b2f`, uitgerold met `npm run deploy`: alleen API en eigen schermen, niet de site). Daarvoor
-draaide versie `8eacba66` (10 december, 01:19). Rooktest na de uitrol: `/api/status` geeft GreenPT beschikbaar,
-18 bronnen, 2.907 passages en 141 clausules. De `/kantoor/*`-routes zitten niet in de Worker (het Kantoor is een
-concept). Dit contract beschrijft de code in de repository.
+De backend van "Ons systeem" levert een JSON-API voor de [demo](../sites/README.md) en de [testschermen](ui/README.md).
+De demo gebruikt vaste selectie voor de eisenbibliotheek en vraagt aanvullende eisen aan via
+`POST /api/tenderspecifiek`. Als die aanroep mislukt, kan de demo een gelabelde opname tonen.
+De testschermen gebruiken ook de meetbaar-stroom. Zie [Koppeling met de site](KOPPELING-SITE.md)
+en [Ontwerp meetbaar](ONTWERP-MEETBAAR.md).
 
 ## Eindpunten
 
-Fouten: HTTP 4xx/5xx met `{ "fout": "bericht in het Nederlands", "code": "machine_code" }`.
-Id's in paden zijn URL-gecodeerd (id's van voorstellen bevatten `:`).
-Een verzoek is hoogstens 1.000.000 bytes (413 `te_groot`).
+De routes hieronder geven 200 bij succes, behalve waar anders vermeld. Voor de aparte dossierstroom,
+inclusief de routes van het Kantoor-prototype, zie [Dossier-API](DOSSIER-API.md).
+
+Fouten in de routes hieronder hebben de vorm `{ "fout": "bericht in het Nederlands", "code": "machine_code" }`.
+Codeer padparameters als URL-componenten, bijvoorbeeld `voorstel%3Ahersteltijd`.
+`OPTIONS` onder `/api/*` geeft 204 met CORS-koppen. De POST-body mag hoogstens 1.000.000 bytes zijn.
 
 ### Algemeen
 
@@ -26,6 +22,12 @@ Een verzoek is hoogstens 1.000.000 bytes (413 `te_groot`).
 | GET | `/api/status` | Versie, of GreenPT is ingesteld, modellen, aantallen bronnen en clausules |
 | GET | `/api/bronnen` | Metadata van het bronnencorpus (geen volledige tekst) |
 | GET | `/api/bronnen/:bronId/context?citaat=…` | Het citaat met de tekst eromheen uit de opgeslagen bron, om naast elkaar te controleren |
+
+`GET /api/status` geeft `{ versie, ai: { beschikbaar, reden, provider, chatModel, signaalModel }, bronnen,
+passages, clausules }`. De API-versie is `0.1.0`. De bestanden bij deze commit tellen 18 bronnen, 2.907
+passages en 147 clausules. `GET /api/bronnen` geeft de lijst metadata uit [het corpus](data/corpus.json).
+Het contextantwoord bevat `bronId`, `passageId`, `plaats`, `voor`, `citaat`, `na` en `tekst`.
+De queryparameter `citaat` is verplicht. Het systeem zoekt na normalisatie en vereist minimaal 25 tekens.
 
 ### Meetbaar
 
@@ -45,15 +47,23 @@ Een verzoek is hoogstens 1.000.000 bytes (413 `te_groot`).
 |---|---|---|
 | POST | `/api/tenderspecifiek` | Stelt tenderspecifieke SMART-eisen voor naast de gekozen clausules. Staatloos: er wordt niets bewaard. Zie "Tenderspecifieke eisen" |
 
+### Fouten
+
 | Status en `code` | Wanneer |
 |---|---|
-| 400 `ongeldige_invoer`, `ontbrekend_veld`, `onbekend_veld` | De body klopt niet. Onbekende velden worden geweigerd, zodat een tikfout niet stil blijft |
-| 400 `onbekende_clausule`, `dubbele_clausule`, `tegenstrijdige_selectie` | `gekozen` bevat een id dat niet in `data/clausules.json` staat, een id staat er dubbel in, of een id is ook een afvaller |
-| 400 `ongeldig_oordeel`, `geen_waarde`, `ongeldig_alternatief`, `onbekend_doel`, `onder_ondergrens`, `onbekend_formaat` | Oordeel, profielwijziging of exportformaat kan niet |
-| 404 `onbekend_meetbaar`, `onbekend_voorstel` | Het id bestaat niet (meer) |
-| 413 `te_groot` | Een tekst of lijst is te lang (zie de grenzen bij "Aanvraag") |
-| 502 `ai_fout` | Alle modelaanroepen zijn mislukt; er is niets bewaard |
-| 503 `geen_provider` | Geen `GREENPT_API_KEY`: er is niets gedraaid en niets bewaard. Er is **geen** stille terugval op de mock |
+| 400 `ongeldige_json`, `ongeldig_pad` | De body is geen geldige JSON of een padparameter heeft ongeldige URL-codering |
+| 400 `ongeldige_invoer`, `ontbrekend_veld`, `onbekend_veld` | Een veld ontbreekt, is ongeldig of staat buiten de toegestane veldlijst |
+| 400 `onbekende_clausule`, `dubbele_clausule`, `tegenstrijdige_selectie` | Een gekozen id ontbreekt in de bibliotheek, komt meermaals voor in de meetbaar-aanvraag of staat daar ook bij de afvallers |
+| 400 `ongeldig_oordeel`, `geen_waarde`, `ongeldig_alternatief`, `onbekend_doel`, `onder_ondergrens`, `onbekend_formaat` | Het oordeel, de profielwijziging of het exportformaat kan niet |
+| 404 `onbekende_bron`, `citaat_niet_gevonden` | De bron ontbreekt of het citaat voldoet niet aan de zoekcontrole |
+| 404 `onbekend_meetbaar`, `onbekend_voorstel`, `onbekend_pad` | Het resultaat, het voorstel of de route bestaat niet |
+| 405 `methode_niet_toegestaan` | De route bestaat, maar ondersteunt deze HTTP-methode niet |
+| 409 `geen_profiel` | Het opgeslagen resultaat heeft geen geldig profiel voor de SEAL-eisen |
+| 413 `te_groot` | De body is te groot of de meetbaar-invoer overschrijdt een lengte- of lijstlimiet |
+| 429 `te_veel_verzoeken` | Zie "Limiet" |
+| 500 `interne_fout` | Onverwachte fout in de server |
+| 502 `ai_fout` | Alle chataanroepen voor het Meetbaar zijn mislukt, of de tenderspecifieke chataanroep mislukt of geeft een onbruikbaar antwoord |
+| 503 `geen_provider` | Er is geen geschikte provider voor de gevraagde stap |
 
 De mock-provider draait alleen lokaal met `--mock` en in tests, nooit in de Worker. Een mockresultaat draagt `mock: true`
 en `mockUitleg`; het PvE zegt het in de tekst (`meta.mock`, een regel in Markdown en CSV) en in de bestandsnaam (`…-mock`).
@@ -64,10 +74,12 @@ geverifieerde identiteit.
 ## Limiet
 
 De Worker staat open zonder aanmelding, dus de eindpunten die een betaald taalmodel aanroepen hebben een limiet
-(`src/limiet.js`): `POST /api/tenderspecifiek`, `POST /api/meetbaar` en `POST /api/meetbaar/:id/metis-clausules`.
-Oordelen, profielwijzigingen en alle andere paden tellen niet.
+([src/limiet.js](src/limiet.js)). Hij telt POST-verzoeken op `/api/tenderspecifiek` (ook subpaden),
+`/api/meetbaar`, `/api/meetbaar/:id/metis-clausules` en `/api/dossiers/:id/meetbaar`.
+Ongeldige JSON en te grote bodies vallen al vóór de limiet af. De Worker telt ook invoer die de validatie
+van `POST /api/tenderspecifiek` niet haalt niet mee. De lokale server voert die uitzondering niet uit.
 
-- Per IP-adres hoogstens 20 verzoeken per 10 minuten, samen voor deze eindpunten.
+- Per IPv4-adres of IPv6-blok (/64) hoogstens 20 verzoeken per 10 minuten, samen voor deze eindpunten.
 - Voor iedereen samen hoogstens 400 verzoeken per dag (UTC). Per IP geweigerde verzoeken tellen daar niet in mee.
 - Vaste vensters: rond een grens kunnen kort na elkaar tweemaal zoveel verzoeken doorgaan.
 
@@ -78,20 +90,33 @@ Lokaal telt de server in het geheugen; `--zonder-limiet` zet de limiet uit.
 
 ## Draaien
 
-- Lokaal: `cd systeem && npm start` → http://localhost:8787 levert `sites/wizard/` en `/api/*`. Met `-- --mock` zonder sleutel en netwerk.
-- Proefrun zonder server: `npm run proef:meetbaar -- --casus zaaksysteem-saas --mock`.
-- GreenPT: zet `GREENPT_API_KEY` in `systeem/.env` (nooit committen). Zonder sleutel geeft `POST /api/meetbaar` 503.
-  Het model komt uit `GREENPT_CHAT_MODEL`, anders `deepseek-v4.1-flash-1017` (het model van de live opnames).
-- Gehost *(kan veranderen)*: één Cloudflare Worker die `sites/wizard/` en `/api/*` levert, beoordelingen in D1 (de tabel heet
-  `analyses` om historische redenen; resultaten krijgen het voorvoegsel `mb_`), de sleutel als Worker-geheim.
+- Gebruik Node.js 20 of hoger. Start vanuit de repo met `cd systeem && npm start`. De server gebruikt standaard
+  `127.0.0.1:8787`. Op `/` staat [de gebouwde demo](../sites/demo/dist/index.html), op `/systeem/` de
+  [testschermen](ui/README.md) en op `/api/*` de API. `npm start -- --mock` gebruikt een mock zonder netwerk.
+- `--poort` gaat vóór de omgevingsvariabele `PORT`. Met `--open` of `HOST=0.0.0.0` luistert de server
+  op alle IPv4-interfaces. De server leest deze instellingen vóór het laden van het lokale `.env`-bestand.
+- Proefrun zonder server, vanuit `systeem/`: `npm run proef:meetbaar -- --casus zaaksysteem-saas --mock --uit <pad>`.
+- GreenPT gebruikt `GREENPT_API_KEY` uit de omgeving of lokaal uit `systeem/.env`. Standaardwaarden:
+  `GREENPT_BASE_URL=https://api.greenpt.ai`, `GREENPT_CHAT_MODEL=deepseek-v4.1-flash-1017` en
+  `GREENPT_SIGNAAL_MODEL=metis`. De Worker gebruikt zijn eigen omgevingsvariabelen en geheimen.
+- De [live Worker](https://ons-systeem.goals-app.workers.dev/) serveert dezelfde hoofdpaden. De binding `ASSETS`
+  serveert `dist-site/`. De binding `DB` bewaart resultaten en beoordelingen in D1 (tabel `analyses`).
+  De live pagina’s zijn zonder wachtwoord toegankelijk. Als `SITE_WACHTWOORD` is ingesteld, vraagt de Worker
+  HTTP Basic-authenticatie voor de pagina’s. De API blijft open.
+- `npm run deploy` en `npm run deploy:met-site` kopiëren de bestaande demo-build naar `dist-site/` en
+  rollen de Worker uit. Bouw de demo na bronwijzigingen met `python3 sites/demo/bouw.py` vanuit de repo-root.
+  `npm run deploy:zonder-site` zet de routekaart op `/`.
+- De Node-server heeft ook de lokale prototyperoutes `/kantoor/*` en `/register/*` uit
+  [src/kantoor.js](src/kantoor.js). `KANTOOR_TOKEN` is de Bearer-token voor het lezen van aanvragen en
+  het plaatsen van besluiten bij dit prototype. Het Kantoor zelf is een concept.
 
 ## Meetbaar (v1, 10 dec 2026): gekozen clausules meetbaar maken
 
-Ontwerp: `ONTWERP-MEETBAAR.md`. De code is de bron van de waarheid. Kern: `src/meetbaar.js` (`maakMeetbaar`), regeltabellen: `src/meetregels.js`,
+Ontwerp: [ONTWERP-MEETBAAR.md](ONTWERP-MEETBAAR.md). De code is de bron van de waarheid. Kern: `src/meetbaar.js` (`maakMeetbaar`), regeltabellen: `src/meetregels.js`,
 Metis-kansen: `src/meetbaar-metis.js`, getallen en eenheden: `src/getallen.js`, PvE: `src/meetbaar-pve.js`. Alles is portable en draait ook in de browser op een
 opname. De API-eindpunten (zie "Eindpunten") draaien dezelfde functies en bewaren het object hieronder.
 
-Proef en opname: `node scripts/meetbaar-proef.mjs --casus zaaksysteem-saas [--mock] [--uit <pad>] [--alleen-metis | --alleen-metis-afvallers]`.
+Proef en opname, vanuit `systeem/`: `node scripts/meetbaar-proef.mjs --casus zaaksysteem-saas [--mock] [--uit <pad>] [--alleen-metis | --alleen-metis-afvallers]`.
 Een volledige proef draait chat en daarna Metis, per waarde, per clausule en per afvaller. `--alleen-metis` leest de bestaande opname
 op het uitvoerpad en schrijft die terug met de drie Metis-rondes; de chataanroepen worden niet herhaald.
 `--alleen-metis-afvallers` draait alleen de ronde per afvaller en laat de andere twee staan. De opname is
@@ -135,17 +160,32 @@ Bij `--alleen-metis` komt ook `metisToegevoegd` (tijdstip) op de opname, bij `--
 | `casus.selectie.tendersoort` | id van de tendersoort, of `null` | nee |
 | `casus.selectie.scope` | `{ omvang, schaal: { applicaties, organisaties }, veldgroepen, datasoorten, voorwaarden }`, de vorm van `selecteer.py` | nee |
 | `casus.toets` | antwoorden van de inkoper op toetsvraag B3 en/of B7: `{ beschikbaarheid: { B3?, B7? }, herkomst }`. Zie "Toetsantwoorden" | nee |
-| `casus.kd` | invoer van de voorlopige matrix K×D versie 2: `{ stap0, vervangtijd, b, v, herkomst, … }`; zie "Invoer van de matrix (`casus.kd`)". Het niveauprofiel komt dan uit de matrix (`src/matrix-kd.js`); `selectie.niveau` blijft verplicht en stuurt de selectie | nee |
-| `gekozen` | 1 tot 141 clausule-id's uit `data/clausules.json`, elk één keer | ja |
-| `afvallers` | hoogstens 141, elk met `id` en `reden` (hoogstens 1000 tekens); `titel`, `regel`, `groep`, `zichtbaar` optioneel. De uitvoer van `CS.selectie` past zo | nee |
+| `casus.kd` | invoer van de voorlopige matrix K×D versie 2: `{ stap0, vervangtijd, b, v, herkomst, … }`; zie "Invoer van de matrix (`casus.kd`)". Het niveauprofiel komt dan uit de matrix (`src/matrix-kd.js`); `selectie.niveau` blijft verplicht als niveau van de aangeleverde selectie | nee |
+| `gekozen` | 1 tot 147 clausule-id's uit `data/clausules.json`, elk één keer | ja |
+| `afvallers` | hoogstens 147, elk met `id` en `reden` (hoogstens 1000 tekens); `titel`, `regel`, `groep`, `zichtbaar` en `kern` optioneel. De uitvoer van `CS.selectie` past zo | nee |
 | `inkoperDocumenten` | hoogstens 5, elk hoogstens 60.000 tekens, samen hoogstens 120.000. De tekst wordt niet bewaard (wel de geciteerde zinnen), maar passages gaan naar het taalmodel | nee |
+
+Extra grenzen voor de aanvraag:
+
+- `casus.func.tendersoort` heeft maximaal 80 tekens, `gegevenssoorten` maximaal 20 items. `waarde` is niet-negatief,
+  `koppelingen` is een niet-negatief geheel getal en `looptijdMaanden` een geheel getal van 1–600.
+  Deze drie velden accepteren ook Nederlandse getalnotatie als tekst.
+- De tekstlimieten van `ingangsdatum`, `arrondissement`, `facturering` en `aansprakelijkheidAfwijking` zijn
+  respectievelijk 60, 100, 500 en 1000 tekens. `verlengingen.aantal` is een geheel getal van 0–50,
+  `verlengingen.maanden` van 1–600. Beide zijn optioneel.
+- `scope.omvang`, `veldgroepen` en `datasoorten` hebben elk maximaal 50 teksten van 1–80 tekens.
+  `scope.schaal` gebruikt gehele aantallen van 1–100.000. `scope.voorwaarden` heeft maximaal 30
+  id’s als sleutel met een booleaanse waarde.
+- Tekstvelden `titel`, `regel` en `groep` van afvallers en de optionele documenttitel hebben maximaal 200 tekens.
+  Alleen `true` zet `zichtbaar` of `kern` aan. De API kan onbekende id’s bij afvallers bewaren.
+- `casus.toets` bevat minstens één antwoord. `herkomst` is verplicht en heeft maximaal 200 tekens.
 
 `voorbeeld` en `uitsluitenBronnen` kan de aanroeper niet meegeven: via de API is er dus geen leave-one-out.
 
 ### Invoer van de matrix (`casus.kd`)
 
 De vorm van versie 1 (`urenZonder`, `d`) wordt geweigerd met `onbekend_veld`. De regels staan in
-`seal-formule/MATRIX-K-D.md`; weggelaten optionele velden krijgen de standaard van `matrix.py`.
+[MATRIX-K-D.md](../seal-formule/MATRIX-K-D.md); weggelaten optionele velden krijgen de standaard van `matrix.py`.
 
 | Veld | Waarde | Verplicht |
 |---|---|---|
@@ -153,9 +193,9 @@ De vorm van versie 1 (`urenZonder`, `d`) wordt geweigerd met `onbekend_veld`. De
 | `formeelKritiek` | `true` als het proces formeel als kritiek is aangewezen | nee |
 | `vervangtijd` | band 0–4: tot 3 dagen, tot 2 weken, tot 3 maanden, tot een jaar, langer of onbekend | ja |
 | `b` | scores 1–5 op `B3`, `B4`, `B7` van de toets; minstens één | ja, behalve bij `stap0: "onbekend"` |
-| `v` | per `V1`…`V8`: `ja`, `nee` of `weet-ik-niet`. Een weggelaten vraag telt als `weet-ik-niet` (D4, melding "twijfel") | ja |
+| `v` | per `V1`…`V8`: `ja`, `nee` of `weet-ik-niet`. Een weggelaten vraag telt als `weet-ik-niet` (D4, melding "twijfel" als D4 nog niet vaststond) | ja |
 | `bijzonder`, `financieelOfInlog`, `staatsgeheim` | `true` of `false` | nee |
-| `bsnAantal` | aantal personen met BSN in de gegevens; boven 1.000 is D3 | nee |
+| `bsnAantal` | geheel aantal personen met BSN, 0–1.000.000.000. Boven 1.000 geldt minimaal D3 | nee |
 | `atlas` | `A`, `B`, `C` of `null` | nee |
 | `integriteit` | 1–5; alleen 5 verhoogt | nee |
 | `wettelijkMinimum` | 0–4 of `null` | nee |
@@ -163,24 +203,25 @@ De vorm van versie 1 (`urenZonder`, `d`) wordt geweigerd met `onbekend_veld`. De
 | `herkomst` | wie de antwoorden invulde, hoogstens 300 tekens | ja |
 | `toelichting` | hoogstens 1000 tekens | nee |
 
-Er is altijd een niveau: onbekend rekent met de hoogste waarde en zet `"twijfel"` in `bepaling.meldingen` (twee keer als
-K en D allebei onzeker zijn, zoals `matrix.py`).
+Een geldig matrixblok levert een eis van SEAL-2 tot en met SEAL-4. Onbekende kritikaliteit geeft K4.
+Onzekere V-antwoorden geven D4. Elke verhoging door twijfel levert een melding in `bepaling.meldingen` op.
 
 ### Opgeslagen resultaat
 
 Het antwoord is een `Meetbaar` (hieronder) met erbij: `id` (`mb_…`), `soort: "meetbaar"`, `status: "meetbaar"`,
 `aangemaakt`, `bijgewerkt`, `invoer` (de gecontroleerde `casus`) en bij de mock `mock: true` met `mockUitleg`.
-Modelaanroepen die mislukken terwijl andere slagen, staan als `status: "fout"` bij het voorstel en tellen in `ai.fouten`:
-toon dan een waarschuwing. Dit gaat over de chataanroepen. Daarna draait de API `voegMetisToe` en bewaart ook bij
-Metis-fouten het resultaat. Die fouten staan in `metis.fouten` en per voorstel in `signalen.reden`; ze veranderen de
-bestaande `status` van het voorstel niet. De 502 hierboven gaat over mislukte chataanroepen vóór de Metis-ronde.
+Mislukte of onbruikbare chataanroepen tellen mee in `ai.fouten`. Het voorstel krijgt `status: "fout"` als er
+geen kandidaat uit een toetsantwoord overblijft. Ook `ai.perAanroep` vermeldt mislukte aanroepen. Daarna draait de API `voegMetisToe` en bewaart ook bij
+Metis-fouten het resultaat. Die fouten staan in `metis.fouten` en per voorstel in `signalen.reden`. Ze veranderen de
+bestaande `status` van het voorstel niet. Bij `POST /api/meetbaar` volgt 502 als er minstens één chataanroep was en alle aanroepen als mislukt in
+`ai.perAanroep` staan. Het resultaat wordt dan niet bewaard.
 
 ### Invoer van de kern (`maakMeetbaar`)
 
 - `casus`: zoals `casussen/zaaksysteem-saas.json`, met `func`, `selectie` (`niveau` 0–4, `niveauHerkomst`, `tendersoort`,
   `scope`), `uitsluitenBronnen` (leave-one-out: eigen aanbesteding nooit als bron) en optioneel `voorbeeld: true` (een
   verzonnen casus: ingevulde feiten krijgen herkomst "voorbeeldwaarde casus" in plaats van "invoer inkoper").
-- `selectie`: uitvoer van Octavians `selecteer.py` (`data/selectie-<casus>.json`): `gekozen[]` met `clausule.tekst[]` en
+- `selectie`: uitvoer van [selecteer.py](../contracten/regels/selecteer.py), bijvoorbeeld [data/selectie-zaaksysteem-saas.json](data/selectie-zaaksysteem-saas.json): `gekozen[]` met `clausule.tekst[]` en
   `clausule.openPlekken[]` (`{ lid, label, start, eind, voor, na }`), plus `afvallers[]` met reden. Alleen gelezen.
   De API maakt dezelfde vorm met `selectieUitIds(clausules, { niveau, tendersoort, scope, gekozen, afvallers })` uit
   `data/clausules.json`: precies de gekozen id's, nooit meer, in de volgorde van de bibliotheek. De server rekent de
@@ -192,6 +233,8 @@ bestaande `status` van het voorstel niet. De 502 hierboven gaat over mislukte ch
   Passages zijn hoogstens 1200 tekens; een lange alinea wordt op een zins- of regeleinde geknipt.
 
 ### Meetbaar
+
+Voorbeeld van de vorm. Aantallen en waarden hangen af van de invoer.
 
 ```json
 {
@@ -232,10 +275,8 @@ bestaande `status` van het voorstel niet. De 502 hierboven gaat over mislukte ch
 energie 0. `ai` telt alleen chat: één aanroep per **grootheid**, nooit per clausule; maximaal 4 tegelijk.
 `maakMeetbaar` zelf doet geen Metis-ronde. De API en het proefscript roepen daarna `voegMetisToe` aan.
 De ronde per clausule is een aparte stap; zie "Metis per clausule".
-De huidige 14 grootheden geven hoogstens 14 chat- en 28 Metis-aanroepen (42 subrequests, binnen de 50 van het gratis
-Workers-plan zonder herhaalpogingen). De provider herhaalt HTTP 429 en 5xx eenmaal; extra HTTP-verzoeken tellen niet
-apart in `aanroepen`. De grens van 50 is dus niet hard bewaakt. Bij de 12 gecontroleerde voorstellen van opname 3 is
-de Metis-bovengrens 24; werkelijk waren het er 19.
+De huidige regeltabel bevat 14 grootheden. Dat geeft hoogstens 14 chat- en 28 Metis-aanroepen per aanvraag.
+De provider kan HTTP 429 en 5xx eenmaal herhalen. Extra HTTP-verzoeken tellen niet apart in `aanroepen`.
 
 Profiel per doel: `niveau` is de eis, `streef` het streefniveau (zonder `casus.kd` gelijk aan `niveau`). `herkomst` is
 "matrix K×D (voorlopig)", "aanname casus" of na een wijziging "aangepast door ambtenaar". `bepaling` staat er alleen met
@@ -320,10 +361,9 @@ de toets.
 **Kandidaten.** Het taalmodel geeft per grootheid hoogstens 3 kandidaten, elk uit een andere bron:
 `{ "kandidaten": [ { "waarde", "passageId", "citaat", "toelichting" } ] }`, of `{ "geenWaarde": true, "reden" }`. Eén los
 object (de oude vorm) telt als een lijst met één kandidaat. Elke kandidaat gaat apart door de controles en de
-zekerheidsregel hieronder. De volgorde komt van een vaste regel, niet van het model (`BRONVOLGORDE`: `inkoper`, `wet`,
-`norm`, `handreiking`, `beleid`, `voorwaarden`, `aanbesteding`; binnen een soort eerst de hoogste zekerheid, daarna de
-volgorde van het model). De soort gaat dus vóór de zekerheid: een document van de inkoper met een waarde buiten het citaat
-(30%) staat boven een gecontroleerde waarde uit de wet (95%).
+zekerheidsregel hieronder. Eerst komen waarden die letterlijk in hun citaat staan. Binnen die groepen volgt de
+bronvolgorde (`BRONVOLGORDE`: `inkoper`, `wet`, `norm`, `handreiking`, `beleid`, `voorwaarden`, `aanbesteding`),
+dan de hoogste zekerheid en dan de volgorde van het model.
 
 - De eerste kandidaat met een gevonden citaat vult de velden van het voorstel zelf (`waarde`, `citaat`, `bron`, …,
   `precedenten`); `status` volgt hem. De andere staan in `alternatieven` (hoogstens 2), in dezelfde volgorde.
@@ -341,8 +381,8 @@ over, dan `status: afgewezen`, `waarde: null`, zekerheid 0. (b) `waardeInCitaat`
 
 #### Toetsantwoorden (vaste regel, geen model)
 
-Code: `src/toets-b.js`. De vraagteksten en antwoord-id's van B3 en B7 staan er letterlijk uit `data/toets.yaml` van
-GovTechNL / Gemeente Amsterdam (CC BY 4.0). De waarde is de grens van de gekozen band: de langste duur die de inkoper
+Code: `src/toets-b.js`. De vraagteksten en antwoord-id's van B3 en B7 komen uit de classificatietoets van GovTechNL en de
+Gemeente Amsterdam (CC BY 4.0). De waarde is de grens van de gekozen band: de langste duur die de inkoper
 nog accepteert.
 
 | Vraag | Antwoord-id → waarde | Grootheid |
@@ -412,7 +452,8 @@ Naar Metis gaan grootheid en eenheid, maximaal drie contexten met `[OPEN PLEK]` 
 voor en na de plek), en kandidaten met nummer, waarde, citaat en brontitel. Nooit SVB- of ATLAS-velden.
 Een gecontroleerd citaat is voldoende; ook een kandidaat met `waardeInCitaat: false` kan een kans krijgen.
 
-Toon "zekerheid volgens regel" (bronsterkte) en "kans volgens Metis" (passen bij de open plek) afzonderlijk.
+De API houdt "zekerheid volgens regel" (bronsterkte) en "kans volgens Metis" (passen bij de open plek) apart.
+De demo toont bij open plekken geen Metis-percentages.
 De kansen zijn niet gekalibreerd en bij meerdere kandidaten relatief ten opzichte van elkaar. Metis verandert geen
 waarde, kandidaatvolgorde, zekerheid of selectie. De kans is nooit een beslissing.
 
@@ -479,25 +520,22 @@ logstappen van deze ronde. Zonder geschikte provider is `metisAfvallers.beschikb
 
 `POST /api/meetbaar/:id/metis-clausules` doet eerst de gekozen clausules en daarna de afvallers, samen hoogstens 40
 aanroepen per verzoek, en bewaart het resultaat. Het zet `metisVoortgang: { gedaan, totaal, klaar }`, de som van
-`metisClausules.voortgang` en `metisAfvallers.voortgang` (in de demo 110: 72 en 38, drie aanroepen). Is alles klaar, dan
+`metisClausules.voortgang` en `metisAfvallers.voortgang`. Is alles klaar, dan
 doet een volgende aanroep niets (ook `bijgewerkt` blijft gelijk). Stuur `opnieuw: true` alleen in de eerste aanroep van
 een nieuwe controle; dat wist de uitkomsten van beide rondes. Fouten: 404 `onbekend_meetbaar`, 400 bij een ongeldige
 body, 503 `geen_provider` zonder geschikte provider. Mislukte Metis-aanroepen geven wel 200: kijk naar
 `metisClausules.fouten` en `metisAfvallers.fouten`. De provider herhaalt HTTP 429 en 5xx eenmaal; die extra
-HTTP-verzoeken tellen niet in `aanroepen`, dus 40 aanroepen bewaken de grens van 50 subrequests niet hard.
+HTTP-verzoeken tellen niet in `aanroepen` en vallen buiten het maximum van 40 aanroepen.
 
 Gelijktijdige wijzigingen: binnen één proces lopen wijzigingen op hetzelfde id na elkaar. Een oordeel of
-profielwijziging tijdens een Metis-stap wacht dan tot die stap klaar is (live gemeten: 1,9 s). In de Worker kan een
+profielwijziging tijdens een Metis-stap wacht dan tot die stap klaar is. In de Worker kan een
 verzoek ook in een andere instantie draaien. Daarom leest de Metis-stap het resultaat vlak voor het bewaren opnieuw.
 Is het intussen gewijzigd, dan zet zij alleen haar eigen velden op die nieuwe versie (`voegMetisRondesSamen` in
-`src/meetbaar-metis.js`) en blijft het oordeel staan. Deze wijziging staat in de code van na `632b87a` en draait live sinds 10 december.
+`src/meetbaar-metis.js`) en blijft het oordeel staan.
 
-Live gemeten op 9 dec (casus BAG Purmerend, 46 gekozen clausules en 73 afvallers, met toetsantwoorden):
-
-- `POST /api/meetbaar`: 4,8 s, met 13 chataanroepen (39.306 invoer- en 1.883 uitvoertokens) en 14 Metis-aanroepen.
-- De Metis-controle: twee stappen van 2,9 s en 1,9 s, met 46 + 30 aanroepen. 43 afvallers op niveau zijn overgeslagen.
-- Oordeel, profiel, ophalen en PvE: elk onder 0,15 s.
-- Geen fouten, geen 1102. De CPU-tijd van het aanmaken was 194 ms; het gratis plan liet dat toe.
+De [opname van BAG Purmerend](ui/proef/meetbaar-bag-purmerend.json) van 9 december 2026 bevat 46 gekozen
+clausules en 73 afvallers. In die opname beoordeelde Metis 46 clausules en 30 afvallers. De selectie in de
+opname is een momentopname van de bibliotheek.
 
 ### Dekking
 
@@ -527,6 +565,8 @@ drempel) is daarom "niet gedekt", met toelichting.
   bron>"), het label is "alternatief gekozen door ambtenaar" en het PvE noemt de bron van het alternatief. Een index
   buiten bereik geeft `ongeldig_alternatief`. Na akkoord of een gekozen alternatief bevat `beoordeling.metisKans` de
   kans van die waarde, of `null` als die ontbreekt. Bij een eigen waarde of afwijzing ontbreekt `metisKans`.
+- De API begrenst `door` op 100 tekens, `reden` op 2.000 en `waarde` op 200. Een opgegeven
+  `alternatief` moet een geheel getal van 0–99 zijn en daarna ook in de lijst passen.
 - `wijzigProfiel(meetbaar, doel, niveau, reden, door, nu?)` (en het pure `pasProfielAan(profiel, …)`): alleen met reden,
   niveau 0–4, nooit onder `ondergrens`. Logt ook "niet-gedraaid: Octavians selectie is niet opnieuw gedraaid".
 - `maakMeetbaarPve(meetbaar)` → `{ meta, clausules: [{ nr: 'C-01', id, titel, hoofdstuk, soortRegel, sov, vorm, bewijs, moment, tekst: [definitieve leden], plekken: [{ nr, lid, label, soort, voorstelId, tekst, ingevuld, wie, label, herkomst, bron, zekerheid, metisKans? }], bronnen: [{ bronId, titel, plaats, citaat, voorstelId }], bronClausule, metis?, metisVlaggen? }], afvallers: [{ id, titel, regel, groep, reden, metis?, vlaggen? }], sealEisen, sealEisenReden?, dekking, vaag, disclaimer }` (`sealEisen`: zie "SEAL-eisen bij een Meetbaar").
@@ -543,11 +583,11 @@ drempel) is daarom "niet gedekt", met toelichting.
   kolommen Nr, Clausule, Hoofdstuk, Soort regel, SOV-doel, Vorm, Tekst, Nog in te vullen (wie), Bewijs, Moment van bewijs,
   Bronnen, Voldoet (ja/nee), Toelichting inschrijver.
 
-Het veld `svb` (en elk ander SVB- of ATLAS-veld) komt nergens in een Meetbaar of PvE voor.
+Het opgeslagen Meetbaar kan `atlas` bevatten in `invoer.kd` en in de `bepaling.invoer` van elk profieldoel.
 
 ### SEAL-eisen bij een Meetbaar
 
-Ontwerp en vorm van de uitvoer: `ONTWERP-SEAL-EISEN.md` (§5). Vaste regels, geen taalmodel; de koppeltabel is een
+Ontwerp en vorm van de uitvoer: [ONTWERP-SEAL-EISEN.md](ONTWERP-SEAL-EISEN.md) (§5). Vaste regels, geen taalmodel; de koppeltabel is een
 concept dat nog goedgekeurd moet worden (`label: "regel van ons, geen bron"`).
 
 - `sealEisenVoor(meetbaar)` (`src/seal-meetbaar.js`, portable) → `{ uitkomst, reden }`. `uitkomst` is die van
@@ -620,19 +660,20 @@ niveaus en de vaste vorm van de gunningstekst pas sinds `10.3`; bestaande velden
 ## Tenderspecifieke eisen
 
 `POST /api/tenderspecifiek` stelt eisen voor die volgen uit de eigen context van de ambtenaar, naast de vaste eisen uit
-de bibliotheek. Code: `src/tenderspecifiek.js`. Staatloos. De uitkomst is een voorstel: de ambtenaar beoordeelt het.
+de bibliotheek. Code: [src/tenderspecifiek.js](src/tenderspecifiek.js). Staatloos. De uitkomst is een voorstel: de ambtenaar beoordeelt het.
 
-Werkwijze: (1) gewone code zoekt per zin van de context (minstens 4 woorden, hoogstens 120 zinnen) met BM25 in de
+Werkwijze: (1) gewone code zoekt per zin van de context (minstens 4 woorden, hoogstens 30 zoekzinnen) met BM25 in de
 normbronnen, nooit in eerdere aanbestedingen: hoogstens 12 passages, 3 per bron; (2) het chatmodel schrijft eisen uit
-die passages, met titels van alle gekozen eisen en hoogstens 4 volledige teksten als voorbeeld van vorm; (3) gewone
+die passages, met id’s en titels van alle gekozen eisen en hoogstens 4 voorbeeldteksten van elk maximaal 1.500 tekens; (3) gewone
 code controleert dat de aanleiding letterlijk in de context staat (minstens 15 tekens na normalisatie) en het citaat
 letterlijk in de genoemde passage of die bron (minstens 25 tekens); (4) Metis stelt per overgebleven eis zes ja/nee-
 vragen, twee keer (gewone en omgekeerde volgorde), hoogstens 4 aanroepen tegelijk. Metis verandert geen tekst en geen
-selectie. De organisatienaam gaat niet naar de modellen.
+selectie. Bij gebrek aan geschikte zoekzinnen zoekt de code op de hele context. Het veld `organisatie`
+gaat niet naar de modellen. De vrije context kan wel organisatienamen bevatten.
 
-De controles gaan over de herkomst van de citaten, niet over de juistheid van de eis. De regels "geen SEAL-niveau,
-knock-out of gunningskeuze" en "niet uitsluiten op herkomst" staan in de opdracht aan het model; gewone code
-controleert ze niet (Metis geeft alleen bij uitsluiting een signaal).
+De controles stellen vast waar de citaten vandaan komen. Metis kan onder meer vlaggen voor uitsluiting.
+De opdracht aan het taalmodel verbiedt SEAL-niveaus, knock-outeisen, gunningskeuzes en uitsluiting op herkomst.
+Die inhoudelijke instructies worden niet door vaste regels afgedwongen.
 
 ### Verzoek
 
@@ -640,13 +681,13 @@ controleert ze niet (Metis geeft alleen bij uitsluiting een signaal).
 { "context": "tekst van de ambtenaar",        // 20–20000 tekens
   "tendersoort": "ict-zaak",                  // 1–80 tekens
   "tendersoortLabel": "Zaaksysteem",          // optioneel, ≤ 200
-  "organisatie": "Gemeente Utrecht",          // optioneel, ≤ 200
+  "organisatie": "Gemeente Voorbeeldstad",          // optioneel, ≤ 200
   "niveau": { "eis": 3, "streef": 4 },        // gehele getallen 0–4, streef ≥ eis
   "gekozen": ["begrippen", "…"],              // verplicht, 0–300 ids uit data/clausules.json (dubbele tellen één keer)
   "max": 5 }                                  // optioneel 1–8, standaard 5
 ```
 
-Voorbeeld: `casussen/tenderspecifiek/zaaksysteem-saas.json`.
+Voorbeeld: [casussen/tenderspecifiek/zaaksysteem-saas.json](casussen/tenderspecifiek/zaaksysteem-saas.json).
 
 ### Antwoord (200)
 
@@ -671,7 +712,9 @@ Voorbeeld: `casussen/tenderspecifiek/zaaksysteem-saas.json`.
   "log": [ { "stap": "zoeken", "wie": "regel", "wat": "…" } ] }     // wie: "regel" | "chat-llm" | "metis"
 ```
 
-- Alles wat een controle niet haalt (ook voorstellen boven `max`) staat in `afgevallen` met een reden.
+- Voorstellen die afvallen staan met reden in `afgevallen`. Dat geldt ook boven `max` en als een web- of
+  e-mailadres in de titel, tekst, meetwaarde of het bewijs staat. Een onbekend sjabloon wordt leeggemaakt
+  met een melding in het log.
 - Dubbele eisen: heeft een eis dezelfde aanleiding als een eerdere, of is de woordoverlap (Jaccard op de inhoudswoorden
   van titel en tekst) 0,4 of hoger, dan valt de latere af, vóór Metis. Dubbelingen in heel andere woorden en met een
   andere aanleiding vangt deze controle niet.
@@ -680,7 +723,7 @@ Voorbeeld: `casussen/tenderspecifiek/zaaksysteem-saas.json`.
   `uitsluiting` en `nieuw` ("ja" is daar slecht): dan `1 − kans`. `vraag.vlag`: `goed` < 0,5.
 - `metis.kans` is de laagste `goed` (de zwakste schakel). `metis.vlaggen`: de ids van de vragen met een vlag, plus
   `wisselvallig` als een spreiding 0,3 of meer is. `metis.vlag`: de kans is lager dan de drempel of `vlaggen` is niet leeg.
-- Mislukt een Metis-aanroep voor een eis: `kans: null`, `vlaggen: ["metis-fout"]`, `vragen: []`, reden in `fout`.
+- Is Metis onbeschikbaar of mislukt een aanroep voor een eis: `kans: null`, `vlaggen: ["metis-fout"]`, `vragen: []`, reden in `fout`.
 - `verbruik.energieWh` en `co2Gram` tellen alleen de aanroepen waarvan GreenPT een meting gaf.
 - Geen passage gevonden: het chatmodel wordt niet aangeroepen, `eisen` is leeg en de log zegt waarom.
 
