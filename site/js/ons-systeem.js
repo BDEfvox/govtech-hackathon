@@ -95,10 +95,9 @@
     }
   ];
 
-  // De soorten gegevens van de aangeleverde kolommen. Bij "Ik weet het niveau al" zijn er geen gegevens aangeleverd
-  // (wat er nog in state.kolommen staat, hoort bij een eerdere keuze).
+  // De soorten gegevens van de aangeleverde kolommen.
   function soortenVan(state) {
-    if (!state || state.ingang === 'zelf') return [];
+    if (!state) return [];
     let delen = [];
     try { delen = lijstVan(CS.sjabloon.compartimenten(state)); } catch { /* geen indeling te maken */ }
     const soorten = delen.flatMap((c) => lijstVan(c.kolommen)).map((e) => e && e.kolom && e.kolom.soort);
@@ -117,10 +116,6 @@
   }
   function herkomstNiveau(state) {
     const z = (state && state.zelf) || {};
-    if (state.ingang === 'zelf') {
-      const profiel = /^profiel/.test(z.niveau || '') ? ` (profiel ${z.niveau.slice(-1)})` : '';
-      return `Door de gebruiker zelf gekozen bij "Ik weet het niveau of profiel al"${profiel}.`;
-    }
     if (z.voorstel && z.niveau === z.voorstel) {
       return 'Voorstel uit de aangeleverde gegevens (het hoogste niveau), door de gebruiker bevestigd.';
     }
@@ -138,9 +133,9 @@
     const invoer = invoerVoor(state, { niveau: SEAL[r.niveau], soorten }, keuzes);
     const bekend = CS.selectie.scopes();
     let bron = lijstVan(z.scopes).length ? z.scopes : [z.scope];
-    // Gegevensroute: dezelfde scope als de selectie van het scherm. Die kan ook uit de korte vragen komen ("Wat koopt u in?",
+    // Dezelfde scope als de selectie van het scherm. Die kan ook uit de korte vragen komen ("Wat koopt u in?",
     // zie CS.niveau.selectieInvoer); alleen state.zelf lezen gaf dan een lege scope in het dossier.
-    if (state && state.ingang !== 'zelf') {
+    if (state) {
       try { bron = lijstVan(CS.niveau.selectieInvoer(state, r.niveau).scope); } catch { /* dan de scope uit state.zelf */ }
     }
     const casus = {
@@ -194,7 +189,7 @@
 
   function sleutelVan(state, niveau) {
     const a = aankoopVan(state);
-    return [a.naam || '', a.organisatie || '', a.tender || '', state.ingang === 'zelf' ? 'zelf' : 'gegevens', SEAL[niveau]].join('|');
+    return [a.naam || '', a.organisatie || '', a.tender || '', 'gegevens', SEAL[niveau]].join('|');
   }
   function paneel() {
     const sleutel = KAART ? KAART.sleutel : '0';
@@ -326,10 +321,8 @@
     if (persoonsgegevensBekend(HUIDIG)) {
       h += '<p><strong>Persoonsgegevens:</strong> ja, dat volgt uit de gegevens die u aanleverde.</p>';
     } else {
-      const waarom = HUIDIG.ingang === 'zelf'
-        ? 'U leverde geen gegevens aan, dus de site weet dit niet.' : 'Uit de aangeleverde gegevens blijkt het niet.';
       h += veldHtml('persoonsgegevens', 'Verwerkt de leverancier persoonsgegevens?', [['ja', 'Ja'], ['nee', 'Nee']], k.persoonsgegevens,
-        `${waarom} Denk ook aan accounts van medewerkers. De wettelijke plichten uit de AVG hangen hiervan af.`);
+        'Uit de aangeleverde gegevens blijkt het niet. Denk ook aan accounts van medewerkers. De wettelijke plichten uit de AVG hangen hiervan af.');
     }
     const toets = TOETSVRAGEN.map((v) =>
       veldHtml(v.id, `${v.id}. ${v.tekst}`, v.antwoorden.map((a) => [a, a]), k[v.id], '', 'Weet ik niet')).join('');
@@ -344,8 +337,7 @@
     if (p.keuzes.persoonsgegevens === 'ja' && !persoonsgegevensBekend(HUIDIG) && !heeftPersoonsgegevens(KAART.datasoorten)) {
       h += melding('waarschuwing os-pg', '<p><strong>Let op:</strong> de eisen hierboven zijn gekozen zonder persoonsgegevens. ' +
         'Clausules die alleen daarbij horen, zoals de verwerkersrelatie, zitten er niet in en komen ook niet in dit resultaat. ' +
-        (HUIDIG.ingang === 'zelf' ? 'Wilt u ze wel, kies dan bij de uitbesteding "Ik lever gegevens aan".'
-          : 'Voeg de gegevens toe bij het aanleveren, dan telt de selectie ze mee.') + '</p>');
+        'Voeg de gegevens toe bij het aanleveren, dan telt de selectie ze mee.</p>');
     }
     h += '<p><button type="button" class="knop knop--primair" id="os-start-0" data-os="start"' +
       `${mis.length ? UIT : ''}>Maak de eisen meetbaar</button></p>`;
