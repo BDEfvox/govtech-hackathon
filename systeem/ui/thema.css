@@ -30,6 +30,7 @@
   --side:#fbfbfb;      /* zijbalk: hetzelfde vlak als de pagina, gescheiden door een zachte lijn */
   --card:#ffffff;      /* verhoogd: kaart, gekozen pil */
   --blok:#ffffff;      /* het blok in het midden van een scherm */
+  --seg-duim:#ffffff;  /* de gekozen pil in een schakelaar */
   /* lagen: doorschijnende tinten, werken op elk vlak */
   --laag1:rgb(28 28 28/.035);   /* hover */
   --laag2:rgb(28 28 28/.07);    /* gekozen, zachte vulling */
@@ -78,7 +79,7 @@
 /* ---------- tokens: donker (systeemvoorkeur, of gekozen met data-theme; zie thema.js) ----------
    De twee blokken hieronder zijn gelijk: houd ze gelijk. */
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --under:#101216;--bg:#15171b;--side:#15171b;--card:#1b1d21;--blok:#1f2125;
+  --under:#101216;--bg:#15171b;--side:#15171b;--card:#1b1d21;--blok:#1f2125;--seg-duim:#2a2c30;
   --laag1:rgb(219 222 227/.03);--laag2:rgb(219 222 227/.06);--laag3:rgb(219 222 227/.105);--bak:rgb(0 0 0/.25);
   --raise:#212327;--raise2:#2a2c30;--line:#292b2f;--line2:#313337;
   --ink:#dbdee3;--muted:#96989d;--flauw:#787b7f;--accent:#4e99a3;--aink:#4e99a3;--prim:#dbdee3;--primink:#15171b;
@@ -93,7 +94,7 @@
   --schaduw-in:inset 0 0 0 .5px rgb(0 0 0/.14),inset 0 0 2px 0 rgb(0 0 0/.16)}}
 :root[data-theme=dark]{
   color-scheme:dark;
-  --under:#101216;--bg:#15171b;--side:#15171b;--card:#1b1d21;--blok:#1f2125;
+  --under:#101216;--bg:#15171b;--side:#15171b;--card:#1b1d21;--blok:#1f2125;--seg-duim:#2a2c30;
   --laag1:rgb(219 222 227/.03);--laag2:rgb(219 222 227/.06);--laag3:rgb(219 222 227/.105);--bak:rgb(0 0 0/.25);
   --raise:#212327;--raise2:#2a2c30;--line:#292b2f;--line2:#313337;
   --ink:#dbdee3;--muted:#96989d;--flauw:#787b7f;--accent:#4e99a3;--aink:#4e99a3;--prim:#dbdee3;--primink:#15171b;
@@ -157,7 +158,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .seg-c::-webkit-scrollbar{display:none}
 .seg-c button{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 12px;border:0;border-radius:var(--r-pil);background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:var(--w4);white-space:nowrap;cursor:pointer;transition:color var(--t-kleur),background-color var(--t-kleur),box-shadow var(--t-kleur)}
 .seg-c button:hover{color:var(--ink)}
-.seg-c button[aria-pressed=true],.seg-c button[aria-selected=true]{background:var(--seg-duim,var(--card));color:var(--ink);box-shadow:var(--schaduw-sm)}
+/* de gekozen pil: verhoogd vlak, schaduw en een haarlijn, zodat de stand ook zonder de tekstkleur te zien is */
+.seg-c button[aria-pressed=true],.seg-c button[aria-selected=true]{background:var(--seg-duim);color:var(--ink);box-shadow:var(--schaduw-sm),inset 0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent)}
 .seg-c button:focus-visible{outline-offset:-2px}
 .seg-c svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
@@ -189,10 +191,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .card{background:var(--card);border:1px solid transparent;border-radius:var(--r-kaart);padding:24px;min-width:0;box-shadow:var(--schaduw-sm)}
 
 /* ---------- veld: tekstveld, keuzelijst, tekstvak ---------- */
-.veld{min-height:var(--veld);min-width:0;padding:0 12px;border:1px solid var(--line2);border-radius:var(--r-veld);background:var(--card);color:var(--ink);font:inherit;transition:border-color var(--t-kleur)}
+.veld{min-height:var(--veld);min-width:0;padding:0 12px;border:1px solid color-mix(in srgb,var(--ink) 25%,var(--line2));border-radius:var(--r-veld);background:var(--card);color:var(--ink);font:inherit;transition:border-color var(--t-kleur)}
 textarea.veld{padding:10px 12px}
 .veld::placeholder{color:var(--muted)}
-.veld:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line2))}
+.veld:hover{border-color:color-mix(in srgb,var(--ink) 45%,var(--line2))}
 .veld.pil{border-radius:var(--r-pil);padding:0 16px}
 
 /* ---------- blok in een bak: het middelpunt van een scherm ----------

@@ -37,7 +37,7 @@
 .pf-vg-r{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin-bottom:8px}
 .pf-vg-r>p{min-width:0}
 .pf-vg-n{font-weight:var(--w5)}
-.pf-vg-r .btn.kaal{margin-right:-14px}
+.pf-vg-r .btn.kaal{margin-right:-12px}
 .pf-inst{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;padding:20px 0 4px}
 .pf-inst p{flex:1 1 100%}
 .pf-door{display:grid;gap:6px;font-size:13px;font-weight:var(--w5);color:var(--muted);flex:1 1 260px;max-width:340px}
@@ -52,11 +52,12 @@
 .pf-tabbalk .ctabs{margin:0;min-width:0;flex:0 1 auto}
 .pf-tel{color:var(--muted);font-weight:var(--w4);margin-left:2px;font-variant-numeric:tabular-nums}
 .pf-meer{position:relative;flex:none}
-.pf-meerknop{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px 0 14px;border:1px solid transparent;border-radius:var(--r-pil);background:transparent;color:var(--muted);font:inherit;font-weight:var(--w5);white-space:nowrap;cursor:pointer;transition:background-color .12s,color .12s}
+.pf-meerknop{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px 0 12px;border:0;border-radius:var(--r-pil);background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:var(--w5);white-space:nowrap;cursor:pointer;transition:background-color var(--t-kleur),color var(--t-kleur)}
 .pf-meerknop svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
 .pf-meerknop[aria-expanded=true] svg{transform:rotate(180deg)}
-.pf-meerknop:hover,.pf-meerknop[aria-expanded=true]{background:var(--raise);color:var(--ink)}
-.pf-meerknop[aria-current=true]{background:var(--raise);border-color:var(--line2);color:var(--ink)}
+.pf-meerknop:hover,.pf-meerknop[aria-expanded=true]{background:var(--laag1);color:var(--ink)}
+.pf-meerknop[aria-current=true]{background:var(--laag2);color:var(--ink)}
+@media (pointer:coarse),(max-width:899px){.pf-meerknop{min-height:36px}}
 .pf-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:240px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-veld);box-shadow:0 16px 40px rgb(0 0 0 / .18)}
 .pf-menu button{display:flex;align-items:center;width:100%;min-height:40px;padding:0 12px;border:0;border-radius:var(--r-klein);background:none;color:var(--ink);font:inherit;text-align:left;white-space:nowrap;cursor:pointer}
 .pf-menu button:hover,.pf-menu button:focus-visible{background:var(--raise)}
@@ -71,7 +72,7 @@
 .pf-balk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 8px}
 .pf-balk>p{flex:1 1 320px;min-width:0}
 .pf-balk details.uitleg{flex:1 1 auto}
-.pf-balk .btn.kaal{margin-right:-14px}
+.pf-balk .btn.kaal{margin-right:-12px}
 .pf-pkop+details.uitleg,.pf-stilregel+details.uitleg,.pf-legenda+details.uitleg{margin-bottom:4px}
 details.uitleg+.pf-balk{margin-top:12px}
 

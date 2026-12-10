@@ -82,7 +82,7 @@ main{flex:1 0 auto;min-width:0}
 .st-merk{width:32px;height:32px;color:var(--ink);stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .st-vraag{margin:20px 0 40px;font-size:26px;line-height:1.5;font-weight:var(--w4);letter-spacing:-.005em;text-align:center;text-wrap:balance}
 .st-bak{width:min(100%,652px)}
-.st-blok{--seg-duim:var(--card);padding:6px 6px 0}
+.st-blok{padding:6px 6px 0}
 .st-keuzen{display:grid;gap:1px}
 .st-keuzen a{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 10px 8px 14px;border-radius:14px;color:var(--ink);text-decoration:none;transition:background-color var(--t-kleur)}
 .st-keuzen a:hover{background:var(--laag1)}
@@ -236,7 +236,7 @@ details.ag-sub>summary .rij-t{font-weight:var(--w4)}
 .ag-drop svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ag-drop .ln{stroke:var(--accent);stroke-width:1.5;fill:none}
 .ag-drop .hd2{fill:var(--accent)}
-.ag-drop text{fill:var(--muted);font:400 13px var(--font)}
+.ag-drop text{fill:var(--muted);font:var(--w4) 13px var(--font)}
 .ag-fasen{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 .ag-fase{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:8px 6px;border-radius:var(--r-kaart);cursor:pointer;transition:background-color .12s}
 .ag-fase:hover{background:var(--soft)}
@@ -339,7 +339,7 @@ details.ag-sub>summary .rij-t{font-weight:var(--w4)}
 .sysf svg{display:block;width:100%;height:auto;margin:0 auto;overflow:visible}
 .sysf svg.sy-l{min-width:1240px}
 .sysf svg.sy-p{display:none;max-width:480px}
-.sy text{font:500 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--ink);pointer-events:none}
+.sy text{font:var(--w5) 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--ink);pointer-events:none}
 .sy text.sy-b6{font-weight:var(--w6)}
 .sy text.sy-t{font-size:13px;font-weight:var(--w5);fill:var(--muted)}
 .sy text.sy-hh{font-size:13px;font-weight:var(--w6);fill:var(--ink)}
@@ -387,6 +387,7 @@ details.ag-sub>summary .rij-t{font-weight:var(--w4)}
 .gtog{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
 .gtog .lb{color:var(--muted);font-size:13px;font-weight:var(--w5)}
 .gtog .sp{flex:1 1 auto}
+.gtog .btn.sm{min-height:max(32px,var(--knop-klein));padding:0 12px;font-size:13px}
 .sysf .glg{display:none;flex:1 1 100%;margin:0;color:var(--muted);font-size:13px;max-width:90ch}
 .sysf.g-on .glg{display:block}
 .sy .gp{display:none}
@@ -410,7 +411,7 @@ details.ag-sub>summary .rij-t{font-weight:var(--w4)}
 .lgd i.x::after{transform:rotate(90deg)}
 .lgd .lt{display:inline-flex;align-items:center;height:16px;padding:0 7px;border-radius:8px;border:1.25px solid color-mix(in srgb,var(--ink) 32%,var(--card));font-size:10.5px;font-weight:var(--w6);color:var(--muted)}
 /* in-chart text panels */
-.sy-tx{box-sizing:border-box;padding:12px 14px;border:1.5px solid var(--accent);border-radius:8px;background:var(--card);color:var(--ink);font:400 13px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
+.sy-tx{box-sizing:border-box;padding:12px 14px;border:1.5px solid var(--accent);border-radius:8px;background:var(--card);color:var(--ink);font:var(--w4) 13px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
 .sy-tx h5{margin:0 0 4px;font-size:13px;font-weight:var(--w6);line-height:1.35}
 .sy-tx h6{margin:10px 0 2px;font-size:13px;font-weight:var(--w6);color:var(--muted);line-height:1.35}
 .sy-tx p,.sy-tx ul{margin:0}
