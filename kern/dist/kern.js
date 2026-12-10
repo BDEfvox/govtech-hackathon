@@ -421,7 +421,6 @@
       aantallen: { gekozen: kr.gekozen.length, afvallers: kr.afvallers.length },
       eisen
     };
-    if (opties.formule) uit.formule = opties.formule;
     return JSON.stringify(uit, null, 2);
   }
 
