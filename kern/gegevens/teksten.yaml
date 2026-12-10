@@ -191,6 +191,22 @@ begrippen:
     naam: BSN
     uitleg: Het BSN (burgerservicenummer) is het persoonsnummer waarmee de overheid iemand in haar administratie herkent.
     bron: Wet algemene bepalingen burgerservicenummer
+  - id: brp
+    naam: BRP
+    uitleg: De BRP (Basisregistratie Personen) is de registratie waarin gemeenten de persoonsgegevens van inwoners bijhouden, zoals naam, adres en geboortedatum.
+    bron: Wet basisregistratie personen
+  - id: digid
+    naam: DigiD
+    uitleg: DigiD is het inlogmiddel waarmee burgers zich bij de overheid aanmelden.
+    bron: Wet digitale overheid
+  - id: nis2
+    naam: NIS2
+    uitleg: NIS2 is de Europese richtlijn die organisaties in belangrijke sectoren, waaronder de overheid, verplicht hun netwerken en informatiesystemen te beveiligen en ernstige incidenten te melden.
+    bron: Richtlijn (EU) 2022/2555
+  - id: saas
+    naam: SaaS
+    uitleg: SaaS (software as a service) is software die de leverancier op zijn eigen of gehuurde servers draait en die u via internet gebruikt, in plaats van op servers van uw organisatie.
+    bron: NIST Special Publication 800-145 (definitie van cloud computing)
   - id: kantoor
     naam: Het Kantoor
     uitleg: Het Kantoor is de centrale groep juristen die elke eis beoordeelt en beslist of een wijziging voor iedereen gaat gelden.

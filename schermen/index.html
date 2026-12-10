@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Van beleid naar inkooptafel: kies uw rol</title>
+<link rel="icon" href="data:,">
 <style>
   /* De ingang van de schermen: één rustige pagina, per rol de schermen die erbij horen.
      Eigen, neutrale stijl (systeemlettertype), omdat de schermen zelf elk hun eigen vorm hebben. */
@@ -126,9 +127,9 @@
     if (klasse) el.className = klasse;
     return el;
   }
-  function knop(tekst, actie, klasse) {
+  function knop(id, tekst, actie, klasse) {
     var b = maak('button', tekst, klasse);
-    b.type = 'button';
+    b.type = 'button'; b.id = id;
     b.addEventListener('click', actie);
     return b;
   }
@@ -145,6 +146,7 @@
     else zin += 'Bij het Kantoor: ' + meervoud(open, 'zaak wacht', 'zaken wachten') + ', ' + meervoud(besloten, 'besluit', 'besluiten') + '.' +
       (kantoor.voorbeeld ? ' Dit is het voorbeeld-Kantoor: een als voorbeeld gemerkte jurist keurde de bibliotheek goed.' : '');
     stand.textContent = zin;
+    if (Opslag.opgeruimd.length) stand.appendChild(maak('span', ' De opslag van de browser was vol; verwijderd: ' + Opslag.opgeruimd.join(', ') + '.', 'let-op'));
     if (!Opslag.werkt) stand.appendChild(maak('span', ' Deze browser staat geen opslag toe: uw werk blijft alleen in dit tabblad.', 'let-op'));
 
     lijst.textContent = '';
@@ -161,13 +163,13 @@
     });
 
     knoppen.textContent = '';
-    if (leegKantoor) knoppen.appendChild(knop('Gebruik het voorbeeld-Kantoor', function () { Opslag.zetVoorbeeldKantoor(); teken(); }));
+    if (leegKantoor) knoppen.appendChild(knop('knop-voorbeeld', 'Gebruik het voorbeeld-Kantoor', function () { Opslag.zetVoorbeeldKantoor(); teken(); }));
     if (dossiers.length || !leegKantoor) {
-      knoppen.appendChild(knop(wisZeker ? 'Zeker weten? Alles in deze browser gaat weg' : 'Begin opnieuw', function () {
+      knoppen.appendChild(knop('knop-opnieuw', wisZeker ? 'Zeker weten? Alles in deze browser gaat weg' : 'Begin opnieuw', function () {
         if (!wisZeker) { wisZeker = true; teken(); return; }
         Opslag.wis(); wisZeker = false; teken();
       }, wisZeker ? 'zeker' : ''));
-      if (wisZeker) knoppen.appendChild(knop('Toch niet', function () { wisZeker = false; teken(); }));
+      if (wisZeker) knoppen.appendChild(knop('knop-toch-niet', 'Toch niet', function () { wisZeker = false; teken(); }));
     }
   }
 

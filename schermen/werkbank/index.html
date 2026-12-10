@@ -16,7 +16,7 @@
 <a class="spring" href="#detail">Naar de inhoud</a>
 
 <header class="kop">
-  <p class="kop-naam"><strong>Werkbank</strong> <span class="merk">Voorbeeld</span></p>
+  <p class="kop-naam"><strong>Werkbank</strong> <span class="merk" id="merk-voorbeeld" hidden>Voorbeeld</span></p>
   <div class="tabs" role="group" aria-label="Kies uw rol">
     <button type="button" class="tab" data-weergave="wachtrij" aria-pressed="true">
       <span class="tab-naam">Wachtrij</span> <span class="tab-rol">Kantoor</span> <span class="teller" id="teller-open"></span>
@@ -27,6 +27,8 @@
   </div>
   <button type="button" class="knop stil" id="knop-toetsen" aria-haspopup="dialog">Toetsen en uitleg <kbd>?</kbd></button>
 </header>
+
+<p class="geen-opslag" id="geen-opslag" hidden>Deze browser staat geen opslag toe: uw werk blijft alleen in dit tabblad.</p>
 
 <main class="werk" id="werk" data-toon="lijst">
   <nav class="lijst" id="lijst" aria-label="Wachtrij"></nav>
@@ -39,16 +41,18 @@
   <h2 id="toetsen-kop">Toetsen en uitleg</h2>
   <dl class="toetsenlijst">
     <dt><kbd>J</kbd> <kbd>K</kbd></dt><dd>Volgende en vorige in de lijst</dd>
-    <dt><kbd>G</kbd></dt><dd>Goedkeuren: opent het besluitvak</dd>
+    <dt><kbd>G</kbd></dt><dd>Goedkeuren of kennisnemen: opent het besluitvak</dd>
     <dt><kbd>A</kbd></dt><dd>Afwijzen: opent het besluitvak</dd>
     <dt><kbd>T</kbd></dt><dd>Goedkeuren met andere tekst, als de zaak over een eistekst gaat</dd>
+    <dt><kbd>V</kbd></dt><dd>Terug naar de indiener met een vraag</dd>
     <dt><kbd>Ctrl</kbd> <kbd>Enter</kbd></dt><dd>Besluit vastleggen (op een Mac ook <kbd>⌘</kbd> <kbd>Enter</kbd>)</dd>
     <dt><kbd>Esc</kbd></dt><dd>Besluitvak sluiten; uw tekst blijft bewaard</dd>
     <dt><kbd>W</kbd> <kbd>D</kbd></dt><dd>Naar de wachtrij of naar de dossiers</dd>
     <dt><kbd>?</kbd></dt><dd>Deze lijst</dd>
   </dl>
   <p class="bij">Een toets opent alleen het besluitvak. Vastleggen vraagt altijd een reden.</p>
-  <p class="bij" style="margin-top:8px">Dit is een voorbeeld. Namen, redenen en tijdstippen zijn verzonnen; de uitkomsten rekent het systeem uit met vaste regels. De bibliotheek is de verzameling eisen voor alle tenders. Wetwacht koppelt nieuwe wetten en uitspraken aan eisen.</p>
+  <p class="bij" id="uitleg-voorbeeld" style="margin-top:8px" hidden>Wat als voorbeeld is gemerkt (namen, redenen, tijdstippen, het oordeel van de voorbeeldjurist) is verzonnen.</p>
+  <details style="margin-top:8px"><summary>Begrippen</summary><dl class="begrippenlijst" id="begrippenlijst"></dl></details>
   <label class="vink"><input type="checkbox" id="toetsen-uit"> Losse lettertoetsen uitzetten</label>
   <form method="dialog"><button class="knop" type="submit">Sluiten</button></form>
 </dialog>
@@ -64,6 +68,7 @@
 <p class="sr" id="omroep" aria-live="polite"></p>
 
 <script src="../../kern/dist/kern.js"></script>
+<script src="../gedeeld/opslag.js"></script>
 <script src="opbouw.js"></script>
 <script src="werkbank.js"></script>
 </body>

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Doorloopt de standaardtaak (zaaksysteem voor een gemeente) in headless Chrome en vergelijkt de uitkomst met de kern.
 // Geen afhankelijkheden (Node 22+). Gebruik: node schermen/stap-voor-stap/doorloop.mjs [--zonder-fotos]
-// Rondes: muis op 1280x800 en 390x844, alleen toetsenbord op 1280x800, en als los bestand (file://).
+// Rondes: server en los bestand (file://), 1280x800 en 390x844, plus alleen toetsenbord. Elke ronde begint met een lege opslag.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -38,7 +38,6 @@ function verwacht() {
   const uit = Kern.stuurNaarKantoor(null, { dossier: d, door });
   return { dossier: uit.dossier, kantoor: uit.kantoor, doc: Kern.maakDocument(uit.dossier) };
 }
-const gelijkmaken = (md, kenmerk) => md.split(kenmerk).join('KENMERK').replace(/\d\d-\d\d-\d{4}( \d\d:\d\d)?/g, 'DATUM');
 
 // ------------------------------------------------------------------ controles
 let fouten = 0;
@@ -83,12 +82,12 @@ async function startChrome() {
 }
 
 class Tab {
-  static async open(chrome, breedte, hoogte, toetsenbord) {
-    const { browserContextId } = await chrome.stuur('Target.createBrowserContext', { disposeOnDetach: true });
+  static async open(chrome, breedte, hoogte, toetsenbord, context) {
+    const browserContextId = context || (await chrome.stuur('Target.createBrowserContext', { disposeOnDetach: true })).browserContextId;
     const { targetId } = await chrome.stuur('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await chrome.stuur('Target.attachToTarget', { targetId, flatten: true });
     const t = new Tab();
-    Object.assign(t, { chrome, sessionId, targetId, breedte, toetsenbord, consolefouten: [], klikken: 0, toetsen: 0, tellen: true, schermen: new Map(), smal: [] });
+    Object.assign(t, { chrome, sessionId, targetId, browserContextId, breedte, toetsenbord, consolefouten: [], klikken: 0, toetsen: 0, tellen: true, schermen: new Map(), smal: [] });
     chrome.luisteraars.push((b) => {
       if (b.sessionId !== sessionId) return;
       if (b.method === 'Runtime.exceptionThrown') t.consolefouten.push(b.params.exceptionDetails.exception?.description || b.params.exceptionDetails.text);
@@ -174,6 +173,7 @@ class Tab {
   async foto(naam, anker = '.proefbanner') {
     if (!this.fotos) return;
     await this.js(`document.fonts.ready.then(() => { document.querySelector(${JSON.stringify(anker)}).scrollIntoView(); document.activeElement && document.activeElement.blur(); })`);
+    await this.stuur('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
     await wacht(80);
     const { data } = await this.stuur('Page.captureScreenshot', { format: 'png' });
     const buf = Buffer.from(data, 'base64');
@@ -182,62 +182,119 @@ class Tab {
   }
 }
 
-// ------------------------------------------------------------------ de ronde
-async function ronde(chrome, { naam, url, breedte, hoogte, toetsenbord = false, fotos = null, extra = false }) {
+// ------------------------------------------------------------------ hulp voor de rondes
+const N = Kern.naslag();
+const HUIDIG = 'Opslag.leesDossier(Opslag.huidig())';
+const dossierUit = async (t) => Kern.laad(await t.js(`Kern.bewaar(${HUIDIG})`));
+const kantoorUit = (t) => t.js('Opslag.leesKantoor()');
+const tekst = (t, selector) => t.js(`document.querySelector(${JSON.stringify(selector)}).textContent.trim()`);
+const zichtbaar = (t, selector) => t.js(`!!document.querySelector(${JSON.stringify(selector)}) && document.querySelector(${JSON.stringify(selector)}).getClientRects().length > 0`);
+
+// Punt 1: bij een vraag die nog niet is beantwoord is niets aangevinkt, en de pagina zegt wat dat betekent.
+async function onbeantwoord(t, welke) {
+  const r = await t.js("({ aan: document.querySelectorAll('#scherm input:checked').length, zin: (document.getElementById('onbeantwoord') || {}).textContent || '' })");
+  controleer(r.aan === 0 && r.zin.includes('strengste'), `punt 1, ${welke}: niets aangevinkt en de pagina zegt dat er met het strengste wordt gerekend`);
+}
+async function begrippen(t, ids) {
+  const goed = await t.js(`${JSON.stringify(ids)}.every((id) => { const e = document.querySelector('[data-begrip="' + id + '"] dd'); const b = Kern.naslag().begrippen.find((x) => x.id === id); return e && e.textContent.startsWith(b.uitleg) && !e.closest('details').open; })`);
+  controleer(goed, `punt 3: uitleg van ${ids.join(', ')} komt van de kern en staat één klik diep`);
+}
+
+// ------------------------------------------------------------------ de ronde: de standaardtaak
+async function ronde(chrome, { naam, url, breedte, hoogte, toetsenbord = false, fotos = null, extra = false, kantoorvraag = false }) {
   console.log(`\n== ${naam}`);
   const t = await Tab.open(chrome, breedte, hoogte, toetsenbord);
   t.fotos = fotos;
   const breedFoto = breedte > 500;
   await t.ga(url);
   await t.op('start');
+  controleer(await t.js("Opslag.dossiers().length === 0 && !document.getElementById('dossiers')"), 'begint met een lege opslag');
   await t.verder('Beginnen');
 
-  await t.op('vraag/wie');
+  await t.op('vraag/over');
   if (extra) {
     t.tellen = false;
     await t.verder('Verder');
     await t.tot("document.querySelector('.foutsamenvatting') && document.activeElement === document.querySelector('.foutsamenvatting')");
-    controleer(await t.js("document.title.startsWith('Fout: ') && document.querySelectorAll('.veld--fout').length === 2"), 'lege vraag: samenvatting met focus, fout bij beide velden, "Fout:" in de titel');
+    controleer(await t.js("document.title.startsWith('Fout: ') && document.querySelectorAll('.veld--fout').length === 3"), 'lege vraag: samenvatting met focus, fout bij de drie verplichte velden');
     await t.klik('.foutsamenvatting a', 'Vul uw naam');
     controleer(await t.js("document.activeElement.id === 'wie'"), 'link in de samenvatting zet de focus in het veld');
     t.tellen = true;
   }
   await t.typ('#wie', TAAK.wie);
   await t.typ('#organisatie', TAAK.organisatie);
-  await t.verder('Verder');
-  await t.op('vraag/inkoop');
   await t.typ('#naam', TAAK.naam);
   await t.typ('#omschrijving', TAAK.omschrijving);
   await t.verder('Verder');
+
   await t.op('vraag/soort');
+  await onbeantwoord(t, 'soort inkoop');
+  controleer(await t.js("document.getElementById('soortkeuze-hint').textContent.includes('mede uw niveau')"), 'punt 3: onder de vraag staat wat het antwoord doet');
+  await begrippen(t, ['k', 'd']);
   await t.klik(`input[name=soort][value="${TAAK.soort}"]`);
   await t.verder('Verder');
-  for (const [id, a] of Object.entries(TAAK.gegevens)) {
-    await t.op('vraag/gegevens-' + id);
-    await t.klik(`input[name=antwoord][value="${a}"]`);
-    if (id === 'bijzonder' && !breedFoto) await t.foto('1-vraag-smal', '.navbalk');
+
+  await t.op('vraag/gegevens');
+  await onbeantwoord(t, 'gegevens');
+  controleer(await t.js("document.querySelectorAll('.gegeven[data-soort]').length") === N.gegevenssoorten.length, `punt 4: alle ${N.gegevenssoorten.length} soorten gegevens op één pagina`);
+  await begrippen(t, ['d', 'bsn']);
+  if (extra) {
+    t.tellen = false;
     await t.verder('Verder');
+    await t.tot("document.querySelector('.foutsamenvatting')");
+    controleer((await dossierUit(t)).invoer.gegevens.openbaar === undefined, 'niets aanvinken wordt niet stil als "nee" opgeslagen');
+    t.tellen = true;
   }
-  await t.op('vraag/levering');
-  await t.klik('input[name=model][value=saas]');
+  if (!breedFoto) await t.foto('1-gegevens-smal', '.navbalk');
+  for (const [id, a] of Object.entries(TAAK.gegevens)) {
+    if (a !== 'nee') await t.klik(`#${a === 'ja' ? 'g' : 'w'}-${id}`);
+  }
   await t.verder('Verder');
-  await t.op('vraag/aantal');
+
+  await t.op('vraag/opdracht');
+  await onbeantwoord(t, 'opdracht');
+  await t.klik('#model-saas');
   await t.typ('#applicaties', '1');
   await t.verder('Verder');
   await t.op('vraag/toegang');
-  await t.klik('input[name=toegang][value=ja]');
+  await onbeantwoord(t, 'toegang');
+  await t.klik('#toegang-ja');
   await t.verder('Verder');
   await t.op('controleer');
-  await t.verder('Bepaal het niveau');
+  await t.verder('Bekijk het niveau');
 
   await t.op('niveau');
+  let d = await dossierUit(t);
+  const n = await t.js("({ niveau: Number(document.querySelector('[data-niveau]').dataset.niveau), voorlopig: document.querySelector('[data-niveau]').hasAttribute('data-voorlopig'), uitleg: [...document.querySelectorAll('#uitleg li')].map((e) => e.textContent), door: [...document.querySelectorAll('#bepaalddoor [data-veld]')].map((e) => e.dataset.veld), telling: document.getElementById('telling').textContent })");
+  controleer(n.niveau === d.niveau.geldend && n.voorlopig === d.niveau.voorlopig && JSON.stringify(n.uitleg) === JSON.stringify(d.niveau.uitleg)
+    && JSON.stringify(n.door) === JSON.stringify(d.niveau.bepaaldDoor.map((b) => b.veld)) && n.telling === Kern.maakDocument(d).tellingen.zin,
+  `niveau, uitleg, bepalende antwoorden en telling gelijk aan de kern: SEAL-${n.niveau}, "${n.telling}"`);
   if (breedFoto) await t.foto('2-niveau', '.navbalk');
   await t.verder('Bekijk de eisen');
+
   await t.op('eisen');
-  await t.klik('summary', 'Dienstverlening');
+  const o = await t.js("({ ids: [...document.querySelectorAll('.onderwerp li[data-eis]')].map((e) => e.dataset.eis), open: document.querySelectorAll('.onderwerp[open]').length, telling: document.getElementById('telling').textContent })");
+  const inDoc = Kern.maakDocument(d).delen.find((x) => x.soort === 'eisen').blokken.filter((b) => b.soort === 'eis').map((b) => b.eis.id);
+  controleer(JSON.stringify(o.ids) === JSON.stringify(inDoc) && o.open === 0 && o.telling === Kern.maakDocument(d).tellingen.zin, 'punt 2: alle eisen van het document op één pagina, per onderwerp ingeklapt, met de telling van de kern');
+  await t.klik('details[data-hoofdstuk$="Dienstverlening"] > summary');
+  if (extra) {
+    t.tellen = false;
+    await t.foto('3-alle-eisen', '#telling');
+    const zonderBron = d.eisen.find((e) => e.status === 'gekozen' && !e.bronOpenbaar);
+    controleer(await t.js(`document.querySelector('li[data-eis="${zonderBron.id}"]').textContent.includes(${JSON.stringify(zonderBron.bron)})`), 'eis zonder openbare bron: de zin van de kern staat erbij');
+    await t.typ('#zoek', 'back-up');
+    controleer(await t.js("document.querySelectorAll('.onderwerp[open] li[data-eis]:not([hidden])').length > 0 && !!document.querySelector('li[data-eis][hidden]')"), 'punt 2: zoeken toont treffers en verbergt de rest');
+    await t.typ('#zoek', 'qqqqq');
+    controleer(await zichtbaar(t, '#niets'), 'zoeken zonder treffer zegt dat');
+    await t.js("(() => { const z = document.getElementById('zoek'); z.value = ''; z.dispatchEvent(new Event('input')); })()");
+    await t.klik('#alles');
+    controleer(await t.js("[...document.querySelectorAll('.onderwerp')].every((e) => e.open)"), 'punt 2: alles in één keer openklappen');
+    await t.klik('#alles');
+    await t.klik('details[data-hoofdstuk$="Dienstverlening"] > summary');
+    t.tellen = true;
+  }
   await t.klik(`a[href="#/eis/${TAAK.weg.id}"]`);
   await t.op('eis/' + TAAK.weg.id);
-  if (breedFoto) await t.foto('3-eis', '.navbalk');
   await t.klik('#scherm a.knop', 'Haal deze eis weg');
   await t.op('weghalen/' + TAAK.weg.id);
   if (extra) {
@@ -245,78 +302,133 @@ async function ronde(chrome, { naam, url, breedte, hoogte, toetsenbord = false, 
     await t.typ('#reden', 'te kort');
     await t.verder('Haal de eis weg');
     await t.tot("document.querySelector('.foutsamenvatting')");
-    controleer(await t.js("document.querySelector('.foutsamenvatting').innerText.includes('Kies waar dit speelt') && document.getElementById('reden').value === 'te kort'"), 'fout bij weghalen: melding in woorden van de vraag, ingevulde tekst blijft staan');
+    controleer(await t.js("document.querySelector('.foutsamenvatting').innerText.includes('Kies waar dit speelt') && document.getElementById('reden').value === 'te kort'"), 'fout bij weghalen: ingevulde tekst blijft staan');
     await t.klik(`input[name=redenSoort][value=${TAAK.weg.redenSoort}]`);
     await t.verder('Haal de eis weg');
     await t.tot("document.querySelector('.foutsamenvatting').innerText.includes('tien tekens')");
     controleer(true, 'te korte reden: de melding van de kern staat bij het veld');
-    await t.foto('4-reden', '.navbalk');
     t.tellen = true;
   }
   await t.klik(`input[name=redenSoort][value=${TAAK.weg.redenSoort}]`);
   await t.typ('#reden', TAAK.weg.reden);
   await t.verder('Haal de eis weg');
   await t.op('eisen');
+  controleer(await t.js("document.querySelector('.melding--gelukt').textContent.includes('1 eis eraf')"), 'na weghalen: het verschil van de kern als zin');
   await t.klik('a[href="#/toevoegen"]');
   await t.op('toevoegen');
   await t.typ('#eistitel', TAAK.nieuw.titel);
-  await t.typ('#eistekst', TAAK.nieuw.tekst);
+  await t.typ('#eistekstveld', TAAK.nieuw.tekst);
   await t.klik(`input[name=redenSoort][value=${TAAK.nieuw.redenSoort}]`);
   await t.typ('#reden', TAAK.nieuw.reden);
   await t.verder('Voeg de eis toe');
   await t.op('eisen');
   await t.verder('Verder naar het Kantoor');
+
   await t.op('kantoor');
+  controleer(await t.js("document.getElementById('titel').textContent.includes('nog niet beoordeeld') && !document.querySelector('#scherm .melding--fout') && !!document.getElementById('voorbeeldkantoor') && document.getElementById('werkbank').getAttribute('href') === '../werkbank/index.html'"),
+    'punt 5: rustige wachtstand, link naar de werkbank, voorbeeld-Kantoor zolang het Kantoor leeg is');
   await t.verder('Zet in de wachtrij');
-  await t.op('ingestuurd');
-  const zakenOpScherm = await t.js("[...document.querySelectorAll('#zaken [data-zaak]')].map((e) => e.dataset.zaak + (/Wacht op een besluit|Ter kennisname; de eis is al weg/.test(e.innerText) ? ' open' : ' ?'))");
-  if (breedFoto) await t.foto('5-kantoor', '.navbalk');
-  await t.verder('Bekijk het contractsjabloon');
+  await t.tot("document.getElementById('zaken')");
+  const zakenOpScherm = await t.js("[...document.querySelectorAll('#zaken [data-zaak]')].map((e) => e.dataset.zaak + ' ' + e.querySelector('.label').textContent)");
+  controleer(!(await t.js("!!document.getElementById('voorbeeldkantoor') || !!document.getElementById('insturen')")), 'na insturen: geen voorbeeldknop en niets meer om in te sturen');
+  await t.klik('#scherm a.knop', 'Bekijk het contractsjabloon');
   await t.op('sjabloon');
   const klikkenTotSjabloon = t.klikken, toetsenTotSjabloon = t.toetsen, schermen = t.schermen.size, woorden = [...t.schermen.values()].reduce((a, b) => a + b, 0);
-  if (breedFoto) await t.foto('6-sjabloon', '.navbalk');
-  t.tellen = false;
+  if (breedFoto) await t.foto('5-sjabloon', '.navbalk');
 
   // Het eindresultaat naast de kern.
   const v = verwacht();
-  const opgeslagen = JSON.parse(await t.js("localStorage.getItem('stap-voor-stap')"));
-  const d = Kern.laad(opgeslagen.dossier);
+  d = await dossierUit(t);
   const kern = (x) => JSON.stringify({ niveau: [x.niveau.K, x.niveau.D, x.niveau.eis, x.niveau.geldend, x.niveau.streef], eisen: x.eisen.map((e) => e.id + ':' + e.status + ':' + e.rechtmatigheid.status), poort: [x.poort.mag, x.poort.redenen.map((r) => r.code + r.blokkeert)], tellingen: Kern.maakDocument(x).tellingen });
-  controleer(kern(d) === kern(v.dossier), `dossier gelijk aan de kern: SEAL-${d.niveau.geldend}, ${JSON.stringify(Kern.maakDocument(d).tellingen)}`);
-  controleer(JSON.stringify(zakenOpScherm) === JSON.stringify(v.kantoor.zaken.map((z) => z.soort + ' open')), 'zaken op het scherm gelijk aan de kern: ' + zakenOpScherm.join(', '));
-  const scherm = await t.js("({ s: document.getElementById('samenvatting').innerText, codes: [...document.querySelectorAll('#blokkades li')].map((e) => e.dataset.code), titel: document.getElementById('titel').innerText })");
-  controleer(scherm.s === `${v.doc.titel}: ${v.doc.tellingen.gekozen} eisen.` && scherm.titel.includes('concept'), 'eindpagina toont titel en aantal van de kern: ' + scherm.s);
-  controleer(JSON.stringify(scherm.codes) === JSON.stringify(v.dossier.poort.redenen.filter((r) => r.blokkeert).map((r) => r.code)), 'blokkades gelijk aan de poort: ' + scherm.codes.join(', '));
+  controleer(kern(d) === kern(v.dossier), `dossier in de gedeelde opslag gelijk aan de kern: SEAL-${d.niveau.geldend}, ${v.doc.tellingen.zin}`);
+  const verwachteZaken = v.kantoor.zaken.map((z) => z.soort + ' ' + (z.soort === 'ter-kennisname' ? 'Ter kennisname' : 'Wacht op een besluit'));
+  controleer(JSON.stringify(zakenOpScherm) === JSON.stringify(verwachteZaken), 'zaken op het scherm gelijk aan de kern: ' + zakenOpScherm.join(', '));
+  const s = await t.js("({ titel: document.getElementById('doctitel').textContent, telling: document.getElementById('telling').textContent, redenen: [...document.querySelectorAll('#blokkades .reden')].map((e) => e.textContent), stempel: document.querySelector('.stempel').textContent })");
+  const blok = v.dossier.poort.redenen.filter((r) => r.blokkeert).map((r) => r.tekst);
+  controleer(s.titel === v.doc.titel && s.telling === v.doc.tellingen.zin && s.stempel === v.doc.stempel, `eindpagina toont titel, stempel en telling van de kern: ${s.titel}, ${s.stempel}`);
+  controleer(blok.length > 0 && JSON.stringify(s.redenen) === JSON.stringify(blok), `punt 6: de ${blok.length} zinnen van de poort staan er letterlijk`);
+  controleer(await zichtbaar(t, 'button[data-vorm=docx]') && await t.js("!document.querySelector('button[data-vorm=docx]').closest('details')"), 'punt 6: de Word-download staat open in beeld');
+
   await t.js("window.__blobs = []; const maak = URL.createObjectURL; URL.createObjectURL = (b) => { window.__blobs.push(b); return maak(b); };");
-  await t.klik('button[data-vorm=markdown]');
-  const md = await t.js('window.__blobs[0].text()');
-  controleer(gelijkmaken(md, d.id) === gelijkmaken(Kern.exporteer(v.doc, 'markdown').inhoud, 'KENMERK'), `download (Markdown, ${md.length} tekens) is gelijk aan de export van de kern`);
-  await t.klik('#scherm a.knop', 'Lees en print');
+  await t.klik('button[data-vorm=docx]');
+  await t.tot('window.__blobs.length === 1');
+  const word = await t.js('window.__blobs[0].arrayBuffer().then((b) => ({ type: window.__blobs[0].type, bytes: Array.from(new Uint8Array(b)) }))');
+  const verwachtWord = Kern.exporteer(Kern.maakDocument(d), 'docx');
+  controleer(word.bytes[0] === 0x50 && word.bytes[1] === 0x4b && word.type === verwachtWord.mime && Buffer.from(word.bytes).equals(Buffer.from(verwachtWord.inhoud)),
+    `Word-download (${Math.round(word.bytes.length / 1024)} KB) is byte voor byte de export van de kern`);
+  await t.klik('a[href="#/document"]');
   await t.op('document');
   const opDocument = await t.js("document.querySelectorAll('.document article[data-eis]').length");
   controleer(opDocument === v.doc.tellingen.gekozen, `het sjabloon op het scherm bevat ${opDocument} eisen`);
+  t.tellen = false;
 
+  await t.js("location.hash = '#/start'");
+  await t.op('start');
+  controleer(await t.js("document.querySelectorAll('#dossiers li').length === 1 && document.querySelector('#dossiers li').textContent.includes('Zaaksysteem')"), 'punt 6: "Mijn dossiers" op de beginpagina');
+
+  if (kantoorvraag) await kantoorRonde(chrome, t, url);
   if (extra) await randgevallen(t, url);
 
-  controleer(await t.js("document.fonts.ready.then(() => [...document.fonts].some((f) => f.family.includes('Source Sans') && f.status === 'loaded'))"), 'lettertype Source Sans 3 geladen');
+  controleer(await t.js("document.fonts.ready.then(() => [...document.fonts].some((f) => f.family.includes('Source Sans') && f.status === 'loaded')) "), 'punt 7: lettertype Source Sans 3 geladen');
+  controleer(await t.js("getComputedStyle(document.querySelector('.navbalk')).backgroundColor === 'rgb(21, 66, 115)' && !!document.querySelector('.kruimels [aria-current]')"), 'punt 7: Rijksblauwe balk en kruimelpad');
+  controleer(schermen < 27, `punt 4: ${schermen} schermen tot het sjabloon (was 27)`);
   controleer(t.smal.length === 0, 'nergens horizontaal schuiven' + (t.smal.length ? ': ' + t.smal.join(', ') : ''));
   controleer(t.consolefouten.length === 0, 'geen consolefouten' + (t.consolefouten.length ? ': ' + t.consolefouten.join(' | ') : ''));
   console.log(`MAAT ${naam}: ${schermen} schermen, ${klikkenTotSjabloon} klikken, ${toetsenTotSjabloon} toetsaanslagen tot het sjabloon, ${woorden} woorden in beeld`);
   await t.chrome.stuur('Target.closeTarget', { targetId: t.targetId });
 }
 
+// Punt 5: de jurist werkt in een ander tabblad (hier nagebootst met de kern en de gedeelde opslag).
+async function kantoorRonde(chrome, t, url) {
+  const jurist = await Tab.open(chrome, 1280, 800, false, t.browserContextId);
+  await jurist.ga(url);
+  const besluit = (zaak, uitkomst, reden) => jurist.js(`Opslag.schrijfKantoor(Kern.besluitKantoor(Opslag.leesKantoor(), ${JSON.stringify(zaak)}, { uitkomst: ${JSON.stringify(uitkomst)}, reden: ${JSON.stringify(reden)}, bereik: 'alleen-deze-tender', door: { wie: 'mr. Test', rol: 'kantoor', wanneer: new Date().toISOString() } }))`);
+  const toevoeging = (await kantoorUit(jurist)).zaken.find((z) => z.soort === 'eis-toevoegen').id;
+  await t.js("location.hash = '#/kantoor'");
+  await t.op('kantoor');
+  const vraag = 'In welke taal moet de handleiding precies zijn?';
+  await besluit(toevoeging, 'terug-met-vraag', vraag);
+  await t.tot("document.querySelector('.vraagblok')", 'de vraag verschijnt zonder herladen');
+  controleer(await t.js(`document.querySelector('.vraagblok').textContent.includes(${JSON.stringify(vraag)}) && document.getElementById('titel').textContent.includes('vraag')`), 'punt 5: de vraag van het Kantoor verschijnt vanzelf, met antwoordveld');
+  await t.typ(`#antwoord-${toevoeging}`, 'Kort');
+  await t.klik('.vraagblok button');
+  await t.tot("document.querySelector('.foutsamenvatting')");
+  controleer(await t.js("document.querySelector('.foutsamenvatting').textContent.includes('tien tekens')"), 'te kort antwoord: de melding van de kern staat bij het veld');
+  const antwoord = 'In gewoon Nederlands, ook de schermteksten.';
+  await t.typ(`#antwoord-${toevoeging}`, antwoord);
+  // Het andere tabblad bewaart iets terwijl er getypt is: de tekst moet blijven staan.
+  await jurist.js("(() => { const k = Opslag.leesKantoor(); k.proefteken = 1; Opslag.schrijfKantoor(k); })()");
+  await wacht(250);
+  controleer(await t.js(`document.getElementById('antwoord-${toevoeging}').value === ${JSON.stringify(antwoord)}`), 'getypt antwoord blijft staan als een ander tabblad iets bewaart');
+  if (t.fotos) await t.foto('4-kantoor-vraag', '.navbalk');
+  await t.klik('.vraagblok button');
+  await t.tot("!document.querySelector('.vraagblok')");
+  const zaak = (await kantoorUit(t)).zaken.find((z) => z.id === toevoeging);
+  controleer(zaak.vragen[0].antwoord.tekst === antwoord && !((await dossierUit(t)).kantoorvragen || []).length, 'punt 5: het antwoord staat bij de zaak en de vraag is weg uit het dossier');
+  await besluit(toevoeging, 'goedgekeurd', 'Redelijke eis voor deze tender.');
+  await t.tot("document.getElementById('zaken').textContent.includes('Besloten: goedgekeurd')");
+  controleer((await dossierUit(t)).wijzigingen.some((w) => w.soort === 'toevoegen' && w.status === 'goedgekeurd'), 'besluit uit het andere tabblad komt vanzelf in dossier en scherm');
+  const eerste = await t.js("JSON.stringify(Opslag.stand())");
+  await wacht(300);
+  controleer(eerste === await t.js("JSON.stringify(Opslag.stand())"), 'twee tabbladen blijven niet naar elkaar schrijven');
+  t.consolefouten.push(...jurist.consolefouten);
+  await chrome.stuur('Target.closeTarget', { targetId: jurist.targetId });
+}
+
 // Wat buiten het rechte pad ligt.
-async function randgevallen(t, url) {
+async function randgevallen(t) {
   const ga = async (hash) => { await t.js(`location.hash = '#/${hash}'`); await t.op(hash.split('?')[0]); };
+  const aantal = async () => (await dossierUit(t)).eisen.filter((e) => e.status === 'gekozen').length;
   await ga('eisen');
-  await t.klik('#scherm a[href^="#/intrekken/"]', 'Trek in');
+  const voor = await aantal();
+  await t.klik('#wijzigingen a[href^="#/intrekken/"]', 'Trek in');
   await t.op('intrekken/w1');
   await t.typ('#reden', 'De servicedesk komt er toch niet.');
   await t.verder('Trek de wijziging in');
   await t.op('eisen');
-  controleer(await t.js("document.getElementById('telling').innerText.startsWith('73 ')"), 'ingetrokken: de weggehaalde eis geldt weer');
+  controleer(await aantal() === voor + 1 && await tekst(t, '#telling') === Kern.maakDocument(await dossierUit(t)).tellingen.zin, 'ingetrokken: de weggehaalde eis geldt weer, telling bijgewerkt');
   await ga('niet');
-  controleer(await t.js("document.querySelectorAll('#scherm li .zacht').length > 50"), 'eisen die niet gelden staan er met reden');
+  controleer(await t.js("document.querySelectorAll('.onderwerp li .hint').length > 50"), 'eisen die niet gelden staan er met reden');
   await ga('vraag/soort?terug=controleer');
   await t.klik('input[name=soort][value=lijst]');
   await t.js("document.getElementById('soortlijst').value = ''");
@@ -324,22 +436,16 @@ async function randgevallen(t, url) {
   await t.tot("document.querySelector('.foutsamenvatting') && document.getElementById('soortlijst').getAttribute('aria-invalid') === 'true'");
   controleer(true, '"Iets anders" zonder keuze geeft een fout bij de lijst');
   await ga('vraag/toegang?terug=controleer');
-  await t.klik('input[name=toegang][value=nee]');
-  controleer(await t.js("document.getElementById('onderbouwing').getClientRects().length > 0"), 'bij "Nee" verschijnt de onderbouwing');
-  await ga('vraag/gegevens-bijzonder?terug=controleer');
-  await t.klik('input[name=antwoord][value=nee]');
-  await t.verder('Verder');
-  await t.op('controleer');
-  controleer(true, '"Wijzig" komt terug op de controlepagina');
-  // Een zaaksysteem is in de kern zelf al klasse D3: het BSN weghalen verlaagt niets. Eerst omhoog met
-  // gegevens waardoor iemand in gevaar kan komen, daarna weer omlaag: dat vraagt een reden.
-  await ga('vraag/gegevens-levensgevaar?terug=niveau');
-  await t.klik('input[name=antwoord][value=ja]');
+  await t.klik('#toegang-nee');
+  controleer(await zichtbaar(t, '#onderbouwing'), 'bij "Nee" verschijnt de onderbouwing');
+  // Eerst omhoog met gegevens waardoor iemand in gevaar kan komen, daarna weer omlaag: dat vraagt een reden.
+  await ga('vraag/gegevens?terug=niveau');
+  await t.klik('#g-levensgevaar');
   await t.verder('Verder');
   await t.op('niveau');
-  controleer(await t.js("document.querySelector('[data-niveau]').dataset.niveau === '4'"), 'met gegevens die iemand in gevaar brengen geldt niveau 4');
-  await ga('vraag/gegevens-levensgevaar?terug=niveau');
-  await t.klik('input[name=antwoord][value=nee]');
+  controleer(await t.js("document.querySelector('[data-niveau]').dataset.niveau === '4' && document.querySelector('.melding--gelukt').textContent.includes('naar 4')"), 'hoger niveau: het scherm zegt wat er veranderde');
+  await ga('vraag/gegevens?terug=niveau');
+  await t.klik('#g-levensgevaar');
   await t.verder('Verder');
   await t.tot("document.getElementById('reden') && document.querySelector('.foutsamenvatting')");
   controleer(true, 'niveau omlaag: het scherm vraagt de reden die de kern eist');
@@ -347,37 +453,60 @@ async function randgevallen(t, url) {
   await t.verder('Verder');
   await t.op('niveau');
   controleer(await t.js("document.querySelector('[data-niveau]').dataset.niveau === '3'"), 'na de reden daalt het niveau naar 3');
-  await ga('eis/verwerkersrelatie');
-  const wettelijk = await t.js("(() => { const d = Kern.laad(JSON.parse(localStorage.getItem('stap-voor-stap')).dossier); return d.eisen.filter((e) => e.wettelijk && e.status === 'gekozen').map((e) => e.id); })()");
-  await ga('eis/' + wettelijk[0]);
+  const wettelijk = (await dossierUit(t)).eisen.find((e) => e.wettelijk && e.status === 'gekozen');
+  await ga('eis/' + wettelijk.id);
   controleer(await t.js("!document.querySelector('#scherm a[href^=\"#/weghalen\"]') && document.getElementById('scherm').innerText.includes('wettelijke eis')"), 'wettelijke eis: geen knop om weg te halen, wel de uitleg');
-  await ga('eisen');
-  await t.typ('#zoek', 'back-up');
-  controleer(await t.js("document.querySelectorAll('#scherm details[open] li:not([hidden])').length > 0"), 'zoeken in de eisen toont treffers');
-  await t.js('history.back()');
-  await wacht(150);
   await t.stuur('Page.reload');
   await t.tot("document.body && document.body.hasAttribute('data-scherm')");
-  await ga('eis/backup');
+  controleer(await tekst(t, '#titel') === wettelijk.titel, 'herladen houdt dossier en pagina');
   await ga('start');
-  await t.klik('#scherm a.knop', 'Ga verder waar u was');
-  await t.op('eis/backup');
-  controleer(true, '"Ga verder waar u was" komt uit op het laatst bezochte scherm');
-  await ga('wissen');
-  await t.verder('Ja, wis alles');
-  await t.op('start');
-  await t.js("location.hash = '#/sjabloon'");
-  await wacht(150);
-  controleer(await t.js("document.body.getAttribute('data-scherm') !== 'sjabloon'"), 'zonder dossier is het sjabloon niet te openen');
-  await t.ga(url);
+  await t.klik('#scherm a.knop', 'Ga verder met');
+  await t.op('eis/' + wettelijk.id);
+  controleer(true, '"Ga verder" komt uit op het laatst bezochte scherm');
+
+  // Nieuw dossier: het oude blijft in "Mijn dossiers".
+  await ga('start');
+  const oud = (await dossierUit(t)).id;
+  await t.klik('#nieuw');
+  await t.tot("document.getElementById('voorbeeld')");
+  if (t.fotos) await t.foto('6-mijn-dossiers', '.proefbanner');
+  controleer(await t.js('Opslag.huidig() === null && Opslag.dossiers().length === 1'), '"Nieuw dossier" wist niets');
+  await t.klik('[data-open]');
+  await t.tot("document.body.getAttribute('data-scherm') !== 'start'");
+  controleer((await dossierUit(t)).id === oud, 'een dossier uit de lijst weer openen');
+
+  // Een dossier dat een ander scherm in de gedeelde opslag zette (dit scherm kent er niets van).
+  const vreemd = await t.js("(() => { const v = Kern.naslag().voorbeelden.find((x) => x.id === 'bag'); const d = Kern.beginDossier(v.invoer, { wie: 'Ander Scherm', rol: 'ambtenaar', wanneer: new Date().toISOString() }, { id: 'vreemd' }); Opslag.schrijfDossier(d); localStorage.removeItem('stap-voor-stap-scherm'); return d.niveau.geldend; })()");
+  await t.stuur('Page.reload');
+  await t.tot("document.body && document.body.hasAttribute('data-scherm')");
+  await ga('sjabloon');
+  controleer(await tekst(t, '#doctitel') === Kern.maakDocument(await dossierUit(t)).titel && (await dossierUit(t)).id === 'vreemd', `een dossier uit een ander scherm gaat gewoon verder (SEAL-${vreemd})`);
+  await ga('kantoor');
+
+  // De demo met het voorbeeld-Kantoor, vanaf een lege opslag tot definitief.
+  await t.js("Opslag.wis(); localStorage.removeItem('stap-voor-stap-scherm'); location.hash = '#/start'");
+  await t.stuur('Page.reload');
+  await t.tot("document.getElementById('voorbeeld')");
   await t.klik('#voorbeeld');
-  await t.op('vraag/wie');
+  await t.op('vraag/over');
   await t.typ('#wie', 'Sam');
   await t.verder('Verder');
   await t.op('controleer');
-  await t.verder('Bepaal het niveau');
+  await t.verder('Bekijk het niveau');
   await t.op('niveau');
-  controleer(true, 'voorbeeld invullen: na alleen de naam kan het niveau worden bepaald');
+  controleer(true, 'voorbeeld invullen: na alleen de naam staat het niveau er');
+  await ga('kantoor');
+  await t.klik('#voorbeeldkantoor');
+  await t.tot("document.getElementById('isvoorbeeld')");
+  controleer((await kantoorUit(t)).voorbeeld === true && (await dossierUit(t)).poort.mag, 'voorbeeld-Kantoor: als "voorbeeld" gemerkt en de poort gaat open');
+  controleer(!(await tekst(t, '#titel')).includes('nog niet beoordeeld'), 'na het voorbeeld-Kantoor zegt de kop niet meer "nog niet beoordeeld"');
+  await ga('sjabloon');
+  await t.klik('#scherm button[value=definitief]');
+  await t.tot("document.querySelector('.stempel').textContent === 'DEFINITIEF'");
+  controleer((await dossierUit(t)).status === 'definitief' && await zichtbaar(t, 'button[data-vorm=docx]') && !(await t.js("!!document.getElementById('blokkades')")), 'definitief maken kan als de poort open is');
+  await t.js("location.hash = '#/vraag/gegevens'");
+  await t.op('controleer');
+  controleer(!(await t.js("!!document.querySelector('#scherm a[href^=\"#/vraag/\"]')")), 'definitief dossier: niets meer te wijzigen');
 }
 
 const server = await startServer();
@@ -385,13 +514,16 @@ const chrome = await startChrome();
 const URL_SERVER = `http://127.0.0.1:${server.address().port}/schermen/stap-voor-stap/index.html`;
 try {
   if (FOTOS) await fs.mkdir(FOTOS, { recursive: true });
-  await ronde(chrome, { naam: 'muis 1280x800', url: URL_SERVER, breedte: 1280, hoogte: 800, fotos: FOTOS, extra: true });
-  await ronde(chrome, { naam: 'muis 390x844', url: URL_SERVER, breedte: 390, hoogte: 844, fotos: FOTOS });
-  await ronde(chrome, { naam: 'alleen toetsenbord 1280x800', url: URL_SERVER, breedte: 1280, hoogte: 800, toetsenbord: true });
-  await ronde(chrome, { naam: 'los bestand (file://) 1280x800', url: pathToFileURL(path.join(HIER, 'index.html')).href, breedte: 1280, hoogte: 800 });
+  const URL_BESTAND = pathToFileURL(path.join(HIER, 'index.html')).href;
+  controleer(existsSync(path.join(HIER, '..', 'werkbank', 'index.html')), 'de werkbank waar het scherm naar verwijst bestaat');
+  await ronde(chrome, { naam: 'server, muis 1280x800', url: URL_SERVER, breedte: 1280, hoogte: 800, fotos: FOTOS, extra: true, kantoorvraag: true });
+  await ronde(chrome, { naam: 'server, muis 390x844', url: URL_SERVER, breedte: 390, hoogte: 844, fotos: FOTOS });
+  await ronde(chrome, { naam: 'server, alleen toetsenbord 1280x800', url: URL_SERVER, breedte: 1280, hoogte: 800, toetsenbord: true });
+  await ronde(chrome, { naam: 'los bestand (file://) 1280x800', url: URL_BESTAND, breedte: 1280, hoogte: 800, kantoorvraag: true });
+  await ronde(chrome, { naam: 'los bestand (file://) 390x844', url: URL_BESTAND, breedte: 390, hoogte: 844 });
 } catch (e) {
   fouten++;
-  console.log('FAIL doorloop afgebroken: ' + e.message);
+  console.log('FAIL doorloop afgebroken: ' + (process.env.SPOOR ? e.stack : e.message));
 } finally {
   await chrome.stop();
   server.close();

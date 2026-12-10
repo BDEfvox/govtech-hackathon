@@ -177,6 +177,7 @@ test('casus zaaksysteem: het hele pad van invoer tot definitief', async () => {
   assert.throws(() => Kern.wijzigInvoer(d, { naam: 'Anders' }, ambtenaar(20)), (e) => e.code === 'dossier-definitief');
   doc = Kern.maakDocument(d);
   assert.equal(doc.stempel, 'DEFINITIEF');
+  assert.ok(!/concept/i.test(doc.voetnoot) && /met hulp van AI; geen juridisch advies/.test(doc.voetnoot), 'een definitief document noemt zich onderaan geen concept');
   assert.equal(doc.tellingen.nietRechtmatig, 0);
   assert.ok(d.logboek.some((r) => r.wie === 'taalmodel') === false || d.logboek.every((r) => r.wie !== 'taalmodel' || r.actie === 'niet-gedraaid'), 'het taalmodel besliste niets');
   assert.deepEqual(Kern.laad(Kern.bewaar(d)), d);

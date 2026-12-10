@@ -15,7 +15,7 @@ test('naslag legt de vaktermen uit: SEAL, K en D in twee zinnen, de rest in éé
   const zinnen = (s) => s.split(/(?<=[.!?])\s+(?=[A-Z])/).length;
   const per = Object.fromEntries(N.begrippen.map((b) => [b.id, b]));
   for (const id of ['seal', 'k', 'd']) assert.equal(zinnen(per[id].uitleg), 2, id);
-  for (const id of ['gunning', 'streefniveau', 'eisenset', 'bibliotheek', 'open-plek', 'bsn']) assert.equal(zinnen(per[id].uitleg), 1, id);
+  for (const id of ['gunning', 'streefniveau', 'eisenset', 'bibliotheek', 'open-plek', 'bsn', 'brp', 'digid', 'nis2', 'saas']) assert.equal(zinnen(per[id].uitleg), 1, id);
   assert.ok(N.begrippen.every((b) => b.naam && b.uitleg && b.bron));
   assert.ok(!JSON.stringify(N.begrippen).toLowerCase().includes('alkemio'));
 });

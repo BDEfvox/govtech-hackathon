@@ -272,7 +272,7 @@ test('grenzen van de API: onbekende paden, id, bronnen, signalen, tijd en rol', 
   // Zonder id leidt de kern er een af uit het tijdstip; een tweede in dezelfde seconde overschrijft niets.
   const een = await vraag(1, 'POST', '/api/dossiers', { door: { ...AMBTENAAR, wanneer: '1999-01-01T00:00:00.000Z' } });
   equal(een.status, 201);
-  equal(een.data.id, 'dossier-20261210090100');
+  equal(een.data.id, 'dossier-20261210090100000');
   equal(een.data.logboek[0].wanneer, T(1), 'het tijdstip komt van de server');
   await weigert(409, 'dossier-bestaat', 1, 'POST', '/api/dossiers', { door: AMBTENAAR });
 

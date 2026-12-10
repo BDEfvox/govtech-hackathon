@@ -24,6 +24,8 @@ en een `doorloop.mjs` die het scherm in headless Chrome van begin tot eind doorl
 `gedeeld/opslag.js` bewaart de dossiers en het ene Kantoor in de browser (localStorage). Wat de ambtenaar in het ene
 scherm naar het Kantoor stuurt, staat daarna in de werkbank; het besluit komt terug in het dossier.
 Er is geen server en geen aanmelding: de rol kiest u zelf. Dat is genoeg voor een demo, niet voor gebruik in het echt.
+Elk dossier en het Kantoor staan onder een eigen sleutel, zodat twee tabbladen elkaars werk niet overschrijven.
+De browser geeft ruimte voor ongeveer vijftien dossiers; is de opslag vol, dan gaat het oudste weg en zegt de ingang welk.
 
 Zonder oordeel van het Kantoor is geen eis rechtmatig en wordt geen dossier definitief. Voor een demo is er het
 voorbeeld-Kantoor van de kern: één zichtbaar besluit waarin een als voorbeeld gemerkte jurist de bibliotheek goedkeurt.
@@ -48,6 +50,19 @@ Er zijn zeven schermen gebouwd, elk vanuit een ander ontwerpidee, en daarna verg
 | een-scherm | 27 | 30 / 332 | niet gekozen |
 
 De cijfers zijn die van de eerste versies (commit `b2c21d1`); de gekozen schermen zijn daarna afgewerkt.
+
+### Na de afwerking
+
+Elk doorloopscript telt zijn eigen standaardtaak tot en met de download van het Word-bestand. De taken verschillen
+(het ene script haalt ook een eis weg en voegt er een toe), dus de rijen zijn niet één op één te vergelijken.
+
+| Scherm | Standaardtaak tot en met Word | Kortste route |
+|---|---|---|
+| gesprek | 45 klikken, 209 getypte tekens, 19 toestanden | via een uitgewerkt voorbeeld 4 tikken; met alleen de vragen die tellen 13 tikken en 31 tekens |
+| vrij | 26 klikken, 191 toetsaanslagen, 1 scherm | het niveau met reden na 3 klikken; via een voorbeeld 2 |
+| document | 18 klikken, 181 toetsaanslagen, 1 scherm | |
+| stap-voor-stap | 34 klikken, 262 toetsaanslagen, 14 schermen (was 27) | |
+| werkbank | zes zaken beoordelen en een dossier definitief maken: 7 klikken en 541 toetsaanslagen, waarvan ongeveer 400 voor de redenen | |
 
 ### Niet gekozen
 
