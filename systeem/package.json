@@ -16,8 +16,9 @@
     "proef:seal-metis": "node scripts/seal-metis-proef.mjs",
     "bouw:bronnen": "node scripts/bouw-bronnen.mjs",
     "bouw:worker": "node scripts/bouw-worker.mjs",
-    "deploy": "node scripts/bouw-worker.mjs --zonder-site && npx wrangler@4 deploy",
-    "deploy:met-site": "node scripts/bouw-worker.mjs && npx wrangler@4 deploy"
+    "deploy": "node scripts/bouw-worker.mjs && npx wrangler@4 deploy",
+    "deploy:met-site": "node scripts/bouw-worker.mjs && npx wrangler@4 deploy",
+    "deploy:zonder-site": "node scripts/bouw-worker.mjs --zonder-site && npx wrangler@4 deploy"
   },
   "license": "MIT"
 }
