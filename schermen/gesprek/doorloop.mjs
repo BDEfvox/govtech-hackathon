@@ -295,11 +295,12 @@ const blokkades = (d) => d.poort.redenen.filter((r) => r.blokkeert).map((r) => r
 async function vergelijkContract(blad, kern, wanneer) {
   const s = await blad.js(`(() => { const e = document.querySelector('#inhoud [data-stempel]'); return {
     stempel: e.dataset.stempel, niveau: +e.dataset.niveau, mag: e.dataset.mag === 'true', aanZet: e.dataset.aanzet, tellingen: JSON.parse(e.dataset.tellingen),
-    zin: e.querySelector('p:nth-of-type(2)').innerText, ids: Array.from(document.querySelectorAll('#drukwerk [data-eis]')).map((x) => x.dataset.eis),
+    niveaukop: e.querySelector('.contractniveau').innerText, zin: e.querySelector('[data-telling]').innerText,
+    ids: Array.from(document.querySelectorAll('#drukwerk [data-eis]')).map((x) => x.dataset.eis),
     redenen: Array.from(document.querySelectorAll('#inhoud h2 + ul.redenen li')).map((x) => x.innerText) }; })()`);
   const t = Kern.maakDocument(kern).tellingen;
-  toets(s.niveau === kern.niveau.geldend && s.zin.includes('niveau ' + kern.niveau.geldend), `${wanneer}: niveau ${kern.niveau.geldend}, zoals de kern zegt`, s);
-  toets(JSON.stringify(s.tellingen) === JSON.stringify(t) && s.zin.includes(t.zin), `${wanneer}: telling "${t.zin}", letterlijk van de kern`, s.zin);
+  toets(s.niveau === kern.niveau.geldend && s.niveaukop.includes('niveau ' + kern.niveau.geldend), `${wanneer}: niveau ${kern.niveau.geldend}, zoals de kern zegt`, s);
+  toets(JSON.stringify(s.tellingen) === JSON.stringify(t) && s.zin === t.zin, `${wanneer}: telling "${t.zin}", letterlijk van de kern`, s.zin);
   toets(s.mag === kern.poort.mag && s.aanZet === kern.poort.aanZet && JSON.stringify(s.redenen) === JSON.stringify(blokkades(kern)), `${wanneer}: poort en redenen gelijk aan de kern`, { scherm: s.redenen, kern: blokkades(kern) });
   toets(JSON.stringify(s.ids) === JSON.stringify(eisIds(kern)), `${wanneer}: het contractsjabloon bevat precies de eisen van de kern`, { scherm: s.ids.length, kern: eisIds(kern).length });
 }
@@ -339,12 +340,12 @@ async function standaardtaak(cdp, blad, r, downloads, jurist) {
   toets(await bestaat(blad, '[data-overgeslagen="g-identificatienummer"]') && await bestaat(blad, '[data-overgeslagen="g-bijzonder"]'), 'de overgeslagen vragen worden genoemd en aangeboden');
   toets(await blad.js('document.querySelectorAll("[data-antwoorden] li.open").length') === 1, 'overzicht toont de ene "weet ik niet" die nog telt bovenaan');
 
-  // Punt 1: "Voorlopig" ook als het niveau niet meer op een "weet ik niet" rust.
+  // Zodra het niveau vaststaat, blijft alleen het dossier een concept.
   await druk('[data-wijzig="g-levensgevaar"]'); await tot(blad, 'vraag=g-levensgevaar');
   await kies('N'); await verder(); await tot(blad, 'overzicht');
   let d = await dossierUitOpslag(blad);
-  toets(d.niveau.voorlopig === false && d.status === 'concept' && (await tekstVan(blad, '#inhoud .slot .groot')).startsWith('Voorlopig SEAL-niveau 3'),
-    '"Voorlopig" blijft staan zolang het dossier niet definitief is, ook zonder onbekend antwoord', await tekstVan(blad, '#inhoud .slot .groot'));
+  toets(d.niveau.voorlopig === false && d.status === 'concept' && (await tekstVan(blad, '#inhoud .slot .groot')) === 'SEAL-niveau 3 concept',
+    'het overzicht toont een vast niveau met het label concept', await tekstVan(blad, '#inhoud .slot .groot'));
 
   // Punt 5: een overgeslagen vraag alsnog beantwoorden; BSN heeft de uitleg van de kern.
   await druk('.overgeslagen summary');
@@ -358,7 +359,7 @@ async function standaardtaak(cdp, blad, r, downloads, jurist) {
   await druk('#inhoud .begrip summary');
   const uitleg = await tekstVan(blad, '#inhoud .begrip[open]');
   toets(uitleg.includes(bsn.uitleg) && uitleg.includes(bsn.bron), 'BSN: uitleg en bron uit de kern, één klik diep', uitleg);
-  toets((await tekstVan(blad, '#uitkomst .stand')).startsWith('Voorlopig SEAL-niveau 3'), 'de kop zegt "Voorlopig SEAL-niveau 3"');
+  toets((await tekstVan(blad, '#uitkomst .stand')) === 'SEAL-niveau 3 concept', 'de kop toont het vaste niveau en het label concept');
   await foto('2-vraag-390', '390');
   await kies('J'); await verder(); await tot(blad, 'overzicht');
   await foto('3-overzicht', '1280');
@@ -393,12 +394,16 @@ async function standaardtaak(cdp, blad, r, downloads, jurist) {
   let z = await zaken();
   toets(z.length === 3 && z.every((x) => /Nog niet verstuurd/.test(x)), 'Kantoor toont drie zaken die nog niet zijn verstuurd', z);
   toets(/Het Kantoor heeft deze eisen nog niet beoordeeld/.test(await tekstVan(blad, '[data-wachtstand]')), 'zonder Kantoor: een rustige wachtstand');
-  toets(await bestaat(blad, '[data-actie="voorbeeldkantoor"]'), 'leeg Kantoor: de gemerkte demo-actie staat er');
+  toets(await tekstVan(blad, '.demo .merk') === 'demo' && await bestaat(blad, '.demo .knop.klein[data-actie="voorbeeldkantoor"]') &&
+    await tekstVan(blad, '.demo p') === 'Een voorbeeldjurist keurt dan de bibliotheek goed. Geen echt besluit.', 'leeg Kantoor: de rustige demo-actie is gemerkt en toegelicht');
   toets(await blad.js('document.querySelector(\'[data-actie="werkbank"]\').getAttribute("href")') === '../werkbank/index.html', 'er is een link naar de werkbank');
 
   // Punt 2 en 3: het contractscherm voor het versturen.
   await druk('#inhoud [data-actie="contract"]'); await tot(blad, 'contract');
   const knoppen = () => blad.js(`({ hoofd: document.querySelector('#voet .knop.hoofd').innerText, word: (document.querySelector('[data-actie="download-docx"]') || {}).innerText, lees: document.querySelector('[data-actie="lees"]').innerText })`);
+  toets(await tekstVan(blad, '#inhoud h1') === 'Uw contract is nog een concept' && !await bestaat(blad, '[data-afgetekend]'),
+    'het conceptcontract heeft de nieuwe kop en geen aftekenregel');
+  toets(await tekstVan(blad, '.contractniveau') === 'SEAL-niveau 3 concept', 'het contract toont ook het vaste niveau en het label concept');
   let k = await knoppen();
   toets(k.hoofd === 'Naar het Kantoor' && k.word === 'Download het concept (Word)', 'hoofdknop "Naar het Kantoor", Word als tweede actie en als concept gemerkt', k);
   toets(k.lees === 'Bekijk het contractsjabloon', 'de leesknop heet "Bekijk het contractsjabloon"', k);
@@ -451,7 +456,12 @@ async function standaardtaak(cdp, blad, r, downloads, jurist) {
   if (r.tik) await blad.klik('[data-actie="bevestig"]'); else await blad.toets('Enter');
   await titelIs(blad, '/is definitief/');
   d = await dossierUitOpslag(blad);
-  toets(d.status === 'definitief' && (await tekstVan(blad, '#uitkomst .stand')) === 'Definitief SEAL-niveau 3', 'definitief: "Voorlopig" is uit de kop', await tekstVan(blad, '#uitkomst .stand'));
+  toets(d.status === 'definitief' && (await tekstVan(blad, '#uitkomst .stand')) === 'SEAL-niveau 3 definitief' &&
+    (await tekstVan(blad, '.contractniveau')) === 'SEAL-niveau 3 definitief', 'de kop en het contract tonen het label definitief bij het niveau');
+  const afgetekend = d.logboek.find((r) => r.actie === 'definitief');
+  const datum = new Date(afgetekend.wanneer).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+  toets(await tekstVan(blad, '[data-afgetekend]') === 'Definitief gemaakt door ' + afgetekend.naam + ' op ' + datum + '.',
+    'het definitieve contract toont naam en datum uit het logboek');
   await vergelijkContract(blad, d, 'definitief');
   await foto('6-contract-definitief-390', '390');
   await toetsWord(blad, downloads, () => verder(), 'definitief');

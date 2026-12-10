@@ -34,7 +34,7 @@ const KENNIS = { toets: 'g', knop: 'Kennisnemen', uitkomst: 'goedgekeurd' }, TEK
 const PLAN = [
   { ...TEKST, soort: 'eis-toevoegen', knoppen: ['Goedkeuren', 'Afwijzen', 'Andere tekst', 'Terug met vraag'], reden: 'Voorbeeld: akkoord voor deze tender; een proefoverdracht maakt de eis toetsbaar.',
     bewerk: { achteraan: ' Leverancier toont de werking aan met een proefoverdracht.' } },
-  { ...AFWIJZEN, soort: 'eis-weghalen', knoppen: ['Goedkeuren', 'Afwijzen', 'Terug met vraag'], reden: 'Voorbeeld: dit is een kern-eis; zonder actueel bewijs is het niveau niet te controleren.' },
+  { ...AFWIJZEN, soort: 'eis-weghalen', knoppen: ['Goedkeuren', 'Afwijzen', 'Terug met vraag'], reden: 'Dit is een kern-eis; zonder actueel bewijs is het niveau niet te controleren.' },
   { ...AFWIJZEN, soort: 'niveau-verlagen', knoppen: ['Goedkeuren', 'Afwijzen', 'Terug met vraag'], reden: 'Voorbeeld: de gegevens blijven gevoelig; het niveau blijft staan.' },
   { ...KENNIS, soort: 'ter-kennisname', knoppen: ['Kennisnemen'], reden: 'Voorbeeld: gezien; geldt alleen voor deze tender.' },
   { ...TEKST, soort: 'eis-wijzigen', knoppen: ['Afwijzen', 'Andere tekst'], reden: 'Voorbeeld: overbrengen moet ook na afloop zonder kosten kunnen.',
@@ -200,6 +200,13 @@ async function controleerDossier(p, naam, dossierTekst) {
   toets(naam + ' ' + d.id + ': niveau en telling zijn die van de kern (SEAL-' + d.niveau.geldend + ', ' + doc.tellingen.zin + ')',
     (await tekst(p, '.niveau-zin')).startsWith('SEAL-' + d.niveau.geldend + '. ' + Kern.naslag().namen.niveau[d.niveau.geldend])
     && (await tekst(p, '#telling')) === doc.tellingen.zin && (await teksten(p, '#telling-uitleg li')).join('|') === doc.tellingen.uitleg.join('|'));
+  const kantoor = (await opslag(p)).kantoor;
+  const verwacht = d.wijzigingen.flatMap((w) => {
+    const zaak = kantoor.zaken.find((z) => z.id === w.zaakId);
+    return zaak?.besluit?.uitkomst === 'aangepast' ? (zaak.besluit.eis?.tekst || []) : [];
+  });
+  toets(naam + ' ' + d.id + ': dossiers tonen de vastgestelde tekst uit het besluit',
+    JSON.stringify(await teksten(p, '.vastgestelde-tekst p')) === JSON.stringify(verwacht));
   const knop = await tekst(p, '#knop-definitief'), redenen = await teksten(p, '#redenen li');
   toets(naam + ' ' + d.id + ': de poort is die van de kern (' + (d.status === 'definitief' ? 'definitief' : d.poort.mag ? 'open' : 'dicht') + ')',
     d.status === 'definitief' ? knop === '' && redenen.length === 0 : d.poort.mag ? knop === 'Maak dossier definitief' && redenen.length === 0 : knop === '' && redenen.join('|') === blok.map((r) => r.tekst).join('|'),
@@ -218,6 +225,9 @@ async function standaard(cdp, { naam, url, breedte, hoogte, toetsenbord, fotos }
   toets(naam + ': de lege wachtrij biedt de voorbeeldzaken en het voorbeeld-Kantoor aan',
     (await tekst(p, '.detail h1')) === 'Nog geen zaken' && await p.js(`['voorbeeldzaken', 'voorbeeld-kantoor'].every((a) => { const k = document.querySelector('.detail [data-actie="' + a + '"]'); return k && k.getClientRects().length; })`));
   toets(naam + ': zonder voorbeelden staat er geen merk "Voorbeeld"', await p.js(`document.getElementById('merk-voorbeeld').getClientRects().length === 0`));
+  toets(naam + ': de demo-actie is rustig, gemerkt en toegelicht',
+    await tekst(p, '.demo .label') === 'demo' && await tekst(p, '.demo p.bij') === 'Een voorbeeldjurist keurt dan de bibliotheek goed. Geen echt besluit.' &&
+    await p.js(`!!document.querySelector('.demo .knop.stil[data-actie="voorbeeld-kantoor"]')`));
   await p.lees('#detail'); p.toestand();
   if (fotos.start) await p.foto(fotos.start);
 
@@ -273,8 +283,12 @@ async function standaard(cdp, { naam, url, breedte, hoogte, toetsenbord, fotos }
     if (toetsenbord) await p.toets(stap.toets); else await p.klik('.vak-dicht .knop', stap.knop);
     await p.wachtOp(`!!document.getElementById('vak-reden')`, 'het besluitvak is open');
     p.toestand();
+    toets(naam + ': het redenveld opent leeg met een lichtere plaatsaanduiding', await p.js(`(() => {
+      const veld = document.getElementById('vak-reden');
+      return veld.value === '' && veld.placeholder.startsWith('Bijvoorbeeld') &&
+        getComputedStyle(veld, '::placeholder').color !== getComputedStyle(veld).color;
+    })()`));
     if (i === 0) {
-      toets(naam + ': de reden is een leeg veld met een voorbeeld als plaatsaanduiding', await p.js(`(() => { const v = document.getElementById('vak-reden'); return v.value === '' && v.placeholder.startsWith('Bijvoorbeeld'); })()`));
       p.telt = false;
       await p.js(`document.getElementById('vak-reden').focus()`);
       await p.typ('te kort');

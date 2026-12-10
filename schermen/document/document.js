@@ -460,7 +460,7 @@
     if (A.zaken.length) {
       html += '<p style="margin-top:14px">Van dit dossier bij het Kantoor:</p><ul class="zaken" id="bij-kantoor">' + A.zaken.map(function (z) {
         return '<li class="zaak" id="zaak-' + h(z.id) + '" data-status="' + h(z.status) + '"><p class="zaak-kop"><span class="zacht">Zaak ' + h(z.id) + '</span> ' + zaakRegel(z) +
-          (z.status === 'open' ? ' <span class="merk wacht">wacht op een besluit</span>' : z.status === 'ingetrokken' ? ' <span class="merk">ingetrokken</span>' : '') + '</p><p class="zacht">' + h(z.voorstel.reden) + '</p>' +
+          (z.status === 'open' ? (z.soort === 'ter-kennisname' ? ' <span class="melding-kennisname zacht">Ter kennisname gestuurd; de eis is al weg.</span>' : ' <span class="merk wacht">wacht op een besluit</span>') : z.status === 'ingetrokken' ? ' <span class="merk">ingetrokken</span>' : '') + '</p><p class="zacht">' + h(z.voorstel.reden) + '</p>' +
           (z.besluit ? besluitHtml(z) : '') + vragenHtml(z) + '</li>';
       }).join('') + '</ul>';
     }

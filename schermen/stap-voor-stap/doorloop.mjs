@@ -235,7 +235,9 @@ async function ronde(chrome, { naam, url, breedte, hoogte, toetsenbord = false, 
   await t.verder('Verder');
 
   await t.op('vraag/gegevens');
-  await onbeantwoord(t, 'gegevens');
+  controleer(await t.js("!document.querySelector('#scherm input:checked') && !document.getElementById('onbeantwoord')") &&
+    await tekst(t, '#gegevenskeuze-hint') === 'Zolang u niets aankruist, rekenen we met het strengste. Zodra u iets aankruist, telt wat u leeg laat als nee.',
+    'één toelichting bij de gegevenskeuze beschrijft beide situaties');
   controleer(await t.js("document.querySelectorAll('.gegeven[data-soort]').length") === N.gegevenssoorten.length, `punt 4: alle ${N.gegevenssoorten.length} soorten gegevens op één pagina`);
   await begrippen(t, ['d', 'bsn']);
   if (extra) {
@@ -327,6 +329,8 @@ async function ronde(chrome, { naam, url, breedte, hoogte, toetsenbord = false, 
   await t.op('kantoor');
   controleer(await t.js("document.getElementById('titel').textContent.includes('nog niet beoordeeld') && !document.querySelector('#scherm .melding--fout') && !!document.getElementById('voorbeeldkantoor') && document.getElementById('werkbank').getAttribute('href') === '../werkbank/index.html'"),
     'punt 5: rustige wachtstand, link naar de werkbank, voorbeeld-Kantoor zolang het Kantoor leeg is');
+  controleer(await tekst(t, '.voorbeeld .label') === 'demo' && await zichtbaar(t, '.voorbeeld .linkknop#voorbeeldkantoor') &&
+    await tekst(t, '.voorbeeld p:last-child') === 'Een voorbeeldjurist keurt dan de bibliotheek goed. Geen echt besluit.', 'de rustige demo-actie heeft een label en uitleg');
   await t.verder('Zet in de wachtrij');
   await t.tot("document.getElementById('zaken')");
   const zakenOpScherm = await t.js("[...document.querySelectorAll('#zaken [data-zaak]')].map((e) => e.dataset.zaak + ' ' + e.querySelector('.label').textContent)");
@@ -366,6 +370,7 @@ async function ronde(chrome, { naam, url, breedte, hoogte, toetsenbord = false, 
   await t.op('start');
   controleer(await t.js("document.querySelectorAll('#dossiers li').length === 1 && document.querySelector('#dossiers li').textContent.includes('Zaaksysteem')"), 'punt 6: "Mijn dossiers" op de beginpagina');
 
+  controleer(await tekst(t, '#opslag') === 'Alles blijft in deze browser; er gaat niets naar een server.', 'Mijn dossiers legt de opslag in de browser uit');
   if (kantoorvraag) await kantoorRonde(chrome, t, url);
   if (extra) await randgevallen(t, url);
 

@@ -133,7 +133,7 @@
     $('fouten').innerHTML = '';
     $('scherm').innerHTML = p.html;
     if (p.na) p.na($('scherm'));
-    $('opslag').textContent = Opslag.werkt ? 'Uw dossiers blijven in deze browser. Er wordt niets verstuurd.' : 'Deze browser staat geen opslag toe: uw werk blijft alleen in dit tabblad.';
+    $('opslag').textContent = Opslag.werkt ? 'Alles blijft in deze browser; er gaat niets naar een server.' : 'Deze browser staat geen opslag toe: uw werk blijft alleen in dit tabblad.';
     if (zelfdePlek !== true) {
       window.scrollTo(0, 0);
       if (!eerste) $('titel').focus({ preventScroll: true });

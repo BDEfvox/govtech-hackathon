@@ -266,6 +266,9 @@ details.veld[open] > summary { margin-bottom: 6px; }
 .punten li::before { content: "· "; color: var(--wb-bij); }
 .acties { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--wb-2); }
 .wijziging { padding: 12px var(--wb-2); border: 1px solid var(--wb-lijn); border-radius: var(--wb-r); max-width: var(--wb-leesbreedte); }
+.vastgestelde-tekst { margin-top: 8px; }
+.vastgestelde-tekst > * + * { margin-top: 4px; }
+.demo { margin-top: 8px; }
 .wijziging + .wijziging { margin-top: 8px; }
 .linkknop { border: 0; padding: 0; background: none; color: var(--wb-link); cursor: pointer; text-decoration: underline; font-size: inherit; }
 

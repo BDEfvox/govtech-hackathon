@@ -825,14 +825,19 @@
     kaart.appendChild(h('p', null, h('button', { type: 'button', class: 'linkknop', onclick: function () { kiesDossier(d.id, { toon: true }); } }, 'Open dit dossier')));
     return kaart;
   }
+  function voorbeeldKantoorActie() {
+    return h('div', { class: 'demo' },
+      h('p', null, h('span', { class: 'label', text: 'demo' }), ' ',
+        h('button', { type: 'button', class: 'knop stil', 'data-actie': 'voorbeeld-kantoor', onclick: voorbeeldKantoor }, 'Gebruik het voorbeeld-Kantoor')),
+      h('p', { class: 'bij', text: 'Een voorbeeldjurist keurt dan de bibliotheek goed. Geen echt besluit.' }));
+  }
   function voorbeeldActies() {
-    var acties = h('div', { class: 'acties' }), leegKantoor = !S.kantoor.zaken.length;
-    if (!voorbeeldGeladen()) acties.appendChild(voorbeeldKnop('vol'));
-    if (leegKantoor) acties.appendChild(h('button', { type: 'button', class: 'knop', 'data-actie': 'voorbeeld-kantoor', onclick: voorbeeldKantoor }, 'Gebruik het voorbeeld-Kantoor'));
-    if (!acties.firstChild) return null;
-    return h('div', { class: 'blok' }, acties, h('p', { class: 'bij toelichting', text: leegKantoor
-      ? 'Allebei voorbeelden, geen echte oordelen: een voorbeeldjurist keurde dan de bibliotheek goed.'
-      : voorbeeldToelichting() }));
+    var zaken = !voorbeeldGeladen(), leegKantoor = !S.kantoor.zaken.length;
+    if (!zaken && !leegKantoor) return null;
+    return h('div', { class: 'blok' },
+      zaken ? h('div', { class: 'acties' }, voorbeeldKnop('vol')) : null,
+      zaken ? h('p', { class: 'bij toelichting', text: voorbeeldToelichting() }) : null,
+      leegKantoor ? voorbeeldKantoorActie() : null);
   }
   function tekenKlaar() {
     var rol = h('div', { class: 'rol', id: 'rol' }), leegKantoor = !S.kantoor.zaken.length;
@@ -890,10 +895,10 @@
       poort.appendChild(h('ul', { class: 'punten', id: 'redenen' }, blokkeert.map(function (r) { return h('li', { text: r.tekst }); })));
       var open = openZaken().filter(function (z) { return z.herkomst.dossierId === d.id; })[0];
       if (open) acties.appendChild(h('button', { type: 'button', class: 'knop', id: 'knop-zaak', onclick: function () { kiesZaak(open.id, { toon: true }); } }, 'Bekijk de zaak in de wachtrij'));
-      if (!S.kantoor.zaken.length) acties.appendChild(h('button', { type: 'button', class: 'knop', 'data-actie': 'voorbeeld-kantoor', onclick: voorbeeldKantoor }, 'Gebruik het voorbeeld-Kantoor'));
       acties.appendChild(word(''));
     }
     poort.appendChild(acties);
+    if (!S.kantoor.zaken.length && d.status !== 'definitief' && !d.poort.mag) poort.appendChild(voorbeeldKantoorActie());
     poort.appendChild(h('p', { class: 'veldfout', id: 'fout-definitief', role: 'alert', text: S.definitiefFout || '' }));
     if (letOp.length && d.status !== 'definitief') poort.appendChild(h('details', null, h('summary', { text: 'Let op' }), h('ul', { class: 'punten uitleg' }, letOp.map(function (r) { return h('li', { text: r.tekst }); }))));
     rol.appendChild(poort);
@@ -922,6 +927,11 @@
         else erbij(besluit, [openVraag(z) ? 'Het Kantoor wacht op antwoord. ' : 'Ligt bij het Kantoor. ']);
         besluit.appendChild(h('button', { type: 'button', class: 'linkknop', onclick: function () { kiesZaak(z.id, { toon: true }); } }, 'Bekijk de zaak'));
         vak.appendChild(besluit);
+        var eis = z.besluit && z.besluit.uitkomst === 'aangepast' && z.besluit.eis;
+        if (eis && eis.tekst && eis.tekst.length) {
+          vak.appendChild(h('div', { class: 'vastgestelde-tekst' }, h('h3', { text: 'Vastgestelde tekst' }),
+            eis.tekst.map(function (lid) { return h('p', { text: lid }); })));
+        }
       }
       wijz.appendChild(vak);
     });

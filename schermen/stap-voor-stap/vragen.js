@@ -10,8 +10,10 @@
   function meldingen(veld) { var d = S.dossier(); return d ? d.niveau.meldingen.filter(function (m) { return m.veld === veld; }) : []; }
   // Wat de kern zegt zolang niets is gekozen, met één zin erbij dat zij dan met het strengste rekent.
   function onbeantwoord(zinnen) {
-    return '<div class="melding" id="onbeantwoord"><p>U hebt nog niets gekozen. Zolang dat zo is, rekent het systeem met het strengste.</p>' +
-      (zinnen.length ? '<details class="begrip"><summary>Wat betekent dat nu?</summary>' + zinnen.map(function (z) { return '<p>' + esc(z) + '</p>'; }).join('') + '</details>' : '') + '</div>';
+    return '<div class="melding" id="onbeantwoord"><p>U hebt nog niets gekozen. Zolang dat zo is, rekent het systeem met het strengste.</p>' + uitlegOnbeantwoord(zinnen) + '</div>';
+  }
+  function uitlegOnbeantwoord(zinnen) {
+    return zinnen.length ? '<details class="begrip"><summary>Wat betekent dat nu?</summary>' + zinnen.map(function (z) { return '<p>' + esc(z) + '</p>'; }).join('') + '</details>' : '';
   }
 
   // ================================================================= de vragen
@@ -94,8 +96,8 @@
           '<label class="keuze gegeven__weet" for="w-' + g.id + '"><input type="checkbox" id="w-' + g.id + '" name="w-' + g.id + '" value="weet-ik-niet"' + (nu[g.id] === 'weet-ik-niet' && !niets ? ' checked' : '') + '><span>Weet ik niet<span class="verborgen">: ' + esc(g.naam) + '</span></span></label></div>';
       }).join('');
       var blok = meldingenGegevens();
-      return (Object.keys(nu).length ? blok : onbeantwoord((S.dossier() ? S.dossier().niveau.stappen : []).filter(function (s) { return s.stap === 'onbekend'; }).map(function (s) { return s.uitleg; }))) +
-        S.groep('gegevenskeuze', 'Soorten gegevens', 'Vink aan wat meespeelt; de zwaarste soort bepaalt D, en dus mede uw niveau. Wat u leeg laat, telt als nee.',
+      return (Object.keys(nu).length ? blok : uitlegOnbeantwoord((S.dossier() ? S.dossier().niveau.stappen : []).filter(function (s) { return s.stap === 'onbekend'; }).map(function (s) { return s.uitleg; }))) +
+        S.groep('gegevenskeuze', 'Soorten gegevens', 'Zolang u niets aankruist, rekenen we met het strengste. Zodra u iets aankruist, telt wat u leeg laat als nee.',
           rijen + '<div class="gegeven gegeven--alle">' + S.keuze('alle', 'nee', 'Geen van deze speelt mee', geen, '', 'checkbox') + S.keuze('alle', 'weet-ik-niet', 'Ik weet het van geen enkele soort', niets, '', 'checkbox') + '</div>', true) +
         S.begrippen(['d', 'bsn']);
     },

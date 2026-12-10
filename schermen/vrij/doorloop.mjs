@@ -110,6 +110,13 @@ async function standaardtaak(cdp, t, foto) {
   await t.typ(TAAK.zoek); await lees();
   await t.toets('Enter'); await lees();
   await t.typ(TAAK.organisatie); await t.toets('Enter'); await lees();
+  r.niveauOpEenRegel = await t.evalueer(() => {
+    const groep = document.querySelector('#kop-niveau .niveau-met-schaal');
+    const niveau = groep.querySelector('b').getBoundingClientRect();
+    const seal = groep.querySelector('.klein').getBoundingClientRect();
+    const schaal = groep.querySelector('.schaaltje').getBoundingClientRect();
+    return niveau.right <= seal.left && seal.right <= schaal.left && schaal.right <= groep.closest('.tekst').getBoundingClientRect().right;
+  });
   // (2) Welke gegevens: tik aan wat erin staat, de rest in één keer.
   r.meetlat = { begrip: await tekst(t, '#diep-gegevens [data-begrip=d]'), banden: await t.evalueer(() => Array.from(document.querySelectorAll('.band h3')).map((h) => h.textContent)), soorten: await t.evalueer(() => document.querySelectorAll('.sport').length) };
   await t.klik('#begrip-bsn summary'); r.meetlat.bsn = await tekst(t, '#begrip-bsn');
@@ -161,9 +168,16 @@ async function standaardtaak(cdp, t, foto) {
   // (6) Het Kantoor: wachtstand, versturen, status en de weg naar de werkbank.
   await t.klik('#kop-kantoor'); await lees();
   r.voorKantoor = { zin: await tekst(t, '#kop-kantoor'), speel: await t.evalueer(() => !!document.getElementById('speel') || /Speel zelf/.test(document.body.innerText)), voorbeeldKnop: await t.evalueer(() => !!document.getElementById('voorbeeld-kantoor')), rood: await t.evalueer(() => document.querySelectorAll('#diep-kantoor .fout:not(:empty)').length) };
+  r.demo = await t.evalueer(() => {
+    const knop = document.getElementById('voorbeeld-kantoor');
+    const demo = knop.closest('.proef');
+    return knop.classList.contains('stil') && knop.previousElementSibling.textContent === 'demo' &&
+      demo.querySelector('p').textContent === 'Een voorbeeldjurist keurt dan de bibliotheek goed. Geen echt besluit.' &&
+      demo.getBoundingClientRect().top >= document.getElementById('stuur').getBoundingClientRect().bottom;
+  });
   await t.klik('#stuur'); await lees();
   r.kantoor = {
-    zaken: await t.evalueer(() => Array.from(document.querySelectorAll('#zaken .zaak')).map((z) => ({ id: z.dataset.zaak, status: z.dataset.status, tekst: z.innerText }))),
+    zaken: await t.evalueer(() => Array.from(document.querySelectorAll('#zaken .zaak')).map((z) => ({ status: z.dataset.status, tekst: z.querySelector('.status').textContent }))),
     redenen: await t.evalueer(() => Array.from(document.querySelectorAll('#kantoorredenen li')).map((li) => li.textContent)),
     link: await t.evalueer(() => (document.getElementById('werkbank') || { getAttribute: () => '' }).getAttribute('href')),
     begrip: await tekst(t, '#diep-kantoor [data-begrip=kantoor]'),
@@ -263,6 +277,8 @@ try {
     const r = await standaardtaak(cdp, t, foto);
     maten[via + breedte] = r.maat;
     const b = `[${via} ${breedte}] `;
+    if (breedte === 1280) controle(b + 'het voorlopige niveau, het SEAL-nummer en de schaal staan op één regel', r.niveauOpEenRegel);
+    controle(b + 'de demo heeft een label en uitleg en staat onder de echte actie', r.demo);
     const kn = kern.naGegevens, docNa = Kern.maakDocument(kn);
     controle(b + 'begint leeg: zes zinnen, geen dossier in de opslag, geen ingevulde namen', r.begin.zinnen === 6 && r.begin.dossiers === 0 && r.begin.namen === '' && r.naamLeeg);
     const pg = vingerafdruk(r.naGegevens.dossier, null), kg = vingerafdruk(kn, null);
@@ -278,7 +294,8 @@ try {
     controle(b + 'elke afgevallen eis staat er met de reden van de kern', r.nietRijen.length === afgevallen.length && afgevallen.every((e) => r.nietRijen.some((x) => x.id === e.id && x.reden === e.reden)));
     controle(b + 'weghalen zonder keuze of reden wordt geweigerd', /Kies/.test(r.zonderKeuze) && /reden/i.test(r.zonderReden), r.zonderReden);
     controle(b + 'Kantoor: rustige wachtstand, geen "speel zelf", voorbeeld alleen bij een leeg Kantoor', /nog niet beoordeeld/.test(r.voorKantoor.zin) && !r.voorKantoor.speel && r.voorKantoor.rood === 0 && r.voorKantoor.voorbeeldKnop && !r.kantoor.voorbeeldKnop);
-    controle(b + 'Kantoor: status per zaak, redenen van de poort, link naar de werkbank, begrip', r.kantoor.zaken.length === kern.kantoor.zaken.length && r.kantoor.zaken.every((z) => z.status === 'open' && /wacht op besluit/.test(z.tekst)) && gelijk(r.kantoor.redenen, kern.dossier.poort.redenen.filter((x) => x.code === 'eis-niet-rechtmatig' || x.code === 'wacht-op-kantoor').map((x) => x.tekst)) && r.kantoor.link === '../werkbank/index.html' && r.kantoor.begrip.includes(begrip('kantoor').uitleg), `${r.kantoor.zaken.length} zaken`);
+    const zaakstatussen = kern.kantoor.zaken.map((z) => z.soort === 'ter-kennisname' ? 'Ter kennisname gestuurd; de eis is al weg.' : 'wacht op besluit');
+    controle(b + 'Kantoor: status per zaak, redenen van de poort, link naar de werkbank, begrip', r.kantoor.zaken.every((z) => z.status === 'open') && gelijk(r.kantoor.zaken.map((z) => z.tekst).sort(), zaakstatussen.sort()) && gelijk(r.kantoor.redenen, kern.dossier.poort.redenen.filter((x) => x.code === 'eis-niet-rechtmatig' || x.code === 'wacht-op-kantoor').map((x) => x.tekst)) && r.kantoor.link === '../werkbank/index.html' && r.kantoor.begrip.includes(begrip('kantoor').uitleg), `${r.kantoor.zaken.length} zaken`);
     const pagina = vingerafdruk(r.eind.dossier, r.eind.kantoor), verwacht = vingerafdruk(kern.dossier, kern.kantoor);
     controle(b + 'eindresultaat: niveau, telling, poort, wijzigingen en zaken gelijk aan de kern', gelijk(pagina, verwacht), eersteVerschil(pagina, verwacht));
     controle(b + 'zin 6 zegt waarom het niet definitief mag, in de woorden van de kern', gelijk(r.tegen, kern.dossier.poort.redenen.filter((x) => x.blokkeert).map((x) => x.tekst)) && r.eind.stand.mag === 'nee');
@@ -396,7 +413,8 @@ try {
     controle('[vervolg] voorbeeld-Kantoor: gemerkt als voorbeeld, daarna mag het definitief, knop weg', /voorbeeld/i.test(metVoorbeeld.zin) && /geen echt oordeel/.test(metVoorbeeld.paneel) && metVoorbeeld.mag === 'ja' && !metVoorbeeld.knop, metVoorbeeld.zin);
     await v.klik('#kop-eisen'); await v.klik('#eis-helpdesk'); await v.klik('[data-actie=weghalen]'); await v.klik('#reden-weg-tender'); await v.klik('#reden-weg-reden'); await v.typ(TAAK.weg.reden); await v.klik('#reden-weg-naam'); await v.typ(TAAK.naam); await v.klik('#reden-weg-klaar');
     await v.klik('#kop-kantoor'); await v.klik('#stuur');
-    controle('[vervolg] een weggehaalde eis gaat ter kennisname mee en houdt niets tegen', /Ter kennisname/.test(await tekst(v, '#zaken')) && (await lijf(v)).mag === 'ja');
+    controle('[vervolg] een weggehaalde eis gaat ter kennisname mee en wacht niet op een besluit',
+      (await tekst(v, '#zaken [data-s=kennisname]')) === 'Ter kennisname gestuurd; de eis is al weg.' && (await lijf(v)).mag === 'ja');
     // Verlagen: eerst BSN erbij op de BAG-module, dan weer weg.
     await nieuw('bag');
     await v.klik('#kop-gegevens'); await v.klik('#g-identificatienummer-ja');

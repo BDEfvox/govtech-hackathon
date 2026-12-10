@@ -312,6 +312,14 @@ async function standaardtaak(cdp, Kern, breedte, hoogte, url, hoe, foto) {
   };
   tab.telt = true;
   await moment('eerste-seconde');
+  if (breedte === 390) {
+    controle('de reden krijgt drie regels op de telefoon en Alle redenen blijft zichtbaar', await tab.js(`(() => {
+      const zin = document.getElementById('stand-zin'), link = document.querySelector('[data-f="b-redenen"]');
+      const stijl = getComputedStyle(zin);
+      return stijl.webkitLineClamp === '3' && zin.clientHeight >= Math.floor(3 * parseFloat(stijl.lineHeight)) &&
+        link.textContent === 'Alle redenen' && link.getClientRects().length > 0;
+    })()`));
+  }
   let s = await scherm(tab);
   controle('begin: lege opslag, SEAL-' + k.niveau.geldend + ' voorlopig, en het document zegt dat het strengste geldt', s.d === null && s.niveau === 'SEAL-' + k.niveau.geldend && s.voorlopig === Kern.maakDocument(k).delen[0].blokken.find((b) => b.soort === 'melding' && b.ernst === 'let-op').tekst, s.voorlopig);
   const knoppen = await tab.js(`['[data-f="b-word"]', '[data-f="b-druk"]'].map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; })`);
@@ -399,6 +407,12 @@ async function standaardtaak(cdp, Kern, breedte, hoogte, url, hoe, foto) {
   s = await scherm(tab);
   const na = await tab.js('({ zaken: [...document.querySelectorAll("#bij-kantoor .zaak")].map((e) => e.dataset.status), link: document.querySelector("#wachtstand a.knop")?.getAttribute("href"), demo: !!document.querySelector("#wachtstand .demo") })');
   controle('verstuurd: zaken in de gedeelde opslag, met status; de ene actie is nu de link naar de werkbank; geen demo-actie meer', gelijk(s.kantoor.zaken.map((z) => [z.soort, z.status]), proef.kantoor.zaken.map((z) => [z.soort, z.status])) && gelijk(na.zaken, proef.kantoor.zaken.map((z) => z.status)) && na.link === '../werkbank/index.html' && !na.demo, JSON.stringify(na));
+  const kennisname = proef.kantoor.zaken.find((z) => z.soort === 'ter-kennisname');
+  controle('een zaak ter kennisname toont dat de eis al weg is', await tab.js(`(() => {
+    const zaak = document.getElementById('zaak-' + ${JSON.stringify(kennisname.id)});
+    return zaak.querySelector('.melding-kennisname')?.textContent === 'Ter kennisname gestuurd; de eis is al weg.' &&
+      !zaak.querySelector('.merk.wacht');
+  })()`));
   zelfde(Kern, 'bij het Kantoor', s, k, breedte);
   await moment();
 
