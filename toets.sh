@@ -20,6 +20,8 @@ stap() {
 
 stap "systeem" sh -c 'cd systeem && uit=$(node --test 2>&1) && { echo "$uit" | grep -E "^ℹ (tests|pass|fail)" | tr "\n" " "; echo; } || { echo "$uit" | grep -v "^✔"; exit 1; }'
 stap "site" node site/tests/alles.js
+# demo/ staat los van de rest. Op een kopie getest: een van de tests herschrijft een voorbeeldbestand in tests/uitvoer/.
+[ -d demo ] && stap "demo" sh -c 't=$(mktemp -d) && cp -R demo "$t/demo" && cd "$t/demo" && n=0 && for f in tests/test_*.js; do uit=$(node "$f" 2>&1) || { echo "$f"; echo "$uit"; exit 1; }; n=$((n+1)); done && rm -rf "$t" && echo "$n testbestanden geslaagd"'
 stap "python" "$PY" -m pytest -q -p no:cacheprovider contracten database seal-formule wetwacht levensvatbaarheid
 [ "$1" = "--doorklik" ] && stap "doorklik" sh -c 'cd systeem && node scripts/doorklik-site.mjs | tail -3'
 exit $fout
