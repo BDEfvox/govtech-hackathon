@@ -8051,9 +8051,13 @@ CS.tenderDocumenten = {
       var opvolger = opvolgers[0];
       uit.vervangenDoor = opvolger ? opvolger.id : '';
       uit.vervangenDoorAlle = opvolgers.map(function (o) { return { id: o.id, titel: o.titel }; });
+      // Varianten die alleen tot SEAL-0 of SEAL-1 gelden, kunnen nooit gekozen worden: het niveau is altijd minstens 2 (vloer).
+      var vloer = (CS.matrixRegels && CS.matrixRegels.vloer) || 2;
+      var geldt = hi < vloer ? 'Deze lichtere variant hoort bij SEAL-' + hi + ', onder de ondergrens: wij vragen altijd minstens SEAL-' + vloer + '.'
+        : 'Deze lichtere variant geldt tot en met SEAL-' + hi + '.';
       uit.reden = opvolger
-        ? 'Deze lichtere variant geldt tot en met SEAL-' + hi + '. Op SEAL-' + niveau + ' staat de strengere variant in het contract: ' + opvolgers.map(function (o) { return 'artikel "' + o.titel + '"'; }).join(' en ') + '. Twee varianten van dezelfde eis naast elkaar zouden elkaar tegenspreken.'
-        : 'Deze eis geldt tot en met SEAL-' + hi + '. Op SEAL-' + niveau + ' regelen strengere artikelen in het contract hetzelfde onderwerp' + (e.hoofdstuk ? ' (hoofdstuk ' + e.hoofdstuk + ')' : '') + '.';
+        ? geldt + ' Op SEAL-' + niveau + ' staat de strengere variant in het contract: ' + opvolgers.map(function (o) { return 'artikel "' + o.titel + '"'; }).join(' en ') + '. Twee varianten van dezelfde eis naast elkaar zouden elkaar tegenspreken.'
+        : (hi < vloer ? 'Deze eis hoort bij SEAL-' + hi + ', onder de ondergrens: wij vragen altijd minstens SEAL-' + vloer + '.' : 'Deze eis geldt tot en met SEAL-' + hi + '.') + ' Op SEAL-' + niveau + ' regelen strengere artikelen in het contract hetzelfde onderwerp' + (e.hoofdstuk ? ' (hoofdstuk ' + e.hoofdstuk + ')' : '') + '.';
     }
     return uit;
   }

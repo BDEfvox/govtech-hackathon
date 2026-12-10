@@ -37,4 +37,10 @@ is('niveaublok toont knop en keuze', /Ander niveau kiezen/.test(tn.html(zs)) && 
 is('csv toont onderbouwing', /ONDERBOUWING/.test(CS.selectie.exportCsv(ander.ruw, { onderbouwing: tn.keuzeTekst(zs) })) && /Voorgesteld niveau: SEAL-3/.test(tn.keuzeTekst(zs)));
 tn.wisKeuze(zs);
 is('terug naar voorstel', CS.eisenRapport.selectie(zs).niveau.eis === 3);
+// Vloer SEAL-2: geen niveau en geen reden in het rapport zegt dat een eis 'geldt tot en met SEAL-0 of SEAL-1'.
+is('vloer 2: geen voorbeeld onder SEAL-2, geen reden "tot en met SEAL-0/1"', CS.casussen.every(function (c) {
+  var st = {}; CS.laadVoorbeeld(st, c.id); CS.indeling.zorgVoorGroepen(st);
+  var s = CS.eisenRapport.selectie(st);
+  return s.niveau.eis >= 2 && s.alleAfvallers.every(function (a) { return !/tot en met SEAL-[01]\b/.test(a.reden || ''); });
+}));
 if (fout) { console.log(fout + ' test(s) MISLUKT'); process.exit(1); } else console.log('alle tests geslaagd');
