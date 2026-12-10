@@ -289,6 +289,16 @@
     var t = delen.join('; ');
     return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
   }
+  // Invulvelden in de eisteksten, zoals contracten/generator/maak.py ze vult.
+  var NIVEAUNAAM = { 0: 'No Sovereignty', 1: 'Jurisdictional Sovereignty', 2: 'Data Sovereignty', 3: 'Technological Sovereignty', 4: 'Full Digital Sovereignty' };
+  function vulIn(t, state, v) {
+    var kol = lijst(state && state.kolommen).map(function (k) { return k && k.naam; }).filter(Boolean);
+    return String(t).replace(/\{\{\s*opdrachtgever\s*\}\}/g, opdrachtgever(state))
+      .replace(/\{\{\s*aankoop\s*\}\}/g, String(aankoop(state).naam || tenderLabel(state)).replace(/^Voorbeeld:\s*/, ''))
+      .replace(/\{\{\s*niveau\s*\}\}/g, 'SEAL-' + v.eis).replace(/\{\{\s*niveaunaam\s*\}\}/g, NIVEAUNAAM[v.eis] || '')
+      .replace(/\{\{\s*gegevens\s*\}\}/g, kol.length ? kol.join(', ') : '[INVULLEN: namen van de gegevens of kolommen]')
+      .replace(/\{\{\s*\w+\s*\}\}/g, '[INVULLEN]');
+  }
   function hoofdstukken(eisen) {
     var volg = [], per = {};
     eisen.forEach(function (e) { if (!per[e.hoofdstuk]) { per[e.hoofdstuk] = []; volg.push(e.hoofdstuk); } per[e.hoofdstuk].push(e); });
@@ -359,12 +369,14 @@
         '<p class="r-klein">Dit gaat over soorten aanbieders, niet over een merk. Past geen enkele aanbieder alleen, dan mag een combinatie of consortium inschrijven.</p>';
     }
     h += '<h2>3. De eisen (' + s.eisen.length + ')</h2>' + hoofdstukken(s.eisen).map(function (g) {
-      return '<h3>' + esc(g.naam) + '</h3><ol class="r-eisen">' + g.eisen.map(function (e) {
+      // Contractbijlagen heten al A t/m F; geen nummer ervoor (anders leest "4. Bijlage D" als bijlage 4).
+      var lt = g.naam === 'Bijlage' ? 'ul' : 'ol';
+      return '<h3>' + esc(g.naam === 'Bijlage' ? 'Bijlagen bij het contract' : g.naam) + '</h3><' + lt + ' class="r-eisen' + (lt === 'ul' ? ' r-bijlagen' : '') + '">' + g.eisen.map(function (e) {
         return '<li><strong>' + esc(e.titel) + '</strong>' + (e.wettelijk ? ' <em>(wettelijk verplicht)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') +
           (knoppen ? (e.extra ? terugKnop(e.id) : eisKnop(e, v.eis, 'er-r-' + e.id)) : '') +
-          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(String(p).replace(/\{\{\s*opdrachtgever\s*\}\}/g, opdrachtgever(state))) + '</p>'; }).join('') : '<span class="r-klein r-reden"><br>' + esc(eersteZin(e.reden)) + '</span>') +
+          (metTekst ? e.tekst.map(function (p) { return '<p>' + esc(vulIn(p, state, v)) + '</p>'; }).join('') : '<span class="r-klein r-reden"><br>' + esc(eersteZin(e.reden)) + '</span>') +
           '<br><span class="r-klein r-bron">Bron: ' + bronHtml(e.id, e.bron) + '</span></li>';
-      }).join('') + '</ol>';
+      }).join('') + '</' + lt + '>';
     }).join('') + (knoppen ? toevoegHtml() : '');
     if (s.afvallers.length) {
       var GROEP = { 'weggehaald': 'Weggehaald door de organisatie, met reden',  'geen-ict': 'Niet nodig omdat u geen ICT-dienst inkoopt', 'vervangen': 'Vervangen door een strengere variant van dezelfde eis', 'hoger-niveau': 'Pas nodig bij een hoger SEAL-niveau' }, per = {}, volg = [];
@@ -381,24 +393,24 @@
     h += aanpasHtml(state);
     var reg = register(state, s);
     if (reg && CS.register.KADERS) {
-      h += '<h2>Bijlage A. Eén keer vastleggen, per wet verantwoorden</h2><p class="r-klein">Dezelfde vastlegging dient voor elke verantwoording. Of een wet voor uw organisatie geldt, beoordeelt de jurist.</p><table class="r-tabel r-rijen"><tr><th>Kader</th><th>Eisen</th><th>Geldt</th></tr>' +
+      h += '<h2>Verantwoording I. Eén keer vastleggen, per wet verantwoorden</h2><p class="r-klein">Dezelfde vastlegging dient voor elke verantwoording. Of een wet voor uw organisatie geldt, beoordeelt de jurist.</p><table class="r-tabel r-rijen"><tr><th>Kader</th><th>Eisen</th><th>Geldt</th></tr>' +
         CS.register.KADERS.map(function (kd) {
           var a = (reg[kd.id] || {}).aantallen || {};
           return '<tr><td>' + esc(kd.titel) + '</td><td>' + (a.maatregel || 0) + '</td><td>' + esc(kd.geldt) + '</td></tr>';
         }).join('') + '</table>';
     }
     var gekozen = {}; s.eisen.forEach(function (e) { gekozen[e.id] = true; });
-    if (!s.geenIct) h += '<h2>Bijlage B. Koppeling met het Volwassenheidsmodel Digitale Autonomie</h2><p class="r-klein">Het model van het DACC kijkt naar het proces; deze eisen gaan over het systeem. Een proces dat op SEAL-' + v.eis +
+    if (!s.geenIct) h += '<h2>Verantwoording II. Koppeling met het Volwassenheidsmodel Digitale Autonomie</h2><p class="r-klein">Het model van het DACC kijkt naar het proces; deze eisen gaan over het systeem. Een proces dat op SEAL-' + v.eis +
       ' leunt, heeft per domein minstens volwassenheid "' + (VOLWASSEN.verwacht[v.eis] || 'midden') + '" nodig (aanname van het team).</p><table class="r-tabel r-rijen"><tr><th>Domein</th><th>Eisen in dit contract</th><th>Advies voor de organisatie</th></tr>' +
       VOLWASSEN.domeinen.map(function (d) {
         var n = d.eisen.filter(function (id) { return gekozen[id]; }).length;
         return '<tr><td>' + esc(d.naam) + '</td><td>' + n + '</td><td>' + esc(d.advies) + '</td></tr>';
       }).join('') + '</table>';
     var samen = s.eisen.filter(function (e) { return SAMEN.test(e.id); });
-    h += '<h2>Bijlage C. Samen inkopen met andere organisaties</h2><p class="r-klein">Kopen meerdere organisaties samen in, stel dan het niveau één keer vast met de onboarding (meerdere beoordelaars, overeenstemming, één indeling). Het hoogste niveau van de deelnemers telt. Deze eisen regelen dat elke deelnemer zelf kan uitstappen en de keten kan zien:</p><ul class="r-klein">' +
+    h += '<h2>Verantwoording III. Samen inkopen met andere organisaties</h2><p class="r-klein">Kopen meerdere organisaties samen in, stel dan het niveau één keer vast met de onboarding (meerdere beoordelaars, overeenstemming, één indeling). Het hoogste niveau van de deelnemers telt. Deze eisen regelen dat elke deelnemer zelf kan uitstappen en de keten kan zien:</p><ul class="r-klein">' +
       samen.map(function (e) { return '<li>' + esc(e.titel) + '</li>'; }).join('') + '</ul>';
     var lv = (CS.bijlagen || {}).levensvatbaarheid;
-    if (lv) h += '<h2>Bijlage D. Overweegt u open source?</h2><p class="r-klein">Toets dan of het project levensvatbaar is. Vaste drempels, aanname van het team:</p><ul class="r-klein">' +
+    if (lv) h += '<h2>Verantwoording IV. Overweegt u open source?</h2><p class="r-klein">Toets dan of het project levensvatbaar is. Vaste drempels, aanname van het team:</p><ul class="r-klein">' +
       lijst(lv.regels).map(function (r) { return '<li><strong>' + esc(r.naam) + '.</strong> ' + esc(r.waarom) + '</li>'; }).join('') + '</ul>';
     h += '<footer class="r-voet"><p><strong>Verantwoordelijk:</strong> ______________________ (naam, functie). Handtekening: ______________________</p>' +
       '<p>Dit rapport is gemaakt met vaste rekenregels. Geen taalmodel beslist over niveau of eisen; de regels staan leesbaar in contracten/regels/selectie.yaml en seal-formule/matrix-k-d.yaml, de eisen met hun openbare bronnen in de eisendatabase (database/eisen.sqlite en database/csv).' + (hs.sjabloon && !s.geenIct ? ' Het basissjabloon in deze opmaak: ' + esc(hs.sjabloon) + v.eis + '.docx.' : '') + ' De eisen zijn een voorstel van het team en nog niet getoetst door een jurist. Geen juridisch advies.</p><p class="r-demo">' + esc(demoRegel(state)) + '</p></footer></article>';
