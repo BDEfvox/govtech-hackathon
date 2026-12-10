@@ -1,10 +1,12 @@
 // Vormgeving van de wizard, zonder browser: schil, stylesheets, lettertype, contrast en de losse versie in dist/.
 // Draaien vanuit site/: node tests/test_vormgeving.js
 'use strict';
+var assert = require('assert');
 var fs = require('fs');
 var path = require('path');
+var H = require('./hulp');
 
-var root = path.join(__dirname, '..');
+var root = H.SITE_DIR;
 var STIJLEN = ['stijl.css', 'stijl-formulier.css', 'stijl-inhoud.css', 'stijl-paneel.css'];
 var ID_LIJST = ['titel', 'voortgang', 'stapinfo', 'bevestiging', 'fouten', 'scherm', 'knoppen', 'regelstatus',
   'opnieuw-link', 'archief-link', 'merk-link', 'naar-boven', 'inhoud'];
@@ -193,6 +195,7 @@ if (dist !== null) {
   });
 }
 
-fouten.forEach(function (f) { console.log('MISLUKT: ' + f); });
-console.log(ok + ' geslaagd, ' + fouten.length + ' mislukt');
-process.exit(fouten.length ? 1 : 0);
+H.test('vormgeving: alle ' + ok + ' controles geslaagd', function () {
+  assert.strictEqual(fouten.length, 0, fouten.join('\n  '));
+});
+H.klaar('test_vormgeving');

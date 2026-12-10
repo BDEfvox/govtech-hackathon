@@ -7,7 +7,7 @@
   var REDEN_BLOKKADE = 'Downloaden en afdrukken kan zodra het Kantoor elke toegevoegde eis op rechtmatigheid heeft beoordeeld.';
 
   function tekst(x) { return String(x == null ? '' : x).trim(); }
-  function lijst(w) { return Array.isArray(w) ? w : []; }
+  var lijst = CS.hulp.lijst;
   function context(c) {
     c = c || {};
     return { tendersoort: tekst(c.tendersoort), organisatie: tekst(c.organisatie), sealNiveau: c.sealNiveau == null ? '' : c.sealNiveau, richtlijnen: tekst(c.richtlijnen) };

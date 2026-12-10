@@ -2,19 +2,12 @@
   var CS = root.CS = root.CS || {};
   CS.schermen = CS.schermen || [];
 
-  var esc = CS.esc || function (s) {
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  };
+  var H = CS.hulp;
+  var esc = H.esc, norm = H.zonderDiakrieten, meervoud = H.meervoud;
 
   /* ------------------------------------------------------------------ */
   /* Hulpfuncties                                                        */
   /* ------------------------------------------------------------------ */
-  function norm(s) {
-    var t = String(s == null ? '' : s).toLowerCase();
-    try { t = t.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) { /* oud */ }
-    return t;
-  }
   function bewaar(app) { if (app && typeof app.bewaar === 'function') app.bewaar(); }
   function herteken(app) { if (app && typeof app.herteken === 'function') app.herteken(); }
   // Het ene ingeklapte blok per stap met alles wat secundair is. Leeg: niets tonen.
@@ -22,7 +15,6 @@
     return inhoud ? '<details class="uitklap meer" data-sleutel="' + (sleutel || 'meer') + '"' + (id ? ' id="' + id + '"' : '') + (open ? ' open' : '') + '><summary>Meer</summary>' + inhoud + '</details>' : '';
   }
   CS.meerHtml = meerHtml;
-  function meervoud(n, een, meer) { return n + ' ' + (n === 1 ? een : meer); }
 
   // Oude bewaarde state: tekst uit de oude wijzen 'beschrijven', 'woorden' en 'document' (state.invoer.tekst) komt in de richtlijnen
   // als die nog leeg zijn. Eén keer: daarna beslist alleen het vak "Richtlijnen voor deze tender".
@@ -71,9 +63,8 @@
     ];
   }
   function soortLabel(id) {
-    var l = soorten();
-    for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i].label;
-    return id || '';
+    var s = H.zoekOpId(soorten(), id);
+    return s ? s.label : (id || '');
   }
 
   /* ------------------------------------------------------------------ */
@@ -286,22 +277,6 @@
   /* ================================================================== */
   /* Scherm 0: start                                                     */
   /* ================================================================== */
-  function sealNiveaus() {
-    var n = regels().niveaus;
-    var uit = [];
-    if (n && n.length) {
-      n.forEach(function (x) { if (/^seal[0-4]$/.test(x.id)) uit.push(x); });
-      uit.sort(function (a, b) { return (a.rang || 0) - (b.rang || 0); });
-    }
-    if (uit.length) return uit;
-    return [
-      { label: 'SEAL-0', naam: 'Geen soevereiniteit', uitleg: '' },
-      { label: 'SEAL-1', naam: 'Juridische soevereiniteit', uitleg: 'EU-recht geldt formeel.' },
-      { label: 'SEAL-2', naam: 'Datasoevereiniteit', uitleg: '' },
-      { label: 'SEAL-3', naam: 'Digitale weerbaarheid', uitleg: '' },
-      { label: 'SEAL-4', naam: 'Volledige digitale soevereiniteit', uitleg: '' }
-    ];
-  }
 
   // Voorbeeldcasussen: vult de state en slaat de eerste schermen over.
   function casussenHtml() {
@@ -507,11 +482,8 @@
       rest + '</fieldset>';
   }
 
-  function zonderDiakrieten(s) {
-    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  }
   function woorden(s) {
-    return zonderDiakrieten(s).split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 4; });
+    return norm(s).split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 4; });
   }
   function voorstellen(tekst) {
     var inv = woorden(tekst), lijst = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : [];
@@ -1527,12 +1499,8 @@
       } else if (actie === 'deel') {
         try {
           var org = aankoopVan(state).organisatie.trim();
-          var blob = new Blob([CS.geheugen.exporteer(org)], { type: 'application/json' });
-          var a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = 'indeling-' + (CS.geheugen.norm(org).replace(/\s+/g, '-') || 'organisatie') + '.json';
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-          setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+          var naam = 'indeling-' + (CS.geheugen.norm(org).replace(/\s+/g, '-') || 'organisatie') + '.json';
+          H.download(naam, CS.geheugen.exporteer(org), 'application/json');
           var gs = q('#geheugen-status'); if (gs) gs.textContent = 'Het bestand is gedownload.';
         } catch (x3) { var gs2 = q('#geheugen-status'); if (gs2) gs2.textContent = 'Downloaden lukt niet.'; }
       } else if (b.hasAttribute('data-hergebruik')) {
@@ -1788,13 +1756,6 @@
     return '<div class="tabelwrap"><table class="tabel tabel--compact tabel--rustig"><thead><tr>' +
       '<th scope="col">Kolomnaam</th><th scope="col">Soort gegevens</th><th scope="col">Waarom</th></tr></thead><tbody>' +
       kols.map(function (k) { return rijHtml(k, toonBlad); }).join('') + '</tbody></table></div>';
-  }
-
-  function onbekendEerst(kols) {
-    return kols.map(function (k, i) { return { k: k, i: i }; }).sort(function (a, b) {
-      var x = a.k.soort === 'onbekend' ? 0 : 1, y = b.k.soort === 'onbekend' ? 0 : 1;
-      return x - y || a.i - b.i;
-    }).map(function (o) { return o.k; });
   }
 
   function telGegevens(state) {

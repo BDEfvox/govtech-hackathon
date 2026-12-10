@@ -115,7 +115,6 @@ table.tabel.tabel--rustig { display: block; border: 0; background: transparent; 
   margin: 0 0 var(--ruimte-xl);
 }
 .kaartenrij--een { grid-template-columns: minmax(0, 1fr); }
-.kaartenrij--breed { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
 .kaart {
   display: flex; flex-direction: column; min-width: 0; margin: 0 0 var(--ruimte-l);
   background: var(--vlak); border: 0; box-shadow: none; overflow-wrap: break-word;
@@ -139,14 +138,12 @@ table.tabel.tabel--rustig { display: block; border: 0; background: transparent; 
 .kaart__titel .label { vertical-align: .2em; }
 .kaart__inhoud { flex: 1 1 auto; min-width: 0; padding: var(--ruimte-s) var(--ruimte-l) var(--ruimte-l); }
 .kaart__inhoud > :last-child { margin-bottom: 0; }
-.kaart__voet { display: flex; flex-wrap: wrap; gap: var(--ruimte-s); margin-top: auto; padding: 0 var(--ruimte-l) var(--ruimte-l); border: 0; }
 .kaart__uitleg { margin: 0 0 var(--ruimte-m); }
 .kaart a:not(.knop) { color: var(--link-alt); }
 /* Een tabel op het grijze kaartvlak: wit vlak met grijze lijnen, anders valt hij weg. */
 .kaart table.tabel:not(.tabel--rustig) { background: var(--wit); }
 .kaart .tabel:not(.tabel--rustig) th, .kaart .tabel:not(.tabel--rustig) td { border-color: var(--vlak); }
 .kaart a:not(.knop):hover { color: var(--link-alt-hover); }
-.uitgangspunten__kop { margin: var(--ruimte-l) 0 var(--ruimte-s); }
 
 /* ============ Overzicht (uw keuzes) ============ */
 dl.overzicht { margin: 0 0 var(--ruimte-l); border-top: 1px solid var(--lijn); }
@@ -168,27 +165,6 @@ dl.overzicht { margin: 0 0 var(--ruimte-l); border-top: 1px solid var(--lijn); }
 @media (min-width: 40rem) {
   .overzicht__rij { grid-template-columns: 14rem minmax(0, 1fr) auto; align-items: baseline; }
 }
-
-/* ============ Kerncijfers en verdeelbalk ============ */
-.cijfers { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--ruimte-l); margin: 0 0 var(--ruimte-l); }
-.cijfer { padding: var(--ruimte-l); background: var(--vlak); border: 0; }
-.cijfer__getal { display: block; color: var(--koppen); font-weight: 600; font-size: var(--fs-kop); line-height: var(--lh-kop); }
-.cijfer__label { display: block; margin-top: var(--ruimte-xs); color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
-
-.balk { display: flex; width: 100%; min-height: var(--ruimte-xxl); margin: 0 0 var(--ruimte-s); background: var(--vlak); border: 0; }
-.balk__deel { flex: 1 1 0; min-width: 8px; background: var(--grijs-400); border-right: 2px solid var(--wit); }
-.balk__deel:last-child { border-right: 0; }
-.balk__deel--seal4 { background: var(--seal4); }
-.balk__deel--seal3 { background: var(--seal3); }
-.balk__deel--seal2 { background: var(--seal2); }
-.balk__deel--seal1 { background: var(--seal1); }
-.balk__deel--seal0 { background: repeating-linear-gradient(45deg, var(--wit) 0 4px, var(--grijs-300) 4px 8px); }
-.balk__deel--uitzoeken { background: repeating-linear-gradient(45deg, var(--uitzoeken-accent) 0 6px, var(--wit) 6px 12px); }
-ul.legenda, .legenda {
-  display: flex; flex-wrap: wrap; gap: var(--ruimte-xs) var(--ruimte-l); margin: 0 0 var(--ruimte-l); padding: 0; list-style: none;
-  font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift);
-}
-.legenda li { display: flex; align-items: center; gap: 8px; margin: 0; }
 
 /* ============ Uitklapper (accordeon van rijksoverheid.nl) ============
    De kleur hangt aan eigen variabelen, zodat een uitklapper op een grijs of gekleurd vlak de donkerdere linkkleur krijgt. */
@@ -282,7 +258,7 @@ ul.eisen__lijst { margin-left: 0; }
 .eis__reden { margin-top: var(--ruimte-m); }
 .eis__reden-voorstel { margin: var(--ruimte-s) 0; }
 .eis__vervalt, .eis__afvink { display: inline-flex; align-items: center; gap: 8px; }
-.eis__wet, .eis__ondergrens, .eis p.eis__wet { margin: 4px 0 0; font-weight: 600; }
+.eis__wet, .eis p.eis__wet { margin: 4px 0 0; font-weight: 600; }
 .eis__wettelijk, .eis p.eis__wettelijk { margin: 4px 0 var(--ruimte-s); }
 .eis__aftekening, .eis p.eis__aftekening { margin: 4px 0 var(--ruimte-s); color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
 .eis__groep { margin: 0; padding: var(--ruimte-l) 0 0; list-style: none; }
@@ -364,12 +340,12 @@ ul.downloads, ol.bronnen__lijst { margin-left: 0; }
 .document table { width: 100%; margin: 0 0 16px; border-collapse: collapse; font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); background: transparent; }
 .document th, .document td { overflow-wrap: anywhere; padding: 6px 8px; border: 1px solid var(--grijs-300); text-align: left; vertical-align: top; }
 .document th { background: var(--grijs-100); font-family: var(--lettertype); font-weight: 600; }
-.document .toelichting-inkoper, .document blockquote, .toelichting-inkoper {
+.document blockquote {
   margin: 12px 0; padding: 12px 16px; background: var(--vlak); border-left: 4px solid var(--hemelblauw); color: var(--tekst);
   font-family: var(--lettertype); font-style: normal; font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift);
 }
 .document blockquote::before { content: none; }
-.document .toelichting-inkoper > :last-child, .document blockquote > :last-child { margin-bottom: 0; }
+.document blockquote > :last-child { margin-bottom: 0; }
 .document a { color: var(--link-alt); }
 .conceptstempel, .document .conceptstempel {
   display: inline-block; margin: 0 0 16px; padding: 4px 12px; border: 3px solid var(--rood); background: var(--wit); color: var(--rood);
@@ -428,13 +404,11 @@ ul.casussen__lijst, .casussen__lijst {
 .profiel__voorbeeld .casussen__label { margin-right: 4px; }
 
 /* ============ Afdrukken ============ */
-.print-only { display: none; }
 @media print {
-  .print-only { display: block; }
   .print-verberg { display: none !important; }
   .document { border: 0; box-shadow: none; padding: 0; font-size: 11pt; }
-  .kaart, .melding, .cijfer, .profiel, .eis { break-inside: avoid; }
-  .label, .balk__deel, .kaart, .melding, .profiel, .casussen__label, .conceptstempel { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .kaart, .melding, .profiel, .eis { break-inside: avoid; }
+  .label, .kaart, .melding, .profiel, .casussen__label, .conceptstempel { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   details.uitklap { border-left-color: transparent; }
   details.uitklap > summary { padding: 8px 0; }
   details.uitklap > summary::before { display: none; }
@@ -448,7 +422,7 @@ ul.casussen__lijst, .casussen__lijst {
 
 /* ============ Hoog contrast (Windows) ============ */
 @media (forced-colors: active) {
-  .label, .balk__deel, .casussen__label { border: 2px solid CanvasText; }
+  .label, .casussen__label { border: 2px solid CanvasText; }
   details.uitklap > summary::before { forced-color-adjust: none; background: LinkText; }
   .downloads > li::before, .bronnen__lijst > li::before { forced-color-adjust: none; background: LinkText; }
 }

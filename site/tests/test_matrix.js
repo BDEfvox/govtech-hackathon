@@ -4,11 +4,10 @@
 var assert = require('assert');
 var path = require('path');
 var fs = require('fs');
-['tendersoorten', 'matrix-regels', 'matrix'].forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
-var CS = globalThis.CS, M = CS.matrix;
+var H = require('./hulp');
+var CS = H.laad(['hulp', 'tendersoorten', 'matrix-regels', 'matrix']), M = CS.matrix;
 var V = JSON.parse(fs.readFileSync(path.join(__dirname, 'matrix-verwachtingen.json'), 'utf-8'));
-var n = 0;
-function test(naam, f) { f(); n++; console.log('ok: ' + naam); }
+var test = H.test;
 
 test('seal(): alle combinaties K, D, ATLAS, verzwaring en vervangtijd (' + V.seal.length + ') geven dezelfde eis en streef als matrix.py', function () {
   V.seal.forEach(function (r) {
@@ -87,8 +86,7 @@ test('tabel(): 4x4 met eis en streef; K4 geeft eis 3 en streef 4', function () {
 });
 
 test('niveau.js: voorstel uit de matrix, kies nooit onder seal2 of onder het voorstel, verlaag alleen met reden', function () {
-  ['organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'selectieregels', 'selectie', 'sealformule-regels', 'sealformule', 'niveau']
-    .forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
+  H.laad(['organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'selectieregels', 'selectie', 'sealformule-regels', 'sealformule', 'niveau']);
   var N = CS.niveau;
   var st = { aankoop: { tender: 'ict-burgerzaken', organisatieGroep: 'gemeente' }, kolommen: [], zelf: {} };
   var v = N.zorg(st);
@@ -105,10 +103,10 @@ test('niveau.js: voorstel uit de matrix, kies nooit onder seal2 of onder het voo
 });
 
 test('herkenning: CS.herkenning.tender is puur en CS.tenderVoorstel blijft als alias werken', function () {
-  require(path.join(__dirname, '..', 'js', 'herkenning.js'));
+  H.laad(['herkenning']);
   assert.strictEqual(CS.herkenning.tender('Schoonmaak van onze kantoren, drie keer per week.').id, 'fac-schoonmaak');
   assert.strictEqual(CS.herkenning.tender('Wij willen graag iets nieuws.'), null);
   assert.strictEqual(CS.tenderVoorstel('Catering voor het bedrijfsrestaurant.').id, 'fac-catering');
 });
 
-console.log(n + ' tests geslaagd');
+H.klaar('test_matrix');

@@ -2,17 +2,9 @@
 var assert = require('assert');
 var fs = require('fs');
 var path = require('path');
-['organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk', 'regels', 'combinatieregels', 'indeling', 'tendersoorten', 'tenderinvoer', 'vertaler'].forEach(function (f) {
-  require(path.join(__dirname, '..', 'js', f + '.js'));
-});
-var CS = globalThis.CS, TI = CS.tenderinvoer, V = CS.vertaler, I = CS.indeling;
-var aantal = 0;
-function test(naam, fn) {
-  var p;
-  try { p = fn(); } catch (e) { console.error('MISLUKT: ' + naam + '\n  ' + (e && e.message)); process.exitCode = 1; return Promise.resolve(); }
-  return Promise.resolve(p).then(function () { aantal++; }, function (e) { console.error('MISLUKT: ' + naam + '\n  ' + (e && e.message)); process.exitCode = 1; });
-}
-var NIV = ['seal0', 'seal1', 'seal2', 'seal3', 'seal4'];
+var H = require('./hulp');
+var CS = H.laad(H.SETS.indeling.concat(['tendersoorten', 'tenderinvoer', 'vertaler']));
+var TI = CS.tenderinvoer, V = CS.vertaler, I = CS.indeling, test = H.test, NIV = H.NIV;
 function hoogste(tender, waarden) {
   var kols = TI.naarKolommen(tender, waarden).map(function (k, i) { k.id = 'k' + (i + 1); return k; });
   var s = { aankoop: { kritikaliteit: 'kern' }, kolommen: kols, verplaatsingen: {} };
@@ -135,5 +127,5 @@ Object.keys(TI.perTender).forEach(function (g) { alle = alle.concat(TI.perTender
     delete globalThis.claude;
   });
 
-  console.log(aantal + ' tests geslaagd');
+  await H.klaar('test_invoer');
 })();

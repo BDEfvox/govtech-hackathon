@@ -1,9 +1,7 @@
 (function (root) {
   var CS = root.CS = root.CS || {};
   CS.schermen = CS.schermen || [];
-  var esc = CS.esc || function (s) {
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  };
+  var H = CS.hulp, esc = H.esc;
   var ui = { team: '', org: null, naam: '', rol: '', antw: {}, ingeleverd: false, beheer: false, fouten: [], bericht: '', focus: '' };
   var ROLLEN = ['Jurist', 'CISO', 'Privacy-officer', 'Proceseigenaar', 'Inkoper', 'Anders'];
   var UITLEG = {
@@ -181,16 +179,8 @@
       deel(3, 'Vaststellen', stap === 3, zicht ? vastHtml(org) : '<p>Dit volgt na de stand.</p>');
   }
 
-  function download(naam, tekst) {
-    try {
-      var blob = new Blob([tekst], { type: 'application/json' });
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = naam;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-    } catch (e) { /* geen download mogelijk */ }
-  }
-  function bestandsnaam(s) { return String(s || 'organisatie').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'organisatie'; }
+  function download(naam, tekst) { H.download(naam, tekst, 'application/json', { stil: true }); }
+  function bestandsnaam(s) { return H.slug(s, 'organisatie'); }
 
   function standaardHtml(org) {
     var v = org.trim() ? CS.consensus.vastgesteld(org) : null;

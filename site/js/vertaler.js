@@ -3,7 +3,7 @@
   // Zet vrije tekst om naar ingevulde velden. Beslist nooit over niveau, classificatie of selectie.
   // Eerst een taalmodel (alleen na een klik, als het beschikbaar is), anders trefwoorden.
   var TIJDSLIMIET = 20000;
-  function eigen(o, s) { return Object.prototype.hasOwnProperty.call(o, s); }
+  var eigen = CS.hulp.eigen;
 
   // Streng: alleen bekende veld-id's, juiste types, keuzes uit de opties. De rest vervalt.
   function valideer(ruw, velden) {
@@ -111,5 +111,5 @@
     }, function () { return terug(); });
   }
 
-  CS.vertaler = { vertaal: vertaal, valideer: valideer, trefwoorden: trefwoorden, maakPrompt: maakPrompt, tijdslimiet: TIJDSLIMIET };
+  CS.vertaler = { vertaal: vertaal, valideer: valideer, trefwoorden: trefwoorden };
 })(typeof window !== 'undefined' ? window : globalThis);

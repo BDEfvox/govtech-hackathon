@@ -12,7 +12,7 @@
   }
   function stammen(t) {
     var uit = [], gezien = {};
-    String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).forEach(function (w) {
+    CS.hulp.zonderDiakrieten(t).split(/[^a-z0-9]+/).forEach(function (w) {
       if (w.length < 4 || STOP[w] || /^\d+$/.test(w)) return;
       var s = stam(w);
       if (!gezien[s]) { gezien[s] = 1; uit.push(s); }
@@ -80,6 +80,6 @@
     return { tenders: tenders, onderwerpen: onderwerpen };
   }
 
-  CS.aanbevelingen = { geef: geef, stammen: stammen };
+  CS.aanbevelingen = { geef: geef };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.aanbevelingen;
 })(typeof window !== 'undefined' ? window : globalThis);

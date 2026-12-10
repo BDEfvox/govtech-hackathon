@@ -3,25 +3,16 @@
   CS.schermen = CS.schermen || [];
 
   /* ---------- hulpfuncties ---------- */
-  var esc = function (s) {
-    if (CS.esc) { return CS.esc(s); }
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  };
-  var VOLGORDE = ['seal4', 'seal3', 'seal2', 'seal1', 'seal0', 'uitzoeken'];
+  var H = CS.hulp;
+  var esc = H.esc, lijstVan = H.lijst, aantalTekst = H.meervoud;
   var RANG = { seal4: 4, seal3: 3, seal2: 2, seal1: 1, seal0: 0, uitzoeken: -1 };
   var FALLBACK_LABEL = { seal4: 'SEAL-4', seal3: 'SEAL-3', seal2: 'SEAL-2', seal1: 'SEAL-1', seal0: 'SEAL-0', uitzoeken: 'Eerst uitzoeken' };
   var DISCLAIMER = 'Concept, opgesteld met behulp van AI. Nog niet getoetst door een jurist. Geen juridisch advies.';
 
   function regels() { return CS.regels || {}; }
-  function lijstVan(x) { return Array.isArray(x) ? x : []; }
 
   function niveauInfo(id) {
-    var lijst = lijstVan(regels().niveaus);
-    for (var i = 0; i < lijst.length; i++) {
-      if (lijst[i].id === id) { return lijst[i]; }
-    }
-    return { id: id, label: FALLBACK_LABEL[id] || String(id), naam: '', uitleg: '', maatregelen: null, rang: RANG[id] };
+    return H.zoekOpId(regels().niveaus, id) || { id: id, label: FALLBACK_LABEL[id] || String(id), naam: '', uitleg: '', maatregelen: null, rang: RANG[id] };
   }
   function rang(id) {
     var r = RANG[id];
@@ -34,12 +25,9 @@
     return '<span class="label label--' + esc(id) + '">' + esc(n.label) + '</span>';
   }
   function soortInfo(id) {
-    var l = lijstVan(regels().gegevenssoorten);
-    for (var i = 0; i < l.length; i++) { if (l[i].id === id) { return l[i]; } }
-    return { id: id, label: String(id || 'Onbekend'), uitleg: '' };
+    return H.zoekOpId(regels().gegevenssoorten, id) || { id: id, label: String(id || 'Onbekend'), uitleg: '' };
   }
   function soortLabel(id) { return soortInfo(id).label; }
-  function aantalTekst(n, een, meer) { return n + ' ' + (n === 1 ? een : meer); }
   function maatregelenTekst(n) {
     return typeof n === 'number' ? aantalTekst(n, 'maatregel', 'maatregelen') : 'nog niet te bepalen';
   }
@@ -47,8 +35,6 @@
     if (n === 0) { return 'Op dit niveau gelden alleen de wettelijke eisen.'; }
     return maatregelenTekst(n) + ' uit de SVB-maatregelenbibliotheek (concept)';
   }
-  function kolommenVan(state) { return lijstVan(state && state.kolommen); }
-
   /* bind: verwijdert een eerdere listener met dezelfde sleutel (koppel kan opnieuw worden aangeroepen) */
   function bind(el, sleutel, type, fn) {
     el.__csB = el.__csB || {};
@@ -64,96 +50,6 @@
       t = t.parentNode;
     }
     return null;
-  }
-
-  /* ================= SCHERM biv ================= */
-  function usedSoorten(state) {
-    var groepen = state.groepen || {};
-    var uit = [];
-    lijstVan(regels().gegevenssoorten).forEach(function (s) { if (groepen[s.id]) { uit.push(s.id); } });
-    Object.keys(groepen).forEach(function (id) { if (uit.indexOf(id) < 0) { uit.push(id); } });
-    return uit;
-  }
-
-  function voorlopigNiveau(state, soort) {
-    var groep = (state.groepen || {})[soort];
-    var res = null;
-    try {
-      res = CS.indeling.niveauVoorGroep((state.aankoop || {}).kritikaliteit, groep, soort);
-    } catch (e) { res = null; }
-    return res || { niveau: 'uitzoeken', redenen: [] };
-  }
-  function voorlopigHtml(res) {
-    var n = niveauInfo(res.niveau);
-    var h = '<p><strong>Voorlopig niveau:</strong> ' + niveauLabelHtml(res.niveau) + ' ' + esc(n.naam) + '</p>';
-    var r = lijstVan(res.redenen);
-    if (r.length) {
-      h += '<ul class="lijst">' + r.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
-    }
-    return h;
-  }
-  function statusHtml(groep) {
-    if (groep && groep.aangepast) {
-      return '<span class="label label--neutraal">Door u aangepast</span> ' +
-        '<button type="button" class="knop knop--link knop--klein" data-actie="voorstel">Terug naar voorstel</button>';
-    }
-    return '<span class="label label--neutraal">Voorstel</span>';
-  }
-  function schaalTekst(score) {
-    var l = lijstVan(regels().bivSchaal);
-    for (var i = 0; i < l.length; i++) { if (l[i].score === score) { return l[i].label; } }
-    return '';
-  }
-  function gekozenTekst(waarde) {
-    if (waarde == null) { return 'Gekozen: Weet ik niet. Deze gegevens komen bij \'Eerst uitzoeken\'.'; }
-    return 'Gekozen: ' + waarde + ' - ' + schaalTekst(waarde);
-  }
-  function schaalHtml(soort, veld, titel, uitleg, waarde) {
-    var naam = veld + '-' + soort;
-    var h = '<fieldset class="schaal" id="biv-' + esc(naam) + '">' +
-      '<legend class="keuzegroep__legenda">' + esc(titel) + '</legend>' +
-      '';
-    lijstVan(regels().bivSchaal).forEach(function (s) {
-      var tekst = s.score + ' - ' + s.label;
-      h += '<label class="schaal__optie" title="' + esc(tekst) + '" aria-label="' + esc(tekst) + '">' +
-        '<input type="radio" id="' + esc(naam) + '-' + s.score + '" name="' + esc(naam) + '" value="' + s.score + '" data-veld="' + veld + '" data-soort="' + esc(soort) + '"' +
-        (waarde === s.score ? ' checked' : '') + '><span>' + s.score + '</span></label>';
-    });
-    h += '<label class="schaal__optie" title="Weet ik niet" aria-label="Weet ik niet">' +
-      '<input type="radio" id="' + esc(naam) + '-weet-niet" name="' + esc(naam) + '" value="" data-veld="' + veld + '" data-soort="' + esc(soort) + '"' +
-      (waarde == null ? ' checked' : '') + '><span>Weet ik niet</span></label>';
-    h += '</fieldset>';
-    return h;
-  }
-  function vHtml(soort, waarde) {
-    var naam = 'v-' + soort;
-    var h = '<fieldset class="keuzegroep" id="biv-' + esc(naam) + '">' +
-      '<legend class="keuzegroep__legenda">Vertrouwelijkheid: hoe erg is het als de gegevens uitlekken?</legend>';
-    lijstVan(regels().vNiveaus).forEach(function (v) {
-      h += '<label class="radio"><input type="radio" name="' + esc(naam) + '" value="' + esc(v.id) +
-        '" data-veld="v" data-soort="' + esc(soort) + '"' + (waarde === v.id ? ' checked' : '') + '>' +
-        '<span>' + esc(v.label) + '</span>' +
-        (v.uitleg ? '<span class="radio__uitleg">' + esc(v.uitleg) + '</span>' : '') + '</label>';
-    });
-    return h + '</fieldset>';
-  }
-  function bivKaart(state, soort) {
-    var groep = state.groepen[soort] || {};
-    var info = soortInfo(soort);
-    var namen = kolommenVan(state).filter(function (k) { return k.soort === soort; });
-    var h = '<div class="kaart kaart--uitgangspunt" data-soort="' + esc(soort) + '">' +
-      '<div class="kaart__kop"><h3 class="kaart__titel">' + esc(info.label) + '</h3>' +
-      '<span data-status="1">' + statusHtml(groep) + '</span></div>' +
-      '<div class="kaart__inhoud">';
-    h += '<p class="toelichting">' + esc(aantalTekst(namen.length, 'gegeven', 'gegevens')) + ' in deze groep.</p>';
-    h += schaalHtml(soort, 'b', 'Beschikbaarheid: hoe erg is het als de gegevens er niet zijn?',
-      'Denk aan een storing of verlies van de gegevens.', groep.b == null ? null : groep.b);
-    h += schaalHtml(soort, 'i', 'Integriteit: hoe erg is het als de gegevens niet kloppen?',
-      'Denk aan fouten of onjuiste wijzigingen.', groep.i == null ? null : groep.i);
-    h += vHtml(soort, groep.v);
-    h += '</div><div class="kaart__voet" data-voorlopig="1" aria-live="polite">' +
-      voorlopigHtml(voorlopigNiveau(state, soort)) + '</div></div>';
-    return h;
   }
 
   /* ================= SCHERM indeling ================= */
@@ -186,7 +82,6 @@
   }
 
   var openVerplaats = {};
-  var uitgangspuntenOpen = true;
 
   function zorgKrit(state) {
     state.aankoop = state.aankoop || {};
@@ -211,13 +106,6 @@
   var ONBOARDING_MELDING = 'Uw organisatie heeft nog geen onboarding gedaan. Deze indeling moet eerst door juristen worden nagekeken.';
   function onboardingMelding(state) {
     return vastgesteldVan(state) ? '' : '<div class="melding melding--waarschuwing"><p>' + esc(ONBOARDING_MELDING) + '</p></div>';
-  }
-  function standaardBiv(id) { try { return CS.indeling.bivVoorstel(id); } catch (e) { return {}; } }
-  function wijktAf(g, sd) { return !!g && (g.b !== sd.b || g.i !== sd.i || g.v !== sd.v); }
-  function kritWijktAf(state) {
-    var sk = null;
-    try { sk = CS.indeling.standaardKritikaliteit(state); } catch (e) { sk = null; }
-    return !!sk && sk !== 'onbekend' && (state.aankoop || {}).kritikaliteit !== sk;
   }
 
   function kolomRij(state, e, berekendNiveau) {
@@ -290,24 +178,6 @@
     return h + '</div></div>';
   }
 
-  function vergelijkingHtml(sm, state) {
-    if (!sm || !sm.hoogste || !sm.totaal) { return ''; }
-    var hoog = niveauInfo(sm.hoogste);
-    var delen = [];
-    VOLGORDE.forEach(function (n) {
-      var aantal = (sm.perNiveau || {})[n];
-      if (!aantal || n === 'uitzoeken') { return; }
-      var inf = niveauInfo(n);
-      delen.push(aantalTekst(aantal, 'gegeven', 'gegevens') + ' ' + inf.label +
-        (typeof inf.maatregelen === 'number' ? ' (' + inf.maatregelen + ')' : ''));
-    });
-    var zonder = 'Zonder splitsing: alle ' + sm.totaal + ' gegevens onder ' + hoog.label +
-      (typeof hoog.maatregelen === 'number' ? ' met ' + hoog.maatregelen + ' maatregelen' : '') + '.';
-    var met = 'Met splitsing: ' + delen.join(', ') + '.';
-    return '<div class="melding melding--info">' +
-      '<p>' + esc(zonder) + '</p><p>' + esc(met) + '</p></div>';
-  }
-
   function matrixHtml() {
     return '<p>Wij kijken naar het soort gegevens, naar combinaties van gegevens die samen misbruik mogelijk maken en naar de afspraken van uw organisatie.</p>' +
       '<p>Dit doen wij met vaste regels. Er is geen taalmodel bij betrokken.</p>' +
@@ -323,13 +193,6 @@
     return { comps: comps, sm: sm };
   }
 
-  function splitsFeiten(f) {
-    var delen = [aantalTekst(f.contracten, 'contract', 'contracten')];
-    if (f.leveranciers > 1) { delen.push(f.leveranciers + ' leveranciers'); }
-    delen.push(lijstVan(f.gegevens).map(function (g) { return g.aantal + ' op ' + niveauInfo(g.niveau).label; }).join(', '));
-    delen.push(maatregelenTekst(f.maatregelen) + ' (SVB-bibliotheek, concept)');
-    return delen.join(', ');
-  }
   function splitsHtml(state) {
     var adv = null;
     try { adv = CS.sjabloon.splitsAdvies(state); } catch (e) { adv = null; }
@@ -540,9 +403,7 @@
   var CONTRACT_LABEL = { hoogste: 'Eén contract op het hoogste niveau dat nodig is', perceel: 'Eén contract met meerdere niveaus' };
   function tijdTekst(d) { return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   function tenderLabelVan(id) {
-    if (id === 'anders') { return 'Anders'; }
-    var l = (Array.isArray(CS.tendersoorten) ? CS.tendersoorten : []).filter(function (x) { return x.id === id; })[0];
-    return l ? (l.label || l.naam || l.id) : '';
+    return id === 'anders' ? 'Anders' : H.tenderLabel(id, '');
   }
   function kenmerkLabels(a) {
     var ids = Array.isArray(a.kenmerken) ? a.kenmerken : [];
@@ -611,19 +472,6 @@
       esc('Nieuw sjabloon gemaakt om ' + tijdTekst(m.tijd) + '. Gewijzigd: ' + m.wat + '.') + '</p></div>' : '') + '</div>';
     return h;
   }
-  function kritikaliteitLabel(id) {
-    var l = lijstVan(regels().kritikaliteit);
-    for (var i = 0; i < l.length; i++) { if (l[i].id === id) { return l[i].label; } }
-    return id || 'Niet ingevuld';
-  }
-  function bronItem(b) {
-    if (typeof b === 'string') { return '<li>' + esc(b) + '</li>'; }
-    if (!b) { return ''; }
-    var label = b.label || b.titel || b.naam || b.id || '';
-    var url = String(b.url || '');
-    var link = /^https?:\/\//i.test(url) ? ' (<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(url) + '</a>)' : '';
-    return '<li>' + esc(label) + link + '</li>';
-  }
   function groepKop(tekst, uitleg) {
     return '<li class="eis__groep"><h4 class="eis__groepkop">' + esc(tekst) + '</h4><p>' + esc(uitleg) + '</p></li>';
   }
@@ -658,7 +506,7 @@
     kopie.aanpassingen = aanp;
     var lijstE = [];
     try { lijstE = CS.sjabloon.eisen(kopie, c); } catch (e) { lijstE = []; }
-    for (var i = 0; i < lijstE.length; i++) { if (lijstE[i].id === id) { var r = lijstE[i]; r.aftekenVerberg = true; return r; } }
+    for (var i = 0; i < lijstE.length; i++) { if (lijstE[i].id === id) { return lijstE[i]; } }
     return null;
   }
   function sjabloonKaart(state, c, eerste) {
@@ -955,19 +803,14 @@
       var ctx = kantoorContext(state);
       var nieuw = CS.register.maak({ context: { organisatie: ctx.organisatie, tendersoort: ctx.tendersoort, naam: (state.aankoop || {}).naam || '', sealNiveau: r.niveau, richtlijnen: ctx.richtlijnen },
         profiel: { niveau: r.niveau, voorstel: z.voorstel == null ? null : CS.selectie.niveauVan(z.voorstel), onderbouwing: z.onderbouwing, formule: o.formule }, eisen: CS.selectie.exportRijen(r, o), kantoor: o.kantoor });
-      var oud = null;
-      try { oud = JSON.parse(root.localStorage.getItem('cs-verantwoordingsregister') || 'null'); } catch (e1) { oud = null; }
+      var oud = H.opslagLeesJson('cs-verantwoordingsregister', null);
       var reg = CS.register.samenvoegen(oud, nieuw);
-      try { root.localStorage.setItem('cs-verantwoordingsregister', JSON.stringify(reg)); } catch (e2) { /* opslag vol of uit: alleen downloaden */ }
+      H.opslagSchrijfJson('cs-verantwoordingsregister', reg);
       tekst = CS.register.exportJson(reg); soort = 'json'; naam = 'verantwoordingsregister.json';
     } else {
       tekst = soort === 'json' ? CS.selectie.exportJson(r, o) : CS.selectie.exportCsv(r, o);
     }
-    var blob = new Blob(['\ufeff' + tekst], { type: soort === 'json' ? 'application/json' : 'text/csv' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = naam;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    H.download(naam, '\ufeff' + tekst, soort === 'json' ? 'application/json' : 'text/csv');
   }
 
   // Resultaat van de vijf stappen: Word-downloads en Ons systeem zoals voorheen, de eisen uit CS.selectie.selecteer.
@@ -1387,11 +1230,7 @@
         var K = CS.kantoor, soort = kk.getAttribute('data-kantoor');
         var w = K.vanState(state);
         if (soort === 'export') {
-          var blob = new Blob([K.exportJson(w, kantoorContext(state))], { type: 'application/json' });
-          var an = document.createElement('a');
-          an.href = URL.createObjectURL(blob); an.download = 'terugkoppeling-voor-het-kantoor.json';
-          document.body.appendChild(an); an.click(); document.body.removeChild(an);
-          setTimeout(function () { URL.revokeObjectURL(an.href); }, 1000);
+          H.download('terugkoppeling-voor-het-kantoor.json', K.exportJson(w, kantoorContext(state)), 'application/json');
           return;
         }
         if (soort === 'weghalen') { kantoorForm = { soort: 'weghalen', eisId: kk.getAttribute('data-eis-id'), titel: kk.getAttribute('data-titel') }; verversStand(function () {}); return; }
