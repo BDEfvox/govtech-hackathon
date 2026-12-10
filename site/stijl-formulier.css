@@ -67,7 +67,6 @@
 /* Binnen een eis, kaart, melding of het Kantoor-formulier minder lucht boven de knoppen. */
 :is(.eis, .kaart__inhoud, .melding, .kantoor-form) .knoppenrij { margin-top: var(--ruimte-m); }
 .knoppenrij:empty { display: none; }
-.knoppenrij--klein { margin-top: var(--ruimte-s); gap: 8px 16px; }
 .knoppenrij__extra { flex-basis: 100%; margin: 0; }
 .rij { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 
@@ -161,26 +160,26 @@ fieldset.keuzegroep { margin: 0 0 var(--ruimte-xl); padding: 0; border: 0; min-w
   font-size: var(--fs-tekst); line-height: var(--lh-label); font-weight: 400; overflow-wrap: break-word;
 }
 
-/* Vakje (24 x 24). De verborgen invoer in .schaal__optie valt hier buiten. */
-input:where([type="checkbox"], [type="radio"]):not(.schaal__optie > input) {
+/* Vakje (24 x 24). */
+input:where([type="checkbox"], [type="radio"]) {
   -webkit-appearance: none; appearance: none; flex: none; display: inline-grid; place-content: center;
   width: var(--vakje); height: var(--vakje); margin: 0; padding: 0; vertical-align: top;
   border: 1px solid var(--tekst); border-radius: 0; background: var(--wit) no-repeat center / 80%; color: var(--tekst); cursor: pointer;
 }
-input[type="checkbox"]:not(.schaal__optie > input):checked {
+input[type="checkbox"]:checked {
   background-color: var(--knop); border-color: transparent;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12.5l5 5 10-11' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E");
 }
-input[type="radio"]:not(.schaal__optie > input) { border-radius: 50%; }
-input[type="radio"]:not(.schaal__optie > input)::before {
+input[type="radio"] { border-radius: 50%; }
+input[type="radio"]::before {
   content: ""; display: block; width: 12px; height: 12px; border-radius: 50%;
   box-shadow: inset 12px 12px var(--knop); transform: scale(0);
 }
-input[type="radio"]:not(.schaal__optie > input):checked::before { transform: scale(1); }
-input:where([type="checkbox"], [type="radio"]):not(.schaal__optie > input):focus-visible { outline: var(--focus); outline-offset: 3px; }
-input:where([type="checkbox"], [type="radio"]):not(.schaal__optie > input):disabled { background-color: var(--grijs-100); border-color: var(--grijs-500); cursor: not-allowed; }
-input[type="checkbox"]:not(.schaal__optie > input):disabled:checked { background-color: var(--grijs-500); }
-input[type="radio"]:not(.schaal__optie > input):disabled::before { box-shadow: inset 12px 12px var(--grijs-500); }
+input[type="radio"]:checked::before { transform: scale(1); }
+input:where([type="checkbox"], [type="radio"]):focus-visible { outline: var(--focus); outline-offset: 3px; }
+input:where([type="checkbox"], [type="radio"]):disabled { background-color: var(--grijs-100); border-color: var(--grijs-500); cursor: not-allowed; }
+input[type="checkbox"]:disabled:checked { background-color: var(--grijs-500); }
+input[type="radio"]:disabled::before { box-shadow: inset 12px 12px var(--grijs-500); }
 
 /* Label met vakje: hele label klikbaar, uitleg onder de labeltekst. */
 label.radio, label.vinkje {
@@ -194,29 +193,6 @@ label.radio > :not(input), label.vinkje > :not(input) { grid-column: 2; min-widt
 .radio__tekst { display: flex; flex-direction: column; gap: 4px; }
 .radio__uitleg { margin: 4px 0 0; }
 .radio__tekst > .radio__uitleg { margin-top: 0; }
-
-/* ============ 4. Schaal 1 t/m 5 en "Weet ik niet" ============ */
-.schaal { display: flex; flex-wrap: wrap; align-items: stretch; row-gap: 12px; min-width: 0; margin: 0 0 var(--ruimte-xl); padding: 0; border: 0; }
-.schaal > legend { float: left; width: 100%; }
-.schaal > legend + * { clear: both; }
-.schaal__optie { position: relative; display: block; flex: 1 1 0; min-width: 44px; margin: 0 0 0 -1px; cursor: pointer; }
-.schaal__optie:first-of-type { margin-left: 0; }
-.schaal__optie > input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.schaal__optie > span {
-  display: flex; align-items: center; justify-content: center; height: 100%; min-height: var(--knop-middel); padding: 8px;
-  border: 1px solid var(--knop); background: var(--wit); color: var(--knop); text-align: center;
-  font-size: var(--fs-tekst); line-height: var(--lh-label); font-weight: 400;
-}
-.schaal__optie:hover > input:not(:checked) + span { background: var(--grijs-100); }
-.schaal__optie > input:checked + span { background: var(--knop); color: var(--knop-tekst); }
-.schaal__optie > input:focus-visible + span { position: relative; z-index: 1; outline: var(--focus); outline-offset: 3px; }
-/* "Weet ik niet": los ghost-vak. Herkend aan de klasse of aan de lege waarde. */
-.schaal__optie--onbekend, .schaal__optie:has(> input[value=""]) { flex: 0 0 auto; margin-left: 16px; }
-.schaal__optie--onbekend > span, .schaal__optie:has(> input[value=""]) > span { padding: 8px 16px; white-space: nowrap; }
-.schaal__uitleg { flex: 1 1 100%; width: 100%; margin: 0; color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
-.schaal > .veld__hint { flex: 1 1 100%; margin: 0; }
-.schaal > .veld__fout { flex: 1 1 100%; }
-.kaart--uitgangspunt .schaal__optie--onbekend, .kaart--uitgangspunt .schaal__optie:has(> input[value=""]) { flex: 1 1 100%; margin-left: 0; }
 
 /* ============ 5. Zoeklijst (combobox) ============ */
 .zoeklijst { position: relative; }
@@ -338,24 +314,8 @@ details.catalogus__domein > .catalogus__items:empty { padding-top: 0; }
 .bestandskaart > * + * { margin-top: var(--ruimte-s); }
 .bestandskaart__naam { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 
-/* Keuzetegels: grote keuzes met een vakje links boven. */
-.keuzetegels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--ruimte-m); margin: 0 0 var(--ruimte-xl); }
-label.keuzetegel {
-  position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; margin: 0;
-  padding: var(--ruimte-l) var(--ruimte-l) var(--ruimte-l) calc(var(--ruimte-l) + var(--vakje) + 12px);
-  background: var(--wit); border: 1px solid var(--rand-invoer); border-radius: 0; cursor: pointer; overflow-wrap: break-word;
-}
-label.keuzetegel:hover { border-color: var(--knop); }
-label.keuzetegel > input { position: absolute; top: calc(var(--ruimte-l) + 1px); left: var(--ruimte-l); }
-label.keuzetegel > span:first-of-type { color: var(--tekst); font-size: var(--fs-tekst); line-height: var(--lh-label); font-weight: 600; }
-label.keuzetegel > span + span, label.keuzetegel .radio__uitleg { color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); font-weight: 400; }
-label.keuzetegel:has(input:checked), label.keuzetegel.keuzetegel--gekozen { border-color: var(--knop); background: var(--tint-info); box-shadow: inset 0 0 0 1px var(--knop); }
-label.keuzetegel:has(input:focus-visible) { outline: var(--focus); outline-offset: 3px; }
-label.keuzetegel > input:focus-visible { outline: 0; }
-.bron__tegels { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
-
 /* ============ 8. Bronnen, plakvak, kolomvoorbeeld ============ */
-.bron__stappen, .plak__stappen { margin-bottom: var(--ruimte-m); }
+.bron__stappen { margin-bottom: var(--ruimte-m); }
 .bron__query { margin: 0 0 var(--ruimte-m); }
 .bron__querykop { margin: 0 0 4px; font-weight: 600; }
 .bron__code {
@@ -369,9 +329,7 @@ label.keuzetegel > input:focus-visible { outline: 0; }
 .bron__eerder > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0; padding: 12px 0; border-bottom: 1px solid var(--lijn); }
 .bron__geheugen .rij { margin-bottom: var(--ruimte-m); }
 
-.plak { margin: var(--ruimte-l) 0; }
 textarea.plak__vak, :where(.inhoud) textarea.plak__vak { font-family: var(--lettertype-code); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); }
-.plak__voorbeeld { margin: 0 0 var(--ruimte-m); }
 
 .kolomvoorbeeld { margin: 0 0 var(--ruimte-l); }
 .kolomvoorbeeld__kop { margin: 0 0 4px; font-weight: 600; }
@@ -394,28 +352,26 @@ textarea.plak__vak, :where(.inhoud) textarea.plak__vak { font-family: var(--lett
 @media (max-width: 30rem) {
   .knoppenrij .knop:not(.knop--link) { width: 100%; }
   .zoeklijst__opties { grid-template-columns: minmax(0, 1fr); }
-  .schaal__optie--onbekend, .schaal__optie:has(> input[value=""]) { flex: 1 1 100%; margin-left: 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .knop { transition: background-color .12s, color .12s, border-color .12s; }
   .knop--pijl .pijl, .zoeklijst > .rij > .knop--pijl::before { transition: transform .15s; }
-  input[type="radio"]:not(.schaal__optie > input)::before { transition: transform .12s ease-in-out; }
+  input[type="radio"]::before { transition: transform .12s ease-in-out; }
   details.catalogus__domein > summary::before { transition: transform .2s; }
-  .schaal__optie > span, .chip__weg, label.keuzetegel { transition: background-color .12s, border-color .12s; }
+  .chip__weg { transition: background-color .12s, border-color .12s; }
 }
 
 @media (forced-colors: active) {
-  input:where([type="checkbox"], [type="radio"]):not(.schaal__optie > input) { -webkit-appearance: auto; appearance: auto; background-image: none; }
-  input[type="radio"]:not(.schaal__optie > input)::before { display: none; }
+  input:where([type="checkbox"], [type="radio"]) { -webkit-appearance: auto; appearance: auto; background-image: none; }
+  input[type="radio"]::before { display: none; }
   .knop { border: 1px solid ButtonText; }
   .knop--link { border-color: transparent; }
-  .knop[aria-pressed="true"], button[aria-pressed="true"], .schaal__optie > input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .knop[aria-pressed="true"], button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   details.catalogus__domein > summary::before { forced-color-adjust: none; background: LinkText; }
   .chip__weg::before { forced-color-adjust: none; background: ButtonText; }
   .zoeklijst > .rij > .knop--pijl::before { forced-color-adjust: none; background: ButtonText; }
   .knop[disabled], .knop[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
-  label.keuzetegel:has(input:checked), label.keuzetegel.keuzetegel--gekozen { border-width: 3px; }
 }
 
 @media print {
