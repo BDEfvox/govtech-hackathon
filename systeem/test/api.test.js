@@ -48,8 +48,8 @@ const oordeelPad = (m, v) => `/api/meetbaar/${m.id}/voorstellen/${encodeURICompo
 // ---------------------------------------------------------------------------------------------
 // selectieUitIds en data/clausules.json
 
-test('selectieUitIds geeft met de 72 ids dezelfde gekozen clausules als selecteer.py', () => {
-  equal(IDS.length, 72);
+test('selectieUitIds geeft met de 78 ids dezelfde gekozen clausules als selecteer.py', () => {
+  equal(IDS.length, 78);
   const s = selectieUitIds(clausules, { ...selectie.invoer, gekozen: [...IDS].reverse(), afvallers: selectie.afvallers });
   // selecteer.py voegt per gekozen clausule velden toe die uit de kern- en vormregels in contracten/ komen en niet in
   // data/clausules.json staan (kern, kern_reden, vorm, verband, letop, opmerking); selectieUitIds kan en hoeft die niet te kennen.
@@ -102,7 +102,7 @@ test('hele ronde: aanmaken, ophalen, oordeel, profiel en PvE in drie formaten', 
   const m = nieuw.data;
   velden(m, { id: 'mb_test1', mock: true });
   match(m.mockUitleg, /^MOCK/);
-  velden(m, { 'telling.clausules': 72, 'telling.openPlekken': 87, 'casus.voorbeeld': false });
+  velden(m, { 'telling.clausules': 78, 'telling.openPlekken': 91, 'casus.voorbeeld': false });
   // bestuurslaag komt aan in de aanbestedingsfeiten
   ok(m.clausules.some((c) => c.openPlekken.some((p) => p.waarde === 'GIBIT 2025' && p.herkomst === 'invoer inkoper')));
   equal(m.spoor, undefined);
@@ -327,7 +327,7 @@ function telMock() {
   return { telling, provider: { ...mock, async beslis(v) { telling.beslis++; return mock.beslis(v); } } };
 }
 
-test('metis-clausules: drie aanroepen voor 72 clausules en 38 afvallers, daarna niets meer, en opnieuw begint over', async () => {
+test('metis-clausules: drie aanroepen voor 78 clausules en 38 afvallers, daarna niets meer, en opnieuw begint over', async () => {
   equal(MAX_METIS_PER_VERZOEK, 40);
   const { provider, telling } = telMock();
   const { vraag, deps } = maakTestApi({ provider, nu: tikkendeKlok() });
@@ -341,20 +341,20 @@ test('metis-clausules: drie aanroepen voor 72 clausules en 38 afvallers, daarna 
   equal(een.status, 200, een.body);
   equal(telling.beslis, 40);
   velden(een.data, {
-    'metisClausules.voortgang': { gedaan: 40, totaal: 72, klaar: false },
+    'metisClausules.voortgang': { gedaan: 40, totaal: 78, klaar: false },
     'metisAfvallers.voortgang': { gedaan: 0, totaal: 38, klaar: false },
-    metisVoortgang: { gedaan: 40, totaal: 110, klaar: false },
+    metisVoortgang: { gedaan: 40, totaal: 116, klaar: false },
   });
   const twee = await vraag('POST', pad, {});
   equal(telling.beslis, 80, 'de laatste 32 clausules en 8 afvallers');
   velden(twee.data, {
-    'metisClausules.voortgang': { gedaan: 72, totaal: 72, klaar: true },
-    metisVoortgang: { gedaan: 80, totaal: 110, klaar: false },
+    'metisClausules.voortgang': { gedaan: 78, totaal: 78, klaar: true },
+    metisVoortgang: { gedaan: 80, totaal: 116, klaar: false },
   });
   const drie = await vraag('POST', pad);
-  equal(telling.beslis, 110);
+  equal(telling.beslis, 116);
   velden(drie.data, {
-    metisVoortgang: { gedaan: 110, totaal: 110, klaar: true }, 'metisClausules.aanroepen': 72, 'metisAfvallers.aanroepen': 38,
+    metisVoortgang: { gedaan: 116, totaal: 116, klaar: true }, 'metisClausules.aanroepen': 78, 'metisAfvallers.aanroepen': 38,
     'metisAfvallers.overgeslagen': 31,
   });
   ok(drie.data.clausules.every((c) => c.signalen.bron === 'mock'));
@@ -364,22 +364,22 @@ test('metis-clausules: drie aanroepen voor 72 clausules en 38 afvallers, daarna 
 
   const vier = await vraag('POST', pad, { opnieuw: false });
   equal(vier.status, 200);
-  equal(telling.beslis, 110);
+  equal(telling.beslis, 116);
   deepEqual(vier.data, drie.data, 'ook de tijd van bijwerken verandert niet');
   equal(deps.opslag.rijen.get(m.id).bijgewerkt, drie.data.bijgewerkt);
 
   const opnieuw = await vraag('POST', pad, { opnieuw: true });
-  equal(telling.beslis, 150);
-  velden(opnieuw.data.metisClausules, { voortgang: { gedaan: 40, totaal: 72, klaar: false }, aanroepen: 40 });
+  equal(telling.beslis, 156);
+  velden(opnieuw.data.metisClausules, { voortgang: { gedaan: 40, totaal: 78, klaar: false }, aanroepen: 40 });
   equal(opnieuw.data.log.filter((s) => s.actie === 'clausule').length, 40);
-  deepEqual(opnieuw.data.metisVoortgang, { gedaan: 40, totaal: 110, klaar: false });
+  deepEqual(opnieuw.data.metisVoortgang, { gedaan: 40, totaal: 116, klaar: false });
   equal(opnieuw.data.metisAfvallers.aanroepen, 0, 'de oude uitkomsten van de afvallers zijn ook weg');
   ok(opnieuw.data.selectie.afvallers.every((a) => !a.metis));
   equal(opnieuw.data.log.filter((s) => s.actie === 'afvaller').length, 0);
   await vraag('POST', pad);
   const klaar = await vraag('POST', pad);
   equal(klaar.data.metisVoortgang.klaar, true);
-  equal(telling.beslis, 220);
+  equal(telling.beslis, 232);
 
   const pve = (await vraag('GET', `/api/meetbaar/${m.id}/pve`)).data;
   ok(pve.clausules.every((c) => typeof c.metis.maas === 'number' && Array.isArray(c.metisVlaggen)));
@@ -413,8 +413,8 @@ test('metis-clausules: wat een andere Worker-instantie tijdens de Metis-stap bew
   equal(tussendoor, null, 'de andere instantie heeft tijdens de stap geschreven');
   equal(een.data.voorstellen.find((v) => v.id === vid).beoordeling.status, 'akkoord', 'het oordeel blijft staan');
   equal(een.data.profiel[doel].niveau, 4, 'de profielwijziging blijft staan');
-  // totaal = 72 clausules + 38 afvallers van de bibliotheek van 141 eisen, zoals in de test hierboven (110)
-  deepEqual(een.data.metisVoortgang, { gedaan: 40, totaal: 110, klaar: false });
+  // totaal = 78 clausules + 38 afvallers van de bibliotheek van 147 eisen, zoals in de test hierboven (116)
+  deepEqual(een.data.metisVoortgang, { gedaan: 40, totaal: 116, klaar: false });
   equal(een.data.clausules.filter((c) => c.signalen).length, 40, 'en de uitkomsten van Metis ook');
   equal(een.data.metisClausules.aanroepen, 40);
   const nrs = een.data.log.map((s) => s.nr);
@@ -427,7 +427,7 @@ test('metis-clausules: wat een andere Worker-instantie tijdens de Metis-stap bew
 
   // Zonder iemand tussendoor gaat de volgende stap gewoon verder vanaf het bewaarde resultaat.
   const twee = await vraag('POST', pad);
-  deepEqual(twee.data.metisVoortgang, { gedaan: 80, totaal: 110, klaar: false });
+  deepEqual(twee.data.metisVoortgang, { gedaan: 80, totaal: 116, klaar: false });
   equal(twee.data.voorstellen.find((v) => v.id === vid).beoordeling.status, 'akkoord');
 
   // Opnieuw beginnen terwijl iemand een oordeel wijzigt: oude Metis-stappen weg, het nieuwe oordeel blijft.
@@ -435,7 +435,7 @@ test('metis-clausules: wat een andere Worker-instantie tijdens de Metis-stap bew
   const opnieuw = await vraag('POST', pad, { opnieuw: true });
   equal(opnieuw.status, 200, opnieuw.body);
   equal(opnieuw.data.voorstellen.find((v) => v.id === vid).beoordeling.status, 'afgewezen');
-  deepEqual(opnieuw.data.metisVoortgang, { gedaan: 40, totaal: 110, klaar: false });
+  deepEqual(opnieuw.data.metisVoortgang, { gedaan: 40, totaal: 116, klaar: false });
   equal(opnieuw.data.log.filter((s) => s.actie === 'clausule').length, 40);
   equal(opnieuw.data.log.filter((s) => s.actie === 'afvaller').length, 0);
   ok(opnieuw.data.selectie.afvallers.every((a) => !a.metis && (!a.signalen || a.signalen.bron === 'niet-gedraaid')), 'de oude kansen van de afvallers zijn weg');

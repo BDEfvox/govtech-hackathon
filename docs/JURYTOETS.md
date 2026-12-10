@@ -1,23 +1,23 @@
 # Toets stap 03 tegen de jurycriteria
 
-Stand 10 december 2026, `b5789ef`. De pitch en inzending gebruiken [de actieve demo](../sites/README.md). De Python-generator maakt de uitgewerkte casusdocumenten met eigen invoer. De criteria komen uit `docs/judging-criteria.md` van de challenge.
+Stand 9 december 2026, avond. Criteria uit `docs/judging-criteria.md` van de challenge-repository. Per criterium: waar het bewijs staat, en wat nog open is. Eerlijk: wat gemeten is staat als gemeten, wat een aanname is staat als aanname.
 
 ## Must
 
 | # | Criterium | Bewijs | Stand |
 |---|---|---|---|
-| M1 | Eisenset uit SEAL-niveau en scope, op minstens twee casussen met andere scope | In de demo krijgen BAG en GGD Hollands Noorden allebei SEAL-2 en een andere set van 68 en 62 eisen. De Python-generator geeft voor die casussen 66 en 62 eisen. | Getest in [de demo](../sites/demo/tests/test_eisenrapport.js) en [Python](../contracten/regels/test_selectie.py). |
-| M2 | Elke gekozen eis herleidbaar naar een openbare bron | De demo toont een bronlink per gekozen eis. De bibliotheek telt 141 eisen. | Getest in [de demo](../sites/demo/tests/test_eisenrapport.js). Of alle links nog werken is **niet nagegaan**. |
-| M3 | Reden bij elke eis die afvalt | Het demoverslag en de export tonen de afvallers met reden. De Python-selectie legt per afvaller regel en reden vast. | Getest in [de demo](../sites/demo/tests/test_eisenrapport.js) en [Python](../contracten/regels/test_selectie.py). |
+| M1 | Werkende tool: eisenset uit SEAL-niveau en scope, op minstens twee casussen met andere scope | `contracten/regels/selecteer.py`; vier casussen in `contracten/casussen/`. BAG en GGD Hollands Noorden hebben allebei SEAL-2 en krijgen een andere set (66 tegen 62 eisen, andere ids); test `test_zelfde_seal_andere_scope_andere_eisenset`. Website: route "Ik weet het niveau al" geeft dezelfde aantallen. | Voldoet. Demo of opname nog maken. |
+| M2 | Elke gekozen eis herleidbaar naar een openbare bron | `eisen.yaml`: 141 van 141 eisen hebben een veld `bron`; de casusbestanden tonen per eis id, verband en reden. | Voldoet. Een deel van de bronnen verwijst naar eigen teamdocumenten (redteam) naast de wetstekst; die documenten staan in de repo. |
+| M3 | Reden bij elke eis die afvalt | Elke afvaller heeft regel en reden (test `test_elke_afvaller_heeft_reden_in_alle_combinaties`). Casusbestanden tonen ze per groep. Afvallers van een andere tendersoort staan samengevat, met reden per eis in `eisen.yaml`. | Voldoet. |
 | M4 | Selectieregels leesbaar zonder UI, geen beslissing in een prompt | `selectie.yaml` (R-NIVEAU, R-KERN, R-TENDER, R-SCOPE, R-OMVANG, R-DATASOORT, R-VOORWAARDE) en `selecteer.py`; test `test_zonder_taalmodel_deterministisch`. | Voldoet. |
-| M5 | Open source, openbare repo, gelinkt in Alkemio | `LICENSE` (MIT) voor code, `LICENSE-docs` (CC BY 4.0) voor regels en documentatie. | **Open:** de repository is op 10 december om 10:50 nog privé. Openbaar maken en de link in Alkemio indienen beslist het team. Zie [de inleverchecklist](../pitch/INLEVERING.md). |
+| M5 | Open source, openbare repo, gelinkt in Alkemio | `LICENSE` (MIT) voor code, `LICENSE-docs` (CC BY 4.0) voor regels en documentatie. | **Open:** de repository is nog privé en het werk staat op branches. Openbaar maken en mergen beslist het team. |
 
 ## Should
 
 | # | Criterium | Bewijs | Stand |
 |---|---|---|---|
-| S1 | Werkt voor verschillende soorten inkoop | De demo bevat de vier aangeleverde casussen en twee extra voorbeelden. Zie de tabel hieronder. | De [demotest](../sites/demo/tests/test_voorbeelden.js) controleert het niveau en aantal eisen per voorbeeld. |
-| S2 | Bruikbaar voor niet-technische gebruikers, ongeveer vijf minuten | [De demo](../sites/demo/dist/index.html) opent zonder server. | Getest met gesimuleerde gebruikers. Een meting met echte gebruikers is **niet nagegaan**. |
+| S1 | Werkt voor verschillende soorten inkoop | Alle vier aangeleverde casussen: SaaS-module, licenties via reseller, hosting van 126 applicaties, vervanging van één applicatie met bijzondere gegevens. | Voldoet. Niveau per casus is een aanname van het team. |
+| S2 | Bruikbaar voor niet-technische gebruikers, ongeveer vijf minuten | Website zonder server (`sites/wizard/dist/index.html`). | Niet gemeten met echte gebruikers. |
 | S3 | Dekking naast de DACC-bibliotheek | Niet zelf te toetsen: de DACC-bibliotheek is de controlelijst van de jury en is bewust niet gebruikt. | Jury toetst. |
 | S4 | Past bij GIBIT, VNG-cloudhandreiking, EU Cloud Sovereignty Framework; wettelijke ondergrens | SEAL-niveaus volgen het EU Cloud Sovereignty Framework; wettelijk-altijd-eisen vallen nooit af op scope (test `test_wettelijk_altijd_valt_nooit_af_op_scope_datasoort_of_voorwaarde`). | Inhoudelijk niet door een jurist getoetst. |
 | S5 | Bibliotheek en regels los van de interface onderhoudbaar | Regels in YAML; `maak_casussen.py` schrijft de casussen opnieuw; een wijziging in `selectie.yaml` of `eisen.yaml` verandert de uitkomst en de tests laten zien welke (bijv. `test_kern_patronen_vangen_nieuwe_eisen_automatisch`). | Voldoet. |
@@ -28,8 +28,8 @@ Stand 10 december 2026, `b5789ef`. De pitch en inzending gebruiken [de actieve d
 |---|---|---|
 | X1 | Taalmodel beslist | Selectie is deterministisch; een taalmodel mag alleen helpen zoeken. |
 | X2 | Leveranciers uitsluiten zonder proportionele onderbouwing | Test `test_markt_beperkende_geschiktheidseis_op_seal_3_4_nooit_knockout_zonder_motivering`. |
-| X3 | Alle eisen van een niveau tonen | Vaste regels kiezen een deel van de 141 eisen. Het zaaksysteem in de demo krijgt 72 eisen en 69 afvallers met reden. |
-| X4 | Autonomy washing | De demo werkt met de eigen matrix K × D versie 2. Die heeft vloer SEAL-2 en geeft alleen bij D4 een harde eis SEAL-4. Zie de verdeling hieronder. |
+| X3 | Alle eisen van een niveau tonen | Per casus valt 44 tot 56 procent van de bibliotheek af, met reden. |
+| X4 | Autonomy washing | Niveau per casus is gemotiveerd; BAG en GGD HN blijven op SEAL-2, niets op SEAL-4. |
 | X5 | Niet reproduceerbaar | `python3 contracten/regels/maak_casussen.py` geeft byte-gelijke Markdown én, sinds 10 december, byte-gelijke Word-bestanden (vaste datum in het archief; test `test_docx_export_byte_gelijk`). Tests in `contracten/regels/`. |
 
 ## Export
@@ -38,7 +38,7 @@ Stand 10 december 2026, `b5789ef`. De pitch en inzending gebruiken [de actieve d
 
 ## Wat de forensische casus laat zien
 
-De Python-generator kiest voor deze casus 79 eisen op SEAL-3. De actieve demo kiest voor het voorbeeld forensische geneeskunde 63 eisen op SEAL-3. Zie [de gegenereerde casus](../README.md) en [de demotest](../sites/demo/tests/test_voorbeelden.js). In de Python-casus is het niveau een aanname op basis van bijzondere persoonsgegevens en een wettelijke taak. Offline werken in een cellencomplex is een functionele eis; gegevens staan dan tijdelijk op het apparaat, en de eis voor versleuteling en sleutelbeheer (`versleuteling-3`) blijft staan. Specifieke eisen voor offline opslag op het apparaat zitten nog niet in de bibliotheek. Meerdere GGD'en gebruiken de applicatie: de exit-eisen zijn kern-eisen en vallen niet af, wat gezamenlijk inkopen en gezamenlijk uittreden ondersteunt.
+SEAL-3 (aanname: bijzondere persoonsgegevens, wettelijke taak). 79 eisen gekozen, waarvan 35 kern-eisen. Offline werken in een cellencomplex is een functionele eis; gegevens staan dan tijdelijk op het apparaat, en de eis voor versleuteling en sleutelbeheer (`versleuteling-3`) blijft staan. Specifieke eisen voor offline opslag op het apparaat zitten nog niet in de bibliotheek. Meerdere GGD'en gebruiken de applicatie: de exit-eisen zijn kern-eisen en vallen niet af, wat gezamenlijk inkopen en gezamenlijk uittreden ondersteunt.
 
 ## Bonus
 
@@ -46,40 +46,67 @@ De Python-generator kiest voor deze casus 79 eisen op SEAL-3. De actieve demo ki
 |---|---|---|---|
 | C1 | Levensvatbaarheid open source | `levensvatbaarheid/beoordeel.py`, `regels.json` (vaste drempels), drie voorbeelden in `levensvatbaarheid/voorbeelden/`; ook als bijlage B in het printrapport. | Voldoet. Drempels zijn een aanname van het team. |
 | C2 | Koppeling Volwassenheidsmodel DACC | Samengevoegd via PR 27. | Voldoet als koppeling; niet door DACC getoetst. |
-| C3 | Meerdere organisaties tegelijk | PR 56 voegde regels en uitvoer voor gezamenlijke inkoop toe in `gezamenlijk/`. | Zie [de code en voorbeelden](../gezamenlijk/). |
-| C4 | Vertaling classificatietoets naar K1–K4 en D1–D4 | Onze [eigen matrix K × D](../seal-formule/matrix-k-d.yaml) is openbaar. De DACC-matrix is niet openbaar en is niet gebruikt. | De demo gebruikt versie 2. Correcties op de soortentabel staan open. Zie [open punten](open-punten.md#3-k-en-d-waarden-die-fout-zijn). |
+| C3 | Meerdere organisaties tegelijk | Exit-eisen zijn kern-eisen (forensische casus, meerdere GGD'en); consensus bij classificeren (`sites/wizard/tests/test_consensus.js`). | Deels: geen aparte uitvoer voor gezamenlijke inkoop. |
+| C4 | Vertaling classificatietoets naar K1-K4 en D1-D4 | Eigen matrix en vaste K- en D-tabel per soort: `seal-formule/MATRIX-K-D.md`, `seal-formule/kd-per-soort.yaml`. Niets uit de niet-openbare DACC-matrix. | Voorstel; definities wachten op het team. |
 | C5 | Landingsplaatsen per SVB-profiel | `docs/landingszones.md` (PR 25). | Voldoet. |
-| C6 | Eén keer vastleggen, meerdere keren verantwoorden | De actieve demo gebruikt `sites/demo/js/register.js` voor de verantwoording. | De [rapporttest](../sites/demo/tests/test_eisenrapport.js) controleert de weergave. |
+| C6 | Eén keer vastleggen, meerdere keren verantwoorden | `sites/wizard/js/register.js` (Cbw/NIS2, Wwke, AVG, bestuursrapportage), `sites/wizard/tests/test_register.js`; bijlage A in het printrapport. | Voldoet. |
 
-## De zes voorbeelden in de actieve demo
+## Meting 10 december 2026, 00:45
 
-| Voorbeeld | SEAL-eis | Eisen gekozen / afgevallen |
+Gemeten op `main` (90c8300) plus concept-PR 40 (site en rapporten) en PR 41 (deck).
+
+- 45 van 45 Python-tests in `contracten/regels/` slagen; alle `sites/wizard/tests/test_*.js` slagen.
+- Deck en pitchtekst (PR 41): alleen verwijzingen naar de DACC-matrix ("niet gebruikt"), geen inhoud.
+- **Gat in de demo (PR 40):** het printrapport van de ambtenaarsite toont geen bron per eis en geen afgevallen eisen met reden, terwijl `CS.selectie.selecteer` beide levert (`sites/wizard/js/eenvoudig.js`, functies `eisenlijst` en het rapport, hoofdstuk 4). M2 en M3 zijn in de repo voldaan (casussen, `eisen.yaml`), maar niet in wat de jury bij de demo ziet. Doorgegeven aan de Front-end-thread; alleen uitvoer, geen nieuwe invoer. **Gedicht 10 december, 01:10** in de demo-site (PR 46, commit 779855b): bron per eis en een hoofdstuk "Eisen die niet gelden" met reden, op het scherm, in het printrapport en in Word. Let op: in de demo komt GGD HN met de K×D-matrix op SEAL-3 uit; het M1-bewijs (twee casussen met SEAL-2, andere eisenset) geldt voor `selecteer.py` en de casusbestanden.
+- **Open, alleen het team:** de repository is privé. Openbaar maken en PR 40 en 41 mergen kan alleen Octavian.
+
+## Meting 10 december 2026, 01:15
+
+Gemeten op `main` (6b27e4c) plus deze toets (PR 43). Demo-site: concept-PR 46 (synthese van de site na de gebruikerstest, met matrix K x D).
+
+- 139 van 139 Python-tests in `contracten/regels/` en `seal-formule/test_bereken.py` slagen.
+- **M2, risico:** 14 van 141 eisen in `eisen.yaml` hebben alleen eigen teamdocumenten (redteam) als bron (onder meer `antiomzeiling`, `telemetrie`, `toegang`, `sancties`, `overdracht`). Geen enkele bron heeft een link. Doorgegeven aan Zakelijk: openbare bron en link per eis toevoegen.
+- **Demo:** M2 en M3 moeten ook zichtbaar zijn in scherm en printrapport van de demo; doorgegeven aan de site-thread met acht punten.
+- **S2:** dertig gesimuleerde gebruikers lopen de demo door (aparte thread); uitkomst volgt.
+- Waarin we verschillen van de bestaande hulpmiddelen en van andere teams: [DIFFERENTIATIE.md](DIFFERENTIATIE.md).
+- **Alleen het team:** repository openbaar maken, PR's mergen, link en teamnaam in Alkemio.
+
+## Meting 10 december 2026, 01:45
+
+Demo: `sites/demo/` op `main` (PR 46). Zes voorbeelden met één klik (`index.html#voorbeeld=...`).
+
+| Voorbeeld | Niveau | Eisen gekozen / afgevallen |
 |---|---|---|
-| Zaaksysteem Den Haag (`ict-zaak`) | SEAL-3, streef SEAL-4 (K2 × D3) | 72 / 69 |
-| Inlogbeheer ministerie (`ict-iam`) | SEAL-3, streef SEAL-4 (K3 × D3) | 70 / 71 |
-| Forensische geneeskunde GGD (`soc-ggd`) | SEAL-3, streef SEAL-4 (K3 × D3) | 63 / 78 |
-| Hosting en applicatiebeheer HenT Amsterdam (`ict-datacenter`) | SEAL-3, streef SEAL-4 (K3 × D3) | 71 / 70 |
-| BAG Purmerend (`ict-saas`) | SEAL-2 | 68 / 73 |
-| Standaardsoftware GGD Hollands Noorden (`ict-werkplek`) | SEAL-2 | 62 / 79 |
+| Nieuw zaaksysteem (Den Haag) | SEAL-3 | 72 / 69 |
+| Inlogbeheer ministerie | SEAL-3 | 70 / 71 |
+| Forensische geneeskunde GGD | SEAL-3 | 63 / 78 |
+| Hosting en applicatiebeheer | SEAL-3 | 71 / 70 |
+| BAG-applicatie als dienst | SEAL-2 | 68 / 73 |
+| Standaardsoftware via reseller (GGD HN) | SEAL-2 | 62 / 79 |
 
-De pitch toont het zaaksysteem. 72 eisen passen en 69 vallen af. In de eerste selectie vallen er 31 af op niveau. Ze passen pas op een hoger niveau of zijn vervangen door een strengere variant. De overige 38 vallen af op het soort inkoop. Het rapport geeft bij sommige afvallers ook het soort inkoop als reden. De demo toont bronnen en afvallers met reden. Op de eenvoudige site werd dit toegevoegd in `71d458d`. Zie [de demotest](../sites/demo/tests/test_voorbeelden.js) en [de rapporttest](../sites/demo/tests/test_eisenrapport.js).
+- **M1:** zelfde niveau, andere set: drie SEAL-3-voorbeelden met 72, 70 en 63 eisen **[gemeten]**.
+- **M2:** gedicht in concept-PR 51 (`database/eisen.sqlite`, openbare bron en `bron_url` per eis; view `eisen_zonder_openbare_bron` is leeg). 12 van 80 links nagelopen; de rest niet. De demo toont de bron per eis als link.
+- **M3:** scherm en printrapport tonen "Eisen die voor deze tender niet gelden" met reden per eis (31 bij het zaaksysteem; 38 van een andere soort inkoop staan met reden in de export).
+- **S2:** 30 gesimuleerde gebruikers (PR 52): ronde 1 29 van 30, geschatte tijd mediaan 2,9 min, langste 3,2 min; volgens de site-thread na herstel 30 van 30. Schatting met vaste aannames, geen meting met mensen.
+- **M1, ook op SEAL-2:** BAG 68 en GGD Hollands Noorden 62 eisen, gelijk aan `selecteer.py`; een site-test bewaakt dat (9fbfa21).
+- Printrapport: 6 A4 (was 14).
 
-De [gegenereerde Python-casussen](../README.md) kiezen 66 eisen voor BAG, 62 voor GGD Hollands Noorden, 73 voor HenT en 79 voor forensische geneeskunde.
+## Stand voor de jury, 10 december 2026, 10:00
 
-## Verdeling van de SEAL-eis
+Demo: gepubliceerd artifact, bron op branch `claude/project-thread-njo9rl` (4772a44, na PR 80, 82 en 85). Nog niet op `main`.
 
-De matrix vervangt formule v3. Voor een kaartviewer met open data geldt de ondergrens SEAL-2. Op 7.815 IT-tenders is de eis SEAL-2 bij 75,6%, SEAL-3 bij 24,3% en SEAL-4 bij 0,1%. De zes harde eisen op SEAL-4 vallen bij defensie en inlichtingen, alle met D4. Streefniveau 4 geldt voor 61 tenders (0,8%), inclusief die zes. Bij de overige 55 geldt eis 3 met extra punten voor niveau 4. Zonder kolomkoppen is deze verdeling een ondergrens. Per soort, zonder weging, is de eis SEAL-2 bij 58, SEAL-3 bij 44 en SEAL-4 bij 5 van de 107 soorten. Zie [de matrixverdeling](../seal-formule/verdeling-matrix.md).
+| Voorbeeld (startscherm) | Niveau | Eisen gekozen / niet gekozen |
+|---|---|---|
+| Nieuw zaaksysteem (Den Haag) | SEAL-3 | 78 / 69 |
+| Kantoorautomatisering voor een ministerie | SEAL-3 | 78 / 69 |
+| Hosting en applicatiebeheer (126 applicaties) | SEAL-3 | 75 / 72 |
+| Standaardsoftware via een reseller (GGD HN) | SEAL-2 | 68 / 79 |
 
-## Het Kantoor
+Via de link `#voorbeeld=`: BAG 74 / 73 (SEAL-2), forensische geneeskunde 68 / 79 (SEAL-3). Totaal 147 eisen, waarvan 6 concept-eisen uit gelezen tenders.
 
-De eigenaar besloot op 10 december dat het Kantoor een concept blijft en niet wordt gebouwd. De demo toont een aanpassing "fout in het systeem" als *Voorstel voor het Kantoor* ([rapport](../sites/demo/js/eisenrapport.js)), met een status en drie eerdere besluiten als voorbeelddata ([`kantoor-voorbeeld.js`](../sites/demo/js/kantoor-voorbeeld.js)). Die zijn verzonnen en zo gelabeld.
-
-## Eerdere metingen
-
-**Historisch.** Stand 10 december 2026, 00:45 tot 01:45. De [huidige demotest](../sites/demo/tests/test_voorbeelden.js) bevestigt onder meer SEAL-2 en 62 eisen voor GGD Hollands Noorden. De vroege melding van SEAL-3 is achterhaald (`9fbfa21`).
-
-- Om 00:45 slaagden 45 Python-tests in `contracten/regels/` en alle wizardtests op de toenmalige meetstand.
-- Om 01:15 slaagden 139 Python-tests in `contracten/regels/` en `seal-formule/test_bereken.py` op de toenmalige meetstand.
-- Om 01:45 stond in het verslag dat 12 van 80 links waren nagelopen. De rapporttest controleert nu of de demo de bronlinks toont.
-- De proef met 30 gesimuleerde gebruikers in PR 52 rapporteerde eerst 29 van 30 geslaagde doorlopen en na herstel 30 van 30. De geschatte mediaan was 2,9 minuten en de langste doorloop 3,2 minuten. De proef gebruikte vaste aannames.
-- [Differentiatie](DIFFERENTIATIE.md) beschrijft de verschillen met andere hulpmiddelen en teams.
+- **M1:** zaaksysteem en kantoorautomatisering hebben hetzelfde niveau en aantal, maar andere artikelen (bijvoorbeeld escrow en open standaarden tegenover melden van datalekken) **[gemeten]**. Op SEAL-2: BAG 74 tegen GGD HN 68.
+- **M2:** elk artikel toont waarom, bewijs, proportionaliteit, in hoeveel van 42 gelezen tenders het staat, en de bron als link.
+- **M3:** "Eisen uit de database die niet zijn gekozen (69)", elk met reden.
+- **X1:** een jurist tekent elke eis af voordat de tender te downloaden is; wijzigingen en aftekeningen in een log.
+- **S2, open:** de gebruikerstest met 30 personen (PR 52) is gedaan op een eerdere versie. Opnieuw gedraaid op 4772a44: het script loopt vast op gewijzigde knoppen, en bij Rijk-organisaties staat een JavaScript-fout in de console. Doorgegeven aan de site-thread; het deck noemt de test niet meer.
+- **Open:** het printrapport is 73 A4.

@@ -134,7 +134,7 @@
   // 2. bij 'vervangen' staat welk artikel de strengere variant is (zelfde id-stam, bijv. locatie-1 -> locatie-2);
   // 3. elke afvaller krijgt de bron van de eis, zodat de weglating herleidbaar is.
   function stam(id) { return String(id || '').replace(/-\d+$/, ''); }
-  function soortLabel(id) { var t = lijst(CS.tendersoorten).filter(function (x) { return x.id === id; })[0]; return t ? t.label : id; }
+  function soortLabel(id) { var t = lijst(CS.tendersoortenAlle || CS.tendersoorten).filter(function (x) { return x.id === id; })[0]; return t ? t.label : id; }
   function soortenTekst(ids) {
     var l = lijst(ids).map(soortLabel);
     if (l.length <= 4) return l.length > 1 ? l.slice(0, -1).join(', ') + ' en ' + l[l.length - 1] : (l[0] || '');
@@ -159,21 +159,16 @@
       var opvolger = opvolgers[0];
       uit.vervangenDoor = opvolger ? opvolger.id : '';
       uit.vervangenDoorAlle = opvolgers.map(function (o) { return { id: o.id, titel: o.titel }; });
-      // Varianten die alleen tot SEAL-0 of SEAL-1 gelden, kunnen nooit gekozen worden: het niveau is altijd minstens 2 (vloer).
-      var vloer = (CS.matrixRegels && CS.matrixRegels.vloer) || 2;
-      var geldt = hi < vloer ? 'Deze lichtere variant hoort bij SEAL-' + hi + ', onder de ondergrens: wij vragen altijd minstens SEAL-' + vloer + '.'
-        : 'Deze lichtere variant geldt tot en met SEAL-' + hi + '.';
       uit.reden = opvolger
-        ? geldt + ' Op SEAL-' + niveau + ' staat de strengere variant in het contract: ' + opvolgers.map(function (o) { return 'artikel "' + o.titel + '"'; }).join(' en ') + '. Twee varianten van dezelfde eis naast elkaar zouden elkaar tegenspreken.'
-        : (hi < vloer ? 'Deze eis hoort bij SEAL-' + hi + ', onder de ondergrens: wij vragen altijd minstens SEAL-' + vloer + '.' : 'Deze eis geldt tot en met SEAL-' + hi + '.') + ' Op SEAL-' + niveau + ' regelen strengere artikelen in het contract hetzelfde onderwerp' + (e.hoofdstuk ? ' (hoofdstuk ' + e.hoofdstuk + ')' : '') + '.';
+        ? 'Deze lichtere variant geldt tot en met SEAL-' + hi + '. Op SEAL-' + niveau + ' staat de strengere variant in het contract: ' + opvolgers.map(function (o) { return 'artikel "' + o.titel + '"'; }).join(' en ') + '. Twee varianten van dezelfde eis naast elkaar zouden elkaar tegenspreken.'
+        : 'Deze eis geldt tot en met SEAL-' + hi + '. Op SEAL-' + niveau + ' regelen strengere artikelen in het contract hetzelfde onderwerp' + (e.hoofdstuk ? ' (hoofdstuk ' + e.hoofdstuk + ')' : '') + '.';
     }
     return uit;
   }
 
   // ---------------------------------------------------------------- aanpassen met reden (workflowstap 7)
   // Een eis weghalen of toevoegen kan alleen met een soort en een toelichting. Soort 'tender': geldt alleen voor deze tender.
-  // Soort 'systeem': fout in het systeem; dat gaat als voorstel naar het Kantoor. Het Kantoor is een concept (niet gebouwd);
-  // de demo toont voorbeelddata uit js/kantoor-voorbeeld.js.
+  // Soort 'systeem': fout in het systeem; dat gaat later als voorstel naar het Kantoor (nog niet gebouwd).
   // Stap 5: een eis die uit het SEAL-niveau volgt wint van een functionele eis, dus niet weg met reden 'tender'.
   var SOORTEN = { tender: 'Alleen voor deze tender', systeem: 'Fout in het systeem (moet overal anders)' };
   var AP_VOORVOEGSEL = 'cs-aanpassen-v1:';
@@ -202,9 +197,6 @@
     apReserve[k] = t;
     try { root.localStorage.setItem(k, t); } catch (e) { /* geblokkeerd: alleen in dit tabblad */ }
   }
-  // Begint opnieuw zonder aanpassingen en aftekeningen voor deze tender (ook in de opslag). Voor een voorbeeldlink:
-  // die moet elke keer hetzelfde tonen, ook na een oefenronde met weghalen of aftekenen.
-  function apWis(state) { state.eisAanpassingen = apLeeg(); apBewaar(state); }
   // Volgt de eis uit het SEAL-niveau? Dan wint hij van een functionele eis (stap 5).
   function volgtUitSeal(e, niveau) {
     if (!e) return false;
@@ -324,7 +316,7 @@
     });
     return { eisen: rest, ruw: { gekozen: gek, afvallers: afv, klasse: r.klasse, applicaties: r.applicaties } };
   }
-  function aanpasHtml(state, knoppen) {
+  function aanpasHtml(state) {
     var a = ap(state), h = '';
     if (!a.weg.length && !a.toegevoegd.length && !a.gewijzigd.length && !a.opgenomen.length) return '';
     function rij(x, wat, tekst) {
@@ -336,8 +328,7 @@
       a.opgenomen.map(function (x) { return '<li><strong>Opgenomen uit de aanbevelingen:</strong> ' + esc((eisVan(x.id) || {}).titel || x.id) + '<br><span class="r-klein">Door: ' + esc(wieTekst(x.door)) + (x.datum ? ', ' + esc(x.datum) : '') + '.</span></li>'; }).join('') + '</ul>';
     var sys = a.weg.filter(function (x) { return x.soort === 'systeem'; }).map(function (x) { return rij(x, 'Weghalen', x.titel); })
       .concat(a.toegevoegd.filter(function (x) { return x.soort === 'systeem'; }).map(function (x) { return rij(x, 'Toevoegen', x.tekst); }));
-    if (sys.length) h += '<h3>Voorstel voor het Kantoor (concept)</h3><p class="r-klein">Deze aanpassingen zijn een fout in het systeem en moeten overal anders. Het Kantoor zou ze beoordelen; een besluit geldt dan voor iedereen. Nu gelden ze alleen in dit rapport.</p><ul class="r-afvallers">' + sys.join('') + '</ul>' +
-      (CS.kantoorVoorbeeld ? CS.kantoorVoorbeeld.html(sys.length, !!knoppen) : '');
+    if (sys.length) h += '<h3>Voorstel voor het Kantoor (volgende stap, nog niet gebouwd)</h3><p class="r-klein">Deze aanpassingen zijn een fout in het systeem en moeten overal anders. Het Kantoor beoordeelt ze straks. Nu gelden ze alleen in dit rapport.</p><ul class="r-afvallers">' + sys.join('') + '</ul>';
     return h;
   }
   // Knoppen op het scherm (niet in print en Word).
@@ -618,7 +609,7 @@
     var geregeld = rijen.filter(function (t) { return inContract(t).length && !STATUS[t.status]; }).length;
     var open = rijen.filter(function (t) { return STATUS[t.status] || !inContract(t).length; });
     return '<h2>Vergeleken met ' + (d.meta.tenders || d.tenders.length) + ' echte tenders</h2><p>We lazen ' + (d.meta.documenten || '') + ' documenten (programma van eisen, leidraad, conceptovereenkomst) van ' + (d.meta.tenders || d.tenders.length) +
-      ' recente tenders op TenderNed, één per soort inkoop. Per onderwerp staat hoeveel tenders het regelen en of dit contract het regelt. ' + geregeld + ' van de ' + rijen.length + ' onderwerpen staan in dit contract. Wat hier nog niet of deels staat, beoordeelt de jurist: het systeem voegt zelf geen eisen toe.' +
+      ' recente tenders op TenderNed, één per soort inkoop. Per onderwerp staat hoeveel tenders het regelen en of dit contract het regelt. ' + geregeld + ' van de ' + rijen.length + ' onderwerpen staan in dit contract. Wat hier nog niet of deels staat, beoordeelt de jurist. ' + (function () { var n = lijst((CS.selectieregels || {}).eisen).filter(function (e) { return /^tender-/.test(e.id); }).length; return n ? n + ' eisen komen uit deze gelezen tenders; een jurist toetst ze voordat ze definitief worden.' : ''; })() +
       (eigen ? ' Gelezen tender van dezelfde soort: ' + tenderLink(eigen) + '. Bij elk artikel hieronder staat in hoeveel tenders het onderwerp voorkomt.' : '') + '</p>' +
       '<ul class="r-tendervgl">' +
       rijen.map(function (t) {
@@ -666,7 +657,7 @@
       '<table class="r-tabel"><tr><th>Soort inkoop</th><td>' + esc(tenderLabel(state)) + '</td></tr><tr><th>Gegevens</th><td>' +
       esc(CS.tenderNiveau.soorten(state).map(function (d) { return SOORTLABEL[d] || d; }).join(', ') || 'geen gegevens opgegeven') + '</td></tr>' +
       (v.afwijkt && !s.geenIct ? '<tr><th>Voorgesteld niveau</th><td>SEAL-' + v.voorgesteld + '</td></tr><tr><th>Gekozen niveau</th><td>SEAL-' + v.eis + '</td></tr><tr><th>Onderbouwing</th><td>' + esc(v.reden) + ' (' + esc(v.wie) + ')</td></tr>' : '') +
-      (s.geenIct ? '' : '<tr><th>Matrix</th><td>Kritikaliteit K' + v.K + ', gegevens D' + v.D + '. De hoogste telt; SEAL-2 is de ondergrens.</td></tr>') + '</table>' +
+      (s.geenIct ? '' : '<tr><th>Matrix</th><td>Kritikaliteit K' + v.K + ', gegevens D' + v.D + (v.V ? ', vervangbaarheid V' + v.V : '') + '. De hoogste telt; SEAL-2 is de ondergrens.</td></tr>') + '</table>' +
       '<p class="r-klein">Niet hoger dan nodig: een hoger niveau kost geld en sluit aanbieders uit. Daarom kiezen wij het niveau dat bij deze inkoop past, niet standaard het hoogste.</p>';
     var zones = ((CS.bijlagen || {}).landingszones || {}).perNiveau || {};
     var past = lijst(zones[v.eis]).filter(function (z) { return z.uitkomst === 'ja'; });
@@ -729,7 +720,7 @@
       h += svbNietGekozenHtml(s);
       h += '</div></details>';
     }
-    h += aanpasHtml(state, knoppen);
+    h += aanpasHtml(state);
     var reg = register(state, s);
     if (reg && CS.register.KADERS) {
       h += '<h2>Verantwoording I. Eén keer vastleggen, per wet verantwoorden</h2><p class="r-klein">Dezelfde vastlegging dient voor elke verantwoording. Of een wet voor uw organisatie geldt, beoordeelt de jurist.</p><table class="r-tabel r-rijen"><tr><th>Kader</th><th>Eisen</th><th>Geldt</th></tr>' +
@@ -888,6 +879,8 @@
     return [
       { id: 'schoon', label: 'Tender (schoon)', naam: 'tender-' + sl + '.docx', mime: DOCX, bytes: docxBytes(state, 'schoon') },
       { id: 'motivering', label: 'Tender met motivering', naam: 'tender-' + sl + '-met-motivering.docx', mime: DOCX, bytes: docxBytes(state, 'motivering') },
+      { id: 'rapport', label: 'Rapport (om te printen of als PDF)', naam: 'rapport-' + sl + '.html', mime: 'text/html;charset=utf-8', tekst: kortRapportHtml(state) },
+      { id: 'rapport-volledig', label: 'Volledig rapport met alle artikelen', naam: 'rapport-volledig-' + sl + '.html', mime: 'text/html;charset=utf-8', tekst: rapportHtml(state) },
       { id: 'invullen', label: 'Nog in te vullen (' + inv.length + ')', naam: 'in-te-vullen-' + sl + '.docx', mime: DOCX,
         bytes: lijstDocx(state, 'Nog in te vullen of te controleren', 'Alle plekken in de tender met [ ]. Opdrachtgever vult vóór publicatie in; Leverancier vult in bij inschrijving.', KOP_INVUL, inv, 'Er staat niets meer open.') },
       { id: 'invullen-csv', label: 'Nog in te vullen (CSV)', naam: 'in-te-vullen-' + sl + '.csv', mime: CSV, tekst: csvVan(KOP_INVUL, inv) },
@@ -895,6 +888,42 @@
         bytes: lijstDocx(state, 'Wijzigingslog', 'Elke wijziging ten opzichte van de goedgekeurde eisen, met naam, datum en reden. Voor de jurist die de tender aftekent.', KOP_LOG, log, 'Geen wijzigingen: alle eisen komen ongewijzigd uit de goedgekeurde database.') },
       { id: 'wijzigingslog-csv', label: 'Wijzigingslog (CSV)', naam: 'wijzigingslog-' + sl + '.csv', mime: CSV, tekst: csvVan(KOP_LOG, log) }
     ];
+  }
+  // Het rapport zoals op het scherm, als los HTML-bestand met de opmaak van de site. Openen en Ctrl+P geeft een PDF (wens Octavian 10 dec).
+  function rapportHtml(state) {
+    var css = '';
+    try { css = Array.prototype.map.call(root.document.querySelectorAll('style'), function (x) { return x.textContent; }).join('\n'); } catch (e) { css = ''; }
+    var rl = String(aankoop(state).richtlijnen || '').trim();
+    return '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Rapport ' + esc(aankoop(state).naam || tenderLabel(state)) + '</title><style>' + css +
+      '\nbody{max-width:960px;margin:2rem auto;padding:0 1rem}.print-verberg{display:none!important}</style></head><body>' +
+      (rl ? '<h2>Context en richtlijnen van de opdrachtgever</h2><p>' + esc(rl) + '</p>' : '') + html(state, false).replace(/<details class="r-sectie"/g, '<details class="r-sectie" open').replace(/<details class="r-reden-uitklap"/g, '<details class="r-reden-uitklap" open') +
+      '</body></html>';
+  }
+  // Korte printversie (2 a 3 rapporten uitdelen): samenvatting, niveau en de lijst met eisen, zonder volledige artikeltekst
+  // en zonder de lijst met afgevallen eisen. De volledige versie blijft rapportHtml.
+  function kortRapportHtml(state) {
+    var s = selectie(state); if (!s) return '';
+    var h = html(state, false), a = h.indexOf('<h2>3. De eisen');
+    if (a >= 0) {
+      var b = h.indexOf('<details class="r-sectie" id="r-niet-gekozen"', a); if (b < 0) b = h.indexOf('<h2>Verantwoording', a); if (b < 0) b = h.indexOf('<footer', a);
+      var nr = 0, lijstHtml = '<h2>3. De eisen in het contract (' + s.eisen.length + ')</h2><p class="r-klein">Alleen de titels. De volledige artikeltekst staat in de Word-tender; waarom en bron per eis in het volledige rapport.</p>' +
+        hoofdstukken(s.eisen).map(function (g) {
+          var bij = g.naam === 'Bijlage';
+          return '<h3>' + esc(bij ? 'Bijlagen bij het contract' : g.naam) + '</h3><ul class="r-kortlijst">' + g.eisen.map(function (e) {
+            return '<li>' + (bij ? '' : 'Artikel ' + (++nr) + ': ') + esc(e.titel) + (e.wettelijk ? ' <em>(wettelijk)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') + (e.aangepast ? ' <em>(aangepast)</em>' : '') + '</li>';
+          }).join('') + '</ul>';
+        }).join('');
+      var weg = s.alleAfvallers.length ? '<p class="r-klein">' + s.alleAfvallers.length + ' eisen uit de database vallen af, elk met een reden en bron. Die staan in het volledige rapport.</p>' : '';
+      var rest = h.slice(b < 0 ? h.length : b);
+      rest = rest.replace(/<details class="r-sectie" id="r-niet-gekozen">[\s\S]*?<\/div><\/details>/, '');
+      h = h.slice(0, a) + lijstHtml + weg + rest;
+    }
+    var css = '';
+    try { css = Array.prototype.map.call(root.document.querySelectorAll('style'), function (x) { return x.textContent; }).join('\n'); } catch (e) { css = ''; }
+    var rl = String(aankoop(state).richtlijnen || '').trim();
+    return '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Rapport (kort) ' + esc(aankoop(state).naam || tenderLabel(state)) + '</title><style>' + css +
+      '\nbody{max-width:960px;margin:2rem auto;padding:0 1rem}.print-verberg{display:none!important}.r-kortlijst{columns:2;column-gap:2rem;margin:0 0 .6rem;padding-left:1.1rem}.r-kortlijst li{break-inside:avoid;margin:0}</style></head><body>' +
+      (rl ? '<h2>Context en richtlijnen van de opdrachtgever</h2><p>' + esc(rl) + '</p>' : '') + h + '</body></html>';
   }
   function slug(state) { return String(aankoop(state).naam || 'tender').toLowerCase().replace(/^voorbeeld:\s*/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tender'; }
   // In de artifact-viewer gaat een download via claude.use('downloads'); daarbuiten via een gewone link.
@@ -937,6 +966,8 @@
   var DL_DOEL = {
     schoon: 'Om te publiceren: het contract in de huisstijl van uw organisatie, zonder verantwoording.',
     motivering: 'Voor het dossier: elke eis met waarom en bron, uw context en richtlijnen, en de eisen die niet zijn gekozen met hun reden.',
+    rapport: 'Kort rapport van 6 à 8 A4 om uit te delen: samenvatting, niveau en de lijst met eisen. Open het bestand en kies Printen of Opslaan als PDF.',
+    'rapport-volledig': 'Het hele rapport zoals hierboven, met de volledige tekst van elk artikel (ruim 60 A4).',
     invullen: 'Alle plekken die u of de jurist nog moet invullen, per artikel.',
     'invullen-csv': 'Dezelfde invulpunten als tabel.',
     wijzigingslog: 'Voor de jurist: wie wat heeft aangepast of afgetekend, wanneer en waarom.',
@@ -1057,7 +1088,7 @@
     if (root.matchMedia) { try { root.matchMedia('print').addListener(function (m) { if (m.matches) voorPrint(); else naPrint(); }); } catch (x) { /* oud */ } }
   }
 
-  CS.eisenRapport = { downloads: downloads, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
-    apBewaar: apBewaar, apWis: apWis, apLog: apLog, weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
+  CS.eisenRapport = { downloads: downloads, rapportHtml: rapportHtml, kortRapportHtml: kortRapportHtml, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
+    apBewaar: apBewaar, apLog: apLog, weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.eisenRapport;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
