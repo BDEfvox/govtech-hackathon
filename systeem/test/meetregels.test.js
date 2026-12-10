@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import { deepEqual, equal, ok, match, doesNotMatch, notEqual } from 'node:assert/strict';
 import {
   SOORTEN, MEETREGELS, SOORT_REGELS, BEWIJSREGELS, SOORTEN_REGEL, MOMENTEN, VAGE_TERMEN,
   plekContext, deelIn, plekEenheid, bewijsVoor, vindVageTermen, sovDoelen, aanbestedingGroep,
@@ -116,33 +116,33 @@ const VERWACHT = [
 
 test('de selectie heeft 87 open plekken en elke positie wijst naar een [INVULLEN…]', () => {
   const alle = plekken();
-  assert.equal(alle.length, 87);
-  assert.equal(selectie.telling.openPlekken, 87);
+  equal(alle.length, 87);
+  equal(selectie.telling.openPlekken, 87);
   for (const { c, p } of alle) {
-    assert.match(c.clausule.tekst[p.lid].slice(p.start, p.eind), /^\[INVULLEN/, `${c.id} lid ${p.lid}`);
-    assert.ok(plekContext(c.clausule, p), `${c.id} lid ${p.lid}`);
+    match(c.clausule.tekst[p.lid].slice(p.start, p.eind), /^\[INVULLEN/, `${c.id} lid ${p.lid}`);
+    ok(plekContext(c.clausule, p), `${c.id} lid ${p.lid}`);
   }
 });
 
 test('alle 87 open plekken krijgen de verwachte soort; wat geen meetregel heeft blijft onbekend (nooit stil ingedeeld)', () => {
   const alle = plekken();
-  assert.equal(VERWACHT.length, alle.length);
+  equal(VERWACHT.length, alle.length);
   alle.forEach(({ c, p }, i) => {
     const [id, lid, label, soort, wat] = VERWACHT[i];
-    assert.equal(c.id, id);
-    assert.equal(p.lid, lid);
-    assert.equal(p.label, label);
+    equal(c.id, id);
+    equal(p.lid, lid);
+    equal(p.label, label);
     const d = deelIn(plekContext(c.clausule, p));
-    assert.equal(d.soort, soort, `${id} "${label}"`);
-    assert.equal(d.grootheid ?? d.feit ?? d.regel, wat, `${id} "${label}"`);
+    equal(d.soort, soort, `${id} "${label}"`);
+    equal(d.grootheid ?? d.feit ?? d.regel, wat, `${id} "${label}"`);
   });
 });
 
 test('een open plek zonder label (Storingsdienst: [INVULLEN]) wordt herkend aan de tekst ervoor', () => {
   const c = selectie.gekozen.find((x) => x.id === 'bijlage-c');
   const p = c.clausule.openPlekken.find((x) => x.label === '');
-  assert.equal(c.clausule.tekst[p.lid].slice(p.start, p.eind), '[INVULLEN]');
-  assert.equal(deelIn(plekContext(c.clausule, p)).grootheid, 'storingsdienst');
+  equal(c.clausule.tekst[p.lid].slice(p.start, p.eind), '[INVULLEN]');
+  equal(deelIn(plekContext(c.clausule, p)).grootheid, 'storingsdienst');
 });
 
 test('een onbekend label wordt nooit stil ingedeeld: soort onbekend met uitleg', () => {
@@ -150,22 +150,22 @@ test('een onbekend label wordt nooit stil ingedeeld: soort onbekend met uitleg',
   const start = tekst.indexOf('[');
   const c = { tekst: [tekst] };
   const d = deelIn(plekContext(c, { lid: 0, label: 'kleur', start, eind: tekst.indexOf(']') + 1 }));
-  assert.equal(d.soort, 'onbekend');
-  assert.match(d.toelichting, /in te vullen door inkoper/);
-  assert.equal(deelIn(null).soort, 'onbekend');
+  equal(d.soort, 'onbekend');
+  match(d.toelichting, /in te vullen door inkoper/);
+  equal(deelIn(null).soort, 'onbekend');
 });
 
 test('herkenning gebruikt nooit het clausule-id', () => {
   const c = selectie.gekozen.find((x) => x.id === 'incidenten');
   const ander = { ...c.clausule, id: 'iets-heel-anders' };
   const d = deelIn(plekContext(ander, c.clausule.openPlekken[0]));
-  assert.equal(d.grootheid, 'meldtermijn-incident');
-  for (const r of [...SOORT_REGELS, ...MEETREGELS]) assert.doesNotMatch(String(r.test ?? r.herken), /\.id\b/, r.id);
+  equal(d.grootheid, 'meldtermijn-incident');
+  for (const r of [...SOORT_REGELS, ...MEETREGELS]) doesNotMatch(String(r.test ?? r.herken), /\.id\b/, r.id);
 });
 
 test('de zaaksysteem-casus geeft 14 grootheden, dus 14 taalmodelaanroepen', () => {
   const g = new Set(plekken().map(({ c, p }) => deelIn(plekContext(c.clausule, p)).grootheid).filter(Boolean));
-  assert.equal(g.size, 14);
+  equal(g.size, 14);
 });
 
 test('de eenheid per open plek: alleen het getal als de eenheid al in de tekst staat', () => {
@@ -175,97 +175,97 @@ test('de eenheid per open plek: alleen het getal als de eenheid al in de tekst s
     const ctx = plekContext(c.clausule, p);
     return plekEenheid(ctx, deelIn(ctx).grootheid);
   };
-  assert.deepEqual(vind('incidenten', 'aantal'), { vorm: 'getal', eenheden: ['uur'] });
-  assert.deepEqual(vind('ict-beschikbaarheid', 'minuten'), { vorm: 'volledig', eenheden: ['minuut'] });
-  assert.deepEqual(vind('beschikbaarheid', 'percentage'), { vorm: 'volledig', eenheden: ['%'] });
-  assert.ok(vind('backup', 'periode').eenheden.includes('werkdag'));
+  deepEqual(vind('incidenten', 'aantal'), { vorm: 'getal', eenheden: ['uur'] });
+  deepEqual(vind('ict-beschikbaarheid', 'minuten'), { vorm: 'volledig', eenheden: ['minuut'] });
+  deepEqual(vind('beschikbaarheid', 'percentage'), { vorm: 'volledig', eenheden: ['%'] });
+  ok(vind('backup', 'periode').eenheden.includes('werkdag'));
 });
 
 test('MEETREGELS verwijzen alleen naar bronnen in het corpus en hebben de verplichte velden', () => {
   const ids = new Set(corpus.bronnen.map((b) => b.id));
   const soorten = new Set(corpus.bronnen.map((b) => b.soort));
   for (const m of MEETREGELS) {
-    for (const b of m.bronIds) assert.ok(ids.has(b), `${m.id}: ${b}`);
-    for (const s of m.bronsoorten) assert.ok(soorten.has(s), `${m.id}: ${s}`);
-    assert.ok(m.naam && m.eenheid && m.zoekvraag && m.kernwoorden.length, m.id);
+    for (const b of m.bronIds) ok(ids.has(b), `${m.id}: ${b}`);
+    for (const s of m.bronsoorten) ok(soorten.has(s), `${m.id}: ${s}`);
+    ok(m.naam && m.eenheid && m.zoekvraag && m.kernwoorden.length, m.id);
   }
-  assert.equal(new Set(MEETREGELS.map((m) => m.id)).size, MEETREGELS.length);
-  assert.deepEqual(SOORTEN, ['aanbestedingsfeit', 'profielkeuze', 'inschrijver', 'beleidskeuze', 'meetwaarde', 'onbekend']);
+  equal(new Set(MEETREGELS.map((m) => m.id)).size, MEETREGELS.length);
+  deepEqual(SOORTEN, ['aanbestedingsfeit', 'profielkeuze', 'inschrijver', 'beleidskeuze', 'meetwaarde', 'onbekend']);
 });
 
 test('BEWIJSREGELS: de drie soorten in "Afhankelijkheid en markt" worden apart herkend', () => {
   const regel = (id) => bewijsVoor(selectie.gekozen.find((x) => x.id === id).clausule);
-  assert.equal(regel('marktconsultatie').soortRegel, 'voorbereiding');
-  assert.equal(regel('gunning-soevereiniteit').soortRegel, 'gunningscriterium');
-  assert.equal(regel('europese-jurisdictie-uitsluiting').soortRegel, 'knock-out-eis');
-  assert.equal(regel('dataoverdracht').moment, 'exit');
-  assert.equal(regel('beveiliging-1').moment, 'verificatie vóór definitieve gunning');
+  equal(regel('marktconsultatie').soortRegel, 'voorbereiding');
+  equal(regel('gunning-soevereiniteit').soortRegel, 'gunningscriterium');
+  equal(regel('europese-jurisdictie-uitsluiting').soortRegel, 'knock-out-eis');
+  equal(regel('dataoverdracht').moment, 'exit');
+  equal(regel('beveiliging-1').moment, 'verificatie vóór definitieve gunning');
   for (const c of selectie.gekozen) {
     const b = bewijsVoor(c.clausule);
-    assert.ok(SOORTEN_REGEL.includes(b.soortRegel), c.id);
-    assert.ok(MOMENTEN.includes(b.moment), c.id);
-    assert.ok(b.bewijs, c.id);
+    ok(SOORTEN_REGEL.includes(b.soortRegel), c.id);
+    ok(MOMENTEN.includes(b.moment), c.id);
+    ok(b.bewijs, c.id);
   }
-  assert.equal(BEWIJSREGELS.at(-1).id, 'contract');
+  equal(BEWIJSREGELS.at(-1).id, 'contract');
 });
 
 test('vage termen worden gevonden als heel woord', () => {
-  assert.deepEqual(vindVageTermen('in een gangbaar, open bestandsformaat').map((x) => x.term), ['gangbaar']);
-  assert.deepEqual(vindVageTermen('passende maatregelen en waar mogelijk versleuteld').map((x) => x.term), ['passende', 'waar mogelijk']);
-  assert.deepEqual(vindVageTermen('ongepast en onpassend'), []);
-  assert.ok(VAGE_TERMEN.includes('stand van de techniek'));
+  deepEqual(vindVageTermen('in een gangbaar, open bestandsformaat').map((x) => x.term), ['gangbaar']);
+  deepEqual(vindVageTermen('passende maatregelen en waar mogelijk versleuteld').map((x) => x.term), ['passende', 'waar mogelijk']);
+  deepEqual(vindVageTermen('ongepast en onpassend'), []);
+  ok(VAGE_TERMEN.includes('stand van de techniek'));
 });
 
 test('SOV-doelen: enkel, lijst en reeks; 15 gekozen clausules verwijzen naar een doel', () => {
-  assert.deepEqual(sovDoelen('EU Cloud Sovereignty Framework, SEAL-3 en SOV-3, SOV-4'), ['SOV-3', 'SOV-4']);
-  assert.deepEqual(sovDoelen('EU Cloud Sovereignty Framework, SOV-1 t/m SOV-5'), ['SOV-1', 'SOV-2', 'SOV-3', 'SOV-4', 'SOV-5']);
-  assert.deepEqual(sovDoelen('ESB eis 66'), []);
-  assert.equal(selectie.gekozen.filter((c) => sovDoelen(c.bron).length).length, 15);
+  deepEqual(sovDoelen('EU Cloud Sovereignty Framework, SEAL-3 en SOV-3, SOV-4'), ['SOV-3', 'SOV-4']);
+  deepEqual(sovDoelen('EU Cloud Sovereignty Framework, SOV-1 t/m SOV-5'), ['SOV-1', 'SOV-2', 'SOV-3', 'SOV-4', 'SOV-5']);
+  deepEqual(sovDoelen('ESB eis 66'), []);
+  equal(selectie.gekozen.filter((c) => sovDoelen(c.bron).length).length, 15);
 });
 
 test('aanbestedingen met hetzelfde kenmerk zijn één aanbesteding', () => {
   const g = (id) => aanbestedingGroep(corpus.bronnen.find((b) => b.id === id));
-  assert.equal(g('dh-leidraad'), g('dh-edepot'));
-  assert.notEqual(g('dh-leidraad'), g('dh-bieb'));
-  assert.equal(g('hilversum-esb-leidraad'), 'hilversum-esb-leidraad');
+  equal(g('dh-leidraad'), g('dh-edepot'));
+  notEqual(g('dh-leidraad'), g('dh-bieb'));
+  equal(g('hilversum-esb-leidraad'), 'hilversum-esb-leidraad');
 });
 
 // ---------------------------------------------------------------------------------------------
 // Getalnormalisatie
 
 test('getalnormalisatie: de voorbeelden uit het ontwerp', () => {
-  assert.ok(zelfdeWaarde('vier uur', '4 uur'));
-  assert.ok(zelfdeWaarde('99,5 procent', '99,5%'));
-  assert.ok(zelfdeWaarde('99,5%', '99.5%'));
-  assert.ok(zelfdeWaarde('99,5 procent', '99.5%'));
-  assert.ok(zelfdeWaarde('dertig dagen', '30 dagen'));
-  assert.ok(zelfdeWaarde('één werkdag', '1 werkdag'));
-  assert.equal(normaliseerWaarde('72 uur'), '72 uur');
-  assert.ok(zelfdeWaarde('twee jaar', '2 jaar'));
+  ok(zelfdeWaarde('vier uur', '4 uur'));
+  ok(zelfdeWaarde('99,5 procent', '99,5%'));
+  ok(zelfdeWaarde('99,5%', '99.5%'));
+  ok(zelfdeWaarde('99,5 procent', '99.5%'));
+  ok(zelfdeWaarde('dertig dagen', '30 dagen'));
+  ok(zelfdeWaarde('één werkdag', '1 werkdag'));
+  equal(normaliseerWaarde('72 uur'), '72 uur');
+  ok(zelfdeWaarde('twee jaar', '2 jaar'));
 });
 
 test('getalnormalisatie: juridische schrijfwijze, samenstellingen, procentteken met spatie', () => {
-  assert.ok(zelfdeWaarde('vier (4) jaar', '4 jaar'));
-  assert.ok(zelfdeWaarde('één (1) maand', '1 maand'));
-  assert.ok(zelfdeWaarde('vierentwintig (24) maanden', '24 maanden'));
-  assert.ok(zelfdeWaarde('tweeënzeventig uur', '72 uur'));
-  assert.ok(zelfdeWaarde('99,5 %', '99,5%'));
-  assert.ok(zelfdeWaarde('binnen een werkdag', 'binnen 1 werkdag'));
-  assert.ok(zelfdeWaarde('30 kalenderdagen', '30 dagen'));
-  assert.equal(woordNaarGetal('achtenveertig'), 48);
-  assert.equal(woordNaarGetal('een'), null);
+  ok(zelfdeWaarde('vier (4) jaar', '4 jaar'));
+  ok(zelfdeWaarde('één (1) maand', '1 maand'));
+  ok(zelfdeWaarde('vierentwintig (24) maanden', '24 maanden'));
+  ok(zelfdeWaarde('tweeënzeventig uur', '72 uur'));
+  ok(zelfdeWaarde('99,5 %', '99,5%'));
+  ok(zelfdeWaarde('binnen een werkdag', 'binnen 1 werkdag'));
+  ok(zelfdeWaarde('30 kalenderdagen', '30 dagen'));
+  equal(woordNaarGetal('achtenveertig'), 48);
+  equal(woordNaarGetal('een'), null);
 });
 
 test('waarde in tekst: getalgrenzen en tijden', () => {
-  assert.ok(waardeInTekst('4 uur', 'binnen 4\nuur kan worden gecontinueerd'));
-  assert.ok(waardeInTekst('vier uur', 'binnen 4 uur'));
-  assert.ok(!waardeInTekst('4 uur', 'binnen 24 uur'));
-  assert.ok(!waardeInTekst('4 uur', 'vóór 12:00 uur'));
-  assert.ok(!waardeInTekst('4 uur', 'binnen 4 dagen'));
-  assert.ok(waardeInTekst('99,5%', 'voor minimaal 99,5% per\nmaand gegarandeerd'));
-  assert.ok(waardeInTekst('1 werkdag', 'maximaal 1 werkdag kan bedragen'));
-  assert.ok(waardeInTekst('08:00-17:00', 'op werkdagen tussen 08:00 en 17:00\nuur (CET)'));
-  assert.ok(waardeInTekst('maandelijks', 'een rapportage per maand'));
-  assert.ok(!waardeInTekst('maandelijks', 'een rapportage per jaar'));
-  assert.deepEqual(hoeveelheden('8.00 uur tot 17.00 uur'), [{ tijd: '08:00' }, { tijd: '17:00' }]);
+  ok(waardeInTekst('4 uur', 'binnen 4\nuur kan worden gecontinueerd'));
+  ok(waardeInTekst('vier uur', 'binnen 4 uur'));
+  ok(!waardeInTekst('4 uur', 'binnen 24 uur'));
+  ok(!waardeInTekst('4 uur', 'vóór 12:00 uur'));
+  ok(!waardeInTekst('4 uur', 'binnen 4 dagen'));
+  ok(waardeInTekst('99,5%', 'voor minimaal 99,5% per\nmaand gegarandeerd'));
+  ok(waardeInTekst('1 werkdag', 'maximaal 1 werkdag kan bedragen'));
+  ok(waardeInTekst('08:00-17:00', 'op werkdagen tussen 08:00 en 17:00\nuur (CET)'));
+  ok(waardeInTekst('maandelijks', 'een rapportage per maand'));
+  ok(!waardeInTekst('maandelijks', 'een rapportage per jaar'));
+  deepEqual(hoeveelheden('8.00 uur tot 17.00 uur'), [{ tijd: '08:00' }, { tijd: '17:00' }]);
 });

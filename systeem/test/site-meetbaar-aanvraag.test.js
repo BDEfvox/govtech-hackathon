@@ -10,12 +10,12 @@
 // gelijk is aan wat het scherm toont en aan het paneel geeft. (2) De body van het paneel is gelijk aan die van de
 // referentie bouwAanvraag (die hoort niet in site/). (3) De body van het paneel gaat door valideerAanvraag en door de
 // echte API (mockprovider, opslag in het geheugen).
-import assert from 'node:assert/strict';
+import { deepEqual, equal, ok, match, doesNotMatch, throws, fail } from 'node:assert/strict';
 import test from 'node:test';
 import { maakApi } from '../src/api.js';
 import { maakMockProvider } from '../src/ai/provider.js';
 import { valideerAanvraag, LIMIETEN, GEGEVENSSOORTEN } from '../src/meetbaar-invoer.js';
-import { lees, leesTekst, laadTestCorpus, klok, geheugenOpslag, laadVolledigeSite, metSite } from './hulp.js';
+import { lees, leesTekst, laadTestCorpus, klok, geheugenOpslag, laadVolledigeSite, metSite, velden } from './hulp.js';
 
 const { CS } = laadVolledigeSite();
 const clausules = lees('data/clausules.json');
@@ -77,11 +77,11 @@ const tekenResultaat = (state) => metSite(CS, () => scherm('resultaat').render(s
 function resultaatVanSite(state) {
   const html = tekenResultaat(state);
   const kop = /SEAL-(\d): (\d+) eis(?:en)? voor het hele systeem/.exec(html);
-  assert.ok(kop, 'het resultaatscherm is zelfResultaat (één niveau voor het hele systeem)');
+  ok(kop, 'het resultaatscherm is zelfResultaat (één niveau voor het hele systeem)');
   // De eisenlijst staat in de kantoor-uitklap (kantoorEisen): <ul class="lijst kantoor-eisen"> met per eis een <li data-kantoor-eis=...>
   // dat met de titel in <strong> begint. Zonder kantoor.js is het de gewone <ul class="lijst"> met <li><strong>.
   const d = /<h2 class="tussenkop">Eisen<\/h2><details[^>]*><summary>[^<]*<\/summary><ul class="lijst(?: kantoor-eisen)?">(.*?)<\/ul>/.exec(html);
-  assert.ok(d, 'eisenlijst op het resultaatscherm');
+  ok(d, 'eisenlijst op het resultaatscherm');
   const ont = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
   const titels = [...d[1].matchAll(/<li[^>]*><strong>(.*?)<\/strong>/g)].map((x) => ont(x[1]));
   return { niveau: Number(kop[1]), aantal: Number(kop[2]), titels };
@@ -224,7 +224,7 @@ function stateGegevens(c, { niveau = null, onderbouwing = '' } = {}) {
   // de gegevensroute leest sinds de nieuwe site z.tenders (laadCasus zet daar de tenders van het selectie-blok)
   z.tenders = k.tenders;
   z.onderbouwing = onderbouwing;
-  assert.deepEqual(ind.valideer(s), [], `${c.id}: het voorstelscherm laat de gebruiker door`);
+  deepEqual(ind.valideer(s), [], `${c.id}: het voorstelscherm laat de gebruiker door`);
   return s;
 }
 /** "Ik weet het niveau al": niveau of profiel, één scope, een omvangklasse (zelfVan bewaart strings, omvang standaard 'klein'). */
@@ -252,7 +252,7 @@ function paneelVanSite(state) {
   CS.onsSysteem.sectie = (...a) => { aanroepen.push(a); return echt(...a); };
   try {
     const html = tekenResultaat(state);
-    assert.equal(aanroepen.length, 1, 'het resultaatscherm roept het paneel precies één keer aan');
+    equal(aanroepen.length, 1, 'het resultaatscherm roept het paneel precies één keer aan');
     return { html, r: aanroepen[0][1], datasoorten: aanroepen[0][2] };
   } finally {
     CS.onsSysteem.sectie = echt;
@@ -288,7 +288,7 @@ let teller = 0;
 const handel = maakApi({
   corpus, clausules, provider: maakMockProvider(), opslag: geheugenOpslag(),
   nu: klok, id: () => `an_site${++teller}`,
-  logFout(e) { assert.fail(e.stack ?? String(e)); },
+  logFout(e) { fail(e.stack ?? String(e)); },
 });
 async function post(body) {
   const r = await handel({ method: 'POST', pad: '/api/meetbaar', query: new URLSearchParams(''), body: structuredClone(body) });
@@ -322,10 +322,10 @@ const OVERZICHT = [];
 // of die van 141 hebben: alle oude ids bestaan nog. Hard is alleen dat elke id van de site in het systeem staat.
 test('elke clausule van de site kent het systeem (anders 400 onbekende_clausule)', (t) => {
   const site = ids(CS.selectieregels.eisen), systeem = ids(clausules.clausules);
-  assert.deepEqual(site.filter((i) => !systeem.includes(i)), [], 'clausules die de site kiest maar het systeem niet kent: draai python3 systeem/scripts/bouw_selectie.py en commit data/clausules.json');
+  deepEqual(site.filter((i) => !systeem.includes(i)), [], 'clausules die de site kiest maar het systeem niet kent: draai python3 systeem/scripts/bouw_selectie.py en commit data/clausules.json');
   const alleenSysteem = systeem.filter((i) => !site.includes(i));
   // Heeft de site even veel clausules als het systeem, dan moeten het dezelfde zijn (geen half bijgewerkte site).
-  if (site.length === systeem.length) assert.deepEqual(alleenSysteem, [], 'clausules die het systeem kent maar de site niet');
+  if (site.length === systeem.length) deepEqual(alleenSysteem, [], 'clausules die het systeem kent maar de site niet');
   const yaml = leesTekst('../contracten/regels/eisen.yaml');
   const inYaml = (yaml.match(/^- id: /gm) || []).length;
   t.diagnostic(`site/js/selectieregels.js: ${site.length}; data/clausules.json: ${systeem.length} (${alleenSysteem.length} alleen in het systeem); contracten/regels/eisen.yaml: ${inYaml}`);
@@ -338,37 +338,36 @@ test('compatibiliteit: 119 ids van 9 dec → 201; met de nieuwe ids begrippen en
   const c = casus('zaaksysteem');
   const state = stateGegevens(c);
   const opname = lees('ui/proef/meetbaar-zaaksysteem-saas.json').meetbaar;
-  assert.equal(opname.selectie.bibliotheek.aantal, 119);
+  equal(opname.selectie.bibliotheek.aantal, 119);
   const body = {
     ...paneelBody(state, c).body,
     gekozen: opname.clausules.map((x) => x.id),
     afvallers: opname.selectie.afvallers.map(({ id, titel, regel, groep, reden }) => ({ id, titel, regel, groep, reden })),
   };
   const oud = new Set([...body.gekozen, ...body.afvallers.map((a) => a.id)]);
-  assert.equal(oud.size, 119);
+  equal(oud.size, 119);
 
   const eerst = await post(body);
-  assert.equal(eerst.status, 201, eerst.data.fout);
-  assert.equal(eerst.data.telling.clausules, body.gekozen.length);
+  equal(eerst.status, 201, eerst.data.fout);
+  equal(eerst.data.telling.clausules, body.gekozen.length);
 
   const nieuweIds = ['begrippen', 'ict-step-in'];
-  for (const id of nieuweIds) assert.ok(!oud.has(id) && clausules.clausules.some((x) => x.id === id), `${id} is nieuw in de bibliotheek van 141`);
+  for (const id of nieuweIds) ok(!oud.has(id) && clausules.clausules.some((x) => x.id === id), `${id} is nieuw in de bibliotheek van 141`);
   const met = { ...structuredClone(body), gekozen: [...body.gekozen, ...nieuweIds] };
   valideerAanvraag(structuredClone(met), AANTAL);
   const dan = await post(met);
-  assert.equal(dan.status, 201, dan.data.fout);
-  assert.equal(dan.data.telling.clausules, body.gekozen.length + 2);
-  for (const id of nieuweIds) assert.ok(dan.data.clausules.some((x) => x.id === id), `${id} staat in het Meetbaar`);
+  equal(dan.status, 201, dan.data.fout);
+  equal(dan.data.telling.clausules, body.gekozen.length + 2);
+  for (const id of nieuweIds) ok(dan.data.clausules.some((x) => x.id === id), `${id} staat in het Meetbaar`);
   // begrippen heeft twee open plekken die geen regel kent: zichtbaar onbekend, in te vullen door de inkoper.
   const begrippen = dan.data.clausules.find((x) => x.id === 'begrippen');
-  assert.equal(begrippen.openPlekken.length, 2);
-  for (const p of begrippen.openPlekken) assert.equal(p.soort, 'onbekend');
+  equal(begrippen.openPlekken.length, 2);
+  for (const p of begrippen.openPlekken) equal(p.soort, 'onbekend');
   // Een id die ook de bibliotheek van 141 niet kent, blijft een 400 die alleen die id noemt.
   const fout = await post({ ...structuredClone(body), gekozen: [...body.gekozen, ...nieuweIds, 'bestaat-niet'] });
-  assert.equal(fout.status, 400);
-  assert.equal(fout.data.code, 'onbekende_clausule');
-  assert.match(fout.data.fout, /bestaat-niet/);
-  assert.doesNotMatch(fout.data.fout, /begrippen|ict-step-in/);
+  velden(fout, { status: 400, 'data.code': 'onbekende_clausule' });
+  match(fout.data.fout, /bestaat-niet/);
+  doesNotMatch(fout.data.fout, /begrippen|ict-step-in/);
 });
 
 for (const v of varianten()) {
@@ -379,59 +378,60 @@ for (const v of varianten()) {
     // 1. De nabouw is wat de site toont en aan het paneel geeft.
     const { r, invoer } = selectieZoalsSite(state);
     const opScherm = resultaatVanSite(state);
-    assert.equal(opScherm.niveau, r.niveau, 'niveau op het resultaatscherm');
-    assert.equal(opScherm.aantal, r.gekozen.length, 'aantal eisen op het resultaatscherm');
-    assert.deepEqual(opScherm.titels, r.gekozen.map((e) => e.titel), 'eisen op het resultaatscherm, in volgorde');
+    equal(opScherm.niveau, r.niveau, 'niveau op het resultaatscherm');
+    equal(opScherm.aantal, r.gekozen.length, 'aantal eisen op het resultaatscherm');
+    deepEqual(opScherm.titels, r.gekozen.map((e) => e.titel), 'eisen op het resultaatscherm, in volgorde');
     const paneel = paneelVanSite(state);
-    assert.match(paneel.html, /id="os-sectie"/, 'het paneel staat op het resultaatscherm');
-    assert.equal(paneel.r.niveau, r.niveau);
-    assert.deepEqual(ids(paneel.r.gekozen), ids(r.gekozen), 'het paneel krijgt de eisen van het scherm');
-    assert.deepEqual(paneel.r.afvallers, r.afvallers, 'het paneel krijgt de afvallers van het scherm');
-    assert.deepEqual(paneel.datasoorten, zelf ? [] : invoer.datasoorten, 'het paneel krijgt de datasoorten waarmee de site selecteerde');
+    match(paneel.html, /id="os-sectie"/, 'het paneel staat op het resultaatscherm');
+    equal(paneel.r.niveau, r.niveau);
+    deepEqual(ids(paneel.r.gekozen), ids(r.gekozen), 'het paneel krijgt de eisen van het scherm');
+    deepEqual(paneel.r.afvallers, r.afvallers, 'het paneel krijgt de afvallers van het scherm');
+    deepEqual(paneel.datasoorten, zelf ? [] : invoer.datasoorten, 'het paneel krijgt de datasoorten waarmee de site selecteerde');
 
     // 2. Het paneel vraagt wat de site niet weet; daarna is de body gelijk aan de referentie.
     const kp = keuzesPaneel(v.c, state);
     const gevraagd = CS.onsSysteem.nogTeKiezen(state, {});
-    assert.ok(gevraagd.includes('leveringsmodel'), 'het paneel vraagt altijd het leveringsmodel');
-    assert.equal(gevraagd.includes('persoonsgegevens'), !CS.onsSysteem.persoonsgegevensBekend(state));
-    assert.deepEqual(CS.onsSysteem.nogTeKiezen(state, kp), [], 'na de keuzes valt er niets meer te kiezen');
+    ok(gevraagd.includes('leveringsmodel'), 'het paneel vraagt altijd het leveringsmodel');
+    equal(gevraagd.includes('persoonsgegevens'), !CS.onsSysteem.persoonsgegevensBekend(state));
+    deepEqual(CS.onsSysteem.nogTeKiezen(state, kp), [], 'na de keuzes valt er niets meer te kiezen');
     const body = CS.onsSysteem.aanvraagVoor(state, paneel.r, paneel.datasoorten, kp);
     const referentie = bouwAanvraag(state, { leveringsmodel: kp.leveringsmodel }, optiesReferentie(state, kp)).body;
-    assert.deepEqual(zonderTekst(body), zonderTekst(referentie), 'body van het paneel = referentie (buiten niveauHerkomst)');
+    deepEqual(zonderTekst(body), zonderTekst(referentie), 'body van het paneel = referentie (buiten niveauHerkomst)');
     for (const b of [body, referentie]) {
       const h = b.casus.selectie.niveauHerkomst;
-      assert.ok(h.length > 0 && h.length <= LIMIETEN.niveauHerkomst, 'niveauHerkomst ingevuld en niet te lang');
-      assert.doesNotMatch(h, /Contractsjablonen op maat/, 'niet de herkomst van de oude indeling per kaart');
+      ok(h.length > 0 && h.length <= LIMIETEN.niveauHerkomst, 'niveauHerkomst ingevuld en niet te lang');
+      doesNotMatch(h, /Contractsjablonen op maat/, 'niet de herkomst van de oude indeling per kaart');
     }
-    if (zelf) assert.match(body.casus.selectie.niveauHerkomst, /zelf gekozen/);
+    if (zelf) match(body.casus.selectie.niveauHerkomst, /zelf gekozen/);
 
     // 3. Geldig volgens het contract.
     valideerAanvraag(structuredClone(referentie), AANTAL);
     const gecontroleerd = valideerAanvraag(structuredClone(body), AANTAL);
-    assert.equal(gecontroleerd.casus.selectie.niveau, r.niveau);
-    assert.equal(gecontroleerd.casus.func.persoonsgegevens, zelf ? kp.persoonsgegevens === 'ja' : heeftPersoonsgegevens(v.c));
+    equal(gecontroleerd.casus.selectie.niveau, r.niveau);
+    equal(gecontroleerd.casus.func.persoonsgegevens, zelf ? kp.persoonsgegevens === 'ja' : heeftPersoonsgegevens(v.c));
     if (!zelf) {
       // Gegevensroute: wat func zegt over persoonsgegevens = wat selecteer aannam.
-      assert.equal(gecontroleerd.casus.func.persoonsgegevens, invoer.datasoorten.some((d) => PERSOONLIJK.includes(d)), 'func.persoonsgegevens volgt de datasoorten van de selectie');
+      equal(gecontroleerd.casus.func.persoonsgegevens, invoer.datasoorten.some((d) => PERSOONLIJK.includes(d)), 'func.persoonsgegevens volgt de datasoorten van de selectie');
     }
 
     // 4. Door de echte API (mock): 201, geen fouten, voorstellen.
     const { status, data } = await post(body);
-    assert.equal(status, 201, data.fout);
-    assert.equal(data.ai.fouten, 0);
-    assert.ok(data.voorstellen.length > 0, 'er komen voorstellen uit');
-    assert.deepEqual(data.voorstellen.filter((x) => x.status === 'fout' || x.fout).map((x) => x.id), []);
-    assert.equal(data.selectie.telling.gekozen, body.gekozen.length);
-    assert.equal(data.selectie.telling.afgevallen, body.afvallers.length);
-    assert.equal(data.invoer.selectie.niveau, r.niveau);
+    equal(status, 201, data.fout);
+    equal(data.ai.fouten, 0);
+    ok(data.voorstellen.length > 0, 'er komen voorstellen uit');
+    deepEqual(data.voorstellen.filter((x) => x.status === 'fout' || x.fout).map((x) => x.id), []);
+    velden(data, {
+      'selectie.telling.gekozen': body.gekozen.length, 'selectie.telling.afgevallen': body.afvallers.length,
+      'invoer.selectie.niveau': r.niveau,
+    });
 
     // 5. BAG: de toetsantwoorden komen terug als kandidaat (B7 → hersteltijd en herstelpunt).
     if (body.casus.toets) {
-      assert.deepEqual(data.toetsantwoorden.map((x) => x.vraag).sort(), ['B3', 'B7']);
+      deepEqual(data.toetsantwoorden.map((x) => x.vraag).sort(), ['B3', 'B7']);
       for (const g of ['hersteltijd', 'herstelpunt']) {
         const vs = data.voorstellen.find((x) => x.grootheid === g);
-        assert.ok(vs, `${g}: grootheid aanwezig op SEAL-${r.niveau}`);
-        assert.equal(vs.bron.bronId, 'toets:B7', `${g}: bovenste kandidaat uit toets B7`);
+        ok(vs, `${g}: grootheid aanwezig op SEAL-${r.niveau}`);
+        equal(vs.bron.bronId, 'toets:B7', `${g}: bovenste kandidaat uit toets B7`);
       }
     }
     const avg28 = data.dekking.find((x) => x.bron.bronId === 'avg' && /28/.test(x.bron.plaats ?? ''));
@@ -447,7 +447,7 @@ test('overzicht van alle aanvragen', (t) => {
   for (const o of OVERZICHT) {
     t.diagnostic(`${o.variant}: SEAL-${o.niveau}, ${o.gekozen} gekozen, ${o.afvallers} afvallers, gevraagd ${o.gevraagd}, persoonsgegevens ${o.persoonsgegevens}, datasoorten ${o.datasoorten}, ${o.voorstellen} voorstellen, AVG art. 28 ${o.avg28}`);
   }
-  assert.equal(OVERZICHT.length, varianten().length, 'alle varianten gaven een geldige aanvraag');
+  equal(OVERZICHT.length, varianten().length, 'alle varianten gaven een geldige aanvraag');
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -463,11 +463,11 @@ test('scope.omvang: het paneel geeft een platte lijst; [z.scopes] zoals het oude
   const c = casus('hosting-amsterdam');
   const s = stateGegevens(c);
   const { body } = paneelBody(s, c);
-  assert.deepEqual(body.casus.selectie.scope.omvang, ['hosting', 'beheer']);
+  deepEqual(body.casus.selectie.scope.omvang, ['hosting', 'beheer']);
   valideerAanvraag(structuredClone(body), AANTAL);
   const fout = structuredClone(body);
   fout.casus.selectie.scope.omvang = [s.zelf.scopes];
-  assert.throws(() => valideerAanvraag(fout, AANTAL), (e) => e.code === 'ongeldige_invoer' && /scope\.omvang/.test(e.message));
+  throws(() => valideerAanvraag(fout, AANTAL), (e) => e.code === 'ongeldige_invoer' && /scope\.omvang/.test(e.message));
 });
 
 test('soorten: het paneel laat "onbekend" weg; de soorten van alle contractkaarten geven 400', () => {
@@ -478,46 +478,46 @@ test('soorten: het paneel laat "onbekend" weg; de soorten van alle contractkaart
     if (!alle.includes('onbekend')) continue;
     metOnbekend.push(c.id);
     const { body } = paneelBody(s, c);
-    assert.ok(!body.casus.func.gegevenssoorten.includes('onbekend'), `${c.id}: het paneel laat "onbekend" weg`);
+    ok(!body.casus.func.gegevenssoorten.includes('onbekend'), `${c.id}: het paneel laat "onbekend" weg`);
     const fout = structuredClone(body);
     fout.casus.func.gegevenssoorten = alle;
-    assert.throws(() => valideerAanvraag(fout, AANTAL), /Onbekende gegevenssoort "onbekend"/);
+    throws(() => valideerAanvraag(fout, AANTAL), /Onbekende gegevenssoort "onbekend"/);
   }
-  assert.deepEqual(metOnbekend, ['denhaag-edepot-openbaar', 'bag', 'standaardsoftware']);
+  deepEqual(metOnbekend, ['denhaag-edepot-openbaar', 'bag', 'standaardsoftware']);
 });
 
 test('leveringsmodel: het paneel vraagt het altijd; alleen ict-saas en ict-datacenter leiden het af, anders 400', () => {
   const zonderAfleiding = [];
   for (const c of CS.casussen) {
     const s = stateGegevens(c);
-    assert.ok(CS.onsSysteem.nogTeKiezen(s, {}).includes('leveringsmodel'), `${c.id}: gevraagd`);
+    ok(CS.onsSysteem.nogTeKiezen(s, {}).includes('leveringsmodel'), `${c.id}: gevraagd`);
     if (CS.onsSysteem.leveringsmodelVoor(s).waarde) continue;
     zonderAfleiding.push(c.id);
-    assert.throws(() => bouwAanvraag(s, {}), /Vraag eerst: leveringsmodel/);
+    throws(() => bouwAanvraag(s, {}), /Vraag eerst: leveringsmodel/);
     const { r, datasoorten } = paneelVanSite(s);
     const body = CS.onsSysteem.aanvraagVoor(s, r, datasoorten, { persoonsgegevens: 'nee' });
-    assert.throws(() => valideerAanvraag(body, AANTAL), /leveringsmodel/, `${c.id}: zonder keuze 400 (het paneel verstuurt dan niet)`);
+    throws(() => valideerAanvraag(body, AANTAL), /leveringsmodel/, `${c.id}: zonder keuze 400 (het paneel verstuurt dan niet)`);
   }
-  assert.deepEqual(zonderAfleiding, ['denhaag-edepot-openbaar', 'denhaag-edepot-burgerdossiers', 'zaaksysteem', 'forensisch', 'standaardsoftware']);
+  deepEqual(zonderAfleiding, ['denhaag-edepot-openbaar', 'denhaag-edepot-burgerdossiers', 'zaaksysteem', 'forensisch', 'standaardsoftware']);
 });
 
 test('niveauHerkomst: een lange onderbouwing wordt afgekapt; ongekapt geeft 413', () => {
   const c = casus('bag');
   const s = stateGegevens(c, { niveau: 1, onderbouwing: 'x'.repeat(3000) });
   const { body } = paneelBody(s, c);
-  assert.ok(body.casus.selectie.niveauHerkomst.length <= LIMIETEN.niveauHerkomst);
+  ok(body.casus.selectie.niveauHerkomst.length <= LIMIETEN.niveauHerkomst);
   // Het voorstel komt sinds de nieuwe site uit de SEAL-formule (niveau.js), niet meer uit het hoogste niveau van de kolommen:
   // en sinds PR 34 uit de matrix K x D (niveau.js): voor de bag-gegevens is dat SEAL-3 (formule v3 gaf SEAL-4).
   // Het blijft het voorstel dat z.voorstel op het scherm toont.
-  assert.equal(s.zelf.voorstel, 'seal3');
-  assert.match(body.casus.selectie.niveauHerkomst, /voorstel uit de gegevens was SEAL-3/);
+  equal(s.zelf.voorstel, 'seal3');
+  match(body.casus.selectie.niveauHerkomst, /voorstel uit de gegevens was SEAL-3/);
   valideerAanvraag(structuredClone(body), AANTAL);
   const ref = bouwAanvraag(s, { leveringsmodel: 'saas' }).body;
-  assert.match(ref.casus.selectie.niveauHerkomst, /^Gekozen door de inkoper: SEAL-1, lager dan het voorstel SEAL-3/);
+  match(ref.casus.selectie.niveauHerkomst, /^Gekozen door de inkoper: SEAL-1, lager dan het voorstel SEAL-3/);
   valideerAanvraag(ref, AANTAL);
   const fout = structuredClone(body);
   fout.casus.selectie.niveauHerkomst = `Lager dan het voorstel. ${s.zelf.onderbouwing}`;
-  assert.throws(() => valideerAanvraag(fout, AANTAL), (e) => e.status === 413);
+  throws(() => valideerAanvraag(fout, AANTAL), (e) => e.status === 413);
 });
 
 test('zonder niveau: selecteer kiest stil SEAL-0, maar het paneel verschijnt niet en de API weigert', () => {
@@ -525,38 +525,38 @@ test('zonder niveau: selecteer kiest stil SEAL-0, maar het paneel verschijnt nie
   const s = stateZelf(c);
   s.zelf.niveau = '';
   const { r } = selectieZoalsSite(s);
-  assert.equal(r.niveau, null);
-  assert.deepEqual(ids(r.gekozen), ids(CS.selectie.selecteer({ niveau: 0, tender: ['ict-saas'], scope: 'saas', omvang: 'klein' }).gekozen));
-  assert.equal(CS.onsSysteem.sectie(s, r, []), '', 'geen paneel zonder niveau');
-  assert.throws(() => bouwAanvraag(s, {}, { soorten: [] }), /Kies eerst een SEAL-niveau/);
+  equal(r.niveau, null);
+  deepEqual(ids(r.gekozen), ids(CS.selectie.selecteer({ niveau: 0, tender: ['ict-saas'], scope: 'saas', omvang: 'klein' }).gekozen));
+  equal(CS.onsSysteem.sectie(s, r, []), '', 'geen paneel zonder niveau');
+  throws(() => bouwAanvraag(s, {}, { soorten: [] }), /Kies eerst een SEAL-niveau/);
   const body = CS.onsSysteem.aanvraagVoor(s, r, [], keuzesPaneel(c, s));
-  assert.throws(() => valideerAanvraag(body, AANTAL), /casus\.selectie\.niveau/);
+  throws(() => valideerAanvraag(body, AANTAL), /casus\.selectie\.niveau/);
 });
 
 test('tendersoort: één id in de body; de eisen van z.tender2 zitten wel in gekozen', () => {
   const c = casus('hosting-amsterdam');
   const s = stateGegevens(c);
-  assert.equal(s.zelf.tender2, 'ict-beheer');
+  equal(s.zelf.tender2, 'ict-beheer');
   const { invoer } = selectieZoalsSite(s);
   const { body } = paneelBody(s, c);
-  assert.deepEqual(invoer.tender, ['ict-datacenter', 'ict-beheer']);
-  assert.equal(body.casus.selectie.tendersoort, 'ict-datacenter');
+  deepEqual(invoer.tender, ['ict-datacenter', 'ict-beheer']);
+  equal(body.casus.selectie.tendersoort, 'ict-datacenter');
   const zonder = CS.selectie.selecteer({ ...invoer, tender: ['ict-datacenter'] });
-  assert.ok(body.gekozen.some((id) => !ids(zonder.gekozen).includes(id)), 'eisen die er alleen door de tweede tendersoort in staan');
+  ok(body.gekozen.some((id) => !ids(zonder.gekozen).includes(id)), 'eisen die er alleen door de tweede tendersoort in staan');
   const fout = structuredClone(body);
   fout.casus.selectie.tendersoort = invoer.tender;
-  assert.throws(() => valideerAanvraag(fout, AANTAL), /casus\.selectie\.tendersoort/);
+  throws(() => valideerAanvraag(fout, AANTAL), /casus\.selectie\.tendersoort/);
 });
 
 test('soorten en datasoorten zijn twee woordenlijsten', () => {
   // De gegevensroute geeft alleen datasoorten die ook in func.gegevenssoorten mogen; identificatienummer niet.
   for (const c of CS.casussen) {
-    for (const d of datasoortenUitGegevens(stateGegevens(c))) assert.ok(GEGEVENSSOORTEN.includes(d), `${c.id}: ${d}`);
+    for (const d of datasoortenUitGegevens(stateGegevens(c))) ok(GEGEVENSSOORTEN.includes(d), `${c.id}: ${d}`);
   }
   const c = casus('zaaksysteem');
   const { body } = paneelBody(stateGegevens(c), c);
   body.casus.func.gegevenssoorten = ['identificatienummer'];
-  assert.throws(() => valideerAanvraag(body, AANTAL), /Onbekende gegevenssoort "identificatienummer"/);
+  throws(() => valideerAanvraag(body, AANTAL), /Onbekende gegevenssoort "identificatienummer"/);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -568,37 +568,37 @@ test('AVG-gat: "Ik weet het niveau al" met persoonsgegevens: AVG-eisen ontbreken
   const zelf = stateZelf(c); // SEAL-2, saas, klein
   const geg = stateGegevens(c, { niveau: 2 }); // zelfde niveau, scope en omvang via de gegevensroute
   const z = selectieZoalsSite(zelf), g = selectieZoalsSite(geg);
-  assert.equal(z.invoer.datasoorten, undefined, 'de ingang zelf geeft selecteer geen datasoorten');
-  assert.deepEqual(g.invoer.datasoorten.slice().sort(), ['openbaar', 'persoonsgegevens']);
+  equal(z.invoer.datasoorten, undefined, 'de ingang zelf geeft selecteer geen datasoorten');
+  deepEqual(g.invoer.datasoorten.slice().sort(), ['openbaar', 'persoonsgegevens']);
   // Bijgewerkt: selecteer kent sinds de bijgewerkte regels (R-DATASOORT-STANDAARD, selectie.js) altijd persoonsgegevens toe
   // zolang de inkoper niet motiveert dat er geen zijn. De ingang zelf, die geen datasoorten meegeeft, kiest daardoor dezelfde
   // eisen als de gegevensroute: het AVG-gat van de oude site (verwerkersovereenkomst weg) bestaat niet meer.
   const mist = ids(g.r.gekozen).filter((id) => !ids(z.r.gekozen).includes(id));
-  assert.deepEqual(mist, [], 'de gegevensroute kiest niets dat de ingang zelf mist');
-  assert.ok(ids(z.r.gekozen).includes('verwerkersrelatie'), 'de verwerkersovereenkomst blijft ook zonder datasoorten staan');
-  assert.deepEqual(ids(z.r.gekozen).filter((id) => !ids(g.r.gekozen).includes(id)), [], 'de ingang zelf kiest niets extra');
+  deepEqual(mist, [], 'de gegevensroute kiest niets dat de ingang zelf mist');
+  ok(ids(z.r.gekozen).includes('verwerkersrelatie'), 'de verwerkersovereenkomst blijft ook zonder datasoorten staan');
+  deepEqual(ids(z.r.gekozen).filter((id) => !ids(g.r.gekozen).includes(id)), [], 'de ingang zelf kiest niets extra');
   t.diagnostic(`BAG SEAL-2: ingang zelf ${z.r.gekozen.length} eisen, gegevensroute ${g.r.gekozen.length}; weg: ${mist.join(', ')}`);
 
   const metJa = paneelBody(zelf, c, { persoonsgegevens: 'ja' }).body;
-  assert.equal(metJa.casus.func.persoonsgegevens, true, 'het antwoord staat in func');
-  assert.ok(metJa.gekozen.includes('verwerkersrelatie'), 'en de verwerkersovereenkomst staat al in gekozen (R-DATASOORT-STANDAARD)');
+  equal(metJa.casus.func.persoonsgegevens, true, 'het antwoord staat in func');
+  ok(metJa.gekozen.includes('verwerkersrelatie'), 'en de verwerkersovereenkomst staat al in gekozen (R-DATASOORT-STANDAARD)');
   const uitZelf = await post(metJa), uitGeg = await post(paneelBody(geg, c).body);
-  assert.equal(uitZelf.status, 201);
+  equal(uitZelf.status, 201);
   const avg28 = (d) => d.dekking.find((x) => x.bron.bronId === 'avg' && /28/.test(x.bron.plaats ?? ''));
-  assert.equal(avg28(uitGeg.data)?.status, 'gedekt', 'gegevensroute: AVG art. 28 gedekt');
-  assert.equal(avg28(uitZelf.data)?.status, 'gedekt', 'ingang zelf met persoonsgegevens: AVG art. 28 ook gedekt (R-DATASOORT-STANDAARD)');
+  equal(avg28(uitGeg.data)?.status, 'gedekt', 'gegevensroute: AVG art. 28 gedekt');
+  equal(avg28(uitZelf.data)?.status, 'gedekt', 'ingang zelf met persoonsgegevens: AVG art. 28 ook gedekt (R-DATASOORT-STANDAARD)');
 
   // Hetzelfde in de gegevensroute als de kolommen geen persoonsgegevens tonen en de gebruiker toch 'ja' zegt.
   const open = casus('denhaag-edepot-openbaar');
   const sOpen = stateGegevens(open);
-  assert.ok(CS.onsSysteem.nogTeKiezen(sOpen, { leveringsmodel: 'saas' }).includes('persoonsgegevens'));
+  ok(CS.onsSysteem.nogTeKiezen(sOpen, { leveringsmodel: 'saas' }).includes('persoonsgegevens'));
   const openJa = paneelBody(sOpen, open, { persoonsgegevens: 'ja' });
-  assert.equal(openJa.body.casus.func.persoonsgegevens, true);
-  assert.deepEqual(openJa.datasoorten, ['openbaar'], 'de selectie bleef op openbaar');
+  equal(openJa.body.casus.func.persoonsgegevens, true);
+  deepEqual(openJa.datasoorten, ['openbaar'], 'de selectie bleef op openbaar');
 
   // Voorgestelde reparatie in de site: het antwoord ook als datasoorten aan selecteer geven.
   const gerepareerd = CS.selectie.selecteer({ ...z.invoer, datasoorten: ['persoonsgegevens'] });
-  assert.deepEqual(ids(gerepareerd.gekozen), ids(g.r.gekozen), 'met datasoorten = de gegevensroute');
+  deepEqual(ids(gerepareerd.gekozen), ids(g.r.gekozen), 'met datasoorten = de gegevensroute');
 });
 
 test('AVG-gat per casus: wat de ingang zelf mist, en hoeveel daarvan door de ontbrekende datasoorten', (t) => {
@@ -611,8 +611,8 @@ test('AVG-gat per casus: wat de ingang zelf mist, en hoeveel daarvan door de ont
     // Bijgewerkt: persoonsgegevens neemt selecteer sinds R-DATASOORT-STANDAARD altijd aan, dus het AVG-gat is dicht. Wat de ingang
     // zelf nog mist zijn eisen die pas blijven staan bij bijzondere persoonsgegevens: omvang_nooit_bij_datasoorten maakt R-OMVANG
     // dan buiten werking (percelen-datacompartiment, groeipad-seal), en dat weet de ingang zelf niet.
-    for (const id of mist) assert.ok(['R-DATASOORT', 'R-VOORWAARDE', 'R-OMVANG'].includes(r.afvallers.find((a) => a.id === id)?.regel), `${c.id}: ${id}`);
-    if (mist.length) assert.ok(ds.includes('bijzonder'), `${c.id}: een gat alleen bij bijzondere persoonsgegevens`);
+    for (const id of mist) ok(['R-DATASOORT', 'R-VOORWAARDE', 'R-OMVANG'].includes(r.afvallers.find((a) => a.id === id)?.regel), `${c.id}: ${id}`);
+    if (mist.length) ok(ds.includes('bijzonder'), `${c.id}: een gat alleen bij bijzondere persoonsgegevens`);
     t.diagnostic(`${c.id} (SEAL-${r.niveau}, ${s.zelf.scope}): ingang zelf ${r.gekozen.length}, met de datasoorten van de casus ${met.gekozen.length}; mist ${mist.length}`);
   }
 });
@@ -631,9 +631,9 @@ for (const [naam, p] of Object.entries(PY)) {
     const d = lees(p.bestand), i = d.invoer;
     const r = CS.selectie.selecteer({ niveau: i.niveau, tender: i.tendersoort, scope: i.scope.omvang, omvang: i.scope.schaal.applicaties,
       veldgroepen: i.scope.veldgroepen, datasoorten: i.scope.datasoorten, voorwaarden: i.scope.voorwaarden });
-    assert.deepEqual(ids(r.gekozen), ids(d.gekozen), 'gekozen, in volgorde');
-    assert.deepEqual(r.afvallers.map(afvalSleutel), d.afvallers.map(afvalSleutel), 'afvallers met regel, groep en reden');
-    assert.deepEqual(r.gekozen.map((e) => e.open_vraag), d.gekozen.map((e) => e.open_vraag), 'open vragen');
+    deepEqual(ids(r.gekozen), ids(d.gekozen), 'gekozen, in volgorde');
+    deepEqual(r.afvallers.map(afvalSleutel), d.afvallers.map(afvalSleutel), 'afvallers met regel, groep en reden');
+    deepEqual(r.gekozen.map((e) => e.open_vraag), d.gekozen.map((e) => e.open_vraag), 'open vragen');
   });
 
   test(`pariteit ${naam}: de gegevensroute op SEAL-${p.niveau} = ${p.bestand}; de ingang zelf niet`, (t) => {
@@ -645,42 +645,41 @@ for (const [naam, p] of Object.entries(PY)) {
     // Alleen zulke eisen mogen verschillen; verder is de gegevensroute gelijk aan selecteer.py. Eerder was dit gelijk.
     const gids = ids(g.r.gekozen);
     const alleenBestand = ids(d.gekozen).filter((id) => !gids.includes(id));
-    assert.deepEqual(gids.filter((id) => !ids(d.gekozen).includes(id)), [], 'de gegevensroute kiest niets dat selecteer.py niet kiest');
+    deepEqual(gids.filter((id) => !ids(d.gekozen).includes(id)), [], 'de gegevensroute kiest niets dat selecteer.py niet kiest');
     for (const id of alleenBestand) {
-      assert.equal(g.r.afvallers.find((a) => a.id === id)?.regel, 'R-OMVANG', `${id} valt op de site af op omvang`);
-      assert.ok(d.invoer.scope.veldgroepen.includes('bsn'), `${id}: het bestand heeft veldgroep bsn (identificatienummer)`);
+      equal(g.r.afvallers.find((a) => a.id === id)?.regel, 'R-OMVANG', `${id} valt op de site af op omvang`);
+      ok(d.invoer.scope.veldgroepen.includes('bsn'), `${id}: het bestand heeft veldgroep bsn (identificatienummer)`);
     }
-    assert.deepEqual(gids, ids(d.gekozen).filter((id) => !alleenBestand.includes(id)), 'gegevensroute = selecteer.py, op die eisen na');
+    deepEqual(gids, ids(d.gekozen).filter((id) => !alleenBestand.includes(id)), 'gegevensroute = selecteer.py, op die eisen na');
     t.diagnostic(`${naam}: gegevensroute verschilt van selecteer.py alleen in ${alleenBestand.join(', ') || '-'}`);
     // Regel en groep gelijk. De reden van R-DATASOORT noemt de datasoorten; die komen hier uit de kolommen, niet uit veldgroepen.
     const kort = (a) => [a.id, a.regel, a.groep].join('|');
-    assert.deepEqual(g.r.afvallers.filter((a) => !alleenBestand.includes(a.id)).map(kort), d.afvallers.map(kort), 'afvallers met regel en groep');
+    deepEqual(g.r.afvallers.filter((a) => !alleenBestand.includes(a.id)).map(kort), d.afvallers.map(kort), 'afvallers met regel en groep');
     const andereReden = g.r.afvallers.filter((a) => !alleenBestand.includes(a.id)).filter((a, i) => a.reden !== d.afvallers[i].reden);
-    assert.ok(andereReden.every((a) => a.regel === 'R-DATASOORT'), 'alleen de reden van R-DATASOORT mag anders zijn');
+    ok(andereReden.every((a) => a.regel === 'R-DATASOORT'), 'alleen de reden van R-DATASOORT mag anders zijn');
     if (andereReden.length) t.diagnostic(`${naam}: andere reden bij ${andereReden.map((a) => a.id).join(', ')} (datasoorten uit de kolommen)`);
     const z = selectieZoalsSite(stateZelf(casus(p.casus)));
-    assert.equal(z.r.niveau, p.niveau);
+    equal(z.r.niveau, p.niveau);
     // Bijgewerkt: de ingang zelf kiest sinds R-DATASOORT-STANDAARD (persoonsgegevens altijd aangenomen) dezelfde eisen als de
     // gegevensroute, dus ook hier alleen het verschil van de bsn-veldgroep hierboven; het oude AVG-gat (verwerkersrelatie) is dicht.
     const weg = ids(d.gekozen).filter((id) => !ids(z.r.gekozen).includes(id));
-    assert.deepEqual(weg, alleenBestand, 'de ingang zelf mist niets van selecteer.py, op de bsn-eisen na');
-    assert.deepEqual(ids(z.r.gekozen), gids, 'ingang zelf = gegevensroute');
+    deepEqual(weg, alleenBestand, 'de ingang zelf mist niets van selecteer.py, op de bsn-eisen na');
+    deepEqual(ids(z.r.gekozen), gids, 'ingang zelf = gegevensroute');
     t.diagnostic(`${naam}: ingang zelf mist ${weg.length} van ${d.gekozen.length}: ${weg.join(', ')}`);
   });
 }
 
 test('casussen.js: standaardsoftware heeft tender ict-m365, het selectie-blok ict-werkplek', (t) => {
   const c = casus('standaardsoftware');
-  assert.equal(c.tender, 'ict-m365');
-  assert.equal(c.selectie.tender, 'ict-werkplek');
+  velden(c, { tender: 'ict-m365', 'selectie.tender': 'ict-werkplek' });
   const s = stateGegevens(c);
   const { invoer, r } = selectieZoalsSite(s);
   // Bijgewerkt: de gegevensroute neemt de tenders van de selectie uit z.tenders (laadCasus zet daar het selectie-blok van de casus),
   // dus ict-werkplek; c.tender (ict-m365) blijft alleen de keuze op het aankoopscherm en gaat mee als tendersoort in func.
-  assert.equal(s.aankoop.tender, 'ict-m365');
-  assert.deepEqual(invoer.tender, ['ict-werkplek'], 'de site (laadCasus) gebruikt het selectie-blok');
+  equal(s.aankoop.tender, 'ict-m365');
+  deepEqual(invoer.tender, ['ict-werkplek'], 'de site (laadCasus) gebruikt het selectie-blok');
   const metBlok = CS.selectie.selecteer({ ...invoer, tender: ['ict-m365'] });
   const verschil = { alleenSite: ids(r.gekozen).filter((x) => !ids(metBlok.gekozen).includes(x)), alleenBlok: ids(metBlok.gekozen).filter((x) => !ids(r.gekozen).includes(x)) };
-  assert.ok(verschil.alleenSite.length + verschil.alleenBlok.length > 0, 'de twee tendersoorten geven andere eisen');
+  ok(verschil.alleenSite.length + verschil.alleenBlok.length > 0, 'de twee tendersoorten geven andere eisen');
   t.diagnostic(`standaardsoftware: alleen met ict-werkplek: ${verschil.alleenSite.join(', ') || '-'}; alleen met ict-m365: ${verschil.alleenBlok.join(', ') || '-'}`);
 });
