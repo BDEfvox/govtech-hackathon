@@ -7,12 +7,6 @@ systeem/data/sessies/
 node_modules/
 systeem/dist-site/
 systeem/.wrangler/
-systeem/data/proef/
-systeem/data/casussen.json
 __pycache__/
 *.pyc
 .pytest_cache/
-
-# Hashes waarmee bouw.py ongewijzigde stappen overslaat
-.bouwcache.json
-.bouwcache.json.tmp

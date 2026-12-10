@@ -1,6 +1,6 @@
 name: Tests
 
-# Draait bij elke pull request en bij elke push naar main: alle tests en de bouw van de losse site.
+# Draait bij elke pull request en bij elke push naar main: alle tests en of de gegenereerde bestanden bij zijn.
 on:
   pull_request:
   push:
@@ -20,8 +20,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pytest pyyaml python-docx openpyxl
-      - name: Alle tests (systeem, site, Python, kern, bundel van de kern, scenario's)
+      - run: pip install pytest pyyaml python-docx
+      - name: Alle tests (systeem, Python, kern, bundel van de kern, scenario's, schermen)
         run: ./toets.sh
-      - name: Bouw de losse site en controleer dat site/dist in git bij is
-        run: python3 bouw.py --stap site && git diff --exit-code --stat -- site/dist
+      - name: Controleer dat de gegenereerde bestanden in git bij zijn
+        run: python3 bouw.py --controleer

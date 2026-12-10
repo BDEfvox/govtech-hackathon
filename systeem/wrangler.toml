@@ -2,7 +2,7 @@ name = "ons-systeem"
 main = "src/worker/index.js"
 compatibility_date = "2026-11-01"
 
-# The teammate's site is served as static assets; /api/* goes to the Worker.
+# De schermen zijn statische bestanden (scripts/bouw-worker.mjs); /api/* gaat naar de Worker.
 [assets]
 directory = "./dist-site"
 binding = "ASSETS"

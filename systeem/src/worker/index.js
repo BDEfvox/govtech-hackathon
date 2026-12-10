@@ -1,48 +1,38 @@
-// Cloudflare Worker: bedient site/ als statische bestanden en de JSON-API onder /api/*.
-// Databestanden worden als JSON-modules geïmporteerd zodat ze eenmalig bij het opstarten worden geparsed,
-// niet bij elk verzoek (houdt het CPU-gebruik op het gratis plan laag).
-import corpusJson from '../../data/corpus.json';
-import clausules from '../../data/clausules.json';
-import * as bronnen from '../bronnen.js';
-import { wetRegels } from '../wet.js';
+// Cloudflare Worker: de schermen als statische bestanden (scripts/bouw-worker.mjs) en de dossier-API onder /api/*.
+// Het corpus wordt als JSON-module geïmporteerd, zodat het eenmalig bij het opstarten wordt geparsed.
+import corpus from '../../data/corpus.json';
 import { maakGreenPTUitEnv } from '../ai/provider.js';
-import { CORS, MAX_BODY, maakApi, nieuwId } from '../api.js';
 import { metDossierApi } from '../dossier-api.js';
+import { ApiFout, CORS, MAX_BODY, onbekendPad } from '../http.js';
 import { maakD1Opslag } from './opslag-d1.js';
 
-const corpus = bronnen.laadCorpus(corpusJson);
-
-// Opwarmen bij de start (telt mee voor het opstartbudget, niet voor de CPU-limiet per verzoek): één aanroep van
-// wetRegels normaliseert de bronnen voor de WET-citaten, zodat het eerste echte verzoek snel blijft.
-wetRegels({ func: { bestuurslaag: 'gemeente', leveringsmodel: 'saas', persoonsgegevens: true } }, { corpus, bronnen });
-
-const stuurFout = (status, code, fout) => Response.json({ fout, code }, { status, headers: CORS });
+async function leesJson(request) {
+  const teGroot = () => new ApiFout(413, 'te-groot', 'Verzoek te groot.');
+  if (Number(request.headers.get('content-length')) > MAX_BODY) throw teGroot();
+  const tekst = await request.text();
+  if (new TextEncoder().encode(tekst).byteLength > MAX_BODY) throw teGroot();
+  try {
+    return tekst ? JSON.parse(tekst) : {};
+  } catch {
+    throw new ApiFout(400, 'ongeldige-json', 'Ongeldige JSON in het verzoek.');
+  }
+}
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-    let body = null;
-    if (request.method === 'POST') {
-      if (Number(request.headers.get('content-length')) > MAX_BODY) {
-        return stuurFout(413, 'te_groot', 'Verzoek te groot.');
-      }
-      try {
-        const tekst = await request.text();
-        if (tekst.length > MAX_BODY || new TextEncoder().encode(tekst).byteLength > MAX_BODY) {
-          return stuurFout(413, 'te_groot', 'Verzoek te groot.');
-        }
-        body = tekst ? JSON.parse(tekst) : {};
-      } catch {
-        return stuurFout(400, 'ongeldige_json', 'Ongeldige JSON in het verzoek.');
-      }
+    let antwoord;
+    try {
+      const body = request.method === 'POST' ? await leesJson(request) : null;
+      const handel = metDossierApi(onbekendPad,
+        { opslag: maakD1Opslag(env.DB), provider: maakGreenPTUitEnv(env), corpus, nu: () => new Date() });
+      antwoord = await handel({ method: request.method, pad: url.pathname, query: url.searchParams, body });
+    } catch (e) {
+      if (!(e instanceof ApiFout)) throw e;
+      antwoord = e.antwoord();
     }
-    const deps = {
-      corpus, clausules, provider: maakGreenPTUitEnv(env), opslag: maakD1Opslag(env.DB), nu: () => new Date(), id: nieuwId,
-    };
-    const handel = metDossierApi(maakApi(deps), deps);
-    const antwoord = await handel({ method: request.method, pad: url.pathname, query: url.searchParams, body });
     return new Response(antwoord.body, { status: antwoord.status, headers: { ...antwoord.headers, ...CORS } });
   },
 };

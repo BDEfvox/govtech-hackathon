@@ -1,4 +1,4 @@
-// Bestandsopslag voor meetbaar-resultaten: één JSON-bestand per sessie in systeem/data/sessies/ (gitignored).
+// Bestandsopslag voor dossiers en de stand van het Kantoor: één JSON-bestand per sleutel in systeem/data/sessies/ (gitignored).
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
