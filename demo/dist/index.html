@@ -9862,6 +9862,32 @@ CS.tenderDocumenten = {
       (rl ? '<h2>Context en richtlijnen van de opdrachtgever</h2><p>' + esc(rl) + '</p>' : '') + html(state, false).replace(/<details class="r-sectie"/g, '<details class="r-sectie" open').replace(/<details class="r-reden-uitklap"/g, '<details class="r-reden-uitklap" open') +
       '</body></html>';
   }
+  // Korte printversie (2 a 3 rapporten uitdelen): samenvatting, niveau en de lijst met eisen, zonder volledige artikeltekst
+  // en zonder de lijst met afgevallen eisen. De volledige versie blijft rapportHtml.
+  function kortRapportHtml(state) {
+    var s = selectie(state); if (!s) return '';
+    var h = html(state, false), a = h.indexOf('<h2>3. De eisen');
+    if (a >= 0) {
+      var b = h.indexOf('<details class="r-sectie" id="r-niet-gekozen"', a); if (b < 0) b = h.indexOf('<h2>Verantwoording', a); if (b < 0) b = h.indexOf('<footer', a);
+      var nr = 0, lijstHtml = '<h2>3. De eisen in het contract (' + s.eisen.length + ')</h2><p class="r-klein">Alleen de titels. De volledige artikeltekst staat in de Word-tender; waarom en bron per eis in het volledige rapport.</p>' +
+        hoofdstukken(s.eisen).map(function (g) {
+          var bij = g.naam === 'Bijlage';
+          return '<h3>' + esc(bij ? 'Bijlagen bij het contract' : g.naam) + '</h3><ul class="r-kortlijst">' + g.eisen.map(function (e) {
+            return '<li>' + (bij ? '' : 'Artikel ' + (++nr) + ': ') + esc(e.titel) + (e.wettelijk ? ' <em>(wettelijk)</em>' : '') + (e.extra ? ' <em>(toegevoegd)</em>' : '') + (e.aangepast ? ' <em>(aangepast)</em>' : '') + '</li>';
+          }).join('') + '</ul>';
+        }).join('');
+      var weg = s.alleAfvallers.length ? '<p class="r-klein">' + s.alleAfvallers.length + ' eisen uit de database vallen af, elk met een reden en bron. Die staan in het volledige rapport.</p>' : '';
+      var rest = h.slice(b < 0 ? h.length : b);
+      rest = rest.replace(/<details class="r-sectie" id="r-niet-gekozen">[\s\S]*?<\/div><\/details>/, '');
+      h = h.slice(0, a) + lijstHtml + weg + rest;
+    }
+    var css = '';
+    try { css = Array.prototype.map.call(root.document.querySelectorAll('style'), function (x) { return x.textContent; }).join('\n'); } catch (e) { css = ''; }
+    var rl = String(aankoop(state).richtlijnen || '').trim();
+    return '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Rapport (kort) ' + esc(aankoop(state).naam || tenderLabel(state)) + '</title><style>' + css +
+      '\nbody{max-width:960px;margin:2rem auto;padding:0 1rem}.print-verberg{display:none!important}.r-kortlijst{columns:2;column-gap:2rem;margin:0 0 .6rem;padding-left:1.1rem}.r-kortlijst li{break-inside:avoid;margin:0}</style></head><body>' +
+      (rl ? '<h2>Context en richtlijnen van de opdrachtgever</h2><p>' + esc(rl) + '</p>' : '') + h + '</body></html>';
+  }
   function slug(state) { return String(aankoop(state).naam || 'tender').toLowerCase().replace(/^voorbeeld:\s*/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tender'; }
   // In de artifact-viewer gaat een download via claude.use('downloads'); daarbuiten via een gewone link.
   function linkDownload(inhoud, type, naam) {
@@ -10024,7 +10050,7 @@ CS.tenderDocumenten = {
     if (root.matchMedia) { try { root.matchMedia('print').addListener(function (m) { if (m.matches) voorPrint(); else naPrint(); }); } catch (x) { /* oud */ } }
   }
 
-  CS.eisenRapport = { downloads: downloads, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
+  CS.eisenRapport = { downloads: downloads, rapportHtml: rapportHtml, kortRapportHtml: kortRapportHtml, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
     apBewaar: apBewaar, apLog: apLog, weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.eisenRapport;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
