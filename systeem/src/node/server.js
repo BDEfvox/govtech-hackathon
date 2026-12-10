@@ -5,6 +5,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { ApiFout, CORS, MAX_BODY, maakApi } from '../api.js';
 import { maakNodeDeps, SYSTEEM, REPO } from './deps.js';
+import { metDossierApi } from '../dossier-api.js';
 import { maakStatisch } from './statisch.js';
 import { isHoofd } from '../../scripts/kern.mjs';
 
@@ -70,7 +71,7 @@ function start() {
   const host = args.includes('--open') || process.env.HOST === '0.0.0.0' ? '0.0.0.0' : '127.0.0.1';
 
   const deps = maakNodeDeps({ mock });
-  const handel = maakApi(deps);
+  const handel = metDossierApi(maakApi(deps), deps);
 
   const server = http.createServer(async (req, res) => {
     try {
