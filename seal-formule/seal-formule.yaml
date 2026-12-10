@@ -311,7 +311,7 @@ beheer:
 
 # ---- Alleen voor de kalibratie op TenderNed (daar staan de factoren niet in) ----
 kalibratie:
-  taak4_minimum: {bereik: 3, tijd: 3}   # bereken.py weigert taak 4 met bereik of tijd onder 3; kalibreer.py trekt die op
+  taak4_minimum: {bereik: 3, tijd: 3}   # bereken.py weigert taak 4 met bereik of tijd onder 3; de kalibratie trekt die op
   bereik_uit_soort_organisatie:   # exacte waarde van de kolom 'soort organisatie'; anders standaard
     exact: {"Rijk": 4, "Provincie": 3, "Waterschap": 3, "Gemeenschappelijke regeling / uitvoeringsorganisatie": 3, "Gemeente": 2}
     standaard: 2
