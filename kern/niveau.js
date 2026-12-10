@@ -2,8 +2,8 @@
 // K en D komen uit één tabel per tendersoort (bundel.soorten); opgegeven gegevens verhogen D alleen.
 //
 // 'weet-ik-niet' (ook een ontbrekend antwoord) geeft altijd een blokkerende melding. Wat ermee wordt
-// gerekend staat in bundel.matrix.onbekend: 'per-vraag' (de standaard, ONTWERP §7: de hoogste waarde die
-// dát antwoord kan opleveren) of 'altijd-hoogste' (de waarde van regel D-TWIJFEL).
+// gerekend staat in bundel.matrix.onbekend: 'per-vraag' (ONTWERP §7: de hoogste waarde die dát antwoord kan
+// opleveren) of 'altijd-hoogste' (de waarde van regel D-TWIJFEL).
 // Concept, opgesteld met hulp van AI; geen juridisch advies.
 
 import { KernFout } from './fout.js';
@@ -88,13 +88,13 @@ function meldingenVan(bundel, invoer, { soort, ja, onbekend }, dBij) {
   return uit.concat(stelVoor(bundel, invoer.omschrijving).meldingen);
 }
 
-// Hooguit vier zinnen gewone taal uit bundel.teksten.uitleg, zonder regel-id's.
+// Hooguit vier zinnen gewone taal uit bundel.teksten.zinnen, zonder regel-id's.
 function uitlegVan(teksten, n, gelezen) {
-  const t = teksten.uitleg;
+  const t = teksten.zinnen;
   const vul = (zin) => zin.replace('{eis}', n.eis).replace('{streef}', n.streef);
-  const twijfel = !gelezen.soort ? t.onbekende_soort : gelezen.onbekend.length ? t.onbekende_gegevens : null;
-  const waarom = n.waarom === 'vloer' || n.waarom === 'verzwaring' ? t[n.waarom] : null;
-  const streef = n.streef > n.eis ? vul(t.streef) : null;
+  const twijfel = !gelezen.soort ? t.soort_onbekend : gelezen.onbekend.length ? t.gegevens_onbekend : null;
+  const waarom = t.bepalend[n.waarom] || null;
+  const streef = n.streef > n.eis ? vul(n.K === 4 ? t.streef_k4 : t.streef) : null;
   const zinnen = [t.k[n.K], t.d[n.D], twijfel, waarom, streef].filter(Boolean);
   // Past het niet in vier zinnen, dan vervalt "waarom": de twijfel en het streefniveau vragen iets van de ambtenaar.
   return zinnen.length > 4 ? zinnen.filter((z) => z !== waarom) : zinnen;
@@ -108,7 +108,7 @@ function uitlegVan(teksten, n, gelezen) {
  */
 export function bepaalNiveau(bundel, invoer) {
   const inv = invoer || {}, matrix = bundel.matrix;
-  const modus = matrix.onbekend ?? 'per-vraag';
+  const modus = matrix.onbekend;
   if (modus !== 'per-vraag' && modus !== 'altijd-hoogste') throw new KernFout('bundel-ongeldig', 'Onbekende waarde van matrix.onbekend: ' + modus);
   const gelezen = lees(bundel, inv), { soortId, soort, ja, onbekend } = gelezen;
   const dBij = (g) => (modus === 'altijd-hoogste' ? dRegel(matrix, 'D-TWIJFEL') : g.d);

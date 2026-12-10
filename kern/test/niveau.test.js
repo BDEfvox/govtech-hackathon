@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bepaalNiveau } from '../niveau.js';
-import { BUNDEL, Voorlopig, gegevens } from './proefbundel.js';
+import { BUNDEL, Voorlopig, gegevens, gecorrigeerd } from './niveau-hulp.js';
 
 const SCOPE = { leveringsmodel: ['saas'], applicaties: 1, toegangLeverancier: 'ja', toegangOnderbouwing: '' };
 const kopie = (x) => JSON.parse(JSON.stringify(x));
@@ -51,7 +51,7 @@ test('één antwoord onbekend: de eis stijgt; beantwoorden haalt de blokkade weg
   const twijfel = vraag(bundel, { identificatienummer: 'weet-ik-niet' });
   assert.deepEqual([twijfel.D, twijfel.eis, twijfel.bepalend], [3, 3, 'onbekend']);
   assert.deepEqual(twijfel.meldingen.map((m) => [m.code, m.ernst, m.veld]), [['gegevens-onbekend', 'blokkeert', 'gegevens.identificatienummer']]);
-  assert.ok(twijfel.uitleg.includes(BUNDEL.teksten.uitleg.onbekende_gegevens));
+  assert.ok(twijfel.uitleg.includes(BUNDEL.teksten.zinnen.gegevens_onbekend));
   const beantwoord = vraag(bundel, {});
   assert.deepEqual([beantwoord.eis, beantwoord.meldingen.length], [2, 0]);
 });
@@ -94,7 +94,6 @@ test('onbekende waarden worden geweigerd', () => {
 
 test('gelijk aan de voorlopige kern: alle tendersoorten × 64 combinaties van de zes gegevenssoorten', () => {
   const ZES = Voorlopig.naslag().gegevenssoorten.map((g) => g.id);
-  const gecorrigeerd = new Set((BUNDEL.correcties || []).map((c) => String(c.pad)));
   const verschillen = new Set();
   const soorten = Voorlopig.naslag().tendersoorten.map((t) => t.id);
   assert.equal(soorten.length, 107);
@@ -108,6 +107,6 @@ test('gelijk aan de voorlopige kern: alle tendersoorten × 64 combinaties van de
     }
   }
   // Verschillen mogen alleen bij een tendersoort die in correcties.yaml staat.
-  const onverklaard = [...verschillen].filter((id) => ![...gecorrigeerd].some((pad) => pad.includes(id)));
+  const onverklaard = [...verschillen].filter((id) => !gecorrigeerd(id));
   assert.deepEqual(onverklaard, []);
 });

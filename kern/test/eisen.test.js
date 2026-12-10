@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { kiesEisen, selecteer, plekkenVan } from '../eisen.js';
 import { bepaalNiveau } from '../niveau.js';
-import { BUNDEL, Voorlopig, gegevens } from './proefbundel.js';
+import { BUNDEL, Voorlopig, gegevens } from './niveau-hulp.js';
 
 const SCOPE = { leveringsmodel: ['saas'], applicaties: 1, toegangLeverancier: 'ja', toegangOnderbouwing: '' };
 const INVOER = { tendersoort: 'ict-zaak', organisatie: 'Gemeente Voorbeeld', gegevens: gegevens({ persoonsgegevens: 'ja' }), scope: SCOPE };
@@ -141,6 +141,5 @@ test('gelijk aan de voorlopige kern: alle tendersoorten × 64 combinaties van de
       if (kern(kiesEisen(BUNDEL, invoer, niveau)) !== kern(Voorlopig.kiesEisen({ ...invoer, gegevens: zes }, niveau))) afwijkend.add(tendersoort);
     }
   }
-  // {{gegevens}} somt de gegevenssoorten van de bundel op: dat mag alleen schelen als de bundel andere namen of soorten kent.
   assert.deepEqual([...afwijkend], []);
 });
