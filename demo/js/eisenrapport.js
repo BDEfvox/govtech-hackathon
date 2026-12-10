@@ -657,8 +657,12 @@
           if (g === 'geen-ict') return '<h3>' + esc(GROEP[g]) + ' (' + per[g].length + ')</h3><p class="r-klein">De leverancier bewaart en beheert geen gegevens voor u. Daarom vervallen: ' +
             esc(per[g].map(function (a) { return a.titel; }).join(', ')) + '.</p>';
           return '<h3>' + esc(GROEP[g] || (g.charAt(0).toUpperCase() + g.slice(1).replace(/-/g, ' '))) + ' (' + per[g].length + ')</h3><ul class="r-afvallers">' +
-            per[g].map(function (a) { return '<li><strong class="r-afv-titel">' + esc(a.titel) + '</strong><span class="r-afv-reden"><strong>Reden:</strong> ' + esc(a.reden || '') + '</span>' +
-              (a.bron ? '<span class="r-afv-reden r-bron"><strong>Bron van de eis:</strong> ' + bronHtml(a.id, a.bron) + '</span>' : '') + (knoppen && g === 'weggehaald' ? terugKnop(a.id) : '') + '</li>'; }).join('') + '</ul>';
+            per[g].map(function (a) {
+              var inhoud = '<span class="r-afv-reden"><strong>Reden:</strong> ' + esc(a.reden || '') + '</span>' +
+                (a.bron ? '<span class="r-afv-reden r-bron"><strong>Bron van de eis:</strong> ' + bronHtml(a.id, a.bron) + '</span>' : '');
+              // Bij de SEAL-groepen is de reden uitklapbaar (wens Octavian 10 dec 08:16); bij printen gaat hij open.
+              if (g === 'hoger-niveau' || g === 'vervangen') return '<li><details class="r-reden-uitklap"' + (knoppen ? '' : ' open') + '><summary><strong class="r-afv-titel">' + esc(a.titel) + '</strong></summary>' + inhoud + '</details></li>';
+              return '<li><strong class="r-afv-titel">' + esc(a.titel) + '</strong>' + inhoud + (knoppen && g === 'weggehaald' ? terugKnop(a.id) : '') + '</li>'; }).join('') + '</ul>';
         }).join('');
       h += '</div></details>';
     }
@@ -958,7 +962,7 @@
     var vak = document.getElementById('print-vak');
     if (!vak) { vak = document.createElement('div'); vak.id = 'print-vak'; document.body.appendChild(vak); }
     vak.innerHTML = r.outerHTML;
-    Array.prototype.forEach.call(vak.querySelectorAll('details.r-sectie'), function (d) { d.open = true; });
+    Array.prototype.forEach.call(vak.querySelectorAll('details.r-sectie, details.r-reden-uitklap'), function (d) { d.open = true; });
     document.body.classList.add('print-rapport');
   }
   function naPrint() {
