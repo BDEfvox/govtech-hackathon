@@ -767,7 +767,7 @@
       return h;
     },
     koppel: function (el, state, app) {
-      if (CS.eisenRapport) { CS.eisenRapport.koppel(el, state); }
+      if (CS.eisenRapport) { CS.eisenRapport.koppel(el, state, app); }
       function melding(soort, tekst) {
         var m = el.querySelector('#resultaat-melding');
         if (m) { m.innerHTML = '<div class="melding melding--' + soort + '"><p>' + esc(tekst) + '</p></div>'; }
