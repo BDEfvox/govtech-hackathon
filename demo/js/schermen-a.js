@@ -253,7 +253,7 @@
 
   CS.schermen.push({
     id: 'start', volgorde: 0, titel: 'Contractsjablonen die passen bij uw gegevens', kort: 'Start',
-    volgendeTekst: 'Start', inVoortgang: false,
+    volgendeTekst: 'Nieuwe tender', inVoortgang: false,
     render: function () {
       return casussenHtml();
     },
