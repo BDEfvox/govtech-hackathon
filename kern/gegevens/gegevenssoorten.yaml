@@ -3,7 +3,7 @@
 # seal-formule/matrix-k-d.yaml die via deze soort te bereiken zijn; de bouw controleert dat elke D-regel een soort heeft
 # en dat de D van de soort gelijk is aan de hoogste D van haar regels.
 # trefwoorden: kleine letters zonder accenten; een * aan het eind betekent "en elk vervolg" (in een regex: \w*),
-# zonder * telt alleen het hele woord. Overgenomen uit site/js/eenvoudig.js en de voorlopige kern; de trefwoorden van
+# zonder * telt alleen het hele woord. Overgenomen uit sites/wizard/js/eenvoudig.js en de voorlopige kern; de trefwoorden van
 # wettelijk, financieel, inloggegevens, bestuurlijk_geheim en beveiligingsinformatie zijn nieuw.
 soorten:
   - id: openbaar

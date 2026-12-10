@@ -1,5 +1,5 @@
 // Van Document naar één printbare HTML-pagina zonder externe verwijzingen.
-// Kleuren volgen site/stijl.css (Rijksoverheid-vormgeving).
+// Kleuren volgen sites/wizard/stijl.css (Rijksoverheid-vormgeving).
 
 import { stukken, ERNST, GEEN_BRON, kopregel } from './gemeen.js';
 

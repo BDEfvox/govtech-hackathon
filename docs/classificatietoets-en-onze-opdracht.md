@@ -16,7 +16,7 @@
 
 - **De toets bepaalt geen SEAL-niveau.** De classificatietoets (beta, Gemeente Amsterdam) zegt per proces en per kritiek gegeven *hoe kritiek* en *hoe gevoelig* het is: proceskritikaliteit, en de scores B, I en V. Een SEAL-niveau volgt daar niet uit: "The SEAL level does not follow automatically from the BIV score".
 - **De challenge vraagt de stappen erna.** Van toetsprofiel plus kennis van de dienst naar een SEAL-minimum per doel, met de wet als ondergrens. Daarna naar eisen en gunningscriteria in het PvE.
-- **Stap 01 bestaat al op Octavians site.** `site/js/indeling.js` met het blok `toets` in `regels.js` rekent een toetsprofiel uit: proceskritikaliteit, B, I en V volgens de rekenregels van de toets, plus het SVB-profiel. Het niveau komt daar uit een eigen voorbeeldmatrix van het team.
+- **Stap 01 bestaat al op Octavians site.** `sites/wizard/js/indeling.js` met het blok `toets` in `regels.js` rekent een toetsprofiel uit: proceskritikaliteit, B, I en V volgens de rekenregels van de toets, plus het SVB-profiel. Het niveau komt daar uit een eigen voorbeeldmatrix van het team.
 - **Formule v3 rekent nog niet met dat profiel.** Formule v3 (PR 16, nog niet op main) bepaalt het niveau per doel met eigen schalen: taak, bereik, tijd, vervangtijd en gegevens. Ze zegt zelf dat ze de officiële toets niet vervangt. Er ontbreekt een **vertaling van toetsprofiel naar formule-invoer**.
 - **Het Meetbaar gebruikt het profiel nog niet.** Het neemt het niveau over uit de casus.
 - **Voor ons deel zijn de B-antwoorden een directe bron.** B3 (hersteltijd in werkuren) en B7 (hersteltijd en dataverlies) zijn precies de meetwaarden die wij invullen: hersteltijd en herstelpunt. Ze horen als **document van de inkoper** in de bronnen, met de hoogste rang.

@@ -1,6 +1,6 @@
-// De koppeling tussen de site en Ons systeem (site/js/ons-systeem.js ↔ POST /api/meetbaar, KOPPELING-SITE.md §1).
-// Laadt alle scripts van site/index.html in de volgorde van de browser, zonder DOM. De route van de site eindigt in
-// zelfResultaat(state) (site/js/schermen-b.js): het scherm toont de eisen van zelfSelectie(state) en geeft die met de
+// De koppeling tussen de site en Ons systeem (sites/wizard/js/ons-systeem.js ↔ POST /api/meetbaar, KOPPELING-SITE.md §1).
+// Laadt alle scripts van sites/wizard/index.html in de volgorde van de browser, zonder DOM. De route van de site eindigt in
+// zelfResultaat(state) (sites/wizard/js/schermen-b.js): het scherm toont de eisen van zelfSelectie(state) en geeft die met de
 // datasoorten aan het paneel (CS.onsSysteem.sectie), dat de body maakt met CS.onsSysteem.aanvraagVoor.
 // zelfSelectie is privé: deze test bouwt hem na, vergelijkt met het scherm en met een eigen referentie voor de body,
 // en stuurt de body door valideerAanvraag en de echte API (mockprovider, opslag in het geheugen).
@@ -91,7 +91,7 @@ function paneelVanSite(state) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Referentie voor de body van het paneel (hoort niet in site/).
+// Referentie voor de body van het paneel (hoort niet in sites/wizard/).
 
 /** Kolomsoorten in de woordenlijst van func.gegevenssoorten (zonder 'onbekend': dat geeft 400). */
 const soortenUitGegevens = (state) => [...new Set(kolommenVan(state).map((k) => k.soort))].filter((s) => GEGEVENSSOORTEN.includes(s));

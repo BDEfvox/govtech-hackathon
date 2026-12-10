@@ -2,7 +2,7 @@
 met onze 141 eisen, en maakt de tenderdatabase voor de demo.
 
 Invoer: themas.json (uit lees_documenten.py), ../recente-tenders.csv, contracten/regels/eisen.yaml
-Uitvoer: tenderdocumenten.csv, dekking.csv, AANBEVELINGEN.md, demo/js/tenderdocumenten.js
+Uitvoer: tenderdocumenten.csv, dekking.csv, AANBEVELINGEN.md, sites/demo/js/tenderdocumenten.js
 Alles deterministisch (zoekpatronen), geen taalmodel. Gebruik: python3 maak_aanbevelingen.py"""
 import csv, json, os, re, sys
 import yaml
@@ -107,7 +107,7 @@ def maak():
               'meta': {'tenders': n, 'documenten': sum(len(d['docs']) for d in th.values()), 'soorten': len(per_soort),
                        'methode': 'vaste zoekpatronen in PvE, leidraad en conceptovereenkomst; geen taalmodel'},
               'namen': NAMEN, 'dekking': rijen, 'perSoort': per_soort}, ensure_ascii=False, indent=1) + ';\n')
-    open(os.path.join(REPO, 'demo/js/tenderdocumenten.js'), 'w').write(js)
+    open(os.path.join(REPO, 'sites/demo/js/tenderdocumenten.js'), 'w').write(js)
 
     gaten = [r for r in rijen if r['status'] in ('gat', 'deels')]
     eigen = [r for r in rijen if r['status'] == 'gedekt' and r['aandeel'] < 0.2]
@@ -146,7 +146,7 @@ def maak():
         L.append(f"| {r['naam']} | {r['tenders']} van {n} | {r['onze-eisen'][:80]} |")
     L += ['', 'Niet gemeten (geen zoekpatroon): percelen per datacompartiment en groeipad SEAL.', '',
           '## 4. Hoe dit de nieuwe tender voedt', '',
-          '- `demo/js/tenderdocumenten.js` (CS.tenderDocumenten) geeft per tendersoort de echte tender en de onderwerpen die daarin staan, '
+          '- `sites/demo/js/tenderdocumenten.js` (CS.tenderDocumenten) geeft per tendersoort de echte tender en de onderwerpen die daarin staan, '
           'plus per onderwerp welke van onze eisen het dekken. De demo kan bij "Zo deden anderen het" tonen welke onderwerpen in de '
           'vergelijkbare tender stonden en of ons sjabloon die ook regelt.',
           '- Gaten (hoofdstuk 2) zijn voorstellen voor nieuwe eisen. Volgens de workflow beslist een jurist; ze staan dus niet '

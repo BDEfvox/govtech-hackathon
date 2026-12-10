@@ -1,6 +1,6 @@
 # Gebruikerstest met 30 gesimuleerde gebruikers (ronde 1, 10 december 2026)
 
-Getest: de demo-site in `demo/` op branch `claude/project-thread-njo9rl` (commit 64a7a8c), gebouwd met `cd demo && python3 bouw.py`.
+Getest: de demo-site in `sites/demo/` op branch `claude/project-thread-njo9rl` (commit 64a7a8c), gebouwd met `cd demo && python3 bouw.py`.
 Scripts: `tools/gebruikerstest/` (Playwright, Chromium). `node sim30.js` draait alle 30; `node alle.js` loopt de snelle route door voor alle 107 tendersoorten.
 
 ## Hoe gemeten

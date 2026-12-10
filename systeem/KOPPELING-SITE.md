@@ -6,7 +6,7 @@ sleutel: `cd systeem && npm start -- --mock` (alles heet dan zichtbaar MOCK en d
 
 ## 1. Aanroepen na je selectie
 
-De site doet dit nu in `site/js/ons-systeem.js` (`CS.onsSysteem.aanvraagVoor`, getest in `test/site-koppeling.test.js`).
+De site doet dit nu in `sites/wizard/js/ons-systeem.js` (`CS.onsSysteem.aanvraagVoor`, getest in `test/site-koppeling.test.js`).
 Het paneel staat op het resultaatscherm van de gegevensroute en van "Ik weet het niveau al" en neemt de selectie van dat
 scherm ongewijzigd over; de lichte route heeft geen selectie en geen paneel. Het paneel vraagt alleen wat de site niet
 weet. Let op: bij "Ik weet het niveau al" selecteert de site zonder gegevenssoorten, dus zonder clausules zoals de

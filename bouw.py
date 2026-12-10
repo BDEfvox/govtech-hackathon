@@ -43,7 +43,7 @@ AFHANKELIJKHEDEN = {
         'invoer': ['database/bouw.py', 'database/bronnen.yaml', 'database/organisaties.yaml',
                    'contracten/regels/eisen.yaml', 'contracten/regels/selectie.yaml',
                    'contracten/generator/bron/tendersoorten.yaml', 'seal-formule/*.py', 'seal-formule/*.yaml'],
-        'uitvoer': ['database/eisen.sqlite', 'database/csv/*.csv', 'site/js/eisendatabase.js'],
+        'uitvoer': ['database/eisen.sqlite', 'database/csv/*.csv', 'sites/wizard/js/eisendatabase.js'],
     },
     # eisen, casussen en selectie lezen via selecteer.py uit de database en wachten dus tot die af is
     'eisen': {
@@ -51,8 +51,8 @@ AFHANKELIJKHEDEN = {
         'invoer': ['contracten/generator/maak.py', 'contracten/generator/bron/*.yaml', 'contracten/regels/eisen.yaml',
                    'contracten/regels/selecteer.py', 'contracten/regels/selectie.yaml', 'database/organisaties.yaml',
                    'database/eisen.sqlite', 'contracten/regels/eisen-kantoor.yaml'],
-        'uitvoer': ['contracten/organisaties/*.docx', 'contracten/sjablonen/**/*.docx', 'contracten/sjablonen/*.xlsx', 'site/js/sjabloon-teksten.js',
-                    'site/js/tendersoorten.js'],
+        'uitvoer': ['contracten/organisaties/*.docx', 'contracten/sjablonen/**/*.docx', 'contracten/sjablonen/*.xlsx', 'sites/wizard/js/sjabloon-teksten.js',
+                    'sites/wizard/js/tendersoorten.js'],
         'omgeving': ['SVB_YAML'],
     },
     'invoer': {
@@ -80,23 +80,23 @@ AFHANKELIJKHEDEN = {
         'uitvoer': ['wetwacht/koppeltabel.yaml'],
     },
     'vergelijkbare_tenders': {
-        'invoer': ['site/tools/genereer.py', 'onderzoek/tenders-ingedeeld.xlsx'],
-        'uitvoer': ['site/js/vergelijkbare-tenders.js'],
+        'invoer': ['sites/wizard/tools/genereer.py', 'onderzoek/tenders-ingedeeld.xlsx'],
+        'uitvoer': ['sites/wizard/js/vergelijkbare-tenders.js'],
     },
     'sitebestanden': {
         'na': ['invoer', 'koppeltabel'],
-        'invoer': ['site/tools/genereer.py', 'site/tools/maak_bijlagen.mjs',
+        'invoer': ['sites/wizard/tools/genereer.py', 'sites/wizard/tools/maak_bijlagen.mjs',
                    'contracten/regels/invoer-per-tendersoort.yaml', 'contracten/regels/eisen.yaml',
                    'contracten/regels/selectie.yaml', 'seal-formule/*.yaml', 'wetwacht/*.py', 'wetwacht/*.yaml', 'wetwacht/data/**/*', 'wetwacht/demo/data/**/*',
                    'systeem/package.json', 'systeem/src/landingszones.js', 'systeem/data/landingszones.json',
-                   'levensvatbaarheid/regels.json', 'site/tools/maak_catalogus_d.py', 'site/tools/maak_eisenstatus.py',
-                   'site/js/catalogus-algemeen.js', 'site/js/catalogus-gemeente.js', 'site/js/catalogus-rijk.js',
+                   'levensvatbaarheid/regels.json', 'sites/wizard/tools/maak_catalogus_d.py', 'sites/wizard/tools/maak_eisenstatus.py',
+                   'sites/wizard/js/catalogus-algemeen.js', 'sites/wizard/js/catalogus-gemeente.js', 'sites/wizard/js/catalogus-rijk.js',
                    'contracten/regels/goedkeuring.yaml', 'contracten/regels/eisen-kantoor.yaml',
                    'contracten/regels/selecteer.py', 'contracten/regels/smart.py'],
-        'uitvoer': ['site/js/tenderinvoer.js', 'site/js/selectieregels.js',
-                    'site/js/matrix-regels.js', 'site/js/kantoor-status.js',
-                    'site/js/bijlagen-data.js', 'site/js/catalogus-d.js', 'site/js/eisen-status.js',
-                    'site/js/wetwacht-voorstellen.js'],
+        'uitvoer': ['sites/wizard/js/tenderinvoer.js', 'sites/wizard/js/selectieregels.js',
+                    'sites/wizard/js/matrix-regels.js', 'sites/wizard/js/kantoor-status.js',
+                    'sites/wizard/js/bijlagen-data.js', 'sites/wizard/js/catalogus-d.js', 'sites/wizard/js/eisen-status.js',
+                    'sites/wizard/js/wetwacht-voorstellen.js'],
         'node': True,
         'omgeving': ['WETWACHT_DATA'],
     },
@@ -123,8 +123,8 @@ AFHANKELIJKHEDEN = {
     },
     'site': {
         'na': ['eisen', 'vergelijkbare_tenders', 'sitebestanden'],
-        'invoer': ['site/bouw.py', 'site/*.html', 'site/**/*.css', 'site/js/**/*.js', 'site/lettertypen/**/*'],
-        'uitvoer': ['site/dist/ambtenaar.html', 'site/dist/index.html'],
+        'invoer': ['sites/wizard/bouw.py', 'sites/wizard/*.html', 'sites/wizard/**/*.css', 'sites/wizard/js/**/*.js', 'sites/wizard/lettertypen/**/*'],
+        'uitvoer': ['sites/wizard/dist/ambtenaar.html', 'sites/wizard/dist/index.html'],
     },
 }
 
@@ -341,14 +341,14 @@ def stap_koppeltabel():
 
 def stap_vergelijkbare_tenders():
     # eigen stap: het inlezen van het Excel-bestand is traag en de uitkomst hangt alleen daarvan af
-    _draai([sys.executable, str(ROOT / 'site' / 'tools' / 'genereer.py'), '--alleen', 'vergelijkbare_tenders'])
-    return 'site/js/vergelijkbare-tenders.js bijgewerkt'
+    _draai([sys.executable, str(ROOT / 'sites' / 'wizard' / 'tools' / 'genereer.py'), '--alleen', 'vergelijkbare_tenders'])
+    return 'sites/wizard/js/vergelijkbare-tenders.js bijgewerkt'
 
 
 def stap_sitebestanden():
-    uit = _draai([sys.executable, str(ROOT / 'site' / 'tools' / 'genereer.py'), '--zonder', 'vergelijkbare_tenders'])
+    uit = _draai([sys.executable, str(ROOT / 'sites' / 'wizard' / 'tools' / 'genereer.py'), '--zonder', 'vergelijkbare_tenders'])
     aantal = len(uit.splitlines()) if uit else 0
-    return f'{aantal} sitebestanden bijgewerkt in site/js/'
+    return f'{aantal} sitebestanden bijgewerkt in sites/wizard/js/'
 
 
 def stap_selectie():
@@ -363,8 +363,8 @@ def stap_landingszones():
 
 
 def stap_site():
-    uit = _draai([sys.executable, str(ROOT / 'site' / 'bouw.py'), '--zonder-genereren'])
-    return uit.splitlines()[-1] if uit else 'site/dist/ gebouwd'
+    uit = _draai([sys.executable, str(ROOT / 'sites' / 'wizard' / 'bouw.py'), '--zonder-genereren'])
+    return uit.splitlines()[-1] if uit else 'sites/wizard/dist/ gebouwd'
 
 
 def stap_kern():

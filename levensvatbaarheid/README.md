@@ -43,6 +43,6 @@ Alleen Python 3 (standaardbibliotheek). De drie bestanden in `voorbeelden/` zijn
 ## Bron en gegenereerd
 
 - **Bronbestanden:** `regels.json`, `beoordeel.py`, `haal_op.py`, `maak_voorbeelden.py` en `tests/test_levensvatbaarheid.py`.
-- **Gegenereerde bestanden:** de drie voorbeeldbestanden in `voorbeelden/` (via `python3 levensvatbaarheid/maak_voorbeelden.py`) en de bijbehorende sectie in `site/js/bijlagen-data.js` (via `node site/tools/maak_bijlagen.mjs` of `python3 bouw.py`).
+- **Gegenereerde bestanden:** de drie voorbeeldbestanden in `voorbeelden/` (via `python3 levensvatbaarheid/maak_voorbeelden.py`) en de bijbehorende sectie in `sites/wizard/js/bijlagen-data.js` (via `node sites/wizard/tools/maak_bijlagen.mjs` of `python3 bouw.py`).
 
 Code onder de MIT-licentie in de hoofdmap ([../LICENSE](../LICENSE)); regels en tekst onder CC BY 4.0 ([../LICENSE-docs](../LICENSE-docs)).

@@ -9,7 +9,7 @@ Gemeten in de repo (branch `claude/project-thread-sg3cxr`, PR 11) en in de proje
 | 1 | Code open source gepubliceerd | Repo is **privé** | Repo openbaar zetten (Settings > General > Danger zone) na laatste controle (punt 3) | Octavian, do 10 dec vóór 12:00 |
 | 2 | Werkende tool op `main` | Product staat op PR 11 (+ PR 13), `main` heeft alleen een README van 5 regels | PR 11 mergen; deze branch (pitch/) erachteraan | Octavian zegt "merge" |
 | 3 | Niets Alkemio-only in repo/deck | Gecontroleerd: alleen *verwijzingen* naar de DACC-matrix ("niet gebruikt", "aanname"), geen inhoud | Nog één keer grep vlak voor openbaar maken | Claude |
-| 4 | Licentie | Alleen `site/LICENSE` (MIT). Niets op repo-niveau; regels/docs zonder licentie | `LICENSE` (EUPL-1.2 of MIT voor code) + `LICENSE-docs` (CC BY 4.0) in root; SVB-bron houdt eigen `LICENSE-DATA` | Claude (voorstel op deze branch) |
+| 4 | Licentie | Alleen `sites/wizard/LICENSE` (MIT). Niets op repo-niveau; regels/docs zonder licentie | `LICENSE` (EUPL-1.2 of MIT voor code) + `LICENSE-docs` (CC BY 4.0) in root; SVB-bron houdt eigen `LICENSE-DATA` | Claude (voorstel op deze branch) |
 | 5 | README die de jury door de repo leidt | `README.md` = "Created in T3 Code" | Nieuwe README: wat, hoe draaien, waar regels/tests/casussen staan | Claude (concept: `pitch/README-voorstel.md`) |
 | 6 | SEAL-formule in de repo | Formule v3 staat in `seal-formule/` op PR 16 (91 tests) | PR 16 mergen | Octavian zegt "merge" |
 

@@ -47,7 +47,7 @@ De eerdere audit klopt. In de gedeployde versie en onder `npm run ui` werkt het 
 - Gedaan: `node src/node/server.js --mock --poort 8796`, daarna `curl`:
   `systeem/proef/proef.js 200`, `systeem/kern/meetbaar.js 404`.
 - In Chrome op `http://127.0.0.1:8796/systeem/#proef/zaaksysteem-saas/kaarten`: "De Proef kon niet worden geladen. Failed to fetch dynamically imported module". Schermfoto: `BEWIJS/foto/npmstart-1280-proef.png`. Uitvoer: `BEWIJS/uit/overig-AB.txt`.
-- Oorzaak: `systeem/ui/proef/proef.js:7` importeert `../kern/meetbaar.js`. `systeem/src/node/server.js:27-30` serveert alleen `/systeem/` uit `ui/` en `/` uit `site/`; de map `kern/` bestaat niet op schijf.
+- Oorzaak: `systeem/ui/proef/proef.js:7` importeert `../kern/meetbaar.js`. `systeem/src/node/server.js:27-30` serveert alleen `/systeem/` uit `ui/` en `/` uit `sites/wizard/`; de map `kern/` bestaat niet op schijf.
 - Gedeployd: `scripts/bouw-worker.mjs` kopieert `src/` naar `dist-site/systeem/kern/` (lokaal gebouwd en nagekeken, 22 bestanden). Live geeft `HEAD /systeem/kern/meetbaar.js` 200 `text/javascript`.
 - De foutmelding op het scherm wijst de verkeerde kant op ("open de pagina via een webserver, niet als bestand").
 - `systeem/CONTRACT.md:304` noemt `npm start` als de lokale manier.
@@ -136,9 +136,9 @@ Wat opvalt:
 
 - De keten zelf werkt (in een kopie doorlopen): wachtrij van 15, AI als rol geweigerd, onbekende rol geweigerd, `wijzig` zonder tekst geweigerd, goedkeuren zonder actie geweigerd, dubbel beoordelen geweigerd, overnemen van een onbekende versie geweigerd, hashketen in orde, geknoei in regel 1 ontdekt.
 - Het gat: een goedkeuring schrijft `wetwacht/data/regelset-wijzigingen.yaml`. Alleen Wetwacht zelf leest dat bestand. `selecteer.py`, `exporteer.py`, de site en `systeem/` lezen alleen `eisen.yaml`.
-- De status op de site (`site/js/kantoor-status.js`) is gegenereerd uit de demofixtures, met een verzonnen jurist. In het bestand zelf staat geen demo-markering. Of de site het als demo toont, heb ik niet nagekeken (deel van een andere controleur).
+- De status op de site (`sites/wizard/js/kantoor-status.js`) is gegenereerd uit de demofixtures, met een verzonnen jurist. In het bestand zelf staat geen demo-markering. Of de site het als demo toont, heb ik niet nagekeken (deel van een andere controleur).
 - Terugkoppeling van de site naar het Kantoor is een JSON-bestand dat iemand met de hand aan `python -m wetwacht terugkoppeling` geeft.
-- `python -m wetwacht controleer` op main zegt "Keten in orde (0 besluiten)": er valt niets te controleren, de demoketen staat in `demo/data`.
+- `python -m wetwacht controleer` op main zegt "Keten in orde (0 besluiten)": er valt niets te controleren, de demoketen staat in `wetwacht/demo/data`.
 - Herstel: PR 39 vult dit gat (zie deel C). Anders in de pitch zeggen dat de terugweg naar de database nog niet is aangesloten.
 
 ---
@@ -189,7 +189,7 @@ Wel bij: `contracten/regels/eisen.yaml`, `sjabloon-teksten.js`, `tendersoorten.j
 
 ### 14. Bonusonderdelen
 
-- **`levensvatbaarheid/`: OK.** De drie voorbeelden geven de drie uitkomsten, het rapport is byte-gelijk aan het gecommitte, 12 tests slagen. Aangesloten: `site/tools/maak_bijlagen.mjs` leest `regels.json` voor de bijlagen op de site. `beoordeel.py` zelf wordt nergens aangeroepen.
+- **`levensvatbaarheid/`: OK.** De drie voorbeelden geven de drie uitkomsten, het rapport is byte-gelijk aan het gecommitte, 12 tests slagen. Aangesloten: `sites/wizard/tools/maak_bijlagen.mjs` leest `regels.json` voor de bijlagen op de site. `beoordeel.py` zelf wordt nergens aangeroepen.
 - **`contracten/volwassenheid/`: werkt, uitvoer verouderd, nergens aangesloten.** `koppel.py` draait en doet wat de README zegt. Niets buiten de eigen map verwijst ernaar.
 
 ---
@@ -198,7 +198,7 @@ Wel bij: `contracten/regels/eisen.yaml`, `sjabloon-teksten.js`, `tendersoorten.j
 
 | | PR 42 `t3/seal-level-requirements` | PR 39 `claude/project-thread-c4x8p2` |
 |---|---|---|
-| Stand | 59 commits voor, 6 achter; één conflict (`systeem/ui/proef/proef.css`) | concept; 1 commit voor, 30 achter; één conflict (`site/bouw.py`) |
+| Stand | 59 commits voor, 6 achter; één conflict (`systeem/ui/proef/proef.css`) | concept; 1 commit voor, 30 achter; één conflict (`sites/wizard/bouw.py`) |
 | Vult dit gat in het idee | het niveau komt uit de matrix K×D in plaats van uit een aanname; SEAL-eisen per doel; nieuw eindpunt `GET /api/meetbaar/:id/seal-eisen`; tabblad in de Proef | het Kantoor naar de database: `goedkeuring.yaml` met status per eis, `eisen-kantoor.yaml` dat `selecteer.py` meeleest, Kantoor-backend in `server.js`, de site leest besluiten |
 | Lost van mijn bevindingen op | mogelijk 5 (eis- en streefniveau uit de matrix); niet nagekeken of de ondergrens wordt gevuld | 9 (grotendeels), 13 (koppeltabel opnieuw gebouwd) |
 | Lost niet op | 1, 2, 3, 4, 6 (raakt `server.js`, de opnames en de regeltabel niet) | 8: EU-bronnen komen alleen als configuratie ("geen netwerk nodig"), de planning blijft handmatig |
@@ -238,7 +238,7 @@ De tests van deze branches heb ik niet gedraaid.
 - De kwaliteit van de 40 voorstellen uit de echte Wetwacht-run: alleen de aantallen bekeken.
 - `gh run list` gaf niets terug; dat kan ook aan de aanmelding liggen.
 - De tests van PR 42 en PR 39.
-- `site/` (andere controleur), behalve waar Wetwacht erin schrijft.
+- `sites/wizard/` (andere controleur), behalve waar Wetwacht erin schrijft.
 - Of bewijs en bewijsmoment per clausule inhoudelijk kloppen: de velden zijn gevuld, de inhoud is niet nagelopen.
 
 ## Opgeruimd

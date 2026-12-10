@@ -6,9 +6,9 @@ Zes pakketten die tegelijk gebouwd kunnen worden. Elk pakket heeft eigen bestand
 
 ## Voor elk pakket
 
-- **Het voorbeeld is `voorlopig.js`.** Het voert het hele oppervlak al uit en `test/voorlopig.test.js` loopt het pad door. Jouw module doet hetzelfde op de gegevensbundel in plaats van op `site/js`. Wijkt jouw uitkomst af van `voorlopig.js`, dan moet een controlerapport of een scenario zeggen waarom.
+- **Het voorbeeld is `voorlopig.js`.** Het voert het hele oppervlak al uit en `test/voorlopig.test.js` loopt het pad door. Jouw module doet hetzelfde op de gegevensbundel in plaats van op `sites/wizard/js`. Wijkt jouw uitkomst af van `voorlopig.js`, dan moet een controlerapport of een scenario zeggen waarom.
 - **Bestanden van een ander pakket lees je, je wijzigt ze niet.** Dat geldt ook voor `typen.js`, `index.js`, `fout.js`, `voorlopig*.js` en `test/voorlopig.test.js`: een wijziging daarin vraag je aan bij de integrator (zie onderaan).
-- **Bestaande mappen** (`site/`, `systeem/`, `contracten/`, `seal-formule/`, `wetwacht/`) zijn alleen bron om te lezen, behalve waar een pakket hieronder een nieuw bestand in `systeem/` noemt.
+- **Bestaande mappen** (`sites/wizard/`, `systeem/`, `contracten/`, `seal-formule/`, `wetwacht/`) zijn alleen bron om te lezen, behalve waar een pakket hieronder een nieuw bestand in `systeem/` noemt.
 - **Vorm van een module**: benoemde exports, de bundel als eerste argument, geen `node:`, geen klok (ONTWERP §1, §3, §8). Fouten zijn `KernFout` met de codes uit `index.js`.
 - **Wachten op een ander pakket hoeft niet.** Heb je een dossier nodig, maak het in je test met `voorlopig-node.js`. Heb je de bundel nodig en is die er nog niet, gebruik dan `globalThis.CS.matrixRegels` en `CS.selectieregels` (zelfde vorm; ONTWERP §2).
 - **Bewijs**: eigen tests in `kern/test/<module>.test.js` (`node:test`), groen met `node --test kern/test/`. Daarnaast de scenario's in `kern/test/scenarios/` (een collega maakt die met een eigen draaier; lees daar hoe je ze draait). Meld in je rapport per scenario: geslaagd, mislukt, of niet van toepassing.
@@ -35,7 +35,7 @@ Zes pakketten die tegelijk gebouwd kunnen worden. Elk pakket heeft eigen bestand
 |---|---|
 | Krijgt | De bronbestanden uit ONTWERP §2: `seal-formule/matrix-k-d.yaml`, `kd-per-soort.yaml`, `applicatiefamilies.yaml` (alleen ter controle), `contracten/regels/eisen.yaml`, `selectie.yaml`, `casussen.yaml`, `contracten/generator/bron/tendersoorten.yaml` (namen en groepen) |
 | Geeft terug | `kern/gegevens/bundel.js` (`export const BUNDEL`) en `bundel.json`, met precies de sleutels uit de tabel in ONTWERP §2 |
-| Mag lezen | Alles hierboven; `site/tools/genereer.py` en `site/bouw.py` (hoe de site nu dezelfde YAML omzet naar `matrix-regels.js` en `selectieregels.js`); `site/js/herkenning.js`, `eenvoudig.js`, `matrix.js` (trefwoorden en gewone-taalzinnen om over te nemen naar de nieuwe YAML-bestanden); `systeem/src/meetregels.js` (om per open plek `grootheid` te zetten: vraag pakket 4 naar de functie, of zet `null`); `docs/controles/*.patch` en de rapporten (voor `correcties.yaml`) |
+| Mag lezen | Alles hierboven; `sites/wizard/tools/genereer.py` en `sites/wizard/bouw.py` (hoe de site nu dezelfde YAML omzet naar `matrix-regels.js` en `selectieregels.js`); `sites/wizard/js/herkenning.js`, `eenvoudig.js`, `matrix.js` (trefwoorden en gewone-taalzinnen om over te nemen naar de nieuwe YAML-bestanden); `systeem/src/meetregels.js` (om per open plek `grootheid` te zetten: vraag pakket 4 naar de functie, of zet `null`); `docs/controles/*.patch` en de rapporten (voor `correcties.yaml`) |
 | Python | het pad uit de opdracht (venv met pyyaml) |
 
 Wat erin moet:
@@ -57,7 +57,7 @@ Wat erin moet:
 |---|---|
 | Krijgt | `bundel`, `Invoer`; voor `kiesEisen` ook het niveau en de `bibliotheekstand` |
 | Geeft terug | `Naslag`, `Voorstel`, `Niveau`, `Eis[]` (`typen.js`) |
-| Mag lezen | `site/js/matrix.js` en `seal-formule/matrix.py` (K, D, cel, streef: regel voor regel gelijk); `site/js/selectie.js` en `contracten/regels/selecteer.py` (de selectie); `seal-formule/MATRIX-K-D.md`; `docs/controles/matrix-model.md`, `k-per-tendersoort.md`, `d-per-gegevenssoort.md` |
+| Mag lezen | `sites/wizard/js/matrix.js` en `seal-formule/matrix.py` (K, D, cel, streef: regel voor regel gelijk); `sites/wizard/js/selectie.js` en `contracten/regels/selecteer.py` (de selectie); `seal-formule/MATRIX-K-D.md`; `docs/controles/matrix-model.md`, `k-per-tendersoort.md`, `d-per-gegevenssoort.md` |
 
 Signaturen: `naslag(bundel)`, `stelVoor(bundel, omschrijving)`, `bepaalNiveau(bundel, invoer)`, `kiesEisen(bundel, invoer, niveau, bibliotheekstand)`.
 
@@ -77,7 +77,7 @@ Wat erin moet (elk met de test uit ONTWERP §4):
 |---|---|
 | Krijgt | `bundel`, een `Dossier`, een `Kantoor`, en de twee rekenfuncties van pakket 2 |
 | Geeft terug | `Dossier`, `Kantoor`, `Poort` |
-| Mag lezen | `voorlopig.js` (de delen "het dossier uitrekenen", "wijzigen met reden", "het Kantoor", "de poort": dit is het gedrag); `wetwacht/besluiten.py` (wat een besluit bevat); `site/js/kantoor.js`, `niveau.js` (`verlaag`); `docs/workflow/README.md` stap 7 tot 9 |
+| Mag lezen | `voorlopig.js` (de delen "het dossier uitrekenen", "wijzigen met reden", "het Kantoor", "de poort": dit is het gedrag); `wetwacht/besluiten.py` (wat een besluit bevat); `sites/wizard/js/kantoor.js`, `niveau.js` (`verlaag`); `docs/workflow/README.md` stap 7 tot 9 |
 
 Signaturen: elke functie krijgt `(bundel, reken, …)` met `reken = {bepaalNiveau, kiesEisen}`, zodat je kunt bouwen en testen met de functies uit `voorlopig-node.js` tot pakket 2 klaar is. `herbereken(bundel, reken, dossier)` is geëxporteerd voor `kantoor.js` en voor pakket 4.
 
@@ -120,7 +120,7 @@ Wat erin moet:
 |---|---|
 | Krijgt | `Dossier` (voor `maakDocument`), `Document` (voor `exporteer`) |
 | Geeft terug | `Document`, `Bestand` |
-| Mag lezen | `voorlopig.js` (de delen "het document" en "exporteren": dit is de inhoud); `contracten/generator/maak.py` en `contracten/sjablonen/` (opmaak en opbouw van het Word-sjabloon); `site/js/sjabloon.js` (teksten rond het contract); `site/VORMGEVING.md` (huisstijl voor Word en HTML) |
+| Mag lezen | `voorlopig.js` (de delen "het document" en "exporteren": dit is de inhoud); `contracten/generator/maak.py` en `contracten/sjablonen/` (opmaak en opbouw van het Word-sjabloon); `sites/wizard/js/sjabloon.js` (teksten rond het contract); `sites/wizard/VORMGEVING.md` (huisstijl voor Word en HTML) |
 
 Signaturen: `maakDocument(bundel, dossier, opties)`, `exporteer(document, vorm)`.
 

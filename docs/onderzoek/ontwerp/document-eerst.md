@@ -133,7 +133,7 @@ Productpagina's van Juro en Ironclad zijn ook geopend; dat is reclame-opmaak (ko
 
 ## Startpakket
 
-Lettertype: Source Sans 3 (staat in `site/lettertypen/`, vrije licentie) in plaats van Notions systeemlettertype en NotionInter; er is niets van hun merk, iconen of teksten overgenomen. Source Sans 3 oogt kleiner, dus broodtekst 17px (afgeleid, controleer op het scherm).
+Lettertype: Source Sans 3 (staat in `sites/wizard/lettertypen/`, vrije licentie) in plaats van Notions systeemlettertype en NotionInter; er is niets van hun merk, iconen of teksten overgenomen. Source Sans 3 oogt kleiner, dus broodtekst 17px (afgeleid, controleer op het scherm).
 
 ```css
 :root{

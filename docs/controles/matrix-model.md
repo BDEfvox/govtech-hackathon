@@ -1,7 +1,7 @@
 # Controle van het matrixmodel: definities, vertaalregels en de 16 cellen
 
 Stand: `origin/main` op `bfd68d4` (10 dec 2026). Alleen gelezen; `git status` is leeg gebleven.
-Gebruikt: de modelbestanden in `seal-formule/`, `WORKFLOW.md`, `docs/classificatietoets-en-onze-opdracht.md`, `site/js/matrix.js`, de bronteksten in `systeem/bronnen/teksten/`, en de openbare starter-repo `govtechnl/onegov3-inkooptafel` (`data/toets.yaml`, `tooling/inkooptafel/toets.py`, `docs/`, `cases/`, `resources/svb/README.md` en de Handreiking Soevereiniteitsprofielen). Niets uit Alkemio.
+Gebruikt: de modelbestanden in `seal-formule/`, `WORKFLOW.md`, `docs/classificatietoets-en-onze-opdracht.md`, `sites/wizard/js/matrix.js`, de bronteksten in `systeem/bronnen/teksten/`, en de openbare starter-repo `govtechnl/onegov3-inkooptafel` (`data/toets.yaml`, `tooling/inkooptafel/toets.py`, `docs/`, `cases/`, `resources/svb/README.md` en de Handreiking Soevereiniteitsprofielen). Niets uit Alkemio.
 Rekenwerk: scripts in `(tijdelijke werkmap, niet in de repository)/werk/` (`k_raster.py`, `d_raster.py`, `seal_raster.py`, `soorten2.py`, `mutaties.py`). `test_matrix.py`: 71 groen.
 
 ## De belangrijkste bevindingen, de ergste eerst
@@ -30,7 +30,7 @@ Goed bevonden staat onder "Wat klopt" aan het eind.
 
 ## 1. FOUT: twee tabellen, twee niveaus voor dezelfde applicatie
 
-**Bewijs.** `kd-per-soort.yaml` (de tabel die de site gebruikt, `site/js/matrix.js:168-169`) tegenover `applicatiefamilies.yaml` (via `matrix.familie()`), uitvoer van `soorten2.py`:
+**Bewijs.** `kd-per-soort.yaml` (de tabel die de site gebruikt, `sites/wizard/js/matrix.js:168-169`) tegenover `applicatiefamilies.yaml` (via `matrix.familie()`), uitvoer van `soorten2.py`:
 
 | Applicatie | Soort (`kd-per-soort.yaml`) | Familie (`applicatiefamilies.yaml`) |
 |---|---|---|
@@ -79,7 +79,7 @@ Openbare bronnen:
 | `bijzonder`, `bsn_aantal`, `financieel_of_inlog`, `staatsgeheim` | Geen "weet ik niet" mogelijk; de standaard is nee of 0 | `matrix.py:66-67` |
 | Vervangtijd onbekend | Band 4: één klasse hoger, hooguit K3, geen melding en geen K4 | `matrix-k-d.yaml:29, 34`; `MATRIX-K-D.md:121` |
 | ATLAS-profiel leeg, integriteit niet opgegeven | Stil de laagste waarde | `matrix.py:119` |
-| Onbekende soort op de site | K4 met twijfel, maar D begint op 2 | `site/js/matrix.js:171-172` |
+| Onbekende soort op de site | K4 met twijfel, maar D begint op 2 | `sites/wizard/js/matrix.js:171-172` |
 | Alle V-vragen nee, ook V8 | D2 zonder melding; de toets zelf zegt hier "onbekend" | `matrix.py:101`; `toets.py`, laatste regel van `vertrouwelijkheid()` |
 
 **Waar het te vaak gebeurt.** `matrix.py:104-108` maakt van elk "weet ik niet" op welke V-vraag ook D4. De toets doet dat alleen als het antwoord de uitkomst kan veranderen (`data/toets.yaml`: "Any 'weet ik niet' that could change the outcome means find out first"). Over alle 6.561 combinaties geeft de matrix in 3.009 gevallen D4 met twijfel terwijl de toets een vaste uitkomst heeft. Voorbeeld: V5 = ja, V8 = weet ik niet: toets "vertrouwelijk", matrix D4, dus eis 4.
@@ -89,7 +89,7 @@ Openbare bronnen:
 **Voorstel.**
 - `matrix.py:34-36`: eis dat B3, B4 en B7 alle drie zijn ingevuld; ontbreekt er één, reken dan met 5 voor die vraag en geef de melding "twijfel".
 - `matrix.py:104-108`: verhoog alleen tot wat de onbekende vraag nog kan opleveren: V3 onbekend geeft D4; V1, V2, V7 of V4 onbekend geeft minstens D3; V5, V6 of V8 onbekend geeft minstens D2; telkens met "twijfel". Dit wijkt af van de letterlijke tekst "hoogste waarde" en vraagt dus een ja van de eigenaar.
-- `site/js/matrix.js:172`: `D = 2` bij een onbekende soort is in strijd met de tekst. Volgens de tekst wordt het D4 (dan eis 4), of de tekst krijgt de uitzondering erbij.
+- `sites/wizard/js/matrix.js:172`: `D = 2` bij een onbekende soort is in strijd met de tekst. Volgens de tekst wordt het D4 (dan eis 4), of de tekst krijgt de uitzondering erbij.
 - `MATRIX-K-D.md:121` en `matrix-k-d.yaml:34`: bij onbekende vervangtijd ook de melding "twijfel".
 
 ## 4. FOUT: formeel kritiek wordt toch K1 of K2
@@ -105,7 +105,7 @@ Tien combinaties geven dus minder dan K3. Geen test dekt dit: `test_formeel_krit
 
 **Gevolg.** Nu geen: de vier formele soorten (`rijk-defensie`, `rijk-logius`, `rijk-inlichtingen`, `rijk-rws-ot`) hebben band 3 of 4. Een formeel aangewezen dienst die binnen twee weken vervangbaar heet, krijgt eis 2 in plaats van 3.
 
-**Voorstel.** In `matrix.py` na regel 56 toevoegen: `k = max(s0["min"], k)`, en hetzelfde in `site/js/matrix.js` na regel 43. Test erbij: `k_uit_toets("kritiek", b(1,1,1), 0, formeel_kritiek=True) == 3`. Als de vervangtijd wel moet winnen, pas dan `MATRIX-K-D.md:51` aan.
+**Voorstel.** In `matrix.py` na regel 56 toevoegen: `k = max(s0["min"], k)`, en hetzelfde in `sites/wizard/js/matrix.js` na regel 43. Test erbij: `k_uit_toets("kritiek", b(1,1,1), 0, formeel_kritiek=True) == 3`. Als de vervangtijd wel moet winnen, pas dan `MATRIX-K-D.md:51` aan.
 
 ## 5. ONTBREEKT: de belangrijkste cellen zijn niet vastgezet in de tests
 
@@ -122,7 +122,7 @@ vloer 1                        NIET GEVANGEN (geen cel ligt onder 2)
 
 De andere 24 mutaties worden gevangen (B naar K, stap 0, vervangtijd, de D-regels met een ja-antwoord, BSN-grens, ATLAS, integriteit, verzwaring, K4-streef).
 
-**Gevolg.** De rij K3 naar 2 zetten verlaagt 17 soorten van 3 naar 2 (de soorten die hun 3 alleen aan K danken, waaronder `ict-burgerzaken`, `ict-iam`, `ict-m365`, `vei-crisis`, `ws-scada`), zonder dat een Python-test het meldt. De site-tests heb ik niet gedraaid; `site/tests/matrix-verwachtingen.json` wordt uit de Python-code gegenereerd en erft dus dezelfde blinde vlek tot iemand het bestand bekijkt.
+**Gevolg.** De rij K3 naar 2 zetten verlaagt 17 soorten van 3 naar 2 (de soorten die hun 3 alleen aan K danken, waaronder `ict-burgerzaken`, `ict-iam`, `ict-m365`, `vei-crisis`, `ws-scada`), zonder dat een Python-test het meldt. De site-tests heb ik niet gedraaid; `sites/wizard/tests/matrix-verwachtingen.json` wordt uit de Python-code gegenereerd en erft dus dezelfde blinde vlek tot iemand het bestand bekijkt.
 
 De drie D-waarden die niet gevangen worden, zijn dode waarden: `matrix.py:99`, `101` en `106` hebben 1, 2 en 4 vast in de code staan en lezen de yaml niet.
 
@@ -192,7 +192,7 @@ De eis is dus: 4 bij D4; anders 3 bij D3 of K3 en hoger; anders 2.
 
 ## 10. TWIJFEL (besluit): verzwaring voor basisregistraties
 
-**Bewijs.** `MATRIX-K-D.md:95` en `matrix-k-d.yaml:68`: "brongegevens van een basisregistratie: één niveau hoger, hooguit 3". De verzwaring is een vast veld per soort; een tender kan haar niet aanzetten (`site/js/matrix.js:169`). BAG Purmerend loopt als `ict-saas` zonder verzwaring: K2×D2, eis 2 (`systeem/casussen/bag-purmerend.json:4, 9`). `fys-woz` heeft `verzwaring: false`. Volgens de regeltekst zijn beide 3. Het Rijksbrede cloudbeleid 5.4 ("De brondata worden niet in een publieke cloud beheerd") geldt alleen voor de Rijksdienst.
+**Bewijs.** `MATRIX-K-D.md:95` en `matrix-k-d.yaml:68`: "brongegevens van een basisregistratie: één niveau hoger, hooguit 3". De verzwaring is een vast veld per soort; een tender kan haar niet aanzetten (`sites/wizard/js/matrix.js:169`). BAG Purmerend loopt als `ict-saas` zonder verzwaring: K2×D2, eis 2 (`systeem/casussen/bag-purmerend.json:4, 9`). `fys-woz` heeft `verzwaring: false`. Volgens de regeltekst zijn beide 3. Het Rijksbrede cloudbeleid 5.4 ("De brondata worden niet in een publieke cloud beheerd") geldt alleen voor de Rijksdienst.
 
 **Gevolg.** In de demo staat BAG op 2, de eigen regel zegt 3. De casus zelf stuurt op laag ("a small procurement for one module with mostly public data").
 
@@ -219,7 +219,7 @@ De eis is dus: 4 bij D4; anders 3 bij D3 of K3 en hoger; anders 2.
 - **Kritiek wordt K1.** Stap 0 "kritiek" betekent in de toets "ernstige gevolgen bij uitval (van 72 uur) en geen betrouwbare noodoplossing". Met B 1 of 2 geeft de code K1 ("een week tot een maand zonder"), zonder melding (`k_raster.py`, vier combinaties). Voorstel: `matrix-k-d.yaml:24` `min: 2`, of een melding "tegenstrijdig".
 - **Kern en kritiek zijn voor de eis gelijk.** Ze verschillen alleen bij B = 5 met vervangtijd band 3 of 4 (K3 tegen K4), dus alleen in het streefniveau. De enige grens van stap 0 die de eis raakt, is ondersteunend tegenover kern, en juist die is volgens de toets een oordeel van de proceseigenaar.
 - **Vervangtijd band 4 verhoogt.** De kop zegt "Vervangbaarheid begrenst K" (`MATRIX-K-D.md:56`), maar band 4 telt een klasse op: kern met B = 3 wordt K3 en dus eis 3. De SVB heeft exit als eigen stelknop, dus dit is verdedigbaar; de kop moet "begrenst of verzwaart" zijn. Nu 0 soorten geraakt.
-- **"Alleen B3, B4 en B7"** (`matrix-k-d.yaml:15-16`): verdedigbaar en consequent in de code (`matrix.py:34`, getest). De reden noemt B2, B5 en B6 maar niet B1 (managementbeslissingen); aanvullen. Op de site wordt per soort één getal `b` voor alle drie gebruikt (`site/js/matrix.js:168`), dus het onderscheid tussen de drie vragen speelt daar niet.
+- **"Alleen B3, B4 en B7"** (`matrix-k-d.yaml:15-16`): verdedigbaar en consequent in de code (`matrix.py:34`, getest). De reden noemt B2, B5 en B6 maar niet B1 (managementbeslissingen); aanvullen. Op de site wordt per soort één getal `b` voor alle drie gebruikt (`sites/wizard/js/matrix.js:168`), dus het onderscheid tussen de drie vragen speelt daar niet.
 
 ## 14. TWIJFEL: V7 en V4
 
@@ -243,7 +243,7 @@ Het EU-raamwerk vraagt "the minimum Sovereignty Effective Assurance Level of eac
 - **K4 als eis 3 met streef 4.** Gesteund door de EU-toelichting (`eu-csf-guidance.txt:613-617`) en SVB par. 5.5.
 - **Afleiding van de 47 mechanische soorten.** Volgt de regel in de kop exact (0 afwijkingen voor b, stap 0 en d). De regel zelf is op twee punten fout (bevinding 1 en 7).
 - **PR 39.** De K- en D-waarden zijn gelijk aan main; alleen het veld `wettelijk_minimum: null` is toegevoegd (0 van 107 soorten anders). `MATRIX-K-D.md`, `matrix-k-d.yaml`, `matrix.py` en `test_matrix.py` zijn op beide branches gelijk aan main.
-- **`site/js/matrix.js`.** Regel voor regel gelijk aan `matrix.py` voor K, D en `seal` (gelezen, niet gedraaid).
+- **`sites/wizard/js/matrix.js`.** Regel voor regel gelijk aan `matrix.py` voor K, D en `seal` (gelezen, niet gedraaid).
 
 ## De voorbeeldcasussen
 
@@ -260,7 +260,7 @@ De toets geeft zelf geen niveau ("The SEAL level does NOT follow automatically f
 
 - De DACC-matrix en de DACC-eisenbibliotheek: niet openbaar, bewust niet gebruikt. Of onze cellen daarmee overeenkomen, weet ik niet.
 - De afzonderlijke K- en D-waarden per soort, behalve waar ze uit een vertaalregel volgen; dat is het deel van andere controleurs.
-- De site-tests (`site/tests/test_matrix.js`) en de port op PR 42 (`systeem/src/matrix-kd.js`): gelezen, niet gedraaid.
+- De site-tests (`sites/wizard/tests/test_matrix.js`) en de port op PR 42 (`systeem/src/matrix-kd.js`): gelezen, niet gedraaid.
 - ATLAS zelf (`ATLAS_v0.7.html`) is niet uitgevoerd; ik heb alleen de handreiking gelezen. De SVB noemt het materiaal concept, en de SEAL-ankers in de checklists zijn volgens de eigen README nog niet tegen de bron gecontroleerd.
 - Wetteksten (Cyberbeveiligingswet, art. 87 Gemeentewet, AVG) zijn niet in de primaire bron nagelezen; ik ben uitgegaan van de aanhalingen in de toets en in de repo.
 - De Handreiking Maatregelen en bewijsvoering en de drie checklists van de SVB zijn niet gelezen.

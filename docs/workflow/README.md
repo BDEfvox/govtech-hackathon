@@ -72,13 +72,13 @@ Cel = SEAL-eis. Minimaal SEAL 2; SEAL 0 en 1 vervallen.
 
 | Stap | Waar | Motivering die de gebruiker ziet |
 |---|---|---|
-| 1–2 Tender beschrijven | `demo/` (site zonder server), keuzelijst met 81 tendersoorten met gegevens of ICT (`demo/js/alleen-ict.js`) | Voorbeelden met herkomst (TenderNed-nummer) |
-| 3 Gegevens D1–D4 en kritikaliteit K1–K4 | `demo/js/indeling.js` (alleen kolomkoppen), `seal-formule/kd-per-soort.yaml` | Per gegevenssoort en per K-vraag de reden |
-| 4 Matrix → SEAL | `demo/js/tenderniveau.js`, `seal-formule/MATRIX-K-D.md` | "Waarom dit niveau" in rapport; afwijken kan met verplichte onderbouwing (brief: afwijken mag met onderbouwing) |
+| 1–2 Tender beschrijven | `sites/demo/` (site zonder server), keuzelijst met 81 tendersoorten met gegevens of ICT (`sites/demo/js/alleen-ict.js`) | Voorbeelden met herkomst (TenderNed-nummer) |
+| 3 Gegevens D1–D4 en kritikaliteit K1–K4 | `sites/demo/js/indeling.js` (alleen kolomkoppen), `seal-formule/kd-per-soort.yaml` | Per gegevenssoort en per K-vraag de reden |
+| 4 Matrix → SEAL | `sites/demo/js/tenderniveau.js`, `seal-formule/MATRIX-K-D.md` | "Waarom dit niveau" in rapport; afwijken kan met verplichte onderbouwing (brief: afwijken mag met onderbouwing) |
 | 5 SMART-eisen uit database | `database/eisen.sqlite` + `database/csv/` (141 eisen, elk met bron-URL en reden; PR 51), regels `contracten/regels/selectie.yaml` | Bron per eis; elke eis die afvalt heeft een reden |
-| 5 SEAL-eis wint | `demo/js/eisenrapport.js`: een SEAL-eis kan niet weg met "alleen voor deze tender" | Tekst bij de knop |
-| 6 Sjabloon | Word in huisstijl per organisatie (`demo/js/docx.js`, `database/huisstijlen.json`) | Rapport + bijlagen |
-| 7 Aanpassen met reden | `demo/js/eisenrapport.js` (weghalen/toevoegen, reden verplicht) | Hoofdstuk "Aanpassingen met reden" in rapport, Word en CSV |
+| 5 SEAL-eis wint | `sites/demo/js/eisenrapport.js`: een SEAL-eis kan niet weg met "alleen voor deze tender" | Tekst bij de knop |
+| 6 Sjabloon | Word in huisstijl per organisatie (`sites/demo/js/docx.js`, `database/huisstijlen.json`) | Rapport + bijlagen |
+| 7 Aanpassen met reden | `sites/demo/js/eisenrapport.js` (weghalen/toevoegen, reden verplicht) | Hoofdstuk "Aanpassingen met reden" in rapport, Word en CSV |
 | 8 Kantoor | Niet gebouwd (idee) | "Voorstel voor het Kantoor" in het rapport |
 | 9 Printen | Print, Word, CSV, JSON in de demo | Volledig rapport met bronnen |
 
