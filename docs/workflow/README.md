@@ -46,7 +46,7 @@ flowchart TD
 - **V (vervangbaarheid):** de ondergrens volgt uit de vervangtijd van de tendersoort; het antwoord in stap 1 kan alleen verhogen.
 - **Context en richtlijnen** komen in de motivering. Ze veranderen de vaste selectie niet; vanaf 20 tekens gebruikt de AI-tak ze voor tenderspecifieke voorstellen.
 
-Een [eerder schema van de demo-site](workflow-site-nu.png) (bron: `workflow-site-nu.html`) is een momentopname van vóór de toetsvragen, laag V en de AI-tak. Het beschrijft niet de huidige werking.
+Het [schema van de demo-site](workflow-site-nu.png) (bron: `workflow-site-nu.html`) is een momentopname van 10 dec 11:20 (commit 108e9ce): met de toetsvragen en laag V, maar nog zonder de AI-tak. De tekst hierboven is nieuwer; waar schema en tekst verschillen (zoals de herkomst en aantallen van de eisen en de rol van context en richtlijnen), geldt de tekst.
 
 ## Stappen
 
