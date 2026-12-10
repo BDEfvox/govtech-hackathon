@@ -4,7 +4,7 @@
 
 Inzending OneGov AI Hackathon #3, challenge 2. **Concept, opgesteld met hulp van AI. Geen juridisch advies; teksten zijn niet door een jurist getoetst.**
 
-Een ambtenaar beschrijft wat hij wil inkopen. Vaste regels bepalen het voorgestelde SEAL-niveau en kiezen uit Octavians vaste database met SMART-eisen per niveau en tendersoort. Van de 141 concepteisen komen er 18 uit een openbare bron. Het team leidde de overige 123 af. Geen van de 141 eisen is door een jurist getoetst. Het Kantoor, de centrale juristeninstantie die de database zou vaststellen, is een concept en is niet gebouwd.
+Een ambtenaar beschrijft wat die wil inkopen en kan in stap 1 vragen beantwoorden over hoe kritiek en hoe vervangbaar de dienst is. Vaste regels bepalen het voorgestelde SEAL-niveau en kiezen uit Octavians vaste database met SMART-eisen per niveau en tendersoort. Van de 147 concepteisen komen er 18 uit een openbare bron. Het team leidde er 123 af; 6 zijn conceptteksten in eigen woorden uit tenderdocumenten. Geen van de 147 eisen is door een jurist getoetst. Het Kantoor, de centrale juristeninstantie die de database zou vaststellen, is een concept en is niet gebouwd.
 
 De AI-laag stelt tenderspecifieke eisen en op verzoek waarden voor open plekken voor, met letterlijke broncitaten. De ambtenaar beoordeelt de voorstellen. De jurist tekent de aangenomen eisen per eis af.
 
@@ -51,8 +51,8 @@ python3 contracten/regels/exporteer.py --niveau 2 --tendersoort ict-saas --omvan
 | `sites/schermen/` | Niet actief. Vijf schermen op de kern, per rol: gesprek, zes zinnen, document, stap voor stap, en de werkbank van het Kantoor (het Kantoor is een concept; dit is een prototype) | `sites/schermen/README.md` |
 | `kern/` | De domeinkern (zuivere JavaScript) onder `sites/schermen/`: rekent van invoer naar niveau, eisen, Kantoor (prototype van het concept) en contract, met één dossier per tender | `kern/ONTWERP.md` |
 | `systeem/` | De backend (Node en Cloudflare Worker, zonder afhankelijkheden): maakt eisen meetbaar met citaten uit bronnen, met controle door de ambtenaar | `systeem/CONTRACT.md` |
-| `contracten/` | De eisenbibliotheek (`regels/eisen.yaml`, 141 eisen met bron), de selectieregels, de generator van de contractsjablonen en de uitgewerkte casussen | `contracten/README.md` |
-| `database/` | De eisendatabase (SQLite en CSV): de 141 eisen met bron, de tendersoorten, de opmaak per organisatie en recente tenders | `database/README.md` |
+| `contracten/` | De eisenbibliotheek (`regels/eisen.yaml`, 147 eisen met bron), de selectieregels, de generator van de contractsjablonen en de uitgewerkte casussen | `contracten/README.md` |
+| `database/` | De eisendatabase (SQLite en CSV): de 147 eisen met bron, de tendersoorten, de opmaak per organisatie en recente tenders | `database/README.md` |
 | `gezamenlijk/` | Gezamenlijke inkoop voor meerdere organisaties tegelijk | `gezamenlijk/README.md` |
 | `seal-formule/` | Van tender naar SEAL-niveau: de matrix kritikaliteit × gegevens (vloer SEAL-2, [verdeling over 7.815 tenders](seal-formule/verdeling-matrix.md)), de eerdere formule v3, kalibratie en kritiek | `seal-formule/README.md` |
 | `wetwacht/` | Volgt nieuwe wetten en uitspraken en stelt voor welke eisen een jurist opnieuw moet bekijken | `wetwacht/README.md` |
@@ -85,10 +85,10 @@ De vier casussen uit de challenge, gegenereerd uit `contracten/regels/casussen.y
 
 | Casus | Niveau | Scope | Gekozen / afgevallen |
 |---|---|---|---|
-| [BAG Purmerend](contracten/casussen/bag-purmerend.md) | SEAL-2 | Eén SaaS-module, 4 gemeenten, vooral openbare gegevens | 66 / 75 |
-| [Standaardsoftware GGD Hollands Noorden](contracten/casussen/ggd-hn.md) | SEAL-2 | Licenties via reseller, software draait bij de GGD | 62 / 79 |
-| [Hosting en beheer 126 applicaties, Amsterdam](contracten/casussen/hent-amsterdam.md) | SEAL-3 | Hosting en technisch applicatiebeheer | 73 / 68 |
-| [Forensische geneeskunde, GGD](contracten/casussen/ggd-forensisch.md) | SEAL-3 | Vervanging één applicatie, bijzondere persoonsgegevens, meerdere GGD'en | 79 / 62 |
+| [BAG Purmerend](contracten/casussen/bag-purmerend.md) | SEAL-2 | Eén SaaS-module, 4 gemeenten, vooral openbare gegevens | 72 / 75 |
+| [Standaardsoftware GGD Hollands Noorden](contracten/casussen/ggd-hn.md) | SEAL-2 | Licenties via reseller, software draait bij de GGD | 68 / 79 |
+| [Hosting en beheer 126 applicaties, Amsterdam](contracten/casussen/hent-amsterdam.md) | SEAL-3 | Hosting en technisch applicatiebeheer | 79 / 68 |
+| [Forensische geneeskunde, GGD](contracten/casussen/ggd-forensisch.md) | SEAL-3 | Vervanging één applicatie, bijzondere persoonsgegevens, meerdere GGD'en | 85 / 62 |
 
 Zelfde niveau, andere scope, andere set: BAG en GGD Hollands Noorden (beide SEAL-2). Hoe de inzending zich verhoudt tot de jurycriteria: [docs/JURYTOETS.md](docs/JURYTOETS.md).
 
@@ -98,7 +98,8 @@ Zelfde niveau, andere scope, andere set: BAG en GGD Hollands Noorden (beide SEAL
 - Wettelijke minimumeisen zijn de ondergrens en vallen nooit af op scope.
 - Een taalmodel stelt alleen voor. Vaste regels bepalen niveau, classificatie en selectie. Een ambtenaar of jurist beslist.
 - Code zoekt naar passages in openbare normbronnen. Eerdere aanbestedingen zijn nooit een bron voor tenderspecifieke eisen. Materiaal dat alleen via Alkemio is gedeeld, gebruiken we niet.
-- De ambtenaar kan K verhogen onder ‘Uitgangspunten aanpassen’. Een lager SEAL-niveau vraagt om onderbouwing.
+- Het voorgestelde niveau is het hoogste van kritikaliteit (K), gegevens (D) en vervangbaarheid (V), minimaal SEAL-2. De vaste waarde per tendersoort is de ondergrens; de antwoorden in stap 1 kunnen K en V alleen verhogen.
+- Een lager SEAL-niveau dan voorgesteld vraagt om onderbouwing.
 
 ## Licentie
 
