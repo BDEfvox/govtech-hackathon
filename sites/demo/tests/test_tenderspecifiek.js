@@ -85,7 +85,7 @@ function gedownload(st) {
   var rij = TS.volgorde(TS.voorstellen(st)).map(function (r) { return r.id; }).join();
   is('volgorde: gevlagd eerst, dan oplopend op kans (' + rij + ')', rij === 'ts-3,ts-2,ts-4,ts-1');
   var vak = TS.vakHtml(st);
-  is('kaarten: Metis-kans, vlaglabels, vinkje, niet opgenomen, verbruik, testbalk', /Metis: 72%/.test(vak) && /Controleer: mogelijk een maas/.test(vak) && /Metis gaf geen oordeel/.test(vak) &&
+  is('kaarten: geen percentages, vlaglabels, vinkje, niet opgenomen, verbruik, testbalk', !/72%|91%|Metis: \d|Controle door Metis/.test(vak) && /Controleer: mogelijk een maas/.test(vak) && /Metis gaf geen oordeel/.test(vak) &&
     /letterlijk gecontroleerd/.test(vak) && /Niet opgenomen \(1\)/.test(vak) && /testmodel/.test(vak) && /Testdata \(mock\)/.test(vak) && /Dit zijn voorstellen: u beslist\./.test(vak));
   is('uitvoer van het model is ontsnapt en alleen http(s) wordt een link', vak.indexOf('<script>') < 0 && vak.indexOf('javascript:') < 0);
   is('rapport op het scherm heeft het kopje en "4 voorstellen niet beoordeeld"', ER.html(st, false, { knoppen: true }).indexOf('id="ts-vak"') > 0 && /4 voorstellen niet beoordeeld/.test(ER.html(st, false)));
@@ -104,10 +104,10 @@ function gedownload(st) {
   is('verwijderen zonder reden mag', TS.verwijderen(st, 'ts-4').ok);
   is('terugdraaien zet op open', TS.terug(st, 'ts-4').ok && st.tenderspecifiek.besluiten['ts-4'].status === 'open' && TS.openAantal(st) === 2);
   var d1 = gedownload(st), h1 = ER.html(st, false);
-  is('alleen de aangenomen eis in het rapport, onder het kopje, met bron, citaat en Metis-kans', /<h3>Tenderspecifieke eisen<\/h3>/.test(h1) && h1.indexOf('TESTDATA koppeling') > 0 &&
-    h1.indexOf('testcitaat uit de bron') > 0 && h1.indexOf('Testbron, paragraaf 1') > 0 && /Metis-kans:<\/strong> 91%/.test(h1) && h1.indexOf('TESTDATA melden') < 0 && h1.indexOf('TESTDATA archivering') < 0);
+  is('alleen de aangenomen eis in het rapport, onder het kopje, met bron en citaat, zonder percentage', /<h3>Tenderspecifieke eisen<\/h3>/.test(h1) && h1.indexOf('TESTDATA koppeling') > 0 &&
+    h1.indexOf('testcitaat uit de bron') > 0 && h1.indexOf('Testbron, paragraaf 1') > 0 && !/Metis-kans|91%/.test(h1) && h1.indexOf('TESTDATA melden') < 0 && h1.indexOf('TESTDATA archivering') < 0);
   is('aangenomen eis in Word, CSV en JSON', ['word', 'schoon', 'csv', 'json'].every(function (x) { return d1[x].indexOf('TESTDATA koppeling') >= 0 && d1[x].indexOf('TESTDATA melden') < 0 && d1[x].indexOf('TESTDATA archivering') < 0; }));
-  is('CSV en Word met motivering noemen bron, citaat en Metis-kans', /testcitaat uit de bron/.test(d1.csv) && /91%/.test(d1.csv) && /testcitaat uit de bron/.test(d1.word) && /91%/.test(d1.word));
+  is('CSV en Word met motivering noemen bron en citaat, geen percentage', /testcitaat uit de bron/.test(d1.csv) && !/91%/.test(d1.csv) && /testcitaat uit de bron/.test(d1.word) && !/91%/.test(d1.word));
   var nDb = (CS.eisendatabase && CS.eisendatabase.eisen ? CS.eisendatabase.eisen.length : null);
   var mB = /bibliotheek van (\d+) vallen/.exec(h1), mD = /De database heeft (\d+) eisen/.exec(h1);
   is('aantallen: bibliotheek blijft gelijk aan de database, plus 1 tenderspecifiek', !!mB && !!mD && mB[1] === mD[1] && (nDb == null || Number(mB[1]) === nDb) && /1 tenderspecifiek/.test(h1));
@@ -134,7 +134,7 @@ function gedownload(st) {
   is('opslaan zonder wijziging laat de aftekening staan', TS.wijzigen(st, 'ts-1', origineel).ok && AF.klaar(st) && ER.aanpassingen(st).log.length === nLog);
   is('wijzigen laat de aftekening vervallen', TS.wijzigen(st, 'ts-1', 'De leverancier koppelt met BRP en Suwinet.').ok && !AF.klaar(st));
   var vak2 = TS.vakHtml(st);
-  is('label "gewijzigd door u" met uitleg over de Metis-kans', /gewijzigd door u/.test(vak2) && /de Metis-kans gold voor de oorspronkelijke tekst/.test(vak2));
+  is('label "gewijzigd door u", zonder Metis-kans', /gewijzigd door u/.test(vak2) && !/Metis-kans/.test(vak2));
   is('gewijzigde tekst in het rapport', ER.html(st, false).indexOf('koppelt met BRP en Suwinet') > 0);
   is('log noemt aannemen en verwijderen', ER.wijzigingslog(st).some(function (x) { return x.wat === 'Voorstel aangenomen'; }) && ER.wijzigingslog(st).some(function (x) { return x.wat === 'Voorstel verwijderd'; }));
 

@@ -30,9 +30,11 @@ function zonderDatum(h) { return h.replace(/\d{1,2} [a-z]+ 20\d\d/g, 'D'); }
   is('geen sleutel in de browser: alleen content-type als header', verzoeken.every(function (v) { return Object.keys(v.headers).join() === (v.body ? 'content-type' : ''); }) && Object.keys(body).join() === 'casus,gekozen');
   is('daarna de Metis-ronde over de clausules', /\/api\/meetbaar\/mb_testdata\/metis-clausules$/.test(verzoeken[1].url));
   var paneel = P.html(st);
-  ['Open plekken invullen uit bronnen', '97,3 procent', 'Testbron A', 'art. 1', 'https://example.org/testbron', 'Metis: 81%', 'Twijfel of de waarde past', 'Alternatieven (1)', 'Akkoord', 'Andere waarde', 'Afwijzen', 'Mogelijk niet toetsbaar', 'toetsbaar 40%', 'standaardwaarde zonder bron', '99,8%', 'MOCK'].forEach(function (t) {
+  ['Open plekken invullen uit bronnen', '97,3 procent', 'Testbron A', 'art. 1', 'https://example.org/testbron', 'Twijfel of de waarde past', 'Alternatieven (1)', 'Akkoord', 'Andere waarde', 'Afwijzen', 'Mogelijk niet toetsbaar', 'standaardwaarde zonder bron', '99,8%', 'MOCK'].forEach(function (t) {
     is('paneel toont "' + t + '"', paneel.indexOf(t) >= 0);
   });
+  is('paneel toont geen Metis-percentages', !/Metis: \d|Metis-kans|81%|40%/.test(paneel));
+  is('geen punt tussen de naam en de stand', !/<summary>[^<]* · (voorstel|akkoord|afgewezen|andere waarde|geen waarde)/.test(paneel) && /<summary>[^<]* voorstel: /.test(paneel));
   is('zonder oordelen blijft de contracttekst gelijk aan nu', zonderDatum(tekst(st)) === zonderModule);
 
   R.aanpassingen(st).afgetekend.beschikbaarheid = { door: 'Testjurist', tekst: '' };
