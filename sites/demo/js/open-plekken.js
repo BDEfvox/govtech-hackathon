@@ -373,9 +373,9 @@
     return h + '<p class="r-klein">Dit start live AI en kost tokens. Het kan een minuut of langer duren. De server: ' + esc(apiBasis().replace(/^https?:\/\//, '')) + '.</p>';
   }
   function kandidaatHtml(k, geenMetis) {
-    var h = '<p class="op-waarde"><strong>' + (k.waarde != null ? esc(k.waarde) : 'Geen waarde gevonden: vul zelf in') + '</strong> ' +
+    var h = '<p class="os-waarde op-waarde"><strong>' + (k.waarde != null ? esc(k.waarde) : 'Geen waarde gevonden: vul zelf in') + '</strong> ' +
       '<span class="label label--neutraal">' + (k.kans != null ? 'Metis: ' + pct(k.kans) : 'geen Metis-kans' + (geenMetis ? ': ' + esc(geenMetis) : '')) + '</span></p>';
-    if (k.citaat) h += '<blockquote class="op-citaat"><p>„' + esc(k.citaat) + '”</p><footer class="r-klein">' + bronLink(k.bron) + (k.label ? ' (' + esc(k.label) + ')' : '') + '</footer></blockquote>';
+    if (k.citaat) h += '<blockquote class="os-citaat op-citaat"><p>„' + esc(k.citaat) + '”</p><footer class="r-klein">' + bronLink(k.bron) + (k.label ? ' (' + esc(k.label) + ')' : '') + '</footer></blockquote>';
     if (k.citaat && !k.waardeInCitaat) h += '<p class="r-klein"><strong>Let op:</strong> de waarde staat niet letterlijk in het citaat.</p>';
     return h;
   }
@@ -399,7 +399,7 @@
     var waar = v.gebruiktIn.map(function (g) { return titels[g.clausuleId] || g.clausuleId; }).filter(function (t, i, a) { return a.indexOf(t) === i; });
     var stand = oo ? (oo.status === 'afgewezen' ? 'afgewezen' : (oo.status === 'akkoord' ? 'akkoord: ' : 'andere waarde: ') + oo.waarde) : v.waarde != null ? 'voorstel: ' + v.waarde : 'geen waarde';
     var h = kandidaatHtml(v, v.geenMetis);
-    if (v.vlaggen.length) h += '<ul class="op-vlaggen">' + v.vlaggen.map(function (f) { return '<li><span class="label label--uitzoeken">' + esc(VLAGGEN[f.code] || f.code) + '</span> <span class="r-klein">' + esc(f.uitleg) + '</span></li>'; }).join('') + '</ul>';
+    if (v.vlaggen.length) h += '<ul class="os-vlaggen op-vlaggen">' + v.vlaggen.map(function (f) { return '<li><span class="label label--uitzoeken">' + esc(VLAGGEN[f.code] || f.code) + '</span> <span class="r-klein">' + esc(f.uitleg) + '</span></li>'; }).join('') + '</ul>';
     if (v.toelichting) h += '<p class="r-klein">' + esc(v.toelichting) + '</p>';
     h += '<p class="r-klein">Hoort bij: ' + esc(waar.join(', ') || 'geen artikel') + '.</p>';
     if (!opname) {
@@ -423,7 +423,7 @@
     }
     if (v.alternatieven.length) {
       h += '<details class="uitklap"><summary>Alternatieven (' + v.alternatieven.length + ')</summary><div class="uitklap__inhoud">' + v.alternatieven.map(function (a, n) {
-        return '<div class="op-alt">' + kandidaatHtml(a) + (opname || BEZIG.has(state) ? '' : '<p>' + knop('alternatief', 'Kies dit alternatief', 'secundair', ' data-op-alt="' + n + '"') + '</p>') + '</div>';
+        return '<div class="os-alt op-alt">' + kandidaatHtml(a) + (opname || BEZIG.has(state) ? '' : '<p>' + knop('alternatief', 'Kies dit alternatief', 'secundair', ' data-op-alt="' + n + '"') + '</p>') + '</div>';
       }).join('') + '</div></details>';
     }
     return '<details class="uitklap op-voorstel" data-op-id="' + esc(v.id) + '"><summary>' + esc(v.naam) + ' · ' + esc(stand) + (v.vlaggen.length && !oo ? ' · Metis vraagt aandacht' : '') + '</summary><div class="uitklap__inhoud">' + h + '</div></details>';
