@@ -37,8 +37,8 @@
 .knop--link:hover, .knop--link:active { background: transparent; color: var(--link-hover); border-color: transparent; text-decoration: none; }
 /* Op grijze en getinte vlakken haalt --link geen 4,5:1; --link-alt wel. Gevulde knoppen (a.knop, .knop--primair) vallen erbuiten;
    uitgeschakelde linkknoppen ook, zodat die grijs blijven. */
-:is(.kaart, .melding, .profiel, .bestandskaart, .uploadvak, .os-form, .eis--bewerk, .overzicht__bewerk, .documentaftekenen, .kantoor-form, fieldset.onb-set) :is(a:not(.knop), .knop--link:not([disabled]):not([aria-disabled="true"])) { color: var(--link-alt); }
-:is(.kaart, .melding, .profiel, .bestandskaart, .uploadvak, .os-form, .eis--bewerk, .overzicht__bewerk, .documentaftekenen, .kantoor-form, fieldset.onb-set) :is(a:not(.knop), .knop--link:not([disabled]):not([aria-disabled="true"])):hover { color: var(--link-alt-hover); }
+:is(.kaart, .melding, .profiel, .bestandskaart, .uploadvak, .os-form, .kantoor-form, fieldset.onb-set) :is(a:not(.knop), .knop--link:not([disabled]):not([aria-disabled="true"]))  { color: var(--link-alt); }
+:is(.kaart, .melding, .profiel, .bestandskaart, .uploadvak, .os-form, .kantoor-form, fieldset.onb-set) :is(a:not(.knop), .knop--link:not([disabled]):not([aria-disabled="true"])):hover  { color: var(--link-alt-hover); }
 
 /* Ingedrukt (wisselknop, bijvoorbeeld Akkoord): gevuld. */
 .knop[aria-pressed="true"], button[aria-pressed="true"] { background: var(--knop); color: var(--knop-tekst); border-color: transparent; }
@@ -56,28 +56,24 @@
 .knop--pijl .pijl { flex: none; display: block; }
 .knop--pijl[aria-expanded="true"] .pijl { transform: rotate(180deg); }
 
-/* Wijzig-knop met potlood. */
-.knop--wijzig { gap: 6px; }
-.knop--wijzig .pen { flex: none; display: block; }
-
 /* Rijen met knoppen. Geen lijn erboven. */
 .knoppenrij { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: var(--ruimte-l) 0 0; padding: 0; border: 0; }
 /* Alleen de knoppen onder het scherm (Vorige, Volgende) staan ruim los van de inhoud. */
 #knoppen { margin-top: var(--ruimte-xxl); }
-/* Binnen een eis, kaart, melding of het Kantoor-formulier minder lucht boven de knoppen. */
-:is(.eis, .kaart__inhoud, .melding, .kantoor-form) .knoppenrij { margin-top: var(--ruimte-m); }
+/* Binnen een kaart, melding of het Kantoor-formulier minder lucht boven de knoppen. */
+:is(.kaart__inhoud, .melding, .kantoor-form) .knoppenrij  { margin-top: var(--ruimte-m); }
 .knoppenrij:empty { display: none; }
 .knoppenrij__extra { flex-basis: 100%; margin: 0; }
 .rij { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 
 /* ============ 2. Velden ============ */
 .veld { margin: 0 0 var(--ruimte-xl); }
-/* Label boven het veld, niet vet (zoals rijksoverheid.nl). Ook kale labels in een veld (aftekenaar). */
+/* Label boven het veld, niet vet (zoals rijksoverheid.nl). Ook kale labels in een veld. */
 .veld__label, .veld > label:not([class]) {
   display: block; margin: 0 0 8px; color: var(--tekst);
   font-size: var(--fs-tekst); line-height: var(--lh-label); font-weight: 400; overflow-wrap: break-word;
 }
-.veld__hint, .veld__hulp, .radio__uitleg {
+.veld__hint, .veld__hulp {
   display: block; color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift); font-weight: 400; font-style: normal;
 }
 .veld__hint { margin: 0 0 8px; }
@@ -191,8 +187,6 @@ label.radio:not(:last-child), label.vinkje:not(:last-child) { margin-bottom: 12p
 label.radio > input, label.vinkje > input { grid-column: 1; grid-row: 1 / span 2; transform: translateY(1px); }
 label.radio > :not(input), label.vinkje > :not(input) { grid-column: 2; min-width: 0; }
 .radio__tekst { display: flex; flex-direction: column; gap: 4px; }
-.radio__uitleg { margin: 4px 0 0; }
-.radio__tekst > .radio__uitleg { margin-top: 0; }
 
 /* ============ 5. Zoeklijst (combobox) ============ */
 .zoeklijst { position: relative; }
@@ -343,10 +337,6 @@ textarea.plak__vak, :where(.inhoud) textarea.plak__vak { font-family: var(--lett
 .spelling { margin: 4px 0 0; }
 .spelling .knop { margin-left: 8px; }
 .aanleveren__zelf { margin: var(--ruimte-xs) 0 var(--ruimte-m); }
-.aftekenaar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; margin: 0 0 var(--ruimte-m); }
-.aftekenaar > .veld { flex: 1 1 16rem; min-width: 0; margin: 0; }
-.aftekenaar .knoppenrij { margin: 0; }
-.aftekenaar__fout { flex-basis: 100%; }
 
 /* ============ 10. Smal scherm, beweging, hoog contrast, print ============ */
 @media (max-width: 30rem) {
