@@ -19,7 +19,7 @@
   --t:.1s ease-in-out;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+html{scroll-padding-top:calc(var(--balk-hoog,56px) + 10px);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--tekst)}
 h1,h2,h3,p,ul,ol,fieldset,blockquote,figure{margin:0;padding:0}
 fieldset{border:0;min-width:0}
@@ -71,21 +71,21 @@ input:disabled,textarea:disabled,select:disabled{background:var(--vlak);color:va
 .stempel{display:inline-block;padding:1px 8px;border:1.5px solid var(--ink);border-radius:4px;font:700 12px/18px var(--font);letter-spacing:.08em}
 .stempel.definitief{background:var(--ink);color:var(--primink)}
 .stand{flex:1 1 240px;min-width:0;font:var(--klein);font-size:15px}
-.stand-zin{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stand-zin{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .stand-zin b{font-weight:600}
 .balk-knoppen{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ga-naar{display:none}
-.balk-sjabloon{order:5}
+.balk-uit{display:flex;gap:6px;flex-wrap:wrap}
 .redenen{max-width:1280px;margin:0 auto;padding:4px 20px 12px;font:var(--klein);font-size:15px;max-height:60vh;overflow:auto}
 .redenen li{padding:6px 0;border-top:1px solid var(--lijn);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .redenen .soort{flex:0 0 auto;font-weight:600}
-.redenen .soort.blokkeert{color:var(--weggehaald)}
-.redenen .soort.let-op{color:var(--wacht)}
+.redenen .soort.blokkeert{color:var(--wacht)}
+.redenen .soort.let-op{color:var(--zacht)}
 .redenen li span.t{flex:1 1 300px}
 
 /* ---------- raster: inhoud, document, kantlijn ---------- */
 .blad{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);column-gap:24px;max-width:1280px;margin:0 auto;padding:0 20px 96px}
-.rail{position:sticky;top:60px;align-self:start;max-height:calc(100vh - 76px);overflow:auto;padding:24px 0 12px;font:var(--klein)}
+.rail{position:sticky;top:var(--balk-hoog,56px);align-self:start;max-height:calc(100vh - var(--balk-hoog,56px) - 16px);overflow:auto;padding:24px 0 12px;font:var(--klein)}
 .rail a{display:block;padding:4px 8px;border-radius:var(--r-knop);color:var(--zacht);text-decoration:none;border-left:2px solid transparent}
 .rail a:hover{background:var(--vlak);color:var(--ink)}
 .rail a[aria-current="true"]{color:var(--ink);font-weight:600;border-left-color:var(--ink);border-radius:0 var(--r-knop) var(--r-knop) 0}
@@ -98,7 +98,7 @@ input:disabled,textarea:disabled,select:disabled{background:var(--vlak);color:va
 .document{min-width:0;padding-top:24px}
 .document:focus{outline:0}
 .rij{display:grid;grid-template-columns:minmax(0,var(--kolom)) var(--kantlijn);column-gap:24px;align-items:start}
-.rij>.kant{position:sticky;top:60px;min-width:0;font:var(--klein)}
+.rij>.kant{position:sticky;top:calc(var(--balk-hoog,56px) + 12px);min-width:0;font:var(--klein)}
 .rij>.tekst{min-width:0}
 
 /* ---------- de kop van het document: de keuzes die het bepalen ---------- */
@@ -110,8 +110,9 @@ input:disabled,textarea:disabled,select:disabled{background:var(--vlak);color:va
 .voor{display:flex;gap:8px;align-items:baseline;margin:4px 0 20px;font-size:20px;line-height:28px;color:var(--zacht)}
 .voor input{flex:1 1 auto;min-width:0;border:0;border-bottom:1px dashed var(--rand);background:none;padding:0;font:400 20px/28px var(--font);color:var(--ink);border-radius:0}
 .voor input:disabled{border-bottom-color:transparent;background:none}
-.voorbeelden{display:flex;gap:2px 6px;flex-wrap:wrap;align-items:center;font:var(--klein);color:var(--zacht);margin:-10px 0 16px}
-.voorbeelden .tk{padding:0 4px;text-align:left}
+.voorbeelden{font:var(--klein);color:var(--zacht);margin:-10px 0 16px}
+.voorbeelden summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.voorbeelden .tk{display:flex;padding:2px 4px;text-align:left}
 .keuzes{background:var(--vlak);border-radius:var(--r-blok);padding:16px}
 .keuzes>h2{font:600 17px/26px var(--font);margin-bottom:10px}
 .vraag{font:600 17px/26px var(--font);display:block;margin:0 0 4px}
@@ -131,7 +132,6 @@ input:disabled,textarea:disabled,select:disabled{background:var(--vlak);color:va
 .geg-naam .vb{display:block;font:var(--klein);color:var(--zacht)}
 .geg .onder{grid-column:1/-1}
 .melding{font:var(--klein);font-size:15px;padding:6px 10px;border-left:3px solid var(--wacht);background:rgb(197 131 0/.08);border-radius:0 6px 6px 0;margin-top:6px}
-.melding.blokkeert{border-left-color:var(--weggehaald);background:rgb(162 53 68/.07)}
 .melding.info{border-left-color:var(--rand);background:none}
 .melding b{font-weight:600}
 .rest{margin-top:8px}
@@ -143,8 +143,25 @@ details.meer[open]>summary{color:var(--ink);margin-bottom:10px}
 .vink{display:flex;gap:8px;align-items:baseline;padding:2px 0;font:var(--klein);font-size:15px}
 .vink input{flex:0 0 auto;width:16px;height:16px;margin:0;position:relative;top:2px;accent-color:var(--ink)}
 
+/* ---------- begrippen, toelichting en de wachtstand ---------- */
+details.begrip,details.stil-open{font:var(--klein);margin:2px 0}
+details.begrip>summary,details.stil-open>summary{cursor:pointer;color:var(--zacht);text-decoration:underline;text-decoration-color:rgb(55 53 47/.4);text-underline-offset:3px;width:fit-content;border-radius:3px;min-height:24px}
+details.begrip>p{margin:4px 0 8px;padding:8px 10px;border-left:2px solid var(--rand);background:#fff}
+.toelichting{font:var(--klein);color:var(--zacht);margin-top:4px}
+.wachtstand{margin-top:10px;padding:14px;background:var(--vlak);border:1px solid var(--lijn);border-radius:var(--r-blok)}
+.wacht-kop{font-weight:600}
+.wachtstand ul li{font-size:15px;line-height:22px;color:var(--zacht);margin-top:4px}
+.demo{margin-top:12px;padding-top:10px;border-top:1px dashed var(--rand);font:var(--klein)}
+.merk{color:var(--zacht)}
+.telling{margin-top:36px}
+.telling>p{font-weight:600}
+.dragers,.verschil{font:var(--klein);margin-top:8px}
+.verschil{padding:6px 10px;border-left:3px solid var(--accent);background:#fff}
+.aftekenen{padding:12px;background:var(--vlak);border-radius:var(--r-blok);margin-bottom:12px}
+#ondertekenblok p{margin:8px 0;overflow-wrap:anywhere}
+
 /* ---------- niveau en Kantoor ---------- */
-.deel{margin-top:40px;scroll-margin-top:64px}
+.deel{margin-top:40px}
 .deel>.rij>.tekst>h2,.hoofdstuk>.rij>.tekst>h2{font:600 24px/31px var(--font);margin-bottom:8px}
 .niveau-kop{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .niveau-kop .groot{font:700 34px/40px var(--font)}
@@ -175,8 +192,8 @@ details.meer[open]>summary{color:var(--ink);margin-bottom:10px}
 .stuur{margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 
 /* ---------- de eisen: elke clausule een blok ---------- */
-.hoofdstuk{margin-top:44px;scroll-margin-top:64px}
-.eis{padding:9px 0;scroll-margin-top:64px}
+.hoofdstuk{margin-top:44px}
+.eis{padding:9px 0}
 .eis-kop{display:flex;gap:2px 8px;align-items:baseline;flex-wrap:wrap}
 .eis-kop h3{flex:1 1 220px;min-width:0;font:600 17px/26px var(--font)}
 .nr{display:inline-block;min-width:2.5em;font-weight:400;color:var(--zacht);font-variant-numeric:tabular-nums}
@@ -270,7 +287,7 @@ details.afleiding>summary{cursor:pointer;font-weight:600;border-radius:var(--r-k
 .a4 ol.leden{margin:0}
 .a4 .bron{font:var(--klein);color:var(--zacht)}
 .a4 .voetnoot{margin-top:40px;padding-top:12px;border-top:1px solid var(--lijn);font:var(--klein);color:var(--zacht)}
-.a4 .melding{margin:6px 0}
+.a4 .melding{margin:6px 0;border-left-color:var(--rand);background:var(--vlak)}
 .a4 .tabelrol{margin:8px 0}
 
 /* ---------- smaller ---------- */
@@ -294,9 +311,9 @@ details.afleiding>summary{cursor:pointer;font-weight:600;border-radius:var(--r-k
   .a4{padding:28px 20px;margin-top:0;border:0}
   .sjabloon{background:#fff}
   .balk-in{gap:6px 10px}
-  .balk-sjabloon{order:0;margin-left:auto;min-height:28px}
   .stand{flex-basis:100%}
-  .stand-zin{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+  .balk-uit{flex:1 1 100%;flex-wrap:nowrap}
+  .balk-uit .knop{flex:1 1 auto;min-height:30px;padding:0 6px;font-size:14px}
   .balk-knoppen{flex:1 1 100%;flex-wrap:nowrap;min-width:0}
   .balk-knoppen .ga-naar{flex:1 1 90px;min-width:0;width:90px}
   .balk-knoppen .tk{white-space:nowrap;flex:0 0 auto;padding-left:0}
