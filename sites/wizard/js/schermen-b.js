@@ -342,7 +342,8 @@
     zorgKrit(state);
     try { CS.indeling.zorgVoorGroepen(state); } catch (e) { /* defensief */ }
     var v = CS.niveau.zorg(state), z = state.zelf;
-    var opties = '<option value="">Kies</option>' + [0, 1, 2, 3, 4].map(function (n) {
+    // Alleen 2 tot en met 4: lager dan SEAL-2 komt een tender niet uit (CS.niveau.kies weigert het).
+    var opties = '<option value="">Kies</option>' + [2, 3, 4].map(function (n) {
       return '<option value="seal' + n + '"' + (z.bevestigd && z.niveau === 'seal' + n && v.niveau !== n ? ' selected' : '') + '>SEAL-' + n + (v.niveau === n ? ' (voorstel)' : '') + '</option>';
     }).join('');
     var kop;

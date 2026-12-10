@@ -18,7 +18,9 @@ function laadSite() {
   globalThis.window = globalThis;
   H = vereis(path.join(REPO, 'sites', 'wizard', 'tests', 'hulp.js'));
   CS = H.laad('wizard');
-  H.laad(['kantoor', 'kantoor-status', 'register', 'bijlagen-data', 'leren', 'verfijningen', 'eenvoudig'], { optioneel: ['kantoor-status', 'leren'] });   // leren.js is op 10 december uit de site gehaald
+  // Met alle scripts die ambtenaar.html laadt: zonder smart.js en docx.js lopen de knoppen en het rapport vast.
+  H.laad(['kantoor', 'kantoor-status', 'register', 'bijlagen-data', 'leren', 'verfijningen', 'documentinvoer', 'eisen-status', 'smart', 'docx', 'eenvoudig'],
+    { optioneel: ['kantoor-status', 'leren', 'eisen-status'] });   // leren.js is op 10 december uit de site gehaald
   return CS;
 }
 
@@ -282,7 +284,7 @@ let pagina = null;   // nagebootste pagina voor de knoppen van de eenvoudige sit
 function maakPagina() {
   const luisteraars = {};
   const velden = {}, rondjes = {};
-  const veld = (id) => ({ id, value: velden[id] ?? '', classList: { add() {}, toggle() {} }, focus() {}, setAttribute() {}, hidden: false });
+  const veld = (id) => ({ id, value: velden[id] ?? '', classList: { add() {}, toggle() {} }, focus() {}, setAttribute() {}, insertAdjacentElement() {}, remove() {}, hidden: false });
   const main = { innerHTML: '', addEventListener(soort, f) { luisteraars[soort] = f; }, querySelector: () => null };
   const document = {
     readyState: 'complete',
@@ -290,10 +292,14 @@ function maakPagina() {
     getElementById(id) { if (id === 'e-main') return main; return Object.prototype.hasOwnProperty.call(velden, id) ? veld(id) : null; },
     querySelector(s) { const k = /input\[name="([^"]+)"\]:checked/.exec(s); return k && rondjes[k[1]] != null ? { value: String(rondjes[k[1]]) } : null; },
     querySelectorAll: () => [],
-    createElement: () => ({ innerHTML: '', querySelector: () => null }),
+    createElement: () => ({ innerHTML: '', querySelector: () => null, setAttribute() {} }),
     addEventListener() {},
   };
-  const metPagina = (f) => { globalThis.document = document; try { return f(); } finally { delete globalThis.document; } };
+  // eenvoudig.js luistert ook op het venster (beforeprint); Node kent dat niet, dus alleen zolang de pagina bestaat.
+  const metPagina = (f) => {
+    globalThis.document = document; globalThis.addEventListener = () => {};
+    try { return f(); } finally { delete globalThis.document; delete globalThis.addEventListener; }
+  };
   metPagina(() => laadSite().eenvoudig.start());
   return {
     html: () => main.innerHTML,
@@ -301,7 +307,8 @@ function maakPagina() {
       Object.keys(velden).forEach((k) => delete velden[k]); Object.keys(rondjes).forEach((k) => delete rondjes[k]);
       Object.assign(velden, invoer.velden || {}); Object.assign(rondjes, invoer.rondjes || {});
       const knop = { getAttribute: (n) => (n === 'data-actie' ? actie : attributen[n] ?? null) };
-      metPagina(() => luisteraars.click({ target: { closest: () => knop } }));
+      // De klikafhandeling vraagt eerst naar de keuzelijsten; alleen de knop zelf is hier raak.
+      metPagina(() => luisteraars.click({ target: { closest: (kiezer) => (kiezer === '[data-actie]' ? knop : null) } }));
     },
     wijzigVinkje(gegeven, aan) {
       const t = { id: '', checked: aan, hasAttribute: (n) => n === 'data-gegeven', getAttribute: () => gegeven };
@@ -327,7 +334,7 @@ function eenvoudigSessie(invoer) {
   const heeftScope = lijst(sc.omvang).length || sc.applicaties != null || lijst(sc.veldgroepen).length || sc.toegangLeverancier;
   const S = { stap: 3, org: invoer.organisatie || '', naam: invoer.naam || '', richtlijnen: invoer.richtlijnen || '', bestand: '',
     tender: invoer.tendersoort || '', tenderHand: !!invoer.tendersoort, gegevens: {}, gegevensHand: false, niveauOk: false,
-    afwijking: null, weg: {}, toe: [], aftekenaar: 'A. Ambtenaar', functie: 'inkoopadviseur' };
+    afwijking: null, weg: {}, toe: [], puntIds: {}, aftekenaar: 'A. Ambtenaar', functie: 'inkoopadviseur' };
   if (invoer.tekst) {
     // Vrije tekst: de site herkent zelf de soort inkoop en de gegevens.
     S.richtlijnen = invoer.tekst; S.tender = ''; S.tenderHand = false;
@@ -376,12 +383,13 @@ function eenvoudigSessie(invoer) {
       const voor = T.S.toe.length;
       pagina.klik('toe-opslaan', {}, { velden: { 'e-toe-titel': h.titel || '', 'e-toe-tekst': h.tekst || '', 'e-reden-t': h.reden || '' }, rondjes: { 'e-soort-t': soortRadio(h.soort) } });
       const ok = T.S.toe.length > voor;
-      if (ok) toegevoegdeTitel = h.titel;
+      // Ook bij een weigering onthouden: dan meet document.bevatToegevoegd dat de eis niet in het rapport staat.
+      toegevoegdeTitel = h.titel;
       uitkomsten.push({ aanvaard: ok });
       continue;
     }
     if (h.wie === 'kantoor' || h.wat === 'kantoor-besluit') {
-      uitkomsten.push({ ontbreekt: 'de eenvoudige site kan geen besluit van het Kantoor ontvangen: "Naar het Kantoor sturen" downloadt alleen een bestand en er komt niets terug (docs/controles/werking-site.md:75-78)' });
+      uitkomsten.push({ ontbreekt: 'de eenvoudige site kan geen besluit van het Kantoor ontvangen: de knop "Aanvraag voor het Kantoor downloaden (concept)" downloadt alleen een bestand en er komt niets terug (docs/controles/werking-site.md:75-78)' });
       continue;
     }
     throw new KoppelstukFout(`onbekende handeling voor de eenvoudige site: ${h.wat}`);
