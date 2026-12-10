@@ -16,7 +16,7 @@
     return {
       stap: 'start',
       verst: 'start',
-      aankoop: { naam: '', organisatie: '', organisatieGroep: '', bestuurslaag: '', kritikaliteit: 'kern', tender: '', kenmerken: [] },
+      aankoop: { naam: '', organisatie: '', organisatieGroep: '', bestuurslaag: '', kritikaliteit: 'kern', tender: '', kenmerken: [], scope: '', richtlijnen: '' },
       aanlevering: '',
       gekozenItems: [],
       bestand: null,
@@ -24,7 +24,9 @@
       gegevensBevestigd: false,
       groepen: {},
       verplaatsingen: {},
-      aanpassingen: {}
+      aanpassingen: {},
+      casus: '',
+      tenderspecifiek: null
     };
   };
 
@@ -234,6 +236,7 @@
     var i = index(lijst, id);
     if (i < 0) { i = 0; fout = 'Het gevraagde scherm bestaat niet. U bent naar het begin gebracht.'; }
     s = lijst[i];
+    var vorige = app.huidig && app.huidig.id;
     app.state.stap = s.id;
     var vIdx = index(lijst, app.state.verst);
     if (vIdx < 0 || i > vIdx) app.state.verst = s.id;
@@ -253,6 +256,8 @@
     vulScherm(s, fout);
     knoppen(lijst, i, s);
     app.bewaar();
+    // Op de achtergrond: dit blokkeert de site niet.
+    if (CS.tenderspecifiek) { try { CS.tenderspecifiek.naScherm(vorige, s.id, app.state); } catch (e) { /* nooit de site blokkeren */ } }
 
     if (o.historie === 'duw' || o.historie === 'vervang') {
       try {
