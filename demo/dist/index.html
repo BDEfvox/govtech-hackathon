@@ -2,6 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light only">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contractsjablonen op maat</title>
 <style>
@@ -628,6 +629,13 @@ table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 
 /* Huisstijl per organisatie: koppen in de koptekstletter (Den Haag: Arial, broodtekst Georgia); kleuren ook op papier. */
 .e-rapport h1,.e-rapport h2,.e-rapport h3,.r-org{font-family:var(--kopletter,inherit)}
 .e-rapport{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+/* Altijd licht: invoervelden, keuzelijsten en tekstvakken volgen de achtergrond van de site, niet de donkere modus van het systeem (wens Octavian 10 dec). */
+:root { color-scheme: light only; }
+input, select, textarea, option, optgroup, .invoer, .keuze, .zoeklijst__opties {
+  background-color: #fff; color: #1b1b1b; color-scheme: light;
+}
+input::placeholder, textarea::placeholder { color: #6b6b6b; }
 
 </style>
 
