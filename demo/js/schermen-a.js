@@ -255,7 +255,38 @@
   /* ================================================================== */
   var MAX_ORG = 400;
 
-  function aankoopRender(state) {
+  function aankoopRender(state) { return aankoopRenderBasis(state) + snelRouteHtml(state); }
+
+  // Snelle route: na organisatie en soort inkoop direct naar SEAL-niveau, eisen en rapport,
+  // met de gegevens die bij deze soort inkoop horen (tendersoorten.js). De ambtenaar kan ze daarna aanpassen.
+  function tenderVan(id) { var l = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : []; for (var n = 0; n < l.length; n++) if (l[n].id === id) return l[n]; return null; }
+  function snelRouteHtml(state) {
+    return '<div class="snelroute"><h2 class="tussenkop">Geen bestand bij de hand?</h2>' +
+      '<p class="toelichting">Wij vullen de gegevens in die bij deze soort inkoop horen. U kunt ze later aanpassen.</p>' +
+      '<button type="button" class="knop knop--primair" data-actie="snel">Direct naar uw eisen en rapport</button></div>';
+  }
+  function snelRoute(state, app) {
+    var a = aankoopVan(state), t = tenderVan(a.tender);
+    var namen = t && Array.isArray(t.datasoorten) && t.datasoorten.length ? t.datasoorten.slice() : ['Naam', 'Adres', 'E-mailadres'];
+    if (!a.naam) a.naam = (t && t.label) || a.tenderAnders || 'Uw inkoop';
+    state.aanlevering = 'bestand'; state.bestand = null; state.gekozenItems = [];
+    state.plakTekst = namen.join('\n'); ui.modus = 'plak';
+    state.groepen = {}; state.verplaatsingen = {}; state.aanpassingen = {};
+    bouwKolommen(state);
+    state.gegevensBevestigd = true;
+    bewaar(app);
+    if (app && typeof app.gaNaar === 'function') app.gaNaar('resultaat');
+  }
+
+  function valideerAankoop(state) {
+    var a = aankoopVan(state), f = [];
+    if (!a.organisatie.trim()) f.push({ veldId: 'aankoop-organisatie', tekst: 'Kies uw organisatie of typ de naam.' });
+    if (Array.isArray(CS.tendersoorten) && CS.tendersoorten.length && !a.tender) f.push({ veldId: 'aankoop-tender', tekst: 'Kies waarvoor de tender is.' });
+    if (a.tender === 'anders' && !(a.tenderAnders || '').trim()) f.push({ veldId: 'aankoop-anders', tekst: 'Vul in wat het onderwerp is.' });
+    return f;
+  }
+
+  function aankoopRenderBasis(state) {
     var a = aankoopVan(state);
     return '' +
       '<div class="veld">' +
@@ -550,6 +581,13 @@
     koppel: function (el, state, app) {
       var a = aankoopVan(state);
       koppelCombobox(el, state, app);
+      el.addEventListener('click', function (e) {
+        var k = e.target && e.target.closest ? e.target.closest('[data-actie="snel"]') : null;
+        if (!k) return;
+        var f = valideerAankoop(state);
+        if (f.length) { if (app && typeof app.volgende === 'function') app.volgende(); return; }
+        snelRoute(state, app);
+      });
       el.addEventListener('input', function (e) {
         if (e.target && e.target.id === 'aankoop-naam') { a.naam = e.target.value; bewaar(app); }
         if (e.target && e.target.id === 'aankoop-anders') {
@@ -587,13 +625,7 @@
         }
       });
     },
-    valideer: function (state) {
-      var a = aankoopVan(state), f = [];
-      if (!a.organisatie.trim()) f.push({ veldId: 'aankoop-organisatie', tekst: 'Kies uw organisatie of typ de naam.' });
-      if (Array.isArray(CS.tendersoorten) && CS.tendersoorten.length && !a.tender) f.push({ veldId: 'aankoop-tender', tekst: 'Kies waarvoor de tender is.' });
-      if (a.tender === 'anders' && !(a.tenderAnders || '').trim()) f.push({ veldId: 'aankoop-anders', tekst: 'Vul in wat het onderwerp is.' });
-      return f;
-    }
+    valideer: function (state) { return valideerAankoop(state); }
   });
 
   /* ================================================================== */

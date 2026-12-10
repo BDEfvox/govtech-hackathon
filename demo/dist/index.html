@@ -613,6 +613,8 @@ table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 
 .org-tegel:hover{background:#eef3f8}
 .org-tegel--aan,.org-tegel--aan:hover{background:#154273;color:#fff}
 .org-tegel:focus-visible{outline:3px solid #ffb612;outline-offset:2px}
+.snelroute{margin:32px 0 8px;padding:16px 20px;background:#eef3f8;border-left:6px solid #154273}
+.snelroute .tussenkop{margin-top:0}
 
 </style>
 
@@ -5833,9 +5835,9 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   // ---------------------------------------------------------------- organisatie en huisstijl
   function aankoop(state) { return (state && state.aankoop) || {}; }
   function groepVan(state) { return aankoop(state).organisatieGroep || ''; }
-  function orgKort(state) { return String(aankoop(state).organisatie || '').replace(/^(Gemeente|Provincie|Waterschap)\s+/i, '').trim(); }
+  function orgKort(state) { return String(aankoop(state).organisatie || '').replace(/^(Gemeente|Provincie|Waterschap)\s+/i, '').replace(/\s*\(.*\)\s*$/, '').trim(); }
   function opdrachtgever(state) {
-    var o = String(aankoop(state).organisatie || '').trim();
+    var o = String(aankoop(state).organisatie || '').replace(/\s*\(.*\)\s*$/, '').trim();
     if (!o) return 'de opdrachtgever';
     if (groepVan(state) === 'gemeente' && !/^Gemeente /i.test(o)) return 'Gemeente ' + o;
     return o;
@@ -5941,7 +5943,8 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       '<h2>1. Waarom dit niveau</h2><ul>' + lijst(v.uitleg).map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>' +
       '<table class="r-tabel"><tr><th>Soort inkoop</th><td>' + esc(tenderLabel(state)) + '</td></tr><tr><th>Gegevens</th><td>' +
       esc(CS.tenderNiveau.soorten(state).map(function (d) { return SOORTLABEL[d] || d; }).join(', ') || 'geen gegevens opgegeven') + '</td></tr>' +
-      '<tr><th>Matrix</th><td>Kritikaliteit K' + v.K + ', gegevens D' + v.D + '. De hoogste telt; SEAL-2 is de ondergrens.</td></tr></table>';
+      '<tr><th>Matrix</th><td>Kritikaliteit K' + v.K + ', gegevens D' + v.D + '. De hoogste telt; SEAL-2 is de ondergrens.</td></tr></table>' +
+      '<p class="r-klein">Niet hoger dan nodig: een hoger niveau kost geld en sluit aanbieders uit. Daarom kiezen wij het niveau dat bij deze inkoop past, niet standaard het hoogste.</p>';
     var zones = ((CS.bijlagen || {}).landingszones || {}).perNiveau || {};
     var past = lijst(zones[v.eis]).filter(function (z) { return z.uitkomst === 'ja'; });
     if (past.length) {
@@ -5988,7 +5991,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     if (lv) h += '<h2>Bijlage D. Overweegt u open source?</h2><p class="r-klein">Toets dan of het project levensvatbaar is. Vaste drempels, aanname van het team:</p><ul class="r-klein">' +
       lijst(lv.regels).map(function (r) { return '<li><strong>' + esc(r.naam) + '.</strong> ' + esc(r.waarom) + '</li>'; }).join('') + '</ul>';
     h += '<footer class="r-voet"><p><strong>Verantwoordelijk:</strong> ______________________ (naam, functie). Handtekening: ______________________</p>' +
-      '<p>Dit rapport is gemaakt met vaste rekenregels. Geen AI heeft iets besloten. De eisen zijn een voorstel van het team en nog niet getoetst door een jurist. Geen juridisch advies.</p><p class="r-demo">' + esc(demoRegel(state)) + '</p></footer></article>';
+      '<p>Dit rapport is gemaakt met vaste rekenregels. Geen taalmodel beslist over niveau of eisen; de regels staan leesbaar in contracten/regels/selectie.yaml en seal-formule/matrix-k-d.yaml. De eisen zijn een voorstel van het team en nog niet getoetst door een jurist. Geen juridisch advies.</p><p class="r-demo">' + esc(demoRegel(state)) + '</p></footer></article>';
     return h;
   }
 
@@ -16243,7 +16246,38 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
   /* ================================================================== */
   var MAX_ORG = 400;
 
-  function aankoopRender(state) {
+  function aankoopRender(state) { return aankoopRenderBasis(state) + snelRouteHtml(state); }
+
+  // Snelle route: na organisatie en soort inkoop direct naar SEAL-niveau, eisen en rapport,
+  // met de gegevens die bij deze soort inkoop horen (tendersoorten.js). De ambtenaar kan ze daarna aanpassen.
+  function tenderVan(id) { var l = Array.isArray(CS.tendersoorten) ? CS.tendersoorten : []; for (var n = 0; n < l.length; n++) if (l[n].id === id) return l[n]; return null; }
+  function snelRouteHtml(state) {
+    return '<div class="snelroute"><h2 class="tussenkop">Geen bestand bij de hand?</h2>' +
+      '<p class="toelichting">Wij vullen de gegevens in die bij deze soort inkoop horen. U kunt ze later aanpassen.</p>' +
+      '<button type="button" class="knop knop--primair" data-actie="snel">Direct naar uw eisen en rapport</button></div>';
+  }
+  function snelRoute(state, app) {
+    var a = aankoopVan(state), t = tenderVan(a.tender);
+    var namen = t && Array.isArray(t.datasoorten) && t.datasoorten.length ? t.datasoorten.slice() : ['Naam', 'Adres', 'E-mailadres'];
+    if (!a.naam) a.naam = (t && t.label) || a.tenderAnders || 'Uw inkoop';
+    state.aanlevering = 'bestand'; state.bestand = null; state.gekozenItems = [];
+    state.plakTekst = namen.join('\n'); ui.modus = 'plak';
+    state.groepen = {}; state.verplaatsingen = {}; state.aanpassingen = {};
+    bouwKolommen(state);
+    state.gegevensBevestigd = true;
+    bewaar(app);
+    if (app && typeof app.gaNaar === 'function') app.gaNaar('resultaat');
+  }
+
+  function valideerAankoop(state) {
+    var a = aankoopVan(state), f = [];
+    if (!a.organisatie.trim()) f.push({ veldId: 'aankoop-organisatie', tekst: 'Kies uw organisatie of typ de naam.' });
+    if (Array.isArray(CS.tendersoorten) && CS.tendersoorten.length && !a.tender) f.push({ veldId: 'aankoop-tender', tekst: 'Kies waarvoor de tender is.' });
+    if (a.tender === 'anders' && !(a.tenderAnders || '').trim()) f.push({ veldId: 'aankoop-anders', tekst: 'Vul in wat het onderwerp is.' });
+    return f;
+  }
+
+  function aankoopRenderBasis(state) {
     var a = aankoopVan(state);
     return '' +
       '<div class="veld">' +
@@ -16538,6 +16572,13 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
     koppel: function (el, state, app) {
       var a = aankoopVan(state);
       koppelCombobox(el, state, app);
+      el.addEventListener('click', function (e) {
+        var k = e.target && e.target.closest ? e.target.closest('[data-actie="snel"]') : null;
+        if (!k) return;
+        var f = valideerAankoop(state);
+        if (f.length) { if (app && typeof app.volgende === 'function') app.volgende(); return; }
+        snelRoute(state, app);
+      });
       el.addEventListener('input', function (e) {
         if (e.target && e.target.id === 'aankoop-naam') { a.naam = e.target.value; bewaar(app); }
         if (e.target && e.target.id === 'aankoop-anders') {
@@ -16575,13 +16616,7 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
         }
       });
     },
-    valideer: function (state) {
-      var a = aankoopVan(state), f = [];
-      if (!a.organisatie.trim()) f.push({ veldId: 'aankoop-organisatie', tekst: 'Kies uw organisatie of typ de naam.' });
-      if (Array.isArray(CS.tendersoorten) && CS.tendersoorten.length && !a.tender) f.push({ veldId: 'aankoop-tender', tekst: 'Kies waarvoor de tender is.' });
-      if (a.tender === 'anders' && !(a.tenderAnders || '').trim()) f.push({ veldId: 'aankoop-anders', tekst: 'Vul in wat het onderwerp is.' });
-      return f;
-    }
+    valideer: function (state) { return valideerAankoop(state); }
   });
 
   /* ================================================================== */

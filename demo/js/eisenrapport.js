@@ -17,9 +17,9 @@
   // ---------------------------------------------------------------- organisatie en huisstijl
   function aankoop(state) { return (state && state.aankoop) || {}; }
   function groepVan(state) { return aankoop(state).organisatieGroep || ''; }
-  function orgKort(state) { return String(aankoop(state).organisatie || '').replace(/^(Gemeente|Provincie|Waterschap)\s+/i, '').trim(); }
+  function orgKort(state) { return String(aankoop(state).organisatie || '').replace(/^(Gemeente|Provincie|Waterschap)\s+/i, '').replace(/\s*\(.*\)\s*$/, '').trim(); }
   function opdrachtgever(state) {
-    var o = String(aankoop(state).organisatie || '').trim();
+    var o = String(aankoop(state).organisatie || '').replace(/\s*\(.*\)\s*$/, '').trim();
     if (!o) return 'de opdrachtgever';
     if (groepVan(state) === 'gemeente' && !/^Gemeente /i.test(o)) return 'Gemeente ' + o;
     return o;
@@ -125,7 +125,8 @@
       '<h2>1. Waarom dit niveau</h2><ul>' + lijst(v.uitleg).map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>' +
       '<table class="r-tabel"><tr><th>Soort inkoop</th><td>' + esc(tenderLabel(state)) + '</td></tr><tr><th>Gegevens</th><td>' +
       esc(CS.tenderNiveau.soorten(state).map(function (d) { return SOORTLABEL[d] || d; }).join(', ') || 'geen gegevens opgegeven') + '</td></tr>' +
-      '<tr><th>Matrix</th><td>Kritikaliteit K' + v.K + ', gegevens D' + v.D + '. De hoogste telt; SEAL-2 is de ondergrens.</td></tr></table>';
+      '<tr><th>Matrix</th><td>Kritikaliteit K' + v.K + ', gegevens D' + v.D + '. De hoogste telt; SEAL-2 is de ondergrens.</td></tr></table>' +
+      '<p class="r-klein">Niet hoger dan nodig: een hoger niveau kost geld en sluit aanbieders uit. Daarom kiezen wij het niveau dat bij deze inkoop past, niet standaard het hoogste.</p>';
     var zones = ((CS.bijlagen || {}).landingszones || {}).perNiveau || {};
     var past = lijst(zones[v.eis]).filter(function (z) { return z.uitkomst === 'ja'; });
     if (past.length) {
@@ -172,7 +173,7 @@
     if (lv) h += '<h2>Bijlage D. Overweegt u open source?</h2><p class="r-klein">Toets dan of het project levensvatbaar is. Vaste drempels, aanname van het team:</p><ul class="r-klein">' +
       lijst(lv.regels).map(function (r) { return '<li><strong>' + esc(r.naam) + '.</strong> ' + esc(r.waarom) + '</li>'; }).join('') + '</ul>';
     h += '<footer class="r-voet"><p><strong>Verantwoordelijk:</strong> ______________________ (naam, functie). Handtekening: ______________________</p>' +
-      '<p>Dit rapport is gemaakt met vaste rekenregels. Geen AI heeft iets besloten. De eisen zijn een voorstel van het team en nog niet getoetst door een jurist. Geen juridisch advies.</p><p class="r-demo">' + esc(demoRegel(state)) + '</p></footer></article>';
+      '<p>Dit rapport is gemaakt met vaste rekenregels. Geen taalmodel beslist over niveau of eisen; de regels staan leesbaar in contracten/regels/selectie.yaml en seal-formule/matrix-k-d.yaml. De eisen zijn een voorstel van het team en nog niet getoetst door een jurist. Geen juridisch advies.</p><p class="r-demo">' + esc(demoRegel(state)) + '</p></footer></article>';
     return h;
   }
 

@@ -136,3 +136,5 @@ table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 
 .org-tegel:hover{background:#eef3f8}
 .org-tegel--aan,.org-tegel--aan:hover{background:#154273;color:#fff}
 .org-tegel:focus-visible{outline:3px solid #ffb612;outline-offset:2px}
+.snelroute{margin:32px 0 8px;padding:16px 20px;background:#eef3f8;border-left:6px solid #154273}
+.snelroute .tussenkop{margin-top:0}
