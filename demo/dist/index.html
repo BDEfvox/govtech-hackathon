@@ -702,6 +702,10 @@ input::placeholder, textarea::placeholder { color: #6b6b6b; }
 .aft-slot { background: #fdecea; border-left: 4px solid #d52b1e; padding: .5rem .75rem; }
 .er-downloads .knop[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 .veld__optioneel { font-weight: normal; color: #555; }
+.recent__themas { list-style: none; padding-left: 0; columns: 2 18rem; }
+.recent__thema--gedekt span[aria-hidden] { color: #39870c; font-weight: 700; }
+.recent__thema--deels span[aria-hidden] { color: #e0a800; font-weight: 700; }
+.recent__thema--gat span[aria-hidden] { color: #d52b1e; font-weight: 700; }
 
 </style>
 
@@ -5830,9 +5834,25 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
       (top.length > 1 ? '<p class="tn-klein">Ook gebruikt: ' + top.slice(1).map(function (c) { return esc(c.cpv) + ' ' + esc(c.omschrijving) + ' (' + c.aantal + ')'; }).join('; ') + '.</p>' : '') +
       '<p><strong>Nieuwste tenders' + (SOORT[a.organisatieGroep] ? ', eerst van uw soort organisatie' : '') + ':</strong></p><ul class="recent__lijst">' +
       vb.map(function (t) { return '<li>' + esc(t.datum) + ', ' + esc(t.organisatie) + ': <a href="' + esc(t.url) + '" target="_blank" rel="noopener">' + esc(t.titel) + '<span class="verborgen"> (opent in een nieuw tabblad)</span></a></li>'; }).join('') + '</ul>' +
+      documentenHtml(a) +
       '<p class="tn-klein">Bron: TenderNed, ' + (CS.recenteTendersMeta ? CS.recenteTendersMeta.aantal + ' recente tenders in ' + CS.recenteTendersMeta.soorten + ' soorten' : 'recente tenders') + ', nieuwste van deze soort ' + esc(nieuw) + '. De indeling in soorten is automatisch en kan afwijken. Het SEAL-niveau en de eisen hangen hier niet van af.</p></div></details>';
   }
-  CS.recent = { html: html, cpvTop: function (id, n) { return cpvTop(lijst(id), n || 3); }, voorstelCpv: voorstelCpv, voorbeelden: function (a, n) { return voorbeelden(lijst(a.tender), a.organisatieGroep, n || 5); } };
+  // Wat er in de documenten van een echte recente tender stond, naast ons sjabloon (PR 66, CS.tenderDocumenten).
+  // Zonder die data toont dit niets.
+  var TEKEN = { gedekt: ['&#10003;', 'regelt ons sjabloon'], deels: ['&#126;', 'regelt ons sjabloon deels'], gat: ['&#10007;', 'staat niet in ons sjabloon'] };
+  function documentenHtml(a) {
+    var td = CS.tenderDocumenten, d = td && td.perSoort ? td.perSoort[a.tender] : null;
+    function arr(x) { return Array.isArray(x) ? x : []; }
+    if (!d || !arr(d.themas).length) return '';
+    var dek = {}; arr(td.dekking).forEach(function (x) { dek[x.thema] = x; });
+    var namen = td.namen || {};
+    return '<p><strong>In de tenderdocumenten van ' + esc(d.organisatie) + ' (' + esc(d.datum) + ', <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.titel) + '</a>) stonden:</strong></p><ul class="recent__themas">' +
+      arr(d.themas).map(function (t) {
+        var x = dek[t] || {}, tk = TEKEN[x.status] || TEKEN.gat;
+        return '<li class="recent__thema recent__thema--' + esc(x.status || 'gat') + '"><span aria-hidden="true">' + tk[0] + '</span> ' + esc(namen[t] || x.naam || t) + ' <span class="tn-klein">(' + tk[1] + ')</span></li>';
+      }).join('') + '</ul><p class="tn-klein">Gevonden met vaste zoekpatronen in het programma van eisen, de leidraad en de conceptovereenkomst; geen taalmodel. Wat niet in ons sjabloon staat, is een aanbeveling: u kiest zelf.</p>';
+  }
+  CS.recent = { html: html, documentenHtml: documentenHtml, cpvTop: function (id, n) { return cpvTop(lijst(id), n || 3); }, voorstelCpv: voorstelCpv, voorbeelden: function (a, n) { return voorbeelden(lijst(a.tender), a.organisatieGroep, n || 5); } };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
