@@ -110,6 +110,7 @@
     var body = (o.blokken || []).map(function (b) {
       if (b.soort === 'tabel') return tabelXml(b.rijen || [], kleur, b.rand === false);
       if (b.soort === 'li') return alinea('Lijst', b.runs, { inspring: 567 });
+      if (b.soort === 'lid') return '<w:p><w:pPr><w:tabs><w:tab w:val="left" w:pos="709"/></w:tabs><w:ind w:left="709" w:hanging="709"/></w:pPr>' + runXml({ t: b.nr }) + '<w:r><w:tab/></w:r>' + (b.runs || []).map(function (r) { return runXml(r); }).join('') + '</w:p>';
       if (b.soort === 'logo') return o.logo ? '<w:p><w:pPr><w:spacing w:before="' + (b.voor || 0) + '" w:after="240" w:line="240" w:lineRule="auto"/>' + (o.voorbladMidden ? '<w:jc w:val="center"/>' : '') + '</w:pPr>' + tekening('rId20', o.logo, b.hoogte || 2.2, 2) + '</w:p>' : '';
       if (b.soort === 'pagina') return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
       if (b.soort === 'voorblad') return '<w:p><w:pPr><w:spacing w:before="' + (b.voor || 0) + '" w:after="120" w:line="240" w:lineRule="auto"/>' + (o.voorbladMidden ? '<w:jc w:val="center"/>' : '') + '</w:pPr>' + (b.runs || []).map(function (r) { return runXml(r, '<w:color w:val="' + (r.kleur ? kleurHex(r.kleur) : kleur) + '"/><w:sz w:val="' + (r.sz || 22) + '"/><w:szCs w:val="' + (r.sz || 22) + '"/>'); }).join('') + '</w:p>';
@@ -235,7 +236,16 @@
         var l = lijsten[lijsten.length - 1] || { o: false, n: 0 }; l.n++;
         open('li'); huidig.runs.push({ t: l.o ? l.n + '. ' : '• ', b: false, i: false }); continue;
       }
-      if (tag === 'table') { if (dicht) { sluit(); if (tabel) blokken.push({ soort: 'tabel', rijen: tabel }); tabel = null; } else { sluit(); tabel = []; } continue; }
+      if (tag === 'table') {
+        if (dicht) {
+          sluit();
+          // Leden van een artikel (table.r-leden) worden genummerde alinea's met hangende inspringing, zoals in een echte overeenkomst; geen raster.
+          if (tabel && tabel.leden) tabel.forEach(function (r) { var nr = r[0] ? r[0].runs.map(function (x) { return x.t; }).join('').trim() : ''; blokken.push({ soort: 'lid', nr: nr, runs: r[1] ? r[1].runs : [] }); });
+          else if (tabel) blokken.push({ soort: 'tabel', rijen: tabel });
+          tabel = null;
+        } else { sluit(); tabel = []; tabel.leden = /class="[^"]*r-leden/.test(m[3]); }
+        continue;
+      }
       if (tag === 'tr') { if (dicht) { if (rij && tabel) tabel.push(rij); rij = null; } else rij = []; continue; }
       if (tag === 'td' || tag === 'th') {
         if (dicht) { if (cel && rij) { rij.push({ runs: cel.runs, kop: cel.kop }); } cel = null; }
