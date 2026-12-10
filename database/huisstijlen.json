@@ -1,0 +1,88 @@
+{
+  "Amsterdam": {
+    "adres": "1011 PN Amsterdam aan de Amstel 1",
+    "bronnen": [
+      "https://www.npmjs.com/package/@amsterdam/design-system-tokens",
+      "https://assets.amsterdam.nl/publish/pages/1061165/algemene_inkoopvoorwaarden_gemeente_amsterdam.pdf"
+    ],
+    "font": "Arial",
+    "kleur": "EC0000",
+    "kleur2": "EC0000",
+    "status": {
+      "kleur": "bevestigd",
+      "voorwaarden": "overig bevestigd via zoekresultaat; ICT aanname"
+    },
+    "vertegenwoordiger": "De gemeente Amsterdam, zetelende te 1011 PN Amsterdam aan de Amstel 1, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe gemachtigd door de burgemeester op grond van artikel 171 Gemeentewet, hierna te noemen: \"Opdrachtgever\";",
+    "voorwaarden": "ICT: [CONTROLEREN: ICT-voorwaarden Amsterdam; voorstel GIBIT 2025]. Overig: Algemene Inkoopvoorwaarden Gemeente Amsterdam (leveringen en diensten).",
+    "web": "Arial, sans-serif"
+  },
+  "Den Haag": {
+    "adres": "2511 BT Den Haag aan het Spui 70",
+    "bronnen": [
+      "https://www.denhaag.nl/inkoopvoorwaarden",
+      "https://www.denhaag.nl/nl/gemeentelijke-organisatie/de-huisstijl-van-den-haag/",
+      "https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/247525/documenten/7560759/content"
+    ],
+    "font": "Arial",
+    "kleur": "1D6E3A",
+    "kleur2": "1D6E3A",
+    "status": {
+      "kleur": "aanname",
+      "voorwaarden": "bevestigd"
+    },
+    "vertegenwoordiger": "De gemeente Den Haag, zetelende te 2511 BT Den Haag aan het Spui 70, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe aangewezen door de burgemeester op grond van artikel 171 Gemeentewet en artikel 10:3 Algemene wet bestuursrecht, hierna te noemen: \"Opdrachtgever\";",
+    "voorwaarden": "ICT: GIBIT 2023 (voor alle ICT-opdrachten, ongeacht het bedrag). Overig: VNG Model Algemene Inkoopvoorwaarden 2024; boven de drempel ARIV-2026 (leveringen) en ARVODI-2025 (diensten); UAV 2012 voor werken.",
+    "web": "Arial, sans-serif"
+  },
+  "Purmerend": {
+    "adres": "1441 DM Purmerend aan de Purmersteenweg 42",
+    "bronnen": [
+      "https://purmerend.nl/ondernemen/zakendoen-met-de-gemeente",
+      "https://purmerend.nl/contact"
+    ],
+    "font": "Arial",
+    "kleur": "2B4A6F",
+    "kleur2": "2B4A6F",
+    "status": {
+      "kleur": "aanname",
+      "voorwaarden": "aanname"
+    },
+    "vertegenwoordiger": "De gemeente Purmerend, zetelende te 1441 DM Purmerend aan de Purmersteenweg 42, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe gemachtigd door de burgemeester op grond van artikel 171 Gemeentewet, hierna te noemen: \"Opdrachtgever\";",
+    "voorwaarden": "ICT: [CONTROLEREN: voorstel GIBIT 2025]. Overig: [CONTROLEREN: voorstel VNG Model Algemene Inkoopvoorwaarden 2024].",
+    "web": "Arial, sans-serif"
+  },
+  "Rijksoverheid": {
+    "adres": "Den Haag",
+    "bronnen": [
+      "https://www.rijksoverheid.nl/onderwerpen/zakendoen-met-het-rijk/voorwaarden-voor-rijksopdrachten",
+      "https://www.rijkshuisstijl.nl/"
+    ],
+    "font": "Verdana",
+    "kleur": "154273",
+    "kleur2": "154273",
+    "status": {
+      "kleur": "aanname",
+      "voorwaarden": "bevestigd"
+    },
+    "vertegenwoordiger": "De Staat der Nederlanden, waarvan de zetel is gevestigd te Den Haag, te dezen vertegenwoordigd door [INVULLEN: ministerie en functie, naam], krachtens het Mandaatbesluit van [INVULLEN: ministerie], hierna te noemen: \"Opdrachtgever\";",
+    "voorwaarden": "ICT: ARBIT-2022 (Algemene Rijksvoorwaarden bij IT-overeenkomsten). Overig: ARVODI-2025 (diensten), ARIV-2026 (leveringen), UAV 2012 (werken).",
+    "web": "Verdana, Arial, sans-serif"
+  },
+  "Rotterdam": {
+    "adres": "3011 AD Rotterdam aan de Coolsingel 40",
+    "bronnen": [
+      "https://www.rotterdam.nl/inkoop-en-aanbesteding",
+      "https://github.com/nl-design-system/rotterdam"
+    ],
+    "font": "Arial",
+    "kleur": "00811F",
+    "kleur2": "00811F",
+    "status": {
+      "kleur": "aanname",
+      "voorwaarden": "DNR bevestigd; ICT aanname"
+    },
+    "vertegenwoordiger": "De gemeente Rotterdam, zetelende te 3011 AD Rotterdam aan de Coolsingel 40, te dezen rechtsgeldig vertegenwoordigd door [INVULLEN: functie, naam], daartoe gemachtigd door de burgemeester op grond van artikel 171 Gemeentewet, hierna te noemen: \"Opdrachtgever\";",
+    "voorwaarden": "ICT: [CONTROLEREN: voorstel GIBIT 2025]. Overig: Inkoop- en aanbestedingsbeleid Rotterdam; voor advies DNR 2011 met Addendum 2021.",
+    "web": "Arial, sans-serif"
+  }
+}

@@ -1,0 +1,8 @@
+id,d,selectie_datasoort
+bijzonder,3,bijzonder
+identificatienummer,3,identificatienummer
+levensgevaar,4,bijzonder
+openbaar,1,openbaar
+persoonsgegevens,2,persoonsgegevens
+staatsgeheim,4,bijzonder
+wettelijk,2,openbaar

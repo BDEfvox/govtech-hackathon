@@ -18,6 +18,7 @@ import io
 import json
 import os
 import platform
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -38,10 +39,19 @@ PAKKETTEN = ('PyYAML', 'python-docx', 'openpyxl', 'lxml')
 # verleggen; staat er een gezet, dan draait de stap altijd. 'na': stappen die eerst klaar moeten zijn, omdat deze stap
 # hun uitvoer leest; de andere stappen draaien tegelijk.
 AFHANKELIJKHEDEN = {
+    'database': {
+        'invoer': ['database/bouw.py', 'database/bronnen.yaml', 'database/organisaties.yaml',
+                   'contracten/regels/eisen.yaml', 'contracten/regels/selectie.yaml',
+                   'contracten/generator/bron/tendersoorten.yaml', 'seal-formule/*.py', 'seal-formule/*.yaml'],
+        'uitvoer': ['database/eisen.sqlite', 'database/csv/*.csv', 'database/huisstijlen.json', 'site/js/eisendatabase.js'],
+    },
+    # eisen, casussen en selectie lezen via selecteer.py uit de database en wachten dus tot die af is
     'eisen': {
+        'na': ['database'],
         'invoer': ['contracten/generator/maak.py', 'contracten/generator/bron/*.yaml', 'contracten/regels/eisen.yaml',
-                   'contracten/regels/selecteer.py', 'contracten/regels/selectie.yaml'],
-        'uitvoer': ['contracten/sjablonen/**/*.docx', 'contracten/sjablonen/*.xlsx', 'site/js/sjabloon-teksten.js',
+                   'contracten/regels/selecteer.py', 'contracten/regels/selectie.yaml', 'database/organisaties.yaml',
+                   'database/eisen.sqlite'],
+        'uitvoer': ['contracten/organisaties/*.docx', 'contracten/sjablonen/**/*.docx', 'contracten/sjablonen/*.xlsx', 'site/js/sjabloon-teksten.js',
                     'site/js/tendersoorten.js'],
         'omgeving': ['SVB_YAML'],
     },
@@ -50,7 +60,8 @@ AFHANKELIJKHEDEN = {
         'uitvoer': ['contracten/regels/invoer-per-tendersoort.yaml'],
     },
     'casussen': {
-        'invoer': ['contracten/regels/maak_casussen.py', 'contracten/regels/selecteer.py',
+        'na': ['database'],
+        'invoer': ['database/eisen.sqlite', 'contracten/regels/maak_casussen.py', 'contracten/regels/selecteer.py',
                    'contracten/regels/exporteer.py', 'contracten/regels/casussen.yaml',
                    'contracten/regels/eisen.yaml', 'contracten/regels/selectie.yaml'],
         'uitvoer': ['contracten/casussen/*.md', 'contracten/casussen/*.docx'],
@@ -74,7 +85,8 @@ AFHANKELIJKHEDEN = {
         'omgeving': ['WETWACHT_DATA'],
     },
     'selectie': {
-        'invoer': ['systeem/scripts/bouw_selectie.py', 'systeem/casussen/*.json', 'contracten/regels/selecteer.py',
+        'na': ['database'],
+        'invoer': ['database/eisen.sqlite', 'systeem/scripts/bouw_selectie.py', 'systeem/casussen/*.json', 'contracten/regels/selecteer.py',
                    'contracten/regels/eisen.yaml', 'contracten/regels/selectie.yaml'],
         'uitvoer': ['systeem/data/clausules.json', 'systeem/data/selectie-*.json'],
     },
@@ -251,8 +263,28 @@ def _roep_contracten_generator_aan():
 
 # --- bouwstappen in afhankelijkheidsvolgorde ---
 
+def _sqlite_inhoud(pad):
+    con = sqlite3.connect(str(pad))
+    try:
+        return list(con.iterdump())
+    finally:
+        con.close()
+
+
+def stap_database():
+    pad = ROOT / 'database' / 'eisen.sqlite'
+    vooraf = pad.read_bytes() if pad.exists() else None
+    oude_inhoud = _sqlite_inhoud(pad) if vooraf else None
+    uit = _draai([sys.executable, str(ROOT / 'database' / 'bouw.py')])
+    # een andere SQLite-versie geeft andere bytes bij dezelfde inhoud: dan blijft het bestaande bestand staan
+    if vooraf and oude_inhoud == _sqlite_inhoud(pad):
+        pad.write_bytes(vooraf)
+    return uit.splitlines()[-1] if uit else 'database/eisen.sqlite gebouwd'
+
+
 def stap_eisen():
     vooraf = _snapshot_office(ROOT / 'contracten' / 'sjablonen')
+    vooraf.update(_snapshot_office(ROOT / 'contracten' / 'organisaties'))
     _roep_contracten_generator_aan()
     hersteld = _herstel_ongewijzigde_office(vooraf)
     return f'eisenbibliotheek en sjablonen bijgewerkt ({hersteld} ongewijzigde docx/xlsx hersteld)'
@@ -299,6 +331,7 @@ def stap_site():
 
 
 STAPPEN = [
+    ('database', stap_database),
     ('eisen', stap_eisen),
     ('invoer', stap_invoer),
     ('casussen', stap_casussen),

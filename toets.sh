@@ -20,6 +20,6 @@ stap() {
 
 stap "systeem" sh -c 'cd systeem && uit=$(node --test 2>&1) && { echo "$uit" | grep -E "^ℹ (tests|pass|fail)" | tr "\n" " "; echo; } || { echo "$uit" | grep -v "^✔"; exit 1; }'
 stap "site" node site/tests/alles.js
-stap "python" "$PY" -m pytest -q -p no:cacheprovider contracten seal-formule wetwacht levensvatbaarheid
+stap "python" "$PY" -m pytest -q -p no:cacheprovider contracten database seal-formule wetwacht levensvatbaarheid
 [ "$1" = "--doorklik" ] && stap "doorklik" sh -c 'cd systeem && node scripts/doorklik-site.mjs | tail -3'
 exit $fout
