@@ -171,7 +171,7 @@ export class Tab {
 
   /** Onthoudt de regels tekst die nu in beeld staan (alles wat de gebruiker onderweg kan lezen, elk één keer geteld).
    *  `zonder` sluit onderdelen uit; `naar` is de verzameling waarin de regels komen (standaard die van de tab). */
-  async lees(zonder = '[data-geen-leeswerk]', naar = this.regels) {
+  async lees(zonder = '[data-geen-leeswerk], .onzichtbaar', naar = this.regels) {
     const regels = await this.evalueer((zonder) => {
       const weg = Array.from(document.querySelectorAll(zonder)).map((e) => { const d = e.style.display; e.style.display = 'none'; return [e, d]; });
       const t = document.body.innerText;

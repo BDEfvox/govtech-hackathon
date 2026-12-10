@@ -436,7 +436,7 @@
       }))]);
     var stappen = el('table', {}, [el('thead', {}, [el('tr', {}, ['Stap', 'Uitkomst', 'Reden', 'Bron'].map(function (k) { return el('th', { scope: 'col', tekst: k }); }))]),
       el('tbody', {}, n.stappen.map(function (s) { return el('tr', {}, [el('td', { tekst: s.stap }), el('td', { tekst: s.uitkomst }), el('td', { tekst: s.reden || '' }), el('td', { tekst: s.bron })]); }))]);
-    var ander = el('details', { class: 'meer', id: 'ander-niveau', open: ui.niveauNaar != null || (ui.intrek && eigen && ui.intrek === eigen.id) }, [el('summary', { tekst: 'Een ander niveau vragen' }),
+    var ander = el('details', { class: 'meer', id: 'ander-niveau', open: ui.niveauNaar != null || !!eigen }, [el('summary', { tekst: 'Een ander niveau vragen' }),
       eigen ? el('p', { class: 'uitleg' }, ['U vroeg niveau ' + eigen.naar + ' (' + STATUS[eigen.status] + '): ' + eigen.reden + ' ', vast() ? null : knop('Trek in', 'stil', function () { ui.intrek = eigen.id; ui.focusNa = '#intrek-reden'; teken(); })]) : null,
       eigen && ui.intrek === eigen.id ? intrekFormulier(eigen.id, 'Waarom trekt u dit in?') : null,
       !eigen && !vast() ? el('p', { class: 'uitleg', tekst: 'Hoger geldt meteen. Lager geldt pas als het Kantoor akkoord is; tot dan gelden de eisen van het niveau volgens de regels.' }) : null,

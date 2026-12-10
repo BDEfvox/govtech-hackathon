@@ -100,7 +100,7 @@ a { color: var(--accent); }
 .kin .opschrift { font-size: 13px; color: var(--bij); padding: 0 6px; }
 label.veldnaam, .veldnaam { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
 .veldhulp { font-size: 13.5px; color: var(--bij); font-weight: 400; }
-input[type=text], input[type=search], textarea, select { width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid var(--rand); border-radius: 10px; background: var(--vel); }
+input[type=text], input[type=search], textarea, select { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--rand); border-radius: 10px; background: var(--vel); }
 textarea { resize: vertical; line-height: 1.4; }
 input::placeholder, textarea::placeholder { color: var(--bij); opacity: 1; }
 .blok input[type=text] { border: 0; padding: 4px 0; font-size: 20px; min-height: 36px; border-radius: 0; }
@@ -260,6 +260,12 @@ mark { background: var(--let-zacht); color: var(--let); border-radius: 4px; padd
   .papier .stempel { position: static; display: inline-block; margin-bottom: 12px; }
   .papier h3 { padding-right: 0; font-size: 20px; }
   .voet { padding: 16px 16px 48px; }
+}
+
+/* Aanraakscherm: elk doel minstens 44 pixels hoog, ook op een breed scherm. */
+@media (pointer: coarse) {
+  .knop, .knop.stil, .schakel button { min-height: 44px; }
+  .drie span { min-height: 42px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

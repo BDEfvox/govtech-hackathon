@@ -73,7 +73,7 @@ async function standaardtaak(t, foto) {
   const maat = {}, zonderLijsten = new Set();
   const paginaStand = () => t.evalueer(() => ({ ...document.body.dataset }));
   // Leest het beeld twee keer: alles (zonder de tekst van het contract), en hetzelfde zonder de lijsten met eisen.
-  const lees = async () => { await t.lees(); await t.lees('[data-geen-leeswerk], #eisenlijst', zonderLijsten); };
+  const lees = async () => { await t.lees(); await t.lees('[data-geen-leeswerk], .onzichtbaar, #eisenlijst', zonderLijsten); };
   await lees();
   await foto('1-begin');
 
@@ -88,7 +88,7 @@ async function standaardtaak(t, foto) {
   await t.klik('#rest-niet'); await lees();
   // (2) Het niveau met de reden en het antwoord dat het bepaalt staan nu in zin 3, zonder klik.
   maat.totNiveau = { klikken: t.klikken, toetsen: t.toetsen, woorden: t.woorden() };
-  maat.eindbeeldNiveau = (await t.lees('[data-geen-leeswerk]', new Set())).join(' ').split(' ').length;
+  maat.eindbeeldNiveau = (await t.lees('[data-geen-leeswerk], .onzichtbaar', new Set())).join(' ').split(' ').length;
   const naGegevens = { stand: await paginaStand(), zin3: await t.evalueer(() => document.getElementById('kop-niveau').innerText), dossier: await opgeslagen(t) };
   await foto('3-zes-zinnen');
 
@@ -287,6 +287,47 @@ try {
     controle('[vervolg] definitief maken geeft het stempel DEFINITIEF', definitief.stempel === 'DEFINITIEF' && definitief.papier === 'DEFINITIEF', definitief.zin6.replace(/\s+/g, ' '));
     controle('[vervolg] geen consolefouten', v.fouten.length === 0, v.fouten.slice(0, 3).join(' | '));
     await v.sluit();
+
+    // Zijpaden: elke knop die er staat moet ook werken.
+    const z = await Tab.nieuw(cdp, 1280, 800);
+    await z.minderBeweging(); await z.gaSchoon(BESTAND);
+    const stand = () => z.evalueer(() => ({ ...document.body.dataset }));
+    await z.typ('zaaksysteem met bsn en jeugdzorg'); await z.toets('Enter'); await z.typ('Gemeente Voorbeeld'); await z.toets('Enter');
+    const herkend = await z.evalueer(() => (document.querySelector('.herkend') || { innerText: '' }).innerText.replace(/\s+/g, ' '));
+    await z.klik('#neem-over'); await z.klik('#rest-niet');
+    const naHerkend = JSON.parse(await z.evalueer(() => localStorage.getItem('schermen-vrij-zes-zinnen')));
+    const inv = Kern.laad(naHerkend.dossier).invoer, voorstel = Kern.stelVoor('zaaksysteem met bsn en jeugdzorg');
+    controle('[zijpaden] gegevens uit een vrije omschrijving worden aangeboden en pas na "Neem over" gezet', Object.keys(voorstel.gegevens).length > 0 && Object.keys(voorstel.gegevens).every((id) => inv.gegevens[id] === 'ja') && /Herkend in uw omschrijving/.test(herkend) && inv.omschrijving === 'zaaksysteem met bsn en jeugdzorg', herkend);
+    // Een ander niveau vragen en dat weer intrekken.
+    await z.klik('#kop-niveau'); await z.klik('#ander-niveau summary'); await z.klik('#ander-niveau .knoppen button:last-child');
+    await z.klik('#reden-niveau-tender'); await z.klik('#reden-niveau-reden'); await z.typ('De raad wil het hoogste niveau.'); await z.klik('#reden-niveau-naam'); await z.typ(TAAK.naam); await z.klik('#reden-niveau-klaar');
+    const hoger = { stand: await stand(), zin: await z.evalueer(() => document.getElementById('kop-niveau').innerText.replace(/\s+/g, ' ')) };
+    controle('[zijpaden] een hoger niveau vragen geldt meteen en staat in de zin', hoger.stand.niveau === '4' && /U koos zelf niveau 4; de regels geven niveau 3\./.test(hoger.zin), hoger.zin.slice(0, 80));
+    await z.klik('#ander-niveau .knop'); await z.klik('#intrek-tender'); await z.klik('#intrek-reden'); await z.typ('Toch het niveau van de regels.'); await z.klik('#intrek-klaar');
+    controle('[zijpaden] de niveauwijziging intrekken brengt het niveau van de regels terug', (await stand()).niveau === '3');
+    // Een eis weghalen en terugzetten; een afgevallen eis toch opnemen.
+    await z.klik('#kop-eisen'); await z.klik('#eis-helpdesk'); await z.klik('[data-actie=weghalen]'); await z.klik('#reden-weg-tender'); await z.klik('#reden-weg-reden'); await z.typ('Wij hebben een eigen servicedesk.'); await z.klik('#reden-weg-klaar');
+    const naWeg = await stand();
+    await z.klik('#tab-niet');
+    const eerste = await z.evalueer(() => { const r = document.querySelector('#eisenlijst .eisrij'); return { id: r.dataset.eis, label: r.querySelector('.label') ? r.querySelector('.label').textContent : '' }; });
+    await z.klik('#eis-helpdesk'); await z.klik('#eisenlijst .eisdetail .knoppen button'); await z.klik('#intrek-tender'); await z.klik('#intrek-reden'); await z.typ('Bij nader inzien toch nodig.'); await z.klik('#intrek-klaar');
+    const naTerug = await stand();
+    controle('[zijpaden] een weggehaalde eis staat bovenaan bij "gelden niet" en kan terug', Number(naWeg.gekozen) === Number(naTerug.gekozen) - 1 && eerste.id === 'helpdesk' && eerste.label === 'door u weggehaald', `${naWeg.gekozen} → ${naTerug.gekozen} eisen`);
+    await z.klik('#tab-niet'); await z.klik('#eis-locatie-4'); await z.klik('#eisenlijst .eisdetail .knoppen button');
+    const vooraf = await z.evalueer(() => ({ titel: document.getElementById('nieuw-titel').value, tekst: document.getElementById('nieuw-tekst').value.length }));
+    await z.klik('#reden-nieuw-fout-systeem'); await z.klik('#reden-nieuw-reden'); await z.typ('Onze back-ups moeten ook in de EU staan.'); await z.klik('#reden-nieuw-klaar');
+    const naOpnemen = await stand();
+    controle('[zijpaden] een afgevallen eis toch opnemen vult het formulier vooraf en voegt de eis toe', vooraf.titel.length > 0 && vooraf.tekst > 0 && Number(naOpnemen.gekozen) === Number(naTerug.gekozen) + 1, `"${vooraf.titel}", ${naOpnemen.gekozen} eisen`);
+    // Escape sluit het paneel; herladen houdt het dossier vast.
+    await z.klik('#kop-kantoor'); await z.toets('Escape');
+    const dicht = await z.evalueer(() => ({ open: document.querySelector('.kop[aria-expanded=true]') ? 'ja' : 'nee', focus: document.activeElement.id }));
+    controle('[zijpaden] Escape sluit het open paneel en zet de focus op de zin', dicht.open === 'nee' && dicht.focus === 'kop-kantoor', `focus op ${dicht.focus}`);
+    const voorHerladen = await z.evalueer(() => document.getElementById('vel').innerText);
+    await z.ga(BESTAND);
+    const naHerladen = await z.evalueer(() => document.getElementById('vel').innerText);
+    controle('[zijpaden] na herladen staat hetzelfde dossier er weer', voorHerladen === naHerladen && (await stand()).gekozen === naOpnemen.gekozen);
+    controle('[zijpaden] geen consolefouten', z.fouten.length === 0, z.fouten.slice(0, 3).join(' | '));
+    await z.sluit();
   }
 } finally { await server.stop(); await stop(); }
 
