@@ -95,10 +95,10 @@ table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 
 .tn-sub{margin:16px 0 4px;font-size:1.1rem}
 .tn-klein{color:#555;font-size:.875rem}
 .tn-details{margin:8px 0 24px}
-.tn-matrix{width:100%;border-collapse:collapse}
-.tn-matrix td{white-space:nowrap}
-.tn-matrix .tn-kopuitleg{font-weight:normal;font-size:.8125rem}
-.tn-matrix tbody th{background:var(--grijs-1)}
+.tn-matrix{border-collapse:collapse;margin:12px 0;font-size:.875rem;width:100%}
+.tn-matrix caption{text-align:left;color:#555;margin-bottom:6px}
+.tn-matrix th,.tn-matrix td{border:1px solid #ccc;padding:6px 8px;text-align:center}
+.tn-matrix th{background:#f3f3f3;font-weight:normal}
 .tn-matrix td.hier{background:#154273;color:#fff;font-weight:bold}
 @media (max-width:600px){.tn-blok{flex-direction:column;align-items:flex-start}.tn-matrix{font-size:.75rem}}
 

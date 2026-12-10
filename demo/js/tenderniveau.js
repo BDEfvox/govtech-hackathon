@@ -113,16 +113,15 @@
 
   function matrixTabel(v) {
     var t = CS.matrix.tabel();
-    // Zelfde tabelstijl als de rest van de site (.tabel in .tabelwrap).
-    return '<div class="tabelwrap"><table class="tabel tn-matrix"><caption>Rij: hoe lang kan uw organisatie zonder deze dienst. Kolom: wat kan iemand met de gegevens.</caption>' +
-      '<thead><tr><th scope="col"></th>' + t.kolommen.map(function (k) { return '<th scope="col">D' + k.d + '<br><span class="tn-kopuitleg">' + esc(k.label) + '</span></th>'; }).join('') + '</tr></thead><tbody>' +
+    return '<table class="tn-matrix"><caption>Rij: hoe lang kan uw organisatie zonder deze dienst. Kolom: wat kan iemand met de gegevens.</caption>' +
+      '<tr><th></th>' + t.kolommen.map(function (k) { return '<th scope="col"><strong>D' + k.d + '</strong><br>' + esc(k.label) + '</th>'; }).join('') + '</tr>' +
       // K1 bovenaan, K4 onderaan; D1 links, D4 rechts (wens Octavian 10 dec).
       t.rijen.slice().sort(function (a, b) { return a.k - b.k; }).map(function (r) {
-        return '<tr><th scope="row">K' + r.k + '<br><span class="tn-kopuitleg">' + esc(r.label) + '</span></th>' + r.cellen.map(function (c) {
+        return '<tr><th scope="row"><strong>K' + r.k + '</strong><br>' + esc(r.label) + '</th>' + r.cellen.map(function (c) {
           var hier = v && r.k === v.K && c.d === v.D;
           return '<td' + (hier ? ' class="hier" aria-label="Uw tender"' : '') + '>SEAL ' + c.eis + (c.streef > c.eis ? ' (' + c.streef + ')' : '') + '</td>';
         }).join('') + '</tr>';
-      }).join('') + '</tbody></table></div>' +
+      }).join('') + '</table>' +
       '<p class="tn-klein">Tussen haakjes: het niveau dat extra meeweegt bij de gunning.</p>';
   }
 

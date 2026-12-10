@@ -573,10 +573,10 @@ table.tabel--onb td:nth-child(2), table.tabel--onb th:nth-child(2) { min-width: 
 .tn-sub{margin:16px 0 4px;font-size:1.1rem}
 .tn-klein{color:#555;font-size:.875rem}
 .tn-details{margin:8px 0 24px}
-.tn-matrix{width:100%;border-collapse:collapse}
-.tn-matrix td{white-space:nowrap}
-.tn-matrix .tn-kopuitleg{font-weight:normal;font-size:.8125rem}
-.tn-matrix tbody th{background:var(--grijs-1)}
+.tn-matrix{border-collapse:collapse;margin:12px 0;font-size:.875rem;width:100%}
+.tn-matrix caption{text-align:left;color:#555;margin-bottom:6px}
+.tn-matrix th,.tn-matrix td{border:1px solid #ccc;padding:6px 8px;text-align:center}
+.tn-matrix th{background:#f3f3f3;font-weight:normal}
 .tn-matrix td.hier{background:#154273;color:#fff;font-weight:bold}
 @media (max-width:600px){.tn-blok{flex-direction:column;align-items:flex-start}.tn-matrix{font-size:.75rem}}
 
@@ -5221,16 +5221,15 @@ gr-ontclassificatie|Declassificatie en openbaarmaking van gerubriceerde stukken|
 
   function matrixTabel(v) {
     var t = CS.matrix.tabel();
-    // Zelfde tabelstijl als de rest van de site (.tabel in .tabelwrap).
-    return '<div class="tabelwrap"><table class="tabel tn-matrix"><caption>Rij: hoe lang kan uw organisatie zonder deze dienst. Kolom: wat kan iemand met de gegevens.</caption>' +
-      '<thead><tr><th scope="col"></th>' + t.kolommen.map(function (k) { return '<th scope="col">D' + k.d + '<br><span class="tn-kopuitleg">' + esc(k.label) + '</span></th>'; }).join('') + '</tr></thead><tbody>' +
+    return '<table class="tn-matrix"><caption>Rij: hoe lang kan uw organisatie zonder deze dienst. Kolom: wat kan iemand met de gegevens.</caption>' +
+      '<tr><th></th>' + t.kolommen.map(function (k) { return '<th scope="col"><strong>D' + k.d + '</strong><br>' + esc(k.label) + '</th>'; }).join('') + '</tr>' +
       // K1 bovenaan, K4 onderaan; D1 links, D4 rechts (wens Octavian 10 dec).
       t.rijen.slice().sort(function (a, b) { return a.k - b.k; }).map(function (r) {
-        return '<tr><th scope="row">K' + r.k + '<br><span class="tn-kopuitleg">' + esc(r.label) + '</span></th>' + r.cellen.map(function (c) {
+        return '<tr><th scope="row"><strong>K' + r.k + '</strong><br>' + esc(r.label) + '</th>' + r.cellen.map(function (c) {
           var hier = v && r.k === v.K && c.d === v.D;
           return '<td' + (hier ? ' class="hier" aria-label="Uw tender"' : '') + '>SEAL ' + c.eis + (c.streef > c.eis ? ' (' + c.streef + ')' : '') + '</td>';
         }).join('') + '</tr>';
-      }).join('') + '</tbody></table></div>' +
+      }).join('') + '</table>' +
       '<p class="tn-klein">Tussen haakjes: het niveau dat extra meeweegt bij de gunning.</p>';
   }
 
