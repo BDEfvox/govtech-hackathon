@@ -45,6 +45,11 @@ const eis = (p, extra = {}) => ({
   bewijs: 'Maandrapportage', moment: 'tijdens contract', aanleidingCitaat: BEHOEFTE, sjabloonEisId: null,
   bronPassageId: p.id, bronCitaat: stuk(p), redenering: 'Volgt uit de behoefte en het citaat.', ...extra,
 });
+/** Eis nummer `i` (0–4) met een eigen onderwerp en een eigen aanleiding, dus geen dubbeling van een andere. */
+const ONDERWERPEN = ['herstel storing', 'koppeling basisregistraties', 'archivering selectielijst', 'toegang medewerkers', 'rapportage kwartaal'];
+const eigenEis = (p, i, extra = {}) => eis(p, {
+  titel: `eis ${i + 1}`, tekst: `Regelt ${ONDERWERPEN[i]}.`, aanleidingCitaat: zinnenVan(voorbeeld().context)[i], ...extra,
+});
 
 test('validatie: onbekend veld, onbekende clausule en grenzen', async () => {
   const { vraag } = maakTestApi();
@@ -141,7 +146,7 @@ test('controles: verzonnen citaat, aanleiding buiten de context, vreemde passage
 
 test('sjabloon: gekozen eis blijft, onbekend id wordt null met logregel; boven max wordt gemeld', async () => {
   const invoer = { ...voorbeeld(), max: 2 };
-  const fake = maakFake({ eisen: ([p]) => [eis(p, { sjabloonEisId: 'exit-portabiliteit' }), eis(p, { titel: 'twee', sjabloonEisId: 'verzonnen-id' }), eis(p, { titel: 'drie' })] });
+  const fake = maakFake({ eisen: ([p]) => [eigenEis(p, 0, { sjabloonEisId: 'exit-portabiliteit' }), eigenEis(p, 1, { sjabloonEisId: 'verzonnen-id' }), eigenEis(p, 2, { titel: 'drie' })] });
   const u = await draai(invoer, fake);
   equal(u.eisen.length, 2);
   equal(u.eisen[0].stappen[1].eisId, 'exit-portabiliteit');
@@ -149,6 +154,35 @@ test('sjabloon: gekozen eis blijft, onbekend id wordt null met logregel; boven m
   deepEqual([u.eisen[1].stappen[1].eisId, u.eisen[1].stappen[1].titel], [null, null]);
   ok(u.log.some((s) => /verzonnen-id/.test(s.wat) && s.wie === 'regel'));
   deepEqual(u.afgevallen, [{ titel: 'drie', reden: 'Boven het gevraagde maximum van 2 eisen.' }]);
+});
+
+// Het paar over de exitstrategie uit een live run staat hier niet: dat deelt te weinig woorden (zie DREMPEL_DUBBEL).
+test('dubbel door woordoverlap: de latere eis valt af vóór Metis en neemt geen plek onder het maximum in', async () => {
+  const fake = maakFake({
+    eisen: ([p]) => [
+      eigenEis(p, 0, { titel: 'Exitplan met ondersteuning', tekst: 'Leverancier legt het exitplan met ondersteuning bij migratie van gegevens vooraf vast.' }),
+      eigenEis(p, 1, { titel: 'Ondersteuning bij exitplan', tekst: 'Leverancier legt vooraf in het exitplan de ondersteuning bij migratie van alle gegevens en configuraties schriftelijk vast.' }),
+      eigenEis(p, 2),
+    ],
+  });
+  const u = await draai({ ...voorbeeld(), max: 2 }, fake);
+  deepEqual(u.eisen.map((e) => e.titel), ['Exitplan met ondersteuning', 'eis 3']);
+  deepEqual(u.afgevallen, [{ titel: 'Ondersteuning bij exitplan', reden: "Lijkt sterk op 'Exitplan met ondersteuning'; één eis per behoefte." }]);
+  ok(u.log.some((s) => s.wie === 'regel' && /woordoverlap 0,/.test(s.wat)));
+  equal(u.verbruik.metisAanroepen, 4);
+});
+
+test('dubbel door dezelfde aanleiding, ook bij een ander onderwerp', async () => {
+  const fake = maakFake({ eisen: ([p]) => [eigenEis(p, 0), eigenEis(p, 1, { aanleidingCitaat: zinnenVan(voorbeeld().context)[0] })] });
+  const u = await draai(voorbeeld(), fake);
+  deepEqual(u.eisen.map((e) => e.titel), ['eis 1']);
+  deepEqual(u.afgevallen, [{ titel: 'eis 2', reden: "Lijkt sterk op 'eis 1'; één eis per behoefte." }]);
+  ok(u.log.some((s) => s.wie === 'regel' && /zelfde aanleiding/.test(s.wat)));
+});
+
+test('verschillende eisen blijven allebei', async () => {
+  const u = await draai(voorbeeld(), maakFake({ eisen: ([p]) => [eigenEis(p, 0), eigenEis(p, 1)] }));
+  deepEqual([u.eisen.length, u.afgevallen], [2, []]);
 });
 
 test('Metis: gemiddelde van beide volgordes, negatieve vragen omgedraaid, zwakste schakel en vlaggen', async () => {
@@ -184,7 +218,7 @@ test('Metis: een fout per eis komt in metis.fout, de andere eisen houden hun kan
   let bezig = 0;
   let meeste = 0;
   const fake = maakFake({
-    eisen: ([p]) => Array.from({ length: 5 }, (_, i) => eis(p, { titel: `eis ${i + 1}` })),
+    eisen: ([p]) => Array.from({ length: 5 }, (_, i) => eigenEis(p, i)),
     beslis: async ({ state, vragen }) => {
       meeste = Math.max(meeste, ++bezig);
       await new Promise((r) => setTimeout(r, 2));
