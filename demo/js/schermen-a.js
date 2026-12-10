@@ -218,6 +218,8 @@
       naam: 'Voorbeeld: ' + c.titel, organisatie: c.organisatie || '', organisatieGroep: c.organisatieGroep || '',
       bestuurslaag: c.bestuurslaag || '', kritikaliteit: c.kritikaliteit || 'kern', tender: c.tender || '', tenderAnders: '', kenmerken: [], scope: c.scope || ''
     };
+    var cv = CS.recent && c.tender ? CS.recent.voorstelCpv(c.tender) : null;
+    state.aankoop.cpv = cv ? cv.cpv + ' ' + cv.omschrijving : '';
     state.bron = c.bron || 'computer';
     state.aanlevering = 'bestand';
     state.bestand = null;
@@ -363,6 +365,7 @@
   }
   function tenderVeldRest(a) {
     return '<div id="aankoop-kenmerken">' + kenmerkenHtml(a) + '</div>' +
+      '<div id="aankoop-recent">' + (CS.recent ? CS.recent.html(a) : '') + '</div>' +
       '<div class="veld" id="aankoop-anders-veld"' + (a.tender === 'anders' ? '' : ' hidden style="display:none"') + '>' +
       '<label class="veld__label" for="aankoop-anders">Wat is het onderwerp?</label>' +
       '<input class="invoer" type="text" id="aankoop-anders" autocomplete="off" value="' + esc(a.tenderAnders || '') + '">' +
@@ -667,6 +670,11 @@
           a.kenmerken = [];
           var kv = el.querySelector('#aankoop-kenmerken');
           if (kv) kv.innerHTML = kenmerkenHtml(a);
+          // CPV-voorstel uit recente TenderNed-tenders van dezelfde soort (PR 63).
+          var cv = CS.recent ? CS.recent.voorstelCpv(a.tender) : null;
+          a.cpv = cv ? cv.cpv + ' ' + cv.omschrijving : '';
+          var rv = el.querySelector('#aankoop-recent');
+          if (rv) rv.innerHTML = CS.recent ? CS.recent.html(a) : '';
           bewaar(app);
         }
         if (e.target && e.target.getAttribute && e.target.getAttribute('data-kenmerk')) {
