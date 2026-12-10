@@ -6,18 +6,18 @@
     {
       "breedte": 1280,
       "toestanden": 6,
-      "klikken": 24,
+      "klikken": 18,
       "toetsen": 181,
-      "woorden": 1338,
-      "woordenZonderEistekst": 1131
+      "woorden": 1505,
+      "woordenZonderEistekst": 1298
     },
     {
       "breedte": 390,
       "toestanden": 6,
-      "klikken": 24,
+      "klikken": 18,
       "toetsen": 181,
-      "woorden": 905,
-      "woordenZonderEistekst": 833
+      "woorden": 1071,
+      "woordenZonderEistekst": 999
     }
   ]
 }

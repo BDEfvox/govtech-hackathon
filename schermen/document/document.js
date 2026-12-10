@@ -371,7 +371,7 @@
         return '<p class="melding let-op" id="voorlopig">' + h(b.tekst) + '</p>';
       }).join('') +
       '<ul class="uitleg">' + n.uitleg.map(function (u) { return '<li>' + h(u) + '</li>'; }).join('') + '</ul>' +
-      (n.streef > n.geldend ? begrip('streefniveau') : '') +
+      (n.streef > n.geldend ? begrip('streefniveau') + begrip('gunning') : '') +
       meldingenBij('niveau') +
       (n.bepaaldDoor.length ? '<p class="dragers">Bepaald door: ' + n.bepaaldDoor.map(function (x) {
         return h(x.label) + (x.antwoord === 'weet-ik-niet' ? ' (weet ik niet)' : '');
@@ -624,7 +624,7 @@
   // De telling is die van de kern, letterlijk; het scherm telt niet zelf.
   function tellingHtml() {
     var t = A.doc.tellingen;
-    return '<div class="rij"><div class="tekst telling"><p id="telling-zin">' + h(t.zin) + '</p><details class="stil-open" data-naam="telling"' + (S.lijst.telling ? ' open' : '') + '><summary' + f('telling') + '>Meer over deze telling</summary><ul class="punten" id="telling-uitleg">' +
+    return '<div class="rij"><div class="tekst telling"><p id="telling-zin">' + h(t.zin) + '</p>' + begrip('bibliotheek') + '<details class="stil-open" data-naam="telling"' + (S.lijst.telling ? ' open' : '') + '><summary' + f('telling') + '>Meer over deze telling</summary><ul class="punten" id="telling-uitleg">' +
       t.uitleg.map(function (u) { return '<li>' + h(u) + '</li>'; }).join('') + '</ul></details></div><div class="kant"></div></div>';
   }
   function eisenHtml() {
@@ -712,7 +712,7 @@
       '<label for="s-vorm" class="sr">Andere bestandsvorm</label><select id="s-vorm" class="kies smal" data-c="download"' + f('s-vorm') + '><option value="">Andere vorm…</option><option value="html">Webpagina</option><option value="markdown">Markdown</option><option value="csv">Tabel (CSV)</option></select></div></div></div>';
     html += '<article class="a4" id="a4"><p><span class="stempel' + (doc.status === 'definitief' ? ' definitief' : '') + '">' + h(doc.stempel) + '</span></p><h1>' + h(doc.titel) + '</h1>' +
       '<p class="bron">Kenmerk ' + h(doc.kenmerk) + (doc.datum ? ' · ' + h(datum(doc.datum)) : '') + '</p>';
-    ['samenvatting', 'aanhef', 'eisen', 'ondertekening', 'open-punten'].forEach(function (s) {
+    ['samenvatting', 'open-punten', 'aanhef', 'eisen', 'ondertekening'].forEach(function (s) {
       var deel = A.deel[s];
       html += '<section data-deel="' + s + '"><h2>' + h(deel.titel) + '</h2>' + deel.blokken.map(blokHtml).join('') + '</section>';
     });
@@ -765,6 +765,8 @@
       el.focus({ preventScroll: !S.focus || !!S.naar });
       if (selectie && typeof el.setSelectionRange === 'function') { try { el.setSelectionRange(selectie[0], selectie[1]); } catch (e) { /* niet elk veld kent een selectie */ } }
     }
+    if (S.toonPaneel && uit('paneel')) uit('paneel').scrollIntoView({ block: 'nearest' });
+    S.toonPaneel = false;
     if (S.schuif != null) { window.scrollTo(0, S.schuif); S.schuif = null; }
     S.focus = null; S.anker = null; S.naar = null;
     volgSpoor();
@@ -816,6 +818,7 @@
       var p = { soort: t.dataset.soort, eis: t.dataset.eis || null, plek: t.dataset.plek || null };
       var zelfde = S.paneel && S.paneel.soort === p.soort && S.paneel.eis === p.eis && S.paneel.plek === p.plek;
       S.paneel = zelfde ? null : p;
+      if (!zelfde && p.soort === 'niveau') S.toonPaneel = true;      // de kantlijn schuift zelf; zet de berekening in beeld
       if (S.form && S.form.soort === 'plek') S.form = null;
       if (!zelfde && p.soort === 'plek') S.open[p.eis] = true;
     },

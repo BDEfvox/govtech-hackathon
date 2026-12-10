@@ -17,11 +17,12 @@ Het scherm heeft alleen woorden bij vaste codes (status, soort zaak, vorm van ee
 ## De maat (door het script geteld: leeg document tot Word-download, zaaksysteem met één eis eraf en één erbij)
 | Venster | Toestanden | Klikken | Toetsaanslagen | Woorden in beeld | zonder eistekst |
 |---|---|---|---|---|---|
-| 1280×800 | 6 | 24 | 181 | 1338 | 1131 |
-| 390×844 | 6 | 24 | 181 | 905 | 833 |
+| 1280×800 | 6 | 18 | 181 | 1505 | 1298 |
+| 390×844 | 6 | 18 | 181 | 1071 | 999 |
 
 ## Nog niet af
 - Zoeken naar waarden in de bronnen is weggehaald: het kon alleen met een eigen kopie van het corpus. Een voorstel dat al in het dossier staat, toont het scherm wel.
+- Twee tabbladen die op hetzelfde moment bewaren overschrijven elkaar (de gedeelde opslag is één sleutel). De doorloop wacht daarom tussen twee besluiten.
 - Zelf een hoger of lager niveau vragen (wijziging "niveau") zit niet in het scherm.
 - Andere gevonden waarden bij een voorstel worden niet getoond.
 - Op de telefoon is de vaste balk hoog (ongeveer een zesde van het scherm).

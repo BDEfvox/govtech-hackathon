@@ -269,6 +269,14 @@ async function sluit(cdp, tab) { await cdp.stuur('Target.closeTarget', { targetI
 async function vers(tab, url) { await tab.js('Opslag.wis(); localStorage.clear(); delete window.__gezien'); await tab.open(url); }
 const scherm = (tab) => tab.js(LEES_SCHERM);
 
+// Wacht tot iets waar is, in plaats van een vaste pauze (andere processen kunnen Chrome vertragen).
+async function tot(tab, expressie, wat) {
+  const eind = Date.now() + 10000;
+  while (Date.now() < eind) { if (await tab.js(expressie)) return; await slaap(50); }
+  throw new Error('Gewacht en niet gezien: ' + wat);
+}
+const STAND = 'Kern.bewaar(Opslag.leesDossier(Opslag.huidig()))';
+
 // Wat het scherm toont naast wat de kern voor hetzelfde dossier teruggeeft.
 function zelfde(Kern, naam, s, k, breedte) {
   const doc = Kern.maakDocument(s.d);
@@ -340,18 +348,27 @@ async function standaardtaak(cdp, Kern, breedte, hoogte, url, hoe, foto) {
   const volgensKern = k.niveau.bepaaldDoor.filter((x) => x.veld.startsWith('gegevens.')).map((x) => 'geg-' + x.veld.slice(9));
   const regel = await tab.js('document.querySelector("#niveau .dragers")?.textContent || ""');
   controle('waarom dit niveau: de antwoorden uit niveau.bepaaldDoor staan erbij', gelijk(dragers.sort(), volgensKern.sort()) && k.niveau.bepaaldDoor.every((x) => regel.includes(x.label)), regel + ' | ' + dragers);
+  tab.telt = false;                                  // uitleg openen is controle, geen deel van de taak
   await tab.klik('[data-f="p-niveau"]');
-  for (const id of ['k', 'd']) await tab.klik('[data-f="begrip-' + id + '"]');
+  const inBeeld = await tab.js('(() => { const p = document.getElementById("paneel").getBoundingClientRect(); return p.top < innerHeight - 40 && p.bottom > 0; })()');
+  if (breedte >= 860) controle('"Hoe is dit berekend?" opent in beeld', inBeeld);
   await tab.klik('[data-f="begrip-seal"]');
+  const seal = await tab.js('document.getElementById("niveau").textContent');
+  await tab.klik('[data-f="begrip-seal"]');
+  for (const id of ['k', 'd']) await tab.klik('[data-f="begrip-' + id + '"]');
+  await tab.js('document.getElementById("paneel").scrollIntoView({ block: "start" })');
   const uitleg = await tab.js('({ niveau: document.getElementById("niveau").textContent, soort: document.getElementById("inv-soort").selectedOptions[0].textContent })');
-  controle('K, D en SEAL in gewone taal, met uitleg en bron van de kern één klik diep', ['seal', 'k', 'd'].every((id) => uitleg.niveau.includes(begrip(id).uitleg) && uitleg.niveau.includes(begrip(id).bron)) && uitleg.niveau.includes(N.namen.k[k.niveau.K]) && uitleg.niveau.includes(N.namen.d[k.niveau.D]), uitleg.niveau.slice(0, 200));
+  controle('K, D en SEAL in gewone taal, met uitleg en bron van de kern één klik diep', seal.includes(begrip('seal').uitleg) && ['k', 'd'].every((id) => uitleg.niveau.includes(begrip(id).uitleg) && uitleg.niveau.includes(begrip(id).bron)) && uitleg.niveau.includes(N.namen.k[k.niveau.K]) && uitleg.niveau.includes(N.namen.d[k.niveau.D]), uitleg.niveau.slice(0, 200));
   controle('de soort inkoop staat er met zijn gewone naam', uitleg.soort === N.tendersoorten.find((t) => t.id === k.invoer.tendersoort).kort, uitleg.soort);
   await moment('niveau-uitgelegd');
   await tab.klik('[data-f="p-niveau"]');
+  tab.telt = true;
 
   // een eis weghalen en een eis toevoegen
   const gewoon = [...k.eisen].reverse().find((e) => e.status === 'gekozen' && e.regel === 'R-GEKOZEN' && e.hoofdstuk === TAAK.toevoegen.hoofdstuk);
+  tab.telt = false;
   await tab.klik('[data-f="waarom-' + gewoon.id + '"]');
+  tab.telt = true;
   const paneel = await tab.js('document.querySelector("#eis-' + gewoon.id + ' #paneel")?.textContent || ""');
   controle('"Waarom" toont reden en bron van de kern', paneel.includes(gewoon.reden) && paneel.includes(gewoon.bron), paneel.slice(0, 200));
   await tab.klik('[data-f="weg-' + gewoon.id + '"]');
@@ -388,13 +405,22 @@ async function standaardtaak(cdp, Kern, breedte, hoogte, url, hoe, foto) {
   // het Word-bestand
   await tab.js(VANG_DOWNLOAD);
   await tab.klik('[data-f="b-word"]');
-  await slaap(200);
+  await tot(tab, '!!window.__bestand', 'het Word-bestand');
   const bestand = await tab.js('window.__bestand');
   s = await scherm(tab);
   const verwacht = Kern.exporteer(Kern.maakDocument(s.d), 'docx');
   controle('Word: de download is het docx-bestand dat de kern van dit dossier maakt (' + verwacht.naam + ')', bestand && bestand.naam === verwacht.naam && bestand.bytes[0] === 0x50 && bestand.bytes[1] === 0x4b && Buffer.from(bestand.bytes).equals(Buffer.from(verwacht.inhoud)), bestand ? bestand.naam + ' ' + bestand.bytes.length + ' / ' + verwacht.inhoud.length : 'geen bestand');
   const maat = { breedte, toestanden, klikken: tab.maat.klikken, toetsen: tab.maat.toetsen, woorden, woordenZonderEistekst: bediening };
   tab.telt = false;
+
+  // niets rood: ook niet in de lijst met redenen en bovenaan het sjabloon
+  await tab.klik('[data-f="b-redenen"]');
+  const roodRedenen = await tab.js(ROOD);
+  await tab.klik('[data-f="b-redenen"]');
+  await tab.klik('[data-f="b-sjabloon"]');
+  const roodSjabloon = await tab.js(ROOD), meldingen = await tab.js('document.querySelectorAll("#sjabloon .melding").length');
+  await tab.klik('[data-f="s-terug"]');
+  controle('niets rood in "Alle redenen" en in het sjabloon', roodRedenen === 0 && roodSjabloon === 0 && meldingen > 0, JSON.stringify([roodRedenen, roodSjabloon, meldingen]));
 
   const slecht = await tab.js(CONTRAST);
   controle('contrast: alle zichtbare tekst haalt 4,5:1', slecht.length === 0, slecht.slice(0, 6).join(' | '));
@@ -412,7 +438,7 @@ async function naDeTaak(cdp, Kern, breedte, url, vorige, foto) {
   const besluit = (id, uitkomst, reden) => ander.js(`Opslag.schrijfKantoor(Kern.besluitKantoor(Opslag.leesKantoor(), ${JSON.stringify(id)}, { uitkomst: ${JSON.stringify(uitkomst)}, reden: ${JSON.stringify(reden)}, door: { wie: 'J. Jurist', rol: 'kantoor', wanneer: new Date().toISOString() }, eis: null, bereik: 'alleen-deze-tender' }))`);
   await tab.s('Page.bringToFront');
   await besluit(zaakNieuw, 'terug-met-vraag', TAAK.vraag);
-  await slaap(300);
+  await tot(tab, 'document.getElementById("zaak-' + zaakNieuw + '").textContent.includes(' + JSON.stringify(TAAK.vraag) + ')', 'de vraag van het Kantoor');
   const gevraagd = await tab.js('document.getElementById("zaak-' + zaakNieuw + '")?.textContent || ""');
   controle('een vraag van het Kantoor uit een ander tabblad komt vanzelf in beeld', gevraagd.includes(TAAK.vraag) && (await scherm(tab)).d.kantoorvragen?.length === 1, gevraagd.slice(0, 200));
   await tab.klik('[data-f="antwoord-' + zaakNieuw + '"]');
@@ -420,9 +446,13 @@ async function naDeTaak(cdp, Kern, breedte, url, vorige, foto) {
   await tab.klik('#zaak-' + zaakNieuw + ' [data-f="form-doe"]');
   let s = await scherm(tab);
   controle('de ambtenaar antwoordt; de vraag is weg en het antwoord staat bij de zaak', !s.d.kantoorvragen?.length && s.kantoor.zaken.find((z) => z.id === zaakNieuw).vragen[0].antwoord.tekst === TAAK.antwoord);
-  // Op het tempo van een mens: de gedeelde opslag is één sleutel, twee schrijvers op hetzelfde moment overschrijven elkaar.
-  for (const z of s.kantoor.zaken.filter((x) => x.status === 'open')) { await besluit(z.id, 'goedgekeurd', TAAK.besluit); await slaap(400); }
-  await slaap(400);
+  // Eén voor één: de gedeelde opslag is één sleutel, twee schrijvers op hetzelfde moment overschrijven elkaar.
+  // Wacht daarom tot dit tabblad het vorige besluit in het dossier heeft teruggeschreven.
+  for (const z of s.kantoor.zaken.filter((x) => x.status === 'open')) {
+    const voor = await tab.js(STAND);
+    await besluit(z.id, 'goedgekeurd', TAAK.besluit);
+    await tot(tab, STAND + ' !== ' + JSON.stringify(voor), 'het besluit over ' + z.id + ' in het dossier');
+  }
   s = await scherm(tab);
   const noot = await tab.js('document.querySelector("#eis-' + nieuw.id + ' .kant .noot")?.textContent || ""');
   controle('de besluiten komen vanzelf in het document; de poort gaat open volgens de kern', s.d.poort.mag === true && Kern.magDefinitief(s.d).mag === true && /Kantoor: goedgekeurd/.test(noot) && noot.includes(TAAK.besluit), s.zin + ' ' + JSON.stringify({ zaken: s.kantoor.zaken.map((z) => [z.id, z.soort, z.status, z.besluit?.uitkomst, z.vragen?.length]), w: s.d.wijzigingen.map((w) => [w.soort, w.status, w.zaakId]), noot }));
@@ -448,6 +478,7 @@ async function naDeTaak(cdp, Kern, breedte, url, vorige, foto) {
   await tab.klik('[data-f="b-sjabloon"]');
   const sj = await tab.js(sjabloonJs);
   controle('sjabloon: titel, stempel, alle eisen woord voor woord en het ondertekenblok van de kern', sj.titel === doc.titel && sj.stempel === doc.stempel && gelijk(sj.eisen, kernEisen(doc).map((e) => ({ id: e.id, nummer: e.nummer, leden: e.leden }))) && blok.every((t) => sj.onderteken.includes(t)), sj.eisen.length + ' eisen ' + sj.onderteken.slice(0, 80));
+  controle('het ondertekenblok staat onderaan het sjabloon', (await tab.js('[...document.querySelectorAll("#a4 section[data-deel]")].pop().dataset.deel')) === 'ondertekening');
   await tab.js('document.querySelector("#a4 [data-deel=ondertekening]").scrollIntoView({ block: "start" }); window.scrollBy(0, -70)');
   await foto(tab, 'sjabloon-ondertekening');
   await tab.klik('[data-f="s-terug"]');
