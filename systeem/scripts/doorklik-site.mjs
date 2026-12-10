@@ -262,7 +262,7 @@ async function startServer(root) {
   const serverJs = path.join(root, 'systeem', 'src', 'node', 'server.js');
   if (!existsSync(serverJs)) throw new Error(`Geen server gevonden op ${serverJs}. Klopt --root?`);
   const poort = await vrijePoort();
-  const kind = start(process.execPath, [serverJs, '--mock', '--poort', String(poort)], {
+  const kind = start(process.execPath, [serverJs, '--mock', '--zonder-limiet', '--poort', String(poort)], {
     cwd: path.join(root, 'systeem'), stdio: ['ignore', 'pipe', 'pipe'],
   });
   let uitvoer = '';

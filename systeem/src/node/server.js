@@ -1,6 +1,6 @@
 // Lokale server: bedient de site van het andere team (sites/wizard/), de test-UI (/systeem/), de portable core
 // (/systeem/kern/), de JSON-API (/api/*) en de optionele Kantoor-koppeling (/kantoor/*, /register/*).
-// Gebruik: npm start -- [--mock] [--poort 8787] [--open]
+// Gebruik: npm start -- [--mock] [--poort 8787] [--open] [--zonder-limiet]
 import http from 'node:http';
 import path from 'node:path';
 import { ApiFout, CORS, MAX_BODY, maakApi } from '../api.js';
@@ -8,6 +8,7 @@ import { maakNodeDeps, SYSTEEM, REPO } from './deps.js';
 import { metDossierApi } from '../dossier-api.js';
 import { maakStatisch } from './statisch.js';
 import { maakKantoorApi } from '../kantoor.js';
+import { maakGeheugenLimietOpslag, maakLimiet, metLimiet } from '../limiet.js';
 import { isHoofd } from '../../scripts/kern.mjs';
 
 // De Kantoor-routes vragen naast de gewone CORS-koppen een Bearer-token en PUT.
@@ -81,6 +82,7 @@ function start() {
   const deps = maakNodeDeps({ mock });
   const handel = metDossierApi(maakApi(deps), deps);
   const kantoorHandel = maakKantoorApi(deps);
+  const limiet = args.includes('--zonder-limiet') ? null : maakLimiet({ opslag: maakGeheugenLimietOpslag() });
 
   const server = http.createServer(async (req, res) => {
     try {
@@ -107,7 +109,8 @@ function start() {
           const k = await kantoorHandel({ method: req.method, pad: url.pathname, headers: req.headers, body });
           if (k) { res.writeHead(k.status, k.headers); res.end(k.body); return; }
         }
-        const antwoord = await handel({ method: req.method, pad: url.pathname, query: url.searchParams, body });
+        const begrensd = limiet ? metLimiet(handel, limiet, req.socket.remoteAddress) : handel;
+        const antwoord = await begrensd({ method: req.method, pad: url.pathname, query: url.searchParams, body });
         res.writeHead(antwoord.status, antwoord.headers);
         res.end(antwoord.body);
         return;

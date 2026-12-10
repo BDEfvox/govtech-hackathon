@@ -103,6 +103,8 @@ export function haalJson(tekst)                     // JSON robuust uit modeluit
 //                        POST /api/tenderspecifiek (staatloos; CONTRACT.md, "Tenderspecifieke eisen"); valideerTenderspecifiek,
 //                        proef: scripts/tenderspecifiek-proef.mjs
 // src/api.js              export function maakApi(deps) → handel({ method, pad, query, body }) → { status, headers, body }
+// src/limiet.js           maakLimiet({ opslag, nu, regels, logFout }).controleer({ ip, pad, methode }); metLimiet(handel, limiet, ip)
+//                         om `handel` heen; opslag = { verhoog(sleutel, verlooptMs) }: geheugen, of src/worker/opslag-limiet-d1.js
 // deps voor de API = { corpus, clausules, provider, opslag, nu, id }
 // opslag = { lees(id) → object|null, schrijf(object) }
 ```
