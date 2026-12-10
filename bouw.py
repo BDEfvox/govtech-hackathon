@@ -67,7 +67,7 @@ AFHANKELIJKHEDEN = {
                    'wetwacht/*.py', 'wetwacht/*.yaml', 'wetwacht/data/**/*', 'wetwacht/demo/data/**/*',
                    'systeem/package.json', 'systeem/src/landingszones.js', 'systeem/data/landingszones.json',
                    'levensvatbaarheid/regels.json'],
-        'uitvoer': ['site/js/tenderinvoer.js', 'site/js/selectieregels.js', 'site/js/sealformule-regels.js',
+        'uitvoer': ['site/js/tenderinvoer.js', 'site/js/selectieregels.js',
                     'site/js/matrix-regels.js', 'site/js/vergelijkbare-tenders.js', 'site/js/kantoor-status.js',
                     'site/js/bijlagen-data.js'],
         'node': True,

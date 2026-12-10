@@ -289,7 +289,7 @@ blockquote > :last-child { margin-bottom: 0; }
 .navbalk :focus-visible:focus-visible, .sitevoet__vlak :focus-visible:focus-visible { outline-color: var(--wit); }
 
 /* Inhoud: smalle tekstkolom in het midden. Op brede schermen (inhoud--breed) blijft tekst in dezelfde smalle kolom
-   en lopen alleen brede onderdelen (tabellen, kaartenrijen, het document) door tot 1168 px, zoals op rijksoverheid.nl. */
+   en lopen alleen brede onderdelen (tabellen) door tot 1168 px, zoals op rijksoverheid.nl. */
 .inhoud {
   flex: 1 0 auto; display: grid; grid-template-columns: var(--zijrand) minmax(0, var(--breedte-smal)) var(--zijrand); align-content: start;
   margin-block: clamp(24px, 3.797vw + .646rem, 48px);
@@ -298,8 +298,8 @@ blockquote > :last-child { margin-bottom: 0; }
 .inhoud:focus { outline: none; }
 .inhoud--breed { grid-template-columns: var(--zijrand) minmax(0, var(--breedte-breed)) var(--zijrand); }
 .inhoud--breed > :not(#scherm), .inhoud--breed > #scherm > * { width: 100%; max-width: var(--breedte-smal); margin-inline: auto; }
-.inhoud--breed > #scherm > :is(.tabelwrap, .tabel-wrap, .kaartenrij, table, .document, .kolomvoorbeeld),
-.inhoud--breed > #scherm > :has(.tabelwrap, .kaartenrij, .document, .kolomvoorbeeld) { max-width: none; }
+.inhoud--breed > #scherm > :is(.tabelwrap, table, .kolomvoorbeeld),
+.inhoud--breed > #scherm > :has(.tabelwrap, .kolomvoorbeeld) { max-width: none; }
 /* De rustige lijst op het scherm Controle is geen brede tabel: die blijft in de tekstkolom. */
 .inhoud--breed > #scherm > .tabelwrap:has(> .tabel--rustig),
 .inhoud--breed > #scherm > details.uitklap:has(.tabel--rustig):not(:has(.tabel:not(.tabel--rustig))) { max-width: var(--breedte-smal); }
