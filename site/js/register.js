@@ -38,7 +38,7 @@
     const onderbouwing = tekst(p.onderbouwing);
     const records = [{
       id: 'profiel', soort: 'profielbesluit', titel: 'Beschermingsniveau SEAL-' + (niveau ?? '?'),
-      niveau, voorstel, onderbouwing, formule: p.formule || null,
+      niveau, voorstel, onderbouwing,
       verantwoordelijke: 'ambtenaar (niet de software)', kaders: alleKaders()
     }];
     if (niveau != null && voorstel != null && niveau < voorstel) {
@@ -84,7 +84,7 @@
   }
 
   // invoer: { context: { organisatie, tendersoort, naam, sealNiveau, richtlijnen },
-  //           profiel: { niveau, voorstel, onderbouwing, formule }, eisen: rijen uit CS.selectie.exportRijen,
+  //           profiel: { niveau, voorstel, onderbouwing }, eisen: rijen uit CS.selectie.exportRijen,
   //           kantoor: wachtrij uit CS.kantoor, kantoorStatus: optioneel, nu: optioneel ISO-tijd }
   function maak(invoer) {
     invoer = invoer || {};
