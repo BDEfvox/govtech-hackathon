@@ -8,7 +8,7 @@ De map bevat twee pagina's die alle scripts onder de globale namespace `CS` lade
 ## Openen en bouwen
 Open `site/index.html` of `site/ambtenaar.html` rechtstreeks vanaf schijf in een browser (`file://`, werkt zonder server en zonder internet).
 
-Een losse één-bestandsversie van beide pagina's (stylesheets, scripts en lettertypen ingesloten) wordt gebouwd in `site/dist/` (niet in git):
+Een losse één-bestandsversie van beide pagina's (stylesheets, scripts en lettertypen ingesloten) staat in `site/dist/` (in git, zodat iemand één bestand kan downloaden en openen). Bouw hem opnieuw na elke wijziging in `site/`; `bouw.py --controleer` en `test_vormgeving` falen als hij achterloopt:
 ```
 python3 site/bouw.py
 ```
