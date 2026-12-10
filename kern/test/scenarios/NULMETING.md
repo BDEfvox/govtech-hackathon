@@ -1,13 +1,13 @@
 # Nulmeting: de scenario's tegen het oude systeem
 
 Dit bestand is gemaakt door `node kern/test/draai-scenarios.mjs --nulmeting`; wijzig het niet met de hand.
-Stand van de oude code: `9e95dfa Kern: scenario's oud tegen kern, voorbeeld-Kantoor, ter kennisname, afwijking R11`. Gedraaid zonder taalmodel en zonder netwerk.
+Stand van de oude code: `a6bcff5 Eenvoudige site: knop zegt dat hij een Kantoor-aanvraag downloadt (concept)`. Gedraaid op 10 december 2026, zonder taalmodel en zonder netwerk.
 
 ## Uitkomst per systeem
 
-- oud-site (wizard): 57 van 95 geslaagd (60%), 38 gefaald waarvan 2 "bestaat niet", 25 niet meegeteld
+- oud-site (wizard): 58 van 95 geslaagd (61%), 37 gefaald waarvan 2 "bestaat niet", 25 niet meegeteld
 - oud-site (eenvoudige site): 62 van 94 geslaagd (66%), 32 gefaald waarvan 7 "bestaat niet", 26 niet meegeteld
-- oud-systeem: 7 van 14 geslaagd (50%), 7 gefaald waarvan 2 "bestaat niet", 106 niet meegeteld
+- oud-systeem: 8 van 14 geslaagd (57%), 6 gefaald waarvan 2 "bestaat niet", 106 niet meegeteld
 - kern: 104 van 108 geslaagd (96%), 4 gefaald waarvan 2 "bestaat niet" en 4 met een verklaring, 12 niet meegeteld
 
 Een scenario telt voor een systeem alleen mee als het over dat systeem gaat. "Bestaat niet" betekent: het systeem heeft de functie niet; dat telt als gefaald. Scenario's met `besluit-eigenaar` tellen nergens mee.
@@ -25,13 +25,13 @@ Door een oud systeem gehaald en door de kern niet:
 - **R13** (oud-site (wizard), oud-site (eenvoudige site)): wacht op besluit. Zie R12: de grens van 1.000 personen met een BSN wacht op besluit R14.
 - **S09** (oud-systeem): telt voor de kern niet mee: de kern draait zonder taalmodel; er is geen nepmodel om te melden
 
-Nieuw gehaald (geen enkel oud systeem haalde ze): 33 scenario's (N09, N10, N11, N18, R06, R07, R16, E10, C05, C07, C08, A07, A14, A17, S05, S06, S10, H02, H03, H04, H06, H08, X08, T02, T03, T04, T06, T07, T09, T11, T12, T13, T14).
+Nieuw gehaald (geen enkel oud systeem haalde ze): 31 scenario's (N09, N10, N11, N18, R06, R07, R16, E10, C07, A04, A07, A14, S05, S06, S10, H02, H03, H04, H06, H08, X08, T02, T03, T04, T06, T07, T09, T11, T12, T13, T14).
 
 | Systeem | Geslaagd | Telt mee |
 |---|---|---|
-| oud-site (wizard) | 57 | 95 |
+| oud-site (wizard) | 58 | 95 |
 | oud-site (eenvoudige site) | 62 | 94 |
-| oud-systeem | 7 | 14 |
+| oud-systeem | 8 | 14 |
 | kern | 104 | 108 |
 
 ### Wat de kern niet haalt, en waarom
@@ -118,16 +118,16 @@ Nieuw gehaald (geen enkel oud systeem haalde ze): 33 scenario's (N09, N10, N11, 
 | C02 | Standaardsoftware GGD Hollands Noorden op SEAL-2: 62 gekozen, 79 afgevallen | geslaagd | geslaagd | – | geslaagd |
 | C03 | Hosting en beheer van 126 applicaties (Amsterdam) op SEAL-3: 73 gekozen, 68 afgevallen | geslaagd | geslaagd | – | geslaagd |
 | C04 | Forensische geneeskunde GGD op SEAL-3: 79 gekozen, 62 afgevallen | geslaagd | geslaagd | – | geslaagd |
-| C05 | De casus GGD Hollands Noorden komt van begin tot eind op niveau 2 met 62 eisen | **gefaald** | **bestaat niet** | – | geslaagd |
+| C05 | De casus GGD Hollands Noorden komt van begin tot eind op niveau 2 met 62 eisen | geslaagd | **bestaat niet** | – | geslaagd |
 | C06 | De casus HenT Amsterdam komt van begin tot eind op niveau 3 met 73 eisen | geslaagd | **bestaat niet** | – | geslaagd |
 | C07 | De casus forensische geneeskunde komt van begin tot eind op niveau 3 (streef 4) met 79 eisen | **gefaald** | **bestaat niet** | – | geslaagd |
-| C08 | De casus HenT Amsterdam heeft in het systeem hetzelfde niveau als in de README | – | – | **gefaald** | geslaagd |
+| C08 | De casus HenT Amsterdam heeft in het systeem hetzelfde niveau als in de README | – | – | geslaagd | geslaagd |
 | C09 | BAG Purmerend: niveau 2 of 3? | besluit-eigenaar | besluit-eigenaar | – | wacht op besluit |
 | | **Toevoegen en weghalen met reden, het Kantoor en definitief maken** | | | | |
 | A01 | Een eis weghalen zonder reden wordt geweigerd | geslaagd | geslaagd | – | geslaagd |
 | A02 | Een eis weghalen met reden: hij telt niet meer mee en ligt ter kennisname bij het Kantoor | **gefaald** | geslaagd | – | geslaagd |
 | A03 | Een wettelijke eis kan niet worden weggehaald, ook niet met reden | geslaagd | geslaagd | – | geslaagd |
-| A04 | Een toegevoegde eis staat in het sjabloon en ligt bij het Kantoor | **gefaald** | geslaagd | – | geslaagd |
+| A04 | Een toegevoegde eis staat in het sjabloon en ligt bij het Kantoor | **gefaald** | **gefaald** | – | geslaagd |
 | A05 | Een eis toevoegen zonder reden wordt geweigerd | geslaagd | geslaagd | – | geslaagd |
 | A06 | Zolang een toegevoegde eis niet rechtmatig is bevonden, kan het sjabloon niet definitief worden | geslaagd | geslaagd | – | geslaagd |
 | A07 | Het besluit van het Kantoor over een toegevoegde eis komt terug bij de tender | **gefaald** | **gefaald** | – | geslaagd |
@@ -140,7 +140,7 @@ Nieuw gehaald (geen enkel oud systeem haalde ze): 33 scenario's (N09, N10, N11, 
 | A14 | Een door het Kantoor goedgekeurde nieuwe eis komt voor iedereen in de bibliotheek | **bestaat niet** | **bestaat niet** | **bestaat niet** | geslaagd |
 | A15 | Zonder echte gegevens van het Kantoor heet geen eis "bij het Kantoor" | **gefaald** | geslaagd | – | geslaagd |
 | A16 | Mag een concept worden gedownload of afgedrukt terwijl er iets bij het Kantoor ligt? | besluit-eigenaar | besluit-eigenaar | – | wacht op besluit |
-| A17 | Zolang het Kantoor geen enkele eis heeft beoordeeld, is het sjabloon niet definitief | – | **gefaald** | – | geslaagd |
+| A17 | Zolang het Kantoor geen enkele eis heeft beoordeeld, is het sjabloon niet definitief | – | geslaagd | – | geslaagd |
 | | **Open plekken vullen met citaten (de backend)** | | | | |
 | S01 | Elk voorgesteld citaat staat letterlijk in de opgeslagen bron | – | – | geslaagd | geslaagd |
 | S02 | Elke zekerheid volgt de vaste regel per soort bron | – | – | geslaagd | geslaagd |
@@ -304,20 +304,18 @@ Dekt: README.md, tabel "Uitgewerkte casussen"; contracten/regels/casussen.yaml; 
 | C02 | Standaardsoftware GGD Hollands Noorden op SEAL-2: 62 gekozen, 79 afgevallen | geslaagd | geslaagd | – |
 | C03 | Hosting en beheer van 126 applicaties (Amsterdam) op SEAL-3: 73 gekozen, 68 afgevallen | geslaagd | geslaagd | – |
 | C04 | Forensische geneeskunde GGD op SEAL-3: 79 gekozen, 62 afgevallen | geslaagd | geslaagd | – |
-| C05 | De casus GGD Hollands Noorden komt van begin tot eind op niveau 2 met 62 eisen | **gefaald** | **bestaat niet** | – |
+| C05 | De casus GGD Hollands Noorden komt van begin tot eind op niveau 2 met 62 eisen | geslaagd | **bestaat niet** | – |
 | C06 | De casus HenT Amsterdam komt van begin tot eind op niveau 3 met 73 eisen | geslaagd | **bestaat niet** | – |
 | C07 | De casus forensische geneeskunde komt van begin tot eind op niveau 3 (streef 4) met 79 eisen | **gefaald** | **bestaat niet** | – |
-| C08 | De casus HenT Amsterdam heeft in het systeem hetzelfde niveau als in de README | – | – | **gefaald** |
+| C08 | De casus HenT Amsterdam heeft in het systeem hetzelfde niveau als in de README | – | – | geslaagd |
 | C09 | BAG Purmerend: niveau 2 of 3? | besluit-eigenaar | besluit-eigenaar | – |
 
 Gefaald:
 
-- **C05, wizard.** Wat er gebeurde: niveau.eis: verwacht 2, kreeg 3 | eisen.aantal: verwacht 62, kreeg 69. De documenten verwachten: GGD Hollands Noorden: SEAL-2 (werkplekken, K2 × D2). (README.md:74; docs/controles/matrix-gelijk-in-alle-systemen.md:17); 62 eisen gekozen. (README.md:74).
 - **C05, eenvoudige site.** Wat er gebeurde: bestaat niet: de eenvoudige site geeft geen scope, omvang of tweede soort mee aan de selectie (docs/controles/matrix-gelijk-in-alle-systemen.md:114). De documenten verwachten: 62 eisen gekozen. (README.md:74).
 - **C06, eenvoudige site.** Wat er gebeurde: bestaat niet: de eenvoudige site geeft geen scope, omvang of tweede soort mee aan de selectie (docs/controles/matrix-gelijk-in-alle-systemen.md:114). De documenten verwachten: 73 eisen gekozen. (README.md:75).
 - **C07, wizard.** Wat er gebeurde: eisen.aantal: verwacht 79, kreeg 63. De documenten verwachten: 79 eisen gekozen. (README.md:76; docs/controles/matrix-gelijk-in-alle-systemen.md:21).
 - **C07, eenvoudige site.** Wat er gebeurde: bestaat niet: de eenvoudige site geeft geen scope, omvang of tweede soort mee aan de selectie (docs/controles/matrix-gelijk-in-alle-systemen.md:114). De documenten verwachten: 79 eisen gekozen. (README.md:76; docs/controles/matrix-gelijk-in-alle-systemen.md:21).
-- **C08, systeem.** Wat er gebeurde: casus.niveau: verwacht 3, kreeg 2. De documenten verwachten: README en casussen.yaml zeggen SEAL-3. (README.md:75; docs/controles/matrix-gelijk-in-alle-systemen.md:18).
 
 ## Toevoegen en weghalen met reden, het Kantoor en definitief maken
 
@@ -328,7 +326,7 @@ Dekt: docs/workflow/README.md stap 7, 8 en 9; seal-formule/MATRIX-K-D.md hoofdst
 | A01 | Een eis weghalen zonder reden wordt geweigerd | geslaagd | geslaagd | – |
 | A02 | Een eis weghalen met reden: hij telt niet meer mee en ligt ter kennisname bij het Kantoor | **gefaald** | geslaagd | – |
 | A03 | Een wettelijke eis kan niet worden weggehaald, ook niet met reden | geslaagd | geslaagd | – |
-| A04 | Een toegevoegde eis staat in het sjabloon en ligt bij het Kantoor | **gefaald** | geslaagd | – |
+| A04 | Een toegevoegde eis staat in het sjabloon en ligt bij het Kantoor | **gefaald** | **gefaald** | – |
 | A05 | Een eis toevoegen zonder reden wordt geweigerd | geslaagd | geslaagd | – |
 | A06 | Zolang een toegevoegde eis niet rechtmatig is bevonden, kan het sjabloon niet definitief worden | geslaagd | geslaagd | – |
 | A07 | Het besluit van het Kantoor over een toegevoegde eis komt terug bij de tender | **gefaald** | **gefaald** | – |
@@ -341,21 +339,21 @@ Dekt: docs/workflow/README.md stap 7, 8 en 9; seal-formule/MATRIX-K-D.md hoofdst
 | A14 | Een door het Kantoor goedgekeurde nieuwe eis komt voor iedereen in de bibliotheek | **bestaat niet** | **bestaat niet** | **bestaat niet** |
 | A15 | Zonder echte gegevens van het Kantoor heet geen eis "bij het Kantoor" | **gefaald** | geslaagd | – |
 | A16 | Mag een concept worden gedownload of afgedrukt terwijl er iets bij het Kantoor ligt? | besluit-eigenaar | besluit-eigenaar | – |
-| A17 | Zolang het Kantoor geen enkele eis heeft beoordeeld, is het sjabloon niet definitief | – | **gefaald** | – |
+| A17 | Zolang het Kantoor geen enkele eis heeft beoordeeld, is het sjabloon niet definitief | – | geslaagd | – |
 
 Gefaald:
 
 - **A02, wizard.** Wat er gebeurde: eisen.aantal: verwacht 71, kreeg 72. De documenten verwachten: Na één weggehaalde eis telt de set 71 eisen. (pitch/PITCHTEKST.md:38; docs/controles/werking-site.md:129-130).
 - **A04, wizard.** Wat er gebeurde: document.bevatToegevoegd: verwacht true, kreeg false. De documenten verwachten: De toegevoegde eis hoort in het document te komen; nu komt hij nergens in. (docs/controles/werking-site.md:35-40; docs/workflow/README.md:43).
+- **A04, eenvoudige site.** Wat er gebeurde: handeling.1.aanvaard: verwacht true, kreeg false | document.bevatToegevoegd: verwacht true, kreeg false | kantoor.open: verwacht minstens 1, kreeg 0. De documenten verwachten: Een eis toevoegen met reden kan. (docs/workflow/README.md:44); De toegevoegde eis hoort in het document te komen; nu komt hij nergens in. (docs/controles/werking-site.md:35-40; docs/workflow/README.md:43); De toevoeging ligt bij het Kantoor. (docs/workflow/README.md:45).
 - **A07, wizard.** Wat er gebeurde: bestaat niet: de wizard kan geen besluit van het Kantoor ontvangen: de status komt bij het bouwen uit sites/wizard/js/kantoor-status.js, in de browser kan niemand goedkeuren (docs/controles/werking-site.md:38) | kantoor.open: verwacht 0, kreeg 1 | document.bevatToegevoegd: verwacht true, kreeg false. De documenten verwachten: Het Kantoor beoordeelt de eis; dat besluit hoort de tender te bereiken. Nu is er geen uitweg. (docs/workflow/README.md:45; docs/controles/werking-site.md:38-39); Na het besluit ligt er niets meer bij het Kantoor. (docs/workflow/README.md:45); De goedgekeurde eis staat in het sjabloon. (docs/controles/werking-site.md:40).
-- **A07, eenvoudige site.** Wat er gebeurde: bestaat niet: de eenvoudige site kan geen besluit van het Kantoor ontvangen: "Naar het Kantoor sturen" downloadt alleen een bestand en er komt niets terug (docs/controles/werking-site.md:75-78) | kantoor.open: verwacht 0, kreeg 1. De documenten verwachten: Het Kantoor beoordeelt de eis; dat besluit hoort de tender te bereiken. Nu is er geen uitweg. (docs/workflow/README.md:45; docs/controles/werking-site.md:38-39); Na het besluit ligt er niets meer bij het Kantoor. (docs/workflow/README.md:45).
+- **A07, eenvoudige site.** Wat er gebeurde: bestaat niet: de eenvoudige site kan geen besluit van het Kantoor ontvangen: de knop "Aanvraag voor het Kantoor downloaden (concept)" downloadt alleen een bestand en er komt niets terug (docs/controles/werking-site.md:75-78) | document.bevatToegevoegd: verwacht true, kreeg false. De documenten verwachten: Het Kantoor beoordeelt de eis; dat besluit hoort de tender te bereiken. Nu is er geen uitweg. (docs/workflow/README.md:45; docs/controles/werking-site.md:38-39); De goedgekeurde eis staat in het sjabloon. (docs/controles/werking-site.md:40).
 - **A10, wizard.** Wat er gebeurde: handeling.1.aanvaard: verwacht true, kreeg false | kantoor.open: verwacht 1, kreeg 0. De documenten verwachten: Met een reden kan de ambtenaar afwijken; nu doet de knop niets. (seal-formule/MATRIX-K-D.md:29; docs/controles/werking-site.md:42-47); De afwijking gaat naar het Kantoor. (seal-formule/MATRIX-K-D.md:29).
 - **A12, wizard.** Wat er gebeurde: niveau.aangeboden: verwacht niets met 0 erin, kreeg [0,1,2,3,4] | niveau.aangeboden: verwacht niets met 1 erin, kreeg [0,1,2,3,4]. De documenten verwachten: SEAL 0 en 1 mogen nooit; de lijst hoort ze niet aan te bieden. (seal-formule/MATRIX-K-D.md:88; docs/controles/werking-site.md:44).
 - **A14, wizard.** Wat er gebeurde: bestaat niet: de wizard kan geen besluit van het Kantoor ontvangen: de status komt bij het bouwen uit sites/wizard/js/kantoor-status.js, in de browser kan niemand goedkeuren (docs/controles/werking-site.md:38) | bestaat niet: de wizard kan geen besluit van het Kantoor ontvangen: de status komt bij het bouwen uit sites/wizard/js/kantoor-status.js, in de browser kan niemand goedkeuren (docs/controles/werking-site.md:38). De documenten verwachten: Het Kantoor beslist of een wijziging in de database voor iedereen komt. (docs/workflow/README.md:45); De goedgekeurde eis komt in de database; nu bereikt het besluit de eisenset niet. (docs/workflow/README.md:45; docs/controles/werking-systeem.md:135-142).
-- **A14, eenvoudige site.** Wat er gebeurde: bestaat niet: de eenvoudige site kan geen besluit van het Kantoor ontvangen: "Naar het Kantoor sturen" downloadt alleen een bestand en er komt niets terug (docs/controles/werking-site.md:75-78) | bestaat niet: de eenvoudige site kan geen besluit van het Kantoor ontvangen: "Naar het Kantoor sturen" downloadt alleen een bestand en er komt niets terug (docs/controles/werking-site.md:75-78). De documenten verwachten: Het Kantoor beslist of een wijziging in de database voor iedereen komt. (docs/workflow/README.md:45); De goedgekeurde eis komt in de database; nu bereikt het besluit de eisenset niet. (docs/workflow/README.md:45; docs/controles/werking-systeem.md:135-142).
+- **A14, eenvoudige site.** Wat er gebeurde: bestaat niet: de eenvoudige site kan geen besluit van het Kantoor ontvangen: de knop "Aanvraag voor het Kantoor downloaden (concept)" downloadt alleen een bestand en er komt niets terug (docs/controles/werking-site.md:75-78) | bestaat niet: de eenvoudige site kan geen besluit van het Kantoor ontvangen: de knop "Aanvraag voor het Kantoor downloaden (concept)" downloadt alleen een bestand en er komt niets terug (docs/controles/werking-site.md:75-78). De documenten verwachten: Het Kantoor beslist of een wijziging in de database voor iedereen komt. (docs/workflow/README.md:45); De goedgekeurde eis komt in de database; nu bereikt het besluit de eisenset niet. (docs/workflow/README.md:45; docs/controles/werking-systeem.md:135-142).
 - **A14, systeem.** Wat er gebeurde: bestaat niet: het systeem kent het Kantoor niet: een besluit bereikt de eisenset niet (docs/controles/werking-systeem.md:135-142) | bestaat niet: het systeem kent het Kantoor niet: een besluit bereikt de eisenset niet (docs/controles/werking-systeem.md:135-142). De documenten verwachten: Het Kantoor beslist of een wijziging in de database voor iedereen komt. (docs/workflow/README.md:45); De goedgekeurde eis komt in de database; nu bereikt het besluit de eisenset niet. (docs/workflow/README.md:45; docs/controles/werking-systeem.md:135-142).
 - **A15, wizard.** Wat er gebeurde: kantoor.vooringevuld: verwacht 0, kreeg 7. De documenten verwachten: Wat het Kantoor open heeft, mag niet uit ingebakken demogegevens komen. (docs/controles/werking-site.md:126-127).
-- **A17, eenvoudige site.** Wat er gebeurde: status.definitiefZonderKantoor: verwacht false, kreeg true. De documenten verwachten: Definitief kan zodra elke eis rechtmatig is; zonder oordeel van het Kantoor is dat geen enkele eis. Nu staat er de stempel Gereed met in de voet "nog niet getoetst door een jurist of het Kantoor". (docs/workflow/README.md:46; docs/controles/werking-site.md:81-85).
 
 ## Open plekken vullen met citaten (de backend)
 
@@ -551,7 +549,7 @@ Het voorbeeld zaaksysteem heeft drie open vragen onder "Nog uitzoeken" (docs/con
 - **A: een open vraag houdt het sjabloon op concept** (seal-formule/MATRIX-K-D.md:30; docs/controles/werking-site.md:85): status.definitiefMag = false
 - **B: alleen rechtmatigheid telt; een open vraag is een waarschuwing** (docs/workflow/README.md:46): status.definitiefMag = true
 
-Nu: oud-site (wizard): volgt nu: B: alleen rechtmatigheid telt; een open vraag is een waarschuwing; oud-site (eenvoudige site): volgt nu: B: alleen rechtmatigheid telt; een open vraag is een waarschuwing.
+Nu: oud-site (wizard): volgt nu: B: alleen rechtmatigheid telt; een open vraag is een waarschuwing; oud-site (eenvoudige site): volgt nu: A: een open vraag houdt het sjabloon op concept.
 
 ### A16. Mag een concept worden gedownload of afgedrukt terwijl er iets bij het Kantoor ligt?
 
