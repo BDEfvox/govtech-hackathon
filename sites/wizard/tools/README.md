@@ -11,6 +11,9 @@ Zet bronbestanden uit de repository om naar afgeleide JavaScript-databestanden i
   - `onderzoek/tenders-ingedeeld.xlsx` → `sites/wizard/js/vergelijkbare-tenders.js`
   - `wetwacht/data/` (of anders `wetwacht/demo/data/`) → `sites/wizard/js/kantoor-status.js`
   - via `maak_bijlagen.mjs` → `sites/wizard/js/bijlagen-data.js`
+  - `--alleen catalogus_d` gebruikt `maak_catalogus_d.py` voor `catalogus-d.js`, met de D-klasse per catalogusitem.
+  - `--alleen eisenstatus` gebruikt `maak_eisenstatus.py` voor `eisen-status.js`, met de status per eis en open Wetwacht-voorstellen.
+  - `--alleen wetwacht_voorstellen` gebruikt `python3 -m wetwacht exporteer-site` voor `wetwacht-voorstellen.js`, met voorstellen voor het Kantoor-prototype.
 - **`maak_bijlagen.mjs`** (bron, Node): bouwt `sites/wizard/js/bijlagen-data.js` uit `systeem/data/landingszones.json`, `systeem/src/landingszones.js` en `levensvatbaarheid/regels.json`.
 - **`schermen-ambtenaar.js`** (handmatig, Playwright): maakt schermfoto's van `sites/wizard/dist/ambtenaar.html` voor de presentatie.
 

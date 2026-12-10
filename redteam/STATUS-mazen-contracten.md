@@ -1,6 +1,8 @@
 # Status van de mazen uit de redteam-bronbestanden
 
-Peildatum 9 december 2026. Concept; niet door een jurist getoetst. Gemaakt na de herschrijving van de contractteksten (generator/data.py, tenders.py, markt.py) en de selectieregels (regels/selectie.yaml), met `redteam/controle_mazen.py` als controle.
+**Historisch.** Stand 9 december 2026. De mazentest staat nu in [contracten/regels/test_mazen.py](../contracten/regels/test_mazen.py).
+
+Concept, niet door een jurist getoetst. Gemaakt na de herschrijving van de contractteksten (generator/data.py, tenders.py, markt.py) en de selectieregels (regels/selectie.yaml).
 
 Statussen: **gedicht** (artikel-id, regel of toets noemt de oplossing), **deels** (gedekt, maar met een benoemde rest), **bewust niet** (reden erbij), **open** (nog te doen, met voorstel).
 
@@ -86,7 +88,7 @@ Eenheid per bronbestand: eisen.md per kop (eis-id, SEL-, N-, Gat-nummer), contra
 | N-3 definities | gedicht | `begrippen` |
 | N-4 noodtoegang en support | gedicht | `ict-noodtoegang-support`, `helpdesk` |
 | N-5 updates en kill switch | gedicht | `opschortingsmiddel`, `ict-geen-uitschakeling` |
-| N-6 redelijke inspanning, voor zover de wet toelaat | gedicht | `conflict-van-recht`, `controle_mazen` toets (b) |
+| N-6 redelijke inspanning, voor zover de wet toelaat | gedicht | `conflict-van-recht`, toets (b) in `contracten/regels/test_mazen.py` |
 | N-7 bestuurdersverklaring en warrant canary | gedicht | `meldplichten` lid 2 (periodieke verklaring, uitblijven telt als melding), `bewijs` |
 | N-8 boete- en sanctiestelsel | gedicht | `sancties` |
 | N-9 vrijwaring en verzekering | gedicht | `verzoeken`, `sancties` (vrijwaring), `aansprakelijkheid` (verzekering) |
@@ -270,7 +272,7 @@ Eenheid per bronbestand: eisen.md per kop (eis-id, SEL-, N-, Gat-nummer), contra
 | 37 | gedicht | `R-OMVANG-GEVOELIG`; bij onbekende schaal past selectie.yaml R-OMVANG niet toe (eis blijft staan) |
 | 38 | gedicht | `locatie-1` (EER, AVG hoofdstuk V), `locatie-2`, `locatie-4` (EU) en `dpf-onafhankelijk`; bewust verschil per niveau |
 | 39 | deels | `rijk-wiv`, `helpdesk` herschreven; nationaliteits- en taaleis blijven juridisch risico |
-| 40 | gedicht | `controle_mazen` (b): geen hedge-woorden zonder melding of ontbinding. [INVULLEN]-velden blijven bewust leeg tot de opdrachtgever ze vult |
+| 40 | gedicht | Toets (b) in `contracten/regels/test_mazen.py`: geen hedge-woorden zonder melding of ontbinding. [INVULLEN]-velden blijven bewust leeg tot de opdrachtgever ze vult |
 
 ## casussen.md
 

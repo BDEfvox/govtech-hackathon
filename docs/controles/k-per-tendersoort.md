@@ -1,5 +1,7 @@
 # Controle: de K-waarde van de 107 tendersoorten
 
+**Stand 10 december 2026.** De kern zet `vei-crisis` en `ws-scada` op K4. Verzwaring voor `fys-woz` en K4 voor `rijk-uitkeringen` blijven open. Zie [de correcties in de kern](../../kern/gegevens/correcties.yaml). De brontabellen en de matrixregels van de demo en wizard bevatten deze correcties nog niet.
+
 Gecontroleerd op `origin/main` (bfd68d4, 10 dec 2026 01:19) en vergeleken met PR 39 (`origin/claude/project-thread-c4x8p2`, c65e981). Alleen gelezen; niets in de repo gewijzigd. Rekenwerk met `seal-formule/matrix.py`; de site (`sites/wizard/js/matrix.js` met `matrix-regels.js`) geeft voor alle 107 soorten dezelfde K en hetzelfde SEAL-niveau als de Python-versie (0 afwijkingen). `seal-formule/test_matrix.py`: 71 geslaagd.
 
 ## Uitkomst

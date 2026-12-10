@@ -1,5 +1,7 @@
 # Controle: doet de webinterface in `sites/wizard/` wat het idee vraagt, en werkt alles wat erop staat?
 
+**Historisch.** Stand `bfd68d4`. De wizard is niet meer actief. Zie [de actieve demo](../../sites/README.md) en het [overzicht van open punten](../open-punten.md).
+
 Stand: `origin/main` = `bfd68d4` (Merge PR #47), gecontroleerd op 10 december 2026 in de nacht. Alleen gelezen en geklikt; niets gewijzigd, gecommit of gepusht. Na afloop: `git status` leeg, geen server of Chrome meer actief.
 
 **Bewijs** staat in `B` = `(tijdelijke werkmap, niet in de repository)/controle-site-werking-bijlagen`:
@@ -145,14 +147,16 @@ Stand: `origin/main` = `bfd68d4` (Merge PR #47), gecontroleerd op 10 december 20
 
 ---
 
-## D. De niet-gemergde branches van de teamgenoot
+<a id="d-de-niet-gemergde-branches-van-de-teamgenoot"></a>
+
+## D. De twee branches vóór de samenvoeging
 
 | Branch | Wat hij toevoegt aan `sites/wizard/` | Lost op | Mergen in main |
 |---|---|---|---|
 | `origin/claude/project-thread-m85jzx` (4 commits, 6 bestanden) | bron per eis in het rapport; hoofdstuk met eisen die niet gelden, met reden; echte `.docx` in huisstijl; eerst soort organisatie kiezen | A8 volledig; gat "Word is HTML als .doc" | **zonder conflict** |
 | `origin/claude/project-thread-c4x8p2` (1 commit, 19 bestanden in `sites/wizard/`) | status per eis (concept/goedgekeurd), besluitenbestand van het Kantoor inlezen, "definitief alleen als elke eis rechtmatig is", open vragen met Ja/Nee/Weet niet, SMART-toets op een nieuwe eis, toets op de reden, D-klasse per catalogus-item, echte docx | A7 volledig; A5 en A6 deels; B4 deels | **conflict** in `sites/wizard/bouw.py` |
 
-De twee branches **botsen met elkaar** in `sites/wizard/ambtenaar.html`, `sites/wizard/eenvoudig.css`, `sites/wizard/js/docx.js`, `sites/wizard/js/eenvoudig.js` en `sites/wizard/dist/ambtenaar.html`. Beide alleen voor `ambtenaar.html`; aan de wizard (A1 t/m A4, B2, B3) doet geen van beide iets. Ik heb ze niet gedraaid, alleen de diff en de merge-proef bekeken.
+De twee branches **botsten in deze controle met elkaar** in `sites/wizard/ambtenaar.html`, `sites/wizard/eenvoudig.css`, `sites/wizard/js/docx.js`, `sites/wizard/js/eenvoudig.js` en `sites/wizard/dist/ambtenaar.html`. Beide alleen voor `ambtenaar.html`; aan de wizard (A1 t/m A4, B2, B3) doet geen van beide iets. Ik heb ze niet gedraaid, alleen de diff en de merge-proef bekeken.
 
 ---
 

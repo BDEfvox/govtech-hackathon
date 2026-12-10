@@ -1,6 +1,6 @@
 # Ontwerp: van SEAL-richtlijn naar meetbare eisen per aanbesteding
 
-Stand: 9 dec 2026, avond. Vervangt de eerdere aanname dat de inkoper één SEAL-niveau invoert.
+**Historisch.** Stand 9 december 2026, met aanvullingen van 10 december. De actieve demo staat in [sites/demo/](../sites/demo/README.md) en gebruikt [matrix K × D v2](../seal-formule/matrix-k-d.yaml).
 
 **Spanning, eerlijk benoemd.** Octavians selectie kiest met vaste regels uit een vaste bibliotheek van clausules (9 dec: 119, sinds 10 dec: 141; zie §7a). Dat is catalogus-eerst: precies wat het team voor ons eigen deel had afgewezen. Wat wij bouwen, gaat bronnen-eerst *per waarde*: elke ingevulde waarde komt uit een letterlijk citaat. Een clausule kiezen is dus Octavians regel; wat erin staat, moet uit de bron komen.
 
@@ -16,10 +16,10 @@ Bronnen: de historische werkstand bij PR 16 (commit `28a8112`), `seal-formule/` 
 
 | Onderdeel | Wie | Waar | Stand op main |
 |---|---|---|---|
-| Niveau bepalen: profiel per soevereiniteitsdoel SOV-1..8, met per doel de vorm (minimumeis of gunningscriterium) | Octavian | `seal-formule/` (PR 16) | Het profiel per doel is niet overgenomen: de selectie volgt een **aanname per casus** (`contracten/regels/casussen.yaml`). Ons systeem haalt het niveau van het profiel uit de voorlopige matrix K×D, versie 2 (`seal-formule/matrix.py` @ b097ad5), dezelfde matrix als de site van het team; zie §3 stap 2. |
-| Clausulebibliotheek: 141 artikelen en bijlagen (9 dec: 119), met bron en motivering | Octavian | `contracten/generator/` → `contracten/regels/eisen.yaml` | Op main; de API leest hem uit `data/clausules.json` (§7a) |
+| Niveau bepalen: profiel per soevereiniteitsdoel SOV-1..8, met per doel de vorm (minimumeis of gunningscriterium) | Octavian | `seal-formule/` (PR 16) | De selectie voor de proefopnames volgt een **aanname per casus** (`contracten/regels/casussen.yaml`). Het profiel in de Proef volgt matrix K × D v2. Zie §3 stap 2. |
+| Clausulebibliotheek: 141 artikelen en bijlagen (9 dec: 119), met bron en motivering | Octavian | `contracten/regels/eisen.yaml` | Op main. De API in de repository leest de afgeleide `data/clausules.json` (§7a). |
 | Selectie met vaste regels: R-NIVEAU, R-TENDER, R-SCOPE, R-OMVANG, R-DATASOORT, R-VOORWAARDE (+ R-KERN in PR 16) | Octavian | `contracten/regels/selecteer.py` | Op main |
-| Wet- en rechtspraakwacht | Octavian | `wetwacht/` (PR 14) | Niet op main |
+| Wet- en rechtspraakwacht | Octavian | `wetwacht/` (PR 14) | Op main |
 | **Elke gekozen clausule meetbaar maken voor déze aanbesteding** | **wij** | `systeem/` | Nieuw (dit ontwerp) |
 
 Waarom dit het gat is:
@@ -48,7 +48,7 @@ Octavian kiest dus *welke* clausules gelden en maakt ze waterdicht. Wij maken ze
    - De JS-port is gelijk aan `matrix.py`: `scripts/matrix-kd-pariteit.py` legt een raster van uitkomsten vast in
      `test/fixtures/matrix-kd-v2-raster.json`, en `test/matrix-kd.test.js` faalt als de port of de bron daarvan afwijkt.
    - Zonder `casus.kd` krijgt elk doel het aangenomen casusniveau (`streef` = `niveau`), herkomst "aanname casus".
-   - Alle acht doelen krijgen hetzelfde niveau. Een verschil per doel is formule v3 (PR 16, niet op main).
+   - Het voorgestelde profiel geeft alle acht doelen hetzelfde niveau. Matrix K × D v2 vervangt formule v3 (PR 16).
    - De selectie volgt nog `selectie.niveau`. Wijkt de matrix daarvan af, dan staat bij elk doel `afwijkingAanname`.
    - De inkoper mag afwijken, maar alleen met een reden en nooit onder de wettelijke ondergrens. Elke afwijking wordt gelogd.
 3. **Selectie:** Octavians `selecteer.py`, gedraaid bij het bouwen. Uitvoer: `systeem/data/selectie-<casus>.json` met de gekozen clausules en de afvallers met reden.
@@ -279,9 +279,9 @@ passen bij de open plek afzonderlijk worden getoond.
 
 ## 7a. Bibliotheek van 141 (10 dec)
 
-- **De API kent 141 clausules** (`data/clausules.json`, gebouwd met `scripts/bouw_selectie.py` uit `eisen.yaml` na Octavians PR 11). Alle 119 ids van 9 dec bestaan nog, dus de site mag 119 of 141 ids sturen.
+- **De API in de repository kent 141 clausules** (`data/clausules.json`, gebouwd met `scripts/bouw_selectie.py` uit `eisen.yaml` na Octavians PR 11). Alle 119 ids van 9 dec bestaan nog. Zie [het API-contract](CONTRACT.md) voor de stand van de live Worker.
 - **De opnames blijven op de bibliotheek van 9 dec (119); de selectiebestanden niet.** `ui/proef/meetbaar-zaaksysteem-saas.json` en `ui/proef/meetbaar-bag-purmerend.json` zijn live-runs op 119 eisen en zijn niet opnieuw opgenomen. `data/selectie-*.json` staan sinds Octavians PR 11 op 141 (BAG 66 gekozen, zaaksysteem 72). Daarom vergelijken `test/proef-*.test.js` de opnames met de vastgezette casussen van 119 eisen (`casussen/*-119-eisen.md`). Een nieuwe opname op 141 vraagt een live-run en het bewust omzetten van de pinnen.
-- **Herkenning.** Octavian herschreef veel teksten. Drie grootheden vielen daardoor weg en zijn hersteld; oude en nieuwe zin worden allebei herkend (`test/meetregels-141.test.js`):
+- **Herkenning.** Octavian herschreef veel teksten. Drie grootheden vielen daardoor weg en zijn hersteld. Oude en nieuwe zinnen worden herkend (`test/meetregels.test.js`):
   - `meldtermijn-incident`: "meldt elk incident … uiterlijk binnen [] uur nadat" en, op niveau 0, "meldt een incident binnen [] uur aan";
   - `meldtermijn-zeggenschap`: "ten minste [] maanden voor de wijziging";
   - `overgangsperiode-sanctie`: "blijft de dienst bovendien ten minste [] maanden werken", in een lid over sancties of blokkades.
@@ -305,14 +305,14 @@ passen bij de open plek afzonderlijk worden getoond.
 - **De 22 nieuwe clausules** hebben samen 15 open plekken. Alleen de drie boetes in `sancties` worden herkend (beleidskeuze: twee boetebedragen en één boetepercentage); de andere 12 zijn onbekend, in te vullen door de inkoper. Geen ervan valt onder een bestaande grootheid. 14 nieuwe clausules hebben geen open plek.
 - **Kandidaten voor een nieuwe grootheid** (niet gebouwd; elke grootheid kost een chataanroep en vraagt bronnen): de duur van de medewerking aan de overstap (`dataoverdracht`, `exitplan-1`, `exitplan-3`, `sancties`, `zeggenschap`), de bewaartermijn van logs (`logboek`, `ict-toegangslogging`), de termijn om bevindingen of gebreken te herstellen (`backup`, `audit-1`, `audit-2`, `exitplan-1`, `exitplan-3`) en de grenzen van de aansprakelijkheid.
 
-## 8. Inperking voor donderdag 11:00
+## 8. Plan voor donderdag 11:00 (10 december 2026)
 
-- Metis zit in de API en in opname 3 (zaaksysteem) en opname 4 (BAG Purmerend). De demo speelt de opnames af. De beoordeling en het PvE draaien in de browser, met de portable core (`meetbaar.js`, `meetbaar-pve.js`).
-- Bijgewerkt: de API is gekoppeld aan de site (`POST /api/meetbaar`, `GET /api/meetbaar/:id`, oordeel per voorstel, Metis-controle, profiel en PvE-export). Zie `CONTRACT.md` en `KOPPELING-SITE.md`. De oude catalogus-eerst-stroom (`analyse.js`) is verwijderd.
+- Metis zit in de API en in opname 3 (zaaksysteem) en opname 4 (BAG Purmerend). De Proef in `systeem/ui/proef/` speelt de opnames af. De beoordeling en het PvE draaien in de browser met `meetbaar.js` en `meetbaar-pve.js`.
+- De API is gekoppeld aan de wizard (`POST /api/meetbaar`, `GET /api/meetbaar/:id`, oordeel per voorstel, Metis-controle, profiel en PvE-export). Zie `CONTRACT.md` en `KOPPELING-SITE.md`. De oude catalogus-eerst-stroom (`analyse.js`) is verwijderd.
 - De kansen en vlaggen zijn beschikbaar in de opname. De site-koppeling toont de twee maten en de beoordelingsvolgorde zoals in `KOPPELING-SITE.md`.
 - De dekking is een vaste lijst uit `wet.js`.
 
-## 9. Demo-casus (donderdag, afgespeelde opname)
+## 9. Casussen in de Proef (afgespeelde opnames)
 
 - **Hoofdcasus: zaaksysteem als SaaS.**
   - Dit is de persona van de challenge. De waarden zijn zelf gekozen en zo gelabeld.

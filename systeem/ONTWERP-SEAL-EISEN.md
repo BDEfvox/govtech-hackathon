@@ -4,7 +4,7 @@ Stand: 10 dec 2026, na twee reviews (Opus inhoud, GPT code). Concept van het tea
 
 ## 1. Waar dit in de keten zit
 
-1. **Niveau bepalen.** Octavians matrix K×D (PR 20, voorlopig) geeft het SEAL-niveau en een streefniveau. Het niveauprofiel (`maakNiveauprofiel`) zet dat op alle acht soevereiniteitsdoelen SOV-1..8. Een lager niveau per doel is formule v3 (PR 16), nog niet op main.
+1. **Niveau bepalen.** Onze [matrix K × D v2](../seal-formule/matrix-k-d.yaml) geeft het SEAL-niveau en een streefniveau, met SEAL-2 als vloer. Deze matrix vervangt formule v3. Het voorgestelde profiel geeft alle acht soevereiniteitsdoelen die niveaus.
 2. **Van niveau naar eisen (dit ontwerp).** Per doel en niveau maken vaste regels meetbare eisen uit openbare bronnen.
 3. **Clausules meetbaar maken** (`ONTWERP-MEETBAAR.md`). Octavians clausules (contractartikelen) blijven apart; per doel tonen we welke gekozen clausules hetzelfde doel noemen.
 
@@ -19,7 +19,7 @@ Stand: 10 dec 2026, na twee reviews (Opus inhoud, GPT code). Concept van het tea
 | SOV-doel en vorm uit het profiel | Vorm: minimumeis tot het eisniveau, gunningscriterium daarboven; punten per niveau en weging per doel (§4) |
 | Wettelijke plichten zonder clausule: "niet gedekt" | Doel zonder eis: "geen meetbare eis in de bronnen", met reden; criterium niet gevraagd: met reden |
 | Metis: signaal | Metis per SEAL-eis (toetsbaar, maas, uitsluiting, relevant, en de keuze van het criteriumniveau), alleen signaal (§8) |
-| Ambtenaar beoordeelt | Ambtenaar beoordeelt elke eis (akkoord, ander niveau met reden, afwijzen) |
+| Ambtenaar beoordeelt voorstellen per open plek | De ambtenaar kan het profiel op het Overzicht aanpassen. De Proef berekent de SEAL-eisen daarna opnieuw. Beoordeling per SEAL-eis staat nog open. |
 
 Geen taalmodel beslist het niveau, de criteria of het criteriumniveau.
 
@@ -163,8 +163,9 @@ npm run proef:seal-metis -- --casus bag-purmerend --env <map met .env>
 ```
 
 **Live-run** (10 dec 2026, regeltabel `seal-criteria-2026-12-10.4`, motor `seal-eisen-2026-12-10.4`, profiel uit matrix
-K×D versie 2 via `metMatrixProfiel`, 0 fouten). Beide casussen staan op SEAL-3; het zaaksysteem heeft streef 4. Op de
-pagina hebben alle 43 eisen status `ok`.
+K × D v2 via `metMatrixProfiel`, 0 fouten). In deze opnames staan beide casussen op SEAL-3. Het zaaksysteem heeft streef 4.
+Op de pagina hebben alle 43 eisen status `ok`. In de actieve demo komt het BAG-voorbeeld uit op SEAL-2, zoals
+de [voorbeeldtest](../sites/demo/tests/test_voorbeelden.js) controleert.
 
 | | zaaksysteem-saas (22 eisen) | bag-purmerend (21 eisen) |
 |---|---|---|
@@ -225,13 +226,10 @@ Niet gebouwd, wel genoteerd (Tier 3, uit de reviews van 10 dec):
 - **Zekerheidsklasse "anker op ander onderwerp"**: 60% betekent nu "er staat een anker op dit niveau", niet "het anker steunt dit criteriumniveau". Zwak bij 5.5.1 op SEAL-2 ("audits allowed" gaat over de dienst, niet over screening) en 5.2.3 op SEAL-2 (anker over exportcontrole). Voorstel: een derde klasse onder 60% (review Opus, "Zekerheid" en punt 11).
 - **Inhoud van csf-duurzaamheid**: opgelost in review 3. "Energiegebruik, afhankelijkheden en schaarste van grondstoffen" staat letterlijk in de CSF-omschrijving van SOV-8 (nu als bron bij de eis); "openbaar" is weg. De SOV-8-factoren (PUE, circulaire economie) staan nog niet in `factoren`.
 - **Eigen toets bij 5.1.3 en EU-recht**: die criteria hebben een eigen `toetsTekst` en krijgen daardoor de algemene zinnen van de motor niet (zoals "een hoger niveau voldoet ook"). Een eigen `eisTekst` (onder meer 5.2.3, logs, roadmap, keten-audit, duurzaamheid, 5.4.2, EAL) krijgt de algemene gunningstekst van de motor niet.
-- **Metis opnieuw draaien** na `seal-criteria-2026-12-10.4`: de opnames horen bij `.3` en zijn verouderd.
-- **BAG als basisregistratie**: zwaarder niveau via de matrix (orchestrator); wacht op matrix v2.
-- **PvE-export** van de nieuwe velden: aparte taak (review GPT, tweede ronde).
 
 Verder:
 
 - De koppeltabel is een concept: Octavian of een inkoopdeskundige moet hem goedkeuren.
-- SEAL-niveau per doel (formule v3) staat niet op main: nu krijgt elk doel het matrixniveau.
-- De pagina toont de Metis-kansen nog niet, en de beoordeling door de ambtenaar volgt in een volgende stap.
+- Het tabblad SEAL-eisen in de Proef toont de Metis-vlaggen en uitklapbare kansen per eis. De opnames zijn opnieuw gemaakt op regeltabel `.4` (zie §8).
+- De PvE-export neemt de SEAL-eisen op in JSON en Markdown. De CSV bevat de clausules. Zie [het API-contract](CONTRACT.md#seal-eisen-bij-een-meetbaar) en `src/meetbaar-pve.js`.
 - Overlap met Octavians clausules (bijvoorbeeld locatie, exit) tonen we per doel; een tegenstrijdig niveau melden we nog niet automatisch.
