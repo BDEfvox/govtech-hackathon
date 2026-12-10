@@ -69,6 +69,7 @@ def schrijf_clausules(bibliotheek):
 def main():
     with open(os.path.join(REGELS, 'eisen.yaml'), encoding='utf-8') as f:
         bibliotheek = yaml.safe_load(f)
+    bibliotheek['eisen'] = bibliotheek['eisen'] + octavian.laad_kantoor_eisen()   # selecteer.py kiest die ook
     per_id = {e['id']: e for e in bibliotheek['eisen']}
     schrijf_clausules(bibliotheek)
     casusmap = os.path.join(SYSTEEM, 'casussen')
