@@ -140,7 +140,7 @@ def maak():
         pre = 'Deels gedekt (' + DEELS[r['thema']] + '). ' if r['status'] == 'deels' else 'Niet gedekt. '
         L.append(f"| {r['naam']} | {r['tenders']} van {n} | {pre}{ADV.get(r['thema'], 'Beoordelen door jurist.')} |")
     L += ['', '## 3. Wat wij toevoegen dat tenders (nog) zelden regelen', '',
-          'Onderwerpen die in minder dan een vijfde van de tenders staan, maar wel in onze eisen. Vooral soevereiniteit, lock-in, buitenlandse autoriteiten en uitschakeling op afstand (0 tot 2 van 41 tenders) zijn ons onderscheid.', '',
+          'Onderwerpen die in minder dan een vijfde van de tenders staan, maar wel in onze eisen. Vooral soevereiniteit, lock-in, buitenlandse autoriteiten en uitschakeling op afstand (0 tot 2 van de gelezen tenders) zijn ons onderscheid.', '',
           '| Onderwerp | Tenders | Onze eisen |', '|---|---|---|']
     for r in eigen:
         L.append(f"| {r['naam']} | {r['tenders']} van {n} | {r['onze-eisen'][:80]} |")

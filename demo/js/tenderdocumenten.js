@@ -2,9 +2,9 @@
 window.CS = window.CS || {};
 CS.tenderDocumenten = {
  "meta": {
-  "tenders": 41,
-  "documenten": 71,
-  "soorten": 41,
+  "tenders": 42,
+  "documenten": 74,
+  "soorten": 42,
   "methode": "vaste zoekpatronen in PvE, leidraad en conceptovereenkomst; geen taalmodel"
  },
  "namen": {
@@ -61,23 +61,23 @@ CS.tenderDocumenten = {
   {
    "thema": "reactietijd_oplostijd",
    "naam": "Reactie- en oplostijden",
-   "tenders": 32,
-   "aandeel": 0.78,
+   "tenders": 33,
+   "aandeel": 0.79,
    "status": "deels",
    "onze-eisen": "helpdesk"
   },
   {
    "thema": "algemene_voorwaarden",
    "naam": "Algemene (inkoop)voorwaarden (GIBIT/ARBIT/ARVODI)",
-   "tenders": 32,
-   "aandeel": 0.78,
+   "tenders": 33,
+   "aandeel": 0.79,
    "status": "gedekt",
    "onze-eisen": "voorwaarden"
   },
   {
    "thema": "geheimhouding",
    "naam": "Geheimhouding",
-   "tenders": 29,
+   "tenders": 30,
    "aandeel": 0.71,
    "status": "gedekt",
    "onze-eisen": "begrippen geheimhouding personeel verzoeken meldplichten zeggenschap aansprakelijkheid sancties beeindiging-0 beeindiging-2 soc-beroepsgeheim ict-pentest-kader politiegegevens-verwerker rijk-wiv rijk-geheimhouding-belasting suwinet-toegang bijlage-b"
@@ -85,282 +85,306 @@ CS.tenderDocumenten = {
   {
    "thema": "aansprakelijkheid",
    "naam": "Aansprakelijkheid",
-   "tenders": 28,
-   "aandeel": 0.68,
+   "tenders": 29,
+   "aandeel": 0.69,
    "status": "gedekt",
    "onze-eisen": "geheimhouding helpdesk conflict-van-recht subverwerkers-2 aansprakelijkheid beeindiging-2 bouw-ketenaansprakelijkheid"
   },
   {
    "thema": "verzekering",
    "naam": "Verzekering",
-   "tenders": 27,
-   "aandeel": 0.66,
+   "tenders": 28,
+   "aandeel": 0.67,
    "status": "deels",
    "onze-eisen": "aansprakelijkheid"
   },
   {
    "thema": "datalocatie_eu",
    "naam": "Verwerking binnen EU/EER",
-   "tenders": 26,
-   "aandeel": 0.63,
+   "tenders": 27,
+   "aandeel": 0.64,
    "status": "gedekt",
    "onze-eisen": "begrippen duur voorwaarden doelbinding locatie-1 locatie-4 versleuteling-2 versleuteling-3 personeel audit-4 helpdesk logboek verzoeken conflict-van-recht opschortingsmiddel jurisdictie-2 jurisdictie-3 zeggenschap keten-4 exitplan-3 aansprakelijkheid soc-continuiteit-zorg soc-bewaartermijn-dossier soc-beroepsgeheim soc-rechtmatigheid ict-exit-data-act ict-subverwerkers ict-ai-geen-training ict-escrow ict-pentest-kader ict-soc-meldplicht ict-leverancier-supply arch-bewaren-vernietigen woo-publicatie basisregistratie-bsn cam-gemeentewet politiegegevens-verwerker crisis-24-7 rijk-vir-bi rijk-wiv diplomatiek-onschendbaar rijk-exportcontrole rijk-geheimhouding-belasting suwinet-toegang parkeren-kenteken beveiliging-vog accountant-controle ws-ot-beveiliging ws-waterkering-gegevens ict-telemetrie-uitgaand ict-geen-uitschakeling ict-noodtoegang-support ict-toegangslogging ict-sleutels-hsm ict-modelhosting-eu ict-step-in ict-product-einde-ondersteuning ict-technische-zelfstandigheid ict-geen-achterdeur sanctiebestendigheid buitenlandse-bevelen dpf-onafhankelijk ketenafhankelijkheid-laag bijlage-e"
   },
   {
    "thema": "auditrecht",
    "naam": "Recht op audit",
-   "tenders": 25,
-   "aandeel": 0.61,
+   "tenders": 26,
+   "aandeel": 0.62,
    "status": "gedekt",
    "onze-eisen": "audit-1 audit-2 audit-4"
   },
   {
    "thema": "opleiding",
    "naam": "Opleiding en kennisoverdracht",
-   "tenders": 25,
-   "aandeel": 0.61,
+   "tenders": 26,
+   "aandeel": 0.62,
    "status": "deels",
    "onze-eisen": "exitplan-3"
   },
   {
    "thema": "mvi_duurzaam",
    "naam": "Duurzaam inkopen (MVI)",
-   "tenders": 23,
-   "aandeel": 0.56,
+   "tenders": 24,
+   "aandeel": 0.57,
    "status": "gedekt",
    "onze-eisen": "mvi-duurzaamheid"
   },
   {
    "thema": "verwerkersovereenkomst",
    "naam": "Verwerkersovereenkomst",
-   "tenders": 21,
-   "aandeel": 0.51,
+   "tenders": 22,
+   "aandeel": 0.52,
    "status": "gedekt",
    "onze-eisen": "rangorde geen-persoonsgegevens verwerkersrelatie subverwerkers-2 bijlage-b"
   },
   {
    "thema": "beschikbaarheid_sla",
    "naam": "Beschikbaarheid en service levels",
-   "tenders": 21,
-   "aandeel": 0.51,
+   "tenders": 22,
+   "aandeel": 0.52,
    "status": "gedekt",
    "onze-eisen": "beschikbaarheid ict-beschikbaarheid"
   },
   {
    "thema": "exit_overdracht",
    "naam": "Exit en teruggave van gegevens",
-   "tenders": 21,
-   "aandeel": 0.51,
+   "tenders": 22,
+   "aandeel": 0.52,
    "status": "gedekt",
    "onze-eisen": "begrippen voorwerp rangorde duur meldplichten zeggenschap dataoverdracht exitplan-1 exitplan-3 prijs sancties beeindiging-0 beeindiging-2 ict-exit-data-act ict-subverwerkers ict-step-in sanctiebestendigheid exit-portabiliteit bijlage-f"
   },
   {
    "thema": "iso27001",
    "naam": "ISO 27001 / NEN 7510",
-   "tenders": 20,
-   "aandeel": 0.49,
+   "tenders": 21,
+   "aandeel": 0.5,
    "status": "gedekt",
    "onze-eisen": "beveiliging-1 bewijs"
   },
   {
    "thema": "meldplicht_datalek",
    "naam": "Melden van datalekken",
-   "tenders": 20,
-   "aandeel": 0.49,
+   "tenders": 21,
+   "aandeel": 0.5,
    "status": "gedekt",
    "onze-eisen": "aansprakelijkheid ict-soc-meldplicht basisregistratie-bsn"
   },
   {
    "thema": "vernietiging",
    "naam": "Vernietigen van gegevens",
-   "tenders": 20,
-   "aandeel": 0.49,
+   "tenders": 21,
+   "aandeel": 0.5,
    "status": "gedekt",
    "onze-eisen": "versleuteling-3 vernietiging beeindiging-2 soc-bewaartermijn-dossier ict-pentest-kader arch-bewaren-vernietigen cam-gemeentewet parkeren-kenteken bijlage-f"
   },
   {
    "thema": "licentie",
    "naam": "Licenties",
-   "tenders": 17,
-   "aandeel": 0.41,
+   "tenders": 18,
+   "aandeel": 0.43,
    "status": "gedekt",
    "onze-eisen": "begrippen rangorde voorwaarden telemetrie bewijs opschortingsmiddel jurisdictie-2 jurisdictie-3 keten-3 exitplan-3 sancties ict-exit-data-act ict-escrow ict-open-standaarden ict-telemetrie-uitgaand ict-geen-uitschakeling ict-product-einde-ondersteuning ict-technische-zelfstandigheid bijlage-d"
   },
   {
    "thema": "sancties_rusland",
    "naam": "Sancties (o.a. Rusland)",
-   "tenders": 17,
-   "aandeel": 0.41,
+   "tenders": 18,
+   "aandeel": 0.43,
    "status": "gedekt",
    "onze-eisen": "sancties sanctiebestendigheid"
   },
   {
    "thema": "open_standaarden",
    "naam": "Open standaarden / API / Common Ground",
-   "tenders": 16,
-   "aandeel": 0.39,
+   "tenders": 17,
+   "aandeel": 0.4,
    "status": "gedekt",
    "onze-eisen": "begrippen exitplan-1 ict-open-standaarden crisis-24-7 exit-portabiliteit"
   },
   {
    "thema": "certificaat_audit",
    "naam": "Assurance-verklaring (ISAE 3402/3000, SOC 2, TPM)",
-   "tenders": 15,
-   "aandeel": 0.37,
+   "tenders": 16,
+   "aandeel": 0.38,
    "status": "gedekt",
    "onze-eisen": "audit-1 audit-2 bewijs"
   },
   {
    "thema": "boete",
    "naam": "Boetes",
-   "tenders": 15,
-   "aandeel": 0.37,
+   "tenders": 16,
+   "aandeel": 0.38,
    "status": "gedekt",
    "onze-eisen": "geen-persoonsgegevens geheimhouding beschikbaarheid verzoeken aansprakelijkheid sancties overdracht soc-beroepsgeheim ict-subverwerkers rijk-wiv inhuur-dba groeipad-seal bijlage-c"
   },
   {
    "thema": "subverwerkers",
    "naam": "Subverwerkers",
-   "tenders": 14,
-   "aandeel": 0.34,
+   "tenders": 15,
+   "aandeel": 0.36,
    "status": "gedekt",
    "onze-eisen": "begrippen verwerkersrelatie subverwerkers-1 subverwerkers-2 ict-subverwerkers bijlage-b bijlage-d"
   },
   {
    "thema": "continuiteit_escrow",
    "naam": "Continuïteit / escrow / faillissement",
-   "tenders": 14,
-   "aandeel": 0.34,
+   "tenders": 15,
+   "aandeel": 0.36,
    "status": "gedekt",
    "onze-eisen": "ict-escrow ict-step-in"
   },
   {
    "thema": "pentest",
    "naam": "Pentest en kwetsbaarheden",
-   "tenders": 14,
-   "aandeel": 0.34,
+   "tenders": 15,
+   "aandeel": 0.36,
    "status": "gedekt",
    "onze-eisen": "ict-pentest-kader"
   },
   {
-   "thema": "social_return",
-   "naam": "Social return",
-   "tenders": 14,
-   "aandeel": 0.34,
-   "status": "gedekt",
-   "onze-eisen": "social-return"
-  },
-  {
    "thema": "dpia",
    "naam": "DPIA",
-   "tenders": 14,
-   "aandeel": 0.34,
+   "tenders": 15,
+   "aandeel": 0.36,
    "status": "deels",
    "onze-eisen": "soc-geautomatiseerd-besluit ict-iot-wifi"
   },
   {
    "thema": "iso_overig",
    "naam": "Andere ISO-normen (9001, 14001, 27701, 22301)",
-   "tenders": 13,
-   "aandeel": 0.32,
+   "tenders": 14,
+   "aandeel": 0.33,
    "status": "gat",
    "onze-eisen": ""
   },
   {
    "thema": "incidentmelding_termijn",
    "naam": "Meldtermijn in uren",
-   "tenders": 13,
-   "aandeel": 0.32,
+   "tenders": 14,
+   "aandeel": 0.33,
    "status": "gedekt",
    "onze-eisen": "incidenten versleuteling-3 toegang verzoeken meldplichten zeggenschap soc-vervoer-chauffeur ict-soc-meldplicht ict-leverancier-supply"
   },
   {
    "thema": "mfa_toegang",
    "naam": "Toegangsbeheer en meerfactor",
-   "tenders": 13,
-   "aandeel": 0.32,
+   "tenders": 14,
+   "aandeel": 0.33,
    "status": "gedekt",
    "onze-eisen": "toegang ict-toegangslogging"
   },
   {
    "thema": "patch_updates",
    "naam": "Patches en updates",
-   "tenders": 13,
-   "aandeel": 0.32,
+   "tenders": 14,
+   "aandeel": 0.33,
    "status": "gedekt",
    "onze-eisen": "ict-leverancier-supply ict-product-einde-ondersteuning bijlage-c"
   },
   {
+   "thema": "social_return",
+   "naam": "Social return",
+   "tenders": 14,
+   "aandeel": 0.33,
+   "status": "gedekt",
+   "onze-eisen": "social-return"
+  },
+  {
    "thema": "backup_herstel",
    "naam": "Back-up en herstel",
-   "tenders": 12,
-   "aandeel": 0.29,
+   "tenders": 13,
+   "aandeel": 0.31,
    "status": "gedekt",
    "onze-eisen": "backup"
   },
   {
    "thema": "versleuteling",
    "naam": "Versleuteling",
-   "tenders": 12,
-   "aandeel": 0.29,
+   "tenders": 13,
+   "aandeel": 0.31,
    "status": "gedekt",
    "onze-eisen": "versleuteling-1 versleuteling-2 versleuteling-3 jurisdictie-2 subverwerkers-2 basisregistratie-bsn boa-bevoegdheden buitenlandse-bevelen bijlage-c"
   },
   {
    "thema": "vog_screening",
    "naam": "VOG en screening",
-   "tenders": 12,
-   "aandeel": 0.29,
+   "tenders": 13,
+   "aandeel": 0.31,
    "status": "gedekt",
    "onze-eisen": "personeel soc-vervoer-chauffeur ict-pentest-kader politiegegevens-verwerker rijk-vir-bi suwinet-toegang beveiliging-vog ws-ot-beveiliging"
   },
   {
    "thema": "bio",
    "naam": "BIO (Baseline Informatiebeveiliging Overheid)",
-   "tenders": 10,
-   "aandeel": 0.24,
+   "tenders": 11,
+   "aandeel": 0.26,
    "status": "gat",
    "onze-eisen": ""
   },
   {
    "thema": "archief",
    "naam": "Archiefwet en bewaartermijnen",
-   "tenders": 9,
-   "aandeel": 0.22,
+   "tenders": 10,
+   "aandeel": 0.24,
    "status": "gedekt",
    "onze-eisen": "arch-bewaren-vernietigen soc-bewaartermijn-dossier"
   },
   {
    "thema": "intellectueel_eigendom",
    "naam": "Intellectueel eigendom en broncode",
-   "tenders": 9,
-   "aandeel": 0.22,
+   "tenders": 10,
+   "aandeel": 0.24,
    "status": "gedekt",
    "onze-eisen": "personeel audit-2 audit-4 keten-4 ict-escrow"
   },
   {
-   "thema": "zeggenschap",
-   "naam": "Wijziging van zeggenschap",
-   "tenders": 8,
-   "aandeel": 0.2,
-   "status": "gedekt",
-   "onze-eisen": "meldplichten zeggenschap subverwerkers-2 keten-4 exitplan-1 exitplan-3 overdracht beeindiging-2 ict-subverwerkers ict-escrow ict-geen-uitschakeling ict-step-in ict-product-einde-ondersteuning bijlage-f"
-  },
-  {
    "thema": "logging",
    "naam": "Logging",
-   "tenders": 7,
-   "aandeel": 0.17,
+   "tenders": 8,
+   "aandeel": 0.19,
    "status": "gedekt",
    "onze-eisen": "logboek ict-toegangslogging"
   },
   {
    "thema": "digid_eherkenning",
    "naam": "DigiD / eHerkenning",
-   "tenders": 7,
-   "aandeel": 0.17,
+   "tenders": 8,
+   "aandeel": 0.19,
    "status": "gedekt",
    "onze-eisen": "rijk-digid-betrouwbaarheid"
+  },
+  {
+   "thema": "zeggenschap",
+   "naam": "Wijziging van zeggenschap",
+   "tenders": 8,
+   "aandeel": 0.19,
+   "status": "gedekt",
+   "onze-eisen": "meldplichten zeggenschap subverwerkers-2 keten-4 exitplan-1 exitplan-3 overdracht beeindiging-2 ict-subverwerkers ict-escrow ict-geen-uitschakeling ict-step-in ict-product-einde-ondersteuning bijlage-f"
+  },
+  {
+   "thema": "nis2_bbn",
+   "naam": "NIS2 / Cyberbeveiligingswet / BBN",
+   "tenders": 6,
+   "aandeel": 0.14,
+   "status": "zelden, niet gedekt",
+   "onze-eisen": ""
+  },
+  {
+   "thema": "toegankelijkheid",
+   "naam": "Digitale toegankelijkheid",
+   "tenders": 5,
+   "aandeel": 0.12,
+   "status": "gedekt",
+   "onze-eisen": "ict-toegankelijkheid"
+  },
+  {
+   "thema": "ai",
+   "naam": "AI en algoritmen",
+   "tenders": 5,
+   "aandeel": 0.12,
+   "status": "gedekt",
+   "onze-eisen": "ict-ai-toezicht ict-ai-geen-training"
   },
   {
    "thema": "bsn",
@@ -371,28 +395,12 @@ CS.tenderDocumenten = {
    "onze-eisen": "basisregistratie-bsn"
   },
   {
-   "thema": "nis2_bbn",
-   "naam": "NIS2 / Cyberbeveiligingswet / BBN",
-   "tenders": 5,
-   "aandeel": 0.12,
-   "status": "zelden, niet gedekt",
-   "onze-eisen": ""
-  },
-  {
-   "thema": "toegankelijkheid",
-   "naam": "Digitale toegankelijkheid",
-   "tenders": 4,
-   "aandeel": 0.1,
+   "thema": "soevereiniteit",
+   "naam": "Digitale soevereiniteit",
+   "tenders": 3,
+   "aandeel": 0.07,
    "status": "gedekt",
-   "onze-eisen": "ict-toegankelijkheid"
-  },
-  {
-   "thema": "ai",
-   "naam": "AI en algoritmen",
-   "tenders": 4,
-   "aandeel": 0.1,
-   "status": "gedekt",
-   "onze-eisen": "ict-ai-toezicht ict-ai-geen-training"
+   "onze-eisen": "gunning-soevereiniteit europese-jurisdictie-uitsluiting buitenlandse-bevelen sanctiebestendigheid"
   },
   {
    "thema": "sleutelbeheer",
@@ -409,14 +417,6 @@ CS.tenderDocumenten = {
    "aandeel": 0.05,
    "status": "gedekt",
    "onze-eisen": "ketenafhankelijkheid-laag exit-portabiliteit ict-exit-data-act"
-  },
-  {
-   "thema": "soevereiniteit",
-   "naam": "Digitale soevereiniteit",
-   "tenders": 2,
-   "aandeel": 0.05,
-   "status": "gedekt",
-   "onze-eisen": "gunning-soevereiniteit europese-jurisdictie-uitsluiting buitenlandse-bevelen sanctiebestendigheid"
   },
   {
    "thema": "telemetrie",
@@ -769,6 +769,55 @@ CS.tenderDocumenten = {
     "versleuteling",
     "verwerkersovereenkomst",
     "verzekering"
+   ]
+  },
+  "ict-zaak": {
+   "tender": "436081",
+   "organisatie": "Gemeente Rucphen",
+   "titel": "Zaaksysteem gemeente Rucphen",
+   "datum": "2026-08-13",
+   "url": "https://www.tenderned.nl/tenderned-tap/aankondigingen/436081",
+   "themas": [
+    "aansprakelijkheid",
+    "ai",
+    "algemene_voorwaarden",
+    "archief",
+    "auditrecht",
+    "backup_herstel",
+    "beschikbaarheid_sla",
+    "bio",
+    "boete",
+    "certificaat_audit",
+    "continuiteit_escrow",
+    "datalocatie_eu",
+    "digid_eherkenning",
+    "dpia",
+    "exit_overdracht",
+    "geheimhouding",
+    "incidentmelding_termijn",
+    "intellectueel_eigendom",
+    "iso27001",
+    "iso_overig",
+    "licentie",
+    "logging",
+    "meldplicht_datalek",
+    "mfa_toegang",
+    "mvi_duurzaam",
+    "nis2_bbn",
+    "open_standaarden",
+    "opleiding",
+    "patch_updates",
+    "pentest",
+    "reactietijd_oplostijd",
+    "sancties_rusland",
+    "soevereiniteit",
+    "subverwerkers",
+    "toegankelijkheid",
+    "vernietiging",
+    "versleuteling",
+    "verwerkersovereenkomst",
+    "verzekering",
+    "vog_screening"
    ]
   },
   "soc-veilig-thuis": {
