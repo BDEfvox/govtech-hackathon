@@ -3,6 +3,7 @@
 
     python3 site/tools/genereer.py                     # alles
     python3 site/tools/genereer.py --alleen <naam>     # één bestand
+    python3 site/tools/genereer.py --zonder <naam>     # alles behalve dit bestand
 
 Elke uitvoer is deterministisch en wordt pas geschreven als de bronbestanden aanwezig zijn.
 Vereist PyYAML, openpyxl en Node (voor bijlagen-data.js).
@@ -420,9 +421,9 @@ STAPPEN = {
 }
 
 
-def genereer_alles(alleen=None, stil=False):
+def genereer_alles(alleen=None, stil=False, zonder=None):
     regels = []
-    for naam in [alleen] if alleen else STAPPEN:
+    for naam in [alleen] if alleen else [n for n in STAPPEN if n != zonder]:
         if naam not in STAPPEN:
             raise ValueError(f'Onbekende site-generator: {naam}. Kies uit: {", ".join(STAPPEN)}')
         regels.append(STAPPEN[naam]())
@@ -433,8 +434,11 @@ def genereer_alles(alleen=None, stil=False):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description='Genereer afgeleide JS-databestanden voor site/js/.')
-    p.add_argument('--alleen', choices=list(STAPPEN), help='Draai slechts één generator.')
-    genereer_alles(alleen=p.parse_args(argv).alleen)
+    keuze = p.add_mutually_exclusive_group()
+    keuze.add_argument('--alleen', choices=list(STAPPEN), help='Draai slechts één generator.')
+    keuze.add_argument('--zonder', choices=list(STAPPEN), help='Draai alle generators behalve deze.')
+    a = p.parse_args(argv)
+    genereer_alles(alleen=a.alleen, zonder=a.zonder)
     return 0
 
 
