@@ -103,7 +103,7 @@ if (process.argv.includes('--schrijf')) {
   md.push('');
   md.push('- Geen enkele tender komt onder SEAL-2: de vloer geldt altijd.');
   md.push('- SEAL-4 als harde eis: ' + tel.eis[4] + ' tenders (' + eisVier.map(([s, p]) => s + ' ' + p.n).join(', ') +
-    '). Alleen bij levensgevaar of staatsgeheim (D4).');
+    '). In deze kalibratie komt elke eis 4 uit D4 (levensgevaar of staatsgeheim); los daarvan kan alleen een wettelijk minimum, aparte invoer die de demo niet doorgeeft, eis 4 geven.');
   const streefVier = vier.filter(([, p]) => p.eis === 3);
   md.push('- SEAL-4 als streefniveau (eis 3, extra punten voor 4): ' + streefVier.reduce((t, [, p]) => t + p.n, 0) +
     ' tenders in ' + streefVier.length + ' soorten. Samen met de ' + tel.eis[4] + ' tenders met eis 4 hebben ' +
@@ -123,8 +123,8 @@ if (process.argv.includes('--schrijf')) {
   md.push('## Vergelijking met formule v3');
   md.push('');
   md.push('Formule v3 gaf op dezelfde tenders als streefniveau: SEAL-1 6,1%, SEAL-2 77,6%, SEAL-3 15,2%, SEAL-4 1,1% ' +
-    '(`rapport-v3.md`). De matrix kent geen SEAL-0 of SEAL-1 meer (ondergrens ATLAS/SVB), en geeft SEAL-4 als harde eis ' +
-    'alleen bij D4. Het beeld blijft: de meeste ICT-inkoop op 2, een staart op 3, en 4 alleen waar het moet.');
+    '(`rapport-v3.md`). De matrix kent geen SEAL-0 of SEAL-1 meer (ondergrens ATLAS/SVB), en in het automatische tendervoorstel ' +
+    'komt SEAL-4 als harde eis alleen uit D4. Het beeld blijft: de meeste ICT-inkoop op 2, een staart op 3, en 4 alleen waar het moet.');
   md.push('');
   md.push('Nog open: in `kern/gegevens/correcties.yaml` staan correcties op K en D (bijvoorbeeld ict-zaak en ict-m365 naar D3) ' +
     'die nog niet in `kd-per-soort.yaml` en de demo zitten. Met die correcties (eenmalig nagerekend op 10 december) wordt het: eis SEAL-2 73,5%, SEAL-3 26,4%, ' +
