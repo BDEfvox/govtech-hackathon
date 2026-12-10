@@ -36,11 +36,11 @@
       : o.partij;
     return {
       kopLinks: wie, kopRegel2: 'Overeenkomst ' + c.naam + ' · kenmerk ' + c.kenmerk,
-      voetregels: ['Overeenkomst ' + c.naam, 'Paraaf Opdrachtgever: ……………            Paraaf Leverancier: ……………', c.demoRegel],
+      voetregels: ['Paraaf Opdrachtgever:\tParaaf Leverancier:', c.demoRegel],
       voor: [
         midden('Concept Overeenkomst ' + c.naam, true, T, 600),
-        midden(o.afdeling, true, T, 300), midden('[' + (jaar + 1) + '-' + (jaar + 5) + ']', true, T),
-        midden(wie, true, T, 300), midden('-', true, T, 120), midden('[Leverancier]', true, T, 120),
+        midden(o.afdeling, true, T), midden('[' + (jaar + 1) + '-' + (jaar + 5) + ']', true, T),
+        midden(wie, true, T), midden('-', true, T), midden('[Leverancier]', true, T),
         { soort: 'pagina' },
         midden('OVEREENKOMST', true, G), midden(c.naam, true, G), midden('Kenmerk ' + c.kenmerk, false, G),
         vet('ONDERGETEKENDEN,'),
