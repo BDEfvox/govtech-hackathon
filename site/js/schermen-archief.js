@@ -37,7 +37,8 @@
         '<div class="veld"><label class="veld__label" for="archief-zoek">Zoeken in het archief</label>' +
         `<input class="invoer" type="search" id="archief-zoek" autocomplete="off" value="${esc(ui.zoek)}"></div>` +
         `<div id="archief-tabel" aria-live="polite">${tabelHtml(org)}</div>` +
-        '<div class="knoppenrij"><button type="button" class="knop knop--secundair" data-archief-export="1">Exporteer als bestand</button> ' +
+        '<div class="knoppenrij">' +
+        '<button type="button" class="knop knop--secundair" data-archief-export="1">Exporteer als bestand</button> ' +
         '<label class="knop knop--secundair" for="archief-import">Importeer een bestand</label>' +
         '<input class="verborgen" type="file" id="archief-import" accept=".json,application/json"></div>' +
         `<div id="archief-bericht" role="status" aria-live="polite">${berichtHtml()}</div>`;
