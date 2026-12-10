@@ -61,19 +61,22 @@ AFHANKELIJKHEDEN = {
         'invoer': ['wetwacht/__init__.py', 'wetwacht/koppeltabel.py', 'contracten/regels/eisen.yaml'],
         'uitvoer': ['wetwacht/koppeltabel.yaml'],
     },
+    'vergelijkbare_tenders': {
+        'invoer': ['site/tools/genereer.py', 'onderzoek/tenders-ingedeeld.xlsx'],
+        'uitvoer': ['site/js/vergelijkbare-tenders.js'],
+    },
     'sitebestanden': {
         'na': ['invoer', 'koppeltabel'],
         'invoer': ['site/tools/genereer.py', 'site/tools/maak_bijlagen.mjs',
                    'contracten/regels/invoer-per-tendersoort.yaml', 'contracten/regels/eisen.yaml',
-                   'contracten/regels/selectie.yaml', 'seal-formule/*.yaml', 'onderzoek/tenders-ingedeeld.xlsx',
-                   'wetwacht/*.py', 'wetwacht/*.yaml', 'wetwacht/data/**/*', 'wetwacht/demo/data/**/*',
+                   'contracten/regels/selectie.yaml', 'seal-formule/*.yaml', 'wetwacht/*.py', 'wetwacht/*.yaml', 'wetwacht/data/**/*', 'wetwacht/demo/data/**/*',
                    'systeem/package.json', 'systeem/src/landingszones.js', 'systeem/data/landingszones.json',
                    'levensvatbaarheid/regels.json', 'site/tools/maak_catalogus_d.py', 'site/tools/maak_eisenstatus.py',
                    'site/js/catalogus-algemeen.js', 'site/js/catalogus-gemeente.js', 'site/js/catalogus-rijk.js',
                    'contracten/regels/goedkeuring.yaml', 'contracten/regels/eisen-kantoor.yaml',
                    'contracten/regels/selecteer.py', 'contracten/regels/smart.py'],
         'uitvoer': ['site/js/tenderinvoer.js', 'site/js/selectieregels.js',
-                    'site/js/matrix-regels.js', 'site/js/vergelijkbare-tenders.js', 'site/js/kantoor-status.js',
+                    'site/js/matrix-regels.js', 'site/js/kantoor-status.js',
                     'site/js/bijlagen-data.js', 'site/js/catalogus-d.js', 'site/js/eisen-status.js',
                     'site/js/wetwacht-voorstellen.js'],
         'node': True,
@@ -92,7 +95,7 @@ AFHANKELIJKHEDEN = {
         'node': True,
     },
     'site': {
-        'na': ['eisen', 'sitebestanden'],
+        'na': ['eisen', 'vergelijkbare_tenders', 'sitebestanden'],
         'invoer': ['site/bouw.py', 'site/*.html', 'site/**/*.css', 'site/js/**/*.js', 'site/lettertypen/**/*'],
         'uitvoer': ['site/dist/ambtenaar.html', 'site/dist/index.html'],
     },
@@ -283,8 +286,14 @@ def stap_koppeltabel():
     return uit.splitlines()[-1] if uit else 'wetwacht/koppeltabel.yaml bijgewerkt'
 
 
+def stap_vergelijkbare_tenders():
+    # eigen stap: het inlezen van het Excel-bestand is traag en de uitkomst hangt alleen daarvan af
+    _draai([sys.executable, str(ROOT / 'site' / 'tools' / 'genereer.py'), '--alleen', 'vergelijkbare_tenders'])
+    return 'site/js/vergelijkbare-tenders.js bijgewerkt'
+
+
 def stap_sitebestanden():
-    uit = _draai([sys.executable, str(ROOT / 'site' / 'tools' / 'genereer.py')])
+    uit = _draai([sys.executable, str(ROOT / 'site' / 'tools' / 'genereer.py'), '--zonder', 'vergelijkbare_tenders'])
     aantal = len(uit.splitlines()) if uit else 0
     return f'{aantal} sitebestanden bijgewerkt in site/js/'
 
@@ -310,6 +319,7 @@ STAPPEN = [
     ('invoer', stap_invoer),
     ('casussen', stap_casussen),
     ('koppeltabel', stap_koppeltabel),
+    ('vergelijkbare_tenders', stap_vergelijkbare_tenders),
     ('sitebestanden', stap_sitebestanden),
     ('selectie', stap_selectie),
     ('landingszones', stap_landingszones),

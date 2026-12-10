@@ -44,10 +44,10 @@ def laad_kantoor_eisen(pad=None):
 def laad():
     if not _cache:
         with open(os.path.join(HIER, 'eisen.yaml'), encoding='utf-8') as f:
-            eisen = yaml.safe_load(f)['eisen']
+            eisen = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))['eisen']
         eisen = eisen + laad_kantoor_eisen()   # eisen.yaml zelf blijft ongewijzigd
         with open(os.path.join(HIER, 'selectie.yaml'), encoding='utf-8') as f:
-            regels = yaml.safe_load(f)
+            regels = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
         _cache['eisen'] = eisen
         _cache['regels'] = regels
     return _cache['eisen'], _cache['regels']
