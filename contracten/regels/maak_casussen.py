@@ -21,8 +21,8 @@ def tabel(rijen, kop):
 def markdown(c):
     """Geeft (markdown, aantal gekozen, aantal afgevallen) voor een casus-dict."""
     gekozen, af = S.selecteer(c['niveau'], c['tendersoort'], c['scope'])
-    eisen, r = S.laad()
-    tot = len(eisen)
+    eisen, regels = S.laad()
+    klasse = S.omvangklasse(c['scope'], regels)[0]
     n = Counter(a['groep'] for a in af)
     L = ['# %s' % c['titel'], '',
          'Concept, opgesteld met behulp van AI. Nog niet getoetst door een jurist. Geen juridisch advies.',
@@ -31,10 +31,11 @@ def markdown(c):
          '- **Niveau: SEAL-%d (AANNAME).** %s' % (c['niveau'], c['niveau_aanname']),
          '- **Tendersoort:** %s' % (', '.join(c['tendersoort']) if isinstance(c['tendersoort'], list) else c['tendersoort']),
          '- **Scope:** %s. %s' % (', '.join(c['scope']['omvang']), c['scope_uitleg']),
-         '- **Omvang (R-OMVANG):** %s' % (', '.join('%s: %s' % kv for kv in sorted((c['scope'].get('schaal') or {}).items())) or 'niet opgegeven') + ('; klasse %s' % S.omvangklasse(c['scope'], S.laad()[1])[0] if S.omvangklasse(c['scope'], S.laad()[1])[0] else '; klasse onbekend, R-OMVANG niet toegepast'),
+         '- **Omvang (R-OMVANG):** %s' % (', '.join('%s: %s' % kv for kv in sorted((c['scope'].get('schaal') or {}).items())) or 'niet opgegeven')
+         + ('; klasse %s' % klasse if klasse else '; klasse onbekend, R-OMVANG niet toegepast'),
          '- **Veldgroepen:** %s; **datasoorten (direct):** %s' % (', '.join(c['scope']['veldgroepen']) or '-', ', '.join(c['scope']['datasoorten']) or '-'),
          '', '## Uitkomst', '',
-         '- Bibliotheek: %d eisen. **Gekozen: %d.** Afgevallen: %d.' % (tot, len(gekozen), len(af)),
+         '- Bibliotheek: %d eisen. **Gekozen: %d.** Afgevallen: %d.' % (len(eisen), len(gekozen), len(af)),
          '- Afgevallen naar groep: ' + ', '.join('%s %d' % (k, v) for k, v in sorted(n.items())),
          '- Wettelijk-altijd gekozen: %d (nooit afgevallen op scope, datasoort of voorwaarde).' % sum(1 for g in gekozen if g['wettelijk_altijd']),
          '- Kern-eisen gekozen (R-KERN, vallen alleen af op niveau): %d.' % sum(1 for g in gekozen if g.get('kern')),

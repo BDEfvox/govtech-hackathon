@@ -10,14 +10,23 @@ from matrix import (FAMILIES, REGELS, d_uit_toets, d_uit_toets_uitleg, familie, 
 ALLE_NEE = {f"V{i}": "nee" for i in range(1, 9)}
 
 
+K4 = (1, 2, 3, 4)
+ATLAS = (None, "A", "B", "C")
+
+
 def v(**ja):
-    a = dict(ALLE_NEE)
-    a.update({k: "ja" for k in ja})
-    return a
+    return dict(ALLE_NEE, **{k: "ja" for k in ja})
 
 
 def b(b3=1, b4=1, b7=1, **rest):
     return {"B3": b3, "B4": b4, "B7": b7, **rest}
+
+
+def weigert(functie, *gevallen):
+    """Elk geval is een tuple met argumenten, of een dict met trefwoordargumenten."""
+    for geval in gevallen:
+        with pytest.raises(ValueError):
+            functie(**geval) if isinstance(geval, dict) else functie(*geval)
 
 
 # ---- K: B-vragen
@@ -38,14 +47,7 @@ def test_hoogste_telt_niet_optellen():
 
 
 def test_b_ongeldig():
-    with pytest.raises(ValueError):
-        k_uit_toets("kritiek", {"B1": 5}, 3)
-    with pytest.raises(ValueError):
-        k_uit_toets("kritiek", {"B3": 6}, 3)
-    with pytest.raises(ValueError):
-        k_uit_toets("vitaal", b(), 3)
-    with pytest.raises(ValueError):
-        k_uit_toets("kern", b(), 5)
+    weigert(k_uit_toets, ("kritiek", {"B1": 5}, 3), ("kritiek", {"B3": 6}, 3), ("vitaal", b(), 3), ("kern", b(), 5))
 
 
 # ---- K: stap 0
@@ -73,11 +75,12 @@ def test_vervangtijd_begrenst(band, max_k):
 
 
 def test_vervangtijd_band_4_plus_een_hooguit_k3():
-    assert k_uit_toets("kritiek", b(3, 3, 3), 4) == 3     # K2 -> K3
-    assert k_uit_toets("kritiek", b(2, 2, 2), 4) == 2     # K1 -> K2
-    assert k_uit_toets("kritiek", b(4, 4, 4), 4) == 3     # K3 blijft K3, niet K4
-    assert k_uit_toets("kritiek", b(5, 5, 5), 4) == 4     # K4 alleen via de tijd
-    assert k_uit_toets("kern", b(2, 2, 2), 4) == 2
+    for stap0, score, k in (("kritiek", 3, 3),     # K2 -> K3
+                            ("kritiek", 2, 2),     # K1 -> K2
+                            ("kritiek", 4, 3),     # K3 blijft K3, niet K4
+                            ("kritiek", 5, 4),     # K4 alleen via de tijd
+                            ("kern", 2, 2)):
+        assert k_uit_toets(stap0, b(score, score, score), 4) == k, (stap0, score)
 
 
 def test_k_regels_hebben_waarom():
@@ -121,25 +124,20 @@ def test_d2_als_niets_ja_en_niet_openbaar():
 
 
 def test_d_weet_ik_niet_is_d4_met_twijfel():
-    a = v(V8=1)
-    a["V5"] = "weet-ik-niet"
-    d, regels, meld = d_uit_toets_uitleg(a)
+    d, regels, meld = d_uit_toets_uitleg(dict(v(V8=1), V5="weet-ik-niet"))
     assert d == 4 and meld == ["twijfel"] and any("D-TWIJFEL" in r for r in regels)
     d, _, meld = d_uit_toets_uitleg({})                  # ontbrekende antwoorden = weet-ik-niet
     assert d == 4 and meld == ["twijfel"]
 
 
 def test_d_hoogste_wint_en_v3_geeft_geen_twijfel():
-    a = v(V3=1)
-    a["V6"] = "weet-ik-niet"
-    d, _, meld = d_uit_toets_uitleg(a)
+    d, _, meld = d_uit_toets_uitleg(dict(v(V3=1), V6="weet-ik-niet"))
     assert d == 4 and meld == []
     assert d_uit_toets(v(V1=1, V5=1)) == 3
 
 
 def test_d_ongeldig_antwoord():
-    with pytest.raises(ValueError):
-        d_uit_toets({"V1": "misschien"})
+    weigert(d_uit_toets, ({"V1": "misschien"},))
 
 
 def test_alle_d_regels_hebben_waarom_en_unieke_id():
@@ -150,16 +148,16 @@ def test_alle_d_regels_hebben_waarom_en_unieke_id():
 
 # ---- SEAL
 def test_matrix_cellen():
-    for k, d in itertools.product((1, 2, 3, 4), (1, 2, 3, 4)):
+    for k, d in itertools.product(K4, K4):
         assert seal(k, d)["eis"] == REGELS["matrix"][k][d]
     assert seal(1, 1)["eis"] == 2                         # K1 x D1 is 2, geen 0 of 1
 
 
 def test_matrix_monotoon():
     m = REGELS["matrix"]
-    for k, d in itertools.product((1, 2, 3, 4), (1, 2, 3)):
+    for k, d in itertools.product(K4, (1, 2, 3)):
         assert m[k][d] <= m[k][d + 1]
-    for k, d in itertools.product((1, 2, 3), (1, 2, 3, 4)):
+    for k, d in itertools.product((1, 2, 3), K4):
         assert m[k][d] <= m[k + 1][d]
 
 
@@ -172,13 +170,12 @@ def test_k4_eis_3_streef_4():
 
 
 def test_vloer_nooit_onder_2():
-    for k, d, a, i, w in itertools.product((1, 2, 3, 4), (1, 2, 3, 4), (None, "A", "B", "C"),
-                                           (1, 3, 5), (None, 0, 1, 2)):
+    for k, d, a, i, w in itertools.product(K4, K4, ATLAS, (1, 3, 5), (None, 0, 1, 2)):
         assert seal(k, d, a, i, w)["eis"] >= 2
 
 
 def test_d4_altijd_eis_4():
-    for k, a, i, w in itertools.product((1, 2, 3, 4), (None, "A", "B", "C"), (1, 5), (None, 0, 1, 4)):
+    for k, a, i, w in itertools.product(K4, ATLAS, (1, 5), (None, 0, 1, 4)):
         r = seal(k, 4, a, i, w)
         assert r["eis"] == 4 and r["streef"] == 4
 
@@ -226,19 +223,12 @@ def test_zeer_gevoelig_en_moeilijk_vervangbaar_streef_4():
 
 
 def test_seal_ongeldige_invoer():
-    for args in [(0, 1), (1, 5)]:
-        with pytest.raises(ValueError):
-            seal(*args)
-    with pytest.raises(ValueError):
-        seal(1, 1, atlas_profiel="D")
-    with pytest.raises(ValueError):
-        seal(1, 1, integriteit_max=6)
-    with pytest.raises(ValueError):
-        seal(1, 1, wettelijk_minimum=5)
+    weigert(seal, (0, 1), (1, 5), dict(K=1, D=1, atlas_profiel="D"), dict(K=1, D=1, integriteit_max=6),
+            dict(K=1, D=1, wettelijk_minimum=5))
 
 
 def test_streef_nooit_onder_eis_en_max_4():
-    for k, d, a, i, w in itertools.product((1, 2, 3, 4), (1, 2, 3, 4), (None, "A", "B", "C"), (1, 5), (None, 3)):
+    for k, d, a, i, w in itertools.product(K4, K4, ATLAS, (1, 5), (None, 3)):
         r = seal(k, d, a, i, w, verzwaring=True)
         assert 2 <= r["eis"] <= r["streef"] <= 4 and r["redenen"]
 
