@@ -70,13 +70,14 @@ export function maakRapport(uit, { casus, mock }) {
   const p = (...regels) => L.push(...regels);
   const eisVan = new Map(uit.eisen.map((e) => [e.id, e]));
   const tel = (s) => uit.regels.filter((r) => r.status === s).length;
+  const overschreven = uit.sealOverschreven ? ` · SEAL overschreven: ${uit.sealOorspronkelijk} → ${uit.profiel.seal}` : '';
+  const geteld = `eisen: ${tel('eisen')} · geen eis: ${tel('geen-eis')} · fout: ${tel('fout')}`;
+  const aantallen = `Eisen: ${uit.eisen.length}, verworpen: ${uit.verworpen.length}.`;
   p(
     `# Eisen uit bronnen: ${casus}${mock ? ' (MOCK, geen echt model)' : ''}`, '',
-    `Model: ${uit.model ?? 'onbekend'} · versie ${uit.versie}${
-      uit.sealOverschreven ? ` · SEAL overschreven: ${uit.sealOorspronkelijk} → ${uit.profiel.seal}` : ''}`, '',
+    `Model: ${uit.model ?? 'onbekend'} · versie ${uit.versie}${overschreven}`, '',
     'Wat naar het model ging (profiel):', '```json', JSON.stringify(uit.profiel, null, 2), '```', '',
-    `Regels: ${uit.regels.length} · eisen: ${tel('eisen')} · geen eis: ${tel('geen-eis')} · fout: ${tel('fout')} · niet van toepassing: ${
-      tel('niet-van-toepassing')}. Eisen: ${uit.eisen.length}, verworpen: ${uit.verworpen.length}.`, '',
+    `Regels: ${uit.regels.length} · ${geteld} · niet van toepassing: ${tel('niet-van-toepassing')}. ${aantallen}`, '',
   );
   for (const r of uit.regels) {
     p(`## ${r.id} — ${r.status}`, '', `- Aanleiding: **${r.aanleiding}** (${REGEL_LABEL})`,

@@ -237,9 +237,6 @@ export function beoordelingsvolgorde(voorstellen) {
  * Toegevoegd: `metis` op elke gecontroleerde kandidaat (het voorstel zelf en zijn alternatieven), `signalen` op elk
  * voorstel, en op het Meetbaar `metis` (verbruik en regels) en `beoordelingsvolgorde`. Verder verandert er niets
  * behalve de log (stappen van Metis erbij).
- * @param {object} meetbaar
- * @param {{ provider: object, nu?: () => Date, spoor?: boolean }} deps
- * @returns {Promise<{ meetbaar: object, spoor: object[]|null }>}
  */
 export async function voegMetisToe(meetbaar, deps) {
   return draaiRonde(meetbaar, deps, {
@@ -456,9 +453,6 @@ const vlagZin = (vlaggen) => (vlaggen.length ? ` Vlag: ${vlaggen.map((x) => x.co
  * Toegevoegd: `metis` en `signalen` op elke verwerkte clausule, `metisClausules` op het Meetbaar en per clausule een
  * logstap. Verder verandert er niets. Een clausule met een uitkomst (ook een mislukte) wordt niet opnieuw gevraagd,
  * behalve met `opnieuw`; zo kan de aanroeper in stukken van `max` werken. De tellers tellen over de stukken op.
- * @param {object} meetbaar
- * @param {{ provider: object, nu?: () => Date, max?: number, spoor?: boolean, opnieuw?: boolean }} deps
- * @returns {Promise<{ meetbaar: object, spoor: object[]|null, voortgang: { gedaan: number, totaal: number, klaar: boolean } }>}
  */
 export async function voegClausuleMetisToe(meetbaar, deps) {
   return draaiRonde(meetbaar, deps, {
@@ -539,9 +533,6 @@ export function bepaalAfvallerVlaggen(a, relevant) {
  * een kans een logstap. Verder verandert er niets: de selectie blijft gelijk. Een afvaller met een uitkomst (ook een
  * mislukte) wordt niet opnieuw gevraagd, behalve met `opnieuw`; zo kan de aanroeper in stukken van `max` werken.
  * Overgeslagen afvallers kosten geen aanroep en tellen niet in `max` of `voortgang`.
- * @param {object} meetbaar
- * @param {{ provider: object, bibliotheek: { clausules: object[] }, nu?: () => Date, max?: number, spoor?: boolean, opnieuw?: boolean }} deps
- * @returns {Promise<{ meetbaar: object, spoor: object[]|null, voortgang: { gedaan: number, totaal: number, klaar: boolean } }>}
  */
 export async function voegAfvallerMetisToe(meetbaar, deps) {
   if (!Array.isArray(deps.bibliotheek?.clausules)) throw new Error('De clausulebibliotheek (data/clausules.json) ontbreekt.');

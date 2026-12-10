@@ -14,7 +14,7 @@ const statisch = maakStatisch([
   { prefix: '/', map: path.join(REPO, 'site') },
 ]);
 
-/** Vertaal een URL-pad naar een bestand op schijf, of null. Exporteerbaar voor een test. */
+/** Vertaal een URL-pad naar een bestand op schijf, of null. */
 export const bestandVoor = statisch.bestandVoor;
 
 function leesBody(req) {

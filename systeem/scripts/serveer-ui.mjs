@@ -11,7 +11,7 @@ const statisch = maakStatisch([
   { prefix: '/', map: UI },
 ]);
 
-/** Vertaal een URL-pad naar een bestand, of null. Exporteerbaar voor een test. */
+/** Vertaal een URL-pad naar een bestand, of null. */
 export const bestandVoor = statisch.bestandVoor;
 
 function start(poort) {

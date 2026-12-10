@@ -1,15 +1,9 @@
 // Proef: de gekozen clausules van een casus meetbaar maken (src/meetbaar.js) en een opname wegschrijven.
 // Gebruik: node scripts/meetbaar-proef.mjs --casus zaaksysteem-saas [--mock] [--uit <pad>] [--alleen-metis | --alleen-metis-afvallers]
-//   --casus  naam van casussen/<casus>.json; de selectie komt uit data/selectie-<casus>.json
-//   --mock   deterministische nepprovider, geen netwerk en geen sleutel nodig. De mock geeft voor drie grootheden
-//            bewust een verzonnen citaat of een waarde buiten het citaat, zodat de controles zichtbaar zijn.
-//   --uit    pad van de opname (het Meetbaar-object plus het spoor van prompts en antwoorden);
-//            standaard ui/proef/meetbaar-<casus>.json (met --mock: ui/proef/meetbaar-<casus>-mock.json)
-//   --alleen-metis  draai alleen de Metis-rondes (src/meetbaar-metis.js: per waarde, per clausule en per afvaller) op
-//            een bestaande opname en schrijf die terug. De chataanroepen, waarden, volgorde en zekerheid blijven precies
-//            gelijk. Zonder deze vlag doet een volledige run eerst de chataanroepen en daarna Metis.
-//   --alleen-metis-afvallers  draai op een bestaande opname alleen de ronde per afgevallen clausule. De andere rondes
-//            blijven staan: de energiemeting van GreenPT verschilt per keer, dus die draaien we niet opnieuw.
+// De opties en de inhoud van de opname staan in INTERN.md, "Scripts voor meetbaar maken".
+//   --mock   de mock geeft voor drie grootheden bewust een verzonnen citaat of een waarde buiten het citaat, zodat de
+//            controles zichtbaar zijn
+//   --alleen-metis-afvallers  de energiemeting van GreenPT verschilt per keer, dus de andere rondes draaien niet opnieuw
 // Documenten van de inkoper: casus.inkoperDocumenten = [{ titel, pad, herkomst }], pad relatief aan casussen/.
 // Zonder --mock: GreenPT met GREENPT_API_KEY uit systeem/.env. Model uit GREENPT_CHAT_MODEL, anders het standaardmodel
 // van de provider (het model van de opname op main).
@@ -22,7 +16,7 @@ import { laadEnv } from '../src/node/env.js';
 import { maakMeetbaar, voegMetisToe, voegClausuleMetisToe, voegAfvallerMetisToe } from '../src/meetbaar.js';
 import { SYSTEEM, leesJson, laadCorpusBestand, draaiHoofd } from './kern.mjs';
 
-/** Bewuste fouten van de mock in de proef (zie --mock). */
+/** Bewuste fouten van de mock (zie --mock). */
 export const MOCK_FOUTEN = { verzonnenCitaat: ['rapportagefrequentie'], waardeNietInCitaat: ['geheimhoudingsduur'], verzonnenKandidaat: ['beschikbaarheid'] };
 
 /** De ronde per afgevallen clausule, met spoor. Een eerdere ronde wordt vervangen. */
@@ -102,8 +96,10 @@ async function main() {
   console.log(`Plekken: ingevuld ${t.ingevuld} · voorgesteld ${t.voorgesteld} · open ${t.open} · vage termen ${meetbaar.vaag.length} · plichten niet gedekt ${meetbaar.dekking.filter((d) => d.status === 'niet gedekt').length}`);
   console.log(`Aanroepen ${meetbaar.ai.aanroepen} · tokens ${meetbaar.ai.invoerTokens}/${meetbaar.ai.uitvoerTokens} · ${meetbaar.ai.energieWh.toFixed(3)} Wh · ${(meetbaar.duurMs / 1000).toFixed(1)} s`);
   // De drie Metis-rondes tellen hetzelfde.
-  const rondeKop = (naam, r, uitkomst) => console.log(`${naam} · aanroepen ${r.aanroepen} (fouten ${r.fouten}) · tokens ${r.invoerTokens} · ${
-    r.energieWh.toFixed(3)} Wh · ${uitkomst}${r.beschikbaar ? '' : ` · niet gedraaid: ${r.reden}`}`);
+  const rondeKop = (naam, r, uitkomst) => {
+    const verbruik = `aanroepen ${r.aanroepen} (fouten ${r.fouten}) · tokens ${r.invoerTokens} · ${r.energieWh.toFixed(3)} Wh`;
+    console.log(`${naam} · ${verbruik} · ${uitkomst}${r.beschikbaar ? '' : ` · niet gedraaid: ${r.reden}`}`);
+  };
   const m = meetbaar.metis;
   if (m) rondeKop(`Metis ${m.model ?? '-'}`, m, `${m.gesignaleerd} voorstellen met kans, ${m.gevlagd} gevlagd`);
   const kans = (k) => (typeof k.metis?.kans === 'number' ? `Metis ${k.metis.kans.toFixed(2)}${k.metis.spreiding != null ? ` ±${k.metis.spreiding.toFixed(2)}` : ''}` : '');
