@@ -4192,6 +4192,10 @@
           "seal4"
         ],
         "bron": "BIO2 | 8.03.01 / 8.03.02 | basis",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "beveiliging-0",
           "beveiliging-1"
@@ -4207,8 +4211,15 @@
           "seal4"
         ],
         "bron": "BIO2 | 8.15.01 t/m 8.15.04 | basis",
-        "eisen": [],
-        "redenNietOpgenomen": "Logging richt zich op de eigen inrichting van de organisatie; het contract regelt alleen de logging van de leverancier via de beveiligingsbijlage."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "logboek",
+          "ict-toegangslogging"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-A-DS-03",
@@ -4219,6 +4230,10 @@
           "seal4"
         ],
         "bron": "EU | SOV-3 | SEAL-2 basis",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "verwerkersrelatie",
           "doelbinding",
@@ -4227,9 +4242,9 @@
           "subverwerkers-2",
           "ict-subverwerkers",
           "dpf-onafhankelijk",
-          "A",
-          "B",
-          "D"
+          "bijlage-a",
+          "bijlage-b",
+          "bijlage-d"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4242,9 +4257,13 @@
           "seal4"
         ],
         "bron": "EU | SOV-3 | SEAL-2 basis",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "basisregistratie-bsn",
-          "A"
+          "bijlage-a"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4257,6 +4276,10 @@
           "seal4"
         ],
         "bron": "EU | SOV-3 / SOV-6 | SEAL-2 basis",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "doelbinding",
           "vernietiging",
@@ -4274,8 +4297,15 @@
           "seal4"
         ],
         "bron": "EU | SOV-3 / SOV-4 | SEAL-2 basis",
-        "eisen": [],
-        "redenNietOpgenomen": "Beperking van beheerrechten op data is een technische maatregel bij de leverancier die we toetsen via het beveiligingscertificaat, niet als aparte eis."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "logboek",
+          "toegang"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-A-DS-07",
@@ -4286,6 +4316,10 @@
           "seal4"
         ],
         "bron": "Rijksbrede Handreiking IT-sourcing | randvoorwaarde 1.3 / resultaten fase 1 | basis",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "BIA en PIA doet de opdrachtgever zelf voor de aanbesteding; het is geen verplichting voor de leverancier."
       },
@@ -4298,6 +4332,10 @@
           "seal4"
         ],
         "bron": "Rijksbrede Handreiking IT-sourcing | randvoorwaarde 5.2 | basis",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Monitoring van opslag is een taak van de eigen regieorganisatie, geen contracteis."
       },
@@ -4310,6 +4348,10 @@
           "seal4"
         ],
         "bron": "Cbw/Cbb | Risicoanalyse, classificatie en cryptografie (Cbw art. 21 lid 3a, h en i; Cbb art. 7, 13 en 16) | wettelijke ondergrens",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "versleuteling-1",
           "versleuteling-2"
@@ -4325,10 +4367,15 @@
           "seal4"
         ],
         "bron": "BIO2 | 5.20.03 / 5.20.04 | basis",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "audit-1",
           "audit-2",
           "audit-4",
+          "bewijs",
           "soc-rechtmatigheid",
           "accountant-controle",
           "bewijs-actueel"
@@ -4344,6 +4391,10 @@
           "seal4"
         ],
         "bron": "BIO2 | 5.24.01 t/m 5.24.05 | basis",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "incidenten",
           "ict-soc-meldplicht"
@@ -4359,6 +4410,10 @@
           "seal4"
         ],
         "bron": "EU | SOV-4 | SEAL-2 basis",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Rollen en escalatiepaden regelt de eigen organisatie; in het contract staat alleen het contactpunt."
       },
@@ -4371,8 +4426,14 @@
           "seal4"
         ],
         "bron": "EU | SOV-4 / SOV-7 | SEAL-2 basis",
-        "eisen": [],
-        "redenNietOpgenomen": "Incidentafhandeling en monitoring op basisniveau zijn al gedekt door de meldplicht bij incidenten."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "incidenten"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-A-OS-05",
@@ -4383,12 +4444,17 @@
           "seal4"
         ],
         "bron": "EU | SOV-2 | SEAL-1/2 basis",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "verzoeken",
+          "conflict-van-recht",
           "jurisdictie-2",
           "jurisdictie-3",
           "buitenlandse-bevelen",
-          "E"
+          "bijlage-e"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4401,10 +4467,14 @@
           "seal4"
         ],
         "bron": "EU | SOV-1 / SOV-5 | SEAL-2 basis",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "jurisdictie-3",
           "zeggenschap",
-          "E"
+          "bijlage-e"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4417,6 +4487,10 @@
           "seal4"
         ],
         "bron": "Rijksbrede Handreiking IT-sourcing | 2.4 / 2.5 | basis",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Aansluiting van de leveringsvorm op de regieorganisatie is een interne keuze van de opdrachtgever."
       },
@@ -4429,6 +4503,10 @@
           "seal4"
         ],
         "bron": "Rijksbrede Handreiking IT-sourcing | 5.1 | basis",
+        "bestemming": "geschiktheid",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Financiële toetsing van leveranciers hoort bij de selectie (geschiktheidseisen), niet in het contract."
       },
@@ -4441,6 +4519,10 @@
           "seal4"
         ],
         "bron": "Cbw/Cbb | Incidentenbehandeling (Cbw art. 21 lid 3b; Cbb art. 8) | wettelijke ondergrens",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "incidenten",
           "ict-soc-meldplicht"
@@ -4456,6 +4538,10 @@
           "seal4"
         ],
         "bron": "Cbw/Cbb | Dreigingsinformatie en beveiligingsadviezen (Cbb art. 17) | wettelijke ondergrens",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Dreigingsinformatie beoordelen is een intern proces van de opdrachtgever."
       },
@@ -4468,6 +4554,10 @@
           "seal4"
         ],
         "bron": "BIO2 | 5.20.06 | basis",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "exitplan-1",
           "soc-continuiteit-zorg",
@@ -4484,6 +4574,10 @@
           "seal4"
         ],
         "bron": "BIO2 | 8.13.01 t/m 8.13.04 | basis",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "backup",
           "ict-beschikbaarheid"
@@ -4499,6 +4593,10 @@
           "seal4"
         ],
         "bron": "EU | SOV-6 | SEAL-2 basis",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Koppelingen in kaart brengen is werk van de opdrachtgever zelf, vooraf aan de aanbesteding."
       },
@@ -4511,10 +4609,14 @@
           "seal4"
         ],
         "bron": "EU | SOV-6 | SEAL-2 basis",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "exitplan-1",
           "sanctiebestendigheid",
-          "F"
+          "bijlage-f"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4527,8 +4629,13 @@
           "seal4"
         ],
         "bron": "EU | SOV-6 | SEAL-2 basis",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "keten-3",
+          "ict-product-einde-ondersteuning",
           "groeipad-seal"
         ],
         "redenNietOpgenomen": ""
@@ -4542,6 +4649,10 @@
           "seal4"
         ],
         "bron": "Rijksbrede Handreiking IT-sourcing | 2.2 / 2.6 | basis",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "dataoverdracht",
           "soc-istandaarden",
@@ -4559,9 +4670,13 @@
           "seal4"
         ],
         "bron": "Rijksbrede Handreiking IT-sourcing | 3.4 / 4.1 | basis",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "exitplan-1",
-          "F"
+          "bijlage-f"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4574,11 +4689,17 @@
           "seal4"
         ],
         "bron": "Cbw/Cbb | Bedrijfscontinuïteit en crisisbeheer (Cbw art. 21 lid 3c; Cbb art. 9) | wettelijke ondergrens",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "backup",
           "beschikbaarheid",
+          "opschortingsmiddel",
           "ict-beschikbaarheid",
-          "C"
+          "ict-geen-uitschakeling",
+          "bijlage-c"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4591,6 +4712,10 @@
           "seal4"
         ],
         "bron": "Cbw/Cbb | Toegangsbeleid en assetbeheer (Cbw art. 21 lid 3i; Cbb art. 15 en 16) | wettelijke ondergrens",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Toegangsbeleid en assetbeheer zijn maatregelen voor de eigen organisatie, geen leverancierseis."
       },
@@ -4602,11 +4727,17 @@
           "seal4"
         ],
         "bron": "ABRO | 5.1.4 / 5.1.5",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
+          "telemetrie",
           "locatie-2",
           "locatie-4",
           "ws-waterkering-gegevens",
-          "D"
+          "ict-telemetrie-uitgaand",
+          "bijlage-d"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4618,9 +4749,14 @@
           "seal4"
         ],
         "bron": "ABRO | 5.4.1",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "versleuteling-2",
-          "versleuteling-3"
+          "versleuteling-3",
+          "ict-sleutels-hsm"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4632,8 +4768,14 @@
           "seal4"
         ],
         "bron": "BIO2 | 8.15.05 / 8.15.06 | versterkt",
-        "eisen": [],
-        "redenNietOpgenomen": "Logintegriteit is een technisch detail dat onder het beveiligingscertificaat valt."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "logboek"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-B-DS-04",
@@ -4643,8 +4785,13 @@
           "seal4"
         ],
         "bron": "BIO2 | 8.24.01 / 8.24.04 | versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
-          "versleuteling-3"
+          "versleuteling-3",
+          "ict-sleutels-hsm"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4656,8 +4803,15 @@
           "seal4"
         ],
         "bron": "DigiD/change-of-control | aanvullend",
-        "eisen": [],
-        "redenNietOpgenomen": "Transparantie bij supporttoegang is in het contract gedekt door de regels voor beheer op afstand en toegang van derden."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "logboek",
+          "ict-noodtoegang-support"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-B-DS-06",
@@ -4667,6 +4821,11 @@
           "seal4"
         ],
         "bron": "EU | SOV-3 | SEAL-3 versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "ict-pentest",
+          "ict-soc"
+        ],
         "eisen": [
           "ict-pentest-kader"
         ],
@@ -4680,10 +4839,27 @@
           "seal4"
         ],
         "bron": "EU | SOV-3 | SEAL-3 versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "ict-ai",
+          "ict-beheer",
+          "ict-bi",
+          "ict-contact",
+          "ict-datacenter",
+          "ict-m365",
+          "ict-saas",
+          "ict-werkplek",
+          "rijk-belasting",
+          "rijk-uitkeringen",
+          "soc-fraude",
+          "soc-reintegratie",
+          "vei-camera"
+        ],
         "eisen": [
           "soc-geautomatiseerd-besluit",
           "ict-ai-toezicht",
-          "ict-ai-geen-training"
+          "ict-ai-geen-training",
+          "ict-modelhosting-eu"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4695,6 +4871,10 @@
           "seal4"
         ],
         "bron": "EuroStack | Buy European Framework §2 IV | versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "locatie-2",
           "locatie-4"
@@ -4709,6 +4889,10 @@
           "seal4"
         ],
         "bron": "Rijksbrede Handreiking IT-sourcing | 3.5 | versterkt",
+        "bestemming": "nvt-scope",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Dit is een voorwaardelijke verwijzing naar extra eisen; die extra eisen staan al als eigen artikelen."
       },
@@ -4720,6 +4904,10 @@
           "seal4"
         ],
         "bron": "Cbw/Cbb | classificatie, cryptografie en workloadspecifieke beveiligingseisen (Cbw art. 21 lid 3a, h en i; Cbb art. 7, 13 en 16) | wettelijke ondergrens/versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "versleuteling-3"
         ],
@@ -4733,6 +4921,10 @@
           "seal4"
         ],
         "bron": "ABRO | 5.2.1",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Risicoanalyse met statelijke dreigingen voert de opdrachtgever zelf uit."
       },
@@ -4744,6 +4936,10 @@
           "seal4"
         ],
         "bron": "ABRO | 5.2.2 / 5.2.3 / 5.2.4 / 5.2.5",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "beveiliging-1"
         ],
@@ -4757,8 +4953,15 @@
           "seal4"
         ],
         "bron": "ABRO | 4.3.9 / 4.3.16 / 4.3.18 / 4.3.20",
-        "eisen": [],
-        "redenNietOpgenomen": "Beheer via PAM is een technische uitwerking die we via het certificaat en de toegangsregels toetsen, niet als eigen eis."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "personeel",
+          "logboek"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-B-OS-04",
@@ -4768,8 +4971,15 @@
           "seal4"
         ],
         "bron": "ABRO | 5.3.3 + H4 logging-eisen",
-        "eisen": [],
-        "redenNietOpgenomen": "Verzwaarde monitoring is een inrichtingskeuze bij de leverancier en niet als meetbare contracteis te formuleren."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "logboek",
+          "ict-toegangslogging"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-B-OS-05",
@@ -4779,13 +4989,18 @@
           "seal4"
         ],
         "bron": "BIO2 | 5.21.02 t/m 5.21.05 | versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
+          "kettingbeding",
           "subverwerkers-2",
           "keten-3",
           "ict-subverwerkers",
           "ict-leverancier-supply",
           "combinatievorming",
-          "D"
+          "bijlage-d"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4797,9 +5012,14 @@
           "seal4"
         ],
         "bron": "BIO2 | 5.22.01 / 5.22.02 | versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "audit-2",
-          "audit-4"
+          "audit-4",
+          "bewijs"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4811,7 +5031,13 @@
           "seal4"
         ],
         "bron": "BIO2 | 8.05.01 | versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
+          "logboek",
+          "toegang",
           "ws-ot-beveiliging"
         ],
         "redenNietOpgenomen": ""
@@ -4824,6 +5050,10 @@
           "seal4"
         ],
         "bron": "EU | SOV-4 | SEAL-3 versterkt",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Governance op changes regelt de opdrachtgever via het overleg met de leverancier, niet als aparte eis."
       },
@@ -4835,6 +5065,10 @@
           "seal4"
         ],
         "bron": "EU | SOV-5 | SEAL-3 versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "subverwerkers-2",
           "keten-3"
@@ -4849,7 +5083,12 @@
           "seal4"
         ],
         "bron": "EU | SOV-1 / SOV-2 / SOV-5 | SEAL-3 versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
+          "meldplichten",
           "zeggenschap"
         ],
         "redenNietOpgenomen": ""
@@ -4862,6 +5101,10 @@
           "seal4"
         ],
         "bron": "EU | SOV-7 | SEAL-3 versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "personeel"
         ],
@@ -4875,8 +5118,13 @@
           "seal4"
         ],
         "bron": "EuroStack | Buy European Framework §2 III | versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
-          "keten-4"
+          "keten-4",
+          "ict-technische-zelfstandigheid"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4888,8 +5136,12 @@
           "seal4"
         ],
         "bron": "EuroStack | Buy European Framework §2 / §5 step 2 | versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
-          "E"
+          "bijlage-e"
         ],
         "redenNietOpgenomen": ""
       },
@@ -4901,6 +5153,10 @@
           "seal4"
         ],
         "bron": "Rijksbrede Handreiking IT-sourcing | 3.3 / 5.3 | versterkt",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Leveranciersconcentratie bewaakt de opdrachtgever over zijn hele portfolio, niet per contract."
       },
@@ -4912,6 +5168,10 @@
           "seal4"
         ],
         "bron": "Organisatie-specifieke aanscherping",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Dreigingsanalyse met statelijke actoren is een intern proces van de opdrachtgever."
       },
@@ -4923,8 +5183,14 @@
           "seal4"
         ],
         "bron": "Organisatie-specifieke aanscherping",
-        "eisen": [],
-        "redenNietOpgenomen": "Forensische ondersteuning is gedekt door de medewerkingsplicht bij incidenten."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "incidenten"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-B-OS-17",
@@ -4934,8 +5200,14 @@
           "seal4"
         ],
         "bron": "Cbw/Cbb | beveiliging van de toeleveringsketen (Cbw art. 21 lid 3d; Cbb art. 10) | wettelijke ondergrens/versterkt",
-        "eisen": [],
-        "redenNietOpgenomen": "Beoordeling van toeleveranciers valt onder de eisen aan onderaanneming en het certificaat."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "subverwerkers-2"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-B-OS-18",
@@ -4945,6 +5217,10 @@
           "seal4"
         ],
         "bron": "Cbw/Cbb | secure acquisition, development en maintenance (Cbw art. 21 lid 3e; Cbb art. 11) | wettelijke ondergrens/versterkt",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Beveiligingseisen bij verwerving zijn een intern inkoopproces van de opdrachtgever."
       },
@@ -4956,8 +5232,15 @@
           "seal4"
         ],
         "bron": "Cbw | evaluatie van effectiviteit (Cbb art. 19) | wettelijke ondergrens/versterkt",
-        "eisen": [],
-        "redenNietOpgenomen": "Evaluatie van maatregelen valt onder de periodieke toets en het certificaat."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "audit-2",
+          "audit-4"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-B-OS-20",
@@ -4967,6 +5250,10 @@
           "seal4"
         ],
         "bron": "Wwke/CER | risicobeoordeling",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Ernstige verstoringen vaststellen doet de opdrachtgever zelf in zijn continuiteitsplan."
       },
@@ -4978,8 +5265,15 @@
           "seal4"
         ],
         "bron": "Wwke/CER | crisisbestendigheid",
-        "eisen": [],
-        "redenNietOpgenomen": "Herstelprocedures voor verstoringen zijn intern en gedekt door de continuiteits- en exiteisen."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "backup",
+          "ict-step-in"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-B-OS-22",
@@ -4989,6 +5283,14 @@
           "seal4"
         ],
         "bron": "Wwke/CER | ketenafhankelijkheid",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "soc-ggd",
+          "vei-brandweer",
+          "vei-crisis",
+          "ws-keringen",
+          "ws-scada"
+        ],
         "eisen": [
           "crisis-24-7"
         ],
@@ -5002,6 +5304,10 @@
           "seal4"
         ],
         "bron": "ABRO | 5.3.1 | referentiepunt / versterkt",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "De opdrachtspecifieke architectuur stelt de opdrachtgever zelf op."
       },
@@ -5013,10 +5319,14 @@
           "seal4"
         ],
         "bron": "ABRO | 5.5.3 | referentiepunt / versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "exitplan-3",
           "sanctiebestendigheid",
-          "F"
+          "bijlage-f"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5028,6 +5338,10 @@
           "seal4"
         ],
         "bron": "BIO2 | 5.23.01 | versterkt",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Clouddienstenbeleid is beleid van de opdrachtgever; het contract stelt alleen eisen aan de dienst."
       },
@@ -5039,6 +5353,14 @@
           "seal4"
         ],
         "bron": "BIO2 | 8.08.01 t/m 8.08.05 | versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "ict-beheer",
+          "ict-iot",
+          "ict-maatwerk",
+          "ict-saas",
+          "ict-werkplek"
+        ],
         "eisen": [
           "ict-leverancier-supply"
         ],
@@ -5052,8 +5374,13 @@
           "seal4"
         ],
         "bron": "DigiD/change-of-control | aanvullend",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
-          "zeggenschap"
+          "zeggenschap",
+          "overdracht"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5065,9 +5392,14 @@
           "seal4"
         ],
         "bron": "EU | SOV-6 | SEAL-3 versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "exitplan-3",
-          "ict-escrow"
+          "ict-escrow",
+          "ict-step-in"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5079,8 +5411,23 @@
           "seal4"
         ],
         "bron": "EuroStack | Buy European Framework §2 II | versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "ict-bi",
+          "ict-burgerzaken",
+          "ict-dms",
+          "ict-gis",
+          "ict-integratie",
+          "ict-m365",
+          "ict-maatwerk",
+          "ict-saas",
+          "ict-web",
+          "ict-werkplek",
+          "ict-zaak"
+        ],
         "eisen": [
-          "ict-open-standaarden"
+          "ict-open-standaarden",
+          "ict-product-einde-ondersteuning"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5092,6 +5439,10 @@
           "seal4"
         ],
         "bron": "Rijksbrede Handreiking IT-sourcing | 2.9 / 2.13 | versterkt",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Modulaire sourcing is een inkoopstrategie van de opdrachtgever en past niet in een enkel contract."
       },
@@ -5103,9 +5454,15 @@
           "seal4"
         ],
         "bron": "Rijksbrede Handreiking IT-sourcing | 3.4 / 4.1 / 4.2 / 4.3 / 5.2 | versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
+          "opschortingsmiddel",
           "dataoverdracht",
           "ict-exit-data-act",
+          "ict-geen-uitschakeling",
           "exit-portabiliteit"
         ],
         "redenNietOpgenomen": ""
@@ -5118,8 +5475,29 @@
           "seal4"
         ],
         "bron": "Cbw/Cbb | MFA en beveiligde communicatie waar passend (Cbw art. 21 lid 3j) | wettelijke ondergrens/versterkt",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "ict-beheer",
+          "ict-burgerzaken",
+          "ict-contact",
+          "ict-datacenter",
+          "ict-dms",
+          "ict-iaas",
+          "ict-iam",
+          "ict-m365",
+          "ict-saas",
+          "ict-soc",
+          "ict-werkplek",
+          "ict-zaak",
+          "rijk-rws-ot",
+          "ws-keringen",
+          "ws-peilbeheer",
+          "ws-scada",
+          "ws-zuivering"
+        ],
         "eisen": [
-          "ws-ot-beveiliging"
+          "ws-ot-beveiliging",
+          "ict-noodtoegang-support"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5131,8 +5509,14 @@
           "seal4"
         ],
         "bron": "Cbw/Cbb | continuïteit en herstel voor kritieke diensten (Cbw art. 21 lid 3c; Cbb art. 9) | wettelijke ondergrens/versterkt",
-        "eisen": [],
-        "redenNietOpgenomen": "Verbetering van herstelmaatregelen is gedekt door de continuiteitseisen en periodieke rapportage."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "backup"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-B-TS-12",
@@ -5142,8 +5526,15 @@
           "seal4"
         ],
         "bron": "Wwke/CER | herstel/uitwijk/doorstart",
-        "eisen": [],
-        "redenNietOpgenomen": "Herstelcomponenten benoemen is een interne taak, gedekt door de exitregeling."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "backup",
+          "ict-step-in"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-C-DS-01",
@@ -5152,6 +5543,10 @@
           "seal4"
         ],
         "bron": "ABRO | 5.1.4 | referentiepunt / mogelijke contractuele ondergrens",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "locatie-4"
         ],
@@ -5164,8 +5559,15 @@
           "seal4"
         ],
         "bron": "ABRO | 5.4.1 | referentiepunt / Profiel C",
-        "eisen": [],
-        "redenNietOpgenomen": "Sleutelbeheer in eigen beheer is een gunningskeuze (BYOK/HYOK) en geen vaste minimumeis."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "toegang",
+          "ict-sleutels-hsm"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-C-DS-03",
@@ -5174,8 +5576,13 @@
           "seal4"
         ],
         "bron": "BIO2 | 8.24.01 / 8.24.04 / 8.24.05 | selectieve verzwaring",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
-          "versleuteling-3"
+          "versleuteling-3",
+          "ict-sleutels-hsm"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5186,8 +5593,14 @@
           "seal4"
         ],
         "bron": "DigiD/change-of-control | aanvullend",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
-          "verzoeken"
+          "verzoeken",
+          "conflict-van-recht",
+          "meldplichten"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5198,8 +5611,15 @@
           "seal4"
         ],
         "bron": "EU | SOV-3 | SEAL-4 maximaal",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
-          "brp-verstrekkingsbeperking"
+          "toegang",
+          "brp-verstrekkingsbeperking",
+          "ict-toegangslogging",
+          "ict-geen-achterdeur"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5210,8 +5630,20 @@
           "seal4"
         ],
         "bron": "EU | SOV-3 | SEAL-4 maximaal",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "ict-ai",
+          "ict-beheer",
+          "ict-bi",
+          "ict-contact",
+          "ict-datacenter",
+          "ict-m365",
+          "ict-saas",
+          "ict-werkplek"
+        ],
         "eisen": [
-          "ict-ai-geen-training"
+          "ict-ai-geen-training",
+          "ict-modelhosting-eu"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5222,8 +5654,16 @@
           "seal4"
         ],
         "bron": "EuroStack | Buy European Framework §1 / §2 IV | maximaal",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
-          "keten-4"
+          "begrippen",
+          "antiomzeiling",
+          "telemetrie",
+          "keten-4",
+          "ict-telemetrie-uitgaand"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5234,7 +5674,12 @@
           "seal4"
         ],
         "bron": "Rijksbrede Handreiking IT-sourcing | 3.5 | maximaal",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
+          "kettingbeding",
           "subverwerkers-2"
         ],
         "redenNietOpgenomen": ""
@@ -5246,6 +5691,10 @@
           "seal4"
         ],
         "bron": "Cbw/Cbb | cryptografie en cryptografische behendigheid (Cbw art. 21 lid 3h; Cbb art. 13) | wettelijke ondergrens/maximaal",
+        "bestemming": "pve",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Cryptografische behendigheid is een technische wens die we niet meetbaar kunnen eisen in dit contract."
       },
@@ -5256,6 +5705,10 @@
           "seal4"
         ],
         "bron": "ABRO | 5.1.1 | referentiepunt / mogelijke contractuele ondergrens",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Plaatsing in public cloud is een architectuurbesluit van de opdrachtgever, geen contracteis."
       },
@@ -5266,8 +5719,15 @@
           "seal4"
         ],
         "bron": "ABRO | samenstel van eisen",
-        "eisen": [],
-        "redenNietOpgenomen": "Beperking van beheer op afstand is al gedekt door de eisen aan locatie en toegang."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "toegang",
+          "ict-noodtoegang-support"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-C-OS-03",
@@ -5276,6 +5736,10 @@
           "seal4"
         ],
         "bron": "ABRO | samenstel van eisen",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "keten-4",
           "ketenafhankelijkheid-laag"
@@ -5289,8 +5753,13 @@
           "seal4"
         ],
         "bron": "ABRO | samenstel van eisen",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
-          "zeggenschap"
+          "zeggenschap",
+          "overdracht"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5301,8 +5770,15 @@
           "seal4"
         ],
         "bron": "BIO2 | 8.02.01 / 8.05.01 | selectieve verzwaring",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
-          "audit-4"
+          "audit-4",
+          "logboek",
+          "ict-noodtoegang-support",
+          "ict-toegangslogging"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5313,8 +5789,13 @@
           "seal4"
         ],
         "bron": "BIO2 | 5.24.07 / 5.24.08 | selectieve verzwaring",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "incidenten",
+          "meldplichten",
           "ict-soc-meldplicht"
         ],
         "redenNietOpgenomen": ""
@@ -5326,6 +5807,10 @@
           "seal4"
         ],
         "bron": "DigiD/change-of-control | aanvullend",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "zeggenschap"
         ],
@@ -5338,8 +5823,13 @@
           "seal4"
         ],
         "bron": "EU | SOV-4 | SEAL-4 maximaal",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
-          "personeel"
+          "personeel",
+          "ict-noodtoegang-support"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5350,6 +5840,10 @@
           "seal4"
         ],
         "bron": "EU | SOV-7 | SEAL-4 maximaal",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Inrichting van security operations is een interne keuze van de opdrachtgever."
       },
@@ -5360,11 +5854,16 @@
           "seal4"
         ],
         "bron": "EuroStack | Buy European Framework §2 I / §5 step 1 | maximaal",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "jurisdictie-2",
           "jurisdictie-3",
+          "ict-geen-achterdeur",
           "europese-jurisdictie-uitsluiting",
-          "E"
+          "bijlage-e"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5375,6 +5874,16 @@
           "seal4"
         ],
         "bron": "Rijksbrede Handreiking IT-sourcing | 2.1 / 2.2 | maximaal",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "ict-iam",
+          "rijk-defensie",
+          "rijk-diplomatie",
+          "rijk-gerubriceerd",
+          "rijk-inlichtingen",
+          "rijk-kamerstukken",
+          "rijk-logius"
+        ],
         "eisen": [
           "rijk-vir-bi",
           "rijk-digid-betrouwbaarheid"
@@ -5388,8 +5897,14 @@
           "seal4"
         ],
         "bron": "Rijksbrede Handreiking IT-sourcing | 6.1 / 6.2 | maximaal",
-        "eisen": [],
-        "redenNietOpgenomen": "Toetsing bij overname van de leverancier is gedekt door de eis om een wijziging van zeggenschap te melden."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "zeggenschap"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-C-OS-13",
@@ -5398,6 +5913,10 @@
           "seal4"
         ],
         "bron": "Organisatie-specifieke aanscherping",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Forensische toegang buiten de leverancier om is een organisatiemaatregel van de opdrachtgever."
       },
@@ -5408,6 +5927,10 @@
           "seal4"
         ],
         "bron": "Cbw/Cbb | gerichte dreigingsinformatie en versnelde opvolging (Cbb art. 17) | wettelijke ondergrens/maximaal",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Besluitvorming over dreigingsinformatie is intern bij de opdrachtgever."
       },
@@ -5418,6 +5941,10 @@
           "seal4"
         ],
         "bron": "Cbw/Cbb | leveranciers met nationale-veiligheidsrisico's (Cbb art. 18) | selectieve verzwaring",
+        "bestemming": "geschiktheid",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Beoordeling van risicoleveranciers hoort bij de selectie en uitsluitingsgronden, niet in het contract."
       },
@@ -5428,6 +5955,10 @@
           "seal4"
         ],
         "bron": "Wwke/CER | crisisbestendigheid",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Uitvalscenario's werkt de opdrachtgever zelf uit; het contract regelt de exit."
       },
@@ -5438,8 +5969,14 @@
           "seal4"
         ],
         "bron": "Wwke/CER | ketenafhankelijkheid",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
-          "keten-4"
+          "keten-4",
+          "ict-geen-uitschakeling",
+          "ict-technische-zelfstandigheid"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5450,8 +5987,26 @@
           "seal4"
         ],
         "bron": "Wwke/CER | escalatie en melding",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "ict-beheer",
+          "ict-burgerzaken",
+          "ict-datacenter",
+          "ict-dms",
+          "ict-iaas",
+          "ict-iam",
+          "ict-saas",
+          "ict-soc",
+          "ict-zaak",
+          "soc-ggd",
+          "vei-brandweer",
+          "vei-crisis",
+          "ws-keringen",
+          "ws-scada"
+        ],
         "eisen": [
-          "crisis-24-7"
+          "crisis-24-7",
+          "ict-step-in"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5462,6 +6017,10 @@
           "seal4"
         ],
         "bron": "Wwke/CER | aantoonbaarheid",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Rapportage over crisisbestendigheid is een intern verslag van de opdrachtgever."
       },
@@ -5472,6 +6031,10 @@
           "seal4"
         ],
         "bron": "ABRO | 5.5.3 / 5.3.1 / 5.5.1 | referentiepunt / Profiel C",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "exitplan-3"
         ],
@@ -5484,6 +6047,10 @@
           "seal4"
         ],
         "bron": "BIO2 | 5.20.06 / 8.13.02 t/m 8.13.04 | selectieve verzwaring",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "exitplan-3"
         ],
@@ -5496,8 +6063,14 @@
           "seal4"
         ],
         "bron": "EU | SOV-6 | SEAL-4 maximaal",
-        "eisen": [],
-        "redenNietOpgenomen": "Portabiliteit is al gedekt door de exit- en dataportabiliteitseisen; het expliciete besluit is intern."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "exit-portabiliteit"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-C-TS-04",
@@ -5506,9 +6079,14 @@
           "seal4"
         ],
         "bron": "EU | SOV-6 | SEAL-4 maximaal",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
           "exitplan-3",
-          "ict-escrow"
+          "ict-escrow",
+          "ict-step-in"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5519,6 +6097,10 @@
           "seal4"
         ],
         "bron": "EuroStack | Buy European Framework §1 / §2 II | maximaal",
+        "bestemming": "geschiktheid",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Dit is een toetsingscriterium voor de opdrachtgever bij de selectie en past niet als contractartikel."
       },
@@ -5529,8 +6111,14 @@
           "seal4"
         ],
         "bron": "EuroStack | Buy European Framework §5 step 2 | maximaal",
-        "eisen": [],
-        "redenNietOpgenomen": "Minimumniveaus als technische specificatie horen in het programma van eisen; dit sjabloon levert die niveaus zelf."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "groeipad-seal"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-C-TS-07",
@@ -5539,8 +6127,12 @@
           "seal4"
         ],
         "bron": "Rijksbrede Handreiking IT-sourcing | 6.3 | maximaal",
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [
-          "F"
+          "bijlage-f"
         ],
         "redenNietOpgenomen": ""
       },
@@ -5551,6 +6143,10 @@
           "seal4"
         ],
         "bron": "Rijksbrede Handreiking IT-sourcing | fase 6, activiteit 2 / dubbele dijkbewaking | maximaal",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "waterschap"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Dubbele dijkbewaking bij overdracht is een projectmaatregel van de opdrachtgever."
       },
@@ -5561,6 +6157,10 @@
           "seal4"
         ],
         "bron": "Organisatie-specifieke aanscherping",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Organisatie-eisen bij bestuurlijke impact zijn intern bestuurlijk beleid."
       },
@@ -5571,6 +6171,10 @@
           "seal4"
         ],
         "bron": "Cbw/Cbb | continuïteit, noodvoorzieningen en crisiscommunicatie (Cbw art. 21 lid 3c en j; Cbb art. 9) | wettelijke ondergrens/maximaal",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Noodvoorzieningen voor trust anchors zijn voorzieningen van de opdrachtgever zelf."
       },
@@ -5581,8 +6185,15 @@
           "seal4"
         ],
         "bron": "Cbw/Cbb | scheiding van kritieke rollen en toegangen (Cbw art. 21 lid 3i en j; Cbb art. 6, 14 en 15) | wettelijke ondergrens/maximaal",
-        "eisen": [],
-        "redenNietOpgenomen": "Scheiding van beheerrollen is een technische inrichting die onder het certificaat valt."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "personeel",
+          "toegang"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-C-TS-12",
@@ -5591,8 +6202,15 @@
           "seal4"
         ],
         "bron": "Wwke/CER | herstel/uitwijk/doorstart",
-        "eisen": [],
-        "redenNietOpgenomen": "Het uitwijkpad is gedekt door de exitregeling en wordt intern uitgewerkt."
+        "bestemming": "contract",
+        "geldtVoor": [
+          "alle"
+        ],
+        "eisen": [
+          "backup",
+          "ict-step-in"
+        ],
+        "redenNietOpgenomen": ""
       },
       {
         "id": "SVB-C-TS-13",
@@ -5601,6 +6219,10 @@
           "seal4"
         ],
         "bron": "Wwke/CER | herstel/uitwijk/doorstart",
+        "bestemming": "eigen-organisatie",
+        "geldtVoor": [
+          "alle"
+        ],
         "eisen": [],
         "redenNietOpgenomen": "Hersteldata bij meer dan een leverancier is een architectuurkeuze van de opdrachtgever."
       }
