@@ -20,12 +20,13 @@ De bestaande hulpmiddelen geven een profiel of een volledige lijst per niveau. W
 ## Wat niemand anders heeft (verwachting)
 
 1. **Het niveau zelf bepalen, toetsbaar.** De meeste inkopers weten hun SEAL-niveau niet: 0 van 75.758 TenderNed-aankondigingen (2016 tot en met oktober 2026) noemt er een **[gemeten]**. Onze formule rekent het niveau uit met vaste regels. Op 7.815 IT-tenders geeft ze vooral SEAL-2 en een kleine staart op SEAL-4 (1,1%) **[gemeten; invoer per tendersoort is een aanname]**. Dat is het tegenovergestelde van "autonomy washing".
-2. **Ingang op de tendersoort, niet op een vragenlijst.** 107 tendersoorten uit TenderNed. De ambtenaar kiest organisatie en wat er wordt uitbesteed; de rest wordt voorgesteld en kan worden bevestigd. Doel: binnen vijf minuten klaar.
-3. **Kern-eisen en wettelijke ondergrens als harde regels.** Een kern-eis valt alleen af op niveau (R-KERN); een wettelijke eis valt nooit af op scope. Beide staan in tests.
-4. **Proportionaliteit ingebouwd.** Een geschiktheidseis die de markt beperkt mag op SEAL-3 en -4 nooit een knock-out zijn zonder motivering (test). Waar de Europese markt nog niet klaar is, sturen we op combinaties en consortia in plaats van uitsluiting.
-5. **Aangevallen voor inlevering.** Een redteam vond ruim 400 gaten en mazen in formule, eisen en contractteksten; de status per gat staat in de repo en `redteam/controle_mazen.py` toetst automatisch.
-6. **Eindproduct dat een ambtenaar kan gebruiken.** Geen scherm vol vinkjes, maar een rapport en Word-sjabloon in eigen huisstijl, met bron per eis en een hoofdstuk met eisen die niet gelden en waarom.
-7. **Alle zes bonussen geraakt**, zie `docs/JURYTOETS.md`.
+2. **Regelt wat tenders nu laten liggen.** In 71 documenten van 41 recente TenderNed-tenders (één per tendersoort uit de demo) regelen er hooguit 2 van 41 de CLOUD Act, lock-in of uitschakelen op afstand **[gemeten met vaste zoekpatronen, `database/tenders/tenderdocumenten/AANBEVELINGEN.md`, concept-PR 66]**. Onze eisen dekken die onderwerpen per niveau.
+3. **Ingang op de tendersoort, niet op een vragenlijst.** 107 tendersoorten uit TenderNed. De ambtenaar kiest organisatie en wat er wordt uitbesteed; de rest wordt voorgesteld en kan worden bevestigd. Doel: binnen vijf minuten klaar.
+4. **Kern-eisen en wettelijke ondergrens als harde regels.** Een kern-eis valt alleen af op niveau (R-KERN); een wettelijke eis valt nooit af op scope. Beide staan in tests.
+5. **Proportionaliteit ingebouwd.** Een geschiktheidseis die de markt beperkt mag op SEAL-3 en -4 nooit een knock-out zijn zonder motivering (test). Waar de Europese markt nog niet klaar is, sturen we op combinaties en consortia in plaats van uitsluiting.
+6. **Aangevallen voor inlevering.** Een redteam vond ruim 400 gaten en mazen in formule, eisen en contractteksten; de status per gat staat in de repo en `redteam/controle_mazen.py` toetst automatisch.
+7. **Eindproduct dat een ambtenaar kan gebruiken.** Geen scherm vol vinkjes, maar een rapport en Word-sjabloon in eigen huisstijl, met bron per eis en een hoofdstuk met eisen die niet gelden en waarom.
+8. **Alle zes bonussen geraakt**, zie `docs/JURYTOETS.md`.
 
 ## Wat andere teams waarschijnlijk bouwen (aanname)
 
