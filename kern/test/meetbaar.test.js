@@ -4,13 +4,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as Voorlopig from '../voorlopig-node.js';
+// Een tweede, onafhankelijke controle: de citaat- en waardecontrole van het oude systeem.
+import { laadCorpus, vindCitaat as oudCitaat } from '../../systeem/src/bronnen.js';
+import { waardeInTekst as oudeWaarde } from '../../systeem/src/getallen.js';
 import { bronnenUitCorpus, normaliseer, vindCitaat } from '../bronnen.js';
 import { MEETREGELS, grootheidVan, normaliseerWaarde, waardeInTekst } from '../meetregels.js';
 import { maakMeetbaar, beoordeelPlek } from '../meetbaar.js';
 
 const T = '2026-12-10T10:00:00.000Z';
 const ambtenaar = { wie: 'A. Ambtenaar', rol: 'ambtenaar', wanneer: T };
-const CORPUS = bronnenUitCorpus(JSON.parse(fs.readFileSync(new URL('../../systeem/data/corpus.json', import.meta.url), 'utf8')));
+const RUW = JSON.parse(fs.readFileSync(new URL('../../systeem/data/corpus.json', import.meta.url), 'utf8'));
+const CORPUS = bronnenUitCorpus(RUW);
 const dossierVan = (id) => Voorlopig.beginDossier(Voorlopig.naslag().voorbeelden.find((v) => v.id === id).invoer, ambtenaar);
 const meet = (dossier, middelen) => maakMeetbaar({}, dossier, { wanneer: T, bronnen: CORPUS, ...middelen }, Voorlopig.magDefinitief);
 const oordeel = (dossier, plekId, o) => beoordeelPlek({}, dossier, plekId, { door: ambtenaar, ...o }, Voorlopig.magDefinitief);
@@ -34,6 +38,18 @@ test('elk citaat staat letterlijk in zijn bron, met de waarde erin en de zekerhe
     assert.ok(b.passages.some((p) => p.plaats === k.bron.plaats && normaliseer(p.tekst).includes(normaliseer(k.citaat))), 'de plaats klopt');
     assert.ok(waardeInTekst(k.waarde, k.citaat), `${k.waarde} in ${k.citaat}`);
     if (verwacht[k.bron.soort]) assert.equal(k.zekerheid.regel, verwacht[k.bron.soort]);
+  }
+});
+
+test('de controles van het oude systeem keuren dezelfde citaten en waarden goed', async () => {
+  const oud = laadCorpus(RUW);
+  for (const casus of ['zaaksysteem', 'bag']) {
+    const d = await meet(dossierVan(casus));
+    for (const k of plekken(d).filter((p) => p.status === 'voorgesteld').flatMap((p) => [p, ...p.alternatieven])) {
+      assert.equal(oudCitaat(oud, k.citaat, { bronId: k.bron.id }).gevonden, true, `${k.bron.id}: ${k.citaat}`);
+      assert.ok(oudeWaarde(k.waarde, k.citaat), `${k.waarde} in ${k.citaat}`);
+    }
+    assert.doesNotMatch(JSON.stringify(d), /"(svb|atlas)/i);
   }
 });
 
@@ -157,6 +173,9 @@ test('grootheidVan werkt ook zonder plek-id, en raadt niet bij twee verschillend
   assert.equal(grootheidVan(eis, { id: 'x#1', lid: 0, label: 'percentage' }), 'beschikbaarheid');
   assert.equal(grootheidVan(eis, { id: 'x#2', lid: 0, label: 'percentage' }), null);
   assert.equal(grootheidVan(eis, { lid: 0, label: 'percentage' }), null);
+  // Telde de nummering een marker mee die wij niet kennen, dan wijst #2 niet naar een andere plek maar nergens heen.
+  const verschoven = { tekst: ['Storingsdienst: [INVULLEN]. De helpdesk is bereikbaar van [INVULLEN: tijden] en rapporteert met [INVULLEN: frequentie].'] };
+  assert.equal(grootheidVan(verschoven, { id: 'x#2', lid: 0, label: 'tijden' }), null);
   assert.equal(grootheidVan({ tekst: ['Helpdesk op werkdagen van [INVULLEN: tijden].'] }, { lid: 0, label: 'tijden' }), 'helpdesktijden');
   assert.equal(new Set(MEETREGELS.map((m) => m.id)).size, MEETREGELS.length);
 });

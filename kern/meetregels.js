@@ -194,14 +194,16 @@ const meetregel = (id) => MEETREGELS.find((m) => m.id === id);
 const regelBij = (ctx) => (NIET_UIT_BRONNEN.some((t) => t(ctx)) ? undefined : MEETREGELS.find((m) => m.herken(ctx)));
 
 // Alle markers van een lid, en welke daarvan bij deze plek kunnen horen. Met een plek-id ('<eisId>#<n>',
-// genummerd in tekstvolgorde) is dat er precies één; zonder id alle markers met hetzelfde label.
+// genummerd in tekstvolgorde) is dat er precies één, mits het label klopt (anders geen: de nummering is dan
+// niet de onze); zonder id alle markers met hetzelfde label.
 function markersVan(eis, plek) {
   const lid = String(eis.tekst[plek.lid] ?? '');
   const alle = [...lid.matchAll(MARKER)];
   const nr = Number(/#(\d+)$/.exec(plek.id ?? '')?.[1]);
   const eerder = eis.tekst.slice(0, plek.lid).reduce((n, t) => n + [...String(t).matchAll(MARKER)].length, 0);
   const een = alle[nr - eerder - 1];
-  return { lid, markers: een ? [een] : alle.filter((m) => m[1].trim() === plek.label) };
+  const zelfde = (m) => m[1].trim() === plek.label;
+  return { lid, markers: Number.isInteger(nr) ? [een].filter((m) => m && zelfde(m)) : alle.filter(zelfde) };
 }
 
 /**
