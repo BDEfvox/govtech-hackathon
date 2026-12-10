@@ -245,18 +245,18 @@
     var i = invoer(state), t = ts(state), k = i.body ? sleutelVan(i.body) : '', h = '';
     var eigenApi = apiAdres() !== STANDAARD_API ? ' <span class="r-klein">(via ' + esc(apiAdres()) + ')</span>' : '';
     if (t) {
-      if (t.bron === 'opname') h += '<div class="ts-balk"><p>Opname van een eerdere live run (' + esc(datumNl(t.opgenomen)) + ') voor dit voorbeeld; geen live run.</p></div>';
-      if (t.uitkomst.mock) h += '<div class="ts-balk"><p>Testdata (mock): geen echte uitvoer van een taalmodel.</p></div>';
+      if (t.bron === 'opname') h += '<div class="melding melding--waarschuwing ts-balk"><p>Opname van een eerdere live run (' + esc(datumNl(t.opgenomen)) + ') voor dit voorbeeld; geen live run.</p></div>';
+      if (t.uitkomst.mock) h += '<div class="melding melding--waarschuwing ts-balk"><p>Testdata (mock): geen echte uitvoer van een taalmodel.</p></div>';
     }
     if (k && bezig[k]) h += '<p class="ts-bezig">Tenderspecifieke eisen worden opgesteld&hellip; <span class="r-klein">dit duurt meestal 30 tot 90 seconden; u kunt gewoon verder.</span>' + eigenApi + '</p>';
     else if (k && fouten[k] && kort) h += '<p class="ts-foutkort">Tenderspecifieke eisen: ophalen mislukt. ' + knop('ts-naar', 'Bekijk de melding', '', 'link') + '</p>';
     else if (k && fouten[k]) {
       var o = opnameVan(state);
-      h += '<div class="ts-fout" role="alert"><p>' + esc(fouten[k]) + eigenApi + '</p><p>' + knop('ts-opnieuw', 'Opnieuw proberen') +
+      h += '<div class="melding melding--fout ts-fout" role="alert"><p>' + esc(fouten[k]) + eigenApi + '</p><p>' + knop('ts-opnieuw', 'Opnieuw proberen') +
         (o && !(t && t.bron === 'opname') ? ' ' + knop('ts-opname', 'Toon opname van ' + datumNl(o.opgenomen)) : '') + '</p></div>';
     } else if (t && t.bron === 'opname' && k && t.sleutel === k) h += '<p>' + knop('ts-opnieuw', 'Nu live opstellen') + ' <span class="r-klein">Uw keuzes bij de opname vervallen dan.</span></p>';
     if (t && t.sleutel !== k && !(k && bezig[k])) {
-      h += '<div class="ts-verouderd"><p>Uw invoer is gewijzigd sinds deze eisen zijn opgesteld.' +
+      h += '<div class="melding melding--waarschuwing ts-verouderd"><p>Uw invoer is gewijzigd sinds deze eisen zijn opgesteld.' +
         (i.body ? ' ' + knop('ts-opnieuw', 'Opnieuw opstellen') + ' <span class="r-klein">Uw keuzes bij deze voorstellen vervallen dan.</span>' : '') + '</p></div>';
     }
     return h;
@@ -281,7 +281,7 @@
   }
   function vinkje(s) { return s && s.gecontroleerd === true ? ' <span class="ts-ok"><span aria-hidden="true">&#10003;</span> letterlijk gecontroleerd</span>' : ''; }
   function hoeHtml(e) {
-    var h = '<details class="ts-hoe"><summary>Hoe opgesteld</summary><ol>';
+    var h = '<details class="uitklap ts-hoe"><summary>Hoe opgesteld</summary><ol>';
     lijst(e.stappen).forEach(function (s) {
       h += '<li><strong>' + esc(s.label || s.id) + '</strong>';
       if (s.id === 'sjabloon') h += ': ' + esc(s.titel || 'geen vaste eis als voorbeeld');
@@ -320,7 +320,7 @@
   }
   function voetHtml(u) {
     var h = '', af = lijst(u.afgevallen), v = u.verbruik || {}, m = u.model || {};
-    if (af.length) h += '<details class="ts-afgevallen"><summary>Niet opgenomen (' + af.length + ')</summary><ul>' + af.map(function (x) { return '<li><strong>' + esc(x.titel) + '</strong>: ' + esc(x.reden) + '</li>'; }).join('') + '</ul></details>';
+    if (af.length) h += '<details class="uitklap ts-afgevallen"><summary>Niet opgenomen (' + af.length + ')</summary><ul>' + af.map(function (x) { return '<li><strong>' + esc(x.titel) + '</strong>: ' + esc(x.reden) + '</li>'; }).join('') + '</ul></details>';
     var delen = ['Model: ' + (m.chat || 'onbekend') + ', controle: ' + (m.signaal || 'onbekend')];
     if (v.chatAanroepen != null) delen.push(v.chatAanroepen + ' aanroepen taalmodel, ' + (v.metisAanroepen || 0) + ' Metis');
     if (v.energieWh != null) delen.push(String(v.energieWh).replace('.', ',') + ' Wh');
