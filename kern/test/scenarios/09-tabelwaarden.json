@@ -1,0 +1,468 @@
+{
+ "groep": "tabelwaarden",
+ "titel": "Vaste K en D per tendersoort",
+ "dekt": "de waarden in de tabel per tendersoort die de controlerapporten fout noemen en die het niveau of het streefniveau veranderen (d-per-gegevenssoort.md hoofdstuk 3, k-per-tendersoort.md \"de vier FOUT-gevallen\"). ict-zaak staat bij N17 en de verzwaring voor WOZ bij R20, beide als besluit van de eigenaar. De tien D-fouten zonder gevolg voor het niveau staan in niet-opgenomen.md.",
+ "scenarios": [
+  {
+   "id": "T01",
+   "naam": "De tendersoort ict-burgerzaken heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ict-burgerzaken",
+    "gegevenssoorten": []
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:207",
+     "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:207",
+     "waarom": "Met D3 is de eis 3 (nu 3)."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 4,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:207",
+     "waarom": "Met D3 is het streefniveau 4 (nu 3)."
+    }
+   ],
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+  },
+  {
+   "id": "T02",
+   "naam": "De tendersoort ict-m365 heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ict-m365",
+    "gegevenssoorten": []
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:208",
+     "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:208",
+     "waarom": "Met D3 is de eis 3 (nu 3)."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 4,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:208",
+     "waarom": "Met D3 is het streefniveau 4 (nu 3)."
+    }
+   ],
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+  },
+  {
+   "id": "T03",
+   "naam": "De tendersoort ict-iam heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ict-iam",
+    "gegevenssoorten": []
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:209",
+     "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:209",
+     "waarom": "Met D3 is de eis 3 (nu 3)."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 4,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:209",
+     "waarom": "Met D3 is het streefniveau 4 (nu 3)."
+    }
+   ],
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+  },
+  {
+   "id": "T04",
+   "naam": "De tendersoort ict-integratie heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ict-integratie",
+    "gegevenssoorten": []
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:210",
+     "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:210",
+     "waarom": "Met D3 is de eis 3 (nu 3)."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 4,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:210",
+     "waarom": "Met D3 is het streefniveau 4 (nu 3)."
+    }
+   ],
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+  },
+  {
+   "id": "T05",
+   "naam": "De tendersoort soc-leerlingenvervoer heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "soc-leerlingenvervoer",
+    "gegevenssoorten": []
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:211",
+     "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:211",
+     "waarom": "Met D3 is de eis 3 (nu 2)."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:211",
+     "waarom": "Met D3 is het streefniveau 3 (nu 2)."
+    }
+   ],
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+  },
+  {
+   "id": "T06",
+   "naam": "De tendersoort soc-wmo-vervoer heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "soc-wmo-vervoer",
+    "gegevenssoorten": []
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:212",
+     "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:212",
+     "waarom": "Met D3 is de eis 3 (nu 2)."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:212",
+     "waarom": "Met D3 is het streefniveau 3 (nu 2)."
+    }
+   ],
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+  },
+  {
+   "id": "T07",
+   "naam": "De tendersoort fys-woz heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "fys-woz",
+    "gegevenssoorten": []
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:213",
+     "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:213",
+     "waarom": "Met D3 is de eis 3 (nu 2)."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:213",
+     "waarom": "Met D3 is het streefniveau 3 (nu 2)."
+    }
+   ],
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+  },
+  {
+   "id": "T08",
+   "naam": "De tendersoort ws-belasting heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ws-belasting",
+    "gegevenssoorten": []
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:214",
+     "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:214",
+     "waarom": "Met D3 is de eis 3 (nu 2)."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:214",
+     "waarom": "Met D3 is het streefniveau 3 (nu 2)."
+    }
+   ],
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+  },
+  {
+   "id": "T09",
+   "naam": "De tendersoort vei-crisis heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "vei-crisis",
+    "gegevenssoorten": []
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:215",
+     "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:215",
+     "waarom": "Met D3 is de eis 3 (nu 3)."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 4,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:215",
+     "waarom": "Met D3 is het streefniveau 4 (nu 3)."
+    }
+   ],
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+  },
+  {
+   "id": "T10",
+   "naam": "De tendersoort rijk-onderwijs heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "rijk-onderwijs",
+    "gegevenssoorten": []
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:216",
+     "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:216",
+     "waarom": "Met D3 is de eis 3 (nu 2)."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 4,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:216",
+     "waarom": "Met D3 is het streefniveau 4 (nu 2)."
+    }
+   ],
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+  },
+  {
+   "id": "T11",
+   "naam": "De tendersoort rijk-statistiek heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "rijk-statistiek",
+    "gegevenssoorten": []
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:217",
+     "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:217",
+     "waarom": "Met D3 is de eis 3 (nu 2)."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:217",
+     "waarom": "Met D3 is het streefniveau 3 (nu 2)."
+    }
+   ],
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+  },
+  {
+   "id": "T12",
+   "naam": "De tendersoort ws-scada heeft gegevensklasse D3, ook als de ambtenaar niets aanvinkt",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ws-scada",
+    "gegevenssoorten": []
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:218",
+     "waarom": "De vaste D van deze soort hoort 3 te zijn; de tabel zegt 2."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:218",
+     "waarom": "Met D3 is de eis 3 (nu 3)."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 4,
+     "vindplaats": "docs/controles/d-per-gegevenssoort.md:218",
+     "waarom": "Met D3 is het streefniveau 4 (nu 3)."
+    }
+   ],
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:200-218 (hoofdstuk 3, fout met gevolg voor het niveau)"
+  },
+  {
+   "id": "T13",
+   "naam": "Meldkamersystemen (vei-crisis) zijn K4: geen uur zonder",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "vei-crisis",
+    "gegevenssoorten": []
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.K",
+     "is": 4,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:40; docs/controles/k-per-tendersoort.md:151-165",
+     "waarom": "Het anker bij K4 noemt meldkamer 112; de tabel geeft de enige soort met meldkamersystemen K3."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 4,
+     "vindplaats": "docs/controles/k-per-tendersoort.md:163",
+     "waarom": "K4 geeft streefniveau 4; de eis blijft 3."
+    }
+   ],
+   "bevinding": "docs/controles/k-per-tendersoort.md:151-165 (fout 1)"
+  },
+  {
+   "id": "T14",
+   "naam": "SCADA en telemetrie waterbeheer (ws-scada) zijn K4, gelijk aan sluizen en kunstwerken",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ws-scada",
+    "gegevenssoorten": []
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.K",
+     "is": 4,
+     "vindplaats": "docs/controles/k-per-tendersoort.md:167-180",
+     "waarom": "Zelfde vitale proces als rijk-rws-ot (K4); de tabel geeft K3."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 4,
+     "vindplaats": "docs/controles/k-per-tendersoort.md:178",
+     "waarom": "K4 geeft streefniveau 4; de eis blijft 3."
+    }
+   ],
+   "bevinding": "docs/controles/k-per-tendersoort.md:167-180 (fout 2)"
+  },
+  {
+   "id": "T15",
+   "naam": "Uitkeringsuitvoering (rijk-uitkeringen): K3 of K4?",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "rijk-uitkeringen",
+    "gegevenssoorten": []
+   },
+   "status": "besluit-eigenaar",
+   "toelichting": "Het anker in de matrixtekst noemt \"betalingen uitkeringen\" bij K4; de tabel geeft K3 en het controlerapport noemt K3 inhoudelijk goed te verdedigen. Voor eis en streefniveau maakt het geen verschil (3 en 4).",
+   "lezingen": [
+    {
+     "naam": "A: K4, zoals het anker zegt",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:40; docs/controles/k-per-tendersoort.md:182-187",
+     "verwacht": [
+      {
+       "meet": "niveau.K",
+       "is": 4,
+       "vindplaats": "seal-formule/MATRIX-K-D.md:40",
+       "waarom": "Betalingen uitkeringen staan als voorbeeld bij K4."
+      }
+     ]
+    },
+    {
+     "naam": "B: K3, zoals de tabel zegt",
+     "vindplaats": "seal-formule/kd-per-soort.yaml:100; docs/controles/k-per-tendersoort.md:195",
+     "verwacht": [
+      {
+       "meet": "niveau.K",
+       "is": 3,
+       "vindplaats": "docs/controles/k-per-tendersoort.md:195",
+       "waarom": "Uitkeringen worden in batches betaald; K3 is inhoudelijk te verdedigen."
+      }
+     ]
+    }
+   ],
+   "bevinding": "docs/controles/k-per-tendersoort.md:182-195 (fout 3)"
+  }
+ ]
+}

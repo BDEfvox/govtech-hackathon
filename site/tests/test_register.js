@@ -1,11 +1,9 @@
 'use strict';
 // Verantwoordingsregister (bonus C6): js/register.js.
 var assert = require('assert');
-var path = require('path');
-['selectieregels', 'selectie', 'kantoor', 'register'].forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
-var CS = globalThis.CS, R = CS.register, K = CS.kantoor, S = CS.selectie;
-var n = 0;
-function test(naam, f) { f(); n++; console.log('ok: ' + naam); }
+var H = require('./hulp');
+var CS = H.laad(['hulp', 'selectieregels', 'selectie', 'kantoor', 'register']), R = CS.register, K = CS.kantoor, S = CS.selectie;
+var test = H.test;
 var NU = '2026-12-10T09:00:00Z';
 
 function casus(org, tender, niveau, voorstel, kantoor) {
@@ -81,4 +79,4 @@ test('export is geldige JSON met rapportages en de waarschuwing', function () {
   assert.strictEqual(j.soort, 'verantwoordingsregister');
   assert.ok(j.rapportages.bestuur && /geen juridisch advies/.test(j.let_op));
 });
-console.log(n + ' tests geslaagd');
+H.klaar('test_register');

@@ -54,9 +54,9 @@ def lees_log(data_dir=None):
         return [json.loads(r) for r in f if r.strip()]
 
 
-def _voeg_toe(rec, data_dir=None):
+def _voeg_toe(rec, data_dir=None, tijd=None):
     log = lees_log(data_dir)
-    rec = dict(rec, nr=len(log) + 1, tijd=_nu(), vorige_hash=log[-1]['hash'] if log else GENESIS)
+    rec = dict(rec, nr=len(log) + 1, tijd=tijd or _nu(), vorige_hash=log[-1]['hash'] if log else GENESIS)
     rec['hash'] = hash_van(rec)
     pad = _pad(data_dir, 'besluiten.jsonl')
     os.makedirs(os.path.dirname(pad), exist_ok=True)
@@ -100,12 +100,7 @@ def _nieuwe_versie(overlay, datum):
     return '%s.%d' % (datum, n)
 
 
-def huidige_versie(data_dir=None):
-    v = laad_overlay(data_dir)['versies']
-    return v[-1]['versie'] if v else None
-
-
-def beoordeel(voorstel, besluit, naam, rol, reden, actie=None, tekst=None, eisen=None, data_dir=None):
+def beoordeel(voorstel, besluit, naam, rol, reden, actie=None, tekst=None, eisen=None, data_dir=None, tijd=None):
     """Jurist-besluit. besluit: goedgekeurd|afgekeurd. Bij goedkeuring is actie verplicht; bij wijzig/nieuw ook tekst."""
     if besluit not in ('goedgekeurd', 'afgekeurd'):
         raise BesluitFout('Besluit moet goedgekeurd of afgekeurd zijn.')
@@ -126,7 +121,7 @@ def beoordeel(voorstel, besluit, naam, rol, reden, actie=None, tekst=None, eisen
     doel = list(eisen) if eisen else [g['eis'] for g in voorstel.get('geraakte_eisen', []) if g['sterkte'] in ('artikel', 'wet', 'ambtenaar')]
     rec = _voeg_toe({'type': 'jurist-besluit', 'voorstel': voorstel['id'], 'besluit': besluit, 'actie': actie,
                      'tekst': tekst, 'eisen': doel, 'naam': naam.strip(), 'rol': rol.strip(), 'reden': reden.strip()},
-                    data_dir)
+                    data_dir, tijd=tijd)
     if besluit == 'goedgekeurd' and actie != 'geen-gevolg':
         overlay = laad_overlay(data_dir)
         datum = rec['tijd'][:10]

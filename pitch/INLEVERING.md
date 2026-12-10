@@ -1,25 +1,44 @@
 # Inlevering Alkemio (deadline do 10 dec 2026, 14:00)
 
-## Checklist (uit de officiële brief, "Wat lever je op?")
-- [ ] Werkende tool: SEAL-niveau + scope -> gerichte eisenset (`site/`, ingang "Ik weet het niveau al" + formule-ingang)
-- [ ] Eisenbibliotheek + selectieregels als losse configuratie met tests (`contracten/regels/eisen.yaml`, `selectie.yaml`, `test_selectie.py`)
-- [ ] Minstens twee casussen van verschillende omvang uitgewerkt (`contracten/casussen/`: BAG Purmerend, GGD HN, Amsterdam hosting)
-- [ ] Testgeval "zelfde SEAL, andere scope, andere eisenset" (BAG 66 vs GGD 62, verschillende eisen) aanwezig in tests
-- [ ] Broncode open source op GitHub: repo **openbaar**, LICENSE in root, README
-- [ ] Pitch max 3 min (`PITCHTEKST.md`) en deck max 10 dia's (export PDF)
-- [ ] Inzending via Alkemio met link naar de code
-- [ ] Grep op Alkemio-only inhoud vlak voor openbaar maken (alleen verwijzingen toegestaan)
-- [ ] Commentaar "kritiekronde" uit tests weg (stond in startrepo-notities)
+Stand 10 dec 2026, nacht. Volgorde: eerst wat de inzending geldig maakt, dan wat hem sterker maakt.
 
-## Tekst voor het Alkemio-formulier (plakklaar)
+## A. Alleen Octavian (kan geen agent doen)
 
-**Titel:** Uitvalimpact als ingang: van inkoopvraag naar SEAL-niveau en gerichte eisenset
+| # | Wat | Hoe | Uiterlijk |
+|---|---|---|---|
+| A1 | Open PR's die de inzending dragen mergen | **Gedaan op 10 dec, 08:47:** alle open PR's staan op `main` (in één keer, via PR 74). Was: GitHub → Pull requests, in deze volgorde: PR 51 (eisendatabase met openbare bron), PR 46 (demo-site in `demo/`), PR 52 (gebruikerstest), PR 49 (jurytoets en differentiatie, bevat PR 43), PR 41 (deck). Alles staat als concept; eerst "Ready for review", dan "Merge". Draai daarna B1. | 11:00 |
+| A2 | Repo **openbaar** maken (Moet-criterium M5) | github.com/BDEfvox/govtech-hackathon → Settings → General → Danger Zone → Change visibility → Public. Pas ná de controle in B4. | 12:00 |
+| A3 | Teamnaam en naam teamgenoot invullen | In het deck (dia 1 en 10: `[Teamnaam]`, `[teamgenoot]`) en in het Alkemio-formulier. | 12:00 |
+| A4 | Demo-opname (optioneel, dia 5) | Schermopname van 60 seconden van de demo: organisatie kiezen → uitbesteding → SEAL-niveau → eisen → printrapport. | 12:30 |
+| A5 | Deck exporteren als PDF | Deck-artifact → Delen → PDF. Max 10 dia's. | 13:00 |
+| A6 | Inzending versturen | Alkemio → challenge 2 → formulier: tekst uit C, link naar repo, PDF van het deck. | 13:30 |
+| A7 | 2-3 rapporten printen om uit te delen | Uit de demo: Den Haag zaaksysteem, BAG Purmerend, GGD Hollands Noorden. | voor de pitch |
 
-**Korte omschrijving (±80 woorden):**
-Inkopers weten niet welk soevereiniteitsniveau bij hun aanbesteding hoort: 0 van 75.758 TenderNed-aanbestedingen noemt een SEAL-niveau. Onze tool vraagt wat er gebeurt als de leverancier morgen stopt, rekent met vaste, toetsbare regels een SEAL-profiel per doel uit het EU Cloud Sovereignty Framework uit, en stelt daar een gerichte eisenset bij samen. Elke eis heeft een openbare bron, elke weggevallen eis een reden. Geen taalmodel beslist; een jurist keurt regelwijzigingen goed. Gedemonstreerd op BAG Purmerend, GGD Hollands Noorden en Amsterdam hosting.
+## B. Controle vóór openbaar maken (agent kan dit voorbereiden, Octavian beslist)
+
+- [x] B1 Tests groen op main: `./toets.sh --doorklik --schermen` (één commando voor alles; vraagt `pip install pyyaml python-docx openpyxl pytest`). Stand 10 dec 08:55 op `main` (`8dddd91`): groen, ook in de CI.
+- [x] B2 README noemt hoe je de demo opent (`demo/dist/index.html` en `site/dist/index.html`, geen server). Staat onder "Snel starten".
+- [ ] B3 LICENSE (MIT) en LICENSE-docs (CC BY 4.0) in de root. Staat er.
+- [ ] B4 Geen Alkemio-only inhoud: `grep -rli "kadernota\|eisenbibliotheek" .` mag alleen verwijzingen geven, geen inhoud. Stand 10 dec 08:55 op `main`: alleen verwijzingen en het eigen woord "eisenbibliotheek" voor `contracten/regels/eisen.yaml`.
+- [ ] B5 Geen persoonsgegevens of sleutels: `grep -rniE "api[_-]?key|secret|token=|@icloud|@gmail" .` Stand 10 dec 08:55 op `main`: geen sleutels, geen privé-mailadressen en geen `.env`-bestand in git; de treffers zijn woorden in code en documentatie.
+- [ ] B6 Disclaimer "concept, geen juridisch advies" in README en rapport. Staat er.
+
+## C. Tekst voor het Alkemio-formulier (plakklaar)
+
+**Titel:** Van inkoopvraag naar SEAL-niveau en gerichte eisenset, in de huisstijl van je eigen organisatie
+
+**Korte omschrijving (±90 woorden):**
+Inkopers weten niet welk soevereiniteitsniveau bij hun aanbesteding hoort: 0 van 75.758 TenderNed-aankondigingen noemt een SEAL-niveau. Bij ons kiest een ambtenaar de organisatie en wat er wordt uitbesteed. Vaste, toetsbare regels stellen het SEAL-niveau voor (kritikaliteit K1-K4 × gegevens D1-D4 en de soort inkoop) en kiezen een gerichte eisenset uit 141 eisen. Elke eis heeft een bron, elke eis die afvalt een reden. Uitvoer: een printbaar rapport en Word-sjabloon in de huisstijl van de gemeente. Geen taalmodel beslist. Gedemonstreerd op vier casussen, waaronder BAG Purmerend en GGD Hollands Noorden: zelfde SEAL-2, andere scope, andere set.
 
 **Link naar de code:** https://github.com/BDEfvox/govtech-hackathon
 
-**Team:** Octavian + teamgenoot (namen invullen)
+**Team:** [Teamnaam] — Octavian, [teamgenoot]
 
 **Disclaimer:** Concept, opgesteld met hulp van AI. Niet getoetst door een inkoopdeskundige of jurist. Geen juridisch advies.
+
+## D. Waar de jury het bewijs vindt
+
+- Toets per jurycriterium: `docs/JURYTOETS.md`
+- Waarin we verschillen: `docs/DIFFERENTIATIE.md`
+- Regels zonder interface: `contracten/regels/` (`eisen.yaml`, `selectie.yaml`, `selecteer.py`, tests)
+- Casussen: `contracten/casussen/` (.md en .docx)

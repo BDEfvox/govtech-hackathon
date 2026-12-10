@@ -1,109 +1,107 @@
 // Terugkoppeling naar "het Kantoor": de ambtenaar haalt een eis weg of voegt een eis toe; het Kantoor (juristen) kijkt dat na.
 // Pure functies, geen DOM en geen opslag. De wachtrij is een lijst; elke functie geeft een nieuwe lijst terug.
 (function (root) {
-  var CS = root.CS = root.CS || {};
-  var STATUS = 'bij het Kantoor';
-  var KEUZES = { tender: 'Alleen voor deze tender', systeemfout: 'Fout van het systeem' };
-  var REDEN_BLOKKADE = 'Downloaden en afdrukken kan zodra het Kantoor elke toegevoegde eis op rechtmatigheid heeft beoordeeld.';
+  const CS = root.CS = root.CS || {};
+  const STATUS = 'bij het Kantoor';
+  const KEUZES = { tender: 'Alleen voor deze tender', systeemfout: 'Fout van het systeem' };
+  const REDEN_BLOKKADE = 'Downloaden en afdrukken kan zodra het Kantoor elke toegevoegde eis op rechtmatigheid heeft beoordeeld.';
+  const { lijst } = CS.hulp;
+  const tekst = (x) => String(x ?? '').trim();
+  const context = (c) => ({
+    tendersoort: tekst(c?.tendersoort), organisatie: tekst(c?.organisatie), sealNiveau: c?.sealNiveau ?? '',
+    richtlijnen: tekst(c?.richtlijnen)
+  });
+  const fout = (wachtrij, melding) => ({ ok: false, fout: melding, wachtrij });
 
-  function tekst(x) { return String(x == null ? '' : x).trim(); }
-  function lijst(w) { return Array.isArray(w) ? w : []; }
-  function context(c) {
-    c = c || {};
-    return { tendersoort: tekst(c.tendersoort), organisatie: tekst(c.organisatie), sealNiveau: c.sealNiveau == null ? '' : c.sealNiveau, richtlijnen: tekst(c.richtlijnen) };
-  }
-  function tijdstip(o) { return o && o.nu ? String(o.nu) : new Date().toISOString(); }
-  function nieuwId(w, o) {
-    var hoogste = 0;
-    w.forEach(function (x) { var m = /^w-(\d+)$/.exec(x.id || ''); if (m) hoogste = Math.max(hoogste, Number(m[1])); });
-    return 'w-' + (hoogste + 1);
-  }
-  function fout(w, t) { return { ok: false, fout: t, wachtrij: w }; }
   // Keuze en toelichting zijn altijd verplicht. Geeft een foutmelding of ''.
   function controleer(inv) {
-    if (!inv || !KEUZES[inv.keuze]) return 'Kies eerst: "' + KEUZES.tender + '" of "' + KEUZES.systeemfout + '".';
+    if (!KEUZES[inv.keuze]) return `Kies eerst: "${KEUZES.tender}" of "${KEUZES.systeemfout}".`;
     if (!tekst(inv.toelichting)) return 'Schrijf een korte toelichting.';
     return '';
   }
-  function maak(w, soort, inv, extra, o) {
-    var x = { id: nieuwId(w, o), soort: soort, plusmin: soort === 'toevoegen' ? '+' : '-', keuze: inv.keuze, keuzeTekst: KEUZES[inv.keuze],
-      toelichting: tekst(inv.toelichting) };
-    Object.keys(extra).forEach(function (k) { x[k] = extra[k]; });
-    var c = context(inv.context);
-    x.tendersoort = c.tendersoort; x.organisatie = c.organisatie; x.sealNiveau = c.sealNiveau;
-    x.tijdstip = tijdstip(o); x.status = STATUS;
-    return x;
+
+  // Zet een nieuwe wijziging achteraan een kopie van de wachtrij. eigen: de velden die bij deze soort horen.
+  function dien(w, soort, inv, eigen, opties) {
+    const melding = controleer(inv);
+    if (melding) return fout(w, melding);
+    const hoogste = Math.max(0, ...w.map((x) => Number(/^w-(\d+)$/.exec(x.id || '')?.[1] ?? 0)));
+    const { tendersoort, organisatie, sealNiveau } = context(inv.context);
+    const wijziging = {
+      id: 'w-' + (hoogste + 1), soort, plusmin: soort === 'toevoegen' ? '+' : '-',
+      keuze: inv.keuze, keuzeTekst: KEUZES[inv.keuze], toelichting: tekst(inv.toelichting),
+      ...eigen, tendersoort, organisatie, sealNiveau,
+      tijdstip: opties?.nu ? String(opties.nu) : new Date().toISOString(), status: STATUS
+    };
+    w.push(wijziging);
+    return { ok: true, wachtrij: w, wijziging };
   }
 
   // inv: { eisId, titel, wettelijk, keuze, toelichting, context }
-  function weghalen(wachtrij, inv, o) {
-    var w = lijst(wachtrij).slice();
-    if (!inv || !tekst(inv.eisId)) return fout(w, 'Deze eis is niet bekend.');
+  function weghalen(wachtrij, inv, opties) {
+    const w = [...lijst(wachtrij)];
+    if (!tekst(inv?.eisId)) return fout(w, 'Deze eis is niet bekend.');
     if (inv.wettelijk) return fout(w, 'Deze eis volgt uit de wet en kan niet weg.');
-    if (w.some(function (x) { return x.soort === 'weghalen' && x.eisId === inv.eisId; })) return fout(w, 'Deze eis ligt al bij het Kantoor.');
-    var f = controleer(inv);
-    if (f) return fout(w, f);
-    var x = maak(w, 'weghalen', inv, { eisId: inv.eisId, titel: tekst(inv.titel) }, o);
-    w.push(x);
-    return { ok: true, wachtrij: w, wijziging: x };
+    if (w.some((x) => x.soort === 'weghalen' && x.eisId === inv.eisId)) return fout(w, 'Deze eis ligt al bij het Kantoor.');
+    return dien(w, 'weghalen', inv, { eisId: inv.eisId, titel: tekst(inv.titel) }, opties);
   }
   // inv: { titel, tekst, keuze, toelichting, context }
-  function toevoegen(wachtrij, inv, o) {
-    var w = lijst(wachtrij).slice();
-    if (!inv || !tekst(inv.titel)) return fout(w, 'Geef de eis een titel.');
+  function toevoegen(wachtrij, inv, opties) {
+    const w = [...lijst(wachtrij)];
+    const titel = tekst(inv?.titel);
+    if (!titel) return fout(w, 'Geef de eis een titel.');
     if (!tekst(inv.tekst)) return fout(w, 'Schrijf de tekst van de eis.');
-    var f = controleer(inv);
-    if (f) return fout(w, f);
-    var x = maak(w, 'toevoegen', inv, { eisId: null, nieuweEis: { titel: tekst(inv.titel), tekst: tekst(inv.tekst) }, titel: tekst(inv.titel) }, o);
-    w.push(x);
-    return { ok: true, wachtrij: w, wijziging: x };
+    return dien(w, 'toevoegen', inv, { eisId: null, nieuweEis: { titel, tekst: tekst(inv.tekst) }, titel }, opties);
   }
   // Zet een weggehaalde eis terug, of neemt een toegevoegde eis terug: de wijziging verdwijnt uit de wachtrij.
   function terugzetten(wachtrij, wijzigingId) {
-    var w = lijst(wachtrij);
-    var rest = w.filter(function (x) { return x.id !== wijzigingId; });
-    if (rest.length === w.length) return fout(w.slice(), 'Deze wijziging is niet gevonden.');
+    const w = lijst(wachtrij);
+    const rest = w.filter((x) => x.id !== wijzigingId);
+    if (rest.length === w.length) return fout([...w], 'Deze wijziging is niet gevonden.');
     return { ok: true, wachtrij: rest };
   }
-  function openstaand(wachtrij) { return lijst(wachtrij).filter(function (x) { return x && x.status === STATUS; }); }
-  function aantal(wachtrij) { return openstaand(wachtrij).length; }
-  function weggehaald(wachtrij, eisId) { return openstaand(wachtrij).filter(function (x) { return x.soort === 'weghalen' && x.eisId === eisId; })[0] || null; }
-  function toegevoegd(wachtrij) { return openstaand(wachtrij).filter(function (x) { return x.soort === 'toevoegen'; }); }
+
+  const openstaand = (wachtrij) => lijst(wachtrij).filter((x) => x?.status === STATUS);
+  const aantal = (wachtrij) => openstaand(wachtrij).length;
+  const weggehaald = (wachtrij, eisId) => openstaand(wachtrij).find((x) => x.soort === 'weghalen' && x.eisId === eisId) || null;
+  const toegevoegd = (wachtrij) => openstaand(wachtrij).filter((x) => x.soort === 'toevoegen');
+
   // Status uit het Kantoor (js/kantoor-status.js, gegenereerd door Wetwacht). Zonder dat bestand: leeg.
-  function kStatus(st) { return st || root.CS.kantoorStatus || { eisen: {}, terugkoppelingen: {} }; }
-  function terugkoppelingId(x) { return tekst(x && x.tijdstip) + '#' + tekst(x && x.id); }
+  const kStatus = (st) => st || root.CS.kantoorStatus || { eisen: {}, terugkoppelingen: {} };
+  const terugkoppelingId = (x) => tekst(x?.tijdstip) + '#' + tekst(x?.id);
   // 'goedgekeurd', 'afgekeurd', 'open' of '' (nog niet bij Wetwacht aangekomen).
-  function statusVan(x, st) { var t = (kStatus(st).terugkoppelingen || {})[terugkoppelingId(x)]; return t ? t.status : ''; }
+  function statusVan(x, st) {
+    const t = kStatus(st).terugkoppelingen?.[terugkoppelingId(x)];
+    return t ? t.status : '';
+  }
   // Ligt er voor deze eis een open voorstel bij het Kantoor (wet/rechtspraak of ambtenaar)?
   function eisOpen(eisId, st) {
-    var e = (kStatus(st).eisen || {})[eisId], o = e && e.open;
-    return !!o && ((o.wet || 0) + (o.ambtenaar || 0)) > 0;
+    const open = kStatus(st).eisen?.[eisId]?.open;
+    return !!open && (open.wet || 0) + (open.ambtenaar || 0) > 0;
   }
+  // Alleen een zelf toegevoegde eis is nog niet op rechtmatigheid beoordeeld. Een weggehaalde eis laat alleen
+  // goedgekeurde eisen over en blokkeert dus niet; de wettelijke ondergrens is niet weg te halen.
+  // Een toegevoegde eis die het Kantoor heeft goedgekeurd blokkeert niet meer; afgekeurd of nog open wel.
   function magDownloaden(wachtrij, st) {
-    // Alleen een zelf toegevoegde eis is nog niet op rechtmatigheid beoordeeld. Een weggehaalde eis laat alleen
-    // goedgekeurde eisen over en blokkeert dus niet; de wettelijke ondergrens is niet weg te halen.
-    // Een toegevoegde eis die het Kantoor heeft goedgekeurd blokkeert niet meer; afgekeurd of nog open wel.
-    var n = toegevoegd(wachtrij).filter(function (x) { return statusVan(x, st) !== 'goedgekeurd'; }).length;
+    const n = toegevoegd(wachtrij).filter((x) => statusVan(x, st) !== 'goedgekeurd').length;
     return n ? { mag: false, reden: REDEN_BLOKKADE, aantal: n } : { mag: true, reden: '', aantal: 0 };
   }
+
   function exportJson(wachtrij, ctx) {
-    var c = context(ctx);
+    const { tendersoort, organisatie, sealNiveau, richtlijnen } = context(ctx);
     return JSON.stringify({
-      soort: 'terugkoppeling voor het Kantoor', versie: 1, tendersoort: c.tendersoort, organisatie: c.organisatie, sealNiveau: c.sealNiveau,
-      richtlijnen: tekst(c.richtlijnen), aantal: aantal(wachtrij), wijzigingen: lijst(wachtrij)
+      soort: 'terugkoppeling voor het Kantoor', versie: 1, tendersoort, organisatie, sealNiveau, richtlijnen,
+      aantal: aantal(wachtrij), wijzigingen: lijst(wachtrij)
     }, null, 2);
   }
   // De wachtrij zoals die in de state staat: state.aanpassingen.kantoor.
-  function vanState(state) {
-    var l = state && state.aanpassingen && state.aanpassingen.kantoor;
-    return Array.isArray(l) ? l : [];
-  }
+  const vanState = (state) => lijst(state?.aanpassingen?.kantoor);
   function zetInState(state, wachtrij) {
     if (!state.aanpassingen || typeof state.aanpassingen !== 'object') state.aanpassingen = {};
     state.aanpassingen.kantoor = wachtrij;
   }
 
-  CS.kantoor = { STATUS: STATUS, KEUZES: KEUZES, REDEN_BLOKKADE: REDEN_BLOKKADE, toevoegen: toevoegen, weghalen: weghalen, terugzetten: terugzetten,
-    wachtrij: openstaand, aantal: aantal, weggehaald: weggehaald, toegevoegd: toegevoegd, magDownloaden: magDownloaden, statusVan: statusVan, eisOpen: eisOpen, terugkoppelingId: terugkoppelingId, exportJson: exportJson,
-    vanState: vanState, zetInState: zetInState };
+  CS.kantoor = {
+    STATUS, KEUZES, REDEN_BLOKKADE, toevoegen, weghalen, terugzetten, wachtrij: openstaand, aantal, weggehaald, toegevoegd,
+    magDownloaden, statusVan, eisOpen, terugkoppelingId, exportJson, vanState, zetInState
+  };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

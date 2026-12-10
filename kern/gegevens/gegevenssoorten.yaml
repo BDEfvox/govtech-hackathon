@@ -1,0 +1,71 @@
+# De gegevenssoorten die een scherm aanbiedt. De D van elke soort staat niet hier maar in d_per_gegevenssoort
+# (seal-formule/kd-per-soort.yaml, aangevuld door correcties.yaml). `regels` noemt de D-regels uit
+# seal-formule/matrix-k-d.yaml die via deze soort te bereiken zijn; de bouw controleert dat elke D-regel een soort heeft
+# en dat de D van de soort gelijk is aan de hoogste D van haar regels.
+# trefwoorden: kleine letters zonder accenten; een * aan het eind betekent "en elk vervolg" (in een regex: \w*),
+# zonder * telt alleen het hele woord. Overgenomen uit site/js/eenvoudig.js en de voorlopige kern; de trefwoorden van
+# wettelijk, financieel, inloggegevens, bestuurlijk_geheim en beveiligingsinformatie zijn nieuw.
+soorten:
+  - id: openbaar
+    naam: Alleen openbare gegevens
+    voorbeeld: open data, kaarten, gepubliceerde besluiten
+    regels: [D-OPENBAAR]
+    trefwoorden: [open data, openbare gegevens, openbare stukken, openbare informatie, gepubliceerd, kaartlaag, kaartlagen]
+  - id: wettelijk
+    naam: Interne of vertrouwelijke bedrijfsinformatie
+    voorbeeld: offertes en tarieven in een aanbesteding, interne stukken die bij wet of afspraak geheim blijven
+    regels: [D-V6]
+    trefwoorden: [bedrijfsvertrouwelijk*, bedrijfsgevoelig*, concurrentiegevoelig*]
+  - id: persoonsgegevens
+    naam: Gegevens over mensen
+    voorbeeld: namen, adressen, e-mail, dossiers van inwoners of medewerkers
+    regels: [D-V5]
+    trefwoorden: [inwoner, inwoners, burger, burgers, klant, klanten, client, clienten, leerling, leerlingen, medewerker,
+                  medewerkers, personeel, persoonsgegevens, naam, namen, adres, adressen, email, e-mail, dossier, dossiers,
+                  aanvrager, aanvragers]
+  - id: identificatienummer
+    naam: BSN of een ander persoonsnummer
+    voorbeeld: burgerservicenummer, BRP, DigiD
+    regels: [D-BSN]
+    trefwoorden: [bsn, burgerservicenummer, brp, basisregistratie personen, digid, persoonsnummer, v-nummer]
+  - id: financieel
+    naam: Financiële gegevens van mensen
+    voorbeeld: inkomen, salaris, schulden, bankrekeningnummers, vermogen
+    regels: [D-FIN]
+    trefwoorden: [inkomen, inkomens, inkomensgegevens, salaris*, loonstrook, loonstroken, vermogenstoets, bankrekening*, iban, rekeningnummer*]
+  - id: inloggegevens
+    naam: Inloggegevens en sleutels
+    voorbeeld: wachtwoorden, tokens, certificaten, versleutelingssleutels
+    regels: [D-FIN]
+    trefwoorden: [inloggegevens, wachtwoord*, api-sleutel, api-sleutels, privesleutel*, versleutelingssleutel*]
+  - id: bestuurlijk_geheim
+    naam: Vertrouwelijke bestuurlijke informatie
+    voorbeeld: geheime grondaankoop, stukken waarop de raad geheimhouding heeft gelegd
+    regels: [D-V1, D-V2, D-V7]
+    trefwoorden: [geheimhouding, grondaankoop, grondaankopen, collegegeheim, bestuursgeheim, onderhandelingspositie]
+  - id: beveiligingsinformatie
+    naam: Informatie waarmee de dienst te verstoren is
+    voorbeeld: pentestrapport, netwerkconfiguratie, bouwtekening van een gevoelig gebouw, besturing van gemalen
+    regels: [D-V4]
+    trefwoorden: [pentest*, penetratietest*, kwetsbaarhe*, netwerktekening*, configuratiebestand*, scada, beveiligingsplan*]
+  - id: bijzonder
+    naam: Gevoelige gegevens over mensen
+    voorbeeld: gezondheid, jeugdzorg, strafrecht, geloof, vingerafdrukken
+    regels: [D-BIJZONDER]
+    trefwoorden: [gezondheid, medisch*, zorg*, jeugd*, ggd, patient*, strafrecht*, strafbla*, politie, justitie*, schuld*,
+                  religie, geloof, etnisch*, biometri*, vingerafdruk*, wmo]
+  - id: levensgevaar
+    naam: Gegevens waardoor iemand in gevaar kan komen
+    voorbeeld: afgeschermde adressen, getuigen, meldingen van huiselijk geweld
+    regels: [D-V3]
+    trefwoorden: [afgeschermd*, geheim adres, getuigen*, veilig thuis, huiselijk geweld, kindermishandeling, bedreigd*]
+  - id: staatsgeheim
+    naam: Staatsgeheim of gerubriceerd
+    voorbeeld: stukken met een rubricering
+    regels: [D-STAATSGEHEIM]
+    trefwoorden: [staatsgeheim*, gerubriceerd*, rubricering, stg geheim, zeer geheim]
+
+# D-regels die geen gegevenssoort hoeven te hebben.
+regels_zonder_soort:
+  D-REST: De uitkomst als niets anders geldt; geen vraag.
+  D-TWIJFEL: Het antwoord 'weet-ik-niet' op elke vraag; geen eigen soort.

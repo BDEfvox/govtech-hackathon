@@ -1,9 +1,9 @@
 // Strenge controle van wat de API voor meetbaar maken binnenkrijgt. Onbekende velden worden geweigerd (een tikfout
 // blijft zo niet stil), lengtes en aantallen zijn begrensd (CPU per verzoek, opslag, kosten per modelaanroep).
 // Fouten zijn MeetbaarFout; te grote invoer krijgt status 413. Portable core: geen node:-imports.
-import { valideer } from './invoer.js';
-import { MeetbaarFout, OORDELEN, SOV_DOELEN } from './meetbaar.js';
+import { MeetbaarFout, SOV_DOELEN } from './meetbaar.js';
 import { leesToets } from './toets-b.js';
+import { leesKd } from './matrix-kd.js';
 
 export const LIMIETEN = {
   naam: 200,
@@ -24,6 +24,9 @@ const FUNC_BASIS = ['omschrijving', 'tendersoort', 'leveringsmodel', 'onderdeel'
 const FUNC_FEITEN = ['ingangsdatum', 'verlengingen', 'arrondissement', 'facturering', 'aansprakelijkheidAfwijking'];
 const ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
 
+const isObject = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+const ontbreekt = (x) => x === undefined || x === null;
+
 function fout(code, bericht, status) {
   const e = new MeetbaarFout(code, bericht);
   if (status) e.status = status;
@@ -34,7 +37,7 @@ const teGroot = (bericht) => fout('te_groot', bericht, 413);
 const leeg = (x) => x === undefined || x === null || x === '';
 
 function object(x, naam, velden) {
-  if (x === null || typeof x !== 'object' || Array.isArray(x)) throw ongeldig(`"${naam}" moet een object zijn.`);
+  if (!isObject(x)) throw ongeldig(`"${naam}" moet een object zijn.`);
   const onbekend = Object.keys(x).filter((k) => !velden.includes(k));
   if (onbekend.length) throw fout('onbekend_veld', `Onbekend veld in "${naam}": ${onbekend.slice(0, 5).join(', ').slice(0, 200)}. Toegestaan: ${velden.join(', ')}.`);
   return x;
@@ -49,7 +52,7 @@ function tekst(x, naam, max, { verplicht = false } = {}) {
 }
 
 function lijst(x, naam, max) {
-  if (x === undefined || x === null) return [];
+  if (ontbreekt(x)) return [];
   if (!Array.isArray(x)) throw ongeldig(`"${naam}" moet een lijst zijn.`);
   if (x.length > max) throw teGroot(`"${naam}" heeft ${x.length} onderdelen, hoogstens ${max}.`);
   return x;
@@ -67,7 +70,7 @@ function id(x, naam) {
 
 /** scope in de vorm van selecteer.py: { omvang, schaal: { applicaties }, veldgroepen, datasoorten, voorwaarden } */
 function leesScope(x) {
-  if (x === undefined || x === null) return {};
+  if (ontbreekt(x)) return {};
   const s = object(x, 'casus.selectie.scope', ['omvang', 'schaal', 'veldgroepen', 'datasoorten', 'voorwaarden']);
   const uit = {};
   for (const k of ['omvang', 'veldgroepen', 'datasoorten']) {
@@ -80,7 +83,7 @@ function leesScope(x) {
     for (const [k, w] of Object.entries(schaal)) if (w !== null) uit.schaal[k] = geheel(w, `scope.schaal.${k}`, 1, 100_000);
   }
   if (s.voorwaarden !== undefined) {
-    if (s.voorwaarden === null || typeof s.voorwaarden !== 'object' || Array.isArray(s.voorwaarden)) throw ongeldig('"scope.voorwaarden" moet een object zijn.');
+    if (!isObject(s.voorwaarden)) throw ongeldig('"scope.voorwaarden" moet een object zijn.');
     const paren = Object.entries(s.voorwaarden);
     if (paren.length > 30) throw teGroot('"scope.voorwaarden" heeft te veel onderdelen.');
     for (const [k, w] of paren) {
@@ -96,7 +99,7 @@ function leesFeiten(f) {
   const uit = {};
   const ingang = tekst(f.ingangsdatum, 'func.ingangsdatum', 60);
   if (ingang) uit.ingangsdatum = ingang;
-  if (f.verlengingen !== undefined && f.verlengingen !== null) {
+  if (!ontbreekt(f.verlengingen)) {
     const v = object(f.verlengingen, 'func.verlengingen', ['aantal', 'maanden']);
     uit.verlengingen = {};
     if (v.aantal !== undefined) uit.verlengingen.aantal = geheel(v.aantal, 'func.verlengingen.aantal', 0, 50);
@@ -110,7 +113,7 @@ function leesFeiten(f) {
 }
 
 function leesCasus(x) {
-  const c = object(x, 'casus', ['naam', 'organisatie', 'bestuurslaag', 'func', 'selectie', 'toets']);
+  const c = object(x, 'casus', ['naam', 'organisatie', 'bestuurslaag', 'func', 'selectie', 'toets', 'kd']);
   const f = object(c.func, 'casus.func', [...FUNC_BASIS, ...FUNC_FEITEN]);
   const s = object(c.selectie, 'casus.selectie', ['niveau', 'niveauHerkomst', 'tendersoort', 'scope']);
   const niveau = geheel(s.niveau, 'casus.selectie.niveau', 0, 4);
@@ -125,7 +128,7 @@ function leesCasus(x) {
 
   const basis = Object.fromEntries(FUNC_BASIS.filter((k) => f[k] !== undefined).map((k) => [k, f[k]]));
   basis.bestuurslaag = leeg(c.bestuurslaag) ? f.bestuurslaag : c.bestuurslaag;
-  // Dezelfde controle als voor de analyse: leveringsmodel, persoonsgegevens en bestuurslaag zijn verplicht, omdat de
+  // De witte lijst hieronder (valideer): leveringsmodel, persoonsgegevens en bestuurslaag zijn verplicht, omdat de
   // wettelijke plichten (dekking) ervan afhangen.
   const v = valideer({
     naam: tekst(c.naam, 'casus.naam', LIMIETEN.naam, { verplicht: true }),
@@ -137,6 +140,8 @@ function leesCasus(x) {
   if (v.invoer.func.looptijdMaanden > 600) throw ongeldig('"casus.func.looptijdMaanden" is hoogstens 600.');
   const toets = leesToets(c.toets);
   if (toets.fout) throw fout(toets.fout.code, toets.fout.bericht);
+  const kd = leesKd(c.kd);
+  if (kd.fout) throw fout(kd.fout.code, kd.fout.bericht);
   // Alleen bekende velden gaan door: de aanroeper kan geen "voorbeeld" of "uitsluitenBronnen" meegeven.
   return {
     naam: v.invoer.naam,
@@ -144,6 +149,7 @@ function leesCasus(x) {
     func: { ...v.invoer.func, ...leesFeiten(f) },
     selectie: { niveau, niveauHerkomst, tendersoort, scope: leesScope(s.scope) },
     ...(toets.toets ? { toets: toets.toets } : {}),
+    ...(kd.kd ? { kd: kd.kd } : {}),
   };
 }
 
@@ -186,22 +192,15 @@ export function valideerAanvraag(body, { aantalClausules }) {
   };
 }
 
-/** Body van POST …/oordeel. Of waarde en reden bij dit oordeel verplicht zijn, en of `alternatief` bij dit voorstel
- *  bestaat, controleert beoordeelVoorstel. */
+/** Body van POST …/oordeel: veldlijst, types en lengtes. De inhoudelijke regels (oordeel, waarde, alternatief, reden)
+ *  controleert beoordeelVoorstel. */
 export function valideerOordeel(body) {
   const b = object(body, 'body', ['oordeel', 'waarde', 'alternatief', 'reden', 'door']);
-  if (!OORDELEN.includes(b.oordeel)) throw fout('ongeldig_oordeel', `Oordeel moet ${OORDELEN.join(', ')} zijn.`);
-  const waarde = tekst(b.waarde, 'waarde', LIMIETEN.waarde);
-  if (waarde && b.oordeel !== 'andere-waarde') throw ongeldig('"waarde" hoort alleen bij het oordeel "andere-waarde".');
   const kiestAlternatief = b.alternatief !== undefined && b.alternatief !== null;
-  if (kiestAlternatief) {
-    geheel(b.alternatief, 'alternatief', 0, 99);
-    if (b.oordeel !== 'andere-waarde') throw ongeldig('"alternatief" hoort alleen bij het oordeel "andere-waarde".');
-    if (waarde) throw ongeldig('Geef "waarde" of "alternatief", niet allebei.');
-  }
+  if (kiestAlternatief) geheel(b.alternatief, 'alternatief', 0, 99);
   return {
     oordeel: b.oordeel,
-    waarde,
+    waarde: tekst(b.waarde, 'waarde', LIMIETEN.waarde),
     ...(kiestAlternatief ? { alternatief: b.alternatief } : {}),
     reden: tekst(b.reden, 'reden', LIMIETEN.reden),
     door: tekst(b.door, 'door', LIMIETEN.door, { verplicht: true }),
@@ -225,4 +224,125 @@ export function valideerMetisClausules(body) {
   const b = object(body ?? {}, 'body', ['opnieuw']);
   if (b.opnieuw !== undefined && typeof b.opnieuw !== 'boolean') throw ongeldig('"opnieuw" moet waar of onwaar zijn.');
   return { opnieuw: b.opnieuw === true };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Validatie van de casusinvoer van de inkoper (SEAL + FUNC, witte lijst).
+
+const SEAL_NIVEAUS = ['seal0', 'seal1', 'seal2', 'seal3', 'seal4'];
+const LEVERINGSMODELLEN = ['saas', 'paas', 'iaas', 'on-premise', 'hosting', 'maatwerk'];
+const ONDERDELEN = ['kernsysteem', 'module'];
+const BESTUURSLAGEN = ['gemeente', 'provincie', 'waterschap', 'rijk'];
+const KRITIKALITEIT = ['kritiek', 'kern', 'ondersteunend'];
+const BBN_NIVEAUS = ['BBN1', 'BBN2', 'BBN3'];
+export const GEGEVENSSOORTEN = ['openbaar', 'wettelijk', 'persoonsgegevens', 'bijzonder', 'staatsgeheim'];
+
+function nlGetal(v) {
+  if (typeof v === 'number') return v;
+  if (typeof v !== 'string') return NaN;
+  const s = v.trim();
+  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s)) return Number(s.replaceAll('.', '').replace(',', '.'));
+  if (/^-?\d+(,\d+)?$/.test(s)) return Number(s.replace(',', '.'));
+  return NaN;
+}
+
+/** @returns {{ ok: true, invoer: object } | { ok: false, fouten: { veld: string, bericht: string }[] }} */
+export function valideer(invoer) {
+  const fouten = [];
+  const meld = (veld, bericht) => fouten.push({ veld, bericht });
+  const trim = (v) => (typeof v === 'string' ? v.trim() : '');
+  const opsom = (a) => a.join(', ');
+
+  if (!isObject(invoer)) {
+    return { ok: false, fouten: [{ veld: '', bericht: 'De invoer moet een object zijn.' }] };
+  }
+  const f = isObject(invoer.func) ? invoer.func : null;
+  if (!f) meld('func', 'Het veld "func" ontbreekt of is geen object.');
+  const func = f ?? {};
+
+  const kies = (veld, w, toegestaan, { verplichtBericht, onbekendNaam } = {}) => {
+    if (leeg(w)) { if (verplichtBericht) meld(veld, verplichtBericht); return undefined; }
+    if (!toegestaan.includes(w)) { meld(veld, `${onbekendNaam} "${w}". Kies uit: ${opsom(toegestaan)}.`); return undefined; }
+    return w;
+  };
+
+  const naam = trim(invoer.naam);
+  if (!naam) meld('naam', 'De naam van de aankoop is verplicht.');
+  const seal = kies('seal', invoer.seal, SEAL_NIVEAUS, {
+    verplichtBericht: `Het SEAL-niveau is verplicht (${opsom(SEAL_NIVEAUS)}). Het systeem kiest dit niet zelf.`,
+    onbekendNaam: 'Onbekend SEAL-niveau',
+  });
+  if (invoer.organisatie != null && typeof invoer.organisatie !== 'string') meld('organisatie', 'De organisatie moet tekst zijn.');
+  if (func.omschrijving !== undefined && typeof func.omschrijving !== 'string') meld('func.omschrijving', 'De omschrijving moet tekst zijn.');
+
+  const lm = kies('func.leveringsmodel', func.leveringsmodel, LEVERINGSMODELLEN, {
+    verplichtBericht: `Het leveringsmodel is verplicht (${opsom(LEVERINGSMODELLEN)}).`,
+    onbekendNaam: 'Onbekend leveringsmodel',
+  });
+  if (typeof func.persoonsgegevens !== 'boolean') meld('func.persoonsgegevens', 'Geef met ja of nee aan of er persoonsgegevens worden verwerkt (waar/onwaar).');
+  const bl = kies('func.bestuurslaag', func.bestuurslaag, BESTUURSLAGEN, {
+    verplichtBericht: `De bestuurslaag is verplicht (${opsom(BESTUURSLAGEN)}); die bepaalt GIBIT of ARBIT/ARVODI.`,
+    onbekendNaam: 'Onbekende bestuurslaag',
+  });
+  const onderdeel = kies('func.onderdeel', leeg(func.onderdeel) ? 'kernsysteem' : func.onderdeel, ONDERDELEN, { onbekendNaam: 'Onbekend onderdeel' });
+  const kritikaliteit = kies('func.kritikaliteit', func.kritikaliteit, KRITIKALITEIT, { onbekendNaam: 'Onbekende kritikaliteit' });
+  const bbn = kies('func.bbn', func.bbn, BBN_NIVEAUS, { onbekendNaam: 'Onbekend BBN-niveau' });
+
+  let soorten = [];
+  if (func.gegevenssoorten != null) {
+    if (!Array.isArray(func.gegevenssoorten)) meld('func.gegevenssoorten', 'De gegevenssoorten moeten een lijst zijn.');
+    else {
+      for (const s of func.gegevenssoorten) {
+        if (!GEGEVENSSOORTEN.includes(s)) meld('func.gegevenssoorten', `Onbekende gegevenssoort "${s}". Kies uit: ${opsom(GEGEVENSSOORTEN)}.`);
+      }
+      soorten = [...new Set(func.gegevenssoorten)];
+    }
+  }
+  if (func.persoonsgegevens === false && soorten.some((s) => s === 'persoonsgegevens' || s === 'bijzonder')) {
+    meld('func.gegevenssoorten', 'Kies geen gewone of bijzondere persoonsgegevens als gegevenssoort als je hebt aangegeven dat er geen persoonsgegevens worden verwerkt.');
+  }
+  if (!leeg(func.tendersoort) && typeof func.tendersoort !== 'string') {
+    meld('func.tendersoort', 'De tendersoort moet een id uit de lijst met tendersoorten zijn.');
+  }
+
+  const positief = (veld, v, { heel = false, min = 0 } = {}) => {
+    if (leeg(v)) return undefined;
+    const n = nlGetal(v);
+    if (!Number.isFinite(n)) {
+      meld(veld, typeof v === 'string' && v.includes('.')
+        ? `Geef voor "${veld}" een gewoon getal zonder punten, met een komma voor decimalen.`
+        : `Het veld "${veld}" moet een getal zijn.`);
+      return undefined;
+    }
+    if (n < min) { meld(veld, `Het veld "${veld}" mag niet kleiner zijn dan ${min}.`); return undefined; }
+    if (heel && !Number.isInteger(n)) { meld(veld, `Het veld "${veld}" moet een heel getal zijn.`); return undefined; }
+    return n;
+  };
+  const waarde = positief('func.waarde', func.waarde);
+  const looptijd = positief('func.looptijdMaanden', func.looptijdMaanden, { heel: true, min: 1 });
+  const koppelingen = positief('func.koppelingen', func.koppelingen, { heel: true });
+
+  if (fouten.length) return { ok: false, fouten };
+  return {
+    ok: true,
+    invoer: {
+      naam,
+      organisatie: trim(invoer.organisatie),
+      seal,
+      func: {
+        omschrijving: trim(func.omschrijving),
+        tendersoort: trim(func.tendersoort),
+        leveringsmodel: lm,
+        onderdeel,
+        persoonsgegevens: func.persoonsgegevens,
+        gegevenssoorten: soorten,
+        bestuurslaag: bl,
+        ...(koppelingen !== undefined ? { koppelingen } : {}),
+        ...(waarde !== undefined ? { waarde } : {}),
+        ...(looptijd !== undefined ? { looptijdMaanden: looptijd } : {}),
+        ...(kritikaliteit ? { kritikaliteit } : {}),
+        ...(bbn ? { bbn } : {}),
+      },
+    },
+  };
 }

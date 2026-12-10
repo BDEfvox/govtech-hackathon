@@ -1,0 +1,17 @@
+# Voorbeeld, verzonnen scenario: vijf gemeenten kopen samen back-up en herstel.
+# Alle deelnemers komen op SEAL 4: samen inkopen maakt het hoogste niveau betaalbaar
+# en geeft de Europese markt één grote, duidelijke vraag.
+titel: "Back-up en herstel voor vijf gemeenten (voorbeeld)"
+familie: back-up-herstel
+penvoerder: Gemeente Den Haag
+scope:
+  omvang: [hosting]
+  schaal: {applicaties: 40}
+  veldgroepen: [bsn, naam, adres, gezondheid]
+  voorwaarden: {}
+deelnemers:
+  - {naam: Gemeente Den Haag, soort: gemeente}
+  - {naam: Gemeente Delft, soort: gemeente}
+  - {naam: Gemeente Zoetermeer, soort: gemeente}
+  - {naam: Gemeente Rijswijk, soort: gemeente}
+  - {naam: Gemeente Westland, soort: gemeente}

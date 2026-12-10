@@ -1,0 +1,234 @@
+tendersoort_id,gegevens
+fac-beveiliging,Cameratoezicht (openbare ruimte)
+fac-beveiliging,IAM en logbestanden
+fac-catering,Financiele administratie
+fac-drukwerk,"Open data (afvalkalender, dienstregeling, begroting)"
+fac-inrichting,Financiele administratie
+fac-opleiding,"Personeelsdossier (HRM/salaris, verzuim)"
+fac-print,Archief en e-depot
+fac-print,E-mail en documentbeheer
+fac-reizen,Financiele administratie
+fac-reizen,"Personeelsdossier (HRM/salaris, verzuim)"
+fac-schoonmaak,Financiele administratie
+fac-wagenpark,Financiele administratie
+fac-wagenpark,RDW kentekenregister
+fys-afval,"Gemeentelijke belastingen (OZB, afval, rioolheffing) aanslagen"
+fys-afval,Meldingen openbare ruimte
+fys-bodemsanering,Basisregistratie Ondergrond (BRO)
+fys-bodemsanering,Bodeminformatie / milieuvergunningen
+fys-bouw,Bouwtekeningen van vitale/gevoelige objecten
+fys-bouw,Financiele administratie
+fys-energie,BAG (Basisregistratie Adressen en Gebouwen)
+fys-energie,Financiele administratie
+fys-groen,BGT / BRT / BRK-kadaster
+fys-groen,Meldingen openbare ruimte
+fys-gww,BGT / BRT / BRK-kadaster
+fys-gww,Basisregistratie Ondergrond (BRO)
+fys-gww,Bodeminformatie / milieuvergunningen
+fys-onderhoud-openbare-ruimte,BGT / BRT / BRK-kadaster
+fys-onderhoud-openbare-ruimte,Meldingen openbare ruimte
+fys-ontwerp,BGT / BRT / BRK-kadaster
+fys-ontwerp,Bouwtekeningen van vitale/gevoelige objecten
+fys-parkeren,Cameratoezicht (openbare ruimte)
+fys-parkeren,Parkeervergunningen en kentekens
+fys-riolering,BGT / BRT / BRK-kadaster
+fys-riolering,Basisregistratie Ondergrond (BRO)
+fys-vastgoed,Bouwtekeningen van vitale/gevoelige objecten
+fys-vastgoed,Financiele administratie
+fys-vergunningen,"APV-handhaving en vergunningen (evenementen, horeca)"
+fys-vergunningen,Bodeminformatie / milieuvergunningen
+fys-vergunningen,Omgevingsvergunningen (Omgevingswet / DSO)
+fys-verkeer,Cameratoezicht (openbare ruimte)
+fys-verkeer,Parkeervergunningen en kentekens
+fys-verkeer,Wifi-/sensor-tracking openbare ruimte
+fys-verlichting,BGT / BRT / BRK-kadaster
+fys-verlichting,Meldingen openbare ruimte
+fys-woz,BAG (Basisregistratie Adressen en Gebouwen)
+fys-woz,"Gemeentelijke belastingen (OZB, afval, rioolheffing) aanslagen"
+fys-woz,WOZ-waarde en objectgegevens
+ict-ai,E-mail en documentbeheer
+ict-ai,Klantcontact/KCC
+ict-ai,Woo-dossiers (verzoeken en besluiten)
+ict-beheer,Financiele administratie
+ict-beheer,Klantcontact/KCC
+ict-beheer,"Personeelsdossier (HRM/salaris, verzuim)"
+ict-bi,Financiele administratie
+ict-bi,"Open data (afvalkalender, dienstregeling, begroting)"
+ict-bi,"Personeelsdossier (HRM/salaris, verzuim)"
+ict-burgerzaken,BRP-persoonslijst (Basisregistratie Personen)
+ict-burgerzaken,"Burgerlijke stand (akten geboorte, huwelijk, overlijden)"
+ict-burgerzaken,Reisdocumenten- en rijbewijsaanvragen (incl. pasfoto)
+ict-burgerzaken,Verstrekkingsbeperking / geheim adres BRP
+ict-contact,Klachten en bezwaarschriften
+ict-contact,Klantcontact/KCC
+ict-datacenter,E-mail en documentbeheer
+ict-datacenter,IAM en logbestanden
+ict-dms,Archief en e-depot
+ict-dms,E-mail en documentbeheer
+ict-dms,Woo-dossiers (verzoeken en besluiten)
+ict-gis,BAG (Basisregistratie Adressen en Gebouwen)
+ict-gis,BGT / BRT / BRK-kadaster
+ict-gis,Kadaster / BRK (Basisregistratie Kadaster)
+ict-gis,"Open data (afvalkalender, dienstregeling, begroting)"
+ict-iaas,E-mail en documentbeheer
+ict-iaas,Financiele administratie
+ict-iaas,IAM en logbestanden
+ict-iam,DigiD authenticatiegegevens (Logius)
+ict-iam,IAM en logbestanden
+ict-iam,eHerkenning / Mijn Overheid Berichtenbox
+ict-integratie,BRP-persoonslijst (Basisregistratie Personen)
+ict-integratie,Klantcontact/KCC
+ict-integratie,"Suwinet-gegevens (UWV, SVB, Belastingdienst via Suwinet-Inkijk)"
+ict-iot,Cameratoezicht (openbare ruimte)
+ict-iot,Meldingen openbare ruimte
+ict-iot,Wifi-/sensor-tracking openbare ruimte
+ict-m365,E-mail en documentbeheer
+ict-m365,IAM en logbestanden
+ict-m365,"Personeelsdossier (HRM/salaris, verzuim)"
+ict-maatwerk,Financiele administratie
+ict-maatwerk,"Personeelsdossier (HRM/salaris, verzuim)"
+ict-netwerk,IAM en logbestanden
+ict-pentest,IAM en logbestanden
+ict-saas,E-mail en documentbeheer
+ict-saas,Financiele administratie
+ict-saas,Klantcontact/KCC
+ict-soc,E-mail en documentbeheer
+ict-soc,IAM en logbestanden
+ict-tenderplatform,Aanbestedingsdossiers
+ict-tenderplatform,Financiele administratie
+ict-tenderplatform,Inkoop- en aanbestedingsdossiers
+ict-web,Klantcontact/KCC
+ict-web,"Open data (afvalkalender, dienstregeling, begroting)"
+ict-werkplek,E-mail en documentbeheer
+ict-werkplek,IAM en logbestanden
+ict-zaak,Klachten en bezwaarschriften
+ict-zaak,Omgevingsvergunningen (Omgevingswet / DSO)
+ict-zaak,Woo-dossiers (verzoeken en besluiten)
+inh-accountant,Financiele administratie
+inh-accountant,"Personeelsdossier (HRM/salaris, verzuim)"
+inh-advies,Financiele administratie
+inh-advies,"Personeelsdossier (HRM/salaris, verzuim)"
+inh-detachering,"Personeelsdossier (HRM/salaris, verzuim)"
+inh-ict,E-mail en documentbeheer
+inh-ict,IAM en logbestanden
+inh-interim,"Personeelsdossier (HRM/salaris, verzuim)"
+inh-juridisch,Klachten en bezwaarschriften
+inh-juridisch,Woo-dossiers (verzoeken en besluiten)
+inh-onderzoek,Burgerpeilingen / panels
+inh-onderzoek,"Open data (afvalkalender, dienstregeling, begroting)"
+inh-projectbureau,Financiele administratie
+inh-salaris,"Fiscale gegevens burgers (aangifte IB, vermogen)"
+inh-salaris,"Personeelsdossier (HRM/salaris, verzuim)"
+prov-gis,BGT / BRT / BRK-kadaster
+prov-gis,Basisregistratie Ondergrond (BRO)
+prov-gis,Kadaster / BRK (Basisregistratie Kadaster)
+prov-natuur,Bodeminformatie / milieuvergunningen
+prov-natuur,Subsidies RVO en landbouwgegevens
+prov-omgeving,Bodeminformatie / milieuvergunningen
+prov-omgeving,Omgevingsvergunningen (Omgevingswet / DSO)
+prov-ov,Financiele administratie
+prov-ov,"Open data (afvalkalender, dienstregeling, begroting)"
+prov-subsidies,Subsidies RVO en landbouwgegevens
+prov-subsidies,Subsidies en subsidieaanvragen
+prov-wegen,BGT / BRT / BRK-kadaster
+prov-wegen,Basisregistratie Ondergrond (BRO)
+rijk-belasting,FIOD-opsporingsdossiers
+rijk-belasting,"Fiscale gegevens burgers (aangifte IB, vermogen)"
+rijk-belasting,Fraude Signalering Voorziening (FSV) Belastingdienst
+rijk-belasting,"Toeslagendossier (Awir: zorg-, huur-, kinderopvangtoeslag)"
+rijk-defensie,Defensie operationele informatie
+rijk-defensie,Defensie personeelsdossier (militair en burger)
+rijk-defensie,Gerubriceerde Rijksinformatie (algemeen VIR-BI)
+rijk-diplomatie,BZ diplomatieke berichten
+rijk-diplomatie,Consulaire gegevens en paspoorten buitenland
+rijk-douane,Douane-aangiften en goederenstromen
+rijk-douane,EZK exportcontrole en dual-use
+rijk-gerubriceerd,Gerubriceerde Rijksinformatie (algemeen VIR-BI)
+rijk-gerubriceerd,Ministerraadstukken en geheimhouding
+rijk-inlichtingen,AIVD/MIVD inlichtingenproduct
+rijk-inlichtingen,NCTV-dreigingsinformatie en terrorismelijst
+rijk-justitie,Gevangeniswezen (DJI) gedetineerdendossier
+rijk-justitie,Justitiele en strafvorderlijke gegevens (Justitiele documentatie)
+rijk-justitie,OM-zaaksysteem en strafdossiers
+rijk-justitie,Reclasseringsdossier
+rijk-justitie,Slachtoffergegevens (OM/Slachtofferloket)
+rijk-kamerstukken,Kamerstukken
+rijk-kamerstukken,Ministerraadstukken en geheimhouding
+rijk-logius,BSN-voorziening
+rijk-logius,DigiD authenticatiegegevens (Logius)
+rijk-logius,eHerkenning / Mijn Overheid Berichtenbox
+rijk-onderwijs,BSN-voorziening
+rijk-onderwijs,DUO studiefinanciering en diploma's
+rijk-pdirekt,P-Direkt personeelsdossier Rijksoverheid
+rijk-pdirekt,"Personeelsdossier (HRM/salaris, verzuim)"
+rijk-reisdocumenten,Consulaire gegevens en paspoorten buitenland
+rijk-reisdocumenten,Reisdocumenten- en rijbewijsaanvragen (incl. pasfoto)
+rijk-rijksmail,E-mail en documentbeheer
+rijk-rijksmail,Rijks-e-mail en Microsoft 365 (SLM Rijk)
+rijk-rws-ot,"Vitale infrastructuur Rijkswaterstaat (sluizen, waterkeringen, SCADA)"
+rijk-statistiek,CBS microdata (CBS Microdata Services)
+rijk-statistiek,WODC onderzoeksdata
+rijk-subsidies,Subsidies RVO en landbouwgegevens
+rijk-subsidies,Subsidies en subsidieaanvragen
+rijk-uitkeringen,"SVB (AOW, Kinderbijslag)"
+rijk-uitkeringen,"Suwinet-gegevens (UWV, SVB, Belastingdienst via Suwinet-Inkijk)"
+rijk-uitkeringen,"UWV uitkeringen (WW, WIA, Ziektewet)"
+rijk-vreemdelingen,COA-bewonersregistratie asielzoekerscentra
+rijk-vreemdelingen,Naturalisatie- en nationaliteitsdossier
+rijk-vreemdelingen,Vreemdelingendossier (IND)
+soc-beschermd,Beschermd wonen / maatschappelijke opvang
+soc-beschermd,Wmo-dossier (maatwerkvoorzieningen)
+soc-clientondersteuning,Wijkteam-/sociaal-teamdossier
+soc-clientondersteuning,Wmo-dossier (maatwerkvoorzieningen)
+soc-fraude,Bijstandsdossier (Participatiewet)
+soc-fraude,Fraude- en handhavingsonderzoek sociaal domein
+soc-fraude,"Suwinet-gegevens (UWV, SVB, Belastingdienst via Suwinet-Inkijk)"
+soc-ggd,Infectieziektemeldingen en vaccinatieregistratie (GGD)
+soc-ggd,Patientendossier (WGBO)
+soc-ggd,"RIVM vaccinatiegegevens (Praeventis, COVID)"
+soc-hulpmiddelen,Wmo-dossier (maatwerkvoorzieningen)
+soc-inburgering,Inburgering en participatiedossier
+soc-inburgering,Naturalisatie- en nationaliteitsdossier
+soc-jeugd,Jeugdhulpdossier (Jeugdwet)
+soc-jeugd,Wijkteam-/sociaal-teamdossier
+soc-jgz,Infectieziektemeldingen en vaccinatieregistratie (GGD)
+soc-jgz,JGZ-dossier (jeugdgezondheidszorg)
+soc-kinderopvang,BSN-voorziening
+soc-kinderopvang,Kinderopvang (LRK) en toezicht
+soc-leerlingenvervoer,Jeugdhulpdossier (Jeugdwet)
+soc-leerlingenvervoer,Leerlingenvervoer
+soc-reintegratie,Bijstandsdossier (Participatiewet)
+soc-reintegratie,Inburgering en participatiedossier
+soc-schuld,Invordering en kwijtschelding
+soc-schuld,Schuldhulpverleningsdossier
+soc-veilig-thuis,Persoonsgerichte aanpak / zorg- en veiligheidshuis
+soc-veilig-thuis,Veilig Thuis-meldingen (huiselijk geweld/kindermishandeling)
+soc-wmo,Wijkteam-/sociaal-teamdossier
+soc-wmo,Wmo-dossier (maatwerkvoorzieningen)
+soc-wmo-vervoer,Leerlingenvervoer
+soc-wmo-vervoer,Wmo-dossier (maatwerkvoorzieningen)
+vei-anpr,Cameratoezicht (openbare ruimte)
+vei-anpr,Parkeervergunningen en kentekens
+vei-anpr,RDW kentekenregister
+vei-bibob,Bibob-onderzoeken
+vei-bibob,KvK Handelsregister
+vei-bibob,Landelijk Bibob-bureau adviezen
+vei-boa,"APV-handhaving en vergunningen (evenementen, horeca)"
+vei-boa,BOA-registraties en handhavingsbonnen
+vei-brandweer,Crisisbeheersing en rampenbestrijding
+vei-camera,Cameratoezicht (openbare ruimte)
+vei-crisis,Crisisbeheersing en rampenbestrijding
+vei-crisis,NCC / crisisdata
+vei-evenementen,"APV-handhaving en vergunningen (evenementen, horeca)"
+vei-persoonsgericht,Persoonsgerichte aanpak / zorg- en veiligheidshuis
+vei-persoonsgericht,Radicalisering/religieuze informatie (rapportages gemeenten)
+ws-belasting,"Gemeentelijke belastingen (OZB, afval, rioolheffing) aanslagen"
+ws-belasting,Invordering en kwijtschelding
+ws-belasting,Kadaster / BRK (Basisregistratie Kadaster)
+ws-belasting,WOZ-waarde en objectgegevens
+ws-keringen,Basisregistratie Ondergrond (BRO)
+ws-keringen,"Vitale infrastructuur Rijkswaterstaat (sluizen, waterkeringen, SCADA)"
+ws-peilbeheer,Basisregistratie Ondergrond (BRO)
+ws-peilbeheer,Wifi-/sensor-tracking openbare ruimte
+ws-scada,"Vitale infrastructuur Rijkswaterstaat (sluizen, waterkeringen, SCADA)"
+ws-zuivering,"Vitale infrastructuur Rijkswaterstaat (sluizen, waterkeringen, SCADA)"

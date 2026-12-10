@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inkooptafel-routekaart</title>
 <meta name="claude:search" content="Routekaart van ons systeem voor de Inkooptafel-challenge: één swimlane-diagram van SEAL-niveau en clausuleselectie (vaste regels) tot meetbare eisen met bron, controle, bewijs en moment, plus het bronnen-eerst-prototype, het aanbestedingsproces, de regels en de naslag.">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap" rel="stylesheet">
 <script src="thema.js"></script>
 <link href="thema.css" rel="stylesheet">
 <link href="proef/proef.css" rel="stylesheet">
@@ -16,7 +16,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 a{overflow-wrap:anywhere}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-wrap:break-word}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:var(--w4);overflow-wrap:break-word}
 /* vaste cijferbreedte alleen in tabellen: op de hele pagina maakt ze ook elk streepje breed ("SEAL - 3") */
 table{font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
@@ -30,23 +30,25 @@ svg.ik{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-wid
 /* schil: zijbalk links (sticky, volle hoogte), inhoud rechts */
 .app{display:grid;grid-template-columns:var(--zb) minmax(0,1fr);min-height:100vh}
 .zij{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;min-width:0;background:var(--side);border-right:1px solid var(--line);z-index:30}
-.zij-kop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:72px;padding:16px 14px 8px 22px}
-.merk{display:inline-flex;align-items:center;min-height:36px;color:var(--ink);font-size:22px;font-weight:500;letter-spacing:-.02em;line-height:1;text-decoration:none;white-space:nowrap}
+.zij-kop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding:12px 12px 4px 20px}
+.merk{display:inline-flex;align-items:center;min-height:32px;color:var(--ink);font-size:20px;font-weight:var(--w5);letter-spacing:-.02em;line-height:1;text-decoration:none;white-space:nowrap}
 .merk:hover{color:var(--ink)}
-#tabs{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-height:0;padding:12px 12px 12px;overflow-y:auto;overflow-x:hidden}
-.nv{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 10px;border-radius:10px;color:var(--ink);font-size:15px;font-weight:500;line-height:1.25;text-decoration:none;white-space:nowrap;overflow:hidden;overflow-wrap:normal}
+#tabs{flex:1 1 auto;display:flex;flex-direction:column;gap:1px;min-height:0;padding:6px 12px 12px;overflow-y:auto;overflow-x:hidden}
+/* regel in de zijbalk: 32px hoog, tekst 14px, hoek 6px; hover en huidig zijn een zachte laag */
+.nv{display:flex;align-items:center;gap:10px;min-height:32px;padding:0 8px;border-radius:var(--r-klein);color:var(--ink);font-size:14px;font-weight:var(--w4);line-height:20px;text-decoration:none;white-space:nowrap;overflow:hidden;overflow-wrap:normal;transition:background-color var(--t-kleur),color var(--t-kleur)}
 .nv>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.nv:hover,.nv[aria-current=page]{background:var(--raise)}
+.nv:hover,.nv[aria-current=page]{background:var(--laag2)}
+.nv[aria-current=page]{font-weight:var(--w5)}
 .nv:focus-visible{outline-offset:-2px}
-.groep{margin-top:22px}
-.groep>summary{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:10px;color:var(--muted);font-size:14px;font-weight:500;cursor:pointer;list-style:none;user-select:none}
+.groep{margin-top:16px}
+.groep>summary{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 8px;border-radius:var(--r-klein);color:var(--muted);font-size:13px;font-weight:var(--w4);cursor:pointer;list-style:none;user-select:none}
 .groep>summary::-webkit-details-marker{display:none}
 .groep>summary::after{content:"";flex:none;width:6px;height:6px;margin-left:2px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
 .groep[open]>summary::after{transform:rotate(45deg)}
 .groep>summary:hover{color:var(--ink)}
 .groep>summary:focus-visible{outline-offset:-2px}
 .zij-voet{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 4px;margin-top:auto;padding-top:16px}
-.nv.klein{min-height:36px;padding:0 10px;gap:8px;color:var(--muted);font-size:13px}
+.nv.klein{min-height:32px;padding:0 8px;gap:8px;color:var(--muted);font-size:13px}
 .nv.klein svg.ik{width:16px;height:16px}
 .nv.klein:hover,.nv.klein[aria-current=page]{color:var(--ink)}
 .zij-voet .btn{grid-column:2;grid-row:1/span 2;margin-bottom:-2px}
@@ -54,9 +56,9 @@ svg.ik{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-wid
 
 /* inhoud: een stille bovenbalk, de weergaven, onderaan "Over deze pagina" */
 .inhoud{display:flex;flex-direction:column;min-width:0;min-height:100vh}
-.balk{display:flex;align-items:center;gap:12px;min-height:72px;padding:16px clamp(16px,3vw,28px) 8px}
+.balk{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px clamp(16px,3vw,24px) 4px}
 .balk .merk,.balk .menu{display:none}
-.status{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 16px;border-radius:var(--r-pil);background:var(--raise);color:var(--ink);font-size:14px;font-weight:500;white-space:nowrap}
+.status{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:var(--r-pil);background:var(--laag2);color:var(--ink);font-size:14px;font-weight:var(--w4);white-space:nowrap}
 .status span{color:var(--muted)}
 main{flex:1 0 auto;min-width:0}
 .view{min-width:0;padding:16px clamp(16px,4vw,56px) 56px}
@@ -68,43 +70,46 @@ main{flex:1 0 auto;min-width:0}
 
 /* oude paginakop: alias met het uiterlijk van .kop (nieuwe weergaven gebruiken .kop) */
 .vh{margin:0 0 32px}
-.vh h2{margin:0;font-size:28px;line-height:1.2;font-weight:500;letter-spacing:-.01em}
+.vh h2{margin:0;font-size:28px;line-height:1.2;font-weight:var(--w5);letter-spacing:-.01em}
 .vh p{margin:8px 0 0;color:var(--muted);font-size:16px;line-height:1.5;max-width:60ch}
 .kop-rij{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
 .kolom>details.uitleg+details.uitleg{margin-top:2px}
 .kolom.breed{max-width:none}
 .kolom.links{margin-inline:0}
 
-/* startscherm: één vraag, één kaart, verder lucht */
+/* startscherm: één vraag, één blok in een bak, verder lucht (zie "blok in een bak" in thema.css) */
 #v-start{display:flex;flex-direction:column;align-items:center;padding-top:clamp(40px,17vh,190px)}
-.st-merk{width:40px;height:40px;color:var(--ink);stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.st-vraag{margin:22px 0 36px;font-size:32px;line-height:1.2;font-weight:400;letter-spacing:-.015em;text-align:center;text-wrap:balance}
-.st-kaart{width:min(100%,720px);padding:10px;background:var(--card);border:1px solid var(--line);border-radius:24px}
-.st-keuzen{display:grid;gap:2px}
-.st-keuzen a{display:flex;align-items:center;gap:16px;min-height:60px;padding:10px 14px;border-radius:16px;color:var(--ink);text-decoration:none}
-.st-keuzen a:hover{background:var(--raise)}
+.st-merk{width:32px;height:32px;color:var(--ink);stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.st-vraag{margin:20px 0 40px;font-size:26px;line-height:1.5;font-weight:var(--w4);letter-spacing:-.005em;text-align:center;text-wrap:balance}
+.st-bak{width:min(100%,652px)}
+.st-blok{padding:6px 6px 0}
+.st-keuzen{display:grid;gap:1px}
+.st-keuzen a{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 10px 8px 14px;border-radius:14px;color:var(--ink);text-decoration:none;transition:background-color var(--t-kleur)}
+.st-keuzen a:hover{background:var(--laag1)}
+.st-keuzen a:active{background:var(--laag2)}
 .st-keuzen a:focus-visible{outline-offset:-2px}
-.st-keuzen .t{flex:1 1 auto;min-width:0;display:grid;gap:2px}
-.st-keuzen b{font-size:16px;font-weight:500}
-.st-keuzen small{color:var(--muted);font-size:13px}
-.st-keuzen svg{width:18px;height:18px;flex:none;color:var(--muted);stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.st-onder{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:8px 4px 2px 6px;border-top:1px solid var(--line)}
-.st-gids{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:28px}
-.st-gids .btn{color:var(--muted)}
-.st-gids .btn:hover{color:var(--ink)}
+.st-keuzen .t{flex:1 1 auto;min-width:0;display:grid;gap:0}
+.st-keuzen b{font-size:16px;line-height:24px;font-weight:var(--w4)}
+.st-keuzen small{color:var(--muted);font-size:13px;line-height:20px}
+.st-keuzen svg{width:16px;height:16px;flex:none;color:var(--flauw);stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:color var(--t-kleur),transform var(--t-vorm)}
+.st-keuzen a:hover svg{color:var(--ink);transform:translateX(2px)}
+.st-onder{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 6px 12px}
+.st-onder .seg-c{flex:0 1 auto;min-width:0}
+.kin svg.ik{width:14px;height:14px}
+.st-gids{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(100%,640px);margin-top:44px}
 
 /* kaarten en roosters (ook gebruikt door de andere weergaven) */
-.card>h3,.card>.ch{font-size:16px;font-weight:500;line-height:1.35;margin-bottom:4px}
+.card>h3,.card>.ch{font-size:16px;font-weight:var(--w5);line-height:1.35;margin-bottom:4px}
 .card>.cs{color:var(--muted);font-size:14px;margin-bottom:16px}
 .stack{display:grid;gap:32px;min-width:0}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start}
 .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:24px}
 .span2{grid-column:1/-1}
-.badge{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--raise);color:var(--ink);font-size:13px;font-weight:500;flex:none}
+.badge{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--raise);color:var(--ink);font-size:13px;font-weight:var(--w5);flex:none}
 .quote{margin:0;padding:4px 0 4px 16px;border-left:2px solid var(--line2)}
 .quote cite{display:block;font-style:normal;color:var(--muted);font-size:13px;margin-top:8px}
 details.more{margin-top:12px}
-details.more>summary,.det>summary{cursor:pointer;color:var(--aink);font-weight:500;min-height:40px;display:flex;align-items:center;list-style:none}
+details.more>summary,.det>summary{cursor:pointer;color:var(--aink);font-weight:var(--w5);min-height:40px;display:flex;align-items:center;list-style:none}
 details.more>summary::-webkit-details-marker{display:none}
 details.more>summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);margin-right:10px;transition:transform .15s}
 details.more[open]>summary::before{transform:rotate(45deg)}
@@ -118,7 +123,7 @@ details.more .body{color:var(--muted);font-size:14px;line-height:1.6;padding-bot
 
 /* segmented control */
 .ctl{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end}
-.ctl label,.ctl .lb{display:block;color:var(--muted);font-size:13px;font-weight:500;margin-bottom:6px}
+.ctl label,.ctl .lb{display:block;color:var(--muted);font-size:13px;font-weight:var(--w5);margin-bottom:6px}
 
 /* tabs inside cards */
 
@@ -127,23 +132,23 @@ details.more .body{color:var(--muted);font-size:14px;line-height:1.6;padding-bot
    (2) de herbouwde weergaven Aanbestedingsproces, SEAL, Regels en Naslag, met voorvoegsel ag-. */
 .tw{overflow-x:auto;max-width:100%}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th{text-align:left;color:var(--muted);font-weight:500;font-size:13px;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{text-align:left;color:var(--muted);font-weight:var(--w5);font-size:13px;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:0}
-td.id{font-weight:600;white-space:nowrap}
-td details summary{cursor:pointer;min-height:24px;list-style:none;font-weight:500}
+td.id{font-weight:var(--w6);white-space:nowrap}
+td details summary{cursor:pointer;min-height:24px;list-style:none;font-weight:var(--w5)}
 td details summary::-webkit-details-marker{display:none}
 td details summary::after{content:" +";color:var(--aink)}
 td details[open] summary::after{content:" \2212"}
 td details p{color:var(--muted);font-size:13px;margin-top:4px}
 .rk{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-.sh4{font-size:14px;font-weight:600;margin:16px 0 8px}
+.sh4{font-size:14px;font-weight:var(--w6);margin:16px 0 8px}
 .sh4:first-child{margin-top:0}
 .note{padding:12px 16px;background:var(--tint);border-radius:8px;font-size:14px;margin-top:16px}
 
 /* ---------- herbouwde weergaven: weinig tekst, veel lucht (voorvoegsel ag-) ---------- */
 :is(#v-seal,#v-flow,#v-rules,#v-reference){padding-bottom:64px;overflow-wrap:break-word}
-:is(#v-seal,#v-flow,#v-rules,#v-reference) b{font-weight:500}
+:is(#v-seal,#v-flow,#v-rules,#v-reference) b{font-weight:var(--w5)}
 .ag-blok{margin-top:40px}
 .ag-v-uitleg{margin:-16px 0 32px}
 /* aanraakdoelen minstens 36px (thema.css geeft de uitleg-uitklapper 32px) */
@@ -153,9 +158,9 @@ td details p{color:var(--muted);font-size:13px;margin-top:4px}
 .ag-b>*+*{margin-top:14px}
 .ag-b p{max-width:68ch;line-height:1.6}
 .ag-noot{color:var(--muted);font-size:15px;line-height:1.55}
-.ag-h4{margin:28px 0 4px;font-size:13px;font-weight:500;color:var(--muted)}
+.ag-h4{margin:28px 0 4px;font-size:13px;font-weight:var(--w5);color:var(--muted)}
 .ag-b>.ag-h4:first-child{margin-top:0}
-.ag-k{font-weight:500}
+.ag-k{font-weight:var(--w5)}
 .ag-m{display:block;margin-top:2px;color:var(--muted);font-size:15px;line-height:1.5}
 .ag-ul{margin:0;padding-left:18px}
 .ag-ul li+li{margin-top:4px}
@@ -170,7 +175,7 @@ q.ag-m{quotes:none}
 .ag-lijst>li:first-child{border-top:0;padding-top:4px}
 .ag-ol{counter-reset:ag}
 .ag-ol>li{counter-increment:ag;position:relative;padding-left:32px}
-.ag-ol>li::before{content:counter(ag);position:absolute;left:0;top:12px;color:var(--muted);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+.ag-ol>li::before{content:counter(ag);position:absolute;left:0;top:12px;color:var(--muted);font-size:13px;font-weight:var(--w5);font-variant-numeric:tabular-nums}
 .ag-ol>li:first-child::before{top:4px}
 /* citaat */
 .ag-cit{padding:2px 0 2px 16px;border-left:2px solid var(--line2);line-height:1.6;max-width:68ch}
@@ -181,7 +186,7 @@ q.ag-m{quotes:none}
 .ag-tab th{padding:8px 16px 8px 0}
 .ag-tab td{padding:12px 16px 12px 0;line-height:1.5}
 .ag-tab th:last-child,.ag-tab td:last-child{padding-right:0}
-.ag-tab .ag-id{font-weight:500;white-space:nowrap}
+.ag-tab .ag-id{font-weight:var(--w5);white-space:nowrap}
 .ag-nw{white-space:nowrap}
 /* lang vlak dat zelf scrolt */
 .ag-vlak{max-height:min(60vh,520px);overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--line);padding:0 2px}
@@ -197,7 +202,7 @@ details.ag-sub>summary::-webkit-details-marker{display:none}
 details.ag-sub>summary::before{content:"";flex:none;width:6px;height:6px;margin:0 2px 0 2px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
 details.ag-sub[open]>summary::before{transform:rotate(45deg)}
 details.ag-sub>summary:hover{color:var(--aink)}
-details.ag-sub>summary .rij-t{font-weight:400}
+details.ag-sub>summary .rij-t{font-weight:var(--w4)}
 .ag-sub-b{padding:0 0 20px 22px}
 .ag-sub-b>*+*{margin-top:12px}
 
@@ -206,7 +211,7 @@ details.ag-sub>summary .rij-t{font-weight:400}
 .ag-stappen>li{position:relative;min-width:0;padding-right:20px}
 .ag-stappen>li::after{content:"";position:absolute;top:12px;left:36px;right:12px;height:1px;background:var(--line2)}
 .ag-stappen>li:last-child::after{display:none}
-.ag-nr{position:relative;z-index:1;display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid var(--line2);border-radius:50%;background:var(--bg);color:var(--muted);font-size:13px;font-weight:500}
+.ag-nr{position:relative;z-index:1;display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid var(--line2);border-radius:50%;background:var(--bg);color:var(--muted);font-size:13px;font-weight:var(--w5)}
 .ag-stappen b{display:block;margin-top:16px;font-size:17px;line-height:1.3}
 .ag-stappen .ag-r{display:block;margin-top:4px;color:var(--muted);font-size:14px;line-height:1.45}
 .ag-stappen .ag-w{display:block;margin-top:8px;color:var(--muted);font-size:13px}
@@ -231,7 +236,7 @@ details.ag-sub>summary .rij-t{font-weight:400}
 .ag-drop svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ag-drop .ln{stroke:var(--accent);stroke-width:1.5;fill:none}
 .ag-drop .hd2{fill:var(--accent)}
-.ag-drop text{fill:var(--muted);font:400 13px var(--font)}
+.ag-drop text{fill:var(--muted);font:var(--w4) 13px var(--font)}
 .ag-fasen{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 .ag-fase{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:8px 6px;border-radius:var(--r-kaart);cursor:pointer;transition:background-color .12s}
 .ag-fase:hover{background:var(--soft)}
@@ -243,7 +248,7 @@ details.ag-sub>summary .rij-t{font-weight:400}
 .ag-fase[aria-checked=true] .ag-buis{background:var(--raise2)}
 .ag-buis i{position:absolute;left:0;right:0;bottom:0;height:var(--h);background:color-mix(in srgb,var(--ink) 28%,var(--raise));transition:background-color .15s}
 .ag-fase[aria-checked=true] .ag-buis i{background:var(--accent)}
-.ag-fn{display:flex;align-items:baseline;gap:4px;min-width:0;font-weight:500;font-size:13px;hyphens:auto;-webkit-hyphens:auto}
+.ag-fn{display:flex;align-items:baseline;gap:4px;min-width:0;font-weight:var(--w5);font-size:13px;hyphens:auto;-webkit-hyphens:auto}
 .ag-slot{position:absolute;left:-18px;top:100px;z-index:1;display:grid;place-items:center;width:26px;height:26px;border:1px solid var(--line2);border-radius:50%;background:var(--bg);color:var(--muted)}
 .ag-slot svg{width:13px;height:13px}
 .ag-keys{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 24px}
@@ -254,7 +259,7 @@ details.ag-sub>summary .rij-t{font-weight:400}
 .ag-sw.w{background:repeating-linear-gradient(135deg,var(--muted) 0 1.5px,transparent 1.5px 5px),var(--raise)}
 /* gekozen fase */
 .ag-fk{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:40px}
-.ag-fk h3{margin:0;font-size:20px;font-weight:500;line-height:1.3}
+.ag-fk h3{margin:0;font-size:20px;font-weight:var(--w5);line-height:1.3}
 .ag-feiten{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;color:var(--muted);font-size:14px}
 .ag-feiten li{display:flex;gap:10px;align-items:flex-start}
 .ag-feiten svg{margin-top:3px}
@@ -265,11 +270,11 @@ details.ag-sub>summary .rij-t{font-weight:400}
 /* Regels: vergrendelpunt kiezen */
 .ag-lk{display:grid;grid-template-columns:232px minmax(0,1fr);gap:40px;align-items:start}
 .ag-lkl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.ag-lkb{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-weight:500;text-align:left;cursor:pointer;transition:background-color .12s,color .12s}
+.ag-lkb{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-weight:var(--w5);text-align:left;cursor:pointer;transition:background-color .12s,color .12s}
 .ag-lkb:hover{color:var(--ink);background:var(--soft)}
 .ag-lkb[aria-pressed=true]{color:var(--ink);background:var(--raise);box-shadow:inset 2px 0 0 var(--accent)}
 .ag-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
-.ag-lkd h3{margin:0;font-size:20px;font-weight:500;line-height:1.35}
+.ag-lkd h3{margin:0;font-size:20px;font-weight:var(--w5);line-height:1.35}
 .ag-lkd .ag-dl{margin-top:20px}
 .ag-lkd>p{margin-top:10px}
 
@@ -334,11 +339,11 @@ details.ag-sub>summary .rij-t{font-weight:400}
 .sysf svg{display:block;width:100%;height:auto;margin:0 auto;overflow:visible}
 .sysf svg.sy-l{min-width:1240px}
 .sysf svg.sy-p{display:none;max-width:480px}
-.sy text{font:500 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--ink);pointer-events:none}
-.sy text.sy-b6{font-weight:600}
-.sy text.sy-t{font-size:13px;font-weight:500;fill:var(--muted)}
-.sy text.sy-hh{font-size:13px;font-weight:600;fill:var(--ink)}
-.sy text.wp-s{font-size:13px;font-weight:500;fill:var(--muted)}
+.sy text{font:var(--w5) 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--ink);pointer-events:none}
+.sy text.sy-b6{font-weight:var(--w6)}
+.sy text.sy-t{font-size:13px;font-weight:var(--w5);fill:var(--muted)}
+.sy text.sy-hh{font-size:13px;font-weight:var(--w6);fill:var(--ink)}
+.sy text.wp-s{font-size:13px;font-weight:var(--w5);fill:var(--muted)}
 .sy .sy-e,.sy .sy-b,.sy .sy-ic{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:butt}
 .sy .sy-e.cn{stroke:var(--accent);stroke-width:1.25;stroke-dasharray:3 3}
 .sy .sy-ah{fill:var(--muted);stroke:none}
@@ -357,8 +362,8 @@ details.ag-sub>summary .rij-t{font-weight:400}
 .sy .ln-p{fill:color-mix(in srgb,var(--ink) 3.5%,transparent)}
 .sy .ln-s{fill:color-mix(in srgb,var(--ok) 6%,transparent)}
 .sy .ln-c{fill:color-mix(in srgb,var(--accent) 6%,transparent)}
-.sy text.ln-t{font-size:13px;font-weight:600;fill:var(--ink)}
-.sy text.ln-u{font-size:13px;font-weight:500;fill:var(--muted)}
+.sy text.ln-t{font-size:13px;font-weight:var(--w6);fill:var(--ink)}
+.sy text.ln-u{font-size:13px;font-weight:var(--w5);fill:var(--muted)}
 /* actor dots */
 .sy .dt-s{fill:var(--ok)}.sy .dt-c{fill:var(--accent)}.sy .dt-m{fill:var(--warn)}
 .sy .dt-p{fill:none;stroke:var(--ink);stroke-width:1.5}
@@ -372,22 +377,23 @@ details.ag-sub>summary .rij-t{font-weight:400}
 .sy .sy-x:focus-visible .rg{opacity:1}
 /* tags, badges */
 .sy .wp-tg rect{stroke-width:1.25}
-.sy .wp-tg text{font-size:13px;font-weight:600}
+.sy .wp-tg text{font-size:13px;font-weight:var(--w6)}
 .sy .wp-tg.l rect{fill:var(--card);stroke:color-mix(in srgb,var(--ink) 32%,var(--card))}
 .sy .wp-tg.l text{fill:var(--muted)}
 .sy .sy-nb{pointer-events:none}
 .sy .sy-nb circle{fill:var(--card);stroke:var(--accent);stroke-width:1.5}
-.sy .sy-nb text{font-size:13px;font-weight:700;fill:var(--aink)}
+.sy .sy-nb text{font-size:13px;font-weight:var(--w7);fill:var(--aink)}
 /* greenpt toggle chips */
 .gtog{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
-.gtog .lb{color:var(--muted);font-size:13px;font-weight:500}
+.gtog .lb{color:var(--muted);font-size:13px;font-weight:var(--w5)}
 .gtog .sp{flex:1 1 auto}
+.gtog .btn.sm{min-height:max(32px,var(--knop-klein));padding:0 12px;font-size:13px}
 .sysf .glg{display:none;flex:1 1 100%;margin:0;color:var(--muted);font-size:13px;max-width:90ch}
 .sysf.g-on .glg{display:block}
 .sy .gp{display:none}
 .sysf.g-on .sy .gp{display:inline}
 .sy .gp rect{stroke-width:1.25}
-.sy .gp text{font-size:13px;font-weight:600}
+.sy .gp text{font-size:13px;font-weight:var(--w6)}
 .sy .gc rect{fill:var(--tint);stroke:var(--accent)}
 .sy .gc text{fill:var(--aink)}
 .sy .gm rect{fill:color-mix(in srgb,var(--warn) 14%,var(--card));stroke:var(--warn)}
@@ -403,11 +409,11 @@ details.ag-sub>summary .rij-t{font-weight:400}
 .lgd i.x{width:16px;height:16px;border:1.5px solid var(--accent);position:relative}
 .lgd i.x::before,.lgd i.x::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:1.75px;margin:-1px 0 0 -4px;background:var(--aink)}
 .lgd i.x::after{transform:rotate(90deg)}
-.lgd .lt{display:inline-flex;align-items:center;height:16px;padding:0 7px;border-radius:8px;border:1.25px solid color-mix(in srgb,var(--ink) 32%,var(--card));font-size:10.5px;font-weight:600;color:var(--muted)}
+.lgd .lt{display:inline-flex;align-items:center;height:16px;padding:0 7px;border-radius:8px;border:1.25px solid color-mix(in srgb,var(--ink) 32%,var(--card));font-size:10.5px;font-weight:var(--w6);color:var(--muted)}
 /* in-chart text panels */
-.sy-tx{box-sizing:border-box;padding:12px 14px;border:1.5px solid var(--accent);border-radius:8px;background:var(--card);color:var(--ink);font:400 13px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
-.sy-tx h5{margin:0 0 4px;font-size:13px;font-weight:600;line-height:1.35}
-.sy-tx h6{margin:10px 0 2px;font-size:13px;font-weight:600;color:var(--muted);line-height:1.35}
+.sy-tx{box-sizing:border-box;padding:12px 14px;border:1.5px solid var(--accent);border-radius:8px;background:var(--card);color:var(--ink);font:var(--w4) 13px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
+.sy-tx h5{margin:0 0 4px;font-size:13px;font-weight:var(--w6);line-height:1.35}
+.sy-tx h6{margin:10px 0 2px;font-size:13px;font-weight:var(--w6);color:var(--muted);line-height:1.35}
 .sy-tx p,.sy-tx ul{margin:0}
 .sy-tx ul{padding-left:18px}
 .sy-tx li+li{margin-top:2px}
@@ -424,7 +430,7 @@ details.ag-sub>summary .rij-t{font-weight:400}
 .sy .sy-e.lt{stroke-dasharray:4 4;opacity:.7}
 .sy .oc .sy-bx{stroke:color-mix(in srgb,var(--warn) 70%,var(--card))}
 .sy .hk rect{fill:color-mix(in srgb,var(--warn) 14%,var(--card));stroke:color-mix(in srgb,var(--warn) 60%,var(--card));stroke-width:1}
-.sy .hk text{font-size:10.5px;font-weight:600;fill:var(--warnt)}
+.sy .hk text{font-size:10.5px;font-weight:var(--w6);fill:var(--warnt)}
 .lgd i.oc{width:16px;height:12px;border-radius:4px;border:2px solid color-mix(in srgb,var(--warn) 70%,var(--card))}
 .proto{max-width:1480px;margin:0 auto;border:1px solid var(--line);border-radius:var(--r-kaart);overflow:hidden;background:var(--card)}
 .proto iframe{display:block;width:100%;height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:560px;border:0;background:var(--card)}
@@ -436,11 +442,11 @@ details.ag-sub>summary .rij-t{font-weight:400}
 /* redeneerboom */
 /* De oude redeneerboom is weg; deze klassen gebruiken Proef (proef/proef.js) en Ons systeem nog. */
 .chip.mt{color:var(--warnt);border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--card))}
-.chip.bd{font-weight:700;color:var(--ink)}
+.chip.bd{font-weight:var(--w7);color:var(--ink)}
 .lgrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.lgrow .lb{color:var(--muted);font-size:13px;font-weight:500;margin-right:4px}
+.lgrow .lb{color:var(--muted);font-size:13px;font-weight:var(--w5);margin-right:4px}
 .trb{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
-.trb h3{font-size:16px;font-weight:600}
+.trb h3{font-size:16px;font-weight:var(--w6)}
 
 /* tables stacked on phones */
 @media (max-width:959px){
@@ -501,10 +507,10 @@ details.ag-sub>summary .rij-t{font-weight:400}
 /* schil: ingeklapt tot een rail met alleen iconen (alleen op een breed scherm) */
 @media (min-width:900px){
  .app.ingeklapt{--zb:64px}
- .ingeklapt .zij-kop{justify-content:center;padding:16px 0 8px}
+ .ingeklapt .zij-kop{justify-content:center;padding:12px 0 4px}
  .ingeklapt .zij-kop .merk{display:none}
- .ingeklapt #tabs{padding:12px 10px}
- .ingeklapt .nv{justify-content:center;padding:0;gap:0}
+ .ingeklapt #tabs{padding:6px 12px 12px}
+ .ingeklapt .nv{justify-content:center;min-height:40px;padding:0;gap:0}
  .ingeklapt .nv>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
  .ingeklapt .groep{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
  .ingeklapt .groep>summary{display:none}
@@ -515,27 +521,28 @@ details.ag-sub>summary .rij-t{font-weight:400}
 @media (max-width:899px){
  html{scroll-padding-top:68px}
  .app{display:block}
- .zij{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);height:auto;visibility:hidden;transform:translateX(-100%);transition:transform .2s ease,visibility .2s;box-shadow:0 0 40px rgba(0,0,0,.25);z-index:40}
+ .zij{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);height:auto;visibility:hidden;transform:translateX(-100%);transition:transform .2s ease,visibility .2s;box-shadow:var(--schaduw-lg);z-index:40}
  html.lade-open,html.lade-open body{overflow:hidden}
  html.lade-open .zij{visibility:visible;transform:none;transition:transform .2s ease,visibility 0s}
  html.lade-open .zij-achter{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:35}
- #zij-klap{display:none}
- .balk{position:sticky;top:0;z-index:20;min-height:60px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+ .balk{position:sticky;top:0;z-index:20;min-height:56px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
  .balk .menu{display:inline-flex}
  .balk .merk{display:inline-flex;font-size:20px}
  .balk .status{display:none}
- .nv{min-height:44px}
- .btn.sm,.btn.rond.sm,details.uitleg>summary{min-height:36px}
- .btn.rond.sm{width:36px}
+ .nv,.nv.klein{min-height:44px}
+ .groep>summary{min-height:36px}
  #v-start{padding-top:clamp(32px,9vh,96px)}
- .st-vraag{font-size:26px;margin:18px 0 28px}
+ .st-vraag{font-size:24px;line-height:1.35;margin:16px 0 28px}
 }
-@media (pointer:coarse){.btn.sm,.btn.rond.sm,details.uitleg>summary{min-height:36px}.btn.rond.sm{width:36px}}
+@media (pointer:coarse) and (min-width:900px){.nv,.nv.klein{min-height:40px}.groep>summary{min-height:36px}}
+@media (max-width:479px){.st-onder .seg-c svg{display:none}}
 @media (max-width:519px){
  .st-onder .seg-c{min-width:0}
  .st-onder .seg-c button{padding:0 11px}
  .st-keuzen a{padding:10px 10px}
 }
+/* heel smal (ook 1280 px op 400% zoom): de drie pillen en de hoofdknop blijven op één rij */
+@media (max-width:359px){.st-onder{gap:8px;padding-inline:0}.st-onder .seg-c button{padding:0 7px}}
 @media (prefers-reduced-motion:reduce){.zij,.groep>summary::after{transition:none}}
 </style>
 </head>
@@ -601,12 +608,12 @@ const ST=[
 {n:`Behoefte & classificatie`,z:0,
  what:[`Behoefte bepaald; proces en gegevens geclassificeerd (BIV); soevereiniteitsniveau gekozen; budget (raming) vastgesteld.`],
  who:[`Budgethouder / proceseigenaar: is eigenaar van de behoefte en het geld. De proceseigenaar kiest het beveiligingsniveau (BIO) en controleert of de leverancier voldoet (BIO2 5.22.01).`,`CISO, privacy officer / FG, architect, jurist: classificatie (BIV), DPIA, beveiligings- en privacy-eisen, juridische toets.`,`Inkoopadviseur / inkoper: voert de procedure uit, schrijft of stelt de stukken samen.`],
- docs:[`De uitkomst van stap 01 en 02 van de challenge: een profiel en een SEAL-niveau. Ons systeem legt vast waar het niveau vandaan komt: nu "aanname casus", later Octavians formule v3 per SOV-doel.`],
+ docs:[`De uitkomst van stap 01 en 02 van de challenge: een profiel en een SEAL-niveau. Ons systeem legt vast waar het niveau vandaan komt: nu Octavians matrix K×D (voorlopig), later formule v3 per SOV-doel.`],
  rule:[`BIO2 5.12.01 (classificeren met een expliciete risicoafweging); 5.19.01 (beveiligingseisen in aanbestedingen op basis van die risicoafweging).`],
  fx:[`Niets.`],
  ch:[`Alles. Hoe: marktconsultatie. Risico: laag.`],
- hil:[`Hilversum stelde één SEAL-niveau vast voor de hele oplossing (Eis 3, zonder methode of bewijs). Het eerdere teambesluit om dat over te nemen is achterhaald (9 dec avond): het niveau komt nu per SOV-doel uit vaste regels.`],
- x:[[`Waar onze tool instapt`,[`Hier, vóór publicatie van het PvE. Stap 01 ligt buiten ons systeem, stap 02 doen vaste regels (formule v3, later op main; nu een aanname per casus), en stap 03, meetbare eisen, is ons systeem.`]]]},
+ hil:[`Hilversum stelde één SEAL-niveau vast voor de hele oplossing (Eis 3, zonder methode of bewijs). Het eerdere teambesluit om dat over te nemen is achterhaald (9 dec avond): het niveau komt nu per SOV-doel uit vaste regels. Stand 10 dec: het komt uit de matrix K×D (voorlopig) en is voor alle acht doelen hetzelfde. Een verschil per doel (formule v3) staat nog niet op main.`],
+ x:[[`Waar onze tool instapt`,[`Hier, vóór publicatie van het PvE. Stap 01 ligt buiten ons systeem, stap 02 doen vaste regels (Octavians matrix K×D, voorlopig), en stap 03, meetbare eisen, is ons systeem.`]]]},
 {n:`Marktconsultatie`,sub:`optioneel`,opt:1,z:0,
  what:[`De markt vragen wat er bestaat. Voor SEAL toetst dit of een eis echte concurrentie overlaat.`],
  who:[`De aanbestedende dienst vraagt; ondernemers aan de marktkant antwoorden.`],
@@ -721,7 +728,7 @@ const TL=[
 {n:`02 SEAL-niveau`,sub:`vaste regels, geen LLM`,kind:`input`,
  rows:[[`Wat er gebeurt`,[`Een indicatief niveau komt uit de DACC-matrix: kritikaliteit K1–K4 × dataclassificatie D1–D4. ATLAS koppelt de profielen A/B/C indicatief aan SEAL-2/3/4. Wettelijke minimums blijven de ondergrens; afwijken mag met een reden.`]],
  [`Bestaande tools`,[`DACC-inkoopeisentool (matrixdeel).`]],
- [`Onze taak`,[`Vaste regels: Octavians formule v3 geeft een niveau per SOV-doel (PR 16, later op main). Op main is het niveau een aanname per casus, met herkomst. Een LLM bepaalt het niet.`]],
+ [`Onze taak`,[`Vaste regels: Octavians matrix K×D (versie 2, voorlopig, niet juridisch getoetst) geeft het niveau, voor alle acht SOV-doelen hetzelfde. K en D zijn in onze casussen aannames van het team. Een verschil per doel (formule v3, PR 16) staat nog niet op main. Een LLM bepaalt het niet.`]],
  [`Route`,[`Komt bij Behoefte & classificatie op de hoofdlijn, vóór publicatie van het PvE.`]]]},
 {n:`03 Meetbare eisenset`,sub:`ons systeem: de challenge`,kind:`ours`,
  rows:[[`Wat er gebeurt`,[`Octavians selectie kiest de clausules die bij niveau, tendersoort en scope passen, met een reden voor elke afvaller (demo: 119 → 46). Ons systeem maakt elke gekozen clausule meetbaar: elke open plek krijgt een waarde uit een openbare bron, met citaat, controle door code, bewijs en moment, en de ambtenaar beslist.`]],
@@ -732,7 +739,7 @@ const TL=[
 ];
 const CH_STEPS=[
  [`01 Classificeren`,`Hoe kritiek is het proces of de dienst? Hoe gevoelig zijn de gegevens? Uitkomst: een profiel.`,`Amsterdamse/DACC-classificatietoets (bèta), de twee assen van de DACC-matrix, of ATLAS van de SVB.`,`Buiten ons systeem.`],
- [`02 SEAL-niveau`,`Een indicatief niveau komt uit de DACC-matrix: kritikaliteit K1–K4 × dataclassificatie D1–D4. ATLAS koppelt de profielen A/B/C indicatief aan SEAL-2/3/4. Wettelijke minimums blijven de ondergrens; afwijken mag met een reden.`,`DACC-inkoopeisentool (matrixdeel).`,`Vaste regels van teamgenoot Octavian: formule v3, een niveau per SOV-doel (PR 16, later op main). Op main een aanname per casus, met herkomst. Geen LLM.`],
+ [`02 SEAL-niveau`,`Een indicatief niveau komt uit de DACC-matrix: kritikaliteit K1–K4 × dataclassificatie D1–D4. ATLAS koppelt de profielen A/B/C indicatief aan SEAL-2/3/4. Wettelijke minimums blijven de ondergrens; afwijken mag met een reden.`,`DACC-inkoopeisentool (matrixdeel).`,`Vaste regels van teamgenoot Octavian: zijn eigen matrix K×D (voorlopig), één niveau voor alle doelen, met aannames van het team als invoer. Per doel (formule v3) nog niet op main. Geen LLM.`],
  [`03 Meetbare eisenset`,`Clausules die passen bij het niveau en de scope van de inkoop, met een reden voor elke afvaller, en elke open plek meetbaar gemaakt met een waarde uit een openbare bron, citaat, bewijs en moment.`,`Nu toont de DACC-tool alle eisen voor een niveau en streept de inkoper met de hand door wat niet past. ATLAS (113 maatregelen per profiel) selecteert ook alleen op profiel.`,`Selectie: Octavian. Meetbaar maken: ons systeem.`]
 ];
 const NUMS=[
@@ -925,7 +932,7 @@ const FID=[
 ];
 const FLOW=[
  [`Invoer`,`Tendersoort en scope (Octavians velden), een FUNC-omschrijving en eventueel eigen documenten van de inkoper.`],
- [`Niveau`,`Een profiel per SOV-doel uit vaste regels: Octavians formule v3 (later op main). Nu een aanname per casus, met herkomst. Geen model.`],
+ [`Niveau`,`Een profiel per SOV-doel uit vaste regels: Octavians matrix K×D (voorlopig), nu voor alle doelen hetzelfde niveau. Geen model.`],
  [`Selectie (Octavian)`,`selecteer.py kiest clausules uit de bibliotheek van 119, met regel en reden per afvaller. Catalogus-eerst: wat er niet in staat, kan niet gekozen worden.`],
  [`Meetbaar maken (ons systeem)`,`Elke open plek krijgt een soort; elke meetwaarde een waarde uit toegestane bronnen (MEETREGELS + BM25), voorgesteld door het GreenPT-chatmodel met citaat, gecontroleerd door code, met zekerheid, bewijs en moment volgens vaste regels.`],
  [`Beoordeling en uitvoer`,`De ambtenaar beoordeelt elke waarde. Uitvoer: per clausule de tekst met ingevulde waarden, meetmethode, bewijs, moment, SOV-doel en bronnen; export als JSON, CSV en Markdown.`]
@@ -1071,7 +1078,7 @@ const PH=[
 ];
 const NODEX=[
  {badge:`Buiten ons systeem`,line:`Hoe kritiek is het proces of de dienst? Hoe gevoelig zijn de gegevens? Uitkomst: een profiel.`},
- {badge:`Vaste regels, geen LLM`,line:`Een niveau per SOV-doel uit vaste regels (formule v3, later op main); nu een aanname per casus, met herkomst.`},
+ {badge:`Vaste regels, geen LLM`,line:`Het niveau komt uit vaste regels (matrix K×D, voorlopig); nu voor alle SOV-doelen hetzelfde.`},
  {badge:`Ons systeem`,line:`Clausules uit Octavians selectie, met een reden per afvaller, elk meetbaar gemaakt met bron, bewijs en moment.`,ours:1}
 ];
 /* geen fase gekozen bij het openen: de toelichting verschijnt pas na een klik */
@@ -1267,10 +1274,10 @@ const SOVN=[`SOV-1 Strategic`,`SOV-2 Legal & Jurisdictional`,`SOV-3 Data & AI`,`
 const ZEK=[[`Wettekst noemt de waarde`,`95%`],[`Norm of handreiking noemt de waarde`,`85%`],[`Document van de inkoper noemt de waarde`,`80%`],[`Precedent in ≥ 2 andere aanbestedingen`,`70%`],[`Precedent in 1 andere aanbesteding`,`55%`],[`Citaat klopt, maar de waarde staat er niet letterlijk in`,`hoogstens 30%, gemarkeerd`],[`Geen bron`,`0%: de ambtenaar vult in`]];
 /* de inhoud van de uitklaprijen; elke functie geeft de html van één rij */
 function sealStap1(){
- const rows=SOVN.map(n=>[n,`SEAL-3`,`volgt uit formule v3 (later)`,`aanname casus`]);
- return agP(`Het EU-raamwerk vraagt een minimum per soevereiniteitsdoel, niet één label. Octavians formule v3 (PR 16, nog niet op main) berekent per doel een streefniveau, een minimumeis en de vorm (minimumeis of gunningscriterium), gekalibreerd op 7.815 TenderNed-aanbestedingen. Op main is het niveau een aanname per casus; in de casus zaaksysteem staat dus voor elk doel hetzelfde niveau, met die herkomst erbij.`)
-  +agTab([`SOV-doel`,`Niveau (casus zaaksysteem)`,`Vorm`,`Herkomst`],rows,{min:600})
-  +agNoot(`Bron: systeem/data/selectie-zaaksysteem-saas.json ("Aanname van het team (voorbeeldcasus)"). Afwijken per doel kan bij een casus (zijbalk, Casussen), alleen met een reden en nooit onder de wettelijke ondergrens.`);
+ const rows=SOVN.map(n=>[n,`SEAL-3`,`SEAL-4`,`matrix K×D (voorlopig)`]);
+ return agP(`Het EU-raamwerk vraagt een minimum per soevereiniteitsdoel, niet één label. Octavians formule v3 (PR 16, nog niet op main) berekent per doel een streefniveau, een minimumeis en de vorm (minimumeis of gunningscriterium), gekalibreerd op 7.815 TenderNed-aanbestedingen. Nu komt het niveau uit Octavians matrix K×D (versie 2, voorlopig, niet juridisch getoetst). In de casus zaaksysteem geeft K3 × D3 voor elk doel hetzelfde niveau: SEAL-3, streef SEAL-4 (zeer gevoelig en moeilijk vervangbaar). K en D zijn aannames van het team.`)
+  +agTab([`SOV-doel`,`Niveau (casus zaaksysteem)`,`Streefniveau`,`Herkomst`],rows,{min:600})
+  +agNoot(`Bron: seal-formule/matrix-k-d.yaml, in ons systeem src/matrix-kd.js; de invoer staat in systeem/casussen/zaaksysteem-saas.json (kd). Afwijken per doel kan bij een casus (zijbalk, Casussen), alleen met een reden en nooit onder de wettelijke ondergrens.`);
 }
 function sealStap2(){
  const velden=[`Soort open plek: aanbestedingsfeit, profielkeuze, inschrijver, beleidskeuze of meetwaarde (vaste regel).`,`Meetwaarde: alleen uit passages van toegestane bronnen, met letterlijk citaat en vindplaats (voorstel door het GreenPT-chatmodel).`,`Controles door code: het citaat staat letterlijk in de bron, en de waarde staat in het citaat.`,`Zekerheid volgens regel (tabel hieronder), geen gekalibreerde kans.`,`Bewijsmiddel: conformiteitsverklaring, certificaat "of gelijkwaardig", auditrapport, exittest of bijlage (BEWIJSREGELS).`,`Bewijsmoment: inschrijving, verificatie vóór definitieve gunning, jaarlijks tijdens de uitvoering, of exit.`,`Soort regel in het bestek (contractbepaling, knock-out-eis, gunningscriterium, uitvoeringsvoorwaarde, voorbereiding), en het SOV-doel met zijn vorm.`,`Beoordeling door de ambtenaar: akkoord, andere waarde met reden, of afwijzen.`];
@@ -1288,7 +1295,7 @@ function viewSeal(){
  /* de kern: drie stappen, elk met één korte regel; de volledige tekst staat in de uitleg eronder */
  const ST3=[
   [`Label`,`"SEAL-3" in de aanbesteding, achteraf beoordeeld.`,`nu`,`"SEAL-3" in de aanbesteding, achteraf beoordeeld.`],
-  [`Per doel`,`Een minimum voor elk van SOV-1…8.`,`vaste regels`,`Een minimumniveau voor elk van SOV-1…8, zoals het raamwerk bedoelt: Octavians formule v3 (later op main). Nu een aanname per casus.`],
+  [`Per doel`,`Een minimum voor elk van SOV-1…8.`,`vaste regels`,`Een minimumniveau voor elk van SOV-1…8, zoals het raamwerk bedoelt: nu geeft de matrix K×D (voorlopig) elk doel hetzelfde niveau; een verschil per doel komt met formule v3 (nog niet op main).`],
   [`Meetbaar per clausule`,`Meetwaarde, bewijs en moment, vóór publicatie.`,`ons systeem`,`Elke open plek in een gekozen clausule krijgt een meetwaarde met citaat, een bewijsmiddel en een bewijsmoment. Vastgelegd vóór publicatie.`,1]
  ];
  const stappen=`<ol class="ag-stappen kolom" aria-label="De kern in drie stappen">${ST3.map((s,i)=>`<li${s[4]?' class="ours"':''}><span class="ag-nr" aria-hidden="true">${i+1}</span><div><b>${E(s[0])}</b><span class="ag-r">${E(s[1]).replace(`SOV-1…8`,`<span class="ag-nw">SOV-1…8</span>`)}</span><span class="ag-w">${E(s[2])}</span></div></li>`).join('')}</ol>`;
@@ -1311,7 +1318,7 @@ function viewSeal(){
   +`<ul class="ag-lijst">${USE.map((u,i)=>`<li>${i<4?`<p class="ag-cit">${E(u)}</p>`:E(u)}</li>`).join('')}</ul>`;
  const biv=agNoot(`Geen vastgesteld Nederlands beleid koppelt BIV aan een SEAL-niveau. Wat er wel is:`)
   +`<ul class="ag-lijst">${FROM.map(f=>`<li><span class="ag-k">${E(f[0])}</span> ${chip(f[1],fromChip(f[1]))}<span class="ag-m">${E(f[2])}</span></li>`).join('')}</ul>`
-  +agP(`Daarom bepalen bij ons vaste regels het niveau, met herkomst: Octavians formule v3 per SOV-doel (PR 16, later op main). Tot die op main staat, is het niveau in de demo een aanname per casus, en dat staat er ook bij.`);
+  +agP(`Daarom bepalen bij ons vaste regels het niveau, met herkomst: Octavians matrix K×D (voorlopig, niet juridisch getoetst). Die geeft alle acht SOV-doelen hetzelfde niveau; formule v3 per doel (PR 16) staat nog niet op main. K en D zijn in de demo aannames van het team, en dat staat er ook bij.`);
  const tools=agNoot(`Vier tools die de challenge noemt. Ons systeem gebruikt ze niet rechtstreeks; ze laten zien waar een niveau nu vandaan kan komen.`)
   +`<ul class="ag-lijst">${TOOLS.map(t=>{const pub=/^Ja/.test(t[3]);return `<li><span class="ag-k">${E(t[0])}</span> ${chip(`Openbaar: ${pub?'ja':'nee'}`,pub?'ok':'bad')}<span class="ag-m">${E(t[1])}</span><span class="ag-m"><span class="ag-k" style="color:var(--ink)">Schalen:</span> ${E(t[2])}</span><span class="ag-m"><span class="ag-k" style="color:var(--ink)">Openbaar?</span> ${E(t[3])}</span></li>`}).join('')}</ul>`;
  const citaat=`<blockquote class="ag-cit">"Het SEAL-niveau volgt niet automatisch uit de BIV-score; de toets gaat over de concrete dienst die wordt ingekocht."<cite>Classificatietoets, p. 8. Met andere woorden: de eigen inhoudelijk deskundige van de challenge owners zegt dat SEAL afhangt van wat er wordt ingekocht, niet alleen van de gegevens. Daarom kijkt de selectie naar tendersoort en scope, niet alleen naar de gegevens.</cite></blockquote>`;
@@ -1323,6 +1330,7 @@ ${stappen}
 <div class="kolom">${waarom}
 <div class="rijen ag-blok">
 ${agRij(`Stap 1: niveau per doel`,`8 doelen`,sealStap1())}
+${agRij(`Van SEAL-niveau naar SEAL-eisen`,`concept`,agP(`Tussen het niveau en de clausules zit een eigen stap: per SOV-doel en niveau maken vaste regels meetbare eisen met de tekst uit het EU Cloud Sovereignty Framework en het DICTU-toetsingsinstrument, met toets, bewijs, moment en zekerheid volgens regel. Geen taalmodel beslist hier iets. De koppeltabel is van ons en is een concept dat nog goedgekeurd moet worden.`)+`<p>Te zien per casus in <a href="#proef/zaaksysteem-saas/seal">Proef: casussen, tabblad SEAL-eisen</a>.</p>`)}
 ${agRij(`Stap 2: meetwaarde, bewijs, moment`,`36 open plekken`,sealStap2())}
 ${agRij(`Omschrijvingen per niveau`,`${VDESC.length} uit de guidance`,desc)}
 ${agRij(`Hoe sterk is het bewijs?`,`ons voorstel`,bewijs)}
@@ -1359,7 +1367,7 @@ function viewRules(){
  const grs=`<ul class="ag-lijst">${GR.map(g=>`<li><span class="ag-k">${E(g[0])}</span><span class="ag-m" style="color:var(--ink)">${E(g[1])}</span><span class="ag-m">${E(g[2])}</span><span class="ag-m"><span class="ag-k">Ons systeem:</span> ${E(g[3])}</span></li>`).join('')}</ul>`;
  const tiers=`<ul class="ag-lijst">${TIERS.map(t=>{const i=t.indexOf(': ');return `<li><span class="ag-k">${E(t.slice(0,i))}</span><span class="ag-m">${E(t.slice(i+2))}</span></li>`}).join('')}</ul>`;
  $('#v-rules').innerHTML=`${agKop(`Regels`,`Wanneer liggen eisen vast, en wat kan daarna nog?`)}
-<div class="kolom">${agUitleg(`Klopt "vast vanaf publicatie"?`,`<p>Het uitgangspunt "eisen liggen vast vanaf publicatie" klopt juridisch niet helemaal, maar in de praktijk bijna wel. Resultaat van diepgaand onderzoek (volledige analyse: docs/research/immutability-legal-analysis.md).</p>`,'ag-v-uitleg')}
+<div class="kolom">${agUitleg(`Klopt "vast vanaf publicatie"?`,`<p>Het uitgangspunt "eisen liggen vast vanaf publicatie" klopt juridisch niet helemaal, maar in de praktijk bijna wel. Resultaat van diepgaand onderzoek (volledige analyse: docs/onderzoek/onwijzigbaarheid-juridische-analyse.md).</p>`,'ag-v-uitleg')}
 <div class="ag-lk"><ul class="ag-lkl" id="lbar" aria-label="Vergrendelpunten">${LK.map((l,i)=>`<li><button type="button" class="ag-lkb" aria-pressed="${i===0}" aria-controls="lcard" data-i="${i}" title="${E(l[0])}"><span class="ag-dot" style="--c:var(${LKS[i][2]})" aria-hidden="true"></span>${E(LKK[i])}</button></li>`).join('')}</ul>
 <div class="ag-lkd" id="lcard" aria-live="polite"></div></div>
 <div class="rijen ag-blok">
@@ -1390,7 +1398,7 @@ function viewRef(){
   +agSub(`De twee kernproblemen die we aanpakken`,`2`,agOl([`Selectie. Kies uit alles wat gevraagd zou kunnen worden de eisen die passen bij dit SEAL-niveau en deze inkoop, en leg elke weggelaten eis uit. Dat doen Octavians vaste regels op zijn bibliotheek van 119 clausules (demo: 46 gekozen, 73 afvallers met reden).`,`Verifieerbaarheid (inzicht van het team, 9 dec, bevestigd door de opdrachtgever). De SEAL-niveaus zijn algemene, generieke omschrijvingen. Nu kan een inkoper hooguit achteraf globaal controleren of een aanbod bij een niveau past. Om in een aanbesteding te werken, moet elke eis vooraf meetbaar zijn, met een vast bewijs, vóór publicatie in de stukken opgenomen. Dit is wat ons systeem doet; zie SEAL.`],1))
   +agSub(`De persona op de challengepagina`,``,agP(`Een ICT-inkoopadviseur bij een middelgrote gemeente die een nieuw zaaksysteem aanbesteedt. De raad wil dat digitale autonomie meetelt, maar het beleid geeft haar geen eisen die ze in het bestek kan zetten, dus kopieert ze delen van eerdere aanbestedingen en hoopt ze dat het klopt. Haar collega beheert 200+ applicaties en heeft geen gedeelde methode om te bepalen welke echt kritiek zijn.`,1)
    +`<blockquote class="ag-cit it">"Ik wil niet weten wat autonomie is. Ik wil weten wat ik mag eisen."</blockquote>`)
-  +agSub(`Wat het team tot nu toe heeft besloten`,`vragenronde 9 dec`,agNoot(`Uit onze vragenronde, 9 dec.`)+agUl([`Achterhaald (9 dec avond): "één SEAL-niveau per hele oplossing". Nu bepalen vaste regels een niveau per soevereiniteitsdoel, zoals het EU-raamwerk bedoelt: Octavians formule v3 (PR 16, later op main). Op main is het niveau een aanname per casus, met herkomst.`,`De uitvoer moet een volledig Programma van Eisen plus bewijs zijn: elke eis met hoe hij wordt geverifieerd (conformiteitsverklaring, certificaat, document, audit, en wanneer).`,`Betrouwbaarheid komt eerst. De inkoper moet erop kunnen vertrouwen dat elke eis juist, onderbouwd met een bron en juridisch solide is.`],1))
+  +agSub(`Wat het team tot nu toe heeft besloten`,`vragenronde 9 dec`,agNoot(`Uit onze vragenronde, 9 dec.`)+agUl([`Achterhaald (9 dec avond): "één SEAL-niveau per hele oplossing". Nu bepalen vaste regels een niveau per soevereiniteitsdoel, zoals het EU-raamwerk bedoelt: Octavians formule v3 (PR 16, later op main). Stand 10 dec: formule v3 staat nog niet op main. Het niveau komt nu uit de matrix K×D (voorlopig), voor alle doelen hetzelfde.`,`De uitvoer moet een volledig Programma van Eisen plus bewijs zijn: elke eis met hoe hij wordt geverifieerd (conformiteitsverklaring, certificaat, document, audit, en wanneer).`,`Betrouwbaarheid komt eerst. De inkoper moet erop kunnen vertrouwen dat elke eis juist, onderbouwd met een bron en juridisch solide is.`],1))
   +agSub(`Repo-regel van de challenge owners`,``,agP(`Materiaal dat alleen via Alkemio wordt gedeeld, gaat niet in deze repository, niet in prompts en niet in de pitchdeck. Dat geldt voor de DACC-eisenbibliotheek (de checklist van de jury), de conceptdocumenten van SVB ATLAS, de demotool en eventuele casussen die daar worden uitgedeeld. Deze brief gebruikt alleen openbare bronnen en de openbaar leesbare challengepagina.`,1))
   +agSub(`Getallen in de brief`,`${NUMS.length}`,`<ul class="ag-nums">${NUMS.map(n=>`<li class="it"><b>${E(n[0])}</b><span>${E(n[1])}</span></li>`).join('')}</ul>`);
  const timeline=vlak(`Tijdlijn`,`<ul class="ag-lijst ag-tl">${TLN.map(t=>`<li class="it${t[3]?' nu':''}"><span class="ag-dt">${E(t[0])}</span><div>${E(t[1])}<span class="ag-m"><span class="ag-k">Waarom het voor ons ertoe doet:</span> ${E(t[2])}</span></div></li>`).join('')}</ul>`);
@@ -1415,7 +1423,7 @@ function viewRef(){
  const fid=`<blockquote class="ag-cit it">Een inkoper weet wat er wordt ingekocht (scope); vaste regels bepalen hoe soeverein het moet zijn (SEAL-niveau per doel). Die inkoper heeft een volledige, proportionele, juridisch solide en verifieerbare set eisen nodig om in de aanbesteding te plakken, en moet elke opname en elke uitsluiting kunnen uitleggen. "Verifieerbaar" betekent dat elke eis vóór publicatie meetbaar is, met een vast bewijs en moment.</blockquote>`
   +`<div>${agSub(`Wat "betrouwbaarheid" hier betekent`,`${FID.length}`,`<ol class="ag-lijst ag-ol">${FID.map(f=>`<li class="it"><span class="ag-k">${E(f[0])}</span> ${E(f[1])}</li>`).join('')}</ol>`)
   +agSub(`Het ontwerp`,`stand 9 dec avond`,agNoot(`Stand 9 dec avond, systeem/ONTWERP-MEETBAAR.md.`)+`<ol class="ag-lijst ag-ol">${FLOW.map(f=>`<li class="it"><span class="ag-k">${E(f[0])}</span><span class="ag-m">${E(f[1])}</span></li>`).join('')}</ol>`)
-  +agSub(`Democasussen`,`3`,agNoot(`De challenge vraagt er meerdere.`)+agUl([`Hoofdcasus: een zaaksysteem als SaaS voor één gemeente (de casus van de persona), aanname SEAL-3, tendersoort ict-zaak: 46 gekozen clausules, 36 open plekken. De waarden zijn zelf gekozen en zo gelabeld.`,`Contrast: BAG Purmerend, SEAL-2, SaaS voor vier gemeenten, vooral openbare registergegevens (Octavians casus, een echte TenderNed-aanbesteding). De verschillen staan onder Vergelijk in de zijbalk.`,`Prototype bronnen-eerst: Hilversum ESB, twee opgenomen runs (SEAL-4 uit de aanbesteding en een SEAL-2-testvariant).`],1))
+  +agSub(`Democasussen`,`3`,agNoot(`De challenge vraagt er meerdere.`)+agUl([`Hoofdcasus: een zaaksysteem als SaaS voor één gemeente (de casus van de persona), SEAL-3 uit de matrix (K3×D3, streef 4), tendersoort ict-zaak: 46 gekozen clausules, 36 open plekken. De waarden zijn zelf gekozen en zo gelabeld.`,`Contrast: BAG Purmerend, selectie op SEAL-2 (de matrix K×D geeft SEAL-3: K2×D2 met verzwaring voor brongegevens van een basisregistratie), SaaS voor vier gemeenten, vooral openbare registergegevens (Octavians casus, een echte TenderNed-aanbesteding). De verschillen staan onder Vergelijk in de zijbalk.`,`Prototype bronnen-eerst: Hilversum ESB, twee opgenomen runs (SEAL-4 uit de aanbesteding en een SEAL-2-testvariant).`],1))
   +agSub(`Kwaliteitscontrole`,``,agP(`Leg onze uitvoer naast de eisen in de voorbeeldaanbestedingen en de openbare VNG-catalogus. De jury vergelijkt met de DACC-bibliotheek, dus meet de dekking.`,1))}</div>`;
  const gl=vlak(`Woordenlijst`,`<ul class="ag-lijst ag-gl">${GL.map(g=>`<li class="it"><span class="ag-k">${E(g[0])}</span><span class="ag-noot">${E(g[1])}</span></li>`).join('')}</ul>`);
  const src=`<div>${SRC.map(g=>agSub(g[0],`${g[1].length}`,`<ul class="ag-lijst">${g[1].map(l=>`<li class="it"><a href="${E(l[1])}">${E(l[0])}</a></li>`).join('')}</ul>`)).join('')}</div>`;
@@ -1497,7 +1505,7 @@ const VAK={
  b_formule:{t:[`Formule v3`],w:[`gekalibreerd op 7.815 tenders`],g:`l`,st:`l`,who:`o`,hk:OCT,k:[],
   what:`Octavians formule bepaalt per SOV-doel een streefniveau, een minimumeis en de vorm (minimumeis of gunningscriterium), gekalibreerd op 7.815 TenderNed-aanbestedingen.`,
   io:`Classificatie en context van de inkoop → profiel per SOV-doel.`,
-  now:`Later: staat in PR 16, niet op main. Op main is het niveau een aanname per casus, met herkomst.`,
+  now:`Later: staat in PR 16, niet op main. Nu komt het niveau uit de matrix K×D (voorlopig), voor alle doelen hetzelfde.`,
   lim:[`Het ontwerpplafond voor een minimumeis is 3, met uitzonderingen voor staatsgeheim of een wettelijk minimum van 4.`]},
  b_wetwacht:{t:[`Wetwacht`],w:[`wet en rechtspraak volgen`],g:`l`,st:`l`,who:`oh`,hk:OCT,k:[],
   what:`Koppelt nieuwe wetgeving en rechtspraak aan clausule-id's. Een jurist beslist; alles staat in een hashketen.`,
@@ -1516,14 +1524,14 @@ const VAK={
   what:`Wat de inkoper aanlevert. Het SEAL-niveau hoort daar niet bij: dat bepalen vaste regels (volgende vak).`,
   io:`Invoer van de inkoper → de casus waarop alle volgende stappen draaien.`,
   now:`Gebouwd voor vaste casussen (systeem/casussen/), elk afgespeeld uit een eigen opname; de keuze staat in de zijbalk onder Casussen. De casus zaaksysteem heeft een voorbeelddocument van de inkoper (een door het team opgestelde BIA). Een invoerscherm voor eigen casussen komt later.`,lim:[]},
- s1:{t:[`Niveau`],w:[`aanname met herkomst`],st:`p`,pl:`overzicht`,who:`r`,ons:1,
-  get k(){return [[[`Aanname casus:`,`SEAL-${n('niveau')}`],`d`,`Demo: SEAL-${n('niveau')} voor alle acht SOV-doelen, met als herkomst "aanname casus" ("aanname van het team (voorbeeldcasus)"). Op main bepaalt nog geen formule het niveau.`,`r`],
+ s1:{t:[`Niveau`],w:[`matrix K×D, voorlopig`],st:`p`,pl:`overzicht`,who:`r`,ons:1,
+  get k(){return [[[`Matrix K×D:`,`SEAL-${n('niveau')}`],`d`,`Demo: K3 × D3 geeft SEAL-${n('niveau')} voor alle acht SOV-doelen, streef SEAL-4. K uit de toetsvragen B3, B4 en B7, begrensd door stap 0 en vervangtijd. D uit de V-vragen en gegevenssoorten. Vloer SEAL-2, plus verhogingen. Voorlopig, niet juridisch getoetst; K en D zijn aannames van het team.`,`r`],
      [[`Afwijken met`,`reden`],`d`,`Afwijken mag per SOV-doel, alleen met een reden en nooit onder de ondergrens (wijzigProfiel); elke afwijking wordt gelogd. Bij een casus doet de ambtenaar dit in de browser. Octavians selectie wordt daarna niet opnieuw gedraaid, en dat staat erbij.`,`ia`],
      [[`Formule v3:`,`profiel per SOV-doel`],`l`,`Zodra PR 16 op main staat, vult Octavians formule v3 het profiel: per SOV-doel een niveau en een vorm (minimumeis of gunningscriterium).`,`o`]]},
   what:`Legt het SEAL-niveau vast, met waar het vandaan komt. Geen model en geen keuze van de inkoper.`,
   io:`Casus → profiel { SOV-1 … SOV-8: niveau, vorm, herkomst }.`,
-  get now(){return `Gebouwd: de meetbaar-stroom vult het profiel per SOV-doel met de aanname SEAL-${n('niveau')} (herkomst "aanname casus"). Afwijken met reden kan in de Proef.`},
-  lim:[`Een aanname is geen bepaling. Tot formule v3 op main staat, is elk niveau in de demo een aanname.`]},
+  get now(){return `Gebouwd: de meetbaar-stroom vult het profiel per SOV-doel met SEAL-${n('niveau')} uit de matrix K×D (voorlopig). Daarna maken vaste regels er meetbare SEAL-eisen van; Metis geeft alleen een signaal. Afwijken met reden kan in de Proef.`},
+  lim:[`De matrix is voorlopig en niet juridisch getoetst; K en D zijn aannames van het team. Alle doelen krijgen hetzelfde niveau tot formule v3 op main staat.`]},
  s2:{t:[`Selectie`],get w(){return [`${n('bibliotheek')} → ${n('gekozen')} gekozen`]},st:`p`,pl:`overzicht`,who:`o`,hk:OCT,
   get k(){return [[[`${n('gekozen')} gekozen`],`d`,`${n('gekozen')} clausules gelden voor de casus zaaksysteem. De opname bewaart per gekozen clausule het hoofdstuk, geen aparte reden.`,`o`],
      [[`${n('afgevallen')} afvallers`,`met reden`],`d`,`${afvTekst()} Elke afvaller houdt zijn regel en reden.`,`o`],
@@ -1791,7 +1799,7 @@ function syRender(anchor){
 }
 const SYROLES=[
  [`Scripts en vaste regels (onze code)`,`Corpus bouwen, open plekken indelen, bronnen kiezen per grootheid (MEETREGELS), citaat- en waardecontrole, zekerheid, bewijs en moment, dekkingscheck`,`Zelf een waarde bedenken`],
- [`Teamgenoot Octavian (vaste regels)`,`Clausulebibliotheek (119) en selectie; later formule v3 en Wetwacht. Wij lezen zijn bestanden alleen`,`–`],
+ [`Teamgenoot Octavian (vaste regels)`,`Clausulebibliotheek (119) en selectie; matrix K×D (niveau); later formule v3 en Wetwacht. Wij lezen zijn bestanden alleen`,`–`],
  [`GreenPT-chatmodel`,`Een waarde voorstellen uit de opgehaalde passages, met letterlijk citaat`,`Bronnen kiezen, de soort of de zekerheid bepalen, iets goedkeuren`],
  [`Inkoper`,`Tendersoort, scope, FUNC en eventueel eigen documenten`,`Het SEAL-niveau kiezen: dat doen vaste regels`],
  [`Ambtenaar`,`Beoordeelt elke waarde: akkoord, andere waarde met reden, of afwijzen`,`De beoordeling overslaan`]
@@ -1801,7 +1809,7 @@ const syRij=(t,m,b)=>`<details class="rij"><summary><span class="rij-t">${E(t)}<
 function sySum(){
  return syRij(`Wie doet wat`,`${SYROLES.length} rollen`,tbl([`Wie`,`Doet`,`Nooit`],SYROLES))+
 syRij(`Hoe lees je het diagram`,``,rlis([`Een vak zonder "later" zit in de demo van donderdag 10 dec. De stroom per aanbesteding is gebouwd; de uitleg van elk vak linkt naar de plek bij de casus. De aantallen in het diagram horen bij de casus zaaksysteem.`,`De demo speelt een opname af van een echte run op de casus "zaaksysteem als SaaS" (${n('gekozen')} gekozen clausules, ${n('plekken')} open plekken, ${n('grootheden')} grootheden, ${n('aanroepen')} aanroepen van ${n('model')}). Te zien bij de casus (zijbalk, Casussen).`,`De aantallen van de casus zaaksysteem komen uit die opname (systeem/ui/proef/meetbaar-zaaksysteem-saas.json). De corpusaantallen zijn op 9 dec nageteld in systeem/bronnen/bronnen.json en systeem/data/corpus.json.`]))+
-syRij(`Wat er niet in het diagram staat`,``,rlis([`Pijplijn A (catalogus-eerst: analyse.js met de 59 VNG-eisen en de site-sjablonen) is wat de site en de API-testpagina nu aanroepen. Die stroom wordt uitgefaseerd zodra de koppeling met de site over is, en staat daarom niet als vak in het diagram.`,`De redeneerboom en de eisentrechter van de vorige gids werkten op de VNG-catalogus (catalogus-eerst) en zijn weggehaald als weergave van ons systeem. De trechter staat nu in de Naslag als "zo doet de VNG het". De redeneerboom en de eisentrechter op de echte meetbaar-opnames staan bij de casussen (zijbalk).`]));
+syRij(`Wat er niet in het diagram staat`,``,rlis([`De oude catalogus-eerst-stroom (59 VNG-eisen en site-sjablonen) is verwijderd; zowel de site als de API-testpagina draaien nu op /api/meetbaar.`,`De redeneerboom en de eisentrechter van de vorige gids werkten op de VNG-catalogus (catalogus-eerst) en zijn weggehaald als weergave van ons systeem. De trechter staat nu in de Naslag als "zo doet de VNG het". De redeneerboom en de eisentrechter op de echte meetbaar-opnames staan bij de casussen (zijbalk).`]));
 }
 function syZetUitUrl(){
  const q=new URLSearchParams(location.search);
@@ -1868,23 +1876,37 @@ const IK_MAAN=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8
 const kortScope=s=>String(s||'').split(' · ').slice(0,2).join(' · ');
 
 /* ---------- weergave: start (zo leeg mogelijk: één vraag, één kaart) ---------- */
-const ST_TABS=[[`overzicht`,`Overzicht`],[`kaarten`,`Beoordelen`],[`pve`,`PvE`]];
+const ik=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const IK_SYSTEEM=ik(`<rect x="3.5" y="4" width="7" height="5" rx="1.5"/><rect x="13.5" y="15" width="7" height="5" rx="1.5"/><path d="M7 9v4.5A1.5 1.5 0 0 0 8.5 15h5"/>`);
+const IK_SCHILD=ik(`<path d="M12 3.5 5 6v5.5c0 4.2 3 7.6 7 9 4-1.4 7-4.8 7-9V6z"/>`);
+const IK_ROUTE=ik(`<circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h6.5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 0 0 7H16"/>`);
+const IK_BOEK=ik(`<path d="M5 4.5h9.5a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9.5"/>`);
+const IK_KOLF=ik(`<path d="M9.5 3.5h5M10.5 3.5V9l-5 9a1.8 1.8 0 0 0 1.6 2.5h9.8a1.8 1.8 0 0 0 1.6-2.5l-5-9V3.5"/>`);
+const IK_API=ik(`<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="m7.5 10 2.5 2-2.5 2M12.5 14.5h4"/>`);
+const IK_LIJST=ik(`<path d="M8.5 7h11M8.5 12h11M8.5 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/>`);
+const IK_VINK=ik(`<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/>`);
+const IK_BLAD=ik(`<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M10 12.5h5M10 16h5"/>`);
+const ST_TABS=[[`overzicht`,`Overzicht`,IK_LIJST],[`kaarten`,`Beoordelen`,IK_VINK],[`pve`,`PvE`,IK_BLAD]];
 let stTab=`overzicht`;
 function viewStart(){
  const root=$('#v-start');
  root.innerHTML=`<svg class="st-merk" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="9" width="14" height="14" rx="3.5"/><path d="M13 4.5h6M13 27.5h6M4.5 13v6M27.5 13v6"/></svg>
 <h2 class="st-vraag" id="st-vraag">Welke aanbesteding wilt u meetbaar maken?</h2>
-<div class="st-kaart" role="group" aria-labelledby="st-vraag">
+<div class="bak st-bak">
+<div class="blok st-blok" role="group" aria-labelledby="st-vraag">
 <div class="st-keuzen" id="st-keuzen"></div>
-<div class="st-onder"><div class="seg-c" role="group" aria-label="Waar opent de casus?">${ST_TABS.map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${k===stTab}">${l}</button>`).join('')}</div>
+<div class="st-onder"><div class="seg-c" role="group" aria-label="Waar opent de casus?">${ST_TABS.map(([k,l,i])=>`<button type="button" data-tab="${k}" aria-pressed="${k===stTab}">${i}${l}</button>`).join('')}</div>
 <a class="btn prim rond" id="st-ga" href="#proef" aria-label="Open de hoofdcasus" title="Open de hoofdcasus">${IK_PIJL}</a></div>
 </div>
-<nav class="st-gids" aria-label="Uitleg"><a class="btn sm" href="#system">Hoe werkt het?</a><a class="btn sm" href="#seal">Wat is SEAL?</a><a class="btn sm" href="#flow">Het proces</a><a class="btn sm" href="#reference">Naslag</a></nav>`;
+<div class="kin"><a class="kp" id="st-vergelijk" href="#proef" hidden>${IK_VERGELIJK}Vergelijk</a><a class="kp" href="#prototype">${IK_KOLF}Prototype</a><a class="kp rechts" href="test/">${IK_API}API-test</a></div>
+</div>
+<nav class="st-gids" aria-label="Uitleg"><a class="sug" href="#system">${IK_SYSTEEM}Hoe werkt het?</a><a class="sug" href="#seal">${IK_SCHILD}Wat is SEAL?</a><a class="sug" href="#flow">${IK_ROUTE}Het proces</a><a class="sug" href="#reference">${IK_BOEK}Naslag</a></nav>`;
  root.addEventListener('click',e=>{const b=e.target.closest('.seg-c button');if(!b)return;stTab=b.dataset.tab;$$('.seg-c button',root).forEach(x=>x.setAttribute('aria-pressed',x===b));stLinks()});
 }
 function stLinks(){
  $$('#st-keuzen a').forEach(a=>{a.href=`#proef/${a.dataset.casus}/${stTab}`});
  const ga=$('#st-ga');if(ga&&HOOFD)ga.href=`#proef/${HOOFD}/${stTab}`;
+ const vg=$('#st-vergelijk');if(vg&&HOOFD){vg.href=`#proef/${HOOFD}/verschil`;vg.hidden=false}
 }
 
 /* ---------- schil: zijbalk, lade, inklappen, thema ---------- */
@@ -1929,9 +1951,14 @@ function sluitLade(terug){
 /* rail (breed scherm): alleen iconen; de stand blijft bewaard */
 const KLAP=`inkooptafel-zijbalk`;
 function zetTitels(){const r=app.classList.contains('ingeklapt');$$('#zij .nv').forEach(a=>{if(r)a.title=a.textContent.trim();else a.removeAttribute('title')})}
+/* de knop in de kop van de zijbalk: op een breed scherm in- en uitklappen, in de lade "Menu sluiten" */
+function zetKlapNaam(){
+ const aan=app.classList.contains('ingeklapt'),t=smal.matches?`Menu sluiten`:aan?`Zijbalk uitklappen`:`Zijbalk inklappen`;
+ klapK.setAttribute('aria-label',t);klapK.title=t;klapK.setAttribute('aria-expanded',String(smal.matches||!aan));
+}
 function zetKlap(aan,bewaar){
  app.classList.toggle('ingeklapt',aan);
- const t=aan?`Zijbalk uitklappen`:`Zijbalk inklappen`;klapK.setAttribute('aria-label',t);klapK.title=t;klapK.setAttribute('aria-expanded',String(!aan));
+ zetKlapNaam();
  if(aan)$$('#zij .groep').forEach(g=>{g.open=true});
  zetTitels();
  if(bewaar)try{localStorage.setItem(KLAP,aan?`1`:`0`)}catch(e){/* zonder opslag geldt de stand tot de pagina sluit */}
@@ -1953,9 +1980,9 @@ function schil(){
  document.addEventListener('keydown',e=>{if(e.key===`Escape`&&html.classList.contains('lade-open')){e.preventDefault();sluitLade(true)}});
  zij.addEventListener('click',e=>{if(e.target.closest('a')&&smal.matches)sluitLade(true)});
  klapK.addEventListener('click',()=>{if(smal.matches)sluitLade(true);else zetKlap(!app.classList.contains('ingeklapt'),true)});
- smal.addEventListener('change',()=>{if(!smal.matches)sluitLade(false)});
+ smal.addEventListener('change',()=>{if(!smal.matches)sluitLade(false);zetKlapNaam()});
  let bewaard=null;try{bewaard=localStorage.getItem(KLAP)}catch(e){/* geen opslag */}
- if(bewaard===`1`)zetKlap(true,false);
+ if(bewaard===`1`)zetKlap(true,false);else zetKlapNaam();
  themaK.addEventListener('click',()=>{if(window.thema)window.thema.wissel()});
  html.addEventListener('themawissel',themaIcoon);
  themaIcoon();

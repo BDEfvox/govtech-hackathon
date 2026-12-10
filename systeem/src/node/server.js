@@ -1,33 +1,30 @@
-// Local server: serves the teammate's site (site/), the minimal test UI (/systeem/) and the JSON API (/api/*).
-// Usage: npm start -- [--mock] [--poort 8787] [--open]
+// Lokale server: bedient de site van het andere team (site/), de test-UI (/systeem/), de portable core
+// (/systeem/kern/), de JSON-API (/api/*) en de optionele Kantoor-koppeling (/kantoor/*, /register/*).
+// Gebruik: npm start -- [--mock] [--poort 8787] [--open]
 import http from 'node:http';
-import fs from 'node:fs';
 import path from 'node:path';
-import { ApiFout, maakApi } from '../api.js';
+import { ApiFout, CORS, MAX_BODY, maakApi } from '../api.js';
 import { maakNodeDeps, SYSTEEM, REPO } from './deps.js';
+import { metDossierApi } from '../dossier-api.js';
+import { maakStatisch } from './statisch.js';
+import { maakKantoorApi } from '../kantoor.js';
+import { isHoofd } from '../../scripts/kern.mjs';
 
-const args = process.argv.slice(2);
-const mock = args.includes('--mock');
-const poortArg = args.indexOf('--poort');
-const poort = Number(poortArg >= 0 ? args[poortArg + 1] : process.env.PORT || 8787);
-if (!Number.isInteger(poort) || poort < 1 || poort > 65535) {
-  console.error('Ongeldige poort. Gebruik --poort met een geheel getal van 1 t/m 65535.');
-  process.exit(2);
-}
-const host = args.includes('--open') || process.env.HOST === '0.0.0.0' ? '0.0.0.0' : '127.0.0.1';
-const MAX_BODY = 1_000_000;
-
-const deps = maakNodeDeps({ mock });
-const handel = maakApi(deps);
-
-const MIME = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
+// De Kantoor-routes vragen naast de gewone CORS-koppen een Bearer-token en PUT.
+const KANTOOR_CORS = {
+  ...CORS,
+  'access-control-allow-headers': 'content-type, authorization',
+  'access-control-allow-methods': 'GET, POST, PUT, OPTIONS',
 };
-const STATISCH = [
-  ['/systeem/', path.join(SYSTEEM, 'ui')],
-  ['/', path.join(REPO, 'site')],
-];
+
+const statisch = maakStatisch([
+  { prefix: '/systeem/kern/', map: path.join(SYSTEEM, 'src'), kern: true },
+  { prefix: '/systeem/', map: path.join(SYSTEEM, 'ui') },
+  { prefix: '/', map: path.join(REPO, 'site') },
+]);
+
+/** Vertaal een URL-pad naar een bestand op schijf, of null. */
+export const bestandVoor = statisch.bestandVoor;
 
 function leesBody(req) {
   return new Promise((resolve, reject) => {
@@ -70,69 +67,64 @@ function stuurFout(res, e) {
   res.end(JSON.stringify({ fout: e.message, code: e.code }));
 }
 
-function stuurStatisch(res, urlPad) {
-  for (const [prefix, map] of STATISCH) {
-    if (!urlPad.startsWith(prefix)) continue;
-    let rel = leesPad(() => decodeURIComponent(urlPad.slice(prefix.length))) || 'index.html';
-    if (rel.endsWith('/')) rel += 'index.html';
-    const bestand = path.resolve(map, rel);
-    if (!bestand.startsWith(map + path.sep) && bestand !== map) break;
-    let echtBestand;
-    let echteMap;
-    try {
-      echtBestand = fs.realpathSync(bestand);
-      echteMap = fs.realpathSync(map);
-      if (!echtBestand.startsWith(echteMap + path.sep)) break;
-      if (!fs.statSync(echtBestand).isFile()) continue;
-    } catch (e) {
-      if (e.code === 'ENOENT' || e.code === 'ENOTDIR') continue;
-      throw e;
-    }
-    res.setHeader('content-type', MIME[path.extname(bestand)] || 'application/octet-stream');
-    const stream = fs.createReadStream(echtBestand);
-    stream.on('error', (e) => stuurFout(res, e));
-    stream.pipe(res);
-    return true;
+function start() {
+  const args = process.argv.slice(2);
+  const mock = args.includes('--mock');
+  const poortArg = args.indexOf('--poort');
+  const poort = Number(poortArg >= 0 ? args[poortArg + 1] : process.env.PORT || 8787);
+  if (!Number.isInteger(poort) || poort < 1 || poort > 65535) {
+    console.error('Ongeldige poort. Gebruik --poort met een geheel getal van 1 t/m 65535.');
+    process.exit(2);
   }
-  return false;
+  const host = args.includes('--open') || process.env.HOST === '0.0.0.0' ? '0.0.0.0' : '127.0.0.1';
+
+  const deps = maakNodeDeps({ mock });
+  const handel = metDossierApi(maakApi(deps), deps);
+  const kantoorHandel = maakKantoorApi(deps);
+
+  const server = http.createServer(async (req, res) => {
+    try {
+      const url = leesPad(() => new URL(req.url, `http://${req.headers.host || 'localhost'}`));
+      const kantoorPad = /^\/(kantoor|register)\//.test(url.pathname);
+      const apiPad = url.pathname.startsWith('/api/') || kantoorPad;
+      if (apiPad) {
+        for (const [naam, waarde] of Object.entries(kantoorPad ? KANTOOR_CORS : CORS)) res.setHeader(naam, waarde);
+      }
+      if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+
+      if (apiPad) {
+        let body = null;
+        if (req.method === 'POST' || req.method === 'PUT') {
+          const tekst = await leesBody(req);
+          try {
+            body = tekst ? JSON.parse(tekst) : {};
+          } catch (e) {
+            if (e instanceof SyntaxError) throw new ApiFout(400, 'ongeldige_json', 'Ongeldige JSON in het verzoek.');
+            throw e;
+          }
+        }
+        if (kantoorPad) {
+          const k = await kantoorHandel({ method: req.method, pad: url.pathname, headers: req.headers, body });
+          if (k) { res.writeHead(k.status, k.headers); res.end(k.body); return; }
+        }
+        const antwoord = await handel({ method: req.method, pad: url.pathname, query: url.searchParams, body });
+        res.writeHead(antwoord.status, antwoord.headers);
+        res.end(antwoord.body);
+        return;
+      }
+      const alleenKop = req.method === 'HEAD';
+      if ((req.method === 'GET' || alleenKop) && statisch.serveer(res, url.pathname, { alleenKop, onFout: (e) => stuurFout(res, e) })) return;
+      res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+      res.end('Niet gevonden');
+    } catch (e) {
+      stuurFout(res, e);
+    }
+  });
+
+  server.listen(poort, host, () => {
+    const ai = deps.provider.beschikbaar ? `AI aan (${deps.provider.naam})` : `AI uit: ${deps.provider.reden}`;
+    console.log(`Ons systeem draait op http://${host}:${poort}  ·  site: /  ·  test-UI: /systeem/  ·  API: /api/status  ·  ${ai}`);
+  });
 }
 
-const server = http.createServer(async (req, res) => {
-  try {
-    const url = leesPad(() => new URL(req.url, `http://${req.headers.host || 'localhost'}`));
-    const apiPad = url.pathname.startsWith('/api/');
-    if (apiPad) {
-      res.setHeader('access-control-allow-origin', '*');
-      res.setHeader('access-control-allow-headers', 'content-type');
-      res.setHeader('access-control-allow-methods', 'GET, POST, OPTIONS');
-    }
-    if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
-
-    if (apiPad) {
-      let body = null;
-      if (req.method === 'POST') {
-        const tekst = await leesBody(req);
-        try {
-          body = tekst ? JSON.parse(tekst) : {};
-        } catch (e) {
-          if (e instanceof SyntaxError) throw new ApiFout(400, 'ongeldige_json', 'Ongeldige JSON in het verzoek.');
-          throw e;
-        }
-      }
-      const antwoord = await handel({ method: req.method, pad: url.pathname, query: url.searchParams, body });
-      res.writeHead(antwoord.status, antwoord.headers);
-      res.end(antwoord.body);
-      return;
-    }
-    if (req.method === 'GET' && stuurStatisch(res, url.pathname)) return;
-    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
-    res.end('Niet gevonden');
-  } catch (e) {
-    stuurFout(res, e);
-  }
-});
-
-server.listen(poort, host, () => {
-  const ai = deps.provider.beschikbaar ? `AI aan (${deps.provider.naam})` : `AI uit: ${deps.provider.reden}`;
-  console.log(`Ons systeem draait op http://${host}:${poort}  ·  site: /  ·  test-UI: /systeem/  ·  API: /api/status  ·  ${ai}`);
-});
+if (isHoofd(import.meta.url)) start();

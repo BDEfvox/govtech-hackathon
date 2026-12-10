@@ -1,0 +1,378 @@
+{
+ "groep": "casussen",
+ "titel": "De vier casussen uit de README en hun cijfers",
+ "dekt": "README.md, tabel \"Uitgewerkte casussen\"; contracten/regels/casussen.yaml; docs/controles/matrix-gelijk-in-alle-systemen.md bevinding 1, 2, 3 en 6",
+ "scenarios": [
+  {
+   "id": "C01",
+   "naam": "BAG Purmerend op SEAL-2: 66 eisen gekozen, 75 afgevallen",
+   "invoer": {
+    "selectie": {
+     "niveau": 2,
+     "tendersoort": "ict-saas",
+     "scope": {
+      "omvang": [
+       "saas"
+      ],
+      "applicaties": 1,
+      "organisaties": 4,
+      "veldgroepen": [
+       "naam",
+       "email"
+      ],
+      "datasoorten": [
+       "openbaar"
+      ]
+     }
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "eisen.aantal",
+     "is": 66,
+     "vindplaats": "README.md:73; contracten/regels/casussen.yaml:2-14",
+     "waarom": "BAG Purmerend: 66 gekozen."
+    },
+    {
+     "meet": "eisen.afgevallen",
+     "is": 75,
+     "vindplaats": "README.md:73",
+     "waarom": "BAG Purmerend: 75 afgevallen."
+    }
+   ]
+  },
+  {
+   "id": "C02",
+   "naam": "Standaardsoftware GGD Hollands Noorden op SEAL-2: 62 gekozen, 79 afgevallen",
+   "invoer": {
+    "selectie": {
+     "niveau": 2,
+     "tendersoort": "ict-werkplek",
+     "scope": {
+      "omvang": [
+       "standaardsoftware"
+      ],
+      "organisaties": 1,
+      "veldgroepen": [],
+      "datasoorten": [
+       "persoonsgegevens"
+      ],
+      "toegangLeverancier": "onbekend"
+     }
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "eisen.aantal",
+     "is": 62,
+     "vindplaats": "README.md:74; contracten/regels/casussen.yaml:28-41",
+     "waarom": "GGD Hollands Noorden: 62 gekozen."
+    },
+    {
+     "meet": "eisen.afgevallen",
+     "is": 79,
+     "vindplaats": "README.md:74",
+     "waarom": "GGD Hollands Noorden: 79 afgevallen."
+    }
+   ]
+  },
+  {
+   "id": "C03",
+   "naam": "Hosting en beheer van 126 applicaties (Amsterdam) op SEAL-3: 73 gekozen, 68 afgevallen",
+   "invoer": {
+    "selectie": {
+     "niveau": 3,
+     "tendersoort": [
+      "ict-datacenter",
+      "ict-beheer"
+     ],
+     "scope": {
+      "omvang": [
+       "hosting",
+       "beheer"
+      ],
+      "applicaties": 126,
+      "organisaties": 1,
+      "veldgroepen": [
+       "bsn",
+       "gezondheid",
+       "naam",
+       "adres"
+      ],
+      "datasoorten": []
+     }
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "eisen.aantal",
+     "is": 73,
+     "vindplaats": "README.md:75; contracten/regels/casussen.yaml:15-27",
+     "waarom": "HenT Amsterdam: 73 gekozen."
+    },
+    {
+     "meet": "eisen.afgevallen",
+     "is": 68,
+     "vindplaats": "README.md:75",
+     "waarom": "HenT Amsterdam: 68 afgevallen."
+    }
+   ]
+  },
+  {
+   "id": "C04",
+   "naam": "Forensische geneeskunde GGD op SEAL-3: 79 gekozen, 62 afgevallen",
+   "invoer": {
+    "selectie": {
+     "niveau": 3,
+     "tendersoort": [
+      "soc-ggd",
+      "ict-saas"
+     ],
+     "scope": {
+      "omvang": [
+       "saas"
+      ],
+      "applicaties": 1,
+      "organisaties": 5,
+      "veldgroepen": [
+       "gezondheid",
+       "strafrecht",
+       "bsn",
+       "naam",
+       "geboortedatum"
+      ],
+      "datasoorten": [
+       "bijzonder"
+      ]
+     }
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "eisen.aantal",
+     "is": 79,
+     "vindplaats": "README.md:76; contracten/regels/casussen.yaml:42-55",
+     "waarom": "Forensische geneeskunde: 79 gekozen."
+    },
+    {
+     "meet": "eisen.afgevallen",
+     "is": 62,
+     "vindplaats": "README.md:76",
+     "waarom": "Forensische geneeskunde: 62 afgevallen."
+    }
+   ]
+  },
+  {
+   "id": "C05",
+   "naam": "De casus GGD Hollands Noorden komt van begin tot eind op niveau 2 met 62 eisen",
+   "invoer": {
+    "organisatie": "GGD Hollands Noorden",
+    "organisatieGroep": "samenwerking",
+    "naam": "Standaardprogrammatuur via een reseller",
+    "voorbeeld": "ggd-hn",
+    "tendersoort": "ict-werkplek",
+    "gegevenssoorten": [
+     "persoonsgegevens"
+    ],
+    "scope": {
+     "omvang": [
+      "standaardsoftware"
+     ],
+     "organisaties": 1,
+     "veldgroepen": [],
+     "datasoorten": [
+      "persoonsgegevens"
+     ],
+     "toegangLeverancier": "onbekend"
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.eis",
+     "is": 2,
+     "vindplaats": "README.md:74; docs/controles/matrix-gelijk-in-alle-systemen.md:17",
+     "waarom": "GGD Hollands Noorden: SEAL-2 (werkplekken, K2 × D2)."
+    },
+    {
+     "meet": "eisen.aantal",
+     "is": 62,
+     "vindplaats": "README.md:74",
+     "waarom": "62 eisen gekozen."
+    }
+   ],
+   "bevinding": "docs/controles/matrix-gelijk-in-alle-systemen.md:17 (tegenspraak 2); docs/controles/matrix-gelijk-in-alle-systemen.md:114"
+  },
+  {
+   "id": "C06",
+   "naam": "De casus HenT Amsterdam komt van begin tot eind op niveau 3 met 73 eisen",
+   "invoer": {
+    "organisatie": "Gemeente Amsterdam",
+    "organisatieGroep": "gemeente",
+    "naam": "Hosting en Technisch Applicatiebeheer",
+    "voorbeeld": "amsterdam-hent",
+    "tendersoort": "ict-datacenter",
+    "tweedeTendersoort": "ict-beheer",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer",
+     "bijzonder"
+    ],
+    "scope": {
+     "omvang": [
+      "hosting",
+      "beheer"
+     ],
+     "applicaties": 126,
+     "organisaties": 1,
+     "veldgroepen": [
+      "bsn",
+      "gezondheid",
+      "naam",
+      "adres"
+     ],
+     "datasoorten": []
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "README.md:75",
+     "waarom": "HenT Amsterdam: SEAL-3."
+    },
+    {
+     "meet": "eisen.aantal",
+     "is": 73,
+     "vindplaats": "README.md:75",
+     "waarom": "73 eisen gekozen."
+    }
+   ],
+   "bevinding": "docs/controles/matrix-gelijk-in-alle-systemen.md:114"
+  },
+  {
+   "id": "C07",
+   "naam": "De casus forensische geneeskunde komt van begin tot eind op niveau 3 (streef 4) met 79 eisen",
+   "invoer": {
+    "organisatie": "GGD",
+    "organisatieGroep": "samenwerking",
+    "naam": "Applicatie forensische geneeskunde",
+    "voorbeeld": "ggd-forensisch",
+    "tendersoort": "soc-ggd",
+    "tweedeTendersoort": "ict-saas",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer",
+     "bijzonder"
+    ],
+    "scope": {
+     "omvang": [
+      "saas"
+     ],
+     "applicaties": 1,
+     "organisaties": 5,
+     "veldgroepen": [
+      "gezondheid",
+      "strafrecht",
+      "bsn",
+      "naam",
+      "geboortedatum"
+     ],
+     "datasoorten": [
+      "bijzonder"
+     ]
+    }
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "README.md:76",
+     "waarom": "Forensische geneeskunde: SEAL-3."
+    },
+    {
+     "meet": "niveau.streef",
+     "is": 4,
+     "vindplaats": "docs/controles/matrix-gelijk-in-alle-systemen.md:139",
+     "waarom": "De matrix geeft eis 3 met streef 4."
+    },
+    {
+     "meet": "eisen.aantal",
+     "is": 79,
+     "vindplaats": "README.md:76; docs/controles/matrix-gelijk-in-alle-systemen.md:21",
+     "waarom": "79 eisen gekozen."
+    }
+   ],
+   "bevinding": "docs/controles/matrix-gelijk-in-alle-systemen.md:21 (tegenspraak 6)"
+  },
+  {
+   "id": "C08",
+   "naam": "De casus HenT Amsterdam heeft in het systeem hetzelfde niveau als in de README",
+   "invoer": {
+    "organisatie": "Gemeente Amsterdam",
+    "organisatieGroep": "gemeente",
+    "voorbeeld": "amsterdam-hent",
+    "tendersoort": "ict-datacenter",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer",
+     "bijzonder"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "casus.niveau",
+     "is": 3,
+     "vindplaats": "README.md:75; docs/controles/matrix-gelijk-in-alle-systemen.md:18",
+     "waarom": "README en casussen.yaml zeggen SEAL-3."
+    }
+   ],
+   "geldtVoor": [
+    "oud-systeem"
+   ],
+   "bevinding": "docs/controles/matrix-gelijk-in-alle-systemen.md:18 (tegenspraak 3)"
+  },
+  {
+   "id": "C09",
+   "naam": "BAG Purmerend: niveau 2 of 3?",
+   "invoer": {
+    "organisatie": "Gemeente Purmerend",
+    "organisatieGroep": "gemeente",
+    "naam": "SaaS-applicatie BAG",
+    "voorbeeld": "bag-purmerend",
+    "tendersoort": "ict-saas",
+    "gegevenssoorten": [
+     "openbaar",
+     "persoonsgegevens"
+    ]
+   },
+   "status": "besluit-eigenaar",
+   "toelichting": "README, casussen.yaml en de jurytoets zeggen SEAL-2. De eigen regel over de verzwaring voor basisregistraties geeft 3. De wizard komt ook op 3, maar om een andere reden: openbare adreskolommen tellen daar als zware gegevens (zie H04).",
+   "lezingen": [
+    {
+     "naam": "A: SEAL-2",
+     "vindplaats": "README.md:73; contracten/regels/casussen.yaml:5",
+     "verwacht": [
+      {
+       "meet": "niveau.eis",
+       "is": 2,
+       "vindplaats": "README.md:73",
+       "waarom": "BAG Purmerend: SEAL-2."
+      }
+     ]
+    },
+    {
+     "naam": "B: SEAL-3 door de verzwaring voor basisregistraties",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:95; docs/controles/matrix-model.md:193-199",
+     "verwacht": [
+      {
+       "meet": "niveau.eis",
+       "is": 3,
+       "vindplaats": "seal-formule/MATRIX-K-D.md:95",
+       "waarom": "Brongegevens van een basisregistratie: één niveau hoger, hooguit 3."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

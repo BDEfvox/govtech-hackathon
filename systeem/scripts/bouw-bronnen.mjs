@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { tokeniseer } from '../src/bronnen.js';
+import { telTermen } from '../src/bronnen.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = resolve(ROOT, '..');
@@ -31,68 +31,73 @@ const MAX_CORPUS_BYTES = 8 * 1024 * 1024;
 const PDFTOTEXT = existsSync('/opt/homebrew/bin/pdftotext') ? '/opt/homebrew/bin/pdftotext' : 'pdftotext';
 
 const EU = '© Europese Unie, hergebruik toegestaan met bronvermelding';
+const STAATSCOURANT = 'Officiële bekendmaking in de Staatscourant, geen auteursrecht (Auteurswet art. 11)';
+const TENDERNED = 'Publiek aanbestedingsdocument (TenderNed)';
+const tenderned = (publicatie, document) =>
+  `https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/${publicatie}/documenten/${document}/content`;
 const WETTEKST = 'Wettekst, geen auteursrecht (Auteurswet art. 11)';
 
-// formaat: pdf | html | eu-xhtml | aw-xml.  plaats: pagina | artikel-punt | artikel-lid | kop | vng | aw
+// formaat: pdf (standaard) | html | eu-xhtml | aw-xml.  plaats: pagina (standaard) | artikel-punt | artikel-lid | kop | vng | aw
+// taal: nl (standaard).  bestand: <id>.pdf, tenzij anders opgegeven.
 const BRONNEN = [
   { id: 'eu-csf-2025', titel: 'Cloud Sovereignty Framework', uitgever: 'Europese Commissie, DG DIGIT', versie: 'v1.2.1 (oktober 2025)', datum: '2025-10',
     url: 'https://commission.europa.eu/document/download/09579818-64a6-4dd5-9577-446ab6219113_en?filename=Cloud-Sovereignty-Framework.pdf',
-    soort: 'beleid', taal: 'en', licentie: EU, bestand: 'eu-csf-2025.pdf', formaat: 'pdf', plaats: 'pagina' },
+    soort: 'beleid', taal: 'en', licentie: EU },
   { id: 'eu-csf-guidance', titel: 'Cloud Sovereignty Framework: Implementation guidance', uitgever: 'Europese Commissie, DG DIGIT', versie: 'implementation guidance (PDF van 2026-06-03)', datum: '2026-06',
     url: 'https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en?filename=Cloud+Sovereignty+Framework+-+Implementation+guidance.pdf',
-    soort: 'handreiking', taal: 'en', licentie: EU, bestand: 'eu-csf-guidance.pdf', formaat: 'pdf', plaats: 'pagina' },
+    soort: 'handreiking', taal: 'en', licentie: EU },
   { id: 'vng-handreiking-cloud-2026', titel: 'Handreiking Eisen aan gemeentelijke Cloudvoorzieningen', uitgever: 'VNG (Vereniging van Nederlandse Gemeenten)', versie: 'juli 2026 (concept na marktconsultatie)', datum: '2026-07',
     url: 'https://vng.nl/sites/default/files/2026-07/handreiking-cloud-voor-gemeenten.pdf',
-    soort: 'handreiking', taal: 'nl', licentie: '© VNG, publiek gepubliceerd', bestand: 'vng-handreiking-cloud-2026.pdf', formaat: 'pdf', plaats: 'vng' },
+    soort: 'handreiking', licentie: '© VNG, publiek gepubliceerd', plaats: 'vng' },
   { id: 'gibit-2025', titel: 'GIBIT 2025: Gemeentelijke inkoopvoorwaarden bij IT-overeenkomsten (artikelen)', uitgever: 'VNG Realisatie', versie: 'GIBIT 2025 (PDF van 12 februari 2026)', datum: '2026-02-12',
     url: 'https://vng.nl/sites/default/files/2026-03/gibit-2025-artikelen.pdf',
-    soort: 'voorwaarden', taal: 'nl', licentie: '© VNG Realisatie, publiek gepubliceerd (gibit.nl)', bestand: 'gibit-2025.pdf', formaat: 'pdf', plaats: 'artikel-punt' },
+    soort: 'voorwaarden', licentie: '© VNG Realisatie, publiek gepubliceerd (gibit.nl)', plaats: 'artikel-punt' },
   { id: 'bio2-2026', titel: 'Baseline Informatiebeveiliging Overheid 2 (BIO2)', uitgever: 'Staatscourant (officiële bekendmaking)', versie: 'v1.3, Stcrt. 2026, 7416', datum: '2026',
     url: 'https://zoek.officielebekendmakingen.nl/stcrt-2026-7416-n1.html',
-    soort: 'norm', taal: 'nl', licentie: 'Officiële bekendmaking in de Staatscourant, geen auteursrecht (Auteurswet art. 11)', bestand: 'bio2-2026.html', formaat: 'html', plaats: 'kop', htmlBegin: 'id="broodtekst"', htmlEind: 'Permanente link' },
+    soort: 'norm', licentie: STAATSCOURANT, bestand: 'bio2-2026.html', formaat: 'html', plaats: 'kop', htmlBegin: 'id="broodtekst"', htmlEind: 'Permanente link' },
   { id: 'arvodi-2025', titel: 'Algemene Rijksvoorwaarden voor het verstrekken van opdrachten tot het uitvoeren van diensten 2025 (ARVODI-2025)', uitgever: 'Rijksoverheid (PIANOo)', versie: 'ARVODI-2025', datum: '2025-03-17',
     url: 'https://www.pianoo.nl/sites/default/files/media/documents/2025-03/arvodi-2025-maart2025.pdf',
-    soort: 'voorwaarden', taal: 'nl', licentie: 'Besluit van de Minister-president, publiek gepubliceerd door PIANOo', bestand: 'arvodi-2025.pdf', formaat: 'pdf', plaats: 'artikel-punt' },
+    soort: 'voorwaarden', licentie: 'Besluit van de Minister-president, publiek gepubliceerd door PIANOo', plaats: 'artikel-punt' },
   { id: 'arbit-2022', titel: 'Rectificatie besluit vaststelling ARBIT-2022 (alleen het besluit; de voorwaarden zelf staan niet in de bronnen)', uitgever: 'Staatscourant (officiële bekendmaking)', versie: 'Stcrt. 2022, 22806 (besluit van één pagina; de voorwaarden zelf staan niet in de bronnen)', datum: '2022-11-08',
     url: 'https://zoek.officielebekendmakingen.nl/stcrt-2022-22806-n1.pdf',
-    soort: 'voorwaarden', taal: 'nl', licentie: 'Officiële bekendmaking in de Staatscourant, geen auteursrecht (Auteurswet art. 11)', bestand: 'arbit-2022.pdf', formaat: 'pdf', plaats: 'artikel-punt' },
+    soort: 'voorwaarden', licentie: STAATSCOURANT, plaats: 'artikel-punt' },
   { id: 'aanbestedingswet-2012', titel: 'Aanbestedingswet 2012', uitgever: 'Rijksoverheid (wetten.overheid.nl, BWB)', versie: 'geconsolideerde tekst', datum: null,
     url: 'https://wetten.overheid.nl/BWBR0032203',
-    soort: 'wet', taal: 'nl', licentie: WETTEKST, bestand: 'aanbestedingswet-2012.xml', formaat: 'aw-xml', plaats: 'aw', downloadBwb: 'BWBR0032203' },
+    soort: 'wet', licentie: WETTEKST, bestand: 'aanbestedingswet-2012.xml', formaat: 'aw-xml', plaats: 'aw', downloadBwb: 'BWBR0032203' },
   { id: 'gids-proportionaliteit', titel: 'Gids Proportionaliteit', uitgever: 'PIANOo, Expertisecentrum Aanbesteden', versie: '3e herziening, 1 januari 2022', datum: '2022-01-01',
     url: 'https://www.pianoo.nl/sites/default/files/media/documents/2021-10/gids_proportionaliteit_3e_herziening-januari2022.pdf',
-    soort: 'handreiking', taal: 'nl', licentie: 'Publiek gepubliceerd door PIANOo (pianoo.nl/nl/regelgeving/document/12664/gids-proportionaliteit)', bestand: 'gids-proportionaliteit.pdf', formaat: 'pdf', plaats: 'pagina' },
+    soort: 'handreiking', licentie: 'Publiek gepubliceerd door PIANOo (pianoo.nl/nl/regelgeving/document/12664/gids-proportionaliteit)' },
   { id: 'avg', titel: 'Algemene verordening gegevensbescherming (AVG), Verordening (EU) 2016/679', uitgever: 'Europees Parlement en Raad van de Europese Unie', versie: 'PB L 119 van 4.5.2016 (Nederlandstalig)', datum: '2016-04-27',
     url: 'https://eur-lex.europa.eu/legal-content/NL/TXT/HTML/?uri=CELEX:32016R0679', downloadUrl: 'http://publications.europa.eu/resource/celex/32016R0679',
-    soort: 'wet', taal: 'nl', licentie: EU, bestand: 'avg.xhtml', formaat: 'eu-xhtml', plaats: 'artikel-lid', accept: 'application/xhtml+xml' },
+    soort: 'wet', licentie: EU, bestand: 'avg.xhtml', formaat: 'eu-xhtml', plaats: 'artikel-lid', accept: 'application/xhtml+xml' },
   { id: 'data-act', titel: 'Dataverordening, Verordening (EU) 2023/2854', uitgever: 'Europees Parlement en Raad van de Europese Unie', versie: 'PB L 2023/2854 van 22.12.2023 (Nederlandstalig)', datum: '2023-12-13',
     url: 'https://eur-lex.europa.eu/legal-content/NL/TXT/HTML/?uri=CELEX:32023R2854', downloadUrl: 'http://publications.europa.eu/resource/celex/32023R2854',
-    soort: 'wet', taal: 'nl', licentie: EU, bestand: 'data-act.xhtml', formaat: 'eu-xhtml', plaats: 'artikel-lid', accept: 'application/xhtml+xml' },
+    soort: 'wet', licentie: EU, bestand: 'data-act.xhtml', formaat: 'eu-xhtml', plaats: 'artikel-lid', accept: 'application/xhtml+xml' },
   { id: 'rijk-cloudbeleid-2026', titel: 'Herziening rijksbreed cloudbeleid 2026', uitgever: 'Rijksoverheid (stuk aan de Tweede Kamer)', versie: 'definitief, 3 juli 2026', datum: '2026-07-03',
     url: 'https://www.tweedekamer.nl/downloads/document?id=2026D35295',
-    soort: 'beleid', taal: 'nl', licentie: 'Rijksoverheid, publiek gepubliceerd via tweedekamer.nl', bestand: 'rijk-cloudbeleid-2026.pdf', formaat: 'pdf', plaats: 'pagina' },
+    soort: 'beleid', licentie: 'Rijksoverheid, publiek gepubliceerd via tweedekamer.nl' },
   { id: 'hilversum-esb-leidraad', titel: 'Aanbestedingsleidraad Enterprise Service Bus (Gemeente Hilversum)', uitgever: 'Gemeente Hilversum', versie: '1.3 definitief', datum: '2026-06-22',
     url: 'lokaal:aanbestedingen/aanbesteding-hilversum-esb/documenten/Aanbestedingsleidraad ESB versie 1.3.pdf',
-    soort: 'aanbesteding', taal: 'nl', licentie: 'Publiek aanbestedingsdocument van een overheidsorganisatie', bestand: 'hilversum-esb-leidraad.pdf', formaat: 'pdf', plaats: 'pagina',
+    soort: 'aanbesteding', licentie: 'Publiek aanbestedingsdocument van een overheidsorganisatie',
     lokaal: 'aanbestedingen/aanbesteding-hilversum-esb/documenten/Aanbestedingsleidraad ESB versie 1.3.pdf' },
   { id: 'dh-leidraad', titel: 'Aanbestedingsleidraad E-Depot Den Haag (kenmerk 210162)', uitgever: 'Gemeente Den Haag', versie: '20 december 2021', datum: '2021-12-20',
-    url: 'https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/247525/documenten/7413962/content',
-    soort: 'aanbesteding', taal: 'nl', licentie: 'Publiek aanbestedingsdocument (TenderNed)', bestand: 'dh-leidraad.pdf', formaat: 'pdf', plaats: 'pagina' },
+    url: tenderned(247525, 7413962),
+    soort: 'aanbesteding', licentie: TENDERNED },
   { id: 'dh-edepot', titel: 'Concept Overeenkomst e-depot Den Haag (kenmerk 210162)', uitgever: 'Gemeente Den Haag', versie: 'concept, 2022-2030', datum: '2022-02-10',
-    url: 'https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/247525/documenten/7560759/content',
-    soort: 'aanbesteding', taal: 'nl', licentie: 'Publiek aanbestedingsdocument (TenderNed)', bestand: 'dh-edepot.pdf', formaat: 'pdf', plaats: 'pagina' },
+    url: tenderned(247525, 7560759),
+    soort: 'aanbesteding', licentie: TENDERNED },
   { id: 'dh-bieb', titel: 'Overeenkomst Nieuw Haags Bibliotheeksysteem (kenmerk 210078)', uitgever: 'Gemeente Den Haag', versie: 'concept-overeenkomst', datum: '2021-07-21',
-    url: 'https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/233644/documenten/6921901/content',
-    soort: 'aanbesteding', taal: 'nl', licentie: 'Publiek aanbestedingsdocument (TenderNed)', bestand: 'dh-bieb.pdf', formaat: 'pdf', plaats: 'pagina' },
+    url: tenderned(233644, 6921901),
+    soort: 'aanbesteding', licentie: TENDERNED },
   { id: 'forum-standaardisatie', titel: 'Open standaarden: verplicht (pas toe of leg uit)', uitgever: 'Forum Standaardisatie (Logius)', versie: 'webpagina zoals opgehaald', datum: null, // datum = opgehaald-datum van het bestand (zie main)
     url: 'https://www.forumstandaardisatie.nl/open-standaarden/verplicht',
-    soort: 'norm', taal: 'nl', licentie: 'Publieke website van Forum Standaardisatie', bestand: 'forum-standaardisatie.html', formaat: 'html', plaats: 'kop', htmlBegin: '<main', htmlEind: '</main>', optioneel: true },
+    soort: 'norm', licentie: 'Publieke website van Forum Standaardisatie', bestand: 'forum-standaardisatie.html', formaat: 'html', plaats: 'kop', htmlBegin: '<main', htmlEind: '</main>', optioneel: true },
   // Openbaar beoordelingsinstrument van de Rijksoverheid: vijf dimensies, niveaus 1–5, deels meetbare criteria.
   // Een openbare "Soeverein-app" met criteria is niet gevonden (zoektocht 9 dec 2026); dit is de dichtstbijzijnde openbare bron.
   { id: 'dictu-toetsingsinstrument-2026', titel: 'Toetsingsinstrument Soevereiniteit Clouddiensten', uitgever: 'DICTU (Rijksoverheid)', versie: 'v1.0.1 (januari 2026)', datum: '2026-01',
     url: 'https://www.dictu.nl/sites/default/files/bestanden/website/DICTU%20Toetsingsinstrument%20Soevereiniteit%20Clouddiensten%20v1.0.1.pdf',
-    soort: 'handreiking', taal: 'nl', licentie: 'Rijksoverheid (DICTU), publiek gepubliceerd; geen licentievermelding in het document gevonden', bestand: 'dictu-toetsingsinstrument-2026.pdf', formaat: 'pdf', plaats: 'pagina' },
-];
+    soort: 'handreiking', licentie: 'Rijksoverheid (DICTU), publiek gepubliceerd; geen licentievermelding in het document gevonden' },
+].map((b) => ({ formaat: 'pdf', plaats: 'pagina', taal: 'nl', bestand: `${b.id}.pdf`, ...b }));
 
 // ---------------------------------------------------------------------------------------------
 // Downloaden
@@ -233,7 +238,7 @@ function awBlokken(xml) {
       if (t) delen.push({ tekst: t, plaats: groep, kort: '' });
     }
     if (!delen.length || delen.every((d) => /^\[?\s*vervallen\s*\]?\.?$/i.test(d.tekst.replace(/^\d+\.\s*/, '')))) continue;
-    delen.forEach((d, i) => blokken.push({ ...d, groep, groepLabel: groep, eerste: i === 0, laatste: i === delen.length - 1 }));
+    blokken.push(...delen.map((d) => ({ ...d, groep, groepLabel: groep })));
   }
   return blokken;
 }
@@ -245,9 +250,8 @@ const KOP_ARTIKEL = /^Artikel\s+(\d+[a-z]?)\b\.?(?:\s+[A-Z][^.]{0,140})?$/;
 
 function eerstelijn(t) { return t.split('\n')[0].trim(); }
 
-function plaatsPagina(blokken) {
-  return blokken.map((b) => ({ ...b, plaats: `p. ${b.pagina}`, groep: null, kort: String(b.pagina) }));
-}
+const opPagina = (b) => ({ ...b, plaats: `p. ${b.pagina}`, groep: null, kort: String(b.pagina) });
+const inGroep = (b, groep, plaats = groep, kort = '') => ({ ...b, plaats, groep, groepLabel: groep, kort });
 
 // pdftotext zet een artikelkop soms zonder lege regel achter de vorige alinea; knip het blok dan vóór die regel,
 // zodat de kop het artikel opent in plaats van onzichtbaar midden in een blok te staan.
@@ -286,36 +290,29 @@ function plaatsArtikel(ruweBlokken, stijl, heeftPaginas) {
       continue; // het losse nummer zelf is geen brontekst
     } else if (art) {
       if (stijl === 'artikel-punt') {
+        const punt = (nr) => ({ plaats: `art. ${art}.${nr}`, kort: `${art}.${nr}` });
         const los = /^(\d{1,2})\.(\d{1,3})$/.exec(b.tekst);
-        if (los && los[1] === art) { sub = { plaats: `art. ${art}.${los[2]}`, kort: `${art}.${los[2]}` }; continue; }
+        if (los && los[1] === art) { sub = punt(los[2]); continue; }
         const inline = /^(\d{1,2})\.(\d{1,3})\s/.exec(regel);
-        if (inline && inline[1] === art) sub = { plaats: `art. ${art}.${inline[2]}`, kort: `${art}.${inline[2]}` };
+        if (inline && inline[1] === art) sub = punt(inline[2]);
       } else {
         const lid = /^(\d{1,2})\.\s/.exec(regel);
         if (lid) sub = { plaats: `art. ${art} lid ${lid[1]}`, kort: lid[1] };
       }
     }
-    if (art) {
-      uit.push({ ...b, groep: `art. ${art}`, groepLabel: `art. ${art}`, plaats: sub?.plaats ?? `art. ${art}`, kort: sub?.kort ?? '' });
-    } else if (overweging) {
-      uit.push({ ...b, groep: `overweging ${overweging}`, groepLabel: `overweging ${overweging}`, plaats: `overweging ${overweging}`, kort: '' });
-    } else if (heeftPaginas) {
-      uit.push({ ...b, plaats: `p. ${b.pagina}`, groep: null, kort: String(b.pagina) });
-    } else {
-      uit.push({ ...b, plaats: 'aanhef', groep: 'aanhef', groepLabel: 'aanhef', kort: '' });
-    }
+    if (art) uit.push(inGroep(b, `art. ${art}`, sub?.plaats ?? `art. ${art}`, sub?.kort ?? ''));
+    else if (overweging) uit.push(inGroep(b, `overweging ${overweging}`));
+    else uit.push(heeftPaginas ? opPagina(b) : inGroep(b, 'aanhef'));
   }
   return uit;
 }
 
 function plaatsKop(blokken) {
-  const uit = [];
   let kop = 'begin van het document';
-  for (const b of blokken) {
+  return blokken.map((b) => {
     if (b.kop) kop = b.tekst.length > 90 ? `${b.tekst.slice(0, 87)}…` : b.tekst;
-    uit.push({ ...b, plaats: kop, groep: kop, groepLabel: kop, kort: '' });
-  }
-  return uit;
+    return inGroep(b, kop);
+  });
 }
 
 // VNG: eisen G/S/P + nummer. In het hoofdstuk staan ze als "G11 – Titel", in de bijlage PvE als losse regel "G11".
@@ -339,10 +336,8 @@ function plaatsVng(blokken) {
     const kopMatch = /^([GSP]\d{2})\s+[–—-]\s+\S/.exec(regel);
     if (kopMatch) id = kopMatch[1];
     else if (inBijlage && /^[GSP]\d{2}$/.test(b.tekst)) id = b.tekst;
-    let plaats;
-    if (inBijlage) plaats = id ? `Bijlage PvE, ${id}` : 'Bijlage PvE';
-    else if (id) plaats = id;
-    else plaats = `p. ${b.pagina}`;
+    const buiten = id ?? `p. ${b.pagina}`;
+    const plaats = inBijlage ? (id ? `Bijlage PvE, ${id}` : 'Bijlage PvE') : buiten;
     const grp = id ? plaats : null;
     uit.push({ ...b, plaats, groep: grp, groepLabel: plaats, kort: id ?? String(b.pagina) });
   });
@@ -374,16 +369,7 @@ function splitLang(tekst) {
 }
 
 function pakPassages(bronId, blokken) {
-  // splits te lange blokken; onthoud of een stuk het begin/einde van zijn groep is
-  const stukken = [];
-  for (const b of blokken) {
-    const delen = b.tekst.length > PASSAGE_MAX ? splitLang(b.tekst) : [b.tekst];
-    delen.forEach((t, i) => stukken.push({
-      ...b, tekst: t,
-      eerste: b.eerste ?? undefined, laatste: b.laatste ?? undefined,
-      _eersteStuk: i === 0, _laatsteStuk: i === delen.length - 1,
-    }));
-  }
+  const stukken = blokken.flatMap((b) => (b.tekst.length > PASSAGE_MAX ? splitLang(b.tekst) : [b.tekst]).map((t) => ({ ...b, tekst: t })));
   // groepsgrenzen bepalen (voor "hele artikel in één passage")
   stukken.forEach((s, i) => {
     const vorige = stukken[i - 1];
@@ -425,26 +411,10 @@ function pakPassages(bronId, blokken) {
 // BM25-index
 
 function bouwIndex(passages, geenIndex) {
-  const termen = new Map();
-  const dl = new Array(passages.length).fill(0);
-  let totaal = 0;
-  let geteld = 0;
-  passages.forEach((p, i) => {
-    if (geenIndex.has(p.bronId)) return;
-    const tf = new Map();
-    const tokens = tokeniseer(p.tekst);
-    for (const t of tokens) tf.set(t, (tf.get(t) ?? 0) + 1);
-    dl[i] = tokens.length;
-    totaal += tokens.length;
-    geteld++;
-    for (const [t, n] of tf) {
-      if (!termen.has(t)) termen.set(t, []);
-      termen.get(t).push(i, n);
-    }
-  });
+  const { termen, dl, totaal, N } = telTermen(passages, (p) => !geenIndex.has(p.bronId));
   const obj = {};
   for (const t of [...termen.keys()].sort()) obj[t] = termen.get(t);
-  return { N: geteld, avgdl: Math.round((totaal / Math.max(1, geteld)) * 1000) / 1000, k1: 1.2, b: 0.75, dl, termen: obj };
+  return { N, avgdl: Math.round((totaal / Math.max(1, N)) * 1000) / 1000, k1: 1.2, b: 0.75, dl, termen: obj };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -458,7 +428,7 @@ function extraheer(b, pad) {
   if (b.formaat === 'pdf') {
     const { blokken, paginas } = pdfBlokken(pad);
     const schoon = filterPaginaruis(blokken, paginas);
-    if (b.plaats === 'pagina') return plaatsPagina(schoon);
+    if (b.plaats === 'pagina') return schoon.map(opPagina);
     if (b.plaats === 'vng') return plaatsVng(schoon);
     return plaatsArtikel(schoon, b.plaats, true);
   }
@@ -470,9 +440,8 @@ function extraheer(b, pad) {
 }
 
 // Opgehaald-datum = datum van het opgeslagen bestand (mtime), niet een vaste waarde.
-function opgehaaldOp(b, pad) {
-  return statSync(pad).mtime.toISOString().slice(0, 10);
-}
+const opgehaaldOp = (pad) => statSync(pad).mtime.toISOString().slice(0, 10);
+const mb = (bytes, decimalen = 2) => (bytes / 1048576).toFixed(decimalen);
 
 function main() {
   const forceer = process.argv.includes('--download');
@@ -496,7 +465,7 @@ function main() {
       const meta = {
         id: b.id, titel: b.titel, uitgever: b.uitgever, versie: b.versie, datum: b.datum, url: b.url,
         ...(b.downloadUrl ? { downloadUrl: b.downloadUrl } : {}),
-        opgehaald: opgehaaldOp(b, pad), sha256: sha256(pad), soort: b.soort, taal: b.taal, licentie: b.licentie, tekens: tekst.length,
+        opgehaald: opgehaaldOp(pad), sha256: sha256(pad), soort: b.soort, taal: b.taal, licentie: b.licentie, tekens: tekst.length,
       };
       if (b.id === 'forum-standaardisatie') meta.datum = meta.opgehaald; // webpagina: de toestand op de ophaaldatum
       if (b.id === 'aanbestedingswet-2012') {
@@ -533,16 +502,16 @@ function main() {
       index: bouwIndex(passages, geenIndex),
     });
     if (Buffer.byteLength(json) <= MAX_CORPUS_BYTES) break;
-    console.warn(`corpus.json is ${(Buffer.byteLength(json) / 1048576).toFixed(1)} MB: index van ${kandidaat ?? 'eerste kandidaat'} wordt weggelaten`);
+    console.warn(`corpus.json is ${mb(Buffer.byteLength(json), 1)} MB: index van ${kandidaat ?? 'eerste kandidaat'} wordt weggelaten`);
   }
   if (Buffer.byteLength(json) > MAX_CORPUS_BYTES) {
-    console.error(`\ncorpus.json is nog ${(Buffer.byteLength(json) / 1048576).toFixed(2)} MB, boven de grens van ${MAX_CORPUS_BYTES / 1048576} MB, ook zonder index van ${[...geenIndex].join(', ')}; niet geschreven.`);
+    console.error(`\ncorpus.json is nog ${mb(Buffer.byteLength(json))} MB, boven de grens van ${MAX_CORPUS_BYTES / 1048576} MB, ook zonder index van ${[...geenIndex].join(', ')}; niet geschreven.`);
     process.exit(1);
   }
   for (const [pad, inhoud] of teksten) writeFileSync(pad, inhoud);
   writeFileSync(join(ROOT, 'bronnen', 'bronnen.json'), `${JSON.stringify(metas, null, 2)}\n`);
   writeFileSync(join(ROOT, 'data', 'corpus.json'), json);
-  console.log(`\ncorpus.json: ${(Buffer.byteLength(json) / 1048576).toFixed(2)} MB, ${passages.length} passages, ${metas.length} bronnen${geenIndex.size ? `, zonder index: ${[...geenIndex].join(', ')}` : ''}`);
+  console.log(`\ncorpus.json: ${mb(Buffer.byteLength(json))} MB, ${passages.length} passages, ${metas.length} bronnen${geenIndex.size ? `, zonder index: ${[...geenIndex].join(', ')}` : ''}`);
   if (mislukt.length) console.log(`Overgeslagen bronnen: ${mislukt.map((m) => `${m.id} (${m.reden})`).join('; ')}`);
 }
 

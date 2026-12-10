@@ -4,8 +4,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { laadCorpus } from '../src/bronnen.js';
 
 export const SYSTEEM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const REPO = path.resolve(SYSTEEM, '..');
 export const SRC = path.join(SYSTEEM, 'src');
 export const UI = path.join(SYSTEEM, 'ui');
 /** Mappen in src/ die niet portable zijn en nooit naar de browser gaan. */
@@ -33,4 +35,23 @@ export function kopieerKern(doelMap) {
     },
   });
   return doel;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Gedeeld door de scripts
+
+/** Leest JSON; een relatief pad telt vanaf systeem/. */
+export const leesJson = (pad) => JSON.parse(fs.readFileSync(path.resolve(SYSTEEM, pad), 'utf8'));
+export const laadCorpusBestand = () => laadCorpus(leesJson('data/corpus.json'));
+/** Is dit bestand zelf gestart (en niet geïmporteerd, bijvoorbeeld door een test)? */
+export const isHoofd = (url) => Boolean(process.argv[1]) && path.resolve(process.argv[1]) === fileURLToPath(url);
+/** Draait `main` als het bestand zelf is gestart; een fout wordt één regel en exitcode 1. */
+export async function draaiHoofd(url, main) {
+  if (!isHoofd(url)) return;
+  try {
+    await main();
+  } catch (fout) {
+    console.error(fout.message);
+    process.exitCode = 1;
+  }
 }

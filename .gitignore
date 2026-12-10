@@ -4,6 +4,7 @@ systeem/.env
 systeem/.dev.vars
 systeem/bronnen/origineel/
 systeem/data/sessies/
+systeem/data/kantoor/
 node_modules/
 systeem/dist-site/
 systeem/.wrangler/
@@ -12,3 +13,7 @@ systeem/data/casussen.json
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Hashes waarmee bouw.py ongewijzigde stappen overslaat
+.bouwcache.json
+.bouwcache.json.tmp

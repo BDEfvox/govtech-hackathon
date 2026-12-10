@@ -74,23 +74,15 @@ def d_uit_toets_uitleg(v_antwoorden, bijzonder=False, bsn_aantal=0, financieel_o
     regel = {r["id"]: r for r in REGELS["D_regels"]}
     ja = {v for v, a in v_antwoorden.items() if a == "ja"}
     # Treffers van hoog naar laag: eerste groep met een treffer bepaalt D.
-    treffers = []
-    if "V3" in ja:
-        treffers.append("D-V3")
-    if staatsgeheim:
-        treffers.append("D-STAATSGEHEIM")
-    for v in ("V1", "V2", "V7", "V4"):
-        if v in ja:
-            treffers.append(f"D-{v}")
-    if bijzonder:
-        treffers.append("D-BIJZONDER")
-    if bsn_aantal > REGELS["bsn_grens"]:
-        treffers.append("D-BSN")
-    if financieel_of_inlog:
-        treffers.append("D-FIN")
-    for v in ("V5", "V6"):
-        if v in ja:
-            treffers.append(f"D-{v}")
+    treffers = [naam for naam, raak in (
+        ("D-V3", "V3" in ja),
+        ("D-STAATSGEHEIM", staatsgeheim),
+        *((f"D-{v}", v in ja) for v in ("V1", "V2", "V7", "V4")),
+        ("D-BIJZONDER", bijzonder),
+        ("D-BSN", bsn_aantal > REGELS["bsn_grens"]),
+        ("D-FIN", financieel_of_inlog),
+        *((f"D-{v}", v in ja) for v in ("V5", "V6")),
+    ) if raak]
     if treffers:
         d = max(regel[t]["d"] for t in treffers)
         regels = [_bijschrift(regel[t]) for t in treffers if regel[t]["d"] == d]
@@ -109,8 +101,7 @@ def d_uit_toets_uitleg(v_antwoorden, bijzonder=False, bsn_aantal=0, financieel_o
     return d, regels, meldingen
 
 
-def d_uit_toets(v_antwoorden, bijzonder=False, bsn_aantal=0, financieel_of_inlog=False,
-                staatsgeheim=False):
+def d_uit_toets(v_antwoorden, bijzonder=False, bsn_aantal=0, financieel_of_inlog=False, staatsgeheim=False):
     """D (1-4) uit de toets."""
     return d_uit_toets_uitleg(v_antwoorden, bijzonder, bsn_aantal, financieel_of_inlog, staatsgeheim)[0]
 
@@ -122,14 +113,14 @@ def seal(K, D, atlas_profiel=None, integriteit_max=1, wettelijk_minimum=None,
 
     Elke verhoging staat in redenen. De eis is nooit lager dan 2; D4 geeft altijd eis 4.
     """
-    if K not in (1, 2, 3, 4) or D not in (1, 2, 3, 4):
-        raise ValueError("K en D moeten 1-4 zijn")
-    if atlas_profiel not in (None, "A", "B", "C"):
-        raise ValueError("ATLAS-profiel moet None, A, B of C zijn")
-    if integriteit_max not in (1, 2, 3, 4, 5):
-        raise ValueError("integriteit_max moet 1-5 zijn")
-    if wettelijk_minimum is not None and wettelijk_minimum not in (0, 1, 2, 3, 4):
-        raise ValueError("wettelijk_minimum moet None of 0-4 zijn")
+    for geldig, fout in (
+        (K in (1, 2, 3, 4) and D in (1, 2, 3, 4), "K en D moeten 1-4 zijn"),
+        (atlas_profiel in (None, "A", "B", "C"), "ATLAS-profiel moet None, A, B of C zijn"),
+        (integriteit_max in (1, 2, 3, 4, 5), "integriteit_max moet 1-5 zijn"),
+        (wettelijk_minimum in (None, 0, 1, 2, 3, 4), "wettelijk_minimum moet None of 0-4 zijn"),
+    ):
+        if not geldig:
+            raise ValueError(fout)
     eis = REGELS["matrix"][K][D]
     streef = eis
     redenen = [f"Matrix K{K} x D{D}: eis {eis}."]
@@ -173,6 +164,11 @@ def familie(naam):
     f = FAMILIES["families"].get(naam)
     if f is None:
         raise KeyError(f"onbekende applicatiefamilie {naam!r}; kies uit {sorted(FAMILIES['families'])}")
+    return uitkomst_velden(naam, f)
+
+
+def uitkomst_velden(naam, f):
+    """Zelfde berekening als familie(), voor een familie met eigen afwijkingen (gezamenlijk/bundel.py)."""
     v = {f"V{i}": "nee" for i in range(1, 9)}
     v.update({x: "ja" for x in f.get("v_ja", [])})
     v.update({x: "weet-ik-niet" for x in f.get("v_weet_niet", [])})

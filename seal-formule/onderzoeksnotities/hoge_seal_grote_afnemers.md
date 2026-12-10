@@ -1,98 +1,98 @@
-# Large public buyers requiring high sovereignty (SEAL-3/SEAL-4 or equivalent), as of Dec 2026
+# Grote publieke afnemers die hoge soevereiniteit eisen (SEAL-3/SEAL-4 of gelijkwaardig), stand van december 2026
 
-Labels: "found in source" = in a page I fetched; "inference" = my reasoning. Several fetches were summarised by a fetch tool, so exact wording should be checked in the original before quoting.
+Labels: "gevonden in bron" = stond op een pagina die ik heb opgehaald; "afleiding" = mijn eigen redenering. Een aantal opgehaalde pagina's is door een ophaalhulpmiddel samengevat, dus controleer de exacte bewoordingen in het origineel voordat u citeert.
 
-## 1. EC Cloud III DPS: per-objective minima, lots, questionnaire, score weight
+## 1. EC Cloud III DPS: minima per doel, percelen, vragenlijst, gewicht van de score
 
-### Takeaway
-The Commission set a single overall minimum (SEAL-2) and did not tie SEAL-3/4 to any workload class. The framework leaves the minimum SEAL and the list of critical services to the contracting authority. The Sovereignty Score only ranks bidders who already meet the minimum.
+### Kernpunt
+De Commissie stelde één algemeen minimum (SEAL-2) vast en koppelde SEAL-3/4 niet aan enige klasse van workloads. Het kader laat het minimale SEAL-niveau en de lijst van kritieke diensten over aan de aanbestedende dienst. De Sovereignty Score rangschikt alleen inschrijvers die al aan het minimum voldoen.
 
-### Cited Findings
-- Found in source. The Implementation Guidance has no version number and is described as the first iteration used for Cloud III. Overall SEAL = the lowest SEAL achieved in any objective. An objective where all answers give SEAL-4 has no effect on the result. The evaluator makes the final call. — [Cloud Sovereignty Framework Implementation Guidance](https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en)
-- Found in source. The contracting authority sets the minimum SEAL and may choose the critical services to assess. These should at least include compute, storage, network, security, IAM and critical PaaS. The guidance does not map SEAL levels to workloads or data. — same
-- Found in source. 43 questions in total: 9 target the contractor and its sub-contractors (mainly strategic and legal), 19 apply to every technical dimension. The weights per SOV objective are in an image not reproduced in the text. Answer scores can be adapted by contracting authorities. — same
-- Found in source. Authors plan to revise based on lessons learned, e.g. "relaxing SEAL-4" and standardising questions and evidence. — same (note: this suggests SEAL-4 was seen as too strict to achieve)
-- Found in source. SOV weights as reported by a secondary source: Strategic 15%, Legal 10%, Data & AI 10%, Operational 15%, Supply chain 20%, Technology 15%, Security & Compliance 10%, Environmental 5%. The Commission page itself says 48 criteria in 8 categories and states no weights. Both a 43-question and a 48-criteria count appear, and I could not reconcile them. — [Securiti](https://securiti.ai/blog/eu-digital-sovereignty-policy-to-procurement/); [Commission explainer, 1 Jun 2026](https://commission.europa.eu/news-and-media/news/sovereign-cloud-framework-explained-2026-06-01_en)
-- Found in source. Bidders below the minimum on any objective are disqualified; only qualifying bidders are ranked by the weighted score. No assessed provider reached SEAL-4. — Securiti (same URL)
-- Found in source. Award criteria on the Publications Office procurement page: Quality 70%, price 30%. No separate weight for sovereignty is shown, and no lots. Services must be multi-tenant IaaS/PaaS "located fully in the EU" with "proven sovereignty assurances". Awarded 17/06/2026 to five contractors per that page (Scaleway, Proximus, Clever Cloud, Post Telecom, Schwarz Digits), although the text says four contracts. EUR 180M, 6 years. — [op.europa.eu](https://op.europa.eu/en/web/public-procurement/procurement-details/-/procurement/6c8a78ba-14f1-47c2-ac1c-42d4431cab7e)
-- Found in source. Award news 17 Apr 2026: SEAL-3 for Post Telecom/OVH/Clever Cloud, STACKIT, Scaleway; SEAL-2 for Proximus-led group. — [Commission news](https://commission.europa.eu/news-and-media/news/commission-advances-cloud-sovereignty-through-strategic-procurement-2026-04-17_en)
+### Bevindingen met bron
+- Gevonden in bron. De Implementation Guidance heeft geen versienummer en wordt beschreven als de eerste versie, gebruikt voor Cloud III. Het algemene SEAL-niveau = het laagste SEAL-niveau dat bij enig doel is behaald. Een doel waarbij alle antwoorden SEAL-4 opleveren, heeft geen effect op de uitkomst. De beoordelaar neemt de eindbeslissing. — [Cloud Sovereignty Framework Implementation Guidance](https://commission.europa.eu/document/download/2ad80a48-166f-4c77-a513-80c53ca2a128_en)
+- Gevonden in bron. De aanbestedende dienst stelt het minimale SEAL-niveau vast en mag de te beoordelen kritieke diensten kiezen. Die moeten ten minste rekenkracht, opslag, netwerk, beveiliging, IAM en kritieke PaaS omvatten. De leidraad koppelt SEAL-niveaus niet aan workloads of gegevens. — zelfde
+- Gevonden in bron. In totaal 43 vragen: 9 richten zich op de opdrachtnemer en zijn onderaannemers (vooral strategisch en juridisch), 19 gelden voor elke technische dimensie. De wegingen per SOV-doel staan in een afbeelding die niet in de tekst is weergegeven. Aanbestedende diensten kunnen de scores van de antwoorden aanpassen. — zelfde
+- Gevonden in bron. De auteurs willen herzien op basis van geleerde lessen, bijvoorbeeld "relaxing SEAL-4" en het standaardiseren van vragen en bewijs. — zelfde (opmerking: dit wijst erop dat SEAL-4 als te streng werd gezien om te halen)
+- Gevonden in bron. SOV-wegingen zoals gemeld door een secundaire bron: Strategisch 15%, Juridisch 10%, Data en AI 10%, Operationeel 15%, Toeleveringsketen 20%, Technologie 15%, Beveiliging en compliance 10%, Milieu 5%. De pagina van de Commissie zelf spreekt van 48 criteria in 8 categorieën en noemt geen wegingen. Zowel een telling van 43 vragen als een van 48 criteria komt voor, en ik kon die niet met elkaar rijmen. — [Securiti](https://securiti.ai/blog/eu-digital-sovereignty-policy-to-procurement/); [uitleg van de Commissie, 1 juni 2026](https://commission.europa.eu/news-and-media/news/sovereign-cloud-framework-explained-2026-06-01_en)
+- Gevonden in bron. Inschrijvers die bij enig doel onder het minimum blijven, worden uitgesloten; alleen inschrijvers die voldoen, worden gerangschikt op de gewogen score. Geen van de beoordeelde aanbieders haalde SEAL-4. — Securiti (zelfde URL)
+- Gevonden in bron. Gunningscriteria op de aanbestedingspagina van het Publicatiebureau: kwaliteit 70%, prijs 30%. Er is geen apart gewicht voor soevereiniteit vermeld, en er zijn geen percelen. De diensten moeten multi-tenant IaaS/PaaS zijn, "located fully in the EU" met "proven sovereignty assurances". Volgens die pagina op 17 juni 2026 gegund aan vijf opdrachtnemers (Scaleway, Proximus, Clever Cloud, Post Telecom, Schwarz Digits), hoewel de tekst van vier contracten spreekt. EUR 180 miljoen, 6 jaar. — [op.europa.eu](https://op.europa.eu/en/web/public-procurement/procurement-details/-/procurement/6c8a78ba-14f1-47c2-ac1c-42d4431cab7e)
+- Gevonden in bron. Nieuwsbericht over de gunning van 17 april 2026: SEAL-3 voor Post Telecom/OVH/Clever Cloud, STACKIT, Scaleway; SEAL-2 voor de door Proximus geleide groep. — [nieuws van de Commissie](https://commission.europa.eu/news-and-media/news/commission-advances-cloud-sovereignty-through-strategic-procurement-2026-04-17_en)
 
-### Inferences
-- Inference. Cloud III is a general-purpose framework with one floor (SEAL-2) and no "high-sensitivity lot". It gives no reason-for-level evidence for SEAL-3/4. A formula cannot cite Cloud III for "function X implies SEAL-3".
-- Inference. Since SEAL = min over objectives, a formula should work per SOV objective (the 'weakest link' rule) and not as an average.
+### Afleidingen
+- Afleiding. Cloud III is een raamwerk voor algemeen gebruik met één ondergrens (SEAL-2) en zonder "perceel voor hoge gevoeligheid". Het levert geen onderbouwing voor het niveau SEAL-3/4. Een formule kan Cloud III niet aanhalen voor "functie X impliceert SEAL-3".
+- Afleiding. Omdat SEAL = het minimum over de doelen, moet een formule per SOV-doel werken (de regel van de 'zwakste schakel') en niet als gemiddelde.
 
-### Gaps
-- Not found: the sovereignty points inside the 70% quality share. The portal page and the Commission pages state none. The tender specification and annexes (EU Funding & Tenders / TED) were not retrievable here.
-- Not found: any per-objective minimum SEAL or workload-class lots in Cloud III.
-- Not found: official Q&A text from the tender.
+### Leemtes
+- Niet gevonden: de punten voor soevereiniteit binnen het kwaliteitsaandeel van 70%. De portaalpagina en de pagina's van de Commissie noemen er geen. Het bestek en de bijlagen (EU Funding & Tenders / TED) waren hier niet op te halen.
+- Niet gevonden: enig minimaal SEAL-niveau per doel of percelen per klasse van workloads in Cloud III.
+- Niet gevonden: officiële tekst van vragen en antwoorden uit de aanbesteding.
 
-## 2. Dutch Rijk: Gartner NDS Cloud report, Tweede Kamer letter, Rijk rules
+## 2. Nederlands Rijk: Gartner-rapport NDS Cloud, Kamerbrief, regels voor het Rijk
 
-### Takeaway
-The Gartner report sets the ambition at minimum SEAL-4 for the NDS Cloud but ties it to a platform (IaaS/PaaS, data up to Departementaal Vertrouwelijk), not to a use-case table. The report has no workload-to-SEAL mapping. Separate cloud rules of 3 July 2026 use qualitative triggers, not SEAL.
+### Kernpunt
+Het Gartner-rapport legt de ambitie voor de NDS Cloud op minimaal SEAL-4, maar koppelt die aan een platform (IaaS/PaaS, gegevens tot en met Departementaal Vertrouwelijk), niet aan een tabel met toepassingen. Het rapport bevat geen koppeling van workload aan SEAL-niveau. Aparte cloudregels van 3 juli 2026 gebruiken kwalitatieve aanleidingen, niet SEAL.
 
-### Cited Findings
-- Found in source. The report is "Verkenning Soevereine Cloud" v1.0, 30 Apr 2026, for BZK. Ambition is minimum SEAL-4, endorsed by the steering committee. SOV-1/2/3/4/7 target SEAL-4, SOV-5 and SOV-6 SEAL-4* (nuanced because of non-EU hardware dependence), SOV-8 uses existing MVI criteria. — [Gartner report, blg-1263101](https://zoek.officielebekendmakingen.nl/blg-1263101.pdf)
-- Found in source. Scope: IaaS/PaaS incl. Container-as-a-Service; SaaS out of scope for now; information up to and including Departementaal Vertrouwelijk; highly classified information (state secrets, "HGI") out of scope. Aim is to support all primary and operational processes tied to legal tasks, phased in. Principle 3d: the sovereign cloud is not meant to serve all needs. — same
-- Found in source. Indicative SEAL by market type (section 5.2): non-EU hyperscalers SEAL 0-1; EU subsidiaries of non-EU providers (AWS European Sovereign Cloud, Oracle EU) SEAL 1-2; EU-controlled with proprietary software (S3NS, Delos, KPN/Eurofiber with VMware) SEAL 2-3; EU-controlled on open-source OpenStack (OVHcloud, STACKIT, Cleura) SEAL 3-4. — same
-- Found in source. Scenario chapter (6.3, 6.4): Scenario A and B both aim at SEAL-4*; no workload-to-level assignment, no hybrid guidance in the part I could read (the fetch covered about 120k characters; scenarios C/D detail not seen). — same
-- Found in source. Government letter: preferred direction is a cloud "as sovereign as possible", hosted in government data centres (ODCs) where feasible; Haven-compatible open-source container platform; proof of concept (Digilab); OBDO approved 11 Jun 2026; first applications possibly on a small-scale production environment end 2026; no tender timeline; delivery organisation form open. — [Kamerbrief kst-1263099](https://zoek.officielebekendmakingen.nl/kst-1263099.pdf)
-- Found in source. Rijk cloud rules (3 Jul 2026): all Rijk organisations need a cloud strategy and exit plans for important services; "critical organisations" are discouraged from using non-EU/EEA-law providers for core tasks; e-mail and document management are a national interest and discouraged in public cloud; basisregistratie source data (BRP, Kadaster) "may not be managed in a public cloud" (only hard prohibition). Defence and the hoge colleges van staat are excluded. Existing services get four years. No SEAL levels used. — [rijksoverheid.nl](https://www.rijksoverheid.nl/actueel/nieuws/2026/07/03/strengere-regels-voor-het-gebruik-van-clouddiensten-door-de-rijksoverheid)
+### Bevindingen met bron
+- Gevonden in bron. Het rapport is "Verkenning Soevereine Cloud" v1.0, 30 april 2026, voor BZK. De ambitie is minimaal SEAL-4, onderschreven door de stuurgroep. SOV-1/2/3/4/7 mikken op SEAL-4, SOV-5 en SOV-6 op SEAL-4* (genuanceerd vanwege de afhankelijkheid van hardware van buiten de EU), SOV-8 gebruikt de bestaande MVI-criteria. — [Gartner-rapport, blg-1263101](https://zoek.officielebekendmakingen.nl/blg-1263101.pdf)
+- Gevonden in bron. Reikwijdte: IaaS/PaaS inclusief Container-as-a-Service; SaaS valt voorlopig buiten de reikwijdte; informatie tot en met Departementaal Vertrouwelijk; hooggerubriceerde informatie (staatsgeheimen, "HGI") valt erbuiten. Doel is alle primaire en operationele processen te ondersteunen die aan wettelijke taken verbonden zijn, gefaseerd ingevoerd. Principe 3d: de soevereine cloud is niet bedoeld om in alle behoeften te voorzien. — zelfde
+- Gevonden in bron. Indicatief SEAL-niveau per type aanbieder (paragraaf 5.2): hyperscalers van buiten de EU SEAL 0-1; EU-dochters van aanbieders van buiten de EU (AWS European Sovereign Cloud, Oracle EU) SEAL 1-2; onder EU-zeggenschap met propriëtaire software (S3NS, Delos, KPN/Eurofiber met VMware) SEAL 2-3; onder EU-zeggenschap op opensource-OpenStack (OVHcloud, STACKIT, Cleura) SEAL 3-4. — zelfde
+- Gevonden in bron. Scenariohoofdstuk (6.3, 6.4): scenario A en B mikken beide op SEAL-4*; geen toewijzing van niveaus aan workloads, geen aanwijzingen voor hybride gebruik in het deel dat ik kon lezen (de ophaalactie besloeg ongeveer 120.000 tekens; de uitwerking van scenario's C/D heb ik niet gezien). — zelfde
+- Gevonden in bron. Kamerbrief: de voorkeursrichting is een cloud die "as sovereign as possible" is, waar haalbaar gehost in overheidsdatacentra (ODC's); een met Haven compatibel opensource-containerplatform; proof of concept (Digilab); OBDO stemde op 11 juni 2026 in; eerste toepassingen mogelijk eind 2026 op een kleinschalige productieomgeving; geen planning voor een aanbesteding; de vorm van de uitvoeringsorganisatie staat nog open. — [Kamerbrief kst-1263099](https://zoek.officielebekendmakingen.nl/kst-1263099.pdf)
+- Gevonden in bron. Cloudregels van het Rijk (3 juli 2026): alle rijksorganisaties hebben een cloudstrategie en exitplannen voor belangrijke diensten nodig; "critical organisations" wordt ontraden voor kerntaken aanbieders te gebruiken die onder recht van buiten de EU/EER vallen; e-mail en documentbeheer zijn een nationaal belang en worden in de publieke cloud ontraden; brongegevens van basisregistraties (BRP, Kadaster) "may not be managed in a public cloud" (het enige harde verbod). Defensie en de hoge colleges van staat zijn uitgezonderd. Bestaande diensten krijgen vier jaar. Er worden geen SEAL-niveaus gebruikt. — [rijksoverheid.nl](https://www.rijksoverheid.nl/actueel/nieuws/2026/07/03/strengere-regels-voor-het-gebruik-van-clouddiensten-door-de-rijksoverheid)
 
-### Inferences
-- Inference. Dutch triggers for "fully sovereign": (a) basisregistraties (legal-task source data), (b) core tasks of critical organisations, (c) e-mail/document management as national interest, (d) classified data up to DV on the NDS platform. These map naturally to SEAL-4 or high SEAL-3, but the sources do not say so explicitly.
-- Inference. The Gartner market-type table gives a practical lookup: only EU-controlled OpenStack-type providers reach SEAL 3-4.
+### Afleidingen
+- Afleiding. Nederlandse aanleidingen voor "volledig soeverein": (a) basisregistraties (brongegevens voor wettelijke taken), (b) kerntaken van kritieke organisaties, (c) e-mail en documentbeheer als nationaal belang, (d) gerubriceerde gegevens tot en met DV op het NDS-platform. Deze sluiten van nature aan bij SEAL-4 of een hoog SEAL-3, maar de bronnen zeggen dat niet uitdrukkelijk.
+- Afleiding. De tabel van Gartner per type aanbieder biedt een praktische opzoektabel: alleen aanbieders onder EU-zeggenschap van het OpenStack-type halen SEAL 3-4.
 
-### Gaps
-- Not found: the Tweede Kamer debate or committee response on the Gartner report; letters 2026D34379-83 and 2026D35294/5 were not read.
-- Not found: a Rijk tender with a stated SEAL (SSC-ICT, Logius, ODC-Noord, DICTU). The letter gives no tender timeline.
-- Not found: any Belastingdienst, UWV, SVB, Defensie or Politie specific SEAL requirement, or large-municipality requirement (VNG "Handreiking cloud voor gemeenten", July 2026, appeared in search but was not read).
+### Leemtes
+- Niet gevonden: het debat of de commissiereactie in de Tweede Kamer op het Gartner-rapport; de brieven 2026D34379-83 en 2026D35294/5 zijn niet gelezen.
+- Niet gevonden: een aanbesteding van het Rijk met een vermeld SEAL-niveau (SSC-ICT, Logius, ODC-Noord, DICTU). De brief geeft geen planning voor een aanbesteding.
+- Niet gevonden: enige specifieke SEAL-eis van de Belastingdienst, UWV, SVB, Defensie of Politie, of een eis van een grote gemeente (de VNG "Handreiking cloud voor gemeenten", juli 2026, kwam in de zoekresultaten voor maar is niet gelezen).
 
-## 3. Other large buyers
+## 3. Andere grote afnemers
 
-### Takeaway
-Other buyers state triggers in terms of data type or function (health data, defence/classified, judicial communications), mostly with national certifications or no formal level, not SEAL.
+### Kernpunt
+Andere afnemers formuleren aanleidingen in termen van het soort gegevens of de functie (gezondheidsgegevens, defensie/gerubriceerd, gerechtelijke communicatie), meestal met nationale certificeringen of zonder formeel niveau, niet met SEAL.
 
-### Cited Findings
-- Found in source. Germany, Bundeswehr (BWI), 5 Jun 2025: pCloudBw with an air-gapped Google stack run by BWI in its own data centres with vetted staff; two separate instances, one for open data and one for VS-NfD; VS-Geheim a future goal; edge/deployable variants must work when disconnected from Germany. Rationale: avoid single-provider dependence, no outflow of data even to the US vendor. Note this is a US-vendor stack and reflects a control model (air gap, local operation) rather than EU-owned supply. — [bundeswehr.de](https://www.bundeswehr.de/de/meldungen/partnerschaft-bwi-google-bundeswehr-eigene-cloud-5952950)
-- Found in source. Germany, procurement law: Vergabebeschleunigungsgesetz (in force 1 Jul 2026) lets digital sovereignty be a qualitative award criterion (§58 VgV) and an execution condition (§128 GWB). BSI published the C3A catalogue (April 2026) as an extension of C5 on self-determined usability. Bitkom recommends higher levels only for clearly defined security-critical areas. The article cites CSF v1.2.1. — [Cosinex, 6 Nov 2026](https://blog.cosinex.de/2026/11/06/digitale-souveraenitaet-oeffentliche-beschaffung/)
-- Found in source. France, Health Data Hub: holds a copy of the main SNDS database (French national health data). Government aim: platform "secured, resilient, not subject to extra-EU legislation", read by the article as SecNumCloud; full SNDS copy on the new platform expected end 2026. The article cites no specific legal text. Other pages in search results report Scaleway chosen as host (not fetched). — [Next.ink](https://next.ink/223140/health-data-hub-le-gouvernement-promet-une-bascule-sur-secnumcloud-dici-fin-2026/)
-- Found in source (secondary, motive not official). ICC moving from Microsoft Office to openDesk (ZenDiS), reported 31 Oct 2025, against the background of US sanctions on ICC officials; ICC declined to comment on motives. Function: office/collaboration/e-mail. — [The Register](https://www.theregister.com/2025/10/31/international_criminal_court_ditches_office/)
+### Bevindingen met bron
+- Gevonden in bron. Duitsland, Bundeswehr (BWI), 5 juni 2025: pCloudBw met een air-gapped Google-stack die door BWI in eigen datacentra met gescreend personeel wordt beheerd; twee gescheiden instanties, een voor open gegevens en een voor VS-NfD; VS-Geheim is een doel voor later; edge-/inzetbare varianten moeten werken wanneer ze van Duitsland zijn losgekoppeld. Motivering: afhankelijkheid van één aanbieder vermijden, geen uitstroom van gegevens, ook niet naar de Amerikaanse leverancier. Let op: dit is een stack van een Amerikaanse leverancier en weerspiegelt een model van zeggenschap (air gap, lokale uitvoering) en niet levering in EU-eigendom. — [bundeswehr.de](https://www.bundeswehr.de/de/meldungen/partnerschaft-bwi-google-bundeswehr-eigene-cloud-5952950)
+- Gevonden in bron. Duitsland, aanbestedingsrecht: het Vergabebeschleunigungsgesetz (in werking op 1 juli 2026) staat toe dat digitale soevereiniteit een kwalitatief gunningscriterium (§58 VgV) en een uitvoeringsvoorwaarde (§128 GWB) is. Het BSI publiceerde de C3A-catalogus (april 2026) als uitbreiding van C5 op het punt van zelfbepaald gebruik. Bitkom beveelt hogere niveaus alleen aan voor duidelijk afgebakende veiligheidskritieke gebieden. Het artikel haalt CSF v1.2.1 aan. — [Cosinex, 6 november 2026](https://blog.cosinex.de/2026/11/06/digitale-souveraenitaet-oeffentliche-beschaffung/)
+- Gevonden in bron. Frankrijk, Health Data Hub: bevat een kopie van de belangrijkste SNDS-database (nationale Franse gezondheidsgegevens). Doel van de regering: een platform dat "secured, resilient, not subject to extra-EU legislation" is, door het artikel gelezen als SecNumCloud; de volledige SNDS-kopie op het nieuwe platform wordt eind 2026 verwacht. Het artikel haalt geen specifieke wettekst aan. Andere pagina's in de zoekresultaten melden dat Scaleway als host is gekozen (niet opgehaald). — [Next.ink](https://next.ink/223140/health-data-hub-le-gouvernement-promet-une-bascule-sur-secnumcloud-dici-fin-2026/)
+- Gevonden in bron (secundair, motief niet officieel). Het ICC stapt van Microsoft Office over op openDesk (ZenDiS), gemeld op 31 oktober 2025, tegen de achtergrond van Amerikaanse sancties tegen functionarissen van het ICC; het ICC wilde niet op de motieven ingaan. Functie: kantoor, samenwerking, e-mail. — [The Register](https://www.theregister.com/2025/10/31/international_criminal_court_ditches_office/)
 
-### Inferences
-- Inference. Function-based triggers seen across buyers: defence and classified data; national health data; judicial/prosecutorial communications exposed to foreign sanctions; core registers. Impact trigger: a foreign-law-induced suspension or compelled access.
+### Afleidingen
+- Afleiding. Aanleidingen op basis van functie die bij verschillende afnemers voorkomen: defensie en gerubriceerde gegevens; nationale gezondheidsgegevens; communicatie van rechtspraak en vervolging die aan buitenlandse sancties is blootgesteld; kernregisters. Aanleiding op basis van impact: een door buitenlands recht veroorzaakte opschorting of afgedwongen toegang.
 
-### Gaps
-- Not found / not searched in depth: European Parliament, Council, ECB, EUIPO, eu-LISA, Europol, EIB, NATO/NCIA (a Google Distributed Cloud for NATO item appeared in results but was not read), Deutsche Verwaltungscloud, ZenDiS beyond ICC, Schleswig-Holstein details, Denmark, Austria, DINUM. No found SEAL-based requirement from any of them.
+### Leemtes
+- Niet gevonden / niet diepgaand doorzocht: Europees Parlement, Raad, ECB, EUIPO, eu-LISA, Europol, EIB, NAVO/NCIA (een bericht over Google Distributed Cloud voor de NAVO kwam in de resultaten voor maar is niet gelezen), Deutsche Verwaltungscloud, ZenDiS buiten het ICC, details over Sleeswijk-Holstein, Denemarken, Oostenrijk, DINUM. Bij geen van hen is een op SEAL gebaseerde eis gevonden.
 
-## 4. Mappings from criticality or data class to level
+## 4. Koppelingen van kritikaliteit of gegevensklasse aan niveau
 
-### Takeaway
-The only published criticality-to-level logic I found is the proposed Cloud and AI Development Act (CADA), which uses its own four Union Assurance Levels, and law-firm commentary on it. No Gartner/Forrester/CISPE/Gaia-X/CIGREF/ENISA mapping to SEAL was found.
+### Kernpunt
+De enige gepubliceerde logica van kritikaliteit naar niveau die ik heb gevonden, is de voorgestelde Cloud and AI Development Act (CADA), die eigen vier Union Assurance Levels gebruikt, en het commentaar van advocatenkantoren daarop. Er is geen koppeling aan SEAL van Gartner/Forrester/CISPE/Gaia-X/CIGREF/ENISA gevonden.
 
-### Cited Findings
-- Found in source. CADA, proposed 3 Jun 2026 (COM(2026) 502): Level 1 = EU establishment, EU data residency incl. metadata/telemetry, subcontractor transparency (self-assessment); Level 2 = adds EU infrastructure and personnel, EU-only support, SBOM, no use of data to train third-country AI, third-country-controlled providers may qualify if insulated; Level 3 = adds no third-country control over provider/subcontractors, EU-citizen personnel; Level 4 = adds "high" certification and proof that no third country has effective control over development/maintenance of software components. Levels 2-4 need independent audit. — [activeMind.legal guide](https://www.activemind.legal/guides/cada/)
-- Found in source. Art. 29-30: public bodies must procure at least Level 1; for public-order activities in NIS2 annex sectors and areas such as internal security, defence, justice and law enforcement, only Level 2, 3 or 4 are allowed; Member States/Union bodies determine this by risk assessment. — same
-- Found in source. Another summary: Level 4 for "mission-critical and highly sensitive activities", defence and national security possibly Level 4 after risk assessment. — [Hogan Lovells (hlc.com)](https://www.hlc.com/en/publications/the-eus-cloud-and-ai-development-act-cada-towards-a-sovereigntyfocused-framework-for-cloud)
-- Found in source (law-firm opinion). Likely mapping: Levels 1-2 for general admin, public-facing, low-sensitivity workloads; Levels 3-4 for sensitive personal data, core regulatory functions, critical state infrastructure; classification depends on sensitivity, criticality and tolerance for external interference more than service type. — [Pinsent Masons, 8 Jul 2026](https://www.pinsentmasons.com/out-law/analysis/expect-sovereignty-bigger-factor-eu-cloud-procurements)
-- Found in source. Reassessment every two years; adoption not expected before 2027, enforcement 2028 at the earliest. — Securiti (above)
+### Bevindingen met bron
+- Gevonden in bron. CADA, voorgesteld op 3 juni 2026 (COM(2026) 502): niveau 1 = vestiging in de EU, dataresidentie in de EU inclusief metadata en telemetrie, transparantie over onderaannemers (zelfbeoordeling); niveau 2 = daarbij infrastructuur en personeel in de EU, ondersteuning uitsluitend vanuit de EU, SBOM, geen gebruik van gegevens om AI uit derde landen te trainen, aanbieders onder zeggenschap uit derde landen kunnen in aanmerking komen als zij zijn afgeschermd; niveau 3 = daarbij geen zeggenschap uit derde landen over aanbieder en onderaannemers, personeel met EU-burgerschap; niveau 4 = daarbij certificering op niveau "high" en bewijs dat geen derde land feitelijke zeggenschap heeft over de ontwikkeling en het onderhoud van softwarecomponenten. De niveaus 2-4 vereisen een onafhankelijke audit. — [activeMind.legal-gids](https://www.activemind.legal/guides/cada/)
+- Gevonden in bron. Art. 29-30: overheidsinstanties moeten ten minste niveau 1 inkopen; voor activiteiten van openbare orde in sectoren uit de bijlagen van NIS2 en op terreinen als binnenlandse veiligheid, defensie, justitie en rechtshandhaving zijn alleen niveau 2, 3 of 4 toegestaan; de lidstaten en instellingen van de Unie bepalen dit met een risicobeoordeling. — zelfde
+- Gevonden in bron. Een andere samenvatting: niveau 4 voor "mission-critical and highly sensitive activities", defensie en nationale veiligheid mogelijk niveau 4 na een risicobeoordeling. — [Hogan Lovells (hlc.com)](https://www.hlc.com/en/publications/the-eus-cloud-and-ai-development-act-cada-towards-a-sovereigntyfocused-framework-for-cloud)
+- Gevonden in bron (mening van een advocatenkantoor). Waarschijnlijke koppeling: niveaus 1-2 voor algemene administratie, publieksgerichte en weinig gevoelige workloads; niveaus 3-4 voor gevoelige persoonsgegevens, kerntaken van toezicht en regelgeving, kritieke infrastructuur van de staat; de indeling hangt meer af van gevoeligheid, kritikaliteit en tolerantie voor inmenging van buitenaf dan van het type dienst. — [Pinsent Masons, 8 juli 2026](https://www.pinsentmasons.com/out-law/analysis/expect-sovereignty-bigger-factor-eu-cloud-procurements)
+- Gevonden in bron. Herbeoordeling om de twee jaar; vaststelling niet verwacht vóór 2027, handhaving op zijn vroegst in 2028. — Securiti (hierboven)
 
-### Inferences
-- Inference. CADA's Levels 1-4 are not the same as SEAL-1 to 4. The SEAL descriptions are about influence of non-EU actors; CADA levels stack requirements. No official crosswalk was found. A formula should not equate them without flagging this.
-- Inference. A defensible formula skeleton: baseline floor SEAL-2 (Cloud III); SEAL-3 for sensitive personal data and core tasks of critical entities; SEAL-4 for defence/security/justice/law-enforcement-type functions and classified or register source data where failure is irreversible or a foreign-law shutdown is unacceptable. This is my synthesis, not a stated rule.
+### Afleidingen
+- Afleiding. De niveaus 1-4 van CADA zijn niet hetzelfde als SEAL-1 tot en met 4. De SEAL-beschrijvingen gaan over de invloed van partijen van buiten de EU; de CADA-niveaus stapelen eisen. Er is geen officiële concordantietabel gevonden. Een formule mag ze niet gelijkstellen zonder dit te vermelden.
+- Afleiding. Een verdedigbaar geraamte voor een formule: ondergrens SEAL-2 als basis (Cloud III); SEAL-3 voor gevoelige persoonsgegevens en kerntaken van kritieke entiteiten; SEAL-4 voor functies van het type defensie, veiligheid, justitie en rechtshandhaving en voor gerubriceerde gegevens of brongegevens van registers waar uitval onomkeerbaar is of uitschakeling op grond van buitenlands recht onaanvaardbaar is. Dit is mijn synthese, geen vastgelegde regel.
 
-### Gaps
-- Not found: Gartner/Forrester/CISPE/Gaia-X/CIGREF/ENISA workload-to-SEAL mappings.
+### Leemtes
+- Niet gevonden: koppelingen van workload aan SEAL van Gartner/Forrester/CISPE/Gaia-X/CIGREF/ENISA.
 
-## 5. Framework updates after v1.2.1
+## 5. Updates van het kader na v1.2.1
 
-### Takeaway
-No post-v1.2.1 revision of the CSF itself was found. The change that matters is that CADA proposes to replace SEAL with four Union Assurance Levels.
+### Kernpunt
+Er is geen herziening van het CSF zelf na v1.2.1 gevonden. De verandering die ertoe doet, is dat CADA voorstelt SEAL te vervangen door vier Union Assurance Levels.
 
-### Cited Findings
-- Found in source. The Commission explainer of 1 Jun 2026 refers only to "additional clarification" and implementation guidance; it names no version. — [Commission](https://commission.europa.eu/news-and-media/news/sovereign-cloud-framework-explained-2026-06-01_en)
-- Found in source. A Nov 2026 article still cites "CSF version 1.2.1". — Cosinex (above)
-- Found in source (secondary). CADA would replace SEAL with Union Assurance Levels 1-4; Level 1 self-assessment, Levels 2-4 audited. — Securiti (above)
+### Bevindingen met bron
+- Gevonden in bron. De uitleg van de Commissie van 1 juni 2026 spreekt alleen van "additional clarification" en implementatierichtsnoeren; er wordt geen versie genoemd. — [Commissie](https://commission.europa.eu/news-and-media/news/sovereign-cloud-framework-explained-2026-06-01_en)
+- Gevonden in bron. Een artikel uit november 2026 haalt nog steeds "CSF version 1.2.1" aan. — Cosinex (hierboven)
+- Gevonden in bron (secundair). CADA zou SEAL vervangen door Union Assurance Levels 1-4; niveau 1 zelfbeoordeling, niveaus 2-4 geaudit. — Securiti (hierboven)
 
-### Gaps
-- Not found: any "v1.3" or 2026 version of the CSF. The text of the CADA proposal annex (eerstekamer.nl copy of COM(2026) 502) was not read directly.
+### Leemtes
+- Niet gevonden: enige "v1.3" of versie van het CSF uit 2026. De tekst van de bijlage bij het CADA-voorstel (kopie van COM(2026) 502 op eerstekamer.nl) is niet rechtstreeks gelezen.

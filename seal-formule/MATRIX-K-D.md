@@ -17,7 +17,7 @@ Zo is de uitkomst voor dezelfde soort overal gelijk, en kan niemand laag scoren 
 
 ## 1. Waar de matrix in de workflow zit
 
-Zie `WORKFLOW.md` (PR 19). De matrix is stap 3 en 4:
+Zie `docs/workflow/README.md` (PR 19). De matrix is stap 3 en 4:
 
 1. De ambtenaar kiest de **soort applicatie** (tendersoort) en de **soorten gegevens**. De site zoekt K en D op in de vaste tabellen (zie 0).
 2. Bij het vaststellen van de tabellen gebruikt het Kantoor stap 0 (Kritiek, Kern, Ondersteunend), de **B-vragen** (hoe lang kunnen we zonder) en de **V-vragen** (wat als het op straat ligt).

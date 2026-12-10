@@ -43,9 +43,10 @@ def md_naar_docx(md, pad):
                 i += 1
             t = d.add_table(rows=len(blok), cols=len(blok[0]))
             t.style = 'Table Grid'
+            cellen = t._cells  # één keer: t.cell() bouwt deze lijst bij elke aanroep opnieuw op
             for ri, rij in enumerate(blok):
                 for ci, cel in enumerate(rij[:len(blok[0])]):
-                    p = t.cell(ri, ci).paragraphs[0]
+                    p = cellen[ri * len(blok[0]) + ci].paragraphs[0]
                     inline(p, cel)
                     if ri == 0:
                         for run in p.runs:
@@ -56,7 +57,17 @@ def md_naar_docx(md, pad):
         elif r.strip():
             inline(d.add_paragraph(), r)
         i += 1
-    d.save(pad)
+    import datetime, io, zipfile
+    d.core_properties.created = d.core_properties.modified = datetime.datetime(2026, 1, 1)
+    buf = io.BytesIO()
+    d.save(buf)
+    # Vaste datum in het zip-archief: dezelfde invoer geeft byte-gelijke .docx.
+    with zipfile.ZipFile(io.BytesIO(buf.getvalue())) as zin, \
+            zipfile.ZipFile(pad, 'w', zipfile.ZIP_DEFLATED) as zuit:
+        for item in zin.infolist():
+            info = zipfile.ZipInfo(item.filename, date_time=(2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            zuit.writestr(info, zin.read(item.filename))
 
 
 def schrijf(md, pad):

@@ -203,7 +203,7 @@ Voor hetzelfde soevereiniteitsrisico kan de inkoper kiezen voor een **knock-out-
 
 ## 6. Wanneer liggen de eisen en afspraken vast?
 
-In de praktijk liggen eisen vanaf publicatie grotendeels vast. Juridisch is er nog enige ruimte voor wijzigingen. Zie de [`docs/research/immutability-legal-analysis.md`](research/immutability-legal-analysis.md).
+In de praktijk liggen eisen vanaf publicatie grotendeels vast. Juridisch is er nog enige ruimte voor wijzigingen. Zie de [`docs/onderzoek/onwijzigbaarheid-juridische-analyse.md`](onderzoek/onwijzigbaarheid-juridische-analyse.md).
 
 | Fase | Ligt vast | Kan nog wijzigen | Hoe | Risico |
 |---|---|---|---|---|

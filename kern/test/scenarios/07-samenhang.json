@@ -1,0 +1,311 @@
+{
+ "groep": "samenhang",
+ "titel": "Samenhang: elke ingang zegt hetzelfde",
+ "dekt": "docs/controles/matrix-gelijk-in-alle-systemen.md bevinding 1, 4, 5 en 9; docs/controles/werking-site.md A4, B1, B6; docs/controles/d-per-gegevenssoort.md 7.2",
+ "scenarios": [
+  {
+   "id": "H01",
+   "naam": "Zaaksysteem: wizard en eenvoudige site geven hetzelfde niveau en dezelfde eisenset",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ]
+   },
+   "samenhang": [
+    "niveau.eis",
+    "niveau.streef",
+    "eisen.ids"
+   ],
+   "vindplaats": "docs/controles/werking-site.md:13; docs/controles/matrix-gelijk-in-alle-systemen.md:114",
+   "waarom": "Dezelfde tender geeft via elke ingang hetzelfde niveau en dezelfde eisen (SEAL 3, 72 eisen)."
+  },
+  {
+   "id": "H02",
+   "naam": "BAG Purmerend: wizard en eenvoudige site geven hetzelfde niveau",
+   "invoer": {
+    "organisatie": "Gemeente Purmerend",
+    "organisatieGroep": "gemeente",
+    "naam": "SaaS-applicatie BAG",
+    "voorbeeld": "bag-purmerend",
+    "tendersoort": "ict-saas",
+    "gegevenssoorten": [
+     "openbaar",
+     "persoonsgegevens"
+    ]
+   },
+   "samenhang": [
+    "niveau.eis"
+   ],
+   "vindplaats": "docs/controles/matrix-gelijk-in-alle-systemen.md:16; docs/controles/d-per-gegevenssoort.md:24",
+   "waarom": "Dezelfde BAG-tender krijgt in de wizard 3 en op de eenvoudige site 2.",
+   "bevinding": "docs/controles/matrix-gelijk-in-alle-systemen.md:16 (tegenspraak 1); docs/controles/werking-site.md:107-110 (B1)"
+  },
+  {
+   "id": "H03",
+   "naam": "Tender met BSN en een afgeschermd adres: beide pagina's geven dezelfde gegevensklasse",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ict-saas",
+    "gegevenssoorten": [
+     "identificatienummer",
+     "levensgevaar"
+    ]
+   },
+   "samenhang": [
+    "niveau.D"
+   ],
+   "vindplaats": "docs/controles/werking-site.md:107-110",
+   "waarom": "De twee pagina's delen gegevens anders in; dezelfde tender kan een ander niveau krijgen.",
+   "bevinding": "docs/controles/werking-site.md:107-110 (B1)"
+  },
+  {
+   "id": "H04",
+   "naam": "Openbare adressen (zoals in de BAG) tellen niet als zware gegevens",
+   "invoer": {
+    "organisatie": "Gemeente Voorbeeld",
+    "organisatieGroep": "gemeente",
+    "tendersoort": "ict-gis",
+    "kolommen": [
+     {
+      "naam": "adres",
+      "soort": "openbaar"
+     },
+     {
+      "naam": "postcode",
+      "soort": "openbaar"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.D",
+     "hoogstens": 2,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:68; docs/controles/d-per-gegevenssoort.md:706",
+     "waarom": "Open data en kaarten zijn D1; een openbaar adres is geen D3."
+    },
+    {
+     "meet": "niveau.eis",
+     "is": 2,
+     "vindplaats": "seal-formule/MATRIX-K-D.md:81; docs/controles/d-per-gegevenssoort.md:706",
+     "waarom": "Kaartviewer met openbare adressen: 2."
+    }
+   ],
+   "geldtVoor": [
+    "oud-site-wizard"
+   ],
+   "buitenBereik": "kolomkoppen zijn een ingang van de wizard; de eenvoudige site met alleen openbare gegevens staat in N03",
+   "bevinding": "docs/controles/d-per-gegevenssoort.md:706; docs/controles/matrix-gelijk-in-alle-systemen.md:149"
+  },
+  {
+   "id": "H05",
+   "naam": "Scherm en sjabloon tellen evenveel eisen, ook na een weggehaalde eis",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "eis-weghalen",
+      "eis": "eerste-vrije",
+      "reden": "Deze eis past niet bij een dienst zonder eigen datacenter.",
+      "soort": "tenderspecifiek"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "document.aantal",
+     "isMeting": "eisen.aantal",
+     "vindplaats": "docs/controles/werking-site.md:55-67; docs/controles/werking-site.md:129-130",
+     "waarom": "Scherm, rapport en document horen hetzelfde aantal eisen te tellen."
+    }
+   ],
+   "bevinding": "docs/controles/werking-site.md:55-67 (A4); docs/controles/werking-site.md:129-130 (B6)"
+  },
+  {
+   "id": "H06",
+   "naam": "De gegevensexport telt evenveel eisen als het scherm, ook na een weggehaalde eis",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "eis-weghalen",
+      "eis": "eerste-vrije",
+      "reden": "Deze eis past niet bij een dienst zonder eigen datacenter.",
+      "soort": "tenderspecifiek"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "export.aantal",
+     "isMeting": "eisen.aantal",
+     "vindplaats": "docs/controles/werking-site.md:129-130",
+     "waarom": "Na weghalen telt het scherm nog 72 terwijl de eis vervallen is; scherm en export horen gelijk te zijn."
+    }
+   ],
+   "geldtVoor": [
+    "oud-site-wizard"
+   ],
+   "buitenBereik": "de eenvoudige site heeft geen gegevensexport van de eisenset",
+   "bevinding": "docs/controles/werking-site.md:129-130 (B6)"
+  },
+  {
+   "id": "H07",
+   "naam": "Opslaan en weer inlezen verandert niets aan niveau, eisen en wat bij het Kantoor ligt",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ],
+    "handelingen": [
+     {
+      "wie": "ambtenaar",
+      "wat": "eis-weghalen",
+      "eis": "eerste-vrije",
+      "reden": "Past niet bij deze tender.",
+      "soort": "tenderspecifiek"
+     },
+     {
+      "wie": "ambtenaar",
+      "wat": "eis-toevoegen",
+      "titel": "Logboek inzien op locatie",
+      "tekst": "De leverancier geeft binnen vijf werkdagen inzage in het logboek.",
+      "reden": "Nodig voor de interne controle.",
+      "soort": "tenderspecifiek"
+     }
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "rondreis.gelijk",
+     "is": true,
+     "vindplaats": "docs/controles/werking-site.md:167",
+     "waarom": "Herladen halverwege: de stand blijft bewaard, ook de wachtrij van het Kantoor."
+    }
+   ]
+  },
+  {
+   "id": "H08",
+   "naam": "Het systeem rekent het niveau zelf uit, gelijk aan de site",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ]
+   },
+   "verwacht": [
+    {
+     "meet": "niveau.eis",
+     "is": 3,
+     "vindplaats": "docs/workflow/README.md:41; docs/controles/matrix-gelijk-in-alle-systemen.md:10",
+     "waarom": "De matrix geeft het niveau; nu gebruikt het systeem een aangenomen veld."
+    }
+   ],
+   "geldtVoor": [
+    "oud-systeem"
+   ],
+   "bevinding": "docs/controles/matrix-gelijk-in-alle-systemen.md:10; docs/controles/matrix-gelijk-in-alle-systemen.md:20 (verschil 5)"
+  },
+  {
+   "id": "H09",
+   "naam": "Zaaksysteem: hetzelfde selectiebestand in het systeem als de eisen van de site",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ]
+   },
+   "samenhang": [
+    "eisen.ids"
+   ],
+   "vindplaats": "docs/controles/werking-systeem.md:72; docs/controles/werking-site.md:13",
+   "waarom": "Zaaksysteem: 72 gekozen eisen, in elk systeem dezelfde.",
+   "geldtVoor": [
+    "oud-site",
+    "oud-systeem"
+   ]
+  },
+  {
+   "id": "H10",
+   "naam": "Zaaksysteem: K2 (hooguit een week) of K3 (hooguit een dag)?",
+   "invoer": {
+    "organisatie": "Gemeente Den Haag",
+    "organisatieGroep": "gemeente",
+    "naam": "Nieuw zaaksysteem",
+    "voorbeeld": "zaaksysteem",
+    "tendersoort": "ict-zaak",
+    "gegevenssoorten": [
+     "persoonsgegevens",
+     "identificatienummer"
+    ]
+   },
+   "status": "besluit-eigenaar",
+   "toelichting": "De tabel per soort en de pitch zeggen K2; de matrixtekst noemt \"zaaksysteem sociaal domein\" als voorbeeld van K3 en een casus op een andere branch rekent met K3. De eis is in beide gevallen 3; de zin die de ambtenaar leest verschilt.",
+   "lezingen": [
+    {
+     "naam": "A: K2",
+     "vindplaats": "seal-formule/kd-per-soort.yaml:19; pitch/PITCHTEKST.md:22",
+     "verwacht": [
+      {
+       "meet": "niveau.K",
+       "is": 2,
+       "vindplaats": "pitch/PITCHTEKST.md:22",
+       "waarom": "De gemeente kan hooguit een week zonder."
+      }
+     ]
+    },
+    {
+     "naam": "B: K3",
+     "vindplaats": "seal-formule/MATRIX-K-D.md:41; docs/controles/matrix-gelijk-in-alle-systemen.md:19",
+     "verwacht": [
+      {
+       "meet": "niveau.K",
+       "is": 3,
+       "vindplaats": "seal-formule/MATRIX-K-D.md:41",
+       "waarom": "Zaaksysteem sociaal domein: hooguit een dag."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

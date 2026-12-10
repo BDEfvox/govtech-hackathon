@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
-"""Maakt invoer-per-tendersoort.yaml uit contracten/tendersoorten.js. Deterministisch, geen taalmodel.
+"""Maakt invoer-per-tendersoort.yaml uit contracten/generator/bron/tendersoorten.yaml. Deterministisch, geen taalmodel.
 Concept, opgesteld met behulp van AI. Niet getoetst door een inkoopdeskundige. Geen juridisch advies.
 Gebruik: python3 maak_invoer.py   (herschrijft invoer-per-tendersoort.yaml)"""
-import os, re, yaml
+import os, yaml
 HIER = os.path.dirname(os.path.abspath(__file__))
 
 def lees_soorten():
-    s = open(os.path.join(HIER, '..', 'tendersoorten.js'), encoding='utf-8').read()
-    pat = r'"id": "([^"]+)",\s+"label": "([^"]+)",\s+"groep": "([^"]+)",\s+"seal": "seal(\d)"'
-    return [dict(id=a, label=b, groep=c, seal=int(d)) for a, b, c, d in re.findall(pat, s)]
+    pad = os.path.join(HIER, '..', 'generator', 'bron', 'tendersoorten.yaml')
+    with open(pad, encoding='utf-8') as f:
+        soorten = yaml.safe_load(f)['tendersoorten']
+    return [dict(id=s['id'], label=s['label'], groep=s['groep'], seal=int(s['seal'])) for s in soorten]
 
 OMVANG = ['saas', 'hosting', 'beheer', 'advies', 'standaardsoftware']
 def v(id, vraag, type, voedt, **kw):
@@ -16,11 +17,14 @@ def v(id, vraag, type, voedt, **kw):
     d.update(kw)
     return d
 def jn(id, vraag, groep): return v(id, vraag, 'janee', 'scope.veldgroepen', waarde=groep)
+def ds(id, vraag, soort): return v(id, vraag, 'janee', 'scope.datasoorten', waarde=soort)
+def omv(id, vraag, omvang='beheer'): return v(id, vraag, 'janee', 'scope.omvang', waarde=omvang)
+OPSLAG = 'Slaat de leverancier gegevens van u op (opslag of back-up)?'
 OMV_Q = lambda std: v('omvang', 'Wat koopt u in?', 'keuze', 'scope.omvang', opties=OMVANG, standaard=std,
                       uitleg='saas = applicatie als dienst; hosting = opslag/back-up; beheer = onderhoud met toegang; advies = geen toegang tot gegevens; standaardsoftware = u draait het zelf')
 APP_Q = v('applicaties', 'Op hoeveel systemen of applicaties gaat dit contract van toepassing zijn?', 'getal', 'scope.schaal.applicaties', min=1)
-PG_Q = v('persoonsgegevens', 'Verwerkt de leverancier gegevens van personen (naam, adres, e-mail)?', 'janee', 'scope.datasoorten', waarde='persoonsgegevens')
-BZ_Q = v('bijzonder', 'Gaat het om gezondheid, strafrecht, biometrie of een kopie van een identiteitsbewijs?', 'janee', 'scope.datasoorten', waarde='bijzonder')
+PG_Q = ds('persoonsgegevens', 'Verwerkt de leverancier gegevens van personen (naam, adres, e-mail)?', 'persoonsgegevens')
+BZ_Q = ds('bijzonder', 'Gaat het om gezondheid, strafrecht, biometrie of een kopie van een identiteitsbewijs?', 'bijzonder')
 BSN_Q = jn('bsn', 'Wordt het BSN verwerkt?', 'bsn')
 NIS2_Q = v('nis2', 'Valt uw organisatie onder de NIS2 (Cyberbeveiligingswet)?', 'janee', 'scope.voorwaarden.nis2', uitleg='Niet zeker? Antwoord "weet ik niet": de eis blijft staan met een open vraag.')
 TEKST_Q = v('omschrijving', 'Wat wordt ingekocht? Een korte omschrijving of plak tekst uit een Word, PDF of mail.', 'tekst', None)
@@ -34,9 +38,9 @@ GROEP = {
   'Fysiek domein en bouw': (['formulier', 'vrije_tekst', 'word_pdf', 'tekening_of_bestek'], 'advies',
           [PG_Q, jn('adres', 'Worden adressen van bewoners of eigenaren gebruikt?', 'adres')]),
   'Facilitair': (['formulier', 'vrije_tekst', 'offerte_of_prijslijst'], 'advies',
-          [PG_Q, v('toegang', 'Krijgt de leverancier toegang tot gebouwen, systemen of gegevens?', 'janee', 'scope.omvang', waarde='beheer')]),
+          [PG_Q, omv('toegang', 'Krijgt de leverancier toegang tot gebouwen, systemen of gegevens?')]),
   'Inhuur en advies': (['formulier', 'vrije_tekst', 'word_pdf', 'cv_of_profiel'], 'advies',
-          [PG_Q, v('toegang', 'Krijgt de inhuurkracht toegang tot systemen of gegevens van de organisatie?', 'janee', 'scope.omvang', waarde='beheer')]),
+          [PG_Q, omv('toegang', 'Krijgt de inhuurkracht toegang tot systemen of gegevens van de organisatie?')]),
   'Veiligheid en handhaving': (['formulier', 'vrije_tekst', 'word_pdf', 'database'], 'saas',
           [APP_Q, PG_Q, BZ_Q, jn('locatie', 'Worden locaties of kentekens van personen vastgelegd?', 'locatie')]),
   'Rijk-specifiek': (['formulier', 'word_pdf', 'spreadsheet', 'database'], 'saas',
@@ -56,12 +60,12 @@ BRON = {
 }
 EXTRA = {   # soort: extra vraag(en) die iets voedt in selectie.yaml
   'ict-ai': [v('ai-hoogrisico', 'Neemt de toepassing beslissingen over personen (bijv. toekenning, controle)?', 'janee', 'scope.voorwaarden.hoog-risico-ai')],
-  'ict-pentest': [v('toegang', 'Krijgt de tester toegang tot productiegegevens?', 'janee', 'scope.omvang', waarde='beheer')],
-  'ict-iaas': [v('locatie-opslag', 'Slaat de leverancier gegevens van u op (opslag of back-up)?', 'janee', 'scope.omvang', waarde='hosting')],
-  'ict-datacenter': [v('locatie-opslag', 'Slaat de leverancier gegevens van u op (opslag of back-up)?', 'janee', 'scope.omvang', waarde='hosting')],
-  'ict-beheer': [v('toegang', 'Krijgt de beheerder toegang tot gegevens in productie?', 'janee', 'scope.omvang', waarde='beheer')],
-  'ict-werkplek': [v('standaardsoftware', 'Draait de organisatie de software zelf (alleen licenties)?', 'janee', 'scope.omvang', waarde='standaardsoftware')],
-  'inh-juridisch': [v('vertrouwelijk', 'Gaat het om stukken over personen of lopende procedures?', 'janee', 'scope.datasoorten', waarde='persoonsgegevens')],
+  'ict-pentest': [omv('toegang', 'Krijgt de tester toegang tot productiegegevens?')],
+  'ict-iaas': [omv('locatie-opslag', OPSLAG, 'hosting')],
+  'ict-datacenter': [omv('locatie-opslag', OPSLAG, 'hosting')],
+  'ict-beheer': [omv('toegang', 'Krijgt de beheerder toegang tot gegevens in productie?')],
+  'ict-werkplek': [omv('standaardsoftware', 'Draait de organisatie de software zelf (alleen licenties)?', 'standaardsoftware')],
+  'inh-juridisch': [ds('vertrouwelijk', 'Gaat het om stukken over personen of lopende procedures?', 'persoonsgegevens')],
   'inh-salaris': [jn('iban', 'Worden bankrekeningnummers en salarisgegevens verwerkt?', 'iban'), BSN_Q],
   'fys-vergunningen': [jn('adres2', 'Worden aanvragers met adres vastgelegd?', 'adres')],
   'fys-parkeren': [jn('kenteken', 'Worden kentekens vastgelegd?', 'locatie')],

@@ -1,0 +1,81 @@
+id,label,soort,openbaar,url,url_status
+aiact,AI-verordening (EU) 2024/1689,eu,1,https://eur-lex.europa.eu/eli/reg/2024/1689/oj,bevestigd
+anssi,"ANSSI, gekwalificeerde SecNumCloud-diensten",buitenland,1,https://cyber.gouv.fr/produits-services-qualifies,bevestigd
+arbit2022,"ARBIT-2022, Algemene Rijksvoorwaarden bij IT-overeenkomsten",voorwaarden,1,https://www.rijksoverheid.nl/themas/overheid-en-democratie/zakendoen-met-het-rijk/voorwaarden-voor-rijksopdrachten,bevestigd
+arbowet,Arbeidsomstandighedenwet,wet,1,https://wetten.overheid.nl/BWBR0010346,bevestigd
+archiefwet,Archiefwet 1995,wet,1,https://wetten.overheid.nl/BWBR0007376,bevestigd
+avg,Algemene verordening gegevensbescherming (EU) 2016/679,eu,1,https://eur-lex.europa.eu/eli/reg/2016/679/oj,bevestigd
+aw2012,Aanbestedingswet 2012,wet,1,https://wetten.overheid.nl/BWBR0032203,bevestigd
+awb,Algemene wet bestuursrecht,wet,1,https://wetten.overheid.nl/BWBR0005537,bevestigd
+awr,Algemene wet inzake rijksbelastingen,wet,1,https://wetten.overheid.nl/BWBR0002320,bevestigd
+bdto,Tijdelijk besluit digitale toegankelijkheid overheid,wet,1,https://wetten.overheid.nl/BWBR0040936,bevestigd
+bibob,Wet Bibob,wet,1,https://wetten.overheid.nl/BWBR0013798,bevestigd
+bio2,Baseline Informatiebeveiliging Overheid 2 (BIO2),standaard,1,https://www.digitaleoverheid.nl/overzicht-van-alle-onderwerpen/cybersecurity/bio-en-ensia/,bevestigd
+bw6,Burgerlijk Wetboek Boek 6,wet,1,https://wetten.overheid.nl/BWBR0005289,bevestigd
+cbw,Cyberbeveiligingswet,wet,1,https://wetten.overheid.nl/BWBR0052872,bevestigd
+cloud-act,Amerikaanse CLOUD Act (18 U.S.C. 2713),buitenland,1,https://www.law.cornell.edu/uscode/text/18/2713,bevestigd
+cra,Cyberweerbaarheidsverordening (EU) 2024/2847,eu,1,https://eur-lex.europa.eu/eli/reg/2024/2847/oj,bevestigd
+dataact,"Data Act, Verordening (EU) 2023/2854",eu,1,https://eur-lex.europa.eu/eli/reg/2023/2854/oj,bevestigd
+dh-edepot,Concept Overeenkomst e-depot Den Haag (TenderNed 210162),aanbestedingsstuk,1,https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/247525/documenten/7560759/content,bevestigd
+eidas,"eIDAS, Verordening (EU) 910/2014",eu,1,https://eur-lex.europa.eu/eli/reg/2014/910/oj,bevestigd
+eigen,Eigen afleiding team,eigen,0,,geen url
+eo14203,Executive Order 14203 (sancties ICC),buitenland,1,https://www.federalregister.gov/documents/2025/02/12/2025-02612/imposing-sanctions-on-the-international-criminal-court,bevestigd
+esb,"Aanbesteding Hilversum ESB (TenderNed), leidraad en programma van eisen",aanbestedingsstuk,1,https://www.tenderned.nl/aankondigingen/overzicht/423834,bevestigd
+eu-csf,"Europese Commissie, Cloud Sovereignty Framework (SEAL-niveaus, SOV-doelstellingen)",beleid,1,https://commission.europa.eu/document/09579818-64a6-4dd5-9577-446ab6219113_en,bevestigd
+fisa702,FISA Section 702 (50 U.S.C. 1881a),buitenland,1,https://www.law.cornell.edu/uscode/text/50/1881a,bevestigd
+forum-std,"Forum Standaardisatie, pas-toe-of-leg-uit-lijst",beleid,1,https://www.forumstandaardisatie.nl/open-standaarden,bevestigd
+gemeentewet,Gemeentewet,wet,1,https://wetten.overheid.nl/BWBR0005416,bevestigd
+gibit2025,"GIBIT 2025, Gemeentelijke Inkoopvoorwaarden bij IT",voorwaarden,1,https://vng.nl/projecten/gibit,bevestigd
+gids-prop,Gids Proportionaliteit (PIANOo),beleid,1,https://www.pianoo.nl/nl/regelgeving/document/12664/gids-proportionaliteit,bevestigd
+invorderingswet,Invorderingswet 1990,wet,1,https://wetten.overheid.nl/BWBR0004770,bevestigd
+istandaarden,iStandaarden Wmo en Jeugd (Zorginstituut),standaard,1,https://www.istandaarden.nl,bevestigd
+jeugdwet,Jeugdwet,wet,1,https://wetten.overheid.nl/BWBR0034925,bevestigd
+latombe,"Gerecht EU, T-553/23 Latombe tegen Commissie",rechtspraak,1,https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:62023TJ0553,bevestigd
+nis2,NIS2-richtlijn (EU) 2022/2555,eu,1,https://eur-lex.europa.eu/eli/dir/2022/2555/oj,bevestigd
+paspoortwet,Paspoortwet,wet,1,https://wetten.overheid.nl/BWBR0005212,bevestigd
+pianoo-mvi,PIANOo MVI-criteria,beleid,1,https://www.mvicriteria.nl,bevestigd
+provinciewet,Provinciewet,wet,1,https://wetten.overheid.nl/BWBR0005645,bevestigd
+raam-rijk,Raamovereenkomsten Rijk (Categoriemanagement),voorwaarden,1,https://www.rijksoverheid.nl/themas/overheid-en-democratie/zakendoen-met-het-rijk/hoe-het-rijk-inkoopt,bevestigd
+redteam,Redteam-onderzoek team (9 dec 2026),eigen,0,https://github.com/BDEfvox/govtech-hackathon/tree/main/redteam,bevestigd (privé-repo)
+richtlijn2014-24,Aanbestedingsrichtlijn 2014/24/EU,eu,1,https://eur-lex.europa.eu/eli/dir/2014/24/oj,bevestigd
+richtlijn2016-2102,Richtlijn (EU) 2016/2102 toegankelijkheid websites,eu,1,https://eur-lex.europa.eu/eli/dir/2016/2102/oj,bevestigd
+richtlijn2019-1024,Richtlijn (EU) 2019/1024 open data,eu,1,https://eur-lex.europa.eu/eli/dir/2019/1024/oj,bevestigd
+richtlijn2019-1161,Richtlijn (EU) 2019/1161 schone voertuigen,eu,1,https://eur-lex.europa.eu/eli/dir/2019/1161/oj,bevestigd
+rijk-cloud,"Rijksoverheid, strengere regels voor clouddiensten (3 juli 2026)",beleid,1,https://www.rijksoverheid.nl/actueel/nieuws/2026/07/03/strengere-regels-voor-het-gebruik-van-clouddiensten-door-de-rijksoverheid,bevestigd
+sanctiewet,Sanctiewet 1977,wet,1,https://wetten.overheid.nl/BWBR0003296,bevestigd
+sr,Wetboek van Strafrecht,wet,1,https://wetten.overheid.nl/BWBR0001854,bevestigd
+stelselcat,Stelselcatalogus basisregistraties,standaard,1,https://www.digitaleoverheid.nl/overzicht-van-alle-onderwerpen/stelsel-van-basisregistraties/,bevestigd
+suwi,Wet structuur uitvoeringsorganisatie werk en inkomen,wet,1,https://wetten.overheid.nl/BWBR0013060,bevestigd
+sv,Wetboek van Strafvordering,wet,1,https://wetten.overheid.nl/BWBR0001903,bevestigd
+svb-atlas,"SVB ATLAS-maatregelenbibliotheek (concept, 113 maatregelen)",concept,1,https://github.com/govtechnl/onegov3-inkooptafel,bevestigd
+toezichthouders,"ACM, AFM, AP, DNB en RDI, De route naar digitale autonomie (juli 2026)",beleid,1,https://www.acm.nl/nl/publicaties/toezichthouders-versnel-de-overgang-naar-meer-digitale-autonomie,bevestigd
+tw,Telecommunicatiewet,wet,1,https://wetten.overheid.nl/BWBR0009950,bevestigd
+uav,UAV 2012 (Besluit vaststelling UAV 2012) en UAV-GC 2005,voorwaarden,1,https://wetten.overheid.nl/BWBR0050955,bevestigd
+uavg,Uitvoeringswet Algemene verordening gegevensbescherming,wet,1,https://wetten.overheid.nl/BWBR0040940,bevestigd
+vir-bi,Voorschrift Informatiebeveiliging Rijksdienst Bijzondere Informatie 2013,wet,1,https://wetten.overheid.nl/BWBR0033507,bevestigd
+visie-da,"Rijksoverheid, Visie op digitale autonomie en soevereiniteit (12 december 2025)",beleid,1,https://www.rijksoverheid.nl/actueel/nieuws/2025/12/12/nieuwe-visie-legt-fundament-voor-een-autonome-en-soevereine-digitale-overheid,bevestigd
+vng-pp,"VNG, position paper digitale autonomie",beleid,1,https://vng.nl/publicaties/position-paper-digitale-autonomie,bevestigd
+vo1370,Verordening (EG) 1370/2007 openbaar personenvervoer,eu,1,https://eur-lex.europa.eu/eli/reg/2007/1370/oj,bevestigd
+vo2021-821,Verordening (EU) 2021/821 producten voor tweeërlei gebruik,eu,1,https://eur-lex.europa.eu/eli/reg/2021/821/oj,bevestigd
+vo537,Verordening (EU) 537/2014 wettelijke controles,eu,1,https://eur-lex.europa.eu/eli/reg/2014/537/oj,bevestigd
+waadi,Wet allocatie arbeidskrachten door intermediairs,wet,1,https://wetten.overheid.nl/BWBR0009616,bevestigd
+wabb,Wet algemene bepalingen burgerservicenummer,wet,1,https://wetten.overheid.nl/BWBR0022428,bevestigd
+waterschapswet,Waterschapswet,wet,1,https://wetten.overheid.nl/BWBR0005108,bevestigd
+waterwet,Waterwet,wet,1,https://wetten.overheid.nl/BWBR0025458,bevestigd
+wavv,Wet op het algemeen verbindend en onverbindend verklaren van bepalingen van collectieve arbeidsovereenkomsten,wet,1,https://wetten.overheid.nl/BWBR0001987,bevestigd
+wbrp,Wet basisregistratie personen,wet,1,https://wetten.overheid.nl/BWBR0033715,bevestigd
+wcbs,Wet op het Centraal bureau voor de statistiek,wet,1,https://wetten.overheid.nl/BWBR0015926,bevestigd
+wdo,Wet digitale overheid,wet,1,https://wetten.overheid.nl/BWBR0048156,bevestigd
+wenen,Verdrag van Wenen inzake diplomatiek verkeer,verdrag,1,https://wetten.overheid.nl/BWBV0004345,bevestigd
+wgs,Wet gemeentelijke schuldhulpverlening,wet,1,https://wetten.overheid.nl/BWBR0031331,bevestigd
+who,Wet hergebruik van overheidsinformatie,wet,1,https://wetten.overheid.nl/BWBR0036795,bevestigd
+wiv,Wet op de inlichtingen- en veiligheidsdiensten 2017,wet,1,https://wetten.overheid.nl/BWBR0039896,bevestigd
+wjsg,Wet justitiële en strafvorderlijke gegevens,wet,1,https://wetten.overheid.nl/BWBR0014194,bevestigd
+wmo,Wet maatschappelijke ondersteuning 2015,wet,1,https://wetten.overheid.nl/BWBR0035362,bevestigd
+woo,Wet open overheid,wet,1,https://wetten.overheid.nl/BWBR0045754,bevestigd
+wp2000,Wet personenvervoer 2000,wet,1,https://wetten.overheid.nl/BWBR0011470,bevestigd
+wpbr,Wet particuliere beveiligingsorganisaties en recherchebureaus,wet,1,https://wetten.overheid.nl/BWBR0008973,bevestigd
+wpg,Wet politiegegevens,wet,1,https://wetten.overheid.nl/BWBR0022463,bevestigd
+wta,Wet toezicht accountantsorganisaties,wet,1,https://wetten.overheid.nl/BWBR0019468,bevestigd
+wvo,Wet veiligheidsonderzoeken,wet,1,https://wetten.overheid.nl/BWBR0008277,bevestigd
+wvr,Wet veiligheidsregio's,wet,1,https://wetten.overheid.nl/BWBR0027466,bevestigd

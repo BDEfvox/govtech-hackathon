@@ -6,17 +6,17 @@ Stand: 9 dec 2026, avond. Vervangt de eerdere aanname dat de inkoper één SEAL-
 
 ## 1. De echte challenge
 
-Uit het gesprek met de opdrachtgever (9 dec, 18:24; zie `WERKSTAND.md` op de branch van PR 16):
+Uit het gesprek met de opdrachtgever (9 dec, 18:24, vastgelegd in de historische werkstand bij PR 16):
 1. **Per aanbesteding het SEAL-niveau bepalen.** SEAL bestaat nu alleen als brede richtlijn (EU Cloud Sovereignty Framework, DICTU-toetsingsinstrument). Of een oplossing eraan voldoet, kan nu pas achteraf worden gecontroleerd.
 2. **De eisen per niveau zonder mazen en meetbaar maken** (ongeveer SMART). Zo staat soevereiniteit vóór publicatie toetsbaar in het bestek.
 
 ## 2. Taakverdeling met Octavian (afgeleid uit zijn documentatie)
 
-Bronnen: `WERKSTAND.md` en `seal-formule/` (PR 16), `pitch/PITCHTEKST.md` (PR 15), `contracten/README.md`, `contracten/regels/`.
+Bronnen: de historische werkstand bij PR 16 (commit `28a8112`), `seal-formule/` (PR 16), `pitch/PITCHTEKST.md` (PR 15), `contracten/README.md`, `contracten/regels/`. Zie het [overzicht van open punten](../docs/open-punten.md#9-overgenomen-uit-de-oude-werkstand) voor de opvolging.
 
 | Onderdeel | Wie | Waar | Stand op main |
 |---|---|---|---|
-| Niveau bepalen: profiel per soevereiniteitsdoel SOV-1..8, met per doel de vorm (minimumeis of gunningscriterium) | Octavian | `seal-formule/` (PR 16) | Niet op main. Op main is het niveau een **aanname per casus** (`contracten/regels/casussen.yaml`). |
+| Niveau bepalen: profiel per soevereiniteitsdoel SOV-1..8, met per doel de vorm (minimumeis of gunningscriterium) | Octavian | `seal-formule/` (PR 16) | Het profiel per doel is niet overgenomen: de selectie volgt een **aanname per casus** (`contracten/regels/casussen.yaml`). Ons systeem haalt het niveau van het profiel uit de voorlopige matrix K×D, versie 2 (`seal-formule/matrix.py` @ b097ad5), dezelfde matrix als de site van het team; zie §3 stap 2. |
 | Clausulebibliotheek: 141 artikelen en bijlagen (9 dec: 119), met bron en motivering | Octavian | `contracten/generator/` → `contracten/regels/eisen.yaml` | Op main; de API leest hem uit `data/clausules.json` (§7a) |
 | Selectie met vaste regels: R-NIVEAU, R-TENDER, R-SCOPE, R-OMVANG, R-DATASOORT, R-VOORWAARDE (+ R-KERN in PR 16) | Octavian | `contracten/regels/selecteer.py` | Op main |
 | Wet- en rechtspraakwacht | Octavian | `wetwacht/` (PR 14) | Niet op main |
@@ -32,9 +32,24 @@ Octavian kiest dus *welke* clausules gelden en maakt ze waterdicht. Wij maken ze
 ## 3. Stroom
 
 1. **Invoer (inkoper):** tendersoort en scope (Octavians velden: `omvang`, `schaal`, `veldgroepen`, `datasoorten`, `voorwaarden`), een FUNC-omschrijving en, als de inkoper die heeft, eigen documenten als tekst (bijvoorbeeld een BIA of het informatiebeveiligingsbeleid).
-2. **Niveauprofiel:** `profiel = { 'SOV-1': { niveau, vorm, herkomst }, … 'SOV-8': … }`.
-   - Op main vullen we alle doelen met het aangenomen casusniveau. De herkomst is dan "aanname casus".
-   - Zodra PR 16 op main staat, vult formule v3 het profiel.
+2. **Niveauprofiel:** `profiel = { 'SOV-1': { niveau, streef, vorm, herkomst }, … 'SOV-8': … }`.
+   - Met `casus.kd` komt het niveau uit Octavians matrix K×D versie 2, overgezet in `src/matrix-kd.js` (bron
+     `seal-formule/matrix-k-d.yaml` en `matrix.py` @ b097ad5; `matrix.py` is leidend, uitleg in `MATRIX-K-D.md`). De
+     matrix is **voorlopig** en niet juridisch getoetst.
+     - K uit de toets: de hoogste van B3, B4 en B7, begrensd door stap 0 en de vervangtijdband 0–4.
+     - D uit de V-vragen V1–V8 en de kenmerken (bijzondere gegevens, BSN van meer dan 1.000 personen, financiële of
+       inloggegevens, staatsgeheim).
+     - De cel heeft vloer SEAL-2. Daarna kunnen verhogen: ATLAS-profiel, integriteit 5, verzwaring (onder meer
+       brongegevens van een basisregistratie, hooguit 3), zeer gevoelig (streef 4) en een wettelijk minimum.
+     - De herkomst is "matrix K×D (voorlopig)"; `bepaling` bewaart invoer, K, D, de toegepaste regels en meldingen.
+       `niveau` is de eis, `streef` het streefniveau. De `kd` van de twee casussen zijn aannames van het team.
+   - Onbekend (stap 0, of een V-vraag zonder antwoord) geeft wel een niveau: de matrix rekent met de hoogste waarde en
+     meldt "twijfel". Het sjabloon dan niet printen (MATRIX-K-D.md) bewaakt ons systeem nog niet.
+   - De JS-port is gelijk aan `matrix.py`: `scripts/matrix-kd-pariteit.py` legt een raster van uitkomsten vast in
+     `test/fixtures/matrix-kd-v2-raster.json`, en `test/matrix-kd.test.js` faalt als de port of de bron daarvan afwijkt.
+   - Zonder `casus.kd` krijgt elk doel het aangenomen casusniveau (`streef` = `niveau`), herkomst "aanname casus".
+   - Alle acht doelen krijgen hetzelfde niveau. Een verschil per doel is formule v3 (PR 16, niet op main).
+   - De selectie volgt nog `selectie.niveau`. Wijkt de matrix daarvan af, dan staat bij elk doel `afwijkingAanname`.
    - De inkoper mag afwijken, maar alleen met een reden en nooit onder de wettelijke ondergrens. Elke afwijking wordt gelogd.
 3. **Selectie:** Octavians `selecteer.py`, gedraaid bij het bouwen. Uitvoer: `systeem/data/selectie-<casus>.json` met de gekozen clausules en de afvallers met reden.
 4. **Meetbaar maken** (`src/meetbaar.js`), per gekozen clausule:
@@ -293,11 +308,8 @@ passen bij de open plek afzonderlijk worden getoond.
 ## 8. Inperking voor donderdag 11:00
 
 - Metis zit in de API en in opname 3 (zaaksysteem) en opname 4 (BAG Purmerend). De demo speelt de opnames af. De beoordeling en het PvE draaien in de browser, met de portable core (`meetbaar.js`, `meetbaar-pve.js`).
-- Bijgewerkt (9 dec, 21:00): de API bestaat toch al, maar is niet gedeployd. Eindpunten: `POST /api/meetbaar`, `GET /api/meetbaar/:id`, het oordeel per voorstel, het profiel en de PvE-export. Zie `CONTRACT.md` en, voor Octavian, `KOPPELING-SITE.md`. De site roept nog de oude stroom aan.
-- Later, niet voor donderdag:
-  - de site zelf laten aanroepen (Octavians PR 11);
-  - het uitfaseren van `analyse.js`;
-- De kansen en vlaggen zijn beschikbaar in de opname. De site-koppeling moet de twee maten en de beoordelingsvolgorde tonen zoals in `KOPPELING-SITE.md`.
+- Bijgewerkt: de API is gekoppeld aan de site (`POST /api/meetbaar`, `GET /api/meetbaar/:id`, oordeel per voorstel, Metis-controle, profiel en PvE-export). Zie `CONTRACT.md` en `KOPPELING-SITE.md`. De oude catalogus-eerst-stroom (`analyse.js`) is verwijderd.
+- De kansen en vlaggen zijn beschikbaar in de opname. De site-koppeling toont de twee maten en de beoordelingsvolgorde zoals in `KOPPELING-SITE.md`.
 - De dekking is een vaste lijst uit `wet.js`.
 
 ## 9. Demo-casus (donderdag, afgespeelde opname)
@@ -327,6 +339,7 @@ passen bij de open plek afzonderlijk worden getoond.
 | `src/meetbaar.js` | Kern: open plekken, passages, voorstel, controles, zekerheid, bewijs, dekking |
 | `src/meetbaar-metis.js` | Metis-kansen per waarde, per clausule en per afvaller, vaste vlaggen en volgorde van beoordelen; verandert geen kandidaat, clausuletekst of selectie |
 | `src/toets-b.js` | Toetsvragen B3 en B7 (letterlijk, CC BY 4.0), de vaste tabel antwoord → waarde, validatie van `casus.toets` |
+| `src/matrix-kd.js` | Port van de voorlopige matrix K×D versie 2: toets → K en D → SEAL-eis en streefniveau, met de toegepaste regels; validatie van `casus.kd` |
 | `src/meetregels.js` | `MEETREGELS` (grootheden), `SOORT_REGELS` (open plek → soort), `BEWIJSREGELS`, `VAGE_TERMEN` (alleen data + kleine helpers) |
 | `scripts/bouw_selectie.py` | Draait `selecteer.py` per casus met een blok `selectie` → `data/selectie-<casus>.json` (zonder `svb`) |
 | `scripts/bouw-bronnen.mjs` | DICTU-toetsingsinstrument erbij, precedenten gemarkeerd, leave-one-out |
@@ -334,4 +347,4 @@ passen bij de open plek afzonderlijk worden getoond.
 | `scripts/meetbaar-proef.mjs` | Chat en Metis → opname; `--alleen-metis` voegt alleen de drie Metis-rondes toe, `--alleen-metis-afvallers` alleen die per afvaller |
 | `ui/` | Eén pagina: gids en Proeflab samen |
 
-Uitfaseren zodra de site-koppeling over is: de catalogus-eerst-stroom (`analyse.js` met `regels-vng.js`, `regels-sjabloon.js`, `kandidaat-passages.json`, `catalogus-vng.json`).
+De eerdere catalogus-eerst-stroom is volledig verwijderd.

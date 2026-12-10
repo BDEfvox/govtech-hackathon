@@ -154,19 +154,20 @@ def test_hashketen_breekt_bij_verwijderen(tmp_path, voorstel):
     assert not besluiten.controleer_keten(d)[0]
 
 
-def test_eisen_yaml_blijft_byte_gelijk(tmp_path, voorstel):
+def test_eisen_yaml_blijft_byte_gelijk(tmp_path, voorstel, monkeypatch):
     voor = hashlib.sha256(open(EISEN, 'rb').read()).hexdigest()
-    besluiten.beoordeel(voorstel, 'goedgekeurd', 'A. Jurist', 'jurist', 'r', actie='vervalt', data_dir=str(tmp_path))
+    besluiten.beoordeel(voorstel, 'goedgekeurd', 'A. Jurist', 'jurist', 'r', actie='vervalt', data_dir=str(tmp_path / 'besluit'))
     koppeltabel.bouw()
-    from wetwacht import __main__ as cli
+    monkeypatch.setattr(cli, 'DEMO', str(tmp_path / 'demo'))
     cli.cmd_demo(None)
     assert hashlib.sha256(open(EISEN, 'rb').read()).hexdigest() == voor
 
 
-def test_demo_gemarkeerd():
-    from wetwacht import __main__ as cli
+def test_demo_gemarkeerd(tmp_path, monkeypatch):
+    demo_map = tmp_path / 'demo'
+    monkeypatch.setattr(cli, 'DEMO', str(demo_map))
     cli.cmd_demo(None)
-    md = open(os.path.join(HIER, 'demo', 'juristenwachtrij.md'), encoding='utf-8').read()
+    md = (demo_map / 'juristenwachtrij.md').read_text(encoding='utf-8')
     assert 'DEMO' in md and 'J. Voorbeeld (demo)' in md
 
 

@@ -19,6 +19,9 @@ WETTEN = [
     ('UAVG', 'Uitvoeringswet Algemene verordening gegevensbescherming', 'BWBR0040940', [r'\bUAVG\b', r'Uitvoeringswet AVG']),
     ('AVG', 'Algemene verordening gegevensbescherming', None, [r'\bAVG\b']),
     ('NIS2', 'NIS2-richtlijn ((EU) 2022/2555)', None, [r'\bNIS2\b']),
+    ('Data Act', 'Data Act (Verordening (EU) 2023/2854)', None, [r'Data Act', r'Dataverordening']),
+    ('AI Act', 'AI-verordening (Verordening (EU) 2024/1689)', None, [r'AI Act', r'AI-verordening']),
+    ('HvJ EU', 'Hof van Justitie van de Europese Unie', None, [r'Hof van Justitie', r'\bHvJ\b', r'\bC-\d+/\d+']),
     ('Cbw', 'Cyberbeveiligingswet', None, [r'Cyberbeveiligingswet']),
     ('Archiefwet', 'Archiefwet 1995', 'BWBR0007376', [r'Archiefwet(?: 1995)?']),
     ('Woo', 'Wet open overheid', 'BWBR0045754', [r'Wet open overheid', r'\bWoo\b']),
@@ -119,10 +122,10 @@ def bron_tekst(eis):
 def bouw(eisen=None):
     if eisen is None:
         with open(EISEN, encoding='utf-8') as f:
-            eisen = yaml.safe_load(f)['eisen']
+            eisen = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))['eisen']
     per_eis, per_wet = {}, {}
     for e in eisen:
-        wetten, art = {}, {}
+        wetten = {}
         for afk, nr, frag in vind_verwijzingen(bron_tekst(e)):
             w = wetten.setdefault(afk, {'artikelen': [], 'fragment': frag})
             if nr and nr not in w['artikelen']:
@@ -147,7 +150,7 @@ def schrijf(pad=TABEL):
 
 def laad(pad=TABEL):
     with open(pad, encoding='utf-8') as f:
-        return yaml.safe_load(f)
+        return yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
 
 
 if __name__ == '__main__':

@@ -1,0 +1,158 @@
+# Bestemming en reden voor SVB-maatregelen (uit svb-maatregelen.yaml) die niet door een contracteis in regels/eisen.yaml worden gedekt.
+# Maatregelen die wel door een eis worden gedekt krijgen automatisch bestemming 'contract' uit het veld svb in regels/eisen.yaml.
+zonder_eis:
+  SVB-A-DS-07:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: BIA en PIA doet de opdrachtgever zelf voor de aanbesteding; het is geen verplichting voor de leverancier.
+  SVB-A-DS-08:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Monitoring van opslag is een taak van de eigen regieorganisatie, geen contracteis.
+  SVB-A-OS-03:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Rollen en escalatiepaden regelt de eigen organisatie; in het contract staat alleen het contactpunt.
+  SVB-A-OS-07:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Aansluiting van de leveringsvorm op de regieorganisatie is een interne keuze van de opdrachtgever.
+  SVB-A-OS-08:
+    bestemming: geschiktheid
+    geldt_voor:
+    - alle
+    reden: Financiële toetsing van leveranciers hoort bij de selectie (geschiktheidseisen), niet in het contract.
+  SVB-A-OS-10:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Dreigingsinformatie beoordelen is een intern proces van de opdrachtgever.
+  SVB-A-TS-03:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Koppelingen in kaart brengen is werk van de opdrachtgever zelf, vooraf aan de aanbesteding.
+  SVB-A-TS-09:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Toegangsbeleid en assetbeheer zijn maatregelen voor de eigen organisatie, geen leverancierseis.
+  SVB-B-DS-09:
+    bestemming: nvt-scope
+    geldt_voor:
+    - alle
+    reden: Dit is een voorwaardelijke verwijzing naar extra eisen; die extra eisen staan al als eigen artikelen.
+  SVB-B-OS-01:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Risicoanalyse met statelijke dreigingen voert de opdrachtgever zelf uit.
+  SVB-B-OS-08:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Governance op changes regelt de opdrachtgever via het overleg met de leverancier, niet als aparte eis.
+  SVB-B-OS-14:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Leveranciersconcentratie bewaakt de opdrachtgever over zijn hele portfolio, niet per contract.
+  SVB-B-OS-15:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Dreigingsanalyse met statelijke actoren is een intern proces van de opdrachtgever.
+  SVB-B-OS-18:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Beveiligingseisen bij verwerving zijn een intern inkoopproces van de opdrachtgever.
+  SVB-B-OS-20:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Ernstige verstoringen vaststellen doet de opdrachtgever zelf in zijn continuiteitsplan.
+  SVB-B-TS-01:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: De opdrachtspecifieke architectuur stelt de opdrachtgever zelf op.
+  SVB-B-TS-03:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Clouddienstenbeleid is beleid van de opdrachtgever; het contract stelt alleen eisen aan de dienst.
+  SVB-B-TS-08:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Modulaire sourcing is een inkoopstrategie van de opdrachtgever en past niet in een enkel contract.
+  SVB-C-DS-09:
+    bestemming: pve
+    geldt_voor:
+    - alle
+    reden: Cryptografische behendigheid is een technische wens die we niet meetbaar kunnen eisen in dit contract.
+  SVB-C-OS-01:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Plaatsing in public cloud is een architectuurbesluit van de opdrachtgever, geen contracteis.
+  SVB-C-OS-09:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Inrichting van security operations is een interne keuze van de opdrachtgever.
+  SVB-C-OS-13:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Forensische toegang buiten de leverancier om is een organisatiemaatregel van de opdrachtgever.
+  SVB-C-OS-14:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Besluitvorming over dreigingsinformatie is intern bij de opdrachtgever.
+  SVB-C-OS-15:
+    bestemming: geschiktheid
+    geldt_voor:
+    - alle
+    reden: Beoordeling van risicoleveranciers hoort bij de selectie en uitsluitingsgronden, niet in het contract.
+  SVB-C-OS-16:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Uitvalscenario's werkt de opdrachtgever zelf uit; het contract regelt de exit.
+  SVB-C-OS-19:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Rapportage over crisisbestendigheid is een intern verslag van de opdrachtgever.
+  SVB-C-TS-05:
+    bestemming: geschiktheid
+    geldt_voor:
+    - alle
+    reden: Dit is een toetsingscriterium voor de opdrachtgever bij de selectie en past niet als contractartikel.
+  SVB-C-TS-08:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - waterschap
+    reden: Dubbele dijkbewaking bij overdracht is een projectmaatregel van de opdrachtgever.
+  SVB-C-TS-09:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Organisatie-eisen bij bestuurlijke impact zijn intern bestuurlijk beleid.
+  SVB-C-TS-10:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Noodvoorzieningen voor trust anchors zijn voorzieningen van de opdrachtgever zelf.
+  SVB-C-TS-13:
+    bestemming: eigen-organisatie
+    geldt_voor:
+    - alle
+    reden: Hersteldata bij meer dan een leverancier is een architectuurkeuze van de opdrachtgever.

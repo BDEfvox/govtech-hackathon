@@ -204,14 +204,16 @@ const SOEVEREINITEIT_RE = /soevereini|jurisdictie|extraterritoria|buitenlandse|n
 const AUDIT_RE = /\b(audit\w*|certificaat|certificaten|gecertificeerd\w*|certificeer\w*|certificering\w*|assurance\w*|ISAE\s?\d{4}|SOC\s?[12])\b/i;
 const KENNIS_RE = /\b(kennis van|kennis hebben van|kennis over|bekend met|bekendheid met|vertrouwd met|ervaring met|ervaring hebben met)\b/i;
 
+const PROPORTIONALITEIT_WET = 'Aw 2012 art. 1.10 lid 1; art. 2.75 lid 2; Gids Proportionaliteit';
+
+/** Zonder dubbele (hoofdletters en witruimte tellen niet), in de schrijfwijze van de eerste. */
 function uniek(lijst) {
-  const gezien = new Set();
-  const uit = [];
+  const per = new Map();
   for (const x of lijst) {
     const k = x.toLowerCase().replace(/\s+/g, ' ');
-    if (!gezien.has(k)) { gezien.add(k); uit.push(x.replace(/\s+/g, ' ').trim()); }
+    if (!per.has(k)) per.set(k, x.replace(/\s+/g, ' ').trim());
   }
-  return uit;
+  return [...per.values()];
 }
 
 /**
@@ -223,15 +225,14 @@ export function controleer(suggestie, invoer) {
   const f = invoer.func || {};
   const tekst = `${suggestie.titel || ''}\n${suggestie.tekst || ''}`;
   const controles = [];
+  const meld = (code, ernst, uitleg, wet) => controles.push({ code, ernst, tekst: uitleg, wet });
 
   // merk
   const merken = uniek([...tekst.matchAll(MERK_RE)].map((m) => m[1]));
   if (merken.length) {
-    controles.push({
-      code: 'merk', ernst: 'waarschuwing',
-      tekst: `Noemt een merk of product: ${merken.join(', ')}. Verwijzen naar een merk mag alleen als het voorwerp van de opdracht dat rechtvaardigt, en dan met "of gelijkwaardig". Formuleer liever functioneel.`,
-      wet: wetVerwijzing('Aw 2012 art. 2.76 lid 3 en 4; Richtlijn 2014/24/EU art. 42 lid 4'),
-    });
+    meld('merk', 'waarschuwing',
+      `Noemt een merk of product: ${merken.join(', ')}. Verwijzen naar een merk mag alleen als het voorwerp van de opdracht dat rechtvaardigt, en dan met "of gelijkwaardig". Formuleer liever functioneel.`,
+      wetVerwijzing('Aw 2012 art. 2.76 lid 3 en 4; Richtlijn 2014/24/EU art. 42 lid 4'));
   }
 
   // of gelijkwaardig
@@ -239,21 +240,17 @@ export function controleer(suggestie, invoer) {
   const certificaat = CERT_RE.test(tekst);
   if ((normen.length || certificaat) && !GELIJKWAARDIG_RE.test(tekst)) {
     const wat = normen.length ? `een norm of standaard (${normen.join(', ')})` : 'een certificaat of keurmerk';
-    controles.push({
-      code: 'of-gelijkwaardig', ernst: 'waarschuwing',
-      tekst: `Verwijst naar ${wat} zonder "of gelijkwaardig". Voeg "of gelijkwaardig" toe en accepteer gelijkwaardige certificaten en bewijsmiddelen.`,
-      wet: wetVerwijzing('Aw 2012 art. 2.76 lid 2–4; art. 2.78a–b; Richtlijn 2014/24/EU art. 43 en 44'),
-    });
+    meld('of-gelijkwaardig', 'waarschuwing',
+      `Verwijst naar ${wat} zonder "of gelijkwaardig". Voeg "of gelijkwaardig" toe en accepteer gelijkwaardige certificaten en bewijsmiddelen.`,
+      wetVerwijzing('Aw 2012 art. 2.76 lid 2–4; art. 2.78a–b; Richtlijn 2014/24/EU art. 43 en 44'));
   }
 
   // nationaliteit, herkomst, eigendom
   const nat = NATIONALITEIT.filter((n) => n.re.test(tekst) && (!n.cue || n.cue.test(tekst)));
   if (nat.length) {
-    controles.push({
-      code: 'nationaliteit', ernst: 'waarschuwing',
-      tekst: `Mogelijk een eis op herkomst, nationaliteit of eigendom van de leverancier (${uniek(nat.map((n) => n.wat)).join('; ')}). Dat kan in strijd zijn met gelijke behandeling. Formuleer functioneel: toepasselijk recht, locatie van gegevens, sleutelbeheer, exit.`,
-      wet: wetVerwijzing('Richtlijn 2014/24/EU art. 18 en 25; GPA art. IV; Aw 2012 art. 1.10 lid 1 en art. 2.90 lid 8'),
-    });
+    meld('nationaliteit', 'waarschuwing',
+      `Mogelijk een eis op herkomst, nationaliteit of eigendom van de leverancier (${uniek(nat.map((n) => n.wat)).join('; ')}). Dat kan in strijd zijn met gelijke behandeling. Formuleer functioneel: toepasselijk recht, locatie van gegevens, sleutelbeheer, exit.`,
+      wetVerwijzing('Richtlijn 2014/24/EU art. 18 en 25; GPA art. IV; Aw 2012 art. 1.10 lid 1 en art. 2.90 lid 8'));
   }
 
   // proportionaliteit
@@ -270,22 +267,18 @@ export function controleer(suggestie, invoer) {
       const waarom = [];
       if (zwaarBewijs) waarom.push(`vraagt zwaar bewijs (${suggestie.bewijs.wat}, onafhankelijke audit of certificaat)`);
       if (soevereinKnockOut) waarom.push('is een knock-out eis op soevereiniteit');
-      controles.push({
-        code: 'proportionaliteit', ernst: 'waarschuwing',
-        tekst: `Deze eis ${waarom.join(' en ')}, terwijl ${context.join(' en ')}. Motiveer waarom dit in verhouding staat tot het voorwerp van de opdracht, of ${suggestie.soort === 'knock-out eis' ? 'maak er een wens van' : 'laat de eis weg'}.`,
-        wet: 'Aw 2012 art. 1.10 lid 1; art. 2.75 lid 2; Gids Proportionaliteit',
-      });
+      meld('proportionaliteit', 'waarschuwing',
+        `Deze eis ${waarom.join(' en ')}, terwijl ${context.join(' en ')}. Motiveer waarom dit in verhouding staat tot het voorwerp van de opdracht, of ${suggestie.soort === 'knock-out eis' ? 'maak er een wens van' : 'laat de eis weg'}.`,
+        PROPORTIONALITEIT_WET);
     } else if (suggestie.soort === 'contractbepaling') {
       // sjabloonbepalingen hebben geen soort of bewijs; hier telt alleen wat de bepaling zelf noemt
       const waarom = [];
       if (SOEVEREINITEIT_RE.test(tekst)) waarom.push('noemt soevereiniteit, jurisdictie, zeggenschap of herkomst van de leverancier');
       if (AUDIT_RE.test(tekst)) waarom.push('noemt een audit of certificaat');
       if (waarom.length) {
-        controles.push({
-          code: 'proportionaliteit', ernst: 'let-op',
-          tekst: `Deze contractbepaling ${waarom.join(' en ')}, terwijl ${context.join(' en ')}. Dat kan zwaar zijn voor dit voorwerp; motiveer waarom het in verhouding staat, of neem de bepaling lichter op of laat haar weg. Het systeem leest alleen de tekst van de bepaling; of ze de leverancier echt zo belast, beoordeelt de inkoper.`,
-          wet: 'Aw 2012 art. 1.10 lid 1; art. 2.75 lid 2; Gids Proportionaliteit',
-        });
+        meld('proportionaliteit', 'let-op',
+          `Deze contractbepaling ${waarom.join(' en ')}, terwijl ${context.join(' en ')}. Dat kan zwaar zijn voor dit voorwerp; motiveer waarom het in verhouding staat, of neem de bepaling lichter op of laat haar weg. Het systeem leest alleen de tekst van de bepaling; of ze de leverancier echt zo belast, beoordeelt de inkoper.`,
+          PROPORTIONALITEIT_WET);
       }
     }
   }
@@ -293,11 +286,9 @@ export function controleer(suggestie, invoer) {
   // kennis in plaats van prestatie
   const kennis = tekst.match(KENNIS_RE);
   if (kennis) {
-    controles.push({
-      code: 'kennis-ipv-prestatie', ernst: 'let-op',
-      tekst: `Vraagt kennis of ervaring ("${kennis[1]}") in plaats van een toetsbare prestatie. Formuleer de eis als meetbare prestatie, of als geschiktheidseis met referenties.`,
-      wet: 'Aw 2012 art. 2.76 lid 1 onder b; art. 2.90 lid 4 en 8',
-    });
+    meld('kennis-ipv-prestatie', 'let-op',
+      `Vraagt kennis of ervaring ("${kennis[1]}") in plaats van een toetsbare prestatie. Formuleer de eis als meetbare prestatie, of als geschiktheidseis met referenties.`,
+      'Aw 2012 art. 2.76 lid 1 onder b; art. 2.90 lid 4 en 8');
   }
   return controles;
 }

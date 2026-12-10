@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kern: kleinste voorbeeld</title>
+<!--
+  De kleinste pagina die de kern laadt. Zo doet elk scherm het:
+
+    <script src="<pad naar>/kern/dist/kern.js"></script>     zet globalThis.Kern
+    Kern.beginDossier(...), Kern.wijzigInvoer(...), Kern.maakDocument(...)
+
+  Eén gewoon script, geen modules: daardoor werkt de pagina ook als los bestand (dubbelklikken, file://)
+  en via elke server. Een scherm in schermen/<variant>/ gebruikt src="../../kern/dist/kern.js".
+  Het oppervlak staat in kern/index.js, de vormen in kern/typen.js.
+-->
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+  h1 { font-size: 1.5rem; } h2 { font-size: 1.2rem; margin-top: 2rem; } h3 { font-size: 1rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+  th, td { border: 1px solid #b4b4b4; padding: .25rem .5rem; text-align: left; vertical-align: top; }
+  .melding { border-left: 4px solid #a00; background: #fbf0f0; padding: .25rem .75rem; }
+  .klein { color: #555; font-size: .85rem; }
+  .fout { color: #a00; font-weight: 600; }
+  details { margin: .25rem 0; } summary { cursor: pointer; }
+  button { font: inherit; padding: .4rem .8rem; margin: 0 .5rem .5rem 0; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Kern: kleinste voorbeeld</h1>
+<p class="klein">Deze pagina laadt <code>dist/kern.js</code> en toont voor één casus het niveau, de eisen en het document, met een knop om het als Word-bestand te downloaden. Niets wordt verstuurd of opgeslagen.</p>
+<div id="uit"><p class="fout">De kern is niet geladen. Draai <code>node kern/bundel.mjs</code> en open de pagina opnieuw.</p></div>
+
+<script src="dist/kern.js"></script>
+<script>
+(function () {
+  var uit = document.getElementById('uit');
+  function el(naam, tekst, klasse) { var e = document.createElement(naam); if (tekst != null) e.textContent = tekst; if (klasse) e.className = klasse; return e; }
+  function tabel(kolommen, rijen) {
+    var t = el('table'), kop = t.createTHead().insertRow(), lijf = t.createTBody();
+    kolommen.forEach(function (k) { kop.appendChild(el('th', k)); });
+    rijen.forEach(function (r) { var tr = lijf.insertRow(); r.forEach(function (c) { tr.insertCell().textContent = c; }); });
+    return t;
+  }
+  // Een blok uit het Document tekenen. Een scherm tekent alleen wat maakDocument geeft en telt niet zelf.
+  function blok(b) {
+    if (b.soort === 'kop') return el('h3', b.tekst);
+    if (b.soort === 'alinea') return el('p', b.tekst);
+    if (b.soort === 'melding') return el('p', b.tekst, 'melding');
+    if (b.soort === 'lijst') { var ul = el('ul'); b.punten.forEach(function (p) { ul.appendChild(el('li', p)); }); return ul; }
+    if (b.soort === 'tabel') return tabel(b.kolommen, b.rijen);
+    var d = el('details'), ol = el('ol');
+    d.setAttribute('data-eis', b.eis.id);
+    d.appendChild(el('summary', b.eis.nummer + ' ' + b.eis.titel + (b.eis.markering ? ' (' + b.eis.markering + ')' : '')));
+    b.eis.leden.forEach(function (l) { ol.appendChild(el('li', l)); });
+    d.appendChild(ol);
+    d.appendChild(el('p', 'Bron: ' + b.eis.bron, 'klein'));
+    return d;
+  }
+
+  try {
+    var Kern = window.Kern;
+    var casus = Kern.naslag().voorbeelden[0];
+    var door = { wie: 'Voorbeeld', rol: 'ambtenaar', wanneer: new Date().toISOString() };
+    var dossier = Kern.beginDossier(casus.invoer, door, { id: 'voorbeeld' });
+    var doc = Kern.maakDocument(dossier, { delen: ['samenvatting', 'niveau', 'eisen', 'open-punten'] });
+    var n = dossier.niveau;
+
+    uit.textContent = '';
+    uit.appendChild(el('h2', 'Casus: ' + casus.titel));
+    var kop = el('p', 'K' + n.K + ' × D' + n.D + ' geeft SEAL-' + n.eis + ', streefniveau ' + n.streef + '.');
+    kop.id = 'niveau'; uit.appendChild(kop);
+    // De telling komt als zin uit de kern; het scherm telt niet zelf.
+    var aantal = el('p', doc.tellingen.zin + ' Mag definitief: ' + (dossier.poort.mag ? 'ja' : 'nee') + '.');
+    aantal.id = 'aantal'; uit.appendChild(aantal);
+
+    // Downloaden: exporteer geeft naam, mime en inhoud (bij Word bytes). Het hele document, met elke vorm dezelfde eisen.
+    function download(vorm) {
+      var bestand = Kern.exporteer(Kern.maakDocument(dossier), vorm);
+      var a = el('a'); a.href = URL.createObjectURL(new Blob([bestand.inhoud], { type: bestand.mime })); a.download = bestand.naam;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      document.body.setAttribute('data-download', bestand.naam);
+    }
+    var knoppen = el('p'); knoppen.id = 'downloads';
+    [['docx', 'Download als Word'], ['html', 'Download als webpagina'], ['markdown', 'Download als tekst']].forEach(function (k) {
+      var b = el('button', k[1]); b.type = 'button'; b.setAttribute('data-vorm', k[0]); b.onclick = function () { download(k[0]); }; knoppen.appendChild(b);
+    });
+    uit.appendChild(knoppen);
+    var word = Kern.exporteer(Kern.maakDocument(dossier), 'docx').inhoud;
+    document.body.setAttribute('data-docx', word.length + ' bytes, begint met ' + String.fromCharCode(word[0], word[1]));
+    uit.appendChild(el('h2', doc.titel + ' · ' + doc.stempel));
+    doc.delen.forEach(function (deel) {
+      var s = el('section'); s.setAttribute('data-deel', deel.soort);
+      s.appendChild(el('h2', deel.titel));
+      deel.blokken.forEach(function (b) { s.appendChild(blok(b)); });
+      uit.appendChild(s);
+    });
+    uit.appendChild(el('p', doc.voetnoot, 'klein'));
+    document.body.setAttribute('data-klaar', 'ja');
+    document.body.setAttribute('data-eisen', String(document.querySelectorAll('[data-eis]').length));
+  } catch (e) {
+    uit.textContent = '';
+    uit.appendChild(el('p', 'Fout: ' + (e && e.message ? e.message : e), 'fout'));
+    document.body.setAttribute('data-klaar', 'fout');
+  }
+})();
+</script>
+</body>
+</html>

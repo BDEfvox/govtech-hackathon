@@ -1,10 +1,8 @@
 'use strict';
 var assert = require('assert');
-var path = require('path');
-['vergelijkbare-tenders', 'aanbevelingen'].forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
-var CS = globalThis.CS, A = CS.aanbevelingen, D = CS.vergelijkbareTenders;
-var n = 0;
-function test(naam, fn) { try { fn(); n++; } catch (e) { console.error('MISLUKT: ' + naam + '\n  ' + e.message); process.exitCode = 1; } }
+var H = require('./hulp');
+var CS = H.laad(['hulp', 'vergelijkbare-tenders', 'aanbevelingen']), A = CS.aanbevelingen, D = CS.vergelijkbareTenders;
+var test = H.test;
 test('data aanwezig, max 60 per soort', function () {
   assert.ok(Object.keys(D.t).length > 50);
   Object.keys(D.t).forEach(function (k) { assert.ok(D.t[k].length <= 60); });
@@ -42,4 +40,4 @@ test('eigen data wordt gebruikt', function () {
   var r = A.geef('fietsenstalling', { data: d });
   assert.strictEqual(r.tenders[0].url, 'https://x/1');
 });
-console.log(n + ' tests geslaagd');
+H.klaar('test_aanbevelingen');

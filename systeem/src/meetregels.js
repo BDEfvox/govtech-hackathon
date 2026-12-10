@@ -212,9 +212,7 @@ export function plekEenheid(ctx, grootheid) {
   for (const [re, e] of EENHEID_IN_LABEL) if (re.test(ctx.label)) return { vorm: 'volledig', eenheden: [e] };
   const g = meetregel(grootheid);
   if (!g) return { vorm: 'volledig', eenheden: null };
-  if (g.eenheid === 'duur') return { vorm: 'volledig', eenheden: DUUR_EENHEDEN };
-  if (['tekst', 'tijd', 'frequentie'].includes(g.eenheid)) return { vorm: 'volledig', eenheden: [g.eenheid] };
-  return { vorm: 'volledig', eenheden: [g.eenheid] };
+  return { vorm: 'volledig', eenheden: g.eenheid === 'duur' ? DUUR_EENHEDEN : [g.eenheid] };
 }
 
 const isTekst = (x) => typeof x === 'string' && x.trim().length > 0;
@@ -349,10 +347,10 @@ export const VAGE_TERMEN = [
 ];
 
 /** Vage termen in één tekst: [{ term, index }]. Heel woord of woordgroep, hoofdletterongevoelig. */
-export function vindVageTermen(tekst) {
+export function vindVageTermen(tekst, termen = VAGE_TERMEN) {
   const uit = [];
   const t = String(tekst ?? '');
-  for (const term of VAGE_TERMEN) {
+  for (const term of termen) {
     const re = new RegExp(`(?<![\\p{L}\\p{N}])${term.replace(/ /g, '\\s+')}(?![\\p{L}\\p{N}])`, 'giu');
     for (const m of t.matchAll(re)) uit.push({ term, index: m.index });
   }

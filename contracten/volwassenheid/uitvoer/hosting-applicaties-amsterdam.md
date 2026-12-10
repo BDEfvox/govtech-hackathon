@@ -18,7 +18,7 @@ Concept, opgesteld met behulp van AI. Niet getoetst door een jurist. Geen juridi
 
 ### Hosting en technisch applicatiebeheer (HenT)
 
-- SEAL-3 (Aanname: 126 applicaties, waaronder bijzondere persoonsgegevens en processen van de IBD-lijst. Per applicatie kan het profiel afwijken; voor de hostinglaag geldt het hoogste. De DACC-matrix kan anders uitvallen.); onmisbaar; 50 eisen gekozen, 69 afgevallen.
+- SEAL-3 (Aanname: 126 applicaties, waaronder bijzondere persoonsgegevens en processen van de IBD-lijst. Per applicatie kan het profiel afwijken; voor de hostinglaag geldt het hoogste. De DACC-matrix kan anders uitvallen.); onmisbaar; 73 eisen gekozen, 68 afgevallen.
 
 **Technologie is zwakker dan dit systeem vraagt.** Toets bij de oplevering of een proefexport echt in te lezen is bij een ander pakket of in eigen beheer.
 
@@ -26,11 +26,11 @@ Concept, opgesteld met behulp van AI. Niet getoetst door een jurist. Geen juridi
 
 **Leveranciersmanagement is zwakker dan dit systeem vraagt.** Wijs een contractmanager aan die de meldingen over subverwerkers, zeggenschap en bewijs echt leest en opvolgt.
 
-- Zit in de eisenset, na gunning actief beheren: `subverwerkers-2` Subverwerkers en onderaannemers, `bijlage-d` Bijlage D: Subverwerkers en locaties, `keten-3` Inzicht in de keten, `ketenafhankelijkheid-laag` Afhankelijkheden per laag en niet-EU-aandeel, `zeggenschap` Wijziging van zeggenschap, `jurisdictie-3` Zeggenschap en rechtsmacht, `buitenlandse-bevelen` Buitenlandse bevelen en de CLOUD Act, `sanctiebestendigheid` Bestendigheid tegen sancties en blokkades, `audit-2` Controle en audits, `bewijs-actueel` Actueel bewijs en jaarlijkse herijking, `combinatievorming` Combinaties en onderaanneming toestaan
+- Zit in de eisenset, na gunning actief beheren: `subverwerkers-2` Subverwerkers en onderaannemers, `ict-subverwerkers` Subverwerkers en wijzigingen, `bijlage-d` Bijlage D: Subverwerkers en locaties, `keten-3` Inzicht in de keten, `ketenafhankelijkheid-laag` Afhankelijkheden per laag en niet-EU-aandeel, `zeggenschap` Wijziging van zeggenschap, `jurisdictie-3` Zeggenschap en rechtsmacht, `buitenlandse-bevelen` Buitenlandse bevelen en de CLOUD Act, `sanctiebestendigheid` Bestendigheid tegen sancties en blokkades, `audit-2` Controle en audits, `bewijs-actueel` Actueel bewijs en jaarlijkse herijking, `combinatievorming` Combinaties en onderaanneming toestaan
 
 ### Voorbeeld van een ondersteunend SaaS-pakket
 
-- SEAL-2 (Aanname: BAG-gegevens zijn grotendeels openbaar, maar het is een wettelijke basisregistratie met gebruikersaccounts (persoonsgegevens). SEAL-2 is ook het minimum dat de Europese Commissie zelf hanteert. De DACC-matrix kan anders uitvallen.); ondersteunend; 46 eisen gekozen, 73 afgevallen.
+- SEAL-2 (Aanname: BAG-gegevens zijn grotendeels openbaar, maar het is een wettelijke basisregistratie met gebruikersaccounts (persoonsgegevens). SEAL-2 is ook het minimum dat de Europese Commissie zelf hanteert. De DACC-matrix kan anders uitvallen.); ondersteunend; 66 eisen gekozen, 75 afgevallen.
 
 **Technologie is zwakker dan dit systeem vraagt.** Toets bij de oplevering of een proefexport echt in te lezen is bij een ander pakket of in eigen beheer.
 
@@ -38,6 +38,5 @@ Concept, opgesteld met behulp van AI. Niet getoetst door een jurist. Geen juridi
 
 **Leveranciersmanagement is zwakker dan dit systeem vraagt.** Wijs een contractmanager aan die de meldingen over subverwerkers, zeggenschap en bewijs echt leest en opvolgt.
 
-- Zit in de eisenset, na gunning actief beheren: `subverwerkers-2` Subverwerkers en onderaannemers, `ict-subverwerkers` Subverwerkers en wijzigingen, `bijlage-d` Bijlage D: Subverwerkers en locaties, `jurisdictie-2` Blootstelling aan niet-EU-recht, `buitenlandse-bevelen` Buitenlandse bevelen en de CLOUD Act, `sanctiebestendigheid` Bestendigheid tegen sancties en blokkades, `audit-2` Controle en audits, `combinatievorming` Combinaties en onderaanneming toestaan
-- Viel af (R-OMVANG: Vervalt: deze eis legt een zwaar beheer-, test- of bewijstraject op dat pas in verhouding staat bij een inkoop van 20 of meer applicaties; hier 1 applicatie(s), omvangklasse klein.). Overweeg toevoegen met onderbouwing: `bewijs-actueel` Actueel bewijs en jaarlijkse herijking
+- Zit in de eisenset, na gunning actief beheren: `subverwerkers-2` Subverwerkers en onderaannemers, `ict-subverwerkers` Subverwerkers en wijzigingen, `bijlage-d` Bijlage D: Subverwerkers en locaties, `jurisdictie-2` Blootstelling aan niet-EU-recht, `buitenlandse-bevelen` Buitenlandse bevelen en de CLOUD Act, `sanctiebestendigheid` Bestendigheid tegen sancties en blokkades, `audit-2` Controle en audits, `bewijs-actueel` Actueel bewijs en jaarlijkse herijking, `combinatievorming` Combinaties en onderaanneming toestaan
 
