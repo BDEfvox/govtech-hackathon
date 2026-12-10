@@ -1,5 +1,5 @@
 // Meetbaar maken (pakket 4): bronnen, meetregels, maakMeetbaar en beoordeelPlek.
-// Het dossier en de poort komen uit de voorlopige kern tot de pakketten 2 en 3 er zijn.
+// Het dossier komt uit de voorlopige kern tot pakket 2 er is; de poort is die van pakket 3.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,14 +10,15 @@ import { waardeInTekst as oudeWaarde } from '../../systeem/src/getallen.js';
 import { bronnenUitCorpus, normaliseer, vindCitaat } from '../bronnen.js';
 import { MEETREGELS, grootheidVan, normaliseerWaarde, waardeInTekst } from '../meetregels.js';
 import { maakMeetbaar, beoordeelPlek } from '../meetbaar.js';
+import { bewaar, laad } from '../dossier.js';
 
 const T = '2026-12-10T10:00:00.000Z';
 const ambtenaar = { wie: 'A. Ambtenaar', rol: 'ambtenaar', wanneer: T };
 const RUW = JSON.parse(fs.readFileSync(new URL('../../systeem/data/corpus.json', import.meta.url), 'utf8'));
 const CORPUS = bronnenUitCorpus(RUW);
 const dossierVan = (id) => Voorlopig.beginDossier(Voorlopig.naslag().voorbeelden.find((v) => v.id === id).invoer, ambtenaar);
-const meet = (dossier, middelen) => maakMeetbaar({}, dossier, { wanneer: T, bronnen: CORPUS, ...middelen }, Voorlopig.magDefinitief);
-const oordeel = (dossier, plekId, o) => beoordeelPlek({}, dossier, plekId, { door: ambtenaar, ...o }, Voorlopig.magDefinitief);
+const meet = (dossier, middelen) => maakMeetbaar({}, dossier, { wanneer: T, bronnen: CORPUS, ...middelen });
+const oordeel = (dossier, plekId, o) => beoordeelPlek({}, dossier, plekId, { door: ambtenaar, ...o });
 const plekken = (d) => d.eisen.filter((e) => e.status === 'gekozen').flatMap((e) => e.plekken);
 const plek = (d, id) => plekken(d).find((p) => p.id === id);
 const bron = (id, soort, tekst) => ({ id, titel: `Proefbron ${id}`, soort, passages: [{ plaats: 'art. 1', tekst }] });
@@ -166,6 +167,14 @@ test('beoordeelPlek: pas na een oordeel geldt een waarde, en een volgende run la
   assert.throws(() => oordeel(dicht, 'beschikbaarheid#1', { oordeel: 'akkoord' }), code('dossier-definitief'));
   await assert.rejects(meet(dicht), code('dossier-definitief'));
   await assert.rejects(meet(d, { wanneer: '' }), code('door-ongeldig'));
+});
+
+test('de gevulde en beoordeelde dossiers gaan onveranderd door bewaar en laad', async () => {
+  const gevuld = await meet(dossierVan('zaaksysteem'), { signalen: async () => [{ soort: 'past-niet-bij-eis', tekst: 'Twijfel.', sterkte: 0.5 }] });
+  for (const d of [gevuld, oordeel(gevuld, 'beschikbaarheid#1', { oordeel: 'akkoord', reden: '' })]) {
+    const tekst = bewaar({}, null, d);
+    assert.equal(bewaar({}, null, laad({}, null, tekst)), tekst);
+  }
 });
 
 test('grootheidVan werkt ook zonder plek-id, en raadt niet bij twee verschillende plekken met hetzelfde label', () => {

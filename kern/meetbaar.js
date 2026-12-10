@@ -1,11 +1,11 @@
 // Meetbaar maken: open plekken vullen met een waarde, een letterlijk citaat en een zekerheid volgens
 // vaste regels; de ambtenaar beslist. Geen taalmodel kiest hier iets: de ingespoten signaalgever levert
 // alleen signalen. Zuiver: een dossier erin, een nieuw dossier eruit; geen klok, schijf of netwerk.
-//
-// De laatste parameter `magDefinitief(dossier) → Poort` is de poort (kern/poort.js); index.js bindt haar,
-// net als de bundel. Concept, opgesteld met hulp van AI; geen juridisch advies.
+// De bundel is hier niet nodig: de eisteksten staan in het dossier.
+// Concept, opgesteld met hulp van AI; geen juridisch advies.
 
 import { KernFout } from './fout.js';
+import { magDefinitief, controleerDoor, controleerReden, nietDefinitief, tekstVan, log } from './poort.js';
 import { vindCitaat, zinnen } from './bronnen.js';
 import { MEETREGELS, grootheidVan, plekVorm, waardenIn, waardeInTekst } from './meetregels.js';
 
@@ -27,7 +27,6 @@ const PRECEDENT_TWEE = [70, 'Z-PRECEDENT-TWEE', 'Alleen precedent: meer dan éé
 const MAX_KANDIDATEN = 3;
 
 const zekerheid = ([procent, regel, uitleg]) => ({ procent, regel, uitleg: `${uitleg} (${procent}%).` });
-const tekstVan = (x) => (typeof x === 'string' ? x.trim() : '');
 
 function mag(regel, bron) {
   if (regel.uitgesloten?.[bron.id] || !ZEKERHEID[bron.soort]) return false;
@@ -65,10 +64,6 @@ function kandidatenVoor(grootheid, vorm, bronnen, zinnenVan) {
   }));
 }
 
-function nietDefinitief(dossier) {
-  if (dossier.status === 'definitief') throw new KernFout('dossier-definitief', 'Dit dossier is definitief en kan niet meer worden gewijzigd.');
-}
-
 // Wat de signaalgever teruggeeft wordt een Signaal en niets anders. Hij is altijd het taalmodel.
 function signaalVan(s, plekId) {
   if (!tekstVan(s?.tekst)) return null;
@@ -81,12 +76,11 @@ function signaalVan(s, plekId) {
  * Vult de open plekken van de gekozen eisen. Zie index.js (`maakMeetbaar`) voor het gedrag.
  * @returns {Promise<Dossier>}
  */
-export async function maakMeetbaar(bundel, dossier, middelen, magDefinitief) {
+export async function maakMeetbaar(bundel, dossier, middelen) {
   nietDefinitief(dossier);
   const { bronnen = [], wanneer, signalen, eisIds } = middelen ?? {};
   if (!tekstVan(wanneer)) throw new KernFout('door-ongeldig', 'Geef het tijdstip mee (middelen.wanneer).');
   const uit = structuredClone(dossier);
-  const log = (wie, actie, tekst, reden) => uit.logboek.push({ wanneer, wie, naam: '', actie, tekst, ...(reden ? { reden } : {}) });
 
   const knip = new Map();
   const zinnenVan = (bron) => {
@@ -124,14 +118,14 @@ export async function maakMeetbaar(bundel, dossier, middelen, magDefinitief) {
     }
   }
 
-  log('regel', 'plek-gevuld', `${gevuld.length} open plekken kregen een voorstel met citaat; ${open} bleven open, waarvan ${zonderRegel} zonder meetregel.`);
+  log(uit, 'regel', '', wanneer, 'plek-gevuld', `${gevuld.length} open plekken kregen een voorstel met citaat; ${open} bleven open, waarvan ${zonderRegel} zonder meetregel.`);
   for (const regel of MEETREGELS.filter((m) => m.uitgesloten && grootheden.has(m.id))) {
     for (const [id, waarom] of Object.entries(regel.uitgesloten)) {
-      if (bronnen.some((b) => b.id === id)) log('regel', 'plek-gevuld', `Bron ${id} is niet gebruikt voor "${regel.naam}".`, waarom);
+      if (bronnen.some((b) => b.id === id)) log(uit, 'regel', '', wanneer, 'plek-gevuld', `Bron ${id} is niet gebruikt voor "${regel.naam}".`, waarom);
     }
   }
 
-  if (typeof signalen !== 'function') log('taalmodel', 'niet-gedraaid', 'Signalen zijn niet gedraaid.', 'Er is geen signaalgever aangesloten.');
+  if (typeof signalen !== 'function') log(uit, 'taalmodel', '', wanneer, 'niet-gedraaid', 'Signalen zijn niet gedraaid.', 'Er is geen signaalgever aangesloten.');
   else {
     for (const { eis, plek } of gevuld) {
       try {
@@ -140,12 +134,12 @@ export async function maakMeetbaar(bundel, dossier, middelen, magDefinitief) {
         const nieuw = antwoord.map((s) => signaalVan(s, plek.id)).filter(Boolean);
         eis.signalen = eis.signalen.filter((s) => !(s.van === 'taalmodel' && s.plekId === plek.id)).concat(nieuw);
       } catch (e) {
-        log('taalmodel', 'niet-gedraaid', 'Signalen zijn niet (volledig) gedraaid.', String(e?.message || e));
+        log(uit, 'taalmodel', '', wanneer, 'niet-gedraaid', 'Signalen zijn niet (volledig) gedraaid.', String(e?.message || e));
         break;
       }
     }
   }
-  uit.poort = magDefinitief(uit);
+  uit.poort = magDefinitief(bundel, null, uit);
   return uit;
 }
 
@@ -153,13 +147,10 @@ export async function maakMeetbaar(bundel, dossier, middelen, magDefinitief) {
  * Legt het oordeel van de ambtenaar over één open plek vast. Zie index.js (`beoordeelPlek`).
  * @returns {Dossier}
  */
-export function beoordeelPlek(bundel, dossier, plekId, oordeel, magDefinitief) {
+export function beoordeelPlek(bundel, dossier, plekId, oordeel) {
   nietDefinitief(dossier);
   const o = oordeel ?? {};
-  const door = o.door ?? {};
-  if (!tekstVan(door.wie) || !['ambtenaar', 'jurist', 'kantoor'].includes(door.rol) || !tekstVan(door.wanneer)) {
-    throw new KernFout('door-ongeldig', 'Geef op wie dit doet: naam, rol (ambtenaar, jurist of kantoor) en tijdstip.');
-  }
+  const wie = controleerDoor(o.door);
   const uit = structuredClone(dossier);
   const plek = uit.eisen.flatMap((e) => e.plekken).find((p) => p.id === plekId);
   if (!plek) throw new KernFout('plek-onbekend', `Deze open plek bestaat niet: ${plekId}`);
@@ -167,20 +158,15 @@ export function beoordeelPlek(bundel, dossier, plekId, oordeel, magDefinitief) {
     throw new KernFout('oordeel-ongeldig', 'Het oordeel moet akkoord, eigen-waarde of afgewezen zijn.');
   }
   if (o.oordeel === 'akkoord' && !(plek.waarde && plek.citaat)) throw new KernFout('geen-voorstel', 'Er is geen voorstel om mee akkoord te gaan.');
-  const reden = tekstVan(o.reden);
-  if (o.oordeel !== 'akkoord' && reden.length < 10) throw new KernFout('reden-verplicht', 'Geef een reden van minstens tien tekens.');
+  const reden = o.oordeel === 'akkoord' ? tekstVan(o.reden) : controleerReden(o.reden);
   if (o.oordeel === 'eigen-waarde') {
     if (!tekstVan(o.waarde)) throw new KernFout('waarde-verplicht', 'Geef de waarde op.');
     Object.assign(plek, { waarde: o.waarde.trim(), citaat: null, bron: null, zekerheid: null });
   }
-  const wie = { wie: door.wie.trim(), rol: door.rol, wanneer: door.wanneer, ...(tekstVan(door.functie) ? { functie: door.functie.trim() } : {}) };
   plek.status = o.oordeel;
   plek.oordeel = { oordeel: o.oordeel, reden, door: wie };
-  uit.logboek.push({
-    wanneer: wie.wanneer, wie: wie.rol, naam: wie.wie, actie: 'plek-beoordeeld',
-    tekst: `Open plek ${plekId}: ${o.oordeel}${o.oordeel === 'afgewezen' ? '' : ` (${plek.waarde})`}.`,
-    ...(reden ? { reden } : {}),
-  });
-  uit.poort = magDefinitief(uit);
+  log(uit, wie.rol, wie.wie, wie.wanneer, 'plek-beoordeeld',
+    `Open plek ${plekId}: ${o.oordeel}${o.oordeel === 'afgewezen' ? '' : ` (${plek.waarde})`}.`, reden);
+  uit.poort = magDefinitief(bundel, null, uit);
   return uit;
 }
