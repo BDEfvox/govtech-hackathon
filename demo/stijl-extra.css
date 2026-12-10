@@ -172,3 +172,17 @@ input::placeholder, textarea::placeholder { color: #6b6b6b; }
 .r-verantw{background:#f3f3f3;border-left:3px solid #b4b4b4;padding:6px 10px;font-size:.85rem;color:#333;margin-top:4px}
 .r-verantw span{display:block}
 @media print{.r-artikel{break-inside:auto}.r-leden td{line-height:1.35}.r-verantw{font-size:8.5pt;padding:3px 8px}}
+/* Verplaatst gegeven: herkomst en reden zichtbaar in de rij. */
+.tabel tr.rij--verplaatst > th, .tabel tr.rij--verplaatst > td { background:#fff8e1; }
+.tekst--fout { color:#d52b1e; font-weight:bold; }
+.verplaats .knoppenrij { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+/* BIV-tabel: vaste kolommen, rustig uitgelijnd. */
+.biv-kop{font-size:1rem;margin:20px 0 6px}
+.tabel--biv{table-layout:fixed;width:100%}
+.tabel--biv th:first-child{width:34%}
+.tabel--biv tbody th{font-weight:normal;text-align:left;background:transparent}
+.tabel--biv td{vertical-align:middle}
+.biv-score{display:inline-block;min-width:1.6em;padding:0 .35em;border-radius:3px;background:#e6eef7;color:#154273;font-weight:bold;text-align:center}
+.biv-uitleg{color:#555;font-size:.875rem}
+.biv-leeg{color:#888;font-style:italic}
+.tabel--biv thead th,.tabel--biv tbody th,.tabel--biv td{padding:.5rem .75rem}
