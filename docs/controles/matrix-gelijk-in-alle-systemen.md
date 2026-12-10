@@ -1,21 +1,23 @@
 # Controle: rekent elk systeem hetzelfde SEAL-niveau uit, en kloppen de casussen met de documenten?
 
+**Historisch.** Stand `bfd68d4`. De demo is nu de enige [actieve site](../../sites/README.md) en de [verdeling per tender](../../seal-formule/verdeling-matrix.md) is berekend.
+
 Stand: `origin/main` = `bfd68d4` (10 dec 2026, 01:19). PR 42: `origin/t3/seal-level-requirements` = `2e5fea0` (6 commits achter main, 59 voor). Alleen gelezen; `git status` is na afloop leeg. Scripts staan in de bijlage.
 
 ## Kort
 
 - **De rekenregels zijn overal gelijk.** `matrix.py`, `sites/wizard/js/matrix.js` en `systeem/src/matrix-kd.js` (PR 42) geven op 1.640.655 gevallen exact dezelfde K, D, eis, streefniveau, meldingen en redenteksten.
 - **De invoer is niet gelijk.** Elk systeem heeft een andere ingang, en de voorbeeldcasussen zijn per systeem anders ingevuld. Daardoor krijgt dezelfde tender op verschillende plekken een ander niveau.
-- **Drie casussen spreken de documenten tegen**: BAG (README 2, wizard 3), GGD Hollands Noorden (README 2, wizard 3) en HenT Amsterdam (README 3, casus van het systeem 2). De eerste twee zijn elk met één regel in `sites/wizard/js/casussen.js` recht te zetten; ik heb dat in het geheugen nagerekend.
-- **Op main rekent het systeem geen niveau uit.** `matrix-kd.js` staat alleen in PR 42; `systeem/casussen/*.json` op main heeft geen `kd` en gebruikt het aangenomen veld `seal`.
+- **Drie casussen weken bij de controle af.** BAG en GGD Hollands Noorden kwamen in de wizard op SEAL-3 in plaats van 2. HenT stond in de casus van het systeem op SEAL-2 in plaats van 3. De actieve demo geeft BAG SEAL-2 met 68 eisen, GGD Hollands Noorden (`ict-werkplek`) SEAL-2 met 62 eisen en HenT SEAL-3 met 71 eisen. Zie [de demotest](../../sites/demo/tests/test_voorbeelden.js).
+- **De systeemcode staat op main.** PR 42 is samengevoegd. [`matrix-kd.js`](../../systeem/src/matrix-kd.js) rekent het profiel uit voor casussen met een `kd`-blok.
 
 ## De ergste bevindingen
 
 | # | Klasse | Wat | Wie heeft er last van | Kleinste herstel |
 |---|---|---|---|---|
 | 1 | TEGENSPRAAK | BAG Purmerend: README, `casussen.yaml`, `bag-purmerend.md` en JURYTOETS zeggen SEAL-2 met 66 eisen. De wizard stelt bij "Probeer een voorbeeld" SEAL-3 voor (streef 4), 74 eisen. | Demo van de wizard; README-tabel; JURYTOETS X4 ("BAG en GGD HN blijven op SEAL-2") | Adreskolommen niet als koppelsleutel van klasse 3 tellen voor de matrix, of in README en JURYTOETS zeggen dat de matrix 3 voorstelt |
-| 2 | TEGENSPRAAK | GGD Hollands Noorden: README SEAL-2 met 62 eisen. De wizard stelt SEAL-3 voor, 69 eisen, omdat de casus `tender: 'ict-m365'` heeft (K3) terwijl `casussen.yaml` en het selectieblok `ict-werkplek` (K2) gebruiken. | Demo van de wizard; README; JURYTOETS M1 en X4 | `sites/wizard/js/casussen.js:85`: `tender: 'ict-werkplek'`. Geeft K2 × D2, eis 2, 62 eisen |
-| 3 | TEGENSPRAAK | HenT Amsterdam: README en `casussen.yaml` SEAL-3 (73 eisen); `systeem/casussen/amsterdam-hent.json` zegt `seal2` (main en PR 42). | Wie de casus in beide systemen opent | In de json `seal3` zetten, of in `sealHerkomst` zeggen waarom het hier 2 is |
+| 2 | GECORRIGEERD IN DEMO | GGD Hollands Noorden gebruikt in de demo `ict-werkplek` en krijgt SEAL-2 met 62 eisen. Bij de controle gebruikte de wizard `ict-m365` en gaf hij SEAL-3 met 69 eisen. | De wizard is niet actief. | De correctie voor de wizard staat los van die voor de demo. |
+| 3 | TEGENSPRAAK BIJ CONTROLE | De systeemcasus voor HenT Amsterdam had `seal2`. De casusdocumenten noemden SEAL-3. | De demo geeft SEAL-3 met 71 eisen. | De correctie in de systeemcasus staat los van de demo. |
 | 4 | VERSCHIL | Zaaksysteem heeft vier invullingen: K2 × D2 (tabel per soort), K2 × D3 (wizard, eenvoudige site, familie), K3 × D3 (casus PR 42, B7 = 4). Eis is 2 of 3; K is 2 of 3. | Pitch ("hooguit een week" = K2), PR 42 (toont K3), WERKSTAND ("zaaksysteem gemeente: 2") | Eén K kiezen. Past bij de pitch: K2, dus in PR 42 `b: {B7: 3}` (eis blijft 3, streef 4) |
 | 5 | VERSCHIL | Drie ingangen: `matrix.py` kent geen tendersoorten; de site kent geen V-vragen, integriteit, wettelijk minimum of ATLAS-invoer; het systeem kent geen tendersoorten en geen tabel per gegevenssoort. | Iedereen die dezelfde tender in twee systemen wil narekenen | Na de deadline: één functie `voorstel(tendersoort, gegevenssoorten)` in `matrix.py`, de rest volgt die |
 | 6 | TEGENSPRAAK | Forensische geneeskunde: niveau klopt (3, streef 4), maar de wizard geeft 63 eisen en README 79. De casus heeft geen `selectie`-blok. | Demo van de wizard; README; JURYTOETS regel 41 | Selectieblok uit `casussen.yaml` toevoegen in `casussen.js`; geeft 79 |
@@ -129,6 +131,10 @@ eenvoudig VOORBEELD (Nieuw zaaksysteem): ict-zaak, persoonsgegevens + identifica
 
 ## 5. Casussen tegen de documenten
 
+De tabel toont de metingen op `bfd68d4` en de toenmalige versie van PR 42.
+
+In de actieve demo krijgt het zaaksysteem (`ict-zaak`, K2 × D3) eis SEAL-3 en streefniveau 4. Van de 141 eisen zijn er 72 gekozen en 69 afgevallen. Inlogbeheer bij een ministerie krijgt SEAL-3 met 70 eisen en forensische geneeskunde SEAL-3 met 63 eisen. Zie [de demotest](../../sites/demo/tests/test_voorbeelden.js) en [de rapporttest](../../sites/demo/tests/test_eisenrapport.js).
+
 Kolommen: beweerd niveau; `matrix.py` met de tendersoort en gegevens uit `casussen.yaml`; wizard via "Probeer een voorbeeld"; eenvoudige site met dezelfde soort en gegevens als de wizard; `matrix-kd.js` van PR 42 met het `kd`-blok van de casus. Notatie: eis/streef.
 
 | Casus | Bron van de bewering | Beweerd | `matrix.py` | Wizard | Eenvoudige site | PR 42 | Eisenset bij het niveau? |
@@ -171,7 +177,7 @@ bag zonder adreskolommen -> K2 D2 eis 2 streef 2 eisen 66
 
 **Het streefniveau staat niet in de README.** De tabel noemt één niveau per casus. De matrix geeft voor HenT en forensisch eis 3 met streef 4. Geen tegenspraak, wel onvolledig; WERKSTAND noemt het voor hosting wel.
 
-**De cijfers 78% op SEAL-2 en 1,1% op SEAL-4** (VRAGEN-JURY:10, WERKSTAND:19) komen uit formule v3 op 7.815 tenders. De site rekent nu met de matrix. Per soort (niet per tender) geeft de matrix zonder extra gegevens: 58 soorten eis 2, 44 eis 3, 5 eis 4. Ik kon de verdeling per tender niet opnieuw rekenen: `kalibreer.py` leest bestanden onder `/mnt/project-files/` die hier niet staan.
+**De verdeling per tender is nu berekend.** De [matrix K × D versie 2](../../seal-formule/MATRIX-K-D.md) heeft een vloer van SEAL-2 en vervangt formule v3. Met dezelfde rekenregels als de demo krijgt 75,6% van de 7.815 tenders eis SEAL-2, 24,3% SEAL-3 en 0,1% SEAL-4 (6 tenders voor defensie en inlichtingen). Bij 61 tenders (0,8%) is SEAL-4 het streefniveau. Zonder kolomkoppen is dit een ondergrens. Per soort (107, ongewogen) is de eis SEAL-2 bij 58 soorten, SEAL-3 bij 44 en SEAL-4 bij 5. `kalibratie.csv` bevat de soort per tender. De berekening gebruikt geen `raw.json`. Zie [de verdeling met de matrix](../../seal-formule/verdeling-matrix.md).
 
 ## 6. Tests
 
@@ -201,7 +207,7 @@ Wel gevangen: elk verschil in de rekenregels zelf tussen `matrix.py` en de twee 
 
 ## Wat ik niet kon draaien of nakijken
 
-- De verdeling over 7.815 tenders met de matrix (bronbestanden ontbreken hier).
+- De verdeling per tender was bij deze controle niet nagerekend. Zie hierboven voor de huidige berekening.
 - De volledige testmap van PR 42; alleen `matrix-kd.test.js`. De overige beweringen over PR 42 (profiel volgt de matrix, selectie volgt `selectie.niveau`) komen uit het lezen van `meetbaar.test.js`, niet uit een run.
 - De schermen in een browser. Alles is in Node gedraaid, met de modules geladen zoals de tests doen.
 - `seal-formule/SEAL-formule rapport v3.md` alleen op de voorbeeldtabel; de rest van het rapport niet regel voor regel.

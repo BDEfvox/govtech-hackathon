@@ -7843,6 +7843,53 @@ CS.tenderDocumenten = {
 
 </script>
 <script>
+// Het Kantoor: VOORBEELDDATA voor de demo. Het Kantoor zelf is een concept en wordt niet gebouwd (besluit 10 dec 2026).
+// Idee: een centrale groep juristen beoordeelt elk voorstel "fout in het systeem" op rechtmatigheid. Drie mensen scoren
+// onafhankelijk (voorstel in seal-formule/MATRIX-K-D.md, 7b punt 8). Een besluit geldt
+// daarna voor iedereen. Niets hieronder is een echte beoordeling: organisaties en besluiten zijn verzonnen.
+// Alleen weergave in het rapport (eisenrapport.js, hoofdstuk 5). Dit bestand verandert geen niveau en geen eisenselectie.
+(function (root) {
+  'use strict';
+  var CS = root.CS = root.CS || {};
+
+  var LABEL = 'Voorbeeld. Het Kantoor is een concept; deze beoordelingen zijn verzonnen om te laten zien hoe het zou werken.';
+  var STATUS_NIEUW = 'Ontvangen door het Kantoor (voorbeeld): in behandeling. Drie juristen beoordelen het voorstel onafhankelijk; een besluit geldt daarna voor iedereen.';
+
+  // Eerdere voorstellen van andere organisaties, met het besluit van het Kantoor. Verzonnen.
+  var BESLUITEN = [
+    { datum: '24 november 2026', van: 'Een gemeente', voorstel: 'Weghalen: eis over gegevenslocatie bij de inkoop van kantoormeubilair.',
+      besluit: 'goedgekeurd', toelichting: 'Klopt: bij meubilair verwerkt de leverancier geen gegevens. De regel is aangepast; de eis valt voortaan voor iedereen af bij deze soort inkoop.' },
+    { datum: '2 december 2026', van: 'Een waterschap', voorstel: 'Toevoegen: verplichte broncode-escrow bij elk zaaksysteem.',
+      besluit: 'afgekeurd', toelichting: 'Geen openbare bron schrijft dit voor bij elk zaaksysteem. Mag wel als eis alleen voor deze tender, met reden.' },
+    { datum: '8 december 2026', van: 'Een provincie', voorstel: 'Toevoegen: jaarlijkse onafhankelijke audit bij elk SaaS-contract.',
+      besluit: 'in behandeling', toelichting: 'De drie juristen beoordelen het voorstel nog. Tot het besluit geldt het alleen in het rapport van die organisatie.' }
+  ];
+  var KLEUR = { goedgekeurd: 'Goedgekeurd', afgekeurd: 'Afgekeurd', 'in behandeling': 'In behandeling' };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+
+  // HTML voor onder de voorstellen in hoofdstuk 5. aantal: hoeveel eigen voorstellen "fout in het systeem".
+  // metVoorbeelden: de eerdere besluiten tonen (alleen op het scherm, niet in print of Word).
+  function html(aantal, metVoorbeelden) {
+    var h = '<div class="r-kantoor-voorbeeld"><p class="r-klein"><strong>' + esc(LABEL) + '</strong></p>' +
+      '<p class="r-klein">' + (aantal === 1 ? 'Uw voorstel' : 'Uw ' + aantal + ' voorstellen') + ': ' + esc(STATUS_NIEUW) + '</p>';
+    if (metVoorbeelden) {
+      h += '<details class="print-verberg"><summary>Zo beslist het Kantoor (eerdere voorstellen, verzonnen)</summary><ul class="r-afvallers">' +
+        BESLUITEN.map(function (b) {
+          return '<li><strong>' + esc(KLEUR[b.besluit] || b.besluit) + ':</strong> ' + esc(b.voorstel) +
+            '<br><span class="r-klein">' + esc(b.van) + ', ' + esc(b.datum) + '. ' + esc(b.toelichting) + '</span></li>';
+        }).join('') + '</ul></details>';
+    }
+    return h + '</div>';
+  }
+
+  CS.kantoorVoorbeeld = { LABEL: LABEL, STATUS_NIEUW: STATUS_NIEUW, BESLUITEN: BESLUITEN, html: html };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
 // Eisenset, rapport en Word-contract voor de site van 9 december (synthese met main).
 // Eisen: CS.selectie (141 eisen, zelfde regels als contracten/regels/selecteer.py). Niveau: CS.tenderNiveau (matrix K x D).
 // Bijlagen voor de bonuspunten: C6 register (CS.register), C5 landingszones en C1 open source (CS.bijlagen),
@@ -8004,16 +8051,21 @@ CS.tenderDocumenten = {
       var opvolger = opvolgers[0];
       uit.vervangenDoor = opvolger ? opvolger.id : '';
       uit.vervangenDoorAlle = opvolgers.map(function (o) { return { id: o.id, titel: o.titel }; });
+      // Varianten die alleen tot SEAL-0 of SEAL-1 gelden, kunnen nooit gekozen worden: het niveau is altijd minstens 2 (vloer).
+      var vloer = (CS.matrixRegels && CS.matrixRegels.vloer) || 2;
+      var geldt = hi < vloer ? 'Deze lichtere variant hoort bij SEAL-' + hi + ', onder de ondergrens: wij vragen altijd minstens SEAL-' + vloer + '.'
+        : 'Deze lichtere variant geldt tot en met SEAL-' + hi + '.';
       uit.reden = opvolger
-        ? 'Deze lichtere variant geldt tot en met SEAL-' + hi + '. Op SEAL-' + niveau + ' staat de strengere variant in het contract: ' + opvolgers.map(function (o) { return 'artikel "' + o.titel + '"'; }).join(' en ') + '. Twee varianten van dezelfde eis naast elkaar zouden elkaar tegenspreken.'
-        : 'Deze eis geldt tot en met SEAL-' + hi + '. Op SEAL-' + niveau + ' regelen strengere artikelen in het contract hetzelfde onderwerp' + (e.hoofdstuk ? ' (hoofdstuk ' + e.hoofdstuk + ')' : '') + '.';
+        ? geldt + ' Op SEAL-' + niveau + ' staat de strengere variant in het contract: ' + opvolgers.map(function (o) { return 'artikel "' + o.titel + '"'; }).join(' en ') + '. Twee varianten van dezelfde eis naast elkaar zouden elkaar tegenspreken.'
+        : (hi < vloer ? 'Deze eis hoort bij SEAL-' + hi + ', onder de ondergrens: wij vragen altijd minstens SEAL-' + vloer + '.' : 'Deze eis geldt tot en met SEAL-' + hi + '.') + ' Op SEAL-' + niveau + ' regelen strengere artikelen in het contract hetzelfde onderwerp' + (e.hoofdstuk ? ' (hoofdstuk ' + e.hoofdstuk + ')' : '') + '.';
     }
     return uit;
   }
 
   // ---------------------------------------------------------------- aanpassen met reden (workflowstap 7)
   // Een eis weghalen of toevoegen kan alleen met een soort en een toelichting. Soort 'tender': geldt alleen voor deze tender.
-  // Soort 'systeem': fout in het systeem; dat gaat later als voorstel naar het Kantoor (nog niet gebouwd).
+  // Soort 'systeem': fout in het systeem; dat gaat als voorstel naar het Kantoor. Het Kantoor is een concept (niet gebouwd);
+  // de demo toont voorbeelddata uit js/kantoor-voorbeeld.js.
   // Stap 5: een eis die uit het SEAL-niveau volgt wint van een functionele eis, dus niet weg met reden 'tender'.
   var SOORTEN = { tender: 'Alleen voor deze tender', systeem: 'Fout in het systeem (moet overal anders)' };
   var AP_VOORVOEGSEL = 'cs-aanpassen-v1:';
@@ -8042,6 +8094,9 @@ CS.tenderDocumenten = {
     apReserve[k] = t;
     try { root.localStorage.setItem(k, t); } catch (e) { /* geblokkeerd: alleen in dit tabblad */ }
   }
+  // Begint opnieuw zonder aanpassingen en aftekeningen voor deze tender (ook in de opslag). Voor een voorbeeldlink:
+  // die moet elke keer hetzelfde tonen, ook na een oefenronde met weghalen of aftekenen.
+  function apWis(state) { state.eisAanpassingen = apLeeg(); apBewaar(state); }
   // Volgt de eis uit het SEAL-niveau? Dan wint hij van een functionele eis (stap 5).
   function volgtUitSeal(e, niveau) {
     if (!e) return false;
@@ -8161,7 +8216,7 @@ CS.tenderDocumenten = {
     });
     return { eisen: rest, ruw: { gekozen: gek, afvallers: afv, klasse: r.klasse, applicaties: r.applicaties } };
   }
-  function aanpasHtml(state) {
+  function aanpasHtml(state, knoppen) {
     var a = ap(state), h = '';
     if (!a.weg.length && !a.toegevoegd.length && !a.gewijzigd.length && !a.opgenomen.length) return '';
     function rij(x, wat, tekst) {
@@ -8173,7 +8228,8 @@ CS.tenderDocumenten = {
       a.opgenomen.map(function (x) { return '<li><strong>Opgenomen uit de aanbevelingen:</strong> ' + esc((eisVan(x.id) || {}).titel || x.id) + '<br><span class="r-klein">Door: ' + esc(wieTekst(x.door)) + (x.datum ? ', ' + esc(x.datum) : '') + '.</span></li>'; }).join('') + '</ul>';
     var sys = a.weg.filter(function (x) { return x.soort === 'systeem'; }).map(function (x) { return rij(x, 'Weghalen', x.titel); })
       .concat(a.toegevoegd.filter(function (x) { return x.soort === 'systeem'; }).map(function (x) { return rij(x, 'Toevoegen', x.tekst); }));
-    if (sys.length) h += '<h3>Voorstel voor het Kantoor (volgende stap, nog niet gebouwd)</h3><p class="r-klein">Deze aanpassingen zijn een fout in het systeem en moeten overal anders. Het Kantoor beoordeelt ze straks. Nu gelden ze alleen in dit rapport.</p><ul class="r-afvallers">' + sys.join('') + '</ul>';
+    if (sys.length) h += '<h3>Voorstel voor het Kantoor (concept)</h3><p class="r-klein">Deze aanpassingen zijn een fout in het systeem en moeten overal anders. Het Kantoor zou ze beoordelen; een besluit geldt dan voor iedereen. Nu gelden ze alleen in dit rapport.</p><ul class="r-afvallers">' + sys.join('') + '</ul>' +
+      (CS.kantoorVoorbeeld ? CS.kantoorVoorbeeld.html(sys.length, !!knoppen) : '');
     return h;
   }
   // Knoppen op het scherm (niet in print en Word).
@@ -8565,7 +8621,7 @@ CS.tenderDocumenten = {
       h += svbNietGekozenHtml(s);
       h += '</div></details>';
     }
-    h += aanpasHtml(state);
+    h += aanpasHtml(state, knoppen);
     var reg = register(state, s);
     if (reg && CS.register.KADERS) {
       h += '<h2>Verantwoording I. Eén keer vastleggen, per wet verantwoorden</h2><p class="r-klein">Dezelfde vastlegging dient voor elke verantwoording. Of een wet voor uw organisatie geldt, beoordeelt de jurist.</p><table class="r-tabel r-rijen"><tr><th>Kader</th><th>Eisen</th><th>Geldt</th></tr>' +
@@ -8894,7 +8950,7 @@ CS.tenderDocumenten = {
   }
 
   CS.eisenRapport = { downloads: downloads, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
-    apBewaar: apBewaar, apLog: apLog, weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
+    apBewaar: apBewaar, apWis: apWis, apLog: apLog, weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.eisenRapport;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -19301,7 +19357,8 @@ CS.tenderDocumenten = {
       var vb = /[#&]voorbeeld=([A-Za-z0-9_-]+)/.exec((root.location && root.location.hash) || '');
       if (vb && CS.laadVoorbeeld) {
         var st = CS.nieuweState();
-        if (CS.laadVoorbeeld(st, vb[1])) { app.state = st; bindVast(); toon('resultaat', { historie: 'vervang', focus: false }); app.bewaar(); return; }
+        // Een voorbeeldlink begint schoon: aanpassingen uit een eerdere oefenronde (localStorage) tellen niet mee.
+        if (CS.laadVoorbeeld(st, vb[1])) { if (CS.eisenRapport && CS.eisenRapport.apWis) CS.eisenRapport.apWis(st); app.state = st; bindVast(); toon('resultaat', { historie: 'vervang', focus: false }); app.bewaar(); return; }
       }
       if (gewenst && index(lijst, gewenst) >= 0 && index(lijst, gewenst) <= vIdx) id = gewenst;
       var f = el('regelstatus');

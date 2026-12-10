@@ -539,18 +539,14 @@ for (const [naam, bestand, casusId, niveau] of [
   });
 }
 
-test('casussen.js: standaardsoftware heeft tender ict-m365, het selectie-blok ict-werkplek', () => {
+test('casussen.js: standaardsoftware heeft als tender en in het selectie-blok ict-werkplek', () => {
   const c = casus('standaardsoftware');
-  equal(c.tender, 'ict-m365');
+  equal(c.tender, 'ict-werkplek');
   equal(c.selectie.tender, 'ict-werkplek');
   const s = stateGegevens(c);
-  const { invoer, r } = selectieZoalsSite(s);
-  // De gegevensroute selecteert met de tenders van het selectie-blok (z.tenders); c.tender blijft de keuze op het
-  // aankoopscherm en gaat mee als tendersoort in func.
-  equal(s.aankoop.tender, 'ict-m365');
+  const { invoer } = selectieZoalsSite(s);
+  equal(s.aankoop.tender, 'ict-werkplek');
   deepEqual(invoer.tender, ['ict-werkplek'], 'de site (laadCasus) gebruikt het selectie-blok');
-  const metM365 = ids(CS.selectie.selecteer({ ...invoer, tender: ['ict-m365'] }).gekozen);
-  ok(buiten(ids(r.gekozen), metM365).length + buiten(metM365, ids(r.gekozen)).length > 0, 'de twee tendersoorten geven andere eisen');
 });
 
 // ---------------------------------------------------------------------------------------------

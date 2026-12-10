@@ -45,7 +45,7 @@ flowchart TD
 5. **SMART-eisen.** De site haalt uit de database de goedgekeurde SMART-eisen die bij de richtlijnen en het SEAL-niveau horen. Brede richtlijnen worden zo concrete, toetsbare eisen. **Spreken een SEAL-eis en een functionele eis elkaar tegen (lijnrecht tegenover elkaar), dan wint altijd de SEAL-eis.**
 6. **Sjabloon.** De eisen komen in een contractsjabloon.
 7. **Aanpassen met reden.** Ambtenaren en juristen kunnen een eis toevoegen (+) of weghalen (−), altijd met een reden: **tenderspecifiek** of **fout in het systeem** (dan moet het overal anders).
-8. **Naar het Kantoor (volgende stap, niet gebouwd).** Het Kantoor beoordeelt eisen op rechtmatigheid en beslist of een wijziging in de database voor iedereen komt.
+8. **Het Kantoor (concept, wordt niet gebouwd).** In het concept beoordelen juristen de rechtmatigheid van eisen en beslissen ze of een wijziging voor iedereen geldt.
 9. **Printen / definitief maken.** Kan altijd zodra elke eis rechtmatig is. Dit hoeft niet elke keer langs het Kantoor. In de demo tekent een jurist **elke eis af** voordat downloaden kan.
 
 ## Matrix K × D → SEAL (v2, 10 dec 2026)
@@ -79,17 +79,16 @@ Cel = SEAL-eis. Minimaal SEAL 2; SEAL 0 en 1 vervallen.
 | 5 SEAL-eis wint | `sites/demo/js/eisenrapport.js`: een SEAL-eis kan niet weg met "alleen voor deze tender" | Tekst bij de knop |
 | 6 Sjabloon | Word in huisstijl per organisatie (`sites/demo/js/docx.js`, `database/huisstijlen.json`) | Rapport + bijlagen |
 | 7 Aanpassen met reden | `sites/demo/js/eisenrapport.js` (weghalen/toevoegen, reden verplicht) | Hoofdstuk "Aanpassingen met reden" in rapport, Word en CSV |
-| 8 Kantoor | Niet gebouwd (idee) | "Voorstel voor het Kantoor" in het rapport |
+| 8 Kantoor | Concept, niet gebouwd | "Voorstel voor het Kantoor" in het rapport |
 | 9 Printen | Print, Word, CSV, JSON in de demo | Volledig rapport met bronnen |
 
 Status van de eisen: 18 gevonden in een openbare bron, 123 afgeleid door het projectteam en nog niet getoetst door een jurist. Een mens (ambtenaar of jurist) blijft verantwoordelijk; geen taalmodel beslist.
 
-## Het Kantoor (volgende stap, niet gebouwd)
+## Het Kantoor (concept)
 
-- Dit is een idee voor na de hackathon. In de demo staat een aanpassing met reden "fout in het systeem" in het rapport als *voorstel voor het Kantoor*; er is geen Kantoor-functie gebouwd.
-
-- Kantoor: centrale juristeninstantie, beoordeelt eisen op rechtmatigheid.
-- Kijkt elke ochtend naar nieuwe wetten, AMvB's, wetswijzigingen en jurisprudentie. Technische basis: *Wetwacht* (draft PR 14); Wetwacht stelt alleen voor, een jurist beslist.
+- In de demo staat bij een aanpassing met reden "fout in het systeem" het label *Voorstel voor het Kantoor*. De demo toont daarbij een status en drie eerdere besluiten als voorbeelddata (`sites/demo/js/kantoor-voorbeeld.js`), gelabeld als voorbeeld; het is geen echte beoordeling.
+- De [werkbank](../../sites/schermen/werkbank/) is een niet-actief prototype.
+- In het concept beoordeelt een jurist de eisen en beslist over voorstellen van Wetwacht. Het Kantoor kijkt elke ochtend naar nieuwe wetten, AMvB's, wetswijzigingen en jurisprudentie; *Wetwacht* stelt alleen voor, een jurist beslist.
 
 ## Printen / definitief maken
 

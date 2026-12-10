@@ -324,7 +324,8 @@ function schrijfNulmeting() {
   const r = [];
   r.push('# Nulmeting: de scenario\'s tegen het oude systeem', '');
   r.push('Dit bestand is gemaakt door `node kern/test/draai-scenarios.mjs --nulmeting`; wijzig het niet met de hand.');
-  r.push(`Stand van de oude code: \`${commit}\`. Gedraaid zonder taalmodel en zonder netwerk.`, '');
+  const datum = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+  r.push(`Stand van de oude code: \`${commit}\`. Gedraaid op ${datum}, zonder taalmodel en zonder netwerk.`, '');
   r.push('## Uitkomst per systeem', '');
   for (const s of systemen) r.push(`- ${samenvatting(s)}`);
   r.push('', 'Een scenario telt voor een systeem alleen mee als het over dat systeem gaat. "Bestaat niet" betekent: het systeem heeft de functie niet; dat telt als gefaald. Scenario\'s met `besluit-eigenaar` tellen nergens mee.', '');

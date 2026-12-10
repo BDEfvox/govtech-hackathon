@@ -82,7 +82,7 @@
       organisatie: 'GGD Hollands Noorden',
       organisatieGroep: '',
       bestuurslaag: 'gemeente',
-      tender: 'ict-m365',
+      tender: 'ict-werkplek',
       kritikaliteit: 'kern',
       bron: 'leverancier',
       kort: 'Een inkoop van licenties, niet van een dienst. Veel eisen voor SEAL-niveaus zijn dan niet van toepassing.',

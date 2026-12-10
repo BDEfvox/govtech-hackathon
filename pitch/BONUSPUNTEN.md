@@ -4,18 +4,18 @@
 
 ## In één oogopslag
 
-We hebben alle zes bonuspunten aangepakt: vier staan op main (C1, C2, C5, C6), C3 staat klaar in een concept-PR en C4 is een eigen voorstel. Alles is deterministisch: geen taalmodel beslist over niveau, eisen of uitkomst, en elke drempel die wij zelf kozen staat als aanname benoemd.
+We hebben alle zes bonuspunten aangepakt: vijf staan op main (C1, C2, C3, C5, C6) en C4 is een eigen voorstel. Alles is deterministisch: geen taalmodel beslist over niveau, eisen of uitkomst, en elke drempel die wij zelf kozen staat als aanname benoemd.
 
 | Bonus | Wat de jury vraagt | Wat wij hebben | Waar te zien | Stand |
 | --- | --- | --- | --- | --- |
 | C1 | Levensvatbaarheid van een open-source-alternatief | Toets met 9 vaste regels (LV-1 tot LV-9) op openbare GitHub-gegevens | `levensvatbaarheid/` (PR 26, op main); bijlage B van het printrapport | Werkt, 12 tests slagen. Drempels zijn aanname; nog geen echt project gemeten |
 | C2 | Koppeling met het DACC Volwassenheidsmodel | Koppeling van procesniveau (model) naar systeemniveau (onze eisenset), beide richtingen | `contracten/volwassenheid/` (PR 27, op main) | Werkt, 7 tests slagen. Niet door DACC getoetst; voorbeeldscores verzonnen |
-| C3 | Bruikbaar voor meerdere organisaties tegelijk | Gedeelde classificatie van 15 applicatiefamilies, percelen per niveau, eisen voor samen inkopen met wetsartikel | `gezamenlijk/` (concept-PR 56) | Gebouwd, 11 tests. Nog niet op main |
+| C3 | Bruikbaar voor meerdere organisaties tegelijk | Gedeelde classificatie van 15 applicatiefamilies, percelen per niveau, eisen voor samen inkopen met wetsartikel | `gezamenlijk/` (PR 56, op main sinds 10 dec 08:47) | Werkt, 11 tests slagen |
 | C4 | Vertaling classificatietoets naar K1-K4 en D1-D4 | Eigen K×D-matrix met vaste K per applicatiesoort en D per gegevenssoort | `seal-formule/MATRIX-K-D.md`, `kd-per-soort.yaml` (op main) | Voorstel; definities wachten op het team |
 | C5 | Landingsplaatsen per SVB-profiel | 7 soorten landingszones getoetst op Toestaan, Landen en Leveren met 11 regels uit de SVB-checklists | `docs/landingszones.md` (PR 25, op main) | Werkt. Drie-pijlerindeling is onze werkindeling |
 | C6 | Eén keer vastleggen, meerdere keren verantwoorden | Verantwoordingsregister per tender dat overzichten voedt voor Cbw/NIS2, Wwke, AVG, Rijkscloudbeleid en bestuur | `sites/wizard/js/register.js` (PR 28, op main); bijlage A van het printrapport | Werkt, 9 tests slagen |
 
-Tests zijn op 10 december 2026 rond 05:45 opnieuw gedraaid op main (C3 op de branch van PR 56). Niets in dit document komt uit materiaal dat alleen op Alkemio is gedeeld; de niet-openbare DACC-matrix is nergens gebruikt.
+Tests zijn op 10 december 2026 rond 05:45 opnieuw gedraaid op main; C3 (`gezamenlijk/`, 11 tests) opnieuw om 10:50. Niets in dit document komt uit materiaal dat alleen op Alkemio is gedeeld; de niet-openbare DACC-matrix is nergens gebruikt.
 
 ## C1. Is het open-source-alternatief levensvatbaar?
 
@@ -90,7 +90,7 @@ Daarnaast eisen die alleen bij samen inkopen gelden, elk met een openbare bron: 
 
 **Motivering.** De Europese markt kan het hoogste niveau nog niet overal leveren, en één gemeente is een te kleine klant om dat te veranderen. Als regio's met dezelfde classificatie samen uitvragen, wordt de vraag groot genoeg voor Europese combinaties. Percelen per niveau zorgen dat niemand betaalt voor een niveau dat hij niet nodig heeft.
 
-**Bewijs.** Map `gezamenlijk/` in concept-PR 56, 11 tests slagen. Drie voorbeelden:
+**Bewijs.** Map `gezamenlijk/` (PR 56, op main), 11 tests slagen. Drie voorbeelden:
 
 | Voorbeeld | Uitkomst |
 | --- | --- |
@@ -98,7 +98,7 @@ Daarnaast eisen die alleen bij samen inkopen gelden, elk met een openbare bron: 
 | Sociaal domein met Veilig Thuis | Drie gemeenten SEAL-3, Veilig Thuis SEAL-4: twee percelen. Eén perceel gaf de gemeenten 3 zwaardere eisen. |
 | Back-up voor vijf gemeenten | Iedereen SEAL-4: één perceel. Samen maakt het hoogste niveau betaalbaar. |
 
-**Eerlijk: aanname.** De scenario's zijn verzonnen, met echte gemeenten uit Haaglanden. De classificatie per applicatiefamilie is een teamvoorstel. De wetsartikelen zijn nagekeken op wetten.overheid.nl, maar niet door een jurist of inkoopdeskundige. PR 56 is nog niet op main; Octavian beslist.
+**Eerlijk: aanname.** De scenario's zijn verzonnen, met echte gemeenten uit Haaglanden. De classificatie per applicatiefamilie is een teamvoorstel. De wetsartikelen zijn nagekeken op wetten.overheid.nl, maar niet door een jurist of inkoopdeskundige.
 
 **Pitchtekst.** "Eén gemeente kan de Europese markt niet veranderen, vijf samen wel. Onze tool deelt één classificatie, maakt percelen per niveau en laat zien wat samen inkopen u bespaart."
 
@@ -203,10 +203,10 @@ De pitch is maximaal 3 minuten, dus de bonussen krijgen samen hooguit één dia 
 | --- | --- |
 | Zijn de drempels in C1 en C2 onderbouwd? | Nee, het zijn teamkeuzes, open in `regels.json` en `domeinen.yaml`. Een inkoper past ze aan met reden. |
 | Waarom niet de DACC-matrix voor C4? | Die is niet openbaar. Onze matrix is openbaar en leunt op de B- en V-vragen van de toets; de DACC-matrix kan er later naast. |
-| Is C3 al af? | Gebouwd en getest (11 tests), nog niet samengevoegd. De voorbeelden zijn verzonnen scenario's. |
+| Is C3 al af? | Gebouwd, getest (11 tests) en op main. De voorbeelden zijn verzonnen scenario's. |
 | Klopt C5 voor leverancier X? | De tool oordeelt over soorten zones, niet over merken. Voor een concreet aanbod vult u de eigenschappen in en toetst opnieuw. |
 | Beslist AI ergens? | Nee. Alles zijn vaste regels; de jurist of ambtenaar blijft verantwoordelijk. |
 
-**Vooraf regelen.** PR 56 (C3) mergen of als concept tonen is aan Octavian. Wie C1 live wil tonen, meet vooraf één echt open-source-project, zodat er niet alleen verzonnen voorbeelden zijn.
+**Vooraf regelen.** Wie C1 live wil tonen, meet vooraf één echt open-source-project, zodat er niet alleen verzonnen voorbeelden zijn.
 
 Concept, opgesteld met hulp van AI. Geen juridisch advies. Tekst onder CC BY 4.0.

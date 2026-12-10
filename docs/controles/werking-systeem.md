@@ -1,5 +1,7 @@
 # Controle: backend, uitlegpagina en zijsystemen tegen het idee
 
+**Historisch.** Stand `bfd68d4`. De lokale server levert inmiddels de Proef-modules. Zie het [overzicht van open punten](../open-punten.md).
+
 Stand: `origin/main` op `bfd68d4` (Merge PR #47), gecontroleerd op 10 dec 2026 tussen 01:35 en 02:20.
 Alleen gelezen en gedraaid; niets in git gewijzigd. Generatoren en demo's draaiden in een kopie buiten de repo.
 
@@ -9,7 +11,7 @@ Bewijs (uitvoer, schermfoto's, scripts) staat in één map, hieronder `BEWIJS/`:
 ## Kort
 
 - De kern werkt zoals bedoeld. Alle tests slagen, de API doet bij elke stap wat het contract zegt, elk citaat staat letterlijk in de opgeslagen bron, elke zekerheid volgt de regeltabel, Metis verandert niets en de mock is als MOCK gemerkt.
-- Voor de demo van 11:00: gebruik de live-URL of `npm run ui`. Onder `npm start` laadt de Proef niet (bevinding 1).
+- Bij deze controle laadde de Proef niet onder `npm start` (bevinding 1). De lokale server levert de modules inmiddels via `/systeem/kern/`.
 - De Proef speelt opnames af van de bibliotheek van 9 december (119 eisen, 46 gekozen). De README en de selectie staan op 141 eisen (72 en 66 gekozen). Dat verschil staat nergens op het scherm (bevinding 3).
 - Drie beloftes uit het idee kloppen nu niet letterlijk: "nooit onder de wettelijke ondergrens" (de ondergrens is altijd 0), "elke ochtend" (de taak staat op handmatig en heeft op GitHub nooit gedraaid) en "het Kantoor beslist en dat komt in de database" (niets leest het besluit van de jurist).
 
@@ -139,7 +141,7 @@ Wat opvalt:
 - De status op de site (`sites/wizard/js/kantoor-status.js`) is gegenereerd uit de demofixtures, met een verzonnen jurist. In het bestand zelf staat geen demo-markering. Of de site het als demo toont, heb ik niet nagekeken (deel van een andere controleur).
 - Terugkoppeling van de site naar het Kantoor is een JSON-bestand dat iemand met de hand aan `python -m wetwacht terugkoppeling` geeft.
 - `python -m wetwacht controleer` op main zegt "Keten in orde (0 besluiten)": er valt niets te controleren, de demoketen staat in `wetwacht/demo/data`.
-- Herstel: PR 39 vult dit gat (zie deel C). Anders in de pitch zeggen dat de terugweg naar de database nog niet is aangesloten.
+- PR 39 voegde een route voor besluiten toe aan het prototype (zie deel C). Het Kantoor is nu een concept. Zie [de workflow](../workflow/README.md#het-kantoor-concept).
 
 ---
 
@@ -194,7 +196,9 @@ Wel bij: `contracten/regels/eisen.yaml`, `sjabloon-teksten.js`, `tendersoorten.j
 
 ---
 
-## C. De twee open branches
+<a id="c-de-twee-open-branches"></a>
+
+## C. De twee branches vóór de samenvoeging
 
 | | PR 42 `t3/seal-level-requirements` | PR 39 `claude/project-thread-c4x8p2` |
 |---|---|---|

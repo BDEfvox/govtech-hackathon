@@ -159,16 +159,21 @@
       var opvolger = opvolgers[0];
       uit.vervangenDoor = opvolger ? opvolger.id : '';
       uit.vervangenDoorAlle = opvolgers.map(function (o) { return { id: o.id, titel: o.titel }; });
+      // Varianten die alleen tot SEAL-0 of SEAL-1 gelden, kunnen nooit gekozen worden: het niveau is altijd minstens 2 (vloer).
+      var vloer = (CS.matrixRegels && CS.matrixRegels.vloer) || 2;
+      var geldt = hi < vloer ? 'Deze lichtere variant hoort bij SEAL-' + hi + ', onder de ondergrens: wij vragen altijd minstens SEAL-' + vloer + '.'
+        : 'Deze lichtere variant geldt tot en met SEAL-' + hi + '.';
       uit.reden = opvolger
-        ? 'Deze lichtere variant geldt tot en met SEAL-' + hi + '. Op SEAL-' + niveau + ' staat de strengere variant in het contract: ' + opvolgers.map(function (o) { return 'artikel "' + o.titel + '"'; }).join(' en ') + '. Twee varianten van dezelfde eis naast elkaar zouden elkaar tegenspreken.'
-        : 'Deze eis geldt tot en met SEAL-' + hi + '. Op SEAL-' + niveau + ' regelen strengere artikelen in het contract hetzelfde onderwerp' + (e.hoofdstuk ? ' (hoofdstuk ' + e.hoofdstuk + ')' : '') + '.';
+        ? geldt + ' Op SEAL-' + niveau + ' staat de strengere variant in het contract: ' + opvolgers.map(function (o) { return 'artikel "' + o.titel + '"'; }).join(' en ') + '. Twee varianten van dezelfde eis naast elkaar zouden elkaar tegenspreken.'
+        : (hi < vloer ? 'Deze eis hoort bij SEAL-' + hi + ', onder de ondergrens: wij vragen altijd minstens SEAL-' + vloer + '.' : 'Deze eis geldt tot en met SEAL-' + hi + '.') + ' Op SEAL-' + niveau + ' regelen strengere artikelen in het contract hetzelfde onderwerp' + (e.hoofdstuk ? ' (hoofdstuk ' + e.hoofdstuk + ')' : '') + '.';
     }
     return uit;
   }
 
   // ---------------------------------------------------------------- aanpassen met reden (workflowstap 7)
   // Een eis weghalen of toevoegen kan alleen met een soort en een toelichting. Soort 'tender': geldt alleen voor deze tender.
-  // Soort 'systeem': fout in het systeem; dat gaat later als voorstel naar het Kantoor (nog niet gebouwd).
+  // Soort 'systeem': fout in het systeem; dat gaat als voorstel naar het Kantoor. Het Kantoor is een concept (niet gebouwd);
+  // de demo toont voorbeelddata uit js/kantoor-voorbeeld.js.
   // Stap 5: een eis die uit het SEAL-niveau volgt wint van een functionele eis, dus niet weg met reden 'tender'.
   var SOORTEN = { tender: 'Alleen voor deze tender', systeem: 'Fout in het systeem (moet overal anders)' };
   var AP_VOORVOEGSEL = 'cs-aanpassen-v1:';
@@ -197,6 +202,9 @@
     apReserve[k] = t;
     try { root.localStorage.setItem(k, t); } catch (e) { /* geblokkeerd: alleen in dit tabblad */ }
   }
+  // Begint opnieuw zonder aanpassingen en aftekeningen voor deze tender (ook in de opslag). Voor een voorbeeldlink:
+  // die moet elke keer hetzelfde tonen, ook na een oefenronde met weghalen of aftekenen.
+  function apWis(state) { state.eisAanpassingen = apLeeg(); apBewaar(state); }
   // Volgt de eis uit het SEAL-niveau? Dan wint hij van een functionele eis (stap 5).
   function volgtUitSeal(e, niveau) {
     if (!e) return false;
@@ -316,7 +324,7 @@
     });
     return { eisen: rest, ruw: { gekozen: gek, afvallers: afv, klasse: r.klasse, applicaties: r.applicaties } };
   }
-  function aanpasHtml(state) {
+  function aanpasHtml(state, knoppen) {
     var a = ap(state), h = '';
     if (!a.weg.length && !a.toegevoegd.length && !a.gewijzigd.length && !a.opgenomen.length) return '';
     function rij(x, wat, tekst) {
@@ -328,7 +336,8 @@
       a.opgenomen.map(function (x) { return '<li><strong>Opgenomen uit de aanbevelingen:</strong> ' + esc((eisVan(x.id) || {}).titel || x.id) + '<br><span class="r-klein">Door: ' + esc(wieTekst(x.door)) + (x.datum ? ', ' + esc(x.datum) : '') + '.</span></li>'; }).join('') + '</ul>';
     var sys = a.weg.filter(function (x) { return x.soort === 'systeem'; }).map(function (x) { return rij(x, 'Weghalen', x.titel); })
       .concat(a.toegevoegd.filter(function (x) { return x.soort === 'systeem'; }).map(function (x) { return rij(x, 'Toevoegen', x.tekst); }));
-    if (sys.length) h += '<h3>Voorstel voor het Kantoor (volgende stap, nog niet gebouwd)</h3><p class="r-klein">Deze aanpassingen zijn een fout in het systeem en moeten overal anders. Het Kantoor beoordeelt ze straks. Nu gelden ze alleen in dit rapport.</p><ul class="r-afvallers">' + sys.join('') + '</ul>';
+    if (sys.length) h += '<h3>Voorstel voor het Kantoor (concept)</h3><p class="r-klein">Deze aanpassingen zijn een fout in het systeem en moeten overal anders. Het Kantoor zou ze beoordelen; een besluit geldt dan voor iedereen. Nu gelden ze alleen in dit rapport.</p><ul class="r-afvallers">' + sys.join('') + '</ul>' +
+      (CS.kantoorVoorbeeld ? CS.kantoorVoorbeeld.html(sys.length, !!knoppen) : '');
     return h;
   }
   // Knoppen op het scherm (niet in print en Word).
@@ -720,7 +729,7 @@
       h += svbNietGekozenHtml(s);
       h += '</div></details>';
     }
-    h += aanpasHtml(state);
+    h += aanpasHtml(state, knoppen);
     var reg = register(state, s);
     if (reg && CS.register.KADERS) {
       h += '<h2>Verantwoording I. Eén keer vastleggen, per wet verantwoorden</h2><p class="r-klein">Dezelfde vastlegging dient voor elke verantwoording. Of een wet voor uw organisatie geldt, beoordeelt de jurist.</p><table class="r-tabel r-rijen"><tr><th>Kader</th><th>Eisen</th><th>Geldt</th></tr>' +
@@ -1049,6 +1058,6 @@
   }
 
   CS.eisenRapport = { downloads: downloads, invulpunten: invulpunten, wijzigingslog: wijzigingslog, inhoudVoor: inhoudVoor, bronTekst: bronTekst, bronnenVan: bronnenVan, selectie: selectie, html: html, blok: blok, koppel: koppel, docxBytes: docxBytes, huisstijl: huisstijl, opdrachtgever: opdrachtgever,
-    apBewaar: apBewaar, apLog: apLog, weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
+    apBewaar: apBewaar, apWis: apWis, apLog: apLog, weghalen: weghalen, toevoegen: toevoegen, wijzigen: wijzigen, opnemen: opnemen, misschienRelevant: misschienRelevant, terugzetten: terugzetten, aanpassingen: ap, volgtUitSeal: volgtUitSeal, SOORTEN: SOORTEN };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.eisenRapport;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

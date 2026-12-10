@@ -2,24 +2,26 @@
 
 Gemeten in de repo (branch `claude/project-thread-sg3cxr`, PR 11) en in de projectmap. Eerlijk: wat hier "aanname" heet is niet getoetst.
 
+> **Bijgewerkt 10 dec, 10:50.** Moet-lijst: 2, 4, 5 en 6 zijn klaar (alles staat op `main`, `LICENSE` en `LICENSE-docs` in de root, README van ruim 100 regels; formule v3 is vervangen door de eigen matrix K × D met vloer SEAL-2). **Punt 1 staat nog open: de repo is op 10 dec 10:50 nog privé.** De cijfers hieronder zijn bijgewerkt naar de matrix (`seal-formule/verdeling-matrix.md`) en de demo (`sites/demo/tests/test_voorbeelden.js`). De planning onderaan is van 9 december.
+
 ## Blokkerend voor een geldige inzending (de "Moet"-lijst)
 
 | # | Wat | Stand | Actie | Wie |
 |---|---|---|---|---|
-| 1 | Code open source gepubliceerd | Repo is **privé** | Repo openbaar zetten (Settings > General > Danger zone) na laatste controle (punt 3) | Octavian, do 10 dec vóór 12:00 |
-| 2 | Werkende tool op `main` | Product staat op PR 11 (+ PR 13), `main` heeft alleen een README van 5 regels | PR 11 mergen; deze branch (pitch/) erachteraan | Octavian zegt "merge" |
+| 1 | Code open source gepubliceerd | Repo is **privé** (nog steeds op 10 dec 10:50) | Repo openbaar zetten (Settings > General > Danger zone) na laatste controle (punt 3) | Octavian, do 10 dec vóór 12:00 |
+| 2 | Werkende tool op `main` | Klaar: alles staat op `main` (10 dec) | PR 11 mergen; deze branch (pitch/) erachteraan | Octavian zegt "merge" |
 | 3 | Niets Alkemio-only in repo/deck | Gecontroleerd: alleen *verwijzingen* naar de DACC-matrix ("niet gebruikt", "aanname"), geen inhoud | Nog één keer grep vlak voor openbaar maken | Claude |
-| 4 | Licentie | Alleen `sites/wizard/LICENSE` (MIT). Niets op repo-niveau; regels/docs zonder licentie | `LICENSE` (EUPL-1.2 of MIT voor code) + `LICENSE-docs` (CC BY 4.0) in root; SVB-bron houdt eigen `LICENSE-DATA` | Claude (voorstel op deze branch) |
-| 5 | README die de jury door de repo leidt | `README.md` = "Created in T3 Code" | Nieuwe README: wat, hoe draaien, waar regels/tests/casussen staan | Claude (concept: `pitch/README-voorstel.md`) |
-| 6 | SEAL-formule in de repo | Formule v3 staat in `seal-formule/` op PR 16 (91 tests) | PR 16 mergen | Octavian zegt "merge" |
+| 4 | Licentie | Klaar: `LICENSE` en `LICENSE-docs` in de root | `LICENSE` (EUPL-1.2 of MIT voor code) + `LICENSE-docs` (CC BY 4.0) in root; SVB-bron houdt eigen `LICENSE-DATA` | Claude (voorstel op deze branch) |
+| 5 | README die de jury door de repo leidt | Klaar: `README.md` op `main` | Nieuwe README: wat, hoe draaien, waar regels/tests/casussen staan | Claude (concept: `pitch/README-voorstel.md`) |
+| 6 | SEAL-niveau in de repo | Klaar: eigen matrix K × D (`seal-formule/matrix-k-d.yaml`, vloer SEAL-2) op `main`; formule v3 is vervangen | PR 16 mergen | Octavian zegt "merge" |
 
 ## Sterk aanbevolen (de "Zou moeten"-lijst en jury-risico's)
 
-1. **Kader het SEAL-niveau slim.** De brief zegt nog "SEAL komt uit de DACC-matrix". De jury leest de brief, niet ons gesprek met de opdrachtgever. Zeg daarom: *"Heb je het niveau al, vul het in. Heb je het niet, dan rekent onze formule het uit, met onderbouwing per stap. De brief staat afwijken met onderbouwing toe."* Zo voldoen we aan beide.
-2. **Eén demo-verhaal, geen rondleiding.** BAG Purmerend tegen GGD Hollands Noorden: zelfde SEAL-2, 66 en 62 van de 95 eisen, niet dezelfde, met reden per afvaller. Het verschil is sinds v3 klein: laat in de demo zien wélke eisen verschillen, niet alleen het aantal. Dan Amsterdam hosting 126 applicaties (73 eisen; formule: eis 3, streef 4). Drie casussen, drie soorten inkoop.
+1. **Kader het SEAL-niveau slim.** De brief zegt nog "SEAL komt uit de DACC-matrix". De jury leest de brief, niet ons gesprek met de opdrachtgever. Zeg daarom: *"Heb je het niveau al, kies het met onderbouwing. Heb je het niet, dan rekent onze matrix het uit, met de reden erbij. De brief staat afwijken met onderbouwing toe."* Zo voldoen we aan beide.
+2. **Eén demo-verhaal, geen rondleiding.** BAG Purmerend tegen GGD Hollands Noorden: zelfde SEAL-2, in de demo 68 en 62 van de 141 eisen, niet dezelfde, met reden per afvaller. Laat in de demo zien wélke eisen verschillen, niet alleen het aantal. Dan Amsterdam hosting 126 applicaties (demo: SEAL-3 met streef 4, 71 eisen). Drie casussen, drie soorten inkoop.
 3. **Vooraf opgenomen demo-video (60–75 s) als vangnet.** Wifi in The Hague Tech is een risico; de video zit in dia 5.
-4. **Autonomy washing pareren met cijfers.** Kalibratie v3 op 7.815 IT-tenders: 78% SEAL-2, 15% SEAL-3, SEAL-4 bij 1,1%. Zeg erbij: dit volgt uit eigen standaardwaarden, geen bewijs.
-5. **Proportionaliteit zichtbaar maken.** Minimumeis hooguit SEAL-3; niveau 4 alleen via gunning. Antwoord op "sluit je de markt niet uit?"
+4. **Autonomy washing pareren met cijfers.** De matrix op 7.815 IT-tenders: eis SEAL-2 bij 75,6%, SEAL-3 bij 24,3%, SEAL-4 alleen bij 6 tenders (0,1%); streefniveau 4 bij 0,8% (`seal-formule/verdeling-matrix.md`). Zeg erbij: dit volgt uit eigen standaardwaarden per tendersoort, zonder de gegevens van de tender, dus een ondergrens en geen bewijs.
+5. **Proportionaliteit zichtbaar maken.** Minimumeis hooguit SEAL-3, behalve bij levensgevaar of staatsgeheim; verder niveau 4 alleen via gunning. Antwoord op "sluit je de markt niet uit?"
 6. **Menselijke verantwoordelijkheid één zin.** Geen taalmodel in de beslissing; jurist keurt elke regelwijziging goed (back-end-concept).
 7. **Disclaimer op titeldia en slotdia**: concept, geen juridisch advies, toetsing door challenge owners.
 
