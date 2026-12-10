@@ -298,6 +298,12 @@ def stap_site():
     return uit.splitlines()[-1] if uit else 'site/dist/ gebouwd'
 
 
+def stap_kern():
+    uit = _draai([sys.executable, str(ROOT / 'kern' / 'bouw_bundel.py')])
+    _draai(['node', str(ROOT / 'kern' / 'bundel.mjs')])
+    return uit.splitlines()[-1] + '; kern/dist/kern.js bijgewerkt'
+
+
 STAPPEN = [
     ('eisen', stap_eisen),
     ('invoer', stap_invoer),
@@ -307,6 +313,7 @@ STAPPEN = [
     ('selectie', stap_selectie),
     ('landingszones', stap_landingszones),
     ('site', stap_site),
+    ('kern', stap_kern),
 ]
 
 

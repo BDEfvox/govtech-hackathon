@@ -1,0 +1,45 @@
+# Koppelingen die alleen de bouwstap nodig heeft.
+
+# Elke familie uit seal-formule/applicatiefamilies.yaml en de tendersoorten die dezelfde applicatie zijn. De bouw faalt als
+# een familie en haar soort (na correcties) een andere eis geven, behalve waar dat hieronder bij bekende_verschillen staat.
+# De familie-eis wordt gerekend zonder ATLAS-profiel en zonder integriteit: die kent de kern niet.
+families:
+  zaaksysteem: [ict-zaak]
+  burgerzaken-brp: [ict-burgerzaken]
+  digid-koppeling: [rijk-logius]
+  m365-kantoor: [ict-m365, rijk-rijksmail]
+  website: [ict-web]
+  intranet: []          # geen tendersoort alleen voor een intranet
+  gis: [ict-gis, prov-gis]
+  belastingen-woz: [fys-woz, ws-belasting]
+  sociaal-domein: [soc-wmo, soc-jeugd]
+  uitkeringen: [rijk-uitkeringen]
+  iam: [ict-iam]
+  soc-logging: [ict-soc]
+  back-up-herstel: []   # geen tendersoort voor back-up en herstel (k-per-tendersoort.md, "Wie ontbreekt bij K4")
+  meldkamer: [vei-crisis]
+  facilitair: [fac-schoonmaak, fac-catering, fac-inrichting]
+
+# Verschillen in de eis die blijven tot de eigenaar beslist. Verandert een van de twee eisen, dan faalt de bouw.
+bekende_verschillen:
+  - familie: burgerzaken-brp
+    soort: ict-burgerzaken
+    eis_familie: 4
+    eis_soort: 3
+    reden: >-
+      De familie telt afgeschermde adressen als levensgevaar (D4, harde eis 4); de tabel houdt D3. Open besluit:
+      docs/controles/matrix-model.md bevinding 1 en 2.
+  - familie: meldkamer
+    soort: vei-crisis
+    eis_familie: 4
+    eis_soort: 3
+    reden: >-
+      De familie telt levensgevaar (D4, harde eis 4); de tabel houdt D3. Open besluit: docs/controles/matrix-model.md
+      bevinding 2.
+
+# Wat contracten/regels/casussen.yaml niet als eigen veld heeft; de namen staan daar in de titel.
+voorbeelden:
+  bag-purmerend: {naam: BAG-applicatie, organisatie: Gemeente Purmerend, organisatieSoort: gemeente}
+  amsterdam-hent: {naam: Hosting en technisch applicatiebeheer, organisatie: Gemeente Amsterdam, organisatieSoort: gemeente}
+  ggd-hn: {naam: Standaardprogrammatuur, organisatie: GGD Hollands Noorden, organisatieSoort: samenwerking}
+  ggd-forensisch: {naam: Applicatie forensische geneeskunde, organisatie: Een GGD, organisatieSoort: samenwerking}
