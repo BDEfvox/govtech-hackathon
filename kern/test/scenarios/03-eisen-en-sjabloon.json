@@ -5,7 +5,7 @@
  "scenarios": [
   {
    "id": "E01",
-   "naam": "De bibliotheek telt 141 eisen: gekozen plus afgevallen is altijd 141",
+   "naam": "De bibliotheek telt 147 eisen: gekozen plus afgevallen is altijd 147",
    "invoer": {
     "selectie": {
      "niveau": 3,
@@ -20,9 +20,9 @@
    "verwacht": [
     {
      "meet": "eisen.totaal",
-     "is": 141,
+     "is": 147,
      "vindplaats": "README.md:44; docs/controles/werking-systeem.md:151",
-     "waarom": "De eisenbibliotheek heeft 141 eisen; gekozen plus afgevallen is altijd 141."
+     "waarom": "De eisenbibliotheek heeft 147 eisen; gekozen plus afgevallen is altijd 141."
     }
    ]
   },
@@ -64,7 +64,7 @@
   },
   {
    "id": "E03",
-   "naam": "Het voorbeeld zaaksysteem geeft op niveau 3 een set van 72 eisen",
+   "naam": "Het voorbeeld zaaksysteem geeft op niveau 3 een set van 78 eisen",
    "invoer": {
     "organisatie": "Gemeente Den Haag",
     "organisatieGroep": "gemeente",
@@ -79,9 +79,9 @@
    "verwacht": [
     {
      "meet": "eisen.aantal",
-     "is": 72,
+     "is": 78,
      "vindplaats": "docs/controles/werking-site.md:13; docs/controles/werking-systeem.md:72",
-     "waarom": "Zaaksysteem: SEAL 3 met 72 eisen."
+     "waarom": "Zaaksysteem: SEAL 3 met 78 eisen."
     }
    ]
   },
@@ -134,7 +134,7 @@
     },
     {
      "meet": "eisen.aantal",
-     "is": 72,
+     "is": 78,
      "vindplaats": "docs/workflow/README.md:42; docs/controles/werking-site.md:13",
      "waarom": "De eisenset verandert niet door de richtlijn."
     }
@@ -272,9 +272,9 @@
    "verwacht": [
     {
      "meet": "vergelijk.gedeeld",
-     "is": 60,
+     "is": 66,
      "vindplaats": "README.md:78; docs/controles/werking-systeem.md:155",
-     "waarom": "BAG en GGD Hollands Noorden (beide SEAL-2): 60 eisen gedeeld."
+     "waarom": "BAG en GGD Hollands Noorden (beide SEAL-2): 66 eisen gedeeld."
     },
     {
      "meet": "vergelijk.alleenEerste",

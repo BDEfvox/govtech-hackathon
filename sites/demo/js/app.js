@@ -16,7 +16,7 @@
     return {
       stap: 'start',
       verst: 'start',
-      aankoop: { naam: '', organisatie: '', organisatieGroep: '', bestuurslaag: '', kritikaliteit: 'kern', tender: '', kenmerken: [] },
+      aankoop: { naam: '', organisatie: '', organisatieGroep: '', bestuurslaag: '', kritikaliteit: 'kern', tender: '', kenmerken: [], scope: '', richtlijnen: '' },
       aanlevering: '',
       gekozenItems: [],
       bestand: null,
@@ -24,7 +24,10 @@
       gegevensBevestigd: false,
       groepen: {},
       verplaatsingen: {},
-      aanpassingen: {}
+      aanpassingen: {},
+      casus: '',
+      tenderspecifiek: null,
+      openPlekken: {}
     };
   };
 
@@ -41,31 +44,73 @@
   }
   function inVoortgang(s) { return s.inVoortgang !== false; }
 
+  function isObject(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+  function geheel(x, min, max) { return typeof x === 'number' && x % 1 === 0 && x >= min && x <= max; }
+
+  var GEEN_TEKST = ['kenmerken', 'bScores', 'vAntwoord', 'kritikaliteitGekozen'];
+  // Antwoorden in stap 1 bepalen K, en dus mee het SEAL-niveau: ze moeten na herladen exact terugkomen.
+  function herstelAankoop(b, r) {
+    if (!isObject(r)) return;
+    Object.keys(r).forEach(function (k) { if (typeof r[k] === 'string' && GEEN_TEKST.indexOf(k) < 0) b[k] = r[k]; });
+    if (Array.isArray(r.kenmerken)) b.kenmerken = r.kenmerken.filter(function (x) { return typeof x === 'string'; });
+    if (isObject(r.bScores)) {
+      var scores = {};
+      Object.keys(r.bScores).forEach(function (k) { if (/^B\d+$/.test(k) && geheel(r.bScores[k], 1, 5)) scores[k] = r.bScores[k]; });
+      b.bScores = scores;
+    }
+    if (geheel(r.vAntwoord, 0, 4)) b.vAntwoord = r.vAntwoord;
+    if (typeof r.kritikaliteitGekozen === 'boolean') b.kritikaliteitGekozen = r.kritikaliteitGekozen;
+  }
+
+  // Velden die pas tijdens het gebruik ontstaan en daarom niet in nieuweState staan. Ongeldig = weglaten.
+  // eisAanpassingen hoort hier niet bij: js/eisenrapport.js leest die zelf uit localStorage.
+  var EXTRA = {
+    bron: function (r) { return typeof r === 'string'; },
+    plakTekst: function (r) { return typeof r === 'string'; },
+    tenderId: function (r) { return typeof r === 'string'; },
+    snelRoute: function (r) { return typeof r === 'boolean'; },
+    niveauKeuze: function (r) { return isObject(r) && geheel(r.niveau, 0, 4) && typeof r.reden === 'string' && typeof r.wie === 'string'; },
+    jurist: function (r) { return isObject(r) && typeof r.naam === 'string' && !!r.naam && typeof r.functie === 'string'; },
+    splitsKeuze: function (r) { return ['buiten', 'perceel', 'hoogste', 'meerdere'].indexOf(r) >= 0; },
+    splitsLog: function (r) { return isObject(r) && isObject(r.verpl) && Array.isArray(r.buiten); },
+    buiten: isObject
+  };
+
   function herstelState(ruw) {
     var basis = CS.nieuweState();
-    if (!ruw || typeof ruw !== 'object') return basis;
+    if (!isObject(ruw)) return basis;
     Object.keys(basis).forEach(function (k) {
       if (!(k in ruw) || ruw[k] === undefined) return;
       var b = basis[k], r = ruw[k];
       if (k === 'aankoop') {
-        if (r && typeof r === 'object') Object.keys(b).forEach(function (kk) {
-          if (typeof r[kk] === 'string') b[kk] = r[kk];
-          else if (kk === 'kenmerken' && Array.isArray(r[kk])) b[kk] = r[kk].filter(function (x) { return typeof x === 'string'; });
-        });
+        herstelAankoop(b, r);
+      } else if (k === 'tenderspecifiek') {
+        if (isObject(r) && isObject(r.uitkomst) && Array.isArray(r.uitkomst.eisen)) {
+          if (!isObject(r.besluiten)) r.besluiten = {};
+          basis[k] = r;
+        }
+      } else if (k === 'openPlekken') {
+        if (!isObject(r)) return;
+        if (!isObject(r.oordelen)) delete r.oordelen;
+        if (!isObject(r.keuzes)) delete r.keuzes;
+        if (!(isObject(r.run) && Array.isArray(r.run.clausules) && Array.isArray(r.run.voorstellen))) delete r.run;
+        basis[k] = r;
       } else if (Array.isArray(b)) {
         if (Array.isArray(r)) basis[k] = r;
       } else if (b !== null && typeof b === 'object') {
-        if (r && typeof r === 'object' && !Array.isArray(r)) basis[k] = r;
+        if (isObject(r)) basis[k] = r;
       } else if (typeof b === 'string') {
         if (typeof r === 'string') basis[k] = r;
       } else if (typeof b === 'boolean') {
         if (typeof r === 'boolean') basis[k] = r;
       } else if (b === null) {
-        if (r === null || typeof r === 'object') basis[k] = r;
+        if (isObject(r)) basis[k] = r;
       }
     });
+    Object.keys(EXTRA).forEach(function (k) { if (EXTRA[k](ruw[k])) basis[k] = ruw[k]; });
     return basis;
   }
+  CS.herstelState = herstelState;
 
   function laadOpgeslagen() {
     try {
@@ -93,7 +138,8 @@
     renderMislukt: false,
 
     start: function () {
-      var opgeslagen = laadOpgeslagen();
+      // Zonder #stap= in de link (bijv. via de openbare demo) altijd op het startscherm beginnen; bij herladen midden in de stappen wel herstellen.
+      var opgeslagen = hashStap() ? laadOpgeslagen() : null;
       if (opgeslagen) app.state = opgeslagen;
       var lijst = schermen();
       var vIdx = Math.max(0, index(lijst, app.state.verst));
@@ -233,6 +279,7 @@
     var i = index(lijst, id);
     if (i < 0) { i = 0; fout = 'Het gevraagde scherm bestaat niet. U bent naar het begin gebracht.'; }
     s = lijst[i];
+    var vorige = app.huidig && app.huidig.id;
     app.state.stap = s.id;
     var vIdx = index(lijst, app.state.verst);
     if (vIdx < 0 || i > vIdx) app.state.verst = s.id;
@@ -252,6 +299,8 @@
     vulScherm(s, fout);
     knoppen(lijst, i, s);
     app.bewaar();
+    // Op de achtergrond: dit blokkeert de site niet.
+    if (CS.tenderspecifiek) { try { CS.tenderspecifiek.naScherm(vorige, s.id, app.state); } catch (e) { /* nooit de site blokkeren */ } }
 
     if (o.historie === 'duw' || o.historie === 'vervang') {
       try {

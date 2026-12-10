@@ -40,7 +40,7 @@
     var a = (state && state.aankoop) || {};
     if (!CS.matrix) return null;
     try {
-      return CS.matrix.voorstel({ tender: a.tender, datasoorten: soorten(state), organisatieGroep: a.organisatieGroep });
+      return CS.matrix.voorstel({ tender: a.tender, datasoorten: soorten(state), organisatieGroep: a.organisatieGroep, bScores: a.bScores || {}, stap0: a.kritikaliteitGekozen ? a.kritikaliteit : '', vAntwoord: a.vAntwoord || 0 });
     } catch (e) { return null; }
   }
 
@@ -165,8 +165,8 @@
       (o.kort ? '' : '<h3 class="tn-sub">Waarom dit niveau</h3><ul class="lijst">' + uitleg.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>') +
       '<details class="uitklap tn-details"><summary>Hoe is dit berekend?</summary><div class="uitklap__inhoud">' +
       '<p>Twee vaste vragen bepalen het niveau: hoe lang kan uw organisatie zonder deze dienst (K), en wat kan iemand met de gegevens als ze op straat liggen (D). K staat vast per soort tender, D per soort gegevens. De hoogste telt; SEAL-2 is altijd de ondergrens.</p>' +
-      '<p class="tn-assen">Uw tender: kritikaliteit K' + v.K + ' en gegevens D' + v.D + '.</p>' +
-      matrixTabel(v) +
+      '<p class="tn-assen">Uw tender: kritikaliteit K' + v.K + ', gegevens D' + v.D + (v.V ? ' en vervangbaarheid V' + v.V : '') + '.</p>' +
+      '<div class="tn-matrix-vak">' + matrixTabel(v) + '</div>' +
       '<ul class="tn-klein">' + gewoneRedenen(v).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
       '</div></details>';
   }

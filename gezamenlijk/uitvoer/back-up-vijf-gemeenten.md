@@ -26,7 +26,7 @@ G-ZWAKSTE-SCHAKEL. Een gedeelde omgeving (zelfde tenant, zelfde beheer, zelfde l
 
 G-PERCELEN. Aanbestedingswet 2012 art. 1.5 lid 3: een opdracht wordt in percelen verdeeld, tenzij de aanbestedende dienst dat niet passend acht en dat motiveert. Hebben deelnemers verschillende niveaus, dan stelt de tool een perceel per niveau voor, zodat niemand betaalt voor een niveau dat hij niet nodig heeft. Kiest de penvoerder toch één perceel, dan is een motivering verplicht.
 
-- **Perceel 1**, SEAL 4: Gemeente Den Haag, Gemeente Delft, Gemeente Zoetermeer, Gemeente Rijswijk, Gemeente Westland (71 eisen uit de bibliotheek, plus 5 voor gezamenlijke inkoop)
+- **Perceel 1**, SEAL 4: Gemeente Den Haag, Gemeente Delft, Gemeente Zoetermeer, Gemeente Rijswijk, Gemeente Westland (77 eisen uit de bibliotheek, plus 5 voor gezamenlijke inkoop)
 
 ## 3. Eisen voor de aanbesteding als geheel
 
@@ -49,7 +49,7 @@ Niet van toepassing:
 | `g-exit-per-deelnemer` Elke deelnemer kan los uittreden | contract | Elke deelnemer kan los overstappen en krijgt dan zijn eigen gegevens in een open, gangbaar formaat terug, zonder dat de andere deelnemers mee moeten en zonder overstapkosten buiten wat de Data Act toestaat. | [Data Act (Verordening (EU) 2023/2854) hoofdstuk VI, art. 23, 25 en 29](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32023R2854) |
 | `g-sleutels-per-deelnemer` Eigen sleutels per deelnemer | pve | Elke deelnemer beheert zijn eigen versleutelingssleutels. Intrekken van de sleutels door één deelnemer maakt alleen diens gegevens onleesbaar. | [EU Cloud Sovereignty Framework, SEAL-3 (zie eis versleuteling-3 in contracten/regels/eisen.yaml); AVG art. 32 lid 1 sub a](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679) |
 
-Eisen uit de bibliotheek: 71 gekozen (waarvan 35 kern-eisen), 70 afgevallen met reden. Volledige lijst: `contracten/regels/selecteer.py` met niveau 4, tendersoort `ict-datacenter` en 5 organisaties.
+Eisen uit de bibliotheek: 77 gekozen (waarvan 36 kern-eisen), 70 afgevallen met reden. Volledige lijst: `contracten/regels/selecteer.py` met niveau 4, tendersoort `ict-datacenter` en 5 organisaties.
 
 | Eis | Titel | Bron |
 |---|---|---|
@@ -118,6 +118,12 @@ Eisen uit de bibliotheek: 71 gekozen (waarvan 35 kern-eisen), 70 afgevallen met 
 | `ketenafhankelijkheid-laag` | Afhankelijkheden per laag en niet-EU-aandeel | Commissiekader Sovereign Cloud (SEAL), de acht doelstellingen; Commission advances cloud sovereignty through strategic procurement (17 april 2026); SAP News over Bleu (maart 2026) |
 | `bewijs-actueel` | Actueel bewijs en jaarlijkse herijking | ANSSI, lijst gekwalificeerde SecNumCloud-diensten; Commissiekader Sovereign Cloud (SEAL); Brookings over FISA 702 |
 | `europese-jurisdictie-uitsluiting` | Europese jurisdictie als toelatingseis bij vitale diensten | Toezichthouders, De route naar digitale autonomie (10 juli 2026); Aanbestedingswet 2012 art. 1.10 (proportionaliteit); Rijksoverheid cloudbeleid (3 juli 2026) |
+| `tender-bio` | Informatiebeveiliging volgens de BIO | BIO2; TenderNed 409746 (Omgevingsdienst Flevoland en Gooi en Vechtstreek, verwerkersovereenkomst); TenderNed 374545 (Gemeente Ede, WOZ-applicatie, verwerkersovereenkomst); TenderNed 417534 (Gemeente Edam-Volendam, verwerkersovereenkomst) |
+| `tender-dpia` | Medewerking aan een DPIA | AVG art. 28 lid 3 onder f en art. 35; TenderNed 374545 (Gemeente Ede, verwerkersovereenkomst art. 4.7); TenderNed 409746 (Omgevingsdienst Flevoland en Gooi en Vechtstreek, verwerkersovereenkomst art. 4.7); TenderNed 337426 (Gemeenschappelijke Regeling Belastingsamenwerking, verwerkersovereenkomst) |
+| `tender-verzekering` | Aansprakelijkheidsverzekering | TenderNed 362386 (Provincie Utrecht, aanbestedingsleidraad, minimumeis beroeps- en bedrijfsaansprakelijkheidsverzekering); TenderNed 315420 (Belastingdienst, selectieleidraad, bedrijfsaansprakelijkheidsverzekering); TenderNed 337426 (Gemeenschappelijke Regeling Belastingsamenwerking, vrijwaring en verzekering) |
+| `tender-regie-maatwerk` | Regie over gegevens, inrichting en maatwerk | TenderNed 439893 (Werkzaak Rivierenland, programma van eisen, eis over regie over data en het voorkomen van leveranciersafhankelijkheid); TenderNed 436081 (Gemeente Rucphen, aanbestedingsleidraad zaaksysteem, Common Ground, open standaarden en digitale soevereiniteit); TenderNed 441450 (Gemeente Heemstede, programma van eisen, paragraaf data-soevereiniteit) |
+| `tender-servicelevels` | Reactie- en oplostijden per prioriteit | TenderNed 439893 (Werkzaak Rivierenland, programma van eisen, servicelevels per prioriteit); TenderNed 441747 (Hoogheemraadschap De Stichtse Rijnlanden, programma van eisen eis 11, oplostijd en time on site); TenderNed 441494 (mobiele telefonie, conceptovereenkomst art. 7, reactie- en hersteltijden) |
+| `tender-kennisoverdracht` | Opleiding en kennisoverdracht bij de start | TenderNed 438451 (Hogeschool Van Hall Larenstein, aanbestedingsleidraad IAM-systeem, training en kennisoverdracht aan beheerders en key-users); TenderNed 439914 (narrowcasting, programma van eisen 5-01, trainingen vóór ingebruikname); TenderNed 441450 (Gemeente Heemstede, programma van eisen E150, kennisoverdracht bij retransitie) |
 | `bijlage-a` | Bijlage A: Gegevens in dit contract | Eigen opzet; redteam 9 dec 2026 (contracten-A M19, contracten-B 1) |
 | `bijlage-b` | Bijlage B: Verwerkersovereenkomst (kern) | AVG art. 28 lid 3; ESB eis 52; redteam 9 dec 2026 (contracten-A M28, contracten-B 12 en 15) |
 | `bijlage-c` | Bijlage C: Service levels | ESB eis 66 t/m 69; redteam 9 dec 2026 (contracten-A M29 en M30) |

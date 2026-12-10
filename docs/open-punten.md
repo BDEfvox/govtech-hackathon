@@ -12,6 +12,10 @@ Gevolg voor de voorbeelden: vier van de zes hebben één kolom die de demo niet 
 
 Herstel na de inlevering: de vier kolommen laten herkennen (zorgindicatie als gevoelige gegevens), onbekende gegevens als D4 met melding laten tellen, en printen en Word dicht houden zolang er iets onbekend is.
 
+Op 10 december is de AI-stap teruggebracht in de demo. Die omvat tenderspecifieke eisen, waarden voor open plekken uit bronnen en beoordeling door Metis.
+
+De AI-stap ontbrak eerder doordat de demo op 10 december om 00:08 UTC is gekopieerd van een oudere site zonder het paneel `ons-systeem.js` (commit `7cf157d`).
+
 ## 1. In het kort
 
 - **11:00** — Toon het zaaksysteem op de eenvoudige site (eis 3, streef 4, 72 eisen). In de wizard blokkeert een toegevoegde eis de downloads en wijkt het Word-aantal af. [Site §A1–A4](controles/werking-site.md#a-bevindingen-die-de-demo-van-1100-of-de-inlevering-van-1400-raken)

@@ -8,7 +8,18 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function er() { return CS.eisenRapport; }
   function ap(state) { return er().aanpassingen(state); }
-  function sleutel(e) { return JSON.stringify(lijst(e && e.tekst)); }
+  function niveauVan(state) { var s = er().selectie(state); return s ? s.niveau : null; }
+  // Waar de jurist voor tekent: de tekst zoals die in het contract komt, dus met de ingevulde waarden (zelfde weg als
+  // lidTekst in eisenrapport.js), plus de goedgekeurde waarden die in de bijlage belanden. Een tenderspecifieke eis staat
+  // letterlijk in het contract (en selectie() roept status() zelf aan, dus daar niet opnieuw selecteren).
+  function sleutel(e, state, v) {
+    var leden = lijst(e && e.tekst);
+    if (!e || e.ts || !(v = v || niveauVan(state))) return JSON.stringify(leden);
+    var op = CS.openPlekken, vulIn = er().vulIn;
+    var tekst = leden.map(function (p, i) { return op ? op.vul(e, i, p, state, v, vulIn) : vulIn(p, state, v); });
+    var los = op ? op.waarden(state, [e]).filter(function (w) { return w.positie < 0; }).map(function (w) { return w.naam + ': ' + w.waarde; }) : [];
+    return JSON.stringify(tekst.concat(los));
+  }
   function tijdNl(iso) {
     try { return new Date(iso).toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
     catch (x) { return String(iso || '').replace('T', ' ').slice(0, 16); }
@@ -28,15 +39,15 @@
     delete state.jurist;
   }
   // Geldig afgetekend: er is een aftekening en de tekst is sindsdien niet veranderd.
-  function status(state, e) {
+  function status(state, e, v) {
     var a = ap(state).afgetekend[e.id];
     if (!a) return { ok: false };
-    if (a.tekst !== sleutel(e)) return { ok: false, vervallen: a };
+    if (a.tekst !== sleutel(e, state, v)) return { ok: false, vervallen: a };
     return { ok: true, af: a };
   }
-  function teken(state, e) {
+  function teken(state, e, v) {
     var j = state.jurist;
-    ap(state).afgetekend[e.id] = { door: j.naam, functie: j.functie, rol: 'jurist', methode: j.methode, tijd: new Date().toISOString(), tekst: sleutel(e) };
+    ap(state).afgetekend[e.id] = { door: j.naam, functie: j.functie, rol: 'jurist', methode: j.methode, tijd: new Date().toISOString(), tekst: sleutel(e, state, v) };
     er().apLog(state, 'afgetekend', e.id, e.titel, 'Eis volledig gelezen en goedgekeurd');
   }
   function aftekenen(state, id) {
@@ -60,12 +71,13 @@
     if (!state.jurist) return { ok: false, fout: 'Log eerst in als jurist.' };
     if (!gelezen) return { ok: false, fout: 'Bevestig eerst dat u alle open eisen volledig hebt gelezen.' };
     var n = 0;
-    eisen(state).forEach(function (e) { if (!status(state, e).ok) { teken(state, e); n++; } });
+    var v = niveauVan(state);
+    eisen(state).forEach(function (e) { if (!status(state, e, v).ok) { teken(state, e, v); n++; } });
     er().apBewaar(state);
     return { ok: true, aantal: n };
   }
   function overzicht(state) {
-    var al = eisen(state), open = al.filter(function (e) { return !status(state, e).ok; });
+    var s = er().selectie(state), al = s ? s.eisen : [], open = al.filter(function (e) { return !status(state, e, s.niveau).ok; });
     return { totaal: al.length, klaar: al.length - open.length, open: open, compleet: al.length > 0 && open.length === 0 };
   }
   function klaar(state) { return overzicht(state).compleet; }
@@ -81,7 +93,7 @@
     return h + '</p>';
   }
 
-  var ACTIE = { afgetekend: 'Afgetekend', 'aftekening vervallen': 'Aftekening vervallen', weggehaald: 'Weggehaald', toegevoegd: 'Toegevoegd', gewijzigd: 'Tekst gewijzigd', opgenomen: 'Opgenomen', teruggezet: 'Teruggezet', ingelogd: 'Ingelogd', 'aftekening ingetrokken': 'Aftekening ingetrokken', uitgelogd: 'Uitgelogd' };
+  var ACTIE = { afgetekend: 'Afgetekend', 'aftekening vervallen': 'Aftekening vervallen', weggehaald: 'Weggehaald', toegevoegd: 'Toegevoegd', gewijzigd: 'Tekst gewijzigd', opgenomen: 'Opgenomen', teruggezet: 'Teruggezet', aangenomen: 'Voorstel aangenomen', 'voorstel verwijderd': 'Voorstel verwijderd', ingelogd: 'Ingelogd', 'aftekening ingetrokken': 'Aftekening ingetrokken', uitgelogd: 'Uitgelogd' };
   function paneelHtml(state) {
     var o = overzicht(state), j = state.jurist, log = ap(state).log;
     var pct = o.totaal ? Math.round(100 * o.klaar / o.totaal) : 0;
@@ -109,15 +121,25 @@
     }
     return h + '</section>';
   }
-  function csvVeld(v) { v = String(v == null ? '' : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  // Een cel die met = + - @ tab of CR begint leest een rekenblad als formule: met een apostrof ervoor blijft het tekst.
+  function csvVeld(v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[";\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function logCsv(state) {
     var rijen = [['tijd', 'wie', 'rol', 'actie', 'eis-id', 'eis', 'reden']].concat(ap(state).log.map(function (x) { return [x.tijd, x.wie, x.rol, x.actie, x.eisId, x.titel, x.reden]; }));
-    var per = eisen(state).map(function (e) { var st = status(state, e); return [e.id, e.titel, st.ok ? 'afgetekend' : (st.vervallen ? 'vervallen' : 'open'), st.ok ? st.af.door : '', st.ok ? st.af.tijd : '']; });
+    var s = er().selectie(state);
+    var per = (s ? s.eisen : []).map(function (e) { var st = status(state, e, s.niveau); return [e.id, e.titel, st.ok ? 'afgetekend' : (st.vervallen ? 'vervallen' : 'open'), st.ok ? st.af.door : '', st.ok ? st.af.tijd : '']; });
     return rijen.map(function (r) { return r.map(csvVeld).join(';'); }).join('\r\n') + '\r\n\r\n' +
       [['eis-id', 'eis', 'status', 'afgetekend door', 'tijd']].concat(per).map(function (r) { return r.map(csvVeld).join(';'); }).join('\r\n') + '\r\n';
   }
 
+  // Het scherm van eisenrapport.js opnieuw tekenen (aftekenpaneel, downloads, rapport) vanuit een andere module.
+  var HERTEKEN = null;
+  function herteken(state) {
+    if (!HERTEKEN || HERTEKEN.state !== state) return false;
+    HERTEKEN.ververs();
+    return true;
+  }
   function koppel(el, state, ververs) {
+    HERTEKEN = { state: state, ververs: ververs };
     el.addEventListener('click', function (ev) {
       var k = ev.target && ev.target.closest ? ev.target.closest('[data-actie^="af-"]') : null;
       if (!k) return;
@@ -144,6 +166,6 @@
   }
 
   CS.aftekenen = { intrekken: intrekken, inloggen: inloggen, uitloggen: uitloggen, aftekenen: aftekenen, aftekenenAlle: aftekenenAlle, status: status, overzicht: overzicht, klaar: klaar,
-    eisHtml: eisHtml, paneelHtml: paneelHtml, logCsv: logCsv, koppel: koppel, tijdNl: tijdNl };
+    eisHtml: eisHtml, paneelHtml: paneelHtml, logCsv: logCsv, koppel: koppel, herteken: herteken, tijdNl: tijdNl };
   if (typeof module !== 'undefined' && module.exports) module.exports = CS.aftekenen;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

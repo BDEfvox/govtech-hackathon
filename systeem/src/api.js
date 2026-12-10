@@ -7,6 +7,7 @@ import { maakMeetbaar, selectieUitIds, beoordeelVoorstel, wijzigProfiel, voegMet
 import { meetbaarPve, MOCK_UITLEG } from './meetbaar-pve.js';
 import { sealEisenVoor } from './seal-meetbaar.js';
 import { valideerAanvraag, valideerOordeel, valideerProfiel, valideerMetisClausules } from './meetbaar-invoer.js';
+import { maakTenderspecifiek } from './tenderspecifiek.js';
 
 export const VERSIE = '0.1.0';
 // Eén Metis-aanroep per clausule of afvaller; het gratis Workers-plan staat hoogstens 50 subrequests per verzoek toe.
@@ -191,6 +192,11 @@ export function maakApi(deps) {
       if (!ctx) throw new ApiFout(404, 'citaat_niet_gevonden', 'Dit citaat staat niet letterlijk in de opgeslagen bron.');
       return json(200, ctx);
     }],
+
+    // Staatloos: er wordt niets bewaard.
+    ['POST', /^\/api\/tenderspecifiek$/, async ({ body }) => json(200, await kern(() => maakTenderspecifiek(body, {
+      corpus: deps.corpus, bronnen, clausules: deps.clausules, provider: deps.provider, nu,
+    })))],
 
     ['POST', /^\/api\/meetbaar$/, ({ body }) => nieuwMeetbaar(body)],
 

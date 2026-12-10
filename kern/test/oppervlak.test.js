@@ -72,7 +72,7 @@ test('casus zaaksysteem: het hele pad van invoer tot definitief', async () => {
   assert.equal(d.niveau.streef, 4);
   assert.equal(d.niveau.meldingen.filter((m) => m.ernst === 'blokkeert').length, 0);
   assert.ok(d.niveau.stappen.every((s) => s.reden && s.bron), 'elke stap heeft een reden en een bron');
-  assert.equal(d.eisen.length, 141);
+  assert.equal(d.eisen.length, 147);
   assert.ok(d.eisen.every((e) => e.reden && e.regel), 'elke eis heeft een regel en een reden');
   assert.ok(gekozen(d).every((e) => e.bron), 'elke gekozen eis heeft een bron');
   assert.deepEqual(d.niveau, { ...Kern.bepaalNiveau(d.invoer) }, 'het niveau in het dossier is gelijk aan bepaalNiveau');
@@ -197,7 +197,7 @@ test('casus BAG: openbare gegevens, weet-ik-niet halverwege, Wetwacht voedt het 
   assert.equal(d.niveau.eis, 2);
   assert.equal(d.niveau.bepalend, 'vloer');
   const aantal2 = gekozen(d).length;
-  assert.ok(aantal2 > 50 && aantal2 < 141);
+  assert.ok(aantal2 > 50 && aantal2 < 147);
 
   // Hoger kiezen mag direct, met reden; de eisenset volgt.
   d = Kern.pasWijzigingToe(d, { soort: 'niveau', naar: 3, redenSoort: 'tenderspecifiek', reden: 'De raad vroeg om een hoger niveau voor basisregistraties.', door: ambtenaar(3) });

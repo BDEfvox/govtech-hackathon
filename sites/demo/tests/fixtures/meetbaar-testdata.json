@@ -1,0 +1,326 @@
+{
+ "_testdata": "TESTDATA voor tests/test_open_plekken.js. Verzonnen antwoord van POST /api/meetbaar: geen echte run, geen echte bronnen of waarden.",
+ "id": "mb_testdata",
+ "mock": true,
+ "voorstellen": [
+  {
+   "waarde": "97,3 procent",
+   "citaat": "TESTDATA: de waarde is 97,3 procent.",
+   "bron": {
+    "bronId": "testbron",
+    "titel": "Testbron A",
+    "plaats": "art. 1",
+    "url": "https://example.org/testbron"
+   },
+   "controles": {
+    "citaatInBron": true,
+    "waardeInCitaat": true
+   },
+   "metis": {
+    "kans": 0.81
+   },
+   "id": "voorstel:beschikbaarheid",
+   "naam": "Beschikbaarheid per maand",
+   "status": "voorgesteld",
+   "signalen": {
+    "vlaggen": [
+     {
+      "code": "past-twijfel",
+      "uitleg": "TESTDATA vlag"
+     }
+    ]
+   },
+   "alternatieven": [
+    {
+     "waarde": "96,1%",
+     "citaat": "TESTDATA: de waarde is 96,1%.",
+     "bron": {
+      "bronId": "testbron",
+      "titel": "Testbron B",
+      "plaats": "art. 1",
+      "url": "https://example.org/testbron"
+     },
+     "controles": {
+      "citaatInBron": true,
+      "waardeInCitaat": true
+     },
+     "metis": {
+      "kans": 0.4
+     }
+    }
+   ],
+   "gebruiktIn": [
+    {
+     "clausuleId": "beschikbaarheid",
+     "plekNr": 1
+    },
+    {
+     "clausuleId": "bijlage-c",
+     "plekNr": 1
+    }
+   ]
+  },
+  {
+   "waarde": "werkdagen van 07.07 tot 17.17 uur",
+   "citaat": "TESTDATA: de waarde is werkdagen van 07.07 tot 17.17 uur.",
+   "bron": {
+    "bronId": "testbron",
+    "titel": "Testbron C",
+    "plaats": "art. 1",
+    "url": "https://example.org/testbron"
+   },
+   "controles": {
+    "citaatInBron": true,
+    "waardeInCitaat": true
+   },
+   "metis": {
+    "kans": 0.6
+   },
+   "id": "voorstel:storingsdienst",
+   "naam": "Bereikbaarheid storingsdienst",
+   "status": "voorgesteld",
+   "signalen": {
+    "vlaggen": []
+   },
+   "alternatieven": [],
+   "gebruiktIn": [
+    {
+     "clausuleId": "bijlage-c",
+     "plekNr": 7
+    }
+   ]
+  }
+ ],
+ "clausules": [
+  {
+   "id": "beschikbaarheid",
+   "titel": "Beschikbaarheid",
+   "tekst": [
+    "Leverancier garandeert een beschikbaarheid van ten minste [INVULLEN: percentage] per maand. De service levels en de meetmethode staan in bijlage C. Andere uitsluitingen dan in bijlage C zijn er niet.",
+    "Onderschrijdt Leverancier de norm, dan verbeurt hij een boete van [INVULLEN: percentage] van de maandvergoeding per [INVULLEN: tiende procent] onderschrijding, tot een maximum van [INVULLEN: percentage]. Onderschrijdt hij de norm drie maanden binnen twaalf maanden, dan mag {{opdrachtgever}} ontbinden."
+   ],
+   "openPlekken": [
+    {
+     "nr": 1,
+     "lid": 0,
+     "label": "percentage",
+     "start": 58,
+     "eind": 80,
+     "soort": "meetwaarde",
+     "status": "voorgesteld",
+     "waarde": "97,3%",
+     "eenheid": {
+      "vorm": "volledig",
+      "eenheden": [
+       "%"
+      ]
+     },
+     "voorstelId": "voorstel:beschikbaarheid"
+    },
+    {
+     "nr": 2,
+     "lid": 1,
+     "label": "percentage",
+     "start": 66,
+     "eind": 88,
+     "soort": "meetwaarde",
+     "status": "open",
+     "waarde": null,
+     "eenheid": null,
+     "voorstelId": null
+    },
+    {
+     "nr": 3,
+     "lid": 1,
+     "label": "tiende procent",
+     "start": 116,
+     "eind": 142,
+     "soort": "meetwaarde",
+     "status": "open",
+     "waarde": null,
+     "eenheid": null,
+     "voorstelId": null
+    },
+    {
+     "nr": 4,
+     "lid": 1,
+     "label": "percentage",
+     "start": 180,
+     "eind": 202,
+     "soort": "meetwaarde",
+     "status": "open",
+     "waarde": null,
+     "eenheid": null,
+     "voorstelId": null
+    }
+   ],
+   "signalen": {
+    "bron": "metis",
+    "vlaggen": [
+     {
+      "code": "niet-toetsbaar",
+      "kans": 0.4,
+      "uitleg": "TESTDATA"
+     }
+    ]
+   },
+   "metis": {
+    "toetsbaar": 0.4,
+    "maas": 0.1,
+    "uitsluiting": 0.02,
+    "relevant": 0.9
+   }
+  },
+  {
+   "id": "bijlage-c",
+   "titel": "Service levels",
+   "tekst": [
+    "Beschikbaarheid: [INVULLEN: percentage per maand]. Meetmethode: [INVULLEN: methode die {{opdrachtgever}} kan controleren]. Uitsluitingen: alleen de hier genoemde: [INVULLEN: lijst of geen].",
+    "Hersteltijd: [INVULLEN: uren]. Maximaal gegevensverlies: [INVULLEN: periode].",
+    "Helpdesk: [INVULLEN: dagen en tijden]. Storingsdienst: [INVULLEN: bereikbaarheid].",
+    "Rapportage: [INVULLEN: frequentie].",
+    "Boete bij onderschrijding: [INVULLEN: percentage van de maandvergoeding]. Basismaatregelen voor niveau 0: [INVULLEN: versleuteld transport, toegangsbeheer, logging, patchbeheer]."
+   ],
+   "openPlekken": [
+    {
+     "nr": 1,
+     "lid": 0,
+     "label": "percentage per maand",
+     "start": 17,
+     "eind": 49,
+     "soort": "meetwaarde",
+     "status": "voorgesteld",
+     "waarde": "97,3%",
+     "eenheid": {
+      "vorm": "volledig",
+      "eenheden": [
+       "%"
+      ]
+     },
+     "voorstelId": "voorstel:beschikbaarheid"
+    },
+    {
+     "nr": 2,
+     "lid": 0,
+     "label": "methode die {{opdrachtgever}} kan controleren",
+     "start": 64,
+     "eind": 121,
+     "soort": "meetwaarde",
+     "status": "open",
+     "waarde": null,
+     "eenheid": null,
+     "voorstelId": null
+    },
+    {
+     "nr": 3,
+     "lid": 0,
+     "label": "lijst of geen",
+     "start": 163,
+     "eind": 188,
+     "soort": "meetwaarde",
+     "status": "open",
+     "waarde": null,
+     "eenheid": null,
+     "voorstelId": null
+    },
+    {
+     "nr": 4,
+     "lid": 1,
+     "label": "uren",
+     "start": 13,
+     "eind": 29,
+     "soort": "meetwaarde",
+     "status": "open",
+     "waarde": null,
+     "eenheid": null,
+     "voorstelId": null
+    },
+    {
+     "nr": 5,
+     "lid": 1,
+     "label": "periode",
+     "start": 57,
+     "eind": 76,
+     "soort": "meetwaarde",
+     "status": "open",
+     "waarde": null,
+     "eenheid": null,
+     "voorstelId": null
+    },
+    {
+     "nr": 6,
+     "lid": 2,
+     "label": "dagen en tijden",
+     "start": 10,
+     "eind": 37,
+     "soort": "meetwaarde",
+     "status": "open",
+     "waarde": null,
+     "eenheid": null,
+     "voorstelId": null
+    },
+    {
+     "nr": 7,
+     "lid": 2,
+     "label": "bereikbaarheid",
+     "start": 55,
+     "eind": 81,
+     "soort": "meetwaarde",
+     "status": "voorgesteld",
+     "waarde": "werkdagen van 07.07 tot 17.17 uur",
+     "eenheid": {
+      "vorm": "volledig",
+      "eenheden": [
+       "tekst"
+      ]
+     },
+     "voorstelId": "voorstel:storingsdienst"
+    },
+    {
+     "nr": 8,
+     "lid": 3,
+     "label": "frequentie",
+     "start": 12,
+     "eind": 34,
+     "soort": "meetwaarde",
+     "status": "open",
+     "waarde": null,
+     "eenheid": null,
+     "voorstelId": null
+    },
+    {
+     "nr": 9,
+     "lid": 4,
+     "label": "percentage van de maandvergoeding",
+     "start": 27,
+     "eind": 72,
+     "soort": "meetwaarde",
+     "status": "open",
+     "waarde": null,
+     "eenheid": null,
+     "voorstelId": null
+    },
+    {
+     "nr": 10,
+     "lid": 4,
+     "label": "versleuteld transport, toegangsbeheer, logging, patchbeheer",
+     "start": 106,
+     "eind": 177,
+     "soort": "meetwaarde",
+     "status": "open",
+     "waarde": null,
+     "eenheid": null,
+     "voorstelId": null
+    }
+   ]
+  }
+ ],
+ "ai": {
+  "fouten": 0
+ },
+ "metisVoortgang": {
+  "gedaan": 2,
+  "totaal": 2,
+  "klaar": true
+ }
+}

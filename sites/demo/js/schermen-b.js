@@ -303,7 +303,7 @@
   function matrixHtml() {
     var r = regels();
     var h = '<p>Het niveau volgt uit twee dingen: hoe belangrijk het proces is (de kritikaliteit) en hoe gevoelig de gegevens zijn (de classificatie).</p>';
-    h += '<p>Deze site rekent met vaste regels en gebruikt geen taalmodel. SVB-profiel A, B en C horen indicatief bij SEAL-2, SEAL-3 en SEAL-4. Wettelijke eisen blijven altijd de ondergrens.</p>';
+    h += '<p>Het niveau komt uit vaste regels, niet uit een taalmodel. Alleen de tenderspecifieke eisen en waarden voor open plekken stelt een taalmodel voor; u beslist erover. SVB-profiel A, B en C horen indicatief bij SEAL-2, SEAL-3 en SEAL-4. Wettelijke eisen blijven altijd de ondergrens.</p>';
     var nrs = lijstVan(r.niveauRegels);
     function regelVan(id) { return nrs.filter(function (x) { return x && x.id === id; })[0]; }
     function lbl(id) { return id ? niveauInfo(id).label : ''; }
@@ -405,7 +405,7 @@
       zorgSplits(state, false);
       var d = haalIndeling(state);
       var sm = d.sm || { totaal: kolommenVan(state).length, perNiveau: {}, hoogste: null, nietOpHoogste: 0, contracten: 0 };
-      var h = (CS.tenderNiveau ? CS.tenderNiveau.html(state) : '');
+      var h = (CS.tenderNiveau ? CS.tenderNiveau.html(state) : '') + (CS.tenderspecifiek ? CS.tenderspecifiek.statusBlok(state) : '');
       var meer = splitsHtml(state);
       var buitenN = lijstVan(CS.sjabloon && CS.sjabloon.buitenKolommen ? CS.sjabloon.buitenKolommen(state) : []).length;
       if (buitenN) { h += '<p>' + esc(aantalTekst(buitenN, 'gegeven blijft', 'gegevens blijven') + ' buiten de uitbesteding. Uw organisatie bewaart ' + (buitenN === 1 ? 'dit' : 'deze') + ' zelf.') + '</p>'; }
@@ -432,6 +432,7 @@
     },
     koppel: function (el, state, app) {
       if (CS.tenderNiveau && CS.tenderNiveau.koppel) { CS.tenderNiveau.koppel(el, state, app); }
+      if (CS.tenderspecifiek) { CS.tenderspecifiek.koppel(el, state, app); }
       function gaVerder() { app.bewaar(); app.herteken(); }
       var uitg = el.querySelector('#uitgangspunten');
       if (uitg) { bind(uitg, 'indeling', 'toggle', function () { uitgangspuntenOpen = uitg.open; }); }
@@ -665,6 +666,8 @@
         '<p>De SVB-bibliotheek is een concept. Deze maatregelen zijn niet opgenomen. Bij elke maatregel staat waarom.</p>' +
         redenLijst(sv.nietOpgenomen.map(function (x) { return { titel: x.id + ' ' + x.titel, reden: x.reden }; })) + '</details>';
     }
+    // De sjablonen per perceel bevatten de tenderspecifieke eisen niet: die gaan alleen (na aftekening) in het hoofdcontract.
+    if (CS.tenderspecifiek) { h += '<p class="downloads__doel print-verberg">Tenderspecifieke eisen staan in het hoofdcontract.</p>'; }
     h += '<ul class="downloads print-verberg">' +
       downloadRij('pve', id, 'Download Programma van Eisen', 'De eisenlijst om in uw bestek te zetten.') +
       downloadRij('motivering', id, 'Download motivering', 'Bij elke eis de bron en de reden. Ook de weggevallen eisen en uw onderbouwingen.') +
