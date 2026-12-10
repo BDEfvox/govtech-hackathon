@@ -1,5 +1,5 @@
 'use strict';
-// Samengevoegde wizardtests: gegevensroute, vijf stappen, niet-technische invoer, samengevoegde gegevensstap en lichte route.
+// Samengevoegde wizardtests: gegevensroute, vijf stappen, niet-technische invoer en de samengevoegde gegevensstap.
 var assert = require('assert');
 var path = require('path');
 var cp = require('child_process');
@@ -9,13 +9,6 @@ var H = require('./hulp');
 var CS = H.laad('wizard');
 var I = CS.indeling, N = CS.niveau, TI = CS.tenderinvoer;
 var test = H.test, scherm = H.scherm, casus = H.casus;
-var MATRIX = CS.matrix;
-
-function metTerugvalFormule(fn) {
-  CS.matrix = undefined;
-  try { return fn(); } finally { CS.matrix = MATRIX; }
-}
-
 /* ---- Gegevensroute: pariteit met selecteer.py en SVB-aantallen ---- */
 (function () {
   var REGELS = H.regelsMap();
@@ -59,7 +52,7 @@ function metTerugvalFormule(fn) {
   var CASUS = { 'bag': ['bag-purmerend', 66, 28], 'standaardsoftware': ['ggd-hn', 62, 28], 'hosting-amsterdam': ['amsterdam-hent', 73, 72] };
   Object.keys(CASUS).forEach(function (id) {
     var c = casus(id), p = py[CASUS[id][0]];
-    test(id + ': voorstel uit de formule, daarna ' + CASUS[id][1] + ' eisen gelijk aan selecteer.py', function () {
+    test(id + ': voorstel uit de matrix, daarna ' + CASUS[id][1] + ' eisen gelijk aan selecteer.py', function () {
       var state = begin(c), r = doorloop(c, state);
       assert.ok(/^seal[0-4]$/.test(r.voorstel), 'voorstel is één niveau: ' + r.voorstel);
       assert.ok(/Voorstel: SEAL-\d/.test(r.voorstelHtml));
@@ -109,16 +102,12 @@ function metTerugvalFormule(fn) {
     assert.strictEqual(s.zelf.voorstel, 'seal' + v.niveau);
   });
 
-  test('zonder kalibratie voor de tendersoort is het voorstel het hoogste niveau van de gegevens; zonder gegevens geen voorstel (terugval formule v3)', function () {
-    metTerugvalFormule(function () {
-      var s = begin(casus('hosting-amsterdam')); s.aankoop.tender = 'anders';
-      scherm('indeling').render(s);
-      assert.strictEqual(s.zelf.voorstel, I.samenvatting(s).hoogste);
-      var leeg = begin(casus('bag')); leeg.aankoop.tender = 'anders'; leeg.kolommen = [];
-      var h = scherm('indeling').render(leeg);
-      assert.strictEqual(leeg.zelf.voorstel, '');
-      assert.ok(/nog geen niveau voorstellen/.test(h));
-    });
+  test('zonder tendersoort en zonder gegevens is er geen voorstel', function () {
+    var leeg = begin(casus('bag')); leeg.aankoop.tender = ''; leeg.kolommen = [];
+    var h = scherm('indeling').render(leeg);
+    assert.strictEqual(N.voorstel(leeg).bron, 'geen');
+    assert.strictEqual(leeg.zelf.voorstel, '');
+    assert.ok(/nog geen niveau voorstellen/.test(h));
   });
 
   test('geen scherm laat zich nog overslaan: er is één route, ook voor een oude toestand van "Ik weet het niveau al"', function () {
@@ -132,121 +121,14 @@ function metTerugvalFormule(fn) {
   });
 })();
 
-/* ---- Vijf stappen en kalibratie tegenover seal-formule/bereken.py ---- */
+/* ---- Vijf stappen ---- */
 (function () {
-  var FORMULE = path.join(H.SITE_DIR, '..', 'seal-formule');
-  if (!fs.existsSync(path.join(FORMULE, 'bereken.py'))) { console.log('seal-formule/bereken.py ontbreekt'); process.exit(1); }
-
-  var K = CS.sealformuleRegels.kalibratie;
-  var PY = [
-    'import sys, json, yaml',
-    'sys.path.insert(0, sys.argv[1])',
-    'from bereken import bereken',
-    'Y = yaml.safe_load(open(sys.argv[1] + "/seal-formule.yaml", encoding="utf-8"))["kalibratie"]',
-    'uit = []',
-    'for x in json.load(sys.stdin):',
-    '    taak, tijd, vt, geg, scope = Y["per_tendersoort"][x["tender"]]',
-    '    ex = Y["bereik_uit_soort_organisatie"]',
-    '    bereik = ex["exact"].get(x["soort"], ex["standaard"])',
-    '    og = 3 if x["tender"] in Y["ondergrens_per_tendersoort"] else 0',
-    '    if taak == 4: bereik, tijd = max(bereik, 3), max(tijd, 3)',
-    '    geg = max(geg, x["gegevens_min"]) if x["gegevens_min"] is not None else geg',
-    '    r = bereken(taak, bereik, tijd, vt, geg, og, 0, scope=scope)',
-    '    uit.append({"streef": r["streefniveau"], "eis": r["eisniveau"], "per_doel": r["per_doel"], "invoer": r["invoer"]})',
-    'print(json.dumps(uit))'
-  ].join('\n');
-  function python(rijen) {
-    return JSON.parse(cp.execFileSync('python3', ['-c', PY, FORMULE], { input: JSON.stringify(rijen), encoding: 'utf-8' }));
-  }
-
-  var ORG = { gemeente: 'Gemeente', ministerie: 'Rijk', provincie: 'Provincie', samenwerking: 'Gemeenschappelijke regeling / uitvoeringsorganisatie', '': '' };
   function stateVoor(tender, groep, kolommen) {
     return H.maakState({
       tender: tender, organisatie: 'Test', organisatieGroep: groep,
       kolommen: kolommen ? I.kolommenUitBestand({ bladen: [{ naam: 'Test', kolommen: kolommen }] }) : []
     });
   }
-  var SOORTEN = Object.keys(K.per_tendersoort);
-
-  test('de kalibratietabel in de site is die uit de yaml (' + SOORTEN.length + ' tendersoorten)', function () {
-    var y = JSON.parse(cp.execFileSync('python3', ['-c', 'import yaml,json,sys;print(json.dumps(yaml.safe_load(open(sys.argv[1]+"/seal-formule.yaml",encoding="utf-8"))["kalibratie"]))', FORMULE], { encoding: 'utf-8' }));
-    assert.strictEqual(SOORTEN.length, Object.keys(y.per_tendersoort).length);
-    SOORTEN.forEach(function (t) {
-      var w = y.per_tendersoort[t], k = K.per_tendersoort[t];
-      assert.deepStrictEqual([k.taak, k.tijd, k.vervangtijd, k.gegevens, k.scope], w, t);
-    });
-    assert.deepStrictEqual(K.bereik_uit_soort_organisatie, y.bereik_uit_soort_organisatie);
-    assert.deepStrictEqual(K.ondergrens_per_tendersoort, y.ondergrens_per_tendersoort);
-    Object.keys(ORG).forEach(function (g) { if (g) assert.strictEqual(N.soortOrganisatie(g), ORG[g]); });
-  });
-
-  test('terugval formule v3: voorstel = bereken.py met de kalibratie-invoer, voor alle tendersoorten van de tabel en vier soorten organisatie', function () {
-    metTerugvalFormule(function () {
-      var rijen = [], states = [];
-      SOORTEN.forEach(function (t) {
-        Object.keys(ORG).forEach(function (g) {
-          rijen.push({ tender: t, soort: ORG[g], gegevens_min: null });
-          states.push(stateVoor(t, g, null));
-        });
-      });
-      var py = python(rijen);
-      states.forEach(function (st, i) {
-        var v = N.voorstel(st), p = py[i], naam = rijen[i].tender + ' / ' + (rijen[i].soort || 'standaard');
-        assert.strictEqual(v.bron, 'formule', naam);
-        assert.strictEqual(v.niveau, p.streef, naam + ': streefniveau');
-        assert.strictEqual(v.uitkomst.eisniveau, p.eis, naam + ': eisniveau');
-        assert.deepStrictEqual(v.uitkomst.per_doel, p.per_doel, naam + ': per doel');
-        assert.deepStrictEqual(v.uitkomst.invoer.scope, p.invoer.scope);
-      });
-      assert.ok(SOORTEN.length >= 8 && rijen.length >= 8);
-    });
-  });
-
-  test('terugval formule v3: de aangeleverde gegevens verhogen de factor gegevens, ze verlagen nooit', function () {
-    metTerugvalFormule(function () {
-      var hoog = ['bsn', 'achternaam', 'geboortedatum', 'diagnose', 'medicatie', 'letselbeschrijving'];
-      var open = ['gebouwnaam', 'oppervlakte', 'bouwjaar'];
-      var proef = [['ict-web', 'gemeente'], ['ict-gis', 'gemeente'], ['ict-saas', 'gemeente'], ['ict-dms', 'provincie'], ['ict-bi', 'ministerie'], ['ict-datacenter', 'gemeente']];
-      var rijen = [], states = [], verwachtG = [];
-      proef.forEach(function (x) {
-        [hoog, open].forEach(function (kol) {
-          var st = stateVoor(x[0], x[1], kol), g = N.gegevensHoogste(st);
-          rijen.push({ tender: x[0], soort: ORG[x[1]], gegevens_min: g.klasse });
-          states.push(st); verwachtG.push(Math.max(K.per_tendersoort[x[0]].gegevens, g.klasse == null ? 0 : g.klasse));
-        });
-      });
-      var py = python(rijen), verhoogd = 0;
-      states.forEach(function (st, i) {
-        var v = N.voorstel(st);
-        assert.strictEqual(v.uitkomst.invoer.gegevens, verwachtG[i]);
-        assert.ok(v.uitkomst.invoer.gegevens >= K.per_tendersoort[rijen[i].tender].gegevens, 'nooit lager dan de tabel');
-        assert.strictEqual(v.niveau, py[i].streef);
-        if (v.uitkomst.invoer.gegevens > K.per_tendersoort[rijen[i].tender].gegevens) { verhoogd++; assert.ok(v.redenen.some(function (t) { return /verhogen de factor gegevens/.test(t); })); }
-      });
-      assert.ok(verhoogd >= 3, 'minstens drie voorbeelden waar de gegevens de factor verhogen: ' + verhoogd);
-    });
-  });
-
-  test('terugval formule v3: gegevens uit de indeling (met kruisbesmetting en combinaties) wegen mee in de factor gegevens', function () {
-    metTerugvalFormule(function () {
-      var a = stateVoor('ict-web', 'gemeente', ['postcode', 'huisnummer', 'achternaam', 'geboortedatum']);
-      var g = N.gegevensHoogste(a);
-      assert.ok(g.klasse >= 2, 'combinatie van gegevens: klasse ' + g.klasse);
-      assert.ok(N.voorstel(a).uitkomst.invoer.gegevens >= g.klasse);
-    });
-  });
-
-  test('terugval formule v3: een tendersoort zonder kalibratie geeft het hoogste niveau van de gegevens als voorstel; zonder alles geen voorstel', function () {
-    metTerugvalFormule(function () {
-      var st = stateVoor('soc-ggd', 'gemeente', ['dossiernummer', 'bsn', 'diagnose']);
-      var v = N.voorstel(st);
-      assert.strictEqual(v.bron, 'gegevens');
-      assert.strictEqual('seal' + v.niveau, I.samenvatting(st).hoogste);
-      var leeg = N.voorstel(stateVoor('anders', '', null));
-      assert.strictEqual(leeg.niveau, null);
-    });
-  });
-
   function stappen(state) {
     return CS.schermen.slice().sort(function (a, b) { return (a.volgorde || 0) - (b.volgorde || 0); }).filter(function (s) {
       return s.inVoortgang !== false && !(typeof s.overslaan === 'function' && s.overslaan(state) === true);

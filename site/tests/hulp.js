@@ -14,7 +14,7 @@ var SETS = {
     'hulp', 'organisaties', 'catalogus-algemeen', 'catalogus-gemeente', 'catalogus-rijk',
     'regels', 'combinatieregels', 'indeling', 'tendersoorten', 'tenderinvoer', 'vertaler',
     'aanbevelingen', 'vergelijkbare-tenders', 'sjabloon-teksten', 'sjabloon',
-    'selectieregels', 'selectie', 'sealformule-regels', 'sealformule', 'herkenning',
+    'selectieregels', 'selectie', 'herkenning',
     'matrix-regels', 'matrix', 'niveau', 'ons-systeem', 'casussen', 'app', 'geheugen',
     'schermen-a', 'schermen-b'
   ]
