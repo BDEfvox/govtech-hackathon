@@ -144,9 +144,12 @@ a:hover { color: var(--link-hover); text-decoration: none; }
 /* Focus: zwarte stippellijn, zoals op rijksoverheid.nl. Op een donker vlak wit (zie de schil). */
 :focus-visible { outline: var(--focus); outline-offset: 3px; }
 
+/* Alleen voor schermlezers. De maten zijn dwingend: een regel voor een veld (bijvoorbeeld width: 100% op een bestandsveld)
+   mag een verborgen element nooit breder maken dan 1px, anders krijgt de pagina een horizontale schuifbalk. */
 .verborgen {
-  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
-  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  position: absolute !important; width: 1px !important; height: 1px !important; min-width: 0 !important; min-height: 0 !important;
+  margin: -1px !important; padding: 0 !important; border: 0 !important;
+  overflow: hidden !important; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
 
 /* ============ 3. Tekst in de inhoud ============ */
@@ -200,12 +203,15 @@ blockquote > :last-child { margin-bottom: 0; }
 }
 .skiplink:focus { transform: translateY(22px); color: var(--wit); outline: var(--focus); outline-offset: 3px; box-shadow: 0 0 0 5px var(--wit); }
 
-/* Proefmelding: staat op elk scherm bovenaan, omdat de pagina op een overheidssite lijkt. */
+/* Proefmelding: staat op elk scherm bovenaan, omdat de pagina op een overheidssite lijkt.
+   Rustig grijs en geen waarschuwingsgeel: het is een vaste mededeling, geen foutmelding. */
 .proefbanner {
   display: grid; grid-template-columns: var(--zijrand) minmax(0, var(--breedte-breed)) var(--zijrand);
-  background: var(--tint-waarschuwing); color: var(--tekst); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift);
+  background: var(--grijs-100); color: var(--tekst-zacht); font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift);
 }
-.proefbanner > * { grid-column: 2; margin: 0; padding: 8px 0; text-align: center; text-wrap: balance; }
+.proefbanner > * { grid-column: 2; margin: 0; padding: 6px 0; text-align: center; text-wrap: balance; }
+/* Op een telefoon blijft alleen de kern staan (één regel); de rest staat ook in de voet. */
+@media (max-width: 575px) { .proefbanner__extra { display: none; } }
 
 /* Witte kop: het merk staat in het midden van de pagina, de naam rechts ervan (zelfde plaatsing als op rijksoverheid.nl).
    Het beeldmerk is een eigen tekening; het Rijkslogo wordt niet gebruikt. */
@@ -243,10 +249,13 @@ blockquote > :last-child { margin-bottom: 0; }
   grid-column: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "kruimels extra" "titel titel";
   gap: 16px; align-items: center;
 }
+/* Zonder kruimelpad (startscherm, onboarding, archief) staat de titel in de eerste rij, zodat de balk niet half leeg is. */
+.navbalk__binnen:has(> .kruimels[hidden]) { grid-template-areas: "titel extra"; }
 .kruimels { grid-area: kruimels; font-size: var(--fs-tekst); line-height: var(--lh-label); }
 .kruimels__lijst { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; }
 .kruimels__lijst > li { display: block; margin: 0; padding: 0; color: var(--wit); white-space: nowrap; }
-.kruimels__lijst > li:not(:last-child)::after {
+/* Het pijltje hoort bij de stap die volgt: bij afbreken staat het vooraan op de nieuwe regel, niet los aan het eind. */
+.kruimels__lijst > li + li::before {
   content: ""; display: inline-block; position: relative; top: .1em; width: .4em; height: .55lh; margin-inline: 9px; background: currentColor;
   -webkit-mask: var(--icoon-pijl-rechts) center / contain no-repeat; mask: var(--icoon-pijl-rechts) center / contain no-repeat;
 }
@@ -258,13 +267,17 @@ blockquote > :last-child { margin-bottom: 0; }
 }
 .voortgang__stap--actief { font-weight: var(--gewicht-kop); }
 .voortgang__stap--later { color: #c5d0dc; }             /* nog niet bereikt: lichter, nog steeds 6,5:1 op logoblauw */
-.kruimels__lijst > .voortgang__stap--later { color: #c5d0dc; }
 .navbalk__extra { grid-area: extra; align-self: start; margin: 0; font-size: var(--fs-tekst); line-height: var(--lh-label); }
 @media (max-width: 575px) {
   /* Op een telefoon staat Onboarding alleen in de voet en op het startscherm: het kruimelpad heeft de ruimte nodig. */
   .navbalk__extra { display: none; }
-  .navbalk__binnen { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kruimels" "titel"; }
+  .navbalk__binnen, .navbalk__binnen:has(> .kruimels[hidden]) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kruimels" "titel"; }
   .kruimels[hidden] + .navbalk__extra + .titel { grid-row: 1; }
+  /* Het kruimelpad past op één regel: alleen het huisje (zonder het woord Start) en de stappen tot en met de huidige. */
+  .kruimels__lijst > .voortgang__stap--later { display: none; }
+  .kruimels__thuistekst { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .kruimels__thuis a::before { margin-right: 0; }
+  .kruimels__thuis a { display: inline-block; min-width: 24px; }
 }
 .titel {
   grid-area: titel; margin: 0; color: var(--wit); font-size: var(--fs-titel); line-height: var(--lh-titel); font-weight: var(--gewicht-kop);
@@ -272,7 +285,8 @@ blockquote > :last-child { margin-bottom: 0; }
 }
 /* De titel krijgt na een schermwissel de focus via het script (voor schermlezers); hij is geen bedieningselement. */
 .titel:focus, .titel:focus-visible { outline: none; }
-.navbalk :focus-visible, .sitevoet__vlak :focus-visible { outline-color: var(--wit); }
+/* Dubbel geschreven, zodat de witte rand ook wint van een latere regel voor een knop in de balk of de voet. */
+.navbalk :focus-visible:focus-visible, .sitevoet__vlak :focus-visible:focus-visible { outline-color: var(--wit); }
 
 /* Inhoud: smalle tekstkolom in het midden. Op brede schermen (inhoud--breed) blijft tekst in dezelfde smalle kolom
    en lopen alleen brede onderdelen (tabellen, kaartenrijen, het document) door tot 1168 px, zoals op rijksoverheid.nl. */
@@ -291,14 +305,16 @@ blockquote > :last-child { margin-bottom: 0; }
 .inhoud--breed > #scherm > details.uitklap:has(.tabel--rustig):not(:has(.tabel:not(.tabel--rustig))) { max-width: var(--breedte-smal); }
 /* Het laatste onderdeel van een scherm heeft geen ondermarge: de knoppenrij bepaalt de afstand. */
 #scherm > :last-child, #scherm > :last-child > :last-child { margin-bottom: 0; }
+/* Ook als er nog een leeg statusvak achter staat. */
+#scherm > p:has(+ :last-child:empty) { margin-bottom: 0; }
 
 /* Regel onder de blauwe balk: "Stap 2 van 5 | Gegevens", in de stijl van het bijschrift boven een nieuwsbericht. */
 #stapinfo:empty, #bevestiging:empty, #fouten:empty { display: none; }
 .stapteller {
-  display: flex; flex-wrap: wrap; margin: 0 0 var(--rij-afstand); color: var(--tekst-zacht);
+  display: flex; flex-wrap: wrap; margin: 0 0 var(--ruimte-l); color: var(--tekst-zacht);
   font-size: var(--fs-bijschrift); line-height: var(--lh-bijschrift);
 }
-.stapteller span + span::before { content: "|"; margin-inline: 4px; }
+.stapteller span + span::before { content: "|"; content: "|" / ""; margin-inline: 4px; }   /* tweede regel: schermlezers slaan het streepje over */
 
 /* Blauwe voet */
 .sitevoet { margin-top: var(--ruimte-xxl); }
@@ -338,6 +354,7 @@ blockquote > :last-child { margin-bottom: 0; }
 .sitevoet__lijst--feiten li { grid-template-columns: minmax(0, 1fr); }
 .sitevoet__lijst--feiten li::before { content: none; }
 .sitevoet a { color: var(--wit); text-decoration: none; }
+.sitevoet__lijst a { display: inline-block; padding-block: 10px; margin-block: -10px; }   /* aanraakdoel van ruim 40px zonder dat de lijst verschuift */
 .sitevoet a:hover { color: var(--wit); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
 
 /* Terug naar boven: omlijnde knop rechts onder de voet */
@@ -355,8 +372,18 @@ blockquote > :last-child { margin-bottom: 0; }
 /* Afdrukken: alleen de inhoud, met de titel in zwart */
 @media print {
   @page { margin: 2cm; }
+  /* De ontwerpwaarden zelf worden papiermaten, zodat ook onderdelen met een eigen lettergrootte kloppen. */
+  :root {
+    --fs-tekst: 11pt; --lh-tekst: 1.45; --lh-label: 1.35; --fs-klein: 10pt; --lh-klein: 1.4;
+    --fs-bijschrift: 9pt; --lh-bijschrift: 1.4; --fs-subkop: 13pt; --lh-subkop: 1.3;
+    --fs-kop: 15pt; --lh-kop: 1.25; --fs-intro: 12pt; --lh-intro: 1.4; --fs-meldingkop: 12pt; --lh-meldingkop: 1.3;
+  }
   body { font-size: 11pt; line-height: 1.45; color: #000; background: #fff; }
-  .skiplink, .proefbanner, .sitekop, .kruimels, .navbalk__extra, .stapteller, .sitevoet__links, .naarboven { display: none !important; }
+  .skiplink, .sitekop, .kruimels, .navbalk__extra, .stapteller, .sitevoet__links, .naarboven { display: none !important; }
+  /* De proefmelding blijft ook op papier staan. */
+  .proefbanner { display: block; margin-bottom: .5rem; background: none; color: #000; border: 1px solid #000; }
+  .proefbanner > * { padding: 4px 8px; text-align: left; }
+  .navbalk__binnen { display: block; }
   .navbalk { display: block; min-height: 0; padding: 0 0 .25rem; background: none; color: #000; border-radius: 0; border-bottom: 2px solid #000; }
   .titel { color: #000; font-size: 20pt; line-height: 1.2; }
   .inhoud, .inhoud--breed { display: block; margin: 1rem 0 0; }
@@ -366,4 +393,10 @@ blockquote > :last-child { margin-bottom: 0; }
   .sitevoet__leus { display: none; }
   a { color: #000; text-decoration: underline; }
   h1, h2, h3, h4 { break-after: avoid; color: #000; }
+}
+
+/* Hoog contrast (Windows): pictogrammen die als masker zijn getekend blijven zichtbaar. */
+@media (forced-colors: active) {
+  .kruimels__lijst > li + li::before, .kruimels__thuis a::before,
+  .sitevoet__lijst li::before, .naarboven__knop::before { forced-color-adjust: none; background: CanvasText; }
 }
